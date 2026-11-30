@@ -27,9 +27,11 @@
   var VAR_FIELDSETS_AUS = ['arbeitSit', 'ausbildung']; // ganze Abschnitte „Arbeit“ und „Ausbildung“
   var varBereit = false;
   var VAR_TEL = /(^|[^\d\w+])((?:\+49[\s-]?|0)\d{2,5}(?:[\s\/-]?\d{2,}){1,4})(?![\d,.]\d)/g;
-  var SEN_TITEL = { selbst: 'sv.selbst', angeh: 'sv.angeh', antrag: 'sv.antrag', geld: 'sv.geld', hilfen: 'sv.hilfen', was: 'sv.k.check',
-    angEntl: 'sen.ang.entl.h', angArbeit: 'sen.ang.arbeit.h', angSchutz: 'sen.ang.schutz.h', angHilfe: 'sen.ang.hilfe.h' };
-  var SEN_INHALT = { antrag: 'sen-antrag', hilfen: 'sen-angehoerige', was: 'sen-selbst', angEntl: 'sen-ang-entl', angArbeit: 'sen-ang-arbeit', angSchutz: 'sen-ang-schutz', angHilfe: 'sen-ang-hilfe' }; // Seiten aus src/senioren.js
+  var SEN_TITEL = { selbst: 'sv.selbst', angeh: 'sv.angeh', antrag: 'sv.antrag', geld: 'sv.geld', hilfen: 'sv.hilfen', was: 'sux.k.was', pflegegrad: 'sux.k.pg',
+    angEntl: 'sen.ang.entl.h', angArbeit: 'sen.ang.arbeit.h', angSchutz: 'sen.ang.schutz.h', angHilfe: 'sen.ang.hilfe.h',
+    grp0: 'sux.grp.pflege', grp1: 'sux.grp.geld', grp2: 'sux.grp.ausweis', grp3: 'sux.grp.kosten' };
+  var SEN_INHALT = { antrag: 'sen-antrag', hilfen: 'sen-angehoerige', was: 'sen-selbst', angEntl: 'sen-ang-entl', angArbeit: 'sen-ang-arbeit', angSchutz: 'sen-ang-schutz', angHilfe: 'sen-ang-hilfe',
+    grp0: 'sen-grp-0', grp1: 'sen-grp-1', grp2: 'sen-grp-2', grp3: 'sen-grp-3' }; // Seiten aus src/senioren.js
   var SEN_SYM = {
     check: '<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>',
     schaetzen: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h3"/><path d="M13.5 16l1.8 1.8 3.2-3.6"/>',
@@ -1372,6 +1374,7 @@
     document.querySelectorAll('.cond-kids').forEach(function (el) { el.hidden = state.kids === 0; });
     document.querySelectorAll('.cond-adults2').forEach(function (el) { el.hidden = state.adults !== 2; });
     renderPick(out.results, out.zusammen);
+    if (VAR_PFLEGE) varErgebnis(out); // Pflege-Variante: kürzeres Ergebnis (src/app.js, Variantenblock)
     $('feedback').hidden = false; $('feedbackMail').setAttribute('href', feedbackMail(out.results));
     if (typeof paAnzeigen === 'function') paAnzeigen();
   }
@@ -5218,9 +5221,23 @@
     if (id === 'ausziehen' || /^a-/.test(id)) return false;
     return true;
   }
-  function varGross() {
-    if ($('app').classList.contains('big')) return;
-    $('app').classList.add('big'); document.documentElement.classList.add('big'); $('bigBtn').setAttribute('aria-checked', 'true');
+  // Erster Start: bis 30.11.2026 wurde hier „Große Schrift“ eingeschaltet (19/22 px). Vereinfachung 30.11.2026: die Variante hat schon 18 px als
+  // Grundschrift (src/variante/pflege.html); doppelt groß führte zu Silbentrennung in fast jeder Zeile. „Große Schrift“ bleibt in den Einstellungen.
+  function varGross() { /* bewusst leer */ }
+  // Einstellungen → Anzeige: Schalter „Langsam vorlesen“ (früher neben jedem Vorlesen-Knopf). Speicher wie src/vorlesen.js (lotse.vorlesenTempo).
+  function varTempoSchalter() {
+    var big = $('bigBtn'); if (!big || $('varTempo') || !window.VORLESEN) return;
+    var lies = function () { try { return window.localStorage.getItem('lotse.vorlesenTempo') === 'langsam'; } catch (e) { return false; } };
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'schalter'; b.id = 'varTempo'; b.setAttribute('role', 'switch');
+    b.innerHTML = '<span class="schalter-t" data-t="sux.vl.langsam"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span>';
+    b.querySelector('.schalter-t').textContent = t('sux.vl.langsam');
+    var zeigen = function () { b.setAttribute('aria-checked', lies() ? 'true' : 'false'); b.querySelector('.schalter-zst').textContent = t(lies() ? 'set.an' : 'set.aus'); };
+    b.addEventListener('click', function () {
+      try { window.localStorage.setItem('lotse.vorlesenTempo', lies() ? 'normal' : 'langsam'); } catch (e) { /* kein Speicher */ }
+      zeigen(); if (typeof window.VORLESEN.aktualisieren === 'function') window.VORLESEN.aktualisieren();
+    });
+    zeigen();
+    var p = document.createElement('p'); p.appendChild(b); var bp = big.closest('p'); if (bp && bp.parentNode) bp.parentNode.insertBefore(p, bp.nextSibling);
   }
   function varInit() {
     if (varBereit) return; varBereit = true;
@@ -5231,6 +5248,7 @@
     // „Sicherheit und Daten“ in den Einstellungen. Die Knöpfe bleiben im Dokument (versteckt), weil andere Teile sie per click() nutzen (goBriefe).
     ['goLeistungen', 'goPflege', 'goBriefe', 'goGeld', 'goAusziehen', 'startSicher'].forEach(function (id) { if ($(id)) $(id).classList.add('var-aus'); });
     var raster = $('goPflege') && $('goPflege').closest('.start-raster'); if (raster) raster.classList.add('var-aus');
+    varTempoSchalter();
     $('goSelbst').addEventListener('click', function () { senOeffnen('selbst'); });
     $('goAngeh').addEventListener('click', function () { senOeffnen('angeh'); });
     [$('goSelbst'), $('goAngeh')].forEach(function (b) { b.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); }); });
@@ -5252,12 +5270,17 @@
   function varSprechen(box) {
     var k = document.createElement('section'); k.className = 'var-sprechen'; k.id = 'varSprechen'; k.setAttribute('aria-labelledby', 'varSprechenH');
     var h = document.createElement('h3'); h.id = 'varSprechenH'; h.setAttribute('data-t', 'sux.sprechen.h'); k.appendChild(h);
-    var p = document.createElement('p'); p.setAttribute('data-t', 'sux.sprechen.t'); k.appendChild(p);
+    var p = document.createElement('p'); p.setAttribute('data-t', 'sux.sprechen.kurz'); k.appendChild(p);
     var bt = document.createElement('div'); bt.className = 'btns';
     var tel = window.SENIOREN && window.SENIOREN.BMG_TEL;
     if (tel) { var a = document.createElement('a'); a.className = 'btn var-tel'; a.href = 'tel:' + tel.tel; a.innerHTML = '<svg class="knopf-sym" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span><b data-t="sux.tel.bmg"></b> <span class="var-tel-nr no-tel" dir="ltr"></span></span>'; a.querySelector('.var-tel-nr').textContent = tel.anzeige; bt.appendChild(a); }
+    k.appendChild(bt);
+    // Alles Weitere (wer berät wann, wo die Nummer der Pflegekasse steht, Beratung in der Nähe) zum Aufklappen (Vereinfachung 30.11.2026)
+    var d = document.createElement('details'); d.className = 'mehr var-sprechen-mehr';
+    var sm = document.createElement('summary'); sm.setAttribute('data-t', 'sux.mehrErfahren'); d.appendChild(sm);
+    var pl = document.createElement('p'); pl.setAttribute('data-t', 'sux.sprechen.t'); d.appendChild(pl);
     var mehr = nhKnopf('btn ghost', '<span data-t="sux.sprechen.mehr"></span>', null, function () { senWeiter('angHilfe'); });
-    mehr.id = 'varSprechenMehr'; bt.appendChild(mehr); k.appendChild(bt);
+    mehr.id = 'varSprechenMehr'; var mp = document.createElement('p'); mp.className = 'btns'; mp.appendChild(mehr); d.appendChild(mp); k.appendChild(d);
     box.appendChild(k);
     k.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); });
   }
@@ -5290,12 +5313,19 @@
   }
   // Vorlesen-Leiste (src/vorlesen.js) unter die Überschrift der Seite statt ganz nach oben (vor Zurück-Knopf und Überschrift)
   // Überall an derselben Stelle (Senioren-Prüfung Punkt 8): direkt unter der ersten Überschrift der Seite; gelesen wird die ganze Seite (wurzel)
+  // Vereinfachung 30.11.2026: kleiner, beschrifteter Knopf „Vorlesen“ in der Kopfzeile neben „Zurück“ (kein großer Balken); Tempo in den
+  // Einstellungen (Anzeige). Ohne Kopfzeile (Startseite) unter der Überschrift.
   function varVorlesen(el, h, wurzel) {
     if (!el || !window.VORLESEN || typeof window.VORLESEN.knopf !== 'function') return;
     try {
       h = h || el.querySelector(':scope > h2') || el.querySelector('h2');
-      var box = h ? h.parentNode : el, l = window.VORLESEN.knopf(box, { wurzel: wurzel || el });
-      if (l && h && h.nextSibling !== l) box.insertBefore(l, h.nextSibling);
+      var kopf = null;
+      el.querySelectorAll('.nav-kopf').forEach(function (k) { if (!kopf && !k.hidden && !k.closest('[hidden]') && (!h || (k.compareDocumentPosition(h) & 4))) kopf = k; });
+      var box = kopf || (h ? h.parentNode : el), l = window.VORLESEN.knopf(box, { wurzel: wurzel || el });
+      if (!l) return;
+      l.classList.add('var-vl');
+      if (kopf) { if (l.parentNode !== kopf || l !== kopf.lastElementChild) kopf.appendChild(l); }
+      else if (h && h.nextSibling !== l) box.insertBefore(l, h.nextSibling);
     } catch (e) { /* Vorlesen ist eine Hilfe; Fehler darin dürfen die Seite nicht stören */ }
   }
   // Leistungs-Check Schritt für Schritt: nach jeder Frage neu unter die Frage (src/schritte.js zeichnet die Seite neu); im Ergebnis unter dessen Überschrift
@@ -5337,6 +5367,7 @@
         else if (ziel === 'sen-antrag') senWeiter('antrag');
         else if (ziel === 'pflege-einschaetzen') paOeffnen();
         else if (ziel === 'check') oeffneVon('leistungen', true);
+        else if (/^sen-grp:[0-3]$/.test(ziel)) senWeiter('grp' + ziel.slice(8));
         else if (/^karte:/.test(ziel) && varKarten().indexOf(ziel.slice(6)) >= 0) sucheGehe('l-' + ziel.slice(6));
       }
     };
@@ -5358,18 +5389,20 @@
     var assistent = typeof PflegeAssistent !== 'undefined';
     var check = function () { oeffneVon('leistungen', true); };
     var brief = function () { $('goBriefe').click(); }; // Brief prüfen (Startkachel ist in der Variante versteckt, der Knopf bleibt im Dokument)
+    // Vereinfachung 30.11.2026 (Wunsch David: „viel zu ausführlich und unübersichtlich“, für 60-Jährige einfach): wenige Kacheln mit kurzem Titel
+    // und kurzer Unterzeile; Einschätzen, Beantragen und „Was zahlt die Pflegekasse?“ stehen gemeinsam unter „Pflegegrad“, die Schuldnerberatung
+    // unter „Was steht mir zu?“ → „Geld zum Leben“. Kein Ziel fällt weg (test/test-variante-pflege.js prüft die Erreichbarkeit).
     if (senSeite === 'selbst') {
-      frage('sv.selbst.frage');
-      liste([['check', 'sv.k.check', 'sv.k.check.t', function () { senWeiter('was'); }], ['schaetzen', 'pu.schaetzen', 'pu.schaetzen.t', function () { paOeffnen(); }, assistent],
-        ['antrag', 'sv.k.antrag', 'sv.k.antrag.t', function () { senWeiter('antrag'); }], ['pflege', 'sv.k.pflege', 'sv.k.pflege.t', function () { puOeffnen('pg'); }],
-        ['geld', 'sv.geld', 'sv.geld.t', function () { senWeiter('geld'); }], ['brief', 'home.brief', 'sux.brief.t', brief]]);
+      liste([['check', 'sux.k.was', 'sux.k.was.t', function () { senWeiter('was'); }], ['pflege', 'sux.k.pg', 'sux.k.pg.t', function () { senWeiter('pflegegrad'); }],
+        ['brief', 'sux.k.brief', 'sux.k.brief.t', brief]]);
       varSprechen(box);
     } else if (senSeite === 'angeh') {
-      frage('sv.angeh.frage');
-      liste([['hilfen', 'sv.hilfen', 'sv.hilfen.t', function () { senWeiter('hilfen'); }], ['schaetzen', 'sv.k.schaetzenA', 'sv.k.schaetzenA.t', function () { paOeffnen(); }, assistent],
-        ['antrag', 'sv.k.antrag', 'sv.k.antragA.t', function () { senWeiter('antrag'); }], ['pflege', 'sv.k.pflegeA', 'sv.k.pflegeA.t', function () { puOeffnen('pg'); }],
-        ['check', 'sv.k.checkA', 'sv.k.checkA.t', check], ['brief', 'home.brief', 'sux.briefA.t', brief]]);
+      liste([['hilfen', 'sv.hilfen', 'sux.k.hilfen.t', function () { senWeiter('hilfen'); }], ['pflege', 'sux.k.pg', 'sux.k.pg.t', function () { senWeiter('pflegegrad'); }],
+        ['check', 'sux.k.checkA', 'sux.k.checkA.t', check], ['brief', 'sux.k.brief', 'sux.k.briefA.t', brief]]);
       varSprechen(box);
+    } else if (senSeite === 'pflegegrad') {
+      liste([['schaetzen', 'sux.k.schaetzen', 'sux.k.schaetzen.t', function () { paOeffnen(); }, assistent], ['antrag', 'sv.k.antrag', 'sux.k.antrag.t', function () { senWeiter('antrag'); }],
+        ['pflege', 'sux.k.kasse', 'sux.k.kasse.t', function () { puOeffnen('pg'); }]]);
     } else if (senSeite === 'geld') {
       frage('sv.geld.frage');
       liste([['check', 'sv.k.geldcheck', 'sv.k.geldcheck.t', check], ['brief', 'home.brief', 'home.brief.t', function () { $('goBriefe').click(); }]]);
@@ -5381,6 +5414,8 @@
       var ok = false;
       if (window.SENIOREN && typeof window.SENIOREN.render === 'function') { try { ok = window.SENIOREN.render(SEN_INHALT[senSeite], innen, senCtx()) !== false; } catch (e) { innen.innerHTML = ''; } }
       if (!ok) { var ph = document.createElement('p'); ph.className = 'sen-platzhalter'; ph.textContent = t('sv.bald'); innen.appendChild(ph); }
+      // „Geld zum Leben“: Weg zur kostenlosen Schuldnerberatung (früher Seite „Geld im Alter“)
+      if (senSeite === 'grp1') { var sh2 = document.createElement('p'); sh2.className = 'pf-frage'; sh2.textContent = t('sv.schulden'); box.appendChild(sh2); linkKarte(box, 'sen-sb', SB_SUCHE_URL, t('sb.finden.link'), t('sb.finden.link.t')); }
     }
     // Ausdrucken gut sichtbar (Browser: Druckdialog; App: wie die anderen Texte als PDF drucken oder teilen)
     var dz = document.createElement('p'); dz.className = 'btns sen-druck no-print';
@@ -5533,6 +5568,34 @@
     if (f.id === 'gebJahr' && (v < 1920 || v > new Date().getFullYear() - 18)) return t('sux.p.geb'); // gefragt ist die älteste erwachsene Person: jünger als 18 ist ein Tippfehler
     if (f.id === 'miete' && v > 0 && v < 50) return t('sux.p.klein');
     return '';
+  }
+  // ----- Ergebnis kürzer (Vereinfachung 30.11.2026): Überschrift „Ihr Ergebnis“, ein Satz, Karten; „Entweder oder“ als ein Satz (die Erklärung
+  // steht unverändert unter „Mehr zu den zwei Wegen“); „Gut zu wissen“, Beratungsstelle und „Wahrscheinlich nicht passend“ unter „Mehr“.
+  // Nichts wird gelöscht, nur zugeklappt. Rechtlicher Hinweis „Erste Einschätzung, keine Rechtsberatung“ bleibt als kleine Zeile am Ende.
+  var varErgOffen = false;
+  function varErgebnis(out) {
+    var n = { ja: 0, vielleicht: 0 }; out.results.forEach(function (r) { if (r.level in n) n[r.level]++; });
+    var h = $('h-res'); h.setAttribute('data-t', 'sux.erg.h'); h.textContent = t('sux.erg.h');
+    var satz = $('resSatz');
+    if (n.ja + n.vielleicht > 0) { satz.hidden = false; satz.textContent = t(n.ja ? 'sux.erg.ja' : 'sux.erg.vl'); }
+    var w = out.wege, box = $('wege');
+    if (w && box && !box.querySelector('.var-weg-satz')) {
+      var hw = $('h-wege'); if (hw) hw.textContent = t('sux.erg.weg', { a: wegName(w, 'a'), b: wegName(w, 'b') });
+      var vor = w.lage === 'aVor' ? 'a' : w.lage === 'bUeblich' ? 'b' : '';
+      var ps = document.createElement('p'); ps.className = 'var-weg-satz'; ps.textContent = vor ? t('sux.erg.wegVor', { x: wegName(w, vor) }) : t('sux.erg.wegBeide');
+      if (hw) hw.parentNode.insertBefore(ps, hw.nextSibling);
+      var mehr = box.querySelector(':scope > details.mehr');
+      ['.wege-lage', '.weg-nicht'].forEach(function (sel) { var e = box.querySelector(sel); if (e && mehr) mehr.insertBefore(e, mehr.children[1] || null); });
+    }
+    var cards = $('cards'), tipps = $('ergTipps'), nein = cards.querySelector('.neinbox');
+    if ((tipps || nein) && !$('varErgMehr')) {
+      var d = document.createElement('details'); d.className = 'mehr var-erg-mehr'; d.id = 'varErgMehr';
+      var sm = document.createElement('summary'); sm.textContent = t('sux.erg.mehr'); d.appendChild(sm);
+      var anker = $('mappeKnopf') && $('mappeKnopf').parentNode === cards ? $('mappeKnopf').nextSibling : (tipps || nein);
+      cards.insertBefore(d, anker);
+      [tipps, nein].forEach(function (e) { if (e) d.appendChild(e); });
+      d.open = varErgOffen; d.addEventListener('toggle', function () { varErgOffen = d.open; });
+    }
   }
   if (window.__SOLO_TEST__) window.__soloVariante = { telNummern: varTelNummern, filter: varFilter, karten: VAR_KARTEN, kartenKinder: VAR_KARTEN_KINDER, variante: VARIANTE };
   if (window.__SOLO_TEST__) window.__soloVariante.fragen = varFragen;

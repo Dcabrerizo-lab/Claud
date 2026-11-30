@@ -15,8 +15,8 @@
 <!--TEIL stil-->
   /* ===== Variante „SoLo Pflege“: für ältere Menschen (BAGSO-Leitfaden „Ältere Menschen und digitale Angebote“, WCAG 2.2 AA/AAA:
      große Grundschrift, hoher Kontrast, große Tippflächen ≥ 48 px, wenig Text auf einmal) ===== */
-  html.var-pflege { font-size: 19px; }
-  html.var-pflege.big { font-size: 22px; }
+  html.var-pflege { font-size: 18px; } /* Vereinfachung 30.11.2026: normal-groß statt 19/22 px (weniger Silbentrennung, weniger Blättern) */
+  html.var-pflege.big { font-size: 20px; }
   .var-pflege .app { --muted: #48443e; --field: #5f574d; --line: #ddd2c1; --kante: #cfc3b0; line-height: 1.55; }
   @media (prefers-color-scheme: dark) { .var-pflege .app { --muted: #d9d2c7; --field: #b3a897; --line: #4a443c; --kante: #4a443c; } }
   .var-pflege button, .var-pflege .btn, .var-pflege a.uk-karte, .var-pflege select, .var-pflege input:not([type="checkbox"]):not([type="radio"]) { min-height: 48px; }
@@ -128,3 +128,40 @@
   /* Punkt 22: deutliche Rückmeldung beim Tippen, Haken an der gewählten Antwort */
   .var-pflege :is(.es-btn, .sk, .weg, .uk-karte, .btn, .zeile):active { outline: 3px solid var(--accent); outline-offset: 2px; }
   .var-pflege .es-btn.an:not([role="checkbox"]):not(.es-weiter):not(.es-skip) > span:last-child::after { content: " ✓"; font-weight: 700; }
+  /* ===== Vereinfachung 30.11.2026 (Wunsch David: „viel zu ausführlich und unübersichtlich“, für 60-Jährige einfach) =====
+     Weniger auf einmal: kleinere Überschriften, kurze Kacheln, Vorlesen klein in der Kopfzeile, Zusatzinfos zugeklappt. */
+  .var-pflege .app.big { font-size: 1.1rem; }
+  .var-pflege :is(.ans-h, #h-res, .es-q, #h-sen) { font-size: 1.5rem; line-height: 1.25; }
+  .var-pflege #h-start { font-size: 1.4rem; }
+  .var-pflege :is(.ans-h, #h-res, .es-q, #h-sen, #h-start, .weg-txt b, .sk-txt b) { -webkit-hyphens: manual; hyphens: manual; overflow-wrap: break-word; }
+  /* Vorlesen: kleiner beschrifteter Knopf in der Kopfzeile neben „Zurück“; Tempo steht in den Einstellungen (Anzeige) */
+  .var-pflege .nav-kopf { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .var-pflege .vl-leiste.var-vl { display: inline-flex; flex-wrap: nowrap; margin: 0 0 10px; gap: 0; }
+  .var-pflege .nav-kopf .vl-leiste.var-vl { margin: 0; }
+  .var-pflege .var-vl .vl-tempo { display: none; }
+  .var-pflege .var-vl .vl-knopf { flex: 0 0 auto; width: auto; min-height: 44px; padding: 6px 14px; font-size: .95rem; border-radius: 999px; }
+  .var-pflege .var-vl .vl-hinweis { font-size: .85rem; }
+  /* Kacheln: Titel kräftig, Unterzeile kurz; etwas mehr Luft dazwischen */
+  .var-pflege .sen .weg { min-height: 64px; }
+  .var-pflege .sen .weg-txt span { font-size: .95rem; }
+  .var-pflege .sen-start { width: 100%; justify-content: center; min-height: 60px; font-size: 1.1rem; margin: 6px 0 18px; }
+  /* Pflegegrad beantragen: nummerierte Schritte mit Kurztitel und einer Zeile, Details zum Aufklappen */
+  .var-pflege .sen-schritte:has(.sen-schritt) { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 10px; }
+  .var-pflege .sen-schritt > summary { display: flex; align-items: center; gap: 12px; }
+  .var-pflege .sen-nr { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; display: inline-grid; place-items: center; font-weight: 800; background: var(--c-pflege, #2f5288); color: #fff; }
+  .var-pflege .sen-schritt-txt { display: grid; min-width: 0; }
+  .var-pflege .sen-schritt-txt span { font-size: .95rem; color: var(--muted); }
+  .var-pflege .sen-teil-h { margin-top: 14px; }
+  /* Quellen nicht im Hauptbild der Seiten (Stand und Quellen: Einstellungen → Über die App) */
+  .var-pflege .sen-inhalt .quellen, .var-pflege #v-sen .quellen { display: none; }
+  /* Telefon-Karte: ein Satz, Anruf-Knopf, Rest zum Aufklappen */
+  .var-pflege .var-sprechen-mehr { margin-top: 10px; }
+  .var-pflege .var-sprechen-mehr > summary { min-height: 44px; }
+  /* Ergebnis: weniger Kopfzeilen; „Weitere Möglichkeiten“ erreicht man über Zurück („Ihre Angaben“) */
+  .var-pflege .app.sf-erg #sfLeiste, .var-pflege .app.sf-erg #count, .var-pflege .app.sf-erg #vertrauen, .var-pflege .app.sf-erg #legende { display: none !important; }
+  .var-pflege #resSatz { font-size: 1.1rem; font-weight: 700; margin: 4px 0 12px; }
+  .var-pflege .var-weg-satz { font-weight: 600; margin: 0 0 10px; }
+  .var-pflege .var-erg-mehr { margin-top: 14px; }
+  .var-pflege .var-erg-mehr > summary { min-height: 48px; font-weight: 700; }
+  .var-pflege .app.sf-erg .kb-open:not(:has(button:not([hidden]))), .var-pflege .app.sf-erg #together:empty { display: none; }
+  .var-pflege .app.sf-erg .summary { margin-bottom: 4px; padding-bottom: 0; }

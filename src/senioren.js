@@ -102,21 +102,36 @@ var SENIOREN = (function () {
     return b;
   }
 
+  // Pflegegrad beantragen (Vereinfachung 30.11.2026, Wunsch David „viel zu ausführlich“): 5 Schritte mit Kurztitel und einer Zeile;
+  // der geprüfte ausführliche Text steht unverändert zum Aufklappen darin (Schritt 4 „Am Termin“ in der Begutachtung, Schritt 7 „Höherer
+  // Pflegegrad“ im Widerspruch). Keine neuen Rechtsaussagen.
+  function schritt(nr, titelKey, zeileKey, p, inhalt) {
+    var d = el('details', 'mehr tipp sen-schritt'); d.setAttribute('data-sen', titelKey);
+    var s = el('summary');
+    var n = el('span', 'sen-nr', String(nr)); n.setAttribute('aria-hidden', 'true'); s.appendChild(n);
+    var tx = el('span', 'sen-schritt-txt'); tx.appendChild(el('b', null, tApp(titelKey) || t(zeileKey, p))); var z = t(zeileKey, p);
+    // Zeile ohne den Kurztitel davor („Heute anrufen: …“ → „Geld gibt es ab dem Monat des Antrags“)
+    var i = z.indexOf(': '); if (tApp(titelKey) && i > 0 && i < 40) z = z.slice(i + 2);
+    if (tApp(titelKey)) tx.appendChild(el('span', null, z.charAt(0).toUpperCase() + z.slice(1)));
+    s.appendChild(tx); d.appendChild(s);
+    inhalt.forEach(function (x) { d.appendChild(x); });
+    return d;
+  }
+  function teil(key, p) { var f = document.createDocumentFragment(); var h = el('p', 'sen-teil-h'); h.appendChild(el('b', null, t(key + '.kurz', p))); f.appendChild(h); f.appendChild(el('p', null, t(key, p))); return f; }
   function antrag(box, opt) {
     box.appendChild(el('h2', null, t('sen.antrag.h'))).id = 'h-sen-antrag';
     box.appendChild(el('p', 'lead', t('sen.antrag.lead')));
     var ol = el('ol', 'sen-schritte');
     var li = function (x) { var l = el('li'); l.appendChild(x); ol.appendChild(l); };
-    li(karte('sen.antrag.s1', 'telefon', null, [el('p', 'small', t('sen.antrag.s1.wer'))]));
-    li(karte('sen.antrag.s2', 'person', { tage: w('beratungTage') }));
+    var tage = { tage: w('beratungTage') }, bescheid = { tage: w('bescheidArbeitstage'), betrag: euro(WERTE.verzugJeWoche.wert) };
     var ul = el('ul', 'sen-liste');
     for (var i = 0; i < 6; i++) ul.appendChild(el('li', null, t('sen.antrag.liste.' + i)));
     var lh = el('p', 'sen-liste-h'); lh.appendChild(el('b', null, t('sen.antrag.liste.h')));
-    li(karte('sen.antrag.s3', 'liste', null, [lh, ul]));
-    li(karte('sen.antrag.s4', 'haus'));
-    li(karte('sen.antrag.s5', 'uhr', { tage: w('bescheidArbeitstage'), betrag: euro(WERTE.verzugJeWoche.wert) }));
-    li(karte('sen.antrag.s6', 'post'));
-    li(karte('sen.antrag.s7', 'weiter'));
+    li(schritt(1, 'sux.antrag.k1', 'sen.antrag.s1.kurz', null, [el('p', null, t('sen.antrag.s1')), el('p', 'small', t('sen.antrag.s1.wer'))]));
+    li(schritt(2, 'sux.antrag.k2', 'sen.antrag.s2.kurz', tage, [el('p', null, t('sen.antrag.s2', tage))]));
+    li(schritt(3, 'sux.antrag.k3', 'sen.antrag.s3.kurz', null, [el('p', null, t('sen.antrag.s3')), lh, ul, teil('sen.antrag.s4')]));
+    li(schritt(4, 'sux.antrag.k4', 'sen.antrag.s5.kurz', bescheid, [el('p', null, t('sen.antrag.s5', bescheid))]));
+    li(schritt(5, 'sux.antrag.k5', 'sen.antrag.s6.kurz', null, [el('p', null, t('sen.antrag.s6')), teil('sen.antrag.s7')]));
     box.appendChild(ol);
     box.appendChild(navKnopf('pflege-einschaetzen', t('sen.antrag.einschaetzen'), box, opt));
     box.appendChild(quellen());
@@ -171,7 +186,7 @@ var SENIOREN = (function () {
   function angehoerige(box, opt) {
     var r = R(), geteilt = !!(opt && typeof opt.navigiere === 'function');
     box.appendChild(el('h2', null, t('sen.ang.h'))).id = 'h-sen-angehoerige';
-    box.appendChild(el('p', 'lead', t('sen.ang.lead')));
+    if (!geteilt) box.appendChild(el('p', 'lead', t('sen.ang.lead'))); // in der App (geteilt) ohne Einleitung: der Kasten „Die 3 wichtigsten Schritte“ sagt es
     // „Die 3 wichtigsten Schritte“ als hervorgehobener, nummerierter Kasten
     var top = el('section', 'sen-top3'); top.setAttribute('aria-labelledby', 'sen-top3-h');
     var th = el('h3', 'sen-abschnitt', tApp('sux.ang.top3') || t('sen.ang.top.h')); th.id = 'sen-top3-h'; top.appendChild(th);
@@ -205,13 +220,22 @@ var SENIOREN = (function () {
     { h: 'sux.grp.kosten', karten: ['rundfunk', 'zuzahl'] }
   ];
   var SYM_KARTE = { pflege: 'herz', hzp: 'herz', lpg: 'herz', gsa: 'geld', wohngeld: 'haus', emrente: 'schild', srente: 'kalender', ausweis: 'person', pausch: 'geld', blindengeld: 'person', rundfunk: 'post', zuzahl: 'liste' };
+  // „Was steht mir zu?“ (Vereinfachung 30.11.2026): großer Knopf zum Check, darunter nur vier Themen-Kacheln; jedes Thema öffnet eine kurze Seite
+  // mit seinen Leistungen (selbstGruppe). Ohne opt.navigiere (eigenständig, z. B. im Test) stehen die Leistungen wie bisher direkt darunter.
+  var SYM_GRUPPE = ['herz', 'geld', 'person', 'post'];
   function selbst(box, opt) {
-    var names = (typeof Rules !== 'undefined' && Rules.NAMES) || {};
     box.appendChild(el('h2', null, t('sen.selbst.h'))).id = 'h-sen-selbst';
-    box.appendChild(el('p', 'lead', t('sen.selbst.lead')));
-    box.appendChild(navKnopf('check', t('sen.selbst.check'), box, opt));
-    GRUPPEN_SELBST.forEach(function (g) {
-      var h = tApp(g.h); if (h) box.appendChild(el('h3', 'sen-abschnitt', h));
+    var start = navKnopf('check', tApp('sux.was.start') || t('sen.selbst.check'), box, opt); start.classList.add('sen-start'); box.appendChild(start);
+    if (!(opt && typeof opt.navigiere === 'function')) { GRUPPEN_SELBST.forEach(function (g, i) { selbstGruppe(i)(box, opt); }); return; }
+    var h = tApp('sux.was.themen'); if (h) box.appendChild(el('p', 'pf-frage', h));
+    var l = el('div', 'weg-liste sen-themen'); box.appendChild(l);
+    GRUPPEN_SELBST.forEach(function (g, i) { var z = zeile(SYM_GRUPPE[i], tApp(g.h) || g.h, tApp(g.h + '.t'), 'sen-grp:' + i, box, opt); z.setAttribute('data-gruppe', String(i)); l.appendChild(z); });
+  }
+  function selbstGruppe(i, alsSeite) {
+    return function (box, opt) {
+      var g = GRUPPEN_SELBST[i], names = (typeof Rules !== 'undefined' && Rules.NAMES) || {};
+      var h = tApp(g.h) || g.h, eigen = !!alsSeite;
+      box.appendChild(el(eigen ? 'h2' : 'h3', eigen ? null : 'sen-abschnitt', h)); // eigene Seite: h2 (oben schon als Seitentitel, per CSS ausgeblendet)
       var l = el('div', 'weg-liste sen-karten'); box.appendChild(l);
       g.karten.forEach(function (id) {
         if (KARTEN_SELBST.indexOf(id) < 0) return;
@@ -220,10 +244,11 @@ var SENIOREN = (function () {
         if (unter.toLowerCase().indexOf(String(name).toLowerCase()) >= 0 && unter.length < String(name).length + 12) unter = '';
         var z = zeile(SYM_KARTE[id], name, unter, 'karte:' + id, box, opt); z.setAttribute('data-karte', id); l.appendChild(z);
       });
-    });
+    };
   }
 
-  var SEITEN = { 'sen-antrag': antrag, 'sen-angehoerige': angehoerige, 'sen-selbst': selbst, 'sen-ang-entl': gruppe('sen-ang-entl'), 'sen-ang-arbeit': gruppe('sen-ang-arbeit'), 'sen-ang-schutz': gruppe('sen-ang-schutz'), 'sen-ang-hilfe': gruppe('sen-ang-hilfe') };
+  var SEITEN = { 'sen-antrag': antrag, 'sen-angehoerige': angehoerige, 'sen-selbst': selbst, 'sen-ang-entl': gruppe('sen-ang-entl'), 'sen-ang-arbeit': gruppe('sen-ang-arbeit'), 'sen-ang-schutz': gruppe('sen-ang-schutz'), 'sen-ang-hilfe': gruppe('sen-ang-hilfe'),
+    'sen-grp-0': selbstGruppe(0, true), 'sen-grp-1': selbstGruppe(1, true), 'sen-grp-2': selbstGruppe(2, true), 'sen-grp-3': selbstGruppe(3, true) };
   function render(id, container, opt) {
     if (!SEITEN[id] || !container) return false;
     container.textContent = '';

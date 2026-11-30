@@ -51,7 +51,9 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   await warte(20);
   check('Keine Skriptfehler beim Laden', errors.length === 0, errors.join('; '));
   check('Klasse var-pflege am Dokument', d.documentElement.classList.contains('var-pflege'));
-  check('Erster Start: große Schrift an', d.documentElement.classList.contains('big') && $('bigBtn').getAttribute('aria-checked') === 'true');
+  // Vereinfachung 30.11.2026: normale Grundschrift 18 px (Variante) statt automatisch „Große Schrift“; der Schalter bleibt in den Einstellungen
+  check('Erster Start: normale Schrift (nicht doppelt groß), Schalter „Große Schrift“ aus', !d.documentElement.classList.contains('big') && $('bigBtn').getAttribute('aria-checked') === 'false');
+  check('Einstellungen: Schalter „Langsam vorlesen“ neben „Große Schrift“', !!$('varTempo') && $('varTempo').getAttribute('role') === 'switch');
   check('Titel „SoLo Pflege & Rente“', /SoLo\s*Pflege & Rente/.test(d.querySelector('h1 .titel').textContent));
   check('Startseite: zwei große Einstiege', sichtbar($('goSelbst')) && sichtbar($('goAngeh')) && $('goSelbst').textContent.includes(de['sv.selbst']) && $('goAngeh').textContent.includes(de['sv.angeh']));
   // Wunsch David 24.11.2026: Startseite nur mit den zwei Einstiegen (alle übrigen Ziele über die Unterseiten, siehe unten „Inventur“)
@@ -63,21 +65,37 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   $('goSelbst').click();
   check('Ich brauche selbst Hilfe: eigene Seite', ansicht() === 'sen' && $('h-sen').textContent === de['sv.selbst']);
   const knoepfe = () => [...$('senInhalt').querySelectorAll('.weg-liste .weg')].filter((b) => !b.hidden).map((b) => b.id);
-  check('Selbst: Check, Einschätzen, Antrag, Pflegekasse, Geld, Brief', knoepfe().join() === 'sen-selbst-check,sen-selbst-schaetzen,sen-selbst-antrag,sen-selbst-pflege,sen-selbst-geld,sen-selbst-brief', knoepfe());
-  check('Selbst: Karte „Lieber mit jemandem sprechen?“ mit Bürgertelefon', !!$('senInhalt').querySelector('#varSprechen a.var-tel[href^="tel:"]') && !!$('varSprechenMehr'));
+  // Vereinfachung 30.11.2026: drei Kacheln (Was steht mir zu?, Pflegegrad, Brief) + Telefon-Karte; Einschätzen/Antrag/Pflegekasse unter „Pflegegrad“
+  check('Selbst: Was steht mir zu?, Pflegegrad, Brief', knoepfe().join() === 'sen-selbst-check,sen-selbst-pflege,sen-selbst-brief', knoepfe());
+  check('Selbst: Kacheltitel kurz (höchstens 4 Wörter)', [...$('senInhalt').querySelectorAll('.weg-liste .weg .weg-txt b')].every((b) => b.textContent.trim().split(/\s+/).length <= 4));
+  check('Selbst: Karte „Lieber mit jemandem sprechen?“ mit Bürgertelefon, Rest zum Aufklappen', !!$('senInhalt').querySelector('#varSprechen a.var-tel[href^="tel:"]') && !!$('senInhalt').querySelector('#varSprechen details #varSprechenMehr'));
   check('Ausdrucken sichtbar', !!$('senInhalt').querySelector('.sen-druck button'));
   $('senInhalt').querySelector('.sen-druck button').click();
   check('Ausdrucken öffnet den Druck (Browser)', w.__gedruckt === true);
   $('sen-selbst-check').click();
-  check('„Welche Hilfen stehen mir zu?“: Übersicht aus src/senioren.js', $('h-sen').textContent === de['sv.k.check'] && !!$('senInhalt').querySelector('.sen-inhalt [data-karte="gsa"]'));
-  check('„Was steht mir zu?“: antippbare Zeilen in Gruppen, Check-Knopf oben', $('senInhalt').querySelectorAll('.sen-inhalt button.weg[data-karte]').length >= 12 && $('senInhalt').querySelector('.sen-inhalt button').getAttribute('data-sen-ziel') === 'check');
+  check('„Was steht mir zu?“: großer Knopf zum Check, darunter vier Themen', $('h-sen').textContent === de['sux.k.was'] && $('senInhalt').querySelector('.sen-inhalt button').getAttribute('data-sen-ziel') === 'check' &&
+    $('senInhalt').querySelectorAll('.sen-inhalt [data-sen-ziel^="sen-grp:"]').length === 4 && !$('senInhalt').querySelector('.sen-inhalt [data-karte]'));
+  // Jedes Thema öffnet eine kurze Seite mit seinen Leistungen; zusammen alle 12 Leistungen von früher
+  const inThemen = [];
+  for (let g = 0; g < 4; g++) {
+    $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="sen-grp:' + g + '"]').click(); await warte(20);
+    [...$('senInhalt').querySelectorAll('.sen-inhalt button.weg[data-karte]')].forEach((b) => inThemen.push(b.getAttribute('data-karte')));
+    if (g === 1) check('Thema „Geld zum Leben“: Schuldnerberatung', !!$('sen-sb') && /meine-schulden\.de/.test($('sen-sb').href));
+    d.querySelector('#v-sen [data-nav-zurueck]').click(); await warte(20);
+  }
+  check('Themen: alle 12 Leistungen erreichbar (gsa, wohngeld, pflege …)', inThemen.length === 12 && ['pflege', 'gsa', 'wohngeld', 'ausweis', 'rundfunk', 'zuzahl'].every((k) => inThemen.includes(k)), inThemen);
   const nav = $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="check"]');
   if (nav) nav.click();
   check('… Knopf führt zum Leistungs-Check', ansicht() === 'leistungen');
   await warte(50); d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(50);
   $('goSelbst').click(); await warte(50);
-  $('sen-selbst-antrag').click(); await warte(50);
-  check('Unterseite Pflegegrad beantragen mit Schritten aus src/senioren.js', $('h-sen').textContent === de['sv.antrag'] && $('senInhalt').querySelectorAll('.sen-inhalt .sen-schritte > li').length === 7);
+  $('sen-selbst-pflege').click(); await warte(50);
+  check('„Pflegegrad“: Einschätzen, Beantragen, Was zahlt die Pflegekasse', $('h-sen').textContent === de['sux.k.pg'] && knoepfe().join() === 'sen-pflegegrad-schaetzen,sen-pflegegrad-antrag,sen-pflegegrad-pflege', knoepfe());
+  $('sen-pflegegrad-antrag').click(); await warte(50);
+  check('Unterseite Pflegegrad beantragen: 5 Schritte mit Kurztitel', $('h-sen').textContent === de['sv.antrag'] && $('senInhalt').querySelectorAll('.sen-inhalt .sen-schritte > li').length === 5 &&
+    [...$('senInhalt').querySelectorAll('.sen-schritt-txt b')].map((b) => b.textContent).join() === ['sux.antrag.k1', 'sux.antrag.k2', 'sux.antrag.k3', 'sux.antrag.k4', 'sux.antrag.k5'].map((k) => de[k]).join());
+  check('… geprüfte Langtexte bleiben (zum Aufklappen), auch „Am Termin“ und „Höherer Pflegegrad“', ['sen.antrag.s1', 'sen.antrag.s4', 'sen.antrag.s6', 'sen.antrag.s7'].every((k) => $('senInhalt').textContent.includes(de[k].slice(0, 30))));
+  d.querySelector('#v-sen [data-nav-zurueck]').click(); await warte(30);
   const zur = () => d.querySelector('#v-sen [data-nav-zurueck]');
   zur().click(); await warte(30);
   check('Zurück: wieder „Ich brauche selbst Hilfe“', ansicht() === 'sen' && $('h-sen').textContent === de['sv.selbst']);
@@ -85,7 +103,7 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   check('Zurück: Startseite', ansicht() === 'start');
   $('goAngeh').click();
   check('Ich pflege einen Angehörigen: zuerst Hilfen für Angehörige', ansicht() === 'sen' && knoepfe()[0] === 'sen-angeh-hilfen');
-  check('Angehörige: Hilfen, Einschätzen, Antrag, Pflegekasse, Check, Brief', knoepfe().join() === 'sen-angeh-hilfen,sen-angeh-schaetzen,sen-angeh-antrag,sen-angeh-pflege,sen-angeh-check,sen-angeh-brief', knoepfe());
+  check('Angehörige: Hilfen, Pflegegrad, Hilfen für den Angehörigen (Check), Brief', knoepfe().join() === 'sen-angeh-hilfen,sen-angeh-pflege,sen-angeh-check,sen-angeh-brief', knoepfe());
   check('Angehörige: Karte „Lieber mit jemandem sprechen?“ mit Bürgertelefon', !!$('senInhalt').querySelector('#varSprechen a.var-tel[href^="tel:"]'));
   $('varSprechenMehr').click(); await warte(20);
   check('„Mehr Wege zur Beratung“ öffnet „Hilfe am Telefon“, Zurück führt zu den Angehörigen', $('h-sen').textContent === de['sen.ang.hilfe.h'] && (zur().click(), $('h-sen').textContent === de['sv.angeh']));
@@ -101,11 +119,9 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   check('Gruppe „Hilfe am Telefon“: Bürgertelefon als Knopf mit tel:-Link', $('h-sen').textContent === de['sen.ang.hilfe.h'] && !!$('senInhalt').querySelector('a.sen-tel-knopf[href^="tel:"]'));
   zur().click(); await warte(); zur().click(); await warte(); zur().click(); await warte();
   check('Zurück aus den Angehörigen-Seiten: Startseite', ansicht() === 'start');
-  $('goSelbst').click(); await warte(20);
-  $('sen-selbst-geld').click(); await warte(20);
-  check('Geld im Alter: Check, Brief und Schuldnerberatung', knoepfe().join() === 'sen-geld-check,sen-geld-brief' && !!$('sen-sb') && /meine-schulden\.de/.test($('sen-sb').href));
-  $('sen-geld-check').click();
-  check('Check aus „Geld im Alter“ öffnet die Leistungen', ansicht() === 'leistungen');
+  $('goAngeh').click(); await warte(20);
+  $('sen-angeh-check').click();
+  check('Check aus „Hilfen für Ihren Angehörigen“ öffnet die Leistungen', ansicht() === 'leistungen');
   await warte(20);
   check('Leistungs-Check: Frage für Frage als Standard (erste Frage)', !!$('sfFrage') && $('sfFrage').textContent === de['sf.q.adults'], ($('sfFrage') || {}).textContent);
   const opt = [...$('schritte').querySelectorAll('[data-i]')].find((x) => x.textContent.trim() === de['sux.a.allein']);
