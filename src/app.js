@@ -5582,10 +5582,13 @@
     if (w && box && !box.querySelector('.var-weg-satz')) {
       var hw = $('h-wege'); if (hw) hw.textContent = t('sux.erg.weg', { a: wegName(w, 'a'), b: wegName(w, 'b') });
       var vor = w.lage === 'aVor' ? 'a' : w.lage === 'bUeblich' ? 'b' : '';
+      // Lage „wahl“ (knapp, Kinderzuschlag): Der Satz zur Lage enthält eine Warnung („Wichtig: …“), die vor dem Antrag zählt. Er bleibt sichtbar,
+      // und „Lassen Sie beides prüfen“ entfällt, weil ein Antrag auf Grundsicherungsgeld den Weg zum Kinderzuschlag versperren kann (Prüfung 30.11.2026).
+      var wahl = !w.rente && w.lage === 'wahl';
       var ps = document.createElement('p'); ps.className = 'var-weg-satz'; ps.textContent = vor ? t('sux.erg.wegVor', { x: wegName(w, vor) }) : t('sux.erg.wegBeide');
-      if (hw) hw.parentNode.insertBefore(ps, hw.nextSibling);
+      if (hw && !wahl) hw.parentNode.insertBefore(ps, hw.nextSibling);
       var mehr = box.querySelector(':scope > details.mehr');
-      ['.wege-lage', '.weg-nicht'].forEach(function (sel) { var e = box.querySelector(sel); if (e && mehr) mehr.insertBefore(e, mehr.children[1] || null); });
+      (wahl ? ['.weg-nicht'] : ['.wege-lage', '.weg-nicht']).forEach(function (sel) { var e = box.querySelector(sel); if (e && mehr) mehr.insertBefore(e, mehr.children[1] || null); });
     }
     var cards = $('cards'), tipps = $('ergTipps'), nein = cards.querySelector('.neinbox');
     if ((tipps || nein) && !$('varErgMehr')) {
