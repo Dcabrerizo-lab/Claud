@@ -11,7 +11,7 @@
   "sux.h.geld": "Most people do not tick anything here. Only if something applies will the app ask for the amount. For the basic pension (Grundrente), periods with unemployment benefit (Arbeitslosengeld) and voluntary contributions do not count.",
   "sux.g.zweitEk": "A second income, for example a widow's or widower's pension or a Minijob",
   "sux.g.zusatz": "Company pension, Riester pension or private pension",
-  "sux.g.grundrente": "At least 33 years of pension periods from work, raising children or care (not counting periods with unemployment benefit (Arbeitslosengeld))",
+  "sux.g.grundrente": "At least 33 years of pension insurance periods from work, raising children or caring for someone (not counting periods with unemployment benefit (Arbeitslosengeld))",
   "sux.g.auto": "There is a car",
   "sux.g.unterhalt": "I pay maintenance to someone who lives elsewhere",
   "sux.p.netto0": "Please check: net is usually a little less than gross, but not €0. If the number is correct, tap “Next” again.",
