@@ -123,7 +123,10 @@ const ergebnis = (p) => p.evaluate(() => {
   // Sprachen: kein Rohschlüssel, alle Knöpfe beschriftet, Arabisch rechts nach links
   await p.click('#es-neu');
   for (const l of ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so', 'de'].filter((l, i) => SHARD.nimm(i) || l === 'de')) { // Deutsch zuletzt in jedem Teil: danach gleicher Zustand wie ohne Aufteilung
-    await p.click('#es-raus'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, l); await p.evaluate(() => document.getElementById('einfachBtn').click());
+    await p.click('#es-raus'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, l);
+    // Sprachblöcke werden erst beim Wechsel entpackt (src/sprachladen.js, asynchron): warten, bis die Sprache gilt (CI war manchmal schneller als das Entpacken)
+    await p.waitForFunction((x) => document.getElementById('app').getAttribute('lang') === x, l, { timeout: 10000 }).catch(() => {});
+    await p.evaluate(() => document.getElementById('einfachBtn').click());
     const t = await p.textContent('#einfach');
     ok('Sprache ' + l + ': keine Rohschlüssel in der einfachen Version', !/\b(es|einfach)\.[a-zA-Z]+/.test(t), t.slice(0, 120));
     if (l === 'ar') ok('Arabisch: rtl', (await p.evaluate(() => document.getElementById('app').getAttribute('dir'))) === 'rtl');
@@ -144,13 +147,12 @@ const ergebnis = (p) => p.evaluate(() => {
   // Leistungs-Check: Auswahl beim ersten Öffnen, Schritt für Schritt, Umschalten (ausführlich in test/test-schritte.js)
   const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE' });
   const p3 = await c3.newPage(); p3.on('pageerror', (e) => errs.push(e.message)); await p3.goto('file://' + file + '#leistungen');
-  ok('Erstes Öffnen: zwei Karten zur Auswahl, Formular verborgen', await p3.isVisible('#sfWahlSchritt') && await p3.isVisible('#sfWahlAlles') && !(await p3.isVisible('#form')));
-  await p3.click('#sfWahlSchritt');
+  ok('Erstes Öffnen: gleich Frage 1 (keine Wegwahl), Formular verborgen', !(await p3.isVisible('#sfWahlSchritt')) && await p3.isVisible('#sfFrage') && !(await p3.isVisible('#form')));
   ok('Schritt für Schritt: eine Frage, großer Antwort-Knopf', await p3.isVisible('#sfFrage') && !(await p3.isVisible('#form')) && (await p3.locator('#schritte .es-btn').first().boundingBox()).height >= 56);
   await p3.click('#schritte [data-i="0"]'); await p3.waitForTimeout(400);
   ok('Nach der Antwort: nächste Frage mit „← Zurück“ oben', await p3.isVisible('#sfZurueck'));
   ok('Frageseite: oben keine Wegwahl (nur Zurück und Fortschritt)', !(await p3.isVisible('#sfWegAlles')));
-  await p3.evaluate(() => document.getElementById('sfWegAlles').click()); // Umschalten (sichtbar in „Deine Angaben“ und auf der Startwahl)
+  await p3.evaluate(() => document.getElementById('sfAllesBtn').click()); // Umschalten (Einstellungen → Für Fachkräfte: „Alle Fragen auf einer Seite“)
   ok('Umschalten: Formular sichtbar, Antwort übernommen', await p3.isVisible('#form') && await p3.isChecked('#adults1'));
   await c3.close();
   ok('Keine Skriptfehler', errs.length === 0, errs.join(' | '));

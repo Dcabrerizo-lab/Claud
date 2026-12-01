@@ -13,6 +13,7 @@ Die Matrix hält für jede Haushalts-/Familienkonstellation × Leistung fest: An
 | Pflege (SGB XI), Hilfe zur Pflege, Grundsicherung im Alter, Rente, Schwerbehinderung | `pflege.md` | `test/test-rechtsmatrix-pflege.js` |
 | Pfändung, P-Konto, Schulden, Fristen, Briefe, Bescheid-Prüfer, Antragsmappe | `schulden.md` | `test/test-rechtsmatrix-schulden.js` |
 | Texte und 13 Sprachen (Zahlen, Paragrafen, Anrede) | `texte.md` | `test/test-rechtsmatrix-texte.js` |
+| „Lohnt sich mehr Arbeit?“ (Netto, Freibeträge § 11b SGB II, Kinderzuschlag, Wohngeld, Wechsel der Wege) | `mehrarbeit.md` | `test/test-rechtsmatrix-mehrarbeit.js` |
 
 Die Tests laufen in jeder CI (`test/listen/regeln.txt`). Ändert sich Recht, wird zuerst die Matrix mit Quelle angepasst, dann Code und Testfälle (`test/rechtsmatrix/*.json`).
 

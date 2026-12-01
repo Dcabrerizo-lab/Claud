@@ -65,6 +65,7 @@ Abrufdatum aller Quellen: 24.11.2026, wenn nicht anders genannt. gesetze-im-inte
 | 24 | dasselbe mit Rente 520 + Lohn 900/720, Miete 500 | „möglich“ mit Spanne 40–90 € (nur in der Brutto-Lesart ≥ 50 €) | § 82 Abs. 3 Satz 1 SGB XII (EX-GSA-AE2, R-GSA-AE4) |
 | 25 | Rente nur brutto eingegeben, keine Kinder im Haushalt, knapp über der Grenze | „unwahrscheinlich“ erst, wenn es auch mit Kinderlosen-Zuschlag (Netto 0,6 % kleiner) nicht reicht, sonst „möglich“ | § 55 Abs. 3 SGB XI (EX-GSA-PV1, R-PV-01/02) |
 | 21 | Wohngeld Studium ab 45 allein | „möglich“ (kein § 20 WoGG ohne BAföG-Anspruch dem Grunde nach wegen Alters) | § 20 Abs. 2 WoGG; WoGVwV 20.21 |
+| 26 | Neue vorrangige Leistung (ZUK-01): Krankengeld ohne geschätzten Betrag (z. B. selbstständig), Baby kommt bald, allein | Zweite Rechnung mit dem Elterngeld (nicht abbrechen): Grundsicherungsgeld und Kinderzuschlag mit Hinweis „sobald Elterngeld gezahlt wird“, Grundsicherungsgeld „möglich“ statt „wahrscheinlich“ (Raster 01.12.2026) | § 12a SGB II; § 10 Abs. 5 BEEG |
 
 ## Offen (nicht in SoLo abgebildet)
 

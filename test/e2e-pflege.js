@@ -75,7 +75,8 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Ergebnisseite: höchstens 3 Kacheln', (await p.locator('#pflegeAssist .pa-kacheln > .uk-karte').count()) === 3);
   ok('Ergebnisseite: aus dem Leistungs-Check gekommen, Link zurück dorthin', await p.isVisible('#pflegeAssist .pa-links button:has-text("Zurück zum Leistungs-Check")'));
   // Gleiches Ergebnis wie die Rechnung von pflege.js mit den gespeicherten Antworten
-  const vgl = await p.evaluate(() => { const d = JSON.parse(localStorage.getItem('lotse.pflegecheck')); const r = Pflege.rechne(PflegeAssistent.eingabe(d.antworten, null)); return { pg: r.pg, punkte: r.gesamt, text: document.querySelector('#pflegeAssist .pa-punkte').textContent }; });
+  // Gespeichert ist verschlüsselt (src/geraet.js, Schlüssel nicht exportierbar in IndexedDB): mit demselben Schlüssel in der Seite entschlüsseln
+  const vgl = await p.evaluate(async () => { const roh = localStorage.getItem('lotse.pflegecheck'); const klar = !Geraet.istVerschluesselt(roh) ? roh : await new Promise((res, rej) => { const r = indexedDB.open('solo-geraet'); r.onsuccess = () => { const g = r.result.transaction('schluessel').objectStore('schluessel').get('aes-v1'); g.onsuccess = () => Geraet.entschluesseln(g.result.key, 'lotse.pflegecheck', roh).then(res, rej); }; r.onerror = rej; }); const d = JSON.parse(klar); const r = Pflege.rechne(PflegeAssistent.eingabe(d.antworten, null)); return { pg: r.pg, punkte: r.gesamt, text: document.querySelector('#pflegeAssist .pa-punkte').textContent }; });
   ok('Angezeigte Punkte = Rechnung pflege.js', vgl.text.startsWith(String(vgl.punkte).replace('.', ',') + ' von 100'), vgl);
   ok('Ergebnis zeigt Pflegegeld', /Pflegegeld: \d/.test(await p.textContent('#pflegeAssist')));
   ok('Ergebnis: kein seitliches Scrollen', await breit());

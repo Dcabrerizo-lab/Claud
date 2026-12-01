@@ -4,5 +4,10 @@
   "vl.tempo.normal": "Hız: normal",
   "vl.tempo.langsam": "Hız: yavaş",
   "vl.keineStimme": "Bu cihazda bu dil için sesli okuma sesi yüklü değil.",
-  "vl.aria": "Bu sayfayı sesli oku"
+  "vl.aria": "Bu sayfayı sesli oku",
+  "vl.set.h": "Sesli okuma",
+  "vl.set.zeigen": "“Sesli oku” düğmesini göster",
+  "vl.set.t": "Cihazın sesi sayfayı okur, internet olmadan da.",
+  "vl.set.langsam": "Yavaş sesli oku",
+  "vl.karte": "Bu kartı sesli oku"
 }

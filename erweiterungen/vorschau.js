@@ -224,6 +224,7 @@
     return { stufen, m5, inkontinenz: { harn: $('pf-harn').checked, stuhl: $('pf-stuhl').checked }, alterJahre: $('pf-alter').value, alterMonate: $('pf-monate').value, pgBescheid: $('pf-pgb').value };
   }
   function setzePflege(g) {
+    moduleBereit();
     for (const k of P.KRITERIEN) $('pf-' + k.id).value = g.stufen && g.stufen[k.id] != null ? g.stufen[k.id] : '';
     if (g.inkontinenz) { $('pf-harn').checked = !!g.inkontinenz.harn; $('pf-stuhl').checked = !!g.inkontinenz.stuhl; }
     if (g.pgBescheid != null) $('pf-pgb').value = g.pgBescheid;
@@ -248,6 +249,7 @@
     return bar;
   }
   function zeigePflege() {
+    moduleBereit();
     const g = lesePflege(), r = P.rechne(g), box = $('pf-erg');
     $('pf-monate-box').hidden = !(g.alterJahre !== '' && +g.alterJahre < 2);
     const war5K = $('pf-zeile-5K').hidden;
@@ -374,6 +376,14 @@
         h('tbody', {}, zeilen))),
       h('p', { class: 'small muted', text: tA('bp.vgl.klein', 'Punkte nach Gewichtung, wie die Pflegekasse rechnet (§ 15 SGB XI). Plus heißt: Deine Einschätzung gibt dort mehr Punkte. Darunter steht, bei welchen Fragen genau.') })));
   }
+  // Für den Widerspruch: Module, in denen das Gutachten weniger gewichtete Punkte gibt als die eigene Einschätzung (gleiche Rechnung wie
+  // vergleichTabelle: pflege.js, § 15 SGB XI mit Anlage 2; von den Modulen 2 und 3 zählt nur der höhere). null: kein Modul niedriger.
+  function modulAbweichung(g, r) {
+    const re = P.rechne(eigen), z2 = (x) => zahl(Math.round(x * 100) / 100);
+    const wert = (x, m) => (!(m === 2 || m === 3) || x.zaehlt23 === m ? x.module[m].gewichtet : 0);
+    const module = [1, 2, 3, 4, 5, 6].filter((m) => wert(re, m) - wert(r, m) > 1e-9).map((m) => ({ modul: m, name: P.MODUL[m].name, gutachten: z2(wert(r, m)), eigen: z2(wert(re, m)) }));
+    return module.length ? { module, gesamt: { gutachten: z2(r.gesamt), eigen: z2(re.gesamt) } } : null;
+  }
   function zeigeVergleich(g, r) {
     const info = $('pf-ab-info'); if (!info) return;
     info.replaceChildren();
@@ -477,9 +487,10 @@
     const zusatz = textKarten.map((z) => { const a = z.querySelector('textarea').value.trim(); return hoch ? `${z.dataset.titel}: bei der letzten Begutachtung ${z.dataset.ist}, heute ${z.dataset.soll}. ${a || '[Bitte beschreiben, was sich verändert hat und seit wann.]'}` : `${z.dataset.titel}: im Gutachten ${z.dataset.ist}, tatsächlich ${z.dataset.soll}. ${a || '[Bitte beschreiben, wie es im Alltag wirklich ist.]'}`; });
     const ziel = P.rechne(neu).pg, ist = r.bescheid ? r.bescheid.pg : r.pg;
     const absender = { name: $('pf-name').value.trim(), strasse: $('pf-anschrift').value.trim(), ort: $('pf-ort').value.trim() }, stelle = { name: $('pf-kasse').value.trim() };
+    const mod = !hoch && eigen && Object.keys(g.stufen).length ? modulAbweichung(g, r) : null;
     const t = hoch
       ? Widerspruch.hoeherstufung({ absender, stelle, zeichen: $('pf-vnr').value.trim(), heute: heute(), pgJetzt: ist, seit: $('pf-datum').value, punkte: Widerspruch.punkteHoeher(auswahl, P).concat(zusatz), arzt: true })
-      : Widerspruch.text(Object.assign({ art: 'pflege', absender, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: { pgBescheid: ist, pgZiel: ziel > ist ? ziel : null }, punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
+      : Widerspruch.text(Object.assign({ art: 'pflege', absender, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: ziel > ist ? ziel : null }, mod || {}), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
     $('pf-wid-text').value = t; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
     let info = hoch ? 'Keine Frist. Mehr Geld gibt es ab dem Monat, in dem der Antrag bei der Pflegekasse eingeht. Deshalb bald abschicken.' : $('pf-datum').value ? fristText($('pf-datum').value, 'pf') : 'Tipp: Datum des Bescheids eintragen, dann zeigt SoLo die Frist.';
     if ((auswahl.length || textKarten.length) && ziel > ist) info = `Mit diesen Änderungen ergäbe sich Pflegegrad ${ziel}. ` + info;
@@ -910,7 +921,24 @@ Ergebnis: Pflegegrad 2`;
   }
 
   // ---------------- Start ----------------
-  baueModule();
+  // Ergebnis eines verborgenen Abschnitts erst zeichnen, wenn er erscheint (Leistungs-Benchmark 01.12.2026: beim Start der App sind alle
+  // Prüfungen verborgen, das Zeichnen kostete dort ~150 ms). Die zeige…-Funktionen lesen nur das Formular; später gezeichnet ist das Ergebnis gleich.
+  // Auslöser: die App beim Öffnen (window.PruefpaketTeil, synchron) und sonst das Entfernen von „hidden“ (z. B. Reiter der Vorschau).
+  const beimZeigen = {};
+  function erstBeimZeigen(id, fn) {
+    const sec = $(id);
+    if (!sec || !sec.hidden || typeof MutationObserver !== 'function') { fn(); return; }
+    const mo = new MutationObserver(() => { if (!sec.hidden) teilZeigen(id); });
+    beimZeigen[id] = { fn, mo };
+    mo.observe(sec, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  function teilZeigen(id) {
+    const x = beimZeigen[id]; if (!x) return;
+    delete beimZeigen[id]; x.mo.disconnect(); x.fn();
+  }
+  window.PruefpaketTeil = teilZeigen;
+  // Die 64 Fragen des Gutachtens (rund 600 Elemente) erst bauen, wenn die Pflege-Prüfung gebraucht wird (zeigePflege, setzePflege)
+  function moduleBereit() { const box = $('pf-module'); if (box && !box.querySelector('details.pf-bereich')) baueModule(); }
   // Neu rechnen beim Tippen („input“). „change“ nur für Auswahl und Häkchen: Bei Zahlenfeldern kommt „change“ erst beim Verlassen des Feldes,
   // also oft beim Tippen auf einen Knopf im Ergebnis – die Neuberechnung würde den Knopf ersetzen, bevor der Klick ankommt.
   const nurAuswahl = (fn) => (e) => { if (!e.target.matches('input[type="number"], input[type="text"], input[type="date"], textarea')) fn(); };
@@ -937,7 +965,7 @@ Ergebnis: Pflegegrad 2`;
   zugangFeld('pf', $('pf-datum'), pfVorbei);
   for (const ev of ['input', 'change']) $('pf-datum').addEventListener(ev, pfVorbei);
   $('pf-wid-copy').addEventListener('click', () => kopiere($('pf-wid-text'), $('pf-copy-msg')));
-  zeigePflege();
+  erstBeimZeigen('p-pflege', zeigePflege);
   // Wo steht das im Brief? Kurzer Hinweis unter jedem Feld mit Amtsbegriff, damit man den Wert auch ohne Vorwissen findet
   const FELD_HILFE = {
     'bs-b-regel': 'Im Berechnungsbogen (die Seiten mit der Rechnung, meist hinten am Bescheid) bei „Regelbedarf“ (fester Betrag für den Alltag), je Person eine Zeile. Hier die Summe aller Personen.',
@@ -1075,7 +1103,7 @@ Ergebnis: Pflegegrad 2`;
   });
   $('bs-wid-mach').addEventListener('click', macheBescheidWiderspruch);
   $('bs-wid-copy').addEventListener('click', () => kopiere($('bs-wid-text'), $('bs-copy-msg')));
-  personZeile('erw'); zeigeBescheid();
+  personZeile('erw'); erstBeimZeigen('p-bescheid', zeigeBescheid);
 
   // ---------------- Frist ganz oben (alle Bescheid-Prüfungen) ----------------
   // Datum des Bescheids unter der Überschrift, sofort „Widerspruch bis …“ (.frist). Rechnung: erweiterungen/fristen.js (§ 37 Abs. 2 SGB X,
@@ -1168,7 +1196,7 @@ Ergebnis: Pflegegrad 2`;
   });
   $('ga-wid-mach').addEventListener('click', macheGSAWiderspruch);
   $('ga-wid-copy').addEventListener('click', () => kopiere($('ga-wid-text'), $('ga-copy-msg')));
-  zeigeGSA();
+  erstBeimZeigen('p-gsa', zeigeGSA);
 
   $('wg-plus').addEventListener('click', () => { wgZeile(); zeigeWG(); });
   $('wg-form').addEventListener('input', zeigeWG);
@@ -1181,7 +1209,7 @@ Ergebnis: Pflegegrad 2`;
   });
   $('wg-wid-mach').addEventListener('click', macheWGWiderspruch);
   $('wg-wid-copy').addEventListener('click', () => kopiere($('wg-wid-text'), $('wg-copy-msg')));
-  wgZeile(); zeigeWG();
+  wgZeile(); erstBeimZeigen('p-wg', zeigeWG);
 
   $('kz-plus').addEventListener('click', () => { kzKind(); zeigeKiZ(); });
   $('kz-form').addEventListener('input', zeigeKiZ);
@@ -1194,7 +1222,7 @@ Ergebnis: Pflegegrad 2`;
   });
   $('kz-wid-mach').addEventListener('click', macheKiZWiderspruch);
   $('kz-wid-copy').addEventListener('click', () => kopiere($('kz-wid-text'), $('kz-copy-msg')));
-  zeigeKiZ();
+  erstBeimZeigen('p-kiz', zeigeKiZ);
 
   $('nk-plus').addEventListener('click', () => { nkZeile(); zeigeNK(); });
   $('nk-form').addEventListener('input', zeigeNK);
@@ -1221,7 +1249,7 @@ Ergebnis: Pflegegrad 2`;
       r.ergebnis > 0 ? 'Bitte sofort abgeben, spätestens im Monat der Fälligkeit, mit einer Kopie der Abrechnung.' : 'Laut Abrechnung gibt es keine Nachzahlung. Ein Guthaben bitte trotzdem beim Amt vorlegen.');
   });
   $('nk-copy').addEventListener('click', () => kopiere($('nk-text'), $('nk-copy-msg')));
-  nkZeile(); zeigeNK();
+  nkZeile(); erstBeimZeigen('p-nk', zeigeNK);
 
   // ---------------- Alles leeren (App: Wechsel des Vorgangs, Löschen) ----------------
   // Formulare, eingefügte Texte, erkannte Werte, Ergebnisse und fertige Schreiben aller Prüfungen auf den Anfangsstand,

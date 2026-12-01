@@ -23,7 +23,7 @@ const svFehlt = [...new Set([...appQuelle.matchAll(/(?:t\('|data-t=")(sv\.[\w.]+
 check('Pflege: alle Texte sv.* vorhanden (src/lang/sen-ui/de.json)', svFehlt.length === 0, svFehlt);
 check('Pflege: Variante im Code gesetzt', /var VARIANTE = "pflege";/.test(gebaut.html));
 check('Pflege: ohne „Ich ziehe aus“ und Haushaltsplan (Startgröße)', !/var Ausziehen = /.test(gebaut.html) && !/var Haushalt = /.test(gebaut.html));
-const start = Buffer.byteLength(gebaut.html.replace(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g, ''), 'utf8');
+const start = Buffer.byteLength(gebaut.html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, ''), 'utf8');
 check('Pflege: beim Start geparster Teil unter 3 MB', start < 3 * 1024 * 1024, (start / 1024).toFixed(0) + ' KB');
 
 function app(store) {

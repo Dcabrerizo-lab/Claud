@@ -1,5 +1,6 @@
 // Fristen in „Mein Ordner“: Liste je Vorgang (lotse.fristliste in Vorgaenge.DATEN, mit PIN verschlüsselt, mitkopiert, mitgelöscht).
-// Kein eigener Bereich, kein Kalender, keine Mitteilung des Systems. Erinnerung nur als ruhiger Hinweis beim Öffnen, höchstens einmal am Tag.
+// Kein eigener Bereich, kein Kalender. Erinnerung als ruhiger Hinweis beim Öffnen, höchstens einmal am Tag; in der App zusätzlich freiwillig
+// als Mitteilung des Geräts (Benchmark 01.12.2026, siehe „Erinnerung auf dem Handy“ unten).
 // Fristen aus „Brief prüfen“ kommen NUR auf Knopfdruck („Frist merken“) in die Liste. (Bis 1.8: Folgeanträge aus „Bewilligt bis“ im Haushaltsplan;
 // seit 1.9 entfernt, alte Angaben in lotse.haushalt und lotse.fristliste werden beim Laden ignoriert.)
 // Texte: src/lang/fristen/<Sprache>.json (Schlüssel „fri.*“), Einfache Sprache: src/lang/einfach/fristen.json.
@@ -81,9 +82,13 @@ var FristenOrdner = (function () {
     var n = +m[1]; return m[2] === 'M' ? endeMonat(bekannt, n) : m[2] === 'W' ? endeWochen(bekannt, n) : endeTage(bekannt, n);
   }
   // Nur für Bescheide (Widerspruch): Zugang (Zustellung, persönlich) sonst Briefdatum + 4; ohne Datum nur mit Erhalt: „Ungefähr“
+  // post: 3 = Bescheid einer Landesbehörde nach Landes-VwVfG (Wohnberechtigungsschein, Rundfunkbeitrag): § 41 Abs. 2 VwVfG (Bund) und z. B.
+  // Art. 41 Abs. 2 BayVwVfG nennen seit 2025 den vierten Tag (gesetze-im-internet.de/vwvfg/__41.html, lxgesetze.de/bayvwvfg/41, Abruf
+  // 01.12.2026); dass alle 16 Länder das übernommen haben, ist nicht amtlich belegt. Für das Ende der Frist rechnet SoLo deshalb vorsichtig
+  // mit dem dritten Tag (früheres Ende = sichere Seite). SGB X (§ 37 Abs. 2) gilt für Wohngeld, BAföG, UVG usw. weiter mit 4 Tagen.
   function bekanntgabe(b) {
     if (b.zugang) return { bekannt: b.zugang, wort: 'gerechnet' };
-    if (b.datum) return { bekannt: plusTage(b.datum, 4), wort: 'gerechnet' };
+    if (b.datum) return { bekannt: plusTage(b.datum, b.post === 3 ? 3 : 4), wort: 'gerechnet' };
     if (b.erhalten) return { bekannt: b.erhalten, wort: 'ungefaehr' };
     return null;
   }
@@ -106,7 +111,7 @@ var FristenOrdner = (function () {
     var bis = z && frist ? endeDauer(z.bekannt, frist) : null;
     return bis ? { bis: bis, wort: z.wort, bekannt: z.bekannt } : { bis: null, wort: 'offen', bekannt: null };
   }
-  function widerspruch(datum, zugang, erhalten) { return rechne({ art: 'wid', basis: { datum: datum || null, zugang: zugang || null, erhalten: erhalten || null } }); }
+  function widerspruch(datum, zugang, erhalten, post) { return rechne({ art: 'wid', basis: { datum: datum || null, zugang: zugang || null, erhalten: erhalten || null, post: post === 3 ? 3 : undefined } }); }
   function faellig(e) { return plusTage(e.bis, -BALD); }
 
   // Frist aus dem Text eines Briefs (Anhörung, Mitwirkung): rechnet nur, speichert nichts.
@@ -164,6 +169,7 @@ var FristenOrdner = (function () {
       erledigt: tagOderNull(x.erledigt), spaeter: tagOderNull(x.spaeter), neu: typeof x.neu === 'number' && isFinite(x.neu) ? x.neu : Date.now()
     };
     if (b.abBrief === true && (e.art === 'mit' || e.art === 'anh')) e.basis.abBrief = true;
+    if (b.post === 3 && e.art === 'wid') e.basis.post = 3; // Landesbehörde: vorsichtig 3 Tage (bekanntgabe)
     var notiz = textSauber(x.notiz, NOTIZ_MAX); if (notiz) e.notiz = notiz;
     if (typeof x.schluessel === 'string' && /^[a-z0-9-]{1,40}$/.test(x.schluessel)) e.schluessel = x.schluessel;
     if (e.art === 'eigen' && !e.titel) return null;
@@ -265,7 +271,7 @@ var FristenOrdner = (function () {
     if (fertig) fertig(ok);
     return ok;
   }
-  function aendern() { var ok = sichern(); neuZeichnen(); return ok; }
+  function aendern() { var ok = sichern(); neuZeichnen(); pushPlanen(); return ok; }
   function neuZeichnen() {
     if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} }
     render();
@@ -362,6 +368,7 @@ var FristenOrdner = (function () {
       if (r.s === 'neu' || r.s === 'da') { b.textContent = t('fri.gemerktKnopf'); b.classList.add('fri-ist-gemerkt'); }
       if (r.s === 'neu') meldung(m, t('fri.gemerkt', { titel: titelVon(r.e), datum: r.e.bis ? datumText(r.e.bis) : t('fri.wort.offen') }), function () { entfernen(r.id); meldung(m, t('fri.entfernt')); b.textContent = t('fri.merken'); b.classList.remove('fri-ist-gemerkt'); });
       else meldung(m, antwort(r));
+      if (r.s === 'neu' && r.e.bis) pushFrage(box);
     });
     b.classList.add('fri-merken-btn');
     b.setAttribute('aria-describedby', 'friMerkenT' + nr);
@@ -389,7 +396,7 @@ var FristenOrdner = (function () {
     if (e.wort === 'fest') return t('fri.rechnung.fest');
     if (e.wort === 'offen') return t('fri.wort.offen.t');
     var dauer = dauerText(e.art === 'wid' ? b.frist || '1M' : (e.art === 'mb' || e.art === 'vb') ? '2W' : b.frist);
-    if (e.art === 'wid') return b.zugang ? t('fri.rechnung.wid.zugang', { bekannt: datumText(r.bekannt) }) : b.datum ? t('fri.rechnung.wid', { datum: datumText(b.datum), bekannt: datumText(r.bekannt) }) : t('fri.rechnung.wid.ohne', { bekannt: datumText(r.bekannt) });
+    if (e.art === 'wid') return b.zugang ? t('fri.rechnung.wid.zugang', { bekannt: datumText(r.bekannt) }) : b.datum ? t(b.post === 3 ? 'fri.rechnung.wid3' : 'fri.rechnung.wid', { datum: datumText(b.datum), bekannt: datumText(r.bekannt) }) : t('fri.rechnung.wid.ohne', { bekannt: datumText(r.bekannt) });
     if (e.art === 'mb' || e.art === 'vb') return t('fri.rechnung.zustellung', { datum: datumText(b.zugang) });
     if (b.abBrief) return t('fri.rechnung.woche.brief', { datum: datumText(b.datum), dauer: dauer });
     return b.erhalten ? t('fri.rechnung.woche', { bekannt: datumText(b.erhalten), dauer: dauer }) : t('fri.rechnung.woche.ohne', { datum: datumText(b.datum), dauer: dauer });
@@ -451,7 +458,7 @@ var FristenOrdner = (function () {
     f.appendChild(l); f.appendChild(i); f.appendChild(s); f.appendChild(m);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      if (!gueltigerTag(i.value)) { m.textContent = t('fri.eigen.fehlt'); i.focus(); return; }
+      if (!gueltigerTag(i.value)) { if (window.Bausteine) Bausteine.feldFehler(i, t('fri.eigen.fehlt')); else { m.textContent = t('fri.eigen.fehlt'); i.focus(); } return; } // Fehler am Feld (GOV.UK)
       var x = findeId(e.id); if (!x) return;
       x.basis[feld] = i.value; var r = rechne(x); x.bis = r.bis; x.wort = r.wort;
       aendern(); var neu = $('fri-' + e.id); var h3 = neu && neu.querySelector('h3'); if (h3) { h3.setAttribute('tabindex', '-1'); h3.focus(); }
@@ -471,11 +478,17 @@ var FristenOrdner = (function () {
     [l1, i1, l2, i2, s, m].forEach(function (x) { f.appendChild(x); });
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      if (!titelSauber(i1.value) || !gueltigerTag(i2.value)) { m.textContent = t('fri.eigen.fehlt'); (titelSauber(i1.value) ? i2 : i1).focus(); return; }
+      if (!titelSauber(i1.value) || !gueltigerTag(i2.value)) {
+        // Fehler am Feld (GOV.UK); fehlen beide Angaben: Zusammenfassung oben im Formular mit Sprunglinks (src/bausteine.js)
+        if (!window.Bausteine) { m.textContent = t('fri.eigen.fehlt'); (titelSauber(i1.value) ? i2 : i1).focus(); return; }
+        Bausteine.fehlerListe(f, [!titelSauber(i1.value) && { feld: i1, text: t('fri.eigen.fehlt'), link: t('fri.eigen.titel') }, !gueltigerTag(i2.value) && { feld: i2, text: t('fri.eigen.fehlt'), link: t('fri.eigen.bis') }]);
+        return;
+      }
       var r = hinzuIntern({ art: 'eigen', titel: i1.value, bis: i2.value, quelle: 'hand' });
       if (r.s !== 'neu') { m.textContent = antwort(r); return; }
       meldung($('friMsg'), t('fri.gemerkt', { titel: titelSauber(i1.value), datum: datumText(i2.value) }), function () { entfernen(r.id); });
       var hh = $('friH'); if (hh) hh.focus();
+      pushFrage(box);
     });
     d.appendChild(f); box.appendChild(d);
   }
@@ -489,6 +502,7 @@ var FristenOrdner = (function () {
     if (!offen.length) box.appendChild(el('p', 'muted', t('fri.karte.keine')));
     offen.forEach(function (e) { box.appendChild(eintragEl(e, h)); });
     eigenForm(box);
+    if (ctx.mitteilung && !pushPlugin()) box.appendChild(el('p', 'small muted fri-push-webhinweis', t('fri.push.web')));
     if (fertig.length) {
       var d = el('details', 'fri-fertig mehr mehr-liste'), su = el('summary', null, t('fri.erledigtListe', { n: String(fertig.length) })); d.appendChild(su);
       d.appendChild(el('p', 'small muted', t('fri.erledigtListe.t')));
@@ -590,6 +604,108 @@ var FristenOrdner = (function () {
     }
   }
 
+
+  // ---------- Erinnerung auf dem Handy (nur App, freiwillig; Benchmark 01.12.2026, Vorbild D-App, OK Plus, Nui) ----------
+  // Lokale Mitteilungen über Capacitor Local Notifications (ctx.mitteilung() → Plugin oder null im Browser): rein auf dem Gerät, kein Server,
+  // kein Push-Dienst. Zustimmung erst beim ersten „Frist merken“ (oder über den Schalter in Einstellungen → Erinnerungen).
+  // Termine: 7 und 2 Tage vor dem Ende und am letzten Tag, jeweils 9 Uhr; höchstens EINE Mitteilung je Tag (mehrere Fristen zusammengefasst),
+  // höchstens 60 geplante (iOS erlaubt 64). Der Text nennt nur Anzahl und Datum, nie Art, Stelle oder Inhalt (Sperrbildschirm).
+  // Gerätespeicher (ctx.roh, nicht je Vorgang): lotse.fristPush '1' an, '0' aus, fehlt = nie gefragt; lotse.fristPushTage { Vorgang: [Tage] } nur die
+  // Enddaten (ohne Inhalt) gesperrter Vorgänge, damit ihre Erinnerungen bleiben, solange sie zu sind. Geplant wird nach jeder Änderung neu.
+  var PUSH_VORHER = [7, 2, 0], PUSH_STUNDE = 9, PUSH_MAX = 60;
+  var pushAn = null, pushCache = {}, pushUhr = null, pushHoerer = false;
+  function pushPlugin() { try { return ctx && ctx.mitteilung ? ctx.mitteilung() : null; } catch (e) { return null; } }
+  // Alle offenen Enddaten aller Vorgänge (gesperrte aus dem Merker) → { tage: [JJJJ-MM-TT], cache }
+  function pushEnden() {
+    var vg = []; try { vg = ctx.alle ? ctx.alle() : []; } catch (e) { vg = []; }
+    var tage = [], cache = {};
+    if (!vg.length && daten) vg = [{ id: '', aktiv: true }];
+    vg.forEach(function (v) {
+      var liste;
+      if (v.aktiv && daten) liste = daten.e;
+      else if (v.zu) { (Array.isArray(pushCache[v.id]) ? pushCache[v.id] : []).forEach(function (x) { if (gueltigerTag(x)) tage.push(x); }); cache[v.id] = pushCache[v.id] || []; return; }
+      else liste = normiere(v.fristliste).e;
+      var eig = liste.filter(function (e) { return !e.erledigt && e.bis; }).map(function (e) { return e.bis; });
+      if (v.id) cache[v.id] = eig;
+      tage = tage.concat(eig);
+    });
+    return { tage: tage, cache: cache };
+  }
+  // Geplante Mitteilungen aus den Enddaten (rein, für Tests): [{ id, tag, body }], jetzt = Date (Uhrzeit zählt nur für heute)
+  function pushTermine(enden, jetzt) {
+    var h = jetzt.getFullYear() + '-' + zwei(jetzt.getMonth() + 1) + '-' + zwei(jetzt.getDate()), tage = {};
+    enden.forEach(function (bis) {
+      PUSH_VORHER.forEach(function (n) {
+        var tg = plusTage(bis, -n);
+        if (tg < h || (tg === h && jetzt.getHours() >= PUSH_STUNDE)) return;
+        (tage[tg] = tage[tg] || {})[n] = ((tage[tg] || {})[n] || 0) + 1;
+      });
+    });
+    return Object.keys(tage).sort().slice(0, PUSH_MAX).map(function (tg) {
+      var teile = Object.keys(tage[tg]).map(Number).sort(function (a, b) { return a - b; }).map(function (n) {
+        var m = tage[tg][n];
+        if (n === 0) return m > 1 ? t('fri.push.heuteMehr', { m: String(m) }) : t('fri.push.heute');
+        return t(m > 1 ? 'fri.push.inMehr' : 'fri.push.in', { n: String(n), m: String(m), datum: datumText(plusTage(tg, n)) });
+      });
+      return { id: Number(tg.replace(/-/g, '')), tag: tg, body: teile.join(' ') + ' ' + t('fri.push.mehr') };
+    });
+  }
+  function pushPlanen() { if (!pushPlugin()) return; clearTimeout(pushUhr); pushUhr = setTimeout(pushJetzt, 200); }
+  function pushJetzt() {
+    var P = pushPlugin(); if (!P || !ctx) return;
+    var plan = [];
+    if (pushAn === '1' && bereit()) {
+      var r = pushEnden(); pushCache = r.cache;
+      if (ctx.roh) ctx.roh.set('lotse.fristPushTage', JSON.stringify(r.cache));
+      plan = pushTermine(r.tage, new Date());
+    } else if (pushAn !== '1' && ctx.roh && ctx.roh.remove) { pushCache = {}; ctx.roh.remove('lotse.fristPushTage'); } // aus: Enddaten nicht aufbewahren (Datenschutzerklärung)
+    var weg = function () {
+      return Promise.resolve(P.getPending ? P.getPending() : null).then(function (x) {
+        var alt = (x && x.notifications || []).map(function (n) { return { id: n.id }; });
+        return alt.length && P.cancel ? P.cancel({ notifications: alt }) : null;
+      });
+    };
+    weg().then(function () {
+      if (!plan.length) return null;
+      return P.schedule({ notifications: plan.map(function (x) {
+        var a = x.tag.split('-').map(Number);
+        return { id: x.id, title: t('fri.push.titel'), body: x.body, channelId: 'fristen', isExactNotification: false,
+          schedule: { at: new Date(a[0], a[1] - 1, a[2], PUSH_STUNDE, 0, 0), allowWhileIdle: true } };
+      }) });
+    }).catch(function () {});
+  }
+  // Erlaubnis des Systems holen (Android 13+, iOS); fertig(true|false)
+  function pushErlauben(fertig) {
+    var P = pushPlugin(); if (!P) { fertig(false); return; }
+    var nein = function () { fertig(false); };
+    Promise.resolve(P.requestPermissions ? P.requestPermissions() : { display: 'granted' }).then(function (r) {
+      var ok = !r || r.display === 'granted';
+      if (ok && P.createChannel) { try { Promise.resolve(P.createChannel({ id: 'fristen', name: t('fri.push.kanal'), importance: 3 })).catch(function () {}); } catch (e) {} }
+      fertig(ok);
+    }, nein);
+  }
+  function pushSetzen(v) { pushAn = v; if (ctx.roh) ctx.roh.set('lotse.fristPush', v); pushSchalter(); pushPlanen(); }
+  function pushSchalter() {
+    var b = $('friPushBtn'), w = $('friPushWeb'), nat = !!pushPlugin();
+    if (b) { b.hidden = !nat; b.setAttribute('aria-checked', String(pushAn === '1')); }
+    if (w) w.hidden = nat;
+  }
+  // Frage nach dem ersten „Frist merken“ (nur App, nur solange nie gefragt): unter der Meldung im Kasten box
+  function pushFrage(box) {
+    if (!box || pushAn !== null || !pushPlugin() || document.querySelector('.fri-push-frage')) return;
+    var f = el('div', 'fri-push-frage'); f.setAttribute('role', 'group');
+    var q = el('p', 'fri-push-q', t('fri.push.frage')); q.id = 'friPushQ' + (++knopfNr); f.setAttribute('aria-labelledby', q.id);
+    f.appendChild(q); f.appendChild(el('p', 'small', t('fri.push.frage.t')));
+    var bs = el('div', 'btns'), m = el('p', 'msg'); m.setAttribute('role', 'status');
+    var ende = function (text) { bs.remove(); f.querySelectorAll('p.small').forEach(function (x) { x.remove(); }); q.textContent = text; q.setAttribute('tabindex', '-1'); q.focus(); };
+    bs.appendChild(knopfEl('btn klein', t('fri.push.ja'), function () {
+      pushErlauben(function (ok) { pushSetzen(ok ? '1' : '0'); ende(t(ok ? 'fri.push.an' : 'fri.push.verweigert')); });
+    }));
+    bs.appendChild(knopfEl('btn ghost klein', t('fri.push.nein'), function () { pushSetzen('0'); f.remove(); }));
+    f.appendChild(bs); f.appendChild(m);
+    box.appendChild(f);
+  }
+
   // ---------- Schalter „Erinnerung an Fristen beim Öffnen“ (Einstellungen → Erinnerungen) ----------
   function schalterSetzen() { var b = $('friHinweisBtn'); if (b) b.setAttribute('aria-checked', String(erlaubt)); }
 
@@ -603,18 +719,33 @@ var FristenOrdner = (function () {
       if (ctx.roh) ctx.roh.set('lotse.fristHinweis', erlaubt ? '1' : '0');
       if (!erlaubt) startHinweisWeg();
     });
+    var pb = $('friPushBtn');
+    if (pb) pb.addEventListener('click', function () {
+      var pm = $('friPushMsg');
+      if (pushAn === '1') { pushSetzen('0'); if (pm) pm.textContent = ''; return; }
+      pushErlauben(function (ok) { pushSetzen(ok ? '1' : '0'); if (pm) pm.textContent = ok ? '' : t('fri.push.verweigert'); });
+    });
+    var P = pushPlugin();
+    if (P && P.addListener && !pushHoerer) { pushHoerer = true; try { P.addListener('localNotificationActionPerformed', function () { if (ctx.zeigeListe) ctx.zeigeListe(); }); } catch (e) {} }
     var weiter = function () {
-      speicher.laden(function (v) { daten = normiere(v, heute()); geladen = true; neuZeichnen(); startHinweis(); });
+      speicher.laden(function (v) { daten = normiere(v, heute()); geladen = true; neuZeichnen(); startHinweis(); pushPlanen(); });
     };
-    if (ctx.roh) ctx.roh.get('lotse.fristHinweis', function (v) { erlaubt = v !== '0'; schalterSetzen(); weiter(); });
-    else weiter();
+    var mitPush = function () {
+      if (!ctx.roh) { pushSchalter(); weiter(); return; }
+      ctx.roh.get('lotse.fristPush', function (v) {
+        pushAn = v === '1' || v === '0' ? v : null; pushSchalter();
+        ctx.roh.get('lotse.fristPushTage', function (c) { try { var o = JSON.parse(c || '{}'); pushCache = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { pushCache = {}; } weiter(); });
+      });
+    };
+    if (ctx.roh) ctx.roh.get('lotse.fristHinweis', function (v) { erlaubt = v !== '0'; schalterSetzen(); mitPush(); });
+    else mitPush();
   }
   // Nach einem Wechsel des Vorgangs (oder Löschen): Liste des geöffneten Vorgangs neu lesen, ohne zu schreiben
   function neuLaden() {
     if (!ctx) return;
     ladeNr++; meldungenLeeren(); letzteNeu = null; // „Rückgängig“ des alten Vorgangs ungültig
     geladen = false;
-    speicher.laden(function (v) { daten = normiere(v, heute()); geladen = true; neuZeichnen(); });
+    speicher.laden(function (v) { daten = normiere(v, heute()); geladen = true; neuZeichnen(); pushPlanen(); });
   }
 
   return {
@@ -622,11 +753,12 @@ var FristenOrdner = (function () {
     plusTage: plusTage, werktag: werktag, feiertage: feiertage, ostern: ostern, plusMonate: plusMonate, endeMonat: endeMonat, endeWochen: endeWochen, endeTage: endeTage,
     bekanntgabe: bekanntgabe, zugangEinfach: zugangEinfach, rechne: rechne, widerspruch: widerspruch, faellig: faellig, ausBrief: ausBrief,
     dauerAusText: dauerAusText, zeigen: zeigen, spaeterTag: spaeterTag, schluessel: schluessel, normiere: normiere, eintragSauber: eintragSauber,
-    ARTEN: ARTEN, STELLEN: STELLEN, WORTE: WORTE, MAX: MAX, TITEL_MAX: TITEL_MAX,
+    ARTEN: ARTEN, STELLEN: STELLEN, WORTE: WORTE, MAX: MAX, TITEL_MAX: TITEL_MAX, pushTermine: pushTermine,
     // Oberfläche
     speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, render: render, stand: stand, offeneTexte: offeneTexte, startHinweis: startHinweis,
     neu: function () { if (bereit()) neuZeichnen(); },
-    sprache: function () { if (!bereit()) return; render(); var s = $('friStart'); if (s && s.getAttribute('data-art') === 'hinweis') startHinweisZeichnen(false); },
+    pushPlanen: pushPlanen, pushStatus: function () { return pushAn; },
+    sprache: function () { if (!bereit()) return; render(); pushSchalter(); pushPlanen(); var s = $('friStart'); if (s && s.getAttribute('data-art') === 'hinweis') startHinweisZeichnen(false); },
     // Schnittstelle für andere Bereiche
     hinzu: hinzu, merken: hinzu, entfernen: entfernen, knopf: knopf, briefKnopf: briefKnopf,
     rueckgaengig: function () { return letzteNeu ? entfernen(letzteNeu) : false; },

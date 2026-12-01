@@ -1,0 +1,19 @@
+{
+  "sich.geraet.h": "Verschlüsselt gespeichert",
+  "sich.geraet.an": "Immer an: Alle Angaben liegen nur verschlüsselt auf diesem Gerät.",
+  "sich.geraet.aus": "In diesem Browser nicht möglich. Mit einer PIN werden die Angaben trotzdem verschlüsselt.",
+  "sich.geraet.t.app": "Alle gespeicherten Angaben sind auf diesem Gerät verschlüsselt, auch ohne PIN. Der Schlüssel liegt im geschützten Schlüsselspeicher des Handys (Android-Keystore bzw. iOS-Schlüsselbund) und verlässt das Gerät nie. Die PIN ist ein zusätzlicher Schutz.",
+  "sich.geraet.t.web": "Alle gespeicherten Angaben sind in diesem Browser verschlüsselt, auch ohne PIN. Der Schlüssel liegt im Browser; Internetseiten können ihn nicht auslesen. Wer diesen Browser benutzen kann, kann die Angaben aber öffnen: Davor schützt nur die PIN. Werden die Website-Daten gelöscht, sind auch die Angaben weg.",
+  "sich.auto.h": "Alte Vorgänge automatisch löschen?",
+  "sich.auto.t": "SoLo kann Vorgänge löschen, die lange nicht geändert wurden. Weniger gespeicherte Daten sind sicherer. Später änderbar unter Einstellungen → Sicherheit und Daten.",
+  "sich.auto.nein": "Nein, behalten",
+  "sich.auto.ok": "Gespeichert: Vorgänge werden {n} Tage nach der letzten Änderung gelöscht.",
+  "sich.auto.nein.ok": "Gespeichert: Vorgänge bleiben, bis sie jemand löscht.",
+  "kw.code.ist": "Weitergabe-Code:",
+  "kw.code.hinweis": "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht.",
+  "kw.code.neu": "Anderer Code",
+  "kw.code.wie": "Der Inhalt ist immer verschlüsselt (AES-256). Der Weitergabe-Code ist zufällig und hat 12 Zeichen. Ohne ihn lassen sich Datei und QR-Code nicht öffnen, nach heutigem Stand auch nicht mit viel Rechenzeit. Es geht nichts über einen Server.",
+  "kw.imp.code": "Weitergabe-Code",
+  "kw.imp.codeT": "Der Inhalt ist verschlüsselt. Den Weitergabe-Code (12 Zeichen) teilt die Beratung getrennt mit.",
+  "kw.imp.codeFalsch": "Der Code stimmt nicht. Bitte noch einmal prüfen (12 Zeichen, Striche sind egal)."
+}

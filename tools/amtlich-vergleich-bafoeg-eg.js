@@ -12,13 +12,14 @@
 //   node tools/amtlich-vergleich-bafoeg-eg.js faelle <bafoeg|elterngeld|pfaendung>      Fälle als JSON ausgeben
 //   node tools/amtlich-vergleich-bafoeg-eg.js auswerten <Ordner> [--md <Datei>] [--json <Datei>]
 //        liest amtlich-<art>*.json (Ausgabe der Abfrage), rechnet mit SoLo, listet Abweichungen > 1 € bzw. andere Einschätzung
+const { lcg } = require('../test/zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const fs = require('fs'), path = require('path');
 const R = require('../src/rules.js');
 const Ref = require('../test/referenz.js');
 const HEUTE = 2026.9;
 const N = { bafoeg: 200, elterngeld: 300, pfaendung: 300 };
 
-function zufall(seed) { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; }
+function zufall(seed) { let s = seed; return () => { s = lcg(s); return s / 2147483648; }; }
 
 // ---------- Fälle ----------
 function faelle(art) {

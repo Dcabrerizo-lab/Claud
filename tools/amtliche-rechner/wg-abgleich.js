@@ -1,8 +1,9 @@
 // Abgleich SoLo-Wohngeld (obere Schätzung = voller Pauschalabzug) mit dem amtlichen Wohngeldrechner des BMWSB
+const { lcg } = require('../../test/zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const R = require('../../src/rules.js');
 const A = require('./wg-amtlich.js');
 const N = Number(process.argv[2]) || 60;
-let seed = 4711; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+let seed = 4711; const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const HEIZ = [110.4, 142.6, 170.2, 197.8, 225.4];
 const faelle = [];

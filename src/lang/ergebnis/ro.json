@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "Mai lipsește: {liste}",
+  "erg.f.einkommen": "Venit",
+  "erg.f.vermoegen": "Economii",
+  "erg.f.miete": "Chirie",
+  "erg.angeben": "Completare acum",
+  "erg.siegel": "Verificat",
+  "erg.siegel.stand": "Cifre valabile la: {stand}",
+  "erg.siegel.quelle": "Sursa: {q}",
+  "erg.abgl.wohngeld": "Comparat cu calculatorul oficial pentru ajutorul de locuință (Wohngeldrechner, BMWSB) la {datum}.",
+  "erg.abgl.kiz": "Comparat cu KiZ-Lotse al Familienkasse la {datum}.",
+  "erg.abgl.elterngeld": "Comparat cu calculatorul pentru alocația parentală din Familienportal la {datum}.",
+  "erg.de": "Text în germană",
+  "erg.next.h": "Pasul următor",
+  "erg.next.fehlt": "Încă lipsesc: {liste}. Cu aceste date, SoLo poate estima ajutoarele mai exact.",
+  "erg.next.antrag": "Mai întâi: cererea pentru {was}.",
+  "erg.weg.h": "Ori – ori: {a} sau {b}"
+}

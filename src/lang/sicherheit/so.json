@@ -1,0 +1,19 @@
+{
+  "sich.geraet.h": "Waxaa loo kaydiyay si sir ah",
+  "sich.geraet.an": "Had iyo jeer shid: dhammaan xogta qalabkan waxaa lagu kaydiyaa oo keliya qaab sir ah.",
+  "sich.geraet.aus": "Browser-kan suurtagal maaha. Haddii PIN la isticmaalo, xogta weli waa la sir-gelinayaa.",
+  "sich.geraet.t.app": "Dhammaan xogta la kaydiyay waa sir qalabkan, xitaa PIN la'aan. Furaha waxaa lagu hayaa kaydka furayaasha ee la ilaaliyo ee taleefanka (Android Keystore ama iOS Keychain) mana ka baxo qalabka weligiis. PIN-ku waa ilaalin dheeraad ah.",
+  "sich.geraet.t.web": "Dhammaan xogta la kaydiyay waa sir browser-kan, xitaa PIN la'aan. Furuhu browser-ka ayuu ku jiraa; website-yadu ma akhrin karaan. Laakiin qof kasta oo isticmaali kara browser-kan wuu furi karaa xogta: PIN-ka oo keliya ayaa taas ka ilaaliya. Haddii xogta website-ka la tirtiro, xogtuna way tirtirmaysaa.",
+  "sich.auto.h": "Kiisaska duugga ah si toos ah ma loo tirtiraa?",
+  "sich.auto.t": "SoLo waxay tirtiri kartaa kiisaska aan muddo dheer la beddelin. Xog yar oo kaydsan ayaa ammaan badan. Hadhow waa laga beddeli karaa Dejinta → Amniga iyo xogta.",
+  "sich.auto.nein": "Maya, hay",
+  "sich.auto.ok": "Waa la kaydiyay: kiisaska waxaa la tirtiraa {n} maalmood kadib isbeddelkii ugu dambeeyay.",
+  "sich.auto.nein.ok": "Waa la kaydiyay: kiisasku way joogayaan ilaa qof tirtiro.",
+  "kw.code.ist": "Koodhka wareejinta:",
+  "kw.code.hinweis": "Koodhka si gaar ah u dhiib: af ahaan ama waddo kale oo aan faylka ahayn, weligaa fariin isku mid ah.",
+  "kw.code.neu": "Koodh kale",
+  "kw.code.wie": "Waxa ku jira had iyo jeer waa sir (AES-256). Koodhka wareejinta waa kadis, wuxuuna leeyahay 12 xaraf. La'aantiis faylka iyo koodhka QR lama furi karo, sida aqoonta maanta xitaa waqti xisaabeed badan. Waxba ma maraan server.",
+  "kw.imp.code": "Koodhka wareejinta",
+  "kw.imp.codeT": "Waxa ku jira waa sir. Xarunta talo-bixinta ayaa koodhka wareejinta (12 xaraf) si gaar ah u sheegaysa.",
+  "kw.imp.codeFalsch": "Koodhku sax maaha. Fadlan mar kale hubi (12 xaraf, xariiqyadu muhiim maaha)."
+}

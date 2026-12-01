@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "Ще не вказано: {liste}",
+  "erg.f.einkommen": "Дохід",
+  "erg.f.vermoegen": "Заощадження",
+  "erg.f.miete": "Оренда",
+  "erg.angeben": "Вказати зараз",
+  "erg.siegel": "Перевірено",
+  "erg.siegel.stand": "Дані станом на: {stand}",
+  "erg.siegel.quelle": "Джерело: {q}",
+  "erg.abgl.wohngeld": "Звірено з офіційним калькулятором житлової допомоги (Wohngeldrechner, BMWSB) {datum}.",
+  "erg.abgl.kiz": "Звірено з KiZ-Lotse сімейної каси (Familienkasse) {datum}.",
+  "erg.abgl.elterngeld": "Звірено з калькулятором батьківської допомоги порталу Familienportal {datum}.",
+  "erg.de": "Показати німецькою",
+  "erg.next.h": "Наступний крок",
+  "erg.next.fehlt": "Ще потрібно вказати: {liste}. З цими даними SoLo точніше оцінить допомогу.",
+  "erg.next.antrag": "Спочатку: подати заяву на {was}.",
+  "erg.weg.h": "Або – або: {a} або {b}"
+}

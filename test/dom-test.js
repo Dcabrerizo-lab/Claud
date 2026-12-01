@@ -211,7 +211,8 @@ check('Mappe ist anfangs geschlossen', d.getElementById('mappe').hidden === true
 wegRadios().filter((r) => r.value === 'offen').forEach((r) => { r.checked = true; fire(r, 'change'); });
 pickBoxes().forEach((cb) => { cb.checked = false; fire(cb, 'change'); });
 d.getElementById('mappeMake').click();
-check('[hilfen-aufraeumen] Grüner Knopf „Antrag vorbereiten“ direkt unter den passenden Karten, kein Kasten „Ausfüllhilfe“ im Ergebnis', (() => { const k = d.getElementById('mappeKnopf'), letzte = cards().filter((c) => /pill (ja|vielleicht)/.test(c.querySelector('.pill').className)).pop(); return k && !k.hidden && (k.previousElementSibling === letzte || k.previousElementSibling.contains(letzte)) && d.getElementById('mappeMake').textContent === I18N.de['akt.antrag'] && !d.getElementById('ergebnis').contains(d.getElementById('p-name')); })());
+// UX-Benchmark 1.12.2026 (ux.md Nr. 3): der grüne Knopf steht fest unten am Bildschirm (position: sticky, letztes Element der Karten)
+check('[hilfen-aufraeumen] Grüner Knopf „Antrag vorbereiten“ fest unten im Ergebnis, kein Kasten „Ausfüllhilfe“ im Ergebnis', (() => { const k = d.getElementById('mappeKnopf'); return k && !k.hidden && k.classList.contains('erg-fest') && k.parentNode.lastElementChild === k && d.getElementById('mappeMake').textContent === I18N.de['akt.antrag'] && !d.getElementById('ergebnis').contains(d.getElementById('p-name')); })());
 check('Ohne Auswahl: Mappe öffnet mit Auswahl und Hinweis, keine leeren Briefe, Schritte 2–4 ausgeblendet', d.getElementById('mappe').hidden === false && d.getElementById('pickMsg').textContent === I18N.de['f.pick0'] && !d.querySelector('#mappeBody .page') && d.getElementById('auf-antraege').hidden && d.getElementById('auf-unterlagen').hidden);
 check('[aufgaben] Erster Punkt der Aufgabenliste: „Deine Angaben für die Briefe“ mit Status „fehlt noch“, aufgeklappt', d.querySelector('#mappeAufgaben > li').id === 'auf-angaben' && d.getElementById('statAngaben').textContent === I18N.de['f.st.fehlt'] && d.getElementById('aufAngaben').open);
 check('[absender] Kompakt: Name, Straße, PLZ und Ort sichtbar; Geburtsdatum und Telefon unter „mehr“', !d.getElementById('p-name').closest('details.mehr') && !!d.getElementById('p-geb').closest('details.mehr') && !!d.getElementById('p-tel').closest('details.mehr'));
@@ -404,7 +405,7 @@ setTimeout(async () => {
   // beim Start geparster Teil (ohne Datenblöcke) < 3 MB (gemessen 2,8 MB; davon PLZ-Daten, Behörden, Deutsch, Programm).
   check('Dateigröße unter 8 MB (Bytes, alle Sprachen offline in der Datei)', Buffer.byteLength(html, 'utf8') < 8 * 1024 * 1024, (Buffer.byteLength(html, 'utf8') / 1024).toFixed(0) + ' KB');
   const sprachBloecke = html.match(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g) || [];
-  const startTeil = sprachBloecke.reduce((a, b) => a.replace(b, ''), html);
+  const startTeil = sprachBloecke.reduce((a, b) => a.replace(b, ''), html).replace(/<script type="application\/json" id="solo-daten-[^"]+">[^<]*<\/script>\n/g, ''); // auch Einfache Sprache (gepackt, erst bei Gebrauch)
   check('[sprachladen] Beim Start geparster Teil unter 3 MB (Fremdsprachen erst beim Wechsel)', Buffer.byteLength(startTeil, 'utf8') < 3 * 1024 * 1024, (Buffer.byteLength(startTeil, 'utf8') / 1024).toFixed(0) + ' KB');
   check('[sprachladen] 12 Fremdsprachen als Datenblöcke, Deutsch nicht', sprachBloecke.length === 12 && !/id="solo-sprache-de"/.test(html));
   check('[sprachladen] Datenblöcke ohne „<“ im Inhalt (kein vorzeitiges </script>)', sprachBloecke.every((b) => b.replace(/^<script[^>]*>/, '').replace(/<\/script>\n$/, '').indexOf('<') < 0));
@@ -499,7 +500,7 @@ setTimeout(async () => {
       finish();
     }, 100);
   }, 100);
-  function finish() {
+  async function finish() {
   // Gespeicherte Angaben im alten Format (brutto/brutto2/netto/nichtArbeit) werden in die neue Eingabe übernommen
   const alt = { s: { adults: 2, kids: 1, brutto: 3000, brutto2: 1000, netto: 2300, nichtArbeit: false, nichtArbeit2: true, miete: 900, mietstufe: '3', vermoegen: 0, bezug: {} }, p: {}, e: true };
   const dom3 = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
@@ -548,15 +549,20 @@ setTimeout(async () => {
   check('Miete: Feld heißt wieder „Miete“', d.getElementById('mieteLab').textContent === I18N.de['miete.label']);
   check('Einkommensart „Selbstständig“ wählbar', [...d.getElementById('ek1Art').options].some((o) => o.value === 'selbst'));
   // Startsprache aus den Geräteeinstellungen: Dari (fa-AF) und Farsi (fa) getrennt erkennen
-  const startLang = (langs) => { const st = {}; const dw = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', { runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(x) { x.HTMLElement.prototype.scrollIntoView = function () {}; x.scrollTo = function () {}; Object.defineProperty(x.navigator, 'languages', { value: langs, configurable: true }); Object.defineProperty(x, 'localStorage', { value: { getItem: (k) => (k in st ? st[k] : null), setItem: (k, v) => { st[k] = String(v); } }, configurable: true }); } }); const v = dw.window.document.getElementById('lang').value; dw.window.close(); return v; };
-  check('Gerät auf Dari (fa-AF) startet in Dari, Farsi (fa-IR, fa) in Farsi, Französisch (fr-CA) in Französisch, Unbekanntes in Deutsch', startLang(['fa-AF']) === 'fa-AF' && startLang(['fa-af', 'de']) === 'fa-AF' && startLang(['fa-IR']) === 'fa' && startLang(['fa']) === 'fa' && startLang(['fr-CA']) === 'fr' && startLang(['ps-AF']) === 'ps' && startLang(['so-SO']) === 'so' && startLang(['xx']) === 'de');
+  // Web: Sprachblöcke stehen am Ende der Datei; die Startsprache gilt, sobald die Seite fertig gelesen ist (src/sprachladen.js)
+  const startLang = async (langs) => { const st = {}; const dw = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', { runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(x) { x.HTMLElement.prototype.scrollIntoView = function () {}; x.scrollTo = function () {}; Object.defineProperty(x.navigator, 'languages', { value: langs, configurable: true }); Object.defineProperty(x, 'localStorage', { value: { getItem: (k) => (k in st ? st[k] : null), setItem: (k, v) => { st[k] = String(v); } }, configurable: true }); } }); await new Promise((r) => setTimeout(r, 20)); const v = dw.window.document.getElementById('lang').value; dw.window.close(); return v; };
+  check('Gerät auf Dari (fa-AF) startet in Dari, Farsi (fa-IR, fa) in Farsi, Französisch (fr-CA) in Französisch, Unbekanntes in Deutsch', await startLang(['fa-AF']) === 'fa-AF' && await startLang(['fa-af', 'de']) === 'fa-AF' && await startLang(['fa-IR']) === 'fa' && await startLang(['fa']) === 'fa' && await startLang(['fr-CA']) === 'fr' && await startLang(['ps-AF']) === 'ps' && await startLang(['so-SO']) === 'so' && await startLang(['xx']) === 'de');
   // Zurück-Wege über die gemerkte Herkunft (Start → Pflege/Pfändung/Sparen → zurück)
   const sicht = () => ['start', 'leistungen', 'briefe', 'pflege', 'pfaendung', 'sparen'].find((x) => !d.getElementById('v-' + x).hidden);
   const navAkt = () => (d.querySelector('#appnav button[aria-current="page"]') || {}).getAttribute?.('data-ansicht');
   d.querySelector('#appnav button[data-ansicht="start"]').click();
   // Kopfzeile (Logo, App-Name, Satz „Prüfe in etwa 5 Minuten …“) nur auf der Startseite; sonst sichtbar versteckt, h1 bleibt für Screenreader
   const kopfVersteckt = () => { const st = w.getComputedStyle(d.querySelector('header.top')); return st.position === 'absolute' && st.width === '1px' && st.overflow === 'hidden'; };
-  check('Kopfzeile mit Logo, Name und Satz „Prüfe in etwa 5 Minuten“ auf der Startseite sichtbar', !kopfVersteckt() && w.getComputedStyle(d.querySelector('.top .lead')).display !== 'none' && !!d.querySelector('.top .kopf-titel h1'));
+  // Große Schrift (oben eingeschaltet, html.schrift-gross aus src/bausteine.js): Kopf verkleinert, Satz ausgeblendet, damit der Hauptknopf im ersten Bildschirm steht
+  if (w.Bausteine) w.Bausteine.messen(); // sonst erst im nächsten Bild (requestAnimationFrame)
+  const gross = d.documentElement.classList.contains('schrift-gross');
+  check('Große Schrift: html.schrift-gross gesetzt (App-Schalter an)', gross === d.getElementById('app').classList.contains('big'), d.documentElement.className);
+  check('Kopfzeile mit Logo, Name und Satz „Prüfe in etwa 5 Minuten“ auf der Startseite sichtbar (bei großer Schrift ohne Satz)', !kopfVersteckt() && (w.getComputedStyle(d.querySelector('.top .lead')).display !== 'none') === !gross && !!d.querySelector('.top .kopf-titel h1'));
   for (const a of ['leistungen', 'ordner', 'einst']) {
     if (a === 'leistungen') d.getElementById('goLeistungen').click(); else d.querySelector('#appnav button[data-ansicht="' + a + '"]').click();
     check('Kopfzeile auf „' + a + '“ ausgeblendet, h1 im Dokument, eigene Überschrift sichtbar', kopfVersteckt() && d.querySelectorAll('header.top h1').length === 1 && !!d.querySelector('#v-' + a + ' h2:not([hidden])'));

@@ -2,6 +2,7 @@
 // Geprüft wird, dass jede Karte genau die Einstufung, Überschrift und den Text (mit allen Beträgen) zeigt, die die Rechnung
 // ergibt, in der richtigen Reihenfolge, und dass nirgends Kaputtes steht (NaN, undefined, {platzhalter}, negative Beträge, Rohschlüssel).
 // Aufruf: node test/test-anzeige.js [Anzahl Haushalte, Standard 240]
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
@@ -27,7 +28,7 @@ const w = dom.window, d = w.document;
 
 // Zufall mit festem Startwert (Fehler sind reproduzierbar)
 let seed = 4711;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const geld = (max, schritt) => Math.round(rnd() * max / schritt) * schritt;
 function haushalt() {
@@ -83,10 +84,15 @@ const KAPUTT = [/\bNaN\b/, /\bundefined\b/, /\bInfinity\b/, /\bnull\b/, /\[objec
 
 let geprueft = 0, karten = 0;
 const t0 = Date.now();
+// Nach jeder Seite einmal die Ereignisschleife laufen lassen: sonst bleiben MutationObserver-Einträge (und mit ihnen alle alten
+// Kartenknoten) liegen, bis die Schleife endet – in CI über 4 GB Speicher (SIGABRT, 01.12.2026). Geprüft wird genau dasselbe.
+const luft = () => new Promise((r) => setImmediate(r));
+(async () => {
 for (let i = 0; i < N; i++) {
   const e = haushalt();
   const langs = i % 12 === 0 ? LANGS : [LANGS[i % LANGS.length]];
   for (const lang of langs) {
+    await luft();
     w.__solo.lang(lang);
     beratung = i % 2 === 1; w.__solo.beratung(beratung);
     w.__solo.set(e);
@@ -124,6 +130,9 @@ for (let i = 0; i < N; i++) {
         const zl = Rules.zustLand(r.id, e.bundesland);
         if (zl) teile.push(zl); else if (Object.prototype.hasOwnProperty.call(I18N.de, 'zu.' + r.id)) teile.push(text(lang, 'zu.' + r.id));
         if (teile.length) h2 = teile.join(' · ');
+        // „Möglich · Angaben fehlen noch“: die Karte nennt die fehlenden Angaben (UX-Benchmark 1.12.2026)
+        const fehlt = r.hl === 'angabeFehlt' ? r.tx.map((x) => x[0]).filter((k) => /^fehlt\.(einkommen|vermoegen|miete)$/.test(k)).map((k) => text(lang, 'erg.f.' + k.slice(6))) : [];
+        if (fehlt.length) h2 = text(lang, 'erg.fehlt', { liste: fehlt.join(', ') });
       }
       if (h2 == null) melde('Überschrift fehlt in der Sprachdatei', { ...fall, key: 'h.' + r.hl });
       else if (norm(a.querySelector('.head2').textContent) !== norm(h2)) melde('Überschrift passt nicht', { ...fall, id: r.id, ist: a.querySelector('.head2').textContent, soll: h2 });
@@ -170,7 +179,11 @@ for (let i = 0; i < N; i++) {
     const tog = [...d.querySelectorAll('#together li')].map((li) => norm(li.textContent));
     // Zwei Wege (Grundsicherungsgeld oder Wohngeld/Kinderzuschlag; Grundsicherung im Alter oder Wohngeld) stehen als Rahmen #wege über den Karten
     if (!!out.wege !== !!d.getElementById('wege')) melde('Rahmen „Entweder oder“ passt nicht zur Rechnung', { ...fall, soll: !!out.wege });
-    if (out.wege && out.wege.a.concat(out.wege.b).some((id) => !d.querySelector('#wege #c-' + id))) melde('Karte eines Wegs steht nicht im Rahmen', { ...fall, wege: out.wege });
+    // Mit voraussichtlichem Weg (aVor, bUeblich) stehen dessen Karten oben bei den übrigen; im Rahmen nur der andere Weg (UX-Benchmark 1.12.2026)
+    const wVor = out.wege ? (out.wege.lage === 'aVor' ? 'a' : out.wege.lage === 'bUeblich' ? 'b' : '') : '';
+    const imRahmen = out.wege ? (wVor ? out.wege[wVor === 'a' ? 'b' : 'a'] : out.wege.a.concat(out.wege.b)) : [];
+    if (imRahmen.some((id) => !d.querySelector('#wege #c-' + id))) melde('Karte eines Wegs steht nicht im Rahmen', { ...fall, wege: out.wege });
+    if (wVor && out.wege[wVor].some((id) => d.querySelector('#wege #c-' + id))) melde('Karte des voraussichtlichen Wegs steht im Rahmen statt oben', { ...fall, wege: out.wege });
     const wegZ = out.wege ? (out.wege.rente ? 'z.gsaWg' : 'z.ggVsWg') : '';
     const KARTE = { 'z.wgKiz': ['wohngeld', 'kiz'], 'z.kgZuerst': ['kiz', 'kindergeld'], 'z.ggBezug': ['wohngeld', 'kiz', 'but'] }, ALLE = ['z.stichtag', 'z.verfahren', 'z.grenzen'];
     const sollTog = out.zusammen.filter((z) => z[0] !== wegZ && !KARTE[z[0]] && !ALLE.includes(z[0])).map((z) => norm(text(lang, z[0], z[1]) || '?' + z[0]));
@@ -211,3 +224,4 @@ if (fehler.length) {
 }
 console.log('[anzeige-rechnung] Anzeige-Test bestanden: ' + geprueft + ' Seiten (' + N + ' Haushalte, 13 Sprachen), ' + karten + ' Karten mit Einstufung, Überschrift, Text und jedem Betrag wie berechnet; Speichern und Laden ohne Änderung, keine kaputte Anzeige (' + Math.round((Date.now() - t0) / 1000) + ' s)');
 process.exit(0);
+})().catch((e) => { console.log('FEHLER', e && e.stack); process.exit(1); });

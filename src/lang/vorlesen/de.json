@@ -4,5 +4,10 @@
   "vl.tempo.normal": "Tempo: normal",
   "vl.tempo.langsam": "Tempo: langsam",
   "vl.keineStimme": "Für diese Sprache ist auf diesem Gerät keine Vorlese-Stimme installiert.",
-  "vl.aria": "Text dieser Seite vorlesen"
+  "vl.aria": "Text dieser Seite vorlesen",
+  "vl.set.h": "Vorlesen",
+  "vl.set.zeigen": "Knopf „Vorlesen“ zeigen",
+  "vl.set.t": "Die Stimme des Geräts liest die Seite vor, auch ohne Internet.",
+  "vl.set.langsam": "Langsam vorlesen",
+  "vl.karte": "Diese Karte vorlesen"
 }

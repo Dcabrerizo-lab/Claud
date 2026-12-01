@@ -91,15 +91,17 @@
     "miete",
     "pflegegrad",
     "vermoegen",
-    "wfbm"
+    "wfbm",
+    "wohnart"
    ],
-   "quelle": "§ 28 SGB II, § 6b BKGG, § 34 SGB XII"
+   "quelle": "§ 28 SGB II, § 6b BKGG, § 34 SGB XII; wohnart: über Grundsicherungsgeld und Wohngeld (Eigentum: Unterkunftskosten § 22 SGB II nur „möglich“, Lastenzuschuss § 3 Abs. 2 WoGG; Raster 01.12.2026, sichtbar mit Zufallsgenerator voller Periode)"
   },
   "uvg": {
    "haengtAb": [
     "alter",
     "aufenthalt",
     "ausbildung",
+    "bab",
     "baby",
     "bhPerson",
     "einkommen",
@@ -107,7 +109,7 @@
     "vermoegen",
     "wfbm"
    ],
-   "quelle": "Unterhaltsvorschussgesetz, §§ 1–4 UVG; Baby ist da (jünger als 14 Monate): zählt als Kind im Haushalt, auch wenn es bei „Kinder“ nicht mitgezählt wurde (§§ 62, 63 EStG; Vollprüfung familie 24.11.2026).; ab 12 Jahren § 1 Abs. 1a UVG: eigenes Einkommen des Elternteils mindestens 600 € (Nr. 2) oder kein Grundsicherungsgeld des Kindes (Nr. 1, hängt an allem, was das Grundsicherungsgeld ändert); Kind von 14 bis 17 ist immer 12 oder älter (https://www.gesetze-im-internet.de/uhvorschg/__1.html, Abruf 24.11.2026; Vollprüfung familie B1, B22)"
+   "quelle": "Unterhaltsvorschussgesetz, §§ 1–4 UVG; Baby ist da (jünger als 14 Monate): zählt als Kind im Haushalt, auch wenn es bei „Kinder“ nicht mitgezählt wurde (§§ 62, 63 EStG; Vollprüfung familie 24.11.2026).; ab 12 Jahren § 1 Abs. 1a UVG: eigenes Einkommen des Elternteils mindestens 600 € (Nr. 2) oder kein Grundsicherungsgeld des Kindes (Nr. 1, hängt an allem, was das Grundsicherungsgeld ändert); Kind von 14 bis 17 ist immer 12 oder älter (https://www.gesetze-im-internet.de/uhvorschg/__1.html, Abruf 24.11.2026; Vollprüfung familie B1, B22); bab: über Grundsicherungsgeld (§ 7 Abs. 5, 6 SGB II, Ausbildung mit Berufsausbildungsbeihilfe; Raster 01.12.2026)"
   },
   "gsa": {
    "haengtAb": [

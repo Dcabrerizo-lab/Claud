@@ -4,5 +4,10 @@
   "vl.tempo.normal": "Xawaaraha: caadi",
   "vl.tempo.langsam": "Xawaaraha: tartiib",
   "vl.keineStimme": "Qalabkan laguma rakibin cod akhris oo luqaddan ah.",
-  "vl.aria": "Boggan kor u akhri"
+  "vl.aria": "Boggan kor u akhri",
+  "vl.set.h": "Kor u akhris",
+  "vl.set.zeigen": "Muuji badhanka “Kor u akhri”",
+  "vl.set.t": "Codka qalabku bogga ayuu kor u akhriyaa, xitaa internet la’aan.",
+  "vl.set.langsam": "Si tartiib ah u akhri",
+  "vl.karte": "Kaarkan kor u akhri"
 }

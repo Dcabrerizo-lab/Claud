@@ -1054,13 +1054,46 @@ const Rules = (function () {
   // Kinderzuschlag, § 6a Abs. 6 BKGG: Übersteigt das Einkommen der Eltern ihren Bedarf, mindert Einkommen aus Arbeit den Kinderzuschlag
   // um 45 %, anderes Einkommen (Rente, Arbeitslosengeld I, Krankengeld, Elterngeld) in voller Höhe. Die Überschreitung gilt als durch das
   // Arbeitseinkommen verursacht, außer das andere Einkommen übersteigt den Bedarf schon allein.
+  // Netto je Einkommen. Liste: wie eingegeben. Ohne Liste kennt die App nur das Netto des Haushalts: Lohn der einen und anderes Einkommen
+  // (Rente, Arbeitslosengeld, Krankengeld, Elterngeld, Unterhalt) der anderen Person: das andere Einkommen zählt mit seinem Betrag (ausgezahlte
+  // Beträge sind netto; bei der Rente eher etwas zu hoch, also die vorsichtige Seite), der Lohn mit dem Rest. Sonst anteilig nach dem Brutto.
+  // Bis 01.12.2026 immer anteilig: Mehr Lohn verschob dann Netto von der Rente zum Lohn, und Kinderzuschlag oder Wohngeld konnten mit mehr
+  // Einkommen steigen (Eigenschaftstest, Zufallsgenerator mit voller Periode).
+  const LOHNART = { lohn: 1, wfbm: 1, ohne: 1 };
+  function nettosJe(h) {
+    const pers = h.pers || [['lohn', h.brutto]];
+    if (h.liste) return pers.map((x) => x[2]);
+    const sumB = pers.reduce((a, x) => a + x[1], 0);
+    const anteilig = () => pers.map((x) => (sumB > 0 ? h.netto * x[1] / sumB : h.netto / pers.length));
+    const iL = pers.findIndex((x) => x[0] === 'lohn' && x[1] > 0);
+    if (pers.length !== 2 || iL < 0 || LOHNART[pers[1 - iL][0]] || !(pers[1 - iL][1] > 0)) return anteilig();
+    const andere = Math.min(pers[1 - iL][1], h.netto);
+    const out = [0, 0]; out[1 - iL] = andere; out[iL] = h.netto - andere;
+    return out;
+  }
+  // Teil der Versicherungspauschale, der auf anderes Einkommen (Rente, Arbeitslosengeld, Krankengeld, Elterngeld) entfällt: Absetzbeträge
+  // mindern das Einkommen der Person, für die sie gelten (§ 11b Abs. 1 SGB II). Die Pauschale der Person mit Werkstattlohn mindert deren
+  // Werkstattlohn (zählt beim Kinderzuschlag wie Arbeit), nicht die Rente des Partners. Bis 01.12.2026 minderte die ganze Pauschale des Haushalts
+  // das andere Einkommen; der Kinderzuschlag war bei Werkstattlohn und Rente/ALG/Krankengeld des Partners um rund 15 € zu hoch (Raster-Test).
+  function vPauschAndere(h) {
+    const pers = h.pers || [];
+    if (!h.liste) return pers.reduce((a, x) => a + (!LOHNART[x[0]] && x[1] > 0 ? Math.min(x[1], R.versPauschale) : 0), 0);
+    return [1, 2].reduce((a, p) => {
+      const e = pers.filter((x) => x[5] === p);
+      const anders = e.reduce((s, x) => s + (x[0] !== 'lohn' && x[0] !== 'ohne' ? x[1] : 0), 0);
+      const nichtArbeit = e.reduce((s, x) => s + (!LOHNART[x[0]] ? x[1] : 0), 0);
+      const lohn = e.reduce((s, x) => s + (x[0] === 'lohn' ? x[1] : 0), 0);
+      if (!(anders > 0) || !(nichtArbeit > 0)) return a;
+      const pausch = Math.min(anders, Math.max(0, R.versPauschale - lohn)); // wie vPausch: bei Lohn unter 30 € nur der Rest
+      return a + pausch * nichtArbeit / anders; // Werkstattlohn und Rente derselben Person: anteilig
+    }, 0);
+  }
   function kizMinderungEltern(h, bedarf) {
     const gesamt = elternEinkSGB2(h);
     const pers = h.pers || [['lohn', h.brutto]];
-    const sumB = pers.reduce((a, x) => a + x[1], 0);
-    const nettos = pers.map((x) => (h.liste ? x[2] : sumB > 0 ? h.netto * x[1] / sumB : h.netto / pers.length));
+    const nettos = nettosJe(h);
     const andereRoh = pers.reduce((a, x, i) => a + (x[0] === 'lohn' || x[0] === 'wfbm' || x[0] === 'ohne' ? 0 : nettos[i]), 0);
-    const andere = Math.min(gesamt, Math.max(0, andereRoh - (h.egFreiSGB || 0) - (h.vPausch || 0)));
+    const andere = Math.min(gesamt, Math.max(0, andereRoh - (h.egFreiSGB || 0) - vPauschAndere(h)));
     const arbeit = gesamt - andere;
     return andere > bedarf ? andere - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * Math.max(0, gesamt - bedarf);
   }
@@ -1093,7 +1126,15 @@ const Rules = (function () {
     const b1 = h.liste ? lohnVon(1) : h.brutto - h.brutto2;
     const f1 = h.erwerb ? (h.azubi2b === 'ja' ? sgb2Freibetrag2b(b1, mk_, h.minijob) : sgb2Freibetrag(b1, mk_)) : 0;
     const f2 = h.adults === 2 && h.erwerb2 ? sgb2Freibetrag(h.liste ? lohnVon(2) : h.brutto2, mk_) : 0;
-    return f1 + f2;
+    // Höchstens das Netto aus Arbeit der Person: Der Grundabsetzbetrag (auch der erhöhte nach Abs. 2b) darf nur vom Erwerbseinkommen
+    // abgezogen werden, ein nicht genutzter Rest geht nicht auf Rente, Krankengeld usw. über (FW BA §§ 11-11b SGB II, Stand 24.10.2024,
+    // Rz. 11.153 und 11.155, https://www.arbeitsagentur.de/datei/fw-p11-11b-sgb-ii-stand-01072023_ba044381.pdf, Abruf 01.12.2026).
+    // Bis 01.12.2026 konnte der Freibetrag (vom Brutto gerechnet) das Netto übersteigen und minderte dann anderes Einkommen; beim
+    // Kinderzuschlag stieg so der Betrag mit mehr Lohn (Eigenschaftstest „Paar-Liste“, Azubi unter 25 mit Lohn 437 € brutto / 328 € netto).
+    if (!h.pers || !(h.netto >= 0)) return f1 + f2;
+    const nettos = nettosJe(h);
+    const nettoLohn = (p) => h.pers.reduce((a, x, i) => a + (x[0] === 'lohn' && (h.liste ? x[5] : i + 1) === p ? nettos[i] : 0), 0);
+    return Math.min(f1, nettoLohn(1)) + (f2 > 0 ? Math.min(f2, nettoLohn(2)) : 0);
   }
 
   // BAföG dem Grunde nach möglich (Altersgrenze 45 bei Beginn, § 10 Abs. 3 BAföG): genau mit Geburtsjahr, sonst nach Altersgruppe
@@ -1313,18 +1354,12 @@ const Rules = (function () {
   // ---------------------------------------------------------------
   // Kinderzuschlag
   // ---------------------------------------------------------------
-  // Nur Rente als Einkommen, Regelaltersgrenze nicht sicher erreicht, Alter unbekannt oder ab 60: könnte eine vorgezogene Altersrente sein
-  // (§ 7 Abs. 4 SGB II). Bei bekanntem Alter unter 60 ist das ausgeschlossen (Witwen-, Waisen- oder Erwerbsminderungsrente).
-  function vielleichtAltersrente(h) {
-    const p = (h.pers || []).filter((x) => x[1] > 0);
-    if (!p.length || !p.every((x) => x[0] === 'rente')) return false;
-    if (h.alterJahre) return h.alterJahre >= 60;
-    return h.gruppe === '' || h.gruppe === '50+';
-  }
   // Mindestens ein Einkommen ist Rente, Regelaltersgrenze nicht sicher erreicht, Alter ab 60 oder unbekannt: Es KANN eine Altersrente vor der
   // Regelaltersgrenze sein, auch neben Lohn oder Minijob. Der Ausschluss vom Grundsicherungsgeld hängt nur am Bezug der Altersrente
   // (§ 7 Abs. 4 Satz 1 SGB II, § 21 SGB XII; gesetze-im-internet.de/sgb_2/__7.html, Abruf 26.11.2026; Fable-Nachprüfung 26.11.2026, Nr. 2).
-  // Für Grundsicherungsgeld und Hilfe zum Lebensunterhalt; der Kinderzuschlag nutzt weiter vielleichtAltersrente.
+  // Für Grundsicherungsgeld, Hilfe zum Lebensunterhalt und Kinderzuschlag. Kinderzuschlag bis 01.12.2026 nur bei ausschließlich Rente
+  // (vielleichtAltersrente): Wer neben einer vorgezogenen Altersrente jobbt, ist trotzdem vom Grundsicherungsgeld ausgeschlossen
+  // (§ 7 Abs. 4 Satz 1 SGB II) und zählt für den Kinderzuschlag nicht (DA-KiZ Stand 20.02.2026, D.2 Abs. 2 Satz 1 und 2: vorgezogene Altersrente, nicht mit einer erwerbsfähigen leistungsberechtigten Person zusammen; https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf, Abruf 01.12.2026; Abs. 1 Satz 5 betrifft Regelaltersrente und volle Erwerbsminderung).
   function altersrenteMoeglich(h) {
     if (!(h.pers || []).some((x) => x[0] === 'rente' && x[1] > 0)) return false;
     if (h.alterJahre) return h.alterJahre >= 60;
@@ -1360,7 +1395,7 @@ const Rules = (function () {
         // Allein, kein Kind ab 15 (alle Kinder sicher unter 14 bzw. Alter angegeben und keines von 14 bis 17): kein Anspruch
         if (h.kids14 === 0 && h.kidsAlter) return mk(id, 'nein', 'ausschluss', [[h.alter ? 'kiz.rentnerAllein' : 'kiz.emAllein']]);
         hinweis = 'kiz.nurAb15';
-      } else if (h.adults === 1 && (h.alterGrenz || vielleichtAltersrente(h))) hinweis = 'kiz.vorgezogen';
+      } else if (h.adults === 1 && (h.alterGrenz || altersrenteMoeglich(h))) hinweis = 'kiz.vorgezogen';
       else if (h.adults === 2 && [1, 2].every((p) => h.pers.some((x, i) => x[0] === 'rente' && (h.liste ? x[5] : i + 1) === p)) && (h.alter || em)) hinweis = 'kiz.rentnerPaar';
     }
     const r = kizRechnung(h, id);
@@ -1827,7 +1862,10 @@ const Rules = (function () {
     const pers = h.pers || [['lohn', h.brutto]];
     const sumB = pers.reduce((a, x) => a + x[1], 0);
     const rs1 = R.regelbedarf.alleinstehend;
-    // Netto je Einkommen: in der ausführlichen Version anteilig aus dem Haushaltsnetto
+    // Netto je Einkommen: in der ausführlichen Version anteilig aus dem Haushaltsnetto. Geprüft 01.12.2026 (Raster): nicht wie nettosJe (Rente mit
+    // ihrem Brutto, Lohn mit dem Rest). Der Freibetrag für Arbeit ist hier schon höchstens das Lohn-Netto, mehr Lohn erhöht den Betrag nie (Prüfung
+    // über Lohn 0 bis 3.000 € neben Rente, ALG, Krankengeld, Elterngeld). nettosJe unterschätzte neben einer Rente das Lohn-Netto (Rente 1.100 € brutto
+    // als Netto, real rund 980 €) und damit den Freibetrag: Grundsicherung zu niedrig (z. B. 30 € bei 300 € Lohn / 180 € netto).
     const nettos = pers.map((x) => (h.liste ? x[2] : sumB > 0 ? h.netto * x[1] / sumB : h.netto / pers.length));
     const zus = zusatzVerteilt(h, nettos), zusB = zusatzVerteilt(h, pers.map((x) => x[1]));
     // Freibetrag für Arbeit (§ 82 Abs. 3 Satz 1 SGB XII): 30 %, höchstens 50 % RS 1, je Person aus allen ihren Löhnen zusammen, nie mehr als das Netto.
@@ -1869,7 +1907,7 @@ const Rules = (function () {
   // Lebensunterhalt nicht aus Einkommen und Vermögen decken (§ 19 Abs. 1, § 27 SGB XII) und weder Grundsicherungsgeld bekommen (erwerbsfähig
   // oder in einer Bedarfsgemeinschaft mit einer erwerbsfähigen Person: § 21 SGB XII, § 5 Abs. 2 Satz 1 SGB II) noch Grundsicherung im Alter und
   // bei dauerhafter voller Erwerbsminderung (4. Kapitel, geht vor: § 19 Abs. 2 Satz 2 SGB XII). Die App erkennt:
-  //  vorgezogen: Altersrente vor der Regelaltersgrenze (§ 7 Abs. 4 SGB II schließt Grundsicherungsgeld aus; vielleichtAltersrente)
+  //  vorgezogen: Altersrente vor der Regelaltersgrenze (§ 7 Abs. 4 SGB II schließt Grundsicherungsgeld aus; altersrenteMoeglich)
   //  emZeit:     volle Erwerbsminderung (eigene Angabe, nicht Werkstatt, § 41 Abs. 3a): Hilfe zum Lebensunterhalt nur, wenn sie befristet ist
   //  kinder:     Kinder eines alleinstehenden Elternteils mit Grundsicherung im Alter (unter 15 nicht erwerbsfähig, § 7 Abs. 1 Nr. 1 SGB II)
   //  partner:    Partner unter der Regelaltersgrenze mit Altersrente neben einer Person mit Grundsicherung im Alter
@@ -2621,6 +2659,9 @@ const Rules = (function () {
     // Einkommen mehr als 100 € über diesem Bedarf: „eher nicht“. Vermögen über dem Freibetrag: „möglich“ (nach dem Verbrauch kann der Anspruch
     // entstehen; eine feste Schwelle nennt das Gesetz nicht – Gegenprüfung PR #194, Befund 7).
     const bedarf = h.regel + h.miete;
+    // Lohn-Netto ohne Liste anteilig nach dem Brutto (geprüft 01.12.2026, Raster): Der Freibetrag zählt nur für „eher nicht“ (lueckeHoch). Ist er
+    // anteilig zu hoch (Partner mit Arbeitslosengeld), bleibt es bei „möglich“ (sichere Seite); nettosJe könnte neben einer Rente zu niedrig rechnen
+    // und ein falsches „eher nicht“ geben. Deshalb hier nicht umgestellt.
     const lohnNetto = h.erwerb || h.erwerb2 ? (h.pers || []).reduce((a, x) => a + (x[0] === 'lohn' ? (h.liste ? x[2] : (h.brutto > 0 ? h.netto * x[1] / h.brutto : 0)) : 0), 0) : 0;
     const frei = Math.min(R.asylblg.lohnFrei * lohnNetto, 0.5 * R.regelbedarf.alleinstehend * h.adults);
     // Elterngeld: Freibetrag nach § 10 Abs. 5 BEEG gilt ausdrücklich auch beim AsylbLG (wie SGB II/XII, derive egFrei; Fable-Nachprüfung Nr. 5,
@@ -3153,12 +3194,14 @@ const Rules = (function () {
   function zukunft(inp, h, a1, krg, eg) {
     if (h.liste || h.asyl || (h.art1 !== 'lohn' && h.art1 !== 'ohne')) return null;
     let quelle = '', art = '', betrag = 0;
+    // Nur eine Leistung mit geschätztem Betrag zählt; ohne Betrag (z. B. Krankengeld bei Selbstständigen ohne Wahltarif) die nächste prüfen.
+    // Bis 01.12.2026 brach die Kette dort ab: Ein bald fälliges Elterngeld blieb unberücksichtigt, „wahrscheinlich“ statt „möglich“ (Raster-Test).
     if (a1.level === 'ja' && h.arbeitSit === 'arbeitslos' && h.lohnVorher > 0) { quelle = 'alg'; art = 'alg'; betrag = spanneMitte(a1); }
-    else if ((krg.level === 'ja' || krg.level === 'vielleicht') && (h.krankWochen === 'unter6' || h.krankWochen === 'laeuft') && h.lohnVorher > 0) { quelle = 'kg'; art = 'kg'; betrag = spanneMitte(krg); }
-    else if (eg.level === 'ja' && h.baby === 'bald' && h.adults === 1 && h.egVor != null && !(h.egNach > 0) && h.egKinder === 1) { quelle = 'eg'; art = 'eg'; betrag = spanneMitte(eg); }
+    if (!(betrag > 0) && (krg.level === 'ja' || krg.level === 'vielleicht') && (h.krankWochen === 'unter6' || h.krankWochen === 'laeuft') && h.lohnVorher > 0) { quelle = 'kg'; art = 'kg'; betrag = spanneMitte(krg); }
+    if (!(betrag > 0) && eg.level === 'ja' && h.baby === 'bald' && h.adults === 1 && h.egVor != null && !(h.egNach > 0) && h.egKinder === 1) { quelle = 'eg'; art = 'eg'; betrag = spanneMitte(eg); }
     if (!quelle || !(betrag > 0)) return null;
     const b1 = h.brutto - h.brutto2;
-    const netto1 = h.adults === 1 ? h.netto : h.brutto > 0 ? h.netto * b1 / h.brutto : 0;
+    const netto1 = h.adults === 1 ? h.netto : h.brutto > 0 ? nettosJe(h)[0] : 0;
     const inp2 = Object.assign({}, inp, { art1: art, brutto: betrag + h.brutto2, brutto2: h.brutto2, netto: Math.max(0, h.netto - netto1) + betrag, aus1: true });
     return { h: derive(inp2), quelle, betrag, ohneLohn: h.art1 === 'lohn' && b1 > 0 };
   }
@@ -3291,17 +3334,18 @@ const Rules = (function () {
     else return null;
     if (lage === 'unklar') a.concat([b]).forEach((r) => { kappe(r); if (r.hl !== 'vorrang') zu(r, 'weg.unklar'); });
     if (lage === 'bUeblich') { kappe(wg); zu(wg, rente ? 'wohngeld.verzichtGsa' : offen(kz) ? 'wohngeld.verzichtKiz' : 'wohngeld.verzicht'); }
-    const spanne = (rs) => {
-      let lo = 0, hi = 0, mind = false, irgend = false;
-      rs.forEach((r) => {
-        const s = r.tx.find((t) => /^schaetz\.(eins|spanne|bis|mind)$/.test(t[0]));
-        if (!s) { mind = true; return; }
-        irgend = true;
-        if (s[0] === 'schaetz.eins') { lo += s[1].a.eur; hi += s[1].a.eur; } else if (s[0] === 'schaetz.spanne') { lo += s[1].a.eur; hi += s[1].b.eur; } else if (s[0] === 'schaetz.bis') { hi += s[1].b.eur; mind = true; } else { lo += s[1].a.eur; hi += s[1].a.eur; mind = true; }
-      });
-      return irgend ? { lo: eur(lo), hi: eur(hi), mind } : null;
-    };
-    return { lage, rente, a: a.map((r) => r.id), b: [b.id], aBetrag: spanne(a), bBetrag: b.hl === 'vorrang' ? null : spanne([b]) };
+    return { lage, rente, a: a.map((r) => r.id), b: [b.id], aBetrag: wegSpanne(a), bBetrag: b.hl === 'vorrang' ? null : wegSpanne([b]) };
+  }
+  // Summe der Schätzungen eines Wegs (nur Karten mit Betrag; fehlt einer, gilt „mindestens“)
+  function wegSpanne(rs) {
+    let lo = 0, hi = 0, mind = false, irgend = false;
+    rs.forEach((r) => {
+      const s = r && r.tx.find((t) => /^schaetz\.(eins|spanne|bis|mind)$/.test(t[0]));
+      if (!s) { mind = true; return; }
+      irgend = true;
+      if (s[0] === 'schaetz.eins') { lo += s[1].a.eur; hi += s[1].a.eur; } else if (s[0] === 'schaetz.spanne') { lo += s[1].a.eur; hi += s[1].b.eur; } else if (s[0] === 'schaetz.bis') { hi += s[1].b.eur; mind = true; } else { lo += s[1].a.eur; hi += s[1].a.eur; mind = true; }
+    });
+    return irgend ? { lo: eur(lo), hi: eur(hi), mind } : null;
   }
   function evaluateKern(inp) {
     const h = derive(inp);
@@ -3339,6 +3383,14 @@ const Rules = (function () {
     const results = [kg, wg, kz, gg, but, uvg, gsa, hlu, baf, pf,
       a1, krg, eg, mutterschaftsgeld(h), kinderkrankengeld(h), hzp, landespflegegeld(h), asylbewerber(h), kindergeldBeh(h), erwerbsminderungsrente(h), schwerbRente(h), eingliederungshilfe(h), pauschbetrag(h), ausweis(h), blindengeld(h), blh,
       pflegeplus(h), budgetArbeit(h), rundfunk(h, gg, gsa, { hzp, blh, baf, bab: babK, hlu }), zuzahlung(h), babK, wbs(h)].map(angabeFehlt(h)).map((x, i) => ({ ...x, name: NAMES[x.id], order: i, steps: x.id === 'krankengeld' && h.heute >= 2027 ? { ...STEPS.krankengeld, tip: 's.krankengeld.tip27' } : STEPS[x.id], recht: RECHT[x.id] }));
+    // Beträge der Wege aus den Karten, wie sie angezeigt werden: Ersetzt „Angaben fehlen noch“ eine Karte (angabeFehlt), zählt ihr
+    // früherer Betrag nicht mehr (Kopfsatz und Karten dürfen sich nicht widersprechen; UX-Benchmark 1.12.2026, Nr. 2)
+    if (wege) {
+      const karte = (id) => results.find((r) => r.id === id);
+      const bK = karte(wege.b[0]);
+      wege.aBetrag = wegSpanne(wege.a.map(karte));
+      wege.bBetrag = !bK || bK.hl === 'vorrang' ? null : wegSpanne([bK]);
+    }
     uzHinweise(h, results);
     einmalHinweise(h, results);
     kartenHinweise(h, results);

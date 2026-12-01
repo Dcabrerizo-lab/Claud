@@ -60,6 +60,12 @@ for (const f of FAELLE) {
     ['Paar: Person 1 Plus, Person 2 Basis (Liste)', D({ adults: 2, einkommen: [{ art: 'eg', b: 600, p: 1 }, { art: 'eg', b: 700, p: 2 }], egArt1: 'plus', egArt2: 'basis' }).egFreiJe,
       [{ sgbLo: 150, sgbHi: 150, wgLo: 150, wgHi: 150 }, { sgbLo: 300, sgbHi: 300, wgLo: 300, wgHi: 300 }]],
     ['Paar ohne Liste: Person 2 Plus', D({ adults: 2, art1: 'lohn', art2: 'eg', brutto: 2500, brutto2: 500, netto: 2200, egArt2: 'plus' }).egFreiJe[1], { sgbLo: 150, sgbHi: 150, wgLo: 150, wgHi: 150 }],
+    // Mehrlinge, Art unbekannt: Basiselterngeld ist mindestens 300 € + 300 € Mehrlingszuschlag je weiteres Kind (§ 2 Abs. 4,
+    // § 2a Abs. 4 BEEG; ElterngeldPlus die Hälfte, § 4a Abs. 2; https://www.gesetze-im-internet.de/beeg/, Abruf 01.12.2026). Zwillinge mit 500 € bekommen also sicher ElterngeldPlus:
+    // SGB-Freibetrag 150 € (§ 10 Abs. 5 Satz 3), Wohngeld 2 × 150 € (Abs. 3, 4). Deckt den Fehler „Mehrlingszuschlag fehlt in egOhneArbeit“ ab
+    // (Mutationstest, Sonntagslauf 29.11.2026 nicht entdeckt).
+    ['Zwillinge, weiß nicht, 500 € (unter 600 €: sicher Plus)', je({ art1: 'eg', brutto: 500, netto: 500, egKinder: '2', egArt1: '' }), { sgbLo: 150, sgbHi: 150, wgLo: 300, wgHi: 300 }],
+    ['ein Kind, weiß nicht, 500 € (offen)', je({ art1: 'eg', brutto: 500, netto: 500, egKinder: '1', egArt1: '' }), { sgbLo: 150, sgbHi: 300, wgLo: 150, wgHi: 300 }],
     ['Allein: Angabe für Person 2 zählt nicht', D({ art1: 'eg', brutto: 468, netto: 468, egArt2: 'basis' }).egFreiJe[0], { sgbLo: 150, sgbHi: 300, wgLo: 150, wgHi: 300 }]
   ];
   C.forEach(([name, ist, soll]) => { if (gleich(ist, soll)) ok++; else { fehl++; console.log('FAIL egArt ' + name + ': ist ' + JSON.stringify(ist) + ', soll ' + JSON.stringify(soll)); } });
