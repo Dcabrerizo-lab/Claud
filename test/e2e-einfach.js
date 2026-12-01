@@ -123,7 +123,10 @@ const ergebnis = (p) => p.evaluate(() => {
   // Sprachen: kein Rohschlüssel, alle Knöpfe beschriftet, Arabisch rechts nach links
   await p.click('#es-neu');
   for (const l of ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so', 'de'].filter((l, i) => SHARD.nimm(i) || l === 'de')) { // Deutsch zuletzt in jedem Teil: danach gleicher Zustand wie ohne Aufteilung
-    await p.click('#es-raus'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, l); await p.evaluate(() => document.getElementById('einfachBtn').click());
+    await p.click('#es-raus'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, l);
+    // Sprachblöcke werden erst beim Wechsel entpackt (src/sprachladen.js, asynchron): warten, bis die Sprache gilt (CI war manchmal schneller als das Entpacken)
+    await p.waitForFunction((x) => document.getElementById('app').getAttribute('lang') === x, l, { timeout: 10000 }).catch(() => {});
+    await p.evaluate(() => document.getElementById('einfachBtn').click());
     const t = await p.textContent('#einfach');
     ok('Sprache ' + l + ': keine Rohschlüssel in der einfachen Version', !/\b(es|einfach)\.[a-zA-Z]+/.test(t), t.slice(0, 120));
     if (l === 'ar') ok('Arabisch: rtl', (await p.evaluate(() => document.getElementById('app').getAttribute('dir'))) === 'rtl');
