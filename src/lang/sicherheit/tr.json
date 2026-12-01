@@ -3,7 +3,7 @@
   "sich.geraet.an": "Her zaman açık: Tüm bilgiler bu cihazda yalnızca şifreli olarak saklanır.",
   "sich.geraet.aus": "Bu tarayıcıda mümkün değil. PIN ile bilgiler yine de şifrelenir.",
   "sich.geraet.t.app": "Kaydedilen tüm bilgiler, PIN olmadan da bu cihazda şifrelidir. Anahtar, telefonun korumalı anahtar deposunda (Android Keystore veya iOS Anahtar Zinciri) durur ve cihazdan asla çıkmaz. PIN ek bir korumadır.",
-  "sich.geraet.t.web": "Kaydedilen tüm bilgiler, PIN olmadan da bu tarayıcıda şifrelidir. Anahtar tarayıcıda kalır; okunamaz ve kopyalanamaz. Web sitesi verileri silinirse bilgiler de silinir. PIN ek bir korumadır.",
+  "sich.geraet.t.web": "Kaydedilen tüm bilgiler, PIN olmadan da bu tarayıcıda şifrelidir. Anahtar tarayıcıda kalır; internet siteleri onu okuyamaz. Ancak bu tarayıcıyı kullanabilen herkes bilgileri açabilir: Buna karşı yalnızca PIN korur. Web sitesi verileri silinirse bilgiler de silinir.",
   "sich.auto.h": "Eski dosyalar otomatik silinsin mi?",
   "sich.auto.t": "SoLo, uzun süredir değiştirilmeyen dosyaları silebilir. Daha az kayıtlı veri daha güvenlidir. Sonradan Ayarlar → Güvenlik ve veriler bölümünden değiştirilebilir.",
   "sich.auto.nein": "Hayır, kalsın",

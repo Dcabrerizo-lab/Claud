@@ -31,6 +31,7 @@ check('Verweise nur https', D.s.every((s) => !s[6] || s[0] === 'eutb' ? /^[a-z0-
 // PLZ → Kreis → Stellen
 const kreis = (p) => Plz.lookup(p).ags;
 check('90542 Eckental → Landkreis Erlangen-Höchstadt (09572): Pflegestützpunkt Herzogenaurach', kreis('90542') === '09572' && B.liste('pst', '09572').some((s) => /Herzogenaurach/.test(s.ort)));
+check('Gemeindeschlüssel (8 bzw. 12 Stellen, Behörden bundesweit) wird auf den Kreis gekürzt', B.liste('pst', '09572135').length === B.liste('pst', '09572').length && B.liste('pst', '095720000000').length > 0);
 check('Landkreis München: Pflegestützpunkt nach Namen (Anschrift liegt in der Stadt München)', B.liste('pst', '09184').some((s) => /Landkreis München/.test(s.name)) && !B.liste('pst', '09162').some((s) => /Landkreis München/.test(s.name)));
 check('Stadt und Landkreis Bamberg: beide Kreise', B.liste('pst', '09461').length === 1 && B.liste('pst', '09471').length === 1);
 check('Stadt und Landkreis Regensburg (Schuldnerberatung): beide Kreise', B.liste('sb', '09362').some((s) => /./.test(s.name)) && B.liste('sb', '09375').length > 0);

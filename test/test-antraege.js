@@ -68,7 +68,7 @@ function seite(o) {
   const datum = (d) => d.getDate() + '.' + (d.getMonth() + 1) + '.' + d.getFullYear();
   const st = { haken: o.haken || {}, gew: o.gew || ['wohngeld', 'ggeld'], neu: 0 };
   w.FristenOrdner.speicherOrt({ laden: (cb) => cb(mem['lotse.fristliste'] || null), schreiben: (x, cb) => { mem['lotse.fristliste'] = x; cb(null); } });
-  w.FristenOrdner.init({ t, lang: () => 'de', datum, roh: { get: (k, cb) => cb(k in roh ? roh[k] : null), set: (k, v) => { roh[k] = v; } },
+  w.FristenOrdner.init({ t, lang: () => 'de', datum, roh: { get: (k, cb) => cb(k in roh ? roh[k] : null), set: (k, v) => { roh[k] = v; }, remove: (k) => { delete roh[k]; } },
     alle: o.alle || (() => [{ id: 'a', name: 'A', aktiv: true }]), mitteilung: () => (o.plugin === undefined ? null : o.plugin), zeigeListe: () => { st.liste = true; } });
   w.Antraege.speicherOrt({ laden: (cb) => cb(mem['lotse.antraege'] || null), schreiben: (x, cb) => { mem['lotse.antraege'] = x; cb(null); } });
   w.Antraege.uhr(o.heute || '2026-12-01');
@@ -191,6 +191,7 @@ function seite(o) {
     s.klick(s.$('friPushBtn'));
     await warte(400);
     ck('[push] Schalter aus: alles gelöscht, nichts neu geplant, gespeichert', s.roh['lotse.fristPush'] === '0' && seiteCalls(s).filter((c) => c[0] === 'schedule').length === nSch && s.w.__plugin.pending.length === 0);
+    ck('[push] Schalter aus: Enddaten-Merker (außerhalb der PIN) gelöscht', !('lotse.fristPushTage' in s.roh), s.roh['lotse.fristPushTage']);
   }
   {
     // Erlaubnis verweigert

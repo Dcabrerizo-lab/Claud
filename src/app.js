@@ -1494,7 +1494,7 @@
   function beratungHtml() {
     if (VAR_PFLEGE || !window.Beratung) return '';
     var ags = aktAgs();
-    return Beratung.html({ t: t, esc: esc, ags: ags, bayern: !!ags && ags.indexOf('09') === 0, plz: /^\d{5}$/.test(String(state.plz || '')) });
+    return Beratung.html({ t: tL, esc: esc, ags: ags, bayern: !!ags && ags.indexOf('09') === 0, plz: /^\d{5}$/.test(String(state.plz || '')) });
   }
   function render() {
     syncEinkommen(); folgefragen(); ekFelder(); weitereWarnungen();

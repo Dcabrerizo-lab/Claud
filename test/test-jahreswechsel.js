@@ -77,7 +77,7 @@ for (const iso of ['2026-12-31T22:00:00', '2027-01-01T08:00:00']) {
       const pg = seite(iso, st);
       await new Promise((r) => setTimeout(r, 0)); // Startsprache gilt, sobald die Seite fertig gelesen ist (src/sprachladen.js)
       const txt = pg.d.getElementById('cards').textContent;
-      const m = txt.match(kaputt);
+      const m = txt.replace(/\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(de|eu|org|com|net)\b/g, '').match(kaputt); // Internetadressen (servicesuche.bund.de) sind keine Rohschlüssel
       ck(`${iso.slice(0, 10)} ${lang} ${name}: Karten ohne Skriptfehler und ohne kaputte Texte`, pg.errors.length === 0 && pg.d.querySelectorAll('#cards .card:not(.startcard)').length === KARTEN.length && !m, (pg.errors.join('; ') || '') + (m ? ' Text: …' + txt.slice(Math.max(0, m.index - 60), m.index + 60) + '…' : ''));
       if (lang === 'de' && name === 'allein620') {
         const kkg = pg.d.getElementById('c-kkg'), k = kkg ? kkg.textContent : '';

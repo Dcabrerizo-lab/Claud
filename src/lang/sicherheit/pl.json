@@ -3,7 +3,7 @@
   "sich.geraet.an": "Zawsze włączone: wszystkie dane są na tym urządzeniu przechowywane tylko w formie zaszyfrowanej.",
   "sich.geraet.aus": "W tej przeglądarce nie jest to możliwe. Z kodem PIN dane i tak są szyfrowane.",
   "sich.geraet.t.app": "Wszystkie zapisane dane są na tym urządzeniu zaszyfrowane, także bez kodu PIN. Klucz znajduje się w chronionym magazynie kluczy telefonu (Android Keystore lub pęk kluczy iOS) i nigdy nie opuszcza urządzenia. Kod PIN to dodatkowa ochrona.",
-  "sich.geraet.t.web": "Wszystkie zapisane dane są w tej przeglądarce zaszyfrowane, także bez kodu PIN. Klucz zostaje w przeglądarce i nie da się go odczytać ani skopiować. Po usunięciu danych strony znikają też dane. Kod PIN to dodatkowa ochrona.",
+  "sich.geraet.t.web": "Wszystkie zapisane dane są w tej przeglądarce zaszyfrowane, także bez kodu PIN. Klucz zostaje w przeglądarce; strony internetowe nie mogą go odczytać. Ale każdy, kto może korzystać z tej przeglądarki, może otworzyć dane: chroni przed tym tylko kod PIN. Po usunięciu danych strony znikają też dane.",
   "sich.auto.h": "Usuwać stare sprawy automatycznie?",
   "sich.auto.t": "SoLo może usuwać sprawy, które długo nie były zmieniane. Mniej zapisanych danych to większe bezpieczeństwo. Można to później zmienić: Ustawienia → Bezpieczeństwo i dane.",
   "sich.auto.nein": "Nie, zachować",

@@ -21,7 +21,10 @@ var Beratung = (function () {
   var ARTEN = ['sb', 'pst', 'eutb'];
   var EUTB_WEB = 'https://www.teilhabeberatung.de/beratung/';
   // Stellen einer Art im Kreis (Kreisschlüssel ags, nur Bayern): [{ name, zusatz, strasse, ort, tel, web }]
+  // Gemeindeschlüssel (8 bzw. 12 Stellen, src/behoerden.js) auf den Kreis (5 Stellen) kürzen
+  function kreis(ags) { return ags ? String(ags).slice(0, 5) : ''; }
   function liste(art, ags) {
+    ags = kreis(ags);
     if (!D || !ags || !D.k[ags]) return [];
     return D.k[ags].map(function (i) { return D.s[i]; }).filter(function (s) { return s && s[0] === art; }).map(function (s) {
       return { name: s[1], zusatz: s[2], strasse: s[3], ort: s[4], tel: s[5], web: s[6] ? (art === 'eutb' ? EUTB_WEB + s[6] : s[6]) : '' };
@@ -36,7 +39,7 @@ var Beratung = (function () {
   function html(ctx) {
     var t = ctx.t, esc = ctx.esc;
     var link = function (url, txt) { var u = sicher(url); return u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(txt) + '</a>' : ''; };
-    var mitListe = !!(D && ctx.bayern && ctx.ags && D.k[ctx.ags]);
+    var mitListe = !!(D && ctx.bayern && ctx.ags && D.k[kreis(ctx.ags)]);
     var kopf = !ctx.plz ? '<p class="small">' + esc(t('bst.plz')) + '</p>' : !mitListe ? '<p class="small">' + esc(t('bst.nurBy')) + '</p>' : '';
     var stelle = function (s) {
       var tl = telLink(s.tel);

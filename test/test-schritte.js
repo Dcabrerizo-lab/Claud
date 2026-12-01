@@ -136,10 +136,11 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   await A.antworte([L['bz.kg']]);
   check('Nach dem kurzen Kern gleich das Ergebnis (ohne Übersicht dazwischen)', A.appEl.classList.contains('sf-erg') && A.$('cards').querySelectorAll('.card').length > 3 && gesehen.length <= 13, gesehen.length);
   check('Ergebnis: kein „Genauer rechnen“, wenn keine zurückgestellte Frage offen ist (hier: keine Rente, kein Auto, keine Werkstatt)', !A.$('sfGenau') && !A.$('schritte').querySelector('.sf-genau'));
-  check('Ergebnis: Leiste mit Kurzem Check und „Angaben löschen“, ohne Wegwahl-Chips', !A.$('sfLeiste').hidden && !A.$('sfWegSchritt') && !!A.$('einfachBtn') && !!A.$('clearLink'), [!!A.$('sfLeiste') && A.$('sfLeiste').hidden, !!A.$('sfWegSchritt'), !!A.$('einfachBtn'), !!A.$('clearLink')]);
+  // UX-Benchmark 1.12.2026 Nr. 3: keine Werkzeugleiste über dem Ergebnis; Kurzer Check und „Angaben löschen“ eine Seite zurück in „Deine Angaben“ (Prüfung danach)
+  check('Ergebnis: Leiste verborgen (steht in „Deine Angaben“), ohne Wegwahl-Chips', A.$('sfLeiste').hidden && !A.$('sfWegSchritt') && !!A.$('einfachBtn') && !!A.$('clearLink'), [!!A.$('sfLeiste') && A.$('sfLeiste').hidden, !!A.$('sfWegSchritt'), !!A.$('einfachBtn'), !!A.$('clearLink')]);
   A.$('sfZurueck').click(); await A.warte();
   check('Zurück vom Ergebnis: Übersicht „Deine Angaben“ mit „ändern“', A.frage() === L['sf.ueb.h'] && A.$('schritte').querySelectorAll('[data-aendern]').length >= 10 && !A.appEl.classList.contains('sf-frage'));
-  check('Übersicht: Leiste oben sichtbar, vor der Überschrift', !A.$('sfLeiste').hidden && A.$('sfLeiste').compareDocumentPosition(A.$('sfFrage')) & 4 && !!A.$('clearLink'));
+  check('Übersicht: Leiste oben sichtbar, vor der Überschrift, mit Kurzem Check und „Angaben löschen“', !A.$('sfLeiste').hidden && A.$('sfLeiste').compareDocumentPosition(A.$('sfFrage')) & 4 && A.$('sfLeiste').contains(A.$('clearLink')) && A.$('sfLeiste').contains(A.$('einfachBtn')));
   check('Übersicht kürzer: je Abschnitt eine Karte, „Nein/0/nichts“ zugeklappt, Miete sichtbar', (() => {
     const b = A.$('schritte'), rest = [...b.querySelectorAll('details.sf-ueb-rest')];
     return b.querySelectorAll('.sf-ueb-karte').length >= 3 && rest.length > 0 && rest.every((x) => !x.open && x.querySelector('[data-aendern]')) && !b.querySelector('[data-aendern="miete"]').closest('details');

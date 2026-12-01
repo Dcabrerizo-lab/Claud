@@ -653,7 +653,7 @@ var FristenOrdner = (function () {
       var r = pushEnden(); pushCache = r.cache;
       if (ctx.roh) ctx.roh.set('lotse.fristPushTage', JSON.stringify(r.cache));
       plan = pushTermine(r.tage, new Date());
-    }
+    } else if (pushAn !== '1' && ctx.roh && ctx.roh.remove) { pushCache = {}; ctx.roh.remove('lotse.fristPushTage'); } // aus: Enddaten nicht aufbewahren (Datenschutzerklärung)
     var weg = function () {
       return Promise.resolve(P.getPending ? P.getPending() : null).then(function (x) {
         var alt = (x && x.notifications || []).map(function (n) { return { id: n.id }; });

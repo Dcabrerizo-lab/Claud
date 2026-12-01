@@ -68,7 +68,7 @@ setTimeout(() => {
     check('90542 (Landkreis Erlangen-Höchstadt): Pflegestützpunkt aus der Liste', /Pflegestützpunkt Landkreis Erlangen-Höchstadt/.test(tx(teile()[1])) && /Ohmstraße 2/.test(tx(teile()[1])));
     check('Schuldnerberatung mit Anzahl und Quelle mit Stand', /\(\d+\)/.test(tx(teile()[0].querySelector('summary'))) && /Staatsministerium für Familie, Arbeit und Soziales/.test(tx(teile()[0])) && /Stand \d{1,2}\.\d{1,2}\.20\d\d/.test(tx(teile()[0])));
     check('Nur https- und tel-Verweise', [...ber().querySelectorAll('a')].every((a) => /^(https:\/\/|tel:\+?\d+$)/.test(a.getAttribute('href'))) && ber().querySelectorAll('a[href^="tel:"]').length > 0);
-    check('Pflegekasse § 7a SGB XI und „jede EUTB“', /§ 7a SGB XI/.test(tx(ber())) && /jede EUTB/.test(tx(ber())));
+    check('Pflegekasse und „jede EUTB“; Paragraf (§ 7a SGB XI) nur im Beratungsmodus', /bei deiner Pflegekasse/.test(tx(ber())) && !/§/.test(tx(ber())) && /jede EUTB/.test(tx(ber())));
     w.__solo.set(Object.assign({}, FALL, { plz: '10115', bundesland: 'BE' }));
     check('Berlin: keine Liste, Hinweis „nur für Bayern“ und Suchlinks', !ber().querySelector('.bst-liste') && /nur für Bayern/.test(tx(ber())) && ber().querySelectorAll('a[href^="https://"]').length === 4);
     w.__solo.set(Object.assign({}, FALL, { plz: '' }));

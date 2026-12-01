@@ -1586,14 +1586,16 @@
   html.schrift-gross .app .sk-haupt .hero-los { min-height: 48px; }
   html.schrift-gross #firstNotice p { font-size: var(--fs-s); }
   /* Leiste unten: nur eine Textzeile (voller Name bleibt für Vorlesefunktionen im Text) */
-  html.schrift-gross .appnav button { min-height: 52px; padding: 2px; font-size: min(0.78rem, 16px); }
+  html.schrift-gross .appnav { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* lange Namen (uk „Налаштування“) verbreitern die Spalte nicht */
+  html.schrift-gross .appnav button { min-width: 0; min-height: 52px; padding: 2px; font-size: min(0.78rem, 16px); }
   html.schrift-gross .appnav button > span { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; hyphens: none; -webkit-hyphens: none; }
   html.schrift-gross .appnav svg { width: 22px; height: 22px; }
   /* Ergebnis-Leiste: eine Zeile, einklappbar */
   .jump-zu { display: none; }
   html.schrift-gross .jump { flex-wrap: nowrap; gap: var(--sp-2); padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
-  html.schrift-gross .jump .t { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: min(0.92em, 18px); }
-  html.schrift-gross .jump #jumpBtn { flex: none; font-size: min(1em, 18px); white-space: nowrap; }
+  html.schrift-gross .jump .t { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: min(0.92em, 18px); }
+  /* Langer Knopftext (ru, uk) darf umbrechen, damit der Einklapp-Knopf auf 320 px im Bild bleibt */
+  html.schrift-gross .jump #jumpBtn { flex: 0 1 auto; min-width: 0; font-size: min(1em, 18px); white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
   html.schrift-gross .jump .jump-zu { display: inline-grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%;
     border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
   .jump-zu span { width: 10px; height: 10px; border: solid currentColor; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }

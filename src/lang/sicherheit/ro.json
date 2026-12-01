@@ -3,7 +3,7 @@
   "sich.geraet.an": "Mereu activ: toate datele sunt păstrate pe acest dispozitiv doar criptat.",
   "sich.geraet.aus": "Nu este posibil în acest browser. Cu un PIN, datele sunt totuși criptate.",
   "sich.geraet.t.app": "Toate datele salvate sunt criptate pe acest dispozitiv, chiar și fără PIN. Cheia se află în depozitul protejat de chei al telefonului (Android Keystore sau iOS Keychain) și nu părăsește niciodată dispozitivul. PIN-ul este o protecție în plus.",
-  "sich.geraet.t.web": "Toate datele salvate sunt criptate în acest browser, chiar și fără PIN. Cheia rămâne în browser și nu poate fi citită sau copiată. Dacă datele site-ului sunt șterse, dispar și datele. PIN-ul este o protecție în plus.",
+  "sich.geraet.t.web": "Toate datele salvate sunt criptate în acest browser, chiar și fără PIN. Cheia rămâne în browser; site-urile de internet nu o pot citi. Dar oricine poate folosi acest browser poate deschide datele: doar PIN-ul protejează împotriva acestui lucru. Dacă datele site-ului sunt șterse, dispar și datele.",
   "sich.auto.h": "Ștergere automată a dosarelor vechi?",
   "sich.auto.t": "SoLo poate șterge dosarele care nu au mai fost modificate de mult timp. Mai puține date salvate înseamnă mai multă siguranță. Se poate schimba mai târziu la Setări → Siguranță și date.",
   "sich.auto.nein": "Nu, păstrare",
