@@ -712,6 +712,14 @@ const alleKeys = (o) => res(o).m && Object.values(res(o).m).flatMap((r) => r.tx.
 const faelle27 = [p2, f1, f2, { pflegegrad: 3 }, { arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 7000 }, { gdb: '80', bhPerson: 'minder', kids: 1 }];
 ck('[recht-geltend] Keine Entwurfs-Hinweise (plan.*) mehr, weder 2026 noch 2027', [2026.9, 2027.05].every((hj) => faelle27.every((o) => !alleKeys({ ...o, heute: hj }).some((k) => /^plan\./.test(k)))));
 ck('[recht-geltend] Antragsloses Kindergeld (BGBl. 2026 I Nr. 307, in Kraft 1.1.2027) erst ab 2027', !pk({ ...p2, heute: 2026.9 }, 'kindergeld').includes('kg.antraglos') && pk({ ...p2, heute: 2027.05 }, 'kindergeld').includes('kg.antraglos') && P({ ...p2, heute: 2027.05 }, 'kindergeld', 'kg') === E(259));
+// GKV-Beitragssatzstabilisierungsgesetz (BGBl. 2026 I Nr. 228, Art. 1 Nr. 18 b, 20, 21; Art. 8 Abs. 2: in Kraft 1.1.2027): § 51 Frist 4 statt 10 Wochen,
+// § 47 Abs. 2a 60 % / 67 % nach Ende des Arbeitsverhältnisses, § 50 Abs. 1 Nr. 1 Teilrente über zwei Drittel. Vor dem Stichtag alter Stand.
+{
+  const kr = { arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 3000 }, krR = { ...kr, art1: 'rente', brutto: 900, netto: 900 };
+  const tip = (o) => res(o).m.krankengeld.steps.tip;
+  ck('[recht-geltend] Krankengeld 2026: alter Stand (Tipp 10 Wochen, krank.rente, kein Hinweis 60 %)', tip({ ...kr, heute: 2026.9 }) === 's.krankengeld.tip' && !K({ ...kr, heute: 2026.9 }, 'krankengeld').includes('krank.ende27') && K({ ...krR, heute: 2026.9 }, 'krankengeld')[0] === 'krank.rente');
+  ck('[recht-geltend] Krankengeld ab 1.1.2027: Tipp 4 Wochen, Hinweis 60 % / 67 % nach Ende der Arbeit, Teilrente über zwei Drittel', tip({ ...kr, heute: 2027.05 }) === 's.krankengeld.tip27' && K({ ...kr, heute: 2027.05 }, 'krankengeld').includes('krank.ende27') && K({ ...krR, heute: 2027.05 }, 'krankengeld')[0] === 'krank.rente27' && L({ ...kr, heute: 2027.05 }, 'krankengeld') === 'ja');
+}
 ck('[recht-geltend] Wohngeld-Tipp „früh beantragen“ ohne Datumsbedingung, nur bei „wahrscheinlich“ oder „möglich“', [2026.9, 2027.05].every((hj) => L({ ...f1, heute: hj }, 'wohngeld') === 'nein' || pk({ ...f1, heute: hj }, 'wohngeld').includes('wg.frueh')) && pk({ ...f1, heute: 2027.05 }, 'wohngeld').includes('wg.frueh') && !pk({ kids: 0, brutto: 9000, miete: 400, mietstufe: 1 }, 'wohngeld').includes('wg.frueh'));
 // SV-Rechengrößenverordnung 2027: Bundesrat 20.11.2026, bei Stand 20.11.2026 nicht verkündet -> auch 2027 die Werte 2026
 const kgBetrag = (hj) => res({ arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 7000, heute: hj }).m.krankengeld.tx.find((t) => t[0] === 'schaetz.spanne')[1];

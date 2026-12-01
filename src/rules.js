@@ -2358,10 +2358,11 @@ const Rules = (function () {
   }
 
   // Krankengeld (§§ 44 ff. SGB V)
-  // OFFEN bis 1.1.2027 (Nachprüfung 1.12.2026, GKV-Beitragssatzstabilisierungsgesetz, BGBl. 2026 I Nr. 228, Art. 1 Nr. 18 b, 20, 21, Art. 8 Abs. 2):
-  // ab 1.1.2027 Reha-Frist 4 statt 10 Wochen (§ 51 Abs. 1, 2 SGB V n. F.) -> Text s.krankengeld.tip; nach Ende des Arbeitsverhältnisses
-  // nur 60 % / mit Kind 67 % vom Netto (§ 47 Abs. 2a n. F.) -> krank.ja, krank.lfz und Schätzung; kein Krankengeld bei Teilrente wegen
-  // Alters über zwei Drittel (§ 50 Abs. 1 Nr. 1 n. F.) -> krank.rente. Texte sind noch nicht umgestellt.
+  // Ab 1.1.2027 (GKV-Beitragssatzstabilisierungsgesetz vom 24.7.2026, BGBl. 2026 I Nr. 228, Art. 1 Nr. 18 b, 20, 21, in Kraft nach Art. 8 Abs. 2):
+  // Reha- bzw. Rentenantrag auf Aufforderung binnen 4 statt 10 Wochen (§ 51 Abs. 1, 2 SGB V n. F.) -> Tipp s.krankengeld.tip27 (siehe evaluate);
+  // endet das Arbeitsverhältnis während der Arbeitsunfähigkeit, ab dem Folgetag 60 % / mit Kind 67 % vom Netto (§ 47 Abs. 2a n. F.) -> Hinweis
+  // krank.ende27 (die App fragt nicht, ob das Arbeitsverhältnis endet; die Schätzung gilt für ein fortbestehendes); kein Krankengeld bei
+  // Teilrente wegen Alters über zwei Drittel der Vollrente (§ 50 Abs. 1 Satz 1 Nr. 1 n. F.) -> krank.rente27. Umschaltung mit heute >= 2027.
   function krankengeld(h) {
     const id = 'krankengeld';
     if (h.art1 === 'kg' || (h.adults === 2 && h.art2 === 'kg') || (h.pers || []).some((x) => x[0] === 'kg' && x[1] > 0)) return mk(id, 'na', 'na', [['krank.na'], ['krank.78']]);
@@ -2377,7 +2378,8 @@ const Rules = (function () {
     // beginnen (§ 50 Abs. 2 SGB V; https://www.gesetze-im-internet.de/sgb_5/__50.html, Abruf 20.11.2026). Welche Rente es ist, fragt die
     // App nicht: bei Einkommensart Rente (erste Person) höchstens „möglich“, Hinweis vorn, Betrag nur als Obergrenze
     const rente = (h.pers || []).some((x, i) => x[0] === 'rente' && x[1] > 0 && (h.liste ? x[5] : i + 1) === 1);
-    if (rente) tx.unshift(['krank.rente']);
+    if (rente) tx.unshift([h.heute >= 2027 ? 'krank.rente27' : 'krank.rente']);
+    if (h.heute >= 2027) tx.push(['krank.ende27']);
     if (h.lohnVorher > 0) {
       const b = Math.min(h.lohnVorher, sv27(h.heute) ? R.krank.bbg2027 : R.krank.bbg);
       // Netto grob 60-72 % des Bruttos; Krankengeld = min(70 % brutto, 90 % netto), abzüglich der Beiträge
@@ -3336,7 +3338,7 @@ const Rules = (function () {
     const babK = bab(h);
     const results = [kg, wg, kz, gg, but, uvg, gsa, hlu, baf, pf,
       a1, krg, eg, mutterschaftsgeld(h), kinderkrankengeld(h), hzp, landespflegegeld(h), asylbewerber(h), kindergeldBeh(h), erwerbsminderungsrente(h), schwerbRente(h), eingliederungshilfe(h), pauschbetrag(h), ausweis(h), blindengeld(h), blh,
-      pflegeplus(h), budgetArbeit(h), rundfunk(h, gg, gsa, { hzp, blh, baf, bab: babK, hlu }), zuzahlung(h), babK, wbs(h)].map(angabeFehlt(h)).map((x, i) => ({ ...x, name: NAMES[x.id], order: i, steps: STEPS[x.id], recht: RECHT[x.id] }));
+      pflegeplus(h), budgetArbeit(h), rundfunk(h, gg, gsa, { hzp, blh, baf, bab: babK, hlu }), zuzahlung(h), babK, wbs(h)].map(angabeFehlt(h)).map((x, i) => ({ ...x, name: NAMES[x.id], order: i, steps: x.id === 'krankengeld' && h.heute >= 2027 ? { ...STEPS.krankengeld, tip: 's.krankengeld.tip27' } : STEPS[x.id], recht: RECHT[x.id] }));
     uzHinweise(h, results);
     einmalHinweise(h, results);
     kartenHinweise(h, results);
