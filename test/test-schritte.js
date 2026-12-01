@@ -55,45 +55,60 @@ const L = I18N.de;
 const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
 
 (async () => {
-  // ---------- 1. Wahl beim Öffnen ----------
+  // ---------- 1. Beim Öffnen: gleich die erste Frage (kurzer Kern, Benchmark 1.12.2026 Nr. 8) ----------
   let store = {};
   let A = app(store);
-  check('Beim Öffnen: Auswahl mit zwei Karten, Formular ausgeblendet', A.$('sfWahlSchritt') && A.$('sfWahlAlles') && A.appEl.classList.contains('sf-an') && A.frage() === L['sf.wahl.h']);
-  check('Startwahl: keine Klasse sf-frage (Übersetzungshinweis sichtbar)', !A.appEl.classList.contains('sf-frage'));
-  check('Startwahl ohne Angaben: kein „Angaben löschen“; Kurzer Check mit Untertitel', (!A.$('clearLink') || A.$('clearLink').hidden) && A.$('schritte').querySelector('.sf-w3').textContent.includes(L['sf.wahl.kurz.t']));
-  check('Karten: Schritt für Schritt (empfohlen) und Alles auf einer Seite', A.$('sfWahlSchritt').textContent.includes(L['sf.wahl.schritt.t']) && A.$('sfWahlAlles').textContent.includes(L['sf.wahl.alles.t']));
-  A.$('sfWahlAlles').click();
-  check('Alles auf einer Seite: Formular sichtbar, oben die Wahl (gedrückt: Alles auf einer Seite) und „Angaben löschen“', !A.appEl.classList.contains('sf-an') && A.$('sfWegAlles').getAttribute('aria-pressed') === 'true' && A.$('sfWegSchritt').textContent === L['sf.wahl.schritt'] && !!A.$('clearLink') && A.$('sfLeiste').compareDocumentPosition(A.$('h-form')) & 4 && store['lotse.checkWeg'] === 'alles');
-  A = app(store);
-  check('Wahl wird pro Gerät gemerkt (keine Auswahl beim nächsten Öffnen)', !A.$('sfWahlSchritt') && !A.appEl.classList.contains('sf-an'));
-  A.$('sfWegSchritt').click();
-  check('Frageseite: Klasse sf-frage (Übersetzungshinweis nur auf Startwahl, Übersicht und Ergebnis)', A.appEl.classList.contains('sf-frage') && A.frage() === L['sf.q.adults']);
-  check('Fortschritt: „Teil 1 von …“ vor dem Abschnitt, dünner Balken', /^Teil 1 von [4-7] · /.test(A.$('schritte').querySelector('.sf-bereich').textContent) && !!A.$('schritte').querySelector('.sf-kopf .es-bar'), A.$('schritte').querySelector('.sf-bereich').textContent);
-  check('Umschalten auf Schritt für Schritt: erste Frage', A.frage() === L['sf.q.adults'] && A.appEl.classList.contains('sf-an') && store['lotse.checkWeg'] === 'schritt');
+  check('Beim Öffnen: keine Wegwahl, gleich Frage 1, Formular ausgeblendet', !A.$('sfWahlSchritt') && A.appEl.classList.contains('sf-an') && A.frage() === L['sf.q.adults'] && !('lotse.checkWeg' in store));
+  check('Frageseite: Klasse sf-frage (Übersetzungshinweis nur auf Übersicht und Ergebnis)', A.appEl.classList.contains('sf-frage'));
   check('Erste Frage: kein Zurück, Bereich „Haushalt“, Aufklapper „Warum fragt die App das?“', !A.$('sfZurueck') && A.$('schritte').querySelector('.sf-bereich').textContent.endsWith(L['sf.b.haus']) && A.$('schritte').querySelector('details.sf-hilfe summary').textContent === L['sf.warum']);
-  check('Frageseite: oben nur Zurück und Fortschritt – Wegwahl, Kurzer Check und „Angaben löschen“ verborgen (UX-Audit A, Aufgabe 1)', A.$('sfLeiste').hidden && !!A.$('sfWegSchritt') && A.$('sfWegSchritt').getAttribute('aria-pressed') === 'true' && A.$('sfWegAlles').textContent === L['sf.wahl.alles'] && !!A.$('clearLink'));
-  check('Wahl unabhängig von „Einfache Sprache“: nach dem Umschalten gleich', (() => { A.$('einfacheSpracheBtn').click(); const ok = !!A.$('sfWegSchritt') && A.$('sfWegSchritt').getAttribute('aria-pressed') === 'true' && !!A.$('sfFrage') && !A.appEl.querySelector('#einfach:not([hidden])'); A.$('einfacheSpracheBtn').click(); return ok; })());
+  check('Fortschritt als Restzeit („Noch etwa …“) statt „Teil x von y“, dünner Balken', /^Noch (etwa \d+ Minuten?|weniger als 1 Minute) · /.test(A.$('schritte').querySelector('.sf-bereich').textContent) && !/Teil \d/.test(A.$('schritte').textContent) && !!A.$('schritte').querySelector('.sf-kopf .es-bar'), A.$('schritte').querySelector('.sf-bereich').textContent);
+  check('Erste Frage: „Das hilft beim Ausfüllen“ zugeklappt (kein eigener Bildschirm) mit 4 Unterlagen', (() => { const d = A.$('schritte').querySelector('details.sf-brauchst'); return d && !d.open && d.querySelector('summary').textContent === L['sf.brauchst.h'] && d.querySelectorAll('li').length === 4; })());
+  check('Erste Frage: Link zum Kurzen Check (früher dritte Karte der Wegwahl)', !!A.$('sfKurzStart') && A.$('sfKurzStart').textContent === L['einfach.btn']);
+  check('Frageseite: Leiste mit Kurzem Check und „Angaben löschen“ verborgen, keine Wegwahl-Chips', A.$('sfLeiste').hidden && !A.$('sfWegSchritt') && !!A.$('einfachBtn') && !!A.$('clearLink'));
+  A.$('sfKurzStart').click(); await A.warte();
+  check('Link startet den Kurzen Check', A.appEl.classList.contains('es-an') && A.$('schritte').hidden);
+  A.$('einfachBtn').click(); await A.warte();
+  check('Kurzer Check aus: wieder Frage 1', !A.$('schritte').hidden && A.frage() === L['sf.q.adults']);
+  check('Wahl unabhängig von „Einfache Sprache“: nach dem Umschalten gleich', (() => { A.$('einfacheSpracheBtn').click(); const ok = !!A.$('sfFrage') && !A.appEl.querySelector('#einfach:not([hidden])'); A.$('einfacheSpracheBtn').click(); return ok; })());
+  // Einstellungen → Für Fachkräfte: Schalter „Alle Fragen auf einer Seite“
+  check('Schalter „Alle Fragen auf einer Seite“ in Einstellungen (aus)', !!A.$('sfAllesBtn') && A.$('sfAllesBtn').getAttribute('aria-checked') === 'false' && A.$('sfAllesBtn').textContent.includes(L['sf.set.alles']) && A.$('sfAllesT').textContent === L['sf.set.alles.t'] && !!A.$('sfAllesBtn').closest('#es-fach'));
+  A.$('sfAllesBtn').click(); await A.warte();
+  check('Schalter an: Formular sichtbar, Wahl gemerkt, oben die Wahl (gedrückt) und „Angaben löschen“', A.$('sfAllesBtn').getAttribute('aria-checked') === 'true' && !A.appEl.classList.contains('sf-an') && store['lotse.checkWeg'] === 'alles' && A.$('sfWegAlles').getAttribute('aria-pressed') === 'true' && !!A.$('clearLink') && A.$('sfLeiste').compareDocumentPosition(A.$('h-form')) & 4);
+  A = app(store);
+  check('Wahl wird pro Gerät gemerkt', !A.appEl.classList.contains('sf-an') && A.$('sfAllesBtn').getAttribute('aria-checked') === 'true');
+  A.$('sfWegSchritt').click();
+  check('Zurück zu Frage für Frage (Chip im Formular): erste Frage, Schalter aus', A.frage() === L['sf.q.adults'] && A.appEl.classList.contains('sf-an') && store['lotse.checkWeg'] === 'schritt' && A.$('sfAllesBtn').getAttribute('aria-checked') === 'false');
 
   // Beratungsmodus ohne eigene Wahl: gleich „Alles auf einer Seite“
   const sb = { 'lotse.beratung': '1' };
   const B = app(sb);
-  check('Beratungsmodus: Standard „Alles auf einer Seite“ ohne Auswahl', !B.$('sfWahlSchritt') && !B.appEl.classList.contains('sf-an'));
+  check('Beratungsmodus: Standard „Alles auf einer Seite“ ohne Auswahl', !B.$('sfWahlSchritt') && !B.appEl.classList.contains('sf-an') && B.$('sfAllesBtn').getAttribute('aria-checked') === 'true');
 
-  // ---------- 2. Verzweigungen: Allein, ohne Kinder, Miete, Lohn ----------
-  store = { 'lotse.checkWeg': 'schritt' };
+  // ---------- 2. Kurzer Kern: Allein, ohne Kinder, Miete, Lohn ----------
+  store = {};
   A = app(store);
   const gesehen = [];
   const lauf = async (antworten) => { for (const a of antworten) { gesehen.push(A.frage()); await A.antworte(a); } };
-  await lauf([L['sf.a.allein'], 0, 0]);
+  await lauf([L['sf.a.allein'], 0]);
+  check('Sammelfrage „Trifft etwas davon zu?“ mit Mehrfachauswahl (ohne Kinder keine Kinder-Antworten)', A.frage() === L['sf.q.lage'] && A.$('schritte').querySelectorAll('[data-k]').length === 14 && !A.$('schritte').textContent.includes(L['cb.unterhalt']) && A.$('schritte').textContent.includes(L['sf.k.pflege']), A.$('schritte').querySelectorAll('[data-k]').length);
+  check('Mehrfachauswahl sieht anders aus: Zeile „Mehrere Antworten möglich“, Kästchen (role=checkbox), „Nichts davon“ nach „oder“ vor „Weiter“', (() => {
+    const box = A.$('schritte'), opt = [...box.querySelectorAll('[data-k]')], n = A.$('sfNichts');
+    return A.$('sfMehrere').textContent === L['sf.mehrere'] && opt.length > 1 && opt.every((b) => b.getAttribute('role') === 'checkbox' && b.getAttribute('aria-checked') === 'false' && b.querySelector('.es-kasten')) &&
+      n.getAttribute('role') === 'checkbox' && !!box.querySelector('.es-oder') && (opt[opt.length - 1].compareDocumentPosition(n) & 4) && (n.compareDocumentPosition(A.$('sfWeiter')) & 4);
+  })());
+  check('Mehrfachauswahl: Antippen setzt den Haken (aria-checked), zweites Antippen nimmt ihn weg, Frage bleibt', (() => {
+    const b = A.$('schritte').querySelector('[data-k]'); b.click(); const an = b.getAttribute('aria-checked') === 'true' && b.classList.contains('an'); b.click();
+    return an && b.getAttribute('aria-checked') === 'false' && A.frage() === L['sf.q.lage'];
+  })());
+  await lauf([[]]);
   A.$('sfIn').value = '19'; A.$('sfWeiter').click(); await A.warte();
   check('Eingabefehler: Meldung in Fehlerfarbe am Feld, Feld aria-invalid und aria-describedby', !A.$('sfWarn').hidden && A.$('sfWarn').classList.contains('fehler') && A.$('sfIn').getAttribute('aria-invalid') === 'true' && A.$('sfIn').getAttribute('aria-describedby') === 'sfWarn');
-  await lauf(['1985', L['sf.a.nein'], L['baby.0'], L['aufenthalt.0'],
-    L['pflege.0'], L['bh.person.0'], L['bh.em.0'], L['sf.a.nein'],
-    L['arbeit.0'], L['ausb.0'], L['wohnart.miete'], '650', '80', L['sf.a.nein'], L['hh.0']]);
+  await lauf(['1985']);
   const q = (k) => L[k];
-  check('Allein ohne Kinder: keine Kinderfragen, kein Partner-Einkommen', !gesehen.includes(q('sf.q.kidsU6')) && !gesehen.includes(q('sf.q.kinderMehr')) && !gesehen.includes(q('sf.q.uvgPartner')));
-  check('Ohne Behinderung: keine Fragen zu GdB und Merkzeichen', !gesehen.includes(q('sf.q.gdb')) && !gesehen.includes(q('sf.q.bhMehr')));
-  check('Nicht arbeitslos: keine Fragen zum Arbeitslosengeld', !gesehen.includes(q('sf.q.algZeit')) && !gesehen.includes(q('sf.q.lohnVorher')));
+  check('„Nichts davon“: keine Fragen zu Schwangerschaft, Aufenthalt, Gesundheit, Arbeit, Ausbildung, Eigentum, Boiler, Mitbewohnern', A.frage() === q('sf.q.miete') && !['sf.q.schwanger', 'sf.q.baby', 'sf.q.aufenthalt', 'sf.q.pflege', 'sf.q.bhPerson', 'sf.q.emStd', 'sf.q.ernaehrung', 'sf.q.arbeitSit', 'sf.q.ausbildung', 'sf.q.wohnart', 'sf.q.young'].some((k) => gesehen.includes(q(k))), A.frage());
+  await lauf(['650']);
+  check('Heizkosten erst bei „Genauer rechnen“, Boiler und Mitbewohner nicht gefragt', A.frage() !== q('sf.q.heiz') && A.frage() !== q('sf.q.warmwasser') && A.frage() !== q('sf.q.hhAndere'), A.frage());
+  check('Allein ohne Kinder: keine Kinderfragen', !gesehen.includes(q('sf.q.kidsU6')) && !gesehen.includes(q('sf.q.kids14')) && !gesehen.includes(q('sf.q.uvgPartner')));
   // PLZ (wenn Daten da), sonst Bundesland/Mietenstufe
   if (A.frage() === q('sf.q.plz')) await A.antworte('93047');
   check('PLZ eindeutig: Frage „Stimmt dein Wohnort?“ mit Ort und Mietenstufe sichtbar (nur Vorbelegung, Rechtsprüfung Frage 4)', A.frage() === q('sf.q.plzOrt') && /Regensburg/.test(A.$('schritte').querySelector('.sf-info').textContent) && /Mietenstufe [IV]+/.test(A.$('schritte').querySelector('.sf-info').textContent), A.frage());
@@ -104,37 +119,33 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('PLZ Regensburg: Bundesland und Mietenstufe nicht gefragt (kommen aus der PLZ)', A.frage() === q('sf.q.ekArt') && A.solo().state().bundesland === 'BY' && !!A.solo().state().mietstufe, A.frage());
   await A.antworte(L['ek.art.lohn']);
   check('Lohn: Frage nach Brutto', A.frage() === q('sf.q.brutto.lohn'));
+  check('Nur ein Einkommen bei Alleinstehenden: kein Bereich „Einkommen deines Partners“', !A.$('schritte').textContent.includes(L['sf.wer2']));
   await A.antworte('2000');
   check('Dann: was auf dem Konto ankommt', A.frage() === q('sf.q.netto'));
   await A.antworte('skip');
-  check('Zweites Einkommen wird gefragt', A.frage() === q('sf.q.ekZweit'));
-  check('Nur ein Einkommen bei Alleinstehenden: kein Bereich „Einkommen deines Partners“', !A.$('schritte').textContent.includes(L['sf.wer2']));
-  await A.antworte(L['ek.weiteres.0']);
-  check('Ohne Kinder: keine Unterhaltsfrage für Kinder, weiter mit gezahltem Unterhalt', A.frage() === q('sf.q.uzBetrag'), A.frage());
+  check('Ohne Haken: kein zweites Einkommen, kein gezahlter Unterhalt, weiter mit Erspartem', A.frage() === q('sf.q.vermoegen'), A.frage());
   // Zurück verliert nichts
-  A.$('sfZurueck').click(); await A.warte();
-  check('Zurück: vorige Frage mit gewählter Antwort markiert', A.frage() === q('sf.q.ekZweit') && A.$('schritte').querySelector('.es-btn.an').textContent.trim() === L['ek.weiteres.0']);
   A.$('sfZurueck').click(); A.$('sfZurueck').click(); await A.warte();
   check('Zurück bis Brutto: Betrag steht noch im Feld', A.frage() === q('sf.q.brutto.lohn') && A.$('sfIn').value === '2000');
-  await A.antworte('2000'); await A.antworte('skip'); await A.antworte('weiter');
-  await A.antworte('skip'); await A.antworte('3000'); await A.antworte('skip');
-  check('Leistungen, die man schon bekommt (Mehrfachauswahl)', A.frage() === q('sf.q.bezug'));
-  check('Mehrfachauswahl sieht anders aus: Zeile „Mehrere Antworten möglich“, Kästchen (role=checkbox), „Nichts davon“ nach „oder“ vor „Weiter“', (() => {
-    const box = A.$('schritte'), opt = [...box.querySelectorAll('[data-k]')], n = A.$('sfNichts');
-    return A.$('sfMehrere').textContent === L['sf.mehrere'] && opt.length > 1 && opt.every((b) => b.getAttribute('role') === 'checkbox' && b.getAttribute('aria-checked') === 'false' && b.querySelector('.es-kasten')) &&
-      n.getAttribute('role') === 'checkbox' && !!box.querySelector('.es-oder') && (opt[opt.length - 1].compareDocumentPosition(n) & 4) && (n.compareDocumentPosition(A.$('sfWeiter')) & 4);
-  })());
-  check('Mehrfachauswahl: Antippen setzt den Haken (aria-checked), zweites Antippen nimmt ihn weg, Frage bleibt', (() => {
-    const b = A.$('schritte').querySelector('[data-k]'); b.click(); const an = b.getAttribute('aria-checked') === 'true' && b.classList.contains('an'); b.click();
-    return an && b.getAttribute('aria-checked') === 'false' && A.frage() === q('sf.q.bezug');
-  })());
+  await A.antworte('2000'); await A.antworte('skip');
+  await A.antworte('3000');
+  check('Ohne Auto-Haken keine Auto-Frage; Leistungen, die man schon bekommt', A.frage() === q('sf.q.bezug') && !gesehen.includes(q('sf.q.autoWert')), A.frage());
   await A.antworte([L['bz.kg']]);
-  check('Übersicht: keine Klasse sf-frage (Hinweis wieder sichtbar)', !A.appEl.classList.contains('sf-frage'));
-  check('Übersicht: Wegwahl und „Angaben löschen“ oben sichtbar, vor der Überschrift', !A.$('sfLeiste').hidden && A.$('sfLeiste').compareDocumentPosition(A.$('sfFrage')) & 4 && !!A.$('clearLink'));
-  check('Am Ende: Übersicht „Deine Angaben“ mit „ändern“', A.frage() === L['sf.ueb.h'] && A.$('schritte').querySelectorAll('[data-aendern]').length > 10);
+  check('Nach dem kurzen Kern gleich das Ergebnis (ohne Übersicht dazwischen)', A.appEl.classList.contains('sf-erg') && A.$('cards').querySelectorAll('.card').length > 3 && gesehen.length <= 12, gesehen.length);
+  check('Ergebnis: Hinweis „erstes Ergebnis“ mit Knopf „Genauer rechnen“', !!A.$('sfGenau') && A.$('sfGenau').textContent === L['sf.genau.btn'] && A.$('schritte').querySelector('.sf-genau p').textContent === L['sf.genau.t1']);
+  check('Ergebnis: Leiste mit Kurzem Check und „Angaben löschen“, ohne Wegwahl-Chips', !A.$('sfLeiste').hidden && !A.$('sfWegSchritt') && !!A.$('einfachBtn') && !!A.$('clearLink'));
+  const e0 = A.solo().eval();
+  A.$('sfGenau').click(); await A.warte();
+  check('„Genauer rechnen“: offene Frage (Heizkosten)', A.frage() === q('sf.q.heiz'), A.frage());
+  await A.antworte('80');
+  check('Danach wieder das Ergebnis, ohne Knopf (nichts mehr offen)', A.appEl.classList.contains('sf-erg') && !A.$('sfGenau'));
+  check('Erstes Ergebnis vorsichtig: keine Karte besser eingestuft als mit allen Angaben', (() => { const O = { ja: 0, vielleicht: 1, nein: 2, na: 3 }, b = A.solo().eval().results; return e0.results.every((x) => O[x.level] >= O[b.find((y) => y.id === x.id).level]); })());
+  A.$('sfZurueck').click(); await A.warte();
+  check('Zurück vom Ergebnis: Übersicht „Deine Angaben“ mit „ändern“', A.frage() === L['sf.ueb.h'] && A.$('schritte').querySelectorAll('[data-aendern]').length >= 10 && !A.appEl.classList.contains('sf-frage'));
+  check('Übersicht: Leiste oben sichtbar, vor der Überschrift', !A.$('sfLeiste').hidden && A.$('sfLeiste').compareDocumentPosition(A.$('sfFrage')) & 4 && !!A.$('clearLink'));
   check('Übersicht kürzer: je Abschnitt eine Karte, „Nein/0/nichts“ zugeklappt, Miete sichtbar', (() => {
     const b = A.$('schritte'), rest = [...b.querySelectorAll('details.sf-ueb-rest')];
-    return b.querySelectorAll('.sf-ueb-karte').length >= 4 && rest.length > 0 && rest.every((x) => !x.open && x.querySelector('[data-aendern]')) && !b.querySelector('[data-aendern="miete"]').closest('details');
+    return b.querySelectorAll('.sf-ueb-karte').length >= 3 && rest.length > 0 && rest.every((x) => !x.open && x.querySelector('[data-aendern]')) && !b.querySelector('[data-aendern="miete"]').closest('details');
   })());
   check('Übersicht zeigt die Antworten', /650/.test(A.$('schritte').textContent) && A.$('schritte').textContent.includes(L['ek.art.lohn']) && A.$('schritte').textContent.includes(L['bz.kg']));
   // ändern -> nach Weiter zurück zur Übersicht
@@ -142,20 +153,23 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('„ändern“ öffnet die Frage', A.frage() === q('sf.q.miete') && A.$('sfIn').value === '650');
   await A.antworte('700');
   check('Nach dem Ändern direkt zurück zur Übersicht', A.frage() === L['sf.ueb.h'] && /700/.test(A.$('schritte').textContent));
-  // ändern mit neuen Folgefragen: Kinder 0 -> 2 fragt die neuen Folgefragen, dann Übersicht
+  // ändern mit neuen Folgefragen: Kinder 0 -> 2 fragt die neuen Folgefragen und die Sammelfrage (jetzt mit Antworten zu Kindern) noch einmal
   A.$('schritte').querySelector('[data-aendern="kids"]').click(); await A.warte();
   await A.antworte(2);
   check('Ändern mit neuen Folgefragen: zuerst die neue Folgefrage', A.frage() === q('sf.q.kidsU6'), A.frage());
-  await A.antworte(1); await A.antworte(0); await A.antworte([]);
-  check('Weitere neue Folgefragen (Unterhalt, Waisenrente, Einkommen der Kinder), dann Übersicht', A.frage() === q('sf.q.unterhalt'), A.frage());
-  await A.antworte('skip'); await A.antworte('skip'); await A.antworte('skip');
+  await A.antworte(1); await A.antworte(0);
+  check('Sammelfrage noch einmal, jetzt mit Antworten zu Kindern', A.frage() === q('sf.q.lage') && A.$('schritte').textContent.includes(L['cb.unterhalt']), A.frage());
+  await A.antworte([]);
+  for (let i = 0; i < 3 && A.frage() === q('sf.q.kinder12'); i++) await A.antworte(L['sf.a.nein']);
+  check('Alleinerziehend: Unterhalt für die Kinder wird gefragt (Waisenrente und Einkommen der Kinder nur mit Haken)', A.frage() === q('sf.q.unterhalt'), A.frage());
+  await A.antworte('skip');
   check('Danach wieder die Übersicht', A.frage() === L['sf.ueb.h'], A.frage());
   A.$('sfErgebnis').click(); await A.warte();
   check('Ergebnis zeigen: Ergebnis sichtbar, Formular weiter ausgeblendet', A.appEl.classList.contains('sf-erg') && A.$('sfZurueck').textContent.replace(/\s+/g, ' ').trim() === '← Zurück' && A.$('leistungenKopf').hidden && A.$('cards').querySelectorAll('.card').length > 3);
   const s1 = JSON.parse(JSON.stringify(A.solo().state())), e1 = A.solo().eval();
 
   // ---------- 3. Umschalten ohne Verlust, gleiches Ergebnis ----------
-  A.$('sfWegAlles').click(); await A.warte();
+  A.$('sfAllesBtn').click(); await A.warte();
   check('Umschalten auf „Alles auf einer Seite“: Formular zeigt dieselben Antworten', !A.appEl.classList.contains('sf-an') && A.$('miete').value === '700' && A.$('kids').textContent === '2' && A.$('ek1Art').value === 'lohn' && A.$('b-kindergeld').checked);
   check('Umschalten: Ergebnis identisch', ohne(A.solo().eval()) === ohne(e1));
   A.$('miete').value = '720'; A.fire(A.$('miete'), 'change');
@@ -177,34 +191,41 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
     ['adults', 'kids', 'kidsU6', 'kids14', 'gebJahr', 'miete', 'heizkosten', 'plz', 'bundesland', 'mietstufe', 'ek1Art', 'ek1Brutto', 'vermoegen'].filter((k) => String(F.solo().state()[k]) !== String(s1[k])).join());
   check('Formular und Ablauf: gleiches Ergebnis', ohne(F.solo().eval()) === ohne(e1));
 
-  // ---------- 5. Paar, Behinderung, Arbeitslos, Rente, Asyl-Einkommen ----------
+  // ---------- 5. Paar, Behinderung, Arbeitslos, Rente, Asyl-Einkommen (Detailfragen nur mit Haken in der Sammelfrage) ----------
   const P = app({ 'lotse.checkWeg': 'schritt' });
   const pg = [];
   const plauf = async (antworten) => { for (const a of antworten) { pg.push(P.frage()); await P.antworte(a); } };
-  await plauf([L['sf.a.paar'], 1, 0, 1, [L['cb.unterhalt']], L['sf.a.nein']]);
-  check('Paar mit Kind, Unterhalt fehlt: Frage „Wer ist die zweite Person?“', P.frage() === q('sf.q.uvgPartner'));
-  await plauf([L['uvgPartner.neu'], 0, '1960', L['sf.a.nein'], L['baby.0'], L['aufenthalt.asyl']]);
+  // Antworten nach Frage-ID, bis eine Ziel-Frage kommt (Reihenfolge der Blattfragen hängt davon ab, ob sie das Ergebnis ändern können)
+  const bis = async (ziel, ant) => { for (let i = 0; i < 40 && P.w.Schritte.pos() !== ziel; i++) { const id = P.w.Schritte.pos(); pg.push(P.frage()); await P.antworte(id in ant ? ant[id] : 'weiter'); } return P.w.Schritte.pos() === ziel; };
+  await plauf([L['sf.a.paar'], 1, 0, 1]);
+  check('Paar mit Kind: Sammelfrage mit Antworten zu Kindern', P.frage() === q('sf.q.lage') && P.$('schritte').querySelectorAll('[data-k]').length === 17);
+  await plauf([[L['cb.unterhalt'], L['sf.k.pflege'], L['sf.k.beh'], L['sf.k.em'], L['sf.k.arbeit'], L['sf.k.aufenthalt']]]);
+  check('Paar, Unterhalt fehlt: Frage „Wer ist die zweite Person?“', await bis('uvgPartner', { uvgWechsel: L['sf.a.nein'] }));
+  await plauf([L['uvgPartner.neu'], '1960', L['aufenthalt.asyl']]);
   check('Asyl: keine EU-Fragen', P.frage() === q('sf.q.pflege') && !pg.includes(q('sf.q.euArbeit')));
-  await plauf([L['pflege.antrag'], L['bh.person.erwNach25'], 'GdB 80', L['bh.blind.0']]);
-  check('Behinderung erwachsene Person: Merkzeichen-Fragen ohne „Kind kann sich nicht selbst unterhalten“', P.frage() === q('sf.q.bhMehr') && !P.$('schritte').textContent.includes(L['cb.bhSelbst']) && P.$('schritte').textContent.includes(L['cb.wfbm']));
-  await plauf([[L['cb.mzG'], L['cb.wfbm']], L['bhWeitere.0'], L['bh.em.unter3']]);
-  check('Erwerbsminderung: Frage nach 5 Jahren Beiträgen', P.frage() === q('sf.q.em5'));
-  await plauf([L['sf.a.ja'], L['sf.a.nein'], L['arbeit.arbeitslos']]);
-  check('Arbeitslos: Fragen zum Arbeitslosengeld', P.frage() === q('sf.q.algZeit'));
-  await plauf([L['sf.a.ja'], L['algMon.48'], '2500', L['ausb.0'], L['wohnart.miete'], '800', 'skip', L['sf.a.nein'], L['hh.0']]);
-  if (P.frage() === q('sf.q.plz')) await plauf(['skip']);
-  check('Ohne PLZ: Bundesland und Mietenstufe werden gefragt', P.frage() === q('sf.q.bundesland'));
+  await plauf([L['pflege.antrag'], L['bh.person.erwNach25']]);
+  check('Behinderung erwachsene Person: Merkzeichen-Fragen ohne „Kind kann sich nicht selbst unterhalten“', await bis('bhMehr', { gdb: 'GdB 80', blind: L['bh.blind.0'] }) && !P.$('schritte').textContent.includes(L['cb.bhSelbst']) && P.$('schritte').textContent.includes(L['cb.wfbm']));
+  await plauf([[L['cb.mzG'], L['cb.wfbm']]]);
+  check('Erwerbsminderung (Haken): Frage nach den Stunden, dann nach 5 Jahren Beiträgen', await bis('emStd', { bhWeitere: L['bhWeitere.0'] }) && (await plauf([L['bh.em.unter3']]), P.w.Schritte.pos() === 'em5'));
+  await plauf([L['sf.a.ja']]);
+  check('Arbeitslos (Haken): Fragen zum Arbeitslosengeld', P.frage() === q('sf.q.arbeitSit') && (await plauf([L['arbeit.arbeitslos']]), P.frage() === q('sf.q.algZeit')), P.frage());
+  check('Ohne PLZ: Bundesland und Mietenstufe werden gefragt', await bis('bundesland', { algZeit: L['sf.a.ja'], algMonate: L['algMon.48'], lohnVorher: '2500', miete: '800', plz: 'skip' }) && !pg.includes(q('sf.q.ausbildung')) && !pg.includes(q('sf.q.wohnart')));
   await plauf(['Bayern', L['stufe.unbekannt']]);
   check('Bei Asyl: Antwort „Asylbewerberleistungen“ beim Einkommen', P.frage() === q('sf.q.ekArt') && P.$('schritte').textContent.includes(L['sf.a.asylblg']) && P.$('schritte').querySelector('.sf-bereich').textContent.includes(L['sf.wer1']));
-  await plauf([L['ek.art.rente'], '1200', '1080', L['ek.weiteres.0']]);
-  check('Paar: dieselben Fragen für die zweite Person', P.frage() === q('sf.q.ekArt') && P.$('schritte').querySelector('.sf-bereich').textContent.includes(L['sf.wer2']));
+  await plauf([L['ek.art.rente'], '1200', '1080']);
+  check('Paar: dieselben Fragen für die zweite Person (ohne Haken kein zweites Einkommen)', P.frage() === q('sf.q.ekArt') && P.$('schritte').querySelector('.sf-bereich').textContent.includes(L['sf.wer2']) && !pg.includes(q('sf.q.ekZweit')));
   await plauf([L['sf.a.asylblg'], '400']);
   check('Asylbewerberleistungen: Betrag laut Bescheid, kein zweites Einkommen', P.solo().state().ek2Art === 'asylblg' && P.solo().state().ek2Netto === 400 && pg[pg.length - 1] === q('sf.q.betrag') && P.frage() !== q('sf.q.ekZweit'));
-  check('Rente: Fragen zu Zusatzrente und 33 Jahren', P.frage() === q('sf.q.zusatzRente'));
-  await plauf(['skip', L['sf.a.nein']]);
-  check('Werkstatt: Frage nach dem Mittagessen', P.frage() === q('sf.q.wfbmEssen'));
+  check('Rente: Frage zur Zusatzrente (33 Jahre erst bei „Genauer rechnen“)', P.frage() === q('sf.q.zusatzRente') && !pg.includes(q('sf.q.grundrente33')));
+  await plauf(['skip']);
+  check('Paar ohne Haken: kein Unterhalt für Kinder, keine Waisenrente, kein gezahlter Unterhalt, Werkstatt-Essen erst später; weiter mit Erspartem', P.frage() === q('sf.q.vermoegen') && !pg.includes(q('sf.q.unterhalt')) && !pg.includes(q('sf.q.waisen')) && !pg.includes(q('sf.q.wfbmEssen')), P.frage());
   const ps = P.solo().state();
   check('Paar: Werte im gemeinsamen Zustand', ps.adults === 2 && ps.kids === 1 && ps.unterhaltFehlt === true && ps.uvgPartner === 'neu' && ps.aufenthalt === 'asyl' && ps.gdb === '80' && ps.mzG === true && ps.wfbm === true && ps.emStd === 'unter3' && ps.em5 === true && ps.algZeit === true && ps.algMonate === '48' && ps.lohnVorher === 2500 && ps.bundesland === 'BY' && ps.ek1Art === 'rente' && ps.ek1Brutto === 1200 && ps.ek1Netto === 1080);
+  // Haken wieder weg: zugehörige Angaben leer (keine alten Werte im Ergebnis)
+  P.w.Schritte.laden({ pos: 'kurzLage', ja: ['adults', 'kids', 'kidsU6', 'kids14'] });
+  [...P.$('schritte').querySelectorAll('[data-k]')].find((x) => x.textContent.trim() === L['sf.k.arbeit']).click(); await P.warte();
+  check('Haken „arbeitslos“ weg: Angaben zur Arbeit gelöscht', P.solo().state().arbeitSit === '' && P.solo().state().algZeit === false && P.solo().state().lohnVorher === '');
+  check('Andere Haken bleiben (Angaben vorhanden)', [...P.$('schritte').querySelectorAll('[data-k]')].filter((x) => x.getAttribute('aria-checked') === 'true').length === 5);
   // Aufenthalt geändert: Antwort „Asylbewerberleistungen“ verschwindet
   P.solo().state().aufenthalt = ''; P.solo().state().ek1Art = ''; P.w.Schritte.laden({ pos: 'ek1Art', ja: [] });
   check('Ohne Asyl: keine Antwort „Asylbewerberleistungen“', P.frage() === q('sf.q.ekArt') && !P.$('schritte').textContent.includes(L['sf.a.asylblg']));
@@ -215,7 +236,8 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Ausreisepflichtig: Antwort „Asylbewerberleistungen“ wie bei Asyl', P.$('schritte').textContent.includes(L['sf.a.asylblg']));
 
   // ---------- 5b. Elterngeld: Basiselterngeld oder ElterngeldPlus (je Person, nur mit Elterngeld; Auftrag David 25.11.2026) ----------
-  P.solo().state().aufenthalt = ''; P.solo().state().ek1Art = ''; P.solo().state().ek2Art = ''; P.w.Schritte.laden({ pos: 'ek1Art', ja: [] });
+  // Im kurzen Kern erst bei „Genauer rechnen“ (gespeicherter Stand t: 1); zweites Einkommen nur mit Haken (k: zweitEk)
+  P.solo().state().aufenthalt = ''; P.solo().state().ek1Art = ''; P.solo().state().ek2Art = ''; P.w.Schritte.laden({ pos: 'ek1Art', ja: ['adults', 'kids'], k: ['zweitEk'], t: 1 });
   await plauf([L['ek.art.eg'], '468', L['ek.weiteres.0']]);
   check('Elterngeld (Person 1): Frage „Basiselterngeld oder ElterngeldPlus?“ mit drei Antworten', P.frage() === q('sf.q.egArt')
     && [...P.$('schritte').querySelectorAll('[data-i]')].map((x) => x.textContent.trim()).join('|') === [L['egArt.basis'], L['egArt.plus'], L['egArt.0']].join('|'), P.frage());
@@ -227,6 +249,9 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   await plauf([L['egArt.0']]);
   check('„Weiß ich nicht“: leerer Wert', P.solo().state().egArt2 === '' && P.frage() !== q('sf.q.egArt2'));
   check('Regeln: ElterngeldPlus 150 € frei, Person 2 offen', (() => { const h = require('../src/rules.js').derive(JSON.parse(JSON.stringify(P.solo().state()))); const e = h.egFreiJe.filter(Boolean); return e[0].sgbLo === 150 && e[0].sgbHi === 150 && e[1].wgLo === 150 && e[1].wgHi === 300; })());
+  check('Stand mit Haken und „Genauer rechnen“ gespeichert (k, t)', (() => { const st = P.w.Schritte.stand(); return st.t === 1 && st.k.indexOf('zweitEk') >= 0; })());
+  P.w.Schritte.laden({ pos: 'kinderMehr', ja: ['adults', 'kinderMehr', 'wohnart'] });
+  check('Alter Stand (Frage gibt es nicht mehr): keine Fehler, erste offene Frage', P.errors.length === 0 && !!P.w.Schritte.pos() && P.w.Schritte.pos() !== 'kinderMehr');
 
   // ---------- 6. Speichern im Vorgang, Neuladen ----------
   A.solo().speichern();
@@ -248,6 +273,7 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Platzhalter wie im Deutschen', LANGS.every((l) => keys.every((k) => (de[k].match(/\{\w+\}/g) || []).join() === ((I18N[l][k] || '').match(/\{\w+\}/g) || []).join())));
   const src = fs.readFileSync(__dirname + '/../src/schritte.js', 'utf8');
   const benutzt = new Set((src.match(/'sf\.[a-zA-Z0-9.]+'/g) || []).map((x) => x.slice(1, -1)));
+  (fs.readFileSync(__dirname + '/../src/template.html', 'utf8').match(/data-t="sf\.[a-zA-Z0-9.]+"/g) || []).forEach((x) => benutzt.add(x.slice(8, -1))); // Schalter in Einstellungen
   ['sf.b.haus', 'sf.b.gesund', 'sf.b.arbeit', 'sf.b.ausb', 'sf.b.wohnen', 'sf.b.geld', 'sf.b.bezug', 'sf.wer1', 'sf.wer2', 'sf.q.brutto.lohn', 'sf.q.brutto.rente', 'sf.q.brutto.selbst'].forEach((k) => benutzt.add(k));
   check('Jeder benutzte Schlüssel steht in de.json', [...benutzt].filter((k) => !/\.$/.test(k) && k !== 'sf.wer').every((k) => k in de), [...benutzt].filter((k) => !/\.$/.test(k) && k !== 'sf.wer' && !(k in de)).join());
   check('Kein unbenutzter Schlüssel in de.json', keys.every((k) => benutzt.has(k)), keys.filter((k) => !benutzt.has(k)).join());

@@ -222,8 +222,10 @@ var Weitergabe = (function () {
     if (!istObj(j) || !nurFelder(j, ['s', 'p', 'e', 'big', 'sf']) || !istObj(j.s)) return false;
     if ((j.e != null && typeof j.e !== 'boolean') || (j.big != null && typeof j.big !== 'boolean')) return false;
     if (j.p != null && (!istObj(j.p) || !nurFelder(j.p, ['name', 'geb', 'strasse', 'ort', 'tel']) || !Object.keys(j.p).every(function (k) { return typeof j.p[k] === 'string' && j.p[k].length <= 200 && steuerOk(j.p[k], false); }))) return false;
-    if (j.sf != null && (!istObj(j.sf) || !nurFelder(j.sf, ['pos', 'ja']) || (j.sf.pos != null && (typeof j.sf.pos !== 'string' || j.sf.pos.length > 80)) ||
-      (j.sf.ja != null && (!Array.isArray(j.sf.ja) || j.sf.ja.length > 300 || !j.sf.ja.every(function (x) { return typeof x === 'string' && x.length <= 80; }))))) return false;
+    // k = Haken der Sammelfrage, t = „Genauer rechnen“ gewählt (kurzer Kern, ab Benchmark 1.12.2026)
+    var kurzeListe = function (l, n) { return Array.isArray(l) && l.length <= n && l.every(function (x) { return typeof x === 'string' && x.length <= 80; }); };
+    if (j.sf != null && (!istObj(j.sf) || !nurFelder(j.sf, ['pos', 'ja', 'k', 't']) || (j.sf.pos != null && (typeof j.sf.pos !== 'string' || j.sf.pos.length > 80)) ||
+      (j.sf.ja != null && !kurzeListe(j.sf.ja, 300)) || (j.sf.k != null && !kurzeListe(j.sf.k, 40)) || (j.sf.t != null && j.sf.t !== 1))) return false;
     return Object.keys(j.s).every(function (k) {
       var v = j.s[k];
       if (k === 'bezug') return v == null || (istObj(v) && Object.keys(v).every(function (b) { return typeof v[b] === 'boolean'; }));

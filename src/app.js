@@ -797,7 +797,8 @@
     if (aktAnsicht === 'sparen') spRender(false);
     if (aktAnsicht === 'ausziehen' && window.Ausziehen) Ausziehen.zeigen(); // „Ich ziehe aus“: Paragrafen nur im Beratungsmodus
     if (aktAnsicht === 'haushalt' && window.Haushalt) Haushalt.sprache(); // Druckblatt nur im Beratungsmodus
-    if (an && window.Schritte && !Schritte.weg()) Schritte.wegLaden('', true); // Beratungsmodus: ohne eigene Wahl „Alles auf einer Seite“
+    if (window.Schritte && Schritte.kurz()) { if (Schritte.wegFrei()) Schritte.wegLaden('', beratung); } // ohne eigene Wahl: Beratungsmodus „Alles auf einer Seite“, sonst Frage für Frage
+    else if (an && window.Schritte && !Schritte.weg()) Schritte.wegLaden('', true); // Beratungsmodus: ohne eigene Wahl „Alles auf einer Seite“
   }
 
   // Stand der Regeln in der App-Sprache (Monatsname übersetzt, Fmt.monat); das Angabenblatt (Deutsch) nimmt Rules.RULES.stand
@@ -1467,7 +1468,7 @@
   }
   function render() {
     syncEinkommen(); folgefragen(); ekFelder(); weitereWarnungen();
-    if ($('clearLink') && window.Schritte && !Schritte.weg()) $('clearLink').hidden = !started; // Startwahl: „Angaben löschen“ erst mit Angaben
+    if ($('clearLink') && window.Schritte && (!Schritte.weg() || Schritte.kurz())) $('clearLink').hidden = !started; // Startwahl: „Angaben löschen“ erst mit Angaben
     document.querySelectorAll('.cond-kids').forEach(function (el) { el.hidden = state.kids === 0; });
     document.querySelectorAll('.cond-adults2').forEach(function (el) { el.hidden = state.adults !== 2; });
     var gu = started && gebUngueltig(); // ungültiges Geburtsjahr: nicht rechnen
@@ -3186,7 +3187,7 @@
 
   // Schaltet nur den Modus „Eine Frage pro Bildschirm“; er gilt im Bereich Leistungen (kein automatischer Sprung dorthin)
   // Knopf „Kurzer Check …“ steht oben als Wahl (src/schritte.js baut ihn neu): Klick über das Dokument
-  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#einfachBtn')) esUmschalten(!esModus); });
+  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#einfachBtn, .einfach-start')) esUmschalten(!esModus); }); // .einfach-start: Link auf der ersten Frage (src/schritte.js)
   Store.get('lotse.einfachSprache', function (v) { if (v === '1') einfacheSpracheSetzen(true, false); });
   Store.get('lotse.deNetz', function (v) { if (v === '0') deNetzSetzen(false, false); });
   Store.get('lotse.beratung', function (v) { if (v === '1') beratungSetzen(true, false); });
@@ -3205,10 +3206,18 @@
       wegSpeichern: function (w) { if (w) Store.set('lotse.checkWeg', w); else Store.remove('lotse.checkWeg'); },
       frageAus: function (id) { return VAR_PFLEGE && VAR_FRAGEN_AUS.indexOf(id) >= 0; },
       fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt
-      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); },
+      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); sfAllesZeigen(); },
+      kurz: !VAR_PFLEGE, bewerte: function (s) { return Rules.evaluate(s); }, // kurzer Kern mit Sammelfrage und „Genauer rechnen“ (nur SoLo)
       verzoegerung: window.__SOLO_TEST__ ? 0 : 250
     }, $('schritte'));
     Store.get('lotse.checkWeg', function (v) { Schritte.wegLaden(v || (VAR_PFLEGE && !beratung ? 'schritt' : v), beratung); }); // Pflege-Variante: Frage für Frage als Standard
+  }
+  // Einstellungen → Für Fachkräfte: Schalter „Alle Fragen auf einer Seite“ (gemerkt in lotse.checkWeg; Pflege-Variante: Wahl unter „Weitere Möglichkeiten“)
+  function sfAllesZeigen() { var b = $('sfAllesBtn'); if (b && window.Schritte) { b.setAttribute('aria-checked', String(Schritte.weg() === 'alles')); schalterText(); } }
+  if ($('sfAllesBtn')) {
+    if (VAR_PFLEGE) $('sfAllesBtn').parentNode.hidden = $('sfAllesT').hidden = true;
+    $('sfAllesBtn').addEventListener('click', function () { if (window.Schritte) Schritte.setzeWeg(Schritte.weg() === 'alles' ? 'schritt' : 'alles', false); sfAllesZeigen(); });
+    sfAllesZeigen();
   }
   Store.get('lotse.haken', function (v) { try { var d = v ? JSON.parse(v) : null; if (d && typeof d === 'object') { haken = d; render(); } } catch (e) {} });
   Store.get('lotse.einfach', function (v) {
