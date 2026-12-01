@@ -144,13 +144,12 @@ const ergebnis = (p) => p.evaluate(() => {
   // Leistungs-Check: Auswahl beim ersten Öffnen, Schritt für Schritt, Umschalten (ausführlich in test/test-schritte.js)
   const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE' });
   const p3 = await c3.newPage(); p3.on('pageerror', (e) => errs.push(e.message)); await p3.goto('file://' + file + '#leistungen');
-  ok('Erstes Öffnen: zwei Karten zur Auswahl, Formular verborgen', await p3.isVisible('#sfWahlSchritt') && await p3.isVisible('#sfWahlAlles') && !(await p3.isVisible('#form')));
-  await p3.click('#sfWahlSchritt');
+  ok('Erstes Öffnen: gleich Frage 1 (keine Wegwahl), Formular verborgen', !(await p3.isVisible('#sfWahlSchritt')) && await p3.isVisible('#sfFrage') && !(await p3.isVisible('#form')));
   ok('Schritt für Schritt: eine Frage, großer Antwort-Knopf', await p3.isVisible('#sfFrage') && !(await p3.isVisible('#form')) && (await p3.locator('#schritte .es-btn').first().boundingBox()).height >= 56);
   await p3.click('#schritte [data-i="0"]'); await p3.waitForTimeout(400);
   ok('Nach der Antwort: nächste Frage mit „← Zurück“ oben', await p3.isVisible('#sfZurueck'));
   ok('Frageseite: oben keine Wegwahl (nur Zurück und Fortschritt)', !(await p3.isVisible('#sfWegAlles')));
-  await p3.evaluate(() => document.getElementById('sfWegAlles').click()); // Umschalten (sichtbar in „Deine Angaben“ und auf der Startwahl)
+  await p3.evaluate(() => document.getElementById('sfAllesBtn').click()); // Umschalten (Einstellungen → Für Fachkräfte: „Alle Fragen auf einer Seite“)
   ok('Umschalten: Formular sichtbar, Antwort übernommen', await p3.isVisible('#form') && await p3.isChecked('#adults1'));
   await c3.close();
   ok('Keine Skriptfehler', errs.length === 0, errs.join(' | '));

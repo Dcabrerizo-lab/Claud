@@ -33,6 +33,9 @@ const BRIEF_AUS = /^bp\.(jc|fk)\b/;
 // Hinweise für die Zukunft zu Arbeitslosengeld/Elterngeld, Kombinationen mit Grundsicherungsgeld/Kinderzuschlag)
 // Hinweise zu Kindergeld/Kinderzuschlag/Unterhaltsvorschuss filtert die Variante heraus (VAR_HINWEISE_AUS in src/app.js).
 const KUERZEL_AUS = /^(t\.(asyl|eg|kg|krank|mu|zuk)|z\.(ggBezug|ggVsWg|wgKiz|kgZuerst|uvgZuerst|zuk))\b/;
+// Kurzer Kern des Leistungs-Checks (src/schritte.js mit ctx.kurz, nur SoLo): Sammelfrage, Restzeit, „Genauer rechnen“, „Das hilft beim Ausfüllen“,
+// Schalter „Alle Fragen auf einer Seite“ (in der Variante verborgen). Die Pflege-Variante hat ihren eigenen Fragepfad (varFragen).
+const KURZ_NUR_SOLO = /^sf\.((k|brauchst|genau|rest|set)\.|(q|h)\.(lage|kinder12)$)/;
 
 // Du-Anrede im Deutschen: Pronomen und Imperative (Liste aus allen Satzanfängen der App, von Hand ausgewählt)
 const DU = /(^|[^\wäöüßÄÖÜ])(du|dich|dir|dein|deine|deinen|deinem|deiner|deines|Du|Dich|Dir|Dein|Deine|Deinen|Deinem|Deiner|Deines|euch|euer|eure|euren|eurem|eurer)(?![\wäöüß])/;
@@ -92,7 +95,7 @@ function erreichbar(k) {
   if (teile[0] === 'sf' && teile[1] === 'q' && teile[2] && FRAGEN_AUS.includes(teile[2].replace(/\d+$/, ''))) return false;
   if (teile[0] === 'sb' && !SB_SICHTBAR.includes(k)) return false;
   if (KARTEN_PRAEFIXE.includes(teile[0]) && KARTEN_AUS.includes(teile[1])) return false;
-  if (BRIEF_AUS.test(k) || KUERZEL_AUS.test(k)) return false;
+  if (BRIEF_AUS.test(k) || KUERZEL_AUS.test(k) || KURZ_NUR_SOLO.test(k)) return false;
   return true;
 }
 // Grundtexte (ohne Sie-Ebene) aller Sprachen der Pflege-Variante
