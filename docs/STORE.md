@@ -4,7 +4,7 @@ Texte und Antworten zum Kopieren in die Google Play Console und App Store Connec
 Stand: Version **1.10.0**, VersionCode/Build **153** (22.11.2026).
 Alles muss zur [Datenschutzerklärung](../datenschutz.html) passen. Bei Änderungen an der App beide Stellen prüfen.
 Jedes Textfeld steht in einem eigenen Kasten zum Kopieren. Die Zahl in Klammern darunter ist die Zeichenzahl (per Skript gezählt, Leerzeichen und Zeilenumbrüche mitgezählt).
-Store-Texte nur auf Deutsch (bisher keine englischen Einträge).
+Store-Texte hier auf Deutsch (gelten für Version 1.10.0). Für das nächste Update (mit Vorlesen) liegen Kurzbeschreibung, Beschreibung, Neuigkeiten, App-Store-Untertitel und Schlüsselwörter in allen 13 Sprachen in `docs/STORE-SPRACHEN.md`; Barrierefreiheits-Angaben für beide Stores in `docs/STORE-BARRIEREFREIHEIT.md`.
 
 ## Grunddaten
 
