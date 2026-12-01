@@ -2,7 +2,7 @@
 // nach der Rechtslage vom 24.11.2026 (Fälle: test/rechtsmatrix/grusi.json, Matrix: docs/rechtsmatrix/grusi.md).
 // Quellen der Fälle: Prüfung „grundsicherung-wohnen“ (GW-*), Fable-Blindprüfung (FA-*, nur Karten dieses Gebiets), eigene Fälle (EX-*).
 // Erwartung je Karte: status (ja | vielleicht | nein | na), auchOk (weitere zulässige Stufen), betrag ± toleranz (Schätzung der Karte),
-// ohneBetrag (keine Schätzung). Aufruf: node test/test-rechtsmatrix-grusi.js
+// ohneBetrag (keine Schätzung), spanne (genaue Schätzung [unten, oben]). Aufruf: node test/test-rechtsmatrix-grusi.js
 'use strict';
 const Rules = require('../src/rules.js');
 const FAELLE = require('./rechtsmatrix/grusi.json');
@@ -31,6 +31,8 @@ for (const f of FAELLE) {
       (e.txNicht || []).forEach((k) => { if (keys.indexOf(k) >= 0) p.push(`Text ${k} gezeigt, darf nicht`); });
       const s = spanne(r);
       if (e.ohneBetrag && s) p.push('Betrag gezeigt, erwartet keiner');
+      // spanne (seit 02.12.2026): genaue Schätzung [unten, oben], z. B. für Rundungsgrenzen (Lücke genau 365 € -> 370 €)
+      if (e.spanne && JSON.stringify(s) !== JSON.stringify(e.spanne)) p.push(`Schätzung ${JSON.stringify(s)} statt ${JSON.stringify(e.spanne)}`);
       if (e.betrag != null && (r.level === 'ja' || r.level === 'vielleicht')) {
         const tol = e.toleranz == null ? 10 : e.toleranz;
         if (!s) p.push(`kein Betrag, erwartet ${e.betrag}`);
