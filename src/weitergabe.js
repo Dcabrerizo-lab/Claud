@@ -5,7 +5,12 @@
 //   { s: 1, typ: 'vorgang', name, datum, daten: { 'lotse.state': '<JSON-Text>', … } }   ganzer Vorgang mit gespeicherten Eingaben
 //   { s: 1, typ: 'auswahl', name, datum, blatt: { l, rtl, zwei, titel, kopf, abschnitte }, fristen?: { v: 1, e: [...] } }
 //      blatt = Daten des Blatts aus „Für Klient zusammenstellen“ (Textpaare, kein HTML, keine PDF); die App des Klienten zeichnet es neu.
-// Kode: 'SOLO:' + base64url( [1 (Version), Merker (1 = komprimiert, 2 = mit PIN), (Salz 16, IV 12,) Daten] ).
+// Kode: 'SOLO:' + base64url( [1 (Version), Merker (1 = komprimiert, 2 = verschlüsselt, 4 = mit Weitergabe-Code), (Salz 16, IV 12,) Daten] ).
+//   Seit Dezember 2026 (Benchmark Sicherheit, Punkt 2) ist jede neue Weitergabe verschlüsselt, und zwar mit einem zufälligen
+//   Weitergabe-Code statt einer kurzen PIN: 12 Zeichen aus 32 gut unterscheidbaren Zeichen (ohne 0, O, 1, I), also 60 Bit
+//   Zufall, angezeigt in drei Blöcken (z. B. K7QM-4XTR-9HCW). Eine 6-stellige PIN hätte nur rund 20 Bit (mit einer Grafikkarte in
+//   etwa einer Minute durchprobiert); 60 Bit plus 600 000 Durchläufe PBKDF2 sind offline nicht in vertretbarer Zeit zu raten.
+//   Alte Dateien und Kodes (ohne Verschlüsselung oder mit PIN 4–12 Ziffern, Merker 0–3) lassen sich weiter öffnen (test/daten/weitergabe-alt-*.solo).
 //   Kompression: deflate-raw (CompressionStream), nur wenn vorhanden und kleiner. Entpackt wird in kleinen Stücken und nur bis 512 KB
 //   (Schutz vor Kompressions-Bomben: nie alles auf einmal in den Entpacker geben).
 //   PIN: AES-GCM-256, Schlüssel aus PBKDF2-HMAC-SHA-256 mit 600 000 Durchläufen, Salz 16 Byte, IV 12 Byte – dieselben Werte wie die PIN
@@ -92,8 +97,25 @@ var Weitergabe = (function () {
 
   // ---------- Verschlüsselung (WebCrypto) ----------
   var webCrypto = K.webCrypto;
+  // Alte PIN (nur noch zum Öffnen alter Dateien): 4 bis 12 Ziffern
   function pinOk(pin) { return typeof pin === 'string' && /^\d{4,12}$/.test(pin); }
-  // Vorschlag: 6 Ziffern, gleichverteilt (ohne Modulo-Verzerrung)
+  // Weitergabe-Code: 32 Zeichen ohne Verwechslungsgefahr (keine 0/O, keine 1/I), 12 Zeichen = 60 Bit (5 Bit je Zeichen, gleichverteilt)
+  var CODE_ZEICHEN = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', CODE_LAENGE = 12;
+  function codeVorschlag() {
+    var a = zufall(CODE_LAENGE), s = '';
+    for (var i = 0; i < CODE_LAENGE; i++) { s += CODE_ZEICHEN.charAt(a[i] & 31); if (i % 4 === 3 && i < CODE_LAENGE - 1) s += '-'; } // 256 ist ein Vielfaches von 32: keine Verzerrung
+    return s;
+  }
+  // Eingabe → 12 Zeichen (Groß-/Kleinschreibung, Leerzeichen und Striche egal; I und 1 gelten als L) oder null
+  function codeNorm(s) {
+    if (typeof s !== 'string') return null;
+    var n = s.toUpperCase().replace(/[\s\-–—_.·]/g, '').replace(/[I1]/g, 'L');
+    if (n.length !== CODE_LAENGE) return null;
+    for (var i = 0; i < n.length; i++) if (CODE_ZEICHEN.indexOf(n.charAt(i)) < 0) return null;
+    return n;
+  }
+  function codeOk(s) { return codeNorm(s) !== null; }
+  // Nur noch für den Vergleich alter Tests und Hilfen: 6 Ziffern, gleichverteilt (ohne Modulo-Verzerrung). Neue Weitergaben nutzen codeVorschlag().
   function pinVorschlag() {
     var a = new Uint32Array(1), max = Math.floor(4294967296 / 1000000) * 1000000;
     do { globalThis.crypto.getRandomValues(a); } while (a[0] >= max);
@@ -101,21 +123,29 @@ var Weitergabe = (function () {
   }
 
   // ---------- Kodieren und Dekodieren ----------
-  // packen(inhalt, pin|null) → Promise<'SOLO:…'>
-  function packen(inhalt, pin) {
+  // packen(inhalt, code) → Promise<'SOLO:…'>: immer verschlüsselt mit einem Weitergabe-Code (codeVorschlag). Ohne gültigen Code: Fehler „pin“.
+  function packen(inhalt, code) {
+    var c = codeNorm(code);
+    if (c === null) return Promise.reject(fehler('pin'));
+    return packenIntern(inhalt, c, 6);
+  }
+  // Nur für die Größenprüfung vor dem QR-Code (ohne Schlüsselableitung, schnell, wird nie weitergegeben): unverschlüsselter Kode
+  function packenProbe(inhalt) { return packenIntern(inhalt, null, 0); }
+  // art: 0 = offen, 2 = alte PIN (nur Tests: so sahen alte Dateien aus), 6 = Weitergabe-Code
+  function packenIntern(inhalt, geheim, art) {
     var sauber = pruefen(inhalt);
     if (!sauber) return Promise.reject(fehler('schema'));
-    if (pin != null && !pinOk(pin)) return Promise.reject(fehler('pin'));
-    if (pin != null && !webCrypto()) return Promise.reject(fehler('technik'));
+    if (art === 2 && !pinOk(geheim)) return Promise.reject(fehler('pin'));
+    if (art && !webCrypto()) return Promise.reject(fehler('technik'));
     var roh = new TextEncoder().encode(JSON.stringify(sauber));
     if (roh.length > MAX_INHALT) return Promise.reject(fehler('zuGross'));
     var z = kannKomprimieren() ? packenZ(roh).then(function (k) { return k.length < roh.length ? { d: k, z: true } : { d: roh, z: false }; }, function () { return { d: roh, z: false }; }) : Promise.resolve({ d: roh, z: false });
     return z.then(function (x) {
-      var merker = (x.z ? 1 : 0) | (pin != null ? 2 : 0);
-      if (pin == null) return PREFIX + b64url(verbinden([new Uint8Array([1, merker]), x.d]));
+      var merker = (x.z ? 1 : 0) | art;
+      if (!art) return PREFIX + b64url(verbinden([new Uint8Array([1, merker]), x.d]));
       var salz = zufall(SALZ), iv = zufall(IV);
       var kopfB = new Uint8Array([1, merker]);
-      return K.schluessel(pin, salz, ITER).then(function (k) { return globalThis.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: kopfB }, k, x.d); })
+      return K.schluessel(geheim, salz, ITER).then(function (k) { return globalThis.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: kopfB }, k, x.d); })
         .then(function (ct) { return PREFIX + b64url(verbinden([kopfB, salz, iv, new Uint8Array(ct)])); });
     });
   }
@@ -125,11 +155,13 @@ var Weitergabe = (function () {
     if (code.length > MAX_CODE) throw fehler('zuGross');
     if (code.indexOf(PREFIX) !== 0) throw fehler('format');
     var b = unb64url(code.slice(PREFIX.length));
-    if (b.length < 3 || b[0] !== 1 || (b[1] & ~3)) throw fehler('format');
+    if (b.length < 3 || b[0] !== 1 || (b[1] & ~7) || ((b[1] & 4) && !(b[1] & 2))) throw fehler('format');
     if ((b[1] & 2) && b.length < 2 + SALZ + IV + 17) throw fehler('format');
-    return { b: b, z: !!(b[1] & 1), pin: !!(b[1] & 2) };
+    return { b: b, z: !!(b[1] & 1), pin: !!(b[1] & 2), code: !!(b[1] & 4) };
   }
   function brauchtPin(code) { try { return kopf(code).pin; } catch (e) { return false; } }
+  // Was zum Öffnen nötig ist: 'code' (Weitergabe-Code, neu), 'pin' (alte Datei mit PIN) oder null (alte Datei ohne Verschlüsselung)
+  function geheimArt(code) { try { var k = kopf(code); return k.code ? 'code' : k.pin ? 'pin' : null; } catch (e) { return null; } }
   function istCode(code) { try { kopf(code); return true; } catch (e) { return false; } }
   // auspacken(code, pin) → Promise<geprüfter Inhalt>; Fehler mit .art: format, pin (PIN nötig), pinFalsch, zuGross, kaputt, schema, technik
   function auspacken(code, pin) {
@@ -139,8 +171,10 @@ var Weitergabe = (function () {
     if (k.pin) {
       if (pin == null || pin === '') return Promise.reject(fehler('pin'));
       if (!webCrypto()) return Promise.reject(fehler('technik'));
+      var geheim = k.code ? codeNorm(String(pin)) : String(pin);
+      if (geheim === null) return Promise.reject(fehler('pinFalsch')); // kein gültiger Code (falsche Länge, fremde Zeichen)
       var salz = k.b.subarray(2, 2 + SALZ), iv = k.b.subarray(2 + SALZ, 2 + SALZ + IV), ct = k.b.subarray(2 + SALZ + IV);
-      daten = K.schluessel(String(pin), salz, ITER).then(function (key) { return globalThis.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv, additionalData: k.b.slice(0, 2) }, key, ct); })
+      daten = K.schluessel(geheim, salz, ITER).then(function (key) { return globalThis.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv, additionalData: k.b.slice(0, 2) }, key, ct); })
         .then(function (pt) { return new Uint8Array(pt); }, function () { throw fehler('pinFalsch'); });
     } else daten = Promise.resolve(k.b.subarray(2));
     return daten.then(function (d) {
@@ -328,9 +362,13 @@ var Weitergabe = (function () {
     try { kopf(c); } catch (e) { meldung(IMP_FEHLER[e.art] || 'kw.imp.f.format'); return Promise.resolve(false); }
     code = c.trim(); meldung('');
     if (!brauchtPin(code)) return entpacken(null);
+    // Neue Dateien: Weitergabe-Code (Buchstaben und Ziffern, gut lesbar als Text); alte Dateien: PIN aus Ziffern (verdeckt wie bisher)
+    var mitCode = geheimArt(code) === 'code';
     var b = box(), f = el('form'); f.setAttribute('novalidate', '');
-    var l = el('label', null, tt('kw.imp.pin')), i = el('input');
-    i.type = 'password'; i.id = 'kwImpPin'; i.setAttribute('inputmode', 'numeric'); i.setAttribute('autocomplete', 'off'); i.maxLength = 12; l.setAttribute('for', 'kwImpPin');
+    var l = el('label', null, tt(mitCode ? 'kw.imp.code' : 'kw.imp.pin')), i = el('input');
+    i.id = 'kwImpPin'; i.setAttribute('autocomplete', 'off'); l.setAttribute('for', 'kwImpPin');
+    if (mitCode) { i.type = 'text'; i.setAttribute('autocapitalize', 'characters'); i.setAttribute('spellcheck', 'false'); i.setAttribute('autocorrect', 'off'); i.setAttribute('dir', 'ltr'); i.maxLength = 24; i.className = 'kw-codefeld'; i.setAttribute('data-art', 'code'); }
+    else { i.type = 'password'; i.setAttribute('inputmode', 'numeric'); i.maxLength = 12; }
     var ok = el('button', 'btn', tt('kw.imp.pinOk')); ok.type = 'submit'; ok.id = 'kwImpPinOk';
     // Fehler rot direkt über dem Feld (GOV.UK-Muster, UX-Audit D #9); Feld bleibt gefüllt; „PIN zeigen“ für alle, die Punkte schlecht lesen
     var fe = el('p', 'kw-feldfehler'); fe.id = 'kwImpPinFehler'; fe.hidden = true; fe.setAttribute('role', 'alert');
@@ -338,7 +376,8 @@ var Weitergabe = (function () {
     var zeig = knopf('linkbtn kw-pinzeigen', tt('kw.imp.pinZeigen'), 'kwImpPinZeigen', function () {
       var an = i.type === 'password'; i.type = an ? 'text' : 'password'; zeig.setAttribute('aria-pressed', an ? 'true' : 'false'); });
     zeig.setAttribute('aria-pressed', 'false');
-    f.appendChild(el('p', 'small', tt('kw.imp.pinT'))); f.appendChild(l); f.appendChild(fe); f.appendChild(i); f.appendChild(zeig);
+    f.appendChild(el('p', 'small', tt(mitCode ? 'kw.imp.codeT' : 'kw.imp.pinT'))); f.appendChild(l); f.appendChild(fe); f.appendChild(i);
+    if (!mitCode) f.appendChild(zeig); // der Code steht ohnehin lesbar im Feld
     var reihe = el('div', 'btns'); reihe.appendChild(ok);
     reihe.appendChild(knopf('linkbtn', tt('kw.imp.abbrechen'), 'kwImpAbbr', function () { boxWeg(); meldung(''); }));
     f.appendChild(reihe);
@@ -354,7 +393,7 @@ var Weitergabe = (function () {
       if (l !== lauf) return false;
       meldung(IMP_FEHLER[e && e.art] || 'kw.imp.f.format');
       var fe = $('kwImpPinFehler'), pi = $('kwImpPin');
-      if (e && e.art === 'pinFalsch' && fe && pi) { fe.textContent = tt('kw.imp.pinFalsch'); fe.hidden = false; pi.setAttribute('aria-invalid', 'true'); meldung(''); try { pi.focus(); pi.select(); } catch (x) {} }
+      if (e && e.art === 'pinFalsch' && fe && pi) { fe.textContent = tt(pi.getAttribute('data-art') === 'code' ? 'kw.imp.codeFalsch' : 'kw.imp.pinFalsch'); fe.hidden = false; pi.setAttribute('aria-invalid', 'true'); meldung(''); try { pi.focus(); pi.select(); } catch (x) {} }
       if (!(e && e.art === 'pinFalsch')) boxWeg();
       return false;
     });
@@ -552,7 +591,9 @@ var Weitergabe = (function () {
     nativInit: nativInit, nativOeffnen: nativOeffnen, nativErlaubt: nativErlaubt, nativKopie: nativKopie,
     PREFIX: PREFIX, ITER: ITER, QR_MAX: QR_MAX, FELDER: FELDER, MAX_INHALT: MAX_INHALT, MAX_DATEI: MAX_DATEI,
     packen: packen, auspacken: auspacken, brauchtPin: brauchtPin, istCode: istCode, datei: datei, ausDatei: ausDatei, pruefen: pruefen,
-    pinVorschlag: pinVorschlag, pinOk: pinOk, kannKomprimieren: kannKomprimieren, webCrypto: webCrypto, qrMatrix: qrMatrix, qrSvg: qrSvg,
+    pinVorschlag: pinVorschlag, pinOk: pinOk, codeVorschlag: codeVorschlag, codeNorm: codeNorm, codeOk: codeOk, geheimArt: geheimArt, packenProbe: packenProbe,
+    CODE_ZEICHEN: CODE_ZEICHEN, CODE_LAENGE: CODE_LAENGE, _packenAlt: function (inhalt, pin) { return pin == null ? packenIntern(inhalt, null, 0) : packenIntern(inhalt, pin, 2); },
+    kannKomprimieren: kannKomprimieren, webCrypto: webCrypto, qrMatrix: qrMatrix, qrSvg: qrSvg,
     b64url: b64url, unb64url: unb64url };
 })();
 if (typeof globalThis !== 'undefined') globalThis.Weitergabe = Weitergabe;

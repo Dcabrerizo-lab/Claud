@@ -110,6 +110,8 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'suche', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Sicherheitsnetz für Übersetzungen (src/denetz.js): Texte src/lang/denetz/<Sprache>.json, Schlüssel „dn.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'denetz', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Datenschutz und Sicherheit (Geräteschlüssel, Weitergabe-Code, Angebot „automatisch löschen“; Dezember 2026): src/lang/sicherheit/<Sprache>.json, Schlüssel „sich.*“ und „kw.code.*“, „kw.imp.code*“
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'sicherheit', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
   return all;
@@ -268,7 +270,7 @@ function render(opts = {}) {
   // Weitergabe an den Klienten (src/weitergabe.js) mit QR-Code-Erzeugung (src/vendor/qrcode.js: qrcode-generator 2.0.4, MIT, Kazuhiko Arase), offline gebündelt
   parts.weitergabe = read('weitergabe.js'); parts.qrcode = read(path.join('vendor', 'qrcode.js'));
   // Gemeinsame Verschlüsselung (src/krypto.js) für Weitergabe und Vorgänge: steht vor beiden, im selben Skript wie die Weitergabe
-  parts.weitergabe = read('krypto.js') + parts.weitergabe;
+  parts.weitergabe = read('krypto.js') + read('geraet.js') + parts.weitergabe; // Geräteschlüssel (src/geraet.js): Speicher in src/app.js verschlüsselt
   vari.ohne.forEach((m) => { if (!(m in parts)) throw new Error('Variante: unbekanntes Modul ' + m); parts[m] = ''; });
   // Block „Variante Pflege“ in src/app.js nur in dieser Variante (Startgröße der Grundfassung); ohne ihn bleibt varFilter als Durchreiche
   const vpA = parts.app.indexOf('  /*VAR-PFLEGE-ANFANG*/'), vpE = parts.app.indexOf('  /*VAR-PFLEGE-ENDE*/\n');
@@ -315,20 +317,37 @@ function render(opts = {}) {
   return { html: ohneKommentare(html), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, variante: vari };
 }
 
-// Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9). Erlaubt genau das, was die Seite braucht:
-//  - Skripte: die eigenen (in der Datei, daher 'unsafe-inline'; die Web-Version ist eine einzelne HTML-Datei), Texterkennung von cdnjs
-//    (Tesseract) und jsDelivr (Worker, Kern, Sprachdaten), pdf.js von cdnjs. Nachgeladenes Tesseract und pdf.js tragen eine Prüfsumme (SRI, src/app.js).
-//  - 'wasm-unsafe-eval': nur WebAssembly für den Kern der Texterkennung, kein eval für JavaScript (auch nicht für pdf.js: CVE-2024-4367).
-//  - blob: bei den Skripten: Der mit Prüfsumme geladene pdf.js-Worker startet aus einer blob-Adresse und lädt daraus sein Programm; kann der
-//    Browser keinen Worker starten, lädt pdf.js denselben Code im Fenster. Neben 'unsafe-inline' öffnet blob: nichts Zusätzliches.
-//  - Worker: blob-Adressen (Tesseract startet seinen Worker so, pdf.js den geprüften Worker), sonst nichts von außen.
+// Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9; ohne 'unsafe-inline' seit Dezember 2026, Benchmark Sicherheit Punkt 11).
+// Erlaubt genau das, was die Seite braucht:
+//  - Skripte: die eigenen Blöcke der Datei nur über ihre SHA-256-Prüfsumme (beim Bauen berechnet, webCsp()): eingeschleuster Code in der
+//    Seite (etwa durch einen Fehler beim Maskieren) läuft nicht. Ereignisattribute gibt es nicht (onsubmit wird zu data-kein-senden).
+//    Von außen: Tesseract-Hauptskript (cdnjs) und pdf.js (jsDelivr), beide mit Prüfsumme (SRI, src/app.js).
+//  - blob: Worker und Kern der Texterkennung sowie der pdf.js-Worker werden mit Prüfsumme geladen (fetch mit integrity) und aus blob-Adressen gestartet.
+//  - 'wasm-unsafe-eval': nur WebAssembly (Kern der Texterkennung, JPEG-2000-Dekoder von pdf.js), kein eval für JavaScript (CVE-2024-4367).
+//  - Stile behalten 'unsafe-inline' (style-Attribute und <style> der Vorlage; Stile führen keinen Code aus) – wie in der App.
 //  - Keine Plugins, keine fremde Basisadresse, kein Absenden von Formularen.
-const WEB_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; " +
-  "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
-  "worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
+function webCsp(hashes) {
+  return "default-src 'self'; script-src 'self' " + hashes.join(' ') + " 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; " +
+    "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
+    "worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
+}
+// Ereignisattribute ersetzen und die Prüfsummen aller ausführbaren Inline-Skripte bilden. Andere <script>-Formen als <script> (ausführbar)
+// und <script type="application/json" …> (Daten, werden nicht ausgeführt) sind nicht erlaubt.
+function ohneInline(html) {
+  html = html.replace(/ onsubmit="return false"/g, ' data-kein-senden');
+  const ereignis = html.replace(/<script>[\s\S]*?<\/script>/g, '').match(/<[a-z][^>]*\son[a-z]+\s*=\s*["']/i);
+  if (ereignis) throw new Error('Web-Build: Ereignisattribut übrig (CSP ohne unsafe-inline): ' + ereignis[0].slice(0, 120));
+  const fremd = html.match(/<script(?!>)(?! type="application\/json")[^>]*>/);
+  if (fremd) throw new Error('Web-Build: unerwartetes <script>: ' + fremd[0]);
+  const hashes = [];
+  html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => { const h = "'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"; if (!hashes.includes(h)) hashes.push(h); return m; });
+  return { html, hashes };
+}
 
 function build() {
-  const { html, i18n, variante: vari } = render();
+  const r = render(), { i18n, variante: vari } = r;
+  const { html, hashes } = ohneInline(r.html);
+  const WEB_CSP = webCsp(hashes);
   fs.mkdirSync(DIST, { recursive: true });
   fs.writeFileSync(path.join(DIST, vari.i18n), i18n);
   // Eigenständige Datei (zum Öffnen im Browser, für die Webseite): mit Zeichensatz und Viewport. Ohne <meta charset> zeigt
@@ -339,5 +358,5 @@ function build() {
   console.log('Web-Build (' + vari.name + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 
-module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, WEB_CSP, VARIANTEN, variante };
+module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, VARIANTEN, variante };
 if (require.main === module) build();

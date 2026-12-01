@@ -131,7 +131,7 @@ const modulVarianten = typVarianten.map((v, i) => ({ s: 1, typ: 'vorgang', name:
     check('Kompressions-Bombe (300 MB in ' + Math.round(bombe.length / 1024) + ' KB): „zuGross“', await art(W.auspacken(code)) === 'zuGross');
     check('Kompressions-Bombe: früh abgebrochen (wenig Speicher, schnell)', process.memoryUsage().arrayBuffers - vor < 64 * 1024 * 1024 && Date.now() - t0 < 5000, (process.memoryUsage().arrayBuffers - vor) + ' Byte, ' + (Date.now() - t0) + ' ms');
     // Verschlüsselter Kode: Kopf (Version, Merker) ist mit geschützt
-    const pin = '123456', c2 = await W.packen({ s: 1, typ: 'vorgang', daten: { 'lotse.haken': JSON.stringify({ a: 'x'.repeat(300) }) } }, pin);
+    const pin = '123456', c2 = await W._packenAlt({ s: 1, typ: 'vorgang', daten: { 'lotse.haken': JSON.stringify({ a: 'x'.repeat(300) }) } }, pin);
     const by = W.unb64url(c2.slice(5)); by[1] ^= 1;
     check('Mit PIN: veränderter Merker im Kopf wird erkannt', await art(W.auspacken('SOLO:' + W.b64url(by), pin)) === 'pinFalsch');
     check('Mit PIN: unverändert lesbar', await art(W.auspacken(c2, pin)) === 'ok');

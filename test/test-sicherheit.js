@@ -72,26 +72,30 @@ async function weitere() {
   const ROOT = path.join(__dirname, '..');
   const app = fs.readFileSync(path.join(ROOT, 'src', 'app.js'), 'utf8');
   const buildApp = fs.readFileSync(path.join(ROOT, 'scripts', 'build-app.js'), 'utf8');
-  const { WEB_CSP, render } = require('../scripts/build.js');
+  const { webCsp, ohneInline, render } = require('../scripts/build.js');
 
   // S9: Web-Version mit CSP; nachgeladene Skripte nur von den zwei genannten Quellen, mit Prüfsumme
   const kopf = html.slice(0, html.indexOf('</head>'));
   const csp = (kopf.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/) || [])[1] || '';
   const teil = (c, n) => ((c.split(';').map((x) => x.trim()).find((x) => x.startsWith(n + ' ')) || '').split(/\s+/).slice(1));
-  ck('[csp-web] Web-Datei hat eine CSP im Kopf (gleich WEB_CSP)', csp === WEB_CSP && csp.length > 50, csp);
+  const inl = ohneInline(render().html);
+  ck('[csp-web] Web-Datei hat eine CSP im Kopf (gleich webCsp mit den Prüfsummen der Skripte)', csp === webCsp(inl.hashes) && csp.length > 50, csp.slice(0, 200));
+  ck('[csp-web] script-src ohne \'unsafe-inline\' (Benchmark Sicherheit, Dezember 2026)', !teil(csp, 'script-src').includes("'unsafe-inline'"), teil(csp, 'script-src').filter((x) => !/^'sha256-/.test(x)));
+  const bloecke = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => "'sha256-" + crypto.createHash('sha256').update(m[1], 'utf8').digest('base64') + "'");
+  ck('[csp-web] jedes ausführbare Inline-Skript der Datei hat seine Prüfsumme in der CSP', bloecke.length > 5 && bloecke.every((h) => teil(csp, 'script-src').includes(h)), bloecke.length);
+  ck('[csp-web] keine Ereignisattribute in der Web-Datei (onsubmit wird zu data-kein-senden)', !/\son[a-z]+\s*=\s*["']/i.test(html.replace(/<script>[\s\S]*?<\/script>/g, '').replace(/<script type="application\/json"[^>]*>[^<]*<\/script>/g, '')));
   ck('[csp-web] kein eval für JavaScript (nur wasm-unsafe-eval), keine Plugins, keine fremde Basisadresse, kein Absenden', !teil(csp, 'script-src').includes("'unsafe-eval'") && teil(csp, 'object-src').join() === "'none'" && teil(csp, 'base-uri').join() === "'none'" && teil(csp, 'form-action').join() === "'none'", csp);
   const fremd = teil(csp, 'script-src').filter((x) => /^https:/.test(x)).sort().join(' ');
   ck('[csp-web] Skripte nur von cdnjs und jsDelivr', fremd === 'https://cdn.jsdelivr.net https://cdnjs.cloudflare.com', fremd);
   const adressen = [...app.matchAll(/'(https:\/\/(?:cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)[^']*)'/g)].map((m) => m[1]);
   ck('[csp-web] jede nachgeladene Adresse aus src/app.js ist in script-src und connect-src erlaubt', adressen.length >= 3 && adressen.every((u) => { const h = new URL(u).origin; return teil(csp, 'script-src').includes(h) && teil(csp, 'connect-src').includes(h); }), adressen);
   const sri = (name) => (app.match(new RegExp(name + " = '(sha512-[A-Za-z0-9+/=]+)'")) || [])[1];
-  const pdfSri = app.match(/PDFJS_SRI = \{ lib: '(sha512-[^']+)', worker: '(sha512-[^']+)' \}/);
+  const pdfSri = app.match(/PDFJS_SRI = \{ lib: '(sha384-[^']+)', worker: '(sha384-[^']+)' \}/);
   ck('[sri] Tesseract mit Prüfsumme (integrity, crossorigin) geladen', /sha512-[A-Za-z0-9+/]{86}==/.test(sri('TESS_SRI') || '') && /sc\.integrity = TESS_SRI; sc\.crossOrigin = 'anonymous';\s*sc\.src = 'https:\/\/cdnjs/.test(app));
-  ck('[sri] pdf.js: Programm mit integrity, Worker per fetch mit integrity (blob-Adresse)', !!pdfSri && /s\.integrity = PDFJS_SRI\.lib; s\.crossOrigin = 'anonymous';/.test(app) && /fetch\(basis \+ 'pdf\.worker\.min\.js', \{ integrity: PDFJS_SRI\.worker/.test(app) && /workerSrc = URL\.createObjectURL/.test(app));
+  ck('[sri] pdf.js: Programm mit integrity, Worker per fetch mit integrity (blob-Adresse)', !!pdfSri && /s\.integrity = PDFJS_SRI\.lib; s\.crossOrigin = 'anonymous';/.test(app) && /fetch\(basis \+ 'pdf\.worker\.min\.mjs', \{ integrity: PDFJS_SRI\.worker/.test(app) && /workerSrc = URL\.createObjectURL/.test(app));
 
-  // S10 / CVE-2024-4367 (Entscheidung 21.11.2026, Prüfung PR 138): pdf.js bleibt 3.11.174, weil 4+/6 auf iOS 15 bis 17.3 nicht läuft.
-  // Die Lücke ist über die von Mozilla genannte Abhilfe geschlossen: isEvalSupported: false an JEDEM getDocument-Aufruf (GHSA-wgrm-67xf-hhpq).
-  // Dazu: keine CSP erlaubt eval für JavaScript. Ein Umstieg auf 4.2.67 oder neuer bleibt erlaubt (dann ist die Lücke im Programm behoben).
+  // S10 / CVE-2024-4367: pdf.js 4.10.38 (legacy, seit Dezember 2026; für die App mit esbuild für iOS 15 übersetzt). Die Lücke ist im Programm
+  // behoben (ab 4.2.67); zusätzlich bleibt isEvalSupported: false an JEDEM getDocument-Aufruf (GHSA-wgrm-67xf-hhpq) und keine CSP erlaubt eval.
   const ver = (app.match(/var PDFJS_VER = '([\d.]+)'/) || [])[1] || '';
   const appPkg = require('../app/package.json');
   const ab = (v, min) => { const a = v.split('.').map(Number), b = min.split('.').map(Number); for (let i = 0; i < 3; i++) { if (a[i] !== b[i]) return a[i] > b[i]; } return true; };
@@ -101,12 +105,14 @@ async function weitere() {
   const muster = fs.readFileSync(path.join(ROOT, 'tools', 'scan-muster.js'), 'utf8');
   ck('[pdfjs] auch das Werkzeug scan-muster.js öffnet PDFs nur mit isEvalSupported: false', (muster.match(/getDocument\(/g) || []).length === (muster.match(/getDocument\(\{[^}]*isEvalSupported: false/g) || []).length);
   ck('[pdfjs] kein eval für JavaScript in der CSP von App und Web (zweite Sicherung)', !/unsafe-eval'/.test(csp.replace(/'wasm-unsafe-eval'/g, '')) && !/unsafe-eval/.test((buildApp.match(/const CSP = "([^"]+)" \+\s*"([^"]+)"/) || []).slice(1).join('') || 'unsafe-eval'));
-  ck('[pdfjs] Web lädt dieselbe Version von cdnjs', app.includes("'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/'"));
+  ck('[pdfjs] Web lädt dieselbe Version (legacy) von jsDelivr', app.includes("'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/legacy/build/'"));
+  const tess = [...app.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/npm\/[^']+)', '(sha384-[A-Za-z0-9+/]{64})'\]/g)].map((m) => m[1]);
+  ck('[sri] Texterkennung: Worker, Kern (mit/ohne SIMD) und Sprachdaten mit fester Version und Prüfsumme', tess.length === 4 && tess.every((u) => /@\d+\.\d+\.\d+\//.test(u)) && /fetch\(d\[0\], \{ integrity: d\[1\]/.test(app) && /workerBlobURL: false, cacheMethod: 'none'/.test(app), tess);
   ck('[csp-web] blob: bei den Skripten (pdf.js-Worker aus der geprüften blob-Adresse, Rückfall ohne Worker)', teil(csp, 'script-src').includes('blob:') && teil(csp, 'worker-src').includes('blob:'));
   const pdfjsDir = path.join(ROOT, 'app', 'node_modules', 'pdfjs-dist');
   if (fs.existsSync(path.join(pdfjsDir, 'package.json')) && pdfSri) { // nur wo app/node_modules installiert ist (CI-Schritt mit App-Abhängigkeiten)
-    const h = (f) => 'sha512-' + crypto.createHash('sha512').update(fs.readFileSync(path.join(pdfjsDir, 'build', f))).digest('base64');
-    ck('[sri] Prüfsummen passen zu den Dateien aus app/node_modules', h('pdf.min.js') === pdfSri[1] && h('pdf.worker.min.js') === pdfSri[2]);
+    const h = (f) => 'sha384-' + crypto.createHash('sha384').update(fs.readFileSync(path.join(pdfjsDir, 'legacy', 'build', f))).digest('base64');
+    ck('[sri] Prüfsummen passen zu den Dateien aus app/node_modules (legacy)', h('pdf.min.mjs') === pdfSri[1] && h('pdf.worker.min.mjs') === pdfSri[2]);
   }
 
   // S8: App-CSP ohne 'unsafe-inline' für Skripte; die Vorlage erfüllt die Voraussetzungen (nur einfache <script>-Blöcke, keine Ereignisattribute außer onsubmit="return false")

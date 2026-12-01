@@ -118,7 +118,7 @@
     } catch (e) { return null; }
   }
   function androidApp() { try { return !!(NATIVE && window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android'); } catch (e) { return false; } }
-  var StoreRoh = {
+  var StoreBasis = {
     // fehler (nur die Vorgänge): Lesen ist fehlgeschlagen, z. B. iOS-Datei vor dem ersten Entsperren nicht lesbar (SoloSpeicherPlugin.swift
     // lehnt dann ab). Das ist nicht „leer“: sonst würde ein leerer Stand gespeichert (Prüfung 21.11.2026, P6). Ohne fehler wie bisher null.
     get: function (key, cb, fehler) {
@@ -136,8 +136,20 @@
       var p = plug('Preferences');
       if (p) { p.remove({ key: key }).catch(function () {}); return; }
       try { localStorage.removeItem(key); } catch (e) {}
+    },
+    keys: function (cb, fehler) { // alle Namen (für die Umstellung auf verschlüsselte Werte, src/geraet.js)
+      var p = plug('Preferences');
+      if (p) { p.keys().then(function (r) { cb((r && r.keys) || []); }, function () { if (fehler) fehler(); else cb([]); }); return; }
+      var a = []; try { for (var i = 0; i < localStorage.length; i++) a.push(localStorage.key(i)); } catch (e) {}
+      cb(a);
     }
   };
+  // Alle Angaben verschlüsselt speichern (src/geraet.js): Schlüssel im Android-Keystore/iOS-Schlüsselbund (Plugin SoloSchluessel) bzw. im Browser
+  // nicht exportierbar in IndexedDB. Ohne sichere Ablage wie bisher (geraetStatus 'klar'); vorhandene Klartext-Werte werden beim Start umgestellt.
+  var geraetStatus = 'klar';
+  var StoreRoh = typeof Geraet === 'undefined' ? StoreBasis : Geraet.huelle(StoreBasis, NATIVE ? Geraet.nativQuelle(plug('SoloSchluessel')) : Geraet.webQuelle(),
+    { bereit: function (st) { geraetStatus = st; if (tresor && $('setSicher')) vgRender(); } });
+  if (StoreRoh !== StoreBasis) geraetStatus = 'laedt';
   // Angaben eines Vorgangs (lotse.state, lotse.einfach, lotse.pflegecheck, lotse.pfaendung) gehen über den Tresor (src/vorgaenge.js)
   var tresor = null;
   function tr() {
@@ -2480,35 +2492,35 @@
 
   // ----- PDF lesen (pdf.js von Mozilla): digitale PDFs liefern ihren Text direkt; eingescannte Seiten (nur Bild, kein Text)
   // werden auf dem Gerät zu einem Bild und gehen durch dieselbe Texterkennung wie ein Foto. Die Datei verlässt das Gerät nicht.
-  // pdf.js 3.11.174 (Mozilla, Apache-2.0), dieselbe Fassung wie bisher. Entscheidung 21.11.2026 (Prüfung PR 138): kein Umstieg auf 4+/6.
-  //  - Grund: pdf.js 6.5.438 läuft laut Mozilla erst ab Chrome 125 und Safari 18 (FAQ „Which browsers/environments are supported?“,
-  //    github.com/mozilla/pdf.js/wiki/Frequently-Asked-Questions, abgerufen 21.11.2026); schon ab 4.x steht „static {}“ im Code (Safari ab 16.4).
-  //    Die iOS-App läuft ab iOS 15, viele Nutzer haben ältere iPhones: dort ließe sich keine PDF-Datei mehr lesen.
-  //  - Lücke CVE-2024-4367 (Schadcode beim Öffnen einer PDF, betroffen bis 4.1.392, behoben in 4.2.67): Mozilla nennt als Abhilfe
-  //    „Set the option isEvalSupported to false“ (GitHub-Sicherheitshinweis GHSA-wgrm-67xf-hhpq, github.com/mozilla/pdf.js/security/advisories,
-  //    abgerufen 21.11.2026). Deshalb steht isEvalSupported: false an JEDEM getDocument-Aufruf (test/test-sicherheit.js prüft das);
-  //    zusätzlich verbietet die CSP von App und Web-Version eval für JavaScript.
-  //  - pdf.js 4+/6 erst, wenn eine iOS-Mindestversion ab 17.4 entschieden ist (übernächstes Update, docs/entwuerfe/geraetetest-1.9.md).
-  // 3.11.174 hat die Bild-Dekoder (Fax/CCITT, JBIG2, JPEG 2000) im Programm: keine Zusatzdateien nötig (test/app-test.js, test/e2e-pdf.js).
-  // App: mitgelieferte Dateien (app/www/pdfjs/), offline. Browser: von cdnjs, mit Prüfsumme (SRI): das Programm über integrity am Skript,
-  // der Worker wird mit integrity geladen und als blob-Adresse gestartet. Prüfsummen am 21.11.2026 an den Dateien aus npm
-  // (pdfjs-dist 3.11.174, build/) berechnet, mit den Dateien von cdnjs (Byte für Byte) und den Angaben von cdnjs (api.cdnjs.com) verglichen.
-  var PDFJS_VER = '3.11.174', PDF_MAX_SEITEN = 12, pdfjsLaden = null, pdfMitBild = false;
-  var PDFJS_SRI = { lib: 'sha512-q+4liFwdPC/bNdhUpZx6aXDx/h77yEQtn4I1slHydcbZK34nLaR3cAeYSJshoxIOq3mjEf7xJE8YWIUHMn+oCQ==', worker: 'sha512-BbrZ76UNZq5BhH7LL7pn9A4TKQpQeNCHOo65/akfelcIBbcVvYWOFQKPXIrykE3qZxYjmDX573oa4Ywsc7rpTw==' };
+  // pdf.js 4.10.38 (Mozilla, Apache-2.0), „legacy“-Fassung (für ältere Browser, mit Ersatz für fehlende Funktionen). Umstieg von 3.11.174
+  // im Dezember 2026 (Benchmark Sicherheit, technik.md Punkt 12): keine bekannte Lücke mehr, npm audit sauber.
+  //  - iOS 15 bis 16.3: Die legacy-Fassung enthält genau einen „static {}“-Block (Safari erst ab 16.4). Für die App übersetzt
+  //    scripts/build-app.js die Dateien darum mit esbuild für Safari 15 (nur diese Syntax wird umgeschrieben, sonst unverändert).
+  //    Die Web-Fassung lädt die Originaldatei (mit Prüfsumme) und liest PDFs deshalb erst ab Safari 16.4.
+  //  - Lücke CVE-2024-4367 (behoben ab 4.2.67): zusätzlich steht isEvalSupported: false an JEDEM getDocument-Aufruf
+  //    (Abhilfe laut Mozilla, GHSA-wgrm-67xf-hhpq; test/test-sicherheit.js prüft das); die CSP von App und Web-Version verbietet eval.
+  //  - Bild-Dekoder (Fax/CCITT, JBIG2) im Programm; JPEG 2000 über OpenJPEG (WebAssembly, im Worker eingebettet, keine Zusatzdatei).
+  // App: mitgelieferte Dateien (app/www/pdfjs/), offline, als Modul. Browser: von jsDelivr (npm-Paket pdfjs-dist, cdnjs führt die
+  // legacy-Fassung nicht), mit Prüfsumme (SRI): das Programm über integrity am Modul-Skript, der Worker wird mit integrity geladen und als
+  // blob-Adresse gestartet. Prüfsummen am 01.12.2026 aus den npm-Dateien berechnet und mit den Dateien von jsDelivr verglichen (gleich).
+  var PDFJS_VER = '4.10.38', PDF_MAX_SEITEN = 12, pdfjsLaden = null, pdfMitBild = false;
+  var PDFJS_SRI = { lib: 'sha384-z/XbAtvhBXJoK+yvYimnFuTCF6/2wTCDSIFD09/HtIfwFtvDKOMdAe5Z3wOChkmW', worker: 'sha384-vbNBYP03jHFPlgtK4qSXtazEmGfmpTWlSsfq9OiU20MroW/Q9TbaEXiM7PpeWg+6' };
   var TESS_SRI = 'sha512-mpQLT7yiRJ06RkhNTYhVnvvr3c71il3h+wEI16ICc+fnFHxrBRoJrMmDJ8iBY04+U/FgTj7xah5Vbltq5pg+aQ==';
   function ladePdfjs() {
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
     if (pdfjsLaden) return pdfjsLaden;
-    var basis = NATIVE ? 'pdfjs/' : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/'; // App: mitgeliefert, offline
+    var basis = NATIVE ? 'pdfjs/' : 'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/legacy/build/'; // App: mitgeliefert, offline
     pdfjsLaden = new Promise(function (res, rej) {
       var weg = function (e) { pdfjsLaden = null; rej(e); };
       var s = document.createElement('script');
+      s.type = 'module'; // pdf.js 4 gibt es nur als Modul; es setzt globalThis.pdfjsLib
       if (!NATIVE) { s.integrity = PDFJS_SRI.lib; s.crossOrigin = 'anonymous'; }
-      s.src = basis + 'pdf.min.js';
+      // App: als .js abgelegt (Module, aber mit Endung .js: die App-WebView liefert .mjs nicht sicher als JavaScript aus)
+      s.src = basis + (NATIVE ? 'pdf.min.js' : 'pdf.min.mjs');
       s.onload = function () {
         var L = window.pdfjsLib; if (!L) { weg(new Error('pdfjs')); return; }
         if (NATIVE) { L.GlobalWorkerOptions.workerSrc = basis + 'pdf.worker.min.js'; res(L); return; }
-        fetch(basis + 'pdf.worker.min.js', { integrity: PDFJS_SRI.worker, mode: 'cors', credentials: 'omit' }).then(function (r) {
+        fetch(basis + 'pdf.worker.min.mjs', { integrity: PDFJS_SRI.worker, mode: 'cors', credentials: 'omit' }).then(function (r) {
           if (!r.ok) throw new Error('worker');
           return r.blob();
         }).then(function (b) {
@@ -2575,9 +2587,44 @@
   // Zuletzt von Tesseract als unsicher gemeldete Wörter mit Ziffern (Konfidenz unter 70 von 100); „Brief prüfen“ markiert passende Werte farbig.
   // Die Texterkennung des Geräts (ML Kit / Vision) liefert keine Konfidenz, dort gelten nur Plausibilitätsregeln (erweiterungen/vorschau.js).
   var ocrUnsicher = [];
+  // Texterkennung im Browser (Tesseract.js 5.1.1, Apache-2.0): Hauptskript von cdnjs mit Prüfsumme (TESS_SRI). Worker, Kern (WebAssembly) und
+  // deutsche Sprachdaten lädt Tesseract sonst selbst von jsDelivr, ohne Prüfsumme. Darum lädt SoLo sie selbst mit integrity (fetch prüft die
+  // Prüfsumme, eine veränderte Datei wird verworfen) und gibt sie als blob-Adressen bzw. als Daten weiter (Benchmark Sicherheit, Punkt 11).
+  // Prüfsummen (sha384) am 01.12.2026 aus den npm-Paketen tesseract.js 5.1.1, tesseract.js-core 5.1.1 und @tesseract.js-data/deu 1.0.0
+  // berechnet und mit den Dateien von jsDelivr verglichen (gleich). Kern: mit SIMD (schneller), wenn der Browser es kann, sonst ohne.
+  var TESS_DATEIEN = {
+    worker: ['https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js', 'sha384-zxn+VqofFzXpH99dUb3fa4ywoSBQJPy6/6oEaJHPlblZXr53a0g1Jl6720vgSzB7'],
+    simd: ['https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-simd-lstm.wasm.js', 'sha384-YM1G+zaWYy9VSRP2C101LCgzh7n3Hqb6OEm9qDoZYgCADsni3nnECskC3WialQB7'],
+    kern: ['https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/tesseract-core-lstm.wasm.js', 'sha384-EKWY5JDwphQoyxhvYU7eaCcyQ0EdV6fZK3L2vzfZcv2ichRdNd6pSnyWPNv6fMuR'],
+    deu: ['https://cdn.jsdelivr.net/npm/@tesseract.js-data/deu@1.0.0/4.0.0_best_int/deu.traineddata.gz', 'sha384-srS3CZZowVVBKjNuUvaycD8RSCQCqe0Fgwxf5fZMmWy3qXrA3zEQ3uTsbOM4ezDl']
+  };
+  // WebAssembly-SIMD vorhanden? (kleinstes gültiges Modul mit einem SIMD-Befehl, wie wasm-feature-detect)
+  function wasmSimd() { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } }
+  function geprueftLaden(d) {
+    return fetch(d[0], { integrity: d[1], mode: 'cors', credentials: 'omit' }).then(function (r) { if (!r.ok) throw new Error('laden'); return r.arrayBuffer(); });
+  }
+  var tessTeile = null;
+  function tessDateien() {
+    if (tessTeile) return tessTeile;
+    tessTeile = Promise.all([geprueftLaden(TESS_DATEIEN.worker), geprueftLaden(wasmSimd() ? TESS_DATEIEN.simd : TESS_DATEIEN.kern), geprueftLaden(TESS_DATEIEN.deu)]).then(function (x) {
+      // Tesseract.js 5.1.1 hat einen Fehler, wenn Sprachdaten direkt übergeben werden (beim Start nimmt es die Daten statt des Kürzels
+      // als Namen). In der geprüften Datei genau diese eine Stelle berichtigen (t.data → t.code); passt sie nicht genau einmal: abbrechen.
+      var w = new TextDecoder().decode(x[0]), alt = 'return"string"==typeof t?t:t.data}';
+      if (w.split(alt).length !== 2) throw new Error('worker');
+      w = w.replace(alt, 'return"string"==typeof t?t:t.code}');
+      return {
+        workerPath: URL.createObjectURL(new Blob([w], { type: 'text/javascript' })),
+        corePath: URL.createObjectURL(new Blob([x[1]], { type: 'text/javascript' })) + '#kern.js', // Tesseract nimmt die Adresse nur als Datei, wenn sie auf „js“ endet
+        deu: new Uint8Array(x[2])
+      };
+    });
+    tessTeile.catch(function () { tessTeile = null; });
+    return tessTeile;
+  }
   function ocr(file) {
-    var work = loadTess().then(function (T) {
-      return T.createWorker('deu', 1, { langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/deu/4.0.0_best_int' }).then(function (w) {
+    var work = Promise.all([loadTess(), tessDateien()]).then(function (a) {
+      var T = a[0], d = a[1];
+      return T.createWorker([{ code: 'deu', data: d.deu }], 1, { workerPath: d.workerPath, corePath: d.corePath, workerBlobURL: false, cacheMethod: 'none' }).then(function (w) {
         return w.recognize(file).then(function (r) {
           try { ocrUnsicher = ocrUnsicher.concat(((r.data && r.data.words) || []).filter(function (x) { return x && x.confidence < 70 && /\d/.test(x.text || ''); }).map(function (x) { return x.text; })); } catch (e) {} return w.terminate().then(function () { return r.data.text; }, function () { return r.data.text; }); });
       });
@@ -3831,7 +3878,7 @@
   // Zurückkehren in die App erneut lesen. Nach erfolgreichem Lesen verschwindet der Hinweis (vgBereit).
   var vgLeseNochmal = null, vgLeseTimer = null;
   function vgLesefehler(nochmal) {
-    vgLeseNochmal = nochmal;
+    vgLeseNochmal = function () { if (StoreRoh.nochmal) StoreRoh.nochmal(); nochmal(); }; // Geräteschlüssel ggf. neu holen (src/geraet.js)
     vgHinweis(t('vg.lesefehler'));
     clearTimeout(vgLeseTimer); vgLeseTimer = setTimeout(function () { var n = vgLeseNochmal; vgLeseNochmal = null; if (n) n(); }, 5000);
   }
@@ -3845,6 +3892,8 @@
   // (lotse.fotosErlaubt, nur Einstellung, kein Inhalt). Plugin SoloSchutz nur in der App (MainActivity.java / SoloSpeicherPlugin.swift).
   var fotosErlaubt = false, schutzStand = null;
   StoreRoh.get('lotse.fotosErlaubt', function (v) { fotosErlaubt = v === '1'; schutzAnwenden(); });
+  // Automatisch löschen bleibt aus (Entscheidung offen bei David), wird aber einmal beim Einrichten klar angeboten (vgAngebot)
+  var autoGefragt = true; StoreRoh.get('lotse.autoGefragt', function (v) { autoGefragt = v === '1'; if (tresor && tresor.bereit()) vgRender(); });
   function schutzAnwenden() {
     var p = plug('SoloSchutz'); if (!p) return;
     var an = !!(tresor && tresor.pinAn() && !fotosErlaubt);
@@ -4073,12 +4122,18 @@
     }
     ul.appendChild(pl);
     g.appendChild(ul); g.appendChild(msg);
+    vgAngebot(g, liste);
     var zs = vgEl('button', 'linkbtn small', t('vg.zuSicher')); zs.type = 'button'; zs.id = 'vgZuSicher';
     zs.addEventListener('click', function () { herkunft = {}; zeigeAnsicht('einst', false); usZeigen('einst', 'sicher', true); });
     var zsP = $('vgSicherP'); // ganz unten in „Mein Ordner“ (nach „Von der Beratung bekommen“)
     if (zsP) { zsP.innerHTML = ''; zsP.appendChild(zs); } else g.appendChild(vgEl('p', 'vg-sicher')).appendChild(zs);
     var msgS = vgEl('p', 'msg', msgAlt); msgS.id = 'vgMsgS'; msgS.setAttribute('role', 'status');
     g = gs; // ab hier: Unterseite „Sicherheit und Daten“ – je Funktion eine Zeile im Aussehen der Schalter, Erklärungen unter „Mehr dazu“
+    // Verschlüsselung auf dem Gerät (src/geraet.js): nur Anzeige, kein Schalter (immer an, wo das Gerät es kann)
+    var gv = vgEl('p', 'set-zeile vg-geraet'); gv.id = 'vgGeraet';
+    var gvt = vgEl('span', 'schalter-t', t('sich.geraet.h'));
+    gvt.appendChild(vgEl('span', 'schalter-unter', t(geraetStatus === 'an' ? 'sich.geraet.an' : geraetStatus === 'laedt' ? 'kw.bitte' : 'sich.geraet.aus')));
+    gv.appendChild(gvt); g.appendChild(gv);
     // Automatisch löschen: eine Zeile mit Auswahl
     var al = vgEl('label', 'schalter set-zeile'); al.setAttribute('for', 'vgTage');
     var alt1 = vgEl('span', 'schalter-t', t('vg.auto.h')); alt1.appendChild(vgEl('span', 'schalter-unter', t('vg.auto.unter'))); al.appendChild(alt1);
@@ -4134,7 +4189,7 @@
       }
     }
     var md = vgEl('details', 'set-mehr'); md.appendChild(vgEl('summary', null, t('vg.mehrDazu')));
-    md.appendChild(vgEl('p', 'small', t('vg.pin.t'))); md.appendChild(vgEl('p', 'small', t('vg.auto.t')));
+    md.appendChild(vgEl('p', 'small', t(NATIVE ? 'sich.geraet.t.app' : 'sich.geraet.t.web'))); md.appendChild(vgEl('p', 'small', t('vg.pin.t'))); md.appendChild(vgEl('p', 'small', t('vg.auto.t')));
     g.appendChild(md);
     g.appendChild(msgS);
     // Löschen: höchstens zwei klare Zeilen mit Mülleimer; jede sagt, was genau weg ist; danach eine Rückfrage
@@ -4150,6 +4205,27 @@
     lz('vgAlle', t('l.alle'), t('l.alleWas'), function () { angabenLoeschen(true); vgFormAuf = false; vgBearb = false; $('loeschMsg').textContent = t('l.okAlle'); var h = $('h-sicher'); if (h) h.focus(); });
     if (alt && $(alt) && alt !== 'vgMsg' && alt !== 'vgMsgS') { try { $(alt).focus({ preventScroll: true }); } catch (e) {} }
     else if (!$('es-sicher').hidden && (!document.activeElement || document.activeElement === document.body)) { var hs = $('h-sicher'); hs.tabIndex = -1; hs.focus({ preventScroll: true }); } // Knopf neu gezeichnet: Fokus auf die Überschrift
+  }
+  // Angebot „automatisch löschen“ beim Einrichten (Benchmark Sicherheit, technik.md Punkt 7): erscheint einmal, sobald ein Vorgang einen Namen
+  // hat oder es mehrere gibt, solange automatisch löschen aus ist. Voreinstellung bleibt „nie“; eine Antwort (auch „Nein“) blendet es aus.
+  // Nicht in SoLo Pflege & Rente (eigene, kurze Oberfläche).
+  function vgAngebot(g, liste) {
+    if (VAR_PFLEGE || autoGefragt || tresor.tage() || !(liste.length > 1 || (liste[0] && liste[0].name))) return;
+    var box = vgEl('div', 'karte-hinweis vg-angebot'); box.id = 'vgAngebot'; box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'vgAngebotH');
+    var h = vgEl('p', null); h.appendChild(vgEl('b', null, t('sich.auto.h'))).id = 'vgAngebotH'; box.appendChild(h);
+    box.appendChild(vgEl('p', 'small', t('sich.auto.t')));
+    var btns = vgEl('div', 'btns');
+    var antwort = function (n) {
+      var jetzt = Date.now(), weg = n ? tresor.liste().filter(function (v) { return jetzt >= Vorgaenge.ablauf(v, n); }).length : 0;
+      if (weg && !window.confirm(t('vg.auto.frage', { n: String(weg) }))) return; // wie in den Einstellungen: vorher fragen, wenn sofort etwas gelöscht würde
+      autoGefragt = true; StoreRoh.set('lotse.autoGefragt', '1');
+      if (n) { flush(); var vorher = tresor.aktiv().id; tresor.tage(n); if (tresor.aktiv().id !== vorher) { clearTimeout(saveTimer); saveTimer = null; vgNeuLaden(); } }
+      vgRender(); vgMsg(n ? t('sich.auto.ok', { n: String(n) }) : t('sich.auto.nein.ok'));
+      var x = $('vgH'); if (x) { x.tabIndex = -1; x.focus({ preventScroll: true }); }
+    };
+    [90, 30].forEach(function (n) { var b = vgEl('button', n === 90 ? 'btn' : 'btn ghost', t('vg.auto.tage', { n: String(n) })); b.type = 'button'; b.setAttribute('data-tage', String(n)); b.addEventListener('click', function () { antwort(n); }); btns.appendChild(b); });
+    var nein = vgEl('button', 'btn ghost', t('sich.auto.nein')); nein.type = 'button'; nein.id = 'vgAngebotNein'; nein.addEventListener('click', function () { antwort(0); }); btns.appendChild(nein);
+    box.appendChild(btns); g.appendChild(box);
   }
   // ----- Einzelne Vorgänge mit eigener PIN sperren (Vorgaenge: gSperren, gOeffnen, gAufheben) -----
   // Gesperrt: in der Liste nur „Gesperrter Vorgang“ und Schloss (Kurzname nur, wenn ausdrücklich eingetragen). Öffnen verlangt die PIN;
