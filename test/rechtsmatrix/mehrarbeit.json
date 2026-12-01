@@ -1,0 +1,60 @@
+[
+ {
+  "id": "MA-01",
+  "beschreibung": "Alleinstehend 36 J., Minijob 520 €, Warmmiete 500, Stufe III: Grundsicherungsgeld bleibt. Was bleibt = Zuwachs des Freibetrags § 11b Abs. 3 SGB II (Grundsicherungsgeld sinkt um den Rest). 520 → 620: +20 % von 100 bis 520 schon voll, +30 % von 520 bis 620 = 30 €; → 820: 30 % von 300 = 90 €; → 1.020: 30 % von 480 + 10 % von 20 = 146 €",
+  "quelle": "§ 11b Abs. 2, 3 SGB II (gesetze-im-internet.de/sgb_2/__11b.html, Abruf 01.12.2026); § 19, § 20, § 22 SGB II",
+  "h": { "adults": 1, "kids": 0, "young": 0, "heute": 2026.9, "bezug": {}, "aufenthalt": "", "art1": "lohn", "brutto": 520, "miete": 500, "mietstufe": "3", "gebJahr": 1990, "vermoegen": 0, "bundesland": "BY" },
+  "stufen": [100, 300, 500],
+  "erwartet": [
+   { "plus": 100, "bleibt": 30, "toleranz": 10, "weg": ["ggeld"], "wechsel": false },
+   { "plus": 300, "bleibt": 90, "toleranz": 10, "weg": ["ggeld"], "wechsel": false },
+   { "plus": 500, "bleibt": 146, "toleranz": 10, "weg": ["ggeld"], "wechsel": false }
+  ]
+ },
+ {
+  "id": "MA-02",
+  "beschreibung": "Alleinstehend ohne Kind, Lohn 1.100 €: 10 %-Stufe endet bei 1.200 € (ohne minderjähriges Kind). +300 € (→ 1.400): Freibetrag steigt nur um 10 % von 100 = 10 €",
+  "quelle": "§ 11b Abs. 3 Satz 2 Nr. 3 SGB II (gesetze-im-internet.de/sgb_2/__11b.html, Abruf 01.12.2026)",
+  "h": { "adults": 1, "kids": 0, "young": 0, "heute": 2026.9, "bezug": {}, "aufenthalt": "", "art1": "lohn", "brutto": 1100, "miete": 500, "mietstufe": "3", "gebJahr": 1990, "vermoegen": 0, "bundesland": "BY" },
+  "stufen": [300],
+  "erwartet": [ { "plus": 300, "bleibt": 10, "toleranz": 10, "weg": ["ggeld"], "wechsel": false } ]
+ },
+ {
+  "id": "MA-03",
+  "beschreibung": "Alleinerziehend, 1 Kind unter 6, Lohn 1.100 €: heute Grundsicherungsgeld; mit +300 € reichen Wohngeld und Kinderzuschlag (Wechsel des Wegs, § 12a SGB II Vorrang bzw. Wahl § 6a Abs. 1a BKGG). Die App muss den Wechsel melden.",
+  "quelle": "§ 12a SGB II; § 6a Abs. 1a BKGG; § 8 Abs. 2 WoGG (gesetze-im-internet.de, Abruf 01.12.2026)",
+  "h": { "adults": 1, "kids": 1, "kidsU6": 1, "young": 0, "heute": 2026.9, "bezug": {}, "aufenthalt": "", "art1": "lohn", "brutto": 1100, "miete": 500, "mietstufe": "3", "gebJahr": 1990, "vermoegen": 0, "bundesland": "BY" },
+  "stufen": [300],
+  "erwartet": [ { "plus": 300, "wegVorher": ["ggeld"], "weg": ["wohngeld", "kiz"], "wechsel": true } ]
+ },
+ {
+  "id": "MA-04",
+  "beschreibung": "Alleinerziehend, 2 Kinder unter 6, Lohn 2.600 €, Miete 800: Weg Wohngeld + Kinderzuschlag, Einkommen über der Bemessungsgrenze. Kinderzuschlag sinkt um 45 % des zusätzlichen Elterneinkommens nach Abzug der Freibeträge § 11b SGB II (über 1.500 € brutto kein weiterer Freibetrag): 0,45 × Netto-Zuwachs",
+  "quelle": "§ 6a Abs. 6 Satz 3 BKGG; § 11 Abs. 1 Satz 1 BKGG i. V. m. § 11b SGB II (gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 01.12.2026)",
+  "h": { "adults": 1, "kids": 2, "kidsU6": 2, "young": 0, "heute": 2026.9, "bezug": {}, "aufenthalt": "", "art1": "lohn", "brutto": 2600, "miete": 800, "mietstufe": "3", "gebJahr": 1990, "vermoegen": 0, "bundesland": "BY" },
+  "stufen": [300],
+  "erwartet": [ { "plus": 300, "weg": ["wohngeld", "kiz"], "wechsel": false, "kizAnteil": 0.45, "kizToleranz": 10, "bleibtZwischenNullUndNetto": true } ]
+ },
+ {
+  "id": "MA-05",
+  "beschreibung": "Paar, 2 Kinder, Liste mit eingetragenem Netto (Person 1 Lohn 2.000 brutto / 1.560 netto): Netto steigt um den Unterschied laut Netto-Rechner; Weg Wohngeld + Kinderzuschlag",
+  "quelle": "Programmablaufplan Lohnsteuer 2026 (BMF 12.11.2025); § 6a BKGG; §§ 14, 16 WoGG",
+  "h": { "adults": 2, "kids": 2, "kidsU6": 1, "young": 0, "heute": 2026.9, "bezug": {}, "aufenthalt": "", "einkommen": [ { "p": 1, "art": "lohn", "b": 2000, "n": 1560 } ], "miete": 900, "mietstufe": "4", "gebJahr": 1990, "vermoegen": 0, "bundesland": "BY" },
+  "stufen": [500],
+  "erwartet": [ { "plus": 500, "weg": ["wohngeld", "kiz"], "nettoWieRechner": true, "bleibtZwischenNullUndNetto": true } ]
+ },
+ {
+  "id": "MA-06",
+  "beschreibung": "Nur Rente, kein Lohn: keine Mehrarbeit-Rechnung",
+  "quelle": "Anwendungsbereich (nur Einkommen aus nichtselbstständiger Arbeit)",
+  "h": { "adults": 1, "kids": 0, "young": 0, "heute": 2026.9, "bezug": {}, "aufenthalt": "", "art1": "rente", "brutto": 900, "miete": 500, "mietstufe": "3", "gebJahr": 1950, "vermoegen": 0, "bundesland": "BY" },
+  "keineRechnung": true
+ },
+ {
+  "id": "MA-07",
+  "beschreibung": "Lohn, aber im Rentenalter (Jahrgang 1955): Frage nicht angeboten",
+  "quelle": "§ 7 Abs. 1 Satz 1 Nr. 1, § 7a SGB II (Altersgrenze)",
+  "h": { "adults": 1, "kids": 0, "young": 0, "heute": 2026.9, "bezug": {}, "aufenthalt": "", "art1": "lohn", "brutto": 500, "miete": 500, "mietstufe": "3", "gebJahr": 1955, "vermoegen": 0, "bundesland": "BY" },
+  "nichtAngeboten": true
+ }
+]

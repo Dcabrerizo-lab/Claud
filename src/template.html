@@ -1296,6 +1296,23 @@
   details.mehr.tipp > summary::before { content: none; display: none; }
   details.mehr.tipp > summary::after { margin-inline-start: auto; color: var(--accent); }
   details.mehr.tipp > p { color: var(--ink); font-size: .95em; margin: 0 0 10px; }
+  /* „Lohnt sich mehr Arbeit?“ (src/mehrarbeit.js) und Beratungsstellen per PLZ (src/beratung.js) */
+  details.mehr.tipp > :is(#maInhalt, h4, details.bst) { color: var(--ink); font-size: .95em; }
+  #mehrarbeit, #beratung, #maInhalt { min-width: 0; } /* Raster-Kind: breite Tabelle scrollt in .tablewrap statt die Seite zu verbreitern */
+  .ma-wrap { overflow-x: auto; max-width: 100%; }
+  .ma-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .ma-tab { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: .92em; }
+  .ma-tab th, .ma-tab td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+  .ma-tab tbody th { white-space: nowrap; }
+  .ma-tab .z { text-align: end; white-space: nowrap; }
+  .ma-bar { display: block; height: 8px; margin-top: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .ma-bar > span { display: block; height: 100%; background: var(--ok); }
+  .ma-feld { display: grid; gap: 4px; margin: 6px 0; }
+  .ma-feld input { max-width: 12em; }
+  details.bst { margin: 4px 0 8px; }
+  details.bst > summary { font-weight: 600; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+  .bst-liste { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 10px; }
+  .bst-stelle { overflow-wrap: anywhere; }
   .tipp-sym { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--accent); }
   .tipp-sym svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .tipp-kurz { flex: 1; min-width: 0; }
@@ -2372,6 +2389,10 @@ Plz.init(/*PLZDATA*/null);
 Behoerden.init(/*BEHOERDENDATA*/null);
 </script>
 <script>
+/*BERATUNG*/
+Beratung.init(/*BERATUNGDATA*/null);
+</script>
+<script>
 /*HAUSHALT*/
 /*AUSZIEHEN*/
 /*FRISTEN*/
@@ -2381,6 +2402,7 @@ Behoerden.init(/*BEHOERDENDATA*/null);
 /*KLIENT*/
 /*SUCHE*/
 /*DENETZ*/
+/*MEHRARBEIT*/
 </script>
 <script>
 /*NAVIGATION*/
