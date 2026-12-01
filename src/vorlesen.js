@@ -6,8 +6,10 @@
 //  - Gelesen wird nur Sichtbares: nichts mit hidden, aria-hidden, display:none, zugeklappte <details> (nur die Überschrift),
 //    keine Navigation, keine Eingabefelder, nichts mit data-vorlesen="nein".
 // Aufruf (src/app.js): if (window.VORLESEN) VORLESEN.knopf(seitenContainer);  optional VORLESEN.uebersetzer(t) für Einfache Sprache.
+// Kleine Form (SoLo, Benchmark 01.12.2026): VORLESEN.knopf(container, { klein: true, wurzel, aria }) – nur ein runder Lautsprecher-Knopf
+// (44 px, beschriftet über aria-label), ohne Tempo-Knopf (Tempo in den Einstellungen) und ohne Hinweistext (fehlt die Stimme: Knopf aus).
 /* exported VORLESEN */
-/* global I18N, I18N_EINFACH */
+/* global I18N, I18N_EINFACH, SprachLaden */
 var VORLESEN = (function () {
   'use strict';
 
@@ -57,7 +59,7 @@ var VORLESEN = (function () {
     if (tFn) { try { var s = tFn(k); if (s && s !== k) return s; } catch (e) { /* weiter mit eigenen Texten */ } }
     var l = appSprache();
     var I = typeof I18N !== 'undefined' ? I18N : {};
-    if (l === 'de' && einfachAn() && typeof I18N_EINFACH !== 'undefined' && I18N_EINFACH && Object.prototype.hasOwnProperty.call(I18N_EINFACH, k)) return I18N_EINFACH[k];
+    if (l === 'de' && einfachAn() && typeof I18N_EINFACH !== 'undefined' && I18N_EINFACH && (typeof SprachLaden === 'undefined' || !SprachLaden.einfach || SprachLaden.einfach()) && Object.prototype.hasOwnProperty.call(I18N_EINFACH, k)) return I18N_EINFACH[k];
     return (I[l] && I[l][k]) || (I.de && I.de[k]) || k;
   }
 
@@ -128,11 +130,15 @@ var VORLESEN = (function () {
     }
     return true;
   }
+  // Inline-Element, das als Block gezeigt wird (z. B. <b> und <span> untereinander in einem Knopf): mit Leerzeichen abtrennen
+  function alsBlock(el) {
+    try { var d = window.getComputedStyle ? window.getComputedStyle(el).display : ''; return !!d && d !== 'inline' && d !== 'contents'; } catch (e) { return false; }
+  }
   function textVon(el) {
     var out = '';
     for (var n = el.firstChild; n; n = n.nextSibling) {
       if (n.nodeType === 3) out += n.nodeValue;
-      else if (n.nodeType === 1 && !versteckt(n)) out += (n.tagName === 'BR' ? ' ' : textVon(n));
+      else if (n.nodeType === 1 && !versteckt(n)) out += (n.tagName === 'BR' ? ' ' : (alsBlock(n) ? ' ' + textVon(n) + ' ' : textVon(n)));
     }
     return out;
   }
@@ -190,7 +196,8 @@ var VORLESEN = (function () {
     document.querySelectorAll('.vl-aktiv').forEach(function (x) { x.classList.remove('vl-aktiv'); });
     if (!el) return;
     el.classList.add('vl-aktiv');
-    try { if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { /* alte Browser */ }
+    var ruhig = false; try { ruhig = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { /* alte Browser */ }
+    try { if (el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: ruhig ? 'auto' : 'smooth' }); } catch (e) { /* alte Browser */ }
   }
 
   function stop() {
@@ -241,6 +248,10 @@ var VORLESEN = (function () {
       '.vl-tempo{min-height:48px;padding:8px 16px;font:inherit;font-size:1rem;border-radius:var(--r-ctl,14px);border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}' +
       '.vl-knopf:focus-visible,.vl-tempo:focus-visible{outline:3px solid #f2b705;outline-offset:2px}' +
       '.vl-hinweis{font-size:1rem}' +
+      '.vl-klein{display:inline-flex;margin:0;gap:0;flex:none}' +
+      '.vl-klein .vl-knopf{justify-content:center;gap:0;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--surface,#fff);color:var(--ink,#222)}' +
+      '.vl-klein .vl-knopf svg{width:22px;height:22px}' +
+      '.vl-klein .vl-knopf[aria-pressed="true"]{background:var(--accent,#0b5f63);border-color:var(--accent,#0b5f63);color:var(--accent-ink,#fff)}' +
       '.vl-aktiv{outline:3px solid #f2b705;outline-offset:3px;background:rgba(242,183,5,.18);border-radius:6px}';
     (document.head || document.body).appendChild(st);
   }
@@ -256,6 +267,15 @@ var VORLESEN = (function () {
     var ok = verfuegbar(appSprache());
     var knopf = el.querySelector('.vl-knopf'), tb = el.querySelector('.vl-tempo'), hin = el.querySelector('.vl-hinweis');
     var laeuft = !!(lauf && lauf.leiste === L);
+    if (L.klein) {
+      // Kleine Form: ohne Stimme für die Sprache ganz aus (den Hinweis zeigt die App in den Einstellungen)
+      el.hidden = ok === false && !laeuft;
+      knopf.setAttribute('aria-pressed', laeuft ? 'true' : 'false');
+      knopf.innerHTML = laeuft ? SYM_STOPP : SYM_LESEN;
+      var lab = laeuft ? txt('vl.stopp') : txt(L.aria || 'vl.aria');
+      knopf.setAttribute('aria-label', lab); knopf.title = lab;
+      return;
+    }
     knopf.hidden = ok === false && !laeuft;
     tb.hidden = knopf.hidden;
     hin.hidden = ok !== false;
@@ -287,18 +307,20 @@ var VORLESEN = (function () {
     leisten.forEach(function (x) { if (x.el === vorhanden) L = x; });
     if (!L) {
       var el = document.createElement('div');
-      el.className = 'vl-leiste';
+      var klein = !!(opts && opts.klein);
+      el.className = 'vl-leiste' + (klein ? ' vl-klein' : '');
       el.setAttribute('data-vorlesen', 'nein');
       el.innerHTML = '<button type="button" class="vl-knopf" aria-pressed="false"></button>' +
-        '<button type="button" class="vl-tempo"></button><span class="vl-hinweis" role="status" hidden></span>';
+        (klein ? '' : '<button type="button" class="vl-tempo"></button><span class="vl-hinweis" role="status" hidden></span>');
       container.insertBefore(el, container.firstChild);
-      L = { el: el, container: container, wurzel: (opts && opts.wurzel) || container };
+      L = { el: el, container: container, wurzel: (opts && opts.wurzel) || container, klein: klein, aria: (opts && opts.aria) || null };
       el.querySelector('.vl-knopf').addEventListener('click', function () {
         if (lauf && lauf.leiste === L) stop(); else lesen(L.wurzel, L);
       });
-      el.querySelector('.vl-tempo').addEventListener('click', function () {
+      if (!klein) el.querySelector('.vl-tempo').addEventListener('click', function () {
         tempoSetzen(tempo() === 'langsam' ? 'normal' : 'langsam'); aktualisieren(L);
       });
+      leisten = leisten.filter(function (x) { return x.el.isConnected; }); // neu gezeichnete Seiten (z. B. Ergebnis-Karten): alte Leisten freigeben
       leisten.push(L);
     } else if (opts && opts.wurzel) L.wurzel = opts.wurzel;
     aktualisieren(L);
@@ -324,6 +346,9 @@ var VORLESEN = (function () {
     knopf: knopf, lesen: function (z) { return lesen(z, null); }, stop: stop, verfuegbar: verfuegbar,
     uebersetzer: function (f) { tFn = typeof f === 'function' ? f : null; alleAktualisieren(); },
     aktualisieren: alleAktualisieren,
+    // Gibt es auf dem Gerät überhaupt eine Sprachausgabe? (für die Einstellungen der App)
+    moeglich: function () { return !!motor(); },
+    tempo: tempo, tempoSetzen: function (v) { tempoSetzen(v === 'langsam' ? 'langsam' : 'normal'); alleAktualisieren(); },
     // für Tests
     _bloecke: bloecke, _bcp: BCP, _laeuft: function () { return !!lauf; }
   };

@@ -1,0 +1,2321 @@
+{"data": [
+{
+"id": "0",
+"name": "Landkreis Altötting",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonisches Werk Traunstein e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Altöttinger Straße 45","zipcode": "84524","city": "Neuötting","geoCoords": {"lat": 48.2368204789236,"lng": 12.6886239694431}},
+"generalContact":
+{
+"telephone": "(08671) 84 498"
+,"web": "https://www.diakonie-traunstein.de"
+}
+}
+,
+{
+"id": "1",
+"name": "Landkreis Bad Tölz/Wolfratshausen",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Bad Tölz/Wolfratshausen",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Klosterweg 2","zipcode": "83646","city": "Bad Tölz","geoCoords": {"lat": 47.7595692512235,"lng": 11.5553090544001}},
+"generalContact":
+{
+"telephone": "(08041) 793 16 123"
+,"web": "https://www.schuldner-insolvenzberatung-caritas-bad-toelz.de"
+}
+}
+,
+{
+"id": "2",
+"name": "Landkreis Bad Tölz/Wolfratshausen",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Bad Tölz/Wolfratshausen",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Obermarkt 7","zipcode": "82515","city": "Wolfratshausen","geoCoords": {"lat": 47.9125632857904,"lng": 11.4175456110388}},
+"generalContact":
+{
+"telephone": "(08171) 216253"
+,"web": "https://www.schuldner-insolvenzberatung-caritas-bad-toelz.de"
+}
+}
+,
+{
+"id": "3",
+"name": "Landkreis Bad Tölz/Wolfratshausen",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Bad Tölz/Wolfratshausen",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Graslitzer Straße 13","zipcode": "82538","city": "Geretsried","geoCoords": {"lat": 47.8764336998574,"lng": 11.4634516183287}},
+"generalContact":
+{
+"telephone": "(08171) 98 30 21"
+,"web": "https://www.schuldner-insolvenzberatung-caritas-bad-toelz.de"
+}
+}
+,
+{
+"id": "4",
+"name": "Landkreis Berchtesgadener Land",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Freilassing",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Lindenstraße 6","zipcode": "83395","city": "Freilassing","geoCoords": {"lat": 47.8396105149677,"lng": 12.9801550406558}},
+"generalContact":
+{
+"telephone": "(08654) 63 456"
+,"web": "https://www.caritas-berchtesgadener-land.de"
+}
+}
+,
+{
+"id": "5",
+"name": "Landkreis Dachau",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Dachau",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Landsberger Straße 11","zipcode": "85221","city": "Dachau","geoCoords": {"lat": 48.256703078487,"lng": 11.4477172890938}},
+"generalContact":
+{
+"telephone": "(08131) 298 18 00"
+,"web": "https://www.schuldnerberatung-caritas-dachau-markt-indersdorf.de/de"
+}
+}
+,
+{
+"id": "6",
+"name": "Landkreis Ebersberg",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonie Rosenheim",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Bürgermeister-Müller-Straße 1b","zipcode": "85560","city": "Ebersberg","geoCoords": {"lat": 48.0783821644465,"lng": 11.9653298711583}},
+"generalContact":
+{
+"telephone": ["(08092) 23 21015 20","(08092) 23 21015 21"]
+,"web": "https://dwro.de/standorte/einrichtung/schuldner-und-insolvenzberatung-ebersberg/"
+}
+}
+,
+{
+"id": "7",
+"name": "Landkreis Eichstätt",
+"nameAdditional": "Schuldner-und Insolvenzberatungsstelle der Caritas-Kreisstelle Eichstätt",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Weißenburger Straße 17","zipcode": "85072","city": "Eichstätt","geoCoords": {"lat": 48.8946539070457,"lng": 11.1772828409448}},
+"generalContact":
+{
+"telephone": "8421 50130"
+,"web": "https://www.caritas-eichstaett.de"
+}
+}
+,
+{
+"id": "8",
+"name": "Landkreis Eichstätt",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonisches Werk Ingolstadt e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Kraiberg 40 a","zipcode": "85080","city": "Gaimersheim","geoCoords": {"lat": 48.7987959976973,"lng": 11.3767995882836}},
+"generalContact":
+{
+"telephone": "(0841) 933 09 20"
+,"web": "https://www.dw-in.de"
+}
+}
+,
+{
+"id": "9",
+"name": "Landkreis Erding",
+"nameAdditional": "Soziale Beratung und Prävention Caritas Zentrum Erding",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Kirchgasse 7; ab Februar 2026: Freisinger Str. 23","zipcode": "85435","city": "Erding","geoCoords": {"lat": 48.9774955014524,"lng": 11.5650743770488}},
+"generalContact":
+{
+"telephone": "(08122) 955 94 0"
+,"web": "https://www.caritas-erding.de"
+}
+}
+,
+{
+"id": "10",
+"name": "Landkreis Erding",
+"nameAdditional": "Schuldner- und Insolvenzberatung, SG 22-1 - Senioren, Behinderte und Soziales, Landkreis Erding",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Alois-Schießl-Platz 6","zipcode": "85435","city": "Erding","geoCoords": {"lat": 48.308161318588,"lng": 11.9051791533674}},
+"generalContact":
+{
+"telephone": "(08122) 58 11 96"
+,"web": "https://www.landkreis-erding.de"
+}
+}
+,
+{
+"id": "11",
+"name": "Landkreis Freising",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Freising",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Bahnhofstraße 20","zipcode": "85354","city": "Freising","geoCoords": {"lat": 48.3981699985452,"lng": 11.7429015459493}},
+"generalContact":
+{
+"telephone": "(08161) 53 87 910"
+,"web": "https://www.caritas-freising.de"
+}
+}
+,
+{
+"id": "12",
+"name": "Landkreis Freising",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Freising, Außenstelle  Moosburg",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Kastulusplatz 2","zipcode": "85368","city": "Moosburg","geoCoords": {"lat": 48.4691268788291,"lng": 11.936849672051}},
+"generalContact":
+{
+"telephone": "(08761) 72686 0"
+,"web": "https://www.caritas-freising.de"
+}
+}
+,
+{
+"id": "13",
+"name": "Landkreis Fürstenfeldbruck",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Fürstenfeldbruck",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Hauptstraße 5","zipcode": "82256","city": "Fürstenfeldbruck","geoCoords": {"lat": 48.1783654214814,"lng": 11.2550782598555}},
+"generalContact":
+{
+"telephone": "(08141) 32 07 39"
+,"web": "https://www.caritas-fuerstenfeldbruck.de"
+}
+}
+,
+{
+"id": "14",
+"name": "Landkreis Fürstenfeldbruck",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Germering",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Otto-Wagner-Straße 11","zipcode": "82110","city": "Germering","geoCoords": {"lat": 48.1210356135853,"lng": 11.3667435245588}},
+"generalContact":
+{
+"telephone": "(089) 84 807 910"
+,"web": "https://www.caritas-fuerstenfeldbruck.de"
+}
+}
+,
+{
+"id": "15",
+"name": "Landkreis Fürstenfeldbruck",
+"nameAdditional": "Insolvenzberatungsstelle  ADN gGmbH",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Ludwigstraße 6","zipcode": "82256","city": "Fürstenfeldbruck","geoCoords": {"lat": 48.177738727536,"lng": 11.2509669363499}},
+"generalContact":
+{
+"telephone": "(08141) 35 44 237"
+,"web": "https://www.adn-sb.de"
+}
+}
+,
+{
+"id": "16",
+"name": "Landkreis Fürstenfeldbruck",
+"nameAdditional": "Schuldner- und Insolvenzberatungssstelle Insolvenz-Fach-Center GmbH",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Am Weidegrund 10","zipcode": "82194","city": "Gröbenzell","geoCoords": {"lat": 48.1889477742917,"lng": 11.3809527773791}},
+"generalContact":
+{
+"telephone": "(089) 72488913"
+,"web": "https://www.insolvenz-fach-center.com/"
+}
+}
+,
+{
+"id": "17",
+"name": "Landkreis Garmisch-Partenkirchen",
+"nameAdditional": "Insolvenzberatungsstelle des Caritaszentrums Garmisch-Partenkirchen",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Dompfaffstraße 1","zipcode": "82467","city": "Garmisch-Partenkirchen","geoCoords": {"lat": 47.497594621691,"lng": 11.0966985607963}},
+"generalContact":
+{
+"telephone": "(08221) 943 48 80"
+,"web": "https://www.caritas-garmisch.de"
+}
+}
+,
+{
+"id": "18",
+"name": "LKR Landsberg am Lech",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des Caritasverbands Landsberg am Lech e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Lechstraße 2","zipcode": "86899","city": "Landsberg am Lech","geoCoords": {"lat": 48.0538492732036,"lng": 10.8763325314747}},
+"generalContact":
+{
+"telephone": "(08191) 96997 30"
+,"web": "https://www.caritas-landsberg.de"
+}
+}
+,
+{
+"id": "19",
+"name": "Landkreis Miesbach",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Miesbach ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Franz-u.-Johann-Wallach-Straße 12","zipcode": "83714","city": "Miesbach","geoCoords": {"lat": 47.7893328092641,"lng": 11.838260737804}},
+"generalContact":
+{
+"telephone": "(08025) 28 06 20"
+,"web": "https://www.caritas-miesbach.de"
+}
+}
+,
+{
+"id": "20",
+"name": "Landkreis Mühldorf",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Mühldorf ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Münchener Straße 52","zipcode": "84453","city": "Mühldorf","geoCoords": {"lat": 48.2463947962493,"lng": 12.4932847356341}},
+"generalContact":
+{
+"telephone": "(08631) 3763 20"
+,"web": "https://www.schuldner-insolvenzberatung-caritas-muehldorf.de/de"
+}
+}
+,
+{
+"id": "21",
+"name": "Landkreis Mühldorf",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Mühldorf Schuldnerberatung im \"Treffpunkt Miteinand\" Waldkraiburg",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Franz-Liszt-Straße 15","zipcode": "84478","city": "Waldkraiburg","geoCoords": {"lat": 48.203225162037,"lng": 12.412930626429}},
+"generalContact":
+{
+"telephone": "(08638) 88821-0"
+,"web": "https://www.schuldner-insolvenzberatung-caritas-muehldorf.de/de"
+}
+}
+,
+{
+"id": "22",
+"name": "Landkreis München",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Arbeiterwohlfahrt Kreisverband München-Land e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Balanstraße 55","zipcode": "81541","city": "München","geoCoords": {"lat": 48.1196887674741,"lng": 11.5995703730732}},
+"generalContact":
+{
+"telephone": "089/672087-176"
+,"web": "https://www.awo-kvmucl.de"
+}
+}
+,
+{
+"id": "23",
+"name": "Landkreis München",
+"nameAdditional": "Schuldner- und Insolvenzberatung Udo Mühlenkamp  ",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Sonnenstraße 8","zipcode": "85609","city": "Aschheim","geoCoords": {"lat": 48.1730477954261,"lng": 11.7170371720567}},
+"generalContact":
+{
+"telephone": "(089) 90 36 084 "
+}
+}
+,
+{
+"id": "24",
+"name": "Landkreis München",
+"nameAdditional": "Schuldnerbetreuung Haar-München ",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Grasbrunner Straße25","zipcode": "85540","city": "Haar","geoCoords": {"lat": 48.1036912978639,"lng": 11.7333377436681}},
+"generalContact":
+{
+"telephone": "(089) 45 453 533"
+,"web": "https://www.schuldnerbetreuung-ingolstadt.de"
+}
+}
+,
+{
+"id": "25",
+"name": "Landkreis München",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas-Dienste Landkreis München ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Kreillerstraße 24","zipcode": "81673","city": "München","geoCoords": {"lat": 48.1272736564279,"lng": 11.6375876264647}},
+"generalContact":
+{
+"telephone": "(089) 43 66 96 - 40"
+,"web": "https://www.schuldner-insolvenzberatung-caritas-landkreis-muenchen.de/de"
+}
+}
+,
+{
+"id": "26",
+"name": "Landkreis München",
+"nameAdditional": "Insolvenzberatungsstelle der Nachbarschaftshilfe  Oberschleißheim e.V. ",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Am Margarethenanger 1 a","zipcode": "85764","city": "Oberschleißheim","geoCoords": {"lat": 48.2522735199301,"lng": 11.5524272494961}},
+"generalContact":
+{
+"telephone": "(089) 315 676 63"
+,"web": "https://www.nbh-oberschleissheim.de"
+}
+}
+,
+{
+"id": "27",
+"name": "Landkreis Neuburg- Schrobenhausen",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des Caritasverbandes  Neuburg-Schrobenhausen e.V.  ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Spitalplatz C 193","zipcode": "86633","city": "Neuburg","geoCoords": {"lat": 48.7360423214246,"lng": 11.1842395576272}},
+"generalContact":
+{
+"telephone": "(08431) 64 88 - 0"
+,"web": "https://www.caritas-neuburg.de"
+}
+}
+,
+{
+"id": "28",
+"name": "Landkreis Neuburg- Schrobenhausen",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des Caritasverbandes Neuburg- Schrobenhausen e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Bartengasse 6","zipcode": "86529","city": "Schrobenhausen","geoCoords": {"lat": 48.5615511397806,"lng": 11.2636279206364}},
+"generalContact":
+{
+"telephone": "(08252) 96 73 - 0"
+,"web": "https://www.caritas-neuburg.de"
+}
+}
+,
+{
+"id": "29",
+"name": "Landkreis Neuburg- Schrobenhausen",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonisches Werk Ingolstadt e.V.  ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Schrannenplatz 131","zipcode": "86633","city": "Neuburg a.d. Donau","geoCoords": {"lat": 48.7364762433822,"lng": 11.1835532607544}},
+"generalContact":
+{
+"telephone": "(08431) 4364745"
+,"web": "https://www.dw-in.de"
+}
+}
+,
+{
+"id": "30",
+"name": "Landkreis Pfaffenhofen/Ilm",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Pfaffenhofen ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Ambergerweg 3","zipcode": "85276","city": "Pfaffenhofen","geoCoords": {"lat": 48.5323054343984,"lng": 11.5052437691155}},
+"generalContact":
+{
+"telephone": "(08441) 80 83 880"
+,"web": "https://www.schuldner-insolvenzberatung-caritas-pfaffenhofen.de"
+}
+}
+,
+{
+"id": "31",
+"name": "Landkreis Traunstein",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonisches Werk Traunstein e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Martin-Luther-Platz 4","zipcode": "83278","city": "Traunstein","geoCoords": {"lat": 47.8684931690732,"lng": 12.6403482033694}},
+"generalContact":
+{
+"telephone": "(0861) 98 98 211"
+,"web": "https://www.diakonie-traunstein.de"
+}
+}
+,
+{
+"id": "32",
+"name": "Landkreis Weilheim-Schongau",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonie München und Oberbayern gGmbH im Altlandkreis Schongau  ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Dominikus-Zimmermann-Straße 1","zipcode": "86956","city": "Schongau","geoCoords": {"lat": 47.813112932062,"lng": 10.8958898505219}},
+"generalContact":
+{
+"telephone": "(08861) 219-7540"
+,"web": "https://www.diakonie-muc-obb.de/"
+}
+}
+,
+{
+"id": "33",
+"name": "Landkreis Weilheim-Schongau",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritasverband Weilheim- Schongau ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Schmiedstraße 15","zipcode": "82362","city": "Weilheim","geoCoords": {"lat": 47.8403450385667,"lng": 11.1416279850528}},
+"generalContact":
+{
+"telephone": "(0881) 90 9590-0"
+,"web": "https://www.caritas-wm-sog-de"
+}
+}
+,
+{
+"id": "34",
+"name": "Stadt Ingolstadt",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des Caritasverbands Eichstätt e.V.  ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Jesuitenstraße 1","zipcode": "85049","city": "Ingolstadt","geoCoords": {"lat": 48.7658974596153,"lng": 11.4204961384588}},
+"generalContact":
+{
+"telephone": "(0841) 30 90"
+,"web": "https://www.caritas-ingolstadt.de"
+}
+}
+,
+{
+"id": "35",
+"name": "Stadt Ingolstadt",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonischen Werk Ingolstadt e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Schrannenstraße 5","zipcode": "85049","city": "Ingolstadt","geoCoords": {"lat": 48.7655565259047,"lng": 11.4252840355039}},
+"generalContact":
+{
+"telephone": "(0841) 933 09 20"
+,"web": "https://www.dw-in.de"
+}
+}
+,
+{
+"id": "36",
+"name": "Stadt Ingolstadt",
+"nameAdditional": "IN-SOLVE Insolvenzberatung E. Heimpel-Durban  ",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Bahnhofstraße 5","zipcode": "85051","city": "Ingolstadt","geoCoords": {"lat": 48.7457757011481,"lng": 11.4355346206828}},
+"generalContact":
+{
+"telephone": "(0841) 370 90 97"
+,"web": "https://www.in-solve.de"
+}
+}
+,
+{
+"id": "37",
+"name": "Stadt Ingolstadt",
+"nameAdditional": "SBI Ingolstadt e.V. ",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Münchener Straße 23 g","zipcode": "85051","city": "Ingolstadt","geoCoords": {"lat": 48.7523848483027,"lng": 11.4317034346506}},
+"generalContact":
+{
+"telephone": "(0841) 88 197 971"
+,"web": "https://www.schuldnerbetreuung-ingolstadt.de"
+}
+}
+,
+{
+"id": "38",
+"name": "Stadt München",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas München Nord  ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Hildegard-von-Bingen-Anger 1-3","zipcode": "80937","city": "München","geoCoords": {"lat": 48.2113530300558,"lng": 11.5695650037378}},
+"generalContact":
+{
+"telephone": "(089) 31 606 310"
+,"web": "https://www.schuldner-insolvenzberatung-caritas-muenchen-nord.de"
+}
+}
+,
+{
+"id": "39",
+"name": "Stadt München",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas München Mitte  ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Bayerstraße 73","zipcode": "80335","city": "München","geoCoords": {"lat": 48.138996376656,"lng": 11.5565908653662}},
+"generalContact":
+{
+"telephone": "(089) 231 14 90"
+,"web": "https://www.schuldnerberatung-caritas-muenchen-mitte.de"
+}
+}
+,
+{
+"id": "40",
+"name": "Stadt München",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas München Süd/Ost  ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Therese-Giehse -Allee 69","zipcode": "81739","city": "München","geoCoords": {"lat": 48.0911138746888,"lng": 11.641869856976}},
+"generalContact":
+{
+"telephone": "(089) 638 92 00"
+,"web": "https://www-schuldner-insolvenzberatung-caritas-muenchen-suedost.de"
+}
+}
+,
+{
+"id": "41",
+"name": "Stadt München",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Evangelisches Hilfswerk München gGmbH Diakonie München Oberbayern",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Bad-Schachener-Straße 2 b","zipcode": "81671","city": "München","geoCoords": {"lat": 48.1204602351304,"lng": 11.6135296677702}},
+"generalContact":
+{
+"telephone": "(089) 189 047 660"
+,"web": "https://www.soziale-notlagen-muc-obb.de  "
+}
+}
+,
+{
+"id": "42",
+"name": "Stadt München",
+"nameAdditional": "Schuldner- und Insolvenzberatung Bayer. Roten Kreuzes Kreisverband München",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Perchtinger Straße 5","zipcode": "81379","city": "München","geoCoords": {"lat": 48.0959253330918,"lng": 11.5125213365184}},
+"generalContact":
+{
+"telephone": "(089) 23 73 343"
+,"web": "https://www.brk-muenchen.de"
+}
+}
+,
+{
+"id": "43",
+"name": "Stadt München",
+"nameAdditional": "Schuldnerberatungsstelle des Sozialreferates der LHSt München",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Mathildenstraße 3 a","zipcode": "80336","city": "München","geoCoords": {"lat": 48.1354574058186,"lng": 11.5636293307158}},
+"generalContact":
+{
+"telephone": "(089) 23 324 353"
+,"web": "https://www.muenchen.de"
+}
+}
+,
+{
+"id": "44",
+"name": "Stadt München",
+"nameAdditional": "Schuldner- und Insovenzberatung des Kreisverbandes AWO München-Stadt e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Neumarkter Straße 22","zipcode": "81673","city": "München","geoCoords": {"lat": 48.1318015605211,"lng": 11.6240494279191}},
+"generalContact":
+{
+"telephone": "(089) 51 55 64 50"
+,"web": "https://www.awo-muenchen.de"
+}
+}
+,
+{
+"id": "45",
+"name": "Stadt München",
+"nameAdditional": "Jugendschuldnerberatung des Kreisverbandes der AWO München-Stadt e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Neumarkter Straße 22","zipcode": "81673","city": "München","geoCoords": {"lat": 48.1318015605211,"lng": 11.6240494279191}},
+"generalContact":
+{
+"telephone": "(089) 51 55 64 50"
+,"web": "https://www.awo-muenchen.de"
+}
+}
+,
+{
+"id": "46",
+"name": "Stadt München",
+"nameAdditional": "IN-SOLVE Insolvenzberatung E. Heimpel-Durban",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Kaiser-Ludwig-Platz 6 ","zipcode": "80336","city": "München","geoCoords": {"lat": 48.1320050973667,"lng": 11.5552517637866}},
+"generalContact":
+{
+"telephone": "(089) 27 275 281"
+,"web": "https://www.in-solve.de"
+}
+}
+,
+{
+"id": "47",
+"name": "Stadt München",
+"nameAdditional": "Schuldner- und Insolvenzberatung Münchner Zentralstelle für Strafentlassenenhilfe (MZS) Haimhauserstr. 13 80802 München ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Haimhauserstraße 13","zipcode": "80802","city": "München","geoCoords": {"lat": 48.1621943204664,"lng": 11.5895247040316}},
+"generalContact":
+{
+"telephone": "(089)/38 015 60"
+,"web": "https://www.kmfv.de"
+}
+}
+,
+{
+"id": "48",
+"name": "Stadt München",
+"nameAdditional": "Insolvenzberatungsstelle des H-TEAM e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Plinganserstr. 19","zipcode": "81369","city": "München","geoCoords": {"lat": 48.1115435273387,"lng": 11.5402630437165}},
+"generalContact":
+{
+"telephone": "(089) 74 73 620"
+,"web": "https://www.h-team-ev.de"
+}
+}
+,
+{
+"id": "49",
+"name": "Stadt München",
+"nameAdditional": "Insolvenzberatungsstelle Tino Richter",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Eduard-Schmid-Str. 34","zipcode": "81541","city": "München","geoCoords": {"lat": 48.125106934458,"lng": 11.5776506904513}},
+"generalContact":
+{
+"telephone": "(089) 856 357 44"
+,"web": "https://www.schuldnerberatung-richter.de"
+}
+}
+,
+{
+"id": "50",
+"name": "Stadt München",
+"nameAdditional": "Jörg Kohlenz Wirtschaftskanzlei Kohlenz &amp; Kollegen",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Arastraße 2","zipcode": "85579","city": "Neubiberg","geoCoords": {"lat": 48.071373696439,"lng": 11.6694392357022}},
+"generalContact":
+{
+"telephone": "(089) 95 41 668 050"
+,"web": "https://www.kanzlei-kohlenz.de"
+}
+}
+,
+{
+"id": "51",
+"name": "Landkreis Rosenheim",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Rosenheim ",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Reichenbachstraße 5","zipcode": "83022","city": "Rosenheim","geoCoords": {"lat": 47.8519714176512,"lng": 12.1292743905098}},
+"generalContact":
+{
+"telephone": "(08031) 203 730"
+,"web": "https://www.schuldnerberatung-caritas-rosenheim.de"
+}
+}
+,
+{
+"id": "52",
+"name": "Stadt Rosenheim",
+"nameAdditional": "Insolvenzberatungsstelle der Sozialprojekt gGmbH",
+"shortDescription": "",
+"district": "Oberbayern",
+"address": {"street": "Innstraße 6","zipcode": "83022","city": "Rosenheim","geoCoords": {"lat": 47.8549919114448,"lng": 12.135291332379}},
+"generalContact":
+{
+"telephone": "(08031) 259 055"
+}
+}
+,
+{
+"id": "53",
+"name": "Stadt Rosenheim",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonie Rosenheim",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Königstraße 23 a","zipcode": "83022","city": "Rosenheim","geoCoords": {"lat": 47.8526342827529,"lng": 12.1304433687535}},
+"generalContact":
+{
+"telephone": ["08031 2343 917","08031 2353 462"]
+,"web": "https://dwro.de/standorte/einrichtung/schuldner-und-insolvenzberatung-rosenheim/"
+}
+}
+,
+{
+"id": "54",
+"name": "Landkreis Rosenheim",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Prien",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Beilhackstr. 15","zipcode": "83209","city": "Prien","geoCoords": {"lat": 47.8541256316538,"lng": 12.3414410496527}},
+"generalContact":
+{
+"telephone": "08051 96136 100"
+,"web": "https://www.schuldnerberatung-caritas-prien.de"
+}
+}
+,
+{
+"id": "55",
+"name": "Landkreis Rosenheim",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Wasserburg",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Heisererplatz 7","zipcode": "83512","city": "Wasserburg","geoCoords": {"lat": 48.0633211780416,"lng": 12.2315860758063}},
+"generalContact":
+{
+"telephone": "(08071) 90 630"
+,"web": "https://www.schuldnerberatung-caritas-wasserburg.de"
+}
+}
+,
+{
+"id": "56",
+"name": "Landkreis Rosenheim",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritas Zentrum Bad Aibling",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Kirchzeile 17","zipcode": "83043","city": "Bad Aibling","geoCoords": {"lat": 47.8647720627487,"lng": 12.0112431887537}},
+"generalContact":
+{
+"telephone": "(08061) 35 040"
+,"web": "https://www.schuldnerberatung-caritas-bad-aibling.de"
+}
+}
+,
+{
+"id": "57",
+"name": "Landkreis Starnberg",
+"nameAdditional": "Schuldner- und Insolvenzberatung im Landratsamt Starnberg",
+"shortDescription": "kostenfrei",
+"district": "Oberbayern",
+"address": {"street": "Strandbadstr. 2","zipcode": "82319","city": "Starnberg","geoCoords": {"lat": 48.0003138613059,"lng": 11.3537354141407}},
+"generalContact":
+{
+"telephone": "(08151) 148-0"
+,"web": "https://www.lk-starnberg.de"
+}
+}
+,
+{
+"id": "58",
+"name": "Stadt Landshut",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonisches Werk Landshut e.V.",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Gabelsbergerstraße 46","zipcode": "84034","city": "Landshut","geoCoords": {"lat": 48.5326712974347,"lng": 12.1420814283192}},
+"generalContact":
+{
+"telephone": "(0871) 609 301"
+,"web": "https://www.diakonie-landshut.de"
+}
+}
+,
+{
+"id": "59",
+"name": "Landkreis Landshut",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonisches Werk Landshut e.V.",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Gabelsbergerstraße 46","zipcode": "84034","city": "Landshut","geoCoords": {"lat": 48.5326712974347,"lng": 12.1420814283192}},
+"generalContact":
+{
+"telephone": "(0871) 609 301"
+,"web": "https://www.diakonie-landshut.de"
+}
+}
+,
+{
+"id": "60",
+"name": "Landkreis Freyung-Grafenau",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des Kreis-Caritasverbandes Freyung-Grafenau e.V.",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Passauer Straße 35","zipcode": "94078","city": "Freyung","geoCoords": {"lat": 48.8059886265546,"lng": 13.5434187110513}},
+"generalContact":
+{
+"telephone": "(08551) 916 300"
+,"web": "https://www.caritas-frg.de"
+}
+}
+,
+{
+"id": "61",
+"name": "Stadt Passau",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritasverband für Stadt und Landkreis Passau e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Nikolastraße 12 b","zipcode": "94032","city": "Passau","geoCoords": {"lat": 48.572193138284,"lng": 13.4598569836152}},
+"generalContact":
+{
+"telephone": "(0851) 5606 140"
+,"web": "https://www.caritas-pa-la.de "
+}
+}
+,
+{
+"id": "62",
+"name": "Landkreis Passau",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritasverband für Stadt und Landkreis Passau e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Nikolastraße 12 b","zipcode": "94032","city": "Passau","geoCoords": {"lat": 48.572193138284,"lng": 13.4598569836152}},
+"generalContact":
+{
+"telephone": "(0851) 5606 140"
+,"web": "https://www.caritas-pa-la.de "
+}
+}
+,
+{
+"id": "63",
+"name": "Stadt Straubing",
+"nameAdditional": "Inolvenzberatungsstelle Christian Hanseder Pareto Concept GmbH",
+"shortDescription": "",
+"district": "Niederbayern",
+"address": {"street": "Geiselhöringer Str. 23","zipcode": "94315","city": "Straubing","geoCoords": {"lat": 48.875121998135,"lng": 12.5518168928102}},
+"generalContact":
+{
+"telephone": "(09421) 510 200"
+,"web": "https://www.pareto-concept.de"
+}
+}
+,
+{
+"id": "64",
+"name": "Stadt Straubing  ",
+"nameAdditional": "Soziale Schuldner- und Insolvenzberatungsstelle Caritasverband SR-Bogen",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Obere Bachstraße 12","zipcode": "94315","city": "Straubing","geoCoords": {"lat": 48.8780521228909,"lng": 12.5684926891699}},
+"generalContact":
+{
+"telephone": "(09421) 99 120"
+,"web": "https://www.caritas-straubing.de"
+}
+}
+,
+{
+"id": "65",
+"name": "Landkreis Straubing-Bogen ",
+"nameAdditional": "Soziale Schuldner- und Insolvenzberatungsstelle Caritasverband SR-Bogen",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Obere Bachstraße 12","zipcode": "94315","city": "Straubing","geoCoords": {"lat": 48.8780521228909,"lng": 12.5684926891699}},
+"generalContact":
+{
+"telephone": "(09421) 99 120"
+,"web": "https://www.caritas-straubing.de"
+}
+}
+,
+{
+"id": "66",
+"name": "Landkreis Dingolfing-Landau",
+"nameAdditional": "Schuldner- und Insolvenzberatung Landratsamt Dingolfing-Landau",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Obere Stadt 1","zipcode": "84130","city": "Dingolfing","geoCoords": {"lat": 48.6277342541143,"lng": 12.495478936471}},
+"generalContact":
+{
+"telephone": "08731/87-459"
+,"web": "https://www.dingolfing-landau.de/service-und-verwaltung/buergerservice/beratungsangebote/schuldnerberatung/"
+}
+}
+,
+{
+"id": "67",
+"name": "Landkreis Deggendorf",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritasverband Deggendorf",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Pferdemarkt 20","zipcode": "94469","city": "Deggendorf","geoCoords": {"lat": 48.830339942415,"lng": 12.9629316978788}},
+"generalContact":
+{
+"telephone": "(0991) 3897 40"
+,"web": "https://www.caritas-deggendorf.de"
+}
+}
+,
+{
+"id": "68",
+"name": "Landkreis Kelheim",
+"nameAdditional": "Schuldner und Insolvenzberatungsstelle Caritasverband Kelheim ",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Pfarrhofgasse 1","zipcode": "93309","city": "Kelheim","geoCoords": {"lat": 48.9189442533322,"lng": 11.8738645814828}},
+"generalContact":
+{
+"telephone": "(09441) 500 729"
+,"web": "https://www.caritas-kelheim.de"
+}
+}
+,
+{
+"id": "69",
+"name": "Landkreis Regen",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritasverband Regen",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Pfleggasse 8","zipcode": "94209","city": "Regen","geoCoords": {"lat": 48.9721733517945,"lng": 13.1229215534404}},
+"generalContact":
+{
+"telephone": "(09921) 94 620"
+,"web": "https://www.caritas-regen.de"
+}
+}
+,
+{
+"id": "70",
+"name": "Landkreis Regen",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritasverband Viechtach",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Dr.-Schellerer-Straße 22 b","zipcode": "94234","city": "Viechtach","geoCoords": {"lat": 49.0761305359464,"lng": 12.8908053069234}},
+"generalContact":
+{
+"telephone": "(09942) 94 880"
+,"web": "https://www.caritas-regensburg.de"
+}
+}
+,
+{
+"id": "71",
+"name": "Landkreis Rottal-Inn",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritasverband Rottal-Inn",
+"shortDescription": "kostenfrei",
+"district": "Niederbayern",
+"address": {"street": "Spitalplatz 1","zipcode": "84347","city": "Pfarrkirchen","geoCoords": {"lat": 48.4313138810808,"lng": 12.9405057574705}},
+"generalContact":
+{
+"telephone": "(08561) 96 070"
+,"web": "https://www.caritas-rottal-inn.de"
+}
+}
+,
+{
+"id": "72",
+"name": "Landkreis Rottal-Inn",
+"nameAdditional": "Insolvenzberatungsstelle Elisabeth v. Wittken-Wagner",
+"shortDescription": "",
+"district": "Niederbayern",
+"address": {"street": "Adalbert-Stifter-Straße 16","zipcode": "84307","city": "Eggenfelden","geoCoords": {"lat": 48.4068981459966,"lng": 12.7652840044506}},
+"generalContact":
+{
+"telephone": "(08721) 913 104"
+}
+}
+,
+{
+"id": "73",
+"name": "Stadt Amberg",
+"nameAdditional": "Schuldner- und Insolvenzberatung AWO Kreisverband Amberg-Sulzbach e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Fleurystrasse 7","zipcode": "92224","city": "Amberg","geoCoords": {"lat": 49.4464087391079,"lng": 11.8461364416895}},
+"generalContact":
+{
+"telephone": "(09621) 960 08 47"
+,"web": "https://www.arbeiterwohlfahrt-amberg.de"
+}
+}
+,
+{
+"id": "74",
+"name": "Stadt Regensburg",
+"nameAdditional": "ADN Schuldnerberatung Beratungsstelle Regensburg ",
+"shortDescription": "",
+"district": "Oberpfalz",
+"address": {"street": "Prinz-Ludwig-Straße 15","zipcode": "93055","city": "Regensburg","geoCoords": {"lat": 49.0161700453609,"lng": 12.1210784325376}},
+"generalContact":
+{
+"telephone": "(0941) 58 65 377 "
+,"web": "https://www.adn-schuldnerberatung.de"
+}
+}
+,
+{
+"id": "75",
+"name": "Stadt und Landkreis Regensburg",
+"nameAdditional": "Schuldner- und Insolvenzberatung  Caritasverband für die Diözese Regensburg e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Bruderwöhrdstraße 3","zipcode": "93055","city": "Regensburg","geoCoords": {"lat": 49.0181537690787,"lng": 12.1126683552169}},
+"generalContact":
+{
+"telephone": "(0941) 50 21-511"
+,"web": "https://www.caritas-regensburg.de "
+}
+}
+,
+{
+"id": "76",
+"name": "Stadt und Landkreis Regensburg",
+"nameAdditional": "Schuldner- und Insolvenzberatung  Diakonisches Werk Regensburg e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Schottenstraße 6","zipcode": "93047","city": "Regensburg","geoCoords": {"lat": 49.0175158525917,"lng": 12.0890555074851}},
+"generalContact":
+{
+"telephone": "(0941) 58 52- 424 "
+,"web": "https://www.dw-regensburg.de"
+}
+}
+,
+{
+"id": "77",
+"name": "Stadt und Landkreis Regensburg",
+"nameAdditional": "Schuldner- und Insolvenzberatung Kontakt Regensburg e.V.  Regensburger Beratungsstelle für Straffällige (RBS)/ Li-Quitt",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Hemauerstraße 6","zipcode": "93047","city": "Regensburg","geoCoords": {"lat": 49.0128383226693,"lng": 12.1055325586349}},
+"generalContact":
+{
+"telephone": "(0941) 56 74 580"
+,"web": "https://www.kontakt-regensburg.de"
+}
+}
+,
+{
+"id": "78",
+"name": "Stadt Weiden i.d.OPf. ",
+"nameAdditional": "Schuldner- u. Insolvenzberatungsstelle Allgemeiner Rettungsverband Oberpfalz",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Parksteiner Straße 15","zipcode": "92637","city": "Weiden i.d.OPf. ","geoCoords": {"lat": 49.6929162321612,"lng": 12.1394944796339}},
+"generalContact":
+{
+"telephone": "(0961) 200 130"
+,"web": "https://www.arv-opf.de"
+}
+}
+,
+{
+"id": "79",
+"name": "Stadt Weiden i.d.OPf. ",
+"nameAdditional": "Schuldner-Hilfe-Weiden ",
+"shortDescription": "",
+"district": "Oberpfalz",
+"address": {"street": "Bahnhofstraße 28","zipcode": "92637","city": "Weiden i.d.OPf. ","geoCoords": {"lat": 49.670390705578,"lng": 12.1552888350561}},
+"generalContact":
+{
+"telephone": "(0961) 47 04 857"
+,"web": "https://www.schuldner-hilfe-weiden.de"
+}
+}
+,
+{
+"id": "80",
+"name": "Landkreis Amberg-Sulzbach",
+"nameAdditional": "Schuldner- und Insolvenzberatung AWO Kreisverband Amberg-Sulzbach e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Fleurystraße 7","zipcode": "92224","city": "Amberg","geoCoords": {"lat": 49.4464087391079,"lng": 11.8461364416895}},
+"generalContact":
+{
+"telephone": "(09621) 960 08 47"
+,"web": "https://www.arbeiterwohlfahrt-amberg.de"
+}
+}
+,
+{
+"id": "81",
+"name": "Landkreis Cham",
+"nameAdditional": "Insolvenzberatungsstelle des Caritasverbandes  für den Landkreis Cham e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Klosterstraße 13","zipcode": "93413","city": "Cham","geoCoords": {"lat": 49.2185954662058,"lng": 12.6631908728052}},
+"generalContact":
+{
+"telephone": "(09971) 84 690"
+,"web": "https://www.caritas-cham.de"
+}
+}
+,
+{
+"id": "82",
+"name": "Landkreis Neumarkt i.d.OPf.",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritas-Kreisstelle Neumarkt i. d. Opf. ",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Friedenstraße 33","zipcode": "92318","city": "Neumarkt i.d.OPf.","geoCoords": {"lat": 49.2779739503749,"lng": 11.47009532433}},
+"generalContact":
+{
+"telephone": "(09181) 511 270"
+,"web": "https://www.caritas-kreisstelle-neumarkt.de"
+}
+}
+,
+{
+"id": "83",
+"name": "Landkreis Neustadt a.d. Waldnaab",
+"nameAdditional": "Schuldner- und Insolvenzberatung  AS Soziale Dienstleistungen e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Zacharias-Frank-Straße 15","zipcode": "92660","city": "Neustadt a.d. Waldnaab","geoCoords": {"lat": 49.7274118708447,"lng": 12.1705722715706}},
+"generalContact":
+{
+"telephone": "(09602) 94 355"
+,"web": "https://www.as-neustadt.de"
+}
+}
+,
+{
+"id": "84",
+"name": "Landkreis Neustadt a.d. Waldnaab",
+"nameAdditional": "Schuldner- u. Insolvenzberatung Allgemeiner Rettungsverband Oberpfalz",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Parksteiner Straße 15","zipcode": "92637","city": "Weiden i.d.OPf. ","geoCoords": {"lat": 49.6929162321612,"lng": 12.1394944796339}},
+"generalContact":
+{
+"telephone": "(0961) 200 130"
+,"web": "https://www.arv-opf.de"
+}
+}
+,
+{
+"id": "85",
+"name": "Landkreis Regensburg",
+"nameAdditional": "Insolvenz- und Schuldner- beratungsstelle Lappersdorf ",
+"shortDescription": "",
+"district": "Oberpfalz",
+"address": {"street": "Herrnbergstraße 71","zipcode": "93138","city": "Lappersdorf","geoCoords": {"lat": 49.0457228757441,"lng": 12.0882452605292}},
+"generalContact":
+{
+"telephone": "0170-7362792"
+,"web": "https://www.insolvenz-schuldnerberatungsstelle.de"
+}
+}
+,
+{
+"id": "86",
+"name": "Landkreis Schwandorf",
+"nameAdditional": "Schuldner- und Insolvenzberatung Arbeiterwohlfahrt Schwandorf e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Ettmannsdorfer Straße 12","zipcode": "92421","city": "Schwandorf","geoCoords": {"lat": 49.3296143948101,"lng": 12.0958655839786}},
+"generalContact":
+{
+"telephone": "(09431) 3238"
+,"web": "https://www.awo-sad.de/schuldnerberatung.html"
+}
+}
+,
+{
+"id": "87",
+"name": "Landkreis Schwandorf",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonisches Werk SAS gGmbH",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Waldschmidtstraße 14","zipcode": "92421","city": "Schwandorf","geoCoords": {"lat": 49.3229553063512,"lng": 12.1176915666438}},
+"generalContact":
+{
+"telephone": "(09431) 88 17 18"
+,"web": "https://www.diakonie-oberpfalz.de"
+}
+}
+,
+{
+"id": "88",
+"name": "Landkreis Tirschenreuth",
+"nameAdditional": "Schuldner- u. Insolvenzberatungsstelle  Allgemeiner Rettungsverband Oberpfalz ",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Bahnhofstraße 49","zipcode": "95643","city": "Tirschenreuth","geoCoords": {"lat": 49.8788405224203,"lng": 12.331316730097}},
+"generalContact":
+{
+"telephone": " (09631) 70 350"
+,"web": "https://www.arv-opf.de"
+}
+}
+,
+{
+"id": "89",
+"name": "Landkreis Tirschenreuth",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritasverband für den Landkreis Tirschenreuth",
+"shortDescription": "kostenfrei",
+"district": "Oberpfalz",
+"address": {"street": "Kirchplatz 6","zipcode": "95643","city": "Tirschenreuth","geoCoords": {"lat": 49.8790916957138,"lng": 12.3364581629935}},
+"generalContact":
+{
+"telephone": "09631/79892-0"
+,"web": "https://www.caritas-tirschenreuth.de"
+}
+}
+,
+{
+"id": "90",
+"name": "Stadt Bamberg",
+"nameAdditional": "Schuldner - und Insolvenzberatungsstelle des Regionalcaritasverbandes  Bamberg-Forchheim e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Geyerswörthstraße 2","zipcode": "96047","city": "Bamberg","geoCoords": {"lat": 49.8901869426481,"lng": 10.8885613968596}},
+"generalContact":
+{
+"telephone": "(0951) 29 95 720"
+,"web": "https://www.caritas-bamberg-forchheim.de"
+}
+}
+,
+{
+"id": "91",
+"name": "Stadt Bamberg ",
+"nameAdditional": "Gesellschaft zur Förderung beruflicher und sozialer Integration (gfi) gemeinnützige GmbH Bamberg-Coburg",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Lichtenhaidestraße 15","zipcode": "96052","city": "Bamberg","geoCoords": {"lat": 49.9046644382179,"lng": 10.8820098917931}},
+"generalContact":
+{
+"telephone": "(0951) 932 24-684"
+,"web": "https://www.die-gfi.de"
+}
+}
+,
+{
+"id": "92",
+"name": "Stadt Bamberg",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonisches Werk Bamberg-Forchheim e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Memmelsdorfer Straße 128","zipcode": "96052","city": "Bamberg","geoCoords": {"lat": 49.9106034566648,"lng": 10.9065149724483}},
+"generalContact":
+{
+"telephone": "(0951) 93 221 232"
+,"web": "https://www.dwbf.de"
+}
+}
+,
+{
+"id": "93",
+"name": "Landkreis Bamberg",
+"nameAdditional": "Gesellschaft zur Förderung beruflicher und sozialer Integration (gfi) gemeinnützige GmbH Bamberg-Coburg",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Lichtenhaidestraße 15","zipcode": "96052","city": "Bamberg","geoCoords": {"lat": 49.9046644382179,"lng": 10.8820098917931}},
+"generalContact":
+{
+"telephone": "(0951) 932 24-684"
+,"web": "https://www.die-gfi.de"
+}
+}
+,
+{
+"id": "94",
+"name": "Landkreis Bamberg",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des Regionalcaritasverbandes Bamberg-Forchheim e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Geyerswörthstraße 2","zipcode": "96047","city": "Bamberg","geoCoords": {"lat": 49.8901869426481,"lng": 10.8885613968596}},
+"generalContact":
+{
+"telephone": "(0951) 29 95 720"
+,"web": "https://www.caritas-bamberg-forchheim.de"
+}
+}
+,
+{
+"id": "95",
+"name": "Landkreis Bamberg",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonisches Werk Bamberg-Forchheim e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Memmelsdorfer Straße 128","zipcode": "96052","city": "Bamberg","geoCoords": {"lat": 49.9106034566648,"lng": 10.9065149724483}},
+"generalContact":
+{
+"telephone": "(0951) 93 221 232"
+,"web": "https://www.dwbf.de"
+}
+}
+,
+{
+"id": "96",
+"name": "Stadt Bayreuth",
+"nameAdditional": "Schuldner - und Insolvenzberatungsstelle des Caritasverbandes  für die Stadt und den Landkreis Bayreuth e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Bürgerreuther Straße 9","zipcode": "95444","city": "Bayreuth","geoCoords": {"lat": 49.9535419978201,"lng": 11.578391441144}},
+"generalContact":
+{
+"telephone": "(0921) 78 90 226"
+,"web": "https://www.caritas-bayreuth.de"
+}
+}
+,
+{
+"id": "97",
+"name": "Landkreis Bayreuth ",
+"nameAdditional": "Schuldner - und Insolvenzberatungsstelle  des Caritasverbandes für die Stadt und den Landkreis Bayreuth e.V ",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Bürgerreuther Straße 9","zipcode": "95444","city": "Bayreuth","geoCoords": {"lat": 49.9535419978201,"lng": 11.578391441144}},
+"generalContact":
+{
+"telephone": "(0921) 78 90 226"
+,"web": "https://www.caritas-bayreuth.de"
+}
+}
+,
+{
+"id": "98",
+"name": "Stadt Coburg",
+"nameAdditional": "Schuldner - und Insolvenzberatungsstelle des Caritasverbandes für die Stadt und den Landkreis Coburg e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Ernst-Faber-Straße 12","zipcode": "96450","city": "Coburg","geoCoords": {"lat": 50.2484551537782,"lng": 10.9668405773118}},
+"generalContact":
+{
+"telephone": "(09561) 81 44 32"
+,"web": "https://www.caritas-coburg.de"
+}
+}
+,
+{
+"id": "99",
+"name": "Stadt Coburg",
+"nameAdditional": "AUSAN",
+"shortDescription": "",
+"district": "Oberfranken",
+"address": {"street": "Lossaustraße 4a","zipcode": "96450","city": "Coburg","geoCoords": {"lat": 50.2632740647433,"lng": 10.9581900909808}},
+"generalContact":
+{
+"telephone": "(09561) 799 7 630"
+,"web": "https://www.ausan.de"
+}
+}
+,
+{
+"id": "100",
+"name": "Landkreis Coburg ",
+"nameAdditional": "Schuldner - und Insolvenzberatungsstelle des Caritasverbandes für die Stadt und den Landkreis Coburg e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Ernst-Faber-Straße 12","zipcode": "96450","city": "Coburg","geoCoords": {"lat": 50.2484551537782,"lng": 10.9668405773118}},
+"generalContact":
+{
+"telephone": "(09561) 81 44 32"
+,"web": "https://www.caritas-coburg.de"
+}
+}
+,
+{
+"id": "101",
+"name": "Landkreis Forchheim",
+"nameAdditional": "Schuldner - und Insolvenzberatungsstelle des Regionalverbandes Bamberg-Forchheim e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Haidfeldstr. 10","zipcode": "91301","city": "Forchheim","geoCoords": {"lat": 49.7224283372828,"lng": 11.0656354189534}},
+"generalContact":
+{
+"telephone": "(09191) 16 36 723"
+,"web": "https://www-caritas-bamberg-forchheim.de"
+}
+}
+,
+{
+"id": "102",
+"name": "Landkreis Forchheim",
+"nameAdditional": "Gesellschaft zur Förderung beruflicher und sozialer Integration (gfi) gemeinnützige GmbH",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Bayreuther Straße 6","zipcode": "91301","city": "Forchheim ","geoCoords": {"lat": 49.7156310849823,"lng": 11.0833730036393}},
+"generalContact":
+{
+"telephone": "(09191) 3205-0"
+,"web": "https://www.die-gfi.de"
+}
+}
+,
+{
+"id": "103",
+"name": "Landkreis Kronach ",
+"nameAdditional": "Schuldner - und Insolvenzberatungsstelle des Caritasverbandes für die Stadt und den Landkreis Coburg e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Adolf-Kolping-Straße 18","zipcode": "96317","city": "Kronach","geoCoords": {"lat": 50.2412080555223,"lng": 11.3220452656969}},
+"generalContact":
+{
+"telephone": "(09561) 81 44 32"
+,"web": "https://www.caritas-coburg.de"
+}
+}
+,
+{
+"id": "104",
+"name": "Landkreis Kulmbach",
+"nameAdditional": "Schuldner - und Insolvenzberatungsstelle des Caritasverbandes  für die Stadt und den Landkreis Bayreuth e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Bauergasse 3","zipcode": "95326","city": "Kulmbach","geoCoords": {"lat": 50.1059016991258,"lng": 11.4585761428532}},
+"generalContact":
+{
+"telephone": "(09221) 95 740"
+,"web": "https://www.caritas-kulmbach.de"
+}
+}
+,
+{
+"id": "105",
+"name": "Landkreis Lichtenfels ",
+"nameAdditional": "Schuldner - und Insolvenzberatungsstelle des Caritasverbandes  für die Stadt und den Landkreis Coburg e.V.",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Schlossberg 2","zipcode": "96215","city": "Lichtenfels","geoCoords": {"lat": 50.1435069389459,"lng": 11.0634434728554}},
+"generalContact":
+{
+"telephone": "(09561) 814 432"
+,"web": "https://www.caritas-coburg.de"
+}
+}
+,
+{
+"id": "106",
+"name": "Stadt Hof",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonie Hochfranken - Erwachsenenhilfe gGmbH",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Sophienstraße 18a","zipcode": "95028","city": "Hof","geoCoords": {"lat": 50.3120459499769,"lng": 11.9165003998205}},
+"generalContact":
+{
+"telephone": "(09281) 837 560"
+,"web": "https://www.diakonie-hochfranken.de"
+}
+}
+,
+{
+"id": "107",
+"name": "Landkreis Hof",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonie Hochfranken - Erwachsenenhilfe gGmbH",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Sophienstraße 18a","zipcode": "95028","city": "Hof","geoCoords": {"lat": 50.3120459499769,"lng": 11.9165003998205}},
+"generalContact":
+{
+"telephone": "(09281) 837 560"
+,"web": "https://www.diakonie-hochfranken.de"
+}
+}
+,
+{
+"id": "108",
+"name": "Landkreis Wunsiedel i.F.",
+"nameAdditional": "Schuldner- und Insolvenzberatung Bayerisches Rotes Kreuz Kreisverband Wunsiedel i.F. ",
+"shortDescription": "kostenfrei",
+"district": "Oberfranken",
+"address": {"street": "Industrieallee 2","zipcode": "95615","city": "Marktredwitz","geoCoords": {"lat": 50.0270932835674,"lng": 12.112324193359}},
+"generalContact":
+{
+"telephone": "(09231) 96 26 36"
+,"web": "https://www.kvwunsiedel.brk.de"
+}
+}
+,
+{
+"id": "109",
+"name": "Stadt Ansbach",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des AWO Kreisverbandes Mittelfranken-Süd e.V",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Jüdstr. 1","zipcode": "91522","city": "Ansbach","geoCoords": {"lat": 49.3045126741729,"lng": 10.5723332219657}},
+"generalContact":
+{
+"telephone": "(0981) 969 8814"
+,"web": "https://www.awo-mfrs.de/beratung-begleitung/schuldnerberatung#"
+}
+}
+,
+{
+"id": "110",
+"name": "Stadt Erlangen",
+"nameAdditional": "Schulden- und Insolvenzberatung des  Caritasverbandes für die Stadt Erlangen und  den Landkreis Erlangen-Höchstadt/Aisch e.V.",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Mozartstraße 29","zipcode": "91052","city": "Erlangen","geoCoords": {"lat": 49.591246470809,"lng": 11.0153779154643}},
+"generalContact":
+{
+"telephone": "(09131) 88 560"
+,"web": "https://www.caritas-erlangen.de"
+}
+}
+,
+{
+"id": "111",
+"name": "Stadt Fürth",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonie Fürth",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Königswarterstraße 56-60","zipcode": "90762","city": "Fürth","geoCoords": {"lat": 49.4699764251709,"lng": 10.9964363649487}},
+"generalContact":
+{
+"telephone": "(0911) 74 93 318"
+,"web": "https://www.diakonie-fuerth.de"
+}
+}
+,
+{
+"id": "112",
+"name": "Stadt Nürnberg",
+"nameAdditional": "Schuldner- und Insolvenzberatung SKA-Nürnberg ",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Untere Krämersgasse 3","zipcode": "90403","city": "Nürnberg","geoCoords": {"lat": 49.4560295899089,"lng": 11.0765825435721}},
+"generalContact":
+{
+"telephone": "(0911) 244 630"
+,"web": "https://www.iska-nuernberg.de"
+}
+}
+,
+{
+"id": "113",
+"name": "Stadt Nürnberg",
+"nameAdditional": "zib - Zentrum Insolvenzberatung gGmbH",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Spitalgasse 3","zipcode": "90403","city": "Nürnberg","geoCoords": {"lat": 49.4533188014315,"lng": 11.0782126859734}},
+"generalContact":
+{
+"telephone": "(0911) 21 655 990"
+,"web": "https://www.zib-insolvenzberatung.de"
+}
+}
+,
+{
+"id": "114",
+"name": "Stadt Nürnberg",
+"nameAdditional": "Blank-Insolve Insolvenzberatung",
+"shortDescription": "",
+"district": "Mittelfranken",
+"address": {"street": "Am Plärrer 4","zipcode": "90429","city": "Nürnberg","geoCoords": {"lat": 49.4486986808691,"lng": 11.0656010364424}},
+"generalContact":
+{
+"telephone": "(0911) 21 10 521"
+,"web": "https://www.blank-insolve.de"
+}
+}
+,
+{
+"id": "115",
+"name": "Stadt Schwabach",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des Caritasverbandes für die Diözese Eichstätt e.V.",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Penzendorfer Straße 20","zipcode": "91126","city": "Schwabach","geoCoords": {"lat": 49.3287035124376,"lng": 11.0401039849967}},
+"generalContact":
+{
+"telephone": "(09122) 879341"
+,"web": "http://www.caritas-kreisstelle-roth.de/"
+}
+}
+,
+{
+"id": "116",
+"name": "Stadt Schwabach",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des  AWO Kreisverbandes Mittelfranken-Süd e.V.",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Nördliche Ringstraße 11a","zipcode": "91126","city": "Schwabach","geoCoords": {"lat": 49.3310680263676,"lng": 11.0209595924243}},
+"generalContact":
+{
+"telephone": "(09122) 93 41 132"
+,"web": "https://www.awo-mfrs.de"
+}
+}
+,
+{
+"id": "117",
+"name": "Landkreis Ansbach",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle - Diakonisches Werk Südfranken e.V.",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Schulhausstraße 4","zipcode": "91781","city": "Weißenburg","geoCoords": {"lat": 49.0327739505906,"lng": 10.9712766801109}},
+"generalContact":
+{
+"telephone": "(09151) 8600-300"
+,"web": "https://www.diakonie-sf.de"
+}
+}
+,
+{
+"id": "118",
+"name": "Landkreis Ansbach",
+"nameAdditional": "Schuldner- und -Insolvenzberatungsstelle des  AWO Kreisverbandes Mittelfranken-Süd e.V.",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Jüdtstr. 1","zipcode": "91522","city": "Ansbach","geoCoords": {"lat": 49.3088334961246,"lng": 10.5746996821687}},
+"generalContact":
+{
+"telephone": "(0981) 96 98 814"
+,"web": "https://www.awo-mfrs.de"
+}
+}
+,
+{
+"id": "119",
+"name": "Landkreis Ansbach",
+"nameAdditional": "SBI - Schuldnerbetreuung Ingolstadt e.V.",
+"shortDescription": "",
+"district": "Mittelfranken",
+"address": {"street": "Egerlandstraße 25","zipcode": "91550","city": "Dinkelsbühl","geoCoords": {"lat": 49.0618349891156,"lng": 10.3225091798231}},
+"generalContact":
+{
+"telephone": " (0841) 88 19 79 71"
+,"web": "https://www.schuldnerbetreuung-ingolstadt.de"
+}
+}
+,
+{
+"id": "120",
+"name": "Landkreis Erlangen-Höchstadt",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des  Caritasverbands für die Stadt Erlangen und den Landkreis Erlangen-Höchstadt/Aisch e.V.",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Mozartstraße 29","zipcode": "91052","city": "Erlangen","geoCoords": {"lat": 49.591246470809,"lng": 11.0153779154643}},
+"generalContact":
+{
+"telephone": "(09131) 88 560"
+,"web": "https://www.caritas-erlangen.de"
+}
+}
+,
+{
+"id": "121",
+"name": "Landkreis Fürth",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonie Fürth",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Königswarterstraße 56-60","zipcode": "90762","city": "Fürth","geoCoords": {"lat": 49.4699764251709,"lng": 10.9964363649487}},
+"generalContact":
+{
+"telephone": "(0911) 74 93 318"
+,"web": "https://www.diakonie-fuerth.de"
+}
+}
+,
+{
+"id": "122",
+"name": "Landkreis Neustadt/Aisch - Bad Windsheim",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des  Diakonischen Werks der Evang.-Luth. Dekanats- bezirke Bad Windsheim, Markt Einersheim,  Neustadt a.d. Aisch und Uffenheim e.V.",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Kirchplatz 5","zipcode": "91413","city": "Neustadt a.d. Aisch","geoCoords": {"lat": 49.5809157611126,"lng": 10.6073039722844}},
+"generalContact":
+{
+"telephone": "(09161) 899 515"
+,"web": "https://www.diakonie-neustadt-aisch.de"
+}
+}
+,
+{
+"id": "123",
+"name": "Landkreis Nürnberger Land",
+"nameAdditional": "ISKA-Nürnberg Schuldner- und Insolvenzberatung",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Untere Krämersgasse 3","zipcode": "90403","city": "Nürnberg","geoCoords": {"lat": 49.4560295899089,"lng": 11.0765825435721}},
+"generalContact":
+{
+"telephone": "(0911) 244 630"
+,"web": "https://www.iska-nuernberg.de"
+}
+}
+,
+{
+"id": "124",
+"name": "Landkreis Roth",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle des  AWO Kreisverbands Mittelfranken-Süd e.V.",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Drahtzieherstraße 6","zipcode": "91154","city": "Roth","geoCoords": {"lat": 49.2480581416748,"lng": 11.1214022850618}},
+"generalContact":
+{
+"telephone": "(09171) 966 430"
+,"web": "https://www.awo-mfrs.de"
+}
+}
+,
+{
+"id": "125",
+"name": "Landkreis Roth",
+"nameAdditional": "Schuldner- und Insolvenzberatung der Caritas - Kreisstelle Roth",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Hauptstraße 42","zipcode": "91154","city": "Roth","geoCoords": {"lat": 49.2156931618229,"lng": 11.1446368368343}},
+"generalContact":
+{
+"telephone": "(09171) 84 080"
+,"web": "https://www.caritas-eichstätt.de"
+}
+}
+,
+{
+"id": "126",
+"name": "Landkreis Weißenburg-Gunzenhausen",
+"nameAdditional": "Schuldner- und Insolvenzberatung  des Caritasverbands für die Diözese Eichstätt e.V.",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Seilergäßchen 2","zipcode": "91781","city": "Weißenburg","geoCoords": {"lat": 49.0296467389363,"lng": 10.97692397029}},
+"generalContact":
+{
+"telephone": "09141 8733930"
+,"web": "https://www.caritas-eichstätt.de"
+}
+}
+,
+{
+"id": "127",
+"name": "Landkreis Weißenburg-Gunzenhausen",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonisches Werk Südfranken e.V.",
+"shortDescription": "kostenfrei",
+"district": "Mittelfranken",
+"address": {"street": "Schulhausstraße 4","zipcode": "91781","city": "Weißenburg","geoCoords": {"lat": 49.0327739505906,"lng": 10.9712766801109}},
+"generalContact":
+{
+"telephone": "(09141) 8600-300"
+,"web": "https://www.diakonie-sf.de"
+}
+}
+,
+{
+"id": "128",
+"name": "Landkreis Kitzingen",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonisches Werk Kitzingen e. V.",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Mühlbergstraße 1","zipcode": "97318","city": "Kitzingen","geoCoords": {"lat": 49.7303456170597,"lng": 10.1642494813836}},
+"generalContact":
+{
+"telephone": "(09321) 13 38 40"
+,"web": "https://www.diakonie-kitzingen.de"
+}
+}
+,
+{
+"id": "129",
+"name": " Landkreis Haßberge",
+"nameAdditional": "Schulden- und Insolvenzberatung Caritasverband  für den Landkreis Haßberge e. V. ",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Obere Vorstadt 19","zipcode": "97437","city": "Haßfurt","geoCoords": {"lat": 50.0316501455382,"lng": 10.5111879995093}},
+"generalContact":
+{
+"telephone": "(09521) 691-0"
+,"web": "https://www.caritas-hassberge.de"
+}
+}
+,
+{
+"id": "130",
+"name": "Landkreis Bad Kissingen",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Landratsamt Bad Kissingen",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Obere Marktstr. 6","zipcode": "97688","city": "Bad Kissingen","geoCoords": {"lat": 50.2002033469916,"lng": 10.0766475112131}},
+"generalContact":
+{
+"telephone": "(09 71) 8 01 20 20"
+,"web": "https://www.landkreis-badkissingen.de"
+}
+}
+,
+{
+"id": "131",
+"name": "Landkreis Main-Spessart",
+"nameAdditional": "Schuldner- und Insolvenzberatung Landratsamt Main-Spessart",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Marktplatz 8","zipcode": "97753","city": "Karlstadt","geoCoords": {"lat": 49.9614601584343,"lng": 9.7646823332804}},
+"generalContact":
+{
+"telephone": "(09353) 793-0"
+,"web": "https://www.main-spessart.de"
+}
+}
+,
+{
+"id": "132",
+"name": "Landkreis Aschaffenburg ",
+"nameAdditional": "Schuldner- u. Insolvenzberatung Diakonisches Werk Bayerischer Untermain gGmbH",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Heinsestraße 2-4","zipcode": "63739","city": "Aschaffenburg","geoCoords": {"lat": 49.9773170253192,"lng": 9.14876690989668}},
+"generalContact":
+{
+"telephone": "(06021) 920 64 10"
+,"web": "https://www.diakonie-aschaffenburg.de"
+}
+}
+,
+{
+"id": "133",
+"name": "Stadt Würzburg",
+"nameAdditional": "Schuldner- und Insolvenzberatung für Stadt und Landkreis Würzburg Christophorus-Gesellschaft",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Neubaustraße 40","zipcode": "97070","city": "Würzburg","geoCoords": {"lat": 49.7902321396396,"lng": 9.93205301463604}},
+"generalContact":
+{
+"telephone": "(0931) 322 41 30"
+,"web": "https://www.christophorus-wuerzburg.de/schuldnerberatung"
+}
+}
+,
+{
+"id": "134",
+"name": "Stadt Würzburg",
+"nameAdditional": "ADN Schuldnerberatung    Würzburg",
+"shortDescription": "",
+"district": "Unterfranken",
+"address": {"street": "Marktgasse 9","zipcode": "97070","city": "Würzburg","geoCoords": {"lat": 49.7950118986013,"lng": 9.92827519013605}},
+"generalContact":
+{
+"telephone": "(09 31) 304 46 68"
+,"web": "https://www.adn-sb.de"
+}
+}
+,
+{
+"id": "135",
+"name": "Landkreis Würzburg",
+"nameAdditional": "Schuldner- und Insolvenzberatung für Stadt und Landkreis Würzburg  Christophorus-Gesellschaft   ",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Neubaustraße 40","zipcode": "97070","city": "Würzburg","geoCoords": {"lat": 49.7902321396396,"lng": 9.93205301463604}},
+"generalContact":
+{
+"telephone": "(0931) 322 41 30"
+,"web": "https://www.christophorus-wuerzburg.de/schuldnerberatung"
+}
+}
+,
+{
+"id": "136",
+"name": "Landkreis Rhön-Grabfeld",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Diakonischen Werkes des Evangelisch-Lutherischen Dekanatsbezirkes Bad Neustadt e.V.",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Marktplatz 11","zipcode": "97616","city": "Bad Neustadt a.d.Saale","geoCoords": {"lat": 50.3229246544652,"lng": 10.2160611888394}},
+"generalContact":
+{
+"telephone": "(09771) 630 97 0"
+,"web": "https://www.diakonie-nes.de/schuldnerberatung"
+}
+}
+,
+{
+"id": "137",
+"name": "Stadt Schweinfurt",
+"nameAdditional": "Schuldner- und Insolvenzberatung Kolping-Bildungszentrum Schweinfurt GmbH ",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Fischerrain 2","zipcode": "97421","city": "Schweinfurt","geoCoords": {"lat": 50.0424820161425,"lng": 10.2329822815955}},
+"generalContact":
+{
+"telephone": "(09721) 738959-0"
+,"web": "https://www.kolping-bildung-schweinfurt.de"
+}
+}
+,
+{
+"id": "138",
+"name": "Landkreis Schweinfurt",
+"nameAdditional": "Schuldner- und Insolvenzberatung Kolping-Bildungszentrum Schweinfurt GmbH ",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Fischerrain 2","zipcode": "97421","city": "Schweinfurt","geoCoords": {"lat": 50.0424820161425,"lng": 10.2329822815955}},
+"generalContact":
+{
+"telephone": "(09721) 738959-0"
+,"web": "https://www.kolping-bildung-schweinfurt.de"
+}
+}
+,
+{
+"id": "139",
+"name": "Stadt Aschaffenburg",
+"nameAdditional": "Schuldner- und Insolvenzberatung Amt für soziale Leistungen ",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Dalbergstraße 15","zipcode": "63739","city": "Aschaffenburg","geoCoords": {"lat": 49.9730906076729,"lng": 9.14470166433603}},
+"generalContact":
+{
+"telephone": "(06021) 330 13 43"
+,"web": "https://www.aschaffenburg.de/Buerger-in-Aschaffenburg/Gesundheit-und-Soziales/Finanzielle-Hilfen-und-Notlagen/Schuldnerberatung/"
+}
+}
+,
+{
+"id": "140",
+"name": "Landkreis Miltenberg",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritasverband für den Landkreis Miltenberg e. V. ",
+"shortDescription": "kostenfrei",
+"district": "Unterfranken",
+"address": {"street": "Hauptstraße 41 a","zipcode": "63927","city": "Bürgstadt","geoCoords": {"lat": 49.7135123778065,"lng": 9.26955376123633}},
+"generalContact":
+{
+"telephone": "(09371) 97 89 57"
+,"web": "https://caritas-mil.de/beratung-unterstuetzung/#schuldner_insolvenzberatung"
+}
+}
+,
+{
+"id": "141",
+"name": "Stadt Augsburg",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritasverband für die Stadt und  den Landkreis Augsburg e. V.",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Depotstraße 5","zipcode": "86199","city": "Augsburg","geoCoords": {"lat": 48.3506698712573,"lng": 10.8798934093144}},
+"generalContact":
+{
+"telephone": "(0821) 570480"
+,"web": "https://www.caritas-augsburg.de"
+}
+}
+,
+{
+"id": "142",
+"name": "Stadt Augsburg",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Insolvenzberatungs-Center",
+"shortDescription": "",
+"district": "Schwaben",
+"address": {"street": "Otto-Lindemeyer-Straße 28","zipcode": "86153","city": "Augsburg","geoCoords": {"lat": 48.3645165342507,"lng": 10.9079050136327}},
+"generalContact":
+{
+"telephone": "(0821) 999 790 90"
+,"web": "https://www.insolvenzberatungs-center.de/standorte/schuldnerberatung-augsburg/"
+}
+}
+,
+{
+"id": "143",
+"name": "Stadt Kaufbeuren",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritasverband Kaufbeuren e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Alleeweg 8","zipcode": "87600","city": "Kaufbeuren","geoCoords": {"lat": 47.8820302925768,"lng": 10.6201042203425}},
+"generalContact":
+{
+"telephone": "(08341) 909 240"
+,"web": "https://www.caritas-kf-oal.de"
+}
+}
+,
+{
+"id": "144",
+"name": "Stadt Kempten",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonie Allgäu e. V.",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Großer Kornhausplatz 3","zipcode": "87439","city": "Kempten","geoCoords": {"lat": 47.7289620749888,"lng": 10.3097917457022}},
+"generalContact":
+{
+"telephone": "(0831) 540 59 331"
+,"web": "https://www.diakonie-allgaeu.de"
+}
+}
+,
+{
+"id": "145",
+"name": "Landkreis Aichach-Friedberg",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritasverband für den Landkreis Aichach-Friedberg e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Bahnhofstraße 28","zipcode": "86551","city": "Aichach","geoCoords": {"lat": 48.4609957365319,"lng": 11.1251783743501}},
+"generalContact":
+{
+"telephone": ["(08251) 93 465 - 15","(08251) 93 465 - 14"]
+,"web": "https://www.caritas-aichach-friedberg.de"
+}
+}
+,
+{
+"id": "146",
+"name": "Landkreis Aichach-Friedberg",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritasverband für den Landkreis Aichach-Friedberg e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Herman-Löns-Straße 6","zipcode": "86316","city": "Friedberg","geoCoords": {"lat": 48.357570595108,"lng": 10.9873056644574}},
+"generalContact":
+{
+"telephone": "(0821) 2170240"
+,"web": "https://www.caritas-aichach-friedberg.de"
+}
+}
+,
+{
+"id": "147",
+"name": "Landkreis Augsburg",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonisches Werkes Augsburg e. V.",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Schaezlerstraße 15","zipcode": "86150","city": "Augsburg","geoCoords": {"lat": 48.3667244761587,"lng": 10.892818980321}},
+"generalContact":
+{
+"telephone": "(0821) 450193250 "
+,"web": "https://www.diakonie-augsburg.de"
+}
+}
+,
+{
+"id": "148",
+"name": "Landkreis Augsburg",
+"nameAdditional": "Schuldnerhilfe Libertas e.V. ",
+"shortDescription": "",
+"district": "Schwaben",
+"address": {"street": "Marktplatz 3b","zipcode": "86343","city": "Königsbrunn","geoCoords": {"lat": 48.2695580538954,"lng": 10.8904853324873}},
+"generalContact":
+{
+"telephone": "(08231) 95 86 008"
+,"web": "https://www.libertas.de"
+}
+}
+,
+{
+"id": "149",
+"name": "Landkreis Dillingen a.d. Donau",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritasverband für den Landkreis Dillingen a.d. Donau e.V.",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Am Reitweg 2","zipcode": "89407","city": "Dillingen a. d. Donau","geoCoords": {"lat": 48.57793295908,"lng": 10.5013492141893}},
+"generalContact":
+{
+"telephone": "(09071) 70579 - 24"
+,"web": "https://www.caritas-dillingen.de"
+}
+}
+,
+{
+"id": "150",
+"name": "Landkreis Donau-Ries",
+"nameAdditional": "Schuldner- und Insolvenzberatung Landratsamt Donau-Ries ",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Pflegstraße 2","zipcode": "86609","city": "Donauwörth","geoCoords": {"lat": 48.7208944768645,"lng": 10.7771165762097}},
+"generalContact":
+{
+"telephone": "(0906) 74 3603"
+,"web": "https://www.lra-donau-ries.de"
+}
+}
+,
+{
+"id": "151",
+"name": "Landkreis Donau-Ries",
+"nameAdditional": "Schuldnerberatungsstelle - Außenstelle Nördlingen Landratsamt Donau-Ries ",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Bürgermeister-Reiger-Straße 5","zipcode": "86720","city": "Nördlingen","geoCoords": {"lat": 48.8504013349302,"lng": 10.4954390320927}},
+"generalContact":
+{
+"telephone": "(0906) 746031"
+,"web": "https://www.lra-donau-ries.de"
+}
+}
+,
+{
+"id": "152",
+"name": "Landkreis Donau-Ries",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Caritasverband für den Landkreis Donau-Ries e.V",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Reichsstraße 54","zipcode": "86609","city": "Donauwörth","geoCoords": {"lat": 48.7188356928527,"lng": 10.7785088103265}},
+"generalContact":
+{
+"telephone": "(0906) 70 92 070"
+,"web": "https://www.caritas-donau-ries.de"
+}
+}
+,
+{
+"id": "153",
+"name": "Landkreis Donau-Ries",
+"nameAdditional": "Insolvenzberatungsstelle Herr Dr. Friedrich Bauer",
+"shortDescription": "",
+"district": "Schwaben",
+"address": {"street": "Am Straußenhof 2","zipcode": "86745","city": "Hohenaltheim","geoCoords": {"lat": 48.7831120799177,"lng": 10.5360480741058}},
+"generalContact":
+{
+"telephone": "(09088) 887"
+}
+}
+,
+{
+"id": "154",
+"name": "Landkreis Donau-Ries",
+"nameAdditional": "Insolvenzberatungsstelle Treuhand Ploetz Herrn Martin Sauset",
+"shortDescription": "",
+"district": "Schwaben",
+"address": {"street": "Salvatorgäßchen 3","zipcode": "86720","city": "Nördlingen","geoCoords": {"lat": 48.8482348933868,"lng": 10.488627933262}},
+"generalContact":
+{
+"telephone": "(09081) 805 213"
+,"web": "https://www.treuhand-ploetz.de"
+}
+}
+,
+{
+"id": "155",
+"name": "Landkreis Donau-Ries",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle SKM Donau-Ries e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Johannes-Traber-Straße 7","zipcode": "86609","city": "Donauwörth","geoCoords": {"lat": 48.7173931858543,"lng": 10.7869495048528}},
+"generalContact":
+{
+"telephone": "(0906) 29 99 49 20"
+,"web": "https://www.skm-donau-ries.de"
+}
+}
+,
+{
+"id": "156",
+"name": "Landkreis Günzburg",
+"nameAdditional": "Schuldner- und Insolvenzberatungsstelle Landratsamt Günzburg ",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "An der Kapuzinermauer 1","zipcode": "89312","city": "Günzburg","geoCoords": {"lat": 48.4523507834733,"lng": 10.2796523585631}},
+"generalContact":
+{
+"telephone": "(08221) 950"
+,"web": "https://www.landkreis-guenzburg.de"
+}
+}
+,
+{
+"id": "157",
+"name": "Landkreis Günzburg",
+"nameAdditional": "Schuldner- und Insolvenzberatung (Nebenstelle) Landratsamt Günzburg",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Robert-Steiger-Straße 5","zipcode": "86381","city": "Krumbach","geoCoords": {"lat": 48.249344676733,"lng": 10.3653998393565}},
+"generalContact":
+{
+"telephone": "(08282) 88 940"
+,"web": "https://www.landkreis-guenzburg.de"
+}
+}
+,
+{
+"id": "158",
+"name": "Stadt Memmingen",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritasverband Memmingen-Unterallgäu e.V.",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Marktplatz 15","zipcode": "87700","city": "Memmingen","geoCoords": {"lat": 47.9867732798106,"lng": 10.1813015552437}},
+"generalContact":
+{
+"telephone": "(08331) 995 739 68"
+,"web": "https://www.caritas-unterallgaeu.de"
+}
+}
+,
+{
+"id": "159",
+"name": "Landkreis Neu-Ulm",
+"nameAdditional": "Schuldner- und Insolvenzberatung Landratsamt Neu-Ulm ",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Kantstraße 8","zipcode": "89231","city": "Neu-Ulm","geoCoords": {"lat": 48.3987717456999,"lng": 10.0120458866615}},
+"generalContact":
+{
+"telephone": ["(0731) 70 40 52530","(0731) 7040 52540"]
+,"web": "https://www.landkreis.neu-ulm.de"
+}
+}
+,
+{
+"id": "160",
+"name": "Landkreis Neu-Ulm",
+"nameAdditional": "Schuldner- und Insolvenzberatung Frau Natalie Somik, LL.M.",
+"shortDescription": "",
+"district": "Schwaben",
+"address": {"street": "Leipheimer Str. 26","zipcode": "89233","city": "Neu-Ulm","geoCoords": {"lat": 48.405533605489,"lng": 10.0398360462587}},
+"generalContact":
+{
+"telephone": "(0731)79087515"
+,"web": "https://www.jurcenter-somik.de/startseite-de/"
+}
+}
+,
+{
+"id": "161",
+"name": "Landkreis Oberallgäu",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritasverband Kempten-Oberallgäu e.V. Caritaszentrum Sonthofen",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Martin-Luther-Straße 10 b","zipcode": "87527","city": "Sonthofen","geoCoords": {"lat": 47.515997602735,"lng": 10.2775943271148}},
+"generalContact":
+{
+"telephone": "(08321) 66 01 47"
+,"web": "https://www.caritas-allgaeu.de"
+}
+}
+,
+{
+"id": "162",
+"name": "Landkreis Oberallgäu",
+"nameAdditional": "Schuldnerberatungsstelle für den nördlichen Landkreis  Landratsamt Oberallgäu ",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Oberallgäuer Platz","zipcode": "87527","city": "Sonthofen","geoCoords": {"lat": 47.514866214463,"lng": 10.2817337387723}},
+"generalContact":
+{
+"telephone": "(08321) 612 273"
+,"web": "https://www.oberallgaeu.org"
+}
+}
+,
+{
+"id": "163",
+"name": "Landkreis Ostallgäu",
+"nameAdditional": "Schuldner- und Insolvenzberatung Ostallgäu  Diakonie München und Oberbayern gGmbH",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Marktplatz 4","zipcode": "87616","city": "Marktoberdorf","geoCoords": {"lat": 47.7786908017627,"lng": 10.6194910297047}},
+"generalContact":
+{
+"telephone": "(08342) 23 00"
+,"web": "https://www.herzogsägmühle.de"
+}
+}
+,
+{
+"id": "164",
+"name": "Landkreis Unterallgäu",
+"nameAdditional": "Schuldner- und Insolvenzberatung Caritasverband Memmingen-Unterallgäu e.V. ",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Fuggerstraße 2","zipcode": "87719","city": "Mindelheim","geoCoords": {"lat": 48.0451828318005,"lng": 10.4866086313065}},
+"generalContact":
+{
+"telephone": "(08261) 708 84 44 "
+,"web": "https://www.caritasverband-unterallgaeu.de"
+}
+}
+,
+{
+"id": "165",
+"name": "Landkreis Lindau",
+"nameAdditional": "Schuldner- und Insolvenzberatung Diakonie Allgäu e.V.",
+"shortDescription": "kostenfrei",
+"district": "Schwaben",
+"address": {"street": "Maximilianstraße 20","zipcode": "88131","city": "Lindau","geoCoords": {"lat": 47.5462227299407,"lng": 9.68325368123151}},
+"generalContact":
+{
+"telephone": "(08382) 504 26 20"
+,"web": "https://www.diakonie-allgaeu.de"
+}
+}
+]}

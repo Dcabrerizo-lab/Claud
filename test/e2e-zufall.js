@@ -3,6 +3,7 @@
 // nach jedem Schritt: keine Skriptfehler, nichts Kaputtes auf dem Bildschirm (NaN, undefined, {platzhalter}), kein seitliches
 // Scrollen, in der einfachen Version immer eine Frage oder ein Ergebnis, in der ausführlichen Version Karten oder Startanleitung.
 // Aufruf: node test/e2e-zufall.js [Schritte, Standard 1200] (BROWSER=firefox|webkit für andere Browser; ZUFALL_SEED für einen anderen Ablauf)
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const pw = require('playwright');
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
@@ -15,7 +16,7 @@ const SCHRITTE = Math.ceil(GESAMT / SHARD.anzahl);
 const APP = 'file://' + path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html');
 const START = (Number(process.env.ZUFALL_SEED) || 20261114) + (SHARD.teil - 1) * 1000003;
 let seed = START;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const WERTE = ['0', '1', '450', '603', '604', '1200', '1.234,56', '2,050.50', '99999', '', '  ', 'abc', '-50', '−50', '12.5.2026', '1e9', '780 €', '3500', '600,5'];
 // Nicht anklicken: Druck, Teilen, Kopieren, Dateiauswahl, Dokument-Scan, externe Links

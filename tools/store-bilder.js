@@ -39,8 +39,8 @@ const VERLAUF = 'linear-gradient(160deg,#13806e,#0a4f44)';
   globalThis.__p = p;
   await p.goto(APP); await p.click('#firstOk').catch(() => {});
   await roh('1-start', async () => { await start(); await zu('#goLeistungen', 120); }); // Begrüßung, großer Knopf und die Kacheln mit Text
-  // Leistungs-Check: erst die Wahl des Wegs (neu in 1.9), für die übrigen Bilder „Alles auf einer Seite“
-  await p.click('#goLeistungen'); await roh('9-weg', oben); await p.click('#sfWahlAlles');
+  // Leistungs-Check: „Los geht's“ startet gleich Frage 1; für die übrigen Bilder „Alles auf einer Seite“ (Schalter in Einstellungen)
+  await p.click('#goLeistungen'); await roh('9-weg', oben); await p.evaluate(() => document.getElementById('sfAllesBtn').click());
   // Brief prüfen: Musterbescheid nachrechnen (Beispiel), dann zwei Fristen merken (Unterlagen nachreichen, Widerspruch gegen Bescheid)
   await start(); await p.click('#goBriefe');
   await roh('4-bescheid', async () => {

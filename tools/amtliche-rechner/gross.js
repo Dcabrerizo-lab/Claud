@@ -2,10 +2,11 @@
 // Aufruf: node tools/amtliche-rechner/gross.js <wohngeld|kiz> <Anzahl gesamt> <Teil> <Teile> <Ausgabedatei>
 // Erzeugt die Fälle immer gleich (fester Startwert), fragt nur jeden <Teile>-ten ab Fall <Teil> ab und schreibt
 // [{ f, amtlich }] in die Ausgabedatei. Ausgewertet wird danach mit tools/amtliche-rechner/gross-auswerten.js.
+const { lcg } = require('../../test/zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const fs = require('fs');
 const [art, NS, TS, TT, OUT] = process.argv.slice(2);
 const N = Number(NS) || 100, TEIL = Number(TS) || 0, TEILE = Number(TT) || 1;
-let seed = { kiz: 2027, elterngeld: 777, kiz2: 9001, wg2: 4242, wggrenz: 5150, kizgrenz: 6160 }[art] || 31337; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+let seed = { kiz: 2027, elterngeld: 777, kiz2: 9001, wg2: 4242, wggrenz: 5150, kizgrenz: 6160 }[art] || 31337; const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const HEIZ = [110.4, 142.6, 170.2, 197.8, 225.4];
 const faelle = [];

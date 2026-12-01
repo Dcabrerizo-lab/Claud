@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "Eksik: {liste}",
+  "erg.f.einkommen": "Gelir",
+  "erg.f.vermoegen": "Birikim",
+  "erg.f.miete": "Kira",
+  "erg.angeben": "Şimdi gir",
+  "erg.siegel": "Kontrol edildi",
+  "erg.siegel.stand": "Rakamların tarihi: {stand}",
+  "erg.siegel.quelle": "Kaynak: {q}",
+  "erg.abgl.wohngeld": "Resmî konut yardımı hesaplayıcısı (Wohngeldrechner, BMWSB) ile {datum} tarihinde karşılaştırıldı.",
+  "erg.abgl.kiz": "Aile Kasası'nın (Familienkasse) KiZ-Lotse aracı ile {datum} tarihinde karşılaştırıldı.",
+  "erg.abgl.elterngeld": "Familienportal'ın ebeveyn parası hesaplayıcısı ile {datum} tarihinde karşılaştırıldı.",
+  "erg.de": "Almanca göster",
+  "erg.next.h": "Sonraki adım",
+  "erg.next.fehlt": "Henüz eksik: {liste}. Bu bilgilerle SoLo yardımları daha doğru değerlendirir.",
+  "erg.next.antrag": "İlk adım: {was} başvurusu.",
+  "erg.weg.h": "Ya – ya da: {a} veya {b}"
+}

@@ -1,0 +1,19 @@
+{
+  "sich.geraet.h": "Stored encrypted",
+  "sich.geraet.an": "Always on: all entries are stored on this device only in encrypted form.",
+  "sich.geraet.aus": "Not possible in this browser. With a PIN, the entries are still encrypted.",
+  "sich.geraet.t.app": "All saved entries are encrypted on this device, even without a PIN. The key is kept in the phone's protected key store (Android Keystore or iOS Keychain) and never leaves the device. The PIN adds extra protection.",
+  "sich.geraet.t.web": "All saved entries are encrypted in this browser, even without a PIN. The key stays in the browser; websites cannot read it. But anyone who can use this browser can open the entries: only the PIN protects against that. If the website data is deleted, the entries are gone too.",
+  "sich.auto.h": "Delete old cases automatically?",
+  "sich.auto.t": "SoLo can delete cases that have not been changed for a long time. Less stored data is safer. This can be changed later under Settings → Security and data.",
+  "sich.auto.nein": "No, keep them",
+  "sich.auto.ok": "Saved: cases are deleted {n} days after the last change.",
+  "sich.auto.nein.ok": "Saved: cases stay until someone deletes them.",
+  "kw.code.ist": "Sharing code:",
+  "kw.code.hinweis": "Pass on the code separately: say it out loud or send it another way than the file, never in the same message.",
+  "kw.code.neu": "Another code",
+  "kw.code.wie": "The content is always encrypted (AES-256). The sharing code is random and has 12 characters. Without it, the file and the QR code cannot be opened, by today's standards not even with a lot of computing time. Nothing goes through a server.",
+  "kw.imp.code": "Sharing code",
+  "kw.imp.codeT": "The content is encrypted. The counselling service passes on the sharing code (12 characters) separately.",
+  "kw.imp.codeFalsch": "The code is not correct. Please check it again (12 characters, dashes do not matter)."
+}

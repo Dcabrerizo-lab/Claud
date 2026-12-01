@@ -12,3 +12,4 @@ app/ios/App/Pods/
 store-bilder/
 __pycache__/
 test/listen/.betroffen.txt
+.pvog-cache/

@@ -1,0 +1,139 @@
+// Ergebnisseite (UX-Benchmark 1.12.2026, ux.md Nr. 2, 3, 13; funktionen.md A1 „Geprüft-Siegel“):
+// - Kopfsatz und Karten widersprechen sich nicht (kein Betrag eines Wegs im Kopf, wenn dessen Karten „Angaben fehlen noch“ zeigen)
+// - Karte „Möglich · Angaben fehlen“ nennt die fehlende Angabe; „Jetzt angeben“ springt zur Frage und danach zurück zum Ergebnis
+// - „Nächster Schritt“ (höchstens 60 Wörter) vor den Karten; Werkzeugleiste nicht über dem Ergebnis; „Antrag vorbereiten“ fest unten
+// - Voraussichtlicher Weg oben bei den Karten, der andere Weg als eigene Karte „Entweder – oder“
+// - Siegel „Geprüft“ je Karte mit Stand der Zahlen und Rechtsgrundlage (Rules.RECHT), Abgleich mit amtlichem Rechner bei Wohngeld
+// - Fremdsprache: deutsche Zweitfassung in den Karten eingeklappt, „Auf Deutsch zeigen“ blendet sie ein
+// Läuft mit der fertigen Web-Version (dist) in JSDOM. Aufruf: node test/test-ergebnis-dom.js
+const { JSDOM } = require('jsdom');
+const fs = require('fs');
+const I18N = require('../dist/i18n.js');
+const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+let fails = 0;
+const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x === undefined ? '' : x); } else console.log('ok  ', n); };
+const L = I18N.de;
+
+function app(store) {
+  const errors = [];
+  const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
+    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.org/#leistungen',
+    beforeParse(w) {
+      w.__SOLO_TEST__ = true;
+      w.addEventListener('error', (e) => errors.push(String(e.error || e.message)));
+      w.HTMLElement.prototype.scrollIntoView = function () {};
+      w.scrollTo = function () {};
+      Object.defineProperty(w.navigator, 'languages', { value: ['de-DE', 'de'], configurable: true });
+      Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } }, configurable: true });
+    }
+  });
+  return { w: dom.window, d: dom.window.document, errors };
+}
+const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
+const woerter = (s) => String(s).trim().split(/\s+/).filter(Boolean).length;
+// Alleinerziehend, 1 Kind unter 6, Lohn 2.000 € brutto / 1.500 € netto, Miete 650 € warm (wie der Benchmark-Fall)
+const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, ek1Netto: 1500, miete: 650, heizkosten: 80, mietstufe: '4', gebJahr: 1990 };
+
+(async () => {
+  // ---------- 1. Schritt für Schritt, Erspartes fehlt ----------
+  const store = { 'lotse.ack': '1', 'lotse.checkWeg': 'schritt', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { vermoegen: '' }), e: true, sf: { pos: 'ergebnis', ja: [] } }) };
+  let { w, d, errors } = app(store);
+  await warte(30);
+  const $ = (id) => d.getElementById(id);
+  check('Schritt-Weg: Ergebnis wird gezeigt', w.__soloVariante === undefined && w.Schritte.pos() === 'ergebnis' && d.querySelectorAll('#cards article.card').length > 0);
+  check('Keine Werkzeugleiste (Wegwahl, Kurzer Check, Angaben löschen) über dem Ergebnis', !$('sfLeiste') || $('sfLeiste').hidden);
+  const out = w.__solo.eval();
+  const wg = out.results.find((r) => r.id === 'wohngeld');
+  check('Fall ohne Erspartes: Wohngeld „Möglich · Angaben fehlen noch“', wg.level === 'vielleicht' && wg.hl === 'angabeFehlt', wg.level + ' ' + wg.hl);
+  // Kopf und Karten: Betrag im Kopf nur aus Karten mit Betrag
+  check('Weg ohne Betrag, wenn seine Karten „Angaben fehlen“ zeigen', !out.wege || (out.wege.aBetrag === null && out.wege.bBetrag === null), JSON.stringify(out.wege));
+  const satz = $('resSatz').textContent;
+  check('Kopfsatz nennt keinen Betrag von Wohngeld und Kinderzuschlag', !/Wohngeld|Kinderzuschlag/.test(satz), satz);
+  const betraege = [...d.querySelectorAll('#cards article.card .head2')].map((x) => x.textContent).join(' ');
+  (satz.match(/\d[\d.]* €/g) || []).forEach((b) => check('Betrag im Kopfsatz steht auch auf einer Karte: ' + b, betraege.indexOf(b) >= 0, betraege));
+  // fehlende Angabe auf der Karte
+  const k = $('c-wohngeld');
+  check('Karte nennt die fehlende Angabe („Es fehlt noch: Erspartes“)', k.querySelector('.head2').textContent.indexOf(L['erg.fehlt'].replace('{liste}', L['erg.f.vermoegen'])) >= 0, k.querySelector('.head2').textContent);
+  const ag = k.querySelector('[data-angeben]');
+  check('Karte hat den Knopf „Jetzt angeben“ (außerhalb der Kopfzeile, nicht in summary)', !!ag && ag.textContent === L['erg.angeben'] && !ag.closest('summary'));
+  // Nächster Schritt
+  const n = $('naechst');
+  check('„Nächster Schritt“ steht vor der ersten Karte', !!n && n.compareDocumentPosition(d.querySelector('#cards article.card')) === w.Node.DOCUMENT_POSITION_FOLLOWING);
+  check('„Nächster Schritt“ höchstens 60 Wörter', n && woerter(n.textContent) <= 60, n && woerter(n.textContent));
+  check('„Nächster Schritt“ bei fehlender Angabe: Knopf „Jetzt angeben“', !!(n && n.querySelector('[data-angeben]')));
+  // fester Knopf
+  const mk = $('mappeKnopf');
+  check('„Antrag vorbereiten“ fest unten (erg-fest, letztes Element)', mk && mk.classList.contains('erg-fest') && mk.parentNode.lastElementChild === mk && $('mappeMake').textContent === L['akt.antrag']);
+  check('Ergebnis drucken bleibt erreichbar', !!$('ebOpen'));
+  // Siegel
+  const karten = [...d.querySelectorAll('#cards article.card')];
+  check('Siegel „Geprüft“ auf jeder Karte', karten.every((a) => { const s = a.querySelector(':scope > .karte-fuss details.siegel summary'); return s && s.textContent.trim() === L['erg.siegel']; }));
+  const sg = k.querySelector('details.siegel');
+  sg.querySelector('summary').click(); await warte(10);
+  const st = sg.textContent;
+  check('Siegel aufgeklappt: Stand der Zahlen und Rechtsgrundlage (WoGG)', sg.open && st.indexOf(L['erg.siegel.stand'].replace('{stand}', 'November 2026')) >= 0 && /WoGG/.test(st), st);
+  check('Siegel Wohngeld: Abgleich mit dem amtlichen Wohngeldrechner und Datum', /Wohngeldrechner/.test(st) && /21\.11\.2026/.test(st), st);
+  check('Siegel öffnet die Karte nicht', !k.querySelector('details.karte').open);
+  // Jetzt angeben -> Frage Erspartes -> zurück zum Ergebnis
+  ag.click(); await warte(10);
+  check('„Jetzt angeben“ springt zur Frage nach dem Ersparten', w.Schritte.pos() === 'vermoegen' && !!$('sfIn'), w.Schritte.pos());
+  check('Zurück auf dieser Frage führt zum Ergebnis', $('sfZurueck') && $('sfZurueck').getAttribute('data-zu') === 'ergebnis');
+  $('sfIn').value = '0'; $('sfWeiter').click(); await warte(20);
+  check('Nach der Antwort zurück zum Ergebnis', w.Schritte.pos() === 'ergebnis');
+  const wg2 = w.__solo.eval().results.find((r) => r.id === 'wohngeld');
+  check('Wohngeld jetzt eingeschätzt (keine fehlende Angabe mehr)', wg2.hl !== 'angabeFehlt' && !$('c-wohngeld').querySelector('[data-angeben]'), wg2.hl);
+  check('Fokus auf der Wohngeld-Karte', d.activeElement && !!d.activeElement.closest('#c-wohngeld'));
+  // voraussichtlicher Weg: Karten oben, anderer Weg als Karte „Entweder – oder“
+  const o2 = w.__solo.eval();
+  if (o2.wege && (o2.wege.lage === 'aVor' || o2.wege.lage === 'bUeblich')) {
+    const vor = o2.wege.lage === 'aVor' ? o2.wege.a : o2.wege.b, anders = o2.wege.lage === 'aVor' ? o2.wege.b : o2.wege.a;
+    check('Karten des voraussichtlichen Wegs oben, nicht im Rahmen', vor.every((id) => $('c-' + id) && !$('c-' + id).closest('#wege')));
+    check('Anderer Weg in der Karte „Entweder – oder“ nach den Karten', anders.every((id) => !!d.querySelector('#wege #c-' + id)) && /^Entweder – oder: /.test($('h-wege').textContent), $('h-wege').textContent);
+    check('Nächster Schritt nennt den Antrag', /^Als Erstes: /.test($('naechst').querySelector('p').textContent) && woerter($('naechst').textContent) <= 60, $('naechst').textContent);
+    check('Kopfsatz nennt jetzt den Betrag des voraussichtlichen Wegs', /\d[\s\u202f]*€/.test($('resSatz').textContent), $('resSatz').textContent);
+  } else check('Fall hat einen voraussichtlichen Weg', false, JSON.stringify(o2.wege));
+  check('Keine Skriptfehler (Schritt-Weg)', errors.length === 0, errors.join(' | '));
+
+  // ---------- 2. Alles auf einer Seite: „Jetzt angeben“ setzt den Fokus ins Feld und kehrt nach der Eingabe zur Karte zurück ----------
+  const store2 = { 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { vermoegen: '' }), e: true }) };
+  ({ w, d, errors } = app(store2));
+  await warte(30);
+  const ag2 = d.querySelector('#c-wohngeld [data-angeben]');
+  check('Alles auf einer Seite: Knopf „Jetzt angeben“ vorhanden', !!ag2);
+  if (ag2) {
+    // JSDOM kennt kein Layout (offsetParent): Feld gilt als sichtbar
+    Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { get() { return this.parentNode; }, configurable: true });
+    ag2.click(); await warte(5);
+    check('Fokus im Feld „Vermögen“', d.activeElement && d.activeElement.id === 'vermoegen', d.activeElement && d.activeElement.id);
+    const v = d.getElementById('vermoegen'); v.value = '0'; v.dispatchEvent(new w.Event('input', { bubbles: true })); v.dispatchEvent(new w.Event('change', { bubbles: true }));
+    await warte(20);
+    check('Nach der Eingabe: Fokus zurück auf der Wohngeld-Karte', d.activeElement && !!d.activeElement.closest('#c-wohngeld'), d.activeElement && d.activeElement.outerHTML.slice(0, 80));
+  }
+  check('Keine Skriptfehler (Alles auf einer Seite)', errors.length === 0, errors.join(' | '));
+
+  // ---------- 3. Fremdsprache: deutsche Zweitfassung eingeklappt ----------
+  const store3 = { 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { vermoegen: 0 }), e: true }) };
+  ({ w, d, errors } = app(store3));
+  await warte(30);
+  w.__solo.lang('ar'); await warte(50);
+  const mitDe = [...d.querySelectorAll('#cards article.card')].filter((a) => a.querySelector('.de-netz'));
+  check('Arabisch: Karten mit deutscher Zweitfassung haben „Auf Deutsch zeigen“', mitDe.length > 0 && mitDe.every((a) => { const b = a.querySelector(':scope > .karte-fuss .de-zeigen'); return b && b.getAttribute('aria-pressed') === 'false' && b.textContent === I18N.ar['erg.de']; }), mitDe.length);
+  const css = d.querySelector('style').textContent + [...d.querySelectorAll('style')].map((s) => s.textContent).join('');
+  check('CSS: deutsche Zeilen in Karten nur mit „de-auf“ sichtbar', /#cards \.card:not\(\.de-auf\) \.de-netz/.test(css));
+  if (mitDe.length) {
+    const a = mitDe[0], b = a.querySelector('.de-zeigen');
+    b.click();
+    check('„Auf Deutsch zeigen“ blendet ein (de-auf, aria-pressed)', a.classList.contains('de-auf') && b.getAttribute('aria-pressed') === 'true');
+    w.__solo.set(Object.assign({}, FALL, { vermoegen: 0, miete: 660 })); await warte(30);
+    const a2 = d.getElementById(a.id);
+    check('Nach dem Neuzeichnen bleibt die deutsche Fassung dieser Karte offen', a2 && a2.classList.contains('de-auf'));
+    b.click && a2.querySelector('.de-zeigen').click();
+    check('Zweiter Tipp blendet wieder aus', !a2.classList.contains('de-auf'));
+  }
+  w.__solo.lang('de'); await warte(20);
+  check('Deutsch: kein Knopf „Auf Deutsch zeigen“', !d.querySelector('.de-zeigen'));
+  check('Keine Skriptfehler (Fremdsprache)', errors.length === 0, errors.join(' | '));
+
+  console.log(fails ? fails + ' FEHLER' : 'Ergebnisseite: alle Prüfungen ok');
+  process.exit(fails ? 1 : 0);
+})();

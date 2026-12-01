@@ -1,0 +1,18 @@
+{
+  "fri.push.label": "Erinnerung auf dem Handy",
+  "fri.push.t": "Auch wenn SoLo zu ist: 7 Tage vorher, 2 Tage vorher und am letzten Tag. Immer um 9 Uhr am Morgen. Die Nachricht zeigt nur das Datum.",
+  "fri.push.web": "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo, wenn man SoLo öffnet.",
+  "fri.push.frage": "Auch erinnern, wenn SoLo zu ist?",
+  "fri.push.frage.t": "Eine Nachricht 7 Tage vorher, 2 Tage vorher und am letzten Tag. Das kann man in den Einstellungen wieder ausmachen.",
+  "fri.push.ja": "=",
+  "fri.push.nein": "=",
+  "fri.push.an": "=",
+  "fri.push.verweigert": "SoLo darf keine Nachrichten schicken. Das kann man in den Einstellungen vom Handy ändern.",
+  "fri.push.titel": "=",
+  "fri.push.in": "In {n} Tagen ist eine Frist zu Ende ({datum}).",
+  "fri.push.inMehr": "In {n} Tagen sind {m} Fristen zu Ende ({datum}).",
+  "fri.push.heute": "Heute ist eine Frist zu Ende.",
+  "fri.push.heuteMehr": "Heute sind {m} Fristen zu Ende.",
+  "fri.push.mehr": "Mehr steht in SoLo bei „Mein Ordner“.",
+  "fri.push.kanal": "="
+}

@@ -76,24 +76,37 @@ FONTS.forEach(([pkg, family, list]) => list.forEach(([w, sub]) => {
   faces += `@font-face{font-family:'${family}';font-style:normal;font-weight:${w};font-display:swap;src:url(fonts/${f}) format('woff2');unicode-range:${RANGE[sub]}}\n`;
 }));
 
-// PDF-Schrift (Noto Sans, SIL OFL 1.1)
-const NOTO = path.join(MODS, '@expo-google-fonts', 'noto-sans');
-fs.copyFileSync(need(path.join(NOTO, '400Regular', 'NotoSans_400Regular.ttf')), path.join(WWW, 'fonts', 'pdf', 'NotoSans-Regular.ttf'));
-fs.copyFileSync(need(path.join(NOTO, '700Bold', 'NotoSans_700Bold.ttf')), path.join(WWW, 'fonts', 'pdf', 'NotoSans-Bold.ttf'));
+// PDF-Schrift (Noto Sans, SIL OFL 1.1) als Teilmenge (Latein, Kyrillisch, Griechisch, Zeichen; ohne Hinting): app/pdf/schrift/, erzeugt mit
+// tools/pdf-schrift.sh aus @expo-google-fonts/noto-sans (2 × 0,62 MB → 2 × 0,26 MB; Leistungs-Benchmark 01.12.2026)
+for (const n of ['NotoSans-Regular.ttf', 'NotoSans-Bold.ttf']) fs.copyFileSync(need(path.join(APP, 'pdf', 'schrift', n), 'tools/pdf-schrift.sh'), path.join(WWW, 'fonts', 'pdf', n));
 
 // Amtliche Formulare werden nicht mehr mitgeliefert (nur Links auf die amtlichen Seiten); alte Kopien entfernen
 fs.rmSync(path.join(WWW, 'formulare'), { recursive: true, force: true });
 
-// PDF lesen (Mozilla pdf.js 3.11.174, Apache-2.0): Text aus digitalen PDFs, Seitenbilder aus eingescannten PDFs für die Texterkennung.
-// Liegt lokal in der App (offline); im Browser wird dieselbe Version bei Bedarf von cdnjs geladen (mit Prüfsumme, src/app.js).
-// Bewusst 3.11.174 und nicht 4+/6: neuere Fassungen laufen nicht auf iOS 15 bis 17.3 (Begründung und Quellen in src/app.js, ladePdfjs).
-// Die Lücke CVE-2024-4367 ist über isEvalSupported: false geschlossen (Abhilfe laut Mozilla) und zusätzlich durch die CSP ohne eval.
-const PDFJS_VER = '3.11.174';
+// PDF lesen (Mozilla pdf.js 4.10.38, legacy-Fassung, Apache-2.0): Text aus digitalen PDFs, Seitenbilder aus eingescannten PDFs für die Texterkennung.
+// Liegt lokal in der App (offline); im Browser wird dieselbe Version bei Bedarf von jsDelivr geladen (mit Prüfsumme, src/app.js).
+// Umstieg von 3.11.174 im Dezember 2026 (Benchmark Sicherheit). Die legacy-Fassung enthält einen „static {}“-Block, den Safari erst ab 16.4
+// kennt; die App läuft ab iOS 15. Darum übersetzt esbuild beide Dateien für Safari 15 (und Chrome 90): nur fehlende Syntax wird umgeschrieben,
+// das Verhalten bleibt gleich. Danach prüft espree (Syntaxbaum), dass kein static-Block übrig ist (test/app-test.js liest PDFs).
+// isEvalSupported: false steht weiter an jedem getDocument-Aufruf, die CSP verbietet eval.
+const PDFJS_VER = '4.10.38';
 const pdfjsPkg = JSON.parse(fs.readFileSync(need(path.join(MODS, 'pdfjs-dist', 'package.json'), 'cd app && npm install'), 'utf8'));
 if (pdfjsPkg.version !== PDFJS_VER) throw new Error('App-Build: pdfjs-dist ' + pdfjsPkg.version + ' statt ' + PDFJS_VER + ' (cd app && npm install)');
-fs.rmSync(path.join(WWW, 'pdfjs'), { recursive: true, force: true }); // Reste anderer Fassungen (z. B. wasm/) nicht mit ausliefern
+fs.rmSync(path.join(WWW, 'pdfjs'), { recursive: true, force: true }); // Reste anderer Fassungen nicht mit ausliefern
 fs.mkdirSync(path.join(WWW, 'pdfjs'), { recursive: true });
-for (const f of ['pdf.min.js', 'pdf.worker.min.js']) fs.copyFileSync(need(path.join(MODS, 'pdfjs-dist', 'build', f), 'cd app && npm install'), path.join(WWW, 'pdfjs', f));
+// Syntaxbaum statt Textsuche (espree, kommt mit ESLint): gibt es noch einen „static {}“-Block?
+function hatStaticBlock(code) {
+  const ast = require('espree').parse(code, { ecmaVersion: 2022, sourceType: 'module' });
+  let ja = false;
+  (function lauf(n) { if (ja || !n || typeof n.type !== 'string') return; if (n.type === 'StaticBlock') { ja = true; return; } for (const k in n) { const v = n[k]; if (Array.isArray(v)) v.forEach(lauf); else if (v && typeof v.type === 'string') lauf(v); } })(ast);
+  return ja;
+}
+for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs']) {
+  const quelle = fs.readFileSync(need(path.join(MODS, 'pdfjs-dist', 'legacy', 'build', f), 'cd app && npm install'), 'utf8');
+  const code = require(need(path.join(MODS, 'esbuild'))).transformSync(quelle, { format: 'esm', target: ['safari15', 'chrome90'], minify: true, legalComments: 'inline', charset: 'utf8' }).code;
+  if (hatStaticBlock(code)) throw new Error('App-Build: pdf.js enthält noch einen static-Block (' + f + ')');
+  fs.writeFileSync(path.join(WWW, 'pdfjs', f.replace(/\.mjs$/, '.js')), code); // Endung .js: Capacitor (Android/iOS) liefert .mjs nicht sicher mit JavaScript-MIME-Typ aus; Module brauchen ihn
+}
 fs.copyFileSync(need(path.join(MODS, 'pdfjs-dist', 'LICENSE')), path.join(WWW, 'pdfjs', 'LICENSE'));
 
 // PDF-Modul bündeln (pdf-lib + fontkit, MIT)
@@ -122,6 +135,10 @@ if (!skriptNr) throw new Error('App-Build: keine Skripte gefunden');
 html = html.replace(/ onsubmit="return false"/g, ' data-kein-senden');
 const rest = html.match(/<script(?![^>]*\ssrc=)[^>]*>|\son[a-z]+\s*=\s*["']/i);
 if (rest) throw new Error('App-Build: Inline-Skript oder Ereignisattribut übrig (CSP ohne unsafe-inline): ' + rest[0]);
+
+// Daten nur bei Bedarf (src/behoerden.js: zuständige Stellen bundesweit): Dateien daten/<Name>.json im App-Paket
+fs.mkdirSync(path.join(WWW, 'daten'), { recursive: true });
+Object.entries(gebaut.datenDateien || {}).forEach(([f, inhalt]) => fs.writeFileSync(path.join(WWW, 'daten', f), inhalt));
 
 // Sprachen nur bei Bedarf (src/sprachladen.js): jede Sprache außer Deutsch als eigene Datei lang/<Sprache>.js im App-Paket.
 // Geladen wird lokal aus dem Paket (script-src 'self'), auch im Flugmodus; beim Start nur Deutsch und die gewählte Sprache.

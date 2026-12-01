@@ -6,6 +6,7 @@
 //  - Widerspruchsfreiheit zwischen den Karten
 // Aufruf: node test/test-eigenschaften.js [Anzahl, Standard 15000]
 'use strict';
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 // ohneWege: Eigenschaften je Leistung; die zwei Wege (Grundsicherungsgeld oder Wohngeld und Kinderzuschlag) koppeln Leistungen absichtlich
 // und haben eigene Tests in test/test.js
 const Rules0 = require('../src/rules.js');
@@ -15,12 +16,23 @@ const KARTEN = require('./karten.js');
 const N = Number(process.argv[2]) || 15000;
 const HEUTE = Number(process.env.HEUTE) || 2026.8; // HEUTE=2027.05 prüft dieselben Eigenschaften nach dem Jahreswechsel
 let seed = 777;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+// Zufallszahlen: lineare Kongruenz mod 2^31, exakt in 32 Bit gerechnet (Math.imul). Bis 01.12.2026 stand hier seed * 1103515245 als
+// Gleitkommazahl: Das Produkt überschreitet 2^53, die unteren Stellen gingen verloren und die Folge wiederholte sich nach 10.466 Werten.
+// Ein Lauf mit 1 Mio. Haushalten prüfte so nur rund 10.000 verschiedene Haushalte (der rote Sonntagslauf 29.11.2026 meldete 40-mal denselben Fall).
+// Generator jetzt gemeinsam in test/zufall.js.
+const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 let seed2 = 4242; // eigener Strom für die Paar-Listen
-const rnd2 = () => { seed2 = (seed2 * 1103515245 + 12345) % 2147483648; return seed2 / 2147483648; };
+const rnd2 = () => { seed2 = lcg(seed2); return seed2 / 2147483648; };
 const pick2 = (a) => a[Math.floor(rnd2() * a.length)];
 const RANG = { ja: 3, vielleicht: 2, na: 1, nein: 0 };
+// Untere Grenze: Erst genug Einkommen macht die Leistung möglich. Dort darf mehr Einkommen die Einstufung und den Betrag verbessern:
+//  - Kinderzuschlag: Mindesteinkommen 900 € (Paar) bzw. 600 € (allein) brutto, § 6a Abs. 1 Nr. 2, Abs. 1b BKGG
+//    (https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 01.12.2026) – ein gesetzlicher Sprung. Auch wenn die Karte wegen
+//    einer zweiten Rechnung „sobald Arbeitslosengeld/Krankengeld/Elterngeld gezahlt wird“ (zukunft/mitZukunft in src/rules.js) „möglich“
+//    zeigt, steht der Grund kiz.minEink in den Texten (hl ist dann „vielleicht“; bis 01.12.2026 nur über hl erkannt).
+//  - Hilfebedürftigkeit muss mit Kinderzuschlag (und Wohngeld) enden, § 6a Abs. 1 Nr. 3 BKGG: einkoNiedrig, kiz.mitWg; Wohngeld: einkoNiedrig.
+const unten = (x) => /einkoNiedrig|minEink/.test(x.hl) || (x.tx || []).some((t) => t[0] === 'kiz.mitWg' || t[0] === 'kiz.minEink');
 
 const fehler = {};
 let n = 0;
@@ -88,7 +100,6 @@ for (let i = 0; i < N; i++) {
       if (betrag(a[id]) !== null && betrag(b[id]) !== null && betrag(b[id]) > betrag(a[id]) + 10) melde('Mehr Einkommen, mehr Geld: ' + id, e, [betrag(a[id]), betrag(b[id])]);
     }
     for (const id of ['wohngeld', 'kiz']) {
-      const unten = (x) => /einkoNiedrig|minEink/.test(x.hl) || (x.tx || []).some((t) => t[0] === 'kiz.mitWg'); // untere Grenze: erst genug Einkommen macht die Leistung möglich
       if (!unten(a[id]) && !unten(b[id]) && betrag(a[id]) !== null && betrag(b[id]) !== null && betrag(b[id]) > betrag(a[id]) + 10) melde('Mehr Einkommen, mehr Geld: ' + id, e, [betrag(a[id]), betrag(b[id])]);
       if (!unten(a[id]) && !unten(b[id]) && RANG[b[id].level] > RANG[a[id].level] && a[id].level !== 'na') melde('Mehr Einkommen, bessere Einstufung: ' + id, e, [a[id].level, b[id].level]);
     }
@@ -98,7 +109,6 @@ for (let i = 0; i < N; i++) {
     const lohn = Math.round(e.brutto * 0.5), unt = Math.round(rnd() * 900);
     const mitU = (u) => ({ ...e, einkommen: [{ art: 'lohn', b: lohn, n: Math.round(lohn * 0.75) }].concat(u > 0 ? [{ art: 'unt', b: u }] : []) });
     const u0 = ev(mitU(unt)), u1 = ev(mitU(unt + 150));
-    const unten = (x) => /einkoNiedrig|minEink/.test(x.hl) || (x.tx || []).some((t) => t[0] === 'kiz.mitWg');
     for (const id of ['ggeld', 'gsa', 'wohngeld', 'kiz', 'bafoeg']) {
       if (unten(u0[id]) || unten(u1[id])) continue;
       if (RANG[u1[id].level] > RANG[u0[id].level] && u0[id].level !== 'na') melde('Mehr Unterhalt, bessere Einstufung: ' + id, e, [unt, u0[id].level, u1[id].level]);
@@ -123,9 +133,12 @@ for (let i = 0; i < N; i++) {
     if (liste[i].art !== 'eg') {
       const hoeher = liste.map((x, j) => (j !== i ? x : x.n != null ? { ...x, b: x.b + 150, n: Math.round((x.b + 150) * 0.75) } : { ...x, b: x.b + 150 }));
       const p0 = ev({ ...e, einkommen: liste }), p1 = ev({ ...e, einkommen: hoeher });
-      const unten = (x) => /einkoNiedrig|minEink/.test(x.hl) || (x.tx || []).some((t) => t[0] === 'kiz.mitWg');
-      for (const id of ['ggeld', 'wohngeld', 'kiz']) {
+        for (const id of ['ggeld', 'wohngeld', 'kiz']) {
         if (unten(p0[id]) || unten(p1[id])) continue;
+        // Eintrag mit 0 €: Die Erhöhung wirkt wie ein neuer Eintrag. Beim Wohngeld hängt der pauschale Abzug nach § 16 WoGG an den Beiträgen
+        // der Person und gilt für ihr ganzes Einkommen (WoGVwV Nr. 16.11-16.13): Lohn neben Rente kann den Abzug von 10 % auf bis zu 30 %
+        // heben, die obere Grenze „möglich“ steigt zulässig (Sonntagslauf mit voller Zufallsperiode, 01.12.2026: Lohn 0 -> 150 € neben Rente 694 €).
+        if (id === 'wohngeld' && liste[i].b === 0) continue;
         if (id !== 'kiz' && RANG[p1[id].level] > RANG[p0[id].level] && p0[id].level !== 'na') melde('Paar-Liste: mehr Einkommen, bessere Einstufung: ' + id, liste, [p0[id].level, p1[id].level]);
         if (betrag(p0[id]) !== null && betrag(p1[id]) !== null && betrag(p1[id]) > betrag(p0[id]) + 10) melde('Paar-Liste: mehr Einkommen, mehr Geld: ' + id, liste, [betrag(p0[id]), betrag(p1[id])]);
       }

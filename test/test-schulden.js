@@ -1,6 +1,7 @@
 // Schulden-Liste (src/schulden.js): reine Rechnung (Stufen, Summen mit Kontrolle, Fristende, Reihenfolge, Vergleich mit dem
 // Haushaltsplan, Speicherstand, CSV) und Sprachdateien (src/lang/schulden/*.json, src/lang/einfach/schulden.json).
 'use strict';
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const fs = require('fs'), path = require('path');
 const S = require('../src/schulden.js');
 let n = 0, fehler = 0;
@@ -22,7 +23,7 @@ ck('[schuldenliste] Summe centgenau (0,10 + 0,20 = 0,30)', s.gesamt === 30, s);
 s = S.summen([e({ anfang: 1000, stand: 1500, rate: 100 }), e({ rate: 50 }), e({ stand: 999, rate: 70, st: 'erledigt' })]);
 ck('[schuldenliste] Stand vor Anfang, ohne Betrag zählt mit, erledigte zählen nicht', s.gesamt === 1500 && s.ohneBetrag === 1 && s.raten === 150 && s.n === 2, s);
 let seed = 7;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 let alleOk = true;
 for (let i = 0; i < 5000; i++) {
   const liste = Array.from({ length: Math.floor(rnd() * 12) }, () => e({ art: S.ART[Math.floor(rnd() * S.ART.length)], st: S.STATUS[Math.floor(rnd() * S.STATUS.length)], anfang: rnd() < 0.7 ? Math.floor(rnd() * 500000) : null, stand: rnd() < 0.5 ? Math.floor(rnd() * 500000) : null, rate: rnd() < 0.5 ? Math.floor(rnd() * 20000) : null }));

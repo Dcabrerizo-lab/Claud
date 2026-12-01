@@ -3,6 +3,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
@@ -19,12 +20,13 @@ const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'f
 //  - teile: src/variante/<Name>.html mit den Marken TEIL start, TEIL ansicht, TEIL stil
 //  - ohne: Module src/<x>.js, die nicht eingebaut werden (dazu ihre Texte src/lang/<x>/, außer haushalt: dessen Texte nutzt auch „Geld“)
 const VARIANTEN = {
-  solo: { name: 'SoLo', kurzname: 'SoLo', appId: 'com.Sozialleistungslotse', datei: 'sozialleistungslotse.html', i18n: 'i18n.js', sprachOrdner: [], skripte: [], teile: null, ohne: [] },
+  // Vorlesen (src/vorlesen.js, Texte src/lang/vorlesen/) auch in SoLo: Benchmark-Umsetzung 01.12.2026 (vorher nur SoLo Pflege & Rente)
+  solo: { name: 'SoLo', kurzname: 'SoLo', appId: 'com.Sozialleistungslotse', datei: 'sozialleistungslotse.html', i18n: 'i18n.js', sprachOrdner: ['vorlesen'], skripte: ['vorlesen.js'], teile: null, ohne: [] },
   pflege: {
     name: 'SoLo Pflege & Rente', kurzname: 'SoLo Pflege', titel: 'SoLo <span class="sub">Pflege &amp; Rente</span>', appId: 'com.Sozialleistungslotse.pflege', datei: 'solo-pflege.html', i18n: 'i18n-pflege.js',
     sprachOrdner: ['sen-ui', 'senioren', 'vorlesen', 'sen-ux', 'sie'], skripte: ['senioren.js', 'vorlesen.js'], teile: 'pflege.html',
     // Teile, die es in SoLo Pflege nicht gibt (Startgröße unter 3 MB): Module und ihre Texte; src/app.js prüft window.Ausziehen/window.Haushalt
-    ohne: ['ausziehen', 'haushalt']
+    ohne: ['ausziehen', 'haushalt', 'antraege']
   }
 };
 function variante(v) {
@@ -98,6 +100,8 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'fristen', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Nachträge aus der Prüfung mit frischen Augen (Brief prüfen, Ergebnis, Sprachwahl): src/lang/zusatz/<Sprache>.json (getrennt, damit parallele Arbeiten nicht kollidieren)
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'zusatz', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // „Meine Anträge“ in „Mein Ordner“ (src/antraege.js): src/lang/antraege/<Sprache>.json, Schlüssel „ant.*“ (nicht in SoLo Pflege)
+  if (!(vari && vari.ohne.includes('antraege'))) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'antraege', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Texte neuer Karten (Hilfe zum Lebensunterhalt, Landeserziehungsgeld; 25.11.2026): src/lang/karten/<Sprache>.json
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'karten', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Leistungs-Check Schritt für Schritt (src/schritte.js): eigene Sprachdateien src/lang/schritte/<Sprache>.json, Schlüssel „sf.*“
@@ -108,8 +112,18 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'pflege', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Suche auf der Startseite (src/suche.js): Texte src/lang/suche/<Sprache>.json, Schlüssel „su.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'suche', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Ergebnisseite (Nächster Schritt, „Jetzt angeben“, Geprüft-Siegel; UX-Benchmark 1.12.2026): src/lang/ergebnis/<Sprache>.json, Schlüssel „erg.*“
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'ergebnis', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Sicherheitsnetz für Übersetzungen (src/denetz.js): Texte src/lang/denetz/<Sprache>.json, Schlüssel „dn.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'denetz', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Datenschutz und Sicherheit (Geräteschlüssel, Weitergabe-Code, Angebot „automatisch löschen“; Dezember 2026): src/lang/sicherheit/<Sprache>.json, Schlüssel „sich.*“ und „kw.code.*“, „kw.imp.code*“
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'sicherheit', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // „Lohnt sich mehr Arbeit?“ (src/mehrarbeit.js, ma.*) und Beratungsstellen per PLZ (src/beratung.js, bst.*): src/lang/funktionen/<Sprache>.json
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'funktionen', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Gemeinsame Bausteine (src/bausteine.js: Fehler, Hilfe, Leiste unten): src/lang/bausteine/<Sprache>.json, Schlüssel „fe.*“, „hilfe.*“
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'bausteine', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Zuständige Stellen bundesweit (src/behoerden.js, Portalverbund): src/lang/behoerden/<Sprache>.json, Schlüssel „beh.*“
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'behoerden', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
   return all;
@@ -131,10 +145,15 @@ function i18nGeteilt(native, vari) {
     start[l] = Object.fromEntries(Object.entries(all[l]).filter(([k]) => k.startsWith('meta.')));
     sprachen[l] = all[l];
   });
-  const js = 'const I18N = ' + JSON.stringify(start) + ';\nconst I18N_EINFACH = ' + JSON.stringify(einfachSource(all.de, vari)) + ';\n' +
+  // Einfache Sprache (nur Deutsch, nur nach Einschalten): Web als gepackter Datenblock am Dateiende (src/sprachladen.js, einfach()), spart ~230 KB beim Start
+  const einfach = einfachSource(all.de, vari);
+  const js = 'const I18N = ' + alsJson(JSON.stringify(start)) + ';\nconst I18N_EINFACH = ' + (native ? alsJson(JSON.stringify(einfach)) : '{}') + ';\n' +
     'const SPRACH_QUELLE = ' + JSON.stringify(native ? 'datei' : 'eingebettet') + ';\n' + read('sprachladen.js') + 'if (typeof module !== "undefined") module.exports = I18N;\n';
   const maske = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
-  const bloecke = native ? '' : Object.keys(sprachen).map((l) => '<script type="application/json" id="solo-sprache-' + l + '">' + maske(sprachen[l]) + '</script>\n').join('');
+  // Web: komprimiert (Deflate, Base64), entpackt in src/sprachladen.js (Leistungs-Benchmark 01.12.2026: Datei 7,6 → etwa 4,5 MB)
+  const packe = (o) => { const roh = Buffer.from(JSON.stringify(o), 'utf8'); return JSON.stringify(['deflate-raw', roh.length, zlib.deflateRawSync(roh, { level: 9 }).toString('base64')]); };
+  const bloecke = native ? '' : Object.keys(sprachen).map((l) => '<script type="application/json" id="solo-sprache-' + l + '">' + packe(sprachen[l]) + '</script>\n').join('') +
+    '<script type="application/json" id="solo-daten-einfach">' + packe(einfach) + '</script>\n';
   const dateien = native ? Object.fromEntries(Object.keys(sprachen).map((l) => [l + '.js', 'SprachLaden.dazu(' + JSON.stringify(l) + ', ' + maske(sprachen[l]) + ');\n'])) : {};
   return { js, bloecke, dateien };
 }
@@ -151,10 +170,31 @@ function behoerdenData() {
   if (de !== 'null') o.de = JSON.parse(de);
   return JSON.stringify(o);
 }
+// Bundesweit je Gemeinde aus dem Portalverbund (content/behoerden-pvog.json, tools/build-behoerden-pvog.js): als JSON-Datenblock
+// (wird beim Start nicht geparst; src/behoerden.js liest ihn beim ersten Bedarf). Base64 enthält kein „<“.
+function behoerdenPvogBlock() {
+  const pv = jsonData('behoerden-pvog.json');
+  if (pv === 'null') return '';
+  // deflate (Stufe 9) + Base64 im Format der gepackten Sprachblöcke ["deflate-raw", Länge, Base64]: etwa 0,35 statt 1,1 MB in der Datei;
+  // src/behoerden.js entpackt beim ersten Bedarf (synchron)
+  const roh = Buffer.from(pv, 'utf8');
+  const inhalt = JSON.stringify(['deflate-raw', roh.length, require('zlib').deflateRawSync(roh, { level: 9 }).toString('base64')]);
+  return '<script type="application/json" id="solo-daten-behoerden">' + inhalt + '</script>\n';
+}
+// App (opts.native): eigene Datei daten/behoerden-pvog.json im Paket (scripts/build-app.js), Hinweis per <meta>; src/behoerden.js lädt sie
+// beim ersten Bedarf aus dem Paket (ohne Netz). So zählt sie nicht zum Start (keine Inline-Datenblöcke unter der CSP der App).
+function behoerdenPvogMeta() {
+  return fs.existsSync(path.join(ROOT, 'content', 'behoerden-pvog.json')) ? '<meta name="solo-behoerden-pvog" content="daten/behoerden-pvog.json">\n' : '';
+}
 function jsonData(name) {
   const f = path.join(ROOT, 'content', name);
   return fs.existsSync(f) ? JSON.stringify(JSON.parse(fs.readFileSync(f, 'utf8'))) : 'null';
 }
+
+// Große Datenobjekte im Startskript als JSON.parse('…') statt als Objekt-Literal: V8 liest JSON deutlich schneller als JavaScript
+// (v8.dev/blog/cost-of-javascript-2019, „JSON.parse“). Gleicher Inhalt; „<“ maskiert, damit nie </script> im Text steht.
+// Zeichenkette in einfachen Anführungszeichen (JSON enthält viele " und kaum '): nur \\, ' und < maskieren; Zeilenumbrüche gibt es in JSON.stringify nicht.
+function alsJson(json) { return json === 'null' ? 'null' : "JSON.parse('" + json.replace(/[\\'<\u2028\u2029]/g, (c) => (c === '<' ? '\\u003c' : c === '\u2028' ? '\\u2028' : c === '\u2029' ? '\\u2029' : '\\' + c)) + "')"; }
 
 // Prüfpaket (Brief prüfen): Abschnitte, Stile und Bausteine aus erweiterungen/ – eine Quelle für App und Vorschau.
 // Die Abschnitte stehen in erweiterungen/vorschau.html; die Stile werden auf .pp beschränkt, damit sie die App nicht verändern.
@@ -208,7 +248,7 @@ function briefEinfachJs() {
   if (!fs.existsSync(f)) return 'const BRIEF_EINFACH = null;\n';
   // nur eigene einfache Fassungen ausliefern; "=" (Standardtext gilt) braucht die App nicht
   const texte = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')).texte).filter(([, v]) => v !== '='));
-  return 'const BRIEF_EINFACH = ' + JSON.stringify({ texte }) + ';\n';
+  return 'const BRIEF_EINFACH = ' + alsJson(JSON.stringify({ texte })) + ';\n';
 }
 
 // Alltagswörter und alte Namen für die Suche: src/lang/suche/woerter/<Sprache>.json ({ Ziel-ID: [Wörter] }), in src/suche.js eingesetzt
@@ -221,11 +261,17 @@ function sucheJs() {
 }
 
 // Sicherheitsnetz für Übersetzungen: zentrale Liste src/lang/denetz/wichtig.json in src/denetz.js einsetzen (Marke /*WICHTIG*/null)
-function denetzJs() {
+// vari: Liste der wichtigen Schlüssel schon beim Bauen ermitteln (W.vorab, gleiche Regeln wie istWichtig in src/denetz.js), spart den ersten Sprachwechsel ~10–30 ms
+function denetzJs(vari) {
   const js = read('denetz.js');
   if (!js.includes('/*WICHTIG*/null')) throw new Error('Marke /*WICHTIG*/ fehlt in src/denetz.js');
   const w = JSON.parse(read(path.join('lang', 'denetz', 'wichtig.json')));
   Object.keys(w).forEach((k) => { if (k.startsWith('_')) delete w[k]; });
+  if (vari) {
+    const de = sprachObjekte(vari).de, text = w.textmuster ? new RegExp(w.textmuster) : null;
+    const sch = (w.schluessel || []).map((r) => new RegExp(r)), nie = (w.nie || []).map((r) => new RegExp(r));
+    w.vorab = Object.keys(de).filter((key) => { const v = de[key]; return typeof v === 'string' && !!v && !nie.some((r) => r.test(key)) && (sch.some((r) => r.test(key)) || (!!text && text.test(v))); });
+  }
   return js.replace('/*WICHTIG*/null', () => JSON.stringify(w));
 }
 
@@ -260,7 +306,7 @@ function render(opts = {}) {
   const vari = variante(opts.variante);
   const pp = pruefpaket();
   const sprachTeile = i18nGeteilt(!!opts.native, vari);
-  const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(), denetz: denetzJs(), navigation: read('navigation.js'), app: read('app.js') };
+  const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), antraege: read('antraege.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(), denetz: denetzJs(vari), mehrarbeit: read('mehrarbeit.js'), beratung: read('beratung.js'), navigation: read('navigation.js'), bausteine: read('bausteine.js'), app: read('app.js') };
   if (opts.native) {
     if (!parts.app.includes('/*NATIVE*/ false')) throw new Error('Marker /*NATIVE*/ fehlt in src/app.js');
     parts.app = parts.app.replace('/*NATIVE*/ false', 'true');
@@ -268,7 +314,7 @@ function render(opts = {}) {
   // Weitergabe an den Klienten (src/weitergabe.js) mit QR-Code-Erzeugung (src/vendor/qrcode.js: qrcode-generator 2.0.4, MIT, Kazuhiko Arase), offline gebündelt
   parts.weitergabe = read('weitergabe.js'); parts.qrcode = read(path.join('vendor', 'qrcode.js'));
   // Gemeinsame Verschlüsselung (src/krypto.js) für Weitergabe und Vorgänge: steht vor beiden, im selben Skript wie die Weitergabe
-  parts.weitergabe = read('krypto.js') + parts.weitergabe;
+  parts.weitergabe = read('krypto.js') + read('geraet.js') + parts.weitergabe; // Geräteschlüssel (src/geraet.js): Speicher in src/app.js verschlüsselt
   vari.ohne.forEach((m) => { if (!(m in parts)) throw new Error('Variante: unbekanntes Modul ' + m); parts[m] = ''; });
   // Block „Variante Pflege“ in src/app.js nur in dieser Variante (Startgröße der Grundfassung); ohne ihn bleibt varFilter als Durchreiche
   const vpA = parts.app.indexOf('  /*VAR-PFLEGE-ANFANG*/'), vpE = parts.app.indexOf('  /*VAR-PFLEGE-ENDE*/\n');
@@ -284,14 +330,14 @@ function render(opts = {}) {
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
   const html = vorlage
-    .replace('<script>\n/*I18N*/\n', () => sprachTeile.bloecke + '<script>\n/*I18N*/\n') // Datenblöcke vor den Skripten: beim Start schon im DOM
+    .replace('<script>\n/*I18N*/\n', () => (opts.plz === false ? '' : opts.native ? behoerdenPvogMeta() : behoerdenPvogBlock()) + '<script>\n/*I18N*/\n') // Datenblöcke vor den Skripten: beim Start schon im DOM
     .replace('/*RULES*/\n', () => parts.rules)
     .replace('/*I18N*/\n', () => parts.i18n)
     .replace('/*FMT*/\n', () => parts.fmt)
     .replace('/*PLZ*/\n', () => parts.plz)
-    .replace('/*PLZDATA*/null', () => (opts.plz === false ? 'null' : plzData()))
+    .replace('/*PLZDATA*/null', () => (opts.plz === false ? 'null' : alsJson(plzData())))
     .replace('/*BEHOERDEN*/\n', () => parts.behoerden)
-    .replace('/*BEHOERDENDATA*/null', () => (opts.plz === false ? 'null' : behoerdenData()))
+    .replace('/*BEHOERDENDATA*/null', () => (opts.plz === false ? 'null' : alsJson(behoerdenData())))
     .replace('/*FORMULARE*/\n', () => parts.formulare)
     .replace('/*QRCODE*/\n', () => parts.qrcode)
     .replace('/*WEITERGABE*/\n', () => parts.weitergabe)
@@ -299,45 +345,69 @@ function render(opts = {}) {
     .replace('/*HAUSHALT*/\n', () => parts.haushalt)
     .replace('/*AUSZIEHEN*/\n', () => parts.ausziehen)
     .replace('/*FRISTEN*/\n', () => parts.fristen)
+    .replace('/*ANTRAEGE*/\n', () => parts.antraege)
     .replace('/*SCHULDEN*/\n', () => parts.schulden)
     .replace('/*GELD*/\n', () => parts.geld)
     .replace('/*NAVIGATION*/\n', () => parts.navigation)
+    .replace('/*BAUSTEINE*/\n', () => parts.bausteine)
     .replace('/*SCHRITTE*/\n', () => parts.schritte)
     .replace('/*KLIENT*/\n', () => parts.klient)
     .replace('/*SUCHE*/\n', () => parts.suche)
     .replace('/*DENETZ*/\n', () => parts.denetz)
+    .replace('/*MEHRARBEIT*/\n', () => parts.mehrarbeit)
+    .replace('/*BERATUNG*/\n', () => parts.beratung)
+    .replace('/*BERATUNGDATA*/null', () => (opts.plz === false ? 'null' : jsonData('beratung-bayern.json')))
     .replace('<!--PRUEFPAKET-->', () => pp.teile)
     .replace('/*PPSTIL*/\n', () => pp.css)
     .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + pp.js)
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
-  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|SCHULDEN|GELD|NAVIGATION|SCHRITTE|KLIENT|SUCHE|DENETZ|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->/);
+  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
-  return { html: ohneKommentare(html), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, variante: vari };
+  const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
+  // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)
+  return { html: ohneKommentare(html) + (sprachTeile.bloecke ? '\n' + sprachTeile.bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, variante: vari };
 }
 
-// Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9). Erlaubt genau das, was die Seite braucht:
-//  - Skripte: die eigenen (in der Datei, daher 'unsafe-inline'; die Web-Version ist eine einzelne HTML-Datei), Texterkennung von cdnjs
-//    (Tesseract) und jsDelivr (Worker, Kern, Sprachdaten), pdf.js von cdnjs. Nachgeladenes Tesseract und pdf.js tragen eine Prüfsumme (SRI, src/app.js).
-//  - 'wasm-unsafe-eval': nur WebAssembly für den Kern der Texterkennung, kein eval für JavaScript (auch nicht für pdf.js: CVE-2024-4367).
-//  - blob: bei den Skripten: Der mit Prüfsumme geladene pdf.js-Worker startet aus einer blob-Adresse und lädt daraus sein Programm; kann der
-//    Browser keinen Worker starten, lädt pdf.js denselben Code im Fenster. Neben 'unsafe-inline' öffnet blob: nichts Zusätzliches.
-//  - Worker: blob-Adressen (Tesseract startet seinen Worker so, pdf.js den geprüften Worker), sonst nichts von außen.
+// Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9; ohne 'unsafe-inline' seit Dezember 2026, Benchmark Sicherheit Punkt 11).
+// Erlaubt genau das, was die Seite braucht:
+//  - Skripte: die eigenen Blöcke der Datei nur über ihre SHA-256-Prüfsumme (beim Bauen berechnet, webCsp()): eingeschleuster Code in der
+//    Seite (etwa durch einen Fehler beim Maskieren) läuft nicht. Ereignisattribute gibt es nicht (onsubmit wird zu data-kein-senden).
+//    Von außen: Tesseract-Hauptskript (cdnjs) und pdf.js (jsDelivr), beide mit Prüfsumme (SRI, src/app.js).
+//  - blob: Worker und Kern der Texterkennung sowie der pdf.js-Worker werden mit Prüfsumme geladen (fetch mit integrity) und aus blob-Adressen gestartet.
+//  - 'wasm-unsafe-eval': nur WebAssembly (Kern der Texterkennung, JPEG-2000-Dekoder von pdf.js), kein eval für JavaScript (CVE-2024-4367).
+//  - Stile behalten 'unsafe-inline' (style-Attribute und <style> der Vorlage; Stile führen keinen Code aus) – wie in der App.
 //  - Keine Plugins, keine fremde Basisadresse, kein Absenden von Formularen.
-const WEB_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; " +
-  "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
-  "worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
+function webCsp(hashes) {
+  return "default-src 'self'; script-src 'self' " + hashes.join(' ') + " 'wasm-unsafe-eval' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; " +
+    "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
+    "worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'";
+}
+// Ereignisattribute ersetzen und die Prüfsummen aller ausführbaren Inline-Skripte bilden. Andere <script>-Formen als <script> (ausführbar)
+// und <script type="application/json" …> (Daten, werden nicht ausgeführt) sind nicht erlaubt.
+function ohneInline(html) {
+  html = html.replace(/ onsubmit="return false"/g, ' data-kein-senden');
+  const ereignis = html.replace(/<script>[\s\S]*?<\/script>/g, '').match(/<[a-z][^>]*\son[a-z]+\s*=\s*["']/i);
+  if (ereignis) throw new Error('Web-Build: Ereignisattribut übrig (CSP ohne unsafe-inline): ' + ereignis[0].slice(0, 120));
+  const fremd = html.match(/<script(?!>)(?! type="application\/json")[^>]*>/);
+  if (fremd) throw new Error('Web-Build: unerwartetes <script>: ' + fremd[0]);
+  const hashes = [];
+  html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => { const h = "'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"; if (!hashes.includes(h)) hashes.push(h); return m; });
+  return { html, hashes };
+}
 
 function build() {
-  const { html, i18n, variante: vari } = render();
+  const r = render(), { i18n, variante: vari } = r;
+  const { html, hashes } = ohneInline(r.html);
+  const WEB_CSP = webCsp(hashes);
   fs.mkdirSync(DIST, { recursive: true });
   fs.writeFileSync(path.join(DIST, vari.i18n), i18n);
   // Eigenständige Datei (zum Öffnen im Browser, für die Webseite): mit Zeichensatz und Viewport. Ohne <meta charset> zeigt
   // Safari (WebKit) die Umlaute falsch; ohne Viewport ist die Seite auf dem Handy winzig. Die App setzt ihren Kopf selbst (build-app.js).
   const doc = '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + WEB_CSP + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n<link rel="icon" href="data:,">\n</head>\n<body>\n' + html + '\n</body>\n</html>\n';
   fs.writeFileSync(path.join(DIST, vari.datei), doc);
-  const startTeil = html.replace(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g, '');
+  const startTeil = html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, '');
   console.log('Web-Build (' + vari.name + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 
-module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, WEB_CSP, VARIANTEN, variante };
+module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, VARIANTEN, variante };
 if (require.main === module) build();

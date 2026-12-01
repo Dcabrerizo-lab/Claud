@@ -173,7 +173,8 @@ const Nebenkosten = (function () {
 
   function de(s) { if (!s) return '…'; const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; }
   function zahl(x) { return String(Math.round(+x * 100) / 100).replace('.', ','); }
-  function eur(x) { return (Math.round(x * 100) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+  var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
+  function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
   return { ARTEN, einordnen, pruefe, einwendungen, antragUebernahme, zwoelfMonateNach, monate, co2Vermieter };
 })();
 if (typeof module !== 'undefined') module.exports = Nebenkosten;

@@ -139,6 +139,7 @@
   "fri.feld.fest.fehlt": "Schreiben Sie den Tag dazu.",
   "fri.rechnung.feiertag": "Die App rechnet nur mit Feiertagen in ganz Deutschland. Gibt es in Ihrem Bundesland noch einen Feiertag? Dann kann es 1 Tag später sein.",
   "fri.rechnung.wid": "Der Brief ist vom {datum}. Für das Amt kommt ein Brief 4 Tage später an: {bekannt}. Ab dann haben Sie 1 Monat Zeit. Ist der letzte Tag ein Samstag, Sonntag oder Feiertag? Dann dürfen Sie bis zum nächsten Werktag.",
+  "fri.rechnung.wid3": "Der Brief ist vom {datum}. Bei dieser Stelle kommt ein Brief für das Amt 3 oder 4 Tage später an. Das hängt vom Bundesland ab. Die App rechnet zur Sicherheit mit 3 Tagen: {bekannt}. Ab dann haben Sie 1 Monat Zeit. Ist der letzte Tag ein Samstag, Sonntag oder Feiertag? Dann dürfen Sie bis zum nächsten Werktag.",
   "fri.rechnung.wid.ohne": "Das Datum vom Brief fehlt. Die App rechnet ab dem Tag, an dem Sie den Brief bekommen haben: {bekannt}. Ab dann haben Sie 1 Monat Zeit.",
   "fri.rechnung.wid.zugang": "Sie haben den Brief am {bekannt} bekommen. Ab dann haben Sie 1 Monat Zeit.",
   "fri.rechnung.woche": "Sie haben den Brief am {bekannt} bekommen. Ab dann haben Sie so viel Zeit: {dauer}.",
@@ -169,8 +170,8 @@
   "hh.label": "Wohnen noch andere Erwachsene bei Ihnen, die oben nicht gezählt sind?",
   "home.brief.t": "Sie können einen Bescheid, eine Abrechnung oder ein Gutachten prüfen und einen Widerspruch schreiben.",
   "home.geld.t": "Hilfe bei Schulden. Was bleibt Ihnen bei einer Pfändung? Ihr Geld planen. Spar-Tipps. Kostenlose Beratung.",
-  "home.hero.meta": "Etwa 5 Minuten. Sie müssen sich nicht anmelden.",
-  "home.leistungen.t": "Sie beantworten Fragen und sehen sofort das Ergebnis. Das dauert etwa 5 Minuten.",
+  "home.hero.meta": "Etwa 3 Minuten. Sie müssen sich nicht anmelden.",
+  "home.leistungen.t": "Sie beantworten Fragen und sehen sofort das Ergebnis. Das dauert etwa 3 Minuten.",
   "kb.bis": "Unterlagen bringen bis (müssen Sie nicht ausfüllen)",
   "kb.d.hilfen": "Diese Hilfen passen vielleicht zu Ihnen",
   "kb.intro": "Machen Sie einen Haken bei allem, was Ihr Klient bekommen soll. Daraus wird ein Blatt. Sie können es drucken oder teilen.",
@@ -568,5 +569,6 @@
   "bp.sa.lohnB": "Lohn brutto (wenn Sie ihn wissen)",
   "bp.sa.nettoFrei": "Das Amt hat den Freibetrag für Ihren Lohn wohl vom Netto berechnet. Viele Ämter nehmen 30 % vom Brutto. Dann bekommen Sie {diff} mehr im Monat. Das Gesetz ist hier nicht klar. Fragen Sie beim Amt nach. Oder legen Sie rechtzeitig Widerspruch ein.",
   "bp.sa.zwischen": "Im Bescheid steht mehr Einkommen als bei 30 % Freibetrag vom Brutto. Es sind {diff} mehr im Monat. Es passt auch nicht zu 30 % vom Netto. Wie das Amt gerechnet hat, ist nicht klar. Fragen Sie beim Amt nach. Oder legen Sie rechtzeitig Widerspruch ein.",
-  "t.hlu.wg": "Sie wohnen mit anderen in einer Wohnung? Zum Beispiel in einer WG? Dann denkt das Sozialamt vielleicht: Sie wirtschaften zusammen und die anderen helfen Ihnen. Das können Sie widerlegen. Zum Beispiel mit einer Erklärung: Jeder bezahlt für sich."
+  "t.hlu.wg": "Sie wohnen mit anderen in einer Wohnung? Zum Beispiel in einer WG? Dann denkt das Sozialamt vielleicht: Sie wirtschaften zusammen und die anderen helfen Ihnen. Das können Sie widerlegen. Zum Beispiel mit einer Erklärung: Jeder bezahlt für sich.",
+  "beh.pruefenPvog": "Die Anschrift stammt aus dem amtlichen Verzeichnis von Bund und Ländern (servicesuche.bund.de, abgerufen {stand}). Bitte prüfen Sie sie vor dem Absenden. Behörden ziehen manchmal um."
 }

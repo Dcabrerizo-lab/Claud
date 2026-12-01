@@ -1,5 +1,6 @@
 // Tests: Bescheid-Check Grundsicherung im Alter und bei Erwerbsminderung (Erweiterung, nicht Teil von npm test der App 1.2.0)
 'use strict';
+const { lcg } = require('../zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const Rules = require('../../src/rules.js');
 const G = require('../../erweiterungen/bescheid-gsa.js');
 const W = require('../../erweiterungen/widerspruch.js');
@@ -67,7 +68,7 @@ const mini = lb(1040, 400);
 ok('Minijob (brutto = netto 400 statt 800 netto angegeben): Brutto kleiner als Netto zählt nicht', G.freiArbeit(800, R, 400) === 240 && pe(mini).wirkung !== 'pruefen');
 
 // 3. Gleicher Betrag wie die App: alleinstehende Rentner (mit und ohne Grundrentenzeiten), ohne Betriebsrente (die App kennt sie nicht)
-let rnd = 777; const zuf = () => (rnd = (rnd * 1103515245 + 12345) % 2147483648) / 2147483648;
+let rnd = 777; const zuf = () => (rnd = lcg(rnd)) / 2147483648;
 let verglichen = 0;
 for (let i = 0; i < 1500; i++) {
   // Miete höchstens 890 €: darüber deckelt die App seit 24.11.2026 auf das Eineinhalbfache der Orientierungsgrenze (Stufe III, 1 Person: etwa 894 €;

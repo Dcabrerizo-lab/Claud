@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "Still missing: {liste}",
+  "erg.f.einkommen": "Income",
+  "erg.f.vermoegen": "Savings",
+  "erg.f.miete": "Rent",
+  "erg.angeben": "Enter now",
+  "erg.siegel": "Checked",
+  "erg.siegel.stand": "Figures as of: {stand}",
+  "erg.siegel.quelle": "Source: {q}",
+  "erg.abgl.wohngeld": "Compared with the official housing benefit calculator (Wohngeldrechner, BMWSB) on {datum}.",
+  "erg.abgl.kiz": "Compared with the KiZ-Lotse of the Familienkasse on {datum}.",
+  "erg.abgl.elterngeld": "Compared with the parental allowance calculator of the Familienportal on {datum}.",
+  "erg.de": "Show in German",
+  "erg.next.h": "Next step",
+  "erg.next.fehlt": "Still open: {liste}. With this information, SoLo can assess the benefits more precisely.",
+  "erg.next.antrag": "First: apply for {was}.",
+  "erg.weg.h": "Either – or: {a} or {b}"
+}

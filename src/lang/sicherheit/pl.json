@@ -1,0 +1,19 @@
+{
+  "sich.geraet.h": "Zapisane w formie zaszyfrowanej",
+  "sich.geraet.an": "Zawsze włączone: wszystkie dane są na tym urządzeniu przechowywane tylko w formie zaszyfrowanej.",
+  "sich.geraet.aus": "W tej przeglądarce nie jest to możliwe. Z kodem PIN dane i tak są szyfrowane.",
+  "sich.geraet.t.app": "Wszystkie zapisane dane są na tym urządzeniu zaszyfrowane, także bez kodu PIN. Klucz znajduje się w chronionym magazynie kluczy telefonu (Android Keystore lub pęk kluczy iOS) i nigdy nie opuszcza urządzenia. Kod PIN to dodatkowa ochrona.",
+  "sich.geraet.t.web": "Wszystkie zapisane dane są w tej przeglądarce zaszyfrowane, także bez kodu PIN. Klucz zostaje w przeglądarce; strony internetowe nie mogą go odczytać. Ale każdy, kto może korzystać z tej przeglądarki, może otworzyć dane: chroni przed tym tylko kod PIN. Po usunięciu danych strony znikają też dane.",
+  "sich.auto.h": "Usuwać stare sprawy automatycznie?",
+  "sich.auto.t": "SoLo może usuwać sprawy, które długo nie były zmieniane. Mniej zapisanych danych to większe bezpieczeństwo. Można to później zmienić: Ustawienia → Bezpieczeństwo i dane.",
+  "sich.auto.nein": "Nie, zachować",
+  "sich.auto.ok": "Zapisano: sprawy są usuwane {n} dni po ostatniej zmianie.",
+  "sich.auto.nein.ok": "Zapisano: sprawy zostają, dopóki ktoś ich nie usunie.",
+  "kw.code.ist": "Kod przekazania:",
+  "kw.code.hinweis": "Kod należy przekazać osobno: ustnie lub inną drogą niż plik, nigdy w tej samej wiadomości.",
+  "kw.code.neu": "Inny kod",
+  "kw.code.wie": "Treść jest zawsze zaszyfrowana (AES-256). Kod przekazania jest losowy i ma 12 znaków. Bez niego pliku ani kodu QR nie da się otworzyć – według obecnej wiedzy nawet przy dużej mocy obliczeniowej. Nic nie przechodzi przez serwer.",
+  "kw.imp.code": "Kod przekazania",
+  "kw.imp.codeT": "Treść jest zaszyfrowana. Kod przekazania (12 znaków) poradnia podaje osobno.",
+  "kw.imp.codeFalsch": "Kod jest nieprawidłowy. Proszę sprawdzić jeszcze raz (12 znaków, myślniki nie mają znaczenia)."
+}

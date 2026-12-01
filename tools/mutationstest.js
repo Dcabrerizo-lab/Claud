@@ -114,6 +114,9 @@ const M = [
   ['Grundsicherungsgeld: Versicherungspauschale neben Lohn', 'return a + Math.min(anders, lohn > 0 ? Math.max(0, R.versPauschale - lohn) : R.versPauschale);', 'return a + R.versPauschale;'],
   ['Grundsicherungsgeld: Versicherungspauschale über dem anderen Einkommen', 'return a + Math.min(anders, lohn > 0 ? Math.max(0, R.versPauschale - lohn) : R.versPauschale);', 'return a + (lohn > 0 ? Math.min(anders, Math.max(0, R.versPauschale - lohn)) : R.versPauschale);'],
   ['Grundsicherungsgeld: kein Rest der Versicherungspauschale bei Lohn unter 30 €', 'lohn > 0 ? Math.max(0, R.versPauschale - lohn) :', 'lohn > 0 ? 0 :'],
+  // Raster 01.12.2026 (Rechtsmatrix familie vp-01, grusi ZUK-01)
+  ['Kinderzuschlag: Versicherungspauschale des Werkstatt-Beschäftigten mindert das Arbeitslosengeld des Partners', 'andereRoh - (h.egFreiSGB || 0) - vPauschAndere(h)', 'andereRoh - (h.egFreiSGB || 0) - (h.vPausch || 0)'],
+  ['Künftige Leistung: Krankengeld ohne Betrag verhindert die Rechnung mit Elterngeld', "if (!(betrag > 0) && eg.level === 'ja' && h.baby === 'bald'", "if (!quelle && eg.level === 'ja' && h.baby === 'bald'"],
   ['Grundsicherungsgeld: Freibetrag für Arbeit aus den Löhnen beider Personen zusammen', "h.pers.filter((x) => x[0] === 'lohn' && x[5] === p)", "h.pers.filter((x) => x[0] === 'lohn')"],
   ['Wohngeld: Werbungskosten-Pauschbetrag je Einkommen statt je Person', 'const t = Math.min(topf[p], x[1]); topf[p] -= t; return t;', 'const t = Math.min(topf[p], x[1]); return t;'],
   ['Wohngeld: § 16-Abzug für „möglich“ je Einkommen statt je Person', 'const ab = [t[0], Math.max(t[1], abHi[p] || 0)];', 'const ab = t;'],
@@ -157,7 +160,7 @@ const ORIG = {};
 M.forEach((m) => { ORIG[DATEI(m)] = ORIG[DATEI(m)] || fs.readFileSync(path.join(ROOT, DATEI(m)), 'utf8'); });
 // Reihenfolge: billige Tests zuerst, teure (strict, einfach-gleich, raster, eigenschaften) zuletzt. Die Reihenfolge ändert
 // das Ergebnis nicht (entdeckt = irgendein Test rot), nur die Laufzeit.
-const TESTS = ['test.js', 'test-netto.js', 'test-beh.js', 'test-faelle.js', 'test-pruefliste.js', 'test-grenzen.js', 'test-formulare.js', 'test-amtlich.js', 'test-amtlich-wohngeld.js', 'test-ba-beispiele.js', 'test-musterbescheide.js', 'test-musterbescheide-2.js', 'test-paar-einkommen.js', 'test-strict.js', 'test-einfach-gleich.js 3000', 'test-raster.js ' + (process.env.MUT_RASTER || 8000), 'test-eigenschaften.js ' + (process.env.MUT_EIGEN || 3000)];
+const TESTS = ['test.js', 'test-netto.js', 'test-beh.js', 'test-faelle.js', 'test-pruefliste.js', 'test-grenzen.js', 'test-formulare.js', 'test-amtlich.js', 'test-amtlich-wohngeld.js', 'test-ba-beispiele.js', 'test-musterbescheide.js', 'test-musterbescheide-2.js', 'test-paar-einkommen.js', 'test-rechtsmatrix-familie.js', 'test-rechtsmatrix-grusi.js', 'test-rechtsmatrix-pflege.js', 'test-strict.js', 'test-einfach-gleich.js 3000', 'test-raster.js ' + (process.env.MUT_RASTER || 8000), 'test-eigenschaften.js ' + (process.env.MUT_EIGEN || 3000)];
 // Killer-Test zuerst: tools/mutation-killer.json merkt je Fehler den Test, der ihn zuletzt fand. Der läuft zuerst; findet er
 // den Fehler nicht mehr, laufen alle übrigen Tests wie bisher. Ergebnis je Fehler (entdeckt/nicht entdeckt) bleibt gleich.
 // Neu schreiben: MUT_KILLER_SCHREIBEN=1 (ergänzt tools/mutation-killer.json), MUT_KILLER_AUS=<datei> (nur die eigenen, z. B. Artefakt in CI).
