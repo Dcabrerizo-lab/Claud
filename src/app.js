@@ -746,6 +746,7 @@
     bereicheText();
     vgRender();
     schalterText(); einstStatus(); ordnerRender();
+    soloVlEinst(); if (window.VORLESEN && window.VORLESEN.aktualisieren) window.VORLESEN.aktualisieren(); // Vorlesen: Beschriftungen (auch Einfache Sprache)
     if (typeof PflegeAssistent !== 'undefined' && $('pflegeAssist').firstChild) paStarten(false); // Pflege-Einschätzung (Einfache Sprache) an derselben Stelle neu zeichnen
   }
 
@@ -1360,6 +1361,7 @@
     tippsHtml = (alle.length ? tippHtml('licht', t('gut.h'), listItems(alle.map(function (z) { return tL(z[0], z[1]); })), 'gutWissen') : '') +
       tippHtml('person', t('res.beratung'), '<p>' + esc(t('foot.2')) + '</p>', 'beratung');
     $('cards').innerHTML = kartenHtml(out.results, out.wege) + (VAR_PFLEGE ? varKinderHinweis() : ''); // Pflege-Variante: Hinweis auf SoLo bei Kindern
+    soloVlKarten();
     Object.keys(openIds).forEach(function (id) { var d = document.querySelector('#' + id + ' details'); if (d) d.open = true; });
     Object.keys(tippOffen).forEach(function (id) { var d = $(id); if (d) d.open = true; });
     if (neinOpen) { var nb = document.querySelector('#cards .neinbox'); if (nb) nb.open = true; }
@@ -3019,7 +3021,7 @@
       wegSpeichern: function (w) { if (w) Store.set('lotse.checkWeg', w); else Store.remove('lotse.checkWeg'); },
       frageAus: function (id) { return VAR_PFLEGE && VAR_FRAGEN_AUS.indexOf(id) >= 0; },
       fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt
-      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); },
+      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); },
       verzoegerung: window.__SOLO_TEST__ ? 0 : 250
     }, $('schritte'));
     Store.get('lotse.checkWeg', function (v) { Schritte.wegLaden(v || (VAR_PFLEGE && !beratung ? 'schritt' : v), beratung); }); // Pflege-Variante: Frage für Frage als Standard
@@ -3788,7 +3790,7 @@
     if (a === 'sparen') spRender(false);
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
-    if (VAR_PFLEGE) varAnsicht(a);
+    if (VAR_PFLEGE) varAnsicht(a); else soloVorlesen();
     document.querySelectorAll('#appnav button').forEach(function (b) { if (b.getAttribute('data-ansicht') === navA) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (navBereit) Navigation.melde(); else { try { if (location.hash !== '#' + a) history.replaceState(null, '', '#' + a); } catch (e) {} }
     bereicheText();
@@ -5215,6 +5217,91 @@
     navBereit = true;
   }
 
+
+  // ===================== Vorlesen in SoLo (src/vorlesen.js; Benchmark-Umsetzung 01.12.2026, vorher nur in SoLo Pflege & Rente) =====================
+  // Freiwillig: kleiner runder Lautsprecher-Knopf oben in der Kopfzeile jeder Seite (neben „Zurück“, auf der Startseite neben Sprache und Lupe)
+  // und je Ergebnis-Karte (aufgeklappt, liest nur diese Karte). Gerätestimme, offline, keine Daten nach außen. Ohne Stimme für die Sprache ist der
+  // Knopf aus; den Hinweis zeigt Einstellungen → Anzeige → Vorlesen. Dort auch „Knopf zeigen“ (Standard an) und „Langsam vorlesen“.
+  // SoLo Pflege & Rente hat eigene Stellen (varVorlesen); diese Funktionen tun dort nichts.
+  function soloVl() { return !VAR_PFLEGE && window.VORLESEN && typeof window.VORLESEN.knopf === 'function' && window.VORLESEN.moeglich && window.VORLESEN.moeglich(); }
+  var soloVlBereit = false, soloVlKnopf = true;
+  function soloVlAn() { return soloVlKnopf; }
+  function soloVlStart() {
+    if (soloVlBereit) return; soloVlBereit = true;
+    window.VORLESEN.uebersetzer(t); // Vorlesen in der App-Sprache, auch Einfache Sprache
+    // Unterseiten (Einstellungen, Mein Ordner, Briefe …) öffnen ohne zeigeAnsicht: nach jedem Klick und Zurück den Knopf nachziehen
+    var spaeter = function () { setTimeout(soloVorlesen, 0); };
+    document.addEventListener('click', spaeter); window.addEventListener('popstate', spaeter);
+    Store.get('lotse.vorlesenKnopf', function (v) { soloVlKnopf = v !== '0'; $('app').classList.toggle('vl-aus', !soloVlKnopf); if ($('vlEinst')) soloVlEinst(); });
+  }
+  function soloVorlesen() {
+    if (!soloVl()) return;
+    try {
+      soloVlStart();
+      var a = aktAnsicht, v = $('v-' + a); if (!v) return;
+      if (a === 'start') {
+        var lupe = $('suLupeStart'), l0 = window.VORLESEN.knopf(lupe.parentNode, { klein: true, wurzel: v });
+        if (l0) { l0.classList.add('solo-vl'); l0.id = 'vlStart'; if (lupe.nextSibling !== l0) lupe.parentNode.insertBefore(l0, lupe.nextSibling); lupe.parentNode.classList.add('mit-vl'); }
+        return;
+      }
+      // Leistungs-Check Frage für Frage: liest die aktuelle Frage (src/schritte.js zeichnet sie neu)
+      var wurzel = (a === 'leistungen' && $('schritte') && !$('schritte').hidden) ? $('schritte') : v;
+      var kopf = null;
+      v.querySelectorAll('.nav-kopf').forEach(function (k) { if (!kopf && !k.hidden && !k.closest('[hidden]')) kopf = k; });
+      var h = v.querySelector('h2:not([hidden])');
+      var box = kopf || (h ? h.parentNode : v), l = window.VORLESEN.knopf(box, { klein: true, wurzel: wurzel });
+      if (!l) return;
+      l.classList.add('solo-vl');
+      if (kopf) { if (l !== kopf.lastElementChild) kopf.appendChild(l); }
+      else if (h && h.nextSibling !== l) { l.classList.add('solo-vl-h'); box.insertBefore(l, h.nextSibling); }
+    } catch (e) { /* Vorlesen ist eine Hilfe; Fehler darin dürfen die Seite nicht stören */ }
+  }
+  // Je Ergebnis-Karte: Knopf oben im aufgeklappten Teil, liest Name, Einschätzung und den sichtbaren Inhalt der Karte
+  function soloVlKarten() {
+    if (!soloVl()) return;
+    try {
+      soloVlStart();
+      document.querySelectorAll('#cards article.card > details > .body').forEach(function (b) {
+        var l = window.VORLESEN.knopf(b, { klein: true, wurzel: b.closest('article'), aria: 'vl.karte' });
+        if (l) l.classList.add('solo-vl', 'solo-vl-karte');
+      });
+    } catch (e) { /* wie oben */ }
+  }
+  // Einstellungen → Anzeige: Gruppe „Vorlesen“ (nur wenn das Gerät eine Sprachausgabe hat)
+  function soloVlEinst() {
+    if (!soloVl() || !$('bigBtn')) return;
+    soloVlStart();
+    var g = $('vlEinst');
+    var schalter = function (id, k, unter) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'schalter'; b.id = id; b.setAttribute('role', 'switch');
+      b.innerHTML = '<span class="schalter-t"><span></span>' + (unter ? '<span class="schalter-unter" id="' + id + 'T"></span>' : '') + '</span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span>';
+      if (unter) b.setAttribute('aria-describedby', id + 'T');
+      b.setAttribute('data-k', k); var p = document.createElement('p'); p.appendChild(b); return p;
+    };
+    if (!g) {
+      g = document.createElement('div'); g.className = 'set-gruppe'; g.id = 'vlEinst'; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'vlEinstH');
+      var hh = document.createElement('h3'); hh.id = 'vlEinstH'; g.appendChild(hh);
+      g.appendChild(schalter('vlZeigen', 'vl.set.zeigen', true));
+      g.appendChild(schalter('vlLangsam', 'vl.set.langsam', false));
+      var hin = document.createElement('p'); hin.className = 'small muted'; hin.id = 'vlKeineStimme'; hin.setAttribute('role', 'status'); g.appendChild(hin);
+      var grp = $('bigBtn').closest('.set-gruppe'); grp.parentNode.insertBefore(g, grp.nextSibling);
+      $('vlZeigen').addEventListener('click', function () {
+        var an = !soloVlAn(); soloVlKnopf = an; Store.set('lotse.vorlesenKnopf', an ? '1' : '0');
+        if (!an) window.VORLESEN.stop();
+        $('app').classList.toggle('vl-aus', !an); soloVlEinst();
+      });
+      $('vlLangsam').addEventListener('click', function () { window.VORLESEN.tempoSetzen(window.VORLESEN.tempo() === 'langsam' ? 'normal' : 'langsam'); soloVlEinst(); });
+    }
+    $('vlEinstH').textContent = t('vl.set.h');
+    $('vlZeigen').querySelector('.schalter-t > span').textContent = t('vl.set.zeigen');
+    $('vlZeigenT').textContent = t('vl.set.t');
+    $('vlLangsam').querySelector('.schalter-t > span').textContent = t('vl.set.langsam');
+    [['vlZeigen', soloVlAn()], ['vlLangsam', window.VORLESEN.tempo() === 'langsam']].forEach(function (x) {
+      $(x[0]).setAttribute('aria-checked', x[1] ? 'true' : 'false'); $(x[0]).querySelector('.schalter-zst').textContent = t(x[1] ? 'set.an' : 'set.aus');
+    });
+    var keine = window.VORLESEN.verfuegbar() === false;
+    $('vlKeineStimme').textContent = keine ? t('vl.keineStimme') : ''; $('vlKeineStimme').hidden = !keine;
+  }
 
   /*VAR-PFLEGE-ANFANG*/
   // ===================== Variante Pflege („SoLo Pflege“, nur bei VARIANTE=pflege aktiv) =====================

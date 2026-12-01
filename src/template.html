@@ -1176,6 +1176,14 @@
   .top .sprach-knopf + .su-lupe-knopf { margin-inline-start: -12px; }
   /* Große Schrift: Sprachwahl und Lupe bleiben in einer Zeile (UX-Audit A, Aufgabe 8); die Sprachliste lässt Platz für die Lupe */
   .top .sprach-knopf { max-width: calc(100% - 56px); }
+  /* Vorlesen in SoLo (src/vorlesen.js, kleine Form): runder Lautsprecher neben Lupe bzw. am Ende der Kopfzeile mit „Zurück“; aus: Einstellungen */
+  .app.vl-aus .solo-vl { display: none !important; }
+  .top.mit-vl .sprach-knopf { max-width: calc(100% - 112px); }
+  .top .solo-vl { align-self: flex-start; margin-inline-start: -16px; }
+  .nav-kopf > .solo-vl { margin-inline-start: auto; margin-inline-end: 52px; }
+  .solo-vl-h { margin: 0 0 10px; }
+  .solo-vl-karte { float: right; margin: 0 0 6px 10px; }
+  [dir="rtl"] .solo-vl-karte { float: left; margin: 0 10px 6px 0; }
   .app:not([data-ansicht="start"]) #inhalt .pa-zeile { padding-inline-end: 52px; }
   .su-fenster { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--bg); padding: max(16px, env(safe-area-inset-top)) 16px 24px; }
   .su-fenster > * { max-width: 640px; margin-inline: auto; }
