@@ -169,7 +169,7 @@
   .sf-wahl .weg-sym { color: var(--on-c); }
   /* Pflegegrad-Einschätzung: Frage ganz oben, eine Spalte, Zurück oben, Links unten */
   .app[data-ansicht="pflege"] .notices, .app[data-ansicht="pflege"] .first { display: none !important; }
-  .pa-kopf { display: grid; gap: 4px; }
+  .pa-kopf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; } /* Spalte nie breiter als der Bildschirm (Pflege-Variante fr/pl auf 320 px) */
   .pa-zeile { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
   .pa-kopf .pa-zur, .nav-kopf .pa-zur { padding: 8px 0; font-weight: 700; text-decoration: none; }
   /* Gemeinsamer Zurück-Knopf (src/navigation.js): oben links in einer Kopfzeile, auf jeder Unterseite gleich */
@@ -1552,7 +1552,7 @@
   .app:not([data-ansicht="start"]) #inhalt :is(.pa-zeile, .nav-kopf), .app:not([data-ansicht="start"]) #inhalt .ansicht .ans-h,
   .app:not([data-ansicht="start"]) #inhalt :is(#paNurDe, .unterseite > h2:first-child, .unterseite > .us-kopf) { padding-inline-end: var(--wz, 156px); }
   #paNurDe { margin-inline-end: 0; }
-  .app:not([data-ansicht="start"]) #inhalt :is(.notices, #firstNotice) > :first-child:not([hidden]), .app:not([data-ansicht="start"]) #firstNotice { margin-inline-end: var(--wz, 156px); }
+  .app:not([data-ansicht="start"]) #inhalt .notices > :first-child:not([hidden]), .app:not([data-ansicht="start"]) #firstNotice { margin-inline-end: var(--wz, 156px); } /* nicht zusätzlich der Absatz im Erststart-Hinweis (sonst doppelter Rand, Text in einer Spalte von 1 Zeichen) */
   .pa-zur { white-space: nowrap; flex: none; }
   #inhalt .pa-zeile { flex-wrap: wrap; row-gap: 0; } /* große Schrift: Fortschritt („Teil 1 von 7“) rutscht unter „Zurück“ statt in eine schmale Spalte */
   .app.pm .werkzeuge, .app.pm .hilfe-knopf { display: none !important; }
@@ -1578,6 +1578,8 @@
   html.schrift-gross .top h1 .logo { width: 36px; height: 36px; border-radius: 10px; }
   html.schrift-gross .top .sprach-knopf { max-width: calc(100% - 112px); }
   html.schrift-gross .hilfe-knopf { width: 44px; padding: 0; }
+  /* sehr schmale Bildschirme (320 px): Hilfe nur als Symbol (Name bleibt für Vorlesefunktionen), sonst bleibt neben den Werkzeugen kaum Platz für Hinweise */
+  @media (max-width: 359px) { .hilfe-knopf { width: 44px; padding: 0; } .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; } }
   html.schrift-gross .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   html.schrift-gross #v-start .gruss { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
   html.schrift-gross .start-raster { margin-top: var(--sp-2); }

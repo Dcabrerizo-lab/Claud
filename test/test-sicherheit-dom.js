@@ -118,8 +118,11 @@ const anlegen = (A, name) => {
   einst(D);
   ck('[geraet] Anzeige „Verschlüsselt gespeichert: immer an“', await bis(() => D.d.getElementById('vgGeraet') && D.d.getElementById('vgGeraet').textContent.includes(DE['sich.geraet.an'])));
   const m = D.d.getElementById('miete'); m.value = '812'; m.dispatchEvent(new D.w.Event('input', { bubbles: true })); m.dispatchEvent(new D.w.Event('change', { bubbles: true }));
-  await warte(600);
-  ck('[geraet] Neue Eingabe nur verschlüsselt gespeichert', mem3['lotse.state'].startsWith('SOLOG1:') && !JSON.stringify(mem3).includes('812'));
+  const vorher = mem3['lotse.state'];
+  await bis(() => mem3['lotse.state'] !== vorher, 5000);
+  // Nur Klartext-Werte durchsuchen: im Base64-Geheimtext kann „812“ zufällig vorkommen (wackliger Test in CI, 01.12.2026)
+  const klar = Object.values(mem3).filter((v) => !String(v).startsWith('SOLOG1:')).join('|');
+  ck('[geraet] Neue Eingabe nur verschlüsselt gespeichert', mem3['lotse.state'] !== vorher && mem3['lotse.state'].startsWith('SOLOG1:') && !klar.includes('812'), klar.slice(0, 200));
   ck('Keine Skriptfehler (mit Schlüsselablage)', D.errors.length === 0, D.errors);
   D.w.close();
   const E = app(mem3, fakeIdb(ablage));
