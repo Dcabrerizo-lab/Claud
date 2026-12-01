@@ -100,5 +100,21 @@
   "fri.art.wid.offen": "Widerspruch، Einspruch یا Klage (اعتراض یا شکایت)",
   "fri.art.wid.wg": "Widerspruch یا Klage علیه تصمیم ({stelle})",
   "fri.wid.offen": "نام راه اعتراض بسته به اداره فرق می‌کند: بیشتر وقت‌ها Widerspruch، برای کمک‌هزینه فرزند (Kindergeld) به آن Einspruch می‌گویند و گاهی فقط شکایت در دادگاه (Klage) ممکن است. اینکه کدام برای شما درست است، در Rechtsbehelfsbelehrung در پایان نامه نوشته شده است. نامه شما باید تا این روز به آنجا رسیده باشد.",
-  "fri.wid.wg": "کمک‌هزینه مسکن (Wohngeld): در بعضی ایالت‌ها Widerspruch وجود ندارد. آن وقت فقط شکایت (Klage) در Verwaltungsgericht ممکن است، با همان مهلت. اینکه کدام برای شما درست است، در Rechtsbehelfsbelehrung در پایان تصمیم نوشته شده است."
+  "fri.wid.wg": "کمک‌هزینه مسکن (Wohngeld): در بعضی ایالت‌ها Widerspruch وجود ندارد. آن وقت فقط شکایت (Klage) در Verwaltungsgericht ممکن است، با همان مهلت. اینکه کدام برای شما درست است، در Rechtsbehelfsbelehrung در پایان تصمیم نوشته شده است.",
+  "fri.push.label": "یادآوری روی گوشی",
+  "fri.push.t": "حتی وقتی SoLo بسته است: 7 و 2 روز پیش از پایان مهلت و در روز آخر، ساعت 9 صبح. اعلان فقط تاریخ را نشان می‌دهد، نه محتوا را.",
+  "fri.push.web": "یادآوری روی گوشی فقط در اپ وجود دارد. در مرورگر، SoLo هنگام باز شدن یادآوری می‌کند.",
+  "fri.push.frage": "وقتی SoLo بسته است هم یادآوری شود؟",
+  "fri.push.frage.t": "یک اعلان 7 و 2 روز پیش و در روز آخر. هر زمان در تنظیمات قابل خاموش کردن است.",
+  "fri.push.ja": "بله، یادآوری شود",
+  "fri.push.nein": "نه، ممنون",
+  "fri.push.an": "یادآوری روی گوشی روشن است.",
+  "fri.push.verweigert": "اعلان‌ها برای SoLo مجاز نیستند. این را می‌توان در تنظیمات گوشی تغییر داد.",
+  "fri.push.titel": "SoLo: مهلت",
+  "fri.push.in": "{n} روز دیگر یک مهلت تمام می‌شود ({datum}).",
+  "fri.push.inMehr": "{n} روز دیگر {m} مهلت تمام می‌شود ({datum}).",
+  "fri.push.heute": "امروز یک مهلت تمام می‌شود.",
+  "fri.push.heuteMehr": "امروز {m} مهلت تمام می‌شود.",
+  "fri.push.mehr": "جزئیات در SoLo زیر «پوشهٔ من».",
+  "fri.push.kanal": "مهلت‌ها"
 }

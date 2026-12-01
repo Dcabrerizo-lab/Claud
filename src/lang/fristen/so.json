@@ -100,5 +100,21 @@
   "fri.art.wid.offen": "Widerspruch, Einspruch ama Klage (diidmo ama dacwad)",
   "fri.art.wid.wg": "Widerspruch ama Klage ka dhan ah go'aanka ({stelle})",
   "fri.wid.offen": "Magaca habka diidmadu wuu ku kala duwan yahay xafiiska: inta badan Widerspruch, lacagta carruurta (Kindergeld) waa Einspruch, mararka qaarkoodna waxaa suurtagal ah oo keliya dacwad maxkamadeed (Klage). Midka adiga ku khuseeya wuxuu ku qoran yahay Rechtsbehelfsbelehrung ee dhammaadka warqadda. Warqaddaadu waa inay halkaas gaartaa ugu dambayn maalintan.",
-  "fri.wid.wg": "Kaalmada kirada (Wohngeld): gobollada qaarkood ma jiro Widerspruch. Markaas waxaa suurtagal ah oo keliya dacwad (Klage) oo la geeyo Verwaltungsgericht, isla waqtigaas. Midka adiga ku khuseeya wuxuu ku qoran yahay Rechtsbehelfsbelehrung ee dhammaadka go'aanka."
+  "fri.wid.wg": "Kaalmada kirada (Wohngeld): gobollada qaarkood ma jiro Widerspruch. Markaas waxaa suurtagal ah oo keliya dacwad (Klage) oo la geeyo Verwaltungsgericht, isla waqtigaas. Midka adiga ku khuseeya wuxuu ku qoran yahay Rechtsbehelfsbelehrung ee dhammaadka go'aanka.",
+  "fri.push.label": "Xusuusin taleefanka",
+  "fri.push.t": "Xitaa marka SoLo xiran yahay: 7 iyo 2 maalmood ka hor muddada iyo maalinta ugu dambaysa, saacadda 9 subaxnimo. Ogeysiisku wuxuu muujinayaa taariikhda oo keliya, ma aha nuxurka.",
+  "fri.push.web": "Xusuusinta taleefanka waxay ku jirtaa app-ka oo keliya. Biraawsarka, SoLo wuxuu xusuusiyaa marka la furo.",
+  "fri.push.frage": "Xusuusi xitaa marka SoLo xiran yahay?",
+  "fri.push.frage.t": "Ogeysiis 7 iyo 2 maalmood ka hor iyo maalinta ugu dambaysa. Wakhti kasta waa laga demin karaa dejinta.",
+  "fri.push.ja": "Haa, xusuusi",
+  "fri.push.nein": "Maya, mahadsanid",
+  "fri.push.an": "Xusuusinta taleefanku waa shidan tahay.",
+  "fri.push.verweigert": "Ogeysiisyada looma oggola SoLo. Tan waxaa lagu beddeli karaa dejinta taleefanka.",
+  "fri.push.titel": "SoLo: muddo",
+  "fri.push.in": "{n} maalmood kadib muddo ayaa dhammaanaysa ({datum}).",
+  "fri.push.inMehr": "{n} maalmood kadib {m} muddo ayaa dhammaanaya ({datum}).",
+  "fri.push.heute": "Maanta muddo ayaa dhammaanaysa.",
+  "fri.push.heuteMehr": "Maanta {m} muddo ayaa dhammaanaya.",
+  "fri.push.mehr": "Wax badan SoLo gudihiisa „Galkayga“.",
+  "fri.push.kanal": "Muddooyin"
 }

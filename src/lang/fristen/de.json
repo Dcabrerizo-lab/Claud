@@ -100,5 +100,21 @@
   "fri.art.wid.offen": "Widerspruch, Einspruch oder Klage",
   "fri.art.wid.wg": "Widerspruch oder Klage gegen den Bescheid ({stelle})",
   "fri.wid.offen": "Das Rechtsmittel heißt je nach Stelle anders: meistens Widerspruch, beim Kindergeld Einspruch, manchmal ist nur die Klage möglich. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Dein Schreiben muss bis zu diesem Tag dort angekommen sein.",
-  "fri.wid.wg": "Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
+  "fri.wid.wg": "Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids.",
+  "fri.push.label": "Erinnerung auf dem Handy",
+  "fri.push.t": "Auch wenn SoLo geschlossen ist: 7 und 2 Tage vor einer Frist und am letzten Tag, morgens um 9 Uhr. Die Mitteilung nennt nur das Datum, nicht den Inhalt.",
+  "fri.push.web": "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen.",
+  "fri.push.frage": "Auch erinnern, wenn SoLo geschlossen ist?",
+  "fri.push.frage.t": "Eine Mitteilung 7 und 2 Tage vorher und am letzten Tag. Jederzeit abschaltbar in den Einstellungen.",
+  "fri.push.ja": "Ja, erinnern",
+  "fri.push.nein": "Nein, danke",
+  "fri.push.an": "Erinnerung auf dem Handy ist an.",
+  "fri.push.verweigert": "Mitteilungen sind für SoLo nicht erlaubt. Das lässt sich in den Einstellungen des Handys ändern.",
+  "fri.push.titel": "SoLo: Frist",
+  "fri.push.in": "In {n} Tagen endet eine Frist ({datum}).",
+  "fri.push.inMehr": "In {n} Tagen enden {m} Fristen ({datum}).",
+  "fri.push.heute": "Heute endet eine Frist.",
+  "fri.push.heuteMehr": "Heute enden {m} Fristen.",
+  "fri.push.mehr": "Mehr in SoLo unter „Mein Ordner“.",
+  "fri.push.kanal": "Fristen"
 }

@@ -100,5 +100,21 @@
   "fri.art.wid.offen": "Widerspruch أو Einspruch أو Klage (اعتراض أو دعوى)",
   "fri.art.wid.wg": "Widerspruch أو Klage ضد القرار ({stelle})",
   "fri.wid.offen": "يختلف اسم طريق الطعن حسب الجهة: غالبًا Widerspruch، وفي إعانة الأطفال (Kindergeld) يسمى Einspruch، وأحيانًا تكون الدعوى أمام المحكمة (Klage) هي الممكنة فقط. ما ينطبق عليك مكتوب في Rechtsbehelfsbelehrung في نهاية الرسالة. يجب أن تكون رسالتك قد وصلت إلى هناك حتى هذا اليوم.",
-  "fri.wid.wg": "إعانة السكن (Wohngeld): في بعض الولايات لا يوجد Widerspruch. عندها تكون الدعوى (Klage) أمام Verwaltungsgericht هي الممكنة فقط، وبالمهلة نفسها. ما ينطبق عليك مكتوب في Rechtsbehelfsbelehrung في نهاية القرار."
+  "fri.wid.wg": "إعانة السكن (Wohngeld): في بعض الولايات لا يوجد Widerspruch. عندها تكون الدعوى (Klage) أمام Verwaltungsgericht هي الممكنة فقط، وبالمهلة نفسها. ما ينطبق عليك مكتوب في Rechtsbehelfsbelehrung في نهاية القرار.",
+  "fri.push.label": "تذكير على الهاتف",
+  "fri.push.t": "حتى عندما يكون SoLo مغلقًا: قبل المهلة بـ 7 و 2 أيام وفي اليوم الأخير، الساعة 9 صباحًا. يُظهر الإشعار التاريخ فقط، لا المحتوى.",
+  "fri.push.web": "التذكير على الهاتف متاح في التطبيق فقط. في المتصفح يذكّر SoLo عند الفتح.",
+  "fri.push.frage": "التذكير أيضًا عندما يكون SoLo مغلقًا؟",
+  "fri.push.frage.t": "إشعار قبل 7 و 2 أيام وفي اليوم الأخير. يمكن إيقافه في أي وقت من الإعدادات.",
+  "fri.push.ja": "نعم، ذكّرني",
+  "fri.push.nein": "لا، شكرًا",
+  "fri.push.an": "التذكير على الهاتف مفعّل.",
+  "fri.push.verweigert": "الإشعارات غير مسموحة لـ SoLo. يمكن تغيير ذلك في إعدادات الهاتف.",
+  "fri.push.titel": "SoLo: مهلة",
+  "fri.push.in": "تنتهي مهلة بعد {n} أيام ({datum}).",
+  "fri.push.inMehr": "تنتهي {m} مهل بعد {n} أيام ({datum}).",
+  "fri.push.heute": "تنتهي مهلة اليوم.",
+  "fri.push.heuteMehr": "تنتهي {m} مهل اليوم.",
+  "fri.push.mehr": "المزيد في SoLo تحت «ملفي».",
+  "fri.push.kanal": "المهل"
 }

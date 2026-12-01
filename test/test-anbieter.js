@@ -42,7 +42,10 @@ for (const f of ['datenschutz.html', 'site/datenschutz.html', 'docs/datenschutz.
   // SoLo-Datei direkt öffnen (21.11.2026): Dateizuordnung ohne neue Berechtigung, iOS liest eine Kopie (nicht am Ort), Teilen an SoLo wird zu Öffnen
   const ip = R('app/ios/App/App/Info.plist');
   ck('Android: .solo öffnen (VIEW content://, SEND), keine Speicher-Berechtigung', /android\.intent\.action\.VIEW[\s\S]*android:scheme="content"/.test(mf) && /android\.intent\.action\.SEND"/.test(mf) && /pathPattern="\.\*\\\\\.solo"/.test(mf) &&
-    (mf.match(/<uses-permission /g) || []).length === 1 && !/EXTERNAL_STORAGE|MANAGE_DOCUMENTS/.test(mf));
+    (mf.match(/<uses-permission (?![^>]*tools:node="remove")/g) || []).length === 1 && !/EXTERNAL_STORAGE|MANAGE_DOCUMENTS/.test(mf));
+  // Erinnerung auf dem Handy (src/fristen.js, 01.12.2026): Berechtigungen des Plugins minimal – genaue Wecker und WAKE_LOCK entfernt
+  ck('Android: Local Notifications ohne SCHEDULE_EXACT_ALARM und WAKE_LOCK (entfernt), eigenes Statusleisten-Symbol', /SCHEDULE_EXACT_ALARM" tools:node="remove"/.test(mf) && /WAKE_LOCK" tools:node="remove"/.test(mf) &&
+    /"smallIcon": "ic_stat_solo"/.test(R('app/capacitor.config.json')) && fs.existsSync(path.join(__dirname, '..', 'app/android/app/src/main/res/drawable/ic_stat_solo.xml')));
   ck('Android: SEND → VIEW nur für content://, alte Intents aus „Zuletzt verwendet“ öffnen nichts', /soloDateiAusIntent\(getIntent\(\)\);[\s\S]*super\.onCreate/.test(ma) && /"content"\.equals\(datei\.getScheme\(\)\)/.test(ma) && /FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY/.test(ma));
   ck('Android: wiederhergestellte Activity öffnet die alte Datei nicht noch einmal', /if \(savedInstanceState != null\) alteDateiVergessen\(getIntent\(\)\);\s*\n\s*soloDateiAusIntent\(getIntent\(\)\);/.test(ma) && /static void alteDateiVergessen\(Intent intent\)/.test(ma));
   ck('App: Lesen der geöffneten Datei begrenzt (Android), Löschen nur im Eingangsordner (iOS)', /if \(!nat\.ios\) o\.length = MAX_DATEI \+ 1;/.test(R('src/weitergabe.js')) && /nat\.ios && nativKopie\(url\) && fs && fs\.deleteFile/.test(R('src/weitergabe.js')));

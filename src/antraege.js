@@ -1,0 +1,322 @@
+// „Meine Anträge“ in „Mein Ordner“ (Benchmark 01.12.2026, Paket ordner; Vorbild borger.dk „Mit Overblik“, Hamburg Wohngeld-App, BundID-Statusmonitor).
+// Je Leistung aus der Antragsmappe ein Fortschritt: vorbereitet → abgeschickt → Bescheid da → ggf. Widerspruch. Den Stand setzt NUR der Nutzer.
+// Speicher: lotse.antraege in Vorgaenge.DATEN (je Vorgang, mit PIN verschlüsselt, mitkopiert, mitgelöscht). Texte: src/lang/antraege/<Sprache>.json
+// (Schlüssel „ant.*“), Einfache Sprache: src/lang/einfach/antraege.json. Nicht in „SoLo Pflege & Rente“ (scripts/build.js: ohne 'antraege').
+// Alte Stände (vor diesem Modul): ohne eigenen Eintrag gilt eine gewählte Leistung als „vorbereitet“, mit Haken „Abschicken“ der Mappe als
+// „abgeschickt“ (ohne Datum). Es wird nichts umgeschrieben (Migration beim Lesen).
+//
+// Rechtsgrundlagen (Wortlaut geprüft am 01.12.2026 über lxgesetze.de, Fassung zuletzt geändert am 20.5.2026; amtliche Fassung:
+// https://www.gesetze-im-internet.de/sgg/__88.html und https://www.gesetze-im-internet.de/vwgo/__75.html, dort Abruf am 01.12.2026 gescheitert):
+//  - § 88 Abs. 1 SGG: Untätigkeitsklage frühestens nach Ablauf von sechs Monaten seit dem Antrag; Abs. 2: über einen Widerspruch drei Monate.
+//    Liegt ein zureichender Grund vor, setzt das Gericht das Verfahren aus (Frist für die Behörde).
+//  - § 75 VwGO (Verwaltungsgericht): nicht vor Ablauf von drei Monaten seit dem Antrag bzw. seit der Einlegung des Widerspruchs
+//    (außer wegen besonderer Umstände früher); bei zureichendem Grund setzt das Gericht aus.
+//  - Rechtsweg je Leistung (RECHTSWEG): Sozialgericht § 51 SGG (SGB II, III, V, VI, IX, XI, XII, AsylbLG), Kinderzuschlag/BuT nach § 6b BKGG:
+//    § 15 BKGG, Elterngeld: § 13 BEEG. Verwaltungsgericht § 40 VwGO: Wohngeld, Unterhaltsvorschuss, BAföG, Rundfunkbeitrag, Wohnberechtigungsschein.
+//    Unsicher oder anderer Rechtsweg (Kindergeld und Pauschbetrag: Finanzrechtsweg/AO; Landesblindengeld, Landespflegegeld, Mutterschaftsgeld,
+//    Altersrente-Anfrage): keine Klage-Daten, nur „Nachfragen“ und Hinweis auf Beratung („möglich“ statt falscher Zusage).
+//  - Rechnung: Eingang beim Amt unbekannt → SoLo rechnet vorsichtig mit 4 Tagen Postlauf ab „abgeschickt am“ (nie ein zu früher Tag).
+//    Ende der Frist nach § 64 SGG / § 57 VwGO i. V. m. § 222 ZPO (Monatsfrist, Samstag/Sonntag/Feiertag → nächster Werktag); Klage ab dem Tag danach.
+//  - Widerspruchsfrist nach einem Bescheid: Rechenkern der Fristen (FristenOrdner.widerspruch: 4. Tag nach Aufgabe zur Post § 37 Abs. 2 SGB X,
+//    1 Monat § 84 SGG); in die Fristen nur auf Knopfdruck („Frist merken“).
+var Antraege = (function () {
+  'use strict';
+  var RE_TAG = /^\d{4}-\d\d-\d\d$/;
+  var STATUS = ['vor', 'ab', 'bescheid', 'wid'];
+  var POST = 4;
+  var RECHTSWEG = {
+    sgg: ['kiz', 'ggeld', 'but', 'gsa', 'hlu', 'hzp', 'blh', 'asylblg', 'alg1', 'bab', 'krankengeld', 'kkg', 'zuzahl', 'pflege', 'pflegeplus', 'emrente', 'eingl', 'arbeit', 'ausweis', 'elterngeld'],
+    vwgo: ['wohngeld', 'uvg', 'bafoeg', 'rundfunk', 'wbs']
+  };
+  // Stelle für die Frist „Widerspruch“ (Wort im Titel, src/fristen.js); unbekannt → allgemeines Wort „Widerspruch, Einspruch oder Klage“
+  var STELLE = { ggeld: 'jc', wohngeld: 'wg', kiz: 'fk', pflege: 'pk', pflegeplus: 'pk', gsa: 'sa', hlu: 'sa' };
+
+  function gueltigerTag(s) { if (!RE_TAG.test(String(s || ''))) return false; var a = s.split('-').map(Number), d = new Date(Date.UTC(a[0], a[1] - 1, a[2])); return d.toISOString().slice(0, 10) === s; }
+  function tagOderNull(s) { return gueltigerTag(s) ? s : null; }
+  function zwei(n) { return (n < 10 ? '0' : '') + n; }
+  function plusTage(s, n) { var a = s.split('-').map(Number), d = new Date(Date.UTC(a[0], a[1] - 1, a[2] + n)); return d.toISOString().slice(0, 10); }
+  function diff(von, bis) { var t = function (s) { var a = s.split('-').map(Number); return Date.UTC(a[0], a[1] - 1, a[2]); }; return Math.round((t(bis) - t(von)) / 86400000); }
+  function plusMonate(s, n) {
+    var a = s.split('-').map(Number), m0 = a[1] - 1 + n, y = a[0] + Math.floor(m0 / 12), m = ((m0 % 12) + 12) % 12;
+    var letzter = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return y + '-' + zwei(m + 1) + '-' + zwei(Math.min(a[2], letzter));
+  }
+  function F() { return typeof FristenOrdner !== 'undefined' ? FristenOrdner : (typeof globalThis !== 'undefined' && globalThis.FristenOrdner) || null; }
+  function werktag(s) { var fo = F(); return fo && fo.werktag ? fo.werktag(s) : s; }
+
+  function rechtsweg(id) { return RECHTSWEG.sgg.indexOf(id) >= 0 ? 'sgg' : RECHTSWEG.vwgo.indexOf(id) >= 0 ? 'vwgo' : null; }
+  // Ab wann eine Untätigkeitsklage möglich ist: { tag, weg, monate, wid } oder null (kein Datum, anderer/unsicherer Rechtsweg, anderer Stand)
+  function untaetigAb(id, e) {
+    var weg = rechtsweg(id); if (!weg || !e) return null;
+    var wid = e.s === 'wid', basis = wid ? e.wid : e.s === 'ab' ? e.ab : null;
+    if (!gueltigerTag(basis)) return null;
+    var monate = wid || weg === 'vwgo' ? 3 : 6;
+    var ende = werktag(plusMonate(plusTage(basis, POST), monate));
+    return { tag: plusTage(ende, 1), weg: weg, monate: monate, wid: wid };
+  }
+
+  // ---------- Daten ----------
+  function leer() { return { v: 1, a: {} }; }
+  function eintragSauber(x) {
+    if (!x || typeof x !== 'object' || STATUS.indexOf(x.s) < 0) return null;
+    var e = { s: x.s, ab: tagOderNull(x.ab), bescheid: tagOderNull(x.bescheid), wid: tagOderNull(x.wid) };
+    return e;
+  }
+  function normiere(json) {
+    var d; try { d = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { d = null; }
+    var x = leer();
+    if (!d || typeof d !== 'object' || !d.a || typeof d.a !== 'object') return x;
+    Object.keys(d.a).slice(0, 60).forEach(function (id) {
+      if (!/^[a-zA-Z0-9]{1,24}$/.test(id)) return;
+      var e = eintragSauber(d.a[id]); if (e) x.a[id] = e;
+    });
+    return x;
+  }
+
+  // =====================================================================
+  // Oberfläche
+  // =====================================================================
+  var ctx = null, daten = null, geladen = false, uhrTest = null, ladeNr = 0;
+  var speicher = {
+    laden: function (cb) { try { cb(localStorage.getItem('lotse.antraege')); } catch (e) { cb(null); } },
+    schreiben: function (text, cb) { try { localStorage.setItem('lotse.antraege', text); cb(null); } catch (e) { cb(e); } }
+  };
+  function speicherOrt(s) { if (s && s.laden) speicher.laden = s.laden; if (s && s.schreiben) speicher.schreiben = s.schreiben; }
+  var $ = function (id) { return document.getElementById(id); };
+  function t(k, p) { return ctx.t(k, p); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function knopfEl(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function heute() { if (uhrTest) return uhrTest; var d = new Date(); return d.getFullYear() + '-' + zwei(d.getMonth() + 1) + '-' + zwei(d.getDate()); }
+  function datumText(s) { return ctx.datum(new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))); }
+  function datumDe(s) { var a = s.split('-'); return +a[2] + '.' + +a[1] + '.' + a[0]; }
+  function bereit() { return !!(ctx && geladen && daten); }
+  function sichern() {
+    var ok = true;
+    try { speicher.schreiben(JSON.stringify(daten), function (err) { if (err) ok = false; }); } catch (e) { ok = false; }
+    return ok;
+  }
+
+  // Liste: gewählte Leistungen der Antragsmappe und alle mit eigenem Stand. [{ id, name, e (Stand), eigen (eigener Eintrag) }]
+  function liste() {
+    if (!bereit()) return [];
+    var gew = []; try { gew = ctx.gewaehlt ? ctx.gewaehlt() || [] : []; } catch (x) { gew = []; }
+    var altAb = false; try { altAb = !!(ctx.altAbgeschickt && ctx.altAbgeschickt()); } catch (x) { altAb = false; }
+    var out = [], da = {};
+    gew.forEach(function (id) {
+      if (da[id]) return; da[id] = true;
+      var e = daten.a[id];
+      out.push({ id: id, e: e || { s: altAb ? 'ab' : 'vor', ab: null, bescheid: null, wid: null }, eigen: !!e });
+    });
+    Object.keys(daten.a).forEach(function (id) { if (!da[id]) { da[id] = true; out.push({ id: id, e: daten.a[id], eigen: true }); } });
+    return out;
+  }
+  function name(id) { try { return ctx.name ? ctx.name(id) : id; } catch (x) { return id; } }
+
+  // Kurzstand für die Zeile „Meine Anträge“ in „Mein Ordner“: { n, text, warn } oder null (keine Anträge)
+  function stand() {
+    var l = liste(); if (!l.length) return null;
+    var z = {}; l.forEach(function (x) { z[x.e.s] = (z[x.e.s] || 0) + 1; });
+    var h = heute(), warn = l.some(function (x) { var u = untaetigAb(x.id, x.e); return !!(u && h >= u.tag); });
+    var teile = STATUS.filter(function (s) { return z[s]; }).map(function (s) { return t('ant.zaehl', { s: t('ant.s.' + s), n: z[s] }); });
+    return { n: l.length, text: teile.join(' · '), warn: warn };
+  }
+  // Für die Karte „Als Nächstes“ (nur, wenn es keine offene Frist gibt): lange keine Antwort vor „noch abschicken“
+  function naechstes() {
+    var l = liste(); if (!l.length) return null;
+    var h = heute();
+    var lang = l.filter(function (x) { var u = untaetigAb(x.id, x.e); return !!(u && h >= u.tag); })[0];
+    if (lang) { var b = lang.e.s === 'wid' ? lang.e.wid : lang.e.ab; return { titel: t('ant.n.nachfragen', { name: name(lang.id) }), datum: t('ant.st.warten', { n: diff(b, h) }), warn: true }; }
+    var begonnen = false; try { begonnen = !!(ctx.mappeBegonnen && ctx.mappeBegonnen()); } catch (x) { begonnen = false; }
+    var vor = begonnen && l.filter(function (x) { return x.e.s === 'vor'; })[0];
+    if (vor) return { titel: t('ant.n.abschicken', { name: name(vor.id) }), datum: '', warn: false };
+    return null;
+  }
+
+  // ---------- Musterschreiben „Sachstandsanfrage“ (immer Deutsch, förmlich) ----------
+  // Ohne Angaben bleiben Lücken [ … ] zum Ausfüllen. Empfänger nur aus der Antragsmappe (dort nie ein unsicherer Empfänger, sonst Lücke).
+  function brief(id, e, f) {
+    f = f || {};
+    var wid = e.s === 'wid', leist = f.leistung || '[Leistung]';
+    var basis = wid ? e.wid : e.ab, dat = basis ? datumDe(basis) : '[Datum]';
+    var ich = (f.ich || []).filter(Boolean).slice(0, 4), an = (f.an || []).filter(Boolean).slice(0, 6);
+    var b = (ich.length ? ich : ['[Name, Anschrift]']).concat(['', ''], an.length ? an : ['[Name und Anschrift der Stelle]'], ['', (f.ort || '[Ort]') + ', ' + (f.datum || '[Datum]'), '',
+      'Aktenzeichen: [falls bekannt]', '',
+      wid ? 'Sachstandsanfrage zu meinem Widerspruch vom ' + dat + ' (' + leist + ')' : 'Sachstandsanfrage zu meinem Antrag auf ' + leist + ' vom ' + dat, '',
+      'Sehr geehrte Damen und Herren,', '',
+      wid ? 'am ' + dat + ' habe ich Widerspruch gegen Ihren Bescheid eingelegt. Bis heute habe ich keinen Widerspruchsbescheid erhalten.'
+        : 'am ' + dat + ' habe ich ' + leist + ' beantragt. Bis heute habe ich keinen Bescheid erhalten.',
+      'Bitte teilen Sie mir mit, wie weit die Bearbeitung ist und wann ich mit einer Entscheidung rechnen kann. Falls noch Unterlagen fehlen, nennen Sie mir diese bitte.']);
+    var u = untaetigAb(id, e), h = f.heute || heute();
+    if (u && h >= u.tag) b.push('Seit ' + (wid ? 'meinem Widerspruch' : 'meinem Antrag') + ' sind mehr als ' + (u.monate === 6 ? 'sechs' : 'drei') + ' Monate vergangen. Ich bitte Sie, innerhalb von zwei Wochen zu entscheiden. Andernfalls behalte ich mir vor, Untätigkeitsklage zu erheben (' + (u.weg === 'sgg' ? '§ 88 SGG' : '§ 75 VwGO') + ').');
+    else b.push('Für eine Antwort innerhalb von zwei Wochen danke ich Ihnen.');
+    return b.concat(['', 'Mit freundlichen Grüßen', '', '[Unterschrift]']).join('\n');
+  }
+
+  // ---------- Seite „Meine Anträge“ ----------
+  var offenForm = null;
+  function meldung(box, text, rueck) {
+    if (!box) return;
+    box.textContent = ''; box.appendChild(document.createTextNode(text));
+    if (rueck) { var nr = ladeNr; box.appendChild(document.createTextNode(' ')); box.appendChild(knopfEl('linkbtn', t('fri.rueck'), function () { box.textContent = ''; if (nr === ladeNr && bereit()) rueck(); })); }
+  }
+  function setzen(id, e) {
+    var alt = daten.a[id] ? JSON.parse(JSON.stringify(daten.a[id])) : null;
+    if (e) daten.a[id] = e; else delete daten.a[id];
+    if (!sichern()) { if (alt) daten.a[id] = alt; else delete daten.a[id]; return false; }
+    return true;
+  }
+  function schritteEl(e) {
+    var ol = el('ol', 'ant-schritte'); ol.setAttribute('aria-label', t('ant.schritte'));
+    var i = STATUS.indexOf(e.s);
+    STATUS.forEach(function (s, j) {
+      var li = el('li', j < i ? 'fertig' : j === i ? 'jetzt' : (s === 'wid' ? 'kann' : '')); li.appendChild(el('span', 'ant-punkt', j < i ? '✓' : String(j + 1))).setAttribute('aria-hidden', 'true');
+      li.appendChild(el('span', 'ant-st', t('ant.s.' + s)));
+      if (j === i) li.setAttribute('aria-current', 'step');
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+  function eintragEl(x, h) {
+    var id = x.id, e = x.e, art = el('article', 'ant-e'); art.id = 'ant-' + id;
+    art.appendChild(el('h3', 'ant-titel', name(id)));
+    art.appendChild(schritteEl(e));
+    var basis = e.s === 'ab' ? e.ab : e.s === 'wid' ? e.wid : e.s === 'bescheid' ? e.bescheid : null;
+    var st = el('p', 'ant-stand');
+    if (e.s === 'vor') st.textContent = t('ant.st.vor');
+    else st.textContent = basis ? t('ant.st.' + e.s, { datum: datumText(basis) }) : t('ant.st.' + e.s + '.ohne');
+    art.appendChild(st);
+    if ((e.s === 'ab' || e.s === 'wid') && basis && diff(basis, h) > 0) art.appendChild(el('p', 'small muted ant-warten', t('ant.st.warten', { n: diff(basis, h) })));
+    // Bescheid da: Widerspruchsfrist aus dem Rechenkern der Fristen, merken nur auf Knopfdruck
+    var fo = F();
+    if (e.s === 'bescheid' && basis && fo && fo.widerspruch) {
+      var r = fo.widerspruch(basis);
+      if (r && r.bis) {
+        var wb = el('p', 'ant-wid' + (r.bis >= h ? '' : ' muted'), t('ant.wid.bis', { datum: datumText(r.bis) })); art.appendChild(wb);
+        if (r.bis >= h && fo.knopf) art.appendChild(fo.knopf(function () { return { art: 'wid', stelle: STELLE[id] || 'andere', basis: { datum: basis }, quelle: 'antrag' }; }));
+      }
+    }
+    // Abgeschickt / Widerspruch eingelegt: Nachfragen, später Untätigkeitsklage
+    if (e.s === 'ab' || e.s === 'wid') art.appendChild(untaetigEl(id, e, h));
+    var btns = el('div', 'btns');
+    if (e.s === 'vor' && ctx.mappe) btns.appendChild(knopfEl('btn klein', t('ant.mappe'), function () { ctx.mappe(id); }));
+    var ab = knopfEl('btn ghost klein', t('ant.aendern'), function () { formEl(art, x, ab); });
+    ab.setAttribute('aria-expanded', 'false'); ab.className += ' ant-aendern-btn';
+    btns.appendChild(ab);
+    if (x.eigen) btns.appendChild(knopfEl('linkbtn ant-weg', t('ant.entfernen'), function () {
+      var alt = daten.a[id];
+      if (!setzen(id, null)) { meldung($('antMsg'), t('fri.fehler')); return; }
+      neu(); meldung($('antMsg'), t('ant.entfernt'), function () { if (!daten.a[id] && setzen(id, alt)) neu(); });
+      var hh = $('antH'); if (hh) hh.focus();
+    }));
+    art.appendChild(btns);
+    if (offenForm === id) formEl(art, x, ab);
+    return art;
+  }
+  function untaetigEl(id, e, h) {
+    var box = el('div', 'ant-ut'), u = untaetigAb(id, e), jetzt = !!(u && h >= u.tag);
+    if (jetzt) box.appendChild(el('p', 'warn ant-ut-jetzt', t('ant.ut.jetzt')));
+    var d = el('details', 'mehr ant-ut-det'); d.appendChild(el('summary', null, t('ant.ut.h')));
+    if (jetzt) d.open = false;
+    d.appendChild(el('p', null, t('ant.ut.frage')));
+    if (u) {
+      d.appendChild(el('p', null, t('ant.ut.' + u.weg + '.' + (u.wid ? 'wid' : 'antrag'), { datum: datumText(u.tag) })));
+      d.appendChild(el('p', 'small', t('ant.ut.post')));
+      d.appendChild(el('p', 'small', t('ant.ut.grund')));
+    } else if (!rechtsweg(id)) d.appendChild(el('p', 'small', t('ant.ut.offen')));
+    // Musterschreiben
+    var bd = el('details', 'mehr ant-brief'); bd.appendChild(el('summary', null, t('ant.brief')));
+    bd.appendChild(el('p', 'small', t('ant.brief.t')));
+    var ta = el('textarea', 'ms-text ant-brief-text'); ta.rows = 14; ta.lang = 'de'; ta.dir = 'ltr'; ta.id = 'antBrief-' + id;
+    var l = el('label', 'vh', t('ant.brief')); l.htmlFor = ta.id; bd.appendChild(l);
+    var fuellen = function () {
+      var ab = ctx.absender ? ctx.absender() : { zeilen: [], ort: '' }, an = [];
+      try { an = ctx.empfaenger ? (ctx.empfaenger(id) || []).filter(function (z) { return z.indexOf('____') < 0; }) : []; } catch (x) { an = []; }
+      ta.value = brief(id, e, { leistung: ctx.nameDe ? ctx.nameDe(id) : id, ich: ab.zeilen, ort: ab.ort, an: an, datum: datumDe(heute()), heute: h });
+    };
+    bd.addEventListener('toggle', function () { if (bd.open && !ta.value) fuellen(); });
+    bd.appendChild(ta);
+    var msg = el('p', 'small'); msg.setAttribute('aria-live', 'polite');
+    if (ctx.textAusgeben) { var bb = el('div', 'btns'); bb.appendChild(knopfEl('btn klein', t('ant.brief.aus'), function () { if (!ta.value) fuellen(); ctx.textAusgeben(ta.value, 'Sachstandsanfrage', msg); })); bd.appendChild(bb); }
+    bd.appendChild(msg);
+    d.appendChild(bd);
+    box.appendChild(d);
+    return box;
+  }
+  // „Stand ändern“: vier Möglichkeiten und (freiwillig) das Datum dazu
+  function formEl(art, x, ausloeser) {
+    var alt = art.querySelector('form'); if (alt) { alt.remove(); offenForm = null; ausloeser.setAttribute('aria-expanded', 'false'); return; }
+    offenForm = x.id; ausloeser.setAttribute('aria-expanded', 'true');
+    var f = el('form', 'ant-form'); f.setAttribute('novalidate', '');
+    var fs = el('fieldset'); fs.appendChild(el('legend', null, t('ant.f.stand')));
+    var wahl = x.e.s;
+    var feldBox = el('div', 'field'), lab = el('label'), inp = el('input'); inp.type = 'date'; inp.id = 'antDatum-' + x.id; lab.htmlFor = inp.id;
+    var hint = el('p', 'small muted', t('ant.f.datum.t'));
+    var zeigeFeld = function () {
+      feldBox.hidden = wahl === 'vor';
+      if (wahl !== 'vor') { lab.textContent = t('ant.f.' + wahl); inp.value = x.e[wahl] || ''; inp.max = heute(); }
+    };
+    STATUS.forEach(function (s) {
+      var r = el('input'); r.type = 'radio'; r.name = 'antS-' + x.id; r.id = 'antS-' + x.id + '-' + s; r.value = s; r.checked = s === wahl;
+      r.addEventListener('change', function () { wahl = s; zeigeFeld(); });
+      var l = el('label', 'ant-wahl'); l.htmlFor = r.id; l.appendChild(r); l.appendChild(document.createTextNode(' ' + t('ant.s.' + s)));
+      fs.appendChild(l);
+    });
+    f.appendChild(fs);
+    feldBox.appendChild(lab); feldBox.appendChild(inp); feldBox.appendChild(hint); f.appendChild(feldBox);
+    var m = el('p', 'msg'); m.setAttribute('role', 'status');
+    var s = el('button', 'btn klein', t('ant.speichern')); s.type = 'submit';
+    f.appendChild(s); f.appendChild(m);
+    zeigeFeld();
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var v = inp.value;
+      if (wahl !== 'vor' && v && !gueltigerTag(v)) { m.textContent = t('ant.f.datum.t'); inp.focus(); return; }
+      if (wahl !== 'vor' && v && v > heute()) { m.textContent = t('ant.datum.zukunft'); inp.focus(); return; }
+      var e = { s: wahl, ab: x.e.ab || null, bescheid: x.e.bescheid || null, wid: x.e.wid || null };
+      if (wahl !== 'vor') e[wahl] = v || null;
+      if (!setzen(x.id, e)) { m.textContent = t('fri.fehler'); return; }
+      offenForm = null; neu();
+      var neuArt = $('ant-' + x.id), h3 = neuArt && neuArt.querySelector('h3');
+      meldung($('antMsg'), t('ant.gespeichert', { name: name(x.id) }));
+      if (h3) { h3.setAttribute('tabindex', '-1'); h3.focus(); }
+    });
+    art.insertBefore(f, art.querySelector('.btns').nextSibling);
+    var erste = fs.querySelector('input:checked') || fs.querySelector('input'); if (erste) erste.focus();
+  }
+  function render() {
+    var box = $('antListe'); if (!box || !ctx) return;
+    var seite = $('ordnerAntraege'); if (seite && seite.hidden) return;
+    box.textContent = '';
+    if (!bereit()) return;
+    var h = heute(), l = liste();
+    if (!l.length) { box.appendChild(el('p', 'muted', t('ant.leer'))); return; }
+    box.appendChild(el('p', 'small muted ant-intro', t('ant.intro')));
+    l.forEach(function (x) { box.appendChild(eintragEl(x, h)); });
+  }
+  function neu() { if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} } render(); }
+
+  // ctx = { t, datum(d), gewaehlt() → [id], altAbgeschickt(), mappeBegonnen(), name(id), nameDe(id), empfaenger(id) → [Zeilen], absender() → { zeilen, ort },
+  //         textAusgeben(text, titel, msg), mappe(id), neu() }
+  function init(c) {
+    ctx = c;
+    speicher.laden(function (v) { daten = normiere(v); geladen = true; neu(); });
+  }
+  function neuLaden() {
+    if (!ctx) return;
+    ladeNr++; offenForm = null; geladen = false;
+    var m = $('antMsg'); if (m) m.textContent = '';
+    speicher.laden(function (v) { daten = normiere(v); geladen = true; neu(); });
+  }
+
+  return {
+    // Rechnung (Tests)
+    rechtsweg: rechtsweg, untaetigAb: untaetigAb, normiere: normiere, brief: brief, STATUS: STATUS, RECHTSWEG: RECHTSWEG,
+    // Oberfläche
+    speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, render: render, stand: stand, naechstes: naechstes,
+    liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s }; }); },
+    sprache: function () { if (bereit()) render(); },
+    uhr: function (s) { uhrTest = gueltigerTag(s) ? s : null; }
+  };
+})();
+if (typeof globalThis !== 'undefined') globalThis.Antraege = Antraege;
+if (typeof module !== 'undefined') module.exports = Antraege;

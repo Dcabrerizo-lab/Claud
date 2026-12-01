@@ -100,5 +100,21 @@
   "fri.art.wid.offen": "Widerspruch, Einspruch sau Klage (contestație sau acțiune în instanță)",
   "fri.art.wid.wg": "Widerspruch sau Klage împotriva deciziei ({stelle})",
   "fri.wid.offen": "Calea de atac are alt nume în funcție de instituție: de obicei Widerspruch, la alocația pentru copii (Kindergeld) Einspruch, iar uneori este posibilă doar acțiunea în instanță (Klage). Ce se aplică la tine scrie în Rechtsbehelfsbelehrung, la sfârșitul scrisorii. Scrisoarea ta trebuie să fi ajuns acolo până în această zi.",
-  "fri.wid.wg": "Ajutor pentru locuință (Wohngeld): în unele landuri nu există Widerspruch. Atunci este posibilă doar acțiunea (Klage) la Verwaltungsgericht, cu același termen. Ce se aplică la tine scrie în Rechtsbehelfsbelehrung, la sfârșitul deciziei."
+  "fri.wid.wg": "Ajutor pentru locuință (Wohngeld): în unele landuri nu există Widerspruch. Atunci este posibilă doar acțiunea (Klage) la Verwaltungsgericht, cu același termen. Ce se aplică la tine scrie în Rechtsbehelfsbelehrung, la sfârșitul deciziei.",
+  "fri.push.label": "Memento pe telefon",
+  "fri.push.t": "Și când SoLo este închis: cu 7 și 2 zile înainte de un termen și în ultima zi, la ora 9 dimineața. Notificarea arată doar data, nu conținutul.",
+  "fri.push.web": "Memento pe telefon există doar în aplicație. În browser, SoLo amintește la deschidere.",
+  "fri.push.frage": "Să amintească și când SoLo este închis?",
+  "fri.push.frage.t": "O notificare cu 7 și 2 zile înainte și în ultima zi. Se poate dezactiva oricând în setări.",
+  "fri.push.ja": "Da, amintește",
+  "fri.push.nein": "Nu, mulțumesc",
+  "fri.push.an": "Memento pe telefon este activat.",
+  "fri.push.verweigert": "Notificările nu sunt permise pentru SoLo. Acest lucru se poate schimba în setările telefonului.",
+  "fri.push.titel": "SoLo: termen",
+  "fri.push.in": "Peste {n} zile expiră un termen ({datum}).",
+  "fri.push.inMehr": "Peste {n} zile expiră {m} termene ({datum}).",
+  "fri.push.heute": "Astăzi expiră un termen.",
+  "fri.push.heuteMehr": "Astăzi expiră {m} termene.",
+  "fri.push.mehr": "Mai multe în SoLo la „Dosarul meu”.",
+  "fri.push.kanal": "Termene"
 }

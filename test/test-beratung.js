@@ -169,7 +169,8 @@ check('Mein Ordner: Leiste markiert Mein Ordner, kein Kopftext', navAkt() === 'o
 // Neuer Aufbau (30.11.2026): ein Vorgang -> nichts zu wählen, „+ Weiteren Vorgang anlegen“ unten; Inhalte unter „Gespeichert“; PIN-Link ganz unten
 check('[navigation] Mein Ordner: ein Vorgang – Inhalte unter „Gespeichert“ oben, Vorgänge unten, ohne Kopfzeile „Geöffnet“ und ohne „Wechseln“', !$('ordnerKopf') && $('ordnerKarten').compareDocumentPosition($('setHaushalte')) === 4 && !!$('setHaushalte').closest('#ordnerUnten')
   && !$('orInhaltH').hidden && $('orInhaltH').textContent === I18N.de['or.inhalt.h'] && $('kwImport').compareDocumentPosition($('vgZuSicher')) === 4 && !$('ordnerIntro'));
-check('Mein Ordner: letztes Ergebnis mit Zähler und Antragsmappe mit Auswahl', orZ()[0] === 'or-ergebnis' && /wahrscheinlich|möglich/.test($('or-ergebnis').textContent) && new RegExp('Ausgewählt: ' + nGew).test(($('or-mappe') || {}).textContent || ''), orZ().join());
+// „Meine Anträge“ (src/antraege.js, 01.12.2026) statt der Zeile „Antragsmappe“: gewählte Leistungen gelten als „Vorbereitet“
+check('Mein Ordner: letztes Ergebnis mit Zähler und „Meine Anträge“ mit Stand', orZ()[0] === 'or-ergebnis' && /wahrscheinlich|möglich/.test($('or-ergebnis').textContent) && new RegExp('Vorbereitet: ' + nGew).test(($('or-antraege') || {}).textContent || '') && !$('or-mappe'), orZ().join());
 check('Mein Ordner: keine Fristen-Karte, kein leerer Bereich (Pflege, Pfändung ohne Angaben)', !$('or-fristen') && !/Frist/.test($('ordnerKarten').textContent) && !$('or-pflege') && !$('or-pfaendung'));
 check('Mein Ordner: „Frist eintragen“ immer erreichbar (ohne Platzhalter-Karte), öffnet die eigene Frist', !!$('orFristNeu') && $('orFristNeu').textContent === I18N.de['or.fristNeu'] && (($('orFristNeu').click(), !$('ordnerFristen').hidden && !!d.querySelector('#friListe .fri-eigen[open]'))));
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
