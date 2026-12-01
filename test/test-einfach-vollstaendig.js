@@ -17,6 +17,7 @@ const AUSNAHMEN = {
 
 // Texte neuer Karten (src/lang/karten/, 25.11.2026); eigene Zeile, damit parallele Änderungen an UNTER nicht kollidieren
 UNTER.push('karten');
+UNTER.push('bausteine'); // src/bausteine.js (Fehler, Hilfe, Leiste unten; 01.12.2026)
 const de = JSON.parse(fs.readFileSync(path.join(DIR, 'de.json'), 'utf8'));
 UNTER.forEach((u) => { const f = path.join(DIR, u, 'de.json'); if (fs.existsSync(f)) Object.assign(de, JSON.parse(fs.readFileSync(f, 'utf8'))); });
 

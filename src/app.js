@@ -524,6 +524,10 @@
       $('ek' + i + 'Warn').hidden = !w && !info;
       $('ek' + i + 'Warn').className = w ? 'warn' : 'info';
       $('ek' + i + 'Warn').textContent = w || info;
+      // Ungültige Zahl (z. B. Buchstaben): Fehler rot am Feld mit aria-invalid (GOV.UK); andere Meldungen bleiben Hinweise
+      var ungId = w && w === t('warn.zahl') ? (feldUngueltig('ek' + i + 'Brutto') ? 'ek' + i + 'Brutto' : 'ek' + i + 'Netto') : '';
+      ['Brutto', 'Netto'].forEach(function (x) { var fx = $('ek' + i + x); if (fx && 'ek' + i + x !== ungId) fx.removeAttribute('aria-invalid'); });
+      if (ungId && $(ungId)) Bausteine.meldung($(ungId), $('ek' + i + 'Warn'), w, true);
     });
   }
   // Sehr kleine oder sehr große Beträge: wahrscheinlich ein Tippfehler (z. B. „2.05“ statt „2.050“)
@@ -541,9 +545,9 @@
   }
   function weitereWarnungen() {
     var mw = feldUngueltig('miete') || plausi(state.miete, 50, 6000);
-    $('mieteWarn').hidden = !mw; $('mieteWarn').textContent = mw;
+    Bausteine.meldung($('miete'), $('mieteWarn'), mw, !!feldUngueltig('miete')); // ungültige Zahl = Fehler (rot), ungewöhnlich = Hinweis
     var ge = $('gebJahr'), gw = gebUngueltig() && (document.activeElement !== ge || ge.value.trim().length >= 4) ? t('warn.geb') : '';
-    $('gebWarn').hidden = !gw; $('gebWarn').textContent = gw;
+    Bausteine.meldung(ge, $('gebWarn'), gw, true);
     mietgrenzeZeile();
   }
   // Höchstbetrag der Miete beim Wohngeld unter dem Mietfeld (Anlage 1 WoGG + Klimakomponente). Nur Anzeige, rechnet nichts Neues
@@ -2816,14 +2820,14 @@
       };
       var ok = function () {
         var v = pruef();
-        if (v === null) { $('es-warn').textContent = t(f.id === 'geb' ? 'warn.geb' : f.id === 'plz' ? 'es.warn.plz' : 'warn.zahl'); $('es-warn').hidden = false; inp.focus(); return; }
+        if (v === null) { Bausteine.meldung(inp, $('es-warn'), t(f.id === 'geb' ? 'warn.geb' : f.id === 'plz' ? 'es.warn.plz' : 'warn.zahl'), true); inp.focus(); return; }
         // Ungewöhnlich hoch (z. B. 810 statt 180): einmal nachfragen, beim zweiten Tippen auf Weiter gilt die Zahl
         var grenze = { lohn: es.arbeit === 'werkstatt' ? 450 : 6000, rente: 3000, miete: 2000 }[f.id];
         var unten = { lohn: 20, rente: 30, miete: 50 }[f.id];
         var komisch = (grenze && v > grenze) || (unten && v > 0 && v < unten);
         if (komisch && inp.getAttribute('data-ok') !== String(v)) {
           inp.setAttribute('data-ok', String(v));
-          $('es-warn').textContent = t(v > grenze ? 'es.warn.hoch' : 'es.warn.niedrig', { v: money(v) }); $('es-warn').hidden = false; inp.focus(); return;
+          Bausteine.meldung(inp, $('es-warn'), t(v > grenze ? 'es.warn.hoch' : 'es.warn.niedrig', { v: money(v) }), false); inp.focus(); return;
         }
         es[f.id] = f.id === 'geb' || f.id === 'plz' ? v : String(v); weiter();
       };
@@ -3581,8 +3585,7 @@
       fld.innerHTML = '<label for="pfNetto">' + esc(t('pf.netto.l')) + '</label><div class="money"><input type="text" inputmode="decimal" autocomplete="off" id="pfNetto"><span aria-hidden="true">€</span></div><span class="hint">' + esc(t('pf.netto.hint')) + '</span>';
       box.appendChild(fld);
       var inp = fld.querySelector('input'); inp.value = pf.netto === '' ? '' : String(pf.netto).replace('.', ',');
-      var msg = p('', 'warn'); msg.hidden = true; msg.setAttribute('role', 'status');
-      var weiter = function () { var v = parseAmount(inp.value); if (v === '' || !(v >= 0)) { msg.hidden = false; msg.textContent = t('pf.netto.fehlt'); inp.focus(); return; } pf.netto = v; pf.schritt = 3; pfRender(true); };
+      var weiter = function () { var v = parseAmount(inp.value); if (v === '' || !(v >= 0)) { Bausteine.feldFehler(inp, t('pf.netto.fehlt')); return; } pf.netto = v; pf.schritt = 3; pfRender(true); };
       inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') weiter(); });
       leiste(weiter);
       if (fokus) { inp.focus(); return; }
@@ -3599,8 +3602,7 @@
       fk.innerHTML = '<label for="pfKiz">' + esc(t('pf.kiz.l')) + '</label><div class="money"><input type="text" inputmode="decimal" autocomplete="off" id="pfKiz"><span aria-hidden="true">€</span></div><span class="hint">' + esc(t('pf.kiz.hint')) + '</span>';
       box.appendChild(fk);
       var inK = fk.querySelector('input'); inK.value = pf.kiz === '' ? '' : String(pf.kiz).replace('.', ',');
-      var msgK = p('', 'warn'); msgK.hidden = true; msgK.setAttribute('role', 'status');
-      var weiterK = function () { var leerK = inK.value.trim() === '', v = leerK ? '' : parseAmount(inK.value); if (!leerK && !(v >= 0 && v !== '')) { msgK.hidden = false; msgK.textContent = t('pf.netto.fehlt'); inK.focus(); return; } pf.kiz = v; pf.schritt = 4; pfRender(true); };
+      var weiterK = function () { var leerK = inK.value.trim() === '', v = leerK ? '' : parseAmount(inK.value); if (!leerK && !(v >= 0 && v !== '')) { Bausteine.feldFehler(inK, t('pf.netto.fehlt')); return; } pf.kiz = v; pf.schritt = 4; pfRender(true); };
       inK.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') weiterK(); });
       leiste(weiterK);
       if (fokus) { inK.focus(); return; }
@@ -3717,6 +3719,7 @@
   // Offene Blätter und Dialoge zuerst schließen (Zurück-Taste, Browser-Zurück, Wischen)
   function blattSchliessen() {
     if (window.Suche && Suche.schliessen(true)) return true; // Such-Fenster (Lupe) zuerst; man bleibt auf der Seite
+    if (window.Bausteine && Bausteine.hilfeSchliessen(true)) return true; // Hilfe-Fenster (src/bausteine.js)
     if (!$('ergBlatt').hidden) { ebSchliessen(); return true; }
     if (window.Klient && Klient.offen()) { Klient.schliessen(); return true; }
     if (window.Schulden && Schulden.blattOffen && Schulden.blattOffen() && aktAnsicht !== 'schulden') { Schulden.zurueck(); return true; }
@@ -3772,6 +3775,7 @@
     aktAnsicht = a;
     if (a === 'start') sucheRueck = '';
     if (window.Suche && Suche.offen()) Suche.schliessen(false); // Such-Fenster zu, wenn die App die Ansicht wechselt (z. B. Leiste, Link)
+    if (window.Bausteine) Bausteine.hilfeSchliessen(false);
     if (a === 'pflegeinfo' && !herkunft.pflegeinfo) herkunft.pflegeinfo = piZurueckZu; // z. B. über die Adresse #pflegeinfo geöffnet
     if (a !== vorA && herkunft[a] === vorA) herkunftT[a] = { von: vorA, t: vorT };
     $('app').setAttribute('data-ansicht', a);
@@ -3968,7 +3972,7 @@
   function vgKuerzel(v) { var n = v && v.name ? v.name : ''; var w = n.replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean); return w.length ? (w[0].charAt(0) + (w[1] ? w[1].charAt(0) : '')).toUpperCase() : '?'; }
   function vgAnlegen(feld) {
     var n = Vorgaenge.nameSauber(feld.value);
-    if (!n) { vgMsg(t('vg.nameFehlt')); feld.focus(); return; }
+    if (!n) { Bausteine.feldFehler(feld, t('vg.nameFehlt')); return; } // Fehler am Feld (GOV.UK)
     flush();
     var a = tresor.aktiv();
     // Ein leerer Vorgang ohne Namen (nichts eingegeben) bekommt nur den Namen, statt einen zweiten leeren anzulegen
@@ -4039,7 +4043,7 @@
           var i = vgEl('input'); i.id = 'vgUmb-' + v.id; i.type = 'text'; i.maxLength = Vorgaenge.NAME_MAX; i.value = v.name; i.setAttribute('autocomplete', 'off');
           var ok = vgEl('button', 'btn', t('vg.umbenennen')); ok.type = 'submit';
           neuN.appendChild(l); neuN.appendChild(i); neuN.appendChild(ok);
-          neuN.addEventListener('submit', function (e) { e.preventDefault(); if (tresor.umbenennen(v.id, i.value)) { vgRender(); vgMsg(t('vg.gespeichert', { name: Vorgaenge.nameSauber(i.value) })); } else { vgMsg(t('vg.nameFehlt')); i.focus(); } });
+          neuN.addEventListener('submit', function (e) { e.preventDefault(); if (tresor.umbenennen(v.id, i.value)) { vgRender(); vgMsg(t('vg.gespeichert', { name: Vorgaenge.nameSauber(i.value) })); } else { Bausteine.feldFehler(i, t('vg.nameFehlt')); } });
           li.appendChild(neuN); i.focus();
         });
         knopf('vg.kopie', function () {
@@ -4845,7 +4849,8 @@
   }
   function ppEin(x) { return window.PruefpaketEinfach ? window.PruefpaketEinfach.text(x) : x; } // Brief-Art (brief-lesen.js) in Einfacher Sprache
   function textLesen(text) {
-    if (!text || !text.trim()) { elNachricht(t('el.leer')); return; }
+    if (!text || !text.trim()) { var etx = $('elText'); if (etx && !etx.closest('[hidden]') && window.Bausteine) Bausteine.feldFehler(etx, t('el.leer')); else elNachricht(t('el.leer')); return; } // Fehler am Feld (GOV.UK)
+    if (window.Bausteine) Bausteine.feldOk($('elText'));
     // Gemeinsame Kachel „Anderer Brief oder Formular“: Formular erkannt → Formular erklären, sonst → Brief (Frist, Mahnung, Inkasso; von dort Wechsel zur genauen Prüfung)
     if (briefArt === 'ab') { var ea = BriefLesen.erkenne(text); abVon = true; briefOeffnen(ea.art === 'af' ? 'af' : 'an'); abVon = true; }
     var r = BriefLesen.lies(text, briefArt || null);
@@ -5135,6 +5140,7 @@
     else if (id === 'o-ergebnis') { oeffneVon('leistungen', false); var e = $('ergebnis'); if (e) { try { e.scrollIntoView({ block: 'start' }); } catch (x2) {} e.focus({ preventScroll: true }); } }
     if (aktAnsicht !== 'start') { sucheRueck = navEbene().pfad; if (navBereit) Navigation.melde(); }
   }
+  if (window.Bausteine) Bausteine.init({ t: t }); // Fehler-Muster, große Schrift, Hilfe an fester Stelle (src/bausteine.js)
   if (window.Suche) {
     Suche.init({ t: t, lang: function () { return lang; }, schluessel: function () { return lang + (lang === 'de' && einfachSprache ? '-e' : ''); },
       titel: function (z) { return sucheTitel(z, false); }, titelDe: function (z) { return sucheTitel(z, true); },
