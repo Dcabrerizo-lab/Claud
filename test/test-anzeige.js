@@ -124,6 +124,9 @@ for (let i = 0; i < N; i++) {
         const zl = Rules.zustLand(r.id, e.bundesland);
         if (zl) teile.push(zl); else if (Object.prototype.hasOwnProperty.call(I18N.de, 'zu.' + r.id)) teile.push(text(lang, 'zu.' + r.id));
         if (teile.length) h2 = teile.join(' · ');
+        // „Möglich · Angaben fehlen noch“: die Karte nennt die fehlenden Angaben (UX-Benchmark 1.12.2026)
+        const fehlt = r.hl === 'angabeFehlt' ? r.tx.map((x) => x[0]).filter((k) => /^fehlt\.(einkommen|vermoegen|miete)$/.test(k)).map((k) => text(lang, 'erg.f.' + k.slice(6))) : [];
+        if (fehlt.length) h2 = text(lang, 'erg.fehlt', { liste: fehlt.join(', ') });
       }
       if (h2 == null) melde('Überschrift fehlt in der Sprachdatei', { ...fall, key: 'h.' + r.hl });
       else if (norm(a.querySelector('.head2').textContent) !== norm(h2)) melde('Überschrift passt nicht', { ...fall, id: r.id, ist: a.querySelector('.head2').textContent, soll: h2 });
@@ -170,7 +173,11 @@ for (let i = 0; i < N; i++) {
     const tog = [...d.querySelectorAll('#together li')].map((li) => norm(li.textContent));
     // Zwei Wege (Grundsicherungsgeld oder Wohngeld/Kinderzuschlag; Grundsicherung im Alter oder Wohngeld) stehen als Rahmen #wege über den Karten
     if (!!out.wege !== !!d.getElementById('wege')) melde('Rahmen „Entweder oder“ passt nicht zur Rechnung', { ...fall, soll: !!out.wege });
-    if (out.wege && out.wege.a.concat(out.wege.b).some((id) => !d.querySelector('#wege #c-' + id))) melde('Karte eines Wegs steht nicht im Rahmen', { ...fall, wege: out.wege });
+    // Mit voraussichtlichem Weg (aVor, bUeblich) stehen dessen Karten oben bei den übrigen; im Rahmen nur der andere Weg (UX-Benchmark 1.12.2026)
+    const wVor = out.wege ? (out.wege.lage === 'aVor' ? 'a' : out.wege.lage === 'bUeblich' ? 'b' : '') : '';
+    const imRahmen = out.wege ? (wVor ? out.wege[wVor === 'a' ? 'b' : 'a'] : out.wege.a.concat(out.wege.b)) : [];
+    if (imRahmen.some((id) => !d.querySelector('#wege #c-' + id))) melde('Karte eines Wegs steht nicht im Rahmen', { ...fall, wege: out.wege });
+    if (wVor && out.wege[wVor].some((id) => d.querySelector('#wege #c-' + id))) melde('Karte des voraussichtlichen Wegs steht im Rahmen statt oben', { ...fall, wege: out.wege });
     const wegZ = out.wege ? (out.wege.rente ? 'z.gsaWg' : 'z.ggVsWg') : '';
     const KARTE = { 'z.wgKiz': ['wohngeld', 'kiz'], 'z.kgZuerst': ['kiz', 'kindergeld'], 'z.ggBezug': ['wohngeld', 'kiz', 'but'] }, ALLE = ['z.stichtag', 'z.verfahren', 'z.grenzen'];
     const sollTog = out.zusammen.filter((z) => z[0] !== wegZ && !KARTE[z[0]] && !ALLE.includes(z[0])).map((z) => norm(text(lang, z[0], z[1]) || '?' + z[0]));

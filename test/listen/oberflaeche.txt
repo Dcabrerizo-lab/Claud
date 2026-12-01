@@ -36,3 +36,4 @@ node test/test-variante-pflege.js
 node test/test-variante-pfad.js
 node test/test-elterngeld-art-dom.js
 node test/test-sicherheit-dom.js
+node test/test-ergebnis-dom.js

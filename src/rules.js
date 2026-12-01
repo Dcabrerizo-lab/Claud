@@ -3309,17 +3309,18 @@ const Rules = (function () {
     else return null;
     if (lage === 'unklar') a.concat([b]).forEach((r) => { kappe(r); if (r.hl !== 'vorrang') zu(r, 'weg.unklar'); });
     if (lage === 'bUeblich') { kappe(wg); zu(wg, rente ? 'wohngeld.verzichtGsa' : offen(kz) ? 'wohngeld.verzichtKiz' : 'wohngeld.verzicht'); }
-    const spanne = (rs) => {
-      let lo = 0, hi = 0, mind = false, irgend = false;
-      rs.forEach((r) => {
-        const s = r.tx.find((t) => /^schaetz\.(eins|spanne|bis|mind)$/.test(t[0]));
-        if (!s) { mind = true; return; }
-        irgend = true;
-        if (s[0] === 'schaetz.eins') { lo += s[1].a.eur; hi += s[1].a.eur; } else if (s[0] === 'schaetz.spanne') { lo += s[1].a.eur; hi += s[1].b.eur; } else if (s[0] === 'schaetz.bis') { hi += s[1].b.eur; mind = true; } else { lo += s[1].a.eur; hi += s[1].a.eur; mind = true; }
-      });
-      return irgend ? { lo: eur(lo), hi: eur(hi), mind } : null;
-    };
-    return { lage, rente, a: a.map((r) => r.id), b: [b.id], aBetrag: spanne(a), bBetrag: b.hl === 'vorrang' ? null : spanne([b]) };
+    return { lage, rente, a: a.map((r) => r.id), b: [b.id], aBetrag: wegSpanne(a), bBetrag: b.hl === 'vorrang' ? null : wegSpanne([b]) };
+  }
+  // Summe der Schätzungen eines Wegs (nur Karten mit Betrag; fehlt einer, gilt „mindestens“)
+  function wegSpanne(rs) {
+    let lo = 0, hi = 0, mind = false, irgend = false;
+    rs.forEach((r) => {
+      const s = r && r.tx.find((t) => /^schaetz\.(eins|spanne|bis|mind)$/.test(t[0]));
+      if (!s) { mind = true; return; }
+      irgend = true;
+      if (s[0] === 'schaetz.eins') { lo += s[1].a.eur; hi += s[1].a.eur; } else if (s[0] === 'schaetz.spanne') { lo += s[1].a.eur; hi += s[1].b.eur; } else if (s[0] === 'schaetz.bis') { hi += s[1].b.eur; mind = true; } else { lo += s[1].a.eur; hi += s[1].a.eur; mind = true; }
+    });
+    return irgend ? { lo: eur(lo), hi: eur(hi), mind } : null;
   }
   function evaluateKern(inp) {
     const h = derive(inp);
@@ -3357,6 +3358,14 @@ const Rules = (function () {
     const results = [kg, wg, kz, gg, but, uvg, gsa, hlu, baf, pf,
       a1, krg, eg, mutterschaftsgeld(h), kinderkrankengeld(h), hzp, landespflegegeld(h), asylbewerber(h), kindergeldBeh(h), erwerbsminderungsrente(h), schwerbRente(h), eingliederungshilfe(h), pauschbetrag(h), ausweis(h), blindengeld(h), blh,
       pflegeplus(h), budgetArbeit(h), rundfunk(h, gg, gsa, { hzp, blh, baf, bab: babK, hlu }), zuzahlung(h), babK, wbs(h)].map(angabeFehlt(h)).map((x, i) => ({ ...x, name: NAMES[x.id], order: i, steps: x.id === 'krankengeld' && h.heute >= 2027 ? { ...STEPS.krankengeld, tip: 's.krankengeld.tip27' } : STEPS[x.id], recht: RECHT[x.id] }));
+    // Beträge der Wege aus den Karten, wie sie angezeigt werden: Ersetzt „Angaben fehlen noch“ eine Karte (angabeFehlt), zählt ihr
+    // früherer Betrag nicht mehr (Kopfsatz und Karten dürfen sich nicht widersprechen; UX-Benchmark 1.12.2026, Nr. 2)
+    if (wege) {
+      const karte = (id) => results.find((r) => r.id === id);
+      const bK = karte(wege.b[0]);
+      wege.aBetrag = wegSpanne(wege.a.map(karte));
+      wege.bBetrag = !bK || bK.hl === 'vorrang' ? null : wegSpanne([bK]);
+    }
     uzHinweise(h, results);
     einmalHinweise(h, results);
     kartenHinweise(h, results);

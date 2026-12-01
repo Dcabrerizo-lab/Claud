@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "Ещё не указано: {liste}",
+  "erg.f.einkommen": "Доход",
+  "erg.f.vermoegen": "Сбережения",
+  "erg.f.miete": "Аренда",
+  "erg.angeben": "Указать сейчас",
+  "erg.siegel": "Проверено",
+  "erg.siegel.stand": "Данные по состоянию на: {stand}",
+  "erg.siegel.quelle": "Источник: {q}",
+  "erg.abgl.wohngeld": "Сверено с официальным калькулятором жилищного пособия (BMWSB) {datum}.",
+  "erg.abgl.kiz": "Сверено с KiZ-Lotse семейной кассы (Familienkasse) {datum}.",
+  "erg.abgl.elterngeld": "Сверено с калькулятором родительского пособия портала Familienportal {datum}.",
+  "erg.de": "Показать на немецком",
+  "erg.next.h": "Следующий шаг",
+  "erg.next.fehlt": "Ещё нужно указать: {liste}. С этими данными SoLo точнее оценит помощь.",
+  "erg.next.antrag": "Сначала: подать заявление на {was}.",
+  "erg.weg.h": "Или – или: {a} или {b}"
+}

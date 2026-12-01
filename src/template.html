@@ -410,6 +410,27 @@
   details.karte-details { margin-top: 6px; }
   details.karte-details > :not(summary) { margin-bottom: 8px; }
   .karte-hinweis { background: var(--hint-bg); color: var(--hint); border-radius: 14px; padding: 8px 12px; margin: 8px 0 0; }
+  /* Ergebnisseite (UX-Benchmark 1.12.2026): „Nächster Schritt“, Fuß der Karte („Jetzt angeben“, Geprüft-Siegel, Deutsch zeigen), fester Antrag-Knopf */
+  .naechst { border: 2px solid var(--accent); border-radius: 14px; padding: 12px 16px; background: var(--accent-soft); display: grid; gap: 6px; }
+  .naechst h3 { margin: 0; font-size: var(--fs-m); }
+  .naechst p { margin: 0; }
+  .naechst .btns { margin-top: 4px; }
+  .naechst .btn { width: 100%; }
+  .card.auf > .karte-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: -14px 18px 2px; }
+  .karte-angeben { flex-basis: 100%; margin: 0 0 4px; }
+  details.siegel { margin: 0; border-top: 0; padding-top: 0; }
+  details.siegel > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
+  details.siegel > summary svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  details.siegel[open] { flex-basis: 100%; }
+  details.siegel p { margin: 0 0 6px; color: var(--muted); font-size: var(--fs-xs); }
+  .de-zeigen { font-size: var(--fs-xs); }
+  .wege-fuss { margin: 0; }
+  /* Deutsche Zweitfassung (src/denetz.js) im Ergebnis eingeklappt: je Karte „Auf Deutsch zeigen“ (ux.md Nr. 13); Rechtshinweis bleibt sichtbar */
+  #cards .card:not(.de-auf) .de-netz, #cards .wege:not(.de-auf) > .de-netz, #cards .wege:not(.de-auf) > details .de-netz, #cards .wege:not(.de-auf) .weg-kopf .de-netz { display: none; }
+  #cards .card:not(:has(.de-netz)) .de-zeigen, #cards .wege:not(:has(> .de-netz, > details .de-netz, .weg-kopf .de-netz)) > .wege-fuss { display: none; }
+  .erg-fest { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 4; margin: 0; padding: 10px 0 8px; background: linear-gradient(to bottom, transparent, var(--bg) 14px); }
+  .erg-druck { margin: 0; }
+  @media (min-width: 900px) { .erg-fest { bottom: 0; } }
   /* Beratungsmodus: Rechtsgrundlage; Unterlagen-Checkliste; Übersicht der Mappe; Ergebnisblatt */
   .recht { margin: 8px 0 0; font-size: 0.92em; color: var(--muted); }
   .haken-liste { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 4px; }
@@ -434,6 +455,8 @@
   .eb-hinweis { margin: 14px 0 0; font-size: 0.9em; }
   /* Für Klient zusammenstellen (src/klient.js): zweispaltig Klient | Deutsch, auf dem Handy untereinander */
   .kb-open { margin: 8px 0 0; }
+  .kb-open:has(> [hidden]), #together:empty { display: none; } /* leere Zeilen über dem Ergebnis ohne Abstand (UX-Benchmark 1.12.2026) */
+  .results > .legende { margin: -10px 0 0; }
   .kb-wahl .kb-gruppe { border: 1px solid var(--line); border-radius: var(--r-feld); padding: 8px 12px; margin: 0 0 12px; }
   .kb-wahl legend { font-weight: 700; padding: 0 4px; }
   .kb-schritt { margin: 18px 0 8px; font-size: 1.1em; }

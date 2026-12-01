@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "=",
+  "erg.f.einkommen": "=",
+  "erg.f.vermoegen": "=",
+  "erg.f.miete": "=",
+  "erg.angeben": "=",
+  "erg.siegel": "=",
+  "erg.siegel.stand": "So aktuell sind die Zahlen: {stand}",
+  "erg.siegel.quelle": "=",
+  "erg.abgl.wohngeld": "Wir haben mit dem Wohngeld-Rechner vom Amt verglichen. Am {datum}.",
+  "erg.abgl.kiz": "Wir haben mit dem Kinderzuschlag-Rechner der Familienkasse verglichen. Am {datum}.",
+  "erg.abgl.elterngeld": "Wir haben mit dem Elterngeld-Rechner vom Bund verglichen. Am {datum}.",
+  "erg.de": "=",
+  "erg.next.h": "=",
+  "erg.next.fehlt": "Es fehlt noch: {liste}. Dann kann SoLo besser rechnen.",
+  "erg.next.antrag": "Zuerst: {was} beantragen.",
+  "erg.weg.h": "Entweder {a} oder {b}"
+}

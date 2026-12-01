@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "Es fehlt noch: {liste}",
+  "erg.f.einkommen": "Einkommen",
+  "erg.f.vermoegen": "Erspartes",
+  "erg.f.miete": "Miete",
+  "erg.angeben": "Jetzt angeben",
+  "erg.siegel": "Geprüft",
+  "erg.siegel.stand": "Stand der Zahlen: {stand}",
+  "erg.siegel.quelle": "Quelle: {q}",
+  "erg.abgl.wohngeld": "Verglichen mit dem amtlichen Wohngeldrechner (BMWSB) am {datum}.",
+  "erg.abgl.kiz": "Verglichen mit dem KiZ-Lotsen der Familienkasse am {datum}.",
+  "erg.abgl.elterngeld": "Verglichen mit dem Elterngeldrechner des Familienportals am {datum}.",
+  "erg.de": "Auf Deutsch zeigen",
+  "erg.next.h": "Nächster Schritt",
+  "erg.next.fehlt": "Noch offen: {liste}. Mit diesen Angaben kann SoLo die Hilfen genauer einschätzen.",
+  "erg.next.antrag": "Als Erstes: {was} beantragen.",
+  "erg.weg.h": "Entweder – oder: {a} oder {b}"
+}

@@ -16,6 +16,7 @@ var Schritte = (function () {
   var ja = {};           // beantwortete Fragen
   var zurUeb = false;    // nach „ändern“ zurück zur Übersicht
   var warnOk = '';       // ungewöhnliche Zahl einmal bestätigt
+  var zurErg = null;     // „Jetzt angeben“ im Ergebnis: { ids: mögliche Fragen, offen(id, s) } – danach zurück zum Ergebnis
   var VERZ = 250;        // ms: gewählte Antwort kurz zeigen, dann weiter
 
   function t(k, p) { return ctx.t(k, p); }
@@ -193,13 +194,23 @@ var Schritte = (function () {
     return v.length ? v[v.length - 1].id : '';
   }
   function ersteOffene() { var l = liste().filter(function (f) { return !ja[f.id]; }); return l[0] ? l[0].id : ''; }
+  // „Jetzt angeben“ (Ergebnis, Karte „Möglich · Angaben fehlen“): nächste der gewünschten Fragen, die gezeigt wird und noch offen ist
+  function angebenNaechste(nach) {
+    var all = FRAGEN.map(function (f) { return f.id; }), p = nach ? all.indexOf(nach) : -1, s = S();
+    var l = liste().filter(function (f) { return zurErg.ids.indexOf(f.id) >= 0 && all.indexOf(f.id) > p && zurErg.offen(f.id, s); });
+    return l[0] ? l[0].id : '';
+  }
   function weiter(id) {
     warnOk = '';
+    if (zurErg) { var nx = angebenNaechste(id); pos = nx || 'ergebnis'; var fertig = !nx, z = zurErg; if (fertig) zurErg = null; ctx.speichern(); render(true); if (fertig && z.zurueck) z.zurueck(); return; }
     if (zurUeb) { var o = ersteOffene(); pos = o || 'uebersicht'; if (!o) zurUeb = false; }
     else pos = naechste(id);
     ctx.speichern(); render(true);
   }
-  function geheZu(p, fokus) { pos = p; warnOk = ''; ctx.speichern(); render(fokus !== false); }
+  function geheZu(p, fokus) {
+    var z = null; // „Jetzt angeben“: endet beim Ergebnis (dann zurueck()) oder bei einer anderen Frage („ändern“, Zurück)
+    if (zurErg && (p === 'ergebnis' || zurErg.ids.indexOf(p) < 0)) { if (p === 'ergebnis') z = zurErg; zurErg = null; }
+    pos = p; warnOk = ''; ctx.speichern(); render(fokus !== false); if (z && z.zurueck) z.zurueck(); }
 
   // ---------- Darstellung ----------
   function knopf(cls, txt, attrs) {
@@ -280,7 +291,7 @@ var Schritte = (function () {
     var s = S();
     var tl = teil(f);
     var bereich = (tl.n ? t('sf.teil', { n: tl.n, m: tl.m }) + ' · ' : '') + t('sf.b.' + f.b) + (f.wer && f.wer(s) ? ' · ' + f.wer(s) : '');
-    var h = kopf(vorige(f.id) || (zurUeb ? 'uebersicht' : ''), bereich, tl.anteil) +
+    var h = kopf(zurErg ? 'ergebnis' : vorige(f.id) || (zurUeb ? 'uebersicht' : ''), bereich, tl.anteil) +
       '<h2 class="es-q" id="sfFrage" tabindex="-1">' + esc(t(wert(f, s, f.q))) + '</h2>' +
       (f.info && f.info(s) ? '<p class="es-h sf-info"><strong>' + esc(f.info(s)) + '</strong></p>' : '') + hilfe(wert(f, s, f.h));
     if (f.art === 'wahl') {
@@ -447,7 +458,8 @@ var Schritte = (function () {
     leisteEinsetzen();
     // Frageseite: oben nur „Zurück“ und Fortschritt (UX-Audit A, Aufgabe 1). Wegwahl, Kurzer Check und „Angaben löschen“ stehen auf
     // der Startwahl, in „Deine Angaben“ und im Ergebnis; auf der Frage bleibt die Leiste im Dokument, aber verborgen.
-    var lei = box.querySelector('#sfLeiste'); if (lei) lei.hidden = schritt && pos !== 'uebersicht' && pos !== 'ergebnis';
+    // Ergebnis (UX-Benchmark 1.12.2026, Nr. 3): keine Werkzeugleiste über dem Ergebnis; sie steht eine Seite zurück in „Deine Angaben“
+    var lei = box.querySelector('#sfLeiste'); if (lei) lei.hidden = schritt && pos !== 'uebersicht' && !(pos === 'ergebnis' && ctx.leisteZu);
     if (fokus) {
       try { window.scrollTo(0, 0); } catch (e) {}
       var z = pos === 'ergebnis' && schritt ? ctx.ergebnisKopf() : box.querySelector('#sfFrage');
@@ -457,7 +469,7 @@ var Schritte = (function () {
   }
 
   function setzeWeg(w, fokus) {
-    weg = w === 'schritt' || w === 'alles' ? w : '';
+    weg = w === 'schritt' || w === 'alles' ? w : ''; zurErg = null;
     if (ctx.wegSpeichern) ctx.wegSpeichern(weg);
     render(false);
     if (fokus) {
@@ -481,7 +493,7 @@ var Schritte = (function () {
     // Stand des Ablaufs (im Vorgang gespeichert, in lotse.state als Feld sf)
     stand: function () { return { pos: pos, ja: Object.keys(ja).filter(function (k) { return ja[k]; }) }; },
     laden: function (d) {
-      ja = {}; pos = ''; zurUeb = false; warnOk = '';
+      ja = {}; pos = ''; zurUeb = false; warnOk = ''; zurErg = null;
       if (d && typeof d === 'object') {
         if (Array.isArray(d.ja)) d.ja.forEach(function (k) { if (typeof k === 'string' && fr(k)) ja[k] = true; });
         if (typeof d.pos === 'string' && (d.pos === 'uebersicht' || d.pos === 'ergebnis' || fr(d.pos))) pos = d.pos;
@@ -497,6 +509,16 @@ var Schritte = (function () {
       return Math.max(1, l.indexOf(pos));
     },
     pos: function () { return pos; },
+    // „Jetzt angeben“ im Ergebnis: springt zur ersten gezeigten, noch offenen Frage aus ids (Reihenfolge wie im Ablauf), fragt die übrigen
+    // offenen davon nacheinander und kehrt danach zum Ergebnis zurück (zurueck() danach, z. B. Karte zeigen). false: keine passende Frage.
+    angeben: function (ids, offen, zurueck) {
+      if (weg !== 'schritt' || (ctx.kurzAn && ctx.kurzAn())) return false;
+      zurErg = { ids: ids, offen: offen || function () { return true; }, zurueck: zurueck };
+      var ziel = angebenNaechste('') || (liste().filter(function (f) { return ids.indexOf(f.id) >= 0; })[0] || {}).id;
+      if (!ziel) { zurErg = null; return false; }
+      zurUeb = false; geheZu(ziel); return true;
+    },
+    kannAngeben: function (ids) { return weg === 'schritt' && !(ctx.kurzAn && ctx.kurzAn()) && liste().some(function (f) { return ids.indexOf(f.id) >= 0; }); },
     // Zurück-Taste (Android): einen Schritt zurück; false, wenn es im Ablauf nichts zurückzugehen gibt
     zurueck: function () {
       if (weg !== 'schritt' || (ctx.kurzAn && ctx.kurzAn())) return false;
