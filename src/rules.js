@@ -2358,6 +2358,10 @@ const Rules = (function () {
   }
 
   // Krankengeld (§§ 44 ff. SGB V)
+  // OFFEN bis 1.1.2027 (Nachprüfung 1.12.2026, GKV-Beitragssatzstabilisierungsgesetz, BGBl. 2026 I Nr. 228, Art. 1 Nr. 18 b, 20, 21, Art. 8 Abs. 2):
+  // ab 1.1.2027 Reha-Frist 4 statt 10 Wochen (§ 51 Abs. 1, 2 SGB V n. F.) -> Text s.krankengeld.tip; nach Ende des Arbeitsverhältnisses
+  // nur 60 % / mit Kind 67 % vom Netto (§ 47 Abs. 2a n. F.) -> krank.ja, krank.lfz und Schätzung; kein Krankengeld bei Teilrente wegen
+  // Alters über zwei Drittel (§ 50 Abs. 1 Nr. 1 n. F.) -> krank.rente. Texte sind noch nicht umgestellt.
   function krankengeld(h) {
     const id = 'krankengeld';
     if (h.art1 === 'kg' || (h.adults === 2 && h.art2 === 'kg') || (h.pers || []).some((x) => x[0] === 'kg' && x[1] > 0)) return mk(id, 'na', 'na', [['krank.na'], ['krank.78']]);
