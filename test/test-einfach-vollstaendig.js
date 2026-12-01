@@ -25,6 +25,7 @@ UNTER.push('ergebnis');
 UNTER.push('funktionen');
 // „Meine Anträge“ (src/lang/antraege/, 01.12.2026)
 UNTER.push('antraege');
+UNTER.push('bausteine'); // src/bausteine.js (Fehler, Hilfe, Leiste unten; 01.12.2026)
 const de = JSON.parse(fs.readFileSync(path.join(DIR, 'de.json'), 'utf8'));
 UNTER.forEach((u) => { const f = path.join(DIR, u, 'de.json'); if (fs.existsSync(f)) Object.assign(de, JSON.parse(fs.readFileSync(f, 'utf8'))); });
 

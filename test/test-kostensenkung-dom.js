@@ -122,7 +122,8 @@ setTimeout(() => {
         check('[ks] Frist übergeben', gemerkt.length === 1 && gemerkt[0].datum === '2027-05-31' && gemerkt[0].art === 'kostensenkung' && gemerkt[0].stelle === 'jc', gemerkt);
         check('[ks] Frist gespeichert gemeldet', /Gespeichert/.test(d2.querySelector('.el-ks-frist [role=status]').textContent));
         $2('ks-frist-datum').value = ''; klick(w2, $2('ks-frist'));
-        check('[ks] leeres Datum: Fehlermeldung, nichts übergeben', gemerkt.length === 1 && /nicht geklappt/.test(d2.querySelector('.el-ks-frist [role=status]').textContent));
+        const fe = $2('ks-frist-datum-fehler'); // Fehler am Feld nach GOV.UK (src/bausteine.js): rot, über dem Feld, aria-invalid, aria-describedby
+        check('[ks] leeres Datum: Fehlermeldung am Feld, nichts übergeben', gemerkt.length === 1 && !!fe && /nicht geklappt/.test(fe.textContent) && $2('ks-frist-datum').getAttribute('aria-invalid') === 'true' && $2('ks-frist-datum').getAttribute('aria-describedby').split(' ').includes('ks-frist-datum-fehler'), fe && fe.textContent);
         const st = () => d2.querySelector('.el-ks-frist [role=status]').textContent;
         $2('ks-frist-datum').value = '2027-05-31'; klick(w2, $2('ks-frist'));
         setTimeout(() => {

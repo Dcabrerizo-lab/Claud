@@ -453,7 +453,7 @@ var FristenOrdner = (function () {
     f.appendChild(l); f.appendChild(i); f.appendChild(s); f.appendChild(m);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      if (!gueltigerTag(i.value)) { m.textContent = t('fri.eigen.fehlt'); i.focus(); return; }
+      if (!gueltigerTag(i.value)) { if (window.Bausteine) Bausteine.feldFehler(i, t('fri.eigen.fehlt')); else { m.textContent = t('fri.eigen.fehlt'); i.focus(); } return; } // Fehler am Feld (GOV.UK)
       var x = findeId(e.id); if (!x) return;
       x.basis[feld] = i.value; var r = rechne(x); x.bis = r.bis; x.wort = r.wort;
       aendern(); var neu = $('fri-' + e.id); var h3 = neu && neu.querySelector('h3'); if (h3) { h3.setAttribute('tabindex', '-1'); h3.focus(); }
@@ -473,7 +473,12 @@ var FristenOrdner = (function () {
     [l1, i1, l2, i2, s, m].forEach(function (x) { f.appendChild(x); });
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
-      if (!titelSauber(i1.value) || !gueltigerTag(i2.value)) { m.textContent = t('fri.eigen.fehlt'); (titelSauber(i1.value) ? i2 : i1).focus(); return; }
+      if (!titelSauber(i1.value) || !gueltigerTag(i2.value)) {
+        // Fehler am Feld (GOV.UK); fehlen beide Angaben: Zusammenfassung oben im Formular mit Sprunglinks (src/bausteine.js)
+        if (!window.Bausteine) { m.textContent = t('fri.eigen.fehlt'); (titelSauber(i1.value) ? i2 : i1).focus(); return; }
+        Bausteine.fehlerListe(f, [!titelSauber(i1.value) && { feld: i1, text: t('fri.eigen.fehlt'), link: t('fri.eigen.titel') }, !gueltigerTag(i2.value) && { feld: i2, text: t('fri.eigen.fehlt'), link: t('fri.eigen.bis') }]);
+        return;
+      }
       var r = hinzuIntern({ art: 'eigen', titel: i1.value, bis: i2.value, quelle: 'hand' });
       if (r.s !== 'neu') { m.textContent = antwort(r); return; }
       meldung($('friMsg'), t('fri.gemerkt', { titel: titelSauber(i1.value), datum: datumText(i2.value) }), function () { entfernen(r.id); });

@@ -91,7 +91,7 @@ st({ ek1Art: 'rente', ek1Brutto: 900 });
 const g = $('gebJahr'), ein = (v) => { g.value = v; g.dispatchEvent(new w.Event('input', { bubbles: true })); g.dispatchEvent(new w.Event('change', { bubbles: true })); w.__solo.set(w.__solo.state()); g.value = v; g.dispatchEvent(new w.Event('change', { bubbles: true })); };
 for (const v of ['54', '1854', '2030', '19a4']) {
   ein(v);
-  ck('[geb] „' + v + '“: Meldung „4 Ziffern, zum Beispiel 1962“ sichtbar, keine Ergebniskarten', !$('gebWarn').hidden && $('gebWarn').textContent === L['warn.geb'] && !$('cards').querySelector('.card:not(.startcard)') && $('cards').textContent === L['warn.geb'], [$('gebWarn').hidden, $('cards').textContent.slice(0, 80)]);
+  ck('[geb] „' + v + '“: Meldung „4 Ziffern, zum Beispiel 1962“ sichtbar, keine Ergebniskarten', !$('gebWarn').hidden && $('gebWarn').textContent.endsWith(L['warn.geb']) && $('gebWarn').classList.contains('fehler') && $('gebJahr').getAttribute('aria-invalid') === 'true' && !$('cards').querySelector('.card:not(.startcard)') && $('cards').textContent === L['warn.geb'], [$('gebWarn').hidden, $('cards').textContent.slice(0, 80)]);
 }
 ein('1954');
 ck('[geb] „1954“: keine Meldung, Ergebnis wird gerechnet', $('gebWarn').hidden && !!$('cards').querySelector('.card:not(.startcard)'));

@@ -557,7 +557,11 @@ setTimeout(async () => {
   d.querySelector('#appnav button[data-ansicht="start"]').click();
   // Kopfzeile (Logo, App-Name, Satz „Prüfe in etwa 5 Minuten …“) nur auf der Startseite; sonst sichtbar versteckt, h1 bleibt für Screenreader
   const kopfVersteckt = () => { const st = w.getComputedStyle(d.querySelector('header.top')); return st.position === 'absolute' && st.width === '1px' && st.overflow === 'hidden'; };
-  check('Kopfzeile mit Logo, Name und Satz „Prüfe in etwa 5 Minuten“ auf der Startseite sichtbar', !kopfVersteckt() && w.getComputedStyle(d.querySelector('.top .lead')).display !== 'none' && !!d.querySelector('.top .kopf-titel h1'));
+  // Große Schrift (oben eingeschaltet, html.schrift-gross aus src/bausteine.js): Kopf verkleinert, Satz ausgeblendet, damit der Hauptknopf im ersten Bildschirm steht
+  if (w.Bausteine) w.Bausteine.messen(); // sonst erst im nächsten Bild (requestAnimationFrame)
+  const gross = d.documentElement.classList.contains('schrift-gross');
+  check('Große Schrift: html.schrift-gross gesetzt (App-Schalter an)', gross === d.getElementById('app').classList.contains('big'), d.documentElement.className);
+  check('Kopfzeile mit Logo, Name und Satz „Prüfe in etwa 5 Minuten“ auf der Startseite sichtbar (bei großer Schrift ohne Satz)', !kopfVersteckt() && (w.getComputedStyle(d.querySelector('.top .lead')).display !== 'none') === !gross && !!d.querySelector('.top .kopf-titel h1'));
   for (const a of ['leistungen', 'ordner', 'einst']) {
     if (a === 'leistungen') d.getElementById('goLeistungen').click(); else d.querySelector('#appnav button[data-ansicht="' + a + '"]').click();
     check('Kopfzeile auf „' + a + '“ ausgeblendet, h1 im Dokument, eigene Überschrift sichtbar', kopfVersteckt() && d.querySelectorAll('header.top h1').length === 1 && !!d.querySelector('#v-' + a + ' h2:not([hidden])'));

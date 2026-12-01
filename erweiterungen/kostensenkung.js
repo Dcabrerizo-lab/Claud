@@ -126,9 +126,12 @@ const KostensenkungHilfe = (function () {
       const bF = fw.appendChild(neu('button', t('el.ks.frist.btn'), 'chip')); bF.type = 'button'; bF.id = 'ks-frist';
       const fm = fw.appendChild(neu('p', null, 'small')); fm.setAttribute('role', 'status');
       const fehler = () => { fm.textContent = t('el.ks.frist.fehler'); inp.focus(); };
+      // Datum fehlt oder ungültig: Fehler rot direkt am Feld (GOV.UK, src/bausteine.js); Speichern misslungen: Meldung wie bisher
+      const datumFehler = () => { fm.textContent = ''; if (typeof window !== 'undefined' && window.Bausteine) window.Bausteine.feldFehler(inp, t('el.ks.frist.fehler')); else fehler(); };
       bF.addEventListener('click', () => {
         const v = inp.value;
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { fehler(); return; }
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { datumFehler(); return; }
+        if (typeof window !== 'undefined' && window.Bausteine) window.Bausteine.feldOk(inp);
         // Notiz nur ein kurzer Titel; Beginn und Länge der Frist legt das Amt fest, die App rechnet nichts aus
         try {
           Promise.resolve(FO.hinzu({ art: 'kostensenkung', datum: v, titel: t(a.titel), stelle: ks.traeger, quelle: 'brief', notiz: t('el.ks.tun.belege.t') }))
