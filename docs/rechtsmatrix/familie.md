@@ -63,6 +63,7 @@ wenn nicht anders genannt.
 | AE 45 Jahre, Lohn und Rente (vr-03) / 63 Jahre nur Lohn (vr-04) | kein Hinweis auf Altersrente | §§ 36 ff. SGB VI (Altersrente frühestens ab 60/63) |
 | Azubi unter 25, Lohn 437 € brutto / 328 € netto, daneben Rente (test-paar-einkommen.js) | Freibetrag für Arbeit höchstens 328 € (Netto aus Arbeit), kein Übertrag auf Rente | FW BA §§ 11-11b Rz. 11.153, 11.155 (Stand 24.10.2024) |
 | Zwillinge, Elterngeld 500 €, Art unbekannt | sicher ElterngeldPlus (Basis mindestens 600 €): SGB-Freibetrag 150 €, Wohngeld 300 € | §§ 2 Abs. 4, 2a Abs. 4, 4a Abs. 2, 10 BEEG |
+| Paar, 2 Kinder, Arbeitslosengeld 1.270 € + Werkstattlohn 150 € (vp-01) | Kinderzuschlag etwa 310 €: die Versicherungspauschale (30 €) der Person mit Werkstattlohn mindert deren Werkstattlohn (zählt wie Arbeit zu 45 %), nicht das Arbeitslosengeld (zählt voll); bis 01.12.2026 rund 15 € zu hoch | § 6a Abs. 6 BKGG; § 11b Abs. 1 Satz 1 Nr. 3 SGB II, § 6 Abs. 1 Nr. 1 GrusiGV |
 
 ## 3. Zu beobachten (noch nicht geltend, nicht eingebaut)
 

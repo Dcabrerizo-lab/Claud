@@ -7,12 +7,13 @@
 // (nicht in § 14 Abs. 2 WoGG genannt) und kommt in keinem der beiden Rechner vor.
 // modus 'hoch' = größter Pauschalabzug (Lohn 30 %, Rente 20 %; entspricht SoLos oberer Schätzung),
 // modus 'klein' = kleinster Abzug (je 10 %; entspricht SoLos unterer Schätzung).
+const { lcg } = require('../../test/zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const HEIZ = [110.4, 142.6, 170.2, 197.8, 225.4], HEIZ_WEITER = 27.6;
 const heizKomp = (n) => (n <= 5 ? HEIZ[n - 1] : HEIZ[4] + (n - 5) * HEIZ_WEITER);
 
 function faelle(N, start) {
   let seed = Number(start) || 2611;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   const r10 = (x) => Math.round(x / 10) * 10;
   const out = [];

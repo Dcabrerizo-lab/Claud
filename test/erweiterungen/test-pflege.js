@@ -1,5 +1,6 @@
 // Tests für den Pflegegutachten-Check (erweiterungen/pflege.js). Nicht Teil von npm test der App 1.2.0.
 'use strict';
+const { lcg } = require('../zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const P = require('../../erweiterungen/pflege.js');
 const Rules = require('../../src/rules.js');
 let n = 0, f = 0;
@@ -117,7 +118,7 @@ ok('So rechnet die Pflegekasse: 5 Sätze', P.SO_GEHTS.length === 5);
 
 // 6. Eigenschaftstest: jede vorgeschlagene Kombination erreicht wirklich den nächsten Pflegegrad,
 //    und keine Kombination mit weniger Stufen (Suche bis Tiefe 2 über alle Kriterien) wäre möglich
-let rnd = 12345; const zuf = () => (rnd = (rnd * 1103515245 + 12345) % 2147483648) / 2147483648;
+let rnd = 12345; const zuf = () => (rnd = lcg(rnd)) / 2147483648;
 const M5SET = { a: (L, o) => { o['5.1'] = { tag: [0, 1, 4, 9][L] }; }, b: (L, o) => { o['5.8'] = [{}, { woche: 1 }, { tag: 1 }, { tag: 3 }][L]; }, c: (L, o) => { o['5.12'] = undefined; o['5.13'] = undefined; if (L === 6) o['5.12'] = { taeglich: true }; else if (L) o['5.13'] = { monat: [0, 5, 9, 13][L] }; }, d: (L, o) => { o['5.16'] = L; } };
 let geprueft = 0, kombis = 0;
 for (let fall = 0; fall < 600; fall++) {
@@ -249,7 +250,7 @@ const REF = (() => {
   };
 })();
 {
-  let rv = 4242; const z = () => (rv = (rv * 1103515245 + 12345) % 2147483648) / 2147483648;
+  let rv = 4242; const z = () => (rv = lcg(rv)) / 2147483648;
   let verglichen = 0, mitOptionen = 0, tAlt = 0, tNeu = 0;
   for (let fall = 0; fall < 300; fall++) {
     const dichte = [0.1, 0.4, 0.7, 1][fall % 4], hoch = fall % 3 === 0 ? 2 : 4; // auch fast leere und niedrige Gutachten (viele Möglichkeiten)

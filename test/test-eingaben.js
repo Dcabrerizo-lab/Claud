@@ -1,5 +1,6 @@
 // Ungewöhnliche Betragseingaben (Fmt.parse, so liest die App jedes Betragsfeld): richtig erkannt oder sauber abgewiesen (''),
 // nie stillschweigend falsch. Dazu: jede Zahl, die die App anzeigt, lässt sich wieder einlesen (Format hin und zurück).
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const Fmt = require('../src/fmt.js');
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : x); } };
@@ -14,7 +15,7 @@ FAELLE.forEach(([ein, soll]) => {
   ck('[eingaben] Eingabe „' + ein + '“ -> ' + JSON.stringify(soll), ist === soll, JSON.stringify(ist));
 });
 // Nie NaN, nie negativ, nie Unendlich, egal was eingegeben wird
-let seed = 7; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+let seed = 7; const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const zeichen = '0123456789.,-−€ abc€€ ';
 for (let i = 0; i < 20000; i++) {
   let s = ''; const len = 1 + Math.floor(rnd() * 12);

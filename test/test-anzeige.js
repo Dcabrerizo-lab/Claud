@@ -2,6 +2,7 @@
 // Geprüft wird, dass jede Karte genau die Einstufung, Überschrift und den Text (mit allen Beträgen) zeigt, die die Rechnung
 // ergibt, in der richtigen Reihenfolge, und dass nirgends Kaputtes steht (NaN, undefined, {platzhalter}, negative Beträge, Rohschlüssel).
 // Aufruf: node test/test-anzeige.js [Anzahl Haushalte, Standard 240]
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
@@ -27,7 +28,7 @@ const w = dom.window, d = w.document;
 
 // Zufall mit festem Startwert (Fehler sind reproduzierbar)
 let seed = 4711;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const geld = (max, schritt) => Math.round(rnd() * max / schritt) * schritt;
 function haushalt() {

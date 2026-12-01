@@ -166,7 +166,9 @@ function elternEinkommenSGB2(h, azubi, egHoch) {
   h.p.forEach((x, i) => {
     // Freibetrag für Arbeit höchstens das Netto aus diesem Lohn (FW BA §§ 11-11b SGB II Rz. 11.155: kein Übertrag auf anderes Einkommen)
     if (x.art === 'lohn') abzug += Math.min(nj[i], i === 0 && az ? freibetragAzubi(x.brutto, h.kinder > 0, h.mini) : freibetragArbeit(x.brutto, h.kinder > 0));
-    else if (x.art !== 'ohne' && x.brutto > 0) abzug += 30; // Versicherungspauschale
+    // Versicherungspauschale höchstens bis zur Höhe des Einkommens (§ 11b Abs. 1 SGB II: Absetzbeträge mindern nur bis 0; wie die App,
+    // Raster 01.12.2026: vorher immer 30 €, auch bei 10 € Krankengeld)
+    else if (x.art !== 'ohne' && x.brutto > 0) abzug += Math.min(30, x.brutto);
     if (x.art === 'eg') abzug += egHoch ? elterngeldFrei(h.e, x.brutto).hi : elterngeldFrei(h.e, x.brutto).lo; // § 10 Abs. 5 BEEG
   });
   if (h.uzFest) abzug += h.uz; // § 11b Abs. 1 Satz 1 Nr. 7 SGB II
@@ -240,7 +242,9 @@ function grundsicherungsgeld(h) {
   // SGB XII, § 5 Abs. 2 SGB II), der erwerbsfähige Elternteil bleibt beim Jobcenter (§ 7 Abs. 1 SGB II)
   // Allein, Werkstatt-Haken nur bei „eine erwachsene Person“ ohne eigenen Werkstattlohn: kann die Person selbst oder ein Kind ab 25 sein
   // (eigene Bedarfsgemeinschaft, § 7 Abs. 3 Nr. 4 SGB II) -> rechnen wie ohne Werkstatt, höchstens „möglich“
-  if (!h.rente && h.erwachsene === 1 && emWerRef(h.e)) { const r = grundsicherungsgeld(haushalt({ ...h.e, wfbm: false })); return { level: r.level === 'ja' ? 'vielleicht' : r.level }; }
+  // Der Mehrbedarf für Teilhabe (§ 21 Abs. 4 SGB II) gehört der Person in der Werkstatt, die hier nicht mitgerechnet wird (wie die App, die den
+  // Werkstatt-Haken behält und den Mehrbedarf dann nicht ansetzt; Raster 01.12.2026)
+  if (!h.rente && h.erwachsene === 1 && emWerRef(h.e)) { const r = grundsicherungsgeld(haushalt({ ...h.e, wfbm: false, teilhabe: false })); return { level: r.level === 'ja' ? 'vielleicht' : r.level }; }
   if (h.rente || emElternteil(h.e)) return { level: h.erwachsene === 2 ? (h.bezug.grundsicherungsgeld ? 'na' : 'vielleicht') : 'nein' };
   const b = h.bezug;
   if (b.grundsicherungsgeld) return { level: 'na' };
@@ -276,7 +280,10 @@ function grundsicherungsgeld(h) {
   const p2b = h.azubi === 'evtl' && h.p[0].art === 'lohn' ? elternEinkommenSGB2(h, false) - elternEinkommenSGB2(h, true) : 0;
   // Offen: Elterngeld-Freibetrag (Basis oder Plus unbekannt), voller Mehrbedarf im Wechselmodell
   const egOffen = elternEinkommenSGB2(h) - elternEinkommenSGB2(h, undefined, true);
-  let level = luecke >= 50 ? (luecke - offen >= 50 ? 'ja' : 'vielleicht') : luecke > -(100 + bm.moeglich + ms.moeglich + pAlter + pUnt + p2b + egOffen + h.mehrAEoffen) ? 'vielleicht' : 'nein';
+  // Mehrbedarf Alleinerziehende: 36 % möglich bei Kindern ohne genaues Alter, voller Mehrbedarf im Wechselmodell (wie Kinderzuschlag;
+  // Raster 01.12.2026: vorher nur der Wechselmodell-Teil, die Referenz sagte „nein“, wo ein 6-jähriges Kind den Anspruch tragen kann)
+  const aeOffen = aeHochRef(h) - h.mehrAE;
+  let level = luecke >= 50 ? (luecke - offen >= 50 ? 'ja' : 'vielleicht') : luecke > -(100 + bm.moeglich + ms.moeglich + pAlter + pUnt + p2b + egOffen + aeOffen) ? 'vielleicht' : 'nein';
   // Wechselmodell: Bedarf des Kindes nur anteilig -> höchstens „möglich“, Betrag nur als obere Grenze
   if (h.e.uvgWechsel && h.kinder > 0 && level === 'ja') level = 'vielleicht';
   // höchstens „möglich“: bei den Eltern (§ 9 Abs. 2, 5 SGB II), BAB geht vor (§ 12a), volljähriges Kind in Schule/Studium (§ 7 Abs. 5, 6),
@@ -287,6 +294,10 @@ function grundsicherungsgeld(h) {
   // Nur das erwachsene Kind voll erwerbsgemindert: eigene Grundsicherung, Haushalt trotzdem mitgerechnet -> höchstens „möglich“
   // Dann auch kein Bedarf und kein Betrag: beide enthielten das Kind, das Jobcenter rechnet meist ohne es (§ 5 Abs. 2 Satz 2, § 19 Abs. 1 Satz 2 SGB II)
   if (kindNurEMRef(h) && level !== 'nein') return { level: 'vielleicht' };
+  // Wie die App (seit 24.11.2026, Raster 01.12.2026 nachgezogen): „nein“ wegen Einkommen, aber das Kind hat eigenes Einkommen: Das Kind mit
+  // eigener Grundsicherung gehört nicht zur Bedarfsgemeinschaft, sein Einkommen zählt nicht beim Elternteil (§ 19 Abs. 1 Satz 2 SGB II,
+  // FW BA § 19 Rz. 19.2 bis 19.4) -> ohne dieses Einkommen „wahrscheinlich“ oder „möglich“: „möglich“
+  if (kindNurEMRef(h) && level === 'nein' && h.kindEink > 0) { const r = grundsicherungsgeld(haushalt({ ...h.e, kindEink: '' })); if (r.level === 'ja' || r.level === 'vielleicht') return { level: 'vielleicht' }; }
   // Angezeigter Betrag mit 25 € Sofortzuschlag je Kind (§ 72 SGB II, Fassung ab 1.7.2026, Abruf 24.11.2026); kein Bedarf, nur zusätzlich
   // Sofortzuschlag nicht, wenn die Kinder ihren Bedarf (Regelbedarf + Kopfteil Miete) schon mit eigenem Einkommen ohne Kindergeld decken
   const kindEigen = h.unterhalt + h.waisen + h.uvg + Math.max(0, h.kindEink - h.mini);
@@ -391,7 +402,7 @@ function minderungElternKiZ(h, bedarf, egHoch) {
   let anders = 0;
   h.p.forEach((x, i) => {
     const n = nj[i];
-    if (['rente', 'alg', 'kg', 'eg'].indexOf(x.art) >= 0) anders += n - 30 * (x.brutto > 0 ? 1 : 0) - (x.art === 'eg' ? elterngeldFrei(h.e, x.brutto)[egHoch ? 'hi' : 'lo'] : 0);
+    if (['rente', 'alg', 'kg', 'eg'].indexOf(x.art) >= 0) anders += n - Math.min(30, Math.max(0, x.brutto)) - (x.art === 'eg' ? elterngeldFrei(h.e, x.brutto)[egHoch ? 'hi' : 'lo'] : 0);
   });
   anders = Math.min(gesamt, Math.max(0, anders));
   if (anders <= bedarf) return 0.45 * Math.max(0, gesamt - bedarf);
@@ -415,6 +426,12 @@ function emWerRef(e) {
 function emElternteil(e) {
   const wfbmEink = e.art1 === 'wfbm' || (e.adults === 2 && e.art2 === 'wfbm') || (Array.isArray(e.einkommen) && e.einkommen.some((x) => x.art === 'wfbm'));
   return e.emStd === 'unter3' || !!e.erwerbsgemindert || wfbmEink || (!!e.wfbm && (!!e.wfbmSelbst || ['minder', 'erwVor25'].indexOf(e.bhPerson) < 0));
+}
+// Höchstmöglicher Mehrbedarf für Alleinerziehende (§ 21 Abs. 3 Nr. 1 SGB II): Alter nur grob bekannt, 36 % möglich, wenn ein Kind 6-13 ist
+// (vielleicht noch 6) oder zwei Kinder da sind (beide vielleicht unter 16); Wechselmodell: der volle Mehrbedarf ist möglich
+function aeHochRef(h) {
+  const aeAlter = h.erwachsene === 1 && h.kinder > 0 && h.u6 === 0 && 0.12 * h.kinder < 0.36 && (h.mitte >= 1 || h.kinder >= 2) ? 0.36 * RB[1] : h.mehrAE;
+  return Math.max(aeAlter, h.mehrAE + h.mehrAEoffen);
 }
 function kinderzuschlag(h, ohneKindPruefung) {
   const b = h.bezug;
@@ -473,9 +490,7 @@ function kizBetrag0(h) {
   const kiz = kizMit(h.mehrAE, kindAnr);
   if (kiz <= 0) {
     // Alter nur grob bekannt: 36 % Mehrbedarf möglich, wenn ein Kind 6-13 ist (vielleicht 6) oder zwei Kinder da sind (beide vielleicht unter 16)
-    const aeAlter = h.erwachsene === 1 && h.kinder > 0 && h.u6 === 0 && 0.12 * h.kinder < 0.36 && (h.mitte >= 1 || h.kinder >= 2) ? 0.36 * RB[1] : h.mehrAE;
-    // Wechselmodell: der volle Mehrbedarf ist möglich
-    const aeHoch = Math.max(aeAlter, h.mehrAE + h.mehrAEoffen);
+    const aeHoch = aeHochRef(h);
     if (kizMit(aeHoch, kindAnr) > 0) return { level: 'vielleicht' };
     // Elterngeld: höherer Freibetrag möglich (Basiselterngeld statt ElterngeldPlus)
     if (kizMit(aeHoch, kindAnr, true) > 0) return { level: 'vielleicht' };
@@ -585,11 +600,14 @@ function hilfeLebensunterhalt(e, gsaStufe) {
   const arten = Array.isArray(e.einkommen) ? e.einkommen.filter((x) => zahl(x.b) > 0 || zahl(x.n) > 0).map((x) => x.art) : h.p.filter((x) => x.brutto > 0).map((x) => x.art);
   // Altersrente vor der Regelaltersgrenze auch neben Lohn (§ 7 Abs. 4 Satz 1 SGB II hängt nur am Bezug; Fable-Nachprüfung 26.11.2026, Nr. 2)
   const vorgezogen = !h.rente && arten.indexOf('rente') >= 0 && (h.jahre ? h.jahre >= 60 : h.gruppe === '' || h.gruppe === '50+');
-  const werkstatt = !!e.wfbm || arten.indexOf('wfbm') >= 0;
+  // Werkstatt wie emElternteil: auch ein Eintrag Werkstattlohn mit 0 € (sonst zählte derselbe Eintrag als Erwerbsminderung, aber nicht als Werkstatt;
+  // Raster 01.12.2026, wie die App)
+  const werkstatt = !!e.wfbm || arten.indexOf('wfbm') >= 0 || (Array.isArray(e.einkommen) && e.einkommen.some((x) => x && x.art === 'wfbm'));
   const emZeit = !h.rente && !h.grenz && emElternteil(e) && !werkstatt;
   const gOk = gsaStufe === 'ja' || gsaStufe === 'vielleicht' || gsaStufe === 'na';
   const zweiteRente = Array.isArray(e.einkommen) ? false : h.erwachsene === 2 && e.art2 === 'rente';
-  const kids = e.kids | 0;
+  // Ein schon geborenes Baby ist ein Kind im Haushalt, auch wenn es bei „Kinder“ fehlt (wie haushalt(); Raster 01.12.2026: vorher e.kids)
+  const kids = h.kinder;
   const fuerKinder = (h.erwachsene === 1 || h.rente) && kids > 0 && gOk && !kindNurEMRef(h);
   const fuerPartner = h.erwachsene === 2 && h.rente && zweiteRente && gOk;
   if (!vorgezogen && !emZeit && !fuerKinder && !fuerPartner) return { level: 'nein' };
@@ -597,7 +615,7 @@ function hilfeLebensunterhalt(e, gsaStufe) {
   if (h.bezug.sozialamt) return { level: 'na' };
   const fehlt = (!Array.isArray(e.einkommen) && leer(e.brutto) && leer(e.netto)) || leer(e.vermoegen) || (!e.wohnform && leer(e.miete));
   // Kinder „wahrscheinlich“ nur sicher unter 15 (Alter angegeben), ohne Mitbewohner, eigenes Einkommen je Kind klar unter Stufe 6 + Kopfteil Miete (Nr. 1)
-  const alterBekannt = !!e.kidsAlter || (kids > 0 && (e.kidsU6 | 0) >= kids);
+  const alterBekannt = !!e.kidsAlter || (kids > 0 && h.u6 >= kids);
   const eigen = (h.unterhalt + h.waisen + h.uvg + (zahl(e.kindEink) || 0) + kids * KG) / Math.max(1, kids);
   const sicher = fuerKinder && h.erwachsene === 1 && gsaStufe === 'ja' && alterBekannt && h.k14 === 0 && h.jung === 0 && !e.wohnform && !e.hhAndere && eigen < RB[6] + h.miete / h.personen - 50;
   if (!vorgezogen && !emZeit) return { level: sicher && !fehlt ? 'ja' : 'vielleicht' };
@@ -645,7 +663,12 @@ function uvgOhneAufenthalt(e, ggStufe) {
   // § 1 Abs. 1a: Nr. 2 eigenes Einkommen mindestens 600 €; sonst Nr. 1 nur sicher, wenn das Grundsicherungsgeld allein
   // an Einkommen oder Vermögen scheitert (kein Ausschluss wegen Rente, Erwerbsminderung, Studium, EU-Recht, Sozialamt)
   if ((e.kinder12 || h.k14 > 0) && h.brutto - h.brutto2 < 600) {
-    const ausgeschlossen = euAus(h) || h.rente || h.em || h.bezug.sozialamt || (e.ausbildung === 'ich' && !e.babBetrieb);
+    // Erwerbsminderung schließt nur aus, wenn sie den Elternteil betrifft (emElternteil). Ein Kind in der Werkstatt schließt den Elternteil nicht
+    // aus; beim Werkstatt-Haken ohne eigenen Werkstattlohn (emWerRef: Person selbst oder Kind ab 25) rechnet die Grundsicherungsgeld-Stufe schon
+    // ohne Werkstatt. Wie die App (§ 1 Abs. 1a Nr. 1 UVG sicher, wenn Grundsicherungsgeld an Einkommen oder Vermögen scheitert); Raster 01.12.2026,
+    // vorher h.em (jede Werkstatt im Haushalt) -> „möglich“ statt „wahrscheinlich“. Sozialamt-Bezug nur des erwachsenen Kindes in der Werkstatt
+    // schließt den Elternteil nicht aus (wie beim Grundsicherungsgeld, § 5 Abs. 2 Satz 2 SGB II)
+    const ausgeschlossen = euAus(h) || h.rente || (emElternteil(e) && !emWerRef(e)) || (h.bezug.sozialamt && !kindNurEMRef(h)) || (e.ausbildung === 'ich' && !e.babBetrieb);
     if (ausgeschlossen || (ggStufe || grundsicherungsgeldStufe(e)) !== 'nein') return OFFEN;
   }
   if (h.azubiAnr > 0 || (h.kinder === 1 && h.k14 > 0 && h.kindEink > UVG_WK)) return OFFEN;
@@ -795,12 +818,15 @@ function egHaushalt(e) {
   const k = Math.max(0, e.kids | 0) + Math.max(0, e.young | 0), m = Math.min(3, Math.max(1, Number(e.egKinder) | 0));
   const land = /^(BW|BY|BE|BB|HB|HH|HE|MV|NI|NW|RP|SL|SN|ST|SH|TH)$/.test(e.bundesland) ? e.bundesland : '';
   const heute = e.heute ? Number(e.heute) : new Date().getFullYear() + new Date().getMonth() / 12;
-  return { adults: e.adults === 2 ? 2 : 1, land, heute, vor: Math.max(0, k - (e.baby === 'da' ? m : 0)), nach: k + (e.baby === 'bald' ? m : 0) };
+  // Weitere volljährige Person in der Wohnung (Verwandte, WG): kein Entlastungsbetrag, Steuerklasse I statt II (§ 24b Abs. 3 EStG,
+  // https://www.gesetze-im-internet.de/estg/__24b.html, Abruf 01.12.2026); bis 01.12.2026 fehlte das hier (Raster: Elterngeld 1 € höher als in der App)
+  const hhAndere = e.hhAndere === 'wg' || e.hhAndere === 'verwandte' ? e.hhAndere : '';
+  return { adults: e.adults === 2 ? 2 : 1, land, heute, hhAndere, vor: Math.max(0, k - (e.baby === 'da' ? m : 0)), nach: k + (e.baby === 'bald' ? m : 0) };
 }
 function egNettoRef(netto, hh, nachGeburt) {
   if (!(netto > 0) || !hh) return netto;
   const RL = require('../src/rules.js'), kinder = nachGeburt ? hh.nach : hh.vor;
-  const b = RL.bruttoAusNetto(netto, RL.lohnAnnahmen({ adults: hh.adults, kids: kinder, young: 0, land: hh.land, heute: hh.heute }, 1));
+  const b = RL.bruttoAusNetto(netto, RL.lohnAnnahmen({ adults: hh.adults, kids: kinder, young: 0, land: hh.land, heute: hh.heute, hhAndere: hh.hhAndere || '' }, 1));
   if (b <= 2000) return netto;
   return Math.round((netto + svAN(b, { kids: kinder }, { bundesland: hh.land, heute: hh.heute }) - 0.21 * b) * 100) / 100;
 }

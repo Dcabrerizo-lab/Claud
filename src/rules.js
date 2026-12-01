@@ -1071,12 +1071,29 @@ const Rules = (function () {
     const out = [0, 0]; out[1 - iL] = andere; out[iL] = h.netto - andere;
     return out;
   }
+  // Teil der Versicherungspauschale, der auf anderes Einkommen (Rente, Arbeitslosengeld, Krankengeld, Elterngeld) entfällt: Absetzbeträge
+  // mindern das Einkommen der Person, für die sie gelten (§ 11b Abs. 1 SGB II). Die Pauschale der Person mit Werkstattlohn mindert deren
+  // Werkstattlohn (zählt beim Kinderzuschlag wie Arbeit), nicht die Rente des Partners. Bis 01.12.2026 minderte die ganze Pauschale des Haushalts
+  // das andere Einkommen; der Kinderzuschlag war bei Werkstattlohn und Rente/ALG/Krankengeld des Partners um rund 15 € zu hoch (Raster-Test).
+  function vPauschAndere(h) {
+    const pers = h.pers || [];
+    if (!h.liste) return pers.reduce((a, x) => a + (!LOHNART[x[0]] && x[1] > 0 ? Math.min(x[1], R.versPauschale) : 0), 0);
+    return [1, 2].reduce((a, p) => {
+      const e = pers.filter((x) => x[5] === p);
+      const anders = e.reduce((s, x) => s + (x[0] !== 'lohn' && x[0] !== 'ohne' ? x[1] : 0), 0);
+      const nichtArbeit = e.reduce((s, x) => s + (!LOHNART[x[0]] ? x[1] : 0), 0);
+      const lohn = e.reduce((s, x) => s + (x[0] === 'lohn' ? x[1] : 0), 0);
+      if (!(anders > 0) || !(nichtArbeit > 0)) return a;
+      const pausch = Math.min(anders, Math.max(0, R.versPauschale - lohn)); // wie vPausch: bei Lohn unter 30 € nur der Rest
+      return a + pausch * nichtArbeit / anders; // Werkstattlohn und Rente derselben Person: anteilig
+    }, 0);
+  }
   function kizMinderungEltern(h, bedarf) {
     const gesamt = elternEinkSGB2(h);
     const pers = h.pers || [['lohn', h.brutto]];
     const nettos = nettosJe(h);
     const andereRoh = pers.reduce((a, x, i) => a + (x[0] === 'lohn' || x[0] === 'wfbm' || x[0] === 'ohne' ? 0 : nettos[i]), 0);
-    const andere = Math.min(gesamt, Math.max(0, andereRoh - (h.egFreiSGB || 0) - (h.vPausch || 0)));
+    const andere = Math.min(gesamt, Math.max(0, andereRoh - (h.egFreiSGB || 0) - vPauschAndere(h)));
     const arbeit = gesamt - andere;
     return andere > bedarf ? andere - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * Math.max(0, gesamt - bedarf);
   }
@@ -1845,7 +1862,10 @@ const Rules = (function () {
     const pers = h.pers || [['lohn', h.brutto]];
     const sumB = pers.reduce((a, x) => a + x[1], 0);
     const rs1 = R.regelbedarf.alleinstehend;
-    // Netto je Einkommen: in der ausführlichen Version anteilig aus dem Haushaltsnetto
+    // Netto je Einkommen: in der ausführlichen Version anteilig aus dem Haushaltsnetto. Geprüft 01.12.2026 (Raster): nicht wie nettosJe (Rente mit
+    // ihrem Brutto, Lohn mit dem Rest). Der Freibetrag für Arbeit ist hier schon höchstens das Lohn-Netto, mehr Lohn erhöht den Betrag nie (Prüfung
+    // über Lohn 0 bis 3.000 € neben Rente, ALG, Krankengeld, Elterngeld). nettosJe unterschätzte neben einer Rente das Lohn-Netto (Rente 1.100 € brutto
+    // als Netto, real rund 980 €) und damit den Freibetrag: Grundsicherung zu niedrig (z. B. 30 € bei 300 € Lohn / 180 € netto).
     const nettos = pers.map((x) => (h.liste ? x[2] : sumB > 0 ? h.netto * x[1] / sumB : h.netto / pers.length));
     const zus = zusatzVerteilt(h, nettos), zusB = zusatzVerteilt(h, pers.map((x) => x[1]));
     // Freibetrag für Arbeit (§ 82 Abs. 3 Satz 1 SGB XII): 30 %, höchstens 50 % RS 1, je Person aus allen ihren Löhnen zusammen, nie mehr als das Netto.
@@ -2639,6 +2659,9 @@ const Rules = (function () {
     // Einkommen mehr als 100 € über diesem Bedarf: „eher nicht“. Vermögen über dem Freibetrag: „möglich“ (nach dem Verbrauch kann der Anspruch
     // entstehen; eine feste Schwelle nennt das Gesetz nicht – Gegenprüfung PR #194, Befund 7).
     const bedarf = h.regel + h.miete;
+    // Lohn-Netto ohne Liste anteilig nach dem Brutto (geprüft 01.12.2026, Raster): Der Freibetrag zählt nur für „eher nicht“ (lueckeHoch). Ist er
+    // anteilig zu hoch (Partner mit Arbeitslosengeld), bleibt es bei „möglich“ (sichere Seite); nettosJe könnte neben einer Rente zu niedrig rechnen
+    // und ein falsches „eher nicht“ geben. Deshalb hier nicht umgestellt.
     const lohnNetto = h.erwerb || h.erwerb2 ? (h.pers || []).reduce((a, x) => a + (x[0] === 'lohn' ? (h.liste ? x[2] : (h.brutto > 0 ? h.netto * x[1] / h.brutto : 0)) : 0), 0) : 0;
     const frei = Math.min(R.asylblg.lohnFrei * lohnNetto, 0.5 * R.regelbedarf.alleinstehend * h.adults);
     // Elterngeld: Freibetrag nach § 10 Abs. 5 BEEG gilt ausdrücklich auch beim AsylbLG (wie SGB II/XII, derive egFrei; Fable-Nachprüfung Nr. 5,
@@ -3171,9 +3194,11 @@ const Rules = (function () {
   function zukunft(inp, h, a1, krg, eg) {
     if (h.liste || h.asyl || (h.art1 !== 'lohn' && h.art1 !== 'ohne')) return null;
     let quelle = '', art = '', betrag = 0;
+    // Nur eine Leistung mit geschätztem Betrag zählt; ohne Betrag (z. B. Krankengeld bei Selbstständigen ohne Wahltarif) die nächste prüfen.
+    // Bis 01.12.2026 brach die Kette dort ab: Ein bald fälliges Elterngeld blieb unberücksichtigt, „wahrscheinlich“ statt „möglich“ (Raster-Test).
     if (a1.level === 'ja' && h.arbeitSit === 'arbeitslos' && h.lohnVorher > 0) { quelle = 'alg'; art = 'alg'; betrag = spanneMitte(a1); }
-    else if ((krg.level === 'ja' || krg.level === 'vielleicht') && (h.krankWochen === 'unter6' || h.krankWochen === 'laeuft') && h.lohnVorher > 0) { quelle = 'kg'; art = 'kg'; betrag = spanneMitte(krg); }
-    else if (eg.level === 'ja' && h.baby === 'bald' && h.adults === 1 && h.egVor != null && !(h.egNach > 0) && h.egKinder === 1) { quelle = 'eg'; art = 'eg'; betrag = spanneMitte(eg); }
+    if (!(betrag > 0) && (krg.level === 'ja' || krg.level === 'vielleicht') && (h.krankWochen === 'unter6' || h.krankWochen === 'laeuft') && h.lohnVorher > 0) { quelle = 'kg'; art = 'kg'; betrag = spanneMitte(krg); }
+    if (!(betrag > 0) && eg.level === 'ja' && h.baby === 'bald' && h.adults === 1 && h.egVor != null && !(h.egNach > 0) && h.egKinder === 1) { quelle = 'eg'; art = 'eg'; betrag = spanneMitte(eg); }
     if (!quelle || !(betrag > 0)) return null;
     const b1 = h.brutto - h.brutto2;
     const netto1 = h.adults === 1 ? h.netto : h.brutto > 0 ? nettosJe(h)[0] : 0;

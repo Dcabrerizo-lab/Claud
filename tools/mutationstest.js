@@ -114,6 +114,9 @@ const M = [
   ['Grundsicherungsgeld: Versicherungspauschale neben Lohn', 'return a + Math.min(anders, lohn > 0 ? Math.max(0, R.versPauschale - lohn) : R.versPauschale);', 'return a + R.versPauschale;'],
   ['Grundsicherungsgeld: Versicherungspauschale über dem anderen Einkommen', 'return a + Math.min(anders, lohn > 0 ? Math.max(0, R.versPauschale - lohn) : R.versPauschale);', 'return a + (lohn > 0 ? Math.min(anders, Math.max(0, R.versPauschale - lohn)) : R.versPauschale);'],
   ['Grundsicherungsgeld: kein Rest der Versicherungspauschale bei Lohn unter 30 €', 'lohn > 0 ? Math.max(0, R.versPauschale - lohn) :', 'lohn > 0 ? 0 :'],
+  // Raster 01.12.2026 (Rechtsmatrix familie vp-01, grusi ZUK-01)
+  ['Kinderzuschlag: Versicherungspauschale des Werkstatt-Beschäftigten mindert das Arbeitslosengeld des Partners', 'andereRoh - (h.egFreiSGB || 0) - vPauschAndere(h)', 'andereRoh - (h.egFreiSGB || 0) - (h.vPausch || 0)'],
+  ['Künftige Leistung: Krankengeld ohne Betrag verhindert die Rechnung mit Elterngeld', "if (!(betrag > 0) && eg.level === 'ja' && h.baby === 'bald'", "if (!quelle && eg.level === 'ja' && h.baby === 'bald'"],
   ['Grundsicherungsgeld: Freibetrag für Arbeit aus den Löhnen beider Personen zusammen', "h.pers.filter((x) => x[0] === 'lohn' && x[5] === p)", "h.pers.filter((x) => x[0] === 'lohn')"],
   ['Wohngeld: Werbungskosten-Pauschbetrag je Einkommen statt je Person', 'const t = Math.min(topf[p], x[1]); topf[p] -= t; return t;', 'const t = Math.min(topf[p], x[1]); return t;'],
   ['Wohngeld: § 16-Abzug für „möglich“ je Einkommen statt je Person', 'const ab = [t[0], Math.max(t[1], abHi[p] || 0)];', 'const ab = t;'],
