@@ -129,6 +129,12 @@ setTimeout(() => {
   const z1 = vz[0];
   check('[pflege-vergleich] Unterschied hervorgehoben, wo das Gutachten weniger Punkte gibt', !!z1 && z1.classList.contains('pv-mehr') && /^\+/.test(z1.querySelector('strong').textContent) && /Pflegegrad|kein Pflegegrad/.test(d.getElementById('pf-vgl-satz').textContent), z1 && z1.textContent);
   check('[pflege-vergleich] Tabelle steht im Ergebnis des Gutachtens', !!d.querySelector('#pf-erg #pf-vgl'));
+  // Widerspruch aus dem Vergleich: abweichende Module mit gewichteten Punkten (Gutachten / eigene Einschätzung) und Monatsfrist
+  if (d.getElementById('pf-datum')) { d.getElementById('pf-datum').value = new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10); d.getElementById('pf-datum').dispatchEvent(new w.Event('input', { bubbles: true })); }
+  d.getElementById('pf-wid-mach').click();
+  const wtx = d.getElementById('pf-wid-text').value;
+  check('[pflege-vergleich] Widerspruch nennt abweichende Module mit Punkten', /Widerspruch gegen den Bescheid über die Feststellung des Pflegegrades/.test(wtx) && /Zusammengefasst nach Modulen/.test(wtx) && /- Modul 1 \(Mobilität\): [\d,]+ \/ [\d,]+/.test(wtx), wtx.slice(0, 1500));
+  check('[pflege-vergleich] Frist steht beim Widerspruch (ein Monat, § 84 SGG)', /Widerspruch bis \d{2}\.\d{2}\.20\d\d/.test(d.getElementById('pf-frist').textContent), d.getElementById('pf-frist').textContent);
   d.getElementById('briefZurueck').click();
   check('[pflege-ergebnis] Aus dem Brief zurück zur Ergebnisseite', ansicht() === 'pflege' && /^Wahrscheinlich/.test(titel()));
   pa().querySelector('.pa-k-antrag').click();

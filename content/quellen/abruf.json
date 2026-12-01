@@ -4246,5 +4246,32 @@
   "bytes": 0,
   "sha256": null,
   "abgerufen": "2026-11-07T16:24:08Z"
+ },
+ {
+  "datei": "stmas-insolvenzberatung.json",
+  "url": "https://www.stmas.bayern.de/_xml/insolvenzberatung.json",
+  "http": 200,
+  "ok": true,
+  "bytes": 77361,
+  "sha256": "6ae15735759be719d6fd19003d6143645f029e26ecad270ecdeb50e6031431c1",
+  "abgerufen": "2026-12-01T19:10:00Z"
+ },
+ {
+  "datei": "stmgp-pflegestuetzpunkte.html",
+  "url": "https://www.stmgp.bayern.de/pflege/pflege-zu-hause/pflegestuetzpunkte/",
+  "http": 200,
+  "ok": true,
+  "bytes": 1446021,
+  "sha256": "e42c7fd692ebd32c670a335f363234a70654e6429dec12db267d070277fc251b",
+  "abgerufen": "2026-12-01T19:10:00Z"
+ },
+ {
+  "datei": "eutb-beratungsangebote.html",
+  "url": "https://www.teilhabeberatung.de/beratung/beratungsangebote-der-eutb",
+  "http": 200,
+  "ok": true,
+  "bytes": 1277003,
+  "sha256": "c1033984dae98577822cc6cfb2849f043d2b093c8179f08a176bb07b2e32f817",
+  "abgerufen": "2026-12-01T19:10:00Z"
  }
 ]

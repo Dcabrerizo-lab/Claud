@@ -6,7 +6,7 @@ const Widerspruch = (function () {
   const de = (s) => { if (!s) return '…'; const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
 
   // w = { art: 'sgb2'|'pflege', absender: {name, strasse, ort}, stelle: {name, strasse, ort}, bescheidDatum, zeichen, punkte: [string], heute,
-  //       pflege: {pgBescheid, pgZiel}, unterlagenNachreichen: bool, akteneinsicht: bool }
+  //       pflege: {pgBescheid, pgZiel, module?: [{modul, name, gutachten, eigen}], gesamt?: {gutachten, eigen}}, unterlagenNachreichen: bool, akteneinsicht: bool }
   function text(w) {
     const a = w.absender || {}, s = w.stelle || {};
     const z = [];
@@ -42,6 +42,13 @@ const Widerspruch = (function () {
     }
     z.push('');
     (w.punkte || []).forEach((p, i) => { z.push(`${i + 1}. ${p}`); z.push(''); });
+    // Abweichung je Modul (aus dem Vergleich eigene Einschätzung ↔ Gutachten): gewichtete Punkte nach Anlage 2 zu § 15 SGB XI
+    if (w.art === 'pflege' && w.pflege && Array.isArray(w.pflege.module) && w.pflege.module.length) {
+      z.push('Zusammengefasst nach Modulen (gewichtete Punkte nach § 15 SGB XI in Verbindung mit Anlage 2, im Gutachten / nach meiner Einschätzung):');
+      w.pflege.module.forEach((m) => z.push(`- Modul ${m.modul} (${m.name}): ${m.gutachten} / ${m.eigen}`));
+      if (w.pflege.gesamt) z.push(`Gesamtpunkte: ${w.pflege.gesamt.gutachten} / ${w.pflege.gesamt.eigen}`);
+      z.push('');
+    }
     if (w.art === 'pflege') {
       z.push('Ich bitte um eine erneute Begutachtung, möglichst im häuslichen Umfeld und in Anwesenheit der Pflegeperson.');
       z.push('');

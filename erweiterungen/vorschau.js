@@ -374,6 +374,14 @@
         h('tbody', {}, zeilen))),
       h('p', { class: 'small muted', text: tA('bp.vgl.klein', 'Punkte nach Gewichtung, wie die Pflegekasse rechnet (§ 15 SGB XI). Plus heißt: Deine Einschätzung gibt dort mehr Punkte. Darunter steht, bei welchen Fragen genau.') })));
   }
+  // Für den Widerspruch: Module, in denen das Gutachten weniger gewichtete Punkte gibt als die eigene Einschätzung (gleiche Rechnung wie
+  // vergleichTabelle: pflege.js, § 15 SGB XI mit Anlage 2; von den Modulen 2 und 3 zählt nur der höhere). null: kein Modul niedriger.
+  function modulAbweichung(g, r) {
+    const re = P.rechne(eigen), z2 = (x) => zahl(Math.round(x * 100) / 100);
+    const wert = (x, m) => (!(m === 2 || m === 3) || x.zaehlt23 === m ? x.module[m].gewichtet : 0);
+    const module = [1, 2, 3, 4, 5, 6].filter((m) => wert(re, m) - wert(r, m) > 1e-9).map((m) => ({ modul: m, name: P.MODUL[m].name, gutachten: z2(wert(r, m)), eigen: z2(wert(re, m)) }));
+    return module.length ? { module, gesamt: { gutachten: z2(r.gesamt), eigen: z2(re.gesamt) } } : null;
+  }
   function zeigeVergleich(g, r) {
     const info = $('pf-ab-info'); if (!info) return;
     info.replaceChildren();
@@ -477,9 +485,10 @@
     const zusatz = textKarten.map((z) => { const a = z.querySelector('textarea').value.trim(); return hoch ? `${z.dataset.titel}: bei der letzten Begutachtung ${z.dataset.ist}, heute ${z.dataset.soll}. ${a || '[Bitte beschreiben, was sich verändert hat und seit wann.]'}` : `${z.dataset.titel}: im Gutachten ${z.dataset.ist}, tatsächlich ${z.dataset.soll}. ${a || '[Bitte beschreiben, wie es im Alltag wirklich ist.]'}`; });
     const ziel = P.rechne(neu).pg, ist = r.bescheid ? r.bescheid.pg : r.pg;
     const absender = { name: $('pf-name').value.trim(), strasse: $('pf-anschrift').value.trim(), ort: $('pf-ort').value.trim() }, stelle = { name: $('pf-kasse').value.trim() };
+    const mod = !hoch && eigen && Object.keys(g.stufen).length ? modulAbweichung(g, r) : null;
     const t = hoch
       ? Widerspruch.hoeherstufung({ absender, stelle, zeichen: $('pf-vnr').value.trim(), heute: heute(), pgJetzt: ist, seit: $('pf-datum').value, punkte: Widerspruch.punkteHoeher(auswahl, P).concat(zusatz), arzt: true })
-      : Widerspruch.text(Object.assign({ art: 'pflege', absender, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: { pgBescheid: ist, pgZiel: ziel > ist ? ziel : null }, punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
+      : Widerspruch.text(Object.assign({ art: 'pflege', absender, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: ziel > ist ? ziel : null }, mod || {}), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
     $('pf-wid-text').value = t; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
     let info = hoch ? 'Keine Frist. Mehr Geld gibt es ab dem Monat, in dem der Antrag bei der Pflegekasse eingeht. Deshalb bald abschicken.' : $('pf-datum').value ? fristText($('pf-datum').value, 'pf') : 'Tipp: Datum des Bescheids eintragen, dann zeigt SoLo die Frist.';
     if ((auswahl.length || textKarten.length) && ziel > ist) info = `Mit diesen Änderungen ergäbe sich Pflegegrad ${ziel}. ` + info;

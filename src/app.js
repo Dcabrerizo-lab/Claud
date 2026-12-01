@@ -1443,6 +1443,27 @@
     $('resRb').hidden = !started; // „Erste Einschätzung, keine Rechtsberatung“ unter jedem Ergebnis
   }
 
+  // „Lohnt sich mehr Arbeit?“ (src/mehrarbeit.js): Rechnung erst beim Aufklappen (vier zusätzliche Checks), Felder für eigenen Betrag
+  function maCtx() {
+    return { t: t, esc: esc, eur: function (x) { return Math.round(x).toLocaleString('de-DE') + ' €'; },
+      name: function (id) { var n = (Rules.NAMES || {})[id] || id, u = lang === 'de' ? '' : t('n.' + id); return u && u !== 'n.' + id ? u : n; } };
+  }
+  function maFuellen() {
+    var d = $('mehrarbeit'), box = $('maInhalt');
+    if (!d || !box || !d.open || !window.Mehrarbeit) return;
+    box.innerHTML = Mehrarbeit.inhalt(state, Rules, maCtx());
+  }
+  document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'mehrarbeit' && e.target.open && !$('maErg')) maFuellen(); }, true);
+  document.addEventListener('input', function (e) {
+    var el = e.target; if (!el || !window.Mehrarbeit || !Mehrarbeit.feldGeaendert(el.id, el.value)) return;
+    var erg = $('maErg'); if (erg) erg.innerHTML = Mehrarbeit.ergebnis(state, Rules, maCtx());
+  });
+  // Beratungsstellen per PLZ (src/beratung.js): Bayern mit geprüfter Liste je Kreis, sonst amtliche Suche. Nicht in „SoLo Pflege & Rente“ (eigene Texte in Sie-Form).
+  function beratungHtml() {
+    if (VAR_PFLEGE || !window.Beratung) return '';
+    var ags = aktAgs();
+    return Beratung.html({ t: t, esc: esc, ags: ags, bayern: !!ags && ags.indexOf('09') === 0, plz: /^\d{5}$/.test(String(state.plz || '')) });
+  }
   function render() {
     syncEinkommen(); folgefragen(); ekFelder(); weitereWarnungen();
     if ($('clearLink') && window.Schritte && !Schritte.weg()) $('clearLink').hidden = !started; // Startwahl: „Angaben löschen“ erst mit Angaben
@@ -1482,13 +1503,15 @@
     // Die zwei Wege stehen nicht mehr als Tipp hier, sondern sichtbar als Rahmen über den Karten (wegeHtml).
     var alle = out.zusammen.filter(function (z) { return HINWEIS_ALLE.indexOf(z[0]) >= 0; });
     tippsHtml = (alle.length ? tippHtml('licht', t('gut.h'), listItems(alle.map(function (z) { return tL(z[0], z[1]); })), 'gutWissen') : '') +
-      tippHtml('person', t('res.beratung'), '<p>' + esc(t('foot.2')) + '</p>', 'beratung');
+      (!VAR_PFLEGE && window.Mehrarbeit && Mehrarbeit.moeglich(state, Rules, out) ? tippHtml('bank', t('ma.kurz'), '<div id="maInhalt"></div>', 'mehrarbeit') : '') +
+      tippHtml('person', t('res.beratung'), '<p>' + esc(t('foot.2')) + '</p>' + beratungHtml(), 'beratung');
     $('cards').innerHTML = kartenHtml(out.results, out.wege) + (VAR_PFLEGE ? varKinderHinweis() : ''); // Pflege-Variante: Hinweis auf SoLo bei Kindern
     soloVlKarten();
     Object.keys(openIds).forEach(function (id) { var d = document.querySelector('#' + id + ' details'); if (d) d.open = true; });
     Object.keys(siegelOffen).forEach(function (id) { var d = document.querySelector('#' + id + ' details.siegel'); if (d) { siegelFuellen(d); d.open = true; } });
     Object.keys(deAuf).forEach(function (id) { var a = id && $(id), b = a && a.querySelector(':scope > .karte-fuss .de-zeigen, :scope > .wege-fuss .de-zeigen'); if (b) { a.classList.add('de-auf'); b.setAttribute('aria-pressed', 'true'); } });
     Object.keys(tippOffen).forEach(function (id) { var d = $(id); if (d) d.open = true; });
+    maFuellen(); // „Lohnt sich mehr Arbeit?“: Inhalt nur, wenn aufgeklappt (src/mehrarbeit.js)
     if (neinOpen) { var nb = document.querySelector('#cards .neinbox'); if (nb) nb.open = true; }
     if (spezOpen) { var sb = document.querySelector('#cards .spezbox'); if (sb) sb.open = true; }
     $('overview').hidden = true; $('overview').innerHTML = ''; // keine Häkchen-Leiste mehr: die Karten selbst sind die Übersicht

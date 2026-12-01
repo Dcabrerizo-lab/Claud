@@ -23,6 +23,8 @@ const FRAGEN_AUS = [...new Set(liste('VAR_FRAGEN_AUS').concat(liste('VAR_FELDER_
 // Namensräume, die in der Variante nicht erreichbar sind: Haushaltsplan, Schulden-Liste, Pfändung, „Geld und Schulden“ (Krisen-Check,
 // Musterschreiben, Raten, Sparen im Alltag, Tarife, Inkasso-Prüfung), „Ich ziehe aus“
 const UNERREICHBAR = ['hb', 'sl', 'pf', 'gs', 'kc', 'ms', 'ra', 'sp', 'tv', 'ip', 'az'];
+// „Lohnt sich mehr Arbeit?“ (ma.*) und Beratungsstellen per PLZ (bst.*): in der Variante ausgeblendet (VAR_PFLEGE in src/app.js)
+UNERREICHBAR.push('ma', 'bst');
 // Aus „Schuldnerberatung“ ist in der Variante nur der Link zur Suche sichtbar (Ansicht „Geld im Alter“)
 const SB_SICHTBAR = ['sb.finden.link', 'sb.finden.link.t'];
 // Schlüssel zu weggefallenen Leistungen: zweites Segment ist eine Karten-ID (t.kindergeld.x, s.kiz.wo, fw.ggeld, f.uvg.hinweis …)
