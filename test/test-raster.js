@@ -183,11 +183,18 @@ function vergleicheGSA(e, r) {
   else if (g.bedarf != null && r.gsa.tx[0][1] && r.gsa.tx[0][1].bedarf) {
     if (r.gsa.tx[0][1].bedarf.eur !== Math.round(g.bedarf)) melde('Grundsicherung im Alter: Bedarf', e, { app: r.gsa.tx[0][1].bedarf.eur, ref: g.bedarf });
     // § 82 Abs. 3 SGB XII: obere Grenze mit 30 % vom Brutto (luecke), untere mit 30 % vom Netto (lueckeN); „mindestens“ nimmt die untere
-    const r10 = (x) => Math.round(Math.max(0, x) / 10) * 10;
+    // Rundung auf 10 € an der Grenze (02.12.2026): App und Referenz rechnen in Gleitkomma. Eine Lücke von genau 365 € kam in der Referenz als
+    // 364,9999999999998 an (360 €), in der App als 365 (370 €), in einem anderen Fall umgekehrt (184,99999999999994 € -> App 180 €).
+    // Liegt der Wert bis auf Rechenrest genau auf 5 €, gelten beide Nachbarn (Abweichung höchstens 5 €). Rastertest 3 Mio., main 877c63f,
+    // feste Fälle RASTER-GSA-01/02 in test/rechtsmatrix/grusi.json.
+    const ok10 = (app, x) => {
+      const y = Math.max(0, x) / 10;
+      return app === Math.round(y) * 10 || (Math.abs(y - Math.floor(y) - 0.5) < 1e-6 && (app === Math.floor(y) * 10 || app === Math.ceil(y) * 10));
+    };
     const s = zahlAus(r.gsa, 'schaetz.eins', 'a') ?? zahlAus(r.gsa, 'schaetz.spanne', 'b') ?? zahlAus(r.gsa, 'schaetz.bis', 'b');
     const sLo = zahlAus(r.gsa, 'schaetz.spanne', 'a') ?? zahlAus(r.gsa, 'schaetz.mind', 'a');
-    if (g.luecke >= 50 && s != null && s !== r10(g.luecke)) melde('Grundsicherung im Alter: geschätzter Betrag', e, { app: s, ref: g.luecke });
-    if (g.luecke >= 50 && sLo != null && sLo !== r10(g.lueckeN)) melde('Grundsicherung im Alter: geschätzter Betrag (untere Grenze)', e, { app: sLo, ref: g.lueckeN });
+    if (g.luecke >= 50 && s != null && !ok10(s, g.luecke)) melde('Grundsicherung im Alter: geschätzter Betrag', e, { app: s, ref: g.luecke });
+    if (g.luecke >= 50 && sLo != null && !ok10(sLo, g.lueckeN)) melde('Grundsicherung im Alter: geschätzter Betrag (untere Grenze)', e, { app: sLo, ref: g.lueckeN });
     if (g.luecke >= 50 && s == null && sLo == null) melde('Grundsicherung im Alter: geschätzter Betrag fehlt', e, { ref: g.luecke });
   }
 }
