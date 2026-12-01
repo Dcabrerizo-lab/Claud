@@ -64,6 +64,7 @@
   var lastOut = null;
   var lang = 'de';
   var einfachSprache = false; // Schalter „Einfache Sprache“ (Einstellungen): nur auf Deutsch wirksam, Texte aus I18N_EINFACH
+  function einfachNachher() { if (einfachSprache && lang === 'de') applyLang(); } // Einfache Sprache erst nach dem Lesen der Seite da (src/sprachladen.js)
   // Für src/haushalt.js (Druckblatt nur im Beratungsmodus): window.SoloBeratung.an()
   window.SoloBeratung = { an: function () { return beratung; } };
   var beratung = false; // Beratungsmodus (Einstellungen, „Für Fachkräfte“): Paragrafen und Rechtsgrundlagen zeigen; aus = Laienansicht ohne Paragrafen
@@ -77,7 +78,7 @@
   function t(key, p) {
     var d = I18N[lang] || I18N.de;
     var s = Object.prototype.hasOwnProperty.call(d, key) ? d[key] : (Object.prototype.hasOwnProperty.call(I18N.de, key) ? I18N.de[key] : key);
-    if (einfachSprache && lang === 'de' && typeof I18N_EINFACH !== 'undefined' && Object.prototype.hasOwnProperty.call(I18N_EINFACH, key)) s = I18N_EINFACH[key];
+    if (einfachSprache && lang === 'de' && typeof I18N_EINFACH !== 'undefined' && (typeof SprachLaden === 'undefined' || !SprachLaden.einfach || SprachLaden.einfach(einfachNachher)) && Object.prototype.hasOwnProperty.call(I18N_EINFACH, key)) s = I18N_EINFACH[key];
     var rtl = d['meta.dir'] === 'rtl';
     var echt = lang !== 'de' && s !== I18N.de[key] && Object.prototype.hasOwnProperty.call(d, key); // wirklich übersetzt (nicht der deutsche Text als Ersatz)
     // {eur:100000}: fester Betrag im Text; {name}: Parameter, Beträge sind Objekte { eur: Zahl }
@@ -724,7 +725,17 @@
     plzUpdate(false);
   }
 
-  function applyLang() {
+  // Sprachwechsel durch den Nutzer: zuerst das Sichtbare übersetzen, Texte verborgener Ansichten und Teile im Leerlauf (Leistungs-Benchmark
+  // 01.12.2026, Ziel ≤ 200 ms). Nachgeholt wird spätestens beim nächsten Ansichtswechsel, bei Tippen/Tasten oder nach 1 s. Ohne
+  // requestIdleCallback (ältere Geräte, Tests) und beim Start wie bisher alles sofort.
+  var langRest = null;
+  function langNachholen() { var r = langRest; langRest = null; if (r) r.forEach(function (f) { f(); }); }
+  function langVerborgen(el) { var a = el.closest('.ansicht'); return !!a && a.hidden; }
+  function applyLang(teilweise) {
+    var rest = teilweise ? [] : null;
+    langRest = null; // Ältere ausstehende Arbeit ist hiermit erledigt oder wird neu geplant
+    var texte = function (sel, f) { document.querySelectorAll(sel).forEach(function (el) { if (rest && langVerborgen(el)) rest.push(function () { f(el); }); else f(el); }); };
+    var sicht = function (ansicht, f) { if (rest && aktAnsicht !== ansicht) rest.push(f); else f(); };
     var app = $('app');
     if (window.DeNetz) DeNetz.sprache(); // alte Übersetzungen vergessen
     if (window.NurDeutsch) window.NurDeutsch.sprache(); // deutsche Blöcke nach dem Neuzeichnen neu auszeichnen
@@ -732,9 +743,9 @@
     document.documentElement.setAttribute('lang', lang);
     document.documentElement.setAttribute('dir', I18N[lang]['meta.dir']);
     app.setAttribute('dir', I18N[lang]['meta.dir']);
-    document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
-    document.querySelectorAll('[data-t-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-t-aria'))); });
-    document.querySelectorAll('[data-t-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-t-ph'))); });
+    texte('[data-t]', function (el) { el.textContent = t(el.getAttribute('data-t')); });
+    texte('[data-t-aria]', function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-t-aria'))); });
+    texte('[data-t-ph]', function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-t-ph'))); });
     if ($('zusatzRenteHint')) $('zusatzRenteHint').textContent = t('ek.zusatzRente.hint', freiMax('vorsorge')); // Höchstbetrag aus den Regeln (50 % Regelsatz), nicht fest im Text
     $('mappeDeNote').hidden = lang === 'de'; // Hinweis „Brief und Angabenblatt sind auf Deutsch“ nur bei anderer App-Sprache
     $('stand').textContent = t('stand', { stand: standL() });
@@ -742,11 +753,11 @@
     $('appVersion').textContent = t('set.version', { v: APPVERSION });
     einfacheSpracheAnzeigen();
     if (window.PruefpaketEinfach) window.PruefpaketEinfach.setze(lang === 'de' && einfachSprache, $('v-briefe')); // „Brief prüfen“ in Einfacher Sprache (src/lang/einfach/brief/brief.json)
-    if (window.Haushalt && Haushalt.sprache) Haushalt.sprache(); // Haushaltsplan (src/haushalt.js) in der neuen Sprache zeichnen
-    if (window.FristenOrdner) FristenOrdner.sprache(); // Fristen in „Mein Ordner“ (src/fristen.js)
-    if (window.Antraege) Antraege.sprache(); // „Meine Anträge“ (src/antraege.js)
-    if (window.Ausziehen && Ausziehen.sprache) Ausziehen.sprache(); // „Ich ziehe aus“ (src/ausziehen.js) in der neuen Sprache zeichnen
-    if (window.Schulden && Schulden.sprache) Schulden.sprache(); // Schulden-Liste (src/schulden.js)
+    if (window.Haushalt && Haushalt.sprache) sicht('haushalt', function () { Haushalt.sprache(); }); // Haushaltsplan (src/haushalt.js) in der neuen Sprache zeichnen
+    if (window.FristenOrdner) sicht('ordner', function () { FristenOrdner.sprache(); }); // Fristen in „Mein Ordner“ (src/fristen.js)
+    if (window.Antraege) sicht('ordner', function () { Antraege.sprache(); }); // „Meine Anträge“ (src/antraege.js)
+    if (window.Ausziehen && Ausziehen.sprache) sicht('ausziehen', function () { Ausziehen.sprache(); }); // „Ich ziehe aus“ (src/ausziehen.js) in der neuen Sprache zeichnen
+    if (window.Schulden && Schulden.sprache) sicht('schulden', function () { Schulden.sprache(); }); // Schulden-Liste (src/schulden.js)
     if (window.Klient) Klient.sprache(); // „Für Klient zusammenstellen“ (src/klient.js)
     if (window.Suche) Suche.sprache(); // Suche (Lupe, src/suche.js)
     // Regeln älter als der nächste Stichtag (1. Januar): deutlich darauf hinweisen
@@ -765,6 +776,11 @@
     schalterText(); einstStatus(); ordnerRender();
     soloVlEinst(); if (window.VORLESEN && window.VORLESEN.aktualisieren) window.VORLESEN.aktualisieren(); // Vorlesen: Beschriftungen (auch Einfache Sprache)
     if (typeof PflegeAssistent !== 'undefined' && $('pflegeAssist').firstChild) paStarten(false); // Pflege-Einschätzung (Einfache Sprache) an derselben Stelle neu zeichnen
+    if (rest && rest.length) {
+      langRest = rest;
+      var nachholen = function () { if (langRest === rest) langNachholen(); };
+      window.requestIdleCallback(nachholen, { timeout: 1000 });
+    }
   }
 
   // Schalter „Einfache Sprache“: gibt es nur auf Deutsch; in anderen Sprachen sichtbar, aber nicht bedienbar (aria-disabled, bleibt per Tastatur erreichbar)
@@ -821,14 +837,16 @@
     });
     return false;
   }
-  function setLang(c, ohneFokus) {
+  // nutzer: Wechsel über die Sprachauswahl (dann zuerst das Sichtbare, siehe applyLang)
+  function setLang(c, ohneFokus, nutzer) {
     if (!I18N[c] || !spracheBereit(c, ohneFokus)) return;
     sprachWunsch = null;
     if (typeof SprachLaden !== 'undefined') SprachLaden.hinweisWeg();
     lang = c;
     try { localStorage.setItem('lotse-lang', c); } catch (e) {}
     Store.set('lotse.lang', c);
-    applyLang();
+    var teilweise = !!nutzer && typeof window.requestIdleCallback === 'function';
+    applyLang(teilweise);
     if (ohneFokus) return;
     var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
@@ -966,11 +984,13 @@
     SELECTS.forEach(function (k) { $(k).addEventListener('change', function () { state[k] = $(k).value; touched(); }); });
     CHECKS.forEach(function (k) { $(k).addEventListener('change', function () { state[k] = $(k).checked; touched(); }); });
     BEZUG.forEach(function (k) { $('b-' + k).addEventListener('change', function () { state.bezug[k] = $('b-' + k).checked; touched(); }); });
-    $('lang').addEventListener('change', function () { setLang($('lang').value); });
+    $('lang').addEventListener('change', function () { setLang($('lang').value, false, true); });
+    // Ausstehende Übersetzung (applyLang teilweise) vor jeder Bedienung nachholen
+    ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (langRest) langNachholen(); }, true); });
     $('langTop').addEventListener('change', function () {
       var v = $('langTop').value, es = v === 'de-einfach';
       if (es || (v === 'de' && einfachSprache)) { einfachSprache = es; Store.set('lotse.einfachSprache', es ? '1' : '0'); }
-      setLang(es ? 'de' : v);
+      setLang(es ? 'de' : v, false, true);
       var k = $('langTop'); if (k) k.focus({ preventScroll: true });
     });
     if ($('sc-take')) $('sc-take').addEventListener('click', function () { runNative(); });
@@ -3944,7 +3964,7 @@
     else if (a === 'pflegestart' && /^liste\d$/.test(sub)) puOeffnen('liste', +sub.slice(5));
   }
   var jumpIO; // IntersectionObserver für „Zum Ergebnis“ (falls vorhanden); ohne Startwert, weil er früher gesetzt werden kann (var-Hoisting)
-  function jumpPruefen(ev) { if (ev && jumpIO) return; var e = $('ergebnis'); if (e) jumpSetzen(e.getBoundingClientRect()); } // ev: scroll/resize
+  function jumpPruefen(ev) { if (jumpIO || window.IntersectionObserver) return; var e = $('ergebnis'); if (e) jumpSetzen(e.getBoundingClientRect()); } // ev: scroll/resize; mit IntersectionObserver nie selbst messen (erzwingt Layout, beim Start 60–120 ms; Benchmark 01.12.2026): er meldet auch Ansichtswechsel
   function jumpSetzen(r) { var j = $('jump'); if (j && r) j.classList.toggle('am-ergebnis', r.height > 0 && r.top < (window.innerHeight || 0) * 0.6); }
   function zurueckZurHerkunft(a) { var h = herkunftVon(a); delete herkunft[a]; zeigeAnsicht(h, true); window.scrollTo(0, 0); }
   var BRIEFE = [
@@ -3965,6 +3985,7 @@
   ];
   var abVon = false; // „Anderer Brief“ oder „Formular“ über die gemeinsame Kachel geöffnet: „Zurück“ führt dorthin
   function zeigeAnsicht(a, fokus) {
+    if (langRest) langNachholen(); // Übersetzung verborgener Ansichten (Sprachwechsel) vor dem Zeigen fertig machen
     if (ANSICHTEN.indexOf(a) < 0) a = 'start';
     if (a === 'pflege' && !$('pflegeAssist').children.length) a = 'leistungen'; // Einschätzung nur über ihren Knopf öffnen
     var vorA = aktAnsicht, vorT = navBereit ? navEbene().tiefe : 0;
@@ -4028,18 +4049,18 @@
     if ($('vgFehler')) return;
     var f = vgEl('div', 'notice warn vg-fehler'); f.id = 'vgFehler'; f.setAttribute('role', 'alert'); f.hidden = true; $('inhalt').insertBefore(f, $('inhalt').firstChild);
   }
-  function vgSpeicherFehler() { vgGeruest(); var f = $('vgFehler'); f.textContent = t('vg.fehler.speicher'); f.hidden = false; }
+  function vgSpeicherFehler() { vgGeruest(); var f = $('vgFehler'); f.textContent = t('vg.fehler.speicher'); f.hidden = false; f.setAttribute('data-art', 'speicher'); }
   // Angaben gerade nicht lesbar (iOS vor dem ersten Entsperren u. Ä.): Hinweis zeigen, nichts speichern, in Abständen und beim
   // Zurückkehren in die App erneut lesen. Nach erfolgreichem Lesen verschwindet der Hinweis (vgBereit).
   var vgLeseNochmal = null, vgLeseTimer = null;
   function vgLesefehler(nochmal) {
     vgLeseNochmal = function () { if (StoreRoh.nochmal) StoreRoh.nochmal(); nochmal(); }; // Geräteschlüssel ggf. neu holen (src/geraet.js)
-    vgHinweis(t('vg.lesefehler'));
+    vgHinweis(t('vg.lesefehler'), 'lesefehler');
     clearTimeout(vgLeseTimer); vgLeseTimer = setTimeout(function () { var n = vgLeseNochmal; vgLeseNochmal = null; if (n) n(); }, 5000);
   }
   function vgLeseWieder() { var n = vgLeseNochmal; if (!n) return; vgLeseNochmal = null; clearTimeout(vgLeseTimer); n(); }
   // Meldung nach automatischem Löschen (oben im Inhalt, gleiche Stelle wie die Speicher-Meldung)
-  function vgHinweis(txt) { var go = function () { vgGeruest(); var f = $('vgFehler'); f.textContent = txt; f.hidden = false; }; if ($('inhalt')) go(); else setTimeout(go, 0); }
+  function vgHinweis(txt, art) { var go = function () { vgGeruest(); var f = $('vgFehler'); f.textContent = txt; f.hidden = false; f.setAttribute('data-art', art || ''); }; if ($('inhalt')) go(); else setTimeout(go, 0); }
   // Neu laden (Sperren); in Tests ersetzbar
   function vgNeuStart() { if (window.__soloNeuStart) window.__soloNeuStart(); else { try { location.reload(); } catch (e) {} } }
   function vgSperrenJetzt() { flush(); tresor.fertig().then(vgNeuStart); }
@@ -4164,7 +4185,7 @@
     if (alle) StoreRoh.remove('lotse.fristTag'); // Merker der Fristen (nur ein Datum); die Einstellung lotse.fristHinweis bleibt wie die PIN
     vgNeuLaden();
   }
-  function vgBereit() { clearTimeout(vgLeseTimer); vgLeseNochmal = null; var vf = $('vgFehler'); if (vf && vf.textContent === t('vg.lesefehler')) vf.hidden = true; var s = $('vgSperre'); if (s && !s.hidden) { s.hidden = true; $('app').removeAttribute('aria-hidden'); $('app').inert = false; var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } vgRender(); }
+  function vgBereit() { clearTimeout(vgLeseTimer); vgLeseNochmal = null; var vf = $('vgFehler'); if (vf && (vf.textContent === t('vg.lesefehler') || vf.getAttribute('data-art') === 'lesefehler')) vf.hidden = true; /* data-art: auch wenn die Startsprache erst danach geladen wurde */ var s = $('vgSperre'); if (s && !s.hidden) { s.hidden = true; $('app').removeAttribute('aria-hidden'); $('app').inert = false; var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } vgRender(); }
   // Vorgänge (Profile) nur in „Mein Ordner“ (Muster: Netflix-Profilauswahl, Google-Kontowechsel): eine klare Liste mit
   // Initialen-Kreis, der geöffnete Vorgang markiert, Wechseln mit einem Tipp, „+ Neuen Vorgang anlegen“ als letzte Zeile,
   // Umbenennen/Kopie/Löschen erst nach „Bearbeiten“. Gespeichert wird automatisch in den geöffneten Vorgang.
@@ -5007,6 +5028,7 @@
   function briefOeffnen(art) {
     var teil = BRIEF_TEIL[art];
     document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { s.hidden = s.id !== teil; });
+    if (teil && window.PruefpaketTeil) window.PruefpaketTeil(teil); // Ergebnis erst jetzt zeichnen (erweiterungen/vorschau.js, erstBeimZeigen)
     $('briefKacheln').hidden = !!teil; $('checkBox').hidden = !teil; $('briefeKopf').hidden = !!teil; $('briefKachelKopf').hidden = !teil; // Zurück oben: zur Absender-Auswahl bzw. eine Ebene hoch
     $('ppNurDe').hidden = lang === 'de';
     if (briefArt !== (teil ? art : null)) { $('elMsg').textContent = ''; $('elErg').textContent = ''; }

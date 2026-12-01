@@ -76,10 +76,9 @@ FONTS.forEach(([pkg, family, list]) => list.forEach(([w, sub]) => {
   faces += `@font-face{font-family:'${family}';font-style:normal;font-weight:${w};font-display:swap;src:url(fonts/${f}) format('woff2');unicode-range:${RANGE[sub]}}\n`;
 }));
 
-// PDF-Schrift (Noto Sans, SIL OFL 1.1)
-const NOTO = path.join(MODS, '@expo-google-fonts', 'noto-sans');
-fs.copyFileSync(need(path.join(NOTO, '400Regular', 'NotoSans_400Regular.ttf')), path.join(WWW, 'fonts', 'pdf', 'NotoSans-Regular.ttf'));
-fs.copyFileSync(need(path.join(NOTO, '700Bold', 'NotoSans_700Bold.ttf')), path.join(WWW, 'fonts', 'pdf', 'NotoSans-Bold.ttf'));
+// PDF-Schrift (Noto Sans, SIL OFL 1.1) als Teilmenge (Latein, Kyrillisch, Griechisch, Zeichen; ohne Hinting): app/pdf/schrift/, erzeugt mit
+// tools/pdf-schrift.sh aus @expo-google-fonts/noto-sans (2 × 0,62 MB → 2 × 0,26 MB; Leistungs-Benchmark 01.12.2026)
+for (const n of ['NotoSans-Regular.ttf', 'NotoSans-Bold.ttf']) fs.copyFileSync(need(path.join(APP, 'pdf', 'schrift', n), 'tools/pdf-schrift.sh'), path.join(WWW, 'fonts', 'pdf', n));
 
 // Amtliche Formulare werden nicht mehr mitgeliefert (nur Links auf die amtlichen Seiten); alte Kopien entfernen
 fs.rmSync(path.join(WWW, 'formulare'), { recursive: true, force: true });

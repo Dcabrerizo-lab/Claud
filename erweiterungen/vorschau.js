@@ -224,6 +224,7 @@
     return { stufen, m5, inkontinenz: { harn: $('pf-harn').checked, stuhl: $('pf-stuhl').checked }, alterJahre: $('pf-alter').value, alterMonate: $('pf-monate').value, pgBescheid: $('pf-pgb').value };
   }
   function setzePflege(g) {
+    moduleBereit();
     for (const k of P.KRITERIEN) $('pf-' + k.id).value = g.stufen && g.stufen[k.id] != null ? g.stufen[k.id] : '';
     if (g.inkontinenz) { $('pf-harn').checked = !!g.inkontinenz.harn; $('pf-stuhl').checked = !!g.inkontinenz.stuhl; }
     if (g.pgBescheid != null) $('pf-pgb').value = g.pgBescheid;
@@ -248,6 +249,7 @@
     return bar;
   }
   function zeigePflege() {
+    moduleBereit();
     const g = lesePflege(), r = P.rechne(g), box = $('pf-erg');
     $('pf-monate-box').hidden = !(g.alterJahre !== '' && +g.alterJahre < 2);
     const war5K = $('pf-zeile-5K').hidden;
@@ -919,7 +921,24 @@ Ergebnis: Pflegegrad 2`;
   }
 
   // ---------------- Start ----------------
-  baueModule();
+  // Ergebnis eines verborgenen Abschnitts erst zeichnen, wenn er erscheint (Leistungs-Benchmark 01.12.2026: beim Start der App sind alle
+  // Prüfungen verborgen, das Zeichnen kostete dort ~150 ms). Die zeige…-Funktionen lesen nur das Formular; später gezeichnet ist das Ergebnis gleich.
+  // Auslöser: die App beim Öffnen (window.PruefpaketTeil, synchron) und sonst das Entfernen von „hidden“ (z. B. Reiter der Vorschau).
+  const beimZeigen = {};
+  function erstBeimZeigen(id, fn) {
+    const sec = $(id);
+    if (!sec || !sec.hidden || typeof MutationObserver !== 'function') { fn(); return; }
+    const mo = new MutationObserver(() => { if (!sec.hidden) teilZeigen(id); });
+    beimZeigen[id] = { fn, mo };
+    mo.observe(sec, { attributes: true, attributeFilter: ['hidden'] });
+  }
+  function teilZeigen(id) {
+    const x = beimZeigen[id]; if (!x) return;
+    delete beimZeigen[id]; x.mo.disconnect(); x.fn();
+  }
+  window.PruefpaketTeil = teilZeigen;
+  // Die 64 Fragen des Gutachtens (rund 600 Elemente) erst bauen, wenn die Pflege-Prüfung gebraucht wird (zeigePflege, setzePflege)
+  function moduleBereit() { const box = $('pf-module'); if (box && !box.querySelector('details.pf-bereich')) baueModule(); }
   // Neu rechnen beim Tippen („input“). „change“ nur für Auswahl und Häkchen: Bei Zahlenfeldern kommt „change“ erst beim Verlassen des Feldes,
   // also oft beim Tippen auf einen Knopf im Ergebnis – die Neuberechnung würde den Knopf ersetzen, bevor der Klick ankommt.
   const nurAuswahl = (fn) => (e) => { if (!e.target.matches('input[type="number"], input[type="text"], input[type="date"], textarea')) fn(); };
@@ -946,7 +965,7 @@ Ergebnis: Pflegegrad 2`;
   zugangFeld('pf', $('pf-datum'), pfVorbei);
   for (const ev of ['input', 'change']) $('pf-datum').addEventListener(ev, pfVorbei);
   $('pf-wid-copy').addEventListener('click', () => kopiere($('pf-wid-text'), $('pf-copy-msg')));
-  zeigePflege();
+  erstBeimZeigen('p-pflege', zeigePflege);
   // Wo steht das im Brief? Kurzer Hinweis unter jedem Feld mit Amtsbegriff, damit man den Wert auch ohne Vorwissen findet
   const FELD_HILFE = {
     'bs-b-regel': 'Im Berechnungsbogen (die Seiten mit der Rechnung, meist hinten am Bescheid) bei „Regelbedarf“ (fester Betrag für den Alltag), je Person eine Zeile. Hier die Summe aller Personen.',
@@ -1084,7 +1103,7 @@ Ergebnis: Pflegegrad 2`;
   });
   $('bs-wid-mach').addEventListener('click', macheBescheidWiderspruch);
   $('bs-wid-copy').addEventListener('click', () => kopiere($('bs-wid-text'), $('bs-copy-msg')));
-  personZeile('erw'); zeigeBescheid();
+  personZeile('erw'); erstBeimZeigen('p-bescheid', zeigeBescheid);
 
   // ---------------- Frist ganz oben (alle Bescheid-Prüfungen) ----------------
   // Datum des Bescheids unter der Überschrift, sofort „Widerspruch bis …“ (.frist). Rechnung: erweiterungen/fristen.js (§ 37 Abs. 2 SGB X,
@@ -1177,7 +1196,7 @@ Ergebnis: Pflegegrad 2`;
   });
   $('ga-wid-mach').addEventListener('click', macheGSAWiderspruch);
   $('ga-wid-copy').addEventListener('click', () => kopiere($('ga-wid-text'), $('ga-copy-msg')));
-  zeigeGSA();
+  erstBeimZeigen('p-gsa', zeigeGSA);
 
   $('wg-plus').addEventListener('click', () => { wgZeile(); zeigeWG(); });
   $('wg-form').addEventListener('input', zeigeWG);
@@ -1190,7 +1209,7 @@ Ergebnis: Pflegegrad 2`;
   });
   $('wg-wid-mach').addEventListener('click', macheWGWiderspruch);
   $('wg-wid-copy').addEventListener('click', () => kopiere($('wg-wid-text'), $('wg-copy-msg')));
-  wgZeile(); zeigeWG();
+  wgZeile(); erstBeimZeigen('p-wg', zeigeWG);
 
   $('kz-plus').addEventListener('click', () => { kzKind(); zeigeKiZ(); });
   $('kz-form').addEventListener('input', zeigeKiZ);
@@ -1203,7 +1222,7 @@ Ergebnis: Pflegegrad 2`;
   });
   $('kz-wid-mach').addEventListener('click', macheKiZWiderspruch);
   $('kz-wid-copy').addEventListener('click', () => kopiere($('kz-wid-text'), $('kz-copy-msg')));
-  zeigeKiZ();
+  erstBeimZeigen('p-kiz', zeigeKiZ);
 
   $('nk-plus').addEventListener('click', () => { nkZeile(); zeigeNK(); });
   $('nk-form').addEventListener('input', zeigeNK);
@@ -1230,7 +1249,7 @@ Ergebnis: Pflegegrad 2`;
       r.ergebnis > 0 ? 'Bitte sofort abgeben, spätestens im Monat der Fälligkeit, mit einer Kopie der Abrechnung.' : 'Laut Abrechnung gibt es keine Nachzahlung. Ein Guthaben bitte trotzdem beim Amt vorlegen.');
   });
   $('nk-copy').addEventListener('click', () => kopiere($('nk-text'), $('nk-copy-msg')));
-  nkZeile(); zeigeNK();
+  nkZeile(); erstBeimZeigen('p-nk', zeigeNK);
 
   // ---------------- Alles leeren (App: Wechsel des Vorgangs, Löschen) ----------------
   // Formulare, eingefügte Texte, erkannte Werte, Ergebnisse und fertige Schreiben aller Prüfungen auf den Anfangsstand,

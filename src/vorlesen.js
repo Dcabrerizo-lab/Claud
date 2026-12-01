@@ -9,7 +9,7 @@
 // Kleine Form (SoLo, Benchmark 01.12.2026): VORLESEN.knopf(container, { klein: true, wurzel, aria }) – nur ein runder Lautsprecher-Knopf
 // (44 px, beschriftet über aria-label), ohne Tempo-Knopf (Tempo in den Einstellungen) und ohne Hinweistext (fehlt die Stimme: Knopf aus).
 /* exported VORLESEN */
-/* global I18N, I18N_EINFACH */
+/* global I18N, I18N_EINFACH, SprachLaden */
 var VORLESEN = (function () {
   'use strict';
 
@@ -59,7 +59,7 @@ var VORLESEN = (function () {
     if (tFn) { try { var s = tFn(k); if (s && s !== k) return s; } catch (e) { /* weiter mit eigenen Texten */ } }
     var l = appSprache();
     var I = typeof I18N !== 'undefined' ? I18N : {};
-    if (l === 'de' && einfachAn() && typeof I18N_EINFACH !== 'undefined' && I18N_EINFACH && Object.prototype.hasOwnProperty.call(I18N_EINFACH, k)) return I18N_EINFACH[k];
+    if (l === 'de' && einfachAn() && typeof I18N_EINFACH !== 'undefined' && I18N_EINFACH && (typeof SprachLaden === 'undefined' || !SprachLaden.einfach || SprachLaden.einfach()) && Object.prototype.hasOwnProperty.call(I18N_EINFACH, k)) return I18N_EINFACH[k];
     return (I[l] && I[l][k]) || (I.de && I.de[k]) || k;
   }
 
