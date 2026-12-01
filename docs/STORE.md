@@ -191,6 +191,7 @@ Neu: Pflege in 11 Sprachen (Paschtu und Somali folgen). Die Antragsmappe führt 
 - **Exportkontrolle:** In `Info.plist` ist `ITSAppUsesNonExemptEncryption = false` gesetzt (nur Standard-Verschlüsselung des Systems).
 - **Kamera:** Begründung steht in `Info.plist` (`NSCameraUsageDescription`).
 - **Dateityp .solo** (ab nächster Version): `Info.plist` meldet den eigenen Dateityp `com.Sozialleistungslotse.solo` (`CFBundleDocumentTypes`, `UTExportedTypeDeclarations`, `LSSupportsOpeningDocumentsInPlace = false`). Keine neue Berechtigung, keine Datenerfassung: Datenschutz-Angaben bleiben unverändert („keine Daten erfasst“). Android: Dateizuordnung im Manifest ohne neue Berechtigung, Datensicherheit in der Play Console unverändert.
+- **Erinnerung auf dem Handy** (ab nächster Version, freiwillig): lokale Mitteilungen über `@capacitor/local-notifications`, kein Server, kein Push-Dienst. Android: neue Berechtigungen `POST_NOTIFICATIONS` (Abfrage erst nach „Ja, erinnern“) und `RECEIVE_BOOT_COMPLETED` (nach Neustart neu einplanen); `SCHEDULE_EXACT_ALARM` und `WAKE_LOCK` sind entfernt. Keine Datenerfassung: Datensicherheit (Play) und Datenschutz-Angaben (App Store) bleiben „keine Daten erfasst“.
 
 ### Hinweise für die App-Prüfung (App Review Information → Notes)
 

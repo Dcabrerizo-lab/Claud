@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -68,4 +69,12 @@
       Kamera: Das Camera-Plugin nutzt die System-Kamera-App; eine CAMERA-Berechtigung ist dafür nicht nötig.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!--
+      Erinnerung an Fristen (freiwillig, src/fristen.js) über @capacitor/local-notifications: rein lokal, kein Server, kein Push-Dienst.
+      POST_NOTIFICATIONS (Android 13+): fragt die App erst, wenn der Nutzer „Ja, erinnern“ wählt. RECEIVE_BOOT_COMPLETED: geplante
+      Erinnerungen nach einem Neustart wieder einplanen. Nicht nötig und darum entfernt: SCHEDULE_EXACT_ALARM (SoLo plant ungenau,
+      isExactNotification: false, eine Mitteilung um 9 Uhr reicht) und WAKE_LOCK (das Plugin nutzt ihn nicht).
+    -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
 </manifest>

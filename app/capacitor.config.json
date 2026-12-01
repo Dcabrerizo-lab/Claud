@@ -2,6 +2,16 @@
   "appId": "com.Sozialleistungslotse",
   "appName": "SoLo",
   "webDir": "www",
-  "android": { "allowMixedContent": false },
-  "ios": { "contentInset": "never" }
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_solo",
+      "iconColor": "#0f6b5c"
+    }
+  }
 }
