@@ -183,6 +183,82 @@ const SEITE =
     LANGS.forEach((l) => { const o = sprache(l); keys.forEach((k) => check('Text ' + l + ' ' + k, typeof o[k] === 'string' && o[k].trim().length > 0)); });
   }
 
+  // 12. Kleine Form (SoLo): nur runder Lautsprecher, ohne Tempo-Knopf und Hinweis; beschriftet per aria-label; ohne Stimme ganz aus
+  {
+    const e = umgebung(['de-DE'], SEITE);
+    const seite = e.d.getElementById('seite');
+    const l = e.V.knopf(seite, { klein: true, aria: 'vl.aria' });
+    check('klein: Klasse vl-klein', l.classList.contains('vl-klein'));
+    check('klein: kein Tempo-Knopf, kein Hinweis', !l.querySelector('.vl-tempo') && !l.querySelector('.vl-hinweis'));
+    const k = l.querySelector('.vl-knopf');
+    check('klein: aria-label „Text dieser Seite vorlesen“', k.getAttribute('aria-label') === 'Text dieser Seite vorlesen', k.getAttribute('aria-label'));
+    check('klein: nur Symbol, kein sichtbarer Text', k.textContent.trim() === '' && !!k.querySelector('svg'));
+    check('klein: Tippfläche 44 px (Stil)', /\.vl-klein \.vl-knopf\{[^}]*width:44px;height:44px/.test(e.d.getElementById('vl-stil').textContent));
+    k.click(); await new Promise((r) => setTimeout(r, 0));
+    check('klein: spricht', e.gesprochen.length === 1);
+    check('klein: läuft → Stopp-Beschriftung', k.getAttribute('aria-pressed') === 'true' && k.getAttribute('aria-label') === 'Stopp');
+    k.click(); await new Promise((r) => setTimeout(r, 0));
+    check('klein: zweiter Klick hält an', !e.V._laeuft() && k.getAttribute('aria-pressed') === 'false');
+    const e2 = umgebung(['en-GB'], SEITE, 'de');
+    const l2 = e2.V.knopf(e2.d.getElementById('seite'), { klein: true });
+    check('klein: ohne Stimme für die Sprache ganz aus', l2.hidden);
+    check('moeglich(): Sprachausgabe vorhanden', e2.V.moeglich() === true);
+    e2.V.tempoSetzen('langsam');
+    check('tempoSetzen/tempo', e2.V.tempo() === 'langsam');
+  }
+
+  // 13. SoLo (Grundfassung): Vorlesen eingebaut – Knopf auf der Startseite, je Ergebnis-Karte, Einstellungen „Vorlesen“; Pflege ohne SoLo-Knöpfe
+  {
+    const { render } = require(path.join(ROOT, 'scripts', 'build.js'));
+    const solo = render({ variante: 'solo' });
+    check('SoLo: vorlesen.js eingebaut', /var VORLESEN = \(function/.test(solo.html));
+    const store = { 'lotse.checkWeg': 'alles' };
+    const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + solo.html + '</body></html>', {
+      runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.org/',
+      beforeParse(w) {
+        w.__SOLO_TEST__ = true;
+        w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
+        Object.defineProperty(w.navigator, 'languages', { value: ['de-DE', 'de'], configurable: true });
+        Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } }, configurable: true });
+        w.SpeechSynthesisUtterance = function (text) { this.text = text; };
+        w.__gesprochen = [];
+        w.speechSynthesis = { getVoices: () => [{ lang: 'de-DE', name: 'de' }], speak: (u) => { w.__gesprochen.push(u.text); setTimeout(() => u.onend && u.onend(), 0); }, cancel: () => {}, addEventListener: () => {} };
+      }
+    });
+    const w = dom.window, d = w.document, $ = (id) => d.getElementById(id);
+    await new Promise((r) => setTimeout(r, 50));
+    const lS = $('vlStart');
+    check('SoLo: Lautsprecher in der Kopfzeile der Startseite', !!lS && lS.closest('header.top') && !lS.hidden, lS && lS.outerHTML.slice(0, 120));
+    check('SoLo: Startseiten-Knopf beschriftet', lS && lS.querySelector('.vl-knopf').getAttribute('aria-label') === 'Text dieser Seite vorlesen');
+    // Leistungs-Check mit Angaben: je Karte ein Knopf
+    $('goLeistungen').click(); await new Promise((r) => setTimeout(r, 20));
+    const geb = $('gebJahr'); geb.value = '1990'; geb.dispatchEvent(new w.Event('input', { bubbles: true })); geb.dispatchEvent(new w.Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 50));
+    const karten = d.querySelectorAll('#cards article.card');
+    const mitKnopf = d.querySelectorAll('#cards article.card .solo-vl-karte .vl-knopf');
+    check('SoLo: je Ergebnis-Karte ein Knopf', karten.length > 0 && mitKnopf.length === karten.length, karten.length + '/' + mitKnopf.length);
+    check('SoLo: Karten-Knopf beschriftet „Diese Karte vorlesen“', mitKnopf[0] && mitKnopf[0].getAttribute('aria-label') === 'Diese Karte vorlesen');
+    check('SoLo: Knopf in der Kopfzeile „Zurück“ der Leistungen', !!d.querySelector('#v-leistungen .nav-kopf .solo-vl'));
+    // Karte vorlesen: liest den Namen der Leistung zuerst
+    const art = karten[0]; art.querySelector('details').open = true;
+    w.__gesprochen.length = 0; mitKnopf[0].click(); await new Promise((r) => setTimeout(r, 30));
+    check('SoLo: Karte wird vorgelesen (Name zuerst)', w.__gesprochen.length > 0 && w.__gesprochen[0] === art.querySelector('h3').textContent, JSON.stringify(w.__gesprochen.slice(0, 2)));
+    w.VORLESEN.stop();
+    // Einstellungen
+    const g = $('vlEinst');
+    check('SoLo: Einstellungen → Anzeige: Gruppe Vorlesen', !!g && g.closest('#es-anzeige') && $('vlEinstH').textContent === 'Vorlesen');
+    check('SoLo: Schalter „Knopf zeigen“ an (Standard)', $('vlZeigen').getAttribute('role') === 'switch' && $('vlZeigen').getAttribute('aria-checked') === 'true');
+    $('vlZeigen').click(); await new Promise((r) => setTimeout(r, 10));
+    check('SoLo: ausgeschaltet → Knöpfe aus, gespeichert', $('app').classList.contains('vl-aus') && store['lotse.vorlesenKnopf'] === '0' && $('vlZeigen').getAttribute('aria-checked') === 'false');
+    $('vlZeigen').click(); await new Promise((r) => setTimeout(r, 10));
+    check('SoLo: wieder an', !$('app').classList.contains('vl-aus') && store['lotse.vorlesenKnopf'] === '1');
+    $('vlLangsam').click();
+    check('SoLo: „Langsam vorlesen“ gespeichert (gleicher Speicher wie Pflege)', store['lotse.vorlesenTempo'] === 'langsam' && $('vlLangsam').getAttribute('aria-checked') === 'true');
+    check('SoLo: kein Hinweis „keine Stimme“ bei deutscher Stimme', $('vlKeineStimme').hidden);
+    const pfl = render({ variante: 'pflege' });
+    check('Pflege: SoLo-Vorlesen-Funktionen tun nichts (VAR_PFLEGE)', /function soloVl\(\) \{ return !VAR_PFLEGE/.test(pfl.html));
+  }
+
   console.log('Vorlesen-Test: ' + (n - fehler) + '/' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })();

@@ -17,7 +17,7 @@
   "t.hlu.kind15": "Ist ein Kind 15 oder älter und kann arbeiten? Dann hilft ihm das Jobcenter. Dann hilft das Jobcenter meist dem ganzen Haushalt. Nur nicht der Person mit Altersrente. Lass das prüfen.",
   "t.hlu.heim": "Im Wohnheim zahlt das Sozialamt den Regelsatz und die Wohnkosten. Die Wohnkosten bekommt das Heim direkt.",
   "t.hlu.keinG": "Mehr Geld für das Merkzeichen G gibt es hier erst ab der Regelaltersgrenze. Oder wenn du gar nicht arbeiten kannst. Es ist nicht mitgerechnet.",
-  "t.hlu.unterhalt": "Unterhalt: Das Sozialamt holt sich Geld von deinen Eltern oder erwachsenen Kindern nur zurück, wenn sie mehr als {eur:100000} im Jahr haben. Bei Kindern unter 18 ist das anders. Dann kann das Einkommen der Eltern immer zählen. Ein Ehepartner, der getrennt lebt, muss vielleicht auch zahlen.",
+  "t.hlu.unterhalt": "Unterhalt: Das Sozialamt holt sich Geld von deinen Eltern oder erwachsenen Kindern nur zurück, wenn sie viel verdienen. Die Grenze ist {eur:100000} im Jahr. Bei Kindern unter 18 ist das anders. Dann kann das Einkommen der Eltern immer zählen. Ein Ehepartner, der getrennt lebt, muss vielleicht auch zahlen.",
   "t.hlu.siehe": "Mehr dazu auf der Karte „Hilfe zum Lebensunterhalt“.",
   "t.rundfunk.hlu": "Bekommst du Hilfe zum Lebensunterhalt? Dann musst du keinen Rundfunkbeitrag zahlen. Schick den Bescheid an den Beitragsservice.",
   "z.hluWg": "Hilfe zum Lebensunterhalt und Wohngeld gibt es nicht zusammen. Lass beides prüfen. Frag, was dir mehr bringt.",

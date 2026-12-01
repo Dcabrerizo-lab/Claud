@@ -3,6 +3,7 @@
 // unwahrscheinlich, schon vorhanden) und die Zahlen (Bedarf, geschätzte Beträge).
 // Aufruf: node test/test-raster.js [Anzahl Zufallshaushalte, Standard 60000]
 'use strict';
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 // ohneWege: Eigenschaften je Leistung; die zwei Wege (Grundsicherungsgeld oder Wohngeld und Kinderzuschlag) koppeln Leistungen absichtlich
 // und haben eigene Tests in test/test.js
 const Rules0 = require('../src/rules.js');
@@ -11,13 +12,13 @@ const Ref = require('./referenz.js');
 
 const N = Number(process.argv[2]) || 60000;
 let seed = 20261107;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 // Eigener Zufall für die Betriebs-, Riester- oder private Rente, damit die übrigen Fälle unverändert bleiben
 let seedZ = 777001;
-const rndZ = () => { seedZ = (seedZ * 1103515245 + 12345) % 2147483648; return seedZ / 2147483648; };
+const rndZ = () => { seedZ = lcg(seedZ); return seedZ / 2147483648; };
 // Eigener Zufall für die Fragen zum Unterhaltsvorschuss (zweite Person, Wechselmodell, Waisenrente)
 let seedU = 424242;
-const rndU = () => { seedU = (seedU * 1103515245 + 12345) % 2147483648; return seedU / 2147483648; };
+const rndU = () => { seedU = lcg(seedU); return seedU / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const geld = (max, schritt) => Math.round(rnd() * max / schritt) * schritt;
 
@@ -78,7 +79,9 @@ const fehler = {};
 let n = 0;
 let kduZahl = 0; // Haushalte mit Miete über der Angemessenheitsgrenze
 const zukZahl = {}; // Haushalte mit künftiger vorrangiger Leistung (Arbeitslosengeld, Krankengeld, Elterngeld)
-const melde = (art, e, info) => { fehler[art] = fehler[art] || { anzahl: 0, beispiel: null }; fehler[art].anzahl++; if (!fehler[art].beispiel) fehler[art].beispiel = { e, info }; };
+// RASTER_BEISPIELE=datei.json: bis zu 200 Beispiele je Abweichungsart in die Datei schreiben (zur fachlichen Klärung)
+const alle = {};
+const melde = (art, e, info) => { fehler[art] = fehler[art] || { anzahl: 0, beispiel: null }; fehler[art].anzahl++; if (!fehler[art].beispiel) fehler[art].beispiel = { e, info }; if (process.env.RASTER_BEISPIELE) { alle[art] = alle[art] || []; if (alle[art].length < 200) alle[art].push({ e: JSON.parse(JSON.stringify(e)), info }); } };
 const zahlAus = (r, key, feld) => { const x = r.tx.find((t) => t[0] === key); return x && x[1] && x[1][feld] ? x[1][feld].eur : null; };
 
 function pruefe(e) {
@@ -205,6 +208,18 @@ function personZufall() {
   };
 }
 
+// RASTER_NUR=datei.json (aus RASTER_BEISPIELE): nur die gespeicherten Haushalte erneut prüfen, dann Ende
+if (process.env.RASTER_NUR) {
+  const alt = JSON.parse(require('fs').readFileSync(process.env.RASTER_NUR, 'utf8'));
+  Object.keys(alt).forEach((art) => alt[art].forEach(({ e }) => {
+    if (!Array.isArray(e.einkommen)) { pruefe(e); return; }
+    n++; const r = {}; Rules.evaluate(e).results.forEach((x) => { r[x.id] = x; }); vergleicheGSA(e, r); vergleicheHLU(e, r);
+  }));
+  Object.keys(fehler).forEach((a) => console.log('- ' + a + ': ' + fehler[a].anzahl + 'x'));
+  console.log('Erneut geprüft: ' + n + ' Haushalte');
+  if (process.env.RASTER_BEISPIELE) require('fs').writeFileSync(process.env.RASTER_BEISPIELE, JSON.stringify(alle, null, 1));
+  process.exit(Object.keys(fehler).length ? 1 : 0);
+}
 for (let i = 0; i < N; i++) pruefe(haushaltZufall(i));
 const N2 = Math.round(N / 2);
 for (let i = 0; i < N2; i++) {
@@ -342,6 +357,7 @@ for (let i = 0; i < 20000; i++) {
   console.log('Referenz WBS/Pfändung/P-Konto: ' + v.anzahl + ' Fälle, Seed ' + v.seed + ', erwartete Abweichungen ' + JSON.stringify(v.erwartet));
 }
 
+if (process.env.RASTER_BEISPIELE) require('fs').writeFileSync(process.env.RASTER_BEISPIELE, JSON.stringify(alle, null, 1));
 const arten = Object.keys(fehler);
 if (arten.length) {
   console.log('ABWEICHUNGEN zwischen App und Referenz (' + n + ' Haushalte):');

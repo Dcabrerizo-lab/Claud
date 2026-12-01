@@ -509,3 +509,8 @@ sgb5-47.html                    https://www.buzer.de/47_SGB_V.htm
 sgb5-48.html                    https://www.buzer.de/48_SGB_V.htm
 beeg-10.html                    https://www.buzer.de/10_BEEG.htm
 uvg-2.html                      https://www.buzer.de/2_UVG.htm
+
+# Beratungsstellen in Bayern (tools/build-beratung.js -> content/beratung-bayern.json), abgerufen 1.12.2026
+stmas-insolvenzberatung.json    https://www.stmas.bayern.de/_xml/insolvenzberatung.json
+stmgp-pflegestuetzpunkte.html   https://www.stmgp.bayern.de/pflege/pflege-zu-hause/pflegestuetzpunkte/
+eutb-beratungsangebote.html     https://www.teilhabeberatung.de/beratung/beratungsangebote-der-eutb

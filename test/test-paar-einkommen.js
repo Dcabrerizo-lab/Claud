@@ -117,5 +117,23 @@ ck('[paar-ek] Krankengeld als zweites Einkommen: „beziehst du schon“', m.kra
 const ohne = run({ adults: 2, kids: 1, miete: 950, art1: 'lohn', art2: 'lohn', brutto: 3000, brutto2: 1200, netto: 2300 });
 ck('[paar-ek] ohne Liste: Freibetrag aus brutto − brutto2 und brutto2', Math.abs(R.haushaltsFreibetrag(ohne._h) - (R.sgb2Freibetrag(1800, true) + R.sgb2Freibetrag(1200, true))) < 0.01, R.haushaltsFreibetrag(ohne._h));
 
+// Freibetrag für Arbeit höchstens das Netto aus Arbeit der Person (FW BA §§ 11-11b SGB II, Stand 24.10.2024, Rz. 11.153, 11.155: der
+// Grundabsetzbetrag, auch der erhöhte nach § 11b Abs. 2b, nur vom Erwerbseinkommen, kein Übertrag auf Rente/Krankengeld). Fall aus dem
+// roten Eigenschaftstest 29.11.2026: Azubi 23 Jahre, Lohn 437 € brutto / 328 € netto, dazu Rente; Partner Krankengeld und ALG I.
+{
+  const fall = (lohn, netto) => run({ adults: 2, kids: 1, kidsU6: 1, miete: 859, mietstufe: '5', gebJahr: 2003, ausbildung: 'ich', bundesland: 'BY',
+    einkommen: [P(1, 'lohn', lohn, netto), P(1, 'rente', 487), P(2, 'kg', 1368), P(2, 'alg', 196)] });
+  const a = fall(437, 328), b = fall(587, 440);
+  ck('[paar-ek] Azubi unter 25: Freibetrag (sonst 437 € nach § 11b Abs. 2b) höchstens Netto 328 €', Math.abs(R.haushaltsFreibetrag(a._h) - 328) < 0.01, R.haushaltsFreibetrag(a._h));
+  const kz = (x) => (sch(x.kiz) ? Number(String(sch(x.kiz).a).replace(/\D/g, '')) : 0);
+  ck('[paar-ek] Azubi: 150 € mehr Lohn, Kinderzuschlag nicht höher', kz(b) <= kz(a), [kz(a), kz(b)]);
+  // Ohne Liste: Lohn der einen, Unterhalt (ausgezahlt) der anderen Person – der Unterhalt zählt mit seinem Betrag, der Lohn mit dem Rest des
+  // Haushaltsnettos (nettosJe in src/rules.js); mehr Lohn verschiebt kein Netto mehr vom Unterhalt zum Lohn
+  const o = (b1, n) => run({ adults: 2, kids: 2, kidsU6: 1, miete: 0, art1: 'lohn', art2: 'unt', brutto: b1 + 1278, brutto2: 1278, netto: n });
+  const o0 = o(6, 1282), o1 = o(206, 1426);
+  ck('[paar-ek] ohne Liste Lohn 6 € + Unterhalt 1.278 €: Freibetrag höchstens Lohn-Netto 4 €', Math.abs(R.haushaltsFreibetrag(o0._h) - 4) < 0.01, R.haushaltsFreibetrag(o0._h));
+  ck('[paar-ek] ohne Liste: 200 € mehr Lohn, Kinderzuschlag nicht höher', kz(o1) <= kz(o0), [kz(o0), kz(o1)]);
+}
+
 console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN' : 'Zweites Einkommen für Paare: ' + n + ' Prüfungen bestanden');
 process.exit(fails ? 1 : 0);

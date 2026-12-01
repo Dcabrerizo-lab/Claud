@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "هنوز وارد نشده: {liste}",
+  "erg.f.einkommen": "عاید",
+  "erg.f.vermoegen": "پس‌انداز",
+  "erg.f.miete": "کرایه",
+  "erg.angeben": "حالا وارد کنید",
+  "erg.siegel": "بررسی‌شده",
+  "erg.siegel.stand": "تاریخ ارقام: {stand}",
+  "erg.siegel.quelle": "منبع: {q}",
+  "erg.abgl.wohngeld": "به تاریخ {datum} با محاسبه‌گر رسمی کمک‌هزینه مسکن (Wohngeldrechner, BMWSB) مقایسه شد.",
+  "erg.abgl.kiz": "به تاریخ {datum} با ابزار KiZ-Lotse صندوق فامیل (Familienkasse) مقایسه شد.",
+  "erg.abgl.elterngeld": "به تاریخ {datum} با محاسبه‌گر کمک‌هزینه والدین در Familienportal مقایسه شد.",
+  "erg.de": "نمایش به آلمانی",
+  "erg.next.h": "قدم بعدی",
+  "erg.next.fehlt": "هنوز وارد نشده: {liste}. با این معلومات، SoLo کمک‌ها را دقیق‌تر تخمین می‌کند.",
+  "erg.next.antrag": "اول: درخواست {was}.",
+  "erg.weg.h": "یا این یا آن: {a} یا {b}"
+}

@@ -10,6 +10,7 @@
 // Bekannte, schon vorgemerkte Lücken stehen in „bekannt“ und werden nur gemeldet (mit Verweis auf den Entwurf).
 // Aufruf: node test/test-abhaengigkeiten.js [Anzahl Haushalte, Standard 1500]   ·   --tabelle  gibt die beobachtete Tabelle aus
 'use strict';
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 // ohneWege: Eigenschaften je Leistung; die zwei Wege (Grundsicherungsgeld oder Wohngeld und Kinderzuschlag) koppeln Leistungen absichtlich
 // und haben eigene Tests in test/test.js
 const Rules0 = require('../src/rules.js');
@@ -21,7 +22,7 @@ const N = Number(process.argv.find((a) => /^\d+$/.test(a))) || 1500;
 const ZEIGEN = process.argv.includes('--tabelle');
 const HEUTE = Number(process.env.HEUTE) || 2026.8;
 let seed = 9137;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
 function zufall() {
@@ -118,7 +119,18 @@ const FEST = [
   { adults: 1, kids: 0, kidsU6: 0, young: 0, art1: 'lohn', art2: '', brutto: 900, brutto2: '', netto: 700, miete: 500, mietstufe: '3', vermoegen: 0, gebJahr: 2003,
     heute: HEUTE, unterhaltFehlt: false, unterhalt: '', pflegegrad: '', bhPerson: '', gdb: '', blind: '', mzG: false, ausbildung: 'ich', aufenthalt: '',
     babBetrieb: false, babWohnt: false, bhSelbst: false, wfbm: false, kindKrank: false, baby: '', egVor: '', wohnart: '', hhAndere: '', autoWert: '',
-    autoBraucht: false, euArbeit: '', euJahre: '', arbeitSit: '', algZeit: false, krankWochen: '', lohnVorher: '', bundesland: 'BY', bezug: {} }
+    autoBraucht: false, euArbeit: '', euJahre: '', arbeitSit: '', algZeit: false, krankWochen: '', lohnVorher: '', bundesland: 'BY', bezug: {} },
+  // Unterhaltsvorschuss ab 12 ohne 600 € eigenes Einkommen hängt am Grundsicherungsgeld des Kindes (§ 1 Abs. 1a Nr. 1 UVG): Werkstatt-Haken beim
+  // Elternteil -> Sozialamt, offen; beim Kind -> Grundsicherungsgeld scheitert am Vermögen, sicher (bhPerson). Ausbildung mit oder ohne
+  // Berufsausbildungsbeihilfe (§ 7 Abs. 5 SGB II) ebenso (bab). Beide fand der Zufall mit voller Periode erst ab etwa 10.000 Haushalten (01.12.2026).
+  { adults: 1, kids: 2, kidsU6: 2, young: 0, art1: 'ohne', art2: '', brutto: 0, brutto2: '', netto: 0, miete: 306, mietstufe: '3', vermoegen: 70000, gebJahr: '',
+    heute: HEUTE, unterhaltFehlt: true, unterhalt: '', pflegegrad: '', bhPerson: '', gdb: '30', blind: '', mzG: true, ausbildung: '', aufenthalt: '',
+    babBetrieb: false, babWohnt: true, bhSelbst: true, wfbm: true, kindKrank: false, baby: 'da', egVor: 900, kinder12: true, wohnart: '', hhAndere: 'verwandte', autoWert: 7000,
+    autoBraucht: false, euArbeit: '', euJahre: 'unter5', arbeitSit: '', algZeit: false, krankWochen: 'laeuft', lohnVorher: 4500, bundesland: 'BY', bezug: {} },
+  { adults: 1, kids: 3, kidsU6: 2, young: 1, art1: 'lohn', art2: '', brutto: 245, brutto2: '', netto: 176, miete: 1490, mietstufe: '7', vermoegen: 40000, gebJahr: 2003,
+    heute: HEUTE, unterhaltFehlt: true, unterhalt: '', pflegegrad: '5', bhPerson: 'erwNach25', gdb: '60', blind: '', mzG: false, ausbildung: 'ich', aufenthalt: '',
+    babBetrieb: false, babWohnt: true, bhSelbst: false, wfbm: false, kindKrank: true, baby: 'da', egVor: '', kinder12: true, wohnart: '', hhAndere: '', autoWert: 20000,
+    autoBraucht: true, euArbeit: 'nein', euJahre: 'unter5', arbeitSit: '', algZeit: true, krankWochen: 'ende', lohnVorher: 4500, bundesland: 'BE', bezug: {} }
 ];
 for (let i = 0; i < N + FEST.length; i++) {
   const basis = i < N ? zufall() : FEST[i - N];

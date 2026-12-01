@@ -147,6 +147,11 @@
   .app:not(.sf-an) .sf { margin-bottom: 4px; }
   .sf-hilfe { margin: 0 0 14px; } .sf-hilfe > summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 8px 0; min-height: 44px; }
   .sf-hilfe p { color: var(--muted); margin: 4px 0 0; }
+  /* Kurzer Kern (Benchmark 1.12.2026): „Das hilft beim Ausfüllen“ auf der ersten Frage, Hinweis „Genauer rechnen“ über dem ersten Ergebnis */
+  .sf-brauchst ul { margin: 4px 0 0; padding-inline-start: 22px; color: var(--muted); } .sf-brauchst li { margin: 2px 0; }
+  .sf-kurz-start { margin: 6px 0 0; }
+  .sf-genau { background: var(--hint-bg); color: var(--hint); border: 1px solid var(--hint-rand); border-radius: 12px; padding: 10px 14px; margin: 8px 0 12px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+  .sf-genau p { margin: 0; flex: 1 1 14em; } .sf-genau .btn { margin: 0; }
   .sf-zaehler { display: flex; align-items: center; gap: 16px; }
   .sf-zaehler .es-btn { width: 72px; justify-content: center; font-size: 1.6em; }
   .sf-zaehler output { font-size: 2em; font-weight: 700; min-width: 2ch; text-align: center; }
@@ -164,7 +169,7 @@
   .sf-wahl .weg-sym { color: var(--on-c); }
   /* Pflegegrad-Einschätzung: Frage ganz oben, eine Spalte, Zurück oben, Links unten */
   .app[data-ansicht="pflege"] .notices, .app[data-ansicht="pflege"] .first { display: none !important; }
-  .pa-kopf { display: grid; gap: 4px; }
+  .pa-kopf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; } /* Spalte nie breiter als der Bildschirm (Pflege-Variante fr/pl auf 320 px) */
   .pa-zeile { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; }
   .pa-kopf .pa-zur, .nav-kopf .pa-zur { padding: 8px 0; font-weight: 700; text-decoration: none; }
   /* Gemeinsamer Zurück-Knopf (src/navigation.js): oben links in einer Kopfzeile, auf jeder Unterseite gleich */
@@ -410,6 +415,27 @@
   details.karte-details { margin-top: 6px; }
   details.karte-details > :not(summary) { margin-bottom: 8px; }
   .karte-hinweis { background: var(--hint-bg); color: var(--hint); border-radius: 14px; padding: 8px 12px; margin: 8px 0 0; }
+  /* Ergebnisseite (UX-Benchmark 1.12.2026): „Nächster Schritt“, Fuß der Karte („Jetzt angeben“, Geprüft-Siegel, Deutsch zeigen), fester Antrag-Knopf */
+  .naechst { border: 2px solid var(--accent); border-radius: 14px; padding: 12px 16px; background: var(--accent-soft); display: grid; gap: 6px; }
+  .naechst h3 { margin: 0; font-size: var(--fs-m); }
+  .naechst p { margin: 0; }
+  .naechst .btns { margin-top: 4px; }
+  .naechst .btn { width: 100%; }
+  .card.auf > .karte-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: -14px 18px 2px; }
+  .karte-angeben { flex-basis: 100%; margin: 0 0 4px; }
+  details.siegel { margin: 0; border-top: 0; padding-top: 0; }
+  details.siegel > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
+  details.siegel > summary svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  details.siegel[open] { flex-basis: 100%; }
+  details.siegel p { margin: 0 0 6px; color: var(--muted); font-size: var(--fs-xs); }
+  .de-zeigen { font-size: var(--fs-xs); }
+  .wege-fuss { margin: 0; }
+  /* Deutsche Zweitfassung (src/denetz.js) im Ergebnis eingeklappt: je Karte „Auf Deutsch zeigen“ (ux.md Nr. 13); Rechtshinweis bleibt sichtbar */
+  #cards .card:not(.de-auf) .de-netz, #cards .wege:not(.de-auf) > .de-netz, #cards .wege:not(.de-auf) > details .de-netz, #cards .wege:not(.de-auf) .weg-kopf .de-netz { display: none; }
+  #cards .card:not(:has(.de-netz)) .de-zeigen, #cards .wege:not(:has(> .de-netz, > details .de-netz, .weg-kopf .de-netz)) > .wege-fuss { display: none; }
+  .erg-fest { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 4; margin: 0; padding: 10px 0 8px; background: linear-gradient(to bottom, transparent, var(--bg) 14px); }
+  .erg-druck { margin: 0; }
+  @media (min-width: 900px) { .erg-fest { bottom: 0; } }
   /* Beratungsmodus: Rechtsgrundlage; Unterlagen-Checkliste; Übersicht der Mappe; Ergebnisblatt */
   .recht { margin: 8px 0 0; font-size: 0.92em; color: var(--muted); }
   .haken-liste { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 4px; }
@@ -434,6 +460,8 @@
   .eb-hinweis { margin: 14px 0 0; font-size: 0.9em; }
   /* Für Klient zusammenstellen (src/klient.js): zweispaltig Klient | Deutsch, auf dem Handy untereinander */
   .kb-open { margin: 8px 0 0; }
+  .kb-open:has(> [hidden]), #together:empty { display: none; } /* leere Zeilen über dem Ergebnis ohne Abstand (UX-Benchmark 1.12.2026) */
+  .results > .legende { margin: -10px 0 0; }
   .kb-wahl .kb-gruppe { border: 1px solid var(--line); border-radius: var(--r-feld); padding: 8px 12px; margin: 0 0 12px; }
   .kb-wahl legend { font-weight: 700; padding: 0 4px; }
   .kb-schritt { margin: 18px 0 8px; font-size: 1.1em; }
@@ -574,6 +602,27 @@
   .fri-merken { display: grid; gap: 6px; margin-top: 8px; }
   .fri-merken p { margin: 0; }
   .fri-merken .msg:empty, #friMsg:empty { display: none; }
+  .fri-push-frage { display: grid; gap: 6px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .fri-push-frage p { margin: 0; } .fri-push-q { font-weight: 700; } .fri-push-frage .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  #friPushMsg:empty, #antMsg:empty { display: none; }
+  /* Meine Anträge (src/antraege.js): Karte je Leistung mit Fortschritt in 4 Schritten (der letzte nur bei Bedarf, gestrichelt) */
+  #antListe { display: grid; gap: 12px; max-width: 60ch; }
+  .ant-intro { margin: 0; }
+  .ant-e { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; background: var(--surface); }
+  .ant-e p, .ant-e h3 { margin: 0; } .ant-titel { font-size: 1.05em; overflow-wrap: anywhere; }
+  .ant-schritte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .ant-schritte li { display: grid; justify-items: center; gap: 2px; text-align: center; font-size: .82em; color: var(--muted); overflow-wrap: anywhere; position: relative; }
+  .ant-punkt { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-weight: 700; color: var(--muted); }
+  .ant-schritte li.fertig .ant-punkt { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .ant-schritte li.jetzt { color: var(--ink); font-weight: 700; } .ant-schritte li.jetzt .ant-punkt { border-color: var(--accent); color: var(--accent); }
+  .ant-schritte li.kann .ant-punkt { border-style: dashed; }
+  .ant-stand { font-weight: 600; } .ant-ut { display: grid; gap: 6px; } .ant-ut-det p, .ant-brief p { margin: 6px 0 0; }
+  .ant-ut-det > summary, .ant-brief > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  .ant-brief-text { width: 100%; box-sizing: border-box; margin-top: 6px; font-family: inherit; }
+  .ant-e .btns { display: flex; flex-wrap: wrap; gap: 8px; } .ant-e .btns .ant-weg { margin-inline-start: auto; }
+  .ant-form { display: grid; gap: 8px; max-width: 30em; } .ant-form fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .ant-form legend { font-weight: 700; margin-bottom: 4px; } .ant-wahl { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .ant-form .field[hidden] { display: none; }
   .fri-e .btns .fri-weg { margin-inline-start: auto; } .fri-wort-t { display: block; margin-top: 2px; }
   .btn.klein { min-height: 44px; padding: 6px 12px; font-size: .95em; }
   .hb-liste { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
@@ -591,7 +640,7 @@
   [dir="rtl"] .hb-mon-knopf { transform: scaleX(-1); }
   .hb-summe { font-weight: 700; margin: 0; }
   .hb-eintraege { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .hb-eintrag { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .hb-eintrag { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); content-visibility: auto; contain-intrinsic-size: auto 112px; } /* Einträge außerhalb des Bildschirms erst beim Hinscrollen setzen (lange Listen) */
   .hb-e-txt { display: grid; min-width: 0; overflow-wrap: anywhere; } .hb-e-txt span { font-size: .88em; color: var(--muted); }
   .hb-e-betrag { font-weight: 700; white-space: nowrap; }
   .hb-e-knoepfe { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
@@ -783,6 +832,11 @@
   /* Schalter (role="switch"): Bahn mit Knopf, dazu „An“ bzw. „Aus“ als Text */
   .schalter { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 30em; min-height: 52px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-ctl, 14px); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; text-align: start; cursor: pointer; }
   .schalter-t { flex: 1; min-width: 0; }
+  .vg-geraet { display: flex; align-items: center; width: 100%; max-width: 30em; min-height: 52px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-ctl, 14px); background: var(--surface); color: var(--ink); font-weight: 700; box-sizing: border-box; }
+  .vg-angebot { max-width: 30em; padding: 10px 14px; margin: 12px 0; }
+  .vg-angebot p { margin: 0 0 6px; }
+  .kw-code, .kw-codefeld { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .06em; }
+  .kw-code { font-size: 1.15em; white-space: nowrap; }
   .schalter-unter { display: block; font-weight: 400; color: var(--muted); font-size: .88em; margin-top: 2px; }
   /* Sprache in den Einstellungen: gleiche Zeile wie die Schalter darunter */
   .langpick.set-zeile { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 30em; min-height: 52px; padding: 8px 14px; margin: 0 0 8px; border: 1px solid var(--line); border-radius: var(--r-ctl, 14px); background: var(--surface); color: var(--ink); font-size: 1em; font-weight: 700; box-sizing: border-box; }
@@ -1176,6 +1230,14 @@
   .top .sprach-knopf + .su-lupe-knopf { margin-inline-start: -12px; }
   /* Große Schrift: Sprachwahl und Lupe bleiben in einer Zeile (UX-Audit A, Aufgabe 8); die Sprachliste lässt Platz für die Lupe */
   .top .sprach-knopf { max-width: calc(100% - 56px); }
+  /* Vorlesen in SoLo (src/vorlesen.js, kleine Form): runder Lautsprecher neben Lupe bzw. am Ende der Kopfzeile mit „Zurück“; aus: Einstellungen */
+  .app.vl-aus .solo-vl { display: none !important; }
+  .top.mit-vl .sprach-knopf { max-width: calc(100% - 112px); }
+  .top .solo-vl { align-self: flex-start; margin-inline-start: -16px; }
+  .nav-kopf > .solo-vl { margin-inline-start: auto; margin-inline-end: 52px; }
+  .solo-vl-h { margin: 0 0 10px; }
+  .solo-vl-karte { float: right; margin: 0 0 6px 10px; }
+  [dir="rtl"] .solo-vl-karte { float: left; margin: 0 10px 6px 0; }
   .app:not([data-ansicht="start"]) #inhalt .pa-zeile { padding-inline-end: 52px; }
   .su-fenster { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--bg); padding: max(16px, env(safe-area-inset-top)) 16px 24px; }
   .su-fenster > * { max-width: 640px; margin-inline: auto; }
@@ -1270,6 +1332,7 @@
   .app[data-ansicht="ordner"] #or-fristen .zeile-sym { background: var(--c-briefe); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-ergebnis .zeile-sym { background: var(--c-leistungen); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-mappe .zeile-sym { background: var(--c-formular); } /* gruppe ordner */
+  .app[data-ansicht="ordner"] #or-antraege .zeile-sym { background: var(--c-formular); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-haushalt .zeile-sym { background: var(--c-familienkasse); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-ausziehen .zeile-sym { background: var(--c-ausziehen); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-pflege .zeile-sym { background: var(--c-pflege); } /* gruppe ordner */
@@ -1296,6 +1359,23 @@
   details.mehr.tipp > summary::before { content: none; display: none; }
   details.mehr.tipp > summary::after { margin-inline-start: auto; color: var(--accent); }
   details.mehr.tipp > p { color: var(--ink); font-size: .95em; margin: 0 0 10px; }
+  /* „Lohnt sich mehr Arbeit?“ (src/mehrarbeit.js) und Beratungsstellen per PLZ (src/beratung.js) */
+  details.mehr.tipp > :is(#maInhalt, h4, details.bst) { color: var(--ink); font-size: .95em; }
+  #mehrarbeit, #beratung, #maInhalt { min-width: 0; } /* Raster-Kind: breite Tabelle scrollt in .tablewrap statt die Seite zu verbreitern */
+  .ma-wrap { overflow-x: auto; max-width: 100%; }
+  .ma-wrap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .ma-tab { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: .92em; }
+  .ma-tab th, .ma-tab td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: normal; word-break: normal; hyphens: manual; }
+  .ma-tab tbody th { white-space: nowrap; }
+  .ma-tab .z { text-align: end; white-space: nowrap; }
+  .ma-bar { display: block; height: 8px; margin-top: 4px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .ma-bar > span { display: block; height: 100%; background: var(--ok); }
+  .ma-feld { display: grid; gap: 4px; margin: 6px 0; }
+  .ma-feld input { max-width: 12em; }
+  details.bst { margin: 4px 0 8px; }
+  details.bst > summary { font-weight: 600; min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+  .bst-liste { list-style: none; padding: 0; margin: 4px 0; display: grid; gap: 10px; }
+  .bst-stelle { overflow-wrap: anywhere; }
   .tipp-sym { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--accent); }
   .tipp-sym svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .tipp-kurz { flex: 1; min-width: 0; }
@@ -1445,6 +1525,125 @@
   .sl-blatt .eb-tab td.eb-zahl, .sl-blatt .eb-tab th.eb-zahl { white-space: nowrap; }
   .sl-blatt .eb-tab th .small { font-size: .85em; font-family: inherit; }
   /* ===== Ende Gestaltungs-System ===== */
+  /* ===== Bausteine (Benchmark 01.12.2026, ux.md Punkte 4, 6, 9, 14; JS: src/bausteine.js) =====
+     Steht zuletzt, damit es für alle Bereiche gilt. Nur Variablen der Palette, keine neuen Farbwerte. */
+  :root { --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; } /* Abstandsstufen */
+  .schrift-probe { position: absolute; visibility: hidden; pointer-events: none; white-space: nowrap; inset-inline-start: -9999px; top: 0; }
+  /* --- Fehler nach GOV.UK: rot, Symbol, fett, direkt am Feld; Feld rot umrandet; Gruppe mit rotem Balken links --- */
+  .feld-fehler, .warn.fehler { display: flex; align-items: flex-start; gap: var(--sp-2); margin: var(--sp-2) 0; padding: 0; background: none; border: 0; border-radius: 0;
+    color: var(--bad); font-weight: 700; font-size: var(--fs-s); line-height: 1.4; }
+  .hb-en-erg.fehler, .sl-fehler { display: flex; align-items: flex-start; gap: var(--sp-2); }
+  .feld-fehler::before, .warn.fehler::before, .hb-en-erg.fehler::before, .sl-fehler::before { content: "!"; flex: none; display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%;
+    background: var(--bad); color: var(--bad-on); font-family: var(--font-display); font-weight: 900; line-height: 1; }
+  .feld-fehler[hidden], .warn.fehler[hidden] { display: none; }
+  #app [aria-invalid="true"], .vg-sperre [aria-invalid="true"] { border-color: var(--bad) !important; box-shadow: inset 0 0 0 1px var(--bad); }
+  .hat-fehler { border-inline-start: 5px solid var(--bad); padding-inline-start: var(--sp-3) !important; }
+  .fehler-liste { border: 3px solid var(--bad); border-radius: var(--r-feld); background: var(--surface); padding: var(--sp-4); margin: 0 0 var(--sp-4); }
+  .fehler-liste-h { font-size: var(--fs-l); margin: 0 0 var(--sp-2); }
+  .fehler-liste ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+  .fehler-liste a { display: inline-block; padding-block: 10px; color: var(--bad); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  @media (forced-colors: active) { .feld-fehler::before, .warn.fehler::before { border: 2px solid CanvasText; } .hat-fehler { border-inline-start-color: CanvasText; } }
+
+  /* --- Werkzeuge oben rechts (Lupe, Hilfe): feste Stelle auf jeder Seite; die erste Zeile (Zurück) und Seitenüberschriften
+     lassen rechts Platz (--wz, Breite der Werkzeuge, misst src/bausteine.js), damit nichts darunter liegt --- */
+  .werkzeuge, .app[data-ansicht="start"] .werkzeuge > * { display: none; }
+  .app:not([data-ansicht="start"]) .werkzeuge { display: flex; gap: var(--sp-2); position: absolute; top: 0; inset-inline-end: 0; z-index: 2; }
+  .werkzeuge .su-lupe-knopf { position: static; }
+  .app:not([data-ansicht="start"]) #inhalt :is(.pa-zeile, .nav-kopf), .app:not([data-ansicht="start"]) #inhalt .ansicht .ans-h,
+  .app:not([data-ansicht="start"]) #inhalt :is(#paNurDe, .unterseite > h2:first-child, .unterseite > .us-kopf) { padding-inline-end: var(--wz, 156px); }
+  #paNurDe { margin-inline-end: 0; }
+  .app:not([data-ansicht="start"]) #inhalt .notices > :first-child:not([hidden]), .app:not([data-ansicht="start"]) #firstNotice { margin-inline-end: var(--wz, 156px); } /* nicht zusätzlich der Absatz im Erststart-Hinweis (sonst doppelter Rand, Text in einer Spalte von 1 Zeichen) */
+  .pa-zur { white-space: nowrap; flex: none; }
+  #inhalt .pa-zeile { flex-wrap: wrap; row-gap: 0; } /* große Schrift: Fortschritt („Teil 1 von 7“) rutscht unter „Zurück“ statt in eine schmale Spalte */
+  .app.pm .werkzeuge, .app.pm .hilfe-knopf { display: none !important; }
+  /* --- Hilfe an fester Stelle (WCAG 3.2.6): gleicher Knopf oben rechts auf jeder Seite --- */
+  .hilfe-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-height: 44px; min-width: 44px; padding: 0 14px 0 10px;
+    border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); font: inherit; font-size: var(--fs-s); font-weight: 700; line-height: 1.1; cursor: pointer; }
+  .hilfe-knopf svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .top .hilfe-knopf { align-self: flex-start; margin-inline-start: -12px; }
+  .top .sprach-knopf { max-width: calc(100% - 170px); }
+  .app:not([data-ansicht="start"]) .top .hilfe-knopf { display: none; }
+  @media (hover: hover) { .hilfe-knopf:hover, .su-lupe-knopf:hover { border-color: var(--accent); } }
+  .hilfe-fenster { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--bg); padding: max(16px, env(safe-area-inset-top)) 16px 32px; }
+  .hilfe-fenster > * { max-width: 640px; margin-inline: auto; }
+  .hilfe-fenster .ans-h:focus { outline: none; }
+  .hilfe-teil { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow); padding: var(--sp-4) var(--sp-4); margin-bottom: var(--sp-4); display: grid; gap: var(--sp-2); }
+  .hilfe-teil h3 { margin: 0; }
+  .hilfe-liste { margin: 0; padding-inline-start: 1.2em; display: grid; gap: var(--sp-2); }
+
+  /* --- Große Schrift (ab 22 px, html.schrift-gross aus src/bausteine.js): Kopf klein, Hauptknopf im ersten Bildschirm, Leisten schmal --- */
+  html.schrift-gross .top { gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); align-items: center; }
+  html.schrift-gross .top .lead, html.schrift-gross .top h1 .sub { display: none; }
+  html.schrift-gross .top h1 { font-size: 1.25rem; gap: var(--sp-2); }
+  html.schrift-gross .top h1 .logo { width: 36px; height: 36px; border-radius: 10px; }
+  html.schrift-gross .top .sprach-knopf { max-width: calc(100% - 112px); }
+  html.schrift-gross .hilfe-knopf { width: 44px; padding: 0; }
+  /* sehr schmale Bildschirme (320 px): Hilfe nur als Symbol (Name bleibt für Vorlesefunktionen), sonst bleibt neben den Werkzeugen kaum Platz für Hinweise */
+  @media (max-width: 359px) { .hilfe-knopf { width: 44px; padding: 0; } .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; } }
+  html.schrift-gross .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  html.schrift-gross #v-start .gruss { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
+  html.schrift-gross .start-raster { margin-top: var(--sp-2); }
+  html.schrift-gross .app .sk-haupt { min-height: 0; padding: var(--sp-4); gap: var(--sp-3); }
+  html.schrift-gross .app .sk-haupt .sk-txt b { font-size: 1.25rem; }
+  html.schrift-gross .app .sk-haupt .hero-los { min-height: 48px; }
+  html.schrift-gross #firstNotice p { font-size: var(--fs-s); }
+  /* Leiste unten: nur eine Textzeile (voller Name bleibt für Vorlesefunktionen im Text) */
+  html.schrift-gross .appnav { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* lange Namen (uk „Налаштування“) verbreitern die Spalte nicht */
+  html.schrift-gross .appnav button { min-width: 0; min-height: 52px; padding: 2px; font-size: min(0.78rem, 16px); }
+  html.schrift-gross .appnav button > span { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; hyphens: none; -webkit-hyphens: none; }
+  html.schrift-gross .appnav svg { width: 22px; height: 22px; }
+  /* Ergebnis-Leiste: eine Zeile, einklappbar */
+  .jump-zu { display: none; }
+  html.schrift-gross .jump { flex-wrap: nowrap; gap: var(--sp-2); padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
+  html.schrift-gross .jump .t { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: min(0.92em, 18px); }
+  /* Langer Knopftext (ru, uk) darf umbrechen, damit der Einklapp-Knopf auf 320 px im Bild bleibt */
+  html.schrift-gross .jump #jumpBtn { flex: 0 1 auto; min-width: 0; font-size: min(1em, 18px); white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+  html.schrift-gross .jump .jump-zu { display: inline-grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .jump-zu span { width: 10px; height: 10px; border: solid currentColor; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
+  .jump.zu .jump-zu span { transform: translateY(2px) rotate(-135deg); }
+  html.schrift-gross .jump.zu { inset-inline-start: auto; inset-inline-end: max(12px, env(safe-area-inset-right, 0px)); background: transparent; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 0 8px; }
+  html.schrift-gross .jump.zu > :not(.jump-zu) { display: none; }
+  html.schrift-gross .jump.zu .jump-zu { box-shadow: 0 2px 6px var(--overlay); }
+  /* Fokus nie unter den festen Leisten (WCAG 2.4.11); Platz unten so hoch wie die Leisten */
+  @media (max-width: 899px) {
+    html { scroll-padding-bottom: calc(var(--unten, 72px) + 12px); }
+    .shell { padding-bottom: calc(var(--unten, 126px) + 24px); }
+  }
+
+  /* --- Ein Aufklapp-Stil überall: Text in Petrol, danach ein Winkel ▾ (offen ▴); kein i-Kreis, kein ▸ --- */
+  #app summary, .hilfe-fenster summary { list-style: none; }
+  #app summary::-webkit-details-marker { display: none; }
+  #app details > summary::after { content: ""; flex: none; display: inline-block; width: .45em; height: .45em; margin-inline-start: .6em; border: solid var(--accent);
+    border-width: 0 .15em .15em 0; transform: translateY(-.2em) rotate(45deg); vertical-align: middle; }
+  #app details[open] > summary::after { transform: translateY(.1em) rotate(-135deg); }
+  #app details.mehr > summary::before { content: none; display: none; }
+  #app :is(details.mehr.tipp, details.optblock, .pa-info, .pi details, details.kb-auf, .aufgabe > details, .hb-bl) > summary::after { margin-inline-start: auto; }
+  #app details.karte > summary::after { content: none; display: none; }
+  #app .karte-mehr { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: .6em; }
+  #app .karte-mehr::after { content: attr(data-mehr); }
+  #app details.karte[open] .karte-mehr::after { content: attr(data-weniger); }
+  #app .karte-mehr::before { content: ""; width: .45em; height: .45em; border: solid var(--accent); border-width: 0 .15em .15em 0; transform: translateY(-.2em) rotate(45deg); }
+  #app details.karte[open] .karte-mehr::before { transform: translateY(.1em) rotate(-135deg); }
+  @media (prefers-reduced-motion: no-preference) { #app details > summary::after, #app .karte-mehr::before { transition: transform .15s ease; } }
+
+  /* --- Hauptknopf auf dem Handy immer volle Breite; Zweitknopf und kleine Knöpfe in Zeilen bleiben, wie sie sind --- */
+  @media (max-width: 599px) {
+    #app .btns > .btn:not(.ghost):not(.linkbtn), #app .btn.primary, #app .ordner-einstieg > .btn:not(.ghost), #app .vg-form .btn:not(.ghost) { width: 100%; justify-content: center; text-align: center; }
+    #app :is(.sc-val, .vg-liste, .fri-e, .el-banner, .hb-rueck, .pp-kopf, .sc-row) .btn { width: auto; }
+  }
+  .ordner-einstieg { display: grid; gap: var(--sp-3); justify-items: start; margin-top: var(--sp-2); }
+  /* --- Kein „vorausgewählt“-Eindruck: Maus darüber nur dezent, Rand in Petrol nur bei Tastatur-Fokus oder Auswahl --- */
+  @media (hover: hover) {
+    #app .es-btn:not(.an):hover, #app .uk-karte:hover, #app .sk:not(.start-raster > .sk):hover { border-color: var(--field); }
+  }
+  /* --- Kacheln: Text oben, direkt unter dem Symbol (keine leere Fläche in der Mitte) --- */
+  .start-raster > .sk:not(.sk-haupt) { justify-content: flex-start; }
+  /* --- Einheitliche Abstände: Überschrift der Seite, Absatz vor Knöpfen --- */
+  .ans-h:not(.gruss) { margin: var(--sp-2) 0 var(--sp-3); }
+  .app:not([data-ansicht="start"]) #inhalt .ansicht .ans-h:not(.gruss) { min-height: 40px; }
+  :is(.ansicht, .card, .einlesen) > p + .btns { margin-top: var(--sp-3); }
+  /* ===== Ende Bausteine ===== */
 /*VAR-STIL*/
 </style>
 
@@ -1457,11 +1656,17 @@
       </div>
       <label class="sprach-knopf"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="vh" data-t="lang.top"></span><select id="langTop"></select></label>
       <button type="button" class="su-lupe-knopf" id="suLupeStart" data-t-aria="su.suchen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      <!-- Hilfe an fester Stelle (WCAG 3.2.6): oben rechts, auf der Startseite in der Kopfzeile, sonst neben der Lupe (src/bausteine.js) -->
+      <button type="button" class="hilfe-knopf" id="hilfeStart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
     </header>
 
     <main id="inhalt">
     <!-- Lupe oben auf allen Seiten außer Start (dort steht sie in der Kopfzeile neben der Sprache): öffnet das Such-Fenster (src/suche.js) -->
-    <button type="button" class="su-lupe-knopf" id="suLupe" data-t-aria="su.suchen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+    <!-- Werkzeuge oben rechts (Lupe, Hilfe): stehen rechts neben dem Inhalt (float), nie über einer Überschrift -->
+    <div class="werkzeuge" id="werkzeuge">
+      <button type="button" class="su-lupe-knopf" id="suLupe" data-t-aria="su.suchen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+      <button type="button" class="hilfe-knopf" id="hilfeKnopf"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
+    </div>
     <!-- Erststart: einmal für jeden Einstieg (gleich welche Kachel), bis „Verstanden“ -->
     <div class="notice info first" id="firstNotice" role="note" hidden>
       <p data-t="first.text"></p>
@@ -2057,6 +2262,13 @@
         <p class="msg" id="friMsg" role="status"></p>
         <div id="friListe"></div>
       </div>
+      <!-- Meine Anträge (src/antraege.js): Unterseite von „Mein Ordner“, Stand je Leistung der Antragsmappe (nicht in SoLo Pflege) -->
+      <div id="ordnerAntraege" class="unterseite" data-seite="antraege" hidden>
+        <!--ZURUECK cls=us-zurueck-->
+        <h2 class="ans-h" id="antH" data-t="ant.ordner"></h2>
+        <p class="msg" id="antMsg" role="status"></p>
+        <div id="antListe"></div>
+      </div>
     </section>
 
     <!-- Einstellungen: kurze Liste von Zeilen; jede öffnet eine Unterseite mit „← Zurück“ -->
@@ -2093,6 +2305,10 @@
         <h2 class="ans-h" data-t="set.erinnern.h"></h2>
         <div class="set-gruppe" id="friSet">
           <p><button type="button" class="schalter" id="friHinweisBtn" role="switch" aria-checked="true" aria-describedby="friHinweisT"><span class="schalter-t"><span data-t="fri.set.label"></span><span class="schalter-unter" id="friHinweisT" data-t="fri.set.t"></span></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
+          <!-- Erinnerung auf dem Handy (src/fristen.js, nur App): lokale Mitteilungen, freiwillig; im Browser nur der Hinweis -->
+          <p><button type="button" class="schalter" id="friPushBtn" role="switch" aria-checked="false" aria-describedby="friPushT" hidden><span class="schalter-t"><span data-t="fri.push.label"></span><span class="schalter-unter" id="friPushT" data-t="fri.push.t"></span></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
+          <p class="small muted" id="friPushWeb" data-t="fri.push.web"></p>
+          <p class="msg" id="friPushMsg" role="status"></p>
         </div>
       </div>
       <div class="unterseite" id="es-sicher" data-seite="sicher" hidden>
@@ -2112,6 +2328,8 @@
         <div class="set-gruppe" id="setFach">
           <p><button type="button" class="schalter" id="beratungBtn" role="switch" aria-checked="false" aria-describedby="beratungT"><span class="schalter-t" data-t="set.beratung.label"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="beratungT" data-t="set.beratung.t"></p>
+          <p><button type="button" class="schalter" id="sfAllesBtn" role="switch" aria-checked="false" aria-describedby="sfAllesT"><span class="schalter-t" data-t="sf.set.alles"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
+          <p class="small muted" id="sfAllesT" data-t="sf.set.alles.t"></p>
         </div>
       </div>
       <div class="unterseite" id="es-about" data-seite="about" hidden>
@@ -2213,6 +2431,7 @@
         <li>Texterkennung Web-Version: Tesseract.js und Sprachdaten (Apache-Lizenz 2.0)</li>
         <li>Websites der Behörden außerhalb Bayerns: Wikidata (CC0); Anschriften aus den Impressen der Behörden und aus Wikipedia (Quelle steht jeweils bei der Anschrift)</li>
         <li>Zuordnung Postleitzahl zu Ort: GeoNames (geonames.org), CC BY 4.0. Mietenstufen: Anlage zur Wohngeldverordnung (amtliches Werk)</li>
+        <li>Zuständige Stellen bundesweit: Portalverbund Online-Gateway (PVOG) von Bund und Ländern (FITKO, servicesuche.bund.de), öffentliche Daten der Verwaltung (§ 4 Datennutzungsgesetz). Gemeindeverzeichnis: Statistisches Bundesamt (Destatis), GV100AD, Verbreitung mit Quellenangabe gestattet. Zuordnung Ortsteil zu Gemeinde: GeoNames, CC BY 4.0</li>
       </ul>
       <h3>Hinweis</h3>
       <p>SoLo gibt eine allgemeine Orientierung nach deinen Angaben und vereinfachten Regeln. SoLo ist keine Rechtsberatung (Rechtsdienstleistungsgesetz) und prüft keinen Einzelfall rechtlich. Die Ergebnisse sind Schätzungen ohne Gewähr; maßgeblich ist allein der Bescheid der zuständigen Stelle. Bei Fragen helfen kostenlose Sozialberatungen, zum Beispiel der Stadt oder der Wohlfahrtsverbände.</p>
@@ -2326,6 +2545,8 @@
   <div class="jump" id="jump" role="region" aria-labelledby="jumpBtn">
     <span class="t" id="jumpText"></span>
     <button type="button" id="jumpBtn" data-t="jump"></button>
+    <!-- Große Schrift: Leiste einklappen, damit sie nicht ein Viertel des Bildschirms verdeckt (src/bausteine.js) -->
+    <button type="button" class="jump-zu" id="jumpZu" aria-expanded="true" aria-controls="jumpText" data-t-aria="jump.leiste"><span aria-hidden="true"></span></button>
   </div>
 
   <!-- Rückgängig nach „Alle Angaben löschen“ (etwa 10 Sekunden) -->
@@ -2346,6 +2567,23 @@
         <div class="su-vorschlag" id="suVorschlag" hidden></div>
       </form>
     </div>
+  </div>
+  <!-- Hilfe (WCAG 3.2.6 Consistent Help): immer derselbe Knopf oben rechts; Zurück, Esc, Android-Zurück schließen das Fenster -->
+  <div class="hilfe-fenster" id="hilfeFenster" role="dialog" aria-modal="true" aria-labelledby="hilfeH" hidden>
+    <!--ZURUECK id=hilfeZu eigen=1-->
+    <h2 id="hilfeH" class="ans-h" tabindex="-1" data-t="hilfe.h"></h2>
+    <section class="hilfe-teil" aria-labelledby="hilfeBerH">
+      <h3 id="hilfeBerH" data-t="hilfe.beratung.h"></h3>
+      <p data-t="foot.2"></p>
+      <ul class="hilfe-liste">
+        <li data-t="pf.tipp.beratung.kurz"></li>
+        <li data-t="pu.tipp.beratung.kurz"></li>
+      </ul>
+    </section>
+    <section class="hilfe-teil" aria-labelledby="hilfeAppH">
+      <h3 id="hilfeAppH" data-t="hilfe.app.h"></h3>
+      <p data-t="first.text"></p>
+    </section>
   </div>
   <nav class="appnav" id="appnav" aria-label="SoLo">
     <button type="button" data-ansicht="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="nav.start"></span></button>
@@ -2372,18 +2610,25 @@ Plz.init(/*PLZDATA*/null);
 Behoerden.init(/*BEHOERDENDATA*/null);
 </script>
 <script>
+/*BERATUNG*/
+Beratung.init(/*BERATUNGDATA*/null);
+</script>
+<script>
 /*HAUSHALT*/
 /*AUSZIEHEN*/
 /*FRISTEN*/
+/*ANTRAEGE*/
 /*SCHULDEN*/
 /*GELD*/
 /*SCHRITTE*/
 /*KLIENT*/
 /*SUCHE*/
 /*DENETZ*/
+/*MEHRARBEIT*/
 </script>
 <script>
 /*NAVIGATION*/
+/*BAUSTEINE*/
 </script>
 <script>
 /*QRCODE*/

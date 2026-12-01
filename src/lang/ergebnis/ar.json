@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "لا يزال ناقصًا: {liste}",
+  "erg.f.einkommen": "الدخل",
+  "erg.f.vermoegen": "المدخرات",
+  "erg.f.miete": "الإيجار",
+  "erg.angeben": "أدخل الآن",
+  "erg.siegel": "تم التحقق",
+  "erg.siegel.stand": "تاريخ الأرقام: {stand}",
+  "erg.siegel.quelle": "المصدر: {q}",
+  "erg.abgl.wohngeld": "تمت المقارنة مع حاسبة إعانة السكن الرسمية (Wohngeldrechner, BMWSB) بتاريخ {datum}.",
+  "erg.abgl.kiz": "تمت المقارنة مع أداة KiZ-Lotse التابعة لصندوق الأسرة (Familienkasse) بتاريخ {datum}.",
+  "erg.abgl.elterngeld": "تمت المقارنة مع حاسبة إعانة الوالدين في Familienportal بتاريخ {datum}.",
+  "erg.de": "عرض بالألمانية",
+  "erg.next.h": "الخطوة التالية",
+  "erg.next.fehlt": "لا يزال ناقصًا: {liste}. بهذه المعلومات يقدّر SoLo المساعدات بدقة أكبر.",
+  "erg.next.antrag": "أولًا: تقديم طلب {was}.",
+  "erg.weg.h": "إما – أو: {a} أو {b}"
+}

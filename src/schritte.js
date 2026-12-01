@@ -16,7 +16,13 @@ var Schritte = (function () {
   var ja = {};           // beantwortete Fragen
   var zurUeb = false;    // nach „ändern“ zurück zur Übersicht
   var warnOk = '';       // ungewöhnliche Zahl einmal bestätigt
+  var zurErg = null;     // „Jetzt angeben“ im Ergebnis: { ids: mögliche Fragen, offen(id, s) } – danach zurück zum Ergebnis
   var VERZ = 250;        // ms: gewählte Antwort kurz zeigen, dann weiter
+  // Kurzer Kern (Benchmark 1.12.2026, GOV.UK „nur fragen, was nötig ist“; nur SoLo, nicht die Pflege-Variante: ctx.kurz):
+  // seltene Lebenslagen als EINE Sammelfrage (Merker km), Detailfragen nur bei Haken; Fragen mit tief: erst nach „Genauer rechnen“
+  // (ihre leere Antwort ist für die Regeln die vorsichtige Seite: Betrag eher zu niedrig, nie eine falsche Zusage);
+  // Fragen mit pruefen: nur, wenn eine Antwort das Ergebnis (Karten, Stufen, Texte) überhaupt ändern kann (ctx.bewerte).
+  var kurz = false, tief = false, km = {}, relCache = {}, relN = 0, wegFrei = true;
 
   function t(k, p) { return ctx.t(k, p); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -144,9 +150,103 @@ var Schritte = (function () {
       felder: [['grundsicherungsgeld', 'bz.gg'], ['sozialamt', 'bz.sozial'], ['wohngeld', 'bz.wg'], ['kiz', 'bz.kiz'], ['kindergeld', 'bz.kg']] }
   ]);
 
+  // ---------- Kurzer Kern: Sammelfrage „Trifft etwas davon zu?“ und Zuordnung der Detailfragen ----------
+  // Merker (Haken) gelten auch, wenn die Angabe schon da ist (z. B. aus „Alles auf einer Seite“ oder einem alten Stand).
+  var MERK = {
+    baby: function (s) { return !!s.schwanger || !!s.baby; },
+    kindGeld: function (s) { return num(s.waisen) > 0 || num(s.kindEink) > 0 || (s.adults === 2 && num(s.unterhalt) > 0); },
+    mehrPers: function (s) { return s.young > 0 || !!s.hhAndere; },
+    pflege: function (s) { return !!s.pflegegrad; }, beh: function (s) { return !!s.bhPerson; }, em: function (s) { return !!s.emStd; },
+    arbeit: function (s) { return !!s.arbeitSit; }, ausb: function (s) { return !!s.ausbildung; }, aufenthalt: function (s) { return !!s.aufenthalt; },
+    zweitEk: function (s) { return !!(s.ek1bArt || s.ek2bArt); }, uz: function (s) { return num(s.uzBetrag) > 0; }, auto: function (s) { return num(s.autoWert) > 0; }
+  };
+  // Haken weg: zugehörige Angaben auf „leer“ (Folgefragen setzt die App in folgefragen() zurück)
+  var LEEREN = {
+    baby: { schwanger: false, baby: '', egVor: '', egKinder: '', egNach: '' }, kindGeld: { waisen: '', kindEink: '' }, mehrPers: { young: 0, hhAndere: '' },
+    pflege: { pflegegrad: '' }, beh: { bhPerson: '' }, em: { emStd: '', em5: false }, arbeit: { arbeitSit: '' }, ausb: { ausbildung: '' },
+    aufenthalt: { aufenthalt: '', euArbeit: '', euJahre: '' }, zweitEk: { ek1bArt: '', ek1bBetrag: '', ek2bArt: '', ek2bBetrag: '' },
+    uz: { uzBetrag: '', uzAn: '', uzTitel: false }, auto: { autoWert: '', autoBraucht: false }
+  };
+  function merk(k, s) { return !!km[k] || MERK[k](s); }
+  function mitKind(s) { return s.kids > 0; }
+  var LAGE = { id: 'kurzLage', b: 'haus', art: 'mehr', q: 'sf.q.lage', h: 'sf.h.lage',
+    felder: [['baby', 'sf.k.baby'], ['unterhaltFehlt', 'cb.unterhalt', mitKind], ['kindKrank', 'cb.kindKrank', mitKind], ['kindGeld', 'sf.k.kindGeld', mitKind],
+      ['mehrPers', 'sf.k.mehrPers'], ['pflege', 'sf.k.pflege'], ['beh', 'sf.k.beh'], ['em', 'sf.k.em'], ['ernaehrung', 'sf.k.ernaehrung'], ['arbeit', 'sf.k.arbeit'],
+      ['ausb', 'sf.k.ausb'], ['aufenthalt', 'sf.k.aufenthalt'], ['eigentum', 'sf.k.eigentum'], ['warmwasser', 'sf.k.warmwasser'], ['zweitEk', 'sf.k.zweitEk'],
+      ['uz', 'sf.k.uz'], ['auto', 'sf.k.auto']],
+    get: function (s, k) { if (k === 'eigentum') return s.wohnart === 'eigentum'; if (MERK[k]) return merk(k, s); return !!s[k]; },
+    set: function (s, k, v) {
+      if (k === 'eigentum') { s.wohnart = v ? 'eigentum' : ''; return; }
+      if (!MERK[k]) { s[k] = !!v; if (k === 'unterhaltFehlt' && !v) { s.uvgWechsel = false; s.uvgPartner = ''; } return; }
+      km[k] = !!v;
+      if (!v) Object.keys(LEEREN[k]).forEach(function (x) { s[x] = LEEREN[k][x]; });
+    } };
+  function kurzFragen(basis) {
+    var nach = {}; basis.forEach(function (f) { nach[f.id] = f; });
+    var mit = function (id, bed, extra) { var alt = nach[id].wenn; return Object.assign({}, nach[id], bed ? { wenn: function (s) { return (!alt || alt(s)) && bed(s); } } : {}, extra || {}); };
+    var K = function (k) { return function (s) { return merk(k, s); }; };
+    var neu = {
+      schwanger: mit('schwanger', K('baby')), baby: mit('baby', K('baby')), young: mit('young', K('mehrPers')), hhAndere: mit('hhAndere', K('mehrPers'), { pruefen: true }),
+      aufenthalt: mit('aufenthalt', K('aufenthalt')), pflegegrad: mit('pflegegrad', K('pflege')), bhPerson: mit('bhPerson', K('beh')), emStd: mit('emStd', K('em')),
+      arbeitSit: mit('arbeitSit', K('arbeit')), ausbildung: mit('ausbildung', K('ausb')),
+      // Unterhalt für die Kinder: bei Alleinerziehenden immer (häufig), bei Paaren nur mit Haken
+      unterhalt: mit('unterhalt', function (s) { return s.adults !== 2 || merk('kindGeld', s); }),
+      waisen: mit('waisen', function (s) { return merk('kindGeld', s) || (!(s.kids > 0) && s.young > 0); }),
+      kindEink: mit('kindEink', function (s) { return merk('kindGeld', s) || (!(s.kids > 0) && s.young > 0); }),
+      ek1bArt: mit('ek1bArt', K('zweitEk')), ek2bArt: mit('ek2bArt', K('zweitEk')), uzBetrag: mit('uzBetrag', K('uz')), autoWert: mit('autoWert', K('auto'))
+    };
+    // erst nach „Genauer rechnen“ (leer = vorsichtige Seite in src/rules.js: ohne Grundrentenzeiten kein Freibetrag, Auto zählt ganz,
+    // ohne Mittagessen kein Mehrbedarf). Geprüft mit Zufallshaushalten MIT Einkommen (test/test-kurzcheck.js, Teil 4): keine Karte wird
+    // mit der Angabe schlechter eingestuft als ohne, kein Betrag kleiner.
+    // Nicht hier (unabhängige Prüfung 01.12.2026, der frühere Test rechnete ohne Einkommen und fand das nicht):
+    //  - Heizkosten: ohne Angabe zieht das Wohngeld nur die Heizkostenkomponente ab (wgMiete). Sind die echten Heizkosten höher, sinkt das
+    //    Wohngeld mit der Angabe (Beispiel: 1 Person, 450 € warm, 1.400 € Lohn: 110–210 € ohne, 70–170 € mit 180 € Heizkosten).
+    //  - Art des Elterngelds: ohne Angabe gilt der Freibetrag des Basiselterngelds; bei ElterngeldPlus ist er halb so hoch (§ 10 Abs. 5 BEEG,
+    //    https://www.gesetze-im-internet.de/beeg/__10.html), Grundsicherungsgeld und Kinderzuschlag fallen dann niedriger aus.
+    //  - Unterhaltstitel: mit Titel zählt mehr Unterhalt als Abzug; der Kinderzuschlag kann dann von „wahrscheinlich“ auf „möglich“ fallen.
+    //  - Geschwister beim Elterngeld (mehr Elterngeld kann den Kinderzuschlag von „möglich“ auf „nein“ setzen)
+    ['grundrente33', 'wfbmEssen', 'autoBraucht'].forEach(function (id) { neu[id] = Object.assign({}, neu[id] || nach[id], { tief: true }); });
+    // Blattfragen (ohne Folgefragen) mit fester Auswahl: nur fragen, wenn eine Antwort das Ergebnis ändern kann
+    ['kinder12', 'uvgWechsel', 'uvgPartner', 'euArbeit', 'euJahre', 'gdb', 'blind', 'bhWeitere', 'em5', 'algZeit', 'algMonate', 'krankWochen',
+      'egKinder', 'grundrente33', 'wfbmEssen', 'uzAn', 'uzTitel', 'autoBraucht', 'hhAndere'].forEach(function (id) { if (nach[id] || id === 'kinder12') neu[id] = Object.assign({}, neu[id] || nach[id], { pruefen: true }); });
+    var weg = ['kinderMehr', 'ernaehrung', 'wohnart', 'warmwasser'], out = [];
+    basis.forEach(function (f) {
+      if (f.id === 'kinderMehr') {
+        out.push(LAGE);
+        // „Ein Kind ist 12 oder älter“ nur, wenn Kinder von 6 bis 13 da sind (14 bis 17 zählen in src/rules.js schon als 12+)
+        out.push(Object.assign({ id: 'kinder12', b: 'haus', art: 'wahl', q: 'sf.q.kinder12', opts: JN, wenn: function (s) { return s.kids - (s.kidsU6 || 0) - (s.kids14 || 0) > 0; } }, { pruefen: true }));
+      }
+      if (weg.indexOf(f.id) < 0) out.push(neu[f.id] || f);
+    });
+    return out;
+  }
+  // Kann eine Antwort auf f das Ergebnis ändern? Sonst überspringen (Wert bleibt). Vergleich: Stufe, Überschrift und Texte jeder Karte,
+  // Hinweise und die zwei Wege – für jede mögliche Antwort mit dem jetzigen Stand. Ergebnis zwischengespeichert je Stand.
+  function sig(s) { var o = ctx.bewerte(s); return JSON.stringify([o.results.map(function (r) { return [r.id, r.level, r.hl, r.tx]; }), o.zusammen, o.wege]); }
+  function relevant(f, s) {
+    if (!kurz || !f.pruefen || ja[f.id] || !ctx.bewerte) return true;
+    var st = JSON.stringify(s), key = f.id + '|' + st;
+    if (Object.prototype.hasOwnProperty.call(relCache, key)) return relCache[key];
+    var r = true;
+    try {
+      var basis = sig(s);
+      r = opts(f, s).some(function (o) { var c = JSON.parse(st); c[f.id] = o[0]; return sig(c) !== basis; });
+    } catch (e) { r = true; }
+    if (++relN > 400) { relCache = {}; relN = 0; }
+    relCache[key] = r; return r;
+  }
   function fr(id) { for (var i = 0; i < FRAGEN.length; i++) if (FRAGEN[i].id === id) return FRAGEN[i]; return null; }
   function aktiv(f, s) { if (ctx && ctx.frageAus && ctx.frageAus(f.id)) return false; return !f.wenn || !!f.wenn(s); } // frageAus: Variante ohne diese Frage
-  function liste() { var s = S(); return FRAGEN.filter(function (f) { return aktiv(f, s); }); }
+  function liste() { var s = S(); return FRAGEN.filter(function (f) { return aktiv(f, s) && (!kurz || !f.tief || tief || ja[f.id]) && relevant(f, s); }); }
+  // Fragen für „Genauer rechnen“: noch offen und für diesen Fall wirksam
+  function offeneTief() { var s = S(); return FRAGEN.filter(function (f) { return f.tief && !ja[f.id] && aktiv(f, s) && relevant(f, s); }); }
+  // Geschätzte Dauer je Frage in Sekunden (Lesen und Antworten; Annahme, siehe Bericht Benchmark 1.12.2026)
+  var DAUER = { wahl: 7, zaehler: 6, mehr: 15, zahl: 12 };
+  function restZeit(f) {
+    var l = liste(), offen = l.filter(function (x) { return !ja[x.id] || x === f; }), fertig = l.length - offen.length;
+    var sek = offen.reduce(function (a, x) { return a + (DAUER[x.art] || 8); }, 0), min = Math.round(sek / 60);
+    return { txt: sek <= 45 ? t('sf.rest.kurz') : min <= 1 ? t('sf.rest.eins') : t('sf.rest.min', { n: min }), anteil: l.length ? fertig / l.length : 0 };
+  }
   function wert(f, s, x) { return typeof x === 'function' ? x(s) : x; }
   function opts(f, s) { return typeof f.opts === 'function' ? f.opts(s) : f.opts; }
   function label(o) { return typeof o[1] === 'function' ? o[1]() : /^[a-zA-Z]/.test(o[1]) && /\./.test(o[1]) ? t(o[1]) : o[1]; }
@@ -161,6 +261,8 @@ var Schritte = (function () {
       while (s.adults + s.kids + s.young > 12) { if (s.young > 0) s.young--; else s.kids--; }
       s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6);
     } else if (f.art === 'zaehler') {
+      // Kurzer Kern: erst jetzt Kinder → Sammelfrage noch einmal (dann mit den Antworten zu Kindern), gesetzte Haken bleiben
+      if (kurz && f.id === 'kids' && !(s.kids > 0) && Number(v) > 0) delete ja.kurzLage;
       s[f.id] = Math.max(0, Math.min(f.max(s), Number(v) || 0));
       if (f.id === 'kids' || f.id === 'kidsU6') { s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6); }
       if (f.id === 'kids14') s.kidsAlter = true; // wie im Formular: Frage „14 bis 17“ beantwortet
@@ -181,9 +283,13 @@ var Schritte = (function () {
   // ---------- Navigation ----------
   function naechste(id) {
     var l = liste(), i = -1;
+    // Kurzer Kern: nach „Genauer rechnen“ nur die offenen Fragen (beantwortete nicht noch einmal); am Ende offene frühere Fragen
+    // (z. B. erst durch eine spätere Antwort wirksam), dann gleich das Ergebnis (die Übersicht bleibt über „Zurück“ erreichbar)
+    if (kurz && tief) l = l.filter(function (f) { return !ja[f.id] || f.id === id; });
     for (var k = 0; k < l.length; k++) if (l[k].id === id) i = k;
-    if (i < 0) { var all = FRAGEN.map(function (f) { return f.id; }), p = all.indexOf(id); l = l.filter(function (f) { return all.indexOf(f.id) > p; }); return l[0] ? l[0].id : 'uebersicht'; }
-    return l[i + 1] ? l[i + 1].id : 'uebersicht';
+    var ende = kurz ? ersteOffene() || 'ergebnis' : 'uebersicht';
+    if (i < 0) { var all = FRAGEN.map(function (f) { return f.id; }), p = all.indexOf(id); l = l.filter(function (f) { return all.indexOf(f.id) > p; }); return l[0] ? l[0].id : ende; }
+    return l[i + 1] ? l[i + 1].id : ende;
   }
   function vorige(id) {
     var l = liste();
@@ -193,13 +299,23 @@ var Schritte = (function () {
     return v.length ? v[v.length - 1].id : '';
   }
   function ersteOffene() { var l = liste().filter(function (f) { return !ja[f.id]; }); return l[0] ? l[0].id : ''; }
+  // „Jetzt angeben“ (Ergebnis, Karte „Möglich · Angaben fehlen“): nächste der gewünschten Fragen, die gezeigt wird und noch offen ist
+  function angebenNaechste(nach) {
+    var all = FRAGEN.map(function (f) { return f.id; }), p = nach ? all.indexOf(nach) : -1, s = S();
+    var l = liste().filter(function (f) { return zurErg.ids.indexOf(f.id) >= 0 && all.indexOf(f.id) > p && zurErg.offen(f.id, s); });
+    return l[0] ? l[0].id : '';
+  }
   function weiter(id) {
     warnOk = '';
+    if (zurErg) { var nx = angebenNaechste(id); pos = nx || 'ergebnis'; var fertig = !nx, z = zurErg; if (fertig) zurErg = null; ctx.speichern(); render(true); if (fertig && z.zurueck) z.zurueck(); return; }
     if (zurUeb) { var o = ersteOffene(); pos = o || 'uebersicht'; if (!o) zurUeb = false; }
     else pos = naechste(id);
     ctx.speichern(); render(true);
   }
-  function geheZu(p, fokus) { pos = p; warnOk = ''; ctx.speichern(); render(fokus !== false); }
+  function geheZu(p, fokus) {
+    var z = null; // „Jetzt angeben“: endet beim Ergebnis (dann zurueck()) oder bei einer anderen Frage („ändern“, Zurück)
+    if (zurErg && (p === 'ergebnis' || zurErg.ids.indexOf(p) < 0)) { if (p === 'ergebnis') z = zurErg; zurErg = null; }
+    pos = p; warnOk = ''; ctx.speichern(); render(fokus !== false); if (z && z.zurueck) z.zurueck(); }
 
   // ---------- Darstellung ----------
   function knopf(cls, txt, attrs) {
@@ -209,15 +325,15 @@ var Schritte = (function () {
   // (die Rückfrage dazu baut die App, src/app.js). Auf der Auswahlseite nur „Angaben löschen“ (die Karten sind die Wahl).
   function leiste() {
     var h = '<div class="sf-leiste" id="sfLeiste">';
-    if (weg) {
+    if (weg && !(kurz && weg === 'schritt')) { // Kurzer Kern: Wechsel zu „Alles auf einer Seite“ in Einstellungen → Für Fachkräfte (Benchmark Nr. 8)
       h += '<div class="sf-umschalter" role="group" aria-label="' + esc(t('sf.wahl.h')) + '">' +
         knopf('chip', esc(t('sf.wahl.schritt')), ' id="sfWegSchritt" aria-pressed="' + (weg === 'schritt') + '"') +
         knopf('chip', esc(t('sf.wahl.alles')), ' id="sfWegAlles" aria-pressed="' + (weg === 'alles') + '"') + '</div>' +
         // Kurzer Check für Menschen mit Behinderung: dritte Wahl oben (Klick behandelt src/app.js über die Kennung einfachBtn)
         '<p class="es-link sf-kurz">' + knopf('linkbtn', '<span data-t="einfach.btn">' + esc(t('einfach.btn')) + '</span>', ' id="einfachBtn" aria-pressed="false"') + '</p>';
-    }
+    } else if (weg) h += '<p class="es-link sf-kurz">' + knopf('linkbtn', '<span data-t="einfach.btn">' + esc(t('einfach.btn')) + '</span>', ' id="einfachBtn" aria-pressed="false"') + '</p>';
     // Startwahl ohne Angaben: nichts zu löschen (UX-Audit A, Aufgabe 11); die App blendet den Knopf ein, sobald es Angaben gibt (render in app.js)
-    h += knopf('linkbtn sf-loeschen', esc(t('l.link')), ' id="clearLink"' + (!weg && !ctx.begonnen() ? ' hidden' : ''));
+    h += knopf('linkbtn sf-loeschen', esc(t('l.link')), ' id="clearLink"' + ((!weg || kurz) && !ctx.begonnen() ? ' hidden' : ''));
     // ctx.leisteZu (Pflege-Variante): Wegwahl, Kurzer Check und „Angaben löschen“ zugeklappt unter „Weitere Möglichkeiten“ (weniger auf einmal)
     if (ctx.leisteZu && weg) h = h.replace('<div class="sf-leiste" id="sfLeiste">', '<div class="sf-leiste sf-leiste-zu" id="sfLeiste"><details class="mehr sf-mehr"><summary>' + esc(t('sux.mehr')) + '</summary><div class="sf-mehr-innen">') + '</div></details>';
     return h + '</div>';
@@ -278,9 +394,10 @@ var Schritte = (function () {
 
   function renderFrage(f) {
     var s = S();
-    var tl = teil(f);
-    var bereich = (tl.n ? t('sf.teil', { n: tl.n, m: tl.m }) + ' · ' : '') + t('sf.b.' + f.b) + (f.wer && f.wer(s) ? ' · ' + f.wer(s) : '');
-    var h = kopf(vorige(f.id) || (zurUeb ? 'uebersicht' : ''), bereich, tl.anteil) +
+    // Fortschritt: im kurzen Kern geschätzte Restzeit (Benchmark Nr. 11), sonst „Teil x von y“ (Pflege-Variante unverändert)
+    var tl = kurz ? restZeit(f) : teil(f);
+    var bereich = (kurz ? tl.txt + ' · ' : tl.n ? t('sf.teil', { n: tl.n, m: tl.m }) + ' · ' : '') + t('sf.b.' + f.b) + (f.wer && f.wer(s) ? ' · ' + f.wer(s) : '');
+    var h = kopf(zurErg ? 'ergebnis' : vorige(f.id) || (zurUeb ? 'uebersicht' : ''), bereich, tl.anteil) +
       '<h2 class="es-q" id="sfFrage" tabindex="-1">' + esc(t(wert(f, s, f.q))) + '</h2>' +
       (f.info && f.info(s) ? '<p class="es-h sf-info"><strong>' + esc(f.info(s)) + '</strong></p>' : '') + hilfe(wert(f, s, f.h));
     if (f.art === 'wahl') {
@@ -310,6 +427,13 @@ var Schritte = (function () {
       h += '<div class="es-zahl"><input id="sfIn" type="text" inputmode="' + (f.euro ? 'decimal' : 'numeric') + '" autocomplete="off" aria-labelledby="sfFrage" value="' + esc(vz) + '"' + (f.ziffern ? ' maxlength="' + f.ziffern + '"' : '') + '>' + (f.euro ? '<span aria-hidden="true">€</span>' : '') + '</div>' +
         '<p class="warn" id="sfWarn" role="status" hidden></p><div class="es-nav1">' + knopf('es-btn es-weiter', esc(t('sf.weiter')), ' id="sfWeiter"') +
         (f.skip ? knopf('es-btn es-skip', esc(t(f.skip)), ' id="sfSkip"') : '') + '</div>';
+    }
+    // Erste Frage: „Das hilft beim Ausfüllen“ zum Aufklappen (kein eigener Bildschirm) und der Kurze Check für einen Menschen mit Behinderung
+    // (früher dritte Karte der Wegwahl; Klick behandelt src/app.js über die Klasse einfach-start)
+    if (kurz && !vorige(f.id) && !zurUeb) {
+      h += '<details class="sf-hilfe sf-brauchst"><summary>' + esc(t('sf.brauchst.h')) + '</summary><ul>' +
+        ['sf.brauchst.1', 'sf.brauchst.2', 'sf.brauchst.3', 'sf.brauchst.4'].map(function (k) { return '<li>' + esc(t(k)) + '</li>'; }).join('') + '</ul><p>' + esc(t('sf.brauchst.t')) + '</p></details>' +
+        '<p class="es-link sf-kurz-start">' + knopf('linkbtn einfach-start', esc(t('einfach.btn')), ' id="sfKurzStart"') + '</p>';
     }
     box.innerHTML = h;
     binden(f);
@@ -414,8 +538,13 @@ var Schritte = (function () {
   }
 
   function renderErgebnis() {
-    box.innerHTML = '<div class="pa-kopf sf-kopf"><div class="pa-zeile nav-kopf">' + zurKnopf() + '</div></div>';
+    var ot = kurz ? offeneTief() : [];
+    // Erstes Ergebnis nach dem kurzen Kern: „Genauer rechnen“ stellt die übrigen Fragen (die Karten zeigen ohne sie schon die vorsichtige Seite)
+    box.innerHTML = '<div class="pa-kopf sf-kopf"><div class="pa-zeile nav-kopf">' + zurKnopf() + '</div></div>' +
+      (ot.length ? '<div class="sf-genau"><p>' + esc(ot.length === 1 ? t('sf.genau.t1') : t('sf.genau.t', { n: ot.length })) + '</p>' + knopf('btn ghost', esc(t('sf.genau.btn')), ' id="sfGenau"') + '</div>' : '');
     box.querySelector('#sfZurueck').addEventListener('click', function () { geheZu('uebersicht'); });
+    var g = box.querySelector('#sfGenau');
+    if (g) g.addEventListener('click', function () { tief = true; var o = offeneTief()[0]; geheZu(o ? o.id : 'ergebnis'); });
   }
 
   // Zeichnen und Klassen an der App setzen: sf-an = Formular ausblenden, sf-erg = Ergebnis zeigen
@@ -438,7 +567,7 @@ var Schritte = (function () {
       return;
     } else {
       if (pos !== 'uebersicht' && pos !== 'ergebnis') { var f = fr(pos); if (!f || !aktiv(f, S())) pos = ''; }
-      if (!pos) pos = ersteOffene() || 'uebersicht';
+      if (!pos) pos = ersteOffene() || (kurz ? 'ergebnis' : 'uebersicht');
       if (pos === 'uebersicht') renderUebersicht();
       else if (pos === 'ergebnis') renderErgebnis();
       else renderFrage(fr(pos));
@@ -447,7 +576,8 @@ var Schritte = (function () {
     leisteEinsetzen();
     // Frageseite: oben nur „Zurück“ und Fortschritt (UX-Audit A, Aufgabe 1). Wegwahl, Kurzer Check und „Angaben löschen“ stehen auf
     // der Startwahl, in „Deine Angaben“ und im Ergebnis; auf der Frage bleibt die Leiste im Dokument, aber verborgen.
-    var lei = box.querySelector('#sfLeiste'); if (lei) lei.hidden = schritt && pos !== 'uebersicht' && pos !== 'ergebnis';
+    // Ergebnis (UX-Benchmark 1.12.2026, Nr. 3): keine Werkzeugleiste über dem Ergebnis; sie steht eine Seite zurück in „Deine Angaben“
+    var lei = box.querySelector('#sfLeiste'); if (lei) lei.hidden = schritt && pos !== 'uebersicht' && !(pos === 'ergebnis' && ctx.leisteZu);
     if (fokus) {
       try { window.scrollTo(0, 0); } catch (e) {}
       var z = pos === 'ergebnis' && schritt ? ctx.ergebnisKopf() : box.querySelector('#sfFrage');
@@ -457,7 +587,8 @@ var Schritte = (function () {
   }
 
   function setzeWeg(w, fokus) {
-    weg = w === 'schritt' || w === 'alles' ? w : '';
+    wegFrei = false;
+    weg = w === 'schritt' || w === 'alles' ? w : ''; zurErg = null;
     if (ctx.wegSpeichern) ctx.wegSpeichern(weg);
     render(false);
     if (fokus) {
@@ -471,18 +602,27 @@ var Schritte = (function () {
     FRAGEN: FRAGEN,
     // ctx: t, state, begonnen(), geaendert(id), speichern(), app(), formKopf(), ergebnisKopf(), euro(v), parse(s), roman(n), plz(p), plzDa(), laender(), kurzAn(), wegSpeichern(w)
     // c.fragen(liste): eigene Fragenliste einer App-Variante (z. B. kürzerer Pfad in „SoLo Pflege“); ohne c.fragen gilt FRAGEN unverändert
-    init: function (c, el) { ctx = c; box = el; if (c.verzoegerung != null) VERZ = c.verzoegerung; if (typeof c.fragen === 'function') FRAGEN = c.fragen(FRAGEN.slice()); },
+    init: function (c, el) {
+      ctx = c; box = el; if (c.verzoegerung != null) VERZ = c.verzoegerung;
+      if (typeof c.fragen === 'function') FRAGEN = c.fragen(FRAGEN.slice());
+      else if (c.kurz) { kurz = true; FRAGEN = kurzFragen(FRAGEN.slice()); }
+    },
     // gespeicherte Wahl des Weges (pro Gerät); ohne Wahl: im Beratungsmodus gleich „Alles auf einer Seite“
-    wegLaden: function (w, beratung) { weg = w === 'schritt' || w === 'alles' ? w : (beratung ? 'alles' : ''); render(false); },
+    // Kurzer Kern: ohne Wahl gleich die erste Frage („Los geht's“ startet Frage 1, Benchmark Nr. 8); Beratungsmodus: Alles auf einer Seite
+    wegLaden: function (w, beratung) { wegFrei = !(w === 'schritt' || w === 'alles'); weg = !wegFrei ? w : (beratung ? 'alles' : kurz ? 'schritt' : ''); render(false); },
+    wegFrei: function () { return wegFrei; }, // keine eigene Wahl gespeichert (dann folgt der Weg dem Beratungsmodus)
     weg: function () { return weg; },
     setzeWeg: setzeWeg,
     zeigen: function (fokus) { render(!!fokus); },
     render: function () { render(false); },
     // Stand des Ablaufs (im Vorgang gespeichert, in lotse.state als Feld sf)
-    stand: function () { return { pos: pos, ja: Object.keys(ja).filter(function (k) { return ja[k]; }) }; },
+    // k: Haken der Sammelfrage, t: „Genauer rechnen“ gewählt (alte Stände ohne k/t: Haken folgen aus den Angaben)
+    stand: function () { var o = { pos: pos, ja: Object.keys(ja).filter(function (k) { return ja[k]; }) }; if (kurz) { var kk = Object.keys(km).filter(function (k) { return km[k]; }); if (kk.length) o.k = kk; if (tief) o.t = 1; } return o; },
     laden: function (d) {
-      ja = {}; pos = ''; zurUeb = false; warnOk = '';
+      ja = {}; pos = ''; zurUeb = false; warnOk = ''; km = {}; tief = false; zurErg = null;
       if (d && typeof d === 'object') {
+        if (Array.isArray(d.k)) d.k.forEach(function (k) { if (typeof k === 'string' && MERK[k]) km[k] = true; });
+        tief = d.t === 1;
         if (Array.isArray(d.ja)) d.ja.forEach(function (k) { if (typeof k === 'string' && fr(k)) ja[k] = true; });
         if (typeof d.pos === 'string' && (d.pos === 'uebersicht' || d.pos === 'ergebnis' || fr(d.pos))) pos = d.pos;
       }
@@ -497,6 +637,17 @@ var Schritte = (function () {
       return Math.max(1, l.indexOf(pos));
     },
     pos: function () { return pos; },
+    // „Jetzt angeben“ im Ergebnis: springt zur ersten gezeigten, noch offenen Frage aus ids (Reihenfolge wie im Ablauf), fragt die übrigen
+    // offenen davon nacheinander und kehrt danach zum Ergebnis zurück (zurueck() danach, z. B. Karte zeigen). false: keine passende Frage.
+    angeben: function (ids, offen, zurueck) {
+      if (weg !== 'schritt' || (ctx.kurzAn && ctx.kurzAn())) return false;
+      zurErg = { ids: ids, offen: offen || function () { return true; }, zurueck: zurueck };
+      var ziel = angebenNaechste('') || (liste().filter(function (f) { return ids.indexOf(f.id) >= 0; })[0] || {}).id;
+      if (!ziel) { zurErg = null; return false; }
+      zurUeb = false; geheZu(ziel); return true;
+    },
+    kannAngeben: function (ids) { return weg === 'schritt' && !(ctx.kurzAn && ctx.kurzAn()) && liste().some(function (f) { return ids.indexOf(f.id) >= 0; }); },
+    kurz: function () { return kurz; },
     // Zurück-Taste (Android): einen Schritt zurück; false, wenn es im Ablauf nichts zurückzugehen gibt
     zurueck: function () {
       if (weg !== 'schritt' || (ctx.kurzAn && ctx.kurzAn())) return false;

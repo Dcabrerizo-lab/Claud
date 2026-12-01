@@ -1,0 +1,19 @@
+{
+  "sich.geraet.h": "Şifreli kaydedildi",
+  "sich.geraet.an": "Her zaman açık: Tüm bilgiler bu cihazda yalnızca şifreli olarak saklanır.",
+  "sich.geraet.aus": "Bu tarayıcıda mümkün değil. PIN ile bilgiler yine de şifrelenir.",
+  "sich.geraet.t.app": "Kaydedilen tüm bilgiler, PIN olmadan da bu cihazda şifrelidir. Anahtar, telefonun korumalı anahtar deposunda (Android Keystore veya iOS Anahtar Zinciri) durur ve cihazdan asla çıkmaz. PIN ek bir korumadır.",
+  "sich.geraet.t.web": "Kaydedilen tüm bilgiler, PIN olmadan da bu tarayıcıda şifrelidir. Anahtar tarayıcıda kalır; internet siteleri onu okuyamaz. Ancak bu tarayıcıyı kullanabilen herkes bilgileri açabilir: Buna karşı yalnızca PIN korur. Web sitesi verileri silinirse bilgiler de silinir.",
+  "sich.auto.h": "Eski dosyalar otomatik silinsin mi?",
+  "sich.auto.t": "SoLo, uzun süredir değiştirilmeyen dosyaları silebilir. Daha az kayıtlı veri daha güvenlidir. Sonradan Ayarlar → Güvenlik ve veriler bölümünden değiştirilebilir.",
+  "sich.auto.nein": "Hayır, kalsın",
+  "sich.auto.ok": "Kaydedildi: Dosyalar son değişiklikten {n} gün sonra silinir.",
+  "sich.auto.nein.ok": "Kaydedildi: Dosyalar biri silene kadar kalır.",
+  "kw.code.ist": "Paylaşım kodu:",
+  "kw.code.hinweis": "Kod ayrı iletilmeli: sözlü olarak ya da dosyadan farklı bir yolla, asla aynı mesajda değil.",
+  "kw.code.neu": "Başka kod",
+  "kw.code.wie": "İçerik her zaman şifrelidir (AES-256). Paylaşım kodu rastgeledir ve 12 karakterden oluşur. Kod olmadan dosya ve QR kodu açılamaz; bugünkü bilgilere göre çok fazla işlem gücüyle bile açılamaz. Hiçbir şey bir sunucu üzerinden gitmez.",
+  "kw.imp.code": "Paylaşım kodu",
+  "kw.imp.codeT": "İçerik şifrelidir. Paylaşım kodunu (12 karakter) danışma merkezi ayrıca bildirir.",
+  "kw.imp.codeFalsch": "Kod doğru değil. Lütfen tekrar kontrol edin (12 karakter, tireler önemli değil)."
+}

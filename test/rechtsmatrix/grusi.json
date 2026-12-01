@@ -5394,5 +5394,69 @@
     ]
    }
   }
+ },
+ {
+  "id": "ZUK-01",
+  "beschreibung": "Allein, selbstständig 660 € (netto 490 €), krank ohne bekannten Krankengeld-Betrag, Baby kommt bald (Netto vorher 1.600 €): zweite Rechnung mit dem Elterngeld, Grundsicherungsgeld „möglich“ statt „wahrscheinlich“ (bis 01.12.2026 brach die Rechnung beim Krankengeld ohne Betrag ab)",
+  "quelle": "§ 12a SGB II, § 10 Abs. 5 BEEG (https://www.gesetze-im-internet.de/sgb_2/__12a.html, https://www.gesetze-im-internet.de/beeg/__10.html), Abruf 01.12.2026; Raster-Test 01.12.2026",
+  "h": {
+   "kids14": 1,
+   "young": 0,
+   "art2": "",
+   "brutto2": "",
+   "mietstufe": "3",
+   "vermoegen": 0,
+   "heute": 2026.9,
+   "unterhaltFehlt": false,
+   "unterhalt": "",
+   "pflegegrad": "",
+   "bhPerson": "",
+   "gdb": "",
+   "blind": "",
+   "mzG": false,
+   "ausbildung": "",
+   "aufenthalt": "",
+   "babBetrieb": false,
+   "babWohnt": false,
+   "bhSelbst": false,
+   "wfbm": false,
+   "kindKrank": false,
+   "baby": "bald",
+   "egVor": 1600,
+   "wohnart": "",
+   "hhAndere": "",
+   "autoWert": "",
+   "autoBraucht": false,
+   "euArbeit": "",
+   "euJahre": "",
+   "arbeitSit": "krank",
+   "algZeit": false,
+   "krankWochen": "laeuft",
+   "lohnVorher": 2000,
+   "bundesland": "BY",
+   "bezug": {},
+   "adults": 1,
+   "kids": 1,
+   "kidsU6": 0,
+   "art1": "selbst",
+   "brutto": 660,
+   "netto": 490,
+   "miete": 500,
+   "gebJahr": 1990
+  },
+  "erwartet": {
+   "ggeld": {
+    "status": "vielleicht",
+    "tx": [
+     "zuk.eg"
+    ]
+   },
+   "kiz": {
+    "status": "vielleicht",
+    "tx": [
+     "zuk.eg"
+    ]
+   }
+  }
  }
 ]

@@ -1,0 +1,19 @@
+{
+  "sich.geraet.h": "Enregistré de façon chiffrée",
+  "sich.geraet.an": "Toujours activé : toutes les données sont enregistrées sur cet appareil uniquement sous forme chiffrée.",
+  "sich.geraet.aus": "Impossible dans ce navigateur. Avec un code PIN, les données sont quand même chiffrées.",
+  "sich.geraet.t.app": "Toutes les données enregistrées sont chiffrées sur cet appareil, même sans code PIN. La clé est conservée dans le coffre à clés protégé du téléphone (Android Keystore ou trousseau iOS) et ne quitte jamais l'appareil. Le code PIN est une protection supplémentaire.",
+  "sich.geraet.t.web": "Toutes les données enregistrées sont chiffrées dans ce navigateur, même sans code PIN. La clé reste dans le navigateur ; les sites internet ne peuvent pas la lire. Mais toute personne pouvant utiliser ce navigateur peut ouvrir les données : seul le code PIN protège contre cela. Si les données du site sont effacées, les données disparaissent aussi.",
+  "sich.auto.h": "Supprimer automatiquement les anciens dossiers ?",
+  "sich.auto.t": "SoLo peut supprimer les dossiers qui n'ont pas été modifiés depuis longtemps. Moins de données enregistrées, c'est plus sûr. Modifiable plus tard dans Paramètres → Sécurité et données.",
+  "sich.auto.nein": "Non, les garder",
+  "sich.auto.ok": "Enregistré : les dossiers sont supprimés {n} jours après la dernière modification.",
+  "sich.auto.nein.ok": "Enregistré : les dossiers restent jusqu'à ce que quelqu'un les supprime.",
+  "kw.code.ist": "Code de transmission :",
+  "kw.code.hinweis": "Le code se transmet séparément : à voix haute ou par un autre moyen que le fichier, jamais dans le même message.",
+  "kw.code.neu": "Autre code",
+  "kw.code.wie": "Le contenu est toujours chiffré (AES-256). Le code de transmission est aléatoire et compte 12 caractères. Sans lui, impossible d'ouvrir le fichier ou le code QR, selon l'état actuel des connaissances même avec beaucoup de puissance de calcul. Rien ne passe par un serveur.",
+  "kw.imp.code": "Code de transmission",
+  "kw.imp.codeT": "Le contenu est chiffré. Le service de conseil communique le code de transmission (12 caractères) séparément.",
+  "kw.imp.codeFalsch": "Le code n'est pas correct. Merci de le vérifier encore une fois (12 caractères, les tirets ne comptent pas)."
+}

@@ -1,0 +1,249 @@
+[
+ {
+  "land": "SL",
+  "ort": "Schmelz",
+  "ars": "100440117117",
+  "id": "elterngeld",
+  "name": "Landesamt für Soziales - Referat C 5 - Elterngeldstelle",
+  "anschrift": "Hochstraße 67, 66115 Saarbrücken"
+ },
+ {
+  "land": "SL",
+  "ort": "Rehlingen-Siersburg",
+  "ars": "100440114114",
+  "id": "blh",
+  "name": "Landesamt für Soziales - Referat A 3 - Träger der Sozialen Entschädigung (Antragsverfahren, Grundentscheidung), Teilhabegeld f. blinde Menschen, Blindenhilfe SGBXII",
+  "anschrift": "Hochstraße 67, 66115 Saarbrücken"
+ },
+ {
+  "land": "BE",
+  "ort": "Berlin, Stadt",
+  "ars": "110000000000",
+  "id": "wohngeld",
+  "name": null
+ },
+ {
+  "land": "BB",
+  "ort": "Schönwalde-Glien",
+  "ars": "120630273273",
+  "id": "blh",
+  "name": "50.3 - Leistungen nach dem SGB XII (Sozialhilfe) (Rathenow)",
+  "anschrift": "Platz der Freiheit 1, 14712 Rathenow"
+ },
+ {
+  "land": "BB",
+  "ort": "Stechow-Ferchesar",
+  "ars": "120635306293",
+  "id": "blh",
+  "name": "50.3 - Leistungen nach dem SGB XII (Sozialhilfe) (Rathenow)",
+  "anschrift": "Platz der Freiheit 1, 14712 Rathenow"
+ },
+ {
+  "land": "MV",
+  "ort": "Picher",
+  "ars": "130765658111",
+  "id": "gsa",
+  "name": "FG III - Einzelhilfen Grundsicherumg im Alter, Hilfe zum Lebensunterhalt, Landesblindengeld",
+  "anschrift": "Postfach 16 02 20, 19092 Schwerin"
+ },
+ {
+  "land": "MV",
+  "ort": "Medow",
+  "ars": "130755553088",
+  "id": "elterngeld",
+  "name": "Landesamt für Gesundheit und Soziales - Fachbereich LAGuS 4042 - Elterngeld",
+  "anschrift": "Frankendamm 17, 18439 Stralsund"
+ },
+ {
+  "land": "SN",
+  "ort": "Bösenbrunn",
+  "ars": "145235122060",
+  "id": "hlu",
+  "name": "Grundsicherung/Hilfe zum Lebensunterhalt (Plauen)",
+  "anschrift": "Postplatz 5, 08523 Plauen"
+ },
+ {
+  "land": "SN",
+  "ort": "Meißen, Stadt",
+  "ars": "146270140140",
+  "id": "ggeld",
+  "name": "Jobcenter",
+  "anschrift": "Postfach 10 01 52, 01651 Meißen"
+ },
+ {
+  "land": "ST",
+  "ort": "Benndorf",
+  "ars": "150875052045",
+  "id": "ausweis",
+  "name": "Landesamt für Soziales, Jugend und Gesundheit - Schwerbehindertenfeststellung",
+  "anschrift": "Maxim-Gorki-Straße 7, 06114 Halle (Saale)"
+ },
+ {
+  "land": "ST",
+  "ort": "Laucha an der Unstrut, Stadt",
+  "ars": "150845053285",
+  "id": "uvg",
+  "name": "Jugendamt",
+  "anschrift": "Schönburger Straße 41, 06618 Naumburg (Saale)"
+ },
+ {
+  "land": "TH",
+  "ort": "Tröchtelborn",
+  "ars": "160675007068",
+  "id": "hlu",
+  "name": "Landratsamt Gotha - Hilfe zum Lebensunterhalt / Grundsicherung",
+  "anschrift": "18.-März-Str. 50, 99867 Gotha"
+ },
+ {
+  "land": "TH",
+  "ort": "Bornhagen",
+  "ars": "160615008014",
+  "id": "gsa",
+  "name": "Landratsamt Eichsfeld - Sozialamt",
+  "anschrift": "Postfach 1162, 37301 Heilbad Heiligenstadt"
+ },
+ {
+  "land": "SH",
+  "ort": "Bad Segeberg, Stadt",
+  "ars": "010600005005",
+  "id": "wohngeld",
+  "name": "Stadt Bad Segeberg - Sachgebiet 4.2 - Soziales",
+  "anschrift": "Lübecker Straße 9, 23795 Bad Segeberg"
+ },
+ {
+  "land": "SH",
+  "ort": "Landscheide",
+  "ars": "010615179063",
+  "id": "but",
+  "name": "Amt 3 - Ordnungs- und Sozialamt",
+  "anschrift": "Kohlmarkt 25, 25554 Wilster"
+ },
+ {
+  "land": "HH",
+  "ort": "Hamburg, Freie und Hansestadt",
+  "ars": "020000000000",
+  "id": "asylblg",
+  "name": "Amt für Migration - Leistungen für Asylbewerber Referat M43",
+  "anschrift": "Bargkoppelstieg 14, 22145 Hamburg"
+ },
+ {
+  "land": "HH",
+  "ort": "Hamburg, Freie und Hansestadt",
+  "ars": "020000000000",
+  "id": "eingl",
+  "name": "Sozialbehörde - ZfT 412 - Anliegenmanagement Eingliederungshilfe",
+  "anschrift": "Kurt-Schumacher-Allee 4, 20097 Hamburg"
+ },
+ {
+  "land": "NI",
+  "ort": "Buchholz in der Nordheide, Stadt",
+  "ars": "033530005005",
+  "id": "uvg",
+  "name": "Besondere Leistungen für Kinder und Jugendliche (Winsen (Luhe))",
+  "anschrift": "Schloßplatz 6, 21423 Winsen (Luhe)"
+ },
+ {
+  "land": "NI",
+  "ort": "Heidenau",
+  "ars": "033535406018",
+  "id": "uvg",
+  "name": "Besondere Leistungen für Kinder und Jugendliche (Winsen (Luhe))",
+  "anschrift": "Schloßplatz 6, 21423 Winsen (Luhe)"
+ },
+ {
+  "land": "HB",
+  "ort": "Bremen, Stadt",
+  "ars": "040110000000",
+  "id": "wbs",
+  "name": "Die Senatorin für Bau, Mobilität und Stadtentwicklung | Referat Wohnungswesen",
+  "anschrift": "Contrescarpe 73, 28195 Bremen"
+ },
+ {
+  "land": "HB",
+  "ort": "Bremerhaven, Stadt",
+  "ars": "040120000000",
+  "id": "ausweis",
+  "name": "Amt für Versorgung und Inklusion Bremen",
+  "anschrift": "Doventorscontrescarpe 172 D, 28195 Bremen"
+ },
+ {
+  "land": "NW",
+  "ort": "Wesel, Stadt",
+  "ars": "051700048048",
+  "id": "elterngeld",
+  "name": "Kreis Wesel - Elterngeldstelle",
+  "anschrift": "Reeser Landstraße 31, 46483 Wesel"
+ },
+ {
+  "land": "NW",
+  "ort": "Haan, Stadt",
+  "ars": "051580008008",
+  "id": "blindengeld",
+  "name": "Landschaftsverband Rheinland - Dezernat 7 Soziales",
+  "anschrift": "Dr.-Simons-Straße 2, 50663 Köln"
+ },
+ {
+  "land": "HE",
+  "ort": "Biedenkopf, Stadt",
+  "ars": "065340004004",
+  "id": "blindengeld",
+  "name": "Landeswohlfahrtsverband Hessen - Hauptverwaltung Kassel - - Leistungen SGB",
+  "anschrift": "Ständeplatz 6-10, 34117 Kassel"
+ },
+ {
+  "land": "HE",
+  "ort": "Rödermark, Stadt",
+  "ars": "064380012012",
+  "id": "gsa",
+  "name": "Fachdienst SGB XII, Asyl und sonstige soziale Leistungen - SGB XII Offene Hilfen und Vertragsverhandlungen - Team Mitte/Ost (Dietzenbach)",
+  "anschrift": "Werner-Hilpert-Straße 1, 63128 Dietzenbach"
+ },
+ {
+  "land": "RP",
+  "ort": "Mauden",
+  "ars": "071325003068",
+  "id": "asylblg",
+  "name": "Kreisverwaltung Altenkirchen - Abteilung Soziales - Allgemeine Sozialverwaltung (Referat 40)",
+  "anschrift": "Parkstraße 1, 57610 Altenkirchen (Westerwald)"
+ },
+ {
+  "land": "RP",
+  "ort": "Heilbach",
+  "ars": "072325005047",
+  "id": "wbs",
+  "name": "Verbandsgemeinde Südeifel - Soziales",
+  "anschrift": "Pestalozzistraße 7, 54673 Neuerburg"
+ },
+ {
+  "land": "BW",
+  "ort": "Sindelfingen, Stadt",
+  "ars": "081150045045",
+  "id": "but",
+  "name": "Landratsamt Böblingen",
+  "anschrift": "Postfach 16 40, 71006 Böblingen"
+ },
+ {
+  "land": "BW",
+  "ort": "St. Leon-Rot",
+  "ars": "082260103103",
+  "id": "uvg",
+  "name": "Jugendamt, Unterhaltsvorschusskasse / Beistandschaften",
+  "anschrift": "Kurfürsten-Anlage 38-40, 69115 Heidelberg"
+ },
+ {
+  "land": "BY",
+  "ort": "Altötting, St",
+  "ars": "091710111111",
+  "id": "wbs",
+  "name": "Landratsamt Altötting - Wohnraumförderung",
+  "anschrift": "Postfach 1432, 84498 Altötting"
+ },
+ {
+  "land": "BY",
+  "ort": "Burghausen, St",
+  "ars": "091710112112",
+  "id": "wbs",
+  "name": "Stadt Burghausen",
+  "anschrift": "Postfach 1240, 84480 Burghausen"
+ }
+]

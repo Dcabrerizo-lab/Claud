@@ -101,6 +101,9 @@ ok('Widerspruch: Ort ohne PLZ im Datum', /\nEckental, 20\.11\.2026\n/.test(txt),
 ok('Widerspruch: Eingangsbestätigung und Unterschrift', /Eingang/.test(txt) && /Erika Muster$/.test(txt));
 const tp = W.text({ art: 'pflege', pflege: { pgBescheid: 2, pgZiel: 3 }, punkte: W.punktePflege([{ id: '4.4', stufeIst: 1, stufeSoll: 3, alltag: 'Sie kann nicht allein in die Dusche steigen.' }], P), bescheidDatum: '2026-11-02', heute: '2026-11-20' });
 ok('Widerspruch Pflege: Ziel-Pflegegrad', /Pflegegrad 3/.test(tp) && /Duschen und Baden/.test(tp) && /„überwiegend selbständig“, tatsächlich „unselbständig“/.test(tp));
+const tm = W.text({ art: 'pflege', pflege: { pgBescheid: 2, pgZiel: 3, module: [{ modul: 4, name: 'Selbstversorgung', gutachten: '10', eigen: '20' }], gesamt: { gutachten: '40', eigen: '50' } }, punkte: [], bescheidDatum: '2026-11-02', heute: '2026-11-20' });
+ok('Widerspruch Pflege: abweichende Module mit Punkten (Gutachten / eigene Einschätzung)', /Zusammengefasst nach Modulen/.test(tm) && /- Modul 4 \(Selbstversorgung\): 10 \/ 20/.test(tm) && /Gesamtpunkte: 40 \/ 50/.test(tm), tm);
+ok('Widerspruch Pflege: ohne Module kein Abschnitt', !/Zusammengefasst nach Modulen/.test(tp));
 ok('Widerspruch Pflege: ohne Alltagsbeschreibung Platzhalter', /\[Bitte beschreiben/.test(W.punktePflege([{ id: '1.5', stufeIst: 0, stufeSoll: 2 }], P)[0]));
 
 const hs = W.hoeherstufung({ absender: { name: 'Erika Muster', ort: '90542 Eckental' }, stelle: { name: 'AOK Bayern' }, pgJetzt: 2, seit: '2025-03-10', heute: '2026-11-17', zeichen: 'A123', arzt: true,

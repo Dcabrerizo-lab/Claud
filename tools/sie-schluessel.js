@@ -23,6 +23,8 @@ const FRAGEN_AUS = [...new Set(liste('VAR_FRAGEN_AUS').concat(liste('VAR_FELDER_
 // Namensräume, die in der Variante nicht erreichbar sind: Haushaltsplan, Schulden-Liste, Pfändung, „Geld und Schulden“ (Krisen-Check,
 // Musterschreiben, Raten, Sparen im Alltag, Tarife, Inkasso-Prüfung), „Ich ziehe aus“
 const UNERREICHBAR = ['hb', 'sl', 'pf', 'gs', 'kc', 'ms', 'ra', 'sp', 'tv', 'ip', 'az'];
+// „Lohnt sich mehr Arbeit?“ (ma.*) und Beratungsstellen per PLZ (bst.*): in der Variante ausgeblendet (VAR_PFLEGE in src/app.js)
+UNERREICHBAR.push('ma', 'bst');
 // Aus „Schuldnerberatung“ ist in der Variante nur der Link zur Suche sichtbar (Ansicht „Geld im Alter“)
 const SB_SICHTBAR = ['sb.finden.link', 'sb.finden.link.t'];
 // Schlüssel zu weggefallenen Leistungen: zweites Segment ist eine Karten-ID (t.kindergeld.x, s.kiz.wo, fw.ggeld, f.uvg.hinweis …)
@@ -33,6 +35,9 @@ const BRIEF_AUS = /^bp\.(jc|fk)\b/;
 // Hinweise für die Zukunft zu Arbeitslosengeld/Elterngeld, Kombinationen mit Grundsicherungsgeld/Kinderzuschlag)
 // Hinweise zu Kindergeld/Kinderzuschlag/Unterhaltsvorschuss filtert die Variante heraus (VAR_HINWEISE_AUS in src/app.js).
 const KUERZEL_AUS = /^(t\.(asyl|eg|kg|krank|mu|zuk)|z\.(ggBezug|ggVsWg|wgKiz|kgZuerst|uvgZuerst|zuk))\b/;
+// Kurzer Kern des Leistungs-Checks (src/schritte.js mit ctx.kurz, nur SoLo): Sammelfrage, Restzeit, „Genauer rechnen“, „Das hilft beim Ausfüllen“,
+// Schalter „Alle Fragen auf einer Seite“ (in der Variante verborgen). Die Pflege-Variante hat ihren eigenen Fragepfad (varFragen).
+const KURZ_NUR_SOLO = /^sf\.((k|brauchst|genau|rest|set)\.|(q|h)\.(lage|kinder12)$)/;
 
 // Du-Anrede im Deutschen: Pronomen und Imperative (Liste aus allen Satzanfängen der App, von Hand ausgewählt)
 const DU = /(^|[^\wäöüßÄÖÜ])(du|dich|dir|dein|deine|deinen|deinem|deiner|deines|Du|Dich|Dir|Dein|Deine|Deinen|Deinem|Deiner|Deines|euch|euer|eure|euren|eurem|eurer)(?![\wäöüß])/;
@@ -92,7 +97,7 @@ function erreichbar(k) {
   if (teile[0] === 'sf' && teile[1] === 'q' && teile[2] && FRAGEN_AUS.includes(teile[2].replace(/\d+$/, ''))) return false;
   if (teile[0] === 'sb' && !SB_SICHTBAR.includes(k)) return false;
   if (KARTEN_PRAEFIXE.includes(teile[0]) && KARTEN_AUS.includes(teile[1])) return false;
-  if (BRIEF_AUS.test(k) || KUERZEL_AUS.test(k)) return false;
+  if (BRIEF_AUS.test(k) || KUERZEL_AUS.test(k) || KURZ_NUR_SOLO.test(k)) return false;
   return true;
 }
 // Grundtexte (ohne Sie-Ebene) aller Sprachen der Pflege-Variante

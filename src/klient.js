@@ -18,7 +18,7 @@ var Klient = (function () {
   var basis = null; // Inhalt in der Sprache der App (für die Auswahl-Liste)
   // Weitergabe an die SoLo-App des Klienten (QR-Code / SoLo-Datei, src/weitergabe.js)
   var modus = 'blatt'; // 'blatt' = ausgewählte Teile, 'vorgang' = ganzer Vorgang mit gespeicherten Eingaben
-  var mitPin = true, pin = ''; // PIN je Weitergabe (Standard an), Vorschlag 6 Ziffern, nur im Speicher
+  var pin = ''; // Weitergabe-Code je Weitergabe (zufällig, 12 Zeichen, src/weitergabe.js codeVorschlag), nur im Speicher. Verschlüsselung ist Pflicht.
   var fremd = null; // Blatt aus einer Weitergabe (beim Klienten): nur ansehen, drucken, teilen
 
   function $(id) { return document.getElementById(id); }
@@ -230,7 +230,8 @@ var Klient = (function () {
     var i = inhaltFuerWeitergabe();
     if (!i) return Promise.reject(Object.assign(new Error('leer'), { art: 'leer' }));
     kwMsg(t('kw.bitte'));
-    return W().packen(i, mitPin ? pin : null);
+    if (!pin) pin = W().codeVorschlag();
+    return W().packen(i, pin);
   }
   function qrZeigen() {
     var box = $('kwQr'); if (!box) return Promise.resolve(false);
@@ -240,8 +241,8 @@ var Klient = (function () {
       if (!svg) { kwMsg(t('kw.f.qrGross')); return false; }
       box.appendChild(svg);
       box.appendChild(el('p', 'small', t('kw.qr.hilfe')));
-      // Die PIN steht bewusst nicht beim QR-Code: ein Foto des Codes soll die PIN nicht mit enthalten
-      if (mitPin) box.appendChild(el('p', 'small kw-pinwdh', t('kw.pin.hinweis')));
+      // Der Weitergabe-Code steht bewusst nicht beim QR-Code: ein Foto des QR-Codes soll den Schlüssel nicht mit enthalten
+      box.appendChild(el('p', 'small kw-pinwdh', t('kw.code.hinweis')));
       box.hidden = false; kwMsg('');
       return true;
     }, function (e) { kwMsg(t(e && e.art === 'leer' ? 'kb.leer' : FEHLER[e && e.art] || 'kw.f.technik')); return false; });
@@ -255,7 +256,7 @@ var Klient = (function () {
     }, function (e) { kwMsg(t(e && e.art === 'leer' ? 'kb.leer' : FEHLER[e && e.art] || 'kw.f.technik')); return false; });
   }
   // Vorab prüfen, ob der Inhalt in einen QR-Code passt (UX-Audit D #8: nicht erst nach dem Tippen „Zu groß“ melden).
-  // Ohne PIN packen (keine Schlüsselableitung, schnell) und Platz für Salz, IV und Prüfsumme (44 Byte ≈ 60 Zeichen) dazurechnen.
+  // Unverschlüsselt nur zur Probe packen (keine Schlüsselableitung, schnell, wird nie weitergegeben) und Platz für Salz, IV und Prüfsumme (44 Byte ≈ 60 Zeichen) dazurechnen.
   // Passt es nicht: Hinweis vorher, „Als SoLo-Datei teilen“ wird Hauptknopf, „QR-Code zeigen“ bleibt tippbar (prüft beim Tippen erneut).
   var qrLauf = 0, qrUhr = null;
   function qrPruefen() {
@@ -268,7 +269,7 @@ var Klient = (function () {
     if (!w || !offen || fremd || !$('kwQrBtn')) return Promise.resolve(null);
     var i = null; try { i = inhaltFuerWeitergabe(); } catch (e) { i = null; }
     if (!i) { qrAnzeige(true); return Promise.resolve(null); }
-    return w.packen(i, null).then(function (code) {
+    return w.packenProbe(i).then(function (code) {
       var passt = !!w.qrMatrix(code + new Array(61).join('A'));
       if (nr === qrLauf) qrAnzeige(passt);
       return passt;
@@ -282,31 +283,25 @@ var Klient = (function () {
     if (!passt && q.nextSibling !== null && q.parentNode.firstChild === q) q.parentNode.insertBefore(f, q); // Datei zuerst
     if (passt && q.parentNode.firstChild !== q) q.parentNode.insertBefore(q, f);
   }
-  function pinText() { return pin.slice(0, 3) + ' ' + pin.slice(3); }
+  function pinText() { return pin; } // Weitergabe-Code in drei Blöcken (z. B. K7QM-4XTR-9HCW)
   function weitergabeZeichnen() {
     var box = $('kwBox'), w = W(); if (!box) return;
     box.textContent = ''; box.hidden = !w || !!fremd;
     if (!w || fremd) return;
     box.appendChild(el('h4', null, t('kw.h')));
     box.appendChild(el('p', 'small', t('kw.intro')));
-    var lab = el('label', 'check'), cb = el('input');
-    cb.type = 'checkbox'; cb.id = 'kwPinAn'; cb.checked = mitPin;
-    lab.appendChild(cb); lab.appendChild(el('span', null, t('kw.pin.an'))); box.appendChild(lab);
+    // Immer verschlüsselt (Benchmark Sicherheit, Dezember 2026): kein Schalter mehr, ein zufälliger Weitergabe-Code mit 60 Bit
+    if (!pin) pin = w.codeVorschlag();
     var pinZeile = el('div', 'kw-pin'); pinZeile.id = 'kwPinZeile';
-    if (mitPin) {
-      var p = el('p', 'kw-pinwert'); p.appendChild(el('span', null, t('kw.pin.ist') + ' '));
-      var b = el('b', null, pinText()); b.id = 'kwPin'; b.setAttribute('dir', 'ltr'); p.appendChild(b);
-      pinZeile.appendChild(p);
-      pinZeile.appendChild(el('p', 'small', t('kw.pin.hinweis')));
-      var neuB = el('button', 'linkbtn', t('kw.pin.neu')); neuB.type = 'button'; neuB.id = 'kwPinNeu';
-      neuB.addEventListener('click', function () { pin = w.pinVorschlag(); weitergabeZeichnen(); });
-      pinZeile.appendChild(neuB);
-    } else {
-      var warn = el('p', 'small kw-offen', t('kw.pin.aus')); warn.id = 'kwOhnePin'; pinZeile.appendChild(warn);
-    }
+    var p = el('p', 'kw-pinwert'); p.appendChild(el('span', null, t('kw.code.ist') + ' '));
+    var b = el('b', 'kw-code', pinText()); b.id = 'kwPin'; b.setAttribute('dir', 'ltr'); p.appendChild(b);
+    pinZeile.appendChild(p);
+    pinZeile.appendChild(el('p', 'small', t('kw.code.hinweis')));
+    var neuB = el('button', 'linkbtn', t('kw.code.neu')); neuB.type = 'button'; neuB.id = 'kwPinNeu';
+    neuB.addEventListener('click', function () { pin = w.codeVorschlag(); weitergabeZeichnen(); var x = $('kwPinNeu'); if (x) x.focus(); });
+    pinZeile.appendChild(neuB);
     box.appendChild(pinZeile);
-    var det = el('details', 'kw-wie'); det.appendChild(el('summary', null, t('kw.wie.h'))); det.appendChild(el('p', 'small', t('kw.wie.t'))); box.appendChild(det);
-    cb.addEventListener('change', function () { mitPin = cb.checked; weitergabeZeichnen(); var c = $('kwPinAn'); if (c) c.focus(); });
+    var det = el('details', 'kw-wie'); det.appendChild(el('summary', null, t('kw.wie.h'))); det.appendChild(el('p', 'small', t('kw.code.wie'))); box.appendChild(det);
     var btns = el('div', 'btns');
     var q = el('button', 'btn', t('kw.qr')); q.type = 'button'; q.id = 'kwQrBtn'; q.addEventListener('click', qrZeigen);
     var f = el('button', 'btn ghost', t('kw.datei')); f.type = 'button'; f.id = 'kwDateiBtn'; f.addEventListener('click', dateiTeilen);
@@ -447,7 +442,7 @@ var Klient = (function () {
     zurueck = document.activeElement;
     vgId = null; vgDaten = null; wahl = {}; bis = ''; fremd = null;
     sprache = ctx.lang(); daneben = true;
-    modus = 'blatt'; mitPin = true; pin = W() ? W().pinVorschlag() : '';
+    modus = 'blatt'; pin = W() ? W().codeVorschlag() : '';
     $('kbMsg').textContent = '';
     ansichtNurBlatt(false);
     basisNeu(); auswahlZeichnen(); blattZeichnen(); weitergabeZeichnen();

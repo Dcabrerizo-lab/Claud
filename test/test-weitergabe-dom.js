@@ -48,9 +48,9 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   $('p1').click();
   $('beratungBtn').click();
   $('kbOpen').click();
-  check('Weitergabe-Bereich im Blatt sichtbar, PIN standardmäßig an (6 Ziffern)', !$('kwBox').hidden && $('kwPinAn').checked && /^\d{3} \d{3}$/.test($('kwPin').textContent));
+  check('Weitergabe-Bereich im Blatt sichtbar, immer mit Weitergabe-Code (12 Zeichen, kein Schalter „ohne“)', !$('kwBox').hidden && !$('kwPinAn') && /^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/.test($('kwPin').textContent) && $('kwBox').textContent.includes(DE['kw.code.hinweis']));
   const passt0 = await w.Klient.qrPruefen();
-  check('[rot-d] QR-Vorprüfung: Hinweis „zu viel“ schon vor dem Tippen genau dann, wenn es nicht passt', $('kwQrHinweis').hidden === !!passt0 && $('kwQrBtn').hasAttribute('aria-disabled') === !passt0);
+  check('[rot-d] QR-Vorprüfung: Hinweis „zu viel“ schon vor dem Tippen genau dann, wenn es nicht passt', await bis(() => $('kwQrHinweis').hidden === !!passt0 && $('kwQrBtn').hasAttribute('aria-disabled') === !passt0, 2000));
   const auf = d.querySelector('#kbHilfenAuf');
   check('[rot-d] Klient-Seite: zwei Schritte, Gruppen zugeklappt mit Zähler, Vorschau zugeklappt', d.querySelectorAll('#klientBlatt .kb-schritt').length === 2 && auf && !auf.open && /\(\d+ von \d+\)$/.test(auf.querySelector('summary').textContent) && $('kbSeite').classList.contains('kb-zu') && $('kbVorschau').getAttribute('aria-expanded') === 'false');
   $('kbVorschau').click();
@@ -59,10 +59,10 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   // (b) nur gewählte Teile → QR
   [...d.querySelectorAll('#kbHilfen input[data-kb]')].slice(1).forEach((c) => { c.checked = false; fire(w, c, 'change'); });
   [...d.querySelectorAll('#kbUnterlagen input[data-kb]')].slice(1).forEach((c) => { c.checked = false; fire(w, c, 'change'); });
-  const pinB = $('kwPin').textContent.replace(' ', '');
+  const pinB = $('kwPin').textContent;
   $('kwQrBtn').click();
-  check('QR-Code zeigen: SVG sichtbar (Version ≤ 25), Hilfe und Hinweis „PIN mündlich sagen“', await bis(() => !$('kwQr').hidden && $('kwQr').querySelector('svg')) && +$('kwQr').querySelector('svg').getAttribute('data-version') <= 25 && $('kwQr').textContent.includes(DE['kw.qr.hilfe']) && $('kwQr').textContent.includes(DE['kw.pin.hinweis']), $('kwMsg').textContent);
-  check('PIN steht nicht beim QR-Code (ein Foto des Codes enthält die PIN nicht)', !$('kwQr').textContent.replace(/\s/g, '').includes(pinB));
+  check('QR-Code zeigen: SVG sichtbar (Version ≤ 25), Hilfe und Hinweis „PIN mündlich sagen“', await bis(() => !$('kwQr').hidden && $('kwQr').querySelector('svg')) && +$('kwQr').querySelector('svg').getAttribute('data-version') <= 25 && $('kwQr').textContent.includes(DE['kw.qr.hilfe']) && $('kwQr').textContent.includes(DE['kw.code.hinweis']), $('kwMsg').textContent);
+  check('Code steht nicht beim QR-Code (ein Foto des QR-Codes enthält den Schlüssel nicht)', !$('kwQr').textContent.includes(pinB) && !$('kwQr').textContent.includes(pinB.replace(/-/g, '')));
   // Inhalt (b) prüfen: nur Gewähltes, keine Angaben
   const ib = w.Klient.inhaltFuerWeitergabe();
   check('Inhalt (b): Blatt-Daten mit nur einer Hilfe, keine gespeicherten Eingaben', ib.typ === 'auswahl' && !ib.daten && ib.blatt.abschnitte.find((a) => a.teil === 'hilfen').zeilen.filter((z) => z.art === 'h3').length === 1);
@@ -70,18 +70,18 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   A.aus.geteilt = null; $('kwDateiBtn').click();
   check('Als SoLo-Datei teilen: Teilen-Menü mit .solo-Datei', await bis(() => A.aus.geteilt) && /\.solo$/.test(A.aus.geteilt.files[0].name));
   const dateiB = await A.aus.geteilt.files[0].text();
-  check('SoLo-Datei (b) mit PIN: verschlüsselt, ohne Klartext', W.brauchtPin(W.ausDatei(dateiB)) && !/Wohngeld|Kindergeld/.test(dateiB));
-  // PIN aus
-  $('kwPinAn').checked = false; fire(w, $('kwPinAn'), 'change');
-  check('PIN aus: Hinweis „Wer den Code oder die Datei hat, kann es lesen.“', !$('kwPin') && $('kwOhnePin').textContent === DE['kw.pin.aus']);
-  A.aus.geteilt = null; $('kwDateiBtn').click(); await bis(() => A.aus.geteilt);
-  const dateiOhne = await A.aus.geteilt.files[0].text();
-  check('SoLo-Datei ohne PIN: keine PIN nötig', !W.brauchtPin(W.ausDatei(dateiOhne)));
-  $('kwPinAn').checked = true; fire(w, $('kwPinAn'), 'change');
+  check('SoLo-Datei (b): verschlüsselt mit Weitergabe-Code, ohne Klartext', W.geheimArt(W.ausDatei(dateiB)) === 'code' && !/Wohngeld|Kindergeld/.test(dateiB));
+  check('SoLo-Datei (b): mit dem angezeigten Code lesbar', (await W.auspacken(W.ausDatei(dateiB), pinB)).typ === 'auswahl');
+  // Anderer Code
+  $('kwPinNeu').click();
+  check('„Anderer Code“: neuer Code, Fokus bleibt auf dem Knopf', $('kwPin').textContent !== pinB && W.codeOk($('kwPin').textContent) && d.activeElement === $('kwPinNeu'));
+  // Alte Datei ohne PIN (bis SoLo 1.10): für den Test beim Klienten unten (Blatt + Fristen)
+  const dateiOhne = W.datei(await W._packenAlt(ib, null));
+  check('Alte SoLo-Datei ohne PIN: keine Abfrage nötig', !W.brauchtPin(W.ausDatei(dateiOhne)));
   // (a) ganzer Vorgang
   $('kwModus-vorgang').checked = true; fire(w, $('kwModus-vorgang'), 'change');
   check('Auswahl (a): keine Haken, Übersicht „Das bekommt dein Klient“, Drucken/Teilen ausgeblendet', !$('kbHilfen') && $('kbSeite').textContent.includes(DE['kw.vorgang.h']) && $('kbSeite').textContent.includes(DE['kw.teil.state']) && $('kbDruck').hidden);
-  const pinA = $('kwPin').textContent.replace(' ', '');
+  const pinA = $('kwPin').textContent;
   A.aus.geteilt = null; $('kwDateiBtn').click(); await bis(() => A.aus.geteilt);
   const dateiA = await A.aus.geteilt.files[0].text();
   const ia = await W.auspacken(W.ausDatei(dateiA), pinA);
@@ -89,7 +89,7 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   $('kwQrBtn').click(); await bis(() => $('kwMsg').textContent && $('kwMsg').textContent !== DE['kw.bitte'] || !$('kwQr').hidden);
   check('QR bei großem Inhalt: ehrlicher Hinweis oder passender Code', (!$('kwQr').hidden && !!$('kwQr').querySelector('svg')) || $('kwMsg').textContent === DE['kw.f.qrGross'], $('kwMsg').textContent);
   $('kbClose').click();
-  check('Schließen vergisst die PIN (Bereich leer)', $('kwBox').textContent === '');
+  check('Schließen vergisst den Code (Bereich leer)', $('kwBox').textContent === '');
   check('Keine Skriptfehler (Beraterin)', A.errors.length === 0, A.errors.join(' | '));
 
   // ---------- Klient: öffnen (Privatmodus, für alle Nutzer) ----------
@@ -109,11 +109,11 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   check('Ungültige Datei: Fehlermeldung, keine Vorschau', await bis(() => $2('kwImpMsg').textContent === DE['kw.imp.f.format']) && $2('kwImpBox').hidden);
   // Datei (a) mit PIN
   dateiWaehlen(w2, $2('kwDateiEin'), dateiA);
-  check('Datei mit PIN: PIN-Abfrage', await bis(() => $2('kwImpPin')));
-  $2('kwImpPin').value = pinA === '000000' ? '111111' : '000000'; $2('kwImpPinOk').click();
+  check('Datei mit Weitergabe-Code: Abfrage „Weitergabe-Code“ (Textfeld, lesbar)', await bis(() => $2('kwImpPin')) && $2('kwImpPin').type === 'text' && $2('kwImpBox').textContent.includes(DE['kw.imp.codeT']) && !$2('kwImpPinZeigen'));
+  $2('kwImpPin').value = W.codeVorschlag(); $2('kwImpPinOk').click();
   check('Falsche PIN: Meldung, Abfrage bleibt', await bis(() => $2('kwImpPinFehler') && !$2('kwImpPinFehler').hidden) && !!$2('kwImpPin') && $2('kwImpMsg').textContent === '');
-  check('[rot-d] Falsche PIN: Meldung rot am Feld, Feld nicht geleert, „PIN zeigen“ schaltet um', !$2('kwImpPinFehler').hidden && $2('kwImpPinFehler').textContent === DE['kw.imp.pinFalsch'] && $2('kwImpPin').getAttribute('aria-invalid') === 'true' && $2('kwImpPin').value !== '' && ($2('kwImpPinZeigen').click(), $2('kwImpPin').type === 'text'));
-  $2('kwImpPin').value = pinA; $2('kwImpPinOk').click();
+  check('[rot-d] Falscher Code: Meldung rot am Feld, Feld nicht geleert', !$2('kwImpPinFehler').hidden && $2('kwImpPinFehler').textContent === DE['kw.imp.codeFalsch'] && $2('kwImpPin').getAttribute('aria-invalid') === 'true' && $2('kwImpPin').value !== '');
+  $2('kwImpPin').value = pinA.toLowerCase().replace(/-/g, ' '); $2('kwImpPinOk').click();
   check('Richtige PIN: Vorschau „Das bekommst du“ mit Haken', await bis(() => $2('kwImpTeile')) && $2('kwImpBox').textContent.includes(DE['kw.imp.vorschau']) && [...d2.querySelectorAll('#kwImpTeile input')].every((c) => c.checked));
   const vorher = JSON.parse(store['lotse.vorgaenge'] || '{"klar":{"liste":[1]}}').klar.liste.length;
   $2('kwImpName').value = 'Familie <b>X</b>';
@@ -122,6 +122,12 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   await bis(() => JSON.parse(store['lotse.vorgaenge'] || '{"klar":{"liste":[]}}').klar.liste.length > vorher); // Speichern läuft über die Schreibkette (Vorgaenge), ein Takt später
   const nachher = JSON.parse(store['lotse.vorgaenge']).klar;
   check('Neuer Vorgang angelegt, eigener Vorgang bleibt geöffnet und unverändert', nachher.liste.length === vorher + 1 && store['lotse.state'] === eigenerStand && nachher.liste[nachher.liste.length - 1].daten['lotse.state'] === ia.daten['lotse.state']);
+  // Alte Datei mit PIN (bis SoLo 1.10): Abfrage wie früher (Ziffern, verdeckt, „PIN zeigen“), richtige PIN öffnet die Vorschau
+  dateiWaehlen(w2, $2('kwDateiEin'), require('fs').readFileSync(require('path').join(__dirname, 'daten', 'weitergabe-alt-pin-482915.solo'), 'utf8'));
+  check('Alte Datei mit PIN: PIN-Abfrage wie früher', await bis(() => $2('kwImpPin')) && $2('kwImpPin').type === 'password' && !!$2('kwImpPinZeigen') && $2('kwImpBox').textContent.includes(DE['kw.imp.pinT']));
+  $2('kwImpPin').value = '482915'; $2('kwImpPinOk').click();
+  check('Alte Datei mit PIN: richtige PIN öffnet die Vorschau', await bis(() => $2('kwImpTeile')) && $2('kwImpName').value !== undefined);
+  $2('kwImpAbbr') ? $2('kwImpAbbr').click() : w2.Weitergabe.importLeeren();
   // Datei (b) ohne PIN: Blatt + Fristen-Rückfrage
   const vorher2 = JSON.parse(store['lotse.vorgaenge'] || '{"klar":{"liste":[]}}').klar.liste.length;
   dateiWaehlen(w2, $2('kwDateiEin'), dateiOhne);
@@ -140,7 +146,7 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   $2('kbClose').click();
   check('Blatt schließen', $2('klientBlatt').hidden);
   // XSS über manipuliertes Blatt: nur Text
-  const boese = await W.packen({ s: 1, typ: 'auswahl', name: 'X', blatt: { l: 'de', rtl: false, zwei: false, titel: { art: 'h', k: '<img src=x onerror="window.boese=1">' }, kopf: { art: 'p', k: 'k' }, abschnitte: [{ teil: 'hilfen', h: { art: 'h', k: '<script>window.boese=1</script>' }, zeilen: [{ art: 'li', k: '<b>fett</b>' }] }] } }, null);
+  const boese = await W._packenAlt({ s: 1, typ: 'auswahl', name: 'X', blatt: { l: 'de', rtl: false, zwei: false, titel: { art: 'h', k: '<img src=x onerror="window.boese=1">' }, kopf: { art: 'p', k: 'k' }, abschnitte: [{ teil: 'hilfen', h: { art: 'h', k: '<script>window.boese=1</script>' }, zeilen: [{ art: 'li', k: '<b>fett</b>' }] }] } }, null);
   d2.querySelector('#appnav [data-ansicht="ordner"]').click();
   dateiWaehlen(w2, $2('kwDateiEin'), W.datei(boese));
   check('XSS: Vorschau nur als Text', await bis(() => $2('kwImpTeile')) && !d2.querySelector('#kwImpBox script, #kwImpBox img'));

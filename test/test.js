@@ -1,3 +1,4 @@
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const fs = require('fs');
 const Rules = require('./rules-de.js');
 const I18N = require('../dist/i18n.js');
@@ -457,7 +458,7 @@ console.log('Hinweis, nicht verwendete Schlüssel:', unused.length ? unused.join
   check('[wege] Gefährlicher Tipp „beide Anträge gleichzeitig“ ist weg (sperrt den erweiterten Zugang, § 6a Abs. 1a Nr. 3 BKGG)', !Object.keys(I18N.de).some((k) => /^ww\./.test(k)) && !Object.values(I18N.de).some((v) => /beide Anträge gleichzeitig/.test(v)));
   check('[wege] Keine „Weg 1/2“-Namen mehr; „welcher Weg dir mehr bringt“ nur noch bei Rente (dort echte Wahl: z.gsaWg, z.hluWg, eo.tipp), kein Satz „Grundsicherung im Alter gibt es nicht“', !Object.values(I18N.de).some((v) => /Weg [12]:/.test(v)) && Object.keys(I18N.de).filter((k) => /welcher Weg dir mehr bringt/.test(I18N.de[k])).sort().join() === 'eo.tipp,z.gsaWg,z.hluWg' && !('t.gsa.vorrang' in I18N.de) && !Object.values(I18N.de).some((v) => /Grundsicherung im Alter gibt es nicht\b(?! gleichzeitig)/.test(v)));
   // Eigenschaften über Zufallshaushalte
-  let seed = 4711; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; const pick = (a) => a[Math.floor(rnd() * a.length)];
+  let seed = 4711; const rnd = () => { seed = lcg(seed); return seed / 2147483648; }; const pick = (a) => a[Math.floor(rnd() * a.length)];
   const bad = {};
   for (let i = 0; i < 4000; i++) {
     const o = { adults: pick([1, 2]), kids: pick([0, 1, 2, 3]), art1: pick(['lohn', 'lohn', 'rente', 'ohne']), brutto: pick([0, 600, 1000, 1400, 1800, 2200, 2800, 3600]), miete: pick([300, 500, 700, 900, 1200]), mietstufe: pick(['', 1, 3, 5, 7]), gebJahr: pick([1950, 1960, 1985, 1995]), vermoegen: pick([0, 3000, 12000]) };

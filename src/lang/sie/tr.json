@@ -227,7 +227,7 @@
   "hh.label": "Yukarıda sayılmayan başka yetişkinler sizinle oturuyor mu?",
   "home.brief.t": "Kararı, faturayı veya raporu kontrol edin ve itiraz yazın.",
   "home.h": "Ne yapmak istiyorsunuz?",
-  "home.leistungen.t": "Soruları yanıtlayın, sonuç hemen. Yaklaşık 5 dakika.",
+  "home.leistungen.t": "Soruları yanıtlayın, sonuç hemen. Yaklaşık 3 dakika.",
   "home.sicher": "Bilgileriniz, kendiniz göndermediğiniz sürece bu cihazda kalır.",
   "kb.bis": "Belgeleri şu tarihe kadar getirin (isteğe bağlı)",
   "kb.d.bringen": "Yanınızda getirin",
@@ -591,5 +591,8 @@
   "t.hlu.kind15": "Bir çocuk 15 yaşında veya daha büyükse ve çalışabiliyorsa Jobcenter'a bağlıdır (Grundsicherungsgeld). O zaman yaşlılık emekli maaşı alan kişi dışında genellikle tüm hane için Jobcenter yetkilidir. Bunu kontrol ettirin.",
   "t.rundfunk.hlu": "Size Hilfe zum Lebensunterhalt verilirse Rundfunkbeitrag'dan muaf olabilirsiniz. O zaman kararı Beitragsservice'e gönderin.",
   "z.hluWg": "Hilfe zum Lebensunterhalt ve Wohngeld aynı anda ödenmez. İkisini de kontrol ettirin ve hangi yolun size daha çok kazandırdığını sorun.",
-  "t.hlu.wg": "Başkalarıyla aynı dairede yaşıyorsunuz, örneğin bir WG'de. Sozialamt ortak bir hane yönettiğinizi ve sizi desteklediklerini varsayabilir (§ 39 SGB XII). Bunun aksini kanıtlayabilirsiniz, örneğin herkesin kendi parasını ayrı yönettiğine dair bir beyanla."
+  "t.hlu.wg": "Başkalarıyla aynı dairede yaşıyorsunuz, örneğin bir WG'de. Sozialamt ortak bir hane yönettiğinizi ve sizi desteklediklerini varsayabilir (§ 39 SGB XII). Bunun aksini kanıtlayabilirsiniz, örneğin herkesin kendi parasını ayrı yönettiğine dair bir beyanla.",
+  "erg.angeben": "Şimdi girin",
+  "erg.de": "Almanca gösterin",
+  "beh.pruefenPvog": "Adres, federal hükümet ve eyaletlerin resmî rehberinden alınmıştır (Portalverbund, servicesuche.bund.de, {stand}). Göndermeden önce lütfen kontrol edin; kurumlar bazen taşınır."
 }

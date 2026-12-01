@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "Il manque encore : {liste}",
+  "erg.f.einkommen": "Revenus",
+  "erg.f.vermoegen": "Épargne",
+  "erg.f.miete": "Loyer",
+  "erg.angeben": "Indiquer maintenant",
+  "erg.siegel": "Vérifié",
+  "erg.siegel.stand": "Chiffres à jour au : {stand}",
+  "erg.siegel.quelle": "Source : {q}",
+  "erg.abgl.wohngeld": "Comparé avec le calculateur officiel de l'aide au logement (Wohngeldrechner, BMWSB) le {datum}.",
+  "erg.abgl.kiz": "Comparé avec le KiZ-Lotse de la Familienkasse le {datum}.",
+  "erg.abgl.elterngeld": "Comparé avec le calculateur d'allocation parentale du Familienportal le {datum}.",
+  "erg.de": "Afficher en allemand",
+  "erg.next.h": "Prochaine étape",
+  "erg.next.fehlt": "Encore à indiquer : {liste}. Avec ces informations, SoLo peut évaluer les aides plus précisément.",
+  "erg.next.antrag": "D'abord : demander {was}.",
+  "erg.weg.h": "Soit l'un, soit l'autre : {a} ou {b}"
+}

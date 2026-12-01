@@ -2,10 +2,11 @@
 // (Einkommensart, Brutto, Netto) und einmal als Einkommensliste wie in der einfachen Version (und in der ausführlichen bei
 // zwei Einkommen derselben Person). Alle Karten müssen dieselbe Einstufung und denselben Text mit denselben Beträgen haben.
 // Lohn und Rente mit Brutto und Netto; Arbeitslosengeld, Krankengeld, Elterngeld und Werkstattlohn als ausgezahlter Betrag.
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const R = require('./rules-de.js');
 const N = Number(process.argv[2]) || 20000;
 let seed = 99;
-const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const geld = (max) => Math.round(rnd() * max / 10) * 10;
 const fehler = {};

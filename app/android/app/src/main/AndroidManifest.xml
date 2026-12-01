@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -58,6 +59,18 @@
             android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
+
+        <!--
+          Keine Diagnosedaten an Google (Benchmark Sicherheit, Dezember 2026, technik.md Punkt 8). Die Texterkennung (ML Kit, im Gerät,
+          Modell in der App) bringt die Bibliothek „Google Datatransport“ mit; sie würde Nutzungs- und Diagnosedaten über den Dienst „cct“
+          an Google senden. Hier wird beim Zusammenführen der Manifeste der einzige Sendeweg (Backend „cct“) entfernt: Datatransport findet
+          dann kein Backend und verwirft jedes Ereignis, bevor es gespeichert oder gesendet würde („Transport backend 'cct' is not registered“).
+          Die Planungsdienste (JobInfoSchedulerService, AlarmManagerSchedulerBroadcastReceiver) bleiben bewusst: ältere Versionen können noch
+          Ereignisse gespeichert haben; ohne die Dienste würde das Planen abstürzen. Mit ihnen löscht der Uploader solche Reste, weil das Backend
+          fehlt („Unknown backend … deleting event batch“), statt sie zu senden.
+          Prüfung: test/test-datatransport.js (Quell-Manifest) und tools/apk-pruefen.sh (zusammengeführtes Manifest bzw. fertige APK, aapt2).
+        -->
+        <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" />
     </application>
 
     <!--
@@ -68,4 +81,12 @@
       Kamera: Das Camera-Plugin nutzt die System-Kamera-App; eine CAMERA-Berechtigung ist dafür nicht nötig.
     -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!--
+      Erinnerung an Fristen (freiwillig, src/fristen.js) über @capacitor/local-notifications: rein lokal, kein Server, kein Push-Dienst.
+      POST_NOTIFICATIONS (Android 13+): fragt die App erst, wenn der Nutzer „Ja, erinnern“ wählt. RECEIVE_BOOT_COMPLETED: geplante
+      Erinnerungen nach einem Neustart wieder einplanen. Nicht nötig und darum entfernt: SCHEDULE_EXACT_ALARM (SoLo plant ungenau,
+      isExactNotification: false, eine Mitteilung um 9 Uhr reicht) und WAKE_LOCK (das Plugin nutzt ihn nicht).
+    -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
 </manifest>
