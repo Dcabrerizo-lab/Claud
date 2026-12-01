@@ -18,27 +18,27 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
 
 (async () => {
   // Rundreise ohne PIN
-  const c1 = await W.packen(auswahl, null);
+  const c1 = await W._packenAlt(auswahl, null);
   ck('Kode beginnt mit SOLO: und ist base64url', c1.startsWith('SOLO:') && /^[A-Za-z0-9_-]+$/.test(c1.slice(5)));
   ck('Ohne PIN: keine PIN nötig', !W.brauchtPin(c1) && W.istCode(c1));
   const r1 = await W.auspacken(c1);
   ck('Rundreise Auswahl (Blatt + Fristen) unverändert', JSON.stringify(r1.blatt) === JSON.stringify(blatt) && r1.fristen.e.length === 1 && r1.name === 'Familie A');
   // Kompression wirkt
   const gross = JSON.parse(JSON.stringify(auswahl)); for (let i = 0; i < 80; i++) gross.blatt.abschnitte[0].zeilen.push({ art: 'li', k: 'Lohnabrechnungen der letzten 3 Monate', de: 'Lohnabrechnungen der letzten 3 Monate' });
-  const cg = await W.packen(gross, null);
+  const cg = await W._packenAlt(gross, null);
   ck('Kompression (deflate-raw) verkleinert deutlich', W.kannKomprimieren() && cg.length < JSON.stringify(gross).length / 3, cg.length + ' vs ' + JSON.stringify(gross).length);
   ck('Merker „komprimiert“ gesetzt', (W.unb64url(cg.slice(5))[1] & 1) === 1);
   // Mit PIN
   const pin = W.pinVorschlag();
   ck('PIN-Vorschlag: 6 Ziffern', /^\d{6}$/.test(pin) && W.pinOk(pin));
-  const c2 = await W.packen(vorgang, pin);
+  const c2 = await W._packenAlt(vorgang, pin);
   ck('Mit PIN: Kode verlangt PIN, Klartext nicht lesbar', W.brauchtPin(c2) && !Buffer.from(c2.slice(5), 'base64').toString('latin1').includes('Muster'));
   ck('Ohne PIN-Eingabe: Fehler „pin“', await art(W.auspacken(c2)) === 'pin');
   ck('Falsche PIN: Fehler „pinFalsch“', await art(W.auspacken(c2, pin === '000000' ? '111111' : '000000')) === 'pinFalsch');
   const r2 = await W.auspacken(c2, pin);
   ck('Richtige PIN: Vorgang mit Angaben zurück', r2.typ === 'vorgang' && JSON.parse(r2.daten['lotse.state']).p.name === 'Max Muster');
-  ck('Zwei Kodierungen mit gleicher PIN unterscheiden sich (zufälliges Salz und IV)', (await W.packen(vorgang, pin)) !== c2);
-  ck('Ungültige PIN beim Packen abgelehnt', await art(W.packen(vorgang, '12a')) === 'pin');
+  ck('Zwei Kodierungen mit gleicher PIN unterscheiden sich (zufälliges Salz und IV)', (await W._packenAlt(vorgang, pin)) !== c2);
+  ck('Ungültige PIN beim Packen abgelehnt', await art(W._packenAlt(vorgang, '12a')) === 'pin');
   // Manipulation mit PIN: GCM erkennt
   const bytes = W.unb64url(c2.slice(5)); bytes[bytes.length - 1] ^= 1;
   ck('Veränderter verschlüsselter Kode: wird abgelehnt', await art(W.auspacken('SOLO:' + W.b64url(bytes), pin)) === 'pinFalsch');
@@ -54,7 +54,7 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
   ck('Kompressions-Bombe (> 512 KB entpackt): „zuGross“', await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([1, 1, ...bombe])))) === 'zuGross');
   // Zu großer Inhalt beim Packen
   const riesig = { s: 1, typ: 'auswahl', blatt: JSON.parse(JSON.stringify(blatt)) }; for (let i = 0; i < 300; i++) riesig.blatt.abschnitte[0].zeilen.push({ art: 'li', k: 'x'.repeat(1900), de: null });
-  ck('Inhalt über 512 KB: „zuGross“', await art(W.packen(riesig, null)) === 'zuGross');
+  ck('Inhalt über 512 KB: „zuGross“', await art(W._packenAlt(riesig, null)) === 'zuGross');
   // QR-Grenze
   ck('QR: kleiner Kode passt (Version ≤ 25)', W.qrMatrix(c1) && W.qrMatrix(c1).version <= W.QR_MAX);
   const zufallText = require('crypto').randomBytes(1500).toString('base64url');
@@ -85,18 +85,50 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
     ['Wert zu groß', { ...vorgang, daten: { 'lotse.haken': JSON.stringify({ a: 'x'.repeat(5001) }) } }]
   ];
   for (const [n, o] of boese) ck('Bösartig abgelehnt: ' + n, await art(W.auspacken(await pack(o))) === 'schema');
-  ck('Bösartig: packen verweigert ebenfalls', await art(W.packen({ ...auswahl, x: 1 }, null)) === 'schema');
+  ck('Bösartig: packen verweigert ebenfalls', await art(W._packenAlt({ ...auswahl, x: 1 }, null)) === 'schema');
   // HTML bleibt Text (nicht verboten, nur nie als HTML angezeigt): Rundreise unverändert
   const html = JSON.parse(JSON.stringify(auswahl)); html.blatt.titel.k = '<img src=x onerror=alert(1)>';
-  ck('HTML-Zeichen bleiben reiner Text (Anzeige nur mit textContent)', (await W.auspacken(await W.packen(html, null))).blatt.titel.k === '<img src=x onerror=alert(1)>');
+  ck('HTML-Zeichen bleiben reiner Text (Anzeige nur mit textContent)', (await W.auspacken(await W._packenAlt(html, null))).blatt.titel.k === '<img src=x onerror=alert(1)>');
   // Echte gespeicherte Formen (Pflege-Einschätzung, einfache Version, Pfändungsschutz) werden von der strengen Prüfung angenommen
   const echt = { s: 1, typ: 'vorgang', name: 'A', daten: {
     'lotse.pflegecheck': JSON.stringify({ antworten: { v: 2, alterJahre: '70', alterMonate: '', vor: { 1: true, 2: false, 4: true, 5: true }, stufen: { '1.1': 2, '4.1': 3, '5.16': 1 }, m5: { '5.1': { tag: 2 }, '5.12': { taeglich: true } }, m5Hilfe: { '5.1': true }, m5Wahl: { '5.1': 2 }, inkontinenz: { harn: true, stuhl: false }, ink: 1, sonde: null, k4K: false, pos: 14 }, schaetzung: { pg: 2, punkte: 31.25, datum: '2026-11-21' } }),
     'lotse.einfach': JSON.stringify({ es: { schritt: 4, geb: '1960', wohnen: 'miete', miete: '500', gdb: '50', mz: { G: true }, schon: { wg: true }, plz: '90542' }, an: true }),
     'lotse.pfaendung': JSON.stringify({ art: 'konto', schritt: 3, netto: 1500.5, pers: 2, kg: 1, kiz: '' }),
     'lotse.state': JSON.stringify({ s: { adults: 2, kids: 1, miete: '650', uvgWechsel: false, bezug: { wg: true } }, p: { name: 'Max' }, e: true, big: false, sf: { pos: 'uebersicht', ja: ['kinder'] } }) } };
-  ck('Echte gespeicherte Formen werden angenommen (Rundreise mit PIN)', JSON.stringify((await W.auspacken(await W.packen(echt, pin), pin)).daten) === JSON.stringify(echt.daten));
+  ck('Echte gespeicherte Formen werden angenommen (Rundreise mit PIN)', JSON.stringify((await W.auspacken(await W._packenAlt(echt, pin), pin)).daten) === JSON.stringify(echt.daten));
   ck('Gleiche PBKDF2-Werte wie Vorgangs-PIN (600 000)', W.ITER === 600000);
+
+  // ----- Weitergabe-Code (Dezember 2026): Verschlüsselung Pflicht, zufälliger Code mit 60 Bit -----
+  const codes = Array.from({ length: 2000 }, () => W.codeVorschlag());
+  ck('[weitergabe-code] Code: Form XXXX-XXXX-XXXX aus 32 gut unterscheidbaren Zeichen (ohne 0, O, 1, I)', codes.every((c) => /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/.test(c)), codes.slice(0, 3));
+  ck('Code: mindestens 60 Bit (12 Zeichen × 5 Bit)', W.CODE_ZEICHEN.length === 32 && new Set(W.CODE_ZEICHEN).size === 32 && W.CODE_LAENGE * Math.log2(W.CODE_ZEICHEN.length) >= 60);
+  const zaehl = {}; codes.join('').replace(/-/g, '').split('').forEach((z) => { zaehl[z] = (zaehl[z] || 0) + 1; });
+  const erw = codes.length * 12 / 32, chi = Object.values(zaehl).reduce((a, v) => a + (v - erw) ** 2 / erw, 0);
+  ck('Code: Zeichen gleichverteilt (Chi-Quadrat, 31 Freiheitsgrade, < 70)', Object.keys(zaehl).length === 32 && chi < 70, chi.toFixed(1));
+  ck('Code: keine Wiederholung in 2000 Vorschlägen', new Set(codes).size === codes.length);
+  const code = codes[0];
+  ck('Code-Eingabe: Kleinschreibung, Leerzeichen, ohne Striche, I/1 statt L', W.codeNorm(code.toLowerCase()) === code.replace(/-/g, '') && W.codeNorm(' ' + code.replace(/-/g, ' ') + ' ') === code.replace(/-/g, '') && W.codeNorm('LLLL-2222-3333'.replace(/L/g, 'i')) === 'LLLL22223333' && W.codeNorm('1111-2222-3333') === 'LLLL22223333');
+  ck('Code-Eingabe: falsche Länge oder fremde Zeichen ungültig', W.codeNorm('ABCD-EFGH-JKL') === null && W.codeNorm('ABCD-EFGH-JKLMN') === null && W.codeNorm('ABCD-EFGH-JK0M') === null && W.codeNorm('ABCD-EFGH-JKOM') === null && W.codeNorm(null) === null);
+  ck('Packen ohne Code (oder mit alter Ziffern-PIN) abgelehnt: Verschlüsselung ist Pflicht', await art(W.packen(vorgang, null)) === 'pin' && await art(W.packen(vorgang, '123456')) === 'pin' && await art(W.packen(vorgang)) === 'pin');
+  const cc = await W.packen(vorgang, code);
+  const kopfB = W.unb64url(cc.slice(5));
+  ck('Neuer Kode: verschlüsselt mit Code-Merker (2 und 4), Art „code“', (kopfB[1] & 6) === 6 && W.geheimArt(cc) === 'code' && W.brauchtPin(cc));
+  ck('Neuer Kode: kein Klartext', !Buffer.from(cc.slice(5), 'base64').toString('latin1').includes('Muster'));
+  ck('Neuer Kode: ohne Code „pin“, falscher Code „pinFalsch“, ungültige Eingabe „pinFalsch“', await art(W.auspacken(cc)) === 'pin' && await art(W.auspacken(cc, W.codeVorschlag())) === 'pinFalsch' && await art(W.auspacken(cc, '123456')) === 'pinFalsch');
+  const rc = await W.auspacken(cc, code.toLowerCase().replace(/-/g, ' '));
+  ck('Krypto-Rundreise mit Code (auch klein geschrieben, mit Leerzeichen)', rc.typ === 'vorgang' && JSON.parse(rc.daten['lotse.state']).p.name === 'Max Muster');
+  const cd = W.datei(cc);
+  ck('Datei mit Code: wieder lesbar', (await W.auspacken(W.ausDatei(cd), code)).name === 'Haushalt B');
+  const by2 = W.unb64url(cc.slice(5)); by2[1] = by2[1] & ~4;
+  ck('Code-Merker entfernt (als alte PIN-Datei ausgegeben): wird erkannt', await art(W.auspacken('SOLO:' + W.b64url(by2), code.replace(/-/g, ''))) === 'pinFalsch');
+  ck('Merker 4 ohne Verschlüsselung (2): ungültig', await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([1, 4, 123, 125])))) === 'format' && await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([1, 5, 123, 125])))) === 'format');
+  ck('Probe-Kode (Größe vor dem QR-Code) ist nur die unverschlüsselte Probe', W.geheimArt(await W.packenProbe(auswahl)) === null);
+  // Alte Dateien (erstellt mit SoLo bis 1.10, test/daten/weitergabe-alt-*.solo) öffnen weiter
+  const fsx = require('fs'), px = require('path');
+  const altOhne = fsx.readFileSync(px.join(__dirname, 'daten', 'weitergabe-alt-ohne-pin.solo'), 'utf8'), altPin = fsx.readFileSync(px.join(__dirname, 'daten', 'weitergabe-alt-pin-482915.solo'), 'utf8');
+  ck('Alte Datei ohne PIN: öffnet ohne Abfrage', W.geheimArt(W.ausDatei(altOhne)) === null && (await W.auspacken(W.ausDatei(altOhne))).name === 'Alte Datei');
+  ck('Alte Datei mit PIN: Abfrage „pin“ (Ziffern), richtige PIN öffnet', W.geheimArt(W.ausDatei(altPin)) === 'pin' && JSON.parse((await W.auspacken(W.ausDatei(altPin), '482915')).daten['lotse.state']).p.name === 'Max Muster');
+  ck('Alte Datei mit PIN: falsche PIN „pinFalsch“', await art(W.auspacken(W.ausDatei(altPin), '000000')) === 'pinFalsch');
   console.log(fails ? fails + ' Fehler' : '[weitergabe] alle Prüfungen bestanden');
   process.exit(fails ? 1 : 0);
 })();

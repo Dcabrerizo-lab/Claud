@@ -126,7 +126,7 @@ const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte butto
     anlegen(u, 'Klient C'); await warte(20); anlegen(u, 'Klient D'); await warte(20);
     const bis = async (f) => { for (let i = 0; i < 200; i++) { if (f()) return true; await warte(25); } return false; };
     const blatt = (name) => ({ s: 1, typ: 'auswahl', name, blatt: { l: 'de', rtl: false, zwei: false, titel: { art: 'h', k: 'Blatt von ' + name }, kopf: { art: 'p', k: 'k' }, abschnitte: [{ teil: 'hilfen', h: { art: 'h', k: 'Hilfen ' + name }, zeilen: [{ art: 'p', k: 'Geheimzeile ' + name }] }] } });
-    const ohnePin = await W.packen(blatt('Fremd Eins'), null), mitPin = await W.packen(blatt('Fremd Zwei'), '482915');
+    const ohnePin = await W._packenAlt(blatt('Fremd Eins'), null), mitPin = await W._packenAlt(blatt('Fremd Zwei'), '482915');
     ordner(u);
     // (a) Vorschau einer Datei ohne PIN offen, dann Wechsel
     W.importStart(ohnePin);

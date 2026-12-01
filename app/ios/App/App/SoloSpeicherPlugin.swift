@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import UIKit
+import Security
 
 private enum SpeicherFehler: Error { case ort, pruefen, gesperrt }
 
@@ -256,6 +257,66 @@ public class SoloSchutzPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             SoloSchutzPlugin.aktiv = an
             call.resolve()
+        }
+    }
+}
+
+/// Geräteschlüssel für die verschlüsselte Ablage aller Angaben (src/geraet.js, Benchmark Sicherheit Dezember 2026).
+/// JavaScript: Capacitor.Plugins.SoloSchluessel.holen() → { schluessel: base64 (32 Byte), neu: true|false }.
+/// Ein zufälliger 256-Bit-Schlüssel (SecRandomCopyBytes) im Schlüsselbund, Klasse kSecAttrAccessibleWhenUnlockedThisDeviceOnly:
+/// nur lesbar, solange das Gerät entsperrt ist, nie in iCloud-Schlüsselbund oder in Sicherungen für andere Geräte.
+/// Gerät gesperrt oder Schlüsselbund nicht erreichbar (errSecInteractionNotAllowed u. a.): reject. JavaScript liest und schreibt dann nichts
+/// und versucht es erneut (src/vorgaenge.js lesefehler); es wird nie ein neuer Schlüssel über einen noch vorhandenen gelegt.
+@objc(SoloSchluesselPlugin)
+public class SoloSchluesselPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "SoloSchluesselPlugin"
+    public let jsName = "SoloSchluessel"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "holen", returnType: CAPPluginReturnPromise)
+    ]
+    private static let dienst = "de.sozialleistungslotse.geraet"
+    private static let konto = "aes-v1"
+    private let warteschlange = DispatchQueue(label: "de.sozialleistungslotse.schluessel")
+
+    private static func basis() -> [String: Any] {
+        return [kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: dienst,
+                kSecAttrAccount as String: konto]
+    }
+
+    private static func lesen() -> (OSStatus, Data?) {
+        var q = basis()
+        q[kSecReturnData as String] = true
+        q[kSecMatchLimit as String] = kSecMatchLimitOne
+        var erg: AnyObject?
+        let st = SecItemCopyMatching(q as CFDictionary, &erg)
+        return (st, erg as? Data)
+    }
+
+    @objc func holen(_ call: CAPPluginCall) {
+        warteschlange.async {
+            let (st, daten) = SoloSchluesselPlugin.lesen()
+            if st == errSecSuccess, let d = daten, d.count == 32 {
+                call.resolve(["schluessel": d.base64EncodedString(), "neu": false]); return
+            }
+            if st != errSecItemNotFound && st != errSecSuccess {
+                call.reject("Schlüsselbund gerade nicht lesbar (\(st))"); return
+            }
+            if st == errSecSuccess { SecItemDelete(SoloSchluesselPlugin.basis() as CFDictionary) } // falsche Länge: unbrauchbar, neu anlegen
+            var roh = Data(count: 32)
+            let ok = roh.withUnsafeMutableBytes { SecRandomCopyBytes(kSecRandomDefault, 32, $0.baseAddress!) }
+            if ok != errSecSuccess { call.reject("Zufall nicht verfügbar"); return }
+            var neu = SoloSchluesselPlugin.basis()
+            neu[kSecValueData as String] = roh
+            neu[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+            let add = SecItemAdd(neu as CFDictionary, nil)
+            if add == errSecDuplicateItem { // gleichzeitig angelegt: den vorhandenen nehmen
+                let (st2, d2) = SoloSchluesselPlugin.lesen()
+                if st2 == errSecSuccess, let d = d2, d.count == 32 { call.resolve(["schluessel": d.base64EncodedString(), "neu": false]); return }
+                call.reject("Schlüsselbund gerade nicht lesbar"); return
+            }
+            if add != errSecSuccess { call.reject("Schlüssel nicht gespeichert (\(add))"); return }
+            call.resolve(["schluessel": roh.base64EncodedString(), "neu": true])
         }
     }
 }
