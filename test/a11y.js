@@ -8,7 +8,8 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
   const b = await chromium.launch();
   const out = [];
   for (const schema of ['light', 'dark']) {
-    const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', colorScheme: schema })).newPage(); await p.addInitScript(SF_ALLES);
+    // bypassCSP: axe-core wird als Skript eingefügt; die Inhaltssicherheitsrichtlinie der Seite (CSP) prüft test/app-test.js
+    const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', colorScheme: schema, bypassCSP: true })).newPage(); await p.addInitScript(SF_ALLES);
     await p.goto('file://' + file);
     const pruefe = async (name) => {
       await p.addScriptTag({ path: axePfad });
