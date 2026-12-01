@@ -134,6 +134,10 @@ for (let i = 0; i < N; i++) {
       const p0 = ev({ ...e, einkommen: liste }), p1 = ev({ ...e, einkommen: hoeher });
         for (const id of ['ggeld', 'wohngeld', 'kiz']) {
         if (unten(p0[id]) || unten(p1[id])) continue;
+        // Eintrag mit 0 €: Die Erhöhung wirkt wie ein neuer Eintrag. Beim Wohngeld hängt der pauschale Abzug nach § 16 WoGG an den Beiträgen
+        // der Person und gilt für ihr ganzes Einkommen (WoGVwV Nr. 16.11-16.13): Lohn neben Rente kann den Abzug von 10 % auf bis zu 30 %
+        // heben, die obere Grenze „möglich“ steigt zulässig (Sonntagslauf mit voller Zufallsperiode, 01.12.2026: Lohn 0 -> 150 € neben Rente 694 €).
+        if (id === 'wohngeld' && liste[i].b === 0) continue;
         if (id !== 'kiz' && RANG[p1[id].level] > RANG[p0[id].level] && p0[id].level !== 'na') melde('Paar-Liste: mehr Einkommen, bessere Einstufung: ' + id, liste, [p0[id].level, p1[id].level]);
         if (betrag(p0[id]) !== null && betrag(p1[id]) !== null && betrag(p1[id]) > betrag(p0[id]) + 10) melde('Paar-Liste: mehr Einkommen, mehr Geld: ' + id, liste, [betrag(p0[id]), betrag(p1[id])]);
       }
