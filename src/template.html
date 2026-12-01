@@ -574,6 +574,27 @@
   .fri-merken { display: grid; gap: 6px; margin-top: 8px; }
   .fri-merken p { margin: 0; }
   .fri-merken .msg:empty, #friMsg:empty { display: none; }
+  .fri-push-frage { display: grid; gap: 6px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .fri-push-frage p { margin: 0; } .fri-push-q { font-weight: 700; } .fri-push-frage .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  #friPushMsg:empty, #antMsg:empty { display: none; }
+  /* Meine Anträge (src/antraege.js): Karte je Leistung mit Fortschritt in 4 Schritten (der letzte nur bei Bedarf, gestrichelt) */
+  #antListe { display: grid; gap: 12px; max-width: 60ch; }
+  .ant-intro { margin: 0; }
+  .ant-e { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; background: var(--surface); }
+  .ant-e p, .ant-e h3 { margin: 0; } .ant-titel { font-size: 1.05em; overflow-wrap: anywhere; }
+  .ant-schritte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .ant-schritte li { display: grid; justify-items: center; gap: 2px; text-align: center; font-size: .82em; color: var(--muted); overflow-wrap: anywhere; position: relative; }
+  .ant-punkt { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-weight: 700; color: var(--muted); }
+  .ant-schritte li.fertig .ant-punkt { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .ant-schritte li.jetzt { color: var(--ink); font-weight: 700; } .ant-schritte li.jetzt .ant-punkt { border-color: var(--accent); color: var(--accent); }
+  .ant-schritte li.kann .ant-punkt { border-style: dashed; }
+  .ant-stand { font-weight: 600; } .ant-ut { display: grid; gap: 6px; } .ant-ut-det p, .ant-brief p { margin: 6px 0 0; }
+  .ant-ut-det > summary, .ant-brief > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+  .ant-brief-text { width: 100%; box-sizing: border-box; margin-top: 6px; font-family: inherit; }
+  .ant-e .btns { display: flex; flex-wrap: wrap; gap: 8px; } .ant-e .btns .ant-weg { margin-inline-start: auto; }
+  .ant-form { display: grid; gap: 8px; max-width: 30em; } .ant-form fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .ant-form legend { font-weight: 700; margin-bottom: 4px; } .ant-wahl { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .ant-form .field[hidden] { display: none; }
   .fri-e .btns .fri-weg { margin-inline-start: auto; } .fri-wort-t { display: block; margin-top: 2px; }
   .btn.klein { min-height: 44px; padding: 6px 12px; font-size: .95em; }
   .hb-liste { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
@@ -1270,6 +1291,7 @@
   .app[data-ansicht="ordner"] #or-fristen .zeile-sym { background: var(--c-briefe); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-ergebnis .zeile-sym { background: var(--c-leistungen); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-mappe .zeile-sym { background: var(--c-formular); } /* gruppe ordner */
+  .app[data-ansicht="ordner"] #or-antraege .zeile-sym { background: var(--c-formular); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-haushalt .zeile-sym { background: var(--c-familienkasse); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-ausziehen .zeile-sym { background: var(--c-ausziehen); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-pflege .zeile-sym { background: var(--c-pflege); } /* gruppe ordner */
@@ -2057,6 +2079,13 @@
         <p class="msg" id="friMsg" role="status"></p>
         <div id="friListe"></div>
       </div>
+      <!-- Meine Anträge (src/antraege.js): Unterseite von „Mein Ordner“, Stand je Leistung der Antragsmappe (nicht in SoLo Pflege) -->
+      <div id="ordnerAntraege" class="unterseite" data-seite="antraege" hidden>
+        <!--ZURUECK cls=us-zurueck-->
+        <h2 class="ans-h" id="antH" data-t="ant.ordner"></h2>
+        <p class="msg" id="antMsg" role="status"></p>
+        <div id="antListe"></div>
+      </div>
     </section>
 
     <!-- Einstellungen: kurze Liste von Zeilen; jede öffnet eine Unterseite mit „← Zurück“ -->
@@ -2093,6 +2122,10 @@
         <h2 class="ans-h" data-t="set.erinnern.h"></h2>
         <div class="set-gruppe" id="friSet">
           <p><button type="button" class="schalter" id="friHinweisBtn" role="switch" aria-checked="true" aria-describedby="friHinweisT"><span class="schalter-t"><span data-t="fri.set.label"></span><span class="schalter-unter" id="friHinweisT" data-t="fri.set.t"></span></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
+          <!-- Erinnerung auf dem Handy (src/fristen.js, nur App): lokale Mitteilungen, freiwillig; im Browser nur der Hinweis -->
+          <p><button type="button" class="schalter" id="friPushBtn" role="switch" aria-checked="false" aria-describedby="friPushT" hidden><span class="schalter-t"><span data-t="fri.push.label"></span><span class="schalter-unter" id="friPushT" data-t="fri.push.t"></span></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
+          <p class="small muted" id="friPushWeb" data-t="fri.push.web"></p>
+          <p class="msg" id="friPushMsg" role="status"></p>
         </div>
       </div>
       <div class="unterseite" id="es-sicher" data-seite="sicher" hidden>
@@ -2375,6 +2408,7 @@ Behoerden.init(/*BEHOERDENDATA*/null);
 /*HAUSHALT*/
 /*AUSZIEHEN*/
 /*FRISTEN*/
+/*ANTRAEGE*/
 /*SCHULDEN*/
 /*GELD*/
 /*SCHRITTE*/

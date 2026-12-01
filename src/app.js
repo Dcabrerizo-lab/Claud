@@ -728,6 +728,7 @@
     if (window.PruefpaketEinfach) window.PruefpaketEinfach.setze(lang === 'de' && einfachSprache, $('v-briefe')); // „Brief prüfen“ in Einfacher Sprache (src/lang/einfach/brief/brief.json)
     if (window.Haushalt && Haushalt.sprache) Haushalt.sprache(); // Haushaltsplan (src/haushalt.js) in der neuen Sprache zeichnen
     if (window.FristenOrdner) FristenOrdner.sprache(); // Fristen in „Mein Ordner“ (src/fristen.js)
+    if (window.Antraege) Antraege.sprache(); // „Meine Anträge“ (src/antraege.js)
     if (window.Ausziehen && Ausziehen.sprache) Ausziehen.sprache(); // „Ich ziehe aus“ (src/ausziehen.js) in der neuen Sprache zeichnen
     if (window.Schulden && Schulden.sprache) Schulden.sprache(); // Schulden-Liste (src/schulden.js)
     if (window.Klient) Klient.sprache(); // „Für Klient zusammenstellen“ (src/klient.js)
@@ -833,8 +834,8 @@
 
   // Was „Alle Angaben löschen“ löscht. Neue Teile hier ergänzen: Sprachschlüssel clear.teil.*
   // Ist ein gespeicherter Vorgang geöffnet, nennt der Text ihn: gelöscht wird nur in diesem Vorgang, andere bleiben.
-  var LOESCH_TEILE = ['clear.teil.form', 'clear.teil.person'].concat(window.Haushalt ? ['clear.teil.haushalt'] : [], window.Ausziehen ? ['az.h'] : [], window.FristenOrdner ? ['fri.karte'] : [], window.Schulden && !VAR_PFLEGE ? ['sl.ordner'] : [], ['clear.teil.mehr']);
-  function loeschWas() { return t('l.einsWas', { teile: LOESCH_TEILE.map(function (k) { return k === 'az.h' || k === 'sl.ordner' ? '„' + t(k) + '“' : t(k); }).join(', ') }); }
+  var LOESCH_TEILE = ['clear.teil.form', 'clear.teil.person'].concat(window.Haushalt ? ['clear.teil.haushalt'] : [], window.Ausziehen ? ['az.h'] : [], window.FristenOrdner ? ['fri.karte'] : [], window.Antraege ? ['ant.ordner'] : [], window.Schulden && !VAR_PFLEGE ? ['sl.ordner'] : [], ['clear.teil.mehr']);
+  function loeschWas() { return t('l.einsWas', { teile: LOESCH_TEILE.map(function (k) { return k === 'az.h' || k === 'sl.ordner' || k === 'ant.ordner' ? '„' + t(k) + '“' : t(k); }).join(', ') }); }
   function loeschEinsTitel(v) { return v && v.name ? t('l.eins', { name: v.name }) : t('l.einsOhne'); }
   // Einen Vorgang ganz löschen (Name und alle Angaben in Vorgaenge.DATEN); der letzte wird durch einen leeren ersetzt
   // Danach etwa 10 Sekunden „Rückgängig“ (holt das Abbild aller Vorgänge zurück; neue Eingaben beenden das Angebot)
@@ -2973,7 +2974,7 @@
   }
 
   // Einstellungen: alle gespeicherten Angaben der App löschen (Store-Schlüssel) und die Anzeige auf den Anfangszustand setzen
-  var STORE_SCHLUESSEL = ['lotse.state', 'lotse.einfach', 'lotse.einfachSprache', 'lotse.beratung', 'lotse.haken', 'lotse.pflegecheck', 'lotse.lang', 'lotse.ack', 'lotse.fristen', 'lotse.fristTag', 'lotse.fristHinweis', 'lotse.checkWeg', 'lotse.deNetz'];
+  var STORE_SCHLUESSEL = ['lotse.state', 'lotse.einfach', 'lotse.einfachSprache', 'lotse.beratung', 'lotse.haken', 'lotse.pflegecheck', 'lotse.lang', 'lotse.ack', 'lotse.fristen', 'lotse.fristTag', 'lotse.fristHinweis', 'lotse.fristPush', 'lotse.fristPushTage', 'lotse.checkWeg', 'lotse.deNetz'];
   state = blankState();
   $('sampleNotice').hidden = true; // Beispiel-Hinweis nur, wenn ein Beispiel geladen ist
   bind();
@@ -3894,6 +3895,7 @@
     if (window.Haushalt && Haushalt.neuLaden) Haushalt.neuLaden(); // jeder Vorgang hat seinen eigenen Haushaltsplan
     if (window.Ausziehen && Ausziehen.neuLaden) Ausziehen.neuLaden(); // und eigene Haken und Notizen bei „Ich ziehe aus“
     if (window.FristenOrdner) FristenOrdner.neuLaden(); // und eigene Fristen
+    if (window.Antraege) Antraege.neuLaden(); // und einen eigenen Stand der Anträge
     if (window.Schulden && Schulden.neuLaden) Schulden.neuLaden(); // und eine eigene Schulden-Liste
     if (window.Geld) Geld.neuLaden(); // und eigene Haken unter „Schuldnerberatung“ (Bis zum Termin, Beratungsmappe)
     vgRender();
@@ -4287,7 +4289,7 @@
     $('stSicher').textContent = t(pin ? 'vg.pin.an' : 'set.sicher.t') + ' · ' + t('set.sicher.loeschen');
     $('stFach').textContent = t('set.beratung.label') + ': ' + t(beratung ? 'set.an' : 'set.aus');
     $('stAbout').textContent = t('set.version', { v: APPVERSION });
-    var fb = $('friHinweisBtn'); if ($('stErinnern') && fb) $('stErinnern').textContent = t(fb.getAttribute('aria-checked') === 'true' ? 'set.an' : 'set.aus');
+    var fb = $('friHinweisBtn'), fp = $('friPushBtn'); if ($('stErinnern') && fb) $('stErinnern').textContent = t(fb.getAttribute('aria-checked') === 'true' ? 'set.an' : 'set.aus') + (fp && !fp.hidden && fp.getAttribute('aria-checked') === 'true' ? ' · ' + t('fri.push.label') : '');
   }
   // Mein Ordner: geöffneter Vorgang oben, darunter nur Bereiche mit eigenem Inhalt (Kurzstatus, Sprung); die Vorgänge darunter füllt vgRender
   function ordnerRender() {
@@ -4302,7 +4304,10 @@
     // „Als Nächstes“ ganz oben: die nächste offene Frist (src/fristen.js) als auffällige weiße Karte; Tippen öffnet die Fristen-Unterseite.
     // Ohne offene Frist kein Kasten. Bei mehreren Vorgängen steht dabei, zu welchem Vorgang die Frist gehört.
     var fo = null; if (window.FristenOrdner) { try { fo = FristenOrdner.stand(); } catch (e) {} FristenOrdner.render(); }
-    var nx = $('ordnerNaechst'); nx.innerHTML = ''; nx.hidden = !fo;
+    if (window.Antraege) Antraege.render();
+    // Ohne offene Frist: nächster Schritt eines Antrags (src/antraege.js: lange keine Antwort, sonst noch abschicken), Tippen öffnet „Meine Anträge“
+    var an = null; if (!fo && window.Antraege) { try { an = Antraege.naechstes(); } catch (e) {} }
+    var nx = $('ordnerNaechst'); nx.innerHTML = ''; nx.hidden = !fo && !an;
     var vgListe = tresor && tresor.bereit() ? tresor.liste() : [], vgMehr = vgListe.length > 1, vgAkt = vgMehr ? tresor.aktiv() : null;
     if (fo) {
       var nb = vgEl('button', 'or-naechst' + (fo.vorbei ? ' vorbei' : fo.bald ? ' bald' : '')); nb.type = 'button'; nb.id = 'or-fristen';
@@ -4315,6 +4320,15 @@
       nb.appendChild(nt); nb.appendChild(vgEl('span', 'zeile-pfeil', '›')).setAttribute('aria-hidden', 'true');
       nb.addEventListener('click', function () { usZeigen('ordner', 'fristen', true); });
       nx.appendChild(nb);
+    } else if (an) {
+      var ab = vgEl('button', 'or-naechst' + (an.warn ? ' bald' : '')); ab.type = 'button'; ab.id = 'or-ant-naechst';
+      var at = vgEl('span', 'or-naechst-txt');
+      at.appendChild(vgEl('span', 'or-naechst-k', t('or.naechst')));
+      at.appendChild(vgEl('b', 'or-naechst-titel', an.titel));
+      if (an.datum) at.appendChild(vgEl('span', 'or-naechst-d', an.datum));
+      ab.appendChild(at); ab.appendChild(vgEl('span', 'zeile-pfeil', '›')).setAttribute('aria-hidden', 'true');
+      ab.addEventListener('click', function () { usZeigen('ordner', 'antraege', true); });
+      nx.appendChild(ab);
     }
     var erg = started && edited && lastOut ? lastOut.results : null;
     if (erg) {
@@ -4322,7 +4336,9 @@
       var st = [n.ja ? t('c.ja', { n: n.ja }) : '', n.vielleicht ? t('c.vielleicht', { n: n.vielleicht }) : ''].filter(Boolean).join(' · ') || t('c.none');
       zeile('ergebnis', t('ordner.ergebnis'), st, '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>', function () { oeffneVon('leistungen', false); var e = $('ergebnis'); if (e) { e.scrollIntoView({ block: 'start' }); e.focus({ preventScroll: true }); } });
       var gew = erg.filter(function (r) { return picked[r.id]; }).length;
-      if (gew) zeile('mappe', t('ordner.mappe'), t('ordner.mappe.n', { n: gew }), '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13h6"/>', function () { oeffneVon('leistungen', false); $('mappeMake').click(); var hm = $('h-mappe'); if (hm) { hm.setAttribute('tabindex', '-1'); hm.focus({ preventScroll: true }); } });
+      var ast = null; if (window.Antraege) { try { ast = Antraege.stand(); } catch (e) {} }
+      if (ast) zeile('antraege', t('ant.ordner'), ast.text, '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 14l3 3 5-6"/>', function () { usZeigen('ordner', 'antraege', true); });
+      else if (gew && !window.Antraege) zeile('mappe', t('ordner.mappe'), t('ordner.mappe.n', { n: gew }), '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13h6"/>', function () { oeffneVon('leistungen', false); $('mappeMake').click(); var hm = $('h-mappe'); if (hm) { hm.setAttribute('tabindex', '-1'); hm.focus({ preventScroll: true }); } });
     }
     if (window.Haushalt && Haushalt.rest) {
       var hr = null; try { hr = Haushalt.rest(); } catch (e) {}
@@ -4352,7 +4368,7 @@
     var ih = $('orInhaltH');
     if (ih) { ih.textContent = vgAkt && vgAkt.name ? t('or.inhalt.vg', { name: vgAkt.name }) : t('or.inhalt.h'); ih.hidden = !ul.children.length && !vgAkt; }
     // Klarer Einstieg (UX-Audit B, Update-Liste): ganz ohne Inhalte ein kurzer Satz und „Frist eintragen“ als Hauptknopf; sonst als Nebenknopf
-    var ein = $('ordnerEinstieg'), leer = !ul.children.length && !fo;
+    var ein = $('ordnerEinstieg'), leer = !ul.children.length && !fo && !an;
     if (!ein) { ein = vgEl('div', 'ordner-einstieg'); ein.id = 'ordnerEinstieg'; ul.insertAdjacentElement('afterend', ein); }
     ein.innerHTML = '';
     if (leer) ein.appendChild(vgEl('p', 'muted', t('or.leer')));
@@ -4998,11 +5014,29 @@
       t: tL, lang: function () { return lang; }, datum: function (d) { return Fmt.datum(d, lang); }, roh: StoreRoh, neu: ordnerRender,
       alle: function () {
         if (!tresor || !tresor.bereit()) return [];
-        return tresor.ueberall('lotse.fristliste').map(function (v) { return { id: v.id, name: v.name, aktiv: v.aktiv, fristliste: v.wert }; });
+        var zu = {}; tresor.liste().forEach(function (v) { if (v.gesperrt && !v.offen) zu[v.id] = true; }); // gesperrt und zu: Erinnerungen aus dem Merker (src/fristen.js)
+        return tresor.ueberall('lotse.fristliste').map(function (v) { return { id: v.id, name: v.name, aktiv: v.aktiv, fristliste: v.wert, zu: !!zu[v.id] }; });
       },
+      mitteilung: function () { return NATIVE ? plug('LocalNotifications') : null; }, // Erinnerung auf dem Handy (nur App, freiwillig)
       ablauf: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a && a.ablauf ? new Date(a.ablauf) : null; },
       oeffneVorgang: vgOeffnen,
       zeigeListe: function () { herkunft = {}; zeigeAnsicht('ordner', false); usZeigen('ordner', 'fristen', true); }
+    });
+  }
+  // „Meine Anträge“ (src/antraege.js, nicht in SoLo Pflege): Stand je Leistung der Antragsmappe, je Vorgang (lotse.antraege in Vorgaenge.DATEN)
+  if (window.Antraege) {
+    Antraege.speicherOrt({ laden: function (cb) { Store.get('lotse.antraege', cb); }, schreiben: function (text, cb) { cb(Store.set('lotse.antraege', text) === false ? new Error('nicht gespeichert') : null); } });
+    Antraege.init({
+      t: tL, datum: function (d) { return Fmt.datum(d, lang); }, neu: ordnerRender,
+      gewaehlt: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return picked[r.id]; }).map(function (r) { return r.id; }) : []; },
+      altAbgeschickt: function () { return !!haken['mappe|abschicken']; }, // Stand vor „Meine Anträge“: Haken „Abschicken“ der Mappe
+      mappeBegonnen: function () { return Object.keys(haken).some(function (k) { return k.indexOf('|') > 0; }); },
+      name: function (id) { return (Rules.NAMES[id] || id) + (lang === 'de' ? '' : ' (' + t('n.' + id) + ')'); },
+      nameDe: function (id) { return Rules.NAMES[id] || id; },
+      empfaenger: function (id) { return ANTRAG[id] ? empfZeilen(id) : []; },
+      absender: absender,
+      textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
+      mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); }
     });
   }
   // Schulden-Liste (src/schulden.js): je Vorgang (lotse.schulden in Vorgaenge.DATEN), mit PIN verschlüsselt, kopiert und gelöscht.

@@ -100,5 +100,21 @@
   "fri.art.wid.offen": "Widerspruch, Einspruch ou Klage (opposition ou recours)",
   "fri.art.wid.wg": "Widerspruch ou Klage contre la décision ({stelle})",
   "fri.wid.offen": "Le recours porte un nom différent selon l’organisme : le plus souvent Widerspruch, pour les allocations familiales (Kindergeld) Einspruch, et parfois seul le recours au tribunal (Klage) est possible. Ce qui vaut pour toi est indiqué dans la Rechtsbehelfsbelehrung à la fin de la lettre. Ton courrier doit y être arrivé au plus tard ce jour-là.",
-  "fri.wid.wg": "Aide au logement (Wohngeld) : dans certains Länder, il n’y a pas de Widerspruch. Seul le recours (Klage) devant le Verwaltungsgericht est alors possible, avec le même délai. Ce qui vaut pour toi est indiqué dans la Rechtsbehelfsbelehrung à la fin de la décision."
+  "fri.wid.wg": "Aide au logement (Wohngeld) : dans certains Länder, il n’y a pas de Widerspruch. Seul le recours (Klage) devant le Verwaltungsgericht est alors possible, avec le même délai. Ce qui vaut pour toi est indiqué dans la Rechtsbehelfsbelehrung à la fin de la décision.",
+  "fri.push.label": "Rappel sur le téléphone",
+  "fri.push.t": "Même quand SoLo est fermé : 7 et 2 jours avant un délai et le dernier jour, à 9 h du matin. La notification indique seulement la date, pas le contenu.",
+  "fri.push.web": "Les rappels sur le téléphone n'existent que dans l'application. Dans le navigateur, SoLo rappelle à l'ouverture.",
+  "fri.push.frage": "Rappeler aussi quand SoLo est fermé ?",
+  "fri.push.frage.t": "Une notification 7 et 2 jours avant et le dernier jour. Désactivable à tout moment dans les réglages.",
+  "fri.push.ja": "Oui, rappeler",
+  "fri.push.nein": "Non, merci",
+  "fri.push.an": "Le rappel sur le téléphone est activé.",
+  "fri.push.verweigert": "Les notifications ne sont pas autorisées pour SoLo. Cela peut être modifié dans les réglages du téléphone.",
+  "fri.push.titel": "SoLo : délai",
+  "fri.push.in": "Un délai se termine dans {n} jours ({datum}).",
+  "fri.push.inMehr": "{m} délais se terminent dans {n} jours ({datum}).",
+  "fri.push.heute": "Un délai se termine aujourd'hui.",
+  "fri.push.heuteMehr": "{m} délais se terminent aujourd'hui.",
+  "fri.push.mehr": "Plus de détails dans SoLo sous « Mon dossier ».",
+  "fri.push.kanal": "Délais"
 }
