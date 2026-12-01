@@ -148,11 +148,24 @@ function freibetragAzubi(b, mitKind, mini) {
   const stufen = [[520, 1000, 0.3], [1000, mitKind ? 1500 : 1200, 0.1]];
   return Math.min(b, Math.min(b, mini) + stufen.reduce((s, [von, bis, q]) => s + Math.max(0, Math.min(b, bis) - von) * q, 0));
 }
+// Netto je Person: Die Eingabe nennt nur das Netto des Haushalts. Lohn der einen und Rente/ALG/Krankengeld/Elterngeld der anderen Person:
+// die Leistung mit ihrem Betrag (ausgezahlt bzw. Rente knapp zu hoch = vorsichtig), der Lohn mit dem Rest; sonst anteilig nach Brutto.
+function nettoJe(h) {
+  const s = h.p.reduce((a, x) => a + x.brutto, 0);
+  const anteilig = h.p.map((x) => (s > 0 ? h.netto * x.brutto / s : h.netto / h.p.length));
+  if (h.p.length !== 2) return anteilig;
+  const l = h.p.findIndex((x) => x.art === 'lohn' && x.brutto > 0), o = 1 - l;
+  if (l < 0 || ['rente', 'alg', 'kg', 'eg'].indexOf(h.p[o].art) < 0 || !(h.p[o].brutto > 0)) return anteilig;
+  const r = [0, 0]; r[o] = Math.min(h.p[o].brutto, h.netto); r[l] = h.netto - r[o];
+  return r;
+}
 function elternEinkommenSGB2(h, azubi, egHoch) {
   let abzug = 0;
   const az = azubi != null ? azubi : h.azubi === 'ja';
+  const nj = nettoJe(h);
   h.p.forEach((x, i) => {
-    if (x.art === 'lohn') abzug += i === 0 && az ? freibetragAzubi(x.brutto, h.kinder > 0, h.mini) : freibetragArbeit(x.brutto, h.kinder > 0);
+    // Freibetrag für Arbeit höchstens das Netto aus diesem Lohn (FW BA §§ 11-11b SGB II Rz. 11.155: kein Übertrag auf anderes Einkommen)
+    if (x.art === 'lohn') abzug += Math.min(nj[i], i === 0 && az ? freibetragAzubi(x.brutto, h.kinder > 0, h.mini) : freibetragArbeit(x.brutto, h.kinder > 0));
     else if (x.art !== 'ohne' && x.brutto > 0) abzug += 30; // Versicherungspauschale
     if (x.art === 'eg') abzug += egHoch ? elterngeldFrei(h.e, x.brutto).hi : elterngeldFrei(h.e, x.brutto).lo; // § 10 Abs. 5 BEEG
   });
@@ -374,25 +387,20 @@ function wohngeld(h) {
 // Einkommen allein den Bedarf nicht übersteigt.
 function minderungElternKiZ(h, bedarf, egHoch) {
   const gesamt = elternEinkommenSGB2(h, undefined, egHoch);
-  const s = h.p.reduce((a, x) => a + x.brutto, 0);
+  const nj = nettoJe(h);
   let anders = 0;
-  h.p.forEach((x) => {
-    const n = s > 0 ? h.netto * x.brutto / s : h.netto / h.p.length;
+  h.p.forEach((x, i) => {
+    const n = nj[i];
     if (['rente', 'alg', 'kg', 'eg'].indexOf(x.art) >= 0) anders += n - 30 * (x.brutto > 0 ? 1 : 0) - (x.art === 'eg' ? elterngeldFrei(h.e, x.brutto)[egHoch ? 'hi' : 'lo'] : 0);
   });
   anders = Math.min(gesamt, Math.max(0, anders));
   if (anders <= bedarf) return 0.45 * Math.max(0, gesamt - bedarf);
   return (anders - bedarf) + 0.45 * (gesamt - anders);
 }
-// Nur Rente, Alter unbekannt oder ab 60: vielleicht eine Altersrente vor der Regelaltersgrenze (§ 7 Abs. 4 SGB II schließt dann SGB II aus;
+// Rente (auch neben Lohn), Alter unbekannt oder ab 60: vielleicht eine Altersrente vor der Regelaltersgrenze (§ 7 Abs. 4 SGB II schließt dann SGB II aus;
 // eine vorgezogene Altersrente gibt es frühestens mit 60 bis 63, § 36-38, § 236-237a SGB VI)
 function renteAb60(h) {
   if (!h.p.some((x) => x.art === 'rente' && x.brutto > 0)) return false;
-  return h.jahre ? h.jahre >= 60 : (h.gruppe === '' || h.gruppe === '50+');
-}
-function nurRenteAb60(h) {
-  const mit = h.p.filter((x) => x.brutto > 0);
-  if (!mit.length || mit.some((x) => x.art !== 'rente')) return false;
   return h.jahre ? h.jahre >= 60 : (h.gruppe === '' || h.gruppe === '50+');
 }
 // Der Elternteil selbst voll erwerbsgemindert: weniger als 3 Stunden, Werkstattlohn, oder Werkstatt-Haken ohne Angabe „Kind mit Behinderung“
@@ -430,7 +438,7 @@ function kinderzuschlag(h, ohneKindPruefung) {
       const alterBekannt = !!h.e.kidsAlter || h.u6 === h.kinder;
       if (h.k14 === 0 && alterBekannt) return { level: 'nein' }; // alle Kinder unter 14
       hoechstensMoeglich = true;
-    } else if (h.erwachsene === 1 && (h.grenz || nurRenteAb60(h))) hoechstensMoeglich = true;
+    } else if (h.erwachsene === 1 && (h.grenz || renteAb60(h))) hoechstensMoeglich = true; // auch neben Lohn (§ 7 Abs. 4 Satz 1 SGB II, seit 01.12.2026)
     else if (h.erwachsene === 2 && !Array.isArray(h.e.einkommen) && h.p[0].art === 'rente' && h.p[1].art === 'rente' && (h.rente || em)) hoechstensMoeglich = true;
   }
   const r0 = kizBetrag(h);
@@ -916,8 +924,7 @@ function kuenftig(e) {
   else if (e.baby === 'bald' && h.erwachsene === 1 && !leer(e.egVor) && !(zahl(e.egNach) > 0) && !(Number(e.egKinder) > 1)) { // nicht bei Teilzeit/Mehrlingen (§ 10 Abs. 4 BEEG)
     art = 'eg'; betrag = runde10(elterngeld(zahl(e.egVor), Math.min(Math.max(0, e.kidsU6 | 0), Math.max(0, e.kids | 0)), { haushalt: egHaushalt(e) }).basis); }
   if (!art || !(betrag > 0)) return null;
-  const lohn1 = h.brutto - h.brutto2;
-  const netto1 = h.erwachsene === 1 ? h.netto : h.brutto > 0 ? h.netto * lohn1 / h.brutto : 0;
+  const netto1 = h.erwachsene === 1 ? h.netto : h.brutto > 0 ? nettoJe(h)[0] : 0; // Netto der ersten Person wie beim Kinderzuschlag
   return Object.assign({}, e, { art1: art, nichtArbeit: false, brutto: betrag + h.brutto2, brutto2: h.brutto2, netto: Math.max(0, h.netto - netto1) + betrag, aus1: true, _art: art, _betrag: betrag });
 }
 // Einstufung aus jetzt und künftig: gleich bleibt, sonst „möglich“

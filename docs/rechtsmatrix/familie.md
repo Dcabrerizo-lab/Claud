@@ -59,6 +59,10 @@ wenn nicht anders genannt.
 | AE, Kind 19 in Ausbildung, 900 € Vergütung | KiZ etwa 215 € (603 € + 114 € frei) | DA-KiZ C.2.2.1 |
 | Baby ist da, kein Kind gezählt | Kindergeld „wahrscheinlich“, Baby zählt als Kind unter 6 | §§ 62, 63 EStG |
 | Volljähriges Kind mit Behinderung (vor 25), sonst keine Kinder | Kindergeld-Karte verweist auf Karte „erwachsene Kinder mit Behinderung“ | § 32 Abs. 4 Satz 1 Nr. 3 EStG |
+| AE 63 Jahre, Lohn und Rente (auch Minijob neben Rente), Kind 8 (vr-01, vr-02) | KiZ „möglich“ mit Hinweis vorgezogene Altersrente (wie Hilfe zum Lebensunterhalt) | § 7 Abs. 4 Satz 1 SGB II; DA-KiZ D.2 Abs. 1 Satz 5 |
+| AE 45 Jahre, Lohn und Rente (vr-03) / 63 Jahre nur Lohn (vr-04) | kein Hinweis auf Altersrente | §§ 36 ff. SGB VI (Altersrente frühestens ab 60/63) |
+| Azubi unter 25, Lohn 437 € brutto / 328 € netto, daneben Rente (test-paar-einkommen.js) | Freibetrag für Arbeit höchstens 328 € (Netto aus Arbeit), kein Übertrag auf Rente | FW BA §§ 11-11b Rz. 11.153, 11.155 (Stand 24.10.2024) |
+| Zwillinge, Elterngeld 500 €, Art unbekannt | sicher ElterngeldPlus (Basis mindestens 600 €): SGB-Freibetrag 150 €, Wohngeld 300 € | §§ 2 Abs. 4, 2a Abs. 4, 4a Abs. 2, 10 BEEG |
 
 ## 3. Zu beobachten (noch nicht geltend, nicht eingebaut)
 
