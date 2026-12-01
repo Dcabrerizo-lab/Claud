@@ -20,14 +20,14 @@ const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><
   }
 });
 const w = dom.window, d = w.document;
-const block = d.getElementById('solo-behoerden-pvog');
-check('[beh-pvog-app] Datenblock vorhanden, komprimiert (deflate-base64), kleiner als 500 KB', !!block && block.getAttribute('data-kodierung') === 'deflate-base64' && block.textContent.length < 500 * 1024 && /^[A-Za-z0-9+/=]+$/.test(block.textContent));
-check('[beh-pvog-app] Beim Start nicht entpackt (Block noch im Dokument nach dem Start)', !!d.getElementById('solo-behoerden-pvog'));
+const block = d.getElementById('solo-daten-behoerden');
+check('[beh-pvog-app] Datenblock vorhanden, gepackt ["deflate-raw", Länge, Base64], kleiner als 500 KB', !!block && block.textContent.length < 500 * 1024 && (() => { const j = JSON.parse(block.textContent); return j[0] === 'deflate-raw' && j[1] > 500000 && /^[A-Za-z0-9+/=]+$/.test(j[2]); })());
+check('[beh-pvog-app] Beim Start nicht entpackt (Block noch im Dokument nach dem Start)', !!d.getElementById('solo-daten-behoerden'));
 check('[beh-pvog-app] Bundesweit verfügbar', w.eval('Behoerden.bundesweit()') === true);
 const ratingen = w.eval("JSON.stringify(Behoerden.fuer('wohngeld', '051580028028'))");
 const erwartet = (() => { const K = PV.k['05158']; const v = (K.g && K.g['0028028'] && K.g['0028028'].wohngeld !== undefined) ? K.g['0028028'].wohngeld : K.d.wohngeld; return PV.o[v]; })();
 check('[beh-pvog-app] Entpackte Daten stimmen mit der Quelle überein (Ratingen, Wohngeld)', JSON.parse(ratingen).name === erwartet[0] && JSON.parse(ratingen).anschrift.join('|') === erwartet[1].join('|'), ratingen);
-check('[beh-pvog-app] Nach dem ersten Bedarf: Block aufgeräumt', !d.getElementById('solo-behoerden-pvog'));
+check('[beh-pvog-app] Nach dem ersten Bedarf: Block aufgeräumt', !d.getElementById('solo-daten-behoerden'));
 check('[beh-pvog-app] PLZ -> Gemeinde in der App (40878 Ratingen)', w.eval("Behoerden.gemeinde('40878', 'Ratingen', '05158')") === '051580028028');
 // Karte Wohngeld mit PLZ 40878: Stelle der Stadt Ratingen
 w.__solo.set({ adults: 1, kids: 2, kidsU6: 1, kids14: 0, young: 0, bezug: {}, plz: '40878', bundesland: 'NW', miete: 900, ek1Art: 'lohn', ek1Brutto: 1600 });

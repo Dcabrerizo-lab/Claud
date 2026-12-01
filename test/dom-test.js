@@ -404,9 +404,8 @@ setTimeout(async () => {
   // beim Start geparster Teil (ohne Datenblöcke) < 3 MB (gemessen 2,8 MB; davon PLZ-Daten, Behörden, Deutsch, Programm).
   check('Dateigröße unter 8 MB (Bytes, alle Sprachen offline in der Datei)', Buffer.byteLength(html, 'utf8') < 8 * 1024 * 1024, (Buffer.byteLength(html, 'utf8') / 1024).toFixed(0) + ' KB');
   const sprachBloecke = html.match(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g) || [];
-  // Zuständige Stellen bundesweit (src/behoerden.js): komprimierter Datenblock, erst bei Bedarf entpackt – zählt nicht zum Start
-  const pvogBlock = (html.match(/<script type="text\/plain" id="solo-behoerden-pvog" data-kodierung="deflate-base64">[A-Za-z0-9+/=]*<\/script>\n/) || [''])[0];
-  const startTeil = sprachBloecke.concat(pvogBlock ? [pvogBlock] : []).reduce((a, b) => a.replace(b, ''), html);
+  // Zuständige Stellen bundesweit (src/behoerden.js): gepackter Datenblock solo-daten-behoerden, erst bei Bedarf entpackt – zählt nicht zum Start
+  const startTeil = sprachBloecke.reduce((a, b) => a.replace(b, ''), html).replace(/<script type="application\/json" id="solo-daten-[^"]+">[^<]*<\/script>\n/g, '');
   check('[sprachladen] Beim Start geparster Teil unter 3 MB (Fremdsprachen erst beim Wechsel)', Buffer.byteLength(startTeil, 'utf8') < 3 * 1024 * 1024, (Buffer.byteLength(startTeil, 'utf8') / 1024).toFixed(0) + ' KB');
   check('[sprachladen] 12 Fremdsprachen als Datenblöcke, Deutsch nicht', sprachBloecke.length === 12 && !/id="solo-sprache-de"/.test(html));
   check('[sprachladen] Datenblöcke ohne „<“ im Inhalt (kein vorzeitiges </script>)', sprachBloecke.every((b) => b.replace(/^<script[^>]*>/, '').replace(/<\/script>\n$/, '').indexOf('<') < 0));

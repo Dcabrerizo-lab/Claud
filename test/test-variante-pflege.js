@@ -24,7 +24,7 @@ check('Pflege: alle Texte sv.* vorhanden (src/lang/sen-ui/de.json)', svFehlt.len
 check('Pflege: Variante im Code gesetzt', /var VARIANTE = "pflege";/.test(gebaut.html));
 check('Pflege: ohne „Ich ziehe aus“ und Haushaltsplan (Startgröße)', !/var Ausziehen = /.test(gebaut.html) && !/var Haushalt = /.test(gebaut.html));
 // Datenblöcke (Sprachen, zuständige Stellen bundesweit) werden erst bei Bedarf geparst
-const start = Buffer.byteLength(gebaut.html.replace(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g, '').replace(/<script type="text\/plain" id="solo-behoerden-pvog"[^>]*>[^<]*<\/script>\n/, ''), 'utf8');
+const start = Buffer.byteLength(gebaut.html.replace(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g, '').replace(/<script type="application\/json" id="solo-daten-[^"]+">[^<]*<\/script>\n/g, ''), 'utf8');
 check('Pflege: beim Start geparster Teil unter 3 MB', start < 3 * 1024 * 1024, (start / 1024).toFixed(0) + ' KB');
 
 function app(store) {

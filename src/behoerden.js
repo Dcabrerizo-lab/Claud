@@ -60,9 +60,9 @@ const Behoerden = (function () {
   // Ergebnis: { name, abt, anschrift: [Zeilen] | null, web, quelle, stand } oder null (keine Angabe, unbekannter Ort oder nicht Bayern)
   // Stelle aus dem Portalverbund: ars 12-stellig (Gemeinde) oder 5-stellig (Kreis, nur wenn im Kreis einheitlich)
   var PV_ID = { arbeit: 'eingl' }; // Budget für Arbeit: Träger der Eingliederungshilfe (§ 61 SGB IX)
-  // Daten erst bei Bedarf: In der App-Datei liegen sie als JSON-Datenblock (id solo-behoerden-pvog, scripts/build.js), der beim Start
+  // Daten erst bei Bedarf: In der Web-Datei liegen sie als gepackter Datenblock (id solo-daten-behoerden, scripts/build.js), der beim Start
   // nicht geparst wird. In Node (Tests) kommen sie direkt als D.pvog.
-  var PV_BLOCK = 'solo-behoerden-pvog';
+  var PV_BLOCK = 'solo-daten-behoerden';
   // App (Android/iOS): eigene Datei im Paket, angekündigt per <meta name="solo-behoerden-pvog">; einmalig synchron aus dem Paket gelesen
   // (lokal, ohne Netz; die Abfrage der Stelle ist synchron).
   function pvBlock() { return typeof document !== 'undefined' && document.getElementById ? document.getElementById(PV_BLOCK) : null; }
@@ -72,7 +72,7 @@ const Behoerden = (function () {
     if (!url || !/^daten\/[a-z-]+\.json$/.test(url) || typeof XMLHttpRequest === 'undefined') return null;
     try { var x = new XMLHttpRequest(); x.open('GET', url, false); x.send(null); return x.status === 200 || x.status === 0 ? JSON.parse(x.responseText) : null; } catch (e) { return null; }
   }
-  // Web-Datei: Datenblock deflate-komprimiert und Base64-kodiert (data-kodierung="deflate-base64"), spart rund 70 % der Dateigröße.
+  // Web-Datei: Datenblock solo-daten-behoerden deflate-komprimiert und Base64-kodiert, spart rund 70 % der Dateigröße.
   // Kleines Entpacken nach RFC 1951 (synchron, ohne Bibliothek; Huffman-Dekodierung wie zlib „puff“).
   var LB = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
   var LE = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
@@ -135,9 +135,14 @@ const Behoerden = (function () {
     for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
     return u;
   }
+  // Block: ["deflate-raw", Länge, Base64] (wie die gepackten Sprachblöcke) oder unkomprimiertes JSON
   function ausBlock(el) {
-    if (el.getAttribute && el.getAttribute('data-kodierung') === 'deflate-base64') return JSON.parse(new TextDecoder('utf-8').decode(inflate(ausBase64(el.textContent))));
-    return JSON.parse(el.textContent);
+    var j = JSON.parse(el.textContent);
+    if (!Array.isArray(j)) return j;
+    if (j[0] !== 'deflate-raw' || typeof j[2] !== 'string') return null;
+    var roh = inflate(ausBase64(j[2]));
+    if (roh.length !== j[1]) throw new Error('Länge');
+    return JSON.parse(new TextDecoder('utf-8').decode(roh));
   }
   function pvDaten() {
     if (!D) return null;

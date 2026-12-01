@@ -158,9 +158,11 @@ function behoerdenData() {
 function behoerdenPvogBlock() {
   const pv = jsonData('behoerden-pvog.json');
   if (pv === 'null') return '';
-  // deflate (Stufe 9) + Base64: etwa 0,35 statt 1,1 MB in der Datei; src/behoerden.js entpackt beim ersten Bedarf (synchron)
-  const b64 = require('zlib').deflateRawSync(Buffer.from(pv, 'utf8'), { level: 9 }).toString('base64');
-  return '<script type="text/plain" id="solo-behoerden-pvog" data-kodierung="deflate-base64">' + b64 + '</script>\n';
+  // deflate (Stufe 9) + Base64 im Format der gepackten Sprachblöcke ["deflate-raw", Länge, Base64]: etwa 0,35 statt 1,1 MB in der Datei;
+  // src/behoerden.js entpackt beim ersten Bedarf (synchron)
+  const roh = Buffer.from(pv, 'utf8');
+  const inhalt = JSON.stringify(['deflate-raw', roh.length, require('zlib').deflateRawSync(roh, { level: 9 }).toString('base64')]);
+  return '<script type="application/json" id="solo-daten-behoerden">' + inhalt + '</script>\n';
 }
 // App (opts.native): eigene Datei daten/behoerden-pvog.json im Paket (scripts/build-app.js), Hinweis per <meta>; src/behoerden.js lädt sie
 // beim ersten Bedarf aus dem Paket (ohne Netz). So zählt sie nicht zum Start (keine Inline-Datenblöcke unter der CSP der App).
@@ -352,7 +354,7 @@ function build() {
   // Safari (WebKit) die Umlaute falsch; ohne Viewport ist die Seite auf dem Handy winzig. Die App setzt ihren Kopf selbst (build-app.js).
   const doc = '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + WEB_CSP + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n<link rel="icon" href="data:,">\n</head>\n<body>\n' + html + '\n</body>\n</html>\n';
   fs.writeFileSync(path.join(DIST, vari.datei), doc);
-  const startTeil = html.replace(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g, '').replace(/<script type="text\/plain" id="solo-behoerden-pvog"[^>]*>[^<]*<\/script>\n/, '');
+  const startTeil = html.replace(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g, '').replace(/<script type="application\/json" id="solo-daten-[^"]+">[^<]*<\/script>\n/g, '');
   console.log('Web-Build (' + vari.name + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 
