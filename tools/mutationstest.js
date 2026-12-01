@@ -157,7 +157,7 @@ const ORIG = {};
 M.forEach((m) => { ORIG[DATEI(m)] = ORIG[DATEI(m)] || fs.readFileSync(path.join(ROOT, DATEI(m)), 'utf8'); });
 // Reihenfolge: billige Tests zuerst, teure (strict, einfach-gleich, raster, eigenschaften) zuletzt. Die Reihenfolge ändert
 // das Ergebnis nicht (entdeckt = irgendein Test rot), nur die Laufzeit.
-const TESTS = ['test.js', 'test-netto.js', 'test-beh.js', 'test-faelle.js', 'test-pruefliste.js', 'test-grenzen.js', 'test-formulare.js', 'test-amtlich.js', 'test-amtlich-wohngeld.js', 'test-ba-beispiele.js', 'test-musterbescheide.js', 'test-musterbescheide-2.js', 'test-paar-einkommen.js', 'test-strict.js', 'test-einfach-gleich.js 3000', 'test-raster.js ' + (process.env.MUT_RASTER || 8000), 'test-eigenschaften.js ' + (process.env.MUT_EIGEN || 3000)];
+const TESTS = ['test.js', 'test-netto.js', 'test-beh.js', 'test-faelle.js', 'test-pruefliste.js', 'test-grenzen.js', 'test-formulare.js', 'test-amtlich.js', 'test-amtlich-wohngeld.js', 'test-ba-beispiele.js', 'test-musterbescheide.js', 'test-musterbescheide-2.js', 'test-paar-einkommen.js', 'test-rechtsmatrix-familie.js', 'test-rechtsmatrix-grusi.js', 'test-rechtsmatrix-pflege.js', 'test-strict.js', 'test-einfach-gleich.js 3000', 'test-raster.js ' + (process.env.MUT_RASTER || 8000), 'test-eigenschaften.js ' + (process.env.MUT_EIGEN || 3000)];
 // Killer-Test zuerst: tools/mutation-killer.json merkt je Fehler den Test, der ihn zuletzt fand. Der läuft zuerst; findet er
 // den Fehler nicht mehr, laufen alle übrigen Tests wie bisher. Ergebnis je Fehler (entdeckt/nicht entdeckt) bleibt gleich.
 // Neu schreiben: MUT_KILLER_SCHREIBEN=1 (ergänzt tools/mutation-killer.json), MUT_KILLER_AUS=<datei> (nur die eigenen, z. B. Artefakt in CI).

@@ -6568,5 +6568,179 @@
    }
   },
   "quelle": "§ 10 Abs. 5 Satz 1 BEEG nennt das AsylbLG ausdrücklich (buzer.de/10_BEEG.htm, Abruf 26.11.2026); Fable-Nachprüfung Nr. 5"
+ },
+ {
+  "id": "vr-01",
+  "beschreibung": "Alleinerziehend, 63 Jahre, Lohn 1.600 € und Rente 700 € (Liste), Kind 8: Rente kann vorgezogene Altersrente sein – auch neben Lohn kein Kinderzuschlag, wenn kein Kind ab 15 da ist: nur „möglich“ mit Hinweis vorn",
+  "h": {
+   "adults": 1,
+   "kids": 1,
+   "kidsU6": 0,
+   "kids14": 0,
+   "young": 0,
+   "kidsAlter": true,
+   "miete": 700,
+   "mietstufe": "3",
+   "vermoegen": 0,
+   "heute": 2026.9,
+   "bundesland": "BY",
+   "bezug": {},
+   "gebJahr": 1963,
+   "einkommen": [
+    {
+     "p": 1,
+     "art": "lohn",
+     "b": 1600,
+     "n": 1200
+    },
+    {
+     "p": 1,
+     "art": "rente",
+     "b": 700,
+     "n": 620
+    }
+   ]
+  },
+  "erwartet": {
+   "kiz": {
+    "status": "vielleicht",
+    "texteEnthalten": [
+     "kiz.vorgezogen"
+    ]
+   },
+   "ggeld": {
+    "status": "vielleicht",
+    "texteEnthalten": [
+     "ggeld.vorgezogen"
+    ]
+   },
+   "hlu": {
+    "status": "vielleicht"
+   }
+  },
+  "quelle": "§ 7 Abs. 4 Satz 1 SGB II (https://www.gesetze-im-internet.de/sgb_2/__7.html), § 6a Abs. 1 Nr. 3 BKGG (https://www.gesetze-im-internet.de/bkgg_1996/__6a.html), DA-KiZ Stand 20.02.2026 D.2 Abs. 1 Satz 5 (https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf), Abruf 01.12.2026",
+  "quelleTest": "Benchmark rechnen 01.12.2026 (Kinderzuschlag wie Hilfe zum Lebensunterhalt: altersrenteMoeglich)"
+ },
+ {
+  "id": "vr-02",
+  "beschreibung": "wie vr-01 mit Minijob 603 € neben Rente 1.100 €: Hinweis auf vorgezogene Altersrente",
+  "h": {
+   "adults": 1,
+   "kids": 1,
+   "kidsU6": 0,
+   "kids14": 0,
+   "young": 0,
+   "kidsAlter": true,
+   "miete": 700,
+   "mietstufe": "3",
+   "vermoegen": 0,
+   "heute": 2026.9,
+   "bundesland": "BY",
+   "bezug": {},
+   "gebJahr": 1963,
+   "einkommen": [
+    {
+     "p": 1,
+     "art": "lohn",
+     "b": 603,
+     "n": 603
+    },
+    {
+     "p": 1,
+     "art": "rente",
+     "b": 1100,
+     "n": 980
+    }
+   ]
+  },
+  "erwartet": {
+   "kiz": {
+    "status": "vielleicht",
+    "texteEnthalten": [
+     "kiz.vorgezogen"
+    ]
+   }
+  },
+  "quelle": "§ 7 Abs. 4 Satz 1 SGB II (https://www.gesetze-im-internet.de/sgb_2/__7.html), § 6a Abs. 1 Nr. 3 BKGG (https://www.gesetze-im-internet.de/bkgg_1996/__6a.html), DA-KiZ Stand 20.02.2026 D.2 Abs. 1 Satz 5 (https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf), Abruf 01.12.2026",
+  "quelleTest": "Benchmark rechnen 01.12.2026"
+ },
+ {
+  "id": "vr-03",
+  "beschreibung": "wie vr-01, aber 45 Jahre: Altersrente vor 60 nicht möglich (Witwen-/Erwerbsminderungsrente), normale Rechnung ohne Hinweis",
+  "h": {
+   "adults": 1,
+   "kids": 1,
+   "kidsU6": 0,
+   "kids14": 0,
+   "young": 0,
+   "kidsAlter": true,
+   "miete": 700,
+   "mietstufe": "3",
+   "vermoegen": 0,
+   "heute": 2026.9,
+   "bundesland": "BY",
+   "bezug": {},
+   "gebJahr": 1981,
+   "einkommen": [
+    {
+     "p": 1,
+     "art": "lohn",
+     "b": 1600,
+     "n": 1200
+    },
+    {
+     "p": 1,
+     "art": "rente",
+     "b": 700,
+     "n": 620
+    }
+   ]
+  },
+  "erwartet": {
+   "kiz": {
+    "status": "ja",
+    "texteNicht": [
+     "kiz.vorgezogen"
+    ]
+   }
+  },
+  "quelle": "§ 36 ff. SGB VI (früheste Altersrente ab 60 bzw. 63; https://www.gesetze-im-internet.de/sgb_6/__36.html), Abruf 01.12.2026",
+  "quelleTest": "Benchmark rechnen 01.12.2026"
+ },
+ {
+  "id": "vr-04",
+  "beschreibung": "63 Jahre, nur Lohn: kein Hinweis auf Altersrente",
+  "h": {
+   "adults": 1,
+   "kids": 1,
+   "kidsU6": 0,
+   "kids14": 0,
+   "young": 0,
+   "kidsAlter": true,
+   "miete": 700,
+   "mietstufe": "3",
+   "vermoegen": 0,
+   "heute": 2026.9,
+   "bundesland": "BY",
+   "bezug": {},
+   "gebJahr": 1963,
+   "einkommen": [
+    {
+     "p": 1,
+     "art": "lohn",
+     "b": 1600,
+     "n": 1200
+    }
+   ]
+  },
+  "erwartet": {
+   "kiz": {
+    "texteNicht": [
+     "kiz.vorgezogen"
+    ]
+   }
+  },
+  "quelle": "§ 7 Abs. 4 Satz 1 SGB II (https://www.gesetze-im-internet.de/sgb_2/__7.html), § 6a Abs. 1 Nr. 3 BKGG (https://www.gesetze-im-internet.de/bkgg_1996/__6a.html), DA-KiZ Stand 20.02.2026 D.2 Abs. 1 Satz 5 (https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf), Abruf 01.12.2026",
+  "quelleTest": "Benchmark rechnen 01.12.2026"
  }
 ]
