@@ -110,6 +110,8 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'suche', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Sicherheitsnetz für Übersetzungen (src/denetz.js): Texte src/lang/denetz/<Sprache>.json, Schlüssel „dn.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'denetz', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Zuständige Stellen bundesweit (src/behoerden.js, Portalverbund): src/lang/behoerden/<Sprache>.json, Schlüssel „beh.*“
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'behoerden', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
   return all;
@@ -150,6 +152,20 @@ function behoerdenData() {
   const de = jsonData('behoerden-deutschland.json');
   if (de !== 'null') o.de = JSON.parse(de);
   return JSON.stringify(o);
+}
+// Bundesweit je Gemeinde aus dem Portalverbund (content/behoerden-pvog.json, tools/build-behoerden-pvog.js): als JSON-Datenblock
+// (wird beim Start nicht geparst; src/behoerden.js liest ihn beim ersten Bedarf). Base64 enthält kein „<“.
+function behoerdenPvogBlock() {
+  const pv = jsonData('behoerden-pvog.json');
+  if (pv === 'null') return '';
+  // deflate (Stufe 9) + Base64: etwa 0,35 statt 1,1 MB in der Datei; src/behoerden.js entpackt beim ersten Bedarf (synchron)
+  const b64 = require('zlib').deflateRawSync(Buffer.from(pv, 'utf8'), { level: 9 }).toString('base64');
+  return '<script type="text/plain" id="solo-behoerden-pvog" data-kodierung="deflate-base64">' + b64 + '</script>\n';
+}
+// App (opts.native): eigene Datei daten/behoerden-pvog.json im Paket (scripts/build-app.js), Hinweis per <meta>; src/behoerden.js lädt sie
+// beim ersten Bedarf aus dem Paket (ohne Netz). So zählt sie nicht zum Start (keine Inline-Datenblöcke unter der CSP der App).
+function behoerdenPvogMeta() {
+  return fs.existsSync(path.join(ROOT, 'content', 'behoerden-pvog.json')) ? '<meta name="solo-behoerden-pvog" content="daten/behoerden-pvog.json">\n' : '';
 }
 function jsonData(name) {
   const f = path.join(ROOT, 'content', name);
@@ -284,7 +300,7 @@ function render(opts = {}) {
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
   const html = vorlage
-    .replace('<script>\n/*I18N*/\n', () => sprachTeile.bloecke + '<script>\n/*I18N*/\n') // Datenblöcke vor den Skripten: beim Start schon im DOM
+    .replace('<script>\n/*I18N*/\n', () => sprachTeile.bloecke + (opts.plz === false ? '' : opts.native ? behoerdenPvogMeta() : behoerdenPvogBlock()) + '<script>\n/*I18N*/\n') // Datenblöcke vor den Skripten: beim Start schon im DOM
     .replace('/*RULES*/\n', () => parts.rules)
     .replace('/*I18N*/\n', () => parts.i18n)
     .replace('/*FMT*/\n', () => parts.fmt)
@@ -312,7 +328,8 @@ function render(opts = {}) {
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|SCHULDEN|GELD|NAVIGATION|SCHRITTE|KLIENT|SUCHE|DENETZ|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
-  return { html: ohneKommentare(html), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, variante: vari };
+  const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
+  return { html: ohneKommentare(html), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, variante: vari };
 }
 
 // Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9). Erlaubt genau das, was die Seite braucht:
@@ -335,7 +352,7 @@ function build() {
   // Safari (WebKit) die Umlaute falsch; ohne Viewport ist die Seite auf dem Handy winzig. Die App setzt ihren Kopf selbst (build-app.js).
   const doc = '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + WEB_CSP + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n<link rel="icon" href="data:,">\n</head>\n<body>\n' + html + '\n</body>\n</html>\n';
   fs.writeFileSync(path.join(DIST, vari.datei), doc);
-  const startTeil = html.replace(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g, '');
+  const startTeil = html.replace(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g, '').replace(/<script type="text\/plain" id="solo-behoerden-pvog"[^>]*>[^<]*<\/script>\n/, '');
   console.log('Web-Build (' + vari.name + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 

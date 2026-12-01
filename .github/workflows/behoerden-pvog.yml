@@ -1,0 +1,53 @@
+# Zuständige Stellen bundesweit aus dem amtlichen Portalverbund (PVOG) neu abrufen und als Pull Request einreichen.
+# Monatlich (am 3. um 03:17 UTC) und von Hand. Abruf höflich (höchstens 6 Anfragen gleichzeitig, ehrliche Kennung), dauert etwa 1 Stunde.
+# Ablauf: tools/pvog-abruf.py -> tools/build-behoerden-pvog.js -> Behörden-Tests -> PR mit Bericht (content/quellen/pvog/bericht.md).
+# Der PR wird nicht automatisch gemergt: Änderungen an Anschriften erst ansehen (docs/PRUEFLISTE.md, Zeile beh-pvog).
+name: Behörden bundesweit (PVOG)
+
+on:
+  schedule:
+    - cron: '17 3 3 * *'
+  workflow_dispatch:
+  # Auf Arbeitszweigen (workflow_dispatch geht erst auf main): Änderung an der Auftragsdatei startet den Lauf
+  push:
+    branches-ignore: ['main']
+    paths: ['tools/pvog-auftrag.txt']
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: behoerden-pvog
+  cancel-in-progress: false
+
+jobs:
+  abrufen:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Portalverbund abrufen
+        run: python3 -I tools/pvog-abruf.py --parallel 6
+      - name: App-Daten erzeugen
+        run: node tools/build-behoerden-pvog.js
+      - name: Tests (Behörden, Regeln)
+        run: node test/test-behoerden.js && node test/test-behoerden-pvog.js
+      - name: Pull Request einreichen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- content/behoerden-pvog.json content/quellen/pvog; then echo "Keine Änderung"; exit 0; fi
+          zweig="claude/pvog-$(date -u +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$zweig"
+          git add content/behoerden-pvog.json content/quellen/pvog
+          git commit -m "Behörden bundesweit: Portalverbund neu abgerufen ($(date -u +%d.%m.%Y))"
+          git push origin "$zweig"
+          { echo "Automatischer Abruf aus dem Portalverbund (PVOG)."; echo; cat content/quellen/pvog/bericht.md; echo; echo "Vor dem Merge: Stichprobe nach docs/PRUEFLISTE.md (beh-pvog)."; } > /tmp/pr.md
+          gh pr create --base main --head "$zweig" --title "Behörden bundesweit: Portalverbund-Abruf $(date -u +%d.%m.%Y)" --body-file /tmp/pr.md

@@ -614,16 +614,22 @@
     var m = String(person.ort || '').match(/\b(\d{5})\b/);
     var r = Plz.lookup(ausFrage ? state.plz : (m ? m[1] : ''));
     if (!r) return null;
-    if (r.ags) return r.ags;
     var c = ausFrage ? r.candidates.filter(function (x) { return x.label + '|' + x.kreis + '|' + x.stufe === state.plzPick; })[0] : null;
+    var hits = [];
     if (!c && person.ort) {
       // Mehrere Orte unter der PLZ: Ortsname aus der Anschrift abgleichen (nur bei genau einem Treffer)
       var ort = String(person.ort).toLowerCase();
-      var hits = r.candidates.filter(function (x) { return x.ags && ort.indexOf(String(x.label).toLowerCase().split(/[,(]/)[0].trim()) >= 0; });
-      var agsHits = hits.map(function (x) { return x.ags; }).filter(function (a, i, arr) { return arr.indexOf(a) === i; });
-      if (agsHits.length === 1) return agsHits[0];
+      hits = r.candidates.filter(function (x) { return x.ags && ort.indexOf(String(x.label).toLowerCase().split(/[,(]/)[0].trim()) >= 0; });
     }
-    return c ? c.ags : null;
+    var kreis = r.ags || (c ? c.ags : null);
+    if (!kreis) {
+      var agsHits = hits.map(function (x) { return x.ags; }).filter(function (a, i, arr) { return arr.indexOf(a) === i; });
+      if (agsHits.length === 1) kreis = agsHits[0];
+    }
+    if (!kreis) return null;
+    // Bundesweit (Portalverbund): Gemeinde, wenn die Stelle im Kreis je Gemeinde verschieden ist (12-stelliger Schlüssel, src/behoerden.js)
+    var label = c ? c.label : hits.length === 1 ? hits[0].label : r.candidates.length === 1 ? r.candidates[0].label : null;
+    return Behoerden.gemeinde ? Behoerden.gemeinde(r.plz, label, kreis) || kreis : kreis;
   }
   // Zuständige Stelle als HTML für die Karte
   function zustHtml(r) {
@@ -635,7 +641,7 @@
     if (hw) return base + '<p class="small">' + esc(t(hw.key, hw.p)) + '</p>';
     if (!b) {
       // Hinweis auf die PLZ nur, solange der Wohnort fehlt und die App dort eine Anschrift nennen könnte (Bayern oder Land offen)
-      var hint = !ags && Behoerden.available() && Behoerden.brauchtKreis(r.id) && r.level !== 'nein' && (!state.bundesland || state.bundesland === 'BY');
+      var hint = !ags && Behoerden.available() && Behoerden.brauchtKreis(r.id) && r.level !== 'nein' && (!state.bundesland || state.bundesland === 'BY' || Behoerden.bundesweit());
       return base + (hint ? '<p class="small">' + esc(t('beh.plzHint')) + '</p>' : '');
     }
     var lines = [b.name + (b.abt ? ', ' + b.abt : '')].concat(b.anschrift || []);
@@ -646,7 +652,7 @@
       (b.web ? '<p><a href="' + esc(b.web) + '" target="_blank" rel="noopener">' + esc(t('beh.web')) + '</a></p>' : '') + '</div>' +
       (b.weiter ? '<p class="small">' + esc(tL('beh.wgWeiter')) + '</p>' : '') +
       (!b.anschrift ? '<p class="small">' + esc(t('beh.ohneAdr')) + '</p>'
-        : '<p class="small">' + esc(t('beh.pruefenKurz')) + '</p>' + (b.stand ? mehrHtml('<p>' + esc(t('beh.pruefen', { stand: b.stand })) + '</p>', t('beh.quelle')) : ''));
+        : '<p class="small">' + esc(t('beh.pruefenKurz')) + '</p>' + (b.stand ? mehrHtml('<p>' + esc(t(b.quelleArt === 'pvog' ? 'beh.pruefenPvog' : 'beh.pruefen', { stand: b.stand })) + '</p>', t('beh.quelle')) : ''));
   }
 
   // Aufenthalt „Asylverfahren oder Duldung“ (asyl) oder „ausreisepflichtig ohne Duldung“ (ausreise): beide wie asyl in den Regeln
@@ -1870,7 +1876,7 @@
     var offen = {}; [].slice.call($('aufAntraege').querySelectorAll('details[open]')).forEach(function (d) { var z = d.closest('[data-ant]'); if (z) offen[z.getAttribute('data-ant') + (d.classList.contains('ant-zeigen') ? '' : '|m')] = true; });
     empfHinweisDa = false;
     // Fehlt der Wohnort, kann die App keine Anschriften einsetzen (Anschriften gibt es für Bayern): Hinweis über den Anschreiben
-    var ohneOrt = Behoerden.available() && !aktAgs() && (!state.bundesland || state.bundesland === 'BY') && ids.some(function (r) { return Behoerden.brauchtKreis(r.id); });
+    var ohneOrt = Behoerden.available() && !aktAgs() && (!state.bundesland || state.bundesland === 'BY' || Behoerden.bundesweit()) && ids.some(function (r) { return Behoerden.brauchtKreis(r.id); });
     $('mappeAdrNote').hidden = !(ohneOrt && briefe.length); // bei „PLZ und Ort“: dort kann man es gleich eintragen
     $('aufAntraege').innerHTML = ids.length ? antraegeHtml(ids, briefe, ohneOrt) : '';
     $('aufUnterlagen').innerHTML = ids.length ? unterlagenHtml(ids) + '<label class="haken"><input type="checkbox" data-haken="mappe|unterlagen"' + (haken['mappe|unterlagen'] ? ' checked' : '') + '><span>' + esc(t('f.auf.erledigt')) + '</span></label>' : '';
@@ -2953,7 +2959,7 @@
     });
   }
   var lastEs = null, esAltState = null;
-  function aktAgsEs() { var r = es.plz && Plz.lookup ? Plz.lookup(es.plz) : null; return r && r.ags ? r.ags : null; }
+  function aktAgsEs() { var r = es.plz && Plz.lookup ? Plz.lookup(es.plz) : null; return r && r.ags ? (Behoerden.gemeinde && Behoerden.gemeinde(r.plz, r.candidates.length === 1 ? r.candidates[0].label : null, r.ags)) || r.ags : null; }
   function copyText(s, fertig) {
     var fallback = function () { var ok = false; try { var ta = document.createElement('textarea'); ta.value = s; document.body.appendChild(ta); ta.select(); ok = document.execCommand && document.execCommand('copy'); ta.remove(); } catch (e) {} fertig && fertig(!!ok); };
     try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(s).then(function () { fertig && fertig(true); }, fallback); return; } } catch (e) {}
