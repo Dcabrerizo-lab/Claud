@@ -3,7 +3,7 @@
   "sich.geraet.an": "Immer an: Alle Angaben liegen nur verschlüsselt auf diesem Gerät.",
   "sich.geraet.aus": "In diesem Browser nicht möglich. Mit einer PIN werden die Angaben trotzdem verschlüsselt.",
   "sich.geraet.t.app": "Alle gespeicherten Angaben sind auf diesem Gerät verschlüsselt, auch ohne PIN. Der Schlüssel liegt im geschützten Schlüsselspeicher des Handys (Android-Keystore bzw. iOS-Schlüsselbund) und verlässt das Gerät nie. Die PIN ist ein zusätzlicher Schutz.",
-  "sich.geraet.t.web": "Alle gespeicherten Angaben sind in diesem Browser verschlüsselt, auch ohne PIN. Der Schlüssel liegt im Browser und lässt sich nicht auslesen oder kopieren. Werden die Website-Daten gelöscht, sind auch die Angaben weg. Die PIN ist ein zusätzlicher Schutz.",
+  "sich.geraet.t.web": "Alle gespeicherten Angaben sind in diesem Browser verschlüsselt, auch ohne PIN. Der Schlüssel liegt im Browser; Internetseiten können ihn nicht auslesen. Wer diesen Browser benutzen kann, kann die Angaben aber öffnen: Davor schützt nur die PIN. Werden die Website-Daten gelöscht, sind auch die Angaben weg.",
   "sich.auto.h": "Alte Vorgänge automatisch löschen?",
   "sich.auto.t": "SoLo kann Vorgänge löschen, die lange nicht geändert wurden. Weniger gespeicherte Daten sind sicherer. Später änderbar unter Einstellungen → Sicherheit und Daten.",
   "sich.auto.nein": "Nein, behalten",
