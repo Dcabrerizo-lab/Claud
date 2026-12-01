@@ -81,6 +81,8 @@
   "s.alg1.tip": "Melde dich spätestens 3 Monate vor dem Ende der Arbeit arbeitsuchend. Erfährst du später davon, melde dich innerhalb von 3 Tagen. Sonst droht eine Sperrzeit (du bekommst dann eine Zeit lang kein Geld).",
   "s.krankengeld.wo": "Die Arztpraxis schickt die Krankmeldung elektronisch an die Krankenkasse. Einen Antrag brauchst du meist nicht.",
   "s.krankengeld.tip": "Achte auf Post von der Krankenkasse. Sie kann dich auffordern, eine Reha zu beantragen. Dafür hast du 10 Wochen Zeit. Lass dich vorher beraten.",
+  "s.krankengeld.tip27": "Achte auf Post von der Krankenkasse. Sie kann dich auffordern, eine Reha oder die Regelaltersrente zu beantragen. Das ist die Altersrente ab der normalen Altersgrenze. Dafür hast du nur 4 Wochen Zeit. Lass dich sofort beraten.",
+  "t.krank.ende27": "Neu seit 2027: Endet deine Arbeit, während du krank bist? Dann gibt es ab dem nächsten Tag weniger Krankengeld. Es sind dann 60 % vom Netto. Mit Kind sind es 67 %.",
   "s.srente.wo": "Bei der Deutschen Rentenversicherung. Hole zuerst Rentenauskunft und Beratung. Den Antrag stellst du etwa 3 Monate vor dem Rentenbeginn, den du willst.",
   "s.srente.tip": "Der GdB (Grad der Behinderung) muss bei Rentenbeginn mindestens 50 sein. Zur Wartezeit von 35 Jahren zählen auch Kindererziehung, Pflege und Zeiten in einer Werkstatt.",
   "s.elterngeld.wo": "Bei der Elterngeldstelle, in Bayern beim ZBFS. Du kannst online oder mit Formular beantragen.",

@@ -117,7 +117,7 @@ for (const land of ['', 'NW']) {
   const hh = { arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 2800 };
   const l = res({ ...hh, art1: 'lohn', brutto: 2800, netto: 2000 }).krankengeld, r = res({ ...hh, art1: 'rente', brutto: 1200, netto: 1200 }).krankengeld;
   ck('[krank-rente] Krankengeld mit Lohn: „wahrscheinlich“', l.level === 'ja' && !keys(l).includes('krank.rente'), l);
-  ck('[krank-rente] Krankengeld bei Rente: höchstens „möglich“, Hinweis vorn (Vollrente endet, Teilrente gekürzt)', r.level === 'vielleicht' && keys(r)[0] === 'krank.rente', r);
+  ck('[krank-rente] Krankengeld bei Rente: höchstens „möglich“, Hinweis vorn (Vollrente endet, Teilrente gekürzt)', r.level === 'vielleicht' && /^krank\.rente(27)?$/.test(keys(r)[0]), r);
 }
 
 // Einkommensart „Asylbewerberleistungen“ (nur mit Aufenthalt „asyl“)
