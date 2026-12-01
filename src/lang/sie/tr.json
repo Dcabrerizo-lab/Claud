@@ -593,5 +593,6 @@
   "z.hluWg": "Hilfe zum Lebensunterhalt ve Wohngeld aynı anda ödenmez. İkisini de kontrol ettirin ve hangi yolun size daha çok kazandırdığını sorun.",
   "t.hlu.wg": "Başkalarıyla aynı dairede yaşıyorsunuz, örneğin bir WG'de. Sozialamt ortak bir hane yönettiğinizi ve sizi desteklediklerini varsayabilir (§ 39 SGB XII). Bunun aksini kanıtlayabilirsiniz, örneğin herkesin kendi parasını ayrı yönettiğine dair bir beyanla.",
   "erg.angeben": "Şimdi girin",
-  "erg.de": "Almanca gösterin"
+  "erg.de": "Almanca gösterin",
+  "beh.pruefenPvog": "Adres, federal hükümet ve eyaletlerin resmî rehberinden alınmıştır (Portalverbund, servicesuche.bund.de, {stand}). Göndermeden önce lütfen kontrol edin; kurumlar bazen taşınır."
 }

@@ -1,0 +1,89 @@
+// Zuständige Stellen bundesweit (content/behoerden-pvog.json aus dem Portalverbund, tools/build-behoerden-pvog.js) und src/behoerden.js
+// Plausibilität: jede Gemeinde hat einen Kreis-Eintrag, jede Stelle eine vollständige Anschrift, keine Dubletten, Verweise gültig;
+// Beispiele aus mehreren Ländern; unsichere Fälle (mehrere Stellen, nur Kreis bekannt bei Abweichungen) ohne Angabe.
+'use strict';
+const path = require('path');
+const fs = require('fs');
+const Behoerden = require('../src/behoerden.js');
+const Plz = require('../src/plz.js');
+let n = 0, fails = 0;
+const check = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : x); } };
+const C = (f) => path.join(__dirname, '..', 'content', f);
+if (!fs.existsSync(C('behoerden-pvog.json'))) { console.log('behoerden-pvog.json fehlt – übersprungen'); process.exit(0); }
+
+const D = JSON.parse(fs.readFileSync(C('behoerden-bayern.json'), 'utf8'));
+D.de = JSON.parse(fs.readFileSync(C('behoerden-deutschland.json'), 'utf8'));
+const PV = JSON.parse(fs.readFileSync(C('behoerden-pvog.json'), 'utf8'));
+D.pvog = PV;
+const P = JSON.parse(fs.readFileSync(C('plz-data.json'), 'utf8'));
+const GVf = path.join(__dirname, '..', 'content', 'quellen', 'pvog', 'gemeinden.json');
+const GV = fs.existsSync(GVf) ? JSON.parse(fs.readFileSync(GVf, 'utf8')).gemeinden : null;
+check('Daten werden angenommen', Behoerden.init(D) && Plz.init(P) && Behoerden.bundesweit());
+const bd = (id, a) => Behoerden.fuer(id, a);
+const LEIST = ['wohngeld', 'gsa', 'hlu', 'uvg', 'but', 'wbs', 'ggeld', 'elterngeld', 'ausweis', 'blindengeld', 'blh', 'hzp', 'eingl', 'asylblg'];
+
+// ---------- Plausibilität des Datensatzes ----------
+check('[beh-pvog] Stand: Quelle Portalverbund, Abrufdatum, Gemeindeverzeichnis mit Stand', /Portalverbund/.test(PV.stand.quelle) && /^\d{1,2}\.\d{1,2}\.20\d\d$/.test(PV.stand.abgerufen) && /GV100AD, Stand \d\d\.\d\d\.20\d\d/.test(PV.stand.gemeinden));
+check('[beh-pvog] Alle 16 Länder vertreten, mindestens 395 Kreise', new Set(Object.keys(PV.k).map((k) => k.slice(0, 2))).size === 16 && Object.keys(PV.k).length >= 395);
+if (GV) {
+  const ohne = Object.keys(GV).filter((a) => !PV.k[a.slice(0, 5)]);
+  check('[beh-pvog] Jede Gemeinde des Gemeindeverzeichnisses hat einen Kreis-Eintrag', ohne.length === 0, ohne.slice(0, 5));
+  const fremd = [];
+  Object.entries(PV.k).forEach(([kr, e]) => Object.keys(e.g || {}).forEach((g) => { if (!GV[kr + g]) fremd.push(kr + g); }));
+  check('[beh-pvog] Abweichungen nur für bestehende Gemeinden', fremd.length === 0, fremd.slice(0, 5));
+  const pFremd = [];
+  Object.entries(PV.p).forEach(([plz, m]) => Object.values(m).forEach((v) => { if (v.length === 12 && !GV[v]) pFremd.push(plz + ':' + v); }));
+  check('[beh-pvog] PLZ-Zuordnung zeigt nur auf bestehende Gemeinden', pFremd.length === 0, pFremd.slice(0, 5));
+}
+{
+  const schlecht = PV.o.filter((e) => !(typeof e[0] === 'string' && e[0].length > 3 && Array.isArray(e[1]) && e[1].length === 2 && /\S{2,}/.test(e[1][0]) && /^\d{5} \S/.test(e[1][1]) && (e[2] === 0 || (e[2].length === 2 && /^\d{5} /.test(e[2][1]))) && (e[3] === '' || /^https?:\/\//.test(e[3]))));
+  check('[beh-pvog] Jede Stelle mit Name und vollständiger Anschrift (Straße oder Postfach, PLZ Ort)', schlecht.length === 0, schlecht.slice(0, 3));
+  const sig = PV.o.map((e) => e[0] + '|' + e[1].join('|') + '|' + (e[2] ? e[2].join('|') : '') + '|' + e[3]);
+  check('[beh-pvog] Keine doppelten Stellen', new Set(sig).size === sig.length, sig.length - new Set(sig).size);
+  check('[beh-pvog] Keine Sammelstellen ohne Ortsbezug (Hotline, Dienststellenfinder)', !PV.o.some((e) => /hotline|dienststellenfinder/i.test(e[0])));
+  const idxOk = Object.values(PV.k).every((e) => [e.d].concat(Object.values(e.g || {})).every((m) => Object.entries(m).every(([l, v]) => LEIST.includes(l) && Number.isInteger(v) && v >= -1 && v < PV.o.length)));
+  check('[beh-pvog] Alle Verweise gültig (Stelle oder -1 = unsicher), nur bekannte Leistungen', idxOk);
+  check('[beh-pvog] Jede Stelle wird genutzt', (() => { const used = new Set(); Object.values(PV.k).forEach((e) => [e.d].concat(Object.values(e.g || {})).forEach((m) => Object.values(m).forEach((v) => used.add(v)))); return PV.o.every((_, i) => used.has(i)); })());
+}
+// Größe: Download je Gerät bleibt klein (Daten roh höchstens 1,5 MB)
+check('[beh-pvog] Datensatz höchstens 1,5 MB', fs.statSync(C('behoerden-pvog.json')).size <= 1.5 * 1024 * 1024, fs.statSync(C('behoerden-pvog.json')).size);
+
+// ---------- Logik (künstliche Daten, unabhängig vom Abruf) ----------
+{
+  const T = JSON.parse(JSON.stringify(D));
+  T.pvog = { stand: { abgerufen: '1.12.2026' }, o: [['Stadt A Wohngeldstelle', ['Markt 1', '11111 A'], 0, 'https://a.example'], ['Stadt B Wohngeld', ['Postfach 2', '22222 B'], ['Ring 3', '22223 B'], '']],
+    k: { '05999': { d: { wohngeld: 0, gsa: 0, uvg: -1 }, g: { '0000002': { wohngeld: 1 } } }, '06999': { d: { gsa: 1 } } },
+    p: { '11111': { '*': '0000001' }, '22222': { 'B-Dorf': '0000002', 'A-Dorf': '0000001' } } };
+  Behoerden.init(T);
+  check('[beh-pvog-logik] Gemeinde mit eigener Stelle', Behoerden.fuer('wohngeld', '059990000002').name === 'Stadt B Wohngeld' && Behoerden.fuer('wohngeld', '059990000002').haus.join(', ') === 'Ring 3, 22223 B');
+  check('[beh-pvog-logik] Gemeinde ohne Abweichung: Kreiswert', Behoerden.fuer('wohngeld', '059990000001').name === 'Stadt A Wohngeldstelle' && Behoerden.fuer('wohngeld', '059990000001').quelleArt === 'pvog' && Behoerden.fuer('wohngeld', '059990000001').stand === '1.12.2026');
+  check('[beh-pvog-logik] Nur Kreis bekannt, Gemeinden verschieden: keine PVOG-Angabe (bisherige Kreisangabe oder nichts)', !Behoerden.fuer('wohngeld', '05999'));
+  check('[beh-pvog-logik] Nur Kreis bekannt, im Kreis einheitlich: Stelle', Behoerden.fuer('gsa', '05999').name === 'Stadt A Wohngeldstelle');
+  check('[beh-pvog-logik] Unsicher (-1, mehrere Stellen): keine Angabe', Behoerden.fuer('uvg', '059990000001') === null);
+  check('[beh-pvog-logik] Budget für Arbeit folgt der Eingliederungshilfe; fehlende Leistung: keine Angabe', Behoerden.fuer('arbeit', '069990000001') === null && Behoerden.fuer('gsa', '069990000001').name === 'Stadt B Wohngeld');
+  check('[beh-pvog-logik] PLZ -> Gemeinde: eine Gemeinde für die ganze PLZ, sonst nach Ort; unbekannter Ort: null', Behoerden.gemeinde('11111', null, '05999') === '059990000001' && Behoerden.gemeinde('22222', 'B-Dorf', '05999') === '059990000002' && Behoerden.gemeinde('22222', 'C-Dorf', '05999') === null && Behoerden.gemeinde('33333', 'X', '05999') === null);
+  check('[beh-pvog-logik] Ungültige Schlüssel: keine Angabe', Behoerden.fuer('wohngeld', '05999abc') === null && Behoerden.fuer('wohngeld', '0599900000') === null);
+  // Bayern: geprüfte Landesdaten haben Vorrang, PVOG nur für Lücken
+  T.pvog.k['09572'] = { d: { wohngeld: 1, wbs: 1 } };
+  Behoerden.init(T);
+  check('[beh-pvog-logik] Bayern: Landesdaten vor Portalverbund', /Erlangen-Höchstadt/.test(Behoerden.fuer('wohngeld', '095720121121').name));
+  T.wbsAusnahme.kreise['09572'] = ['Herzogenaurach'];
+  Behoerden.init(T);
+  check('[beh-pvog-logik] Bayern: Lücke (WBS im Landkreis mit Großer Kreisstadt) aus dem Portalverbund', Behoerden.fuer('wbs', '095720121121').name === 'Stadt B Wohngeld' && Behoerden.fuer('wbs', '095720121121').quelleArt === 'pvog');
+  check('[beh-pvog-logik] Ohne PVOG-Daten: Verhalten wie bisher', (() => { const U = JSON.parse(JSON.stringify(D)); delete U.pvog; Behoerden.init(U); return !Behoerden.bundesweit() && Behoerden.fuer('wohngeld', '05315').name === 'Stadt Köln'; })());
+  Behoerden.init(D);
+}
+
+// ---------- Beispiele aus den echten Daten (Stand des Abrufs) ----------
+const BSP = require('./behoerden-pvog-beispiele.json');
+BSP.forEach((b) => {
+  const r = bd(b.id, b.ars);
+  check('[beh-pvog-bsp] ' + b.land + ' ' + b.ort + ' ' + b.id + ': ' + (b.name || 'keine Angabe'), b.name ? r && r.name === b.name && r.anschrift.join(', ') === b.anschrift : r === null || r.quelleArt !== 'pvog', r && [r.name, r.anschrift && r.anschrift.join(', ')]);
+});
+check('[beh-pvog-bsp] Beispiele aus allen 16 Ländern', new Set(BSP.map((b) => b.ars.slice(0, 2))).size === 16);
+// PLZ -> Gemeinde über die PLZ-Liste (wie src/app.js aktAgs)
+const viaPlz = (plz, ort) => { const r = Plz.lookup(plz); const c = r && (ort ? r.candidates.find((x) => x.label === ort) : r.candidates[0]); return c ? Behoerden.gemeinde(plz, c.label, c.ags) || c.ags : null; };
+require('./behoerden-pvog-plz.json').forEach(([plz, ort, ars]) => check('[beh-pvog-plz] ' + plz + ' ' + ort + ' -> ' + ars, viaPlz(plz, ort) === ars, viaPlz(plz, ort)));
+
+console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN' : 'Behörden bundesweit: ' + n + ' Prüfungen bestanden');
+process.exit(fails ? 1 : 0);

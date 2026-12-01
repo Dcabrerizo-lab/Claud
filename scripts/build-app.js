@@ -136,6 +136,10 @@ html = html.replace(/ onsubmit="return false"/g, ' data-kein-senden');
 const rest = html.match(/<script(?![^>]*\ssrc=)[^>]*>|\son[a-z]+\s*=\s*["']/i);
 if (rest) throw new Error('App-Build: Inline-Skript oder Ereignisattribut übrig (CSP ohne unsafe-inline): ' + rest[0]);
 
+// Daten nur bei Bedarf (src/behoerden.js: zuständige Stellen bundesweit): Dateien daten/<Name>.json im App-Paket
+fs.mkdirSync(path.join(WWW, 'daten'), { recursive: true });
+Object.entries(gebaut.datenDateien || {}).forEach(([f, inhalt]) => fs.writeFileSync(path.join(WWW, 'daten', f), inhalt));
+
 // Sprachen nur bei Bedarf (src/sprachladen.js): jede Sprache außer Deutsch als eigene Datei lang/<Sprache>.js im App-Paket.
 // Geladen wird lokal aus dem Paket (script-src 'self'), auch im Flugmodus; beim Start nur Deutsch und die gewählte Sprache.
 fs.mkdirSync(path.join(WWW, 'lang'), { recursive: true });

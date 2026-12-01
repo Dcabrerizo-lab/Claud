@@ -62,3 +62,4 @@ node test/test-store-sprachen.js
 node test/test-rechtsmatrix-mehrarbeit.js
 node test/test-beratung-plz.js
 node test/test-antraege.js
+node test/test-behoerden-pvog.js

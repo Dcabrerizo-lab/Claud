@@ -122,6 +122,8 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'funktionen', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Gemeinsame Bausteine (src/bausteine.js: Fehler, Hilfe, Leiste unten): src/lang/bausteine/<Sprache>.json, Schlüssel „fe.*“, „hilfe.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'bausteine', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Zuständige Stellen bundesweit (src/behoerden.js, Portalverbund): src/lang/behoerden/<Sprache>.json, Schlüssel „beh.*“
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'behoerden', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
   return all;
@@ -167,6 +169,22 @@ function behoerdenData() {
   const de = jsonData('behoerden-deutschland.json');
   if (de !== 'null') o.de = JSON.parse(de);
   return JSON.stringify(o);
+}
+// Bundesweit je Gemeinde aus dem Portalverbund (content/behoerden-pvog.json, tools/build-behoerden-pvog.js): als JSON-Datenblock
+// (wird beim Start nicht geparst; src/behoerden.js liest ihn beim ersten Bedarf). Base64 enthält kein „<“.
+function behoerdenPvogBlock() {
+  const pv = jsonData('behoerden-pvog.json');
+  if (pv === 'null') return '';
+  // deflate (Stufe 9) + Base64 im Format der gepackten Sprachblöcke ["deflate-raw", Länge, Base64]: etwa 0,35 statt 1,1 MB in der Datei;
+  // src/behoerden.js entpackt beim ersten Bedarf (synchron)
+  const roh = Buffer.from(pv, 'utf8');
+  const inhalt = JSON.stringify(['deflate-raw', roh.length, require('zlib').deflateRawSync(roh, { level: 9 }).toString('base64')]);
+  return '<script type="application/json" id="solo-daten-behoerden">' + inhalt + '</script>\n';
+}
+// App (opts.native): eigene Datei daten/behoerden-pvog.json im Paket (scripts/build-app.js), Hinweis per <meta>; src/behoerden.js lädt sie
+// beim ersten Bedarf aus dem Paket (ohne Netz). So zählt sie nicht zum Start (keine Inline-Datenblöcke unter der CSP der App).
+function behoerdenPvogMeta() {
+  return fs.existsSync(path.join(ROOT, 'content', 'behoerden-pvog.json')) ? '<meta name="solo-behoerden-pvog" content="daten/behoerden-pvog.json">\n' : '';
 }
 function jsonData(name) {
   const f = path.join(ROOT, 'content', name);
@@ -312,6 +330,7 @@ function render(opts = {}) {
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
   const html = vorlage
+    .replace('<script>\n/*I18N*/\n', () => (opts.plz === false ? '' : opts.native ? behoerdenPvogMeta() : behoerdenPvogBlock()) + '<script>\n/*I18N*/\n') // Datenblöcke vor den Skripten: beim Start schon im DOM
     .replace('/*RULES*/\n', () => parts.rules)
     .replace('/*I18N*/\n', () => parts.i18n)
     .replace('/*FMT*/\n', () => parts.fmt)
@@ -344,8 +363,9 @@ function render(opts = {}) {
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
+  const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
   // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)
-  return { html: ohneKommentare(html) + (sprachTeile.bloecke ? '\n' + sprachTeile.bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, variante: vari };
+  return { html: ohneKommentare(html) + (sprachTeile.bloecke ? '\n' + sprachTeile.bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, variante: vari };
 }
 
 // Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9; ohne 'unsafe-inline' seit Dezember 2026, Benchmark Sicherheit Punkt 11).
