@@ -6,6 +6,7 @@
 //  - Widerspruchsfreiheit zwischen den Karten
 // Aufruf: node test/test-eigenschaften.js [Anzahl, Standard 15000]
 'use strict';
+const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 // ohneWege: Eigenschaften je Leistung; die zwei Wege (Grundsicherungsgeld oder Wohngeld und Kinderzuschlag) koppeln Leistungen absichtlich
 // und haben eigene Tests in test/test.js
 const Rules0 = require('../src/rules.js');
@@ -18,7 +19,7 @@ let seed = 777;
 // Zufallszahlen: lineare Kongruenz mod 2^31, exakt in 32 Bit gerechnet (Math.imul). Bis 01.12.2026 stand hier seed * 1103515245 als
 // Gleitkommazahl: Das Produkt überschreitet 2^53, die unteren Stellen gingen verloren und die Folge wiederholte sich nach 10.466 Werten.
 // Ein Lauf mit 1 Mio. Haushalten prüfte so nur rund 10.000 verschiedene Haushalte (der rote Sonntagslauf 29.11.2026 meldete 40-mal denselben Fall).
-const lcg = (s) => (Math.imul(s, 1103515245) + 12345) & 0x7fffffff;
+// Generator jetzt gemeinsam in test/zufall.js.
 const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 let seed2 = 4242; // eigener Strom für die Paar-Listen

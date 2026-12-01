@@ -6742,5 +6742,62 @@
   },
   "quelle": "§ 7 Abs. 4 Satz 1 SGB II (https://www.gesetze-im-internet.de/sgb_2/__7.html), § 6a Abs. 1 Nr. 3 BKGG (https://www.gesetze-im-internet.de/bkgg_1996/__6a.html), DA-KiZ Stand 20.02.2026 D.2 Abs. 1 Satz 5 (https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf), Abruf 01.12.2026",
   "quelleTest": "Benchmark rechnen 01.12.2026"
+ },
+ {
+  "id": "vp-01",
+  "beschreibung": "Paar, 2 Kinder (6 bis 13), Arbeitslosengeld 1.270 € und Werkstattlohn 150 €: Versicherungspauschale des Werkstatt-Beschäftigten mindert den Werkstattlohn (Arbeit, 45 %), nicht das Arbeitslosengeld (100 %); Kinderzuschlag etwa 310 € (bis 01.12.2026: 330 €)",
+  "h": {
+   "kids14": 0,
+   "young": 0,
+   "art2": "wfbm",
+   "brutto2": 150,
+   "mietstufe": "3",
+   "vermoegen": 0,
+   "heute": 2026.9,
+   "unterhaltFehlt": false,
+   "unterhalt": "",
+   "pflegegrad": "",
+   "bhPerson": "",
+   "gdb": "",
+   "blind": "",
+   "mzG": false,
+   "ausbildung": "",
+   "aufenthalt": "",
+   "babBetrieb": false,
+   "babWohnt": false,
+   "bhSelbst": false,
+   "wfbm": false,
+   "kindKrank": false,
+   "baby": "",
+   "egVor": "",
+   "wohnart": "",
+   "hhAndere": "",
+   "autoWert": "",
+   "autoBraucht": false,
+   "euArbeit": "",
+   "euJahre": "",
+   "arbeitSit": "",
+   "algZeit": false,
+   "krankWochen": "",
+   "lohnVorher": "",
+   "bundesland": "BY",
+   "bezug": {},
+   "adults": 2,
+   "kids": 2,
+   "kidsU6": 0,
+   "art1": "alg",
+   "brutto": 1420,
+   "netto": 1420,
+   "miete": 0,
+   "gebJahr": 1985
+  },
+  "erwartet": {
+   "kiz": {
+    "betrag": 312,
+    "toleranz": 5
+   }
+  },
+  "quelle": "§ 6a Abs. 6 BKGG (https://www.gesetze-im-internet.de/bkgg_1996/__6a.html); § 11b Abs. 1 Satz 1 Nr. 3 SGB II mit § 6 Abs. 1 Nr. 1 GrusiGV: 30 € vom Einkommen jeder volljährigen Person (https://www.buzer.de/6_Buergergeld-V.htm), Abruf 01.12.2026",
+  "quelleTest": "Raster-Test 01.12.2026 (Referenz test/referenz.js: 312 €)"
  }
 ]

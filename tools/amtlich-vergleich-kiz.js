@@ -17,6 +17,7 @@
 // fragt ein push-Lauf (Änderung der Auftragsdatei) nur diese Familien ab (je mit, ohne und mit 1.000 € Unterhalt je Kind, höchstens 13 Familien).
 // Ein Lauf von Hand (workflow_dispatch) beachtet die Zeile nicht.
 'use strict';
+const { lcg } = require('../test/zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 /* global document */
 const fs = require('fs');
 const R = require('../src/rules.js');
@@ -26,7 +27,7 @@ const MAX_ABFRAGEN = 400, PAUSE_MS = 2500;
 
 // ---------- Fälle: zufällige, realistische Familien (nur Eingaben, die beide Rechner kennen) ----------
 function faelle(N) {
-  let seed = 20261121; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  let seed = 20261121; const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   const z10 = (x) => Math.round(x / 10) * 10;
   const out = [];

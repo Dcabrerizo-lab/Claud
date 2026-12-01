@@ -1,5 +1,6 @@
 // Tests: Bescheid-Check Kinderzuschlag (Erweiterung, nicht Teil von npm test der App 1.2.0)
 'use strict';
+const { lcg } = require('../zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const Rules = require('../../src/rules.js');
 const K = require('../../erweiterungen/bescheid-kiz.js');
 let n = 0, f = 0;
@@ -43,7 +44,7 @@ ok('Wohnanteil zu klein → Bedarf zu niedrig', wenigWohn.posten.find((p) => p.k
 ok('Grenzen nennen den 6-Monats-Zeitraum', /sechs Monate/.test(richtig.grenzen));
 
 // 5. Gleicher Betrag wie die App: zufällige Familien mit einem Lohn; die App zeigt den Betrag auf 10 € gerundet (mindestens 10 €)
-let rnd = 4242; const zuf = () => (rnd = (rnd * 1103515245 + 12345) % 2147483648) / 2147483648;
+let rnd = 4242; const zuf = () => (rnd = lcg(rnd)) / 2147483648;
 let verglichen = 0;
 for (let i = 0; i < 2000; i++) {
   const adults = zuf() < 0.5 ? 1 : 2, nk = 1 + Math.floor(zuf() * 4);
