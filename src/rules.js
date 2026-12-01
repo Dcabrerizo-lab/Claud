@@ -57,18 +57,21 @@ const Rules = (function () {
     // Ab 1.1.2027: 633 € (Mindestlohn 14,60 €, Mindestlohnanpassungsverordnung; § 8 Abs. 1a SGB IV). Die App schaltet am Stichtag selbst um.
     minijob2027: 633,
     // Schalter für alle Werte der SV-Rechengrößenverordnung 2027 (Beitragsgrenzen, Bezugsgröße, Krankengeld-Höchstbetrag), siehe unten bei lohn
-    svrg2027: { verkuendet: false, stand: '20.11.2026' },
+    svrg2027: { verkuendet: false, stand: '01.12.2026' },
     // Netto aus Brutto (Lohn). Programmablaufplan Lohnsteuer 2026 (BMF 12.11.2025, endgültig): Tarif § 32a EStG 2026, Grundfreibetrag 12.348 €,
     // Grenzen der Steuerklassen V/VI, Kinderfreibetrag 9.756 €, Soli-Freigrenze 20.350 €, Grenzen der Vorsorgepauschale (BBG 2026).
-    // 2027: Programmablaufplan 2027 bei Stand 19.11.2026 nur als Entwurf, Tarifänderung noch im Gesetzgebungsverfahren -> Steuer weiter nach 2026.
+    // 2027: Programmablaufplan 2027 bei Stand 1.12.2026 nur als Entwurf (BMF 8.10.2026), Einkommensteuerreformgesetz 2027 (BT-Drs. 21/8235) nicht
+    // beschlossen (Anhörung 4.11.2026, 2./3. Lesung offen) -> Steuer weiter nach 2026.
     // Sozialversicherung (Arbeitnehmeranteil): RV 9,3 %, AV 1,3 %, KV 7,3 % (halber allgemeiner Beitragssatz 14,6 %, § 241 und § 249 SGB V) + halber durchschnittlicher Zusatzbeitrag (2026 und 2027: 2,9 %,
     // BMG-Bekanntmachungen 7.11.2025 und 30.10.2026), PV 1,8 % (Sachsen 2,3 %), kinderlos +0,6, ab dem 2. Kind je -0,25 (§ 55 SGB XI).
     // Beitragsbemessungsgrenzen im Monat: 2026 RV 8.450 €, KV 5.812,50 € (SVBezGrV 2026). 2027 RV 8.850 €, KV 6.375 €: Sozialversicherungs-
     // Rechengrößenverordnung 2027 (BR-Drs. 576/26, Kabinett 7.10.2026, Zustimmung Bundesrat 20.11.2026, 1070. Sitzung TOP 48), bei Stand
-    // 20.11.2026 NOCH NICHT im BGBl. verkündet -> svrg2027.verkuendet = false: auch 2027 gelten die Werte 2026 bis zur Verkündung.
+    // 1.12.2026 NOCH NICHT im BGBl. verkündet (BGBl. 2026 I bis Nr. 358 vom 26.11.2026 auf recht.bund.de durchgesehen) -> svrg2027.verkuendet
+    // = false: auch 2027 gelten die Werte 2026 bis zur Verkündung. Die Sonderanhebung der KV-Grenze um 300 € (§ 223 Abs. 4 SGB V i. d. F. des
+    // GKV-Beitragssatzstabilisierungsgesetzes vom 24.7.2026, BGBl. 2026 I Nr. 228) ist in den 6.375 € schon enthalten.
     // Nach der Verkündung: Fundstelle (BGBl. 2026 I Nr. …) hier eintragen und verkuendet auf true setzen.
     // Zusatzbeitrag 2027: 2,9 % (§ 242a SGB V; BMG-Pressemitteilung „Zusatzbeitragssatz GKV 2027 festgelegt“ vom 30.10.2026,
-    // Bekanntmachung im Bundesanzeiger; Fundstelle bei Stand 20.11.2026 nicht online gefunden). Gleich hoch wie 2026, die Umschaltung ändert nichts.
+    // Bekanntmachung im Bundesanzeiger; Fundstelle bei Stand 1.12.2026 nicht online gefunden). Gleich hoch wie 2026, die Umschaltung ändert nichts.
     // Übergangsbereich bis 2.000 € (§ 20 Abs. 2 SGB IV).
     // kvBasis 7,0 % (halber ermäßigter Beitragssatz) nur für die Vorsorgepauschale der Lohnsteuer (Programmablaufplan), kvAn 7,3 % für den echten Beitrag.
     // Rente (gesetzlich pflichtversichert, abgerufen 19.11.2026): KV allgemeiner Beitragssatz und Zusatzbeitrag aus der Rente (§ 247 SGB V),
@@ -77,7 +80,8 @@ const Rules = (function () {
     // Abschlag 0,25 je Kind vom 2. bis 5. Kind unter 25 (§ 55 Abs. 3 SGB XI). Netto aus Brutto ohne Kinderlosen-Zuschlag und ohne Steuer
     // (vorsichtig: eher höheres Netto); Brutto aus Netto ohne Kinder im Haushalt mit Zuschlag 0,6 (vorsichtig: eher höheres Brutto).
     // Grundsicherung im Alter: „unwahrscheinlich“ erst, wenn es auch mit Zuschlag nicht reicht (pvOffen, 26.11.2026; Sätze geprüft: BMG, Stand 14.9.2026).
-    // Nicht eingerechnet: arbeitende Altersrentner (Lohn ohne RV/AV-Beitrag, KV 7,0 %), Pflegereform 2027 (Entwurf: Kinderlosen-Zuschlag 0,9).
+    // Nicht eingerechnet: arbeitende Altersrentner (Lohn ohne RV/AV-Beitrag, KV 7,0 %), Pflegereform 2027 (Pflegeneuordnungsgesetz, BT-Drs. 21/8869,
+    // Stand 1.12.2026 Entwurf, Anhörung 25.11.2026: Kinderlosen-Zuschlag 0,9). Erst nach Verkündung einrechnen.
     lohn: {
       pap2026: { gfb: 12348, z2: 17800, a2: 914.51, z3: 69879, a3: 173.1, c3: 1034.87, z4: 277826, c4: 11135.63, c5: 19470.38,
         w1: 14071, w2: 34939, w3: 222260, kfb: 9756, solzFrei: 20350, papBbgRV: 101400, papBbgKV: 69750,
@@ -366,9 +370,9 @@ const Rules = (function () {
   //  - Höchstbeträge der Miete, Anlage 1 zu § 12 WoGG: Haushaltsgröße 1..5 je Mietenstufe I..VII, Mehrbetrag je weiteres Mitglied
   //  - Klimakomponente, § 12 Abs. 7 WoGG; Heizkostenkomponente (Gesamtbetrag), § 12 Abs. 6 WoGG
   //  - Formel § 19 Abs. 1 WoGG: Wohngeld = 1,15 × (M − (a + b·M + c·Y) × Y), Werte a, b, c: Anlage 2
-  // Stand 20.11.2026: Die Aussetzung der Fortschreibung zum 1.1.2027 steht im Regierungsentwurf BT-Drs. 21/8284 (Art. 1 Nr. 26 g,
+  // Stand 1.12.2026: Die Aussetzung der Fortschreibung zum 1.1.2027 steht im Regierungsentwurf BT-Drs. 21/8284 (Art. 1 Nr. 26 g,
   // neuer § 43 Abs. 11 WoGG), nicht im Haushaltsbegleitgesetz 2027. Der Entwurf ist nicht beschlossen (1. Lesung 8.10.2026,
-  // Anhörung 4.11.2026) und nicht verkündet. Die Kürzung der Heizkostenkomponente soll laut Koalitionseinigung vom 11.11.2026
+  // Anhörung 4.11.2026) und nicht verkündet; eine Wohngeld-Fortschreibungsverordnung 2027 gibt es nicht. Die Kürzung der Heizkostenkomponente soll laut Koalitionseinigung vom 11.11.2026
   // entfallen (nur Fachmedien, nicht amtlich). Neue Mietenstufen-Zuordnung ab 1.1.2027 nur im Entwurf (Art. 2), Ausgang offen.
   // Bis zu einer Verkündung gelten die Werte unten weiter (keine Umstellung nach Datum).
   // ---------------------------------------------------------------
@@ -3169,8 +3173,10 @@ const Rules = (function () {
   }
 
   // Zusätzliche Hinweise auf Karten. Nur geltendes Recht: Inhalte aus Gesetzentwürfen werden nicht angezeigt.
-  // Merker (Stand 20.11.2026, nicht anzeigen): Entwürfe zu Kindergeld 267 € (BT-Drs. 21/8235), Haushaltsbegleitgesetz 2027
-  // (BT-Drs. 21/7860: Sofortzuschlag, Unterhaltsvorschuss, Wohngeld, Regelsätze), Pflegegeld (BT-Drs. 21/8869), Grundfreibetrag 12.564 €.
+  // Merker (Stand 1.12.2026, nicht anzeigen): Entwürfe zu Kindergeld 267 € und Grundfreibetrag 12.564 € (BT-Drs. 21/8235), Pflegegeld
+  // (BT-Drs. 21/8869), Wohngeld (BT-Drs. 21/8284). Haushaltsbegleitgesetz 2027 (BT-Drs. 21/7860, Bundestag 27.11.2026 in der Fassung
+  // BT-Drs. 21/9408, Bundesrat 18.12.2026, nicht verkündet): Regelbedarfe 2026 gelten bis 30.6.2028 weiter (§ 134 SGB XII n. F.),
+  // Sofortzuschlag im Kinderzuschlag bleibt; beides ändert keine Beträge der App. Mindestunterhaltsverordnung 2027: nicht erlassen.
   // Erst nach Verkündung und ab dem Stichtag einrechnen bzw. anzeigen.
   function kartenHinweise(h, results) {
     const offenId = (id) => results.some((x) => x.id === id && (x.level === 'ja' || x.level === 'vielleicht' || x.level === 'na'));

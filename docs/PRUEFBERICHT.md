@@ -45,7 +45,31 @@ Eine Prüfung durch eine Sozialberatung oder eine Fachanwältin ersetzt dieser B
 - **Version 96** (App-Datei 95) enthält alle Korrekturen dieses Tages.
 - **Nicht umgesetzt:** Abgleich mit den amtlichen Rechnern (Netzfreigabe nötig, siehe ABGLEICH.md) und ein automatischer Wächter für Gesetzesänderungen (automatische Abrufe über GitHub sind bewusst abgeschaltet).
 
-## Änderungen 2027 (Stand 13. November 2026)
+## Vollprüfung Werte 2027 (Stand 1. Dezember 2026)
+
+Geprüft am 1.12.2026: Bundesgesetzblatt Teil I 2026 auf recht.bund.de bis Nr. 358 (26.11.2026) durchgesehen, dazu DIP/bundestag.de, bundesrat.de, BMG, BMF. **Ergebnis: Seit dem 20.11.2026 ist nichts Neues verkündet, das Beträge der App ändert.** Die App bleibt, wie sie ist. Am 1.1.2027 schaltet sie nur Minijob-Grenze (633 €), Kinderkrankentage (10 / 20, höchstens 25 / 50) und den Hinweis „Kindergeld ohne Antrag“ um.
+
+| Bereich | Stand 1.12.2026 | Quelle | Folge für die App |
+|---|---|---|---|
+| Mindestlohn 14,60 € / Minijob 633 € ab 1.1.2027 | verkündet | MiLoV 5 vom 5.11.2025, BGBl. 2025 I Nr. 268; § 8 Abs. 1a SGB IV | schon eingebaut (Umschaltung 1.1.2027) |
+| Kindergeld ohne Antrag bei Geburt | verkündet, in Kraft 1.1.2027 | BGBl. 2026 I Nr. 307 vom 20.10.2026 | schon eingebaut (Hinweis ab 1.1.2027) |
+| Kinderkrankentage 2027: wieder 10 / 20 (25 / 50) | keine Verlängerung der Sonderregel gefunden (auch nicht im GKV-Beitragssatzstabilisierungsgesetz und im Entwurf des Pflegeneuordnungsgesetzes) | § 45 Abs. 2, 2a SGB V | schon eingebaut |
+| GKV-Beitragssatzstabilisierungsgesetz | verkündet (Gesetz vom 24.7.2026) | BGBl. 2026 I Nr. 228 vom 29.7.2026 | ab 1.1.2027 Zuzahlungen 10 %, mindestens 7,50 €, höchstens 15 € (§ 61 SGB V n. F.); die App nennt keine Zuzahlungsbeträge, Belastungsgrenze (§ 62) unverändert → keine Änderung. Teil-Krankengeld (§ 44c) erst ab 1.1.2028 |
+| Rechengrößen-Verordnung 2027 (RV 8.850 €, KV 6.375 €, Bezugsgröße 4.130 €) | Bundesrat 20.11.2026 zugestimmt, **nicht verkündet** | BR-Drs. 576/26 | Schalter `svrg2027` bleibt aus; Krankengeld höchstens 135,63 €, Familienversicherung 565 € |
+| Zusatzbeitrag 2,9 % | festgelegt; Fundstelle im Bundesanzeiger nicht gefunden | BMG-Pressemitteilung 30.10.2026 | gleich wie 2026, keine Änderung |
+| Haushaltsbegleitgesetz 2027 | Bundestag 27.11.2026 (BT-Drs. 21/9408), Bundesrat 18.12.2026, **nicht verkündet** | BT-Drs. 21/7860, 21/9408; BR-Drs. 688/26 | Regelbedarfe 2026 gelten bis 30.6.2028 weiter, Sofortzuschlag im Kinderzuschlag bleibt → keine Betragsänderung, auch nach Verkündung nicht |
+| Regelbedarfe 2027 | keine Fortschreibungsverordnung 2027 | – | 563 / 506 / 451 / 471 / 390 / 357 € bleiben |
+| Kinderzuschlag 297 € | keine neue Bekanntmachung | § 6a BKGG | bleibt |
+| Wohngeld 2027 | Entwurf BT-Drs. 21/8284 nicht beschlossen; keine Fortschreibungsverordnung | – | Werte 2025/2026 bleiben |
+| Einkommensteuerreformgesetz 2027 (Kindergeld 267 €, Grundfreibetrag 12.564 €, Kinderfreibetrag 10.056 €) | **Entwurf** (Anhörung 4.11.2026, 2./3. Lesung offen) | BT-Drs. 21/8235 | nichts angezeigt; Kindergeld 259 € |
+| Programmablaufplan Lohnsteuer 2027 | nur Entwurf | BMF 8.10.2026 | Netto weiter nach 2026 |
+| Mindestunterhalt / Unterhaltsvorschuss 2027 | keine Verordnung | Mindestunterhalt 2026: BGBl. 2024 I Nr. 359 | UVG 227 / 299 / 394 € bleibt. **Wechselwirkung:** Kommt Kindergeld 267 € ohne neue Mindestunterhaltsverordnung, sinkt der UVG (§ 2 Abs. 2 UVG) → am 20.12.2026 beides zusammen prüfen |
+| Pflegeneuordnungsgesetz (Pflegegeld-Budget, Kinderlosenzuschlag 0,9) | **Entwurf** (Anhörung 25.11.2026) | BT-Drs. 21/8869 | nichts angezeigt |
+| Frühstart-Rente, BAföG-Änderung, Elterngeld-Änderung | nicht verkündet bzw. Entwurf | – | nichts angezeigt |
+
+Nächste Prüfung: 20.12.2026 (nach der Bundesratssitzung am 18.12.2026). Der Abschnitt „Änderungen 2027 (Stand 13. November 2026)“ unten ist überholt: Die dort genannten „Geplant“-Hinweise wurden am 20.11.2026 entfernt, und die Rechengrößen 2027 stehen seitdem hinter dem Schalter `svrg2027`.
+
+## Änderungen 2027 (Stand 13. November 2026) – überholt, siehe oben
 
 **Beschlossen und in der App:** Minijob-Grenze 633 € und Kinderkrankentage 10 / 20 je Kind (die App schaltet am 1.1.2027 selbst um); antragsloses Kindergeld ab 2027 (Bundesrat 25.9.2026) als Hinweis auf der Kindergeld-Karte.
 
