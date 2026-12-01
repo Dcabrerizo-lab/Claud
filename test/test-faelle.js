@@ -719,6 +719,22 @@ ck('[recht-geltend] Antragsloses Kindergeld (BGBl. 2026 I Nr. 307, in Kraft 1.1.
   const tip = (o) => res(o).m.krankengeld.steps.tip;
   ck('[recht-geltend] Krankengeld 2026: alter Stand (Tipp 10 Wochen, krank.rente, kein Hinweis 60 %)', tip({ ...kr, heute: 2026.9 }) === 's.krankengeld.tip' && !K({ ...kr, heute: 2026.9 }, 'krankengeld').includes('krank.ende27') && K({ ...krR, heute: 2026.9 }, 'krankengeld')[0] === 'krank.rente');
   ck('[recht-geltend] Krankengeld ab 1.1.2027: Tipp 4 Wochen, Hinweis 60 % / 67 % nach Ende der Arbeit, Teilrente über zwei Drittel', tip({ ...kr, heute: 2027.05 }) === 's.krankengeld.tip27' && K({ ...kr, heute: 2027.05 }, 'krankengeld').includes('krank.ende27') && K({ ...krR, heute: 2027.05 }, 'krankengeld')[0] === 'krank.rente27' && L({ ...kr, heute: 2027.05 }, 'krankengeld') === 'ja');
+  // Prüfvermerk 1.12.2026: Stichtag genau (Januar 2027 = 2027.0, Dezember 2026 = 2026 + 11/12) und Zahlen in jeder Sprache
+  ck('[recht-geltend] Krankengeld: Umschaltung genau am 1.1.2027', tip({ ...kr, heute: 2027 }) === 's.krankengeld.tip27' && tip({ ...kr, heute: 2026 + 11 / 12 }) === 's.krankengeld.tip' && K({ ...kr, heute: 2027 }, 'krankengeld').includes('krank.ende27') && !K({ ...kr, heute: 2026 + 11 / 12 }, 'krankengeld').includes('krank.ende27'));
+  const fsK = require('fs'), pthK = require('path'), dirK = pthK.join(__dirname, '..', 'src', 'lang');
+  const lies = (f) => JSON.parse(fsK.readFileSync(f, 'utf8'));
+  const fehlK = [];
+  fsK.readdirSync(dirK).filter((f) => f.endsWith('.json')).forEach((f) => {
+    const d = lies(pthK.join(dirK, f)), t = d['s.krankengeld.tip27'] || '', e = d['t.krank.ende27'] || '', r = d['t.krank.rente27'] || '';
+    if (!/\b4\b/.test(t) || /10/.test(t) || !/Regelaltersrente/.test(t)) fehlK.push(f + ': tip27');
+    if (!/60/.test(e) || !/67/.test(e) || !/2027/.test(e) || !/47/.test(e)) fehlK.push(f + ': ende27');
+    if (!r || !/§ 50/.test(r) || r.length <= (d['t.krank.rente'] || '').length) fehlK.push(f + ': rente27');
+  });
+  const eC = lies(pthK.join(dirK, 'einfach', 'c.json')), eA = lies(pthK.join(dirK, 'einfach', 'aufenthalt.json'));
+  if (!/4 Wochen/.test(eC['s.krankengeld.tip27'] || '') || !/Regelaltersrente/.test(eC['s.krankengeld.tip27'] || '')) fehlK.push('einfach: tip27');
+  if (!/60 %/.test(eC['t.krank.ende27'] || '') || !/67 %/.test(eC['t.krank.ende27'] || '')) fehlK.push('einfach: ende27');
+  if (!/zwei Dritteln/.test(eA['t.krank.rente27'] || '')) fehlK.push('einfach: rente27');
+  ck('[recht-geltend] Krankengeld-Texte 2027 in jeder Sprache: 4 Wochen und Regelaltersrente (§ 51 Abs. 2), 60 % / 67 % (§ 47 Abs. 2a), Teilrente (§ 50)', fehlK.length === 0, fehlK.join(', '));
 }
 ck('[recht-geltend] Wohngeld-Tipp „früh beantragen“ ohne Datumsbedingung, nur bei „wahrscheinlich“ oder „möglich“', [2026.9, 2027.05].every((hj) => L({ ...f1, heute: hj }, 'wohngeld') === 'nein' || pk({ ...f1, heute: hj }, 'wohngeld').includes('wg.frueh')) && pk({ ...f1, heute: 2027.05 }, 'wohngeld').includes('wg.frueh') && !pk({ kids: 0, brutto: 9000, miete: 400, mietstufe: 1 }, 'wohngeld').includes('wg.frueh'));
 // SV-Rechengrößenverordnung 2027: Bundesrat 20.11.2026, bei Stand 20.11.2026 nicht verkündet -> auch 2027 die Werte 2026

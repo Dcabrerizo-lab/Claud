@@ -2359,7 +2359,7 @@ const Rules = (function () {
 
   // Krankengeld (§§ 44 ff. SGB V)
   // Ab 1.1.2027 (GKV-Beitragssatzstabilisierungsgesetz vom 24.7.2026, BGBl. 2026 I Nr. 228, Art. 1 Nr. 18 b, 20, 21, in Kraft nach Art. 8 Abs. 2):
-  // Reha- bzw. Rentenantrag auf Aufforderung binnen 4 statt 10 Wochen (§ 51 Abs. 1, 2 SGB V n. F.) -> Tipp s.krankengeld.tip27 (siehe evaluate);
+  // Reha-Antrag bzw. Antrag auf Regelaltersrente (nur diese, § 51 Abs. 2) auf Aufforderung binnen 4 statt 10 Wochen (§ 51 Abs. 1, 2 SGB V n. F.) -> Tipp s.krankengeld.tip27 (siehe evaluate);
   // endet das Arbeitsverhältnis während der Arbeitsunfähigkeit, ab dem Folgetag 60 % / mit Kind 67 % vom Netto (§ 47 Abs. 2a n. F.) -> Hinweis
   // krank.ende27 (die App fragt nicht, ob das Arbeitsverhältnis endet; die Schätzung gilt für ein fortbestehendes); kein Krankengeld bei
   // Teilrente wegen Alters über zwei Drittel der Vollrente (§ 50 Abs. 1 Satz 1 Nr. 1 n. F.) -> krank.rente27. Umschaltung mit heute >= 2027.

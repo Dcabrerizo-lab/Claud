@@ -676,7 +676,7 @@
   "s.alg1.tip": "Inscris-toi comme demandeur(se) d'emploi (arbeitsuchend) au plus tard 3 mois avant la fin de ton travail. Si tu l'apprends plus tard, dans les 3 jours. Sinon, tu risques une période de suspension (Sperrzeit).",
   "s.krankengeld.wo": "Le cabinet médical envoie l'arrêt maladie par voie électronique à la Krankenkasse. En général, aucune demande n'est nécessaire.",
   "s.krankengeld.tip": "Surveille le courrier de la Krankenkasse : si elle te demande de faire une demande de rééducation (Reha), tu as 10 semaines pour le faire. Fais-toi conseiller avant.",
-  "s.krankengeld.tip27": "Surveille le courrier de la Krankenkasse : si elle te demande de faire une demande de rééducation (Reha) ou de pension de vieillesse, tu n'as que 4 semaines. Fais-toi conseiller tout de suite.",
+  "s.krankengeld.tip27": "Surveille le courrier de la Krankenkasse : si elle te demande de faire une demande de rééducation (Reha) ou de pension de vieillesse normale (Regelaltersrente), tu n'as que 4 semaines. Fais-toi conseiller tout de suite.",
   "u.kuendigung": "Lettre de licenciement ou contrat de travail avec date de fin",
   "u.lohnabrechnung": "Dernières fiches de paie",
   "u.au": "Arrêt maladie (Arbeitsunfähigkeitsbescheinigung)",
