@@ -5,8 +5,8 @@
 // Alte Stände (vor diesem Modul): ohne eigenen Eintrag gilt eine gewählte Leistung als „vorbereitet“, mit Haken „Abschicken“ der Mappe als
 // „abgeschickt“ (ohne Datum). Es wird nichts umgeschrieben (Migration beim Lesen).
 //
-// Rechtsgrundlagen (Wortlaut geprüft am 01.12.2026 über lxgesetze.de, Fassung zuletzt geändert am 20.5.2026; amtliche Fassung:
-// https://www.gesetze-im-internet.de/sgg/__88.html und https://www.gesetze-im-internet.de/vwgo/__75.html, dort Abruf am 01.12.2026 gescheitert):
+// Rechtsgrundlagen (amtliche Fassung abgerufen am 01.12.2026: https://www.gesetze-im-internet.de/sgg/__88.html und
+// https://www.gesetze-im-internet.de/vwgo/__75.html; unabhängige Prüfung 01.12.2026, stimmt mit der zuvor über lxgesetze.de geprüften Fassung überein):
 //  - § 88 Abs. 1 SGG: Untätigkeitsklage frühestens nach Ablauf von sechs Monaten seit dem Antrag; Abs. 2: über einen Widerspruch drei Monate.
 //    Liegt ein zureichender Grund vor, setzt das Gericht das Verfahren aus (Frist für die Behörde).
 //  - § 75 VwGO (Verwaltungsgericht): nicht vor Ablauf von drei Monaten seit dem Antrag bzw. seit der Einlegung des Widerspruchs
@@ -15,6 +15,9 @@
 //    § 15 BKGG, Elterngeld: § 13 BEEG. Verwaltungsgericht § 40 VwGO: Wohngeld, Unterhaltsvorschuss, BAföG, Rundfunkbeitrag, Wohnberechtigungsschein.
 //    Unsicher oder anderer Rechtsweg (Kindergeld und Pauschbetrag: Finanzrechtsweg/AO; Landesblindengeld, Landespflegegeld, Mutterschaftsgeld,
 //    Altersrente-Anfrage): keine Klage-Daten, nur „Nachfragen“ und Hinweis auf Beratung („möglich“ statt falscher Zusage).
+//    Eingliederungshilfe (eingl) ebenfalls ohne Klage-Daten: SGB IX Teil 2 → Sozialgericht (§ 51 Abs. 1 Nr. 6a SGG, 6 Monate), bei Kindern mit
+//    seelischer Behinderung aber Jugendamt nach § 35a SGB VIII → Verwaltungsgericht (§ 40 VwGO, 3 Monate nach § 75 VwGO). Die Karte deckt beides ab,
+//    die App kennt den Träger nicht (unabhängige Prüfung 01.12.2026; gesetze-im-internet.de/sgg/__51.html, /vwgo/__75.html, Abruf 01.12.2026).
 //  - Rechnung: Eingang beim Amt unbekannt → SoLo rechnet vorsichtig mit 4 Tagen Postlauf ab „abgeschickt am“ (nie ein zu früher Tag).
 //    Ende der Frist nach § 64 SGG / § 57 VwGO i. V. m. § 222 ZPO (Monatsfrist, Samstag/Sonntag/Feiertag → nächster Werktag); Klage ab dem Tag danach.
 //  - Widerspruchsfrist nach einem Bescheid: Rechenkern der Fristen (FristenOrdner.widerspruch: 4. Tag nach Aufgabe zur Post § 37 Abs. 2 SGB X,
@@ -25,7 +28,7 @@ var Antraege = (function () {
   var STATUS = ['vor', 'ab', 'bescheid', 'wid'];
   var POST = 4;
   var RECHTSWEG = {
-    sgg: ['kiz', 'ggeld', 'but', 'gsa', 'hlu', 'hzp', 'blh', 'asylblg', 'alg1', 'bab', 'krankengeld', 'kkg', 'zuzahl', 'pflege', 'pflegeplus', 'emrente', 'eingl', 'arbeit', 'ausweis', 'elterngeld'],
+    sgg: ['kiz', 'ggeld', 'but', 'gsa', 'hlu', 'hzp', 'blh', 'asylblg', 'alg1', 'bab', 'krankengeld', 'kkg', 'zuzahl', 'pflege', 'pflegeplus', 'emrente', 'arbeit', 'ausweis', 'elterngeld'],
     vwgo: ['wohngeld', 'uvg', 'bafoeg', 'rundfunk', 'wbs']
   };
   // Stelle für die Frist „Widerspruch“ (Wort im Titel, src/fristen.js); unbekannt → allgemeines Wort „Widerspruch, Einspruch oder Klage“

@@ -693,12 +693,12 @@ Liste je Vorgang (`lotse.fristliste` in `Vorgaenge.DATEN`), kein eigener Bereich
 
 ## Meine Anträge in „Mein Ordner“ (src/antraege.js)
 
-Stand je Leistung der Antragsmappe (`lotse.antraege` in `Vorgaenge.DATEN`): vorbereitet → abgeschickt → Bescheid da → ggf. Widerspruch; den Stand setzt nur der Nutzer. Nicht in SoLo Pflege & Rente. Wortlaut § 88 SGG und § 75 VwGO geprüft am 01.12.2026 (lxgesetze.de, Fassung zuletzt geändert 20.5.2026; amtliche Fassung gesetze-im-internet.de/sgg/__88.html und /vwgo/__75.html, dort Abruf am 01.12.2026 gescheitert – nachprüfen).
+Stand je Leistung der Antragsmappe (`lotse.antraege` in `Vorgaenge.DATEN`): vorbereitet → abgeschickt → Bescheid da → ggf. Widerspruch; den Stand setzt nur der Nutzer. Nicht in SoLo Pflege & Rente. Wortlaut § 88 SGG und § 75 VwGO geprüft am 01.12.2026 an der amtlichen Fassung (gesetze-im-internet.de/sgg/__88.html und /vwgo/__75.html, Abruf 01.12.2026, unabhängige Prüfung; zuvor lxgesetze.de).
 
 | Regel | Status | Test |
 |---|---|---|
 | Untätigkeitsklage Sozialgericht frühestens nach 6 Monaten ab Antrag (§ 88 Abs. 1 SGG), nach 3 Monaten ab Widerspruch (§ 88 Abs. 2 SGG); Verwaltungsgericht 3 Monate ab Antrag oder Widerspruch (§ 75 VwGO); Eingang = abgeschickt + 4 Tage (vorsichtig, App-Regel), Ende Sa/So/Feiertag → Werktag (§ 64 SGG, § 57 VwGO, § 222 ZPO), Klage ab dem Tag danach | ✓ | `ant` |
-| Rechtsweg je Leistung: Sozialgericht (§ 51 SGG; Kinderzuschlag/BuT § 15 BKGG; Elterngeld § 13 BEEG), Verwaltungsgericht (§ 40 VwGO: Wohngeld, Unterhaltsvorschuss, BAföG, Rundfunkbeitrag, WBS); Kindergeld, Pauschbetrag (Finanzrechtsweg), Landesblindengeld, Landespflegegeld, Mutterschaftsgeld, Altersrente-Anfrage: kein Klage-Datum, nur Nachfragen und Beratung | ✓ | `ant` |
+| Rechtsweg je Leistung: Sozialgericht (§ 51 SGG; Kinderzuschlag/BuT § 15 BKGG; Elterngeld § 13 BEEG), Verwaltungsgericht (§ 40 VwGO: Wohngeld, Unterhaltsvorschuss, BAföG, Rundfunkbeitrag, WBS); Kindergeld, Pauschbetrag (Finanzrechtsweg), Landesblindengeld, Landespflegegeld, Mutterschaftsgeld, Altersrente-Anfrage und Eingliederungshilfe (Sozialgericht nach SGB IX oder Verwaltungsgericht bei Jugendamt § 35a SGB VIII; Träger der App unbekannt): kein Klage-Datum, nur Nachfragen und Beratung | ✓ | `ant` |
 | Musterschreiben Sachstandsanfrage: Deutsch, förmlich, Absender aus dem Vorgang, Empfänger nur sichere Zeilen der Antragsmappe (sonst Lücke), Hinweis auf Untätigkeitsklage erst nach Ablauf | ✓ | `ant` |
 | Bescheid da: Widerspruchsfrist aus dem Rechenkern der Fristen (4. Tag + 1 Monat), in die Fristen nur per „Frist merken“ | ✓ | `ant` |
 | Alter Stand: gewählte Leistung ohne Eintrag = vorbereitet, mit Haken „Abschicken“ der Mappe = abgeschickt (ohne Datum); Laden mit Prüfung; Namen nur als Text | ✓ | `ant` |

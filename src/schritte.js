@@ -195,11 +195,17 @@ var Schritte = (function () {
       kindEink: mit('kindEink', function (s) { return merk('kindGeld', s) || (!(s.kids > 0) && s.young > 0); }),
       ek1bArt: mit('ek1bArt', K('zweitEk')), ek2bArt: mit('ek2bArt', K('zweitEk')), uzBetrag: mit('uzBetrag', K('uz')), autoWert: mit('autoWert', K('auto'))
     };
-    // erst nach „Genauer rechnen“ (leer = vorsichtige Seite in src/rules.js: Heizung 0 → Wohngeld eher zu niedrig, ohne Grundrentenzeiten kein
-    // Freibetrag, Auto zählt ganz, Unterhalt ohne Titel nur bis zu den Höchstbeträgen, ohne Mittagessen kein Mehrbedarf, Elterngeld-Art
-    // unbekannt → offene Spanne). Geprüft mit Zufallshaushalten: keine Karte wird mit der Angabe besser eingestuft als ohne, kein Betrag kleiner.
-    // Nicht hier: Geschwister beim Elterngeld (mehr Elterngeld kann den Kinderzuschlag von „möglich“ auf „nein“ setzen)
-    ['heizkosten', 'grundrente33', 'wfbmEssen', 'egArt1', 'egArt2', 'uzTitel', 'autoBraucht'].forEach(function (id) { neu[id] = Object.assign({}, neu[id] || nach[id], { tief: true }); });
+    // erst nach „Genauer rechnen“ (leer = vorsichtige Seite in src/rules.js: ohne Grundrentenzeiten kein Freibetrag, Auto zählt ganz,
+    // ohne Mittagessen kein Mehrbedarf). Geprüft mit Zufallshaushalten MIT Einkommen (test/test-kurzcheck.js, Teil 4): keine Karte wird
+    // mit der Angabe schlechter eingestuft als ohne, kein Betrag kleiner.
+    // Nicht hier (unabhängige Prüfung 01.12.2026, der frühere Test rechnete ohne Einkommen und fand das nicht):
+    //  - Heizkosten: ohne Angabe zieht das Wohngeld nur die Heizkostenkomponente ab (wgMiete). Sind die echten Heizkosten höher, sinkt das
+    //    Wohngeld mit der Angabe (Beispiel: 1 Person, 450 € warm, 1.400 € Lohn: 110–210 € ohne, 70–170 € mit 180 € Heizkosten).
+    //  - Art des Elterngelds: ohne Angabe gilt der Freibetrag des Basiselterngelds; bei ElterngeldPlus ist er halb so hoch (§ 10 Abs. 5 BEEG,
+    //    https://www.gesetze-im-internet.de/beeg/__10.html), Grundsicherungsgeld und Kinderzuschlag fallen dann niedriger aus.
+    //  - Unterhaltstitel: mit Titel zählt mehr Unterhalt als Abzug; der Kinderzuschlag kann dann von „wahrscheinlich“ auf „möglich“ fallen.
+    //  - Geschwister beim Elterngeld (mehr Elterngeld kann den Kinderzuschlag von „möglich“ auf „nein“ setzen)
+    ['grundrente33', 'wfbmEssen', 'autoBraucht'].forEach(function (id) { neu[id] = Object.assign({}, neu[id] || nach[id], { tief: true }); });
     // Blattfragen (ohne Folgefragen) mit fester Auswahl: nur fragen, wenn eine Antwort das Ergebnis ändern kann
     ['kinder12', 'uvgWechsel', 'uvgPartner', 'euArbeit', 'euJahre', 'gdb', 'blind', 'bhWeitere', 'em5', 'algZeit', 'algMonate', 'krankWochen',
       'egKinder', 'grundrente33', 'wfbmEssen', 'uzAn', 'uzTitel', 'autoBraucht', 'hhAndere'].forEach(function (id) { if (nach[id] || id === 'kinder12') neu[id] = Object.assign({}, neu[id] || nach[id], { pruefen: true }); });

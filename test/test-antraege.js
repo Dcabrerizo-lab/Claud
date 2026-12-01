@@ -19,6 +19,8 @@ const tagIn = (k) => { const d = new Date(); d.setDate(d.getDate() + k); return 
 globalThis.FristenOrdner = require('../src/fristen.js');
 const A = require('../src/antraege.js');
 ck('[ant] Rechtsweg: Grundsicherungsgeld Sozialgericht, Wohngeld Verwaltungsgericht, Kindergeld offen (Finanzrechtsweg)', A.rechtsweg('ggeld') === 'sgg' && A.rechtsweg('wohngeld') === 'vwgo' && A.rechtsweg('kindergeld') === null && A.rechtsweg('elterngeld') === 'sgg' && A.rechtsweg('uvg') === 'vwgo' && A.rechtsweg('blindengeld') === null);
+// Eingliederungshilfe: SGB IX → Sozialgericht, Jugendamt (§ 35a SGB VIII) → Verwaltungsgericht; die App kennt den Träger nicht (Prüfung 01.12.2026)
+ck('[ant] Rechtsweg: Eingliederungshilfe offen (Sozialgericht oder, beim Jugendamt, Verwaltungsgericht): kein Klage-Datum', A.rechtsweg('eingl') === null && A.untaetigAb('eingl', { s: 'ab', ab: '2026-01-05' }) === null);
 ck('[ant] Jede Leistung höchstens in einem Rechtsweg, nur bekannte Karten', (() => { const k = require('./karten.js'), s = A.RECHTSWEG.sgg, v = A.RECHTSWEG.vwgo; return s.concat(v).every((id) => k.includes(id)) && !s.some((id) => v.includes(id)); })());
 const u = (id, e) => (A.untaetigAb(id, e) || {}).tag || null;
 ck('[ant] § 88 Abs. 1 SGG: 6 Monate ab Eingang (abgeschickt + 4 Tage), Klage ab dem Tag danach', u('ggeld', { s: 'ab', ab: '2026-01-10' }) === '2026-07-15', u('ggeld', { s: 'ab', ab: '2026-01-10' }));

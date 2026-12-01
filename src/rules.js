@@ -1342,7 +1342,7 @@ const Rules = (function () {
   // (§ 7 Abs. 4 Satz 1 SGB II, § 21 SGB XII; gesetze-im-internet.de/sgb_2/__7.html, Abruf 26.11.2026; Fable-Nachprüfung 26.11.2026, Nr. 2).
   // Für Grundsicherungsgeld, Hilfe zum Lebensunterhalt und Kinderzuschlag. Kinderzuschlag bis 01.12.2026 nur bei ausschließlich Rente
   // (vielleichtAltersrente): Wer neben einer vorgezogenen Altersrente jobbt, ist trotzdem vom Grundsicherungsgeld ausgeschlossen
-  // (§ 7 Abs. 4 Satz 1 SGB II) und zählt für den Kinderzuschlag nicht (DA-KiZ Stand 20.02.2026, D.2 Abs. 1 Satz 5).
+  // (§ 7 Abs. 4 Satz 1 SGB II) und zählt für den Kinderzuschlag nicht (DA-KiZ Stand 20.02.2026, D.2 Abs. 2 Satz 1 und 2: vorgezogene Altersrente, nicht mit einer erwerbsfähigen leistungsberechtigten Person zusammen; https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf, Abruf 01.12.2026; Abs. 1 Satz 5 betrifft Regelaltersrente und volle Erwerbsminderung).
   function altersrenteMoeglich(h) {
     if (!(h.pers || []).some((x) => x[0] === 'rente' && x[1] > 0)) return false;
     if (h.alterJahre) return h.alterJahre >= 60;
