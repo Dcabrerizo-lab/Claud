@@ -404,7 +404,7 @@ setTimeout(async () => {
   // beim Start geparster Teil (ohne Datenblöcke) < 3 MB (gemessen 2,8 MB; davon PLZ-Daten, Behörden, Deutsch, Programm).
   check('Dateigröße unter 8 MB (Bytes, alle Sprachen offline in der Datei)', Buffer.byteLength(html, 'utf8') < 8 * 1024 * 1024, (Buffer.byteLength(html, 'utf8') / 1024).toFixed(0) + ' KB');
   const sprachBloecke = html.match(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g) || [];
-  const startTeil = sprachBloecke.reduce((a, b) => a.replace(b, ''), html);
+  const startTeil = sprachBloecke.reduce((a, b) => a.replace(b, ''), html).replace(/<script type="application\/json" id="solo-daten-[^"]+">[^<]*<\/script>\n/g, ''); // auch Einfache Sprache (gepackt, erst bei Gebrauch)
   check('[sprachladen] Beim Start geparster Teil unter 3 MB (Fremdsprachen erst beim Wechsel)', Buffer.byteLength(startTeil, 'utf8') < 3 * 1024 * 1024, (Buffer.byteLength(startTeil, 'utf8') / 1024).toFixed(0) + ' KB');
   check('[sprachladen] 12 Fremdsprachen als Datenblöcke, Deutsch nicht', sprachBloecke.length === 12 && !/id="solo-sprache-de"/.test(html));
   check('[sprachladen] Datenblöcke ohne „<“ im Inhalt (kein vorzeitiges </script>)', sprachBloecke.every((b) => b.replace(/^<script[^>]*>/, '').replace(/<\/script>\n$/, '').indexOf('<') < 0));
@@ -499,7 +499,7 @@ setTimeout(async () => {
       finish();
     }, 100);
   }, 100);
-  function finish() {
+  async function finish() {
   // Gespeicherte Angaben im alten Format (brutto/brutto2/netto/nichtArbeit) werden in die neue Eingabe übernommen
   const alt = { s: { adults: 2, kids: 1, brutto: 3000, brutto2: 1000, netto: 2300, nichtArbeit: false, nichtArbeit2: true, miete: 900, mietstufe: '3', vermoegen: 0, bezug: {} }, p: {}, e: true };
   const dom3 = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
@@ -548,8 +548,9 @@ setTimeout(async () => {
   check('Miete: Feld heißt wieder „Miete“', d.getElementById('mieteLab').textContent === I18N.de['miete.label']);
   check('Einkommensart „Selbstständig“ wählbar', [...d.getElementById('ek1Art').options].some((o) => o.value === 'selbst'));
   // Startsprache aus den Geräteeinstellungen: Dari (fa-AF) und Farsi (fa) getrennt erkennen
-  const startLang = (langs) => { const st = {}; const dw = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', { runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(x) { x.HTMLElement.prototype.scrollIntoView = function () {}; x.scrollTo = function () {}; Object.defineProperty(x.navigator, 'languages', { value: langs, configurable: true }); Object.defineProperty(x, 'localStorage', { value: { getItem: (k) => (k in st ? st[k] : null), setItem: (k, v) => { st[k] = String(v); } }, configurable: true }); } }); const v = dw.window.document.getElementById('lang').value; dw.window.close(); return v; };
-  check('Gerät auf Dari (fa-AF) startet in Dari, Farsi (fa-IR, fa) in Farsi, Französisch (fr-CA) in Französisch, Unbekanntes in Deutsch', startLang(['fa-AF']) === 'fa-AF' && startLang(['fa-af', 'de']) === 'fa-AF' && startLang(['fa-IR']) === 'fa' && startLang(['fa']) === 'fa' && startLang(['fr-CA']) === 'fr' && startLang(['ps-AF']) === 'ps' && startLang(['so-SO']) === 'so' && startLang(['xx']) === 'de');
+  // Web: Sprachblöcke stehen am Ende der Datei; die Startsprache gilt, sobald die Seite fertig gelesen ist (src/sprachladen.js)
+  const startLang = async (langs) => { const st = {}; const dw = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', { runScripts: 'dangerously', pretendToBeVisual: true, beforeParse(x) { x.HTMLElement.prototype.scrollIntoView = function () {}; x.scrollTo = function () {}; Object.defineProperty(x.navigator, 'languages', { value: langs, configurable: true }); Object.defineProperty(x, 'localStorage', { value: { getItem: (k) => (k in st ? st[k] : null), setItem: (k, v) => { st[k] = String(v); } }, configurable: true }); } }); await new Promise((r) => setTimeout(r, 20)); const v = dw.window.document.getElementById('lang').value; dw.window.close(); return v; };
+  check('Gerät auf Dari (fa-AF) startet in Dari, Farsi (fa-IR, fa) in Farsi, Französisch (fr-CA) in Französisch, Unbekanntes in Deutsch', await startLang(['fa-AF']) === 'fa-AF' && await startLang(['fa-af', 'de']) === 'fa-AF' && await startLang(['fa-IR']) === 'fa' && await startLang(['fa']) === 'fa' && await startLang(['fr-CA']) === 'fr' && await startLang(['ps-AF']) === 'ps' && await startLang(['so-SO']) === 'so' && await startLang(['xx']) === 'de');
   // Zurück-Wege über die gemerkte Herkunft (Start → Pflege/Pfändung/Sparen → zurück)
   const sicht = () => ['start', 'leistungen', 'briefe', 'pflege', 'pfaendung', 'sparen'].find((x) => !d.getElementById('v-' + x).hidden);
   const navAkt = () => (d.querySelector('#appnav button[aria-current="page"]') || {}).getAttribute?.('data-ansicht');

@@ -75,6 +75,7 @@ for (const iso of ['2026-12-31T22:00:00', '2027-01-01T08:00:00']) {
     for (const [name, hh] of Object.entries(HH)) {
       const st = { 'lotse-lang': lang, 'lotse.ack': '1', 'lotse.state': JSON.stringify({ s: Object.assign({}, leer, hh), p: {}, e: true }) };
       const pg = seite(iso, st);
+      await new Promise((r) => setTimeout(r, 0)); // Startsprache gilt, sobald die Seite fertig gelesen ist (src/sprachladen.js)
       const txt = pg.d.getElementById('cards').textContent;
       const m = txt.match(kaputt);
       ck(`${iso.slice(0, 10)} ${lang} ${name}: Karten ohne Skriptfehler und ohne kaputte Texte`, pg.errors.length === 0 && pg.d.querySelectorAll('#cards .card:not(.startcard)').length === KARTEN.length && !m, (pg.errors.join('; ') || '') + (m ? ' Text: …' + txt.slice(Math.max(0, m.index - 60), m.index + 60) + '…' : ''));

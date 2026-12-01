@@ -253,6 +253,7 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Kein unbenutzter Schlüssel in de.json', keys.every((k) => benutzt.has(k)), keys.filter((k) => !benutzt.has(k)).join());
   check('Amtsbegriffe bleiben deutsch (Wohngeld, Kinderzuschlag, Jobcenter)', LANGS.filter((l) => l !== 'de').every((l) => /Wohngeld/.test(I18N[l]['sf.h.bhWeitere']) && /Kinderzuschlag/.test(I18N[l]['sf.h.kids14'])));
   const fremd = app({ 'lotse.checkWeg': 'schritt', 'lotse-lang': 'ar' });
+  await new Promise((r) => setTimeout(r, 20)); // Web: Startsprache gilt, sobald die Seite fertig gelesen ist (Sprachblöcke am Dateiende)
   check('Arabisch: Frage übersetzt', fremd.frage() === I18N.ar['sf.q.adults']);
 
   check('Keine Skriptfehler', [A, B, F, P, A2, fremd].every((x) => !x.errors.length), [A, B, F, P, A2, fremd].map((x) => x.errors.join(' | ')).join(''));

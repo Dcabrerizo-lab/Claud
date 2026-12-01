@@ -61,8 +61,11 @@ android {
         }
         release {
             if (System.getenv('ANDROID_KEYSTORE_FILE')) signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8: ungenutzten Code und Ressourcen entfernen (Leistungs-Benchmark 01.12.2026: Code 5,3 MB, ohne R8). Keep-Regeln für
+            // Capacitor und Plugins bringt @capacitor/android mit (consumerProguardFiles), eigene in proguard-rules.pro.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     // SoLo Pflege: eigener Name und eigenes Symbol. Statt src/main/res-Dateien zu ändern, liegen sie in eigenen Ordnern, die nur bei

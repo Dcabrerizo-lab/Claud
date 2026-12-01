@@ -591,7 +591,7 @@
   [dir="rtl"] .hb-mon-knopf { transform: scaleX(-1); }
   .hb-summe { font-weight: 700; margin: 0; }
   .hb-eintraege { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .hb-eintrag { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .hb-eintrag { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); content-visibility: auto; contain-intrinsic-size: auto 112px; } /* Einträge außerhalb des Bildschirms erst beim Hinscrollen setzen (lange Listen) */
   .hb-e-txt { display: grid; min-width: 0; overflow-wrap: anywhere; } .hb-e-txt span { font-size: .88em; color: var(--muted); }
   .hb-e-betrag { font-weight: 700; white-space: nowrap; }
   .hb-e-knoepfe { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }

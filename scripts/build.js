@@ -3,6 +3,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const ROOT = path.join(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
@@ -131,10 +132,15 @@ function i18nGeteilt(native, vari) {
     start[l] = Object.fromEntries(Object.entries(all[l]).filter(([k]) => k.startsWith('meta.')));
     sprachen[l] = all[l];
   });
-  const js = 'const I18N = ' + JSON.stringify(start) + ';\nconst I18N_EINFACH = ' + JSON.stringify(einfachSource(all.de, vari)) + ';\n' +
+  // Einfache Sprache (nur Deutsch, nur nach Einschalten): Web als gepackter Datenblock am Dateiende (src/sprachladen.js, einfach()), spart ~230 KB beim Start
+  const einfach = einfachSource(all.de, vari);
+  const js = 'const I18N = ' + alsJson(JSON.stringify(start)) + ';\nconst I18N_EINFACH = ' + (native ? alsJson(JSON.stringify(einfach)) : '{}') + ';\n' +
     'const SPRACH_QUELLE = ' + JSON.stringify(native ? 'datei' : 'eingebettet') + ';\n' + read('sprachladen.js') + 'if (typeof module !== "undefined") module.exports = I18N;\n';
   const maske = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
-  const bloecke = native ? '' : Object.keys(sprachen).map((l) => '<script type="application/json" id="solo-sprache-' + l + '">' + maske(sprachen[l]) + '</script>\n').join('');
+  // Web: komprimiert (Deflate, Base64), entpackt in src/sprachladen.js (Leistungs-Benchmark 01.12.2026: Datei 7,6 → etwa 4,5 MB)
+  const packe = (o) => { const roh = Buffer.from(JSON.stringify(o), 'utf8'); return JSON.stringify(['deflate-raw', roh.length, zlib.deflateRawSync(roh, { level: 9 }).toString('base64')]); };
+  const bloecke = native ? '' : Object.keys(sprachen).map((l) => '<script type="application/json" id="solo-sprache-' + l + '">' + packe(sprachen[l]) + '</script>\n').join('') +
+    '<script type="application/json" id="solo-daten-einfach">' + packe(einfach) + '</script>\n';
   const dateien = native ? Object.fromEntries(Object.keys(sprachen).map((l) => [l + '.js', 'SprachLaden.dazu(' + JSON.stringify(l) + ', ' + maske(sprachen[l]) + ');\n'])) : {};
   return { js, bloecke, dateien };
 }
@@ -155,6 +161,11 @@ function jsonData(name) {
   const f = path.join(ROOT, 'content', name);
   return fs.existsSync(f) ? JSON.stringify(JSON.parse(fs.readFileSync(f, 'utf8'))) : 'null';
 }
+
+// Große Datenobjekte im Startskript als JSON.parse('…') statt als Objekt-Literal: V8 liest JSON deutlich schneller als JavaScript
+// (v8.dev/blog/cost-of-javascript-2019, „JSON.parse“). Gleicher Inhalt; „<“ maskiert, damit nie </script> im Text steht.
+// Zeichenkette in einfachen Anführungszeichen (JSON enthält viele " und kaum '): nur \\, ' und < maskieren; Zeilenumbrüche gibt es in JSON.stringify nicht.
+function alsJson(json) { return json === 'null' ? 'null' : "JSON.parse('" + json.replace(/[\\'<\u2028\u2029]/g, (c) => (c === '<' ? '\\u003c' : c === '\u2028' ? '\\u2028' : c === '\u2029' ? '\\u2029' : '\\' + c)) + "')"; }
 
 // Prüfpaket (Brief prüfen): Abschnitte, Stile und Bausteine aus erweiterungen/ – eine Quelle für App und Vorschau.
 // Die Abschnitte stehen in erweiterungen/vorschau.html; die Stile werden auf .pp beschränkt, damit sie die App nicht verändern.
@@ -208,7 +219,7 @@ function briefEinfachJs() {
   if (!fs.existsSync(f)) return 'const BRIEF_EINFACH = null;\n';
   // nur eigene einfache Fassungen ausliefern; "=" (Standardtext gilt) braucht die App nicht
   const texte = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')).texte).filter(([, v]) => v !== '='));
-  return 'const BRIEF_EINFACH = ' + JSON.stringify({ texte }) + ';\n';
+  return 'const BRIEF_EINFACH = ' + alsJson(JSON.stringify({ texte })) + ';\n';
 }
 
 // Alltagswörter und alte Namen für die Suche: src/lang/suche/woerter/<Sprache>.json ({ Ziel-ID: [Wörter] }), in src/suche.js eingesetzt
@@ -221,11 +232,17 @@ function sucheJs() {
 }
 
 // Sicherheitsnetz für Übersetzungen: zentrale Liste src/lang/denetz/wichtig.json in src/denetz.js einsetzen (Marke /*WICHTIG*/null)
-function denetzJs() {
+// vari: Liste der wichtigen Schlüssel schon beim Bauen ermitteln (W.vorab, gleiche Regeln wie istWichtig in src/denetz.js), spart den ersten Sprachwechsel ~10–30 ms
+function denetzJs(vari) {
   const js = read('denetz.js');
   if (!js.includes('/*WICHTIG*/null')) throw new Error('Marke /*WICHTIG*/ fehlt in src/denetz.js');
   const w = JSON.parse(read(path.join('lang', 'denetz', 'wichtig.json')));
   Object.keys(w).forEach((k) => { if (k.startsWith('_')) delete w[k]; });
+  if (vari) {
+    const de = sprachObjekte(vari).de, text = w.textmuster ? new RegExp(w.textmuster) : null;
+    const sch = (w.schluessel || []).map((r) => new RegExp(r)), nie = (w.nie || []).map((r) => new RegExp(r));
+    w.vorab = Object.keys(de).filter((key) => { const v = de[key]; return typeof v === 'string' && !!v && !nie.some((r) => r.test(key)) && (sch.some((r) => r.test(key)) || (!!text && text.test(v))); });
+  }
   return js.replace('/*WICHTIG*/null', () => JSON.stringify(w));
 }
 
@@ -260,7 +277,7 @@ function render(opts = {}) {
   const vari = variante(opts.variante);
   const pp = pruefpaket();
   const sprachTeile = i18nGeteilt(!!opts.native, vari);
-  const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(), denetz: denetzJs(), navigation: read('navigation.js'), app: read('app.js') };
+  const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(), denetz: denetzJs(vari), navigation: read('navigation.js'), app: read('app.js') };
   if (opts.native) {
     if (!parts.app.includes('/*NATIVE*/ false')) throw new Error('Marker /*NATIVE*/ fehlt in src/app.js');
     parts.app = parts.app.replace('/*NATIVE*/ false', 'true');
@@ -284,14 +301,13 @@ function render(opts = {}) {
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
   const html = vorlage
-    .replace('<script>\n/*I18N*/\n', () => sprachTeile.bloecke + '<script>\n/*I18N*/\n') // Datenblöcke vor den Skripten: beim Start schon im DOM
     .replace('/*RULES*/\n', () => parts.rules)
     .replace('/*I18N*/\n', () => parts.i18n)
     .replace('/*FMT*/\n', () => parts.fmt)
     .replace('/*PLZ*/\n', () => parts.plz)
-    .replace('/*PLZDATA*/null', () => (opts.plz === false ? 'null' : plzData()))
+    .replace('/*PLZDATA*/null', () => (opts.plz === false ? 'null' : alsJson(plzData())))
     .replace('/*BEHOERDEN*/\n', () => parts.behoerden)
-    .replace('/*BEHOERDENDATA*/null', () => (opts.plz === false ? 'null' : behoerdenData()))
+    .replace('/*BEHOERDENDATA*/null', () => (opts.plz === false ? 'null' : alsJson(behoerdenData())))
     .replace('/*FORMULARE*/\n', () => parts.formulare)
     .replace('/*QRCODE*/\n', () => parts.qrcode)
     .replace('/*WEITERGABE*/\n', () => parts.weitergabe)
@@ -312,7 +328,8 @@ function render(opts = {}) {
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|SCHULDEN|GELD|NAVIGATION|SCHRITTE|KLIENT|SUCHE|DENETZ|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
-  return { html: ohneKommentare(html), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, variante: vari };
+  // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)
+  return { html: ohneKommentare(html) + (sprachTeile.bloecke ? '\n' + sprachTeile.bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, variante: vari };
 }
 
 // Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9). Erlaubt genau das, was die Seite braucht:
@@ -335,7 +352,7 @@ function build() {
   // Safari (WebKit) die Umlaute falsch; ohne Viewport ist die Seite auf dem Handy winzig. Die App setzt ihren Kopf selbst (build-app.js).
   const doc = '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + WEB_CSP + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n<link rel="icon" href="data:,">\n</head>\n<body>\n' + html + '\n</body>\n</html>\n';
   fs.writeFileSync(path.join(DIST, vari.datei), doc);
-  const startTeil = html.replace(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g, '');
+  const startTeil = html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, '');
   console.log('Web-Build (' + vari.name + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 

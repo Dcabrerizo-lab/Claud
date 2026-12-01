@@ -5,8 +5,14 @@ const Fmt = (function () {
     fr: 'fr-FR', 'fa-AF': 'fa-AF-u-ca-gregory-nu-latn', fa: 'fa-IR-u-ca-gregory-nu-latn', ps: 'ps-AF-u-ca-gregory-nu-latn', so: 'so-SO' };
   // Datum: wie in deutschen Bescheiden (TT.MM.JJJJ), wo das Landesformat missverständlich wäre (Dari: MM/TT/JJJJ; Farsi sonst persischer Kalender)
   var DATUM = { 'fa-AF': 'de-DE', fa: 'de-DE', ps: 'de-DE' };
+  // Formatierer je Sprache zwischenspeichern (toLocaleDateString legt bei jedem Aufruf einen neuen an; Haushaltsbuch: ein Datum je Eintrag)
+  var DF = {};
   function datum(d, lang) {
-    try { return d.toLocaleDateString(DATUM[lang] || LOCALE[lang] || 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/[\u200e\u200f\u061c]/g, ''); } catch (e) { return d.toLocaleDateString('de-DE'); }
+    try {
+      var loc = DATUM[lang] || LOCALE[lang] || 'de-DE';
+      if (!DF[loc]) DF[loc] = new Intl.DateTimeFormat(loc, { day: '2-digit', month: '2-digit', year: 'numeric' });
+      return DF[loc].format(d).replace(/[\u200e\u200f\u061c]/g, '');
+    } catch (e) { return d.toLocaleDateString('de-DE'); }
   }
   // Stand der Regeln („November 2026“) in der gewählten Sprache: Monatsname aus dem Gerät (Intl), sonst „11/2026“; Deutsch bleibt, wie es ist
   var MONATE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];

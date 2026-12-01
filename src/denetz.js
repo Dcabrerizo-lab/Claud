@@ -24,6 +24,7 @@
   var INNEN = { SUMMARY: 1, LI: 1, TD: 1, DD: 1, DT: 1 }; // Zeile kommt ans Ende des Elements statt dahinter (gültiges HTML, sichtbar bei zugeklappten Details)
 
   function istWichtig(k) {
+    if (!wichtig && W.vorab) { wichtig = {}; W.vorab.forEach(function (key) { wichtig[key] = true; }); } // beim Bauen ermittelt (scripts/build.js)
     if (!wichtig) {
       wichtig = {};
       var text = W.textmuster ? new RegExp(W.textmuster) : null;
