@@ -805,6 +805,7 @@
   .vg-gruppe { max-width: 60ch; margin: 0 0 20px; }
   .vg-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .vg-kopf h3 { margin: 0; }
+  .vg-kopf .chip { flex: none; white-space: nowrap; }
   .vg-liste { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
   .vg-zeile { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--r-item, 16px); background: var(--surface); color: var(--ink); font: inherit; text-align: start; box-sizing: border-box; }
   button.vg-zeile { cursor: pointer; }
@@ -822,6 +823,24 @@
   .vg-gerkl { margin: 6px 0; padding-inline-start: 20px; }
   .vg-liste .btns { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 4px 0; }
   .vg-sicher { margin: 4px 0 0; }
+  /* „Mein Ordner“ (30.11.2026): „Als Nächstes“ als weiße Karte mit farbigem Rand (Fristen auffällig), Überschrift „Gespeichert“, Bereich unten */
+  #ordnerNaechst { max-width: 60ch; margin: 0 0 20px; }
+  .or-naechst { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 2px solid var(--accent); border-inline-start-width: 8px; border-radius: var(--r-item, 22px); background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; box-shadow: var(--shadow-s); }
+  .or-naechst.bald { border-color: var(--warn); }
+  .or-naechst.vorbei { border-color: var(--bad); }
+  .or-naechst-txt { flex: 1; min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+  .or-naechst-k { font-size: .85em; font-weight: 700; color: var(--muted); }
+  .or-naechst-titel { font-size: 1.15em; line-height: 1.3; }
+  .or-naechst-d { justify-self: start; font-weight: 700; color: var(--accent); }
+  .or-naechst.bald .or-naechst-d { color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 2px 8px; }
+  .or-naechst.vorbei .or-naechst-d { color: var(--bad); background: var(--bad-bg); border-radius: 8px; padding: 2px 8px; }
+  .or-h { font-size: 1em; margin: 0 0 8px; max-width: 60ch; }
+  .ordner-einstieg { max-width: 60ch; margin: 0 0 8px; }
+  #ordnerUnten { max-width: 60ch; margin-top: 24px; }
+  #ordnerUnten:empty { display: none; }
+  .vg-unten { margin: 0; }
+  .vg-unten .vg-liste { margin: 0; }
+  .vg-unten .msg:empty { min-height: 0; margin: 0; }
   .vg-ablauf { font-weight: 700; }
   .vg-sperre { position: fixed; inset: 0; z-index: 1000; font-family: var(--font-body); background: var(--bg); color: var(--ink); display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; }
   .vg-sperre-box { max-width: 26em; width: 100%; }
@@ -2011,9 +2030,14 @@
     <section id="v-ordner" class="ansicht" aria-labelledby="h-ordner" hidden>
       <div id="ordnerHaupt">
         <h2 id="h-ordner" class="ans-h" data-t="nav.ordner"></h2>
-        <p class="small muted ordner-intro" id="ordnerIntro" data-t="vg.ordner.t"></p>
+        <!-- Aufbau (30.11.2026): 1. „Als Nächstes“ (nächste offene Frist, nur wenn es eine gibt) – 2. Vorgänge (nur bei mehreren hier oben,
+             wie eine Profilauswahl; bei einem Vorgang unten in #ordnerUnten) – 3. „Gespeichert“: Inhalte des geöffneten Vorgangs, leere Bereiche
+             ausgeblendet – 4. „Frist eintragen“ – 5. unten: weiterer Vorgang, Von der Beratung bekommen, PIN-Sperre. Füllen: vgRender/ordnerRender (app.js) -->
+        <div id="ordnerNaechst" hidden></div>
         <div class="vg-gruppe" id="setHaushalte" hidden></div>
+        <h3 class="or-h" id="orInhaltH" hidden></h3>
         <ul id="ordnerKarten" class="zeilen"></ul>
+        <div id="ordnerUnten"></div>
         <!-- Von der Beratung bekommen (src/weitergabe.js, für alle Nutzer): SoLo-Datei öffnen oder QR-Code scannen → neuer Vorgang -->
         <details class="kw-import" id="kwImport">
           <summary data-t="kw.imp.h"></summary>
@@ -2024,6 +2048,7 @@
           <p class="msg" id="kwImpMsg" role="status"></p>
           <div id="kwImpBox" hidden></div>
         </details>
+        <p class="vg-sicher" id="vgSicherP"></p>
       </div>
       <!-- Fristen (src/fristen.js): Unterseite von „Mein Ordner“, kein eigener Bereich. Namen v-fristen/startFristen nicht wieder benutzen (1.3.0) -->
       <div id="ordnerFristen" class="unterseite" data-seite="fristen" hidden>

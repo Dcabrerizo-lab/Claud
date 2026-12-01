@@ -62,6 +62,9 @@ const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte butto
   ck('[wechsel] B: Personenzeile der Jobcenter-Prüfung wieder leer (eine Zeile)', $('bs-personen').children.length === 1 && [...$('bs-personen').querySelectorAll('input')].every((i) => i.type === 'checkbox' ? !i.checked : i.value === ''));
   ck('[wechsel] B: keine Schreiben aus A', [...d.querySelectorAll('section[id^="p-"] textarea')].every((t) => t.value === ''));
   ck('[wechsel] B: Absender aus dem Brief von A in keinem Feld', ![...d.querySelectorAll('#checkBox input, #checkBox textarea')].some((i) => /Richard-Wagner-Platz/.test(i.value)));
+  // Mein Ordner mit mehreren Vorgängen (Aufbau 30.11.2026): Vorgänge oben (wie eine Profilauswahl), darunter „Gespeichert für <Name>“
+  ordner(s);
+  ck('[wechsel] Ordner: mehrere Vorgänge oben vor den Inhalten, Überschrift mit Namen des geöffneten', !$('setHaushalte').closest('#ordnerUnten') && ($('setHaushalte').compareDocumentPosition($('ordnerKarten')) & 4) && !$('orInhaltH').hidden && $('orInhaltH').textContent === 'Gespeichert für Klient B', $('orInhaltH').textContent);
   // zurück zu A: der Brief wurde nie gespeichert, also auch dort leer
   wechsel(s, 'Klient A'); await warte(20);
   ck('[wechsel] zurück zu A: Brieftext wurde nicht gespeichert', $('elText').value === '' && d.querySelectorAll('.pp-erkannt').length === 0);
