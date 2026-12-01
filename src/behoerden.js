@@ -164,6 +164,8 @@ const Behoerden = (function () {
       if (K.g) for (var g in K.g) if (has(K.g, g) && has(K.g[g], l)) return null;
       v = K.d[l];
     }
+    // -2: Portalverbund zeigt, dass der Kreis hier nicht sicher zuständig ist (tools/build-behoerden-pvog.js) → kein Rückfall auf den Kreis
+    if (v === -2) return { kein: true };
     var e = typeof v === 'number' && v >= 0 ? P.o[v] : null;
     if (!e) return null;
     return { name: e[0], abt: ZUST[id].abt, anschrift: e[1], haus: e[2] || null, web: e[3] || '', quelle: 'https://servicesuche.bund.de', quelleArt: 'pvog', stand: P.stand && P.stand.abgerufen || '' };
@@ -183,8 +185,11 @@ const Behoerden = (function () {
     if (!D || !has(ZUST, id)) return null;
     var a = ags == null ? '' : String(ags), kreis = a.length === 12 ? a.slice(0, 5) : a;
     if (ZUST[id].typ === 'fest' || ZUST[id].typ === 'fk') return fuerKreis(id, kreis || ags);
-    if (kreis.slice(0, 2) === '09') return fuerKreis(id, kreis) || pvog(id, a);
-    return pvog(id, a) || fuerKreis(id, kreis || ags);
+    var pv;
+    if (kreis.slice(0, 2) === '09') { pv = fuerKreis(id, kreis) || pvog(id, a); return pv && pv.kein ? null : pv; }
+    pv = pvog(id, a);
+    if (pv) return pv.kein ? null : pv;
+    return fuerKreis(id, kreis || ags);
   }
   function fuerKreis(id, ags) {
     if (!D || !has(ZUST, id)) return null;

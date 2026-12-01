@@ -82,9 +82,13 @@ var FristenOrdner = (function () {
     var n = +m[1]; return m[2] === 'M' ? endeMonat(bekannt, n) : m[2] === 'W' ? endeWochen(bekannt, n) : endeTage(bekannt, n);
   }
   // Nur für Bescheide (Widerspruch): Zugang (Zustellung, persönlich) sonst Briefdatum + 4; ohne Datum nur mit Erhalt: „Ungefähr“
+  // post: 3 = Bescheid einer Landesbehörde nach Landes-VwVfG (Wohnberechtigungsschein, Rundfunkbeitrag): § 41 Abs. 2 VwVfG (Bund) und z. B.
+  // Art. 41 Abs. 2 BayVwVfG nennen seit 2025 den vierten Tag (gesetze-im-internet.de/vwvfg/__41.html, lxgesetze.de/bayvwvfg/41, Abruf
+  // 01.12.2026); dass alle 16 Länder das übernommen haben, ist nicht amtlich belegt. Für das Ende der Frist rechnet SoLo deshalb vorsichtig
+  // mit dem dritten Tag (früheres Ende = sichere Seite). SGB X (§ 37 Abs. 2) gilt für Wohngeld, BAföG, UVG usw. weiter mit 4 Tagen.
   function bekanntgabe(b) {
     if (b.zugang) return { bekannt: b.zugang, wort: 'gerechnet' };
-    if (b.datum) return { bekannt: plusTage(b.datum, 4), wort: 'gerechnet' };
+    if (b.datum) return { bekannt: plusTage(b.datum, b.post === 3 ? 3 : 4), wort: 'gerechnet' };
     if (b.erhalten) return { bekannt: b.erhalten, wort: 'ungefaehr' };
     return null;
   }
@@ -107,7 +111,7 @@ var FristenOrdner = (function () {
     var bis = z && frist ? endeDauer(z.bekannt, frist) : null;
     return bis ? { bis: bis, wort: z.wort, bekannt: z.bekannt } : { bis: null, wort: 'offen', bekannt: null };
   }
-  function widerspruch(datum, zugang, erhalten) { return rechne({ art: 'wid', basis: { datum: datum || null, zugang: zugang || null, erhalten: erhalten || null } }); }
+  function widerspruch(datum, zugang, erhalten, post) { return rechne({ art: 'wid', basis: { datum: datum || null, zugang: zugang || null, erhalten: erhalten || null, post: post === 3 ? 3 : undefined } }); }
   function faellig(e) { return plusTage(e.bis, -BALD); }
 
   // Frist aus dem Text eines Briefs (Anhörung, Mitwirkung): rechnet nur, speichert nichts.
@@ -165,6 +169,7 @@ var FristenOrdner = (function () {
       erledigt: tagOderNull(x.erledigt), spaeter: tagOderNull(x.spaeter), neu: typeof x.neu === 'number' && isFinite(x.neu) ? x.neu : Date.now()
     };
     if (b.abBrief === true && (e.art === 'mit' || e.art === 'anh')) e.basis.abBrief = true;
+    if (b.post === 3 && e.art === 'wid') e.basis.post = 3; // Landesbehörde: vorsichtig 3 Tage (bekanntgabe)
     var notiz = textSauber(x.notiz, NOTIZ_MAX); if (notiz) e.notiz = notiz;
     if (typeof x.schluessel === 'string' && /^[a-z0-9-]{1,40}$/.test(x.schluessel)) e.schluessel = x.schluessel;
     if (e.art === 'eigen' && !e.titel) return null;
@@ -391,7 +396,7 @@ var FristenOrdner = (function () {
     if (e.wort === 'fest') return t('fri.rechnung.fest');
     if (e.wort === 'offen') return t('fri.wort.offen.t');
     var dauer = dauerText(e.art === 'wid' ? b.frist || '1M' : (e.art === 'mb' || e.art === 'vb') ? '2W' : b.frist);
-    if (e.art === 'wid') return b.zugang ? t('fri.rechnung.wid.zugang', { bekannt: datumText(r.bekannt) }) : b.datum ? t('fri.rechnung.wid', { datum: datumText(b.datum), bekannt: datumText(r.bekannt) }) : t('fri.rechnung.wid.ohne', { bekannt: datumText(r.bekannt) });
+    if (e.art === 'wid') return b.zugang ? t('fri.rechnung.wid.zugang', { bekannt: datumText(r.bekannt) }) : b.datum ? t(b.post === 3 ? 'fri.rechnung.wid3' : 'fri.rechnung.wid', { datum: datumText(b.datum), bekannt: datumText(r.bekannt) }) : t('fri.rechnung.wid.ohne', { bekannt: datumText(r.bekannt) });
     if (e.art === 'mb' || e.art === 'vb') return t('fri.rechnung.zustellung', { datum: datumText(b.zugang) });
     if (b.abBrief) return t('fri.rechnung.woche.brief', { datum: datumText(b.datum), dauer: dauer });
     return b.erhalten ? t('fri.rechnung.woche', { bekannt: datumText(b.erhalten), dauer: dauer }) : t('fri.rechnung.woche.ohne', { datum: datumText(b.datum), dauer: dauer });

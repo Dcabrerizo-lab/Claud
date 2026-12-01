@@ -41,9 +41,30 @@ if (GV) {
   const sig = PV.o.map((e) => e[0] + '|' + e[1].join('|') + '|' + (e[2] ? e[2].join('|') : '') + '|' + e[3]);
   check('[beh-pvog] Keine doppelten Stellen', new Set(sig).size === sig.length, sig.length - new Set(sig).size);
   check('[beh-pvog] Keine Sammelstellen ohne Ortsbezug (Hotline, Dienststellenfinder)', !PV.o.some((e) => /hotline|dienststellenfinder/i.test(e[0])));
-  const idxOk = Object.values(PV.k).every((e) => [e.d].concat(Object.values(e.g || {})).every((m) => Object.entries(m).every(([l, v]) => LEIST.includes(l) && Number.isInteger(v) && v >= -1 && v < PV.o.length)));
-  check('[beh-pvog] Alle Verweise gültig (Stelle oder -1 = unsicher), nur bekannte Leistungen', idxOk);
+  const idxOk = Object.values(PV.k).every((e) => [e.d].concat(Object.values(e.g || {})).every((m) => Object.entries(m).every(([l, v]) => LEIST.includes(l) && Number.isInteger(v) && v >= -2 && v < PV.o.length)));
+  check('[beh-pvog] Alle Verweise gültig (Stelle, -1 = unsicher, -2 = unsicher ohne Kreis-Rückfall), nur bekannte Leistungen', idxOk);
   check('[beh-pvog] Jede Stelle wird genutzt', (() => { const used = new Set(); Object.values(PV.k).forEach((e) => [e.d].concat(Object.values(e.g || {})).forEach((m) => Object.values(m).forEach((v) => used.add(v)))); return PV.o.every((_, i) => used.has(i)); })());
+}
+// Kein irreführender Name: Stellen mit angehängter Zuständigkeitsliste, die die gesuchte Leistung nicht nennt, erscheinen nur mit dem
+// Behördennamen (tools/build-behoerden-pvog.js nameFuer, Prüfung 01.12.2026; Beispiel Erfurt Wohngeld „… - BAföG, BerRehaG“)
+{
+  const r = bd('wohngeld', '160510000000');
+  check('[beh-pvog] Erfurt Wohngeld: Behördenname ohne fremde Zuständigkeitsliste („BAföG, BerRehaG“)', r && r.name === 'Landeshauptstadt Erfurt, Stadtverwaltung' && !PV.o.some((e) => /BerRehaG/.test(e[0])), r && r.name);
+  const fremd = [];
+  Object.values(PV.k).forEach((e) => [e.d].concat(Object.values(e.g || {})).forEach((m) => {
+    const w = m.wohngeld; if (w >= 0 && /,/.test(PV.o[w][0]) && /bafög|ausbildungsförderung|asyl|elterngeld|unterhaltsvorschuss/i.test(PV.o[w][0]) && !/wohngeld|lastenzuschuss|wohnen\b|wohnungswesen/i.test(PV.o[w][0])) fremd.push(PV.o[w][0]);
+  }));
+  check('[beh-pvog] Wohngeld: keine Stelle, deren Namensliste andere Leistungen nennt, aber nicht Wohngeld', fremd.length === 0, [...new Set(fremd)].slice(0, 3));
+}
+// Städte mit eigener Zuständigkeit (Prüfung 01.12.2026): kein Rückfall auf den Landkreis, wenn der Portalverbund für die Stadt keine
+// eindeutige Stelle nennt; Rostock Wohngeld (Anschrift widersprüchlich): nur die Stadt selbst
+{
+  const nichtKreis = (id, ars) => { const r = bd(id, ars); return !r || !/^Landkreis/.test(r.name); };
+  check('[beh-pvog] Wohngeld Tübingen (Große Kreisstadt): nicht der Landkreis', nichtKreis('wohngeld', '084160041041'), (bd('wohngeld', '084160041041') || {}).name);
+  check('[beh-pvog] Wohngeld Lüneburg (große selbständige Stadt): nicht der Landkreis', nichtKreis('wohngeld', '033550022022'), (bd('wohngeld', '033550022022') || {}).name);
+  check('[beh-pvog] Grundsicherung im Alter Stadt Göttingen (Sonderstatus): nicht der Landkreis', nichtKreis('gsa', '031590016016') && nichtKreis('hlu', '031590016016'), (bd('gsa', '031590016016') || {}).name);
+  const ro = bd('wohngeld', '130030000000');
+  check('[beh-pvog] Rostock Wohngeld: keine Abteilungsanschrift aus dem Portalverbund, nur die Stadt', !ro || (ro.quelleArt !== 'pvog' && !/Rigaer|Fallada/.test((ro.anschrift || []).join())), ro && [ro.name, ro.anschrift]);
 }
 // Größe: Download je Gerät bleibt klein (Daten roh höchstens 1,5 MB)
 check('[beh-pvog] Datensatz höchstens 1,5 MB', fs.statSync(C('behoerden-pvog.json')).size <= 1.5 * 1024 * 1024, fs.statSync(C('behoerden-pvog.json')).size);
@@ -62,6 +83,9 @@ check('[beh-pvog] Datensatz höchstens 1,5 MB', fs.statSync(C('behoerden-pvog.js
   check('[beh-pvog-logik] Unsicher (-1, mehrere Stellen): keine Angabe', Behoerden.fuer('uvg', '059990000001') === null);
   check('[beh-pvog-logik] Budget für Arbeit folgt der Eingliederungshilfe; fehlende Leistung: keine Angabe', Behoerden.fuer('arbeit', '069990000001') === null && Behoerden.fuer('gsa', '069990000001').name === 'Stadt B Wohngeld');
   check('[beh-pvog-logik] PLZ -> Gemeinde: eine Gemeinde für die ganze PLZ, sonst nach Ort; unbekannter Ort: null', Behoerden.gemeinde('11111', null, '05999') === '059990000001' && Behoerden.gemeinde('22222', 'B-Dorf', '05999') === '059990000002' && Behoerden.gemeinde('22222', 'C-Dorf', '05999') === null && Behoerden.gemeinde('33333', 'X', '05999') === null);
+  T.pvog.k['05999'].g['0000003'] = { gsa: -2 };
+  Behoerden.init(T);
+  check('[beh-pvog-logik] -2 (Kreis hier nicht sicher zuständig): keine Angabe, auch nicht aus den Kreisdaten', Behoerden.fuer('gsa', '059990000003') === null && Behoerden.fuer('gsa', '059990000001').name === 'Stadt A Wohngeldstelle');
   check('[beh-pvog-logik] Ungültige Schlüssel: keine Angabe', Behoerden.fuer('wohngeld', '05999abc') === null && Behoerden.fuer('wohngeld', '0599900000') === null);
   // Bayern: geprüfte Landesdaten haben Vorrang, PVOG nur für Lücken
   T.pvog.k['09572'] = { d: { wohngeld: 1, wbs: 1 } };

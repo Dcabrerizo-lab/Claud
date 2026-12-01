@@ -139,6 +139,7 @@
   "fri.feld.fest.fehlt": "Schreiben Sie den Tag dazu.",
   "fri.rechnung.feiertag": "Die App rechnet nur mit Feiertagen in ganz Deutschland. Gibt es in Ihrem Bundesland noch einen Feiertag? Dann kann es 1 Tag später sein.",
   "fri.rechnung.wid": "Der Brief ist vom {datum}. Für das Amt kommt ein Brief 4 Tage später an: {bekannt}. Ab dann haben Sie 1 Monat Zeit. Ist der letzte Tag ein Samstag, Sonntag oder Feiertag? Dann dürfen Sie bis zum nächsten Werktag.",
+  "fri.rechnung.wid3": "Der Brief ist vom {datum}. Bei dieser Stelle kommt ein Brief für das Amt 3 oder 4 Tage später an. Das hängt vom Bundesland ab. Die App rechnet zur Sicherheit mit 3 Tagen: {bekannt}. Ab dann haben Sie 1 Monat Zeit. Ist der letzte Tag ein Samstag, Sonntag oder Feiertag? Dann dürfen Sie bis zum nächsten Werktag.",
   "fri.rechnung.wid.ohne": "Das Datum vom Brief fehlt. Die App rechnet ab dem Tag, an dem Sie den Brief bekommen haben: {bekannt}. Ab dann haben Sie 1 Monat Zeit.",
   "fri.rechnung.wid.zugang": "Sie haben den Brief am {bekannt} bekommen. Ab dann haben Sie 1 Monat Zeit.",
   "fri.rechnung.woche": "Sie haben den Brief am {bekannt} bekommen. Ab dann haben Sie so viel Zeit: {dauer}.",

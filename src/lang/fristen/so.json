@@ -19,6 +19,7 @@
   "fri.wort.offen.t": "Waqtigan taariikh ayaa ka maqan. Taabo „Beddel taariikhda“ oo geli.",
   "fri.rechnung": "Sidan ayaa loo xisaabiyay",
   "fri.rechnung.wid": "Warqad taariikhdeedu tahay {datum}. Warqad boosta lagu soo diray waxaa loo tixgeliyaa in la gaarsiiyay maalinta afraad ka dib: {bekannt}. Laga bilaabo markaas, hal bil. Haddii dhammaadku ku beego Sabti, Axad ama fasax rasmi ah, waqtigu wuxuu dhammaanayaa maalinta shaqo ee xigta.",
+  "fri.rechnung.wid3": "Warqad taariikhdeedu tahay {datum}. Iyadoo ku xiran gobolka, warqad boosta lagu soo diray waxaa loo tixgeliyaa in la gaarsiiyay maalinta saddexaad ama afraad ka dib. App-ku si taxaddar leh ayuu u xisaabiyaa maalinta saddexaad: {bekannt}. Laga bilaabo markaas, hal bil. Haddii dhammaadku ku beego Sabti, Axad ama fasax rasmi ah, waqtigu wuxuu dhammaanayaa maalinta shaqo ee xigta.",
   "fri.rechnung.wid.ohne": "Taariikhda warqadda ayaa maqan. Abku wuxuu ka xisaabiyaa maalinta aad heshay: {bekannt}. Laga bilaabo markaas, hal bil. Haddii dhammaadku ku beego Sabti, Axad ama fasax rasmi ah, waqtigu wuxuu dhammaanayaa maalinta shaqo ee xigta.",
   "fri.rechnung.woche": "Warqadda waxaa la helay {bekannt}. Laga bilaabo maalinta xigta: {dauer}. Haddii dhammaadku ku beego Sabti, Axad ama fasax rasmi ah, waqtigu wuxuu dhammaanayaa maalinta shaqo ee xigta.",
   "fri.rechnung.woche.ohne": "Warqad taariikhdeedu tahay {datum}. Ma aadan gelin goorta ay timid. Sidaas darteed abku si taxaddar leh ayuu uga xisaabiyaa taariikhda warqadda: {dauer}. Geli goorta warqaddu timid, markaas way saxnaanaysaa.",

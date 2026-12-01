@@ -54,9 +54,39 @@ const oeLaender = {};
 Object.entries(Z).forEach(([ars, z]) => Object.values(z).forEach((li) => li.forEach(([id]) => { (oeLaender[id] = oeLaender[id] || new Set()).add(ars.slice(0, 2)); })));
 const zentral = new Set(Object.keys(oeLaender).filter((id) => oeLaender[id].size >= 3));
 
+// Namen mit angehängter Zuständigkeitsliste, die die gesuchte Leistung nicht nennt (z. B. „Landeshauptstadt Erfurt, Stadtverwaltung -
+// BAföG, BerRehaG“ als Stelle für Wohngeld), führen in die Irre (Prüfung 01.12.2026). Regel: Nennt der Teil nach dem ersten „ - “ bzw. „: “
+// (ohne Behördenname davor: der ganze Name) als Liste mit Komma andere Leistungen, aber nicht die gesuchte, steht für diese Leistung nur der Behördenname davor;
+// ohne Behördenname davor ist die Angabe unsicher (-1 → App nennt nur die Art der Stelle). Anschrift bleibt unverändert.
+const BEHOERDE = /(stadt|kreis|landrat|amt|gemeinde|verwaltung|bezirk|verband|ministerium|senat|region|agentur|bank|jobcenter|zentrum|behörde|stelle|kasse|landes|städte|samtgemeinde|verbandsgemeinde)/i;
+const LEISTUNGSWORT = /bafög|ausbildungsförderung|berrehag|wohngeld|lastenzuschuss|elterngeld|\buvg\b|unterhaltsvorschuss|grundsicherung|asyl|eingliederungshilfe|hilfe zur pflege|blind|schwerbehindert|bildung und teilhabe|bildung- u|\bbut\b|lebensunterhalt|\bhlu\b|sozialhilfe|sgb xii|wohnberechtigung|wohnungsbindung|wohnraumförderung|wohnungsbauförderung|bürgergeld|jobcenter|kriegsopfer|\busg\b/i;
+const NENNT = {
+  wohngeld: /wohngeld|lastenzuschuss|wohnen\b|wohnungswesen/i,
+  gsa: /grundsicherung|sgb xii|sozialhilfe|soziale hilfen|existenzsicherung|lebensunterhalt/i,
+  hlu: /lebensunterhalt|\bhlu\b|sozialhilfe|sgb xii|soziale hilfen|grundsicherung|existenzsicherung/i,
+  uvg: /unterhaltsvorschuss|\buvg\b|unterhalt/i,
+  but: /bildung und teilhabe|bildung- u|\bbut\b|teilhabe/i,
+  wbs: /wohnberechtigung|wohnungsbindung|wohnraum|wohnungswesen|wohnungsbau|wohnen\b/i,
+  ggeld: /jobcenter|bürgergeld|grundsicherungsgeld|sgb ii\b|sgb 2\b/i,
+  elterngeld: /elterngeld/i,
+  ausweis: /schwerbehindert|ausweis|versorgungsamt|sinnesbehindert/i,
+  blindengeld: /blind/i,
+  blh: /blind|sgb xii|sozialhilfe/i,
+  hzp: /pflege|sgb xii|sozialhilfe/i,
+  eingl: /eingliederung|teilhabe|behinder/i,
+  asylblg: /asyl|flüchtling|migration|ausländer|integration/i
+};
+function nameFuer(name, leistung) {
+  const m = /^(.*?)(?: - |: )(.*)$/.exec(name);
+  const kopf = m && BEHOERDE.test(m[1]) ? m[1].trim() : '', rest = kopf ? m[2] : name;
+  // nur Listen (mit Komma), keine einzelne Abteilungsbezeichnung wie „Wohngeldstelle“ (dort oft auch Bildung und Teilhabe)
+  if (rest.indexOf(',') < 0 || !LEISTUNGSWORT.test(rest) || !NENNT[leistung] || NENNT[leistung].test(rest)) return name;
+  return kopf || null;
+}
+
 // Stellen-Tabelle
 const oIdx = {}, sigIdx = {}, o = [];
-function stelleIdx(id, landCode) {
+function stelleIdx(id, landCode, leistung) {
   const e0 = OE[id];
   if (!e0 || !e0.name) { grund('ohne Daten'); return -1; }
   const e = Object.assign({}, e0, { haus: sauber(e0.haus), post: sauber(e0.post) });
@@ -67,38 +97,52 @@ function stelleIdx(id, landCode) {
   const pl = plzLand((anschriftOk(e.haus) ? e.haus : brief)[1].slice(0, 5));
   if (pl.length && !pl.includes(LAND[landCode])) { grund('Stelle in anderem Land'); return -1; }
   if (/hotline|dienststellenfinder|servicecenter/i.test(e.name)) { grund('Sammelstelle ohne Ortsbezug'); return -1; }
-  if (oIdx[id] === undefined) {
+  const nameL = nameFuer(e.name.replace(/\s+/g, ' ').trim(), leistung);
+  if (nameL === null) { grund('Name nennt nur andere Leistungen'); return -2; }
+  const key = id + '|' + nameL;
+  if (oIdx[key] === undefined) {
     // gleiche Stelle unter mehreren Kennungen (gleicher Name, gleiche Anschrift): nur einmal speichern
     const haus = anschriftOk(e.haus) && e.haus.join('|') !== brief.join('|') ? e.haus : 0;
     // Name ohne Behörde und ohne Ort (z. B. „Sachgebiet Elterngeld“): Ort der Stelle in Klammern dazu, damit der Brief eindeutig ist
-    let name = e.name.replace(/\s+/g, ' ').trim();
+    let name = nameL;
     const ort = brief[1].slice(6);
-    if (!/(stadt|kreis|landrat|amt|gemeinde|verwaltung|bezirk|verband|ministerium|senat|region|agentur|bank|jobcenter|zentrum|behörde|stelle|kasse|landes|städte|samtgemeinde|verbandsgemeinde)/i.test(name) && name.indexOf(ort) < 0) name += ' (' + ort + ')';
+    if (!BEHOERDE.test(name) && name.indexOf(ort) < 0) name += ' (' + ort + ')';
     const zeile = [name, brief, haus, e.web || ''];
     const sig = JSON.stringify(zeile);
-    if (sigIdx[sig] !== undefined) { oIdx[id] = sigIdx[sig]; return oIdx[id]; }
+    if (sigIdx[sig] !== undefined) { oIdx[key] = sigIdx[sig]; return oIdx[key]; }
     sigIdx[sig] = o.length;
-    oIdx[id] = o.length;
+    oIdx[key] = o.length;
     o.push(zeile);
   }
-  return oIdx[id];
+  return oIdx[key];
 }
-function waehle(liste, landCode) {
+function waehle(liste, landCode, leistung) {
   if (!liste || !liste.length) { grund('keine Stelle im PVOG'); return -1; }
-  if (liste.length === 1) return stelleIdx(liste[0][0], landCode);
+  if (liste.length === 1) return stelleIdx(liste[0][0], landCode, leistung);
   const zust = liste.filter(([id, r]) => (r === '01' || r === '02') && !zentral.has(id));
-  if (zust.length !== 1) { grund('mehrere zuständige Stellen'); return -1; }
-  return stelleIdx(zust[0][0], landCode);
+  if (zust.length !== 1) { grund('mehrere zuständige Stellen'); return -3; } // -3: vorläufig, wird unten zu -1 oder -2
+  return stelleIdx(zust[0][0], landCode, leistung);
 }
 
-// Wert je Gemeinde und Leistung
+// Wert je Gemeinde und Leistung: Index der Stelle, -1 = keine sichere Angabe (App darf auf die bisherige Kreisangabe zurückfallen),
+// -2 = keine sichere Angabe und KEIN Rückfall auf den Kreis (src/behoerden.js), weil der Portalverbund zeigt, dass der Kreis hier nicht
+// sicher zuständig ist: mehrere Stellen vor Ort, Name nennt nur andere Leistungen, oder eine Stadt ohne Eintrag, während der Kreis für
+// die übrigen Gemeinden eine Stelle hat (Große Kreisstädte, große selbständige Städte, Sonderstatus; Prüfung 01.12.2026: Wohngeld
+// Tübingen und Lüneburg, Grundsicherung Stadt Göttingen zeigten sonst den Landkreis).
+// AUSSCHLUSS: Angaben, die amtlich nicht geklärt sind (-1: App nennt die bisherige Kreisangabe, bei kreisfreien Städten die Stadt selbst).
+const AUSSCHLUSS = {
+  // Rostock Wohngeld: Portalverbund „Rigaer Str. 10“, Faltblatt der Stadt (07.02.2023, mieter.wiro.de) „Hans-Fallada-Str. 1“; über
+  // rostock.de nicht klärbar (01.12.2026) → nur die Stadt (Impressum-Anschrift), keine Abteilungsanschrift.
+  '130030000000': ['wohngeld']
+};
 const wert = {}; // ARS -> {Leistung: Index}
 Object.keys(GV.gemeinden).forEach((ars) => {
   const z = Z[ars] || {};
   const w = {};
-  LEISTUNGEN.forEach((l) => { w[l] = waehle(z[l], ars.slice(0, 2)); });
+  LEISTUNGEN.forEach((l) => { w[l] = (AUSSCHLUSS[ars] || []).includes(l) ? (grund('amtlich nicht geklärt'), -1) : waehle(z[l], ars.slice(0, 2), l); });
   wert[ars] = w;
 });
+const istStadt = (ars) => /,\s*[^,]*stadt\b/i.test(GV.gemeinden[ars][0]);
 
 // Kreis: häufigster Wert, Abweichungen je Gemeinde
 const k = {};
@@ -107,9 +151,12 @@ Object.keys(wert).forEach((ars) => { (kreisGem[ars.slice(0, 5)] = kreisGem[ars.s
 Object.entries(kreisGem).forEach(([kr, gems]) => {
   const d = {}, g = {};
   LEISTUNGEN.forEach((l) => {
+    // mehrere Stellen vor Ort: in einer Stadt eines Landkreises kein Rückfall auf den Kreis (-2), sonst wie bisher (-1)
+    gems.forEach((a) => { if (wert[a][l] === -3) wert[a][l] = gems.length > 1 && istStadt(a) ? -2 : -1; });
     const n = {};
     gems.forEach((a) => { n[wert[a][l]] = (n[wert[a][l]] || 0) + 1; });
     const top = Number(Object.keys(n).sort((x, y) => n[y] - n[x] || Number(y) - Number(x))[0]);
+    if (top >= 0) gems.forEach((a) => { if (wert[a][l] === -1 && istStadt(a) && !(AUSSCHLUSS[a] || []).includes(l)) { wert[a][l] = -2; grund('Stadt ohne Eintrag, Kreis sonst zuständig'); } });
     if (top >= 0 || Object.keys(n).length > 1) d[l] = top;
     gems.forEach((a) => { if (wert[a][l] !== top) (g[a.slice(5)] = g[a.slice(5)] || {})[l] = wert[a][l]; });
   });

@@ -19,6 +19,7 @@
   "fri.wort.offen.t": "Dla tego terminu brakuje daty. Dotknij „Zmień datę” i wpisz ją.",
   "fri.rechnung": "Jak to obliczono",
   "fri.rechnung.wid": "Pismo z dnia {datum}. Pismo wysłane pocztą uważa się za doręczone czwartego dnia potem: {bekannt}. Od tego dnia jeden miesiąc. Jeśli koniec wypada w sobotę, niedzielę lub święto, termin kończy się w następnym dniu roboczym.",
+  "fri.rechnung.wid3": "Pismo z dnia {datum}. W zależności od kraju związkowego pismo wysłane pocztą uważa się za doręczone trzeciego lub czwartego dnia potem. Aplikacja liczy ostrożnie z trzecim dniem: {bekannt}. Od tego dnia jeden miesiąc. Jeśli koniec wypada w sobotę, niedzielę lub święto, termin kończy się w następnym dniu roboczym.",
   "fri.rechnung.wid.ohne": "Brakuje daty pisma. Aplikacja liczy od dnia, w którym je otrzymałeś(-aś): {bekannt}. Od tego dnia jeden miesiąc. Jeśli koniec wypada w sobotę, niedzielę lub święto, termin kończy się w następnym dniu roboczym.",
   "fri.rechnung.woche": "Pismo otrzymane {bekannt}. Od następnego dnia: {dauer}. Jeśli koniec wypada w sobotę, niedzielę lub święto, termin kończy się w następnym dniu roboczym.",
   "fri.rechnung.woche.ohne": "Pismo z dnia {datum}. Nie wpisano, kiedy dotarło. Dlatego aplikacja liczy ostrożnie od daty pisma: {dauer}. Wpisz, kiedy pismo dotarło, wtedy wynik będzie dokładny.",

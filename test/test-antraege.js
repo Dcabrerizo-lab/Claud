@@ -26,6 +26,13 @@ const u = (id, e) => (A.untaetigAb(id, e) || {}).tag || null;
 ck('[ant] § 88 Abs. 1 SGG: 6 Monate ab Eingang (abgeschickt + 4 Tage), Klage ab dem Tag danach', u('ggeld', { s: 'ab', ab: '2026-01-10' }) === '2026-07-15', u('ggeld', { s: 'ab', ab: '2026-01-10' }));
 ck('[ant] § 75 VwGO: 3 Monate ab Antrag', u('wohngeld', { s: 'ab', ab: '2026-01-10' }) === '2026-04-15');
 ck('[ant] § 88 Abs. 2 SGG: 3 Monate ab Widerspruch', u('kiz', { s: 'wid', wid: '2026-01-10' }) === '2026-04-15' && A.untaetigAb('kiz', { s: 'wid', wid: '2026-01-10' }).monate === 3);
+// Landes-VwVfG (Wohnberechtigungsschein, Rundfunkbeitrag): Widerspruchsfrist vorsichtig ab dem 3. Tag; SGB X und Klage-Datum weiter 4 Tage
+{
+  const F = globalThis.FristenOrdner;
+  ck('[ant] Widerspruchsfrist Landesbehörde: 3 Tage Postlauf (früheres Ende), SGB X 4 Tage', F.widerspruch('2026-01-13', null, null, 3).bis === '2026-02-16' && F.widerspruch('2026-01-13').bis === '2026-02-17', [F.widerspruch('2026-01-13', null, null, 3).bis, F.widerspruch('2026-01-13').bis]);
+  ck('[ant] Gemerkte Frist behält die 3 Tage (eintragSauber), nur bei Widerspruch', F.eintragSauber({ art: 'wid', basis: { datum: '2026-01-13', post: 3 } }).basis.post === 3 && !('post' in F.eintragSauber({ art: 'mit', basis: { datum: '2026-01-13', post: 3 } }).basis) && F.rechne(F.eintragSauber({ art: 'wid', basis: { datum: '2026-01-13', post: 3 } })).bis === '2026-02-16');
+  ck('[ant] Klage-Datum Rundfunkbeitrag bleibt mit 4 Tagen (späteres Datum = sichere Seite)', u('rundfunk', { s: 'ab', ab: '2026-01-10' }) === '2026-04-15');
+}
 ck('[ant] Ende am Samstag → Montag, Klage ab Dienstag', u('ggeld', { s: 'ab', ab: '2026-02-11' }) === '2026-08-18');
 ck('[ant] Monatsende: 31. → 28. Februar (Sonntag) → Montag, Klage ab Dienstag', u('ggeld', { s: 'ab', ab: '2026-08-27' }) === '2027-03-02', u('ggeld', { s: 'ab', ab: '2026-08-27' }));
 ck('[ant] Kein Tag ohne Datum, bei offenem Rechtsweg, bei „vorbereitet“ und „Bescheid da“', u('ggeld', { s: 'ab', ab: null }) === null && u('kindergeld', { s: 'ab', ab: '2026-01-10' }) === null && u('ggeld', { s: 'vor' }) === null && u('ggeld', { s: 'bescheid', bescheid: '2026-01-10', ab: '2026-01-01' }) === null);
@@ -151,6 +158,13 @@ function seite(o) {
     s4.w.Antraege.render();
     ck('[ant] Namen nur als Text', !s4.d.querySelector('#antListe img') && s4.d.querySelector('#antListe h3').textContent.startsWith('<img'));
     ck('[ant] Leere Liste: kurzer Hinweis', (() => { const s5 = seite({ gew: [] }); s5.w.Antraege.render(); return s5.w.Antraege.stand() === null && s5.$('antListe').textContent === TEXTE['ant.leer']; })());
+  }
+
+  {
+    // Pflege: Klage-Datum mit Hinweis auf die private Pflegeversicherung (kein Verwaltungsakt, § 88 SGG gilt dort nicht)
+    const s = seite({ gew: ['pflege', 'ggeld'], mem: { 'lotse.antraege': JSON.stringify({ v: 1, a: { pflege: { s: 'ab', ab: '2026-03-02' }, ggeld: { s: 'ab', ab: '2026-03-02' } } }) } });
+    s.w.Antraege.render();
+    ck('[ant] Pflege: Hinweis „Privat pflegeversichert?“ beim Klage-Datum, nicht bei anderen Leistungen', s.$('ant-pflege').querySelector('.ant-ut-privat') && s.$('ant-pflege').querySelector('.ant-ut-privat').textContent === TEXTE['ant.ut.privat'] && !s.$('ant-ggeld').querySelector('.ant-ut-privat'));
   }
 
   // ----- C) Erinnerung auf dem Handy -----

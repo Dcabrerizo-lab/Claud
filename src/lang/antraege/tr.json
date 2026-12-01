@@ -26,6 +26,7 @@
   "ant.ut.vwgo.wid": "İdare mahkemesinde (Verwaltungsgericht) hareketsizlik davası (Untätigkeitsklage) en erken {datum} tarihinden itibaren mümkündür: itirazdan 3 ay sonra (§ 75 VwGO).",
   "ant.ut.post": "SoLo tedbir olarak posta için 4 gün ekler. Önemli olan, yazının kuruma ulaştığı gündür.",
   "ant.ut.grund": "Kurumun gecikme için haklı bir nedeni varsa mahkeme ona daha fazla süre verir.",
+  "ant.ut.privat": "Özel bakım sigortan mı var? O zaman bu tarih geçerli değil: Özel bakım sigortası bir resmî kurum değildir, ona karşı hareketsizlik davası yoktur. Bu durumda danışmanlık al.",
   "ant.ut.offen": "Burada ne zaman dava açabileceğin kuruma bağlıdır. Bir danışma merkezine sor.",
   "ant.brief": "Örnek mektup: durumu sor",
   "ant.brief.t": "Mektup Almancadır. Varsa dosya numarasını (Aktenzeichen) ekle.",

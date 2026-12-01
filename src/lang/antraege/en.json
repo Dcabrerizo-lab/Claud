@@ -26,6 +26,7 @@
   "ant.ut.vwgo.wid": "A court action for inaction (Untätigkeitsklage) at the administrative court (Verwaltungsgericht) is possible from {datum} at the earliest: 3 months after the objection (§ 75 VwGO).",
   "ant.ut.post": "To be safe, SoLo adds 4 days for the post. What counts is the day your letter arrived at the office.",
   "ant.ut.grund": "If the office has a good reason for the delay, the court gives it more time.",
+  "ant.ut.privat": "Privately insured for long-term care? Then this date does not apply: a private long-term care insurer is not a public authority, so there is no action for failure to act. In that case, get advice.",
   "ant.ut.offen": "When you can go to court here depends on the office. Ask an advice centre.",
   "ant.brief": "Sample letter: ask about the status",
   "ant.brief.t": "The letter is in German. Add the file number (Aktenzeichen) if you have it.",

@@ -19,6 +19,7 @@
   "fri.wort.offen.t": "Für diese Frist fehlt ein Datum. Tippe auf „Datum ändern“ und trag es ein.",
   "fri.rechnung": "So wurde gerechnet",
   "fri.rechnung.wid": "Brief vom {datum}. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: {bekannt}. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag.",
+  "fri.rechnung.wid3": "Brief vom {datum}. Ein Brief per Post gilt je nach Bundesland am dritten oder vierten Tag danach als bekannt gegeben. Die App rechnet vorsichtig mit dem dritten Tag: {bekannt}. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag.",
   "fri.rechnung.wid.ohne": "Das Datum des Briefs fehlt. Die App rechnet ab dem Tag, an dem du ihn bekommen hast: {bekannt}. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag.",
   "fri.rechnung.woche": "Brief bekommen am {bekannt}. Ab dem Tag danach: {dauer}. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag.",
   "fri.rechnung.woche.ohne": "Brief vom {datum}. Du hast nicht eingetragen, wann er ankam. Die App rechnet deshalb vorsichtig ab dem Datum des Briefs: {dauer}. Trag ein, wann der Brief ankam, dann wird es genau.",

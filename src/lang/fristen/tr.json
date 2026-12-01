@@ -19,6 +19,7 @@
   "fri.wort.offen.t": "Bu süre için bir tarih eksik. „Tarihi değiştir“e dokun ve tarihi gir.",
   "fri.rechnung": "Nasıl hesaplandı",
   "fri.rechnung.wid": "Mektup tarihi {datum}. Postayla gönderilen bir mektup, bundan sonraki dördüncü gün tebliğ edilmiş sayılır: {bekannt}. O günden itibaren bir ay. Son gün cumartesi, pazar veya resmî tatile denk gelirse süre bir sonraki iş gününde biter.",
+  "fri.rechnung.wid3": "Mektup tarihi {datum}. Postayla gönderilen bir mektup, eyalete göre bundan sonraki üçüncü veya dördüncü gün tebliğ edilmiş sayılır. Uygulama dikkatli davranarak üçüncü günle hesaplar: {bekannt}. O günden itibaren bir ay. Son gün cumartesi, pazar veya resmî tatile denk gelirse süre bir sonraki iş gününde biter.",
   "fri.rechnung.wid.ohne": "Mektubun tarihi eksik. Uygulama mektubu aldığın günden hesaplar: {bekannt}. O günden itibaren bir ay. Son gün cumartesi, pazar veya resmî tatile denk gelirse süre bir sonraki iş gününde biter.",
   "fri.rechnung.woche": "Mektup {bekannt} tarihinde alındı. Ertesi günden itibaren: {dauer}. Son gün cumartesi, pazar veya resmî tatile denk gelirse süre bir sonraki iş gününde biter.",
   "fri.rechnung.woche.ohne": "{datum} tarihli mektup. Ne zaman geldiğini girmedin. Bu yüzden uygulama mektubun tarihinden itibaren dikkatli hesaplar: {dauer}. Mektubun ne zaman geldiğini gir, hesap kesinleşir.",

@@ -19,6 +19,7 @@
   "fri.wort.offen.t": "Pentru acest termen lipsește o dată. Atinge „Schimbă data” și introdu-o.",
   "fri.rechnung": "Cum s-a calculat",
   "fri.rechnung.wid": "Scrisoare din {datum}. O scrisoare trimisă prin poștă se consideră comunicată în a patra zi după aceea: {bekannt}. De atunci, o lună. Dacă sfârșitul cade sâmbătă, duminică sau într-o zi de sărbătoare legală, termenul se încheie în următoarea zi lucrătoare.",
+  "fri.rechnung.wid3": "Scrisoare din {datum}. În funcție de land, o scrisoare trimisă prin poștă se consideră comunicată în a treia sau a patra zi după aceea. Aplicația calculează prudent cu a treia zi: {bekannt}. De atunci, o lună. Dacă sfârșitul cade sâmbătă, duminică sau într-o zi de sărbătoare legală, termenul se încheie în următoarea zi lucrătoare.",
   "fri.rechnung.wid.ohne": "Lipsește data scrisorii. Aplicația calculează din ziua în care ai primit-o: {bekannt}. De atunci, o lună. Dacă sfârșitul cade sâmbătă, duminică sau într-o zi de sărbătoare legală, termenul se încheie în următoarea zi lucrătoare.",
   "fri.rechnung.woche": "Scrisoare primită pe {bekannt}. Din ziua următoare: {dauer}. Dacă sfârșitul cade sâmbătă, duminică sau într-o zi de sărbătoare legală, termenul se încheie în următoarea zi lucrătoare.",
   "fri.rechnung.woche.ohne": "Scrisoare din {datum}. Nu ai introdus când a sosit. De aceea aplicația calculează prudent de la data scrisorii: {dauer}. Introdu când a sosit scrisoarea și calculul devine exact.",

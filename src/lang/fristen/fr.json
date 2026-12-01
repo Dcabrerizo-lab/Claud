@@ -19,6 +19,7 @@
   "fri.wort.offen.t": "Il manque une date pour ce délai. Touche « Modifier la date » et saisis-la.",
   "fri.rechnung": "Comment c’est calculé",
   "fri.rechnung.wid": "Lettre du {datum}. Une lettre envoyée par la poste est considérée comme notifiée le quatrième jour après : {bekannt}. À partir de là, un mois. Si la fin tombe un samedi, un dimanche ou un jour férié, le délai se termine le jour ouvrable suivant.",
+  "fri.rechnung.wid3": "Lettre du {datum}. Selon le Land, une lettre envoyée par la poste est considérée comme notifiée le troisième ou le quatrième jour après. L’application calcule prudemment avec le troisième jour : {bekannt}. À partir de là, un mois. Si la fin tombe un samedi, un dimanche ou un jour férié, le délai se termine le jour ouvrable suivant.",
   "fri.rechnung.wid.ohne": "La date de la lettre manque. L’application calcule à partir du jour où tu l’as reçue : {bekannt}. À partir de là, un mois. Si la fin tombe un samedi, un dimanche ou un jour férié, le délai se termine le jour ouvrable suivant.",
   "fri.rechnung.woche": "Lettre reçue le {bekannt}. À partir du lendemain : {dauer}. Si la fin tombe un samedi, un dimanche ou un jour férié, le délai se termine le jour ouvrable suivant.",
   "fri.rechnung.woche.ohne": "Lettre du {datum}. Tu n’as pas indiqué quand elle est arrivée. L’application calcule donc prudemment à partir de la date de la lettre : {dauer}. Indique quand la lettre est arrivée, le calcul devient exact.",

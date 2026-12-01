@@ -26,6 +26,7 @@
   "ant.ut.vwgo.wid": "Skarga na bezczynność (Untätigkeitsklage) do sądu administracyjnego (Verwaltungsgericht) jest możliwa najwcześniej od {datum}: 3 miesiące po złożeniu sprzeciwu (§ 75 VwGO).",
   "ant.ut.post": "Dla bezpieczeństwa SoLo dolicza 4 dni na pocztę. Liczy się dzień, w którym pismo dotarło do urzędu.",
   "ant.ut.grund": "Jeśli urząd ma ważny powód opóźnienia, sąd daje mu więcej czasu.",
+  "ant.ut.privat": "Prywatne ubezpieczenie pielęgnacyjne? Wtedy ta data nie obowiązuje: prywatny ubezpieczyciel nie jest urzędem, nie ma wobec niego skargi na bezczynność. W takim przypadku skorzystaj z porady.",
   "ant.ut.offen": "Od kiedy można tu wnieść skargę, zależy od urzędu. Zapytaj w poradni.",
   "ant.brief": "Wzór pisma: zapytanie o stan sprawy",
   "ant.brief.t": "Pismo jest po niemiecku. Dopisz numer sprawy (Aktenzeichen), jeśli go masz.",

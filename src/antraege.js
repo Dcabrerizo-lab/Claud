@@ -21,7 +21,9 @@
 //  - Rechnung: Eingang beim Amt unbekannt → SoLo rechnet vorsichtig mit 4 Tagen Postlauf ab „abgeschickt am“ (nie ein zu früher Tag).
 //    Ende der Frist nach § 64 SGG / § 57 VwGO i. V. m. § 222 ZPO (Monatsfrist, Samstag/Sonntag/Feiertag → nächster Werktag); Klage ab dem Tag danach.
 //  - Widerspruchsfrist nach einem Bescheid: Rechenkern der Fristen (FristenOrdner.widerspruch: 4. Tag nach Aufgabe zur Post § 37 Abs. 2 SGB X,
-//    1 Monat § 84 SGG); in die Fristen nur auf Knopfdruck („Frist merken“).
+//    1 Monat § 84 SGG); in die Fristen nur auf Knopfdruck („Frist merken“). Wohnberechtigungsschein und Rundfunkbeitrag (Landes-VwVfG): Ende
+//    vorsichtig ab dem 3. Tag (LAND_VWVFG, Begründung in src/fristen.js bei bekanntgabe). Für das früheste Klage-Datum (untaetigAb) bleiben
+//    4 Tage (späteres Datum = sichere Seite).
 var Antraege = (function () {
   'use strict';
   var RE_TAG = /^\d{4}-\d\d-\d\d$/;
@@ -32,6 +34,8 @@ var Antraege = (function () {
     vwgo: ['wohngeld', 'uvg', 'bafoeg', 'rundfunk', 'wbs']
   };
   // Stelle für die Frist „Widerspruch“ (Wort im Titel, src/fristen.js); unbekannt → allgemeines Wort „Widerspruch, Einspruch oder Klage“
+  // Bescheide nach Landes-VwVfG (Landesbehörde): Widerspruchsfrist vorsichtig mit 3 Tagen Postlauf (FristenOrdner.bekanntgabe, post: 3)
+  var LAND_VWVFG = ['wbs', 'rundfunk'];
   var STELLE = { ggeld: 'jc', wohngeld: 'wg', kiz: 'fk', pflege: 'pk', pflegeplus: 'pk', gsa: 'sa', hlu: 'sa' };
 
   function gueltigerTag(s) { if (!RE_TAG.test(String(s || ''))) return false; var a = s.split('-').map(Number), d = new Date(Date.UTC(a[0], a[1] - 1, a[2])); return d.toISOString().slice(0, 10) === s; }
@@ -192,10 +196,11 @@ var Antraege = (function () {
     // Bescheid da: Widerspruchsfrist aus dem Rechenkern der Fristen, merken nur auf Knopfdruck
     var fo = F();
     if (e.s === 'bescheid' && basis && fo && fo.widerspruch) {
-      var r = fo.widerspruch(basis);
+      var post = LAND_VWVFG.indexOf(id) >= 0 ? 3 : undefined;
+      var r = fo.widerspruch(basis, null, null, post);
       if (r && r.bis) {
         var wb = el('p', 'ant-wid' + (r.bis >= h ? '' : ' muted'), t('ant.wid.bis', { datum: datumText(r.bis) })); art.appendChild(wb);
-        if (r.bis >= h && fo.knopf) art.appendChild(fo.knopf(function () { return { art: 'wid', stelle: STELLE[id] || 'andere', basis: { datum: basis }, quelle: 'antrag' }; }));
+        if (r.bis >= h && fo.knopf) art.appendChild(fo.knopf(function () { return { art: 'wid', stelle: STELLE[id] || 'andere', basis: post ? { datum: basis, post: 3 } : { datum: basis }, quelle: 'antrag' }; }));
       }
     }
     // Abgeschickt / Widerspruch eingelegt: Nachfragen, später Untätigkeitsklage
@@ -225,6 +230,8 @@ var Antraege = (function () {
       d.appendChild(el('p', null, t('ant.ut.' + u.weg + '.' + (u.wid ? 'wid' : 'antrag'), { datum: datumText(u.tag) })));
       d.appendChild(el('p', 'small', t('ant.ut.post')));
       d.appendChild(el('p', 'small', t('ant.ut.grund')));
+      // Private Pflegeversicherung: kein Verwaltungsakt, keine Untätigkeitsklage nach § 88 SGG (die App kennt die Versicherungsart nicht)
+      if (id === 'pflege' || id === 'pflegeplus') d.appendChild(el('p', 'small ant-ut-privat', t('ant.ut.privat')));
     } else if (!rechtsweg(id)) d.appendChild(el('p', 'small', t('ant.ut.offen')));
     // Musterschreiben
     var bd = el('details', 'mehr ant-brief'); bd.appendChild(el('summary', null, t('ant.brief')));

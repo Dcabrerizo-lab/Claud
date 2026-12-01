@@ -26,6 +26,7 @@
   "ant.ut.vwgo.wid": "Eine Untätigkeitsklage beim Verwaltungsgericht ist frühestens ab {datum} möglich: 3 Monate nach dem Widerspruch (§ 75 VwGO).",
   "ant.ut.post": "SoLo rechnet vorsichtig 4 Tage für die Post dazu. Es zählt der Tag, an dem dein Schreiben beim Amt ankam.",
   "ant.ut.grund": "Hat das Amt einen guten Grund für die Verzögerung, gibt das Gericht ihm mehr Zeit.",
+  "ant.ut.privat": "Privat pflegeversichert? Dann gilt dieses Datum nicht: Eine private Pflegeversicherung ist keine Behörde, eine Untätigkeitsklage gibt es dort nicht. Lass dich dann beraten.",
   "ant.ut.offen": "Ab wann du hier klagen kannst, hängt von der Stelle ab. Frag bei einer Beratungsstelle nach.",
   "ant.brief": "Musterschreiben: Nachfragen",
   "ant.brief.t": "Der Brief ist auf Deutsch. Ergänze das Aktenzeichen, wenn du es hast.",

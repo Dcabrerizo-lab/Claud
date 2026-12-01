@@ -26,6 +26,7 @@
   "ant.ut.vwgo.wid": "Un recours en carence (Untätigkeitsklage) devant le tribunal administratif (Verwaltungsgericht) est possible au plus tôt à partir du {datum} : 3 mois après le recours (§ 75 VwGO).",
   "ant.ut.post": "Par prudence, SoLo ajoute 4 jours pour la poste. Ce qui compte, c'est le jour où ta lettre est arrivée à l'administration.",
   "ant.ut.grund": "Si l'administration a une bonne raison pour le retard, le tribunal lui accorde plus de temps.",
+  "ant.ut.privat": "Assurance dépendance privée ? Alors cette date ne s’applique pas : une assurance dépendance privée n’est pas une administration, il n’y a pas de recours en carence contre elle. Dans ce cas, fais-toi conseiller.",
   "ant.ut.offen": "À partir de quand tu peux saisir le tribunal ici dépend de l'administration. Renseigne-toi auprès d'un service de conseil.",
   "ant.brief": "Modèle de lettre : demander où en est le dossier",
   "ant.brief.t": "La lettre est en allemand. Ajoute le numéro de dossier (Aktenzeichen) si tu l'as.",

@@ -19,6 +19,7 @@
   "fri.wort.offen.t": "A date is missing for this deadline. Tap “Change date” and enter it.",
   "fri.rechnung": "How it was calculated",
   "fri.rechnung.wid": "Letter dated {datum}. A letter sent by post counts as delivered on the fourth day after that: {bekannt}. From then on, one month. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day.",
+  "fri.rechnung.wid3": "Letter dated {datum}. Depending on the federal state, a letter sent by post counts as delivered on the third or fourth day after that. The app calculates carefully with the third day: {bekannt}. From then on, one month. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day.",
   "fri.rechnung.wid.ohne": "The date of the letter is missing. The app calculates from the day you received it: {bekannt}. From then on, one month. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day.",
   "fri.rechnung.woche": "Letter received on {bekannt}. From the day after: {dauer}. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day.",
   "fri.rechnung.woche.ohne": "Letter dated {datum}. You have not entered when it arrived. So the app calculates carefully from the date of the letter: {dauer}. Enter when the letter arrived and it becomes exact.",

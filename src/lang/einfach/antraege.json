@@ -26,6 +26,7 @@
   "ant.ut.vwgo.wid": "Ab {datum} kannst du beim Verwaltungsgericht klagen. Das heißt Untätigkeitsklage. Das geht 3 Monate nach dem Widerspruch.",
   "ant.ut.post": "Die Post braucht Zeit. SoLo rechnet darum 4 Tage dazu. Wichtig ist der Tag, an dem dein Brief beim Amt war.",
   "ant.ut.grund": "Hat das Amt einen guten Grund? Dann bekommt es vom Gericht mehr Zeit.",
+  "ant.ut.privat": "Bist du privat pflegeversichert? Dann gilt dieses Datum nicht. Eine private Versicherung ist kein Amt. Lass dich dann beraten.",
   "ant.ut.offen": "Wann du hier klagen kannst, ist verschieden. Frag bei einer Beratungsstelle.",
   "ant.brief": "Brief zum Nachfragen",
   "ant.brief.t": "Der Brief ist auf Deutsch. Hast du ein Aktenzeichen? Dann schreib es dazu.",

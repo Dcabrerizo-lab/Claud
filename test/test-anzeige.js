@@ -84,10 +84,15 @@ const KAPUTT = [/\bNaN\b/, /\bundefined\b/, /\bInfinity\b/, /\bnull\b/, /\[objec
 
 let geprueft = 0, karten = 0;
 const t0 = Date.now();
+// Nach jeder Seite einmal die Ereignisschleife laufen lassen: sonst bleiben MutationObserver-Einträge (und mit ihnen alle alten
+// Kartenknoten) liegen, bis die Schleife endet – in CI über 4 GB Speicher (SIGABRT, 01.12.2026). Geprüft wird genau dasselbe.
+const luft = () => new Promise((r) => setImmediate(r));
+(async () => {
 for (let i = 0; i < N; i++) {
   const e = haushalt();
   const langs = i % 12 === 0 ? LANGS : [LANGS[i % LANGS.length]];
   for (const lang of langs) {
+    await luft();
     w.__solo.lang(lang);
     beratung = i % 2 === 1; w.__solo.beratung(beratung);
     w.__solo.set(e);
@@ -219,3 +224,4 @@ if (fehler.length) {
 }
 console.log('[anzeige-rechnung] Anzeige-Test bestanden: ' + geprueft + ' Seiten (' + N + ' Haushalte, 13 Sprachen), ' + karten + ' Karten mit Einstufung, Überschrift, Text und jedem Betrag wie berechnet; Speichern und Laden ohne Änderung, keine kaputte Anzeige (' + Math.round((Date.now() - t0) / 1000) + ' s)');
 process.exit(0);
+})().catch((e) => { console.log('FEHLER', e && e.stack); process.exit(1); });

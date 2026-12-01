@@ -26,6 +26,7 @@
   "ant.ut.vwgo.wid": "O acțiune pentru inacțiune (Untätigkeitsklage) la instanța administrativă (Verwaltungsgericht) este posibilă cel mai devreme de la {datum}: 3 luni după contestație (§ 75 VwGO).",
   "ant.ut.post": "Din prudență, SoLo adaugă 4 zile pentru poștă. Contează ziua în care scrisoarea a ajuns la autoritate.",
   "ant.ut.grund": "Dacă autoritatea are un motiv întemeiat pentru întârziere, instanța îi acordă mai mult timp.",
+  "ant.ut.privat": "Ai asigurare privată de îngrijire? Atunci această dată nu se aplică: o asigurare privată de îngrijire nu este o autoritate, nu există acțiune pentru inacțiune împotriva ei. În acest caz, cere sfaturi.",
   "ant.ut.offen": "De când poți da în judecată aici depinde de autoritate. Întreabă la un centru de consiliere.",
   "ant.brief": "Model de scrisoare: întreabă de stadiu",
   "ant.brief.t": "Scrisoarea este în germană. Completează numărul dosarului (Aktenzeichen), dacă îl ai.",
