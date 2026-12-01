@@ -50,10 +50,12 @@ const E = {
   ck('[fristen-dom] Drei Knöpfe, kein Schließen-Kreuz', st && ['Erledigt', 'Später erinnern', 'Ansehen'].every((x) => knopf(st, x)) && !/×/.test(st.textContent));
   ck('[fristen-dom] Nur ein Hinweis (kein #hbStart)', !s.$('hbStart'));
   ck('[fristen-dom] Merker lotse.fristTag = heute, nur JJJJ-MM-TT', mem['lotse.fristTag'] === HEUTE && /^\d{4}-\d\d-\d\d$/.test(mem['lotse.fristTag']));
-  // Mein Ordner: Karte als erste Zeile, Unterseite
+  // Mein Ordner: Karte „Als Nächstes“ ganz oben (vor Vorgängen und Inhalten), Unterseite
   s.klick(s.d.querySelector('#appnav button[data-ansicht="ordner"]'));
-  const erste = s.d.querySelector('#ordnerKarten .zeile');
-  ck('[fristen-dom] Karte „Fristen“ als erste Zeile mit nächster Frist', erste && erste.id === 'or-fristen' && /Nächste: Zahlen bis \(Vermieter\), bis/.test(erste.textContent), erste && erste.textContent);
+  const erste = s.$('or-fristen');
+  ck('[fristen-dom] Karte „Als Nächstes“ ganz oben mit nächster Frist, Datum und Zahl aller Fristen', erste && erste.closest('#ordnerNaechst') && !s.$('ordnerNaechst').hidden && !s.d.querySelector('#ordnerKarten #or-fristen')
+    && /^Als Nächstes/.test(erste.textContent) && /Zahlen bis \(Vermieter\)/.test(erste.textContent) && /Bis .*\(/.test(erste.textContent) && /Alle Fristen \(\d+\)/.test(erste.textContent)
+    && (s.$('ordnerNaechst').compareDocumentPosition(s.$('ordnerKarten')) & 4) && (s.$('ordnerNaechst').compareDocumentPosition(s.$('setHaushalte')) & 4), erste && erste.textContent);
   s.klick(erste);
   const seiteF = s.$('ordnerFristen');
   ck('[fristen-dom] Unterseite data-seite=fristen mit „← Zurück“', !seiteF.hidden && seiteF.getAttribute('data-seite') === 'fristen' && /Zurück/.test(seiteF.querySelector('.us-zurueck').textContent) && s.$('ordnerHaupt').hidden);
@@ -141,7 +143,7 @@ const E = {
   s = seite(m7); await warte(30);
   ck('[fristen-dom] Merker auch ohne Frist gesetzt, keine Karte', m7['lotse.fristTag'] === HEUTE && !s.$('friStart'));
   s.klick(s.d.querySelector('#appnav button[data-ansicht="ordner"]'));
-  ck('[fristen-dom] Ohne Frist keine Karte in „Mein Ordner“', !s.$('or-fristen'));
+  ck('[fristen-dom] Ohne Frist keine Karte in „Mein Ordner“', !s.$('or-fristen') && s.$('ordnerNaechst').hidden);
   // 7. Brief prüfen: „Frist merken“ nur auf Knopfdruck
   {
     const text = 'Jobcenter Musterstadt\nDatum: ' + tagIn(-3).split('-').reverse().join('.') + '\nAufforderung zur Mitwirkung\nBitte reichen Sie die fehlenden Unterlagen innerhalb von zwei Wochen ein.';

@@ -3983,11 +3983,15 @@
     var bereit = tresor.bereit(), liste = tresor.liste(), a = tresor.aktiv();
     var g = $('setHaushalte'), alt = document.activeElement && document.activeElement.id, msgAlt = $('vgMsg') ? $('vgMsg').textContent : '';
     var gs = $('setSicher'); gs.innerHTML = ''; // Sicherheit und Daten (Einstellungen): automatisch löschen, PIN, alle löschen
-    g.innerHTML = ''; g.hidden = !bereit;
+    g.innerHTML = ''; g.hidden = !bereit; if ($('vgSicherP')) $('vgSicherP').hidden = !bereit;
     if (aktAnsicht === 'ordner') ordnerRender();
     if (!bereit) return;
     var mehrere = liste.length > 1;
     if (!mehrere) vgBearb = false;
+    // Mehrere Vorgänge: Liste oben unter „Als Nächstes“ (wie eine Profilauswahl). Ein Vorgang: nichts zu wählen, „+ Weiteren Vorgang anlegen“ steht unten
+    var obenZiel = $('ordnerNaechst'), untenZiel = $('ordnerUnten');
+    if (obenZiel && untenZiel) { if (mehrere) { if (obenZiel.nextElementSibling !== g) obenZiel.insertAdjacentElement('afterend', g); } else if (g.parentNode !== untenZiel) untenZiel.appendChild(g); }
+    g.classList.toggle('vg-unten', !mehrere);
     var kopfZ = vgEl('div', 'vg-kopf');
     var h3 = vgEl('h3', null, t('vg.liste.h')); h3.id = 'vgH'; h3.tabIndex = -1; kopfZ.appendChild(h3);
     if (mehrere) {
@@ -4071,7 +4075,8 @@
     g.appendChild(ul); g.appendChild(msg);
     var zs = vgEl('button', 'linkbtn small', t('vg.zuSicher')); zs.type = 'button'; zs.id = 'vgZuSicher';
     zs.addEventListener('click', function () { herkunft = {}; zeigeAnsicht('einst', false); usZeigen('einst', 'sicher', true); });
-    g.appendChild(vgEl('p', 'vg-sicher')).appendChild(zs);
+    var zsP = $('vgSicherP'); // ganz unten in „Mein Ordner“ (nach „Von der Beratung bekommen“)
+    if (zsP) { zsP.innerHTML = ''; zsP.appendChild(zs); } else g.appendChild(vgEl('p', 'vg-sicher')).appendChild(zs);
     var msgS = vgEl('p', 'msg', msgAlt); msgS.id = 'vgMsgS'; msgS.setAttribute('role', 'status');
     g = gs; // ab hier: Unterseite „Sicherheit und Daten“ – je Funktion eine Zeile im Aussehen der Schalter, Erklärungen unter „Mehr dazu“
     // Automatisch löschen: eine Zeile mit Auswahl
@@ -4294,9 +4299,23 @@
       b.querySelector('b').textContent = titel; b.querySelector('.zeile-st').textContent = status;
       b.addEventListener('click', fn); li.appendChild(b); ul.appendChild(li);
     };
-    // Fristen (src/fristen.js): als erste Zeile, nur mit mindestens einer offenen Frist; die Liste ist eine Unterseite
+    // „Als Nächstes“ ganz oben: die nächste offene Frist (src/fristen.js) als auffällige weiße Karte; Tippen öffnet die Fristen-Unterseite.
+    // Ohne offene Frist kein Kasten. Bei mehreren Vorgängen steht dabei, zu welchem Vorgang die Frist gehört.
     var fo = null; if (window.FristenOrdner) { try { fo = FristenOrdner.stand(); } catch (e) {} FristenOrdner.render(); }
-    if (fo) zeile('fristen', t('fri.karte'), fo.text, '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', function () { usZeigen('ordner', 'fristen', true); });
+    var nx = $('ordnerNaechst'); nx.innerHTML = ''; nx.hidden = !fo;
+    var vgListe = tresor && tresor.bereit() ? tresor.liste() : [], vgMehr = vgListe.length > 1, vgAkt = vgMehr ? tresor.aktiv() : null;
+    if (fo) {
+      var nb = vgEl('button', 'or-naechst' + (fo.vorbei ? ' vorbei' : fo.bald ? ' bald' : '')); nb.type = 'button'; nb.id = 'or-fristen';
+      var nt = vgEl('span', 'or-naechst-txt');
+      nt.appendChild(vgEl('span', 'or-naechst-k', t('or.naechst')));
+      nt.appendChild(vgEl('b', 'or-naechst-titel', fo.titel || fo.text));
+      if (fo.datum) nt.appendChild(vgEl('span', 'or-naechst-d', fo.datum));
+      if (vgAkt) nt.appendChild(vgEl('span', 'zeile-st', t('fri.start.vorgang', { name: vgAkt.name || t('fri.start.ohneName') })));
+      if (fo.n > 1) nt.appendChild(vgEl('span', 'zeile-st or-naechst-alle', t('or.alleFristen', { n: fo.n })));
+      nb.appendChild(nt); nb.appendChild(vgEl('span', 'zeile-pfeil', '›')).setAttribute('aria-hidden', 'true');
+      nb.addEventListener('click', function () { usZeigen('ordner', 'fristen', true); });
+      nx.appendChild(nb);
+    }
     var erg = started && edited && lastOut ? lastOut.results : null;
     if (erg) {
       var n = { ja: 0, vielleicht: 0 }; erg.forEach(function (r) { if (r.level in n) n[r.level]++; });
@@ -4329,13 +4348,16 @@
     }
     if (pf && pf.art && pf.schritt > 0) zeile('pfaendung', t('ordner.pfaendung'), t(pf.art === 'lohn' ? 'pf.lohn' : 'pf.konto'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>', function () { oeffneVon('pfaendung', true); });
     ul.hidden = !ul.children.length;
-    // Klarer Einstieg (UX-Audit B, Update-Liste): ohne eigene Inhalte ein kurzer Satz; „Frist eintragen“ immer erreichbar, ohne Platzhalter-Karte
-    var ein = $('ordnerEinstieg');
+    // Überschrift „Gespeichert“ über den Inhalten; bei mehreren Vorgängen mit Namen des geöffneten (auch wenn er noch leer ist)
+    var ih = $('orInhaltH');
+    if (ih) { ih.textContent = vgAkt && vgAkt.name ? t('or.inhalt.vg', { name: vgAkt.name }) : t('or.inhalt.h'); ih.hidden = !ul.children.length && !vgAkt; }
+    // Klarer Einstieg (UX-Audit B, Update-Liste): ganz ohne Inhalte ein kurzer Satz und „Frist eintragen“ als Hauptknopf; sonst als Nebenknopf
+    var ein = $('ordnerEinstieg'), leer = !ul.children.length && !fo;
     if (!ein) { ein = vgEl('div', 'ordner-einstieg'); ein.id = 'ordnerEinstieg'; ul.insertAdjacentElement('afterend', ein); }
     ein.innerHTML = '';
-    if (!ul.children.length) ein.appendChild(vgEl('p', 'muted', t('or.leer')));
+    if (leer) ein.appendChild(vgEl('p', 'muted', t('or.leer')));
     if (window.FristenOrdner) {
-      var fb = vgEl('button', 'btn ghost', t('or.fristNeu')); fb.type = 'button'; fb.id = 'orFristNeu';
+      var fb = vgEl('button', leer ? 'btn' : 'btn ghost', t('or.fristNeu')); fb.type = 'button'; fb.id = 'orFristNeu';
       fb.addEventListener('click', function () {
         usZeigen('ordner', 'fristen', true);
         var d = document.querySelector('#friListe .fri-eigen'), i = $('friEigenTitel');
