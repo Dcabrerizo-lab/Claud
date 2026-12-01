@@ -7,7 +7,7 @@
   "erg.siegel": "Kontrol edildi",
   "erg.siegel.stand": "Rakamların tarihi: {stand}",
   "erg.siegel.quelle": "Kaynak: {q}",
-  "erg.abgl.wohngeld": "Resmî konut yardımı hesaplayıcısı (BMWSB) ile {datum} tarihinde karşılaştırıldı.",
+  "erg.abgl.wohngeld": "Resmî konut yardımı hesaplayıcısı (Wohngeldrechner, BMWSB) ile {datum} tarihinde karşılaştırıldı.",
   "erg.abgl.kiz": "Aile Kasası'nın (Familienkasse) KiZ-Lotse aracı ile {datum} tarihinde karşılaştırıldı.",
   "erg.abgl.elterngeld": "Familienportal'ın ebeveyn parası hesaplayıcısı ile {datum} tarihinde karşılaştırıldı.",
   "erg.de": "Almanca göster",

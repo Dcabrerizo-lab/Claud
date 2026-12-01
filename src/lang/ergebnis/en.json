@@ -7,7 +7,7 @@
   "erg.siegel": "Checked",
   "erg.siegel.stand": "Figures as of: {stand}",
   "erg.siegel.quelle": "Source: {q}",
-  "erg.abgl.wohngeld": "Compared with the official housing benefit calculator (BMWSB) on {datum}.",
+  "erg.abgl.wohngeld": "Compared with the official housing benefit calculator (Wohngeldrechner, BMWSB) on {datum}.",
   "erg.abgl.kiz": "Compared with the KiZ-Lotse of the Familienkasse on {datum}.",
   "erg.abgl.elterngeld": "Compared with the parental allowance calculator of the Familienportal on {datum}.",
   "erg.de": "Show in German",

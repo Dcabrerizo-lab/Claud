@@ -7,7 +7,7 @@
   "erg.siegel": "Перевірено",
   "erg.siegel.stand": "Дані станом на: {stand}",
   "erg.siegel.quelle": "Джерело: {q}",
-  "erg.abgl.wohngeld": "Звірено з офіційним калькулятором житлової допомоги (BMWSB) {datum}.",
+  "erg.abgl.wohngeld": "Звірено з офіційним калькулятором житлової допомоги (Wohngeldrechner, BMWSB) {datum}.",
   "erg.abgl.kiz": "Звірено з KiZ-Lotse сімейної каси (Familienkasse) {datum}.",
   "erg.abgl.elterngeld": "Звірено з калькулятором батьківської допомоги порталу Familienportal {datum}.",
   "erg.de": "Показати німецькою",

@@ -7,7 +7,7 @@
   "erg.siegel": "کتل شوی",
   "erg.siegel.stand": "د شمېرو نېټه: {stand}",
   "erg.siegel.quelle": "سرچینه: {q}",
-  "erg.abgl.wohngeld": "د {datum} په نېټه د کور مرستې له رسمي حساب‌کوونکي (BMWSB) سره پرتله شو.",
+  "erg.abgl.wohngeld": "د {datum} په نېټه د کور مرستې له رسمي حساب‌کوونکي (Wohngeldrechner, BMWSB) سره پرتله شو.",
   "erg.abgl.kiz": "د {datum} په نېټه د کورنۍ صندوق (Familienkasse) له KiZ-Lotse سره پرتله شو.",
   "erg.abgl.elterngeld": "د {datum} په نېټه د Familienportal د مور او پلار د مرستې له حساب‌کوونکي سره پرتله شو.",
   "erg.de": "په الماني ښکاره کړئ",

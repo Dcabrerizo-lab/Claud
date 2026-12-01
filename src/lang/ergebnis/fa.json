@@ -7,7 +7,7 @@
   "erg.siegel": "بررسی‌شده",
   "erg.siegel.stand": "تاریخ ارقام: {stand}",
   "erg.siegel.quelle": "منبع: {q}",
-  "erg.abgl.wohngeld": "در تاریخ {datum} با ماشین‌حساب رسمی کمک‌هزینه مسکن (BMWSB) مقایسه شد.",
+  "erg.abgl.wohngeld": "در تاریخ {datum} با ماشین‌حساب رسمی کمک‌هزینه مسکن (Wohngeldrechner, BMWSB) مقایسه شد.",
   "erg.abgl.kiz": "در تاریخ {datum} با ابزار KiZ-Lotse صندوق خانواده (Familienkasse) مقایسه شد.",
   "erg.abgl.elterngeld": "در تاریخ {datum} با ماشین‌حساب کمک‌هزینه والدین در Familienportal مقایسه شد.",
   "erg.de": "نمایش به آلمانی",

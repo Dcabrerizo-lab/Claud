@@ -7,7 +7,7 @@
   "erg.siegel": "Проверено",
   "erg.siegel.stand": "Данные по состоянию на: {stand}",
   "erg.siegel.quelle": "Источник: {q}",
-  "erg.abgl.wohngeld": "Сверено с официальным калькулятором жилищного пособия (BMWSB) {datum}.",
+  "erg.abgl.wohngeld": "Сверено с официальным калькулятором жилищного пособия (Wohngeldrechner, BMWSB) {datum}.",
   "erg.abgl.kiz": "Сверено с KiZ-Lotse семейной кассы (Familienkasse) {datum}.",
   "erg.abgl.elterngeld": "Сверено с калькулятором родительского пособия портала Familienportal {datum}.",
   "erg.de": "Показать на немецком",

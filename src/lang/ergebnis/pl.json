@@ -7,7 +7,7 @@
   "erg.siegel": "Sprawdzone",
   "erg.siegel.stand": "Stan danych: {stand}",
   "erg.siegel.quelle": "Źródło: {q}",
-  "erg.abgl.wohngeld": "Porównano z oficjalnym kalkulatorem dodatku mieszkaniowego (BMWSB) dnia {datum}.",
+  "erg.abgl.wohngeld": "Porównano z oficjalnym kalkulatorem dodatku mieszkaniowego (Wohngeldrechner, BMWSB) dnia {datum}.",
   "erg.abgl.kiz": "Porównano z KiZ-Lotse kasy rodzinnej (Familienkasse) dnia {datum}.",
   "erg.abgl.elterngeld": "Porównano z kalkulatorem zasiłku rodzicielskiego portalu Familienportal dnia {datum}.",
   "erg.de": "Tekst po niemiecku",

@@ -7,7 +7,7 @@
   "erg.siegel": "Verificat",
   "erg.siegel.stand": "Cifre valabile la: {stand}",
   "erg.siegel.quelle": "Sursa: {q}",
-  "erg.abgl.wohngeld": "Comparat cu calculatorul oficial pentru ajutorul de locuință (BMWSB) la {datum}.",
+  "erg.abgl.wohngeld": "Comparat cu calculatorul oficial pentru ajutorul de locuință (Wohngeldrechner, BMWSB) la {datum}.",
   "erg.abgl.kiz": "Comparat cu KiZ-Lotse al Familienkasse la {datum}.",
   "erg.abgl.elterngeld": "Comparat cu calculatorul pentru alocația parentală din Familienportal la {datum}.",
   "erg.de": "Text în germană",
