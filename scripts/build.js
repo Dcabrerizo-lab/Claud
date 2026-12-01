@@ -108,6 +108,8 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'pflege', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Suche auf der Startseite (src/suche.js): Texte src/lang/suche/<Sprache>.json, Schlüssel „su.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'suche', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Ergebnisseite (Nächster Schritt, „Jetzt angeben“, Geprüft-Siegel; UX-Benchmark 1.12.2026): src/lang/ergebnis/<Sprache>.json, Schlüssel „erg.*“
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'ergebnis', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Sicherheitsnetz für Übersetzungen (src/denetz.js): Texte src/lang/denetz/<Sprache>.json, Schlüssel „dn.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'denetz', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)

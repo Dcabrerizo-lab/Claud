@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "لا نه دي ورکړل شوي: {liste}",
+  "erg.f.einkommen": "عاید",
+  "erg.f.vermoegen": "سپما",
+  "erg.f.miete": "کرایه",
+  "erg.angeben": "اوس یې ولیکئ",
+  "erg.siegel": "کتل شوی",
+  "erg.siegel.stand": "د شمېرو نېټه: {stand}",
+  "erg.siegel.quelle": "سرچینه: {q}",
+  "erg.abgl.wohngeld": "د {datum} په نېټه د کور مرستې له رسمي حساب‌کوونکي (BMWSB) سره پرتله شو.",
+  "erg.abgl.kiz": "د {datum} په نېټه د کورنۍ صندوق (Familienkasse) له KiZ-Lotse سره پرتله شو.",
+  "erg.abgl.elterngeld": "د {datum} په نېټه د Familienportal د مور او پلار د مرستې له حساب‌کوونکي سره پرتله شو.",
+  "erg.de": "په الماني ښکاره کړئ",
+  "erg.next.h": "بل ګام",
+  "erg.next.fehlt": "لا نه دي ورکړل شوي: {liste}. د دې معلوماتو سره SoLo مرستې په دقیق ډول اټکلوي.",
+  "erg.next.antrag": "لومړی: د {was} غوښتنلیک.",
+  "erg.weg.h": "یا دا یا هغه: {a} یا {b}"
+}

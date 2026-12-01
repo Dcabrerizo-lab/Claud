@@ -1004,6 +1004,11 @@
       var z = e.target && e.target.closest ? e.target : null; if (!z) return;
       if (z.closest('#mappeMake')) openMappe();
       else if (z.closest('#ebOpen')) ebOeffnen();
+      else if (z.closest('[data-angeben]')) { var ag = z.closest('[data-angeben]'); angeben(ag.getAttribute('data-angeben'), ag.getAttribute('data-felder').split(' ')); }
+      else if (z.closest('.de-zeigen')) { // deutsche Zweitfassung dieser Karte ein- oder ausblenden (UX-Benchmark Nr. 13)
+        var dz = z.closest('.de-zeigen'), dk = dz.closest('article, .wege'), auf = dz.getAttribute('aria-pressed') !== 'true';
+        dz.setAttribute('aria-pressed', String(auf)); if (dk) dk.classList.toggle('de-auf', auf);
+      }
       else if (z.closest('[data-antrag]')) { // „Antrag vorbereiten“ in einer Karte: Mappe mit dieser Leistung öffnen
         var aid = z.closest('[data-antrag]').getAttribute('data-antrag');
         if (window.SoloMappe && window.SoloMappe.oeffnenMit) window.SoloMappe.oeffnenMit(aid); else antragFuer(aid);
@@ -1133,8 +1138,12 @@
     var n = (state.kids || 0) + (state.young || 0);
     return p && p.kg && n > 0 ? { eur: p.kg.eur * n } : null;
   }
+  // Karte „Möglich · Angaben fehlen noch“ (angabeFehlt in src/rules.js): welche Angaben fehlen (fehlt.einkommen, fehlt.vermoegen, fehlt.miete)
+  function fehltFelder(r) { return r.hl === 'angabeFehlt' ? r.tx.map(function (x) { return x[0]; }).filter(function (k) { return /^fehlt\.(einkommen|vermoegen|miete)$/.test(k); }).map(function (k) { return k.slice(6); }) : []; }
+  function fehltText(felder) { return t('erg.fehlt', { liste: felder.map(function (f) { return t('erg.f.' + f); }).join(', ') }); }
   function zeile2(r) {
     if (r.level !== 'ja' && r.level !== 'vielleicht') return t('h.' + r.hl);
+    if (fehltFelder(r).length) return fehltText(fehltFelder(r));
     var teile = [];
     if (r.hl !== 'ja' && r.hl !== 'vielleicht') teile.push(t('h.' + r.hl)); // besonderer Grund (z. B. „Einkommen eher zu niedrig“) bleibt
     var b = r.tx.filter(function (x) { return BETRAG_KURZ[x[0]]; })[0];
@@ -1177,6 +1186,68 @@
     var schonDa = (r.id === 'pflege' && state.pflegegrad && state.pflegegrad !== 'antrag') || (r.id === 'ausweis' && !!state.gdb);
     return (r.level === 'ja' || r.level === 'vielleicht') && !!ANTRAG[r.id] && !schonDa;
   }
+  // ----- Fuß jeder Karte (UX-Benchmark 1.12.2026): „Jetzt angeben“, „Geprüft“-Siegel, deutsche Zweitfassung zum Einblenden -----
+  // „Jetzt angeben“: Fragen je fehlender Angabe (Schritt für Schritt, src/schritte.js) bzw. Feld im Formular (Alles auf einer Seite)
+  var ANGEBEN_FRAGEN = { einkommen: ['ek1Art', 'ek1Brutto', 'ek1Netto', 'ek2Art', 'ek2Brutto', 'ek2Netto'], vermoegen: ['vermoegen'], miete: ['miete'] };
+  function angebenFragen(felder) { var l = []; felder.forEach(function (f) { (ANGEBEN_FRAGEN[f] || []).forEach(function (id) { if (l.indexOf(id) < 0) l.push(id); }); }); return l; }
+  // Frage noch offen? Netto nur, wenn es kein Brutto gibt (Lohn, Rente, Selbstständig: das Brutto genügt für die Einschätzung)
+  function angebenOffen(id, s) {
+    var leer = function (v) { return v === '' || v == null; };
+    var m = /^ek([12])Netto$/.exec(id);
+    if (m && !leer(s['ek' + m[1] + 'Brutto']) && ['lohn', 'rente', 'selbst'].indexOf(s['ek' + m[1] + 'Art']) >= 0) return false;
+    return leer(s[id]);
+  }
+  // Feld im Formular „Alles auf einer Seite“: das erste sichtbare, noch leere Feld der Liste
+  function angebenFeld(felder) {
+    var ids = angebenFragen(felder).filter(function (id) { var el = $(id); return el && el.offsetParent !== null && angebenOffen(id, state); });
+    return ids[0] ? $(ids[0]) : null;
+  }
+  function angebenGeht(felder) {
+    if (!felder.length || esModus || !window.Schritte) return false;
+    return Schritte.weg() === 'schritt' ? Schritte.kannAngeben(angebenFragen(felder)) : Schritte.weg() === 'alles';
+  }
+  // Zurück zum Ergebnis: Karte zeigen und Fokus darauf (die Einschätzung ist dann neu gerechnet)
+  function karteZeigen(id) {
+    var a = $('c-' + id) || $('cards'); if (!a) return;
+    try { a.scrollIntoView({ block: 'start' }); } catch (e) {}
+    var z = a.querySelector('summary') || a; z.focus({ preventScroll: true });
+  }
+  function angeben(id, felder) {
+    if (Schritte.weg() === 'schritt') { Schritte.angeben(angebenFragen(felder), angebenOffen, function () { karteZeigen(id); }); return; }
+    var el = angebenFeld(felder) || $(angebenFragen(felder).filter(function (x) { return $(x) && $(x).offsetParent !== null; })[0]);
+    if (!el) return;
+    try { el.scrollIntoView({ block: 'center' }); } catch (e) {}
+    el.focus({ preventScroll: true });
+    el.addEventListener('change', function () { setTimeout(function () { karteZeigen(id); }, 0); }, { once: true });
+  }
+  // Siegel: Stand der Zahlen (Regelstand) und Rechtsgrundlage der Karte (Rules.RECHT); bei Wohngeld, Kinderzuschlag und Elterngeld
+  // zusätzlich der Abgleich mit dem amtlichen Rechner (Testdaten test/amtlich-*.json, Feld „quelle“: Abfragedatum)
+  var ABGLEICH = { wohngeld: ['erg.abgl.wohngeld', '21.11.2026'], kiz: ['erg.abgl.kiz', '14.11.2026'], elterngeld: ['erg.abgl.elterngeld', '14.11.2026'] };
+  // Inhalt erst beim Aufklappen (weniger Text im Dokument; Siegel-Zeile bleibt immer sichtbar)
+  function siegelInnen(r) {
+    var ab = ABGLEICH[r.id];
+    return '<p>' + esc(t('erg.siegel.stand', { stand: standL() })) + '</p>' +
+      (r.recht ? '<p>' + esc(t('erg.siegel.quelle', { q: '@@Q@@' })).replace('@@Q@@', '<span lang="de" dir="ltr">' + esc(r.recht) + '</span>') + '</p>' : '') +
+      (ab ? '<p>' + esc(t(ab[0], { datum: ab[1] })) + '</p>' : '');
+  }
+  function siegelHtml(r) {
+    return '<details class="siegel" data-siegel="' + esc(r.id) + '"><summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>' + esc(t('erg.siegel')) + '</summary><div class="siegel-innen"></div></details>';
+  }
+  function siegelFuellen(d) {
+    var box = d.querySelector('.siegel-innen'), id = d.getAttribute('data-siegel');
+    var r = lastOut && lastOut.results.filter(function (x) { return x.id === id; })[0];
+    if (box && r && !box.firstChild) box.innerHTML = siegelInnen(r);
+  }
+  document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('siegel') && d.open) siegelFuellen(d); }, true);
+  // Tastatur/Tippen auf „Geprüft“: sofort füllen (vor dem Aufklappen, falls das Ereignis „toggle“ fehlt)
+  document.addEventListener('click', function (e) { var sm = e.target && e.target.closest ? e.target.closest('details.siegel > summary') : null; if (sm) siegelFuellen(sm.parentNode); }, true);
+  function deKnopf() { return lang !== 'de' && window.DeNetz && DeNetz.an() ? '<button type="button" class="linkbtn de-zeigen" aria-pressed="false">' + esc(t('erg.de')) + '</button>' : ''; }
+  function karteFuss(r) {
+    var f = (r.level === 'ja' || r.level === 'vielleicht') ? fehltFelder(r) : [];
+    return '<div class="karte-fuss">' + (angebenGeht(f) ? '<button type="button" class="btn ghost karte-angeben" data-angeben="' + esc(r.id) + '" data-felder="' + esc(f.join(' ')) + '">' + esc(t('erg.angeben')) + '</button>' : '') +
+      siegelHtml(r) + deKnopf() + '</div>';
+  }
+
   // Aufgeklappte Karte (Vorbild GOV.UK „Check benefits“): zuerst „Warum für dich“ (Kernsatz, bei Schätzungen der Betrag), dann der Knopf
   // „Antrag vorbereiten“ und die zuständige Stelle; alles Weitere (Regeln, Sonderfälle, Anschrift, Quelle) unter „Mehr dazu“.
   function card(r) {
@@ -1193,7 +1264,7 @@
       '<div class="body"><div class="txt"><p class="kern">' + esc(teile[0] || '') + '</p>' + wgStufeHtml(r) + '</div>' +
       (antragMoeglich(r) ? '<p class="btns karte-antrag"><button type="button" class="btn" data-antrag="' + esc(r.id) + '">' + esc(t('akt.antrag')) + '</button></p>' : '') +
       (r.level === 'nein' ? '' : zustKurz(r)) +
-      '<details class="mehr karte-details"><summary>' + esc(t('karte.details')) + '</summary>' + mehr + '</details></div></details></article>';
+      '<details class="mehr karte-details"><summary>' + esc(t('karte.details')) + '</summary>' + mehr + '</details></div></details>' + karteFuss(r) + '</article>';
   }
 
   // Reihenfolge: zuerst alles, was für diese Person zutrifft (wie von Rules.evaluate sortiert: wahrscheinlich, dann möglich),
@@ -1212,19 +1283,55 @@
       neinKern: bad.filter(istKern), neinSpez: bad.filter(function (r) { return !istKern(r); })
     };
   }
+  // Seite des voraussichtlichen Wegs ('a', 'b' oder '' bei echter Wahl / unklarer Lage)
+  function wegVor(w) { return w ? (w.lage === 'aVor' ? 'a' : w.lage === 'bUeblich' ? 'b' : '') : ''; }
   function kartenHtml(results, wege) {
     var k = kartenReihe(results), nein = k.neinKern.length + k.neinSpez.length;
-    var inWeg = {}; if (wege) wege.a.concat(wege.b).forEach(function (id) { inWeg[id] = true; });
+    // Aufbau (UX-Benchmark 1.12.2026, ux.md Nr. 2/3): „Nächster Schritt“, dann die Karten. Gibt es einen voraussichtlichen Weg, stehen seine
+    // Karten mit den übrigen oben; der andere Weg steht danach als eigene Karte „Entweder – oder“. Bei echter Wahl oder unklarer Lage
+    // ist diese Karte (mit beiden Wegen) die erste. Die Beträge zweier Wege werden nie zusammengezählt.
+    var vor = wegVor(wege), inWeg = {};
+    if (wege) wege.a.concat(wege.b).forEach(function (id) { inWeg[id] = true; });
+    if (vor) (vor === 'a' ? wege.a : wege.b).forEach(function (id) { delete inWeg[id]; });
     var dazu = k.passt.filter(function (r) { return !inWeg[r.id]; });
-    // Grüner Hauptknopf „Antrag vorbereiten“ direkt unter den passenden Karten (öffnet die Antragsmappe), darunter „Ergebnis drucken oder teilen“ (Ergebnisblatt; eigener Name, die Mappe druckt die Briefe)
-    var knopf = '<div class="btns erg-knopf" id="mappeKnopf"><button type="button" class="btn" id="mappeMake">' + esc(t('akt.antrag')) + '</button>' +
-      '<button type="button" class="btn ghost" id="ebOpen">' + esc(t('akt.ergDrucken')) + '</button></div>';
-    return (wege ? wegeHtml(results, wege) + (dazu.length ? '<h3 class="dazu-h">' + esc(t('weg.dazu')) + '</h3>' : '') : '') +
-      dazu.map(card).join('') + knopf + '<div class="erg-tipps" id="ergTipps">' + tippsHtml + '</div>' + (nein
+    var weg = wege ? wegeHtml(results, wege, vor) : '';
+    // Grüner Hauptknopf „Antrag vorbereiten“ (öffnet die Antragsmappe). SoLo: fest unten am Bildschirm, solange das Ergebnis zu sehen ist
+    // (Material 3: Hauptaktion immer erreichbar); „Ergebnis drucken oder teilen“ (Ergebnisblatt) darunter im Fluss.
+    var fest = !VAR_PFLEGE && k.passt.length > 0;
+    var druck = '<button type="button" class="btn ghost" id="ebOpen">' + esc(t('akt.ergDrucken')) + '</button>';
+    var knopf = (fest ? '<div class="btns erg-knopf erg-druck">' + druck + '</div>' : '') +
+      '<div class="btns erg-knopf' + (fest ? ' erg-fest' : '') + '" id="mappeKnopf"><button type="button" class="btn" id="mappeMake">' + esc(t('akt.antrag')) + '</button>' + (fest ? '' : druck) + '</div>';
+    var reste = '<div class="erg-tipps" id="ergTipps">' + tippsHtml + '</div>' + (nein
       ? '<details class="neinbox"><summary>' + esc(t('nein.sum', { n: nein })) + '</summary>' + k.neinKern.map(card).join('') +
         (k.neinSpez.length ? '<details class="spezbox"><summary>' + esc(t('nein.spezial', { n: k.neinSpez.length })) + '</summary>' + k.neinSpez.map(card).join('') + '</details>' : '') +
         '</details>'
       : '');
+    if (VAR_PFLEGE) // Pflege-Variante: eigene kurze Ergebnisseite (varErgebnis), Aufbau wie bisher
+      return (wege ? wegeHtml(results, wege, '') + (dazu.length ? '<h3 class="dazu-h">' + esc(t('weg.dazu')) + '</h3>' : '') : '') + dazu.map(card).join('') + knopf + reste;
+    return naechsterHtml(results, wege) + (vor ? dazu.map(card).join('') + weg
+      : weg + (wege && dazu.length ? '<h3 class="dazu-h">' + esc(t('weg.dazu')) + '</h3>' : '') + dazu.map(card).join('')) +
+      (fest ? '' : knopf) + reste + (fest ? knopf : '');
+  }
+  // „Nächster Schritt“ (≤ 60 Wörter, UX-Benchmark Nr. 3): fehlen Angaben für eine passende Karte, zuerst diese angeben; sonst der Antrag
+  // für die Leistung mit dem höchsten geschätzten Betrag (oder die erste wahrscheinliche mit Antrag) und wo man ihn stellt.
+  function naechsterHtml(results, wege) {
+    var k = kartenReihe(results), felder = [], ids = [];
+    k.passt.forEach(function (r) { if (r.level !== 'ja' && r.level !== 'vielleicht') return; fehltFelder(r).forEach(function (f) { if (felder.indexOf(f) < 0) felder.push(f); }); if (fehltFelder(r).length) ids.push(r.id); });
+    var box = function (txt, knopfHtml) { return '<section class="naechst" id="naechst" aria-labelledby="h-naechst"><h3 id="h-naechst">' + esc(t('erg.next.h')) + '</h3><p>' + txt + '</p>' + knopfHtml + '</section>'; };
+    if (felder.length) {
+      felder = ['einkommen', 'miete', 'vermoegen'].filter(function (f) { return felder.indexOf(f) >= 0; });
+      return box(esc(t('erg.next.fehlt', { liste: felder.map(function (f) { return t('erg.f.' + f); }).join(', ') })),
+        angebenGeht(felder) ? '<p class="btns"><button type="button" class="btn" data-angeben="' + esc(ids[0]) + '" data-felder="' + esc(felder.join(' ')) + '">' + esc(t('erg.angeben')) + '</button></p>' : '');
+    }
+    var top = meistTop({ results: results, wege: wege }), vor = wegVor(wege), r = null;
+    var g = function (id) { return k.passt.filter(function (x) { return x.id === id; })[0]; };
+    if (top && top.seite) r = g((top.seite === 'a' ? wege.a : wege.b)[0]);
+    else if (top && top.id) r = g(top.id);
+    if (!r || !antragMoeglich(r)) r = k.passt.filter(function (x) { return x.level === 'ja' && antragMoeglich(x) && !(wege && !vor && wege.a.concat(wege.b).indexOf(x.id) >= 0); })[0] || null;
+    if (!r) return '';
+    var zwei = !!(top && top.seite && r.id === (top.seite === 'a' ? wege.a : wege.b)[0] && (top.seite === 'a' ? wege.a : wege.b).length > 1), was = zwei ? top.was : r.name;
+    // ohne eigenen Knopf: „Antrag vorbereiten“ steht fest unten (ein Knopf mit diesem Namen genügt)
+    return box(esc(t('erg.next.antrag', { was: was })) + (zwei ? '' : ' ' + esc(tL(r.steps.wo))), '');
   }
 
   // Entweder-oder sichtbar (Vorbild GOV.UK „Step by step“ mit „oder“): Die Karten der zwei Wege stehen in einem Rahmen, je Weg eine Summe.
@@ -1249,7 +1356,8 @@
     if (w.lage === 'wahl') return t('weg.wahl');
     return t('t.weg.unklar');
   }
-  function wegeHtml(results, w) {
+  // nurAnders ('a'/'b'): Die Karten dieses (voraussichtlichen) Wegs stehen schon oben; hier nur der andere Weg mit Erklärung
+  function wegeHtml(results, w, nurAnders) {
     var g = function (id) { for (var i = 0; i < results.length; i++) if (results[i].id === id) return results[i]; return null; };
     var vor = w.lage === 'aVor' ? 'a' : w.lage === 'bUeblich' ? 'b' : '';
     // Summe nicht doppelt: steht der Betrag dieses Wegs schon im Kopfsatz „Am meisten bringt dir …“, fehlt er hier (UX-Nachprüfung 22.11.2026, Feinschliff)
@@ -1269,11 +1377,13 @@
     // Lage „wahl“ (erweiterter Zugang zum Kinderzuschlag): Der Not-Hinweis nennt die Folge des Antrags beim Jobcenter. Wer Leistungen nach dem
     // SGB II beantragt hat, verliert diesen Zugang (§ 6a Abs. 1a Nr. 3 BKGG, gesetze-im-internet.de, Abruf 21.11.2026)
     var mehr = (w.rente ? [] : (mitKiz ? ['weg.kv'] : []).concat([w.lage === 'wahl' ? 'weg.dringendWahl' : 'weg.dringend'])).concat(['weg.abgelehnt'], kinder && !w.rente ? ['weg.beide'] : []);
-    return '<section class="wege" id="wege" aria-labelledby="h-wege"><h3 id="h-wege">' + esc(t('weg.h')) + '</h3>' +
+    var anders = nurAnders ? (nurAnders === 'a' ? 'b' : 'a') : '';
+    var titel = anders ? t('erg.weg.h', { a: wegName(w, nurAnders), b: wegName(w, anders) }) : t('weg.h');
+    return '<section class="wege' + (anders ? ' wege-anders' : '') + '" id="wege" aria-labelledby="h-wege"><h3 id="h-wege">' + esc(titel) + '</h3>' +
       '<p class="wege-lage">' + esc(wegLageSatz(w)) + '</p>' +
-      gruppe(reihe[0]) + '<p class="weg-oder"><span>' + esc(t('weg.oder')) + '</span></p>' + gruppe(reihe[1]) +
+      (anders ? gruppe(anders) : gruppe(reihe[0]) + '<p class="weg-oder"><span>' + esc(t('weg.oder')) + '</span></p>' + gruppe(reihe[1])) +
       (beideBetrag ? '<p class="small weg-nicht">' + esc(t('weg.nichtZaehlen')) + '</p>' : '') +
-      mehrHtml('<ul>' + mehr.map(function (k) { return '<li>' + esc(tL(k)) + '</li>'; }).join('') + '</ul>', t('weg.mehr')) + '</section>';
+      mehrHtml('<ul>' + mehr.map(function (k) { return '<li>' + esc(tL(k)) + '</li>'; }).join('') + '</ul>', t('weg.mehr')) + (deKnopf() ? '<p class="wege-fuss">' + deKnopf() + '</p>' : '') + '</section>';
   }
 
   // Ergebniskarte aufklappen (Sprung aus der Übersicht, Rückkehr von der Pflege-Einschätzung oder der Erklärseite)
@@ -1294,7 +1404,7 @@
     if (w) w.a.concat(w.b).forEach(function (id) { inWeg[id] = true; });
     out.results.forEach(function (r) {
       if ((r.level !== 'ja' && r.level !== 'vielleicht') || inWeg[r.id]) return;
-      var b = betragVon(r); if (b) kand.push({ was: r.name, b: b });
+      var b = betragVon(r); if (b) kand.push({ was: r.name, b: b, id: r.id });
     });
     if (w) {
       var a = w.aBetrag, bb = w.bBetrag;
@@ -1347,10 +1457,11 @@
     kopfErgebnis(n.ja, n.ja + n.vielleicht, out);
     $('count').textContent = summary;
     $('jumpText').textContent = summary;
-    var openIds = {}, neinOpen = false, spezOpen = false, tippOffen = {};
+    var openIds = {}, neinOpen = false, spezOpen = false, tippOffen = {}, siegelOffen = {}, deAuf = {};
+    document.querySelectorAll('#cards .de-auf').forEach(function (a) { deAuf[a.id] = true; });
     document.querySelectorAll('#cards details[open]').forEach(function (d) {
       var a = d.closest('article');
-      if (a) openIds[a.id] = true; else if (d.classList.contains('tipp') && d.id) tippOffen[d.id] = true; else if (d.classList.contains('spezbox')) spezOpen = true; else if (d.classList.contains('neinbox')) neinOpen = true;
+      if (a && d.classList.contains('siegel')) siegelOffen[a.id] = true; else if (a) openIds[a.id] = true; else if (d.classList.contains('tipp') && d.id) tippOffen[d.id] = true; else if (d.classList.contains('spezbox')) spezOpen = true; else if (d.classList.contains('neinbox')) neinOpen = true;
     });
     kartenHinweise = {};
     out.zusammen.forEach(function (z) { (HINWEIS_KARTE[z[0]] || []).forEach(function (id) { (kartenHinweise[id] = kartenHinweise[id] || []).push(z); }); });
@@ -1361,6 +1472,8 @@
       tippHtml('person', t('res.beratung'), '<p>' + esc(t('foot.2')) + '</p>', 'beratung');
     $('cards').innerHTML = kartenHtml(out.results, out.wege) + (VAR_PFLEGE ? varKinderHinweis() : ''); // Pflege-Variante: Hinweis auf SoLo bei Kindern
     Object.keys(openIds).forEach(function (id) { var d = document.querySelector('#' + id + ' details'); if (d) d.open = true; });
+    Object.keys(siegelOffen).forEach(function (id) { var d = document.querySelector('#' + id + ' details.siegel'); if (d) { siegelFuellen(d); d.open = true; } });
+    Object.keys(deAuf).forEach(function (id) { var a = id && $(id), b = a && a.querySelector(':scope > .karte-fuss .de-zeigen, :scope > .wege-fuss .de-zeigen'); if (b) { a.classList.add('de-auf'); b.setAttribute('aria-pressed', 'true'); } });
     Object.keys(tippOffen).forEach(function (id) { var d = $(id); if (d) d.open = true; });
     if (neinOpen) { var nb = document.querySelector('#cards .neinbox'); if (nb) nb.open = true; }
     if (spezOpen) { var sb = document.querySelector('#cards .spezbox'); if (sb) sb.open = true; }
@@ -3040,8 +3153,11 @@
     beratung: function (an) { beratungSetzen(an, false); },
     reihe: function (results, wege) {
       var k = kartenReihe(results), w = wege === undefined ? (lastOut && lastOut.results === results ? lastOut.wege : null) : wege, inWeg = {}, vorn = [];
-      if (w) { var vor = w.lage === 'bUeblich' ? [w.b, w.a] : [w.a, w.b]; vor.forEach(function (ids) { ids.forEach(function (id) { if (k.passt.some(function (r) { return r.id === id; })) { vorn.push(id); inWeg[id] = true; } }); }); }
-      return vorn.concat(k.passt.filter(function (r) { return !inWeg[r.id]; }).concat(k.neinKern, k.neinSpez).map(function (r) { return r.id; }));
+      var da = function (id) { return k.passt.some(function (r) { return r.id === id; }); }, sv = !VAR_PFLEGE && wegVor(w), hinten = [];
+      // SoLo mit voraussichtlichem Weg: dessen Karten zwischen den übrigen, der andere Weg danach in der Karte „Entweder – oder“ (kartenHtml)
+      if (w && sv) (sv === 'a' ? w.b : w.a).forEach(function (id) { if (da(id)) { hinten.push(id); inWeg[id] = true; } });
+      else if (w) { var vor = w.lage === 'bUeblich' ? [w.b, w.a] : [w.a, w.b]; vor.forEach(function (ids) { ids.forEach(function (id) { if (da(id)) { vorn.push(id); inWeg[id] = true; } }); }); }
+      return vorn.concat(k.passt.filter(function (r) { return !inWeg[r.id]; }).map(function (r) { return r.id; }), hinten, k.neinKern.concat(k.neinSpez).map(function (r) { return r.id; }));
     },
     nav: function () { return { ebene: navEbene(), ansicht: aktAnsicht }; }, // Navigation (test/test-navigation.js)
     unterseite: function (a, seite) { if (aktAnsicht !== a) zeigeAnsicht(a, false); usZeigen(a, seite, true); }

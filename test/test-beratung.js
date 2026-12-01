@@ -92,7 +92,8 @@ const passend = () => [...d.querySelectorAll('#cards article.card')].filter((a) 
 const gut = () => d.querySelector('#gutWissen') ? d.querySelector('#gutWissen').textContent : '';
 check('Laienansicht: keine Rechtsgrundlage in den Karten', d.querySelectorAll('#cards .recht').length === 0);
 check('Laienansicht: keine Paragrafen in Karten und „Gut zu wissen“ (z. B. § 44 SGB X)', !/§/.test(d.getElementById('cards').textContent) && /Überprüfungsantrag/.test(gut()), gut().slice(0, 200));
-check('Knopf „Drucken oder teilen“ (Ergebnisblatt) direkt unter dem Hauptknopf „Antrag vorbereiten“ (UX-Prüfung 21.11.2026, Nr. 8)', !!$('ebOpen') && $('ebOpen').textContent === I18N.de['akt.ergDrucken'] && I18N.de['akt.ergDrucken'] === 'Ergebnis drucken oder teilen' && $('ebOpen').previousElementSibling === $('mappeMake'));
+// Seit UX-Benchmark 1.12.2026: „Antrag vorbereiten“ fest unten am Bildschirm; „Ergebnis drucken oder teilen“ direkt davor im Fluss
+check('Knopf „Drucken oder teilen“ (Ergebnisblatt) direkt beim Hauptknopf „Antrag vorbereiten“ (UX-Prüfung 21.11.2026, Nr. 8)', !!$('ebOpen') && $('ebOpen').textContent === I18N.de['akt.ergDrucken'] && I18N.de['akt.ergDrucken'] === 'Ergebnis drucken oder teilen' && ($('ebOpen').previousElementSibling === $('mappeMake') || $('ebOpen').parentNode.nextElementSibling === $('mappeKnopf')));
 
 // ---------- Beratungsmodus an ----------
 $('beratungBtn').click();

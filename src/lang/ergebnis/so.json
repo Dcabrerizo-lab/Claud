@@ -1,0 +1,18 @@
+{
+  "erg.fehlt": "Weli waa maqan: {liste}",
+  "erg.f.einkommen": "Dakhli",
+  "erg.f.vermoegen": "Kayd",
+  "erg.f.miete": "Kiro",
+  "erg.angeben": "Hadda geli",
+  "erg.siegel": "La hubiyay",
+  "erg.siegel.stand": "Taariikhda tirooyinka: {stand}",
+  "erg.siegel.quelle": "Isha: {q}",
+  "erg.abgl.wohngeld": "Waxaa la barbardhigay xisaabiyaha rasmiga ah ee kaalmada guriga (BMWSB) {datum}.",
+  "erg.abgl.kiz": "Waxaa la barbardhigay KiZ-Lotse ee Familienkasse {datum}.",
+  "erg.abgl.elterngeld": "Waxaa la barbardhigay xisaabiyaha lacagta waalidka ee Familienportal {datum}.",
+  "erg.de": "Ku tus Jarmal",
+  "erg.next.h": "Tallaabada xigta",
+  "erg.next.fehlt": "Weli waa maqan: {liste}. Macluumaadkan, SoLo wuxuu si sax ah u qiyaasi karaa caawimaadyada.",
+  "erg.next.antrag": "Marka hore: codso {was}.",
+  "erg.weg.h": "Midkood: {a} ama {b}"
+}
