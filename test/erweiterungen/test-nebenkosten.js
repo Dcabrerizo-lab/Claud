@@ -82,5 +82,10 @@ const au = N.antragUebernahme({ absender: { name: 'Erika Muster' }, stelle: { na
 ok('Antrag Jobcenter: § 22 SGB II, Betrag, Fälligkeit', /§ 22 Abs\. 1 SGB II/.test(au) && /135,00 €/.test(au) && /15\.07\.2026/.test(au));
 ok('Antrag Sozialamt: § 35 SGB XII', /§ 35 SGB XII/.test(N.antragUebernahme({ von: abr.von, bis: abr.bis, heute: '2026-07-01', leistung: 'gsa' }, r)));
 
+// Privatansicht ohne Profi-Lizenz: Belege anfordern, Einwendungen vorbehalten, keine Bewertung einzelner Posten
+const be = N.belegeinsicht({ absender: { name: 'Max' }, vermieter: { name: 'V' }, von: abr.von, bis: abr.bis, heute: '2026-07-01' });
+ok('Belegeinsicht: Belege anfordern, Einwendungen vorbehalten, keine Posten', /Einsicht in die Abrechnungsunterlagen/.test(be) && /behalte ich mir ausdrücklich vor/.test(be) && !/umlagefähig|folgende Einwendungen|Nachzahlung schulde/.test(be), be);
+ok('Antrag Jobcenter ohne erhobene Einwendungen: kein Satz dazu', !/Einwendungen erhoben/.test(N.antragUebernahme({ von: abr.von, bis: abr.bis, heute: '2026-07-01', ohneEinwendungen: true }, r)));
+
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Nebenkosten-Check: alle ${n} Prüfungen bestanden`);
 process.exit(f ? 1 : 0);

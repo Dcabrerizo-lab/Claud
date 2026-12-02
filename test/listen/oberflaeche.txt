@@ -24,6 +24,7 @@ node test/test-infotexte-dom.js
 node test/test-brief-einfach.js
 node test/test-navigation.js
 node test/test-frisch-dom.js
+node test/test-profi-dom.js
 node test/test-rate-dom.js
 node test/test-klient-dom.js
 node test/test-suche.js
