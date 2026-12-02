@@ -134,7 +134,7 @@ var FristenOrdner = (function () {
     opt = opt || {};
     var BL = typeof BriefLesen !== 'undefined' ? BriefLesen : (typeof window !== 'undefined' && window.BriefLesen) || null;
     if (!BL || !text || !BL.fristMitZeile) return null;
-    var fz = BL.fristMitZeile(text);
+    var fz = BL.fristFuer ? BL.fristFuer(text, art) : BL.fristMitZeile(text); // Einladung: der Termin selbst
     if (!fz) return null;
     var datum = null; try { datum = BL.lies(text, null).datum || null; } catch (e) { datum = null; }
     if (!datum && gueltigerTag(opt.datum)) datum = opt.datum;
@@ -143,7 +143,8 @@ var FristenOrdner = (function () {
     if (fest) basis.fest = 'fest' in opt ? (gueltigerTag(opt.fest) ? opt.fest : null) : fest;
     else { basis.frist = dauerAusText(fz.frist); if (!basis.frist) return null; if (fz.abBrief) { basis.abBrief = true; basis.erhalten = null; } }
     if (fest && !basis.fest) return null; // Feld geleert: nichts raten
-    var e = { art: art === 'anh' ? 'anh' : 'mit', basis: basis, zeile: fz.zeile }, r = rechne(e);
+    if (art === 'termin' && !basis.fest) return null; // Termin nur als fester Tag
+    var e = { art: art === 'anh' ? 'anh' : art === 'termin' ? 'termin' : 'mit', basis: basis, zeile: fz.zeile }, r = rechne(e);
     e.bis = r.bis; e.wort = r.wort; e.bekannt = r.bekannt;
     return e;
   }

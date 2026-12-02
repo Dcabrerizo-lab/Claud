@@ -69,7 +69,7 @@ Antrag vorbereiten
 SoLo schreibt dir formlose Anträge auf Deutsch. Damit sicherst du bei vielen Leistungen den Startmonat. Dazu die Antragsmappe mit Checkliste der Unterlagen, als PDF zum Drucken oder Teilen.
 
 Ich habe einen Brief bekommen
-Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pflegegutachten oder Nebenkostenabrechnung: Scanne den Brief, wähle ein PDF oder trage die Zahlen selbst ein. SoLo erklärt den Brief, zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir die Frist. Formulare erklärt SoLo dir auch, mit Links zu den amtlichen Vordrucken.
+Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pflegegutachten oder Nebenkostenabrechnung: Scanne den Brief, wähle ein PDF oder trage die Zahlen selbst ein. SoLo erklärt den Brief, zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir die Frist. Links zu den amtlichen Formularen stehen bei den Ergebnissen.
 
 Pflege
 Leistungen je Pflegegrad, Hilfen für pflegende Angehörige und eine Einschätzung des Pflegegrads.
@@ -89,7 +89,7 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.290 Zeichen)
+(3.280 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 

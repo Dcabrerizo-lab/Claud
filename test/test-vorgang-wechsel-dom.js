@@ -42,7 +42,7 @@ const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte butto
   // Brief prüfen → Jobcenter → Text einfügen und lesen
   klick(s, $('goBriefe')); klick(s, $('brief-jc'));
   if ($('elPasteBox').hidden) klick(s, $('elPaste'));
-  $('elText').value = BRIEF; klick(s, $('elLesen'));
+  $('elText').value = BRIEF; klick(s, $('elLesen')); klick(s, $('elJa')); // Bestätigungsschritt
   const erkannt = d.querySelectorAll('#p-bescheid .pp-erkannt').length;
   const werteA = [...d.querySelectorAll('#p-bescheid input[type="number"], #p-bescheid input[type="date"]')].filter((i) => i.value !== '').length;
   ck('[wechsel] Vorbereitung: Brief in A gelesen (Werte erkannt, Meldung, Kachel offen)', erkannt > 0 && werteA > 0 && $('elMsg').textContent !== '' && !$('checkBox').hidden, [erkannt, werteA, $('elMsg').textContent]);

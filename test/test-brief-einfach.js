@@ -72,7 +72,7 @@ setTimeout(async () => {
   ok('Frist bleibt sichtbar (einfach)', /Frist|Tipp/.test($('bs-frist').textContent), $('bs-frist').textContent);
   // Anderer Brief: Ergebnis aus vorschau.js
   $('briefZurueck').click(); $('brief-ab').click(); $('brief-an').click();
-  $('elPaste').click(); $('elText').value = 'Mahnbescheid\nAmtsgericht Coburg\nWiderspruch\nZustellung am 01.11.2026'; $('elLesen').click(); await warte();
+  $('elPaste').click(); $('elText').value = 'Mahnbescheid\nAmtsgericht Coburg\nWiderspruch\nZustellung am 01.11.2026'; $('elLesen').click(); await warte(); $('elJa').click(); await warte();
   ok('Anderer Brief einfach: Mahnbescheid-Hinweis', $('elErg').textContent.includes(require('../src/lang/einfach/scanpruef.json')['bp.mb.frist']), $('elErg').textContent.slice(0, 300)); // Text über tA (src/lang/zusatz, einfach/scanpruef.json)
   // Schalter aus: alles zurück
   $('einfacheSpracheBtn').click(); await warte();

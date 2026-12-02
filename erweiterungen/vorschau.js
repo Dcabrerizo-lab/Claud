@@ -80,6 +80,7 @@
     const d = $(p + '-erk'); if (d) d.hidden = true;
     const u = $(p + '-erk-unten'); if (u) u.hidden = true;
     if (war && neu !== false) ERK[p][2]();
+    if (war && neu !== false && fristNeu[p]) { const f = DATUM_FELD[{ bs: 'jc', ga: 'sa', wg: 'wg', kz: 'fk' }[p]]; if (f && $(f)) $(f).dataset.ok = '1'; fristNeu[p](); } // „Werte stimmen“ bestätigt auch das Datum
   }
   // Nach dem Einlesen: markierte Felder des Teils sperren das Ergebnis, bis sie bestätigt oder geändert sind.
   // unsicher: Feld-IDs mit geringer Sicherheit (nur Foto) – zusätzlich farbig und mit kurzem Text „Schwer zu lesen“
@@ -1079,7 +1080,9 @@ Ergebnis: Pflegegrad 2`;
         n += r.posten.length;
       }
       const datumId = { jc: 'bs-datum', sa: 'ga-datum', wg: 'wg-datum', fk: 'kz-datum' }[art];
+      if (datumId && $(datumId)) delete $(datumId).dataset.ok; // neues Datum aus dem Brief: wieder bestätigen
       if (datumId && r && r.datum) setze(datumId, r.datum);
+      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) unterartStand[up] = r ? r.unterart || null : null;
       else if (datumId && r && leer(datumId)) datumFehlt(datumId);
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
       if (teil) erkMarke(teil, quelle && quelle.foto && r ? unsichereFelder(art, r, quelle) : null);
@@ -1141,6 +1144,9 @@ Ergebnis: Pflegegrad 2`;
       if (zug) zug.hidden = true;
       widKnopf(p, false);
       if (!/^\d{4}-\d\d-\d\d$/.test(d)) { aus.append(h('p', { class: 'small muted', 'data-t': 'bp.datum.t', text: tA('bp.datum.t', 'Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst.') })); return; }
+      // Aus dem Brief gelesenes Datum: erst bestätigen, dann die Frist (Prüfung Brief 02.12.2026, G2: ein verlesener Tag ergäbe eine falsche Frist)
+      if (feld.classList.contains('pp-erkannt') && !feld.dataset.ok) { aus.append(datumFrage(d, () => { feld.dataset.ok = '1'; erkFeldWeg(feld, p); if (erkOffen[p] && !erkFelder(p).length) erkFertig(p); zeigeFrist(); const z = aus.querySelector('.frist-wann'); if (z) { z.setAttribute('tabindex', '-1'); z.focus(); } })); return; }
+      if (d > heute()) { aus.append(h('p', { class: 'warn', role: 'note', text: tA('bp.datum.zukunft', 'Dieses Datum liegt in der Zukunft. Bitte vergleiche es mit dem Brief und trag das richtige Datum ein.') })); return; }
       zug.hidden = !(isoGut(d) && Fristen.widerspruch({ datum: d }).fristende < heute());
       const f = widFrist(p, d) || Fristen.widerspruch({ datum: d });
       if (f.fristende < heute()) { widKnopf(p, true); aus.append(vorbeiBox(p, f.fristende)); return; } // kein „Frist merken“
@@ -1149,6 +1155,7 @@ Ergebnis: Pflegegrad 2`;
         h('p', { text: tA('bp.wid.bis.t', 'Bis zu diesem Tag muss der Widerspruch bei der Stelle sein, die den Bescheid geschickt hat. Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Kam der Brief nachweislich später an, endet die Frist später.') }),
         p === 'wg' ? h('p', { class: 'small', text: tA('fri.wid.wg', WG_KLAGE) }) : null));
       if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => widEintrag(stelle, feld.value)));
+      const ua = uaHinweis(p, unterartStand[p]); if (ua) aus.append(ua);
     };
     // Einladung, Anhörung, Aufforderung zur Mitwirkung: erster Schritt und der Tag aus dem Brief (kein Nachrechnen des Bescheids)
     const zeigeArt = () => {
@@ -1178,12 +1185,40 @@ Ergebnis: Pflegegrad 2`;
         h('label', { for: 'bs-art-tag', text: tA(art === 'termin' ? 'bp.art.termin.tag' : 'bp.art.tag', art === 'termin' ? 'Wann ist der Termin? (steht im Brief)' : 'Bis wann? (Datum aus dem Brief)') }), tagFeld, fr].filter(Boolean)); // ohne filter stünde „null“ im Text
     };
     zug = zugangFeld(p, wrap, zeigeFrist);
-    feld.addEventListener('input', zeigeFrist); feld.addEventListener('change', zeigeFrist);
+    const eigen = () => { feld.dataset.ok = '1'; zeigeFrist(); }; // selbst eingetragen oder geändert = geprüft
+    feld.addEventListener('input', eigen); feld.addEventListener('change', eigen);
     zeigeFrist();
     // Nach dem Einlesen (PruefpaketLesen.fuelle setzt das Datum ohne Ereignis) die Frist neu zeigen
     fristNeu[p] = zeigeFrist;
   }
   const fristNeu = {};
+  // Was für ein Bescheid (BriefLesen.unterart beim Einlesen): Aufhebung/Erstattung, Minderung, Ablehnung → Hinweis unter der Frist (Prüfung Brief 02.12.2026, G3)
+  const unterartStand = {};
+  // „Stimmt das Datum?“: Datum aus dem Brief erst bestätigen lassen, dann rechnen
+  function datumFrage(d, ja) {
+    return h('div', { class: 'pp-datum-frage note', role: 'note' },
+      h('p', { text: tA('bp.datum.frage', 'SoLo hat dieses Datum im Brief gefunden: {datum}. Stimmt es? Vergleiche es mit dem Brief.', { datum: de(d) }) }),
+      h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary klein pp-datum-ok', onclick: ja, text: tA('bp.datum.ok', 'Ja, Datum stimmt') })),
+      h('p', { class: 'small muted', text: tA('bp.datum.sonst', 'Stimmt es nicht? Trag oben das richtige Datum ein.') }));
+  }
+  // Hinweise je Rechtsgebiet. SGB II: § 39 Nr. 1 SGB II (keine aufschiebende Wirkung bei Aufhebung, Rücknahme, Minderung …); Rückforderung (§ 50 SGB X)
+  // ist dort nicht genannt, also aufschiebende Wirkung nach § 86a Abs. 1 SGG. SGB XII: § 86a Abs. 1 SGG (in der Regel aufschiebende Wirkung, außer
+  // angeordnete sofortige Vollziehung, § 86a Abs. 2 Nr. 5 SGG). Wohngeld: Verwaltungsgericht, § 80 VwGO. Ablehnung: der Widerspruch bringt kein Geld,
+  // Eilantrag § 86b Abs. 2 SGG bzw. § 123 VwGO. gesetze-im-internet.de, abgerufen 02.12.2026.
+  const UA_TEXT = {
+    'bs.aufhebung': ['bp.ua.jc.aufhebung', 'Wichtig: Ein Widerspruch hält die Aufhebung nicht auf (§ 39 SGB II). Das Jobcenter darf trotzdem weniger oder nichts mehr zahlen. Eine Rückforderung musst du meist erst zahlen, wenn über den Widerspruch entschieden ist (§ 86a SGG). Brauchst du das Geld dringend, kannst du beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Hol dir am besten schnell Beratung.'],
+    'bs.minderung': ['bp.ua.jc.minderung', 'Wichtig: Ein Widerspruch hält die Minderung nicht auf (§ 39 SGB II). Das Jobcenter zahlt trotzdem erst einmal weniger. Brauchst du das Geld dringend, kannst du beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Hol dir am besten schnell Beratung.'],
+    'bs.ablehnung': ['bp.ua.ablehnung', 'Wichtig: Der Widerspruch allein bringt noch kein Geld. Brauchst du das Geld dringend, kannst du beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Hol dir am besten schnell Beratung.'],
+    'ga.aufhebung': ['bp.ua.sa.aufhebung', 'Gut zu wissen: Hier hat ein Widerspruch in der Regel aufschiebende Wirkung (§ 86a SGG). Das heißt: Das Amt darf die Entscheidung meist erst umsetzen, wenn über den Widerspruch entschieden ist. Das gilt nicht, wenn im Bescheid steht, dass er sofort gilt („sofortige Vollziehung“). Lass den Bescheid schnell von einer Beratungsstelle prüfen.'],
+    'ga.ablehnung': ['bp.ua.ablehnung', null],
+    'wg.aufhebung': ['bp.ua.wg.aufhebung', 'Gut zu wissen: Ob Widerspruch oder Klage die Aufhebung oder Rückforderung bis zur Entscheidung aufhalten, hängt vom Einzelfall ab (§ 80 VwGO). Lass den Bescheid schnell von einer Beratungsstelle prüfen.'],
+    'wg.ablehnung': ['bp.ua.wg.ablehnung', 'Wichtig: Widerspruch oder Klage allein bringen noch kein Wohngeld. Brauchst du dringend Geld, frag eine Beratungsstelle, ob ein Eilantrag beim Verwaltungsgericht möglich ist.']
+  };
+  UA_TEXT['ga.minderung'] = UA_TEXT['ga.aufhebung']; UA_TEXT['wg.minderung'] = UA_TEXT['wg.aufhebung']; UA_TEXT['ga.ablehnung'] = UA_TEXT['bs.ablehnung'];
+  function uaHinweis(p, ua) {
+    const x = ua && UA_TEXT[p + '.' + ua]; if (!x) return null;
+    return h('p', { class: 'el-hinweis pp-ua', role: 'note', 'data-ua': ua, text: tA(x[0], x[1]) });
+  }
   FRIST_OBEN.forEach((x) => fristOben(...x));
 
   $('ga-form').addEventListener('input', zeigeGSA);
@@ -1296,6 +1331,10 @@ Ergebnis: Pflegegrad 2`;
     box.replaceChildren();
     if (!String(text || '').trim()) return;
     const r = BriefLesen.andere(text);
+    // Bescheid mit Monatsfrist, den SoLo nicht nachrechnet (Rente, Krankenkasse, Pflegekasse …): Ende rechnen und „Frist merken“ anbieten
+    // (Prüfung Brief 02.12.2026, G10; Bedienung: Bescheiddatum aus dem eingefügten Text übernehmen)
+    const mf = r.bescheid && r.fristen.length && /^(Monats|einem Monat|1 Monat)$/i.test(String(r.fristen[0].frist).trim()) && /Widerspruch|Einspruch|Klage/i.test(r.fristen[0].zeile) && !r.mahnbescheid && !r.vollstreckungsbescheid;
+    if (mf) { monatsFrist(box, { datum: r.datum, text, zeile: r.fristen[0].zeile, stelle: 'andere' }); r.fristen.shift(); }
     // Frist zuerst und im festen Frist-Muster (.frist, src/template.html „Gestaltungs-System“); Beleg und Prüfhinweis in normaler Größe
     if (r.fristen.length) {
       box.append(h('div', { class: 'frist', role: 'note' },
@@ -1318,13 +1357,46 @@ Ergebnis: Pflegegrad 2`;
         const art = /Widerspruch|Einspruch|Klage/i.test(fz.zeile) ? 'wid' : /zahl|überweis|Betrag/i.test(fz.zeile) ? 'zahl' : 'frist';
         box.append(window.FristenOrdner.knopf(() => ({ art, bis: `${fd[3]}-${fd[2].padStart(2, '0')}-${fd[1].padStart(2, '0')}`, quelle: 'brief' })));
       }
-    } else {
+    } else if (!mf) {
       box.append(h('p', {}, h('strong', { text: 'Keine Frist gefunden.' }), ' Das heißt nicht, dass es keine gibt. Suche im Brief nach „bis zum“, „innerhalb von“ oder „binnen“. Im Zweifel frag eine Beratungsstelle.'));
     }
     if (r.art && ARTNAME[r.art] && opt && opt.wechseln) box.append(h('p', {}, 'Das sieht aus wie: ' + ARTNAME[r.art] + '. ', h('button', { type: 'button', class: 'btn ghost', text: 'Diesen Brief genauer prüfen', onclick: () => opt.wechseln(r.art) })));
     box.append(h('p', { class: 'small muted rb-satz', 'data-t': 'rb.satz', text: rbSatz() })); // unter jedem Prüfergebnis, immer derselbe Satz
   }
   window.PruefpaketAndere = { zeige: zeigeAndere };
+  // Monatsfrist eines Bescheids: Datum des Bescheids (aus dem Brief vorgeschlagen, erst bestätigen), dann Ende (4. Tag nach dem Datum + 1 Monat,
+  // Wochenende/Feiertag → nächster Werktag; § 37 Abs. 2 SGB X, § 64 SGG, § 122 Abs. 2 AO, § 108 AO) und „Frist merken“. Rechnung: erweiterungen/fristen.js.
+  // opt: { datum, text, zeile, stelle: 'andere'|'pk'|'fk', einspruch: true (Kindergeld) }
+  let mfNr = 0;
+  function monatsFrist(box, opt) {
+    const nr = ++mfNr, id = 'pp-mf-datum' + nr, zeile = String(opt.zeile || '');
+    const wort = opt.einspruch || /Einspruch/i.test(zeile) ? 'ein' : /Klage/i.test(zeile) && !/Widerspruch/i.test(zeile) ? 'klage' : 'wid';
+    const feld = h('input', { type: 'date', id, class: opt.datum ? 'pp-erkannt' : null });
+    if (opt.datum) feld.value = opt.datum;
+    const aus = h('div', { 'aria-live': 'polite' });
+    let ok = !opt.datum;
+    const zeigen = () => {
+      aus.replaceChildren();
+      const d = feld.value;
+      if (!isoGut(d)) { aus.append(h('p', { class: 'small muted', text: tA('bp.mf.leer', 'Trag das Datum des Bescheids ein. Dann zeigt SoLo, bis wann die Frist läuft.') })); return; }
+      if (!ok) { aus.append(datumFrage(d, () => { ok = true; feld.classList.remove('pp-erkannt'); zeigen(); const z = aus.querySelector('.frist-wann'); if (z) { z.setAttribute('tabindex', '-1'); z.focus(); } })); return; }
+      if (d > heute()) { aus.append(h('p', { class: 'warn', role: 'note', text: tA('bp.datum.zukunft', 'Dieses Datum liegt in der Zukunft. Bitte vergleiche es mit dem Brief und trag das richtige Datum ein.') })); return; }
+      const f = Fristen.widerspruch({ datum: d });
+      if (f.fristende < heute()) { aus.append(h('p', { class: 'warn', role: 'note', text: tA('bp.mf.vorbei', 'Nach dieser Rechnung ist die Frist am {datum} abgelaufen. Kam der Brief später an oder fehlt die Rechtsbehelfsbelehrung, kann es noch gehen. Frag schnell eine Beratungsstelle.', { datum: de(f.fristende) }) })); return; }
+      const kopf = { wid: ['bp.wid.bis', 'Widerspruch bis {datum}'], ein: ['bp.ein.bis', 'Einspruch bis {datum}'], klage: ['bp.klage.bis', 'Klage bis {datum}'] }[wort];
+      aus.append(h('div', { class: 'frist', role: 'note' },
+        h('p', { class: 'frist-wann', text: tA(kopf[0], kopf[1], { datum: de(f.fristende) }) }),
+        h('p', { text: tA('bp.mf.t', 'Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später.') })));
+      if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: 'wid', stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
+    };
+    feld.addEventListener('input', () => { ok = true; feld.classList.remove('pp-erkannt'); zeigen(); });
+    const k = h('div', { class: 'pp-mf' },
+      zeile ? h('p', { class: 'small', text: tA('bp.an.zeile', 'So steht es im Brief: „{zeile}“', { zeile }) }) : null,
+      h('div', { class: 'field' }, h('label', { for: id, text: tA('bp.datum', 'Datum des Bescheids (steht oben rechts im Brief)') }), feld), aus);
+    box.append(k); zeigen();
+    return k;
+  }
+  window.PruefpaketFrist = { monat: monatsFrist };
   if ($('an-lesen')) $('an-lesen').addEventListener('click', () => zeigeAndere($('an-text').value));
   if ($('an-pfaendung') && !$('v-pfaendung')) $('an-pfaendung').hidden = true; // den Pfändungsrechner gibt es nur in der App
 

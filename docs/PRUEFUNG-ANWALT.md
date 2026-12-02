@@ -82,8 +82,10 @@ Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
     (Name vollständig? Impressum für iOS auf der Website verlinkt).
 
 ## 4. Formulare und Anschriften (Stand Start-Version)
-- **Mitgelieferte Vordrucke gibt es nicht mehr** (`content/formulare/` entfernt). Die App bietet „Formular erklären lassen“ (Erklärung der Felder
-  und nötigen Nachweise) und **Links zu den amtlichen Formularseiten**. Sie füllt keine amtlichen Vordrucke aus.
+- **Mitgelieferte Vordrucke gibt es nicht mehr** (`content/formulare/` entfernt). In der Start-Version ist auch „Formular erklären lassen“ ausgeblendet
+  (PR #226): Erkennt die App ein Antragsformular, verweist sie auf „Antrag vorbereiten“ und die **Links zu den amtlichen Formularseiten** in den
+  Ergebnis-Karten. Sie füllt keine amtlichen Vordrucke aus. Geplant (übernächstes Update, `docs/ERWEITERUNGEN-PLAN.md`): Ausfüllhilfen und
+  später das Übernehmen von Angaben in vom Nutzer geladene amtliche PDF – Haftung für vorausgefüllte Felder bitte mit bewerten.
 - Anschriften: PVOG-Suchdienst (öffentlich, § 4 DNG), BayernPortal, Impressen der Behörden; je Anschrift Quelle und Datum. Unsichere Fälle: nur Art der Stelle.
 - Frage: Reicht „Bitte vor dem Absenden prüfen“ bei Anschriften aus amtlichen Verzeichnissen?
 

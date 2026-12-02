@@ -81,6 +81,7 @@ check('de: Bescheid neutral (Entscheidung 02.12.2026: Stellen für die Beratung,
 check('de: keine Profi-Funktion beworben (Beratungsmodus, Lizenz, Widerspruchsbegründung)', !/Beratungsmodus|Profi|Lizenz|Begründung/.test(de.slice(de.indexOf('### Google Play: App-Name'))));
 check('de: Grundsicherungsgeld korrekt benannt, Bürgergeld nur als früherer Name', /Grundsicherungsgeld \(früher Bürgergeld\)/.test(de));
 check('de: Anschriften ehrlich („Für viele Leistungen“ und „Art der Stelle“)', /Für viele Leistungen nennt SoLo die zuständige Stelle mit Anschrift/.test(de) && /nennt SoLo die Art der Stelle/.test(de));
+check('de: keine Formular-Hilfe versprochen (in der Start-Version ausgeblendet, PR #226)', !/Formulare erklärt|erklärt Formulare|Formular erklären/.test(de));
 check('de: Hauptbotschaft in der Kurzbeschreibung', /zuständige Stelle per PLZ – bundesweit, offline, ohne Konto/.test(de));
 
 // Alter Verweis in STORE-SPRACHEN.md zeigt auf die fertigen Start-Texte

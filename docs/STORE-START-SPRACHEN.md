@@ -47,7 +47,7 @@ Prepare an application
 SoLo writes informal applications in German. For many benefits this secures the month you start from. Plus an application folder with a checklist of documents, as a PDF to print or share.
 
 I got a letter
-Decision from the Jobcenter, social welfare office (Sozialamt), housing benefit office or Familienkasse, care assessment or utility bill: scan the letter, choose a PDF or enter the numbers yourself. SoLo explains the letter, shows points you should have checked by an advice centre and remembers the deadline for you. SoLo also explains forms and links to the official versions.
+Decision from the Jobcenter, social welfare office (Sozialamt), housing benefit office or Familienkasse, care assessment or utility bill: scan the letter, choose a PDF or enter the numbers yourself. SoLo explains the letter, shows points you should have checked by an advice centre and remembers the deadline for you. Links to the official forms are shown with the results.
 
 Care
 Benefits for each care level, help for family carers and an estimate of the care level.
@@ -67,7 +67,7 @@ Important: SoLo gives guidance, not legal advice. The office in charge always de
 
 Sources: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo is not a government app.
 ```
-(3.256 Zeichen)
+(3.251 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -134,7 +134,7 @@ Başvuruyu hazırla
 SoLo Almanca serbest biçimli başvurular yazar. Birçok yardımda böylece başlangıç ayını güvenceye alırsın. Ayrıca belge kontrol listeli başvuru dosyası, yazdırmak veya paylaşmak için PDF olarak.
 
 Bir mektup aldım
-Jobcenter, sosyal daire (Sozialamt), konut yardımı dairesi veya Familienkasse kararı, bakım raporu ya da yan gider hesabı: Mektubu tara, PDF seç veya rakamları kendin gir. SoLo mektubu açıklar, bir danışma yerine kontrol ettirmen gereken noktaları gösterir ve süreyi senin için hatırlar. SoLo formları da açıklar, resmi formlara bağlantılarla.
+Jobcenter, sosyal daire (Sozialamt), konut yardımı dairesi veya Familienkasse kararı, bakım raporu ya da yan gider hesabı: Mektubu tara, PDF seç veya rakamları kendin gir. SoLo mektubu açıklar, bir danışma yerine kontrol ettirmen gereken noktaları gösterir ve süreyi senin için hatırlar. Resmi formların bağlantıları sonuçlarda yer alır.
 
 Bakım
 Bakım derecesine göre yardımlar, bakım yapan yakınlar için destek ve bakım derecesinin tahmini.
@@ -154,7 +154,7 @@ Hukuki durum 2026. Bazı eyalet yardımlarını (ör. görme engelliler parası,
 
 Kaynaklar: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo bir devlet kurumunun uygulaması değildir.
 ```
-(3.098 Zeichen)
+(3.092 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -221,7 +221,7 @@ SoLo – المساعدات في ألمانيا
 يكتب SoLo طلبات غير رسمية بالألمانية. بذلك تضمن في كثير من المساعدات شهر البداية. ومعها ملف الطلب مع قائمة المستندات، بصيغة PDF للطباعة أو المشاركة.
 
 وصلتني رسالة
-قرار من مركز العمل (Jobcenter) أو دائرة الشؤون الاجتماعية (Sozialamt) أو دائرة بدل السكن أو صندوق الأسرة (Familienkasse)، أو تقرير الرعاية أو فاتورة التكاليف الإضافية: امسح الرسالة ضوئيًا أو اختر ملف PDF أو أدخل الأرقام بنفسك. يشرح SoLo الرسالة، ويُظهر النقاط التي ينبغي أن يفحصها لك مركز استشارة، ويحفظ لك الموعد النهائي. ويشرح SoLo النماذج أيضًا مع روابط إلى النماذج الرسمية.
+قرار من مركز العمل (Jobcenter) أو دائرة الشؤون الاجتماعية (Sozialamt) أو دائرة بدل السكن أو صندوق الأسرة (Familienkasse)، أو تقرير الرعاية أو فاتورة التكاليف الإضافية: امسح الرسالة ضوئيًا أو اختر ملف PDF أو أدخل الأرقام بنفسك. يشرح SoLo الرسالة، ويُظهر النقاط التي ينبغي أن يفحصها لك مركز استشارة، ويحفظ لك الموعد النهائي. وتجد روابط النماذج الرسمية مع النتائج.
 
 الرعاية
 المساعدات حسب درجة الرعاية، ودعم الأقارب الذين يقدمون الرعاية، وتقدير درجة الرعاية.
@@ -241,7 +241,7 @@ SoLo – المساعدات في ألمانيا
 
 المصادر: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ليس تطبيقًا لجهة حكومية.
 ```
-(2.776 Zeichen)
+(2.760 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -308,7 +308,7 @@ SoLo – соцвыплаты в Германии
 SoLo пишет неформальные заявления на немецком. Так для многих выплат ты сохраняешь месяц начала. А также папка заявления со списком документов, в PDF для печати или отправки.
 
 Мне пришло письмо
-Решение Jobcenter, социального ведомства (Sozialamt), отдела жилищного пособия или Familienkasse, заключение по уходу или счёт за коммунальные расходы: отсканируй письмо, выбери PDF или введи цифры сам. SoLo объясняет письмо, показывает места, которые стоит проверить в консультации, и запоминает срок. SoLo также объясняет формуляры и даёт ссылки на официальные бланки.
+Решение Jobcenter, социального ведомства (Sozialamt), отдела жилищного пособия или Familienkasse, заключение по уходу или счёт за коммунальные расходы: отсканируй письмо, выбери PDF или введи цифры сам. SoLo объясняет письмо, показывает места, которые стоит проверить в консультации, и запоминает срок. Ссылки на официальные бланки есть в результатах.
 
 Уход
 Выплаты по степеням ухода, помощь ухаживающим родственникам и оценка степени ухода.
@@ -328,7 +328,7 @@ SoLo пишет неформальные заявления на немецко�
 
 Источники: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не приложение государственного органа.
 ```
-(3.262 Zeichen)
+(3.243 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -395,7 +395,7 @@ SoLo – соцвиплати в Німеччині
 SoLo пише неформальні заяви німецькою. Так для багатьох виплат ти зберігаєш місяць початку. А також папка заяви зі списком документів, у PDF для друку чи надсилання.
 
 Мені прийшов лист
-Рішення Jobcenter, соціальної служби (Sozialamt), відділу житлової допомоги чи Familienkasse, висновок щодо догляду або рахунок за комунальні витрати: відскануй лист, вибери PDF або введи цифри сам. SoLo пояснює лист, показує місця, які варто перевірити в консультації, і запам’ятовує строк. SoLo також пояснює формуляри й дає посилання на офіційні бланки.
+Рішення Jobcenter, соціальної служби (Sozialamt), відділу житлової допомоги чи Familienkasse, висновок щодо догляду або рахунок за комунальні витрати: відскануй лист, вибери PDF або введи цифри сам. SoLo пояснює лист, показує місця, які варто перевірити в консультації, і запам’ятовує строк. Посилання на офіційні бланки є в результатах.
 
 Догляд
 Виплати за ступенями догляду, допомога родичам, які доглядають, і оцінка ступеня догляду.
@@ -415,7 +415,7 @@ SoLo пише неформальні заяви німецькою. Так дл�
 
 Джерела: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не застосунок державного органу.
 ```
-(3.190 Zeichen)
+(3.171 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -482,7 +482,7 @@ Przygotuj wniosek
 SoLo pisze nieformalne wnioski po niemiecku. Przy wielu świadczeniach zabezpieczasz w ten sposób miesiąc początkowy. Do tego teczka wniosku z listą dokumentów, jako PDF do druku lub udostępnienia.
 
 Dostałem/dostałam pismo
-Decyzja z Jobcenter, urzędu socjalnego (Sozialamt), urzędu dodatku mieszkaniowego lub Familienkasse, orzeczenie o opiece albo rozliczenie kosztów dodatkowych: zeskanuj pismo, wybierz PDF lub sam wpisz liczby. SoLo wyjaśnia pismo, pokazuje miejsca, które warto sprawdzić w poradni, i zapamiętuje termin. SoLo wyjaśnia też formularze i podaje linki do urzędowych wzorów.
+Decyzja z Jobcenter, urzędu socjalnego (Sozialamt), urzędu dodatku mieszkaniowego lub Familienkasse, orzeczenie o opiece albo rozliczenie kosztów dodatkowych: zeskanuj pismo, wybierz PDF lub sam wpisz liczby. SoLo wyjaśnia pismo, pokazuje miejsca, które warto sprawdzić w poradni, i zapamiętuje termin. Linki do urzędowych formularzy są przy wynikach.
 
 Opieka
 Świadczenia według stopnia opieki, pomoc dla opiekujących się bliskich i ocena stopnia opieki.
@@ -502,7 +502,7 @@ Ważne: SoLo daje orientację, nie poradę prawną. O twoim prawie zawsze decydu
 
 Źródła: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nie jest aplikacją urzędu.
 ```
-(3.355 Zeichen)
+(3.338 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -569,7 +569,7 @@ Pregătește cererea
 SoLo îți scrie cereri informale în germană. Astfel, la multe prestații îți asiguri luna de început. Plus dosarul cererii cu lista actelor, ca PDF de tipărit sau de trimis.
 
 Am primit o scrisoare
-Decizie de la Jobcenter, oficiul social (Sozialamt), oficiul pentru ajutorul de locuință sau Familienkasse, raport de îngrijire sau decont de cheltuieli de întreținere: scanează scrisoarea, alege un PDF sau introdu singur cifrele. SoLo îți explică scrisoarea, îți arată punctele pe care ar trebui să le verifice un centru de consiliere și îți reține termenul. SoLo îți explică și formularele, cu linkuri spre formularele oficiale.
+Decizie de la Jobcenter, oficiul social (Sozialamt), oficiul pentru ajutorul de locuință sau Familienkasse, raport de îngrijire sau decont de cheltuieli de întreținere: scanează scrisoarea, alege un PDF sau introdu singur cifrele. SoLo îți explică scrisoarea, îți arată punctele pe care ar trebui să le verifice un centru de consiliere și îți reține termenul. Linkurile spre formularele oficiale sunt la rezultate.
 
 Îngrijire
 Prestații pe grade de îngrijire, ajutor pentru rudele care îngrijesc și o estimare a gradului de îngrijire.
@@ -589,7 +589,7 @@ Important: SoLo îți oferă o orientare, nu consultanță juridică. Despre dre
 
 Surse: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nu este o aplicație a unei autorități.
 ```
-(3.492 Zeichen)
+(3.476 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -656,7 +656,7 @@ Préparer une demande
 SoLo rédige des demandes informelles en allemand. Pour de nombreuses aides, tu garantis ainsi le mois de départ. Avec le dossier de demande et la liste des justificatifs, en PDF à imprimer ou à partager.
 
 J’ai reçu un courrier
-Décision du Jobcenter, du service social (Sozialamt), du service de l’aide au logement ou de la Familienkasse, expertise de dépendance ou décompte de charges : scanne le courrier, choisis un PDF ou saisis toi-même les chiffres. SoLo explique le courrier, montre les points à faire vérifier par un service de conseil et retient le délai pour toi. SoLo explique aussi les formulaires, avec des liens vers les formulaires officiels.
+Décision du Jobcenter, du service social (Sozialamt), du service de l’aide au logement ou de la Familienkasse, expertise de dépendance ou décompte de charges : scanne le courrier, choisis un PDF ou saisis toi-même les chiffres. SoLo explique le courrier, montre les points à faire vérifier par un service de conseil et retient le délai pour toi. Les liens vers les formulaires officiels figurent dans les résultats.
 
 Soins
 Aides selon le degré de dépendance, soutien aux proches aidants et estimation du degré de dépendance.
@@ -676,7 +676,7 @@ Important : SoLo donne une orientation, pas un conseil juridique. C’est toujou
 
 Sources : gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo n’est pas une application d’une administration.
 ```
-(3.624 Zeichen)
+(3.610 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -745,7 +745,7 @@ SoLo – کمک‌های اجتماعی آلمان
 SoLo درخواست‌های غیررسمی به زبان آلمانی برای شما می‌نویسد. با این کار در بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. همراه با پرونده درخواست و فهرست مدارک، به‌صورت PDF برای چاپ یا اشتراک‌گذاری.
 
 نامه‌ای دریافت کرده‌ام
-تصمیم Jobcenter، اداره امور اجتماعی (Sozialamt)، اداره کمک‌هزینه مسکن یا Familienkasse، گزارش مراقبت یا صورت‌حساب هزینه‌های جانبی: نامه را اسکن کنید، یک PDF انتخاب کنید یا خودتان ارقام را وارد کنید. SoLo نامه را توضیح می‌دهد، نکاتی را که بهتر است یک مرکز مشاوره بررسی کند نشان می‌دهد و مهلت را برای شما به خاطر می‌سپارد. SoLo فرم‌ها را هم توضیح می‌دهد، با پیوند به فرم‌های رسمی.
+تصمیم Jobcenter، اداره امور اجتماعی (Sozialamt)، اداره کمک‌هزینه مسکن یا Familienkasse، گزارش مراقبت یا صورت‌حساب هزینه‌های جانبی: نامه را اسکن کنید، یک PDF انتخاب کنید یا خودتان ارقام را وارد کنید. SoLo نامه را توضیح می‌دهد، نکاتی را که بهتر است یک مرکز مشاوره بررسی کند نشان می‌دهد و مهلت را برای شما به خاطر می‌سپارد. پیوند فرم‌های رسمی در کنار نتایج آمده است.
 
 مراقبت
 کمک‌ها بر اساس درجه مراقبت، حمایت از بستگانی که مراقبت می‌کنند و تخمین درجه مراقبت.
@@ -765,7 +765,7 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(3.101 Zeichen)
+(3.086 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -834,7 +834,7 @@ SoLo – کمک‌های اجتماعی آلمان
 SoLo درخواست‌های غیررسمی به زبان آلمانی برای شما می‌نویسد. با این کار در بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. همراه با پرونده درخواست و فهرست مدارک، به‌صورت PDF برای چاپ یا اشتراک‌گذاری.
 
 یک نامه گرفته‌ام
-تصمیم Jobcenter، اداره امور اجتماعی (Sozialamt)، اداره کمک‌هزینه مسکن یا Familienkasse، گزارش مراقبت یا صورت‌حساب هزینه‌های جانبی: نامه را اسکن کنید، یک PDF انتخاب کنید یا خودتان ارقام را وارد کنید. SoLo نامه را توضیح می‌دهد، نکاتی را که بهتر است یک مرکز مشاوره بررسی کند نشان می‌دهد و مهلت را برای شما به خاطر می‌سپارد. SoLo فرم‌ها را هم توضیح می‌دهد، با پیوند به فرم‌های رسمی.
+تصمیم Jobcenter، اداره امور اجتماعی (Sozialamt)، اداره کمک‌هزینه مسکن یا Familienkasse، گزارش مراقبت یا صورت‌حساب هزینه‌های جانبی: نامه را اسکن کنید، یک PDF انتخاب کنید یا خودتان ارقام را وارد کنید. SoLo نامه را توضیح می‌دهد، نکاتی را که بهتر است یک مرکز مشاوره بررسی کند نشان می‌دهد و مهلت را برای شما به خاطر می‌سپارد. پیوند فرم‌های رسمی در کنار نتایج آمده است.
 
 مراقبت
 کمک‌ها بر اساس درجه مراقبت، حمایت از بستگانی که مراقبت می‌کنند و تخمین درجه مراقبت.
@@ -854,7 +854,7 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(3.095 Zeichen)
+(3.080 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -923,7 +923,7 @@ SoLo – په آلمان کې مرستې
 SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. په دې سره د ډېرو مرستو لپاره د پیل میاشت خوندي کوئ. همدارنګه د غوښتنلیک دوسیه د اسنادو له لیست سره، د PDF په بڼه د چاپ یا شریکولو لپاره.
 
 ما یو لیک ترلاسه کړی دی
-د Jobcenter، ټولنیز دفتر (Sozialamt)، د کور د مرستې دفتر یا Familienkasse پرېکړه، د پاملرنې راپور یا د اضافي لګښتونو حساب: لیک سکن کړئ، PDF وټاکئ یا شمېرې پخپله ولیکئ. SoLo لیک تشریح کوي، هغه ټکي ښيي چې باید د مشورې مرکز یې وګوري، او مهلت درته په یاد ساتي. SoLo فورمې هم تشریح کوي، د رسمي فورمو له لینکونو سره.
+د Jobcenter، ټولنیز دفتر (Sozialamt)، د کور د مرستې دفتر یا Familienkasse پرېکړه، د پاملرنې راپور یا د اضافي لګښتونو حساب: لیک سکن کړئ، PDF وټاکئ یا شمېرې پخپله ولیکئ. SoLo لیک تشریح کوي، هغه ټکي ښيي چې باید د مشورې مرکز یې وګوري، او مهلت درته په یاد ساتي. د رسمي فورمو لینکونه په پایلو کې دي.
 
 پاملرنه
 د پاملرنې د درجې له مخې مرستې، د پاملرنه کوونکو خپلوانو لپاره ملاتړ او د پاملرنې د درجې اټکل.
@@ -943,7 +943,7 @@ SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. �
 
 سرچینې: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo د کومې دولتي ادارې اپلیکیشن نه دی.
 ```
-(2.954 Zeichen)
+(2.937 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -1012,7 +1012,7 @@ Diyaari codsiga
 SoLo wuxuu qoraa codsiyo aan rasmi ahayn oo Jarmal ah. Sidaas ayaad gargaarro badan ugu sugaysaa bisha bilowga. Sidoo kale galka codsiga oo leh liiska dukumentiyada, PDF ahaan si loo daabaco ama loo wadaago.
 
 Warqad ayaa ii timid
-Go'aan ka yimid Jobcenter, xafiiska bulshada (Sozialamt), xafiiska kaalmada guriga ama Familienkasse, warbixinta daryeelka ama xisaabta kharashyada dheeraadka ah: sawir warqadda, dooro PDF ama adigu geli tirooyinka. SoLo wuxuu sharxaa warqadda, wuxuu muujiyaa meelaha ay tahay in xarun talo-bixin hubiso, wuxuuna kuu xasuustaa muddada. SoLo wuxuu sidoo kale sharxaa foomamka, isagoo leh xiriiriyeyaal foomamka rasmiga ah.
+Go'aan ka yimid Jobcenter, xafiiska bulshada (Sozialamt), xafiiska kaalmada guriga ama Familienkasse, warbixinta daryeelka ama xisaabta kharashyada dheeraadka ah: sawir warqadda, dooro PDF ama adigu geli tirooyinka. SoLo wuxuu sharxaa warqadda, wuxuu muujiyaa meelaha ay tahay in xarun talo-bixin hubiso, wuxuuna kuu xasuustaa muddada. Xiriiriyeyaasha foomamka rasmiga ah waxay ku jiraan natiijooyinka.
 
 Daryeel
 Gargaarka heer kasta oo daryeel, taageerada qaraabada daryeelka bixisa iyo qiyaasta heerka daryeelka.
@@ -1032,7 +1032,7 @@ Muhiim: SoLo waa hage, ma aha talo sharci. Xafiiska mas'uulka ah ayaa had iyo je
 
 Ilaha: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ma aha app hay'ad dowladeed.
 ```
-(3.629 Zeichen)
+(3.610 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
