@@ -55,6 +55,21 @@ Test: `test/test-umfang-start-dom.js` (Sprachwahl, Hinweis, Pflege übersetzt, P
 Freischalten einer Ordner-Zeile: den Teil in `UMFAENGE.start.ordner` ergänzen (bekannte Teile: `ORDNER_TEILE_ALLE` in `scripts/build.js`). Den alten
 Namen „Mein Ordner“ bekommt die Start-Version zurück, wenn man `nav.ordner` und die 9 Texte aus `src/lang/start/*.json` löscht.
 
+## Bescheid-Prüfung: Privat und Profi (Entscheidung David 02.12.2026)
+
+Gilt in **allen** Fassungen (start, voll, SoLo Pflege & Rente). Grund: § 2 Abs. 1 RDG (Prüfung des Einzelfalls); Beratungsstellen dürfen nach § 8 RDG.
+
+| | Privat (ohne Profi-Lizenz, Standard) | Profi (Beratungsmodus **und** gültige Profi-Lizenz) |
+|---|---|---|
+| Ergebnis | „An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen.“ Je Stelle: Posten, Wert im Bescheid, allgemeine Rechnung. Keine Richtung, kein Grund, kein „Fehler“/„zu deinen Lasten“/„zu wenig“ | wie bisher: „Vermutlich … zu wenig“, Karten mit Grund und Paragraf, Bewertung je Posten |
+| Mitnehmen | „Liste für die Beratung“ (Drucken/Teilen), „Beratungsstelle finden“, Frist merken | – |
+| Schreiben | fristwahrender Widerspruch bzw. Überprüfungsantrag: „… lege ich Widerspruch ein. … Die Begründung reiche ich nach.“ mit Hinweis, die Begründung mit einer Beratung zu erarbeiten | Widerspruch mit Begründung wie bisher |
+| Nebenkosten | „Belege beim Vermieter anfordern“ (Belegeinsicht, Einwendungen vorbehalten); Abweichungen als „prüfen lassen“ | Einwände mit Gründen wie bisher |
+| Pflege | unverändert (Höherstufung und Widerspruch bestehen nur aus den eigenen Angaben der Nutzer) | unverändert |
+
+Ohne Lizenz im Beratungsmodus: Hinweis „Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen“ mit Kontakt (E-Mail). Keine Kaufabwicklung.
+Lizenz einlesen: Einstellungen > Für Fachkräfte > Profi-Lizenz (Datei oder Code). Technik: `docs/ERWEITERUNGEN.md`, Abschnitt „Profi-Lizenz“.
+
 ## Später freischalten (eine Zeile)
 
 In `scripts/build.js`, Objekt `UMFAENGE`, den Bereich aus der Liste `aus` streichen:

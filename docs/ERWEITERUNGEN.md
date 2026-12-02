@@ -3,7 +3,7 @@
 Stand: 17.11.2026. Die Bausteine liegen im Ordner `erweiterungen/` und haben eigene Tests. Seit dem neuen Aufbau (nach Build 140)
 sind die Prüfungen **in der App eingebaut**, im Bereich „Brief prüfen“ (die Widerspruchsfrist steht beim jeweiligen Schreiben; einen eigenen Bereich „Fristen“ gibt es seit Build 142 nicht mehr).
 Eine Quelle für beides: `scripts/build.js` übernimmt die Abschnitte aus `vorschau.html` (Stile auf `.pp` beschränkt) und die
-Bausteine samt `vorschau.js`. Nicht in der App: Profi-Lizenz (kommt mit dem Kauf im Store). Getestet in `test/e2e-briefe.js` und `test/a11y.js`.
+Bausteine samt `vorschau.js`. Seit 02.12.2026 ist auch die Profi-Lizenz in der App (`lizenz.js`, `profi.js`, siehe unten „Privat und Profi“). Getestet in `test/e2e-briefe.js`, `test/a11y.js` und `test/test-profi-dom.js`.
 
 ## Ausprobieren
 
@@ -28,6 +28,7 @@ Die Vorschau ist eine einzelne HTML-Datei. Sie läuft offline im Browser, am Han
 | `fristen.js` | Widerspruchsfrist (frühester möglicher Tag) und Erinnerung an Folgeanträge | § 37 Abs. 2 SGB X, §§ 64, 66, 84 SGG |
 | `widerspruch.js` | Widerspruch (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Pflege) und Antrag auf Höherstufung des Pflegegrades; der Nutzer prüft und unterschreibt | Dokumentvorlage (vgl. BGH I ZR 113/20); Höherstufung § 33 SGB XI, § 48 SGB X |
 | `lizenz.js` | Profi-Lizenz für Beratungsstellen, offline per Signatur geprüft | – |
+| `profi.js` | Profi-Lizenz in der App: einlesen (Datei oder Code), speichern, entfernen; volle Auswertung nur mit Lizenz **und** Beratungsmodus | § 2 Abs. 1, § 8 RDG |
 | `vorschau.html`, `vorschau.js` | Oberfläche der Vorschau | – |
 
 ### Pflegegutachten: Verständlichkeit
@@ -52,13 +53,32 @@ Das Alter wird abgefragt (Jahre, bei Kindern unter 2 Jahren zusätzlich Monate):
 - Grundsicherungsgeld: Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Selbständige, Azubis, Schüler, Studierende, Kindergeld-Überschuss, Angemessenheit der Miete. Eine gekürzte Miete wird als „bitte prüfen“ gezeigt, nicht als sicherer Fehler.
 - Fristen: Es zählen nur bundesweite Feiertage; die Bekanntgabe wird nicht verschoben. Dadurch nennt SoLo eher einen zu frühen als einen zu späten Tag.
 
+## Privat und Profi (Entscheidung David 02.12.2026)
+
+Aus rechtlichen Gründen (§ 2 Abs. 1 RDG: Prüfung des Einzelfalls; Beratungsstellen nach § 8 RDG; vgl. BGH 9.9.2021, I ZR 113/20 „Smartlaw“: abstrakte Vorlagen sind erlaubt) gibt es zwei Ansichten der Bescheid-Prüfung:
+
+| | Privat (alle Fassungen, ohne Lizenz) | Profi (Beratungsmodus mit gültiger Lizenz) |
+|---|---|---|
+| Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag | neutrale Liste der Stellen mit Abweichung (Posten, Wert im Bescheid, allgemeine Rechnung; beide Richtungen und „bitte prüfen“), „Liste für die Beratung“ (`Widerspruch.beratungsliste`), „Beratungsstelle finden“ (`Beratung.SUCHE.soz`), Frist merken | volle Nachrechnung mit Bewertung, Grund und Paragraf |
+| Widerspruch / Überprüfung | fristwahrend, ohne Begründung (`Widerspruch.text({ fristwahrend: true })`: „Die Begründung reiche ich nach.“), Hinweis: Begründung mit einer Beratung erarbeiten | mit Begründung wie bisher |
+| Nebenkosten | „Belege beim Vermieter anfordern“ (`Nebenkosten.belegeinsicht`: Einsicht in die Belege, Einwendungen vorbehalten), Befunde als „prüfen lassen“ ohne „Fehler“ und ohne „strittig“-Summe; Antrag an Jobcenter/Sozialamt ohne den Satz „Einwendungen erhoben“ | Einwände mit Gründen wie bisher |
+| Pflege (Widerspruch, Höherstufung) | unverändert: Die Schreiben bestehen aus den eigenen Angaben (eigene Einschätzung, eigene Beschreibung des Alltags); SoLo bewertet das Gutachten nicht rechtlich. Antrag auf Höherstufung ist ein Antrag, kein Rechtsbehelf gegen eine Entscheidung (§ 48 SGB X, § 33 SGB XI) | unverändert |
+
+- Der Schalter „Beratungsmodus“ (Paragrafen zeigen) bleibt frei. Nur die volle Auswertung hängt an der Lizenz.
+- Beratungsmodus ohne Lizenz: Hinweis auf die Profi-Lizenz mit Kontakt (E-Mail). **Keine Kaufabwicklung** (Apple 3.1.1/3.1.3(c) offen; Vertrieb klärt David).
+- Einlesen: Einstellungen > Für Fachkräfte > Profi-Lizenz: Lizenzdatei wählen oder Code einfügen (`tools/lizenz-erstellen.js` gibt beides aus). Anzeige: Lizenznehmer und „gültig bis“, Knopf „Lizenz entfernen“. Gespeichert unter `lotse.profi` (nur gültige Lizenzen).
+- Abgelaufen, noch nicht gültig, falsch signiert oder Demo-Lizenz → Privatansicht. **Demo-Lizenzen gelten nur in der Vorschau**, nie in der App (die Demo-Lizenz liegt öffentlich im Repository).
+- Wechsel der Ansicht (Lizenz eingelesen/entfernt, Beratungsmodus geschaltet): Ergebnisse werden neu gezeichnet, fertige Schreiben der anderen Ansicht entfernt.
+- Texte: `pb.*` (Privatansicht) und `pl.*` (Einstellungen) in `src/lang/zusatz/` (13 Sprachen) und `src/lang/einfach/zusatz.json`. Schreiben an Ämter und Vermieter bleiben förmlich Deutsch.
+- Tests: `test/test-profi-dom.js` (Privatansicht ohne Bewertungswörter, Regex über alle 13 Sprachen; Profiansicht mit Testlizenz; abgelaufen/fremd/Demo → Privat; gespeicherte Lizenz beim Start). Die Testlizenz signiert ein Schlüsselpaar, das nur im Speicher des Tests entsteht (`test/profi-testlizenz.js`); der Test ersetzt dafür im gebauten HTML den öffentlichen Schlüssel.
+
 ## Profi-Lizenz
 
 - Eine Lizenz ist eine JSON-Datei mit Name der Stelle, Plätzen, Laufzeit und einer Signatur (ECDSA P-256).
 - Jede Änderung (Name, Datum, Plätze) macht die Signatur ungültig.
 - Die Prüfung läuft offline, ohne Server.
 
-**Im Repository liegt nur ein Demo-Schlüssel.** Sein privater Teil wurde nach dem Signieren der Demo-Lizenz verworfen, er existiert nirgends. Vor dem Verkauf:
+**Im Repository liegt nur ein Demo-Schlüssel.** Sein privater Teil wurde nach dem Signieren der Demo-Lizenz verworfen, er existiert nirgends. Die App nimmt mit diesem Schlüssel keine Lizenz an (Demo-Lizenzen gelten nur in der Vorschau), bis ein eigener Schlüssel erzeugt ist. Vor dem Verkauf:
 
 1. Auf dem eigenen PC einmal ausführen: `node tools/lizenz-schluessel.js`.
    - Der private Schlüssel kommt nach `~/.solo-lizenz/privat.jwk`.
