@@ -8,6 +8,8 @@ on:
   push:
     branches: ['main']
     paths: ['src/rules.js', 'test/referenz.js']
+  # Von Hand auf einem Branch (vor dem Merge einer Regeländerung, Verkaufsreife 02.12.2026): gh api -X POST …/dispatches -f ref=<branch>
+  workflow_dispatch:
 
 permissions:
   contents: read
