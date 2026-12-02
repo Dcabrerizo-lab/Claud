@@ -2,6 +2,18 @@
 
 Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss steigen). Die Versionsnummer kommt aus dem Build.
 
+## Nächstes Update (Verkaufsreife)
+
+| Bereich | Was ist neu |
+|---|---|
+| **Ich habe einen Brief bekommen: Scan zuerst** | Oben großer Knopf „Brief fotografieren“ (im Browser „Foto vom Brief wählen“), darunter klein „PDF wählen“ und „oder Text einfügen“, Hinweis „Beta – Erkennung kann sich irren, bitte prüfen“. Darunter „Oder wähle, von wem er ist“ mit den Absendern als kompakte Liste (passt auf 390×844). |
+| **Bestätigungsschritt** | Nach Foto, PDF oder Text immer: „Das ist wahrscheinlich: Brief von: Jobcenter – Aufforderung, Unterlagen nachzureichen. Stimmt das?“ mit „Ja“ und „Nein, ändern“ (Absender und Art selbst wählen). Erst danach Erklärung und Frist. |
+| **Jobcenter-Briefe ohne Bescheid** (Prüfung 02.12.2026, R1) | Mitwirkung (§§ 60, 66 SGB I, auch „§ 60 Erstes Buch“), Anhörung (§ 24 SGB X) und Einladung (§ 59 SGB II i. V. m. § 309 SGB III) gelten nicht mehr als Bescheid. Eine Widerspruchsfrist zeigt SoLo nur bei Bescheid-Merkmalen (Rechtsbehelfsbelehrung, „Widerspruch erheben/einlegen“, „Bescheid“ im Betreff). Angezeigt wird die echte Frist bzw. der Termin mit „Frist merken“. |
+| **Fristen** | „Widerspruch bis …“ erst, wenn das aus dem Brief gelesene Datum bestätigt ist; Datum in der Zukunft wird nicht gerechnet. Briefdatum auch als „1. Dezember 2026“, „01.12.26“, „01. 12. 2026“ und mit Lesefehlern (O/0, l/1). Fristen auch „bis einschließlich“, „Termin:“, zweistelliges Jahr; Zeiträume („für die Zeit vom … bis …“) gelten nicht als Frist. Bescheide mit Monatsfrist, die SoLo nicht nachrechnet (Rente, Krankenkasse), und Pflegebescheide: Datum übernehmen, Ende rechnen (4. Tag nach dem Datum, 1 Monat, Wochenende/Feiertag), „Frist merken“. |
+| **Hinweis bei Kürzung** | Aufhebung/Erstattung, Minderung, Ablehnung: Jobcenter „Widerspruch hält die Aufhebung/Minderung nicht auf (§ 39 SGB II)“, Eilantrag beim Sozialgericht; Sozialamt „in der Regel aufschiebende Wirkung (§ 86a SGG)“; Wohngeld „hängt vom Einzelfall ab (§ 80 VwGO)“. |
+| **Jobcenter: Werte selbst eingeben** | Nur noch unter „Mehr“ als „Für Beratungsstellen: Werte selbst eingeben“ (im Beratungsmodus wie bisher). |
+| **Start-Version** | „Formular erklären lassen“ ausgeblendet; ein Antragsformular führt zur Karte „Antrag vorbereiten“ / „Amtliches Formular und zuständige Stelle finden“. |
+
 ## Nächste Version (in Arbeit)
 
 (noch keine Einträge)

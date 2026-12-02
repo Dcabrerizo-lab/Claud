@@ -5200,7 +5200,6 @@
     b.appendChild(nhKnopf('btn primary', esc(t('el.vs.ja')), null, function () { briefAnwenden(vsText, v); })).id = 'elJa';
     b.appendChild(nhKnopf('btn ghost', esc(t('el.vs.nein')), null, function () { vsAuswahl(v, false); })).id = 'elAendern';
     k.appendChild(b);
-    var be = document.createElement('p'); be.className = 'small muted'; be.textContent = t('el.beta.t'); k.appendChild(be);
     w.setAttribute('tabindex', '-1'); w.focus({ preventScroll: true }); k.scrollIntoView({ block: 'nearest' });
   }
   // „Nein, ändern“ (oder nicht erkannt): Absender und Art selbst wählen
