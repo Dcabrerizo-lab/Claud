@@ -9,6 +9,8 @@ const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), v
 const Rules0 = require('../src/rules.js');
 const Rules = Object.assign({}, Rules0, { evaluate: (e) => Rules0.evaluate(Object.assign({ ohneWege: true }, e)) });
 const Ref = require('./referenz.js');
+// Rundung auf 10 € wie die App (src/rules.js r10, seit 02.12.2026): erst auf Cent, dann kaufmännisch (804,999 € -> 805,00 € -> 810 €)
+const r10c = (x) => Math.round(Math.round(x * 100) / 1000) * 10;
 
 const N = Number(process.argv[2]) || 60000;
 let seed = 20261107;
@@ -104,7 +106,7 @@ function pruefe(e) {
   gg.level = Ref.kappe(e, 'ggeld', gg.level);
   if (e2) {
     const g2 = Ref.grundsicherungsgeld(h2), s2 = zahlAus(r.ggeld, 'zuk.betragEins', 'a');
-    if (gg0.level !== 'na' && !(gg0.level === 'nein' && g2.level === 'nein') && g2.level === 'ja' && s2 !== Math.round(g2.luecke / 10) * 10) melde('Grundsicherungsgeld: Betrag nach der neuen Leistung', e, { app: s2, ref: g2.luecke });
+    if (gg0.level !== 'na' && !(gg0.level === 'nein' && g2.level === 'nein') && g2.level === 'ja' && s2 !== r10c(g2.luecke)) melde('Grundsicherungsgeld: Betrag nach der neuen Leistung', e, { app: s2, ref: g2.luecke });
   }
   if (r.ggeld.level !== gg.level) melde('Grundsicherungsgeld: Einstufung', e, { app: r.ggeld.level, ref: gg.level, ref2: gg });
   else if (gg.bedarf != null) {
@@ -113,7 +115,7 @@ function pruefe(e) {
     const bApp = tB ? tB[1].bedarf.eur : null;
     if (bApp !== Math.round(gg.bedarf)) melde('Grundsicherungsgeld: Bedarf', e, { app: bApp, ref: Math.round(gg.bedarf) });
     const s = zahlAus(r.ggeld, 'schaetz.eins', 'a');
-    if (gg0.level === 'ja' && s !== Math.round(gg.luecke / 10) * 10) melde('Grundsicherungsgeld: geschätzter Betrag', e, { app: s, ref: gg.luecke });
+    if (gg0.level === 'ja' && s !== r10c(gg.luecke)) melde('Grundsicherungsgeld: geschätzter Betrag', e, { app: s, ref: gg.luecke });
   }
   // Wohngeld
   const w0 = Ref.wohngeld(h);
@@ -134,7 +136,7 @@ function pruefe(e) {
   else if (k0.kiz != null && (k0.level === 'ja' || (k0.level === 'vielleicht' && r.kiz.hl !== 'einkoNiedrig'))) {
     // Alter nur grob bekannt: Spanne, ihr unterer Wert ist die Rechnung mit dem sicheren Mehrbedarf
     const s = zahlAus(r.kiz, 'schaetz.eins', 'a') ?? zahlAus(r.kiz, 'schaetz.spanne', 'a');
-    if (s !== Math.max(10, Math.round(k.kiz / 10) * 10)) melde('Kinderzuschlag: geschätzter Betrag', e, { app: s, ref: k.kiz });
+    if (s !== Math.max(10, r10c(k.kiz))) melde('Kinderzuschlag: geschätzter Betrag', e, { app: s, ref: k.kiz });
   }
   // Grundsicherung im Alter und bei Erwerbsminderung
   vergleicheGSA(e, r);
