@@ -10,5 +10,8 @@
   "fri.push.mehr": "Ayrıntılar SoLo'da “Süreler ve başvurular” bölümünde.",
   "kw.intro": "Danışanın içeriği kendi SoLo uygulamasında “Süreler ve başvurular” bölümünde açar. Orada yeni bir dosya olarak kaydedilir.",
   "kw.qr.hilfe": "Danışanın: SoLo'yu açar → “Süreler ve başvurular” → “Danışmanlıktan gelen” → “QR kodunu tara”.",
-  "kw.imp.neu": "“Süreler ve başvurular” bölümüne yeni dosya olarak kaydedilir. Hiçbir şeyin üzerine yazılmaz."
+  "kw.imp.neu": "“Süreler ve başvurular” bölümüne yeni dosya olarak kaydedilir. Hiçbir şeyin üzerine yazılmaz.",
+  "briefe.formular": "Başvuru formu",
+  "briefe.formular.t": "Başvuruyu hazırla, resmi formu bul",
+  "briefe.ab.t": "Süre bul, ihtar, tahsilat veya başvuru formu"
 }

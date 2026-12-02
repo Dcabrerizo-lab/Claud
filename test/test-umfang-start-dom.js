@@ -7,6 +7,7 @@
 //  - Adressen (#sparen, #schulden …) und alte gespeicherte Ansichten fallen auf die Startseite zurück
 //  - gespeicherte Daten der Bereiche bleiben erhalten (spätere Freischaltung); „Alle Angaben löschen“ nennt die Bereiche nicht
 //  - 10 angebotene Sprachen ohne leere Texte; Somali, Paschtu, Dari nicht in der Sprachwahl (UMFAENGE.start.sprachenAus), gespeicherte Wahl → Deutsch mit Hinweis
+//  - „Formular erklären lassen“ ausgeblendet: Antragsformular → kurze Karte (Antrag vorbereiten, amtliches Formular finden), #scan → Brief-Startseite
 //  - volle Fassung unverändert (Kacheln, Suche, Ordner-Zeilen)
 //  - „Mein Ordner“ zeigt nur Fristen und „Meine Anträge“ (UMFAENGE.start.ordner): Frist merken aus dem Brief landet in Fristen, „Antrag vorbereiten“
 //    in „Meine Anträge“; keine Zeilen/Suchziele zu Ergebnis, Pflege, Vorgänge; Vorgänge-Liste im Beratungsmodus und bei mehreren Vorgängen (Gegenprobe)
@@ -180,6 +181,36 @@ const DATEN = {
     await warte(25);
     check('Beim Öffnen mit #' + h + ': Startseite', b.ansicht() === 'start' && b.$('v-' + h).hidden && b.errors.length === 0, [b.ansicht(), b.errors]);
     b.zu();
+  }
+
+  // Formular-Hilfe (Entscheidung David 02.12.2026): „Formular erklären lassen“ ist in der Start-Version ausgeblendet. Ein Antragsformular
+  // (erkannt oder gewählt) führt zu einer kurzen Karte „Antrag vorbereiten“ / „Amtliches Formular und zuständige Stelle finden“; #scan → Brief-Startseite.
+  {
+    const f = app(start.html, {});
+    await warte(30); f.w.__solo.lang('de'); await warte(5);
+    check('Formular aus: Abschnitt „Formular erklären“ versteckt', !!f.$('scan') && !sichtbar(f.$('scan')) && f.$('scan').classList.contains('umfang-aus'));
+    f.$('goBriefe').click(); await warte(5); f.$('brief-ab').click(); await warte(3); f.$('brief-af').click(); await warte(5);
+    check('Formular aus: „Antragsformular“ führt zur kurzen Karte', sichtbar(f.$('afStart')) && !sichtbar(f.$('scan')) && f.$('afStart').textContent.includes(I18N.de['af.start.h']) && sichtbar(f.$('afAntrag')) && sichtbar(f.$('afFinden')));
+    check('Formular aus: keine Feld-Erklärungen, kein „Formular scannen“', !f.d.querySelector('#sc-out .sc-row') && !sichtbar(f.$('sc-take')) && !sichtbar(f.$('sc-file')));
+    check('Formular aus: Unterkarte heißt „Antragsformular“', f.$('brief-af').textContent.includes(I18N.de['briefe.formular']) && I18N.de['briefe.formular'] === 'Antragsformular');
+    f.$('afFinden').click(); await warte(10);
+    check('Formular aus: „Amtliches Formular und zuständige Stelle finden“ öffnet den Check', f.ansicht() === 'leistungen', f.ansicht());
+    f.d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5); f.$('goBriefe').click(); await warte(5);
+    if (sichtbar(f.$('briefZurueck'))) { f.$('briefZurueck').click(); await warte(3); }
+    if (sichtbar(f.$('briefZurueck'))) { f.$('briefZurueck').click(); await warte(3); }
+    f.$('elPaste').click(); f.$('elText').value = 'Antrag auf Wohngeld\nBitte ankreuzen\nFamilienname, Vorname\nGeburtsdatum\nIBAN\nOrt, Datum\nUnterschrift des Antragstellers'; f.$('elLesen').click(); await warte(5);
+    check('Formular aus: erkanntes Formular erst im Bestätigungsschritt', !!f.$('elVsWas') && f.$('elVsWas').textContent === I18N.de['el.art.af'], f.$('elErg').textContent.slice(0, 200));
+    f.$('elJa').click(); await warte(5);
+    check('Formular aus: nach „Ja“ die kurze Karte statt Formular-Erklärung', sichtbar(f.$('afStart')) && !sichtbar(f.$('scan')));
+    check('Formular aus: keine Skriptfehler', f.errors.length === 0, f.errors);
+    f.zu();
+    const g2 = app(start.html, {}, '#scan'); await warte(25);
+    check('Beim Öffnen mit #scan: Brief-Startseite', g2.ansicht() === 'briefe' && sichtbar(g2.$('elScan')) && g2.errors.length === 0, [g2.ansicht(), g2.errors]);
+    g2.zu();
+    const v2 = app(voll.html, {}); await warte(25);
+    check('Voll: „Formular erklären lassen“ unverändert (Abschnitt da, keine Karte afStart)', !!v2.$('scan') && !v2.$('afStart') && !v2.$('scan').classList.contains('umfang-aus'));
+    v2.zu();
+    LANGS.forEach((l) => ['af.start.h', 'af.start.t', 'af.start.antrag', 'af.start.finden', 'briefe.formular.t'].forEach((k) => check('Texte ' + l + ': ' + k + ' gefüllt', typeof I18N[l][k] === 'string' && I18N[l][k].trim().length > 3)));
   }
 
   // Neue Instanz für die Seiten
