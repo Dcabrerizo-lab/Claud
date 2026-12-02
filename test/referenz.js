@@ -769,7 +769,9 @@ function bafoeg0(e) {
 // Lohnsteuer Steuerklasse III: Ausnahme von der Unabhängigkeit. Die Lohnsteuer kommt aus der Umsetzung des Programmablaufplans in
 // src/rules.js (nettoLohn), die test/test-netto.js selbst gegen veröffentlichte Werte und eine Rechnung zu Fuß prüft.
 const lohnIII = (lohn, e) => require('../src/rules.js').nettoLohn(lohn, { stkl: 3, heute: e.heute ? Number(e.heute) : undefined });
-const lstK = (lohn, e, k) => { const t = require('../src/rules.js').nettoLohn(lohn, { stkl: k, heute: e.heute ? Number(e.heute) : undefined }); return t.lst + t.soli; };
+// Lohnsteuer nach dem Programmablaufplan ohne die Minijob-Regel von nettoLohn: Das Tagesentgelt x 30 kann knapp unter der Minijob-Grenze liegen,
+// § 153 SGB III zieht die Lohnsteuer trotzdem ab (Prüfung 02.12.2026)
+const lstK = (lohn, e, k) => { const t = require('../src/rules.js').lohnsteuerMonat(lohn, { stkl: k, heute: e.heute ? Number(e.heute) : undefined }); return t.lst + t.soli; };
 // ---------- Arbeitslosengeld I (§§ 137, 147, 149 SGB III) ----------
 function arbeitslosengeld(e) {
   const h = haushalt(e);
@@ -796,7 +798,9 @@ function arbeitslosengeld(e) {
   const lohn = Math.min(zahl(e.lohnVorher), 8450);
   // Leistungsentgelt (§ 153 SGB III): Bemessungsentgelt minus 20 % SV-Pauschale minus Lohnsteuer und Soli; Steuerklasse unbekannt
   // (§ 153 Abs. 2): unten Steuerklasse V, oben Steuerklasse III, unten auf 10 € ab-, oben aufgerundet (seit 02.12.2026; vorher 60 % vom Brutto)
-  const le = (k) => Math.max(0, 0.8 * lohn - lstK(lohn, e, k));
+  // Prüfung 02.12.2026 (Fable): Bemessungsentgelt je Kalendertag (Jahreslohn / 365, § 151 SGB III), Zahlung für 30 Tage im Monat (§ 154 SGB III)
+  const tag30 = Math.round(lohn * 12 / 365 * 100) / 100 * 30;
+  const le = (k) => Math.max(0, 0.8 * tag30 - lstK(tag30, e, k));
   const spanne = lohn > 0 ? [Math.floor(le(5) * satz / 100 / 10) * 10, Math.ceil(le(3) * satz / 100 / 10) * 10] : null;
   return { level: 'ja', satz, dauer, spanne };
 }

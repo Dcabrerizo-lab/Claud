@@ -1593,7 +1593,8 @@ const Rules = (function () {
         // Beide bekommen nur Rente, die älteste Person hat die Regelaltersgrenze erreicht: Altersrentner-Paar. Wer Altersrente bezieht,
         // ist vom Grundsicherungsgeld ausgeschlossen (§ 7 Abs. 4 Satz 1 SGB II, https://www.gesetze-im-internet.de/sgb_2/__7.html, Abruf
         // 02.12.2026); zuständig ist das Sozialamt (Grundsicherung im Alter, § 41 SGB XII). Verkaufsreife-Prüfung 02.12.2026, Inhalt Fall 4:
-        // „möglich“ neben „unwahrscheinlich“ bei der Grundsicherung im Alter. Der Text nennt die Ausnahme (Witwenrente, teilweise EM-Rente).
+        // „möglich“ neben „unwahrscheinlich“ bei der Grundsicherung im Alter. Der Text nennt die Ausnahme (Witwenrente, teilweise EM-Rente) und seit
+        // der Prüfung vom 02.12.2026 (Fable) deren Grenze: nur solange diese Person selbst unter der Regelaltersgrenze ist (§ 7 Abs. 1 Satz 1 Nr. 1, § 7a SGB II).
         const nurRente = (h.pers || []).length > 0 && h.pers.every((x) => x[0] === 'rente' || !(x[1] > 0)) && h.art1 === 'rente' && h.art2 === 'rente';
         if (h.alter && nurRente) return mk(id, 'nein', 'andereStelle', [['ggeld.rentnerPaar']]);
         return mk(id, 'vielleicht', 'vielleicht', [['ggeld.gemischt']]);
@@ -2357,11 +2358,15 @@ const Rules = (function () {
     }
     const r = emrenteJung(h, id);
     // Rente als Einkommen angegeben und erwerbsgemindert, unter der Regelaltersgrenze: meist ist das schon die Erwerbsminderungsrente
-    // (Verkaufsreife-Prüfung 02.12.2026, Inhalt Fall 12: volle EM-Rente 780 € -> Karte „wahrscheinlich“ als neuer Anspruch). Allein: „schon
-    // vorhanden“ mit Hinweis auf andere Renten (Witwenrente u. a.); Paar: Die Rente kann der anderen Person gehören -> höchstens „möglich“.
+    // (Verkaufsreife-Prüfung 02.12.2026, Inhalt Fall 12: volle EM-Rente 780 € -> Karte „wahrscheinlich“ als neuer Anspruch). Die Karte
+    // zeigt höchstens „möglich“ mit dem Hinweis vorn (andere Renten wie die Witwenrente; beim Paar kann die Rente der anderen Person gehören).
     const hatRente = (h.pers || []).some((x) => x[0] === 'rente' && x[1] > 0);
     if (hatRente && (h.emStd === 'unter3' || h.emStd === '3bis6') && (r.level === 'ja' || r.level === 'vielleicht')) {
-      return h.adults === 1 ? mk(id, 'na', 'na', [['emrente.laeuft']]) : mk(id, 'vielleicht', 'vielleicht', [['emrente.laeuft']].concat(r.tx));
+      // Prüfung 02.12.2026 (Fable): Welche Rente es ist, fragt die App nicht. Neben einer Witwen-, Unfall- oder Betriebsrente oder einer
+      // Rente wegen teilweiser Erwerbsminderung kann die (volle) Erwerbsminderungsrente zusätzlich zustehen (§ 43 Abs. 1, 2 SGB VI,
+      // gesetze-im-internet.de/sgb_6/__43.html, Abruf 02.12.2026). „Du bekommst es schon“ wäre dann eine falsche feste Aussage:
+      // auch allein nur „möglich“, der Hinweis steht vorn (bis dahin allein „schon vorhanden“).
+      return mk(id, 'vielleicht', 'vielleicht', [['emrente.laeuft']].concat(r.tx));
     }
     return r;
   }
@@ -2418,8 +2423,8 @@ const Rules = (function () {
     if (h.lohnVorher > 0) {
       const b = Math.min(h.lohnVorher, sv27(h.heute) ? R.alg.bbg2027 : R.alg.bbg);
       // § 153 Abs. 1 SGB III (https://www.gesetze-im-internet.de/sgb_3/__153.html, Abruf 21.11.2026): Leistungsentgelt = Brutto minus
-      // Sozialversicherungspauschale 20 % minus Lohnsteuer und Soli. Merkblatt 1 für Arbeitslose (BA), Abschnitt 4: 2.400 € brutto,
-      // Steuerklasse III, Kind -> 42,88 € am Tag (1.286,40 € im Monat); muss in der Spanne liegen
+      // Sozialversicherungspauschale 20 % minus Lohnsteuer und Soli. Merkblatt 1 für Arbeitslose (BA), Abschnitt 4: Bemessungsentgelt 80 € am Tag
+      // (das sind 2.433,33 € Monatslohn), Steuerklasse III, Kind -> 42,88 € am Tag (1.286,40 € im Monat); muss in der Spanne liegen
       // Seit 02.12.2026 (Verkaufsreife-Prüfung, Inhalt: Spanne bei Steuerklasse V und hohen Löhnen bis etwa 10 % zu hoch): Die Lohnsteuer hängt
       // von der Steuerklasse zu Jahresbeginn ab (§ 153 Abs. 2 SGB III), die die App nicht fragt. Untere Grenze: Leistungsentgelt in Steuerklasse V
       // (höchste Lohnsteuer, die beim Arbeitslosengeld vorkommt), obere: Steuerklasse III (niedrigste). Lohnsteuer nach dem Programmablaufplan
@@ -2427,7 +2432,14 @@ const Rules = (function () {
       // Kinderfreibeträge (Satz 3 Nr. 1: keine Freibeträge, die nicht jedem zustehen). Untere Grenze auf 10 € ab-, obere aufgerundet.
       // Bis 02.12.2026: 60 % vom Brutto als untere Grenze (4.500 € in Steuerklasse V: 1.620 € statt etwa 1.480 €).
       // gesetze-im-internet.de/sgb_3/__153.html, __149.html, __151.html, Abruf 02.12.2026.
-      const le = (stkl) => { const t = lohnsteuerMonat(b, { stkl, heute: h.heute }); return Math.max(0, b * (1 - R.alg.svPausch) - t.lst - t.soli); };
+      // Prüfung 02.12.2026 (Fable): Bemessungsentgelt ist das Entgelt je Kalendertag (§ 151 Abs. 1 SGB III; Fachliche Weisungen der BA zu
+      // § 151, Stand 02/2026, Rz. 151.8: Summe der Entgelte geteilt durch die belegten Kalendertage, im Jahr 365); die Lohnsteuer wird vom
+      // Tageslohn mal 360 gerechnet (§ 39b Abs. 2 Satz 2 EStG), gezahlt wird der volle Monat mit 30 Tagen (§ 154 Satz 2 SGB III). Bei gleichem
+      // Monatslohn liegt das Arbeitslosengeld deshalb rund 1,4 % unter der Rechnung mit dem Monatslohn (4.500 €, Steuerklasse V: 1.468,50 €
+      // statt 1.486 €; die untere Grenze 1.480 € lag darüber). Darum rechnet die App mit Tagesentgelt x 30.
+      // gesetze-im-internet.de/sgb_3/__151.html, __153.html, __154.html, estg/__39b.html, estg/__32a.html, Abruf 02.12.2026.
+      const bm = Math.round(b * 12 / 365 * 100) / 100 * 30;
+      const le = (stkl) => { const t = lohnsteuerMonat(bm, { stkl, heute: h.heute }); return Math.max(0, bm * (1 - R.alg.svPausch) - t.lst - t.soli); };
       const lo = Math.floor(le(5) * p / 10) * 10, hi = Math.ceil(le(3) * p / 10) * 10;
       tx.push(lo >= hi ? ['schaetz.eins', { a: eur(hi) }] : ['schaetz.spanne', { a: eur(lo), b: eur(hi) }]);
     }
@@ -3459,7 +3471,7 @@ const Rules = (function () {
     return { h, results: sorted, zusammen: zus, grenzen: vermGrenzen(h), wege };
   }
 
-  return { evaluate, egNettoAmtlich, famversGrenze, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  return { evaluate, egNettoAmtlich, famversGrenze, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

@@ -211,18 +211,19 @@ ok('[mb2-pflege] Kombinationsleistung PG 3, Pflegedienst 1.092,81 € -> 161,73 
 {
   const al = (extra) => karte(Object.assign({ adults: 1, kids: 0, art1: 'ohne', brutto: 0, netto: 0, miete: 600, arbeitSit: 'arbeitslos', algZeit: true, gebJahr: 1985 }, extra), 'alg1');
   ok('[mb2-alg] 16 Monate -> 8 Monate; 48 ab 58 -> 24', par(al({ algMonate: 16 }), 'alg1.dauer').m === 8 && par(al({ algMonate: 48, gebJahr: 1966 }), 'alg1.dauer').m === 24);
-  // Befund 13: amtliches Beispiel 2.400 € brutto, Steuerklasse III, Kind: 1.286,40 € im Monat muss in der Spanne liegen
-  const sp = betrag(al({ algMonate: 12, lohnVorher: 2400, adults: 2, kids: 1, kidsAlter: true }));
+  // Befund 13: amtliches Beispiel Bemessungsentgelt 80 € am Tag, Steuerklasse III, Kind: 1.286,40 € im Monat muss in der Spanne liegen.
+  // Prüfung 02.12.2026 (Fable): mit Tagesentgelt (Monatslohn x 12 / 365, § 151 SGB III) x 30 Tage (§ 154 SGB III): 80 € am Tag sind 2.433,33 € Monatslohn (80 x 365 / 12), nicht 2.400 €.
+  const sp = betrag(al({ algMonate: 12, lohnVorher: 2433.33, adults: 2, kids: 1, kidsAlter: true }));
   ok('[mb2-alg] Befund 13: Merkblatt 1 Abschnitt 4: 1.286,40 € in der Spanne', sp && sp.a.eur <= 1286.4 && sp.b.eur >= 1286.4, sp);
   // Fester Anker (Prüfung 21.11.2026): bei 2.400 € fällt in Steuerklasse III keine Lohnsteuer an -> oben genau 2.400 × 80 % × 67 % = 1.286,40 -> 1.290 €;
   // ohne Kind 2.400 × 80 % × 60 % = 1.152 -> aufgerundet 1.160 € (obere Grenze seit 02.12.2026 aufgerundet). Unten seit 02.12.2026 Steuerklasse V (§ 153 Abs. 2 SGB III; Verkaufsreife-Prüfung):
   // Leistungsentgelt 1.481,84 € × 67 % = 992,83 -> abgerundet 990 € (vorher 60 % vom Brutto: 960 €).
-  ok('[mb2-alg] Befund 13: 2.400 € -> genau 990 bis 1.290 € (mit Kind), oben 1.160 € (ohne Kind)', sp.a.eur === 990 && sp.b.eur === 1290 && betrag(al({ algMonate: 12, lohnVorher: 2400 })).b.eur === 1160, sp);
+  ok('[mb2-alg] Befund 13: 80 € am Tag (2.433,33 €) -> genau 990 bis 1.290 € (mit Kind), oben 1.160 € (ohne Kind)', sp.a.eur === 990 && sp.b.eur === 1290 && betrag(al({ algMonate: 12, lohnVorher: 2433.33 })).b.eur === 1160, sp);
   ok('[mb2-alg] Sozialversicherungspauschale 20 % (§ 153 Abs. 1 Satz 2 Nr. 1 SGB III)', U.alg.svPausch === 0.2);
   // Obere Grenze nie über 80 % (ohne Lohnsteuer) und bei hohem Lohn unter 80 % (Lohnsteuer Klasse III)
   const hoch = betrag(al({ algMonate: 12, lohnVorher: 8000, kids: 1 }));
-  // Seit 02.12.2026 oben genau Steuerklasse III (vorher mindestens 72 % vom Brutto): 8.000 × 80 % − Lohnsteuer III = 5.233,84 € × 67 % = 3.506,67 -> 3.510 €
-  ok('[mb2-alg] Befund 13: 8.000 € brutto, Kind: oben unter 67 % × 80 % (Lohnsteuer III abgezogen)', hoch.b.eur < 0.67 * 0.8 * 8000 - 100 && hoch.b.eur === 3510, hoch);
+  // Seit 02.12.2026 oben genau Steuerklasse III (vorher mindestens 72 % vom Brutto): 8.000 × 80 % − Lohnsteuer III = 5.233,84 € × 67 % = 3.506,67 -> 3.510 €; mit Tagesentgelt x 30 (Prüfung 02.12.2026, Fable): 3.468,90 € -> 3.470 €
+  ok('[mb2-alg] Befund 13: 8.000 € brutto, Kind: oben unter 67 % × 80 % (Lohnsteuer III abgezogen)', hoch.b.eur < 0.67 * 0.8 * 8000 - 100 && hoch.b.eur === 3470, hoch);
   const kg = betrag(karte({ adults: 1, kids: 1, kidsAlter: true, art1: 'lohn', brutto: 3000, netto: 2100, miete: 700, arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 3000, gebJahr: 1966 }, 'krankengeld'));
   ok('[mb2-krank] § 47 Abs. 1 SGB V zu Fuß: brutto 3.000 €, netto 2.100 € -> 90 % netto 1.890 € minus Beiträge = rund 1.655 € in der Spanne', kg.a.eur <= 1655.7 && kg.b.eur >= 1655.7, kg);
   const kg2 = betrag(karte({ adults: 2, kids: 1, kidsAlter: true, art1: 'lohn', brutto: 2400, netto: 1900, miete: 700, arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 2400, gebJahr: 1980 }, 'krankengeld'));

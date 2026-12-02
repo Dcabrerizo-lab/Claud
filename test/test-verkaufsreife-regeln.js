@@ -35,10 +35,13 @@ ck('[miete-leer] Vermögen zu hoch bleibt „nein“ (nicht nur wegen der Miete)
 
 // ---------- 3. Arbeitslosengeld: untere Grenze Steuerklasse V, obere Steuerklasse III (§ 153 SGB III) ----------
 const alg = (b, o) => spanne(karte(Object.assign({ adults: 1, kids: 0, art1: 'ohne', arbeitSit: 'arbeitslos', algZeit: true, lohnVorher: b, gebJahr: 1985, miete: 500 }, o), 'alg1'));
-ck('[alg-stkl] 4.500 € brutto: untere Grenze Steuerklasse V etwa 1.480 € (vorher 1.620 €), obere Steuerklasse III 1.980 €', JSON.stringify(alg(4500)) === '[1480,1980]', alg(4500));
-ck('[alg-stkl] 3.000 € brutto: 1.060 bis 1.420 € (Steuerklasse V 1.061 €)', JSON.stringify(alg(3000)) === '[1060,1420]', alg(3000));
-ck('[alg-stkl] über der Beitragsbemessungsgrenze: wie 8.450 €, 2.450 bis 3.280 €', JSON.stringify(alg(9000)) === JSON.stringify(alg(8450)) && JSON.stringify(alg(9000)) === '[2450,3280]', alg(9000));
-ck('[alg-stkl] Merkblatt 1 der BA: 2.400 €, Steuerklasse III, Kind = 1.286,40 € liegt in der Spanne', (() => { const s = alg(2400, { adults: 2, kids: 1 }); return s[0] <= 1286.4 && s[1] >= 1286.4; })(), alg(2400, { adults: 2, kids: 1 }));
+// Prüfung 02.12.2026 (Fable): gerechnet wird mit dem Tagesentgelt (Monatslohn x 12 / 365, § 151 SGB III) x 30 Tage (§ 154 SGB III).
+// Handrechnung Steuerklasse V, 60 %: 3.000 € -> 1.048,20 €; 4.500 € -> 1.468,50 €; 8.450 € -> 2.424,30 €. Steuerklasse III: 1.400,70 €; 1.953,90 €; 3.243,00 €.
+ck('[alg-stkl] 4.500 € brutto: untere Grenze Steuerklasse V 1.460 € (genau 1.468,50 €; vorher 1.620 €), obere Steuerklasse III 1.960 €', JSON.stringify(alg(4500)) === '[1460,1960]', alg(4500));
+ck('[alg-stkl] 3.000 € brutto: 1.040 bis 1.410 € (Steuerklasse V 1.048,20 €)', JSON.stringify(alg(3000)) === '[1040,1410]', alg(3000));
+ck('[alg-stkl] über der Beitragsbemessungsgrenze: wie 8.450 €, 2.420 bis 3.250 €', JSON.stringify(alg(9000)) === JSON.stringify(alg(8450)) && JSON.stringify(alg(9000)) === '[2420,3250]', alg(9000));
+ck('[alg-stkl] untere Grenze nie über dem Wert für Steuerklasse V mit Tagesentgelt', alg(4500)[0] <= 1468.5 && alg(3000)[0] <= 1048.2 && alg(9000)[0] <= 2424.3 && alg(3000, { adults: 2, kids: 1 })[0] <= 1170.6, [alg(4500), alg(3000), alg(9000)]);
+ck('[alg-stkl] Merkblatt 1 der BA: 80 € am Tag (2.433,33 € im Monat), Steuerklasse III, Kind = 1.286,40 € liegt in der Spanne, obere Grenze 1.290 €', (() => { const s = alg(2433.33, { adults: 2, kids: 1 }); return s[0] <= 1286.4 && s[1] >= 1286.4 && s[1] === 1290; })(), alg(2433.33, { adults: 2, kids: 1 }));
 
 // ---------- 4. Unpassende Karten ----------
 const rp = { adults: 2, art1: 'rente', art2: 'rente', brutto: 1850, brutto2: 600, miete: 380, wohnart: 'eigentum', mietstufe: '2', gebJahr: 1950, vermoegen: 8000 };
@@ -48,7 +51,7 @@ const kb = { adults: 2, kids: 2, art1: 'lohn', art2: 'ohne', brutto: 3300, miete
 ck('[srente-kind] Behinderung nur beim Kind: keine Schwerbehinderten-Altersrente', karte(kb, 'srente').level === 'nein' && keys(karte(kb, 'srente'))[0] === 'srente.kind');
 ck('[srente-kind] Erwachsene Person mit GdB 80: weiter „möglich“', karte({ ...kb, bhPerson: 'erwNach25' }, 'srente').level === 'vielleicht');
 const em = { adults: 1, art1: 'rente', brutto: 780, miete: 450, mietstufe: '2', gebJahr: 1978, erwerbsgemindert: true, emStd: 'unter3', em5: true, gdb: '60', vermoegen: 2000 };
-ck('[em-laeuft] Volle EM-Rente als Einkommen: Karte „schon vorhanden“, kein neuer Anspruch', karte(em, 'emrente').level === 'na' && keys(karte(em, 'emrente'))[0] === 'emrente.laeuft');
+ck('[em-laeuft] Volle EM-Rente als Einkommen: Karte höchstens „möglich“ mit Hinweis vorn (die Art der Rente ist unbekannt), nicht „wahrscheinlich“ und nicht „schon vorhanden“', karte(em, 'emrente').level === 'vielleicht' && keys(karte(em, 'emrente'))[0] === 'emrente.laeuft');
 ck('[em-laeuft] Ohne Rente als Einkommen: weiter „wahrscheinlich“', karte({ ...em, art1: 'ohne', brutto: 0 }, 'emrente').level === 'ja');
 const verm = (v) => karte({ adults: 1, art1: 'ohne', brutto: 0, miete: 520, mietstufe: '6', gebJahr: 1981, vermoegen: v }, 'ggeld');
 ck('[verm-bald] 13.000 € bei 12.500 € Grenze: Hinweis „neu prüfen“, Stufe bleibt „nein“', verm(13000).level === 'nein' && verm(13000).tx.some((t) => t[0] === 'verm.bald' && t[1].g.eur === 12500));

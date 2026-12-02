@@ -75,8 +75,8 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
 
   // Fall 3: Erwerbsminderungsrente
   await geb('1970'); await sel('emStd', 'unter3');
-  // Beispiel p2 hat eine Rente als Einkommen: bei Erwerbsminderung meist schon die EM-Rente (seit 02.12.2026 „schon vorhanden“, Verkaufsreife-Prüfung)
-  c = await card('Erwerbsminderungsrente'); ok('EM-Rente bei Rente als Einkommen: schon vorhanden, kein neuer Anspruch', c.pill === 'na', c.pill);
+  // Beispiel p2 hat eine Rente als Einkommen: bei Erwerbsminderung meist schon die EM-Rente (seit 02.12.2026 höchstens „möglich“ mit Hinweis, Verkaufsreife-Prüfung)
+  c = await card('Erwerbsminderungsrente'); ok('EM-Rente bei Rente als Einkommen: höchstens möglich, kein sicherer neuer Anspruch', c.pill === 'vielleicht', c.pill);
   await sel('ek1Art', 'ohne');
   c = await card('Erwerbsminderungsrente'); ok('EM-Rente zunächst nur möglich (Wartezeit offen)', c.pill === 'vielleicht');
   await p.check('#em5'); c = await card('Erwerbsminderungsrente'); ok('EM-Rente mit Wartezeit wahrscheinlich', c.pill === 'ja');
