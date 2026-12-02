@@ -1082,8 +1082,8 @@ Ergebnis: Pflegegrad 2`;
       const datumId = { jc: 'bs-datum', sa: 'ga-datum', wg: 'wg-datum', fk: 'kz-datum' }[art];
       if (datumId && $(datumId)) delete $(datumId).dataset.ok; // neues Datum aus dem Brief: wieder bestätigen
       if (datumId && r && r.datum) setze(datumId, r.datum);
-      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) unterartStand[up] = r ? r.unterart || null : null;
       else if (datumId && r && leer(datumId)) datumFehlt(datumId);
+      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) unterartStand[up] = r ? r.unterart || null : null;
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
       if (teil) erkMarke(teil, quelle && quelle.foto && r ? unsichereFelder(art, r, quelle) : null);
       const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
@@ -1150,10 +1150,13 @@ Ergebnis: Pflegegrad 2`;
       zug.hidden = !(isoGut(d) && Fristen.widerspruch({ datum: d }).fristende < heute());
       const f = widFrist(p, d) || Fristen.widerspruch({ datum: d });
       if (f.fristende < heute()) { widKnopf(p, true); aus.append(vorbeiBox(p, f.fristende)); return; } // kein „Frist merken“
+      const wsb = unterartStand[p] === 'wsb'; // Widerspruchsbescheid: Klage statt Widerspruch (§ 87 SGG, § 74 VwGO)
       aus.append(h('div', { class: 'frist', role: 'note' },
-        h('p', { class: 'frist-wann', text: tA('bp.wid.bis', 'Widerspruch bis {datum}', { datum: de(f.fristende) }) }),
-        h('p', { text: tA('bp.wid.bis.t', 'Bis zu diesem Tag muss der Widerspruch bei der Stelle sein, die den Bescheid geschickt hat. Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Kam der Brief nachweislich später an, endet die Frist später.') }),
-        p === 'wg' ? h('p', { class: 'small', text: tA('fri.wid.wg', WG_KLAGE) }) : null));
+        h('p', { class: 'frist-wann', text: wsb ? tA('bp.klage.bis', 'Klage bis {datum}', { datum: de(f.fristende) }) : tA('bp.wid.bis', 'Widerspruch bis {datum}', { datum: de(f.fristende) }) }),
+        wsb ? h('p', { class: 'pp-wsb', text: tA('bp.wsb.t', WSB_TEXT) }) : null,
+        wsb ? h('p', { text: tA('bp.mf.t', MF_TEXT) }) : h('p', { text: tA('bp.wid.bis.t', 'Bis zu diesem Tag muss der Widerspruch bei der Stelle sein, die den Bescheid geschickt hat. Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Kam der Brief nachweislich später an, endet die Frist später.') }),
+        wsb ? h('p', { class: 'small', text: tA('bp.mf.frueher', MF_FRUEHER) }) : null,
+        p === 'wg' && !wsb ? h('p', { class: 'small', text: tA('fri.wid.wg', WG_KLAGE) }) : null));
       if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => widEintrag(stelle, feld.value)));
       const ua = uaHinweis(p, unterartStand[p]); if (ua) aus.append(ua);
     };
@@ -1194,6 +1197,12 @@ Ergebnis: Pflegegrad 2`;
   const fristNeu = {};
   // Was für ein Bescheid (BriefLesen.unterart beim Einlesen): Aufhebung/Erstattung, Minderung, Ablehnung → Hinweis unter der Frist (Prüfung Brief 02.12.2026, G3)
   const unterartStand = {};
+  // Widerspruchsbescheid und Monatsfrist (unabhängige Prüfung 02.12.2026). Klage: § 87 SGG, § 74 VwGO. Förmliche Zustellung: Es zählt der Tag der
+  // Zustellung (§ 85 Abs. 3 SGG, § 3 VwZG), nicht der 4. Tag nach § 37 Abs. 2 SGB X; Landes-VwVfG siehe src/fristen.js (bekanntgabe, post: 3).
+  // gesetze-im-internet.de, abgerufen 02.12.2026.
+  const WSB_TEXT = 'Das ist ein Widerspruchsbescheid: Das Amt hat über einen Widerspruch entschieden. Ein neuer Widerspruch ist dagegen nicht möglich. Möglich ist nur die Klage beim Gericht. Welches Gericht zuständig ist, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Am besten schnell zu einer Beratungsstelle gehen.';
+  const MF_TEXT = 'Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später.';
+  const MF_FRUEHER = 'Vorsicht: Wurde der Brief förmlich zugestellt (zum Beispiel im gelben Umschlag), zählt der Tag der Zustellung. Dann endet die Frist früher. Auch bei manchen Behörden der Länder kann sie früher enden. Am sichersten: nicht bis zum letzten Tag warten.';
   // „Stimmt das Datum?“: Datum aus dem Brief erst bestätigen lassen, dann rechnen
   function datumFrage(d, ja) {
     return h('div', { class: 'pp-datum-frage note', role: 'note' },
@@ -1203,7 +1212,8 @@ Ergebnis: Pflegegrad 2`;
   }
   // Hinweise je Rechtsgebiet. SGB II: § 39 Nr. 1 SGB II (keine aufschiebende Wirkung bei Aufhebung, Rücknahme, Minderung …); Rückforderung (§ 50 SGB X)
   // ist dort nicht genannt, also aufschiebende Wirkung nach § 86a Abs. 1 SGG. SGB XII: § 86a Abs. 1 SGG (in der Regel aufschiebende Wirkung, außer
-  // angeordnete sofortige Vollziehung, § 86a Abs. 2 Nr. 5 SGG). Wohngeld: Verwaltungsgericht, § 80 VwGO. Ablehnung: der Widerspruch bringt kein Geld,
+  // angeordnete sofortige Vollziehung, § 86a Abs. 2 Nr. 5 SGG). Wohngeld: Verwaltungsgericht, § 80 Abs. 1 VwGO (aufschiebende Wirkung ist die Regel;
+  // das WoGG enthält keine Ausnahme, Ausnahme nur angeordnete sofortige Vollziehung, § 80 Abs. 2 Nr. 4 VwGO; unabhängige Prüfung 02.12.2026). Ablehnung: der Widerspruch bringt kein Geld,
   // Eilantrag § 86b Abs. 2 SGG bzw. § 123 VwGO. gesetze-im-internet.de, abgerufen 02.12.2026.
   const UA_TEXT = {
     'bs.aufhebung': ['bp.ua.jc.aufhebung', 'Wichtig: Ein Widerspruch hält die Aufhebung nicht auf (§ 39 SGB II). Das Jobcenter darf trotzdem weniger oder nichts mehr zahlen. Eine Rückforderung musst du meist erst zahlen, wenn über den Widerspruch entschieden ist (§ 86a SGG). Brauchst du das Geld dringend, kannst du beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Hol dir am besten schnell Beratung.'],
@@ -1211,7 +1221,7 @@ Ergebnis: Pflegegrad 2`;
     'bs.ablehnung': ['bp.ua.ablehnung', 'Wichtig: Der Widerspruch allein bringt noch kein Geld. Brauchst du das Geld dringend, kannst du beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Hol dir am besten schnell Beratung.'],
     'ga.aufhebung': ['bp.ua.sa.aufhebung', 'Gut zu wissen: Hier hat ein Widerspruch in der Regel aufschiebende Wirkung (§ 86a SGG). Das heißt: Das Amt darf die Entscheidung meist erst umsetzen, wenn über den Widerspruch entschieden ist. Das gilt nicht, wenn im Bescheid steht, dass er sofort gilt („sofortige Vollziehung“). Lass den Bescheid schnell von einer Beratungsstelle prüfen.'],
     'ga.ablehnung': ['bp.ua.ablehnung', null],
-    'wg.aufhebung': ['bp.ua.wg.aufhebung', 'Gut zu wissen: Ob Widerspruch oder Klage die Aufhebung oder Rückforderung bis zur Entscheidung aufhalten, hängt vom Einzelfall ab (§ 80 VwGO). Lass den Bescheid schnell von einer Beratungsstelle prüfen.'],
+    'wg.aufhebung': ['bp.ua.wg.aufhebung', 'Gut zu wissen: Widerspruch oder Klage haben hier in der Regel aufschiebende Wirkung (§ 80 VwGO). Das heißt: Das Amt darf die Aufhebung oder Rückforderung meist erst umsetzen, wenn darüber entschieden ist. Das gilt nicht, wenn im Bescheid steht, dass er sofort gilt („sofortige Vollziehung“). Lass den Bescheid schnell von einer Beratungsstelle prüfen.'],
     'wg.ablehnung': ['bp.ua.wg.ablehnung', 'Wichtig: Widerspruch oder Klage allein bringen noch kein Wohngeld. Brauchst du dringend Geld, frag eine Beratungsstelle, ob ein Eilantrag beim Verwaltungsgericht möglich ist.']
   };
   UA_TEXT['ga.minderung'] = UA_TEXT['ga.aufhebung']; UA_TEXT['wg.minderung'] = UA_TEXT['wg.aufhebung']; UA_TEXT['ga.ablehnung'] = UA_TEXT['bs.ablehnung'];
@@ -1386,7 +1396,8 @@ Ergebnis: Pflegegrad 2`;
       const kopf = { wid: ['bp.wid.bis', 'Widerspruch bis {datum}'], ein: ['bp.ein.bis', 'Einspruch bis {datum}'], klage: ['bp.klage.bis', 'Klage bis {datum}'] }[wort];
       aus.append(h('div', { class: 'frist', role: 'note' },
         h('p', { class: 'frist-wann', text: tA(kopf[0], kopf[1], { datum: de(f.fristende) }) }),
-        h('p', { text: tA('bp.mf.t', 'Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später.') })));
+        h('p', { text: tA('bp.mf.t', MF_TEXT) }),
+        h('p', { class: 'small', text: tA('bp.mf.frueher', MF_FRUEHER) })));
       if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: 'wid', stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
     };
     feld.addEventListener('input', () => { ok = true; feld.classList.remove('pp-erkannt'); zeigen(); });
