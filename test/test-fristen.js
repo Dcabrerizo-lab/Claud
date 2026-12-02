@@ -166,7 +166,7 @@ const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x
   const alle = ['datenschutz.html', 'site/datenschutz.html', 'docs/datenschutz.html', 'datenschutz-ios.html', 'site/datenschutz-ios.html', 'docs/datenschutz-ios.html'];
   // Seit Dezember 2026 ist alles verschlüsselt (Geräteschlüssel, src/geraet.js), auch ohne PIN-Sperre
   ck('[fristen] Befund 4: Datenschutz: Fristen je Vorgang, wie alle Angaben verschlüsselt, auch das Datum des letzten Hinweis-Tags, Löschtext nennt Fristen',
-    alle.every((f) => { const t = R(f); return /Fristen in „Mein Ordner“/.test(t) && /Sie sind wie alle Angaben verschlüsselt/.test(t) && /\(ebenfalls verschlüsselt\) nur das Datum des letzten Hinweis-Tags/.test(t) && /„Ich ziehe aus“, Fristen\)/.test(t); }));
+    alle.every((f) => { const t = R(f); return /Fristen in „(Mein Ordner|Fristen &amp; Anträge)“/.test(t) && /Sie sind wie alle Angaben verschlüsselt/.test(t) && /\(ebenfalls verschlüsselt\) nur das Datum des letzten Hinweis-Tags/.test(t) && /„Ich ziehe aus“, Fristen\)/.test(t); }));
   ck('[fristen] Befund 4: fri.karte im Löschtext (LOESCH_TEILE)', /LOESCH_TEILE = [^\n]*'fri\.karte'/.test(R('src/app.js')));
 }
 
