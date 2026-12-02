@@ -8,12 +8,14 @@
 //  - gespeicherte Daten der Bereiche bleiben erhalten (spätere Freischaltung); „Alle Angaben löschen“ nennt die Bereiche nicht
 //  - 13 Sprachen ohne leere Texte
 //  - volle Fassung unverändert (Kacheln, Suche, Ordner-Zeilen)
+//  - „Mein Ordner“ zeigt nur Fristen und „Meine Anträge“ (UMFAENGE.start.ordner): Frist merken aus dem Brief landet in Fristen, „Antrag vorbereiten“
+//    in „Meine Anträge“; keine Zeilen/Suchziele zu Ergebnis, Pflege, Vorgänge; Vorgänge-Liste im Beratungsmodus und bei mehreren Vorgängen (Gegenprobe)
 // Aufruf: node test/test-umfang-start-dom.js
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const { render, UMFAENGE, LANGS } = require(path.join(ROOT, 'scripts', 'build.js'));
+const { render, UMFAENGE, LANGS, ORDNER_TEILE_ALLE } = require(path.join(ROOT, 'scripts', 'build.js'));
 
 let fails = 0, n = 0;
 const check = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [umfang-start] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 400))); } };
@@ -26,6 +28,9 @@ const I18N = new Function(start.i18n.replace('if (typeof module !== "undefined")
 check('Bau: Liste der ausgeblendeten Bereiche an einer Stelle (scripts/build.js)', JSON.stringify(UMFAENGE.start.aus) === '["geld","ausziehen"]' && UMFAENGE.voll.aus.length === 0);
 check('Bau: Start-Datei mit UMFANG "start" und Bereichen', /var UMFANG = "start";/.test(start.html) && /var BEREICHE_AUS = \["geld","ausziehen"\];/.test(start.html) && start.variante.datei === 'solo-start.html');
 check('Bau: volle Fassung mit UMFANG voll, Datei unverändert', /var UMFANG = +'voll';/.test(voll.html) && /var BEREICHE_AUS = +\[\];/.test(voll.html) && voll.variante.datei === 'sozialleistungslotse.html');
+check('Bau: Ordner-Teile der Start-Version an einer Stelle (nur Fristen, Meine Anträge)', JSON.stringify(UMFAENGE.start.ordner) === '["fristen","antraege"]' && !UMFAENGE.voll.ordner && ORDNER_TEILE_ALLE.length > 2);
+check('Bau: Start-Datei mit ORDNER_TEILE, volle Fassung ohne Auswahl', /var ORDNER_TEILE = \["fristen","antraege"\];/.test(start.html) && /var ORDNER_TEILE = +null;/.test(voll.html));
+{ let fehler = ''; try { require(path.join(ROOT, 'scripts', 'build.js')).umfang('start'); UMFAENGE.start.ordner.push('quatsch'); require(path.join(ROOT, 'scripts', 'build.js')).umfang('start'); } catch (e) { fehler = String(e.message); } UMFAENGE.start.ordner = UMFAENGE.start.ordner.filter((x) => x !== 'quatsch'); check('Bau: unbekannter Ordner-Teil bricht den Bau ab', /unbekannter Ordner-Teil quatsch/.test(fehler), fehler); }
 check('Bau: Code der Bereiche bleibt in der Start-Datei (Freischaltung per Update)', /var Haushalt = /.test(start.html) && /var Ausziehen = /.test(start.html) && /var Schulden = /.test(start.html));
 check('Bau: Pflege-App unverändert (UMFANG gilt dort nicht)', render({ variante: 'pflege', umfang: 'start' }).variante.umfang.id === 'voll');
 const distStart = path.join(ROOT, 'dist', 'solo-start.html');
@@ -93,6 +98,12 @@ const DATEN = {
     a.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
     const zeilen = [...a.d.querySelectorAll('#ordnerKarten .zeile, #ordnerKarten button')].map((b) => b.closest('li') && b.closest('li').id || b.id).join(' ');
     check('Voll: Ordner zeigt Haushaltsplan, Schulden-Liste, Pfändung', /haushalt/.test(zeilen) && /schulden/.test(zeilen) && /pfaendung/.test(zeilen), zeilen);
+    check('Voll: keine feste Zeile „Fristen“ (Ordner wie bisher)', !a.$('or-fristliste') && !a.$('or-antraege'));
+    a.w.__solo.set({ adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1600, ek1Netto: 1250, brutto: 1600, netto: 1250, miete: 700, mietstufe: '3', plz: '91054', bundesland: 'BY' });
+    a.$('goLeistungen').click(); await warte(10);
+    a.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
+    check('Voll: Ordner zeigt „Mein letztes Ergebnis“ wie bisher', !!a.$('or-ergebnis'));
+    check('Voll: Vorgänge-Bereich sichtbar (ein Vorgang)', sichtbar(a.$('setHaushalte')));
     a.$('suLupeStart') && a.$('suLupeStart').click(); await warte(5);
     a.$('suFeld').value = 'Schulden'; a.w.Suche.zeigen();
     check('Voll: Suche findet Geld und Schulden', [...a.d.querySelectorAll('#suTreffer [data-ziel]')].some((b) => ZIEL_AUS.test(b.getAttribute('data-ziel'))));
@@ -217,6 +228,90 @@ const DATEN = {
     v.zu();
   }
 
+  // ===== Mein Ordner in der Start-Version: nur Fristen und „Meine Anträge“ =====
+  {
+    const so = {};
+    const o = app(start.html, so);
+    const O = o.$, OD = o.d;
+    await warte(30);
+    o.w.__solo.lang('de'); await warte(5);
+    const zum = async () => { OD.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10); };
+    const zeilenIds = () => [...OD.querySelectorAll('#ordnerKarten .zeile')].filter(sichtbar).map((b) => b.id);
+    await zum();
+    check('Ordner (leer): genau die Zeilen Fristen und Meine Anträge', JSON.stringify(zeilenIds()) === '["or-fristliste","or-antraege"]', zeilenIds());
+    check('Ordner (leer): Zeilen beschriftet', /Fristen/.test(O('or-fristliste').textContent) && /Keine offene Frist/.test(O('or-fristliste').textContent) && /Meine Anträge/.test(O('or-antraege').textContent) && /Noch keine Anträge/.test(O('or-antraege').textContent), [O('or-fristliste').textContent, O('or-antraege').textContent]);
+    check('Ordner (leer): Vorgänge-Liste ausgeblendet (ein Vorgang)', !sichtbar(O('setHaushalte')) && !sichtbar(O('vgPlus')));
+    check('Ordner (leer): Überschrift „Gespeichert“ ausgeblendet', !sichtbar(O('orInhaltH')));
+    check('Ordner: „Frist eintragen“ bleibt', sichtbar(O('orFristNeu')));
+    check('Ordner: „Von der Beratung bekommen“ bleibt (Weitergabe)', sichtbar(O('kwImport')));
+    // Erlaubte Bedienelemente in der Übersicht: nur Fristen, Anträge, „Als Nächstes“, Frist eintragen, Weitergabe-Empfang, Link zu PIN/Löschen
+    const ERLAUBT = /^(or-fristliste|or-antraege|or-fristen|or-ant-naechst|orFristNeu|kwDatei|kwScan|vgZuSicher)$/;
+    const knoepfe = () => [...O('ordnerHaupt').querySelectorAll('button, a, summary')].filter((b) => sichtbar(b) && !b.closest('#kwImport') || b.id === 'kwDatei' || b.id === 'kwScan').filter((b) => !ERLAUBT.test(b.id)).map((b) => (b.id || b.className) + ': ' + b.textContent.trim().slice(0, 40));
+    check('Ordner (leer): keine Knöpfe zu ausgeblendeten Teilen', knoepfe().length === 0, knoepfe());
+    O('or-fristliste').click(); await warte(5);
+    check('Zeile Fristen öffnet die Unterseite Fristen', sichtbar(O('ordnerFristen')) && !sichtbar(O('ordnerHaupt')));
+    o.w.__solo.unterseite('ordner', ''); await warte(5);
+    O('or-antraege').click(); await warte(5);
+    check('Zeile Meine Anträge öffnet die Unterseite', sichtbar(O('ordnerAntraege')) && /Noch keine Anträge/.test(O('antListe').textContent));
+    o.w.__solo.unterseite('ordner', ''); await warte(5);
+    // Frist merken aus einem Brief → Fristen
+    const brief = 'Jobcenter Musterstadt\nDatum: 01.12.2026\nAufforderung zur Mitwirkung\nBitte reichen Sie die fehlenden Unterlagen bis zum 28.12.2026 ein.';
+    const k = o.w.FristenOrdner.briefKnopf(brief, 'mit'); OD.body.appendChild(k);
+    const mk = [...k.querySelectorAll('button')].find((b) => b.classList.contains('fri-merken-btn') || b.textContent.trim() === 'Frist merken');
+    check('Brief: Knopf „Frist merken“ da', !!mk);
+    if (mk) mk.click(); await warte(5);
+    check('Brief: Meldung verweist auf „Mein Ordner“', /Mein Ordner/.test(k.textContent));
+    k.remove();
+    await zum();
+    check('Frist aus dem Brief: „Als Nächstes“ und Zeile Fristen zeigen sie', sichtbar(O('or-fristen')) && /Alle Fristen \(1\)/.test(O('or-fristliste').textContent), [O('or-fristen') && O('or-fristen').textContent, O('or-fristliste').textContent]);
+    O('or-fristliste').click(); await warte(5);
+    check('Frist aus dem Brief steht in der Unterseite Fristen', /Mitwirkung|Unterlagen|mitwirk/i.test(O('friListe').textContent) || O('friListe').querySelectorAll('.fri-eintrag, li, article').length > 0, O('friListe').textContent.slice(0, 200));
+    o.w.__solo.unterseite('ordner', ''); await warte(5);
+    // Antrag vorbereiten aus dem Ergebnis → Meine Anträge; Ergebnis und Pflege bekommen keine Zeile
+    o.w.__solo.set({ adults: 1, kids: 2, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 1600, ek1Netto: 1250, brutto: 1600, netto: 1250, miete: 800, mietstufe: '3', vermoegen: 500, plz: '91054', bundesland: 'BY' });
+    O('goLeistungen').click(); await warte(10);
+    const ab = OD.querySelector('#cards [data-antrag]');
+    check('Ergebnis: Knopf „Antrag vorbereiten“ an einer Karte', !!ab);
+    if (ab) { ab.click(); await warte(10); }
+    await zum();
+    check('Nach „Antrag vorbereiten“: Zeile Meine Anträge zeigt den Stand', !!O('or-antraege') && !/Noch keine Anträge/.test(O('or-antraege').textContent), O('or-antraege') && O('or-antraege').textContent);
+    check('Mit Ergebnis: weiter genau Fristen und Meine Anträge (kein „Mein letztes Ergebnis“)', JSON.stringify(zeilenIds()) === '["or-fristliste","or-antraege"]' && !O('or-ergebnis'), zeilenIds());
+    O('or-antraege').click(); await warte(5);
+    check('Unterseite Meine Anträge zeigt die Leistung', O('antListe').querySelectorAll('[data-leistung], li, article, details').length > 0 && !/Noch keine Anträge/.test(O('antListe').textContent), O('antListe').textContent.slice(0, 200));
+    o.w.__solo.unterseite('ordner', ''); await warte(5);
+    check('Mit Inhalten: keine Knöpfe zu ausgeblendeten Teilen', knoepfe().length === 0, knoepfe());
+    // Suche: keine Ziele zu ausgeblendeten Ordner-Teilen, Fristen weiter auffindbar
+    O('suLupeStart') && O('suLupeStart').click(); await warte(5);
+    const ziele = (q) => { O('suFeld').value = q; o.w.Suche.zeigen(); return [...OD.querySelectorAll('#suTreffer [data-ziel]')].map((b) => b.getAttribute('data-ziel')); };
+    check('Suche „Ergebnis“: kein Ziel „Mein letztes Ergebnis“ im Ordner', !ziele('letztes Ergebnis').includes('o-ergebnis') && !ziele('Ergebnis').includes('o-ergebnis'));
+    check('Suche „Fristen“: Fristen im Ordner werden gefunden', ziele('Fristen').includes('o-fristen'), ziele('Fristen'));
+    O('suFeld').value = ''; o.w.Suche.zeigen(); o.w.Suche.schliessen(false); await warte(5);
+    check('Ordner: keine Skriptfehler', o.errors.length === 0, o.errors);
+    o.zu();
+  }
+  // Gegenprobe: Vorgänge bleiben, wo sie technisch nötig sind
+  {
+    const g = app(start.html, { 'lotse.beratung': '1' });
+    await warte(30); g.w.__solo.lang('de'); await warte(5);
+    g.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
+    check('Gegenprobe Beratungsmodus: Vorgänge-Liste sichtbar (Wechsel zwischen Klienten)', sichtbar(g.$('setHaushalte')) && sichtbar(g.$('vgPlus')));
+    g.w.__solo.beratung(false); await warte(5);
+    check('Gegenprobe: Beratungsmodus aus → Vorgänge-Liste wieder aus', !sichtbar(g.$('setHaushalte')));
+    g.w.__solo.beratung(true); await warte(5);
+    for (const nm of ['Klient A', 'Klient B']) { // der erste leere Vorgang bekommt nur den Namen, der zweite ist neu
+      g.$('vgPlus').click(); await warte(5);
+      g.$('vgNameNeu').value = nm; g.$('vgNeuForm').dispatchEvent(new g.w.Event('submit', { cancelable: true })); await warte(10);
+    }
+    g.w.__solo.beratung(false); await warte(5);
+    g.d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5);
+    g.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
+    check('Gegenprobe zwei Vorgänge: Liste bleibt sichtbar (Wechseln, Löschen)', sichtbar(g.$('setHaushalte')) && g.d.querySelectorAll('#setHaushalte .vg-liste li').length >= 3, g.d.querySelectorAll('#setHaushalte .vg-liste li').length);
+    check('Gegenprobe zwei Vorgänge: Überschrift mit Namen', sichtbar(g.$('orInhaltH')) && /Klient B/.test(g.$('orInhaltH').textContent), g.$('orInhaltH').textContent);
+    check('Gegenprobe: Einstellungen „Sicherheit“ mit PIN-Schalter', (g.w.__solo.unterseite('einst', 'sicher'), !!g.$('vgPinSchalter')));
+    check('Gegenprobe: keine Skriptfehler', g.errors.length === 0, g.errors);
+    g.zu();
+  }
+
   // 13 Sprachen: keine leeren Texte auf Start, Ordner, Einstellungen, Hilfe
   const e = app(start.html, {});
   await warte(30);
@@ -226,6 +321,11 @@ const DATEN = {
     check('Sprache ' + l + ': keine leeren Texte (Start, Leiste, Hilfe, Ordner, Einstellungen)', leer.length === 0, leer);
     const kt = ['goLeistungen', 'goPflege', 'goBriefe'].map((id) => e.$(id).textContent.trim());
     check('Sprache ' + l + ': Kacheln beschriftet', kt.every((x) => x.length > 3), kt);
+    e.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
+    const oz = [...e.d.querySelectorAll('#ordnerKarten .zeile')].filter(sichtbar);
+    const ozt = oz.map((b) => [b.querySelector('b').textContent.trim(), b.querySelector('.zeile-st').textContent.trim()]);
+    check('Sprache ' + l + ': Ordner genau Fristen + Meine Anträge, beschriftet, ohne Platzhalter', JSON.stringify(oz.map((b) => b.id)) === '["or-fristliste","or-antraege"]' && ozt.every((x) => x[0].length > 2 && x[1].length > 3 && !/\{[a-z]+\}|undefined|^(fri|ant|or)\./.test(x.join(' '))), ozt);
+    e.d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5);
     check('Sprache ' + l + ': keine Platzhalter/Schlüssel sichtbar', !/\bundefined\b|\{[a-z]+\}|\b(home|hilfe|nav)\.[a-z]/.test(e.$('v-start').textContent + e.$('appnav').textContent));
   }
   check('Sprachen: keine Skriptfehler', e.errors.length === 0, e.errors);

@@ -35,19 +35,28 @@ const VARIANTEN = {
 //    Der Code der Bereiche bleibt in der Datei, gespeicherte Daten bleiben erhalten (Weitergabe, Kopie, Löschen wie bisher).
 //    SPÄTER FREISCHALTEN: den Bereich hier aus „aus“ streichen (eine Zeile), neu bauen. Bekannte Bereiche: 'geld' (Geld und Schulden mit
 //    Schulden-Liste, Pfändung, Haushaltsplan/Haushaltsbuch, Spartipps), 'ausziehen' („Ich ziehe aus“).
+//  - ordner: Teile von „Mein Ordner“, die diese Fassung zeigt (fehlt = alle; src/app.js ORDNER_TEILE). Start (Entscheidung David 02.12.2026):
+//    nur 'fristen' (mit Erinnerung) und 'antraege' („Meine Anträge“ mit Antragsmappe, Widerspruchsfrist). Weitere bekannte Teile (ORDNER_TEILE_ALLE):
+//    'ergebnis' (Zeile „Mein letztes Ergebnis“), 'pflege' (Zeile „Pflege-Einschätzung“), 'vorgaenge' (Liste der Vorgänge, „Weiteren Vorgang anlegen“),
+//    'haushalt', 'schulden', 'pfaendung', 'ausziehen' (Zeilen der Bereiche; zusätzlich muss der Bereich in „aus“ fehlen).
+//    SPÄTER FREISCHALTEN: den Teil in die Liste schreiben (eine Zeile), neu bauen. Ausgeblendet wird nur die Anzeige, Daten bleiben.
+//    Immer sichtbar, weil technisch nötig: „Von der Beratung bekommen“ (Weitergabe), das Blatt von der Beratung, der Link zu PIN-Sperre/Löschen;
+//    die Vorgänge-Liste erscheint trotzdem im Beratungsmodus und sobald es mehr als einen Vorgang gibt (sonst kein Wechsel/Löschen möglich).
 //  - sprachOrdner: Texte, die in dieser Fassung anders lauten (src/lang/start/<Sprache>.json und einfach.json; überschreiben die Grundfassung)
 //  - datei, i18n: Dateinamen der Web-Version (dist/solo-start.html), damit die volle Fassung daneben bestehen bleibt
 // Gilt nur für SoLo; SoLo Pflege & Rente bleibt unverändert (UMFANG wird dort nicht angewendet).
 const UMFAENGE = {
   voll: { aus: [] },
-  start: { aus: ['geld', 'ausziehen'], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
+  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
 };
 const BEREICHE = ['geld', 'ausziehen'];
+const ORDNER_TEILE_ALLE = ['fristen', 'antraege', 'ergebnis', 'pflege', 'vorgaenge', 'haushalt', 'schulden', 'pfaendung', 'ausziehen'];
 function umfang(u) {
   const name = u || process.env.UMFANG || 'voll';
   if (!UMFAENGE[name]) throw new Error('Unbekannter UMFANG: ' + name + ' (bekannt: ' + Object.keys(UMFAENGE).join(', ') + ')');
   const x = UMFAENGE[name];
   x.aus.forEach((b) => { if (!BEREICHE.includes(b)) throw new Error('UMFANG ' + name + ': unbekannter Bereich ' + b); });
+  (x.ordner || []).forEach((o) => { if (!ORDNER_TEILE_ALLE.includes(o)) throw new Error('UMFANG ' + name + ': unbekannter Ordner-Teil ' + o); });
   return Object.assign({ id: name }, x);
 }
 function variante(v, u) {
@@ -358,8 +367,9 @@ function render(opts = {}) {
   if (!parts.app.includes("/*VARIANTE*/ 'solo'")) throw new Error('Marker /*VARIANTE*/ fehlt in src/app.js');
   if (vari.id !== 'solo') parts.app = parts.app.replace("/*VARIANTE*/ 'solo'", () => JSON.stringify(vari.id));
   // Umfang (UMFANG=start): Name und Liste der ausgeblendeten Bereiche in src/app.js einsetzen
-  if (!parts.app.includes("/*UMFANG*/ 'voll'") || !parts.app.includes('/*BEREICHE-AUS*/ []')) throw new Error('Marker /*UMFANG*/ oder /*BEREICHE-AUS*/ fehlt in src/app.js');
-  if (vari.umfang.id !== 'voll') parts.app = parts.app.replace("/*UMFANG*/ 'voll'", () => JSON.stringify(vari.umfang.id)).replace('/*BEREICHE-AUS*/ []', () => JSON.stringify(vari.umfang.aus));
+  if (!parts.app.includes("/*UMFANG*/ 'voll'") || !parts.app.includes('/*BEREICHE-AUS*/ []') || !parts.app.includes('/*ORDNER-TEILE*/ null')) throw new Error('Marker /*UMFANG*/, /*BEREICHE-AUS*/ oder /*ORDNER-TEILE*/ fehlt in src/app.js');
+  if (vari.umfang.id !== 'voll') parts.app = parts.app.replace("/*UMFANG*/ 'voll'", () => JSON.stringify(vari.umfang.id)).replace('/*BEREICHE-AUS*/ []', () => JSON.stringify(vari.umfang.aus))
+    .replace('/*ORDNER-TEILE*/ null', () => (vari.umfang.ordner ? JSON.stringify(vari.umfang.ordner) : 'null'));
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
@@ -443,5 +453,5 @@ function build() {
   console.log('Web-Build (' + vari.name + (vari.umfang.id !== 'voll' ? ', Umfang ' + vari.umfang.id : '') + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 
-module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, VARIANTEN, variante, UMFAENGE, umfang };
+module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
 if (require.main === module) build();
