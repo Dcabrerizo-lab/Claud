@@ -29,10 +29,39 @@ const VARIANTEN = {
     ohne: ['ausziehen', 'haushalt', 'antraege']
   }
 };
-function variante(v) {
+// Umfang der App SoLo (Entscheidung David 02.12.2026): UMFANG=start baut die schlanke Fassung zum Markteintritt im Store mit den Bereichen
+// „Welche Hilfen stehen mir zu?“, „Ich habe einen Brief bekommen“, „Pflege“ und „Mein Ordner“. Standard: voll (alle Bereiche).
+//  - aus: Bereiche, die diese Fassung ausblendet (Startkachel, Suche, Querverweise, Ordner-Zeilen, Adressen; src/app.js BEREICHE_AUS).
+//    Der Code der Bereiche bleibt in der Datei, gespeicherte Daten bleiben erhalten (Weitergabe, Kopie, Löschen wie bisher).
+//    SPÄTER FREISCHALTEN: den Bereich hier aus „aus“ streichen (eine Zeile), neu bauen. Bekannte Bereiche: 'geld' (Geld und Schulden mit
+//    Schulden-Liste, Pfändung, Haushaltsplan/Haushaltsbuch, Spartipps), 'ausziehen' („Ich ziehe aus“).
+//  - sprachOrdner: Texte, die in dieser Fassung anders lauten (src/lang/start/<Sprache>.json und einfach.json; überschreiben die Grundfassung)
+//  - datei, i18n: Dateinamen der Web-Version (dist/solo-start.html), damit die volle Fassung daneben bestehen bleibt
+// Gilt nur für SoLo; SoLo Pflege & Rente bleibt unverändert (UMFANG wird dort nicht angewendet).
+const UMFAENGE = {
+  voll: { aus: [] },
+  start: { aus: ['geld', 'ausziehen'], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
+};
+const BEREICHE = ['geld', 'ausziehen'];
+function umfang(u) {
+  const name = u || process.env.UMFANG || 'voll';
+  if (!UMFAENGE[name]) throw new Error('Unbekannter UMFANG: ' + name + ' (bekannt: ' + Object.keys(UMFAENGE).join(', ') + ')');
+  const x = UMFAENGE[name];
+  x.aus.forEach((b) => { if (!BEREICHE.includes(b)) throw new Error('UMFANG ' + name + ': unbekannter Bereich ' + b); });
+  return Object.assign({ id: name }, x);
+}
+function variante(v, u) {
   const name = v || process.env.VARIANTE || 'solo';
   if (!VARIANTEN[name]) throw new Error('Unbekannte VARIANTE: ' + name + ' (bekannt: ' + Object.keys(VARIANTEN).join(', ') + ')');
-  return Object.assign({ id: name }, VARIANTEN[name]);
+  const vari = Object.assign({ id: name }, VARIANTEN[name]);
+  const um = name === 'solo' ? umfang(u) : umfang('voll');
+  vari.umfang = um;
+  if (um.id !== 'voll') {
+    vari.sprachOrdner = vari.sprachOrdner.concat(um.sprachOrdner || []);
+    if (um.datei) vari.datei = um.datei;
+    if (um.i18n) vari.i18n = um.i18n;
+  }
+  return vari;
 }
 
 const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
@@ -252,9 +281,11 @@ function briefEinfachJs() {
 }
 
 // Alltagswörter und alte Namen für die Suche: src/lang/suche/woerter/<Sprache>.json ({ Ziel-ID: [Wörter] }), in src/suche.js eingesetzt
-function sucheJs() {
+// Umfang ohne „Geld und Schulden“ (UMFANG=start): Wörter zu Inkasso und Mahnbescheid führen zu „Anderer Brief“ (dort stehen beide Briefarten erklärt)
+function sucheJs(vari) {
   const dir = path.join(SRC, 'lang', 'suche', 'woerter'), w = {};
   LANGS.forEach((l) => { const f = path.join(dir, l + '.json'); if (fs.existsSync(f)) w[l] = JSON.parse(fs.readFileSync(f, 'utf8')); });
+  if (vari && vari.umfang && vari.umfang.aus.includes('geld')) Object.keys(w).forEach((l) => { w[l]['b-an'] = [...new Set((w[l]['b-an'] || []).concat(w[l]['g-inkasso'] || [], w[l]['g-mahn'] || []))]; });
   const js = read('suche.js');
   if (!js.includes('/*SUCHWOERTER*/null')) throw new Error('Marke /*SUCHWOERTER*/ fehlt in src/suche.js');
   return js.replace('/*SUCHWOERTER*/null', () => JSON.stringify(w));
@@ -303,10 +334,10 @@ function varianteVorlage(html, vari) {
 
 // opts.native: Store-App (Android/iOS) statt Web; opts.variante: 'solo' (Standard) oder 'pflege' (sonst Umgebungsvariable VARIANTE)
 function render(opts = {}) {
-  const vari = variante(opts.variante);
+  const vari = variante(opts.variante, opts.umfang);
   const pp = pruefpaket();
   const sprachTeile = i18nGeteilt(!!opts.native, vari);
-  const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), antraege: read('antraege.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(), denetz: denetzJs(vari), mehrarbeit: read('mehrarbeit.js'), beratung: read('beratung.js'), navigation: read('navigation.js'), bausteine: read('bausteine.js'), app: read('app.js') };
+  const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), antraege: read('antraege.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(vari), denetz: denetzJs(vari), mehrarbeit: read('mehrarbeit.js'), beratung: read('beratung.js'), navigation: read('navigation.js'), bausteine: read('bausteine.js'), app: read('app.js') };
   if (opts.native) {
     if (!parts.app.includes('/*NATIVE*/ false')) throw new Error('Marker /*NATIVE*/ fehlt in src/app.js');
     parts.app = parts.app.replace('/*NATIVE*/ false', 'true');
@@ -326,6 +357,9 @@ function render(opts = {}) {
   }
   if (!parts.app.includes("/*VARIANTE*/ 'solo'")) throw new Error('Marker /*VARIANTE*/ fehlt in src/app.js');
   if (vari.id !== 'solo') parts.app = parts.app.replace("/*VARIANTE*/ 'solo'", () => JSON.stringify(vari.id));
+  // Umfang (UMFANG=start): Name und Liste der ausgeblendeten Bereiche in src/app.js einsetzen
+  if (!parts.app.includes("/*UMFANG*/ 'voll'") || !parts.app.includes('/*BEREICHE-AUS*/ []')) throw new Error('Marker /*UMFANG*/ oder /*BEREICHE-AUS*/ fehlt in src/app.js');
+  if (vari.umfang.id !== 'voll') parts.app = parts.app.replace("/*UMFANG*/ 'voll'", () => JSON.stringify(vari.umfang.id)).replace('/*BEREICHE-AUS*/ []', () => JSON.stringify(vari.umfang.aus));
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
@@ -406,8 +440,8 @@ function build() {
   const doc = '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + WEB_CSP + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n<link rel="icon" href="data:,">\n</head>\n<body>\n' + html + '\n</body>\n</html>\n';
   fs.writeFileSync(path.join(DIST, vari.datei), doc);
   const startTeil = html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, '');
-  console.log('Web-Build (' + vari.name + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
+  console.log('Web-Build (' + vari.name + (vari.umfang.id !== 'voll' ? ', Umfang ' + vari.umfang.id : '') + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 
-module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, VARIANTEN, variante };
+module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, VARIANTEN, variante, UMFAENGE, umfang };
 if (require.main === module) build();
