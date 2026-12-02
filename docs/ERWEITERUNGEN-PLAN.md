@@ -39,6 +39,8 @@ Unabhängige Prüfung. Alle Quellen abgerufen am 02.12.2026.
 
 Offen: (1) Somali, Paschtu, Dari, Persisch der neuen Sätze nicht muttersprachlich geprüft. (2) Erklärtexte aus `brief-lesen.js` (Anhörung, Mitwirkung, Einladung) gibt es nur auf Deutsch und in Einfacher Sprache, nicht in der Sie-Form und nicht in den anderen Sprachen. (3) `fri.wid.wg` sagt „In manchen Bundesländern gibt es keinen Widerspruch“; in Bayern besteht die Wahl. Der Satz verweist richtig auf die Rechtsbehelfsbelehrung, ist aber nicht vollständig. (4) Bei einem Widerspruchsbescheid speichert „Frist merken“ die Frist weiter unter der Art „Widerspruch“ und der Knopf „Widerspruch schreiben“ bleibt sichtbar. (5) Eine Aufforderung zur Mitwirkung, die den Satz „Widerspruch einlegen“ enthält, gilt weiter als Bescheid; der Bestätigungsschritt fängt das ab.
 
+Nachtrag 02.12.2026 (zweiter PR): Die offenen Punkte (3), (4) und (5) sind erledigt. (3) `fri.wid.wg` nennt die Wahl „Widerspruch oder gleich Klage“ (z. B. Bayern, Art. 12 Abs. 1 Nr. 4 AGVwGO). (4) Widerspruchsbescheid: „Frist merken“ speichert die Art `klage`, der Knopf „Widerspruch schreiben“ ist ausgeblendet, Hinweis `bp.wsb.hilfe` (§ 90 SGG, § 81 Abs. 1 VwGO). (5) Mitwirkung mit erwähntem „Widerspruch einlegen“ bleibt Mitwirkung (`mitwirkungKlar`). Offen bleiben (1) und (2).
+
 ## Prüfvermerk (02.12.2026): Bescheid-Prüfung Privat / Profi aus PR #230
 
 Unabhängige Prüfung. Gesetzestexte abgerufen am 02.12.2026 auf gesetze-im-internet.de. BGH I ZR 113/20 wurde nicht erneut abgerufen (Stand: Projektunterlage `docs/PRUEFUNG-ANWALT.md`).

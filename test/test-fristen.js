@@ -124,9 +124,15 @@ const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x
 {
   const ende = (st) => F.eintragSauber({ art: 'wid', stelle: st, basis: { datum: '2026-11-10' } }).bis;
   ck('[fristen] Rechtsweg: Wohngeld, Familienkasse, Jobcenter gleicher Tag (4. Tag, 1 Monat: § 37 SGB X, § 122 AO; § 84 SGG, § 70 VwGO, § 355 AO)', ['wg', 'fk', 'jc', 'pk', 'sa'].every((x) => ende(x) === '2026-12-14'));
+  // Widerspruchsbescheid: Art „klage“ (§ 87 SGG, § 74 VwGO) rechnet wie der Widerspruch, heißt aber Klage (unabhängige Prüfung 02.12.2026)
+  const kl = F.eintragSauber({ art: 'klage', stelle: 'jc', basis: { datum: '2026-11-10' }, quelle: 'bescheid' });
+  ck('[fristen] Klage gegen Widerspruchsbescheid: gleicher Tag wie Widerspruch, eigene Art', kl && kl.art === 'klage' && kl.bis === '2026-12-14' && kl.wort === 'gerechnet', kl);
+  ck('[fristen] Klage und Widerspruch sind verschiedene Einträge', F.schluessel(kl) !== F.schluessel(F.eintragSauber({ art: 'wid', stelle: 'jc', basis: { datum: '2026-11-10' } })));
   const DIR = path.join(__dirname, '..', 'src', 'lang');
   const dateien = fs.readdirSync(path.join(DIR, 'fristen')).map((f) => path.join(DIR, 'fristen', f)).concat(path.join(DIR, 'einfach', 'fristen.json'));
   const schlecht = dateien.filter((f) => { const L = JSON.parse(fs.readFileSync(f, 'utf8')); return !(/Widerspruch/.test(L['fri.art.wid.offen']) && /Einspruch/.test(L['fri.art.wid.offen']) && /Klage/.test(L['fri.art.wid.offen']) && /Widerspruch/.test(L['fri.art.wid.wg']) && /Klage/.test(L['fri.art.wid.wg']) && /Einspruch/.test(L['fri.wid.offen']) && /Kindergeld/.test(L['fri.wid.offen']) && /Rechtsbehelfsbelehrung/.test(L['fri.wid.offen']) && /Wohngeld/.test(L['fri.wid.wg']) && /Klage/.test(L['fri.wid.wg']) && /Rechtsbehelfsbelehrung/.test(L['fri.wid.wg'])); });
+  const ohneKlage = dateien.filter((f) => { const L = JSON.parse(fs.readFileSync(f, 'utf8')); return !(/Klage/.test(L['fri.art.klage'] || '') && /Widerspruchsbescheid/.test(L['fri.art.klage'] || '') && /Klage/.test(L['fri.art.klage.t'] || '') && /Bayern|Bavaria|Bavyera|بافاريا|Bavière|Bawarii|Bavaria|Бавари|Баварі|بایرن/.test(L['fri.wid.wg'])); });
+  ck('[fristen] Klage gegen Widerspruchsbescheid und Bayern-Satz beim Wohngeld in allen 13 Sprachen und Einfacher Sprache', !ohneKlage.length, ohneKlage);
   ck('[fristen] Rechtsweg: Amtsbegriffe (Widerspruch, Einspruch, Klage, Rechtsbehelfsbelehrung) in allen 13 Sprachen und Einfacher Sprache deutsch', dateien.length === 14 && !schlecht.length, schlecht);
 }
 

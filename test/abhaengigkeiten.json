@@ -1,5 +1,6 @@
 {
  "_info": [
+  "Verkaufsreife 02.12.2026: srente←bhPerson (Kind unter 18 mit Behinderung: keine Altersrente für schwerbehinderte Menschen, § 37 SGB VI).",
   "Soll-Tabelle für test/test-abhaengigkeiten.js: von welchen Angaben jede Karte abhängen MUSS (haengtAb).",
   "Erster Stand 20.11.2026 aus dem beobachteten Verhalten übernommen; geprüft gegen die amtliche Rechtsgrundlage (docs/entwuerfe/abhaengigkeiten-pruefung.md). Asyl-Regeln, WBS und neue Angaben (bab, bhPerson, wfbm, kindKrank, einkommen2) ergänzt am 20.11.2026.",
   "Ändert eine Code-Änderung eine Abhängigkeit, wird der Test rot: dann Rechtsgrundlage prüfen und diese Tabelle bewusst anpassen.",
@@ -291,9 +292,10 @@
   "srente": {
    "haengtAb": [
     "alter",
-    "behinderung"
+    "behinderung",
+    "bhPerson"
    ],
-   "quelle": "§§ 37, 236a SGB VI"
+   "quelle": "§§ 37, 236a SGB VI; bhPerson seit 02.12.2026: Behinderung eines Kindes unter 18 begründet diese Rente nicht (§ 37 Satz 1 Nr. 2 SGB VI: eigene Schwerbehinderung der versicherten Person)"
   },
   "elterngeld": {
    "haengtAb": [

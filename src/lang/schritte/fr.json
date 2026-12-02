@@ -146,7 +146,7 @@
   "sf.h.grundrente33": "Par le travail (aussi en atelier), l’éducation des enfants ou les soins. Important pour l’abattement Grundrente.",
   "sf.q.wfbmEssen": "Un repas de midi est-il servi à l’atelier ?",
   "sf.q.unterhalt": "Combien l’autre parent paie-t-il par mois de pension alimentaire pour les enfants ?",
-  "sf.h.unterhalt": "Ensemble pour tous les enfants. Ne pas indiquer ici l’Unterhaltsvorschuss.",
+  "sf.h.unterhalt": "Ensemble pour tous les enfants. Ne pas indiquer ici l’Unterhaltsvorschuss. Si la pension n’est pas versée régulièrement, « Rien » est la bonne réponse.",
   "sf.q.waisen": "Combien de pension d’orphelin les enfants reçoivent-ils par mois ?",
   "sf.h.waisen": "Seulement si un parent est décédé. Ensemble pour tous les enfants.",
   "sf.q.kindEink": "Quel revenu propre les enfants ont-ils par mois ?",

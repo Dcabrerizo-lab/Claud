@@ -42,11 +42,34 @@ const grund = (g) => { gruende[g] = (gruende[g] || 0) + 1; };
 const sauber = (z) => {
   if (!Array.isArray(z) || z.length !== 2) return z;
   let [a, b] = z.map((x) => String(x).replace(/\s+/g, ' ').trim());
+  a = ohneZusatz(a);
   if (/^\d[\d ,]*$/.test(a)) a = 'Postfach ' + a.replace(/[ ,]+$/, '');
   b = b.replace(/^(\d{5} [^,]+),.*$/, '$1');
   return [a, b];
 };
-const anschriftOk = (z) => Array.isArray(z) && z.length === 2 && z[0].trim().length > 2 && /^\d{5} \S/.test(z[1]) && !/^\d{5}/.test(z[0]);
+const anschriftOk = (z) => Array.isArray(z) && z.length === 2 && z[0].trim().length > 2 && /^\d{5} \S/.test(z[1]) && !/^\d{5}/.test(z[0]) && !hinweisZeile(z[0]);
+
+// Hinweissätze und Platzhalter statt Straße oder Postfach (Verkaufsreife-Prüfung 02.12.2026: Landratsamt Görlitz stand mit „Landratsamt Görlitz -
+// Bei Schriftverkehr bitte betreffendes Amt mit angeben!“ als erster Briefzeile in der App). Solche Zeilen sind keine Anschrift: Die Briefanschrift
+// kommt dann aus der Hausanschrift oder einer amtlich belegten Korrektur (POST_KORREKTUR), sonst gilt die Angabe als unsicher.
+// Erkannt: Aufforderungen/Hinweise (bitte, angeben, Schriftverkehr, Hinweis, Ausrufezeichen), „Postfach“ ohne Nummer, „n.n.“, eine zweite PLZ in der
+// Zeile (z. B. „Postanschrift: Landkreis Celle Postfach 2133 in 29261 Celle“) und reine Abteilungsnamen ohne Hausnummer (z. B. „Eingliederungshilfe“).
+// Geprüft über alle 2 × Anschriften des Abrufs vom 1.12.2026 (node tools/build-behoerden-pvog.js --bericht zählt die Fälle).
+function hinweisZeile(z) {
+  const a = String(z).trim();
+  return /\bbitte\b|schriftverkehr|\bangeben\b|\bhinweis\b|!/i.test(a) || /^postfach\.?$/i.test(a) || /^n\.? ?n\.?$/i.test(a) || (!/^postfach\b/i.test(a) && /\b\d{5} [A-ZÄÖÜ]/.test(a)) ||
+    (!/\d/.test(a) && LEISTUNGSWORT.test(a));
+}
+// Hinweiszusätze in Klammern ohne Bedeutung für den Brief („(für Navigationsgeräte: Rathausstraße)“, „(Zugang barrierefrei)“) und das Präfix „Postanschrift:“
+const ohneZusatz = (a) => a.replace(/\s*\((?:für navi|navi|zugang|eingang|zufahrt)[^)]*\)/gi, '').replace(/^postanschrift:\s*/i, '').trim();
+// Behörde vor dem Hinweissatz („Landratsamt Görlitz - Bei Schriftverkehr …“): kommt vor den Namen der Stelle, wenn dieser keine Behörde nennt
+const hinweisBehoerde = (z) => { const m = Array.isArray(z) && hinweisZeile(z[0]) ? /^(.+?) - /.exec(String(z[0])) : null; return m && BEHOERDE.test(m[1]) ? m[1].trim() : ''; };
+// Amtlich belegte Postanschriften für Stellen, deren Portalverbund-Postanschrift nur einen Hinweissatz enthält (Schlüssel: Behörde | PLZ Ort)
+const POST_KORREKTUR = {
+  // Landkreis Görlitz, Postanschrift „Landratsamt Görlitz, (Name des Amtes), PF 30 01 52, 02806 Görlitz“:
+  // https://www.kreis-goerlitz.de/Administrative-District/General-remarks.htm (Abruf 02.12.2026); Impressum kreis-goerlitz.de (Prüfung 02.12.2026)
+  'Landratsamt Görlitz|02806 Görlitz': ['Postfach 30 01 52', '02806 Görlitz']
+};
 
 // Bundesweite Zentralstellen (z. B. Zentrale der Bundesagentur für Arbeit, GKV-Spitzenverband) sind kein Empfänger für den Wohnort:
 // Stellen, die in Gemeinden von 3 oder mehr Ländern genannt werden, gelten als Sammelstelle.
@@ -91,6 +114,9 @@ function stelleIdx(id, landCode, leistung) {
   if (!e0 || !e0.name) { grund('ohne Daten'); return -1; }
   const e = Object.assign({}, e0, { haus: sauber(e0.haus), post: sauber(e0.post) });
   if (zentral.has(id)) { grund('Sammelstelle ohne Ortsbezug'); return -1; }
+  // Postanschrift nur ein Hinweissatz: amtlich belegte Korrektur, sonst Hausanschrift; die Behörde aus dem Hinweis kommt vor den Namen
+  const vorne = hinweisBehoerde(e.post);
+  if (Array.isArray(e.post) && e.post.length === 2 && hinweisZeile(e.post[0])) { grund('Hinweissatz statt Anschrift (ersetzt)'); e.post = POST_KORREKTUR[vorne + '|' + e.post[1]] || e.post; }
   const brief = anschriftOk(e.post) ? e.post : anschriftOk(e.haus) ? e.haus : null;
   if (!brief) { grund('Anschrift unvollständig'); return -1; }
   // Land prüfen: Hausanschrift bevorzugt (Postfach-PLZ fehlen in der Liste)
@@ -105,6 +131,7 @@ function stelleIdx(id, landCode, leistung) {
     const haus = anschriftOk(e.haus) && e.haus.join('|') !== brief.join('|') ? e.haus : 0;
     // Name ohne Behörde und ohne Ort (z. B. „Sachgebiet Elterngeld“): Ort der Stelle in Klammern dazu, damit der Brief eindeutig ist
     let name = nameL;
+    if (vorne && !BEHOERDE.test(name.replace(/\s*\([^)]*\)$/, ''))) name = vorne + ', ' + name.replace(/\s*\([^)]*\)$/, '');
     const ort = brief[1].slice(6);
     if (!BEHOERDE.test(name) && name.indexOf(ort) < 0) name += ' (' + ort + ')';
     const zeile = [name, brief, haus, e.web || ''];

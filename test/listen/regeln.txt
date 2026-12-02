@@ -7,6 +7,8 @@ node test/test-ersparnis.js
 node test/test-strict.js
 node test/test-beh.js
 node test/test-faelle.js
+node test/test-verkaufsreife-regeln.js
+node test/test-anschrift-hinweise.js
 node test/test-plz.js
 node test/test-behoerden.js
 node test/test-raster.js

@@ -32,7 +32,10 @@ const sig = (s) => JSON.stringify(ev(s).results.map((r) => [r.id, r.level, r.hl,
     const alt = ALT.faelle[h.name];
     check(h.name + ': ' + r.fragen + ' Fragen bis zum Ergebnis (vorher ' + alt.fragen + ' + ' + alt.zusatzbildschirme + ' Bildschirme), keine Zusatzbildschirme', r.fragen <= 18 && r.extra === 0 && r.fragen < alt.fragen / 2 + 1, { fragen: r.fragen, extra: r.extra, ids: r.ids.join(' ') });
     check(h.name + ': keine Skriptfehler', !r.errors.length, r.errors);
-    check(h.name + ': mit „Genauer rechnen“ dasselbe Ergebnis wie der alte lange Weg', sig(r.stateGenau) === sig(alt.state));
+    // Seit 02.12.2026 (Verkaufsreife R2) speichert „Nichts“ beim Unterhalt 0 statt leer (wirkt wie „Unterhalt fehlt“); der alte lange Weg
+    // ließ das Feld leer. Verglichen wird mit derselben Unterhalts-Angabe, alles andere unverändert.
+    const altGleich = r.stateGenau.unterhalt === 0 && alt.state.unterhalt === '' ? Object.assign({}, alt.state, { unterhalt: 0 }) : alt.state;
+    check(h.name + ': mit „Genauer rechnen“ dasselbe Ergebnis wie der alte lange Weg', sig(r.stateGenau) === sig(altGleich));
     const a = ev(r.state).results, b = ev(r.stateGenau).results;
     check(h.name + ': erstes Ergebnis stuft keine Karte besser ein als das vollständige', a.every((x) => O[x.level] >= O[b.find((y) => y.id === x.id).level]),
       a.filter((x) => O[x.level] < O[b.find((y) => y.id === x.id).level]).map((x) => x.id));

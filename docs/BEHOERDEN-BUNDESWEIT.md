@@ -52,6 +52,7 @@ Kindergeld, Kinderzuschlag: weiter die Familienkassen-Logik (PVOG nennt dort nur
 
 - Eine Stelle für die Leistung in der Gemeinde → übernehmen. Mehrere → nur, wenn genau eine die Rolle „zuständige Stelle“ (01/02) ohne Kriterien hat. Sonst keine Angabe (die App nennt die Art der Stelle und den Suchlink).
 - Anschrift vollständig (Straße mit Hausnummer oder Postfach, „PLZ Ort“), Stelle im selben Land; keine Sammelstellen (Hotline, Dienststellenfinder).
+- Seit 2.12.2026 (Verkaufsreife-Prüfung): Hinweissätze und Platzhalter sind keine Adresszeile („Landratsamt Görlitz - Bei Schriftverkehr bitte betreffendes Amt mit angeben!“, „Postfach“ ohne Nummer, „Postanschrift: … 29261 Celle“, reine Abteilungsnamen). Dann gilt die Hausanschrift oder eine amtlich belegte Korrektur (`POST_KORREKTUR`; Görlitz: Postfach 30 01 52, 02806 Görlitz, kreis-goerlitz.de, Abruf 2.12.2026), sonst keine Angabe. Zusätze wie „(für Navigationsgeräte: …)“ werden entfernt. Prüfung über alle Anschriften: `test/test-anschrift-hinweise.js`.
 - Bayern: die geprüften Landesdaten (BayernPortal, Impressum) haben Vorrang; PVOG füllt nur Lücken (z. B. WBS in Landkreisen mit Großen Kreisstädten).
 - Andere Länder: PVOG vor den bisherigen Kreisangaben; fehlt eine sichere PVOG-Angabe, gilt die bisherige Kreisangabe (z. B. Wohngeld beim Landkreis mit Weiterleitung nach § 16 SGB I).
 - Nur der Kreis bekannt (PLZ mit mehreren Gemeinden, Ortsteil nicht zuzuordnen): PVOG-Angabe nur, wenn alle Gemeinden des Kreises dieselbe Stelle haben.

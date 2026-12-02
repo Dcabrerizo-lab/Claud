@@ -161,6 +161,10 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   for (let i = 0; i < 3 && A.frage() === q('sf.q.kinder12'); i++) await A.antworte(L['sf.a.nein']);
   check('Alleinerziehend: Unterhalt für die Kinder wird gefragt (Waisenrente und Einkommen der Kinder nur mit Haken)', A.frage() === q('sf.q.unterhalt'), A.frage());
   await A.antworte('skip');
+  // „Nichts“ heißt seit 02.12.2026 „Unterhalt fehlt“ (Verkaufsreife R2): dann zählen Alter (ab 12) und Wechselmodell für den Unterhaltsvorschuss
+  const uvgFolge = [q('sf.q.kinder12'), q('sf.q.uvgWechsel')];
+  check('[r2] Nach „Nichts“ beim Unterhalt: Folgefragen zum Unterhaltsvorschuss (Alter ab 12 bzw. Wechselmodell)', uvgFolge.includes(A.frage()), A.frage());
+  for (let i = 0; i < 4 && uvgFolge.includes(A.frage()); i++) await A.antworte(L['sf.a.nein']);
   check('Danach wieder die Übersicht', A.frage() === L['sf.ueb.h'], A.frage());
   A.$('sfErgebnis').click(); await A.warte();
   check('Ergebnis zeigen: Ergebnis sichtbar, Formular weiter ausgeblendet', A.appEl.classList.contains('sf-erg') && A.$('sfZurueck').textContent.replace(/\s+/g, ' ').trim() === '← Zurück' && A.$('leistungenKopf').hidden && A.$('cards').querySelectorAll('.card').length > 3);
@@ -184,6 +188,9 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   zahl('miete', 700); zahl('heizkosten', 80);
   if (s1.plz) { $('plz').value = s1.plz; F.fire($('plz'), 'input'); }
   sel('ek1Art', 'lohn'); zahl('ek1Brutto', 2000); zahl('vermoegen', 3000);
+  // „Nichts“ beim Unterhalt speichert 0 (seit 02.12.2026, Verkaufsreife R2): im Formular dieselbe Angabe
+  if (s1.unterhalt !== '' && s1.unterhalt != null) zahl('unterhalt', s1.unterhalt);
+  ['kinder12', 'uvgWechsel'].forEach((k) => { if (s1[k]) { $(k).checked = true; F.fire($(k), 'change'); } });
   $('b-kindergeld').checked = true; F.fire($('b-kindergeld'), 'change');
   check('Formular und Ablauf: gleicher Zustand', ['adults', 'kids', 'kidsU6', 'kids14', 'gebJahr', 'miete', 'heizkosten', 'plz', 'bundesland', 'mietstufe', 'ek1Art', 'ek1Brutto', 'vermoegen'].every((k) => String(F.solo().state()[k]) === String(s1[k])),
     ['adults', 'kids', 'kidsU6', 'kids14', 'gebJahr', 'miete', 'heizkosten', 'plz', 'bundesland', 'mietstufe', 'ek1Art', 'ek1Brutto', 'vermoegen'].filter((k) => String(F.solo().state()[k]) !== String(s1[k])).join());
@@ -216,6 +223,7 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Asylbewerberleistungen: Betrag laut Bescheid, kein zweites Einkommen', P.solo().state().ek2Art === 'asylblg' && P.solo().state().ek2Netto === 400 && pg[pg.length - 1] === q('sf.q.betrag') && P.frage() !== q('sf.q.ekZweit'));
   check('Rente: Frage zur Zusatzrente (33 Jahre erst bei „Genauer rechnen“)', P.frage() === q('sf.q.zusatzRente') && !pg.includes(q('sf.q.grundrente33')));
   await plauf(['skip']);
+  if (P.frage() === q('sf.q.uvgWechsel')) await plauf([L['sf.a.nein']]); // Wechselmodell seit 02.12.2026 nach den Geld-Fragen zum Unterhalt
   check('Paar ohne Haken: kein Unterhalt für Kinder, keine Waisenrente, kein gezahlter Unterhalt, Werkstatt-Essen erst später; weiter mit Erspartem', P.frage() === q('sf.q.vermoegen') && !pg.includes(q('sf.q.unterhalt')) && !pg.includes(q('sf.q.waisen')) && !pg.includes(q('sf.q.wfbmEssen')), P.frage());
   const ps = P.solo().state();
   check('Paar: Werte im gemeinsamen Zustand', ps.adults === 2 && ps.kids === 1 && ps.unterhaltFehlt === true && ps.uvgPartner === 'neu' && ps.aufenthalt === 'asyl' && ps.gdb === '80' && ps.mzG === true && ps.wfbm === true && ps.emStd === 'unter3' && ps.em5 === true && ps.algZeit === true && ps.algMonate === '48' && ps.lohnVorher === 2500 && ps.bundesland === 'BY' && ps.ek1Art === 'rente' && ps.ek1Brutto === 1200 && ps.ek1Netto === 1080);

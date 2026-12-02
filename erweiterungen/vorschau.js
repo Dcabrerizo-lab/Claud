@@ -532,7 +532,8 @@
   const widEintrag = (stelle, datum) => {
     const p = STELLE_TEIL[stelle], f = p ? widFrist(p, datum) : null;
     if (!datum || (f && f.fristende < heute())) return null; // vergangene Frist nie merken
-    return { art: 'wid', stelle, basis: f && f.zugang ? { zugang: f.zugang } : { datum }, quelle: 'bescheid' };
+    // Widerspruchsbescheid: gemerkt wird die Klage (§ 87 SGG, § 74 VwGO), nicht ein Widerspruch
+    return { art: p && unterartStand[p] === 'wsb' ? 'klage' : 'wid', stelle, basis: f && f.zugang ? { zugang: f.zugang } : { datum }, quelle: 'bescheid' };
   };
   function fristText(datum, p) {
     const f = p ? widFrist(p, datum) : Fristen.widerspruch({ datum });
@@ -546,6 +547,7 @@
     if (widKnopfAlt[p] == null) widKnopfAlt[p] = b.textContent;
     b.textContent = vorbei ? tA('bp.vb.wid', 'Trotzdem Widerspruch schreiben') : widKnopfAlt[p];
     b.classList.toggle('primary', !vorbei);
+    b.hidden = unterartStand[p] === 'wsb'; // gegen einen Widerspruchsbescheid gibt es keinen Widerspruch: Knopf weg, Hinweis bp.wsb.hilfe in der Frist
   }
   const ueberpruefen = (p) => ({ bs: macheBescheidWiderspruch, ga: macheGSAWiderspruch, wg: macheWGWiderspruch, kz: macheKiZWiderspruch, pf: machePflegeWiderspruch }[p]({ ue: true }));
   // Zusatz für Widerspruch.text: Überprüfungsantrag (Knopf im Kasten) oder Widerspruch mit „hilfsweise § 44 SGB X“, wenn die Frist vorbei ist
@@ -861,7 +863,7 @@ Ergebnis: Pflegegrad 2`;
     if (r.posten.length) abweichungsKarten(box, r, 'Vergleich Wohngeld');
     box.append(h('p', { class: 'small muted', text: r.grenzen }));
   }
-  const WG_KLAGE = 'Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids.';
+  const WG_KLAGE = 'Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids.';
   function macheWGWiderspruch(opt) {
     if (erkOffen.wg) { $('wg-frist').textContent = erkWarte(); return; }
     const e = leseWG(), fehlt = fehltWG(e), r = BescheidWG.pruefe(e, Rules);
@@ -1227,6 +1229,7 @@ Ergebnis: Pflegegrad 2`;
         wsb ? h('p', { class: 'pp-wsb', text: tA('bp.wsb.t', WSB_TEXT) }) : null,
         wsb ? h('p', { text: tA('bp.mf.t', MF_TEXT) }) : h('p', { text: tA('bp.wid.bis.t', 'Bis zu diesem Tag muss der Widerspruch bei der Stelle sein, die den Bescheid geschickt hat. Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Kam der Brief nachweislich später an, endet die Frist später.') }),
         wsb ? h('p', { class: 'small', text: tA('bp.mf.frueher', MF_FRUEHER) }) : null,
+        wsb ? h('p', { class: 'pp-wsb-hilfe', text: tA('bp.wsb.hilfe', WSB_HILFE) }) : null,
         p === 'wg' && !wsb ? h('p', { class: 'small', text: tA('fri.wid.wg', WG_KLAGE) }) : null));
       if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => widEintrag(stelle, feld.value)));
       const ua = uaHinweis(p, unterartStand[p]); if (ua) aus.append(ua);
@@ -1272,6 +1275,8 @@ Ergebnis: Pflegegrad 2`;
   // Zustellung (§ 85 Abs. 3 SGG, § 3 VwZG), nicht der 4. Tag nach § 37 Abs. 2 SGB X; Landes-VwVfG siehe src/fristen.js (bekanntgabe, post: 3).
   // gesetze-im-internet.de, abgerufen 02.12.2026.
   const WSB_TEXT = 'Das ist ein Widerspruchsbescheid: Das Amt hat über einen Widerspruch entschieden. Ein neuer Widerspruch ist dagegen nicht möglich. Möglich ist nur die Klage beim Gericht. Welches Gericht zuständig ist, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Am besten schnell zu einer Beratungsstelle gehen.';
+  // Klage zu Protokoll der Geschäftsstelle: § 90 SGG, § 81 Abs. 1 VwGO (gesetze-im-internet.de, abgerufen 02.12.2026)
+  const WSB_HILFE = 'Hilfe bei der Klage gibt es bei einer Beratungsstelle oder bei der Rechtsantragstelle des Gerichts. Dort wird die Klage kostenlos aufgeschrieben. Einen Widerspruch erstellt SoLo für diesen Brief nicht.';
   const MF_TEXT = 'Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später.';
   const MF_FRUEHER = 'Vorsicht: Wurde der Brief förmlich zugestellt (zum Beispiel im gelben Umschlag), zählt der Tag der Zustellung. Dann endet die Frist früher. Auch bei manchen Behörden der Länder kann sie früher enden. Am sichersten: nicht bis zum letzten Tag warten.';
   // „Stimmt das Datum?“: Datum aus dem Brief erst bestätigen lassen, dann rechnen
