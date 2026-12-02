@@ -1580,6 +1580,16 @@
   html.schrift-gross .hilfe-knopf { width: 44px; padding: 0; }
   /* sehr schmale Bildschirme (320 px): Hilfe nur als Symbol (Name bleibt für Vorlesefunktionen), sonst bleibt neben den Werkzeugen kaum Platz für Hinweise */
   @media (max-width: 359px) { .hilfe-knopf { width: 44px; padding: 0; } .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; } }
+  /* Kopfzeile Start: Sprache, Lupe, Vorlesen und Hilfe gleich dick umrandet und bündig in einer Reihe (Rückmeldung David, 02.12.2026) */
+  .top .su-lupe-knopf, .top .hilfe-knopf, .top .solo-vl .vl-knopf { border: 2px solid var(--accent); }
+  .top { column-gap: 8px; }
+  .top .sprach-knopf + .su-lupe-knopf, .top .solo-vl, .top .hilfe-knopf { margin-inline-start: 0; }
+  @media (max-width: 719px) { .top .kopf-titel { flex: 1 1 100%; } .top .sprach-knopf { margin-inline-start: 0; flex: 1 1 0; min-width: 0; } .top .sprach-knopf select { width: 100%; max-width: none; min-width: 0; text-overflow: ellipsis; } }
+  .top .sprach-knopf { overflow: hidden; } /* Auswahlfeld darf den Rand nicht überdecken (Rand rechts sonst dünner) */
+  .top .sprach-knopf:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  @media (min-width: 720px) { .top .kopf-titel { flex: 1 1 320px; min-width: 0; } .top .sprach-knopf select { max-width: 12em; } }
+  @media (max-width: 359px) { .top .sprach-knopf > svg { display: none; } }
+  @media (max-width: 479px) { .top .hilfe-knopf { width: 44px; padding: 0; } .top .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; } }
   html.schrift-gross .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   html.schrift-gross #v-start .gruss { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
   html.schrift-gross .start-raster { margin-top: var(--sp-2); }
