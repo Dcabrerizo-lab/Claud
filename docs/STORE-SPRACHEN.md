@@ -6,7 +6,7 @@ Deutsch ist die Hauptsprache; die übrigen 12 Sprachen sind von Claude übersetz
 | Regel | Umsetzung |
 |---|---|
 | Zahl der Leistungen | 32 (`test/karten.js`), in Kurzbeschreibung und Beschreibung jeder Sprache |
-| Pflege-Sprachen | Pflege gibt es in 11 Sprachen; Paschtu und Somali sind dort noch Deutsch (`src/lang/pflege/` ohne ps/so). Jede Beschreibung sagt das. |
+| Pflege-Sprachen | Stand dieser Texte (1.10): Pflege in 11 Sprachen, Paschtu und Somali Deutsch. **Seit 02.12.2026 (Entscheidung David) hat SoLo Pflege in allen 13 Sprachen** (`src/lang/pflege/ps.json`, `so.json`); nur SoLo Pflege & Rente zeigt Pflege auf Paschtu und Somali weiter auf Deutsch. Bei der nächsten Überarbeitung den Satz „Pflege auf Paschtu und Somali noch deutsch“ aus den SoLo-Beschreibungen streichen. |
 | Vorlesen | nur mit Gerätestimme; jede Beschreibung sagt „wenn das Gerät eine Stimme für die Sprache hat“ (Paschtu, Somali und Dari haben auf vielen Geräten keine) |
 | Datenschutz | „Deine Angaben bleiben auf dem Gerät“, nicht „keine Datenübertragung“: Android-Texterkennung (ML Kit) sendet laut Google Diagnosedaten (siehe `docs/STORE.md`, Datensicherheit) |
 | Pflichtzeile Google Play | Quellen und „keine App einer Behörde“ am Ende jeder Beschreibung (answer/9514050, siehe `docs/STORE.md`) |

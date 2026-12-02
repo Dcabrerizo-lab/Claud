@@ -247,7 +247,7 @@
   .notice.info { background: var(--na-bg); color: var(--na); }
   .notices { margin-bottom: 8px; }
   /* Übersetzungshinweis nur einmal: auf der Startwahl, „Deine Angaben“ und im Ergebnis, nicht auf jeder Frage (UX-Audit A, Aufgabe 8) */
-  .app.sf-frage #transNotice { display: none; }
+  .app.sf-frage #transNotice, .app.sf-frage #ungeprueftNotice { display: none; }
   /* Hinweis als erstes Element einer Ansicht: Platz für die Lupe oben in der Ecke lassen, nichts darunter verdecken */
   .nav-kopf[hidden] + .notices > .notice { margin-inline-end: 56px; }
 
@@ -1839,6 +1839,7 @@
     <div class="notices" id="notices">
       <div class="notice" id="sampleNotice" role="note" data-t="sample"></div>
       <div class="notice info no-denetz" id="transNotice" role="note" data-t="trans" hidden></div>
+      <div class="notice info no-denetz" id="ungeprueftNotice" role="note" data-t="lang.ungeprueft" hidden></div>
       <div class="notice" id="altNotice" role="alert" hidden></div>
     </div>
 
@@ -2311,6 +2312,7 @@
         <h2 class="ans-h" data-t="set.anzeige.h"></h2>
         <div class="set-gruppe">
           <label class="langpick set-zeile"><span class="schalter-t" data-t="lang.label"></span><select id="lang"></select></label>
+          <p class="small no-denetz" id="langUngeprueft" role="note" data-t="lang.ungeprueft" hidden></p>
           <p><button type="button" class="schalter" id="bigBtn" role="switch" aria-checked="false"><span class="schalter-t" data-t="big"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p><button type="button" class="schalter" id="einfacheSpracheBtn" role="switch" aria-checked="false" aria-describedby="einfacheSpracheT"><span class="schalter-t"><span data-t="set.es.label"></span><span class="schalter-unter" id="einfacheSpracheT"></span></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p><button type="button" class="schalter" id="deNetzBtn" role="switch" aria-checked="true" aria-describedby="deNetzT"><span class="schalter-t"><span data-t="dn.set.label"></span><span class="schalter-unter" id="deNetzT"></span></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>

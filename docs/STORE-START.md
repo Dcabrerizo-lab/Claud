@@ -51,7 +51,7 @@ Für Beratungsstellen
 Der Beratungsmodus zeigt bei den Ergebnissen die Rechtsgrundlagen mit Paragrafen.
 
 Auch in Einfacher Sprache und in 13 Sprachen
-Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali. Amtsbegriffe bleiben deutsch. Der Bereich Pflege ist auf Paschtu und Somali noch deutsch.
+Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali. Amtsbegriffe bleiben deutsch.
 
 Deine Daten bleiben bei dir
 Keine Anmeldung, keine Werbung, kein Tracking. Deine Angaben werden offline auf deinem Gerät berechnet und gespeichert, auch beim Scannen von Briefen.
@@ -63,7 +63,7 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.475 Zeichen)
+(3.415 Zeichen)
 
 ## Neuigkeiten / Neu in dieser Version (max. 500, Entwurf)
 

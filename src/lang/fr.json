@@ -8,6 +8,7 @@
   "big": "Grands caractères",
   "sample": "Ceci est un exemple. Saisis tes propres valeurs.",
   "trans": "Les noms des prestations et des administrations restent en allemand, pour que tu puisses les utiliser auprès des services. Les traductions sont automatiques et peuvent contenir des erreurs.",
+  "lang.ungeprueft": "Cette traduction n’a pas encore été vérifiée par des locuteurs natifs. En cas de doute, la version allemande fait foi.",
   "h.form": "Toutes les questions",
   "lg.haus": "Foyer",
   "lg.wohnen": "Logement",

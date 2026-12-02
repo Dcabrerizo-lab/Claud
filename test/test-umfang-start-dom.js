@@ -6,7 +6,8 @@
 //  - keine sichtbaren Wege in die Bereiche auf Start, Ergebnis, Brief, Pflege, Ordner, Hilfe, Einstellungen
 //  - Adressen (#sparen, #schulden …) und alte gespeicherte Ansichten fallen auf die Startseite zurück
 //  - gespeicherte Daten der Bereiche bleiben erhalten (spätere Freischaltung); „Alle Angaben löschen“ nennt die Bereiche nicht
-//  - 10 angebotene Sprachen ohne leere Texte; Somali, Paschtu, Dari nicht in der Sprachwahl (UMFAENGE.start.sprachenAus), gespeicherte Wahl → Deutsch mit Hinweis
+//  - alle 13 Sprachen ohne leere Texte; Somali, Paschtu, Dari komplett in der Start-Version (Entscheidung David 02.12.2026) mit Hinweis
+//    „noch nicht von Muttersprachlern geprüft“; Mechanismus UMFAENGE.sprachenAus (ausblenden, gespeicherte Wahl → Deutsch mit Hinweis) bleibt geprüft
 //  - volle Fassung unverändert (Kacheln, Suche, Ordner-Zeilen)
 //  - „Mein Ordner“ zeigt nur Fristen und „Meine Anträge“ (UMFAENGE.start.ordner): Frist merken aus dem Brief landet in Fristen, „Antrag vorbereiten“
 //    in „Meine Anträge“; keine Zeilen/Suchziele zu Ergebnis, Pflege, Vorgänge; Vorgänge-Liste im Beratungsmodus und bei mehreren Vorgängen (Gegenprobe)
@@ -35,14 +36,27 @@ check('Bau: Start-Datei mit ORDNER_TEILE, volle Fassung ohne Auswahl', /var ORDN
 { let fehler = ''; try { require(path.join(ROOT, 'scripts', 'build.js')).umfang('start'); UMFAENGE.start.ordner.push('quatsch'); require(path.join(ROOT, 'scripts', 'build.js')).umfang('start'); } catch (e) { fehler = String(e.message); } UMFAENGE.start.ordner = UMFAENGE.start.ordner.filter((x) => x !== 'quatsch'); check('Bau: unbekannter Ordner-Teil bricht den Bau ab', /unbekannter Ordner-Teil quatsch/.test(fehler), fehler); }
 check('Bau: Code der Bereiche bleibt in der Start-Datei (Freischaltung per Update)', /var Haushalt = /.test(start.html) && /var Ausziehen = /.test(start.html) && /var Schulden = /.test(start.html));
 check('Bau: Pflege-App unverändert (UMFANG gilt dort nicht)', render({ variante: 'pflege', umfang: 'start' }).variante.umfang.id === 'voll');
-// Sprachen (Entscheidung nach Sprachprüfung 02.12.2026): Somali, Paschtu, Dari in der Start-Version ausgeblendet, bis Muttersprachler geprüft haben
-const SPR_AUS = ['so', 'ps', 'fa-AF'];
-check('Bau: ausgeblendete Sprachen an einer Stelle (so, ps, fa-AF), volle Fassung alle', JSON.stringify(UMFAENGE.start.sprachenAus) === JSON.stringify(SPR_AUS) && !UMFAENGE.voll.sprachenAus);
-check('Bau: Start-Datei mit SPRACHEN_AUS, volle Fassung ohne', /var SPRACHEN_AUS = \["so","ps","fa-AF"\];/.test(start.html) && /var SPRACHEN_AUS = +\[\];/.test(voll.html));
-check('Bau: Start-Datei ohne Sprachdaten so/ps/fa-AF, mit den übrigen 9', SPR_AUS.every((l) => !start.html.includes('id="solo-sprache-' + l + '"')) && LANGS.filter((l) => l !== 'de' && !SPR_AUS.includes(l)).every((l) => start.html.includes('id="solo-sprache-' + l + '"')));
-check('Bau: volle Fassung und SoLo Pflege & Rente mit allen 12 Sprachdaten', LANGS.filter((l) => l !== 'de').every((l) => voll.html.includes('id="solo-sprache-' + l + '"')) && (() => { const p = render({ variante: 'pflege', umfang: 'start' }); return LANGS.filter((l) => l !== 'de').every((l) => p.html.includes('id="solo-sprache-' + l + '"')); })());
-{ const nat = render({ umfang: 'start', native: true }); const f = Object.keys(nat.sprachDateien); check('Bau App (Start): keine Sprachdateien so/ps/fa-AF, 9 übrige', f.length === 9 && SPR_AUS.every((l) => !f.includes(l + '.js')), f); }
+// Sprachen (Entscheidung David 02.12.2026, Ausnahme): Somali, Paschtu, Dari komplett in der Start-Version, obwohl noch nicht muttersprachlich geprüft
+// (hebt die Ausblendung aus PR #225 auf). Der Mechanismus sprachenAus bleibt für später und wird mit einer vorübergehend ausgeblendeten Sprache geprüft.
+const SPR_NEU = ['so', 'ps', 'fa-AF'];
+check('Bau: keine Sprache ausgeblendet (Start und voll)', Array.isArray(UMFAENGE.start.sprachenAus) && UMFAENGE.start.sprachenAus.length === 0 && !UMFAENGE.voll.sprachenAus);
+check('Bau: Start-Datei und volle Fassung mit leerem SPRACHEN_AUS', /var SPRACHEN_AUS = \[\];/.test(start.html) && /var SPRACHEN_AUS = +\[\];/.test(voll.html));
+check('Bau: Start-Datei, volle Fassung und SoLo Pflege & Rente mit allen 12 Sprachdaten', LANGS.filter((l) => l !== 'de').every((l) => start.html.includes('id="solo-sprache-' + l + '"') && voll.html.includes('id="solo-sprache-' + l + '"')) && (() => { const p = render({ variante: 'pflege', umfang: 'start' }); return LANGS.filter((l) => l !== 'de').every((l) => p.html.includes('id="solo-sprache-' + l + '"')); })());
+for (const l of SPR_NEU) { const fehlt = Object.keys(I18N.de).filter((k) => typeof I18N[l][k] !== 'string' || (!I18N[l][k].trim() && I18N.de[k].trim())); check('Texte ' + l + ' (Start): kein Schlüssel fehlt oder ist leer, auch Pflege (pfl.*)', fehlt.length === 0 && Object.keys(I18N.de).filter((k) => k.startsWith('pfl.')).length > 400, fehlt.slice(0, 8)); }
+{ // Dari: ein Wort für „Bescheid“ (Amt): تصمیم رسمی; kein فیصله/حکم für Bescheide des Amts, kein Iran-Persisch دادگاه/فیش حقوقی (Entwurf 02.12.2026)
+  const amt = Object.keys(I18N.de).filter((k) => /[Bb]escheid/.test(I18N.de[k]) && !/Mahnbescheid|Vollstreckungsbescheid|Mahn- und/.test(I18N.de[k]));
+  const fs1 = amt.filter((k) => /فیصله(?! محکمه)/.test(I18N['fa-AF'][k])) // „فیصله محکمه“ = Beschluss des Gerichts, erlaubt;
+  const iran = Object.keys(I18N['fa-AF']).filter((k) => /دادگاه|فیش حقوق/.test(I18N['fa-AF'][k]));
+  check('[dari-begriffe] fa-AF: Bescheid des Amts nicht als فیصله, kein دادگاه/فیش حقوقی', fs1.length === 0 && iran.length === 0 && amt.filter((k) => /تصمیم رسمی/.test(I18N['fa-AF'][k])).length > 30, fs1.concat(iran).slice(0, 8));
+}
+{ const nat = render({ umfang: 'start', native: true }); const f = Object.keys(nat.sprachDateien); check('Bau App (Start): alle 12 Sprachdateien, auch so/ps/fa-AF', f.length === 12 && SPR_NEU.every((l) => f.includes(l + '.js')), f); }
 { let fehler = ''; UMFAENGE.start.sprachenAus.push('xx'); try { require(path.join(ROOT, 'scripts', 'build.js')).umfang('start'); } catch (e) { fehler = String(e.message); } UMFAENGE.start.sprachenAus = UMFAENGE.start.sprachenAus.filter((x) => x !== 'xx'); check('Bau: unbekannte Sprache in sprachenAus bricht den Bau ab', /unbekannte oder unzulässige Sprache xx/.test(fehler), fehler); }
+// Mechanismus (für später): Somali vorübergehend ausgeblendet → keine Sprachdaten, Sprachwahl ohne Somali; danach wieder leer
+UMFAENGE.start.sprachenAus.push('so');
+const startOhneSo = render({ umfang: 'start' });
+UMFAENGE.start.sprachenAus = [];
+check('Mechanismus sprachenAus: Start-Datei mit SPRACHEN_AUS ["so"], ohne Somali-Daten, mit den übrigen 11', /var SPRACHEN_AUS = \["so"\];/.test(startOhneSo.html) && !startOhneSo.html.includes('id="solo-sprache-so"') && LANGS.filter((l) => l !== 'de' && l !== 'so').every((l) => startOhneSo.html.includes('id="solo-sprache-' + l + '"')));
+check('Mechanismus sprachenAus: Liste danach wieder leer', UMFAENGE.start.sprachenAus.length === 0);
 const distStart = path.join(ROOT, 'dist', 'solo-start.html');
 if (fs.existsSync(distStart)) check('dist/solo-start.html ist die Start-Fassung', /var UMFANG = "start";/.test(fs.readFileSync(distStart, 'utf8')));
 // Texte der Start-Fassung: alle 13 Sprachen gefüllt, ohne Schulden/Pfändung
@@ -346,50 +360,64 @@ const DATEN = {
     g.zu();
   }
 
-  // Sprachwahl: so, ps, fa-AF fehlen in der Start-Version (Startseite und Einstellungen), volle Fassung bietet alle 13
+  // Sprachwahl: alle 13 Sprachen in der Start-Version (Startseite und Einstellungen); so/ps/fa-AF mit Hinweis „noch nicht von Muttersprachlern geprüft“
   {
     const sp = app(start.html, {});
     await warte(30);
     const opt = (id) => [...sp.d.querySelectorAll('#' + id + ' option')].map((o) => o.value);
-    check('Sprachwahl Einstellungen (Start): 10 Sprachen ohne so/ps/fa-AF', opt('lang').length === 10 && SPR_AUS.every((l) => !opt('lang').includes(l)), opt('lang'));
-    check('Sprachwahl Startseite (Start): ohne so/ps/fa-AF, mit Einfacher Sprache', SPR_AUS.every((l) => !opt('langTop').includes(l)) && opt('langTop').includes('de-einfach') && opt('langTop').includes('fa'), opt('langTop'));
-    sp.w.__solo.lang('so'); await warte(10);
-    check('Sprachwahl (Start): Somali lässt sich nicht einstellen', sp.d.documentElement.getAttribute('lang') === 'de');
-    check('Sprachwahl (Start): keine Hinweis-Meldung ohne gespeicherte Sprache', !sp.$('sprachFehler'));
+    check('Sprachwahl Einstellungen (Start): alle 13 Sprachen, auch so/ps/fa-AF', opt('lang').length === 13 && SPR_NEU.every((l) => opt('lang').includes(l)), opt('lang'));
+    check('Sprachwahl Startseite (Start): mit so/ps/fa-AF und Einfacher Sprache', SPR_NEU.every((l) => opt('langTop').includes(l)) && opt('langTop').includes('de-einfach') && opt('langTop').includes('fa'), opt('langTop'));
+    check('Hinweis ungeprüft: auf Deutsch versteckt', sp.$('langUngeprueft').hidden && sp.$('ungeprueftNotice').hidden);
+    for (const l of SPR_NEU) {
+      sp.w.__solo.lang(l); await warte(15);
+      const h = sp.$('langUngeprueft'), h2 = sp.$('ungeprueftNotice');
+      check('Sprachwahl (Start): ' + l + ' lässt sich einstellen', sp.d.documentElement.getAttribute('lang') === l, sp.d.documentElement.getAttribute('lang'));
+      check('Hinweis ungeprüft (' + l + '): unter der Sprachwahl in den Einstellungen und über den Ergebnissen, in der Sprache', !h.hidden && !h2.hidden && h.textContent === I18N[l]['lang.ungeprueft'] && h2.textContent === I18N[l]['lang.ungeprueft'] && h.textContent.length > 30 && h.textContent !== I18N.de['lang.ungeprueft'], h.textContent);
+      check('Pflege (' + l + '): übersetzt, kein Hinweis „nur auf Deutsch“', I18N[l]['pfl.pu.h'] && I18N[l]['pfl.pu.h'] !== I18N.de['pfl.pu.h'] && I18N[l]['pfl.text.1.1.0'] !== I18N.de['pfl.text.1.1.0']);
+    }
+    for (const l of ['en', 'fa', 'de']) { sp.w.__solo.lang(l); await warte(15); check('Hinweis ungeprüft (' + l + '): versteckt', sp.$('langUngeprueft').hidden && sp.$('ungeprueftNotice').hidden); }
+    check('Sprachwahl (Start): keine Hinweis-Meldung „Sprache nicht in dieser Version“', !sp.$('sprachFehler'));
     check('Sprachwahl (Start): keine Skriptfehler', sp.errors.length === 0, sp.errors);
     sp.zu();
     const vo = app(voll.html, {});
     await warte(30);
     const ov = [...vo.d.querySelectorAll('#lang option')].map((o) => o.value);
-    check('Sprachwahl (voll): alle 13 Sprachen', ov.length === 13 && SPR_AUS.every((l) => ov.includes(l)), ov);
+    check('Sprachwahl (voll): alle 13 Sprachen', ov.length === 13 && SPR_NEU.every((l) => ov.includes(l)), ov);
     vo.zu();
   }
-  // gespeicherte Sprache so/ps/fa-AF (z. B. aus einer früheren Fassung): Start auf Deutsch mit Hinweis, danach Deutsch gespeichert
-  for (const l of SPR_AUS) {
+  // gespeicherte Sprache so/ps/fa-AF (z. B. aus PR #225): bleibt erhalten, kein Rückfall-Hinweis
+  for (const l of SPR_NEU) {
     const st = { 'lotse-lang': l };
     const g = app(start.html, st);
-    await warte(30);
-    const h = g.$('sprachFehler');
-    check('Gespeicherte Sprache ' + l + ' (Start): App zeigt Deutsch', g.d.documentElement.getAttribute('lang') === 'de' && g.$('goLeistungen').textContent.includes('Hilfen'), g.d.documentElement.getAttribute('lang'));
-    check('Gespeicherte Sprache ' + l + ' (Start): Hinweis sichtbar', !!h && sichtbar(h) && h.getAttribute('data-sprache-aus') === l && /gibt es in dieser Version noch nicht/.test(h.textContent) && /Deutsch/.test(h.textContent), h && h.textContent);
-    check('Gespeicherte Sprache ' + l + ' (Start): danach Deutsch gespeichert', st['lotse-lang'] === 'de', st['lotse-lang']);
-    g.w.__solo.lang('en'); await warte(15);
-    check('Gespeicherte Sprache ' + l + ' (Start): Hinweis verschwindet beim Sprachwechsel', !g.$('sprachFehler'));
+    await warte(40);
+    check('Gespeicherte Sprache ' + l + ' (Start): bleibt, kein Rückfall-Hinweis', st['lotse-lang'] === l && !(g.$('sprachFehler') && g.$('sprachFehler').getAttribute('data-sprache-aus')), st['lotse-lang']);
     check('Gespeicherte Sprache ' + l + ' (Start): keine Skriptfehler', g.errors.length === 0, g.errors);
     g.zu();
   }
-  { // Gegenprobe volle Fassung: gespeichertes Somali bleibt Somali, kein Hinweis
+  // Mechanismus (für später): mit ausgeblendetem Somali fällt eine gespeicherte Wahl einmal mit Hinweis auf Deutsch zurück
+  {
     const st = { 'lotse-lang': 'so' };
-    const g = app(voll.html, st);
-    await warte(40);
-    check('Voll: gespeicherte Sprache Somali bleibt, kein Hinweis', st['lotse-lang'] === 'so' && !(g.$('sprachFehler') && g.$('sprachFehler').getAttribute('data-sprache-aus')), st['lotse-lang']);
+    const g = app(startOhneSo.html, st);
+    await warte(30);
+    const h = g.$('sprachFehler');
+    check('Mechanismus: gespeichertes Somali bei ausgeblendetem Somali → Deutsch mit Hinweis, danach Deutsch gespeichert', g.d.documentElement.getAttribute('lang') === 'de' && !!h && sichtbar(h) && h.getAttribute('data-sprache-aus') === 'so' && /gibt es in dieser Version noch nicht/.test(h.textContent) && st['lotse-lang'] === 'de', h && h.textContent);
+    check('Mechanismus: Sprachwahl ohne Somali', ![...g.d.querySelectorAll('#lang option')].some((o) => o.value === 'so'));
+    g.w.__solo.lang('en'); await warte(15);
+    check('Mechanismus: Hinweis verschwindet beim Sprachwechsel', !g.$('sprachFehler'));
+    check('Mechanismus: keine Skriptfehler', g.errors.length === 0, g.errors);
     g.zu();
   }
+  { // SoLo Pflege & Rente unverändert: Pflege in Somali/Paschtu weiter Deutsch, kein Hinweis „ungeprüft“
+    const p = render({ variante: 'pflege' });
+    const IP = new Function(p.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N;')();
+    check('SoLo Pflege & Rente: Pflege-Texte in so/ps fehlen weiter (Deutsch mit Hinweis), Dari vorhanden', ['so', 'ps'].every((l) => !('pfl.text.1.1.0' in IP[l]) && !('pfl.pu.h' in IP[l])) && 'pfl.text.1.1.0' in IP['fa-AF']);
+    check('SoLo Pflege & Rente: Hinweis „ungeprüft“ abgeschaltet', /var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' \? \[\]/.test(p.html) && /var VARIANTE = "pflege";/.test(p.html));
+  }
 
-  // angebotene Sprachen (10): keine leeren Texte auf Start, Ordner, Einstellungen, Hilfe
+  // alle 13 Sprachen: keine leeren Texte auf Start, Ordner, Einstellungen, Hilfe
   const e = app(start.html, {});
   await warte(30);
-  for (const l of LANGS.filter((x) => !SPR_AUS.includes(x))) {
+  for (const l of LANGS) {
     e.w.__solo.lang(l); await warte(15);
     const leer = [...e.d.querySelectorAll('[data-t]')].filter((x) => sichtbar(x) && x.closest('#v-start, #appnav, #hilfeFenster, #v-ordner, #v-einst') && !x.textContent.trim() && !x.querySelector('input, select')).map((x) => x.getAttribute('data-t'));
     check('Sprache ' + l + ': keine leeren Texte (Start, Leiste, Hilfe, Ordner, Einstellungen)', leer.length === 0, leer);

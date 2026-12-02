@@ -283,13 +283,13 @@ check('Jedes Ergebnis hat Namen und Schritte', ev({}).results.every((r) => r.nam
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
 check('Dreizehn Sprachen vorhanden', LANGS.every((l) => I18N[l]) && Object.keys(I18N).length === 13);
 const deKeys = Object.keys(I18N.de);
-// Gewollt fehlend (Fallback Deutsch, Hinweis „nur auf Deutsch“): Pflege-Texte in Somali und Paschtu – Entscheidung David 21.11.2026,
-// erst nach Prüfung durch Muttersprachler (Entwürfe in docs/entwuerfe/sprachen/pflege-wartet/)
+// Keine gewollt fehlenden Schlüssel mehr in SoLo: Pflege in Somali und Paschtu übersetzt (Entscheidung David 02.12.2026, hebt die Entscheidung
+// vom 21.11.2026 „Pflege bleibt Deutsch bis Muttersprachler“ für SoLo auf). SoLo Pflege & Rente: test/test-umfang-start-dom.js, test/test-sprachen-zahlen.js.
 const PFLEGE_KEYS = Object.keys(require('../src/lang/pflege/de.json'));
-const FALLBACK_DE = { so: PFLEGE_KEYS, ps: PFLEGE_KEYS };
+const FALLBACK_DE = {};
 LANGS.forEach((l) => {
   const ks = Object.keys(I18N[l]);
-  if (FALLBACK_DE[l]) check(l + ': Pflege-Texte fehlen ganz (Fallback Deutsch), keine halbe Übersetzung', FALLBACK_DE[l].every((k) => !(k in I18N[l])), FALLBACK_DE[l].filter((k) => k in I18N[l]).slice(0, 5).join(','));
+  if (l !== 'de') check(l + ': alle ' + PFLEGE_KEYS.length + ' Pflege-Texte vorhanden und übersetzt (nicht deutsch)', PFLEGE_KEYS.every((k) => k in I18N[l]) && PFLEGE_KEYS.filter((k) => I18N[l][k] === I18N.de[k] && /[a-zäöüß]{4} [a-zäöüß]{4}/.test(I18N.de[k])).length === 0, PFLEGE_KEYS.filter((k) => !(k in I18N[l]) || I18N[l][k] === I18N.de[k]).slice(0, 5).join(','));
   const missing = deKeys.filter((k) => !(k in I18N[l]) && !(FALLBACK_DE[l] || []).includes(k));
   const extra = ks.filter((k) => !(k in I18N.de));
   check(l + ': alle ' + deKeys.length + ' Schlüssel vorhanden, keine überzähligen', missing.length === 0 && extra.length === 0, 'fehlt: ' + missing.join(',') + ' extra: ' + extra.join(','));
