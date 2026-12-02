@@ -78,9 +78,9 @@ const f10 = { bundesland: 'BY', blind: 'blind', pflegegrad: '4', emStd: 'unter3'
 ck('F10 Blindengeld 809, Pflegegeld-Anrechnung (Blindengeld wird weitergezahlt)', P(f10, 'blindengeld', 'betrag') === '809 €' && res(f10).m.blindengeld.tx[1][0] === 'blindengeld.pflege');
 ck('F10 Pflegegeld 800', P(f10, 'pflege', 'geld') === '800 €');
 // F10 hat 300 € „ohne Arbeit“ (ältere Angabe = Rente). Seit 02.12.2026 gilt eine angegebene Rente bei Erwerbsminderung als wahrscheinlich schon laufende
-// EM-Rente (Verkaufsreife-Prüfung, Inhalt Fall 12): „schon vorhanden“ mit Hinweis; als neuer Anspruch nur ohne Rente (hier: Werkstattlohn statt Rente)
+// EM-Rente (Verkaufsreife-Prüfung, Inhalt Fall 12): höchstens „möglich“ mit Hinweis vorn (Art der Rente unbekannt); als neuer Anspruch nur ohne Rente (hier: Werkstattlohn statt Rente)
 ck('F10 EM-Rente ja (voll)', L({ ...f10, nichtArbeit: false, art1: 'lohn' }, 'emrente') === 'ja' && K({ ...f10, nichtArbeit: false, art1: 'lohn' }, 'emrente')[0] === 'emrente.voll');
-ck('[em-laeuft] F10 mit Rente als Einkommen: EM-Rente „schon vorhanden“ mit Hinweis auf andere Renten, nicht „wahrscheinlich“', L(f10, 'emrente') === 'na' && K(f10, 'emrente')[0] === 'emrente.laeuft'
+ck('[em-laeuft] F10 mit Rente als Einkommen: EM-Rente höchstens „möglich“ mit Hinweis auf andere Renten vorn, nicht „wahrscheinlich“', L(f10, 'emrente') === 'vielleicht' && K(f10, 'emrente')[0] === 'emrente.laeuft'
   && L({ ...f10, adults: 2, art2: 'ohne' }, 'emrente') === 'vielleicht' && K({ ...f10, adults: 2, art2: 'ohne' }, 'emrente')[0] === 'emrente.laeuft');
 ck('F10 GSA ja, kein Jobcenter', L(f10, 'gsa') === 'ja' && L(f10, 'ggeld') === 'nein');
 // 11 Kind 8, GdB 60, Pflegegrad 2
@@ -136,11 +136,12 @@ ck('[alg-dauer] ALG I: 60 Jahre (Einzelperson), 48 Monate → 24 Monate, mit Kin
 ck('[alg-dauer] ALG I: Paar, älteste Person 60 → keine Dauer zugesagt, nur Mindestdauer', L(a1, 'alg1') === 'ja' && !T(a1, 'alg1', 'alg1.dauer') && res(a1).m.alg1.tx.some((a) => a[0] === 'alg1.dauerMin'));
 // Leistungsentgelt (§ 153 SGB III) = Brutto − 20 % − Lohnsteuer − Soli; Steuerklasse unbekannt (§ 153 Abs. 2): oben Steuerklasse III: 4.000 − 800 − 207,66 € =
 // 2.992,34 € × 67 % = 2.004,87 -> aufgerundet 2.010 €; unten Steuerklasse V (seit 02.12.2026, vorher 60 % vom Brutto = 1.610 €) -> abgerundet 1.500 €
-ck('ALG I: Schätzung 4.000 € mit Kind (67 %): 1.500 € (Steuerklasse V) bis 2.010 € (Steuerklasse III)', T(a1, 'alg1', 'schaetz.spanne').a === E(1500) && T(a1, 'alg1', 'schaetz.spanne').b === E(2010), JSON.stringify(T(a1, 'alg1', 'schaetz.spanne')));
+// Prüfung 02.12.2026 (Fable): mit Tagesentgelt (Monatslohn x 12 / 365, § 151 SGB III) x 30 Tage (§ 154 SGB III): Steuerklasse V 1.487,10 € -> 1.480 €, Steuerklasse III 1.982,70 € -> 1.990 €
+ck('ALG I: Schätzung 4.000 € mit Kind (67 %): 1.480 € (Steuerklasse V) bis 1.990 € (Steuerklasse III)', T(a1, 'alg1', 'schaetz.spanne').a === E(1480) && T(a1, 'alg1', 'schaetz.spanne').b === E(1990), JSON.stringify(T(a1, 'alg1', 'schaetz.spanne')));
 ck('ALG I: 57 Jahre mit 48 Monaten → 18 Monate (ab 55 und 36 Monaten)', T({ ...a1, adults: 1, gebJahr: 1969 }, 'alg1', 'alg1.dauer').m === 18);
 ck('ALG I: 30 Jahre, 20 Monate → 10 Monate, ohne Kind 60 %', T({ ...a1, adults: 1, kids: 0, gebJahr: 1996, algMonate: 20 }, 'alg1', 'alg1.dauer').m === 10 && T({ ...a1, adults: 1, kids: 0, gebJahr: 1996, algMonate: 20 }, 'alg1', 'alg1.ja').p === 60);
 // Steuerklasse III bei 8.450 €: Leistungsentgelt 5.463,84 € × 67 % = 3.660,77 -> 3.670 € (bis 02.12.2026: 72 % vom Brutto, 4.080 €, zu hoch)
-ck('ALG I: über der Beitragsbemessungsgrenze gedeckelt (8.450 €)', T({ ...a1, lohnVorher: 12000 }, 'alg1', 'schaetz.spanne').b === E(3670) && JSON.stringify(T({ ...a1, lohnVorher: 12000 }, 'alg1', 'schaetz.spanne')) === JSON.stringify(T({ ...a1, lohnVorher: 8450 }, 'alg1', 'schaetz.spanne')));
+ck('ALG I: über der Beitragsbemessungsgrenze gedeckelt (8.450 €)', T({ ...a1, lohnVorher: 12000 }, 'alg1', 'schaetz.spanne').b === E(3630) /* Tagesentgelt x 30: 3.621,30 € */ && JSON.stringify(T({ ...a1, lohnVorher: 12000 }, 'alg1', 'schaetz.spanne')) === JSON.stringify(T({ ...a1, lohnVorher: 8450 }, 'alg1', 'schaetz.spanne')));
 ck('ALG I: ohne 12 Monate Versicherung nur möglich', L({ ...a1, algZeit: false }, 'alg1') === 'vielleicht');
 ck('ALG I: im Rentenalter nicht (Einzelperson)', L({ ...a1, adults: 1, gebJahr: 1955 }, 'alg1') === 'nein');
 ck('ALG I: Paar, älteste Person im Rentenalter → nur möglich (jüngere kann arbeitslos sein)', L({ ...a1, gebJahr: 1955 }, 'alg1') === 'vielleicht');
@@ -580,7 +581,7 @@ ck('[zust-land] Jede Ersatzangabe hat einen allgemeinen Eintrag, nur gültige L�
 // Arbeitslosengeld I
 const algT = { arbeitSit: 'arbeitslos', algZeit: true, algMonate: 24, gebJahr: 1980, heute: 2026.8, lohnVorher: 3000 };
 ck('[alg-anwart] Ohne 12 Monate Versicherung nur möglich; Minijob zählt nicht', L({ ...algT, algZeit: false }, 'alg1') === 'vielleicht' && K({ ...algT, lohnVorher: 500 }, 'alg1')[0] === 'alg1.minijob');
-ck('[alg-satz] 60 %, mit Kind 67 %; über der Beitragsbemessungsgrenze gedeckelt (Steuerklasse V bei 8.450 €: 2.450 €)', T(algT, 'alg1', 'alg1.ja').p === 60 && T({ ...algT, kids: 1 }, 'alg1', 'alg1.ja').p === 67 && T({ ...algT, lohnVorher: 12000 }, 'alg1', 'schaetz.spanne').a === E(2450)); // unten Steuerklasse V: 4.083,56 € × 60 % = 2.450 € (bis 02.12.2026: 8.450 × 60 % × 60 % = 3.040 €)
+ck('[alg-satz] 60 %, mit Kind 67 %; über der Beitragsbemessungsgrenze gedeckelt (Steuerklasse V bei 8.450 €: 2.424,30 € -> 2.420 €)', T(algT, 'alg1', 'alg1.ja').p === 60 && T({ ...algT, kids: 1 }, 'alg1', 'alg1.ja').p === 67 && T({ ...algT, lohnVorher: 12000 }, 'alg1', 'schaetz.spanne').a === E(2420)); // unten Steuerklasse V: 4.083,56 € × 60 % = 2.450 € (bis 02.12.2026: 8.450 × 60 % × 60 % = 3.040 €)
 ck('[alg-sperr] Hinweis Sperrzeit 12 Wochen', T(algT, 'alg1', 'alg1.sperrzeit').wochen === 12);
 ck('[alg-neben] Hinweis Nebeneinkommen 165 € frei', T(algT, 'alg1', 'alg1.neben').frei === E(165));
 ck('[alg-nahtlos] Krankengeld läuft aus: Nahtlosigkeit', K({ arbeitSit: 'krank', krankWochen: 'ende' }, 'alg1')[0] === 'alg1.nahtlos');
@@ -692,9 +693,9 @@ ck('[uz-sgb2] Ohne gezahlten Unterhalt keine Unterhalts-Hinweise', !K(uzA, 'ggel
 const Z = (o) => R.evaluate({ ...base, ...o });
 const ZR = (o, id) => Z(o).results.find((x) => x.id === id);
 const zAlg = { art1: 'ohne', miete: 600, mietstufe: 3, vermoegen: 1000, arbeitSit: 'arbeitslos', algZeit: true, lohnVorher: 3000, gebJahr: 1985 };
-// Arbeitslosengeld: 3.000 € brutto, Leistungsentgelt Steuerklasse V (1.767,67 €) bis III (2.361,67 €), 60 % davon: 1.060 bis 1.420 €, Mitte 1.240 € gegen Bedarf 1.163 €
+// Arbeitslosengeld: 3.000 € brutto, Leistungsentgelt Steuerklasse V (1.767,67 €) bis III (2.361,67 €), 60 % davon: 1.060 bis 1.420 €; mit Tagesentgelt x 30 (Prüfung 02.12.2026): 1.040 bis 1.410 €, Mitte 1.230 € (gerundet) gegen Bedarf 1.163 €
 ck('[zuk-einkommen] Arbeitslos ohne Einkommen: Grundsicherungsgeld jetzt wahrscheinlich, mit 1.250 € Arbeitslosengeld nur noch knapp -> „möglich“ mit Hinweis',
-  L({ ...zAlg, arbeitSit: '' }, 'ggeld') === 'ja' && L(zAlg, 'ggeld') === 'vielleicht' && ZR(zAlg, 'ggeld').tx.some((t) => t[0] === 'zuk.alg' && t[1].a === E(1240)) && K(zAlg, 'ggeld').includes('bedarfJa') && K(zAlg, 'ggeld').includes('zuk.vielleicht'));
+  L({ ...zAlg, arbeitSit: '' }, 'ggeld') === 'ja' && L(zAlg, 'ggeld') === 'vielleicht' && ZR(zAlg, 'ggeld').tx.some((t) => t[0] === 'zuk.alg' && t[1].a === E(1230)) && K(zAlg, 'ggeld').includes('bedarfJa') && K(zAlg, 'ggeld').includes('zuk.vielleicht'));
 ck('[zuk-einkommen] Hinweis „Arbeitslosengeld zuerst beantragen“ auf der Ergebnisseite, vor dem Stichtag-Hinweis', Z(zAlg).zusammen.map((a) => a[0]).join() === 'z.ggVsWg,z.zuk.alg,z.grenzen,z.verfahren,z.stichtag');
 ck('[zuk-einkommen] Wohngeld: ohne Einkommen nur „möglich“ (Mindesteinkommen), mit Arbeitslosengeld danach wahrscheinlich, Betrag dazu', K(zAlg, 'wohngeld').includes('zuk.ja') && K(zAlg, 'wohngeld').includes('zuk.betragEins'));
 ck('[zuk-einkommen] Ohne Kinder kein Kinderzuschlag, auch kein Hinweis', L(zAlg, 'kiz') === 'nein' && !K(zAlg, 'kiz').some((k) => /^zuk\./.test(k)));

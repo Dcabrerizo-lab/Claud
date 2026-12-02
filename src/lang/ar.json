@@ -1604,7 +1604,7 @@
   "t.kiz.vorgezogen": "من يتقاضى معاش الشيخوخة (Altersrente) أو بلغ Regelaltersgrenze لا يحصل على Kinderzuschlag، إلا إذا كان أحد الأطفال يبلغ 15 عامًا أو أكثر. ينطبق هذا أيضًا على معاش الشيخوخة قبل Regelaltersgrenze، ولكن ليس على معاش الأرملة أو الأيتام أو معاش العجز الجزئي عن العمل.",
   "t.kiz.rentnerPaar": "يُدفع Kinderzuschlag فقط إذا كان في الأسرة شخص قادر على العمل. إذا كان الاثنان يتقاضيان معاش الشيخوخة (Altersrente) أو كانا عاجزين كليًا عن العمل، فهو ممكن فقط إذا كان أحد الأطفال يبلغ 15 عامًا أو أكثر.",
   "t.ggeld.vorgezogen": "من يتقاضى معاش الشيخوخة (Altersrente)، حتى قبل Regelaltersgrenze، لا يحصل على Grundsicherungsgeld (§ 7 Abs. 4 SGB II). يكون المختص عندها Sozialamt (Hilfe zum Lebensunterhalt). لا ينطبق هذا على معاش الأرملة أو الأيتام أو معاش العجز الجزئي عن العمل.",
-  "t.ggeld.rentnerPaar": "كلاهما يتقاضى معاشاً، وأحدهما بلغ سن التقاعد القانوني (Regelaltersgrenze). من يتقاضى معاش الشيخوخة (Altersrente) لا يحصل على Grundsicherungsgeld (§ 7 Abs. 4 SGB II). المختص هو Sozialamt: انظر „Grundsicherung im Alter“. إذا كان أحد المعاشين معاش أرملة أو معاش العجز الجزئي عن العمل، فقد يكون Jobcenter مختصاً بهذا الشخص.",
+  "t.ggeld.rentnerPaar": "كلاهما يتقاضى معاشاً، وأحدهما بلغ سن التقاعد القانوني (Regelaltersgrenze). من يتقاضى معاش الشيخوخة (Altersrente) لا يحصل على Grundsicherungsgeld (§ 7 Abs. 4 SGB II). المختص هو Sozialamt: انظر „Grundsicherung im Alter“. إذا كان أحد المعاشين معاش أرملة أو معاش العجز الجزئي عن العمل، فقد يكون Jobcenter مختصاً بهذا الشخص. يسري ذلك فقط ما دام هذا الشخص لم يبلغ بعد سن التقاعد القانوني (Regelaltersgrenze).",
   "wgmax.p1": "1 شخص",
   "wgmax.pn": "{n} أشخاص",
   "wgmax.zeile": "في Wohngeld يُحتسب من الإيجار بدون تدفئة {betrag} كحد أقصى (Mietenstufe {stufe}، {personen}).",

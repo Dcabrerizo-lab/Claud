@@ -371,7 +371,7 @@ Neue Karte seit 25.11.2026 (Auftrag David). Matrix: docs/rechtsmatrix/grusi.md, 
 | Regel | Status | Test |
 |---|---|---|
 | Verkaufsreife 02.12.2026: Altersrente für schwerbehinderte Menschen nicht, wenn nur ein Kind unter 18 die Behinderung hat (§ 37 SGB VI) | ✓ | `srente-kind` |
-| Verkaufsreife 02.12.2026: Erwerbsminderung und Rente als Einkommen: EM-Rente „schon vorhanden“ (allein) bzw. „möglich“ (Paar) mit Hinweis auf andere Renten, kein neuer Anspruch | ✓ | `em-laeuft` |
+| Verkaufsreife 02.12.2026: Erwerbsminderung und Rente als Einkommen: EM-Rente höchstens „möglich“ (allein und Paar) mit Hinweis auf andere Renten vorn, nicht „wahrscheinlich“ und nicht „schon vorhanden“ (Art der Rente unbekannt) | ✓ | `em-laeuft` |
 | Altersrente für schwerbehinderte Menschen, Jahrgänge 1960, 1963, 1964 wie DRV Knappschaft-Bahn-See 20.04.2026 (Abgleich 2, Abruf 21.11.2026) | ✓ | `mb2-srente` |
 | Erwerbsminderungsrente: unter 3 Stunden voll, 3 bis unter 6 Stunden teilweise; Wartezeit 5 Jahre (§ 43) | ✓ | `rente-em` |
 | Paar, älteste Person über der Regelaltersgrenze: Erwerbsminderungsrente, Arbeitslosengeld und Altersrente für schwerbehinderte Menschen nicht „nein“, sondern höchstens „möglich“, weil die jüngere Person die Grenze noch nicht erreicht haben kann; Hinweis auf die Regelaltersgrenze immer dabei, nach der Voraussetzung. Ebenso Budget für Arbeit bei Werkstatt (§ 43 Abs. 1, 2, §§ 35, 235, 37, 236a SGB VI; § 136 Abs. 2 SGB III; § 58 Abs. 1 Satz 3, § 61 SGB IX; Abruf 24.11.2026, unabhängig geprüft 24.11.2026) | ✓ | `alter-paar` |
@@ -417,13 +417,13 @@ Neue Karte seit 25.11.2026 (Auftrag David). Matrix: docs/rechtsmatrix/grusi.md, 
 
 | Regel | Status | Test |
 |---|---|---|
-| Höhe: Spanne von Leistungsentgelt Steuerklasse V (untere Grenze, seit 02.12.2026; vorher 60 % vom Brutto) bis Steuerklasse III (obere Grenze), Steuerklasse zu Jahresbeginn unbekannt (§ 153 Abs. 2 SGB III, Abruf 02.12.2026); Leistungsentgelt Steuerklasse III = Brutto − 20 % Sozialversicherungspauschale − Lohnsteuer/Soli (§ 153 Abs. 1 SGB III); amtliches Beispiel Merkblatt 1 Abschnitt 4 (2.400 €, Steuerklasse III, Kind: 1.286,40 €) liegt in der Spanne; Dauer 8 / 24 Monate wie Merkblatt, Befund 13 (Abgleich 2, Abruf 21.11.2026) | ✓ | `mb2-alg` |
+| Höhe: Spanne von Leistungsentgelt Steuerklasse V (untere Grenze, seit 02.12.2026; vorher 60 % vom Brutto) bis Steuerklasse III (obere Grenze), Steuerklasse zu Jahresbeginn unbekannt (§ 153 Abs. 2 SGB III, Abruf 02.12.2026); Leistungsentgelt Steuerklasse III = Brutto − 20 % Sozialversicherungspauschale − Lohnsteuer/Soli (§ 153 Abs. 1 SGB III); Brutto = Tagesentgelt (Monatslohn × 12 / 365, § 151 SGB III) × 30 Tage (§ 154 SGB III), seit der Prüfung vom 02.12.2026; amtliches Beispiel Merkblatt 1 Abschnitt 4 (Bemessungsentgelt 80 € am Tag = 2.433,33 € Monatslohn, Steuerklasse III, Kind: 1.286,40 €) liegt in der Spanne; Dauer 8 / 24 Monate wie Merkblatt, Befund 13 (Abgleich 2, Abruf 21.11.2026) | ✓ | `mb2-alg` |
 | Asylverfahren oder Duldung: verfügbar nur, wer arbeiten „kann und darf“ (§ 138 Abs. 5 Nr. 1 SGB III), also mit Arbeitserlaubnis: höchstens „möglich“ (Abruf 20.11.2026) | ◐ | `alg-asyl` |
 | Selbstständige nur mit freiwilliger Arbeitslosenversicherung (§ 28a) | ◐ | `selbst` |
 | Anwartschaft 12 Monate in 30 Monaten (§§ 142, 143); Minijob zählt nicht (§ 27 Abs. 2) | ✓ | `alg-anwart` |
 | 60 %, mit Kind 67 % des pauschalierten Nettos (§ 149), Beitragsbemessungsgrenze (§ 341) | ✓ | `alg-satz` |
 | Anspruchsdauer nach Versicherungszeit und Alter (§ 147) | ✓ | `alg-dauer` |
-| Verkaufsreife-Prüfung 02.12.2026: 4.500 € brutto in Steuerklasse V etwa 1.480 € (vorher untere Grenze 1.620 €), 3.000 € 1.060 €, über der Beitragsbemessungsgrenze 2.450 bis 3.280 € (§§ 149, 151, 153 SGB III, Abruf 02.12.2026) | ✓ | `alg-stkl` |
+| Verkaufsreife-Prüfung 02.12.2026: 4.500 € brutto in Steuerklasse V 1.468,50 € -> untere Grenze 1.460 € (vorher 1.620 €), 3.000 € 1.040 €, über der Beitragsbemessungsgrenze 2.420 bis 3.250 €; gerechnet mit dem Tagesentgelt (Monatslohn × 12 / 365) × 30 Tage (§§ 149, 151, 153, 154 SGB III, § 39b Abs. 2 EStG, Fachliche Weisungen der BA zu § 151 Stand 02/2026, Abruf 02.12.2026) | ✓ | `alg-stkl` |
 | Sperrzeit bei eigener Kündigung oder Aufhebungsvertrag, 12 Wochen (§ 159) | ◐ | `alg-sperr` |
 | Nebeneinkommen: unter 15 Stunden, 165 € frei (§ 155) | ◐ | `alg-neben` |
 | Nahtlosigkeit nach dem Krankengeld (§ 145) | ◐ | `alg-nahtlos` |
