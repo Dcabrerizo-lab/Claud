@@ -8,6 +8,7 @@
   "big": "Large text",
   "sample": "This is an example. Enter your own values.",
   "trans": "The names of benefits and offices stay in German so you can use them when you talk to the authorities. The translations are machine-made and may contain errors.",
+  "lang.ungeprueft": "This translation has not yet been checked by native speakers. If in doubt, the German version applies.",
   "h.form": "All questions",
   "lg.haus": "Household",
   "lg.wohnen": "Housing",

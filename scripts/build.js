@@ -44,13 +44,14 @@ const VARIANTEN = {
 //    die Vorgänge-Liste erscheint trotzdem im Beratungsmodus und sobald es mehr als einen Vorgang gibt (sonst kein Wechsel/Löschen möglich).
 //  - sprachOrdner: Texte, die in dieser Fassung anders lauten (src/lang/start/<Sprache>.json und einfach.json; überschreiben die Grundfassung)
 //  - sprachenAus: Sprachen, die diese Fassung nicht anbietet (nicht in der Sprachwahl, keine Sprachdaten im Paket; src/app.js SPRACHEN_AUS).
-//    Start (Entscheidung nach Sprachprüfung 02.12.2026, Regel David „mit Fehlern nichts veröffentlichen“): Somali, Paschtu, Dari, bis
-//    Muttersprachler geprüft haben. Gespeicherte Sprache so/ps/fa-AF → App startet auf Deutsch mit Hinweis. SPÄTER FREISCHALTEN: Sprache streichen.
+//    Gespeicherte Sprache aus dieser Liste → App startet auf Deutsch mit Hinweis. Zurzeit leer: Somali, Paschtu und Dari sind komplett in der
+//    Start-Version (Entscheidung David 02.12.2026, ausdrücklich als Ausnahme ohne muttersprachliche Prüfung; hebt die Ausblendung aus PR #225 auf).
+//    Mechanismus bleibt für später (Sprache eintragen = ausblenden).
 //  - datei, i18n: Dateinamen der Web-Version (dist/solo-start.html), damit die volle Fassung daneben bestehen bleibt
 // Gilt nur für SoLo; SoLo Pflege & Rente bleibt unverändert (UMFANG wird dort nicht angewendet).
 const UMFAENGE = {
   voll: { aus: [] },
-  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachenAus: ['so', 'ps', 'fa-AF'], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
+  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
 };
 const BEREICHE = ['geld', 'ausziehen'];
 const ORDNER_TEILE_ALLE = ['fristen', 'antraege', 'ergebnis', 'pflege', 'vorgaenge', 'haushalt', 'schulden', 'pfaendung', 'ausziehen'];
@@ -129,6 +130,8 @@ function einfachSource(de, vari) {
   return out;
 }
 
+// Pflege-Texte (src/lang/pflege), die nur SoLo ausliefert, nicht SoLo Pflege & Rente (dort bis zur muttersprachlichen Prüfung Deutsch mit Hinweis)
+const PFLEGE_NUR_SOLO = ['so', 'ps'];
 function sprachObjekte(vari) {
   const all = {};
   LANGS.forEach((l) => { all[l] = JSON.parse(read(path.join('lang', l + '.json'))); });
@@ -151,7 +154,8 @@ function sprachObjekte(vari) {
   // „Für Klient zusammenstellen“ (src/klient.js): eigene Sprachdateien src/lang/klient/<Sprache>.json, Schlüssel „kb.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'klient', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Pflege (Übersicht, Erklärseite, Pflegegrad-Einschätzung): src/lang/pflege/<Sprache>.json, Schlüssel „pfl.*“
-  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'pflege', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Somali und Paschtu nur in SoLo (Entscheidung David 02.12.2026); SoLo Pflege & Rente zeigt Pflege dort weiter auf Deutsch (eigene Entscheidung)
+  LANGS.filter((l) => !(vari && vari.id === 'pflege' && PFLEGE_NUR_SOLO.includes(l))).forEach((l) => { const f = path.join(SRC, 'lang', 'pflege', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Suche auf der Startseite (src/suche.js): Texte src/lang/suche/<Sprache>.json, Schlüssel „su.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'suche', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Ergebnisseite (Nächster Schritt, „Jetzt angeben“, Geprüft-Siegel; UX-Benchmark 1.12.2026): src/lang/ergebnis/<Sprache>.json, Schlüssel „erg.*“

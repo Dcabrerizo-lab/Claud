@@ -24,21 +24,23 @@ SoLo Pflege & Rente (`VARIANTE=pflege`) ist davon nicht betroffen: dort gilt `UM
   gelöscht. Weitergabe (SoLo-Datei/QR), Kopieren und Löschen von Vorgängen arbeiten wie bisher mit allen Daten. Nach einer Freischaltung sind sie wieder da.
 - Der Code der Bereiche bleibt in der Datei (keine Größenersparnis, dafür Freischaltung ohne Umbau).
 
-## Sprachen (Entscheidung nach Sprachprüfung 02.12.2026)
+## Sprachen (Entscheidung David 02.12.2026, ausdrücklich als Ausnahme)
 
-Regel David: „Mit Fehlern nichts veröffentlichen.“ Die Sprachprüfung vom 02.12.2026 hat Somali, Paschtu und Dari rot bewertet
-(Pflege in so/ps ganz Deutsch, Somali „nafaqo“ = Ernährung statt Unterhalt, Dari mit Iran-Persisch). Bis Muttersprachler geprüft haben:
+Somali (`so`), Paschtu (`ps`) und Dari (`fa-AF`) sind **komplett in der Start-Version**, obwohl noch kein Muttersprachler geprüft hat
+(**ohne muttersprachliche Prüfung, Prüfung vorgesehen**). Das hebt die Ausblendung aus PR #225 auf.
 
-| Was | Start-Version | volle Fassung, SoLo Pflege & Rente |
+| Was | Start-Version und volle Fassung (SoLo) | SoLo Pflege & Rente |
 |---|---|---|
-| Sprachwahl (Startseite oben und Einstellungen) | 10 Sprachen + Einfache Sprache: **ohne Somali (`so`), Paschtu (`ps`), Dari (`fa-AF`)** | alle 13, unverändert |
-| Sprachdaten im Paket | ohne `so`, `ps`, `fa-AF` (Web: keine Datenblöcke, App: keine Dateien `lang/so.js` usw.) | alle |
-| gespeicherte Sprache `so`/`ps`/`fa-AF` (z. B. aus einer früheren Version) | App startet auf Deutsch, einmal Hinweis oben („Diese Sprache gibt es in dieser Version noch nicht … Die App zeigt Deutsch“, Deutsch + Englisch); danach ist Deutsch gespeichert. Gerätesprache Somali/Paschtu → Deutsch, Dari → Farsi (wie bisher bei fehlender Sprache) | – |
-| **Store-Texte** | **Für `so`, `ps`, `fa-AF` keine Store-Einträge anlegen** (Play Console: diese drei Übersetzungen beim Start-Upload weglassen bzw. entfernen; Apple bietet sie ohnehin nicht an). Die Texte in `docs/STORE-SPRACHEN.md` bleiben für später stehen. | wie bisher |
+| Sprachwahl (Startseite oben und Einstellungen) | alle 13 Sprachen + Einfache Sprache | alle 13, unverändert |
+| Sprachdaten im Paket | alle 12 Fremdsprachen | alle |
+| Pflege (Übersicht, Erklärseite, Einschätzung) | auch auf Somali und Paschtu übersetzt (`src/lang/pflege/so.json`, `ps.json`; Somali seriöses Du, Paschtu höflich) | Somali und Paschtu weiter Deutsch mit Hinweis „nur auf Deutsch“ (eigene Entscheidung; `PFLEGE_NUR_SOLO` in `scripts/build.js`) |
+| Hinweis bei `so`, `ps`, `fa-AF` | in der jeweiligen Sprache unter der Sprachwahl in den Einstellungen und über den Ergebnissen: „Diese Übersetzung wurde noch nicht von Muttersprachlern geprüft. Im Zweifel gilt die deutsche Fassung.“ (`lang.ungeprueft`, `SPRACHEN_UNGEPRUEFT` in `src/app.js`) | kein Hinweis (unverändert) |
+| Store-Texte | für `so`, `ps`, `fa-AF` eintragen (Google Play; ohne muttersprachliche Prüfung, Prüfung vorgesehen) | wie bisher |
 
-Wo: `UMFAENGE.start.sprachenAus` in `scripts/build.js` (eine Zeile), in `src/app.js` als `SPRACHEN_AUS`. **Freischalten:** Sprache dort streichen,
-neu bauen, Store-Text der Sprache wieder eintragen. Vorher: Prüfung durch Muttersprachler, Entwürfe in `docs/entwuerfe/sprachen/`.
-Test: `test/test-umfang-start-dom.js` (Sprachwahl, gespeicherte Sprache, Paketinhalt, volle Fassung unverändert).
+Mechanismus für später bleibt: `UMFAENGE.start.sprachenAus` in `scripts/build.js` (zurzeit leer, in `src/app.js` als `SPRACHEN_AUS`). Eine Sprache dort
+eintragen = nicht in der Sprachwahl, keine Sprachdaten im Paket, gespeicherte Wahl → Deutsch mit einmaligem Hinweis. Nach der Prüfung durch Muttersprachler
+die Sprache aus `SPRACHEN_UNGEPRUEFT` streichen (Hinweis verschwindet). Entwürfe und offene Begriffe: `docs/entwuerfe/sprachen/so-fa-AF-entwurf-2026-12-02.md`.
+Test: `test/test-umfang-start-dom.js` (Sprachwahl, Hinweis, Pflege übersetzt, Paketinhalt, Mechanismus mit vorübergehend ausgeblendeter Sprache, SoLo Pflege & Rente unverändert).
 
 ## Startseite und „Fristen & Anträge“ (Entscheidung David 02.12.2026)
 
