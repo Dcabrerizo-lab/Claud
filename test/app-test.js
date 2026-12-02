@@ -124,6 +124,8 @@ const MOCK = () => {
     for (const l of ['ar', 'so', 'uk']) {
       await waehle(l);
       await po.waitForFunction((x) => document.getElementById('app').getAttribute('lang') === x, l, { timeout: 5000 }).catch(() => {});
+      // Ausgeblendete Ansichten (z. B. Überschrift von „Mein Ordner“) übersetzt die App kurz danach: auf den Text warten, sonst wackelt der Test
+      await po.waitForFunction((x) => [...document.querySelectorAll('[data-t="nav.ordner"]')].every((e) => e.textContent === x), T[l]['nav.ordner'], { timeout: 5000 }).catch(() => {});
       z = await zustand();
       ok('[sprachladen] Ohne Netz Sprache wechseln: ' + l, z.l === l && z.nav === T[l]['nav.ordner'] && z.dir === T[l]['meta.dir'] && !z.fehler, JSON.stringify(z));
     }
