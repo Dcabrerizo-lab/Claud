@@ -23,6 +23,22 @@ SoLo Pflege & Rente (`VARIANTE=pflege`) ist davon nicht betroffen: dort gilt `UM
   gelöscht. Weitergabe (SoLo-Datei/QR), Kopieren und Löschen von Vorgängen arbeiten wie bisher mit allen Daten. Nach einer Freischaltung sind sie wieder da.
 - Der Code der Bereiche bleibt in der Datei (keine Größenersparnis, dafür Freischaltung ohne Umbau).
 
+## Sprachen (Entscheidung nach Sprachprüfung 02.12.2026)
+
+Regel David: „Mit Fehlern nichts veröffentlichen.“ Die Sprachprüfung vom 02.12.2026 hat Somali, Paschtu und Dari rot bewertet
+(Pflege in so/ps ganz Deutsch, Somali „nafaqo“ = Ernährung statt Unterhalt, Dari mit Iran-Persisch). Bis Muttersprachler geprüft haben:
+
+| Was | Start-Version | volle Fassung, SoLo Pflege & Rente |
+|---|---|---|
+| Sprachwahl (Startseite oben und Einstellungen) | 10 Sprachen + Einfache Sprache: **ohne Somali (`so`), Paschtu (`ps`), Dari (`fa-AF`)** | alle 13, unverändert |
+| Sprachdaten im Paket | ohne `so`, `ps`, `fa-AF` (Web: keine Datenblöcke, App: keine Dateien `lang/so.js` usw.) | alle |
+| gespeicherte Sprache `so`/`ps`/`fa-AF` (z. B. aus einer früheren Version) | App startet auf Deutsch, einmal Hinweis oben („Diese Sprache gibt es in dieser Version noch nicht … Die App zeigt Deutsch“, Deutsch + Englisch); danach ist Deutsch gespeichert. Gerätesprache Somali/Paschtu → Deutsch, Dari → Farsi (wie bisher bei fehlender Sprache) | – |
+| **Store-Texte** | **Für `so`, `ps`, `fa-AF` keine Store-Einträge anlegen** (Play Console: diese drei Übersetzungen beim Start-Upload weglassen bzw. entfernen; Apple bietet sie ohnehin nicht an). Die Texte in `docs/STORE-SPRACHEN.md` bleiben für später stehen. | wie bisher |
+
+Wo: `UMFAENGE.start.sprachenAus` in `scripts/build.js` (eine Zeile), in `src/app.js` als `SPRACHEN_AUS`. **Freischalten:** Sprache dort streichen,
+neu bauen, Store-Text der Sprache wieder eintragen. Vorher: Prüfung durch Muttersprachler, Entwürfe in `docs/entwuerfe/sprachen/`.
+Test: `test/test-umfang-start-dom.js` (Sprachwahl, gespeicherte Sprache, Paketinhalt, volle Fassung unverändert).
+
 ## Startseite und „Fristen & Anträge“ (Entscheidung David 02.12.2026)
 
 | Was | Start-Version | Wo |
