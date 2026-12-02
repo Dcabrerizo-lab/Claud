@@ -387,8 +387,10 @@
     if (!state.baby) reset(['egVor', 'egKinder', 'egNach']);
     if (state.kids + state.young === 0) reset(['kindEink']);
     // Unterhaltsvorschuss: Folgefragen nur, wenn Unterhalt fehlt; wer die zweite Person ist, nur bei zwei Erwachsenen
-    if (!state.unterhaltFehlt || state.kids === 0) reset(['uvgWechsel', 'uvgPartner']);
-    if (state.adults !== 2) reset(['uvgPartner']);
+    // Unterhalt fehlt auch, wenn Alleinerziehende bei „Wie viel Unterhalt …?“ „Nichts“ oder weniger als den Unterhaltsvorschuss angeben (src/rules.js unterhaltDirekt, R2)
+    var uvgFehlt = !!state.unterhaltFehlt || (function () { try { return !!Rules.derive(state).unterhaltDirekt; } catch (e) { return false; } })();
+    if (!uvgFehlt || state.kids === 0) reset(['uvgWechsel']);
+    if (!state.unterhaltFehlt || state.kids === 0 || state.adults !== 2) reset(['uvgPartner']);
     if (state.arbeitSit !== 'arbeitslos') reset(['algZeit', 'algMonate']);
     // Zweites Einkommen je Person (auch bei Paaren); nur erlaubte Arten (beschädigter Stand -> leer)
     if (!state.ek1Art || state.ek1Art === 'ohne' || EK_ZWEIT.indexOf(state.ek1bArt) < 0) reset(['ek1bArt', 'ek1bBetrag']);
@@ -435,7 +437,7 @@
     show('.cond-ausbich', state.ausbildung === 'ich');
     show('.cond-uz', !ohneUz);
     show('.cond-eu', state.aufenthalt === 'eu');
-    show('.cond-uvg', !!state.unterhaltFehlt && state.kids > 0);
+    show('.cond-uvg', uvgFehlt && state.kids > 0);
     show('.cond-uvgPartner', !!state.unterhaltFehlt && state.kids > 0 && state.adults === 2);
     show('.cond-auto', Number(state.autoWert) > 0);
   }

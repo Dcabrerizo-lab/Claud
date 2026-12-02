@@ -24,6 +24,7 @@
  "t.ggeld.na": "Sage dem Jobcenter Bescheid, wenn sich etwas ändert. Beantrage die Leistung rechtzeitig neu.",
  "t.ggeld.sozialamt": "Du bekommst schon Grundsicherung oder Sozialhilfe vom Sozialamt. Beides zusammen gibt es nicht.",
  "t.ggeld.verm": "Geldvermögen über etwa {schon} musst du zuerst nutzen. Wie viel du behalten darfst (Schonbetrag), hängt vom Alter ab.",
+ "t.verm.bald": "Das Vermögen ist nur ein bisschen zu hoch. Sinkt es unter {g}? Dann lohnt sich eine neue Prüfung.",
  "t.bedarfJa": "Das braucht dein Haushalt laut Gesetz zum Leben, mit Miete: etwa {bedarf} im Monat. Dein Einkommen ist niedriger.",
  "t.bedarfRand": "Das braucht dein Haushalt laut Gesetz zum Leben, mit Miete: etwa {bedarf} im Monat. Dein Einkommen ist ungefähr so hoch, knapp darunter oder knapp darüber. Die Stelle rechnet Freibeträge und Abzüge genau aus.",
  "t.bedarfNein": "Das braucht dein Haushalt laut Gesetz zum Leben, mit Miete: etwa {bedarf} im Monat. Dein Einkommen ist höher. Prüfe, ob Wohngeld passt.",

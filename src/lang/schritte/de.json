@@ -143,7 +143,7 @@
   "sf.h.grundrente33": "Aus Arbeit (auch in einer Werkstatt), Kindererziehung oder Pflege. Wichtig für den Grundrenten-Freibetrag.",
   "sf.q.wfbmEssen": "Gibt es in der Werkstatt ein Mittagessen?",
   "sf.q.unterhalt": "Wie viel Unterhalt zahlt der andere Elternteil im Monat für die Kinder?",
-  "sf.h.unterhalt": "Zusammen für alle Kinder. Unterhaltsvorschuss hier nicht eintragen.",
+  "sf.h.unterhalt": "Zusammen für alle Kinder. Unterhaltsvorschuss hier nicht eintragen. Kommt der Unterhalt nicht regelmäßig, ist „Nichts“ die richtige Antwort.",
   "sf.q.waisen": "Wie viel Waisenrente bekommen die Kinder im Monat?",
   "sf.h.waisen": "Nur wenn ein Elternteil gestorben ist. Zusammen für alle Kinder.",
   "sf.q.kindEink": "Wie viel eigenes Einkommen haben die Kinder im Monat?",

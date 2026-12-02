@@ -67,13 +67,14 @@ var Schritte = (function () {
   var nr = function (n) { return function () { return t('pflege.n', { n: n }); }; };
 
   // ---------- Die Fragen in fester Reihenfolge (Bereiche: haus, gesund, arbeit, ausb, wohnen, geld, bezug) ----------
+  // Unterhalt fehlt laut direkter Antwort (Alleinerziehend, „Nichts“ oder weniger als der Unterhaltsvorschuss); Grenze nur in src/rules.js
+  function uvgDirekt(s) { try { return typeof Rules !== 'undefined' && !!Rules.derive(s).unterhaltDirekt; } catch (e) { return false; } }
   var FRAGEN = [
     { id: 'adults', b: 'haus', art: 'wahl', q: 'sf.q.adults', h: 'sf.h.adults', opts: [[1, 'sf.a.allein'], [2, 'sf.a.paar']] },
     { id: 'kids', b: 'haus', art: 'zaehler', q: 'sf.q.kids', max: function (s) { return Math.min(8, 12 - s.adults - s.young); } },
     { id: 'kidsU6', b: 'haus', art: 'zaehler', q: 'sf.q.kidsU6', wenn: function (s) { return s.kids > 0; }, max: function (s) { return s.kids; } },
     { id: 'kids14', b: 'haus', art: 'zaehler', q: 'sf.q.kids14', h: 'sf.h.kids14', wenn: function (s) { return s.kids - (s.kidsU6 || 0) > 0; }, max: function (s) { return s.kids - (s.kidsU6 || 0); } },
     { id: 'kinderMehr', b: 'haus', art: 'mehr', q: 'sf.q.kinderMehr', wenn: function (s) { return s.kids > 0; }, felder: [['kinder12', 'cb.kinder12'], ['kindKrank', 'cb.kindKrank'], ['unterhaltFehlt', 'cb.unterhalt']] },
-    { id: 'uvgWechsel', b: 'haus', art: 'wahl', q: 'sf.q.uvgWechsel', h: 'sf.h.uvgWechsel', opts: JN, wenn: function (s) { return !!s.unterhaltFehlt && s.kids > 0; } },
     { id: 'uvgPartner', b: 'haus', art: 'wahl', q: 'sf.q.uvgPartner', h: 'sf.h.uvgPartner', wenn: function (s) { return !!s.unterhaltFehlt && s.kids > 0 && s.adults === 2; }, opts: [['neu', 'uvgPartner.neu'], ['ehe', 'uvgPartner.ehe'], ['eltern', 'uvgPartner.eltern']] },
     { id: 'young', b: 'haus', art: 'zaehler', q: 'sf.q.young', max: function (s) { return Math.min(8, 12 - s.adults - s.kids); } },
     { id: 'gebJahr', b: 'haus', art: 'zahl', ziffern: 4, skip: 'sf.weissNicht', q: 'sf.q.geb', h: 'sf.h.geb' },
@@ -137,7 +138,10 @@ var Schritte = (function () {
     { id: 'zusatzRente', b: 'geld', art: 'zahl', euro: true, skip: 'sf.keine', q: 'sf.q.zusatzRente', h: 'sf.h.zusatzRente', wenn: hatRente },
     { id: 'grundrente33', b: 'geld', art: 'wahl', q: 'sf.q.grundrente33', h: 'sf.h.grundrente33', opts: JN, wenn: hatRente },
     { id: 'wfbmEssen', b: 'geld', art: 'wahl', q: 'sf.q.wfbmEssen', opts: JN, wenn: hatWfbm },
-    { id: 'unterhalt', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.unterhalt', h: 'sf.h.unterhalt', wenn: function (s) { return s.kids > 0; } },
+    // „Nichts“ speichert 0 (nicht leer): Bei Alleinerziehenden wirkt 0 oder ein Betrag unter dem Unterhaltsvorschuss wie der Haken „Unterhalt
+    // fehlt“ (src/rules.js, unterhaltDirekt; Verkaufsreife-Prüfung 02.12.2026, R2). Danach die Frage zum Wechselmodell (vorher im Haushalt).
+    { id: 'unterhalt', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', skipWert: 0, q: 'sf.q.unterhalt', h: 'sf.h.unterhalt', wenn: function (s) { return s.kids > 0; } },
+    { id: 'uvgWechsel', b: 'geld', art: 'wahl', q: 'sf.q.uvgWechsel', h: 'sf.h.uvgWechsel', opts: JN, wenn: function (s) { return s.kids > 0 && (!!s.unterhaltFehlt || uvgDirekt(s)); } },
     { id: 'waisen', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.waisen', h: 'sf.h.waisen', wenn: function (s) { return s.kids + s.young > 0; } },
     { id: 'kindEink', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.kindEink', h: 'sf.h.kindEink', wenn: function (s) { return s.kids + s.young > 0; } },
     { id: 'uzBetrag', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.uzBetrag', h: 'sf.h.uzBetrag' },
@@ -502,7 +506,7 @@ var Schritte = (function () {
       };
       q('#sfWeiter').addEventListener('click', ok);
       inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') ok(); });
-      if (q('#sfSkip')) q('#sfSkip').addEventListener('click', function () { setze(f, ''); weiter(f.id); });
+      if (q('#sfSkip')) q('#sfSkip').addEventListener('click', function () { setze(f, f.skipWert != null ? f.skipWert : ''); weiter(f.id); });
     }
   }
 

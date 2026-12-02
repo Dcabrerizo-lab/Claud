@@ -4694,7 +4694,8 @@
     "toleranz": 20
    },
    "uvg": {
-    "status": "nein"
+    "status": "vielleicht",
+    "_seit": "02.12.2026 (Verkaufsreife R2): 500 € Unterhalt für 2 Kinder liegt unter dem möglichen Unterhaltsvorschuss (2 × 299 €), § 2 Abs. 3 UVG -> möglich"
    }
   },
   "quelle": "§ 6a BKGG, https://www.gesetze-im-internet.de/bkgg_1996/__6a.html; KiZ-Merkblatt 7/2026, https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",

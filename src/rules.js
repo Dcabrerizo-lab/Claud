@@ -812,7 +812,19 @@ const Rules = (function () {
     // gesetze-im-internet.de/sgb_2/__11.html, gesetze-im-internet.de/bkgg_1996/__6a.html, gesetze-im-internet.de/wogg/__14.html. uvgOffen dient nur der vorsichtigen Seite
     // („wahrscheinlich“ nur, wenn es auch mit diesem UVG noch reicht); uvgOffenGG: dasselbe ohne (b), weil mit Grundsicherungsgeld kein UVG ab 12.
     let uvgEst = 0, uvgOffen = 0, uvgOffenGG = 0;
-    const uvgGrund = kids > 0 && inp.unterhaltFehlt && !(uvgWechsel && kids === 1);
+    // Ein Kind von 14 bis 17 ist immer 12 oder älter: Dann gilt § 1 Abs. 1a UVG auch ohne den Haken „Ein Kind ist 12 oder älter“
+    // (gesetze-im-internet.de/uhvorschg/__1.html, Abruf 24.11.2026; Vollprüfung familie B1). Bis 24.11.2026 nur mit Haken.
+    const kinder12 = !!inp.kinder12 || kids14 > 0;
+    // Unterhalt fehlt (§ 1 Abs. 1 Nr. 3 a UVG: „nicht oder nicht regelmäßig mindestens in Höhe“ des Unterhaltsvorschusses): Haken
+    // „Der andere Elternteil zahlt keinen oder zu wenig Unterhalt“ ODER die direkte Frage „Wie viel Unterhalt zahlt der andere Elternteil?“
+    // bei Alleinerziehenden mit „Nichts“ (0) oder einem Betrag unter dem höchsten möglichen Unterhaltsvorschuss aller Kinder beantwortet
+    // (Verkaufsreife-Prüfung 02.12.2026, R2: Laien halten die direkte Frage für die Antwort). Leer (nicht beantwortet) bleibt offen.
+    // Bei zwei Erwachsenen nur mit Haken: Der zweite Erwachsene kann der andere Elternteil sein (§ 1 Abs. 3 UVG).
+    // gesetze-im-internet.de/uhvorschg/__1.html, __2.html, Abruf 02.12.2026.
+    const uvgHoch = kidsU6 * R.uvg.bis5 + kids14 * R.uvg.bis17 + (kids - kidsU6 - kids14) * (kinder12 ? R.uvg.bis17 : R.uvg.bis11);
+    const unterhaltDirekt = adults === 1 && kids > 0 && !blank(inp.unterhalt) && unterhalt < uvgHoch;
+    const unterhaltFehlt = !!inp.unterhaltFehlt || unterhaltDirekt;
+    const uvgGrund = kids > 0 && unterhaltFehlt && !(uvgWechsel && kids === 1);
     const uvgFormel = (ab12raus) => {
       const mitte = kids - kidsU6 - kids14;
       // „Ein Kind ist 12 oder älter“ ohne Kind von 14 bis 17: Dann ist ein Kind der mittleren Gruppe 12 oder 13. Es bekommt den Betrag der
@@ -822,11 +834,14 @@ const Rules = (function () {
       const mitte12 = !!inp.kinder12 && kids14 === 0 && mitte > 0 ? 1 : 0;
       return Math.max(0, kidsU6 * R.uvg.bis5 + (mitte - mitte12) * R.uvg.bis11 + (ab12raus ? 0 : (kids14 + mitte12) * R.uvg.bis17) - unterhalt - waisen - uvgKindAnr);
     };
-    // Ein Kind von 14 bis 17 ist immer 12 oder älter: Dann gilt § 1 Abs. 1a UVG auch ohne den Haken „Ein Kind ist 12 oder älter“
-    // (gesetze-im-internet.de/uhvorschg/__1.html, Abruf 24.11.2026; Vollprüfung familie B1). Bis 24.11.2026 nur mit Haken.
-    const kinder12 = !!inp.kinder12 || kids14 > 0;
     const ab12raus = kinder12 && bruttoEigen < R.uvg.min12;
-    if (uvgGrund && (adults === 1 || uvgPartner === 'neu')) {
+    // Nur ein Betrag unter dem Unterhaltsvorschuss (ohne Haken): Ob der Unterschied wirklich als Unterhaltsvorschuss kommt, ist offen
+    // (Antrag nötig; regelmäßige Zahlung, je Kind gerechnet). Dann nur für die vorsichtige Seite (uvgOffen), nicht als sicheres Einkommen der
+    // Kinder: sonst würde z. B. der Kinderzuschlag ohne Angabe „eher nicht“ (R2, Prüfung 02.12.2026). „Nichts“ (0) wirkt wie der Haken.
+    if (uvgGrund && !inp.unterhaltFehlt && unterhalt > 0) {
+      uvgOffen = uvgFormel(false);
+      uvgOffenGG = uvgFormel(ab12raus);
+    } else if (uvgGrund && (adults === 1 || uvgPartner === 'neu')) {
       uvgEst = uvgFormel(ab12raus);
       uvgOffen = uvgFormel(false) - uvgEst;
     } else if (uvgGrund && adults === 2 && (uvgPartner === '' || (uvgPartner === 'eltern' && kids > 1))) {
@@ -933,7 +948,7 @@ const Rules = (function () {
       // Alter der Kinder bekannt: ausdrücklich angegeben (Frage „14 bis 17“ beantwortet) oder alle Kinder unter 6
       kidsAlter: !!inp.kidsAlter || (kids > 0 && kidsU6 === kids),
       kindKrank: !!inp.kindKrank, // ein Kind ist gerade krank, ein Elternteil kann deshalb nicht arbeiten
-      unterhaltFehlt: !!inp.unterhaltFehlt,
+      unterhaltFehlt, unterhaltDirekt,
       ausbildung: ['kind', 'kindBetrieb', 'ich'].indexOf(inp.ausbildung) >= 0 ? inp.ausbildung : '',
       gruppe, gruppeAlt,
       // § 11b Abs. 2b SGB II: unter 25 in Schule, Studium, Ausbildung oder Freiwilligendienst (Person 1, Angabe „Ich bin in Ausbildung“)
@@ -1097,8 +1112,13 @@ const Rules = (function () {
     const arbeit = gesamt - andere;
     return andere > bedarf ? andere - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * Math.max(0, gesamt - bedarf);
   }
-  // Grobe Schätzung als Betrag, auf 10 € gerundet
-  const r10 = (x) => Math.round(x / 10) * 10;
+  // Grobe Schätzung als Betrag, auf 10 € gerundet (kaufmännisch). Erst auf Cent runden: Summen und Differenzen in Gleitkomma ergeben sonst
+  // z. B. 184,99999999999994 statt 185 € und runden falsch ab (Rastertest 3 Mio., main 877c63f, 01.12.2026; Ursache seit 02.12.2026 in
+  // der App behoben statt im Test geduldet, R6 der Verkaufsreife-Prüfung).
+  const r10 = (x) => Math.round(Math.round(x * 100) / 1000) * 10;
+  // Vermögen knapp über einer Grenze (höchstens 10 % darüber): Hinweis, neu zu prüfen, sobald es darunter sinkt (Verkaufsreife-Prüfung
+  // 02.12.2026, Inhalt Fall 10: 13.000 € bei 12.500 €). Die 10 % sind keine Rechtsgröße, nur die Schwelle für den Hinweis; die Stufe bleibt.
+  const vermBald = (verm, grenze) => (verm > grenze && verm <= grenze * 1.1 ? [['verm.bald', { g: eur(grenze) }]] : []);
   // EU-Staatsangehörige: Leistungsausschluss, wenn das Aufenthaltsrecht nur aus der Arbeitsuche folgt oder fehlt (§ 7 Abs. 1 Satz 2
   // SGB II, § 23 Abs. 3 SGB XII). Rückausnahme: Arbeitnehmer oder Selbstständige (unionsrechtlicher Status) und nach 5 Jahren
   // gewöhnlichem Aufenthalt (§ 7 Abs. 1 Satz 4 SGB II). Die App fragt Arbeit und Aufenthaltsdauer; die genaue Prüfung macht die Stelle.
@@ -1300,7 +1320,7 @@ const Rules = (function () {
     // Bei den Eltern: Wohngeld gibt es nur für den ganzen Haushalt (Antrag der Eltern); im Wohnheim geht die Grundsicherung vor
     if (h.wohnform) return mk(id, 'nein', 'vorausFehlt', [['wohngeld.' + h.wohnform]]);
     const vermLimit = R.wohngeld.vermoegenErste + R.wohngeld.vermoegenJeWeitere * (h.persons - 1);
-    if (h.vermoegen > vermLimit) return mk(id, 'nein', 'vermHoch', [['wohngeld.verm', { n: h.persons, limit: eur(vermLimit) }]]);
+    if (h.vermoegen > vermLimit) return mk(id, 'nein', 'vermHoch', [['wohngeld.verm', { n: h.persons, limit: eur(vermLimit) }]].concat(vermBald(h.vermoegen, vermLimit)));
 
     // § 20 Abs. 2 WoGG: kein Wohngeld, wenn allen Haushaltsmitgliedern BAföG oder BAB dem Grunde nach zusteht
     if (h.ausbildung === 'ich' && h.adults === 1 && h.children === 0 && (!h.babBetrieb || h.babWohnt) && bafoegAlter(h)) {
@@ -1409,7 +1429,7 @@ const Rules = (function () {
   function kizRechnung(h, id) {
     const vermGrenze = h.persons <= 2 ? R.kiz.vermZwei : R.kiz.vermDrei + R.kiz.vermJeWeiteres * (h.persons - 3);
     const vermUeber = h.vermoegen - vermGrenze;
-    const vermNein = () => mk(id, 'nein', 'vermHoch', [['kiz.verm', { n: h.persons, limit: eur(vermGrenze) }]]);
+    const vermNein = () => mk(id, 'nein', 'vermHoch', [['kiz.verm', { n: h.persons, limit: eur(vermGrenze) }]].concat(vermBald(h.vermoegen, vermGrenze)));
     const minEink = h.adults === 2 ? R.kiz.minPaar : R.kiz.minAlleinerziehend;
     // Mindesteinkommen (DA-KiZ Stand 20.02.2026, C.1 Abs. 2, https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf, Abruf 24.11.2026):
     // Bekommt ein Elternteil Unterhalt für sich UND Kindesunterhalt, zählt beides (nur Kindesunterhalt zählt nicht; Vollprüfung familie B21).
@@ -1570,6 +1590,12 @@ const Rules = (function () {
       // Deshalb bei Paaren nie „nein“, auch ohne Kinder; bei laufendem Bezug „schon vorhanden“.
       if (h.adults === 2) {
         if (h.bezug.grundsicherungsgeld) return mk(id, 'na', 'na', [['ggeld.na'], ['ggeld.gemischt']]);
+        // Beide bekommen nur Rente, die älteste Person hat die Regelaltersgrenze erreicht: Altersrentner-Paar. Wer Altersrente bezieht,
+        // ist vom Grundsicherungsgeld ausgeschlossen (§ 7 Abs. 4 Satz 1 SGB II, https://www.gesetze-im-internet.de/sgb_2/__7.html, Abruf
+        // 02.12.2026); zuständig ist das Sozialamt (Grundsicherung im Alter, § 41 SGB XII). Verkaufsreife-Prüfung 02.12.2026, Inhalt Fall 4:
+        // „möglich“ neben „unwahrscheinlich“ bei der Grundsicherung im Alter. Der Text nennt die Ausnahme (Witwenrente, teilweise EM-Rente).
+        const nurRente = (h.pers || []).length > 0 && h.pers.every((x) => x[0] === 'rente' || !(x[1] > 0)) && h.art1 === 'rente' && h.art2 === 'rente';
+        if (h.alter && nurRente) return mk(id, 'nein', 'andereStelle', [['ggeld.rentnerPaar']]);
         return mk(id, 'vielleicht', 'vielleicht', [['ggeld.gemischt']]);
       }
       if (h.emWer && !h.alter) return ohneKindBetrag(ggeldRechnung({ ...h, emEltern: false, emWer: false, erwerbsgemindert: false }), 'ggeld.emWer');
@@ -1599,7 +1625,7 @@ const Rules = (function () {
     // § 12 Abs. 2 SGB II, buzer.de/12_SGB_II.htm, Abruf 25.11.2026); darunter über der kleinsten Grenze „möglich“ (vermGrenzen ggeldMin)
     const schonVon = (g) => R.sgb2.schon[g === '' ? '50+' : g] * h.adults + R.sgb2.schon['<30'] * h.children;
     const schon = Math.max(schonVon(h.gruppe), h.gruppeAlt ? schonVon(h.gruppeAlt) : 0);
-    if (h.vermoegen > schon) return mk(id, 'nein', 'vermHoch', [['ggeld.verm', { schon: eur(schon) }]]);
+    if (h.vermoegen > schon) return mk(id, 'nein', 'vermHoch', [['ggeld.verm', { schon: eur(schon) }]].concat(vermBald(h.vermoegen, schon)));
     // Paar: Der Freibetrag gilt je Person nach ihrem eigenen Alter (§ 12 Abs. 2 SGB II, https://www.gesetze-im-internet.de/sgb_2/__12.html,
     // Abruf 21.11.2026; Merkblatt SGB II der BA, Stand 8/2026, Nr. 9.5: Paar 32 und 59 Jahre -> 10.000 + 20.000 €). Die App kennt nur
     // das Alter der ältesten Person (h.gruppe). Liegt das Vermögen über der kleinsten möglichen Grenze (zweite Person unter 30, vermGrenzen
@@ -1989,7 +2015,7 @@ const Rules = (function () {
     // Barbetrag-Verordnung zu § 90 SGB XII: 10.000 € je volljähriger Person, 500 € je überwiegend unterhaltene Person
     const eigen = h.wohnform !== '';
     const schon = eigen ? R.grundsicherung.schonAllein : R.grundsicherung.schonAllein * h.adults + 500 * h.children;
-    if (vermSGB12(h) > schon) return mk(id, 'nein', 'vermHoch', [['gsa.verm', { schon: eur(schon) }]]);
+    if (vermSGB12(h) > schon) return mk(id, 'nein', 'vermHoch', [['gsa.verm', { schon: eur(schon) }]].concat(vermBald(vermSGB12(h), schon)));
     // Bei den Eltern oder im Wohnheim zählt nur der eigene Bedarf der Person (keine Einsatzgemeinschaft mit den Eltern; § 43 Abs. 1, 5, § 94 Abs. 1a SGB XII:
     // Einkommen der Eltern erst über 100.000 € im Jahr; Paragraf am 24.11.2026 berichtigt, vorher nur „§ 43 Abs. 5“). Regelbedarfsstufe 1 bei den Eltern, Stufe 2 im Wohnheim.
     const regelP = h.wohnform === 'heim' ? R.regelbedarf.partner : (h.adults === 2 && !eigen ? R.regelbedarf.partner : R.regelbedarf.alleinstehend);
@@ -2329,7 +2355,15 @@ const Rules = (function () {
       const r = emrenteJung(h, id);
       return r.level === 'ja' || r.level === 'vielleicht' ? mk(id, 'vielleicht', 'vielleicht', r.tx.concat([['emrente.alter']])) : r;
     }
-    return emrenteJung(h, id);
+    const r = emrenteJung(h, id);
+    // Rente als Einkommen angegeben und erwerbsgemindert, unter der Regelaltersgrenze: meist ist das schon die Erwerbsminderungsrente
+    // (Verkaufsreife-Prüfung 02.12.2026, Inhalt Fall 12: volle EM-Rente 780 € -> Karte „wahrscheinlich“ als neuer Anspruch). Allein: „schon
+    // vorhanden“ mit Hinweis auf andere Renten (Witwenrente u. a.); Paar: Die Rente kann der anderen Person gehören -> höchstens „möglich“.
+    const hatRente = (h.pers || []).some((x) => x[0] === 'rente' && x[1] > 0);
+    if (hatRente && (h.emStd === 'unter3' || h.emStd === '3bis6') && (r.level === 'ja' || r.level === 'vielleicht')) {
+      return h.adults === 1 ? mk(id, 'na', 'na', [['emrente.laeuft']]) : mk(id, 'vielleicht', 'vielleicht', [['emrente.laeuft']].concat(r.tx));
+    }
+    return r;
   }
   function emrenteJung(h, id) {
     // Werkstatt: gilt als voll erwerbsgemindert; Rente nach 20 Jahren Wartezeit (§ 43 Abs. 6 SGB VI), sonst wie üblich
@@ -2347,7 +2381,6 @@ const Rules = (function () {
   // Obere Grenze mindestens so hoch wie das Netto in Steuerklasse III (Paar, oft mit Kindern, wenig oder keine Lohnsteuer):
   // nettoIII = Brutto minus Sozialversicherung (sv, beim Arbeitslosengeld pauschal 20 %) minus Lohnsteuer und Soli in Steuerklasse III.
   const nettoSpanne = (b, nettoIII) => [R.alg.netto[0], Math.max(b <= R.alg.kleinBis ? R.alg.nettoKlein : R.alg.netto[1], b > 0 ? nettoIII / b : 0)];
-  const lstIII = (b, h) => { const t = lohnsteuerMonat(b, { stkl: 3, heute: h.heute }); return t.lst + t.soli; };
 
   // Arbeitslosengeld I (§§ 136 ff. SGB III). Verfügbar ist nur, wer eine Beschäftigung ausüben „kann und darf“ (§ 138 Abs. 1 Nr. 3,
   // Abs. 5 Nr. 1 SGB III, https://www.gesetze-im-internet.de/sgb_3/__138.html, Abruf 20.11.2026): im Asylverfahren oder mit Duldung
@@ -2387,8 +2420,16 @@ const Rules = (function () {
       // § 153 Abs. 1 SGB III (https://www.gesetze-im-internet.de/sgb_3/__153.html, Abruf 21.11.2026): Leistungsentgelt = Brutto minus
       // Sozialversicherungspauschale 20 % minus Lohnsteuer und Soli. Merkblatt 1 für Arbeitslose (BA), Abschnitt 4: 2.400 € brutto,
       // Steuerklasse III, Kind -> 42,88 € am Tag (1.286,40 € im Monat); muss in der Spanne liegen
-      const q = nettoSpanne(b, b * (1 - R.alg.svPausch) - lstIII(b, h));
-      tx.push(['schaetz.spanne', { a: eur(r10(b * q[0] * p)), b: eur(r10(b * q[1] * p)) }]);
+      // Seit 02.12.2026 (Verkaufsreife-Prüfung, Inhalt: Spanne bei Steuerklasse V und hohen Löhnen bis etwa 10 % zu hoch): Die Lohnsteuer hängt
+      // von der Steuerklasse zu Jahresbeginn ab (§ 153 Abs. 2 SGB III), die die App nicht fragt. Untere Grenze: Leistungsentgelt in Steuerklasse V
+      // (höchste Lohnsteuer, die beim Arbeitslosengeld vorkommt), obere: Steuerklasse III (niedrigste). Lohnsteuer nach dem Programmablaufplan
+      // mit der Vorsorgepauschale des § 153 Abs. 1 Satz 4 (ermäßigter KV-Satz, PV-Satz ohne Zuschlag und Abschläge, BBG der RV), ohne
+      // Kinderfreibeträge (Satz 3 Nr. 1: keine Freibeträge, die nicht jedem zustehen). Untere Grenze auf 10 € ab-, obere aufgerundet.
+      // Bis 02.12.2026: 60 % vom Brutto als untere Grenze (4.500 € in Steuerklasse V: 1.620 € statt etwa 1.480 €).
+      // gesetze-im-internet.de/sgb_3/__153.html, __149.html, __151.html, Abruf 02.12.2026.
+      const le = (stkl) => { const t = lohnsteuerMonat(b, { stkl, heute: h.heute }); return Math.max(0, b * (1 - R.alg.svPausch) - t.lst - t.soli); };
+      const lo = Math.floor(le(5) * p / 10) * 10, hi = Math.ceil(le(3) * p / 10) * 10;
+      tx.push(lo >= hi ? ['schaetz.eins', { a: eur(hi) }] : ['schaetz.spanne', { a: eur(lo), b: eur(hi) }]);
     }
     // Sperrzeit bei eigener Kündigung oder Aufhebungsvertrag (§ 159 SGB III); Nebeneinkommen 165 € frei (§ 155 SGB III)
     tx.push(['alg1.sperrzeit', { wochen: R.alg.sperrWochen }], ['alg1.neben', { frei: eur(R.alg.nebenFrei) }], melden);
@@ -2545,7 +2586,7 @@ const Rules = (function () {
     // (Satz 6) und nach 5 Jahren (Satz 7) – § 23 Abs. 3 SGB XII, https://www.gesetze-im-internet.de/sgb_12/__23.html, Abruf 20.11.2026.
     // Gleiche Logik und Stufe wie bei der Grundsicherung im Alter (euAusschluss)
     if (euAusschluss(h)) return mk(id, 'nein', 'ausschluss', [['sh.eu']]);
-    if (vermSGB12(h) > R.grundsicherung.schonAllein * h.adults + 500 * h.children) return mk(id, 'nein', 'vermHoch', [['hzp.verm']]);
+    if (vermSGB12(h) > R.grundsicherung.schonAllein * h.adults + 500 * h.children) return mk(id, 'nein', 'vermHoch', [['hzp.verm']].concat(vermBald(vermSGB12(h), R.grundsicherung.schonAllein * h.adults + 500 * h.children)));
     // § 23 Abs. 2 SGB XII: keine Sozialhilfe für Leistungsberechtigte nach § 1 AsylbLG (https://www.gesetze-im-internet.de/sgb_12/__23.html,
     // Abruf 20.11.2026). Nach 36 Monaten SGB XII entsprechend (§ 2 Abs. 1 AsylbLG), davor nur im Einzelfall (§ 6 Abs. 1 AsylbLG,
     // https://www.gesetze-im-internet.de/asylblg/__6.html, Abruf 20.11.2026)
@@ -2617,7 +2658,7 @@ const Rules = (function () {
     // § 23 Abs. 2 SGB XII: keine Sozialhilfe für Leistungsberechtigte nach § 1 AsylbLG (Status, nicht tatsächlicher Bezug); nach 36 Monaten
     // § 2 Abs. 1 AsylbLG (https://www.gesetze-im-internet.de/sgb_12/__23.html, Abruf 20.11.2026)
     if (h.asyl) return mk(id, 'vielleicht', 'vielleicht', [['blh.asyl']]);
-    if (vermSGB12(h) > R.grundsicherung.schonAllein * h.adults + 500 * h.children) return mk(id, 'nein', 'vermHoch', [['blh.verm']]);
+    if (vermSGB12(h) > R.grundsicherung.schonAllein * h.adults + 500 * h.children) return mk(id, 'nein', 'vermHoch', [['blh.verm']].concat(vermBald(vermSGB12(h), R.grundsicherung.schonAllein * h.adults + 500 * h.children)));
     const grenze = hzpGrenze(h);
     const tx = [h.netto <= grenze ? ['blh.unter', { grenze: eur(grenze) }] : ['blh.ueber', { grenze: eur(grenze), prozent: Math.round(R.blh.einsatzUeber * 100) }],
       [h.land === 'BY' ? 'blh.bayern' : 'blh.landAnders']];
@@ -2682,6 +2723,9 @@ const Rules = (function () {
     // Paar: Das Geburtsjahr gilt der ältesten Person; die jüngere kann noch unter der Regelaltersgrenze sein (Geburtsjahr unbekannt)
     if (h.alter && h.adults !== 2) return mk(id, 'nein', 'vorausFehlt', [['srente.alter']]);
     if (!(gdbNum(h) >= 50) && !h.gdbAntrag) return keinBeh(id);
+    // Die Behinderung gehört einem Kind unter 18: Diese Rente betrifft nur Erwachsene mit eigener Schwerbehinderung (§ 37 SGB VI;
+    // Verkaufsreife-Prüfung 02.12.2026, Inhalt Fall 6: Kind mit GdB 80 -> Karte „möglich“ passte nicht)
+    if (h.bhPerson === 'minder') return mk(id, 'nein', 'keinBeh', [['srente.kind']]);
     if (h.alter) return mk(id, 'vielleicht', 'vielleicht', [['srente.allg', { abschlag: R.srente.abschlag }], ['srente.alter']]);
     const j = h.gebJahr;
     // Paar: Das Geburtsjahr gilt der ältesten Person, die Person mit Behinderung kann jünger sein (spätere Altersgrenze) – allgemeiner Hinweis
@@ -3108,7 +3152,10 @@ const Rules = (function () {
     const need = (BRAUCHT[x.id] || []).filter(fehlt);
     // „nein“ nur wegen leerer Felder (Miete 0, Mindesteinkommen nicht erreicht) ist ebenfalls keine Aussage.
     // Ein eingetragenes Einkommen unter dem Mindesteinkommen ist dagegen ein echtes „nein“, auch wenn z. B. das Vermögen fehlt.
-    const leerNein = x.level === 'nein' && ((x.id === 'wohngeld' && h.fehlt.miete && x.tx[0][0] === 'wohngeld.keineMiete') || (x.hl === 'minEink' && h.fehlt.einkommen));
+    // Grundsicherungsgeld, Grundsicherung im Alter, Hilfe zum Lebensunterhalt: „Einkommen über dem Bedarf“ ohne Miete ist keine Aussage, die Miete
+    // gehört zum Bedarf (§ 22 SGB II, § 42a SGB XII). Leer ist nicht 0 (Verkaufsreife-Prüfung 02.12.2026, Inhalt Grenzfall „Miete leer“).
+    const leerNein = x.level === 'nein' && ((x.id === 'wohngeld' && h.fehlt.miete && x.tx[0][0] === 'wohngeld.keineMiete') || (x.hl === 'minEink' && h.fehlt.einkommen) ||
+      ((x.id === 'ggeld' || x.id === 'gsa' || x.id === 'hlu') && h.fehlt.miete && x.hl === 'einkoHoch'));
     if (!need.length || (x.level !== 'ja' && x.level !== 'vielleicht' && !leerNein)) return x;
     return mk(x.id, 'vielleicht', 'angabeFehlt', need.map((k) => ['fehlt.' + k]));
   };
