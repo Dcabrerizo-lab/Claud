@@ -5,6 +5,7 @@ const BriefLesen = (function () {
   'use strict';
 
   // Arten mit Stichwörtern (Gewicht). Gewinner = höchste Summe; unter 3 Punkten gilt die Art als unbekannt.
+  const MIT_PARA = /§§?\s*6[06](?:\s*Abs\.?\s*\d)?(?:\s*(?:,|und|u\.)\s*(?:§\s*)?6[06](?:\s*Abs\.?\s*\d)?)?\s*(?:SGB\s*[I1l](?![IVXl1])|Erste[sn]?\s+Buch)/i;
   const ARTEN = {
     pk: { titel: 'Pflegegutachten oder Bescheid der Pflegekasse', w: [[/Gutachten zur Feststellung der Pflegebedürftigkeit/i, 6], [/Medizinische[rn]? Dienst/i, 3], [/Pflegegrad/i, 2], [/Modul\s*[1-6]|Selbstversorgung|Mobilität/i, 2], [/Pflegekasse/i, 2], [/SGB XI\b/i, 2]] },
     vm: { titel: 'Nebenkostenabrechnung', w: [[/Betriebskostenabrechnung|Nebenkostenabrechnung|Heiz- und Betriebskosten/i, 6], [/Abrechnungszeitraum/i, 2], [/Vorauszahlung/i, 2], [/Umlageschlüssel|Verteilerschlüssel|Wohnfläche/i, 2], [/Grundsteuer|Müllabfuhr|Hausmeister/i, 2]] },
@@ -15,15 +16,34 @@ const BriefLesen = (function () {
     // Kindergeld (Prüfung Schulden 24.11.2026): Steuerrecht, Rechtsbehelf Einspruch (§§ 347, 355 AO), kein Kinderzuschlag-Prüfer
     kg: { titel: 'Bescheid der Familienkasse (Kindergeld)', w: [[/Kindergeld/i, 3], [/§\s*(?:62|63|66|67|68|70)\b[^\n]{0,20}EStG\b|Einkommensteuergesetz/i, 2], [/Einspruch/i, 3], [/Familienkasse/i, 1]] },
     anh: { titel: 'Anhörung', w: [[/Anhörung/i, 5], [/§\s*24 SGB X\b/i, 4], [/Gelegenheit, sich (zu|dazu) zu äußern|Stellungnahme/i, 2]] },
-    mit: { titel: 'Aufforderung, Unterlagen nachzureichen', w: [[/Mitwirkung/i, 4], [/§\s*6[06] SGB I\b/i, 4], [/reichen Sie .{0,40}(ein|nach)|bitte legen Sie .{0,40}vor|fehlende Unterlagen/i, 3]] },
+    // §§ 60, 66 SGB I in allen üblichen Schreibweisen („§§ 60, 66 SGB I“, „§ 60 Erstes Buch“, Lesefehler „SGB l“); nie „SGB II“ (Prüfung Brief 02.12.2026, R1)
+    mit: { titel: 'Aufforderung, Unterlagen nachzureichen', w: [[/Mitwirkung/i, 4], [MIT_PARA, 4], [/reichen Sie .{0,40}(ein|nach)|legen Sie .{0,40}vor|fehlende Unterlagen|fehlen (noch )?(folgende |die folgenden )?Unterlagen|(noch )?Unterlagen (werden )?(noch )?benötigt/i, 3]] },
+    // Einladung zu einem Termin (Meldetermin § 59 SGB II i. V. m. § 309 SGB III): kein Bescheid, die Frist ist der Termin selbst
+    termin: { titel: 'Einladung zu einem Termin', w: [[/Einladung/i, 4], [/§\s*59\s*(?:SGB\s*II\b|Zweite)|§\s*309\s*(?:SGB\s*III\b|Dritte)/i, 4], [/Meldetermin|Bitte (kommen|erscheinen) Sie/i, 3], [/\bum\s*\d{1,2}[:.]\d{2}\s*Uhr/i, 2]] },
     af: { titel: 'Antragsformular', w: [[/[☐□▢]/, 3], [/Bitte (ankreuzen|ausfüllen)|Zutreffendes ankreuzen/i, 3], [/Unterschrift (des|der) Antragstellers?/i, 3], [/^\s*Antrag auf\b/im, 2], [/Angaben zur Person/i, 2]] }
   };
   // Ein Bescheid schlägt die allgemeinen Arten: „Anhörung“ oder Formular-Merkmale stehen manchmal auch in Bescheiden
-  const VORRANG = ['pk', 'vm', 'jc', 'sa', 'wg', 'fk', 'kg', 'anh', 'mit', 'af'];
+  const VORRANG = ['pk', 'vm', 'jc', 'sa', 'wg', 'fk', 'kg', 'anh', 'mit', 'termin', 'af'];
+  // Briefe ohne Entscheidung (kein Bescheid, keine Widerspruchsfrist): Anhörung, Aufforderung zur Mitwirkung, Einladung
+  const OHNE_BESCHEID = ['anh', 'mit', 'termin'];
+  const BESCHEID_ARTEN = ['pk', 'vm', 'jc', 'sa', 'wg', 'fk', 'kg'];
+  // Trennstriche am Zeilenende der Texterkennung zusammenziehen („Mit-“ / „wirkung“ → „Mitwirkung“), nur für die Erkennung
+  function verbinde(t) { return String(t || '').replace(/([A-Za-zÄÖÜäöüß])-[ \t]*\r?\n[ \t]*([a-zäöüß])/g, '$1$2'); }
+  // Merkmale eines Bescheids (Prüfung Brief 02.12.2026, R1): Nur dann zeigt SoLo eine Widerspruchsfrist.
+  // Rechtsbehelfsbelehrung (auch mit Lesefehler), „Widerspruch erheben/einlegen“ (nicht „keinen Widerspruch …“), „Einspruch“ gegen den Bescheid,
+  // oder „Bescheid“ im Betreff (die ersten Zeilen; nicht „Bescheid vom …“ als Verweis, nicht Mahn-/Vollstreckungsbescheid).
+  function bescheidMerkmale(text) {
+    const t = verbinde(text);
+    if (/Rechts(?:behe[l1I]fs|mitte[l1I])\s*-?\s*be[l1I]ehrung/i.test(t)) return true;
+    const re = /(Widerspruch|Einspruch)\s+(?:erheben|einlegen|erhoben|eingelegt|einzulegen|zulässig)|mit dem Einspruch angefochten/gi; let m;
+    while ((m = re.exec(t))) { if (!/kein(?:en)?\s*$|nicht\s*$/i.test(t.slice(Math.max(0, m.index - 12), m.index))) return true; }
+    return zeilen(t).slice(0, 12).some((z) => /bescheid\b/i.test(z) && !/Mahn\s?bescheid|Vollstreckungsbescheid/i.test(z) &&
+      !/\b(?:mein|unser|Ihr|den|dem|des|der|diese)\w*\s+(?:\w+\s+)?Bescheid|Bescheid(?:es)?\s+vom\b|einen Bescheid|ein(?:en)? Bescheid/i.test(z));
+  }
 
   function erkenne(text) {
-    const t = String(text || '');
-    let best = null, bestP = 0;
+    const t = verbinde(text);
+    let best = null, bestP = 0; const punkte = {};
     // Formular: typische Eingabefelder zählen (je Feld 2 Punkte, höchstens 8), Bescheide nennen sie kaum
     const formFelder = [/Name,? Vorname|Familienname/i, /Geburtsdatum/i, /\bIBAN\b/i, /Steuer-?ID|Steueridentifikationsnummer/i, /Ort,? Datum/i, /Unterschrift/i, /Telefon/i, /Staatsangehörigkeit/i, /Familienstand/i]
       .filter((re) => re.test(t)).length;
@@ -31,11 +51,28 @@ const BriefLesen = (function () {
       let p = ARTEN[art].w.reduce((s, [re, g]) => s + (re.test(t) ? g : 0), 0);
       if (art === 'af') p += Math.min(8, formFelder * 2);
       if (art === 'kg' && !/Einspruch|Rechtsbehelfsbelehrung/i.test(t)) p = 0; // Kindergeld nur als Bescheid mit Rechtsbehelf, sonst Anhörung o. Ä.
+      punkte[art] = p;
       if (p > bestP) { best = art; bestP = p; }
     }
-    if (bestP < 3) return { art: null, titel: 'Nicht erkannt', sicher: 0 };
+    const bescheid = bescheidMerkmale(t);
+    // Kein Bescheid-Merkmal im Text, aber Anhörung, Mitwirkung oder Einladung: dann ist es kein Bescheid, auch wenn „Jobcenter“,
+    // „Grundsicherungsgeld“ und „SGB II“ mehr Punkte bringen (Prüfung Brief 02.12.2026, R1: sonst falsche Widerspruchsfrist statt der echten Frist)
+    if (!bescheid && (!best || BESCHEID_ARTEN.indexOf(best) >= 0)) {
+      let nb = null, nbP = 0;
+      for (const art of OHNE_BESCHEID) { const p = punkte[art]; if (p >= 3 && p > nbP) { nb = art; nbP = p; } }
+      if (nb) return { art: nb, titel: ARTEN[nb].titel, sicher: nbP, bescheid };
+    }
+    // Umgekehrt: Bescheid-Merkmal im Text (Rechtsbehelfsbelehrung), aber „Anhörung“ o. Ä. bringt mehr Punkte („Nach Ihrer Anhörung … aufgehoben“):
+    // Es ist eine Entscheidung. Dann zählt die beste Bescheid-Art; ohne erkannte Stelle bleibt die Art offen (vorschlag(): Bescheid einer anderen Stelle).
+    if (bescheid && OHNE_BESCHEID.indexOf(best) >= 0) {
+      let b2 = null, p2 = 0;
+      for (const art of BESCHEID_ARTEN) if (punkte[art] >= 3 && punkte[art] > p2) { b2 = art; p2 = punkte[art]; }
+      if (!b2) return { art: null, titel: 'Nicht erkannt', sicher: 0, bescheid };
+      best = b2; bestP = p2;
+    }
+    if (bestP < 3) return { art: null, titel: 'Nicht erkannt', sicher: 0, bescheid };
     // Jobcenter-Bescheid, der Grundsicherung im Alter nur erwähnt: Jobcenter bleibt
-    return { art: best, titel: ARTEN[best].titel, sicher: bestP };
+    return { art: best, titel: ARTEN[best].titel, sicher: bestP, bescheid };
   }
 
   // ---------- Zahlen und Daten ----------
@@ -68,6 +105,17 @@ const BriefLesen = (function () {
   // Nur gültige Kalenderdaten: die Texterkennung liest „08.02.2023“ auch als „98.02.2023“; ein solches Datum bleibt leer
   function gueltig(m) { const d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])); return d.getUTCDate() === +m[1] && d.getUTCMonth() === +m[2] - 1; }
   function zeilen(text) { return String(text || '').split(/\r?\n/).map((z) => z.replace(/\s+/g, ' ').trim()).filter(Boolean); }
+  // Daten in anderer Schreibweise zum Suchen vereinheitlichen (Prüfung Brief 02.12.2026, G4/G7): „1. Dezember 2026“, „01.12.26“, „01. 12. 2026“,
+  // „01,12.2026“ und Lesefehler O/o statt 0, l/I/| statt 1 („O1.12.2O26“, „01.l2.2026“) → „01.12.2026“. Angezeigt wird immer die Zeile wie im Brief.
+  // Zweistelliges Jahr nur als 20xx; ungültige Kalenderdaten fallen später bei gueltig() heraus.
+  function datumNorm(z) {
+    const x = (v) => v.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1');
+    return mitZahlMonat(String(z)).replace(/\b(20\d{2})-(\d{2})-(\d{2})\b/g, '$3.$2.$1').replace(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/g, '$1.$2.$3').replace(/(^|[^\w.,])([\dOolI|]{1,2})\s?[.,]\s?([\dOolI|]{1,2})\s?\.\s?((?:2[0O]|2O)[\dOolI|]{2}|[\dOolI|]{2})(?![\w.,]|\s?\d)/g, (m, v, d, mo, y) => {
+      if ((d + mo + y).replace(/\D/g, '').length < 4) return m; // „O.l.OO“ o. Ä. ist kein Datum
+      let j = x(y); if (j.length === 2) j = '20' + j;
+      return v + x(d) + '.' + x(mo) + '.' + j;
+    });
+  }
 
   // Spalte „Gesamt“ einer Tabellenzeile: steht hinten (Summe der anderen) oder vorn (BA-Berechnungsbogen: „Regelbedarf 1.250,00 451,00 451,00 348,00“)
   // vorn: Im selben Dokument steht die Summe sonst vorn (siehe richtung); dann auch bei Zeilen, deren Einzelwerte falsch gelesen wurden
@@ -127,7 +175,8 @@ const BriefLesen = (function () {
   // Datum des Bescheids nur aus eindeutigen Mustern: „Datum: 12.03.2026“, „Bescheid vom 12.03.2026“ oder das Datum im Briefkopf
   // („Musterstadt, den 12.03.2026“ oder nur das Datum in einer eigenen Zeile). Ein anderes Datum (Bewilligungszeitraum,
   // „Ihr Antrag vom“, Geburtsdatum) wäre falsch und verschöbe die Widerspruchsfrist; dann bleibt das Feld leer (bitte eintragen).
-  function bescheidDatum(z) {
+  function bescheidDatum(z0) {
+    const z = z0.map(datumNorm);
     const D = '(\\d{1,2}\\.\\d{1,2}\\.20\\d{2})';
     const muster = [new RegExp('(?:^|[^\\wäöüß])(?:Datum|Bescheiddatum)\\s*:?\\s*' + D, 'i'), new RegExp('\\bBescheid(?:es)? vom\\s*' + D, 'i')];
     const gut = (x) => { const d = x.match(DATUM); return d && gueltig(d) ? iso(d) : null; };
@@ -265,14 +314,15 @@ const BriefLesen = (function () {
   const ERKLAERUNG = {
     anh: 'Eine Anhörung kommt, bevor das Amt etwas zu deinen Ungunsten entscheidet, zum Beispiel Geld zurückfordert oder kürzt. Du darfst dich innerhalb der genannten Frist äußern. Erkläre kurz, wie es war, und lege Belege bei. Wenn du nicht antwortest, entscheidet das Amt nach Aktenlage.',
     kg: 'Das ist wohl ein Bescheid der Familienkasse über Kindergeld. Bist du nicht einverstanden, heißt das hier Einspruch, nicht Widerspruch (§ 347 AO). Der Einspruch muss innerhalb eines Monats bei der Familienkasse sein. Der Monat beginnt, wenn der Bescheid als bekannt gegeben gilt: bei Post am vierten Tag, nachdem die Familienkasse ihn zur Post gegeben hat – meist ist das das Datum des Bescheids (§§ 122, 355 AO). Was genau gilt, steht am Ende des Bescheids. SoLo rechnet Kindergeld-Bescheide nicht nach.',
+    termin: 'Das Amt lädt dich zu einem Termin ein. Geh hin und nimm den Brief, deinen Ausweis und die genannten Unterlagen mit. Kannst du nicht kommen (zum Beispiel krank), sag vor dem Termin ab und nenne den Grund, bei Krankheit mit Bescheinigung vom Arzt. Kommst du ohne wichtigen Grund nicht, kann das Amt die Leistung mindern.',
     mit: 'Das Amt braucht noch Unterlagen. Reiche sie bis zur genannten Frist ein, am besten mit Kopie und Eingangsbestätigung. Wenn du etwas nicht rechtzeitig schaffst, schreib das vor Ablauf der Frist und nenne einen Termin. Ohne Unterlagen kann das Amt die Leistung ganz oder teilweise versagen (§ 66 SGB I).'
   };
   // Frist für Anhörung und Mitwirkung: Zeile für Zeile, nur aus Zeilen mit einem Frist-Wort („äußern“, „Unterlagen“, „Frist“ …).
   // Ein anderes Datum im Brief („Leistungen bis zum 31.01.2027 bewilligt“) wäre zu spät. Bei mehreren Daten zählt das früheste;
   // ein festes Datum geht vor einer Dauer („innerhalb von zwei Wochen“). Ergebnis: { frist, zeile, abBrief } oder null.
   // abBrief: Die Zeile sagt, dass die Frist ab dem Datum des Schreibens läuft (dann nie ab dem Tag des Erhalts rechnen).
-  const FRIST_WORT = /(?:^|[^A-Za-zÄÖÜäöüß])(?:äußer|Äußer|Stellung|einreich|einzureich|reichen Sie|vorleg|vorzuleg|legen Sie|Unterlagen|nachreich|nachzureich|Frist|Widerspruch|Gelegenheit|mitteil|mitzuteil|Nachweis|Rückmeldung)/i;
-  const FRIST_ANFANG = /(?:bis zum|bis spätestens(?: zum)?|spätestens bis zum?|spätestens am|innerhalb von|innerhalb eines|innerhalb einer|binnen|bis)\s*$/i;
+  const FRIST_WORT = /(?:^|[^A-Za-zÄÖÜäöüß])(?:äußer|Äußer|Stellung|einreich|einzureich|reichen Sie|vorleg|vorzuleg|legen Sie|Unterlagen|nachreich|nachzureich|Frist|Widerspruch|Gelegenheit|mitteil|mitzuteil|Nachweis|Rückmeldung|senden Sie|schicken Sie|zukommen|übersenden)/i;
+  const FRIST_ANFANG = /(?:bis zum|bis spätestens(?: zum)?|spätestens bis zum?|spätestens am|bis einschließlich|innerhalb von|innerhalb eines|innerhalb einer|binnen|bis)\s*$/i;
   // Datum mit Monatsnamen („15. Dezember 2026“) nur zum Suchen in „15.12.2026“ umschreiben; angezeigt wird die Zeile wie im Brief
   const MONATE = ['januar', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
   function mitZahlMonat(z) {
@@ -283,6 +333,16 @@ const BriefLesen = (function () {
   // („01.01.2026 bis 30.06.2026“, „Leistungen bis 30.06.2027“ ohne Frist-Wort).
   function bisOhneZum(z, m) { return /^bis$/i.test(m[0].replace(/\s*\d.*$/, '').trim()) && (!FRIST_WORT.test(z) || /\d{1,2}\.\d{1,2}\.20\d{2}\s*$/.test(z.slice(0, m.index).trim()) || /bewillig|Zeitraum|gilt|gültig|Leistungen/i.test(z)); }
   const AB_BRIEF = /\bab (?:dem )?(?:Datum|Ausstellungsdatum) (?:dieses|des|dieser|der) (?:Schreibens|Briefe?s|Bescheide?s|Mitteilung|Anhörung|Aufforderung)|\bnach (?:dem )?Datum (?:dieses|des) (?:Schreibens|Briefe?s)|\bvom Datum dieses Schreibens an\b/i;
+  // Kein Fristende, sondern ein Zeitraum oder eine Beschreibung der Unterlagen (Prüfung Brief 02.12.2026, G6): „für die Zeit vom 01.09. bis zum 30.11.“,
+  // „Unterlagen, die bis zum 01.11.2026 ausgestellt wurden“, „(Zeitraum September bis November)“
+  function keinFristende(z, m) {
+    const vor = z.slice(0, m.index), nach = z.slice(m.index + m[0].length, m.index + m[0].length + 40);
+    if (/\d{1,2}\.\d{1,2}\.20\d{2}\s*$|\b(?:vom|ab dem|ab)\s+\d{1,2}\.\d{1,2}\.(?:20\d{2})?\s*$/i.test(vor.trim() + ' ') && /^bis/i.test(m[0])) return true;
+    if (/^\s*(?:ausgestellt|datiert|erstellt|entstanden|angefallen)/i.test(nach)) return true;
+    return /^\s*\(?\s*Zeitraum/i.test(nach) && /(?:Abrechnung|Kontoauszüge|Lohn|Nachweise?) für/i.test(vor);
+  }
+  // Ausdrückliche Frist-Wörter gehen in derselben Zeile vor einem bloßen „bis zum“ („Lohnabrechnungen bis zum 30.11. … spätestens am 15.12. einreichen“)
+  const STARK = /^(?:bis spätestens|spätestens|bis einschließlich|Frist|Termin)/i;
   function fristMitZeile(text) {
     const zl = zeilen(text), re = new RegExp(FRIST.source, 'gi');
     let fest = null, dauer = null;
@@ -291,19 +351,46 @@ const BriefLesen = (function () {
       if (FRIST_ANFANG.test(z) && i + 1 < zl.length) z += ' ' + zl[i + 1]; // „… bis zum“ am Zeilenende, Datum in der nächsten Zeile
       if (!FRIST_WORT.test(z)) continue;
       const zeile = z.length > 160 ? z.slice(0, 157) + '…' : z;
-      z = mitZahlMonat(z);
-      let m; re.lastIndex = 0;
+      z = datumNorm(z);
+      let m; re.lastIndex = 0; const kand = [];
       while ((m = re.exec(z))) {
-        if (bisOhneZum(z, m)) continue;
+        if (bisOhneZum(z, m) || keinFristende(z, m)) continue;
+        kand.push({ m, stark: STARK.test(m[0]) });
+      }
+      const nurStark = kand.some((k) => k.stark && DATUM.test(k.m[1]));
+      for (const { m, stark } of kand) {
         const d = m[1].match(DATUM);
-        if (d) { const x = iso(d); if (!fest || x < fest.iso) fest = { frist: m[1], zeile, iso: x }; }
+        if (d) { if (nurStark && !stark) continue; if (!gueltig(d)) continue; const x = iso(d); if (!fest || x < fest.iso) fest = { frist: m[1], zeile, iso: x }; }
         else if (!dauer) dauer = { frist: m[1], zeile, abBrief: AB_BRIEF.test(z) };
       }
     }
     if (fest) return { frist: fest.frist, zeile: fest.zeile, abBrief: false };
     return dauer;
   }
-  function frist(text) { const r = fristMitZeile(text); return r ? r.frist : null; }
+  // Einladung: der Termin selbst („am 10.12.2026 um 09:30 Uhr“, „Termin: 10.12.2026“, „am Donnerstag, den 10.12.2026, um 9 Uhr“).
+  // Ergebnis wie fristMitZeile: { frist, zeile, abBrief: false, termin: true } oder null
+  const TERMIN = /(?:\bam|\bfür|\bTermin\s*:?)\s+(?:(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag),?\s+(?:den\s+)?)?(\d{1,2}\.\d{1,2}\.20\d{2})(?=\s*,?\s*(?:um|ab|von)\s*\d{1,2}(?:[:.]\d{2})?\s*Uhr|\s*$|\s*[.,;])/i;
+  function terminMitZeile(text) {
+    for (const zz of zeilen(text)) {
+      const z = datumNorm(zz), m = z.match(TERMIN);
+      if (!m || !/Uhr|Termin|kommen|erscheinen|Gespräch|Einladung/i.test(z)) continue;
+      const d = m[1].match(DATUM); if (!d || !gueltig(d)) continue;
+      return { frist: m[1], zeile: zz.length > 160 ? zz.slice(0, 157) + '…' : zz, abBrief: false, termin: true };
+    }
+    return null;
+  }
+  // Frist je Art: Einladung → Termin, sonst Frist aus den Zeilen mit Frist-Wort
+  function fristFuer(text, art) { return art === 'termin' ? terminMitZeile(text) || fristMitZeile(text) : fristMitZeile(text); }
+  function frist(text, art) { const r = fristFuer(text, art); return r ? r.frist : null; }
+  // Was für ein Bescheid (Prüfung Brief 02.12.2026, G3): Aufhebung/Erstattung, Minderung, Ablehnung. Für den Hinweis, dass der Widerspruch
+  // die Kürzung meist nicht aufhält bzw. kein Geld bringt (§ 39 SGB II; SGB XII § 86a SGG; Wohngeld § 80 VwGO). null = keiner davon erkannt.
+  function unterart(text) {
+    const t = verbinde(text);
+    if (/(?:^|[^A-Za-zÄÖÜäöüß])Minderung|Leistungsminderung|(?:^|\s)gemindert/i.test(t)) return 'minderung'; // nicht „Erwerbsminderung“
+    if (/Aufhebungs|Erstattungsbescheid|Rücknahme|(?:wird|werden)[^.\n]{0,80}\b(?:aufgehoben|zurückgenommen)|zu erstatten/i.test(t)) return 'aufhebung';
+    if (/Ablehnungsbescheid|(?:wird|werden)[^.\n]{0,80}\babgelehnt|lehne[n]?\b[^.\n]{0,60}\bab\b/i.test(t)) return 'ablehnung';
+    return null;
+  }
   // Lesbare Anzeige der gefundenen Frist: „innerhalb eines Monats“ liefert nur „Monats“ (das Wort „eines“ steckt im Anfang),
   // „innerhalb einer Woche“ ggf. nur „Woche“. Angezeigt wird dann „1 Monat“ bzw. „1 Woche“; der Rohwert bleibt für die Fristrechnung.
   function fristLesbar(f) {
@@ -318,25 +405,27 @@ const BriefLesen = (function () {
   // Ergebnis: { fristen: [{ frist, zeile }], mahnbescheid, vollstreckungsbescheid, inkasso, art (erkannte Art aus erkenne oder null) }
   // Prüfung Schulden 24.11.2026: auch „bis 15.12.2026“ (mit Frist-Wort, siehe bisOhneZum), „innerhalb einer Woche“, „Frist: 4 Wochen“,
   // „Frist von einem Monat“ und Monatsnamen (mitZahlMonat). Die Rechnung selbst steht in src/fristen.js (§ 26 SGB X, §§ 187–193 BGB).
-  const FRIST = /(?:bis zum|bis spätestens(?: zum)?|spätestens bis zum?|spätestens am|innerhalb von|innerhalb eines|innerhalb einer|binnen|Frist(?: von)?:?|bis(?=\s*\d{1,2}\.\d{1,2}\.20\d{2}))\s*(\d{1,2}\.\d{1,2}\.20\d{2}|(?:zwei|drei|vier|sechs|einem|einer|\d{1,2})\s+(?:Wochen?|Tagen?|Monats?|Monaten)|Monats|Woche)/i;
+  const FRIST = /(?:bis zum|bis spätestens(?: zum)?|spätestens bis zum?|spätestens am|bis einschließlich(?: zum)?|innerhalb von|innerhalb eines|innerhalb einer|binnen|Frist(?: von)?:?|Termin:|bis(?=\s*\d{1,2}\.\d{1,2}\.20\d{2}))\s*(\d{1,2}\.\d{1,2}\.20\d{2}|(?:zwei|drei|vier|sechs|einem|einer|\d{1,2})\s+(?:Wochen?|Tagen?|Monats?|Monaten)|Monats|Woche)/i;
   function andere(text) {
     const t = String(text || ''), fristen = [];
     const zl = zeilen(t), alle = [];
-    for (const z of zl) { const zz = mitZahlMonat(z), m = zz.match(FRIST); if (m && !bisOhneZum(zz, m)) alle.push({ frist: m[1], zeile: z.length > 160 ? z.slice(0, 157) + '…' : z }); }
+    for (const z of zl) { const zz = datumNorm(z), m = zz.match(FRIST); if (m && !bisOhneZum(zz, m) && !keinFristende(zz, m)) alle.push({ frist: m[1], zeile: z.length > 160 ? z.slice(0, 157) + '…' : z }); }
     // Fristen für Widerspruch, Einspruch oder Klage zuerst (stabil sortiert), höchstens 3
     const rf = (x) => (/Widerspruch|Einspruch|Klage/i.test(x.zeile) ? 0 : 1);
     alle.map((x, i) => [x, i]).sort((a, b) => rf(a[0]) - rf(b[0]) || a[1] - b[1]).slice(0, 3).forEach((x) => fristen.push(x[0]));
     // Mahnbescheid: als Überschrift (eigene Zeile, auch „Amtsgericht … – Mahnbescheid“) oder zusammen mit Widerspruch und Zustellung;
     // nicht in Drohsätzen („… werden wir einen Mahnbescheid beantragen“)
-    const mbZ = zl.filter((z) => /Mahnbescheid/i.test(z) && !/beantrag|werden wir/i.test(z));
-    const mbKopf = mbZ.some((z) => /(^|[–—-]\s*)Mahnbescheid\s*$/i.test(z.trim()));
+    const mbZ = zl.filter((z) => /Mahn\s?bescheid/i.test(z) && !/beantrag|werden wir/i.test(z)); // „Mahn bescheid“: Lesefehler (G8)
+    const mbKopf = mbZ.some((z) => /(^|[–—-]\s*)Mahn\s?bescheid(?:\s+vom\b.*)?\s*$/i.test(z.trim()));
     const mb = mbKopf || (mbZ.length > 0 && /Widerspruch/i.test(t) && /Zustellung|zugestellt/i.test(t));
     // Vollstreckungsbescheid: Wort und (Einspruch oder „auf der Grundlage des Mahnbescheids“); ein Mahnbescheid mit eigener
     // Überschrift erwähnt ihn oft nur als Folge, dann zählt er nur mit eigener Überschrift
     const vbKopf = zl.some((z) => /(^|[–—-]\s*)Vollstreckungsbescheid\s*$/i.test(z.trim()));
     const vb = /Vollstreckungsbescheid/i.test(t) && (/Einspruch/i.test(t) || /auf der Grundlage des Mahnbescheids/i.test(t)) && (vbKopf || !mbKopf);
     const e = erkenne(t);
-    return { fristen, mahnbescheid: !vb && mb && /Amtsgericht|Mahngericht/i.test(t), vollstreckungsbescheid: vb, inkasso: /Inkasso/i.test(t), art: e.art };
+    // bescheid/datum: Bescheid mit Monatsfrist (Rente, Krankenkasse …): SoLo rechnet das Ende ab dem Bescheiddatum (Prüfung Brief 02.12.2026, G10)
+    return { fristen, mahnbescheid: !vb && mb && /Amtsgericht|Mahn\s?gericht/i.test(t), vollstreckungsbescheid: vb, inkasso: /Inkasso/i.test(t), art: e.art,
+      bescheid: e.bescheid, datum: bescheidDatum(zl) };
   }
 
   // ---------- Aufforderung zur Senkung der Unterkunfts- oder Heizkosten (§ 22 Abs. 1 SGB II, § 35 SGB XII) ----------
@@ -403,6 +492,38 @@ const BriefLesen = (function () {
     };
   }
 
-  return { erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
+  // ---------- Vorschlag für den Bestätigungsschritt (Entscheidung David 02.12.2026: „Scan zuerst“, danach „Stimmt das?“) ----------
+  // vorschlag(text, kachel) → { absender, art, sicher }. absender: 'jc'|'sa'|'wg'|'fk'|'pk'|'vm'|'an' (andere Stelle)|'af' (Antragsformular);
+  // art: 'bescheid'|'anh'|'mit'|'termin'|'kg'|'ks'|'pflege'|'abrechnung'|'mb'|'vb'|'inkasso'|'anderes'|'af'. kachel: gewählter Absender oder null.
+  // sicher false: SoLo weiß es nicht, die App fragt gleich nach Absender und Art (nie raten).
+  const ABSENDER = ['jc', 'sa', 'wg', 'fk', 'pk', 'vm'];
+  function absenderAus(t) {
+    if (/Jobcenter/i.test(t)) return 'jc';
+    if (/Familienkasse/i.test(t)) return 'fk';
+    if (/Pflegekasse/i.test(t)) return 'pk';
+    if (/Wohngeld(?:stelle|behörde|amt)/i.test(t)) return 'wg';
+    if (/Sozialamt|Amt für Soziales|Sozialhilfe|SGB XII\b|Grundsicherung im Alter/i.test(t)) return 'sa';
+    if (/Hausverwaltung|Vermieter/i.test(t)) return 'vm';
+    return null;
+  }
+  function vorschlag(text, kachel) {
+    const t = verbinde(text), k = ABSENDER.indexOf(kachel) >= 0 ? kachel : null;
+    if (!t.trim()) return { absender: k || 'an', art: 'anderes', sicher: false };
+    const e = erkenne(t), a = andere(t), ks = kostensenkung(t);
+    if (ks.ist && !ks.anhoerung) return { absender: ks.traeger || k || 'an', art: 'ks', sicher: true };
+    if (e.art === 'af') return { absender: 'af', art: 'af', sicher: true };
+    if (a.vollstreckungsbescheid) return { absender: 'an', art: 'vb', sicher: true };
+    if (a.mahnbescheid) return { absender: 'an', art: 'mb', sicher: true };
+    if (OHNE_BESCHEID.indexOf(e.art) >= 0) return { absender: k || absenderAus(t) || 'an', art: e.art, sicher: true };
+    if (e.art === 'kg') return { absender: 'fk', art: 'kg', sicher: true };
+    const artVon = (x) => (x === 'pk' ? 'pflege' : x === 'vm' ? 'abrechnung' : 'bescheid');
+    if (ABSENDER.indexOf(e.art) >= 0) return { absender: e.art, art: artVon(e.art), sicher: true };
+    if (a.inkasso) return { absender: 'an', art: 'inkasso', sicher: true };
+    if (k) return { absender: k, art: k === 'pk' || k === 'vm' ? artVon(k) : e.bescheid ? 'bescheid' : 'anderes', sicher: true };
+    if (e.bescheid) return { absender: absenderAus(t) || 'an', art: 'bescheid', sicher: true };
+    return { absender: absenderAus(t) || 'an', art: 'anderes', sicher: !!(a.fristen.length || absenderAus(t)) };
+  }
+
+  return { vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
 })();
 if (typeof module !== 'undefined') module.exports = BriefLesen;
