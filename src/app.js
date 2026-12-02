@@ -9,6 +9,19 @@
   // erwerbsgemindert und pflegende Angehörige (gleiche Regeln, weniger Leistungen, eigene Startseite; Teil „Variante Pflege“ unten)
   var VARIANTE = /*VARIANTE*/ 'solo';
   var VAR_PFLEGE = VARIANTE === 'pflege';
+  // Umfang beim Bauen (scripts/build.js, UMFANG=start; Entscheidung David 02.12.2026): 'voll' = alle Bereiche, 'start' = schlanke Store-Fassung
+  // ohne „Geld und Schulden“ und „Ich ziehe aus“. Die Liste der ausgeblendeten Bereiche steht NUR in scripts/build.js (UMFAENGE); dort
+  // streicht man einen Bereich, um ihn per Update freizuschalten. Code und gespeicherte Daten der Bereiche bleiben, es führt nur kein Weg hin.
+  var UMFANG = /*UMFANG*/ 'voll';
+  var VAR_START = UMFANG === 'start';
+  var BEREICHE_AUS = /*BEREICHE-AUS*/ [];
+  // Was zu einem Bereich gehört: Ansichten (auch Adressen #…), Startkachel, Suchziele (src/suche.js), Teile der Löschliste
+  var BEREICH_TEILE = {
+    geld: { ansichten: ['sparen', 'haushalt', 'schulden', 'pfaendung'], kachel: 'goGeld', suche: /^(geld|g-.+)$/, loeschen: ['clear.teil.haushalt', 'sl.ordner'] },
+    ausziehen: { ansichten: ['ausziehen'], kachel: 'goAusziehen', suche: /^(ausziehen|a-.+)$/, loeschen: ['az.h'] }
+  };
+  function bereichTeil(art, x) { return BEREICHE_AUS.some(function (b) { var v = BEREICH_TEILE[b] && BEREICH_TEILE[b][art]; return !!v && (v instanceof RegExp ? v.test(x) : v.indexOf(x) >= 0); }); }
+  function ansichtAus(a) { return bereichTeil('ansichten', a); }
   /*VAR-PFLEGE-ANFANG oben*/
   // Leistungen der Pflege-Variante (ids aus test/karten.js): Pflege, häufige Hilfen im Alter und bei dauerhafter Erwerbsminderung.
   // Gerechnet wird mit denselben Regeln (src/rules.js); die Variante filtert nur die Anzeige (varFilter).
@@ -876,7 +889,7 @@
 
   // Was „Alle Angaben löschen“ löscht. Neue Teile hier ergänzen: Sprachschlüssel clear.teil.*
   // Ist ein gespeicherter Vorgang geöffnet, nennt der Text ihn: gelöscht wird nur in diesem Vorgang, andere bleiben.
-  var LOESCH_TEILE = ['clear.teil.form', 'clear.teil.person'].concat(window.Haushalt ? ['clear.teil.haushalt'] : [], window.Ausziehen ? ['az.h'] : [], window.FristenOrdner ? ['fri.karte'] : [], window.Antraege ? ['ant.ordner'] : [], window.Schulden && !VAR_PFLEGE ? ['sl.ordner'] : [], ['clear.teil.mehr']);
+  var LOESCH_TEILE = ['clear.teil.form', 'clear.teil.person'].concat(window.Haushalt ? ['clear.teil.haushalt'] : [], window.Ausziehen ? ['az.h'] : [], window.FristenOrdner ? ['fri.karte'] : [], window.Antraege ? ['ant.ordner'] : [], window.Schulden && !VAR_PFLEGE ? ['sl.ordner'] : [], ['clear.teil.mehr']).filter(function (k) { return !bereichTeil('loeschen', k); }); // Umfang: ausgeblendete Bereiche nicht nennen (ihre Daten löscht „Alle Angaben löschen“ trotzdem mit)
   function loeschWas() { return t('l.einsWas', { teile: LOESCH_TEILE.map(function (k) { return k === 'az.h' || k === 'sl.ordner' || k === 'ant.ordner' ? '„' + t(k) + '“' : t(k); }).join(', ') }); }
   function loeschEinsTitel(v) { return v && v.name ? t('l.eins', { name: v.name }) : t('l.einsOhne'); }
   // Einen Vorgang ganz löschen (Name und alle Angaben in Vorgaenge.DATEN); der letzte wird durch einen leeren ersetzt
@@ -3879,7 +3892,7 @@
 
   // ----- Bereiche: Start, Leistungen (Leistungscheck), Brief prüfen -----
   // Beim Öffnen die Startseite; „#leistungen“ und „#briefe“ öffnen den Bereich direkt (Links, Tests).
-  var ANSICHTEN = ['start', 'leistungen', 'briefe', 'pflege', 'pflegeinfo', 'pflegestart', 'einst', 'ordner', 'pfaendung', 'sparen', 'haushalt', 'ausziehen', 'schulden'].concat(VAR_PFLEGE ? ['sen'] : []); // „pflege“: Pflegegrad-Einschätzung, gehört zu Leistungen
+  var ANSICHTEN = ['start', 'leistungen', 'briefe', 'pflege', 'pflegeinfo', 'pflegestart', 'einst', 'ordner', 'pfaendung', 'sparen', 'haushalt', 'ausziehen', 'schulden'].concat(VAR_PFLEGE ? ['sen'] : []).filter(function (a) { return !ansichtAus(a); }); // Umfang: ausgeblendete Bereiche fehlen, Adressen dorthin führen zur Startseite; // „pflege“: Pflegegrad-Einschätzung, gehört zu Leistungen
   var aktAnsicht = 'leistungen';
   // Herkunft merken: „Zurück“, Leiste und Android-Taste folgen ihr (keine festen Ziele)
   var NAV_BEREICHE = ['start', 'ordner', 'einst']; // Leiste unten; Leistungen und Briefe erreicht man über die Startkacheln (markieren Start)
@@ -4597,12 +4610,12 @@
       if (ast) zeile('antraege', t('ant.ordner'), ast.text, '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 14l3 3 5-6"/>', function () { usZeigen('ordner', 'antraege', true); });
       else if (gew && !window.Antraege) zeile('mappe', t('ordner.mappe'), t('ordner.mappe.n', { n: gew }), '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13h6"/>', function () { oeffneVon('leistungen', false); $('mappeMake').click(); var hm = $('h-mappe'); if (hm) { hm.setAttribute('tabindex', '-1'); hm.focus({ preventScroll: true }); } });
     }
-    if (window.Haushalt && Haushalt.rest) {
+    if (window.Haushalt && Haushalt.rest && !ansichtAus('haushalt')) {
       var hr = null; try { hr = Haushalt.rest(); } catch (e) {}
       if (hr && !hr.leer && hr.ausgefuellt !== false) zeile('haushalt', t('hb.h'), hr.rest >= 0 ? t('hb.rest', { b: { eur: hr.restEuro } }) : t('hb.fehlt', { b: { eur: -hr.restEuro } }), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15 15h2"/>', function () { oeffneVon('haushalt', true); });
     }
     // Schulden-Liste: nur die Zahl der offenen Einträge (keine Summe) und die nächste Frist, solange es die Fristen in „Mein Ordner“ (src/fristen.js, FristenOrdner) nicht gibt
-    if (window.Schulden && Schulden.kurz) {
+    if (window.Schulden && Schulden.kurz && !ansichtAus('schulden')) {
       var sk = null; try { sk = Schulden.kurz(); } catch (e) {}
       if (sk && sk.n) zeile('schulden', t('sl.ordner'), t('sl.ordner.st', { n: sk.n }) + (sk.frist && !window.FristenOrdner ? ' · ' + t('sl.ordner.frist', { d: Fmt.datum(new Date(+sk.frist.slice(0, 4), +sk.frist.slice(5, 7) - 1, +sk.frist.slice(8, 10)), lang) }) : ''), '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', function () { oeffneVon('schulden', true); });
     }
@@ -4619,7 +4632,7 @@
       var kbDoc = null; try { var kbP = kbRoh ? Weitergabe.pruefen({ s: 1, typ: 'auswahl', blatt: JSON.parse(kbRoh) }) : null; kbDoc = kbP && kbP.blatt; } catch (e) { kbDoc = null; }
       if (kbDoc) zeile('beratung', t('kw.ordner'), t('kw.ordner.st', { n: kbDoc.abschnitte.length }), '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M14 3v5h5"/>', function () { Klient.zeigen(kbDoc); });
     }
-    if (pf && pf.art && pf.schritt > 0) zeile('pfaendung', t('ordner.pfaendung'), t(pf.art === 'lohn' ? 'pf.lohn' : 'pf.konto'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>', function () { oeffneVon('pfaendung', true); });
+    if (pf && pf.art && pf.schritt > 0 && !ansichtAus('pfaendung')) zeile('pfaendung', t('ordner.pfaendung'), t(pf.art === 'lohn' ? 'pf.lohn' : 'pf.konto'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>', function () { oeffneVon('pfaendung', true); });
     ul.hidden = !ul.children.length;
     // Überschrift „Gespeichert“ über den Inhalten; bei mehreren Vorgängen mit Namen des geöffneten (auch wenn er noch leer ist)
     var ih = $('orInhaltH');
@@ -5201,6 +5214,7 @@
     briefFormular(true);
   });
   if ($('an-pfaendung')) $('an-pfaendung').addEventListener('click', function () { oeffneVon('pfaendung', true); });
+  if ($('an-pfaendung') && ansichtAus('pfaendung')) { var anP = $('an-pfaendung'), anB = anP.closest('.btns'); (anB && anB.children.length === 1 ? anB : anP).classList.add('umfang-aus'); } // Umfang: kein Weg zum Pfändungsrechner
   if ($('an-eingabe')) $('an-eingabe').hidden = true; // in der App liest das Einlesen oben den Brief
   // Antragsformular: Hinweis auf das Nachladen der Texterkennung gilt nur für die Web-Version; in der App liest das Gerät selbst
   if (NATIVE && $('scLocalNote')) { $('scLocalNote').setAttribute('data-t', 'el.privat'); $('scLocalNote').textContent = t('el.privat'); }
@@ -5432,7 +5446,7 @@
   if (window.Suche) {
     Suche.init({ t: t, lang: function () { return lang; }, schluessel: function () { return lang + (lang === 'de' && einfachSprache ? '-e' : ''); },
       titel: function (z) { return sucheTitel(z, false); }, titelDe: function (z) { return sucheTitel(z, true); },
-      gehe: sucheGehe, check: function () { sucheGehe('check'); }, erlaubt: VAR_PFLEGE ? varZiel : null });
+      gehe: sucheGehe, check: function () { sucheGehe('check'); }, erlaubt: VAR_PFLEGE ? varZiel : BEREICHE_AUS.length ? function (id) { return !bereichTeil('suche', id); } : null }); // Umfang: keine Treffer in ausgeblendeten Bereichen
     Suche.sprache();
   }
   if (window.Klient) {
@@ -6005,6 +6019,14 @@
   if (window.__SOLO_TEST__) window.__soloVariante.fragen = varFragen;
   /*VAR-PFLEGE-ENDE*/
 
+  // Umfang (UMFANG=start): Startkacheln ausgeblendeter Bereiche aus dem Raster nehmen. Die Knöpfe bleiben versteckt im Dokument (Klick-Handler,
+  // spätere Freischaltung); das Raster zählt so nur die sichtbaren Kacheln (Spalten, letzte Kachel über die ganze Breite).
+  BEREICHE_AUS.forEach(function (b) {
+    var k = $(BEREICH_TEILE[b].kachel), v = $('v-start'); if (!k || !v) return;
+    var box = $('umfangAus'); if (!box) { box = document.createElement('div'); box.id = 'umfangAus'; box.className = 'umfang-aus'; box.hidden = true; v.appendChild(box); }
+    box.appendChild(k);
+  });
+  if (VAR_START) document.documentElement.classList.add('umfang-start');
   if (VAR_PFLEGE) { varInit(); if (aktAnsicht === 'start') varAnsicht('start'); }
   Store.get('lotse.state', stateLaden);
   function stateLaden(v) {

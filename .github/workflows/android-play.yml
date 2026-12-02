@@ -27,6 +27,12 @@ on:
         default: 'completed'
         type: choice
         options: ['completed', 'draft']
+      umfang:
+        description: 'Umfang: start = Store-Fassung zum Markteintritt (Leistungen, Brief, Pflege, Mein Ordner), voll = alle Bereiche (docs/UMFANG-START.md)'
+        required: true
+        default: 'start'
+        type: choice
+        options: ['start', 'voll']
 
 permissions:
   contents: read
@@ -62,7 +68,10 @@ jobs:
         run: npm test
       - run: npm ci
         working-directory: app
-      - run: npm run build:app
+      - name: App bauen (Umfang ${{ inputs.umfang || 'start' }})
+        run: npm run build:app
+        env:
+          UMFANG: ${{ inputs.umfang || 'start' }}
       - name: Signiertes App-Bundle bauen
         working-directory: app/android
         env:

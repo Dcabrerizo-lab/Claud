@@ -17,6 +17,12 @@ on:
         default: 'macos-15-intel'
         type: choice
         options: ['macos-26', 'macos-15', 'macos-15-intel']
+      umfang:
+        description: 'Umfang: start = Store-Fassung zum Markteintritt (Leistungen, Brief, Pflege, Mein Ordner), voll = alle Bereiche (docs/UMFANG-START.md)'
+        required: true
+        default: 'start'
+        type: choice
+        options: ['start', 'voll']
 
 permissions:
   contents: read
@@ -50,7 +56,10 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: app
-      - run: npm run build:app
+      - name: App bauen (Umfang ${{ inputs.umfang || 'start' }})
+        run: npm run build:app
+        env:
+          UMFANG: ${{ inputs.umfang || 'start' }}
       - name: Nur der Sozialleistungslotse (Bundle-ID prüfen)
         run: |
           ids=$(grep -o 'PRODUCT_BUNDLE_IDENTIFIER = [^;]*' app/ios/App/App.xcodeproj/project.pbxproj | sort -u)
