@@ -73,6 +73,13 @@ ok('[A] „Minderung des Einkommens“ im Bewilligungsbescheid ist keine Leistun
 const wsb = kopf + 'Widerspruchsbescheid\nDer Widerspruch vom 03.11.2026 gegen den Bescheid vom 20.10.2026 wird als unbegründet zurückgewiesen.\nRechtsbehelfsbelehrung\nGegen diese Entscheidung kann innerhalb eines Monats nach Bekanntgabe Klage beim Sozialgericht Nürnberg erhoben werden.';
 ok('[A] Widerspruchsbescheid: Unterart wsb (Klage statt Widerspruch, § 87 SGG)', L.unterart(wsb) === 'wsb' && L.vorschlag(wsb, 'jc').art === 'bescheid', L.unterart(wsb));
 ok('[A] Bescheid, der einen Widerspruchsbescheid nur erwähnt, ist kein Widerspruchsbescheid', L.unterart(aufhebung + '\nDer Widerspruchsbescheid vom 01.10.2026 bleibt unberührt.') === 'aufhebung');
+// Punkt e (unabhängige Prüfung 02.12.2026): Mitwirkung überwiegt, auch wenn der Brief „Widerspruch einlegen“ nur erwähnt
+const mitWid = kopf + 'Aufforderung zur Mitwirkung\nSie beziehen Grundsicherungsgeld nach dem SGB II.\nBitte reichen Sie die folgenden Unterlagen bis zum 15.12.2026 ein:\n- Kontoauszüge\nKommen Sie dem nicht nach, können die Leistungen versagt werden (§§ 60, 66 SGB I).\nGegen einen späteren Bescheid können Sie Widerspruch einlegen.';
+ok('[A] Mitwirkung mit „Widerspruch einlegen“ im Text bleibt Mitwirkung', L.vorschlag(mitWid, 'jc').art === 'mit' && L.erkenne(mitWid).art === 'mit' && !L.erkenne(mitWid).bescheid, L.erkenne(mitWid));
+ok('[A] Mitwirkung mit „Widerspruch einlegen“: Frist 15.12.2026', (L.fristFuer(mitWid, 'mit') || {}).frist === '15.12.2026');
+const mitWid2 = kopf + 'Ihr Antrag auf Grundsicherungsgeld\nIhre Mitwirkung ist erforderlich (§ 60 SGB I). Bitte legen Sie die Lohnabrechnung bis zum 15.12.2026 vor. Sonst kann die Leistung versagt werden (§ 66 SGB I). Gegen die Versagung könnten Sie dann Widerspruch einlegen.';
+ok('[A] Mitwirkung + §§ 60, 66 SGB I ohne Betreff, „Widerspruch einlegen“ erwähnt: Mitwirkung', L.vorschlag(mitWid2, 'jc').art === 'mit', L.erkenne(mitWid2));
+ok('[A] Versagungsbescheid ohne das Wort Rechtsbehelfsbelehrung, aber „Bescheid“ im Betreff bleibt Bescheid', L.vorschlag(kopf + 'Versagungsbescheid\nSie haben die Unterlagen nicht vorgelegt (Mitwirkung, §§ 60, 66 SGB I). Das Grundsicherungsgeld wird versagt.\nGegen diesen Bescheid können Sie Widerspruch einlegen.', 'jc').art === 'bescheid');
 ok('[A] Antragsformular bleibt Formular (nicht Mitwirkung)', L.vorschlag('Antrag auf Wohngeld\nBitte ankreuzen\nFamilienname, Vorname\nGeburtsdatum\nIBAN\nOrt, Datum\nUnterschrift des Antragstellers\nBitte legen Sie die Nachweise vor.', null).art === 'af');
 
 // ---------- 3. Briefdatum in anderen Schreibweisen (G4) ----------

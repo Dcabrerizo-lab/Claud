@@ -32,13 +32,28 @@ const BriefLesen = (function () {
   // Merkmale eines Bescheids (Prüfung Brief 02.12.2026, R1): Nur dann zeigt SoLo eine Widerspruchsfrist.
   // Rechtsbehelfsbelehrung (auch mit Lesefehler), „Widerspruch erheben/einlegen“ (nicht „keinen Widerspruch …“), „Einspruch“ gegen den Bescheid,
   // oder „Bescheid“ im Betreff (die ersten Zeilen; nicht „Bescheid vom …“ als Verweis, nicht Mahn-/Vollstreckungsbescheid).
+  const RBB = /Rechts(?:behe[l1I]fs|mitte[l1I])\s*-?\s*be[l1I]ehrung/i;
+  // nurKopf: nur Zeilen, die wie eine Überschrift aussehen (kurz, kein ganzer Satz)
+  const kopfZeile = (z) => z.length <= 90 && !/[.!?]$/.test(z) && !/[.!?]\s+\S/.test(z);
+  function bescheidKopf(t, nurKopf) {
+    return zeilen(t).slice(0, 12).some((z) => /bescheid\b/i.test(z) && (!nurKopf || kopfZeile(z)) && !/Mahn\s?bescheid|Vollstreckungsbescheid/i.test(z) &&
+      !/\b(?:mein|unser|Ihr|den|dem|des|der|diese)\w*\s+(?:\w+\s+)?Bescheid|Bescheid(?:es)?\s+vom\b|einen Bescheid|ein(?:en)? Bescheid/i.test(z));
+  }
   function bescheidMerkmale(text) {
     const t = verbinde(text);
-    if (/Rechts(?:behe[l1I]fs|mitte[l1I])\s*-?\s*be[l1I]ehrung/i.test(t)) return true;
+    if (RBB.test(t)) return true;
     const re = /(Widerspruch|Einspruch)\s+(?:erheben|einlegen|erhoben|eingelegt|einzulegen|zulässig)|mit dem Einspruch angefochten/gi; let m;
     while ((m = re.exec(t))) { if (!/kein(?:en)?\s*$|nicht\s*$/i.test(t.slice(Math.max(0, m.index - 12), m.index))) return true; }
-    return zeilen(t).slice(0, 12).some((z) => /bescheid\b/i.test(z) && !/Mahn\s?bescheid|Vollstreckungsbescheid/i.test(z) &&
-      !/\b(?:mein|unser|Ihr|den|dem|des|der|diese)\w*\s+(?:\w+\s+)?Bescheid|Bescheid(?:es)?\s+vom\b|einen Bescheid|ein(?:en)? Bescheid/i.test(z));
+    return bescheidKopf(t);
+  }
+  // Aufforderung zur Mitwirkung, die „Widerspruch einlegen“ nur erwähnt („Gegen einen späteren Bescheid können Sie Widerspruch einlegen“):
+  // kein Bescheid, wenn die Mitwirkung klar überwiegt – „Mitwirkung“ im Betreff (erste Zeilen) oder „Mitwirkung“ zusammen mit §§ 60, 66 SGB I –
+  // und weder eine Rechtsbehelfsbelehrung noch „Bescheid“ im Betreff steht (unabhängige Prüfung 02.12.2026, Punkt e).
+  // Ein Versagungsbescheid nach § 66 SGB I hat beides und bleibt ein Bescheid.
+  function mitwirkungKlar(t) {
+    if (RBB.test(t) || bescheidKopf(t, true)) return false;
+    const kopf = zeilen(t).slice(0, 15).some((z) => /Mitwirkung/i.test(z) && kopfZeile(z));
+    return kopf || (/Mitwirkung/i.test(t) && MIT_PARA.test(t));
   }
 
   // „Einladung“ als Überschrift in den ersten Zeilen (nicht „Ihrer Einladung vom … sind Sie nicht gefolgt“ in einem Minderungsbescheid)
@@ -66,6 +81,7 @@ const BriefLesen = (function () {
     // (BA, Fachliche Weisungen § 59 SGB II Rz. 59.1, Stand 01.07.2023, arbeitsagentur.de, abgerufen 02.12.2026). Ein Widerspruch ändert am Termin
     // nichts (§ 39 Nr. 3 SGB II). Für den Nutzer zählt der Termin, nicht eine Widerspruchsfrist: Steht „Einladung“ als Überschrift oben und
     // nennt der Brief § 59 SGB II/§ 309 SGB III oder einen Meldetermin, bleibt es eine Einladung (unabhängige Prüfung 02.12.2026).
+    if (bescheid && punkte.mit >= 7 && mitwirkungKlar(t)) return { art: 'mit', titel: ARTEN.mit.titel, sicher: punkte.mit, bescheid: false };
     if (bescheid && punkte.termin >= 7 && einladungKopf(t)) return { art: 'termin', titel: ARTEN.termin.titel, sicher: punkte.termin, bescheid: false };
     // Kein Bescheid-Merkmal im Text, aber Anhörung, Mitwirkung oder Einladung: dann ist es kein Bescheid, auch wenn „Jobcenter“,
     // „Grundsicherungsgeld“ und „SGB II“ mehr Punkte bringen (Prüfung Brief 02.12.2026, R1: sonst falsche Widerspruchsfrist statt der echten Frist)

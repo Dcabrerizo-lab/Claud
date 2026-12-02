@@ -153,6 +153,17 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Ohne Leistungscheck: kein „0 €“, keine Haushaltszeile, aber Tipp', !/€/.test(leer) && !/Erwachsene/.test(leer) && /Leistungscheck/.test(leer), leer.slice(0, 400));
   await ctx2.close();
   ok('Keine Skriptfehler', fehler.length === 0, fehler);
+  // Widerspruchsbescheid (unabhängige Prüfung 02.12.2026): „Klage bis …“, kein Knopf „Widerspruch schreiben“, Hinweis Rechtsantragstelle
+  {
+    const ctx3 = await b.newContext({ viewport: { width: 360, height: 760 }, locale: 'de-DE' }); const w = await ctx3.newPage(); await w.addInitScript(SF_ALLES);
+    await w.goto(APP); await w.waitForTimeout(300); await w.click('#goBriefe'); await w.click('#brief-jc'); await w.click('#elPaste');
+    await w.fill('#elText', 'Jobcenter Musterstadt\nDatum: ' + BESCHEID.split('-').reverse().join('.') + '\nWiderspruchsbescheid\nIhr Widerspruch gegen den Bescheid über Grundsicherungsgeld nach dem SGB II wird zurückgewiesen.\nRechtsbehelfsbelehrung\nGegen diese Entscheidung kann innerhalb eines Monats nach Bekanntgabe Klage beim Sozialgericht erhoben werden.');
+    await w.click('#elLesen'); await w.click('#elJa'); await w.click('#bs-fristbox .pp-datum-ok');
+    const txt = await w.textContent('#bs-fristbox .pp-frist-aus');
+    ok('[brief-r1] Widerspruchsbescheid: „Klage bis“ statt „Widerspruch bis“, Hinweis Rechtsantragstelle', new RegExp('Klage bis ' + BIS.replace(/\./g, '\\.')).test(txt) && !/Widerspruch bis/.test(txt) && /Rechtsantragstelle/.test(txt), txt);
+    ok('[brief-r1] Widerspruchsbescheid: Knopf „Widerspruch schreiben“ ausgeblendet', await w.evaluate(() => document.getElementById('bs-wid-mach').hidden));
+    await ctx3.close();
+  }
   await b.close();
   console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Bereiche-Test bestanden: ${n} Prüfungen (Startseite, vier Bereiche, Brief prüfen mit 6 Prüfungen, alte Fristen gelöscht, Sprache, Computer)`);
   process.exit(f ? 1 : 0);
