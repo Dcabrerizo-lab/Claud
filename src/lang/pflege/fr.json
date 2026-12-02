@@ -264,7 +264,7 @@
   "pfl.ui.bed.stand": "Montants au : {stand}.",
   "pfl.pu.geld.t": "Argent pour les soins à domicile (Pflegegeld)",
   "pfl.pu.geld.x": "Versé sur le compte si des proches, des amis ou des voisins s'occupent de la personne. La personne aidée décide librement de son utilisation.",
-  "pfl.pu.geld.m0": "Avec les degrés 4 et 5, c'est aussi possible chaque trimestre sur demande.",
+  "pfl.pu.geld.m0": "Avec les degrés 4 et 5, cette visite de conseil est aussi possible chaque trimestre sur demande.",
   "pfl.pu.geld.w": "Avec le Pflegegeld, une visite de conseil obligatoire et gratuite a lieu à domicile une fois par semestre. Si elle n'a pas lieu, la caisse d'assurance dépendance (Pflegekasse) peut réduire le Pflegegeld.",
   "pfl.pu.dienst.t": "Un service de soins vient à domicile (Pflegesachleistung)",
   "pfl.pu.dienst.x": "Pas d'argent sur le compte : le service de soins facture directement la Pflegekasse jusqu'à ce montant.",

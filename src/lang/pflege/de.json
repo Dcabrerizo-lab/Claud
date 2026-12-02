@@ -264,7 +264,7 @@
   "pfl.ui.bed.stand": "Stand der Beträge: {stand}.",
   "pfl.pu.geld.t": "Geld für die Pflege zu Hause (Pflegegeld)",
   "pfl.pu.geld.x": "Kommt aufs Konto, wenn Angehörige, Freunde oder Nachbarn pflegen. Die gepflegte Person entscheidet frei, wofür sie es verwendet.",
-  "pfl.pu.geld.m0": "Bei Pflegegrad 4 und 5 geht das auf Wunsch auch jedes Vierteljahr.",
+  "pfl.pu.geld.m0": "Bei Pflegegrad 4 und 5 kommt die Beratung auf Wunsch auch jedes Vierteljahr.",
   "pfl.pu.geld.w": "Mit Pflegegeld kommt einmal im halben Jahr eine kostenlose Pflicht-Beratung ins Haus. Fällt sie aus, kann die Pflegekasse das Pflegegeld kürzen.",
   "pfl.pu.dienst.t": "Pflegedienst kommt ins Haus (Pflegesachleistung)",
   "pfl.pu.dienst.x": "Kein Geld aufs Konto: Der Pflegedienst rechnet bis zu diesem Betrag direkt mit der Pflegekasse ab.",

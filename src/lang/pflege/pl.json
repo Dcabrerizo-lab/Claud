@@ -264,7 +264,7 @@
   "pfl.ui.bed.stand": "Kwoty według stanu na: {stand}.",
   "pfl.pu.geld.t": "Pieniądze na opiekę w domu (Pflegegeld)",
   "pfl.pu.geld.x": "Wpływają na konto, jeśli opiekują się krewni, przyjaciele lub sąsiedzi. Osoba otrzymująca opiekę sama decyduje, na co je przeznaczy.",
-  "pfl.pu.geld.m0": "Przy stopniach opieki 4 i 5 na życzenie także co kwartał.",
+  "pfl.pu.geld.m0": "Przy stopniach opieki 4 i 5 wizyta doradcza na życzenie także co kwartał.",
   "pfl.pu.geld.w": "Przy Pflegegeld raz na pół roku odbywa się w domu bezpłatna obowiązkowa wizyta doradcza. Jeśli się nie odbędzie, kasa ubezpieczenia pielęgnacyjnego (Pflegekasse) może zmniejszyć Pflegegeld.",
   "pfl.pu.dienst.t": "Serwis opiekuńczy przychodzi do domu (Pflegesachleistung)",
   "pfl.pu.dienst.x": "Bez pieniędzy na konto: serwis opiekuńczy rozlicza się do tej kwoty bezpośrednio z Pflegekasse.",
