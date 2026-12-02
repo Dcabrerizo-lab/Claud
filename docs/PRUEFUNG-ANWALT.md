@@ -1,94 +1,82 @@
 # SoLo – Sozialleistungslotse: Unterlage für die rechtliche Prüfung
 
-Stand: 14. November 2026, Version 1.1.0. Für eine Rechtsanwältin oder einen Rechtsanwalt mit Schwerpunkt Sozial- und
-Verwaltungsrecht (gegebenenfalls zusätzlich IT-/Datenschutzrecht). Ziel: in wenigen Stunden die Risiken bewerten und die
-Rechenregeln stichprobenartig prüfen.
+Stand: 2. Dezember 2026, **Version 1.11.0, Start-Version** (Store-Fassung zum Markteintritt, `docs/UMFANG-START.md`). Ersetzt den Stand vom
+14.11.2026 (Version 1.1.0). Für eine Rechtsanwältin oder einen Rechtsanwalt mit Schwerpunkt Sozial-/Verwaltungsrecht und IT-/Legal-Tech-Recht;
+Markenfrage gegebenenfalls getrennt. Ziel: **in 2–4 Stunden** Risiken bewerten und konkrete Änderungen empfehlen. Grundlage der Fragen:
+Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
 
-## 1. Was die App ist
-- Offline-App (Android, iOS, Web) für Laien. Fragebogen zu Haushalt, Einkommen, Miete, Vermögen, Behinderung, Pflege, Arbeit.
-- Ergebnis: 31 Karten (Leistungen) mit Einstufung „wahrscheinlich“ / „möglich“ / „eher nicht“, grober Betrag oder Spanne,
-  zuständige Stelle (mit Anschrift, wo belegt), Unterlagen, Hinweise. Dazu eine „Antragsmappe“: formlose Antragsschreiben und
-  ein Angabenblatt als PDF.
-- Keine Server, keine Konten, keine Weitergabe von Daten. Angaben bleiben auf dem Gerät.
-- Preis im Store: 1,49 € einmalig (geplant), Tester kostenlos.
+## 1. Was die App ist (Start-Version)
+- Offline-App für Android und iPhone (dazu eine Web-Datei), für Laien. Keine Server, keine Konten; Angaben bleiben verschlüsselt auf dem Gerät.
+- **Welche Hilfen stehen mir zu?** Fragebogen → 32 Karten (Leistungen) mit „wahrscheinlich / möglich / unwahrscheinlich“, grobem Betrag oder Spanne,
+  Unterlagen, Hinweisen. **Zuständige Stelle per Postleitzahl** bundesweit aus dem Portalverbund (PVOG), je Leistung für 43–89 % der Gemeinden;
+  sonst nur die Art der Stelle (`docs/BEHOERDEN-BUNDESWEIT.md`). **Antrag vorbereiten:** formlose Anträge und Antragsmappe als PDF.
+- **Ich habe einen Brief bekommen:** Brief scannen/PDF/Text oder Werte eingeben → Art des Briefs erkennen, Fristen berechnen, Bescheid nachrechnen,
+  Entwurf eines Widerspruchs (siehe Abschnitt 3).
+- **Pflege:** Leistungen je Pflegegrad, Einschätzung des Pflegegrads nach § 15 SGB XI.
+- **Fristen & Anträge:** Fristen mit lokaler Erinnerung, Stand der Anträge.
+- Ausgeblendet (gleicher Code, später freischaltbar): „Geld und Schulden“ (Pfändung, Schulden-Liste, Inkasso, Haushaltsplan), „Ich ziehe aus“.
+- 10 Sprachen + Einfache Sprache (Somali, Paschtu, Dari ausgeblendet); Übersetzungen maschinell, nicht muttersprachlich geprüft, Hinweis „deutscher Text gilt“.
+- Verkauf: einmalig über Google Play und App Store (Preis noch offen, geplant 1,49 €). **Zwei Verkäufer:** Google: David Cabrerizo; Apple: Natascha Cabrerizo y Polo.
 
-## 2. Fragen an die Prüfung (bitte bewerten)
-1. **Rechtsdienstleistungsgesetz:** Ist die automatische Einschätzung im Einzelfall eine Rechtsdienstleistung nach § 2 Abs. 1
-   RDG (vgl. BGH, Urteil vom 9.9.2021, I ZR 113/20, „Smartlaw“)? Ändert der Verkaufspreis etwas? Reichen die Hinweise
-   (Abschnitt 4)? Sind einzelne Formulierungen („Anspruch ist wahrscheinlich“, Beträge) zu konkret?
-2. **Haftung:** Haftungsrisiko bei falscher Einschätzung (z. B. Nutzer stellt keinen Antrag wegen „eher nicht“)? Wie ist die
-   Haftung gegenüber Verbrauchern bei einer bezahlten App sinnvoll und zulässig begrenzt?
-3. **Aktualisierungspflicht (§ 327f BGB):** Wie lange und in welchem Umfang müssen Gesetzesänderungen nachgeliefert werden?
-   Vorgesehen: jährliche Prüfung zum 1.12., Hinweis in der App ab 1.1., wenn die Regeln nicht geprüft sind.
-4. **Antragsmappe:** Sind die Musterschreiben als formlose Anträge geeignet (Antragsdatum, § 16 SGB I, § 37 SGB II,
-   Rückwirkung je Leistung)? Gibt es Formulierungen, die schaden können?
-5. **Datenschutz:** Datenschutzerklärung (`datenschutz.html`) einschließlich der optionalen Auswertung eines Fotos mit Claude
-   (nur Web-Version innerhalb von Claude, Einwilligung je Foto, Gesundheitsdaten, Drittland USA).
-6. **Impressum, Verbraucherrecht, Barrierefreiheit:** Impressum nach § 5 DDG; Pflichten nach dem
-   Barrierefreiheitsstärkungsgesetz (die App ist nach WCAG 2.1 AA automatisiert geprüft); Werbeaussagen im Store
-   („31 Leistungen“, „offline“).
-7. **Amtliche Formulare (Ausfüllhilfe, Abschnitt 8):** Darf die App die Formulare der Bundesagentur für Arbeit (Jobcenter,
-   Familienkasse) und den Wohngeld-Vordruck mitliefern und vorausfüllen (§ 5 UrhG amtliche Werke; Nutzungsbedingungen der BA)?
-   Haftung, wenn eine vorausgefüllte Ja/Nein-Antwort nicht stimmt (Hinweis: „Prüfe jedes vorausgefüllte Feld, bevor du
-   unterschreibst“)? Pflicht, neue Formularstände nachzuliefern?
-8. **Zuständige Stellen und Anschriften:** Anschriften stammen aus Impressen und Wikipedia, mit Quelle und Datum und dem Hinweis,
-   vor dem Absenden zu prüfen. Ausreichend?
+## 2. Hinweise, die die App heute gibt
+- Erststart, Ergebnis, Ergebnisblatt, Impressum: „Orientierung … keine Rechtsberatung … prüft keinen Einzelfall rechtlich … Über deinen Anspruch entscheidet
+  immer die zuständige Stelle … kostenlose Sozialberatungen“. Impressum: Schätzungen ohne Gewähr, maßgeblich ist der Bescheid.
+- Bescheid prüfen: „Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht.“ (`rb.satz`); den Widerspruchsentwurf prüft, ergänzt und unterschreibt die Person selbst.
+- Startkachel „Ich habe einen Brief bekommen“: „Bescheid, Abrechnung oder Gutachten prüfen und Widerspruch schreiben.“ (App-Text; bei der Prüfung mit bewerten).
+- Anschriften: Quelle und Abrufdatum, „Bitte vor dem Absenden prüfen“.
+- Store-Texte (`docs/STORE-START.md`): Bescheid-Satz bis zur Prüfung entschärft auf „zeigt, wo dein Bescheid von der allgemeinen Rechnung abweicht –
+  lass das von einer Beratung prüfen“; „keine Rechtsberatung“, „keine App einer Behörde“.
 
-## 3. Fachliche Prüfung der Rechenregeln
-- **Prüfliste vom Gesetz her:** `docs/PRUEFLISTE.md` – je Leistung alle Voraussetzungen, Freibeträge und Sonderregeln mit Status
-  (✓ gerechnet, ◐ als Hinweis oder „möglich“, ○ bewusst nicht gerechnet, mit Begründung) und der Testmarke, die sie prüft.
-  Bitte besonders die ○- und ◐-Zeilen und die bayerischen Sonderregeln (Bezirk als Träger) ansehen.
-- **Rechenregeln in Kurzform:** in der App unter „Rechenregeln“ (Tabelle) und im Code `src/rules.js` mit Paragrafen in Kommentaren.
-- **Werte 2026 und Stand 2027:** `docs/PRUEFBERICHT.md`, Abschnitt „Änderungen 2027“: Beschlossenes ist eingerechnet,
-  Entwürfe stehen nur als gekennzeichneter Hinweis auf der Karte.
-- **Abgleich mit amtlichen Rechnern:** Wohngeld: 60 Haushalte im Wohngeldrechner des Bundesbauministeriums nachgerechnet, alle gleich (Test `test/test-amtlich.js`, Werkzeug `tools/amtliche-rechner/`). Dabei gefunden und behoben: fehlende Werbungskostenpauschale, fehlende Mindestwerte der Anlage 3 WoGG. Elterngeld: 33 Einkommen im Elterngeldrechner des Familienportals, alle gleich; dabei gefunden: Pauschbetrag nach § 2c BEEG fehlte. Kinderzuschlag: 40 Familien im KiZ-Lotsen, kein Widerspruch mehr; dabei gefunden: Prüfung der Hilfebedürftigkeit mit vollem statt bereinigtem Einkommen.
-- **Musterfälle zum Nachrechnen:** `docs/Musterfaelle-Abgleich.csv` (für die amtlichen Rechner) und die Fall-Tests
-  `test/test-faelle.js` (rund 280 Fälle mit Erwartung aus dem Gesetz).
+## 3. Fragen an die Prüfung (bitte je Frage: Risiko gering/mittel/hoch + empfohlene Änderung)
 
-## 4. Hinweise, die die App heute gibt
-- Beim ersten Start und im Impressum: „SoLo gibt eine allgemeine Orientierung nach deinen Angaben und vereinfachten Regeln. SoLo ist
-  keine Rechtsberatung und prüft keinen Einzelfall rechtlich. Über deinen Anspruch entscheidet immer die zuständige Stelle. Bei
-  Fragen helfen kostenlose Sozialberatungen.“ (Impressum zusätzlich: Schätzungen ohne Gewähr, maßgeblich ist der Bescheid.)
-- Auf der Ergebnisseite: was SoLo nicht einrechnet (Selbstständigkeit, Wohneigentum, Auto, Mitbewohner, angemessene Miete,
-  EU-Bürger); Widerspruch (§ 84 SGG), Überprüfungsantrag (§ 44 SGB X), Beratung (§ 14 SGB I), Weiterleitung (§ 16 SGB I);
-  Antrag früh stellen (Stichtag).
-- Je Karte: grobe Schätzung, Grenzbereich, Hinweise auf Sonderfälle; Übersetzungen mit dem Hinweis, dass der deutsche Text gilt.
+**A. Rechtsdienstleistungsgesetz (Kernfrage)**
+1. **Bescheid prüfen mit Widerspruchsbegründung:** Die App rechnet einen *konkreten* Bescheid (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld,
+   Kinderzuschlag, Pflegegutachten, Nebenkostenabrechnung) mit den eigenen Regeln nach, zeigt Abweichungen mit Paragraf und fügt sie als Begründung in
+   einen Widerspruchsentwurf ein (`erweiterungen/bescheid-*.js`, `erweiterungen/widerspruch.js`, Texte `src/lang/zusatz/de.json`). Ist das noch
+   ein abstrakter Dokumentgenerator (BGH, 9.9.2021, I ZR 113/20, „Smartlaw“) oder schon „Prüfung des Einzelfalls“ (§ 2 Abs. 1 RDG)? Ändert der
+   Verkaufspreis etwas? Welche Gestaltung wäre sicher (z. B. nur Abweichung zeigen, Begründung als Lückentext, Pflicht-Hinweis auf Beratung, kostenlos)?
+2. **Leistungs-Einschätzung** („wahrscheinlich“, Betrag) und formlose Anträge: weiter unbedenklich im Sinne von Smartlaw?
+3. **Brief-Erkennung:** Die App erkennt die Art eines Briefs (Bescheid, Anhörung, Aufforderung zur Mitwirkung, Mahnung …) per Stichwörtern und nennt
+   daraus eine Frist (`erweiterungen/brief-lesen.js`; Fristrecht §§ 37 Abs. 2 SGB X, 84 SGG, 66 SGG). Bei Fehlerkennung droht eine falsche Frist
+   (in der Prüfung 02.12.2026 gefunden und in Arbeit). Reicht der Hinweis „Datum und Art bitte mit dem Brief vergleichen“? Braucht es „Beta“?
+4. **Werbeaussagen** im Store (`docs/STORE-START.md`): zulässig? Kritische Wörter: „prüfen“, „zuständige Stelle“, „Bescheid nachgerechnet“.
 
-## 5. Bekannte Grenzen und Näherungen (bitte besonders prüfen)
-- Angemessene Wohnkosten: Orientierung WoGG-Höchstbetrag + 10 % plus Heizkostenkomponente (Rechtsprechung ohne schlüssiges
-  Konzept), nicht die örtliche Richtlinie. Darüber rechnet die App zusätzlich mit der Grenze und zeigt „möglich“.
-- Selbstständige: Gewinn wie Erwerbseinkommen; keine Prüfung der vorläufigen Bewilligung (§ 41a SGB II).
-- Eigentum: Grundsicherung und Lastenzuschuss nur als „möglich“ (Tilgung, Belastung nach § 10 WoGG nicht gerechnet).
-- Auto: Grenze 15.000 € nach der Weisungslage bis 2026 als Prüfgrenze; nach der Reform 2026 nicht am Gesetzestext geprüft.
-- Verwandte in der Wohnung (§ 9 Abs. 5 SGB II, § 5 WoGG): nur Hinweis und „möglich“, kein Einkommen der Verwandten.
-- EU-Bürger: Ausschluss ohne Arbeit unter 5 Jahren (§ 7 SGB II, § 23 SGB XII) vereinfacht (Arbeitnehmerstatus, Verlust des
-  Freizügigkeitsrechts, Überbrückungsleistungen nicht im Einzelnen).
-- Kein schwankendes Einkommen (Durchschnitt, Zufluss).
-- Landesrecht außerhalb Bayerns teilweise nur als Spanne oder Hinweis (Landesblindengeld, Wohnberechtigungsschein).
-- Schätzungen beruhen auf Pauschalen (z. B. Abzüge beim Wohngeld, Kinderzuschlag-Wohnkostenanteil).
+**B. Haftung und Verbraucherrecht**
+5. Haftung bei falscher Einschätzung, falscher Frist oder falscher Anschrift (Vermögensschaden, z. B. versäumter Widerspruch)?
+6. **Nutzungsbedingungen-Entwurf** `site/nutzungsbedingungen.html` (gleich `docs/nutzungsbedingungen.html`; im Repo als „Entwurf – vor Veröffentlichung
+   anwaltlich prüfen“ gekennzeichnet, noch nirgends verlinkt): Leistungsbeschreibung, Haftungsklausel (§ 309 Nr. 7 BGB), Aktualisierungszusage
+   (§ 327f BGB: jährliche Prüfung zum Jahreswechsel, Updates für die Dauer der Bereitstellung), gesetzliche Mängelrechte, Verhältnis zur Apple-EULA,
+   Hinweis Verbraucherschlichtung (§ 36 VSBG). Wirksam und ausreichend? Wer ist bei Store-Käufen Vertragspartner für Gewährleistung und Updates?
+7. Reicht die Aktualisierungszusage, wenn die App ab 1.1. einen Hinweis „Regeln teilweise veraltet“ zeigt, bis das Update kommt?
 
-## 6. Wie Fehler vermieden werden (Technik, kurz)
-Unabhängige Referenzrechnung (3 Millionen Zufallshaushalte), Prüfung Anzeige = Rechnung in 8 Sprachen, Grenzwerte auf den Euro,
-Mutationstest (absichtlich eingebaute Fehler müssen gefunden werden), Tests auf echten Android-Geräten im Emulator und in drei
-Browsern. Grenze: Alle Tests prüfen gegen das eigene Verständnis des Gesetzes. Deshalb ist diese fachliche Prüfung nötig.
+**C. Verkäufer, Gewerbe, Plattformen**
+8. **Zwei Verkäufer** (Google: David, Apple: Natascha; Rechte am Code bei David): Reicht ein schriftlicher Lizenz-/Rechtevertrag David → Natascha
+   (Apple 5.2.1), oder besser ein Verkäufer für beide Stores bzw. eine GbR? Folgen für Impressum, Haftung, Steuer.
+9. **Trader-Angaben (EU Digital Services Act):** Beide Stores verlangen bei Bezahl-Apps Anschrift, Telefon und E-Mail und zeigen sie öffentlich.
+   Pflicht für eine Nebentätigkeit mit geringen Umsätzen? Zulässig mit Geschäftsanschrift/Postfach?
+10. Apple 5.1.1(ix) (sensible Daten, eher juristische Person erwartet) – Einschätzung des Risikos für einen Einzelverkäufer (Review-Notizen: `docs/APPLE-REVIEW-ANTWORT.md`).
 
-## 7. Ausfüllhilfe mit amtlichen Formularen
-- Mitgeliefert (nur ungeschützte Vordrucke): Hauptantrag und Anlagen des Jobcenters (Stand 10/2026, vorausgefüllt),
-  Einkommensbescheinigung (04/2025), Mietbescheinigung, WBS-Landesvordrucke Baden-Württemberg, Berlin, Brandenburg, Bremen,
-  Rheinland-Pfalz, Saarland (unausgefüllt mit Ausfüllhilfe), Grundsicherung im Alter (Muster Deutscher Verein). Ordner `content/formulare/`.
-- Vom Herausgeber geschützte Vordrucke (Familienkasse: Kindergeld, Kinderzuschlag; Wohngeld Bayern; WBS Bayern und Hamburg) werden
-  nicht mitgeliefert, sondern als Link auf die amtliche Formularseite mit Ausfüllhilfe (Anlagen, Nachweise, Fristen). Grund: sie ändern
-  sich häufig und dürfen nicht verändert werden; ein veralteter Vordruck in der App würde schaden. Ein Test meldet jedes mitgelieferte
-  Formular, dessen Stand älter als 2 Jahre ist.
-- Auswahl nach dem Anforderungskatalog des Jobcenters (`src/formulare.js`): z. B. Anlage KI je Kind unter 15, WEP für Partner
-  und Kinder ab 15, UH3 bei Alleinerziehenden, EKS und SV bei Selbstständigen, MEB bei kostenaufwändiger Ernährung.
-- Vorausgefüllt wird nur, was aus den Angaben sicher folgt: Name, Geburtsdatum, Anschrift, Telefon und Ja/Nein-Fragen
-  (z. B. alleinerziehend, schwanger, selbstständig, Miete). Beträge in der Anlage KDU bleiben leer (SoLo kennt nur die Summe).
-- Welcher Knopf „Ja“ und welcher „Nein“ ist, wurde für jede Frage aus der Lage der Beschriftung im PDF bestimmt
-  (`tools/formulare-pruefen.py`, 181 von 182 Fragen eindeutig; die unklare wird nie gesetzt) und im Test nach dem Füllen
-  zurückgelesen, zusätzlich mit einem zweiten PDF-Programm.
-- Die Formulare bleiben ausfüllbar; die Person ergänzt, prüft und unterschreibt selbst. Nichts wird an eine Stelle gesendet.
+**D. Marke**
+11. **„LeistungsLotse“** ist ein Unternehmen im gleichen Feld (LeistungsLotse GmbH, Berlin; Online-Anträge für Bürgergeld, Wohngeld, Grundsicherung).
+    App-Name „SoLo – Sozialleistungslotse“: Verwechslungsgefahr? „SoLo“ allein (viele Marken in Klasse 9)? Eintragungsfähigkeit von
+    „SoLo Sozialleistungslotse“ (beschreibend?) und sinnvolle Klassen (9, 35, 42, 45). Registerrecherche (DPMA, TMview, EUIPO) wurde nicht gemacht.
 
-## 8. Bitte um Rückmeldung
-Je Punkt aus Abschnitt 2: Risiko (gering / mittel / hoch) und empfohlene Änderung. Für Abschnitt 3: jede Regel, die fehlt
-oder falsch ist, mit Fundstelle.
+**E. Datenschutz, Impressum**
+12. `datenschutz.html` / `datenschutz-ios.html` (inkl. Hosting GitHub Pages, ML Kit auf Android, lokale Mitteilungen) und Impressum nach § 5 DDG
+    (Name vollständig? Impressum für iOS auf der Website verlinkt).
+
+## 4. Formulare und Anschriften (Stand Start-Version)
+- **Mitgelieferte Vordrucke gibt es nicht mehr** (`content/formulare/` entfernt). Die App bietet „Formular erklären lassen“ (Erklärung der Felder
+  und nötigen Nachweise) und **Links zu den amtlichen Formularseiten**. Sie füllt keine amtlichen Vordrucke aus.
+- Anschriften: PVOG-Suchdienst (öffentlich, § 4 DNG), BayernPortal, Impressen der Behörden; je Anschrift Quelle und Datum. Unsichere Fälle: nur Art der Stelle.
+- Frage: Reicht „Bitte vor dem Absenden prüfen“ bei Anschriften aus amtlichen Verzeichnissen?
+
+## 5. Fachliche Prüfung der Rechenregeln (optional, stichprobenartig)
+- `docs/PRUEFLISTE.md`: je Leistung Voraussetzungen, Freibeträge, Sonderregeln mit Status (✓ gerechnet, ◐ Hinweis/„möglich“, ○ nicht gerechnet).
+- Abgleich mit amtlichen Rechnern: Wohngeld (60 Haushalte), Elterngeld (33), Kinderzuschlag (40) – alle gleich (`test/test-amtlich.js`).
+- Bekannte Näherungen: angemessene Wohnkosten (WoGG-Höchstbetrag + 10 % statt örtlicher Richtlinie), Selbstständige, Eigentum, Verwandte in der
+  Wohnung, EU-Bürger, schwankendes Einkommen, Landesrecht außerhalb Bayerns (Blindengeld, WBS nur als Hinweis).
+
+## 6. Bitte um Rückmeldung
+Kurz je Frage aus Abschnitt 3: Risiko und Änderung (Text oder Funktion). Besonders: A1 (Bescheid/Widerspruch), B6 (Nutzungsbedingungen), C8 (Verkäufer)
+und D11 (Marke) – davon hängt der Verkaufsstart ab. Nach der Prüfung: Nutzungsbedingungen in App, Store und Startseite verlinken, Entwurfs-Kommentar entfernen.

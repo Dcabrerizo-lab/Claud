@@ -4,7 +4,7 @@ Texte und Antworten zum Kopieren in die Google Play Console und App Store Connec
 Stand: Version **1.10.0**, VersionCode/Build **153** (22.11.2026).
 Alles muss zur [Datenschutzerklärung](../datenschutz.html) passen. Bei Änderungen an der App beide Stellen prüfen.
 Jedes Textfeld steht in einem eigenen Kasten zum Kopieren. Die Zahl in Klammern darunter ist die Zeichenzahl (per Skript gezählt, Leerzeichen und Zeilenumbrüche mitgezählt).
-Store-Texte hier auf Deutsch (gelten für Version 1.10.0). Für das nächste Update (mit Vorlesen) liegen Kurzbeschreibung, Beschreibung, Neuigkeiten, App-Store-Untertitel und Schlüsselwörter in allen 13 Sprachen in `docs/STORE-SPRACHEN.md`; Barrierefreiheits-Angaben für beide Stores in `docs/STORE-BARRIEREFREIHEIT.md`.
+**Für die Start-Version 1.11.0 (Store ab Markteintritt) gelten die fertigen Texte in `docs/STORE-START.md` (Deutsch) und `docs/STORE-START-SPRACHEN.md` (weitere Sprachen), Review-Hinweise in `docs/APPLE-REVIEW-ANTWORT.md`.** Die Texte hier beschreiben die volle Fassung (`UMFANG=voll`) und gelten, sobald „Geld und Schulden“ wieder freigeschaltet ist. Store-Texte hier auf Deutsch (Stand Version 1.10.0, Anschriften und Brief-Absatz am 02.12.2026 angepasst). Für das nächste Update (mit Vorlesen) liegen Kurzbeschreibung, Beschreibung, Neuigkeiten, App-Store-Untertitel und Schlüsselwörter in allen 13 Sprachen in `docs/STORE-SPRACHEN.md`; Barrierefreiheits-Angaben für beide Stores in `docs/STORE-BARRIEREFREIHEIT.md`.
 
 ## Grunddaten
 
@@ -72,7 +72,7 @@ Ich ziehe aus
 Für Azubis, Studierende und junge Erwachsene: Checklisten zum Abhaken, Geld, Kostenfallen, Versicherungen und Hilfen.
 
 Brief vom Amt? Prüfen lassen
-Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pflegegutachten oder Nebenkostenabrechnung: Scanne den Brief, wähle ein PDF, füge den Text ein oder trage die Zahlen selbst ein. SoLo rechnet nach, zeigt Abweichungen und hilft beim Widerspruch.
+Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pflegegutachten oder Nebenkostenabrechnung: Scanne den Brief, wähle ein PDF, füge den Text ein oder trage die Zahlen selbst ein. SoLo zeigt, wo dein Bescheid von der allgemeinen Rechnung abweicht – lass das von einer Beratung prüfen.
 
 Antragsmappe
 Die App schreibt dir formlose Anträge auf Deutsch. Damit sicherst du bei vielen Leistungen den Startmonat. Teile alles als PDF, zum Drucken oder per E-Mail.
@@ -87,13 +87,13 @@ Deine Daten bleiben bei dir
 Keine Anmeldung, keine Server, keine Werbung, kein Tracking. Alles wird offline auf deinem Gerät berechnet und gespeichert. Auch Brief- und Kassenzettel-Scan laufen nur auf deinem Gerät.
 
 Für ganz Deutschland
-Die Leistungen werden für alle Bundesländer geprüft. Für Bayern nennt SoLo die zuständige Stelle mit Anschrift, in den anderen Ländern die Art der Stelle oder die Anschrift des Kreises.
+Per Postleitzahl nennt SoLo für viele Leistungen die zuständige Stelle mit Anschrift, bundesweit; sonst die Art der Stelle.
 
 Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch entscheidet immer die zuständige Stelle. Rechtsstand: November 2026.
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.999 Zeichen)
+(3.976 Zeichen)
 
 ### Neuigkeiten in dieser Version (max. 500)
 
@@ -116,11 +116,13 @@ Neu: Pflege in 11 Sprachen (Paschtu und Somali folgen). Die Antragsmappe führt 
 
 | Frage | Antwort |
 |---|---|
-| Erhebt oder teilt die App Nutzerdaten? | **Ab dem nächsten Build (Stand Dezember 2026): Erhebt: Nein. Teilt: Nein.** Bis Build 153 sendete die gebündelte Texterkennung Google ML Kit (`com.google.mlkit:text-recognition`) laut Google Diagnose- und Nutzungsdaten über die Bibliothek „Google Datatransport“ (Backend „cct“). Seit Dezember 2026 entfernt `app/android/app/src/main/AndroidManifest.xml` den einzigen Sendeweg (`TransportBackendDiscovery`, `tools:node="remove"`); ohne Backend verwirft Datatransport jedes Ereignis. Belegt am zusammengeführten Manifest und an der fertigen Debug-APK (`tools/apk-pruefen.sh`, aapt2, 01.12.2026; läuft in der CI bei jedem Android-Bau). **Vor dem Umstellen in der Play Console:** Netzmitschnitt am Gerät/Emulator bei Benutzung der Texterkennung (offen). Bis dahin vorsichtig die bisherige Angabe stehen lassen. Die Angaben des Nutzers bleiben auf dem Gerät (immer verschlüsselt, Schlüssel im Android-Keystore). Sonst verlassen Daten das Gerät nur, wenn der Nutzer selbst teilt (PDF, CSV, SoLo-Datei mit Weitergabe-Code, QR-Code). |
-| Bisherige Angabe (bis Build 153, gilt bis zum Netzmitschnitt) | „Erhebt: Ja. Teilt: Nein.“ – **„App-Informationen und Leistung“ → „Diagnose“** und **„Geräte- oder andere IDs“** (Kennung je Installation), Zweck **Analyse**, Pflicht (nur bei Benutzung der Texterkennung). |
-| Daten verschlüsselt übertragen? | Es werden keine Daten übertragen (bisher laut Google per HTTPS). |
-| Lässt sich das abschalten? | Ja, erledigt: Sendeweg im Manifest entfernt (siehe oben). |
-| Können Nutzer das Löschen beantragen? | Ja für die Angaben in der App: „Angaben löschen“ (geöffneter Vorgang), „Alles auf diesem Gerät löschen“ (alle Vorgänge und PIN) oder Deinstallation. Früher gesendete Diagnosedaten liegen bei Google und hängen an keinem Konto in SoLo. |
+| Befund im Code (Stand 02.12.2026) | Gebündelte Texterkennung `com.google.mlkit:text-recognition:16.0.1` (`app/android/app/build.gradle`, Modell in der App, kein Download über Play-Dienste). ML Kit meldet laut Google Diagnose- und Nutzungsdaten über die Bibliothek „Google Datatransport“ (Backend „cct“). `app/android/app/src/main/AndroidManifest.xml` entfernt den einzigen Sendeweg (`TransportBackendDiscovery`, `tools:node="remove"`); ohne Backend verwirft Datatransport jedes Ereignis, bevor es gespeichert oder gesendet würde. Die Planungsdienste bleiben (alte Ereignisse werden gelöscht, kein Absturz). `google-services` ist nicht aktiv (keine `google-services.json`); keine Firebase-, Analyse- oder Werbe-Bibliothek. |
+| Belege | `test/test-datatransport.js` (Quell-Manifest, jede CI) und `tools/apk-pruefen.sh` (fertige Debug-APK mit aapt2: kein `TransportBackendDiscovery`, kein Backend „cct“, `allowBackup` aus; CI-Schritt „Keine Diagnosedaten an Google (Datatransport ohne Backend)“ bei jedem Android-Bau). Das Store-Bundle entsteht aus demselben Manifest (Release unterscheidet sich durch R8 und Signatur, nicht im Manifest). **Offen:** Netzmitschnitt am Gerät/Emulator beim Scannen – bestätigt den Befund zusätzlich; wer ganz vorsichtig sein will, stellt erst danach um. |
+| Erhebt oder teilt die App Nutzerdaten? | **Ab Build 154 (erste Version mit entferntem Sendeweg): Erhebt: Nein. Teilt: Nein.** Begründung: Kein Datum verlässt das Gerät durch SoLo; die Angaben bleiben verschlüsselt auf dem Gerät (Schlüssel im Android-Keystore). Daten verlassen das Gerät nur, wenn der Nutzer selbst teilt (PDF, SoLo-Datei mit Weitergabe-Code, QR-Code) – vom Nutzer veranlasstes Teilen gilt nach der Play-Hilfe nicht als Erhebung. Links öffnen den Browser. |
+| Bisherige Angabe (Build 153 und älter) | „Erhebt: Ja. Teilt: Nein.“ – „App-Informationen und Leistung“ → „Diagnose“ und „Geräte- oder andere IDs“ (Kennung je Installation), Zweck Analyse. Gilt weiter, solange in einem Track noch ein Build ≤ 153 aktiv ist; erst nach dem Wechsel aller Tracks auf ≥ 154 umstellen. |
+| Daten verschlüsselt übertragen? | Es werden keine Daten übertragen. |
+| Können Nutzer das Löschen beantragen? | Ja für die Angaben in der App: „Angaben löschen“ (geöffneter Vorgang), „Alles auf diesem Gerät löschen“ (alle Vorgänge und PIN) oder Deinstallation. Von Builds ≤ 153 früher gesendete Diagnosedaten liegen bei Google und hängen an keinem Konto in SoLo. |
+| Berechtigungen (Android) | `INTERNET` (WebView lädt die App über eine interne Adresse), `POST_NOTIFICATIONS` (erst nach „Ja, erinnern“) und `RECEIVE_BOOT_COMPLETED` (Erinnerungen nach Neustart neu einplanen) vom Plugin für lokale Mitteilungen; `SCHEDULE_EXACT_ALARM` und `WAKE_LOCK` entfernt. Keine Kamera-Berechtigung (System-Kamera), kein Speicherzugriff. Sicherung aus (`allowBackup="false"`), ab Android 12 auch Cloud-Sicherung und Geräteübertragung ausgeschlossen (`dataExtractionRules`). |
 | Quellen (abgerufen am 21.11.2026) | Google, „ML Kit – Android data disclosure“ (developers.google.com/ml-kit/android-data-disclosure, Stand 15.07.2026); Google, „Text recognition v2 (Android)“ (developers.google.com/ml-kit/vision/text-recognition/v2/android: gebündelt = `com.google.mlkit:text-recognition`); Google Play Console-Hilfe, „Provide information for Google Play's Data safety section“ (support.google.com/googleplay/android-developer/answer/10787469). |
 | Werbung | Nein |
 | Zielgruppe | Erwachsene (18+); nicht für Kinder gestaltet |
@@ -155,7 +157,7 @@ Welche Hilfen stehen dir zu? Prüfe 32 Sozialleistungen, lass Briefe vom Amt nac
 
 ### Beschreibung (max. 4.000)
 
-Gleicher Text wie bei Google Play (siehe oben, Abschnitt „Vollständige Beschreibung“). App Store Connect zeigt ebenfalls keine Formatierung. Damit stehen Quellenzeile und Behörden-Hinweis auch hier (3.999 Zeichen).
+Gleicher Text wie bei Google Play (siehe oben, Abschnitt „Vollständige Beschreibung“). App Store Connect zeigt ebenfalls keine Formatierung. Damit stehen Quellenzeile und Behörden-Hinweis auch hier (3.976 Zeichen).
 
 ### Schlüsselwörter (max. 100, kommagetrennt, ohne Leerzeichen)
 
@@ -194,6 +196,8 @@ Neu: Pflege in 11 Sprachen (Paschtu und Somali folgen). Die Antragsmappe führt 
 - **Erinnerung auf dem Handy** (ab nächster Version, freiwillig): lokale Mitteilungen über `@capacitor/local-notifications`, kein Server, kein Push-Dienst. Android: neue Berechtigungen `POST_NOTIFICATIONS` (Abfrage erst nach „Ja, erinnern“) und `RECEIVE_BOOT_COMPLETED` (nach Neustart neu einplanen); `SCHEDULE_EXACT_ALARM` und `WAKE_LOCK` sind entfernt. Keine Datenerfassung: Datensicherheit (Play) und Datenschutz-Angaben (App Store) bleiben „keine Daten erfasst“.
 
 ### Hinweise für die App-Prüfung (App Review Information → Notes)
+
+**Start-Version 1.11.0:** nicht diesen Text nehmen, sondern `docs/APPLE-REVIEW-ANTWORT.md` (ohne „Geld und Schulden“). Der Text hier gilt für die volle Fassung.
 
 Die Testschritte passen zur Version 1.10.0 (Antragsmappe als Aufgabenliste mit „Drucken oder teilen“, SoLo-Datei direkt öffnen; Stand 21.11.2026).
 

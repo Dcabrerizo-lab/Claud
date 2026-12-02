@@ -2,6 +2,10 @@
 
 Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss steigen). Die Versionsnummer kommt aus dem Build.
 
+## Nächstes Update (Verkaufsreife)
+
+- **Store und Recht (vr-store):** Store-Texte der Start-Version fertig in 10 Sprachen (`docs/STORE-START.md`, `docs/STORE-START-SPRACHEN.md`, Test `test/test-store-start.js`): Stelle per PLZ bundesweit statt „nur Bayern“, Bescheid-Satz entschärft. Apple-Review-Notizen für 1.11.0. Store-Bilder-Skript auf Start-Version. Datenschutz: Hosting GitHub Pages, Mitteilungen, pdf.js-Quelle; Startseite verlinkt iOS-Impressum. Entwurf Nutzungsbedingungen (nicht verlinkt). iOS: `PrivacyInfo.xcprivacy` (UserDefaults CA92.1). Android: `dataExtractionRules` (keine Sicherung, keine Geräteübertragung). Unterlage für die Anwaltsprüfung auf 1.11.0.
+
 ## Nächste Version (in Arbeit)
 
 (noch keine Einträge)

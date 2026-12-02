@@ -40,7 +40,7 @@ Was die App prüft
 Unter anderem Kindergeld, Elterngeld, Wohngeld, Kinderzuschlag, Grundsicherungsgeld, Arbeitslosengeld, Krankengeld, Bildung und Teilhabe, Unterhaltsvorschuss, Grundsicherung im Alter, BAföG, Pflegegeld, Hilfe zur Pflege, Leistungen bei Behinderung, Wohnberechtigungsschein und Befreiung vom Rundfunkbeitrag.
 
 Brief vom Amt?
-Scanne den Bescheid oder trage die Zahlen ein. SoLo rechnet nach, zeigt Abweichungen und hilft beim Widerspruch. Die App findet Fristen und erklärt Formulare.
+Scanne den Bescheid oder trage die Zahlen ein. SoLo zeigt, wo dein Bescheid von der allgemeinen Rechnung abweicht – lass das von einer Beratung prüfen. Die App findet Fristen und erklärt Formulare.
 
 Anträge und Mein Ordner
 SoLo schreibt formlose Anträge auf Deutsch. Damit sicherst du bei vielen Leistungen den Startmonat. Speichere Vorgänge mit PIN und behalte Fristen und Unterlagen im Blick.
@@ -55,13 +55,13 @@ Deine Daten bleiben bei dir
 Keine Anmeldung, keine Werbung, kein Tracking. Deine Angaben werden offline auf deinem Gerät berechnet und gespeichert, auch beim Scannen von Briefen.
 
 Für ganz Deutschland
-Alle Bundesländer. In Bayern nennt SoLo die zuständige Stelle mit Anschrift, sonst die Art der Stelle oder die Anschrift des Kreises.
+Alle Bundesländer. Per Postleitzahl nennt SoLo für viele Leistungen die zuständige Stelle mit Anschrift, bundesweit; sonst die Art der Stelle.
 
 Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch entscheidet die zuständige Stelle.
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(2.332 Zeichen)
+(2.380 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -108,7 +108,7 @@ What the app checks
 Including child benefit, parental allowance, housing benefit, child supplement, basic income support, unemployment benefit, sickness benefit, education and participation, advance maintenance payments, basic income in old age, BAföG, care allowance, help with care, benefits for people with disabilities, the housing entitlement certificate (WBS) and exemption from the broadcasting fee.
 
 A letter from an office?
-Scan the decision or enter the numbers. SoLo recalculates, shows differences and helps with an objection. The app finds deadlines and explains forms.
+Scan the decision or enter the numbers. SoLo shows where your decision differs from the general calculation – have this checked by an advice centre. The app finds deadlines and explains forms.
 
 Applications and My folder
 SoLo writes informal applications in German. For many benefits this secures the month you start from. Save cases with a PIN and keep track of deadlines and documents.
@@ -123,13 +123,13 @@ Your data stays with you
 No sign-up, no ads, no tracking. Your information is calculated and stored offline on your device, also when you scan letters.
 
 For all of Germany
-All federal states. In Bavaria SoLo names the office in charge with its address, elsewhere the type of office or the address of the district.
+All federal states. For many benefits SoLo names the office in charge with its address by postcode, across Germany; otherwise the type of office.
 
 Important: SoLo gives guidance, not legal advice. The office in charge decides on your entitlement.
 
 Sources: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo is not a government app.
 ```
-(2.421 Zeichen)
+(2.468 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -176,7 +176,7 @@ Uygulamanın kontrol ettikleri
 Aralarında: çocuk parası, ebeveyn parası, konut yardımı, çocuk ek ödeneği, temel gelir desteği, işsizlik parası, hastalık parası, eğitim ve katılım, nafaka avansı, yaşlılıkta temel güvence, BAföG, bakım parası, bakım yardımı, engellilere yönelik yardımlar, konut hak belgesi (WBS) ve yayın ücretinden muafiyet.
 
 Kurumdan mektup mu geldi?
-Kararı tara veya rakamları gir. SoLo yeniden hesaplar, farkları gösterir ve itirazda yardım eder. Uygulama süreleri bulur ve formları açıklar.
+Kararı tara veya rakamları gir. SoLo kararının genel hesaplamadan nerede farklı olduğunu gösterir – bunu bir danışma yerine kontrol ettir. Uygulama süreleri bulur ve formları açıklar.
 
 Başvurular ve Klasörüm
 SoLo Almanca serbest biçimli başvurular yazar. Birçok yardımda böylece başlangıç ayını güvenceye alırsın. Dosyalarını PIN ile kaydet, süreleri ve belgeleri takip et.
@@ -191,13 +191,13 @@ Verilerin sende kalır
 Kayıt yok, reklam yok, takip yok. Bilgilerin cihazında çevrimdışı hesaplanır ve saklanır, mektup tararken de.
 
 Tüm Almanya için
-Tüm eyaletler. Bavyera'da SoLo yetkili kurumu adresiyle verir, diğer yerlerde kurumun türünü veya ilçenin adresini.
+Tüm eyaletler. SoLo birçok yardım için yetkili kurumu posta koduna göre adresiyle verir, tüm Almanya'da; aksi halde kurumun türünü.
 
 Önemli: SoLo bir yol göstericidir, hukuki danışmanlık değildir. Hakkın hakkında yetkili kurum karar verir.
 
 Kaynaklar: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo bir devlet kurumunun uygulaması değildir.
 ```
-(2.300 Zeichen)
+(2.357 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -244,7 +244,7 @@ Wohngeld,Kindergeld,Bürgergeld,Almanya,sosyal yardım,çocuk parası,kira yard�
 منها: إعانة الأطفال، وإعانة الوالدين، وبدل السكن، وعلاوة الأطفال، ومال الضمان الأساسي، وإعانة البطالة، وإعانة المرض، والتعليم والمشاركة، وسلفة النفقة، والضمان الأساسي في الشيخوخة، وBAföG، وإعانة الرعاية، والمساعدة في الرعاية، ومساعدات ذوي الإعاقة، وشهادة استحقاق السكن (WBS)، والإعفاء من رسوم البث.
 
 رسالة من دائرة رسمية؟
-امسح القرار ضوئيًا أو أدخل الأرقام. يعيد SoLo الحساب ويُظهر الفروق ويساعدك في الاعتراض. ويجد التطبيق المواعيد النهائية ويشرح النماذج.
+امسح القرار ضوئيًا أو أدخل الأرقام. يُظهر SoLo أين يختلف قرارك عن الحساب العام – اطلب من مركز استشارة أن يفحص ذلك. ويجد التطبيق المواعيد النهائية ويشرح النماذج.
 
 الطلبات وملفي
 يكتب SoLo طلبات غير رسمية بالألمانية. بذلك تضمن في كثير من المساعدات شهر البداية. احفظ ملفاتك برمز PIN وتابع المواعيد والمستندات.
@@ -259,13 +259,13 @@ Wohngeld,Kindergeld,Bürgergeld,Almanya,sosyal yardım,çocuk parası,kira yard�
 لا تسجيل، لا إعلانات، لا تتبع. تُحسب بياناتك وتُحفظ دون إنترنت على جهازك، حتى عند مسح الرسائل.
 
 لكل ألمانيا
-كل الولايات. في بافاريا يذكر SoLo الجهة المختصة مع عنوانها، وفي غيرها نوع الجهة أو عنوان الدائرة (Kreis).
+كل الولايات. لكثير من المساعدات يذكر SoLo الجهة المختصة مع عنوانها حسب الرمز البريدي في كل ألمانيا، وإلا فنوع الجهة.
 
 مهم: SoLo توجيه، وليس استشارة قانونية. الجهة المختصة هي التي تقرر بشأن استحقاقك.
 
 المصادر: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ليس تطبيقًا لجهة حكومية.
 ```
-(2.057 Zeichen)
+(2.095 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -312,7 +312,7 @@ Wohngeld,Kindergeld,Bürgergeld,ألمانيا,مساعدات,إعانة الأ�
 В том числе детское пособие, родительское пособие, жилищное пособие, детскую надбавку, базовое обеспечение, пособие по безработице, больничное пособие, образование и участие, аванс алиментов, базовое обеспечение в старости, BAföG, пособие по уходу, помощь по уходу, выплаты при инвалидности, справку на социальное жильё (WBS) и освобождение от взноса за радио и ТВ.
 
 Письмо из ведомства?
-Отсканируй решение или введи цифры. SoLo пересчитает, покажет расхождения и поможет с возражением. Приложение находит сроки и объясняет формуляры.
+Отсканируй решение или введи цифры. SoLo показывает, где решение отличается от общего расчёта – пусть это проверит консультация. Приложение находит сроки и объясняет формуляры.
 
 Заявления и «Моя папка»
 SoLo пишет неформальные заявления на немецком. Так для многих выплат ты сохраняешь месяц начала. Сохраняй дела с PIN-кодом и следи за сроками и документами.
@@ -327,13 +327,13 @@ SoLo пишет неформальные заявления на немецко�
 Без регистрации, без рекламы, без отслеживания. Твои данные рассчитываются и хранятся офлайн на твоём устройстве, в том числе при сканировании писем.
 
 Для всей Германии
-Все федеральные земли. В Баварии SoLo называет ответственное ведомство с адресом, в других землях — тип ведомства или адрес района.
+Все федеральные земли. Для многих выплат SoLo по индексу называет ответственное ведомство с адресом по всей Германии, иначе — тип ведомства.
 
 Важно: SoLo даёт ориентировку, а не юридическую консультацию. О твоём праве решает ответственное ведомство.
 
 Источники: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не приложение государственного органа.
 ```
-(2.463 Zeichen)
+(2.502 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -380,7 +380,7 @@ Wohngeld,Kindergeld,Bürgergeld,Германия,пособие,жилищное
 Зокрема дитячу допомогу, батьківську допомогу, житлову допомогу, дитячу надбавку, базове забезпечення, допомогу з безробіття, допомогу через хворобу, освіту й участь, аванс аліментів, базове забезпечення в старості, BAföG, допомогу на догляд, допомогу з догляду, виплати при інвалідності, довідку на соціальне житло (WBS) і звільнення від внеску за радіо й ТБ.
 
 Лист з установи?
-Відскануй рішення або введи цифри. SoLo перерахує, покаже розбіжності й допоможе із запереченням. Застосунок знаходить строки й пояснює формуляри.
+Відскануй рішення або введи цифри. SoLo показує, де рішення відрізняється від загального розрахунку – нехай це перевірить консультація. Застосунок знаходить строки й пояснює формуляри.
 
 Заяви та «Моя папка»
 SoLo пише неформальні заяви німецькою. Так для багатьох виплат ти зберігаєш місяць початку. Зберігай справи з PIN-кодом і стеж за строками та документами.
@@ -395,13 +395,13 @@ SoLo пише неформальні заяви німецькою. Так дл�
 Без реєстрації, без реклами, без стеження. Твої дані обчислюються й зберігаються офлайн на твоєму пристрої, також під час сканування листів.
 
 Для всієї Німеччини
-Усі федеральні землі. У Баварії SoLo називає відповідальну установу з адресою, в інших землях — тип установи або адресу району.
+Усі федеральні землі. Для багатьох виплат SoLo за індексом називає відповідальну установу з адресою по всій Німеччині, інакше — тип установи.
 
 Важливо: SoLo дає орієнтацію, а не юридичну консультацію. Про твоє право вирішує відповідальна установа.
 
 Джерела: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не застосунок державного органу.
 ```
-(2.418 Zeichen)
+(2.470 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -448,7 +448,7 @@ Co sprawdza aplikacja
 Między innymi zasiłek na dziecko, zasiłek rodzicielski, dodatek mieszkaniowy, dodatek na dziecko, zabezpieczenie podstawowe, zasiłek dla bezrobotnych, zasiłek chorobowy, edukację i uczestnictwo, zaliczkę alimentacyjną, zabezpieczenie na starość, BAföG, zasiłek pielęgnacyjny, pomoc w opiece, świadczenia dla osób z niepełnosprawnością, zaświadczenie o prawie do mieszkania socjalnego (WBS) i zwolnienie z opłaty abonamentowej.
 
 Pismo z urzędu?
-Zeskanuj decyzję albo wpisz liczby. SoLo przelicza, pokazuje różnice i pomaga w odwołaniu. Aplikacja znajduje terminy i objaśnia formularze.
+Zeskanuj decyzję albo wpisz liczby. SoLo pokazuje, gdzie decyzja odbiega od ogólnego wyliczenia – daj to sprawdzić w poradni. Aplikacja znajduje terminy i objaśnia formularze.
 
 Wnioski i Mój folder
 SoLo pisze nieformalne wnioski po niemiecku. Dzięki temu przy wielu świadczeniach zabezpieczasz miesiąc rozpoczęcia. Zapisuj sprawy z PIN-em i pilnuj terminów i dokumentów.
@@ -463,13 +463,13 @@ Twoje dane zostają u ciebie
 Bez rejestracji, bez reklam, bez śledzenia. Twoje dane są liczone i zapisywane offline na twoim urządzeniu, także przy skanowaniu pism.
 
 Dla całych Niemiec
-Wszystkie kraje związkowe. W Bawarii SoLo podaje właściwy urząd z adresem, gdzie indziej rodzaj urzędu lub adres powiatu.
+Wszystkie kraje związkowe. Przy wielu świadczeniach SoLo podaje po kodzie pocztowym właściwy urząd z adresem w całych Niemczech, w innym razie rodzaj urzędu.
 
 Ważne: SoLo daje orientację, nie jest poradą prawną. O twoim prawie decyduje właściwy urząd.
 
 Źródła: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nie jest aplikacją urzędu.
 ```
-(2.507 Zeichen)
+(2.578 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -516,7 +516,7 @@ Ce verifică aplicația
 Printre altele: alocația pentru copii, indemnizația parentală, ajutorul pentru locuință, suplimentul pentru copii, venitul minim garantat, ajutorul de șomaj, indemnizația de boală, educație și participare, avansul de pensie alimentară, venitul minim la bătrânețe, BAföG, indemnizația de îngrijire, ajutorul pentru îngrijire, prestații pentru persoane cu dizabilități, certificatul pentru locuință socială (WBS) și scutirea de taxa radio-TV.
 
 Scrisoare de la o autoritate?
-Scanează decizia sau introdu cifrele. SoLo recalculează, arată diferențele și te ajută cu contestația. Aplicația găsește termenele și explică formularele.
+Scanează decizia sau introdu cifrele. SoLo îți arată unde decizia diferă de calculul general – cere unui centru de consiliere să verifice. Aplicația găsește termenele și explică formularele.
 
 Cereri și Dosarul meu
 SoLo scrie cereri informale în germană. Așa îți asiguri la multe prestații luna de început. Salvează dosarele cu PIN și urmărește termenele și actele.
@@ -531,13 +531,13 @@ Datele tale rămân la tine
 Fără cont, fără reclame, fără urmărire. Datele tale sunt calculate și salvate offline pe dispozitivul tău, și când scanezi scrisori.
 
 Pentru toată Germania
-Toate landurile. În Bavaria, SoLo numește autoritatea competentă cu adresa ei, în rest tipul autorității sau adresa districtului.
+Toate landurile. Pentru multe prestații, SoLo îți arată după codul poștal autoritatea competentă cu adresă, în toată Germania; altfel tipul autorității.
 
 Important: SoLo oferă orientare, nu consultanță juridică. Despre dreptul tău decide autoritatea competentă.
 
 Surse: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nu este o aplicație a unei autorități.
 ```
-(2.575 Zeichen)
+(2.634 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -584,7 +584,7 @@ Ce que l’application vérifie
 Entre autres les allocations familiales, l’allocation parentale, l’aide au logement, le complément pour enfants, le revenu minimum, l’allocation chômage, les indemnités maladie, éducation et participation, l’avance sur pension alimentaire, le minimum vieillesse, le BAföG, l’allocation de soins, l’aide aux soins, les aides liées au handicap, le certificat de logement social (WBS) et l’exonération de la redevance audiovisuelle.
 
 Un courrier de l’administration ?
-Scanne la décision ou saisis les chiffres. SoLo recalcule, montre les écarts et t’aide pour le recours. L’application trouve les délais et explique les formulaires.
+Scanne la décision ou saisis les chiffres. SoLo montre où la décision s’écarte du calcul général – fais vérifier cela par un service de conseil. L’application trouve les délais et explique les formulaires.
 
 Demandes et Mon dossier
 SoLo rédige des demandes libres en allemand. Pour beaucoup d’aides, tu garantis ainsi le mois de départ. Enregistre tes dossiers avec un code PIN et garde l’œil sur les délais et les documents.
@@ -599,13 +599,13 @@ Tes données restent chez toi
 Pas d’inscription, pas de publicité, pas de pistage. Tes informations sont calculées et enregistrées hors ligne sur ton appareil, même quand tu scannes un courrier.
 
 Pour toute l’Allemagne
-Tous les Länder. En Bavière, SoLo indique le service compétent avec son adresse, ailleurs le type de service ou l’adresse de l’arrondissement.
+Tous les Länder. Pour de nombreuses aides, SoLo indique par code postal le service compétent avec son adresse, dans toute l’Allemagne ; sinon le type de service.
 
 Important : SoLo est une orientation, pas un conseil juridique. C’est le service compétent qui décide de ton droit.
 
 Sources : gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo n’est pas une application d’une administration.
 ```
-(2.711 Zeichen)
+(2.771 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -652,7 +652,7 @@ Wohngeld,Kindergeld,Bürgergeld,Allemagne,aide sociale,allocations,logement,Jobc
 از جمله پول کودک، کمک‌هزینه والدین، کمک‌هزینه مسکن، مکمل کودک، پول تأمین پایه، پول بیکاری، کمک‌هزینه بیماری، آموزش و مشارکت، پیش‌پرداخت نفقه، تأمین پایه در سالمندی، BAföG، کمک‌هزینه مراقبت، کمک برای مراقبت، کمک‌های ویژه افراد دارای معلولیت، گواهی حق مسکن اجتماعی (WBS) و معافیت از هزینه رادیو و تلویزیون.
 
 نامه از اداره؟
-تصمیم اداره را اسکن کنید یا اعداد را وارد کنید. SoLo دوباره حساب می‌کند، تفاوت‌ها را نشان می‌دهد و در اعتراض کمک می‌کند. اپلیکیشن مهلت‌ها را پیدا می‌کند و فرم‌ها را توضیح می‌دهد.
+تصمیم اداره را اسکن کنید یا اعداد را وارد کنید. SoLo نشان می‌دهد تصمیم کجا با محاسبه کلی تفاوت دارد – این را به یک مرکز مشاوره نشان دهید تا بررسی کند. اپلیکیشن مهلت‌ها را پیدا می‌کند و فرم‌ها را توضیح می‌دهد.
 
 درخواست‌ها و پوشهٔ من
 SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد. با این کار برای بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. پرونده‌ها را با PIN ذخیره کنید و مهلت‌ها و مدارک را زیر نظر داشته باشید.
@@ -667,13 +667,13 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 بدون ثبت‌نام، بدون اعلانات، بدون تعقیب. معلومات شما به‌صورت آفلاین روی دستگاهتان محاسبه و ذخیره می‌شود، حتی هنگام اسکن نامه‌ها.
 
 برای سراسر آلمان
-همه ایالت‌ها. در بایرن SoLo اداره مسئول را با آدرس آن نام می‌برد و در جاهای دیگر نوع اداره یا آدرس بخش (Kreis) را.
+همه ایالت‌ها. برای بسیاری از کمک‌ها SoLo با کد پستی اداره مسئول را با آدرس آن در کل آلمان نام می‌برد و در غیر آن نوع اداره را.
 
 مهم: SoLo رهنمایی است، نه مشوره حقوقی. درباره حق شما اداره مسئول تصمیم می‌گیرد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo اپلیکیشن یک اداره دولتی نیست.
 ```
-(2.212 Zeichen)
+(2.254 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -720,7 +720,7 @@ Wohngeld,Kindergeld,Bürgergeld,آلمان,کمک اجتماعی,کمک مصرف
 از جمله پول کودک، کمک‌هزینه والدین، کمک‌هزینه مسکن، مکمل کودک، پول تأمین پایه، پول بیکاری، کمک‌هزینه بیماری، آموزش و مشارکت، پیش‌پرداخت نفقه، تأمین پایه در سالمندی، BAföG، کمک‌هزینه مراقبت، کمک برای مراقبت، کمک‌های ویژه افراد دارای معلولیت، گواهی حق مسکن اجتماعی (WBS) و معافیت از هزینه رادیو و تلویزیون.
 
 نامه از اداره؟
-تصمیم اداره را اسکن کنید یا اعداد را وارد کنید. SoLo دوباره حساب می‌کند، تفاوت‌ها را نشان می‌دهد و در اعتراض کمک می‌کند. برنامه مهلت‌ها را پیدا می‌کند و فرم‌ها را توضیح می‌دهد.
+تصمیم اداره را اسکن کنید یا اعداد را وارد کنید. SoLo نشان می‌دهد تصمیم کجا با محاسبه کلی تفاوت دارد – این را به یک مرکز مشاوره نشان دهید تا بررسی کند. برنامه مهلت‌ها را پیدا می‌کند و فرم‌ها را توضیح می‌دهد.
 
 درخواست‌ها و پوشهٔ من
 SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد. با این کار برای بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. پرونده‌ها را با PIN ذخیره کنید و مهلت‌ها و مدارک را زیر نظر داشته باشید.
@@ -735,13 +735,13 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 بدون ثبت‌نام، بدون تبلیغات، بدون ردیابی. اطلاعات شما به‌صورت آفلاین روی دستگاهتان محاسبه و ذخیره می‌شود، حتی هنگام اسکن نامه‌ها.
 
 برای سراسر آلمان
-همه ایالت‌ها. در بایرن SoLo اداره مسئول را با نشانی آن نام می‌برد و در جاهای دیگر نوع اداره یا نشانی بخش (Kreis) را.
+همه ایالت‌ها. برای بسیاری از کمک‌ها SoLo با کد پستی اداره مسئول را با نشانی آن در کل آلمان نام می‌برد و در غیر این صورت نوع اداره را.
 
 مهم: SoLo راهنمایی است، نه مشاوره حقوقی. درباره حق شما اداره مسئول تصمیم می‌گیرد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(2.213 Zeichen)
+(2.260 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -788,7 +788,7 @@ Wohngeld,Kindergeld,Bürgergeld,آلمان,کمک اجتماعی,کمک هزین
 د نورو په منځ کې: د ماشوم پیسې، د والدینو پیسې، د کور مرسته، د ماشوم اضافي مرسته، بنسټیز تامین، د بې‌کارۍ پیسې، د ناروغۍ پیسې، زده کړه او ګډون، د نفقې مخکې ورکړه، په زړښت کې بنسټیز تامین، BAföG، د پاملرنې پیسې، د پاملرنې مرسته، د معلولیت لرونکو کسانو مرستې، د ټولنیز کور د حق سند (WBS) او د راډیو او تلویزیون له فیس څخه معافیت.
 
 له ادارې لیک؟
-پرېکړه سکن کړئ یا شمېرې ولیکئ. SoLo بیا حساب کوي، توپیرونه ښيي او په اعتراض کې مرسته کوي. اپلیکیشن مهلتونه پیدا کوي او فورمې تشریح کوي.
+پرېکړه سکن کړئ یا شمېرې ولیکئ. SoLo ښيي چې پرېکړه له عمومي حساب څخه چېرته توپیر لري – دا د مشورې مرکز ته وښایاست چې وې ګوري. اپلیکیشن مهلتونه پیدا کوي او فورمې تشریح کوي.
 
 غوښتنلیکونه او زما فولډر
 SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. په دې سره د ډېرو مرستو لپاره د پیل میاشت خوندي کوئ. خپلې دوسیې له PIN سره خوندي کړئ او مهلتونه او اسناد وڅارئ.
@@ -803,13 +803,13 @@ SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. �
 نه نوم لیکنه، نه اعلانونه، نه تعقیب. ستاسو معلومات له انټرنېټ پرته ستاسو په وسیله کې حسابېږي او ساتل کېږي، د لیکونو د سکن پر وخت هم.
 
 د ټول آلمان لپاره
-ټول ایالتونه. په بایرن کې SoLo مسؤله اداره له پتې سره ښيي، په نورو ځایونو کې د ادارې ډول یا د ولسوالۍ (Kreis) پته.
+ټول ایالتونه. د ډېرو مرستو لپاره SoLo د پوستي کوډ له مخې مسؤله اداره له پتې سره په ټول آلمان کې ښيي، که نه نو د ادارې ډول.
 
 مهم: SoLo لارښوونه ده، حقوقي مشوره نه ده. ستاسو د حق په اړه مسؤله اداره پرېکړه کوي.
 
 سرچینې: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo د کومې دولتي ادارې اپلیکیشن نه دی.
 ```
-(2.228 Zeichen)
+(2.271 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -856,7 +856,7 @@ Waxa app-ku hubiyo
 Waxaa ka mid ah lacagta carruurta, lacagta waalidka, kaalmada guriga, kaalmada dheeraadka ah ee carruurta, lacagta taageerada aasaasiga ah, lacagta shaqo la'aanta, lacagta jirrada, waxbarasho iyo ka qaybgal, horumarinta nafaqada, taageerada aasaasiga ah ee gabowga, BAföG, lacagta daryeelka, kaalmada daryeelka, gargaarka dadka naafada ah, shahaadada xaqa guriga bulshada (WBS) iyo ka dhaafidda khidmadda raadiyaha iyo TV-ga.
 
 Warqad xafiis ka timid?
-Sawir go'aanka ama geli tirooyinka. SoLo wuu dib u xisaabiyaa, wuxuu muujiyaa kala duwanaanshaha wuxuuna kaa caawiyaa racfaanka. App-ku wuxuu helaa waqtiyada kama dambaysta ah wuxuuna sharxaa foomamka.
+Sawir go'aanka ama geli tirooyinka. SoLo wuxuu muujiyaa meesha go'aanku kaga duwan yahay xisaabta guud – xarun talo-bixin ha hubiso. App-ku wuxuu helaa waqtiyada kama dambaysta ah wuxuuna sharxaa foomamka.
 
 Codsiyada iyo Galkayga
 SoLo wuxuu qoraa codsiyo aan rasmi ahayn oo Jarmal ah. Sidaas ayaad gargaarro badan ugu sugaysaa bisha bilowga. Ku kaydi kiisaskaaga PIN, la soco waqtiyada iyo dukumentiyada.
@@ -871,13 +871,13 @@ Xogtaadu adiga ayay kula jirtaa
 Diiwaangelin ma jirto, xayeysiis ma jiro, la socod ma jiro. Xogtaada waxaa lagu xisaabiyaa laguna kaydiyaa offline qalabkaaga, xitaa marka aad sawirto waraaqaha.
 
 Jarmalka oo dhan
-Dhammaan gobollada. Bavaria SoLo wuxuu magacaabaa xafiiska mas'uulka ah iyo cinwaankiisa, meelaha kale nooca xafiiska ama cinwaanka degmada.
+Dhammaan gobollada. Gargaar badan, SoLo wuxuu koodka boostada ku magacaabaa xafiiska mas'uulka ah iyo cinwaankiisa Jarmalka oo dhan; haddii kale nooca xafiiska.
 
 Muhiim: SoLo waa hage, ma aha talo sharci. Xafiiska mas'uulka ah ayaa go'aamiya xaqaaga.
 
 Ilaha: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ma aha app hay'ad dowladeed.
 ```
-(2.753 Zeichen)
+(2.777 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -902,151 +902,7 @@ Wohngeld,Kindergeld,Bürgergeld,Jarmalka,gargaar,lacagta carruurta,kirada,Jobcen
 
 ---
 
-## Start-Version 1.11.0 (UMFANG=start, Entwurf 02.12.2026)
+## Start-Version 1.11.0 (UMFANG=start)
 
-Die Store-App 1.11.0 wird als Start-Version gebaut (`docs/UMFANG-START.md`, deutsche Fassung komplett in `docs/STORE-START.md`): ohne „Geld und Schulden“
-und „Ich ziehe aus“. Für diese Version in **jeder Sprache** oben drei Stellen ändern, sonst verspricht der Text Funktionen, die die App nicht zeigt:
-
-1. **Kurzbeschreibung:** nur Deutsch und Türkisch nennen „Geld planen“ bzw. „bütçeni planla“ → Ersatz unten. Die übrigen Sprachen bleiben.
-2. **Beschreibung:** den Absatz „Geld, Schulden und Pflege“ (6. Absatz) durch den Absatz „Pflege“ unten ersetzen. Die angegebene Zeichenzahl neu zählen.
-3. **Schlüsselwörter:** nur Deutsch nennt „Pfändung“ → Ersatz unten. Die übrigen Sprachen bleiben.
-
-Nicht muttersprachlich geprüft (wie oben). Die Ersatz-Absätze sind aus den vorhandenen Übersetzungen genommen (Satz „Pflege: …“ des alten Absatzes).
-
-### Deutsch – de
-
-Kurzbeschreibung (max. 80):
-
-```
-32 Sozialleistungen prüfen, Briefe vom Amt verstehen, Hilfe bei Pflege. Offline.
-```
-(80 Zeichen)
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-Pflege
-Leistungen je Pflegegrad und den Pflegegrad selbst einschätzen.
-```
-
-Schlüsselwörter (max. 100):
-
-```
-Wohngeld,Bürgergeld,Grundsicherung,Kinderzuschlag,Bescheid,Widerspruch,Pflegegrad,Pflege,Vorlesen
-```
-(97 Zeichen)
-
-### Englisch – en
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-Care
-Benefits for each care level and estimating the care level yourself.
-```
-
-### Türkisch – tr
-
-Kurzbeschreibung (max. 80):
-
-```
-32 sosyal yardımı kontrol et, resmi mektupları anla, bakım desteği. Çevrimdışı.
-```
-(79 Zeichen)
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-Bakım
-Bakım derecesine göre yardımlar ve bakım derecesini kendin tahmin etme.
-```
-
-### Arabisch – ar
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-الرعاية
-المساعدات حسب درجة الرعاية وتقدير درجة الرعاية بنفسك.
-```
-
-### Russisch – ru
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-Уход
-Выплаты по степеням ухода и самостоятельная оценка степени ухода.
-```
-
-### Ukrainisch – uk
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-Догляд
-Виплати за ступенями догляду й самостійна оцінка ступеня догляду.
-```
-
-### Polnisch – pl
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-Opieka
-Świadczenia według stopnia opieki i samodzielna ocena stopnia opieki.
-```
-
-### Rumänisch – ro
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-Îngrijire
-Prestații pe grade de îngrijire și estimarea singur a gradului de îngrijire.
-```
-
-### Französisch – fr
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-Soins
-Aides selon le degré de dépendance et estimation du degré par toi-même.
-```
-
-### Dari – fa-AF
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-مراقبت
-کمک‌ها بر اساس درجه مراقبت و تخمین درجه مراقبت توسط خودتان.
-```
-
-### Farsi – fa
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-مراقبت
-کمک‌ها بر اساس درجه مراقبت و تخمین درجه مراقبت توسط خودتان.
-```
-
-### Paschtu – ps
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-پاملرنه
-د پاملرنې د درجې له مخې مرستې او د پاملرنې د درجې پخپله اټکل.
-```
-
-### Somali – so
-
-Absatz statt „Geld, Schulden und Pflege“:
-
-```
-Daryeel
-Gargaarka heer kasta oo daryeel iyo adiga oo qiyaasaya heerka daryeelka.
-```
+Die fertigen Store-Texte der Start-Version stehen in `docs/STORE-START.md` (Deutsch) und `docs/STORE-START-SPRACHEN.md` (en, tr, ar, ru, uk, pl, ro, fr, fa).
+Somali, Paschtu und Dari sind in der Start-Version ausgeblendet. Die Texte oben gelten für die volle Fassung (mit „Geld und Schulden“).

@@ -1,0 +1,101 @@
+// Store-Texte der Start-Version (docs/STORE-START.md = Deutsch, docs/STORE-START-SPRACHEN.md = weitere Sprachen):
+// genau die 10 Sprachen der Start-Version, Längengrenzen von Google Play und App Store, angegebene Zeichenzahl stimmt,
+// Zahl der Leistungen wie in der App (test/karten.js), Pflichtzeile (Quellen + „keine App einer Behörde“) am Ende,
+// keine Zusagen zu ausgeblendeten Bereichen, keine „nur Bayern“-Aussage zu Anschriften, Bescheid-Prüfung vorsichtig formuliert.
+// Aufruf: node test/test-store-start.js
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.join(__dirname, '..');
+const N = require('./karten.js').length;
+const R = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+
+let fehler = 0, n = 0;
+const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FEHLER ' + name + (info !== undefined ? ' – ' + String(info).slice(0, 200) : '')); } };
+
+const SPRACHEN = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa']; // so, ps, fa-AF in der Start-Version ausgeblendet
+const FELDER = [['App-Name', 30], ['Kurzbeschreibung', 80], ['Beschreibung', 4000], ['Neuigkeiten', 500], ['Untertitel', 30], ['Schlüsselwörter', 100], ['Werbetext', 170]];
+const QUELLEN = ['gesetze-im-internet.de', 'arbeitsagentur.de', 'familienportal.de', 'bmas.de', 'deutsche-rentenversicherung.de'];
+
+const abschnitte = {};
+for (const f of ['docs/STORE-START.md', 'docs/STORE-START-SPRACHEN.md']) {
+  R(f).split(/\n## /).slice(1).forEach((a) => { const m = a.match(/^[^\n]*\(`([\w-]+)`\)/); if (m) { check('Sprache ' + m[1] + ' nur einmal', !abschnitte[m[1]]); abschnitte[m[1]] = a; } });
+}
+check('alle Sprachen der Start-Version vorhanden', SPRACHEN.every((l) => abschnitte[l]), SPRACHEN.filter((l) => !abschnitte[l]).join(', '));
+check('keine ausgeblendete Sprache (so, ps, fa-AF)', Object.keys(abschnitte).every((l) => SPRACHEN.includes(l)), Object.keys(abschnitte).join(', '));
+
+// Ausgeblendete Bereiche und überholte Aussagen (Deutsch wörtlich; andere Sprachen über ihre Schlüsselwörter)
+const VERBOTEN = {
+  de: [/Geld planen|plane dein Geld|Schulden|Pfändung|Haushaltsplan|Haushaltsbuch|Ich ziehe aus|Mein Ordner|Vorgänge? speicher|Speichere/, /Bayern nennt|nur (in |für )?Bayern|Für Bayern/, /hilft beim Widerspruch|zu deinen Lasten|Fehler im Bescheid/],
+  en: [/budget|debt|seizure|My folder|Save cases/i, /In Bavaria SoLo names/, /helps with an objection/],
+  tr: [/bütçe|borç|haciz|Klasörüm/i, /Bavyera'da SoLo yetkili/, /itirazda yardım/],
+  ar: [/الميزانية|الديون|حجز|ملفي/, /في بافاريا يذكر/, /يساعدك في الاعتراض/],
+  ru: [/бюджет|долг|арест|Моя папка/i, /В Баварии SoLo называет/, /поможет с возражением/],
+  uk: [/бюджет|борг|арешт|Моя папка/i, /У Баварії SoLo називає/, /допоможе із запереченням/],
+  pl: [/budżet|\bdług|zadłuż|zajęci|Mój folder/i, /W Bawarii SoLo podaje/, /pomaga w odwołaniu/],
+  ro: [/buget|datori|poprir|Dosarul meu/i, /În Bavaria, SoLo/, /ajută la contestație/],
+  fr: [/budget|dette|saisie|Mon dossier|opposition/i, /En Bavière, SoLo/, /aide pour le recours/],
+  fa: [/بودجه|بدهی|توقیف|پوشهٔ من/, /در بایرن SoLo/, /در اعتراض کمک/]
+};
+// „keine Rechtsberatung“ je Sprache
+const RECHT = { de: 'keine Rechtsberatung', en: 'not legal advice', tr: 'hukuki danışmanlık değildir', ar: 'وليس استشارة قانونية', ru: 'не юридическую консультацию', uk: 'не юридичну консультацію', pl: 'nie poradę prawną', ro: 'nu consultanță juridică', fr: 'pas un conseil juridique', fa: 'نه مشاوره حقوقی' };
+
+SPRACHEN.forEach((l) => {
+  const a = abschnitte[l]; if (!a) return;
+  const feld = {};
+  FELDER.forEach(([name, max]) => {
+    const m = a.match(new RegExp('### [^\\n]*' + name + '[^\\n]*\\n(?:\\n[^`\\n][^\\n]*\\n)*\\n```\\n([\\s\\S]*?)\\n```\\n\\(([\\d.]+) Zeichen\\)'));
+    check(l + ' ' + name + ' vorhanden', !!m);
+    if (!m) return;
+    const text = m[1], laenge = [...text].length;
+    feld[name] = text;
+    check(l + ' ' + name + ' höchstens ' + max + ' Zeichen', laenge <= max, laenge);
+    check(l + ' ' + name + ': angegebene Zeichenzahl stimmt', Number(m[2].replace(/\./g, '')) === laenge, m[2] + ' statt ' + laenge);
+    check(l + ' ' + name + ': kein Markdown', !/\*\*|^#/m.test(text));
+  });
+  const b = feld.Beschreibung; if (!b) return;
+  const alles = Object.values(feld).join('\n');
+  check(l + ': Kurzbeschreibung nennt ' + N + ' Leistungen', (feld.Kurzbeschreibung || '').includes(String(N)));
+  check(l + ': Beschreibung nennt ' + N + ' Leistungen', b.includes(' ' + N + ' '));
+  check(l + ': Werbetext nennt ' + N + ' Leistungen', (feld.Werbetext || '').includes(' ' + N + ' '));
+  check(l + ': keine andere Leistungszahl', !/\b(2\d|3[013-9])\b/.test(b.replace(/\b(5|10|2026)\b/g, '')), b.match(/\b(2\d|3[013-9])\b/));
+  check(l + ': 10 Sprachen (Start-Version), nicht 13', b.includes('10 ') && !/\b13\b/.test(alles));
+  check(l + ': „etwa 5 Minuten“', /\b5\b/.test(b));
+  check(l + ': Quellenzeile vollständig', QUELLEN.every((q) => b.includes(q)));
+  check(l + ': letzte Zeile = Quellen + „keine App einer Behörde“', /\n[^\n]*deutsche-rentenversicherung\.de[^\n]*SoLo[^\n]*$/.test(b));
+  check(l + ': „keine Rechtsberatung“', b.includes(RECHT[l]));
+  check(l + ': Schlüsselwörter ohne Leerzeichen nach Komma', !/,\s/.test(feld['Schlüsselwörter'] || ''));
+  check(l + ': Neuigkeiten nennen den Weg zu den Einstellungen (Vorlesen)', /→|←/.test(feld.Neuigkeiten || ''));
+  (VERBOTEN[l] || []).forEach((re, i) => check(l + ': keine verbotene Aussage ' + ['(ausgeblendete Bereiche)', '(„nur Bayern“)', '(Widerspruch zu stark)'][i], !re.test(alles), (alles.match(re) || [])[0]));
+});
+const de = abschnitte.de || '';
+check('de: Bescheid vorsichtig („von der allgemeinen Rechnung abweicht – lass das von einer Beratung prüfen“)', /von der allgemeinen Rechnung abweicht – lass das von einer Beratung prüfen/.test(de));
+check('de: Grundsicherungsgeld korrekt benannt, Bürgergeld nur als früherer Name', /Grundsicherungsgeld \(früher Bürgergeld\)/.test(de));
+check('de: Anschriften ehrlich („Für viele Leistungen“ und „Art der Stelle“)', /Für viele Leistungen nennt SoLo die zuständige Stelle mit Anschrift/.test(de) && /nennt SoLo die Art der Stelle/.test(de));
+check('de: Hauptbotschaft in der Kurzbeschreibung', /zuständige Stelle per PLZ – bundesweit, offline, ohne Konto/.test(de));
+
+// Alter Verweis in STORE-SPRACHEN.md zeigt auf die fertigen Start-Texte
+check('STORE-SPRACHEN.md verweist auf STORE-START-SPRACHEN.md', /STORE-START-SPRACHEN\.md/.test(R('docs/STORE-SPRACHEN.md')));
+// Volle Fassung (STORE.md): keine „nur Bayern“-Aussage mehr zu Anschriften, Bescheid vorsichtig
+const voll = R('docs/STORE.md');
+check('STORE.md: kein „Für Bayern nennt SoLo“', !/Für Bayern nennt SoLo/.test(voll));
+check('STORE.md: kein „hilft beim Widerspruch“', !/hilft beim Widerspruch/.test(voll));
+
+// Nutzungsbedingungen (Entwurf): site/ und docs/ (GitHub Pages) gleich, als Entwurf gekennzeichnet, Kernpunkte enthalten
+const nbS = R('site/nutzungsbedingungen.html'), nbD = R('docs/nutzungsbedingungen.html');
+check('Nutzungsbedingungen: docs/ gleich site/', nbS === nbD);
+check('Nutzungsbedingungen: im Repo als Entwurf gekennzeichnet (Kommentar + PRUEFUNG-ANWALT.md)', /<!--[\s\S]*ENTWURF – vor Veröffentlichung anwaltlich prüfen[\s\S]*-->/.test(nbS) && /nutzungsbedingungen\.html/.test(R('docs/PRUEFUNG-ANWALT.md')));
+check('Nutzungsbedingungen: § 327f BGB, Jahreswechsel, gesetzliche Mängelrechte, keine Rechtsberatung', /§ 327f BGB/.test(nbS) && /Jahreswechsel/.test(nbS) && /§§ 327 ff\. BGB/.test(nbS) && /keine Rechtsberatung/.test(nbS));
+check('Nutzungsbedingungen: Anbieter wie im Impressum (beide Plattformen)', /David Cabrerizo, Haagstraße 33, 90542 Eckental/.test(nbS) && /Natascha Cabrerizo y Polo, Haagstraße 33, 90542 Eckental/.test(nbS));
+check('Startseite verlinkt das iOS-Impressum', /datenschutz-ios\.html#impressum/.test(R('site/index.html')));
+check('Datenschutz: Hosting GitHub Pages genannt', ['datenschutz.html', 'datenschutz-ios.html'].every((f) => /GitHub Pages/.test(R('site/' + f))));
+// iOS-Datenschutz-Manifest im Projekt, Android: keine Sicherung und keine Übertragung von Gerät zu Gerät
+const pi = R('app/ios/App/App/PrivacyInfo.xcprivacy'), pbx = R('app/ios/App/App.xcodeproj/project.pbxproj');
+check('iOS: PrivacyInfo.xcprivacy ohne Tracking, ohne erhobene Daten, UserDefaults CA92.1', /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(pi) && /<key>NSPrivacyTrackingDomains<\/key>\s*<array\/>/.test(pi) &&
+  /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/.test(pi) && /NSPrivacyAccessedAPICategoryUserDefaults<\/string>\s*<key>NSPrivacyAccessedAPITypeReasons<\/key>\s*<array>\s*<string>CA92\.1<\/string>/.test(pi));
+check('iOS: PrivacyInfo.xcprivacy im Xcode-Projekt (Verweis, Gruppe, Ressourcen)', (pbx.match(/PrivacyInfo\.xcprivacy/g) || []).length === 6 && /PrivacyInfo\.xcprivacy in Resources \*\/,/.test(pbx));
+const mf = R('app/android/app/src/main/AndroidManifest.xml'), der = R('app/android/app/src/main/res/xml/data_extraction_rules.xml');
+check('Android: dataExtractionRules gesetzt, Cloud-Sicherung und Geräteübertragung schließen alles aus', /android:dataExtractionRules="@xml\/data_extraction_rules"/.test(mf) && /android:allowBackup="false"/.test(mf) &&
+  ['cloud-backup', 'device-transfer'].every((t) => { const m = der.match(new RegExp('<' + t + '>([\\s\\S]*?)</' + t + '>')); return m && ['root', 'file', 'database', 'sharedpref', 'external'].every((d) => m[1].includes('<exclude domain="' + d + '" path="." />')); }));
+console.log('Store-Start-Test: ' + (n - fehler) + '/' + n + ' Prüfungen bestanden');
+process.exit(fehler ? 1 : 0);
