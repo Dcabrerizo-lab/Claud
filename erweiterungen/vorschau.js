@@ -743,7 +743,7 @@ Ergebnis: Pflegegrad 2`;
     const el = $(p + '-frist');
     if (!profi()) { // Privatansicht: Hinweis, die Begründung mit einer Beratung zu erarbeiten
       el.classList.toggle('frist', !!datum);
-      if (datum && fristVorbei(p, datum)) { el.textContent = fristText(datum, p) + ' ' + pbWid(); return; }
+      if (datum && fristVorbei(p, datum)) { el.textContent = fristText(datum, p) + ' ' + tA('pb.ue.t', 'Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach.'); return; } // Frist vorbei: kein „wahrt die Frist“
       el.textContent = pbWid() + ' ' + (datum ? fristText(datum, p) + (extra || '') : tA('bp.datum.t', 'Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst.'));
       return;
     }
@@ -1308,7 +1308,7 @@ Ergebnis: Pflegegrad 2`;
     if (!profi()) { // Privatansicht: nur Belege anfordern, Einwände vorbehalten (keine Bewertung einzelner Posten)
       nkText(Nebenkosten.belegeinsicht({ absender: { name: $('nk-name').value.trim(), strasse: $('nk-anschrift').value.trim(), ort: $('nk-ort').value.trim() }, vermieter: { name: $('nk-verm').value.trim() }, von: a.von, bis: a.bis, heute: heute() }),
         tA('pb.nk.ew.t', 'Dieses Schreiben fordert die Belege an. Die Einwände selbst erarbeitest du am besten mit einem Mieterverein oder einer Beratungsstelle.') + ' ' +
-        (r.fristen && r.fristen.einwendungBis ? tA('pb.nk.frist', 'Einwände sind nur bis {datum} möglich.', { datum: de(r.fristen.einwendungBis) }) : tA('pb.nk.frist12', 'Einwände sind nur bis 12 Monate nach Erhalt der Abrechnung möglich.')));
+        (r.fristen && r.fristen.einwendungBis ? tA('pb.nk.frist', 'Einwände sind in der Regel nur bis {datum} möglich.', { datum: de(r.fristen.einwendungBis) }) : tA('pb.nk.frist12', 'Einwände sind in der Regel nur bis 12 Monate nach Erhalt der Abrechnung möglich.')));
       return;
     }
     nkText(Nebenkosten.einwendungen({ absender: { name: $('nk-name').value.trim(), strasse: $('nk-anschrift').value.trim(), ort: $('nk-ort').value.trim() }, vermieter: { name: $('nk-verm').value.trim() }, von: a.von, bis: a.bis, heute: heute(), pruefenMit: $('nk-mitpruefen').checked }, r),

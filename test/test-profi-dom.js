@@ -96,6 +96,11 @@ const tagIso = (t) => new Date(Date.now() + t * 864e5).toISOString().slice(0, 10
     check('Fristwahrender Widerspruch: förmlich, „Die Begründung reiche ich nach.“, keine Begründung', /Sehr geehrte Damen und Herren/.test(wid) && /hiermit lege ich Widerspruch/.test(wid) && /Die Begründung reiche ich nach\./.test(wid) && !/Begründung:|Insbesondere|zu niedrig|Regelbedarf/.test(wid), wid);
     check('Fristwahrender Widerspruch: Hinweis, die Begründung mit einer Beratung zu erarbeiten', $('bs-frist').textContent.includes(I18N.de['pb.wid.t']), $('bs-frist').textContent);
 
+    // Frist nach dem Briefdatum vorbei: Überprüfungsantrag ohne Begründung, kein „wahrt die Frist“
+    $('bs-datum').value = tagIso(-60); $('bs-datum').dispatchEvent(new w.Event('input', { bubbles: true }));
+    klick(w, $('bs-ue-mach'));
+    check('Frist vorbei: Überprüfungsantrag ohne Begründung, Hinweis ohne „wahrt die Frist“', /Antrag auf Überprüfung nach § 44 SGB X/.test($('bs-wid-text').value) && /Die Begründung reiche ich nach\./.test($('bs-wid-text').value) && !/Begründung:|rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen\.\n\nIm/.test($('bs-wid-text').value) && $('bs-frist').textContent.includes(I18N.de['pb.ue.t']) && !/wahrt die Frist/.test($('bs-frist').textContent), [$('bs-wid-text').value.slice(0, 400), $('bs-frist').textContent]);
+    $('bs-datum').value = tagIso(-3); $('bs-datum').dispatchEvent(new w.Event('input', { bubbles: true }));
     // Alle Sprachen: Ergebnis und Hinweise ohne Bewertungswörter
     for (const l of Object.keys(I18N)) {
       w.__solo.lang(l); klick(w, $('bs-beispiel')); klick(w, $('bs-wid-mach'));
