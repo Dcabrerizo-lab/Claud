@@ -183,7 +183,7 @@
   "fri.voll": "Die Liste ist voll (50 offene Fristen). Erledigen oder entfernen Sie erst eine Frist.",
   "fri.vorgangWeg": "Achtung: Dieser Vorgang wird am {datum} automatisch gelöscht, also vor der Frist am {bis}. Die Frist geht dann mit verloren. Sie können „Automatisch löschen“ in den Einstellungen ändern.",
   "fri.wid.offen": "Das Rechtsmittel heißt je nach Stelle anders: meistens Widerspruch, beim Kindergeld Einspruch, manchmal ist nur die Klage möglich. Was für Sie gilt, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Ihr Schreiben muss bis zu diesem Tag dort angekommen sein.",
-  "fri.wid.wg": "Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. Was für Sie gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids.",
+  "fri.wid.wg": "Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für Sie gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids.",
   "fri.wort.gerechnet.t": "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt Ihr Brief.",
   "fri.wort.offen.t": "Für diese Frist fehlt ein Datum. Tippen Sie auf „Datum ändern“ und tragen Sie es ein.",
   "fri.wort.ungefaehr.t": "Ein Datum fehlt. Die App rechnet vorsichtig ab dem frühesten möglichen Tag, zum Beispiel ab dem Datum des Briefs. Die echte Frist kann später enden, aber nie früher. Tragen Sie das fehlende Datum nach, dann wird es genau.",

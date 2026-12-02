@@ -151,7 +151,7 @@
   "fri.voll": "Die Liste ist voll. Es sind schon 50 Termine. Löschen Sie erst einen Termin.",
   "fri.vorgangWeg": "Achtung: Die App löscht diesen Vorgang am {datum}. Die Frist ist aber erst am {bis}. Dann ist auch die Frist weg. Sie können das in den Einstellungen ändern.",
   "fri.wid.offen": "Sie wollen sich gegen den Brief wehren? Das heißt nicht bei jedem Amt gleich. Meistens heißt es Widerspruch. Beim Kindergeld heißt es Einspruch. Manchmal geht nur eine Klage beim Gericht. Was für Sie gilt, steht am Ende vom Brief. Der Teil heißt Rechtsbehelfsbelehrung. Ihr Brief muss bis zu dem Tag dort sein.",
-  "fri.wid.wg": "Beim Wohngeld gibt es in manchen Bundesländern keinen Widerspruch. Dann geht nur eine Klage beim Gericht. Die Zeit dafür ist gleich lang. Was für Sie gilt, steht am Ende vom Bescheid. Der Teil heißt Rechtsbehelfsbelehrung.",
+  "fri.wid.wg": "Beim Wohngeld gibt es in manchen Bundesländern keinen Widerspruch. Dann geht nur eine Klage beim Gericht. Die Zeit dafür ist gleich lang. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für Sie gilt, steht am Ende vom Bescheid. Der Teil heißt Rechtsbehelfsbelehrung.",
   "fri.wort.offen.t": "Hier fehlt ein Datum. Tippen Sie auf „Datum ändern“. Schreiben Sie das Datum dazu.",
   "fri.wort.ungefaehr.t": "Ein Datum fehlt. Die App rechnet vorsichtig. Die Frist kann später sein, aber nicht früher. Schreiben Sie das Datum dazu. Dann stimmt es genau.",
   "fw.wg.land": "Das Formular gibt es bei der Wohngeldstelle von Ihrer Stadt oder Ihrem Landkreis. Meist auch im Internet. In vielen Ländern geht der Antrag online.",
