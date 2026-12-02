@@ -144,7 +144,7 @@
   "Kindergeldnummer": "=",
   "SoLo prüft Fristen, nicht umlagefähige Posten, die Verteilung nach Wohnfläche, Heizkosten und CO₂-Kosten. Ob ein Betrag zu hoch ist, kann SoLo nicht entscheiden.": "SoLo prüft: Fristen, Posten, die der Vermieter nicht verlangen darf, die Verteilung nach Wohnfläche, Heizkosten und CO₂-Kosten. Ob ein Betrag zu hoch ist, kann SoLo nicht sagen.",
   "Abrechnung": "=",
-  "Abrechnungszeitraum von": "Abrechnung gilt ab",
+  "Abrechnungszeitraum von": "Abrechnungszeitraum (Zeit, für die abgerechnet wird) von",
   "Abrechnung erhalten am": "=",
   "Meine Vorauszahlungen im Zeitraum": "Was ich in dieser Zeit schon bezahlt habe (Vorauszahlungen)",
   "Meine Wohnfläche (m²)": "=",
@@ -474,6 +474,16 @@
   "Anhörung vor einer Entscheidung": "Anhörung: Das Amt fragt dich vor der Entscheidung",
   "Unterlagen nachreichen": "=",
   "· bitte prüfen": "=",
-  "Alle Bewertungen erklärt ansehen": "="
+  "Alle Bewertungen erklärt ansehen": "=",
+  "Wichtig: Ein Widerspruch hält die Aufhebung nicht auf (§ 39 SGB II). Das Jobcenter darf trotzdem weniger oder nichts mehr zahlen. Eine Rückforderung musst du meist erst zahlen, wenn über den Widerspruch entschieden ist (§ 86a SGG). Brauchst du das Geld dringend, kannst du beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Hol dir am besten schnell Beratung.": "=",
+  "Wichtig: Ein Widerspruch hält die Minderung nicht auf (§ 39 SGB II). Das Jobcenter zahlt trotzdem erst einmal weniger. Brauchst du das Geld dringend, kannst du beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Hol dir am besten schnell Beratung.": "=",
+  "Wichtig: Der Widerspruch allein bringt noch kein Geld. Brauchst du das Geld dringend, kannst du beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Hol dir am besten schnell Beratung.": "=",
+  "Gut zu wissen: Hier hat ein Widerspruch in der Regel aufschiebende Wirkung (§ 86a SGG). Das heißt: Das Amt darf die Entscheidung meist erst umsetzen, wenn über den Widerspruch entschieden ist. Das gilt nicht, wenn im Bescheid steht, dass er sofort gilt („sofortige Vollziehung“). Lass den Bescheid schnell von einer Beratungsstelle prüfen.": "=",
+  "Gut zu wissen: Ob Widerspruch oder Klage die Aufhebung oder Rückforderung bis zur Entscheidung aufhalten, hängt vom Einzelfall ab (§ 80 VwGO). Lass den Bescheid schnell von einer Beratungsstelle prüfen.": "=",
+  "Wichtig: Widerspruch oder Klage allein bringen noch kein Wohngeld. Brauchst du dringend Geld, frag eine Beratungsstelle, ob ein Eilantrag beim Verwaltungsgericht möglich ist.": "=",
+  "Widerspruch bis {datum}": "=",
+  "Einspruch bis {datum}": "=",
+  "Klage bis {datum}": "=",
+  "Das Amt lädt dich zu einem Termin ein. Geh hin und nimm den Brief, deinen Ausweis und die genannten Unterlagen mit. Kannst du nicht kommen (zum Beispiel krank), sag vor dem Termin ab und nenne den Grund, bei Krankheit mit Bescheinigung vom Arzt. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (§ 32 SGB II).": "Das Amt lädt dich zu einem Termin ein. Geh hin. Nimm den Brief, deinen Ausweis und die Unterlagen mit, die im Brief stehen. Kannst du nicht kommen, zum Beispiel weil du krank bist? Dann sag vor dem Termin ab und sag warum. Wenn du krank bist, brauchst du eine Bescheinigung vom Arzt. Beim Jobcenter gilt: Wer mehrmals ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (§ 32 SGB II)."
  }
 }

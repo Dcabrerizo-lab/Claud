@@ -15,6 +15,7 @@ SoLo Pflege & Rente (`VARIANTE=pflege`) ist davon nicht betroffen: dort gilt `UM
 |---|---|---|
 | Geld und Schulden (`geld`) | `#sparen`, `#schulden`, `#haushalt`, `#pfaendung` | Startkachel, Suche (alle Ziele `geld`, `g-…`), Zeilen in „Mein Ordner“ (Haushaltsplan, Schulden-Liste, Pfändung), Knopf „Pfändung: Was muss mir bleiben?“ im Brief „Anderer Brief“, Löschliste in den Einstellungen |
 | Ich ziehe aus (`ausziehen`) | `#ausziehen` | Startkachel, Suche (`ausziehen`, `a-…`), Zeile in „Mein Ordner“, Löschliste |
+| Formular-Hilfe „Formular erklären lassen“ (Entscheidung David 02.12.2026) | `#scan` (öffnet die Brief-Startseite) | Abschnitt `#scan` (Felder erklären, „Formular scannen“ `sc.take`, Texte `sc.*`) ist versteckt (`FORMULAR_AUS` in `src/app.js`). Erkennt die Brief-Funktion ein Antragsformular (Briefart `af`) oder wählt man „Antragsformular“ (Unterkarte, Suchziel `b-af`), kommt eine kurze Karte `#afStart`: „Das ist ein Antragsformular. So geht's weiter:“ mit „Antrag vorbereiten“ (Antragsmappe, ohne Angaben erst der Check) und „Amtliches Formular und zuständige Stelle finden“ (Leistungs-Check; Links und Stellen stehen in den Ergebnis-Karten). Keine Feld-Erklärungen. Texte `af.start.*` in 13 Sprachen + Einfache Sprache; Unterkarte heißt „Antragsformular“ (`src/lang/start/`). Volle Fassung und SoLo Pflege & Rente unverändert |
 
 - Adressen und alte gespeicherte Ansichten in diese Bereiche öffnen die Startseite.
 - Suche: Wörter zu Inkasso und Mahnbescheid führen zu „Anderer Brief“ (dort sind beide Briefarten erklärt).
@@ -91,5 +92,5 @@ Dann neu bauen. In der App liest `src/app.js` die Liste als `BEREICHE_AUS`; was 
 
 - `test/test-umfang-start-dom.js` (in `test/listen/oberflaeche.txt`, läuft in der CI): baut beide Fassungen im Speicher und prüft 3 Kacheln + Leiste,
   Suche ohne Treffer in den Bereichen, keine sichtbaren Wege (Start, Ergebnis, alle Briefe, Pflege, Ordner, Hilfe, Einstellungen), Adressen,
-  Daten bleiben, 13 Sprachen ohne leere Texte, volle Fassung unverändert.
+  Daten bleiben, 13 Sprachen ohne leere Texte, volle Fassung unverändert, Formular-Hilfe aus (Karte „Antragsformular“, `#scan` → Brief-Startseite).
 - CI baut zusätzlich `dist/solo-start.html` (Schritt „Start-Version bauen“).

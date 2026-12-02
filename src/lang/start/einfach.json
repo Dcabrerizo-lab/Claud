@@ -9,5 +9,8 @@
   "fri.push.mehr": "Mehr steht in SoLo bei „Fristen und Anträge“.",
   "kw.intro": "Dein Klient öffnet das in seiner SoLo-App bei „Fristen und Anträge“. Dort wird es als neuer Vorgang gespeichert.",
   "kw.qr.hilfe": "Dein Klient macht SoLo auf. Dann: „Fristen und Anträge“ → „Von der Beratung bekommen“ → „QR-Code scannen“.",
-  "kw.imp.neu": "Das wird als neuer Vorgang bei „Fristen und Anträge“ gespeichert. Nichts wird gelöscht."
+  "kw.imp.neu": "Das wird als neuer Vorgang bei „Fristen und Anträge“ gespeichert. Nichts wird gelöscht.",
+  "briefe.formular": "Antragsformular",
+  "briefe.formular.t": "Antrag vorbereiten, Formular vom Amt finden",
+  "briefe.ab.t": "Frist finden, Mahnung, Inkasso oder Antragsformular"
 }

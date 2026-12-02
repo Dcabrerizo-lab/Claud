@@ -123,7 +123,7 @@ setTimeout(async () => {
     kachel('jc');
     if ($('elText').closest('[hidden]')) klick(w, $('elPaste'));
     $('elText').value = 'Jobcenter Musterstadt\nDatum: 12.03.2026\nGrundsicherungsgeld nach dem SGB II\nRegelbedarf 563,00\nKosten der Unterkunft und Heizung 755,00\nZahlbetrag 1.318,00';
-    klick(w, $('elLesen'));
+    klick(w, $('elLesen')); klick(w, $('elJa')); // Bestätigungsschritt „Stimmt das?“
     check('erkannt: Hinweiszeile oben mit „Werte stimmen“', !$('bs-erk').hidden && $('bs-erk').textContent.indexOf(I18N.de['bp.erk.t']) >= 0 && !!$('bs-erk-ok'));
     check('erkannt: Felder markiert', $('bs-b-regel').classList.contains('pp-erkannt') && $('bs-b-zahl').classList.contains('pp-erkannt'));
     check('erkannt: Ergebnis wartet auf Prüfung', $('bs-erg').textContent.indexOf(I18N.de['bp.erk.warte']) >= 0, $('bs-erg').textContent.slice(0, 200));

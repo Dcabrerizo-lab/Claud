@@ -601,5 +601,20 @@
   "t.hlu.wg": "Başkalarıyla aynı dairede yaşıyorsunuz, örneğin bir WG'de. Sozialamt ortak bir hane yönettiğinizi ve sizi desteklediklerini varsayabilir (§ 39 SGB XII). Bunun aksini kanıtlayabilirsiniz, örneğin herkesin kendi parasını ayrı yönettiğine dair bir beyanla.",
   "erg.angeben": "Şimdi girin",
   "erg.de": "Almanca gösterin",
-  "beh.pruefenPvog": "Adres, federal hükümet ve eyaletlerin resmî rehberinden alınmıştır (Portalverbund, servicesuche.bund.de, {stand}). Göndermeden önce lütfen kontrol edin; kurumlar bazen taşınır."
+  "beh.pruefenPvog": "Adres, federal hükümet ve eyaletlerin resmî rehberinden alınmıştır (Portalverbund, servicesuche.bund.de, {stand}). Göndermeden önce lütfen kontrol edin; kurumlar bazen taşınır.",
+  "el.selbstBeratung": "Danışma merkezleri için: değerleri kendiniz girin",
+  "el.beta.t": "Tanıma yanılabilir – lütfen kontrol edin",
+  "el.keineFrist": "SoLo mektupta süre bulamadı. Bu, süre olmadığı anlamına gelmez. Mektupta ne zamana kadar bir şey yapmanız gerektiğine bakın.",
+  "el.vs.unsicher": "SoLo mektubu kesin olarak tanıyamadı. Lütfen seçin:",
+  "el.vs.fehlt": "Lütfen göndereni ve mektubun türünü seçin.",
+  "bp.datum.sonst": "Doğru değil mi? Yukarıya doğru tarihi girin.",
+  "bp.datum.zukunft": "Bu tarih gelecekte. Lütfen mektupla karşılaştırın ve doğru tarihi girin.",
+  "bp.mf.leer": "Kararın tarihini girin. SoLo sürenin ne zamana kadar olduğunu gösterir.",
+  "bp.mf.vorbei": "Bu hesaba göre süre {datum} tarihinde doldu. Mektup daha geç geldiyse veya hukuki başvuru bilgisi (Rechtsbehelfsbelehrung) yoksa hâlâ mümkün olabilir. Hemen bir danışma merkezine sorun.",
+  "bp.ua.jc.aufhebung": "Önemli: İtiraz (Widerspruch), iptali durdurmaz (§ 39 SGB II). Jobcenter yine de daha az veya hiç ödemeyebilir. Geri ödeme talebini genellikle itiraz hakkında karar verildikten sonra ödemeniz gerekir (§ 86a SGG). Paraya acilen ihtiyacınız varsa sosyal mahkemeye acil başvuru yapabilirsiniz. Ücretsizdir. En iyisi hemen danışmanlık alın.",
+  "bp.ua.jc.minderung": "Önemli: İtiraz kesintiyi durdurmaz (§ 39 SGB II). Jobcenter yine de şimdilik daha az öder. Paraya acilen ihtiyacınız varsa sosyal mahkemeye acil başvuru yapabilirsiniz. Ücretsizdir. En iyisi hemen danışmanlık alın.",
+  "bp.ua.ablehnung": "Önemli: İtiraz tek başına para getirmez. Paraya acilen ihtiyacınız varsa sosyal mahkemeye acil başvuru yapabilirsiniz. Ücretsizdir. En iyisi hemen danışmanlık alın.",
+  "bp.ua.sa.aufhebung": "Bilmekte fayda var: Burada itirazın genellikle erteleyici etkisi vardır (§ 86a SGG). Yani kurum kararı çoğunlukla ancak itiraz hakkında karar verildikten sonra uygulayabilir. Kararda hemen geçerli olduğu yazıyorsa („sofortige Vollziehung“) bu geçerli değildir. Kararı hemen bir danışma merkezine kontrol ettirin.",
+  "bp.ua.wg.aufhebung": "Bilmekte fayda var: İtirazın veya davanın iptali ya da geri ödeme talebini karara kadar durdurup durdurmayacağı duruma bağlıdır (§ 80 VwGO). Kararı hemen bir danışma merkezine kontrol ettirin.",
+  "bp.ua.wg.ablehnung": "Önemli: İtiraz veya dava tek başına konut yardımı (Wohngeld) getirmez. Acilen paraya ihtiyacınız varsa, idare mahkemesine acil başvurunun mümkün olup olmadığını bir danışma merkezine sorun."
 }

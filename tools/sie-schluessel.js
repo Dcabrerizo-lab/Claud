@@ -25,6 +25,8 @@ const FRAGEN_AUS = [...new Set(liste('VAR_FRAGEN_AUS').concat(liste('VAR_FELDER_
 const UNERREICHBAR = ['hb', 'sl', 'pf', 'gs', 'kc', 'ms', 'ra', 'sp', 'tv', 'ip', 'az'];
 // „Lohnt sich mehr Arbeit?“ (ma.*) und Beratungsstellen per PLZ (bst.*): in der Variante ausgeblendet (VAR_PFLEGE in src/app.js)
 UNERREICHBAR.push('ma', 'bst');
+// Karte „Antragsformular“ der Start-Version (af.start.*): gibt es nur in SoLo (UMFANG=start), nicht in der Pflege-Variante
+UNERREICHBAR.push('af');
 // Aus „Schuldnerberatung“ ist in der Variante nur der Link zur Suche sichtbar (Ansicht „Geld im Alter“)
 const SB_SICHTBAR = ['sb.finden.link', 'sb.finden.link.t'];
 // Schlüssel zu weggefallenen Leistungen: zweites Segment ist eine Karten-ID (t.kindergeld.x, s.kiz.wo, fw.ggeld, f.uvg.hinweis …)

@@ -10,5 +10,8 @@
   "fri.push.mehr": "More in SoLo under “Deadlines & applications”.",
   "kw.intro": "Your client opens the content in their SoLo app under “Deadlines & applications”. It is saved there as a new case.",
   "kw.qr.hilfe": "Your client: open SoLo → “Deadlines & applications” → “Received from counselling” → “Scan QR code”.",
-  "kw.imp.neu": "It is saved as a new case under “Deadlines & applications”. Nothing is overwritten."
+  "kw.imp.neu": "It is saved as a new case under “Deadlines & applications”. Nothing is overwritten.",
+  "briefe.formular": "Application form",
+  "briefe.formular.t": "Prepare the application, find the official form",
+  "briefe.ab.t": "Find a deadline, reminder, debt collection or application form"
 }

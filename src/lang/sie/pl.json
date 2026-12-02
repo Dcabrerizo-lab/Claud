@@ -593,5 +593,15 @@
   "pb.nk.h": "W tych miejscach rozliczenie różni się od ogólnych zasad. Proszę o sprawdzenie, na przykład w stowarzyszeniu lokatorów (zwykle za składkę członkowską) lub w poradni.",
   "pb.nk.ew.t": "To pismo żąda dokumentów. Same zarzuty najlepiej przygotować ze stowarzyszeniem lokatorów lub poradnią.",
   "t.hlu.wg": "Pan/Pani mieszka z innymi osobami w jednym mieszkaniu, np. we wspólnym mieszkaniu (WG). Sozialamt może założyć, że prowadzone jest wspólne gospodarstwo i że współlokatorzy Pana/Panią wspierają (§ 39 SGB XII). Można to obalić, np. oświadczeniem, że każdy gospodaruje osobno.",
-  "beh.pruefenPvog": "Adres z oficjalnego rejestru federacji i krajów związkowych (Portalverbund, servicesuche.bund.de, pobrano {stand}). Proszę sprawdzić przed wysłaniem, urzędy czasem się przeprowadzają."
+  "beh.pruefenPvog": "Adres z oficjalnego rejestru federacji i krajów związkowych (Portalverbund, servicesuche.bund.de, pobrano {stand}). Proszę sprawdzić przed wysłaniem, urzędy czasem się przeprowadzają.",
+  "el.keineFrist": "SoLo nie znalazł terminu w piśmie. To nie znaczy, że go nie ma. Proszę sprawdzić w piśmie, do kiedy trzeba coś zrobić.",
+  "el.vs.unsicher": "SoLo nie rozpoznał pisma na pewno. Proszę wybrać:",
+  "el.vs.waehle": "Proszę wybrać, co pasuje do pisma:",
+  "el.vs.fehlt": "Proszę wybrać nadawcę i rodzaj pisma.",
+  "bp.datum.sonst": "Nie zgadza się? Proszę wpisać powyżej właściwą datę.",
+  "bp.mf.leer": "Proszę wpisać datę decyzji. SoLo pokaże, do kiedy biegnie termin.",
+  "bp.ua.jc.aufhebung": "Ważne: sprzeciw nie wstrzymuje uchylenia (§ 39 SGB II). Jobcenter może mimo to płacić mniej lub nic. Zwrot pieniędzy zwykle trzeba zapłacić dopiero po rozstrzygnięciu sprzeciwu (§ 86a SGG). W pilnej potrzebie można złożyć wniosek w trybie pilnym do sądu socjalnego. To nic nie kosztuje. Najlepiej szybko skorzystać z porady.",
+  "bp.ua.jc.minderung": "Ważne: sprzeciw nie wstrzymuje obniżenia (§ 39 SGB II). Jobcenter i tak na razie płaci mniej. W pilnej potrzebie można złożyć wniosek w trybie pilnym do sądu socjalnego. To nic nie kosztuje. Najlepiej szybko skorzystać z porady.",
+  "bp.ua.ablehnung": "Ważne: sam sprzeciw nie daje jeszcze pieniędzy. W pilnej potrzebie można złożyć wniosek w trybie pilnym do sądu socjalnego. To nic nie kosztuje. Najlepiej szybko skorzystać z porady.",
+  "bp.ua.wg.ablehnung": "Ważne: sam sprzeciw lub skarga nie dają jeszcze dodatku mieszkaniowego (Wohngeld). W pilnej potrzebie proszę zapytać w poradni, czy możliwy jest wniosek w trybie pilnym do sądu administracyjnego."
 }

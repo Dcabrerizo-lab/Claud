@@ -10,5 +10,8 @@
   "fri.push.mehr": "Plus de détails dans SoLo sous « Délais et demandes ».",
   "kw.intro": "Ton client ouvre le contenu dans son appli SoLo, dans « Délais et demandes ». Il y est enregistré comme nouveau dossier.",
   "kw.qr.hilfe": "Ton client : ouvrir SoLo → « Délais et demandes » → « Reçu du service de conseil » → « Scanner le QR code ».",
-  "kw.imp.neu": "Enregistré comme nouveau dossier dans « Délais et demandes ». Rien n’est écrasé."
+  "kw.imp.neu": "Enregistré comme nouveau dossier dans « Délais et demandes ». Rien n’est écrasé.",
+  "briefe.formular": "Formulaire de demande",
+  "briefe.formular.t": "Préparer la demande, trouver le formulaire officiel",
+  "briefe.ab.t": "Trouver un délai, relance, recouvrement ou formulaire de demande"
 }

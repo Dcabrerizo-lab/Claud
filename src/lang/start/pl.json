@@ -10,5 +10,8 @@
   "fri.push.mehr": "Więcej w SoLo w zakładce „Terminy i wnioski”.",
   "kw.intro": "Twój klient otwiera zawartość w swojej aplikacji SoLo w zakładce „Terminy i wnioski”. Tam zostaje zapisana jako nowa sprawa.",
   "kw.qr.hilfe": "Twój klient otwiera SoLo → „Terminy i wnioski” → „Otrzymane z poradni” → „Skanuj kod QR”.",
-  "kw.imp.neu": "Zostanie zapisane jako nowa sprawa w zakładce „Terminy i wnioski”. Nic nie zostanie nadpisane."
+  "kw.imp.neu": "Zostanie zapisane jako nowa sprawa w zakładce „Terminy i wnioski”. Nic nie zostanie nadpisane.",
+  "briefe.formular": "Formularz wniosku",
+  "briefe.formular.t": "Przygotuj wniosek, znajdź urzędowy formularz",
+  "briefe.ab.t": "Znajdź termin, upomnienie, windykacja lub formularz wniosku"
 }
