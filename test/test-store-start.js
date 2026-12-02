@@ -1,5 +1,5 @@
 // Store-Texte der Start-Version (docs/STORE-START.md = Deutsch, docs/STORE-START-SPRACHEN.md = weitere Sprachen):
-// genau die 10 Sprachen der Start-Version, Längengrenzen von Google Play und App Store, angegebene Zeichenzahl stimmt,
+// alle 13 Sprachen der App (Entscheidung David 02.12.2026), Längengrenzen von Google Play und App Store, angegebene Zeichenzahl stimmt,
 // Zahl der Leistungen wie in der App (test/karten.js), Pflichtzeile (Quellen + „keine App einer Behörde“) am Ende,
 // keine Zusagen zu ausgeblendeten Bereichen, keine „nur Bayern“-Aussage zu Anschriften, Bescheid-Prüfung vorsichtig formuliert.
 // Aufruf: node test/test-store-start.js
@@ -13,7 +13,7 @@ const R = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let fehler = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FEHLER ' + name + (info !== undefined ? ' – ' + String(info).slice(0, 200) : '')); } };
 
-const SPRACHEN = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa']; // so, ps, fa-AF in der Start-Version ausgeblendet
+const SPRACHEN = require(path.join(ROOT, 'scripts', 'build.js')).LANGS; // alle 13 Sprachen der App
 const FELDER = [['App-Name', 30], ['Kurzbeschreibung', 80], ['Beschreibung', 4000], ['Neuigkeiten', 500], ['Untertitel', 30], ['Schlüsselwörter', 100], ['Werbetext', 170]];
 const QUELLEN = ['gesetze-im-internet.de', 'arbeitsagentur.de', 'familienportal.de', 'bmas.de', 'deutsche-rentenversicherung.de'];
 
@@ -22,7 +22,7 @@ for (const f of ['docs/STORE-START.md', 'docs/STORE-START-SPRACHEN.md']) {
   R(f).split(/\n## /).slice(1).forEach((a) => { const m = a.match(/^[^\n]*\(`([\w-]+)`\)/); if (m) { check('Sprache ' + m[1] + ' nur einmal', !abschnitte[m[1]]); abschnitte[m[1]] = a; } });
 }
 check('alle Sprachen der Start-Version vorhanden', SPRACHEN.every((l) => abschnitte[l]), SPRACHEN.filter((l) => !abschnitte[l]).join(', '));
-check('keine ausgeblendete Sprache (so, ps, fa-AF)', Object.keys(abschnitte).every((l) => SPRACHEN.includes(l)), Object.keys(abschnitte).join(', '));
+check('keine Sprache zu viel', Object.keys(abschnitte).every((l) => SPRACHEN.includes(l)), Object.keys(abschnitte).join(', '));
 
 // Ausgeblendete Bereiche und überholte Aussagen (Deutsch wörtlich; andere Sprachen über ihre Schlüsselwörter)
 const VERBOTEN = {
@@ -35,10 +35,16 @@ const VERBOTEN = {
   pl: [/budżet|\bdług|zadłuż|zajęci|Mój folder/i, /W Bawarii SoLo podaje/, /pomaga w odwołaniu/],
   ro: [/buget|datori|poprir|Dosarul meu/i, /În Bavaria, SoLo/, /ajută la contestație/],
   fr: [/budget|dette|saisie|Mon dossier|opposition/i, /En Bavière, SoLo/, /aide pour le recours/],
-  fa: [/بودجه|بدهی|توقیف|پوشهٔ من/, /در بایرن SoLo/, /در اعتراض کمک/]
+  fa: [/بودجه|بدهی|توقیف|پوشهٔ من/, /در بایرن SoLo/, /در اعتراض کمک/],
+  'fa-AF': [/بودجه|بدهی|توقیف|پوشهٔ من/, /در بایرن SoLo/, /در اعتراض کمک/],
+  ps: [/بودجه|پورونه|بندیز|زما فولډر/, /په بایرن کې SoLo/, /په اعتراض کې مرسته/],
+  so: [/miisaaniyad|\bdeyn|qabto|Galkayga/i, /Bavaria SoLo wuxuu magacaabaa/, /kaa caawiyaa racfaanka/]
 };
 // „keine Rechtsberatung“ je Sprache
-const RECHT = { de: 'keine Rechtsberatung', en: 'not legal advice', tr: 'hukuki danışmanlık değildir', ar: 'وليس استشارة قانونية', ru: 'не юридическую консультацию', uk: 'не юридичну консультацію', pl: 'nie poradę prawną', ro: 'nu consultanță juridică', fr: 'pas un conseil juridique', fa: 'نه مشاوره حقوقی' };
+const RECHT = { de: 'keine Rechtsberatung', en: 'not legal advice', tr: 'hukuki danışmanlık değildir', ar: 'وليس استشارة قانونية', ru: 'не юридическую консультацию', uk: 'не юридичну консультацію', pl: 'nie poradę prawną', ro: 'nu consultanță juridică', fr: 'pas un conseil juridique', fa: 'نه مشاوره حقوقی', 'fa-AF': 'نه مشاوره حقوقی', ps: 'حقوقي مشوره نه ده', so: 'ma aha talo sharci' };
+// Name von Paschtu je Sprache (Pflege-Hinweis: kommt in Liste und Hinweis vor, also mindestens zweimal)
+const PASCHTU = { de: 'Paschtu', en: 'Pashto', tr: 'Peştuca', ar: 'البشتو', ru: 'пушту', uk: 'пушту', pl: 'paszto', ro: 'paștună', fr: 'pachto', 'fa-AF': 'پشتو', fa: 'پشتو', ps: 'پښتو', so: 'Bashtuu' };
+const pflegeFehlt = ['ps', 'so'].filter((l) => !fs.existsSync(path.join(ROOT, 'src', 'lang', 'pflege', l + '.json')));
 
 SPRACHEN.forEach((l) => {
   const a = abschnitte[l]; if (!a) return;
@@ -58,8 +64,9 @@ SPRACHEN.forEach((l) => {
   check(l + ': Kurzbeschreibung nennt ' + N + ' Leistungen', (feld.Kurzbeschreibung || '').includes(String(N)));
   check(l + ': Beschreibung nennt ' + N + ' Leistungen', b.includes(' ' + N + ' '));
   check(l + ': Werbetext nennt ' + N + ' Leistungen', (feld.Werbetext || '').includes(' ' + N + ' '));
-  check(l + ': keine andere Leistungszahl', !/\b(2\d|3[013-9])\b/.test(b.replace(/\b(5|10|2026)\b/g, '')), b.match(/\b(2\d|3[013-9])\b/));
-  check(l + ': 10 Sprachen (Start-Version), nicht 13', b.includes('10 ') && !/\b13\b/.test(alles));
+  check(l + ': keine andere Leistungszahl', !/\b(2\d|3[013-9])\b/.test(b.replace(/\b(5|13|2026)\b/g, '')), b.match(/\b(2\d|3[013-9])\b/));
+  check(l + ': 13 Sprachen genannt', b.includes('13 ') && !/\b10 (Sprachen|languages)/.test(alles));
+  if (pflegeFehlt.length) check(l + ': Pflege-Hinweis zu Paschtu/Somali', (b.match(new RegExp(PASCHTU[l], 'g')) || []).length >= 2);
   check(l + ': „etwa 5 Minuten“', /\b5\b/.test(b));
   check(l + ': Quellenzeile vollständig', QUELLEN.every((q) => b.includes(q)));
   check(l + ': letzte Zeile = Quellen + „keine App einer Behörde“', /\n[^\n]*deutsche-rentenversicherung\.de[^\n]*SoLo[^\n]*$/.test(b));

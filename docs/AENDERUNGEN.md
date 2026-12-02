@@ -4,7 +4,11 @@ Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss ste
 
 ## Nächstes Update (Verkaufsreife)
 
-- **Store und Recht (vr-store):** Store-Texte der Start-Version fertig in 10 Sprachen (`docs/STORE-START.md`, `docs/STORE-START-SPRACHEN.md`, Test `test/test-store-start.js`): Stelle per PLZ bundesweit statt „nur Bayern“, Bescheid-Satz entschärft. Apple-Review-Notizen für 1.11.0. Store-Bilder-Skript auf Start-Version. Datenschutz: Hosting GitHub Pages, Mitteilungen, pdf.js-Quelle; Startseite verlinkt iOS-Impressum. Entwurf Nutzungsbedingungen (nicht verlinkt). iOS: `PrivacyInfo.xcprivacy` (UserDefaults CA92.1). Android: `dataExtractionRules` (keine Sicherung, keine Geräteübertragung). Unterlage für die Anwaltsprüfung auf 1.11.0.
+- **Store und Recht (vr-store):** Store-Texte der Start-Version fertig in 13 Sprachen (`docs/STORE-START.md`, `docs/STORE-START-SPRACHEN.md`, Test `test/test-store-start.js`): Stelle per PLZ bundesweit statt „nur Bayern“, Bescheid-Satz entschärft. Apple-Review-Notizen für 1.11.0. Store-Bilder-Skript auf Start-Version. Datenschutz: Hosting GitHub Pages, Mitteilungen, pdf.js-Quelle; Startseite verlinkt iOS-Impressum. Entwurf Nutzungsbedingungen (nicht verlinkt). iOS: `PrivacyInfo.xcprivacy` (UserDefaults CA92.1). Android: `dataExtractionRules` (keine Sicherung, keine Geräteübertragung). Unterlage für die Anwaltsprüfung auf 1.11.0.
+| Bereich | Was ist neu |
+|---|---|
+| **Sprachen (Start-Version)** | Somali, Paschtu und Dari sind in der Start-Version vorerst nicht wählbar, bis Muttersprachler die Übersetzung geprüft haben. Wer eine dieser Sprachen gespeichert hatte, sieht die App auf Deutsch mit einem kurzen Hinweis. Volle Fassung und SoLo Pflege & Rente unverändert. |
+| **Übersetzungen verbessert** | Rumänisch: 12 Texte (u. a. Startseite) jetzt durchgehend mit „Du“. Türkisch: „Wahrscheinlich“ heißt jetzt „Muhtemel“ (klar unterschieden von „Mümkün“ = möglich). Französisch: Widerspruch beim Amt einheitlich „recours“ (beim Mahnbescheid bleibt „opposition“), „Danach voraussichtlich kein Anspruch mehr“ eindeutig verneint, Frist „au plus tard le“. Somali/Dari/Paschtu: Begriffe vereinheitlicht (Entwurf für die Prüfung durch Muttersprachler). |
 
 ## Nächste Version (in Arbeit)
 

@@ -643,13 +643,13 @@ Wohngeld,Kindergeld,Bürgergeld,Allemagne,aide sociale,allocations,logement,Jobc
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-آیا کمک‌هزینه مسکن (Wohngeld) به شما تعلق می‌گیرد؟ مکمل کودک (Kinderzuschlag)؟ تأمین پایه (Grundsicherung)؟ SoLo در حدود 5 دقیقه 32 کمک اجتماعی و تخفیف در آلمان را بررسی می‌کند. می‌بینید چه چیزی محتمل، ممکن یا نامحتمل است، همراه با گام‌های بعدی، اداره مسئول و مدارک لازم.
+آیا کمک‌هزینه مسکن (Wohngeld) به شما تعلق می‌گیرد؟ مکمل طفل (Kinderzuschlag)؟ تأمین پایه (Grundsicherung)؟ SoLo در حدود 5 دقیقه 32 کمک اجتماعی و تخفیف در آلمان را بررسی می‌کند. می‌بینید چه چیزی محتمل، ممکن یا نامحتمل است، همراه با گام‌های بعدی، اداره مسئول و مدارک لازم.
 
 استفاده آسان
 یک سؤال در هر صفحه یا همه در یک صفحه. اول آنچه اکنون مهم است، جزئیات با یک لمس باز می‌شود.
 
 آنچه اپلیکیشن بررسی می‌کند
-از جمله پول کودک، کمک‌هزینه والدین، کمک‌هزینه مسکن، مکمل کودک، پول تأمین پایه، پول بیکاری، کمک‌هزینه بیماری، آموزش و مشارکت، پیش‌پرداخت نفقه، تأمین پایه در سالمندی، BAföG، کمک‌هزینه مراقبت، کمک برای مراقبت، کمک‌های ویژه افراد دارای معلولیت، گواهی حق مسکن اجتماعی (WBS) و معافیت از هزینه رادیو و تلویزیون.
+از جمله کمک‌هزینه طفل، کمک‌هزینه والدین، کمک‌هزینه مسکن، مکمل طفل، پول تأمین پایه، پول بیکاری، کمک‌هزینه بیماری، آموزش و مشارکت، پیش‌پرداخت نفقه، تأمین پایه در سالمندی، BAföG، کمک‌هزینه مراقبت، کمک برای مراقبت، کمک‌های ویژه افراد دارای معلولیت، گواهی حق مسکن اجتماعی (WBS) و معافیت از هزینه رادیو و تلویزیون.
 
 نامه از اداره؟
 تصمیم اداره را اسکن کنید یا اعداد را وارد کنید. SoLo نشان می‌دهد تصمیم کجا با محاسبه کلی تفاوت دارد – این را به یک مرکز مشاوره نشان دهید تا بررسی کند. اپلیکیشن مهلت‌ها را پیدا می‌کند و فرم‌ها را توضیح می‌دهد.
@@ -673,7 +673,7 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo اپلیکیشن یک اداره دولتی نیست.
 ```
-(2.254 Zeichen)
+(2.257 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -772,9 +772,9 @@ Wohngeld,Kindergeld,Bürgergeld,آلمان,کمک اجتماعی,کمک هزین
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-په آلمان کې 32 ټولنیزې مرستې وګورئ او د ادارو لیکونه پوه شئ. آفلاین.
+په آلمان کې 32 ټولنیزې مرستې وګورئ او د ادارو په لیکونو پوه شئ. آفلاین.
 ```
-(68 Zeichen)
+(71 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
@@ -853,13 +853,13 @@ Fudud in la isticmaalo
 Hal su'aal bog kasta ama wax walba hal bog. Marka hore waxa hadda muhiimka ah, faahfaahinta waxaad ku furaysaa taabasho.
 
 Waxa app-ku hubiyo
-Waxaa ka mid ah lacagta carruurta, lacagta waalidka, kaalmada guriga, kaalmada dheeraadka ah ee carruurta, lacagta taageerada aasaasiga ah, lacagta shaqo la'aanta, lacagta jirrada, waxbarasho iyo ka qaybgal, horumarinta nafaqada, taageerada aasaasiga ah ee gabowga, BAföG, lacagta daryeelka, kaalmada daryeelka, gargaarka dadka naafada ah, shahaadada xaqa guriga bulshada (WBS) iyo ka dhaafidda khidmadda raadiyaha iyo TV-ga.
+Waxaa ka mid ah lacagta carruurta, lacagta waalidka, kaalmada guriga, kaalmada dheeraadka ah ee carruurta, lacagta taageerada aasaasiga ah, lacagta shaqo la'aanta, lacagta jirrada, waxbarasho iyo ka qaybgal, masruufka ilmaha oo horay loo bixiyo, taageerada aasaasiga ah ee gabowga, BAföG, lacagta daryeelka, kaalmada daryeelka, gargaarka dadka naafada ah, shahaadada xaqa guriga bulshada (WBS) iyo ka dhaafidda khidmadda raadiyaha iyo TV-ga.
 
 Warqad xafiis ka timid?
-Sawir go'aanka ama geli tirooyinka. SoLo wuxuu muujiyaa meesha go'aanku kaga duwan yahay xisaabta guud – xarun talo-bixin ha hubiso. App-ku wuxuu helaa waqtiyada kama dambaysta ah wuxuuna sharxaa foomamka.
+Sawir go'aanka ama geli tirooyinka. SoLo wuxuu muujiyaa meesha go'aanku kaga duwan yahay xisaabta guud – xarun talo-bixin ha hubiso. App-ku wuxuu helaa muddooyinka wuxuuna sharxaa foomamka.
 
 Codsiyada iyo Galkayga
-SoLo wuxuu qoraa codsiyo aan rasmi ahayn oo Jarmal ah. Sidaas ayaad gargaarro badan ugu sugaysaa bisha bilowga. Ku kaydi kiisaskaaga PIN, la soco waqtiyada iyo dukumentiyada.
+SoLo wuxuu qoraa codsiyo aan rasmi ahayn oo Jarmal ah. Sidaas ayaad gargaarro badan ugu sugaysaa bisha bilowga. Ku kaydi kiisaskaaga PIN, la soco muddooyinka iyo dukumentiyada.
 
 Lacag, deyn iyo daryeel
 Tallaabooyinka ugu horreeya marka akoonka la qabto, amarka lacag bixinta iyo goynta korontada, akoonka P, qorshaha miisaaniyadda, saafiga oo laga xisaabiyo wadarta iyo talooyin keyd. Daryeel: gargaarka heer kasta oo daryeel iyo adiga oo qiyaasaya heerka daryeelka.
@@ -877,7 +877,7 @@ Muhiim: SoLo waa hage, ma aha talo sharci. Xafiiska mas'uulka ah ayaa go'aamiya 
 
 Ilaha: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ma aha app hay'ad dowladeed.
 ```
-(2.777 Zeichen)
+(2.779 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -904,5 +904,5 @@ Wohngeld,Kindergeld,Bürgergeld,Jarmalka,gargaar,lacagta carruurta,kirada,Jobcen
 
 ## Start-Version 1.11.0 (UMFANG=start)
 
-Die fertigen Store-Texte der Start-Version stehen in `docs/STORE-START.md` (Deutsch) und `docs/STORE-START-SPRACHEN.md` (en, tr, ar, ru, uk, pl, ro, fr, fa).
-Somali, Paschtu und Dari sind in der Start-Version ausgeblendet. Die Texte oben gelten für die volle Fassung (mit „Geld und Schulden“).
+Die fertigen Store-Texte der Start-Version stehen in `docs/STORE-START.md` (Deutsch) und `docs/STORE-START-SPRACHEN.md` (alle 12 weiteren Sprachen).
+Die Texte oben gelten für die volle Fassung (mit „Geld und Schulden“).

@@ -105,7 +105,7 @@ const VERLAUF = 'linear-gradient(160deg,#13806e,#0a4f44)';
     ['6-mappe', 'Anträge fertig zum Abschicken', 'Schritt für Schritt: Anschreiben, Formulare, Unterlagen', 'nurIos'],
     ['7-fristen', 'Fristen im Blick', 'In „Fristen & Anträge“: was bis wann zu tun ist'],
     ['8-daten', 'Deine Daten bleiben bei dir', 'Offline. Ohne Konto. Verschlüsselt auf deinem Handy'],
-    ['9-sprachen', 'In 10 Sprachen', 'Amtsbegriffe bleiben deutsch, damit du sie wiedererkennst'],
+    ['9-sprachen', 'In 13 Sprachen', 'Amtsbegriffe bleiben deutsch, damit du sie wiedererkennst'],
     ['10-weg', 'Eine Frage pro Seite', 'Oder alles auf einer Seite, wie es dir lieber ist', 'nurIos']]; // Play: höchstens 8 Bilder, Apple höchstens 10
   const FORMATE = [['play', 1080, 1920], ['ios-6.9', 1320, 2868], ['ios-6.5', 1242, 2688]];
   const p2 = await b.newPage();
@@ -141,7 +141,7 @@ const VERLAUF = 'linear-gradient(160deg,#13806e,#0a4f44)';
     <img src="${logoImg}" style="width:210px;height:210px;border-radius:46px;box-shadow:0 14px 40px rgba(0,0,0,.35)">
     <div><div style="font-size:66px;font-weight:800;letter-spacing:-1px;line-height:1">SoLo</div><div style="font-size:26px;font-weight:600;opacity:.85;margin-top:4px">Sozialleistungslotse</div>
     <div style="font-size:34px;font-weight:700;margin-top:16px;line-height:1.25">Hilfen finden.<br>Stelle per PLZ.<br><span style="color:#ffc2ad">Briefe verstehen.</span></div>
-    <div style="font-size:24px;margin-top:16px;opacity:.9">Bundesweit · offline · ohne Konto · 10 Sprachen</div></div></body></html>`);
+    <div style="font-size:24px;margin-top:16px;opacity:.9">Bundesweit · offline · ohne Konto · 13 Sprachen</div></div></body></html>`);
   await p2.waitForTimeout(100);
   await p2.screenshot({ path: D + 'play-werbegrafik-1024x500.png' });
   await b.close(); srv.close();

@@ -15,7 +15,7 @@ Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
 - **Pflege:** Leistungen je Pflegegrad, Einschätzung des Pflegegrads nach § 15 SGB XI.
 - **Fristen & Anträge:** Fristen mit lokaler Erinnerung, Stand der Anträge.
 - Ausgeblendet (gleicher Code, später freischaltbar): „Geld und Schulden“ (Pfändung, Schulden-Liste, Inkasso, Haushaltsplan), „Ich ziehe aus“.
-- 10 Sprachen + Einfache Sprache (Somali, Paschtu, Dari ausgeblendet); Übersetzungen maschinell, nicht muttersprachlich geprüft, Hinweis „deutscher Text gilt“.
+- 13 Sprachen + Einfache Sprache (Pflege auf Paschtu und Somali noch deutsch); Übersetzungen maschinell, nicht muttersprachlich geprüft, Hinweis „deutscher Text gilt“.
 - Verkauf: einmalig über Google Play und App Store (Preis noch offen, geplant 1,49 €). **Zwei Verkäufer:** Google: David Cabrerizo; Apple: Natascha Cabrerizo y Polo.
 
 ## 2. Hinweise, die die App heute gibt
@@ -24,7 +24,7 @@ Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
 - Bescheid prüfen: „Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht.“ (`rb.satz`); den Widerspruchsentwurf prüft, ergänzt und unterschreibt die Person selbst.
 - Startkachel „Ich habe einen Brief bekommen“: „Bescheid, Abrechnung oder Gutachten prüfen und Widerspruch schreiben.“ (App-Text; bei der Prüfung mit bewerten).
 - Anschriften: Quelle und Abrufdatum, „Bitte vor dem Absenden prüfen“.
-- Store-Texte (`docs/STORE-START.md`, 10 Sprachen): Bescheid nur „zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir
+- Store-Texte (`docs/STORE-START.md`, 13 Sprachen): Bescheid nur „zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir
   die Frist“; keine Widerspruchsbegründung, Beratungsmodus/Profi-Lizenz nicht beworben; „keine Rechtsberatung“, „keine App einer Behörde“.
 
 ## 3. Fragen an die Prüfung (bitte je Frage: Risiko gering/mittel/hoch + empfohlene Änderung)

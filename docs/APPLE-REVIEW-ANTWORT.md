@@ -13,7 +13,7 @@ Version 1.11.0 (build 154). A screen recording from a physical iPhone is attache
 
 2. PURPOSE AND AUDIENCE
 SoLo – Sozialleistungslotse ("social benefits guide") helps people in Germany find out which state benefits they may be entitled to and where to apply. The user answers simple questions; the app shows which of 32 benefits are likely, possible or unlikely, with an estimated amount, the documents needed and, by postcode, the responsible office. It writes informal applications as a PDF, explains letters from authorities and finds deadlines.
-Audience: residents of Germany (low-income families, single parents, pensioners, people with disabilities, carers, migrants). 10 languages (German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, Farsi) plus easy German.
+Audience: residents of Germany (low-income families, single parents, pensioners, people with disabilities, carers, migrants). 13 languages (German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, Dari, Farsi, Pashto, Somali) plus easy German.
 
 3. HOW TO TEST (no login, no sample files)
 - "Welche Hilfen stehen mir zu?" → "Alles auf einer Seite" → answer a few questions (e.g. 1 adult, 1 child, rent 600 €, postcode 04109). Results show the responsible office. "Antrag vorbereiten" → last step "Drucken oder teilen".

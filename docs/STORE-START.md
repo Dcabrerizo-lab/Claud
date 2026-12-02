@@ -5,8 +5,8 @@ Stand: 02.12.2026. Fertige Texte für **Version 1.11.0** (Markteintritt, Entsche
 **„Ich habe einen Brief bekommen“**, **„Pflege“** und **„Fristen & Anträge“** (Fristen und Meine Anträge). „Geld und Schulden“ (Schulden-Liste, Pfändung/P-Konto,
 Haushaltsplan und Haushaltsbuch, Spartipps, Inkasso), „Ich ziehe aus“ und die Liste gespeicherter Vorgänge sind in dieser Fassung **ausgeblendet**. Die Texte unten versprechen sie nicht.
 
-Deutsch steht in dieser Datei. Die übrigen Sprachen der Start-Version (en, tr, ar, ru, uk, pl, ro, fr, fa) stehen fertig in `docs/STORE-START-SPRACHEN.md`.
-Somali, Paschtu und Dari sind in der Start-Version ausgeblendet (Prüfung Verkaufsreife 02.12.2026, R5): dafür **keine** Store-Einträge anlegen.
+Deutsch steht in dieser Datei. Die übrigen 12 Sprachen (en, tr, ar, ru, uk, pl, ro, fr, fa, fa-AF, ps, so) stehen fertig in `docs/STORE-START-SPRACHEN.md`.
+Entscheidung David 02.12.2026: Somali, Paschtu und Dari kommen doch in die Start-Version (alle 13 Sprachen).
 
 | Regel | Umsetzung |
 |---|---|
@@ -18,7 +18,7 @@ Somali, Paschtu und Dari sind in der Start-Version ausgeblendet (Prüfung Verkau
 | Pflichtangaben | „keine Rechtsberatung“; letzte Zeile: Quellen und „SoLo ist keine App einer Behörde“ (Google Play, answer/9514050, siehe `docs/STORE.md`). |
 | Zeit | „in etwa 5 Minuten“ (Vorgabe 02.12.2026; die App-Startseite sagt „etwa 3 Minuten“ für den Kurz-Check) |
 | Grundsicherungsgeld | So heißt die Leistung seit 2026 im Text. „Bürgergeld“ nur als Suchwort (Apple-Untertitel) und im Text als „(früher Bürgergeld)“. |
-| Sprachen | 10 Sprachen + Einfache Sprache (so, ps, fa-AF ausgeblendet). Wird eine Sprache wieder freigeschaltet, Zahl und Liste in allen Fassungen anpassen. |
+| Sprachen | 13 Sprachen + Einfache Sprache. Pflege auf Paschtu und Somali noch deutsch: jede Beschreibung sagt das (Test). Wird eine Sprache ausgeblendet, Zahl und Liste in allen Fassungen anpassen. |
 | Längen | Google Play: App-Name 30, Kurzbeschreibung 80, Beschreibung 4.000, Neuigkeiten 500. Apple: Untertitel 30, Schlüsselwörter 100, Werbetext 170. Zeichen per Skript gezählt (Unicode-Zeichen, Zeilenumbrüche mitgezählt). `test/test-store-start.js` prüft Längen, Zahlen und verbotene Aussagen. |
 | Freischaltung später | Wird ein Bereich per Update freigeschaltet, den passenden Absatz aus `docs/STORE.md` wieder aufnehmen. |
 
@@ -57,7 +57,7 @@ Welche Hilfen stehen dir zu – und wo musst du hin? SoLo prüft in etwa 5 Minut
 
 ✓ Zuständige Stelle per Postleitzahl
 ✓ Deine Daten bleiben auf deinem Handy
-✓ 10 Sprachen und Einfache Sprache
+✓ 13 Sprachen und Einfache Sprache
 
 Welche Hilfen stehen mir zu?
 Du siehst, was wahrscheinlich, möglich oder unwahrscheinlich ist, mit ungefährem Betrag, den nächsten Schritten und den nötigen Unterlagen. Zum Beispiel: Wohngeld, Kinderzuschlag, Kindergeld, Elterngeld, Mutterschaftsgeld, Grundsicherungsgeld (früher Bürgergeld), Arbeitslosengeld I, Krankengeld, Bildung und Teilhabe, Unterhaltsvorschuss, Grundsicherung im Alter und bei Erwerbsminderung, Hilfe zum Lebensunterhalt, BAföG, Berufsausbildungsbeihilfe, Pflegegeld, Hilfe zur Pflege, Leistungen bei Behinderung, Landesleistungen (z. B. Landespflegegeld in Bayern, Landesblindengeld), Wohnberechtigungsschein, Befreiung vom Rundfunkbeitrag und von Zuzahlungen. Dazu: Lohnt sich mehr Arbeit? Und Hinweise auf kostenlose Beratungsstellen.
@@ -78,7 +78,7 @@ Fristen & Anträge
 Die Fristen-Übersicht zeigt, was bis wann zu tun ist, auf Wunsch mit Erinnerung. Meine Anträge zeigt den Stand je Antrag. Eine PIN schützt deine Angaben.
 
 Für alle gemacht
-Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch und Farsi, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch. Große Schrift, heller und dunkler Modus. Auf Wunsch liest SoLo vor, mit der Stimme deines Geräts, wenn es eine für deine Sprache hat.
+Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch. Der Bereich Pflege ist auf Paschtu und Somali noch deutsch. Große Schrift, heller und dunkler Modus. Auf Wunsch liest SoLo vor, mit der Stimme deines Geräts, wenn es eine für deine Sprache hat.
 
 Deine Daten bleiben bei dir
 Kein Konto, keine Werbung, kein Tracking. SoLo rechnet und speichert offline auf deinem Gerät, verschlüsselt. Auch Briefe werden auf dem Gerät gelesen.
@@ -89,7 +89,7 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.207 Zeichen)
+(3.290 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
