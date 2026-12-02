@@ -28,7 +28,14 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.click('#goLeistungen');
   ok('Weg „Welche Hilfen“ öffnet den Leistungscheck', await p.isVisible('#form') && (await p.evaluate(() => location.hash)) === '#leistungen');
   await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe');
-  ok('Weg „Brief bekommen“ öffnet die Kacheln', await p.isVisible('#briefKacheln') && (await p.locator('#briefKacheln .kachel').count()) === 7); // 7 Kacheln: „Anderer Brief oder Formular“ ist eine Kachel mit zwei Unterkarten
+  ok('Weg „Brief bekommen“ öffnet die Absender-Liste', await p.isVisible('#briefKacheln') && (await p.locator('#briefKacheln .zeile').count()) === 7); // 7 Zeilen: „Anderer Brief oder Formular“ ist eine Zeile mit zwei Unterkarten
+  // „Scan zuerst“ (Entscheidung David 02.12.2026): großer Knopf oben, darunter klein „oder Text einfügen“, Beta-Hinweis, darunter die Absender
+  ok('Brief-Startseite: Foto-Knopf oben, „oder Text einfügen“, Beta-Hinweis', await p.isVisible('#elScan') && /oder Text einfügen/.test(await p.textContent('#elPaste')) && await p.isVisible('#elBeta') && /Beta/.test(await p.textContent('#elBeta')));
+  ok('Brief-Startseite: Foto-Knopf steht vor der Absender-Liste', await p.evaluate(() => document.getElementById('elScan').getBoundingClientRect().bottom <= document.getElementById('briefKacheln').getBoundingClientRect().top));
+  if (await p.isVisible('#firstOk')) await p.click('#firstOk'); // einmaliger Hinweis beim ersten Start
+  await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(100);
+  ok('Brief-Startseite passt auf einen Handy-Bildschirm (390×844): letzter Absender über der Leiste', await p.evaluate(() => { const l = document.querySelector('#briefKacheln li:last-child button').getBoundingClientRect(), n = document.getElementById('appnav').getBoundingClientRect(); return l.bottom <= n.top + 1 && window.scrollY === 0; }));
+  await p.setViewportSize({ width: 360, height: 760 });
   const ERWARTET = { jc: 'p-bescheid', sa: 'p-gsa', wg: 'p-wg', fk: 'p-kiz', pk: 'p-pflege', vm: 'p-nk' };
   for (const [k, teil] of Object.entries(ERWARTET)) {
     await p.click('#brief-' + k);
@@ -37,6 +44,8 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
     ok(`Kachel ${k}: Fokus auf der Überschrift`, await p.evaluate((t) => document.activeElement === document.querySelector('#' + t + ' h2'), teil));
     ok(`Kachel ${k}: kein seitliches Scrollen`, await breit());
     ok(`Kachel ${k}: oben steht die gewählte Stelle, nicht „Von wem ist der Brief?“`, /^Brief von: /.test(await p.textContent('#h-briefe')), await p.textContent('#h-briefe'));
+    // Jobcenter: „Werte selbst eingeben“ nur unter „Mehr“ als „Für Beratungsstellen“ (Prüfung Bedienung 02.12.2026)
+    if (k === 'jc') { ok('Kachel jc: „Werte selbst eingeben“ steckt unter „Mehr“', await p.isVisible('#elMehr') && !(await p.isVisible('#elSelbst'))); await p.click('#elMehr summary'); ok('Kachel jc: Knopf heißt „Für Beratungsstellen: …“', /Für Beratungsstellen/.test(await p.textContent('#elSelbst'))); }
     ok(`Kachel ${k}: erst die Wahl (scannen, einfügen, selbst eingeben), Formular noch zu`, await p.isVisible('#elScan') && await p.isVisible('#elPaste') && await p.isVisible('#elSelbst') && !(await p.isVisible('#' + teil + ' form, #' + teil + ' > .card:nth-child(2)')));
     ok(`Kachel ${k}: Wahl steht unter der Erklärung des Abschnitts`, await p.evaluate((t) => document.querySelector('#' + t + ' > .card:first-child #einlesen') !== null, teil));
     ok(`Kachel ${k}: kein „Beispiel laden“ in der App`, !(await p.isVisible('#' + teil + ' [id$="-beispiel"]')));
@@ -62,10 +71,24 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.click('#briefZurueck');
   // Brief einlesen gibt es nur in den Kacheln: Text einfügen → Werte gelb markiert, Personen aus „Leistungen“
   await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen'); await p.evaluate(() => document.getElementById('p1').click()); await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe');
-  ok('Übersicht „Von wem ist der Brief?“: nur Kacheln, kein Scannen, Einfügen oder PDF', await p.isVisible('#briefKacheln') && !(await p.isVisible('#einlesen')) && !(await p.isVisible('#elScan')) && !(await p.isVisible('#elPdf')));
+  ok('Übersicht: Scannen und Einfügen oben, darunter die Absender', await p.isVisible('#briefKacheln') && await p.isVisible('#einlesen') && await p.isVisible('#elScan') && await p.isVisible('#elPaste'));
+  // Text auf der Startseite: Bestätigungsschritt, dann „Nein, ändern“ → Auswahl von Absender und Art
+  await p.click('#elPaste'); await p.fill('#elText', 'Jobcenter Bamberg Stadt\nDatum: 01.12.2026\nAufforderung zur Mitwirkung\nBitte reichen Sie diese Unterlagen bis spätestens 15. Dezember 2026 ein.\n§§ 60, 66 SGB I'); await p.click('#elLesen');
+  ok('[brief-scan] Bestätigungsschritt: „Das ist wahrscheinlich: Brief von: Jobcenter – Aufforderung, Unterlagen nachzureichen. Stimmt das?“', /Das ist wahrscheinlich/.test(await p.textContent('#elVs')) && /Brief von: Jobcenter – Aufforderung, Unterlagen nachzureichen/.test(await p.textContent('#elVsWas')) && /Stimmt das\?/.test(await p.textContent('#elVs')) && await p.isVisible('#elJa') && await p.isVisible('#elAendern'));
+  ok('Bestätigungsschritt: noch keine Frist und keine Erklärung, Absender-Liste ausgeblendet', !/15\.12\.2026/.test(await p.textContent('#elErg')) && !(await p.isVisible('#briefKacheln')));
+  await p.click('#elAendern');
+  ok('„Nein, ändern“: Absender und Art zur Wahl, vorbelegt', await p.isChecked('input[name="elVsAbs"][value="jc"]') && await p.isChecked('input[name="elVsArt"][value="mit"]'));
+  await p.check('input[name="elVsArt"][value="anh"]'); await p.click('#elWeiter');
+  ok('[brief-r1] Eigene Wahl gilt: Anhörung mit Frist aus dem Brief, keine Widerspruchsfrist', /Anhörung/.test(await p.textContent('#h-briefe')) && /15\.12\.2026/.test(await p.textContent('#elErg')), await p.textContent('#h-briefe'));
+  await p.click('#briefZurueck'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
   await p.click('#brief-jc'); await p.click('#elPaste');
   await p.fill('#elText', 'Jobcenter Musterstadt\nDatum: 12.03.2026\nGrundsicherungsgeld nach dem SGB II\nRegelbedarf 563,00 357,00 920,00\nKosten der Unterkunft und Heizung 755,00\nZahlbetrag 1.501,33');
   await p.click('#elLesen');
+  ok('Auch in der Kachel: erst „Stimmt das?“', /Brief von: Jobcenter – Bescheid/.test(await p.textContent('#elVsWas')));
+  await p.click('#elJa');
+  ok('[brief-scan] Frist erst nach Bestätigung des Datums: Frage statt „Widerspruch bis“', await p.isVisible('#bs-fristbox .pp-datum-ok') && !(await p.isVisible('#bs-fristbox .frist-wann')));
+  await p.click('#bs-fristbox .pp-datum-ok');
+  ok('Nach „Ja, Datum stimmt“: Frist gerechnet (hier schon vorbei)', !(await p.isVisible('#bs-fristbox .pp-datum-ok')) && /Widerspruch/.test(await p.textContent('#bs-fristbox .pp-frist-aus')), await p.textContent('#bs-fristbox .pp-frist-aus'));
   ok('Eingefügter Jobcenter-Bescheid: Formular offen', await p.isVisible('#p-bescheid > :nth-child(2)'));
   ok('Werte übernommen und markiert', (await p.inputValue('#bs-b-regel')) === '920' && (await p.inputValue('#bs-b-zahl')) === '1501.33' && await p.evaluate(() => document.getElementById('bs-b-kdu').classList.contains('pp-erkannt')));
   ok('Markierung ist sichtbar gelb', (await p.evaluate(() => getComputedStyle(document.getElementById('bs-b-kdu')).backgroundColor)) === 'rgb(255, 246, 214)');
@@ -76,17 +99,17 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.click('#briefZurueck');
   // Wohngeld
   await p.click('#brief-wg'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
-  await p.fill('#elText', 'Wohngeldbehörde\nWohngeld in Höhe von 214,00 EUR monatlich\nzu berücksichtigende Miete 702,00 €\nmonatliches Gesamteinkommen 1.845,20 €'); await p.click('#elLesen');
+  await p.fill('#elText', 'Wohngeldbehörde\nWohngeld in Höhe von 214,00 EUR monatlich\nzu berücksichtigende Miete 702,00 €\nmonatliches Gesamteinkommen 1.845,20 €'); await p.click('#elLesen'); await p.click('#elJa');
   ok('Wohngeld in der Kachel gelesen', (await p.inputValue('#wg-b-wg')) === '214' && (await p.inputValue('#wg-b-eink')) === '1845.2');
   await p.click('#briefZurueck');
   // Nebenkosten: Posten als Zeilen
   await p.click('#brief-vm'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
-  await p.fill('#elText', 'Betriebskostenabrechnung 2025\nAbrechnungszeitraum: 01.01.2025 bis 31.12.2025\nGrundsteuer 2.400,00 Wohnfläche 240,00\nHausmeister 3.000,00 Wohnfläche 300,00\nIhre Vorauszahlungen gesamt 1.800,00'); await p.click('#elLesen');
+  await p.fill('#elText', 'Betriebskostenabrechnung 2025\nAbrechnungszeitraum: 01.01.2025 bis 31.12.2025\nGrundsteuer 2.400,00 Wohnfläche 240,00\nHausmeister 3.000,00 Wohnfläche 300,00\nIhre Vorauszahlungen gesamt 1.800,00'); await p.click('#elLesen'); await p.click('#elJa');
   ok('Nebenkosten: zwei Posten, Zeitraum', (await p.locator('#nk-posten tr').count()) === 2 && (await p.inputValue('#nk-von')) === '2025-01-01');
   await p.click('#briefZurueck');
   // Aufforderung zur Mitwirkung in der Kachel Jobcenter: Erklärung mit Frist statt Rechnung
   await p.click('#brief-jc'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
-  await p.fill('#elText', 'Mitwirkungspflichten nach § 60 SGB I\nBitte reichen Sie folgende Unterlagen bis zum 15.05.2026 ein.'); await p.click('#elLesen');
+  await p.fill('#elText', 'Mitwirkungspflichten nach § 60 SGB I\nBitte reichen Sie folgende Unterlagen bis zum 15.05.2026 ein.'); await p.click('#elLesen'); await p.click('#elJa');
   ok('Mitwirkung in der Kachel: Erklärung mit Frist', /Unterlagen/.test(await p.textContent('#elErg')) && /15\.05\.2026/.test(await p.textContent('#elErg')));
   await p.click('#briefZurueck');
   // Antragsformular: Kachel zeigt die Formular-Erklärung, Einlesen ist dort nicht doppelt

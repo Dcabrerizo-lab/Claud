@@ -40,7 +40,7 @@ function lies(w, d, kachel, text) {
   if (!$('briefZurueck').closest('[hidden]') && $('checkBox') && !$('checkBox').hidden) klick(w, $('briefZurueck'));
   klick(w, $('brief-' + kachel));
   if ($('elPasteBox').hidden) klick(w, $('elPaste'));
-  $('elText').value = text; klick(w, $('elLesen'));
+  $('elText').value = text; klick(w, $('elLesen')); if ($('elJa')) klick(w, $('elJa')); // Bestätigungsschritt
   return d.querySelector('#elErg .el-ks');
 }
 
