@@ -103,7 +103,7 @@ var Bausteine = (function () {
       unten += e.getBoundingClientRect().height;
     });
     html.style.setProperty('--unten', Math.round(unten) + 'px');
-    var wz = $('werkzeuge'); if (wz && wz.offsetWidth) html.style.setProperty('--wz', Math.round(wz.offsetWidth + 12) + 'px');
+    var wz = $('werkzeuge'); if (wz && wz.offsetWidth) { html.style.setProperty('--wz', Math.round(wz.offsetWidth + 12) + 'px'); html.style.setProperty('--wzh', Math.round(wz.offsetHeight + 8) + 'px'); }
   }
   function planen() { if (!planung) planung = (window.requestAnimationFrame || setTimeout)(messen); }
   function beobachten() {

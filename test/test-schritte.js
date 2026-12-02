@@ -280,9 +280,14 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   const src = fs.readFileSync(__dirname + '/../src/schritte.js', 'utf8');
   const benutzt = new Set((src.match(/'sf\.[a-zA-Z0-9.]+'/g) || []).map((x) => x.slice(1, -1)));
   (fs.readFileSync(__dirname + '/../src/template.html', 'utf8').match(/data-t="sf\.[a-zA-Z0-9.]+"/g) || []).forEach((x) => benutzt.add(x.slice(8, -1))); // Schalter in Einstellungen
-  ['sf.b.haus', 'sf.b.gesund', 'sf.b.arbeit', 'sf.b.ausb', 'sf.b.wohnen', 'sf.b.geld', 'sf.b.bezug', 'sf.wer1', 'sf.wer2', 'sf.q.brutto.lohn', 'sf.q.brutto.rente', 'sf.q.brutto.selbst'].forEach((k) => benutzt.add(k));
+  ['sf.b.haus', 'sf.b.gesund', 'sf.b.arbeit', 'sf.b.ausb', 'sf.b.wohnen', 'sf.b.geld', 'sf.b.bezug', 'sf.wer1', 'sf.wer2', 'sf.q.brutto.lohn', 'sf.q.brutto.rente', 'sf.q.brutto.selbst', 'sf.tipp.brutto.lohn', 'sf.tipp.brutto.rente', 'sf.tipp.brutto.selbst'].forEach((k) => benutzt.add(k));
   check('Jeder benutzte Schlüssel steht in de.json', [...benutzt].filter((k) => !/\.$/.test(k) && k !== 'sf.wer').every((k) => k in de), [...benutzt].filter((k) => !/\.$/.test(k) && k !== 'sf.wer' && !(k in de)).join());
   check('Kein unbenutzter Schlüssel in de.json', keys.every((k) => benutzt.has(k)), keys.filter((k) => !benutzt.has(k)).join());
+  // Hakenliste „Trifft etwas davon zu?“ nach Themen (Prüfung 2.12.2026): jeder Punkt genau einmal in einer Gruppe, keine Gruppe mit fremdem Punkt
+  const lage = src.slice(src.indexOf('var LAGE = '), src.indexOf('get: function', src.indexOf('var LAGE = ')));
+  const lageFelder = [...lage.slice(0, lage.indexOf('gruppen:')).matchAll(/\['(\w+)', '(?:sf\.k|cb)\.[\w.]+'/g)].map((m) => m[1]);
+  const lageGruppen = [...lage.slice(lage.indexOf('gruppen:')).matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  check('Hakenliste: 17 Punkte, jeder genau einmal in einer Themengruppe', lageFelder.length === 17 && lageGruppen.length === lageFelder.length && lageFelder.every((k) => lageGruppen.filter((g) => g === k).length === 1), [lageFelder.join(), lageGruppen.join()]);
   check('Amtsbegriffe bleiben deutsch (Wohngeld, Kinderzuschlag, Jobcenter)', LANGS.filter((l) => l !== 'de').every((l) => /Wohngeld/.test(I18N[l]['sf.h.bhWeitere']) && /Kinderzuschlag/.test(I18N[l]['sf.h.kids14'])));
   const fremd = app({ 'lotse.checkWeg': 'schritt', 'lotse-lang': 'ar' });
   await new Promise((r) => setTimeout(r, 20)); // Web: Startsprache gilt, sobald die Seite fertig gelesen ist (Sprachblöcke am Dateiende)
