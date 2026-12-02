@@ -53,11 +53,12 @@ setTimeout(() => {
   check('[brief-rahmen] Einstieg der Brief-Stellen ohne großen Rahmen (CSS)', /#checkBox\.pp \.pp-teil > \.card:first-child \{ background: transparent; box-shadow: none;/.test(html));
   $('briefZurueck').click();
   // Eine Kachel „Anderer Brief oder Formular“: erst einlesen, darunter zwei Unterkarten zur Wahl von Hand
-  check('Brief-Übersicht: 7 Kacheln, „Anderer Brief oder Formular“ statt zwei Kacheln', d.querySelectorAll('#briefKacheln .kachel').length === 7 && !!$('brief-ab') && !$('briefKacheln').contains($('brief-an')) && !$('briefKacheln').contains($('brief-af')) && $('brief-ab').querySelector('b').textContent === de['briefe.ab']);
+  check('Brief-Übersicht: 7 Kacheln, „Anderer Brief oder Formular“ statt zwei Kacheln', d.querySelectorAll('#briefKacheln .zeile').length === 7 && !!$('brief-ab') && !$('briefKacheln').contains($('brief-an')) && !$('briefKacheln').contains($('brief-af')) && $('brief-ab').querySelector('b').textContent === de['briefe.ab']);
   $('brief-ab').click();
   check('[brief-ab] „Anderer Brief“: nur eine Überschrift (die der Seite)', !$('abWahl').querySelector('h2') && $('abWahl').getAttribute('aria-labelledby') === 'h-briefe');
   check('Gemeinsame Kachel: Einlesen oben, darunter „Brief mit Frist oder Mahnung“ und „Antragsformular ausfüllen“', !$('abWahl').hidden && $('abWahl').contains($('einlesen')) && !$('einlesen').hidden && $('abWahl').compareDocumentPosition($('abUnter')) & w.Node.DOCUMENT_POSITION_CONTAINED_BY && $('einlesen').compareDocumentPosition($('abUnter')) & w.Node.DOCUMENT_POSITION_FOLLOWING && $('brief-an').textContent.includes(de['briefe.andere']) && $('brief-af').textContent.includes(de['briefe.formular']));
   $('elPaste').click(); $('elText').value = 'Antrag auf Wohngeld\nBitte ankreuzen\nFamilienname, Vorname\nGeburtsdatum\nIBAN\nOrt, Datum\nUnterschrift des Antragstellers'; $('elLesen').click();
+  check('Bestätigungsschritt: „Das ist wahrscheinlich: Antragsformular“', !!$('elJa') && $('elVsWas').textContent === de['el.art.af'], $('elErg').textContent); $('elJa').click();
   check('Gemeinsame Kachel: ein Formular wird erkannt und erklärt (Formular-Teil offen)', !$('scan').hidden && $('abWahl').hidden, $('elMsg').textContent);
   $('briefZurueck').click();
   check('Zurück aus dem Formular: wieder die gemeinsame Kachel, Fokus auf der Unterkarte', !$('abWahl').hidden && d.activeElement === $('brief-af'));
@@ -65,7 +66,7 @@ setTimeout(() => {
   check('Noch einmal Zurück: Übersicht, Fokus auf der Kachel', !$('briefKacheln').hidden && d.activeElement === $('brief-ab'));
   $('brief-ab').click();
   $('brief-an').click();
-  $('elPaste').click(); $('elText').value = 'Bescheid\nGegen diesen Bescheid können Sie innerhalb eines Monats Widerspruch einlegen.'; $('elLesen').click();
+  $('elPaste').click(); $('elText').value = 'Mahnung\nBitte überweisen Sie den Betrag innerhalb eines Monats.'; $('elLesen').click(); $('elJa').click();
   const erg = $('elErg').textContent;
   check('Anderer Brief: „Frist im Brief: 1 Monat“ statt „Monats“', /Frist im Brief: 1 Monat/.test(erg) && !/Frist im Brief: Monats/.test(erg), erg.slice(0, 160));
   check('Anderer Brief: Ergebnis endet mit „Keine Rechtsberatung“', [...$('elErg').querySelectorAll('.rb-satz')].some((p) => p.textContent === de['rb.satz']));

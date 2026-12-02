@@ -603,5 +603,20 @@
   "bp.sa.nettoFrei": "Das Amt hat den Freibetrag für Ihren Lohn wohl vom Netto berechnet. Viele Ämter nehmen 30 % vom Brutto. Dann bekommen Sie {diff} mehr im Monat. Das Gesetz ist hier nicht klar. Fragen Sie beim Amt nach. Oder legen Sie rechtzeitig Widerspruch ein.",
   "bp.sa.zwischen": "Im Bescheid steht mehr Einkommen als bei 30 % Freibetrag vom Brutto. Es sind {diff} mehr im Monat. Es passt auch nicht zu 30 % vom Netto. Wie das Amt gerechnet hat, ist nicht klar. Fragen Sie beim Amt nach. Oder legen Sie rechtzeitig Widerspruch ein.",
   "t.hlu.wg": "Sie wohnen mit anderen in einer Wohnung? Zum Beispiel in einer WG? Dann denkt das Sozialamt vielleicht: Sie wirtschaften zusammen und die anderen helfen Ihnen. Das können Sie widerlegen. Zum Beispiel mit einer Erklärung: Jeder bezahlt für sich.",
-  "beh.pruefenPvog": "Die Anschrift stammt aus dem amtlichen Verzeichnis von Bund und Ländern (servicesuche.bund.de, abgerufen {stand}). Bitte prüfen Sie sie vor dem Absenden. Behörden ziehen manchmal um."
+  "beh.pruefenPvog": "Die Anschrift stammt aus dem amtlichen Verzeichnis von Bund und Ländern (servicesuche.bund.de, abgerufen {stand}). Bitte prüfen Sie sie vor dem Absenden. Behörden ziehen manchmal um.",
+  "el.beta.t": "Die App kann sich beim Lesen irren. Bitte vergleichen Sie alles mit dem Brief.",
+  "el.keineFrist": "Die App hat keine Frist im Brief gefunden. Vielleicht gibt es trotzdem eine. Lesen Sie im Brief nach, bis wann Sie etwas tun müssen.",
+  "el.vs.unsicher": "Die App hat den Brief nicht sicher erkannt. Bitte wählen Sie aus:",
+  "el.vs.fehlt": "Bitte wählen Sie, von wem der Brief ist und was für ein Brief es ist.",
+  "bp.datum.frage": "Die App hat dieses Datum im Brief gefunden: {datum}. Stimmt es? Schauen Sie im Brief nach.",
+  "bp.datum.sonst": "Stimmt es nicht? Dann tragen Sie oben das richtige Datum ein.",
+  "bp.datum.zukunft": "Dieses Datum liegt in der Zukunft. Das kann nicht stimmen. Schauen Sie im Brief nach und tragen Sie das richtige Datum ein.",
+  "bp.mf.t": "So rechnet die App: Datum vom Bescheid plus 4 Tage für die Post, dann 1 Monat. Ist das Ende an einem Wochenende oder Feiertag, zählt der nächste Werktag. Kam der Brief später an und können Sie das zeigen, endet die Frist später.",
+  "bp.mf.vorbei": "So gerechnet war der letzte Tag der {datum}. Kam der Brief später an oder fehlt die Rechtsbehelfsbelehrung, geht es vielleicht noch. Fragen Sie schnell eine Beratungsstelle.",
+  "bp.ua.jc.aufhebung": "Wichtig: Der Widerspruch hält die Aufhebung nicht auf. Das Jobcenter darf trotzdem weniger oder nichts mehr zahlen. Geld zurückzahlen müssen Sie meist erst, wenn über den Widerspruch entschieden ist. Brauchen Sie das Geld dringend, können Sie beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Holen Sie sich schnell Hilfe bei einer Beratungsstelle.",
+  "bp.ua.jc.minderung": "Wichtig: Der Widerspruch hält die Minderung nicht auf. Das Jobcenter zahlt trotzdem erst einmal weniger. Brauchen Sie das Geld dringend, können Sie beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Holen Sie sich schnell Hilfe bei einer Beratungsstelle.",
+  "bp.ua.ablehnung": "Wichtig: Der Widerspruch allein bringt noch kein Geld. Brauchen Sie das Geld dringend, können Sie beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Holen Sie sich schnell Hilfe bei einer Beratungsstelle.",
+  "bp.ua.sa.aufhebung": "Gut zu wissen: Hier hält ein Widerspruch die Entscheidung meist auf. Das Amt darf sie dann erst umsetzen, wenn über den Widerspruch entschieden ist. Das gilt nicht, wenn im Bescheid steht, dass er sofort gilt („sofortige Vollziehung“). Lassen Sie den Bescheid schnell bei einer Beratungsstelle prüfen.",
+  "bp.ua.wg.aufhebung": "Gut zu wissen: Ob Widerspruch oder Klage die Aufhebung oder die Rückforderung aufhalten, hängt vom Einzelfall ab. Lassen Sie den Bescheid schnell bei einer Beratungsstelle prüfen.",
+  "bp.ua.wg.ablehnung": "Wichtig: Widerspruch oder Klage allein bringen noch kein Wohngeld. Brauchen Sie dringend Geld, fragen Sie eine Beratungsstelle, ob ein Eilantrag beim Verwaltungsgericht geht."
 }

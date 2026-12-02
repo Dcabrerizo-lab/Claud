@@ -10,5 +10,8 @@
   "fri.push.mehr": "Mai multe în SoLo la „Termene și cereri”.",
   "kw.intro": "Clientul tău deschide conținutul în aplicația SoLo, la „Termene și cereri”. Acolo se salvează ca dosar nou.",
   "kw.qr.hilfe": "Clientul tău: deschide SoLo → „Termene și cereri” → „Primit de la consiliere” → „Scanează codul QR”.",
-  "kw.imp.neu": "Se salvează ca dosar nou în „Termene și cereri”. Nimic nu se suprascrie."
+  "kw.imp.neu": "Se salvează ca dosar nou în „Termene și cereri”. Nimic nu se suprascrie.",
+  "briefe.formular": "Formular de cerere",
+  "briefe.formular.t": "Pregătește cererea, găsește formularul oficial",
+  "briefe.ab.t": "Găsește termenul, somație, recuperare datorii sau formular de cerere"
 }

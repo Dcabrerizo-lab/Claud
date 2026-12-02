@@ -23,11 +23,12 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   let geladen = 0;
   await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/**', (r) => { geladen++; const name = r.request().url().split('/').pop(); r.fulfill({ path: path.join(PDFJS, name), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }); });
   await p.goto(APP + '#briefe'); await p.waitForTimeout(300);
-  ok('Übersicht ohne PDF-Knopf', !(await p.isVisible('#elPdf')));
+  ok('Übersicht: „PDF wählen“ klein unter dem Foto-Knopf (Scan zuerst)', await p.isVisible('#elPdf') && await p.evaluate(() => document.getElementById('einlesen').classList.contains('el-start')));
   await p.click('#brief-jc');
   ok('In der Kachel: Knopf „PDF wählen“', await p.isVisible('#elPdf'));
   ok('pdf.js wird erst bei Bedarf geladen', geladen === 0);
   await p.setInputFiles('#elPdfFile', jc);
+  await p.waitForSelector('#elJa', { timeout: 30000 }).catch(() => {}); if (await p.isVisible('#elJa')) await p.click('#elJa'); // Bestätigungsschritt „Stimmt das?“
   await p.waitForFunction(() => /Werte|keine/.test(document.getElementById('elMsg').textContent), null, { timeout: 30000 }).catch(() => {});
   ok('Digitales PDF: Jobcenter-Bescheid gelesen', /Jobcenter/.test(await p.textContent('#elMsg')), await p.textContent('#elMsg'));
   ok('Digitales PDF: Beträge übernommen', (await p.inputValue('#bs-b-regel')) === '920' && (await p.inputValue('#bs-b-zahl')) === '1501.33' && (await p.inputValue('#bs-datum')) === '2026-03-12');
