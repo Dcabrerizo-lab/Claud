@@ -45,7 +45,7 @@ base64 -w0 upload.jks > upload.jks.b64     # macOS: base64 -i upload.jks -o uplo
 ## 4. iOS (braucht einen Mac mit Xcode)
 
 ```bash
-npm ci && (cd app && npm ci) && npm run build:app
+npm ci && (cd app && npm ci) && npm run build:app:start   # Store-Fassung ab 1.11.0 (UMFANG=start, docs/UMFANG-START.md); volle Fassung: npm run build:app
 cd app && npx cap open ios
 ```
 

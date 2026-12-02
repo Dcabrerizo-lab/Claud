@@ -10,6 +10,8 @@
     "build:web": "node scripts/build.js",
     "build:data": "node tools/build-plz-data.js && node tools/build-behoerden.js",
     "build:app": "node scripts/build-app.js && cd app && npx cap sync",
+    "build:web:start": "UMFANG=start node scripts/build.js",
+    "build:app:start": "UMFANG=start node scripts/build-app.js && cd app && npx cap sync",
     "test": "npm run build:web && npm run test:rules && npm run test:dom",
     "test:rules": "node tools/tests.js regeln",
     "test:dom": "node tools/tests.js oberflaeche",

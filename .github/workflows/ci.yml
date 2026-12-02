@@ -128,6 +128,9 @@ jobs:
           echo "Teile = Liste ($(wc -l < "$RUNNER_TEMP/alle.txt") Tests)"
       - name: Web-Version bauen
         run: npm run build:web
+      # Start-Version (UMFANG=start, dist/solo-start.html): Store-Fassung zum Markteintritt; geprüft von test/test-umfang-start-dom.js
+      - name: Start-Version bauen
+        run: npm run build:web:start
       - name: Oberflächentests Teil ${{ matrix.teil }}/2 (2 gleichzeitig)
         run: node tools/tests.js oberflaeche --teil ${{ matrix.teil }}/2 -j 2
 
