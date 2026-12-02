@@ -39,7 +39,7 @@
   "fri.gemerkt": "Gemerkt in „Mein Ordner“: {titel}, bis {datum}.",
   "fri.schonDa": "Den Termin gibt es schon in „Mein Ordner“.",
   "fri.art.wid": "Widerspruch gegen den Brief vom Amt ({stelle})",
-  "fri.art.wid.t": "Du hast 1 Monat Zeit. Dein Widerspruch muss bis dahin beim Amt sein.",
+  "fri.art.wid.t": "Du hast 1 Monat Zeit. Die Zeit beginnt, wenn der Brief als zugestellt gilt. Dein Widerspruch muss bis dahin beim Amt sein.",
   "fri.art.mit": "Unterlagen schicken ({stelle})",
   "fri.art.mit.t": "Schick die Papiere bis zu dem Tag. Schaffst du es nicht? Schreib vorher an das Amt und bitte um mehr Zeit.",
   "fri.art.anh": "Auf die Anhörung antworten ({stelle})",

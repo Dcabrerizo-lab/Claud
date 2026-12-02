@@ -144,7 +144,7 @@ Object.entries(gebaut.datenDateien || {}).forEach(([f, inhalt]) => fs.writeFileS
 // Geladen wird lokal aus dem Paket (script-src 'self'), auch im Flugmodus; beim Start nur Deutsch und die gewählte Sprache.
 fs.mkdirSync(path.join(WWW, 'lang'), { recursive: true });
 const sprachDateien = Object.entries(gebaut.sprachDateien);
-if (sprachDateien.length < 12) throw new Error('App-Build: Sprachdateien fehlen (' + sprachDateien.length + ')');
+if (sprachDateien.length < 12 - (gebaut.variante.umfang.sprachenAus || []).length) throw new Error('App-Build: Sprachdateien fehlen (' + sprachDateien.length + ')');
 sprachDateien.forEach(([f, code]) => fs.writeFileSync(path.join(WWW, 'lang', f), code));
 
 // Sicherheitsrichtlinie: nur eigene Dateien, keine Inline-Skripte; fetch nur für die PDF-Schriften (gleicher Ursprung).

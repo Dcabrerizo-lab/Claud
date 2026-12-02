@@ -13,6 +13,8 @@ Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss ste
 | **Hinweis bei Kürzung** | Aufhebung/Erstattung, Minderung, Ablehnung: Jobcenter „Widerspruch hält die Aufhebung/Minderung nicht auf (§ 39 SGB II)“, Eilantrag beim Sozialgericht; Sozialamt „in der Regel aufschiebende Wirkung (§ 86a SGG)“; Wohngeld „hängt vom Einzelfall ab (§ 80 VwGO)“. |
 | **Jobcenter: Werte selbst eingeben** | Nur noch unter „Mehr“ als „Für Beratungsstellen: Werte selbst eingeben“ (im Beratungsmodus wie bisher). |
 | **Start-Version** | „Formular erklären lassen“ ausgeblendet; ein Antragsformular führt zur Karte „Antrag vorbereiten“ / „Amtliches Formular und zuständige Stelle finden“. |
+| **Sprachen (Start-Version)** | Somali, Paschtu und Dari sind in der Start-Version vorerst nicht wählbar, bis Muttersprachler die Übersetzung geprüft haben. Wer eine dieser Sprachen gespeichert hatte, sieht die App auf Deutsch mit einem kurzen Hinweis. Volle Fassung und SoLo Pflege & Rente unverändert. |
+| **Übersetzungen verbessert** | Rumänisch: 12 Texte (u. a. Startseite) jetzt durchgehend mit „Du“. Türkisch: „Wahrscheinlich“ heißt jetzt „Muhtemel“ (klar unterschieden von „Mümkün“ = möglich). Französisch: Widerspruch beim Amt einheitlich „recours“ (beim Mahnbescheid bleibt „opposition“), „Danach voraussichtlich kein Anspruch mehr“ eindeutig verneint, Frist „au plus tard le“. Somali/Dari/Paschtu: Begriffe vereinheitlicht (Entwurf für die Prüfung durch Muttersprachler). |
 
 ## Nächste Version (in Arbeit)
 
