@@ -412,10 +412,11 @@ function render(opts = {}) {
     .replace('/*BERATUNG*/\n', () => parts.beratung)
     .replace('/*BERATUNGDATA*/null', () => (opts.plz === false ? 'null' : jsonData('beratung-bayern.json')))
     .replace('<!--PRUEFPAKET-->', () => pp.teile)
+    .replace('<!--LIZENZTEXTE-->', () => read('lizenzen.html')) // volle Lizenztexte der Drittbibliotheken (Prüfung 2.12.2026)
     .replace('/*PPSTIL*/\n', () => pp.css)
     .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + pp.js)
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
-  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->/);
+  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
   const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
   // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)

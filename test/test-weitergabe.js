@@ -129,6 +129,10 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
   ck('Alte Datei ohne PIN: öffnet ohne Abfrage', W.geheimArt(W.ausDatei(altOhne)) === null && (await W.auspacken(W.ausDatei(altOhne))).name === 'Alte Datei');
   ck('Alte Datei mit PIN: Abfrage „pin“ (Ziffern), richtige PIN öffnet', W.geheimArt(W.ausDatei(altPin)) === 'pin' && JSON.parse((await W.auspacken(W.ausDatei(altPin), '482915')).daten['lotse.state']).p.name === 'Max Muster');
   ck('Alte Datei mit PIN: falsche PIN „pinFalsch“', await art(W.auspacken(W.ausDatei(altPin), '000000')) === 'pinFalsch');
+  // Alte 4-stellige PIN (SoLo bis 1.10 erlaubte 4 bis 12 Ziffern): bleibt lesbar; neue Dateien gehen nur mit dem 12-stelligen Weitergabe-Code (Prüfung 2.12.2026)
+  const alt4 = W.datei(await W._packenAlt(vorgang, '4821'));
+  ck('Alte Datei mit 4-stelliger PIN: Abfrage „pin“, richtige PIN öffnet, falsche nicht', W.geheimArt(W.ausDatei(alt4)) === 'pin' && (await W.auspacken(W.ausDatei(alt4), '4821')).name === vorgang.name && await art(W.auspacken(W.ausDatei(alt4), '4822')) === 'pinFalsch');
+  ck('Neue Datei: 4- oder 6-stellige Ziffern-PIN abgelehnt, Code hat 12 Zeichen (60 Bit)', await art(W.packen(vorgang, '4821')) === 'pin' && await art(W.packen(vorgang, '482915')) === 'pin' && W.codeVorschlag().replace(/-/g, '').length === 12);
   console.log(fails ? fails + ' Fehler' : '[weitergabe] alle Prüfungen bestanden');
   process.exit(fails ? 1 : 0);
 })();
