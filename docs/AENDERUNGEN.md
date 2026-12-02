@@ -15,6 +15,7 @@ Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss ste
 
 ## Nächstes Update (Verkaufsreife)
 
+- **Store und Recht (vr-store):** Store-Texte der Start-Version fertig in 13 Sprachen (`docs/STORE-START.md`, `docs/STORE-START-SPRACHEN.md`, Test `test/test-store-start.js`): Stelle per PLZ bundesweit statt „nur Bayern“, Bescheid-Satz entschärft. Apple-Review-Notizen für 1.11.0. Store-Bilder-Skript auf Start-Version. Datenschutz: Hosting GitHub Pages, Mitteilungen, pdf.js-Quelle; Startseite verlinkt iOS-Impressum. Entwurf Nutzungsbedingungen (nicht verlinkt). iOS: `PrivacyInfo.xcprivacy` (UserDefaults CA92.1). Android: `dataExtractionRules` (keine Sicherung, keine Geräteübertragung). Unterlage für die Anwaltsprüfung auf 1.11.0.
 | Bereich | Was ist neu |
 |---|---|
 | **Ich habe einen Brief bekommen: Scan zuerst** | Oben großer Knopf „Brief fotografieren“ (im Browser „Foto vom Brief wählen“), darunter klein „PDF wählen“ und „oder Text einfügen“, Hinweis „Beta – Erkennung kann sich irren, bitte prüfen“. Darunter „Oder wähle, von wem er ist“ mit den Absendern als kompakte Liste (passt auf 390×844). |

@@ -59,6 +59,7 @@ node test/test-rechtsmatrix-familie.js
 node test/test-geraet.js
 node test/test-datatransport.js
 node test/test-store-sprachen.js
+node test/test-store-start.js
 node test/test-rechtsmatrix-mehrarbeit.js
 node test/test-beratung-plz.js
 node test/test-antraege.js
