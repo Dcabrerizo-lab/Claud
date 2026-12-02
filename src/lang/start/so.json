@@ -1,4 +1,14 @@
 {
   "l.einsKurz": "Dhammaan xogta, waqtiyada iyo calaamadaha – kaliya kiiskan. Kiisaska kale way hadhayaan.",
-  "clear.teil.mehr": "qiimaynta daryeelka iyo calaamadaha liisaska"
+  "clear.teil.mehr": "qiimaynta daryeelka iyo calaamadaha liisaska",
+  "nav.ordner": "Waqtiyada iyo codsiyada",
+  "el.ks.frist.ok": "Muddada waa la kaydiyay. Waxaad ka heli doontaa „Waqtiyada iyo codsiyada“.",
+  "el.ks.frist.da": "Waqtigan horay ayaa loo kaydiyay. Waxaad ka heli doontaa “Waqtiyada iyo codsiyada”.",
+  "fri.merken.t": "Waqtigu wuxuu galayaa „Waqtiyada iyo codsiyada“.",
+  "fri.gemerkt": "Waxaa lagu kaydiyay „Waqtiyada iyo codsiyada“: {titel}, ilaa {datum}.",
+  "fri.schonDa": "Waqtigan horay ayuu ugu jiray „Waqtiyada iyo codsiyada“.",
+  "fri.push.mehr": "Wax badan SoLo gudihiisa „Waqtiyada iyo codsiyada“.",
+  "kw.intro": "Macmiilkaagu wuxuu ku furayaa nuxurka app-kiisa SoLo, qaybta «Waqtiyada iyo codsiyada». Halkaas waxaa loogu kaydiyaa kiis cusub.",
+  "kw.qr.hilfe": "Macmiilkaaga: fur SoLo → «Waqtiyada iyo codsiyada» → «Laga helay latalinta» → «Iska sawir koodhka QR».",
+  "kw.imp.neu": "Waxaa loo kaydinayaa kiis cusub «Waqtiyada iyo codsiyada». Waxba lagama beddelo."
 }

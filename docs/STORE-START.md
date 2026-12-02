@@ -2,7 +2,7 @@
 
 Stand: 02.12.2026. Entwurf für **Version 1.11.0** (Markteintritt, Entscheidung David 02.12.2026). Die Store-App wird mit `UMFANG=start` gebaut
 (siehe `docs/UMFANG-START.md`): nur die Bereiche **„Welche Hilfen stehen mir zu?“** (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen),
-**„Ich habe einen Brief bekommen“**, **„Pflege“** und **„Mein Ordner“**. „Geld und Schulden“ (Schulden-Liste, Pfändung/P-Konto, Haushaltsplan und
+**„Ich habe einen Brief bekommen“**, **„Pflege“** und **„Fristen & Anträge“** (bisher „Mein Ordner“, nur Fristen und Meine Anträge). „Geld und Schulden“ (Schulden-Liste, Pfändung/P-Konto, Haushaltsplan und
 Haushaltsbuch, Spartipps, Inkasso) und „Ich ziehe aus“ sind in dieser Fassung **ausgeblendet**. Die Texte unten versprechen sie deshalb nicht.
 
 | Regel | Umsetzung |
@@ -29,7 +29,7 @@ Unverändert aus `docs/STORE.md`: App-Name, Grunddaten, Datensicherheit, Kategor
 Steht dir Wohngeld zu? Kinderzuschlag? Grundsicherung? SoLo prüft in etwa 5 Minuten 32 Sozialleistungen und Vergünstigungen. Die App zeigt dir, was wahrscheinlich, möglich oder unwahrscheinlich ist, mit den nächsten Schritten, der zuständigen Stelle und den nötigen Unterlagen.
 
 Drei Bereiche, einfach zu bedienen
-Welche Hilfen stehen mir zu? – Ich habe einen Brief bekommen – Pflege. Dazu dein Ordner. Fragen Schritt für Schritt oder alles auf einer Seite. Zuerst siehst du, was jetzt zählt, Details klappst du auf.
+Welche Hilfen stehen mir zu? – Ich habe einen Brief bekommen – Pflege. Dazu Fristen & Anträge. Fragen Schritt für Schritt oder alles auf einer Seite. Zuerst siehst du, was jetzt zählt, Details klappst du auf.
 
 Welche Hilfen stehen mir zu?
 Kindergeld, Elterngeld, Mutterschaftsgeld, Wohngeld, Kinderzuschlag, Grundsicherungsgeld, Arbeitslosengeld I, Krankengeld, Kinderkrankengeld, Bildung und Teilhabe, Unterhaltsvorschuss, Grundsicherung im Alter und bei Erwerbsminderung, BAföG, Berufsausbildungsbeihilfe, Pflegegeld, Entlastungsbetrag, Verhinderungspflege und Pflegehilfsmittel, Bayerisches Landespflegegeld, Hilfe zur Pflege, Leistungen bei Behinderung (Pauschbetrag, Schwerbehindertenausweis, Eingliederungshilfe, Budget für Arbeit, Erwerbsminderungsrente, Altersrente für schwerbehinderte Menschen), Landesblindengeld, Blindenhilfe, Wohnberechtigungsschein, Befreiung vom Rundfunkbeitrag und von Zuzahlungen, Leistungen nach dem Asylbewerberleistungsgesetz.
@@ -44,8 +44,8 @@ Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pf
 Pflege
 Wähle, ob du Unterstützung suchst oder den Pflegegrad selbst einschätzen willst. Du siehst die Leistungen je Pflegegrad, auch Hilfen für pflegende Angehörige.
 
-Mein Ordner
-Speichere deine Angaben als Vorgang, etwa je Haushalt, und öffne sie später wieder. Eine PIN schützt sie. Die Fristen-Übersicht zeigt, was bis wann zu tun ist, auf Wunsch mit Erinnerung. Meine Anträge zeigt den Stand je Antrag. Dazu die Antragsmappe mit Checkliste der Unterlagen und ein Ergebnisblatt zum Drucken.
+Fristen & Anträge
+Die Fristen-Übersicht zeigt, was bis wann zu tun ist, auf Wunsch mit Erinnerung. Meine Anträge zeigt den Stand je Antrag. Dazu die Antragsmappe mit Checkliste der Unterlagen und ein Ergebnisblatt zum Drucken. Eine PIN schützt deine Angaben.
 
 Für Beratungsstellen
 Der Beratungsmodus zeigt bei den Ergebnissen die Rechtsgrundlagen mit Paragrafen.
@@ -63,16 +63,16 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.537 Zeichen)
+(3.475 Zeichen)
 
 ## Neuigkeiten / Neu in dieser Version (max. 500, Entwurf)
 
 Vor dem Release mit den übrigen Neuerungen von 1.11.0 abgleichen.
 
 ```
-Übersichtlicher: SoLo konzentriert sich auf drei Bereiche – Welche Hilfen stehen mir zu?, Ich habe einen Brief bekommen und Pflege – und deinen Ordner mit Fristen und Anträgen. Neu: SoLo liest vor (Stimme deines Geräts, Einstellungen → Anzeige und Sprache).
+Übersichtlicher: SoLo konzentriert sich auf drei Bereiche – Welche Hilfen stehen mir zu?, Ich habe einen Brief bekommen und Pflege – und Fristen & Anträge an einem Ort. Neu: SoLo liest vor (Stimme deines Geräts, Einstellungen → Anzeige und Sprache).
 ```
-(257 Zeichen)
+(249 Zeichen)
 
 ## App Store: Untertitel (max. 30)
 

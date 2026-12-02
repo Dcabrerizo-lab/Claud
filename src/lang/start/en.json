@@ -1,4 +1,14 @@
 {
   "l.einsKurz": "All details, deadlines and ticks – only for this case. Other cases stay.",
-  "clear.teil.mehr": "care assessment and ticks in the checklists"
+  "clear.teil.mehr": "care assessment and ticks in the checklists",
+  "nav.ordner": "Deadlines & applications",
+  "el.ks.frist.ok": "Deadline saved. You will find it under “Deadlines & applications”.",
+  "el.ks.frist.da": "This deadline is already saved. You will find it under “Deadlines & applications”.",
+  "fri.merken.t": "The deadline goes into “Deadlines & applications”.",
+  "fri.gemerkt": "Saved in “Deadlines & applications”: {titel}, by {datum}.",
+  "fri.schonDa": "This deadline is already in “Deadlines & applications”.",
+  "fri.push.mehr": "More in SoLo under “Deadlines & applications”.",
+  "kw.intro": "Your client opens the content in their SoLo app under “Deadlines & applications”. It is saved there as a new case.",
+  "kw.qr.hilfe": "Your client: open SoLo → “Deadlines & applications” → “Received from counselling” → “Scan QR code”.",
+  "kw.imp.neu": "It is saved as a new case under “Deadlines & applications”. Nothing is overwritten."
 }

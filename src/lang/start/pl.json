@@ -1,4 +1,14 @@
 {
   "l.einsKurz": "Wszystkie dane, terminy i zaznaczenia – tylko tej sprawy. Inne sprawy zostają.",
-  "clear.teil.mehr": "ocena opieki i zaznaczenia na listach kontrolnych"
+  "clear.teil.mehr": "ocena opieki i zaznaczenia na listach kontrolnych",
+  "nav.ordner": "Terminy i wnioski",
+  "el.ks.frist.ok": "Termin zapisany. Znajdziesz go w zakładce „Terminy i wnioski”.",
+  "el.ks.frist.da": "Ten termin jest już zapisany. Znajdziesz go w zakładce „Terminy i wnioski”.",
+  "fri.merken.t": "Termin trafi do zakładki „Terminy i wnioski”.",
+  "fri.gemerkt": "Zapamiętano w zakładce „Terminy i wnioski”: {titel}, do {datum}.",
+  "fri.schonDa": "Ten termin jest już w zakładce „Terminy i wnioski”.",
+  "fri.push.mehr": "Więcej w SoLo w zakładce „Terminy i wnioski”.",
+  "kw.intro": "Twój klient otwiera zawartość w swojej aplikacji SoLo w zakładce „Terminy i wnioski”. Tam zostaje zapisana jako nowa sprawa.",
+  "kw.qr.hilfe": "Twój klient otwiera SoLo → „Terminy i wnioski” → „Otrzymane z poradni” → „Skanuj kod QR”.",
+  "kw.imp.neu": "Zostanie zapisane jako nowa sprawa w zakładce „Terminy i wnioski”. Nic nie zostanie nadpisane."
 }
