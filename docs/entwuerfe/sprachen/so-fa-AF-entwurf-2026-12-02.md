@@ -64,3 +64,37 @@ Rückübersetzung ins Deutsche geprüft (Beträge, Fristen, Verneinungen, „wah
 
 Bitte prüfen: Somali „curyaannimo sare oo laf-dhabarta ah“ (hohe Querschnittslähmung) und „miyir-beel joogto ah“ (Wachkoma); Paschtu „د ملا د تیر په لوړه برخه کې فلج“
 und „دوامداره بې‌هوښي“; Somali „tuubo“ für Sonde; Paschtu „د نشتوالي پاملرنه“ für Verhinderungspflege.
+
+## Prüfvermerk (02.12.2026, unabhängige Prüfung durch Claude Fable)
+
+**Umfang:** Rückübersetzung ins Deutsche gegen `src/lang/pflege/de.json`: alle 421 Pflege-Texte Somali und alle 421 Paschtu (nicht nur Stichprobe);
+`lang.ungeprueft` in allen 13 Sprachen; Dari-Begriffe (Bescheid, Gericht, Lohnabrechnung) in allen `fa-AF.json` gegen die deutschen Texte.
+Zahlen und Platzhalter: automatisch gegen Deutsch (`test/test-sprachen-zahlen.js`); die deutschen Beträge selbst waren nicht Gegenstand.
+**Diese Prüfung ersetzt keine muttersprachliche Prüfung.** Sie wurde ohne Muttersprachler gemacht.
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| ps `pfl.pu.dienst.m1`: „bis 40 %“ bezog sich auf den nicht genutzten Rest statt auf den Betrag | hoch (Betrag) | „د مبلغ تر 40 % پورې“ (40 % des Betrags) | `pflege/de.json` |
+| ps `pfl.pi.dienst.h`: „ګډون“ heißt Teilnahme, nicht Kombination | mittel | „ګډ ډول (Kombination)“, dazu „(Sachleistung)“ | `pflege/de.json` |
+| so `pfl.pi.heim.2`: „Carruurtu“ (Kinder, klingt nach Minderjährigen), „müssen“ fehlte | mittel | „Ubadka (carruurta qaangaarka ah) waa inay …“ (erwachsene Kinder müssen) | `pflege/de.json`, wie Dari „اولاد“ |
+| so `pfl.text.6.4.1`: „xusuusinta“ = jemanden erinnern, gemeint ist „im Kopf behalten“ | mittel | „maskaxda ku haynta“ | `pflege/de.json` |
+| so `pfl.ui.erg.tipp`: „intee le'eg“ = wie viel, gemeint „wie lange“ | gering | „muddo intee le'eg“ | `pflege/de.json` |
+| so `pfl.pu.einl0`, `pfl.pu.h`: „mit/bei Pflegegrad“ fehlte (Satz unklar) | gering | „marka heer daryeel la haysto“ | `pflege/de.json` |
+| so/ps `pfl.pu.geld.m0`: „das“ ohne Bezug (lesbar als „Pflegegeld jedes Vierteljahr“) | mittel | „die Beratung“ ausdrücklich genannt | `pflege/de.json` (`pfl.pu.geld.w`) |
+| so/ps `pfl.ui.aktion.zurueck.titel`: „Leistungs-Check“ anders als in der übrigen App | gering | so „hubinta gargaarka“, ps „د مرستو ازموینه“ | `so.json`, `ps.json` |
+| ps `pfl.text.3.3.0` (verhindern, dass …), `pfl.text.2.11.0` (Grammatik) | gering | „د دې مخه ونیسي چې“, „خبرې“ | `pflege/de.json` |
+| ps `pf.weiter` (nicht Pflege): „وروسته“ = später statt „Weiter“ | mittel | „مخته“ (wie `el.vs.weiter`) | `ps.json` |
+| Dari: „Bescheid“ nicht einheitlich: 5 Texte noch „تصمیم‌نامه“ | gering | „تصمیم رسمی (Bescheid)“ (`el.ks.keinWs`, `pu.pg.hint`, `hb.hw.mb.ae`, `hb.hw.mb.ae.d`, `sf.brauchst.4`), `sl.u.1` „تصمیم‌های رسمی (Bescheide)“ | Begriffsliste oben |
+| Dari: Lohnabrechnung noch 7× „ورق معاش“ | gering | „ورقهٔ معاش“ / „ورقه‌های معاش“ | Begriffsliste oben |
+| Dari: Mahnbescheid 2× „امر پرداخت“ statt „حکم پرداخت“; Urteil 2× „فیصله“ statt „حکم“ (`t.uvg.wechsel`, `gs.d.mahn.frist`) | mittel | vereinheitlicht nach Begriffsliste | Begriffsliste oben |
+| Dari `bp.ua.sa.aufhebung`: „این حکم“ (= diese Regel) verwechselbar mit Gerichtsbescheid | gering | „این قاعده“ | – |
+
+**Ohne Befund:** `lang.ungeprueft` (13 Sprachen, Sinn stimmt überall); Beträge, Fristen, Pflegegrad-Stufen und Punktgrenzen in so/ps;
+„wahrscheinlich“ (so „u badan tahay“, ps „احتمالاً“) gegen „möglich“ (so „suurtagal“, ps „ممکن/کېدای شي“); Verneinungen; Anrede (so Du, ps höflich);
+neue Texte `pfl.ui.bk.*`, `pfl.pu.heim.*`, `pfl.pi.heim.*` (bis auf oben), `pfl.pi.z.heim*`, `pfl.ui.dauer`, `pfl.ui.erg.besonders*`; محکمه (kein „دادگاه“ mehr).
+
+**Offen (Muttersprachler entscheiden):**
+- Dari: In etwa 40 Texten steht für „Bescheid“ nur „تصمیم“ oder „تصمیم (Bescheid)“ ohne „رسمی“ (vor allem `bp.*`, `ant.*`, `fri.*`). Kein Sinnfehler, aber nicht „einheitlich“.
+- Dari: „دادستانی“ (Staatsanwaltschaft, 3×) ist Iran-Persisch; in Afghanistan üblich „څارنوالی / سارنوالی“. „رأی‌ها“ (Urteile, `sl.u.5`) neben „حکم“.
+- Paschtu: „ژر مرسته“ für Frühförderung, „بل ←“ für „Weiter“, drei verschiedene Wörter für „Leistungs-Check“ (ازموینه, چک, کتنه) in `ps.json`.
+- Die schon genannten Begriffe (Querschnittslähmung, Wachkoma, Sonde, Verhinderungspflege).
