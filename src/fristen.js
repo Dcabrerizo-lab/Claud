@@ -23,7 +23,7 @@
 //   Kurzform (z. B. Kostensenkung): { art, datum, titel, stelle, quelle, notiz }: datum = Tag der Frist aus dem Brief ('JJJJ-MM-TT', „Fest“).
 //     Eine unbekannte art (a–z, z. B. 'kostensenkung') wird als 'frist' mit freiem titel gespeichert; Dublettenschutz über art + datum.
 //     notiz: kurzer Text (höchstens 200 Zeichen), nur als Text angezeigt.
-//   eintrag = { art: 'wid'|'mit'|'anh'|'zahl'|'mb'|'vb'|'termin'|'frist'|'eigen', stelle: 'jc'|'sa'|'wg'|'fk'|'pk'|'vm'|'gericht'|'andere',
+//   eintrag = { art: 'wid'|'klage' (Klage gegen Widerspruchsbescheid)|'mit'|'anh'|'zahl'|'mb'|'vb'|'termin'|'frist'|'eigen', stelle: 'jc'|'sa'|'wg'|'fk'|'pk'|'vm'|'gericht'|'andere',
 //               titel: (nur bei 'eigen', höchstens 60 Zeichen), bis: 'JJJJ-MM-TT' (fester Tag aus dem Brief, wird nie verschoben),
 //               basis: { datum, erhalten, zugang, frist: '1M'|'2W'|'14T', abBrief: true (Frist läuft ab Briefdatum) } (zum Rechnen), quelle: 'brief'|'bescheid'|… (a–z),
 //               schluessel: eigener Dublettenschlüssel /^[a-z0-9-]{1,40}$/ (z. B. 'ks-2027-05-31') }
@@ -31,7 +31,9 @@
 var FristenOrdner = (function () {
   'use strict';
   var RE_TAG = /^\d{4}-\d\d-\d\d$/;
-  var ARTEN = ['wid', 'mit', 'anh', 'zahl', 'mb', 'vb', 'termin', 'frist', 'eigen'];
+  var ARTEN = ['wid', 'klage', 'mit', 'anh', 'zahl', 'mb', 'vb', 'termin', 'frist', 'eigen'];
+  // 'klage': Klage gegen einen Widerspruchsbescheid (§ 87 SGG, § 74 VwGO): gleiche Rechnung wie 'wid' (Bekanntgabe, ein Monat), anderes Wort
+  function wieWid(a) { return a === 'wid' || a === 'klage'; }
   var STELLEN = ['jc', 'sa', 'wg', 'fk', 'pk', 'vm', 'gericht', 'andere'];
   var WORTE = ['fest', 'gerechnet', 'ungefaehr', 'offen'];
   var MAX = 50, TITEL_MAX = 60, NOTIZ_MAX = 200, ERLEDIGT_TAGE = 30, BALD = 7, VORBEI = 14;
@@ -105,7 +107,7 @@ var FristenOrdner = (function () {
     var b = e.basis || {};
     if (b.fest) return { bis: b.fest, wort: 'fest', bekannt: null };
     var z = null, frist = b.frist;
-    if (e.art === 'wid') { z = bekanntgabe(b); frist = frist || '1M'; }
+    if (wieWid(e.art)) { z = bekanntgabe(b); frist = frist || '1M'; }
     else if (e.art === 'mb' || e.art === 'vb') { z = b.zugang ? { bekannt: b.zugang, wort: 'gerechnet' } : null; frist = '2W'; }
     else if (e.art === 'mit' || e.art === 'anh') z = zugangEinfach(b);
     var bis = z && frist ? endeDauer(z.bekannt, frist) : null;
@@ -170,7 +172,7 @@ var FristenOrdner = (function () {
       erledigt: tagOderNull(x.erledigt), spaeter: tagOderNull(x.spaeter), neu: typeof x.neu === 'number' && isFinite(x.neu) ? x.neu : Date.now()
     };
     if (b.abBrief === true && (e.art === 'mit' || e.art === 'anh')) e.basis.abBrief = true;
-    if (b.post === 3 && e.art === 'wid') e.basis.post = 3; // Landesbehörde: vorsichtig 3 Tage (bekanntgabe)
+    if (b.post === 3 && wieWid(e.art)) e.basis.post = 3; // Landesbehörde: vorsichtig 3 Tage (bekanntgabe)
     var notiz = textSauber(x.notiz, NOTIZ_MAX); if (notiz) e.notiz = notiz;
     if (typeof x.schluessel === 'string' && /^[a-z0-9-]{1,40}$/.test(x.schluessel)) e.schluessel = x.schluessel;
     if (e.art === 'eigen' && !e.titel) return null;
@@ -396,8 +398,8 @@ var FristenOrdner = (function () {
     var b = e.basis || {}, r = rechne(e);
     if (e.wort === 'fest') return t('fri.rechnung.fest');
     if (e.wort === 'offen') return t('fri.wort.offen.t');
-    var dauer = dauerText(e.art === 'wid' ? b.frist || '1M' : (e.art === 'mb' || e.art === 'vb') ? '2W' : b.frist);
-    if (e.art === 'wid') return b.zugang ? t('fri.rechnung.wid.zugang', { bekannt: datumText(r.bekannt) }) : b.datum ? t(b.post === 3 ? 'fri.rechnung.wid3' : 'fri.rechnung.wid', { datum: datumText(b.datum), bekannt: datumText(r.bekannt) }) : t('fri.rechnung.wid.ohne', { bekannt: datumText(r.bekannt) });
+    var dauer = dauerText(wieWid(e.art) ? b.frist || '1M' : (e.art === 'mb' || e.art === 'vb') ? '2W' : b.frist);
+    if (wieWid(e.art)) return b.zugang ? t('fri.rechnung.wid.zugang', { bekannt: datumText(r.bekannt) }) : b.datum ? t(b.post === 3 ? 'fri.rechnung.wid3' : 'fri.rechnung.wid', { datum: datumText(b.datum), bekannt: datumText(r.bekannt) }) : t('fri.rechnung.wid.ohne', { bekannt: datumText(r.bekannt) });
     if (e.art === 'mb' || e.art === 'vb') return t('fri.rechnung.zustellung', { datum: datumText(b.zugang) });
     if (b.abBrief) return t('fri.rechnung.woche.brief', { datum: datumText(b.datum), dauer: dauer });
     return b.erhalten ? t('fri.rechnung.woche', { bekannt: datumText(b.erhalten), dauer: dauer }) : t('fri.rechnung.woche.ohne', { datum: datumText(b.datum), dauer: dauer });
@@ -426,7 +428,7 @@ var FristenOrdner = (function () {
       else if (e.wort === 'fest') d.appendChild(el('p', null, t('fri.rechnung.fest')));
       if (e.wort === 'gerechnet' || e.wort === 'ungefaehr') d.appendChild(el('p', 'small', t('fri.rechnung.feiertag')));
       if (['wid', 'mit', 'anh', 'mb', 'vb'].indexOf(e.art) >= 0) d.appendChild(el('p', 'small', t('fri.eingang')));
-      if (e.art === 'wid') d.appendChild(el('p', 'small', t('fri.belehrung')));
+      if (wieWid(e.art)) d.appendChild(el('p', 'small', t('fri.belehrung')));
       art.appendChild(d);
     }
     var btns = el('div', 'btns');
@@ -450,7 +452,7 @@ var FristenOrdner = (function () {
   function aendernForm(art, e, ausloeser) {
     var alt = art.querySelector('form'); if (alt) { alt.remove(); ausloeser.setAttribute('aria-expanded', 'false'); return; }
     ausloeser.setAttribute('aria-expanded', 'true');
-    var b = e.basis, feld = e.wort === 'fest' || ['zahl', 'termin', 'frist', 'eigen'].indexOf(e.art) >= 0 ? 'fest' : e.art === 'wid' || b.abBrief ? 'datum' : (e.art === 'mb' || e.art === 'vb') ? 'zugang' : 'erhalten';
+    var b = e.basis, feld = e.wort === 'fest' || ['zahl', 'termin', 'frist', 'eigen'].indexOf(e.art) >= 0 ? 'fest' : wieWid(e.art) || b.abBrief ? 'datum' : (e.art === 'mb' || e.art === 'vb') ? 'zugang' : 'erhalten';
     var f = el('form', 'fri-form'); f.setAttribute('novalidate', '');
     var id = 'friAendern-' + e.id, l = el('label', null, t(feld === 'fest' ? 'fri.eigen.bis' : 'fri.feld.' + feld)); l.htmlFor = id;
     var i = el('input'); i.type = 'date'; i.id = id; i.value = b[feld] || (feld === 'fest' ? e.bis || '' : '');
