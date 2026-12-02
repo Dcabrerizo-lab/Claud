@@ -43,11 +43,14 @@ const VARIANTEN = {
 //    Immer sichtbar, weil technisch nötig: „Von der Beratung bekommen“ (Weitergabe), das Blatt von der Beratung, der Link zu PIN-Sperre/Löschen;
 //    die Vorgänge-Liste erscheint trotzdem im Beratungsmodus und sobald es mehr als einen Vorgang gibt (sonst kein Wechsel/Löschen möglich).
 //  - sprachOrdner: Texte, die in dieser Fassung anders lauten (src/lang/start/<Sprache>.json und einfach.json; überschreiben die Grundfassung)
+//  - sprachenAus: Sprachen, die diese Fassung nicht anbietet (nicht in der Sprachwahl, keine Sprachdaten im Paket; src/app.js SPRACHEN_AUS).
+//    Start (Entscheidung nach Sprachprüfung 02.12.2026, Regel David „mit Fehlern nichts veröffentlichen“): Somali, Paschtu, Dari, bis
+//    Muttersprachler geprüft haben. Gespeicherte Sprache so/ps/fa-AF → App startet auf Deutsch mit Hinweis. SPÄTER FREISCHALTEN: Sprache streichen.
 //  - datei, i18n: Dateinamen der Web-Version (dist/solo-start.html), damit die volle Fassung daneben bestehen bleibt
 // Gilt nur für SoLo; SoLo Pflege & Rente bleibt unverändert (UMFANG wird dort nicht angewendet).
 const UMFAENGE = {
   voll: { aus: [] },
-  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
+  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachenAus: ['so', 'ps', 'fa-AF'], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
 };
 const BEREICHE = ['geld', 'ausziehen'];
 const ORDNER_TEILE_ALLE = ['fristen', 'antraege', 'ergebnis', 'pflege', 'vorgaenge', 'haushalt', 'schulden', 'pfaendung', 'ausziehen'];
@@ -57,6 +60,7 @@ function umfang(u) {
   const x = UMFAENGE[name];
   x.aus.forEach((b) => { if (!BEREICHE.includes(b)) throw new Error('UMFANG ' + name + ': unbekannter Bereich ' + b); });
   (x.ordner || []).forEach((o) => { if (!ORDNER_TEILE_ALLE.includes(o)) throw new Error('UMFANG ' + name + ': unbekannter Ordner-Teil ' + o); });
+  (x.sprachenAus || []).forEach((l) => { if (!LANGS.includes(l) || l === 'de') throw new Error('UMFANG ' + name + ': unbekannte oder unzulässige Sprache ' + l); });
   return Object.assign({ id: name }, x);
 }
 function variante(v, u) {
@@ -178,7 +182,8 @@ function i18nSource(vari) {
 //  - App (opts.native): Dateien lang/<Sprache>.js (schreibt scripts/build-app.js ins App-Paket)
 function i18nGeteilt(native, vari) {
   const all = sprachObjekte(vari), start = {}, sprachen = {};
-  LANGS.forEach((l) => {
+  const aus = (vari && vari.umfang && vari.umfang.sprachenAus) || []; // Umfang: ausgeblendete Sprachen nicht ausliefern (i18nSource für Tests bleibt vollständig)
+  LANGS.filter((l) => !aus.includes(l)).forEach((l) => {
     if (l === 'de') { start.de = all.de; return; }
     start[l] = Object.fromEntries(Object.entries(all[l]).filter(([k]) => k.startsWith('meta.')));
     sprachen[l] = all[l];
@@ -369,9 +374,10 @@ function render(opts = {}) {
   if (!parts.app.includes("/*VARIANTE*/ 'solo'")) throw new Error('Marker /*VARIANTE*/ fehlt in src/app.js');
   if (vari.id !== 'solo') parts.app = parts.app.replace("/*VARIANTE*/ 'solo'", () => JSON.stringify(vari.id));
   // Umfang (UMFANG=start): Name und Liste der ausgeblendeten Bereiche in src/app.js einsetzen
-  if (!parts.app.includes("/*UMFANG*/ 'voll'") || !parts.app.includes('/*BEREICHE-AUS*/ []') || !parts.app.includes('/*ORDNER-TEILE*/ null')) throw new Error('Marker /*UMFANG*/, /*BEREICHE-AUS*/ oder /*ORDNER-TEILE*/ fehlt in src/app.js');
+  if (!parts.app.includes("/*UMFANG*/ 'voll'") || !parts.app.includes('/*BEREICHE-AUS*/ []') || !parts.app.includes('/*ORDNER-TEILE*/ null') || !parts.app.includes('/*SPRACHEN-AUS*/ []')) throw new Error('Marker /*UMFANG*/, /*BEREICHE-AUS*/, /*ORDNER-TEILE*/ oder /*SPRACHEN-AUS*/ fehlt in src/app.js');
   if (vari.umfang.id !== 'voll') parts.app = parts.app.replace("/*UMFANG*/ 'voll'", () => JSON.stringify(vari.umfang.id)).replace('/*BEREICHE-AUS*/ []', () => JSON.stringify(vari.umfang.aus))
-    .replace('/*ORDNER-TEILE*/ null', () => (vari.umfang.ordner ? JSON.stringify(vari.umfang.ordner) : 'null'));
+    .replace('/*ORDNER-TEILE*/ null', () => (vari.umfang.ordner ? JSON.stringify(vari.umfang.ordner) : 'null'))
+    .replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus || []));
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
@@ -404,10 +410,11 @@ function render(opts = {}) {
     .replace('/*BERATUNG*/\n', () => parts.beratung)
     .replace('/*BERATUNGDATA*/null', () => (opts.plz === false ? 'null' : jsonData('beratung-bayern.json')))
     .replace('<!--PRUEFPAKET-->', () => pp.teile)
+    .replace('<!--LIZENZTEXTE-->', () => read('lizenzen.html')) // volle Lizenztexte der Drittbibliotheken (Prüfung 2.12.2026)
     .replace('/*PPSTIL*/\n', () => pp.css)
     .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + pp.js)
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
-  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->/);
+  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
   const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
   // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)

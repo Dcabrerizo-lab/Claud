@@ -1,5 +1,16 @@
 # Änderungen (für Tester und Store)
 
+## Nächstes Update (Verkaufsreife)
+
+- Oberfläche: Übersetzungshinweis im Ergebnis überdeckt Suche und Hilfe nicht mehr (eigene Zeile, auch RTL).
+- Pflegegrad-Einschätzung: Sonderregel für Pflegegrad 5 (§ 15 Abs. 4 SGB XI) wird erklärt, auch bei den Punkten; Dauer „etwa 10 bis 15 Minuten“ vorab.
+- Hilfe: 8 häufige Fragen zum Aufklappen, „Fehler melden“ per E-Mail (ohne Angaben aus dem Fragebogen).
+- Über die App: Links zur vollständigen Datenschutzerklärung und zu den Nutzungsbedingungen; volle Lizenztexte.
+- Begrüßung: „SoLo ist keine App einer Behörde.“; Startseite „Etwa 5 Minuten“ (wie im Store).
+- Fragen: Liste „Trifft etwas davon zu?“ nach Themen mit Zwischenüberschriften; Hinweis, wo das Brutto steht; Mietenstufe erklärt.
+- Kacheln in anderen Sprachen auf dem Handy einspaltig (keine Trennung mitten im Amtsnamen); Telefonnummern und Links zu Stellen mit 44 px Tippfläche.
+- Weitergabe: Test, dass alte Dateien mit 4-stelliger PIN lesbar bleiben (neue Dateien nutzen schon den 12-stelligen Code).
+
 Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss steigen). Die Versionsnummer kommt aus dem Build.
 
 ## Nächstes Update (Verkaufsreife)
@@ -7,6 +18,8 @@ Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss ste
 | Bereich | Was ist neu |
 |---|---|
 | **Bescheid prüfen: Privat und Profi** (Entscheidung David 02.12.2026, § 2 RDG) | Ohne Profi-Lizenz zeigt SoLo neutral, an welchen Stellen der Bescheid von der allgemeinen Rechnung abweicht (Posten, Wert im Bescheid, allgemeine Rechnung), mit „Liste für die Beratung“ zum Drucken oder Teilen und „Beratungsstelle finden“. Keine Bewertung („Fehler“, „zu deinen Lasten“) und keine Begründung mehr; der Widerspruch ist fristwahrend („Die Begründung reiche ich nach.“). Nebenkosten: Schreiben fordert die Belege an. Die volle Auswertung mit Begründung gibt es im Beratungsmodus mit Profi-Lizenz (Einstellungen > Für Fachkräfte > Profi-Lizenz einlesen). 13 Sprachen + Einfache Sprache. |
+| **Sprachen (Start-Version)** | Somali, Paschtu und Dari sind in der Start-Version vorerst nicht wählbar, bis Muttersprachler die Übersetzung geprüft haben. Wer eine dieser Sprachen gespeichert hatte, sieht die App auf Deutsch mit einem kurzen Hinweis. Volle Fassung und SoLo Pflege & Rente unverändert. |
+| **Übersetzungen verbessert** | Rumänisch: 12 Texte (u. a. Startseite) jetzt durchgehend mit „Du“. Türkisch: „Wahrscheinlich“ heißt jetzt „Muhtemel“ (klar unterschieden von „Mümkün“ = möglich). Französisch: Widerspruch beim Amt einheitlich „recours“ (beim Mahnbescheid bleibt „opposition“), „Danach voraussichtlich kein Anspruch mehr“ eindeutig verneint, Frist „au plus tard le“. Somali/Dari/Paschtu: Begriffe vereinheitlicht (Entwurf für die Prüfung durch Muttersprachler). |
 
 ## Nächste Version (in Arbeit)
 
