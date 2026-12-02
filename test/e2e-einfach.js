@@ -147,6 +147,8 @@ const ergebnis = (p) => p.evaluate(() => {
   // Leistungs-Check: Auswahl beim ersten Öffnen, Schritt für Schritt, Umschalten (ausführlich in test/test-schritte.js)
   const c3 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE' });
   const p3 = await c3.newPage(); p3.on('pageerror', (e) => errs.push(e.message)); await p3.goto('file://' + file + '#leistungen');
+  // Langsame Rechner (WebKit in der CI): erst warten, bis die erste Frage gezeichnet ist, dann prüfen
+  await p3.waitForSelector('#sfFrage', { state: 'visible', timeout: 15000 }).catch(() => {});
   ok('Erstes Öffnen: gleich Frage 1 (keine Wegwahl), Formular verborgen', !(await p3.isVisible('#sfWahlSchritt')) && await p3.isVisible('#sfFrage') && !(await p3.isVisible('#form')));
   ok('Schritt für Schritt: eine Frage, großer Antwort-Knopf', await p3.isVisible('#sfFrage') && !(await p3.isVisible('#form')) && (await p3.locator('#schritte .es-btn').first().boundingBox()).height >= 56);
   await p3.click('#schritte [data-i="0"]'); await p3.waitForTimeout(400);
