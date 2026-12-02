@@ -20,4 +20,6 @@ const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ?
   const datei = 'SoLo-Lizenz-' + daten.id + '.json';
   fs.writeFileSync(datei, JSON.stringify(liz, null, 1) + '\n');
   console.log('Lizenz erstellt: ' + datei + ' für „' + stelle + '“, ' + daten.plaetze + ' Plätze, gültig bis ' + bis);
+  // Dasselbe als Code zum Einfügen (Einstellungen > Für Fachkräfte > Profi-Lizenz, erweiterungen/profi.js liest beides)
+  console.log('Code zum Einfügen: ' + Lizenz.b64u.aus(Buffer.from(JSON.stringify(liz), 'utf8')));
 })();

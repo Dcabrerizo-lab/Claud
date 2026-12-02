@@ -155,6 +155,22 @@ const Nebenkosten = (function () {
     return zl.join('\n');
   }
 
+  // Privatansicht ohne Profi-Lizenz (Entscheidung David 02.12.2026, § 2 RDG): abstrakte Vorlage ohne Bewertung einzelner Posten.
+  // Fordert die Belege an (Einsichtsrecht des Mieters, § 259 BGB, § 556 Abs. 3 BGB) und behält Einwendungen vor. Die Einwände selbst
+  // (§ 556 Abs. 3 Satz 5 BGB: bis 12 Monate nach Zugang der Abrechnung) erarbeitet der Mieter mit einer Beratung.
+  function belegeinsicht(w) {
+    const a = w.absender || {}, v = w.vermieter || {};
+    const zl = [];
+    zl.push([a.name, a.strasse, a.ort].filter(Boolean).join('\n') || '[Name, Anschrift]', '', [v.name, v.strasse, v.ort].filter(Boolean).join('\n') || '[Vermieter, Anschrift]', '');
+    zl.push(`${a.ort ? a.ort.replace(/^\d{5}\s*/, '') + ', ' : ''}${de(w.heute)}`, '');
+    zl.push(`Betriebskostenabrechnung für den Zeitraum ${de(w.von)} bis ${de(w.bis)}${w.wohnung ? ', Wohnung ' + w.wohnung : ''}`, '');
+    zl.push('Sehr geehrte Damen und Herren,', '');
+    zl.push('zu der oben genannten Abrechnung bitte ich um Einsicht in die Abrechnungsunterlagen und Belege. Bitte nennen Sie mir dafür einen Termin.', '');
+    zl.push('Einwendungen gegen die Abrechnung behalte ich mir ausdrücklich vor.', '');
+    zl.push('Mit freundlichen Grüßen', '', '', '________________________________', a.name || '[Unterschrift]');
+    return zl.join('\n');
+  }
+
   // Antrag an Jobcenter oder Sozialamt: Nachzahlung als Bedarf für Unterkunft und Heizung übernehmen
   function antragUebernahme(w, res) {
     const a = w.absender || {}, s = w.stelle || {};
@@ -166,7 +182,7 @@ const Nebenkosten = (function () {
     if (w.zeichen) zl.push(`${w.leistung === 'gsa' ? 'Aktenzeichen' : 'Nummer der Bedarfsgemeinschaft'}: ${w.zeichen}`);
     zl.push('', 'Sehr geehrte Damen und Herren,', '');
     zl.push(`mein Vermieter fordert aus der Betriebskostenabrechnung für ${de(w.von)} bis ${de(w.bis)} eine Nachzahlung von ${eur(w.betrag != null ? w.betrag : res.ergebnis)}${w.faellig ? `, fällig am ${de(w.faellig)}` : ''}. Ich beantrage, diese Nachzahlung als Bedarf für Unterkunft und Heizung zu übernehmen (${sgb}). Die Abrechnung liegt bei.`, '');
-    if (res.befunde.some((b) => b.schwere === 'fehler')) zl.push('Gegen einzelne Posten habe ich beim Vermieter Einwendungen erhoben. Eine Kopie liegt bei. Ich informiere Sie über das Ergebnis.', '');
+    if (!w.ohneEinwendungen && res.befunde.some((b) => b.schwere === 'fehler')) zl.push('Gegen einzelne Posten habe ich beim Vermieter Einwendungen erhoben. Eine Kopie liegt bei. Ich informiere Sie über das Ergebnis.', '');
     zl.push('Bitte bestätigen Sie mir den Eingang dieses Antrags.', '', 'Mit freundlichen Grüßen', '', '', '________________________________', a.name || '[Unterschrift]');
     return zl.join('\n');
   }
@@ -175,6 +191,6 @@ const Nebenkosten = (function () {
   function zahl(x) { return String(Math.round(+x * 100) / 100).replace('.', ','); }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
-  return { ARTEN, einordnen, pruefe, einwendungen, antragUebernahme, zwoelfMonateNach, monate, co2Vermieter };
+  return { ARTEN, einordnen, pruefe, einwendungen, belegeinsicht, antragUebernahme, zwoelfMonateNach, monate, co2Vermieter };
 })();
 if (typeof module !== 'undefined') module.exports = Nebenkosten;

@@ -2,6 +2,12 @@
 
 Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss steigen). Die Versionsnummer kommt aus dem Build.
 
+## Nächstes Update (Verkaufsreife)
+
+| Bereich | Was ist neu |
+|---|---|
+| **Bescheid prüfen: Privat und Profi** (Entscheidung David 02.12.2026, § 2 RDG) | Ohne Profi-Lizenz zeigt SoLo neutral, an welchen Stellen der Bescheid von der allgemeinen Rechnung abweicht (Posten, Wert im Bescheid, allgemeine Rechnung), mit „Liste für die Beratung“ zum Drucken oder Teilen und „Beratungsstelle finden“. Keine Bewertung („Fehler“, „zu deinen Lasten“) und keine Begründung mehr; der Widerspruch ist fristwahrend („Die Begründung reiche ich nach.“). Nebenkosten: Schreiben fordert die Belege an. Die volle Auswertung mit Begründung gibt es im Beratungsmodus mit Profi-Lizenz (Einstellungen > Für Fachkräfte > Profi-Lizenz einlesen). 13 Sprachen + Einfache Sprache. |
+
 ## Nächste Version (in Arbeit)
 
 (noch keine Einträge)

@@ -815,6 +815,10 @@
   .ans-h { font-size: 1.5em; margin: 8px 0 12px; }
   .set-gruppe { margin: 0 0 22px; max-width: 60ch; }
   .set-gruppe h3 { margin: 0 0 8px; font-size: 1.05em; }
+  /* Profi-Lizenz (erweiterungen/profi.js): Beschriftung über dem Feld, Code-Feld volle Breite */
+  #profiLizenz label { display: block; margin: 12px 0 4px; }
+  #profiLizenz textarea { width: 100%; box-sizing: border-box; }
+  #profiLizenz .btns { margin-top: 10px; }
   /* Mein Ordner und Einstellungen: Zeilen mit Symbol, Titel, einer Zeile Status und Pfeil; Unterseiten mit „← Zurück“ */
   .zeilen { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; max-width: 60ch; }
   .zeile { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-item, 22px); background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; box-shadow: var(--shadow-s); }
@@ -2353,6 +2357,8 @@
           <p><button type="button" class="schalter" id="sfAllesBtn" role="switch" aria-checked="false" aria-describedby="sfAllesT"><span class="schalter-t" data-t="sf.set.alles"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="sfAllesT" data-t="sf.set.alles.t"></p>
         </div>
+        <!-- Profi-Lizenz für Beratungsstellen (erweiterungen/profi.js baut den Inhalt): volle Bescheid-Auswertung nur im Beratungsmodus mit Lizenz -->
+        <div class="set-gruppe" id="profiLizenz"></div>
       </div>
       <div class="unterseite" id="es-about" data-seite="about" hidden>
         <!--ZURUECK cls=us-zurueck-->

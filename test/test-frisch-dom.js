@@ -6,15 +6,19 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+// Profiansicht für S1 (Zahlen-Begründung nur mit Profi-Lizenz, Entscheidung David 02.12.2026): Testschlüssel nur im Test (test/profi-testlizenz.js)
+const { testLizenzen, webcrypto } = require('./profi-testlizenz.js');
+let HTML = html, TL = null;
 const I18N = require('../dist/i18n.js');
 const RB1 = require('../src/rules.js').RULES.regelbedarf.alleinstehend;
 let fehler = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info) : '')); } };
 function starte() {
   const errors = [], mem = { 'lotse.ack': '1' };
-  const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
+  const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + HTML + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start',
     beforeParse(w) {
+      Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
       w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
       Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });
       Object.defineProperty(w.navigator, 'languages', { value: ['de-DE'], configurable: true });
@@ -29,8 +33,10 @@ const VOR3 = tagIso(-3), IN10 = tagIso(10), BIS3 = require('../erweiterungen/fri
 const klick = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
 const feuer = (w, el, typ) => el.dispatchEvent(new w.Event(typ, { bubbles: true }));
 
-const A = starte();
-setTimeout(() => {
+let A;
+const bis = async (fn, ms) => { const ende = Date.now() + (ms || 3000); while (Date.now() < ende) { if (fn()) return true; await new Promise((r) => setTimeout(r, 20)); } return !!fn(); };
+testLizenzen().then((T) => { TL = T; HTML = T.html(html); A = starte();
+setTimeout(async () => {
   const { w, d, errors } = A, $ = (id) => d.getElementById(id);
   try {
     w.__solo.lang('de');
@@ -51,6 +57,9 @@ setTimeout(() => {
     check('S3: Lohn aus dem Check übernommen', zeilen[0].querySelectorAll('input')[1].value === '1200' && zeilen[0].querySelectorAll('input')[2].value === '950');
     check('S1: Kinder ohne Alter: Ergebnis nennt, was fehlt', /Alter jedes Kindes/.test($('bs-erg').textContent), $('bs-erg').textContent.slice(0, 200));
     // ---------- S1: leere Personenzeile zählt nicht; Widerspruch nur mit vollständigen Angaben ----------
+    // S1 prüft die Profiansicht (Beratungsmodus mit gültiger Testlizenz); die Privatansicht prüft test/test-profi-dom.js
+    klick(w, $('beratungBtn')); $('plCode').value = TL.gueltig; klick(w, $('plEinlesen'));
+    check('S1: Testlizenz eingelesen (Profiansicht)', await bis(() => /Test-Beratungsstelle/.test($('plStatus').textContent)), $('plStatus').textContent);
     $('bs-personen').replaceChildren();
     klick(w, $('bs-erw')); klick(w, $('bs-erw')); // zwei Zeilen, die zweite bleibt leer
     const z1 = $('bs-personen').children[0].querySelectorAll('input');
@@ -78,6 +87,8 @@ setTimeout(() => {
     const kz = $('bs-personen').children[1].querySelectorAll('input'); kz[0].value = '8'; feuer(w, kz[0], 'input');
     klick(w, $('bs-wid-mach'));
     check('S1: vollständig und zu wenig Regelbedarf: Begründung mit Zahlen', /Regelbedarfe/.test($('bs-wid-text').value) && !/Es fehlen noch/.test($('bs-frist').textContent), $('bs-wid-text').value.slice(0, 300));
+
+    klick(w, $('beratungBtn')); // Beratungsmodus wieder aus (Privatansicht für den Rest)
 
     // ---------- S2: Frist ganz oben, vor „Widerspruch erstellen“; Art des Briefs ----------
     const karte = $('p-bescheid').querySelector('.card'), box = $('bs-fristbox');
@@ -175,3 +186,4 @@ setTimeout(() => {
   console.log(fehler ? `\n${fehler} von ${n} Prüfungen fehlgeschlagen` : `[frisch] ${n} Prüfungen bestanden`);
   process.exit(fehler ? 1 : 0);
 }, 300);
+});
