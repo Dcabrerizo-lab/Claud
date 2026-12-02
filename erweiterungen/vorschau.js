@@ -748,7 +748,7 @@ Ergebnis: Pflegegrad 2`;
     const el = $(p + '-frist');
     if (!profi()) { // Privatansicht: Hinweis, die Begründung mit einer Beratung zu erarbeiten
       el.classList.toggle('frist', !!datum);
-      if (datum && fristVorbei(p, datum)) { el.textContent = fristText(datum, p) + ' ' + tA('pb.ue.t', 'Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach.'); return; } // Frist vorbei: kein „wahrt die Frist“
+      if (datum && fristVorbei(p, datum)) { el.textContent = fristText(datum, p) + ' ' + tA('pb.ue.t', 'Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll.'); return; } // Frist vorbei: kein „wahrt die Frist“
       el.textContent = pbWid() + ' ' + (datum ? fristText(datum, p) + (extra || '') : tA('bp.datum.t', 'Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst.'));
       return;
     }
@@ -758,7 +758,7 @@ Ergebnis: Pflegegrad 2`;
       : r.gruende.length ? '' : tA('bp.wid.keinGrund', 'SoLo hat keinen Grund gefunden. Der Widerspruch hat darum noch keine Begründung.') + ' ';
     el.textContent = vor + (datum ? fristText(datum, p) + (extra || '') : tA('bp.datum.t', 'Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst.'));
   }
-  const pbWid = () => tA('pb.wid.t', 'Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach.');
+  const pbWid = () => tA('pb.wid.t', 'Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach.');
   function macheBescheidWiderspruch(opt) {
     if (erkOffen.bs) { $('bs-frist').textContent = erkWarte(); return; }
     const e = leseBescheid(), fehlt = fehltSGB2(e);
