@@ -67,6 +67,7 @@ SPRACHEN.forEach((l) => {
   check(l + ': keine andere Leistungszahl', !/\b(2\d|3[013-9])\b/.test(b.replace(/\b(5|13|2026)\b/g, '')), b.match(/\b(2\d|3[013-9])\b/));
   check(l + ': 13 Sprachen genannt', b.includes('13 ') && !/\b10 (Sprachen|languages)/.test(alles));
   if (pflegeFehlt.length) check(l + ': Pflege-Hinweis zu Paschtu/Somali', (b.match(new RegExp(PASCHTU[l], 'g')) || []).length >= 2);
+  else check(l + ': kein veralteter Hinweis „Pflege auf Paschtu/Somali noch deutsch“ (Pflege seit 02.12.2026 in allen 13 Sprachen)', (b.match(new RegExp(PASCHTU[l], 'g')) || []).length === 1, (b.match(new RegExp(PASCHTU[l], 'g')) || []).length);
   check(l + ': „etwa 5 Minuten“', /\b5\b/.test(b));
   check(l + ': Quellenzeile vollständig', QUELLEN.every((q) => b.includes(q)));
   check(l + ': letzte Zeile = Quellen + „keine App einer Behörde“', /\n[^\n]*deutsche-rentenversicherung\.de[^\n]*SoLo[^\n]*$/.test(b));

@@ -7,7 +7,7 @@ Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Farsi, Dari,
 - Anrede: Du; Farsi, Dari und Paschtu höflich (wie in der App). Dari mit afghanischen Wörtern (طفل statt کودک, wie PR #225). Somali: „masruuf“ für Unterhalt, „muddo“ für Frist, „racfaan“ für Widerspruch. Rumänisch durchgehend „tu“. Türkisch „muhtemel“ für „wahrscheinlich“. Französisch „recours“ für Widerspruch.
 - Amtsbegriffe in Klammern auf Deutsch, damit man sie auf Briefen wiedererkennt.
 - App Store bietet kein Farsi, Dari, Paschtu und Somali an: diese nur bei Google Play eintragen. Arabisch, Farsi, Dari und Paschtu sind rechts-nach-links: Text unverändert einfügen.
-- Pflege gibt es auf Paschtu und Somali noch nicht (`src/lang/pflege/` ohne ps/so): jede Beschreibung sagt das.
+- Pflege gibt es seit 02.12.2026 (Entscheidung David) auch auf Paschtu und Somali (`src/lang/pflege/ps.json`, `so.json`): der frühere Satz „Pflege auf Paschtu und Somali noch deutsch“ ist aus allen Beschreibungen gestrichen. Somali, Paschtu, Dari: ohne muttersprachliche Prüfung, Prüfung vorgesehen.
 - Zeichen per Skript gezählt; `test/test-store-start.js` prüft Längen, Zahlen, Pflichtzeile und verbotene Aussagen.
 
 ---
@@ -56,7 +56,7 @@ Deadlines & applications
 The deadline overview shows what to do by when, with a reminder if you like. My applications shows the status of each application. A PIN protects your information.
 
 Made for everyone
-German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, Dari, Farsi, Pashto and Somali, plus plain German. Official terms stay in German. The care section is still in German in Pashto and Somali. Translations may contain errors. Large text, light and dark mode. If you like, SoLo reads aloud with your device's voice, if it has a voice for your language.
+German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, Dari, Farsi, Pashto and Somali, plus plain German. Official terms stay in German. Translations may contain errors. Large text, light and dark mode. If you like, SoLo reads aloud with your device's voice, if it has a voice for your language.
 
 Your data stays with you
 No account, no ads, no tracking. SoLo calculates and stores everything offline on your device, encrypted. Letters are also read on the device.
@@ -67,7 +67,7 @@ Important: SoLo gives guidance, not legal advice. The office in charge always de
 
 Sources: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo is not a government app.
 ```
-(3.251 Zeichen)
+(3.193 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -143,7 +143,7 @@ Süreler ve başvurular
 Süre listesi neyin ne zamana kadar yapılacağını gösterir, istersen hatırlatmayla. Başvurularım her başvurunun durumunu gösterir. Bir PIN bilgilerini korur.
 
 Herkes için
-Almanca, İngilizce, Türkçe, Arapça, Rusça, Ukraynaca, Lehçe, Rumence, Fransızca, Darice, Farsça, Peştuca ve Somalice, ayrıca Kolay Almanca. Resmi terimler Almanca kalır. Bakım bölümü Peştuca ve Somalicede henüz Almanca. Çeviriler hata içerebilir. Büyük yazı, açık ve koyu mod. İstersen SoLo, cihazında dilin için bir ses varsa, cihazının sesiyle sesli okur.
+Almanca, İngilizce, Türkçe, Arapça, Rusça, Ukraynaca, Lehçe, Rumence, Fransızca, Darice, Farsça, Peştuca ve Somalice, ayrıca Kolay Almanca. Resmi terimler Almanca kalır. Çeviriler hata içerebilir. Büyük yazı, açık ve koyu mod. İstersen SoLo, cihazında dilin için bir ses varsa, cihazının sesiyle sesli okur.
 
 Verilerin sende kalır
 Hesap yok, reklam yok, takip yok. SoLo her şeyi cihazında çevrimdışı ve şifreli olarak hesaplar ve saklar. Mektuplar da cihazda okunur.
@@ -154,7 +154,7 @@ Hukuki durum 2026. Bazı eyalet yardımlarını (ör. görme engelliler parası,
 
 Kaynaklar: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo bir devlet kurumunun uygulaması değildir.
 ```
-(3.092 Zeichen)
+(3.042 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -230,7 +230,7 @@ SoLo – المساعدات في ألمانيا
 تُظهر قائمة المواعيد ما يجب فعله وحتى متى، مع تذكير إن أردت. ويُظهر قسم طلباتي حالة كل طلب. رمز PIN يحمي بياناتك.
 
 للجميع
-الألمانية والإنجليزية والتركية والعربية والروسية والأوكرانية والبولندية والرومانية والفرنسية والدارية والفارسية والبشتو والصومالية، إضافة إلى الألمانية المبسطة. تبقى المصطلحات الرسمية بالألمانية. قسم الرعاية ما زال بالألمانية في البشتو والصومالية. قد تحتوي الترجمات على أخطاء. خط كبير، ووضع فاتح وداكن. وإن أردت يقرأ SoLo بصوت عالٍ بصوت جهازك، إذا كان فيه صوت للغتك.
+الألمانية والإنجليزية والتركية والعربية والروسية والأوكرانية والبولندية والرومانية والفرنسية والدارية والفارسية والبشتو والصومالية، إضافة إلى الألمانية المبسطة. تبقى المصطلحات الرسمية بالألمانية. قد تحتوي الترجمات على أخطاء. خط كبير، ووضع فاتح وداكن. وإن أردت يقرأ SoLo بصوت عالٍ بصوت جهازك، إذا كان فيه صوت للغتك.
 
 بياناتك تبقى معك
 لا حساب، لا إعلانات، لا تتبع. يحسب SoLo كل شيء ويحفظه دون إنترنت على جهازك، مشفّرًا. وتُقرأ الرسائل أيضًا على الجهاز.
@@ -241,7 +241,7 @@ SoLo – المساعدات في ألمانيا
 
 المصادر: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ليس تطبيقًا لجهة حكومية.
 ```
-(2.760 Zeichen)
+(2.708 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -317,7 +317,7 @@ SoLo пишет неформальные заявления на немецко�
 Обзор сроков показывает, что и до какого числа сделать, по желанию с напоминанием. «Мои заявления» показывает статус каждого заявления. PIN-код защищает твои данные.
 
 Для всех
-Немецкий, английский, турецкий, арабский, русский, украинский, польский, румынский, французский, дари, фарси, пушту и сомали, а также простой немецкий. Официальные термины остаются на немецком. Раздел об уходе на пушту и сомали пока на немецком. В переводах возможны ошибки. Крупный шрифт, светлая и тёмная тема. По желанию SoLo читает вслух голосом твоего устройства, если на нём есть голос для твоего языка.
+Немецкий, английский, турецкий, арабский, русский, украинский, польский, румынский, французский, дари, фарси, пушту и сомали, а также простой немецкий. Официальные термины остаются на немецком. В переводах возможны ошибки. Крупный шрифт, светлая и тёмная тема. По желанию SoLo читает вслух голосом твоего устройства, если на нём есть голос для твоего языка.
 
 Твои данные остаются у тебя
 Без аккаунта, без рекламы, без отслеживания. SoLo считает и хранит всё офлайн на твоём устройстве, в зашифрованном виде. Письма тоже читаются на устройстве.
@@ -328,7 +328,7 @@ SoLo пишет неформальные заявления на немецко�
 
 Источники: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не приложение государственного органа.
 ```
-(3.243 Zeichen)
+(3.191 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -404,7 +404,7 @@ SoLo пише неформальні заяви німецькою. Так дл�
 Огляд строків показує, що й до якого числа зробити, за бажанням з нагадуванням. «Мої заяви» показує стан кожної заяви. PIN-код захищає твої дані.
 
 Для всіх
-Німецька, англійська, турецька, арабська, російська, українська, польська, румунська, французька, дарі, фарсі, пушту й сомалі, а також проста німецька. Офіційні терміни залишаються німецькою. Розділ про догляд пушту й сомалі поки німецькою. У перекладах можливі помилки. Великий шрифт, світла й темна тема. За бажанням SoLo читає вголос голосом твого пристрою, якщо на ньому є голос для твоєї мови.
+Німецька, англійська, турецька, арабська, російська, українська, польська, румунська, французька, дарі, фарсі, пушту й сомалі, а також проста німецька. Офіційні терміни залишаються німецькою. У перекладах можливі помилки. Великий шрифт, світла й темна тема. За бажанням SoLo читає вголос голосом твого пристрою, якщо на ньому є голос для твоєї мови.
 
 Твої дані залишаються в тебе
 Без облікового запису, без реклами, без стеження. SoLo рахує й зберігає все офлайн на твоєму пристрої, у зашифрованому вигляді. Листи теж читаються на пристрої.
@@ -415,7 +415,7 @@ SoLo пише неформальні заяви німецькою. Так дл�
 
 Джерела: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не застосунок державного органу.
 ```
-(3.171 Zeichen)
+(3.122 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -491,7 +491,7 @@ Terminy i wnioski
 Przegląd terminów pokazuje, co trzeba zrobić i do kiedy, na życzenie z przypomnieniem. Moje wnioski pokazują stan każdego wniosku. PIN chroni twoje dane.
 
 Dla wszystkich
-Niemiecki, angielski, turecki, arabski, rosyjski, ukraiński, polski, rumuński, francuski, dari, farsi, paszto i somalijski, a także prosty niemiecki. Terminy urzędowe zostają po niemiecku. Dział opieki w paszto i somalijskim jest jeszcze po niemiecku. Tłumaczenia mogą zawierać błędy. Duża czcionka, tryb jasny i ciemny. Na życzenie SoLo czyta na głos głosem twojego urządzenia, jeśli ma ono głos dla twojego języka.
+Niemiecki, angielski, turecki, arabski, rosyjski, ukraiński, polski, rumuński, francuski, dari, farsi, paszto i somalijski, a także prosty niemiecki. Terminy urzędowe zostają po niemiecku. Tłumaczenia mogą zawierać błędy. Duża czcionka, tryb jasny i ciemny. Na życzenie SoLo czyta na głos głosem twojego urządzenia, jeśli ma ono głos dla twojego języka.
 
 Twoje dane zostają u ciebie
 Bez konta, bez reklam, bez śledzenia. SoLo liczy i zapisuje wszystko offline na twoim urządzeniu, w postaci zaszyfrowanej. Pisma też są odczytywane na urządzeniu.
@@ -502,7 +502,7 @@ Ważne: SoLo daje orientację, nie poradę prawną. O twoim prawie zawsze decydu
 
 Źródła: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nie jest aplikacją urzędu.
 ```
-(3.338 Zeichen)
+(3.275 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -578,7 +578,7 @@ Termene și cereri
 Lista termenelor îți arată ce ai de făcut și până când, cu memento dacă vrei. Cererile mele îți arată stadiul fiecărei cereri. Un PIN îți protejează datele.
 
 Pentru toată lumea
-Germană, engleză, turcă, arabă, rusă, ucraineană, poloneză, română, franceză, dari, farsi, paștună și somaleză, plus germană simplă. Termenii oficiali rămân în germană. Secțiunea despre îngrijire este încă în germană în paștună și somaleză. Traducerile pot conține greșeli. Scris mare, mod luminos și întunecat. Dacă vrei, SoLo îți citește cu voce tare, cu vocea dispozitivului tău, dacă are o voce pentru limba ta.
+Germană, engleză, turcă, arabă, rusă, ucraineană, poloneză, română, franceză, dari, farsi, paștună și somaleză, plus germană simplă. Termenii oficiali rămân în germană. Traducerile pot conține greșeli. Scris mare, mod luminos și întunecat. Dacă vrei, SoLo îți citește cu voce tare, cu vocea dispozitivului tău, dacă are o voce pentru limba ta.
 
 Datele tale rămân la tine
 Fără cont, fără reclame, fără urmărire. SoLo calculează și salvează totul offline pe dispozitivul tău, criptat. Și scrisorile sunt citite pe dispozitiv.
@@ -589,7 +589,7 @@ Important: SoLo îți oferă o orientare, nu consultanță juridică. Despre dre
 
 Surse: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nu este o aplicație a unei autorități.
 ```
-(3.476 Zeichen)
+(3.404 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -665,7 +665,7 @@ Délais et demandes
 La liste des délais montre ce qu’il faut faire et pour quand, avec un rappel si tu le souhaites. Mes demandes montre où en est chaque demande. Un code PIN protège tes données.
 
 Pour tout le monde
-Allemand, anglais, turc, arabe, russe, ukrainien, polonais, roumain, français, dari, farsi, pachto et somali, plus l’allemand simplifié. Les termes officiels restent en allemand. La partie soins est encore en allemand en pachto et en somali. Les traductions peuvent contenir des erreurs. Grande taille de texte, mode clair et sombre. Si tu veux, SoLo lit à voix haute avec la voix de ton appareil, s’il en a une pour ta langue.
+Allemand, anglais, turc, arabe, russe, ukrainien, polonais, roumain, français, dari, farsi, pachto et somali, plus l’allemand simplifié. Les termes officiels restent en allemand. Les traductions peuvent contenir des erreurs. Grande taille de texte, mode clair et sombre. Si tu veux, SoLo lit à voix haute avec la voix de ton appareil, s’il en a une pour ta langue.
 
 Tes données restent chez toi
 Pas de compte, pas de publicité, pas de pistage. SoLo calcule et enregistre tout hors ligne sur ton appareil, de façon chiffrée. Les courriers sont aussi lus sur l’appareil.
@@ -676,7 +676,7 @@ Important : SoLo donne une orientation, pas un conseil juridique. C’est toujou
 
 Sources : gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo n’est pas une application d’une administration.
 ```
-(3.610 Zeichen)
+(3.547 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -754,7 +754,7 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 فهرست مهلت‌ها نشان می‌دهد چه کاری را تا چه زمانی باید انجام دهید، در صورت تمایل با یادآوری. بخش درخواست‌های من وضعیت هر درخواست را نشان می‌دهد. یک PIN از داده‌های شما محافظت می‌کند.
 
 برای همه
-آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، دری، فارسی، پشتو و سومالیایی، به‌علاوه آلمانی ساده. اصطلاحات رسمی به آلمانی می‌مانند. بخش مراقبت در پشتو و سومالیایی هنوز آلمانی است. ترجمه‌ها ممکن است اشتباه داشته باشند. نوشته بزرگ، حالت روشن و تیره. در صورت تمایل SoLo با صدای دستگاه شما بلند می‌خواند، اگر دستگاه برای زبان شما صدا داشته باشد.
+آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، دری، فارسی، پشتو و سومالیایی، به‌علاوه آلمانی ساده. اصطلاحات رسمی به آلمانی می‌مانند. ترجمه‌ها ممکن است اشتباه داشته باشند. نوشته بزرگ، حالت روشن و تیره. در صورت تمایل SoLo با صدای دستگاه شما بلند می‌خواند، اگر دستگاه برای زبان شما صدا داشته باشد.
 
 داده‌های شما نزد خودتان می‌ماند
 بدون حساب، بدون تبلیغ، بدون ردیابی. SoLo همه‌چیز را آفلاین روی دستگاه شما و به‌صورت رمزگذاری‌شده محاسبه و ذخیره می‌کند. نامه‌ها هم روی دستگاه خوانده می‌شوند.
@@ -765,7 +765,7 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(3.086 Zeichen)
+(3.038 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -843,7 +843,7 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 فهرست مهلت‌ها نشان می‌دهد چه کاری را تا چه زمانی باید انجام دهید، در صورت تمایل با یادآوری. بخش درخواست‌های من وضعیت هر درخواست را نشان می‌دهد. یک PIN از داده‌های شما محافظت می‌کند.
 
 برای همه
-آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، دری، فارسی، پشتو و سومالیایی، به‌علاوه آلمانی ساده. اصطلاحات رسمی به آلمانی می‌مانند. بخش مراقبت در پشتو و سومالیایی هنوز آلمانی است. ترجمه‌ها ممکن است اشتباه داشته باشند. نوشته بزرگ، حالت روشن و تیره. در صورت تمایل SoLo با صدای دستگاه شما بلند می‌خواند، اگر دستگاه برای زبان شما صدا داشته باشد.
+آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، دری، فارسی، پشتو و سومالیایی، به‌علاوه آلمانی ساده. اصطلاحات رسمی به آلمانی می‌مانند. ترجمه‌ها ممکن است اشتباه داشته باشند. نوشته بزرگ، حالت روشن و تیره. در صورت تمایل SoLo با صدای دستگاه شما بلند می‌خواند، اگر دستگاه برای زبان شما صدا داشته باشد.
 
 داده‌های شما نزد خودتان می‌ماند
 بدون حساب، بدون تبلیغ، بدون ردیابی. SoLo همه‌چیز را آفلاین روی دستگاه شما و به‌صورت رمزگذاری‌شده محاسبه و ذخیره می‌کند. نامه‌ها هم روی دستگاه خوانده می‌شوند.
@@ -854,7 +854,7 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(3.080 Zeichen)
+(3.032 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -932,7 +932,7 @@ SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. �
 د مودو لیست ښيي چې څه تر کومې نېټې پورې باید وشي، که وغواړئ له یادونې سره. زما غوښتنلیکونه د هر غوښتنلیک حالت ښيي. PIN ستاسو معلومات ساتي.
 
 د ټولو لپاره
-آلماني، انګلیسي، ترکي، عربي، روسي، اوکرایني، پولنډي، رومانیایي، فرانسوي، دري، فارسي، پښتو او سومالي، او ساده آلماني. اداري اصطلاحات آلماني پاتې کېږي. د پاملرنې برخه په پښتو او سومالي کې لا هم آلماني ده. ژباړې ښايي تېروتنې ولري. لوی متن، روښانه او تیاره حالت. که وغواړئ، SoLo ستاسو د وسیلې په غږ لوړ لولي، که وسیله ستاسو د ژبې لپاره غږ ولري.
+آلماني، انګلیسي، ترکي، عربي، روسي، اوکرایني، پولنډي، رومانیایي، فرانسوي، دري، فارسي، پښتو او سومالي، او ساده آلماني. اداري اصطلاحات آلماني پاتې کېږي. ژباړې ښايي تېروتنې ولري. لوی متن، روښانه او تیاره حالت. که وغواړئ، SoLo ستاسو د وسیلې په غږ لوړ لولي، که وسیله ستاسو د ژبې لپاره غږ ولري.
 
 ستاسو معلومات له تاسو سره پاتې کېږي
 نه حساب، نه اعلانونه، نه تعقیب. SoLo هر څه له انټرنېټ پرته ستاسو په وسیله کې په کوډ شوې بڼه حسابوي او ساتي. لیکونه هم په وسیله کې لوستل کېږي.
@@ -943,7 +943,7 @@ SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. �
 
 سرچینې: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo د کومې دولتي ادارې اپلیکیشن نه دی.
 ```
-(2.937 Zeichen)
+(2.884 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -1021,7 +1021,7 @@ Muddooyinka iyo codsiyada
 Liiska muddooyinka wuxuu muujiyaa waxa la samaynayo iyo ilaa goorta, haddii aad rabto xasuusin. Codsiyadayda wuxuu muujiyaa xaaladda codsi kasta. PIN ayaa ilaaliya xogtaada.
 
 Qof walba
-Jarmal, Ingiriis, Turki, Carabi, Ruush, Yukreeni, Boolish, Romaaniyaan, Faransiis, Dari, Faarsi, Bashtuu iyo Soomaali, iyo Jarmal fudud. Ereyada rasmiga ah waxay ku harayaan Jarmal. Qaybta daryeelka weli waa Jarmal marka la doorto Bashtuu ama Soomaali. Turjumaaduhu khaladaad ayay yeelan karaan. Qoraal weyn, hab iftiin iyo mugdi. Haddii aad rabto, SoLo wuxuu kor ugu akhriyaa codka qalabkaaga, haddii uu leeyahay cod luqaddaada ah.
+Jarmal, Ingiriis, Turki, Carabi, Ruush, Yukreeni, Boolish, Romaaniyaan, Faransiis, Dari, Faarsi, Bashtuu iyo Soomaali, iyo Jarmal fudud. Ereyada rasmiga ah waxay ku harayaan Jarmal. Turjumaaduhu khaladaad ayay yeelan karaan. Qoraal weyn, hab iftiin iyo mugdi. Haddii aad rabto, SoLo wuxuu kor ugu akhriyaa codka qalabkaaga, haddii uu leeyahay cod luqaddaada ah.
 
 Xogtaadu adiga ayay kula jirtaa
 Akoon ma jiro, xayeysiis ma jiro, la socod ma jiro. SoLo wax walba wuxuu ku xisaabiyaa kuna kaydiyaa offline qalabkaaga, isagoo sir ah (encrypted). Waraaqaha sidoo kale qalabka ayaa lagu akhriyaa.
@@ -1032,7 +1032,7 @@ Muhiim: SoLo waa hage, ma aha talo sharci. Xafiiska mas'uulka ah ayaa had iyo je
 
 Ilaha: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ma aha app hay'ad dowladeed.
 ```
-(3.610 Zeichen)
+(3.539 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 

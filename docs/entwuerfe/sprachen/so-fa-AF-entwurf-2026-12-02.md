@@ -1,7 +1,8 @@
 # Somali und Dari: Entwurf zur Prüfung durch Muttersprachler (Stand 02.12.2026)
 
-Beide Sprachen sind in der **Start-Version ausgeblendet** (`UMFAENGE.start.sprachenAus` in `scripts/build.js`, siehe `docs/UMFANG-START.md`),
-bis Muttersprachler geprüft haben. Die volle Fassung und SoLo Pflege & Rente zeigen sie weiter. Die Änderungen unten hat Claude nach der
+**Neue Entscheidung David (02.12.2026, ausdrücklich als Ausnahme):** Somali, Paschtu und Dari sind **komplett in der Start-Version** –
+ohne muttersprachliche Prüfung, Prüfung vorgesehen (siehe `docs/UMFANG-START.md`). Die App zeigt bei diesen drei Sprachen den Hinweis
+„Diese Übersetzung wurde noch nicht von Muttersprachlern geprüft. Im Zweifel gilt die deutsche Fassung.“ Die Änderungen unten hat Claude nach der
 Sprachprüfung vom 02.12.2026 (`05-sprachen`) gemacht – **ohne Muttersprachler**. Bitte jeden Punkt bestätigen oder korrigieren.
 
 ## Somali (`so`)
@@ -29,11 +30,37 @@ Suchwörter (`src/lang/suche/woerter/so.json`) bleiben mit „nafaqo“ und „d
 | Arbeitslosengeld | بیمه بیکاری | پول بیکاری (wie 7× schon) – nur wo das Geld gemeint ist (`pf.lohn.t`, `pf.netto.hint`, `sl.u.1`, `ra.so.3*`) | 6 | „بیمه بیکاری“ bleibt, wo die Versicherung gemeint ist (`t.alg1.minijob`, `t.alg1.selbst`, `sen.ang.alv*`) |
 | Kindergeld / Kinderzuschlag | gemischt (فرزند / طفل / پول کودک) | einheitlich کمک‌هزینه طفل (Kindergeld), مکمل طفل (Kinderzuschlag) | 14 + Store | – |
 
-**Offen (nur mit Dari-Prüfer festlegen):** ein Wort für „Bescheid“ (`eb.hinweis` „فیصله“ ↔ `foot.1` „تصمیم رسمی“). Etwa die Hälfte der Dari-Texte
-ist wortgleich mit Farsi – bitte stichprobenartig prüfen, ob sie für Leser aus Afghanistan natürlich klingen.
+**Festgelegt (02.12.2026, Entwurf):**
 
-## Paschtu (`ps`, ebenfalls ausgeblendet)
+| Begriff | vorher | jetzt | Wo | Bitte prüfen |
+|---|---|---|---|---|
+| Bescheid (vom Amt) | gemischt: „فیصله“, „فیصله‌نامه“, „حکم“, „تصمیم‌نامه“, „تصمیم رسمی“ | einheitlich **„تصمیم رسمی (Bescheid)“** (wie schon in ca. 35 Texten, z. B. `foot.1`, `u.bescheide`); Rentenbescheid „تصمیم رسمی تقاعد (Rentenbescheid)“ | 13 Texte geändert: `eb.hinweis`, `ek.brutto.hint.rente`, `egArt.hint`, `briefe.familienkasse.t`, `ek.renteGeschaetzt`, `t.pausch.hilflos`, `sp.essen.4`, `sf.h.egArt`, `sf.h.brutto`, `sf.brauchst.1`, `bp.sa.zwischen`, `s.hlu.u1`, `t.rundfunk.hlu`; nach dem Merge von #226/#229 zusätzlich `el.art.kg`, `el.art.pflege`, `bp.mf.leer`, `bp.mf.t`, `bp.ua.sa.aufhebung`, `bp.ua.wg.aufhebung`, `sf.tipp.brutto.rente`, `sf.tipp.brutto.selbst`, `hilfe.faq.falsch.a` | Ist „تصمیم رسمی“ verständlich, oder ist „فیصله“ in Afghanistan üblicher? Dann überall „فیصله“ |
+| Bescheid vom Gericht (Mahnbescheid, Vollstreckungsbescheid), Urteil | „حکم“ | bleibt **„حکم“** („حکم پرداخت“, „حکم اجرا“); Beschluss des Gerichts „فیصله محکمه“ | `bp.mb.*`, `sl.*`, `fri.art.mb*`, `cb.uzTitel` | – |
+| Gericht | „دادگاه“ (Iran) und „محکمه“ gemischt | einheitlich **„محکمه“** | 35 Stellen (u. a. `schulden`, `fristen`, `antraege`, `schritte`) | – |
+| Lohnabrechnung | „فیش حقوقی“ (Iran) | **„ورقهٔ معاش“** (wie schon `sf.h.brutto`) | 7 Stellen | – |
+| Kinder (erwachsene, Unterhalt im Heim) | „فرزند“ | „اولاد“ (`pfl.pi.heim.2`) | 1 | – |
+
+Pflege (`src/lang/pflege/fa-AF.json`, 421 Texte): vollständig, Dari-Formen (داکتر, شفاخانه, زینه, کتاره, چوکی, پتلون, بوت, لیلیه, تقاعد), höfliche Anrede;
+gegen Iran-Persisch geprüft (keine مستمری, کودک, خودرو, مشاوره, بیمارستان). Etwa ein Drittel der Pflege-Texte (268 von 417) und etwa die Hälfte der übrigen
+Dari-Texte sind wortgleich mit Farsi – bitte stichprobenartig prüfen, ob sie für Leser aus Afghanistan natürlich klingen. Weitere Kandidaten
+(nicht geändert, Prüfer entscheiden): „درآمد“ (49×) neben „عاید“ (192×), „صورت‌حساب“ (Rechnung/Kontoauszug).
+
+## Paschtu (`ps`)
 
 - `home.brief`: „ما یو لیک ترلاسه کړی“ → „ما یو لیک ترلاسه کړی دی“ (Hilfsverb ergänzt).
 - Store-Kurzbeschreibung: „د ادارو لیکونه پوه شئ“ → „د ادارو په لیکونو پوه شئ“ (پوهېدل braucht „په“).
-- Weiter offen: 417 Pflege-Texte fehlen (Bereich Pflege auf Deutsch) – vor dem Freischalten übersetzen und prüfen lassen.
+
+## Pflege in Somali und Paschtu (02.12.2026, neu in der App)
+
+Grundlage: Entwürfe `docs/entwuerfe/sprachen/pflege-wartet/so.json` und `ps.json` (404 Texte, übersetzt und unabhängig geprüft am 21.11.2026),
+dazu 17 neue Texte (Pflege im Heim `pfl.pu.heim.*`, `pfl.pi.heim.*`, `pfl.pi.z.heim*`; „beide Arme und beide Beine“ `pfl.ui.bk.*`; Sonderregel Pflegegrad 5 `pfl.ui.erg.besonders*`; Dauer `pfl.ui.dauer`). Jetzt in
+`src/lang/pflege/so.json` und `ps.json` (nur SoLo; SoLo Pflege & Rente zeigt Pflege auf so/ps weiter Deutsch). Alle 421 Texte von Claude per
+Rückübersetzung ins Deutsche geprüft (Beträge, Fristen, Verneinungen, „wahrscheinlich/möglich“); Zahlen und Platzhalter automatisch gegen Deutsch geprüft.
+
+| Sprache | Anrede | Begriffe | Korrekturen bei der Rückübersetzung |
+|---|---|---|---|
+| Somali | seriöses Du (`aad`) | Pflegegrad = „heerka daryeelka (Pflegegrad)“, Pflegekasse = „sanduuqa caymiska daryeelka (Pflegekasse)“, Pflegeheim = „xarunta daryeelka (Pflegeheim)“ (wie `t.hzp.heim`), brutto „oo aan la jarin“; kein „nafaqo“/„diidmo“/„waqti“ für Unterhalt/Widerspruch/Frist (kommen in Pflege nicht vor) | `pfl.ui.sogehts.3` „suurtagal“ (möglich) → „u badan tahay“ (wahrscheinlich); `pfl.text.2.6.1` Befehlsform → Nomen; `pfl.pu.geld.m0`, `pfl.pi.geld.1` Satz ohne Verb ergänzt; `pfl.pu.entl.pg1` „damit“ ergänzt; „Xisaabta“ → „Akoonka bangiga“ (einheitlich Konto) |
+| Paschtu | höflich (تاسو/ستاسو, وکړئ) | Pflegegrad = „د پاملرنې درجه (Pflegegrad)“, Pflegekasse = „د پاملرنې بیمې صندوق (Pflegekasse)“, Pflegeheim = „د پاملرنې کور (Pflegeheim)“ (wie `t.hzp.heim`), Eigenanteil = „شخصي ونډه (Eigenanteil)“ | `pfl.pu.notruf.x` „können“ fehlte („باید وکولی شي“); `pfl.ui.erg.niedriger`, `pfl.pu.rente.m0` „ازموینه“ (Examen) → „کتنه/ګوري“ |
+
+Bitte prüfen: Somali „curyaannimo sare oo laf-dhabarta ah“ (hohe Querschnittslähmung) und „miyir-beel joogto ah“ (Wachkoma); Paschtu „د ملا د تیر په لوړه برخه کې فلج“
+und „دوامداره بې‌هوښي“; Somali „tuubo“ für Sonde; Paschtu „د نشتوالي پاملرنه“ für Verhinderungspflege.

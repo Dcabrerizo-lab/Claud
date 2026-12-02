@@ -18,7 +18,7 @@ Entscheidung David 02.12.2026: Somali, Paschtu und Dari kommen doch in die Start
 | Pflichtangaben | „keine Rechtsberatung“; letzte Zeile: Quellen und „SoLo ist keine App einer Behörde“ (Google Play, answer/9514050, siehe `docs/STORE.md`). |
 | Zeit | „in etwa 5 Minuten“ (Vorgabe 02.12.2026; die App-Startseite sagt „etwa 3 Minuten“ für den Kurz-Check) |
 | Grundsicherungsgeld | So heißt die Leistung seit 2026 im Text. „Bürgergeld“ nur als Suchwort (Apple-Untertitel) und im Text als „(früher Bürgergeld)“. |
-| Sprachen | 13 Sprachen + Einfache Sprache. Pflege auf Paschtu und Somali noch deutsch: jede Beschreibung sagt das (Test). Wird eine Sprache ausgeblendet, Zahl und Liste in allen Fassungen anpassen. |
+| Sprachen | 13 Sprachen + Einfache Sprache. Pflege in allen 13 Sprachen (seit 02.12.2026 auch Paschtu und Somali; Somali, Paschtu, Dari ohne muttersprachliche Prüfung, Prüfung vorgesehen). Wird eine Sprache ausgeblendet, Zahl und Liste in allen Fassungen anpassen. |
 | Längen | Google Play: App-Name 30, Kurzbeschreibung 80, Beschreibung 4.000, Neuigkeiten 500. Apple: Untertitel 30, Schlüsselwörter 100, Werbetext 170. Zeichen per Skript gezählt (Unicode-Zeichen, Zeilenumbrüche mitgezählt). `test/test-store-start.js` prüft Längen, Zahlen und verbotene Aussagen. |
 | Freischaltung später | Wird ein Bereich per Update freigeschaltet, den passenden Absatz aus `docs/STORE.md` wieder aufnehmen. |
 
@@ -78,7 +78,7 @@ Fristen & Anträge
 Die Fristen-Übersicht zeigt, was bis wann zu tun ist, auf Wunsch mit Erinnerung. Meine Anträge zeigt den Stand je Antrag. Eine PIN schützt deine Angaben.
 
 Für alle gemacht
-Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch. Der Bereich Pflege ist auf Paschtu und Somali noch deutsch. Große Schrift, heller und dunkler Modus. Auf Wunsch liest SoLo vor, mit der Stimme deines Geräts, wenn es eine für deine Sprache hat.
+Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch. Große Schrift, heller und dunkler Modus. Auf Wunsch liest SoLo vor, mit der Stimme deines Geräts, wenn es eine für deine Sprache hat.
 
 Deine Daten bleiben bei dir
 Kein Konto, keine Werbung, kein Tracking. SoLo rechnet und speichert offline auf deinem Gerät, verschlüsselt. Auch Briefe werden auf dem Gerät gelesen.
@@ -89,7 +89,7 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.280 Zeichen)
+(3.220 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
