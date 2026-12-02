@@ -1577,6 +1577,7 @@
   #paNurDe { margin-inline-end: 0; }
   .app:not([data-ansicht="start"]) #inhalt .notices > :first-child:not([hidden]), .app:not([data-ansicht="start"]) #firstNotice { margin-inline-end: var(--wz, 156px); } /* nicht zusätzlich der Absatz im Erststart-Hinweis (sonst doppelter Rand, Text in einer Spalte von 1 Zeichen) */
   .pa-zur { white-space: nowrap; flex: none; }
+  .app:not([data-ansicht="start"]) #inhalt > #sprachFehler { margin-inline-end: var(--wz, 156px); } /* Hinweis „Sprache in dieser Version nicht da“ (Start-Version) nicht unter den Werkzeug-Knöpfen */
   #inhalt .pa-zeile { flex-wrap: wrap; row-gap: 0; } /* große Schrift: Fortschritt („Teil 1 von 7“) rutscht unter „Zurück“ statt in eine schmale Spalte */
   .app.pm .werkzeuge, .app.pm .hilfe-knopf { display: none !important; }
   /* --- Hilfe an fester Stelle (WCAG 3.2.6): gleicher Knopf oben rechts auf jeder Seite --- */

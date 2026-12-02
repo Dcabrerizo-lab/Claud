@@ -41,6 +41,9 @@
   // die Vorgänge-Liste zusätzlich im Beratungsmodus und bei mehr als einem Vorgang (sonst kein Wechseln und kein Löschen einzelner Vorgänge).
   var ORDNER_TEILE = /*ORDNER-TEILE*/ null;
   function ordnerTeil(x) { return !ORDNER_TEILE || ORDNER_TEILE.indexOf(x) >= 0; }
+  // Sprachen, die diese Fassung nicht anbietet (scripts/build.js UMFAENGE.sprachenAus; Start: Somali, Paschtu, Dari bis zur Prüfung durch
+  // Muttersprachler, Entscheidung 02.12.2026). Ihre Texte sind nicht im Paket; gespeicherte Wahl → Deutsch mit Hinweis (detect, spracheAusZeigen).
+  var SPRACHEN_AUS = /*SPRACHEN-AUS*/ [];
   function vgSicht(liste) { return ordnerTeil('vorgaenge') || beratung || liste.length > 1; }
   /*VAR-PFLEGE-ANFANG oben*/
   // Leistungen der Pflege-Variante (ids aus test/karten.js): Pflege, häufige Hilfen im Alter und bei dauerhafter Erwerbsminderung.
@@ -86,7 +89,7 @@
     ['kk', 'sux.briefe.kk', 'sux.briefe.kk.t', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12h6"/>']
   ];
   /*VAR-PFLEGE-ENDE oben*/
-  var LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
+  var LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'].filter(function (c) { return SPRACHEN_AUS.indexOf(c) < 0; });
   var MARK = { ja: '✓', vielleicht: '~', nein: '✕', na: '•' };
 
   var state = null; // wird unten mit blankState() belegt (leerer Fragebogen beim ersten Start)
@@ -213,8 +216,15 @@
     return { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, ek1Art: '', ek1Brutto: '', ek1Netto: '', ek2Art: '', ek2Brutto: '', ek2Netto: '', brutto: '', brutto2: '', netto: '', unterhalt: '', waisen: '', uvgPartner: '', uvgWechsel: false, kindEink: '', ek1bArt: '', ek1bBetrag: '', ek2bArt: '', ek2bBetrag: '', zusatzRente: '', baby: '', egVor: '', egKinder: '', egNach: '', egArt1: '', egArt2: '', aufenthalt: '', miete: '', heizkosten: '', mietstufe: '', plz: '', plzPick: '', plzOrt: '', bundesland: '', vermoegen: '', gebJahr: '', arbeitSit: '', algMonate: '', krankWochen: '', lohnVorher: '', ausbildung: '', pflegegrad: '', bhPerson: '', gdb: '', blind: '', emStd: '', uzBetrag: '', uzAn: '', uzTitel: false, wohnart: '', hhAndere: '', autoWert: '', autoBraucht: false, euArbeit: '', euJahre: '', bezug: {} };
   }
 
+  // Umfang: gespeicherte Sprache, die diese Fassung nicht anbietet → Deutsch und einmal ein Hinweis (danach ist Deutsch gespeichert)
+  var spracheAus = null;
+  var SPRACHE_AUS_NAME = { so: 'Soomaali (Somali)', ps: 'پښتو (Paschtu)', 'fa-AF': 'دری (Dari)' };
   function detect() {
-    try { var s = localStorage.getItem('lotse-lang'); if (s && I18N[s]) return s; } catch (e) {}
+    try {
+      var s = localStorage.getItem('lotse-lang');
+      if (s && SPRACHEN_AUS.indexOf(s) >= 0) { spracheAus = s; localStorage.setItem('lotse-lang', 'de'); Store.set('lotse.lang', 'de'); return 'de'; }
+      if (s && I18N[s]) return s;
+    } catch (e) {}
     var l = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'de'];
     for (var i = 0; i < l.length; i++) {
       var voll = String(l[i]).toLowerCase(), exakt = LANGS.filter(function (x) { return x.toLowerCase() === voll; })[0];
@@ -3290,6 +3300,13 @@
   lang = detect();
   if (!spracheBereit(lang, true)) lang = 'de'; // Startsprache noch nicht geladen: erst Deutsch, dann die Sprache
   applyLang();
+  (function spracheAusZeigen() { // Hinweis zur nicht angebotenen Sprache (wie src/sprachladen.js hinweis: verschwindet beim nächsten Sprachwechsel)
+    if (!spracheAus) return;
+    var p = document.createElement('p');
+    p.id = 'sprachFehler'; p.className = 'notice info'; p.setAttribute('role', 'status'); p.setAttribute('data-sprache-aus', spracheAus);
+    p.textContent = (SPRACHE_AUS_NAME[spracheAus] || spracheAus) + ': Diese Sprache gibt es in dieser Version noch nicht. Die Übersetzung wird noch von Muttersprachlern geprüft. Die App zeigt Deutsch. Du kannst in den Einstellungen eine andere Sprache wählen. (This language is not available in this version yet – showing German.)';
+    var w = $('inhalt') || $('app') || document.body; w.insertBefore(p, w.firstChild); // über allen Ansichten, bis die Sprache gewechselt wird
+  })();
   initClaude();
 
   // Schaltet nur den Modus „Eine Frage pro Bildschirm“; er gilt im Bereich Leistungen (kein automatischer Sprung dorthin)
