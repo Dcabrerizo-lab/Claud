@@ -1,4 +1,14 @@
 {
   "l.einsKurz": "Alle Angaben, Fristen und Haken – nur von diesem Vorgang. Andere Vorgänge bleiben.",
-  "clear.teil.mehr": "Pflege-Einschätzung und Haken in den Checklisten"
+  "clear.teil.mehr": "Pflege-Einschätzung und Haken in den Checklisten",
+  "nav.ordner": "Fristen & Anträge",
+  "el.ks.frist.ok": "Frist gespeichert. Du findest sie unter „Fristen & Anträge“.",
+  "el.ks.frist.da": "Diese Frist ist schon gemerkt. Du findest sie unter „Fristen & Anträge“.",
+  "fri.merken.t": "Die Frist kommt zu „Fristen & Anträge“.",
+  "fri.gemerkt": "Unter „Fristen & Anträge“ gemerkt: {titel}, bis {datum}.",
+  "fri.schonDa": "Diese Frist steht schon unter „Fristen & Anträge“.",
+  "fri.push.mehr": "Mehr in SoLo unter „Fristen & Anträge“.",
+  "kw.intro": "Dein Klient öffnet den Inhalt in seiner SoLo-App unter „Fristen & Anträge“. Dort wird er als neuer Vorgang gespeichert.",
+  "kw.qr.hilfe": "Dein Klient: SoLo öffnen → „Fristen & Anträge“ → „Von der Beratung bekommen“ → „QR-Code scannen“.",
+  "kw.imp.neu": "Wird als neuer Vorgang unter „Fristen & Anträge“ gespeichert. Nichts wird überschrieben."
 }

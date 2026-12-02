@@ -1,4 +1,14 @@
 {
   "l.einsKurz": "Toate datele, termenele și bifele – doar ale acestui dosar. Celelalte dosare rămân.",
-  "clear.teil.mehr": "evaluarea îngrijirii și bifele din liste"
+  "clear.teil.mehr": "evaluarea îngrijirii și bifele din liste",
+  "nav.ordner": "Termene și cereri",
+  "el.ks.frist.ok": "Termen salvat. Îl găsești în „Termene și cereri”.",
+  "el.ks.frist.da": "Acest termen este deja salvat. Îl găsești în „Termene și cereri”.",
+  "fri.merken.t": "Termenul ajunge în „Termene și cereri”.",
+  "fri.gemerkt": "Reținut în „Termene și cereri”: {titel}, până la {datum}.",
+  "fri.schonDa": "Acest termen este deja în „Termene și cereri”.",
+  "fri.push.mehr": "Mai multe în SoLo la „Termene și cereri”.",
+  "kw.intro": "Clientul tău deschide conținutul în aplicația SoLo, la „Termene și cereri”. Acolo se salvează ca dosar nou.",
+  "kw.qr.hilfe": "Clientul tău: deschide SoLo → „Termene și cereri” → „Primit de la consiliere” → „Scanează codul QR”.",
+  "kw.imp.neu": "Se salvează ca dosar nou în „Termene și cereri”. Nimic nu se suprascrie."
 }

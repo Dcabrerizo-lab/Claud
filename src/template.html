@@ -1267,6 +1267,14 @@
   .start-raster > .sk:last-child:nth-child(even) { grid-column: 1 / -1; min-height: 0; }
   /* Tablet: bei 640 px passen 3 Spalten, dann stünde „Ich ziehe aus“ allein und schmal in der zweiten Reihe -> 2 Spalten wie am Handy (2 × 2) */
   @media (min-width: 768px) { .start-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* Start-Version (UMFANG=start, Auftrag David 02.12.2026): „Ich habe einen Brief bekommen“ volle Breite direkt unter dem Check, so prominent wie
+     eine Hauptkachel; „Pflege“ darunter als schmale Zeile. Reihenfolge setzt src/app.js (VAR_START). */
+  .umfang-start .start-raster > .sk { grid-column: 1 / -1; }
+  .umfang-start .start-raster > #goBriefe { min-height: 132px; padding: 20px 22px; border-radius: 28px; }
+  .umfang-start .start-raster > #goBriefe .sk-txt b { font-size: 1.375rem; }
+  .umfang-start .start-raster > #goPflege { min-height: 0; flex-direction: row; align-items: center; }
+  html.umfang-start.schrift-gross .app .start-raster > #goBriefe { min-height: 0; padding: var(--sp-4); }
+  html.umfang-start.schrift-gross .app .start-raster > #goBriefe .sk-txt b { font-size: 1.25rem; }
   .sk-briefe { --c: var(--c-briefe); } .sk-geld { --c: var(--c-sparen); } .sk-pflege { --c: var(--c-pflege); } .sk-ausziehen { --c: var(--c-ausziehen); }
   .sk-sym { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--on-c) 20%, transparent); color: var(--on-c); }
   .sk-sym svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -1331,6 +1339,7 @@
   .app[data-ansicht="sparen"] .weg-sym { background: var(--c-sparen); color: var(--on-c); }
   /* ===== Symbolfarben in Mein Ordner und im Energie-Check (die Regel „keine Farbe doppelt“ prüft tools/kontrast-pruefen.js nur noch für die Startseite) ===== */
   .app[data-ansicht="ordner"] #or-fristen .zeile-sym { background: var(--c-briefe); } /* gruppe ordner */
+  .app[data-ansicht="ordner"] #or-fristliste .zeile-sym { background: var(--c-briefe); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-ergebnis .zeile-sym { background: var(--c-leistungen); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-mappe .zeile-sym { background: var(--c-formular); } /* gruppe ordner */
   .app[data-ansicht="ordner"] #or-antraege .zeile-sym { background: var(--c-formular); } /* gruppe ordner */
@@ -1602,6 +1611,8 @@
   html.schrift-gross .appnav { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* lange Namen (uk „Налаштування“) verbreitern die Spalte nicht */
   html.schrift-gross .appnav button { min-width: 0; min-height: 52px; padding: 2px; font-size: min(0.78rem, 16px); }
   html.schrift-gross .appnav button > span { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; hyphens: none; -webkit-hyphens: none; }
+  /* Start-Version: „Fristen & Anträge“ im Reiter darf zweizeilig umbrechen statt abgeschnitten zu werden */
+  html.umfang-start.schrift-gross .appnav button[data-ansicht="ordner"] > span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
   html.schrift-gross .appnav svg { width: 22px; height: 22px; }
   /* Ergebnis-Leiste: eine Zeile, einklappbar */
   .jump-zu { display: none; }

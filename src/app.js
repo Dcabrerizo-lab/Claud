@@ -22,6 +22,13 @@
   };
   function bereichTeil(art, x) { return BEREICHE_AUS.some(function (b) { var v = BEREICH_TEILE[b] && BEREICH_TEILE[b][art]; return !!v && (v instanceof RegExp ? v.test(x) : v.indexOf(x) >= 0); }); }
   function ansichtAus(a) { return bereichTeil('ansichten', a); }
+  // Teile von „Mein Ordner“, die diese Fassung zeigt (scripts/build.js UMFAENGE.ordner; null = alle). Start: nur Fristen und „Meine Anträge“.
+  // Ausgeblendet wird nur die Anzeige (Zeilen, Suchziele, Unterseiten); Daten, Weitergabe, Kopie und Löschen arbeiten wie bisher.
+  // Immer sichtbar (technisch nötig): „Von der Beratung bekommen“ und das Blatt von der Beratung (Weitergabe), Link zu PIN-Sperre/Löschen;
+  // die Vorgänge-Liste zusätzlich im Beratungsmodus und bei mehr als einem Vorgang (sonst kein Wechseln und kein Löschen einzelner Vorgänge).
+  var ORDNER_TEILE = /*ORDNER-TEILE*/ null;
+  function ordnerTeil(x) { return !ORDNER_TEILE || ORDNER_TEILE.indexOf(x) >= 0; }
+  function vgSicht(liste) { return ordnerTeil('vorgaenge') || beratung || liste.length > 1; }
   /*VAR-PFLEGE-ANFANG oben*/
   // Leistungen der Pflege-Variante (ids aus test/karten.js): Pflege, häufige Hilfen im Alter und bei dauerhafter Erwerbsminderung.
   // Gerechnet wird mit denselben Regeln (src/rules.js); die Variante filtert nur die Anzeige (varFilter).
@@ -832,6 +839,7 @@
     if (!$('mappe').hidden) buildMappe();
     if (!$('ergBlatt').hidden) ebBauen();
     if (window.Klient) Klient.sichtbar(); // aus: Knopf weg, offenes Blatt zu
+    if (ORDNER_TEILE && !ordnerTeil('vorgaenge') && tresor && tresor.bereit && tresor.bereit()) vgRender(); // Start: Vorgänge-Liste im Beratungsmodus zeigen
     if (aktAnsicht === 'pfaendung') pfRender(false);
     if (aktAnsicht === 'sparen') spRender(false);
     if (aktAnsicht === 'ausziehen' && window.Ausziehen) Ausziehen.zeigen(); // „Ich ziehe aus“: Paragrafen nur im Beratungsmodus
@@ -4228,7 +4236,7 @@
     var bereit = tresor.bereit(), liste = tresor.liste(), a = tresor.aktiv();
     var g = $('setHaushalte'), alt = document.activeElement && document.activeElement.id, msgAlt = $('vgMsg') ? $('vgMsg').textContent : '';
     var gs = $('setSicher'); gs.innerHTML = ''; // Sicherheit und Daten (Einstellungen): automatisch löschen, PIN, alle löschen
-    g.innerHTML = ''; g.hidden = !bereit; if ($('vgSicherP')) $('vgSicherP').hidden = !bereit;
+    g.innerHTML = ''; g.hidden = !bereit || !vgSicht(liste); if ($('vgSicherP')) $('vgSicherP').hidden = !bereit;
     if (aktAnsicht === 'ordner') ordnerRender();
     if (!bereit) return;
     var mehrere = liste.length > 1;
@@ -4535,6 +4543,7 @@
   var usAktiv = { einst: '', ordner: '' }, usVon = null;
   function usOffen(a) { return !!usAktiv[a]; }
   function usZeigen(a, seite, fokus) {
+    if (a === 'ordner' && seite && !ordnerTeil(seite)) seite = ''; // Umfang: ausgeblendete Unterseite (alte Adresse, Suche) → Übersicht
     var war = usAktiv[a]; usAktiv[a] = seite || '';
     var liste = a === 'einst' ? $('einstListe') : $('ordnerHaupt');
     liste.hidden = !!seite;
@@ -4573,10 +4582,10 @@
     };
     // „Als Nächstes“ ganz oben: die nächste offene Frist (src/fristen.js) als auffällige weiße Karte; Tippen öffnet die Fristen-Unterseite.
     // Ohne offene Frist kein Kasten. Bei mehreren Vorgängen steht dabei, zu welchem Vorgang die Frist gehört.
-    var fo = null; if (window.FristenOrdner) { try { fo = FristenOrdner.stand(); } catch (e) {} FristenOrdner.render(); }
+    var fo = null; if (window.FristenOrdner) { try { fo = ordnerTeil('fristen') ? FristenOrdner.stand() : null; } catch (e) {} FristenOrdner.render(); }
     if (window.Antraege) Antraege.render();
     // Ohne offene Frist: nächster Schritt eines Antrags (src/antraege.js: lange keine Antwort, sonst noch abschicken), Tippen öffnet „Meine Anträge“
-    var an = null; if (!fo && window.Antraege) { try { an = Antraege.naechstes(); } catch (e) {} }
+    var an = null; if (!fo && window.Antraege && ordnerTeil('antraege')) { try { an = Antraege.naechstes(); } catch (e) {} }
     var nx = $('ordnerNaechst'); nx.innerHTML = ''; nx.hidden = !fo && !an;
     var vgListe = tresor && tresor.bereit() ? tresor.liste() : [], vgMehr = vgListe.length > 1, vgAkt = vgMehr ? tresor.aktiv() : null;
     if (fo) {
@@ -4601,48 +4610,55 @@
       nx.appendChild(ab);
     }
     var erg = started && edited && lastOut ? lastOut.results : null;
-    if (erg) {
+    if (ORDNER_TEILE) { // Umfang mit fester Auswahl (Start): Fristen und „Meine Anträge“ immer als Zeilen, auch ohne Inhalt (führen zur Unterseite)
+      if (window.FristenOrdner && ordnerTeil('fristen')) zeile('fristliste', t('fri.h'), fo ? t('or.alleFristen', { n: fo.n }) : t('fri.karte.keine'), '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', function () { usZeigen('ordner', 'fristen', true); });
+      if (window.Antraege && ordnerTeil('antraege')) {
+        var ast0 = null; try { ast0 = Antraege.stand(); } catch (e) {}
+        zeile('antraege', t('ant.ordner'), ast0 ? ast0.text : t('ant.leer'), '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 14l3 3 5-6"/>', function () { usZeigen('ordner', 'antraege', true); });
+      }
+    }
+    if (erg && (!ORDNER_TEILE || ordnerTeil('ergebnis'))) {
       var n = { ja: 0, vielleicht: 0 }; erg.forEach(function (r) { if (r.level in n) n[r.level]++; });
       var st = [n.ja ? t('c.ja', { n: n.ja }) : '', n.vielleicht ? t('c.vielleicht', { n: n.vielleicht }) : ''].filter(Boolean).join(' · ') || t('c.none');
-      zeile('ergebnis', t('ordner.ergebnis'), st, '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>', function () { oeffneVon('leistungen', false); var e = $('ergebnis'); if (e) { e.scrollIntoView({ block: 'start' }); e.focus({ preventScroll: true }); } });
+      if (ordnerTeil('ergebnis')) zeile('ergebnis', t('ordner.ergebnis'), st, '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>', function () { oeffneVon('leistungen', false); var e = $('ergebnis'); if (e) { e.scrollIntoView({ block: 'start' }); e.focus({ preventScroll: true }); } });
       var gew = erg.filter(function (r) { return picked[r.id]; }).length;
       var ast = null; if (window.Antraege) { try { ast = Antraege.stand(); } catch (e) {} }
       if (ast) zeile('antraege', t('ant.ordner'), ast.text, '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 14l3 3 5-6"/>', function () { usZeigen('ordner', 'antraege', true); });
       else if (gew && !window.Antraege) zeile('mappe', t('ordner.mappe'), t('ordner.mappe.n', { n: gew }), '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13h6"/>', function () { oeffneVon('leistungen', false); $('mappeMake').click(); var hm = $('h-mappe'); if (hm) { hm.setAttribute('tabindex', '-1'); hm.focus({ preventScroll: true }); } });
     }
-    if (window.Haushalt && Haushalt.rest && !ansichtAus('haushalt')) {
+    if (window.Haushalt && Haushalt.rest && !ansichtAus('haushalt') && ordnerTeil('haushalt')) {
       var hr = null; try { hr = Haushalt.rest(); } catch (e) {}
       if (hr && !hr.leer && hr.ausgefuellt !== false) zeile('haushalt', t('hb.h'), hr.rest >= 0 ? t('hb.rest', { b: { eur: hr.restEuro } }) : t('hb.fehlt', { b: { eur: -hr.restEuro } }), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M15 15h2"/>', function () { oeffneVon('haushalt', true); });
     }
     // Schulden-Liste: nur die Zahl der offenen Einträge (keine Summe) und die nächste Frist, solange es die Fristen in „Mein Ordner“ (src/fristen.js, FristenOrdner) nicht gibt
-    if (window.Schulden && Schulden.kurz && !ansichtAus('schulden')) {
+    if (window.Schulden && Schulden.kurz && !ansichtAus('schulden') && ordnerTeil('schulden')) {
       var sk = null; try { sk = Schulden.kurz(); } catch (e) {}
       if (sk && sk.n) zeile('schulden', t('sl.ordner'), t('sl.ordner.st', { n: sk.n }) + (sk.frist && !window.FristenOrdner ? ' · ' + t('sl.ordner.frist', { d: Fmt.datum(new Date(+sk.frist.slice(0, 4), +sk.frist.slice(5, 7) - 1, +sk.frist.slice(8, 10)), lang) }) : ''), '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', function () { oeffneVon('schulden', true); });
     }
     // „Ich ziehe aus“ (Branch claude/ausziehen): nur, wenn das Modul den Fortschritt liefert (Ausziehen.stand() -> { n, von })
     var AZ = window.Ausziehen;
-    if (AZ && typeof AZ.stand === 'function' && ANSICHTEN.indexOf('ausziehen') >= 0) {
+    if (AZ && typeof AZ.stand === 'function' && ANSICHTEN.indexOf('ausziehen') >= 0 && ordnerTeil('ausziehen')) {
       var az = null; try { az = AZ.stand(); } catch (e) {}
       if (az && az.von && az.n) zeile('ausziehen', t('ordner.ausziehen'), t('ordner.ausziehen.n', { n: az.n, von: az.von }), '<path d="M4 20V9l8-5 8 5v11"/><path d="M14 14h6M17 11l3 3-3 3"/>', function () { oeffneVon('ausziehen', true); });
     }
-    if (pa && pa.schaetzung) zeile('pflege', t('ordner.pflege'), paStandText(), '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', function () { oeffneVon('pflegestart', true); });
+    if (pa && pa.schaetzung && ordnerTeil('pflege')) zeile('pflege', t('ordner.pflege'), paStandText(), '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', function () { oeffneVon('pflegestart', true); });
     // Blatt von der Beratung (Weitergabe per QR-Code/SoLo-Datei): beim Laden erneut streng geprüft, angezeigt nur als Text
     if (window.Weitergabe && window.Klient && tresor && tresor.bereit()) {
       var kbRoh = null; Store.get('lotse.klient-blatt', function (v) { kbRoh = v; });
       var kbDoc = null; try { var kbP = kbRoh ? Weitergabe.pruefen({ s: 1, typ: 'auswahl', blatt: JSON.parse(kbRoh) }) : null; kbDoc = kbP && kbP.blatt; } catch (e) { kbDoc = null; }
       if (kbDoc) zeile('beratung', t('kw.ordner'), t('kw.ordner.st', { n: kbDoc.abschnitte.length }), '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M14 3v5h5"/>', function () { Klient.zeigen(kbDoc); });
     }
-    if (pf && pf.art && pf.schritt > 0 && !ansichtAus('pfaendung')) zeile('pfaendung', t('ordner.pfaendung'), t(pf.art === 'lohn' ? 'pf.lohn' : 'pf.konto'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>', function () { oeffneVon('pfaendung', true); });
+    if (pf && pf.art && pf.schritt > 0 && !ansichtAus('pfaendung') && ordnerTeil('pfaendung')) zeile('pfaendung', t('ordner.pfaendung'), t(pf.art === 'lohn' ? 'pf.lohn' : 'pf.konto'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>', function () { oeffneVon('pfaendung', true); });
     ul.hidden = !ul.children.length;
     // Überschrift „Gespeichert“ über den Inhalten; bei mehreren Vorgängen mit Namen des geöffneten (auch wenn er noch leer ist)
     var ih = $('orInhaltH');
-    if (ih) { ih.textContent = vgAkt && vgAkt.name ? t('or.inhalt.vg', { name: vgAkt.name }) : t('or.inhalt.h'); ih.hidden = !ul.children.length && !vgAkt; }
+    if (ih) { ih.textContent = vgAkt && vgAkt.name ? t('or.inhalt.vg', { name: vgAkt.name }) : t('or.inhalt.h'); ih.hidden = ORDNER_TEILE ? !vgAkt : !ul.children.length && !vgAkt; } // Start: Überschrift „Gespeichert“ nur bei mehreren Vorgängen (mit Namen)
     // Klarer Einstieg (UX-Audit B, Update-Liste): ganz ohne Inhalte ein kurzer Satz und „Frist eintragen“ als Hauptknopf; sonst als Nebenknopf
     var ein = $('ordnerEinstieg'), leer = !ul.children.length && !fo && !an;
     if (!ein) { ein = vgEl('div', 'ordner-einstieg'); ein.id = 'ordnerEinstieg'; ul.insertAdjacentElement('afterend', ein); }
     ein.innerHTML = '';
     if (leer) ein.appendChild(vgEl('p', 'muted', t('or.leer')));
-    if (window.FristenOrdner) {
+    if (window.FristenOrdner && ordnerTeil('fristen')) {
       var fb = vgEl('button', leer ? 'btn' : 'btn ghost', t('or.fristNeu')); fb.type = 'button'; fb.id = 'orFristNeu';
       fb.addEventListener('click', function () {
         usZeigen('ordner', 'fristen', true);
@@ -5442,11 +5458,12 @@
     else if (id === 'o-ergebnis') { oeffneVon('leistungen', false); var e = $('ergebnis'); if (e) { try { e.scrollIntoView({ block: 'start' }); } catch (x2) {} e.focus({ preventScroll: true }); } }
     if (aktAnsicht !== 'start') { sucheRueck = navEbene().pfad; if (navBereit) Navigation.melde(); }
   }
+  var ORDNER_SUCHE = { 'o-fristen': 'fristen', 'o-ergebnis': 'ergebnis' }; // Suchziele (src/suche.js), die zu einem Ordner-Teil gehören
   if (window.Bausteine) Bausteine.init({ t: t }); // Fehler-Muster, große Schrift, Hilfe an fester Stelle (src/bausteine.js)
   if (window.Suche) {
     Suche.init({ t: t, lang: function () { return lang; }, schluessel: function () { return lang + (lang === 'de' && einfachSprache ? '-e' : ''); },
       titel: function (z) { return sucheTitel(z, false); }, titelDe: function (z) { return sucheTitel(z, true); },
-      gehe: sucheGehe, check: function () { sucheGehe('check'); }, erlaubt: VAR_PFLEGE ? varZiel : BEREICHE_AUS.length ? function (id) { return !bereichTeil('suche', id); } : null }); // Umfang: keine Treffer in ausgeblendeten Bereichen
+      gehe: sucheGehe, check: function () { sucheGehe('check'); }, erlaubt: VAR_PFLEGE ? varZiel : BEREICHE_AUS.length || ORDNER_TEILE ? function (id) { return !bereichTeil('suche', id) && !(ORDNER_SUCHE[id] && !ordnerTeil(ORDNER_SUCHE[id])); } : null }); // Umfang: keine Treffer in ausgeblendeten Bereichen und Ordner-Teilen
     Suche.sprache();
   }
   if (window.Klient) {
@@ -6027,6 +6044,7 @@
     box.appendChild(k);
   });
   if (VAR_START) document.documentElement.classList.add('umfang-start');
+  if (VAR_START && $('goBriefe') && $('goPflege')) $('goPflege').parentNode.insertBefore($('goBriefe'), $('goPflege')); // Start: Brief direkt unter dem Check, Pflege darunter
   if (VAR_PFLEGE) { varInit(); if (aktAnsicht === 'start') varAnsicht('start'); }
   Store.get('lotse.state', stateLaden);
   function stateLaden(v) {

@@ -1,3 +1,13 @@
 {
-  "l.einsKurz": "Alle Angaben, Fristen und Haken von diesem Vorgang werden gelöscht. Andere Vorgänge bleiben."
+  "l.einsKurz": "Alle Angaben, Fristen und Haken von diesem Vorgang werden gelöscht. Andere Vorgänge bleiben.",
+  "nav.ordner": "Fristen und Anträge",
+  "el.ks.frist.ok": "Gespeichert. Du findest den Termin bei „Fristen und Anträge“.",
+  "el.ks.frist.da": "Diesen Termin hast du schon gespeichert. Er ist bei „Fristen und Anträge“.",
+  "fri.merken.t": "Der Termin kommt zu „Fristen und Anträge“.",
+  "fri.gemerkt": "Gemerkt bei „Fristen und Anträge“: {titel}, bis {datum}.",
+  "fri.schonDa": "Den Termin gibt es schon bei „Fristen und Anträge“.",
+  "fri.push.mehr": "Mehr steht in SoLo bei „Fristen und Anträge“.",
+  "kw.intro": "Dein Klient öffnet das in seiner SoLo-App bei „Fristen und Anträge“. Dort wird es als neuer Vorgang gespeichert.",
+  "kw.qr.hilfe": "Dein Klient macht SoLo auf. Dann: „Fristen und Anträge“ → „Von der Beratung bekommen“ → „QR-Code scannen“.",
+  "kw.imp.neu": "Das wird als neuer Vorgang bei „Fristen und Anträge“ gespeichert. Nichts wird gelöscht."
 }
