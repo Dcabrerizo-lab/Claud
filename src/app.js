@@ -329,7 +329,7 @@
     return '<details class="mehr tipp"' + (id ? ' id="' + id + '"' : '') + '><summary><span class="tipp-sym" aria-hidden="true"><svg viewBox="0 0 24 24">' + (TIPP_SYM[sym] || TIPP_SYM.liste) + '</svg></span>' +
       '<span class="tipp-kurz">' + esc(kurz) + '</span></summary>' + innen + '</details>';
   }
-  window.SoloMehr = { el: mehrEl, quellen: quellenEl, tipp: tippEl, rb: function () { return t('rb.satz'); }, t: function (k, p) { return Object.prototype.hasOwnProperty.call(I18N.de, k) ? t(k, p) : null; } }; // auch für die Prüfpakete (erweiterungen/vorschau.js), Schulden-Liste und „Ich ziehe aus“
+  window.SoloMehr = { el: mehrEl, quellen: quellenEl, tipp: tippEl, rb: function () { return t('rb.satz'); }, speicher: Store, kontakt: function () { return KONTAKT; }, t: function (k, p) { return Object.prototype.hasOwnProperty.call(I18N.de, k) ? t(k, p) : null; } }; // auch für die Prüfpakete (erweiterungen/vorschau.js), Schulden-Liste und „Ich ziehe aus“
 
   function fillSelect(id, items, current) {
     var el = $(id);
@@ -2518,10 +2518,13 @@
   // drucken oder speichern, dazu ein klarer Hinweis, wie man es einreicht. Die Knöpfe erscheinen, sobald das Schreiben erstellt ist.
   var SCHREIBEN = [['pf-wid-text', 'pf-wid-copy', 'Schreiben-Pflegekasse', 'amt'], ['bs-wid-text', 'bs-wid-copy', 'Widerspruch-Jobcenter', 'amt'],
     ['ga-wid-text', 'ga-wid-copy', 'Widerspruch-Sozialamt', 'amt'], ['wg-wid-text', 'wg-wid-copy', 'Widerspruch-Wohngeld', 'amt'],
-    ['kz-wid-text', 'kz-wid-copy', 'Widerspruch-Kinderzuschlag', 'amt'], ['nk-text', 'nk-copy', 'Schreiben-Nebenkosten', 'vermieter']];
+    ['kz-wid-text', 'kz-wid-copy', 'Widerspruch-Kinderzuschlag', 'amt'], ['nk-text', 'nk-copy', 'Schreiben-Nebenkosten', 'vermieter'],
+    // Liste für die Beratung (Privatansicht der Bescheid-Prüfung, erweiterungen/profi.js): Stellen mit Abweichung zum Mitnehmen
+    ['bs-ber-text', 'bs-ber-copy', 'Fuer-die-Beratung', 'beratung'], ['ga-ber-text', 'ga-ber-copy', 'Fuer-die-Beratung', 'beratung'], ['wg-ber-text', 'wg-ber-copy', 'Fuer-die-Beratung', 'beratung'], ['kz-ber-text', 'kz-ber-copy', 'Fuer-die-Beratung', 'beratung']];
   var ABGEBEN = {
     amt: 'So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht.',
-    vermieter: 'So geht es weiter: unterschreiben und dem Vermieter schicken, so dass du den Zugang nachweisen kannst (Einwurf-Einschreiben oder Übergabe gegen Quittung). Behalte eine Kopie.'
+    vermieter: 'So geht es weiter: unterschreiben und dem Vermieter schicken, so dass du den Zugang nachweisen kannst (Einwurf-Einschreiben oder Übergabe gegen Quittung). Behalte eine Kopie.',
+    beratung: 'So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch.'
   };
   function schreibenPdf(text, titel) {
     return loadPdfLib().then(function (L) {
@@ -5357,7 +5360,7 @@
       var d = document.createElement('div'); d.className = 'el-erkl';
       var p = document.createElement('p'); p.textContent = ppEin(BriefLesen.ERKLAERUNG[art]); d.appendChild(p);
       var fr = art === 'kg' ? null : BriefLesen.frist(text, art);
-      if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t(art === 'termin' ? 'el.termin' : 'el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
+      if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t(art === 'termin' && BriefLesen.terminMitZeile && BriefLesen.terminMitZeile(text) ? 'el.termin' : 'el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
       else if (art !== 'kg') { var kq = document.createElement('p'); kq.className = 'note'; kq.textContent = t('el.keineFrist'); d.appendChild(kq); }
       var fk = fr && window.FristenOrdner ? FristenOrdner.briefKnopf(text, art) : null; if (fk) d.appendChild(fk); // nur auf Knopfdruck merken
       if (art === 'kg' && window.PruefpaketFrist) window.PruefpaketFrist.monat(d, { datum: BriefLesen.lies(text, null).datum, stelle: 'fk', text: text, einspruch: true });

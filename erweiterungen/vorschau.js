@@ -12,6 +12,11 @@
     const x = window.SoloMehr && window.SoloMehr.t ? window.SoloMehr.t(k, p) : null;
     return x && x !== k ? x : String(de).replace(/\{(\w+)\}/g, (m, n) => (p && p[n] != null ? p[n] : m));
   };
+  // Profi-Lizenz (erweiterungen/profi.js, Entscheidung David 02.12.2026): Bewertung und Widerspruchsbegründung nur im Beratungsmodus mit
+  // gültiger Lizenz. Sonst Privatansicht: Abweichungen neutral zum Mitnehmen in die Beratung, fristwahrender Widerspruch ohne Begründung.
+  const profi = () => typeof Profi !== 'undefined' && Profi.aktiv();
+  const beratungAn = () => !window.SoloBeratung || window.SoloBeratung.an();
+  if (typeof Profi !== 'undefined' && typeof LIZENZ_SCHLUESSEL !== 'undefined') Profi.optionen({ schluessel: LIZENZ_SCHLUESSEL, demo: true }); // nur die Vorschau erlaubt die Demo-Lizenz
   const h = (tag, attrs, ...kids) => {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -648,6 +653,46 @@ Ergebnis: Pflegegrad 2`;
     const tb = h('tbody', {}, r.posten.map((p) => h('tr', {}, h('td', {}, p.name, p.recht ? h('span', { class: 'amt small muted', text: ' ' + p.recht }) : null), h('td', { class: 'z', text: eur(p.erwartet) }), h('td', { class: 'z', text: p.bescheid == null ? '–' : eur(p.bescheid) }), h('td', {}, h('span', { class: 'pill ' + p.wirkung, text: WIRK[p.wirkung] })))));
     box.append(h('details', {}, h('summary', { text: 'Alle Posten im Vergleich' }), h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': label }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Posten' }), h('th', { class: 'z', text: 'nach SoLo' }), h('th', { class: 'z', text: 'im Bescheid' }), h('th', { text: 'Bewertung' }))), tb))));
   }
+  // ---------------- Privatansicht (ohne Profi-Lizenz) ----------------
+  // Alle Posten, an denen der Bescheid von der allgemeinen Rechnung abweicht (in beide Richtungen und „bitte prüfen“), ohne Richtung,
+  // ohne Grund und ohne Wörter wie „Fehler“ oder „zu deinen Lasten“. Dazu: Liste für die Beratung, Beratungsstelle finden.
+  const abweichend = (r) => r.posten.filter((x) => x.wirkung === 'zuWenig' || x.wirkung === 'zuViel' || x.wirkung === 'pruefen');
+  const BER_ART = { bs: 'sgb2', ga: 'gsa', wg: 'wohngeld', kz: 'kiz' };
+  function berWeg(p) { const b = $(p + '-ber'); if (!b || b.hidden) return; b.hidden = true; $(p + '-ber-text').hidden = true; $(p + '-ber-text').value = ''; $(p + '-ber-copy').hidden = true; $(p + '-ber-msg').textContent = ''; }
+  function berListe(p, r, ab) {
+    const ta = $(p + '-ber-text'); if (!ta) return;
+    const form = (x) => ({ name: x.name, bescheid: x.bescheid, erwartet: x.erwartet, recht: x.recht });
+    ta.value = Widerspruch.beratungsliste({ art: BER_ART[p], bescheidDatum: $(p + '-datum') ? $(p + '-datum').value : '', heute: heute(), posten: ab.map(form), alle: r.posten.map(form), grenzen: r.grenzen, eur });
+    $(p + '-ber').hidden = false; ta.hidden = false; $(p + '-ber-copy').hidden = false;
+    ta.scrollIntoView({ block: 'center' });
+  }
+  function findenKnopf(p) {
+    const url = typeof Beratung !== 'undefined' && Beratung.SUCHE ? Beratung.SUCHE.soz : null; // amtlich geförderter Beratungsstellenfinder (src/beratung.js)
+    return url ? h('a', { class: 'btn', id: p + '-finden', href: url, target: '_blank', rel: 'noopener', text: tA('pb.finden', 'Beratungsstelle finden') }) : null;
+  }
+  // Beratungsmodus an, aber keine gültige Lizenz: Hinweis auf die Profi-Lizenz mit Kontakt (keine Kaufabwicklung)
+  function profiHinweis(box) {
+    if (!window.SoloBeratung || !window.SoloBeratung.an() || profi()) return;
+    const k = typeof Profi !== 'undefined' ? Profi.kontaktLink() : '';
+    box.append(h('p', { class: 'note pb-profi' }, tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.'), k ? ' ' : null,
+      k ? h('a', { href: k, text: tA('pb.profi.kontakt', 'Kontakt') }) : null));
+  }
+  function privatErgebnis(box, r, p) {
+    berWeg(p);
+    const ab = abweichend(r);
+    if (ab.length) {
+      box.append(h('p', { class: 'pb-h' }, h('strong', { text: tA('pb.h', 'An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen.') })),
+        h('ul', { class: 'pb-liste' }, ab.map((x) => h('li', {}, h('strong', { text: x.name }), h('br'),
+          tA('pb.bescheid', 'Im Bescheid: {wert}', { wert: x.bescheid == null ? tA('pb.nicht', 'nicht eingetragen') : eur(x.bescheid) }), ' · ',
+          tA('pb.rechnung', 'Allgemeine Rechnung: {wert}', { wert: eur(x.erwartet) }),
+          beratungAn() && x.recht ? h('span', { class: 'amt small muted', text: ' ' + x.recht }) : null))));
+    } else box.append(h('p', { class: 'pb-h', text: tA('pb.keine', 'Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle.') }));
+    box.append(h('div', { class: 'btns' },
+      ab.length ? h('button', { type: 'button', class: 'btn primary', id: p + '-ber-mach', text: tA('pb.ber.btn', 'Liste für die Beratung'), onclick: () => berListe(p, r, ab) }) : null,
+      findenKnopf(p)));
+    box.append(h('p', { class: 'small muted', text: tA('pb.frist', 'Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen.') }));
+    profiHinweis(box);
+  }
   // Erst vergleichen, wenn die für die Rechnung nötigen Angaben da sind. Sonst nennt SoLo konkret, was fehlt:
   // Nach dem Einlesen stehen oft nur die Beträge des Bescheids da, und ohne Kinder oder Miete gäbe es einen Fehlalarm.
   const da = (v) => v != null && v !== '';
@@ -685,6 +730,7 @@ Ergebnis: Pflegegrad 2`;
     const r = BescheidSGB2.pruefe(e, Rules);
     box.append(h('h2', { text: 'Ergebnis' }));
     r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t })));
+    if (!profi()) { privatErgebnis(box, r, 'bs'); box.append(h('p', { class: 'small muted', text: r.grenzen })); return; }
     box.append(h('p', {}, r.zuWenigImMonat > 0 ? h('span', { class: 'big', text: `Vermutlich ${eur(r.zuWenigImMonat)} im Monat zu wenig` }) : h('span', { class: 'big', text: 'Keine sichere Abweichung zu deinen Lasten gefunden' })));
     abweichungsKarten(box, r, 'Vergleich der Posten');
     if (r.zahlbetrag) box.append(h('p', { class: 'small', text: `Zahlbetrag nach SoLo ${eur(r.zahlbetrag.erwartet)}${r.zahlbetrag.mitSofortzuschlag ? ` (mit ${eur(r.erwartet.sofortzuschlag)} Sofortzuschlag für Kinder, § 72 SGB II)` : ''}, im Bescheid ${eur(r.zahlbetrag.bescheid)}.${r.zahlbetrag.sofortzuschlagMoeglich ? ` Dazu kommt möglicherweise der Sofortzuschlag für Kinder von ${eur(r.zahlbetrag.sofortzuschlagMoeglich)} (§ 72 SGB II), falls er nicht gesondert gezahlt wird.` : ''}` }));
@@ -692,20 +738,28 @@ Ergebnis: Pflegegrad 2`;
   }
   // Widerspruch mit Zahlen-Begründung nur, wenn der Vergleich vollständig ist. Fehlen Angaben, entsteht ein fristwahrender Widerspruch
   // ohne Zahlen („Begründung folgt“), und SoLo sagt, was fehlt. Gleich für alle Bescheid-Prüfungen.
-  function widPunkte(r, fehlt) { return fehlt.length ? [] : Widerspruch.punkteSGB2(r); }
+  // Privatansicht: nie eine Begründung, sondern ein fristwahrender Widerspruch („Die Begründung reiche ich nach.“)
+  function widPunkte(r, fehlt) { return fehlt.length || !profi() ? [] : Widerspruch.punkteSGB2(r); }
   function widHinweis(p, r, fehlt, datum, extra) {
     const el = $(p + '-frist');
+    if (!profi()) { // Privatansicht: Hinweis, die Begründung mit einer Beratung zu erarbeiten
+      el.classList.toggle('frist', !!datum);
+      if (datum && fristVorbei(p, datum)) { el.textContent = fristText(datum, p) + ' ' + tA('pb.ue.t', 'Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach.'); return; } // Frist vorbei: kein „wahrt die Frist“
+      el.textContent = pbWid() + ' ' + (datum ? fristText(datum, p) + (extra || '') : tA('bp.datum.t', 'Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst.'));
+      return;
+    }
     el.classList.toggle('frist', !!datum); // Frist-Muster nur mit Datum
     if (datum && fristVorbei(p, datum)) { el.textContent = fristText(datum, p); return; } // kein „wahrt die Frist“, wenn sie vorbei ist
     const vor = fehlt.length ? tA('bp.wid.fehlt', 'Es fehlen noch: {liste}. Darum steht im Widerspruch noch keine Begründung mit Zahlen. Er wahrt trotzdem die Frist. Die Begründung reichst du nach.', { liste: fehlt.join(', ') }) + ' '
       : r.gruende.length ? '' : tA('bp.wid.keinGrund', 'SoLo hat keinen Grund gefunden. Der Widerspruch hat darum noch keine Begründung.') + ' ';
     el.textContent = vor + (datum ? fristText(datum, p) + (extra || '') : tA('bp.datum.t', 'Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst.'));
   }
+  const pbWid = () => tA('pb.wid.t', 'Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach.');
   function macheBescheidWiderspruch(opt) {
     if (erkOffen.bs) { $('bs-frist').textContent = erkWarte(); return; }
     const e = leseBescheid(), fehlt = fehltSGB2(e);
     const r = BescheidSGB2.pruefe(e, Rules), punkte = widPunkte(r, fehlt);
-    const t = Widerspruch.text(Object.assign({ art: 'sgb2', absender: { name: $('bs-name').value.trim(), strasse: $('bs-anschrift').value.trim(), ort: $('bs-ort').value.trim() }, stelle: { name: $('bs-jc').value.trim() }, bescheidDatum: $('bs-datum').value, zeichen: $('bs-bg').value.trim(), heute: heute(), punkte, akteneinsicht: !fehlt.length && r.gruende.some((g) => g.key === 'kdu') }, widArt('bs', $('bs-datum').value, opt)));
+    const t = Widerspruch.text(Object.assign({ art: 'sgb2', absender: { name: $('bs-name').value.trim(), strasse: $('bs-anschrift').value.trim(), ort: $('bs-ort').value.trim() }, stelle: { name: $('bs-jc').value.trim() }, bescheidDatum: $('bs-datum').value, zeichen: $('bs-bg').value.trim(), heute: heute(), punkte, akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('bs', $('bs-datum').value, opt)));
     $('bs-wid-text').value = t; $('bs-wid-text').hidden = false; $('bs-wid-copy').hidden = false;
     widHinweis('bs', r, fehlt, $('bs-datum').value);
     merkKnopf('bs', widEintrag('jc', $('bs-datum').value));
@@ -732,7 +786,9 @@ Ergebnis: Pflegegrad 2`;
     const e = leseGSA();
     if (fehltNoch(box, fehltGSA(e))) return;
     const r = BescheidGSA.pruefe(e, Rules);
-    box.append(h('h2', { text: 'Ergebnis' }),
+    box.append(h('h2', { text: 'Ergebnis' }));
+    if (!profi() && r.posten.length) { privatErgebnis(box, r, 'ga'); box.append(h('p', { class: 'small muted', text: r.grenzen })); return; }
+    box.append(
       h('p', {}, h('span', { class: 'big', text: r.posten.length ? (r.zuWenigImMonat > 0 ? `Vermutlich ${eur(r.zuWenigImMonat)} im Monat zu wenig` : r.gruende.length ? 'Bitte prüfen' : 'Keine Abweichung zu deinen Lasten gefunden') : `Nach SoLo: ${eur(r.erwartet.zahlbetrag)} Grundsicherung im Monat` })),
       h('p', { class: 'small', text: `Nach SoLo: Bedarf ${eur(r.erwartet.bedarf)}, anzurechnendes Einkommen ${eur(r.erwartet.einkommen)}, Zahlbetrag ${eur(r.erwartet.zahlbetrag)}.` }));
     if (r.posten.length) abweichungsKarten(box, r, 'Vergleich Grundsicherung im Alter');
@@ -743,7 +799,7 @@ Ergebnis: Pflegegrad 2`;
   function macheGSAWiderspruch(opt) {
     if (erkOffen.ga) { $('ga-frist').textContent = erkWarte(); return; }
     const e = leseGSA(), fehlt = fehltGSA(e), r = BescheidGSA.pruefe(e, Rules);
-    const t = Widerspruch.text(Object.assign({ art: 'gsa', absender: { name: $('ga-name').value.trim(), strasse: $('ga-anschrift').value.trim(), ort: $('ga-ort').value.trim() }, stelle: { name: $('ga-stelle').value.trim() }, bescheidDatum: $('ga-datum').value, zeichen: $('ga-az').value.trim(), heute: heute(), punkte: widPunkte(r, fehlt), akteneinsicht: !fehlt.length && r.gruende.some((g) => g.key === 'kdu') }, widArt('ga', $('ga-datum').value, opt)));
+    const t = Widerspruch.text(Object.assign({ art: 'gsa', absender: { name: $('ga-name').value.trim(), strasse: $('ga-anschrift').value.trim(), ort: $('ga-ort').value.trim() }, stelle: { name: $('ga-stelle').value.trim() }, bescheidDatum: $('ga-datum').value, zeichen: $('ga-az').value.trim(), heute: heute(), punkte: widPunkte(r, fehlt), akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('ga', $('ga-datum').value, opt)));
     $('ga-wid-text').value = t; $('ga-wid-text').hidden = false; $('ga-wid-copy').hidden = false;
     widHinweis('ga', r, fehlt, $('ga-datum').value);
     merkKnopf('ga', widEintrag('sa', $('ga-datum').value));
@@ -795,7 +851,9 @@ Ergebnis: Pflegegrad 2`;
     const e = leseWG();
     if (fehltNoch(box, fehltWG(e))) return;
     const r = BescheidWG.pruefe(e, Rules);
-    box.append(h('h2', { text: 'Ergebnis' }),
+    box.append(h('h2', { text: 'Ergebnis' }));
+    if (!profi() && r.posten.length) { privatErgebnis(box, r, 'wg'); box.append(h('p', { class: 'small muted', text: r.grenzen })); return; }
+    box.append(
       h('p', {}, h('span', { class: 'big', text: r.posten.length ? (r.zuWenigImMonat > 0 ? `Vermutlich ${eur(r.zuWenigImMonat)} Wohngeld im Monat zu wenig` : r.gruende.length ? 'Abweichung gefunden, bitte prüfen' : 'Keine Abweichung zu deinen Lasten gefunden') : `Nach SoLo: ${eur(r.rechnung.wohngeld)} Wohngeld im Monat` })),
       h('p', { class: 'small', text: `Nach SoLo: Miete ${eur(r.rechnung.miete)} (Höchstbetrag ${eur(r.rechnung.hoechstbetrag)} plus Heizkostenkomponente ${eur(r.rechnung.heizkomponente)}), Einkommen ${eur(r.rechnung.einkommen)}, Wohngeld ${eur(r.rechnung.wohngeld)}.` }));
     if (r.posten.length) abweichungsKarten(box, r, 'Vergleich Wohngeld');
@@ -805,7 +863,7 @@ Ergebnis: Pflegegrad 2`;
   function macheWGWiderspruch(opt) {
     if (erkOffen.wg) { $('wg-frist').textContent = erkWarte(); return; }
     const e = leseWG(), fehlt = fehltWG(e), r = BescheidWG.pruefe(e, Rules);
-    const t = Widerspruch.text(Object.assign({ art: 'wohngeld', absender: { name: $('wg-name').value.trim(), strasse: $('wg-anschrift').value.trim(), ort: $('wg-ort').value.trim() }, stelle: { name: $('wg-stelle').value.trim() }, bescheidDatum: $('wg-datum').value, zeichen: $('wg-az').value.trim(), heute: heute(), punkte: widPunkte(r, fehlt) }, widArt('wg', $('wg-datum').value, opt)));
+    const t = Widerspruch.text(Object.assign({ art: 'wohngeld', absender: { name: $('wg-name').value.trim(), strasse: $('wg-anschrift').value.trim(), ort: $('wg-ort').value.trim() }, stelle: { name: $('wg-stelle').value.trim() }, bescheidDatum: $('wg-datum').value, zeichen: $('wg-az').value.trim(), heute: heute(), punkte: widPunkte(r, fehlt), fristwahrend: !profi() }, widArt('wg', $('wg-datum').value, opt)));
     $('wg-wid-text').value = t; $('wg-wid-text').hidden = false; $('wg-wid-copy').hidden = false;
     widHinweis('wg', r, fehlt, $('wg-datum').value, ' ' + tA('fri.wid.wg', WG_KLAGE));
     merkKnopf('wg', widEintrag('wg', $('wg-datum').value));
@@ -846,7 +904,9 @@ Ergebnis: Pflegegrad 2`;
     if (!e.kinder.length) { box.append(h('p', { text: 'Bitte zuerst die Kinder eintragen.' })); return; }
     if (fehltNoch(box, fehltKiZ(e))) return;
     const r = BescheidKiZ.pruefe(e, Rules), q = r.rechnung;
-    box.append(h('h2', { text: 'Ergebnis' }),
+    box.append(h('h2', { text: 'Ergebnis' }));
+    if (!profi() && r.posten.length) { r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t }))); privatErgebnis(box, r, 'kz'); box.append(h('p', { class: 'small muted', text: r.grenzen })); return; }
+    box.append(
       h('p', {}, h('span', { class: 'big', text: r.posten.length ? (r.zuWenigImMonat > 0 ? `Vermutlich ${eur(r.zuWenigImMonat)} Kinderzuschlag im Monat zu wenig` : r.gruende.length ? 'Abweichung gefunden, bitte prüfen' : 'Keine Abweichung zu deinen Lasten gefunden') : `Nach SoLo: ${eur(q.kiz)} Kinderzuschlag im Monat` })),
       h('p', { class: 'small', text: `Nach SoLo: Bedarf der Eltern ${eur(q.bedarf)}, anzurechnendes Einkommen der Eltern ${eur(q.einkEltern)}, Kinderzuschlag ${eur(q.kiz)} (höchstens ${eur(q.max)} je Kind).` }));
     r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t })));
@@ -856,7 +916,7 @@ Ergebnis: Pflegegrad 2`;
   function macheKiZWiderspruch(opt) {
     if (erkOffen.kz) { $('kz-frist').textContent = erkWarte(); return; }
     const e = leseKiZ(), fehlt = fehltKiZ(e), r = BescheidKiZ.pruefe(e, Rules);
-    const t = Widerspruch.text(Object.assign({ art: 'kiz', absender: { name: $('kz-name').value.trim(), strasse: $('kz-anschrift').value.trim(), ort: $('kz-ort').value.trim() }, stelle: { name: 'Familienkasse der Bundesagentur für Arbeit' }, bescheidDatum: $('kz-datum').value, zeichen: $('kz-kgnr').value.trim(), heute: heute(), punkte: widPunkte(r, fehlt) }, widArt('kz', $('kz-datum').value, opt)));
+    const t = Widerspruch.text(Object.assign({ art: 'kiz', absender: { name: $('kz-name').value.trim(), strasse: $('kz-anschrift').value.trim(), ort: $('kz-ort').value.trim() }, stelle: { name: 'Familienkasse der Bundesagentur für Arbeit' }, bescheidDatum: $('kz-datum').value, zeichen: $('kz-kgnr').value.trim(), heute: heute(), punkte: widPunkte(r, fehlt), fristwahrend: !profi() }, widArt('kz', $('kz-datum').value, opt)));
     $('kz-wid-text').value = t; $('kz-wid-text').hidden = false; $('kz-wid-copy').hidden = false;
     widHinweis('kz', r, fehlt, $('kz-datum').value);
     merkKnopf('kz', widEintrag('fk', $('kz-datum').value));
@@ -890,10 +950,15 @@ Ergebnis: Pflegegrad 2`;
     if (!r.posten.length) { box.append(h('p', { text: 'Bitte die Posten der Abrechnung eintragen.' })); return; }
     const titel = r.ergebnis > 0 ? `Laut Abrechnung ${eur(r.ergebnis)} Nachzahlung` : `Laut Abrechnung ${eur(-r.ergebnis)} Guthaben`;
     box.append(h('p', {}, h('span', { class: 'big', text: titel })));
-    if (r.strittig > 0) box.append(h('p', {}, h('strong', { text: `${eur(r.strittig)} sind strittig. ` }), r.korrigiert > 0 ? `Ohne sie bleiben ${eur(r.korrigiert)} Nachzahlung.` : `Ohne sie ergibt sich ${eur(-r.korrigiert)} Guthaben.`));
+    if (r.strittig > 0 && profi()) box.append(h('p', {}, h('strong', { text: `${eur(r.strittig)} sind strittig. ` }), r.korrigiert > 0 ? `Ohne sie bleiben ${eur(r.korrigiert)} Nachzahlung.` : `Ohne sie ergibt sich ${eur(-r.korrigiert)} Guthaben.`));
     r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t })));
     if (r.fristen) box.append(h('p', { class: 'small', text: `Die Abrechnung musste bis ${de(r.fristen.abrechnungBis)} da sein.${r.fristen.einwendungBis ? ` Einwände sind bis ${de(r.fristen.einwendungBis)} möglich.` : ''}` }));
-    if (r.befunde.length) box.append(h('h3', { text: 'Was auffällt' }), h('ul', {}, r.befunde.map((b) => h('li', {}, h('span', { class: 'pill ' + (b.schwere === 'fehler' ? 'zuWenig' : 'pruefen'), text: b.schwere === 'fehler' ? 'Fehler' : 'prüfen' }), ' ', b.text))));
+    if (r.befunde.length && !profi()) { // Privatansicht: neutral, ohne „Fehler“; prüfen lassen (Mieterverein, Beratungsstelle)
+      box.append(h('h3', { text: 'Was auffällt' }), h('p', { class: 'pb-h', text: tA('pb.nk.h', 'An diesen Stellen weicht die Abrechnung von den allgemeinen Regeln ab. Lass das prüfen, zum Beispiel bei einem Mieterverein (meist mit Mitgliedsbeitrag) oder einer Beratungsstelle.') }),
+        h('ul', {}, r.befunde.map((b) => h('li', {}, h('span', { class: 'pill pruefen', text: tA('pb.nk.pill', 'prüfen lassen') }), ' ', b.text))));
+      const f = findenKnopf('nk'); if (f) box.append(h('div', { class: 'btns' }, f));
+      profiHinweis(box);
+    } else if (r.befunde.length) box.append(h('h3', { text: 'Was auffällt' }), h('ul', {}, r.befunde.map((b) => h('li', {}, h('span', { class: 'pill ' + (b.schwere === 'fehler' ? 'zuWenig' : 'pruefen'), text: b.schwere === 'fehler' ? 'Fehler' : 'prüfen' }), ' ', b.text))));
     else box.append(h('p', { text: 'Keine Auffälligkeiten nach den geprüften Regeln.' }));
     const tb = h('tbody', {}, r.posten.map((p) => h('tr', {}, h('td', {}, p.bez || '–', p.art ? h('span', { class: 'amt small muted', text: ' ' + p.art }) : null), h('td', { class: 'z', text: eur(p.anteil) }), h('td', {}, h('span', { class: 'pill ' + NKW[p.status][0], text: NKW[p.status][1] })))));
     box.append(h('details', {}, h('summary', { text: 'Alle Posten mit Bewertung' }), h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': 'Posten mit Bewertung' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Posten' }), h('th', { class: 'z', text: 'Anteil' }), h('th', { text: 'Bewertung' }))), tb))));
@@ -915,6 +980,7 @@ Ergebnis: Pflegegrad 2`;
   async function zeigeLizenz(inhalt) {
     const box = $('li-erg'); box.replaceChildren();
     const r = await Lizenz.pruefe(inhalt, LIZENZ_SCHLUESSEL.jwk, heute());
+    if (typeof Profi !== 'undefined') await Profi.einlesen(inhalt); // gültige Lizenz (auch Demo): Vorschau zeigt die Profiansicht
     box.append(h('p', {}, h('span', { class: 'pill ' + (r.gueltig ? 'passt' : 'zuWenig'), text: Lizenz.TEXT[r.grund] })));
     if (r.stelle) box.append(h('p', { text: `${r.stelle} · ${r.plaetze} ${r.plaetze === 1 ? 'Platz' : 'Plätze'} · gültig ${de(r.ab)} bis ${de(r.bis)}${r.demo ? ' · Demo-Lizenz' : ''}` }));
     if (r.baldAblauf) box.append(h('p', { class: 'note', text: `Läuft in ${r.tageRest} Tagen ab. Bitte rechtzeitig verlängern.` }));
@@ -1082,8 +1148,8 @@ Ergebnis: Pflegegrad 2`;
       const datumId = { jc: 'bs-datum', sa: 'ga-datum', wg: 'wg-datum', fk: 'kz-datum' }[art];
       if (datumId && $(datumId)) delete $(datumId).dataset.ok; // neues Datum aus dem Brief: wieder bestätigen
       if (datumId && r && r.datum) setze(datumId, r.datum);
-      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) unterartStand[up] = r ? r.unterart || null : null;
       else if (datumId && r && leer(datumId)) datumFehlt(datumId);
+      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) unterartStand[up] = r ? r.unterart || null : null;
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
       if (teil) erkMarke(teil, quelle && quelle.foto && r ? unsichereFelder(art, r, quelle) : null);
       const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
@@ -1150,10 +1216,13 @@ Ergebnis: Pflegegrad 2`;
       zug.hidden = !(isoGut(d) && Fristen.widerspruch({ datum: d }).fristende < heute());
       const f = widFrist(p, d) || Fristen.widerspruch({ datum: d });
       if (f.fristende < heute()) { widKnopf(p, true); aus.append(vorbeiBox(p, f.fristende)); return; } // kein „Frist merken“
+      const wsb = unterartStand[p] === 'wsb'; // Widerspruchsbescheid: Klage statt Widerspruch (§ 87 SGG, § 74 VwGO)
       aus.append(h('div', { class: 'frist', role: 'note' },
-        h('p', { class: 'frist-wann', text: tA('bp.wid.bis', 'Widerspruch bis {datum}', { datum: de(f.fristende) }) }),
-        h('p', { text: tA('bp.wid.bis.t', 'Bis zu diesem Tag muss der Widerspruch bei der Stelle sein, die den Bescheid geschickt hat. Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Kam der Brief nachweislich später an, endet die Frist später.') }),
-        p === 'wg' ? h('p', { class: 'small', text: tA('fri.wid.wg', WG_KLAGE) }) : null));
+        h('p', { class: 'frist-wann', text: wsb ? tA('bp.klage.bis', 'Klage bis {datum}', { datum: de(f.fristende) }) : tA('bp.wid.bis', 'Widerspruch bis {datum}', { datum: de(f.fristende) }) }),
+        wsb ? h('p', { class: 'pp-wsb', text: tA('bp.wsb.t', WSB_TEXT) }) : null,
+        wsb ? h('p', { text: tA('bp.mf.t', MF_TEXT) }) : h('p', { text: tA('bp.wid.bis.t', 'Bis zu diesem Tag muss der Widerspruch bei der Stelle sein, die den Bescheid geschickt hat. Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Kam der Brief nachweislich später an, endet die Frist später.') }),
+        wsb ? h('p', { class: 'small', text: tA('bp.mf.frueher', MF_FRUEHER) }) : null,
+        p === 'wg' && !wsb ? h('p', { class: 'small', text: tA('fri.wid.wg', WG_KLAGE) }) : null));
       if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => widEintrag(stelle, feld.value)));
       const ua = uaHinweis(p, unterartStand[p]); if (ua) aus.append(ua);
     };
@@ -1194,6 +1263,12 @@ Ergebnis: Pflegegrad 2`;
   const fristNeu = {};
   // Was für ein Bescheid (BriefLesen.unterart beim Einlesen): Aufhebung/Erstattung, Minderung, Ablehnung → Hinweis unter der Frist (Prüfung Brief 02.12.2026, G3)
   const unterartStand = {};
+  // Widerspruchsbescheid und Monatsfrist (unabhängige Prüfung 02.12.2026). Klage: § 87 SGG, § 74 VwGO. Förmliche Zustellung: Es zählt der Tag der
+  // Zustellung (§ 85 Abs. 3 SGG, § 3 VwZG), nicht der 4. Tag nach § 37 Abs. 2 SGB X; Landes-VwVfG siehe src/fristen.js (bekanntgabe, post: 3).
+  // gesetze-im-internet.de, abgerufen 02.12.2026.
+  const WSB_TEXT = 'Das ist ein Widerspruchsbescheid: Das Amt hat über einen Widerspruch entschieden. Ein neuer Widerspruch ist dagegen nicht möglich. Möglich ist nur die Klage beim Gericht. Welches Gericht zuständig ist, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Am besten schnell zu einer Beratungsstelle gehen.';
+  const MF_TEXT = 'Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später.';
+  const MF_FRUEHER = 'Vorsicht: Wurde der Brief förmlich zugestellt (zum Beispiel im gelben Umschlag), zählt der Tag der Zustellung. Dann endet die Frist früher. Auch bei manchen Behörden der Länder kann sie früher enden. Am sichersten: nicht bis zum letzten Tag warten.';
   // „Stimmt das Datum?“: Datum aus dem Brief erst bestätigen lassen, dann rechnen
   function datumFrage(d, ja) {
     return h('div', { class: 'pp-datum-frage note', role: 'note' },
@@ -1203,7 +1278,8 @@ Ergebnis: Pflegegrad 2`;
   }
   // Hinweise je Rechtsgebiet. SGB II: § 39 Nr. 1 SGB II (keine aufschiebende Wirkung bei Aufhebung, Rücknahme, Minderung …); Rückforderung (§ 50 SGB X)
   // ist dort nicht genannt, also aufschiebende Wirkung nach § 86a Abs. 1 SGG. SGB XII: § 86a Abs. 1 SGG (in der Regel aufschiebende Wirkung, außer
-  // angeordnete sofortige Vollziehung, § 86a Abs. 2 Nr. 5 SGG). Wohngeld: Verwaltungsgericht, § 80 VwGO. Ablehnung: der Widerspruch bringt kein Geld,
+  // angeordnete sofortige Vollziehung, § 86a Abs. 2 Nr. 5 SGG). Wohngeld: Verwaltungsgericht, § 80 Abs. 1 VwGO (aufschiebende Wirkung ist die Regel;
+  // das WoGG enthält keine Ausnahme, Ausnahme nur angeordnete sofortige Vollziehung, § 80 Abs. 2 Nr. 4 VwGO; unabhängige Prüfung 02.12.2026). Ablehnung: der Widerspruch bringt kein Geld,
   // Eilantrag § 86b Abs. 2 SGG bzw. § 123 VwGO. gesetze-im-internet.de, abgerufen 02.12.2026.
   const UA_TEXT = {
     'bs.aufhebung': ['bp.ua.jc.aufhebung', 'Wichtig: Ein Widerspruch hält die Aufhebung nicht auf (§ 39 SGB II). Das Jobcenter darf trotzdem weniger oder nichts mehr zahlen. Eine Rückforderung musst du meist erst zahlen, wenn über den Widerspruch entschieden ist (§ 86a SGG). Brauchst du das Geld dringend, kannst du beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Hol dir am besten schnell Beratung.'],
@@ -1211,7 +1287,7 @@ Ergebnis: Pflegegrad 2`;
     'bs.ablehnung': ['bp.ua.ablehnung', 'Wichtig: Der Widerspruch allein bringt noch kein Geld. Brauchst du das Geld dringend, kannst du beim Sozialgericht einen Eilantrag stellen. Das kostet nichts. Hol dir am besten schnell Beratung.'],
     'ga.aufhebung': ['bp.ua.sa.aufhebung', 'Gut zu wissen: Hier hat ein Widerspruch in der Regel aufschiebende Wirkung (§ 86a SGG). Das heißt: Das Amt darf die Entscheidung meist erst umsetzen, wenn über den Widerspruch entschieden ist. Das gilt nicht, wenn im Bescheid steht, dass er sofort gilt („sofortige Vollziehung“). Lass den Bescheid schnell von einer Beratungsstelle prüfen.'],
     'ga.ablehnung': ['bp.ua.ablehnung', null],
-    'wg.aufhebung': ['bp.ua.wg.aufhebung', 'Gut zu wissen: Ob Widerspruch oder Klage die Aufhebung oder Rückforderung bis zur Entscheidung aufhalten, hängt vom Einzelfall ab (§ 80 VwGO). Lass den Bescheid schnell von einer Beratungsstelle prüfen.'],
+    'wg.aufhebung': ['bp.ua.wg.aufhebung', 'Gut zu wissen: Widerspruch oder Klage haben hier in der Regel aufschiebende Wirkung (§ 80 VwGO). Das heißt: Das Amt darf die Aufhebung oder Rückforderung meist erst umsetzen, wenn darüber entschieden ist. Das gilt nicht, wenn im Bescheid steht, dass er sofort gilt („sofortige Vollziehung“). Lass den Bescheid schnell von einer Beratungsstelle prüfen.'],
     'wg.ablehnung': ['bp.ua.wg.ablehnung', 'Wichtig: Widerspruch oder Klage allein bringen noch kein Wohngeld. Brauchst du dringend Geld, frag eine Beratungsstelle, ob ein Eilantrag beim Verwaltungsgericht möglich ist.']
   };
   UA_TEXT['ga.minderung'] = UA_TEXT['ga.aufhebung']; UA_TEXT['wg.minderung'] = UA_TEXT['wg.aufhebung']; UA_TEXT['ga.ablehnung'] = UA_TEXT['bs.ablehnung'];
@@ -1274,17 +1350,48 @@ Ergebnis: Pflegegrad 2`;
   $('nk-ew-mach').addEventListener('click', () => {
     if (erkOffen.nk) { $('nk-info').textContent = erkWarte(); return; }
     const a = leseNK(), r = Nebenkosten.pruefe(a);
+    if (!profi()) { // Privatansicht: nur Belege anfordern, Einwände vorbehalten (keine Bewertung einzelner Posten)
+      nkText(Nebenkosten.belegeinsicht({ absender: { name: $('nk-name').value.trim(), strasse: $('nk-anschrift').value.trim(), ort: $('nk-ort').value.trim() }, vermieter: { name: $('nk-verm').value.trim() }, von: a.von, bis: a.bis, heute: heute() }),
+        tA('pb.nk.ew.t', 'Dieses Schreiben fordert die Belege an. Die Einwände selbst erarbeitest du am besten mit einem Mieterverein oder einer Beratungsstelle.') + ' ' +
+        (r.fristen && r.fristen.einwendungBis ? tA('pb.nk.frist', 'Einwände sind in der Regel nur bis {datum} möglich.', { datum: de(r.fristen.einwendungBis) }) : tA('pb.nk.frist12', 'Einwände sind in der Regel nur bis 12 Monate nach Erhalt der Abrechnung möglich.')));
+      return;
+    }
     nkText(Nebenkosten.einwendungen({ absender: { name: $('nk-name').value.trim(), strasse: $('nk-anschrift').value.trim(), ort: $('nk-ort').value.trim() }, vermieter: { name: $('nk-verm').value.trim() }, von: a.von, bis: a.bis, heute: heute(), pruefenMit: $('nk-mitpruefen').checked }, r),
       r.fristen && r.fristen.einwendungBis ? `Einwände bitte bis spätestens ${de(r.fristen.einwendungBis)} schicken, am besten per Einwurf-Einschreiben.` : 'Einwände sind bis 12 Monate nach Erhalt der Abrechnung möglich.');
   });
   $('nk-au-mach').addEventListener('click', () => {
     if (erkOffen.nk) { $('nk-info').textContent = erkWarte(); return; }
     const a = leseNK(), r = Nebenkosten.pruefe(a), leist = $('nk-leist').value === 'gsa' ? 'gsa' : 'sgb2';
-    nkText(Nebenkosten.antragUebernahme({ absender: { name: $('nk-name').value.trim(), strasse: $('nk-anschrift').value.trim(), ort: $('nk-ort').value.trim() }, stelle: { name: $('nk-stelle').value.trim() }, von: a.von, bis: a.bis, heute: heute(), faellig: $('nk-faellig').value, leistung: leist }, r),
+    nkText(Nebenkosten.antragUebernahme({ absender: { name: $('nk-name').value.trim(), strasse: $('nk-anschrift').value.trim(), ort: $('nk-ort').value.trim() }, stelle: { name: $('nk-stelle').value.trim() }, von: a.von, bis: a.bis, heute: heute(), faellig: $('nk-faellig').value, leistung: leist, ohneEinwendungen: !profi() }, r),
       r.ergebnis > 0 ? 'Bitte sofort abgeben, spätestens im Monat der Fälligkeit, mit einer Kopie der Abrechnung.' : 'Laut Abrechnung gibt es keine Nachzahlung. Ein Guthaben bitte trotzdem beim Amt vorlegen.');
   });
   $('nk-copy').addEventListener('click', () => kopiere($('nk-text'), $('nk-copy-msg')));
   nkZeile(); erstBeimZeigen('p-nk', zeigeNK);
+
+  // ---------------- Privat- oder Profiansicht wechseln (Lizenz eingelesen/entfernt, Beratungsmodus geschaltet) ----------------
+  for (const p of ['bs', 'ga', 'wg', 'kz']) if ($(p + '-ber-copy')) $(p + '-ber-copy').addEventListener('click', () => kopiere($(p + '-ber-text'), $(p + '-ber-msg')));
+  const NK_EW = $('nk-ew-mach').textContent;
+  function nkModus() {
+    const pr = profi();
+    $('nk-ew-mach').textContent = pr ? NK_EW : tA('pb.nk.ew.btn', 'Belege beim Vermieter anfordern');
+    const mit = $('nk-mitpruefen'); if (mit && mit.closest('label')) mit.closest('label').hidden = !pr;
+  }
+  nkModus();
+  let warProfi = profi();
+  if (typeof Profi !== 'undefined') Profi.beiAenderung(() => {
+    nkModus();
+    const jetzt = profi();
+    if (jetzt === warProfi) { for (const [id, fn] of [['p-bescheid', zeigeBescheid], ['p-gsa', zeigeGSA], ['p-wg', zeigeWG], ['p-kiz', zeigeKiZ], ['p-nk', zeigeNK]]) if (!beimZeigen[id]) fn(); return; }
+    warProfi = jetzt;
+    // Fertige Schreiben der anderen Ansicht entfernen (z. B. eine Begründung nach dem Entfernen der Lizenz)
+    for (const p of ['bs', 'ga', 'wg', 'kz', 'nk']) {
+      const ta = $(p === 'nk' ? 'nk-text' : p + '-wid-text'); if (ta && !ta.hidden) { ta.hidden = true; ta.value = ''; }
+      const k = $(p === 'nk' ? 'nk-copy' : p + '-wid-copy'); if (k) k.hidden = true;
+      const f = $(p === 'nk' ? 'nk-info' : p + '-frist'); if (f && p !== 'nk') { f.textContent = ''; f.classList.remove('frist'); } else if (f) f.textContent = '';
+      berWeg(p);
+    }
+    for (const [id, fn] of [['p-bescheid', zeigeBescheid], ['p-gsa', zeigeGSA], ['p-wg', zeigeWG], ['p-kiz', zeigeKiZ], ['p-nk', zeigeNK]]) if (!beimZeigen[id]) fn();
+  });
 
   // ---------------- Alles leeren (App: Wechsel des Vorgangs, Löschen) ----------------
   // Formulare, eingefügte Texte, erkannte Werte, Ergebnisse und fertige Schreiben aller Prüfungen auf den Anfangsstand,
@@ -1309,7 +1416,8 @@ Ergebnis: Pflegegrad 2`;
       for (const el of sec.querySelectorAll('[role="status"]')) el.textContent = '';
       delete sec.dataset.offen; // Formular der Prüfung beim nächsten Öffnen wieder erst nach der Wahl (App: briefOeffnen)
     }
-    for (const id of ['pf-wid-copy', 'bs-wid-copy', 'ga-wid-copy', 'wg-wid-copy', 'kz-wid-copy', 'nk-copy']) if ($(id)) $(id).hidden = true;
+    for (const id of ['pf-wid-copy', 'bs-wid-copy', 'ga-wid-copy', 'wg-wid-copy', 'kz-wid-copy', 'nk-copy', 'bs-ber-copy', 'ga-ber-copy', 'wg-ber-copy', 'kz-ber-copy']) if ($(id)) $(id).hidden = true;
+    for (const id of ['bs-ber', 'ga-ber', 'wg-ber', 'kz-ber']) if ($(id)) $(id).hidden = true;
     for (const id of ['pf-msg', 'nk-info']) if ($(id)) $(id).textContent = '';
     for (const id of ['an-erg', 'pf-wid-liste', 'pf-vorbei']) if ($(id)) $(id).replaceChildren();
     for (const id of ['pf-module']) if ($(id)) for (const el of $(id).querySelectorAll('input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
@@ -1386,7 +1494,8 @@ Ergebnis: Pflegegrad 2`;
       const kopf = { wid: ['bp.wid.bis', 'Widerspruch bis {datum}'], ein: ['bp.ein.bis', 'Einspruch bis {datum}'], klage: ['bp.klage.bis', 'Klage bis {datum}'] }[wort];
       aus.append(h('div', { class: 'frist', role: 'note' },
         h('p', { class: 'frist-wann', text: tA(kopf[0], kopf[1], { datum: de(f.fristende) }) }),
-        h('p', { text: tA('bp.mf.t', 'Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später.') })));
+        h('p', { text: tA('bp.mf.t', MF_TEXT) }),
+        h('p', { class: 'small', text: tA('bp.mf.frueher', MF_FRUEHER) })));
       if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: 'wid', stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
     };
     feld.addEventListener('input', () => { ok = true; feld.classList.remove('pp-erkannt'); zeigen(); });

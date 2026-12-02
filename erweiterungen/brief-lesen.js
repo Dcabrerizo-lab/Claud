@@ -41,6 +41,13 @@ const BriefLesen = (function () {
       !/\b(?:mein|unser|Ihr|den|dem|des|der|diese)\w*\s+(?:\w+\s+)?Bescheid|Bescheid(?:es)?\s+vom\b|einen Bescheid|ein(?:en)? Bescheid/i.test(z));
   }
 
+  // „Einladung“ als Überschrift in den ersten Zeilen (nicht „Ihrer Einladung vom … sind Sie nicht gefolgt“ in einem Minderungsbescheid)
+  // und keine Bescheid-Überschrift davor
+  function einladungKopf(t) {
+    const z = zeilen(t).slice(0, 15), i = z.findIndex((x) => /^(?:Ihre\s+)?Einladung\b(?!\s+vom\b)[^.]{0,60}$/i.test(x));
+    return i >= 0 && !z.slice(0, i + 1).some((x) => /bescheid\b/i.test(x) && !/Bescheid(?:es)?\s+vom\b/i.test(x));
+  }
+
   function erkenne(text) {
     const t = verbinde(text);
     let best = null, bestP = 0; const punkte = {};
@@ -55,6 +62,11 @@ const BriefLesen = (function () {
       if (p > bestP) { best = art; bestP = p; }
     }
     const bescheid = bescheidMerkmale(t);
+    // Einladung des Jobcenters (Meldeaufforderung): Sie ist rechtlich ein Verwaltungsakt und trägt deshalb meist selbst eine Rechtsbehelfsbelehrung
+    // (BA, Fachliche Weisungen § 59 SGB II Rz. 59.1, Stand 01.07.2023, arbeitsagentur.de, abgerufen 02.12.2026). Ein Widerspruch ändert am Termin
+    // nichts (§ 39 Nr. 3 SGB II). Für den Nutzer zählt der Termin, nicht eine Widerspruchsfrist: Steht „Einladung“ als Überschrift oben und
+    // nennt der Brief § 59 SGB II/§ 309 SGB III oder einen Meldetermin, bleibt es eine Einladung (unabhängige Prüfung 02.12.2026).
+    if (bescheid && punkte.termin >= 7 && einladungKopf(t)) return { art: 'termin', titel: ARTEN.termin.titel, sicher: punkte.termin, bescheid: false };
     // Kein Bescheid-Merkmal im Text, aber Anhörung, Mitwirkung oder Einladung: dann ist es kein Bescheid, auch wenn „Jobcenter“,
     // „Grundsicherungsgeld“ und „SGB II“ mehr Punkte bringen (Prüfung Brief 02.12.2026, R1: sonst falsche Widerspruchsfrist statt der echten Frist)
     if (!bescheid && (!best || BESCHEID_ARTEN.indexOf(best) >= 0)) {
@@ -314,7 +326,7 @@ const BriefLesen = (function () {
   const ERKLAERUNG = {
     anh: 'Eine Anhörung kommt, bevor das Amt etwas zu deinen Ungunsten entscheidet, zum Beispiel Geld zurückfordert oder kürzt. Du darfst dich innerhalb der genannten Frist äußern. Erkläre kurz, wie es war, und lege Belege bei. Wenn du nicht antwortest, entscheidet das Amt nach Aktenlage.',
     kg: 'Das ist wohl ein Bescheid der Familienkasse über Kindergeld. Bist du nicht einverstanden, heißt das hier Einspruch, nicht Widerspruch (§ 347 AO). Der Einspruch muss innerhalb eines Monats bei der Familienkasse sein. Der Monat beginnt, wenn der Bescheid als bekannt gegeben gilt: bei Post am vierten Tag, nachdem die Familienkasse ihn zur Post gegeben hat – meist ist das das Datum des Bescheids (§§ 122, 355 AO). Was genau gilt, steht am Ende des Bescheids. SoLo rechnet Kindergeld-Bescheide nicht nach.',
-    termin: 'Das Amt lädt dich zu einem Termin ein. Geh hin und nimm den Brief, deinen Ausweis und die genannten Unterlagen mit. Kannst du nicht kommen (zum Beispiel krank), sag vor dem Termin ab und nenne den Grund, bei Krankheit mit Bescheinigung vom Arzt. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (§ 32 SGB II).',
+    termin: 'Das Amt lädt dich zu einem Termin ein. Geh hin und nimm den Brief, deinen Ausweis und die genannten Unterlagen mit. Kannst du nicht kommen (zum Beispiel krank), sag vor dem Termin ab und nenne den Grund, bei Krankheit mit Bescheinigung vom Arzt. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (§ 32 SGB II). Wer drei Termine nacheinander ohne wichtigen Grund versäumt, kann den Anspruch auf das Geld ganz verlieren (§ 7b Abs. 4 SGB II). Steht im Brief etwas von Widerspruch? Ein Widerspruch ändert nichts am Termin. Du musst trotzdem hingehen (§ 39 SGB II).',
     mit: 'Das Amt braucht noch Unterlagen. Reiche sie bis zur genannten Frist ein, am besten mit Kopie und Eingangsbestätigung. Wenn du etwas nicht rechtzeitig schaffst, schreib das vor Ablauf der Frist und nenne einen Termin. Ohne Unterlagen kann das Amt die Leistung ganz oder teilweise versagen (§ 66 SGB I).'
   };
   // Frist für Anhörung und Mitwirkung: Zeile für Zeile, nur aus Zeilen mit einem Frist-Wort („äußern“, „Unterlagen“, „Frist“ …).
@@ -384,9 +396,13 @@ const BriefLesen = (function () {
   function frist(text, art) { const r = fristFuer(text, art); return r ? r.frist : null; }
   // Was für ein Bescheid (Prüfung Brief 02.12.2026, G3): Aufhebung/Erstattung, Minderung, Ablehnung. Für den Hinweis, dass der Widerspruch
   // die Kürzung meist nicht aufhält bzw. kein Geld bringt (§ 39 SGB II; SGB XII § 86a SGG; Wohngeld § 80 VwGO). null = keiner davon erkannt.
+  // 'wsb' = Widerspruchsbescheid (Überschrift oben): Dagegen gibt es keinen neuen Widerspruch, nur die Klage (§ 87 SGG, § 74 VwGO);
+  // die App zeigt dann „Klage bis …“ statt „Widerspruch bis …“ (unabhängige Prüfung 02.12.2026).
   function unterart(text) {
     const t = verbinde(text);
-    if (/(?:^|[^A-Za-zÄÖÜäöüß])Minderung|Leistungsminderung|(?:^|\s)gemindert/i.test(t)) return 'minderung'; // nicht „Erwerbsminderung“
+    if (zeilen(t).slice(0, 15).some((z) => /^Widerspruchsbescheid\b/i.test(z))) return 'wsb';
+    // nicht „Erwerbsminderung“, nicht „Minderung des Einkommens“ in einem Bewilligungsbescheid (unabhängige Prüfung 02.12.2026)
+    if (/Leistungsminderung|Minderungs(?:bescheid|zeitraum|betrag)|(?:^|[^A-Za-zÄÖÜäöüß])Minderung\s+(?:(?:des|der|Ihres|Ihrer|von)\s+)?(?:Grundsicherungsgeld|Bürgergeld|Auszahlungsanspruch|Leistung|Regelbedarf|Regelsatz|Arbeitslosengeld)|(?:^|[^A-Za-zÄÖÜäöüß])Minderung\s*$|(?:wird|werden)[^.\n]{0,80}\bgemindert|\bmindert sich\b/im.test(t)) return 'minderung';
     if (/Aufhebungs|Erstattungsbescheid|Rücknahme|(?:wird|werden)[^.\n]{0,80}\b(?:aufgehoben|zurückgenommen)|zu erstatten/i.test(t)) return 'aufhebung';
     if (/Ablehnungsbescheid|(?:wird|werden)[^.\n]{0,80}\babgelehnt|lehne[n]?\b[^.\n]{0,60}\bab\b/i.test(t)) return 'ablehnung';
     return null;

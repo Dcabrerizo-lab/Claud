@@ -31,7 +31,10 @@ const Widerspruch = (function () {
     z.push('');
     // Ohne geprüfte Begründung (Angaben unvollständig oder kein Grund gefunden): fristwahrender Widerspruch, Begründung folgt – nie eine halbe Zahlen-Begründung
     const ohne = w.art !== 'pflege' && !(w.punkte || []).length;
-    if (ohne) {
+    // fristwahrend (Privatansicht ohne Profi-Lizenz, Entscheidung David 02.12.2026): abstrakte Vorlage ohne jede Begründung
+    if (ohne && w.fristwahrend) {
+      z.push('Die Begründung reiche ich nach.');
+    } else if (ohne) {
       z.push(w.ueberpruefung ? 'Begründung: Die Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.' : 'Die Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.');
     } else if (w.art === 'pflege') {
       z.push(`Festgestellt wurde Pflegegrad ${w.pflege && w.pflege.pgBescheid != null ? w.pflege.pgBescheid : '…'}. Nach meiner Überzeugung sind die Beeinträchtigungen im Alltag höher, als im Gutachten bewertet.${w.pflege && w.pflege.pgZiel ? ` Ich beantrage die Feststellung von Pflegegrad ${w.pflege.pgZiel}.` : ''}`);
@@ -121,6 +124,22 @@ const Widerspruch = (function () {
     });
   }
 
-  return { text, hoeherstufung, punkteSGB2, punktePflege, punkteHoeher };
+  // Liste für die Beratung (Privatansicht ohne Profi-Lizenz): Stellen, an denen der Bescheid von der allgemeinen Rechnung abweicht,
+  // ohne Bewertung und ohne Begründung, zum Ausdrucken oder Teilen. Deutsch, weil sie für die Beratungsstelle ist.
+  // b = { art, bescheidDatum, heute, posten: [{ name, bescheid, erwartet, recht }], alle: [gleiche Form], grenzen, eur: (x) => Text }
+  function beratungsliste(b) {
+    const was = { pflege: 'Pflegegrad', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag', gsa: 'Grundsicherung im Alter und bei Erwerbsminderung', sgb2: 'Grundsicherungsgeld (Jobcenter)' }[b.art] || 'Bescheid';
+    const wert = (x) => (x == null ? 'nicht eingetragen' : b.eur(x));
+    const zeile = (p, i) => `${i + 1}. ${p.name}: im Bescheid ${wert(p.bescheid)}, allgemeine Rechnung ${wert(p.erwartet)}${p.recht ? ` (${p.recht})` : ''}`;
+    const z = ['Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung', '', `Bescheid: ${was}, vom ${de(b.bescheidDatum)}`, `Erstellt mit SoLo am ${de(b.heute)}`, ''];
+    if ((b.posten || []).length) { z.push('An diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:', ''); b.posten.forEach((p, i) => z.push(zeile(p, i))); }
+    else z.push('SoLo hat keine Abweichung von der allgemeinen Rechnung gefunden.');
+    if ((b.alle || []).length) { z.push('', 'Alle verglichenen Posten:', ''); b.alle.forEach((p, i) => z.push(zeile(p, i))); }
+    if (b.grenzen) z.push('', b.grenzen);
+    z.push('', 'Hinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung.');
+    return z.join('\n');
+  }
+
+  return { text, hoeherstufung, punkteSGB2, punktePflege, punkteHoeher, beratungsliste };
 })();
 if (typeof module !== 'undefined') module.exports = Widerspruch;

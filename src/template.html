@@ -820,6 +820,10 @@
   .ans-h { font-size: 1.5em; margin: 8px 0 12px; }
   .set-gruppe { margin: 0 0 22px; max-width: 60ch; }
   .set-gruppe h3 { margin: 0 0 8px; font-size: 1.05em; }
+  /* Profi-Lizenz (erweiterungen/profi.js): Beschriftung über dem Feld, Code-Feld volle Breite */
+  #profiLizenz label { display: block; margin: 12px 0 4px; }
+  #profiLizenz textarea { width: 100%; box-sizing: border-box; }
+  #profiLizenz .btns { margin-top: 10px; }
   /* Mein Ordner und Einstellungen: Zeilen mit Symbol, Titel, einer Zeile Status und Pfeil; Unterseiten mit „← Zurück“ */
   .zeilen { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; max-width: 60ch; }
   .zeile { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-item, 22px); background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; box-shadow: var(--shadow-s); }
@@ -2410,6 +2414,8 @@
           <p><button type="button" class="schalter" id="sfAllesBtn" role="switch" aria-checked="false" aria-describedby="sfAllesT"><span class="schalter-t" data-t="sf.set.alles"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="sfAllesT" data-t="sf.set.alles.t"></p>
         </div>
+        <!-- Profi-Lizenz für Beratungsstellen (erweiterungen/profi.js baut den Inhalt): volle Bescheid-Auswertung nur im Beratungsmodus mit Lizenz -->
+        <div class="set-gruppe" id="profiLizenz"></div>
       </div>
       <div class="unterseite" id="es-about" data-seite="about" hidden>
         <!--ZURUECK cls=us-zurueck-->
@@ -2499,7 +2505,7 @@
         <li><strong>Antragsmappe:</strong> Wenn du die Mappe teilst oder kopierst, entscheidest du, wohin sie geht. Die App sendet sie nirgendwohin.</li>
         <li><strong>Rückmeldung per E-Mail:</strong> Der Knopf unter den Ergebnissen öffnet nur einen Entwurf in deinem E-Mail-Programm, mit App-Version und Einstufungen, ohne deine Angaben aus dem Formular. Gesendet wird erst, wenn du selbst auf Senden tippst. Ich nutze die Nachricht nur zur Prüfung der Berechnung und lösche sie spätestens nach 12 Monaten.</li>
       </ul>
-      <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von cdnjs; Foto und PDF selbst bleiben auf deinem Gerät. Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</p>
+      <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von jsDelivr; Foto und PDF selbst bleiben auf deinem Gerät. Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</p>
       <p class="small"><strong>Auswertung mit Claude (nur Web-Version innerhalb von Claude):</strong> Wird die Web-Version als Seite in Claude (claude.ai, Anthropic PBC, USA) geöffnet, gibt es zusätzlich die Möglichkeit, ein Foto mit Claude auswerten zu lassen. Das Foto wird nur gesendet, wenn du das Häkchen zur Einwilligung setzt und auf „Mit Claude auswerten“ tippst (Art. 6 Abs. 1 Buchst. a und Art. 9 Abs. 2 Buchst. a DSGVO, weil Unterlagen Gesundheitsdaten enthalten können). Es wird dann an Anthropic in die USA übermittelt und dort nach den Datenschutzbestimmungen von Anthropic verarbeitet. Die Einwilligung ist freiwillig und gilt nur für dieses eine Foto. In der App für Android und iOS gibt es diese Funktion nicht.</p>
       <h3>Lizenzen</h3>
       <ul>

@@ -144,7 +144,7 @@ var FristenOrdner = (function () {
     else { basis.frist = dauerAusText(fz.frist); if (!basis.frist) return null; if (fz.abBrief) { basis.abBrief = true; basis.erhalten = null; } }
     if (fest && !basis.fest) return null; // Feld geleert: nichts raten
     if (art === 'termin' && !basis.fest) return null; // Termin nur als fester Tag
-    var e = { art: art === 'anh' ? 'anh' : art === 'termin' ? 'termin' : 'mit', basis: basis, zeile: fz.zeile }, r = rechne(e);
+    var e = { art: art === 'anh' ? 'anh' : art === 'termin' && fz.termin ? 'termin' : 'mit', basis: basis, zeile: fz.zeile }, r = rechne(e);
     e.bis = r.bis; e.wort = r.wort; e.bekannt = r.bekannt;
     return e;
   }

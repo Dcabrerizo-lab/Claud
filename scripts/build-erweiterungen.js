@@ -10,7 +10,7 @@ function render() {
   const json = (f) => JSON.stringify(JSON.parse(E(f)));
   const teile = {
     RULES: fs.readFileSync(path.join(ROOT, 'src', 'rules.js'), 'utf8'),
-    PFLEGE: E('pflege.js'), IMPORT: E('pflege-import.js'), BESCHEID: E('bescheid-sgb2.js'), BESCHEIDGSA: E('bescheid-gsa.js'), BESCHEIDWG: E('bescheid-wg.js'), BESCHEIDKIZ: E('bescheid-kiz.js'), FRISTEN: E('fristen.js'), WIDERSPRUCH: E('widerspruch.js'), LIZENZ: E('lizenz.js'), NEBENKOSTEN: E('nebenkosten.js'),
+    PFLEGE: E('pflege.js'), IMPORT: E('pflege-import.js'), BESCHEID: E('bescheid-sgb2.js'), BESCHEIDGSA: E('bescheid-gsa.js'), BESCHEIDWG: E('bescheid-wg.js'), BESCHEIDKIZ: E('bescheid-kiz.js'), FRISTEN: E('fristen.js'), WIDERSPRUCH: E('widerspruch.js'), LIZENZ: E('lizenz.js'), PROFI: E('profi.js'), NEBENKOSTEN: E('nebenkosten.js'),
     VORSCHAU: E('vorschau.js')
   };
   let html = E('vorschau.html');
@@ -19,8 +19,8 @@ function render() {
     if (!html.includes(marke)) throw new Error('Platzhalter fehlt: ' + k);
     html = html.replace(marke, () => v + '\n');
   }
-  html = html.replace('/*SCHLUESSEL*/null', () => json('lizenz-schluessel.json')).replace('/*DEMOLIZENZ*/null', () => json('demo-lizenz.json'));
-  const rest = html.match(/\/\*(RULES|PFLEGE|IMPORT|BESCHEID|BESCHEIDGSA|BESCHEIDWG|BESCHEIDKIZ|FRISTEN|WIDERSPRUCH|LIZENZ|NEBENKOSTEN|VORSCHAU|SCHLUESSEL|DEMOLIZENZ)\*\//);
+  html = html.replace('/*PROFISCHLUESSEL*/null', () => json('lizenz-schluessel.json')).replace('/*SCHLUESSEL*/null', () => json('lizenz-schluessel.json')).replace('/*DEMOLIZENZ*/null', () => json('demo-lizenz.json'));
+  const rest = html.match(/\/\*(RULES|PFLEGE|IMPORT|BESCHEID|BESCHEIDGSA|BESCHEIDWG|BESCHEIDKIZ|FRISTEN|WIDERSPRUCH|LIZENZ|PROFI|NEBENKOSTEN|VORSCHAU|SCHLUESSEL|PROFISCHLUESSEL|DEMOLIZENZ)\*\//);
   if (rest) throw new Error('Platzhalter nicht ersetzt: ' + rest[0]);
   // Titel und Stile gehören in den Kopf
   const kopf = [];
