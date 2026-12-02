@@ -264,7 +264,7 @@
   "pfl.ui.bed.stand": "Amounts as of: {stand}.",
   "pfl.pu.geld.t": "Money for care at home (Pflegegeld)",
   "pfl.pu.geld.x": "Paid into the account if relatives, friends or neighbours provide care. The person cared for decides freely what to use it for.",
-  "pfl.pu.geld.m0": "With care levels 4 and 5 this is also possible every quarter on request.",
+  "pfl.pu.geld.m0": "With care levels 4 and 5 the advice visit is also possible every quarter on request.",
   "pfl.pu.geld.w": "With Pflegegeld, a free compulsory advice visit comes to the home once every six months. If it does not take place, the care insurance fund (Pflegekasse) can reduce the Pflegegeld.",
   "pfl.pu.dienst.t": "A care service comes to the home (Pflegesachleistung)",
   "pfl.pu.dienst.x": "No money into the account: the care service bills the Pflegekasse directly up to this amount.",

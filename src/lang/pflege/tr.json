@@ -264,7 +264,7 @@
   "pfl.ui.bed.stand": "Tutarlar {stand} itibarıyla geçerlidir.",
   "pfl.pu.geld.t": "Evde bakım için para (Pflegegeld)",
   "pfl.pu.geld.x": "Yakınlar, arkadaşlar veya komşular bakıyorsa hesaba yatar. Bakılan kişi bunu ne için kullanacağına serbestçe karar verir.",
-  "pfl.pu.geld.m0": "Bakım derecesi 4 ve 5'te istenirse her üç ayda bir de olabilir.",
+  "pfl.pu.geld.m0": "Bakım derecesi 4 ve 5'te danışmanlık istenirse her üç ayda bir de olabilir.",
   "pfl.pu.geld.w": "Pflegegeld ile altı ayda bir ücretsiz zorunlu danışmanlık eve gelir. Yapılmazsa bakım sigortası kasası (Pflegekasse) Pflegegeld'i azaltabilir.",
   "pfl.pu.dienst.t": "Bakım servisi eve gelir (Pflegesachleistung)",
   "pfl.pu.dienst.x": "Hesaba para yok: Bakım servisi bu tutara kadar doğrudan Pflegekasse ile hesaplaşır.",

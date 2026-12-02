@@ -264,7 +264,7 @@
   "pfl.ui.bed.stand": "Sume actualizate la: {stand}.",
   "pfl.pu.geld.t": "Bani pentru îngrijirea acasă (Pflegegeld)",
   "pfl.pu.geld.x": "Vin în cont dacă îngrijesc rudele, prietenii sau vecinii. Persoana îngrijită decide liber pe ce îi folosește.",
-  "pfl.pu.geld.m0": "La gradele de îngrijire 4 și 5, la cerere și în fiecare trimestru.",
+  "pfl.pu.geld.m0": "La gradele de îngrijire 4 și 5, consilierea are loc la cerere și în fiecare trimestru.",
   "pfl.pu.geld.w": "Cu Pflegegeld vine o dată la jumătate de an acasă o consiliere obligatorie gratuită. Dacă nu are loc, casa de asigurări de îngrijire (Pflegekasse) poate reduce Pflegegeld.",
   "pfl.pu.dienst.t": "Un serviciu de îngrijire vine acasă (Pflegesachleistung)",
   "pfl.pu.dienst.x": "Fără bani în cont: serviciul de îngrijire decontează până la această sumă direct cu Pflegekasse.",
