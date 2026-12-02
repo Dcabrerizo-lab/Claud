@@ -245,11 +245,16 @@
     padding: 10px 14px; font-size: 0.92em; margin-bottom: 12px;
   }
   .notice.info { background: var(--na-bg); color: var(--na); }
-  .notices { margin-bottom: 8px; }
+  .notices { margin-bottom: 8px; display: flow-root; } /* Abstand oben bleibt im Kasten (kein Durchreichen an #inhalt, sonst rutschen die Werkzeuge mit) */
   /* Übersetzungshinweis nur einmal: auf der Startwahl, „Deine Angaben“ und im Ergebnis, nicht auf jeder Frage (UX-Audit A, Aufgabe 8) */
   .app.sf-frage #transNotice { display: none; }
   /* Hinweis als erstes Element einer Ansicht: Platz für die Lupe oben in der Ecke lassen, nichts darunter verdecken */
   .nav-kopf[hidden] + .notices > .notice { margin-inline-end: 56px; }
+  /* Steht kein Zurück-Knopf der Seite davor (Fragenfolge, Ergebnis), beginnt der erste sichtbare Hinweis in einer eigenen Zeile
+     unter Lupe und Hilfe (--wzh, Höhe der Werkzeuge, misst src/bausteine.js); nichts liegt mehr darüber (Prüfung 2.12.2026, R3) */
+  .app:not([data-ansicht="start"]) #inhalt .nav-kopf[hidden] + .notices > .notice:not([hidden]) { margin-inline-end: 0; margin-top: var(--wzh, 52px); }
+  .app:not([data-ansicht="start"]) #inhalt .nav-kopf[hidden] + .notices > .notice:not([hidden]) ~ .notice { margin-top: 0; }
+  .app.sf-frage:not([data-ansicht="start"]) #inhalt .nav-kopf[hidden] + .notices > #sampleNotice[hidden] ~ #transNotice ~ .notice:not([hidden]) { margin-top: var(--wzh, 52px); }
 
   .cols { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 900px) {
@@ -1491,6 +1496,14 @@
      Unterseiten die Klasse .uk-karte tragen). Bereichsfarbe: --uk auf der Ansicht (unten), sonst Petrol. */
   .uk-raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 12px; margin: 16px 0; max-width: 640px; }
   .uk-raster > :last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+  /* Andere Sprachen als Deutsch: deutsche Amtsnamen („Grundsicherungsgeld“, „Wohngeldstelle“) haben dort kein Silbentrennungs-Wörterbuch und
+     brächen mitten im Wort um. Kacheln deshalb erst ab etwa 2 × 13em nebeneinander, auf dem Handy einspaltig (Prüfung 2.12.2026, Nr. 8) */
+  .app:not([lang="de"]) .uk-raster { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr)); }
+  .app:not([lang="de"]) .uk-raster > .uk-karte :is(b, h3, .sk-txt > b), .app:not([lang="de"]) .kachel b { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; }
+  /* Telefonnummern und Links zu Stellen: Touch-Ziel mindestens 44 px hoch (Prüfung 2.12.2026, Nr. 8) */
+  #inhalt a[href^="tel:"], #inhalt .behoerde a, #inhalt .bst a { display: inline-flex; align-items: center; min-height: 44px; }
+  .sf-gruppe-h { margin: var(--sp-3) 0 0; font-size: 1em; font-weight: 700; color: var(--ink); } .es-mehr > .sf-gruppe-h:first-child { margin-top: 0; }
+  .weg-txt .weg-dauer { font-weight: 700; }
   /* Geld und Schulden: alle Kacheln einer Auswahl gleich hoch (nicht nur je Zeile), außer bei breiter Schlusskachel */
   #spInhalt > .uk-raster:not(:has(> :last-child:nth-child(odd))) { grid-auto-rows: 1fr; }
   .uk-karte b bdi[lang="de"] { hyphens: auto; -webkit-hyphens: auto; } /* deutscher Amtsbegriff in Übersetzungen: mit Strich trennen */
@@ -1580,6 +1593,10 @@
   .hilfe-teil { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow); padding: var(--sp-4) var(--sp-4); margin-bottom: var(--sp-4); display: grid; gap: var(--sp-2); }
   .hilfe-teil h3 { margin: 0; }
   .hilfe-liste { margin: 0; padding-inline-start: 1.2em; display: grid; gap: var(--sp-2); }
+  .lizenz-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78em; line-height: 1.4; background: var(--bg); border-radius: 8px; padding: var(--sp-3); max-height: 60vh; overflow-y: auto; }
+  .info-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .hilfe-faq { display: grid; gap: 0; } .hilfe-faq details.mehr { border-top: 1px solid var(--line); margin: 0; } .hilfe-faq details.mehr:first-child { border-top: 0; }
+  .hilfe-faq details.mehr > summary { font-size: 1em; text-align: start; } .hilfe-faq details.mehr > p { margin: 0 0 var(--sp-3); }
 
   /* --- Große Schrift (ab 22 px, html.schrift-gross aus src/bausteine.js): Kopf klein, Hauptknopf im ersten Bildschirm, Leisten schmal --- */
   html.schrift-gross .top { gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); align-items: center; }
@@ -2360,6 +2377,8 @@
         <div class="set-gruppe">
           <p class="small muted"><span id="appVersion"></span><br><span class="stand"><span id="stand"></span> <span data-t="foot.3"></span></span></p>
           <p><button type="button" class="linkbtn" id="legalBtn2" data-t="legal.open"></button></p>
+          <p><a class="info-link" id="infoDatenschutz" href="https://dcabrerizo-lab.github.io/Claud/datenschutz.html" target="_blank" rel="noopener" data-t="info.datenschutz"></a></p>
+          <p><a class="info-link" id="infoNutzung" href="https://dcabrerizo-lab.github.io/Claud/nutzungsbedingungen.html" target="_blank" rel="noopener" data-t="info.nutzung"></a></p>
         </div>
         <div class="rules" id="feedback" hidden>
           <details class="mehr mehr-block">
@@ -2431,6 +2450,7 @@
       <h3>Impressum (§ 5 DDG)</h3>
       <p><strong>Anbieter:</strong> <span id="anbieterName">David Cabrerizo</span> (SoLo – Sozialleistungslotse)<br>Haagstraße 33<br>90542 Eckental<br>E-Mail: d.cabrerizo@gmx.de</p>
       <h3>Datenschutz</h3>
+      <p>Vollständige Datenschutzerklärung (mit Rechtsgrundlagen und deinen Rechten): <a class="info-link" id="legalDsLink" href="https://dcabrerizo-lab.github.io/Claud/datenschutz.html" target="_blank" rel="noopener">dcabrerizo-lab.github.io/Claud/datenschutz.html</a>. Nutzungsbedingungen: <a class="info-link" id="legalNbLink" href="https://dcabrerizo-lab.github.io/Claud/nutzungsbedingungen.html" target="_blank" rel="noopener">dcabrerizo-lab.github.io/Claud/nutzungsbedingungen.html</a>. Hier die Kurzfassung:</p>
       <p>SoLo rechnet vollständig auf deinem Gerät. Es gibt keine Konten, keine Tracker und keine Werbung. Deine Angaben werden nicht an einen Server gesendet.</p>
       <ul>
         <li><strong>Was gespeichert wird:</strong> Auf deinem Gerät merkt sich die App deine Eingaben im Formular, die Angaben für die Antragsmappe (Name, Anschrift, Telefon), die gewählte Sprache und die Schriftgröße, damit sie beim nächsten Öffnen noch da sind. Dazu gehören auch deine Postleitzahl und Angaben zu Gesundheit und Behinderung, falls du sie eingibst.</li>
@@ -2455,6 +2475,7 @@
         <li>Zuordnung Postleitzahl zu Ort: GeoNames (geonames.org), CC BY 4.0. Mietenstufen: Anlage zur Wohngeldverordnung (amtliches Werk)</li>
         <li>Zuständige Stellen bundesweit: Portalverbund Online-Gateway (PVOG) von Bund und Ländern (FITKO, servicesuche.bund.de), öffentliche Daten der Verwaltung (§ 4 Datennutzungsgesetz). Gemeindeverzeichnis: Statistisches Bundesamt (Destatis), GV100AD, Verbreitung mit Quellenangabe gestattet. Zuordnung Ortsteil zu Gemeinde: GeoNames, CC BY 4.0</li>
       </ul>
+      <!--LIZENZTEXTE-->
       <h3>Hinweis</h3>
       <p>SoLo gibt eine allgemeine Orientierung nach deinen Angaben und vereinfachten Regeln. SoLo ist keine Rechtsberatung (Rechtsdienstleistungsgesetz) und prüft keinen Einzelfall rechtlich. Die Ergebnisse sind Schätzungen ohne Gewähr; maßgeblich ist allein der Bescheid der zuständigen Stelle. Bei Fragen helfen kostenlose Sozialberatungen, zum Beispiel der Stadt oder der Wohlfahrtsverbände.</p>
       </div>
@@ -2605,6 +2626,20 @@
     <section class="hilfe-teil" aria-labelledby="hilfeAppH">
       <h3 id="hilfeAppH" data-t="hilfe.app.h"></h3>
       <p data-t="first.text"></p>
+    </section>
+    <!-- Häufige Fragen (füllt src/app.js, hilfeFaq) und „Fehler melden“ als E-Mail-Entwurf ohne Angaben aus dem Fragebogen (Prüfung 2.12.2026) -->
+    <section class="hilfe-teil" id="hilfeFaqTeil" aria-labelledby="hilfeFaqH">
+      <h3 id="hilfeFaqH" data-t="hilfe.faq.h"></h3>
+      <div class="hilfe-faq" id="hilfeFaq"></div>
+    </section>
+    <section class="hilfe-teil" id="hilfeFehler" aria-labelledby="hilfeFehlerH">
+      <h3 id="hilfeFehlerH" data-t="hilfe.fehler.h"></h3>
+      <p data-t="hilfe.fehler.t"></p>
+      <div id="hilfeTechnikZeile" hidden>
+        <label class="check"><input type="checkbox" id="hilfeTechnik"> <span id="hilfeTechnikT"></span></label>
+        <p class="small muted" data-t="hilfe.fehler.technik.t"></p>
+      </div>
+      <div class="btns"><a class="btn ghost" id="hilfeFehlerMail" href="#" data-t="hilfe.fehler.btn"></a></div>
     </section>
   </div>
   <nav class="appnav" id="appnav" aria-label="SoLo">

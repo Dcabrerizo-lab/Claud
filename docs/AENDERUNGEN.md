@@ -1,5 +1,16 @@
 # Änderungen (für Tester und Store)
 
+## Nächstes Update (Verkaufsreife)
+
+- Oberfläche: Übersetzungshinweis im Ergebnis überdeckt Suche und Hilfe nicht mehr (eigene Zeile, auch RTL).
+- Pflegegrad-Einschätzung: Sonderregel für Pflegegrad 5 (§ 15 Abs. 4 SGB XI) wird erklärt, auch bei den Punkten; Dauer „etwa 10 bis 15 Minuten“ vorab.
+- Hilfe: 8 häufige Fragen zum Aufklappen, „Fehler melden“ per E-Mail (ohne Angaben aus dem Fragebogen).
+- Über die App: Links zur vollständigen Datenschutzerklärung und zu den Nutzungsbedingungen; volle Lizenztexte.
+- Begrüßung: „SoLo ist keine App einer Behörde.“; Startseite „Etwa 5 Minuten“ (wie im Store).
+- Fragen: Liste „Trifft etwas davon zu?“ nach Themen mit Zwischenüberschriften; Hinweis, wo das Brutto steht; Mietenstufe erklärt.
+- Kacheln in anderen Sprachen auf dem Handy einspaltig (keine Trennung mitten im Amtsnamen); Telefonnummern und Links zu Stellen mit 44 px Tippfläche.
+- Weitergabe: Test, dass alte Dateien mit 4-stelliger PIN lesbar bleiben (neue Dateien nutzen schon den 12-stelligen Code).
+
 Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss steigen). Die Versionsnummer kommt aus dem Build.
 
 ## Nächste Version (in Arbeit)

@@ -1,0 +1,113 @@
+// Oberfläche Verkaufsreife (Prüfung 2.12.2026):
+// - [hilfe-faq] Hilfe mit 8 häufigen Fragen (aufklappbar), Platzhalter aus den Texten der App, in allen 13 Sprachen und Einfacher Sprache
+// - [fehler-melden] „Fehler melden“: E-Mail-Entwurf nur mit Version, Plattform, Sprache; keine Angaben aus dem Fragebogen; abgefangene
+//   Skriptfehler nur im Speicher, nur mit Haken im Entwurf, ohne Text in Anführungszeichen
+// - [info-links] Über die App: Links zur vollständigen Datenschutzerklärung und zu den Nutzungsbedingungen; volle Lizenztexte im Rechtlichen
+// - [keine-behoerde] Begrüßung: „SoLo ist keine App einer Behörde“ in allen Sprachen
+// - [pflege-sonderregel] Pflegegrad 5 wegen besonderer Bedarfskonstellation (§ 15 Abs. 4 SGB XI) wird erklärt, auch in „Punkte je Bereich“
+// - [pflege-dauer] Dauer der Einschätzung vorab (Kachel und erste Frage)
+'use strict';
+const fs = require('fs'), path = require('path');
+const { JSDOM } = require('jsdom');
+const ROOT = path.join(__dirname, '..');
+const { LANGS } = require(path.join(ROOT, 'scripts', 'build.js'));
+let fehler = 0, n = 0;
+const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info) : '')); } };
+
+// ---------- Texte ----------
+const lies = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {});
+const FAQ = ['kosten', 'behoerde', 'daten', 'moeglich', 'aktuell', 'falsch', 'pin', 'offline'];
+const KEYS = ['hilfe.faq.h', 'hilfe.fehler.h', 'hilfe.fehler.t', 'hilfe.fehler.btn', 'hilfe.fehler.technik', 'hilfe.fehler.technik.t', 'hilfe.fehler.vorlage']
+  .concat(...FAQ.map((k) => ['hilfe.faq.' + k + '.f', 'hilfe.faq.' + k + '.a']));
+const ph = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();
+const deB = lies(path.join(ROOT, 'src', 'lang', 'bausteine', 'de.json')), deH = lies(path.join(ROOT, 'src', 'lang', 'de.json'));
+LANGS.forEach((l) => {
+  const b = lies(path.join(ROOT, 'src', 'lang', 'bausteine', l + '.json')), h = lies(path.join(ROOT, 'src', 'lang', l + '.json'));
+  KEYS.forEach((k) => check('[hilfe-faq] ' + l + ': ' + k + ' vorhanden, Platzhalter wie Deutsch', typeof b[k] === 'string' && b[k].trim() && ph(b[k]) === ph(deB[k]), b[k]));
+  ['info.datenschutz', 'info.nutzung', 'pu.schaetzen.dauer'].forEach((k) => check('[info-links] ' + l + ': ' + k, typeof h[k] === 'string' && h[k].trim(), h[k]));
+  check('[keine-behoerde] ' + l + ': Begrüßung beginnt mit dem Satz „keine App einer Behörde“ und ist länger als der Satz', typeof h['first.text'] === 'string' && h['first.text'].length > 60 && (l !== 'de' || h['first.text'].indexOf('SoLo ist keine App einer Behörde.') === 0), h['first.text']);
+});
+const einB = lies(path.join(ROOT, 'src', 'lang', 'einfach', 'bausteine.json'));
+KEYS.forEach((k) => check('[hilfe-faq] Einfache Sprache: ' + k, typeof einB[k] === 'string' && einB[k].trim()));
+check('[keine-behoerde] Einfache Sprache: Begrüßung', /keine App von einem Amt/.test(lies(path.join(ROOT, 'src', 'lang', 'einfach', 'e.json'))['first.text']));
+check('[info-links] Deutsch: Links benannt', /Datenschutzerklärung/.test(deH['info.datenschutz']) && /Nutzungsbedingungen/.test(deH['info.nutzung']));
+
+// ---------- DOM ----------
+const dist = fs.readFileSync(path.join(ROOT, 'dist', 'sozialleistungslotse.html'), 'utf8');
+function starte() {
+  const errors = [], mem = {};
+  const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + dist + '</body></html>', {
+    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start',
+    beforeParse(w) {
+      w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
+      Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });
+      Object.defineProperty(w.navigator, 'languages', { value: ['de-DE'], configurable: true });
+      w.addEventListener('error', (e) => errors.push(e.message));
+    }
+  });
+  return { w: dom.window, d: dom.window.document, errors };
+}
+const warte = (ms) => new Promise((r) => setTimeout(r, ms || 40));
+const klick = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+
+(async () => {
+  const { w, d, errors } = starte();
+  await warte(200);
+  // Häufige Fragen
+  const faq = () => [...d.querySelectorAll('#hilfeFaq details')];
+  check('[hilfe-faq] 8 Fragen, zugeklappt, Frage und Antwort', faq().length === 8 && faq().every((x) => !x.open && x.querySelector('summary').textContent.trim() && x.querySelector('p').textContent.length > 40), faq().length);
+  check('[hilfe-faq] „Ist SoLo eine Behörde?“ – Nein', faq().some((x) => /Behörde\?/.test(x.querySelector('summary').textContent) && /^Nein\. SoLo ist keine App einer Behörde/.test(x.querySelector('p').textContent)));
+  check('[hilfe-faq] Stufen und Wege aus den App-Texten eingesetzt', /„Wahrscheinlich“ und „Möglich“/.test(d.getElementById('hilfeFaq').textContent) && /Einstellungen → Sicherheit und Daten/.test(d.getElementById('hilfeFaq').textContent) && /„PIN vergessen\?“/.test(d.getElementById('hilfeFaq').textContent));
+  const sel = d.getElementById('lang');
+  const offen = [];
+  for (const l of LANGS) {
+    sel.value = l; sel.dispatchEvent(new w.Event('change', { bubbles: true })); await warte(30);
+    const txt = d.getElementById('hilfeFaq').textContent + d.getElementById('hilfeFehler').textContent;
+    if (/\{\w+\}/.test(txt) || faq().length !== 8) offen.push(l);
+  }
+  check('[hilfe-faq] Alle Sprachen: 8 Fragen, keine offenen Platzhalter', offen.length === 0, offen);
+  sel.value = 'de'; sel.dispatchEvent(new w.Event('change', { bubbles: true })); await warte(30);
+  // Fehler melden
+  d.getElementById('hilfeFehlerMail').addEventListener('click', (e) => e.preventDefault()); // kein Seitenwechsel im Test
+  const mail = () => { klick(w, d.getElementById('hilfeFehlerMail')); return decodeURIComponent(d.getElementById('hilfeFehlerMail').getAttribute('href')); };
+  w.eval("document.getElementById('miete') && (document.getElementById('miete').value = '987')");
+  let m = mail();
+  check('[fehler-melden] Entwurf an die Kontaktadresse, Betreff mit Version, Plattform und Sprache', /^mailto:d\.cabrerizo@gmx\.de\?subject=SoLo: Fehler melden \(\d+\.\d+\.\d+\)/.test(m) && /Plattform: web/.test(m) && /Sprache: de/.test(m), m);
+  check('[fehler-melden] Keine Angaben aus dem Fragebogen, keine Technik-Zeile ohne Fehler', !/987|Miete|Technik:/.test(m) && d.getElementById('hilfeTechnikZeile').hidden, m);
+  w.dispatchEvent(new w.ErrorEvent('error', { message: 'Fehler bei "Max Mustermann" in 90402', filename: 'file:///Users/name/Downloads/solo.html', lineno: 12, colno: 3 }));
+  await warte(10);
+  check('[fehler-melden] Abgefangener Fehler: Haken angeboten, ohne Haken nicht im Entwurf', !d.getElementById('hilfeTechnikZeile').hidden && /\(1\)/.test(d.getElementById('hilfeTechnikT').textContent) && !/Technik:/.test(mail()));
+  d.getElementById('hilfeTechnik').checked = true; d.getElementById('hilfeTechnik').dispatchEvent(new w.Event('change', { bubbles: true }));
+  m = mail();
+  check('[fehler-melden] Mit Haken: technische Zeile ohne Text in Anführungszeichen, ohne lange Zahlen, nur Dateiname', /Technik:\nFehler bei "…" in # @ solo\.html:12:3/.test(m) && !/Mustermann|90402|Users/.test(m), m);
+  // Über die App, Rechtliches
+  check('[info-links] Links zur vollständigen Datenschutzerklärung und zu den Nutzungsbedingungen (öffnen außerhalb)', d.getElementById('infoDatenschutz').getAttribute('href') === 'https://dcabrerizo-lab.github.io/Claud/datenschutz.html' && d.getElementById('infoNutzung').getAttribute('href') === 'https://dcabrerizo-lab.github.io/Claud/nutzungsbedingungen.html' && d.getElementById('infoDatenschutz').textContent === deH['info.datenschutz']);
+  const liz = d.getElementById('lizenzTexte');
+  check('[info-links] Volle Lizenztexte (MIT, Apache 2.0, OFL 1.1) mit Copyright-Hinweisen', liz && /Permission is hereby granted/.test(liz.textContent) && /TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION/.test(liz.textContent) && /SIL OPEN FONT LICENSE Version 1\.1/.test(liz.textContent) && /Kazuhiko Arase/.test(liz.textContent) && /Drifty Co\./.test(liz.textContent) && /Braille Institute/.test(liz.textContent));
+  check('[keine-behoerde] Begrüßung zeigt den Satz', /^SoLo ist keine App einer Behörde\./.test(d.querySelector('#firstNotice p').textContent));
+  // Pflege: Dauer und Sonderregel
+  const PA = w.eval("typeof PflegeAssistent !== 'undefined' ? PflegeAssistent : null"), P = w.eval("typeof Pflege !== 'undefined' ? Pflege : null");
+  if (PA && P) {
+    const box = d.createElement('div'); d.body.appendChild(box);
+    PA.start(box, { antworten: Object.assign(PA.neu(), { alterJahre: '78' }) });
+    check('[pflege-dauer] Erste Frage nennt die Dauer (10 bis 15 Minuten, Aufhören jederzeit)', /etwa 10 bis 15 Minuten/.test(box.textContent) && /jederzeit/.test(box.textContent), box.textContent.slice(0, 200));
+    const vier = P.KRITERIEN.filter((k) => k.m === 4).map((k) => k.id), stufen = {}; vier.forEach((id) => { stufen[id] = 3; });
+    const mit = Object.assign(PA.neu(), { alterJahre: '78', bk: true, vor: { 1: true, 4: true }, stufen });
+    const r = P.rechne(PA.eingabe(mit, null)), pgP = P.grad(r.gesamt, false);
+    PA.start(box, { antworten: mit, ergebnis: true });
+    const t = box.textContent;
+    check('[pflege-sonderregel] Pflegegrad 5 mit Erklärung der Sonderregel (§ 15 Abs. 4 SGB XI) direkt unter dem Ergebnis', r.pg === 5 && r.gesamt < 90 && /Wahrscheinlich Pflegegrad 5/.test(t) && box.querySelector('.pa-besonders') && /§ 15 Abs\. 4 SGB XI/.test(box.querySelector('.pa-besonders').textContent), t.slice(0, 400));
+    check('[pflege-sonderregel] „Punkte je Bereich“ sagt, welcher Grad nach Punkten allein herauskäme', pgP >= 1 && pgP < 5 && box.querySelector('.pa-punkte-box .pa-besonders-punkte') && box.querySelector('.pa-punkte-box .pa-besonders-punkte').textContent.indexOf('Pflegegrad ' + pgP + '.') > 0, pgP);
+    PA.start(box, { antworten: Object.assign(PA.neu(), { alterJahre: '78', bk: true, vor: { 1: true } }), ergebnis: true });
+    check('[pflege-sonderregel] Ohne Punkte: „gäbe es keinen Pflegegrad“', /gäbe es keinen Pflegegrad/.test(box.textContent));
+    PA.start(box, { antworten: Object.assign(PA.neu(), { alterJahre: '78', bk: false, vor: { 4: true }, stufen }), ergebnis: true });
+    check('[pflege-sonderregel] Ohne Sonderregel kein Hinweis', !box.querySelector('.pa-besonders') && !box.querySelector('.pa-besonders-punkte'));
+    box.remove();
+  } else check('[pflege-sonderregel] Pflege-Einschätzung im Paket', false);
+  w.eval("document.getElementById('goPflege').click()"); await warte(50);
+  const k = d.getElementById('pu-schaetzen');
+  check('[pflege-dauer] Kachel „Pflegegrad selbst einschätzen“ nennt die Dauer', k && /10 bis 15 Minuten/.test(k.textContent), k && k.textContent);
+  check('Keine unerwarteten Skriptfehler', errors.filter((e) => !/Max Mustermann/.test(e)).length === 0, errors);
+  console.log(fehler ? fehler + ' von ' + n + ' FEHLGESCHLAGEN' : 'Oberfläche Verkaufsreife: alle ' + n + ' Prüfungen bestanden');
+  process.exit(fehler ? 1 : 0);
+})();
