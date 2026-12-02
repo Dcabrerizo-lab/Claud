@@ -595,5 +595,19 @@
   "bp.sa.nettoFrei": "Biroul de asistență socială (Sozialamt) a calculat se pare suma scutită pentru salariul dumneavoastră din venitul net. Multe birouri de asistență socială calculează 30 % din venitul brut (de exemplu Hamburg și Bremen în instrucțiunile lor administrative). Atunci ați primi cu {diff} mai mult ajutor de bază pe lună. Legea nu spune acest lucru clar (§ 82 Abs. 3 SGB XII). Întrebați la biroul de asistență socială sau depuneți, din precauție, contestație (Widerspruch) în termen.",
   "bp.sa.zwischen": "În decizie s-a socotit cu {diff} mai mult venit pe lună decât la o sumă scutită de 30 % din salariul brut. Nu se potrivește nici cu calculul cu 30 % din net. Nu e clar cum a calculat oficiul social (Sozialamt). Întrebați la Sozialamt sau faceți din precauție contestație (Widerspruch) în termen.",
   "t.hlu.wg": "Locuiți cu alte persoane într-o locuință, de exemplu într-un WG. Sozialamt poate presupune că aveți o gospodărie comună și că vă sprijină (§ 39 SGB XII). Puteți dovedi contrariul, de exemplu printr-o declarație că fiecare își administrează singur banii.",
-  "beh.pruefenPvog": "Adresa provine din registrul oficial al federației și al landurilor (Portalverbund, servicesuche.bund.de, preluată la {stand}). Verificați înainte de trimitere, instituțiile se mută uneori."
+  "beh.pruefenPvog": "Adresa provine din registrul oficial al federației și al landurilor (Portalverbund, servicesuche.bund.de, preluată la {stand}). Verificați înainte de trimitere, instituțiile se mută uneori.",
+  "el.fotoWeb": "Alegeți o fotografie a scrisorii",
+  "el.beta.t": "Recunoașterea poate greși – vă rugăm verificați",
+  "el.keineFrist": "SoLo nu a găsit niciun termen în scrisoare. Asta nu înseamnă că nu există. Citiți în scrisoare până când trebuie să faceți ceva.",
+  "el.vs.unsicher": "SoLo nu a recunoscut sigur scrisoarea. Vă rugăm alegeți:",
+  "el.vs.waehle": "Vă rugăm alegeți ce se potrivește scrisorii:",
+  "el.vs.fehlt": "Vă rugăm alegeți expeditorul și tipul scrisorii.",
+  "bp.datum.sonst": "Nu este corectă? Introduceți mai sus data corectă.",
+  "bp.datum.zukunft": "Această dată este în viitor. Vă rugăm comparați-o cu scrisoarea și introduceți data corectă.",
+  "bp.mf.leer": "Introduceți data deciziei. SoLo arată apoi până când curge termenul.",
+  "bp.mf.vorbei": "După acest calcul, termenul a expirat la {datum}. Dacă scrisoarea a sosit mai târziu sau lipsește informarea privind căile de atac (Rechtsbehelfsbelehrung), s-ar putea să mai fie posibil. Întrebați repede un centru de consiliere.",
+  "bp.ua.jc.aufhebung": "Important: contestația nu oprește anularea (§ 39 SGB II). Jobcenterul poate totuși să plătească mai puțin sau nimic. Restituirea banilor trebuie de obicei plătită abia după ce s-a decis asupra contestației (§ 86a SGG). Dacă aveți nevoie urgentă de bani, puteți depune o cerere urgentă la instanța socială. Nu costă nimic. Cel mai bine cereți repede consiliere.",
+  "bp.ua.jc.minderung": "Important: contestația nu oprește reducerea (§ 39 SGB II). Jobcenterul plătește totuși deocamdată mai puțin. Dacă aveți nevoie urgentă de bani, puteți depune o cerere urgentă la instanța socială. Nu costă nimic. Cel mai bine cereți repede consiliere.",
+  "bp.ua.ablehnung": "Important: doar contestația nu aduce încă bani. Dacă aveți nevoie urgentă de bani, puteți depune o cerere urgentă la instanța socială. Nu costă nimic. Cel mai bine cereți repede consiliere.",
+  "bp.ua.wg.ablehnung": "Important: doar contestația sau acțiunea în instanță nu aduc încă ajutor pentru locuință (Wohngeld). Dacă aveți nevoie urgentă de bani, întrebați un centru de consiliere dacă e posibilă o cerere urgentă la instanța administrativă."
 }
