@@ -12,7 +12,7 @@
   "sf.q.algZeit": "Hat die Person in den letzten 30 Monaten mindestens 12 Monate gearbeitet und Beiträge gezahlt?",
   "sf.h.ekArt": "Gibt es zwei Einkommen? Wähle hier das größere. Das zweite fragt die App danach. Kindergeld, Wohngeld und Kinderzuschlag gehören nicht hierher.",
   "sf.q.brutto.lohn": "Wie viel Lohn gibt es im Monat vor den Abzügen (brutto)?",
-  "sf.h.mietstufe": "Die Mietenstufe ist wichtig für das Wohngeld. Du weißt sie nicht? Dann rechnet die App vorsichtig.",
+  "sf.h.mietstufe": "Die Mietenstufe zeigt: So teuer ist Wohnen in einer Gemeinde. Stufe I ist günstig, Stufe VII ist teuer. Danach richtet sich, wie viel Miete beim Wohngeld höchstens zählt. Die Wohngeldstelle kennt die Stufe. Du weißt sie nicht? Dann rechnet die App vorsichtig.",
   "sf.h.vermoegen": "Geld auf dem Konto, auf dem Sparbuch und in Wertpapieren. Die eigene Wohnung und das Auto zählen hier nicht.",
   "sf.h.bezug": "Dann zeigt die App: Das bekommst du schon. Und sie prüft, was du noch bekommen kannst."
 }

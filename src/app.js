@@ -15,6 +15,19 @@
   var UMFANG = /*UMFANG*/ 'voll';
   var VAR_START = UMFANG === 'start';
   var BEREICHE_AUS = /*BEREICHE-AUS*/ [];
+  // Abgefangene Skriptfehler (Prüfung 2.12.2026): nur im Speicher dieser Sitzung, nie gespeichert, nie automatisch gesendet. Unter „Hilfe → Fehler
+  // melden“ kann die Person sie freiwillig als technische Zeile in den E-Mail-Entwurf übernehmen. Text in Anführungszeichen und lange Zahlen
+  // fallen weg (Fehlermeldungen können Teile von Eingaben enthalten, z. B. bei JSON), von der Datei bleibt nur der Name.
+  var SKRIPTFEHLER = [];
+  function skriptFehler(msg, quelle, zeile, spalte) {
+    if (SKRIPTFEHLER.length >= 5) return;
+    var m = String(msg || '').replace(/["'„“”‚‘’`«»][^"'„“”‚‘’`«»]*["'„“”‚‘’`«»]/g, '"…"').replace(/\d{3,}/g, '#').replace(/\s+/g, ' ').slice(0, 160);
+    var q = String(quelle || '').split(/[\\/]/).pop().replace(/[?#][\s\S]*$/, '').slice(0, 40);
+    SKRIPTFEHLER.push(m + (q ? ' @ ' + q + ':' + (Number(zeile) || 0) + ':' + (Number(spalte) || 0) : ''));
+    try { hilfeTechnikZeigen(); } catch (e) { /* Hilfe noch nicht aufgebaut */ }
+  }
+  window.addEventListener('error', function (e) { if (e && e.message) skriptFehler(e.message, e.filename, e.lineno, e.colno); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; skriptFehler('Promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0); });
   // Was zu einem Bereich gehört: Ansichten (auch Adressen #…), Startkachel, Suchziele (src/suche.js), Teile der Löschliste
   var BEREICH_TEILE = {
     geld: { ansichten: ['sparen', 'haushalt', 'schulden', 'pfaendung'], kachel: 'goGeld', suche: /^(geld|g-.+)$/, loeschen: ['clear.teil.haushalt', 'sl.ordner'] },
@@ -787,6 +800,7 @@
     $('stand').textContent = t('stand', { stand: standL() });
     $('vertrauenT').textContent = t('vertrauen', { stand: standL() }); // Stand und Herkunft der Zahlen sichtbar am Ergebnis
     $('appVersion').textContent = t('set.version', { v: APPVERSION });
+    hilfeFaq(); // häufige Fragen in der Hilfe (Platzhalter aus den Texten der App)
     einfacheSpracheAnzeigen();
     if (window.PruefpaketEinfach) window.PruefpaketEinfach.setze(lang === 'de' && einfachSprache, $('v-briefe')); // „Brief prüfen“ in Einfacher Sprache (src/lang/einfach/brief/brief.json)
     if (window.Haushalt && Haushalt.sprache) sicht('haushalt', function () { Haushalt.sprache(); }); // Haushaltsplan (src/haushalt.js) in der neuen Sprache zeichnen
@@ -1120,6 +1134,13 @@
     if (NATIVE && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') { $('anbieterName').textContent = 'Natascha Cabrerizo y Polo'; document.documentElement.classList.add('ios'); }
     $('legalBtn').addEventListener('click', function () { openLegal($('legalBtn')); });
     $('legalBtn2').addEventListener('click', function () { openLegal($('legalBtn2')); });
+    // Hilfe: „Fehler melden“ baut den Entwurf beim Tippen neu (aktuelle Sprache, Haken für technische Zeilen)
+    $('hilfeFehlerMail').addEventListener('click', function () { $('hilfeFehlerMail').setAttribute('href', fehlerMail()); });
+    $('hilfeTechnik').addEventListener('change', function () { $('hilfeFehlerMail').setAttribute('href', fehlerMail()); });
+    // Vollständige Datenschutzerklärung je Plattform (Apple 5.1.1): iPhone-App mit eigener Erklärung der Anbieterin
+    if (plattform() === 'ios') ['infoDatenschutz', 'legalDsLink'].forEach(function (id) { var a = $(id); a.href = 'https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html'; if (id === 'legalDsLink') a.textContent = 'dcabrerizo-lab.github.io/Claud/datenschutz-ios.html'; });
+    // Häufige Fragen und „Fehler melden“ sprechen mit Du und beschreiben SoLo: in der Pflege-Variante (Sie-Ebene) nicht zeigen
+    if (VAR_PFLEGE) { $('hilfeFaqTeil').hidden = true; $('hilfeFehler').hidden = true; }
     $('firstOk').addEventListener('click', function () { $('firstNotice').hidden = true; Store.set('lotse.ack', '1'); });
     // Links ins Netz öffnen in der App im Systembrowser, Anker innerhalb der Seite bleiben
     document.addEventListener('click', function (e) {
@@ -1184,6 +1205,41 @@
     var body = 'SoLo ' + APPVERSION + ', Sprache ' + lang + ', Datum ' + today() + '\n\nErgebnis in SoLo:\n' + (z.length ? z.join('\n') : '- keine Leistung wahrscheinlich oder möglich') +
       '\n\nWas steht in meinem Bescheid? (Leistung, Betrag, ab welchem Monat):\n\n\nWas ich in SoLo angegeben habe (freiwillig, ohne Namen und Anschrift):\n\n';
     return 'mailto:' + KONTAKT + '?subject=' + encodeURIComponent('SoLo: Ergebnis passt nicht zu meinem Bescheid') + '&body=' + encodeURIComponent(body);
+  }
+
+  // Hilfe: häufige Fragen (aufklappbar) in der App-Sprache. Namen von Stufen, Knöpfen und Einstellungen kommen aus den Texten der App,
+  // damit sie auch nach einer Korrektur der Übersetzung zusammenpassen (Prüfung 2.12.2026).
+  var FAQ = ['kosten', 'behoerde', 'daten', 'moeglich', 'aktuell', 'falsch', 'pin', 'offline'];
+  function hilfeFaq() {
+    var box = $('hilfeFaq'); if (!box) return;
+    var pf = I18N[lang] && I18N[lang]['meta.dir'] === 'rtl' ? ' ← ' : ' → ';
+    var w = { ja: t('lvl.ja'), vielleicht: t('lvl.vielleicht'), fehler: t('hilfe.fehler.h'), knopf: t('vg.sperre.vergessen'), pfad: '' };
+    var pfade = { daten: t('nav.einst') + pf + t('set.sicher.h'), aktuell: t('nav.einst') + pf + t('set.about.h') };
+    var offen = {}; box.querySelectorAll('details[open]').forEach(function (d) { offen[d.getAttribute('data-f')] = true; });
+    box.textContent = '';
+    FAQ.forEach(function (k) {
+      w.pfad = pfade[k] || '';
+      var d = document.createElement('details'); d.className = 'mehr'; d.setAttribute('data-f', k); d.open = !!offen[k];
+      var su = document.createElement('summary'); su.textContent = t('hilfe.faq.' + k + '.f', w);
+      var p = document.createElement('p'); p.textContent = t('hilfe.faq.' + k + '.a', w);
+      d.appendChild(su); d.appendChild(p); box.appendChild(d);
+    });
+    hilfeTechnikZeigen();
+  }
+  // „Fehler melden“: E-Mail-Entwurf an die Kontaktadresse aus dem Impressum. Nur App-Version, Plattform und Sprache, keine Angaben aus dem
+  // Fragebogen; technische Fehlerzeilen nur mit Haken. Gesendet wird nur, wenn die Person es selbst tut.
+  function plattform() { try { return NATIVE && window.Capacitor && window.Capacitor.getPlatform ? String(window.Capacitor.getPlatform()) : 'web'; } catch (e) { return 'web'; } }
+  function hilfeTechnikZeigen() {
+    var z = $('hilfeTechnikZeile'); if (!z) return;
+    z.hidden = !SKRIPTFEHLER.length;
+    $('hilfeTechnikT').textContent = t('hilfe.fehler.technik', { n: String(SKRIPTFEHLER.length) });
+    $('hilfeFehlerMail').setAttribute('href', fehlerMail());
+  }
+  function fehlerMail() {
+    var body = 'SoLo ' + APPVERSION + (UMFANG !== 'voll' ? ' (' + UMFANG + ')' : '') + (VAR_PFLEGE ? ' (Pflege)' : '') + '\nPlattform: ' + plattform() +
+      '\nSprache: ' + lang + (lang === 'de' && einfachSprache ? ' (Einfache Sprache)' : '') + '\nDatum: ' + today() + '\n\n' + t('hilfe.fehler.vorlage') + '\n\n\n';
+    if (SKRIPTFEHLER.length && $('hilfeTechnik') && $('hilfeTechnik').checked) body += 'Technik:\n' + SKRIPTFEHLER.join('\n') + '\n';
+    return 'mailto:' + KONTAKT + '?subject=' + encodeURIComponent('SoLo: Fehler melden (' + APPVERSION + ')') + '&body=' + encodeURIComponent(body);
   }
 
   function resultText(r) { return r.tx.map(function (x) { return t('t.' + x[0], x[1]); }).join(' '); }
@@ -4994,7 +5050,8 @@
       var l = box.appendChild(el('div', null, 'weg-liste'));
       [['hilfe', 'pu.hilfe', 'pu.hilfe.t', '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/>', function () { puOeffnen('pg'); }],
         ['schaetzen', 'pu.schaetzen', 'pu.schaetzen.t', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h3"/><path d="M13.5 16l1.8 1.8 3.2-3.6"/>', function () { paOeffnen(true); }]].forEach(function (x) {
-        var b = nhKnopf('weg', '<span class="weg-sym" aria-hidden="true"><svg viewBox="0 0 24 24">' + x[3] + '</svg></span><span class="weg-txt"><b>' + esc(t(x[1])) + '</b><span>' + esc(t(x[2])) + '</span></span>', null, x[4]);
+        var dauer = x[0] === 'schaetzen' ? '<span class="weg-dauer">' + esc(t('pu.schaetzen.dauer')) + '</span>' : ''; // Zeitangabe vorab (Prüfung 2.12.2026)
+        var b = nhKnopf('weg', '<span class="weg-sym" aria-hidden="true"><svg viewBox="0 0 24 24">' + x[3] + '</svg></span><span class="weg-txt"><b>' + esc(t(x[1])) + '</b><span>' + esc(t(x[2])) + '</span>' + dauer + '</span>', null, x[4]);
         b.id = 'pu-' + x[0];
         if (x[0] === 'schaetzen' && typeof PflegeAssistent === 'undefined') b.hidden = true;
         l.appendChild(b);
