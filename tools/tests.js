@@ -78,7 +78,7 @@ const rang = (t) => { const i = LANG.indexOf(path.basename(t.datei)); return i <
 // --teil k/n (CI-Matrix): Tests nach gemessener Dauer gleichmäßig auf n Teile verteilt (jeder Test in genau einem Teil,
 // alle Teile zusammen = die ganze Liste; feste Verteilung, unabhängig vom Rechner). Sekunden aus CI, einzeln gemessen am 21.11.2026.
 const DAUER = { 'test-jahreswechsel.js': 113, 'test-anzeige.js': 83, 'dom-test.js': 23, 'test-altstaende.js': 21, 'test-mietgrenze-dom.js': 21,
-  'test-strict.js': 20, 'test-vorgaenge-app.js': 18, 'test-schritte.js': 13, 'test-fristen-dom.js': 12, 'test-weitergabe-boese.js': 11, 'test-raster.js': 11, 'test-vorgang-wechsel-dom.js': 10 };
+  'test-strict.js': 20, 'test-vorgaenge-app.js': 18, 'test-schritte.js': 13, 'test-fristen-dom.js': 12, 'test-weitergabe-boese.js': 11, 'test-raster.js': 11, 'test-vorgang-wechsel-dom.js': 10, 'test-umfang-start-dom.js': 18 };
 let auswahl = tests;
 if (teil) {
   const last = Array(teil[1]).fill(0), zu = new Map();

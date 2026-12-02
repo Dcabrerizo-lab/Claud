@@ -899,3 +899,154 @@ Gargaarka bulshada Jarmalka
 Wohngeld,Kindergeld,Bürgergeld,Jarmalka,gargaar,lacagta carruurta,kirada,Jobcenter,racfaan
 ```
 (90 Zeichen)
+
+---
+
+## Start-Version 1.11.0 (UMFANG=start, Entwurf 02.12.2026)
+
+Die Store-App 1.11.0 wird als Start-Version gebaut (`docs/UMFANG-START.md`, deutsche Fassung komplett in `docs/STORE-START.md`): ohne „Geld und Schulden“
+und „Ich ziehe aus“. Für diese Version in **jeder Sprache** oben drei Stellen ändern, sonst verspricht der Text Funktionen, die die App nicht zeigt:
+
+1. **Kurzbeschreibung:** nur Deutsch und Türkisch nennen „Geld planen“ bzw. „bütçeni planla“ → Ersatz unten. Die übrigen Sprachen bleiben.
+2. **Beschreibung:** den Absatz „Geld, Schulden und Pflege“ (6. Absatz) durch den Absatz „Pflege“ unten ersetzen. Die angegebene Zeichenzahl neu zählen.
+3. **Schlüsselwörter:** nur Deutsch nennt „Pfändung“ → Ersatz unten. Die übrigen Sprachen bleiben.
+
+Nicht muttersprachlich geprüft (wie oben). Die Ersatz-Absätze sind aus den vorhandenen Übersetzungen genommen (Satz „Pflege: …“ des alten Absatzes).
+
+### Deutsch – de
+
+Kurzbeschreibung (max. 80):
+
+```
+32 Sozialleistungen prüfen, Briefe vom Amt verstehen, Hilfe bei Pflege. Offline.
+```
+(80 Zeichen)
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+Pflege
+Leistungen je Pflegegrad und den Pflegegrad selbst einschätzen.
+```
+
+Schlüsselwörter (max. 100):
+
+```
+Wohngeld,Bürgergeld,Grundsicherung,Kinderzuschlag,Bescheid,Widerspruch,Pflegegrad,Pflege,Vorlesen
+```
+(97 Zeichen)
+
+### Englisch – en
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+Care
+Benefits for each care level and estimating the care level yourself.
+```
+
+### Türkisch – tr
+
+Kurzbeschreibung (max. 80):
+
+```
+32 sosyal yardımı kontrol et, resmi mektupları anla, bakım desteği. Çevrimdışı.
+```
+(79 Zeichen)
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+Bakım
+Bakım derecesine göre yardımlar ve bakım derecesini kendin tahmin etme.
+```
+
+### Arabisch – ar
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+الرعاية
+المساعدات حسب درجة الرعاية وتقدير درجة الرعاية بنفسك.
+```
+
+### Russisch – ru
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+Уход
+Выплаты по степеням ухода и самостоятельная оценка степени ухода.
+```
+
+### Ukrainisch – uk
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+Догляд
+Виплати за ступенями догляду й самостійна оцінка ступеня догляду.
+```
+
+### Polnisch – pl
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+Opieka
+Świadczenia według stopnia opieki i samodzielna ocena stopnia opieki.
+```
+
+### Rumänisch – ro
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+Îngrijire
+Prestații pe grade de îngrijire și estimarea singur a gradului de îngrijire.
+```
+
+### Französisch – fr
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+Soins
+Aides selon le degré de dépendance et estimation du degré par toi-même.
+```
+
+### Dari – fa-AF
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+مراقبت
+کمک‌ها بر اساس درجه مراقبت و تخمین درجه مراقبت توسط خودتان.
+```
+
+### Farsi – fa
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+مراقبت
+کمک‌ها بر اساس درجه مراقبت و تخمین درجه مراقبت توسط خودتان.
+```
+
+### Paschtu – ps
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+پاملرنه
+د پاملرنې د درجې له مخې مرستې او د پاملرنې د درجې پخپله اټکل.
+```
+
+### Somali – so
+
+Absatz statt „Geld, Schulden und Pflege“:
+
+```
+Daryeel
+Gargaarka heer kasta oo daryeel iyo adiga oo qiyaasaya heerka daryeelka.
+```

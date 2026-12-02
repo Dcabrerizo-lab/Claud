@@ -1,0 +1,236 @@
+// Start-Version (UMFANG=start, Entscheidung David 02.12.2026): schlanke Store-Fassung mit „Welche Hilfen stehen mir zu?“, „Ich habe einen Brief
+// bekommen“, „Pflege“ und „Mein Ordner“. „Geld und Schulden“ und „Ich ziehe aus“ sind ausgeblendet (scripts/build.js UMFAENGE, src/app.js BEREICHE_AUS).
+// Baut beide Fassungen im Speicher (scripts/build.js render) und prüft in JSDOM:
+//  - nur 3 Startkacheln + Leiste (Start, Mein Ordner, Einstellungen)
+//  - Suche: keine Treffer in Schulden, Pfändung, Haushalt, Spartipps, Ausziehen
+//  - keine sichtbaren Wege in die Bereiche auf Start, Ergebnis, Brief, Pflege, Ordner, Hilfe, Einstellungen
+//  - Adressen (#sparen, #schulden …) und alte gespeicherte Ansichten fallen auf die Startseite zurück
+//  - gespeicherte Daten der Bereiche bleiben erhalten (spätere Freischaltung); „Alle Angaben löschen“ nennt die Bereiche nicht
+//  - 13 Sprachen ohne leere Texte
+//  - volle Fassung unverändert (Kacheln, Suche, Ordner-Zeilen)
+// Aufruf: node test/test-umfang-start-dom.js
+'use strict';
+const { JSDOM } = require('jsdom');
+const fs = require('fs'), path = require('path');
+const ROOT = path.join(__dirname, '..');
+const { render, UMFAENGE, LANGS } = require(path.join(ROOT, 'scripts', 'build.js'));
+
+let fails = 0, n = 0;
+const check = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [umfang-start] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 400))); } };
+
+const start = render({ umfang: 'start' });
+const voll = render({ umfang: 'voll' });
+const I18N = new Function(start.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N;')();
+
+// ---------- Bau ----------
+check('Bau: Liste der ausgeblendeten Bereiche an einer Stelle (scripts/build.js)', JSON.stringify(UMFAENGE.start.aus) === '["geld","ausziehen"]' && UMFAENGE.voll.aus.length === 0);
+check('Bau: Start-Datei mit UMFANG "start" und Bereichen', /var UMFANG = "start";/.test(start.html) && /var BEREICHE_AUS = \["geld","ausziehen"\];/.test(start.html) && start.variante.datei === 'solo-start.html');
+check('Bau: volle Fassung mit UMFANG voll, Datei unverändert', /var UMFANG = +'voll';/.test(voll.html) && /var BEREICHE_AUS = +\[\];/.test(voll.html) && voll.variante.datei === 'sozialleistungslotse.html');
+check('Bau: Code der Bereiche bleibt in der Start-Datei (Freischaltung per Update)', /var Haushalt = /.test(start.html) && /var Ausziehen = /.test(start.html) && /var Schulden = /.test(start.html));
+check('Bau: Pflege-App unverändert (UMFANG gilt dort nicht)', render({ variante: 'pflege', umfang: 'start' }).variante.umfang.id === 'voll');
+const distStart = path.join(ROOT, 'dist', 'solo-start.html');
+if (fs.existsSync(distStart)) check('dist/solo-start.html ist die Start-Fassung', /var UMFANG = "start";/.test(fs.readFileSync(distStart, 'utf8')));
+// Texte der Start-Fassung: alle 13 Sprachen gefüllt, ohne Schulden/Pfändung
+const startTexte = ['l.einsKurz', 'clear.teil.mehr'];
+LANGS.forEach((l) => startTexte.forEach((k) => check('Texte ' + l + ': ' + k + ' gefüllt', typeof I18N[l][k] === 'string' && I18N[l][k].trim().length > 3)));
+check('Texte: Löschen nennt keine Schulden-Liste und keinen Pfändungsrechner', !/Schulden|Pfändung/.test(I18N.de['l.einsKurz'] + I18N.de['clear.teil.mehr']));
+
+// ---------- Oberfläche ----------
+function app(html, store, hash) {
+  const errors = [];
+  const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
+    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/' + (hash || '#start'),
+    beforeParse(w) {
+      w.__SOLO_TEST__ = true;
+      w.addEventListener('error', (e) => errors.push(String(e.error || e.message)));
+      w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {}; w.print = function () {};
+      w.confirm = () => true;
+      Object.defineProperty(w.navigator, 'languages', { value: ['de-DE', 'de'], configurable: true });
+      Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } }, configurable: true });
+    }
+  });
+  const w = dom.window, d = w.document;
+  return { w, d, $: (id) => d.getElementById(id), errors, ansicht: () => d.getElementById('app').getAttribute('data-ansicht'), zu: () => w.close() };
+}
+const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
+const sichtbar = (el) => !!el && !el.hidden && !el.closest('[hidden], .umfang-aus, .var-aus');
+// Wege in die ausgeblendeten Bereiche: Knöpfe/Links mit diesen Namen oder Kennungen
+const WEG_TEXT = /Geld und Schulden|Schulden-Liste|Haushaltsplan|Haushaltsbuch|Pfändung|P-Konto|ziehe aus|Spartipp|Sparen im Alltag|Geld sparen|Krisen-Check/i;
+const WEG_ID = /^(goGeld|goAusziehen|an-pfaendung|or-haushalt|or-schulden|or-pfaendung|or-ausziehen|sl-|hb-|gs-|az-)/;
+function wege(d, wurzel) {
+  const r = [];
+  (wurzel || d).querySelectorAll('button, a, summary, [role="button"]').forEach((b) => {
+    if (!sichtbar(b)) return;
+    const txt = b.textContent.replace(/\s+/g, ' ').trim();
+    if (WEG_TEXT.test(txt) || WEG_ID.test(b.id || '')) r.push((b.id || b.className) + ': ' + txt.slice(0, 60));
+  });
+  return r;
+}
+const ZIEL_AUS = /^(geld|g-.+|ausziehen|a-.+)$/;
+const SUCHWOERTER = ['Schulden', 'Schuldenliste', 'Pfändung', 'P-Konto', 'Konto gepfändet', 'Haushaltsplan', 'Haushaltsbuch', 'Spartipps', 'Strom sparen', 'Inkasso',
+  'Mahnbescheid', 'Schuldnerberatung', 'ausziehen', 'erste Wohnung', 'Kaution', 'Tarife vergleichen', 'Privatinsolvenz', 'Mahnung', 'Geld', 'Abschlag'];
+
+// gespeicherte Daten der Bereiche (wie aus einer vollen Fassung): bleiben in der Start-Version erhalten, werden nur nicht gezeigt
+const DATEN = {
+  'lotse.schulden': JSON.stringify({ v: 1, liste: [{ id: 'aaaa01', g: 'Stadtwerke', art: 'energie', stand: 5000, st: 'mahnung' }] }),
+  'lotse.pfaendung': JSON.stringify({ art: 'konto', schritt: 2, netto: 1200, pers: 0, kg: 0, kiz: 0 }),
+  'lotse.haushalt': JSON.stringify({ v: 1, plan: { kg: 25000, leist: 100000, sonst: 0, aus: { essen: 30000 } }, buch: [] })
+};
+
+(async () => {
+  // ===== Volle Fassung: unverändert =====
+  {
+    const store = Object.assign({}, DATEN);
+    const a = app(voll.html, store);
+    await warte(30);
+    check('Voll: keine Skriptfehler', a.errors.length === 0, a.errors);
+    const kacheln = [...a.d.querySelectorAll('#v-start .start-raster > .sk')].filter(sichtbar).map((b) => b.id);
+    check('Voll: 5 Startkacheln wie bisher', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goPflege', 'goBriefe', 'goGeld', 'goAusziehen']), kacheln);
+    a.$('goGeld').click(); await warte(5);
+    check('Voll: Geld und Schulden öffnet', a.ansicht() === 'sparen');
+    a.w.location.hash = '#schulden'; a.w.dispatchEvent(new a.w.HashChangeEvent('hashchange')); await warte(5);
+    check('Voll: Adresse #schulden öffnet die Schulden-Liste', a.ansicht() === 'schulden', a.ansicht());
+    a.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
+    const zeilen = [...a.d.querySelectorAll('#ordnerKarten .zeile, #ordnerKarten button')].map((b) => b.closest('li') && b.closest('li').id || b.id).join(' ');
+    check('Voll: Ordner zeigt Haushaltsplan, Schulden-Liste, Pfändung', /haushalt/.test(zeilen) && /schulden/.test(zeilen) && /pfaendung/.test(zeilen), zeilen);
+    a.$('suLupeStart') && a.$('suLupeStart').click(); await warte(5);
+    a.$('suFeld').value = 'Schulden'; a.w.Suche.zeigen();
+    check('Voll: Suche findet Geld und Schulden', [...a.d.querySelectorAll('#suTreffer [data-ziel]')].some((b) => ZIEL_AUS.test(b.getAttribute('data-ziel'))));
+    a.zu();
+  }
+
+  // ===== Start-Version =====
+  const store = Object.assign({}, DATEN);
+  const a = app(start.html, store);
+  const { d, $, w } = a;
+  await warte(30);
+  w.__solo.lang('de'); await warte(5);
+  check('Start: keine Skriptfehler beim Laden', a.errors.length === 0, a.errors);
+  check('Start: Klasse umfang-start am Dokument', d.documentElement.classList.contains('umfang-start'));
+  const kacheln = [...d.querySelectorAll('#v-start .start-raster > .sk')].filter(sichtbar).map((b) => b.id);
+  check('Start: genau 3 Startkacheln (Leistungen, Pflege, Brief)', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goPflege', 'goBriefe']), kacheln);
+  check('Start: Kacheln Geld und Ausziehen nicht im Raster (versteckt im Dokument)', !!$('goGeld') && !!$('goAusziehen') && !sichtbar($('goGeld')) && !sichtbar($('goAusziehen')) && !$('goGeld').closest('.start-raster'));
+  const nav = [...d.querySelectorAll('#appnav button')].filter(sichtbar).map((b) => b.getAttribute('data-ansicht'));
+  check('Start: Leiste Start, Mein Ordner, Einstellungen', JSON.stringify(nav) === '["start","ordner","einst"]', nav);
+  check('Start: keine Wege auf der Startseite', wege(d, $('v-start')).length === 0, wege(d, $('v-start')));
+  const startKnoepfe = [...$('v-start').querySelectorAll('button, a')].filter((b) => sichtbar(b) && !b.closest('#firstNotice')).map((b) => b.id);
+  check('Start: Startseite nur mit den drei Kacheln und der Datenschutz-Zeile', startKnoepfe.every((id) => ['goLeistungen', 'goPflege', 'goBriefe', 'startSicher'].includes(id)), startKnoepfe);
+
+  // Suche
+  $('suLupeStart').click(); await warte(5);
+  const suTreffer = {};
+  SUCHWOERTER.forEach((q) => {
+    $('suFeld').value = q; w.Suche.zeigen();
+    const z = [...d.querySelectorAll('#suTreffer [data-ziel]')].map((b) => b.getAttribute('data-ziel'));
+    suTreffer[q] = z;
+    check('Suche „' + q + '“: kein Treffer in weggelassenen Bereichen', !z.some((id) => ZIEL_AUS.test(id)), z);
+  });
+  $('suFeld').value = 'Wohngeld'; w.Suche.zeigen();
+  check('Suche: Wohngeld wird weiter gefunden', [...d.querySelectorAll('#suTreffer [data-ziel]')].some((b) => b.getAttribute('data-ziel') === 'l-wohngeld'));
+  ['Inkasso', 'Mahnbescheid'].forEach((q) => { $('suFeld').value = q; w.Suche.zeigen(); check('Suche „' + q + '“ führt zu „Anderer Brief“', [...d.querySelectorAll('#suTreffer [data-ziel]')].some((b) => b.getAttribute('data-ziel') === 'b-an')); });
+  $('suFeld').value = 'Pflegegrad'; w.Suche.zeigen();
+  check('Suche: Pflegegrad wird weiter gefunden', [...d.querySelectorAll('#suTreffer [data-ziel]')].some((b) => /^p-|^pflege$/.test(b.getAttribute('data-ziel'))));
+  $('suFeld').value = ''; w.Suche.zeigen();
+  w.Suche.schliessen(false); await warte(5);
+
+  // Adressen und alte gespeicherte Ansichten
+  for (const h of ['sparen', 'schulden', 'haushalt', 'pfaendung', 'ausziehen']) {
+    w.location.hash = '#leistungen'; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await warte(3);
+    w.location.hash = '#' + h; w.dispatchEvent(new w.HashChangeEvent('hashchange')); await warte(3);
+    check('Adresse #' + h + ' öffnet den Bereich nicht', a.ansicht() !== h && $('v-' + h).hidden, a.ansicht());
+  }
+  a.zu();
+  for (const h of ['sparen', 'schulden', 'haushalt', 'pfaendung', 'ausziehen']) {
+    const b = app(start.html, Object.assign({}, DATEN), '#' + h);
+    await warte(25);
+    check('Beim Öffnen mit #' + h + ': Startseite', b.ansicht() === 'start' && b.$('v-' + h).hidden && b.errors.length === 0, [b.ansicht(), b.errors]);
+    b.zu();
+  }
+
+  // Neue Instanz für die Seiten
+  const s2 = Object.assign({}, DATEN);
+  const c = app(start.html, s2);
+  await warte(30);
+  c.w.__solo.lang('de'); await warte(5);
+  const C = c.$, D = c.d;
+  // Ergebnis (ausführliche Fassung mit Karten; alle Karten und Tipps aufgeklappt)
+  c.w.__solo.set({ adults: 1, kids: 2, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 1600, ek1Netto: 1250, brutto: 1600, netto: 1250, miete: 800, mietstufe: '3', vermoegen: 500, plz: '91054', bundesland: 'BY', schulden: 'ja' });
+  C('goLeistungen').click(); await warte(10);
+  if (C('sfAllesBtn') && sichtbar(C('sfAllesBtn'))) { C('sfAllesBtn').click(); await warte(10); }
+  D.querySelectorAll('#v-leistungen details').forEach((x) => { x.open = true; });
+  check('Ergebnis: Karten vorhanden', D.querySelectorAll('#cards article').length > 3, D.querySelectorAll('#cards article').length);
+  check('Ergebnis: keine Wege in weggelassene Bereiche', wege(D, C('v-leistungen')).length === 0, wege(D, C('v-leistungen')));
+  check('Ergebnis: „Lohnt sich mehr Arbeit?“ und Beratungsstellen bleiben', !!D.querySelector('#v-leistungen [id="mehrarbeit"], #mehrarbeit') && !!D.querySelector('#beratung'));
+  // Briefe: Übersicht und jede Kachel
+  D.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5);
+  C('goBriefe').click(); await warte(5);
+  check('Briefe: keine Wege in der Übersicht', wege(D, C('v-briefe')).length === 0, wege(D, C('v-briefe')));
+  const briefe = [...D.querySelectorAll('#briefKacheln .kachel')].map((k) => k.id);
+  for (const id of briefe.concat(['brief-an', 'brief-af'])) {
+    C('goBriefe').click(); await warte(3);
+    if (id === 'brief-an' || id === 'brief-af') { C('brief-ab').click(); await warte(3); }
+    const k = C(id); if (!k) { check('Brief-Kachel ' + id + ' vorhanden', false); continue; }
+    k.click(); await warte(5);
+    D.querySelectorAll('#v-briefe details').forEach((x) => { x.open = true; });
+    check('Brief ' + id + ': keine Wege in weggelassene Bereiche', wege(D, C('v-briefe')).length === 0, wege(D, C('v-briefe')));
+  }
+  check('Brief „Anderer Brief“: Knopf zum Pfändungsrechner versteckt', !!C('an-pfaendung') && !sichtbar(C('an-pfaendung')));
+  // Pflege
+  D.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5);
+  C('goPflege').click(); await warte(5);
+  D.querySelectorAll('#v-pflegestart details').forEach((x) => { x.open = true; });
+  check('Pflege: keine Wege', wege(D, C('v-pflegestart')).length === 0, wege(D, C('v-pflegestart')));
+  const pflegeWeiter = [...D.querySelectorAll('#v-pflegestart button')].filter(sichtbar)[1];
+  if (pflegeWeiter) { pflegeWeiter.click(); await warte(5); D.querySelectorAll('#v-pflegestart details').forEach((x) => { x.open = true; }); check('Pflege (Unterseite): keine Wege', wege(D, C('v-pflegestart')).length === 0, wege(D, C('v-pflegestart'))); }
+  // Mein Ordner: gespeicherte Daten der Bereiche nicht als Zeilen
+  D.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
+  D.querySelectorAll('#v-ordner details').forEach((x) => { x.open = true; });
+  check('Ordner: keine Zeilen Haushaltsplan, Schulden-Liste, Pfändung, Ausziehen', !D.querySelector('#or-haushalt, #or-schulden, #or-pfaendung, #or-ausziehen'), [...D.querySelectorAll('#ordnerKarten li')].map((x) => x.id));
+  check('Ordner: keine Wege', wege(D, C('v-ordner')).length === 0, wege(D, C('v-ordner')));
+  // Einstellungen und alle Unterseiten
+  D.querySelector('#appnav button[data-ansicht="einst"]').click(); await warte(5);
+  check('Einstellungen: keine Wege', wege(D, C('v-einst')).length === 0, wege(D, C('v-einst')));
+  for (const z of [...D.querySelectorAll('#einstListe .zeile')].map((b) => b.getAttribute('data-seite'))) {
+    c.w.__solo.unterseite('einst', z); await warte(5);
+    D.querySelectorAll('#v-einst details').forEach((x) => { x.open = true; });
+    check('Einstellungen „' + z + '“: keine Wege', wege(D, C('v-einst')).length === 0, wege(D, C('v-einst')));
+  }
+  // Löschen: Text nennt die ausgeblendeten Bereiche nicht
+  const sicherText = C('v-einst').textContent;
+  check('Einstellungen: Löschen nennt Haushaltsplan, Schulden-Liste, Ich ziehe aus nicht', !/Haushaltsplan und Haushaltsbuch|„Meine Schulden-Liste“|„Ich ziehe aus“|Pfändungsrechner/.test(sicherText));
+  // Hilfe-Fenster
+  c.w.Bausteine.hilfeOeffnen(); await warte(5);
+  check('Hilfe: geöffnet, keine Wege', sichtbar(C('hilfeFenster')) && wege(D, C('hilfeFenster')).length === 0, wege(D, C('hilfeFenster')));
+  check('Hilfe: „Was die App kann“ verspricht keine Schulden-/Haushaltsfunktion', !/Haushaltsplan|Schulden-Liste|Spartipp|ziehe aus/.test(C('hilfeFenster').textContent));
+  c.w.Bausteine.hilfeSchliessen(false);
+  check('Keine Skriptfehler beim Durchgehen der Seiten', c.errors.length === 0, c.errors);
+  // gespeicherte Daten bleiben (spätere Freischaltung)
+  c.w.__solo.speichern(); await warte(10);
+  check('Daten der Bereiche bleiben gespeichert (Schulden, Pfändung, Haushalt)', /Stadtwerke/.test(s2['lotse.schulden'] || '') && /konto/.test(s2['lotse.pfaendung'] || '') && /essen/.test(s2['lotse.haushalt'] || ''), Object.keys(s2));
+  c.zu();
+  // Freischaltung simuliert: dieselben Daten in der vollen Fassung sind da
+  {
+    const v = app(voll.html, s2);
+    await warte(30);
+    v.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
+    check('Nach Freischaltung (volle Fassung): Schulden-Liste wieder im Ordner', !!v.d.querySelector('#or-schulden'));
+    v.zu();
+  }
+
+  // 13 Sprachen: keine leeren Texte auf Start, Ordner, Einstellungen, Hilfe
+  const e = app(start.html, {});
+  await warte(30);
+  for (const l of LANGS) {
+    e.w.__solo.lang(l); await warte(15);
+    const leer = [...e.d.querySelectorAll('[data-t]')].filter((x) => sichtbar(x) && x.closest('#v-start, #appnav, #hilfeFenster, #v-ordner, #v-einst') && !x.textContent.trim() && !x.querySelector('input, select')).map((x) => x.getAttribute('data-t'));
+    check('Sprache ' + l + ': keine leeren Texte (Start, Leiste, Hilfe, Ordner, Einstellungen)', leer.length === 0, leer);
+    const kt = ['goLeistungen', 'goPflege', 'goBriefe'].map((id) => e.$(id).textContent.trim());
+    check('Sprache ' + l + ': Kacheln beschriftet', kt.every((x) => x.length > 3), kt);
+    check('Sprache ' + l + ': keine Platzhalter/Schlüssel sichtbar', !/\bundefined\b|\{[a-z]+\}|\b(home|hilfe|nav)\.[a-z]/.test(e.$('v-start').textContent + e.$('appnav').textContent));
+  }
+  check('Sprachen: keine Skriptfehler', e.errors.length === 0, e.errors);
+  e.zu();
+
+  console.log(fails ? fails + ' von ' + n + ' Prüfungen fehlgeschlagen' : 'Start-Version (UMFANG=start): ' + n + ' Prüfungen bestanden');
+  process.exit(fails ? 1 : 0);
+})().catch((err) => { console.log('FAIL [umfang-start] Abbruch: ' + (err && err.stack || err)); process.exit(1); });
