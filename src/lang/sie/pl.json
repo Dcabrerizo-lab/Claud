@@ -362,7 +362,7 @@
   "sf.h.miete": "Czynsz podstawowy, koszty dodatkowe i ogrzewanie razem. We wspólnym mieszkaniu tylko własna część.",
   "sf.h.plz": "Aplikacja ustala z niego kraj związkowy i Mietenstufe (poziom czynszów). Dane zostają na tym urządzeniu.",
   "sf.h.plzOrt": "Stopień czynszu zależy od gminy, nie od kodu pocztowego. Od niego zależy, ile czynszu najwyżej liczy się przy Wohngeld. Wiążąco decyduje Wohngeldstelle.",
-  "sf.h.unterhalt": "Razem na wszystkie dzieci. Proszę nie wpisywać tu Unterhaltsvorschuss.",
+  "sf.h.unterhalt": "Razem na wszystkie dzieci. Proszę nie wpisywać tu Unterhaltsvorschuss. Jeśli alimenty nie wpływają regularnie, właściwa odpowiedź to „Nic”.",
   "sf.h.uzBetrag": "Na dzieci, które mieszkają osobno, lub byłym partnerom. Tyle, ile naprawdę jest przelewane.",
   "sf.h.vermoegen": "Konta, książeczki oszczędnościowe, papiery wartościowe. Nie liczyć: mieszkania lub domu, w którym się mieszka, i samochodu.",
   "sf.mehrere": "Można wybrać kilka odpowiedzi",

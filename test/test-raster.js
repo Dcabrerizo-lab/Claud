@@ -9,6 +9,8 @@ const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), v
 const Rules0 = require('../src/rules.js');
 const Rules = Object.assign({}, Rules0, { evaluate: (e) => Rules0.evaluate(Object.assign({ ohneWege: true }, e)) });
 const Ref = require('./referenz.js');
+// Rundung auf 10 € wie die App (src/rules.js r10, seit 02.12.2026): erst auf Cent, dann kaufmännisch (804,999 € -> 805,00 € -> 810 €)
+const r10c = (x) => Math.round(Math.round(x * 100) / 1000) * 10;
 
 const N = Number(process.argv[2]) || 60000;
 let seed = 20261107;
@@ -104,7 +106,7 @@ function pruefe(e) {
   gg.level = Ref.kappe(e, 'ggeld', gg.level);
   if (e2) {
     const g2 = Ref.grundsicherungsgeld(h2), s2 = zahlAus(r.ggeld, 'zuk.betragEins', 'a');
-    if (gg0.level !== 'na' && !(gg0.level === 'nein' && g2.level === 'nein') && g2.level === 'ja' && s2 !== Math.round(g2.luecke / 10) * 10) melde('Grundsicherungsgeld: Betrag nach der neuen Leistung', e, { app: s2, ref: g2.luecke });
+    if (gg0.level !== 'na' && !(gg0.level === 'nein' && g2.level === 'nein') && g2.level === 'ja' && s2 !== r10c(g2.luecke)) melde('Grundsicherungsgeld: Betrag nach der neuen Leistung', e, { app: s2, ref: g2.luecke });
   }
   if (r.ggeld.level !== gg.level) melde('Grundsicherungsgeld: Einstufung', e, { app: r.ggeld.level, ref: gg.level, ref2: gg });
   else if (gg.bedarf != null) {
@@ -113,7 +115,7 @@ function pruefe(e) {
     const bApp = tB ? tB[1].bedarf.eur : null;
     if (bApp !== Math.round(gg.bedarf)) melde('Grundsicherungsgeld: Bedarf', e, { app: bApp, ref: Math.round(gg.bedarf) });
     const s = zahlAus(r.ggeld, 'schaetz.eins', 'a');
-    if (gg0.level === 'ja' && s !== Math.round(gg.luecke / 10) * 10) melde('Grundsicherungsgeld: geschätzter Betrag', e, { app: s, ref: gg.luecke });
+    if (gg0.level === 'ja' && s !== r10c(gg.luecke)) melde('Grundsicherungsgeld: geschätzter Betrag', e, { app: s, ref: gg.luecke });
   }
   // Wohngeld
   const w0 = Ref.wohngeld(h);
@@ -134,7 +136,7 @@ function pruefe(e) {
   else if (k0.kiz != null && (k0.level === 'ja' || (k0.level === 'vielleicht' && r.kiz.hl !== 'einkoNiedrig'))) {
     // Alter nur grob bekannt: Spanne, ihr unterer Wert ist die Rechnung mit dem sicheren Mehrbedarf
     const s = zahlAus(r.kiz, 'schaetz.eins', 'a') ?? zahlAus(r.kiz, 'schaetz.spanne', 'a');
-    if (s !== Math.max(10, Math.round(k.kiz / 10) * 10)) melde('Kinderzuschlag: geschätzter Betrag', e, { app: s, ref: k.kiz });
+    if (s !== Math.max(10, r10c(k.kiz))) melde('Kinderzuschlag: geschätzter Betrag', e, { app: s, ref: k.kiz });
   }
   // Grundsicherung im Alter und bei Erwerbsminderung
   vergleicheGSA(e, r);
@@ -183,14 +185,10 @@ function vergleicheGSA(e, r) {
   else if (g.bedarf != null && r.gsa.tx[0][1] && r.gsa.tx[0][1].bedarf) {
     if (r.gsa.tx[0][1].bedarf.eur !== Math.round(g.bedarf)) melde('Grundsicherung im Alter: Bedarf', e, { app: r.gsa.tx[0][1].bedarf.eur, ref: g.bedarf });
     // § 82 Abs. 3 SGB XII: obere Grenze mit 30 % vom Brutto (luecke), untere mit 30 % vom Netto (lueckeN); „mindestens“ nimmt die untere
-    // Rundung auf 10 € an der Grenze (02.12.2026): App und Referenz rechnen in Gleitkomma. Eine Lücke von genau 365 € kam in der Referenz als
-    // 364,9999999999998 an (360 €), in der App als 365 (370 €), in einem anderen Fall umgekehrt (184,99999999999994 € -> App 180 €).
-    // Liegt der Wert bis auf Rechenrest genau auf 5 €, gelten beide Nachbarn (Abweichung höchstens 5 €). Rastertest 3 Mio., main 877c63f,
-    // feste Fälle RASTER-GSA-01/02 in test/rechtsmatrix/grusi.json.
-    const ok10 = (app, x) => {
-      const y = Math.max(0, x) / 10;
-      return app === Math.round(y) * 10 || (Math.abs(y - Math.floor(y) - 0.5) < 1e-6 && (app === Math.floor(y) * 10 || app === Math.ceil(y) * 10));
-    };
+    // Rundung auf 10 € (seit 02.12.2026 wieder streng): App und Referenz runden erst auf Cent, dann auf 10 €. Vorher kam eine Lücke von genau
+    // 365 € in Gleitkomma als 364,9999999999998 an (Rastertest 3 Mio., main 877c63f); d630f52 duldete das im Test, jetzt ist die Ursache
+    // in src/rules.js (r10) und test/referenz.js (runde10) behoben. Feste Fälle RASTER-GSA-01/02 in test/rechtsmatrix/grusi.json.
+    const ok10 = (app, x) => app === Math.round(Math.round(Math.max(0, x) * 100) / 1000) * 10;
     const s = zahlAus(r.gsa, 'schaetz.eins', 'a') ?? zahlAus(r.gsa, 'schaetz.spanne', 'b') ?? zahlAus(r.gsa, 'schaetz.bis', 'b');
     const sLo = zahlAus(r.gsa, 'schaetz.spanne', 'a') ?? zahlAus(r.gsa, 'schaetz.mind', 'a');
     if (g.luecke >= 50 && s != null && !ok10(s, g.luecke)) melde('Grundsicherung im Alter: geschätzter Betrag', e, { app: s, ref: g.luecke });

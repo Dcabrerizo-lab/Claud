@@ -146,7 +146,7 @@
   "sf.h.grundrente33": "Çalışmadan (atölyede de), çocuk yetiştirmeden veya bakımdan. Grundrente muafiyeti için önemli.",
   "sf.q.wfbmEssen": "Atölyede öğle yemeği veriliyor mu?",
   "sf.q.unterhalt": "Diğer ebeveyn çocuklar için ayda ne kadar nafaka ödüyor?",
-  "sf.h.unterhalt": "Tüm çocuklar için toplam. Unterhaltsvorschuss’u buraya yazma.",
+  "sf.h.unterhalt": "Tüm çocuklar için toplam. Unterhaltsvorschuss’u buraya yazma. Nafaka düzenli gelmiyorsa doğru cevap „Hiç”.",
   "sf.q.waisen": "Çocuklar ayda ne kadar yetim aylığı alıyor?",
   "sf.h.waisen": "Sadece bir ebeveyn öldüyse. Tüm çocuklar için toplam.",
   "sf.q.kindEink": "Çocukların ayda ne kadar kendi geliri var?",

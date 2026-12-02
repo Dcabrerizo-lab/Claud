@@ -75,9 +75,13 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
 
   // Fall 3: Erwerbsminderungsrente
   await geb('1970'); await sel('emStd', 'unter3');
+  // Beispiel p2 hat eine Rente als Einkommen: bei Erwerbsminderung meist schon die EM-Rente (seit 02.12.2026 „schon vorhanden“, Verkaufsreife-Prüfung)
+  c = await card('Erwerbsminderungsrente'); ok('EM-Rente bei Rente als Einkommen: schon vorhanden, kein neuer Anspruch', c.pill === 'na', c.pill);
+  await sel('ek1Art', 'ohne');
   c = await card('Erwerbsminderungsrente'); ok('EM-Rente zunächst nur möglich (Wartezeit offen)', c.pill === 'vielleicht');
   await p.check('#em5'); c = await card('Erwerbsminderungsrente'); ok('EM-Rente mit Wartezeit wahrscheinlich', c.pill === 'ja');
   await geb('1950'); c = await card('Erwerbsminderungsrente'); ok('Regelaltersgrenze: keine EM-Rente', c.pill === 'nein'); await geb('1970');
+  await sel('ek1Art', 'rente');
 
   // Fall 4: BAB
   await sel('ausbildung', 'ich'); await p.check('#babBetrieb'); c = await card('Berufsausbildungsbeihilfe'); ok('BAB ohne Wohn-Haken: unwahrscheinlich', c.pill === 'nein');
@@ -93,7 +97,7 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
   await p.evaluate(() => document.getElementById('p1').click());
   ok('Beispiel 1: keine Gesundheits-Unterfragen offen', !(await p.isVisible('#gdb')) && !(await p.isVisible('#em5')));
   await p.evaluate(() => document.getElementById('p2').click()); await sel('bhPerson', 'erwVor25'); await p.check('#bhSelbst'); await sel('gdb', '100'); await sel('blind', 'hoch'); await sel('emStd', 'unter3'); await p.check('#em5'); await sel('pflegegrad', '3');
-  await sel('ausbildung', 'ich'); await p.check('#babBetrieb'); await p.check('#babWohnt'); await fillNum('ek1Brutto', '2000'); await geb('1970');
+  await sel('ausbildung', 'ich'); await p.check('#babBetrieb'); await p.check('#babWohnt'); await sel('ek1Art', 'lohn'); await fillNum('ek1Brutto', '2000'); await geb('1970'); // Lohn statt Rente: EM-Rente als neuer Antrag
     // Rundfunk
   await p.check('#b-sozialamt'); c = await card('Befreiung vom Rundfunkbeitrag'); ok('Rundfunk: Sozialamt bezogen => wahrscheinlich', c.pill === 'ja'); await p.uncheck('#b-sozialamt');
 

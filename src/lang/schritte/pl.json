@@ -146,7 +146,7 @@
   "sf.h.grundrente33": "Z pracy (także w warsztacie), wychowania dzieci lub opieki. Ważne dla kwoty wolnej Grundrente.",
   "sf.q.wfbmEssen": "Czy w warsztacie jest obiad?",
   "sf.q.unterhalt": "Ile alimentów na dzieci płaci miesięcznie drugi rodzic?",
-  "sf.h.unterhalt": "Razem na wszystkie dzieci. Nie wpisuj tu Unterhaltsvorschuss.",
+  "sf.h.unterhalt": "Razem na wszystkie dzieci. Nie wpisuj tu Unterhaltsvorschuss. Jeśli alimenty nie wpływają regularnie, właściwa odpowiedź to „Nic”.",
   "sf.q.waisen": "Ile renty sierocej dostają dzieci miesięcznie?",
   "sf.h.waisen": "Tylko jeśli rodzic zmarł. Razem dla wszystkich dzieci.",
   "sf.q.kindEink": "Ile własnego dochodu mają dzieci miesięcznie?",

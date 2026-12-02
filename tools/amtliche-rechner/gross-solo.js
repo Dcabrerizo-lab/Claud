@@ -8,9 +8,11 @@ function wg(f) {
   const sp = w.tx.find((t) => /^schaetz\./.test(t[0]));
   return { level: w.level, betrag: !sp ? null : sp[1].b ? sp[1].b.eur : sp[1].a.eur };
 }
+// Ohne Unterhalt bleibt das Feld leer: „0“ bedeutet seit 02.12.2026 bei Alleinerziehenden „Unterhalt fehlt“ (src/rules.js unterhaltDirekt,
+// Verkaufsreife R2) und setzt Unterhaltsvorschuss als Einkommen der Kinder an. Der KiZ-Lotse kennt Einkommen der Kinder nicht (gross-auswerten.js).
 function kiz(f) {
   const nk = f.alter.length, pB = f.partner ? f.pBrutto || 0 : 0, pN = f.partner ? f.pNetto || 0 : 0;
-  const inp = { adults: f.partner ? 2 : 1, kids: nk, kidsU6: f.alter.filter((a) => a < 6).length, kids14: f.alter.filter((a) => a >= 14).length, art1: 'lohn', art2: pB > 0 ? 'lohn' : 'ohne', brutto: f.brutto + pB, brutto2: pB, netto: f.netto + pN, unterhalt: (f.uh || 0) * nk, miete: f.miete, mietstufe: '3', vermoegen: 0, gebJahr: 1988, bezug: { kindergeld: true }, heute: HEUTE };
+  const inp = { adults: f.partner ? 2 : 1, kids: nk, kidsU6: f.alter.filter((a) => a < 6).length, kids14: f.alter.filter((a) => a >= 14).length, art1: 'lohn', art2: pB > 0 ? 'lohn' : 'ohne', brutto: f.brutto + pB, brutto2: pB, netto: f.netto + pN, unterhalt: f.uh > 0 ? f.uh * nk : '', miete: f.miete, mietstufe: '3', vermoegen: 0, gebJahr: 1988, bezug: { kindergeld: true }, heute: HEUTE };
   return R.evaluate(inp).results.find((r) => r.id === 'kiz').level;
 }
 // Eingaben für das Elterngeld (auch für egAbgleich: Elterngeld-Netto nach § 2f BEEG, Befund E2)

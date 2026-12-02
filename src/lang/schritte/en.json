@@ -146,7 +146,7 @@
   "sf.h.grundrente33": "From work (also in a workshop), raising children or caring. Important for the Grundrente allowance.",
   "sf.q.wfbmEssen": "Is lunch provided at the workshop?",
   "sf.q.unterhalt": "How much maintenance does the other parent pay per month for the children?",
-  "sf.h.unterhalt": "Together for all children. Do not enter Unterhaltsvorschuss here.",
+  "sf.h.unterhalt": "Together for all children. Do not enter Unterhaltsvorschuss here. If maintenance is not paid regularly, “Nothing” is the right answer.",
   "sf.q.waisen": "How much orphan's pension do the children get per month?",
   "sf.h.waisen": "Only if a parent has died. Together for all children.",
   "sf.q.kindEink": "How much income of their own do the children have per month?",

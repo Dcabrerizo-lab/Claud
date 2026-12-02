@@ -15,6 +15,12 @@ Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss ste
 
 ## Nächstes Update (Verkaufsreife)
 
+- Unterhaltsvorschuss: Die Antwort „Nichts“ bei „Wie viel Unterhalt zahlt der andere Elternteil?“ zählt jetzt wie der Haken „Unterhalt fehlt“; weniger als der Unterhaltsvorschuss ergibt „möglich“. Hilfetext: unregelmäßige Zahlung = „Nichts“.
+- Leere Miete: Grundsicherungsgeld und Grundsicherung im Alter zeigen „Angaben fehlen“ statt „unwahrscheinlich“.
+- Arbeitslosengeld: Spanne von Steuerklasse V bis III (vorher bei Steuerklasse V und hohen Löhnen bis etwa 10 % zu hoch).
+- Unpassende Karten entfernt: Grundsicherungsgeld beim Altersrentner-Paar, Schwerbehinderten-Altersrente wegen eines Kindes, EM-Rente bei schon laufender Rente; Hinweis „neu prüfen“, wenn das Vermögen knapp über einer Grenze liegt.
+- Anschriften: Hinweissätze werden nicht mehr als Adresszeile übernommen (Landratsamt Görlitz jetzt mit Postfach 30 01 52, 02806 Görlitz).
+- Beträge werden vor dem Runden auf 10 € erst auf Cent gerundet (genau 365 € ergibt 370 €).
 - **Store und Recht (vr-store):** Store-Texte der Start-Version fertig in 13 Sprachen (`docs/STORE-START.md`, `docs/STORE-START-SPRACHEN.md`, Test `test/test-store-start.js`): Stelle per PLZ bundesweit statt „nur Bayern“, Bescheid-Satz entschärft. Apple-Review-Notizen für 1.11.0. Store-Bilder-Skript auf Start-Version. Datenschutz: Hosting GitHub Pages, Mitteilungen, pdf.js-Quelle; Startseite verlinkt iOS-Impressum. Entwurf Nutzungsbedingungen (nicht verlinkt). iOS: `PrivacyInfo.xcprivacy` (UserDefaults CA92.1). Android: `dataExtractionRules` (keine Sicherung, keine Geräteübertragung). Unterlage für die Anwaltsprüfung auf 1.11.0.
 | Bereich | Was ist neu |
 |---|---|

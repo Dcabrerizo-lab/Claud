@@ -61,10 +61,11 @@ function faelle(N) {
 
 // ---------- SoLo-Seite ----------
 function solo(f) {
+  // Unterhalt 0 als leer: „0“ heißt seit 02.12.2026 bei Alleinerziehenden „Unterhalt fehlt“ (src/rules.js unterhaltDirekt, Verkaufsreife R2)
   const nk = f.alter.length;
   const inp = { adults: f.partner ? 2 : 1, kids: nk, kidsU6: f.alter.filter((a) => a < 6).length, kids14: f.alter.filter((a) => a >= 14).length,
     art1: 'lohn', art2: f.pBrutto > 0 ? 'lohn' : 'ohne', brutto: f.brutto + f.pBrutto, brutto2: f.pBrutto, netto: f.netto + f.pNetto,
-    unterhalt: f.uh * nk, miete: f.miete, heizkosten: f.heiz, mietstufe: '3', vermoegen: f.vermoegen, gebJahr: 1988, bezug: { kindergeld: true }, heute: HEUTE };
+    unterhalt: f.uh > 0 ? f.uh * nk : '', miete: f.miete, heizkosten: f.heiz, mietstufe: '3', vermoegen: f.vermoegen, gebJahr: 1988, bezug: { kindergeld: true }, heute: HEUTE };
   if (!f.partner && f.uh > 0) inp.unterhaltFehlt = false;
   const k = R.evaluate(inp).results.find((r) => r.id === 'kiz');
   // Schätzung als Betrag oder (Alter der Kinder nur grob bekannt) als Spanne: { eur } bzw. { eur: unten, bis: oben }

@@ -146,7 +146,7 @@
   "sf.h.grundrente33": "Din muncă (și în atelier), creșterea copiilor sau îngrijire. Important pentru scutirea Grundrente.",
   "sf.q.wfbmEssen": "Se oferă prânz la atelier?",
   "sf.q.unterhalt": "Câtă pensie alimentară plătește lunar celălalt părinte pentru copii?",
-  "sf.h.unterhalt": "Împreună pentru toți copiii. Nu introduce aici Unterhaltsvorschuss.",
+  "sf.h.unterhalt": "Împreună pentru toți copiii. Nu introduce aici Unterhaltsvorschuss. Dacă pensia de întreținere nu vine regulat, răspunsul corect este „Nimic”.",
   "sf.q.waisen": "Câtă pensie de urmaș primesc copiii pe lună?",
   "sf.h.waisen": "Doar dacă un părinte a murit. Împreună pentru toți copiii.",
   "sf.q.kindEink": "Cât venit propriu au copiii pe lună?",

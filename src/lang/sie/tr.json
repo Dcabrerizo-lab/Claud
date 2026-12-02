@@ -379,7 +379,7 @@
   "sf.h.miete": "Soğuk kira, yan giderler ve ısınma birlikte. Paylaşımlı evde sadece kendi payınız.",
   "sf.h.plz": "Uygulama buradan eyaleti ve Mietenstufe’yi (kira kademesi) bulur. Bilgi cihazınızda kalır.",
   "sf.h.plzOrt": "Kira kademesi posta koduna değil, belediyenize bağlıdır. Wohngeld’de en fazla ne kadar kiranın sayılacağı buna göre belirlenir. Bağlayıcı kararı Wohngeldstelle verir.",
-  "sf.h.unterhalt": "Tüm çocuklar için toplam. Unterhaltsvorschuss’u buraya yazmayın.",
+  "sf.h.unterhalt": "Tüm çocuklar için toplam. Unterhaltsvorschuss’u buraya yazmayın. Nafaka düzenli gelmiyorsa doğru cevap „Hiç”.",
   "sf.h.uzBetrag": "Sizinle yaşamayan çocuklar veya eski eşler veya partnerler için. Gerçekten ödediğiniz kadar.",
   "sf.h.vermoegen": "Hesaplar, tasarruf hesapları, menkul kıymetler. Bunları saymayın: oturduğunuz ev veya daire ve araba.",
   "sf.mehrere": "Birden fazla cevap seçebilirsiniz",
