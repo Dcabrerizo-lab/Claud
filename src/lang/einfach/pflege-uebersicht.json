@@ -1,7 +1,7 @@
 {
   "pfl.pu.geld.t": "Geld für die Pflege zu Hause (Pflegegeld)",
   "pfl.pu.geld.x": "Das Geld kommt aufs Konto. Das gilt, wenn Familie, Freunde oder Nachbarn pflegen. Die gepflegte Person entscheidet selbst, wofür sie das Geld nutzt.",
-  "pfl.pu.geld.m0": "Bei Pflegegrad 4 und 5 geht das auch alle 3 Monate, wenn die Person das möchte.",
+  "pfl.pu.geld.m0": "Bei Pflegegrad 4 und 5 kommt die Beratung auch alle 3 Monate, wenn die Person das möchte.",
   "pfl.pu.geld.w": "Wer Pflegegeld bekommt, muss sich beraten lassen. Die Beratung kommt alle 6 Monate ins Haus. Sie kostet nichts. Fällt sie aus, kann die Pflegekasse das Pflegegeld kürzen.",
   "pfl.pu.dienst.t": "Ein Pflegedienst kommt ins Haus (Pflegesachleistung)",
   "pfl.pu.dienst.x": "Hier kommt kein Geld aufs Konto. Der Pflegedienst schickt die Rechnung direkt an die Pflegekasse. Das geht bis zu diesem Betrag.",
