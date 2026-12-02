@@ -98,3 +98,14 @@ neue Texte `pfl.ui.bk.*`, `pfl.pu.heim.*`, `pfl.pi.heim.*` (bis auf oben), `pfl.
 - Dari: „دادستانی“ (Staatsanwaltschaft, 3×) ist Iran-Persisch; in Afghanistan üblich „څارنوالی / سارنوالی“. „رأی‌ها“ (Urteile, `sl.u.5`) neben „حکم“.
 - Paschtu: „ژر مرسته“ für Frühförderung, „بل ←“ für „Weiter“, drei verschiedene Wörter für „Leistungs-Check“ (ازموینه, چک, کتنه) in `ps.json`.
 - Die schon genannten Begriffe (Querschnittslähmung, Wachkoma, Sonde, Verhinderungspflege).
+
+### Nachtrag zum Prüfvermerk (02.12.2026)
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| `pfl.pu.geld.m0`: „geht das … jedes Vierteljahr“ ohne Bezug (lesbar als Pflegegeld) | mittel | Deutsch: „Bei Pflegegrad 4 und 5 kommt die Beratung auf Wunsch auch jedes Vierteljahr.“; Einfache Sprache und ar, en, fa, fa-AF, fr, pl, ro, ru, tr, uk angeglichen (so/ps schon in #233) | § 37 Abs. 3 SGB XI, gesetze-im-internet.de, Abruf 02.12.2026 (halbjährlich Pflicht ab Pflegegrad 2; Pflegegrad 4 und 5 können vierteljährlich) |
+| Paschtu: „Leistungs-Check“ mit drei Wörtern (ازموینه, چک, کتنه) | gering | einheitlich „د مرستو چک“ (9 Texte) | `ps.json` (häufigste Form) |
+| Dari: „Bescheid“ in 35 Texten nur „تصمیم“ | gering | „تصمیم رسمی“; Bußgeldbescheide „تصمیم‌های رسمی“, Beschlüsse über Geldstrafen „فیصله محکمه“ | Begriffsliste oben |
+| Dari: „دادستانی“ (Iran-Persisch), 3× | gering | „څارنوالی (Staatsanwaltschaft)“ – bitte von Muttersprachlern bestätigen (auch „سارنوالی“ üblich) | – |
+
+Bleibt „تصمیم“: wo die Entscheidung über den Widerspruch oder allgemein „Entscheidung“ gemeint ist; „حکم“ für Vollstreckungsbescheid.
