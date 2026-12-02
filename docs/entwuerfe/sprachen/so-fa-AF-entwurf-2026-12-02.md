@@ -40,7 +40,7 @@ Suchwörter (`src/lang/suche/woerter/so.json`) bleiben mit „nafaqo“ und „d
 | Lohnabrechnung | „فیش حقوقی“ (Iran) | **„ورقهٔ معاش“** (wie schon `sf.h.brutto`) | 7 Stellen | – |
 | Kinder (erwachsene, Unterhalt im Heim) | „فرزند“ | „اولاد“ (`pfl.pi.heim.2`) | 1 | – |
 
-Pflege (`src/lang/pflege/fa-AF.json`, 417 Texte): vollständig, Dari-Formen (داکتر, شفاخانه, زینه, کتاره, چوکی, پتلون, بوت, لیلیه, تقاعد), höfliche Anrede;
+Pflege (`src/lang/pflege/fa-AF.json`, 421 Texte): vollständig, Dari-Formen (داکتر, شفاخانه, زینه, کتاره, چوکی, پتلون, بوت, لیلیه, تقاعد), höfliche Anrede;
 gegen Iran-Persisch geprüft (keine مستمری, کودک, خودرو, مشاوره, بیمارستان). Etwa ein Drittel der Pflege-Texte (268 von 417) und etwa die Hälfte der übrigen
 Dari-Texte sind wortgleich mit Farsi – bitte stichprobenartig prüfen, ob sie für Leser aus Afghanistan natürlich klingen. Weitere Kandidaten
 (nicht geändert, Prüfer entscheiden): „درآمد“ (49×) neben „عاید“ (192×), „صورت‌حساب“ (Rechnung/Kontoauszug).
@@ -53,8 +53,8 @@ Dari-Texte sind wortgleich mit Farsi – bitte stichprobenartig prüfen, ob sie 
 ## Pflege in Somali und Paschtu (02.12.2026, neu in der App)
 
 Grundlage: Entwürfe `docs/entwuerfe/sprachen/pflege-wartet/so.json` und `ps.json` (404 Texte, übersetzt und unabhängig geprüft am 21.11.2026),
-dazu 13 neue Texte (Pflege im Heim `pfl.pu.heim.*`, `pfl.pi.heim.*`, `pfl.pi.z.heim*`; „beide Arme und beide Beine“ `pfl.ui.bk.*`). Jetzt in
-`src/lang/pflege/so.json` und `ps.json` (nur SoLo; SoLo Pflege & Rente zeigt Pflege auf so/ps weiter Deutsch). Alle 417 Texte von Claude per
+dazu 17 neue Texte (Pflege im Heim `pfl.pu.heim.*`, `pfl.pi.heim.*`, `pfl.pi.z.heim*`; „beide Arme und beide Beine“ `pfl.ui.bk.*`; Sonderregel Pflegegrad 5 `pfl.ui.erg.besonders*`; Dauer `pfl.ui.dauer`). Jetzt in
+`src/lang/pflege/so.json` und `ps.json` (nur SoLo; SoLo Pflege & Rente zeigt Pflege auf so/ps weiter Deutsch). Alle 421 Texte von Claude per
 Rückübersetzung ins Deutsche geprüft (Beträge, Fristen, Verneinungen, „wahrscheinlich/möglich“); Zahlen und Platzhalter automatisch gegen Deutsch geprüft.
 
 | Sprache | Anrede | Begriffe | Korrekturen bei der Rückübersetzung |

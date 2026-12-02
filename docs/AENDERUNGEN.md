@@ -18,7 +18,7 @@ Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss ste
 | Bereich | Was ist neu |
 |---|---|
 | **Sprachen (Start-Version)** | Alle 13 Sprachen, auch Somali, Paschtu und Dari (Entscheidung David 02.12.2026, Ausnahme ohne muttersprachliche Prüfung, Prüfung vorgesehen). Bei diesen drei Sprachen steht in den Einstellungen unter der Sprachwahl und über den Ergebnissen: „Diese Übersetzung wurde noch nicht von Muttersprachlern geprüft. Im Zweifel gilt die deutsche Fassung.“ |
-| **Pflege auf Somali und Paschtu** | Pflege-Übersicht, Erklärseite und Pflegegrad-Einschätzung jetzt auch auf Somali und Paschtu (417 Texte, vorher Deutsch). SoLo Pflege & Rente unverändert. |
+| **Pflege auf Somali und Paschtu** | Pflege-Übersicht, Erklärseite und Pflegegrad-Einschätzung jetzt auch auf Somali und Paschtu (421 Texte, vorher Deutsch). SoLo Pflege & Rente unverändert. |
 | **Dari** | „Bescheid“ einheitlich „تصمیم رسمی“, „Gericht“ einheitlich „محکمه“, „Lohnabrechnung“ „ورقهٔ معاش“ (Dari statt Iran-Persisch). |
 | **Übersetzungen verbessert** | Rumänisch: 12 Texte (u. a. Startseite) jetzt durchgehend mit „Du“. Türkisch: „Wahrscheinlich“ heißt jetzt „Muhtemel“ (klar unterschieden von „Mümkün“ = möglich). Französisch: Widerspruch beim Amt einheitlich „recours“ (beim Mahnbescheid bleibt „opposition“), „Danach voraussichtlich kein Anspruch mehr“ eindeutig verneint, Frist „au plus tard le“. Somali/Dari/Paschtu: Begriffe vereinheitlicht (Entwurf für die Prüfung durch Muttersprachler). |
 
