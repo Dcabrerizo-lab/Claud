@@ -308,7 +308,7 @@
     }
     box.hidden = leer;
   }
-  // Widerspruch Pflege. Mit eigener Einschätzung (Pflegegrad-Einschätzung der App) füllt sich die Liste „Wo das Gutachten zu niedrig ist“
+  // Widerspruch Pflege. Mit eigener Einschätzung (Pflegegrad-Einschätzung der App) füllt sich die Liste „Wo du es anders einschätzt als das Gutachten“
   // von selbst: eine Karte je Bewertung, bei der das Gutachten weniger Punkte gibt als die eigene Einschätzung, mit Feld für den Alltag.
   // Richtigkeit: Nur Bewertungen, die aus dem Gutachten eingetragen sind, zählen; fehlende werden gezählt und genannt, nicht als Abweichung gewertet.
   let eigen = null;
@@ -474,7 +474,7 @@
   function zeigePfArt() {
     pfVorbei();
     const hoch = pfArt() === 'hoeher';
-    $('pf-ab-h').textContent = hoch ? 'Wo es schlimmer geworden ist' : 'Wo das Gutachten zu niedrig ist';
+    $('pf-ab-h').textContent = hoch ? 'Wo es schlimmer geworden ist' : 'Wo du es anders einschätzt als das Gutachten';
     $('pf-art-text').textContent = hoch ? 'Beschreibe bei jeder Bewertung, was sich seit der letzten Begutachtung verändert hat und seit wann. Nur was stimmt, gehört hinein.' : 'Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Nur was stimmt, gehört hinein.';
     $('pf-datum-label').textContent = hoch ? 'Datum der letzten Begutachtung' : 'Datum des Bescheids';
   }
@@ -499,7 +499,7 @@
       : Widerspruch.text(Object.assign({ art: 'pflege', absender, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: ziel > ist ? ziel : null }, mod || {}), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
     $('pf-wid-text').value = t; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
     let info = hoch ? 'Keine Frist. Mehr Geld gibt es ab dem Monat, in dem der Antrag bei der Pflegekasse eingeht. Deshalb bald abschicken.' : $('pf-datum').value ? fristText($('pf-datum').value, 'pf') : 'Tipp: Datum des Bescheids eintragen, dann zeigt SoLo die Frist.';
-    if ((auswahl.length || textKarten.length) && ziel > ist) info = `Mit diesen Änderungen ergäbe sich Pflegegrad ${ziel}. ` + info;
+    if ((auswahl.length || textKarten.length) && ziel > ist) info = `Nach deinen Angaben ergäbe die Punkte-Rechnung Pflegegrad ${ziel}. Ob das so ist, entscheidet die Pflegekasse nach einer neuen Begutachtung. ` + info;
     if (!auswahl.length && !textKarten.length) info = 'Noch keine Bewertung mit höherer Stufe gewählt. ' + info;
     $('pf-frist').classList.toggle('frist', !hoch && !!$('pf-datum').value); // Frist-Muster nur bei echter Frist
     $('pf-frist').textContent = info;
@@ -563,15 +563,17 @@
       h('p', { 'data-t': 'bp.vb.pruef', text: tA('bp.vb.pruef', 'Prüf zuerst zwei Dinge:') }),
       h('ol', {}, h('li', { 'data-t': 'bp.vb.1', text: tA('bp.vb.1', 'Kam der Brief später bei dir an? Dann endet die Frist später. Trag oben den Tag ein, an dem er wirklich kam.') }),
         h('li', { 'data-t': 'bp.vb.2', text: tA('bp.vb.2', 'Fehlt am Ende des Bescheids der Abschnitt „Rechtsbehelfsbelehrung“ oder ist er falsch? Dann hast du ein Jahr Zeit.') })),
-      h('p', {}, h('strong', { 'data-t': 'bp.vb.sonst', text: tA('bp.vb.sonst', 'Sonst: Beantrage eine Überprüfung.') }), ' ', h('span', { 'data-t': 'bp.vb.sonst.t', text: tA('bp.vb.sonst.t', 'Ist der Bescheid falsch, muss die Stelle ihn auch jetzt noch ändern. Das kostet nichts.') })),
+      // Kinderzuschlag: Rücknahme nur für die Zukunft zwingend, für die Vergangenheit Ermessen (§ 11 Abs. 5 BKGG, abweichend von § 44 Abs. 1 SGB X;
+      // gesetze-im-internet.de, abgerufen 02.12.2026). Darum hier kein „muss … ändern“ und keine 4-Jahres-Aussage.
+      h('p', {}, h('strong', { 'data-t': 'bp.vb.sonst', text: tA('bp.vb.sonst', 'Sonst: Beantrage eine Überprüfung.') }), ' ', stelle === 'fk' ? h('span', { 'data-t': 'bp.vb.kiz', text: tA('bp.vb.kiz', 'Beim Kinderzuschlag gilt eine eigene Regel: Ist der Bescheid falsch, muss die Familienkasse ihn nur für die Zukunft ändern. Ob sie auch für die Vergangenheit nachzahlt, entscheidet sie selbst. Der Antrag kostet nichts.') }) : h('span', { 'data-t': 'bp.vb.sonst.t', text: tA('bp.vb.sonst.t', 'Ist der Bescheid falsch, muss die Stelle ihn auch jetzt noch ändern. Das kostet nichts.') })),
       p === 'pf' ? h('p', { 'data-t': 'bp.vb.hoeher', text: tA('bp.vb.hoeher', 'Oder stell einen Antrag auf Höherstufung.') }) : null,
       h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: p + '-ue-mach', 'data-t': 'bp.vb.btn', text: tA('bp.vb.btn', 'Überprüfung beantragen'), onclick: () => ueberpruefen(p) })),
       h('details', { class: 'mehr' }, h('summary', { 'data-t': 'bp.vb.mehr', text: tA('bp.vb.mehr', 'Mehr dazu') }),
-        h('p', {}, h('strong', { 'data-t': 'bp.vb.zurueck.h', text: tA('bp.vb.zurueck.h', 'Wie weit zurück gibt es Geld?') }), ' ' + zurueck + ' ' + tA('bp.vb.bald', 'Stell den Antrag deshalb bald.')),
+        stelle === 'fk' ? null : h('p', {}, h('strong', { 'data-t': 'bp.vb.zurueck.h', text: tA('bp.vb.zurueck.h', 'Wie weit zurück gibt es Geld?') }), ' ' + zurueck + ' ' + tA('bp.vb.bald', 'Stell den Antrag deshalb bald.')),
         h('p', {}, h('strong', { 'data-t': 'bp.vb.achtung.h', text: tA('bp.vb.achtung.h', 'Achtung:') }), ' ' + tA('bp.vb.achtung', 'Der Antrag hält nichts auf. Fordert die Stelle Geld zurück, läuft das weiter. Sprich dann schnell mit einer Beratungsstelle.')),
         h('p', { text: tA('bp.vb.verh', 'Warst du verhindert, ohne dass du etwas dafür kannst (zum Beispiel im Krankenhaus)? Dann schick sofort den Widerspruch und schreib dazu, warum es nicht früher ging („Antrag auf Wiedereinsetzung“). Dafür hast du nur kurz Zeit: {zeit}, nachdem das Hindernis weg ist.', { zeit }) }),
         h('p', { 'data-t': 'bp.vb.erfolg', text: tA('bp.vb.erfolg', 'Ob du Erfolg hast, entscheidet die Stelle. SoLo kann das nicht zusagen.') }),
-        beratung ? h('p', { class: 'small muted', 'data-t': 'bp.vb.quellen', text: tA('bp.vb.quellen', 'Quellen: (§ 44 SGB X; § 40 Abs. 1 SGB II; § 116a SGB XII; §§ 66, 67, 84 SGG; Wohngeld: §§ 58, 60, 70 VwGO).') }) : null));
+        beratung ? h('p', { class: 'small muted', 'data-t': 'bp.vb.quellen', text: tA('bp.vb.quellen', 'Quellen: (§ 44 SGB X; § 40 Abs. 1 SGB II; § 116a SGB XII; § 11 Abs. 5 BKGG; §§ 66, 67, 84 SGG; Wohngeld: §§ 58, 60, 70 VwGO).') }) : null));
   }
   // Feld „Tag, an dem der Brief wirklich ankam“: nur sichtbar, wenn die Frist nach dem Briefdatum vorbei wäre
   function zugangFeld(p, nachher, neu) {
@@ -953,18 +955,21 @@ Ergebnis: Pflegegrad 2`;
     const titel = r.ergebnis > 0 ? `Laut Abrechnung ${eur(r.ergebnis)} Nachzahlung` : `Laut Abrechnung ${eur(-r.ergebnis)} Guthaben`;
     box.append(h('p', {}, h('span', { class: 'big', text: titel })));
     if (r.strittig > 0 && profi()) box.append(h('p', {}, h('strong', { text: `${eur(r.strittig)} sind strittig. ` }), r.korrigiert > 0 ? `Ohne sie bleiben ${eur(r.korrigiert)} Nachzahlung.` : `Ohne sie ergibt sich ${eur(-r.korrigiert)} Guthaben.`));
-    r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t })));
-    if (r.fristen) box.append(h('p', { class: 'small', text: `Die Abrechnung musste bis ${de(r.fristen.abrechnungBis)} da sein.${r.fristen.einwendungBis ? ` Einwände sind bis ${de(r.fristen.einwendungBis)} möglich.` : ''}` }));
+    const privat = !profi(); // Privatansicht: keine Bewertung einzelner Posten, keine Aussage zum Ausgang (Prüfung 02.12.2026, § 2 RDG)
+    if (!privat) r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t })));
+    if (r.fristen && privat) box.append(h('p', { class: 'small', text: tA('pb.nk.abr', 'Nach der allgemeinen Regel muss die Abrechnung bis {datum} beim Mieter sein.', { datum: de(r.fristen.abrechnungBis) }) + (r.fristen.einwendungBis ? ' ' + tA('pb.nk.frist', 'Einwände sind in der Regel nur bis {datum} möglich.', { datum: de(r.fristen.einwendungBis) }) : '') }));
+    else if (r.fristen) box.append(h('p', { class: 'small', text: `Die Abrechnung musste bis ${de(r.fristen.abrechnungBis)} da sein.${r.fristen.einwendungBis ? ` Einwände sind in der Regel nur bis ${de(r.fristen.einwendungBis)} möglich.` : ''}` }));
     if (r.befunde.length && !profi()) { // Privatansicht: neutral, ohne „Fehler“; prüfen lassen (Mieterverein, Beratungsstelle)
       box.append(h('h3', { text: 'Was auffällt' }), h('p', { class: 'pb-h', text: tA('pb.nk.h', 'An diesen Stellen weicht die Abrechnung von den allgemeinen Regeln ab. Lass das prüfen, zum Beispiel bei einem Mieterverein (meist mit Mitgliedsbeitrag) oder einer Beratungsstelle.') }),
-        h('ul', {}, r.befunde.map((b) => h('li', {}, h('span', { class: 'pill pruefen', text: tA('pb.nk.pill', 'prüfen lassen') }), ' ', b.text))));
+        h('ul', {}, r.befunde.map((b) => h('li', {}, h('span', { class: 'pill pruefen', text: tA('pb.nk.pill', 'prüfen lassen') }), ' ', b.neutral || b.text))));
       const f = findenKnopf('nk'); if (f) box.append(h('div', { class: 'btns' }, f));
       profiHinweis(box);
     } else if (r.befunde.length) box.append(h('h3', { text: 'Was auffällt' }), h('ul', {}, r.befunde.map((b) => h('li', {}, h('span', { class: 'pill ' + (b.schwere === 'fehler' ? 'zuWenig' : 'pruefen'), text: b.schwere === 'fehler' ? 'Fehler' : 'prüfen' }), ' ', b.text))));
     else box.append(h('p', { text: 'Keine Auffälligkeiten nach den geprüften Regeln.' }));
-    const tb = h('tbody', {}, r.posten.map((p) => h('tr', {}, h('td', {}, p.bez || '–', p.art ? h('span', { class: 'amt small muted', text: ' ' + p.art }) : null), h('td', { class: 'z', text: eur(p.anteil) }), h('td', {}, h('span', { class: 'pill ' + NKW[p.status][0], text: NKW[p.status][1] })))));
-    box.append(h('details', {}, h('summary', { text: 'Alle Posten mit Bewertung' }), h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': 'Posten mit Bewertung' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Posten' }), h('th', { class: 'z', text: 'Anteil' }), h('th', { text: 'Bewertung' }))), tb))));
-    if (leist === 'sgb2' || leist === 'gsa') box.append(h('p', { class: 'note', text: r.ergebnis > 0 ? `Eine Nachzahlung muss in der Regel das ${leist === 'gsa' ? 'Sozialamt' : 'Jobcenter'} übernehmen, wenn die Miete angemessen ist. Den Antrag bitte sofort stellen, spätestens im Monat, in dem die Nachzahlung fällig ist. Strittige Posten erst mit dem Vermieter klären.` : `Ein Guthaben wird vom ${leist === 'gsa' ? 'Sozialamt' : 'Jobcenter'} im Monat nach der Gutschrift mit den Kosten der Unterkunft verrechnet (§ 22 Abs. 3 SGB II bzw. entsprechend im SGB XII). Bitte die Abrechnung dort vorlegen.` }));
+    const tb = h('tbody', {}, r.posten.map((p) => h('tr', {}, h('td', {}, p.bez || '–', p.art ? h('span', { class: 'amt small muted', text: ' ' + p.art }) : null), h('td', { class: 'z', text: eur(p.anteil) }), h('td', {}, privat ? (p.status === 'ok' ? '–' : h('span', { class: 'pill pruefen', text: tA('pb.nk.pill', 'prüfen lassen') })) : h('span', { class: 'pill ' + NKW[p.status][0], text: NKW[p.status][1] })))));
+    if (privat) box.append(h('details', {}, h('summary', { text: 'Alle Posten' }), h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': 'Alle Posten' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Posten' }), h('th', { class: 'z', text: 'Anteil' }), h('th', { text: 'Hinweis' }))), tb))));
+    else box.append(h('details', {}, h('summary', { text: 'Alle Posten mit Bewertung' }), h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': 'Posten mit Bewertung' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Posten' }), h('th', { class: 'z', text: 'Anteil' }), h('th', { text: 'Bewertung' }))), tb))));
+    if (leist === 'sgb2' || leist === 'gsa') box.append(h('p', { class: 'note', text: r.ergebnis > 0 ? `Eine Nachzahlung muss in der Regel das ${leist === 'gsa' ? 'Sozialamt' : 'Jobcenter'} übernehmen, wenn die Miete angemessen ist. Den Antrag bitte sofort stellen, spätestens im Monat, in dem die Nachzahlung fällig ist.${privat ? '' : ' Strittige Posten erst mit dem Vermieter klären.'}` : `Ein Guthaben wird vom ${leist === 'gsa' ? 'Sozialamt' : 'Jobcenter'} im Monat nach der Gutschrift mit den Kosten der Unterkunft verrechnet (§ 22 Abs. 3 SGB II bzw. entsprechend im SGB XII). Bitte die Abrechnung dort vorlegen.` }));
     if (leist === 'wohngeld') box.append(h('p', { class: 'note', text: 'Steigen die Vorauszahlungen deutlich, kann ein Antrag auf Erhöhung des Wohngeldes sinnvoll sein. Die Wohngeldstelle prüft das.' }));
     box.append(h('p', { class: 'small muted', text: r.grenzen }));
   }
@@ -1362,7 +1367,7 @@ Ergebnis: Pflegegrad 2`;
       return;
     }
     nkText(Nebenkosten.einwendungen({ absender: { name: $('nk-name').value.trim(), strasse: $('nk-anschrift').value.trim(), ort: $('nk-ort').value.trim() }, vermieter: { name: $('nk-verm').value.trim() }, von: a.von, bis: a.bis, heute: heute(), pruefenMit: $('nk-mitpruefen').checked }, r),
-      r.fristen && r.fristen.einwendungBis ? `Einwände bitte bis spätestens ${de(r.fristen.einwendungBis)} schicken, am besten per Einwurf-Einschreiben.` : 'Einwände sind bis 12 Monate nach Erhalt der Abrechnung möglich.');
+      r.fristen && r.fristen.einwendungBis ? `Einwände bitte bis spätestens ${de(r.fristen.einwendungBis)} schicken, am besten per Einwurf-Einschreiben.` : 'Einwände sind in der Regel nur bis 12 Monate nach Erhalt der Abrechnung möglich.');
   });
   $('nk-au-mach').addEventListener('click', () => {
     if (erkOffen.nk) { $('nk-info').textContent = erkWarte(); return; }

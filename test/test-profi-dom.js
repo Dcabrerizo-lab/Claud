@@ -17,8 +17,8 @@ async function bis(fn, ms) { const ende = Date.now() + (ms || 3000); while (Date
 
 // Wörter, die in der Privatansicht nicht vorkommen dürfen (Bewertung eines konkreten Bescheids), je Sprache
 const VERBOTEN = {
-  de: /zu deinen Lasten|zu Ihren Lasten|Fehler|falsch berechnet|zu wenig|zu niedrig|Vermutlich/i,
-  einfach: /zu deinen Lasten|Fehler|falsch berechnet|zu wenig|zu niedrig/i,
+  de: /zu deinen Lasten|zu Ihren Lasten|Fehler|falsch berechnet|zu wenig|zu niedrig|zu viel|zu hoch|Vermutlich|rechtswidrig|Erfolgsaussicht|steht (dir|Ihnen) zu|strittig|nicht umlagefähig|darf .{0,40}gekürzt|entfällt|muss(te)? .{0,40}(neu berechnet|auszahlen)/i,
+  einfach: /zu deinen Lasten|zu Ihren Lasten|Fehler|falsch berechnet|zu wenig|zu niedrig|zu viel|zu hoch|rechtswidrig|strittig/i,
   en: /disadvantage|error|mistake|wrong|too little|too low/i,
   tr: /aleyhine|hata|yanlış|eksik hesap/i,
   ar: /على حسابك|خطأ|خاطئ|أقل من اللازم/,
@@ -34,6 +34,8 @@ const VERBOTEN = {
 };
 const PRIVAT_SCHLUESSEL = Object.keys(I18N.de).filter((k) => /^pb\./.test(k)).concat(['bp.jc.was']);
 const EINFACH = require('../src/lang/einfach/zusatz.json');
+// Sie-Ebene (src/lang/sie/*.json): eigene Fassungen derselben Texte, mit denselben Regeln
+const SIE = {}; for (const f of fs.readdirSync(path.join(__dirname, '..', 'src', 'lang', 'sie'))) SIE[f.replace('.json', '')] = require('../src/lang/sie/' + f);
 
 function starte(html, mem) {
   const errors = [];
@@ -65,6 +67,11 @@ const tagIso = (t) => new Date(Date.now() + t * 864e5).toISOString().slice(0, 10
   }
   { const schlecht = PRIVAT_SCHLUESSEL.filter((k) => !EINFACH[k] || (EINFACH[k] !== '=' && VERBOTEN.einfach.test(EINFACH[k]))); check('Privat-Texte Einfache Sprache ohne Bewertungswörter', schlecht.length === 0, schlecht); }
 
+  for (const [l, d] of Object.entries(SIE)) {
+    const re = VERBOTEN[l] || VERBOTEN.de, schlecht = PRIVAT_SCHLUESSEL.filter((k) => d[k] && (re.test(d[k]) || VERBOTEN.de.test(d[k])));
+    check('Privat-Texte Sie-Ebene ' + l + ': ohne Bewertungswörter', schlecht.length === 0, schlecht.map((k) => k + ': ' + d[k]));
+  }
+
   const A = starte(html);
   await warte(50);
   const { w, d } = A, $ = (id) => d.getElementById(id);
@@ -93,13 +100,13 @@ const tagIso = (t) => new Date(Date.now() + t * 864e5).toISOString().slice(0, 10
     check('Privat: Frist oben mit „Frist merken“ bleibt', !!$('bs-fristbox').querySelector('.frist-wann'));
     klick(w, $('bs-wid-mach'));
     const wid = $('bs-wid-text').value;
-    check('Fristwahrender Widerspruch: förmlich, „Die Begründung reiche ich nach.“, keine Begründung', /Sehr geehrte Damen und Herren/.test(wid) && /hiermit lege ich Widerspruch/.test(wid) && /Die Begründung reiche ich nach\./.test(wid) && !/Begründung:|Insbesondere|zu niedrig|Regelbedarf/.test(wid), wid);
+    check('Fristwahrender Widerspruch: förmlich, „Die Begründung reiche ich nach.“, keine Begründung', /Sehr geehrte Damen und Herren/.test(wid) && /hiermit lege ich Widerspruch/.test(wid) && /Die Begründung reiche ich nach\./.test(wid) && !/Begründung:|Insbesondere|zu niedrig|Regelbedarf|nachzuzahlen|in richtiger Höhe|aufzuheben/.test(wid), wid);
     check('Fristwahrender Widerspruch: Hinweis, die Begründung mit einer Beratung zu erarbeiten', $('bs-frist').textContent.includes(I18N.de['pb.wid.t']), $('bs-frist').textContent);
 
     // Frist nach dem Briefdatum vorbei: Überprüfungsantrag ohne Begründung, kein „wahrt die Frist“
     $('bs-datum').value = tagIso(-60); $('bs-datum').dispatchEvent(new w.Event('input', { bubbles: true }));
     klick(w, $('bs-ue-mach'));
-    check('Frist vorbei: Überprüfungsantrag ohne Begründung, Hinweis ohne „wahrt die Frist“', /Antrag auf Überprüfung nach § 44 SGB X/.test($('bs-wid-text').value) && /Die Begründung reiche ich nach\./.test($('bs-wid-text').value) && !/Begründung:|rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen\.\n\nIm/.test($('bs-wid-text').value) && $('bs-frist').textContent.includes(I18N.de['pb.ue.t']) && !/wahrt die Frist/.test($('bs-frist').textContent), [$('bs-wid-text').value.slice(0, 400), $('bs-frist').textContent]);
+    check('Frist vorbei: Überprüfungsantrag ohne Begründung, Hinweis ohne „wahrt die Frist“', /Antrag auf Überprüfung nach § 44 SGB X/.test($('bs-wid-text').value) && /Die Begründung reiche ich nach\./.test($('bs-wid-text').value) && !/Begründung:|rechtswidrig|nachzuzahlen/.test($('bs-wid-text').value) && $('bs-frist').textContent.includes(I18N.de['pb.ue.t']) && !/wahrt die Frist/.test($('bs-frist').textContent), [$('bs-wid-text').value.slice(0, 400), $('bs-frist').textContent]);
     $('bs-datum').value = tagIso(-3); $('bs-datum').dispatchEvent(new w.Event('input', { bubbles: true }));
     // Alle Sprachen: Ergebnis und Hinweise ohne Bewertungswörter
     for (const l of Object.keys(I18N)) {
@@ -115,14 +122,31 @@ const tagIso = (t) => new Date(Date.now() + t * 864e5).toISOString().slice(0, 10
       const t = $(p + '-erg').textContent;
       check('Privat ' + p + ': neutral, ohne „zu deinen Lasten“/„zu wenig“', !VERBOTEN.de.test(t) && /allgemeinen Rechnung/.test(t), t.slice(0, 300));
       klick(w, $(p + '-wid-mach'));
-      check('Privat ' + p + ': Widerspruch ohne Begründung', /Die Begründung reiche ich nach\./.test($(p + '-wid-text').value) && !/Begründung:|Insbesondere/.test($(p + '-wid-text').value), $(p + '-wid-text').value.slice(0, 300));
+      check('Privat ' + p + ': Widerspruch ohne Begründung', /Die Begründung reiche ich nach\./.test($(p + '-wid-text').value) && !/Begründung:|Insbesondere|nachzuzahlen|rechtswidrig/.test($(p + '-wid-text').value), $(p + '-wid-text').value.slice(0, 300));
+      check('Privat ' + p + ': Hinweis zum Schreiben ohne Bewertung', !VERBOTEN.de.test($(p + '-frist').textContent), $(p + '-frist').textContent);
     }
     // Nebenkosten: keine „Fehler“-Pillen, Schreiben nur Belegeinsicht
     kachel('vm'); klick(w, $('nk-beispiel'));
     check('Privat Nebenkosten: keine „Fehler“, kein „strittig“, prüfen lassen', !/Fehler|strittig/.test($('nk-erg').textContent) && /prüfen lassen/.test($('nk-erg').textContent), $('nk-erg').textContent.slice(0, 300));
+    // Ganze Privatansicht (Befunde, Tabelle, Hinweise): keine rechtliche Einordnung einzelner Posten, keine Aussage zum Ausgang
+    { const t = $('nk-erg').textContent.replace(/Nicht geprüft:.*$/, ''), m = t.match(VERBOTEN.de) || t.match(/trägt der Vermieter|keine Betriebskosten|Bewertung/);
+      check('Privat Nebenkosten: ganze Ansicht neutral (kein „nicht umlagefähig“, „trägt der Vermieter“, „Bewertung“)', !m && /nicht in der Liste der Betriebskosten/.test(t), m && m[0]); }
+    // Verspätete Abrechnung: kein „entfällt die Nachzahlung“, nur die allgemeine Frist
+    $('nk-zugang').value = '2027-02-01'; $('nk-form').dispatchEvent(new w.Event('change', { bubbles: true }));
+    { const t = $('nk-erg').textContent.replace(/Nicht geprüft:.*$/, ''), m = t.match(VERBOTEN.de) || t.match(/kann der Vermieter .* nicht mehr verlangen/);
+      check('Privat Nebenkosten, Abrechnung spät: keine Aussage zum Ausgang', !m && /allgemeine Frist für die Abrechnung endete am 31\.12\.2026/.test(t) && /in der Regel nur bis 01\.02\.2028/.test(t), m ? m[0] : t.slice(0, 500)); }
+    klick(w, $('nk-beispiel'));
     check('Privat Nebenkosten: Knopf „Belege beim Vermieter anfordern“', $('nk-ew-mach').textContent === I18N.de['pb.nk.ew.btn']);
     klick(w, $('nk-ew-mach'));
     check('Privat Nebenkosten: Schreiben fordert Belege an, keine Einwendungen mit Gründen', /Einsicht in die Abrechnungsunterlagen/.test($('nk-text').value) && /behalte ich mir ausdrücklich vor/.test($('nk-text').value) && !/folgende Einwendungen|nicht umlagefähig/.test($('nk-text').value), $('nk-text').value);
+
+    // Kinderzuschlag, Frist vorbei: Sonderregel § 11 Abs. 5 BKGG statt „muss … ändern“ und statt der 4-Jahres-Aussage
+    kachel('fk'); klick(w, $('kz-beispiel'));
+    $('kz-datum').value = tagIso(-60); $('kz-datum').dispatchEvent(new w.Event('input', { bubbles: true }));
+    check('Kinderzuschlag, Frist vorbei: Hinweis „nur für die Zukunft“ (§ 11 Abs. 5 BKGG), kein „4 Jahre“', !!$('kz-vorbei-box') && $('kz-vorbei-box').textContent.includes(I18N.de['bp.vb.kiz']) && !$('kz-vorbei-box').textContent.includes(I18N.de['bp.vb.sonst.t']) && !/4 Jahre/.test($('kz-vorbei-box').textContent), $('kz-vorbei-box') && $('kz-vorbei-box').textContent.slice(0, 400));
+    $('kz-datum').value = tagIso(-3); $('kz-datum').dispatchEvent(new w.Event('input', { bubbles: true }));
+    // Pflege: SoLo bewertet das Gutachten nicht selbst (Überschrift der Liste)
+    check('Pflege: Liste heißt „Wo du es anders einschätzt als das Gutachten“', !$('pf-ab-h') || /anders einschätzt/.test($('pf-ab-h').textContent), $('pf-ab-h') && $('pf-ab-h').textContent);
 
     // ---------- Beratungsmodus ohne Lizenz: Hinweis auf die Profi-Lizenz ----------
     klick(w, $('beratungBtn')); await warte(10);

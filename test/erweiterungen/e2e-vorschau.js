@@ -196,7 +196,7 @@ const ok = (name, c, info) => { n++; console.log((c ? 'ok   ' : 'FEHLER ') + nam
     ok(`${schema}: Nebenkosten: Verwaltung und CO₂ beanstandet, Jobcenter-Hinweis`, /Verwaltungskosten/.test(nkT) && /CO₂/.test(nkT) && /Jobcenter übernehmen/.test(nkT));
     await axe('Nebenkosten mit Ergebnis');
     await p.click('#nk-ew-mach');
-    ok(`${schema}: Einwände an den Vermieter`, /Betriebskostenabrechnung für den Zeitraum 01\.01\.2025 bis 31\.12\.2025/.test(await p.inputValue('#nk-text')) && /30\.06\.2027/.test(await p.textContent('#nk-info')));
+    ok(`${schema}: Einwände an den Vermieter`, /Betriebskostenabrechnung für den Zeitraum 01\.01\.2025 bis 31\.12\.2025/.test(await p.inputValue('#nk-text')) && /10\.06\.2027/.test(await p.textContent('#nk-info')));
     await p.click('#nk-au-mach');
     ok(`${schema}: Antrag an das Jobcenter`, /§ 22 Abs\. 1 SGB II/.test(await p.inputValue('#nk-text')));
     // Fristen

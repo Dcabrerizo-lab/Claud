@@ -49,6 +49,7 @@
   "pb.nk.ew.t": "Mit diesem Brief fragst du nach den Belegen. Die Einwände schreibst du am besten mit einem Mieterverein oder einer Beratungsstelle.",
   "pb.nk.frist": "Einwände gehen meistens nur bis zum {datum}.",
   "pb.nk.frist12": "Einwände gehen meistens nur bis 12 Monate, nachdem die Abrechnung kam.",
+  "pb.nk.abr": "Die allgemeine Regel ist: Die Abrechnung muss bis zum {datum} beim Mieter sein.",
   "bp.wid.bis": "=",
   "bp.ein.bis": "=",
   "bp.klage.bis": "=",

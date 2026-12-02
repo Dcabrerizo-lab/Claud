@@ -55,7 +55,8 @@ const Widerspruch = (function () {
     if (w.art === 'pflege') {
       z.push('Ich bitte um eine erneute Begutachtung, möglichst im häuslichen Umfeld und in Anwesenheit der Pflegeperson.');
       z.push('');
-    } else {
+    } else if (!(ohne && w.fristwahrend)) {
+      // Privatansicht (fristwahrend): kein Antrag auf Nachzahlung „in richtiger Höhe“ – das setzte eine Bewertung voraus (Prüfung 02.12.2026)
       z.push(w.ueberpruefung ? 'Ich beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.' : 'Ich beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.');
       z.push('');
     }
