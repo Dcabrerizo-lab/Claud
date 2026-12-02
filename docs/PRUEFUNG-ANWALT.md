@@ -10,8 +10,8 @@ Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
 - **Welche Hilfen stehen mir zu?** Fragebogen → 32 Karten (Leistungen) mit „wahrscheinlich / möglich / unwahrscheinlich“, grobem Betrag oder Spanne,
   Unterlagen, Hinweisen. **Zuständige Stelle per Postleitzahl** bundesweit aus dem Portalverbund (PVOG), je Leistung für 43–89 % der Gemeinden;
   sonst nur die Art der Stelle (`docs/BEHOERDEN-BUNDESWEIT.md`). **Antrag vorbereiten:** formlose Anträge und Antragsmappe als PDF.
-- **Ich habe einen Brief bekommen:** Brief scannen/PDF/Text oder Werte eingeben → Art des Briefs erkennen, Fristen berechnen, Bescheid nachrechnen,
-  Entwurf eines Widerspruchs (siehe Abschnitt 3).
+- **Ich habe einen Brief bekommen:** Brief scannen/PDF/Text oder Werte eingeben → Art des Briefs erkennen, Fristen berechnen und merken, Bescheid mit der
+  allgemeinen Rechnung vergleichen. Geplante Aufteilung Privat / Beratungsstelle siehe Abschnitt 3 A1 (Umbau läuft).
 - **Pflege:** Leistungen je Pflegegrad, Einschätzung des Pflegegrads nach § 15 SGB XI.
 - **Fristen & Anträge:** Fristen mit lokaler Erinnerung, Stand der Anträge.
 - Ausgeblendet (gleicher Code, später freischaltbar): „Geld und Schulden“ (Pfändung, Schulden-Liste, Inkasso, Haushaltsplan), „Ich ziehe aus“.
@@ -24,17 +24,29 @@ Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
 - Bescheid prüfen: „Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht.“ (`rb.satz`); den Widerspruchsentwurf prüft, ergänzt und unterschreibt die Person selbst.
 - Startkachel „Ich habe einen Brief bekommen“: „Bescheid, Abrechnung oder Gutachten prüfen und Widerspruch schreiben.“ (App-Text; bei der Prüfung mit bewerten).
 - Anschriften: Quelle und Abrufdatum, „Bitte vor dem Absenden prüfen“.
-- Store-Texte (`docs/STORE-START.md`): Bescheid-Satz bis zur Prüfung entschärft auf „zeigt, wo dein Bescheid von der allgemeinen Rechnung abweicht –
-  lass das von einer Beratung prüfen“; „keine Rechtsberatung“, „keine App einer Behörde“.
+- Store-Texte (`docs/STORE-START.md`, 10 Sprachen): Bescheid nur „zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir
+  die Frist“; keine Widerspruchsbegründung, Beratungsmodus/Profi-Lizenz nicht beworben; „keine Rechtsberatung“, „keine App einer Behörde“.
 
 ## 3. Fragen an die Prüfung (bitte je Frage: Risiko gering/mittel/hoch + empfohlene Änderung)
 
 **A. Rechtsdienstleistungsgesetz (Kernfrage)**
-1. **Bescheid prüfen mit Widerspruchsbegründung:** Die App rechnet einen *konkreten* Bescheid (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld,
-   Kinderzuschlag, Pflegegutachten, Nebenkostenabrechnung) mit den eigenen Regeln nach, zeigt Abweichungen mit Paragraf und fügt sie als Begründung in
-   einen Widerspruchsentwurf ein (`erweiterungen/bescheid-*.js`, `erweiterungen/widerspruch.js`, Texte `src/lang/zusatz/de.json`). Ist das noch
-   ein abstrakter Dokumentgenerator (BGH, 9.9.2021, I ZR 113/20, „Smartlaw“) oder schon „Prüfung des Einzelfalls“ (§ 2 Abs. 1 RDG)? Ändert der
-   Verkaufspreis etwas? Welche Gestaltung wäre sicher (z. B. nur Abweichung zeigen, Begründung als Lückentext, Pflicht-Hinweis auf Beratung, kostenlos)?
+1. **Bescheid prüfen – Lösungsvorschlag: Aufteilung Privat / Beratungsstelle** (Entscheidung David 02.12.2026, Umbau läuft).
+   Bisher (Stand 1.11.0 vor Umbau): Die App rechnet einen *konkreten* Bescheid (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag,
+   Pflegegutachten, Nebenkostenabrechnung) nach, zeigt Abweichungen mit Paragraf und fügt sie als Begründung in einen Widerspruchsentwurf ein
+   (`erweiterungen/bescheid-*.js`, `erweiterungen/widerspruch.js`, Texte `src/lang/zusatz/de.json`). Das geht über den Smartlaw-Fall
+   (BGH, 9.9.2021, I ZR 113/20, abstrakter Dokumentgenerator) hinaus und kommt der „Prüfung des Einzelfalls“ (§ 2 Abs. 1 RDG) nahe.
+
+   | Fassung | Was die App tut |
+   |---|---|
+   | **Privatnutzer** (Store-App) | keine Widerspruchsbegründung; nur neutrale Hinweise „weicht von der allgemeinen Rechnung ab – lass das von einer Beratungsstelle prüfen“, Frist merken, Beratungsstelle finden, **fristwahrender Widerspruch ohne Begründung** (Vorlage: „Hiermit lege ich Widerspruch ein … Begründung folgt“) |
+   | **Beratungsstellen** (Beratungsmodus mit Profi-Lizenz) | volle Nachrechnung mit Paragrafen und Begründungsbausteinen, genutzt von Fachkräften in der Beratung (§ 8 RDG: z. B. Träger der freien Wohlfahrtspflege, Verbraucherzentralen, Behörden) |
+
+   Fragen: (a) **Reicht das für Privatnutzer** – sind neutrale Abweichungshinweise ohne Bewertung noch keine Rechtsdienstleistung, auch gegen Entgelt?
+   (b) **Ist die Profi-Fassung für Beratungsstellen nach § 8 RDG unproblematisch?** Erbringt der Anbieter selbst eine Rechtsdienstleistung, wenn er
+   die Software an diese Stellen lizenziert? Braucht es eine Beschränkung des Kundenkreises (Nachweis § 8 RDG) oder Vorgaben zur Anleitung durch
+   eine juristisch qualifizierte Person (§ 8 Abs. 2 i. V. m. § 7 Abs. 2 RDG)? (c) **Ist der fristwahrende Widerspruch ohne Begründung als abstrakte
+   Vorlage zulässig** (formlose Vorlage mit Name, Datum, Aktenzeichen aus dem Brief)? (d) Darf die Privatfassung erklären, *welche Stelle* im
+   Bescheid abweicht (z. B. „Miete niedriger angesetzt als angegeben“), oder nur, *dass* etwas abweicht?
 2. **Leistungs-Einschätzung** („wahrscheinlich“, Betrag) und formlose Anträge: weiter unbedenklich im Sinne von Smartlaw?
 3. **Brief-Erkennung:** Die App erkennt die Art eines Briefs (Bescheid, Anhörung, Aufforderung zur Mitwirkung, Mahnung …) per Stichwörtern und nennt
    daraus eine Frist (`erweiterungen/brief-lesen.js`; Fristrecht §§ 37 Abs. 2 SGB X, 84 SGG, 66 SGG). Bei Fehlerkennung droht eine falsche Frist
@@ -55,6 +67,10 @@ Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
 9. **Trader-Angaben (EU Digital Services Act):** Beide Stores verlangen bei Bezahl-Apps Anschrift, Telefon und E-Mail und zeigen sie öffentlich.
    Pflicht für eine Nebentätigkeit mit geringen Umsätzen? Zulässig mit Geschäftsanschrift/Postfach?
 10. Apple 5.1.1(ix) (sensible Daten, eher juristische Person erwartet) – Einschätzung des Risikos für einen Einzelverkäufer (Review-Notizen: `docs/APPLE-REVIEW-ANTWORT.md`).
+11a. **Vertrieb der Profi-Lizenz an Organisationen:** Apple 3.1.1 verlangt In-App-Kauf für freigeschaltete Funktionen; Ausnahme 3.1.3(c) „Enterprise
+   Services“ (Verkauf direkt an Organisationen für ihre Mitarbeitenden). Google Play hat ähnliche Zahlungsregeln. Trägt die Ausnahme für eine
+   Lizenzdatei, die Beratungsstellen per Rechnung kaufen? Vertragsgestaltung (B2B-Lizenzvertrag, Datenschutz-Blatt, keine Auftragsverarbeitung, weil
+   keine Daten beim Anbieter)?
 
 **D. Marke**
 11. **„LeistungsLotse“** ist ein Unternehmen im gleichen Feld (LeistungsLotse GmbH, Berlin; Online-Anträge für Bürgergeld, Wohngeld, Grundsicherung).
@@ -78,5 +94,5 @@ Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
   Wohnung, EU-Bürger, schwankendes Einkommen, Landesrecht außerhalb Bayerns (Blindengeld, WBS nur als Hinweis).
 
 ## 6. Bitte um Rückmeldung
-Kurz je Frage aus Abschnitt 3: Risiko und Änderung (Text oder Funktion). Besonders: A1 (Bescheid/Widerspruch), B6 (Nutzungsbedingungen), C8 (Verkäufer)
+Kurz je Frage aus Abschnitt 3: Risiko und Änderung (Text oder Funktion). Besonders: A1 a–d (Aufteilung Privat/Profi), B6 (Nutzungsbedingungen), C8 (Verkäufer), C11a (Lizenzvertrieb)
 und D11 (Marke) – davon hängt der Verkaufsstart ab. Nach der Prüfung: Nutzungsbedingungen in App, Store und Startseite verlinken, Entwurfs-Kommentar entfernen.

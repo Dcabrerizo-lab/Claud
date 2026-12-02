@@ -17,7 +17,7 @@ Audience: residents of Germany (low-income families, single parents, pensioners,
 
 3. HOW TO TEST (no login, no sample files)
 - "Welche Hilfen stehen mir zu?" → "Alles auf einer Seite" → answer a few questions (e.g. 1 adult, 1 child, rent 600 €, postcode 04109). Results show the responsible office. "Antrag vorbereiten" → last step "Drucken oder teilen".
-- "Ich habe einen Brief bekommen" → "Jobcenter" → "Werte selbst eingeben" → enter any plausible amounts. The app compares them with the general calculation, shows the deadline and recommends having differences checked by a free advice centre.
+- "Ich habe einen Brief bekommen" → "Jobcenter" → "Werte selbst eingeben" → enter any plausible amounts. The app explains the letter, points out what should be checked by a free advice centre and saves the deadline. It does not draft legal reasoning.
 - "Pflege" → benefits per care level or estimate the care level.
 - Tab "Fristen & Anträge": deadlines and application status; optional local reminders (permission asked only after "Ja, erinnern").
 - The PIN lock in Settings is optional. "Diesen Brief scannen" uses the camera; text recognition runs on the device (Apple Vision).

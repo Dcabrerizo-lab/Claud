@@ -66,10 +66,12 @@ SPRACHEN.forEach((l) => {
   check(l + ': „keine Rechtsberatung“', b.includes(RECHT[l]));
   check(l + ': Schlüsselwörter ohne Leerzeichen nach Komma', !/,\s/.test(feld['Schlüsselwörter'] || ''));
   check(l + ': Neuigkeiten nennen den Weg zu den Einstellungen (Vorlesen)', /→|←/.test(feld.Neuigkeiten || ''));
+  check(l + ': kein Beratungsmodus/Profi beworben', !/advisor mode|danışma modu|وضع الاستشارة|режим консультант|tryb doradcy|modul de consiliere|mode conseil|حالت مشاوره|Beratungsmodus|Profi/i.test(alles));
   (VERBOTEN[l] || []).forEach((re, i) => check(l + ': keine verbotene Aussage ' + ['(ausgeblendete Bereiche)', '(„nur Bayern“)', '(Widerspruch zu stark)'][i], !re.test(alles), (alles.match(re) || [])[0]));
 });
 const de = abschnitte.de || '';
-check('de: Bescheid vorsichtig („von der allgemeinen Rechnung abweicht – lass das von einer Beratung prüfen“)', /von der allgemeinen Rechnung abweicht – lass das von einer Beratung prüfen/.test(de));
+check('de: Bescheid neutral (Entscheidung 02.12.2026: Stellen für die Beratung, Frist merken)', /zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir die Frist/.test(de));
+check('de: keine Profi-Funktion beworben (Beratungsmodus, Lizenz, Widerspruchsbegründung)', !/Beratungsmodus|Profi|Lizenz|Begründung/.test(de.slice(de.indexOf('### Google Play: App-Name'))));
 check('de: Grundsicherungsgeld korrekt benannt, Bürgergeld nur als früherer Name', /Grundsicherungsgeld \(früher Bürgergeld\)/.test(de));
 check('de: Anschriften ehrlich („Für viele Leistungen“ und „Art der Stelle“)', /Für viele Leistungen nennt SoLo die zuständige Stelle mit Anschrift/.test(de) && /nennt SoLo die Art der Stelle/.test(de));
 check('de: Hauptbotschaft in der Kurzbeschreibung', /zuständige Stelle per PLZ – bundesweit, offline, ohne Konto/.test(de));
@@ -79,7 +81,7 @@ check('STORE-SPRACHEN.md verweist auf STORE-START-SPRACHEN.md', /STORE-START-SPR
 // Volle Fassung (STORE.md): keine „nur Bayern“-Aussage mehr zu Anschriften, Bescheid vorsichtig
 const voll = R('docs/STORE.md');
 check('STORE.md: kein „Für Bayern nennt SoLo“', !/Für Bayern nennt SoLo/.test(voll));
-check('STORE.md: kein „hilft beim Widerspruch“', !/hilft beim Widerspruch/.test(voll));
+check('STORE.md: kein „hilft beim Widerspruch“', !/hilft beim Widerspruch/.test(voll) && /zeigt Stellen, die du von einer Beratung prüfen lassen solltest/.test(voll));
 
 // Nutzungsbedingungen (Entwurf): site/ und docs/ (GitHub Pages) gleich, als Entwurf gekennzeichnet, Kernpunkte enthalten
 const nbS = R('site/nutzungsbedingungen.html'), nbD = R('docs/nutzungsbedingungen.html');

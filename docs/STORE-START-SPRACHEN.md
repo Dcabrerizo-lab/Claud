@@ -46,7 +46,7 @@ Prepare an application
 SoLo writes informal applications in German. For many benefits this secures the month you start from. Plus an application folder with a checklist of documents, as a PDF to print or share.
 
 I got a letter
-Decision from the Jobcenter, social welfare office (Sozialamt), housing benefit office or Familienkasse, care assessment or utility bill: scan the letter, choose a PDF or enter the numbers yourself. SoLo explains the letter, finds deadlines and shows where your decision differs from the general calculation – have this checked by an advice centre. SoLo also explains forms and links to the official versions.
+Decision from the Jobcenter, social welfare office (Sozialamt), housing benefit office or Familienkasse, care assessment or utility bill: scan the letter, choose a PDF or enter the numbers yourself. SoLo explains the letter, shows points you should have checked by an advice centre and remembers the deadline for you. SoLo also explains forms and links to the official versions.
 
 Care
 Benefits for each care level, help for family carers and an estimate of the care level.
@@ -55,7 +55,7 @@ Deadlines & applications
 The deadline overview shows what to do by when, with a reminder if you like. My applications shows the status of each application. A PIN protects your information.
 
 Made for everyone
-German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French and Farsi, plus plain German. Official terms stay in German. Translations may contain errors. Large text, light and dark mode. If you like, SoLo reads aloud with your device's voice, if it has a voice for your language. For advice centres: advisor mode with legal bases.
+German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French and Farsi, plus plain German. Official terms stay in German. Translations may contain errors. Large text, light and dark mode. If you like, SoLo reads aloud with your device's voice, if it has a voice for your language.
 
 Your data stays with you
 No account, no ads, no tracking. SoLo calculates and stores everything offline on your device, encrypted. Letters are also read on the device.
@@ -66,7 +66,7 @@ Important: SoLo gives guidance, not legal advice. The office in charge always de
 
 Sources: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo is not a government app.
 ```
-(3.258 Zeichen)
+(3.176 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -133,7 +133,7 @@ Başvuruyu hazırla
 SoLo Almanca serbest biçimli başvurular yazar. Birçok yardımda böylece başlangıç ayını güvenceye alırsın. Ayrıca belge kontrol listeli başvuru dosyası, yazdırmak veya paylaşmak için PDF olarak.
 
 Bir mektup aldım
-Jobcenter, sosyal daire (Sozialamt), konut yardımı dairesi veya Familienkasse kararı, bakım raporu ya da yan gider hesabı: Mektubu tara, PDF seç veya rakamları kendin gir. SoLo mektubu açıklar, süreleri bulur ve kararının genel hesaplamadan nerede farklı olduğunu gösterir – bunu bir danışma yerine kontrol ettir. SoLo formları da açıklar, resmi formlara bağlantılarla.
+Jobcenter, sosyal daire (Sozialamt), konut yardımı dairesi veya Familienkasse kararı, bakım raporu ya da yan gider hesabı: Mektubu tara, PDF seç veya rakamları kendin gir. SoLo mektubu açıklar, bir danışma yerine kontrol ettirmen gereken noktaları gösterir ve süreyi senin için hatırlar. SoLo formları da açıklar, resmi formlara bağlantılarla.
 
 Bakım
 Bakım derecesine göre yardımlar, bakım yapan yakınlar için destek ve bakım derecesinin tahmini.
@@ -142,7 +142,7 @@ Süreler ve başvurular
 Süre listesi neyin ne zamana kadar yapılacağını gösterir, istersen hatırlatmayla. Başvurularım her başvurunun durumunu gösterir. Bir PIN bilgilerini korur.
 
 Herkes için
-Almanca, İngilizce, Türkçe, Arapça, Rusça, Ukraynaca, Lehçe, Rumence, Fransızca ve Farsça, ayrıca Kolay Almanca. Resmi terimler Almanca kalır. Çeviriler hata içerebilir. Büyük yazı, açık ve koyu mod. İstersen SoLo, cihazında dilin için bir ses varsa, cihazının sesiyle sesli okur. Danışma yerleri için: yasal dayanakları gösteren danışma modu.
+Almanca, İngilizce, Türkçe, Arapça, Rusça, Ukraynaca, Lehçe, Rumence, Fransızca ve Farsça, ayrıca Kolay Almanca. Resmi terimler Almanca kalır. Çeviriler hata içerebilir. Büyük yazı, açık ve koyu mod. İstersen SoLo, cihazında dilin için bir ses varsa, cihazının sesiyle sesli okur.
 
 Verilerin sende kalır
 Hesap yok, reklam yok, takip yok. SoLo her şeyi cihazında çevrimdışı ve şifreli olarak hesaplar ve saklar. Mektuplar da cihazda okunur.
@@ -153,7 +153,7 @@ Hukuki durum 2026. Bazı eyalet yardımlarını (ör. görme engelliler parası,
 
 Kaynaklar: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo bir devlet kurumunun uygulaması değildir.
 ```
-(3.110 Zeichen)
+(3.021 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -220,7 +220,7 @@ SoLo – المساعدات في ألمانيا
 يكتب SoLo طلبات غير رسمية بالألمانية. بذلك تضمن في كثير من المساعدات شهر البداية. ومعها ملف الطلب مع قائمة المستندات، بصيغة PDF للطباعة أو المشاركة.
 
 وصلتني رسالة
-قرار من مركز العمل (Jobcenter) أو دائرة الشؤون الاجتماعية (Sozialamt) أو دائرة بدل السكن أو صندوق الأسرة (Familienkasse)، أو تقرير الرعاية أو فاتورة التكاليف الإضافية: امسح الرسالة ضوئيًا أو اختر ملف PDF أو أدخل الأرقام بنفسك. يشرح SoLo الرسالة ويجد المواعيد النهائية ويُظهر أين يختلف قرارك عن الحساب العام – اطلب من مركز استشارة أن يفحص ذلك. ويشرح SoLo النماذج أيضًا مع روابط إلى النماذج الرسمية.
+قرار من مركز العمل (Jobcenter) أو دائرة الشؤون الاجتماعية (Sozialamt) أو دائرة بدل السكن أو صندوق الأسرة (Familienkasse)، أو تقرير الرعاية أو فاتورة التكاليف الإضافية: امسح الرسالة ضوئيًا أو اختر ملف PDF أو أدخل الأرقام بنفسك. يشرح SoLo الرسالة، ويُظهر النقاط التي ينبغي أن يفحصها لك مركز استشارة، ويحفظ لك الموعد النهائي. ويشرح SoLo النماذج أيضًا مع روابط إلى النماذج الرسمية.
 
 الرعاية
 المساعدات حسب درجة الرعاية، ودعم الأقارب الذين يقدمون الرعاية، وتقدير درجة الرعاية.
@@ -229,7 +229,7 @@ SoLo – المساعدات في ألمانيا
 تُظهر قائمة المواعيد ما يجب فعله وحتى متى، مع تذكير إن أردت. ويُظهر قسم طلباتي حالة كل طلب. رمز PIN يحمي بياناتك.
 
 للجميع
-الألمانية والإنجليزية والتركية والعربية والروسية والأوكرانية والبولندية والرومانية والفرنسية والفارسية، إضافة إلى الألمانية المبسطة. تبقى المصطلحات الرسمية بالألمانية. قد تحتوي الترجمات على أخطاء. خط كبير، ووضع فاتح وداكن. وإن أردت يقرأ SoLo بصوت عالٍ بصوت جهازك، إذا كان فيه صوت للغتك. لمراكز الاستشارة: وضع الاستشارة مع الأسس القانونية.
+الألمانية والإنجليزية والتركية والعربية والروسية والأوكرانية والبولندية والرومانية والفرنسية والفارسية، إضافة إلى الألمانية المبسطة. تبقى المصطلحات الرسمية بالألمانية. قد تحتوي الترجمات على أخطاء. خط كبير، ووضع فاتح وداكن. وإن أردت يقرأ SoLo بصوت عالٍ بصوت جهازك، إذا كان فيه صوت للغتك.
 
 بياناتك تبقى معك
 لا حساب، لا إعلانات، لا تتبع. يحسب SoLo كل شيء ويحفظه دون إنترنت على جهازك، مشفّرًا. وتُقرأ الرسائل أيضًا على الجهاز.
@@ -240,7 +240,7 @@ SoLo – المساعدات في ألمانيا
 
 المصادر: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ليس تطبيقًا لجهة حكومية.
 ```
-(2.768 Zeichen)
+(2.696 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -307,7 +307,7 @@ SoLo – соцвыплаты в Германии
 SoLo пишет неформальные заявления на немецком. Так для многих выплат ты сохраняешь месяц начала. А также папка заявления со списком документов, в PDF для печати или отправки.
 
 Мне пришло письмо
-Решение Jobcenter, социального ведомства (Sozialamt), отдела жилищного пособия или Familienkasse, заключение по уходу или счёт за коммунальные расходы: отсканируй письмо, выбери PDF или введи цифры сам. SoLo объясняет письмо, находит сроки и показывает, где твоё решение отличается от общего расчёта – пусть это проверит консультация. SoLo также объясняет формуляры и даёт ссылки на официальные бланки.
+Решение Jobcenter, социального ведомства (Sozialamt), отдела жилищного пособия или Familienkasse, заключение по уходу или счёт за коммунальные расходы: отсканируй письмо, выбери PDF или введи цифры сам. SoLo объясняет письмо, показывает места, которые стоит проверить в консультации, и запоминает срок. SoLo также объясняет формуляры и даёт ссылки на официальные бланки.
 
 Уход
 Выплаты по степеням ухода, помощь ухаживающим родственникам и оценка степени ухода.
@@ -316,7 +316,7 @@ SoLo пишет неформальные заявления на немецко�
 Обзор сроков показывает, что и до какого числа сделать, по желанию с напоминанием. «Мои заявления» показывает статус каждого заявления. PIN-код защищает твои данные.
 
 Для всех
-Немецкий, английский, турецкий, арабский, русский, украинский, польский, румынский, французский и фарси, а также простой немецкий. Официальные термины остаются на немецком. В переводах возможны ошибки. Крупный шрифт, светлая и тёмная тема. По желанию SoLo читает вслух голосом твоего устройства, если на нём есть голос для твоего языка. Для консультаций: режим консультанта с правовыми основаниями.
+Немецкий, английский, турецкий, арабский, русский, украинский, польский, румынский, французский и фарси, а также простой немецкий. Официальные термины остаются на немецком. В переводах возможны ошибки. Крупный шрифт, светлая и тёмная тема. По желанию SoLo читает вслух голосом твоего устройства, если на нём есть голос для твоего языка.
 
 Твои данные остаются у тебя
 Без аккаунта, без рекламы, без отслеживания. SoLo считает и хранит всё офлайн на твоём устройстве, в зашифрованном виде. Письма тоже читаются на устройстве.
@@ -327,7 +327,7 @@ SoLo пишет неформальные заявления на немецко�
 
 Источники: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не приложение государственного органа.
 ```
-(3.283 Zeichen)
+(3.189 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -394,7 +394,7 @@ SoLo – соцвиплати в Німеччині
 SoLo пише неформальні заяви німецькою. Так для багатьох виплат ти зберігаєш місяць початку. А також папка заяви зі списком документів, у PDF для друку чи надсилання.
 
 Мені прийшов лист
-Рішення Jobcenter, соціальної служби (Sozialamt), відділу житлової допомоги чи Familienkasse, висновок щодо догляду або рахунок за комунальні витрати: відскануй лист, вибери PDF або введи цифри сам. SoLo пояснює лист, знаходить строки й показує, де твоє рішення відрізняється від загального розрахунку – нехай це перевірить консультація. SoLo також пояснює формуляри й дає посилання на офіційні бланки.
+Рішення Jobcenter, соціальної служби (Sozialamt), відділу житлової допомоги чи Familienkasse, висновок щодо догляду або рахунок за комунальні витрати: відскануй лист, вибери PDF або введи цифри сам. SoLo пояснює лист, показує місця, які варто перевірити в консультації, і запам’ятовує строк. SoLo також пояснює формуляри й дає посилання на офіційні бланки.
 
 Догляд
 Виплати за ступенями догляду, допомога родичам, які доглядають, і оцінка ступеня догляду.
@@ -403,7 +403,7 @@ SoLo пише неформальні заяви німецькою. Так дл�
 Огляд строків показує, що й до якого числа зробити, за бажанням з нагадуванням. «Мої заяви» показує стан кожної заяви. PIN-код захищає твої дані.
 
 Для всіх
-Німецька, англійська, турецька, арабська, російська, українська, польська, румунська, французька й фарсі, а також проста німецька. Офіційні терміни залишаються німецькою. У перекладах можливі помилки. Великий шрифт, світла й темна тема. За бажанням SoLo читає вголос голосом твого пристрою, якщо на ньому є голос для твоєї мови. Для консультацій: режим консультанта з правовими підставами.
+Німецька, англійська, турецька, арабська, російська, українська, польська, румунська, французька й фарсі, а також проста німецька. Офіційні терміни залишаються німецькою. У перекладах можливі помилки. Великий шрифт, світла й темна тема. За бажанням SoLo читає вголос голосом твого пристрою, якщо на ньому є голос для твоєї мови.
 
 Твої дані залишаються в тебе
 Без облікового запису, без реклами, без стеження. SoLo рахує й зберігає все офлайн на твоєму пристрої, у зашифрованому вигляді. Листи теж читаються на пристрої.
@@ -414,7 +414,7 @@ SoLo пише неформальні заяви німецькою. Так дл�
 
 Джерела: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не застосунок державного органу.
 ```
-(3.227 Zeichen)
+(3.120 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -481,7 +481,7 @@ Przygotuj wniosek
 SoLo pisze nieformalne wnioski po niemiecku. Przy wielu świadczeniach zabezpieczasz w ten sposób miesiąc początkowy. Do tego teczka wniosku z listą dokumentów, jako PDF do druku lub udostępnienia.
 
 Dostałem/dostałam pismo
-Decyzja z Jobcenter, urzędu socjalnego (Sozialamt), urzędu dodatku mieszkaniowego lub Familienkasse, orzeczenie o opiece albo rozliczenie kosztów dodatkowych: zeskanuj pismo, wybierz PDF lub sam wpisz liczby. SoLo wyjaśnia pismo, znajduje terminy i pokazuje, gdzie twoja decyzja odbiega od ogólnego wyliczenia – daj to sprawdzić w poradni. SoLo wyjaśnia też formularze i podaje linki do urzędowych wzorów.
+Decyzja z Jobcenter, urzędu socjalnego (Sozialamt), urzędu dodatku mieszkaniowego lub Familienkasse, orzeczenie o opiece albo rozliczenie kosztów dodatkowych: zeskanuj pismo, wybierz PDF lub sam wpisz liczby. SoLo wyjaśnia pismo, pokazuje miejsca, które warto sprawdzić w poradni, i zapamiętuje termin. SoLo wyjaśnia też formularze i podaje linki do urzędowych wzorów.
 
 Opieka
 Świadczenia według stopnia opieki, pomoc dla opiekujących się bliskich i ocena stopnia opieki.
@@ -490,7 +490,7 @@ Terminy i wnioski
 Przegląd terminów pokazuje, co trzeba zrobić i do kiedy, na życzenie z przypomnieniem. Moje wnioski pokazują stan każdego wniosku. PIN chroni twoje dane.
 
 Dla wszystkich
-Niemiecki, angielski, turecki, arabski, rosyjski, ukraiński, polski, rumuński, francuski i farsi, a także prosty niemiecki. Terminy urzędowe zostają po niemiecku. Tłumaczenia mogą zawierać błędy. Duża czcionka, tryb jasny i ciemny. Na życzenie SoLo czyta na głos głosem twojego urządzenia, jeśli ma ono głos dla twojego języka. Dla poradni: tryb doradcy z podstawami prawnymi.
+Niemiecki, angielski, turecki, arabski, rosyjski, ukraiński, polski, rumuński, francuski i farsi, a także prosty niemiecki. Terminy urzędowe zostają po niemiecku. Tłumaczenia mogą zawierać błędy. Duża czcionka, tryb jasny i ciemny. Na życzenie SoLo czyta na głos głosem twojego urządzenia, jeśli ma ono głos dla twojego języka.
 
 Twoje dane zostają u ciebie
 Bez konta, bez reklam, bez śledzenia. SoLo liczy i zapisuje wszystko offline na twoim urządzeniu, w postaci zaszyfrowanej. Pisma też są odczytywane na urządzeniu.
@@ -501,7 +501,7 @@ Ważne: SoLo daje orientację, nie poradę prawną. O twoim prawie zawsze decydu
 
 Źródła: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nie jest aplikacją urzędu.
 ```
-(3.352 Zeichen)
+(3.266 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -568,7 +568,7 @@ Pregătește cererea
 SoLo îți scrie cereri informale în germană. Astfel, la multe prestații îți asiguri luna de început. Plus dosarul cererii cu lista actelor, ca PDF de tipărit sau de trimis.
 
 Am primit o scrisoare
-Decizie de la Jobcenter, oficiul social (Sozialamt), oficiul pentru ajutorul de locuință sau Familienkasse, raport de îngrijire sau decont de cheltuieli de întreținere: scanează scrisoarea, alege un PDF sau introdu singur cifrele. SoLo îți explică scrisoarea, găsește termenele și îți arată unde decizia ta diferă de calculul general – cere unui centru de consiliere să verifice. SoLo îți explică și formularele, cu linkuri spre formularele oficiale.
+Decizie de la Jobcenter, oficiul social (Sozialamt), oficiul pentru ajutorul de locuință sau Familienkasse, raport de îngrijire sau decont de cheltuieli de întreținere: scanează scrisoarea, alege un PDF sau introdu singur cifrele. SoLo îți explică scrisoarea, îți arată punctele pe care ar trebui să le verifice un centru de consiliere și îți reține termenul. SoLo îți explică și formularele, cu linkuri spre formularele oficiale.
 
 Îngrijire
 Prestații pe grade de îngrijire, ajutor pentru rudele care îngrijesc și o estimare a gradului de îngrijire.
@@ -577,7 +577,7 @@ Termene și cereri
 Lista termenelor îți arată ce ai de făcut și până când, cu memento dacă vrei. Cererile mele îți arată stadiul fiecărei cereri. Un PIN îți protejează datele.
 
 Pentru toată lumea
-Germană, engleză, turcă, arabă, rusă, ucraineană, poloneză, română, franceză și farsi, plus germană simplă. Termenii oficiali rămân în germană. Traducerile pot conține greșeli. Scris mare, mod luminos și întunecat. Dacă vrei, SoLo îți citește cu voce tare, cu vocea dispozitivului tău, dacă are o voce pentru limba ta. Pentru centrele de consiliere: modul de consiliere cu temeiurile legale.
+Germană, engleză, turcă, arabă, rusă, ucraineană, poloneză, română, franceză și farsi, plus germană simplă. Termenii oficiali rămân în germană. Traducerile pot conține greșeli. Scris mare, mod luminos și întunecat. Dacă vrei, SoLo îți citește cu voce tare, cu vocea dispozitivului tău, dacă are o voce pentru limba ta.
 
 Datele tale rămân la tine
 Fără cont, fără reclame, fără urmărire. SoLo calculează și salvează totul offline pe dispozitivul tău, criptat. Și scrisorile sunt citite pe dispozitiv.
@@ -588,7 +588,7 @@ Important: SoLo îți oferă o orientare, nu consultanță juridică. Despre dre
 
 Surse: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nu este o aplicație a unei autorități.
 ```
-(3.488 Zeichen)
+(3.395 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -655,7 +655,7 @@ Préparer une demande
 SoLo rédige des demandes informelles en allemand. Pour de nombreuses aides, tu garantis ainsi le mois de départ. Avec le dossier de demande et la liste des justificatifs, en PDF à imprimer ou à partager.
 
 J’ai reçu un courrier
-Décision du Jobcenter, du service social (Sozialamt), du service de l’aide au logement ou de la Familienkasse, expertise de dépendance ou décompte de charges : scanne le courrier, choisis un PDF ou saisis toi-même les chiffres. SoLo explique le courrier, trouve les délais et montre où ta décision s’écarte du calcul général – fais vérifier cela par un service de conseil. SoLo explique aussi les formulaires, avec des liens vers les formulaires officiels.
+Décision du Jobcenter, du service social (Sozialamt), du service de l’aide au logement ou de la Familienkasse, expertise de dépendance ou décompte de charges : scanne le courrier, choisis un PDF ou saisis toi-même les chiffres. SoLo explique le courrier, montre les points à faire vérifier par un service de conseil et retient le délai pour toi. SoLo explique aussi les formulaires, avec des liens vers les formulaires officiels.
 
 Soins
 Aides selon le degré de dépendance, soutien aux proches aidants et estimation du degré de dépendance.
@@ -664,7 +664,7 @@ Délais et demandes
 La liste des délais montre ce qu’il faut faire et pour quand, avec un rappel si tu le souhaites. Mes demandes montre où en est chaque demande. Un code PIN protège tes données.
 
 Pour tout le monde
-Allemand, anglais, turc, arabe, russe, ukrainien, polonais, roumain, français et farsi, plus l’allemand simplifié. Les termes officiels restent en allemand. Les traductions peuvent contenir des erreurs. Grande taille de texte, mode clair et sombre. Si tu veux, SoLo lit à voix haute avec la voix de ton appareil, s’il en a une pour ta langue. Pour les services de conseil : mode conseil avec les bases légales.
+Allemand, anglais, turc, arabe, russe, ukrainien, polonais, roumain, français et farsi, plus l’allemand simplifié. Les termes officiels restent en allemand. Les traductions peuvent contenir des erreurs. Grande taille de texte, mode clair et sombre. Si tu veux, SoLo lit à voix haute avec la voix de ton appareil, s’il en a une pour ta langue.
 
 Tes données restent chez toi
 Pas de compte, pas de publicité, pas de pistage. SoLo calcule et enregistre tout hors ligne sur ton appareil, de façon chiffrée. Les courriers sont aussi lus sur l’appareil.
@@ -675,7 +675,7 @@ Important : SoLo donne une orientation, pas un conseil juridique. C’est toujou
 
 Sources : gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo n’est pas une application d’une administration.
 ```
-(3.634 Zeichen)
+(3.539 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -744,7 +744,7 @@ SoLo – کمک‌های اجتماعی آلمان
 SoLo درخواست‌های غیررسمی به زبان آلمانی برای شما می‌نویسد. با این کار در بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. همراه با پرونده درخواست و فهرست مدارک، به‌صورت PDF برای چاپ یا اشتراک‌گذاری.
 
 نامه‌ای دریافت کرده‌ام
-تصمیم Jobcenter، اداره امور اجتماعی (Sozialamt)، اداره کمک‌هزینه مسکن یا Familienkasse، گزارش مراقبت یا صورت‌حساب هزینه‌های جانبی: نامه را اسکن کنید، یک PDF انتخاب کنید یا خودتان ارقام را وارد کنید. SoLo نامه را توضیح می‌دهد، مهلت‌ها را پیدا می‌کند و نشان می‌دهد تصمیم شما کجا با محاسبه کلی تفاوت دارد – این را به یک مرکز مشاوره نشان دهید تا بررسی کند. SoLo فرم‌ها را هم توضیح می‌دهد، با پیوند به فرم‌های رسمی.
+تصمیم Jobcenter، اداره امور اجتماعی (Sozialamt)، اداره کمک‌هزینه مسکن یا Familienkasse، گزارش مراقبت یا صورت‌حساب هزینه‌های جانبی: نامه را اسکن کنید، یک PDF انتخاب کنید یا خودتان ارقام را وارد کنید. SoLo نامه را توضیح می‌دهد، نکاتی را که بهتر است یک مرکز مشاوره بررسی کند نشان می‌دهد و مهلت را برای شما به خاطر می‌سپارد. SoLo فرم‌ها را هم توضیح می‌دهد، با پیوند به فرم‌های رسمی.
 
 مراقبت
 کمک‌ها بر اساس درجه مراقبت، حمایت از بستگانی که مراقبت می‌کنند و تخمین درجه مراقبت.
@@ -753,7 +753,7 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 فهرست مهلت‌ها نشان می‌دهد چه کاری را تا چه زمانی باید انجام دهید، در صورت تمایل با یادآوری. بخش درخواست‌های من وضعیت هر درخواست را نشان می‌دهد. یک PIN از داده‌های شما محافظت می‌کند.
 
 برای همه
-آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی و فارسی، به‌علاوه آلمانی ساده. اصطلاحات رسمی به آلمانی می‌مانند. ترجمه‌ها ممکن است اشتباه داشته باشند. نوشته بزرگ، حالت روشن و تیره. در صورت تمایل SoLo با صدای دستگاه شما بلند می‌خواند، اگر دستگاه برای زبان شما صدا داشته باشد. برای مراکز مشاوره: حالت مشاوره با مبانی قانونی.
+آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی و فارسی، به‌علاوه آلمانی ساده. اصطلاحات رسمی به آلمانی می‌مانند. ترجمه‌ها ممکن است اشتباه داشته باشند. نوشته بزرگ، حالت روشن و تیره. در صورت تمایل SoLo با صدای دستگاه شما بلند می‌خواند، اگر دستگاه برای زبان شما صدا داشته باشد.
 
 داده‌های شما نزد خودتان می‌ماند
 بدون حساب، بدون تبلیغ، بدون ردیابی. SoLo همه‌چیز را آفلاین روی دستگاه شما و به‌صورت رمزگذاری‌شده محاسبه و ذخیره می‌کند. نامه‌ها هم روی دستگاه خوانده می‌شوند.
@@ -764,7 +764,7 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(3.111 Zeichen)
+(3.031 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 

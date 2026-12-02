@@ -14,7 +14,7 @@ Somali, Paschtu und Dari sind in der Start-Version ausgeblendet (Prüfung Verkau
 | Anschriften ehrlich | Seit dem PVOG-Abruf vom 01.12.2026 (`docs/BEHOERDEN-BUNDESWEIT.md`) nennt die App bundesweit Anschriften, je Leistung für 43–89 % der Gemeinden (Berlin 0 %), sonst die Art der Stelle. Darum „für viele Leistungen“, nie „für jede Gemeinde“ und nie mehr „nur in Bayern“. |
 | Landesrecht | Blindengeld und Wohnberechtigungsschein rechnet die App nach bayerischen Regeln und sagt das für andere Länder dazu (`t.land.*`). Der Text sagt das in einem Satz. |
 | Keine falschen Zusagen | Nichts aus „Geld und Schulden“ und „Ich ziehe aus“, kein „plane dein Geld“, kein „Vorgänge speichern“, kein „Mein Ordner“. |
-| Brief prüfen (bis zur Anwaltsprüfung, `docs/PRUEFUNG-ANWALT.md`) | „zeigt, wo dein Bescheid von der allgemeinen Rechnung abweicht – lass das von einer Beratung prüfen“. Nicht „hilft beim Widerspruch“, nicht „Fehler“, nicht „zu deinen Lasten“. |
+| Brief prüfen (Entscheidung David 02.12.2026: Aufteilung Privat / Profi, `docs/PRUEFUNG-ANWALT.md`) | „zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir die Frist“. Nicht „hilft beim Widerspruch“, nicht „Fehler“, nicht „zu deinen Lasten“, keine Widerspruchsbegründung. Beratungsmodus und Profi-Lizenz werden im Store nicht beworben. |
 | Pflichtangaben | „keine Rechtsberatung“; letzte Zeile: Quellen und „SoLo ist keine App einer Behörde“ (Google Play, answer/9514050, siehe `docs/STORE.md`). |
 | Zeit | „in etwa 5 Minuten“ (Vorgabe 02.12.2026; die App-Startseite sagt „etwa 3 Minuten“ für den Kurz-Check) |
 | Grundsicherungsgeld | So heißt die Leistung seit 2026 im Text. „Bürgergeld“ nur als Suchwort (Apple-Untertitel) und im Text als „(früher Bürgergeld)“. |
@@ -69,7 +69,7 @@ Antrag vorbereiten
 SoLo schreibt dir formlose Anträge auf Deutsch. Damit sicherst du bei vielen Leistungen den Startmonat. Dazu die Antragsmappe mit Checkliste der Unterlagen, als PDF zum Drucken oder Teilen.
 
 Ich habe einen Brief bekommen
-Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pflegegutachten oder Nebenkostenabrechnung: Scanne den Brief, wähle ein PDF oder trage die Zahlen selbst ein. SoLo erklärt den Brief, findet Fristen und zeigt, wo dein Bescheid von der allgemeinen Rechnung abweicht – lass das von einer Beratung prüfen. Formulare erklärt SoLo dir auch, mit Links zu den amtlichen Vordrucken.
+Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pflegegutachten oder Nebenkostenabrechnung: Scanne den Brief, wähle ein PDF oder trage die Zahlen selbst ein. SoLo erklärt den Brief, zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir die Frist. Formulare erklärt SoLo dir auch, mit Links zu den amtlichen Vordrucken.
 
 Pflege
 Leistungen je Pflegegrad, Hilfen für pflegende Angehörige und eine Einschätzung des Pflegegrads.
@@ -78,7 +78,7 @@ Fristen & Anträge
 Die Fristen-Übersicht zeigt, was bis wann zu tun ist, auf Wunsch mit Erinnerung. Meine Anträge zeigt den Stand je Antrag. Eine PIN schützt deine Angaben.
 
 Für alle gemacht
-Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch und Farsi, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch. Große Schrift, heller und dunkler Modus. Auf Wunsch liest SoLo vor, mit der Stimme deines Geräts, wenn es eine für deine Sprache hat. Für Beratungsstellen: Beratungsmodus mit Rechtsgrundlagen.
+Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch und Farsi, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch. Große Schrift, heller und dunkler Modus. Auf Wunsch liest SoLo vor, mit der Stimme deines Geräts, wenn es eine für deine Sprache hat.
 
 Deine Daten bleiben bei dir
 Kein Konto, keine Werbung, kein Tracking. SoLo rechnet und speichert offline auf deinem Gerät, verschlüsselt. Auch Briefe werden auf dem Gerät gelesen.
@@ -89,7 +89,7 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.295 Zeichen)
+(3.207 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -127,6 +127,6 @@ Welche Hilfen stehen dir zu und wo musst du hin? Prüfe 32 Leistungen und finde 
 
 `tools/store-bilder.js` ist auf die Start-Version umgestellt (ab 02.12.2026): vorher `npm run build:app:start` (oder `UMFANG=start node scripts/build-app.js`),
 dann `node tools/store-bilder.js`. Motive: Startseite („Welche Hilfen stehen dir zu?“), Ergebnis mit Beträgen, **Stelle per PLZ** (Anschrift einer Stelle
-außerhalb Bayerns, Muster-PLZ in Leipzig), Bescheid nachgerechnet, Pflege, Antragsmappe, **Fristen & Anträge**, **Daten bleiben bei dir** (Einstellungen →
+außerhalb Bayerns, Muster-PLZ in Leipzig), Brief vom Amt (nach dem Umbau der Bescheid-Prüfung für Privatnutzer neu aufnehmen; kein Bild mit Widerspruchsbegründung), Pflege, Antragsmappe, **Fristen & Anträge**, **Daten bleiben bei dir** (Einstellungen →
 Sicherheit und Daten), Arabisch, nur iOS: eine Frage pro Seite. Keine Bilder mit „Geld und Schulden“, Haushaltsplan, Schulden-Liste, Pfändung oder „Ich ziehe aus“.
 Keine Wappen und Behördenlogos.

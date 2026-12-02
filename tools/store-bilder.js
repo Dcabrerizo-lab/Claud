@@ -100,7 +100,7 @@ const VERLAUF = 'linear-gradient(160deg,#13806e,#0a4f44)';
     ['1-start', 'Welche Hilfen stehen dir zu?', 'Und wo musst du hin? Offline, ohne Konto'],
     ['2-ergebnis', require('../test/karten.js').length + ' Leistungen geprüft', 'Mit ungefährem Betrag und klarer Einschätzung'],
     ['3-stelle', 'Wo muss ich hin?', 'Die zuständige Stelle per Postleitzahl – bundesweit, ohne Internet'],
-    ['4-bescheid', 'Bescheid nachgerechnet', 'Zeigt Abweichungen – lass sie von einer Beratung prüfen'],
+    ['4-bescheid', 'Brief vom Amt?', 'Zeigt, was eine Beratung prüfen sollte, und merkt die Frist'],
     ['5-pflege', 'Was steht dir bei Pflege zu?', 'Leistungen je Pflegegrad, Pflegegrad einschätzen'],
     ['6-mappe', 'Anträge fertig zum Abschicken', 'Schritt für Schritt: Anschreiben, Formulare, Unterlagen', 'nurIos'],
     ['7-fristen', 'Fristen im Blick', 'In „Fristen & Anträge“: was bis wann zu tun ist'],

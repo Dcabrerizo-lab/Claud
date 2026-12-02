@@ -72,7 +72,7 @@ Ich ziehe aus
 Für Azubis, Studierende und junge Erwachsene: Checklisten zum Abhaken, Geld, Kostenfallen, Versicherungen und Hilfen.
 
 Brief vom Amt? Prüfen lassen
-Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pflegegutachten oder Nebenkostenabrechnung: Scanne den Brief, wähle ein PDF, füge den Text ein oder trage die Zahlen selbst ein. SoLo zeigt, wo dein Bescheid von der allgemeinen Rechnung abweicht – lass das von einer Beratung prüfen.
+Bescheid vom Jobcenter, Sozialamt, von der Wohngeldstelle oder Familienkasse, Pflegegutachten oder Nebenkostenabrechnung: Scanne den Brief, wähle ein PDF, füge den Text ein oder trage die Zahlen selbst ein. SoLo zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir die Frist.
 
 Antragsmappe
 Die App schreibt dir formlose Anträge auf Deutsch. Damit sicherst du bei vielen Leistungen den Startmonat. Teile alles als PDF, zum Drucken oder per E-Mail.
@@ -93,7 +93,7 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.976 Zeichen)
+(3.966 Zeichen)
 
 ### Neuigkeiten in dieser Version (max. 500)
 
@@ -157,7 +157,7 @@ Welche Hilfen stehen dir zu? Prüfe 32 Sozialleistungen, lass Briefe vom Amt nac
 
 ### Beschreibung (max. 4.000)
 
-Gleicher Text wie bei Google Play (siehe oben, Abschnitt „Vollständige Beschreibung“). App Store Connect zeigt ebenfalls keine Formatierung. Damit stehen Quellenzeile und Behörden-Hinweis auch hier (3.976 Zeichen).
+Gleicher Text wie bei Google Play (siehe oben, Abschnitt „Vollständige Beschreibung“). App Store Connect zeigt ebenfalls keine Formatierung. Damit stehen Quellenzeile und Behörden-Hinweis auch hier (3.966 Zeichen).
 
 ### Schlüsselwörter (max. 100, kommagetrennt, ohne Leerzeichen)
 
