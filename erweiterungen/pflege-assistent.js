@@ -130,6 +130,8 @@ const PflegeAssistent = (function () {
       let frage = '', hilfe = '', inhalt, weissNicht = null, nachher = null;
       if (s.art === 'alter') {
         frage = T('alter.frage', 'Wie alt ist die Person, die gepflegt wird?');
+        // Dauer vorab (Prüfung 2.12.2026: 57 Bildschirme, etwa 10 bis 15 Minuten); jede Antwort wird sofort gemerkt (merken), „Später weitermachen“ führt zurück
+        hilfe = T('dauer', 'Dauer: etwa 10 bis 15 Minuten. Aufhören geht jederzeit, die Antworten bleiben auf diesem Gerät gespeichert.');
         const inp = h('input', { id: 'pa-jahre', type: 'number', min: '0', max: '120', inputmode: 'numeric', value: a.alterJahre, 'aria-labelledby': 'pa-q' });
         const mon = h('input', { id: 'pa-monate', type: 'number', min: '0', max: '23', inputmode: 'numeric', value: a.alterMonate });
         const monBox = h('div', { class: 'field', hidden: !(a.alterJahre !== '' && +a.alterJahre < 2) }, h('label', { for: 'pa-monate', text: T('alter.monate', 'Alter in Monaten') }), mon);
@@ -204,6 +206,8 @@ const PflegeAssistent = (function () {
         h('span', { class: 'es-prog pa-wo', text: T('erg.wo', 'Ergebnis deiner Einschätzung') })),
         h('h2', { class: 'es-q pa-grad', id: 'pa-q', tabindex: '-1', text: titel }),
         h('p', { class: 'es-h pa-hinweis', text: T('erg.hinweis', 'Das ist eine Einschätzung. Entscheiden tut die Pflegekasse.') }));
+      // Besondere Bedarfskonstellation (§ 15 Abs. 4 SGB XI): Pflegegrad 5 trotz weniger Punkte – direkt unter dem Ergebnis erklären (Prüfung 2.12.2026, R4)
+      if (r.besonders) box.append(h('p', { class: 'es-karte pa-besonders', text: T('erg.besonders', 'Pflegegrad 5 wegen einer Sonderregel: Die Person kann beide Arme und beide Beine nicht mehr gebrauchen (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5, auch mit weniger als 90 Punkten.') }));
       if (pgAktuell != null) {
         const pw = { jetzt: pgAktuell, pg: r.pg };
         const t = r.pg > pgAktuell ? T('erg.hoeher', 'Du hast jetzt Pflegegrad {jetzt}. Nach deiner Einschätzung käme Pflegegrad {pg} in Frage. Ein Antrag auf Höherstufung lohnt sich wahrscheinlich.', pw)
@@ -233,8 +237,12 @@ const PflegeAssistent = (function () {
         const kw = { pg: r.naechsterPg, f: zahl(r.fehltBisNaechster) };
         knapp = h('p', { text: r.grenzfall ? T('erg.knapp', 'Es ist knapp: Bis Pflegegrad {pg} fehlen {f} Punkte. Prüfe die Antworten, bei denen du unsicher warst.', kw) : T('erg.fehlt', 'Bis Pflegegrad {pg} fehlen {f} Punkte.', kw) });
       }
+      // Mit Sonderregel: sagen, welcher Grad nach Punkten allein herauskäme, damit Punkte und Skala nicht wie ein Rechenfehler wirken
+      const pgPunkte = P.grad(r.gesamt, r.saeugling);
+      const sonder = !r.besonders || pgPunkte >= 5 ? null : h('p', { class: 'pa-besonders-punkte', text: pgPunkte ? T('erg.besondersPunkte', 'Nach den Punkten allein wäre es Pflegegrad {pg}. Wegen der Sonderregel gilt trotzdem Pflegegrad 5.', { pg: pgPunkte })
+        : T('erg.besondersPunkte0', 'Nach den Punkten allein gäbe es keinen Pflegegrad. Wegen der Sonderregel gilt trotzdem Pflegegrad 5.') });
       box.append(h('details', { class: 'pa-info pa-punkte-box' }, h('summary', { text: T('erg.punkteTitel', 'Punkte je Bereich') }),
-        h('p', { class: 'pa-punkte', text: T('erg.punkte', '{p} von 100 Punkten.', { p: zahl(r.gesamt) }) }), bar, knapp,
+        h('p', { class: 'pa-punkte', text: T('erg.punkte', '{p} von 100 Punkten.', { p: zahl(r.gesamt) }) }), sonder, bar, knapp,
         h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': T('erg.punkteTitel', 'Punkte je Bereich') }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: T('erg.bereich', 'Bereich') }), h('th', { class: 'z', text: T('erg.punkteSp', 'Punkte') }))), tb)),
         h('p', { class: 'small', text: T('erg.grenzen', 'Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4, ab 90 Pflegegrad 5. Von den Bereichen 2 und 3 zählt nur der höhere (§ 15 SGB XI).') })));
       box.append(h('details', { class: 'pa-info' }, h('summary', { text: T('erg.tippTitel', 'Tipp für den Termin mit dem Gutachter') }),

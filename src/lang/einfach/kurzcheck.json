@@ -1,6 +1,11 @@
 {
   "sf.q.lage": "=",
   "sf.h.lage": "Kreuze an, was passt. Nur dazu kommen noch Fragen. Passt nichts? Dann tippe auf „Nichts davon“.",
+  "sf.g.familie": "=",
+  "sf.g.gesund": "=",
+  "sf.g.arbeit": "=",
+  "sf.g.wohnen": "=",
+  "sf.g.aufenthalt": "=",
   "sf.k.baby": "Jemand ist schwanger. Oder ein Baby ist da. Oder ein Baby kommt bald.",
   "sf.k.kindGeld": "Ein Kind bekommt Geld: Unterhalt, Waisenrente oder eigenen Lohn",
   "sf.k.mehrPers": "Noch mehr Erwachsene wohnen bei dir. Zum Beispiel Kinder ab 18, Verwandte oder Mitbewohner.",

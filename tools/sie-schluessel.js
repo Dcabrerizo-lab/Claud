@@ -37,7 +37,9 @@ const BRIEF_AUS = /^bp\.(jc|fk)\b/;
 const KUERZEL_AUS = /^(t\.(asyl|eg|kg|krank|mu|zuk)|z\.(ggBezug|ggVsWg|wgKiz|kgZuerst|uvgZuerst|zuk))\b/;
 // Kurzer Kern des Leistungs-Checks (src/schritte.js mit ctx.kurz, nur SoLo): Sammelfrage, Restzeit, „Genauer rechnen“, „Das hilft beim Ausfüllen“,
 // Schalter „Alle Fragen auf einer Seite“ (in der Variante verborgen). Die Pflege-Variante hat ihren eigenen Fragepfad (varFragen).
-const KURZ_NUR_SOLO = /^sf\.((k|brauchst|genau|rest|set)\.|(q|h)\.(lage|kinder12)$)/;
+const KURZ_NUR_SOLO = /^sf\.((k|g|brauchst|genau|rest|set)\.|(q|h)\.(lage|kinder12)$)/;
+// Hilfe: häufige Fragen und „Fehler melden“ (Prüfung 2.12.2026) sind in der Variante verborgen (VAR_PFLEGE in src/app.js)
+const HILFE_NUR_SOLO = /^hilfe\.(faq|fehler)\./;
 
 // Du-Anrede im Deutschen: Pronomen und Imperative (Liste aus allen Satzanfängen der App, von Hand ausgewählt)
 const DU = /(^|[^\wäöüßÄÖÜ])(du|dich|dir|dein|deine|deinen|deinem|deiner|deines|Du|Dich|Dir|Dein|Deine|Deinen|Deinem|Deiner|Deines|euch|euer|eure|euren|eurem|eurer)(?![\wäöüß])/;
@@ -97,7 +99,7 @@ function erreichbar(k) {
   if (teile[0] === 'sf' && teile[1] === 'q' && teile[2] && FRAGEN_AUS.includes(teile[2].replace(/\d+$/, ''))) return false;
   if (teile[0] === 'sb' && !SB_SICHTBAR.includes(k)) return false;
   if (KARTEN_PRAEFIXE.includes(teile[0]) && KARTEN_AUS.includes(teile[1])) return false;
-  if (BRIEF_AUS.test(k) || KUERZEL_AUS.test(k) || KURZ_NUR_SOLO.test(k)) return false;
+  if (BRIEF_AUS.test(k) || KUERZEL_AUS.test(k) || KURZ_NUR_SOLO.test(k) || HILFE_NUR_SOLO.test(k)) return false;
   return true;
 }
 // Grundtexte (ohne Sie-Ebene) aller Sprachen der Pflege-Variante
