@@ -4,7 +4,7 @@ Stand: 02.12.2026 (Entscheidung David): Zum Markteintritt im Store erscheint SoL
 
 | Fassung | Bereiche | Bauen |
 |---|---|---|
-| **start** (Store ab 1.11.0) | „Welche Hilfen stehen mir zu?“ (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen), „Ich habe einen Brief bekommen“, „Pflege“, „Mein Ordner“ (Fristen, Meine Anträge, Antragsmappe, Erinnerung) | `npm run build:web:start` → `dist/solo-start.html` · `npm run build:app:start` (App) |
+| **start** (Store ab 1.11.0) | „Welche Hilfen stehen mir zu?“ (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen), „Ich habe einen Brief bekommen“, „Pflege“, „Fristen & Anträge“ (= „Mein Ordner“ der vollen Fassung, nur Fristen mit Erinnerung und Meine Anträge mit Antragsmappe) | `npm run build:web:start` → `dist/solo-start.html` · `npm run build:app:start` (App) |
 | **voll** (Standard) | alle, zusätzlich „Geld und Schulden“ und „Ich ziehe aus“ | `npm run build:web` → `dist/sozialleistungslotse.html` · `npm run build:app` |
 
 SoLo Pflege & Rente (`VARIANTE=pflege`) ist davon nicht betroffen: dort gilt `UMFANG` nicht.
@@ -22,6 +22,19 @@ SoLo Pflege & Rente (`VARIANTE=pflege`) ist davon nicht betroffen: dort gilt `UM
 - **Gespeicherte Daten bleiben erhalten** (Schulden-Liste, Haushaltsplan, Pfändung, Haken „Ich ziehe aus“): Sie werden nicht gezeigt, aber auch nicht
   gelöscht. Weitergabe (SoLo-Datei/QR), Kopieren und Löschen von Vorgängen arbeiten wie bisher mit allen Daten. Nach einer Freischaltung sind sie wieder da.
 - Der Code der Bereiche bleibt in der Datei (keine Größenersparnis, dafür Freischaltung ohne Umbau).
+
+## Startseite und „Fristen & Anträge“ (Entscheidung David 02.12.2026)
+
+| Was | Start-Version | Wo |
+|---|---|---|
+| Startkacheln | „Welche Hilfen stehen mir zu?“, darunter „Ich habe einen Brief bekommen“ (volle Breite, groß), darunter „Pflege“ (schmale Zeile) | `src/app.js` (VAR_START, Reihenfolge), CSS `.umfang-start .start-raster` in `src/template.html` |
+| Name von „Mein Ordner“ | „Fristen & Anträge“ (Reiter, Überschrift, Suche, Meldungen „gemerkt in …“, Weitergabe-Hinweise), 13 Sprachen + Einfache Sprache („Fristen und Anträge“). Reiter bricht bei großer Schrift zweizeilig um statt abzuschneiden | `src/lang/start/*.json` (`nav.ordner` und 9 Texte) |
+| Zeilen in „Fristen & Anträge“ | immer genau „Fristen“ und „Meine Anträge“ (auch leer); darüber „Als Nächstes“ (nächste Frist bzw. nächster Antragsschritt), darunter „Frist eintragen“ | `UMFAENGE.start.ordner = ['fristen', 'antraege']` in `scripts/build.js`, `src/app.js` ORDNER_TEILE |
+| ausgeblendet | Zeilen „Mein letztes Ergebnis“, „Pflege-Einschätzung“ (Ergebnis und Pflege erreicht man über die Startkacheln), Liste der Vorgänge mit „Weiteren Vorgang anlegen“, Überschrift „Gespeichert“, Suchziel „Mein letztes Ergebnis“ | wie oben |
+| bleibt sichtbar (technisch nötig) | „Von der Beratung bekommen“ und das Blatt von der Beratung (Weitergabe per QR/SoLo-Datei; die App öffnet SoLo-Dateien dort), Link „PIN-Sperre und automatisch löschen“. Die Vorgänge-Liste erscheint im Beratungsmodus und sobald es mehr als einen Vorgang gibt (z. B. nach einer Weitergabe), sonst könnte man nicht wechseln oder einzelne Vorgänge löschen | `vgSicht()` in `src/app.js` |
+
+Freischalten einer Ordner-Zeile: den Teil in `UMFAENGE.start.ordner` ergänzen (bekannte Teile: `ORDNER_TEILE_ALLE` in `scripts/build.js`). Den alten
+Namen „Mein Ordner“ bekommt die Start-Version zurück, wenn man `nav.ordner` und die 9 Texte aus `src/lang/start/*.json` löscht.
 
 ## Später freischalten (eine Zeile)
 

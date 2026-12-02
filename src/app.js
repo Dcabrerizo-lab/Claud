@@ -6044,6 +6044,7 @@
     box.appendChild(k);
   });
   if (VAR_START) document.documentElement.classList.add('umfang-start');
+  if (VAR_START && $('goBriefe') && $('goPflege')) $('goPflege').parentNode.insertBefore($('goBriefe'), $('goPflege')); // Start: Brief direkt unter dem Check, Pflege darunter
   if (VAR_PFLEGE) { varInit(); if (aktAnsicht === 'start') varAnsicht('start'); }
   Store.get('lotse.state', stateLaden);
   function stateLaden(v) {

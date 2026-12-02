@@ -23,6 +23,8 @@ const check = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [umfan
 const start = render({ umfang: 'start' });
 const voll = render({ umfang: 'voll' });
 const I18N = new Function(start.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N;')();
+const I18N_VOLL = new Function(voll.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N;')();
+const EINFACH_START = new Function(start.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N_EINFACH;')();
 
 // ---------- Bau ----------
 check('Bau: Liste der ausgeblendeten Bereiche an einer Stelle (scripts/build.js)', JSON.stringify(UMFAENGE.start.aus) === '["geld","ausziehen"]' && UMFAENGE.voll.aus.length === 0);
@@ -38,6 +40,8 @@ if (fs.existsSync(distStart)) check('dist/solo-start.html ist die Start-Fassung'
 // Texte der Start-Fassung: alle 13 Sprachen gefüllt, ohne Schulden/Pfändung
 const startTexte = ['l.einsKurz', 'clear.teil.mehr'];
 LANGS.forEach((l) => startTexte.forEach((k) => check('Texte ' + l + ': ' + k + ' gefüllt', typeof I18N[l][k] === 'string' && I18N[l][k].trim().length > 3)));
+check('Einfache Sprache: Name „Fristen und Anträge“, kein „Mein Ordner“', EINFACH_START['nav.ordner'] === 'Fristen und Anträge' && ['el.ks.frist.ok', 'el.ks.frist.da', 'fri.merken.t', 'fri.gemerkt', 'fri.schonDa', 'fri.push.mehr', 'kw.intro', 'kw.qr.hilfe', 'kw.imp.neu'].every((k) => /Fristen und Anträge/.test(EINFACH_START[k]) && !/Ordner/.test(EINFACH_START[k])), ['nav.ordner', 'fri.gemerkt'].map((k) => EINFACH_START[k]));
+check('Volle Fassung: Texte unverändert „Mein Ordner“', I18N_VOLL.de['nav.ordner'] === 'Mein Ordner' && /Mein Ordner/.test(I18N_VOLL.de['fri.gemerkt']));
 check('Texte: Löschen nennt keine Schulden-Liste und keinen Pfändungsrechner', !/Schulden|Pfändung/.test(I18N.de['l.einsKurz'] + I18N.de['clear.teil.mehr']));
 
 // ---------- Oberfläche ----------
@@ -72,6 +76,14 @@ function wege(d, wurzel) {
   return r;
 }
 const ZIEL_AUS = /^(geld|g-.+|ausziehen|a-.+)$/;
+// Sichtbarer Text und Beschriftungen (aria-label, title) mit dem alten Namen „Ordner“ (Start-Version heißt es „Fristen & Anträge“)
+function ordnerReste(d, wurzel, wort) {
+  const r = [], re = wort || /Ordner/;
+  const w = d.createTreeWalker(wurzel, 4);
+  for (let n = w.nextNode(); n; n = w.nextNode()) { const el = n.parentElement; if (el && sichtbar(el) && !el.closest('script, style, template') && re.test(n.nodeValue)) r.push(n.nodeValue.trim().slice(0, 80)); }
+  wurzel.querySelectorAll('[aria-label], [title]').forEach((el) => { if (sichtbar(el) && re.test((el.getAttribute('aria-label') || '') + (el.getAttribute('title') || ''))) r.push('@' + (el.id || el.tagName) + ': ' + (el.getAttribute('aria-label') || el.getAttribute('title'))); });
+  return r;
+}
 const SUCHWOERTER = ['Schulden', 'Schuldenliste', 'Pfändung', 'P-Konto', 'Konto gepfändet', 'Haushaltsplan', 'Haushaltsbuch', 'Spartipps', 'Strom sparen', 'Inkasso',
   'Mahnbescheid', 'Schuldnerberatung', 'ausziehen', 'erste Wohnung', 'Kaution', 'Tarife vergleichen', 'Privatinsolvenz', 'Mahnung', 'Geld', 'Abschlag'];
 
@@ -90,6 +102,7 @@ const DATEN = {
     await warte(30);
     check('Voll: keine Skriptfehler', a.errors.length === 0, a.errors);
     const kacheln = [...a.d.querySelectorAll('#v-start .start-raster > .sk')].filter(sichtbar).map((b) => b.id);
+    check('Voll: Name „Mein Ordner“ unverändert', a.d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === 'Mein Ordner');
     check('Voll: 5 Startkacheln wie bisher', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goPflege', 'goBriefe', 'goGeld', 'goAusziehen']), kacheln);
     a.$('goGeld').click(); await warte(5);
     check('Voll: Geld und Schulden öffnet', a.ansicht() === 'sparen');
@@ -119,11 +132,14 @@ const DATEN = {
   check('Start: keine Skriptfehler beim Laden', a.errors.length === 0, a.errors);
   check('Start: Klasse umfang-start am Dokument', d.documentElement.classList.contains('umfang-start'));
   const kacheln = [...d.querySelectorAll('#v-start .start-raster > .sk')].filter(sichtbar).map((b) => b.id);
-  check('Start: genau 3 Startkacheln (Leistungen, Pflege, Brief)', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goPflege', 'goBriefe']), kacheln);
+  check('Start: genau 3 Startkacheln in der Reihenfolge Check, Brief, Pflege', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goBriefe', 'goPflege']), kacheln);
+  check('Start: Brief-Kachel volle Breite direkt unter dem Check (CSS der Start-Version)', /\.umfang-start \.start-raster > \.sk \{ grid-column: 1 \/ -1; \}/.test(start.html) && /\.umfang-start \.start-raster > #goBriefe \{ min-height: 132px/.test(start.html));
+  check('Start: Name „Fristen & Anträge“ im Reiter und in der Überschrift', d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === 'Fristen & Anträge' && $('h-ordner').textContent.trim() === 'Fristen & Anträge', d.querySelector('#appnav button[data-ansicht="ordner"]').textContent);
   check('Start: Kacheln Geld und Ausziehen nicht im Raster (versteckt im Dokument)', !!$('goGeld') && !!$('goAusziehen') && !sichtbar($('goGeld')) && !sichtbar($('goAusziehen')) && !$('goGeld').closest('.start-raster'));
   const nav = [...d.querySelectorAll('#appnav button')].filter(sichtbar).map((b) => b.getAttribute('data-ansicht'));
   check('Start: Leiste Start, Mein Ordner, Einstellungen', JSON.stringify(nav) === '["start","ordner","einst"]', nav);
   check('Start: keine Wege auf der Startseite', wege(d, $('v-start')).length === 0, wege(d, $('v-start')));
+  check('Start: kein „Ordner“ auf Startseite und Leiste', ordnerReste(d, d.getElementById('app')).length === 0 && ordnerReste(d, d.getElementById('appnav')).length === 0, ordnerReste(d, d.body));
   const startKnoepfe = [...$('v-start').querySelectorAll('button, a')].filter((b) => sichtbar(b) && !b.closest('#firstNotice')).map((b) => b.id);
   check('Start: Startseite nur mit den drei Kacheln und der Datenschutz-Zeile', startKnoepfe.every((id) => ['goLeistungen', 'goPflege', 'goBriefe', 'startSicher'].includes(id)), startKnoepfe);
 
@@ -171,6 +187,7 @@ const DATEN = {
   D.querySelectorAll('#v-leistungen details').forEach((x) => { x.open = true; });
   check('Ergebnis: Karten vorhanden', D.querySelectorAll('#cards article').length > 3, D.querySelectorAll('#cards article').length);
   check('Ergebnis: keine Wege in weggelassene Bereiche', wege(D, C('v-leistungen')).length === 0, wege(D, C('v-leistungen')));
+  check('Ergebnis: kein „Ordner“ (Name „Fristen & Anträge“)', ordnerReste(D, C('v-leistungen')).length === 0, ordnerReste(D, C('v-leistungen')));
   check('Ergebnis: „Lohnt sich mehr Arbeit?“ und Beratungsstellen bleiben', !!D.querySelector('#v-leistungen [id="mehrarbeit"], #mehrarbeit') && !!D.querySelector('#beratung'));
   // Briefe: Übersicht und jede Kachel
   D.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5);
@@ -198,6 +215,9 @@ const DATEN = {
   D.querySelectorAll('#v-ordner details').forEach((x) => { x.open = true; });
   check('Ordner: keine Zeilen Haushaltsplan, Schulden-Liste, Pfändung, Ausziehen', !D.querySelector('#or-haushalt, #or-schulden, #or-pfaendung, #or-ausziehen'), [...D.querySelectorAll('#ordnerKarten li')].map((x) => x.id));
   check('Ordner: keine Wege', wege(D, C('v-ordner')).length === 0, wege(D, C('v-ordner')));
+  check('Fristen & Anträge: kein „Ordner“ sichtbar (Übersicht, Weitergabe aufgeklappt)', ordnerReste(D, C('v-ordner')).length === 0, ordnerReste(D, C('v-ordner')));
+  for (const sub of ['fristen', 'antraege']) { c.w.__solo.unterseite('ordner', sub); await warte(5); D.querySelectorAll('#v-ordner details').forEach((x) => { x.open = true; }); check('Fristen & Anträge „' + sub + '“: kein „Ordner“ sichtbar', ordnerReste(D, C('v-ordner')).length === 0, ordnerReste(D, C('v-ordner'))); }
+  c.w.__solo.unterseite('ordner', ''); await warte(5);
   // Einstellungen und alle Unterseiten
   D.querySelector('#appnav button[data-ansicht="einst"]').click(); await warte(5);
   check('Einstellungen: keine Wege', wege(D, C('v-einst')).length === 0, wege(D, C('v-einst')));
@@ -205,6 +225,7 @@ const DATEN = {
     c.w.__solo.unterseite('einst', z); await warte(5);
     D.querySelectorAll('#v-einst details').forEach((x) => { x.open = true; });
     check('Einstellungen „' + z + '“: keine Wege', wege(D, C('v-einst')).length === 0, wege(D, C('v-einst')));
+    check('Einstellungen „' + z + '“: kein „Ordner“', ordnerReste(D, C('v-einst')).length === 0, ordnerReste(D, C('v-einst')));
   }
   // Löschen: Text nennt die ausgeblendeten Bereiche nicht
   const sicherText = C('v-einst').textContent;
@@ -212,6 +233,7 @@ const DATEN = {
   // Hilfe-Fenster
   c.w.Bausteine.hilfeOeffnen(); await warte(5);
   check('Hilfe: geöffnet, keine Wege', sichtbar(C('hilfeFenster')) && wege(D, C('hilfeFenster')).length === 0, wege(D, C('hilfeFenster')));
+  check('Hilfe: kein „Ordner“', ordnerReste(D, C('hilfeFenster')).length === 0, ordnerReste(D, C('hilfeFenster')));
   check('Hilfe: „Was die App kann“ verspricht keine Schulden-/Haushaltsfunktion', !/Haushaltsplan|Schulden-Liste|Spartipp|ziehe aus/.test(C('hilfeFenster').textContent));
   c.w.Bausteine.hilfeSchliessen(false);
   check('Keine Skriptfehler beim Durchgehen der Seiten', c.errors.length === 0, c.errors);
@@ -260,7 +282,7 @@ const DATEN = {
     const mk = [...k.querySelectorAll('button')].find((b) => b.classList.contains('fri-merken-btn') || b.textContent.trim() === 'Frist merken');
     check('Brief: Knopf „Frist merken“ da', !!mk);
     if (mk) mk.click(); await warte(5);
-    check('Brief: Meldung verweist auf „Mein Ordner“', /Mein Ordner/.test(k.textContent));
+    check('Brief: Meldung verweist auf „Fristen & Anträge“, nicht auf „Mein Ordner“', /Fristen & Anträge/.test(k.textContent) && !/Ordner/.test(k.textContent), k.textContent.slice(0, 200));
     k.remove();
     await zum();
     check('Frist aus dem Brief: „Als Nächstes“ und Zeile Fristen zeigen sie', sichtbar(O('or-fristen')) && /Alle Fristen \(1\)/.test(O('or-fristliste').textContent), [O('or-fristen') && O('or-fristen').textContent, O('or-fristliste').textContent]);
@@ -285,6 +307,10 @@ const DATEN = {
     const ziele = (q) => { O('suFeld').value = q; o.w.Suche.zeigen(); return [...OD.querySelectorAll('#suTreffer [data-ziel]')].map((b) => b.getAttribute('data-ziel')); };
     check('Suche „Ergebnis“: kein Ziel „Mein letztes Ergebnis“ im Ordner', !ziele('letztes Ergebnis').includes('o-ergebnis') && !ziele('Ergebnis').includes('o-ergebnis'));
     check('Suche „Fristen“: Fristen im Ordner werden gefunden', ziele('Fristen').includes('o-fristen'), ziele('Fristen'));
+    ziele('Ordner');
+    check('Suche „Ordner“: findet „Fristen & Anträge“, zeigt kein „Ordner“', [...OD.querySelectorAll('#suTreffer [data-ziel]')].some((b) => b.getAttribute('data-ziel') === 'ordner' && /Fristen & Anträge/.test(b.textContent)) && ordnerReste(OD, O('suTreffer')).length === 0, [O('suTreffer').textContent.slice(0, 200), ordnerReste(OD, O('suTreffer'))]);
+    ziele('Anträge');
+    check('Suche: Treffer-Gruppe heißt „Fristen & Anträge“', /Fristen & Anträge/.test(O('suTreffer').textContent) && ordnerReste(OD, O('suTreffer')).length === 0, O('suTreffer').textContent.slice(0, 200));
     O('suFeld').value = ''; o.w.Suche.zeigen(); o.w.Suche.schliessen(false); await warte(5);
     check('Ordner: keine Skriptfehler', o.errors.length === 0, o.errors);
     o.zu();
@@ -321,7 +347,12 @@ const DATEN = {
     check('Sprache ' + l + ': keine leeren Texte (Start, Leiste, Hilfe, Ordner, Einstellungen)', leer.length === 0, leer);
     const kt = ['goLeistungen', 'goPflege', 'goBriefe'].map((id) => e.$(id).textContent.trim());
     check('Sprache ' + l + ': Kacheln beschriftet', kt.every((x) => x.length > 3), kt);
+    const NAME = { de: 'Fristen & Anträge', en: 'Deadlines & applications', tr: 'Süreler ve başvurular', ar: 'المهل والطلبات', ru: 'Сроки и заявления', uk: 'Строки та заяви', pl: 'Terminy i wnioski', ro: 'Termene și cereri', fr: 'Délais et demandes', fa: 'مهلت‌ها و درخواست‌ها', 'fa-AF': 'مهلت‌ها و درخواست‌ها', ps: 'مودې او غوښتنلیکونه', so: 'Waqtiyada iyo codsiyada' }[l];
+    const ALT = new RegExp(I18N_VOLL[l]['nav.ordner'].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     e.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
+    check('Sprache ' + l + ': Reiter und Überschrift „' + NAME + '“', e.d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === NAME && e.$('h-ordner').textContent.trim() === NAME, e.d.querySelector('#appnav button[data-ansicht="ordner"]').textContent);
+    check('Sprache ' + l + ': alter Name „' + I18N_VOLL[l]['nav.ordner'] + '“ nirgends sichtbar (Start, Leiste, Fristen & Anträge, Hilfe)', ['app', 'appnav'].every((id) => ordnerReste(e.d, e.$(id), ALT).length === 0), ordnerReste(e.d, e.d.body, ALT));
+    ['el.ks.frist.ok', 'el.ks.frist.da', 'fri.merken.t', 'fri.gemerkt', 'fri.schonDa', 'fri.push.mehr', 'kw.intro', 'kw.qr.hilfe', 'kw.imp.neu'].forEach((k) => check('Sprache ' + l + ': ' + k + ' nennt „' + NAME + '“', I18N[l][k].includes(NAME) && !ALT.test(I18N[l][k]), I18N[l][k]));
     const oz = [...e.d.querySelectorAll('#ordnerKarten .zeile')].filter(sichtbar);
     const ozt = oz.map((b) => [b.querySelector('b').textContent.trim(), b.querySelector('.zeile-st').textContent.trim()]);
     check('Sprache ' + l + ': Ordner genau Fristen + Meine Anträge, beschriftet, ohne Platzhalter', JSON.stringify(oz.map((b) => b.id)) === '["or-fristliste","or-antraege"]' && ozt.every((x) => x[0].length > 2 && x[1].length > 3 && !/\{[a-z]+\}|undefined|^(fri|ant|or)\./.test(x.join(' '))), ozt);
