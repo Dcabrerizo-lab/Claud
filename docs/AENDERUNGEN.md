@@ -10,6 +10,10 @@ Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss ste
 - Unpassende Karten entfernt: Grundsicherungsgeld beim Altersrentner-Paar, Schwerbehinderten-Altersrente wegen eines Kindes, EM-Rente bei schon laufender Rente; Hinweis „neu prüfen“, wenn das Vermögen knapp über einer Grenze liegt.
 - Anschriften: Hinweissätze werden nicht mehr als Adresszeile übernommen (Landratsamt Görlitz jetzt mit Postfach 30 01 52, 02806 Görlitz).
 - Beträge werden vor dem Runden auf 10 € erst auf Cent gerundet (genau 365 € ergibt 370 €).
+| Bereich | Was ist neu |
+|---|---|
+| **Sprachen (Start-Version)** | Somali, Paschtu und Dari sind in der Start-Version vorerst nicht wählbar, bis Muttersprachler die Übersetzung geprüft haben. Wer eine dieser Sprachen gespeichert hatte, sieht die App auf Deutsch mit einem kurzen Hinweis. Volle Fassung und SoLo Pflege & Rente unverändert. |
+| **Übersetzungen verbessert** | Rumänisch: 12 Texte (u. a. Startseite) jetzt durchgehend mit „Du“. Türkisch: „Wahrscheinlich“ heißt jetzt „Muhtemel“ (klar unterschieden von „Mümkün“ = möglich). Französisch: Widerspruch beim Amt einheitlich „recours“ (beim Mahnbescheid bleibt „opposition“), „Danach voraussichtlich kein Anspruch mehr“ eindeutig verneint, Frist „au plus tard le“. Somali/Dari/Paschtu: Begriffe vereinheitlicht (Entwurf für die Prüfung durch Muttersprachler). |
 
 ## Nächste Version (in Arbeit)
 

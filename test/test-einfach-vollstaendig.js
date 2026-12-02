@@ -28,6 +28,21 @@ UNTER.push('antraege');
 UNTER.push('bausteine'); // src/bausteine.js (Fehler, Hilfe, Leiste unten; 01.12.2026)
 // Zuständige Stellen bundesweit (src/lang/behoerden/, 1.12.2026)
 UNTER.push('behoerden');
+// Pflege (src/lang/pflege/, Sprachprüfung 02.12.2026): Übersicht „Was steht mir zu“ und Erklärseite (pfl.pu.*, pfl.pi.*) in src/lang/einfach/*.json.
+// Die Pflege-Einschätzung (übrige pfl.*) hat ihre einfache Fassung in src/lang/einfach/pflege/pflege.json (PFLEGE_EINFACH, gleicher Inhalt,
+// anderer Aufbau: pfl.text.1.1.0 → text["1.1"][0]); dort geprüft über pflegeEinfach(). pfl.m5Oft.* außer 5.12 baut erweiterungen/pflege-fragen.js
+// in Einfacher Sprache aus dem Standardtext (kurze „Wie oft …?“-Frage).
+UNTER.push('pflege');
+const PE = JSON.parse(fs.readFileSync(path.join(DIR, 'einfach', 'pflege', 'pflege.json'), 'utf8'));
+function pflegeEinfach(k) {
+  if (/^pfl\.p[ui]\./.test(k)) return false;
+  if (/^pfl\.m5Oft\./.test(k) && k !== 'pfl.m5Oft.5.12') return true;
+  const m = k.match(/^pfl\.([^.]+)(?:\.(.+))?$/); if (!m || PE[m[1]] === undefined) return false;
+  const o = PE[m[1]]; if (m[2] === undefined) return typeof o === 'string';
+  if (o && typeof o === 'object' && !Array.isArray(o) && typeof o[m[2]] === 'string') return true;
+  const i = m[2].lastIndexOf('.'); const a = i < 0 ? o : o[m[2].slice(0, i)]; const j = Number(i < 0 ? m[2] : m[2].slice(i + 1));
+  return Array.isArray(a) && typeof a[j] === 'string';
+}
 const de = JSON.parse(fs.readFileSync(path.join(DIR, 'de.json'), 'utf8'));
 UNTER.forEach((u) => { const f = path.join(DIR, u, 'de.json'); if (fs.existsSync(f)) Object.assign(de, JSON.parse(fs.readFileSync(f, 'utf8'))); });
 
@@ -53,6 +68,7 @@ Object.keys(de).forEach((k) => {
   if (AUSNAHMEN[k] || de[k] === '') return; // leere Standardtexte (z. B. n.* auf Deutsch) zeigt die App nicht
   n++;
   const e = ein[k];
+  if (!e && pflegeEinfach(k)) { gleich++; return; } // Pflege-Einschätzung: einfache Fassung in einfach/pflege/pflege.json
   if (!e) { ohne.push(k); return; }
   if (e.wert === '=') { gleich++; return; }
   const p0 = ph(de[k]), z0 = zahlen(de[k]);
