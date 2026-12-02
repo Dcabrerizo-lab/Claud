@@ -395,7 +395,7 @@ const DATEN = {
     check('Sprache ' + l + ': keine leeren Texte (Start, Leiste, Hilfe, Ordner, Einstellungen)', leer.length === 0, leer);
     const kt = ['goLeistungen', 'goPflege', 'goBriefe'].map((id) => e.$(id).textContent.trim());
     check('Sprache ' + l + ': Kacheln beschriftet', kt.every((x) => x.length > 3), kt);
-    const NAME = { de: 'Fristen & Anträge', en: 'Deadlines & applications', tr: 'Süreler ve başvurular', ar: 'المهل والطلبات', ru: 'Сроки и заявления', uk: 'Строки та заяви', pl: 'Terminy i wnioski', ro: 'Termene și cereri', fr: 'Délais et demandes', fa: 'مهلت‌ها و درخواست‌ها', 'fa-AF': 'مهلت‌ها و درخواست‌ها', ps: 'مودې او غوښتنلیکونه', so: 'Waqtiyada iyo codsiyada' }[l];
+    const NAME = { de: 'Fristen & Anträge', en: 'Deadlines & applications', tr: 'Süreler ve başvurular', ar: 'المهل والطلبات', ru: 'Сроки и заявления', uk: 'Строки та заяви', pl: 'Terminy i wnioski', ro: 'Termene și cereri', fr: 'Délais et demandes', fa: 'مهلت‌ها و درخواست‌ها', 'fa-AF': 'مهلت‌ها و درخواست‌ها', ps: 'مودې او غوښتنلیکونه', so: 'Muddooyinka iyo codsiyada' }[l];
     const ALT = new RegExp(I18N_VOLL[l]['nav.ordner'].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     e.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
     check('Sprache ' + l + ': Reiter und Überschrift „' + NAME + '“', e.d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === NAME && e.$('h-ordner').textContent.trim() === NAME, e.d.querySelector('#appnav button[data-ansicht="ordner"]').textContent);
