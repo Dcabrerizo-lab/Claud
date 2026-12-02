@@ -41,9 +41,13 @@
   // die Vorgänge-Liste zusätzlich im Beratungsmodus und bei mehr als einem Vorgang (sonst kein Wechseln und kein Löschen einzelner Vorgänge).
   var ORDNER_TEILE = /*ORDNER-TEILE*/ null;
   function ordnerTeil(x) { return !ORDNER_TEILE || ORDNER_TEILE.indexOf(x) >= 0; }
-  // Sprachen, die diese Fassung nicht anbietet (scripts/build.js UMFAENGE.sprachenAus; Start: Somali, Paschtu, Dari bis zur Prüfung durch
-  // Muttersprachler, Entscheidung 02.12.2026). Ihre Texte sind nicht im Paket; gespeicherte Wahl → Deutsch mit Hinweis (detect, spracheAusZeigen).
+  // Sprachen, die diese Fassung nicht anbietet (scripts/build.js UMFAENGE.sprachenAus; zurzeit in allen Fassungen leer, Entscheidung David
+  // 02.12.2026). Ihre Texte wären nicht im Paket; gespeicherte Wahl → Deutsch mit Hinweis (detect, spracheAusZeigen).
   var SPRACHEN_AUS = /*SPRACHEN-AUS*/ [];
+  // Übersetzungen ohne Prüfung durch Muttersprachler (Entscheidung David 02.12.2026: trotzdem in der Start-Version): Hinweis in den Einstellungen
+  // unter der Sprachwahl und über den Ergebnissen (#langUngeprueft, #ungeprueftNotice), Text lang.ungeprueft. Nach der Prüfung Sprache hier streichen.
+  // Nur SoLo; SoLo Pflege & Rente bleibt unverändert (eigene Entscheidung).
+  var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' ? [] : ['so', 'ps', 'fa-AF'];
   function vgSicht(liste) { return ordnerTeil('vorgaenge') || beratung || liste.length > 1; }
   /*VAR-PFLEGE-ANFANG oben*/
   // Leistungen der Pflege-Variante (ids aus test/karten.js): Pflege, häufige Hilfen im Alter und bei dauerhafter Erwerbsminderung.
@@ -816,6 +820,8 @@
     var veraltet = regelnVeraltet();
     $('altNotice').hidden = !veraltet; $('altNotice').textContent = veraltet ? t('alt.hinweis', { stand: standL() }) : '';
     $('transNotice').hidden = lang === 'de';
+    var ungeprueft = SPRACHEN_UNGEPRUEFT.indexOf(lang) >= 0;
+    ['langUngeprueft', 'ungeprueftNotice'].forEach(function (id) { if ($(id)) $(id).hidden = !ungeprueft; });
     buildSelects();
     render();
     if (!$('mappe').hidden) buildMappe();
@@ -5353,7 +5359,7 @@
       var d = document.createElement('div'); d.className = 'el-erkl';
       var p = document.createElement('p'); p.textContent = ppEin(BriefLesen.ERKLAERUNG[art]); d.appendChild(p);
       var fr = art === 'kg' ? null : BriefLesen.frist(text, art);
-      if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t(art === 'termin' ? 'el.termin' : 'el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
+      if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t(art === 'termin' && BriefLesen.terminMitZeile && BriefLesen.terminMitZeile(text) ? 'el.termin' : 'el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
       else if (art !== 'kg') { var kq = document.createElement('p'); kq.className = 'note'; kq.textContent = t('el.keineFrist'); d.appendChild(kq); }
       var fk = fr && window.FristenOrdner ? FristenOrdner.briefKnopf(text, art) : null; if (fk) d.appendChild(fk); // nur auf Knopfdruck merken
       if (art === 'kg' && window.PruefpaketFrist) window.PruefpaketFrist.monat(d, { datum: BriefLesen.lies(text, null).datum, stelle: 'fk', text: text, einspruch: true });

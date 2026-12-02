@@ -1,89 +1,61 @@
-# Antwort an Apple App Review (zum Kopieren)
+# Hinweise für Apple App Review (zum Kopieren)
 
-Den Text zwischen den Linien in App Store Connect einfügen:
-App → Version → Abschnitt „App-Review-Informationen“ → Feld „Notizen“. Höchstens 4.000 Zeichen (dieser Text hat etwa 3.300).
+Stand: 02.12.2026, **Start-Version 1.11.0** (`UMFANG=start`, nächster Build 154). Ersetzt die Notizen von Build 140 (8 Sprachen, „keine Formulare“, ohne Bescheid-Prüfung)
+und die Testschritte zu „Geld und Schulden“ (in der Start-Version ausgeblendet). Volle Fassung: Abschnitt „Hinweise für die App-Prüfung“ in `docs/STORE.md`.
 
----
-
-1. SCREEN RECORDING
-A screen recording from a physical iPhone (latest iOS) is attached to our reply in App Review. It starts with launching the app and shows the typical flow: questionnaire, results, application folder (PDF share, print, save to Files) and the optional photo scan. The app has no account, no login, no user-generated content and no in-app purchases.
-
-2. PURPOSE AND TARGET AUDIENCE
-SoLo – Sozialleistungslotse ("social benefits guide") helps people in Germany find out which state benefits they may be entitled to (e.g. housing benefit, child benefit, child supplement, basic income support, parental allowance, benefits for people with disabilities). Many eligible people never apply because the rules are complex. The user answers simple questions about household, income and rent; the app shows which benefits are likely, possible or unlikely, with an estimated amount, the responsible office and the documents needed. It can create an application folder (cover letters and a data sheet) as a PDF.
-Target audience: residents of Germany, including low-income families, single parents, pensioners, people with disabilities and their caregivers. 8 languages (German, English, Turkish, Arabic, Ukrainian, Russian, Polish, Romanian) and an easy-language mode.
-
-3. HOW TO USE / ACCESS
-No login, no setup, no sample files needed. Open the app, tap one of the example households under "Beispiel laden" (e.g. "Alleinerziehend, 2 Kinder") or answer the questions; results update immediately below. Tap "Antragsmappe erstellen" to create the application folder, then "PDF teilen" (share sheet with Print / Save to Files). The optional photo scan of a paper form uses the camera or photo library; text recognition runs on the device (Apple Vision).
-
-4. EXTERNAL SERVICES
-None. The app works completely offline. All calculations run on the device. No server, no analytics, no tracking, no ads, no AI services, no payment processor (paid upfront via the App Store, no in-app purchases). Links to official government websites (forms, information) open in the browser only when the user taps them.
-
-5. REGIONAL DIFFERENCES
-The app functions identically in all regions. Its content concerns German social law, so it is useful for people living in Germany. Within Germany it uses the postal code to apply the correct state-specific rules and responsible offices.
-
-6. REGULATED AREA / THIRD-PARTY MATERIAL
-The app provides general information and estimates, not legal advice; this is stated in the app ("no legal advice, the authority decides"). All rules and amounts are taken from public sources: German federal and state laws, official tables and the public instructions of the Federal Employment Agency. The app does not include or fill in any official forms; it only links to the official download pages of the authorities (verified links). Calculations were checked against the official online calculators of the German government (11,800 test cases). The seller on the App Store is the account holder, Natascha Cabrerizo y Polo (individual). She is named as the provider in the app's imprint on iOS and as the controller in the iOS privacy policy (https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html). David Cabrerizo (same address) is the technical contact.
+Den Text zwischen den Linien in App Store Connect einfügen: App → Version → „App-Review-Informationen“ → Feld „Notizen“ (höchstens 4.000 Zeichen; dieser Text hat etwa 3.500).
+Vor dem Einreichen: Build-Nummer im Abschnitt 1 prüfen und das Bildschirmvideo neu aufnehmen (Startseite mit drei Kacheln, kein „Geld und Schulden“).
 
 ---
 
-## Was Apple verlangt hat und wo es erledigt wird
+1. VERSION AND SCREEN RECORDING
+Version 1.11.0 (build 154). A screen recording from a physical iPhone is attached; it starts with launching the app. No account, no login, no user-generated content, no in-app purchases.
+
+2. PURPOSE AND AUDIENCE
+SoLo – Sozialleistungslotse ("social benefits guide") helps people in Germany find out which state benefits they may be entitled to and where to apply. The user answers simple questions; the app shows which of 32 benefits are likely, possible or unlikely, with an estimated amount, the documents needed and, by postcode, the responsible office. It writes informal applications as a PDF, explains letters from authorities and finds deadlines.
+Audience: residents of Germany (low-income families, single parents, pensioners, people with disabilities, carers, migrants). 13 languages (German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, Dari, Farsi, Pashto, Somali) plus easy German.
+
+3. HOW TO TEST (no login, no sample files)
+- "Welche Hilfen stehen mir zu?" → "Alles auf einer Seite" → answer a few questions (e.g. 1 adult, 1 child, rent 600 €, postcode 04109). Results show the responsible office. "Antrag vorbereiten" → last step "Drucken oder teilen".
+- "Ich habe einen Brief bekommen" → "Jobcenter" → "Werte selbst eingeben" → enter any plausible amounts. The app explains the letter, points out what should be checked by a free advice centre and saves the deadline. It does not draft legal reasoning.
+- "Pflege" → benefits per care level or estimate the care level.
+- Tab "Fristen & Anträge": deadlines and application status; optional local reminders (permission asked only after "Ja, erinnern").
+- The PIN lock in Settings is optional. "Diesen Brief scannen" uses the camera; text recognition runs on the device (Apple Vision).
+
+4. DATA PROCESSING ONLY ON THE DEVICE
+Nothing is collected. No server, no account, no analytics, no tracking, no ads, no AI service, no SDK that transmits data. Entries are stored encrypted on the device (AES-GCM, key in the Keychain, this device only) and marked as excluded from backups. Photos and PDFs are read on the device and deleted afterwards. Data leaves the device only if the user shares a PDF or file via the share sheet. Privacy label: "Data Not Collected". PrivacyInfo.xcprivacy: no tracking, no collected data, UserDefaults reason CA92.1.
+
+5. GUIDELINE 5.1.1(ix)
+SoLo is an orientation tool without data collection: no financial, legal or medical service, no submission of applications, no contact with authorities. Income or health details are processed only locally and never transmitted. The app states that it is not legal advice, that the authority decides, and that SoLo is not a government app.
+
+6. REGIONS
+Works identically in all regions; content concerns German social law. The postcode selects state rules and the responsible office (public directory data of the Portalverbund; if the office is not certain, only the type of office is shown).
+
+7. SOURCES, SELLER
+Rules and amounts come from public sources (federal and state laws, official tables, public instructions of the Federal Employment Agency) and were checked against official government calculators. The app links to official forms; it does not ship or prefill them. The seller is the account holder, Natascha Cabrerizo y Polo (individual), named as provider in the iOS imprint and privacy policy (https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html). David Cabrerizo (same address) is the technical contact.
+
+
+---
+
+## Was Apple verlangt (hat) und wo es erledigt ist
 
 | Apple-Punkt | Erledigt durch |
 |---|---|
-| 1. Bildschirmvideo vom echten iPhone, beginnt mit App-Start | dein Video, Schritt 6 |
-| 2. Zweck und Zielgruppe | Notizen, Abschnitt 2 |
-| 3. Bedienung, Zugangsdaten, Beispieldateien | Notizen, Abschnitt 3 (kein Login nötig) |
-| 4. Externe Dienste | Notizen, Abschnitt 4 (keine) |
-| 5. Regionale Unterschiede | Notizen, Abschnitt 5 |
-| 6. Regulierter Bereich, fremdes Material | Notizen, Abschnitt 6 |
-| Guideline 2.1 Fehler/Abstürze | Build 140, auf echtem Gerät per TestFlight geprüft (Schritt 1) |
-| Guideline 2.1 Zugang | „Anmeldung erforderlich“ aus (Schritt 5) |
-| Guideline 2.3.3 Bildschirmfotos | echte App-Bildschirme aus `store-bilder/ios-6.9` und `ios-6.5` (Schritt 4) |
-| Guideline 3.1.1 In-App-Käufe | keine; Preis 1,49 € einmalig (Schritt 3) |
-| Guideline 3.2 andere Geschäftsmodelle | nicht betroffen (öffentliche App für alle) |
-| Name Verkäufer ≠ Anbieter | Build 140 + Datenschutz-iOS + Copyright (Schritte 2, 4, 7) |
+| Bildschirmvideo vom echten iPhone, beginnt mit App-Start | neu aufnehmen für 1.11.0 (Start-Version), Abschnitt 1 |
+| Zweck und Zielgruppe | Abschnitt 2 |
+| Bedienung, Zugangsdaten, Beispieldateien | Abschnitt 3 (kein Login, keine Beispieldateien nötig) |
+| Externe Dienste, Datenverarbeitung | Abschnitt 4 (keine; nur auf dem Gerät); `app/ios/App/App/PrivacyInfo.xcprivacy` |
+| 5.1.1(ix) sensible Daten | Abschnitt 5 (Orientierung ohne Datenerhebung). Restrisiko: Apple kann trotzdem eine juristische Person verlangen (siehe `docs/PRUEFUNG-ANWALT.md`, Verkäuferfrage). |
+| Regionale Unterschiede | Abschnitt 6 |
+| Quellen, Verkäufer ≠ Rechteinhaber (5.2.1) | Abschnitt 7; schriftliche Rechteeinräumung David → Natascha fehlt noch (`docs/PRUEFUNG-ANWALT.md`) |
+| 2.3.3 Bildschirmfotos | neu mit `tools/store-bilder.js` (Start-Version, ohne „Geld und Schulden“) |
+| 3.1.1 In-App-Käufe | keine; Preis einmalig (Entscheidung offen, `docs/STORE.md`) |
 
 ## Schritt für Schritt (App Store Connect am PC, Konto von Natascha)
 
-**1. Build 140 auf dem iPhone testen**
-- TestFlight-App öffnen → SoLo → Build 140 installieren → einmal durchtippen.
-- Impressum (unten „Impressum, Datenschutz, Lizenzen“): Anbieter muss „Natascha Cabrerizo y Polo“ sein.
-
-**2. Datenschutz**
-- Links „App-Datenschutz“ → bei „Datenschutzrichtlinie“ auf „Bearbeiten“ →
-  `https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html` → „Sichern“.
-- Datenerfassung: „Nein, wir erfassen keine Daten“ → falls geändert „Veröffentlichen“.
-- Vorher die Adresse im Browser öffnen und prüfen, dass „Verantwortlich: Natascha Cabrerizo y Polo“ dasteht.
-
-**3. Preis**
-- Links „Preise und Verfügbarkeit“ → 1,49 € (bzw. die passende Preisstufe) → Verfügbarkeit: Deutschland (oder alle Länder) → „Sichern“.
-- „Business“ (Startseite) → Vertrag „Kostenpflichtige Apps“ muss „Aktiv“ sein, sonst Bank und Steuer ergänzen.
-
-**4. Version 1.2.0: Texte und Bilder**
-- Links unter „iOS-App“ auf „1.2.0“.
-- Bildschirmfotos: 6,9-Zoll-Fotos aus `SoLo-iOS/…/store-bilder/ios-6.9` (oder aus dem Projekt `store-bilder/ios-6.9`), 6,5 Zoll aus `ios-6.5`.
-- Beschreibung, Stichwörter, Werbetext aus `Store-Texte.md` (ohne Kalender/Fristen).
-- Support-URL: `https://dcabrerizo-lab.github.io/Claud/`
-- Copyright: `2026 Natascha Cabrerizo y Polo`
-
-**5. App-Review-Informationen (gleiche Seite, weiter unten)**
-- „Anmeldung erforderlich“: Häkchen entfernen.
-- Kontakt: Natascha (oder David als technischer Kontakt), Telefon, E-Mail.
-- „Notizen“: den englischen Text oben (zwischen den ersten beiden Linien) einfügen.
-
-**6. Video**
-- „Anhang“ in den App-Review-Informationen: Video hochladen.
-- Klappt das nicht: in Schritt 9 an die Antwort anhängen (App „App Store Connect“ auf dem iPhone).
-
-**7. Build**
-- Abschnitt „Build“: alten Build (z. B. 1.0.0 Build 1) mit dem Minus entfernen → „+“ → **140** → „Fertig“.
-- Exportkonformität: „Keine / nur Standardverschlüsselung“.
-
-**8. Altersfreigabe** (falls noch offen)
-- „Altersfreigabe“ → alle Fragen „Keine“ → ergibt 4+.
-
-**9. Antworten und einreichen**
-- Oben „Sichern“.
-- Meldung „App Review“ öffnen → „Antworten“ → Video anhängen (falls nicht in Schritt 6) →
-  „Thank you. The requested information has been added to the App Review notes, and the screen recording is attached. The seller (account holder) is now named as the provider in the app's imprint and in the privacy policy (build 140).“ → „Senden“.
-- Version 1.2.0 → „Zur Prüfung hinzufügen“ / „Zur Prüfung einreichen“.
+1. **Build testen:** TestFlight → SoLo → Build 154 (1.11.0) installieren, einmal durchtippen. Impressum (Einstellungen → „Impressum, Datenschutz, Lizenzen“): Anbieterin „Natascha Cabrerizo y Polo“. Startseite: drei Kacheln, kein „Geld und Schulden“.
+2. **Datenschutz:** „App-Datenschutz“ → Datenschutzrichtlinie `https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html`; Datenerfassung „Nein, wir erfassen keine Daten“.
+3. **Version 1.11.0 anlegen:** Texte aus `docs/STORE-START.md` (Deutsch) bzw. `docs/STORE-START-SPRACHEN.md` (Untertitel, Schlüsselwörter, Werbetext, Beschreibung, Neu in dieser Version). Bilder: `store-bilder/ios-6.9` und `ios-6.5` (Start-Version). Support-URL `https://dcabrerizo-lab.github.io/Claud/`, Copyright `2026 Natascha Cabrerizo y Polo`.
+4. **App-Review-Informationen:** „Anmeldung erforderlich“ aus; Kontakt; „Notizen“: der englische Text oben; Video als Anhang.
+5. **Build 154** auswählen, Exportkonformität „nur Standardverschlüsselung“ (steht schon in `Info.plist`).
+6. **Einreichen** – nur nach Freigabe durch David (keine Store-Aktion ohne Freigabe).
