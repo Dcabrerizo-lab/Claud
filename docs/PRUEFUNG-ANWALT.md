@@ -56,7 +56,7 @@ Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
 **B. Haftung und Verbraucherrecht**
 5. Haftung bei falscher Einschätzung, falscher Frist oder falscher Anschrift (Vermögensschaden, z. B. versäumter Widerspruch)?
 6. **Nutzungsbedingungen-Entwurf** `site/nutzungsbedingungen.html` (gleich `docs/nutzungsbedingungen.html`; im Repo als „Entwurf – vor Veröffentlichung
-   anwaltlich prüfen“ gekennzeichnet, noch nirgends verlinkt): Leistungsbeschreibung, Haftungsklausel (§ 309 Nr. 7 BGB), Aktualisierungszusage
+   anwaltlich prüfen“ gekennzeichnet; die App verlinkt sie ab dem nächsten Build in Hilfe und Impressum – **Prüfung vor dem Store-Upload nötig**): Leistungsbeschreibung, Haftungsklausel (§ 309 Nr. 7 BGB), Aktualisierungszusage
    (§ 327f BGB: jährliche Prüfung zum Jahreswechsel, Updates für die Dauer der Bereitstellung), gesetzliche Mängelrechte, Verhältnis zur Apple-EULA,
    Hinweis Verbraucherschlichtung (§ 36 VSBG). Wirksam und ausreichend? Wer ist bei Store-Käufen Vertragspartner für Gewährleistung und Updates?
 7. Reicht die Aktualisierungszusage, wenn die App ab 1.1. einen Hinweis „Regeln teilweise veraltet“ zeigt, bis das Update kommt?
@@ -95,4 +95,4 @@ Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
 
 ## 6. Bitte um Rückmeldung
 Kurz je Frage aus Abschnitt 3: Risiko und Änderung (Text oder Funktion). Besonders: A1 a–d (Aufteilung Privat/Profi), B6 (Nutzungsbedingungen), C8 (Verkäufer), C11a (Lizenzvertrieb)
-und D11 (Marke) – davon hängt der Verkaufsstart ab. Nach der Prüfung: Nutzungsbedingungen in App, Store und Startseite verlinken, Entwurfs-Kommentar entfernen.
+und D11 (Marke) – davon hängt der Verkaufsstart ab. Nach der Prüfung: Nutzungsbedingungen auch im Store und auf der Startseite verlinken, Entwurfs-Kommentar entfernen.

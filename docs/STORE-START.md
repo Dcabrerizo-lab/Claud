@@ -29,7 +29,7 @@ Unverändert aus `docs/STORE.md`: Grunddaten (Anbieter, URLs), Datensicherheit, 
 | App-Name Google Play | Vorschlag „SoLo – Sozialleistungen prüfen“ (Suchwort im Titel, 07-markt T9). Alternative: beim bisherigen Namen bleiben. Nie „Leistungslotse“ (Marke, siehe `docs/PRUEFUNG-ANWALT.md`). |
 | App-Name Apple | unverändert „SoLo – Sozialleistungslotse“ (27), Suchwörter im Untertitel |
 | Kategorie | Play: *Finanzen* (oder *Tools*); Apple: *Finanzen*, Zweitkategorie *Dienstprogramme*. „Behördenangelegenheiten“ gibt es nicht als Kategorie (Play höchstens als Tag). |
-| Website im Store | `https://dcabrerizo-lab.github.io/Claud/` – die Seite verlinkt Impressum (Android/Web), Impressum iOS und die Nutzungsbedingungen (Entwurf, erst nach Anwaltsprüfung verlinken lassen). |
+| Website im Store | `https://dcabrerizo-lab.github.io/Claud/` – die Seite verlinkt Impressum (Android/Web), Impressum iOS; Nutzungsbedingungen (Entwurf) erst nach der Anwaltsprüfung dort verlinken. |
 | Bewertungsfragebogen / Review | Hinweise für die App-Prüfung: `docs/APPLE-REVIEW-ANTWORT.md` (Start-Version) |
 
 ---
