@@ -258,3 +258,22 @@ nicht abrufbar, nicht geprüft).
 **Lokal prüfen (auch die Gesetze, die nur auf gesetze-im-internet.de stehen):** in einer Claude-Sitzung mit Proxy
 `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node tools/gesetze-waechter.js --pruefen` (etwa 5 bis 8 Minuten).
 Ohne `GW_OHNE_GII=1` werden alle Quellen gelesen. Ein Befund erscheint dann nur im Bericht (kein Issue).
+
+## Bildvergleich
+
+Workflow: `.github/workflows/bildvergleich.yml` (mittwochs 03:17 UTC, von Hand, Probelauf bei Push auf Arbeitszweige). Werkzeug: `tools/bildvergleich.js`. Label: `pruefung-bild`.
+
+| Was | Wie |
+|---|---|
+| Umfang | Start-Version wie im Store (`UMFANG=start`, `dist/solo-start.html`), 13 Sprachen (de en ar tr ru uk pl ro fr fa fa-AF ps so), 360 und 412 px breit, 780 px hoch. 13 Ansichten: Start, Leistungs-Check mit Beispiel-Haushalt, Briefe, Pflegegrad, Fristen und Anträge (Übersicht, Fristen, Meine Anträge), Einstellungen (Übersicht und 5 Unterseiten) |
+| Schriften | wie auf dem Handy: Atkinson Hyperlegible und Nunito (liefert die App mit), Roboto und Noto Sans Arabic statt Systemschrift (@fontsource 5.3.0, feste Versionen). Ohne sie hängen Umbrüche von den Schriften des Rechners ab |
+| Befund: Überlauf | Seite scrollt seitlich, oder ein Element ragt über den Rand (gewollt seitlich scrollende Behälter ausgenommen) |
+| Befund: abgeschnitten | Text größer als sein Kasten, der abschneidet (overflow hidden/clip, Ellipse, Zeilenbegrenzung) bei Überschrift, Knopf, Reiter, Zeilen-Titel. Gewollt gekürzte Unterzeilen („…“, `.zeile-st`/`.k-t`, z. B. Beschreibung unter einer Briefart) sind nur Hinweis |
+| Befund: Wortumbruch | Wort über zwei Zeilen in Überschriften, Reitern der Leiste unten, Zeilen-Titeln (erlaubt: nach Binde-/Schrägstrich, `hyphens: auto`). Dazu „و“ allein am Zeilenende in kurzen Titeln (bis 4 Wörter) und ein einbuchstabiges Wort allein in einer Zeile |
+| Befund: Überlappung | zwei Bedienelemente überdecken sich (verglichen ohne Innenabstand: der Fuß der Ergebniskarten ist gewollt 14 px in den Innenabstand des Karten-Titels gezogen); ganz unten gescrollt liegt Inhalt unter der festen Leiste |
+| Befund: Richtung | ar, fa, fa-AF, ps: `dir=rtl`, Inhalt rtl, erster Reiter rechts, keine fest links ausgerichteten Absätze; übrige Sprachen ltr |
+| Hinweis: Pixelvergleich | Bilder je Sprache/Breite/Ansicht im Artefakt `bildvergleich-bilder` (30 Tage). Der Lauf lädt die Bilder des letzten main-Laufs und meldet Bilder mit ≥ 1 % geänderten Pixeln (Farbabstand > 32). Nur Hinweis: Textänderungen ändern Bilder gewollt |
+
+**Befund abarbeiten:** Issue `pruefung-bild` öffnen, Zeile lesen (Sprache, Breite, Ansicht, was). Bild im Artefakt des Laufs ansehen (`<sprache>-<breite>-<ansicht>.png`). Lokal nachstellen: `UMFANG=start node scripts/build.js`, dann `SCHRIFTEN=<Ordner mit @fontsource> node tools/bildvergleich.js --sprachen ru --breiten 360 --ansichten einst-sicher` (Bilder und `befunde.json` in `bildvergleich-aus/`). Beheben meist in `src/template.html` (CSS) oder im Text (z. B. geschütztes Leerzeichen nach „و“). Ein Lauf ohne Befund schließt das Issue selbst.
+
+**Stand 03.12.2026:** behoben: Überschriften neben den Werkzeugen oben brachen mitten im Wort (ru, uk, pl, so bei 360 px; Platzhalter statt Rand, das Wort rutscht unter die Werkzeuge); „و“ allein am Zeilenende in fa/fa-AF (Reiter „مهلت‌ها و درخواست‌ها“, „امنیت و …“: geschütztes Leerzeichen). Die gemeldete Datenschutzzeile auf Somali unter der Leiste unten ließ sich im Web-Stand (360/412 px, Höhen 640–1000) nicht nachstellen; die Prüfung „unter der festen Leiste“ deckt den Fall künftig ab.

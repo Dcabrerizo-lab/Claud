@@ -8,7 +8,7 @@
 //   5. Schreibrichtung (ar, fa, fa-AF, ps: rtl; sonst ltr)
 // Je Ansicht ein Bildschirmfoto (ganze Seite) als Referenzbild. Mit --vergleich <Ordner> (Bilder des letzten main-Laufs) wird je Bild
 // der Anteil geänderter Pixel berechnet: nur Hinweis, kein Befund (Textänderungen ändern Bilder gewollt).
-// Aufruf: node tools/bildvergleich.js [--aus <Ordner>] [--vergleich <Ordner>] [--sprachen de,ru] [--breiten 360,412] [--datei solo-start.html]
+// Aufruf: node tools/bildvergleich.js [--aus <Ordner>] [--vergleich <Ordner>] [--sprachen de,ru] [--breiten 360,412] [--ansichten start,einst] [--datei solo-start.html]
 //         [--bericht bericht.md] [--json befunde.json] [--ohne-bilder]
 // Umgebung: CHROME_PFAD (eigener Chromium, sonst der von Playwright), SCHRIFTEN (Ordner mit @fontsource-Paketen, siehe unten).
 // Rückgabe: 0 ohne Befund, 1 mit Befund, 2 bei Fehler.
@@ -17,6 +17,7 @@
 // Handy aus der Systemschrift (Android: Roboto, Noto Sans Arabic). Damit das Ergebnis nicht von den Schriften des Rechners abhängt,
 // bindet das Werkzeug diese Schriften als data:-URL ein (CSP der App erlaubt font-src data:) und setzt sie als Ersatz für system-ui.
 // Ohne SCHRIFTEN-Ordner läuft die Prüfung mit den Schriften des Rechners (Hinweis im Bericht), Umbrüche können dann abweichen.
+/* global window, document, getComputedStyle, NodeFilter, Image */
 'use strict';
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -30,7 +31,7 @@ const AUS = path.resolve(arg('aus', path.join(WURZEL, 'bildvergleich-aus')));
 const VERGLEICH = arg('vergleich', '');
 const SPRACHEN = (arg('sprachen', 'de,en,ar,tr,ru,uk,pl,ro,fr,fa,fa-AF,ps,so')).split(',');
 const BREITEN = arg('breiten', '360,412').split(',').map(Number);
-const HOEHE = 780; // Höhe eines typischen Handys im Hochformat (CSS-Pixel)
+const HOEHE = Number(arg('hoehe', 780)); // Höhe eines typischen Handys im Hochformat (CSS-Pixel)
 const RTL = ['ar', 'fa', 'fa-AF', 'ps'];
 const OHNE_BILDER = hat('ohne-bilder');
 // Pixelvergleich: Anteil geänderter Pixel, ab dem ein Hinweis erscheint (1 %: ein geänderter Satz in einer Ansicht liegt meist darüber,
@@ -122,7 +123,9 @@ function pruefen(opt) {
       if (e.clientWidth < 2 || e.clientHeight < 2) return; // ausgeblendete Animationen
       // Gewollt gekürzte Unterzeilen (Ellipse „…“ in Nebentext, z. B. Beschreibung unter dem Titel einer Briefart; volle Länge steht beim
       // Öffnen) sind nur Hinweis. Befund, wenn Überschrift, Knopf, Reiter oder Zeilen-Titel gekürzt werden.
-      const haupt = e.matches('h1, h2, h3, h4, legend, label, button, summary, a, b, strong, .chip, .appnav span') || !!e.closest('button > :not(.zeile-st):not(.k-t), .appnav');
+      // Unterzeilen (.zeile-st, .k-t) zählen nie als Haupttext, auch wenn sie in einem Knopf stehen (erster Lauf: 68 Fehlalarme in „Briefe“).
+      const unter = e.matches('.zeile-st, .k-t');
+      const haupt = !unter && (e.matches('h1, h2, h3, h4, legend, label, button, summary, a, b, strong, .chip, .appnav span') || !!e.closest('button > :not(.zeile-st):not(.k-t), .appnav'));
       const hinweis = (ellipse || begrenzt) && !haupt;
       out.push({ art: hinweis ? 'hinweis' : 'abgeschnitten', text: (hinweis ? 'gewollt gekürzt („…“): ' : 'Text abgeschnitten: ') + name(e) + (ellipse ? ' (…)' : '') + ' [Inhalt ' + e.scrollWidth + '×' + e.scrollHeight + ', Kasten ' + e.clientWidth + '×' + e.clientHeight + ']' });
     }
@@ -170,7 +173,8 @@ function pruefen(opt) {
     }
     // Bindewort aus einem Buchstaben allein am Zeilenende (z. B. „مهلت‌ها و / درخواست‌ها“, pl „i / …“): gilt in Persisch, Polnisch,
     // Tschechisch als Satzfehler; nur bei mehrzeiligen Überschriften/Reitern
-    if (zeilen.length > 1) {
+    // Nur kurze Titel (bis 4 Wörter: Überschrift, Reiter). In langen Karten-Titeln steht „و“ am Zeilenende im normalen Fließsatz.
+    if (zeilen.length > 1 && zeilen.reduce((n, z) => n + z.woerter.length, 0) <= 4) {
       zeilen.sort((a, b) => a.top - b.top);
       zeilen.slice(0, -1).forEach((z) => { const w = z.woerter[z.woerter.length - 1]; if (BINDE_ENDE.test(w)) out.push({ art: 'wortumbruch', text: 'Bindewort „' + w + '“ allein am Zeilenende in ' + name(h) }); });
       zeilen.forEach((z) => { if (z.woerter.length === 1 && BINDE.test(z.woerter[0])) out.push({ art: 'wortumbruch', text: 'Bindewort „' + z.woerter[0] + '“ allein in einer Zeile in ' + name(h) }); });
@@ -181,7 +185,11 @@ function pruefen(opt) {
   const BED = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=switch], label.chip, .chip';
   const bed = [...document.querySelectorAll(BED)].filter(sichtbar).filter((e) => !(e.tagName === 'INPUT' && ['checkbox', 'radio'].includes(e.type) && e.closest('label')));
   const fest = (e) => { for (let x = e; x && x !== document.body; x = x.parentElement) { const p = getComputedStyle(x).position; if (p === 'fixed' || p === 'sticky') return x; } return null; };
-  const rs = bed.map((e) => ({ e, r: e.getBoundingClientRect(), f: fest(e) }));
+  // Verglichen wird der Kasten ohne Innenabstand (Inhalt): Der Fuß jeder Ergebniskarte (Siegel „Geprüft“, „Auf Deutsch zeigen“) ist gewollt
+  // 14 px in den unteren Innenabstand des Karten-Titels gezogen (template.html .karte-fuss), dort liegt kein Text (erster Lauf: 279 Fehlalarme).
+  const innen = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e), px = (v) => parseFloat(v) || 0;
+    return { left: r.left + px(c.paddingLeft), right: r.right - px(c.paddingRight), top: r.top + px(c.paddingTop), bottom: r.bottom - px(c.paddingBottom) }; };
+  const rs = bed.map((e) => ({ e, r: innen(e), f: fest(e) }));
   for (let i = 0; i < rs.length; i++) {
     for (let j = i + 1; j < rs.length; j++) {
       const a = rs[i], b = rs[j];
@@ -239,7 +247,7 @@ const ANSICHTEN = [
   { id: 'ordner-antraege', hash: 'ordner', seite: '#v-ordner .zeile[data-seite="antraege"]' },
   { id: 'einst', hash: 'einst' },
   ...['sicher', 'anzeige', 'erinnern', 'fach', 'about'].map((s) => ({ id: 'einst-' + s, hash: 'einst', seite: '#einstListe .zeile[data-seite="' + s + '"]' }))
-];
+].filter((a) => !arg('ansichten') || arg('ansichten').split(',').includes(a.id));
 
 // ---------- Pixelvergleich (im Browser, ohne zusätzliche Pakete) ----------
 async function pixelDiff(page, a, b) {
