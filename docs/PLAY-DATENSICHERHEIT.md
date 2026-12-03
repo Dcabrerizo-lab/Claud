@@ -8,6 +8,9 @@ Diese Datei ist die ausführliche Unterlage: Was verarbeitet die Texterkennung (
 SoLo sendet ab Build 154 **keine Daten** an David oder an Google. Im Formular gilt deshalb: **„Erhebt Daten: Nein. Teilt Daten: Nein.“** –
 aber erst umstellen, wenn **kein** Track mehr einen Build 153 oder älter anbietet (siehe Abschnitt 4).
 
+> **Achtung (03.12.2026):** Der automatische Netzmitschnitt (Abschnitt 7) hat eine Verbindung der App gefunden: Die eingebaute
+> WebView fragt bei Formularen `content-autofill.googleapis.com` ab. Bis das geklärt bzw. abgestellt ist, **nicht** auf „Nein“ umstellen.
+
 ## 2. Was ML Kit laut Google verarbeitet
 
 SoLo nutzt auf Android die Texterkennung von Google ML Kit, **gebündelt** (`com.google.mlkit:text-recognition:16.0.1` in `app/android/app/build.gradle`):
@@ -35,7 +38,9 @@ Google sagt auf der Seite **nicht**, wie man das Melden abschaltet, und gibt **k
 | Keine Firebase-, Analyse- oder Werbe-Bibliothek; `google-services` nicht aktiv (keine `google-services.json`) | `app/android/app/build.gradle` | Durchsicht 02.12.2026 |
 | Sicherung in der Cloud und Übertragung von Gerät zu Gerät aus | `android:allowBackup="false"`, `res/xml/data_extraction_rules.xml` | `test/test-store-start.js` |
 
-**Noch offen:** ein Netzmitschnitt am echten Handy (Abschnitt 5). Er bestätigt den Befund zusätzlich. Er ist keine Pflicht, aber der sicherste Beleg.
+**Automatischer Beleg:** Netzmitschnitt der echten App im Emulator bei jedem Lauf der schweren Tests (Abschnitt 7).
+Ist er grün, ersetzt er den Handtest am echten Handy (Abschnitt 5); der bleibt als zusätzlicher Beleg möglich.
+Stand 03.12.2026: **nicht grün** (Autofill-Abfrage der WebView, Abschnitt 7).
 
 ## 4. Was David im Formular „Datensicherheit“ ankreuzt
 
@@ -79,3 +84,50 @@ Danach PCAPdroid wieder deinstallieren (wird nicht mehr gebraucht).
 
 iPhone: Texterkennung mit Apple Vision auf dem Gerät, keine Bibliothek von Google. Angabe in App Store Connect: „Keine Daten erfasst“
 (`docs/APPLE-REVIEW-ANTWORT.md`, `app/ios/App/App/PrivacyInfo.xcprivacy`: kein Tracking, keine erhobenen Daten).
+
+## 7. Automatischer Netzmitschnitt (Emulator, ersetzt den Handtest)
+
+Seit 03.12.2026 läuft bei jedem Lauf der **Schweren Tests** (`.github/workflows/schwer.yml`: sonntags, vor Releases, von Hand)
+im Job „Android-Emulator API 35“ ein Netzmitschnitt der echten Debug-APK. Nur dieser Teil: Actions → Schwere Tests → Run workflow → Haken „nur_netz“.
+
+**Was passiert** (`tools/netz-mitschnitt.sh`, Bedienung `tools/netz-bedienung.js`, Auswertung `tools/netz-auswertung.js`):
+
+| Schritt | Was |
+|---|---|
+| Aufzeichnung | Der Emulator schreibt allen Netzverkehr des Geräts mit (Option `-tcpdump`, Datei `netz-mitschnitt.pcap`). WLAN ist dabei aus, damit alles über die aufgezeichnete Mobilfunk-Schnittstelle läuft. |
+| Zuordnung zur App | Kernel-Zähler nur für die UID von SoLo (iptables), Kontrollregel für root (2 Pings müssen gezählt werden), offene Verbindungen der App alle 0,3 s, Android-Datenzählung je App (dieselbe wie „Datennutzung“ in den Einstellungen). |
+| Bedienung (fest) | Start, Leistungs-Check mit Postleitzahl, Brief prüfen mit Text, Brief als eingescanntes PDF (Foto-Attrappe), Texterkennung ML Kit direkt (muss Text erkennen), Pflege-Einschätzung bis zum Ergebnis, Fristen, Einstellungen (Sprache, Einfache Sprache, Schrift, Thema, Erinnerung). Danach 45 s Ruhe, alle geplanten Hintergrund-Aufgaben der App sofort ausführen, zweiter Kaltstart. |
+| Entscheidung | **Befund** = irgendein Zähler der App über 0 → Job rot, Issue mit Label `pruefung-netz`. **Unvollständig** = ein Beleg fehlt (z. B. Kontrollregel zählt nicht, Mitschnitt leer, ML Kit nicht ausgelöst) → Job rot. Sonst **OK**. |
+
+**So liest man das Ergebnis:** Im Lauf unter „Summary“ steht der Bericht; Rohdaten im Artefakt `netz-mitschnitt` (pcap mit Wireshark lesbar, Bericht `netz/bericht.md`, Bildschirmfotos).
+
+| Zeile im Bericht | Erwartet | Bedeutung |
+|---|---|---|
+| Kernel-Zähler | 0 Pakete | Kein einziges Paket von SoLo hat das Gerät verlassen. |
+| Kontrolle der Zählregeln | > 0 | Beweist, dass die Zählung funktioniert (sonst wäre „0“ wertlos). |
+| Android-Datenzählung | 0 Bytes | Zweite, unabhängige Zählung von Android selbst. |
+| Sockets der App nach außen | keine | Keine offene Verbindung zu einer Adresse im Internet. |
+| Datatransport verworfen | ≥ 1 Mal | Logcat der App: ML Kit wollte Diagnose melden, das Ereignis wurde verworfen, weil der Sendeweg „cct“ entfernt ist (Abschnitt 3). |
+| Alle Ziele im Mitschnitt | beliebig | Verkehr des **Systems** (Netzprüfung `connectivitycheck.gstatic.com`, Google Play-Dienste, Uhrzeit). Er läuft unter anderen UIDs; hätte SoLo ihn ausgelöst, stünden die Zähler oben nicht bei 0. Ziele der Firebase-Diagnose sind markiert (Hinweis): Andere Apps im Emulator-Abbild nutzen Firebase selbst. |
+
+**Grenze:** Emulator (Android 15, Abbild „google_apis“), Debug-APK: gleicher Quelltext, gleiche Bibliotheken und gleiches Manifest wie die Store-Version; die Store-Version ist zusätzlich verkleinert (minify) und hat eine andere Paket-Kennung (ohne „.test“).
+Eine Verbindung, die nur in der Release-Version oder nur auf bestimmten Handys entstünde, sähe der Emulator nicht; dafür bleibt Abschnitt 5.
+
+**Ergebnis erster Lauf (03.12.2026, Lauf 47159635851): BEFUND** (Issue #256, Label `pruefung-netz`).
+
+| Beleg | Wert |
+|---|---|
+| Verbindung der App | `content-autofill.googleapis.com` (172.217.118.4:443, TLS), erste Abfrage ca. 8 s nach dem Start (Leistungs-Check mit Formularfeldern), Verbindung danach offen |
+| Kernel-Zähler / Android-Datenzählung der App | 42 Pakete (11.763 Bytes) / 30.074 Bytes |
+| ML Kit / Datatransport | Texterkennung lief, 6 Diagnose-Ereignisse in der App **verworfen**, keine Firebase-Verbindung der App: Abschnitt 3 wirkt |
+| Kontrolle | Zählregeln zählen (Kontroll-Ping 26 Pakete), WLAN aus, Mitschnitt mit 89.834 Paketen |
+
+**Was das ist:** Die WebView von Android (Chromium) läuft im Prozess von SoLo. Sie fragt zu Formularfeldern bei Google
+„Autofill-Vorhersagen“ ab (welche Art Feld ist das). Inhalt der Abfrage ist verschlüsselt; nach Chromium-Aufbau sind das
+Formular-Merkmale (Feldnamen, Signaturen), nicht die Eingaben – das ist aus dem Mitschnitt **nicht** belegbar, also als möglich behandeln.
+Eine Quelle von Google, die das für WebView beschreibt oder ein Abschalten anbietet, wurde nicht gefunden (Suche 03.12.2026).
+Dasselbe Verhalten melden andere Entwickler auch bei abgeschaltetem Autofill-Dienst (forum.ionicframework.com, Thema 232382, abgerufen 03.12.2026).
+
+**Offen (Entscheidung nötig):** Abhilfe in der App suchen (z. B. Autofill für die WebView abschalten) und mit diesem Mitschnitt belegen,
+oder die Abfrage im Formular „Datensicherheit“ angeben. Erst bei grünem Mitschnitt gilt Abschnitt 1 („sendet keine Daten“).
+

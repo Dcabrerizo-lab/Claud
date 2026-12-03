@@ -33,6 +33,9 @@ adb install -r "$APK" >/dev/null || { log "installiert=nein"; exit 0; }
 APPUID=$(adb shell pm list packages -U "$PKG" | tr -d '\r' | grep -m1 -oE 'uid:[0-9]+' | cut -d: -f2)
 [ -n "$APPUID" ] || APPUID=$(adb shell dumpsys package "$PKG" | tr -d '\r' | grep -m1 -oE '(userId|appId)=[0-9]+' | cut -d= -f2)
 log "installiert=ja"
+# Umgebung für die Einordnung: Autofill-Dienst des Systems und WebView-Version (WebView fragt zu Formularen ggf. Autofill-Vorhersagen ab)
+log "autofill_dienst=$(adb shell settings get secure autofill_service | tr -d '\r')"
+log "webview=$(adb shell dumpsys webviewupdate 2>/dev/null | tr -d '\r' | grep -m1 -E 'Current WebView package' | sed -E 's/.*\((.*)\).*/\1/')"
 log "uid=$APPUID"
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true   # sonst verdeckt die Rückfrage die App (Fristen-Erinnerung)
 
@@ -88,7 +91,7 @@ adb shell "ping -c 2 -W 2 10.0.2.2" >/dev/null 2>&1 || true   # Kontrolle der Z�
 zaehler > "$OUT/iptables-nachher.txt"
 adb shell dumpsys netstats --poll >/dev/null 2>&1
 adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-nachher.txt"
-adb logcat -d 2>/dev/null | grep -iE "datatransport|firebase|mlkit|clearcut|TransportRuntime|DynamiteModule" | tail -400 > "$OUT/logcat-auszug.txt" || true
+adb logcat -d 2>/dev/null | grep -iE "datatransport|firebase|mlkit|clearcut|TransportRuntime|DynamiteModule|autofill" | tail -400 > "$OUT/logcat-auszug.txt" || true
 adb shell svc wifi enable >/dev/null 2>&1 || true
 # App entfernen: tools/emulator-test.sh installiert danach die ältere Version (Update-Test)
 adb uninstall "$PKG" >/dev/null 2>&1 || true

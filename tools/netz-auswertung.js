@@ -232,6 +232,7 @@ function bericht(d, e) {
   L.push('| Sockets der App nach außen (/proc/net, alle 0,3 s) | ' + (d.sockets.length || 'keine') + ' | keine |');
   L.push('| Geplante Hintergrund-Aufgaben der App | ' + d.jobs + ' (sofort ausgeführt) | 0 |');
   L.push('| Pakete im Mitschnitt (alle Apps und System) | ' + d.pcapPakete + ' | > 0 (System des Emulators) |');
+  L.push('| Autofill-Dienst des Systems / WebView | ' + (d.autofill || '–') + ' / ' + (d.webview || '–') + ' | – (Umgebung) |');
   L.push('| WLAN während der Aufzeichnung | ' + (d.wlan || '–') + ' | aus (aller Verkehr über die aufgezeichnete Mobilfunk-Schnittstelle) |');
   L.push('| Datatransport (Sendeweg von ML Kit) in der App verworfen: Logcat der App „backend \'cct\' is not registered“ | ' + d.cct + ' Mal | ≥ 1 (Ereignis verworfen statt gesendet) |');
   L.push('| ML Kit ausgelöst | ' + (d.mlkit ? 'ja: „' + d.mlkit + '“' : 'nein') + ' | ja |');
@@ -270,7 +271,7 @@ function auswerten(ordner, pcapDatei) {
     iptables: iptablesPakete(lies('iptables-nachher.txt'), uid), kontrolle: iptablesPakete(lies('iptables-nachher.txt'), '0'),
     netstats: { lesbar: nsN.lesbar, bytes: Math.max(0, nsN.bytes - nsV.bytes) },
     sockets: sockets(lies('sockets.txt')),
-    jobs: Number(ab.jobs || 0), wlan: ab.wlan || '',
+    jobs: Number(ab.jobs || 0), wlan: ab.wlan || '', autofill: ab.autofill_dienst || '', webview: ab.webview || '',
     cct: (() => { const pids = String(ab.pids || '').split(/[ ,]+/).filter(Boolean); return lies('logcat-auszug.txt').split('\n').filter((z) => /backend 'cct' is not registered/.test(z) && pids.some((p) => new RegExp('^\\S+\\s+\\S+\\s+' + p + '\\s').test(z))).length; })(), mlkit: ml && /Bescheid|Jobcenter|Betrag/i.test(ml[1]) ? ml[1].trim().replace(/\|/g, '/').slice(0, 80) : '',
     pcapPakete: pcap.pakete.length, pcapFehler: pcap.fehler || ''
   };

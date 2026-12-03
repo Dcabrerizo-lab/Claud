@@ -160,3 +160,18 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 **Stand 03.12.2026 (lokal, OSV-Scanner v2.7.0):** `npm audit --omit=dev`: 0 Lücken in beiden Lockfiles. OSV: 0 Meldungen in ausgelieferten Paketen; 20 Meldungen (19 hoch, 1 mittel) im Entwicklungswerkzeug `tar` 7.5.22 (über die Capacitor-CLI in `app/package-lock.json`, dev), behoben ab 7.5.24 bzw. 8.0.0. Kein Befund für die App; `tar` bei Gelegenheit aktualisieren.
 
 **Erster Lauf auf GitHub (03.12.2026, Lauf 47157803179):** kein Befund. Geprüft: beide package-lock.json, 95 Android-Bibliotheken der App (releaseRuntimeClasspath), iOS `Package.resolved` (unter Linux auflösbar). Der Lauf davor (alle Gradle-Konfigurationen) hatte Issue #253 angelegt (Fehlalarm aus Build-Werkzeugen); der Lauf ohne Befund hat es selbst geschlossen.
+
+## Netzmitschnitt
+
+Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (sonntags 02:37 UTC, vor Releases, von Hand; nur dieser Teil: Run workflow → „nur_netz“). Skripte: `tools/netz-mitschnitt.sh` (Aufzeichnung), `tools/netz-bedienung.js` (fester Bedienablauf), `tools/netz-auswertung.js` (Entscheidung, `--selbsttest`). Label: `pruefung-netz`. Ausführlich: `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.
+
+| Was | Wie |
+|---|---|
+| Warum in schwer.yml und kein eigener Workflow | APK-Bau und Emulator-Start sind dort schon da; der Mitschnitt kostet ca. 5 Minuten mehr statt eines eigenen Laufs mit Bau und Start (ca. 15 Minuten) |
+| Bedienablauf | Start, Leistungs-Check mit Postleitzahl, Brief prüfen (Text und Scan-PDF), Texterkennung ML Kit (muss Text erkennen), Pflege-Einschätzung, Fristen, Einstellungen; danach 45 s Ruhe, Hintergrund-Aufgaben sofort ausführen, zweiter Kaltstart |
+| Befund | ein Zähler der App-UID über 0 (iptables, Android-Datenzählung) oder ein Socket der App nach außen → Job rot, Issue `pruefung-netz` (offenes Issue wird ergänzt, nie doppelt). Ohne Befund wird ein offenes Issue geschlossen |
+| Unvollständig (Job rot, kein Issue) | ein Beleg fehlt: Kontrollregel zählt nicht, Mitschnitt leer, WLAN an, ML Kit nicht ausgelöst |
+| Kein Befund | Verkehr anderer UIDs (System, Google Play-Dienste); steht nur in der Ziel-Tabelle des Berichts |
+| Befund lesen | Summary des Laufs, Abschnitt „Verbindungen der App“: Ziel, TLS-Name (SNI), Bytes. Rohdaten im Artefakt `netz-mitschnitt` (pcap für Wireshark) |
+
+**Erster Lauf (03.12.2026, Lauf 47159635851): Befund**, Issue #256. Die App (WebView im App-Prozess) hat zwei Abfragen an `content-autofill.googleapis.com` geschickt (Autofill-Vorhersagen von Chromium zu Formularfeldern), ca. 8 s nach dem Start. ML Kit/Datatransport hat nichts gesendet (6 Ereignisse verworfen). Abhilfe offen, siehe `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.

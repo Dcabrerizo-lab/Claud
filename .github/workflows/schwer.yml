@@ -233,6 +233,13 @@ jobs:
             emulator-*.png
             ui-*.xml
           if-no-files-found: ignore
+      - name: Ohne Befund ein offenes Netz-Issue schließen
+        if: matrix.api == 35 && steps.netz.outputs.ergebnis == 'ok'
+        env: { GH_TOKEN: '${{ github.token }}', LAUF: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}' }
+        run: |
+          for NR in $(gh issue list --label pruefung-netz --state open --json number -q '.[].number'); do
+            gh issue close "$NR" --comment "Netzmitschnitt ohne Befund (Lauf: $LAUF, Branch ${GITHUB_REF_NAME}): SoLo hat keine Verbindung aufgebaut."
+          done
       - uses: actions/upload-artifact@v7
         if: always() && matrix.api == 35
         with:
