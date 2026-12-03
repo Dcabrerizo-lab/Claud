@@ -38,6 +38,14 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
+      - name: Erreichbarkeit (Diagnose)
+        if: github.event_name == 'push'
+        run: |
+          for u in https://www.gesetze-im-internet.de/sgb_2/xml.zip https://www.gesetze-im-internet.de/sgb_2/__22.html https://www.gesetze-bayern.de/Content/Document/BayBlindG-2; do
+            curl -sS -o /dev/null -m 30 -w "%{http_code} %{remote_ip} %{time_total}s $u\n" -A 'SoLo-Gesetzes-Waechter/1.0' "$u" || echo "FEHLER $u"
+            curl -4 -sS -o /dev/null -m 30 -w "IPv4: %{http_code} %{remote_ip}\n" -A 'SoLo-Gesetzes-Waechter/1.0' "$u" || echo "IPv4 FEHLER"
+          done
+          getent ahosts www.gesetze-im-internet.de | head -4
       - name: Neuen Vergleichsstand erzeugen
         if: github.event_name == 'push' || inputs.modus == 'stand'
         run: |

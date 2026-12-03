@@ -267,19 +267,23 @@ function bySeiteAuswerten(html) {
 // ---------- Abruf ----------
 const warte = ms => new Promise(r => setTimeout(r, ms));
 let letzterAbruf = 0;
+const gestoert = {}; // Host -> Anzahl aufeinanderfolgender Fehlschläge; ab 3 wird der Host übersprungen
 async function abrufen(url, binaer) {
+  const host = new URL(url).host;
+  if ((gestoert[host] || 0) >= 3) return { status: 0, fehler: `${host} nicht erreichbar (nach 3 Fehlschlägen übersprungen)` };
   for (let versuch = 1; ; versuch++) {
     const seit = Date.now() - letzterAbruf; if (seit < PAUSE_MS) await warte(PAUSE_MS - seit);
     letzterAbruf = Date.now();
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': KENNUNG, Accept: binaer ? 'application/zip' : 'text/html' }, redirect: 'follow', signal: AbortSignal.timeout(60000) });
-      if (r.status === 404 || r.status === 410) return { status: r.status };
+      const r = await fetch(url, { headers: { 'User-Agent': KENNUNG, Accept: binaer ? 'application/zip' : 'text/html' }, redirect: 'follow', signal: AbortSignal.timeout(45000) });
       if (r.status === 429 || r.status >= 500) throw new Error(`HTTP ${r.status}`);
+      gestoert[host] = 0;
       if (!r.ok) return { status: r.status };
       const daten = binaer ? Buffer.from(await r.arrayBuffer()) : await r.text();
       return { status: r.status, daten };
     } catch (e) {
-      if (versuch >= 4) return { status: 0, fehler: String(e.message || e) };
+      const grund = [e.message, e.cause && (e.cause.code || e.cause.message)].filter(Boolean).join(': ');
+      if (versuch >= 3) { gestoert[host] = (gestoert[host] || 0) + 1; return { status: 0, fehler: grund }; }
       await warte(5000 * 3 ** (versuch - 1));
     }
   }
@@ -429,6 +433,7 @@ async function main() {
     const ok = Object.values(abruf.ergebnis).filter(e => e.gefunden).length;
     console.log(`Vergleichsstand geschrieben: ${ok} Normen mit Text, ${Object.keys(abruf.ergebnis).length - ok} ohne.`);
     for (const [k, e] of Object.entries(abruf.ergebnis)) if (!e.gefunden || e.hinweis) console.log(`  ${k}: ${e.fehler || e.hinweis}`);
+    if (Object.keys(abruf.ergebnis).length - ok > 0.2 * Object.keys(abruf.ergebnis).length) { console.error('Zu viele Normen ohne Text – Stand unvollständig.'); process.exit(2); }
     return;
   }
   if (process.argv.includes('--pruefen')) {
@@ -438,7 +443,8 @@ async function main() {
     fs.writeFileSync(ziel, bericht + '\n');
     fs.writeFileSync(ziel + '.status', v.befunde.length ? 'befund\n' : 'ok\n');
     console.log(bericht);
-    if (!Object.values(abruf.ergebnis).some(e => e.gefunden)) { console.error('Keine einzige Norm abrufbar – Netz oder Seiten gestört.'); process.exit(2); }
+    // Zu viele nicht abrufbare Normen: Lauf rot, damit eine gestörte Prüfung nicht als „ok“ durchgeht
+    if (v.fehler.length > 0.2 * Object.keys(abruf.ergebnis).length) { console.error(`${v.fehler.length} Normen nicht abrufbar – Prüfung unvollständig.`); process.exit(2); }
   }
 }
 
