@@ -188,12 +188,31 @@ check('[Abdeckung] Kinder bis 18 Monate mit besonderer Bedarfskonstellation komm
       for (const w of werte) {
         gr++;
         const r = PI.gegenrechnung({ [m]: { summe, gewichtet: w } }, P);
-        if (w === soll) check('[pflege-import] Gegenrechnung ohne Meldung M' + m + ' S' + summe + ' W' + w, r.length === 0, r);
+        // Module 2 und 3 allein (das andere Modul fehlt): gemeldet wird nur, was nie stimmen kann (über 0, unter dem Tabellenwert);
+        // 0 kann „entfällt“ heißen, ein höherer Wert der gemeinsame Wert aus dem anderen Modul (§ 15 Abs. 3 Satz 2 SGB XI)
+        if (w === soll || ((m === 2 || m === 3) && (w === 0 || w > soll))) check('[pflege-import] Gegenrechnung ohne Meldung M' + m + ' S' + summe + ' W' + w, r.length === 0, r);
         else check('[pflege-import] Gegenrechnung meldet M' + m + ' S' + summe + ' W' + w, r.length === 1 && r[0].anlage2 === soll && r[0].gutachten === w, r);
       }
     }
     check('[pflege-import] Summe über dem Höchstwert von Modul ' + m + ' ohne Meldung', PI.gegenrechnung({ [m]: { summe: sp[sp.length - 1][1] + 1, gewichtet: 0 } }, P).length === 0);
   }
+  // Module 2 und 3 zusammen: kein Hinweis beim eigenen Tabellenwert, beim gemeinsamen (höheren) Wert und bei 0 im nicht höheren Modul
+  {
+    const w23 = Ref.ANLAGE2[2].viertel.map((v) => v / 4), sp2 = Ref.ANLAGE2[2].spannen, sp3 = Ref.ANLAGE2[3].spannen;
+    let falsch = 0;
+    for (let s2 = 0; s2 <= sp2[sp2.length - 1][1]; s2++) for (let s3 = 0; s3 <= sp3[sp3.length - 1][1]; s3++) {
+      const soll2 = w23[Ref.punktbereich(2, s2)], soll3 = w23[Ref.punktbereich(3, s3)], hoch = Math.max(soll2, soll3);
+      for (const g2 of w23) for (const g3 of w23) {
+        gr++;
+        const r = PI.gegenrechnung({ 2: { summe: s2, gewichtet: g2 }, 3: { summe: s3, gewichtet: g3 } }, P).map((x) => x.modul).join();
+        const m2 = g2 !== soll2 && g2 !== hoch && !(g2 === 0 && soll3 >= soll2), m3 = g3 !== soll3 && g3 !== hoch && !(g3 === 0 && soll2 >= soll3);
+        if (r !== [m2 ? 2 : null, m3 ? 3 : null].filter(Boolean).join()) falsch++;
+      }
+    }
+    check('[pflege-import] Gegenrechnung Module 2 und 3 zusammen (höherer Wert zählt)', falsch === 0, falsch);
+  }
+  // Kein Tabellenwert des Moduls (Lesefehler wie „2“ statt „2,50“) → keine Meldung
+  check('[pflege-import] Gegenrechnung: gewichteter Wert außerhalb der Tabelle ohne Meldung', PI.gegenrechnung({ 1: { summe: 5, gewichtet: 2 }, 4: { summe: 12, gewichtet: 7.5 }, 6: { summe: 7, gewichtet: 11 } }, P).length === 0);
   console.log('Gegenrechnung Gutachten-Import: ' + gr + ' Fälle gegen die Referenz geprüft');
 }
 

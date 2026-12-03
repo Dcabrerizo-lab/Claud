@@ -330,6 +330,11 @@ const REF = (() => {
   ok('[pflege-import] Gegenrechnung: Grenzen Anlage 2 (Modul 6: 6 → 7,5; 7 → 11,25; Modul 4: 2 → 0)', G({ 6: { summe: 6, gewichtet: 3.75 } })[0].anlage2 === 7.5 && G({ 6: { summe: 7, gewichtet: 11.25 } }).length === 0 && G({ 4: { summe: 2, gewichtet: 10 } })[0].anlage2 === 0);
   ok('[pflege-import] Gegenrechnung: keine Meldung bei Kommasumme, fehlender Angabe oder Summe über dem Höchstwert', G({ 5: { summe: NaN, gewichtet: 5 }, 1: { gewichtet: 2.5 }, 6: { summe: 19, gewichtet: 15 } }).length === 0);
   const wid = I.lies('Summe der Einzelpunkte Modul 2: 8 Punkte\nGewichtete Punkte Modul 2: 7,50\nGewichtete Punkte Modul 2: 3,75\nSumme der Einzelpunkte Modul 5: 1,5 Punkte Gewichtete Punkte Modul 5: 5,00', P);
+  ok('[pflege-import] Gegenrechnung: Punkt als Dezimalzeichen („11.25“ nicht als 11), Lesefehler „2 50“ → keine Meldung',
+    I.lies('Summe der Einzelpunkte Modul 6: 7 Punkte Gewichtete Punkte Modul 6: 11.25. Summe der Einzelpunkte Modul 1: 5. Gewichtete Punkte Modul 1: 2 50', P).abweichungen.length === 0);
+  ok('[pflege-import] Gegenrechnung: Modul 3 „0 (entfällt)“ neben höherem Modul 2 → keine Meldung; Modul 2 zu niedrig → Meldung',
+    I.lies('Summe der Einzelpunkte Modul 2: 8 Gewichtete Punkte Modul 2: 7,50 Summe der Einzelpunkte Modul 3: 2 Gewichtete Punkte Modul 3: 0,00 (entfällt)', P).abweichungen.length === 0 &&
+    I.lies('Summe der Einzelpunkte Modul 2: 8 Gewichtete Punkte Modul 2: 3,75 Summe der Einzelpunkte Modul 3: 2 Gewichtete Punkte Modul 3: 3,75', P).abweichungen.map((x) => x.modul).join() === '2');
   ok('[pflege-import] Gegenrechnung: widersprüchliche Angaben und Kommasumme → keine Meldung', wid.abweichungen.length === 0, wid);
 }
 

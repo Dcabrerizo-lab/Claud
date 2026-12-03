@@ -119,9 +119,10 @@ const PflegeImport = (function () {
     const a = {}, schlecht = new Set();
     const merke = (m, feld, wert) => { a[m] = a[m] || {}; if (a[m][feld] != null && a[m][feld] !== wert) schlecht.add(m + feld); a[m][feld] = wert; };
     let x;
-    const su = /summe der einzelpunkte (?:im |in )?modul ([1-6])\s*:?\s*(\d{1,2}(?:,\d+)?)(?![\d,])/g;
-    while ((x = su.exec(t))) merke(x[1], 'summe', x[2].includes(',') && !/,0+$/.test(x[2]) ? NaN : parseInt(x[2], 10));
-    const ge = /gewichtete punkte (?:im |in )?modul ([1-6])\s*:?\s*(\d{1,3}(?:,\d{1,2})?)(?![\d,])/g;
+    // Dezimalzeichen Komma oder Punkt („11.25“ darf nicht als 11 gelesen werden); danach keine weitere Ziffer
+    const su = /summe der einzelpunkte (?:im |in )?modul ([1-6])\s*:?\s*(\d{1,2}(?:[.,]\d+)?)(?![.,]?\d)/g;
+    while ((x = su.exec(t))) merke(x[1], 'summe', /[.,]/.test(x[2]) && !/[.,]0+$/.test(x[2]) ? NaN : parseInt(x[2], 10));
+    const ge = /gewichtete punkte (?:im |in )?modul ([1-6])\s*:?\s*(\d{1,3}(?:[.,]\d{1,2})?)(?![.,]?\d)/g;
     while ((x = ge.exec(t))) merke(x[1], 'gewichtet', +x[2].replace(',', '.'));
     for (const s of schlecht) delete a[s[0]][s.slice(1)];
     return a;
@@ -130,13 +131,32 @@ const PflegeImport = (function () {
   const MAX = { 1: 15, 2: 33, 3: 65, 4: 54, 5: 15, 6: 18 };
   // Gegenrechnung: Passen die gewichteten Punkte im Gutachten zur Summe, die das Gutachten selbst nennt? Nur eindeutige Fälle
   // (ganze Summe im gültigen Bereich, beide Angaben vorhanden). Ergebnis: [{ modul, summe, gutachten, anlage2 }]
+  // Die Tabelle gilt auch für Kinder („Gewichtung der Summe der Einzelpunkte … analog der Beurteilung Erwachsener“, BRi vom 26.08.2026,
+  // Kapitel 6; bei Kindern bis 18 Monate 20 Einzelpunkte für KF 4.4.0, Anlage 1 Ziffer 4.K). md-bund.de, Abruf 03.12.2026.
+  // Lieber kein Hinweis als ein falscher (unabhängige Prüfung 03.12.2026):
+  // 1. Der gewichtete Wert im Gutachten muss ein Wert aus der Tabelle des Moduls sein (sonst eher ein Lesefehler: „2 50“, „11“ statt „11,25“).
+  // 2. Module 2 und 3 haben nur einen gemeinsamen Wert, den höheren (§ 15 Abs. 3 Satz 2 SGB XI). Manche Gutachten schreiben beim
+  //    niedrigeren Modul 0 („entfällt“) oder bei beiden den gemeinsamen Wert. Das ist kein Fehler. Fehlt die Angabe zum anderen Modul,
+  //    wird nur gemeldet, was in keinem Fall stimmen kann (mehr als 0, aber weniger als nach der Tabelle).
   function gegenrechnung(angaben, Pflege) {
-    const out = [];
+    const out = [], soll = {}, gleich = (x, y) => Math.abs(x - y) <= 0.001;
     for (const m of [1, 2, 3, 4, 5, 6]) {
       const a = angaben && angaben[m];
       if (!a || !Number.isInteger(a.summe) || !Number.isFinite(a.gewichtet) || a.summe < 0 || a.summe > MAX[m]) continue;
-      const soll = Pflege.ANLAGE2[m].gew[Pflege.bereich(m, a.summe)];
-      if (Math.abs(soll - a.gewichtet) > 0.001) out.push({ modul: m, summe: a.summe, gutachten: a.gewichtet, anlage2: soll });
+      soll[m] = Pflege.ANLAGE2[m].gew[Pflege.bereich(m, a.summe)];
+    }
+    // Summe des anderen Moduls genügt für den gemeinsamen Wert der Module 2 und 3 (auch ohne dessen gewichtete Angabe)
+    const sollNurSumme = (m) => { const a = angaben && angaben[m]; return a && Number.isInteger(a.summe) && a.summe >= 0 && a.summe <= MAX[m] ? Pflege.ANLAGE2[m].gew[Pflege.bereich(m, a.summe)] : null; };
+    for (const m of [1, 2, 3, 4, 5, 6]) {
+      if (soll[m] == null) continue;
+      const g = angaben[m].gewichtet;
+      if (gleich(soll[m], g) || !Pflege.ANLAGE2[m].gew.some((w) => gleich(w, g))) continue;
+      if (m === 2 || m === 3) {
+        const o = sollNurSumme(m === 2 ? 3 : 2);
+        if (g > soll[m] && (o == null || gleich(o, g))) continue; // gemeinsamer Wert aus dem anderen Modul
+        if (gleich(g, 0) && (o == null || o >= soll[m] - 0.001)) continue; // „entfällt“, das andere Modul zählt
+      }
+      out.push({ modul: m, summe: angaben[m].summe, gutachten: g, anlage2: soll[m] });
     }
     return out;
   }

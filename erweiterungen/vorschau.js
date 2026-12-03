@@ -1031,8 +1031,10 @@ Ergebnis: Pflegegrad 2`;
     $('pf-msg').textContent = `${im.gefunden.length} von ${P.KRITERIEN.length} Bewertungen erkannt${im.pgBescheid ? `, Pflegegrad ${im.pgBescheid} im Text gefunden` : ''}. Bitte jede Zahl mit dem Gutachten vergleichen und korrigieren.`;
     // Hinweise: Kästchen nicht eindeutig angekreuzt; gewichtete Punkte im Gutachten passen nicht zu Anlage 2 zu § 15 SGB XI (PflegeImport.gegenrechnung)
     const gegen = [];
-    if (im.unklar && im.unklar.length) gegen.push(`Bei ${im.unklar.length} Bewertungen ist im Gutachten kein Kästchen oder mehr als ein Kästchen angekreuzt. Diese Bewertungen bitte selbst eintragen.`);
-    for (const a of im.abweichungen || []) gegen.push(`Die Punkte im Gutachten passen nicht zur gesetzlichen Tabelle. Modul ${a.modul}: Im Gutachten stehen ${zahl(a.gutachten)} gewichtete Punkte. Nach Anlage 2 zu § 15 SGB XI sind es bei ${a.summe} Einzelpunkten ${zahl(a.anlage2)} Punkte. Bitte prüfen lassen, zum Beispiel bei einer Pflegeberatung.`);
+    // Wortlaut nach unabhängiger Prüfung 03.12.2026: keine Aussage „Gutachten falsch“ (auch das Lesen kann falsch sein), keine Zusage zum Pflegegrad;
+    // Widerspruch richtet sich gegen den Bescheid der Pflegekasse, nicht gegen das Gutachten (Frist § 84 Abs. 1 SGG: 1 Monat nach Bekanntgabe, ohne richtige Belehrung 1 Jahr, § 66 SGG).
+    if (im.unklar && im.unklar.length) gegen.push(`Nicht sicher erkannte Kreuze: ${im.unklar.length}. Diese Bewertungen bitte selbst aus dem Gutachten eintragen.`);
+    for (const a of im.abweichungen || []) gegen.push(`Bitte nachsehen bei Modul ${a.modul}: Gelesen wurden ${a.summe} Einzelpunkte und ${zahl(a.gutachten)} gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es ${zahl(a.anlage2)} gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat.`);
     $('pf-gegen').replaceChildren(...gegen.map((x) => { const el = document.createElement('p'); el.textContent = x; return el; }));
     zeigePflege();
   });
