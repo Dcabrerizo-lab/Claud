@@ -25,6 +25,7 @@ Bitte je Frage: **Risiko gering / mittel / hoch** und **empfohlene Änderung** (
 | **D14** | **Marke:** „SoLo“, „Sozialleistungslotse“, Kollision mit **LeistungsLotse GmbH, Berlin** | **Start hängt davon ab** |
 | E15 | Datenschutzerklärungen (Android/Web, iOS), Impressum § 5 DDG | gering |
 | E16 | Anschriften aus amtlichen Verzeichnissen: reicht „Bitte vor dem Absenden prüfen“? | gering |
+| E17 | Urheberrecht: (a) Schutz für mit KI-Unterstützung erzeugten Code (§ 2 Abs. 2 UrhG) – was kann David einräumen und lizenzieren? (b) Rohkopien fremder Behördenseiten im öffentlichen Repo (`content/quellen/roh/`) – zulässig oder entfernen/privat ablegen? | mittel |
 
 ## 1. Was die App ist (Start-Version)
 - Offline-App für Android und iPhone (dazu eine Web-Datei), für Laien. Keine Server, keine Konten; Angaben bleiben verschlüsselt auf dem Gerät.
@@ -151,6 +152,8 @@ lokale Mitteilungen) und Impressum nach § 5 DDG (Name vollständig? iOS-Impress
 
 **E16.** Anschriften: PVOG-Suchdienst (öffentlich), BayernPortal, Impressen der Behörden; je Anschrift Quelle und Datum; unsichere Fälle nur Art der Stelle.
 Reicht „Bitte vor dem Absenden prüfen“?
+
+**E17.** Urheberrecht. (a) Der Code ist mit KI-Unterstützung entstanden. Ob und wieweit er urheberrechtlich geschützt ist (persönliche geistige Schöpfung, § 2 Abs. 2 UrhG), ist offen; das betrifft die Rechteeinräumung an Natascha/Apple (C10), die LICENSE „Alle Rechte vorbehalten“ und den Verkauf. (b) Im öffentlichen Repo liegen Rohkopien amtlicher Webseiten als Quellenbelege (`content/quellen/roh/`). Amtliche Werke nach § 5 UrhG sind teils gemeinfrei, Behördenseiten insgesamt aber nicht zwingend. Fragen: zulässig, nur Auszüge, oder aus dem öffentlichen Repo entfernen?
 
 ## 4. Formulare (Stand Start-Version)
 - **Mitgelieferte Vordrucke gibt es nicht** (`content/formulare/` entfernt). „Formular erklären lassen“ ist ausgeblendet. Erkennt die App ein Antragsformular,
