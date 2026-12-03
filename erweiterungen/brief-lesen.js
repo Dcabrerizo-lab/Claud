@@ -194,7 +194,7 @@ const BriefLesen = (function () {
   }
   // Erster Betrag nach einem Stichwort: in derselben Zeile die Spalte „Gesamt“, sonst in der nächsten Zeile
   // opt.vor: Muster, die zuerst gesucht werden (z. B. „monatliches Gesamteinkommen“ vor dem Jahreswert „Gesamteinkommen“)
-  function nach(z, muster, opt) { const r = nachI(z, muster, opt); return r ? r.w : null; }
+  function nach(z, muster, opt) { const r = nachI(z, muster, opt); return r && r.w != null ? r.w : null; }
   // Wie nach(), aber mit der Zeile (Index), in der das Stichwort steht: { w, i } oder null (für die Plausibilitätsprüfung der Tabellen)
   function nachI(z, muster, opt) {
     opt = opt || {};
@@ -210,11 +210,22 @@ const BriefLesen = (function () {
       let b = zeilenBetraege(rest);
       if (kl && !b.length) { const m1 = betraege(kl[2]); if (m1.length === 1) b = [Math.round(+kl[1] * m1[0] * 100) / 100]; }
       // sonst in der nächsten Zeile, wenn davor kein Wort steht („von 355,00 € monatlich bewilligt.“)
-      if (!b.length && i + 1 < z.length) { const n = zahlNorm(z[i + 1]), p = n.search(/\d/); if (p >= 0 && !/[A-Za-zÄÖÜäöü]{4,}/.test(n.slice(0, p))) b = zeilenBetraege(z[i + 1]); }
-      if (b.length) return { w: opt.erster ? b[0] : gesamt(b, opt.vorn), i };
+      let roh = rest, n = false;
+      if (!b.length && i + 1 < z.length) { const nz = zahlNorm(z[i + 1]), p = nz.search(/\d/); if (p >= 0 && !/[A-Za-zÄÖÜäöü]{4,}/.test(nz.slice(0, p))) { b = zeilenBetraege(z[i + 1]); roh = z[i + 1]; n = b.length > 0 && !ZEITRAUM_ZEILE.test(z[i + 1]); } }
+      // Komma verloren („Verbrauch 81240 €“ statt 812,40 €, Fototest 03.12.2026): Schreibt der Brief Beträge sonst mit Cent (opt.cent), ist eine
+      // ganze Zahl ab 4 Ziffern ohne Tausenderpunkt vor „€“ ein Lesefehler. Nicht raten (÷ 100), sondern leer lassen und als unsicher melden.
+      if (opt.cent && b.length) {
+        const kaputt = [...zahlNorm(roh).matchAll(/(?<![\d.,])(\d{4,})(?=\s?(?:€|EUR\b|Euro\b))/g)].map((x) => +x[1]);
+        if (kaputt.length) { b = b.filter((x) => kaputt.indexOf(x) < 0); if (!b.length) return { w: null, i, n, kaputt: true }; }
+      }
+      if (b.length) return { w: opt.erster ? b[0] : gesamt(b, opt.vorn), i, n };
     }
     return null;
   }
+  // Tabellenzeile „01.12.2026 bis 30.11.2027 1.868,00 EUR“ unter der Kopfzeile „Zeitraum | monatlicher Gesamtbetrag“: gehört sicher zum Stichwort
+  const ZEITRAUM_ZEILE = /^\W{0,3}\d{1,2}\.\d{1,2}\.20\d{2}\s*(?:bis|-|–)\s*\d{1,2}\.\d{1,2}\.20\d{2}\s+[\d.,\s€]*(?:EUR|Euro)?\s*$/;
+  // Schreibt der Brief Beträge mit Cent („1.240,00 €“)? Mindestens drei solche Beträge (für opt.cent in nachI)
+  const mitCent = (text) => (zahlNorm(String(text || '')).match(/\d,\d{2}(?!\d)/g) || []).length >= 3;
   // Beträge einer Tabellenzeile. Die Texterkennung verliert in Tabellen oft das Komma („72500 241,67 241,67 241,66“). Ganze Zahlen mit
   // 3–6 Ziffern gelten nur dann als Cent-Beträge (725,00), wenn die Zeile damit als Summe aufgeht (Gesamt vorn oder hinten = Summe der übrigen).
   function zeilenBetraege(zl) {
@@ -243,6 +254,8 @@ const BriefLesen = (function () {
       // A (nicht, wenn die Folgezeile selbst Bezeichnung von Beträgen darunter ist)
       const b = betraege(z[i]), n = z[i + 1];
       if (!b.length || !kurzLabel(n)) continue;
+      // „Ihre Vorauszahlungen gesamt (12 x 150,00 €)“ / „Nachzahlung“: Klammer mit Faktor ist kein Tabellenbetrag (Fototest 03.12.2026)
+      if (/\(\s*\d{1,2}\s*[x×]/i.test(z[i])) continue;
       if (i + 2 < z.length && (nurBetraege(z[i + 2]) || (kurzLabel(z[i + 2]) && i + 3 < z.length && nurBetraege(z[i + 3])))) continue;
       const p = zahlNorm(z[i]).search(/\d/);
       if (p <= 0) continue;
@@ -355,21 +368,21 @@ const BriefLesen = (function () {
   // Geht etwas nicht auf: alle Werte um eine Zeile nach oben bzw. unten verschoben versuchen; gehen damit alle (mindestens zwei) Prüfungen auf,
   // gilt die Verschiebung. Sonst bleiben Werte leer, die nur in nicht aufgehenden Prüfungen stehen (out.unsicher: bitte selbst prüfen).
   // Miete ohne Heizung: Grundmiete + Nebenkosten oder, wenn das fehlt, bestätigte Unterkunftskosten − Heizkosten.
-  function tabellePruefen(out, zz, zeile, vorn, text) {
+  function tabellePruefen(out, zz, zeile, vorn, text, naechste, mitC) {
     const jc = out.art === 'jc';
     const ID = jc ? { regel: 'bs-b-regel', kdu: 'bs-b-kdu', zahl: 'bs-b-zahl', heiz: 'bs-heiz', miete: 'bs-miete', eink: 'bs-b-eink', mehr: ['bs-b-ae', 'bs-b-schw', 'bs-b-ww'] }
       : { regel: 'ga-b-regel', kdu: 'ga-b-kdu', zahl: 'ga-b-zahl', heiz: 'ga-heiz', miete: 'ga-miete', eink: 'ga-b-eink', mehr: ['ga-b-g', 'ga-b-ww'] };
-    const hol = (muster, opt) => nachI(zz, muster, Object.assign({ vorn }, opt || {}));
+    const hol = (muster, opt) => { const r = nachI(zz, muster, Object.assign({ vorn, cent: mitC }, opt || {})); return r && r.w != null ? r : null; };
     const intern = {
       gm: hol([/Grundmiete|Kaltmiete|Nettokaltmiete/i]), nk: hol([/^Nebenkosten|kalte Nebenkosten|Betriebskosten/i]),
       ges: hol([/Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?Bedarfe/i], { ohne: [/Eltern/i] }),
       // Jobcenter: Einkommen samt Kindergeld (Zahlbetrag = Gesamtbedarf − gesamtes Einkommen)
       ein: jc ? hol([/zu berücksichtigende[sn]? Gesamteinkommen|Einkommen (?:gesamt|insgesamt)|anzurechnende[sn]? Einkommen/i]) : null
     };
-    const pos = {}, wert = {};
-    for (const k of ['regel', 'kdu', 'zahl', 'heiz']) if (out.felder[ID[k]] != null) { wert[k] = out.felder[ID[k]]; pos[k] = zeile[ID[k]]; }
-    if (!jc && out.felder[ID.eink] != null) { wert.ein = out.felder[ID.eink]; pos.ein = zeile[ID.eink]; }
-    for (const k of ['gm', 'nk', 'ges', 'ein']) if (intern[k]) { wert[k] = intern[k].w; pos[k] = intern[k].i; }
+    const pos = {}, wert = {}, unten = {};
+    for (const k of ['regel', 'kdu', 'zahl', 'heiz']) if (out.felder[ID[k]] != null) { wert[k] = out.felder[ID[k]]; pos[k] = zeile[ID[k]]; unten[k] = naechste[ID[k]]; }
+    if (!jc && out.felder[ID.eink] != null) { wert.ein = out.felder[ID.eink]; pos.ein = zeile[ID.eink]; unten.ein = naechste[ID.eink]; }
+    for (const k of ['gm', 'nk', 'ges', 'ein']) if (intern[k]) { wert[k] = intern[k].w; pos[k] = intern[k].i; unten[k] = intern[k].n; }
     const mehr = ID.mehr.reduce((a, id) => a + (out.felder[id] || 0), 0);
     const rbs = jc ? null : regelbedarfe();
     const gleich = (a, b, n) => Math.abs(cent(a) - cent(b)) <= n;
@@ -387,7 +400,7 @@ const BriefLesen = (function () {
         const p2 = pruef(v2);
         if (p2.length >= 2 && p2.length >= p.length && p2.every((x) => x[1])) {
           for (const k of Object.keys(wert)) delete wert[k];
-          Object.assign(wert, v2); p = p2;
+          Object.assign(wert, v2); p = p2; for (const k of Object.keys(unten)) unten[k] = false;
           for (const k of ['regel', 'kdu', 'zahl', 'heiz']) { if (v2[k] != null) out.felder[ID[k]] = v2[k]; else delete out.felder[ID[k]]; }
           if (!jc) { if (v2.ein != null) out.felder[ID.eink] = v2.ein; else delete out.felder[ID.eink]; }
           break;
@@ -396,7 +409,9 @@ const BriefLesen = (function () {
     }
     const gut = new Set(), schlecht = new Set();
     for (const [ks, ok] of p) ks.forEach((k) => (ok ? gut : schlecht).add(k));
-    const weg = [...schlecht].filter((k) => !gut.has(k));
+    // Betrag nicht in der Zeile des Stichworts, sondern darunter (Texterkennung trennt Bezeichnungen und Beträge in Spalten, Fototest
+    // 03.12.2026: „Kosten der Unterkunft und Heizung“ / „1.083,00“ = Gesamtbedarf): nur mit bestandener Prüfung übernehmen
+    const weg = [...new Set([...schlecht, ...Object.keys(wert).filter((k) => unten[k])])].filter((k) => !gut.has(k));
     for (const k of weg) {
       if (k === 'gm' || k === 'nk') { delete wert[k]; continue; }
       const id = k === 'ein' ? (jc ? null : ID.eink) : ID[k];
@@ -410,13 +425,30 @@ const BriefLesen = (function () {
     else if (wert.gm != null || schlecht.has('gm') || schlecht.has('nk')) out.unsicher.push(ID.miete);
   }
 
+  // Zwei Durchläufe der Texterkennung (src/app.js: Seitenaufteilung automatisch und „Spalten“, PSM 3 und 4) stehen getrennt durch DURCHLAUF
+  // hintereinander. Gelesen wird der ganze Text; ein Wert, den beide Durchläufe verschieden lesen, bleibt leer und gilt als unsicher
+  // (Fototest 03.12.2026: lieber leer als falsch). Das Trennzeichen (U+2063, unsichtbar) kommt in Briefen nicht vor.
+  const DURCHLAUF = '\n\u2063\u2063\u2063\n';
   function lies(text, art) {
+    const t = String(text || ''), teile = t.split(DURCHLAUF);
+    if (teile.length !== 2) return lies1(t, art);
+    const g = lies1(t, art), a = lies1(teile[0], art || g.art), b = lies1(teile[1], art || g.art);
+    for (const id of Object.keys(g.felder)) {
+      if (a.felder[id] != null && b.felder[id] != null && a.felder[id] !== b.felder[id]) { delete g.felder[id]; if (g.unsicher.indexOf(id) < 0) g.unsicher.push(id); }
+    }
+    if (a.datum && b.datum && a.datum !== b.datum) g.datum = null; else if (!g.datum) g.datum = a.datum || b.datum || null;
+    return g;
+  }
+  function lies1(text, art) {
     const z = zeilen(text);
     const e = art ? { art, titel: ARTEN[art] ? ARTEN[art].titel : '', sicher: 99 } : erkenne(text);
     const out = Object.assign({}, e, { datum: bescheidDatum(z), felder: {}, posten: [], unsicher: [], text: String(text || '') });
     const f = FELDER[out.art] || {}, zz = zusammen(z);
-    const vorn = richtung(zz), zeile = {};
-    for (const [id, [muster, opt]] of Object.entries(f)) { const r = nachI(zz, muster, Object.assign({ vorn }, opt)); if (r) { out.felder[id] = r.w; zeile[id] = r.i; } }
+    const vorn = richtung(zz), cent = mitCent(text), zeile = {}, naechste = {};
+    for (const [id, [muster, opt]] of Object.entries(f)) {
+      const r = nachI(zz, muster, Object.assign({ vorn, cent }, opt));
+      if (r && r.w == null) out.unsicher.push(id); else if (r) { out.felder[id] = r.w; zeile[id] = r.i; naechste[id] = r.n; }
+    }
     if (out.art === 'jc' && out.felder['bs-b-kg'] != null && out.felder['bs-b-eink'] != null) {
       // BA-Berechnungsbogen: „zu berücksichtigendes Gesamteinkommen“ enthält das Kindergeld (Zeile „Kindergeld“ unter „sonstiges Einkommen“);
       // die Prüfung führt Kindergeld getrennt, deshalb hier ohne Kindergeld
@@ -434,7 +466,7 @@ const BriefLesen = (function () {
       for (const id of Object.keys(out.felder)) if (/^bs-b-|^bs-heiz$/.test(id)) delete out.felder[id];
       const er = nach(zz, [/Erstattungsbetrag|zu erstattende[rn]? (?:Gesamt)?betrag|(?:insgesamt|Gesamtbetrag)[^\n]{0,20}zu erstatten|Erstattungsforderung/i]);
       if (er != null && er > 0) out.erstattung = er;
-    } else if (out.art === 'jc' || out.art === 'sa') tabellePruefen(out, zz, zeile, vorn, text);
+    } else if (out.art === 'jc' || out.art === 'sa') tabellePruefen(out, zz, zeile, vorn, text, naechste, cent);
     if (out.art === 'wg') {
       // „3 Haushaltsmitglieder“ oder „Haushaltsmitglieder: 3“ / Zahl allein in der nächsten Zeile (Prüfung Musterbriefe 03.12.2026); nur 1–2 Ziffern
       const m = String(text).match(/(?:^|[^\d.,])(\d{1,2})\s*(?:zu berücksichtigende )?Haushaltsmitglied/i) ||
@@ -759,6 +791,6 @@ const BriefLesen = (function () {
     return { absender: absenderAus(t) || 'an', art: 'anderes', sicher: !!(a.fristen.length || absenderAus(t)) };
   }
 
-  return { vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
+  return { DURCHLAUF, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
 })();
 if (typeof module !== 'undefined') module.exports = BriefLesen;
