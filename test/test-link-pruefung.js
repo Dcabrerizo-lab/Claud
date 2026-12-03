@@ -60,7 +60,16 @@ ok(b('https://a.de/x', { status: 500 }).befunde[0].typ === 'fehler', '500 Fehler
 ok(/HTTP 403/.test(b('https://a.de/x', { status: 403 }).nichtPruefbar), '403 nicht prüfbar');
 ok(/Cloudflare/.test(b('https://a.de/x', { status: 200, botSchutz: 'Bot-Schutz (Cloudflare-Abfrage)' }).nichtPruefbar), 'Bot-Schutz nicht prüfbar');
 ok(b('https://a.de/x', { fehler: 'ENOTFOUND: x' }).befunde[0].typ === 'tot', 'DNS weg = tot');
-ok(b('https://a.de/x', { fehler: 'Zeitlimit 20 s überschritten' }).befunde[0].typ === 'nicht-erreichbar', 'Zeitlimit');
+ok(/keine Verbindung/.test(b('https://a.de/x', { fehler: 'Zeitlimit 20 s überschritten' }).nichtPruefbar), 'Zeitlimit = nicht prüfbar, kein Befund');
+ok(/keine Verbindung/.test(b('https://a.de/x', { fehler: 'UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error' }).nichtPruefbar), 'Verbindungs-Zeitlimit nicht prüfbar');
+ok(b('https://a.de/x', { fehler: 'DEPTH_ZERO_SELF_SIGNED_CERT: self-signed certificate' }).befunde[0].typ === 'zertifikat', 'Zertifikatsfehler ist Befund');
+ok(b('https://a.de/x', { fehler: 'ECONNREFUSED: x' }).befunde[0].typ === 'nicht-erreichbar', 'Verbindung abgelehnt ist Befund');
+const gii = L.ladeAusnahmen();
+const giiF = b('https://www.gesetze-im-internet.de/sgb_2/__7.html', { fehler: 'Domain antwortet nicht (3 Links …)' }, { ausnahmen: gii });
+ok(/von GitHub nicht prüfbar/.test(giiF.nichtPruefbar) && /--nur-gii/.test(giiF.nichtPruefbar) && !giiF.befunde.length, 'gesetze-im-internet.de: von GitHub nicht prüfbar, nicht tot');
+ok(b('https://www.gesetze-im-internet.de/sgb_2/__7x.html', { status: 404 }, { ausnahmen: gii }).befunde[0].typ === 'tot', 'gesetze-im-internet.de: 404 (lokaler Lauf) bleibt tot');
+ok(b('http://www.hagnau.de', { status: 200, ziel: 'https://www.gemeinde-hagnau.de/willkommen' }).befunde[0].typ === 'umzug', 'Startseite auf neue Domain = Hinweis');
+ok(b('http://jobcenter-ge.de/tuebingen', { status: 200, ziel: 'https://www.arbeitsagentur.de/grundsicherung' }).befunde[0].typ === 'fremde-domain', 'tiefer Link auf andere Domain bleibt Befund');
 const aus = { nichtPruefbar: [{ domain: 'a.de', grund: 'blockt Bots' }], weiterleitungOk: [{ von: /^https:\/\/c\.de\//, nach: /^https:\/\/d\.de\//, grund: 'Umzug' }] };
 ok(/blockt Bots/.test(b('https://www.a.de/x', { fehler: 'Zeitlimit' }, { ausnahmen: aus }).nichtPruefbar), 'Ausnahme-Domain mit Grund');
 ok(b('https://www.a.de/x', { status: 200, ziel: 'https://b.de/y' }).befunde[0].typ === 'fremde-domain', 'andere Domain');
@@ -84,9 +93,16 @@ const r = L.bericht([Object.assign(lk('https://a.de/x'), { gruppe: 'app', fundst
   Object.assign(lk('https://b.de/|y'), { gruppe: 'doku', fundstellen: [], befunde: [], nichtPruefbar: 'HTTP 403' })], { datum: '1.1.2027' });
 ok(r.includes('| https://a.de/x | **tot**: HTTP 404 | `src/app.js:3` |'), 'Tabellenzeile');
 ok(r.includes('https://b.de/\\|y') && r.includes('Nicht prüfbar (1)'), 'nicht prüfbar mit maskiertem |');
+const viele = Array.from({ length: 5 }, (_, i) => Object.assign(lk('https://www.gesetze-im-internet.de/' + i), { gruppe: 'beleg', fundstellen: [{ datei: 'src/rules.js', ort: String(i), art: 'kommentar', bereich: 'app' }], befunde: [], nichtPruefbar: 'von GitHub nicht prüfbar' }));
+const um = Object.assign(lk('http://www.a.de'), { gruppe: 'app', fundstellen: [], befunde: [{ typ: 'umzug', text: 'Startseite umgezogen' }] });
+const r2 = L.bericht([...viele, um], { datum: '1.1.2027' });
+ok(r2.includes('www.gesetze-im-internet.de (5 Links') && !r2.includes('gesetze-im-internet.de/3 '), 'nicht prüfbar je Domain zusammengefasst');
+ok(r2.includes('Befunde: **0**, Hinweise: **1**') && r2.includes('<details>'), 'Umzug nur als Hinweis');
 
 // --- echte Sammlung im Repo: plausibel und ohne Fehler
 const echt = L.sammeln();
 ok(echt.links.length > 500, 'Repo: viele Links gesammelt (' + echt.links.length + ')');
+ok(!echt.links.some((l) => l.url === 'https://www.teilhabeberatung.de/beratung/' || l.url.includes('…')), 'Repo: Präfixe und Platzhalter nicht geprüft');
+ok(/HTTP 428/.test(b('https://a.de/x', { status: 428 }).nichtPruefbar), '428 nicht prüfbar');
 ok(echt.links.every((l) => /^https?:\/\/[^/\s]+\.[^/\s]+/.test(l.url) && !/[.,;]$/.test(l.url)), 'Repo: alle Links sauber');
 console.log('Link-Prüfung (offline): ' + n + ' Prüfungen bestanden.');

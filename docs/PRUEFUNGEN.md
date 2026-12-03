@@ -180,15 +180,19 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 | Befund | Bedeutung | Was tun |
 |---|---|---|
 | tot | 404/410, Weiterleitung auf Fehlerseite oder Domain gibt es nicht mehr | neue amtliche Seite suchen, ersetzen, `docs/PRUEFLISTE.md` angleichen |
+| kein PDF | PDF-Link liefert eine Webseite | Formular wurde verschoben |
 | andere Domain | Weiterleitung auf eine fremde Domain | Ziel ansehen; amtlich und passend → Link ersetzen, sonst entfernen |
 | Startseite | tiefer Link landet auf der Startseite | meist entferntes Formular: neues suchen |
 | Titel geändert | Formularseite hat einen anderen Titel als gespeichert | Seite ansehen; passt sie noch, Vergleichsdatei erneuern (unten) |
-| kein PDF | PDF-Link liefert eine Webseite | Formular wurde verschoben |
-| nicht erreichbar / Serverfehler | auch nach Wiederholung keine Antwort | nächste Woche abwarten; bleibt es, von Hand prüfen |
-| nicht prüfbar | Seite blockt automatische Abrufe (Bot-Schutz, 403) | von Hand im Browser prüfen; Dauerfälle mit Grund in `tools/link-pruefung-ausnahmen.json` |
+| Zertifikat | Zertifikat abgelaufen/falsch, der Browser zeigt eine Sicherheitswarnung | Stelle prüfen; ggf. andere amtliche Adresse |
+| Serverfehler / nicht erreichbar | 5xx oder Verbindung abgelehnt, auch beim zweiten Versuch | nächste Woche abwarten; bleibt es, von Hand prüfen |
+| umgezogen (Hinweis, aufgeklappt) | Startseite einer Stelle leitet auf eine neue Domain, Link funktioniert | bei Gelegenheit neue Adresse eintragen; löst allein kein Issue aus |
+| nicht prüfbar | keine Verbindung von GitHub aus (Zeitlimit/Abbruch; viele deutsche Behördenserver sperren Rechenzentren im Ausland), Bot-Schutz (401/403/428/429) oder unvollständige Zertifikatskette | kein Befund; Stichproben im Browser. Domains mit vielen Links stehen in einer Zeile, Einzelliste im Artefakt |
 
 **Ausnahmen** (`tools/link-pruefung-ausnahmen.json`, jede mit Grund): `ignorieren` (keine Links für Nutzer, z. B. XML-Namensraum), `nicht_pruefbar` (Domain wird trotzdem abgefragt; Fehler erscheinen unter „nicht prüfbar“, nie verschwiegen), `weiterleitung_ok` (bekannte, geprüfte Umzüge), `kein_formular` (Seite ändert ihren Titel ständig).
 
 **Titel-Vergleich erneuern:** aus dem Artefakt `link-pruefung-titel.json` nach `tools/link-pruefung-titel.json` kopieren und per PR einreichen (nur nach Sichtprüfung der geänderten Seiten).
+
+**gesetze-im-internet.de** antwortet Servern von GitHub nicht (Zeitüberschreitung in allen Läufen am 03.12.2026). Die Links stehen deshalb als „von GitHub nicht prüfbar“ unter „nicht prüfbar“, nicht als tot (Ausnahme mit `nur_netzfehler`: antwortet die Seite doch, zählen 404 usw. normal). Prüfen in einer Sitzung mit Zugang: `node tools/link-pruefung.js --nur-gii --md /tmp/gii.md` (ohne `--issue`; vom Cloud-Rechner der Claude-Sitzung war die Seite am 03.12.2026 ebenfalls nicht erreichbar, also auf einem Rechner in Deutschland). Allgemein: `--nur-domain <host>`.
 
 **Lokal:** `node tools/link-pruefung.js --sammeln` listet alle Links ohne Netz. Probelauf auf einem Arbeitszweig: `tools/link-pruefung-auftrag.txt` ändern und pushen (mit Zeile `issue: ja` auch Issue-Meldung).

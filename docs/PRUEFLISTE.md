@@ -804,3 +804,5 @@ Brief prüfen → Jobcenter, Sozialamt oder „Anderer Brief oder Formular“ (B
 | Pflege-Gegenrechnung: feste Grenzfälle der unabhängigen Referenz (§ 15 SGB XI mit Anlagen 1 und 2) stimmen mit der App überein | ✓ | `fest` |
 | Pflege-Gegenrechnung: Beträge je Pflegegrad (§§ 36, 37, 41, 42a, 45b, 40 SGB XI, Stand 2026) in App und Referenz gleich | ✓ | `Betrag` |
 | Pflege-Gegenrechnung: jeder Pflegegrad und jede Altersgruppe kommt in den Zufallsfällen vor | ✓ | `Abdeckung` |
+| Link-Prüfung (wöchentlich): gesetze-im-internet.de und Verbindungs-Zeitlimits gelten als „nicht prüfbar“, nicht als tot; Umzug einer Startseite nur Hinweis; Präfixe/Platzhalter werden nicht geprüft | ✓ | `gesetze-im-internet.de`, `Umzug` |
+| Beratungsstellen Bayern (`content/beratung-bayern.json`): drei Tippfehler in Webadressen der StMAS-Liste in `tools/build-beratung.js` berichtigt (Caritas Weilheim-Schongau, München Süd/Ost, Bamberg-Forchheim; im Browser geprüft 03.12.2026) | ✓ | |

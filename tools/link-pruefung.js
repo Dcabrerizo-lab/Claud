@@ -8,7 +8,8 @@
 //
 // Aufruf:
 //   node tools/link-pruefung.js --sammeln                 nur sammeln und auflisten (ohne Netz)
-//   node tools/link-pruefung.js [--json f] [--md f] [--issue] [--parallel 10] [--grenze N] [--nur app|beleg|doku]
+//   node tools/link-pruefung.js [--json f] [--md f] [--issue] [--parallel 10] [--grenze N] [--nur app|beleg|doku] [--nur-domain host]
+//     --nur-gii: nur gesetze-im-internet.de (von GitHub aus nicht erreichbar; lokal in einer Sitzung prüfen)
 //     --issue: Issue mit Label „pruefung-links“ anlegen/aktualisieren (GITHUB_TOKEN, GITHUB_REPOSITORY), ohne Befund schließen.
 //     --titel-neu f: aktuelle Titel der Formularseiten als neue Vergleichsdatei schreiben.
 'use strict';
@@ -45,7 +46,7 @@ function ladeAusnahmen(root) {
   const a = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {};
   return {
     ignorieren: (a.ignorieren || []).map((x) => ({ re: new RegExp(x.muster), grund: x.grund })),
-    nichtPruefbar: (a.nicht_pruefbar || []).map((x) => ({ domain: x.domain, grund: x.grund })),
+    nichtPruefbar: (a.nicht_pruefbar || []).map((x) => ({ domain: x.domain, grund: x.grund, nurNetz: !!x.nur_netzfehler })),
     weiterleitungOk: (a.weiterleitung_ok || []).map((x) => ({ von: new RegExp(x.von), nach: new RegExp(x.nach), grund: x.grund })),
     keinFormular: (a.kein_formular || []).map((x) => ({ re: new RegExp(x.muster), grund: x.grund })),
   };
@@ -53,7 +54,7 @@ function ladeAusnahmen(root) {
 
 // Links, die nur als Bausteine im Code stehen (Vorlage zum Zusammensetzen) oder keine Webseiten sind
 function istBaustein(u) {
-  if (/[=@]$/.test(u) || u.includes('${') || u.includes('%s')) return 'Vorlage (wird im Code ergänzt)';
+  if (/[=@]$/.test(u) || u.includes('${') || u.includes('%s') || u.includes('…')) return 'Vorlage (wird im Code ergänzt)';
   let p;
   try { p = new URL(u); } catch (e) { return 'kein gültiger Link'; }
   if (!p.hostname.includes('.')) return 'kein öffentlicher Host';
@@ -199,6 +200,8 @@ function istStartseite(vonUrl, nachUrl) {
   return vonTief && STARTSEITE.test(b.pathname) && b.search.length <= 1;
 }
 
+const KEINE_VERBINDUNG = /CONNECT_TIMEOUT|Zeitlimit|ETIMEDOUT|ECONNRESET|Domain antwortet nicht|SocketError|other side closed|UND_ERR_SOCKET/;
+const NP_VERBINDUNG = 'keine Verbindung von GitHub aus (Zeitlimit/Abbruch, auch beim zweiten Versuch; oft Sperre für Server außerhalb Deutschlands) – im Browser prüfen';
 const titelNorm = (t) => String(t || '').replace(/\s+/g, ' ').trim();
 const fingerabdruck = (t) => crypto.createHash('sha1').update(titelNorm(t).toLowerCase()).digest('hex').slice(0, 10);
 
@@ -211,16 +214,23 @@ function bewerten(link, erg, opt) {
   const ausnahme = aus.nichtPruefbar.find((x) => host === x.domain || host.endsWith('.' + x.domain));
   const np = (grund) => ({ befunde: [], nichtPruefbar: grund });
   if (erg.fehler) {
-    if (ausnahme) return np(ausnahme.grund + ' (heute: ' + erg.fehler + ')');
+    if (ausnahme) return np(ausnahme.grund);
     if (/ENOTFOUND|EAI_AGAIN.*dauerhaft/.test(erg.fehler)) befunde.push({ typ: 'tot', text: 'Domain nicht gefunden (' + erg.fehler + ')' });
+    // Zertifikatskette unvollständig: Browser ergänzen sie meist selbst (AIA), Node nicht → kein Befund
+    else if (/UNABLE_TO_VERIFY_LEAF_SIGNATURE|UNABLE_TO_GET_ISSUER_CERT/.test(erg.fehler)) return np('Zertifikatskette des Servers unvollständig (Browser ergänzen sie meist) – im Browser prüfen');
+    else if (/CERT|SSL|TLS/.test(erg.fehler)) befunde.push({ typ: 'zertifikat', text: 'Zertifikat/Verschlüsselung fehlerhaft, Browser warnt (' + erg.fehler.slice(0, 90) + ')' });
+    // Keine Verbindung (Zeitlimit, Abbruch): im ersten Lauf (03.12.2026) bei rund 40 deutschen Behördenservern, die im Browser
+    // gehen; viele sperren Rechenzentren außerhalb Deutschlands. Daher „nicht prüfbar“ (aufgelistet, nie verschwiegen), kein Befund.
+    else if (KEINE_VERBINDUNG.test(erg.fehler)) return np(NP_VERBINDUNG);
     else befunde.push({ typ: 'nicht-erreichbar', text: erg.fehler });
     return { befunde };
   }
   const s = erg.status;
   if (erg.botSchutz) return np((ausnahme ? ausnahme.grund + '; ' : '') + erg.botSchutz);
   if (s >= 400) {
-    if (ausnahme) return np(ausnahme.grund + ' (heute: HTTP ' + s + ')');
-    if (s === 401 || s === 403 || s === 429) return np('HTTP ' + s + ': Zugriff für automatische Abrufe verweigert (Bot-Schutz o. Ä.), von Hand prüfen');
+    if (ausnahme && !ausnahme.nurNetz) return np(ausnahme.grund + ' (heute: HTTP ' + s + ')');
+    // 428 (rhein-erft-kreis.de, 03.12.2026): Sperre für automatische Abrufe, im Browser erreichbar
+    if (s === 401 || s === 403 || s === 428 || s === 429) return np('HTTP ' + s + ': Zugriff für automatische Abrufe verweigert (Bot-Schutz o. Ä.), von Hand prüfen');
     befunde.push({ typ: s === 404 || s === 410 ? 'tot' : 'fehler', text: 'HTTP ' + s });
     return { befunde };
   }
@@ -231,6 +241,8 @@ function bewerten(link, erg, opt) {
     try { a = new URL(link.url).hostname; const z = new URL(ziel); b = z.hostname; pfadZiel = z.pathname; } catch (e) { /* ungültig */ }
     if (!ok) {
       if (FEHLERSEITE.test(pfadZiel)) befunde.push({ typ: 'tot', text: 'Weiterleitung auf Fehlerseite: ' + ziel });
+      // Startseite einer Gemeinde/Stelle auf neue Domain umgezogen: Link funktioniert, nur Hinweis (erster Lauf: rund 60 solche Fälle)
+      else if (basisDomain(a) !== basisDomain(b) && STARTSEITE.test(new URL(link.url).pathname) && new URL(link.url).search.length <= 1) befunde.push({ typ: 'umzug', text: 'Startseite umgezogen nach ' + ziel + ' (Link funktioniert)' });
       else if (basisDomain(a) !== basisDomain(b)) befunde.push({ typ: 'fremde-domain', text: 'Weiterleitung auf andere Domain: ' + ziel });
       else if (istStartseite(link.url, ziel)) befunde.push({ typ: 'startseite', text: 'Weiterleitung auf Startseite (Seite/Formular entfernt?): ' + ziel });
     }
@@ -374,7 +386,9 @@ async function allePruefen(links, parallel, fortschritt) {
 
 // ---------------------------------------------------------------- Bericht
 const GRUPPEN = { app: 'In der App (Text oder App-Daten)', beleg: 'Quellenangaben im Code (Kommentare)', doku: 'nur Doku (docs/)' };
-const TYPEN = { tot: 'tot', fehler: 'Serverfehler', 'nicht-erreichbar': 'nicht erreichbar', 'fremde-domain': 'andere Domain', startseite: 'Startseite', titel: 'Titel geändert', 'kein-pdf': 'kein PDF' };
+const TYPEN = { tot: 'tot', 'kein-pdf': 'kein PDF', startseite: 'Startseite', 'fremde-domain': 'andere Domain', titel: 'Titel geändert', zertifikat: 'Zertifikat', fehler: 'Serverfehler', 'nicht-erreichbar': 'nicht erreichbar', umzug: 'umgezogen' };
+const RANG = Object.keys(TYPEN);
+const istEcht = (b) => b.typ !== 'umzug'; // „umgezogen“ = nur Hinweis, löst kein Issue aus
 const zelle = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 function fundText(l, max) {
   const rang = (x) => (x.bereich === 'doku' ? 2 : x.art === 'kommentar' ? 1 : 0);
@@ -384,17 +398,19 @@ function fundText(l, max) {
 }
 
 function bericht(links, meta) {
-  const mitBefund = links.filter((l) => l.befunde && l.befunde.length);
+  const rang = (l) => Math.min(...l.befunde.filter(istEcht).map((b) => RANG.indexOf(b.typ)));
+  const mitBefund = links.filter((l) => l.befunde && l.befunde.some(istEcht)).sort((a, b) => rang(a) - rang(b) || a.url.localeCompare(b.url));
+  const hinweise = links.filter((l) => l.befunde && l.befunde.length && !l.befunde.some(istEcht));
   const np = links.filter((l) => l.nichtPruefbar);
   const z = [];
   z.push('<!-- solo-link-pruefung -->');
   z.push('## Link-Prüfung ' + meta.datum);
   z.push('');
   z.push('Geprüft: **' + links.length + '** Links (' + Object.keys(GRUPPEN).map((g) => GRUPPEN[g] + ': ' + links.filter((l) => l.gruppe === g).length).join(', ') + '). ' +
-    'Befunde: **' + mitBefund.length + '**, nicht prüfbar: **' + np.length + '**.' + (meta.lauf ? ' Lauf: ' + meta.lauf + ' (Artefakt `link-pruefung` mit allen Ergebnissen als JSON).' : ''));
+    'Befunde: **' + mitBefund.length + '**, Hinweise: **' + hinweise.length + '**, nicht prüfbar: **' + np.length + '**.' + (meta.lauf ? ' Lauf: ' + meta.lauf + ' (Artefakt `link-pruefung` mit allen Ergebnissen als JSON).' : ''));
   z.push('');
   z.push('So lesen: „tot“ = Seite fehlt (404/410, Fehlerseite, Domain weg). „andere Domain“/„Startseite“ = Weiterleitung, oft ein entferntes Formular. ' +
-    '„Titel geändert“ = Formularseite zeigt heute einen anderen Titel. „nicht erreichbar“/„Serverfehler“ = auch beim zweiten Versuch eine Minute später keine Antwort (kann vorübergehend sein). ' +
+    '„Titel geändert“ = Formularseite zeigt heute einen anderen Titel. „Zertifikat“ = Browser zeigt eine Sicherheitswarnung. „Serverfehler“/„nicht erreichbar“ = auch beim zweiten Versuch eine Minute später Fehler (kann vorübergehend sein). „Nicht prüfbar“ = keine Verbindung von GitHub aus oder Bot-Schutz, kein Befund. ' +
     'Ersetzen nur mit amtlicher Quelle; danach docs/PRUEFLISTE.md angleichen.');
   for (const g of Object.keys(GRUPPEN)) {
     const liste = mitBefund.filter((l) => l.gruppe === g);
@@ -402,11 +418,22 @@ function bericht(links, meta) {
     z.push('', '### Befunde – ' + GRUPPEN[g] + ' (' + liste.length + ')', '', '| Link | Befund | Fundstellen |', '|---|---|---|');
     for (const l of liste) z.push('| ' + zelle(l.url) + ' | ' + zelle(l.befunde.map((b) => '**' + TYPEN[b.typ] + '**: ' + b.text).join('; ')) + ' | ' + zelle(fundText(l, 3)) + ' |');
   }
-  if (np.length) {
-    z.push('', '### Nicht prüfbar (' + np.length + ') – von Hand im Browser ansehen', '', '| Link | Grund | Fundstellen |', '|---|---|---|');
-    for (const l of np) z.push('| ' + zelle(l.url) + ' | ' + zelle(l.nichtPruefbar) + ' | ' + zelle(fundText(l, 2)) + ' |');
+  if (hinweise.length) {
+    z.push('', '<details><summary>Hinweise: Startseite auf neue Domain umgezogen, Link funktioniert (' + hinweise.length + ')</summary>', '', '| Link | Hinweis | Fundstellen |', '|---|---|---|');
+    for (const l of hinweise) z.push('| ' + zelle(l.url) + ' | ' + zelle(l.befunde.map((b) => b.text).join('; ')) + ' | ' + zelle(fundText(l, 2)) + ' |');
+    z.push('', '</details>');
   }
-  if (!mitBefund.length && !np.length) z.push('', 'Keine Befunde.');
+  if (np.length) {
+    // Domains mit vielen Links in einer Zeile zusammenfassen (z. B. gesetze-im-internet.de mit über 100 Links)
+    const jeDomain = new Map();
+    for (const l of np) { let h = '?'; try { h = new URL(l.url).hostname; } catch (e) { /* bleibt ? */ } const k = h + '\n' + l.nichtPruefbar; if (!jeDomain.has(k)) jeDomain.set(k, []); jeDomain.get(k).push(l); }
+    z.push('', '### Nicht prüfbar (' + np.length + ') – von Hand im Browser ansehen', '', '| Link | Grund | Fundstellen |', '|---|---|---|');
+    for (const [k, liste] of jeDomain) {
+      if (liste.length >= 4) z.push('| ' + zelle(k.split('\n')[0]) + ' (' + liste.length + ' Links, Liste im Artefakt) | ' + zelle(liste[0].nichtPruefbar) + ' | ' + zelle(fundText({ fundstellen: liste.flatMap((l) => l.fundstellen) }, 2)) + ' |');
+      else for (const l of liste) z.push('| ' + zelle(l.url) + ' | ' + zelle(l.nichtPruefbar) + ' | ' + zelle(fundText(l, 2)) + ' |');
+    }
+  }
+  if (!mitBefund.length && !np.length && !hinweise.length) z.push('', 'Keine Befunde.');
   let s = z.join('\n');
   if (s.length > 60000) s = s.slice(0, 59000).replace(/\n[^\n]*$/, '') + '\n\n… gekürzt (GitHub-Grenze). Vollständig im Artefakt `link-pruefung`.';
   return s;
@@ -445,12 +472,15 @@ async function main(argv) {
     const a = argv[i];
     if (a === '--sammeln') opt.sammeln = true;
     else if (a === '--issue') opt.issue = true;
+    else if (a === '--nur-gii') opt.nurDomain = 'gesetze-im-internet.de';
+    else if (a === '--nur-domain') opt.nurDomain = argv[++i];
     else if (['--json', '--md', '--parallel', '--grenze', '--nur', '--titel-neu'].includes(a)) opt[a.slice(2).replace('-n', 'N')] = argv[++i];
     else { console.log('Unbekannt: ' + a); return 2; }
   }
   const ausnahmen = ladeAusnahmen();
   const { links, ignoriert } = sammeln(ROOT, { ausnahmen });
   let auswahl = opt.nur ? links.filter((l) => l.gruppe === opt.nur) : links;
+  if (opt.nurDomain) auswahl = auswahl.filter((l) => { try { const h = new URL(l.url).hostname; return h === opt.nurDomain || h.endsWith('.' + opt.nurDomain); } catch (e) { return false; } });
   if (opt.grenze) auswahl = auswahl.slice(0, Number(opt.grenze));
   const zaehl = (g) => links.filter((l) => l.gruppe === g).length;
   console.log('Gesammelt: ' + links.length + ' Links (App ' + zaehl('app') + ', Code-Belege ' + zaehl('beleg') + ', Doku ' + zaehl('doku') + '), ignoriert ' + ignoriert.length + ', Formularseiten ' + links.filter((l) => l.formular).length);
@@ -469,7 +499,7 @@ async function main(argv) {
   const datum = new Date().toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
   const lauf = process.env.GITHUB_RUN_ID ? process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID : '';
   const text = bericht(auswahl, { datum, lauf });
-  const befunde = auswahl.filter((l) => l.befunde.length).length;
+  const befunde = auswahl.filter((l) => l.befunde.some(istEcht)).length;
   console.log('\n' + text);
   if (opt.json) fs.writeFileSync(opt.json, JSON.stringify({ datum, dauerSekunden: Math.round((Date.now() - start) / 1000), links: auswahl, ignoriert }, null, 1));
   if (opt.md) fs.writeFileSync(opt.md, text + '\n');
