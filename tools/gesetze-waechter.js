@@ -1,0 +1,446 @@
+#!/usr/bin/env node
+// Gesetzes-Wächter: erkennt, ob sich eine Rechtsvorschrift geändert hat, auf die SoLo sich stützt.
+//
+//   node tools/gesetze-waechter.js --liste              zitierte Vorschriften sammeln -> docs/gesetze-liste.json (offline)
+//   node tools/gesetze-waechter.js --pruefen [--bericht <datei.md>]
+//        Normtexte abrufen und mit docs/gesetze-stand.json vergleichen. Schreibt einen Bericht (Markdown);
+//        die erste Zeile von <datei.md>.status ist „befund“ oder „ok“. Ändert docs/gesetze-stand.json NICHT.
+//   node tools/gesetze-waechter.js --stand [--nur "SGB II § 22,WoGG § 19"]
+//        Normtexte abrufen und als neuen Vergleichsstand in docs/gesetze-stand.json schreiben
+//        (nach dem Abarbeiten eines Befunds; mit --nur nur die genannten Normen erneuern).
+//
+// Quellen (amtlich):
+//   Bundesrecht: gesetze-im-internet.de (BMJV/juris). Je Gesetz EIN Abruf der amtlichen XML-Fassung
+//     (https://www.gesetze-im-internet.de/<kürzel>/xml.zip, darin alle Einzelnormen und der Vermerk
+//     „Stand: Zuletzt geändert durch …“). Das ist höflicher als hunderte Einzelseiten und enthält den
+//     Änderungsvermerk, den die Einzelnorm-Seite (…/__22.html) nicht zeigt. Die Einzelnorm-Seite wird
+//     im Bericht verlinkt. Fehlt eine Norm in der XML-Fassung, wird ersatzweise die Einzelnorm-Seite gelesen.
+//   Landesrecht Bayern: gesetze-bayern.de, je Norm die Seite /Content/Document/<Gesetz>-<Nr>
+//     (Normtext und „Text gilt ab: …“).
+//   Andere Länder (z. B. GHBG NRW, LPflGG Berlin) und EU-Recht (DSGVO) werden nicht geprüft.
+//
+// Höflich: nacheinander, Pause zwischen Abrufen, ehrliche Kennung (User-Agent), bis zu 3 Wiederholungen bei Netzfehlern.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const crypto = require('crypto');
+
+const WURZEL = path.join(__dirname, '..');
+const LISTE = path.join(WURZEL, 'docs/gesetze-liste.json');
+const STAND = path.join(WURZEL, 'docs/gesetze-stand.json');
+const QUELLEN = ['src', 'erweiterungen', 'docs/QUELLEN.md', 'docs/PRUEFLISTE.md', 'docs/rechtsmatrix', 'docs/WERTE-2027.md'];
+const ENDUNGEN = /\.(js|json|html|md|txt|csv)$/;
+const KENNUNG = 'SoLo-Gesetzes-Waechter/1.0 (SoLo Sozialleistungslotse; woechentliche Pruefung zitierter Normen; GitHub Actions)';
+const PAUSE_MS = Number(process.env.GW_PAUSE_MS || 1500);
+const GII = 'https://www.gesetze-im-internet.de';
+const BY = 'https://www.gesetze-bayern.de/Content/Document';
+
+// Gesetzesabkürzung -> Fundort. gii: Kürzel auf gesetze-im-internet.de; by: Dokument-Kennung auf gesetze-bayern.de.
+// Kürzel, soweit möglich, aus Links im Repo übernommen; die übrigen nach dem Muster der Seite. Ein falsches Kürzel
+// führt nicht zu Fehlalarmen, sondern erscheint im Bericht unter „nicht abrufbar“.
+const GESETZE = {
+  'SGB I': { gii: 'sgb_1' }, 'SGB II': { gii: 'sgb_2' }, 'SGB III': { gii: 'sgb_3' }, 'SGB IV': { gii: 'sgb_4' },
+  'SGB V': { gii: 'sgb_5' }, 'SGB VI': { gii: 'sgb_6' }, 'SGB VII': { gii: 'sgb_7' }, 'SGB VIII': { gii: 'sgb_8' },
+  'SGB IX': { gii: 'sgb_9_2018' }, 'SGB X': { gii: 'sgb_10' }, 'SGB XI': { gii: 'sgb_11' }, 'SGB XII': { gii: 'sgb_12' },
+  'SGB XIV': { gii: 'sgb_14' },
+  ZPO: { gii: 'zpo' }, WoGG: { gii: 'wogg' }, WoGV: { gii: 'wogv' }, EStG: { gii: 'estg' }, EStDV: { gii: 'estdv_1955' },
+  BKGG: { gii: 'bkgg_1996' }, BGB: { gii: 'bgb' }, EGBGB: { gii: 'bgbeg' }, UVG: { gii: 'uhvorschg' }, UhVorschG: { gii: 'uhvorschg', name: 'UVG' },
+  SGG: { gii: 'sgg' }, VwGO: { gii: 'vwgo' }, VwVfG: { gii: 'vwvfg' }, VwZG: { gii: 'vwzg_2005' }, 'BAföG': { gii: 'baf_g' },
+  EnWG: { gii: 'enwg_2005' }, BEEG: { gii: 'beeg' }, AO: { gii: 'ao_1977' }, AsylbLG: { gii: 'asylblg' }, RDG: { gii: 'rdg' },
+  WoFG: { gii: 'wofg' }, TKG: { gii: 'tkg_2021' }, BMG: { gii: 'bmg' }, StGB: { gii: 'stgb' }, StPO: { gii: 'stpo' },
+  EGStGB: { gii: 'stgbeg' }, OWiG: { gii: 'owig_1968' }, VVG: { gii: 'vvg_2008' }, StromGVV: { gii: 'stromgvv' },
+  GasGVV: { gii: 'gasgvv' }, FZV: { gii: 'fzv_2023' }, ZKG: { gii: 'zkg' }, 'Zahlungskontengesetz': { gii: 'zkg', name: 'ZKG' },
+  BetrKV: { gii: 'betrkv' }, HeizkostenV: { gii: 'heizkostenv' }, PflegeZG: { gii: 'pflegezg' }, FPfZG: { gii: 'fpfzg' },
+  MuSchG: { gii: 'muschg_2018' }, InsO: { gii: 'inso' }, 'FreizügG/EU': { gii: 'freiz_gg_eu_2004' }, 'FreizügG': { gii: 'freiz_gg_eu_2004', name: 'FreizügG/EU' },
+  AufenthG: { gii: 'aufenthg_2004' }, RBEG: { gii: 'rbeg_2021' }, KraftStG: { gii: 'kraftstg' }, BRAO: { gii: 'brao' },
+  DDG: { gii: 'ddg' }, UStG: { gii: 'ustg_1980' }, UrhG: { gii: 'urhg' }, GewO: { gii: 'gewo' }, GG: { gii: 'gg' },
+  MiLoG: { gii: 'milog' }, FamFG: { gii: 'famfg' }, HGB: { gii: 'hgb' },
+  // Bürgergeld-Verordnung, seit 2026 Grundsicherungsgeld-Verordnung (gleiche Seite algiiv_2008, Link im Repo)
+  'Bürgergeld-V': { gii: 'algiiv_2008', name: 'GrusiGV' }, 'Alg II-V': { gii: 'algiiv_2008', name: 'GrusiGV' },
+  GrusiGV: { gii: 'algiiv_2008' }, 'Grundsicherungsgeld-Verordnung': { gii: 'algiiv_2008', name: 'GrusiGV' },
+  // Landesrecht Bayern
+  BayBlindG: { by: 'BayBlindG' }, BayWoFG: { by: 'BayWoFG' }, BayWoBindG: { by: 'BayWoBindG' }, BayLPflGG: { by: 'BayLPflGG' },
+  BayKiBiG: { by: 'BayKiBiG' }, BayFamGG: { by: 'BayFamGG' }, BayVwVfG: { by: 'BayVwVfG' }, BayDVWoR: { by: 'BayDVWoR' },
+  RBeitrStV: { by: 'RBeitrStV' }, RBStV: { by: 'RBeitrStV', name: 'RBeitrStV' },
+  // Nur mit „Art.“ zitiert eindeutig bayerisch (andere Länder zählen in Paragrafen)
+  AGVwGO: { by: 'BayAGVwGO', nurArt: true }, AGSG: { by: 'BayAGSG', nurArt: true }
+};
+const ALIASE = Object.keys(GESETZE).sort((a, b) => b.length - a.length);
+const NACH_GII = {}; const NACH_BY = {};
+for (const k of ALIASE) {
+  const g = GESETZE[k]; const name = g.name || k;
+  if (g.gii && !NACH_GII[g.gii]) NACH_GII[g.gii] = name;
+  if (g.by && !NACH_BY[g.by]) NACH_BY[g.by] = name;
+}
+// Zusätze nach einer Abkürzung, die auf ein anderes Land zeigen (dann nicht prüfen)
+const ANDERES_LAND = /^\s*(NRW|NW|Berlin|BW|RP|Bln|Hessen|Sachsen|Thür|Bbg|MV|SH|Nds|Saarland|Hamburg|Bremen)\b/;
+
+function zeileVorbereiten(z) {
+  return z.replace(/&nbsp;|\\u00a0|\\u202f|\\u2009|[   ]/g, ' ').replace(/&sect;|&#167;|\\u00a7/g, '§');
+}
+
+function urlFuer(g, norm) {
+  const nr = norm.replace(/^(§|Art\.|Anlage)\s*/, '');
+  if (g.gii) return /^Anlage/.test(norm) ? `${GII}/${g.gii}/anlage_${nr}.html` : /^Art/.test(norm) ? `${GII}/${g.gii}/art_${nr}.html` : `${GII}/${g.gii}/__${nr}.html`;
+  return `${BY}/${g.by}-${nr}`;
+}
+
+// Findet zitierte Vorschriften in einer Zeile. Liefert [{gesetz, norm, quelle:{gii|by}}].
+function sammeln(zeile) {
+  const z = zeileVorbereiten(zeile);
+  const treffer = [];
+  const re = /(§§?|Art\.|Anlage)\s*(\d+[a-z]?)\b/g;
+  let m;
+  while ((m = re.exec(z))) {
+    const art = m[1] === 'Art.' ? 'Art.' : m[1] === 'Anlage' ? 'Anlage' : '§';
+    const nummern = [m[2]];
+    let pos = re.lastIndex; let nachQual = false;
+    // Weiterlesen: Absätze/Sätze/Nummern (gehören zur Norm) und weitere Paragrafen in Aufzählungen
+    for (let schritte = 0; schritte < 30; schritte++) {
+      const rest = z.slice(pos);
+      let t;
+      if ((t = /^\s*(?:Abs\.|Absatz|Absätze|Sätze|Satz|S\.|Nrn?\.|Nummer|Buchst\.|Buchstabe|Halbsatz|Hs\.|Alt\.|Var\.|Unterabs\.)\s*\d*[a-z]?\b\)?/.exec(rest))) { nachQual = true; }
+      else if ((t = /^\s*(?:,|und|oder|bis|sowie|u\.|\/)\s*(?:(§§?|Art\.)\s*)?(\d+[a-z]?)\b(?!\s*(?:€|Euro|%|Prozent|Monat|Jahr|Tag|Woche))/.exec(rest))) {
+        if (t[1]) { nummern.push(t[2]); nachQual = false; }
+        else if (!nachQual) nummern.push(t[2]);
+      } else if ((t = /^\s*[a-z]\)/.exec(rest)) && nachQual) { /* Buchstabe a) */ }
+      else break;
+      pos += t[0].length;
+    }
+    const rest = z.slice(pos).replace(/^\s*(?:(?:zum|zur|zu|des|der|im)\s+)?/, '');
+    const vorspann = z.length - pos - rest.length;
+    const alias = ALIASE.find(a => rest.startsWith(a) && !/^[A-Za-zÄÖÜäöüß-]/.test(rest.slice(a.length)));
+    if (!alias) continue;
+    const g = GESETZE[alias];
+    if (g.nurArt && art !== 'Art.') continue;
+    if (ANDERES_LAND.test(rest.slice(alias.length))) continue;
+    re.lastIndex = pos + vorspann + alias.length;
+    const name = g.name || alias;
+    for (const nr of nummern) {
+      const norm = art === 'Anlage' ? `Anlage ${nr}` : `${art} ${nr}`;
+      treffer.push({ gesetz: name, norm, url: urlFuer(g, norm) });
+    }
+  }
+  // Ausdrückliche Links auf amtliche Normseiten
+  const gl = /gesetze-im-internet\.de\/([a-z0-9_]+)\/(?:__(\d+[a-z]?)|anlage_(\d+))\.html/g;
+  while ((m = gl.exec(z))) {
+    const norm = m[2] ? `§ ${m[2]}` : `Anlage ${m[3]}`;
+    treffer.push({ gesetz: NACH_GII[m[1]] || m[1], norm, url: urlFuer({ gii: m[1] }, norm), ausLink: true });
+  }
+  const bl = /gesetze-bayern\.de\/Content\/Document\/([A-Za-z][A-Za-z_]+)-(\d+[a-z]?)\b/g;
+  while ((m = bl.exec(z))) {
+    if (/^Y$/.test(m[1])) continue; // Y-300-…: Gerichtsentscheidungen, keine Norm
+    const norm = `Art. ${m[2]}`;
+    treffer.push({ gesetz: NACH_BY[m[1]] || m[1], norm, url: `${BY}/${m[1]}-${m[2]}`, ausLink: true });
+  }
+  return treffer;
+}
+
+function dateienSammeln() {
+  const aus = [];
+  const geh = p => {
+    const st = fs.statSync(p);
+    if (st.isDirectory()) { for (const f of fs.readdirSync(p).sort()) geh(path.join(p, f)); } else if (ENDUNGEN.test(p)) aus.push(p);
+  };
+  for (const q of QUELLEN) { const p = path.join(WURZEL, q); if (fs.existsSync(p)) geh(p); }
+  return aus;
+}
+
+function listeErzeugen() {
+  // Je amtlicher Seite (URL) ein Eintrag; „§ 4 RBeitrStV“ im Text und der Link …/RBeitrStV-4 sind dieselbe Norm.
+  // Bezeichnung: wie im Text zitiert (häufigste Form), sonst aus dem Link.
+  const nachUrl = {};
+  for (const datei of dateienSammeln()) {
+    const rel = path.relative(WURZEL, datei).split(path.sep).join('/');
+    const zeilen = fs.readFileSync(datei, 'utf8').split('\n');
+    zeilen.forEach((zeile, i) => {
+      for (const t of sammeln(zeile)) {
+        const n = nachUrl[t.url] || (nachUrl[t.url] = { gesetz: t.gesetz, url: t.url, namen: {}, fundstellen: {} });
+        const name = `${t.gesetz}\u0000${t.norm}`;
+        n.namen[name] = (n.namen[name] || 0) + (t.ausLink ? 0.001 : 1);
+        const f = n.fundstellen[rel] || (n.fundstellen[rel] = []);
+        if (!f.includes(i + 1)) f.push(i + 1);
+      }
+    });
+  }
+  const normen = {};
+  for (const n of Object.values(nachUrl)) {
+    const [gesetz, norm] = Object.entries(n.namen).sort((a, b) => b[1] - a[1])[0][0].split('\u0000');
+    normen[`${gesetz} ${norm}`] = { gesetz, norm, url: n.url, fundstellen: n.fundstellen };
+  }
+  const sortiert = {};
+  for (const k of Object.keys(normen).sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))) sortiert[k] = normen[k];
+  return sortiert;
+}
+
+// ---------- Normtexte ----------
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', sect: '§', ndash: '–', mdash: '—', bdquo: '„', ldquo: '“', rdquo: '”', auml: 'ä', ouml: 'ö', uuml: 'ü', Auml: 'Ä', Ouml: 'Ö', Uuml: 'Ü', szlig: 'ß', euro: '€', shy: '' };
+function entitaeten(s) {
+  return s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&([a-z]+);/gi, (a, n) => (n in ENT ? ENT[n] : a));
+}
+// Text normalisieren: Tags entfernen (Absätze als Zeilenumbruch), Entitäten auflösen, Leerraum vereinheitlichen
+function normalisieren(html) {
+  const t = entitaeten(html
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<\/?(p|div|dt|dd|dl|li|br|tr|h\d|P|DL|DT|DD|LA|BR|Title|row|entry)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' '))
+    .replace(/[   ­\t\r]/g, ' ');
+  return t.split('\n').map(z => z.replace(/ +/g, ' ').trim()).filter(Boolean).join('\n');
+}
+const hash = s => crypto.createHash('sha256').update(s).digest('hex').slice(0, 16);
+
+// Minimaler ZIP-Leser (zentrales Verzeichnis, Verfahren 0 und 8)
+function zipLesen(buf) {
+  let e = buf.length - 22;
+  while (e >= 0 && buf.readUInt32LE(e) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('kein ZIP');
+  const anzahl = buf.readUInt16LE(e + 10); let p = buf.readUInt32LE(e + 16);
+  const dateien = {};
+  for (let i = 0; i < anzahl; i++) {
+    if (buf.readUInt32LE(p) !== 0x02014b50) throw new Error('ZIP beschädigt');
+    const verfahren = buf.readUInt16LE(p + 10), groesse = buf.readUInt32LE(p + 20);
+    const nl = buf.readUInt16LE(p + 28), xl = buf.readUInt16LE(p + 30), kl = buf.readUInt16LE(p + 32), lokal = buf.readUInt32LE(p + 42);
+    const name = buf.toString('utf8', p + 46, p + 46 + nl);
+    const start = lokal + 30 + buf.readUInt16LE(lokal + 26) + buf.readUInt16LE(lokal + 28);
+    const roh = buf.subarray(start, start + groesse);
+    dateien[name] = verfahren === 8 ? zlib.inflateRawSync(roh) : verfahren === 0 ? roh : null;
+    p += 46 + nl + xl + kl;
+  }
+  return dateien;
+}
+
+// Normbezeichnung vereinheitlichen: „§ 22“, „§ 6a“, „Anlage 1“, „Art. 12“
+function normSchluessel(s) {
+  const t = entitaeten(s).replace(/[ \s]+/g, ' ').trim();
+  let m;
+  if ((m = /^§+\s*(\d+[a-z]?)\b/.exec(t))) return `§ ${m[1]}`;
+  if ((m = /^Art\.?\s*(\d+[a-z]?)\b/.exec(t))) return `Art. ${m[1]}`;
+  if ((m = /^Anlage\s*(\d+)\b/i.exec(t))) return `Anlage ${m[1]}`;
+  return null;
+}
+
+// Amtliche XML-Fassung (gii-norm.dtd): je <norm> Metadaten (enbez, titel, standangabe) und Textdaten
+function xmlAuswerten(xml) {
+  const stand = []; const normen = {};
+  for (const nm of xml.match(/<norm\b[\s\S]*?<\/norm>/g) || []) {
+    for (const s of nm.match(/<standangabe\b[\s\S]*?<\/standangabe>/g) || []) {
+      const typ = (/<standtyp>([\s\S]*?)<\/standtyp>/.exec(s) || [])[1];
+      const k = (/<standkommentar>([\s\S]*?)<\/standkommentar>/.exec(s) || [])[1];
+      if (k) stand.push(`${normalisieren(typ || '')}: ${normalisieren(k).replace(/\n/g, ' ')}`);
+    }
+    const enbez = (/<enbez>([\s\S]*?)<\/enbez>/.exec(nm) || [])[1];
+    const schl = enbez && normSchluessel(enbez);
+    if (!schl || normen[schl]) continue;
+    const titel = (/<titel\b[^>]*>([\s\S]*?)<\/titel>/.exec(nm) || [])[1] || '';
+    const text = (/<textdaten>\s*<text\b[^>]*>([\s\S]*?)<\/text>/.exec(nm) || [])[1] || '';
+    normen[schl] = normalisieren(`${titel}\n${text}`);
+  }
+  return { stand, normen };
+}
+
+// Einzelnorm-Seite gesetze-im-internet.de (Ersatz, falls die Norm in der XML-Fassung fehlt)
+function giiSeiteAuswerten(html) {
+  const kopf = (/<div class="jnheader">([\s\S]*?)<\/div>/.exec(html) || [])[1] || '';
+  const titel = normalisieren(kopf.replace(/<span class="jnenbez">[\s\S]*?<\/span>/, ''));
+  const i = html.indexOf('<div class="jnhtml">');
+  if (i < 0) return null;
+  const ende = html.indexOf('<div class="jnfussnote', i);
+  const stop = [ende, html.indexOf('<div id="footer"', i), html.indexOf('</body>', i)].filter(x => x > 0);
+  return normalisieren(`${titel}\n${html.slice(i, Math.min(...stop))}`);
+}
+
+// Normseite gesetze-bayern.de: Text ab <div class="cont"> bis </main>, Vermerk „Text gilt ab“ und „Fassung“
+function bySeiteAuswerten(html) {
+  const i = html.indexOf('<div class="cont">');
+  if (i < 0) return null;
+  const j = html.indexOf('</main>', i);
+  const text = normalisieren(html.slice(i, j > 0 ? j : undefined));
+  const meta = (/<div id="doc-metadata"[\s\S]*?<div id="doc-toolbar"/.exec(html) || [''])[0];
+  const vermerk = normalisieren(meta).split('\n').filter(z => /gilt ab|Fassung|gültig/i.test(z)).join('; ');
+  const paranr = (/<div class="absatz paranr">([\s\S]*?)<\/div>/.exec(html) || [])[1];
+  return { text, vermerk, paranr: paranr ? normSchluessel(normalisieren(paranr)) : null };
+}
+
+// ---------- Abruf ----------
+const warte = ms => new Promise(r => setTimeout(r, ms));
+let letzterAbruf = 0;
+async function abrufen(url, binaer) {
+  for (let versuch = 1; ; versuch++) {
+    const seit = Date.now() - letzterAbruf; if (seit < PAUSE_MS) await warte(PAUSE_MS - seit);
+    letzterAbruf = Date.now();
+    try {
+      const r = await fetch(url, { headers: { 'User-Agent': KENNUNG, Accept: binaer ? 'application/zip' : 'text/html' }, redirect: 'follow', signal: AbortSignal.timeout(60000) });
+      if (r.status === 404 || r.status === 410) return { status: r.status };
+      if (r.status === 429 || r.status >= 500) throw new Error(`HTTP ${r.status}`);
+      if (!r.ok) return { status: r.status };
+      const daten = binaer ? Buffer.from(await r.arrayBuffer()) : await r.text();
+      return { status: r.status, daten };
+    } catch (e) {
+      if (versuch >= 4) return { status: 0, fehler: String(e.message || e) };
+      await warte(5000 * 3 ** (versuch - 1));
+    }
+  }
+}
+
+// Ruft alle Normen der Liste ab. Ergebnis je Schlüssel: {text, hash, vermerk, gefunden, fehler}
+async function allesAbrufen(liste, nur) {
+  const ergebnis = {}; const gesetzStand = {};
+  const schluessel = Object.keys(liste).filter(k => !nur || nur.includes(k));
+  const nachGesetz = {};
+  for (const k of schluessel) {
+    const n = liste[k]; const m = /gesetze-im-internet\.de\/([a-z0-9_]+)\//.exec(n.url);
+    const gruppe = m ? `gii:${m[1]}` : `by:${k}`;
+    (nachGesetz[gruppe] = nachGesetz[gruppe] || []).push(k);
+  }
+  const heute = new Date().toISOString().slice(0, 10);
+  for (const [gruppe, keys] of Object.entries(nachGesetz)) {
+    if (gruppe.startsWith('gii:')) {
+      const kuerzel = gruppe.slice(4);
+      const r = await abrufen(`${GII}/${kuerzel}/xml.zip`, true);
+      let xml = null;
+      if (r.daten) {
+        try { const d = zipLesen(r.daten); const name = Object.keys(d).find(f => /\.xml$/i.test(f)); xml = name && xmlAuswerten(d[name].toString('utf8')); } catch (e) { r.fehler = `XML: ${e.message}`; }
+      }
+      if (xml) gesetzStand[kuerzel] = { vermerk: xml.stand.join(' | '), abgerufen: heute };
+      process.stdout.write(`${kuerzel}: ${xml ? Object.keys(xml.normen).length + ' Normen' : 'XML fehlt (' + (r.fehler || 'HTTP ' + r.status) + ')'}\n`);
+      for (const k of keys) {
+        const n = liste[k];
+        let text = xml && xml.normen[n.norm];
+        if (!text) { // Ersatz: Einzelnorm-Seite
+          const s = await abrufen(n.url, false);
+          if (s.daten) text = giiSeiteAuswerten(s.daten);
+          else if (s.status === 404 || s.status === 410) { ergebnis[k] = { gefunden: false, fehler: `Norm nicht gefunden (HTTP ${s.status})`, abgerufen: heute }; continue; }
+          else if (!xml) { ergebnis[k] = { fehler: s.fehler || `HTTP ${s.status}`, abgerufen: heute }; continue; }
+        }
+        if (!text) { ergebnis[k] = { gefunden: false, fehler: 'Norm in der amtlichen Fassung nicht gefunden', abgerufen: heute }; continue; }
+        ergebnis[k] = { gefunden: true, hash: hash(text), vermerk: xml ? xml.stand.join(' | ') : '', abgerufen: heute, text };
+      }
+    } else {
+      const k = keys[0]; const n = liste[k];
+      const s = await abrufen(n.url, false);
+      if (!s.daten) { ergebnis[k] = s.status === 404 || s.status === 410 ? { gefunden: false, fehler: `Norm nicht gefunden (HTTP ${s.status})`, abgerufen: heute } : { fehler: s.fehler || `HTTP ${s.status}`, abgerufen: heute }; continue; }
+      const b = bySeiteAuswerten(s.daten);
+      if (!b || !b.text) { ergebnis[k] = { gefunden: false, fehler: 'Normtext auf der Seite nicht gefunden', abgerufen: heute }; continue; }
+      const nr = n.norm.replace(/^\S+\s/, '');
+      const hinweis = b.paranr && b.paranr.replace(/^\S+\s/, '') !== nr ? `Seite zeigt ${b.paranr}` : undefined;
+      ergebnis[k] = { gefunden: true, hash: hash(b.text), vermerk: b.vermerk, abgerufen: heute, text: b.text, hinweis };
+    }
+  }
+  return { ergebnis, gesetzStand };
+}
+
+// ---------- Vergleich und Bericht ----------
+// Zeilenweiser Unterschied (LCS); liefert Zeilen mit „-“ (alt) und „+“ (neu) samt einer Zeile Umfeld
+function unterschied(alt, neu, max = 40) {
+  const a = alt.split('\n'), b = neu.split('\n');
+  const n = a.length, m = b.length;
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const ops = []; let i = 0, j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && a[i] === b[j]) { ops.push([' ', a[i]]); i++; j++; }
+    else if (i < n && (j >= m || L[i + 1][j] >= L[i][j + 1])) { ops.push(['-', a[i]]); i++; }
+    else { ops.push(['+', b[j]]); j++; }
+  }
+  const zeigen = new Set();
+  ops.forEach((o, k) => { if (o[0] !== ' ') for (let d = -1; d <= 1; d++) zeigen.add(k + d); });
+  const aus = []; let luecke = false;
+  ops.forEach((o, k) => {
+    if (!zeigen.has(k)) { if (!luecke && aus.length) aus.push('…'); luecke = true; return; }
+    luecke = false; const z = o[1].length > 400 ? o[1].slice(0, 400) + ' …' : o[1];
+    aus.push(`${o[0]} ${z}`);
+  });
+  return aus.length > max ? aus.slice(0, max).concat(`… (${aus.length - max} weitere Zeilen)`) : aus;
+}
+
+function fundstellenText(f, maxDateien = 15) {
+  const d = Object.keys(f);
+  const zeilen = d.slice(0, maxDateien).map(x => `\`${x}\` (Zeile ${f[x].slice(0, 6).join(', ')}${f[x].length > 6 ? ' …' : ''})`);
+  if (d.length > maxDateien) zeilen.push(`und ${d.length - maxDateien} weitere Dateien`);
+  return zeilen.join(', ');
+}
+
+function vergleichen(liste, stand, abruf) {
+  const befunde = [], neu = [], fehler = [];
+  const alteNormen = (stand && stand.normen) || {};
+  for (const [k, e] of Object.entries(abruf.ergebnis)) {
+    const alt = alteNormen[k];
+    if (e.fehler && e.gefunden !== false) { fehler.push({ k, text: e.fehler }); continue; }
+    if (!alt || !alt.hash) { if (e.gefunden) neu.push(k); else fehler.push({ k, text: e.fehler }); continue; }
+    if (e.gefunden === false) { befunde.push({ k, art: 'weg', e, alt }); continue; }
+    if (e.hash !== alt.hash) befunde.push({ k, art: 'geaendert', e, alt });
+  }
+  return { befunde, neu, fehler };
+}
+
+function berichtSchreiben(liste, stand, abruf, v) {
+  const z = [];
+  const heute = new Date().toISOString().slice(0, 10);
+  z.push(`Automatische Prüfung vom ${heute}: Normtexte von gesetze-im-internet.de und gesetze-bayern.de verglichen mit \`docs/gesetze-stand.json\` (Stand ${stand ? stand.erzeugt : '–'}).`, '');
+  if (v.befunde.length) {
+    z.push(`## ${v.befunde.length} geänderte Vorschrift${v.befunde.length === 1 ? '' : 'en'}`, '');
+    z.push('Bitte je Norm prüfen, ob SoLo (Regeln, Texte, Briefe, Quellen) angepasst werden muss. Danach den Vergleichsstand erneuern:', '`node tools/gesetze-waechter.js --stand --nur "<Norm>"` (oder Workflow „Gesetzes-Wächter“ mit Modus `stand` starten und das Artefakt übernehmen).', '');
+    for (const b of v.befunde) {
+      const n = liste[b.k] || {};
+      z.push(`### ${b.k}${b.art === 'weg' ? ' – nicht mehr gefunden (aufgehoben oder umnummeriert?)' : ''}`, '');
+      z.push(`- Amtliche Seite: ${n.url || b.alt.url}`);
+      z.push(`- Änderungsvermerk alt: ${b.alt.vermerk || '–'} (abgerufen ${b.alt.abgerufen || '–'})`);
+      z.push(`- Änderungsvermerk neu: ${b.e.vermerk || '–'} (abgerufen ${b.e.abgerufen})`);
+      if (b.e.fehler) z.push(`- Meldung: ${b.e.fehler}`);
+      z.push(`- Fundstellen im Repo: ${n.fundstellen ? fundstellenText(n.fundstellen) : 'nicht mehr zitiert'}`, '');
+      if (b.art === 'geaendert' && b.alt.text) z.push('<details><summary>Unterschied (− alt, + neu)</summary>', '', '```diff', ...unterschied(b.alt.text, b.e.text), '```', '</details>', '');
+    }
+  } else z.push('Keine Änderung an den geprüften Vorschriften.', '');
+  const geprueft = Object.values(abruf.ergebnis).filter(e => e.gefunden).length;
+  z.push('## Übersicht', '', `| | Anzahl |`, `|---|---|`, `| zitierte Normen (geprüft/gesamt) | ${geprueft}/${Object.keys(liste).length} |`, `| geändert oder weggefallen | ${v.befunde.length} |`, `| neu zitiert, noch ohne Vergleichsstand | ${v.neu.length} |`, `| nicht abrufbar | ${v.fehler.length} |`, '');
+  if (v.neu.length) z.push(`Neu zitiert (nächster Lauf mit \`--stand\` nimmt sie auf): ${v.neu.join(', ')}`, '');
+  if (v.fehler.length) z.push('Nicht abrufbar (Kürzel prüfen oder Netzfehler; kein Befund):', '', ...v.fehler.map(f => `- ${f.k}: ${f.text}`), '');
+  return z.join('\n');
+}
+
+function standSchreiben(liste, abruf, alt, nur) {
+  const normen = nur && alt ? { ...alt.normen } : {};
+  for (const [k, e] of Object.entries(abruf.ergebnis)) {
+    if (!e.gefunden) { if (!nur && alt && alt.normen[k]) normen[k] = alt.normen[k]; continue; }
+    normen[k] = { url: liste[k].url, hash: e.hash, vermerk: e.vermerk, abgerufen: e.abgerufen, text: e.text };
+  }
+  const sortiert = {};
+  for (const k of Object.keys(normen).sort((a, b) => a.localeCompare(b, 'de', { numeric: true }))) sortiert[k] = normen[k];
+  const gesetze = { ...((alt && alt.gesetze) || {}), ...abruf.gesetzStand };
+  return { erzeugt: new Date().toISOString().slice(0, 10), hinweis: 'Vergleichsstand des Gesetzes-Wächters (tools/gesetze-waechter.js). Nur mit --stand erneuern, nachdem SoLo geprüft wurde.', gesetze, normen: sortiert };
+}
+
+function arg(name) { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; }
+
+async function main() {
+  const liste = listeErzeugen();
+  fs.writeFileSync(LISTE, JSON.stringify({ hinweis: 'Erzeugt von tools/gesetze-waechter.js --liste. Zitierte Vorschriften mit Fundstellen (Datei: Zeilen).', normen: liste }, null, 1) + '\n');
+  console.log(`${Object.keys(liste).length} zitierte Normen -> docs/gesetze-liste.json`);
+  if (process.argv.includes('--liste')) return;
+  const stand = fs.existsSync(STAND) ? JSON.parse(fs.readFileSync(STAND, 'utf8')) : null;
+  const nur = arg('--nur') ? arg('--nur').split(',').map(s => s.trim()) : null;
+  const abruf = await allesAbrufen(liste, nur);
+  if (process.argv.includes('--stand')) {
+    const neu = standSchreiben(liste, abruf, stand, nur);
+    fs.writeFileSync(STAND, JSON.stringify(neu, null, 1) + '\n');
+    const ok = Object.values(abruf.ergebnis).filter(e => e.gefunden).length;
+    console.log(`Vergleichsstand geschrieben: ${ok} Normen mit Text, ${Object.keys(abruf.ergebnis).length - ok} ohne.`);
+    for (const [k, e] of Object.entries(abruf.ergebnis)) if (!e.gefunden || e.hinweis) console.log(`  ${k}: ${e.fehler || e.hinweis}`);
+    return;
+  }
+  if (process.argv.includes('--pruefen')) {
+    const v = vergleichen(liste, stand, abruf);
+    const bericht = berichtSchreiben(liste, stand, abruf, v);
+    const ziel = arg('--bericht') || path.join(require('os').tmpdir(), 'gesetze-bericht.md');
+    fs.writeFileSync(ziel, bericht + '\n');
+    fs.writeFileSync(ziel + '.status', v.befunde.length ? 'befund\n' : 'ok\n');
+    console.log(bericht);
+    if (!Object.values(abruf.ergebnis).some(e => e.gefunden)) { console.error('Keine einzige Norm abrufbar – Netz oder Seiten gestört.'); process.exit(2); }
+  }
+}
+
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
+module.exports = { sammeln, normalisieren, zipLesen, xmlAuswerten, giiSeiteAuswerten, bySeiteAuswerten, unterschied, vergleichen, normSchluessel, hash };
