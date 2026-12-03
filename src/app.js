@@ -809,6 +809,7 @@
     hilfeFaq(); // häufige Fragen in der Hilfe (Platzhalter aus den Texten der App)
     einfacheSpracheAnzeigen();
     if (window.PruefpaketEinfach) window.PruefpaketEinfach.setze(lang === 'de' && einfachSprache, $('v-briefe')); // „Brief prüfen“ in Einfacher Sprache (src/lang/einfach/brief/brief.json)
+    if (window.PruefpaketSprache) window.PruefpaketSprache.setze(lang, $('v-briefe')); // „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js, src/lang/erweiterungen)
     if (window.Haushalt && Haushalt.sprache) sicht('haushalt', function () { Haushalt.sprache(); }); // Haushaltsplan (src/haushalt.js) in der neuen Sprache zeichnen
     if (window.FristenOrdner) sicht('ordner', function () { FristenOrdner.sprache(); }); // Fristen in „Mein Ordner“ (src/fristen.js)
     if (window.Antraege) sicht('ordner', function () { Antraege.sprache(); }); // „Meine Anträge“ (src/antraege.js)
