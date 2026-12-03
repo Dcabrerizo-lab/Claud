@@ -34,6 +34,17 @@ module.exports = [
     rules: regeln,
   },
   {
+    // Installierbare Web-App (scripts/build-pwa.js): Seite (Browser) und Service Worker
+    files: ['src/pwa/registrierung.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.browser } },
+    rules: regeln,
+  },
+  {
+    files: ['src/pwa/sw.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.serviceworker } },
+    rules: regeln,
+  },
+  {
     // lizenz.js nutzt in Node Buffer (mit typeof-Prüfung, im Browser btoa/atob)
     files: ['erweiterungen/lizenz.js'],
     languageOptions: { globals: { Buffer: 'readonly' } },

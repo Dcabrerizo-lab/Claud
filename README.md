@@ -31,6 +31,7 @@ Orientierungscheck für 32 Sozialleistungen in Deutschland (Leistungskarten, Lis
 | `tools/build-plz-data.js`, `tools/build-behoerden.js` | erzeugen die App-Daten aus den Quellen (`npm run build:data`) und brechen ab, wenn etwas nicht eindeutig ist |
 | `tools/wikidata-kreise.js`, `tools/build-behoerden-de.js` | Website und Zuständigkeit der Kreise und Städte außerhalb Bayerns (Wikidata) → `content/behoerden-deutschland.json` |
 | `scripts/build.js` | baut die Web-Version → `dist/sozialleistungslotse.html` |
+| `scripts/build-pwa.js` | baut die installierbare Web-App (PWA) → `dist/pwa/<Ordner>/` (`npm run build:pwa`, nicht veröffentlicht; `docs/PWA.md`) |
 | `scripts/build-app.js` | baut die Store-App → `app/www` (Schriften lokal, strenge CSP, Kamera-Scan, PDF) |
 | `app/` | Capacitor-Projekt mit `android/` und `ios/`, PDF-Modul (`app/pdf`), Plugin Texterkennung |
 | `test/` | Regeltests (400+ Prüfungen, gegen amtliche Quellen), DOM-, Browser- und App-Tests |
