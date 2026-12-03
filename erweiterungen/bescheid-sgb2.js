@@ -72,7 +72,10 @@ const BescheidSGB2 = (function () {
     // abgerufen 24.11.2026), einmal je Kind; nicht bei eigenem Erwerbseinkommen (dort steckt sie im Grundfreibetrag, § 11b Abs. 2).
     // Bei minderjährigen Kindern nur mit eigener Versicherung – nicht gefragt (Hinweis in grenzen).
     const kgVolljaehrig = kinder.filter((k) => +k.alter >= 18 && +k.alter < 25 && !(z(k.brutto) > 0) && !(z(k.netto) > 0)).length;
-    const kindergeld = c2(kinder.filter((k) => +k.alter < 25).length * R.kindergeld - kgVolljaehrig * Math.min(R.versPauschale, R.kindergeld));
+    // Kindergeld 2027 nur ab 2027 und nach Verkündung (R.estr2027, wie kindergeldFuer in src/rules.js); e.heute: Jahr mit Monatsbruchteil, Standard jetzt
+    const kgJahr = e.heute != null ? +e.heute : new Date().getFullYear() + new Date().getMonth() / 12;
+    const kgJe = R.estr2027 && R.estr2027.verkuendet === true && kgJahr >= 2027 ? R.estr2027.kindergeld : R.kindergeld;
+    const kindergeld = c2(kinder.filter((k) => +k.alter < 25).length * kgJe - kgVolljaehrig * Math.min(R.versPauschale, kgJe));
 
     const miete = e.miete || {};
     const kduIst = z(miete.tatsaechlich) + z(miete.heizung);

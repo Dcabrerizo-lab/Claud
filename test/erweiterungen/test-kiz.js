@@ -23,6 +23,9 @@ ok('Unterhalt mindert um 45 %', rc.jeKind[0] === 207, rc.jeKind);
 ok('Alleinerziehend: Mehrbedarf 12 % bei Kind 8', rc.mehrAE === 67.56, rc.mehrAE);
 ok('Alleinerziehend: Wohnanteil 77 % bei einem Kind', rc.wohnanteil === 0.77);
 ok('Eigenes Einkommen des Kindes bis Minijob-Grenze frei', K.rechne({ eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 16, eigenes: R.minijob }], wohnkosten: 700 }, Rules).jeKind[0] === 297);
+// Minijob-Grenze nach Datum (§ 8 Abs. 1a SGB IV): 2026 603 €, ab 1.1.2027 633 € (Fünfte Mindestlohnanpassungsverordnung, BGBl. 2025 I Nr. 268)
+const mjK = (heute, eigenes) => K.rechne({ heute, eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 16, eigenes }], wohnkosten: 700 }, Rules).jeKind[0];
+ok('Kind mit 633 € Lohn: 2026 werden 30 € angerechnet (283,50 €), 2027 nichts (297 €)', mjK(2026.9, 633) === 283.5 && mjK(2027.05, 633) === 297 && mjK(2027.05, 634) === 296.55, [mjK(2026.9, 633), mjK(2027.05, 633), mjK(2027.05, 634)]);
 ok('Mindesteinkommen Paar 900 €', K.rechne({ eltern: [{ brutto: 800, netto: 700 }, {}], kinder: [{ alter: 3 }], wohnkosten: 600 }, Rules).mindestOk === false);
 ok('Mindesteinkommen Alleinerziehend 600 €', K.rechne({ eltern: [{ brutto: 650, netto: 600 }], kinder: [{ alter: 3 }], wohnkosten: 600 }, Rules).mindestOk === true);
 // § 6a Abs. 6 BKGG: anderes Einkommen über dem Bedarf voll angerechnet (hier: Arbeitslosengeld I 1.900 €, Bedarf 1.651 €)

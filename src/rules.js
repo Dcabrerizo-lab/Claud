@@ -58,6 +58,18 @@ const Rules = (function () {
     minijob2027: 633,
     // Schalter für alle Werte der SV-Rechengrößenverordnung 2027 (Beitragsgrenzen, Bezugsgröße, Krankengeld-Höchstbetrag), siehe unten bei lohn
     svrg2027: { verkuendet: false, stand: '01.12.2026' },
+    // Schalter Einkommensteuerreformgesetz 2027 (Regierungsentwurf BT-Drs. 21/8235 vom 28.9.2026, Art. 1/2: § 66 Abs. 1 EStG „267 Euro“,
+    // § 32a Abs. 1 Nr. 1 „bis 12 564 Euro (Grundfreibetrag)“, Kinderfreibetrag insgesamt 10 056 €; dserver.bundestag.de, abgerufen 3.12.2026).
+    // Stand 3.12.2026 NICHT beschlossen (1. Lesung 8.10.2026, 2./3. Lesung nicht terminiert: bundestag.de Textarchiv 2026 kw41, Ausdruck 2.12.2026)
+    // und nicht verkündet (BGBl. 2026 I bis Nr. 364 vom 30.11.2026, Aktualitätendienst gesetze-im-internet.de) -> verkuendet = false:
+    // auch 2027 gelten 259 € (§ 66 Abs. 1 EStG) und 12.348 € (§ 32a Abs. 1 EStG „ab dem Veranlagungszeitraum 2026“).
+    // Nach der Verkündung: Beträge mit dem BGBl. vergleichen, Fundstelle eintragen, verkuendet auf true. Zusammen umstellen: Unterhaltsvorschuss
+    // (uvg = Mindestunterhalt minus Kindergeld, § 2 Abs. 2 UVG; Mindestunterhalt 2027 noch nicht festgesetzt) und Kinderzuschlag-Höchstbetrag
+    // (§ 6a Abs. 2 BKGG: Existenzminimum minus Kindergeld, mindestens Vorjahr 297 €). Lohnsteuer (pap2026) erst mit dem endgültigen Programmablaufplan 2027.
+    // Im selben Entwurf (Art. 1 Nr. 2 und 5): Arbeitnehmer-Pauschbetrag 1.430 € (§ 9a), Handwerkerleistungen 15 %, höchstens 900 € (§ 35a Abs. 3).
+    // Bei Verkündung mit umstellen: wgWerbung.lohn, uvg.wk (1/12), bafoeg.wkJahr, steuer.anPausch/handwerk; Elterngeld (eg.pausch) erst für
+    // Geburten ab 2028 (§ 2c Abs. 1 Satz 4 BEEG: Fassung am 1. Januar des Jahres vor der Geburt). Liste: docs/WERTE-2027.md.
+    estr2027: { verkuendet: false, stand: '03.12.2026', kindergeld: 267, gfb: 12564, kfb: 10056, anPausch: 1430, handwerkQuote: 0.15, handwerkMax: 900 },
     // Netto aus Brutto (Lohn). Programmablaufplan Lohnsteuer 2026 (BMF 12.11.2025, endgültig): Tarif § 32a EStG 2026, Grundfreibetrag 12.348 €,
     // Grenzen der Steuerklassen V/VI, Kinderfreibetrag 9.756 €, Soli-Freigrenze 20.350 €, Grenzen der Vorsorgepauschale (BBG 2026).
     // 2027: Programmablaufplan 2027 bei Stand 1.12.2026 nur als Entwurf (BMF 8.10.2026), Einkommensteuerreformgesetz 2027 (BT-Drs. 21/8235) nicht
@@ -486,6 +498,11 @@ const Rules = (function () {
   const ab6 = (x) => Math.floor(x * 1e6 + 1e-4) / 1e6;
   // Werte der SV-Rechengrößenverordnung 2027 erst ab 2027 UND nur, wenn sie im BGBl. verkündet ist (R.svrg2027)
   const sv27 = (heute) => heute >= 2027 && R.svrg2027.verkuendet === true;
+  // Werte des Einkommensteuerreformgesetzes 2027 (Kindergeld, Grundfreibetrag) erst ab 2027 UND nur nach Verkündung (R.estr2027)
+  const est27 = (heute) => Number(heute) >= 2027 && R.estr2027.verkuendet === true;
+  // Kindergeld je Kind im Monat (§ 66 Abs. 1 EStG) für das Jahr heute (Standard: jetzt); Grundfreibetrag (§ 32a Abs. 1 EStG) für Hinweistexte
+  function kindergeldFuer(heute) { return est27(heute == null ? new Date().getFullYear() + new Date().getMonth() / 12 : heute) ? R.estr2027.kindergeld : R.kindergeld; }
+  const gfbFuer = (heute) => (est27(heute) ? R.estr2027.gfb : R.beh.grundfreibetrag);
   // Einkommensgrenze der Familienversicherung (1/7 der Bezugsgröße, § 10 Abs. 1 Nr. 5 SGB V) für das Jahr heute (Standard: jetzt); 2027 nur nach Verkündung (sv27).
   // Die Karte „Kostenlose Familienversicherung“ ist entfernt (Entscheidung David, 20.11.2026); die Grenze nutzt noch „Ich ziehe aus“ (src/ausziehen.js).
   function famversGrenze(heute) {
@@ -672,7 +689,7 @@ const Rules = (function () {
     const P = R.pfaendung, n = Math.min(5, Math.max(0, o.personen | 0));
     const sockel = Math.ceil(P.grund / 10) * 10;
     const unterhalt = Math.round(((n >= 1 ? P.erste : 0) + Math.max(0, n - 1) * P.weitere) * 100) / 100;
-    const kg = Math.max(0, o.kindergeldKinder | 0) * R.kindergeld;
+    const kg = Math.max(0, o.kindergeldKinder | 0) * kindergeldFuer(o.heute);
     const kiz = Math.max(0, Number(o.kiz) || 0);
     return { sockel, unterhalt, kindergeld: kg, kiz, gesamt: Math.round((sockel + unterhalt + kg + kiz) * 100) / 100 };
   }
@@ -1012,7 +1029,7 @@ const Rules = (function () {
     if (!eink) return 0;
     const kinderBedarf = Math.max(0, (h.regel - h.regelElt) + h.miete * h.children / h.persons);
     const anr = Math.min(eink, kinderBedarf);
-    const kgUeber = Math.min(h.children * R.kindergeld, Math.max(0, h.children * R.kindergeld - (kinderBedarf - anr)));
+    const kgUeber = Math.min(h.children * kindergeldFuer(h.heute), Math.max(0, h.children * kindergeldFuer(h.heute) - (kinderBedarf - anr)));
     const pauschaleSchon = (h.vPausch || 0) > 0 || (h.erwerb && h.brutto - (h.brutto2 || 0) >= R.versPauschale);
     return Math.max(0, anr - (kgUeber > 0 && !pauschaleSchon && !ohnePauschale ? Math.min(kgUeber, R.versPauschale) : 0));
   }
@@ -1022,7 +1039,7 @@ const Rules = (function () {
     const eink = (h.kindZahl || 0) + Math.max(0, (h.kindEink || 0) - h.minijob);
     if (!eink) return 0;
     const kinderBedarf = (h.regel - h.regelElt) + h.miete * h.children / h.persons;
-    return Math.min(unterhaltAnrechenbar(h), Math.max(0, kinderBedarf - h.children * R.kindergeld));
+    return Math.min(unterhaltAnrechenbar(h), Math.max(0, kinderBedarf - h.children * kindergeldFuer(h.heute)));
   }
   // Weitere Mehrbedarfe (SGB II und SGB XII gleich): Schwangerschaft 17 % ab der 13. Woche (§ 21 Abs. 2 / § 30 Abs. 2),
   // dezentrale Warmwasserbereitung (§ 21 Abs. 7 / § 30 Abs. 7). Kostenaufwändige Ernährung (§ 21 Abs. 5 / § 30 Abs. 5) hängt von der
@@ -1180,7 +1197,7 @@ const Rules = (function () {
     // Das Baby (jünger als 14 Monate, also ab 2025 geboren) bekommt sicher kein Familiengeld: nur mit einem weiteren Kind unter 6
     // (Gegenprüfung 25.11.2026, Nr. 8)
     const bay = (!h.land || h.land === 'BY') && h.kidsU6 > (h.babyDa || 0) && h.heute < 2028;
-    const tx = [['kindergeld.ja', { kg: eur(R.kindergeld) }], ['kindergeld.mehr']].concat(bay ? [['kindergeld.familiengeld', { betrag: eur(R.famgeld.betrag), ab3: eur(R.famgeld.ab3), krippe: eur(R.famgeld.krippe) }]] : [], lerzg(h));
+    const tx = [['kindergeld.ja', { kg: eur(kindergeldFuer(h.heute)) }], ['kindergeld.mehr']].concat(bay ? [['kindergeld.familiengeld', { betrag: eur(R.famgeld.betrag), ab3: eur(R.famgeld.ab3), krippe: eur(R.famgeld.krippe) }]] : [], lerzg(h));
     // § 62 Abs. 1a EStG (https://www.gesetze-im-internet.de/estg/__62.html, Abruf 24.11.2026): EU-Bürger ohne Arbeit in den ersten 3 Monaten
     // nicht, danach nur mit Freizügigkeitsrecht nach § 2 Abs. 2 oder 3 FreizügG/EU, nicht allein zur Arbeitsuche: höchstens „möglich“
     // (Vollprüfung familie B8; bis 24.11.2026 „wahrscheinlich“).
@@ -1354,7 +1371,7 @@ const Rules = (function () {
     // Plausibilitätsprüfung Nr. 15.01 WoGVwV (Quelle bei R.wohngeld.mindestAnteil): Einnahmen plus vorsichtig geschätztes Wohngeld
     // (plus Kindergeld) müssen die ganze Miete und 80 % der Regelbedarfe decken, ohne Mehrbedarfe. Vorher (bis 21.11.2026) ohne Wohngeld:
     // Rentner mit 800 bis 1.300 € Rente sahen fälschlich „Einkommen eher zu niedrig“ (Abgleich mit den Musterberechnungen der Stadt Hannover 2025).
-    const mittel = h.netto + h.kids * R.kindergeld + (h.kindZahl || 0) + (h.kindEink || 0) - (h.uzBetrag || 0) + wgVorsichtig(h, yPess);
+    const mittel = h.netto + h.kids * kindergeldFuer(h.heute) + (h.kindZahl || 0) + (h.kindEink || 0) - (h.uzBetrag || 0) + wgVorsichtig(h, yPess);
     const mindest = h.miete + R.wohngeld.mindestAnteil * h.regel;
     if (h.miete > 0 && mittel < mindest) {
       level = 'vielleicht'; hl = 'einkoNiedrig';
@@ -1516,7 +1533,7 @@ const Rules = (function () {
     // Abgleich KiZ-Merkblatt 7/2026 Nr. 1.3/1.4: Familien bekommen 450 bis 800 € Wohngeld). Plus erweiterter Zugang: es dürfen
     // höchstens 100 € fehlen, wenn die Absetzbeträge aus Arbeit mindestens 100 € sind (§ 6a Abs. 1a BKGG, Quelle bei R.kiz.erweitert; DA-KiZ C.4.2).
     // (Abgleich mit dem KiZ-Lotsen der Familienkasse: bisher mit vollem Netto zu optimistisch.)
-    const mitKiz = elternEinkSGB2(h) + h.children * R.kindergeld + (h.kindZahl || 0) + (h.kindEink || 0) + est;
+    const mitKiz = elternEinkSGB2(h) + h.children * kindergeldFuer(h.heute) + (h.kindZahl || 0) + (h.kindEink || 0) + est;
     const erweitert = haushaltsFreibetrag(h) >= R.kiz.erweitert ? R.kiz.erweitert : 0;
     if (mitKiz + wgVorsichtig(h) + erweitert < gesamtBedarf) return mkE('vielleicht', 'einkoNiedrig', [['kiz.zuNiedrig']]);
     // Reicht es nur mit zusätzlichem Wohngeld, ist der Kinderzuschlag offen: beides beantragen
@@ -1685,7 +1702,7 @@ const Rules = (function () {
   };
   function ggeldRechnung0(h) {
     const id = 'ggeld';
-    const einkommen = elternEinkSGB2(h) + h.children * R.kindergeld + unterhaltAnrechenbar(h);
+    const einkommen = elternEinkSGB2(h) + h.children * kindergeldFuer(h.heute) + unterhaltAnrechenbar(h);
     const mb = mehrBehSGB2(h), ma = mehrAllg(h, false);
     const bedarf = h.regel + h.miete + (h.mehrAE || 0) + mb.fest + ma.fest;
     const luecke = bedarf - einkommen;
@@ -1968,7 +1985,7 @@ const Rules = (function () {
       // (Alter angegeben, keins 14 bis 17, keins volljährig; § 7 Abs. 1 Nr. 1 SGB II), keine Verwandten oder Mitbewohner (§ 39 SGB XII), nicht bei den
       // Eltern oder im Heim, und das eigene Einkommen der Kinder (Kindergeld, Unterhalt, Waisenrente, Unterhaltsvorschuss, eigener Verdienst) liegt je
       // Kind klar unter dem kleinsten Regelsatz plus Kopfteil der Miete (§ 27 Abs. 2 Satz 3, § 82 Abs. 1 Satz 4 SGB XII)
-      const kindEigen = ((h.kindZahl || 0) + (h.kindEink || 0) + h.kids * R.kindergeld) / h.kids;
+      const kindEigen = ((h.kindZahl || 0) + (h.kindEink || 0) + h.kids * kindergeldFuer(h.heute)) / h.kids;
       const sicher = kinder && h.adults === 1 && gsa.level === 'ja' && h.kidsAlter && h.kids14 === 0 && h.young === 0 && !h.wohnform && !h.hhAndere &&
         kindEigen < R.regelbedarf.kind0 + h.miete / h.persons - R.grundsicherung.sicherAb;
       const tx = (partner ? [['hlu.partner']] : []).concat(kinder ? [['hlu.kinder']] : [], h.hhAndere === 'wg' ? [['hlu.wg']] : [], h.hhAndere === 'verwandte' ? [['hlu.verwandte']] : [], [unterhalt]);
@@ -2035,7 +2052,7 @@ const Rules = (function () {
     const maG = mehrAllg(h, eigen, regelP);
     bedarf += maG.fest;
     const offen = kduOffen + (h.wfbmEssen ? R.offen.essen : 0) + teilOffen + maG.offen;
-    const einkSonst = eigen ? 0 : h.children * R.kindergeld + unterhaltAnrechenbar(h, true);
+    const einkSonst = eigen ? 0 : h.children * kindergeldFuer(h.heute) + unterhaltAnrechenbar(h, true);
     const eink = gsaEinkommen(h) + einkSonst;
     const luecke = bedarf - eink;
     // Vorsichtige Seite (30 % vom Netto statt vom Brutto, § 82 Abs. 3 Satz 1 SGB XII, siehe gsaEinkommen)
@@ -2335,11 +2352,11 @@ const Rules = (function () {
     if (h.bhPerson === 'erwNach25') return mk(id, 'nein', 'vorausFehlt', [['kgBeh.nach25']]);
     if (h.bhPerson !== 'erwVor25') return keinBeh(id);
     if (h.bezug.kindergeld) return mk(id, 'na', 'na', [['kgBeh.na']]);
-    if (h.bhEinkHoch) return mk(id, 'nein', 'einkoHoch', [['kgBeh.hoch', { gfb: eur(R.beh.grundfreibetrag) }]]);
+    if (h.bhEinkHoch) return mk(id, 'nein', 'einkoHoch', [['kgBeh.hoch', { gfb: eur(gfbFuer(h.heute)) }]]);
     // Gleiche Aufenthalts-Voraussetzung wie beim Kindergeld: § 62 Abs. 2 EStG (https://www.gesetze-im-internet.de/estg/__62.html,
     // Abruf 20.11.2026): Gestattung nicht genannt, Duldung nur als Beschäftigungsduldung (Nr. 5) -> bei asyl höchstens „möglich“
-    if (h.bhSelbst) return asylHoechstens(h, mk(id, 'ja', 'ja', [['kgBeh.ja', { kg: eur(R.kindergeld) }]]), 'kindergeld.asyl');
-    return asylHoechstens(h, mk(id, 'vielleicht', 'vielleicht', [['kgBeh.pruefen', { gfb: eur(R.beh.grundfreibetrag) }]]), 'kindergeld.asyl');
+    if (h.bhSelbst) return asylHoechstens(h, mk(id, 'ja', 'ja', [['kgBeh.ja', { kg: eur(kindergeldFuer(h.heute)) }]]), 'kindergeld.asyl');
+    return asylHoechstens(h, mk(id, 'vielleicht', 'vielleicht', [['kgBeh.pruefen', { gfb: eur(gfbFuer(h.heute)) }]]), 'kindergeld.asyl');
   }
 
   // Erwerbsminderungsrente (§ 43 SGB VI; Quelle: Deutsche Rentenversicherung)
@@ -2796,7 +2813,7 @@ const Rules = (function () {
     // wie H (§ 33 Abs. 4 EStG mit § 65 Abs. 2 Satz 2 EStDV; Finanzverwaltung NRW, Abruf 24.11.2026)
     if (hilflos || h.mzAG) tx.push(['pausch.fahrt', { betrag: eur(4500) }]);
     else if (gdbNum(h) >= 80 || (gdbNum(h) >= 70 && h.mzG)) tx.push(['pausch.fahrt', { betrag: eur(900) }]);
-    if (h.alter || h.netto * 12 < R.beh.grundfreibetrag) tx.push(['pausch.steuer']);
+    if (h.alter || h.netto * 12 < gfbFuer(h.heute)) tx.push(['pausch.steuer']);
     if (g === 'H' && h.pflegegrad < 2) tx.push(['pflege.pauschbetrag', { betrag: eur(R.pflegePausch.H) }]);
     if (h.bhPerson === 'minder' || h.bhPerson === 'erwVor25') tx.push(['pausch.kind']);
     return !g && h.blind === 'blind' && !(h.pflegegrad >= 4) ? mk(id, 'vielleicht', 'vielleicht', tx) : mk(id, 'ja', 'ja', tx);
@@ -3487,7 +3504,7 @@ const Rules = (function () {
     return { h, results: sorted, zusammen: zus, grenzen: vermGrenzen(h), wege };
   }
 
-  return { evaluate, egNettoAmtlich, famversGrenze, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  return { evaluate, egNettoAmtlich, famversGrenze, kindergeldFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

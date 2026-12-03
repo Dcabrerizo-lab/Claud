@@ -7,6 +7,8 @@ const BescheidKiZ = (function () {
   const TOL = 1;
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
+  // heute: Jahr mit Monatsbruchteil (wie h.heute in src/rules.js), Standard: jetzt
+  const minijobFuer = (heute, R) => ((heute != null ? +heute : new Date().getFullYear() + new Date().getMonth() / 12) >= 2027 ? R.minijob2027 : R.minijob);
 
   // f = { eltern: [{brutto, netto, sonstiges}], kinder: [{alter, unterhalt, eigenes}], wohnkosten (Miete + Heizung im Monat) }
   function rechne(f, Rules) {
@@ -39,7 +41,8 @@ const BescheidKiZ = (function () {
     const ueber = c2(Math.max(0, einkEltern - bedarf));
     // Vorrang: Überschreitung gilt als durch Arbeit verursacht (45 %), außer das andere Einkommen übersteigt den Bedarf schon allein (dann voll)
     const minderung = c2(anderes > bedarf ? anderes - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * ueber);
-    const minijob = R.minijob;
+    // Minijob-Grenze § 8 Abs. 1a SGB IV: ab 1.1.2027 633 € (Fünfte Mindestlohnanpassungsverordnung vom 5.11.2025, BGBl. 2025 I Nr. 268: 14,60 €)
+    const minijob = minijobFuer(f.heute, R);
     const jeKind = kinder.map((k) => { const anr = z(k.unterhalt) + Math.max(0, z(k.eigenes) - minijob); return c2(Math.max(0, R.kiz.max - R.kiz.anrechnung * anr)); });
     const summeKinder = c2(jeKind.reduce((s, x) => s + x, 0));
     const kiz = c2(Math.max(0, summeKinder - minderung));
@@ -77,11 +80,12 @@ const BescheidKiZ = (function () {
     const R = Rules.RULES;
     const mitUh = (e.kinder || []).filter((x) => x && z(x.unterhalt) > 0).length;
     if (k && k.wirkung === 'zuViel' && mitUh) hinweise.push(`Hat ein Kind eine eigene Versicherung (zum Beispiel Haftpflicht), zieht die Familienkasse von seinem Unterhalt vorher 30 € im Monat ab. Dann kann ein um bis zu ${eur(R.kiz.anrechnung * R.versPauschale * mitUh)} höherer Kinderzuschlag herauskommen.`);
-    // Lohn der Kinder: Die Familienkasse zieht außer der Minijob-Grenze (603 €) noch einen Freibetrag ab (§ 11b Abs. 3 SGB II ohne die erste
-    // Stufe, höchstens 164 €; DA-KiZ C.2.2.1 Abs. 3 Satz 9-11). SoLo zieht nur die 603 € ab (45 % von 164 € = 73,80 € je Kind mit Lohn).
-    const mitLohn = (e.kinder || []).filter((x) => x && z(x.eigenes) > R.minijob).length;
+    // Lohn der Kinder: Die Familienkasse zieht außer der Minijob-Grenze (2026: 603 €, ab 2027: 633 €) noch einen Freibetrag ab (§ 11b Abs. 3 SGB II ohne die erste
+    // Stufe, höchstens 164 €; DA-KiZ C.2.2.1 Abs. 3 Satz 9-11). SoLo zieht nur die Minijob-Grenze ab (45 % von 164 € = 73,80 € je Kind mit Lohn).
+    const mj = minijobFuer(e.heute, R);
+    const mitLohn = (e.kinder || []).filter((x) => x && z(x.eigenes) > mj).length;
     const lohnFrei = Rules.sgb2Freibetrag(1200, false) - Rules.sgb2Freibetrag(520, false);
-    if (k && k.wirkung === 'zuViel' && mitLohn) hinweise.push(`Verdient ein Kind eigenes Geld (zum Beispiel in der Ausbildung), zieht die Familienkasse außer ${eur(R.minijob)} noch einen Freibetrag ab (bis zu ${eur(lohnFrei)}). Dann kann ein um bis zu ${eur(R.kiz.anrechnung * lohnFrei * mitLohn)} höherer Kinderzuschlag herauskommen.`);
+    if (k && k.wirkung === 'zuViel' && mitLohn) hinweise.push(`Verdient ein Kind eigenes Geld (zum Beispiel in der Ausbildung), zieht die Familienkasse außer ${eur(mj)} noch einen Freibetrag ab (bis zu ${eur(lohnFrei)}). Dann kann ein um bis zu ${eur(R.kiz.anrechnung * lohnFrei * mitLohn)} höherer Kinderzuschlag herauskommen.`);
     return { rechnung: r, posten, hinweise, gruende: posten.filter((p) => p.grund), zuWenigImMonat: k && k.wirkung === 'zuWenig' ? k.diff : 0,
       grenzen: 'Die Familienkasse rechnet mit dem Durchschnitt der letzten sechs Monate vor dem Antrag (§ 6a Abs. 8 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe.' };
   }
