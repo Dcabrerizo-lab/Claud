@@ -1029,10 +1029,17 @@ Ergebnis: Pflegegrad 2`;
     for (const id of ['harn', 'stuhl']) if (im.inkontinenz && im.inkontinenz[id]) $('pf-' + id).closest('label').classList.add('pp-erkannt');
     erkMarke('pf', null);
     $('pf-msg').textContent = `${im.gefunden.length} von ${P.KRITERIEN.length} Bewertungen erkannt${im.pgBescheid ? `, Pflegegrad ${im.pgBescheid} im Text gefunden` : ''}. Bitte jede Zahl mit dem Gutachten vergleichen und korrigieren.`;
+    // Hinweise: Kästchen nicht eindeutig angekreuzt; gewichtete Punkte im Gutachten passen nicht zu Anlage 2 zu § 15 SGB XI (PflegeImport.gegenrechnung)
+    const gegen = [];
+    // Wortlaut nach unabhängiger Prüfung 03.12.2026: keine Aussage „Gutachten falsch“ (auch das Lesen kann falsch sein), keine Zusage zum Pflegegrad;
+    // Widerspruch richtet sich gegen den Bescheid der Pflegekasse, nicht gegen das Gutachten (Frist § 84 Abs. 1 SGG: 1 Monat nach Bekanntgabe, ohne richtige Belehrung 1 Jahr, § 66 SGG).
+    if (im.unklar && im.unklar.length) gegen.push(`Nicht sicher erkannte Kreuze: ${im.unklar.length}. Diese Bewertungen bitte selbst aus dem Gutachten eintragen.`);
+    for (const a of im.abweichungen || []) gegen.push(`Bitte nachsehen bei Modul ${a.modul}: Gelesen wurden ${a.summe} Einzelpunkte und ${zahl(a.gutachten)} gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es ${zahl(a.anlage2)} gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat.`);
+    $('pf-gegen').replaceChildren(...gegen.map((x) => { const el = document.createElement('p'); el.textContent = x; return el; }));
     zeigePflege();
   });
   $('pf-beispiel').addEventListener('click', () => { $('pf-alter').value = 82; $('pf-text').value = BEISPIEL_GUTACHTEN; $('pf-lesen').click(); erkFertig('pf'); }); // Beispiel: kein Brief, nichts zu prüfen
-  $('pf-leeren').addEventListener('click', () => { erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
+  $('pf-leeren').addEventListener('click', () => { erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', zeigePfArt);
@@ -1429,7 +1436,7 @@ Ergebnis: Pflegegrad 2`;
     for (const id of ['pf-wid-copy', 'bs-wid-copy', 'ga-wid-copy', 'wg-wid-copy', 'kz-wid-copy', 'nk-copy', 'bs-ber-copy', 'ga-ber-copy', 'wg-ber-copy', 'kz-ber-copy']) if ($(id)) $(id).hidden = true;
     for (const id of ['bs-ber', 'ga-ber', 'wg-ber', 'kz-ber']) if ($(id)) $(id).hidden = true;
     for (const id of ['pf-msg', 'nk-info']) if ($(id)) $(id).textContent = '';
-    for (const id of ['an-erg', 'pf-wid-liste', 'pf-vorbei']) if ($(id)) $(id).replaceChildren();
+    for (const id of ['an-erg', 'pf-wid-liste', 'pf-vorbei', 'pf-gegen']) if ($(id)) $(id).replaceChildren();
     for (const id of ['pf-module']) if ($(id)) for (const el of $(id).querySelectorAll('input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
     $('bs-personen').replaceChildren(); personZeile('erw');
     $('wg-mitglieder').replaceChildren(); wgZeile();
