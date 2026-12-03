@@ -8,9 +8,9 @@ Alle Links sind amtliche Seiten oder Hilfeseiten der Stores, mit Abrufdatum.
 
 | Nr. | Aufgabe | Wann | Dauer | erledigt |
 |---|---|---|---|---|
-| 1 | Gewerbe anmelden (Markt Eckental) | **vor** dem ersten Verkauf | 30 Min. | ☐ |
+| 1 | Gewerbe anmelden (Markt Eckental) | spätestens **mit** dem Start, besser kurz davor | 30 Min. | ☐ |
 | 2 | Fragebogen zur steuerlichen Erfassung (ELSTER) | spätestens 1 Monat nach Start | 1 Std. | ☐ |
-| 3 | Nebentätigkeit beim Arbeitgeber anzeigen | **vor** dem Start | 15 Min. | ☐ |
+| 3 | Nebentätigkeit beim Arbeitgeber anzeigen oder genehmigen lassen | **vor** dem Start | 15 Min. | ☐ |
 | 4 | Händler-Angaben (EU-Gesetz über digitale Dienste, DSA) in beiden Stores | Google: bis **01.02.2027**; Apple: vor dem Start | je 20 Min. | ☐ |
 | 5 | Ein Verkäufer für beide Stores klären (Apple-Konto von Natascha) | **vor** dem Start (Weichenstellung) | – | ☐ |
 | 6 | GitHub: `main` schützen und Auto-Merge einschalten | sofort | 10 Min. | ☐ |
@@ -22,15 +22,15 @@ Alle Links sind amtliche Seiten oder Hilfeseiten der Stores, mit Abrufdatum.
 
 ## 1. Gewerbe anmelden
 
-Wer Apps dauerhaft gegen Geld verkauft, betreibt in der Regel ein Gewerbe. Die Anmeldung muss **vor Beginn** der Tätigkeit erfolgen.
+Wer Apps dauerhaft gegen Geld verkauft, betreibt in der Regel ein Gewerbe. Die Anmeldung muss **spätestens mit Beginn** der Tätigkeit erfolgen (Gesetz: „gleichzeitig“; das BayernPortal sagt: vor Beginn). Am sichersten: kurz vor dem ersten Verkauf.
 
 | Was | Angabe |
 |---|---|
 | Zuständig | Die Gemeinde, in der du die Tätigkeit ausübst: **Markt Eckental** (Gewerbeamt im Rathaus). Anschrift und Online-Weg zeigt das BayernPortal nach Eingabe deiner Postleitzahl. |
-| Amtliche Seite | BayernPortal „Gewerbeanzeige; Gewerbeanmeldung“: https://www.bayernportal.de/dokumente/leistung/5777574439 (abgerufen 03.12.2026) |
-| Frist | „Die Anzeige ist vor Beginn der gewerblichen Tätigkeit vorzunehmen.“ (BayernPortal; § 14 Gewerbeordnung) |
+| Amtliche Seite | BayernPortal „Gewerbeanzeige; Gewerbeanmeldung“: https://www.bayernportal.de/dokumente/leistung/5777574439 (Stand der Seite 21.09.2026, abgerufen 03.12.2026) |
+| Frist | BayernPortal: „Die Anzeige ist vor Beginn der gewerblichen Tätigkeit vorzunehmen.“ Gesetz (§ 14 Abs. 1 Gewerbeordnung): wer ein Gewerbe „anfängt, muss dies der zuständigen Behörde gleichzeitig anzeigen“. |
 | Kosten | 25 bis 100 € (BayernPortal: Kostenverzeichnis zum Kostengesetz, Tarif-Nr. 5.III.5/2.) |
-| Formular | „Gewerbeanmeldung nach § 14 GewO“ (PDF oder Ausfüllassistent auf der BayernPortal-Seite). Ohne Unterschrift elektronisch oder auf Papier einreichbar. |
+| Formular | „Gewerbeanmeldung nach § 14 GewO“ (PDF oder Ausfüllassistent auf der BayernPortal-Seite). Elektronisch ohne Unterschrift einreichbar (BayernPortal) oder auf Papier. |
 | Rechtsgrundlage | § 14 GewO: https://www.gesetze-im-internet.de/gewo/__14.html |
 
 **Vorlage für das Formular (Feld „Angemeldete Tätigkeit“):**
@@ -40,7 +40,7 @@ Wer Apps dauerhaft gegen Geld verkauft, betreibt in der Regel ein Gewerbe. Die A
 Weitere Felder: Beginn (Datum), Nebenerwerb „Ja“, Zahl der Beschäftigten 0, Betriebsstätte = Wohnanschrift.
 Die Gemeinde meldet die Anmeldung an das Finanzamt weiter. Trotzdem musst du Schritt 2 selbst machen.
 
-*Unsicher:* Ob reines App-Entwickeln freiberuflich sein könnte (dann kein Gewerbe), entscheidet das Finanzamt im Einzelfall. Beim Verkauf über Stores ist
+*Unsicher:* Ob reines App-Entwickeln freiberuflich sein könnte (dann kein Gewerbe), beurteilen Gewerbeamt (Gewerberecht) und Finanzamt (Steuer) im Einzelfall. Beim Verkauf über Stores ist
 die Gewerbeanmeldung der sichere Weg. Im Zweifel beim Gewerbeamt nachfragen.
 
 ## 2. Steuerliche Erfassung (ELSTER)
@@ -49,8 +49,8 @@ die Gewerbeanmeldung der sichere Weg. Im Zweifel beim Gewerbeamt nachfragen.
 |---|---|
 | Was | „Fragebogen zur steuerlichen Erfassung – Aufnahme einer gewerblichen, selbständigen (freiberuflichen) oder land- und forstwirtschaftlichen Tätigkeit (Einzelunternehmen)“ |
 | Wo | Mein ELSTER: https://www.elster.de → Anmelden → „Formulare & Leistungen“ → „Alle Formulare“ → „Unternehmensgründung“ → „Fragebogen zur steuerlichen Erfassung“ → „Aufnahme einer gewerblichen … Tätigkeit (Einzelunternehmen)“ |
-| Frist | **innerhalb eines Monats** nach Aufnahme der Tätigkeit, ohne Aufforderung (Verwaltungsportal Bund/Bayern „Unternehmen oder selbstständige Tätigkeit; Anmeldung zur Steuer“, https://verwaltung.bund.de/leistungsverzeichnis/DE/leistung/99102019120000/herausgeber/BY-27325/region/090000000000, abgerufen 03.12.2026; § 138 AO: https://www.gesetze-im-internet.de/ao_1977/__138.html) |
-| Pflicht | elektronisch über ELSTER (Papier nur bei anerkanntem Härtefall) |
+| Frist | **innerhalb eines Monats** nach Aufnahme der Tätigkeit, ohne Aufforderung (§ 138 Abs. 1b und Abs. 4 AO; Verwaltungsportal Bund/Bayern „Unternehmen oder selbstständige Tätigkeit; Anmeldung zur Steuer“, https://verwaltung.bund.de/leistungsverzeichnis/DE/leistung/99102019120000/herausgeber/BY-27325/region/090000000000, abgerufen 03.12.2026; § 138 AO: https://www.gesetze-im-internet.de/ao_1977/__138.html, abgerufen 03.12.2026) |
+| Pflicht | elektronisch über ELSTER (Papier nur auf Antrag bei unbilliger Härte, § 138 Abs. 1b AO) |
 | Ergebnis | eigene Steuernummer für das Gewerbe; die brauchen die Stores ggf. für die Steuerangaben |
 
 **Wichtige Felder:**
@@ -59,7 +59,7 @@ die Gewerbeanmeldung der sichere Weg. Im Zweifel beim Gewerbeamt nachfragen.
 |---|---|
 | Art der Tätigkeit | „Entwicklung und Vertrieb von Apps über App-Stores (Nebenerwerb)“ |
 | Voraussichtlicher Umsatz / Gewinn | ehrliche Schätzung für das erste und zweite Jahr (von David einzutragen) |
-| Kleinunternehmerregelung (§ 19 UStG) | möglich, wenn der Umsatz im Vorjahr höchstens 25.000 € betrug und im laufenden Jahr voraussichtlich 100.000 € nicht übersteigt (§ 19 Abs. 1 UStG in der Fassung seit 01.01.2025: https://www.gesetze-im-internet.de/ustg_1980/__19.html). |
+| Kleinunternehmerregelung (§ 19 UStG) | möglich, wenn der Gesamtumsatz im Vorjahr 25.000 € nicht überschritten hat und im laufenden Jahr 100.000 € nicht überschreitet (§ 19 Abs. 1 UStG, Fassung seit 01.01.2025: https://www.gesetze-im-internet.de/ustg_1980/__19.html, abgerufen 03.12.2026). Es zählt der tatsächliche Umsatz, keine Schätzung mehr: Ab dem Umsatz, der die Grenze überschreitet, fällt Umsatzsteuer an. **Im Jahr der Gründung** gilt nach Auffassung der Finanzverwaltung die Grenze von 25.000 € schon für das laufende Jahr, ohne Hochrechnung (IHK Berlin „Kleinunternehmerregelung“ mit Verweis auf das Schreiben des Bundesfinanzministeriums vom 18.03.2025, https://www.ihk.de/berlin/Service-und-Beratung/recht_und_steuern/Steuern_und_Finanzen/kleinunternehmerregelung/, abgerufen 03.12.2026; die Seite des Ministeriums war nicht abrufbar). Welche Store-Umsätze zum Gesamtumsatz zählen: **mit Steuerberatung klären.** |
 | Umsatzsteuer bei Store-Verkäufen | **Steuerberatung fragen.** Bei Google Play und App Store verkauft in vielen Ländern der Store selbst an die Kunden und führt dort die Umsatzsteuer ab; du rechnest mit Google bzw. Apple ab (oft mit Sitz in Irland). Wie das in deiner Erklärung erscheint (z. B. Umsatzsteuer-Identifikationsnummer, Zusammenfassende Meldung), bitte klären. |
 
 ## 3. Nebentätigkeit beim Arbeitgeber anzeigen
@@ -67,7 +67,11 @@ die Gewerbeanmeldung der sichere Weg. Im Zweifel beim Gewerbeamt nachfragen.
 Viele Arbeitsverträge und Tarifverträge verlangen, dass du eine bezahlte Nebentätigkeit **vorher schriftlich anzeigst**.
 Beispiel Tarifvertrag öffentlicher Dienst der Länder: „Nebentätigkeiten gegen Entgelt haben die Beschäftigten ihrem Arbeitgeber rechtzeitig vorher
 schriftlich anzuzeigen“ (§ 3 Abs. 4 TV-L, amtlich veröffentlicht in Bayern: https://www.gesetze-bayern.de/Content/Document/TV_L-3, abgerufen 03.12.2026).
-Kirchliche Arbeitsvertragsrichtlinien und andere Tarifverträge haben ähnliche Regeln: im eigenen Arbeitsvertrag nachsehen.
+**Achtung, je nach Arbeitgeber gilt etwas anderes.** Der TV-L gilt nur, wenn dein Arbeitsvertrag auf ihn verweist (z. B. beim Freistaat). Bei kirchlichen und diakonischen Trägern gelten meist eigene Arbeitsvertragsrichtlinien, und die können strenger sein:
+Nach den Arbeitsvertragsrichtlinien des Diakonischen Werkes Bayern (AVR-Bayern, § 5 Abs. 2) „bedarf“ eine bezahlte Nebenbeschäftigung „der schriftlichen Genehmigung durch den Dienstgeber“; eine Ablehnung muss schriftlich begründet werden
+(Internetausgabe Stand 17.07.2026: https://www.diakonie-bayern.de/fileadmin/Bilder_Dateien/Mitarbeiten/AVR_Bayern_Onlineversion_17.07.2026.pdf, abgerufen 03.12.2026).
+Dann reicht eine Anzeige nicht: **erst die schriftliche Genehmigung abwarten, dann starten.**
+Welche Regel für dich gilt, steht im Arbeitsvertrag (dort ist der Tarifvertrag oder die Richtlinie genannt). Im Zweifel die Personalabteilung oder die Mitarbeitervertretung fragen.
 **Bei mehreren Arbeitgebern: jedem einzeln anzeigen.**
 
 **Mustervorlage (anpassen, ausdrucken, unterschreiben, Kopie behalten):**
@@ -80,12 +84,13 @@ Kirchliche Arbeitsvertragsrichtlinien und andere Tarifverträge haben ähnliche 
 >
 > [Ort], [Datum]
 >
-> **Anzeige einer Nebentätigkeit**
+> **Anzeige einer Nebentätigkeit** [oder, wenn eine Genehmigung nötig ist: **Antrag auf Genehmigung einer Nebentätigkeit**]
 >
 > Sehr geehrte Damen und Herren,
 >
-> hiermit zeige ich gemäß [§ … meines Arbeitsvertrags / § 3 Abs. 4 TV-L / der geltenden Arbeitsvertragsrichtlinien] an, dass ich ab dem [Datum]
-> folgende Nebentätigkeit gegen Entgelt ausübe:
+> hiermit zeige ich gemäß [§ … meines Arbeitsvertrags / § 3 Abs. 4 TV-L] an, dass ich ab dem [Datum] folgende Nebentätigkeit gegen Entgelt ausübe:
+> [oder: hiermit beantrage ich gemäß [§ 5 Abs. 2 AVR-Bayern / § … meines Arbeitsvertrags] die schriftliche Genehmigung, ab dem [Datum] folgende
+> Nebentätigkeit gegen Entgelt auszuüben:]
 >
 > - Art: Entwicklung und Verkauf einer App („SoLo – Sozialleistungslotse“) über Google Play und den App Store, selbstständig im Nebenerwerb
 > - Zeitlicher Umfang: durchschnittlich etwa [x] Stunden pro Woche, ausschließlich außerhalb meiner Arbeitszeit
@@ -94,7 +99,7 @@ Kirchliche Arbeitsvertragsrichtlinien und andere Tarifverträge haben ähnliche 
 > Die Tätigkeit beeinträchtigt meine dienstlichen Pflichten nicht. Sie steht nicht im Wettbewerb zu meinem Arbeitgeber. Ich nutze dafür keine
 > Arbeitsmittel, Daten oder Kenntnisse aus Einzelfällen meiner Arbeit. Die gesetzlichen Höchstarbeitszeiten halte ich ein.
 >
-> Ich bitte um eine kurze schriftliche Bestätigung des Eingangs.
+> Ich bitte um eine kurze schriftliche Bestätigung des Eingangs [oder: um die schriftliche Genehmigung].
 >
 > Mit freundlichen Grüßen
 > [Unterschrift]
@@ -102,14 +107,16 @@ Kirchliche Arbeitsvertragsrichtlinien und andere Tarifverträge haben ähnliche 
 ## 4. Händler-Angaben nach dem EU-Gesetz über digitale Dienste (DSA)
 
 Wer Apps gegen Geld verkauft, ist in der Regel „Händler“ (englisch „trader“). Dann zeigen beide Stores deine Kontaktdaten **öffentlich** in der EU.
+Grundlage ist Artikel 30 der EU-Verordnung 2022/2065 („Nachverfolgbarkeit von Unternehmern“; Amtsblatt: https://eur-lex.europa.eu/eli/reg/2022/2065/oj?locale=de – am 03.12.2026 nicht automatisch abrufbar, Wortlaut dort bitte selbst oder durch den Anwalt ansehen, Frage C11).
+Die Fristen unten sind Fristen von Google und Apple, keine gesetzlichen Fristen.
 
 | | Google Play | Apple App Store |
 |---|---|---|
 | Wo eintragen | Play Console → Erklärung zum Händlerstatus („Trader status declaration“) | App Store Connect → **Business** → Reiter **Agreements** → Abschnitt **Compliance** → **Digital Services Act** → „Complete Compliance Requirements“ → „This is a trader account“ |
-| Frist | bestehende Konten **bis 01.02.2027**, neue Konten sofort | vor der Veröffentlichung in der EU (Apps ohne Angaben wurden 2025 aus dem EU-Store genommen) |
+| Frist | bestehende Konten **bis 01.02.2027**, neue Konten sofort | vor der Veröffentlichung in der EU. Apple (Mitteilung vom 16.01.2025): Seit 17.02.2025 werden Apps ohne Händlerstatus aus dem App Store in der EU entfernt, bis der Status angegeben und geprüft ist (https://developer.apple.com/news/?id=einwn76m, abgerufen 03.12.2026) |
 | Was öffentlich wird | bei persönlichen Konten: **Telefonnummer und Anschrift** („Be aware that your address will also be publicly displayed.“), Anzeige ab **01.03.2027** | **Anschrift oder Postfach, Telefonnummer, E-Mail** |
 | Geschäftliche Anschrift statt Wohnanschrift? | Die Hilfeseite sagt dazu nichts. | Ja: „Address or P.O. Box“; für eine andere Anschrift (z. B. Postfach) einen Nachweis hochladen (Rechnung o. Ä.) |
-| Prüfung | Google kann den Status prüfen; falsche Angaben → Sperre möglich | Telefon und E-Mail per Code; Dokument zu Name und Anschrift |
+| Prüfung | Google kann den Status prüfen; falsche Angaben → Sperre möglich. Frist versäumt → Updates können gesperrt und Apps weltweit entfernt werden | Telefon und E-Mail per Code; Dokument zu Name und Anschrift |
 | Quelle (abgerufen 03.12.2026) | https://support.google.com/googleplay/android-developer/answer/17594752 | https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-compliance-information |
 
 **Optionen, damit nicht deine Privatnummer und Wohnanschrift im Store stehen:**
@@ -141,14 +148,20 @@ Das ist eine Weichenstellung: bitte entscheiden.
 
 **Mustertext Rechteeinräumung (Option A; Entwurf, vom Anwalt prüfen lassen):**
 
+*Vor der Unterschrift klären (Anwalt, Frage C10):* Der Code ist zu großen Teilen mit KI-Hilfe entstanden. Ob und wie weit daran Urheberrecht besteht,
+ist rechtlich offen (das Gesetz schützt nur „persönliche geistige Schöpfungen“, § 2 Abs. 2 UrhG: https://www.gesetze-im-internet.de/urhg/__2.html).
+Deshalb steht unten nicht „alle Rechte“, sondern „die daran bestehenden Rechte“. Auch wer intern für Mängel und Erstattungen einsteht, fehlt noch.
+
 > **Vereinbarung über die Einräumung von Nutzungsrechten an der App „SoLo – Sozialleistungslotse“**
 >
 > zwischen David Cabrerizo, [Anschrift] („Rechteinhaber“) und Natascha Cabrerizo y Polo, [Anschrift] („Vertreiberin“)
 >
 > 1. Der Rechteinhaber hat die App „SoLo – Sozialleistungslotse“ einschließlich Programmcode, Texten und Grafiken (die „App“) entwickelt und ist
->    Inhaber aller Rechte daran.
+>    Inhaber der daran bestehenden Rechte. Ausgenommen sind Bestandteile Dritter (Bibliotheken, Schriften, amtliche Texte und Daten); für sie
+>    gelten deren Lizenzen.
 > 2. Er räumt der Vertreiberin das einfache, nicht übertragbare Recht ein, die App für iPhone und iPad unter ihrem Apple-Entwicklerkonto im App
->    Store anzubieten, zu verkaufen, zu aktualisieren und dafür die nötigen Vervielfältigungen vorzunehmen. Das Recht ist räumlich unbeschränkt und
+>    Store anzubieten, zu verkaufen, zu aktualisieren und dafür die nötigen Vervielfältigungen vorzunehmen. Sie darf Apple und den Käufern die
+>    Rechte weitergeben, die für den Vertrieb über den App Store und für die Nutzung der App nötig sind. Das Recht ist räumlich unbeschränkt und
 >    gilt für die Dauer dieser Vereinbarung. Andere Rechte, insbesondere zur Bearbeitung oder zum Vertrieb über andere Kanäle, erhält sie nicht.
 > 3. Der Rechteinhaber liefert die App und Aktualisierungen, auch die nach § 327f BGB erforderlichen. Er versichert, dass die App keine Rechte
 >    Dritter verletzt, soweit ihm bekannt; fremde Bibliotheken sind mit ihren Lizenzen in der App genannt.
@@ -204,10 +217,13 @@ Prüfung vorab: Im Repo liegen keine Schlüssel (`upload.jks`, Lizenz-Privatschl
 > Copyright (c) [Jahr des Beginns]–2026 David Cabrerizo. Alle Rechte vorbehalten.
 >
 > Dieser Quellcode ist nur zur Ansicht öffentlich. Ohne schriftliche Erlaubnis des Rechteinhabers ist es nicht gestattet, ihn ganz oder teilweise
-> zu kopieren, zu verändern, zu verbreiten, zu veröffentlichen oder in eigene Produkte zu übernehmen. Ausgenommen sind die in der App unter
-> „Impressum, Datenschutz, Lizenzen“ genannten Bibliotheken und Schriften Dritter; für sie gelten ihre eigenen Lizenzen.
+> zu kopieren, zu verändern, zu verbreiten, zu veröffentlichen oder in eigene Produkte zu übernehmen. Unberührt bleiben die Rechte, die das Gesetz
+> oder die Nutzungsbedingungen von GitHub jedem einräumen (Ansehen und „Fork“ auf GitHub). Ausgenommen sind die in der App unter
+> „Impressum, Datenschutz, Lizenzen“ genannten Bibliotheken und Schriften Dritter sowie fremde Inhalte in diesem Repo (zum Beispiel gespeicherte
+> amtliche Texte und Seiten von Behörden); für sie gelten ihre eigenen Lizenzen und Rechte.
 
-(Claude legt die Datei an, sobald du „B“ sagst. Das Jahr des Beginns bitte prüfen.)
+(Claude legt die Datei an, sobald du „B“ sagst. Das Jahr des Beginns bitte prüfen. Die LICENSE schafft kein Recht, sie stellt nur klar: Wie weit
+KI-erzeugter Code geschützt ist, ist offen – siehe Hinweis in Abschnitt 5, Anwalt fragen.)
 
 ## 8. Anwaltsprüfung
 
@@ -235,3 +251,28 @@ Anleitung: `docs/PLAY-DATENSICHERHEIT.md` (was ankreuzen, wann umstellen, Netzmi
 | Klicks in GitHub (Schutz, Auto-Merge) | Abschnitt 6 |
 | Preis der App | Play Console, App Store Connect (`docs/STORE.md`) |
 | Tester und Ansprechpartner der Lebenshilfe | `docs/TESTPHASE.md` |
+
+---
+
+## Prüfvermerk (03.12.2026)
+
+Unabhängige Prüfung von Abschnitt 1–5 und 7 dieser Datei, von Abschnitt 4 der Nutzungsbedingungen (`docs/` und `site/nutzungsbedingungen.html`)
+und des neuen Store-Satzes zur jährlichen Aktualisierung (`docs/STORE-START.md`, `docs/STORE-START-SPRACHEN.md`). Alle Quellen abgerufen am 03.12.2026.
+Nicht geprüft: Abschnitt 6 (GitHub-Klicks) und die GitHub-Preise in Abschnitt 7.
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Nebentätigkeit: Nur der TV-L war genannt (Anzeige genügt). Bei diakonischen Trägern in Bayern ist eine **schriftliche Genehmigung** nötig; Anzeige allein reicht dort nicht. | hoch | Abschnitt 3 ergänzt (AVR-Bayern § 5 Abs. 2), Muster mit Variante „Antrag auf Genehmigung“, Überblick Zeile 3 | AVR-Bayern, Internetausgabe 17.07.2026, diakonie-bayern.de (Link in Abschnitt 3) |
+| § 3 Abs. 4 TV-L (Wortlaut) | offen | Zitat nicht selbst bestätigt: gesetze-bayern.de war in dieser Prüfung nicht abrufbar (Abruf nicht freigegeben). Unverändert gelassen. | https://www.gesetze-bayern.de/Content/Document/TV_L-3 |
+| Kleinunternehmer: „voraussichtlich 100.000 €“ ist altes Recht. Seit 2025 zählt der tatsächliche Umsatz; im Gründungsjahr gilt 25.000 € schon für das laufende Jahr. | hoch | Zeile neu gefasst, „mit Steuerberatung klären“ | § 19 Abs. 1 UStG (gesetze-im-internet.de); Gründungsjahr nur über IHK Berlin belegt, bundesfinanzministerium.de (Schreiben 18.03.2025) nicht abrufbar → mit Steuerberatung klären |
+| Gewerbe: „vor Beginn“ stand als Gesetz da. § 14 GewO sagt „gleichzeitig“; „vor Beginn“ sagt das BayernPortal. | gering | Abschnitt 1 und Überblick getrennt dargestellt | § 14 Abs. 1 GewO; BayernPortal (Stand 21.09.2026) |
+| Gewerbe: Gebühr 25 bis 100 €, Tarif-Nr. 5.III.5/2.; elektronisch ohne Unterschrift | bestätigt | „ohne Unterschrift“ nur auf den elektronischen Weg bezogen | BayernPortal (Stand 21.09.2026) |
+| Steuerliche Erfassung: Frist 1 Monat, elektronisch, Papier nur bei unbilliger Härte | bestätigt | Absätze ergänzt (§ 138 Abs. 1b, Abs. 4 AO) | § 138 AO (gesetze-im-internet.de) |
+| Google: Frist 01.02.2027, Anzeige ab 01.03.2027, Telefon und Anschrift bei persönlichen Konten, kein Hinweis zu anderer Anschrift | bestätigt | Folge bei Fristversäumnis ergänzt | Play-Console-Hilfe „Trader status declaration“ (Link in Abschnitt 4) |
+| Apple: „2025 aus dem EU-Store genommen“ stand nicht auf der genannten Seite | mittel | Eigene Apple-Quelle mit Datum 17.02.2025 eingesetzt; Klickweg und Pflichtangaben bestätigt | developer.apple.com/news/?id=einwn76m; Apple-Hilfeseite (Link in Abschnitt 4) |
+| DSA: Rechtsgrundlage fehlte | gering | Art. 30 Verordnung (EU) 2022/2065 genannt; Hinweis, dass die Fristen Store-Fristen sind | Wortlaut **nicht** selbst bestätigt (eur-lex.europa.eu nicht automatisch abrufbar) → offen, Anwalt C11 |
+| Mustertext Rechteeinräumung: „Inhaber aller Rechte“ ist als Zusicherung zu stark (Bestandteile Dritter; Schutz von KI-erzeugtem Code offen). Weitergabe der Rechte an Apple und Käufer fehlte. | hoch | Ziffer 1 und 2 geändert, Hinweis vor dem Muster | § 2 Abs. 2 UrhG (gesetze-im-internet.de); Anwalt C10 |
+| LICENSE-Vorschlag: Kopierverbot widersprach den GitHub-Bedingungen (Fork); fremde Inhalte im Repo (gespeicherte Behördenseiten unter `content/quellen/roh/`) waren nicht ausgenommen | mittel | Text ergänzt | GitHub-Bedingungen heute nicht abgerufen → Anwalt |
+| Nutzungsbedingungen Abschnitt 4: Kern stimmt mit § 327f BGB überein. Abs. 2 Nr. 2 (fehlerhafte Installationsanleitung) fehlte; „sobald … veröffentlicht“ versprach sofortige Updates; Information über Updates (Abs. 1 Satz 1) fehlte | mittel | drei Sätze angepasst, in `docs/` und `site/` gleich | § 327f BGB (gesetze-im-internet.de) |
+| Nutzungsbedingungen: „mindestens solange SoLo im Store angeboten wird“ und die jährliche Regelprüfung gehen über das gesetzliche Mindestmaß hinaus (freiwillige Zusage, gewollt) | Hinweis | belassen; Anwalt B6 soll Dauer und Umfang bestätigen | § 327f Abs. 1 Satz 3 Nr. 2 BGB |
+| Store-Satz „… geprüft und per Update aktualisiert“: fa, fa-AF, ps, so sinngleich (Rückübersetzung: „Die Regeln werden jedes Jahr am Anfang des [Kalender-]Jahres geprüft und per App-Update erneuert“). Der Satz verspricht jedes Jahr ein Update; die Nutzungsbedingungen sagen „bei Bedarf“. | gering | Somali: Schreibweise „sannadka“ vereinheitlicht, Zeichenzahl angepasst. Unterschied zu „bei Bedarf“ belassen (Anwalt B6) | eigene Rückübersetzung, keine Muttersprachler-Prüfung |
