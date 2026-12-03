@@ -65,7 +65,7 @@ Stand: 03.12.2026. Vorgemerkt von David am 20.11.2026 („Werte aus Dokumenten �
 ## Offen
 
 - Texte nur Deutsch und Einfache Sprache (in anderen App-Sprachen deutscher Text mit Hinweis „nur auf Deutsch“). Übersetzung in 12 Sprachen offen.
-- Datenschutzerklärung: Satz zur Kontoauszug-Erkennung vormerken (anderer Zweig), siehe Bericht.
+- Datenschutzerklärung: Punkt „Werte vom Kontoauszug übernehmen“ eingetragen (03.12.2026, alle sechs Fassungen); Stand-Datum bei Freischaltung anpassen.
 - `docs/UMFANG-START.md`: Zeile „Kontoauszug“ nach dem Zusammenführen ergänzen (dort ändert gerade ein anderer Zweig dieselbe Tabelle).
 - CSV mit Punkt als Dezimalzeichen (z. B. englischer N26-Export) wird nicht erkannt.
 - Gerätetest mit echten Fotos (ML Kit / Vision) steht aus.
