@@ -86,6 +86,8 @@ Prüfung „Verkaufsreife“ vom 02.12.2026 (Recht/Store, Brief-Funktion).
   (PR #226): Erkennt die App ein Antragsformular, verweist sie auf „Antrag vorbereiten“ und die **Links zu den amtlichen Formularseiten** in den
   Ergebnis-Karten. Sie füllt keine amtlichen Vordrucke aus. Geplant (übernächstes Update, `docs/ERWEITERUNGEN-PLAN.md`): Ausfüllhilfen und
   später das Übernehmen von Angaben in vom Nutzer geladene amtliche PDF – Haftung für vorausgefüllte Felder bitte mit bewerten.
+  Umsetzung (03.12.2026, noch aus): nur Textfelder mit Stammdaten und eindeutigen Beträgen, nie Ankreuzfelder/Unterschrift, Kontrollansicht mit
+  Hinweis „Bitte alle Felder prüfen, du unterschreibst den Antrag.“, neue Datei statt Original (Einzelheiten `docs/AUSFUELLHILFE.md`).
 - Anschriften: PVOG-Suchdienst (öffentlich, § 4 DNG), BayernPortal, Impressen der Behörden; je Anschrift Quelle und Datum. Unsichere Fälle: nur Art der Stelle.
 - Frage: Reicht „Bitte vor dem Absenden prüfen“ bei Anschriften aus amtlichen Verzeichnissen?
 
