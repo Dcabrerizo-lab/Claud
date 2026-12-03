@@ -234,7 +234,7 @@
   "pfl.ui.erg.titel0": "Wahrscheinlich kein Pflegegrad",
   "pfl.ui.erg.wo": "Ergebnis deiner Einschätzung",
   "pfl.ui.erg.hinweis": "Das ist eine Einschätzung. Entscheiden tut die Pflegekasse.",
-  "pfl.ui.erg.besonders": "Pflegegrad 5 wegen einer Sonderregel: Die Person kann beide Arme und beide Beine nicht mehr gebrauchen (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5, auch mit weniger als 90 Punkten.",
+  "pfl.ui.erg.besonders": "Pflegegrad 5 wegen einer Sonderregel: Die Person kann beide Arme und beide Beine nicht mehr gebrauchen (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5, auch mit weniger als {punkte} Punkten.",
   "pfl.ui.erg.besondersPunkte": "Nach den Punkten allein wäre es Pflegegrad {pg}. Wegen der Sonderregel gilt trotzdem Pflegegrad 5.",
   "pfl.ui.erg.besondersPunkte0": "Nach den Punkten allein gäbe es keinen Pflegegrad. Wegen der Sonderregel gilt trotzdem Pflegegrad 5.",
   "pfl.ui.erg.hoeher": "Du hast jetzt Pflegegrad {jetzt}. Nach deiner Einschätzung käme Pflegegrad {pg} in Frage. Ein Antrag auf Höherstufung lohnt sich wahrscheinlich.",

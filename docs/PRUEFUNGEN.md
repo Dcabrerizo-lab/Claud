@@ -33,14 +33,32 @@ nicht erreichbar); das ist gleichwertig und kein Fehler.
 
 **Ergebnis des ersten Laufs:** keine Abweichung zwischen App und Gesetz (Pflegegrad, Punkte, Beträge).
 
-**Offene Auslegungsfrage (für die Fable-Prüfung, App nicht geändert):** Kinder bis 18 Monate mit besonderer Bedarfskonstellation
-(Gebrauchsunfähigkeit beider Arme und Beine). § 15 Abs. 7 SGB XI stuft Säuglinge „abweichend von den Absätzen 3, 4 und 6 Satz 2“
-ein; nach dem Wortlaut gilt Abs. 4 (Pflegegrad 5 unter 90 Punkten) dort nicht. Die App folgt den Begutachtungs-Richtlinien und gibt
-auch Säuglingen Pflegegrad 5 (`erweiterungen/pflege.js`, `rechne`, `besonders`). Der Test lässt hier beide Lesarten zu und zählt die
-Fälle. Nicht eindeutig, daher keine Änderung; zu klären mit der aktuellen BRi-Fassung.
+**Auslegungsfrage geklärt (unabhängige Prüfung 03.12.2026): Die App ist richtig.** Kinder bis 18 Monate mit besonderer
+Bedarfskonstellation (Gebrauchsunfähigkeit beider Arme und Beine) bekommen Pflegegrad 5, auch unter 70 Punkten. § 15 Abs. 7 SGB XI
+(„abweichend von den Absätzen 3, 4 und 6 Satz 2“) ersetzt nur die Punktgrenzen (70 statt 90), schließt Abs. 4 aber nicht aus: Der
+Gesetzgeber überlässt den Richtlinien, „ob und inwieweit eine besondere Bedarfskonstellation auch für Kinder und bezogen auf welche
+Altersstufen gelten soll“ (BT-Drs. 18/5926 S. 114). Die vom BMG genehmigten Richtlinien regeln es ausdrücklich. App, Referenz und
+Test kennen jetzt nur noch diese eine Lesart (`pgBri`/`auslegungsfrage` entfernt, drei feste Grenzfälle ergänzt).
 
-**Annahmen der Referenz, die nicht im Gesetz stehen** (BRi): Bei Kindern bis 18 Monate zählen die Module 1, 2 und 6 nicht (auch
-gesunde Säuglinge sind dort unselbständig, § 15 Abs. 6); „bis zu 18 Monaten“ = unter 18 Monaten; Kind im Sinne von 5.K = unter 18 Jahren.
+**Annahmen der Referenz, die nicht im Gesetz stehen** (BRi vom 26.08.2026, alle bestätigt): Bei Kindern bis 18 Monate zählen die
+Module 1, 2 und 6 nicht (BRi 6.5.1, 6.5.2, 6.5.6, 6.6.1; aus Modul 1 nur KF 4.1.B, statt Modul 4 nur KF 4.4.0); „bis zu 18 Monaten“
+= unter 18 Monaten (BRi Kapitel 6: bis zum Tag, an dem das Kind den 18. Lebensmonat vollendet, §§ 187, 188 BGB); Kind im Sinne von
+5.K = unter 18 Jahren (BRi Kapitel 6: bis zum vollendeten 18. Lebensjahr).
+
+### Prüfvermerk (03.12.2026)
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Pflegegrad 5 bei Kindern bis 18 Monate mit besonderer Bedarfskonstellation: App richtig, keine Rechenänderung | Kein Fehler | Referenz und Test auf eine Lesart gestellt, feste Grenzfälle (0 Punkte, 17 Monate, 18 Monate) | § 15 Abs. 4 und 7 SGB XI, gesetze-im-internet.de/sgb_11/__15.html; BRi vom 26.08.2026 (genehmigt BMG 28.09.2026, in Kraft 01.10.2026), 6.6.1 und KF 4.1.B, md-bund.de; BT-Drs. 18/5926 S. 114, dserver.bundestag.de. Abruf jeweils 03.12.2026 |
+| Ergebnistext nannte auch bei Kindern bis 18 Monate „weniger als 90 Punkten“; dort liegt die Grenze bei 70 | Mittel (falsche Zahl im Text, Ergebnis richtig) | Text mit Platzhalter `{punkte}` (70 oder 90) in allen 13 Sprachen und in Einfacher Sprache; Türkisch wegen der Endung umgestellt („{punkte} sınırının altında“) | § 15 Abs. 7 Nr. 4 SGB XI; BRi 6.6.1 |
+| Quellenangabe im Code: „BRi Kapitel 5, 5.5.x, Fassung AOK-Download“ (nicht amtlich, alte Nummerierung) | Gering | Auf die geltende Fassung des Medizinischen Dienstes Bund umgestellt (Kinder jetzt Kapitel 6, 6.5.x, 6.6.1) | md-bund.de, „Übersicht über zentrale Änderungen“ vom 26.08.2026 |
+| Module 1, 2, 6 bei Kindern bis 18 Monate; Altersgrenzen 18 Monate und 18 Jahre | Kein Fehler | Quellen in der Referenz ergänzt | BRi Kapitel 6, 6.5.1, 6.5.2, 6.5.6, 6.6.1 |
+
+Offen (kein Fehler, Vorschlag): Die Frage „beide Arme und beide Beine gar nicht mehr gebrauchen“ könnte für Kinder bis 18 Monate
+einen eigenen Hinweis bekommen. Nach BRi KF 4.1.B liegt die Konstellation bei Säuglingen vor, wenn „keine Bewegungen der
+Extremitäten erkennbar sind“. Neuer Text in 13 Sprachen, daher nicht in dieser Prüfung. Die neue BRi-Fassung ändert außerdem
+Einzelheiten in Modul 3, 5 und 6 (BSG-Urteile vom 12.12.2024 zu Diabetes Typ 1/Mukoviszidose, Nasentropfen, „überwiegend
+selbständig“); ob Hilfetexte der Selbsteinschätzung betroffen sind, wurde hier nicht geprüft.
 
 ## Prüfpakete Sprachen
 

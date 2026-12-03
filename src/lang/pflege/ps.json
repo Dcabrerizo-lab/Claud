@@ -234,7 +234,7 @@
   "pfl.ui.erg.titel0": "احتمالاً د پاملرنې درجه (Pflegegrad) نشته",
   "pfl.ui.erg.wo": "ستاسو د ارزونې پایله",
   "pfl.ui.erg.hinweis": "دا اټکل دی. پرېکړه د پاملرنې بیمې صندوق (Pflegekasse) کوي.",
-  "pfl.ui.erg.besonders": "د پاملرنې درجه (Pflegegrad) 5 د یوې ځانګړې قاعدې له امله: کس نور خپل دواړه لاسونه او دواړه پښې نشي کارولی (besondere Bedarfskonstellation، § 15 Abs. 4 SGB XI). بیا Pflegegrad 5 پلي کېږي، حتی له 90 څخه په لږو نمرو هم.",
+  "pfl.ui.erg.besonders": "د پاملرنې درجه (Pflegegrad) 5 د یوې ځانګړې قاعدې له امله: کس نور خپل دواړه لاسونه او دواړه پښې نشي کارولی (besondere Bedarfskonstellation، § 15 Abs. 4 SGB XI). بیا Pflegegrad 5 پلي کېږي، حتی له {punkte} څخه په لږو نمرو هم.",
   "pfl.ui.erg.besondersPunkte": "یوازې د نمرو له مخې به د پاملرنې درجه (Pflegegrad) {pg} وای. د ځانګړې قاعدې له امله بیا هم Pflegegrad 5 پلي کېږي.",
   "pfl.ui.erg.besondersPunkte0": "یوازې د نمرو له مخې به هېڅ د پاملرنې درجه (Pflegegrad) نه وای. د ځانګړې قاعدې له امله بیا هم Pflegegrad 5 پلي کېږي.",
   "pfl.ui.erg.hoeher": "تاسو اوس د پاملرنې درجه (Pflegegrad) {jetzt} لرئ. ستاسو د ارزونې له مخې درجه {pg} کېدای شي. د درجې لوړولو (Höherstufung) غوښتنلیک احتمالاً ګټور دی.",

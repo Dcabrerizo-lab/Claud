@@ -110,6 +110,13 @@ const klick = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
     const t = box.textContent;
     check('[pflege-sonderregel] Pflegegrad 5 mit Erklärung der Sonderregel (§ 15 Abs. 4 SGB XI) direkt unter dem Ergebnis', r.pg === 5 && r.gesamt < 90 && /Wahrscheinlich Pflegegrad 5/.test(t) && box.querySelector('.pa-besonders') && /§ 15 Abs\. 4 SGB XI/.test(box.querySelector('.pa-besonders').textContent), t.slice(0, 400));
     check('[pflege-sonderregel] „Punkte je Bereich“ sagt, welcher Grad nach Punkten allein herauskäme', pgP >= 1 && pgP < 5 && box.querySelector('.pa-punkte-box .pa-besonders-punkte') && box.querySelector('.pa-punkte-box .pa-besonders-punkte').textContent.indexOf('Pflegegrad ' + pgP + '.') > 0, pgP);
+    check('[pflege-sonderregel] Erwachsene: Grenze 90 Punkte im Text', /weniger als 90 Punkten/.test(box.querySelector('.pa-besonders') ? box.querySelector('.pa-besonders').textContent : ''));
+    // Kinder bis 18 Monate: Pflegegrad 5 auch unter 70 Punkten (§ 15 Abs. 7 Nr. 4 SGB XI; BRi 26.08.2026, 6.6.1). Prüfung 03.12.2026
+    const baby = Object.assign(PA.neu(), { alterJahre: '0', alterMonate: '8', bk: true });
+    const rb = P.rechne(PA.eingabe(baby, null));
+    PA.start(box, { antworten: baby, ergebnis: true });
+    const tb = box.querySelector('.pa-besonders') ? box.querySelector('.pa-besonders').textContent : '';
+    check('[pflege-sonderregel] Kind bis 18 Monate: Pflegegrad 5, Text nennt 70 statt 90 Punkte', rb.pg === 5 && rb.saeugling && /weniger als 70 Punkten/.test(tb) && !/90/.test(tb) && !/\{punkte\}/.test(tb), tb);
     PA.start(box, { antworten: Object.assign(PA.neu(), { alterJahre: '78', bk: true, vor: { 1: true } }), ergebnis: true });
     check('[pflege-sonderregel] Ohne Punkte: „gäbe es keinen Pflegegrad“', /gäbe es keinen Pflegegrad/.test(box.textContent));
     PA.start(box, { antworten: Object.assign(PA.neu(), { alterJahre: '78', bk: false, vor: { 4: true }, stufen }), ergebnis: true });

@@ -234,7 +234,7 @@
   "pfl.ui.erg.titel0": "Likely no care level (Pflegegrad)",
   "pfl.ui.erg.wo": "Result of your estimate",
   "pfl.ui.erg.hinweis": "This is an estimate. The decision is made by the care insurance fund (Pflegekasse).",
-  "pfl.ui.erg.besonders": "Care level 5 because of a special rule: the person can no longer use both arms and both legs (special care needs, § 15 para. 4 SGB XI). Then care level 5 applies, even with fewer than 90 points.",
+  "pfl.ui.erg.besonders": "Care level 5 because of a special rule: the person can no longer use both arms and both legs (special care needs, § 15 para. 4 SGB XI). Then care level 5 applies, even with fewer than {punkte} points.",
   "pfl.ui.erg.besondersPunkte": "Based on the points alone, it would be care level {pg}. Because of the special rule, care level 5 applies anyway.",
   "pfl.ui.erg.besondersPunkte0": "Based on the points alone, there would be no care level. Because of the special rule, care level 5 applies anyway.",
   "pfl.ui.erg.hoeher": "You now have care level (Pflegegrad) {jetzt}. According to your estimate, care level {pg} could apply. An application for a higher level (Höherstufung) is probably worthwhile.",
