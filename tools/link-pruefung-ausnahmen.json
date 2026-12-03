@@ -1,0 +1,14 @@
+{
+ "hinweis": "Ausnahmen der Link-Prüfung (tools/link-pruefung.js). Jede Ausnahme braucht einen Grund. nicht_pruefbar: Domain wird trotzdem abgefragt; schlägt das fehl, erscheint der Link unter „nicht prüfbar“ (nie verschwiegen).",
+ "ignorieren": [
+  { "muster": "^https?://www\\.w3\\.org/", "grund": "XML-Namensraum (kein Link für Nutzer)" },
+  { "muster": "^https://duckduckgo\\.com/\\?q=", "grund": "Suchvorlage, Suchbegriff wird in der App angehängt" },
+  { "muster": "^https://www\\.teilhabeberatung\\.de/beratung/$", "grund": "Präfix in src/beratung.js (EUTB_WEB), die App hängt den Namen der Stelle an (zusammengesetzte Seiten geprüft 03.12.2026: HTTP 200)" },
+  { "muster": "^https://irgendein-name\\.netlify\\.app", "grund": "Platzhalter in docs/PLAY-TEST.md" }
+ ],
+ "nicht_pruefbar": [
+  { "domain": "gesetze-im-internet.de", "nur_netzfehler": true, "grund": "von GitHub nicht prüfbar: gesetze-im-internet.de antwortet Servern von GitHub oft nicht (Zeitüberschreitung in den ersten Läufen am 03.12.2026, im Probelauf 4 erreichbar), nicht tot. Antwortet die Seite, zählen 404 usw. normal. Lokal prüfen: node tools/link-pruefung.js --nur-gii" }
+ ],
+ "weiterleitung_ok": [],
+ "kein_formular": []
+}
