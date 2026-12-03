@@ -186,7 +186,7 @@
  "ppm.nk.nicht.4": "Kosten für leer stehende Wohnungen trägt der Vermieter.",
  "ppm.nk.nicht.5": "Rechtsschutz- und Mietausfallversicherungen schützen den Vermieter und sind nicht umlagefähig.",
  "ppm.nk.nicht.6": "Eine Notdienstpauschale des Hausmeisters ist nicht umlagefähig (BGH, Urteil vom 18.12.2019, VIII ZR 62/19).",
- "ppm.nk.nicht.7": "Kabelfernsehen ist seit dem 1.7.2024 nicht mehr über die Nebenkosten umlagefähig (Ende des Nebenkostenprivilegs, § 2 Nr. 15 BetrKV neue Fassung).",
+ "ppm.nk.nicht.7": "Kabelfernsehen (Kabelanschluss, Grundgebühren, Gebühren für die Kabelweitersendung) darf seit dem 1.7.2024 nicht mehr über die Nebenkosten abgerechnet werden (Ende des Nebenkostenprivilegs, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Weiter umlagefähig ist nur der Betriebsstrom einer Gemeinschafts-Antenne oder einer Verteilanlage im Haus, bei der Antenne auch ihre regelmäßige Prüfung, wenn die Anlage vor dem 1.12.2021 errichtet wurde. Bitte prüfen, ob der Posten nur solche Kosten enthält.",
  "ppm.sgb2.regel": "Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von {1} (Stufen {2}). Im Bescheid sind nur {3} angesetzt.",
  "ppm.sgb2.mehrAE.1": "Als alleinerziehende Person mit 1 minderjährigen Kind steht ein Mehrbedarf von {1} zu. Im Bescheid sind {2} angesetzt.",
  "ppm.sgb2.mehrAE.n": "Als alleinerziehende Person mit {1} minderjährigen Kindern steht ein Mehrbedarf von {2} zu. Im Bescheid sind {3} angesetzt.",

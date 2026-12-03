@@ -186,7 +186,7 @@
  "ppm.nk.nicht.4": "Les frais des logements vides sont à la charge du bailleur.",
  "ppm.nk.nicht.5": "Les assurances protection juridique et perte de loyer protègent le bailleur et ne peuvent pas être répercutées.",
  "ppm.nk.nicht.6": "Un forfait de service d'urgence du concierge ne peut pas être répercuté (BGH, arrêt du 18.12.2019, VIII ZR 62/19).",
- "ppm.nk.nicht.7": "Depuis le 1.7.2024, la télévision par câble ne peut plus être répercutée dans les charges (fin du privilège des charges, § 2 Nr. 15 BetrKV nouvelle version).",
+ "ppm.nk.nicht.7": "Depuis le 1.7.2024, la télévision par câble (raccordement au câble, frais de base, redevances de retransmission par câble) ne peut plus être facturée dans les charges (Nebenkosten) (fin du privilège des charges, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Seule l'électricité de fonctionnement d'une antenne collective ou d'une installation de distribution dans l'immeuble reste répercutable, pour l'antenne aussi son contrôle régulier, si l'installation a été mise en place avant le 1.12.2021. À vérifier : le poste ne doit contenir que ces frais.",
  "ppm.sgb2.regel": "Pour la communauté de besoins (Bedarfsgemeinschaft), les besoins de base (Regelbedarfe) s'élèvent à {1} (niveaux {2}). La décision ne retient que {3}.",
  "ppm.sgb2.mehrAE.1": "En tant que parent isolé avec 1 enfant mineur, un besoin supplémentaire (Mehrbedarf) de {1} est dû. La décision retient {2}.",
  "ppm.sgb2.mehrAE.n": "En tant que parent isolé avec {1} enfants mineurs, un besoin supplémentaire (Mehrbedarf) de {2} est dû. La décision retient {3}.",

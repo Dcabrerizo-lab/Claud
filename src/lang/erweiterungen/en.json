@@ -114,7 +114,7 @@
  "ppx.113": "Housing benefit office (Wohngeldstelle)",
  "ppx.114": "Housing benefit (Wohngeld) number / file number",
  "ppx.115": "Income of household members",
- "ppx.116": "Enter the average amounts of the last six months before the application. The Familienkasse also calculates with this period. SoLo recalculates with the same rules as the app.",
+ "ppx.116": "Enter the average amounts of the six months before the start of the approval period (Bewilligungszeitraum). It is stated in the decision (Bescheid) and usually begins with the month in which you applied (§ 6a Abs. 7 und 8 BKGG). The Familienkasse also calculates with this period. SoLo recalculates with the same rules as the app.",
  "ppx.117": "Parents (month)",
  "ppx.118": "Parents in the household",
  "ppx.119": "one parent (single parent)",
@@ -492,7 +492,7 @@
  "ppx.496": "Not checked: costly diet, additional needs of 35 % with integration assistance, one-off needs, assets, income from letting or self-employment, reasonableness of the rent. Housing benefit (Wohngeld) and basic income support exclude each other.",
  "ppx.497": "Basic pension allowance calculated from the net pension because the gross pension is missing; with the gross pension it may be somewhat higher (§ 82a SGB XII).",
  "ppx.498": "Not checked: rent level of the municipality (please take it from the decision), self-employed income, assets, subletting, home ownership (Lastenzuschuss), allowances for children with their own income and for carers, basic pension allowance for company or private pensions (applies only to the statutory pension), income over a whole year with changing amounts. Parental allowance: without stating whether Basiselterngeld or ElterngeldPlus, SoLo cautiously uses the smaller allowance (150 instead of 300 € per child).",
- "ppx.499": "The Familienkasse calculates with the average of the last six months before the application (§ 6a Abs. 8 BKGG). Please enter these amounts. Not checked: assets, additional needs other than for single parents, self-employed people, housing benefit (Wohngeld) as income, education and participation.",
+ "ppx.499": "The Familienkasse calculates with the average of the six months before the start of the approval period (Bewilligungszeitraum) (§ 6a Abs. 8 BKGG). It is stated in the decision (Bescheid) and usually begins with the month in which you applied (§ 6a Abs. 7 BKGG). Please enter these amounts. Not checked: assets, additional needs other than for single parents, self-employed people, housing benefit (Wohngeld) as income, education and participation.",
  "ppx.500": "The parents need at least {1} gross income per month (minimum income limit). Below that there is no child supplement (Kinderzuschlag).",
  "ppx.501": "If a child has their own insurance (for example liability), the Familienkasse first deducts 30 € per month from their maintenance. Then the child supplement (Kinderzuschlag) may be up to {1} higher.",
  "ppx.502": "If a child earns their own money (for example in training), the Familienkasse deducts an allowance (up to {2}) in addition to {1}. Then the child supplement (Kinderzuschlag) may be up to {3} higher."

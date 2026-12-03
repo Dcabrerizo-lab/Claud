@@ -114,7 +114,7 @@
  "ppx.113": "Biroul pentru ajutorul de locuință (Wohngeldstelle)",
  "ppx.114": "Număr ajutor de locuință (Wohngeld) / număr de dosar",
  "ppx.115": "Veniturile membrilor gospodăriei",
- "ppx.116": "Introdu sumele medii din ultimele șase luni înainte de cerere. Familienkasse calculează tot cu această perioadă. SoLo recalculează cu aceleași reguli ca aplicația.",
+ "ppx.116": "Introdu sumele medii din cele șase luni dinaintea începutului perioadei de acordare (Bewilligungszeitraum). Ea apare în decizie (Bescheid) și începe de obicei cu luna în care ai depus cererea (§ 6a Abs. 7 und 8 BKGG). Familienkasse calculează tot cu această perioadă. SoLo recalculează cu aceleași reguli ca aplicația.",
  "ppx.117": "Părinți (lună)",
  "ppx.118": "Părinți în gospodărie",
  "ppx.119": "un părinte (părinte singur)",
@@ -492,7 +492,7 @@
  "ppx.496": "Neverificat: alimentație costisitoare, necesar suplimentar de 35 % la ajutor de integrare, nevoi unice, avere, venit din închiriere sau activitate independentă, caracterul adecvat al chiriei. Ajutorul de locuință (Wohngeld) și venitul minim se exclud reciproc.",
  "ppx.497": "Suma scutită Grundrente calculată din pensia netă, pentru că lipsește pensia brută; cu pensia brută poate fi ceva mai mare (§ 82a SGB XII).",
  "ppx.498": "Neverificat: treapta de chirie a comunei (preia-o din decizie), venit din activitate independentă, avere, subînchiriere, locuință proprie (Lastenzuschuss), sume scutite pentru copii cu venit propriu și pentru îngrijitori, suma scutită Grundrente la pensii ocupaționale sau private (se aplică doar la pensia legală), venit pe un an întreg cu sume variabile. Indemnizație parentală: fără a indica Basiselterngeld sau ElterngeldPlus, SoLo calculează prudent cu suma scutită mai mică (150 în loc de 300 € per copil).",
- "ppx.499": "Familienkasse calculează cu media ultimelor șase luni înainte de cerere (§ 6a Abs. 8 BKGG). Introdu aceste sume. Neverificat: avere, necesar suplimentar în afară de părinte singur, independenți, ajutorul de locuință (Wohngeld) ca venit, educație și participare.",
+ "ppx.499": "Familienkasse calculează cu media celor șase luni dinaintea începutului perioadei de acordare (Bewilligungszeitraum) (§ 6a Abs. 8 BKGG). Ea apare în decizie (Bescheid) și începe de obicei cu luna în care ai depus cererea (§ 6a Abs. 7 BKGG). Introdu aceste sume. Neverificat: avere, necesar suplimentar în afară de părinte singur, independenți, ajutorul de locuință (Wohngeld) ca venit, educație și participare.",
  "ppx.500": "Părinții au nevoie de cel puțin {1} venit brut pe lună (pragul minim de venit). Sub acesta nu există supliment pentru copii (Kinderzuschlag).",
  "ppx.501": "Dacă un copil are asigurare proprie (de exemplu răspundere civilă), Familienkasse scade mai întâi 30 € pe lună din pensia lui de întreținere. Atunci suplimentul pentru copii (Kinderzuschlag) poate ieși cu până la {1} mai mare.",
  "ppx.502": "Dacă un copil câștigă bani proprii (de exemplu în formare), Familienkasse scade pe lângă {1} încă o sumă scutită (până la {2}). Atunci suplimentul pentru copii (Kinderzuschlag) poate ieși cu până la {3} mai mare."

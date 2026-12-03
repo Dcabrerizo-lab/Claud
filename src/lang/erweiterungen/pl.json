@@ -114,7 +114,7 @@
  "ppx.113": "Biuro dodatku mieszkaniowego (Wohngeldstelle)",
  "ppx.114": "Numer dodatku mieszkaniowego (Wohngeld) / sygnatura akt",
  "ppx.115": "Dochody członków gospodarstwa domowego",
- "ppx.116": "Wpisz średnie kwoty z ostatnich sześciu miesięcy przed wnioskiem. Familienkasse też liczy według tego okresu. SoLo przelicza według tych samych zasad co aplikacja.",
+ "ppx.116": "Wpisz średnie kwoty z sześciu miesięcy przed początkiem okresu przyznania (Bewilligungszeitraum). Okres ten jest podany w decyzji (Bescheid) i zwykle zaczyna się od miesiąca, w którym złożyłeś/-aś wniosek (§ 6a Abs. 7 und 8 BKGG). Familienkasse też liczy według tego okresu. SoLo przelicza według tych samych zasad co aplikacja.",
  "ppx.117": "Rodzice (miesiąc)",
  "ppx.118": "Rodzice w gospodarstwie domowym",
  "ppx.119": "jeden rodzic (samotnie wychowujący)",
@@ -492,7 +492,7 @@
  "ppx.496": "Nie sprawdzono: kosztowne odżywianie, potrzeba dodatkowa 35 % przy pomocy integracyjnej, potrzeby jednorazowe, majątek, dochód z najmu lub działalności na własny rachunek, adekwatność czynszu. Dodatek mieszkaniowy (Wohngeld) i zabezpieczenie podstawowe wykluczają się nawzajem.",
  "ppx.497": "Kwotę wolną Grundrente obliczono z emerytury netto, bo brakuje emerytury brutto; z emeryturą brutto może być nieco wyższa (§ 82a SGB XII).",
  "ppx.498": "Nie sprawdzono: stopień czynszu gminy (przejmij z decyzji), dochód z działalności na własny rachunek, majątek, podnajem, własne mieszkanie (Lastenzuschuss), kwoty wolne dla dzieci z własnym dochodem i dla opiekunów, kwota wolna Grundrente przy emeryturze zakładowej lub prywatnej (dotyczy tylko emerytury ustawowej), dochód przez cały rok w zmiennych kwotach. Zasiłek rodzicielski: bez podania, czy Basiselterngeld czy ElterngeldPlus, SoLo ostrożnie liczy z mniejszą kwotą wolną (150 zamiast 300 € na dziecko).",
- "ppx.499": "Familienkasse liczy według średniej z ostatnich sześciu miesięcy przed wnioskiem (§ 6a Abs. 8 BKGG). Wpisz te kwoty. Nie sprawdzono: majątek, potrzeby dodatkowe inne niż samotnego rodzica, osoby samozatrudnione, dodatek mieszkaniowy (Wohngeld) jako dochód, edukacja i uczestnictwo.",
+ "ppx.499": "Familienkasse liczy według średniej z sześciu miesięcy przed początkiem okresu przyznania (Bewilligungszeitraum) (§ 6a Abs. 8 BKGG). Okres ten jest podany w decyzji (Bescheid) i zwykle zaczyna się od miesiąca, w którym złożyłeś/-aś wniosek (§ 6a Abs. 7 BKGG). Wpisz te kwoty. Nie sprawdzono: majątek, potrzeby dodatkowe inne niż samotnego rodzica, osoby samozatrudnione, dodatek mieszkaniowy (Wohngeld) jako dochód, edukacja i uczestnictwo.",
  "ppx.500": "Rodzice potrzebują co najmniej {1} dochodu brutto miesięcznie (minimalny próg dochodu). Poniżej nie ma dodatku na dzieci (Kinderzuschlag).",
  "ppx.501": "Jeśli dziecko ma własne ubezpieczenie (np. OC), Familienkasse najpierw odlicza od jego alimentów 30 € miesięcznie. Wtedy dodatek na dzieci (Kinderzuschlag) może być wyższy o maksymalnie {1}.",
  "ppx.502": "Jeśli dziecko samo zarabia (np. w trakcie nauki zawodu), Familienkasse oprócz {1} odlicza jeszcze kwotę wolną (do {2}). Wtedy dodatek na dzieci (Kinderzuschlag) może być wyższy o maksymalnie {3}."

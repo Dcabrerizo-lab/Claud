@@ -186,7 +186,7 @@
  "ppm.nk.nicht.4": "Boş dairelerin giderlerini ev sahibi öder.",
  "ppm.nk.nicht.5": "Hukuki koruma ve kira kaybı sigortaları ev sahibini korur ve kiracıya yansıtılamaz.",
  "ppm.nk.nicht.6": "Kapıcının acil servis götürü ücreti kiracıya yansıtılamaz (BGH, 18.12.2019 tarihli karar, VIII ZR 62/19).",
- "ppm.nk.nicht.7": "Kablolu televizyon 1.7.2024'ten beri yan giderler üzerinden yansıtılamaz (yan gider ayrıcalığının sona ermesi, § 2 Nr. 15 BetrKV yeni hali).",
+ "ppm.nk.nicht.7": "Kablolu televizyon (kablo bağlantısı, temel ücretler, kablo yayın iletimi ücretleri) 1.7.2024'ten beri yan giderler (Nebenkosten) üzerinden faturalandırılamaz (yan gider ayrıcalığının sona ermesi, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Yalnızca binadaki ortak anten veya dağıtım tesisinin işletme elektriği, antende ayrıca düzenli kontrolü, yansıtılabilir; tesis 1.12.2021'den önce kurulduysa. Kalemin yalnızca bu tür giderleri içerip içermediği kontrol edilmeli.",
  "ppm.sgb2.regel": "İhtiyaç topluluğu (Bedarfsgemeinschaft) için {1} temel ihtiyaç (Regelbedarf) çıkıyor (kademeler {2}). Kararda yalnızca {3} esas alınmış.",
  "ppm.sgb2.mehrAE.1": "1 reşit olmayan çocuğu olan tek ebeveyn olarak {1} ek ihtiyaç (Mehrbedarf) hakkı var. Kararda {2} esas alınmış.",
  "ppm.sgb2.mehrAE.n": "{1} reşit olmayan çocuğu olan tek ebeveyn olarak {2} ek ihtiyaç (Mehrbedarf) hakkı var. Kararda {3} esas alınmış.",

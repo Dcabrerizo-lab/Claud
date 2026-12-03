@@ -10,7 +10,7 @@
  "ppx.073": "Pour le minimum vieillesse (Grundsicherung im Alter) et en cas d'incapacité de travail versé par l'office social (Sozialamt). Saisissez les montants pour un mois. SoLo recalcule avec les mêmes règles que l'application, avec en plus l'abattement pour les retraites d'entreprise, Riester et privées.",
  "ppx.092": "Voici ce qui figure dans votre décision (mois)",
  "ppx.098": "Saisissez les informations de la décision (montants par mois). Le calcul correspond au simulateur officiel d'aide au logement (Wohngeld) à 1 € près au maximum.",
- "ppx.116": "Saisissez les montants moyens des six derniers mois avant la demande. La Familienkasse calcule aussi avec cette période. SoLo recalcule avec les mêmes règles que l'application.",
+ "ppx.116": "Saisissez les montants moyens des six mois précédant le début de la période d'attribution (Bewilligungszeitraum). Elle figure dans la décision (Bescheid) et commence le plus souvent avec le mois où vous avez fait la demande (§ 6a Abs. 7 und 8 BKGG). La Familienkasse calcule aussi avec cette période. SoLo recalcule avec les mêmes règles que l'application.",
  "ppx.157": "Votre nom",
  "ppx.165": "Autre courrier ou vous ne savez pas",
  "ppx.166": "Scannez le courrier ou collez le texte. SoLo cherche un délai.",
@@ -64,6 +64,6 @@
  "ppx.461": "Lisez plus bas ce que vous devriez vérifier.",
  "ppx.492": "Indiquez au moins un adulte.",
  "ppx.493": "Une communauté de besoins compte au maximum deux partenaires adultes. Vérifiez les autres adultes comme une communauté de besoins à part.",
- "ppx.499": "La Familienkasse calcule avec la moyenne des six derniers mois avant la demande (§ 6a Abs. 8 BKGG). Saisissez ces montants. Non vérifié : patrimoine, besoins supplémentaires autres que pour parent isolé, indépendants, aide au logement (Wohngeld) comme revenu, éducation et participation.",
+ "ppx.499": "La Familienkasse calcule avec la moyenne des six mois précédant le début de la période d'attribution (Bewilligungszeitraum) (§ 6a Abs. 8 BKGG). Elle figure dans la décision (Bescheid) et commence le plus souvent avec le mois où vous avez fait la demande (§ 6a Abs. 7 BKGG). Saisissez ces montants. Non vérifié : patrimoine, besoins supplémentaires autres que pour parent isolé, indépendants, aide au logement (Wohngeld) comme revenu, éducation et participation.",
  "ppm.pk.k.2.10": "Comprendre des demandes simples, p. ex. « Asseyez-vous, s'il vous plaît »"
 }

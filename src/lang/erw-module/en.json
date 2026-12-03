@@ -186,7 +186,7 @@
  "ppm.nk.nicht.4": "Costs for empty flats are paid by the landlord.",
  "ppm.nk.nicht.5": "Legal expenses and rent loss insurance protect the landlord and cannot be passed on.",
  "ppm.nk.nicht.6": "An emergency service flat fee of the caretaker cannot be passed on (BGH, judgment of 18.12.2019, VIII ZR 62/19).",
- "ppm.nk.nicht.7": "Since 1.7.2024, cable TV can no longer be passed on via the service charges (end of the service charge privilege, § 2 Nr. 15 BetrKV new version).",
+ "ppm.nk.nicht.7": "Cable TV (cable connection, basic fees, fees for cable retransmission) may no longer be billed via the service charges (Nebenkosten) since 1.7.2024 (end of the service charge privilege, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Only the operating electricity of a shared antenna or a distribution system in the building can still be passed on, for the antenna also its regular inspection, if the system was installed before 1.12.2021. Please check whether the item contains only such costs.",
  "ppm.sgb2.regel": "For the benefit community (Bedarfsgemeinschaft), the standard needs (Regelbedarfe) come to {1} (levels {2}). The decision only applies {3}.",
  "ppm.sgb2.mehrAE.1": "As a single parent with 1 minor child, an additional need (Mehrbedarf) of {1} applies. The decision applies {2}.",
  "ppm.sgb2.mehrAE.n": "As a single parent with {1} minor children, an additional need (Mehrbedarf) of {2} applies. The decision applies {3}.",

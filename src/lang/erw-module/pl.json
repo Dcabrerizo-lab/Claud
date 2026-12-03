@@ -186,7 +186,7 @@
  "ppm.nk.nicht.4": "Koszty pustych mieszkań ponosi wynajmujący.",
  "ppm.nk.nicht.5": "Ubezpieczenia ochrony prawnej i utraty czynszu chronią wynajmującego i nie można ich przerzucać na najemcę.",
  "ppm.nk.nicht.6": "Ryczałtu za pogotowie gospodarza domu nie można przerzucać na najemcę (BGH, wyrok z 18.12.2019, VIII ZR 62/19).",
- "ppm.nk.nicht.7": "Od 1.7.2024 telewizji kablowej nie można już rozliczać w kosztach dodatkowych (koniec przywileju, § 2 Nr. 15 BetrKV w nowym brzmieniu).",
+ "ppm.nk.nicht.7": "Telewizji kablowej (przyłącze kablowe, opłaty podstawowe, opłaty za retransmisję kablową) od 1.7.2024 nie wolno już rozliczać w kosztach dodatkowych (Nebenkosten) (koniec przywileju, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Nadal można przenosić tylko koszt prądu do pracy anteny zbiorczej lub instalacji rozdzielczej w budynku, przy antenie także jej regularny przegląd, jeśli instalację wykonano przed 1.12.2021. Należy sprawdzić, czy pozycja obejmuje tylko takie koszty.",
  "ppm.sgb2.regel": "Dla wspólnoty potrzeb (Bedarfsgemeinschaft) potrzeby podstawowe (Regelbedarfe) wynoszą {1} (stopnie {2}). W decyzji przyjęto tylko {3}.",
  "ppm.sgb2.mehrAE.1": "Samotnemu rodzicowi z 1 niepełnoletnim dzieckiem przysługuje dodatkowa potrzeba (Mehrbedarf) {1}. W decyzji przyjęto {2}.",
  "ppm.sgb2.mehrAE.n": "Samotnemu rodzicowi z niepełnoletnimi dziećmi ({1}) przysługuje dodatkowa potrzeba (Mehrbedarf) {2}. W decyzji przyjęto {3}.",

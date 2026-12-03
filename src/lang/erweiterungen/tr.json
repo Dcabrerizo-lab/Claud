@@ -114,7 +114,7 @@
  "ppx.113": "Konut yardımı dairesi (Wohngeldstelle)",
  "ppx.114": "Konut yardımı (Wohngeld) numarası / dosya numarası",
  "ppx.115": "Hane üyelerinin geliri",
- "ppx.116": "Başvurudan önceki son altı ayın ortalama tutarlarını gir. Familienkasse de bu süreyle hesaplar. SoLo uygulamayla aynı kurallarla yeniden hesaplar.",
+ "ppx.116": "Onay döneminin (Bewilligungszeitraum) başlamasından önceki altı ayın ortalama tutarlarını gir. Bu dönem kararda (Bescheid) yazar ve çoğunlukla başvuruyu yaptığın ayla başlar (§ 6a Abs. 7 und 8 BKGG). Familienkasse de bu süreyle hesaplar. SoLo uygulamayla aynı kurallarla yeniden hesaplar.",
  "ppx.117": "Ebeveynler (ay)",
  "ppx.118": "Hanedeki ebeveynler",
  "ppx.119": "bir ebeveyn (yalnız ebeveyn)",
@@ -492,7 +492,7 @@
  "ppx.496": "Kontrol edilmedi: masraflı beslenme, uyum yardımında %35 ek ihtiyaç, tek seferlik ihtiyaçlar, varlık, kira veya serbest meslek geliri, kiranın uygunluğu. Konut yardımı (Wohngeld) ve temel güvence birbirini dışlar.",
  "ppx.497": "Brüt emekli maaşı eksik olduğu için Grundrente muafiyeti net emekli maaşından hesaplandı; brüt emekli maaşıyla biraz daha yüksek olabilir (§ 82a SGB XII).",
  "ppx.498": "Kontrol edilmedi: belediyenin kira kademesi (lütfen karardan al), serbest meslek geliri, varlık, alt kira, ev sahipliği (Lastenzuschuss), kendi geliri olan çocuklar ve bakım verenler için muafiyetler, işyeri veya özel emekli maaşlarında Grundrente muafiyeti (yalnızca yasal emekli maaşı için geçerli), tüm yıl boyunca değişen tutarlarda gelir. Ebeveyn parası: Basiselterngeld mi ElterngeldPlus mı olduğu belirtilmezse SoLo dikkatli davranarak küçük muafiyetle hesaplar (çocuk başına 300 yerine 150 €).",
- "ppx.499": "Familienkasse başvurudan önceki son altı ayın ortalamasıyla hesaplar (§ 6a Abs. 8 BKGG). Lütfen bu tutarları gir. Kontrol edilmedi: varlık, yalnız ebeveyn dışındaki ek ihtiyaçlar, serbest çalışanlar, gelir olarak konut yardımı (Wohngeld), eğitim ve katılım.",
+ "ppx.499": "Familienkasse, onay döneminin (Bewilligungszeitraum) başlamasından önceki altı ayın ortalamasıyla hesaplar (§ 6a Abs. 8 BKGG). Bu dönem kararda (Bescheid) yazar ve çoğunlukla başvuruyu yaptığın ayla başlar (§ 6a Abs. 7 BKGG). Lütfen bu tutarları gir. Kontrol edilmedi: varlık, yalnız ebeveyn dışındaki ek ihtiyaçlar, serbest çalışanlar, gelir olarak konut yardımı (Wohngeld), eğitim ve katılım.",
  "ppx.500": "Ebeveynlerin ayda en az {1} brüt gelire ihtiyacı var (asgari gelir sınırı). Bunun altında çocuk ek ödemesi (Kinderzuschlag) yoktur.",
  "ppx.501": "Bir çocuğun kendi sigortası varsa (örneğin sorumluluk sigortası), Familienkasse önce nafakasından ayda 30 € düşer. O zaman çocuk ek ödemesi (Kinderzuschlag) {1} tutarına kadar daha yüksek çıkabilir.",
  "ppx.502": "Bir çocuk kendi parasını kazanıyorsa (örneğin meslek eğitiminde), Familienkasse {1} dışında bir muafiyet daha düşer ({2} tutarına kadar). O zaman çocuk ek ödemesi (Kinderzuschlag) {3} tutarına kadar daha yüksek çıkabilir."

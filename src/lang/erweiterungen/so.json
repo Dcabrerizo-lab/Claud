@@ -114,7 +114,7 @@
  "ppx.113": "Xafiiska kaalmada guriga (Wohngeldstelle)",
  "ppx.114": "Lambarka kaalmada guriga (Wohngeld) / lambarka faylka",
  "ppx.115": "Dakhliga xubnaha qoyska",
- "ppx.116": "Geli celceliska lacagaha lixda bilood ee ugu dambeeyay codsiga ka hor. Familienkasse sidoo kale muddadan ayay ku xisaabisaa. SoLo waxay dib u xisaabisaa iyadoo adeegsanaysa xeerarka app-ka oo kale.",
+ "ppx.116": "Geli celceliska lacagaha lixda bilood ka hor bilowga muddada oggolaanshaha (Bewilligungszeitraum). Muddadan waxay ku qoran tahay go'aanka (Bescheid), badanaana waxay ka bilaabataa bisha aad codsiga gudbisay (§ 6a Abs. 7 und 8 BKGG). Familienkasse sidoo kale muddadan ayay ku xisaabisaa. SoLo waxay dib u xisaabisaa iyadoo adeegsanaysa xeerarka app-ka oo kale.",
  "ppx.117": "Waalidiinta (bil)",
  "ppx.118": "Waalidiinta qoyska",
  "ppx.119": "hal waalid (keligiis)",
@@ -492,7 +492,7 @@
  "ppx.496": "Lama hubin: cunto qaali ah, baahi dheeraad ah 35 % oo leh caawimaad is-dhexgal, baahiyo hal mar ah, hanti, dakhli kiro ama shaqo madax-bannaan, ku habboonaanta kirada. Kaalmada guriga (Wohngeld) iyo sugnaanta aasaasiga ah way is diidaan.",
  "ppx.497": "Lacagta laga dhaafo Grundrente waxaa laga xisaabiyay hawlgabka saafiga, sababtoo ah hawlgabka brutto lama gelin; marka hawlgabka brutto lagu xisaabiyo, lacagta laga dhaafo way yara badnaan kartaa (§ 82a SGB XII).",
  "ppx.498": "Lama hubin: heerka kirada degmada (fadlan ka qaado go'aanka), dakhli shaqo madax-bannaan, hanti, kiro hoose, guri lahaansho (Lastenzuschuss), lacagaha laga dhaafo carruurta leh dakhli u gaar ah iyo daryeelayaasha, lacagta laga dhaafo Grundrente ee hawlgabka shirkadda ama kan gaarka ah (kaliya hawlgabka sharciga ah ayay khusaysaa), dakhli sannad dhan ah oo lacagihiisu is beddelayaan. Lacagta waalidka: iyadoo aan la sheegin Basiselterngeld ama ElterngeldPlus, SoLo si taxaddar leh ayay ugu xisaabisaa lacagta laga dhaafo ee yar (150 halkii 300 € ilmo kasta).",
- "ppx.499": "Familienkasse waxay ku xisaabisaa celceliska lixda bilood ee ugu dambeeyay codsiga ka hor (§ 6a Abs. 8 BKGG). Fadlan geli lacagahan. Lama hubin: hanti, baahiyo dheeraad ah oo aan ahayn waalid keligiis ah, kuwa shaqo madax-bannaan, kaalmada guriga (Wohngeld) oo dakhli ah, waxbarasho iyo ka qaybgal.",
+ "ppx.499": "Familienkasse waxay ku xisaabisaa celceliska lixda bilood ka hor bilowga muddada oggolaanshaha (Bewilligungszeitraum) (§ 6a Abs. 8 BKGG). Muddadan waxay ku qoran tahay go'aanka (Bescheid), badanaana waxay ka bilaabataa bisha aad codsiga gudbisay (§ 6a Abs. 7 BKGG). Fadlan geli lacagahan. Lama hubin: hanti, baahiyo dheeraad ah oo aan ahayn waalid keligiis ah, kuwa shaqo madax-bannaan, kaalmada guriga (Wohngeld) oo dakhli ah, waxbarasho iyo ka qaybgal.",
  "ppx.500": "Waalidiintu waxay u baahan yihiin ugu yaraan {1} dakhli brutto ah bishii (xadka dakhliga ugu yar). Ka hoos, kaabista carruurta (Kinderzuschlag) ma jirto.",
  "ppx.501": "Haddii ilmuhu leeyahay caymis u gaar ah (tusaale mas'uuliyadda), Familienkasse marka hore waxay ka jartaa masruufkiisa 30 € bishii. Markaas kaabista carruurta (Kinderzuschlag) waxay ka badnaan kartaa ilaa {1}.",
  "ppx.502": "Haddii ilmuhu lacag u gaar ah kasbado (tusaale tababarka), Familienkasse marka laga reebo {1} waxay jartaa lacag kale oo laga dhaafo (ilaa {2}). Markaas kaabista carruurta (Kinderzuschlag) waxay ka badnaan kartaa ilaa {3}."
