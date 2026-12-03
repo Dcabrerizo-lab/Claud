@@ -130,6 +130,8 @@
     const schwach = new Set(((quelle && quelle.unsicher) || []).map((w) => String(w).replace(/\D/g, '')).filter((d) => d.length >= 3));
     const ziffern = (v) => (typeof v === 'number' ? [String(Math.round(v * 100)), Number.isInteger(v) ? String(v) : ''] : isoGut(v) ? [v.slice(8, 10) + v.slice(5, 7) + v.slice(0, 4)] : [String(v).replace(/\D/g, '')]);
     if (schwach.size) for (const [id, v] of Object.entries(f)) if (ziffern(v).some((d) => d && schwach.has(d))) aus.add(id);
+    // 1b. Vom Brieflesen selbst als unsicher gemeldet (erweiterungen/brief-lesen.js: Lesefehler ausgeglichen, zwei Durchläufe uneins)
+    for (const id of (r && r.unsicher) || []) if (f[id] != null) aus.add(id);
     // 2. Wert außerhalb üblicher Spannen
     for (const [id, [lo, hi]] of Object.entries(SPANNE)) { const v = n(id); if (v != null && (v < lo || v > hi)) aus.add(id); }
     // 3. Summe passt nicht: Zahlbetrag = Bedarfe + Unterkunft − Einkommen (wie BescheidSGB2/BescheidGSA rechnen), Spielraum 1 €

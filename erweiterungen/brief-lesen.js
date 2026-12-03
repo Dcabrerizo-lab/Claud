@@ -492,10 +492,24 @@ const BriefLesen = (function () {
       if (m && gueltig(m[1].match(DATUM)) && gueltig(m[2].match(DATUM))) { out.felder['nk-von'] = iso(m[1].match(DATUM)); out.felder['nk-bis'] = iso(m[2].match(DATUM)); }
       const wfl = String(text).match(/(?:Ihre |Wohn)fläche\s*:?\s*(\d+(?:,\d+)?)\s*m/i); if (wfl) out.felder['nk-wfl'] = +wfl[1].replace(',', '.');
       const gfl = String(text).match(/Gesamt(?:wohn)?fläche\s*:?\s*(\d+(?:[.,]\d+)?)\s*m/i); if (gfl) out.felder['nk-gfl'] = +gfl[1].replace('.', '').replace(',', '.');
+      // Plausibilität je Posten (Fototest 03.12.2026: Texterkennung verliert die Spalte „Ihr Anteil“, dann stand die Hauskosten-Zahl als Anteil da):
+      // Hat die Tabelle die Spalten Gesamtkosten und Anteil, braucht ein Posten beide Beträge. Anteil nie größer als die Gesamtkosten; bei
+      // Umlage nach Wohnfläche Anteil = Gesamtkosten × Wohnfläche ÷ Gesamtfläche (Spielraum 1 €). Sonst Posten weglassen (bitte selbst eintragen).
+      const zweiSp = /Gesamt(?:kosten|betrag)\W{0,5}(?:\w+\W{1,3}){0,2}(?:Ihr(?:e)? )?Anteil/i.test(text);
+      const wf = out.felder['nk-wfl'], gf = out.felder['nk-gfl'];
       for (const zl of z) {
         if (!POSTEN.test(zl)) continue;
-        const b = betraege(zl); if (!b.length) continue;
-        out.posten.push({ bez: zl.match(POSTEN)[0], gesamt: b.length > 1 ? b[0] : '', anteil: b[b.length - 1], flaeche: /m²|Wohnfläche|qm/i.test(zl) });
+        let b = betraege(zl); if (!b.length) continue;
+        // „Müllkosten 143,16€ 3 143,16€“ (Spalte Umlageschlüssel „3“): keine Leerzeichen-Tausender, wenn der Anteil sonst größer wäre als die Gesamtkosten
+        if (b.length > 1 && b[b.length - 1] > b[0]) {
+          const b2 = (zahlNorm(zl).match(/(?<![\d.,])\d{1,3}(?:\.\d{3})*,\d{2}(?!\d)/g) || []).map((x) => +x.replace(/\./g, '').replace(',', '.'));
+          if (b2.length === b.length && b2[b2.length - 1] <= b2[0]) b = b2;
+        }
+        const p = { bez: zl.match(POSTEN)[0], gesamt: b.length > 1 ? b[0] : '', anteil: b[b.length - 1], flaeche: /m²|Wohnfläche|qm/i.test(zl) };
+        const falsch = (zweiSp && b.length < 2) || (b.length > 1 && p.anteil > p.gesamt) ||
+          (b.length > 1 && p.flaeche && wf > 0 && gf > wf && Math.abs(p.gesamt * wf / gf - p.anteil) > 1);
+        if (falsch) { if (out.unsicher.indexOf('nk-posten') < 0) out.unsicher.push('nk-posten'); continue; }
+        out.posten.push(p);
       }
     }
     return out;
