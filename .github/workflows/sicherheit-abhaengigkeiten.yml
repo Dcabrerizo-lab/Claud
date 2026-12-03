@@ -1,0 +1,120 @@
+# Wöchentlicher Sicherheits-Scan der Abhängigkeiten (Freigabe David 03.12.2026, Prüf-Workflows).
+# Geprüft: package-lock.json und app/package-lock.json (npm audit --omit=dev und OSV-Scanner), Android-Bibliotheken
+# (Gradle: Lockfile wird im Lauf mit einem Init-Skript erzeugt, das Repo bleibt unverändert) und iOS (Swift Package Manager:
+# Package.resolved wird im Lauf erzeugt, soweit das unter Linux geht). CocoaPods nutzt die App nicht (iOS über SPM).
+# Befund = hoch/kritisch (CVSS ab 7.0) oder Schadcode in Paketen, die mit der App ausgeliefert werden (tools/sicherheit-auswerten.js).
+# Dann wird ein Issue mit Label „pruefung-sicherheit“ angelegt bzw. das offene aktualisiert (nie doppelt); ohne Befund wird es geschlossen.
+# Entwicklungswerkzeuge (dev) stehen nur im Bericht (Zusammenfassung des Laufs), weil sie nicht in der App landen.
+# MobSF-Statikscan der Debug-APK: bewusst weggelassen (APK-Build + MobSF-Image ca. 15–20 Min. je Lauf, Befunde überschneiden
+# sich mit test/test-sicherheit.js und test/e2e-sicherheit.js, viele Fehlalarme ohne Handpflege). Begründung in docs/PRUEFUNGEN.md.
+name: Sicherheit Abhängigkeiten
+
+on:
+  schedule:
+    - cron: '41 2 * * 1'   # montags 02:41 UTC (außerhalb 6–9 Uhr Pacific)
+  workflow_dispatch:
+  # Erster Lauf auf dem Arbeitszweig (workflow_dispatch geht erst, wenn die Datei auf main liegt)
+  push:
+    branches-ignore: ['main']
+    paths: ['.github/workflows/sicherheit-abhaengigkeiten.yml', 'tools/sicherheit-auswerten.js']
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: sicherheit-abhaengigkeiten
+  cancel-in-progress: false
+
+env:
+  OSV_VERSION: v2.7.0
+  # SHA-256 von osv-scanner_linux_amd64 v2.7.0 laut osv-scanner_SHA256SUMS des Releases (geprüft 03.12.2026)
+  OSV_SHA256: 160c6253e2922e9e0a6a9771c5c4c40a4b3c6090b34a3cdd5e80c96cc2e4218b
+
+jobs:
+  scan:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+
+      - name: OSV-Scanner laden (feste Version, Prüfsumme)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/osv-scanner" "https://github.com/google/osv-scanner/releases/download/$OSV_VERSION/osv-scanner_linux_amd64"
+          echo "$OSV_SHA256  $RUNNER_TEMP/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/osv-scanner"
+
+      - name: npm audit (nur Laufzeit-Abhängigkeiten)
+        run: |
+          npm audit --omit=dev --package-lock-only --json > "$RUNNER_TEMP/audit-root.json" || true
+          (cd app && npm audit --omit=dev --package-lock-only --json > "$RUNNER_TEMP/audit-app.json") || true
+
+      - name: Android-Abhängigkeiten auflösen (Gradle-Lockfile im Lauf erzeugen)
+        id: gradle
+        continue-on-error: true
+        run: |
+          (cd app && npm ci)
+          # Capacitor-Plugins einbinden wie beim Build (erzeugt capacitor-cordova-android-plugins); Web-Inhalt ist hier egal
+          mkdir -p app/www && echo '<!DOCTYPE html><title>scan</title>' > app/www/index.html
+          (cd app && npx cap sync android)
+          cat > "$RUNNER_TEMP/locks.gradle" <<'EOF'
+          allprojects { dependencyLocking { lockAllConfigurations() } }
+          EOF
+          cd app/android
+          ./gradlew --no-daemon -q --init-script "$RUNNER_TEMP/locks.gradle" :app:dependencies --write-locks > /dev/null
+          ls -1 app/gradle.lockfile
+
+      - name: iOS-Abhängigkeiten auflösen (Swift Package Manager, soweit unter Linux möglich)
+        id: spm
+        continue-on-error: true
+        run: |
+          cd app/ios/App/CapApp-SPM
+          timeout 300 swift package resolve
+          ls -1 Package.resolved
+
+      - name: OSV-Scanner
+        run: |
+          args=(--lockfile package-lock.json --lockfile app/package-lock.json)
+          dateien="package-lock.json, app/package-lock.json"
+          fehlt=""
+          if [ -f app/android/app/gradle.lockfile ]; then args+=(--lockfile app/android/app/gradle.lockfile); dateien="$dateien, app/android/app/gradle.lockfile (Android)"; else fehlt="Android/Gradle (Auflösung fehlgeschlagen, siehe Schritt oben)"; fi
+          if [ -f app/ios/App/CapApp-SPM/Package.resolved ]; then args+=(--lockfile app/ios/App/CapApp-SPM/Package.resolved); dateien="$dateien, Package.resolved (iOS)"; else fehlt="${fehlt:+$fehlt; }iOS/SPM (unter Linux nicht auflösbar; iOS-Plugins sind dieselben npm-Pakete wie in app/package-lock.json)"; fi
+          # Rückgabe 1 = Lücken gefunden; bewertet wird erst in der Auswertung
+          "$RUNNER_TEMP/osv-scanner" scan source --format json "${args[@]}" > "$RUNNER_TEMP/osv.json" || [ $? -eq 1 ]
+          echo "OSV_DATEIEN=$dateien" >> "$GITHUB_ENV"
+          echo "OSV_FEHLT=$fehlt" >> "$GITHUB_ENV"
+
+      - name: Auswerten
+        id: aus
+        run: |
+          node tools/sicherheit-auswerten.js --osv "$RUNNER_TEMP/osv.json" \
+            --audit "package-lock.json=$RUNNER_TEMP/audit-root.json" --audit "app/package-lock.json=$RUNNER_TEMP/audit-app.json" \
+            --dateien "$OSV_DATEIEN" --fehlt "$OSV_FEHLT" --bericht "$RUNNER_TEMP/bericht.md"
+          cat "$RUNNER_TEMP/bericht.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Issue anlegen oder aktualisieren
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BEFUND: ${{ steps.aus.outputs.befund }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          label=pruefung-sicherheit
+          gh label create "$label" --color B60205 --description "Automatische Prüfung: Sicherheit der Abhängigkeiten" 2>/dev/null || true
+          offen=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          { cat "$RUNNER_TEMP/bericht.md"; echo; echo "Lauf: $LAUF"; } > "$RUNNER_TEMP/issue.md"
+          if [ "$BEFUND" = "true" ]; then
+            if [ -n "$offen" ]; then
+              gh issue edit "$offen" --body-file "$RUNNER_TEMP/issue.md"
+              gh issue comment "$offen" --body "Neuer Lauf mit Befund ($(date -u +%d.%m.%Y)): $LAUF"
+            else
+              gh issue create --title "Sicherheit: Lücke in ausgelieferten Abhängigkeiten" --label "$label" --body-file "$RUNNER_TEMP/issue.md"
+            fi
+            exit 1
+          elif [ -n "$offen" ]; then
+            gh issue close "$offen" --comment "Kein Befund mehr in ausgelieferten Paketen ($(date -u +%d.%m.%Y)): $LAUF"
+          fi
