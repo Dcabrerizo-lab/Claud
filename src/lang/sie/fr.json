@@ -326,7 +326,7 @@
   "s.lpg.tip": "Joignez la décision (Bescheid) de la Pflegekasse fixant le degré de dépendance (Pflegegrad). Une seule demande suffit, ensuite l'argent arrive chaque année.",
   "s.pausch.tip": "Si vous utilisez l'abattement forfaitaire (Pauschbetrag), vous ne pouvez pas déduire une deuxième fois, une par une, les dépenses qu'il couvre.",
   "s.pflege.tip": "Le service médical (Medizinischer Dienst) viendra en visite. Tenez avant un journal des soins.",
-  "s.pflege.wo": "À la Pflegekasse rattachée à votre caisse d'assurance maladie (Krankenkasse). Un appel téléphonique suffit pour faire la demande.",
+  "s.pflege.wo": "À la Pflegekasse rattachée à votre caisse d'assurance maladie (Krankenkasse). Un appel téléphonique suffit pour faire la demande. Mieux vaut appeler tout de suite : l’argent n’est versé qu’à partir du mois de la demande.",
   "s.pflegeplus.tip": "Faites la demande pour les travaux d'aménagement avant qu'ils ne commencent.",
   "s.pflegeplus.wo": "À la Pflegekasse rattachée à votre caisse d'assurance maladie (Krankenkasse).",
   "s.rundfunk.tip": "Faites la demande rapidement. L’exonération s’applique à partir du mois où votre décision (Bescheid) prend effet, aussi de façon rétroactive, mais au maximum 3 ans avant le mois de votre demande. Elle vaut aussi pour le conjoint ou le partenaire enregistré vivant dans le même logement.",

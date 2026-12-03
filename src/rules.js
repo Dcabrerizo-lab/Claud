@@ -187,6 +187,23 @@ const Rules = (function () {
     eg: { pausch: 1230 / 12, bonus: 0.1, bonusMin: 75, min: 300, max: 1800, satz: 0.67, satzHoch: 0.65, grenzeUnten: 1000, grenzeOben: 1200, monate: 12, partner: 2, einkommenGrenze: 175000, deckel: 2770, mehrling: 300, svPausch: 0.09 + 0.10 + 0.02 },
     // Hilfe zur Pflege (§§ 61 ff., 85 SGB XII): Einkommensgrenze 2 × RS1 + Wohnkosten + 70 % RS1 je weiterer Person; Vermögen 10.000 € je Erwachsenem
     hzp: { grund: 2, familie: 0.7 },
+    // Verbands-Funde 03.12.2026 (Caritas, Diakonie, VdK, SoVD, Lebenshilfe, bvkm; Fable). Wortlaut jeweils gesetze-im-internet.de, Abruf 03.12.2026:
+    // Barbetrag im Heim mindestens 27 % der Regelbedarfsstufe 1 für Volljährige (§ 27b Abs. 3 Satz 2 Nr. 1 SGB XII), dazu Bekleidungspauschale (Abs. 4, Land)
+    barbetragQuote: 0.27,
+    // Pflegehilfsmittel: Zuzahlung 10 %, höchstens 25 € je Hilfsmittel, ab 18, nicht bei Verbrauchsmitteln (§ 40 Abs. 3 Satz 4 SGB XI);
+    // Entscheidung binnen 3 Wochen (5 mit Pflegefachperson/Medizinischem Dienst), sonst Genehmigungsfiktion (§ 40 Abs. 7 SGB XI)
+    pflegeHmZuzahl: { quote: 10, max: 25 },
+    // Selbst genutztes Wohneigentum geschützt bis 140 m² (Haus) bzw. 130 m² (Wohnung), mehr als 4 Personen: +20 m² je weitere Person (§ 12 Abs. 1
+    // Satz 2 Nr. 5 SGB II); in der Karenzzeit (1 Jahr ab erstem Leistungsmonat, § 22 Abs. 1 Satz 2 SGB II) gar nicht als Vermögen (§ 12 Abs. 1 Satz 3)
+    sgb2Eigentum: { haus: 140, wohnung: 130, personen: 4, je: 20 },
+    // Hinzuverdienstgrenze Erwerbsminderungsrente (§ 96a Abs. 1c SGB VI): volle EM 3/8 der 14fachen monatlichen Bezugsgröße (= 5,25fach),
+    // teilweise EM mindestens 6/8 der 14fachen (= 10,5fach; individuell höher möglich). 2026: 20.763,75 € / 41.527,50 € (Bezugsgröße 3.955 €,
+    // famvers.bezug2026); bestätigt durch DRV-Meldung „Erwerbsminderungsrente: Hinzuverdienstgrenzen, Arbeitserprobung“ vom 22.01.2026 (Abruf 03.12.2026)
+    emHinzu: { voll: 14 * 3 / 8, teilMin: 14 * 6 / 8 },
+    // Witwen-/Witwerrente (§ 97 SGB VI): Einkommen über dem 26,4fachen aktuellen Rentenwert (+5,6fach je waisenrentenberechtigtem Kind) wird zu
+    // 40 % angerechnet; nicht solange der Rentenartfaktor 1,0 ist (Sterbevierteljahr, § 97 Abs. 1 Satz 2, § 67 Nr. 5 und 6 SGB VI). Beträge
+    // 1.7.2026-30.6.2027 laut DRV-Meldung „Ab Juli können Hinterbliebene mehr hinzuverdienen“ vom 13.07.2026 (Abruf 03.12.2026). Antrag: § 115 Abs. 1 SGB VI
+    witwenrente: { frei: 1122.53, kind: 238.11, quote: 40, gueltigBis: '2027-06-30' },
     // Blindenhilfe (§ 72 SGB XII): gleiche Einkommensgrenze wie Hilfe zur Pflege (§ 85); vom Einkommen über der Grenze
     // werden höchstens 40 % eingesetzt (§ 87 Abs. 1 Satz 3); Landesblindengeld wird voll angerechnet (§ 72 Abs. 1 Satz 2)
     blh: { einsatzUeber: 0.4 },
@@ -2330,10 +2347,13 @@ const Rules = (function () {
     // außer mit Teilrente (Vollprüfung B12)
     const renteAlt = h.alter ? [['pflege.renteAlt']] : [];
     return mk(id, 'ja', 'ja', [['pflege.pg2', { geld: eur(R.pflege.geld[pg]), pg, ent: eur(R.pflege.entlastung) }],
+      // Pflegegeld ruht nicht: erste 8 Wochen Krankenhaus/Reha (§ 34 Abs. 2 Satz 2 SGB XI), Ausland bis 8 Wochen im Jahr (§ 34 Abs. 1 Nr. 1 Satz 2),
+      // in EU/EWR/Schweiz gar nicht (§ 34 Abs. 1a); Rentenbeiträge der Pflegeperson ebenso (§ 34 Abs. 3). Geltende Fassung, Abruf 03.12.2026
+      ['pflege.weiter'],
       // Pflegedienst statt Angehörige (Sachleistung, auch kombiniert), Tages- und Nachtpflege zusätzlich
       ['pflege.sach', { sach: eur(R.pflegeSach[pg]), tages: eur(R.pflegeTages[pg]) }],
       // Pflegende Angehörige: Rentenversicherung (§ 44 SGB XI), Pflege-Pauschbetrag (§ 33b Abs. 6 EStG), Steuerermäßigung (§ 35a EStG), Pflegezeit
-      ['pflege.rente']].concat(renteAlt, [['pflege.pauschbetrag', { betrag: eur(R.pflegePausch[pg]) }], ['pflege.steuer35a'], ['pflege.zeit']]));
+      ['pflege.rente'], ['pflege.renteWeiter']].concat(renteAlt, [['pflege.pauschbetrag', { betrag: eur(R.pflegePausch[pg]) }], ['pflege.steuer35a'], ['pflege.zeit']]));
   }
 
   // ---------------------------------------------------------------
@@ -2365,7 +2385,7 @@ const Rules = (function () {
     // verneinen, sondern höchstens „vielleicht“ (§ 43 Abs. 1 und 2 SGB VI: Rente bis zur Regelaltersgrenze; §§ 35, 235 SGB VI).
     const altPaar = h.alter && h.adults === 2;
     if (h.alter && !altPaar) return mk(id, 'nein', 'vorausFehlt', [['emrente.alter']]);
-    if (h.bezug.emrente) return mk(id, 'na', 'na', [['emrente.na']]);
+    if (h.bezug.emrente) return mk(id, 'na', 'na', [['emrente.na'], emHinzuTx(h)]);
     if (altPaar) {
       // Auch bei „vielleicht“ den Hinweis auf die Regelaltersgrenze zeigen: Ist die ältere Person betroffen, gibt es die Rente nicht
       const r = emrenteJung(h, id);
@@ -2392,9 +2412,15 @@ const Rules = (function () {
     if (!h.emStd) return mk(id, 'nein', 'vorausFehlt', [['emrente.keine']]);
     if (h.emStd === 'unklar') return mk(id, 'vielleicht', 'vielleicht', [['emrente.unklar']]);
     const art = h.emStd === 'unter3' ? 'emrente.voll' : 'emrente.teil';
-    if (h.em5) return mk(id, 'ja', 'ja', [[art], ['emrente.ja']]);
-    if (h.wfbm) return mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.werkstatt']]);
-    return mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.warte']]);
+    if (h.em5) return mk(id, 'ja', 'ja', [[art], ['emrente.ja'], emHinzuTx(h)]);
+    if (h.wfbm) return mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.werkstatt'], emHinzuTx(h)]);
+    return mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.warte'], emHinzuTx(h)]);
+  }
+  // Hinzuverdienstgrenzen (§ 96a Abs. 1c SGB VI) aus der monatlichen Bezugsgröße des Jahres (2027 erst nach Verkündung der SV-Rechengrößen, sv27)
+  function emHinzuTx(h) {
+    const hj = h.heute ? Number(h.heute) : (new Date().getFullYear() + new Date().getMonth() / 12);
+    const bg = sv27(hj) ? R.famvers.bezug2027 : R.famvers.bezug2026;
+    return ['emrente.hinzu', { voll: eur2(R.emHinzu.voll * bg), teil: eur2(R.emHinzu.teilMin * bg) }];
   }
 
   // Netto grob als Anteil vom Brutto: 60 % (Steuerklasse V, hohe Abzüge) bis 72 %, bei kleinem Brutto (bis 2.000 €) bis 80 %.
@@ -2633,12 +2659,14 @@ const Rules = (function () {
     // § 23 Abs. 2 SGB XII: keine Sozialhilfe für Leistungsberechtigte nach § 1 AsylbLG (https://www.gesetze-im-internet.de/sgb_12/__23.html,
     // Abruf 20.11.2026). Nach 36 Monaten SGB XII entsprechend (§ 2 Abs. 1 AsylbLG), davor nur im Einzelfall (§ 6 Abs. 1 AsylbLG,
     // https://www.gesetze-im-internet.de/asylblg/__6.html, Abruf 20.11.2026)
-    if (h.asyl) return mk(id, 'vielleicht', 'vielleicht', [['hzp.asyl'], ['hzp.heim']]);
+    // Barbetrag im Heim (§ 27b Abs. 3 Satz 2 Nr. 1 SGB XII): mindestens 27 % der Regelbedarfsstufe 1, aus R berechnet
+    const barbetrag = ['hzp.barbetrag', { betrag: eur2(R.barbetragQuote * R.regelbedarf.alleinstehend) }];
+    if (h.asyl) return mk(id, 'vielleicht', 'vielleicht', [['hzp.asyl'], ['hzp.heim'], barbetrag]);
     // Pflegegrad 1: Hilfe zur Pflege nur für Pflegehilfsmittel, Wohnumfeld, digitale Pflegeanwendungen und den Entlastungsbetrag (§ 63 Abs. 2
     // SGB XII, https://www.buzer.de/63_SGB_XII.htm, Abruf 24.11.2026). Bis 24.11.2026 „nein“ (Vollprüfung B06)
     if (h.pflegegrad === 1 && !h.pflegeAntrag) return mk(id, 'vielleicht', 'vielleicht', [['hzp.pg1']]);
     const grenze = hzpGrenze(h);
-    return mk(id, 'vielleicht', 'vielleicht', [[h.netto <= grenze ? 'hzp.unter' : 'hzp.ueber', { grenze: eur(grenze) }], ['hzp.heim']]);
+    return mk(id, 'vielleicht', 'vielleicht', [[h.netto <= grenze ? 'hzp.unter' : 'hzp.ueber', { grenze: eur(grenze) }], ['hzp.heim'], barbetrag]);
   }
 
   // Mutterschaftsgeld: für angestellte (auch Minijob) oder arbeitslose Schwangere in der Schutzfrist
@@ -2804,9 +2832,12 @@ const Rules = (function () {
     // Menschen mit einer Behinderung“), Abruf 24.11.2026. Blind ohne GdB-Angabe: Nachweis Merkzeichen Bl fehlt evtl. noch -> „möglich“.
     // Bis 24.11.2026 zählte nur das Merkzeichen H (Vollprüfung B01/B02).
     const hilflos = g === 'H' || h.blind === 'blind' || h.pflegegrad >= 4;
-    if (!g && !hilflos && h.gdbAntrag) return mk(id, 'vielleicht', 'vielleicht', [['pausch.laeuft']]);
+    // Seit 1.1.2026 zählt eine neue oder geänderte GdB-Feststellung nur nach elektronischer Übermittlung auf Antrag (mit Steuer-ID) ans Finanzamt;
+    // ältere gültige Ausweise/Bescheide gelten weiter (§ 65 Abs. 3a, § 84 Abs. 3h EStDV, gesetze-im-internet.de, Abruf 03.12.2026)
+    if (!g && !hilflos && h.gdbAntrag) return mk(id, 'vielleicht', 'vielleicht', [['pausch.laeuft'], ['pausch.elektronisch']]);
     if (!g && !hilflos) return keinBeh(id);
     const tx = [hilflos ? ['pausch.hilflos', { betrag: eur(R.beh.pausch.H) }] : ['pausch.ja', { betrag: eur(R.beh.pausch[g]) }]];
+    if (g) tx.push(['pausch.elektronisch']);
     // Fahrtkostenpauschale (§ 33 Abs. 2a EStG): 900 € ab GdB 80 oder GdB 70 mit Merkzeichen G; 4.500 € bei aG, Bl, TBl oder H, Pflegegrad 4 und 5
     // wie H (§ 33 Abs. 4 EStG mit § 65 Abs. 2 Satz 2 EStDV; Finanzverwaltung NRW, Abruf 24.11.2026)
     if (hilflos || h.mzAG) tx.push(['pausch.fahrt', { betrag: eur(4500) }]);
@@ -2937,7 +2968,7 @@ const Rules = (function () {
     const id = 'pflegeplus';
     if (h.pflegeAntrag) return mk(id, 'vielleicht', 'vielleicht', [['pflegeplus.antrag']]);
     if (h.pflegegrad === 0) return mk(id, 'nein', 'vorausFehlt', [['pflegeplus.keiner']]);
-    const tx = [['pflegeplus.mittel', { verbrauch: eur(R.beh.verbrauch), wohn: eur(R.beh.wohnumfeld) }]];
+    const tx = [['pflegeplus.mittel', { verbrauch: eur(R.beh.verbrauch), wohn: eur(R.beh.wohnumfeld) }], ['pflegeplus.frist', { quote: R.pflegeHmZuzahl.quote, max: eur(R.pflegeHmZuzahl.max) }]];
     if (h.pflegegrad >= 2) tx.push(['pflegeplus.budget', { betrag: eur(R.entlastungsbudget) }]);
     // Besondere Wohnform (§ 43a SGB XI): Leistungen für die Pflege zu Hause nur anteilig bzw. für Tage zu Hause -> „möglich“ (Vollprüfung B07)
     if (h.wohnform === 'heim' && h.pflegegrad >= 2) return mk(id, 'vielleicht', 'vielleicht', [['pflege.wohnform', { quote: R.pflege43a.quote, max: eur(R.pflege43a.max) }]].concat(tx));
@@ -2991,13 +3022,21 @@ const Rules = (function () {
     // Die Belastungsgrenze von 2 % gilt für alle gesetzlich Versicherten (§ 62 Abs. 1 SGB V, https://www.buzer.de/62_SGB_V.htm, Abruf 24.11.2026);
     // bis 24.11.2026 „nein“ ohne Behinderung oder Pflegegrad (Vollprüfung F7)
     // Ohne Behinderung, Pflegegrad, Rente oder Grundsicherung erreicht man die Grenze selten: „eher nicht“ mit Hinweis, dass sie trotzdem gilt
-    if (!hatBeh(h) && !h.alter && !h.bezug.grundsicherungsgeld && !h.bezug.sozialamt) return mk(id, 'nein', 'keinBeh', [['zuzahl.keine']]);
+    // Zahnersatz-Härtefall (§ 55 Abs. 2 SGB V: doppelter Festzuschuss = Regelversorgung ganz bei geringem Einkommen, SGB II/XII, BAföG, Heim über
+    // Sozialhilfe); Heil- und Kostenplan prüft die Kasse vor Beginn der Behandlung (§ 87 Abs. 1a SGB V). gesetze-im-internet.de, Abruf 03.12.2026
+    const zahn = ['zuzahl.zahn'];
+    if (!hatBeh(h) && !h.alter && !h.bezug.grundsicherungsgeld && !h.bezug.sozialamt) return mk(id, 'nein', 'keinBeh', [['zuzahl.keine'], zahn]);
     const tx = [['zuzahl.grenze']];
+    // Mit Grundsicherungsgeld bzw. Hilfe zum Lebensunterhalt/Grundsicherung im Alter zählt als Bruttoeinnahme für die ganze Bedarfsgemeinschaft nur
+    // der Regelbedarf (Stufe 1) (§ 62 Abs. 2 Satz 5 und 6 SGB V, gesetze-im-internet.de, Abruf 03.12.2026) -> Grenze im Jahr aus R berechnet
+    const rs1 = R.regelbedarf.alleinstehend;
+    if (h.bezug.grundsicherungsgeld || h.bezug.sozialamt) tx.push(['zuzahl.bezug', { rb: eur(rs1), grenze2: eur2(rs1 * 12 * 0.02), grenze1: eur2(rs1 * 12 * 0.01) }]);
     // Chroniker-Richtlinie § 2: GdB mindestens 60 oder Pflegegrad 3 bis 5 (bei Dauerbehandlung)
     if (gdbNum(h) >= 60 || h.pflegegrad >= 3) tx.push(['zuzahl.chron']);
     // Fahrten zur ambulanten Behandlung (§ 60 SGB V, Krankentransport-Richtlinie): bei aG, Bl, H oder Pflegegrad 3 (mit Einschränkung) bis 5;
     // für Krankenfahrten gilt die Genehmigung dann als erteilt (§ 60 Abs. 1 Satz 5 SGB V, https://www.buzer.de/60_SGB_V.htm, Abruf 24.11.2026)
     if (gdbEff(h) === 'H' || h.mzAG || h.blind === 'blind' || h.pflegegrad >= 3) tx.push(['zuzahl.fahrt']);
+    tx.push(zahn);
     return mk(id, 'vielleicht', 'vielleicht', tx);
   }
 
@@ -3350,6 +3389,8 @@ const Rules = (function () {
       if (!offen(r)) return;
       const id = r.id;
       if (h.eigentum && (id === 'ggeld' || id === 'gsa' || id === 'hlu')) { kappe(r); zu(r, 'kdu.eigentum'); }
+      // Wohnfläche des geschützten Eigentums und Karenzzeit (§ 12 Abs. 1 Satz 2 Nr. 5 und Satz 3 SGB II); nur Grundsicherungsgeld, Hinweis ohne Rechnung
+      if (h.eigentum && id === 'ggeld') zu(r, 'kdu.eigentumGross', { ...R.sgb2Eigentum });
       if (h.eigentum && id === 'wohngeld') { kappe(r); zu(r, 'wohngeld.lasten'); }
       if (h.hhAndere === 'verwandte' && id === 'ggeld') { kappe(r); zu(r, 'ggeld.verwandte'); }
       if (h.hhAndere === 'verwandte' && id === 'wohngeld') { kappe(r); zu(r, 'wohngeld.verwandte'); }

@@ -42,7 +42,7 @@
  "t.hzp.verm": "Vermögen über dem Schonbetrag musst du zuerst für die Pflege einsetzen.",
  "t.hzp.unter": "Das Einkommen liegt unter der Einkommensgrenze von etwa {grenze} im Monat. Pflegekasse und eigenes Geld reichen nicht für Pflegedienst, Tagespflege oder Heim? Dann zahlt der Sozialhilfeträger den Rest.",
  "t.hzp.ueber": "Das Einkommen liegt über der Einkommensgrenze von etwa {grenze} im Monat. Bei hohen Kosten (vor allem im Pflegeheim) kann es trotzdem Hilfe zur Pflege geben. Du zahlst dann einen Eigenanteil.",
- "t.hzp.heim": "Im Pflegeheim zahlt zuerst dein eigenes Einkommen und Vermögen den Eigenanteil. Danach zahlt der Sozialhilfeträger. Kinder müssen nur etwas dazuzahlen, wenn ein Kind selbst mehr als 100.000 € im Jahr verdient. Das Geld von Schwiegerkindern zählt nicht.",
+ "t.hzp.heim": "Im Pflegeheim zahlt zuerst dein eigenes Einkommen und Vermögen den Eigenanteil. Danach zahlt der Sozialhilfeträger. Kinder müssen nur zahlen, wenn ein Kind mehr als 100.000 € im Jahr hat. Dabei zählen alle Einkünfte zusammen. Das Geld von Schwiegerkindern zählt nicht.",
  "t.asyl.keine": "Leistungen nach dem Asylbewerberleistungsgesetz bekommen Menschen im Asylverfahren, mit Duldung oder mit Ausreisepflicht.",
  "t.asyl.ja": "Du bekommst Leistungen nach dem Asylbewerberleistungsgesetz. Sie gelten für den Lebensunterhalt, die Unterkunft und die Gesundheit. Kinder bekommen auch Bildung und Teilhabe. Die Stelle rechnet die genaue Höhe aus.",
  "t.asyl.analog": "Nach 36 Monaten in Deutschland gibt es meist höhere Leistungen, ähnlich wie bei der Sozialhilfe (Analogleistungen). Für Menschen aus der Ukraine gelten je nach Einreisedatum Sonderregeln. Frag beim Sozialamt oder Jobcenter.",

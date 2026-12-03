@@ -65,6 +65,9 @@ Status: ✓ eingebaut und gerechnet · ◐ als Hinweis oder als „möglich“ (
 | Sofortzuschlag 25 € je Kind bzw. jungem Erwachsenen (Regelbedarfsstufe 3 bis 6) im angezeigten Betrag (nicht, wenn die Kinder ihren Bedarf mit eigenem Einkommen decken; Text nur mit Betrag), nicht im Vergleich der zwei Wege und nicht in der Hilfebedürftigkeit beim Kinderzuschlag (§ 72 SGB II, Fassung ab 1.7.2026, Abruf 24.11.2026) | ✓ | `rechtsmatrix-familie` |
 | Wechselmodell: Mehrbedarf für Alleinerziehende vorsichtig zur Hälfte (BSG 3.3.2009, B 4 AS 50/07 R), Kind nur zeitweise in der Bedarfsgemeinschaft: höchstens „möglich“, Betrag als obere Grenze (Abruf DA-KiZ 24.11.2026) | ◐ (Betreuungstage werden nicht abgefragt) | `rechtsmatrix-familie` |
 | Elterngeld als Einkommen: frei höchstens 300 €, nur bis zum Einkommen vor der Geburt, ElterngeldPlus die Hälfte (§ 10 Abs. 5 BEEG); Basis oder Plus unbekannt: vorsichtig 150 €, für „eher nicht“ 300 € | ◐ (Basis oder Plus wird nicht abgefragt) | `rechtsmatrix-familie` |
+| Wohneigentum: geschützt bis 140 m² Haus / 130 m² Wohnung, +20 m² je Person ab der 5. (§ 12 Abs. 1 Satz 2 Nr. 5 SGB II), in der Karenzzeit gar nicht als Vermögen (§ 12 Abs. 1 Satz 3, § 22 Abs. 1 Satz 2) – Hinweis, nur „möglich“ (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-eigentum-flaeche` |
+| Minderungsbescheid (Prüfpaket): Prüfpunkte 30 %, Arbeitsverweigerung, Unterkunft nicht gemindert, außergewöhnliche Härte, 3 Monate, 6-Monats-Frist, Aufhebung (§§ 31a, 31b SGB II) (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-minderung-pruef` |
+| Darlehen Jobcenter (Haushaltsbuch): Aufrechnung 5 % des Regelbedarfs (§ 42a Abs. 2 SGB II), Erlass „möglich“ (§ 44 SGB II) (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-darlehen-jc` |
 
 ## Grundsicherung im Alter und bei Erwerbsminderung (SGB XII)
 <!-- karten: gsa -->
@@ -311,6 +314,10 @@ Neue Karte seit 25.11.2026 (Auftrag David). Matrix: docs/rechtsmatrix/grusi.md, 
 | Dauer der Einschätzung vorab: „etwa 10 bis 15 Minuten, Aufhören jederzeit“ auf der Kachel und bei der ersten Frage; jede Antwort wird sofort gespeichert, nach „Später weitermachen“ und nach Neuladen geht es an derselben Frage weiter (Prüfung 2.12.2026) | ✓ | `pflege-dauer` |
 | Pflege im Heim als Information auf der Übersicht und der Erklärseite (keine Karte): § 43 SGB XI 131 / 805 / 1.319 / 1.855 / 2.096 €, Zuschlag § 43c 15 / 30 / 50 / 75 %, besondere Wohnform § 43a 15 %, höchstens 278 € (BMG Übersicht 2026); Karte Pflegegeld bei besonderer Wohnform nur „möglich“; Rentenbeiträge nicht bei Vollrente nach der Regelaltersgrenze (§ 5 Abs. 4 SGB VI); Einschätzung für Kinder bis 18 Monate nur Module 3, 5 und 4.K (Begutachtungs-Richtlinien), Frage nach Gebrauchsunfähigkeit beider Arme und Beine (§ 15 Abs. 4 SGB XI) (Vollprüfung Pflege & Rente 24.11.2026, docs/rechtsmatrix/pflege.md) | ✓ | `vp-pflege` |
 | Kachel „Mit dem Gutachten vergleichen“ öffnet die Gutachten-Prüfung (Brief → Pflegekasse) mit der Selbsteinschätzung; nach Eingabe der Gutachten-Werte Tabelle Bereich / Deine Punkte / Gutachten / Unterschied (gewichtet nach § 15 SGB XI, Rechnung aus pflege.js), Bereiche mit weniger Punkten im Gutachten fett; Texte in 13 Sprachen und Einfacher Sprache | ✓ | `pflege-vergleich` |
+| Pflegegeld ruht nicht: erste 8 Wochen Krankenhaus/Reha, Ausland bis 8 Wochen im Jahr, EU/EWR/Schweiz unbegrenzt (§ 34 Abs. 1, 1a, 2 SGB XI); Rentenbeiträge der Pflegeperson ebenso (§ 34 Abs. 3), auch in Pflege & Rente (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-pflege-ruhen` |
+| Leistungen ab Antragsmonat (§ 33 Abs. 1 Satz 3 SGB XI): „Sofort anrufen“ bei s.pflege.wo (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-pflege-antragsmonat` |
+| Pflegehilfsmittel: Entscheidung binnen 3 / 5 Wochen, sonst Genehmigungsfiktion (§ 40 Abs. 7 SGB XI); Zuzahlung 10 %, höchstens 25 € (§ 40 Abs. 3 Satz 4) als „kann“ (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-pflegehm-frist` |
+| Pflege-Einschätzung ohne Pflegegrad: Kurzzeitpflege der Krankenkasse (§ 39c SGB V) als „kann“ (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-kurzzeitpflege-kk` |
 
 ## Bayerisches Landespflegegeld (BayLPflGG)
 <!-- karten: lpg -->
@@ -337,6 +344,8 @@ Neue Karte seit 25.11.2026 (Auftrag David). Matrix: docs/rechtsmatrix/grusi.md, 
 | Schonvermögen 10.000 € je Erwachsenem, 500 € je unterhaltener Person | ✓ | `hzp-verm` |
 | Heim: Eigenanteil; Unterhalt der Kinder erst bei mehr als 100.000 € Jahreseinkommen je Kind, Schwiegerkinder zählen nicht (§ 94 Abs. 1a); Antrag wirkt ab dem Tag der Kenntnis (§ 18 Abs. 1) | ◐ | `hzp-heim` |
 | Höhe: hängt von den tatsächlichen Pflegekosten ab | ○ (Kosten werden nicht abgefragt; Karte zeigt „möglich“) | |
+| Barbetrag im Heim mindestens 27 % Regelbedarfsstufe 1, dazu Bekleidungspauschale (§ 27b Abs. 3, 4 SGB XII); Betrag aus `barbetragQuote` × `regelbedarf` (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ✓ | `vb-barbetrag` |
+| Elternunterhalt: „mehr als 100.000 € Einkommen im Jahr (alle Einkünfte zusammen)“ = Gesamteinkommen nach § 16 SGB IV (§ 94 Abs. 1a SGB XII) in t.hzp.heim, s.gsa.tip, pfl.pi.heim.2 (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-elternunterhalt` |
 
 ## Steuer (EStG)
 <!-- karten: pausch -->
@@ -349,6 +358,7 @@ Neue Karte seit 25.11.2026 (Auftrag David). Matrix: docs/rechtsmatrix/grusi.md, 
 | 7.400 € auch bei Blindheit und bei Pflegegrad 4 oder 5 ohne GdB (§ 33b Abs. 3 Satz 3 EStG, § 65 Abs. 2 Satz 2 EStDV), dazu Fahrtkostenpauschale 4.500 €; blind ohne GdB-Angabe nur „möglich“ (Vollprüfung Pflege & Rente 24.11.2026, docs/rechtsmatrix/pflege.md) | ✓ | `vp-pflege` |
 | Pflege-Pauschbetrag 600 / 1.100 / 1.800 € (§ 33b Abs. 6) | ✓ | `st-pflege` |
 | Steuerermäßigung haushaltsnahe Dienstleistungen und Pflege (§ 35a) | ◐ | `st-35a` |
+| Behinderten-Pauschbetrag: neue/geänderte GdB-Feststellung seit 1.1.2026 nur nach elektronischer Übermittlung auf Antrag mit Steuer-ID; alte gültige Bescheide gelten weiter (§ 65 Abs. 3a, § 84 Abs. 3h EStDV) (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-pausch-elektronisch` |
 
 ## Schwerbehinderung (SGB IX und andere)
 <!-- karten: ausweis, eingl, arbeit -->
@@ -381,6 +391,8 @@ Neue Karte seit 25.11.2026 (Auftrag David). Matrix: docs/rechtsmatrix/grusi.md, 
 | Bekommt nur das erwachsene Kind Grundsicherung vom Sozialamt: Wohngeld und Kinderzuschlag nicht „nein“ wegen Ausschluss, höchstens „möglich“ ohne Betrag (nur das Kind ist ausgeschlossen; das Einkommen der Eltern zählt bei seiner Grundsicherung nicht); Rundfunkbeitrag nicht „bekommst du“, die Befreiung des Kindes gilt nicht für die Eltern. Kind unter 18 in der Werkstatt: eigener Hinweis „erst ab 18“. Allein mit Werkstatt-Haken bei „eine erwachsene Person“ ohne eigenen Werkstattlohn: Grundsicherungsgeld höchstens „möglich“ mit Hinweis (kann die Person selbst oder ein Kind ab 25 sein). Absage beim Grundsicherungsgeld nicht nur wegen des Einkommens des Kindes in der Werkstatt. Hinweis Elterneinkommen „mehr als 100.000 €“. Ist dieses Kind das einzige Kind: Kinderzuschlag weiter „nein“ (für ein Kind ab 18 mit Anspruch auf Grundsicherung bei Erwerbsminderung gibt es keinen Kinderzuschlag) und Bildung und Teilhabe „nein“ (kein Schüler). Auch ohne laufenden Bezug vom Sozialamt: Für ein Kind ab 18 in der Werkstatt (Haken bei „Kind ab 18“, als Kind von 18 bis 24 gezählt) gibt es keinen Kinderzuschlag; einziges gezähltes Kind von 18 bis 24: „nein“ mit eigenem Text (Kind kann eigene Grundsicherung bekommen; für ein anderes Kind unter 25 möglich), mit weiteren Kindern höchstens „möglich“ ohne Betrag (das Kind bleibt in der Bedarfsgemeinschaft). Kein „nein“, wenn nur ein Kind unter 18 gezählt ist oder schon Kinderzuschlag läuft (Bewilligung läuft bis zum Ende weiter, DA-KiZ B.2 Abs. 2 Satz 9 bis 11). Der Ausschluss steht nur in der Weisung der Familienkasse, nicht wörtlich in § 6a BKGG; Grundlage ist § 19 Abs. 1 Satz 2 SGB II mit § 41 Abs. 3, 3a SGB XII (unabhängig geprüft 24.11.2026). Bildung und Teilhabe nicht mehr „bekommst du“ wegen der Grundsicherung des Kindes, sondern höchstens „möglich“ über Wohngeld, Kinderzuschlag oder Grundsicherungsgeld (§ 7 Abs. 1 Satz 1 Nr. 5, Abs. 2 Nr. 2 WoGG; § 6a Abs. 1, § 6b Abs. 1 BKGG; DA-KiZ vom 20.02.2026, B.2 Abs. 2 Satz 5 bis 8; § 7 Abs. 3 Nr. 4, § 28 Abs. 1 SGB II; § 34 Abs. 1, § 42 Nr. 3, § 43 Abs. 1, 5, § 94 Abs. 1a SGB XII; § 4 Abs. 3 RBeitrStV; Abruf 24.11.2026, unabhängig geprüft 24.11.2026; RBeitrStV dabei nicht erneut abrufbar, Stand Abruf 21.11.2026) | ✓ | `kind-werkstatt` |
 | Werkstatt: volle Erwerbsminderung, Rente nach 20 Jahren (§ 43 Abs. 6) | ✓ | `rente-wfbm` |
 | Altersrente für schwerbehinderte Menschen (§§ 37, 236a), Altersgrenzen je Jahrgang | ✓ | `rente-sb` |
+| EM-Rente Hinzuverdienstgrenze: volle EM 3/8 × 14 × Bezugsgröße (2026: 20.763,75 €), teilweise mindestens 6/8 × 14 (41.527,50 €) (§ 96a Abs. 1c SGB VI; DRV-Meldung 22.01.2026); 2027 nur nach Verkündung SV-Rechengrößen (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ✓ | `vb-em-hinzu` |
+| Witwen-/Witwerrente (Pflege & Rente): Antrag (§ 115 SGB VI), Anrechnung 40 % über Freibetrag 1.122,53 € + 238,11 € je Kind (1.7.2026–30.6.2027, DRV-Meldung 13.07.2026; § 97 Abs. 2 SGB VI), Sterbevierteljahr ohne Anrechnung (§ 97 Abs. 1 Satz 2, § 67 Nr. 5, 6); Betrag nur bis 30.6.2027 (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-witwenrente` |
 
 ## Landesblindengeld (BayBlindG und Gesetze der anderen Länder)
 <!-- karten: blindengeld -->
@@ -448,6 +460,8 @@ Neue Karte seit 25.11.2026 (Auftrag David). Matrix: docs/rechtsmatrix/grusi.md, 
 | Belastungsgrenze 2 % / 1 % bei chronisch Kranken (GdB ab 60 oder Pflegegrad 3–5) | ✓ | `kv-zuzahl` |
 | Belastungsgrenze gilt für alle gesetzlich Versicherten (§ 62 Abs. 1 SGB V): „möglich“ auch ohne Behinderung bei Rente oder Grundsicherung, sonst „eher nicht“ mit Hinweis, dass sie gilt (Vollprüfung Pflege & Rente 24.11.2026, docs/rechtsmatrix/pflege.md) | ✓ | `vp-pflege` |
 | Fahrtkosten zur ambulanten Behandlung bei aG, Bl, H oder Pflegegrad 3 (mit Einschränkung) bis 5 (§ 60); Genehmigung für Krankenfahrten gilt als erteilt (§ 60 Abs. 1 Satz 5), Krankentransport vorher genehmigen | ◐ | `kv-fahrt` |
+| Zuzahlungen mit Grundsicherungsgeld/Sozialhilfe: Bruttoeinnahme der ganzen Bedarfsgemeinschaft nur Regelbedarf Stufe 1 (§ 62 Abs. 2 Satz 5, 6 SGB V); Jahresgrenze 2 % / 1 % aus `regelbedarf` berechnet (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ✓ | `vb-zuzahl-bezug` |
+| Zahnersatz-Härtefall: Regelversorgung ganz bei geringem Einkommen, SGB II/XII, BAföG (§ 55 Abs. 2 SGB V); Heil- und Kostenplan vor Behandlung (§ 87 Abs. 1a SGB V) – Hinweis (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-zahnersatz` |
 
 ## Rundfunkbeitrag (RBeitrStV)
 <!-- karten: rundfunk -->
