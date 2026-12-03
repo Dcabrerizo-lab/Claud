@@ -155,6 +155,7 @@ Kein `autocomplete="off"` im Web-Teil: Es ändert an der Server-Abfrage von Chro
 | Gemessen | Emulator Android 15, Debug-APK, WebView 124, „Autofill mit Google“. Nicht gemessen: Store-Version, echtes Handy, neuere WebView, Android 8 bis 14 (Emulator-Tests API 26 und 30 laufen erst im nächsten vollen Lauf der Schweren Tests mit dieser Änderung). |
 | Links nach außen | Öffnen über das Browser-Plugin den Browser (andere App), die Sperre betrifft sie nach dem Aufbau nicht. Im Mitschnitt nicht eigens geprüft. Teilen, Drucken und PDF speichern liefen im selben Lauf fehlerfrei (Emulator-Test API 35). |
 | iPhone | Unverändert: Die Änderung liegt nur im Android-Teil. |
+| Emoji-Schrift (Issue #275) | Manche Läufe zeigen ca. 3 MB von `fonts.gstatic.com` 4–6 s nach dem Start, der App angerechnet, aber Kernel-Zähler 0 und kein Socket der App. Ursache vermutlich androidx.emoji2 1.3.0 (kommt mit AppCompat 1.7.1): `EmojiCompatInitializer` lädt beim Start eine Emoji-Schrift über die Google Play-Dienste. Der Initializer ist im Manifest entfernt (`tools:node="remove"`, Form nach developer.android.com/develop/ui/views/text-and-emoji/emoji2, abgerufen 04.12.2026); Emojis zeichnet weiter die WebView. Bestätigt erst, wenn Netz-Läufe ohne den Download bleiben. |
 
 ## Prüfvermerk (03.12.2026)
 

@@ -15,6 +15,7 @@ const man = lies('android/app/src/main/AndroidManifest.xml');
 ck('Manifest: tools-Namensraum', /xmlns:tools="http:\/\/schemas\.android\.com\/tools"/.test(man));
 ck('[datatransport] Manifest: TransportBackendDiscovery wird entfernt (tools:node="remove")', /<service android:name="com\.google\.android\.datatransport\.runtime\.backends\.TransportBackendDiscovery" tools:node="remove" \/>/.test(man));
 ck('Manifest: Planungsdienste bleiben (alte Ereignisse werden gelöscht statt gesendet, kein Absturz)', !/JobInfoSchedulerService"[^>]*tools:node="remove"/.test(man));
+ck('[emoji2] Manifest: EmojiCompatInitializer wird entfernt (keine Emoji-Schrift aus dem Netz, Issue #275)', /<provider\s+android:name="androidx\.startup\.InitializationProvider"\s+android:authorities="\$\{applicationId\}\.androidx-startup"\s+android:exported="false"\s+tools:node="merge">\s*<meta-data android:name="androidx\.emoji2\.text\.EmojiCompatInitializer"\s+tools:node="remove" \/>\s*<\/provider>/.test(man));
 ck('Manifest: allowBackup aus', /android:allowBackup="false"/.test(man));
 const java = lies('android/app/src/main/java/de/sozialleistungslotse/app/SoloSchluesselPlugin.java');
 ck('Android: SoloSchluessel nutzt den AndroidKeyStore mit AES-GCM 256', /KeyStore\.getInstance\("AndroidKeyStore"\)/.test(java) && /BLOCK_MODE_GCM/.test(java) && /setKeySize\(256\)/.test(java) && /SecureRandom/.test(java));
