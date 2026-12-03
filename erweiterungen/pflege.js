@@ -191,8 +191,9 @@ const Pflege = (function () {
     for (const m of [1, 2, 3, 4, 6]) mod[m] = { summe: 0, kriterien: [] };
     for (const k of K) {
       // Kinder bis 18 Monate: nur die altersunabhängigen Module 3 und 5 zählen, statt Modul 4 nur 4.K; Module 1, 2 und 6 entfallen (aus Modul 1
-      // bleibt nur die Gebrauchsunfähigkeit beider Arme und Beine als besondere Bedarfskonstellation). Begutachtungs-Richtlinien (BRi) Kapitel 5,
-      // „Sonderregelungen bei pflegebedürftigen Kindern im Alter bis zu 18 Monaten“ und 5.5.1/5.5.2/5.5.6 (Fassung AOK-Download, Abruf 24.11.2026);
+      // bleibt nur die Gebrauchsunfähigkeit beider Arme und Beine als besondere Bedarfskonstellation). Begutachtungs-Richtlinien (BRi) des
+      // Medizinischen Dienstes Bund vom 26.08.2026 (in Kraft 01.10.2026; md-bund.de, Abruf 03.12.2026), Kapitel 6 „Sonderregelungen bei
+      // pflegebedürftigen Kindern im Alter bis zu 18 Monaten“, 6.5.1/6.5.2/6.5.6 und 6.6.1 (bis 30.09.2026: Kapitel 5, 5.5.x);
       // § 15 Abs. 7 SGB XI. Bis 24.11.2026 zählten die Module 1, 2 und 6 mit (Vollprüfung B05).
       if (saeugling && (k.m === 1 || k.m === 2 || k.m === 4 || k.m === 6)) continue;
       const p = einzel(k, st[k.id], g);
@@ -211,7 +212,11 @@ const Pflege = (function () {
     const zaehlt23 = mod[2].gewichtet >= mod[3].gewichtet ? 2 : 3;
     const gesamt = r2(mod[1].gewichtet + m23 + mod[4].gewichtet + mod[5].gewichtet + mod[6].gewichtet);
     let pg = grad(gesamt, saeugling);
-    const besonders = !!g.bedarfskonstellation; // § 15 Abs. 4 (z. B. Gebrauchsunfähigkeit beider Arme und beider Beine)
+    // § 15 Abs. 4 SGB XI: besondere Bedarfskonstellation (nach den BRi nur: Gebrauchsunfähigkeit beider Arme und beider Beine) -> Pflegegrad 5.
+    // Gilt auch für Kinder bis 18 Monate: BRi 6.6.1 („werden ebenfalls, auch wenn ihre Gesamtpunkte unter 70 Punkten liegen, dem Pflegegrad 5
+    // zugeordnet“), KF 4.1.B „altersunabhängig immer“. § 15 Abs. 7 („abweichend von den Absätzen 3, 4 …“) ersetzt nur die Punktgrenzen
+    // (70 statt 90); ob die Regel für Kinder gilt, überlässt das Gesetz den Richtlinien (BT-Drs. 18/5926 S. 114). Geprüft 03.12.2026.
+    const besonders = !!g.bedarfskonstellation;
     if (besonders) pg = 5;
     const ab = GRAD_AB.map((x) => x);
     // Abstand zum nächsten Grad (bei Säuglingen gelten dieselben Punktgrenzen, nur eine Stufe höher)

@@ -11,7 +11,8 @@
 //   § 43, § 45b, § 45f SGB XI, jeweils https://www.gesetze-im-internet.de/sgb_11/__<Nr>.html. Die dort genannten Beträge sind die ab
 //   1.1.2025 geltenden (Fußnote: Bek. v. 14.11.2024 BAnz AT 12.12.2024 B7) und gelten 2026 unverändert.
 // Was nicht im Gesetz steht, aber die Begutachtung verbindlich regelt, ist eigens gekennzeichnet („BRi“ = Begutachtungs-Richtlinien
-// des Medizinischen Dienstes Bund nach § 17 SGB XI).
+// des Medizinischen Dienstes Bund nach § 17 SGB XI). Gelesen am 03.12.2026 in der Fassung vom 26.08.2026 (vom BMG genehmigt am
+// 28.09.2026, in Kraft seit 01.10.2026): https://md-bund.de/richtlinien-publikationen/pflegeversicherung/pflegebegutachtung-rechtliche-grundlagen.html
 'use strict';
 
 // ---------------------------------------------------------------
@@ -125,8 +126,8 @@ function kat(v, anzahl) {
 // ---------------------------------------------------------------
 function einstufen(eg) {
   const monate = eg.alterMonate == null ? null : eg.alterMonate;
-  const bis18Monate = monate != null && monate < 18; // § 15 Abs. 7 „im Alter bis zu 18 Monaten“ (wie die BRi: bis Vollendung des 18. Monats)
-  const kind = monate != null && monate < 18 * 12; // § 15 Abs. 6; Anlage 1 5.K „bei Kindern“
+  const bis18Monate = monate != null && monate < 18; // § 15 Abs. 7 „im Alter bis zu 18 Monaten“; BRi Kapitel 6: bis zum Tag, an dem das Kind den 18. Lebensmonat vollendet (§§ 187, 188 BGB)
+  const kind = monate != null && monate < 18 * 12; // § 15 Abs. 6; Anlage 1 5.K „bei Kindern“; BRi Kapitel 6: Kinder und Jugendliche bis zum vollendeten 18. Lebensjahr
   const summe = {};
   for (const m of [1, 2, 3, 4, 6]) {
     summe[m] = 0;
@@ -138,8 +139,9 @@ function einstufen(eg) {
     }
   }
   if (bis18Monate) {
-    // Anlage 1: 4.K ersetzt 4.1 bis 4.13. BRi (Sonderregelungen Kinder bis 18 Monate): Module 1, 2 und 6 werden nicht bewertet, weil
-    // auch altersentsprechend entwickelte Säuglinge dort unselbständig sind (Vergleich nach § 15 Abs. 6 SGB XI).
+    // Anlage 1: 4.K ersetzt 4.1 bis 4.13. BRi vom 26.08.2026, Kapitel 6 (Sonderregelungen Kinder bis 18 Monate) und 6.6.1: es zählen nur
+    // Modul 3, Modul 5, statt Modul 4 die Frage KF 4.4.0 (= 4.K) und aus Modul 1 nur KF 4.1.B; Module 1, 2 und 6 „entfallen“
+    // (6.5.1, 6.5.2, 6.5.6), weil auch altersentsprechend entwickelte Säuglinge dort unselbständig sind (§ 15 Abs. 6 SGB XI).
     summe[1] = 0; summe[2] = 0; summe[6] = 0;
     summe[4] = eg.k4K ? PUNKTE_4K : 0;
   }
@@ -150,13 +152,17 @@ function einstufen(eg) {
   const v23 = Math.max(viertel[2], viertel[3]); // § 15 Abs. 3 Satz 2: höchster gewichteter Punkt aus Modul 2 oder 3
   const gesamtViertel = viertel[1] + v23 + viertel[4] + viertel[5] + viertel[6];
   let pg = gradAus(bis18Monate ? ABS7 : ABS3, gesamtViertel);
-  // § 15 Abs. 4: besondere Bedarfskonstellation -> Pflegegrad 5 auch unter 90 Punkten.
-  // Kinder bis 18 Monate: § 15 Abs. 7 stuft „abweichend von den Absätzen 3, 4 und 6 Satz 2“ ein. Nach dem Wortlaut gilt Abs. 4 dort nicht;
-  // die BRi wenden die besondere Bedarfskonstellation auch bei Säuglingen an. Nicht eindeutig -> beide Werte (pg nach Wortlaut, pgBri).
-  let pgBri = pg;
-  if (eg.bedarfskonstellation) { pgBri = 5; if (!bis18Monate) pg = 5; }
+  // § 15 Abs. 4: besondere Bedarfskonstellation -> Pflegegrad 5 auch unter 90 Punkten (BRi 5.10.1, F 4.1.B).
+  // Kinder bis 18 Monate: ebenfalls Pflegegrad 5, auch unter 70 Punkten. § 15 Abs. 7 stuft zwar „abweichend von den Absätzen 3, 4 und
+  // 6 Satz 2“ ein; das ersetzt aber nur die Punktgrenzen (70 statt 90). Ob und für welches Alter die besondere Bedarfskonstellation
+  // bei Kindern gilt, überlässt der Gesetzgeber den Richtlinien nach § 17 Abs. 1 (BT-Drs. 18/5926 S. 114, zu § 15 Abs. 4). Die vom BMG
+  // genehmigten BRi vom 26.08.2026 (in Kraft 01.10.2026) regeln es ausdrücklich: 6.6.1 „Pflegebedürftige Kinder im Alter bis zu
+  // 18 Monaten mit einer besonderen Bedarfskonstellation (Ziffer KF 4.1.B) … werden ebenfalls, auch wenn ihre Gesamtpunkte unter
+  // 70 Punkten liegen, dem Pflegegrad 5 zugeordnet“; KF 4.1.B „bei Kindern altersunabhängig immer“. Geprüft 03.12.2026 -> eine Lesart.
+  const besondersPg5 = !!eg.bedarfskonstellation && pg < 5;
+  if (eg.bedarfskonstellation) pg = 5;
   return {
-    pg, pgBri, auslegungsfrage: pg !== pgBri, bis18Monate, kind, summe, bereich,
+    pg, besondersPg5, bis18Monate, kind, summe, bereich,
     gewichtet: Object.fromEntries(Object.entries(viertel).map(([m, v]) => [m, v / 4])),
     m23: v23 / 4, gesamt: gesamtViertel / 4, m5
   };

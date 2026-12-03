@@ -19,6 +19,8 @@ if command -v gh >/dev/null; then
     gh api "repos/Dcabrerizo-lab/claud/actions/workflows/$w/runs?branch=main&per_page=1" --jq '.workflow_runs[0] | select(.) | "  \(.name): \(.conclusion // .status) (\(.created_at[0:10]))"' 2>/dev/null | grep -v '"message"'
   done | sed 's/: failure/: ROT/'
   echo "  (Abläufe ohne Lauf auf main fehlen in der Liste; Prüfungen erklärt in docs/PRUEFUNGEN.md)"
+  echo "Gesetzes-Wächter: ~220 Normen (BGB, SGB I/III–VI/VIII–XI, EStG, AO …) prüft GitHub nicht (gesetze-im-internet.de gesperrt)."
+  echo "  Einmal pro Woche in einer Sitzung lokal: node tools/gesetze-waechter.js --pruefen (5–8 Min., im Hintergrund)"
 fi
 echo "Branches mit Arbeit, die nicht in main ist:"
 for b in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin | grep -v -e '/HEAD$' -e '^origin/main$'); do

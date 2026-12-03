@@ -161,7 +161,12 @@ const PflegeAssistent = (function () {
         inhalt = knoepfe([{ text: T('ja', 'Ja') }, { text: T('nein', 'Nein') }], a.k4K === true ? 0 : null, (i) => { a.k4K = i === 0; weiter(); });
       } else if (s.art === 'bk') {
         frage = T('bk.frage', 'Kann die Person beide Arme und beide Beine gar nicht mehr gebrauchen?');
-        hilfe = T('bk.hinweis', 'Zum Beispiel bei einer hohen Querschnittslähmung oder im Wachkoma. Dann gilt Pflegegrad 5, auch wenn die Punkte niedriger sind.');
+        // Kinder bis 18 Monate: eigener Hinweis. Nach BRi KF 4.1.B (Kapitel 6.5.1, Fassung 26.08.2026) liegt die besondere Bedarfskonstellation
+        // bei Säuglingen auch vor, wenn „keine Bewegungen der Extremitäten erkennbar sind“. Der Hinweis für Erwachsene passt für ein Baby nicht
+        // (kein Baby kann stehen oder gehen); ohne ihn droht ein falsches „Ja“ und damit Pflegegrad 5. Prüfung 03.12.2026
+        hilfe = saeugling(a)
+          ? T('bk.hinweisBaby', 'Bei einem Baby ist gemeint: An Armen und Beinen sind keine Bewegungen zu erkennen, zum Beispiel bei einer vollständigen Lähmung oder im Wachkoma. Dann gilt Pflegegrad 5, auch wenn die Punkte niedriger sind. Dass ein Baby noch nicht stehen oder laufen kann, ist hier nicht gemeint.')
+          : T('bk.hinweis', 'Zum Beispiel bei einer hohen Querschnittslähmung oder im Wachkoma. Dann gilt Pflegegrad 5, auch wenn die Punkte niedriger sind.');
         inhalt = knoepfe([{ text: T('ja', 'Ja') }, { text: T('nein', 'Nein') }], a.bk === true ? 0 : a.bk === false ? 1 : null, (i) => { a.bk = i === 0; weiter(); });
       } else if (s.art === 'ink') {
         frage = T('ink.frage', 'Ist die Person inkontinent, oder hat sie einen Katheter oder ein Stoma?');
@@ -206,8 +211,9 @@ const PflegeAssistent = (function () {
         h('span', { class: 'es-prog pa-wo', text: T('erg.wo', 'Ergebnis deiner Einschätzung') })),
         h('h2', { class: 'es-q pa-grad', id: 'pa-q', tabindex: '-1', text: titel }),
         h('p', { class: 'es-h pa-hinweis', text: T('erg.hinweis', 'Das ist eine Einschätzung. Entscheiden tut die Pflegekasse.') }));
-      // Besondere Bedarfskonstellation (§ 15 Abs. 4 SGB XI): Pflegegrad 5 trotz weniger Punkte – direkt unter dem Ergebnis erklären (Prüfung 2.12.2026, R4)
-      if (r.besonders) box.append(h('p', { class: 'es-karte pa-besonders', text: T('erg.besonders', 'Pflegegrad 5 wegen einer Sonderregel: Die Person kann beide Arme und beide Beine nicht mehr gebrauchen (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5, auch mit weniger als 90 Punkten.') }));
+      // Besondere Bedarfskonstellation (§ 15 Abs. 4 SGB XI): Pflegegrad 5 trotz weniger Punkte – direkt unter dem Ergebnis erklären (Prüfung 2.12.2026, R4).
+      // Grenze im Text: 90 Punkte, bei Kindern bis 18 Monate 70 Punkte (§ 15 Abs. 7 Nr. 4 SGB XI; BRi 6.6.1, Fassung 26.08.2026). Prüfung 3.12.2026
+      if (r.besonders) box.append(h('p', { class: 'es-karte pa-besonders', text: T('erg.besonders', 'Pflegegrad 5 wegen einer Sonderregel: Die Person kann beide Arme und beide Beine nicht mehr gebrauchen (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5, auch mit weniger als {punkte} Punkten.', { punkte: r.saeugling ? 70 : 90 }) }));
       if (pgAktuell != null) {
         const pw = { jetzt: pgAktuell, pg: r.pg };
         const t = r.pg > pgAktuell ? T('erg.hoeher', 'Du hast jetzt Pflegegrad {jetzt}. Nach deiner Einschätzung käme Pflegegrad {pg} in Frage. Ein Antrag auf Höherstufung lohnt sich wahrscheinlich.', pw)

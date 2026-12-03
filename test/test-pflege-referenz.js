@@ -20,7 +20,7 @@ const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const ganz = (max) => Math.floor(rnd() * (max + 1));
 
-let fails = 0, faelle = 0, auslegung = 0;
+let fails = 0, faelle = 0, saeuglingBk = 0;
 const gezeigt = {};
 const check = (name, ok, info) => {
   if (ok) return;
@@ -91,7 +91,7 @@ function vergleiche(weg, i, app, ref, eingabe) {
   faelle++;
   const name = (x) => weg + ' ' + x;
   const info = () => ({ fall: i, eingabe, app: { pg: app.pg, gesamt: app.gesamt, mod: [1, 2, 3, 4, 5, 6].map((m) => [app.module[m].summe, app.module[m].gewichtet]) },
-    ref: { pg: ref.pg, pgBri: ref.pgBri, gesamt: ref.gesamt, mod: [1, 2, 3, 4, 5, 6].map((m) => [ref.summe[m], ref.gewichtet[m]]) } });
+    ref: { pg: ref.pg, gesamt: ref.gesamt, mod: [1, 2, 3, 4, 5, 6].map((m) => [ref.summe[m], ref.gewichtet[m]]) } });
   for (const m of [1, 2, 3, 4, 5, 6]) {
     check(name('Einzelpunkte Modul ' + m), app.module[m].summe === ref.summe[m], info());
     check(name('gewichtete Punkte Modul ' + m), app.module[m].gewichtet === ref.gewichtet[m], info());
@@ -99,11 +99,9 @@ function vergleiche(weg, i, app, ref, eingabe) {
   check(name('Module 2/3 (höherer Wert)'), app.m23 === ref.m23, info());
   check(name('Gesamtpunkte'), app.gesamt === ref.gesamt, info());
   check(name('Säugling bis 18 Monate'), app.saeugling === ref.bis18Monate, info());
-  if (ref.auslegungsfrage) {
-    // § 15 Abs. 7 („abweichend von … Abs. 4“) gegen BRi: beide Lesarten zulassen, Anzahl im Bericht
-    auslegung++;
-    check(name('Pflegegrad (Säugling mit besonderer Bedarfskonstellation)'), app.pg === ref.pg || app.pg === ref.pgBri, info());
-  } else check(name('Pflegegrad'), app.pg === ref.pg, info());
+  // Eine Lesart (Prüfung 03.12.2026): besondere Bedarfskonstellation -> Pflegegrad 5, auch bei Kindern bis 18 Monate (BRi 6.6.1)
+  check(name('Pflegegrad'), app.pg === ref.pg, info());
+  if (ref.bis18Monate && ref.besondersPg5) saeuglingBk++;
   pgVerteilung[app.pg]++;
 }
 
@@ -134,6 +132,10 @@ fest('3 × 4,3 = 12,9 genau -> 3 Einzelpunkte', Object.assign({ stufen: {}, m5: 
 fest('5.12 täglich -> 20 gewichtete Punkte', Object.assign({ stufen: {}, m5: { '5.12': { taeglich: true } } }, erw), 1, 20);
 // Säugling 12 Monate mit 4.K: 20 Einzelpunkte -> Bereich 3 (30) -> Abs. 7: Pflegegrad 3
 fest('Säugling mit 4.K -> PG 3 (Abs. 7)', { alterJahre: '1', alterMonate: '12', stufen: {}, k4K: true }, 3, 30);
+// Besondere Bedarfskonstellation bei Kindern bis 18 Monate: Pflegegrad 5 auch unter 70 Punkten (BRi 26.08.2026, 6.6.1; Prüfung 03.12.2026)
+fest('Säugling, besondere Bedarfskonstellation, 0 Punkte -> PG 5', { alterJahre: '0', alterMonate: '6', stufen: {}, bedarfskonstellation: true }, 5, 0);
+fest('Säugling 17 Monate, besondere Bedarfskonstellation + 4.K -> PG 5', { alterJahre: '1', alterMonate: '17', stufen: {}, k4K: true, bedarfskonstellation: true }, 5, 30);
+fest('Kind 18 Monate, besondere Bedarfskonstellation -> PG 5 (Abs. 4)', { alterJahre: '1', alterMonate: '18', stufen: {}, bedarfskonstellation: true }, 5, 0);
 // Kind 5.K nur bei Kindern: 2 × wöchentlich Frühförderung = 8,6 -> 2 Einzelpunkte -> Modul 5 Bereich 2 = 10
 fest('5.K bei Kind zählt', { alterJahre: '4', alterMonate: '', stufen: {}, m5: { '5.K': { woche: 2 } } }, 0, 10);
 fest('5.K bei Erwachsenen zählt nicht', Object.assign({ stufen: {}, m5: { '5.K': { woche: 2 } } }, erw), 0, 0);
@@ -172,8 +174,9 @@ for (let pg = 2; pg <= 5; pg++) {
 
 // Abdeckung: jeder Pflegegrad muss in den Zufallsfällen vorkommen
 for (let pg = 0; pg <= 5; pg++) check('[Abdeckung] Pflegegrad ' + pg + ' kommt vor', pgVerteilung[pg] > N / 200, pgVerteilung);
+check('[Abdeckung] Kinder bis 18 Monate mit besonderer Bedarfskonstellation kommen vor', saeuglingBk > 0, saeuglingBk);
 
 console.log('Pflege-Gegenrechnung: ' + faelle + ' Fälle (je ' + N + ' Antworten und Gutachten), Pflegegrade ' + JSON.stringify(pgVerteilung) +
-  ', Säuglinge mit besonderer Bedarfskonstellation (Auslegungsfrage § 15 Abs. 4/7): ' + auslegung);
+  ', Kinder bis 18 Monate mit Pflegegrad 5 nur wegen besonderer Bedarfskonstellation: ' + saeuglingBk);
 if (fails) { console.log(fails + ' Abweichungen'); process.exit(1); }
 console.log('OK');
