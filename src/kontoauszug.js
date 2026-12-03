@@ -21,8 +21,8 @@ var Kontoauszug = (function () {
   var UI = {
     knopf: ['Werte vom Kontoauszug übernehmen', 'Werte vom Konto-Auszug nehmen'],
     h: ['Werte vom Kontoauszug übernehmen', 'Werte vom Konto-Auszug nehmen'],
-    intro: ['SoLo liest den Kontoauszug auf deinem Gerät und schlägt Beträge vor. Es wird nichts gesendet und nichts gespeichert. Foto und Text werden nach dem Lesen gelöscht. Du entscheidest, was übernommen wird.',
-      'SoLo liest den Konto-Auszug auf deinem Handy. SoLo schickt nichts weg. SoLo speichert nichts. Danach ist das Foto weg. Du entscheidest, was SoLo übernimmt.'],
+    intro: ['SoLo liest den Kontoauszug auf deinem Gerät und schlägt Beträge vor. Der Kontoauszug wird nicht gesendet und nicht gespeichert. Foto und Text verwirft SoLo nach dem Lesen. Du entscheidest, was in den Check übernommen wird.',
+      'SoLo liest den Konto-Auszug auf deinem Gerät. SoLo schickt den Konto-Auszug nicht weg. SoLo speichert den Konto-Auszug nicht. Du entscheidest, was SoLo in den Check übernimmt.'],
     tipp: ['Am besten den Kontoauszug der letzten 1 bis 3 Monate nehmen. IBAN und Kontonummern zeigt SoLo nicht an.',
       'Nimm am besten die letzten 1 bis 3 Monate. SoLo zeigt keine Konto-Nummern.'],
     foto: ['Foto aufnehmen', 'Foto machen'],
@@ -55,7 +55,9 @@ var Kontoauszug = (function () {
     fertig: ['{n} Werte übernommen. Bitte prüfe sie im Check.', 'SoLo hat {n} Werte übernommen. Prüf sie bitte.'],
     fertig1: ['1 Wert übernommen. Bitte prüfe ihn im Check.', 'SoLo hat 1 Wert übernommen. Prüf ihn bitte.'],
     // Hinweise je Zeile
-    durchschnitt: ['Durchschnitt aus {n} Monaten ({liste}). Bitte prüfen.', 'Das ist der Mittel-Wert aus {n} Monaten ({liste}). Bitte prüfen.'],
+    durchschnitt: ['Durchschnitt aus {n} Monaten ({liste}). Bitte prüfen.', 'SoLo hat {n} Monate gefunden ({liste}). SoLo hat daraus einen mittleren Betrag gerechnet. Bitte prüfen.'],
+    sonder: ['Hier ist wahrscheinlich eine Sonderzahlung dabei (zum Beispiel Weihnachtsgeld oder Urlaubsgeld). Trage den Betrag eines normalen Monats ein.', 'Hier ist wahrscheinlich eine Sonder-Zahlung dabei, zum Beispiel Weihnachts-Geld. Trag den Betrag von einem normalen Monat ein.'],
+    mehrfach: ['In einem Monat gab es mehrere Zahlungen. SoLo hat sie zusammengezählt. Bitte prüfen, ob das der Betrag für einen Monat ist.', 'In einem Monat gab es mehrere Zahlungen. SoLo hat sie zusammengezählt. Ist das der Betrag für einen Monat? Bitte prüfen.'],
     schwankt: ['Die Beträge sind unterschiedlich hoch. Einmalige Zahlungen (zum Beispiel Weihnachtsgeld) bitte nicht mitzählen.', 'Die Beträge sind verschieden. Zähl einmalige Zahlungen nicht mit, zum Beispiel Weihnachts-Geld.'],
     nichtJeden: ['Nicht in jedem Monat gezahlt. Vielleicht ein Betrag für mehrere Monate oder eine einmalige Zahlung. Bitte prüfen.', 'Nicht in jedem Monat. Vielleicht für mehrere Monate oder nur einmal. Bitte prüfen.'],
     ohneDatum: ['Kein Datum erkannt. SoLo hat die Beträge zusammengezählt. Bitte prüfen, ob das der Betrag für einen Monat ist.', 'SoLo hat kein Datum gefunden. Ist das der Betrag für einen Monat? Bitte prüfen.'],
@@ -63,9 +65,10 @@ var Kontoauszug = (function () {
     netto: ['Betrag, der auf dem Konto ankommt (netto). Kommt ins Feld „Was im Monat auf dem Konto ankommt“.', 'Das Geld, das auf dem Konto ankommt.'],
     nettoBetrag: ['Betrag, der auf dem Konto ankommt. Kommt ins Feld „Betrag im Monat“.', 'Das Geld, das auf dem Konto ankommt.'],
     haken: ['Wird angekreuzt bei „Das bekomme ich schon“. Den Betrag braucht der Check nicht.', 'SoLo macht einen Haken bei „Das bekomme ich schon“.'],
-    uvg: ['Unterhaltsvorschuss gibt es, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt. SoLo kreuzt darum an: „Der andere Elternteil zahlt keinen oder zu wenig Unterhalt oder ist gestorben“. Den Betrag trägt SoLo nicht als Unterhalt ein.',
-      'Unterhalts-Vorschuss gibt es, wenn der andere Eltern-Teil zu wenig zahlt. SoLo macht dort einen Haken. Den Betrag trägt SoLo nicht als Unterhalt ein.'],
-    heizung: ['Die Miete im Check zählt mit Heizung. Übernimmst du auch die Miete, zählt SoLo beides zusammen.', 'Heizung gehört im Check zur Miete. Nimmst du auch die Miete, zählt SoLo beides zusammen.'],
+    uvg: ['Unterhaltsvorschuss gibt es, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt oder gestorben ist. SoLo kreuzt darum an: „Der andere Elternteil zahlt keinen oder zu wenig Unterhalt oder ist gestorben“. Den Betrag trägt SoLo nicht als Unterhalt ein. Bekommst du den Unterhaltsvorschuss nicht mehr? Dann setze hier keinen Haken.',
+      'Unterhalts-Vorschuss gibt es, wenn der andere Eltern-Teil nichts oder zu wenig zahlt oder gestorben ist. SoLo macht darum einen Haken bei: „Der andere Elternteil zahlt keinen oder zu wenig Unterhalt oder ist gestorben“. Den Betrag trägt SoLo nicht als Unterhalt ein. Bekommst du den Unterhalts-Vorschuss nicht mehr? Dann mach hier keinen Haken.'],
+    heizung: ['Die Miete im Check zählt mit Nebenkosten und Heizung. Übernimmst du auch die Miete, zählt SoLo beides zusammen. Bitte prüfe danach im Check, ob in „Miete im Monat“ die Heizung genau einmal enthalten ist.',
+      'Im Check gehört die Heizung zur Miete. Nimmst du auch die Miete, zählt SoLo beides zusammen. Prüf danach im Check: Ist die Heizung genau einmal in der Miete?'],
     strom: ['Strom fragt der Leistungs-Check nicht ab. Darum kann SoLo ihn nicht übernehmen.', 'Nach Strom fragt der Check nicht. SoLo nimmt ihn nicht.'],
     unklar: ['SoLo ist nicht sicher, was das ist. Wähle die Art, wenn du es weißt.', 'SoLo weiß nicht, was das ist. Wähl die Art, wenn du es weißt.'],
     vUnterhalt: ['Wahrscheinlich Unterhalt. Für die Kinder oder für dich selbst?', 'Wahrscheinlich Unterhalt. Für die Kinder oder für dich?'],
@@ -75,6 +78,8 @@ var Kontoauszug = (function () {
     vGrundsicherung: ['Grundsicherung vom Jobcenter oder vom Sozialamt?', 'Grundsicherung vom Jobcenter oder vom Sozialamt?'],
     vAusbildung: ['Ausbildungsvergütung: Lohn einer erwachsenen Person oder Einkommen eines Kindes?', 'Geld aus der Ausbildung: von dir oder von einem Kind?'],
     vStromGas: ['Strom und Gas zusammen? Dann den Anteil für die Heizung selbst eintragen.', 'Strom und Gas zusammen? Dann trag die Heizung selbst ein.'],
+    vEinmal: ['Das sieht nach einer einmaligen Zahlung aus (Nachzahlung, Erstattung oder Sonderzahlung). Einmalige Zahlungen bitte nicht als Betrag im Monat eintragen.', 'Das ist wahrscheinlich eine einmalige Zahlung. Trag einmalige Zahlungen nicht als Betrag im Monat ein.'],
+    vWeg: ['„Wohngeld“ heißt auch das Hausgeld für eine Eigentumswohnung. Das ist keine Leistung vom Amt.', 'Wohn-Geld vom Amt oder Haus-Geld für eine eigene Wohnung?'],
     vMiete: ['Wohnkosten? Zum Beispiel Garage, Kaution oder Erstattung zählen nicht als Miete.', 'Garage oder Kaution sind keine Miete.'],
     // nicht übernommen
     nVoll: ['{art}: Für {wer} sind schon zwei andere Einkommen eingetragen. Bitte selbst prüfen.', '{art}: Für {wer} stehen schon zwei Einkommen da. Bitte selbst prüfen.'],
@@ -163,15 +168,29 @@ var Kontoauszug = (function () {
   var AUS_HINWEIS = /lastschrift|dauerauftrag|abbuchung|kartenzahlung|online-ueberweisung|ueberweisung an|ueberweisungsauftrag|belastung|\bausgang\b|\bsoll\b|kartenumsatz|bargeldauszahlung/;
 
   // Eine Buchung zuordnen: Art und ggf. ein Hinweis, was es sein könnte (bei „unklar“). Reihenfolge wichtig (genaue Begriffe zuerst).
+  // Einmalige Zahlungen (Nachzahlung, Erstattung, Sonderzahlung) sind kein Betrag im Monat: Arten mit Betrag werden dann „unklar“.
+  var EINMAL = /nachzahlung|nachzahl\b|erstattung|rueckzahlung|rueckerstattung|rueckueberweisung|einmalzahlung|einmalig|abfindung|jahresabrechnung|endabrechnung|schlussrechnung|abrechnung (20)?\d\d\b|guthaben|darlehen|vorschuss|korrektur/;
+  // Sonderzahlung im Lohn (Weihnachtsgeld, Urlaubsgeld, Prämie): bleibt Lohn, aber immer mit Hinweis
+  var SONDER = /sonderzahlung|weihnachtsgeld|urlaubsgeld|praemie|\bbonus\b|\b13\.? ?(monats)?gehalt|jahressonder|gratifikation|tantieme/;
+  var MIT_BETRAG = ['lohn', 'rente', 'alg', 'kg', 'eg', 'unt', 'unterhaltKind', 'waisen', 'miete', 'heizung', 'uz'];
   function zuordnen(text, richtung) {
+    var z = zuordnenRoh(text, richtung), k = klein(text);
+    if (z && MIT_BETRAG.indexOf(z.art) >= 0 && EINMAL.test(k)) return { art: 'unklar', v: 'vEinmal', ausgabe: AUSGANG.indexOf(z.art) >= 0 };
+    if (z && MIT_BETRAG.indexOf(z.art) >= 0 && SONDER.test(k)) z.sonder = true;
+    return z;
+  }
+  var WEG = /\bweg\b|hausgeld|eigentuemer|hausverwaltung|verwalter|\bhv\b/;
+  function zuordnenRoh(text, richtung) {
     var k = klein(text);
+    k = k.replace(/unterhaltung\w*|unterhaltsreinigung|unterhaltskosten|bauunterhalt|unterhaltsam\w*|instandhaltung/g, ' '); // kein Unterhalt für Personen
     var aus = richtung === 'aus', ein = richtung === 'ein';
     // Ausgaben (nur bei Ausgang oder unbekannter Richtung)
     if (!ein) {
-      if (/\bunterhalt/.test(k) && !/unterhaltsvorschuss/.test(k) && aus) return { art: 'uz' };
+      if (/unterhalt/.test(k) && !/unterhaltsvorschuss/.test(k) && aus) return { art: 'uz' }; // auch „Kindesunterhalt“, „Trennungsunterhalt“
       var strom = /\bstrom|stromabschlag|stromlieferung|oekostrom|\bstromkosten/.test(k);
       var heiz = /\bgas\b|gasabschlag|erdgas|fernwaerme|\bwaerme|heizoel|heizung|heizkosten|pellets|nahwaerme/.test(k);
       if (strom && heiz) return { art: 'unklar', v: 'vStromGas', ausgabe: true };
+      if (/wohngeld/.test(k) && WEG.test(k)) return { art: 'unklar', v: 'vWeg', ausgabe: true }; // Hausgeld einer Eigentumswohnung
       if (/mietkaution|\bkaution|garage|stellplatz|mietwagen|autovermietung|carsharing|leihwagen/.test(k)) return { art: 'unklar', v: 'vMiete', ausgabe: true };
       if (/\bmiete\b|\bmiete[ \-/]|mietzahlung|kaltmiete|warmmiete|grundmiete|nutzungsentgelt|nebenkostenvorauszahlung|nk-vorauszahlung|betriebskostenvorauszahlung|wohnungsgenossenschaft|wohnungsbau|hausverwaltung|wohnbau/.test(k)) return { art: 'miete' };
       if (heiz) return { art: 'heizung' };
@@ -181,7 +200,7 @@ var Kontoauszug = (function () {
     // Eingänge
     if (/unterhaltsvorschuss|\buvg\b/.test(k)) return { art: 'uvg' };
     if (/kinderzuschlag|\bkiz\b/.test(k)) return { art: 'kiz' };
-    if (/wohngeld/.test(k)) return { art: 'wohngeld' };
+    if (/wohngeld/.test(k)) return WEG.test(k) ? { art: 'unklar', v: 'vWeg' } : { art: 'wohngeld' };
     if (/grundsicherungsgeld|buergergeld|jobcenter|arbeitslosengeld ?(ii|2)\b|\balg ?(ii|2)\b|\bsgb ?ii\b/.test(k)) return { art: 'ggeld' };
     if (/sozialhilfe|hilfe zum lebensunterhalt|\bsgb ?xii\b|grundsicherung im alter|grundsicherung bei erwerbsminderung|grundsicherung.*sozialamt|sozialamt.*grundsicherung/.test(k)) return { art: 'sozialamt' };
     if (/grundsicherung/.test(k)) return { art: 'unklar', v: 'vGrundsicherung' };
@@ -200,7 +219,7 @@ var Kontoauszug = (function () {
     var rest = k.replace(/lohn\s*[,/]?\s*gehalt\s*[,/]?\s*rente|gehalt\s*[,/]\s*rente|lohn\s*[,/]\s*rente/g, ' ');
     var gemischt = rest !== k;
     var rente = /\brente\b|\brenten|rentenversicherung|rentenservice|renten service|\bdrv\b|knappschaft|altersrente|witwenrente|witwerrente|erwerbsminderungsrente|pension|versorgungsbezuege|versorgungsbezug|ruhegehalt|betriebsrente/.test(rest);
-    var lohn = /\blohn|\bgehalt|entgelt|\bbezuege|besoldung|verdienst|minijob|\bsala\b|\bloehne|lohnzahlung|gehaltszahlung|arbeitslohn/.test(rest) && !/lohnsteuer|steuererstattung|finanzamt/.test(rest);
+    var lohn = /\blohn|\bgehalt|entgelt|\bbezuege|besoldung|verdienst|minijob|\bsala\b|\bloehne|lohnzahlung|gehaltszahlung|arbeitslohn/.test(rest) && !/lohnsteuer|steuererstattung|finanzamt|entgeltabschluss|entgeltabrechnung|kontofuehrung|nutzungsentgelt|entgelt fuer|kartenentgelt/.test(rest);
     if (rente && !lohn) return { art: 'rente' };
     if (lohn && !rente) return { art: 'lohn' };
     if (gemischt || (lohn && rente)) return { art: 'unklar', v: 'vLohnRente' };
@@ -259,10 +278,11 @@ var Kontoauszug = (function () {
       if (b.richtung === 'ein' && AUSGANG.indexOf(z.art) >= 0) z = { art: 'unklar', v: z.art === 'miete' ? 'vMiete' : '' };
       var key = z.art + '|' + (z.v || '') + '|' + zahler(b.text);
       var g = gruppen[key];
-      if (!g) { g = gruppen[key] = { art: z.art, vermutung: z.v || '', text: maskieren(b.text).slice(0, 90), monate: {}, ohneDatum: 0, anzahl: 0, summe: 0, richtungGeraten: false }; reihe.push(g); }
+      if (!g) { g = gruppen[key] = { art: z.art, vermutung: z.v || '', text: maskieren(b.text).slice(0, 90), monate: {}, proMonat: {}, ohneDatum: 0, anzahl: 0, summe: 0, richtungGeraten: false, sonder: false }; reihe.push(g); }
       g.anzahl++; g.summe = rund(g.summe + b.betrag);
       if (richtungGeraten) g.richtungGeraten = true;
-      if (b.datum) { var m = monat(b.datum); g.monate[m] = rund((g.monate[m] || 0) + b.betrag); } else g.ohneDatum++;
+      if (z.sonder) g.sonder = true;
+      if (b.datum) { var m = monat(b.datum); g.monate[m] = rund((g.monate[m] || 0) + b.betrag); g.proMonat[m] = (g.proMonat[m] || 0) + 1; } else g.ohneDatum++;
     });
     var nMonate = Object.keys(alleMonate).length;
     var vorschlaege = reihe.map(function (g) {
@@ -274,8 +294,10 @@ var Kontoauszug = (function () {
         if (ms.length > 1) v.hinweise.push('durchschnitt');
         var mi = Math.min.apply(null, werte), ma = Math.max.apply(null, werte);
         if (ms.length > 1 && ma > mi * 1.15) v.hinweise.push('schwankt');
+        if (MIT_BETRAG.indexOf(g.art) >= 0 && ms.some(function (m) { return g.proMonat[m] > 1; })) v.hinweise.push('mehrfach');
         if (g.art !== 'unklar' && nMonate > ms.length) v.hinweise.push('nichtJeden');
       }
+      if (g.sonder) v.hinweise.push('sonder');
       if (g.richtungGeraten && g.art !== 'unklar') v.hinweise.push('richtung');
       v.unsicher = g.art === 'unklar' || v.hinweise.length > 0;
       return v;

@@ -67,7 +67,7 @@ function fuelle(a, text) {
   check('Voll: Knopf im Einkommens-Teil, dezent (ghost), Text', knopf && knopf.closest('fieldset') && knopf.closest('fieldset').querySelector('[data-t="ek.intro"]') && /ghost/.test(knopf.className) && knopf.textContent === 'Werte vom Kontoauszug übernehmen', knopf && knopf.outerHTML);
   klick(knopf); await warte(5);
   check('Blatt offen, Seite im Vordergrund (pm)', sichtbar($('ka')) && $('app').classList.contains('pm') && /Werte vom Kontoauszug übernehmen/.test($('h-ka').textContent));
-  check('Blatt: Hinweis „nichts gesendet, nichts gespeichert“', /nichts gesendet und nichts gespeichert/.test($('ka').textContent));
+  check('Blatt: Hinweis „Kontoauszug nicht gesendet, nicht gespeichert“', /Der Kontoauszug wird nicht gesendet und nicht gespeichert/.test($('ka').textContent));
   check('Blatt (Browser): Foto wählen, PDF wählen, Text einfügen', /Foto wählen/.test($('ka').textContent) && /PDF wählen/.test($('ka').textContent) && !!$('kaTextBtn') && $('kaBild').accept === 'image/*' && /pdf/.test($('kaPdf').accept));
   // leerer Text
   klick($('kaTextBtn')); klick($('kaSuchen')); await warte(2);
@@ -135,7 +135,7 @@ function fuelle(a, text) {
   const lt = $('langTop'); lt.value = 'de-einfach'; lt.dispatchEvent(new w.Event('change', { bubbles: true })); await warte(10);
   check('Einfache Sprache: Knopftext', d.querySelector('[data-ka-einstieg]').textContent === 'Werte vom Konto-Auszug nehmen', d.querySelector('[data-ka-einstieg]').textContent);
   klick(d.querySelector('[data-ka-einstieg]')); await warte(5);
-  check('Einfache Sprache: Blatt', /SoLo schickt nichts weg/.test($('ka').textContent));
+  check('Einfache Sprache: Blatt', /SoLo schickt den Konto-Auszug nicht weg/.test($('ka').textContent));
   klick(d.querySelector('#ka button')); await warte(5);
   // andere Sprache
   w.__solo.lang('en'); await warte(10);
