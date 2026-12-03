@@ -176,6 +176,27 @@ for (let pg = 2; pg <= 5; pg++) {
 for (let pg = 0; pg <= 5; pg++) check('[Abdeckung] Pflegegrad ' + pg + ' kommt vor', pgVerteilung[pg] > N / 200, pgVerteilung);
 check('[Abdeckung] Kinder bis 18 Monate mit besonderer Bedarfskonstellation kommen vor', saeuglingBk > 0, saeuglingBk);
 
+// Gegenrechnung beim Gutachten-Import (erweiterungen/pflege-import.js): genannte Summe → gewichtete Punkte muss der Referenz folgen,
+// für jede gültige Summe jedes Moduls und jeden möglichen gewichteten Wert im Gutachten
+{
+  const PI = require('../erweiterungen/pflege-import.js');
+  let gr = 0;
+  for (const m of [1, 2, 3, 4, 5, 6]) {
+    const sp = Ref.ANLAGE2[m].spannen, werte = Ref.ANLAGE2[m].viertel.map((v) => v / 4);
+    for (let summe = 0; summe <= sp[sp.length - 1][1]; summe++) {
+      const soll = werte[Ref.punktbereich(m, summe)];
+      for (const w of werte) {
+        gr++;
+        const r = PI.gegenrechnung({ [m]: { summe, gewichtet: w } }, P);
+        if (w === soll) check('[pflege-import] Gegenrechnung ohne Meldung M' + m + ' S' + summe + ' W' + w, r.length === 0, r);
+        else check('[pflege-import] Gegenrechnung meldet M' + m + ' S' + summe + ' W' + w, r.length === 1 && r[0].anlage2 === soll && r[0].gutachten === w, r);
+      }
+    }
+    check('[pflege-import] Summe über dem Höchstwert von Modul ' + m + ' ohne Meldung', PI.gegenrechnung({ [m]: { summe: sp[sp.length - 1][1] + 1, gewichtet: 0 } }, P).length === 0);
+  }
+  console.log('Gegenrechnung Gutachten-Import: ' + gr + ' Fälle gegen die Referenz geprüft');
+}
+
 console.log('Pflege-Gegenrechnung: ' + faelle + ' Fälle (je ' + N + ' Antworten und Gutachten), Pflegegrade ' + JSON.stringify(pgVerteilung) +
   ', Kinder bis 18 Monate mit Pflegegrad 5 nur wegen besonderer Bedarfskonstellation: ' + saeuglingBk);
 if (fails) { console.log(fails + ' Abweichungen'); process.exit(1); }
