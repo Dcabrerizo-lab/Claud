@@ -210,7 +210,7 @@
  "ppm.gsa.einkommen": "Se iau în calcul cel mult {1}. În decizie sunt luate în calcul {2}.",
  "ppm.gsa.einkommen.abzug": "Se iau în calcul cel mult {1}, deoarece trebuie deduse: {2}, în total {3}. În decizie sunt luate în calcul {4}.",
  "ppm.gsa.einkommen.brutto": "Dacă cei 30 % se calculează din salariul brut, cum fac multe oficii sociale, sunt doar {1}.",
- "ppm.gsa.kdu": "Sunt recunoscuți {1}, costurile reale sunt {2}. De verificat: a existat înaintea reducerii o solicitare scrisă de reducere a costurilor (§ 35 Abs. 2 SGB XII)? Este limita de adecvare (Angemessenheitsgrenze) justificată în mod clar?",
+ "ppm.gsa.kdu": "Sunt recunoscuți {1}, costurile reale sunt {2}. De verificat: a existat înaintea reducerii o solicitare scrisă de reducere a costurilor (§ 35 Abs. 2 und 3 SGB XII)? Este limita de adecvare (Angemessenheitsgrenze) justificată în mod clar?",
  "ppm.wg.miete.1": "Chiria fără încălzire ({1}) trebuie luată în calcul până la suma maximă pentru 1 persoană în treapta de chirie (Mietenstufe) {2} ({3}, cu componenta climatică), plus componenta pentru încălzire de {4}. În total {5}, în decizie doar {6}.",
  "ppm.wg.miete.n": "Chiria fără încălzire ({1}) trebuie luată în calcul până la suma maximă pentru {2} persoane în treapta de chirie (Mietenstufe) {3} ({4}, cu componenta climatică), plus componenta pentru încălzire de {5}. În total {6}, în decizie doar {7}.",
  "ppm.wg.einkommen": "După deducerea cheltuielilor profesionale, a deducerii forfetare (câte 10 % pentru impozite, asigurare de sănătate și de îngrijire, asigurare de pensie) și a scutirilor ({1}) rezultă {2} pe lună. În decizie sunt luate în calcul {3}.",

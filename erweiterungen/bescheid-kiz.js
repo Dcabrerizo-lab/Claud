@@ -11,6 +11,9 @@ const BescheidKiZ = (function () {
   const TEXTE = {
     'ppm.kiz.bedarf': 'Der Bedarf der Eltern besteht aus den Regelbedarfen ({1}) und dem Wohnkostenanteil der Eltern ({2} % von {3} = {4}). Zusammen {5}, im Bescheid nur {6}.',
     'ppm.kiz.bedarf.ae': 'Der Bedarf der Eltern besteht aus den Regelbedarfen ({1}), dem Mehrbedarf für Alleinerziehende ({2}) und dem Wohnkostenanteil der Eltern ({3} % von {4} = {5}). Zusammen {6}, im Bescheid nur {7}.',
+    // Feste Zahlen in den Texten: 348 € = 100 € (§ 11b Abs. 2 SGB II) + 20 % von 420 € + 30 % von 480 € + 10 % von 200 € (§ 11b Abs. 3 Satz 2);
+    // 378 € mit Kind (Grenze 1.500 € statt 1.200 €, § 11b Abs. 3 Satz 3). 45 %: § 6a Abs. 3 Satz 3 und Abs. 6 Satz 3 BKGG.
+    // https://www.gesetze-im-internet.de/sgb_2/__11b.html, https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 3.12.2026.
     'ppm.kiz.einkommen': 'Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind {1}, im Bescheid {2}.',
     'ppm.kiz.kiz': 'Nach der Rechnung stehen {1} im Monat zu (höchstens {2} je Kind, gemindert um 45 % des Einkommens der Kinder und um {3} wegen des Elterneinkommens über dem Bedarf von {4}: Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll). Bewilligt sind {5}.'
   };

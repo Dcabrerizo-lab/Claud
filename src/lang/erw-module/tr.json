@@ -210,7 +210,7 @@
  "ppm.gsa.einkommen": "En fazla {1} sayılmalı. Kararda {2} sayılmış.",
  "ppm.gsa.einkommen.abzug": "En fazla {1} sayılmalı, çünkü şunlar düşülmeli: {2}, toplam {3}. Kararda {4} sayılmış.",
  "ppm.gsa.einkommen.brutto": "Birçok sosyal yardım dairesinin yaptığı gibi %30 brüt ücretten hesaplanırsa yalnızca {1} olur.",
- "ppm.gsa.kdu": "{1} kabul edilmiş, gerçek giderler {2}. Lütfen kontrol edin: Kesintiden önce giderleri düşürmek için yazılı bir talep yapıldı mı (§ 35 Abs. 2 SGB XII)? Uygunluk sınırı (Angemessenheitsgrenze) anlaşılır şekilde gerekçelendirilmiş mi?",
+ "ppm.gsa.kdu": "{1} kabul edilmiş, gerçek giderler {2}. Lütfen kontrol edin: Kesintiden önce giderleri düşürmek için yazılı bir talep yapıldı mı (§ 35 Abs. 2 und 3 SGB XII)? Uygunluk sınırı (Angemessenheitsgrenze) anlaşılır şekilde gerekçelendirilmiş mi?",
  "ppm.wg.miete.1": "Isınma hariç kira ({1}), kira kademesi (Mietenstufe) {2} içinde 1 kişi için azami tutara kadar ({3}, iklim bileşeniyle) dikkate alınmalı, buna {4} ısınma gideri bileşeni eklenir. Toplam {5}, kararda yalnızca {6}.",
  "ppm.wg.miete.n": "Isınma hariç kira ({1}), kira kademesi (Mietenstufe) {3} içinde {2} kişi için azami tutara kadar ({4}, iklim bileşeniyle) dikkate alınmalı, buna {5} ısınma gideri bileşeni eklenir. Toplam {6}, kararda yalnızca {7}.",
  "ppm.wg.einkommen": "Mesleki giderler, götürü kesinti (vergiler, sağlık ve bakım sigortası, emeklilik sigortası için her biri %10) ve muafiyetler ({1}) düşüldükten sonra ayda {2} çıkıyor. Kararda {3} esas alınmış.",

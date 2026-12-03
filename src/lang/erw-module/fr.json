@@ -210,7 +210,7 @@
  "ppm.gsa.einkommen": "Au maximum {1} doivent être pris en compte. La décision prend en compte {2}.",
  "ppm.gsa.einkommen.abzug": "Au maximum {1} doivent être pris en compte, car il faut déduire : {2}, au total {3}. La décision prend en compte {4}.",
  "ppm.gsa.einkommen.brutto": "Si les 30 % sont calculés sur le salaire brut, comme le font de nombreux services sociaux, ce n'est que {1}.",
- "ppm.gsa.kdu": "{1} sont reconnus, les coûts réels s'élèvent à {2}. À vérifier : la réduction a-t-elle été précédée d'une demande écrite de baisser les coûts (§ 35 Abs. 2 SGB XII) ? La limite du raisonnable (Angemessenheitsgrenze) est-elle justifiée de façon compréhensible ?",
+ "ppm.gsa.kdu": "{1} sont reconnus, les coûts réels s'élèvent à {2}. À vérifier : la réduction a-t-elle été précédée d'une demande écrite de baisser les coûts (§ 35 Abs. 2 und 3 SGB XII) ? La limite du raisonnable (Angemessenheitsgrenze) est-elle justifiée de façon compréhensible ?",
  "ppm.wg.miete.1": "Le loyer sans chauffage ({1}) doit être pris en compte jusqu'au montant maximal pour 1 personne au niveau de loyer (Mietenstufe) {2} ({3}, avec composante climatique), plus la composante chauffage de {4}. Au total {5}, la décision seulement {6}.",
  "ppm.wg.miete.n": "Le loyer sans chauffage ({1}) doit être pris en compte jusqu'au montant maximal pour {2} personnes au niveau de loyer (Mietenstufe) {3} ({4}, avec composante climatique), plus la composante chauffage de {5}. Au total {6}, la décision seulement {7}.",
  "ppm.wg.einkommen": "Après déduction des frais professionnels, de l'abattement forfaitaire (10 % chacun pour les impôts, l'assurance maladie et dépendance, l'assurance retraite) et des abattements ({1}), le résultat est de {2} par mois. La décision retient {3}.",

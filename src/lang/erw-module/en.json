@@ -210,7 +210,7 @@
  "ppm.gsa.einkommen": "At most {1} is to be counted. The decision counts {2}.",
  "ppm.gsa.einkommen.abzug": "At most {1} is to be counted, because the following are to be deducted: {2}, together {3}. The decision counts {4}.",
  "ppm.gsa.einkommen.brutto": "If the 30 % is calculated from gross wages, as many social welfare offices do, it is only {1}.",
- "ppm.gsa.kdu": "{1} is recognised, the actual costs are {2}. Please check: Was the reduction preceded by a written request to lower the costs (§ 35 Abs. 2 SGB XII)? Is the reasonableness limit (Angemessenheitsgrenze) justified in a comprehensible way?",
+ "ppm.gsa.kdu": "{1} is recognised, the actual costs are {2}. Please check: Was the reduction preceded by a written request to lower the costs (§ 35 Abs. 2 und 3 SGB XII)? Is the reasonableness limit (Angemessenheitsgrenze) justified in a comprehensible way?",
  "ppm.wg.miete.1": "The rent without heating ({1}) is to be taken into account up to the maximum amount for 1 person in rent level (Mietenstufe) {2} ({3}, with climate component), plus the heating cost component of {4}. Together {5}, the decision only {6}.",
  "ppm.wg.miete.n": "The rent without heating ({1}) is to be taken into account up to the maximum amount for {2} persons in rent level (Mietenstufe) {3} ({4}, with climate component), plus the heating cost component of {5}. Together {6}, the decision only {7}.",
  "ppm.wg.einkommen": "After deducting income-related expenses, the flat-rate deduction (10 % each for taxes, health and long-term care insurance, pension insurance) and the allowances ({1}), the result is {2} per month. The decision applies {3}.",

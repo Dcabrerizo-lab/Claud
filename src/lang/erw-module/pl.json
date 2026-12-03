@@ -210,7 +210,7 @@
  "ppm.gsa.einkommen": "Zalicza się najwyżej {1}. W decyzji zaliczono {2}.",
  "ppm.gsa.einkommen.abzug": "Zalicza się najwyżej {1}, bo trzeba odliczyć: {2}, razem {3}. W decyzji zaliczono {4}.",
  "ppm.gsa.einkommen.brutto": "Jeśli 30 % liczy się od wynagrodzenia brutto, jak robi wiele urzędów socjalnych, wychodzi tylko {1}.",
- "ppm.gsa.kdu": "Uznano {1}, rzeczywiste koszty wynoszą {2}. Należy sprawdzić: czy przed obniżeniem było pisemne wezwanie do obniżenia kosztów (§ 35 Abs. 2 SGB XII)? Czy granica stosowności (Angemessenheitsgrenze) jest zrozumiale uzasadniona?",
+ "ppm.gsa.kdu": "Uznano {1}, rzeczywiste koszty wynoszą {2}. Należy sprawdzić: czy przed obniżeniem było pisemne wezwanie do obniżenia kosztów (§ 35 Abs. 2 und 3 SGB XII)? Czy granica stosowności (Angemessenheitsgrenze) jest zrozumiale uzasadniona?",
  "ppm.wg.miete.1": "Czynsz bez ogrzewania ({1}) uwzględnia się do kwoty maksymalnej dla 1 osoby w stopniu czynszowym (Mietenstufe) {2} ({3}, z komponentem klimatycznym), do tego komponent kosztów ogrzewania {4}. Razem {5}, w decyzji tylko {6}.",
  "ppm.wg.miete.n": "Czynsz bez ogrzewania ({1}) uwzględnia się do kwoty maksymalnej dla {2} osób w stopniu czynszowym (Mietenstufe) {3} ({4}, z komponentem klimatycznym), do tego komponent kosztów ogrzewania {5}. Razem {6}, w decyzji tylko {7}.",
  "ppm.wg.einkommen": "Po odjęciu kosztów uzyskania przychodu, odliczenia ryczałtowego (po 10 % na podatki, ubezpieczenie zdrowotne i pielęgnacyjne, ubezpieczenie emerytalne) i kwot wolnych ({1}) wychodzi {2} miesięcznie. W decyzji przyjęto {3}.",

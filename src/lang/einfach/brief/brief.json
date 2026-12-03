@@ -707,7 +707,7 @@
   "Anzurechnen sind höchstens {1}. Im Bescheid sind {2} angerechnet.": "=",
   "Anzurechnen sind höchstens {1}, weil abzuziehen sind: {2}, zusammen {3}. Im Bescheid sind {4} angerechnet.": "=",
   "Werden die 30 % vom Bruttolohn berechnet, wie viele Sozialämter es tun, sind es nur {1}.": "=",
-  "Anerkannt sind {1}, die tatsächlichen Kosten betragen {2}. Bitte prüfen: Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 35 Abs. 2 SGB XII)? Ist die Angemessenheitsgrenze nachvollziehbar begründet?": "=",
+  "Anerkannt sind {1}, die tatsächlichen Kosten betragen {2}. Bitte prüfen: Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 35 Abs. 2 und 3 SGB XII)? Ist die Angemessenheitsgrenze nachvollziehbar begründet?": "=",
   "Die Miete ohne Heizung ({1}) ist bis zum Höchstbetrag für 1 Person in Mietenstufe {2} ({3}, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von {4}. Zusammen {5}, im Bescheid nur {6}.": "=",
   "Die Miete ohne Heizung ({1}) ist bis zum Höchstbetrag für {2} Personen in Mietenstufe {3} ({4}, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von {5}. Zusammen {6}, im Bescheid nur {7}.": "=",
   "Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge ({1}) ergeben sich {2} im Monat. Im Bescheid sind {3} angesetzt.": "=",

@@ -23,7 +23,7 @@ const BescheidGSA = (function () {
     'ppm.gsa.einkommen': 'Anzurechnen sind höchstens {1}. Im Bescheid sind {2} angerechnet.',
     'ppm.gsa.einkommen.abzug': 'Anzurechnen sind höchstens {1}, weil abzuziehen sind: {2}, zusammen {3}. Im Bescheid sind {4} angerechnet.',
     'ppm.gsa.einkommen.brutto': 'Werden die 30 % vom Bruttolohn berechnet, wie viele Sozialämter es tun, sind es nur {1}.',
-    'ppm.gsa.kdu': 'Anerkannt sind {1}, die tatsächlichen Kosten betragen {2}. Bitte prüfen: Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 35 Abs. 2 SGB XII)? Ist die Angemessenheitsgrenze nachvollziehbar begründet?'
+    'ppm.gsa.kdu': 'Anerkannt sind {1}, die tatsächlichen Kosten betragen {2}. Bitte prüfen: Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 35 Abs. 2 und 3 SGB XII)? Ist die Angemessenheitsgrenze nachvollziehbar begründet?'
   };
   const T = (k, ...w) => TEXTE[k].replace(/\{(\d+)\}/g, (x, i) => w[i - 1]);
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
