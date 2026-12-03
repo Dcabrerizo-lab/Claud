@@ -1026,13 +1026,13 @@ Jarmal, Ingiriis, Turki, Carabi, Ruush, Yukreeni, Boolish, Romaaniyaan, Faransii
 Xogtaadu adiga ayay kula jirtaa
 Akoon ma jiro, xayeysiis ma jiro, la socod ma jiro. SoLo wax walba wuxuu ku xisaabiyaa kuna kaydiyaa offline qalabkaaga, isagoo sir ah (encrypted). Waraaqaha sidoo kale qalabka ayaa lagu akhriyaa.
 
-Xaaladda sharciga 2026. Xeerarka waxaa la hubiyaa sannad kasta bilowga sanadka, waxaana lagu cusbooneysiiyaa cusbooneysiinta app-ka. Gargaarka gobollada qaarkood (tusaale lacagta dadka indhaha la', WBS) SoLo hadda wuxuu ku xisaabiyaa xeerarka Bavaria; gobollada kale app-ku wuu sheegaa.
+Xaaladda sharciga 2026. Xeerarka waxaa la hubiyaa sannad kasta bilowga sannadka, waxaana lagu cusbooneysiiyaa cusbooneysiinta app-ka. Gargaarka gobollada qaarkood (tusaale lacagta dadka indhaha la', WBS) SoLo hadda wuxuu ku xisaabiyaa xeerarka Bavaria; gobollada kale app-ku wuu sheegaa.
 
 Muhiim: SoLo waa hage, ma aha talo sharci. Xafiiska mas'uulka ah ayaa had iyo jeer go'aamiya xaqaaga.
 
 Ilaha: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ma aha app hay'ad dowladeed.
 ```
-(3.648 Zeichen)
+(3.649 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
