@@ -217,7 +217,7 @@ function bericht(liste) {
 }
 
 function abschnittSchreiben(inhalt) {
-  let doc = fs.existsSync(DOC) ? fs.readFileSync(DOC, 'utf8') : '# Prüfungen\n\nAutomatische Prüfungen von SoLo. Jeder Abschnitt gehört zu einer Prüfung.\n\n';
+  let doc = fs.existsSync(DOC) ? fs.readFileSync(DOC, 'utf8') : '# Prüfungen\n\nÜbersicht der wiederkehrenden Prüfungen. Jede Prüfung hat einen eigenen Abschnitt.\n\n';
   const re = /## Lesbarkeit\n[\s\S]*?(?=\n## |$)/;
   doc = re.test(doc) ? doc.replace(re, inhalt.trimEnd() + '\n') : doc.trimEnd() + '\n\n' + inhalt;
   fs.writeFileSync(DOC, doc.trimEnd() + '\n');

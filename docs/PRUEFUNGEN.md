@@ -1,6 +1,6 @@
 # Prüfungen
 
-Automatische Prüfungen von SoLo. Jeder Abschnitt gehört zu einer Prüfung.
+Übersicht der wiederkehrenden Prüfungen. Jede Prüfung hat einen eigenen Abschnitt.
 
 ## Lesbarkeit
 
