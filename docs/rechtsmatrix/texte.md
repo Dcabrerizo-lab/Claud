@@ -56,4 +56,5 @@ Weitere Zahlen-Regeln (Krankengeld, ALG, UVG, Fristen, P-Konto, Strom, Pflege �
 |---|---|---|---|
 | `t.gsa.essenTag`: Wert 2027 ist verkündet (Mittagessen 141 € -> 4,70 € je Arbeitstag ab 1.1.2027); feste Jahreszahl 2026 im Text | mittel | Jahr als `{jahr}`, Betrag je Jahr aus `R.essenTag`; T68 erwartet `{betrag} {jahr}` | BGBl. 2026 I Nr. 324 vom 29.10.2026 (recht.bund.de/bgbl/1/2026/324/VO.html), Abruf 03.12.2026 |
 | `t.gsa.eltern`: „Anspruch auf Eingliederungshilfe“ ist enger als „in der Eingliederungshilfe leistungsberechtigt“ | niedrig | keine, offen | § 94 Abs. 2 SGB XII, Abruf 03.12.2026 |
+| `t.gsa.eltern`: „mehr als 100.000 € im Jahr hat“ (Einfach: „verdient“) ließ offen, dass das jährliche Gesamteinkommen gemeint ist (Summe aller Einkünfte, nicht nur Lohn) | niedrig | „mehr als {eur:100000} Einkommen im Jahr (alle Einkünfte zusammen)“ in 13 Sprachen, Einfacher Sprache und Sie-Form, Wortlaut wie PR #271 | § 94 Abs. 1a Satz 1 SGB XII i. V. m. § 16 SGB IV, Abruf 03.12.2026 |
 | Übrige Zeilen dieses PR (T59, T67, T69, `t.gsa.heim`, `t.gsa.erben`, `t.hzp.wohngeld`) bestätigt | – | – | gesetze-im-internet.de, stmb.bayern.de, Abruf 03.12.2026 |
