@@ -1061,7 +1061,7 @@
       var f = $('sc-pdf').files && $('sc-pdf').files[0]; if (!f || scanBusy) return;
       scanBusyOn(true);
       pdfLesen(f, function (i, n) { $('sc-msg').textContent = t('el.pdfSeite', { n: String(i), m: String(n) }); })
-        .then(function (text) { return pdfVorschau(f).then(function (b) { scanBilderSetzen(b); }, function () { scanBilderSetzen([]); }).then(function () { scanBusyOn(false); $('sc-pdf').value = ''; setScanResult(scanFromText(text)); }); }, function () { scanBusyOn(false); $('sc-pdf').value = ''; scanMsg('el.pdfFehler'); });
+        .then(function (text) { return pdfVorschau(f).then(function (b) { scanBilderSetzen(b); }, function () { scanBilderSetzen([]); }).then(function () { scanBusyOn(false); $('sc-pdf').value = ''; setScanResult(scanFromText(einText(text))); }); }, function () { scanBusyOn(false); $('sc-pdf').value = ''; scanMsg('el.pdfFehler'); });
     });
     if ($('sc-claude')) {
       $('sc-claude').addEventListener('click', function () { runClaude(); });
@@ -2904,6 +2904,8 @@
     for (var i = 0, j = 0; i < g.d.length; i++, j += 4) { d[j] = d[j + 1] = d[j + 2] = g.d[i]; d[j + 3] = 255; }
     x.putImageData(id, 0, 0); return c;
   }
+  // Text der Texterkennung nur einmal (erster Durchlauf, ohne Marken): für Anzeige und Formular-Erklärung
+  function einText(text) { return typeof BriefLesen !== 'undefined' && BriefLesen.einDurchlauf ? BriefLesen.einDurchlauf(text) : text; }
   function ocr(file) {
     var work = Promise.all([loadTess(), tessDateien()]).then(function (a) {
       var T = a[0], d = a[1];
@@ -2959,7 +2961,7 @@
     ocr(file).then(function (text) {
       scanBusyOn(false);
       try { scanBilderSetzen([URL.createObjectURL(file)]); } catch (e) { scanBilderSetzen([]); }
-      setScanResult(scanFromText(text));
+      setScanResult(scanFromText(einText(text)));
     }, function () {
       scanBusyOn(false); scanMsg('sc.ocrFail');
     });
@@ -5363,6 +5365,9 @@
   }
   // Nach der Bestätigung: passende Prüfung bzw. Erklärung zeigen. sel = { absender, art }
   function briefAnwenden(text, sel) {
+    // Foto mit zwei Durchläufen der Texterkennung: Nur BriefLesen.lies vergleicht beide (roh). Alles andere (Anzeige im Textfeld,
+    // Erklärungen, Fristen) bekommt den Text einmal, ohne Marken (Prüfung PR #267, 03.12.2026)
+    var roh = text; text = BriefLesen.einDurchlauf ? BriefLesen.einDurchlauf(text) : text;
     vsZu(); if (navBereit) Navigation.melde();
     var abs = sel.absender, art = sel.art;
     if (abs === 'af' || art === 'af') { // Antragsformular: volle Fassung „Formular erklären“, Start-Version kurze Karte
@@ -5382,7 +5387,7 @@
       $('elErg').textContent = '';
       if (abs === 'jc') { var rb = document.querySelector('input[name="bs-briefart"][value="bescheid"]'); if (rb && !rb.checked) { rb.checked = true; rb.dispatchEvent(new Event('change', { bubbles: true })); } }
       $('elPasteBox').hidden = true; $('elPaste').setAttribute('aria-expanded', 'false');
-      var r = BriefLesen.lies(text, abs, { foto: !!(elQuelle && elQuelle.foto) }); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null;
+      var r = BriefLesen.lies(roh, abs, { foto: !!(elQuelle && elQuelle.foto) }); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null;
       if (abs === 'pk') {
         $('pf-text').value = text; $('pf-lesen').click(); briefFormular(); elNachricht(t('el.erkanntPk', { titel: ppEin(r.titel) }), true);
         // Pflegebescheid (nicht nur Gutachten): Widerspruchsfrist mit „Frist merken“ (Prüfung Bedienung 02.12.2026)
@@ -5411,7 +5416,7 @@
       $('elErg').appendChild(d); elNachricht(''); return;
     }
     elNachricht('');
-    if (window.PruefpaketAndere) window.PruefpaketAndere.zeige(text, { box: $('elErg'), wechseln: function (a) { briefAnwenden(text, { absender: a, art: a === 'pk' ? 'pflege' : a === 'vm' ? 'abrechnung' : 'bescheid' }); } });
+    if (window.PruefpaketAndere) window.PruefpaketAndere.zeige(text, { box: $('elErg'), wechseln: function (a) { briefAnwenden(roh, { absender: a, art: a === 'pk' ? 'pflege' : a === 'vm' ? 'abrechnung' : 'bescheid' }); } });
   }
   function ksZeigen(ks, text) {
     if (!window.KostensenkungHilfe) return;

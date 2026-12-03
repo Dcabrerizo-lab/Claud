@@ -4,6 +4,7 @@ import android.content.ContentResolver;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
+import android.graphics.Point;
 import android.graphics.Rect;
 import android.media.ExifInterface;
 import android.net.Uri;
@@ -57,7 +58,8 @@ public class TextRecognitionPlugin extends Plugin {
         Bitmap bild;
         try {
             bild = ladeGerade(getContext().getContentResolver(), uri);
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            // auch OutOfMemoryError bei sehr großen Fotos: dann der alte Weg direkt aus der Datei
             bild = null;
         }
         TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
@@ -120,46 +122,93 @@ public class TextRecognitionPlugin extends Plugin {
             .addOnFailureListener(e -> weitereLagen(call, recognizer, bild, i + 1, bisher));
     }
 
-    /** Eine erkannte Zeile mit Lage im Bild. */
+    /** Eine erkannte Zeile mit Lage im Bild (x entlang der Schrift, y quer dazu; nach dem Ausgleich der Schräglage). */
     private static final class Stueck {
-        final String text; final int links, oben, unten;
-        Stueck(String text, Rect r) { this.text = text; this.links = r.left; this.oben = r.top; this.unten = r.bottom; }
-        int mitte() { return (oben + unten) / 2; }
-        int hoehe() { return Math.max(1, unten - oben); }
+        final String text; final double x, y, hoehe;
+        Stueck(String text, double x, double y, double hoehe) { this.text = text; this.x = x; this.y = y; this.hoehe = Math.max(1, hoehe); }
+    }
+
+    /** Vier Eckpunkte einer Zeile (oben links, oben rechts, unten rechts, unten links) oder null. */
+    private static Point[] ecken(Text.Line line) {
+        Point[] p = line.getCornerPoints();
+        if (p == null || p.length < 4) return null;
+        for (int i = 0; i < 4; i++) if (p[i] == null) return null;
+        return p;
+    }
+
+    /**
+     * Schräglage des Blatts im Foto (Bogenmaß): Median der Richtung aller langen Zeilen (Breite mindestens das Vierfache der Höhe).
+     * Ohne Eckpunkte oder bei mehr als 30° (Lage unklar): 0.
+     */
+    private static double schraeglage(List<Text.Line> zeilen) {
+        List<Double> winkel = new ArrayList<>();
+        for (Text.Line line : zeilen) {
+            Point[] p = ecken(line);
+            if (p == null) continue;
+            double breite = Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y), hoehe = Math.hypot(p[3].x - p[0].x, p[3].y - p[0].y);
+            if (breite < 4 * Math.max(1, hoehe)) continue;
+            winkel.add(Math.atan2(p[1].y - p[0].y, p[1].x - p[0].x));
+        }
+        if (winkel.isEmpty()) return 0;
+        Collections.sort(winkel);
+        double w = winkel.get(winkel.size() / 2);
+        return Math.abs(w) > Math.toRadians(30) ? 0 : w;
     }
 
     /**
      * Zeilen nach Lage im Bild (Fototest 03.12.2026): ML Kit liefert den Text in Blöcken (erst alle Bezeichnungen des Infoblocks, viel später
      * die Werte; Tabellenspalten getrennt). Darum werden die Zeilen von oben nach unten geordnet und Stücke auf derselben Höhe
      * (Mitte innerhalb der halben Zeilenhöhe) von links nach rechts zu einer Zeile verbunden: „Datum 01.12.2026“, „Regelsatz 563,00“.
+     * Schräg fotografiertes Blatt (Prüfung PR #267, 03.12.2026): Schon bei 2 bis 3° liegt der Betrag am rechten Rand im Bild eine Zeile höher
+     * oder tiefer als seine Bezeichnung. Darum wird die Lage vorher um die Schräglage zurückgedreht (aus den Eckpunkten der Zeilen);
+     * sonst stünde ein fremder Betrag in der Zeile der Bezeichnung.
      * Zeilen ohne Lage (selten) kommen in der alten Reihenfolge ans Ende. "roh" enthält die Zeilen wie von ML Kit (zum Vergleich).
      */
     private static JSObject ergebnis(Text text) {
         JSArray roh = new JSArray();
-        List<Stueck> stuecke = new ArrayList<>();
-        List<String> ohneLage = new ArrayList<>();
+        List<Text.Line> zeilen = new ArrayList<>();
         for (Text.TextBlock block : text.getTextBlocks()) {
             for (Text.Line line : block.getLines()) {
                 roh.put(line.getText());
-                Rect r = line.getBoundingBox();
-                if (r == null) ohneLage.add(line.getText()); else stuecke.add(new Stueck(line.getText(), r));
+                zeilen.add(line);
             }
         }
-        Collections.sort(stuecke, (a, b) -> Integer.compare(a.mitte(), b.mitte()));
+        double w = schraeglage(zeilen), cos = Math.cos(w), sin = Math.sin(w);
+        List<Stueck> stuecke = new ArrayList<>();
+        List<String> ohneLage = new ArrayList<>();
+        for (Text.Line line : zeilen) {
+            Point[] p = ecken(line);
+            Rect r = line.getBoundingBox();
+            double lx, ly, mx, my, hoehe;
+            if (p != null) {
+                // links: Mitte der linken Kante; Mitte: Schwerpunkt der vier Ecken; Höhe: Länge der linken Kante
+                lx = (p[0].x + p[3].x) / 2.0; ly = (p[0].y + p[3].y) / 2.0;
+                mx = (p[0].x + p[1].x + p[2].x + p[3].x) / 4.0; my = (p[0].y + p[1].y + p[2].y + p[3].y) / 4.0;
+                hoehe = Math.hypot(p[3].x - p[0].x, p[3].y - p[0].y);
+            } else if (r != null) {
+                lx = r.left; ly = r.exactCenterY(); mx = r.exactCenterX(); my = r.exactCenterY(); hoehe = r.height();
+            } else {
+                ohneLage.add(line.getText());
+                continue;
+            }
+            // um -w drehen: x entlang der Schrift, y quer dazu
+            stuecke.add(new Stueck(line.getText(), lx * cos + ly * sin, my * cos - mx * sin, hoehe));
+        }
+        Collections.sort(stuecke, (a, b) -> Double.compare(a.y, b.y));
         List<List<Stueck>> reihen = new ArrayList<>();
         for (Stueck s : stuecke) {
             List<Stueck> letzte = reihen.isEmpty() ? null : reihen.get(reihen.size() - 1);
             boolean dazu = false;
             if (letzte != null) {
                 Stueck erstes = letzte.get(0);
-                int grenze = Math.min(s.hoehe(), erstes.hoehe()) / 2;
-                dazu = Math.abs(s.mitte() - erstes.mitte()) <= grenze;
+                double grenze = Math.min(s.hoehe, erstes.hoehe) / 2;
+                dazu = Math.abs(s.y - erstes.y) <= grenze;
             }
             if (dazu) letzte.add(s); else { List<Stueck> neu = new ArrayList<>(); neu.add(s); reihen.add(neu); }
         }
         JSArray lines = new JSArray();
         for (List<Stueck> reihe : reihen) {
-            Collections.sort(reihe, (a, b) -> Integer.compare(a.links, b.links));
+            Collections.sort(reihe, (a, b) -> Double.compare(a.x, b.x));
             StringBuilder sb = new StringBuilder();
             for (Stueck s : reihe) { if (sb.length() > 0) sb.append(' '); sb.append(s.text); }
             lines.put(sb.toString());

@@ -221,5 +221,44 @@ const WGB = 'Stadt Musterstadt\nWohngeldbescheid\nDatum: 01.12.2026\nMonatliches
 ok('Foto: Betrag aus Nachbarzeilen ohne Prüfung leer', L.lies(WGB, 'wg', { foto: true }).felder['wg-b-eink'] == null && L.lies(WGB, 'wg', { foto: true }).unsicher.indexOf('wg-b-eink') >= 0);
 ok('PDF/eingefügt: wie bisher', L.lies(WGB, 'wg').felder['wg-b-eink'] === 214);
 
+// ---------- Teil 3: Prüfung PR #267 (03.12.2026) ----------
+// Sauberer Text (PDF/eingefügt): Bescheid mit weiterem Posten (Mehrbedarf Ernährung, Beitrag Krankenversicherung, Paar-Regelsatz). Die Summe
+// geht nicht auf, die Werte in der Zeile ihres Stichworts sind aber richtig und bleiben. Beim Foto bleiben sie leer (lieber leer als falsch).
+const MEHR = `Jobcenter Musterstadt
+Bescheid
+Datum: 02.11.2026
+Gesamt Max Erika Kind
+Regelbedarf 1.402,00 506,00 506,00 390,00
+Mehrbedarf kostenaufwändige Ernährung 56,30 56,30 0,00 0,00
+Kosten der Unterkunft und Heizung 810,00 270,00 270,00 270,00
+Gesamtbedarf 2.268,30 832,30 776,00 660,00
+zu berücksichtigendes Gesamteinkommen 859,00 300,00 300,00 259,00
+Leistungsanspruch 1.409,30 532,30 476,00 401,00`;
+ok('Weiterer Mehrbedarf, sauberer Text: Regelbedarf bleibt', L.lies(MEHR, 'jc').felder['bs-b-regel'] === 1402, L.lies(MEHR, 'jc').felder);
+ok('Weiterer Mehrbedarf, Foto: Regelbedarf leer und unsicher', L.lies(MEHR, 'jc', { foto: true }).felder['bs-b-regel'] == null && L.lies(MEHR, 'jc', { foto: true }).unsicher.indexOf('bs-b-regel') >= 0);
+const KV = `Stadt Musterstadt Sozialamt
+Bescheid über Grundsicherung im Alter und bei Erwerbsminderung
+Datum: 02.11.2026
+Regelsatz 1.012,00
+Beiträge Kranken- und Pflegeversicherung 210,00
+Kosten der Unterkunft und Heizung 520,00
+Gesamtbedarf 1.742,00
+anzurechnendes Einkommen 742,18
+Zahlbetrag 999,82`;
+const rKv = L.lies(KV, 'sa'), rKvF = L.lies(KV, 'sa', { foto: true });
+ok('Sozialamt Paar mit Beitrag, sauberer Text: Regelsatz und Unterkunft bleiben', rKv.felder['ga-b-regel'] === 1012 && rKv.felder['ga-b-kdu'] === 520, rKv.felder);
+ok('Sozialamt Paar mit Beitrag, Foto: nichts Falsches', (rKvF.felder['ga-b-regel'] == null || rKvF.felder['ga-b-regel'] === 1012) && (rKvF.felder['ga-b-kdu'] == null || rKvF.felder['ga-b-kdu'] === 520), rKvF.felder);
+// Heizkostenanteil größer als die Summe der eigenen Kosten: leer und unsicher, nie durch 100 geteilt
+const rHz = L.lies('Hausverwaltung Muster\nNebenkostenabrechnung\nHeizkosten 81240 €\nSumme Ihrer Kosten 1.900,00 €', 'vm');
+ok('Heizkosten über der Summe: leer, nicht ÷ 100', rHz.felder['nk-heiz'] == null && rHz.unsicher.indexOf('nk-heiz') >= 0, rHz.felder);
+// Datum allein vor „Seite 1 von N“: nicht nach „vom“/„bis“, nie in der Zukunft
+ok('Datum vor „Seite 1 von 2“ nach „bis“ ist kein Briefdatum', L.lies('Jobcenter Musterstadt\nText\nBewilligung bis\n30.11.2026\nSeite 1 von 2', 'jc').datum == null);
+ok('Datum in der Zukunft vor „Seite 1 von 2“ ist kein Briefdatum', L.lies('Jobcenter Musterstadt\n' + 'Hier steht nur Text\n'.repeat(16) + '31.12.2099\nSeite 1 von 2', 'jc').datum == null);
+ok('Datum von heute oder früher vor „Seite 1 von 2“ gilt', L.lies('Jobcenter Musterstadt\n' + 'Hier steht nur Text\n'.repeat(16) + '01.12.2026\nSeite 1 von 2', 'jc').datum === '2026-12-01');
+// Zwei Durchläufe: Anzeige nur einmal, ohne Marken
+const zwei = L.zweiDurchlaeufe('Erster Text', 'Zweiter Text') + '\nSeite 2';
+ok('einDurchlauf: nur der erste Durchlauf, keine Marken', L.einDurchlauf(zwei).trim() === 'Erster Text\n\nSeite 2' && !/[⁡-⁤]/.test(L.einDurchlauf(zwei)), L.einDurchlauf(zwei));
+ok('einDurchlauf: Text ohne Marken bleibt gleich', L.einDurchlauf('Ein Brief\nZeile 2') === 'Ein Brief\nZeile 2');
+
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Fotos/Texterkennung: alle ${n} Prüfungen bestanden (richtig gelesen: ${Object.entries(summe).map(([k, v]) => k + ' ' + v).join(', ')} von je 44)`);
 process.exit(f ? 1 : 0);

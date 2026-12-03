@@ -306,7 +306,12 @@ const BriefLesen = (function () {
     // ML Kit liest den Infoblock in Blöcken: erst alle Bezeichnungen („Mein Zeichen“, „BG-Nummer“, „Datum“), viel später die Werte; das
     // Datum steht dann allein direkt vor „Seite 1 von 2“ (Fototest 03.12.2026). Nur wenn alle solchen Stellen dasselbe Datum nennen.
     const s1 = new Set();
-    for (let i = 0; i + 1 < z.length; i++) if (/^Seite\s*1\s*von\s*\d+\s*$/i.test(z[i + 1])) { const m = z[i].match(/^\W{0,2}(\d{1,2}\.\d{1,2}\.20\d{2})\W{0,2}$/); if (m && gut(m[1])) s1.add(gut(m[1])); }
+    for (let i = 0; i + 1 < z.length; i++) if (/^Seite\s*1\s*von\s*\d+\s*$/i.test(z[i + 1])) {
+      // nicht nach „vom“, „bis“, „geboren am“ (Zeitraum, Antrags- oder Geburtsdatum) und nie ein Datum in der Zukunft (Beginn oder Ende
+      // der Bewilligung): Ein Brief trägt kein späteres Datum als heute (Prüfung PR #267, 03.12.2026)
+      const m = z[i].match(/^\W{0,2}(\d{1,2}\.\d{1,2}\.20\d{2})\W{0,2}$/);
+      if (m && gut(m[1]) && !davor(i) && gut(m[1]) <= new Date().toISOString().slice(0, 10)) s1.add(gut(m[1]));
+    }
     if (s1.size === 1) return [...s1][0];
     const fk = new Set();
     for (const zl of z) {
@@ -377,7 +382,7 @@ const BriefLesen = (function () {
   // Geht etwas nicht auf: alle Werte um eine Zeile nach oben bzw. unten verschoben versuchen; gehen damit alle (mindestens zwei) Prüfungen auf,
   // gilt die Verschiebung. Sonst bleiben Werte leer, die nur in nicht aufgehenden Prüfungen stehen (out.unsicher: bitte selbst prüfen).
   // Miete ohne Heizung: Grundmiete + Nebenkosten oder, wenn das fehlt, bestätigte Unterkunftskosten − Heizkosten.
-  function tabellePruefen(out, zz, zeile, vorn, text, naechste, mitC) {
+  function tabellePruefen(out, zz, zeile, vorn, text, naechste, mitC, foto) {
     const jc = out.art === 'jc';
     const ID = jc ? { regel: 'bs-b-regel', kdu: 'bs-b-kdu', zahl: 'bs-b-zahl', heiz: 'bs-heiz', miete: 'bs-miete', eink: 'bs-b-eink', mehr: ['bs-b-ae', 'bs-b-schw', 'bs-b-ww'] }
       : { regel: 'ga-b-regel', kdu: 'ga-b-kdu', zahl: 'ga-b-zahl', heiz: 'ga-heiz', miete: 'ga-miete', eink: 'ga-b-eink', mehr: ['ga-b-g', 'ga-b-ww'] };
@@ -420,7 +425,10 @@ const BriefLesen = (function () {
     for (const [ks, ok] of p) ks.forEach((k) => (ok ? gut : schlecht).add(k));
     // Betrag nicht in der Zeile des Stichworts, sondern darunter (Texterkennung trennt Bezeichnungen und Beträge in Spalten, Fototest
     // 03.12.2026: „Kosten der Unterkunft und Heizung“ / „1.083,00“ = Gesamtbedarf): nur mit bestandener Prüfung übernehmen
-    const weg = [...new Set([...schlecht, ...Object.keys(wert).filter((k) => unten[k])])].filter((k) => !gut.has(k));
+    // Text aus PDF oder eingefügt (kein Foto): Ein Wert in der Zeile seines Stichworts bleibt, auch wenn eine Summe nicht aufgeht. Dann hat
+    // der Bescheid meist nur weitere Posten (Mehrbedarf Ernährung, Beiträge zur Krankenversicherung, Aufrechnung, Paar-Regelsatz), der Wert ist
+    // richtig gelesen (Prüfung PR #267, 03.12.2026). Beim Foto bleibt es streng: lieber leer als falsch.
+    const weg = [...new Set([...(foto ? schlecht : [...schlecht].filter((k) => unten[k])), ...Object.keys(wert).filter((k) => unten[k])])].filter((k) => !gut.has(k));
     for (const k of weg) {
       if (k === 'gm' || k === 'nk') { delete wert[k]; continue; }
       const id = k === 'ein' ? (jc ? null : ID.eink) : ID[k];
@@ -443,6 +451,8 @@ const BriefLesen = (function () {
   const DL = ['\u2064\u2061', '\u2064\u2062', '\u2064\u2063'];
   const DL_RE = new RegExp('\\n?' + DL[0] + '\\n([\\s\\S]*?)\\n' + DL[1] + '\\n([\\s\\S]*?)\\n' + DL[2] + '\\n?', 'g');
   function zweiDurchlaeufe(t1, t2) { return '\n' + DL[0] + '\n' + String(t1 || '') + '\n' + DL[1] + '\n' + String(t2 || '') + '\n' + DL[2] + '\n'; }
+  // Nur der erste Durchlauf, ohne Marken: für alles, was der Mensch sieht oder was den Text nur einmal braucht (Prüfung PR #267, 03.12.2026)
+  function einDurchlauf(text) { const t = String(text || ''); return t.indexOf(DL[0]) < 0 ? t : t.replace(DL_RE, '\n$1\n').replace(/[\u2061-\u2064]/g, ''); }
   // opt.foto: Text aus der Texterkennung eines Fotos (strengere Regeln, siehe lies1)
   function lies(text, art, opt) {
     const t = String(text || '');
@@ -487,7 +497,7 @@ const BriefLesen = (function () {
       for (const id of Object.keys(out.felder)) if (/^bs-b-|^bs-heiz$/.test(id)) delete out.felder[id];
       const er = nach(zz, [/Erstattungsbetrag|zu erstattende[rn]? (?:Gesamt)?betrag|(?:insgesamt|Gesamtbetrag)[^\n]{0,20}zu erstatten|Erstattungsforderung/i]);
       if (er != null && er > 0) out.erstattung = er;
-    } else if (out.art === 'jc' || out.art === 'sa') bestaetigt = tabellePruefen(out, zz, zeile, vorn, text, naechste, cent);
+    } else if (out.art === 'jc' || out.art === 'sa') bestaetigt = tabellePruefen(out, zz, zeile, vorn, text, naechste, cent, !!opt.foto);
     // Foto (opt.foto, src/app.js): Die Texterkennung trennt Bezeichnungen und Beträge in Blöcke und Spalten (ML Kit, Fototest 03.12.2026:
     // „Monatliches Gesamteinkommen“ … „214,00 EUR“ = Wohngeld). Ein Betrag aus einer Nachbarzeile gilt nur, wenn eine Summenprüfung ihn bestätigt.
     if (opt.foto) for (const id of Object.keys(naechste)) if (naechste[id] && out.felder[id] != null && !bestaetigt.has(id)) { delete out.felder[id]; out.unsicher.push(id); }
@@ -502,13 +512,12 @@ const BriefLesen = (function () {
     const ZIEL = { jc: { stelle: 'bs-jc', bg: 'bs-bg', az: 'bs-bg' }, sa: { stelle: 'ga-stelle', az: 'ga-az' }, wg: { stelle: 'wg-stelle', az: 'wg-az' }, fk: { kg: 'kz-kgnr' }, pk: { stelle: 'pf-kasse', vnr: 'pf-vnr' }, vm: { stelle: 'nk-verm' } }[out.art] || {};
     for (const [was, id] of Object.entries(ZIEL)) if (k[was] && out.felder[id] == null && !(id === 'bs-bg' && was === 'az' && k.azMein)) { out.felder[id] = k[was]; if (was === 'bg' && k.bgUnsicher) out.unsicher.push(id); }
     if (out.art === 'vm' && out.felder['nk-heiz'] != null) {
-      // Heizkostenanteil kann nicht größer sein als die Summe der eigenen Kosten. Komma verloren („81240 €“ statt 812,40): durch 100 teilen,
-      // wenn es dann passt, und als unsicher melden; sonst leer und unsicher (Fototest 03.12.2026)
+      // Heizkostenanteil kann nicht größer sein als die Summe der eigenen Kosten (Komma verloren, „81240 €“ statt 812,40): leer und unsicher.
+      // Nicht durch 100 teilen: Das wäre geraten (Prüfung PR #267, 03.12.2026: lieber leer als falsch)
       const su = nach(zz, [/Summe (?:Ihrer|der) (?:Kosten|Betriebskosten)|Ihre Kosten (?:gesamt|insgesamt)|Gesamtkosten (?:für Sie|Ihr)/i]);
       const hz = out.felder['nk-heiz'];
       if (su != null && hz > su) {
-        if (Number.isInteger(hz) && hz / 100 <= su) out.felder['nk-heiz'] = hz / 100; else delete out.felder['nk-heiz'];
-        out.unsicher.push('nk-heiz');
+        delete out.felder['nk-heiz']; out.unsicher.push('nk-heiz');
       }
     }
     if (out.art === 'vm') {
@@ -833,6 +842,6 @@ const BriefLesen = (function () {
     return { absender: absenderAus(t) || 'an', art: 'anderes', sicher: !!(a.fristen.length || absenderAus(t)) };
   }
 
-  return { zweiDurchlaeufe, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
+  return { zweiDurchlaeufe, einDurchlauf, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
 })();
 if (typeof module !== 'undefined') module.exports = BriefLesen;
