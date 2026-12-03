@@ -318,10 +318,47 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   check('Übernahme: leerer Betrag → nicht übernommen', a.anzahl === 0 && a.nicht[0].grund === 'nBetrag', a);
 }
 
+// ---------- Prüfung 03.12.2026: Einmalzahlungen, Sonderzahlung, mehrere Zahlungen im Monat, Fehlzuordnungen ----------
+{
+  let r = K.lesen(`05.11.2026 Gutschrift Deutsche Rentenversicherung Rente Nachzahlung 01-10/2026 3.400,00 H
+28.11.2026 Gutschrift Deutsche Rentenversicherung Rente 11/2026 980,00 H`);
+  const nz = r.vorschlaege.find((v) => v.betrag === 3400);
+  check('Prüfung: Renten-Nachzahlung → unklar (einmalig), nicht Rente im Monat', nz && nz.art === 'unklar' && nz.vermutung === 'vEinmal', kurz(r));
+  check('Prüfung: laufende Rente bleibt 980 (Nachzahlung nicht eingerechnet)', eins(r, 'rente') && eins(r, 'rente').betrag === 980, kurz(r));
+  r = K.lesen(`03.11.2026 Gutschrift Max Beispiel Kindesunterhalt Nachzahlung 900,00 H`);
+  check('Prüfung: Nachzahlung Kindesunterhalt → unklar', r.vorschlaege.length === 1 && r.vorschlaege[0].art === 'unklar' && r.vorschlaege[0].vermutung === 'vEinmal', kurz(r));
+  r = K.lesen(`03.11.2026 Lastschrift Stadtwerke Muster Gas Nachzahlung Jahresabrechnung -412,00`);
+  check('Prüfung: Gas-Nachzahlung (Ausgang) → unklar, nicht Heizung im Monat', r.vorschlaege.length === 1 && r.vorschlaege[0].art === 'unklar' && r.vorschlaege[0].vermutung === 'vEinmal', kurz(r));
+  r = K.lesen(`02.11.2026 Gutschrift Jobcenter Musterstadt Nachzahlung 45,00 H`);
+  check('Prüfung: Nachzahlung Jobcenter bleibt Haken Grundsicherungsgeld (kein Betrag nötig)', eins(r, 'ggeld'), kurz(r));
+  r = K.lesen(`27.11.2026 Gutschrift Muster GmbH Gehalt 11/2026 mit Weihnachtsgeld 3.900,00 H`);
+  check('Prüfung: Lohn mit Weihnachtsgeld, ein Monat → Lohn mit Hinweis „sonder“', eins(r, 'lohn') && eins(r, 'lohn').hinweise.indexOf('sonder') >= 0 && eins(r, 'lohn').unsicher, kurz(r));
+  r = K.lesen(`01.11.2026 Gutschrift Muster GmbH Gehalt 10/2026 2.000,00 H
+30.11.2026 Gutschrift Muster GmbH Gehalt 11/2026 2.000,00 H`);
+  check('Prüfung: zwei Löhne in einem Kalendermonat → Summe mit Hinweis „mehrfach“', eins(r, 'lohn') && eins(r, 'lohn').betrag === 4000 && eins(r, 'lohn').hinweise.indexOf('mehrfach') >= 0, kurz(r));
+  r = K.lesen(`01.11.2026 Gutschrift Familienkasse Kindergeld Kind 1 259,00 H
+01.11.2026 Gutschrift Familienkasse Kindergeld Kind 2 259,00 H`);
+  check('Prüfung: Kindergeld für zwei Kinder → kein Hinweis „mehrfach“ (nur Haken)', eins(r, 'kindergeld') && eins(r, 'kindergeld').hinweise.indexOf('mehrfach') < 0, kurz(r));
+  check('Prüfung: „Unterhaltungselektronik“ (Ausgang) ist kein Unterhalt', K.zuordnen('Kartenzahlung Markt Unterhaltungselektronik', 'aus') === null);
+  check('Prüfung: „Unterhaltsreinigung“ (Eingang) ist kein Unterhalt', K.zuordnen('Gutschrift Unterhaltsreinigung Rechnung 12', 'ein') === null);
+  check('Prüfung: Kindesunterhalt als Ausgang → Unterhalt, den du zahlst', K.zuordnen('Dauerauftrag Kindesunterhalt', 'aus').art === 'uz');
+  check('Prüfung: Wohngeld WEG / Hausgeld ohne Richtung → unklar, kein Haken Wohngeld', K.zuordnen('Wohngeld WEG Musterstr. 3 Hausverwaltung', '').art === 'unklar');
+  check('Prüfung: Wohngeld der Wohngeldstelle → Wohngeld', K.zuordnen('Stadt Musterstadt Wohngeldstelle Wohngeld 11/2026', 'ein').art === 'wohngeld');
+  check('Prüfung: „Entgeltabschluss“ ohne Richtung ist kein Lohn', K.zuordnen('Entgeltabschluss Kontofuehrung', '') === null);
+  check('Prüfung: Kindergeld ist nie Einkommen der Person (nur Haken)', (() => { const x = K.aenderungen([{ art: 'kindergeld', betrag: 518 }], { adults: 1, kids: 2 }); return x.bezug.kindergeld === true && Object.keys(x.setze).length === 0; })());
+  check('Prüfung: Ehegattenunterhalt → Einkommen der Person, Kindesunterhalt → Feld der Kinder', K.zuordnen('Trennungsunterhalt', 'ein').art === 'unt' && K.zuordnen('Kindesunterhalt Lea', 'ein').art === 'unterhaltKind' && K.zuordnen('Unterhalt November', 'ein').art === 'unklar');
+  const x = K.aenderungen([{ art: 'lohn', betrag: 1800 }, { art: 'rente', betrag: 300 }, { art: 'alg', betrag: 900, person: 2 }], { adults: 2, ek1Brutto: '', ek2Brutto: '' });
+  check('Prüfung: kein Brutto-Feld wird je gesetzt', Object.keys(x.setze).every((k) => !/Brutto|^brutto/.test(k)), x.setze);
+  check('Prüfung: Unterhaltsvorschuss setzt nur den Haken, keinen Unterhaltsbetrag', (() => { const y = K.aenderungen([{ art: 'uvg', betrag: 394 }], { adults: 1, kids: 1 }); return y.setze.unterhaltFehlt === true && !('unterhalt' in y.setze) && Object.keys(y.bezug).length === 0; })());
+  check('Prüfung: Text zum Unterhaltsvorschuss nennt alle drei Fälle (§ 1 Abs. 1 Nr. 3 UVG)', K.UI.uvg.every((t) => /zu wenig/.test(t) && /gestorben/.test(t) && /(keinen|nichts)/.test(t)));
+  check('Prüfung: Einleitung verspricht nicht „nichts gespeichert“ (Übernommenes steht im Check)', K.UI.intro.every((t) => !/nichts gespeichert|speichert nichts/.test(t)));
+  check('Prüfung: Maskierung auch bei klein geschriebener IBAN aus der Texterkennung', !/\d{4}/.test(K.maskieren('iban de89 3704 0044 0532 0130 00 Miete')), K.maskieren('iban de89 3704 0044 0532 0130 00 Miete'));
+}
+
 // ---------- Kein Speichern: Modul greift nicht auf Speicher oder Netz zu ----------
 {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'kontoauszug.js'), 'utf8');
-  check('Modul: kein localStorage, kein Store, kein fetch, kein XMLHttpRequest', !/localStorage|Store\.|fetch\(|XMLHttpRequest|sendBeacon|indexedDB/.test(src));
+  check('Modul: kein localStorage, kein Store, kein fetch, kein XMLHttpRequest', !/localStorage|sessionStorage|Store\.|fetch\(|XMLHttpRequest|sendBeacon|indexedDB|WebSocket|innerHTML|insertAdjacentHTML|document\.cookie/.test(src));
 }
 
 console.log(fails ? fails + ' von ' + n + ' Prüfungen fehlgeschlagen' : 'kontoauszug: ' + n + ' Prüfungen ok');

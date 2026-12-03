@@ -27,16 +27,18 @@ Stand: 03.12.2026. Vorgemerkt von David am 20.11.2026 („Werte aus Dokumenten �
 | Miete | Miete, Nutzungsentgelt, Hausverwaltung, Wohnungsgenossenschaft | „Miete im Monat (mit Nebenkosten und Heizung)“ |
 | Heizung | Gas, Erdgas, Fernwärme, Heizöl, Wärme | „Davon Heizkosten“; mit Miete zusammen übernommen: Miete = Miete + Heizung |
 | Strom | Strom, Ökostrom | wird gezeigt, **nicht übernehmbar** (der Check fragt Strom nicht ab) |
-| Unterhalt, den du zahlst | Ausgang mit „Unterhalt“ | „Unterhalt, den du zahlst“ |
+| Unterhalt, den du zahlst | Ausgang mit „Unterhalt“ (auch „Kindesunterhalt“; nicht „Unterhaltung“, „Unterhaltsreinigung“) | „Unterhalt, den du zahlst“ |
 | unklar | alles Unsichere | kein Haken, bis die Person eine Art wählt |
 
-„Unklar“ (nicht geraten) u. a. bei: „Lohn, Gehalt, Rente“ / „Gehalt/Rente“ ohne weiteren Hinweis, „Familienkasse“ ohne Kindergeld/KiZ, „Agentur für Arbeit“ ohne Leistungsname, „Unterhalt“ ohne Angabe für wen, „Grundsicherung“ ohne Stelle, Ausbildungsvergütung, „Strom und Gas“ zusammen, Garage/Kaution, Erstattungen, alle anderen Eingänge (unter „Weitere Eingänge“ zum Aufklappen). Andere Ausgaben werden nicht gezeigt. Leistungen als Ausgang (z. B. Rückzahlung Wohngeld) zählen nicht.
+„Unklar“ (nicht geraten) u. a. bei: „Lohn, Gehalt, Rente“ / „Gehalt/Rente“ ohne weiteren Hinweis, „Familienkasse“ ohne Kindergeld/KiZ, „Agentur für Arbeit“ ohne Leistungsname, „Unterhalt“ ohne Angabe für wen, „Grundsicherung“ ohne Stelle, Ausbildungsvergütung, „Strom und Gas“ zusammen, Garage/Kaution, Erstattungen, **einmalige Zahlungen** (Nachzahlung, Erstattung, Rückzahlung, Abfindung, Jahresabrechnung, Guthaben, Darlehen, Vorschuss – bei allen Arten mit Betrag), „Wohngeld“ als Hausgeld einer Eigentumswohnung (WEG, Hausverwaltung), alle anderen Eingänge (unter „Weitere Eingänge“ zum Aufklappen). Andere Ausgaben werden nicht gezeigt. Leistungen als Ausgang (z. B. Rückzahlung Wohngeld) zählen nicht.
 
 ## Beträge im Monat
 
 - Beträge vom Konto sind Zahlbeträge (netto). Sie gehen nur in Netto- bzw. Betragsfelder.
 - Gleiche Art und gleiche zahlende Stelle: je Monat zusammengezählt (z. B. Kindergeld für zwei Kinder).
 - Mehrere Monate: **Durchschnitt, immer mit Hinweis** und den einzelnen Monatsbeträgen. Schwanken die Beträge um mehr als 15 %: Hinweis auf Einmalzahlungen (Weihnachtsgeld).
+- Mehrere Zahlungen derselben Art und Stelle in einem Kalendermonat (z. B. Lohn am 1. und am 30.): zusammengezählt, **mit Hinweis** (nur bei Arten mit Betrag).
+- Sonderzahlung im Lohn erkannt (Weihnachtsgeld, Urlaubsgeld, Prämie, 13. Gehalt): bleibt Lohn, immer mit Hinweis „Betrag eines normalen Monats eintragen“.
 - Nicht in jedem Monat des Auszugs gezahlt: Hinweis (Abschlag für mehrere Monate oder Einmalzahlung?).
 - Kein Datum erkannt: Beträge zusammengezählt, Hinweis.
 - Mehrere Einkommen einer Person: das größere ins Hauptfeld, das zweite als „Weiteres Einkommen“; sind beide belegt, wird nichts überschrieben (Meldung).
@@ -67,3 +69,32 @@ Stand: 03.12.2026. Vorgemerkt von David am 20.11.2026 („Werte aus Dokumenten �
 - `docs/UMFANG-START.md`: Zeile „Kontoauszug“ nach dem Zusammenführen ergänzen (dort ändert gerade ein anderer Zweig dieselbe Tabelle).
 - CSV mit Punkt als Dezimalzeichen (z. B. englischer N26-Export) wird nicht erkannt.
 - Gerätetest mit echten Fotos (ML Kit / Vision) steht aus.
+
+## Prüfvermerk (03.12.2026)
+
+Unabhängige Prüfung von `src/kontoauszug.js` (Texte, Zuordnung, Netto, Datenschutz). Amtliche Quellen direkt abgerufen am 03.12.2026.
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Nachzahlung, Erstattung, Abfindung, Jahresabrechnung wurden als Betrag im Monat vorgeschlagen (z. B. Renten-Nachzahlung 3.400 € als Rente im Monat, Gas-Nachzahlung als Heizung im Monat) | hoch | Arten mit Betrag werden dann „unklar“ mit Hinweis `vEinmal`; laufende Zahlung bleibt getrennt. Leistungen mit reinem Haken bleiben (Betrag wird nicht gebraucht) | eigene Regel der App: nur Betrag im Monat (`ek.netto`, `miete.label`) |
+| Ausgang „Kindesunterhalt“ / „Trennungsunterhalt“ wurde nicht als gezahlter Unterhalt erkannt (Wortgrenze) | mittel | Erkennung ohne Wortgrenze; Test | Doku-Tabelle oben |
+| „Unterhaltungselektronik“, „Unterhaltsreinigung“ galten als Unterhalt | mittel | ausgenommen; Test | – |
+| Zwei Zahlungen in einem Kalendermonat (Lohn am 1. und 30.) ergaben den doppelten Monatsbetrag ohne Hinweis | mittel | Hinweis `mehrfach` | – |
+| Lohn mit Weihnachtsgeld in nur einem Monat: kein Hinweis | mittel | Hinweis `sonder` | – |
+| „Wohngeld“ einer Eigentümergemeinschaft (Hausgeld) konnte den Haken „Wohngeld“ vorschlagen oder als Miete gelten | mittel | „unklar“ mit Hinweis `vWeg` | § 9 WoGG (Miete), gesetze-im-internet.de/wogg/__9.html |
+| „Entgeltabschluss“, „Kontoführung“, „Nutzungsentgelt“ konnten als Lohn gelten (Stichwort „Entgelt“) | niedrig | ausgenommen | – |
+| Text Unterhaltsvorschuss: Fall „Elternteil gestorben“ fehlte; in Einfacher Sprache fehlte „nichts“; kein Hinweis für früheren Bezug | niedrig | Text ergänzt (keinen / zu wenig / gestorben; „Bekommst du ihn nicht mehr? Dann keinen Haken“). Folgerung selbst ist richtig | § 1 Abs. 1 Nr. 3 Buchst. a und b UVG, gesetze-im-internet.de/uhvorschg/__1.html |
+| Einleitung „nichts gespeichert“ / „SoLo speichert nichts“: Übernommene Werte stehen danach im Check (und werden mit ihm gespeichert). „Handy“ passt nicht im Browser | niedrig | „Der Kontoauszug wird nicht gesendet und nicht gespeichert“; „Gerät“ | – |
+| Text Heizung: stimmt mit dem Check überein (Feld „Miete im Monat (mit Nebenkosten und Heizung)“ = Warmmiete, „Davon Heizkosten“; Regeln: Heizkosten nur gültig, wenn kleiner als die Miete). Unsicher bleibt, ob die Überweisung an den Vermieter die Heizung schon enthält | niedrig | Hinweis ergänzt: im Check prüfen, ob die Heizung genau einmal enthalten ist | `src/rules.js` (`wgMiete`, `heizkosten`); § 9 Abs. 2 Nr. 1 WoGG |
+| Text Strom: richtig. Haushaltsstrom gehört beim Wohngeld nicht zur Miete; der Check hat kein Feld dafür | – | keine | § 9 Abs. 2 Nr. 3 WoGG |
+| „Bürgergeld“ / „Jobcenter“ → „Grundsicherungsgeld“: Name stimmt mit dem geltenden Gesetzestext überein | – | keine | § 19 Abs. 1 Satz 1 SGB II, gesetze-im-internet.de/sgb_2/__19.html |
+| Grundsicherung im Alter → Sozialamt; Agentur für Arbeit, Familienkasse, „Grundsicherung“ ohne Stelle → unklar; Kindergeld nur Haken (nie Einkommen der Person); Kindesunterhalt → Feld der Kinder, Ehegattenunterhalt → Einkommen der Person, „Unterhalt“ allein → unklar | – | keine; Tests ergänzt | – |
+| Netto: Übernahme setzt nur `ekNNetto` / `ekNbBetrag`, nie ein Brutto-Feld; Durchschnitt immer mit Hinweis | – | keine; Test ergänzt | `src/app.js` `ekPerson` |
+| Datenschutz: kein Speicher, kein Netz, kein `innerHTML` im Modul; IBAN auch klein geschrieben (Texterkennung) maskiert | – | Test erweitert (sessionStorage, WebSocket, innerHTML, Cookie) | Code-Durchsicht |
+
+Offen (nicht in dieser Prüfung geändert):
+
+- „Gefunden in: …“ zeigt den Buchungstext mit Namen anderer Personen (nur auf dem Gerät, nicht gespeichert). Für Beratung am fremden Bildschirm ggf. kürzen.
+- App-Foto: ob die Kamera-Funktion des Brief-Scans (`fotoText`) das Bild in der Galerie ablegt, wurde hier nicht geprüft (Gerätetest).
+- Rente der DRV für ein Kind (Waisenrente) steht auf dem Auszug oft nur als „Rente“: wird als Rente der erwachsenen Person vorgeschlagen. Nur durch die Person erkennbar.
+- Einfache Sprache nutzt gemischt „Prüf/Prüfe“, „Mach“ (wie der Rest der App); nicht vereinheitlicht.
