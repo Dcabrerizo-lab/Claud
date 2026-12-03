@@ -722,7 +722,7 @@
   }
 
   // Aufenthalt „Asylverfahren oder Duldung“ (asyl) oder „ausreisepflichtig ohne Duldung“ (ausreise): beide wie asyl in den Regeln
-  function istAsyl() { return state.aufenthalt === 'asyl' || state.aufenthalt === 'ausreise'; }
+  function istAsyl() { return state.aufenthalt === 'asyl' || state.aufenthalt === 'ausreise' || state.aufenthalt === 'human'; }
   // Einkommensarten; „Asylbewerberleistungen“ nur bei Aufenthalt „asyl“ (Wohngeld § 7 Abs. 1 Satz 1 Nr. 8 WoGG, Rundfunk § 4 Abs. 1 Nr. 4 RBStV)
   function ekArtListe() {
     var ek = [['', t('ek.art.0')], ['lohn', t('ek.art.lohn')], ['selbst', t('ek.art.selbst')], ['rente', t('ek.art.rente')], ['alg', t('ek.art.alg')], ['kg', t('ek.art.kg')], ['eg', t('ek.art.eg')], ['wfbm', t('ek.art.wfbm')], ['unt', t('ek.art.unt')], ['ohne', t('ek.art.ohne')]];
@@ -765,7 +765,7 @@
     // Basiselterngeld oder ElterngeldPlus (je Person mit Elterngeld): bestimmt den Freibetrag nach § 10 BEEG (src/rules.js, derive egFrei)
     ['egArt1', 'egArt2'].forEach(function (k) { fillSelect(k, [['', t('egArt.0')], ['basis', t('egArt.basis')], ['plus', t('egArt.plus')]], state[k]); });
     fillSelect('uvgPartner', [['', t('uvgPartner.0')], ['neu', t('uvgPartner.neu')], ['ehe', t('uvgPartner.ehe')], ['eltern', t('uvgPartner.eltern')]], state.uvgPartner);
-    fillSelect('aufenthalt', [['', t('aufenthalt.0')], ['eu', t('aufenthalt.eu')], ['asyl', t('aufenthalt.asyl')], ['ausreise', t('aufenthalt.ausreise')]], state.aufenthalt);
+    fillSelect('aufenthalt', [['', t('aufenthalt.0')], ['eu', t('aufenthalt.eu')], ['asyl', t('aufenthalt.asyl')], ['ausreise', t('aufenthalt.ausreise')], ['human', t('aufenthalt.human')]], state.aufenthalt);
     fillSelect('euArbeit', [['', t('eu.arbeit.0')], ['ja', t('eu.arbeit.ja')], ['nein', t('eu.arbeit.nein')]], state.euArbeit);
     fillSelect('euJahre', [['', t('eu.jahre.0')], ['unter5', t('eu.jahre.unter5')], ['ab5', t('eu.jahre.ab5')]], state.euJahre);
     fillSelect('wohnart', [['', t('wohnart.miete')], ['eigentum', t('wohnart.eigen')]], state.wohnart);
@@ -1796,6 +1796,7 @@
     if (s.egNach) b.push('Nettoeinkommen nach der Geburt in Teilzeit (für das Elterngeld): ' + money(s.egNach) + ' im Monat');
     if (s.aufenthalt === 'asyl') b.push('Im Asylverfahren (Aufenthaltsgestattung) oder mit Duldung');
     if (s.aufenthalt === 'ausreise') b.push('Ausreisepflichtig ohne Duldung');
+    if (s.aufenthalt === 'human') b.push('Humanitäre Aufenthaltserlaubnis (§ 23 Abs. 1, § 23a, § 25 Abs. 3 bis 5 AufenthG)');
     if (s.schwanger) b.push('Schwangerschaft (ab der 13. Woche)');
     if (s.ernaehrung) b.push('Krankheitsbedingt kostenaufwändige Ernährung (ärztliche Bescheinigung folgt)');
     if (s.warmwasser) b.push('Warmwasser über Boiler oder Durchlauferhitzer in der Wohnung');

@@ -124,7 +124,7 @@ const Rules = (function () {
     krank: { satz: 0.7, nettoMax: 0.9, bbg: 5812.5, bbg2027: 6375, abzug: 0.125, wochen: 78 },
     // Pauschale für Versicherungen bei Einkommen, das kein Lohn ist (§ 6 Abs. 1 Nr. 1 GrusiGV)
     versPauschale: 30,
-    // § 7 Abs. 3 und 5 AsylbLG (https://www.buzer.de/7_AsylbLG.htm, Abruf 24.11.2026): 25 % vom Lohn frei, 200 € Vermögen je Person
+    // § 7 Abs. 3 und 5 AsylbLG (https://www.gesetze-im-internet.de/asylblg/__7.html, Abruf 03.12.2026): 25 % vom Lohn frei, 200 € Vermögen je Person
     asylblg: { vermFrei: 200, lohnFrei: 0.25 },
     // Elterngeld: bis 300 € frei beim Wohngeld (§ 10 Abs. 1 BEEG); bei Grundsicherung und Kinderzuschlag nur, wenn vor der Geburt Einkommen da war (§ 10 Abs. 5 BEEG)
     elterngeldFrei: 300,
@@ -930,8 +930,16 @@ const Rules = (function () {
       egNach: blank(inp.egNach) ? null : num(inp.egNach), egKinder: Math.min(3, Math.max(1, Number(inp.egKinder) | 0)), asyl: inp.aufenthalt === 'asyl' || inp.aufenthalt === 'ausreise',
       // ausreisepflichtig ohne Duldung (§ 1 Abs. 1 Nr. 5 AsylbLG): sonst wie asyl, aber kein Wohngeld und kein WBS
       ausreise: inp.aufenthalt === 'ausreise',
-      // Bezug von Asylbewerberleistungen: Einkommensart „asylblg“ einer Person, nur zusammen mit Aufenthalt „asyl“
-      asylBezug: (inp.aufenthalt === 'asyl' || inp.aufenthalt === 'ausreise') && (inp.art1 === 'asylblg' || (adults === 2 && inp.art2 === 'asylblg') || (Array.isArray(inp.einkommen) && inp.einkommen.some((x) => x && x.art === 'asylblg'))),
+      // Humanitäre Aufenthaltserlaubnis (§ 23 Abs. 1, § 23a, § 25 Abs. 3 bis 5 AufenthG; Funde AWO/Paritätischer/DRK 03.12.2026): Mit § 23 Abs. 1
+      // (Krieg), § 25 Abs. 4 Satz 1 und § 25 Abs. 5 (Aussetzung der Abschiebung unter 18 Monate) gilt das AsylbLG (§ 1 Abs. 1 Nr. 3 AsylbLG), dann
+      // kein Grundsicherungsgeld und keine Sozialhilfe (§ 7 Abs. 1 Satz 2 Nr. 3 SGB II, § 23 Abs. 2 SGB XII). Kindergeld, Elterngeld und
+      // Unterhaltsvorschuss mit allen diesen Titeln nur mit Erwerbstätigkeit, Elternzeit, Geldleistungen nach dem SGB III oder nach 15 Monaten
+      // (§ 62 Abs. 2 Nr. 2 Buchst. c, Nr. 3, 4 EStG; § 1 Abs. 7 BEEG; § 1 Abs. 2a UVG). Die App kennt den Paragrafen nicht: höchstens „möglich“
+      // (besondere()). Quellen: gesetze-im-internet.de/asylblg/__1.html, sgb_2/__7.html, estg/__62.html, beeg/__1.html, uhvorschg/__1.html,
+      // baf_g/__8.html (Abruf 03.12.2026).
+      human: inp.aufenthalt === 'human',
+      // Bezug von Asylbewerberleistungen: Einkommensart „asylblg“ einer Person, nur zusammen mit Aufenthalt „asyl“, „ausreise“ oder „human“
+      asylBezug: (inp.aufenthalt === 'asyl' || inp.aufenthalt === 'ausreise' || inp.aufenthalt === 'human') && (inp.art1 === 'asylblg' || (adults === 2 && inp.art2 === 'asylblg') || (Array.isArray(inp.einkommen) && inp.einkommen.some((x) => x && x.art === 'asylblg'))),
       wohnform: inp.wohnform === 'eltern' || inp.wohnform === 'heim' ? inp.wohnform : '', wfbmEssen: !!inp.wfbmEssen,
       mieteGegeben: !blank(inp.miete) && num(inp.miete) > 0,
       // Heizkosten (freiwillig): nur gültig, wenn kleiner als die Warmmiete
@@ -1331,7 +1339,9 @@ const Rules = (function () {
   function wohngeld0(h) {
     const id = 'wohngeld';
     if (h.bezug.grundsicherungsgeld || sozialamtEigen(h)) return mk(id, 'nein', 'ausschluss', [['wohngeld.ausschluss']]);
-    if (h.bezug.wohngeld) return mk(id, 'na', 'na', [['wohngeld.na']]);
+    // § 27 Abs. 1 WoGG (https://www.gesetze-im-internet.de/wogg/__27.html, Abruf 03.12.2026): neu beantragen bei mehr Haushaltsmitgliedern,
+    // Miete mehr als 10 % höher oder Einkommen mehr als 10 % niedriger, wenn das Wohngeld dadurch steigt
+    if (h.bezug.wohngeld) return mk(id, 'na', 'na', [['wohngeld.na'], ['wohngeld.neu']]);
     // Bei den Eltern: Wohngeld gibt es nur für den ganzen Haushalt (Antrag der Eltern); im Wohnheim geht die Grundsicherung vor
     if (h.wohnform) return mk(id, 'nein', 'vorausFehlt', [['wohngeld.' + h.wohnform]]);
     const vermLimit = R.wohngeld.vermoegenErste + R.wohngeld.vermoegenJeWeitere * (h.persons - 1);
@@ -1657,7 +1667,10 @@ const Rules = (function () {
     const r0 = ggeldRechnung0(dRegel ? { ...h, regel: h.regel - dRegel, regelElt: h.regelElt - dRegel } : h);
     // Lage der zwei Wege (wegeLage) bleibt erhalten
     const hm = (x, key) => { const o = hoechstensMoeglich(x, key); if (x.lage && o !== x) Object.defineProperty(o, 'lage', { value: x.lage }); return o; };
-    const r1 = eltern ? hm(r0, 'ggeld.u25Eltern') : r0;
+    // Ausnahme § 9 Abs. 3 SGB II (https://www.gesetze-im-internet.de/sgb_2/__9.html, Abruf 03.12.2026): Schwanger oder mit eigenem Kind unter 6
+    // zählen Einkommen und Vermögen der Eltern nicht (§ 9 Abs. 2 Satz 2 gilt nicht). Weiter höchstens „möglich“ (Alter, Haushalt), anderer Text.
+    const u25Ausn = eltern && h.adults === 1 && h.alterJahre && h.alterJahre < 25 && (h.schwanger || h.baby === 'bald' || h.kidsU6 > 0);
+    const r1 = eltern ? hm(r0, u25Ausn ? 'ggeld.u25Ausnahme' : 'ggeld.u25Eltern') : r0;
     let r = r1;
     if (ausbAus && (r1.level === 'ja' || r1.level === 'vielleicht')) {
       r = mk(r1.id, r1.level, r1.hl, r1.tx.concat([['ggeld.ausbildung']]));
@@ -1670,7 +1683,13 @@ const Rules = (function () {
     // (unfreiwillige Arbeitslosigkeit, § 2 Abs. 3 FreizügG/EU; Befund B-08).
     if (h.ausbildung === 'ich' && h.babBetrieb && h.babWohnt) r = hm(r, 'ggeld.babZuerst');
     if (h.ausbildung === 'kind' && h.young > 0) r = hm(r, 'ggeld.kindStudium');
-    if (h.eu && !h.euJahre5 && h.euArbeit && !h.selbst && !(h.erwerb && h.brutto > 0)) r = hm(r, 'ggeld.euFrueher');
+    if (h.eu && !h.euJahre5 && h.euArbeit && !h.selbst && !(h.erwerb && h.brutto > 0)) {
+      r = hm(r, 'ggeld.euFrueher');
+      // Kinder in der Schule: § 7 Abs. 1 Satz 2 Nr. 2 SGB II schließt nur aus, wer kein Aufenthaltsrecht hat oder es allein zur Arbeitsuche hat
+      // (gesetze-im-internet.de/sgb_2/__7.html, Abruf 03.12.2026); ein Recht aus dem Schulbesuch der Kinder (Art. 10 VO (EU) 492/2011,
+      // eur-lex.europa.eu CELEX 32011R0492, Abruf 03.12.2026) nennt die Vorschrift nicht. Nur Hinweis, Stufe bleibt „möglich“.
+      if ((h.kids > 0 || h.young > 0) && (r.level === 'ja' || r.level === 'vielleicht')) r = mk(r.id, r.level, r.hl, r.tx.concat([['ggeld.euSchule']]));
+    }
     const r2 = vMin && h.vermoegen > vMin ? hoechstensMoeglich(r, h.adults === 2 ? 'ggeld.vermAlter' : 'ggeld.vermAlterEins') : r;
     // Nur das erwachsene Kind ist voll erwerbsgemindert: Es kann eigene Grundsicherung beim Sozialamt bekommen (§ 41 Abs. 3 SGB XII, vorrangig
     // nach § 5 Abs. 2 Satz 2, § 19 Abs. 1 Satz 2 SGB II); das Jobcenter rechnet dann für den Elternteil ohne Bedarf und Einkommen des Kindes.
@@ -1706,7 +1725,7 @@ const Rules = (function () {
     const luecke = bedarf - einkommen;
     mb.offen += ma.offen;
     const behTx = (mb.fest ? [['mehr.teilhabe', { betrag: eur(mb.fest) }]] : []).concat(mb.offen - ma.offen ? [['ggeld.mehrBeh']] : [],
-      ma.tx, h.schwanger ? [['mehr.erstausstattung']] : [],
+      ma.tx, h.schwanger ? [['mehr.erstausstattung'], ['mehr.stiftung']] : [],
       h.kids > 0 && h.land && h.land !== 'BY' ? [['ggeld.schulbuch']] : [], h.miete > 0 ? [['kdu.angemessen']] : []);
     // Puffer gegen ein falsches „eher nicht“ (Vollprüfung 24.11.2026): Kinder ohne Altersangabe können 14 bis 17 sein (471 statt 390 €,
     // § 23 Nr. 1 SGB II; Befund B-04); bei mehreren Kindern ist offen, wessen Unterhalt es ist (B-03); Alter unbekannt in Ausbildung:
@@ -1796,9 +1815,12 @@ const Rules = (function () {
     // § 90 Abs. 4 SGB VIII: Kita und Tagespflege ohne Kostenbeitrag bei Grundsicherung, Wohngeld, Kinderzuschlag, Asylbewerberleistungen.
     // Gilt auch für den Hort als Tageseinrichtung (§ 22 Abs. 1 SGB VIII), nicht für Mittagsbetreuung/Offenen Ganztag der Schule
     // (https://www.gesetze-im-internet.de/sgb_8/__90.html, .../__22.html, Abruf 20.11.2026)
-    const betreuung = (h.kidsU6 > 0 ? [['but.kita']] : []).concat(h.kids > h.kidsU6 ? [['but.hort']] : []);
+    let betreuung = (h.kidsU6 > 0 ? [['but.kita']] : []).concat(h.kids > h.kidsU6 ? [['but.hort']] : []);
     const inhalt = nurJung ? ['but.inhaltJung', { schul: eur(R.but.schulbedarf), teil: eur(R.but.teilhabeMonat) }]
       : h.young === 0 && h.kids > 0 && h.kidsU6 === h.kids ? ['but.inhaltKlein', { teil: eur(R.but.teilhabeMonat) }] : ['but.inhalt', { schul: eur(R.but.schulbedarf), teil: eur(R.but.teilhabeMonat) }];
+    // Lernförderung (§ 28 Abs. 5 SGB II, gesondert zu beantragen nach § 37 Abs. 1 Satz 2) und Schülerbeförderung (§ 28 Abs. 4)
+    // (gesetze-im-internet.de/sgb_2/__28.html, __37.html, Abruf 03.12.2026): Hinweis bei Schulkindern bzw. jungen Erwachsenen
+    if (inhalt[0] !== 'but.inhaltKlein') betreuung = [['but.lern']].concat(betreuung);
     const r = bildungTeilhabe0(h, wg, kz, gg, inhalt, betreuung, hlu);
     return nurJung ? hoechstensMoeglich(r, 'but.azubi') : r;
   }
@@ -2655,7 +2677,9 @@ const Rules = (function () {
     const M = R.mutter, p = { tag: eur(M.tag), bas: eur(M.bas), vor: M.vor, nach: M.nach, nachLang: M.nachLang };
     if (!lohn.length && !alg && !kg) {
       if (selbst) return mk(id, 'vielleicht', 'vielleicht', [['mu.selbst'], ['mu.frist', p]]);
-      return mk(id, 'nein', 'vorausFehlt', [['mu.ohne']]);
+      // Bundesstiftung Mutter und Kind: nur für werdende Mütter über eine Schwangerschaftsberatungsstelle, kein Rechtsanspruch, nicht als Einkommen
+      // angerechnet (§§ 2, 4, 5 MuKStiftG, gesetze-im-internet.de/mukstiftg/, Abruf 03.12.2026)
+      return mk(id, 'nein', 'vorausFehlt', [['mu.ohne']].concat(h.baby === 'bald' ? [['mehr.stiftung']] : []));
     }
     const tx = [[lohn.length ? 'mu.lohn' : alg ? 'mu.alg' : 'mu.kg', p]];
     if (lohn.some((x) => x[1] <= h.minijob)) tx.push(['mu.minijob', p]);
@@ -2735,9 +2759,18 @@ const Rules = (function () {
   // Leistungen nach dem Asylbewerberleistungsgesetz
   function asylbewerber(h) {
     const id = 'asylblg';
-    if (!h.asyl) return mk(id, 'nein', 'vorausFehlt', [['asyl.keine']]);
+    if (!h.asyl && !h.human) return mk(id, 'nein', 'vorausFehlt', [['asyl.keine']]);
     if (h.asylBezug) return mk(id, 'na', 'na', [['asyl.na'], ['asyl.analog']]);
-    // § 7 AsylbLG (https://www.buzer.de/7_AsylbLG.htm, Abruf 24.11.2026; Befunde B-15 / Fable 3): Einkommen und Vermögen sind vorher
+    // Humanitäre Aufenthaltserlaubnis: AsylbLG nur mit § 23 Abs. 1, § 25 Abs. 4 Satz 1, § 25 Abs. 5 unter 18 Monaten (§ 1 Abs. 1 Nr. 3 AsylbLG),
+    // nicht mit § 23a oder § 25 Abs. 3 (dann § 1 Abs. 2 AsylbLG): höchstens „möglich“. Ausreisepflichtig ohne Duldung (§ 1 Abs. 1 Nr. 5): in
+    // manchen Fällen kein Anspruch oder nur eingeschränkte bzw. kurze Leistungen (§ 1 Abs. 4, § 1a Abs. 1 AsylbLG): höchstens „möglich“
+    // (gesetze-im-internet.de/asylblg/__1.html, __1a.html, Abruf 03.12.2026; Funde AWO/Paritätischer/DRK 03.12.2026).
+    const r = asylbewerber0(h);
+    return h.human ? hoechstensMoeglich(r, 'human.sozial') : h.ausreise ? hoechstensMoeglich(r, 'asyl.ausreise') : r;
+  }
+  function asylbewerber0(h) {
+    const id = 'asylblg';
+    // § 7 AsylbLG (https://www.gesetze-im-internet.de/asylblg/__7.html, Abruf 03.12.2026; Befunde B-15 / Fable 3): Einkommen und Vermögen sind vorher
     // aufzubrauchen (Abs. 1). Frei: 25 % vom Lohn, höchstens 50 % der Bedarfsstufe (Abs. 3), 200 € Vermögen je Person (Abs. 5).
     // Grob gerechnet mit den Regelbedarfen nach dem SGB II als obere Grenze (Analogleistungen nach § 2 AsylbLG) plus Miete.
     // Einkommen mehr als 100 € über diesem Bedarf: „eher nicht“. Vermögen über dem Freibetrag: „möglich“ (nach dem Verbrauch kann der Anspruch
@@ -3360,6 +3393,14 @@ const Rules = (function () {
       if (h.autoWert > R.autoPruefen && !h.autoBraucht && !h.mzG && !h.mzAG && (id === 'gsa' || id === 'hlu' || id === 'hzp' || id === 'blh')) { kappe(r); zu(r, 'auto.hochSgb12', { wert: eur(R.autoPruefen) }); }
       if (h.selbst && (id === 'ggeld' || id === 'kiz' || id === 'wohngeld' || id === 'gsa' || id === 'hlu')) zu(r, 'selbst.hinweis');
       if (h.eu && id === 'kindergeld' && !euAusschluss(h)) zu(r, 'kg.eu');
+      // Humanitäre Aufenthaltserlaubnis (derive, h.human): höchstens „möglich“, Hinweis vorn. Mit Asylbewerberleistungen (h.asylBezug) kein
+      // Grundsicherungsgeld und keine Sozialhilfe (§ 7 Abs. 1 Satz 2 Nr. 3 SGB II, § 23 Abs. 2 SGB XII).
+      const human = { ggeld: 'human.sozial', gsa: 'human.sozial', hlu: 'human.sozial', kindergeld: 'human.familie', kgBeh: 'human.familie', elterngeld: 'human.familie', uvg: 'human.familie', kiz: 'human.familie', bafoeg: 'human.bafoeg' }[id];
+      if (h.human && human && h.asylBezug && human === 'human.sozial') { r.level = 'nein'; r.hl = 'ausschluss'; r.tx = [[human]]; return; }
+      if (h.human && human) { kappe(r); r.tx = [[human]].concat(r.tx); }
+      // Mehrbedarf für Umgangskosten (§ 21 Abs. 6 SGB II; BA, Fachliche Weisungen § 21 SGB II, Stand 25.11.2024, „Kosten zur Wahrnehmung des
+      // Umgangsrechts“, https://www.arbeitsagentur.de/datei/dok_ba034415.pdf, Abruf 03.12.2026): alleinerziehend oder Unterhalt an ein Kind
+      if (id === 'ggeld' && ((h.adults === 1 && h.children > 0) || h.uzBetrag > 0)) zu(r, 'ggeld.umgang');
     });
   }
 

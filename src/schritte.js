@@ -39,7 +39,7 @@ var Schritte = (function () {
   var EK = ['lohn', 'selbst', 'rente', 'alg', 'kg', 'eg', 'wfbm', 'unt'];
   // Einkommensart „Asylbewerberleistungen“ (Wert 'asylblg') nur bei Aufenthalt „Asylverfahren oder Duldung“ oder „ausreisepflichtig ohne Duldung“
   // ('ausreise', zählt wie 'asyl'); Werte wie Branch claude/b-aufenthalt
-  function asyl(s) { return s.aufenthalt === 'asyl' || s.aufenthalt === 'ausreise'; }
+  function asyl(s) { return s.aufenthalt === 'asyl' || s.aufenthalt === 'ausreise' || s.aufenthalt === 'human'; }
   function ekArten(s) {
     var o = EK.map(function (a) { return [a, 'ek.art.' + a]; });
     if (asyl(s)) o.push(['asylblg', 'sf.a.asylblg']);
@@ -83,7 +83,7 @@ var Schritte = (function () {
     { id: 'egVor', b: 'haus', art: 'zahl', euro: true, skip: 'sf.weissNicht', q: 'sf.q.egVor', h: 'sf.h.egVor', wenn: function (s) { return !!s.baby; } },
     { id: 'egKinder', b: 'haus', art: 'wahl', q: 'sf.q.egKinder', h: 'sf.h.egKinder', wenn: function (s) { return !!s.baby; }, opts: [['', 'egKinder.1'], ['2', 'egKinder.2'], ['3', 'egKinder.3']] },
     { id: 'egNach', b: 'haus', art: 'zahl', euro: true, skip: 'sf.egNachKeine', q: 'sf.q.egNach', h: 'sf.h.egNach', wenn: function (s) { return !!s.baby; } },
-    { id: 'aufenthalt', b: 'haus', art: 'wahl', q: 'sf.q.aufenthalt', h: 'sf.h.aufenthalt', opts: [['', 'aufenthalt.0'], ['eu', 'aufenthalt.eu'], ['asyl', 'aufenthalt.asyl'], ['ausreise', 'sf.a.ausreise']] },
+    { id: 'aufenthalt', b: 'haus', art: 'wahl', q: 'sf.q.aufenthalt', h: 'sf.h.aufenthalt', opts: [['', 'aufenthalt.0'], ['eu', 'aufenthalt.eu'], ['asyl', 'aufenthalt.asyl'], ['ausreise', 'sf.a.ausreise'], ['human', 'aufenthalt.human']] },
     { id: 'euArbeit', b: 'haus', art: 'wahl', q: 'sf.q.euArbeit', h: 'sf.h.euArbeit', wenn: function (s) { return s.aufenthalt === 'eu'; }, opts: [['ja', 'sf.a.ja'], ['nein', 'sf.a.nein']] },
     { id: 'euJahre', b: 'haus', art: 'wahl', q: 'sf.q.euJahre', wenn: function (s) { return s.aufenthalt === 'eu'; }, opts: [['unter5', 'eu.jahre.unter5'], ['ab5', 'eu.jahre.ab5']] },
 
