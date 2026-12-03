@@ -461,6 +461,11 @@ function ohneInline(html) {
   return { html, hashes };
 }
 
+// Rahmen der eigenständigen Web-Datei. kopf: zusätzliche Zeilen im <head> (installierbare Web-App, scripts/build-pwa.js: Manifest und Symbole statt „data:,“)
+function webDokument(html, csp, kopf) {
+  return '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n' + (kopf || '<link rel="icon" href="data:,">\n') + '</head>\n<body>\n' + html + '\n</body>\n</html>\n';
+}
+
 function build() {
   const r = render(), { i18n, variante: vari } = r;
   const { html, hashes } = ohneInline(r.html);
@@ -469,11 +474,11 @@ function build() {
   fs.writeFileSync(path.join(DIST, vari.i18n), i18n);
   // Eigenständige Datei (zum Öffnen im Browser, für die Webseite): mit Zeichensatz und Viewport. Ohne <meta charset> zeigt
   // Safari (WebKit) die Umlaute falsch; ohne Viewport ist die Seite auf dem Handy winzig. Die App setzt ihren Kopf selbst (build-app.js).
-  const doc = '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + WEB_CSP + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n<link rel="icon" href="data:,">\n</head>\n<body>\n' + html + '\n</body>\n</html>\n';
+  const doc = webDokument(html, WEB_CSP);
   fs.writeFileSync(path.join(DIST, vari.datei), doc);
   const startTeil = html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, '');
   console.log('Web-Build (' + vari.name + (vari.umfang.id !== 'voll' ? ', Umfang ' + vari.umfang.id : '') + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 
-module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
+module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, webDokument, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
 if (require.main === module) build();

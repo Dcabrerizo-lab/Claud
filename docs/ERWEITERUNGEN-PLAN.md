@@ -19,7 +19,7 @@ Nach einer Unterbrechung hier weitermachen: erster offener Punkt. Nach jedem Pun
 
 ## Übernächstes Update
 
-- **Installierbare Web-App (PWA) für Windows, Linux, Mac und Tablets** (vorgemerkt, Entscheidung David 02.12.2026; nichts gebaut): Manifest + Service Worker für die Browser-Fassung auf GitHub Pages, offline, automatische Updates. Zielgruppe vor allem Beratungsstellen am PC (zusammen mit der Profi-Lizenz). Optional danach Eintrag im Microsoft Store (PWA). Keine eigene Desktop-App.
+- **Installierbare Web-App (PWA) für Windows, Linux, Mac und Tablets** (vorgemerkt, Entscheidung David 02.12.2026; **gebaut 03.12.2026, nicht veröffentlicht**: `npm run build:pwa`, Freischalten siehe `docs/PWA.md`): Manifest + Service Worker für die Browser-Fassung auf GitHub Pages, offline, automatische Updates. Zielgruppe vor allem Beratungsstellen am PC (zusammen mit der Profi-Lizenz). Optional danach Eintrag im Microsoft Store (PWA). Keine eigene Desktop-App.
 
 ## Prüfvermerk (02.12.2026): Brief-Rechtstexte aus PR #226
 
