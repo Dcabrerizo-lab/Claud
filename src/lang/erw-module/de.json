@@ -20,7 +20,7 @@
  "ppm.pk.z.pg": "Nach den Bewertungen im Gutachten ergeben sich {1} von 100 Punkten. Das ist Pflegegrad {2}.",
  "ppm.pk.z.keinPg": "Nach den Bewertungen im Gutachten ergeben sich {1} von 100 Punkten. Das reicht noch nicht für einen Pflegegrad (ab 12,5 Punkten).",
  "ppm.pk.z.besonders": "Wegen einer besonderen Bedarfskonstellation gilt Pflegegrad 5, auch mit weniger Punkten.",
- "ppm.pk.z.saeugling": "Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien).",
+ "ppm.pk.z.saeugling": "Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie. Dazu kommt die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien).",
  "ppm.pk.z.kind": "Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter. Bewertet wird nur, was über das Übliche in diesem Alter hinausgeht (§ 15 Abs. 6 SGB XI).",
  "ppm.pk.z.passt": "Das passt zum Pflegegrad im Bescheid.",
  "ppm.pk.z.mehr": "Im Bescheid steht aber nur Pflegegrad {1}. Bitte jede Bewertung mit dem Gutachten vergleichen: Passt alles, liegt ein Rechenfehler vor.",
@@ -186,7 +186,7 @@
  "ppm.nk.nicht.4": "Kosten für leer stehende Wohnungen trägt der Vermieter.",
  "ppm.nk.nicht.5": "Rechtsschutz- und Mietausfallversicherungen schützen den Vermieter und sind nicht umlagefähig.",
  "ppm.nk.nicht.6": "Eine Notdienstpauschale des Hausmeisters ist nicht umlagefähig (BGH, Urteil vom 18.12.2019, VIII ZR 62/19).",
- "ppm.nk.nicht.7": "Kabelfernsehen (Kabelanschluss, Grundgebühren, Gebühren für die Kabelweitersendung) darf seit dem 1.7.2024 nicht mehr über die Nebenkosten abgerechnet werden (Ende des Nebenkostenprivilegs, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Weiter umlagefähig ist nur der Betriebsstrom einer Gemeinschafts-Antenne oder einer Verteilanlage im Haus, bei der Antenne auch ihre regelmäßige Prüfung, wenn die Anlage vor dem 1.12.2021 errichtet wurde. Bitte prüfen, ob der Posten nur solche Kosten enthält.",
+ "ppm.nk.nicht.7": "Kabelfernsehen darf seit dem 1.7.2024 nicht mehr über die Nebenkosten abgerechnet werden. Das gilt für Kabelanschluss, Grundgebühren und Gebühren für die Kabelweitersendung (Ende des Nebenkostenprivilegs, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Weiter umlagefähig ist nur der Betriebsstrom einer Gemeinschafts-Antenne oder einer Verteilanlage im Haus, bei der Antenne auch ihre regelmäßige Prüfung. Das gilt nur, wenn die Anlage vor dem 1.12.2021 errichtet wurde. Bitte prüfen, ob der Posten nur solche Kosten enthält.",
  "ppm.sgb2.regel": "Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von {1} (Stufen {2}). Im Bescheid sind nur {3} angesetzt.",
  "ppm.sgb2.mehrAE.1": "Als alleinerziehende Person mit 1 minderjährigen Kind steht ein Mehrbedarf von {1} zu. Im Bescheid sind {2} angesetzt.",
  "ppm.sgb2.mehrAE.n": "Als alleinerziehende Person mit {1} minderjährigen Kindern steht ein Mehrbedarf von {2} zu. Im Bescheid sind {3} angesetzt.",
@@ -205,7 +205,7 @@
  "ppm.gsa.frei.vorsorge": "Freibetrag für Betriebs-, Riester- oder private Rente (§ 82 Abs. 4)",
  "ppm.gsa.frei.arbeit": "Freibetrag für Arbeit (§ 82 Abs. 3)",
  "ppm.gsa.frei.versicherung": "Versicherungsbeiträge (§ 82 Abs. 2)",
- "ppm.gsa.freibetrag.unklar": "Das angerechnete Einkommen liegt um {1} im Monat über der Rechnung mit einem Freibetrag von 30 % des Bruttoeinkommens (§ 82 Abs. 3 Satz 1 SGB XII; z. B. Fachanweisung Hamburg zu §§ 82–84 SGB XII, Ziff. 5.6; Verwaltungsanweisung Bremen zu § 82 SGB XII). Es entspricht auch nicht der Rechnung mit 30 % des Nettoeinkommens ({2}). Die Berechnung des Freibetrags ist nicht nachvollziehbar.",
+ "ppm.gsa.freibetrag.unklar": "Das angerechnete Einkommen liegt um {1} im Monat über der Rechnung mit einem Freibetrag von 30 % des Bruttoeinkommens (§ 82 Abs. 3 Satz 1 SGB XII). So rechnen z. B. die Fachanweisung Hamburg zu §§ 82–84 SGB XII, Ziff. 5.6, und die Verwaltungsanweisung Bremen zu § 82 SGB XII. Es entspricht auch nicht der Rechnung mit 30 % des Nettoeinkommens ({2}). Die Berechnung des Freibetrags ist nicht nachvollziehbar.",
  "ppm.gsa.freibetrag.netto": "Der Freibetrag für Erwerbseinkommen (§ 82 Abs. 3 Satz 1 SGB XII) wurde offenbar aus dem Nettolohn berechnet ({1} statt {2}). Nach verbreiteter Verwaltungspraxis sind 30 % des Bruttoeinkommens abzusetzen (z. B. Fachanweisung Hamburg zu §§ 82–84 SGB XII, Ziff. 5.6; Verwaltungsanweisung Bremen zu § 82 SGB XII). Das anzurechnende Einkommen wäre damit um {3} im Monat niedriger.",
  "ppm.gsa.einkommen": "Anzurechnen sind höchstens {1}. Im Bescheid sind {2} angerechnet.",
  "ppm.gsa.einkommen.abzug": "Anzurechnen sind höchstens {1}, weil abzuziehen sind: {2}, zusammen {3}. Im Bescheid sind {4} angerechnet.",
@@ -218,5 +218,5 @@
  "ppm.kiz.bedarf": "Der Bedarf der Eltern besteht aus den Regelbedarfen ({1}) und dem Wohnkostenanteil der Eltern ({2} % von {3} = {4}). Zusammen {5}, im Bescheid nur {6}.",
  "ppm.kiz.bedarf.ae": "Der Bedarf der Eltern besteht aus den Regelbedarfen ({1}), dem Mehrbedarf für Alleinerziehende ({2}) und dem Wohnkostenanteil der Eltern ({3} % von {4} = {5}). Zusammen {6}, im Bescheid nur {7}.",
  "ppm.kiz.einkommen": "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind {1}, im Bescheid {2}.",
- "ppm.kiz.kiz": "Nach der Rechnung stehen {1} im Monat zu (höchstens {2} je Kind, gemindert um 45 % des Einkommens der Kinder und um {3} wegen des Elterneinkommens über dem Bedarf von {4}: Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll). Bewilligt sind {5}."
+ "ppm.kiz.kiz": "Nach der Rechnung stehen {1} im Monat zu. Das sind höchstens {2} je Kind, gemindert um 45 % des Einkommens der Kinder und um {3} wegen des Elterneinkommens über dem Bedarf von {4}. Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll. Bewilligt sind {5}."
 }

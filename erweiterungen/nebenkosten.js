@@ -38,7 +38,7 @@ const Nebenkosten = (function () {
     [['leerstand'], 'Kosten für leer stehende Wohnungen trägt der Vermieter.'],
     [['rechtsschutz', 'mietausfall'], 'Rechtsschutz- und Mietausfallversicherungen schützen den Vermieter und sind nicht umlagefähig.'],
     [['notdienst'], 'Eine Notdienstpauschale des Hausmeisters ist nicht umlagefähig (BGH, Urteil vom 18.12.2019, VIII ZR 62/19).'],
-    [['kabel', 'kabelfernsehen', 'kabelanschluss', 'antenne', 'tv-gebühr', 'fernseh'], 'Kabelfernsehen (Kabelanschluss, Grundgebühren, Gebühren für die Kabelweitersendung) darf seit dem 1.7.2024 nicht mehr über die Nebenkosten abgerechnet werden (Ende des Nebenkostenprivilegs, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Weiter umlagefähig ist nur der Betriebsstrom einer Gemeinschafts-Antenne oder einer Verteilanlage im Haus, bei der Antenne auch ihre regelmäßige Prüfung, wenn die Anlage vor dem 1.12.2021 errichtet wurde. Bitte prüfen, ob der Posten nur solche Kosten enthält.']
+    [['kabel', 'kabelfernsehen', 'kabelanschluss', 'antenne', 'tv-gebühr', 'fernseh'], 'Kabelfernsehen darf seit dem 1.7.2024 nicht mehr über die Nebenkosten abgerechnet werden. Das gilt für Kabelanschluss, Grundgebühren und Gebühren für die Kabelweitersendung (Ende des Nebenkostenprivilegs, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Weiter umlagefähig ist nur der Betriebsstrom einer Gemeinschafts-Antenne oder einer Verteilanlage im Haus, bei der Antenne auch ihre regelmäßige Prüfung. Das gilt nur, wenn die Anlage vor dem 1.12.2021 errichtet wurde. Bitte prüfen, ob der Posten nur solche Kosten enthält.']
   ];
   const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 

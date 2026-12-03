@@ -15,7 +15,7 @@ const BescheidKiZ = (function () {
     // 378 € mit Kind (Grenze 1.500 € statt 1.200 €, § 11b Abs. 3 Satz 3). 45 %: § 6a Abs. 3 Satz 3 und Abs. 6 Satz 3 BKGG.
     // https://www.gesetze-im-internet.de/sgb_2/__11b.html, https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 3.12.2026.
     'ppm.kiz.einkommen': 'Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind {1}, im Bescheid {2}.',
-    'ppm.kiz.kiz': 'Nach der Rechnung stehen {1} im Monat zu (höchstens {2} je Kind, gemindert um 45 % des Einkommens der Kinder und um {3} wegen des Elterneinkommens über dem Bedarf von {4}: Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll). Bewilligt sind {5}.'
+    'ppm.kiz.kiz': 'Nach der Rechnung stehen {1} im Monat zu. Das sind höchstens {2} je Kind, gemindert um 45 % des Einkommens der Kinder und um {3} wegen des Elterneinkommens über dem Bedarf von {4}. Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll. Bewilligt sind {5}.'
   };
   const T = (k, ...w) => TEXTE[k].replace(/\{(\d+)\}/g, (x, i) => w[i - 1]);
   const z = (x) => (Number.isFinite(+x) ? +x : 0);

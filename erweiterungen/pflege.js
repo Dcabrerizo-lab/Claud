@@ -378,7 +378,7 @@ const Pflege = (function () {
     'ppm.pk.z.pg': 'Nach den Bewertungen im Gutachten ergeben sich {1} von 100 Punkten. Das ist Pflegegrad {2}.',
     'ppm.pk.z.keinPg': 'Nach den Bewertungen im Gutachten ergeben sich {1} von 100 Punkten. Das reicht noch nicht für einen Pflegegrad (ab 12,5 Punkten).',
     'ppm.pk.z.besonders': 'Wegen einer besonderen Bedarfskonstellation gilt Pflegegrad 5, auch mit weniger Punkten.',
-    'ppm.pk.z.saeugling': 'Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien).',
+    'ppm.pk.z.saeugling': 'Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie. Dazu kommt die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien).',
     'ppm.pk.z.kind': 'Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter. Bewertet wird nur, was über das Übliche in diesem Alter hinausgeht (§ 15 Abs. 6 SGB XI).',
     'ppm.pk.z.passt': 'Das passt zum Pflegegrad im Bescheid.',
     'ppm.pk.z.mehr': 'Im Bescheid steht aber nur Pflegegrad {1}. Bitte jede Bewertung mit dem Gutachten vergleichen: Passt alles, liegt ein Rechenfehler vor.',
