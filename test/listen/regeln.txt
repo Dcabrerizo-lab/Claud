@@ -68,3 +68,4 @@ node test/test-antraege.js
 node test/test-behoerden-pvog.js
 node test/test-pflege-referenz.js
 node test/test-sprachpakete.js
+node test/test-lesbarkeit.js
