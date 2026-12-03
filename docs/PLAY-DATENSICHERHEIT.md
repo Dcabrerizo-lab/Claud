@@ -5,7 +5,7 @@ Diese Datei ist die ausführliche Unterlage: Was verarbeitet die Texterkennung (
 
 ## 1. Das Wichtigste in einem Satz
 
-SoLo sendet ab Build 154 **keine Daten** an David oder an Google. Im Formular gilt deshalb: **„Erhebt Daten: Nein. Teilt Daten: Nein.“** –
+SoLo ist ab Build 154 so gebaut, dass es **keine Daten** an David oder an Google sendet (gemessen bisher nur im Emulator, siehe Kasten unten). Im Formular gilt dann: **„Erhebt Daten: Nein. Teilt Daten: Nein.“** –
 aber erst umstellen, wenn **kein** Track mehr einen Build 153 oder älter anbietet (siehe Abschnitt 4).
 
 > **Stand 03.12.2026:** Der automatische Netzmitschnitt (Abschnitt 7) hatte eine Verbindung der App gefunden: Die eingebaute
@@ -171,3 +171,7 @@ Unabhängige Prüfung von PR #258 (Netzmitschnitt, Autofill-Ausnahme, WebView-Ne
 | Zahlen im Text (0 Pakete, 0 Bytes, keine Sockets, WebView 124.0.6367.219, ML Kit 6 Mal verworfen) | kein Fehler | mit dem Protokoll beider Läufe verglichen | Läufe 47176659015, 47182100355 |
 | Ein grüner Lauf auf einem Zweig schließt das Issue (hier #256), obwohl main die Abhilfe noch nicht hat | niedrig | offen (Ablauf nicht geändert); nach dem Zusammenführen stimmt der Stand | `.github/workflows/schwer.yml` |
 | Android 8 bis 14 (Emulator API 26, 30), Store-Version und echtes Handy mit der Netzsperre nicht gemessen | offen | im Text als Grenze genannt; Schwere Tests laufen vor jedem Release | – |
+| Zweite unabhängige Prüfung: Satz in Abschnitt 1 („sendet keine Daten“) war ohne Einschränkung, obwohl die Store-Version nicht gemessen ist | niedrig | Satz eingeschränkt („so gebaut, dass …“, gemessen nur im Emulator) | Lauf 47182100355 (Debug-APK, Emulator API 35) |
+| Zweite Prüfung, Code: Feature-Prüfung vor `getInstance()`, Aufruf vor dem Anlegen der WebView, Sperre je App-Prozess, `localhost` von selbst ausgenommen; App-Seiten, Schriften und pdf.js kommen aus dem Paket; Links nach außen öffnet das Browser-Plugin (`src/app.js`, Klick auf `a[href]`) | kein Fehler | – | developer.android.com/reference/androidx/webkit/ProxyController und …/ProxyConfig.Builder, abgerufen 03.12.2026 |
+| Zweite Prüfung, Belege: Lauf 47176659015 rot (Commit 1960b7939, nur Autofill-Ausnahme), Lauf 47182100355 grün (Commit 3176c9383, mit Netzsperre); im grünen Lauf lief auch der Emulator-Test mit Teilen, Drucken und PDF speichern | kein Fehler | – | GitHub Actions, beide Läufe, abgerufen 03.12.2026 |
+| Play-Hilfe: „Collect“ heißt Übertragen vom Gerät weg; die Angabe gilt für alle angebotenen Versionen und schließt Bibliotheken und WebView der App ein | kein Fehler | – | support.google.com/googleplay/android-developer/answer/10787469, abgerufen 03.12.2026 |
