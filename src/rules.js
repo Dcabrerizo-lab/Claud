@@ -2884,7 +2884,9 @@ const Rules = (function () {
   // Leistungen nach „vergleichbaren Landesgesetzen“ aus (https://www.gesetze-im-internet.de/asylblg/__9.html, Abruf 20.11.2026). Ob das
   // Landesblindengeld darunter fällt, steht nicht im Gesetz -> bei asyl höchstens „möglich“ mit Hinweis
   function blindengeld(h) {
-    return asylHoechstens(h, blindengeld0(h), 'blindengeld.asyl');
+    // Humanitäre Aufenthaltserlaubnis: mit § 23 Abs. 1 (Krieg), § 25 Abs. 4 Satz 1, § 25 Abs. 5 unter 18 Monaten gilt das AsylbLG (§ 1 Abs. 1 Nr. 3),
+    // also auch § 9 Abs. 1 AsylbLG: ebenso höchstens „möglich“ (gesetze-im-internet.de/asylblg/__1.html, Abruf 03.12.2026; Prüfung 03.12.2026)
+    return h.human ? hoechstensMoeglich(blindengeld0(h), 'blindengeld.asyl') : asylHoechstens(h, blindengeld0(h), 'blindengeld.asyl');
   }
   function blindengeld0(h) {
     const id = 'blindengeld';
@@ -3398,6 +3400,9 @@ const Rules = (function () {
       const human = { ggeld: 'human.sozial', gsa: 'human.sozial', hlu: 'human.sozial', kindergeld: 'human.familie', kgBeh: 'human.familie', elterngeld: 'human.familie', uvg: 'human.familie', kiz: 'human.familie', bafoeg: 'human.bafoeg' }[id];
       if (h.human && human && h.asylBezug && human === 'human.sozial') { r.level = 'nein'; r.hl = 'ausschluss'; r.tx = [[human]]; return; }
       if (h.human && human) { kappe(r); r.tx = [[human]].concat(r.tx); }
+      // Hilfe zur Pflege und Blindenhilfe sind Sozialhilfe: mit AsylbLG-Titel ausgeschlossen (§ 23 Abs. 2 SGB XII), aber nach 36 Monaten oder im
+      // Einzelfall möglich (§ 2 Abs. 1, § 6 Abs. 1 AsylbLG): nie „nein“ allein deswegen, höchstens „möglich“ mit Hinweis vorn (Prüfung 03.12.2026)
+      if (h.human && (id === 'hzp' || id === 'blh')) { kappe(r); r.tx = [['human.sozial']].concat(r.tx); }
       // Mehrbedarf für Umgangskosten (§ 21 Abs. 6 SGB II; BA, Fachliche Weisungen § 21 SGB II, Stand 25.11.2024, „Kosten zur Wahrnehmung des
       // Umgangsrechts“, https://www.arbeitsagentur.de/datei/dok_ba034415.pdf, Abruf 03.12.2026): alleinerziehend oder Unterhalt an ein Kind
       if (id === 'ggeld' && ((h.adults === 1 && h.children > 0) || h.uzBetrag > 0)) zu(r, 'ggeld.umgang');

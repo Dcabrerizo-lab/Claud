@@ -175,6 +175,11 @@ for (const land of ['', 'NW']) {
   const b = res({ ...arm, art1: 'asylblg', aufenthalt: 'human' });
   ck('[human] Mit Asylbewerberleistungen: Grundsicherungsgeld „unwahrscheinlich“, Wohngeld ausgeschlossen, Karte „bekommst du schon“', b.ggeld.level === 'nein' && keys(b.ggeld)[0] === 'human.sozial' && b.wohngeld.level === 'nein' && b.asylblg.level === 'na', [b.ggeld, b.wohngeld.level, b.asylblg.level]);
   ck('[human] Wohngeld, WBS und Ausweis unverändert (keine Sonderregel im WoGG/WoFG für diese Titel)', ['wohngeld', 'wbs'].every((id) => m[id].level === o[id].level), ['wohngeld', 'wbs'].map((id) => [o[id].level, m[id].level]));
+  // Prüfung 03.12.2026: Landesblindengeld (§ 9 Abs. 1 AsylbLG) höchstens „möglich“; Hilfe zur Pflege und Blindenhilfe (§ 23 Abs. 2 SGB XII) mit Hinweis vorn, nie „nein“ allein deswegen
+  const bl = { art1: 'rente', brutto: 600, netto: 600, miete: 500, gebJahr: 1950, blind: 'blind', pflegegrad: '3' };
+  const [blO, blM, blB] = [res(bl), res({ ...bl, aufenthalt: 'human' }), res({ ...bl, aufenthalt: 'human', art1: 'asylblg' })];
+  ck('[human] Landesblindengeld höchstens „möglich“ mit Hinweis (§ 9 Abs. 1 AsylbLG)', blO.blindengeld.level === 'ja' && blM.blindengeld.level === 'vielleicht' && keys(blM.blindengeld)[0] === 'blindengeld.asyl' && blB.blindengeld.level === 'vielleicht', [blO.blindengeld.level, blM.blindengeld, blB.blindengeld.level]);
+  for (const id of ['hzp', 'blh']) ck('[human] ' + id + ': Hinweis AsylbLG vorn, Stufe nicht „wahrscheinlich“ und nicht schlechter als ohne Auswahl', (blO[id].level === 'nein' ? blM[id].level === 'nein' : blM[id].level === 'vielleicht' && keys(blM[id])[0] === 'human.sozial' && blB[id].level === 'vielleicht'), [blO[id].level, blM[id], blB[id].level]);
   const ohne = res({ ...arm, aufenthalt: '' });
   ck('[human] Ohne Auswahl kein Hinweis human.*', !Object.values(ohne).some((x) => keys(x).some((k) => /^human\./.test(k))));
 }
