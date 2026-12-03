@@ -86,7 +86,7 @@ const M = [
   ['Minijob-Grenze 2027 nicht umgestellt', 'minijob: heute >= 2027 ? R.minijob2027 : R.minijob,', 'minijob: R.minijob,'],
   ['Kinderkrankentage 2027 nicht umgestellt', 'const T = h.heute >= 2027 ? R.kkg[2027] : R.kkg[2026];', 'const T = R.kkg[2026];'],
   ['Mutterschaftsgeld 14 statt 13 € je Tag', 'mutter: { tag: 13,', 'mutter: { tag: 14,'],
-  ['Mutterschaftsgeld auch ohne Arbeit', "      return mk(id, 'nein', 'vorausFehlt', [['mu.ohne']]);", ''],
+  ['Mutterschaftsgeld auch ohne Arbeit', "      return mk(id, 'nein', 'vorausFehlt', [['mu.ohne']].concat(h.baby === 'bald' ? [['mehr.stiftung']] : []));", ''],
   ['Landesblindengeld Hessen 800 statt 818,65 €', 'HE: 818.65,', 'HE: 800,'],
   ['Blindenhilfe 900 statt 951,92 €', 'blhBetrag: { erw: 951.92,', 'blhBetrag: { erw: 900,'],
   ['WBS NRW Grenze 25.000 statt 23.540 €', 'NW: { ein: 23540,', 'NW: { ein: 25000,'],
