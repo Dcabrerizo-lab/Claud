@@ -3,7 +3,9 @@
 // Fassung am Fingerabdruck der Feldnamen, zeigt alle Einträge zur Kontrolle (jeder Wert änderbar oder leer) und speichert eine NEUE Datei.
 // Grundsätze (Entscheidung David 02.12.2026):
 //  - unbekannte Fassung → nichts eintragen, klarer Hinweis; nur Textfelder aus der Liste SICHER der erkannten Fassung
-//  - nie Ankreuzfelder, Ja/Nein-Knöpfe, Datum der Unterschrift oder Unterschrift; nur Stammdaten und eindeutige Beträge aus dem Check
+//  - nie Ankreuzfelder, Ja/Nein-Knöpfe, Datum der Unterschrift oder Unterschrift; nur Stammdaten aus „Meine Angaben“.
+//    Keine Beträge und keine Zahlen aus dem Check (Prüfung 03.12.2026, docs/AUSFUELLHILFE.md „Prüfvermerk“): Heizkosten, Personenzahl und
+//    Auto-Wert meinen im Vordruck etwas anderes als im Check oder hängen an einem Ankreuzfeld. Dafür bleiben die Kopier-Knöpfe.
 //  - offline, nichts verlässt das Gerät; das Original bleibt unverändert (gelesen wird eine Kopie der Bytes)
 // Werte: Ausfuellhilfe.pdfFelder() (src/ausfuellhilfe.js, Feldnamen in src/ausfuellhilfe-daten.js) und KOPF (Kopfzeile aller BA-Vordrucke).
 // pdf-lib: nur in der App (app/pdf/pdf-entry.js → www/pdf.js, LotsePdf.pdfLib, wird erst bei Bedarf geladen). Die Browser-Fassung hat
@@ -21,19 +23,40 @@ var PdfAusfuellen = (function () {
   // Bekannte Fassungen. anzahl/hash: Fingerabdruck aller Formularfelder (Name und Art, siehe fingerabdruck()), berechnet mit
   // tools/pdf-fingerabdruck.js aus den amtlichen PDFs, abgerufen am 03.12.2026 von arbeitsagentur.de (Quelle: src/ausfuellhilfe-daten.js QUELLEN[q]).
   // Feldlisten für die Tests: test/daten/pdf-feldnamen-ba.json. Die PDFs selbst liegen nicht im Repo.
-  // sicher: die einzigen Felder, die SoLo in dieser Fassung beschreiben darf (Textfelder mit Stammdaten oder eindeutigem Betrag).
+  // sicher: die einzigen Felder, die SoLo in dieser Fassung beschreiben darf (nur Textfelder mit Stammdaten; Feldhilfe im PDF je Feld geprüft).
+  // Bewusst NICHT in sicher (Prüfung 03.12.2026 an den amtlichen PDFs, Feldhilfen wörtlich in docs/AUSFUELLHILFE.md):
+  //  - KDU numfBedarfHeizkosten („monatlicher Bedarf für Heizkosten“, Nr. 20, Abschnitt „Wohnen zur Miete“): gehört zum Ankreuzfeld
+  //    chbxBedarfHeizkosten; der Check fragt freiwillig einen Abschlag „davon Heizkosten“ (auch bei Eigentum, dort gilt Abschnitt D);
+  //    die Ausfüllhinweise der BA erklären das Feld nicht → nicht eindeutig.
+  //  - KDU numfUnterkunftAnzahlPersonen („Wie viele Personen wohnen in der Unterkunft?“): der Check kennt nur die Familie, nicht Mitbewohner.
+  //  - VM numfKfZWertZ1: der Check fragt den Wert nur „ungefähr“; das Feld gehört zur Ja/Nein-Frage Nr. 12 und zur Zeile mit
+  //    Eigentümer, Modell, Baujahr, Kilometerstand; verlangt wird ein Nachweis (Wertermittlung). Angaben müssen stimmen (§ 60 Abs. 1 SGB I).
   // Kinderzuschlag (KiZ 1, KiZ 1-AnA, KiZ 1-AnK): die PDFs der Familienkasse sind verschlüsselt (Rechteschutz, geprüft 03.12.2026);
   // pdf-lib kann sie nicht beschreiben → keine Fassung, Hinweis auf Kopier-Knöpfe und kiz-digital.de.
   var FASSUNGEN = [
     { id: 'HA-2026-10', antrag: 'ggeld', vordruck: 'HA', name: 'Hauptantrag HA', stand: '10/2026', q: 'baHA', abgerufen: '03.12.2026', anzahl: 116, hash: '1460d9c2e4def8',
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'].concat(ANSCHRIFT, ['txtfPersonTel']) },
     { id: 'KDU-2026-10', antrag: 'ggeld', vordruck: 'KDU', name: 'Anlage KDU', stand: '10/2026', q: 'baKDU', abgerufen: '03.12.2026', anzahl: 77, hash: '1599c25526145a',
-      sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'].concat(ANSCHRIFT, ['numfUnterkunftAnzahlPersonen', 'numfBedarfHeizkosten']) },
+      sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'].concat(ANSCHRIFT) },
     { id: 'EK-2026-10', antrag: 'ggeld', vordruck: 'EK', name: 'Anlage EK', stand: '10/2026', q: 'baEK', abgerufen: '03.12.2026', anzahl: 68, hash: '5a60b04d7c673',
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'] },
     { id: 'VM-2026-10', antrag: 'ggeld', vordruck: 'VM', name: 'Anlage VM', stand: '10/2026', q: 'baVM', abgerufen: '03.12.2026', anzahl: 196, hash: '6fd0b9354dcf5',
-      sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum', 'numfKfZWertZ1'] }
+      sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'] }
   ];
+  // Hinweis unter einem Feld in der Kontrollansicht (Vordruck:Feld → [Deutsch, Einfach]). Feldhilfe im PDF: HA Nr. 14 „Telefon der
+  // antragstellenden Person (freiwillige Angabe für Rückfragen)“; KDU Nr. 5–8 „Straße/Hausnummer/Postleitzahl/Ort der Unterkunft“.
+  var HINWEIS = {
+    'HA:txtfPersonTel': ['Freiwillige Angabe. Du kannst das Feld leer lassen.', 'Das musst du nicht angeben. Du kannst das Feld leer machen.'],
+    'KDU:txtfPersonStr': ['Gemeint ist die Adresse der Wohnung, für die du Kosten angibst. Ist das eine andere Adresse, ändere die vier Felder.', 'Hier ist die Adresse von der Wohnung gemeint. Ist das eine andere Adresse? Dann ändere sie.']
+  };
+  // Vor- und Nachname trägt SoLo nur ein, wenn die Trennung eindeutig ist: „Nachname, Vorname“ oder genau zwei Wörter.
+  // Sonst (z. B. „Ana García López“, „Anna von der Heide“) wäre die Aufteilung geraten: Die Person trägt den Namen selbst ein.
+  function nameEindeutig(name) {
+    var t = String(name || '').trim().replace(/\s+/g, ' ');
+    if (!t) return false;
+    if (t.indexOf(',') >= 0) return /^[^,]+,[^,]+$/.test(t);
+    return t.split(' ').length === 2;
+  }
   var GESCHUETZT = { kiz: true }; // Anträge, deren amtliche PDFs SoLo nicht beschreiben kann (verschlüsselt)
 
   // ---------- Fingerabdruck ----------
@@ -100,14 +123,16 @@ var PdfAusfuellen = (function () {
   function vorschlag(fassung, felder, s, p) {
     var Au = A(); if (!Au || !fassung) return [];
     var w = Au.werte(s, p), quelle = {};
+    var nameOk = nameEindeutig((p || {}).name);
     KOPF.forEach(function (k) { if (w[k.w]) quelle[k.pdf] = { w: k.w, wert: w[k.w] }; });
     Au.pdfFelder(fassung.antrag, s, p).forEach(function (x) { if (x.vordruck === fassung.vordruck) quelle[x.feld] = { w: x.w, wert: x.wert }; });
+    if (!nameOk) Object.keys(quelle).forEach(function (k) { if (/^(vorname|nachname|famname)$/.test(quelle[k].w)) delete quelle[k]; });
     var aus = [];
     fassung.sicher.forEach(function (feld) {
       var q = quelle[feld], f = (felder || []).filter(function (x) { return x.name === feld && x.art === 'T'; })[0];
       if (!q || !f || !gueltig(feld, q.wert)) return;
       var alt = String(f.wert || '').trim();
-      aus.push({ feld: feld, w: q.w, vorschlag: q.wert, alt: alt, wert: alt && alt !== q.wert ? alt : q.wert });
+      aus.push({ feld: feld, w: q.w, vorschlag: q.wert, alt: alt, wert: alt && alt !== q.wert ? alt : q.wert, hinweis: HINWEIS[fassung.vordruck + ':' + feld] || null });
     });
     return aus;
   }
@@ -152,8 +177,8 @@ var PdfAusfuellen = (function () {
   // =====================================================================
   var UI = {
     h: ['PDF-Formular direkt ausfüllen', 'PDF-Formular ausfüllen lassen'],
-    text: ['Lade das Formular selbst von der Seite der Bundesagentur für Arbeit (Link oben) und öffne es hier. SoLo trägt sichere Angaben aus deinem Check ein: Name, Geburtsdatum, Anschrift und eindeutige Beträge. Ankreuzen, Datum und Unterschrift machst du selbst.',
-      'Lade das Formular selbst von der Seite der Arbeitsagentur (Link oben). Öffne es hier. SoLo schreibt Name, Geburtstag, Adresse und klare Beträge aus deinem Check hinein. Kreuze, Datum und Unterschrift machst du selbst.'],
+    text: ['Lade das Formular selbst von der Seite der Bundesagentur für Arbeit (Link oben) und öffne es hier. SoLo trägt nur wenige Angaben aus „Meine Angaben“ ein: Name, Geburtsdatum, Anschrift und Telefon. Alles andere füllst du selbst aus: Beträge, Kreuze, Datum und Unterschrift.',
+      'Lade das Formular selbst von der Seite der Arbeitsagentur (Link oben). Öffne es hier. SoLo schreibt nur wenig hinein: Name, Geburtstag, Adresse und Telefon. Alles andere schreibst du selbst: Beträge, Kreuze, Datum und Unterschrift.'],
     privat: ['Dein Original bleibt unverändert. SoLo speichert eine neue Datei. Nichts verlässt dein Gerät.', 'Dein Formular bleibt, wie es ist. SoLo macht eine neue Datei. Alles bleibt auf deinem Handy.'],
     oeffnen: ['PDF-Formular öffnen', 'PDF öffnen'],
     liest: ['PDF wird gelesen …', 'SoLo liest das PDF …'],
@@ -163,11 +188,11 @@ var PdfAusfuellen = (function () {
     kaputt: ['SoLo konnte das PDF nicht lesen. Lade es noch einmal von der Amtsseite.', 'SoLo kann das PDF nicht lesen. Lade es noch einmal von der Seite vom Amt.'],
     keinFormular: ['Dieses PDF hat keine Felder zum Ausfüllen.', 'In diesem PDF kann man nichts eintragen.'],
     anderer: ['Dieses Formular gehört zu einem anderen Antrag.', 'Dieses Formular ist für einen anderen Antrag.'],
-    leer: ['SoLo hat für dieses Formular noch keine Angaben. Mach zuerst den Check und trage unter „Meine Angaben“ Name und Anschrift ein.', 'SoLo hat noch keine Angaben für dieses Formular. Mach zuerst den Check. Schreib deinen Namen und deine Adresse bei „Meine Angaben“ auf.'],
+    leer: ['SoLo hat für dieses Formular noch keine Angaben. Trage zuerst unter „Meine Angaben“ Name, Geburtsdatum und Anschrift ein.', 'SoLo hat noch keine Angaben für dieses Formular. Schreib zuerst deinen Namen, deinen Geburtstag und deine Adresse bei „Meine Angaben“ auf.'],
     kontrolle: ['Kontrolle: Das trägt SoLo ein', 'Prüfen: Das schreibt SoLo hinein'],
     erkannt: ['Erkannt', 'Erkannt'],
     pruefen: ['Bitte alle Felder prüfen, du unterschreibst den Antrag.', 'Bitte alle Felder prüfen. Du unterschreibst den Antrag.'],
-    aendern: ['Du kannst jeden Wert ändern oder löschen. Alle anderen Felder bleiben leer: die füllst du selbst aus.', 'Du kannst jeden Wert ändern oder löschen. Die anderen Felder füllst du selbst aus.'],
+    aendern: ['Du kannst jeden Wert ändern oder löschen. Alle anderen Felder ändert SoLo nicht: die füllst du selbst aus. Das Formular ist danach noch nicht fertig.', 'Du kannst jeden Wert ändern oder löschen. Die anderen Felder füllst du selbst aus. Das Formular ist danach noch nicht fertig.'],
     stand: ['Im PDF stand schon etwas. SoLo lässt es so. Aus deinem Check', 'Im PDF stand schon etwas. SoLo lässt es so. Aus deinem Check'],
     feld: ['Feld im PDF', 'Feld im PDF'],
     teilen: ['Als neue Datei teilen oder speichern', 'Neue Datei teilen oder speichern'],
@@ -247,6 +272,7 @@ var PdfAusfuellen = (function () {
       var inp = el('input'); inp.type = 'text'; inp.id = lid; inp.value = v.wert; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('dir', 'ltr');
       z.appendChild(lb); z.appendChild(inp);
       if (v.alt && v.alt !== v.vorschlag) z.appendChild(el('p', 'small muted', ui('stand') + ': ' + v.vorschlag));
+      if (v.hinweis) z.appendChild(el('p', 'small afh-pdf-hinweis', einf() && v.hinweis[1] ? v.hinweis[1] : v.hinweis[0]));
       z.appendChild(el('p', 'small muted afh-pdf-name', ui('feld') + ': ' + v.feld));
       f.appendChild(z); felder.push([v.feld, inp]);
     });
@@ -270,7 +296,7 @@ var PdfAusfuellen = (function () {
     var h = f.querySelector('h4'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: false }); } catch (e) { /* alte WebView */ } }
   }
 
-  return { FASSUNGEN: FASSUNGEN, KOPF: KOPF, GESCHUETZT: GESCHUETZT, UI: UI, fingerabdruck: fingerabdruck, erkennen: erkennen, lesen: lesen,
+  return { FASSUNGEN: FASSUNGEN, KOPF: KOPF, GESCHUETZT: GESCHUETZT, HINWEIS: HINWEIS, UI: UI, nameEindeutig: nameEindeutig, fingerabdruck: fingerabdruck, erkennen: erkennen, lesen: lesen,
     vorschlag: vorschlag, fuellen: fuellen, gueltig: gueltig, karte: karte, verarbeiten: verarbeiten, neuerName: neuerName };
 })();
 if (typeof module !== 'undefined') module.exports = PdfAusfuellen;
