@@ -137,9 +137,11 @@ const Rules = (function () {
     // Mittagessen in der Werkstatt (§ 42b Abs. 2 SGB XII), Wohnkosten bei den Eltern ohne Mietvertrag (§ 42a Abs. 3) oder im Wohnheim (§ 42a Abs. 5)
     offen: { essen: 90, elternKdu: 300, heimKdu: 700 },
     // Mittagessen in der Werkstatt je Arbeitstag: ein Dreißigstel des Sachbezugswerts Mittagessen (§ 42b Abs. 2 Satz 3 SGB XII i. V. m.
-    // § 2 Abs. 1 SvEV: 2026 Mittagessen 137 € -> 4,57 €; https://www.gesetze-im-internet.de/sgb_12/__42b.html, /svev/__2.html, Abruf 3.12.2026).
-    // Nur bis 31.12.2026 angezeigt (Wert 2027 noch nicht verkündet); die Schätzung bleibt offen.essen.
-    essenTag2026: 137 / 30,
+    // § 2 Abs. 1 Satz 2 Nr. 2 SvEV: 2026 Mittagessen 137 € -> 4,57 €; https://www.gesetze-im-internet.de/sgb_12/__42b.html, /svev/__2.html, Abruf 3.12.2026).
+    // 2027 Mittagessen 141 € -> 4,70 €: Siebzehnte Verordnung zur Änderung der SvEV vom 26.10.2026, BGBl. 2026 I Nr. 324, ausgegeben 29.10.2026,
+    // in Kraft 1.1.2027 (BR-Drs. 503/26, Zustimmung Bundesrat 16.10.2026); https://www.recht.bund.de/bgbl/1/2026/324/VO.html, Abruf 3.12.2026.
+    // Jahre ohne verkündeten Wert (ab 2028): kein Betrag je Arbeitstag; die Schätzung bleibt offen.essen.
+    essenTag: { 2026: 137 / 30, 2027: 141 / 30 },
     // Mehrbedarfe: Alleinerziehende § 21 Abs. 3 SGB II / § 30 Abs. 3 SGB XII; Merkzeichen G bei Rentenalter oder voller Erwerbsminderung § 30 Abs. 1 SGB XII (17 %)
     mehr: { ae36: 0.36, aeJeKind: 0.12, aeMax: 0.6, g: 0.17, teilhabe: 0.35, schwanger: 0.17, ernaehrung: 0.2,
       // Dezentrale Warmwasserbereitung (§ 21 Abs. 7 SGB II, § 30 Abs. 7 SGB XII): Anteil am Regelbedarf je Person
@@ -2069,8 +2071,9 @@ const Rules = (function () {
     // Grundsicherung nicht (§ 102 Abs. 5 SGB XII); https://www.gesetze-im-internet.de/sgb_12/__44.html, __102.html, Abruf 3.12.2026.
     // Nur bei Erwerbsminderung bei den Eltern, im Wohnheim oder mit Werkstatt (junge Erwachsene); nicht bei der Hilfe zum Lebensunterhalt (HLU_WEG).
     const jungEM = !h.alter && !h.alterGrenz && (h.wfbm || eigen);
+    const essenJahr = Math.floor(h.heute || 2026);
     const extra = (h.alterGrenz ? [['gsa.grenz']] : []).concat(h.wfbmEssen ? [['gsa.essen']] : [],
-      h.wfbmEssen && !((h.heute || 2026) >= 2027) ? [['gsa.essenTag', { betrag: eur2(R.essenTag2026) }]] : [], kduOffen ? [[h.wohnform === 'heim' ? 'gsa.heim' : 'gsa.eltern']] : [],
+      h.wfbmEssen && R.essenTag[essenJahr] ? [['gsa.essenTag', { betrag: eur2(R.essenTag[essenJahr]), jahr: essenJahr }]] : [], kduOffen ? [[h.wohnform === 'heim' ? 'gsa.heim' : 'gsa.eltern']] : [],
       jungEM ? [['gsa.antrag'], ['gsa.erben']] : [],
       hatRente && !h.grundrente33 ? [['gsa.grundrente', { max: { eur: R.grundrente.max * R.regelbedarf.alleinstehend } }]] : [], teilFest ? [['mehr.teilhabe', { betrag: eur(teilFest) }]] : [], teilOffen ? [['ggeld.mehrBeh']] : [], maG.tx,
       !eigen && h.miete > 0 ? [['kdu.angemessen']] : []);

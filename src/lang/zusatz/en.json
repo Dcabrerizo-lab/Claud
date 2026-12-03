@@ -212,7 +212,7 @@
   "bp.abgeben.amt": "Next steps: print, sign and hand it in before the deadline ends – in person with a receipt stamp on your copy, or by post, ideally as registered mail with proof of delivery (Einwurf-Einschreiben). A simple e-mail is usually not enough.",
   "bp.abgeben.vermieter": "Next steps: sign it and send it to the landlord so that you can prove it arrived (registered mail with proof of delivery or handing it over against a receipt). Keep a copy.",
   "bp.abgeben.beratung": "Next steps: take the list and the decision to the advice centre. They can check there what the differences mean. Watch the deadline for the objection.",
-  "t.gsa.essenTag": "The extra allowance for lunch is {betrag} per working day (value for 2026).",
+  "t.gsa.essenTag": "The extra allowance for lunch is {betrag} per working day (value for {jahr}).",
   "t.gsa.antrag": "The application counts from the first day of the month in which it is made, if the conditions are met in that month. With reduced earning capacity or work in a workshop, it is therefore best to apply in the month of the 18th birthday. It is usually granted for 12 months.",
   "t.gsa.erben": "Good to know: heirs do not have to pay back Grundsicherung later.",
   "t.hzp.wohngeld": "Anyone who lives permanently in a home can get Wohngeld as a rent subsidy (Mietzuschuss) if no Grundsicherung and no Hilfe zum Lebensunterhalt is paid. The Wohngeldstelle checks this."

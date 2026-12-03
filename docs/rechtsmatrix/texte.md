@@ -11,7 +11,7 @@ Sprachen: de, en, ar, fa, fa-AF, fr, pl, ps, ro, ru, so, tr, uk und Einfache Spr
 | Gemischte Bedarfsgemeinschaft: Sozialamt nur ab Regelaltersgrenze oder bei **dauerhafter** voller Erwerbsminderung; nicht dauerhaft → auch Jobcenter möglich | `t.ggeld.gemischt` | § 41 Abs. 3 SGB XII; § 7 Abs. 3, § 19 Abs. 1 Satz 2 SGB II | gesetze-im-internet.de/sgb_12/__41.html, /sgb_2/__19.html | „dauerhaft“ + Satz zur nicht dauerhaften EM (in main schon richtig) |
 | Unterhaltsrückgriff auf Eltern erst, wenn **ein Elternteil mehr als 100.000 €** im Jahr hat (Grenze je Elternteil); darüber kann das Sozialamt Unterhalt verlangen, die Grundsicherung kann es trotzdem geben; bei Eingliederungshilfe oder Pflegegrad nur ein kleiner fester Betrag (kein Euro-Betrag im Text) | `t.gsa.eltern` | § 94 Abs. 1a, 2 SGB XII („jeweils mehr als 100 000 Euro“; „bis zu 20 Euro monatlich“) | gesetze-im-internet.de/sgb_12/__94.html, Abruf 03.12.2026 | Betrag als `{eur:100000}`, sonst keine Ziffern |
 | Besondere Wohnform: Geld bekommt die Person und zahlt das Wohnheim; Direktzahlung nur auf Wunsch oder wo gesetzlich vorgesehen | `t.gsa.heim` | § 43a Abs. 2, 3 SGB XII | gesetze-im-internet.de/sgb_12/__43a.html, Abruf 03.12.2026 | sinngleich in allen Sprachen |
-| Mittagessen Werkstatt: {betrag} je Arbeitstag (2026: 137 € / 30 = 4,57 €), nur bis 31.12.2026 | `t.gsa.essenTag` | § 42b Abs. 2 Satz 3 SGB XII i. V. m. § 2 Abs. 1 SvEV | gesetze-im-internet.de/sgb_12/__42b.html, /svev/__2.html, Abruf 03.12.2026 | `{betrag}`, Zahl 2026 (T68) |
+| Mittagessen Werkstatt: {betrag} je Arbeitstag (2026: 137 € / 30 = 4,57 €; 2027: 141 € / 30 = 4,70 €), ab 2028 erst nach Verkündung | `t.gsa.essenTag` | § 42b Abs. 2 Satz 3 SGB XII i. V. m. § 2 Abs. 1 Satz 2 Nr. 2 SvEV; 2027: BGBl. 2026 I Nr. 324 | gesetze-im-internet.de/sgb_12/__42b.html, /svev/__2.html; recht.bund.de/bgbl/1/2026/324/VO.html, Abruf 03.12.2026 | `{betrag}`, `{jahr}` (T68) |
 | Antrag wirkt auf den Monatsersten zurück; im Monat des 18. Geburtstags stellen; Bewilligung meist 12 Monate | `t.gsa.antrag` | § 44 Abs. 2, 3 SGB XII | gesetze-im-internet.de/sgb_12/__44.html, Abruf 03.12.2026 | Zahlen 18, 12 (T69) |
 | Erben müssen die Grundsicherung nicht zurückzahlen (nicht bei der Hilfe zum Lebensunterhalt angezeigt) | `t.gsa.erben` | § 102 Abs. 5 SGB XII | gesetze-im-internet.de/sgb_12/__102.html, Abruf 03.12.2026 | sinngleich |
 | Dauerhaft im Heim: Mietzuschuss möglich, nicht neben Grundsicherung oder Hilfe zum Lebensunterhalt | `t.hzp.wohngeld` | § 3 Abs. 1 Satz 2 Nr. 3, § 7 Abs. 1 Satz 1 Nr. 5, 6 WoGG | gesetze-im-internet.de/wogg/__3.html, __7.html; stmb.bayern.de (Wohngeld), Abruf 03.12.2026 | „kann“ (möglich) |
@@ -49,3 +49,11 @@ Weitere Zahlen-Regeln (Krankengeld, ALG, UVG, Fristen, P-Konto, Strom, Pflege �
 
 - Regelbedarf 2027: `{max}` wandert automatisch mit `R.regelbedarf.alleinstehend`.
 - § 94 Abs. 1a SGB XII (100.000 €), § 6a BKGG, § 29 BAföG: Beträge in `test/test-feste-zahlen.js` (GESETZ) bzw. `R` prüfen.
+
+## Prüfvermerk (03.12.2026) – PR #268
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| `t.gsa.essenTag`: Wert 2027 ist verkündet (Mittagessen 141 € -> 4,70 € je Arbeitstag ab 1.1.2027); feste Jahreszahl 2026 im Text | mittel | Jahr als `{jahr}`, Betrag je Jahr aus `R.essenTag`; T68 erwartet `{betrag} {jahr}` | BGBl. 2026 I Nr. 324 vom 29.10.2026 (recht.bund.de/bgbl/1/2026/324/VO.html), Abruf 03.12.2026 |
+| `t.gsa.eltern`: „Anspruch auf Eingliederungshilfe“ ist enger als „in der Eingliederungshilfe leistungsberechtigt“ | niedrig | keine, offen | § 94 Abs. 2 SGB XII, Abruf 03.12.2026 |
+| Übrige Zeilen dieses PR (T59, T67, T69, `t.gsa.heim`, `t.gsa.erben`, `t.hzp.wohngeld`) bestätigt | – | – | gesetze-im-internet.de, stmb.bayern.de, Abruf 03.12.2026 |

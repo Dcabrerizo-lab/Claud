@@ -1114,15 +1114,13 @@
  {
   "id": "T68",
   "schluessel": "t.gsa.essenTag",
-  "beschreibung": "Mittagessen Werkstatt je Arbeitstag {betrag} = 137 €/30 (Sachbezugswert Mittagessen 2026), nur bis 31.12.2026 angezeigt",
+  "beschreibung": "Mittagessen Werkstatt je Arbeitstag {betrag} = Sachbezugswert Mittagessen / 30 (2026: 137 € -> 4,57 €; 2027: 141 € -> 4,70 €), Jahr als {jahr}; ohne verkündeten Wert (ab 2028) nicht angezeigt (Prüfung 03.12.2026)",
   "sprachen": "alle",
   "erwartet": {
-   "zahlen": [
-    "2026"
-   ],
-   "platzhalter": "{betrag}"
+   "zahlen": [],
+   "platzhalter": "{betrag} {jahr}"
   },
-  "quelle": "§ 42b Abs. 2 Satz 3 SGB XII i. V. m. § 2 Abs. 1 SvEV, https://www.gesetze-im-internet.de/sgb_12/__42b.html, https://www.gesetze-im-internet.de/svev/__2.html, abgerufen 03.12.2026"
+  "quelle": "§ 42b Abs. 2 Satz 3 SGB XII i. V. m. § 2 Abs. 1 SvEV, https://www.gesetze-im-internet.de/sgb_12/__42b.html, https://www.gesetze-im-internet.de/svev/__2.html, abgerufen 03.12.2026; 2027: Siebzehnte Verordnung zur Änderung der SvEV, BGBl. 2026 I Nr. 324 vom 29.10.2026, https://www.recht.bund.de/bgbl/1/2026/324/VO.html, abgerufen 03.12.2026"
  },
  {
   "id": "T69",

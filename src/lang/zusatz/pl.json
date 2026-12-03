@@ -212,7 +212,7 @@
   "bp.abgeben.amt": "Co dalej: wydrukuj, podpisz i złóż przed upływem terminu – osobiście z pieczątką wpływu na twojej kopii albo pocztą, najlepiej listem poleconym z potwierdzeniem doręczenia do skrzynki (Einwurf-Einschreiben). Zwykły e-mail z reguły nie wystarcza.",
   "bp.abgeben.vermieter": "Co dalej: podpisz i wyślij wynajmującemu tak, aby można było udowodnić doręczenie (list polecony Einwurf-Einschreiben albo przekazanie za pokwitowaniem). Zachowaj kopię.",
   "bp.abgeben.beratung": "Co dalej: zabierz listę i decyzję do poradni. Tam można sprawdzić, co oznaczają różnice. Pilnuj terminu na sprzeciw.",
-  "t.gsa.essenTag": "Dodatek na obiad wynosi {betrag} za każdy dzień pracy (wartość na 2026).",
+  "t.gsa.essenTag": "Dodatek na obiad wynosi {betrag} za każdy dzień pracy (wartość na {jahr}).",
   "t.gsa.antrag": "Wniosek działa od pierwszego dnia miesiąca, w którym został złożony, jeśli warunki są spełnione w tym miesiącu. Przy niezdolności do pracy lub pracy w warsztacie (Werkstatt) najlepiej więc złożyć wniosek w miesiącu 18. urodzin. Zwykle przyznaje się ją na 12 miesięcy.",
   "t.gsa.erben": "Dobrze wiedzieć: spadkobiercy nie muszą później zwracać Grundsicherung.",
   "t.hzp.wohngeld": "Kto mieszka na stałe w domu opieki (Heim), może dostać Wohngeld jako dodatek do czynszu (Mietzuschuss), jeśli nie jest wypłacana Grundsicherung ani Hilfe zum Lebensunterhalt. Sprawdza to Wohngeldstelle."

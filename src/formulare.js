@@ -120,7 +120,9 @@ const Formulare = (function () {
         .concat([by && a.indexOf('lohn') >= 0
           ? 'Einkommensnachweise aller Personen im Haushalt; bei Lohn entweder die Verdienstbescheinigung (Formular, füllt der Arbeitgeber aus) und die letzte Lohnabrechnung oder die Lohnabrechnungen der letzten 12 Monate; dazu Rentenbescheid, Bescheide über Arbeitslosengeld, Elterngeld usw.'
           : 'Einkommensnachweise aller Personen im Haushalt (Lohnabrechnungen der letzten 12 Monate, Rentenbescheid, Bescheide über Arbeitslosengeld, Elterngeld usw.)',
-        'Nachweise zum Vermögen aller Personen im Haushalt (z. B. Kontoauszüge, Depotauszug, Bausparverträge, Versicherungen)',
+        by ? 'Nachweise zum Vermögen aller Personen im Haushalt (z. B. Kontoauszüge, Depotauszug, Bausparverträge, Versicherungen)'
+          // andere Länder: kein eigenes Hinweisblatt geprüft -> nur Angaben (§ 21 Nr. 3, § 23 WoGG), Nachweise auf Verlangen der Wohngeldstelle
+          : 'Angaben zum Vermögen aller Personen im Haushalt; Nachweise (z. B. Kontoauszüge, Depotauszug), wenn die Wohngeldstelle sie verlangt',
         by ? 'Für Kinder ab 16 eine Schulbescheinigung; bei Schwerbehinderung den Ausweis oder Feststellungsbescheid, bei Pflegegrad den Bescheid (Freibeträge)'
           : 'Bei Schwerbehinderung den Ausweis oder Feststellungsbescheid, bei Pflegegrad den Bescheid (Freibeträge)'
       ].concat(by ? ['Auf Kontoauszügen darfst du Empfänger und Verwendungszweck schwärzen, wenn sie besondere Daten zeigen (z. B. Gesundheit, Religion, Gewerkschaft); die Beträge nicht'] : [], [
