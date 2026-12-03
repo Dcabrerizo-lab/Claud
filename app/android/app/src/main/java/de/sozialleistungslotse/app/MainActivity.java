@@ -3,8 +3,15 @@ package de.sozialleistungslotse.app;
 import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
 import android.webkit.WebSettings;
+import android.webkit.WebView;
+
+import androidx.webkit.ProxyConfig;
+import androidx.webkit.ProxyController;
+import androidx.webkit.WebViewFeature;
 
 import com.getcapacitor.BridgeActivity;
 
@@ -19,8 +26,50 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PdfAusgabePlugin.class);
         registerPlugin(SoloSchutzPlugin.class); // Bildschirmfoto-Schutz (FLAG_SECURE), gesteuert aus src/app.js
         registerPlugin(SoloSchluesselPlugin.class); // Geräteschlüssel aus dem Android-Keystore für die verschlüsselte Ablage (src/geraet.js)
+        webViewNetzSperren(); // vor super.onCreate (vor dem Anlegen der WebView); greift laut Android-Doku nicht sicher sofort, die App-Seiten brauchen kein Netz
         super.onCreate(savedInstanceState);
+        autofillAbschalten();
         schriftgroesseUebernehmen();
+    }
+
+    /**
+     * Netzsperre für die WebView der App (Issue #256): setImportantForAutofill allein reichte nicht, der Netzmitschnitt
+     * (Lauf 47176659015) fand weiter content-autofill.googleapis.com im App-Prozess. Chromium fragt den Autofill-Server
+     * beim Erkennen von Formularen ab (components/autofill, AutofillCrowdsourcingManager), unabhängig von den Android-
+     * Autofill-Einstellungen; eine App-Einstellung dafür gibt es nicht. Darum leitet SoLo allen Netzverkehr der eigenen
+     * WebView an einen Proxy auf dem Gerät, den es nicht gibt (127.0.0.1, Port 9): ohne „direct“ als Ausweichweg schlägt
+     * jede Verbindung nach außen fehl. Die App-Seiten kommen über https://localhost aus dem Paket (Capacitor fängt sie
+     * vor dem Netz ab), localhost ist zudem ausgenommen. Gilt nur für die WebViews dieser App (androidx.webkit
+     * ProxyController, WebView ab Version 72), nicht systemweit; native Teile (ML Kit) sind davon nicht betroffen.
+     */
+    private static void webViewNetzSperren() {
+        try {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) return;
+            ProxyConfig sperre = new ProxyConfig.Builder()
+                .addProxyRule("http://127.0.0.1:9")
+                .addBypassRule("localhost")
+                .addBypassRule("127.0.0.1")
+                .build();
+            ProxyController.getInstance().setProxyOverride(sperre, Runnable::run, () -> {});
+        } catch (RuntimeException e) {
+            // WebView fehlt oder kann die Sperre nicht: App trotzdem starten (Verhalten wie vorher)
+        }
+    }
+
+    /**
+     * „SoLo sendet nichts“: Der Netzmitschnitt (Issue #256, tools/netz-mitschnitt.sh) fand im App-Prozess eine Abfrage an
+     * content-autofill.googleapis.com (Autofill der WebView, ca. 8–10 s nach dem Start). SoLo braucht kein Autofill:
+     * WebView und alle Nachfahren sowie die Fensterwurzel werden vom Android-Autofill ausgenommen (API 26+,
+     * View#setImportantForAutofill). setSaveFormData(false) schaltet zusätzlich das alte WebView-Formularspeichern ab
+     * (bis API 25 wirksam, danach ohne Wirkung). Wirkt nur in SoLo, nicht systemweit.
+     */
+    @SuppressWarnings("deprecation")
+    private void autofillAbschalten() {
+        WebView wv = getBridge() == null ? null : getBridge().getWebView();
+        if (wv != null) wv.getSettings().setSaveFormData(false);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        if (wv != null) wv.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        getWindow().getDecorView().setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
     }
 
     @Override

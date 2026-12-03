@@ -236,6 +236,20 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 **gesetze-im-internet.de** antwortet Servern von GitHub oft nicht (Zeitüberschreitung in den ersten Läufen am 03.12.2026; im Probelauf 4 am selben Abend dagegen alle 203 Links beantwortet). Zeitlimits und Verbindungsabbrüche zählen dort deshalb als „von GitHub nicht prüfbar“ unter „nicht prüfbar“, nicht als tot (Ausnahme mit `nur_netzfehler`: antwortet die Seite, zählen 404 usw. normal). Bleibt die Seite länger unerreichbar, von Hand prüfen: `node tools/link-pruefung.js --nur-gii --md /tmp/gii.md` (ohne `--issue`; in einer Claude-Sitzung mit `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt`). Allgemein: `--nur-domain <host>`.
 
 **Lokal:** `node tools/link-pruefung.js --sammeln` listet alle Links ohne Netz. Probelauf auf einem Arbeitszweig: `tools/link-pruefung-auftrag.txt` ändern und pushen (mit Zeile `issue: ja` auch Issue-Meldung).
+## Netzmitschnitt
+
+Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (sonntags 02:37 UTC, vor Releases, von Hand; nur dieser Teil: Run workflow → „nur_netz“). Skripte: `tools/netz-mitschnitt.sh` (Aufzeichnung), `tools/netz-bedienung.js` (fester Bedienablauf), `tools/netz-auswertung.js` (Entscheidung, `--selbsttest`). Label: `pruefung-netz`. Ausführlich: `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.
+
+| Was | Wie |
+|---|---|
+| Warum in schwer.yml und kein eigener Workflow | APK-Bau und Emulator-Start sind dort schon da; der Mitschnitt kostet ca. 5 Minuten mehr statt eines eigenen Laufs mit Bau und Start (ca. 15 Minuten) |
+| Bedienablauf | Start, Leistungs-Check mit Postleitzahl, Brief prüfen (Text und Scan-PDF), Texterkennung ML Kit (muss Text erkennen), Pflege-Einschätzung, Fristen, Einstellungen; danach 45 s Ruhe, Hintergrund-Aufgaben sofort ausführen, zweiter Kaltstart |
+| Befund | ein Zähler der App-UID über 0 (iptables, Android-Datenzählung) oder ein Socket der App nach außen → Job rot, Issue `pruefung-netz` (offenes Issue wird ergänzt, nie doppelt). Ohne Befund wird ein offenes Issue geschlossen |
+| Unvollständig (Job rot, kein Issue) | ein Beleg fehlt: Kontrollregel zählt nicht, Mitschnitt leer, WLAN an, ML Kit nicht ausgelöst |
+| Kein Befund | Verkehr anderer UIDs (System, Google Play-Dienste); steht nur in der Ziel-Tabelle des Berichts |
+| Befund lesen | Summary des Laufs, Abschnitt „Verbindungen der App“: Ziel, TLS-Name (SNI), Bytes. Rohdaten im Artefakt `netz-mitschnitt` (pcap für Wireshark) |
+
+**Erste Läufe (03.12.2026, Läufe 47159635851 und 47173461669): Befund**, Issue #256. Die App (WebView im App-Prozess) hat Abfragen an `content-autofill.googleapis.com` geschickt (Autofill-Vorhersagen von Chromium zu Formularfeldern), ca. 8–10 s nach dem Start; Autofill-Dienst im Emulator: „Autofill mit Google“. ML Kit/Datatransport hat nichts gesendet (6 Ereignisse verworfen). Abhilfe (PR #258): Netzsperre für die WebView der App (androidx.webkit `ProxyController`); die Autofill-Ausnahme allein reichte nicht (Lauf 47176659015). Danach **kein Befund** (Lauf 47182100355, Testlauf auf dem Branch). Siehe `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.
 
 ## Gesetzes-Wächter
 

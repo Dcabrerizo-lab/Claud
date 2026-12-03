@@ -90,6 +90,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // ProxyController: Netzsperre für die WebView der App (MainActivity.webViewNetzSperren, Issue #256)
+    implementation "androidx.webkit:webkit:$androidxWebkitVersion"
     // Texterkennung auf dem Gerät (Modell in der App enthalten, kein Download): TextRecognitionPlugin
     implementation 'com.google.mlkit:text-recognition:16.0.1'
     testImplementation "junit:junit:$junitVersion"
