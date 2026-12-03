@@ -5,6 +5,10 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.util.Log;
 import android.view.View;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -16,6 +20,15 @@ import androidx.webkit.WebViewFeature;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    /** Höchstens so lange wird die erste Seite zurückgehalten, falls die Bestätigung der Netzsperre ausbleibt. */
+    private static final long SPERRE_WARTEN_MS = 1000;
+    /** Netzsperre bestätigt (gilt für den ganzen App-Prozess, auch nach Neuanlage der Activity). */
+    private static volatile boolean netzSperreAktiv = false;
+    private final Handler haupt = new Handler(Looper.getMainLooper());
+    private final Runnable ersteSeiteLaden = this::ersteSeiteLaden;
+    private boolean ersteSeiteWartet = false;
+    private long sperreGesetztUm = 0;
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         // Activity wird wiederhergestellt (Android hatte sie beendet): der Intent ist der alte, die Datei wurde schon angeboten
@@ -26,8 +39,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PdfAusgabePlugin.class);
         registerPlugin(SoloSchutzPlugin.class); // Bildschirmfoto-Schutz (FLAG_SECURE), gesteuert aus src/app.js
         registerPlugin(SoloSchluesselPlugin.class); // Geräteschlüssel aus dem Android-Keystore für die verschlüsselte Ablage (src/geraet.js)
-        webViewNetzSperren(); // vor super.onCreate (vor dem Anlegen der WebView); greift laut Android-Doku nicht sicher sofort, die App-Seiten brauchen kein Netz
+        boolean aufSperreWarten = webViewNetzSperren(); // vor super.onCreate (vor dem Anlegen der WebView)
         super.onCreate(savedInstanceState);
+        if (aufSperreWarten) ersteSeiteZurueckhalten(); // erste Seite erst laden, wenn die Sperre bestätigt ist
         autofillAbschalten();
         schriftgroesseUebernehmen();
     }
@@ -40,20 +54,62 @@ public class MainActivity extends BridgeActivity {
      * WebView an einen Proxy auf dem Gerät, den es nicht gibt (127.0.0.1, Port 9): ohne „direct“ als Ausweichweg schlägt
      * jede Verbindung nach außen fehl. Die App-Seiten kommen über https://localhost aus dem Paket (Capacitor fängt sie
      * vor dem Netz ab), localhost ist zudem ausgenommen. Gilt nur für die WebViews dieser App (androidx.webkit
-     * ProxyController, WebView ab Version 72), nicht systemweit; native Teile (ML Kit) sind davon nicht betroffen.
+     * ProxyController, möglich: WebView ab Version 72), nicht systemweit; native Teile (ML Kit) sind davon nicht betroffen.
+     * Rückgabe true: Sperre gesetzt, aber noch nicht bestätigt; dann wartet die erste Seite (ersteSeiteZurueckhalten).
      */
-    private static void webViewNetzSperren() {
+    private boolean webViewNetzSperren() {
+        if (netzSperreAktiv) return false; // schon bestätigt (z. B. Activity nach Drehen neu angelegt)
         try {
-            if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) return;
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) return false;
             ProxyConfig sperre = new ProxyConfig.Builder()
                 .addProxyRule("http://127.0.0.1:9")
                 .addBypassRule("localhost")
                 .addBypassRule("127.0.0.1")
                 .build();
-            ProxyController.getInstance().setProxyOverride(sperre, Runnable::run, () -> {});
+            sperreGesetztUm = SystemClock.elapsedRealtime();
+            ProxyController.getInstance().setProxyOverride(sperre, Runnable::run, this::netzSperreBestaetigt);
+            return true;
         } catch (RuntimeException e) {
             // WebView fehlt oder kann die Sperre nicht: App trotzdem starten (Verhalten wie vorher)
+            return false;
         }
+    }
+
+    /**
+     * Abwarten der Netzsperre. Android-Doku zu ProxyController.setProxyOverride (developer.android.com/reference/androidx/
+     * webkit/ProxyController, abgerufen 03.12.2026): „Network connections are not guaranteed to immediately use the new
+     * proxy setting; wait for the listener before loading a page. This listener will be called in the provided executor.“
+     * Ein Warten mit CountDownLatch vor super.onCreate hilft hier NICHT: Chromium übernimmt die neue Einstellung erst in
+     * einer Aufgabe auf dem Haupt-Thread und meldet sie auch dort (android_webview/browser/aw_proxy_controller.cc:
+     * ProxyOverrideChanged mit DCHECK_CURRENTLY_ON(BrowserThread::UI); net/proxy_resolution/proxy_config_service_android.cc:
+     * SetProxyOverride legt SetNewConfigInMainSequence per PostTaskAndReply auf den Haupt-Thread; Chromium-Quelltext main,
+     * abgerufen 03.12.2026). Ein blockierter Haupt-Thread würde also immer bis zum Zeitlimit warten, ohne dass die Sperre
+     * greift. Darum: Capacitor legt WebView und Bridge wie bisher in super.onCreate an (Plugins müssen vor onStart
+     * registriert sein), das gleich gestartete Laden der ersten Seite wird angehalten und erst nach der Bestätigung neu
+     * gestartet. Die Bestätigung kommt, sobald der Haupt-Thread frei ist (üblich: Bruchteile einer Sekunde). Bleibt sie
+     * aus, lädt die Seite nach SPERRE_WARTEN_MS trotzdem (App startet wie vorher, dann ohne bestätigte Sperre).
+     */
+    private void ersteSeiteZurueckhalten() {
+        if (netzSperreAktiv || getBridge() == null || getBridge().getWebView() == null) return;
+        getBridge().getWebView().stopLoading();
+        ersteSeiteWartet = true;
+        haupt.postDelayed(ersteSeiteLaden, SPERRE_WARTEN_MS);
+    }
+
+    /** Listener von setProxyOverride (läuft laut Chromium auf dem Haupt-Thread). */
+    private void netzSperreBestaetigt() {
+        netzSperreAktiv = true;
+        Log.i("SoLoNetz", "Netzsperre bestaetigt nach " + (SystemClock.elapsedRealtime() - sperreGesetztUm) + " ms");
+        ersteSeiteLaden();
+    }
+
+    private void ersteSeiteLaden() {
+        if (!ersteSeiteWartet) return;
+        ersteSeiteWartet = false;
+        haupt.removeCallbacks(ersteSeiteLaden);
+        if (!netzSperreAktiv) Log.w("SoLoNetz", "Netzsperre nicht bestaetigt, Seite laedt trotzdem");
+        if (isDestroyed() || getBridge() == null) return;
+        getBridge().reload();
     }
 
     /**
