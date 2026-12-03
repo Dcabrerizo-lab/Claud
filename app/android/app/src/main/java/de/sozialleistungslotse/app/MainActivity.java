@@ -9,6 +9,10 @@ import android.view.View;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
+import androidx.webkit.ProxyConfig;
+import androidx.webkit.ProxyController;
+import androidx.webkit.WebViewFeature;
+
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -22,6 +26,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PdfAusgabePlugin.class);
         registerPlugin(SoloSchutzPlugin.class); // Bildschirmfoto-Schutz (FLAG_SECURE), gesteuert aus src/app.js
         registerPlugin(SoloSchluesselPlugin.class); // Geräteschlüssel aus dem Android-Keystore für die verschlüsselte Ablage (src/geraet.js)
+        webViewNetzSperren(); // vor super.onCreate: gilt dann schon für die erste Seite
         super.onCreate(savedInstanceState);
         autofillAbschalten();
         schriftgroesseUebernehmen();
@@ -34,6 +39,30 @@ public class MainActivity extends BridgeActivity {
      * View#setImportantForAutofill). setSaveFormData(false) schaltet zusätzlich das alte WebView-Formularspeichern ab
      * (bis API 25 wirksam, danach ohne Wirkung). Wirkt nur in SoLo, nicht systemweit.
      */
+    /**
+     * Netzsperre für die WebView der App (Issue #256): setImportantForAutofill allein reichte nicht, der Netzmitschnitt
+     * (Lauf 47176659015) fand weiter content-autofill.googleapis.com im App-Prozess. Chromium fragt den Autofill-Server
+     * beim Erkennen von Formularen ab (components/autofill, AutofillCrowdsourcingManager), unabhängig von den Android-
+     * Autofill-Einstellungen; eine App-Einstellung dafür gibt es nicht. Darum leitet SoLo allen Netzverkehr der eigenen
+     * WebView an einen Proxy auf dem Gerät, den es nicht gibt (127.0.0.1, Port 9): ohne „direct“ als Ausweichweg schlägt
+     * jede Verbindung nach außen fehl. Die App-Seiten kommen über https://localhost aus dem Paket (Capacitor fängt sie
+     * vor dem Netz ab), localhost ist zudem ausgenommen. Gilt nur für die WebViews dieser App (androidx.webkit
+     * ProxyController, WebView ab Version 72), nicht systemweit; native Teile (ML Kit) sind davon nicht betroffen.
+     */
+    private static void webViewNetzSperren() {
+        try {
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.PROXY_OVERRIDE)) return;
+            ProxyConfig sperre = new ProxyConfig.Builder()
+                .addProxyRule("http://127.0.0.1:9")
+                .addBypassRule("localhost")
+                .addBypassRule("127.0.0.1")
+                .build();
+            ProxyController.getInstance().setProxyOverride(sperre, Runnable::run, () -> {});
+        } catch (RuntimeException e) {
+            // WebView fehlt oder kann die Sperre nicht: App trotzdem starten (Verhalten wie vorher)
+        }
+    }
+
     @SuppressWarnings("deprecation")
     private void autofillAbschalten() {
         WebView wv = getBridge() == null ? null : getBridge().getWebView();
