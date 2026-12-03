@@ -46,8 +46,9 @@ for (const l of SPRACHEN) {
     ck(l + ': höfliche Anrede (شما), kein تو', du.length === 0, du.slice(0, 5));
   }
   if (l === 'ps') {
-    const du = keys.filter((k) => /(^|[\s«(])(ته|ستا)([\s.،!?»)]|$)/.test(L[k] || ''));
-    ck('ps: höfliche Anrede (تاسو/ستاسو), kein ته/ستا', du.length === 0, du.slice(0, 5));
+    // „ته“ ist im Paschtu auch die Nachstellung „zu/nach“ (nicht prüfbar); geprüft wird das vertrauliche Possessiv „ستا“
+    const du = keys.filter((k) => /(^|[\s«(])ستا([\s.،!?»)]|$)/.test(L[k] || ''));
+    ck('ps: höfliche Anrede (تاسو/ستاسو), kein ستا', du.length === 0, du.slice(0, 5));
   }
 }
 console.log(fails ? fails + ' von ' + n + ' Prüfungen fehlgeschlagen' : 'Ausfüllhilfe-Sprachen: alle ' + n + ' Prüfungen bestanden');
