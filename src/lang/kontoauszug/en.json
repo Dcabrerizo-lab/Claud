@@ -42,7 +42,7 @@
  "kto.ui.nettoBetrag": "Amount that arrives in the account. Goes into the field “Amount per month”.",
  "kto.ui.haken": "Will be ticked under “What I already receive”. The check does not need the amount.",
  "kto.ui.uvg": "Child maintenance advance (Unterhaltsvorschuss) is paid if the other parent pays no or too little maintenance or has died. So SoLo ticks: “The other parent pays no child support or too little, or has died”. SoLo does not enter the amount as maintenance. You no longer receive the Unterhaltsvorschuss? Then do not tick here.",
- "kto.ui.heizung": "In the check, rent includes utilities and heating. If you also add the rent, SoLo adds both together. Afterwards, please check in the check that heating is included exactly once in “Rent per month”.",
+ "kto.ui.heizung": "In the check, rent includes utilities and heating. If you also add the rent, SoLo adds both together. Afterwards, please make sure in the check that heating is included exactly once in “Rent per month”.",
  "kto.ui.strom": "The benefits check does not ask about electricity. That is why SoLo cannot add it.",
  "kto.ui.unklar": "SoLo is not sure what this is. Choose the type if you know it.",
  "kto.ui.vUnterhalt": "Probably maintenance. For the children or for yourself?",

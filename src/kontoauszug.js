@@ -141,7 +141,8 @@ var Kontoauszug = (function () {
         if (/^\d{1,2}\.\d{1,2}\.(\d{2}|\d{4})?[,;]?$/.test(w) || /^\d{4}-\d{2}-\d{2}$/.test(w)) return w; // Datum
         return (w.match(/\d/g) || []).length >= 5 ? MASKE : w;
       })
-      .replace(/(\d[\d ]{6,}\d)/g, MASKE); // Ziffern in Blöcken mit Leerzeichen (z. B. Kontonummer „1234 5678 90“)
+      .replace(/(\d[\d ]{6,}\d)/g, MASKE) // Ziffern in Blöcken mit Leerzeichen (z. B. Kontonummer „1234 5678 90“)
+      .replace(/(^|[^A-Za-z0-9])[A-Za-z]{2}\d{2}\s*•••/g, '$1' + MASKE); // Rest einer IBAN vor der Maske (klein geschrieben oder umbrochen: „de89 •••“)
   }
 
   // Betrag in einer Zeile: deutsches Format mit Komma und zwei Nachkommastellen; Vorzeichen davor, Minus dahinter oder S/H (Soll/Haben)

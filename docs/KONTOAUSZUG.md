@@ -64,7 +64,7 @@ Stand: 03.12.2026. Vorgemerkt von David am 20.11.2026 („Werte aus Dokumenten �
 
 ## Offen
 
-- Texte nur Deutsch und Einfache Sprache (in anderen App-Sprachen deutscher Text mit Hinweis „nur auf Deutsch“). Übersetzung in 12 Sprachen offen.
+- Übersetzung in 12 Sprachen liegt vor (`src/lang/kontoauszug/`, 03.12.2026), aber nicht muttersprachlich geprüft. Vor Freischaltung vor allem Somali, Paschtu und Dari gegenlesen lassen.
 - Datenschutzerklärung: Punkt „Werte vom Kontoauszug übernehmen“ eingetragen (03.12.2026, alle sechs Fassungen); Stand-Datum bei Freischaltung anpassen.
 - `docs/UMFANG-START.md`: Zeile „Kontoauszug“ nach dem Zusammenführen ergänzen (dort ändert gerade ein anderer Zweig dieselbe Tabelle).
 - CSV mit Punkt als Dezimalzeichen (z. B. englischer N26-Export) wird nicht erkannt.
@@ -98,3 +98,23 @@ Offen (nicht in dieser Prüfung geändert):
 - App-Foto: ob die Kamera-Funktion des Brief-Scans (`fotoText`) das Bild in der Galerie ablegt, wurde hier nicht geprüft (Gerätetest).
 - Rente der DRV für ein Kind (Waisenrente) steht auf dem Auszug oft nur als „Rente“: wird als Rente der erwachsenen Person vorgeschlagen. Nur durch die Person erkennbar.
 - Einfache Sprache nutzt gemischt „Prüf/Prüfe“, „Mach“ (wie der Rest der App); nicht vereinheitlicht.
+
+## Prüfvermerk Übersetzungen (03.12.2026)
+
+Unabhängige Prüfung der 12 Dateien `src/lang/kontoauszug/<Sprache>.json` gegen den deutschen Text (Sinngleichheit, Namen, Zahlen, Anrede) und Datenschutz in `src/kontoauszug.js`. Nicht muttersprachlich. Amtliche Quellen abgerufen am 03.12.2026.
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| ro: „Grundsicherung“ als „Asigurare de bază“ (= Versicherung). Grundsicherung ist keine Versicherungsleistung | mittel | „Ajutor de bază“ (wie in `src/lang/ro.json`), „asistență socială“ für Sozialhilfe | §§ 19, 41 SGB XII; § 19 SGB II (gesetze-im-internet.de) |
+| IBAN: bei klein geschriebener oder umbrochener IBAN blieben Land und Prüfziffer stehen („de89 •••“). Kontonummer war immer verdeckt | niedrig | `maskieren()` verdeckt auch den Rest; Test ergänzt | Zusage im Text `kto.ui.tipp` |
+| ps, so: „wahrscheinlich“ als „vielleicht“ übersetzt (`sonder`, `vUnterhalt`) | niedrig | „احتمالاً“ / „Waxay u badan tahay“ | deutscher Text |
+| ru, uk: `nichtJeden` in Gegenwart („wird nicht jeden Monat gezahlt“) statt Befund aus dem Auszug | niedrig | Vergangenheit | deutscher Text |
+| tr, ru, uk: Fernwärme als „Zentralheizung“, Heizöl als „Brennstoff“ / „Masut“ | niedrig | bölgesel ısıtma, kalorifer yakıtı; централизованное отопление, жидкое топливо; рідке паливо | deutscher Text |
+| ar: Kaution nur „التأمين“ (auch „Versicherung“) | niedrig | „مبلغ التأمين (Kaution)“ | deutscher Text |
+| fa-AF: „گرمی“, im Feldnamen der App aber „گرمایش“ | niedrig | angeglichen | `src/lang/fa-AF.json` `miete.label` |
+| en: „check in the check“ | niedrig | „make sure in the check“ | – |
+| Unterhaltsvorschuss-Text in allen 12 Sprachen sinngleich (keinen / zu wenig / gestorben; kein Haken, wenn nicht mehr bezogen); Feldname wie in der App | – | keine | § 1 Abs. 1 Nr. 3 UVG, gesetze-im-internet.de/uhvorschg/__1.html |
+| „Grundsicherungsgeld“ und deutsche Stellennamen (Jobcenter, Sozialamt, Familienkasse, Agentur für Arbeit) stehen überall deutsch dabei; Zahlen und Platzhalter gleich; fa, fa-AF, ps durchgehend höflich (شما / تاسو) | – | keine | BMAS, bmas.de/DE/Service/Presse/Pressemitteilungen/2026/umgestaltung-der-grundsicherung-tritt-in-kraft.html; Test |
+| Datenschutz: kein Speichern, kein Netzaufruf, kein innerHTML im Modul; Text und Datei werden nach dem Lesen verworfen; Anzeige nur maskiert | – | keine | `src/kontoauszug.js` |
+
+Offen: fr „Revenu de base“ und ro „Venit minim de bază“ für Grundsicherungsgeld weichen vom Namen in der App ab (`n.ggeld`); der deutsche Name steht dabei. „Gefunden in“ zeigt weiter Namen aus dem Buchungstext (nur auf dem Gerät). Muttersprachliche Prüfung steht aus.

@@ -272,6 +272,7 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   check('Maskieren: BIC', !/COBADEFF/.test(m), m);
   check('Maskieren: Kontonummer, Mandat, Gläubiger-ID', !/1234567890|0099887766|9999999999/.test(m), m);
   check('Maskieren: Datum und Betrag bleiben', /02\.01\.2026/.test(m) && /1\.850,00/.test(m), m);
+  check('Maskieren: kein IBAN-Rest (Land und Prüfziffer) bei klein geschriebener oder umbrochener IBAN', !/de89/i.test(K.maskieren('miete de89 3704 0044 0532 0130 00')) && !/DE89/.test(K.maskieren('Lohn Firma GmbH DE89 \n3704 0044 0532 0130 00')) && /Lohn Firma GmbH/.test(K.maskieren('Lohn Firma GmbH DE89 3704 0044 0532 0130 00')), K.maskieren('miete de89 3704 0044 0532 0130 00'));
   check('Maskieren: österreichische IBAN', !/1904/.test(K.maskieren('AT61 1904 3002 3457 3201')), K.maskieren('AT61 1904 3002 3457 3201'));
 }
 
