@@ -36,7 +36,8 @@ check('gebDatum: Unklares und Ungültiges bleibt wie eingegeben', Fmt.gebDatum('
 check('Neue Texte in allen 13 Sprachen', LANGS.every((l) => NEU.every((k) => typeof I18N[l][k] === 'string' && I18N[l][k].length > 1)), LANGS.map((l) => NEU.filter((k) => !I18N[l][k]).map((k) => l + ':' + k)).flat().join());
 check('Platzhalter in allen Sprachen wie im Deutschen', LANGS.every((l) => NEU.every((k) => (I18N.de[k].match(/\{\w+\}/g) || []).join() === (I18N[l][k].match(/\{\w+\}/g) || []).join())));
 // ppx.*: Übersetzungen der Prüfpaket-Texte (src/lang/erweiterungen); deren deutscher Wortlaut steht in erweiterungen/vorschau.* und geht nicht durch ohnePara
-check('Kein Paragraf in einem Sprachtext außerhalb von Klammern (sonst bliebe er in der Laienansicht stehen)', LANGS.every((l) => Object.entries(I18N[l]).every(([k, v]) => typeof v !== 'string' || k.startsWith('ppx.') || !/§|Art\. \d/.test(Fmt.ohnePara(v)))));
+// ppm.*: ebenso die Texte der Rechen-Module des Prüfpakets (src/lang/erw-module; deutscher Wortlaut in Pflege.TEXTE …)
+check('Kein Paragraf in einem Sprachtext außerhalb von Klammern (sonst bliebe er in der Laienansicht stehen)', LANGS.every((l) => Object.entries(I18N[l]).every(([k, v]) => typeof v !== 'string' || k.startsWith('ppx.') || k.startsWith('ppm.') || !/§|Art\. \d/.test(Fmt.ohnePara(v)))));
 
 // ---------- Rechtsgrundlagen (Korrektur 11) ----------
 {
