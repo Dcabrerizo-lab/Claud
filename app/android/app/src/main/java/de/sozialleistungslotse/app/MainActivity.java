@@ -82,12 +82,16 @@ public class MainActivity extends BridgeActivity {
      * Ein Warten mit CountDownLatch vor super.onCreate hilft hier NICHT: Chromium übernimmt die neue Einstellung erst in
      * einer Aufgabe auf dem Haupt-Thread und meldet sie auch dort (android_webview/browser/aw_proxy_controller.cc:
      * ProxyOverrideChanged mit DCHECK_CURRENTLY_ON(BrowserThread::UI); net/proxy_resolution/proxy_config_service_android.cc:
-     * SetProxyOverride legt SetNewConfigInMainSequence per PostTaskAndReply auf den Haupt-Thread; Chromium-Quelltext main,
-     * abgerufen 03.12.2026). Ein blockierter Haupt-Thread würde also immer bis zum Zeitlimit warten, ohne dass die Sperre
+     * SetProxyOverride legt SetNewConfigInMainSequence per PostTaskAndReply auf die „Main Sequence“; in der WebView ist das
+     * derselbe Thread wie der Aufrufer, android_webview/browser/network_service/aw_proxy_config_monitor.cc übergibt zweimal
+     * SingleThreadTaskRunner::GetCurrentDefault(). Erst danach und nach FlushProxyConfig an den Netzdienst ruft Chromium
+     * executor.execute(listener) auf. Chromium-Quelltext main, abgerufen 03.12. und 04.12.2026; die Android-Doku selbst sagt
+     * nur „in the provided executor“). Ein blockierter Haupt-Thread würde also immer bis zum Zeitlimit warten, ohne dass die Sperre
      * greift. Darum: Capacitor legt WebView und Bridge wie bisher in super.onCreate an (Plugins müssen vor onStart
      * registriert sein), das gleich gestartete Laden der ersten Seite wird angehalten und erst nach der Bestätigung neu
-     * gestartet. Die Bestätigung kommt, sobald der Haupt-Thread frei ist (üblich: Bruchteile einer Sekunde). Bleibt sie
-     * aus, lädt die Seite nach SPERRE_WARTEN_MS trotzdem (App startet wie vorher, dann ohne bestätigte Sperre).
+     * gestartet. Die Bestätigung kommt, sobald der Haupt-Thread frei ist (gemessen nur im Emulator API 35: 548 und 1094 ms
+     * ab dem Setzen der Sperre, Lauf 47212519658; echte Handys nicht gemessen). Bleibt sie aus, lädt die Seite etwa
+     * SPERRE_WARTEN_MS nach dem Anlegen der WebView trotzdem (App startet wie vorher, dann ohne bestätigte Sperre).
      */
     private void ersteSeiteZurueckhalten() {
         if (netzSperreAktiv || getBridge() == null || getBridge().getWebView() == null) return;
@@ -96,8 +100,16 @@ public class MainActivity extends BridgeActivity {
         haupt.postDelayed(ersteSeiteLaden, SPERRE_WARTEN_MS);
     }
 
-    /** Listener von setProxyOverride (läuft laut Chromium auf dem Haupt-Thread). */
+    /**
+     * Listener von setProxyOverride. Läuft laut Chromium-Quelltext auf dem Haupt-Thread; zugesagt ist das in der
+     * Android-Doku nicht. Kommt er doch von einem anderen Thread, wird er auf den Haupt-Thread gelegt: ersteSeiteWartet
+     * und die WebView werden nur dort angefasst.
+     */
     private void netzSperreBestaetigt() {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            haupt.post(this::netzSperreBestaetigt);
+            return;
+        }
         netzSperreAktiv = true;
         Log.i("SoLoNetz", "Netzsperre bestaetigt nach " + (SystemClock.elapsedRealtime() - sperreGesetztUm) + " ms");
         ersteSeiteLaden();
