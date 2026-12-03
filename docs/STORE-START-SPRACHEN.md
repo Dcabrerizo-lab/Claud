@@ -61,13 +61,13 @@ German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, 
 Your data stays with you
 No account, no ads, no tracking. SoLo calculates and stores everything offline on your device, encrypted. Letters are also read on the device.
 
-Legal status 2026. Some state benefits (e.g. allowance for blind people, housing entitlement certificate) are calculated using the rules in Bavaria so far; for other states the app tells you so.
+Legal status 2026. The rules are checked every year at the turn of the year and updated through app updates. Some state benefits (e.g. allowance for blind people, housing entitlement certificate) are calculated using the rules in Bavaria so far; for other states the app tells you so.
 
 Important: SoLo gives guidance, not legal advice. The office in charge always decides on your entitlement.
 
 Sources: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo is not a government app.
 ```
-(3.193 Zeichen)
+(3.283 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -148,13 +148,13 @@ Almanca, İngilizce, Türkçe, Arapça, Rusça, Ukraynaca, Lehçe, Rumence, Fran
 Verilerin sende kalır
 Hesap yok, reklam yok, takip yok. SoLo her şeyi cihazında çevrimdışı ve şifreli olarak hesaplar ve saklar. Mektuplar da cihazda okunur.
 
-Hukuki durum 2026. Bazı eyalet yardımlarını (ör. görme engelliler parası, konut hak belgesi) SoLo şimdilik Bavyera kurallarına göre hesaplar; diğer eyaletler için uygulama bunu belirtir.
+Hukuki durum 2026. Kurallar her yıl yılbaşında kontrol edilir ve uygulama güncellemesiyle yenilenir. Bazı eyalet yardımlarını (ör. görme engelliler parası, konut hak belgesi) SoLo şimdilik Bavyera kurallarına göre hesaplar; diğer eyaletler için uygulama bunu belirtir.
 
 Önemli: SoLo bir yol göstericidir, hukuki danışmanlık değildir. Hakkın hakkında her zaman yetkili kurum karar verir.
 
 Kaynaklar: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo bir devlet kurumunun uygulaması değildir.
 ```
-(3.042 Zeichen)
+(3.124 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -235,13 +235,13 @@ SoLo – المساعدات في ألمانيا
 بياناتك تبقى معك
 لا حساب، لا إعلانات، لا تتبع. يحسب SoLo كل شيء ويحفظه دون إنترنت على جهازك، مشفّرًا. وتُقرأ الرسائل أيضًا على الجهاز.
 
-الوضع القانوني 2026. بعض مساعدات الولايات (مثل إعانة المكفوفين وشهادة استحقاق السكن) يحسبها SoLo حاليًا حسب قواعد بافاريا؛ وللولايات الأخرى يوضح التطبيق ذلك.
+الوضع القانوني 2026. تُراجَع القواعد كل عام عند بداية السنة وتُحدَّث عبر تحديثات التطبيق. بعض مساعدات الولايات (مثل إعانة المكفوفين وشهادة استحقاق السكن) يحسبها SoLo حاليًا حسب قواعد بافاريا؛ وللولايات الأخرى يوضح التطبيق ذلك.
 
 مهم: SoLo توجيه، وليس استشارة قانونية. الجهة المختصة هي التي تقرر دائمًا بشأن استحقاقك.
 
 المصادر: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ليس تطبيقًا لجهة حكومية.
 ```
-(2.708 Zeichen)
+(2.777 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -322,13 +322,13 @@ SoLo пишет неформальные заявления на немецко�
 Твои данные остаются у тебя
 Без аккаунта, без рекламы, без отслеживания. SoLo считает и хранит всё офлайн на твоём устройстве, в зашифрованном виде. Письма тоже читаются на устройстве.
 
-Правовое состояние 2026. Некоторые выплаты земель (например, пособие для слепых, справку на социальное жильё) SoLo пока рассчитывает по правилам Баварии; для других земель приложение это указывает.
+Правовое состояние 2026. Правила проверяются каждый год к началу нового года и обновляются с обновлениями приложения. Некоторые выплаты земель (например, пособие для слепых, справку на социальное жильё) SoLo пока рассчитывает по правилам Баварии; для других земель приложение это указывает.
 
 Важно: SoLo даёт ориентировку, а не юридическую консультацию. О твоём праве всегда решает ответственное ведомство.
 
 Источники: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не приложение государственного органа.
 ```
-(3.191 Zeichen)
+(3.284 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -409,13 +409,13 @@ SoLo пише неформальні заяви німецькою. Так дл�
 Твої дані залишаються в тебе
 Без облікового запису, без реклами, без стеження. SoLo рахує й зберігає все офлайн на твоєму пристрої, у зашифрованому вигляді. Листи теж читаються на пристрої.
 
-Правовий стан 2026. Деякі виплати земель (наприклад, допомогу для незрячих, довідку на соціальне житло) SoLo поки рахує за правилами Баварії; для інших земель застосунок це зазначає.
+Правовий стан 2026. Правила перевіряються щороку на початку нового року й оновлюються з оновленнями застосунку. Деякі виплати земель (наприклад, допомогу для незрячих, довідку на соціальне житло) SoLo поки рахує за правилами Баварії; для інших земель застосунок це зазначає.
 
 Важливо: SoLo дає орієнтацію, а не юридичну консультацію. Про твоє право завжди вирішує відповідальна установа.
 
 Джерела: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не застосунок державного органу.
 ```
-(3.122 Zeichen)
+(3.214 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -496,13 +496,13 @@ Niemiecki, angielski, turecki, arabski, rosyjski, ukraiński, polski, rumuński,
 Twoje dane zostają u ciebie
 Bez konta, bez reklam, bez śledzenia. SoLo liczy i zapisuje wszystko offline na twoim urządzeniu, w postaci zaszyfrowanej. Pisma też są odczytywane na urządzeniu.
 
-Stan prawny 2026. Niektóre świadczenia krajów związkowych (np. zasiłek dla niewidomych, zaświadczenie WBS) SoLo liczy na razie według zasad Bawarii; dla innych krajów aplikacja to zaznacza.
+Stan prawny 2026. Zasady są sprawdzane co roku na przełomie roku i aktualizowane w aktualizacjach aplikacji. Niektóre świadczenia krajów związkowych (np. zasiłek dla niewidomych, zaświadczenie WBS) SoLo liczy na razie według zasad Bawarii; dla innych krajów aplikacja to zaznacza.
 
 Ważne: SoLo daje orientację, nie poradę prawną. O twoim prawie zawsze decyduje właściwy urząd.
 
 Źródła: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nie jest aplikacją urzędu.
 ```
-(3.275 Zeichen)
+(3.366 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -583,13 +583,13 @@ Germană, engleză, turcă, arabă, rusă, ucraineană, poloneză, română, fra
 Datele tale rămân la tine
 Fără cont, fără reclame, fără urmărire. SoLo calculează și salvează totul offline pe dispozitivul tău, criptat. Și scrisorile sunt citite pe dispozitiv.
 
-Situația legală 2026. Unele prestații ale landurilor (de ex. indemnizația pentru nevăzători, certificatul WBS) SoLo le calculează deocamdată după regulile din Bavaria; pentru alte landuri aplicația îți spune asta.
+Situația legală 2026. Regulile sunt verificate în fiecare an la schimbarea anului și actualizate prin actualizări ale aplicației. Unele prestații ale landurilor (de ex. indemnizația pentru nevăzători, certificatul WBS) SoLo le calculează deocamdată după regulile din Bavaria; pentru alte landuri aplicația îți spune asta.
 
 Important: SoLo îți oferă o orientare, nu consultanță juridică. Despre dreptul tău decide întotdeauna autoritatea competentă.
 
 Surse: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nu este o aplicație a unei autorități.
 ```
-(3.404 Zeichen)
+(3.512 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -670,13 +670,13 @@ Allemand, anglais, turc, arabe, russe, ukrainien, polonais, roumain, français, 
 Tes données restent chez toi
 Pas de compte, pas de publicité, pas de pistage. SoLo calcule et enregistre tout hors ligne sur ton appareil, de façon chiffrée. Les courriers sont aussi lus sur l’appareil.
 
-État du droit 2026. Certaines aides des Länder (p. ex. allocation pour aveugles, certificat WBS) sont calculées pour l’instant selon les règles de la Bavière ; pour les autres Länder, l’application le signale.
+État du droit 2026. Les règles sont vérifiées chaque année au changement d’année et mises à jour par des mises à jour de l’application. Certaines aides des Länder (p. ex. allocation pour aveugles, certificat WBS) sont calculées pour l’instant selon les règles de la Bavière ; pour les autres Länder, l’application le signale.
 
 Important : SoLo donne une orientation, pas un conseil juridique. C’est toujours le service compétent qui décide de ton droit.
 
 Sources : gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo n’est pas une application d’une administration.
 ```
-(3.547 Zeichen)
+(3.663 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -759,13 +759,13 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 داده‌های شما نزد خودتان می‌ماند
 بدون حساب، بدون تبلیغ، بدون ردیابی. SoLo همه‌چیز را آفلاین روی دستگاه شما و به‌صورت رمزگذاری‌شده محاسبه و ذخیره می‌کند. نامه‌ها هم روی دستگاه خوانده می‌شوند.
 
-وضعیت حقوقی 2026. برخی کمک‌های ایالتی (مثلاً کمک‌هزینه نابینایان، گواهی WBS) را SoLo فعلاً طبق قواعد بایرن محاسبه می‌کند؛ برای ایالت‌های دیگر برنامه این را ذکر می‌کند.
+وضعیت حقوقی 2026. قواعد هر سال در آغاز سال میلادی بررسی و با به‌روزرسانی برنامه به‌روز می‌شوند. برخی کمک‌های ایالتی (مثلاً کمک‌هزینه نابینایان، گواهی WBS) را SoLo فعلاً طبق قواعد بایرن محاسبه می‌کند؛ برای ایالت‌های دیگر برنامه این را ذکر می‌کند.
 
 مهم: SoLo راهنمایی است، نه مشاوره حقوقی. درباره حق شما همیشه اداره مسئول تصمیم می‌گیرد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(3.038 Zeichen)
+(3.116 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -848,13 +848,13 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 داده‌های شما نزد خودتان می‌ماند
 بدون حساب، بدون تبلیغ، بدون ردیابی. SoLo همه‌چیز را آفلاین روی دستگاه شما و به‌صورت رمزگذاری‌شده محاسبه و ذخیره می‌کند. نامه‌ها هم روی دستگاه خوانده می‌شوند.
 
-وضعیت حقوقی 2026. برخی کمک‌های ایالتی (مثلاً کمک‌هزینه نابینایان، گواهی WBS) را SoLo فعلاً طبق قواعد بایرن محاسبه می‌کند؛ برای ایالت‌های دیگر برنامه این را ذکر می‌کند.
+وضعیت حقوقی 2026. قواعد هر سال در آغاز سال میلادی بررسی و با به‌روزرسانی برنامه به‌روز می‌شوند. برخی کمک‌های ایالتی (مثلاً کمک‌هزینه نابینایان، گواهی WBS) را SoLo فعلاً طبق قواعد بایرن محاسبه می‌کند؛ برای ایالت‌های دیگر برنامه این را ذکر می‌کند.
 
 مهم: SoLo راهنمایی است، نه مشاوره حقوقی. درباره حق شما همیشه اداره مسئول تصمیم می‌گیرد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(3.032 Zeichen)
+(3.110 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -937,13 +937,13 @@ SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. �
 ستاسو معلومات له تاسو سره پاتې کېږي
 نه حساب، نه اعلانونه، نه تعقیب. SoLo هر څه له انټرنېټ پرته ستاسو په وسیله کې په کوډ شوې بڼه حسابوي او ساتي. لیکونه هم په وسیله کې لوستل کېږي.
 
-د 2026 حقوقي حالت. ځینې د ایالتونو مرستې (لکه د ړندو کسانو پیسې، WBS) SoLo اوس مهال د بایرن د قواعدو له مخې حسابوي؛ د نورو ایالتونو لپاره اپلیکیشن دا یادوي.
+د 2026 حقوقي حالت. قواعد هر کال د میلادي کال په پیل کې کتل کېږي او د اپلیکیشن د تازه کولو له لارې نوي کېږي. ځینې د ایالتونو مرستې (لکه د ړندو کسانو پیسې، WBS) SoLo اوس مهال د بایرن د قواعدو له مخې حسابوي؛ د نورو ایالتونو لپاره اپلیکیشن دا یادوي.
 
 مهم: SoLo لارښوونه ده، حقوقي مشوره نه ده. ستاسو د حق په اړه تل مسؤله اداره پرېکړه کوي.
 
 سرچینې: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo د کومې دولتي ادارې اپلیکیشن نه دی.
 ```
-(2.884 Zeichen)
+(2.973 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -1026,13 +1026,13 @@ Jarmal, Ingiriis, Turki, Carabi, Ruush, Yukreeni, Boolish, Romaaniyaan, Faransii
 Xogtaadu adiga ayay kula jirtaa
 Akoon ma jiro, xayeysiis ma jiro, la socod ma jiro. SoLo wax walba wuxuu ku xisaabiyaa kuna kaydiyaa offline qalabkaaga, isagoo sir ah (encrypted). Waraaqaha sidoo kale qalabka ayaa lagu akhriyaa.
 
-Xaaladda sharciga 2026. Gargaarka gobollada qaarkood (tusaale lacagta dadka indhaha la', WBS) SoLo hadda wuxuu ku xisaabiyaa xeerarka Bavaria; gobollada kale app-ku wuu sheegaa.
+Xaaladda sharciga 2026. Xeerarka waxaa la hubiyaa sannad kasta bilowga sanadka, waxaana lagu cusbooneysiiyaa cusbooneysiinta app-ka. Gargaarka gobollada qaarkood (tusaale lacagta dadka indhaha la', WBS) SoLo hadda wuxuu ku xisaabiyaa xeerarka Bavaria; gobollada kale app-ku wuu sheegaa.
 
 Muhiim: SoLo waa hage, ma aha talo sharci. Xafiiska mas'uulka ah ayaa had iyo jeer go'aamiya xaqaaga.
 
 Ilaha: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ma aha app hay'ad dowladeed.
 ```
-(3.539 Zeichen)
+(3.648 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
