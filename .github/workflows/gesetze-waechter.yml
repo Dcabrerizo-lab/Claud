@@ -50,7 +50,8 @@ jobs:
           cp docs/gesetze-stand.json /tmp/gesetze-stand-alt.json 2>/dev/null || true
           node tools/gesetze-waechter.js --stand
           mkdir -p /tmp/stand && cp docs/gesetze-stand.json docs/gesetze-liste.json /tmp/stand/
-          cp /tmp/gesetze-stand-alt.json docs/gesetze-stand.json 2>/dev/null || true
+          # Vergleich danach gegen den gespeicherten Stand (fehlt er, gegen keinen)
+          if [ -f /tmp/gesetze-stand-alt.json ]; then cp /tmp/gesetze-stand-alt.json docs/gesetze-stand.json; else rm -f docs/gesetze-stand.json; fi
       - name: Artefakt Vergleichsstand
         if: github.event_name == 'push' || inputs.modus == 'stand'
         uses: actions/upload-artifact@v7
