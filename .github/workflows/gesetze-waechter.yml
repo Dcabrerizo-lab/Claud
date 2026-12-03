@@ -41,7 +41,7 @@ jobs:
       - name: Erreichbarkeit (Diagnose)
         if: github.event_name == 'push'
         run: |
-          for u in https://www.gesetze-im-internet.de/sgb_2/xml.zip https://www.gesetze-im-internet.de/sgb_2/__22.html https://www.gesetze-bayern.de/Content/Document/BayBlindG-2; do
+          for u in 'https://testphase.rechtsinformationen.bund.de/v1/legislation?searchTerm=SGB%202&size=2' https://www.gesetze-im-internet.de/sgb_2/xml.zip https://www.gesetze-im-internet.de/sgb_2/__22.html https://www.gesetze-bayern.de/Content/Document/BayBlindG-2; do
             curl -sS -o /dev/null -m 30 -w "%{http_code} %{remote_ip} %{time_total}s $u\n" -A 'SoLo-Gesetzes-Waechter/1.0' "$u" || echo "FEHLER $u"
             curl -4 -sS -o /dev/null -m 30 -w "IPv4: %{http_code} %{remote_ip}\n" -A 'SoLo-Gesetzes-Waechter/1.0' "$u" || echo "IPv4 FEHLER"
           done
