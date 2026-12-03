@@ -14,7 +14,7 @@ const appNamen = Object.fromEntries([
   'Weitergabe', // src/weitergabe.js (QR-Code und SoLo-Datei)
   'Krypto', // src/krypto.js (gemeinsame Verschlüsselung für Vorgänge und Weitergabe)
   'Geraet', // src/geraet.js (Geräteschlüssel: gespeicherte Angaben immer verschlüsselt)
-  'Rules', 'Fmt', 'Plz', 'Behoerden', 'Formulare', 'I18N', 'I18N_EINFACH', 'PFLEGE_EINFACH',
+  'Rules', 'Fmt', 'Plz', 'Behoerden', 'Formulare', 'Ausfuellhilfe', 'AusfuellhilfeDaten', 'I18N', 'I18N_EINFACH', 'PFLEGE_EINFACH',
   'BriefLesen', 'PflegeAssistent', 'Pflege', 'PflegeFragen', 'PflegeImport',
   'BescheidGSA', 'BescheidKiZ', 'BescheidSGB2', 'BescheidWG', 'Fristen', 'Nebenkosten',
   'Widerspruch', 'Lizenz', 'Profi', 'BRIEF_EINFACH', 'Haushalt', 'Ausziehen', 'Schulden', 'Geld', 'Navigation', 'Schritte', 'FristenOrdner', 'Antraege', 'Klient', 'Suche', 'Bausteine', 'DeNetz', 'Mehrarbeit', 'Beratung', 'LIZENZ_SCHLUESSEL', 'DEMO_LIZENZ', 'Vorgaenge',

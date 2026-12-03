@@ -1009,6 +1009,22 @@
   .weg-name { font-weight: 700; }
   .pick-spaeter { margin-top: 4px; }
   .ant-zeile { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
+  /* Ausfüllhilfe (src/ausfuellhilfe.js, Plan Punkt 9): Blatt über der Antragsmappe, Karten je Abschnitt, Werte mit Kopier-Knopf */
+  #afh { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+  #afh[hidden] { display: none; }
+  .afh-inhalt { display: grid; gap: 12px; min-width: 0; }
+  .afh-inhalt h2, .afh-inhalt h3, .afh-inhalt p { margin: 0; }
+  .afh-liste { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 6px; }
+  .afh-abschnitt > summary { cursor: pointer; display: grid; gap: 2px; font-weight: 600; min-height: 44px; align-content: center; }
+  .afh-abschnitt > summary .afh-ab-nr { font-weight: 400; }
+  .afh-frage { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; min-width: 0; }
+  .afh-frage h4 { margin: 0; font-size: var(--fs-m); overflow-wrap: anywhere; }
+  .afh-werte { display: grid; gap: 6px; }
+  .afh-wert { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+  .afh-wert-v { font-weight: 600; overflow-wrap: anywhere; }
+  .afh-wert .sc-kopiert { flex-basis: 100%; }
+  .afh-passt { font-weight: 600; }
+  .afh-quelle a { overflow-wrap: anywhere; }
   .ant-zeile:first-child { border-top: 0; padding-top: 0; }
   .ant-zeile h4 { margin: 0; font-size: var(--fs-m); hyphens: none; overflow-wrap: anywhere; }
   .ant-zeile p { margin: 0; }
@@ -2741,6 +2757,7 @@ Beratung.init(/*BERATUNGDATA*/null);
 </script>
 <script>
 /*FORMULARE*/
+/*AUSFUELLHILFE*/
 </script>
 <script>
 /*VORGAENGE*/

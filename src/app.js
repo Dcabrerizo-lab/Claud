@@ -15,6 +15,9 @@
   var UMFANG = /*UMFANG*/ 'voll';
   var VAR_START = UMFANG === 'start';
   var BEREICHE_AUS = /*BEREICHE-AUS*/ [];
+  // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, Plan Punkt 9): Schalter in scripts/build.js (UMFAENGE.start.ausfuellhilfe: false;
+  // SoLo Pflege & Rente: aus). Aus = kein Knopf in der Antragsmappe, #afStart und #scan unverändert.
+  var AUSFUELLHILFE = /*AUSFUELLHILFE-AN*/ true;
   // Abgefangene Skriptfehler (Prüfung 2.12.2026): nur im Speicher dieser Sitzung, nie gespeichert, nie automatisch gesendet. Unter „Hilfe → Fehler
   // melden“ kann die Person sie freiwillig als technische Zeile in den E-Mail-Entwurf übernehmen. Text in Anführungszeichen und lange Zahlen
   // fallen weg (Fehlermeldungen können Teile von Eingaben enthalten, z. B. bei JSON), von der Datei bleibt nur der Name.
@@ -827,6 +830,7 @@
     if (!$('mappe').hidden) buildMappe();
     if (!$('ergBlatt').hidden) ebBauen();
     renderScan();
+    if (window.Ausfuellhilfe) Ausfuellhilfe.sprache(); // offene Ausfüllhilfe neu zeichnen
     if (esModus) esRender();
     if (window.Schritte) Schritte.render(); // Frage für Frage (src/schritte.js) in der neuen Sprache
     bereicheText();
@@ -2046,12 +2050,13 @@
     var hilfe = function (f) { return f.hilfe ? '<details class="mehr"><summary>' + esc(t('mehr.ausfuellen')) + '</summary><div lang="de" dir="ltr">' + listItems(f.hilfe) + '</div></details>' : ''; };
     var tipp = function (r) { return r ? '<p class="small ant-tipp">' + esc(tL(r.steps.tip)) + '</p>' : ''; };
     var g = function (id) { return ids.filter(function (r) { return r.id === id; })[0]; };
+    var afhDa = {}, afh = function (id) { var a = AUSFUELLHILFE && window.Ausfuellhilfe ? Ausfuellhilfe.fuer(id) : null; if (!a || afhDa[a]) return ''; afhDa[a] = true; return '<p class="btns"><button type="button" class="btn ghost" data-afh="' + esc(a) + '">' + esc(t('briefe.formular')) + '</button></p>'; }; // Ausfüllhilfe (Plan Punkt 9)
     var fp = formPlan(), hinweise = {}, h = wegeOffenHtml();
     fp.forEach(function (f) {
       if (f.art !== 'link') { if (HINWEIS_FUER[f.id]) hinweise[HINWEIS_FUER[f.id]] = f; return; }
       var r = g(LINK_FUER[f.id]);
       h += '<section class="ant-zeile ant-form" data-ant="f-' + esc(f.id) + '" data-leistung="' + esc(LINK_FUER[f.id] || f.id) + '"><h4 lang="de" dir="ltr">' + esc(f.titel) + '</h4>' +
-        '<p class="form-link"><a class="btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('f.formsLink')) + '</a></p>' + satzP(formSatz(f)) + hilfe(f) + tipp(r) + '</section>';
+        '<p class="form-link"><a class="btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('f.formsLink')) + '</a></p>' + satzP(formSatz(f)) + afh(f.id) + hilfe(f) + tipp(r) + '</section>';
     });
     briefe.forEach(function (r) {
       var bekannt = empfBekannt(r.id) || Object.prototype.hasOwnProperty.call(empfEdit, r.id);
@@ -2060,7 +2065,7 @@
       h += '<section class="ant-zeile ant-brief" data-ant="b-' + esc(r.id) + '" data-leistung="' + esc(r.id) + '"><h4>' + nameLang(r) + '</h4>' +
         (bekannt && an.length ? '<p class="small ant-an">' + esc(t('f.ant.an', { stelle: an[0] })) + '</p>' : '<p class="small ant-an fehlt">' + esc(t('f.ant.anFehlt')) + '</p>') +
         (f ? satzP(formSatz(f)) : '') +
-        '<details class="ant-zeigen"><summary class="btn ghost">' + esc(t('f.ant.brief')) + '</summary>' + briefSeite(r.id) + '</details>' + (f ? hilfe(f) : '') + tipp(r) + '</section>';
+        '<details class="ant-zeigen"><summary class="btn ghost">' + esc(t('f.ant.brief')) + '</summary>' + briefSeite(r.id) + '</details>' + afh(r.id) + (f ? hilfe(f) : '') + tipp(r) + '</section>';
     });
     if (fp.some(function (f) { return f.art === 'link'; })) h += '<p class="small muted">' + esc(t('f.formsCheck')) + '</p>';
     return h + '<label class="haken"><input type="checkbox" data-haken="mappe|antraege" data-haken-alt="' + esc(JSON.stringify(['mappe|brief', 'mappe|formular'])) + '"' + (antraegeErledigt() ? ' checked' : '') + '><span>' + esc(t('f.auf.erledigt')) + '</span></label>';
@@ -2177,6 +2182,8 @@
       mappeTextNeu();
     });
     $('mappe').addEventListener('click', function (ev) {
+      var ah = ev.target && ev.target.closest && ev.target.closest('[data-afh]');
+      if (ah && window.Ausfuellhilfe) { Ausfuellhilfe.oeffnen(ah.getAttribute('data-afh')); return; } // Ausfüllhilfe (Plan Punkt 9)
       var ww = ev.target && ev.target.closest && ev.target.closest('[data-weg-waehlen]');
       if (ww) { // „Weg wählen“: zur Weg-Wahl oben in der Mappe, Fokus auf die erste Möglichkeit
         var r1 = $('pick').querySelector('input[data-weg="' + ww.getAttribute('data-weg-waehlen') + '"]');
@@ -4054,6 +4061,7 @@
     if (window.Klient && Klient.offen()) { Klient.schliessen(); return true; }
     if (window.Schulden && Schulden.blattOffen && Schulden.blattOffen() && aktAnsicht !== 'schulden') { Schulden.zurueck(); return true; }
     if (!$('legal').hidden) { closeLegal(); return true; }
+    if (window.Ausfuellhilfe && Ausfuellhilfe.offen()) { Ausfuellhilfe.schliessen(); return true; } // Ausfüllhilfe (Blatt über der Mappe)
     if (!$('mappe').hidden) { closeMappe(); return true; }
     return false;
   }
@@ -5519,6 +5527,19 @@
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); }
     });
+  }
+  // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, Plan Punkt 9): nur mit Schalter AUSFUELLHILFE (Start-Version: aus).
+  // Einstieg: Knopf je Antrag in der Antragsmappe (data-afh) und Knopf „Antragsformular ausfüllen“ in der Brief-Karte „Antragsformular“.
+  if (window.Ausfuellhilfe && AUSFUELLHILFE) {
+    Ausfuellhilfe.init({
+      t: tL, lang: function () { return lang; }, einfach: function () { return einfachSprache; },
+      state: function () { return state; }, person: function () { return person; }, started: function () { return started; },
+      passend: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return Ausfuellhilfe.fuer(r.id); }).filter(Boolean) : []; },
+      anlagen: function (id) { if (!started || !lastOut || typeof Formulare === 'undefined') return null; var f = Formulare.plan(state, person, lastOut.results).filter(function (x) { return Ausfuellhilfe.fuer(x.id) === id; })[0]; return f && f.hilfe ? f.hilfe : null; },
+      kopieren: function (v, cb) { var cp = plug('Clipboard'); if (cp) cp.write({ string: v }).then(function () { cb(true); }, function () { cb(false); }); else copyText(v, cb); }
+    });
+    var afhZiel = FORMULAR_AUS ? $('afStart') : $('scan');
+    if (afhZiel) Ausfuellhilfe.einstieg(afhZiel);
   }
   // Schulden-Liste (src/schulden.js): je Vorgang (lotse.schulden in Vorgaenge.DATEN), mit PIN verschlüsselt, kopiert und gelöscht.
   // Das Blatt für die Beratung ist deutsch (tDe, ohne Einfache Sprache); App: PDF wie das Ergebnisblatt, Web: Druckdialog.
