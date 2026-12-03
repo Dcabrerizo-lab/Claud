@@ -1,0 +1,365 @@
+// Kontoauszug-Erkennung (src/kontoauszug.js): ausgedachte Kontoauszugstexte verschiedener Banken (Sparkasse, Volksbank, DKB, ING, N26,
+// Postbank, Commerzbank, Online-Banking-Kopie, Foto mit Texterkennung). Alle Namen, IBANs und Beträge sind erfunden.
+// Prüft: Art, Betrag im Monat (netto), Durchschnitt mit Hinweis, „unklar“ statt Raten, Maskierung von IBAN/Kontonummern, Übernahme-Logik.
+// Aufruf: node test/test-kontoauszug.js
+'use strict';
+const K = require('../src/kontoauszug.js');
+let n = 0, fails = 0;
+const check = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [kontoauszug] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 600))); } };
+const kurz = (r) => r.vorschlaege.map((v) => v.art + ':' + v.betrag + (v.vermutung ? '(' + v.vermutung + ')' : '') + (v.hinweise.length ? '[' + v.hinweise.join(',') + ']' : ''));
+const finde = (r, art) => r.vorschlaege.filter((v) => v.art === art);
+const eins = (r, art) => { const f = finde(r, art); return f.length === 1 ? f[0] : null; };
+const IBAN_TEST = /DE\d{2}\s?\d{4}\s?\d{4}|\b\d{6,}\b|COBADEFF|BYLADEM1|GENODEF1|INGDDEFF|NTSBDEB1|PBNKDEFF|DEUTDEDB/;
+
+// ---------- 1) Sparkasse (PDF-Text, ein Monat, Haben ohne Vorzeichen, Soll mit Minus) ----------
+const sparkasse = `Sparkasse Musterstadt Kontoauszug 1/2026
+Konto DE12 7605 0101 0001 2345 67 Max Mustermann
+Datum Erläuterung Betrag Soll EUR Betrag Haben EUR
+Kontostand vom 31.12.2025 an 412,33
+02.01.2026 Lohn, Gehalt, Rente 1.850,00
+Muster Logistik GmbH
+LOHN/GEHALT 12/2025
+IBAN DE44 5001 0517 5407 3249 31 BIC INGDDEFFXXX
+03.01.2026 Dauerauftrag -650,00
+Hausverwaltung Beispiel GmbH
+Miete Januar Whg 3 links
+05.01.2026 Lastschrift -62,00
+Stadtwerke Musterstadt
+Abschlag Strom Vertrag 4711123456
+08.01.2026 Gutschr. Überweisung 255,00
+Bundesagentur für Arbeit Familienkasse
+KINDERGELD KG-NR 123FK456789 01/2026
+15.01.2026 Kartenzahlung -54,12
+REWE Markt GmbH
+Kontostand vom 31.01.2026 an 1.751,21`;
+{
+  const r = K.lesen(sparkasse);
+  check('Sparkasse: Lohn 1.850 netto', eins(r, 'lohn') && eins(r, 'lohn').betrag === 1850, kurz(r));
+  check('Sparkasse: Miete 650', eins(r, 'miete') && eins(r, 'miete').betrag === 650, kurz(r));
+  check('Sparkasse: Strom 62', eins(r, 'strom') && eins(r, 'strom').betrag === 62, kurz(r));
+  check('Sparkasse: Kindergeld 255', eins(r, 'kindergeld') && eins(r, 'kindergeld').betrag === 255, kurz(r));
+  check('Sparkasse: Einkauf und Kontostand nicht erkannt', r.vorschlaege.length === 4, kurz(r));
+  check('Sparkasse: ein Monat, kein Durchschnitt', r.vorschlaege.every((v) => v.hinweise.indexOf('durchschnitt') < 0), kurz(r));
+  check('Sparkasse: keine IBAN/BIC/Vertragsnummer im angezeigten Text', r.vorschlaege.every((v) => !IBAN_TEST.test(v.text)), r.vorschlaege.map((v) => v.text));
+}
+
+// ---------- 2) Volksbank (Soll/Haben als S/H, Datum ohne Jahr, zwei Monate) ----------
+const volksbank = `VR Bank Musterland eG Kontoauszug Nr. 2 Zeitraum 01.02.2026 - 31.03.2026
+IBAN DE89 7016 9466 0000 1234 56 BIC GENODEF1M01
+Bu-Tag Wert Vorgang Soll Haben
+alter Kontostand 1.034,10 H
+02.02. 02.02. Gutschrift 1.120,40 H
+DEUTSCHE RENTENVERSICHERUNG RENTEN SERVICE
+RV-NR 12 120456 M 012 RENTE 02.26
+03.02. 03.02. Dauerauftrag 480,00 S
+Wohnungsgenossenschaft Eintracht eG
+Nutzungsentgelt Februar
+02.03. 02.03. Gutschrift 1.120,40 H
+DEUTSCHE RENTENVERSICHERUNG RENTEN SERVICE
+RV-NR 12 120456 M 012 RENTE 03.26
+03.03. 03.03. Dauerauftrag 480,00 S
+Wohnungsgenossenschaft Eintracht eG
+Nutzungsentgelt März
+10.03. 10.03. Gutschrift 140,00 H
+Landratsamt Musterkreis
+Wohngeld 03/2026 Az 51-123456
+neuer Kontostand 2.454,90 H`;
+{
+  const r = K.lesen(volksbank);
+  const re = eins(r, 'rente');
+  check('Volksbank: Rente 1.120,40, Durchschnitt aus 2 Monaten mit Hinweis', re && re.betrag === 1120.4 && re.monate === 2 && re.hinweise.indexOf('durchschnitt') >= 0, kurz(r));
+  check('Volksbank: Miete (Nutzungsentgelt) 480, Ausgang über S', eins(r, 'miete') && eins(r, 'miete').betrag === 480, kurz(r));
+  const wg = eins(r, 'wohngeld');
+  check('Volksbank: Wohngeld erkannt, nur in einem von zwei Monaten → Hinweis', wg && wg.betrag === 140 && wg.hinweise.indexOf('nichtJeden') >= 0, kurz(r));
+  check('Volksbank: Kontostand nicht als Buchung', !r.vorschlaege.some((v) => v.betrag === 1034.1 || v.betrag === 2454.9), kurz(r));
+  check('Volksbank: Aktenzeichen maskiert', !/123456/.test(eins(r, 'wohngeld').text) && !/120456/.test(re.text), [wg.text, re.text]);
+}
+
+// ---------- 3) DKB (CSV-Export, eine Zeile je Buchung, drei Monate, schwankender Lohn) ----------
+const dkb = `"Konto";"Girokonto DE02120300000000202051"
+"Buchungsdatum";"Wertstellung";"Status";"Zahlungspflichtige*r";"Zahlungsempfänger*in";"Verwendungszweck";"Umsatztyp";"IBAN";"Betrag (€)"
+"30.01.26";"30.01.26";"Gebucht";"Beispiel Pflegedienst gGmbH";"Erika Muster";"Gehalt Januar 2026";"Eingang";"DE75512108001245126199";"2.010,55"
+"01.02.26";"01.02.26";"Gebucht";"Erika Muster";"Immobilien Muster KG";"Miete Feb 2026";"Ausgang";"DE21300209000106531065";"-890,00"
+"27.02.26";"27.02.26";"Gebucht";"Beispiel Pflegedienst gGmbH";"Erika Muster";"Gehalt Februar 2026";"Eingang";"DE75512108001245126199";"1.990,45"
+"01.03.26";"01.03.26";"Gebucht";"Erika Muster";"Immobilien Muster KG";"Miete Mrz 2026";"Ausgang";"DE21300209000106531065";"-890,00"
+"30.03.26";"30.03.26";"Gebucht";"Beispiel Pflegedienst gGmbH";"Erika Muster";"Gehalt März 2026";"Eingang";"DE75512108001245126199";"2.000,00"
+"02.03.26";"02.03.26";"Gebucht";"Erika Muster";"Gasversorgung Nord GmbH";"Abschlag Erdgas 03/2026";"Ausgang";"DE11520513735120710131";"-95,00"
+"02.02.26";"02.02.26";"Gebucht";"Erika Muster";"Gasversorgung Nord GmbH";"Abschlag Erdgas 02/2026";"Ausgang";"DE11520513735120710131";"-95,00"
+"02.01.26";"02.01.26";"Gebucht";"Erika Muster";"Gasversorgung Nord GmbH";"Abschlag Erdgas 01/2026";"Ausgang";"DE11520513735120710131";"-95,00"`;
+{
+  const r = K.lesen(dkb);
+  const l = eins(r, 'lohn');
+  check('DKB: Lohn Durchschnitt (2.010,55+1.990,45+2.000)/3 = 2.000,33', l && l.betrag === 2000.33 && l.monate === 3 && l.hinweise.indexOf('durchschnitt') >= 0, kurz(r));
+  check('DKB: Schwankung unter 15 % → kein Hinweis „schwankt“', l && l.hinweise.indexOf('schwankt') < 0, kurz(r));
+  check('DKB: Miete 890 (2 Monate)', eins(r, 'miete') && eins(r, 'miete').betrag === 890, kurz(r));
+  check('DKB: Heizung (Erdgas) 95', eins(r, 'heizung') && eins(r, 'heizung').betrag === 95, kurz(r));
+  check('DKB: IBAN ohne Leerzeichen maskiert', r.vorschlaege.every((v) => !/DE\d{20}/.test(v.text) && !/\d{8,}/.test(v.text)), r.vorschlaege.map((v) => v.text));
+}
+
+// ---------- 4) ING (PDF, „Gehalt/Rente“ als Buchungsart, Valuta-Zeile darunter) ----------
+const ing = `ING Girokonto Nummer 5401234567 Kontoauszug Februar 2026
+Buchung Buchung / Verwendungszweck Betrag (EUR)
+Valuta
+02.02.2026 Gehalt/Rente Stadtverwaltung Musterhausen 2.315,80
+02.02.2026 Bezuege 02/2026 Personalnr 00123456
+04.02.2026 Lastschrift Fernwärme Musterhausen GmbH -110,00
+04.02.2026 Abschlag Fernwaerme Kd-Nr 77889911
+05.02.2026 Gutschrift Stadt Musterhausen Jugendamt 227,00
+05.02.2026 Unterhaltsvorschuss Lisa 02/2026
+06.02.2026 Gehalt/Rente Allianz Versorgungskasse 312,00
+06.02.2026 Monatszahlung 02/2026
+Neuer Saldo 3.112,40`;
+{
+  const r = K.lesen(ing);
+  check('ING: Gehalt/Rente mit „Bezüge“ → Lohn 2.315,80', eins(r, 'lohn') && eins(r, 'lohn').betrag === 2315.8, kurz(r));
+  check('ING: Fernwärme → Heizung 110', eins(r, 'heizung') && eins(r, 'heizung').betrag === 110, kurz(r));
+  check('ING: Unterhaltsvorschuss 227', eins(r, 'uvg') && eins(r, 'uvg').betrag === 227, kurz(r));
+  const u = r.vorschlaege.find((v) => v.betrag === 312);
+  check('ING: „Gehalt/Rente“ ohne weiteren Hinweis → unklar (Lohn oder Rente), nicht geraten', u && u.art === 'unklar' && u.vermutung === 'vLohnRente', kurz(r));
+  check('ING: Saldo nicht als Buchung', !r.vorschlaege.some((v) => v.betrag === 3112.4), kurz(r));
+  check('ING: Personal- und Kundennummer maskiert', r.vorschlaege.every((v) => !/00123456|77889911|5401234567/.test(v.text)), r.vorschlaege.map((v) => v.text));
+}
+
+// ---------- 5) N26 (Name vor Datum, Betrag mit €, IBAN-Zeile darunter) ----------
+const n26 = `N26 Kontoauszug 01.04.2026 bis 30.04.2026
+Beschreibung Verbuchungsdatum Betrag
+Jobcenter Musterstadt 30.03.2026 +1.032,00€
+Gutschrift • Grundsicherungsgeld 04/2026 BG-Nr 12345//0001234
+IBAN: DE89 3704 0044 0532 0130 00 • BIC: COBADEFFXXX
+Familienkasse Bayern Nord 08.04.2026 +255,00€
+Gutschrift • Kinderzuschlag 04/2026 KiZ-Nr 123FK456789
+Max Beispiel 10.04.2026 +300,00€
+Gutschrift • Kindesunterhalt April Lena
+Vattenfall Europe Sales 15.04.2026 -48,00€
+Lastschrift • Ökostrom Abschlag
+Spotify 16.04.2026 -10,99€
+Lastschrift`;
+{
+  const r = K.lesen(n26);
+  check('N26: Grundsicherungsgeld (Jobcenter) 1.032', eins(r, 'ggeld') && eins(r, 'ggeld').betrag === 1032, kurz(r));
+  check('N26: Kinderzuschlag 255 (nicht Kindergeld trotz Familienkasse)', eins(r, 'kiz') && eins(r, 'kiz').betrag === 255 && !finde(r, 'kindergeld').length, kurz(r));
+  check('N26: Kindesunterhalt 300 → Unterhalt für die Kinder', eins(r, 'unterhaltKind') && eins(r, 'unterhaltKind').betrag === 300, kurz(r));
+  check('N26: Ökostrom → Strom 48', eins(r, 'strom') && eins(r, 'strom').betrag === 48, kurz(r));
+  check('N26: Streaming nicht erkannt', r.vorschlaege.length === 4, kurz(r));
+  check('N26: IBAN und BIC maskiert', r.vorschlaege.every((v) => !IBAN_TEST.test(v.text)), r.vorschlaege.map((v) => v.text));
+}
+
+// ---------- 6) Postbank (Vorzeichen mit Leerzeichen, Datum „TT.MM./TT.MM.“) ----------
+const postbank = `Postbank Giro plus Kontoauszug Nr. 3/2026
+Buchung/Wert Vorgang/Buchungsinformation Soll Haben
+02.03./02.03. Gutschrift + 980,00
+Agentur für Arbeit Musterstadt
+Arbeitslosengeld 03/2026 Kd-Nr 123D456789
+02.03./02.03. Lastschrift - 545,50
+Hausverwaltung Sonne GbR Miete 03/2026 inkl. NK
+04.03./04.03. Gutschrift + 250,00
+Thomas Beispiel Unterhalt
+06.03./06.03. Überweisung - 200,00
+Unterhalt Jonas an Petra Beispiel
+Kontostand am 31.03.2026 1.204,50 +`;
+{
+  const r = K.lesen(postbank);
+  check('Postbank: Arbeitslosengeld (Wort) → ALG I 980', eins(r, 'alg') && eins(r, 'alg').betrag === 980, kurz(r));
+  check('Postbank: Miete 545,50', eins(r, 'miete') && eins(r, 'miete').betrag === 545.5, kurz(r));
+  const u = r.vorschlaege.find((v) => v.betrag === 250);
+  check('Postbank: Eingang „Unterhalt“ ohne Angabe für wen → unklar mit Vermutung', u && u.art === 'unklar' && u.vermutung === 'vUnterhalt', kurz(r));
+  check('Postbank: Ausgang Unterhalt → Unterhalt, den du zahlst (200)', eins(r, 'uz') && eins(r, 'uz').betrag === 200, kurz(r));
+}
+
+// ---------- 7) Commerzbank (Betrag mit Minus dahinter) ----------
+const commerzbank = `Commerzbank Kontoauszug Konto-Nr. 123 4567 00 BLZ 200 400 00
+Buchungstag Valuta Vorgang Betrag
+29.05.2026 29.05.2026 Elterngeldstelle Musterland Elterngeld 05/2026 Az 23-778899 1.200,00
+01.06.2026 01.06.2026 Miete Juni Vermieter Klaus Beispiel 720,00-
+01.06.2026 01.06.2026 Techniker Krankenkasse Krankengeld 06/2026 412,50`;
+{
+  const r = K.lesen(commerzbank);
+  check('Commerzbank: Elterngeld 1.200', eins(r, 'eg') && eins(r, 'eg').betrag === 1200, kurz(r));
+  check('Commerzbank: Miete 720 mit Minus dahinter', eins(r, 'miete') && eins(r, 'miete').betrag === 720, kurz(r));
+  check('Commerzbank: Krankengeld 412,50', eins(r, 'kg') && eins(r, 'kg').betrag === 412.5, kurz(r));
+  check('Commerzbank: Kontonummer und BLZ in Blöcken maskiert', K.maskieren('Konto-Nr. 123 4567 00 BLZ 200 400 00').indexOf('4567') < 0, K.maskieren('Konto-Nr. 123 4567 00 BLZ 200 400 00'));
+}
+
+// ---------- 8) Online-Banking kopiert (ohne Vorzeichen, Richtung aus Text; zwei Löhne im Haushalt) ----------
+const kopie = `Umsätze Girokonto
+15.04.2026 Zahlungseingang Bäckerei Krume GmbH LOHN 04/2026 1.430,00
+28.04.2026 Zahlungseingang Autohaus Beispiel AG Gehalt April 2.250,00
+01.04.2026 Dauerauftrag an Wohnbau Musterstadt Miete 1.050,00
+01.04.2026 Dauerauftrag Garage Hinterhof 60,00`;
+{
+  const r = K.lesen(kopie);
+  const l = finde(r, 'lohn');
+  check('Kopie: zwei Löhne verschiedener Arbeitgeber als zwei Zeilen', l.length === 2 && l.some((x) => x.betrag === 1430) && l.some((x) => x.betrag === 2250), kurz(r));
+  check('Kopie: Miete aus Dauerauftrag ohne Vorzeichen', eins(r, 'miete') && eins(r, 'miete').betrag === 1050, kurz(r));
+  const g = r.vorschlaege.find((v) => v.betrag === 60);
+  check('Kopie: Garage → unklar, nicht Miete', g && g.art === 'unklar' && g.vermutung === 'vMiete', kurz(r));
+}
+
+// ---------- 9) Foto mit Texterkennung (Fehler im Text, Datum fehlt teils, Sparkasse) ----------
+const foto = `Sparkasse  Musterstadt
+Datum  Erlauterung   Betrag
+O2.05.2026 Lohn, Gehalt, Rente  1.612,77
+Gartenbau Grün e.K.  Lohn Mai
+Uberweisung -540,00
+Miete Mai Hausverwaltung Beispiel
+08.05.2026 Gutschr. Uberweisung 255,00
+Familienkasse  KINDERGELD 05/26`;
+{
+  const r = K.lesen(foto);
+  check('Foto: Lohn trotz „O2“ statt „02“', eins(r, 'lohn') && eins(r, 'lohn').betrag === 1612.77, kurz(r));
+  check('Foto: Miete ohne Datum erkannt', eins(r, 'miete') && eins(r, 'miete').betrag === 540, kurz(r));
+  check('Foto: Kindergeld 255', eins(r, 'kindergeld') && eins(r, 'kindergeld').betrag === 255, kurz(r));
+}
+
+// ---------- 10) Zwei Kinder: Kindergeld zweimal im Monat, drei Monate; Waisenrente; Familienkasse ohne Angabe ----------
+const kinder = `Kontoauszug Sparda-Bank
+05.01.2026 Gutschrift Familienkasse Kindergeld Kind 1 01/2026 259,00
+05.01.2026 Gutschrift Familienkasse Kindergeld Kind 2 01/2026 259,00
+05.02.2026 Gutschrift Familienkasse Kindergeld Kind 1 02/2026 259,00
+05.02.2026 Gutschrift Familienkasse Kindergeld Kind 2 02/2026 259,00
+05.03.2026 Gutschrift Familienkasse Kindergeld Kind 1 03/2026 259,00
+05.03.2026 Gutschrift Familienkasse Kindergeld Kind 2 03/2026 259,00
+27.03.2026 Gutschrift Deutsche Rentenversicherung Halbwaisenrente Mia 03/26 210,00
+20.03.2026 Gutschrift Familienkasse Nachzahlung 01/2026 118,00`;
+{
+  const r = K.lesen(kinder);
+  const kg = eins(r, 'kindergeld');
+  check('Kinder: Kindergeld je Monat zusammengezählt (518), Durchschnitt 3 Monate', kg && kg.betrag === 518 && kg.monate === 3, kurz(r));
+  check('Kinder: Halbwaisenrente → Waisenrente der Kinder, nicht Rente', eins(r, 'waisen') && eins(r, 'waisen').betrag === 210 && !finde(r, 'rente').length, kurz(r));
+  const fk = r.vorschlaege.find((v) => v.betrag === 118);
+  check('Kinder: Familienkasse ohne Angabe → unklar', fk && fk.art === 'unklar' && fk.vermutung === 'vFamilienkasse', kurz(r));
+}
+
+// ---------- 11) Schwankender Lohn mit Weihnachtsgeld, Erstattung und Rückzahlung ----------
+const schwank = `11.2025 bis 12.2025 Kontoauszug Volksbank
+28.11.2025 Lohn/Gehalt Metallbau Muster GmbH Lohn 11/2025 1.700,00 H
+22.12.2025 Lohn/Gehalt Metallbau Muster GmbH Lohn 12/2025 inkl. Weihnachtsgeld 2.900,00 H
+10.12.2025 Gutschrift Stadtwerke Guthaben Strom Jahresabrechnung 84,20 H
+15.12.2025 Überweisung Rückzahlung Wohngeld Az 9 876543 120,00 S
+16.12.2025 Gutschrift Finanzamt Musterstadt Lohnsteuer Erstattung 2024 310,00 H`;
+{
+  const r = K.lesen(schwank);
+  const l = eins(r, 'lohn');
+  check('Schwankung: Lohn Durchschnitt 2.300 mit Hinweis „schwankt“', l && l.betrag === 2300 && l.hinweise.indexOf('schwankt') >= 0 && l.hinweise.indexOf('durchschnitt') >= 0, kurz(r));
+  check('Schwankung: Rückzahlung Wohngeld (Ausgang) ist kein Wohngeld', !finde(r, 'wohngeld').length, kurz(r));
+  check('Schwankung: Stromguthaben (Eingang) ist kein Strom', !finde(r, 'strom').length, kurz(r));
+  check('Schwankung: Lohnsteuer-Erstattung ist kein Lohn', !r.vorschlaege.some((v) => v.art === 'lohn' && v.betrag === 310), kurz(r));
+}
+
+// ---------- 12) Sozialamt und Bürgergeld-Altname, Strom und Gas zusammen ----------
+const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsicherung im Alter 06/2026 512,00
+04.06.2026 Lastschrift E.ON Energie Abschlag Strom und Gas -160,00
+02.06.2026 Gutschrift Jobcenter Musterstadt Buergergeld Nachzahlung 05/2026 45,00`;
+{
+  const r = K.lesen(sozial);
+  check('Sozialamt: Grundsicherung im Alter → Sozialamt', eins(r, 'sozialamt') && eins(r, 'sozialamt').betrag === 512, kurz(r));
+  const sg = r.vorschlaege.find((v) => v.betrag === 160);
+  check('Strom und Gas zusammen → unklar (Heizungsanteil unbekannt)', sg && sg.art === 'unklar' && sg.vermutung === 'vStromGas', kurz(r));
+  check('Bürgergeld (alter Name) → Grundsicherungsgeld', eins(r, 'ggeld') && eins(r, 'ggeld').betrag === 45, kurz(r));
+}
+
+// ---------- 13) Anderer Eingang ohne Begriff → unklar (zeigen, nicht raten); andere Ausgaben werden nicht gezeigt ----------
+{
+  const r = K.lesen('02.07.2026 Gutschrift Anna Beispiel Danke 50,00\n03.07.2026 Lastschrift Fitnessstudio Muster -29,90');
+  check('Anderer Eingang → unklar ohne Vermutung', r.vorschlaege.length === 1 && r.vorschlaege[0].art === 'unklar' && !r.vorschlaege[0].vermutung && r.vorschlaege[0].unsicher, kurz(r));
+  check('Monatsangabe 12/2025 bleibt lesbar', /12\/2025/.test(K.maskieren('LOHN/GEHALT 12/2025')), K.maskieren('LOHN/GEHALT 12/2025'));
+}
+
+// ---------- Maskierung allgemein ----------
+{
+  const m = K.maskieren('IBAN DE89 3704 0044 0532 0130 00 BIC COBADEFFXXX Konto 1234567890 Mandat MREF-2026-0099887766 Gläubiger-ID DE98ZZZ09999999999 Datum 02.01.2026 Betrag 1.850,00');
+  check('Maskieren: IBAN mit Leerzeichen', !/3704|0532|0130/.test(m), m);
+  check('Maskieren: BIC', !/COBADEFF/.test(m), m);
+  check('Maskieren: Kontonummer, Mandat, Gläubiger-ID', !/1234567890|0099887766|9999999999/.test(m), m);
+  check('Maskieren: Datum und Betrag bleiben', /02\.01\.2026/.test(m) && /1\.850,00/.test(m), m);
+  check('Maskieren: österreichische IBAN', !/1904/.test(K.maskieren('AT61 1904 3002 3457 3201')), K.maskieren('AT61 1904 3002 3457 3201'));
+}
+
+// ---------- Beträge und Datum ----------
+{
+  check('Betrag: „1.850,00 H“ Eingang', JSON.stringify((({ wert, richtung }) => ({ wert, richtung }))(K.betragIn('02.02. Gutschrift 1.850,00 H'))) === '{"wert":1850,"richtung":"ein"}');
+  check('Betrag: „480,00 S“ Ausgang', K.betragIn('Dauerauftrag 480,00 S').richtung === 'aus');
+  check('Betrag: „720,00-“ Ausgang', K.betragIn('Miete 720,00-').richtung === 'aus');
+  check('Betrag: „- 545,50“ Ausgang', K.betragIn('Lastschrift - 545,50').richtung === 'aus' && K.betragIn('Lastschrift - 545,50').wert === 545.5);
+  check('Betrag: „+1.032,00€“ Eingang', K.betragIn('Jobcenter 30.03.2026 +1.032,00€').wert === 1032 && K.betragIn('Jobcenter 30.03.2026 +1.032,00€').richtung === 'ein');
+  check('Betrag: Datum ist kein Betrag', K.betragIn('02.01.2026 Lohn 12/2025') === null);
+  check('Datum: TT.MM.JJ', JSON.stringify(K.datumIn('"30.01.26";')) === '{"t":30,"m":1,"j":2026}');
+  check('Datum: ISO', JSON.stringify(K.datumIn('2026-03-02 Miete')) === '{"t":2,"m":3,"j":2026}');
+  check('Datum: ungültig', K.datumIn('45.13.2026') === null);
+  check('Leerer Text: keine Vorschläge', K.lesen('').vorschlaege.length === 0 && K.lesen('Hallo').vorschlaege.length === 0);
+}
+
+// ---------- Übernahme (reine Logik) ----------
+{
+  const leer = { adults: 1, kids: 2, ek1Art: '', bezug: {} };
+  let a = K.aenderungen([{ art: 'lohn', betrag: 1850 }, { art: 'miete', betrag: 650 }, { art: 'heizung', betrag: 80 }, { art: 'kindergeld', betrag: 518 }, { art: 'unterhaltKind', betrag: 300 }, { art: 'uvg', betrag: 227 }], leer);
+  check('Übernahme: Lohn als netto (kein Brutto-Feld)', a.setze.ek1Art === 'lohn' && a.setze.ek1Netto === 1850 && !('ek1Brutto' in a.setze) && !('brutto' in a.setze), a);
+  check('Übernahme: Miete + Heizung zusammen, Heizkosten als „davon“', a.setze.miete === 730 && a.setze.heizkosten === 80, a.setze);
+  check('Übernahme: Kindergeld nur als Haken', a.bezug.kindergeld === true && !('kindergeld' in a.setze), a);
+  check('Übernahme: Unterhalt Kinder ins Feld unterhalt, UVG als Haken unterhaltFehlt', a.setze.unterhalt === 300 && a.setze.unterhaltFehlt === true, a.setze);
+  check('Übernahme: Anzahl', a.anzahl === 6 && a.nicht.length === 0, a);
+  a = K.aenderungen([{ art: 'rente', betrag: 300 }, { art: 'lohn', betrag: 1200 }], { adults: 1, kids: 0, ek1Art: '' });
+  check('Übernahme: größeres Einkommen ins Hauptfeld, kleineres als zweites Einkommen', a.setze.ek1Art === 'lohn' && a.setze.ek1Netto === 1200 && a.setze.ek1bArt === 'rente' && a.setze.ek1bBetrag === 300, a.setze);
+  a = K.aenderungen([{ art: 'alg', betrag: 900 }], { adults: 1, kids: 0, ek1Art: 'lohn', ek1Netto: 500, ek1bArt: 'unt', ek1bBetrag: 200 });
+  check('Übernahme: Hauptfeld und zweites Einkommen belegt → nicht übernommen, Grund', a.anzahl === 0 && a.nicht[0].grund === 'nVoll', a);
+  a = K.aenderungen([{ art: 'lohn', betrag: 2250, person: 2 }, { art: 'lohn', betrag: 1430, person: 1 }], { adults: 2, kids: 0 });
+  check('Übernahme: zwei Personen getrennt', a.setze.ek1Netto === 1430 && a.setze.ek2Netto === 2250 && a.setze.ek2Art === 'lohn', a.setze);
+  a = K.aenderungen([{ art: 'lohn', betrag: 2250, person: 2 }], { adults: 1, kids: 0 });
+  check('Übernahme: Person 2 bei einer erwachsenen Person → Person 1', a.setze.ek1Netto === 2250 && !('ek2Netto' in a.setze), a.setze);
+  a = K.aenderungen([{ art: 'unterhaltKind', betrag: 300 }, { art: 'uvg', betrag: 227 }], { adults: 1, kids: 0 });
+  check('Übernahme: Kinder-Werte ohne Kinder → nicht übernommen', a.anzahl === 0 && a.nicht.length === 2 && a.nicht.every((x) => x.grund === 'nKinder'), a);
+  a = K.aenderungen([{ art: 'unklar', betrag: 100 }, { art: 'strom', betrag: 60 }], { adults: 1 });
+  check('Übernahme: unklar und Strom nie', a.anzahl === 0 && Object.keys(a.setze).length === 0, a);
+  a = K.aenderungen([{ art: 'lohn', betrag: 1000 }], { adults: 1, ek1Art: 'ohne' });
+  check('Übernahme: „Kein Einkommen“ wird durch Lohn ersetzt', a.setze.ek1Art === 'lohn', a.setze);
+  a = K.aenderungen([{ art: 'wohngeld', betrag: 140 }, { art: 'ggeld', betrag: 1032 }, { art: 'kiz', betrag: 255 }, { art: 'sozialamt', betrag: 512 }, { art: 'uz', betrag: 200 }], { adults: 1 });
+  check('Übernahme: Leistungen als Haken, gezahlter Unterhalt ins Feld uzBetrag', a.bezug.wohngeld && a.bezug.grundsicherungsgeld && a.bezug.kiz && a.bezug.sozialamt && a.setze.uzBetrag === 200, a);
+  a = K.aenderungen([{ art: 'lohn', betrag: '' }], { adults: 1 });
+  check('Übernahme: leerer Betrag → nicht übernommen', a.anzahl === 0 && a.nicht[0].grund === 'nBetrag', a);
+}
+
+// ---------- Prüfung 03.12.2026: Einmalzahlungen, Sonderzahlung, mehrere Zahlungen im Monat, Fehlzuordnungen ----------
+{
+  let r = K.lesen(`05.11.2026 Gutschrift Deutsche Rentenversicherung Rente Nachzahlung 01-10/2026 3.400,00 H
+28.11.2026 Gutschrift Deutsche Rentenversicherung Rente 11/2026 980,00 H`);
+  const nz = r.vorschlaege.find((v) => v.betrag === 3400);
+  check('Prüfung: Renten-Nachzahlung → unklar (einmalig), nicht Rente im Monat', nz && nz.art === 'unklar' && nz.vermutung === 'vEinmal', kurz(r));
+  check('Prüfung: laufende Rente bleibt 980 (Nachzahlung nicht eingerechnet)', eins(r, 'rente') && eins(r, 'rente').betrag === 980, kurz(r));
+  r = K.lesen(`03.11.2026 Gutschrift Max Beispiel Kindesunterhalt Nachzahlung 900,00 H`);
+  check('Prüfung: Nachzahlung Kindesunterhalt → unklar', r.vorschlaege.length === 1 && r.vorschlaege[0].art === 'unklar' && r.vorschlaege[0].vermutung === 'vEinmal', kurz(r));
+  r = K.lesen(`03.11.2026 Lastschrift Stadtwerke Muster Gas Nachzahlung Jahresabrechnung -412,00`);
+  check('Prüfung: Gas-Nachzahlung (Ausgang) → unklar, nicht Heizung im Monat', r.vorschlaege.length === 1 && r.vorschlaege[0].art === 'unklar' && r.vorschlaege[0].vermutung === 'vEinmal', kurz(r));
+  r = K.lesen(`02.11.2026 Gutschrift Jobcenter Musterstadt Nachzahlung 45,00 H`);
+  check('Prüfung: Nachzahlung Jobcenter bleibt Haken Grundsicherungsgeld (kein Betrag nötig)', eins(r, 'ggeld'), kurz(r));
+  r = K.lesen(`27.11.2026 Gutschrift Muster GmbH Gehalt 11/2026 mit Weihnachtsgeld 3.900,00 H`);
+  check('Prüfung: Lohn mit Weihnachtsgeld, ein Monat → Lohn mit Hinweis „sonder“', eins(r, 'lohn') && eins(r, 'lohn').hinweise.indexOf('sonder') >= 0 && eins(r, 'lohn').unsicher, kurz(r));
+  r = K.lesen(`01.11.2026 Gutschrift Muster GmbH Gehalt 10/2026 2.000,00 H
+30.11.2026 Gutschrift Muster GmbH Gehalt 11/2026 2.000,00 H`);
+  check('Prüfung: zwei Löhne in einem Kalendermonat → Summe mit Hinweis „mehrfach“', eins(r, 'lohn') && eins(r, 'lohn').betrag === 4000 && eins(r, 'lohn').hinweise.indexOf('mehrfach') >= 0, kurz(r));
+  r = K.lesen(`01.11.2026 Gutschrift Familienkasse Kindergeld Kind 1 259,00 H
+01.11.2026 Gutschrift Familienkasse Kindergeld Kind 2 259,00 H`);
+  check('Prüfung: Kindergeld für zwei Kinder → kein Hinweis „mehrfach“ (nur Haken)', eins(r, 'kindergeld') && eins(r, 'kindergeld').hinweise.indexOf('mehrfach') < 0, kurz(r));
+  check('Prüfung: „Unterhaltungselektronik“ (Ausgang) ist kein Unterhalt', K.zuordnen('Kartenzahlung Markt Unterhaltungselektronik', 'aus') === null);
+  check('Prüfung: „Unterhaltsreinigung“ (Eingang) ist kein Unterhalt', K.zuordnen('Gutschrift Unterhaltsreinigung Rechnung 12', 'ein') === null);
+  check('Prüfung: Kindesunterhalt als Ausgang → Unterhalt, den du zahlst', K.zuordnen('Dauerauftrag Kindesunterhalt', 'aus').art === 'uz');
+  check('Prüfung: Wohngeld WEG / Hausgeld ohne Richtung → unklar, kein Haken Wohngeld', K.zuordnen('Wohngeld WEG Musterstr. 3 Hausverwaltung', '').art === 'unklar');
+  check('Prüfung: Wohngeld der Wohngeldstelle → Wohngeld', K.zuordnen('Stadt Musterstadt Wohngeldstelle Wohngeld 11/2026', 'ein').art === 'wohngeld');
+  check('Prüfung: „Entgeltabschluss“ ohne Richtung ist kein Lohn', K.zuordnen('Entgeltabschluss Kontofuehrung', '') === null);
+  check('Prüfung: Kindergeld ist nie Einkommen der Person (nur Haken)', (() => { const x = K.aenderungen([{ art: 'kindergeld', betrag: 518 }], { adults: 1, kids: 2 }); return x.bezug.kindergeld === true && Object.keys(x.setze).length === 0; })());
+  check('Prüfung: Ehegattenunterhalt → Einkommen der Person, Kindesunterhalt → Feld der Kinder', K.zuordnen('Trennungsunterhalt', 'ein').art === 'unt' && K.zuordnen('Kindesunterhalt Lea', 'ein').art === 'unterhaltKind' && K.zuordnen('Unterhalt November', 'ein').art === 'unklar');
+  const x = K.aenderungen([{ art: 'lohn', betrag: 1800 }, { art: 'rente', betrag: 300 }, { art: 'alg', betrag: 900, person: 2 }], { adults: 2, ek1Brutto: '', ek2Brutto: '' });
+  check('Prüfung: kein Brutto-Feld wird je gesetzt', Object.keys(x.setze).every((k) => !/Brutto|^brutto/.test(k)), x.setze);
+  check('Prüfung: Unterhaltsvorschuss setzt nur den Haken, keinen Unterhaltsbetrag', (() => { const y = K.aenderungen([{ art: 'uvg', betrag: 394 }], { adults: 1, kids: 1 }); return y.setze.unterhaltFehlt === true && !('unterhalt' in y.setze) && Object.keys(y.bezug).length === 0; })());
+  check('Prüfung: Text zum Unterhaltsvorschuss nennt alle drei Fälle (§ 1 Abs. 1 Nr. 3 UVG)', K.UI.uvg.every((t) => /zu wenig/.test(t) && /gestorben/.test(t) && /(keinen|nichts)/.test(t)));
+  check('Prüfung: Einleitung verspricht nicht „nichts gespeichert“ (Übernommenes steht im Check)', K.UI.intro.every((t) => !/nichts gespeichert|speichert nichts/.test(t)));
+  check('Prüfung: Maskierung auch bei klein geschriebener IBAN aus der Texterkennung', !/\d{4}/.test(K.maskieren('iban de89 3704 0044 0532 0130 00 Miete')), K.maskieren('iban de89 3704 0044 0532 0130 00 Miete'));
+}
+
+// ---------- Kein Speichern: Modul greift nicht auf Speicher oder Netz zu ----------
+{
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'kontoauszug.js'), 'utf8');
+  check('Modul: kein localStorage, kein Store, kein fetch, kein XMLHttpRequest', !/localStorage|sessionStorage|Store\.|fetch\(|XMLHttpRequest|sendBeacon|indexedDB|WebSocket|innerHTML|insertAdjacentHTML|document\.cookie/.test(src));
+}
+
+console.log(fails ? fails + ' von ' + n + ' Prüfungen fehlgeschlagen' : 'kontoauszug: ' + n + ' Prüfungen ok');
+process.exit(fails ? 1 : 0);

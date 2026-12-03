@@ -59,6 +59,10 @@ const UMFAENGE = {
   start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js', ausfuellhilfe: false, pdfAusfuellen: false }
 };
 const BEREICHE = ['geld', 'ausziehen'];
+// Kontoauszug (src/kontoauszug.js, docs/KONTOAUSZUG.md; vorgemerkt von David am 20.11.2026): „Werte vom Kontoauszug übernehmen“ im Leistungs-Check.
+// kontoauszug: false = aus (kein Knopf, Modul nicht im Paket). Fehlt = an. Start-Version: aus (eigene Zeile, damit parallele Zweige nicht
+// dieselbe Zeile oben ändern). SPÄTER FREISCHALTEN: diese Zeile streichen, neu bauen. In SoLo Pflege & Rente immer aus.
+UMFAENGE.start.kontoauszug = false;
 const ORDNER_TEILE_ALLE = ['fristen', 'antraege', 'ergebnis', 'pflege', 'vorgaenge', 'haushalt', 'schulden', 'pfaendung', 'ausziehen'];
 function umfang(u) {
   const name = u || process.env.UMFANG || 'voll';
@@ -68,6 +72,7 @@ function umfang(u) {
   (x.ordner || []).forEach((o) => { if (!ORDNER_TEILE_ALLE.includes(o)) throw new Error('UMFANG ' + name + ': unbekannter Ordner-Teil ' + o); });
   if ('ausfuellhilfe' in x && typeof x.ausfuellhilfe !== 'boolean') throw new Error('UMFANG ' + name + ': ausfuellhilfe muss true oder false sein');
   if ('pdfAusfuellen' in x && typeof x.pdfAusfuellen !== 'boolean') throw new Error('UMFANG ' + name + ': pdfAusfuellen muss true oder false sein');
+  if ('kontoauszug' in x && typeof x.kontoauszug !== 'boolean') throw new Error('UMFANG ' + name + ': kontoauszug muss true oder false sein');
   (x.sprachenAus || []).forEach((l) => { if (!LANGS.includes(l) || l === 'de') throw new Error('UMFANG ' + name + ': unbekannte oder unzulässige Sprache ' + l); });
   return Object.assign({ id: name }, x);
 }
@@ -400,6 +405,10 @@ function render(opts = {}) {
   if (!parts.app.includes('/*PDF-AUSFUELLEN-AN*/ true')) throw new Error('Marker /*PDF-AUSFUELLEN-AN*/ fehlt in src/app.js');
   if (!parts.ausfuellhilfe || vari.umfang.pdfAusfuellen === false) parts.app = parts.app.replace('/*PDF-AUSFUELLEN-AN*/ true', 'false');
   else parts.ausfuellhilfe += parts.pdfAusfuellen;
+  // Kontoauszug: nur SoLo und nur, wenn der Umfang ihn nicht ausschaltet; aus = Modul nicht ausliefern (src/app.js prüft window.Kontoauszug)
+  if (!parts.app.includes('/*KONTOAUSZUG-AN*/ true')) throw new Error('Marker /*KONTOAUSZUG-AN*/ fehlt in src/app.js');
+  parts.kontoauszug = read('kontoauszug.js');
+  if (vari.id !== 'solo' || vari.umfang.kontoauszug === false) { parts.app = parts.app.replace('/*KONTOAUSZUG-AN*/ true', 'false'); parts.kontoauszug = ''; }
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
@@ -417,6 +426,7 @@ function render(opts = {}) {
     .replace('/*QRCODE*/\n', () => parts.qrcode)
     .replace('/*WEITERGABE*/\n', () => parts.weitergabe)
     .replace('/*VORGAENGE*/\n', () => parts.vorgaenge)
+    .replace('/*KONTOAUSZUG*/\n', () => parts.kontoauszug)
     .replace('/*HAUSHALT*/\n', () => parts.haushalt)
     .replace('/*AUSZIEHEN*/\n', () => parts.ausziehen)
     .replace('/*FRISTEN*/\n', () => parts.fristen)
@@ -437,6 +447,7 @@ function render(opts = {}) {
     .replace('/*PPSTIL*/\n', () => pp.css)
     .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + pp.js)
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
+  if (html.includes('/*KONTOAUSZUG*/')) throw new Error('Platzhalter nicht ersetzt: /*KONTOAUSZUG*/');
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|AUSFUELLHILFE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
   const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
