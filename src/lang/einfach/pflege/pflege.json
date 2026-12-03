@@ -76,7 +76,7 @@
     "5.8": "=",
     "5.9": "Muss jemand ein Stoma versorgen, also einen künstlichen Ausgang am Bauch?",
     "5.10": "Muss jemand regelmäßig einen Einmalkatheter legen oder beim Abführen helfen?",
-    "5.11": "=",
+    "5.11": "Muss jemand zu Hause Übungen aus Krankengymnastik oder Sprachtherapie (Logopädie) mit der Person machen?",
     "5.12": "Braucht die Person zu Hause eine aufwendige Behandlung wie Heimbeatmung oder Dialyse, bei der jemand hilft?",
     "5.13": "Muss jemand die Person zum Arzt bringen oder begleiten?",
     "5.14": "Muss jemand die Person zur Therapie begleiten, zum Beispiel zur Krankengymnastik (bis 3 Stunden)?",
@@ -86,7 +86,7 @@
   },
   "m5Kurz": {
     "5.1": "=", "5.2": "=", "5.3": "Port oder Zugang in der Vene versorgen", "5.4": "=", "5.5": "=", "5.6": "=", "5.7": "=",
-    "5.8": "=", "5.9": "Stoma versorgen (künstlicher Ausgang)", "5.10": "=", "5.11": "=", "5.12": "=", "5.13": "=",
+    "5.8": "=", "5.9": "Stoma versorgen (künstlicher Ausgang)", "5.10": "=", "5.11": "Übungen aus Krankengymnastik oder Sprachtherapie (Logopädie) zu Hause", "5.12": "=", "5.13": "=",
     "5.14": "=", "5.15": "=", "5.K": "="
   },
   "m5Tipp": {
@@ -135,7 +135,7 @@
     "ink.frage": "Kann die Person Urin oder Stuhl nicht halten? Oder hat sie einen Katheter oder ein Stoma?",
     "ink.hinweis": "Gemeint ist: meistens oder immer. Ab und zu ein paar Tropfen zählen nicht.",
     "ink.0": "=",
-    "ink.1": "=",
+    "ink.1": "Ja, Urin (auch mit Katheter oder Urostoma, also einem künstlichen Ausgang für Urin)",
     "ink.2": "=",
     "ink.3": "=",
     "m5liste.frage": "=",
