@@ -279,5 +279,64 @@ const REF = (() => {
   console.log(`Grenzfall-Suche alt gegen neu: ${verglichen} Fälle gleich (${mitOptionen} mit Vorschlägen); Zeit alt ${(tAlt / 1e6).toFixed(0)} ms, neu (ganze Rechnung) ${(tNeu / 1e6).toFixed(0)} ms`);
 }
 
+// Import aus Formulargutachten mit Kästchen (selbst geschriebene Texte im Aufbau des Formulars; kein fremdes Gutachten im Repo)
+{
+  const I = require('../../erweiterungen/pflege-import.js');
+  const kopf = ' Nr.   Kriterium                                         0        1        2        3\n';
+  const g1 = ' 4.1 Modul 1: Mobilität (Gewichtung: 10 %)\n' + kopf +
+    ' 4.1.1 Positionswechsel im Bett                        ☐        ☒        ☐        ☐\n' +
+    ' 4.1.2 Halten einer stabilen Sitzposition              ☒        ☐        ☐        ☐\n' +
+    ' 4.1.3 Umsetzen (z. B. vom Bett auf den Stuhl)          ☐        ☐        ☒        ☐\n' +
+    ' 4.1.4 Fortbewegung innerhalb des Wohnbereichs         ☐        ☐        ☐        ☒\n' +
+    ' 4.1.5 Treppensteigen                                  ☐☐☐☒\n' +
+    ' Summe der Einzelpunkte Modul 1: 9 Punkte          Gewichtete Punkte Modul 1: 5,00\n' +
+    ' Gutachterliche Erläuterung: Positionswechsel im Bett gelingt selbstständig mit Bettgalgen.\n' +
+    ' 4.3 Modul 3: Verhaltensweisen\n Häufigkeit: 0 = nie | 1 = selten | 3 = häufig | 5 = täglich\n Nr. Kriterium   0   1   3   5\n' +
+    ' 4.3.2 Nächtliche Unruhe                                ☐   ☐   ☒   ☐\n' +
+    ' 4.3.10 Ängste                                          ☐   ☐   ☐   ☒\n' +
+    ' Summe der Einzelpunkte Modul 3: 8 Punkte   Gewichtete Punkte Modul 3: 15,00\n' +
+    ' 4.4 Modul 4: Selbstversorgung\n' +
+    // ohne neue Spaltenzeile: „0 1 3 5“ passt nicht zu Modul 4 → nicht übernehmen
+    ' 4.4.1 Waschen des vorderen Oberkörpers                ☒   ☐   ☐   ☐\n' + kopf +
+    ' 4.4.8 Essen                                           ☐   ☒   ☐   ☐\n' +
+    ' 4.4.11 Bewältigen der Folgen einer Harninkontinenz und Umgang mit   ☐  ☐  ☒  ☐\n        Dauerkatheter\n' +
+    ' 4.6.3 Sich beschäftigen                               ☐   ☐   ☒   ☐\n' +
+    ' Festgestellter Pflegegrad: ☐ Kein PG ☐ Pflegegrad 1 ☐ Pflegegrad 2 ☒ Pflegegrad 3 ☐ Pflegegrad 4\n';
+  const r = I.lies(g1, P);
+  ok('[pflege-import] Kästchen: Modul 1 aus Spalten', ['1.1', '1.2', '1.3', '1.4', '1.5'].map((id) => r.stufen[id]).join() === '1,0,2,3,3', r.stufen);
+  ok('[pflege-import] Kästchen: Kreuz entscheidet, nicht die Erläuterung („selbstständig“)', r.stufen['1.1'] === 1);
+  ok('[pflege-import] Kästchen: Modul 3 Häufigkeit: Spalte 3 = häufig, Spalte 5 = täglich', r.stufen['3.2'] === 2 && r.stufen['3.10'] === 3, r.stufen);
+  ok('[pflege-import] Kästchen: falsche Spaltenzeile (0 1 3 5) für Modul 4 → nicht übernommen', r.stufen['4.1'] == null && r.unklar.includes('4.1'), r);
+  ok('[pflege-import] Kästchen: Essen: Stufe (nicht Punkte ×3), umbrochener Name, Sich beschäftigen', r.stufen['4.8'] === 1 && r.stufen['4.11'] === 2 && r.stufen['6.3'] === 2, r.stufen);
+  ok('[pflege-import] Kästchen: Pflegegrad aus dem angekreuzten Kästchen, nicht aus „☐ Pflegegrad 1“', r.pgBescheid === 3, r.pgBescheid);
+  ok('[pflege-import] Kästchen: Gegenrechnung: Summe 9 → 7,5 (Gutachten 5,00); Modul 3 passt', r.abweichungen.length === 1 && r.abweichungen[0].modul === 1 && r.abweichungen[0].anlage2 === 7.5 && r.abweichungen[0].gutachten === 5, r.abweichungen);
+  // Texterkennung: X, x, [x], ⊠, ■ angekreuzt; □, [ ] leer
+  const ocr = kopf + ' 4.2.1 Erkennen von Personen aus dem naheren Umfeld   □  X  □  □\n' +
+    ' 4.2.2 Ortliche Orientierung   [ ]  [ ]  [x]  [ ]\n 4.2.3 Zeitliche Orientierung   ⊠ □ □ □\n 4.2.4 Erinnern an wesentliche Ereignisse oder Beobachtungen □ □ □ ■\n' +
+    ' 4.2.5 Steuern von mehrschrittigen Alltagshandlungen  □ □ x □\n';
+  const o = I.lies(ocr, P);
+  ok('[pflege-import] Kästchen: OCR-Varianten', ['2.1', '2.2', '2.3', '2.4', '2.5'].map((id) => o.stufen[id]).join() === '1,2,0,3,2', o.stufen);
+  // zwei Kreuze, kein Kreuz, drei Kästchen, falscher Name zur Nummer, keine Spaltenzeile → nie übernehmen, auch nicht aus dem Fließtext
+  const schlecht = kopf + ' 4.4.3 Waschen des Intimbereichs   ☒  ☒  ☐  ☐\n 4.4.4 Duschen und Baden einschließlich Waschen der Haare  ☐ ☐ ☐ ☐\n' +
+    ' 4.4.5 An- und Auskleiden des Oberkörpers  ☐ ☒ ☐\n 4.4.6 Treppensteigen ☐ ☒ ☐ ☐\n' +
+    ' Erläuterung: Waschen des Intimbereichs überwiegend selbständig. Duschen und Baden einschließlich Waschen der Haare unselbständig.\n';
+  const s2 = I.lies(schlecht, P);
+  ok('[pflege-import] Kästchen: zwei Kreuze / kein Kreuz / 3 Kästchen / Name passt nicht → nicht übernommen', ['4.3', '4.4', '4.5', '4.6'].every((id) => s2.stufen[id] == null && s2.unklar.includes(id)), s2);
+  const ohneKopf = I.lies(' 4.1.1 Positionswechsel im Bett ☐ ☒ ☐ ☐\n', P);
+  ok('[pflege-import] Kästchen: ohne Spaltenzeile → nicht übernommen', ohneKopf.stufen['1.1'] == null, ohneKopf.stufen);
+  ok('[pflege-import] Kästchen: Sonde 4.4.13 nie aus Kästchen', I.lies(kopf + ' 4.4.13 Ernährung parenteral oder über Sonde ☐ ☒ ☐ ☐\n', P).stufen['4.13'] == null);
+  // Gegenrechnung nur bei eindeutigen Angaben
+  const G = (a) => I.gegenrechnung(a, P);
+  ok('[pflege-import] Gegenrechnung: Grenzen Anlage 2 (Modul 6: 6 → 7,5; 7 → 11,25; Modul 4: 2 → 0)', G({ 6: { summe: 6, gewichtet: 3.75 } })[0].anlage2 === 7.5 && G({ 6: { summe: 7, gewichtet: 11.25 } }).length === 0 && G({ 4: { summe: 2, gewichtet: 10 } })[0].anlage2 === 0);
+  ok('[pflege-import] Gegenrechnung: keine Meldung bei Kommasumme, fehlender Angabe oder Summe über dem Höchstwert', G({ 5: { summe: NaN, gewichtet: 5 }, 1: { gewichtet: 2.5 }, 6: { summe: 19, gewichtet: 15 } }).length === 0);
+  const wid = I.lies('Summe der Einzelpunkte Modul 2: 8 Punkte\nGewichtete Punkte Modul 2: 7,50\nGewichtete Punkte Modul 2: 3,75\nSumme der Einzelpunkte Modul 5: 1,5 Punkte Gewichtete Punkte Modul 5: 5,00', P);
+  ok('[pflege-import] Gegenrechnung: Punkt als Dezimalzeichen („11.25“ nicht als 11), Lesefehler „2 50“ → keine Meldung',
+    I.lies('Summe der Einzelpunkte Modul 6: 7 Punkte Gewichtete Punkte Modul 6: 11.25. Summe der Einzelpunkte Modul 1: 5. Gewichtete Punkte Modul 1: 2 50', P).abweichungen.length === 0);
+  ok('[pflege-import] Gegenrechnung: Modul 3 „0 (entfällt)“ neben höherem Modul 2 → keine Meldung; Modul 2 zu niedrig → Meldung',
+    I.lies('Summe der Einzelpunkte Modul 2: 8 Gewichtete Punkte Modul 2: 7,50 Summe der Einzelpunkte Modul 3: 2 Gewichtete Punkte Modul 3: 0,00 (entfällt)', P).abweichungen.length === 0 &&
+    I.lies('Summe der Einzelpunkte Modul 2: 8 Gewichtete Punkte Modul 2: 3,75 Summe der Einzelpunkte Modul 3: 2 Gewichtete Punkte Modul 3: 3,75', P).abweichungen.map((x) => x.modul).join() === '2');
+  ok('[pflege-import] Gegenrechnung: widersprüchliche Angaben und Kommasumme → keine Meldung', wid.abweichungen.length === 0, wid);
+}
+
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Pflegegutachten-Check: alle ${n} Prüfungen bestanden (${kombis} Grenzfall-Kombinationen nachgerechnet, ${geprueft} auf Minimalität geprüft)`);
 process.exit(f ? 1 : 0);
