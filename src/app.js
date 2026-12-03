@@ -2053,7 +2053,9 @@
       var r = g(LINK_FUER[f.id]);
       h += '<section class="ant-zeile ant-form" data-ant="f-' + esc(f.id) + '" data-leistung="' + esc(LINK_FUER[f.id] || f.id) + '"><h4 lang="de" dir="ltr">' + esc(f.titel) + '</h4>' +
         '<p class="form-link"><a class="btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('f.formsLink')) + '</a>' +
-        (f.url2 ? ' <a class="btn ghost" href="' + esc(f.url2) + '" target="_blank" rel="noopener">' + esc(t('f.onlineLink')) + '</a>' : '') + '</p>' + satzP(formSatz(f)) + hilfe(f) + tipp(r) + '</section>';
+        '</p>' +
+        // Zweiter Weg (Wohngeld Bayern: Online-Antrag BayernPortal) als Textlink, nicht als zweiter Knopf: je Leistung genau eine Aktion (UX-Prüfung Nr. 5)
+        (f.url2 ? '<p class="small form-link2"><a href="' + esc(f.url2) + '" target="_blank" rel="noopener">' + esc(t('f.onlineLink')) + '</a></p>' : '') + satzP(formSatz(f)) + hilfe(f) + tipp(r) + '</section>';
     });
     briefe.forEach(function (r) {
       var bekannt = empfBekannt(r.id) || Object.prototype.hasOwnProperty.call(empfEdit, r.id);
@@ -2113,7 +2115,7 @@
       b.push({ t: 'small', text: tL(j.r.steps.tip) });
     });
     var fl = formPlan().filter(function (f) { return f.art === 'link'; });
-    if (fl.length) { b.push({ t: 'h', sub: true, text: t('f.forms') }); fl.forEach(function (f) { b.push({ t: 'li', text: f.titel + ': ' + f.url }); }); }
+    if (fl.length) { b.push({ t: 'h', sub: true, text: t('f.forms') }); fl.forEach(function (f) { b.push({ t: 'li', text: f.titel + ': ' + f.url + (f.url2 ? ' (' + t('f.onlineLink') + ': ' + f.url2 + ')' : '') }); }); }
     b.push({ t: 'small', text: t('rb.satz') }); // „Keine Rechtsberatung“ auf jedem Ausdruck
     return b;
   }
