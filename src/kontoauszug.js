@@ -12,7 +12,10 @@
 //  - IBAN, Kontonummern, BIC und lange Ziffernfolgen (Mandats-, Kunden-, Kartennummern) werden nie angezeigt (maskieren()).
 //  - Unsichere Zuordnung → Art „unklar“ (kein Haken möglich, bis die Person eine Art wählt). Nichts wird geraten.
 // Schalter: scripts/build.js UMFAENGE[..].kontoauszug (Start-Version: aus, Modul dann nicht im Paket) → src/app.js KONTOAUSZUG.
-// Sprache: Deutsch und Einfache Sprache (Texte unten in UI). Andere App-Sprachen: deutscher Text (lang="de") mit Hinweis pu.nurDe.
+// Sprache: Deutsch und Einfache Sprache (Texte unten in UI, ARTEN). Die 12 anderen App-Sprachen: src/lang/kontoauszug/<Sprache>.json,
+// Schlüssel kto.ui.* und kto.art.* (Liste: texte(); kommen mit der Sprache, erst bei Bedarf, src/sprachladen.js; Prüfung
+// test/test-kontoauszug-sprachen.js). Fehlt die Übersetzung: deutscher Text (lang="de") mit Hinweis pu.nurDe.
+// Die Suchwörter der Erkennung (deutsche Buchungstexte) bleiben in jeder Sprache deutsch.
 // Keine eigenen Zahlen oder Rechtsaussagen: nur Zuordnung von Beträgen zu vorhandenen Feldern des Checks.
 var Kontoauszug = (function () {
   'use strict';
@@ -349,8 +352,19 @@ var Kontoauszug = (function () {
   // ---------- Oberfläche ----------
   var ctx = null, sek = null, ergebnis = null, busy = false, meldung = '', status = '';
   function einfach() { return !!(ctx && ctx.einfach && ctx.einfach()); }
-  function ui(k, p) { var x = UI[k], s = x ? x[einfach() ? 1 : 0] : k; if (p) Object.keys(p).forEach(function (n) { s = s.split('{' + n + '}').join(String(p[n])); }); return s; }
-  function artName(a) { var x = ARTEN[a]; return x ? x[einfach() ? 1 : 0] : a; }
+  function sprache() { return ctx && ctx.lang ? ctx.lang() : 'de'; }
+  // Übersetzung zum Schlüssel k (kto.*) in der App-Sprache, sonst Deutsch bzw. Einfache Sprache
+  function tk(k, x) { var l = sprache(), d = l !== 'de' && typeof I18N !== 'undefined' && I18N[l]; return d && typeof d[k] === 'string' ? d[k] : x ? x[einfach() ? 1 : 0] : k; }
+  function uebersetzt() { var l = sprache(); return l === 'de' || (typeof I18N !== 'undefined' && !!I18N[l] && typeof I18N[l]['kto.ui.h'] === 'string'); }
+  function ui(k, p) { var s = tk('kto.ui.' + k, UI[k]); if (p) Object.keys(p).forEach(function (n) { s = s.split('{' + n + '}').join(String(p[n])); }); return s; }
+  function artName(a) { return ARTEN[a] ? tk('kto.art.' + a, ARTEN[a]) : a; }
+  // Alle sichtbaren Texte mit Schlüssel: { 'kto.…': [Deutsch, Einfach] } (Prüfung der Übersetzungen: test/test-kontoauszug-sprachen.js)
+  function texte() {
+    var o = {};
+    Object.keys(UI).forEach(function (k) { o['kto.ui.' + k] = UI[k]; });
+    Object.keys(ARTEN).forEach(function (k) { o['kto.art.' + k] = ARTEN[k]; });
+    return o;
+  }
   function t(k, p) { return ctx && ctx.t ? ctx.t(k, p) : k; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
@@ -372,8 +386,9 @@ var Kontoauszug = (function () {
     var kopf = typeof Navigation !== 'undefined' && Navigation.kopf ? Navigation.kopf(document, t, { id: 'kaClose' }) : knopf('linkbtn', '← ' + t('nav.zurueck'), schliessen);
     kopf.classList.add('no-print'); s.appendChild(kopf);
     var zu = kopf.querySelector ? kopf.querySelector('button') : null; if (zu) zu.addEventListener('click', function (e) { e.preventDefault(); schliessen(); });
-    if (ctx && ctx.lang && ctx.lang() !== 'de') s.appendChild(el('p', 'small ka-nurde', t('pu.nurDe')));
-    var box = el('div', 'ka-inhalt'); box.setAttribute('lang', 'de'); box.setAttribute('dir', 'ltr'); s.appendChild(box);
+    var nurDe = !uebersetzt();
+    if (nurDe) s.appendChild(el('p', 'small ka-nurde', t('pu.nurDe')));
+    var box = el('div', 'ka-inhalt'); if (nurDe) { box.setAttribute('lang', 'de'); box.setAttribute('dir', 'ltr'); } s.appendChild(box);
     if (ergebnis) ergebnisRender(box); else eingabeRender(box);
     if (fokus) { var h = s.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } } }
   }
@@ -551,7 +566,7 @@ var Kontoauszug = (function () {
     document.querySelectorAll('.ka-status').forEach(function (p) { p.textContent = status; p.hidden = !status; });
   }
   function neuZeichnen() {
-    document.querySelectorAll('[data-ka-einstieg]').forEach(function (b) { b.textContent = ui('knopf'); if (ctx && ctx.lang && ctx.lang() !== 'de') b.setAttribute('lang', 'de'); else b.removeAttribute('lang'); });
+    document.querySelectorAll('[data-ka-einstieg]').forEach(function (b) { b.textContent = ui('knopf'); if (!uebersetzt()) b.setAttribute('lang', 'de'); else b.removeAttribute('lang'); });
     if (offen()) render(false);
   }
   // Einstieg: dezenter Knopf „Werte vom Kontoauszug übernehmen“ (im Formular unter der Einleitung zum Einkommen; Frage für Frage auf der Einkommensfrage)
@@ -561,7 +576,7 @@ var Kontoauszug = (function () {
     if (vorh) return vorh;
     var box = el('div', 'ka-einstieg-box');
     var b = knopf('btn ghost ka-einstieg', ui('knopf'), oeffnen); b.setAttribute('data-ka-einstieg', '');
-    if (ctx && ctx.lang && ctx.lang() !== 'de') b.setAttribute('lang', 'de');
+    if (!uebersetzt()) b.setAttribute('lang', 'de');
     box.appendChild(b);
     var st = el('p', 'small ka-status'); st.setAttribute('role', 'status'); st.hidden = !status; st.textContent = status; box.appendChild(st);
     nach.parentNode.insertBefore(box, nach.nextSibling);
@@ -571,6 +586,6 @@ var Kontoauszug = (function () {
 
   return { init: init, oeffnen: oeffnen, schliessen: schliessen, offen: offen, sprache: neuZeichnen, einstieg: einstieg,
     lesen: lesen, buchungen: buchungen, zuordnen: zuordnen, maskieren: maskieren, betragIn: betragIn, datumIn: datumIn, aenderungen: aenderungen,
-    UI: UI, ARTEN: ARTEN };
+    texte: texte, UI: UI, ARTEN: ARTEN };
 })();
 if (typeof module !== 'undefined') module.exports = Kontoauszug;
