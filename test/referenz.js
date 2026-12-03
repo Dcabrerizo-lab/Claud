@@ -773,11 +773,19 @@ const lohnIII = (lohn, e) => require('../src/rules.js').nettoLohn(lohn, { stkl: 
 // § 153 SGB III zieht die Lohnsteuer trotzdem ab (Prüfung 02.12.2026)
 const lstK = (lohn, e, k) => { const t = require('../src/rules.js').lohnsteuerMonat(lohn, { stkl: k, heute: e.heute ? Number(e.heute) : undefined }); return t.lst + t.soli; };
 // ---------- Arbeitslosengeld I (§§ 137, 147, 149 SGB III) ----------
+// Seit 03.12.2026: Rente als Einkommen jeder erwachsenen Person -> höchstens „möglich“ (Ruhen bei Altersrente oder voller
+// EM-Rente, § 156 Abs. 1 Satz 1 Nr. 3, 4 SGB III, gesetze-im-internet.de/sgb_3/__156.html, Abruf 03.12.2026; welche Rente es ist, ist unbekannt)
 function arbeitslosengeld(e) {
+  const r = arbeitslosengeld0(e), h = haushalt(e);
+  const alleRente = h.p.length === h.erwachsene && h.p.every((x) => x.art === 'rente' && x.brutto > 0);
+  return alleRente && r.level === 'ja' ? Object.assign({}, r, { level: 'vielleicht' }) : r;
+}
+function arbeitslosengeld0(e) {
   const h = haushalt(e);
   const bekommt = h.p.some((x) => x.art === 'alg');
   if (bekommt) return { level: 'na' };
-  if (e.arbeitSit === 'krank' && e.krankWochen === 'ende') return { level: 'vielleicht' };
+  // Nahtlosigkeit (§ 145 SGB III) auch nur bis zur Regelaltersgrenze (§ 136 Abs. 2 SGB III; seit 03.12.2026)
+  if (e.arbeitSit === 'krank' && e.krankWochen === 'ende') return { level: h.rente && h.erwachsene !== 2 ? 'nein' : 'vielleicht' };
   if (e.arbeitSit !== 'arbeitslos') return { level: 'nein' };
   // Paar: Das Geburtsjahr gilt der ältesten Person; die jüngere kann die Regelaltersgrenze noch nicht erreicht haben (§ 136 Abs. 2 SGB III)
   if (h.rente) return { level: h.erwachsene === 2 ? 'vielleicht' : 'nein' };

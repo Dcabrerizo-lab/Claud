@@ -2391,14 +2391,30 @@ const Rules = (function () {
   // Abs. 5 Nr. 1 SGB III, https://www.gesetze-im-internet.de/sgb_3/__138.html, Abruf 20.11.2026): im Asylverfahren oder mit Duldung
   // hängt das an der Arbeitserlaubnis -> höchstens „möglich“ mit Hinweis
   function alg1(h) {
-    return asylHoechstens(h, alg10(h), 'alg1.asyl');
+    return asylHoechstens(h, algRente(h, alg10(h)), 'alg1.asyl');
+  }
+  // Rente als Einkommen jeder erwachsenen Person (dann bekommt sie auch die arbeitslose Person): Bei einer Altersrente oder einer Rente wegen
+  // voller Erwerbsminderung ruht das Arbeitslosengeld (§ 156 Abs. 1 Satz 1 Nr. 3, 4 SGB III, gesetze-im-internet.de/sgb_3/__156.html,
+  // Abruf 03.12.2026); bei Witwenrente oder Rente wegen teilweiser Erwerbsminderung nicht. Welche Rente es ist, fragt die App nicht:
+  // höchstens „möglich“ mit Hinweis vorn (wie emrente.laeuft). Bis 03.12.2026 „wahrscheinlich“ mit Betrag neben laufender Rente.
+  function algRente(h, r) {
+    if (r.level !== 'ja' && r.level !== 'vielleicht') return r;
+    const pers = h.pers || [], hat = (p) => pers.some((x, i) => x[0] === 'rente' && x[1] > 0 && (h.liste ? x[5] === p : i === p - 1));
+    if (!(hat(1) && (h.adults !== 2 || hat(2)))) return r;
+    return mk(r.id, 'vielleicht', 'vielleicht', [['alg1.rente']].concat(r.tx));
   }
   function alg10(h) {
     const id = 'alg1';
     const melden = ['alg1.melden'];
     if (h.art1 === 'alg' || (h.adults === 2 && h.art2 === 'alg') || (h.pers || []).some((x) => x[0] === 'alg' && x[1] > 0)) return mk(id, 'na', 'na', [['alg1.na']]);
     // Krankengeld läuft aus: Arbeitslosengeld trotz eingeschränkter Leistungsfähigkeit (Nahtlosigkeit, § 145 SGB III)
-    if (h.arbeitSit === 'krank' && h.krankWochen === 'ende') return mk(id, 'vielleicht', 'vielleicht', [['alg1.nahtlos'], melden]);
+    // Auch hier gilt § 136 Abs. 2 SGB III (kein Anspruch ab der Regelaltersgrenze; gesetze-im-internet.de/sgb_3/__136.html, Abruf 24.11.2026,
+    // docs/PRUEFLISTE.md `alter-paar`; Lücke gefunden mit dem Zufallsabgleich unpassender Karten 03.12.2026):
+    // allein über der Grenze „nein“, beim Paar (Alter der ältesten Person) „möglich“ mit Hinweis. Bis 03.12.2026 auch mit 80 Jahren „möglich“.
+    if (h.arbeitSit === 'krank' && h.krankWochen === 'ende') {
+      if (h.alter && h.adults !== 2) return mk(id, 'nein', 'vorausFehlt', [['alg1.alter']]);
+      return mk(id, 'vielleicht', 'vielleicht', [['alg1.nahtlos']].concat(h.alter ? [['alg1.alter']] : [], [melden]));
+    }
     if (h.arbeitSit !== 'arbeitslos') return mk(id, 'nein', 'vorausFehlt', [['alg1.keine']]);
     // Bei einem Paar gilt das Geburtsjahr der ältesten Person; die jüngere kann arbeitslos sein und die Grenze noch nicht erreicht haben
     // (§ 136 Abs. 2 SGB III: kein Anspruch erst ab der Regelaltersgrenze) – dann nicht verneinen.
