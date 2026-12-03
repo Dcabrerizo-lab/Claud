@@ -128,23 +128,28 @@ Welche Hilfen stehen dir zu und wo musst du hin? Prüfe 32 Leistungen und finde 
 
 `tools/store-bilder.js` ist auf die Start-Version umgestellt (ab 02.12.2026): vorher `npm run build:app:start` (oder `UMFANG=start node scripts/build-app.js`),
 dann `node tools/store-bilder.js`. Motive: Startseite („Welche Hilfen stehen dir zu?“), Ergebnis mit Beträgen, **Stelle per PLZ** (Anschrift einer Stelle
-außerhalb Bayerns, Muster-PLZ in Leipzig), Brief vom Amt (nach dem Umbau der Bescheid-Prüfung für Privatnutzer neu aufnehmen; kein Bild mit Widerspruchsbegründung), Pflege, Antragsmappe, **Fristen & Anträge**, **Daten bleiben bei dir** (Einstellungen →
+außerhalb Bayerns, Muster-PLZ in Leipzig), Brief vom Amt (Musterbescheid → Widerspruchsfrist, ohne Nachrechnen; kein Bild mit Widerspruchsbegründung), Pflege, Antragsmappe, **Fristen & Anträge**, **Daten bleiben bei dir** (Einstellungen →
 Sicherheit und Daten), Arabisch, nur iOS: eine Frage pro Seite. Keine Bilder mit „Geld und Schulden“, Haushaltsplan, Schulden-Liste, Pfändung oder „Ich ziehe aus“.
 Keine Wappen und Behördenlogos.
 
-### Store-Bilder erzeugen (Anleitung, geprüft 03.12.2026)
+### Store-Bilder erzeugen – alle 13 Sprachen (Anleitung, Stand 03.12.2026)
 
-Das Skript ist für die Start-Version richtig eingestellt: Es bricht ab, wenn `app/www` nicht die Start-Version ist; Motiv 7 zeigt **„Fristen & Anträge“**
-(Reiter `ordner`, Zeile „Fristen“), kein Motiv zeigt „Mein Ordner“, „Geld und Schulden“ oder „Ich ziehe aus“. Die Bilder sind **deutsch** (Bildtexte
-und App-Oberfläche), dazu Motiv 9 mit arabischer Oberfläche. Für die übrigen 12 Sprachen gibt es keine eigenen Bilder: Google Play und App Store zeigen
-dann die Bilder der Standardsprache (Deutsch). Eigene Bilder je Sprache wären ein späterer Schritt (Bildtexte in 13 Sprachen, Abläufe ohne deutsche
-Knopftexte); für den Start nicht nötig.
+Das Skript bricht ab, wenn die Quelle nicht die Start-Version ist. Es erzeugt **je Sprache** (de, en, tr, ar, ru, uk, pl, ro, fr, fa, fa-AF, ps, so)
+eigene Bilder: Oberfläche in der Sprache (gewählt wie ein Nutzer über Einstellungen → Anzeige und Sprache), Bildtexte aus `tools/store-bilder-texte.js`
+(von Claude übersetzt, muttersprachliche Prüfung offen). RTL (ar, fa, fa-AF, ps) wird geprüft: falsche Schreibrichtung → Abbruch.
+Motive (Play 8, iOS 10): Start mit den drei Kacheln, Ergebnis mit Musterhaushalt (Beispiel p1, PLZ 04109), Stelle per PLZ, **Brief prüfen** (fiktiver
+Musterbescheid per „Text einfügen“ → erkannte Widerspruchsfrist; kein Nachrechnen, das ist der Profi-Lizenz vorbehalten), Pflege (Pflegegrad 3),
+nur iOS: Antragsmappe („Maria Muster“), Fristen & Anträge (zwei gemerkte Muster-Fristen, relativ zu heute), Einstellungen → Sicherheit und Daten,
+„In 13 Sprachen“ (Ergebnis in anderer Sprache), nur iOS: eine Frage pro Seite.
 
 | Schritt | Befehl / Klick |
 |---|---|
-| 1 | Auf einem Rechner mit Node.js (nicht während andere Agenten laufen; braucht etwa 1–2 GB Speicher): `cd app && npm install && cd ..` |
-| 2 | `npx playwright install chromium` (einmalig) |
-| 3 | `npm run build:app:start` |
-| 4 | `node tools/store-bilder.js` → Ordner `store-bilder/` (steht in `.gitignore`, **nicht ins Repo**). `AUSGABE=<Ordner>` legt sie woanders ab. |
-| 5 | Hochladen: `store-bilder/play/*.png` (8 Bilder, 1080 × 1920), `play-symbol-512.png`, `play-werbegrafik-1024x500.png` in die Play Console; `store-bilder/ios-6.9/` und `ios-6.5/` (je 10 Bilder) in App Store Connect |
-| 6 | Vorher jedes Bild ansehen: keine echten Daten (nur „Maria Muster“, PLZ 04109), kein Widerspruch mit Begründung, keine Behördenlogos |
+| 1 | Quelle bauen: `npm run build:app:start` (App) **oder** `npm run build:web:start` (Web-Fassung `dist/solo-start.html`, reicht; wird genommen, wenn `app/www` fehlt, `QUELLE=web` erzwingt sie) |
+| 2 | Schriften: bei der Web-Fassung `SCHRIFTEN=<Ordner mit @fontsource/nunito, atkinson-hyperlegible, noto-sans-arabic>` (Standard `app/node_modules`) |
+| 3 | `AUSGABE=/home/claude/store-bilder node tools/store-bilder.js` (ohne `AUSGABE`: `store-bilder/` im Repo, steht in `.gitignore`, **nicht committen**). `SPRACHEN=de,ar` für einzelne Sprachen, `CHROME_PFAD=<chrome>` für einen anderen Browser, `DEBUG=1` legt bei Fehler `fehler.png` ab |
+| 4 | Ergebnis: `<AUSGABE>/<sprache>/play/` (8 × 1080 × 1920), `ios-6.9/` und `ios-6.5/` (je 10), `play-werbegrafik-1024x500.png`; im Hauptordner `play-symbol-512.png`, `logo-1024.png`. Rohaufnahmen in `<sprache>/roh/` (nicht hochladen) |
+| 5 | Zip ohne Rohaufnahmen: `cd <AUSGABE> && zip -qr SoLo-Store-Bilder.zip . -x '*/roh/*'` |
+| 6 | Vorher Stichproben ansehen: keine echten Daten (nur „Maria Muster“, PLZ 04109, „Jobcenter Musterstadt“), keine Behördenlogos, Texte nicht abgeschnitten; Skript meldet „WARNUNG Bildtext passt nicht“, wenn ein Bildtext nicht passt |
+
+Technik: ein Browser nach dem anderen (je Sprache ein eigener Start mit `--lang`, damit Datumsfelder z. B. TT.MM.JJJJ zeigen; Paschtu und Somali kennt
+Chrome nicht → deutsches Datumsformat). Dauer etwa 20–25 s je Sprache auf 2 Kernen.
