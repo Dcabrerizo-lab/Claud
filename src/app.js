@@ -18,6 +18,7 @@
   // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, Plan Punkt 9): Schalter in scripts/build.js (UMFAENGE.start.ausfuellhilfe: false;
   // SoLo Pflege & Rente: aus). Aus = kein Knopf in der Antragsmappe, #afStart und #scan unverändert.
   var AUSFUELLHILFE = /*AUSFUELLHILFE-AN*/ true;
+  var PDF_AUSFUELLEN = /*PDF-AUSFUELLEN-AN*/ true; // amtliche PDF-Formulare ausfüllen (src/pdf-ausfuellen.js, Plan Punkt 10; nur App, Start-Version: aus)
   // Abgefangene Skriptfehler (Prüfung 2.12.2026): nur im Speicher dieser Sitzung, nie gespeichert, nie automatisch gesendet. Unter „Hilfe → Fehler
   // melden“ kann die Person sie freiwillig als technische Zeile in den E-Mail-Entwurf übernehmen. Text in Anführungszeichen und lange Zahlen
   // fallen weg (Fehlermeldungen können Teile von Eingaben enthalten, z. B. bei JSON), von der Datei bleibt nur der Name.
@@ -2472,6 +2473,27 @@
       document.head.appendChild(s);
     });
     return pdfScript;
+  }
+  // Amtliches PDF-Formular ausfüllen (src/pdf-ausfuellen.js): pdf-lib und Schrift nachladen, neue Datei teilen oder (Android) in Downloads speichern
+  function pdfFormularCtx() {
+    var android = !!(plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'));
+    return {
+      lib: function () { return loadPdfLib().then(function (L) { return L.pdfLib; }); },
+      schrift: function () { return loadPdfLib().then(function (L) { return fetch('fonts/pdf/NotoSans-Regular.ttf').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return { schrift: new Uint8Array(b), fontkit: L.fontkit }; }); }); },
+      download: android,
+      ausgeben: function (bytes, name, art, msg) {
+        if (art === 'speichern') {
+          return plug('PdfAusgabe').speichern({ data: toBase64(bytes), name: name }).then(function (r) { msg.textContent = r && r.ort === 'Download' ? t('f.gespeichert', { name: r.name || name }) : t('f.gespeichertWahl'); },
+            function (e) { msg.textContent = /abgebrochen/.test(String(e && e.message || e)) ? '' : t('f.pdfFail'); });
+        }
+        var fs = plug('Filesystem'), sh = plug('Share');
+        if (!fs || !sh) { msg.textContent = t('f.pdfFail'); return Promise.resolve(); }
+        return fs.writeFile({ path: name, data: toBase64(bytes), directory: 'CACHE' })
+          .then(function (r) { return sh.share({ title: name, files: [r.uri] }).then(function () {}, function () {}); })
+          .then(function () { return fs.deleteFile({ path: name, directory: 'CACHE' }).catch(function () {}); })
+          .catch(function () { msg.textContent = t('f.pdfFail'); });
+      }
+    };
   }
   function pdfPages() {
     // Briefe und Angabenblatt sind deutsch. Die Unterlagen- und Formularliste folgt der Sprache; Arabisch kann pdf-lib nicht setzen, dort bleibt sie deutsch.
@@ -5536,7 +5558,8 @@
       state: function () { return state; }, person: function () { return person; }, started: function () { return started; },
       passend: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return Ausfuellhilfe.fuer(r.id); }).filter(Boolean) : []; },
       anlagen: function (id) { if (!started || !lastOut || typeof Formulare === 'undefined') return null; var f = Formulare.plan(state, person, lastOut.results).filter(function (x) { return Ausfuellhilfe.fuer(x.id) === id; })[0]; return f && f.hilfe ? f.hilfe : null; },
-      kopieren: function (v, cb) { var cp = plug('Clipboard'); if (cp) cp.write({ string: v }).then(function () { cb(true); }, function () { cb(false); }); else copyText(v, cb); }
+      kopieren: function (v, cb) { var cp = plug('Clipboard'); if (cp) cp.write({ string: v }).then(function () { cb(true); }, function () { cb(false); }); else copyText(v, cb); },
+      pdf: NATIVE && PDF_AUSFUELLEN && window.PdfAusfuellen ? pdfFormularCtx() : null // Plan Punkt 10: nur in der App (pdf-lib in www/pdf.js)
     });
     var afhZiel = FORMULAR_AUS ? $('afStart') : $('scan');
     if (afhZiel) Ausfuellhilfe.einstieg(afhZiel);

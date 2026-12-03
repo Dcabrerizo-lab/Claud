@@ -1025,6 +1025,12 @@
   .afh-wert .sc-kopiert { flex-basis: 100%; }
   .afh-passt { font-weight: 600; }
   .afh-quelle a { overflow-wrap: anywhere; }
+  /* PDF direkt ausfüllen (src/pdf-ausfuellen.js, Plan Punkt 10): Kontrollansicht vor dem Speichern */
+  .afh-pdf, .afh-pdf-form { display: grid; gap: 8px; min-width: 0; }
+  .afh-pdf h4 { margin: 0; }
+  .afh-pdf-zeile { display: grid; gap: 2px; }
+  .afh-pdf-zeile input { width: 100%; }
+  .afh-pdf-name { overflow-wrap: anywhere; }
   .ant-zeile:first-child { border-top: 0; padding-top: 0; }
   .ant-zeile h4 { margin: 0; font-size: var(--fs-m); hyphens: none; overflow-wrap: anywhere; }
   .ant-zeile p { margin: 0; }

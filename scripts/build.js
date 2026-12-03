@@ -51,10 +51,12 @@ const VARIANTEN = {
 //  - ausfuellhilfe: feste Ausfüllhilfen für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md; Plan Punkt 9).
 //    false = aus (Start-Version: #afStart bleibt wie es ist, kein Knopf in der Antragsmappe). Fehlt = an.
 //    SPÄTER FREISCHALTEN: in „start“ die Angabe ausfuellhilfe: false streichen (eine Zeile), neu bauen. In SoLo Pflege & Rente immer aus.
+//  - pdfAusfuellen: amtliche PDF-Formulare direkt ausfüllen (src/pdf-ausfuellen.js, Plan Punkt 10; nur App, braucht die Ausfüllhilfe).
+//    false = aus (Modul nicht im Paket). Fehlt = an. SPÄTER FREISCHALTEN: in „start“ pdfAusfuellen: false streichen. Pflege & Rente: aus.
 // Gilt nur für SoLo; SoLo Pflege & Rente bleibt unverändert (UMFANG wird dort nicht angewendet).
 const UMFAENGE = {
   voll: { aus: [] },
-  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js', ausfuellhilfe: false }
+  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js', ausfuellhilfe: false, pdfAusfuellen: false }
 };
 const BEREICHE = ['geld', 'ausziehen'];
 const ORDNER_TEILE_ALLE = ['fristen', 'antraege', 'ergebnis', 'pflege', 'vorgaenge', 'haushalt', 'schulden', 'pfaendung', 'ausziehen'];
@@ -65,6 +67,7 @@ function umfang(u) {
   x.aus.forEach((b) => { if (!BEREICHE.includes(b)) throw new Error('UMFANG ' + name + ': unbekannter Bereich ' + b); });
   (x.ordner || []).forEach((o) => { if (!ORDNER_TEILE_ALLE.includes(o)) throw new Error('UMFANG ' + name + ': unbekannter Ordner-Teil ' + o); });
   if ('ausfuellhilfe' in x && typeof x.ausfuellhilfe !== 'boolean') throw new Error('UMFANG ' + name + ': ausfuellhilfe muss true oder false sein');
+  if ('pdfAusfuellen' in x && typeof x.pdfAusfuellen !== 'boolean') throw new Error('UMFANG ' + name + ': pdfAusfuellen muss true oder false sein');
   (x.sprachenAus || []).forEach((l) => { if (!LANGS.includes(l) || l === 'de') throw new Error('UMFANG ' + name + ': unbekannte oder unzulässige Sprache ' + l); });
   return Object.assign({ id: name }, x);
 }
@@ -361,7 +364,7 @@ function render(opts = {}) {
   const vari = variante(opts.variante, opts.umfang);
   const pp = pruefpaket();
   const sprachTeile = i18nGeteilt(!!opts.native, vari);
-  const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), ausfuellhilfe: read('ausfuellhilfe-daten.js') + read('ausfuellhilfe.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), antraege: read('antraege.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(vari), denetz: denetzJs(vari), mehrarbeit: read('mehrarbeit.js'), beratung: read('beratung.js'), navigation: read('navigation.js'), bausteine: read('bausteine.js'), app: read('app.js') };
+  const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), ausfuellhilfe: read('ausfuellhilfe-daten.js') + read('ausfuellhilfe.js'), pdfAusfuellen: read('pdf-ausfuellen.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), antraege: read('antraege.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(vari), denetz: denetzJs(vari), mehrarbeit: read('mehrarbeit.js'), beratung: read('beratung.js'), navigation: read('navigation.js'), bausteine: read('bausteine.js'), app: read('app.js') };
   if (opts.native) {
     if (!parts.app.includes('/*NATIVE*/ false')) throw new Error('Marker /*NATIVE*/ fehlt in src/app.js');
     parts.app = parts.app.replace('/*NATIVE*/ false', 'true');
@@ -390,6 +393,10 @@ function render(opts = {}) {
   if (!parts.app.includes('/*AUSFUELLHILFE-AN*/ true')) throw new Error('Marker /*AUSFUELLHILFE-AN*/ fehlt in src/app.js');
   // Aus: Modul nicht ausliefern (Startgröße; Freischalten heißt ohnehin neu bauen). src/app.js prüft window.Ausfuellhilfe.
   if (vari.id !== 'solo' || vari.umfang.ausfuellhilfe === false) { parts.app = parts.app.replace('/*AUSFUELLHILFE-AN*/ true', 'false'); parts.ausfuellhilfe = ''; }
+  // PDF direkt ausfüllen (Plan Punkt 10): nur mit Ausfüllhilfe; aus = Modul nicht im Paket, PDF_AUSFUELLEN = false
+  if (!parts.app.includes('/*PDF-AUSFUELLEN-AN*/ true')) throw new Error('Marker /*PDF-AUSFUELLEN-AN*/ fehlt in src/app.js');
+  if (!parts.ausfuellhilfe || vari.umfang.pdfAusfuellen === false) parts.app = parts.app.replace('/*PDF-AUSFUELLEN-AN*/ true', 'false');
+  else parts.ausfuellhilfe += parts.pdfAusfuellen;
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');

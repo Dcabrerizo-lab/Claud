@@ -186,6 +186,8 @@ var Ausfuellhilfe = (function () {
     var qs = []; a.jetzt.forEach(function (j) { j.q.forEach(function (x) { if (qs.indexOf(x) < 0) qs.push(x); }); }); if (qs.indexOf(pl.formular.q) < 0) qs.push(pl.formular.q);
     k.appendChild(quelleEl(qs));
     box.appendChild(k);
+    // Punkt 10: amtliches PDF direkt ausfüllen (src/pdf-ausfuellen.js; nur App und nur mit Schalter, sonst ctx.pdf leer)
+    if (typeof PdfAusfuellen !== 'undefined' && ctx && ctx.pdf) PdfAusfuellen.karte(box, aktiv, { einfach: einf, state: ctx.state, person: ctx.person, started: ctx.started, pdf: ctx.pdf });
     // Anlagen nach den Angaben (aus der Antragsmappe, src/formulare.js; schon geprüfte Texte)
     var anl = ctx && ctx.anlagen ? ctx.anlagen(aktiv) : null;
     if (anl && anl.length) {
