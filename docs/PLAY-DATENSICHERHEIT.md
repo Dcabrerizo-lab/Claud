@@ -123,8 +123,8 @@ Eine Verbindung, die nur in der Release-Version oder nur auf bestimmten Handys e
 | Kontrolle | Zählregeln zählen (Kontroll-Ping 26 Pakete), WLAN aus, Mitschnitt mit 89.834 Paketen |
 
 **Was das ist:** Die WebView von Android (Chromium) läuft im Prozess von SoLo. Sie fragt zu Formularfeldern bei Google
-„Autofill-Vorhersagen“ ab (welche Art Feld ist das). Inhalt der Abfrage ist verschlüsselt; nach Chromium-Aufbau sind das
-Formular-Merkmale (Feldnamen, Signaturen), nicht die Eingaben – das ist aus dem Mitschnitt **nicht** belegbar, also als möglich behandeln.
+„Autofill-Vorhersagen“ ab (welche Art Feld ist das). Die Abfrage ist verschlüsselt: Was genau gesendet wird (nur Merkmale
+des Formulars oder mehr), ist aus dem Mitschnitt **nicht** belegbar.
 Eine Quelle von Google, die das für WebView beschreibt oder ein Abschalten anbietet, wurde nicht gefunden (Suche 03.12.2026).
 Dasselbe Verhalten melden andere Entwickler auch bei abgeschaltetem Autofill-Dienst (forum.ionicframework.com, Thema 232382, abgerufen 03.12.2026).
 
