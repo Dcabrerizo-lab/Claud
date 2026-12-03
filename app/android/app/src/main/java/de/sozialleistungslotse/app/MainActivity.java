@@ -26,7 +26,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PdfAusgabePlugin.class);
         registerPlugin(SoloSchutzPlugin.class); // Bildschirmfoto-Schutz (FLAG_SECURE), gesteuert aus src/app.js
         registerPlugin(SoloSchluesselPlugin.class); // Geräteschlüssel aus dem Android-Keystore für die verschlüsselte Ablage (src/geraet.js)
-        webViewNetzSperren(); // vor super.onCreate: gilt dann schon für die erste Seite
+        webViewNetzSperren(); // vor super.onCreate (vor dem Anlegen der WebView); greift laut Android-Doku nicht sicher sofort, die App-Seiten brauchen kein Netz
         super.onCreate(savedInstanceState);
         autofillAbschalten();
         schriftgroesseUebernehmen();
