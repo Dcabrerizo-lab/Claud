@@ -1,0 +1,10 @@
+{
+ "hinweis": "Ausnahmen der Link-Prüfung (tools/link-pruefung.js). Jede Ausnahme braucht einen Grund. nicht_pruefbar: Domain wird trotzdem abgefragt; schlägt das fehl, erscheint der Link unter „nicht prüfbar“ (nie verschwiegen).",
+ "ignorieren": [
+  { "muster": "^https?://www\\.w3\\.org/", "grund": "XML-Namensraum (kein Link für Nutzer)" },
+  { "muster": "^https://duckduckgo\\.com/\\?q=", "grund": "Suchvorlage, Suchbegriff wird in der App angehängt" }
+ ],
+ "nicht_pruefbar": [],
+ "weiterleitung_ok": [],
+ "kein_formular": []
+}

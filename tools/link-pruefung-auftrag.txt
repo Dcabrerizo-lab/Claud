@@ -1,0 +1,3 @@
+# Startet den Workflow „Link-Prüfung“ auf Arbeitszweigen (Änderung dieser Datei). Auf main: Zeitplan bzw. workflow_dispatch.
+# Zeile „issue: ja“ = Probelauf darf das Issue anlegen/aktualisieren.
+lauf: 1
