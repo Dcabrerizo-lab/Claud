@@ -501,6 +501,33 @@
   .kb-paar { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; }
   .kb-de { color: var(--muted); }
   @media (max-width: 560px) { .kb-paar { grid-template-columns: 1fr; gap: 0; } .kb-paar .kb-de { margin-bottom: 6px; } }
+  /* Gesprächsansicht (zweisprachig, src/klient.js Gespraech): links Sprache der Ratsuchenden, rechts Deutsch; ab 1000 px nebeneinander,
+     schmaler je Karte „Auf Deutsch zeigen“ (ohne Spaltenköpfe). Deutsche Zweitzeilen und der Knopf „Auf Deutsch“ der Karten entfallen (rechte Spalte ist Deutsch). */
+  .zs-an .de-netz, .zs-an .de-zeigen, .zs-an .wege-fuss { display: none !important; }
+  .zs-an > .zs-zeile + .zs-zeile, .zs-behaelter > .zs-zeile + .zs-zeile { margin-top: 12px; }
+  #cards.zs-an > .zs-zeile + .zs-zeile { margin-top: 0; }
+  .zs-zelle { min-width: 0; overflow-wrap: anywhere; }
+  .zs-zeile > .zs-rechts, .zs-sum-de { display: none; }
+  .zs-zeile.zs-de-zeigen > .zs-links, .zs-kopf { display: none; }
+  .zs-zeile.zs-de-zeigen > .zs-rechts { display: block; }
+  .zs-knopf { min-height: 44px; margin: 0 0 6px; }
+  .zs-kopf-t { margin: 0; font-weight: 800; color: var(--muted); }
+  .zs-rechts input, .zs-rechts select, .zs-rechts textarea, .zs-rechts form, .zs-rechts .vl-leiste, .zs-rechts .fri-merken { display: none !important; }
+  @media (min-width: 62.5em) { /* ca. 1000 px */
+    .zs-zeile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: stretch; direction: ltr; } /* links immer die Sprache der Ratsuchenden, auch in RTL; Zellen haben eigenes dir */
+    .zs-zeile > .zs-zelle, .zs-zeile.zs-de-zeigen > .zs-links, .zs-zeile > .zs-rechts { display: flex; flex-direction: column; }
+    .zs-zelle > * { flex: 1 1 auto; }
+    .zs-zelle > :not(article):not(section):not(.weg-gruppe):not(details) { flex: 0 0 auto; }
+    .zs-kopf { display: grid; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 0; border-bottom: 2px solid var(--line); }
+    .zs-knopf { display: none; }
+    .zs-sum-de { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
+    .cols:has(#cards.zs-an) { grid-template-columns: minmax(0, 1fr); } /* Ergebnis zweispaltig: volle Breite statt Spalte neben dem Fragebogen */
+  }
+  @media print {
+    .zs-zeile { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px; break-inside: avoid; direction: ltr; }
+    .zs-zeile > .zs-zelle { display: block !important; }
+    .zs-knopf { display: none !important; }
+  }
   @media print {
     .kb-blatt, .kb-blatt * { color: #000 !important; background: #fff !important; }
     .kb-paar { grid-template-columns: 1fr 1fr !important; }
@@ -2453,6 +2480,9 @@
           <p class="small muted" id="beratungT" data-t="set.beratung.t"></p>
           <p><button type="button" class="schalter" id="sfAllesBtn" role="switch" aria-checked="false" aria-describedby="sfAllesT"><span class="schalter-t" data-t="sf.set.alles"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="sfAllesT" data-t="sf.set.alles.t"></p>
+          <!-- Gesprächsansicht (zweisprachig): nur mit Profi-Lizenz im Beratungsmodus (src/app.js zsSchalter, src/klient.js Gespraech) -->
+          <p><button type="button" class="schalter" id="zsBtn" role="switch" aria-checked="false" aria-disabled="true" aria-describedby="zsT"><span class="schalter-t" data-t="kb.gs.schalter"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
+          <p class="small muted" id="zsT"></p>
         </div>
         <!-- Profi-Lizenz für Beratungsstellen (erweiterungen/profi.js baut den Inhalt): volle Bescheid-Auswertung nur im Beratungsmodus mit Lizenz -->
         <div class="set-gruppe" id="profiLizenz"></div>

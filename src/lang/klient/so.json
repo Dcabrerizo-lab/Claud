@@ -97,5 +97,14 @@
   "kb.vorschau": "Tus muuqaalka hore ee warqadda",
   "kb.vorschau.zu": "Qari muuqaalka hore",
   "kw.qr.zuViel": "Tani waa ku badan tahay koodh QR. U wadaag fayl SoLo ahaan ama calaamadee wax yar.",
-  "kw.imp.pinZeigen": "Tus PIN-ka"
+  "kw.imp.pinZeigen": "Tus PIN-ka",
+  "kb.gs.schalter": "Muuqaalka wadahadalka (laba luqadood)",
+  "kb.gs.t": "Wuxuu dhinac dhinac u tusaa natiijada, sharaxaadda warqadda, waqtiyada kama dambaysta ah iyo adeegyada daryeelka: bidix luqadda qofka la-talinta raadinaya, midig Jarmal. Taleefanka, kaar kasta wuxuu leeyahay badhanka „Ku tus Jarmal“.",
+  "kb.gs.nurFremd": "Wuxuu shaqeeyaa oo keliya marka abka aan loo dejin Jarmal.",
+  "kb.gs.lizenz": "Ruqsadda xirfadlaha ee xarumaha la-talinta.",
+  "kb.gs.beratung": "Wuxuu shaqeeyaa marka habka la-talintu shidan yahay.",
+  "kb.gs.links": "Luqadda qofka la-talinta raadinaya",
+  "kb.gs.rechts": "Jarmal",
+  "kb.gs.de": "Ku tus Jarmal",
+  "kb.gs.zurueck": "Ku noqo luqaddayda"
 }

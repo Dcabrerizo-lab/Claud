@@ -97,5 +97,14 @@
   "kb.vorschau": "=",
   "kb.vorschau.zu": "=",
   "kw.imp.pinZeigen": "=",
-  "kw.qr.zuViel": "Das ist zu viel für einen QR-Code. Teile es als SoLo-Datei. Oder mach weniger Haken."
+  "kw.qr.zuViel": "Das ist zu viel für einen QR-Code. Teile es als SoLo-Datei. Oder mach weniger Haken.",
+  "kb.gs.schalter": "Gesprächs-Ansicht in 2 Sprachen",
+  "kb.gs.t": "Zeigt das Ergebnis, Briefe, Fristen und Pflege-Leistungen in 2 Spalten: links in der Sprache der Person, die Rat sucht. Rechts auf Deutsch. Auf dem Handy hat jede Karte einen Knopf: „Auf Deutsch zeigen“.",
+  "kb.gs.nurFremd": "Das geht nur, wenn die App nicht auf Deutsch ist.",
+  "kb.gs.lizenz": "Nur mit der Profi-Lizenz für Beratungs-Stellen.",
+  "kb.gs.beratung": "Das geht nur, wenn der Beratungs-Modus an ist.",
+  "kb.gs.links": "Sprache der Person, die Rat sucht",
+  "kb.gs.rechts": "=",
+  "kb.gs.de": "=",
+  "kb.gs.zurueck": "Zurück zur eigenen Sprache"
 }
