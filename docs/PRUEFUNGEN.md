@@ -73,3 +73,5 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 | MobSF (Statikscan der APK) | weggelassen: APK-Build plus MobSF-Image kosten etwa 15–20 Minuten je Lauf; die Befunde (Manifest, Rechte, Netzwerk) decken `test/test-sicherheit.js` und `test/e2e-sicherheit.js` schon ab, der Rest wären ohne Handpflege meist Fehlalarme |
 
 **Stand 03.12.2026 (lokal, OSV-Scanner v2.7.0):** `npm audit --omit=dev`: 0 Lücken in beiden Lockfiles. OSV: 0 Meldungen in ausgelieferten Paketen; 20 Meldungen (19 hoch, 1 mittel) im Entwicklungswerkzeug `tar` 7.5.22 (über die Capacitor-CLI in `app/package-lock.json`, dev), behoben ab 7.5.24 bzw. 8.0.0. Kein Befund für die App; `tar` bei Gelegenheit aktualisieren.
+
+**Erster Lauf auf GitHub (03.12.2026, Lauf 47157803179):** kein Befund. Geprüft: beide package-lock.json, 95 Android-Bibliotheken der App (releaseRuntimeClasspath), iOS `Package.resolved` (unter Linux auflösbar). Der Lauf davor (alle Gradle-Konfigurationen) hatte Issue #253 angelegt (Fehlalarm aus Build-Werkzeugen); der Lauf ohne Befund hat es selbst geschlossen.
