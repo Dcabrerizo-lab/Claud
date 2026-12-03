@@ -71,3 +71,4 @@ node test/test-ausfuellhilfe-sprachen.js
 node test/test-pwa.js
 node test/test-pdf-ausfuellen.js
 node test/test-kontoauszug.js
+node test/test-erw-rechtstexte.js

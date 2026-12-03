@@ -28,6 +28,8 @@ const Nebenkosten = (function () {
   // Sonstige zuerst: „Dachrinnenreinigung“ ist keine Gebäudereinigung, sondern eine sonstige Betriebsart (nur mit Vereinbarung)
   const REIHENFOLGE = [17, 5, 3, 2, 4, 7, 11, 12, 8, 9, 10, 13, 14, 15, 16, 1];
   // Nicht umlagefähig (vor den Arten geprüft): Stichwort → Begründung
+  // Kabel-TV: § 2 Nr. 15 Buchst. a und b BetrKV (Nutzungsentgelte, Urheberrechtsgebühren, Grundgebühren nur bis 30.06.2024; Betriebsstrom bleibt; Satz 2: nicht für Anlagen ab 01.12.2021),
+  // § 230 Abs. 4 TKG (Übergang bis 30.06.2024). Quelle: gesetze-im-internet.de/betrkv/__2.html und /tkg_2021/__230.html, abgerufen 03.12.2026
   const NICHT = [
     [['verwaltung', 'hausverwaltung'], 'Verwaltungskosten sind keine Betriebskosten (§ 1 Abs. 2 Nr. 1 BetrKV).'],
     [['reparatur', 'instandhaltung', 'instandsetzung', 'erneuerung', 'austausch', 'sanierung', 'neuanschaffung'], 'Reparaturen und Instandhaltung trägt der Vermieter (§ 1 Abs. 2 Nr. 2 BetrKV).'],
@@ -36,7 +38,7 @@ const Nebenkosten = (function () {
     [['leerstand'], 'Kosten für leer stehende Wohnungen trägt der Vermieter.'],
     [['rechtsschutz', 'mietausfall'], 'Rechtsschutz- und Mietausfallversicherungen schützen den Vermieter und sind nicht umlagefähig.'],
     [['notdienst'], 'Eine Notdienstpauschale des Hausmeisters ist nicht umlagefähig (BGH, Urteil vom 18.12.2019, VIII ZR 62/19).'],
-    [['kabel', 'kabelfernsehen', 'kabelanschluss', 'antenne', 'tv-gebühr', 'fernseh'], 'Kabelfernsehen ist seit dem 1.7.2024 nicht mehr über die Nebenkosten umlagefähig (Ende des Nebenkostenprivilegs, § 2 Nr. 15 BetrKV neue Fassung).']
+    [['kabel', 'kabelfernsehen', 'kabelanschluss', 'antenne', 'tv-gebühr', 'fernseh'], 'Kabelfernsehen (Kabelanschluss, Grundgebühren, Gebühren für die Kabelweitersendung) darf seit dem 1.7.2024 nicht mehr über die Nebenkosten abgerechnet werden (Ende des Nebenkostenprivilegs, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Weiter umlagefähig ist nur der Betriebsstrom einer Gemeinschafts-Antenne oder einer Verteilanlage im Haus, bei der Antenne auch ihre regelmäßige Prüfung, wenn die Anlage vor dem 1.12.2021 errichtet wurde. Bitte prüfen, ob der Posten nur solche Kosten enthält.']
   ];
   const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
