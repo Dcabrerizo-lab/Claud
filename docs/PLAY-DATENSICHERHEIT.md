@@ -5,8 +5,14 @@ Diese Datei ist die ausführliche Unterlage: Was verarbeitet die Texterkennung (
 
 ## 1. Das Wichtigste in einem Satz
 
-SoLo sendet ab Build 154 **keine Daten** an David oder an Google. Im Formular gilt deshalb: **„Erhebt Daten: Nein. Teilt Daten: Nein.“** –
+SoLo ist ab Build 154 so gebaut, dass es **keine Daten** an David oder an Google sendet (gemessen bisher nur im Emulator, siehe Kasten unten). Im Formular gilt dann: **„Erhebt Daten: Nein. Teilt Daten: Nein.“** –
 aber erst umstellen, wenn **kein** Track mehr einen Build 153 oder älter anbietet (siehe Abschnitt 4).
+
+> **Stand 03.12.2026:** Der automatische Netzmitschnitt (Abschnitt 7) hatte eine Verbindung der App gefunden: Die eingebaute
+> WebView fragte bei Formularen `content-autofill.googleapis.com` ab (Issue #256). Abhilfe in der App (WebView-Netzsperre, Abschnitt 7);
+> Mitschnitt danach **grün** (Lauf 47182100355, Testlauf auf Branch `claude/pr-netz`). Gilt, sobald diese Änderung in main und im Build 154 ist.
+> **Gemessen ist nur:** Emulator (Android 15), Test-Version der App (Debug), WebView 124. Die Store-Version (Build 154) auf einem echten Handy ist **noch nicht gemessen**.
+> Darum vor dem Umstellen des Formulars einmal den Handtest aus Abschnitt 5 mit Build 154 machen.
 
 ## 2. Was ML Kit laut Google verarbeitet
 
@@ -35,7 +41,10 @@ Google sagt auf der Seite **nicht**, wie man das Melden abschaltet, und gibt **k
 | Keine Firebase-, Analyse- oder Werbe-Bibliothek; `google-services` nicht aktiv (keine `google-services.json`) | `app/android/app/build.gradle` | Durchsicht 02.12.2026 |
 | Sicherung in der Cloud und Übertragung von Gerät zu Gerät aus | `android:allowBackup="false"`, `res/xml/data_extraction_rules.xml` | `test/test-store-start.js` |
 
-**Noch offen:** ein Netzmitschnitt am echten Handy (Abschnitt 5). Er bestätigt den Befund zusätzlich. Er ist keine Pflicht, aber der sicherste Beleg.
+**Automatischer Beleg:** Netzmitschnitt der echten App im Emulator bei jedem Lauf der schweren Tests (Abschnitt 7).
+Er ist der laufende Beleg, ersetzt den Handtest am echten Handy (Abschnitt 5) aber **nicht ganz**: Store-Version, echtes Handy und neuere WebView misst er nicht (Grenze in Abschnitt 7).
+Den Handtest darum einmal mit Build 154 machen, bevor das Formular umgestellt wird.
+Stand 03.12.2026: **grün** nach Abhilfe gegen die Autofill-Abfrage der WebView (Lauf 47182100355, Abschnitt 7).
 
 ## 4. Was David im Formular „Datensicherheit“ ankreuzt
 
@@ -52,7 +61,8 @@ Play Console → SoLo → **Richtlinien und Programme** → **App-Inhalte** → 
 Angabe weiter: „Erhebt: Ja. Teilt: Nein.“ → „App-Informationen und Leistung: Diagnose“ und „Geräte- oder andere IDs“, Zweck „Analyse“.
 Erst wenn **alle** Tracks Build 154 oder neuer haben, auf „Nein“ umstellen und speichern.
 
-Wer ganz vorsichtig sein will: erst den Netzmitschnitt (Abschnitt 5) machen, dann umstellen.
+**Vorher:** den Netzmitschnitt am Handy (Abschnitt 5) einmal mit Build 154 machen, dann umstellen. Grund: Der automatische Mitschnitt (Abschnitt 7) misst nur den Emulator und die Test-Version.
+David ist für die Angabe allein verantwortlich; sie muss jederzeit stimmen (Play Console-Hilfe, answer/10787469, abgerufen 03.12.2026).
 
 ## 5. Netzmitschnitt am Handy (für David, ohne Technikwissen)
 
@@ -79,3 +89,89 @@ Danach PCAPdroid wieder deinstallieren (wird nicht mehr gebraucht).
 
 iPhone: Texterkennung mit Apple Vision auf dem Gerät, keine Bibliothek von Google. Angabe in App Store Connect: „Keine Daten erfasst“
 (`docs/APPLE-REVIEW-ANTWORT.md`, `app/ios/App/App/PrivacyInfo.xcprivacy`: kein Tracking, keine erhobenen Daten).
+
+## 7. Automatischer Netzmitschnitt (Emulator, ergänzt den Handtest)
+
+Seit 03.12.2026 läuft bei jedem Lauf der **Schweren Tests** (`.github/workflows/schwer.yml`: sonntags, vor Releases, von Hand)
+im Job „Android-Emulator API 35“ ein Netzmitschnitt der echten Debug-APK. Nur dieser Teil: Actions → Schwere Tests → Run workflow → Haken „nur_netz“.
+
+**Was passiert** (`tools/netz-mitschnitt.sh`, Bedienung `tools/netz-bedienung.js`, Auswertung `tools/netz-auswertung.js`):
+
+| Schritt | Was |
+|---|---|
+| Aufzeichnung | Der Emulator schreibt allen Netzverkehr des Geräts mit (Option `-tcpdump`, Datei `netz-mitschnitt.pcap`). WLAN ist dabei aus, damit alles über die aufgezeichnete Mobilfunk-Schnittstelle läuft. |
+| Zuordnung zur App | Kernel-Zähler nur für die UID von SoLo (iptables), Kontrollregel für root (2 Pings müssen gezählt werden), offene Verbindungen der App alle 0,3 s, Android-Datenzählung je App (dieselbe wie „Datennutzung“ in den Einstellungen). |
+| Bedienung (fest) | Start, Leistungs-Check mit Postleitzahl, Brief prüfen mit Text, Brief als eingescanntes PDF (Foto-Attrappe), Texterkennung ML Kit direkt (muss Text erkennen), Pflege-Einschätzung bis zum Ergebnis, Fristen, Einstellungen (Sprache, Einfache Sprache, Schrift, Thema, Erinnerung). Danach 45 s Ruhe, alle geplanten Hintergrund-Aufgaben der App sofort ausführen, zweiter Kaltstart. |
+| Entscheidung | **Befund** = irgendein Zähler der App über 0 → Job rot, Issue mit Label `pruefung-netz`. **Unvollständig** = ein Beleg fehlt (z. B. Kontrollregel zählt nicht, Mitschnitt leer, ML Kit nicht ausgelöst) → Job rot. Sonst **OK**. |
+
+**So liest man das Ergebnis:** Im Lauf unter „Summary“ steht der Bericht; Rohdaten im Artefakt `netz-mitschnitt` (pcap mit Wireshark lesbar, Bericht `netz/bericht.md`, Bildschirmfotos).
+
+| Zeile im Bericht | Erwartet | Bedeutung |
+|---|---|---|
+| Kernel-Zähler | 0 Pakete | Kein einziges Paket von SoLo hat das Gerät verlassen. |
+| Kontrolle der Zählregeln | > 0 | Beweist, dass die Zählung funktioniert (sonst wäre „0“ wertlos). |
+| Android-Datenzählung | 0 Bytes | Zweite, unabhängige Zählung von Android selbst. |
+| Sockets der App nach außen | keine | Keine offene Verbindung zu einer Adresse im Internet. |
+| Datatransport verworfen | ≥ 1 Mal | Logcat der App: ML Kit wollte Diagnose melden, das Ereignis wurde verworfen, weil der Sendeweg „cct“ entfernt ist (Abschnitt 3). |
+| Alle Ziele im Mitschnitt | beliebig | Verkehr des **Systems** (Netzprüfung `connectivitycheck.gstatic.com`, Google Play-Dienste, Uhrzeit). Er läuft unter anderen UIDs; hätte SoLo ihn ausgelöst, stünden die Zähler oben nicht bei 0. Ziele der Firebase-Diagnose sind markiert (Hinweis): Andere Apps im Emulator-Abbild nutzen Firebase selbst. |
+
+**Grenze:** Emulator (Android 15, Abbild „google_apis“), Debug-APK: gleicher Quelltext, gleiche Bibliotheken und gleiches Manifest wie die Store-Version; die Store-Version ist zusätzlich verkleinert (minify) und hat eine andere Paket-Kennung (ohne „.test“).
+Eine Verbindung, die nur in der Release-Version, nur auf bestimmten Handys (andere WebView-Version, WebView oder Autofill-Dienst des Herstellers) entstünde, sähe der Emulator nicht; dafür bleibt Abschnitt 5.
+Gemessen ist nur WebView 124; aktuelle Handys haben eine neuere WebView. Ob die Netzsperre dort genauso wirkt, ist **möglich**, aber nicht gemessen.
+
+**Ergebnis erster Lauf (03.12.2026, Lauf 47159635851): BEFUND** (Issue #256, Label `pruefung-netz`).
+
+| Beleg | Wert |
+|---|---|
+| Verbindung der App | `content-autofill.googleapis.com` (172.217.118.4:443, TLS), erste Abfrage ca. 8 s nach dem Start (Leistungs-Check mit Formularfeldern), Verbindung danach offen |
+| Kernel-Zähler / Android-Datenzählung der App | 42 Pakete (11.763 Bytes) / 30.074 Bytes |
+| ML Kit / Datatransport | Texterkennung lief, 6 Diagnose-Ereignisse in der App **verworfen**, keine Firebase-Verbindung der App: Abschnitt 3 wirkt |
+| Kontrolle | Zählregeln zählen (Kontroll-Ping 26 Pakete), WLAN aus, Mitschnitt mit 89.834 Paketen |
+| Zweiter Lauf (47173461669) | gleiches Bild: 1 Verbindung zu `content-autofill.googleapis.com` (8.148 Bytes Nutzdaten vom Gerät). Umgebung: Autofill-Dienst „Autofill mit Google“ (`com.google.android.gms/.autofill.service.AutofillService`, wie auf vielen Handys voreingestellt), WebView 124.0.6367.219 |
+
+**Was das ist:** Die WebView von Android (Chromium) läuft im Prozess von SoLo. Sie fragt zu Formularfeldern bei Google
+„Autofill-Vorhersagen“ ab (welche Art Feld ist das). Die Abfrage ist verschlüsselt: Was genau gesendet wird (nur Merkmale
+des Formulars oder mehr), ist aus dem Mitschnitt **nicht** belegbar.
+Eine Quelle von Google, die das für WebView beschreibt oder ein Abschalten anbietet, wurde nicht gefunden (Suche 03.12.2026).
+Dasselbe Verhalten melden andere Entwickler auch bei abgeschaltetem Autofill-Dienst (forum.ionicframework.com, Thema 232382, abgerufen 03.12.2026; keine amtliche Quelle, nur Hinweis).
+
+**Abhilfe (03.12.2026, `app/android/app/src/main/java/de/sozialleistungslotse/app/MainActivity.java`, Branch `claude/pr-netz`, PR #258):**
+
+| Schritt | Was | Ergebnis im Mitschnitt |
+|---|---|---|
+| 1 | WebView, Nachfahren und Fensterwurzel vom Android-Autofill ausgenommen (`setImportantForAutofill(IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS)`, ab Android 8), dazu `setSaveFormData(false)`. Nur in SoLo, Autofill des Handys bleibt sonst unverändert. | **reicht nicht** (Lauf 47176659015): weiter Abfrage an `content-autofill.googleapis.com`. Chromium fragt den Server offenbar unabhängig vom Android-Autofill ab; ein Schalter dafür wurde in `WebSettings` und androidx.webkit nicht gefunden (Durchsicht 03.12.2026). |
+| 2 | Netzsperre nur für die WebViews von SoLo: androidx.webkit `ProxyController` leitet ihren Netzverkehr an einen Proxy auf dem Gerät, den es nicht gibt (127.0.0.1, Port 9), ohne direkten Ausweichweg. Die App-Seiten kommen aus dem Paket (`https://localhost`, vor dem Netz abgefangen), `localhost` ist ausgenommen. Native Teile (ML Kit, gebündelt) sind nicht betroffen. | **grün** (Lauf 47182100355, 03.12.2026): Kernel-Zähler der App 0 Pakete, Android-Datenzählung 0 Bytes, keine Sockets nach außen, kein `content-autofill` im Mitschnitt; Bedienablauf ohne Fehler (Leistungs-Check, Brief mit Text und Scan, ML Kit, Pflege, Fristen, Einstellungen). |
+
+Kein `autocomplete="off"` im Web-Teil: Es ändert an der Server-Abfrage von Chromium nichts und ist mit der Netzsperre überflüssig.
+
+**Grenze der Abhilfe:**
+
+| Punkt | Stand |
+|---|---|
+| Geltung | Nur die WebViews von SoLo (Einstellung je App-Prozess), nicht das Handy. Quelle: developer.android.com/reference/androidx/webkit/ProxyController („process-specific override“, „all WebViews in the app“), abgerufen 03.12.2026. |
+| Alte WebView | Die Netzsperre braucht eine WebView mit „Proxy-Override“ (`WebViewFeature.PROXY_OVERRIDE`; die Android-Doku nennt keine Versionsnummer, möglich: ab WebView 72). Fehlt das, startet SoLo trotzdem, dann wirkt nur Schritt 1, und der reicht nicht. |
+| Start | Laut Android-Doku greift die Sperre nicht sicher sofort („wait for the listener before loading a page“). SoLo wartet nicht: Die App-Seiten kommen aus dem Paket und brauchen kein Netz. Eine Abfrage in den ersten Augenblicken ist darum nicht ganz ausgeschlossen; im Mitschnitt (2 Kaltstarts) gab es keine. |
+| Kein Ausweichweg | Dass die WebView bei nicht erreichbarem Proxy **nicht** direkt sendet, steht nicht in der Android-Doku. Beleg ist der Mitschnitt (Lauf 47182100355). |
+| Gemessen | Emulator Android 15, Debug-APK, WebView 124, „Autofill mit Google“. Nicht gemessen: Store-Version, echtes Handy, neuere WebView, Android 8 bis 14 (Emulator-Tests API 26 und 30 laufen erst im nächsten vollen Lauf der Schweren Tests mit dieser Änderung). |
+| Links nach außen | Öffnen über das Browser-Plugin den Browser (andere App), die Sperre betrifft sie nach dem Aufbau nicht. Im Mitschnitt nicht eigens geprüft. Teilen, Drucken und PDF speichern liefen im selben Lauf fehlerfrei (Emulator-Test API 35). |
+| iPhone | Unverändert: Die Änderung liegt nur im Android-Teil. |
+
+## Prüfvermerk (03.12.2026)
+
+Unabhängige Prüfung von PR #258 (Netzmitschnitt, Autofill-Ausnahme, WebView-Netzsperre). Quellen abgerufen am 03.12.2026.
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| „Ersetzt den Handtest“ (Abschnitte 3 und 7) war zu weit: gemessen sind nur Emulator, Debug-APK und WebView 124 | mittel | Text geändert: ergänzt den Handtest; Handtest mit Build 154 vor dem Umstellen des Formulars (Abschnitte 1, 3, 4, 7) | Läufe 47176659015 (rot) und 47182100355 (grün), Bericht im Lauf; Play Console-Hilfe answer/10787469 („You alone are responsible …“, „must remain accurate and complete at all times“) |
+| Sperre gilt nur für die WebViews der App, nicht systemweit | kein Fehler | bestätigt, Quelle ergänzt | developer.android.com/reference/androidx/webkit/ProxyController |
+| Feature-Prüfung `PROXY_OVERRIDE`, Fehlerfälle (`UnsupportedOperationException`, `IllegalArgumentException`) abgefangen, App startet auch ohne Sperre | kein Fehler | – | wie oben |
+| Die Sperre wird gesetzt, aber nicht abgewartet (Android-Doku: erst nach dem Listener laden). Kommentar im Code sagte „gilt dann schon für die erste Seite“ | niedrig | Kommentar in `MainActivity.java` und Tabelle „Grenze der Abhilfe“ berichtigt; Code unverändert (App-Seiten brauchen kein Netz) | wie oben |
+| „Ab WebView 72“ und „kein Ausweichweg“ stehen nicht in der Android-Doku | niedrig | als „möglich“ bzw. „Beleg nur Mitschnitt“ gekennzeichnet | developer.android.com/reference/androidx/webkit/ProxyConfig.Builder |
+| `localhost` und `127.0.0.1` sind schon von selbst ausgenommen; die zwei Ausnahme-Regeln im Code sind doppelt, schaden aber nicht | Hinweis | – | ProxyConfig.Builder, `removeImplicitRules()` |
+| Zahlen im Text (0 Pakete, 0 Bytes, keine Sockets, WebView 124.0.6367.219, ML Kit 6 Mal verworfen) | kein Fehler | mit dem Protokoll beider Läufe verglichen | Läufe 47176659015, 47182100355 |
+| Ein grüner Lauf auf einem Zweig schließt das Issue (hier #256), obwohl main die Abhilfe noch nicht hat | niedrig | offen (Ablauf nicht geändert); nach dem Zusammenführen stimmt der Stand | `.github/workflows/schwer.yml` |
+| Android 8 bis 14 (Emulator API 26, 30), Store-Version und echtes Handy mit der Netzsperre nicht gemessen | offen | im Text als Grenze genannt; Schwere Tests laufen vor jedem Release | – |
+| Zweite unabhängige Prüfung: Satz in Abschnitt 1 („sendet keine Daten“) war ohne Einschränkung, obwohl die Store-Version nicht gemessen ist | niedrig | Satz eingeschränkt („so gebaut, dass …“, gemessen nur im Emulator) | Lauf 47182100355 (Debug-APK, Emulator API 35) |
+| Zweite Prüfung, Code: Feature-Prüfung vor `getInstance()`, Aufruf vor dem Anlegen der WebView, Sperre je App-Prozess, `localhost` von selbst ausgenommen; App-Seiten, Schriften und pdf.js kommen aus dem Paket; Links nach außen öffnet das Browser-Plugin (`src/app.js`, Klick auf `a[href]`) | kein Fehler | – | developer.android.com/reference/androidx/webkit/ProxyController und …/ProxyConfig.Builder, abgerufen 03.12.2026 |
+| Zweite Prüfung, Belege: Lauf 47176659015 rot (Commit 1960b7939, nur Autofill-Ausnahme), Lauf 47182100355 grün (Commit 3176c9383, mit Netzsperre); im grünen Lauf lief auch der Emulator-Test mit Teilen, Drucken und PDF speichern | kein Fehler | – | GitHub Actions, beide Läufe, abgerufen 03.12.2026 |
+| Play-Hilfe: „Collect“ heißt Übertragen vom Gerät weg; die Angabe gilt für alle angebotenen Versionen und schließt Bibliotheken und WebView der App ein | kein Fehler | – | support.google.com/googleplay/android-developer/answer/10787469, abgerufen 03.12.2026 |
