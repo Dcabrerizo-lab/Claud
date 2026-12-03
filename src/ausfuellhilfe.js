@@ -1,9 +1,12 @@
 // Ausfüllhilfe für die 5 häufigsten Anträge (docs/ERWEITERUNGEN-PLAN.md Punkt 9): Anzeige, Werte aus dem Check, Kopier-Knöpfe.
 // Daten (Texte, Quellen, PDF-Feldnamen): src/ausfuellhilfe-daten.js. Doku: docs/AUSFUELLHILFE.md.
 // Freischaltung: scripts/build.js UMFAENGE[..].ausfuellhilfe (Start-Version: aus, Modul dann nicht im Paket) → src/app.js AUSFUELLHILFE.
-// Sprache: Deutsch und Einfache Sprache. In anderen App-Sprachen erscheint der deutsche Text (lang="de") mit Hinweis pu.nurDe;
-// Knöpfe nutzen vorhandene, übersetzte Schlüssel (briefe.formular, sc.copy, sc.kopiert, f.copyFail, f.formsLink, sc.tipp, pu.nurDe).
-// Übersetzung der Inhalte: später (Bericht, offen). Keine mitgelieferten Vordrucke: nur Links auf amtliche Seiten.
+// Sprache: Deutsch und Einfache Sprache stehen hier und in src/ausfuellhilfe-daten.js. Die 12 anderen App-Sprachen: src/lang/ausfuellhilfe/<Sprache>.json,
+// Schlüssel afh.* (Liste: texte(); kommen mit der Sprache, erst bei Bedarf, src/sprachladen.js). Formular- und Behördenbegriffe bleiben dort deutsch
+// (in Klammern), Quellen, Vordruck-Namen und Werte zum Abschreiben immer deutsch (lang="de"). Fehlt eine Übersetzung, erscheint der deutsche
+// Text (lang="de") mit Hinweis pu.nurDe. Knöpfe nutzen vorhandene Schlüssel (briefe.formular, sc.copy, sc.kopiert, f.copyFail, f.formsLink, sc.tipp).
+// Keine mitgelieferten Vordrucke: nur Links auf amtliche Seiten.
+/* global I18N */
 // Punkt 10 („PDF direkt ausfüllen“) baut auf pdfFelder() auf: Formularfeld ↔ Wert aus dem Check.
 var Ausfuellhilfe = (function () {
   'use strict';
@@ -108,7 +111,27 @@ var Ausfuellhilfe = (function () {
   function einf() { return !!(ctx && ctx.einfach && ctx.einfach() && sprache() === 'de'); }
   function sprache() { return ctx && ctx.lang ? ctx.lang() : 'de'; }
   function tx(x) { return Array.isArray(x) ? (einf() && x[1] ? x[1] : x[0]) : String(x == null ? '' : x); }
-  function ui(k) { return tx(UI[k]); }
+  // Übersetzung zum Schlüssel k (afh.*), sonst Deutsch bzw. Einfache Sprache
+  function tk(k, x) { var l = sprache(), d = l !== 'de' && typeof I18N !== 'undefined' && I18N[l]; return d && typeof d[k] === 'string' ? d[k] : tx(x); }
+  function uebersetzt() { var l = sprache(); return l !== 'de' && typeof I18N !== 'undefined' && !!I18N[l] && typeof I18N[l]['afh.ui.h'] === 'string'; }
+  function ui(k) { return tk('afh.ui.' + k, UI[k]); }
+  function label(w) { return WERTE[w] ? tk('afh.w.' + w, WERTE[w][0]) : w; }
+  // Alle sichtbaren Texte mit Schlüssel: { 'afh.…': [Deutsch, Einfach] } (Prüfung der Übersetzungen: test/test-ausfuellhilfe-sprachen.js)
+  function texte() {
+    var o = {}, s = function (k, x) { if (x != null) o[k] = Array.isArray(x) ? x : [x]; };
+    Object.keys(UI).forEach(function (k) { s('afh.ui.' + k, UI[k]); });
+    Object.keys(WERTE).forEach(function (k) { s('afh.w.' + k, WERTE[k][0]); });
+    D.REIHENFOLGE.forEach(function (id) {
+      var a = D.ANTRAEGE[id], p = 'afh.' + id + '.';
+      s(p + 'titel', a.titel); s(p + 'stelle', a.stelle); if (a.online) s(p + 'online', a.online.text); s(p + 'keinVordruck', a.keinVordruck); s(p + 'landHinweis', a.landHinweis);
+      a.jetzt.forEach(function (j, i) { s(p + 'jetzt.' + i, j.t); });
+      a.abschnitte.forEach(function (ab) {
+        s(p + ab.id + '.titel', ab.titel);
+        ab.fragen.forEach(function (f) { var q = p + ab.id + '.' + f.id + '.'; s(q + 'titel', f.titel); s(q + 'was', f.was); s(q + 'unterlage', f.unterlage); s(q + 'fehler', f.fehler); });
+      });
+    });
+    return o;
+  }
   function t(k) { return ctx && ctx.t ? ctx.t(k) : k; }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
@@ -119,7 +142,7 @@ var Ausfuellhilfe = (function () {
     (keys || []).forEach(function (k, i) {
       var q = D.QUELLEN[k]; if (!q) return;
       if (i) p.appendChild(document.createTextNode('; '));
-      p.appendChild(link(q.url, q.titel));
+      var ql = link(q.url, q.titel); ql.setAttribute('lang', 'de'); p.appendChild(ql); // Quellen bleiben deutsch
       p.appendChild(document.createTextNode(' (' + q.von + ', ' + ui('stand') + ' ' + q.stand + ')'));
     });
     return p;
@@ -140,7 +163,7 @@ var Ausfuellhilfe = (function () {
     var kopf = typeof Navigation !== 'undefined' && Navigation.kopf ? Navigation.kopf(document, t, { id: 'afhClose' }) : knopf('linkbtn', '← ' + t('nav.zurueck'), schliessen);
     kopf.classList.add('no-print'); s.appendChild(kopf);
     var inhalt = el('div', 'afh-inhalt');
-    var de = sprache() !== 'de';
+    var de = sprache() !== 'de' && !uebersetzt();
     if (de) { inhalt.setAttribute('lang', 'de'); inhalt.setAttribute('dir', 'ltr'); var nd = el('p', 'small afh-nurde', t('pu.nurDe')); s.appendChild(nd); }
     s.appendChild(inhalt);
     if (!aktiv) wahlRender(inhalt); else antragRender(inhalt);
@@ -156,7 +179,7 @@ var Ausfuellhilfe = (function () {
       var a = D.ANTRAEGE[id];
       var b = knopf('weg afh-karte', null, function () { oeffnen(id); });
       b.setAttribute('data-afh-wahl', id);
-      var tw = el('span', 'weg-txt'); tw.appendChild(el('b', '', tx(a.titel))); tw.appendChild(el('span', '', tx(a.stelle)));
+      var tw = el('span', 'weg-txt'); tw.appendChild(el('b', '', tk('afh.' + id + '.titel', a.titel))); tw.appendChild(el('span', '', tk('afh.' + id + '.stelle', a.stelle)));
       if (passt.indexOf(id) >= 0) tw.appendChild(el('span', 'afh-passt', ui('passt')));
       b.appendChild(tw); liste.appendChild(b);
     });
@@ -168,26 +191,26 @@ var Ausfuellhilfe = (function () {
   }
   function antragRender(box) {
     var s = ctx && ctx.state ? ctx.state() : {}, p = ctx && ctx.person ? ctx.person() : {};
-    var pl = plan(aktiv, ctx && ctx.started && !ctx.started() ? {} : s, p), a = pl.a;
-    var h = el('h2', '', tx(a.titel)); h.id = 'h-afh'; box.appendChild(h);
-    box.appendChild(el('p', '', tx(a.stelle)));
+    var pl = plan(aktiv, ctx && ctx.started && !ctx.started() ? {} : s, p), a = pl.a, pk = 'afh.' + aktiv + '.';
+    var h = el('h2', '', tk(pk + 'titel', a.titel)); h.id = 'h-afh'; box.appendChild(h);
+    box.appendChild(el('p', '', tk(pk + 'stelle', a.stelle)));
     // Karte „Das zählt jetzt“: wichtigste Punkte, amtliches Formular, Fassung
     var k = el('div', 'card afh-jetzt'); k.setAttribute('data-afh-jetzt', aktiv);
     k.appendChild(el('h3', '', ui('jetzt')));
     var ul = el('ul', 'afh-liste');
-    a.jetzt.forEach(function (j) { var li = el('li', '', tx(j.t)); ul.appendChild(li); });
+    a.jetzt.forEach(function (j, i) { var li = el('li', '', tk(pk + 'jetzt.' + i, j.t)); ul.appendChild(li); });
     k.appendChild(ul);
-    if (a.keinVordruck) k.appendChild(el('p', 'small', tx(a.keinVordruck)));
-    if (!pl.landPasst && a.landHinweis) k.appendChild(el('p', 'small warn afh-land', tx(a.landHinweis)));
+    if (a.keinVordruck) k.appendChild(el('p', 'small', tk(pk + 'keinVordruck', a.keinVordruck)));
+    if (!pl.landPasst && a.landHinweis) k.appendChild(el('p', 'small warn afh-land', tk(pk + 'landHinweis', a.landHinweis)));
     var fp = el('p', 'form-link'); fp.appendChild(link(pl.formular.url, t('f.formsLink'), 'btn')); k.appendChild(fp);
-    if (a.online && (!a.online.nurLand || !(s && s.bundesland) || s.bundesland === a.online.nurLand)) { var op = el('p', 'small'); op.appendChild(link(a.online.url, tx(a.online.text))); k.appendChild(op); }
+    if (a.online && (!a.online.nurLand || !(s && s.bundesland) || s.bundesland === a.online.nurLand)) { var op = el('p', 'small'); op.appendChild(link(a.online.url, tk(pk + 'online', a.online.text))); k.appendChild(op); }
     var vd = Object.keys(a.vordrucke).map(function (x) { return a.vordrucke[x].name + ' ' + a.vordrucke[x].stand; });
     if (vd.length) k.appendChild(el('p', 'small muted afh-fassung', ui('fassung') + ': ' + vd.join(', ')));
     var qs = []; a.jetzt.forEach(function (j) { j.q.forEach(function (x) { if (qs.indexOf(x) < 0) qs.push(x); }); }); if (qs.indexOf(pl.formular.q) < 0) qs.push(pl.formular.q);
     k.appendChild(quelleEl(qs));
     box.appendChild(k);
     // Punkt 10: amtliches PDF direkt ausfüllen (src/pdf-ausfuellen.js; nur App und nur mit Schalter, sonst ctx.pdf leer)
-    if (typeof PdfAusfuellen !== 'undefined' && ctx && ctx.pdf) PdfAusfuellen.karte(box, aktiv, { einfach: einf, state: ctx.state, person: ctx.person, started: ctx.started, pdf: ctx.pdf });
+    if (typeof PdfAusfuellen !== 'undefined' && ctx && ctx.pdf) PdfAusfuellen.karte(box, aktiv, { einfach: einf, text: tk, label: label, state: ctx.state, person: ctx.person, started: ctx.started, pdf: ctx.pdf });
     // Anlagen nach den Angaben (aus der Antragsmappe, src/formulare.js; schon geprüfte Texte)
     var anl = ctx && ctx.anlagen ? ctx.anlagen(aktiv) : null;
     if (anl && anl.length) {
@@ -198,25 +221,26 @@ var Ausfuellhilfe = (function () {
     box.appendChild(el('h3', 'lab', ui('abschnitte')));
     pl.abschnitte.forEach(function (x) {
       var d = el('details', 'card afh-abschnitt'); d.setAttribute('data-afh-abschnitt', x.ab.id);
-      var su = el('summary'); su.appendChild(el('span', 'afh-ab-titel', tx(x.ab.titel)));
+      var ak2 = pk + x.ab.id + '.';
+      var su = el('summary'); su.appendChild(el('span', 'afh-ab-titel', tk(ak2 + 'titel', x.ab.titel)));
       var vdx = a.vordrucke[x.ab.vordruck];
       su.appendChild(el('span', 'small muted afh-ab-nr', (vdx ? vdx.name + ', ' : '') + x.ab.nr));
       d.appendChild(su);
-      x.fragen.forEach(function (fx) { d.appendChild(frageEl(fx)); });
+      x.fragen.forEach(function (fx) { d.appendChild(frageEl(fx, ak2 + fx.f.id + '.')); });
       box.appendChild(d);
     });
     var zur = el('p', 'btns'); zur.appendChild(knopf('btn ghost', ui('andere'), function () { aktiv = null; render(true); })); box.appendChild(zur);
   }
-  function frageEl(fx) {
+  function frageEl(fx, fk) {
     var f = fx.f, w = el('div', 'afh-frage'); w.setAttribute('data-afh-frage', f.id);
-    w.appendChild(el('h4', '', (f.nr && f.nr !== '–' ? ui('nr') + ' ' + f.nr + ': ' : '') + tx(f.titel)));
-    w.appendChild(el('p', '', tx(f.was)));
+    w.appendChild(el('h4', '', (f.nr && f.nr !== '–' ? ui('nr') + ' ' + f.nr + ': ' : '') + tk(fk + 'titel', f.titel)));
+    w.appendChild(el('p', '', tk(fk + 'was', f.was)));
     if (fx.werte.length) {
       var wl = el('div', 'afh-werte'); wl.appendChild(el('p', 'small afh-werte-h', ui('werte')));
       fx.werte.forEach(function (v) {
         var z = el('div', 'afh-wert'); z.setAttribute('data-afh-wert', v.w); if (v.pdf) z.setAttribute('data-pdf', v.pdf);
-        z.appendChild(el('span', 'afh-wert-lab', tx(WERTE[v.w][0]) + ':'));
-        var b = el('bdi', 'afh-wert-v', v.wert + (WERTE[v.w][2] ? ' ' + WERTE[v.w][2] : '')); b.setAttribute('dir', 'ltr'); z.appendChild(b);
+        z.appendChild(el('span', 'afh-wert-lab', label(v.w) + ':'));
+        var b = el('bdi', 'afh-wert-v', v.wert + (WERTE[v.w][2] ? ' ' + WERTE[v.w][2] : '')); b.setAttribute('dir', 'ltr'); b.setAttribute('lang', 'de'); z.appendChild(b);
         var msg = el('p', 'small sc-kopiert'); msg.setAttribute('role', 'status');
         var kb = knopf('btn ghost sc-kopie', t('sc.copy'), function () { kopieren(v.wert, msg); }); kb.setAttribute('data-afh-kopie', v.w);
         z.appendChild(kb); z.appendChild(msg); wl.appendChild(z);
@@ -225,8 +249,8 @@ var Ausfuellhilfe = (function () {
     }
     if (f.unterlage || f.fehler) {
       var m = el('details', 'mehr'); m.appendChild(el('summary', '', ui('mehr')));
-      if (f.unterlage) { var pu = el('p'); pu.appendChild(el('b', '', ui('unterlage') + ': ')); pu.appendChild(document.createTextNode(tx(f.unterlage))); m.appendChild(pu); }
-      if (f.fehler) { var pf = el('p'); pf.appendChild(el('b', '', ui('fehler') + ': ')); pf.appendChild(document.createTextNode(tx(f.fehler))); m.appendChild(pf); }
+      if (f.unterlage) { var pu = el('p'); pu.appendChild(el('b', '', ui('unterlage') + ': ')); pu.appendChild(document.createTextNode(tk(fk + 'unterlage', f.unterlage))); m.appendChild(pu); }
+      if (f.fehler) { var pf = el('p'); pf.appendChild(el('b', '', ui('fehler') + ': ')); pf.appendChild(document.createTextNode(tk(fk + 'fehler', f.fehler))); m.appendChild(pf); }
       w.appendChild(m);
     }
     w.appendChild(quelleEl(f.q));
@@ -263,6 +287,6 @@ var Ausfuellhilfe = (function () {
   function init(c) { ctx = c; }
 
   return { init: init, oeffnen: oeffnen, schliessen: schliessen, offen: offen, sprache: neuZeichnen, einstieg: einstieg, fuer: fuer,
-    werte: werte, plan: plan, pdfFelder: pdfFelder, WERTE: WERTE, BEDINGUNG: BEDINGUNG, UI: UI, DATEN: D };
+    werte: werte, plan: plan, pdfFelder: pdfFelder, texte: texte, WERTE: WERTE, BEDINGUNG: BEDINGUNG, UI: UI, DATEN: D };
 })();
 if (typeof module !== 'undefined') module.exports = Ausfuellhilfe;
