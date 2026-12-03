@@ -203,11 +203,14 @@ function i18nSource(vari) {
 //  - App (opts.native): Dateien lang/<Sprache>.js (schreibt scripts/build-app.js ins App-Paket)
 function i18nGeteilt(native, vari) {
   const all = sprachObjekte(vari), start = {}, sprachen = {};
+  // „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js): die deutschen ppx.*-Texte braucht nur eine Fremdsprache (Vergleichstext).
+  // Startgröße: nicht ins Startskript, sondern als „ppx.__de“ in jede Fremdsprache (lädt mit ihr, gepackt). dist/i18n.js (Tests) bleibt vollständig.
+  const ppxDe = Object.fromEntries(Object.entries(all.de).filter(([k]) => k.startsWith('ppx.')));
   const aus = (vari && vari.umfang && vari.umfang.sprachenAus) || []; // Umfang: ausgeblendete Sprachen nicht ausliefern (i18nSource für Tests bleibt vollständig)
   LANGS.filter((l) => !aus.includes(l)).forEach((l) => {
-    if (l === 'de') { start.de = all.de; return; }
+    if (l === 'de') { start.de = Object.fromEntries(Object.entries(all.de).filter(([k]) => !k.startsWith('ppx.'))); return; }
     start[l] = Object.fromEntries(Object.entries(all[l]).filter(([k]) => k.startsWith('meta.')));
-    sprachen[l] = all[l];
+    sprachen[l] = Object.keys(ppxDe).length ? Object.assign({}, all[l], { 'ppx.__de': ppxDe }) : all[l];
   });
   // Einfache Sprache (nur Deutsch, nur nach Einschalten): Web als gepackter Datenblock am Dateiende (src/sprachladen.js, einfach()), spart ~230 KB beim Start
   const einfach = einfachSource(all.de, vari);
