@@ -258,3 +258,45 @@ nicht abrufbar, nicht geprüft).
 **Lokal prüfen (auch die Gesetze, die nur auf gesetze-im-internet.de stehen):** in einer Claude-Sitzung mit Proxy
 `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node tools/gesetze-waechter.js --pruefen` (etwa 5 bis 8 Minuten).
 Ohne `GW_OHNE_GII=1` werden alle Quellen gelesen. Ein Befund erscheint dann nur im Bericht (kein Issue).
+
+## Fototest (ML Kit)
+
+Stand 03.12.2026. Prüft, wie gut „Brief prüfen → Foto“ echte Handyfotos liest: mit der Texterkennung der Android-App (Google ML Kit, auf dem Gerät) und der Auswertung der App (`erweiterungen/brief-lesen.js`).
+
+| Was | Wo |
+|---|---|
+| Fotos (47 Stück, fiktive Musterbriefe M01–M15, ohne Metadaten) | `test/fotos/mNN/*.jpg`, Beschreibung `test/fotos/LIESMICH.md` |
+| Soll-Werte je Brief und Zuordnung Foto → Brief, Seite, Aufnahmeart (gerade, schief, geknickt, schatten, quer) | `test/fotos/soll.json` |
+| Bedienung im Emulator | `tools/emulator-fotos.js` |
+| Vergleich und Bericht | `tools/fotos-vergleich.js` (auch ohne Emulator: `--texte <ordner>` mit Textdateien je Foto) |
+| Lauf | `.github/workflows/schwer.yml`, Job „Fototest ML Kit (Android-Emulator API 35)“: sonntags mit den schweren Tests, allein über Actions → Schwere Tests → Run workflow mit Haken `nur_fotos` (ca. 20 Minuten) |
+
+**Ablauf je Foto:** `adb push` und Kopie in den Cache der Debug-App (`run-as`) → ein Test-Ersatz für die Kamera gibt genau diese Datei zurück (die Kamera im Emulator zeigt nur eine Testszene) → ab hier echte App: Knopf „Foto“ (`#elScan`) → ML Kit → Einlesen → Vorschlag „Das ist wahrscheinlich …“. Abgegriffen werden die ML-Kit-Zeilen und der angezeigte Vorschlag.
+
+**Ergebnis lesen:** Job-Zusammenfassung (Tabelle je Brief und je Foto), Rohdaten im Artefakt `fotos-ergebnis` (`fotos-ergebnis.json`: erkannter Text je Foto, Werte, Vergleich). „ok“ = wie erwartet, „leer“ = nichts gelesen, „falsch“ = anderer Wert gelesen (auch „EXTRA“: Betrag gelesen, der nicht erwartet ist). „Je Brief“ nimmt je Seite das gerade Foto (sonst quer), wie ein Nutzer, der Seite für Seite fotografiert. „schlechter als gerade“ nennt Prüfpunkte, die beim geraden Foto derselben Seite stimmten.
+
+**Rot** nur bei Absturz der App, wenn kein Foto Text liefert oder ein gerades Foto keinen Text liefert. Falsche oder fehlende Werte sind Befunde für die Erkennung (kein Issue, keine rote Prüfung), weil sich die Erkennung gerade noch ändert. Wer einen Befund abarbeitet: Text des Fotos aus `fotos-ergebnis.json` als Testfall für `erweiterungen/brief-lesen.js` übernehmen.
+
+### Erster Lauf (03.12.2026, Emulator API 35, Lauf 47202058496)
+
+Alle 47 Fotos gelesen, kein Absturz, kein Foto ohne Text (auch das quer fotografierte M01 Seite 3). Je Brief: ok 52, leer 30, falsch 7.
+
+| Brief | Art | Vorschlag | Datum | Frist (gelesen) | Felder ok/erwartet | Abweichungen |
+|---|---|---|---|---|---|---|
+| M01 Jobcenter Bewilligung | jc ✓ | jc/bescheid ✓ | leer | Monat | 7/9 | bs-b-eink −259 statt 0; bs-jc mit Anschrift |
+| M02 Wohngeld | wg ✓ | wg/bescheid ✓ | leer | Monat | 1/7 | wg-b-eink 214 statt 1850; wg-stelle mit Anschrift; Miete, Haushalt, Az. leer |
+| M03 Kinderzuschlag | fk ✓ | fk/bescheid ✓ | leer | Monat | 1/5 | Berechnungswerte leer |
+| M04 Kindergeld Aufhebung | kg ✓ | fk/kg ✓ | leer | – | – | – |
+| M05 Grundsicherung im Alter | sa ✓ | sa/bescheid ✓ | leer | Monat | 0/7 | alle Werte leer |
+| M06 Mahnbescheid | – ✓ | an/mb ✓ | ✓ | – | – | – |
+| M07 Inkasso | – ✓ | an/inkasso ✓ | leer | – | – | – |
+| M08 Anhörung | anh ✓ | jc/anh ✓ | leer | 18.12.2026 | – | – |
+| M09 Mitwirkung | jc ✗ | jc/bescheid ✗ | leer | 15.12.2026 | – | als Bescheid erkannt (beim Schatten-Foto richtig) |
+| M10 Meldetermin | termin ✓ | jc/termin ✓ | leer | 10.12.2026 ✓ | – | – |
+| M11 Antragsformular | af ✓ | af/af ✓ | – | – | – | – |
+| M12 Aufhebung/Erstattung | jc ✓ | jc/bescheid ✓ | ✓ | Monat | 1/2 | erstattung leer |
+| M13 Pflegegrad | pk ✓ | pk/pflege ✓ | leer | Monat | 1/2 | pf-kasse leer |
+| M14 Rente | – ✓ | an/bescheid ✓ | leer | – | – | – |
+| M15 Betriebskosten | vm ✓ | vm/abrechnung ✓ | leer | – | 4/6 | nk-voraus 150 statt 1800; nk-heiz leer |
+
+Hauptbefund: ML Kit liefert den Text **in Blöcken**, nicht Zeile für Zeile. Im Briefkopf stehen dadurch die Bezeichnungen („Datum“, „Aktenzeichen“) getrennt von ihren Werten, ebenso Tabellenspalten (Bezeichnung und Betrag). Daher fehlt das Briefdatum meist (13 von 15 Briefen), und Tabellenwerte sind oft leer oder einer falschen Zeile zugeordnet. Möglicher Weg: Zeilen im TextRecognition-Plugin nach ihrer Lage auf dem Bild ordnen, oder `brief-lesen.js` auf getrennte Bezeichnung/Wert einstellen (beides nicht Teil dieses Tests). Aufnahmeart: schief, geknickt und Schatten kosten nur einzelne Werte (z. B. M08 geknickt: als Bescheid statt Anhörung vorgeschlagen; M02 schief: Wohngeldbetrag verloren).
