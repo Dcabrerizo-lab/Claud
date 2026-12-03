@@ -7,7 +7,7 @@
   { "muster": "^https://irgendein-name\\.netlify\\.app", "grund": "Platzhalter in docs/PLAY-TEST.md" }
  ],
  "nicht_pruefbar": [
-  { "domain": "gesetze-im-internet.de", "nur_netzfehler": true, "grund": "von GitHub nicht prüfbar: gesetze-im-internet.de antwortet Servern von GitHub nicht (Zeitüberschreitung in allen Läufen am 03.12.2026), nicht tot. Lokal prüfen: node tools/link-pruefung.js --nur-gii" }
+  { "domain": "gesetze-im-internet.de", "nur_netzfehler": true, "grund": "von GitHub nicht prüfbar: gesetze-im-internet.de antwortet Servern von GitHub oft nicht (Zeitüberschreitung in den ersten Läufen am 03.12.2026, im Probelauf 4 erreichbar), nicht tot. Antwortet die Seite, zählen 404 usw. normal. Lokal prüfen: node tools/link-pruefung.js --nur-gii" }
  ],
  "weiterleitung_ok": [],
  "kein_formular": []
