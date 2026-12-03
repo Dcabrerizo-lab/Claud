@@ -95,6 +95,13 @@ function texte(s, el) {
 }
 const standardSichtbar = (liste) => { const f = []; liste.forEach((t) => verboten.forEach((v) => { if (v.re.test(t)) f.push(v.k + ' = ' + t.slice(0, 90)); })); return [...new Set(f)]; };
 const hashZu = (s, a) => { s.w.location.hash = '#' + a; s.w.dispatchEvent(new s.w.HashChangeEvent('hashchange')); };
+// Erklärseite über die Adresse öffnen: erst warten, bis die Navigation den Verlauf abgeglichen hat (popstate kommt später, auf langsamen Rechnern später)
+async function erklaerseite(s) {
+  s.d.getElementById('goLeistungen').click();
+  for (let i = 0; i < 100 && s.w.location.hash !== '#leistungen'; i++) await warte(10);
+  await warte(20);
+  for (let i = 0; i < 5 && s.d.getElementById('app').getAttribute('data-ansicht') !== 'pflegeinfo'; i++) { hashZu(s, 'pflegeinfo'); await warte(40); }
+}
 const box = (s) => s.d.getElementById('puInhalt');
 const zurueck = (s) => s.d.querySelector('#v-pflegestart [data-nav-zurueck]').click();
 const betraege = (s) => [...box(s).querySelectorAll('.pu-betrag b')].map((b) => b.textContent.replace(/\s+/g, ' ').trim()); // Betrag ohne Einheit (die Einheit darf einfacher heißen)
@@ -110,7 +117,7 @@ async function rundgang(s) {
     zurueck(s);
   }
   await warte(30); // „Zurück“ geht über den Verlauf (popstate kommt später)
-  s.d.getElementById('goLeistungen').click(); await warte(30); hashZu(s, 'pflegeinfo'); await warte(30);
+  await erklaerseite(s);
   check('Rundgang: Erklärseite offen', s.d.getElementById('app').getAttribute('data-ansicht') === 'pflegeinfo');
   seiten.erklaerseite = texte(s, s.d.getElementById('pflegeInfo'));
   s.d.getElementById('goPflege').click(); s.d.getElementById('pu-schaetzen').click();
@@ -148,14 +155,14 @@ async function rundgang(s) {
 
   // Schalter, während eine Pflege-Seite offen ist (auch nach dem Nachladen der einfachen Texte): Übersicht und Erklärseite neu
   const s = app({}); await warte(80);
-  s.d.getElementById('goLeistungen').click(); await warte(30); hashZu(s, 'pflegeinfo'); await warte(10);
+  await erklaerseite(s);
   const leadStd = s.d.querySelector('#pflegeInfo .lead').textContent;
   s.d.getElementById('goPflege').click(); s.d.getElementById('pu-hilfe').click(); box(s).querySelector('.wahl[data-pg="2"]').click();
   const wichtigStd = s.d.querySelector('#pu-l-geld .pu-wichtig').textContent;
   check('Schalter: vorher Standardtext (Übersicht, Erklärseite)', wichtigStd === DE['pfl.pu.geld.w'] && leadStd === DE['pfl.pi.lead']);
   s.d.getElementById('einfacheSpracheBtn').click(); await warte(30);
   check('Schalter an, Übersicht offen: sofort Einfache Sprache', s.store['lotse.einfachSprache'] === '1' && s.d.getElementById('app').getAttribute('data-ansicht') === 'pflegestart' && s.d.querySelector('#pu-l-geld .pu-wichtig').textContent === EIN['pfl.pu.geld.w'], s.d.querySelector('#pu-l-geld .pu-wichtig').textContent);
-  s.d.getElementById('goLeistungen').click(); await warte(30); hashZu(s, 'pflegeinfo'); await warte(10);
+  await erklaerseite(s);
   check('Schalter an: Erklärseite neu gebaut (nicht der alte Standardtext)', s.d.querySelector('#pflegeInfo .lead').textContent === EIN['pfl.pi.lead'], s.d.querySelector('#pflegeInfo .lead').textContent);
   check('Schalter: Erklärseite offen', s.d.getElementById('app').getAttribute('data-ansicht') === 'pflegeinfo');
   s.d.getElementById('einfacheSpracheBtn').click(); await warte(30);
