@@ -1,0 +1,86 @@
+# Gesetzes-Wächter: prüft wöchentlich, ob sich eine Rechtsvorschrift geändert hat, auf die SoLo sich stützt.
+# Montags 04:23 UTC und von Hand. Quellen: Rechtsinformationsportal des Bundes (testphase.rechtsinformationen.bund.de) und
+# gesetze-bayern.de. gesetze-im-internet.de ist von GitHub-Runnern aus nicht erreichbar (Zeitüberschreitung, 03.12.2026):
+# Gesetze, die nur dort stehen (BGB, ZPO, EStG, SGB I/III/V/VI/VIII–XI …), prüft der Workflow nicht (GW_OHNE_GII=1);
+# sie werden lokal in einer Claude-Sitzung geprüft (node tools/gesetze-waechter.js --pruefen).
+# Befund (geänderter oder weggefallener Normtext): ein offenes Issue mit Label „pruefung-gesetze“ wird angelegt bzw. aktualisiert.
+# Der Workflow ändert docs/gesetze-stand.json nie selbst. Nach dem Abarbeiten: node tools/gesetze-waechter.js --stand
+# (oder hier mit Modus „stand“ starten und das Artefakt „gesetze-stand“ übernehmen). Ablauf: docs/PRUEFUNGEN.md.
+name: Gesetzes-Wächter
+
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      modus:
+        description: 'pruefen (Vergleich, Issue bei Befund) oder stand (neuen Vergleichsstand als Artefakt erzeugen)'
+        type: choice
+        options: [pruefen, stand]
+        default: pruefen
+  # Auf Arbeitszweigen (workflow_dispatch geht erst, wenn die Datei auf main liegt): Änderung am Werkzeug startet
+  # einen Probelauf ohne Issue (Bericht und neuer Stand als Artefakte)
+  push:
+    branches-ignore: ['main']
+    paths: ['tools/gesetze-waechter.js', '.github/workflows/gesetze-waechter.yml']
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: gesetze-waechter-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GW_OHNE_GII: '1'
+
+jobs:
+  pruefen:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Neuen Vergleichsstand erzeugen
+        if: github.event_name == 'push' || inputs.modus == 'stand'
+        run: |
+          cp docs/gesetze-stand.json /tmp/gesetze-stand-alt.json 2>/dev/null || true
+          node tools/gesetze-waechter.js --stand
+          mkdir -p /tmp/stand && cp docs/gesetze-stand.json docs/gesetze-liste.json /tmp/stand/
+          # Vergleich danach gegen den gespeicherten Stand (fehlt er, gegen keinen)
+          if [ -f /tmp/gesetze-stand-alt.json ]; then cp /tmp/gesetze-stand-alt.json docs/gesetze-stand.json; else rm -f docs/gesetze-stand.json; fi
+      - name: Artefakt Vergleichsstand
+        if: github.event_name == 'push' || inputs.modus == 'stand'
+        uses: actions/upload-artifact@v7
+        with: { name: gesetze-stand, path: /tmp/stand/, retention-days: 30 }
+      - name: Normtexte mit gespeichertem Stand vergleichen
+        if: github.event_name != 'workflow_dispatch' || inputs.modus != 'stand'
+        run: node tools/gesetze-waechter.js --pruefen --bericht /tmp/bericht.md
+      - name: Artefakt Bericht
+        if: always()
+        uses: actions/upload-artifact@v7
+        with: { name: gesetze-bericht, path: '/tmp/bericht.md*', if-no-files-found: ignore, retention-days: 30 }
+      - name: Bericht in die Zusammenfassung
+        if: always()
+        run: '[ -f /tmp/bericht.md ] && cat /tmp/bericht.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - name: Issue anlegen oder aktualisieren
+        if: github.event_name != 'push' && inputs.modus != 'stand'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ "$(cat /tmp/bericht.md.status)" = befund ] || { echo "Kein Befund."; exit 0; }
+          gh label create pruefung-gesetze --color B60205 --description "Gesetzes-Wächter: zitierte Vorschrift geändert" 2>/dev/null || true
+          { head -c 60000 /tmp/bericht.md; echo; echo; echo "Lauf: $LAUF"; } > /tmp/issue.md
+          nr=$(gh issue list --label pruefung-gesetze --state open --json number --jq '.[0].number')
+          titel="Gesetzes-Wächter: zitierte Vorschrift geändert ($(date -u +%d.%m.%Y))"
+          if [ -n "$nr" ]; then
+            gh issue edit "$nr" --title "$titel" --body-file /tmp/issue.md
+            gh issue comment "$nr" --body "Neuer Lauf am $(date -u +%d.%m.%Y): Befund aktualisiert (siehe Beschreibung). $LAUF"
+          else
+            gh issue create --title "$titel" --label pruefung-gesetze --body-file /tmp/issue.md
+          fi
