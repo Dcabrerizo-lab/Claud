@@ -167,7 +167,9 @@ setTimeout(() => {
   check('[pflege-sprachen] Arabisch: Einschätzung übersetzt (Überschrift arabisch, kein Deutsch), nicht als Deutsch ausgezeichnet, Zurück arabisch', !pa().hasAttribute('lang') && /[\u0600-\u06FF]/.test(pa().querySelector('#pa-q').textContent) && !/Wahrscheinlich|Wie alt/.test(pa().textContent) && zk.textContent.indexOf(I18N.ar['nav.zurueck']) >= 0 && d.getElementById('paNurDe').hidden, pa().querySelector('#pa-q') && pa().querySelector('#pa-q').textContent);
   // Gutachten vergleichen (UX-Audit D #3): Bereiche zugeklappt mit Zähler, eigene Einschätzung oben, Alter übernommen
   const ber = [...d.querySelectorAll('#pf-module details.pf-bereich')];
-  check('[rot-d] Gutachten: 6 Bereiche zugeklappt mit „x von n eingetragen“', ber.length === 6 && ber.every((x) => !x.open && /· \d+ von \d+ eingetragen$/.test(x.querySelector('summary').textContent)));
+  // Zähler in der App-Sprache (hier Arabisch; „Brief prüfen“ übersetzt, src/lang/erweiterungen, Text ppx.215 „· {1} von {2} eingetragen“)
+  const zaehler = new RegExp(I18N.ar['ppx.215'].replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{\d\}/g, '\\d+') + '$');
+  check('[rot-d] Gutachten: 6 Bereiche zugeklappt mit „x von n eingetragen“', ber.length === 6 && ber.every((x) => !x.open && zaehler.test(x.querySelector('summary').textContent)));
   d.getElementById('pf-alter').value = '1'; d.getElementById('pf-monate').value = '10'; d.getElementById('pf-alter').dispatchEvent(new w.Event('input', { bubbles: true }));
   check('[rot-d] Gutachten: Kind unter 18 Monaten – Bereich 5 klappt mit der neuen Frage auf', !d.getElementById('pf-zeile-5K').hidden && d.getElementById('pf-bereich-5').open);
   d.getElementById('pf-monate').value = '';

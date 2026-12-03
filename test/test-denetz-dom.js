@@ -92,8 +92,9 @@ const zeilen = (root) => [...(root || d).querySelectorAll('.de-netz')];
   if (!$('elSelbst').hidden) $('elSelbst').click();
   await warte();
   const form = $('bs-form'), deBlock = (el) => { const l = el && el.closest('[lang]'); return !!l && l.getAttribute('lang') === 'de' && l.closest('[dir]').getAttribute('dir') === 'ltr'; };
-  check('ar Brief prüfen: deutsches Formular steht in lang="de" dir="ltr"', deBlock(form.querySelector('legend')) && deBlock(form.querySelector('label[for="bs-miete"]')), form.outerHTML.slice(0, 120));
-  check('ar Brief prüfen: Formular als ganzer Block ausgezeichnet, nicht jede Zeile einzeln', form.getAttribute('lang') === 'de' || form.querySelectorAll('[data-nur-de]').length < 12, form.querySelectorAll('[data-nur-de]').length);
+  // Seit 03.12.2026 ist das Formular übersetzt (erweiterungen/sprache.js, src/lang/erweiterungen): kein deutscher Block mehr um übersetzte Teile
+  check('ar Brief prüfen: übersetztes Formular arabisch, nicht als Deutsch ausgezeichnet', !deBlock(form.querySelector('legend')) && !deBlock(form.querySelector('label[for="bs-miete"]')) && /[\u0600-\u06FF]/.test(form.querySelector('label[for="bs-miete"]').textContent), form.outerHTML.slice(0, 120));
+  check('ar Brief prüfen: höchstens einzelne deutsche Reste ausgezeichnet, nicht das ganze Formular', form.getAttribute('lang') !== 'de' && form.querySelectorAll('[data-nur-de]').length < 12, form.querySelectorAll('[data-nur-de]').length);
   if (process.env.ZEIG) console.log([...$('checkBox').querySelectorAll('[data-nur-de]')].filter((e) => !e.closest('[hidden]')).map((e) => e.tagName + '#' + e.id + '.' + e.className + ' ' + e.textContent.trim().slice(0, 40)).join('\n'));
   check('ar Brief prüfen: übersetzte Überschrift bleibt Arabisch (kein lang="de")', !deBlock($('p-bescheid').querySelector('h2[data-t]')));
   check('ar Brief prüfen: Hinweis „nur auf Deutsch“ genau einmal sichtbar, ohne deutsche Zeile darunter', !$('ppNurDe').hidden && $('ppNurDe').textContent === I18N.ar['briefe.nurDe'] && d.querySelectorAll('.nur-de-hinweis:not([hidden])').length === 1 && !($('ppNurDe').nextElementSibling || {}).classList?.contains('de-netz'));
