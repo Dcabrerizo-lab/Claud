@@ -39,7 +39,7 @@ const BriefLesen = (function () {
   const kopfZeile = (z) => z.length <= 90 && !/[.!?]$/.test(z) && !/[.!?]\s+\S/.test(z);
   function bescheidKopf(t, nurKopf) {
     return kopfBereich(t, 12).some((z) => /bescheid\b/i.test(z) && (!nurKopf || kopfZeile(z)) && !/Mahn\s?bescheid|Vollstreckungsbescheid/i.test(z) &&
-      !/\b(?:mein|unser|Ihr|den|dem|des|der|diese)\w*\s+(?:\w+\s+)?Bescheid|Bescheid(?:es)?\s+vom\b|einen Bescheid|ein(?:en)? Bescheid/i.test(z));
+      !/^\s*[•·*]|\(\s*Bescheid\b|\b(?:mein|unser|Ihr|den|dem|des|der|diese)\w*\s+(?:\w+\s+)?Bescheid|Bescheid(?:es)?\s+vom\b|einen Bescheid|ein(?:en)? Bescheid/i.test(z));
   }
   function bescheidMerkmale(text) {
     const t = verbinde(text);
@@ -133,7 +133,7 @@ const BriefLesen = (function () {
   // ---------- Zahlen und Daten ----------
   // Beträge: 1.234,56 oder 1234,56 (mit oder ohne €); auch 1 234,56 aus der Texterkennung.
   // Ganze Euro nur mit Währung dahinter („1.570 Euro“, „214 €“), sonst wären Jahreszahlen, Paragrafen oder Hausnummern Beträge.
-  const BETRAG = /(\d{1,3}(?:[.\s]\d{3})+|\d+),(\d{2})(?!\d)|(\d{1,3}(?:\.\d{3})+|\d+)(?=\s?(?:€|EUR\b|Euro\b))(?![.,]\d)/g;
+  const BETRAG = /(\d{1,3}(?:[.\s]\d{3})+|\d+),(\d{2})(?!\d|[.,]\d)|(\d{1,3}(?:\.\d{3})+|\d+)(?=\s?(?:€|EUR\b|Euro\b))(?![.,]\d)/g;
   // Typische Fehler der Texterkennung in Zahlen ausgleichen (nur in Zahlenteilen, Wörter bleiben unverändert):
   // O/o statt 0, l/I/| statt 1 („l.25O,OO“), Leerzeichen nach dem Komma („755, 00“), Punkt statt Komma („1.501.33“, „95.71 €“)
   function zahlNorm(zeile) {
@@ -221,7 +221,7 @@ const BriefLesen = (function () {
         const kaputt = [...zahlNorm(roh).matchAll(/(?<![\d.,])(\d{4,})(?=\s?(?:€|EUR\b|Euro\b))/g)].map((x) => +x[1]);
         if (kaputt.length) { b = b.filter((x) => kaputt.indexOf(x) < 0); if (!b.length) return { w: null, i, n, kaputt: true }; }
       }
-      if (b.length) return { w: opt.erster ? b[0] : gesamt(b, opt.vorn), i, n };
+      if (b.length) return { w: opt.erster ? b[0] : gesamt(b, opt.vorn), i, n: n || !!(z.zus && z.zus.has(i)) };
     }
     return null;
   }
@@ -249,11 +249,12 @@ const BriefLesen = (function () {
   const kurzLabel = (n) => !/\d/.test(n) && n.split(' ').length <= 3 && !/[:.!?]$/.test(n) && /^[A-Za-zÄÖÜäöüß]/.test(n);
   const nurBetraege = (n) => betraege(n).length > 0 && !/[A-Za-zÄÖÜäöüß]{2,}/.test(zahlNorm(n).replace(/EUR|Euro/g, ''));
   function zusammen(z) {
-    const out = z.slice();
+    const out = z.slice(); out.zus = new Set(); // zus: Zeilen, in die Beträge oder Bezeichnungen aus Nachbarzeilen gezogen wurden
+
     for (let i = 0; i + 1 < z.length; i++) {
       // B
-      if (kurzLabel(z[i]) && nurBetraege(z[i + 1])) { out[i] = z[i] + ' ' + z[i + 1]; continue; }
-      if (i + 2 < z.length && kurzLabel(z[i]) && kurzLabel(z[i + 1]) && nurBetraege(z[i + 2])) { out[i] = z[i] + ' ' + z[i + 1] + ' ' + z[i + 2]; continue; }
+      if (kurzLabel(z[i]) && nurBetraege(z[i + 1])) { out[i] = z[i] + ' ' + z[i + 1]; out.zus.add(i); continue; }
+      if (i + 2 < z.length && kurzLabel(z[i]) && kurzLabel(z[i + 1]) && nurBetraege(z[i + 2])) { out[i] = z[i] + ' ' + z[i + 1] + ' ' + z[i + 2]; out.zus.add(i); continue; }
       // A (nicht, wenn die Folgezeile selbst Bezeichnung von Beträgen darunter ist)
       const b = betraege(z[i]), n = z[i + 1];
       if (!b.length || !kurzLabel(n)) continue;
@@ -262,7 +263,7 @@ const BriefLesen = (function () {
       if (i + 2 < z.length && (nurBetraege(z[i + 2]) || (kurzLabel(z[i + 2]) && i + 3 < z.length && nurBetraege(z[i + 3])))) continue;
       const p = zahlNorm(z[i]).search(/\d/);
       if (p <= 0) continue;
-      out[i] = z[i].slice(0, p).trim() + ' ' + n + ' ' + z[i].slice(p).trim();
+      out[i] = z[i].slice(0, p).trim() + ' ' + n + ' ' + z[i].slice(p).trim(); out.zus.add(i);
     }
     return out;
   }
@@ -302,6 +303,11 @@ const BriefLesen = (function () {
     // Kopf der Folgeseiten („Jobcenter Musterstadt · BG-Nummer … · Bescheid vom 01.12.2026 · Seite 2 von 3“), wenn Seite 1 kein Datum liefert
     // (Texterkennung verstümmelt den Infoblock, Fototest 03.12.2026). Nur eine Kopfzeile (mit Seitenangabe, Nummer/Zeichen oder Trennzeichen),
     // kein Verweis; nur wenn alle solchen Kopfzeilen dasselbe Datum nennen (eindeutig).
+    // ML Kit liest den Infoblock in Blöcken: erst alle Bezeichnungen („Mein Zeichen“, „BG-Nummer“, „Datum“), viel später die Werte; das
+    // Datum steht dann allein direkt vor „Seite 1 von 2“ (Fototest 03.12.2026). Nur wenn alle solchen Stellen dasselbe Datum nennen.
+    const s1 = new Set();
+    for (let i = 0; i + 1 < z.length; i++) if (/^Seite\s*1\s*von\s*\d+\s*$/i.test(z[i + 1])) { const m = z[i].match(/^\W{0,2}(\d{1,2}\.\d{1,2}\.20\d{2})\W{0,2}$/); if (m && gut(m[1])) s1.add(gut(m[1])); }
+    if (s1.size === 1) return [...s1][0];
     const fk = new Set();
     for (const zl of z) {
       if (verweis(zl) || !/Seite\s*\d|nummer|Zeichen|\s[·•»|–—-]\s/i.test(zl)) continue;
@@ -426,6 +432,8 @@ const BriefLesen = (function () {
     if (wert.gm != null && (wert.nk != null || ohneNk)) out.felder[ID.miete] = Math.round((wert.gm + (wert.nk || 0)) * 100) / 100;
     else if (wert.kdu != null && wert.heiz != null && gut.has('kdu') && wert.heiz < wert.kdu) out.felder[ID.miete] = Math.round((wert.kdu - wert.heiz) * 100) / 100;
     else if (wert.gm != null || schlecht.has('gm') || schlecht.has('nk')) out.unsicher.push(ID.miete);
+    // bestätigte Felder (für lies1 mit opt.foto)
+    return new Set([...gut].map((k) => (k === 'ein' ? (jc ? null : ID.eink) : ID[k])).filter(Boolean));
   }
 
   // Zwei Durchläufe der Texterkennung je Foto (src/app.js: Seitenaufteilung automatisch und eine Spalte, PSM 3 und 4) stehen mit unsichtbaren
@@ -435,22 +443,25 @@ const BriefLesen = (function () {
   const DL = ['\u2064\u2061', '\u2064\u2062', '\u2064\u2063'];
   const DL_RE = new RegExp('\\n?' + DL[0] + '\\n([\\s\\S]*?)\\n' + DL[1] + '\\n([\\s\\S]*?)\\n' + DL[2] + '\\n?', 'g');
   function zweiDurchlaeufe(t1, t2) { return '\n' + DL[0] + '\n' + String(t1 || '') + '\n' + DL[1] + '\n' + String(t2 || '') + '\n' + DL[2] + '\n'; }
-  function lies(text, art) {
+  // opt.foto: Text aus der Texterkennung eines Fotos (strengere Regeln, siehe lies1)
+  function lies(text, art, opt) {
     const t = String(text || '');
-    if (t.indexOf(DL[0]) < 0) return lies1(t, art);
-    const g = lies1(t, art), a = lies1(t.replace(DL_RE, '\n$1\n'), art || g.art), b = lies1(t.replace(DL_RE, '\n$2\n'), art || g.art);
+    if (t.indexOf(DL[0]) < 0) return lies1(t, art, opt);
+    const g = lies1(t, art, opt), a = lies1(t.replace(DL_RE, '\n$1\n'), art || g.art, opt), b = lies1(t.replace(DL_RE, '\n$2\n'), art || g.art, opt);
     for (const id of Object.keys(g.felder)) {
       if (a.felder[id] != null && b.felder[id] != null && a.felder[id] !== b.felder[id]) { delete g.felder[id]; if (g.unsicher.indexOf(id) < 0) g.unsicher.push(id); }
     }
     if (a.datum && b.datum && a.datum !== b.datum) g.datum = null; else if (!g.datum) g.datum = a.datum || b.datum || null;
     return g;
   }
-  function lies1(text, art) {
+  function lies1(text, art, opt) {
+    opt = opt || {};
     const z = zeilen(text);
     const e = art ? { art, titel: ARTEN[art] ? ARTEN[art].titel : '', sicher: 99 } : erkenne(text);
     const out = Object.assign({}, e, { datum: bescheidDatum(z), felder: {}, posten: [], unsicher: [], text: String(text || '') });
     const f = FELDER[out.art] || {}, zz = zusammen(z);
     const vorn = richtung(zz), cent = mitCent(text), zeile = {}, naechste = {};
+    let bestaetigt = new Set();
     for (const [id, [muster, opt]] of Object.entries(f)) {
       const r = nachI(zz, muster, Object.assign({ vorn, cent }, opt));
       if (r && r.w == null) out.unsicher.push(id); else if (r) { out.felder[id] = r.w; zeile[id] = r.i; naechste[id] = r.n; }
@@ -460,10 +471,14 @@ const BriefLesen = (function () {
       // die Prüfung führt Kindergeld getrennt, deshalb hier ohne Kindergeld
       const gz = zz.find((l) => /zu berücksichtigende[sn]? Gesamteinkommen/i.test(l) && betraege(l).length);
       if (gz && gesamt(betraege(gz), vorn) === out.felder['bs-b-eink']) out.felder['bs-b-eink'] = Math.round((out.felder['bs-b-eink'] - out.felder['bs-b-kg']) * 100) / 100;
+      // Einkommen kann nicht negativ sein (ML Kit, Fototest 03.12.2026: −259 aus vertauschten Zeilen)
+      if (out.felder['bs-b-eink'] < 0) { delete out.felder['bs-b-eink']; out.unsicher.push('bs-b-eink'); }
     }
     if (out.art === 'wg' && out.felder['wg-kalt'] == null) {
       // Gesamtmiete minus Heizkosten („außer Betracht bleiben: Kosten des Betriebs der zentralen Heizung“) = Miete ohne Heizkosten
-      const gm = nach(zz, [/monatliche Gesamtmiete|Gesamtmiete/i]), hz = nach(zz, [/Kosten des Betriebs der zentralen Heizung|Heizkosten/i], { ohne: [/Komponente/i] });
+      const gmI = nachI(zz, [/monatliche Gesamtmiete|Gesamtmiete/i]), hzI = nachI(zz, [/Kosten des Betriebs der zentralen Heizung|Heizkosten/i], { ohne: [/Komponente/i] });
+      // Foto: beide Beträge müssen in der Zeile ihres Stichworts stehen
+      const gm = gmI && !(opt.foto && gmI.n) ? gmI.w : null, hz = hzI && !(opt.foto && hzI.n) ? hzI.w : null;
       if (gm != null && hz != null && hz < gm) out.felder['wg-kalt'] = Math.round((gm - hz) * 100) / 100;
     }
     if (out.art === 'jc' && unterart(text) === 'aufhebung' && !/Berechnungsbogen/i.test(text)) {
@@ -472,7 +487,10 @@ const BriefLesen = (function () {
       for (const id of Object.keys(out.felder)) if (/^bs-b-|^bs-heiz$/.test(id)) delete out.felder[id];
       const er = nach(zz, [/Erstattungsbetrag|zu erstattende[rn]? (?:Gesamt)?betrag|(?:insgesamt|Gesamtbetrag)[^\n]{0,20}zu erstatten|Erstattungsforderung/i]);
       if (er != null && er > 0) out.erstattung = er;
-    } else if (out.art === 'jc' || out.art === 'sa') tabellePruefen(out, zz, zeile, vorn, text, naechste, cent);
+    } else if (out.art === 'jc' || out.art === 'sa') bestaetigt = tabellePruefen(out, zz, zeile, vorn, text, naechste, cent);
+    // Foto (opt.foto, src/app.js): Die Texterkennung trennt Bezeichnungen und Beträge in Blöcke und Spalten (ML Kit, Fototest 03.12.2026:
+    // „Monatliches Gesamteinkommen“ … „214,00 EUR“ = Wohngeld). Ein Betrag aus einer Nachbarzeile gilt nur, wenn eine Summenprüfung ihn bestätigt.
+    if (opt.foto) for (const id of Object.keys(naechste)) if (naechste[id] && out.felder[id] != null && !bestaetigt.has(id)) { delete out.felder[id]; out.unsicher.push(id); }
     if (out.art === 'wg') {
       // „3 Haushaltsmitglieder“ oder „Haushaltsmitglieder: 3“ / Zahl allein in der nächsten Zeile (Prüfung Musterbriefe 03.12.2026); nur 1–2 Ziffern
       const m = String(text).match(/(?:^|[^\d.,])(\d{1,2})\s*(?:zu berücksichtigende )?Haushaltsmitglied/i) ||
@@ -524,7 +542,7 @@ const BriefLesen = (function () {
   // Kennungen für das Schreiben: Stelle (Briefkopf), Aktenzeichen, Nummer der Bedarfsgemeinschaft, Kindergeldnummer, Versichertennummer
   function kennungen(z, text) {
     const k = {};
-    const istStelle = (l) => /\b(Jobcenter|Landratsamt|Sozialamt|Bezirk|Stadt |Stadtverwaltung|Gemeinde|Wohngeld|Familienkasse|Pflegekasse|Krankenkasse|AOK|BKK|IKK|Barmer|DAK|Techniker|Knappschaft|Hausverwaltung|Immobilien|Wohnungs|Verwaltung)/i.test(l) && l.length <= 80 && !/\d{2}\.\d{2}\.\d{4}/.test(l) && !/@|E-Mail|Telefon|Sachbearbeit/i.test(l);
+    const istStelle = (l) => /\b(Jobcenter|Landratsamt|Sozialamt|Bezirk|Stadt |Stadtverwaltung|Gemeinde|Wohngeld|Familienkasse|Pflegekasse|Krankenkasse|AOK|BKK|IKK|Barmer|DAK|Techniker|Knappschaft|Hausverwaltung|Immobilien|Wohnungs|Verwaltung)/i.test(l) && l.length <= 80 && !/\d{2}\.\d{2}\.\d{4}/.test(l) && !/@|E-Mail|Telefon|Sachbearbeit/i.test(l) && !/^[\wÄÖÜäöüß-]*bescheid\b/i.test(l); // „Wohngeldbescheid“ als Betreff ist keine Stelle (ML Kit, Fototest 03.12.2026)
     // Briefkopf: erste passende Zeile oben; pdf.js liefert den Kopf manchmal erst nach Fußzeile und Text, dann nur mit Postleitzahl
     const stelle = z.slice(0, 8).find(istStelle) || z.slice(0, 40).find((l) => istStelle(l) && /\b\d{5}\b/.test(l));
     if (stelle) {
@@ -532,9 +550,13 @@ const BriefLesen = (function () {
       let s = stelle.replace(/[\s|_]+$/, '').trim().replace(/^(?:[^A-Za-zÄÖÜäöüß0-9]*\s*[A-Za-z]{1,2}\s+|[^A-Za-zÄÖÜäöüß0-9]+\s*)(?=[A-ZÄÖÜ][a-zäöüß])/, '');
       // Rücksendezeile („Jobcenter Musterstadt · Amtsweg 1 · 99999 Musterstadt“, Texterkennung mit „-“ statt „·“): nur der Name der Stelle
       // (Prüfung Musterbriefe 03.12.2026). Ein Bindestrich im Namen ohne Leerzeichen („Muster-Pflegekasse“) bleibt.
-      const teile = s.split(/\s+[·•|–—:«»-]\s+/);
+      // ML Kit setzt den Trennstrich direkt ans Wort („Musterstadt- Wohngeldstelle- Rathausplatz 2“, Fototest 03.12.2026)
+      const teile = s.split(/\s+[·•|–—:«»-]\s+|(?<=[a-zäöüß])-\s+/);
       // Kopf der Folgeseiten („Muster-Pflegekasse · Versichertennummer … · Bescheid vom …“): am Trennpunkt abschneiden
       if (teile.length > 1 && (/\b\d{5}\b|Postfach|nummer|Versich|Bescheid|Seite|Zeichen/i.test(teile.slice(1).join(' ')) || /\s[·•«»]\s/.test(s))) s = teile[0].trim();
+      // Rücksendezeile ganz ohne Trennzeichen („Jobcenter Musterstadt Amtsweg 1 99999 Musterstadt“, ML Kit): ab Straße mit Hausnummer bzw. Postleitzahl weg
+      // (Anschrift mit Kommas wie „Jobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg“ bleibt ganz: so steht sie im Brief)
+      if (s.indexOf(',') < 0) s = s.replace(/[\s-]+(?:[A-ZÄÖÜ][\wäöüß.]*(?:weg|straße|str\.|platz|gasse|allee|ring|damm|ufer)|Postfach)\s*\d[\s\S]*$/i, '').replace(/\s+\d{5}\s[\s\S]*$/, '').replace(/[\s·•\-–—]+$/, '');
       // Logo-Rest vor „Jobcenter …“/„Familienkasse …“ („Feng Jobcenter Musterstadt“): Diese Stellen heißen immer so am Anfang
       const kern = s.match(/\b(?:Jobcenter|Familienkasse)\b/);
       if (kern && kern.index > 0 && kern.index <= 12) s = s.slice(kern.index);

@@ -2923,7 +2923,7 @@
           // (Fototest 03.12.2026). Nur wenn der erste etwas offen lässt (kein Datum, unsichere Werte, wenig Werte) und Zeit bleibt.
           // BriefLesen.lies vergleicht beide Durchläufe: Was verschieden gelesen wird, bleibt leer (lieber leer als falsch).
           var t1 = (e.r.data && e.r.data.text) || '', zweit = false;
-          try { var l1 = BriefLesen.lies(t1, null); zweit = !l1.datum || l1.unsicher.length > 0 || Object.keys(l1.felder).length < 3; } catch (e3) { zweit = false; }
+          try { var l1 = BriefLesen.lies(t1, null, { foto: true }); zweit = !l1.datum || l1.unsicher.length > 0 || Object.keys(l1.felder).length < 3; } catch (e3) { zweit = false; }
           if (!zweit || e.q.gut < 10 || Date.now() - start > 50000) return { e: e, text: t1 };
           return lesen(e.bild, '4').then(function (e4) {
             var t4 = (e4.r.data && e4.r.data.text) || '';
@@ -5382,7 +5382,7 @@
       $('elErg').textContent = '';
       if (abs === 'jc') { var rb = document.querySelector('input[name="bs-briefart"][value="bescheid"]'); if (rb && !rb.checked) { rb.checked = true; rb.dispatchEvent(new Event('change', { bubbles: true })); } }
       $('elPasteBox').hidden = true; $('elPaste').setAttribute('aria-expanded', 'false');
-      var r = BriefLesen.lies(text, abs); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null;
+      var r = BriefLesen.lies(text, abs, { foto: !!(elQuelle && elQuelle.foto) }); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null;
       if (abs === 'pk') {
         $('pf-text').value = text; $('pf-lesen').click(); briefFormular(); elNachricht(t('el.erkanntPk', { titel: ppEin(r.titel) }), true);
         // Pflegebescheid (nicht nur Gutachten): Widerspruchsfrist mit „Frist merken“ (Prüfung Bedienung 02.12.2026)

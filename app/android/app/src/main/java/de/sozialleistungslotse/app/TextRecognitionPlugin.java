@@ -4,6 +4,7 @@ import android.content.ContentResolver;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
+import android.graphics.Rect;
 import android.media.ExifInterface;
 import android.net.Uri;
 
@@ -21,10 +22,13 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 import java.io.File;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Texterkennung auf dem Gerät mit Google ML Kit (Modell in der App enthalten, kein Download, kein Netz).
- * JavaScript: Capacitor.Plugins.TextRecognition.recognize({ path }) -> { lines: string[] }
+ * JavaScript: Capacitor.Plugins.TextRecognition.recognize({ path }) -> { lines: string[], roh: string[] }
  * path: Dateipfad oder file://- bzw. content://-URI des Fotos (vom Camera-Plugin).
  *
  * Lage (Fototest 03.12.2026): Das Bild wird selbst dekodiert und nach der EXIF-Angabe gerade gedreht, bevor es an ML Kit geht
@@ -116,15 +120,54 @@ public class TextRecognitionPlugin extends Plugin {
             .addOnFailureListener(e -> weitereLagen(call, recognizer, bild, i + 1, bisher));
     }
 
+    /** Eine erkannte Zeile mit Lage im Bild. */
+    private static final class Stueck {
+        final String text; final int links, oben, unten;
+        Stueck(String text, Rect r) { this.text = text; this.links = r.left; this.oben = r.top; this.unten = r.bottom; }
+        int mitte() { return (oben + unten) / 2; }
+        int hoehe() { return Math.max(1, unten - oben); }
+    }
+
+    /**
+     * Zeilen nach Lage im Bild (Fototest 03.12.2026): ML Kit liefert den Text in Blöcken (erst alle Bezeichnungen des Infoblocks, viel später
+     * die Werte; Tabellenspalten getrennt). Darum werden die Zeilen von oben nach unten geordnet und Stücke auf derselben Höhe
+     * (Mitte innerhalb der halben Zeilenhöhe) von links nach rechts zu einer Zeile verbunden: „Datum 01.12.2026“, „Regelsatz 563,00“.
+     * Zeilen ohne Lage (selten) kommen in der alten Reihenfolge ans Ende. "roh" enthält die Zeilen wie von ML Kit (zum Vergleich).
+     */
     private static JSObject ergebnis(Text text) {
-        JSArray lines = new JSArray();
+        JSArray roh = new JSArray();
+        List<Stueck> stuecke = new ArrayList<>();
+        List<String> ohneLage = new ArrayList<>();
         for (Text.TextBlock block : text.getTextBlocks()) {
             for (Text.Line line : block.getLines()) {
-                lines.put(line.getText());
+                roh.put(line.getText());
+                Rect r = line.getBoundingBox();
+                if (r == null) ohneLage.add(line.getText()); else stuecke.add(new Stueck(line.getText(), r));
             }
         }
+        Collections.sort(stuecke, (a, b) -> Integer.compare(a.mitte(), b.mitte()));
+        List<List<Stueck>> reihen = new ArrayList<>();
+        for (Stueck s : stuecke) {
+            List<Stueck> letzte = reihen.isEmpty() ? null : reihen.get(reihen.size() - 1);
+            boolean dazu = false;
+            if (letzte != null) {
+                Stueck erstes = letzte.get(0);
+                int grenze = Math.min(s.hoehe(), erstes.hoehe()) / 2;
+                dazu = Math.abs(s.mitte() - erstes.mitte()) <= grenze;
+            }
+            if (dazu) letzte.add(s); else { List<Stueck> neu = new ArrayList<>(); neu.add(s); reihen.add(neu); }
+        }
+        JSArray lines = new JSArray();
+        for (List<Stueck> reihe : reihen) {
+            Collections.sort(reihe, (a, b) -> Integer.compare(a.links, b.links));
+            StringBuilder sb = new StringBuilder();
+            for (Stueck s : reihe) { if (sb.length() > 0) sb.append(' '); sb.append(s.text); }
+            lines.put(sb.toString());
+        }
+        for (String t : ohneLage) lines.put(t);
         JSObject result = new JSObject();
         result.put("lines", lines);
+        result.put("roh", roh);
         return result;
     }
 
