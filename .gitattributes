@@ -16,3 +16,4 @@ docs/AENDERUNGEN.md merge=union
 docs/PRUEFBERICHT.md merge=union
 docs/PRUEFLISTE.md merge=union
 test/listen/*.txt merge=union
+docs/PRUEFUNGEN.md merge=union
