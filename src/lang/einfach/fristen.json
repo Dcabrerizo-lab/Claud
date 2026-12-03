@@ -80,5 +80,6 @@
   "fri.art.klage.t": "1 Monat Zeit. Die Zeit beginnt, wenn der Widerspruchsbescheid als zugestellt gilt. Die Klage muss bis dahin beim Gericht sein. Kam der Brief im gelben Umschlag, zählt der Tag, an dem er ankam.",
   "fri.wid.offen": "Du willst dich gegen den Brief wehren? Das heißt nicht bei jedem Amt gleich. Meistens heißt es Widerspruch. Beim Kindergeld heißt es Einspruch. Manchmal geht nur eine Klage beim Gericht. Was für dich gilt, steht am Ende vom Brief. Der Teil heißt Rechtsbehelfsbelehrung. Dein Brief muss bis zu dem Tag dort sein.",
   "fri.wid.wg": "Beim Wohngeld gibt es in manchen Bundesländern keinen Widerspruch. Dann geht nur eine Klage beim Gericht. Die Zeit dafür ist gleich lang. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht am Ende vom Bescheid. Der Teil heißt Rechtsbehelfsbelehrung.",
-  "fri.gemerktKnopf": "="
+  "fri.gemerktKnopf": "=",
+  "fri.feld.datum.pruefen": "Datum vom Brief (aus dem Brief gelesen, bitte mit dem Brief vergleichen)"
 }

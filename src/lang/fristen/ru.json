@@ -119,5 +119,6 @@
   "fri.push.heute": "Сегодня истекает срок.",
   "fri.push.heuteMehr": "Сегодня истекают сроки: {m}.",
   "fri.push.mehr": "Подробнее в SoLo в разделе «Моя папка».",
-  "fri.push.kanal": "Сроки"
+  "fri.push.kanal": "Сроки",
+  "fri.feld.datum.pruefen": "Дата письма (считана из письма, сверить с письмом)"
 }

@@ -204,5 +204,12 @@
   "or.naechst": "Up next",
   "or.alleFristen": "All deadlines ({n})",
   "or.inhalt.h": "Saved",
-  "or.inhalt.vg": "Saved for {name}"
+  "or.inhalt.vg": "Saved for {name}",
+  "bp.erkl.anh": "A hearing (Anhörung) comes before the office decides something to your disadvantage, for example asks for money back or cuts payments. You may respond within the deadline given. Briefly explain what happened and attach proof. If you do not reply, the office decides on the basis of the file.",
+  "bp.erkl.kg": "This is probably a decision of the Familienkasse on child benefit (Kindergeld). If you disagree, it is called an appeal (Einspruch) here, not an objection (Widerspruch) (§ 347 AO). The appeal must reach the Familienkasse within one month. The month starts when the decision is deemed notified: by post on the fourth day after the Familienkasse posted it – usually that is the date of the decision (§§ 122, 355 AO). What exactly applies is stated at the end of the decision. SoLo does not recalculate child benefit decisions.",
+  "bp.erkl.termin": "The office invites you to an appointment. Go there and take the letter, your ID and the documents mentioned. If you cannot come (for example because you are ill), cancel before the appointment and give the reason; if you are ill, with a doctor’s certificate. At the Jobcenter: anyone who repeatedly fails to come without good reason gets less money for one month (§ 32 SGB II). Anyone who misses three appointments in a row without good reason can lose the entitlement to the money completely (§ 7b Abs. 4 SGB II). Does the letter mention an objection (Widerspruch)? An objection changes nothing about the appointment. You still have to go (§ 39 SGB II).",
+  "bp.erkl.mit": "The office still needs documents. Submit them by the deadline given, ideally with a copy and a confirmation of receipt. If you cannot manage something in time, write to the office before the deadline ends and name a date. Without documents the office can refuse the benefit fully or partly (§ 66 SGB I).",
+  "bp.abgeben.amt": "Next steps: print, sign and hand it in before the deadline ends – in person with a receipt stamp on your copy, or by post, ideally as registered mail with proof of delivery (Einwurf-Einschreiben). A simple e-mail is usually not enough.",
+  "bp.abgeben.vermieter": "Next steps: sign it and send it to the landlord so that you can prove it arrived (registered mail with proof of delivery or handing it over against a receipt). Keep a copy.",
+  "bp.abgeben.beratung": "Next steps: take the list and the decision to the advice centre. They can check there what the differences mean. Watch the deadline for the objection."
 }

@@ -119,5 +119,6 @@
   "fri.push.heute": "Dziś mija termin.",
   "fri.push.heuteMehr": "Dziś mijają terminy: {m}.",
   "fri.push.mehr": "Więcej w SoLo w „Mój folder”.",
-  "fri.push.kanal": "Terminy"
+  "fri.push.kanal": "Terminy",
+  "fri.feld.datum.pruefen": "Data pisma (odczytana z pisma, porównać z pismem)"
 }

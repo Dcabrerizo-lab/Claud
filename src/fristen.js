@@ -140,6 +140,7 @@ var FristenOrdner = (function () {
     if (!fz) return null;
     var datum = null; try { datum = BL.lies(text, null).datum || null; } catch (e) { datum = null; }
     if (!datum && gueltigerTag(opt.datum)) datum = opt.datum;
+    if ('datumFest' in opt) datum = gueltigerTag(opt.datumFest) ? opt.datumFest : null; // vom Nutzer geprüftes Briefdatum ersetzt das erkannte
     var basis = { datum: datum, erhalten: gueltigerTag(erhalten) ? erhalten : null, zugang: null, frist: null, fest: null };
     var fest = datumAusText(fz.frist);
     if (fest) basis.fest = 'fest' in opt ? (gueltigerTag(opt.fest) ? opt.fest : null) : fest;
@@ -362,10 +363,19 @@ var FristenOrdner = (function () {
       if (gueltigerTag(opt.wert)) feld.value = opt.wert;
       f.appendChild(l); f.appendChild(feld); box.appendChild(f);
     }
+    // opt.datumFeld: zusätzlich „Datum des Briefs“, vorausgefüllt mit dem aus dem Brief gelesenen Datum (opt.datumWert), zum Prüfen;
+    // gerechnet wird nur mit dem Wert im Feld (Datum erst bestätigen, dann Frist; Verkaufsprüfung 03.12.2026)
+    var feld2 = null;
+    if (opt.datumFeld) {
+      var f2 = el('div', 'field'), l2 = el('label', null, t(gueltigerTag(opt.datumWert) ? 'fri.feld.datum.pruefen' : 'fri.feld.datum')); l2.htmlFor = 'friFeldD' + nr;
+      feld2 = el('input'); feld2.type = 'date'; feld2.id = 'friFeldD' + nr; feld2.className = 'fri-datum';
+      if (gueltigerTag(opt.datumWert)) feld2.value = opt.datumWert;
+      f2.appendChild(l2); f2.appendChild(feld2); box.appendChild(f2);
+    }
     var b = knopfEl('btn ghost klein', t('fri.merken'), function () {
       var wert = feld && gueltigerTag(feld.value) ? feld.value : null;
       if (opt.feld === 'fest' && !wert) { meldung(m, t('fri.feld.fest.fehlt')); feld.focus(); return; }
-      var e = null; try { e = fn(wert); } catch (x) { e = null; }
+      var e = null; try { e = fn(wert, feld2 && gueltigerTag(feld2.value) ? feld2.value : null); } catch (x) { e = null; }
       var r = hinzuIntern(e);
       // Sichtbarer Zustand am Knopf selbst (UX-Audit B): „Gemerkt ✓“; Rückgängig stellt ihn zurück
       if (r.s === 'neu' || r.s === 'da') { b.textContent = t('fri.gemerktKnopf'); b.classList.add('fri-ist-gemerkt'); }
@@ -382,15 +392,23 @@ var FristenOrdner = (function () {
   }
   // Für Anhörung und Mitwirkung in „Brief prüfen“: nur, wenn eine Frist im Brief steht
   // Vor dem Speichern: Zeile aus dem Brief und Tag zeigen; ein fester Tag steht im Feld und kann geändert werden.
-  // „Ab Datum dieses Schreibens“: kein Feld „bekommen am“ (nur „Datum des Briefs“, falls es nicht erkannt wurde).
+  // „Ab Datum dieses Schreibens“: kein Feld „bekommen am“, nur „Datum des Briefs“.
+  // Dauer („innerhalb von zwei Wochen“): Das Briefdatum steht vorausgefüllt im Feld „Datum des Briefs (… bitte prüfen)“; gerechnet wird
+  // nur mit dem Feld, nie still mit dem erkannten Datum (Verkaufsprüfung 03.12.2026: Frist erst nach Bestätigung des Briefdatums).
   function briefKnopf(text, art) {
     var probe = ausBrief(text, art, null);
     if (!probe) return null;
-    var b = probe.basis, feld = b.fest ? 'fest' : b.abBrief ? (b.datum ? null : 'datum') : 'erhalten';
-    return knopf(function (wert) {
-      var e = feld === 'fest' ? ausBrief(text, art, null, { fest: wert }) : feld === 'datum' ? ausBrief(text, art, null, { datum: wert }) : ausBrief(text, art, wert);
+    var b = probe.basis;
+    if (b.fest) {
+      return knopf(function (wert) {
+        var e = ausBrief(text, art, null, { fest: wert });
+        if (e) { e.quelle = 'brief'; delete e.zeile; } return e;
+      }, { feld: 'fest', wert: b.fest, zeile: probe.zeile });
+    }
+    return knopf(function (wert, datum) {
+      var e = ausBrief(text, art, b.abBrief ? null : wert, { datumFest: datum });
       if (e) { e.quelle = 'brief'; delete e.zeile; } return e;
-    }, { feld: feld, wert: b.fest, zeile: probe.zeile });
+    }, { feld: b.abBrief ? null : 'erhalten', datumFeld: true, datumWert: b.datum, zeile: probe.zeile });
   }
 
   // ---------- Liste (Unterseite „Fristen“ in „Mein Ordner“) ----------
