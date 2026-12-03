@@ -206,7 +206,9 @@ const BriefLesen = (function () {
   function bescheidDatum(z0) {
     const z = z0.map(datumNorm);
     const D = '(\\d{1,2}\\.\\d{1,2}\\.20\\d{2})';
-    const muster = [new RegExp('(?:^|[^\\wäöüß])(?:Datum|Bescheiddatum)\\s*:?\\s*' + D, 'i'), new RegExp('\\bBescheid(?:es)? vom\\s*' + D, 'i')];
+    // Texterkennung (tesseract, ML Kit) setzt oft Satzzeichen zwischen Stichwort und Datum: „Datum ‚08.02.2023“, „Datum. 08.02.2023“, „Datum: _08.02.2023“
+    const LZ = '[\\s:.,;_|\'"‚‘’„“”`´-]*';
+    const muster = [new RegExp('(?:^|[^\\wäöüß])(?:Datum|Bescheiddatum)' + LZ + D, 'i'), new RegExp('\\bBescheid(?:es)? vom' + LZ + D, 'i')];
     const gut = (x) => { const d = x.match(DATUM); return d && gueltig(d) ? iso(d) : null; };
     // „mein Bescheid vom 12.03.2026 wird geändert“: Verweis auf einen früheren Bescheid, nicht das Datum dieses Briefs (Prüfung Schulden
     // 24.11.2026) – sonst wäre die Widerspruchsfrist scheinbar längst vorbei. Dann zählt der Briefkopf.
@@ -218,7 +220,7 @@ const BriefLesen = (function () {
       if (!/(?:^|\s)Datum:?$/.test(z[i])) continue;
       for (const zl of z.slice(i + 1, i + 6)) { if (/bis|Zeitraum|geboren|Geburt/i.test(zl)) break; const m = zl.match(new RegExp('(?:^|\\s)' + D + '$')); if (m && gut(m[1])) return gut(m[1]); }
     }
-    const kopf = new RegExp('^(?:[A-ZÄÖÜ][\\wäöüß .()/-]{1,40},\\s*(?:(?:den|am)\\s+)?)?' + D + '$');
+    const kopf = new RegExp('^(?:[A-ZÄÖÜ][\\wäöüß .()/-]{1,40},\\s*(?:(?:den|am)\\s+)?)?' + LZ + D + '$');
     for (const zl of z.slice(0, 15)) { if (/bis|Zeitraum|geboren|Geburt/i.test(zl)) continue; const m = zl.match(kopf); if (m && gut(m[1])) return gut(m[1]); }
     return null;
   }
@@ -294,7 +296,7 @@ const BriefLesen = (function () {
     // Für das Schreiben: Absender (Stelle) und Zeichen aus dem Brief, damit man sie nicht abtippen muss
     const k = kennungen(z, String(text));
     const ZIEL = { jc: { stelle: 'bs-jc', bg: 'bs-bg', az: 'bs-bg' }, sa: { stelle: 'ga-stelle', az: 'ga-az' }, wg: { stelle: 'wg-stelle', az: 'wg-az' }, fk: { kg: 'kz-kgnr' }, pk: { stelle: 'pf-kasse', vnr: 'pf-vnr' }, vm: { stelle: 'nk-verm' } }[out.art] || {};
-    for (const [was, id] of Object.entries(ZIEL)) if (k[was] && out.felder[id] == null) out.felder[id] = k[was];
+    for (const [was, id] of Object.entries(ZIEL)) if (k[was] && out.felder[id] == null && !(id === 'bs-bg' && was === 'az' && k.azMein)) out.felder[id] = k[was];
     if (out.art === 'vm') {
       const m = String(text).match(/(?:Abrechnungszeitraum|Zeitraum)\s*:?\s*(?:vom\s*)?(\d{1,2}\.\d{1,2}\.20\d{2})\s*(?:bis|-|–|—|‒)\s*(\d{1,2}\.\d{1,2}\.20\d{2})/i);
       if (m && gueltig(m[1].match(DATUM)) && gueltig(m[2].match(DATUM))) { out.felder['nk-von'] = iso(m[1].match(DATUM)); out.felder['nk-bis'] = iso(m[2].match(DATUM)); }
@@ -318,10 +320,19 @@ const BriefLesen = (function () {
     if (stelle) k.stelle = stelle.replace(/[\s|_]+$/, '').trim(); // Rest eines Rahmens aus der Texterkennung („… am Main |“)
     const m = (re) => { const x = text.match(re); return x ? x[1].replace(/\s+/g, ' ').trim() : null; };
     // BG-Nummer: „123 A 12345“ oder wie im BA-Bescheid „73514//0000002“ (Dienststelle // laufende Nummer)
-    k.bg = m(/(?:BG-Nummer|BG-Nr\.?|Nummer der Bedarfsgemeinschaft|Bedarfsgemeinschaft(?:snummer)?(?:\s*Nr\.?)?)\s*:?\s*(\d{5}\s?\/\/\s?\d{5,8}|\d{3}\s?[A-Z]?\s?\d{5,8})/i);
+    // Texterkennung (Foto): Satzzeichen statt Doppelpunkt, Unterstrich davor, Leerzeichen in der Nummer, „/“ oder „/ /“ statt „//“
+    // („BG-Nummer. _73514//0000002“, „BG Nummer: 735 14 / 0000002“). Ergebnis immer in der Form „73514//0000002“ bzw. „123A12345“.
+    // Innerhalb der Nummer nur Leerzeichen, keine Zeilenwechsel ([^\S\n]).
+    const bgRoh = text.match(/(?:BG[- ]?Nummer|BG[- ]?Nr\.?|Nummer der Bedarfsgemeinschaft|Bedarfsgemeinschaft(?:snummer)?(?:\s*Nr\.?)?)[\s:.,;_|'"‚‘’„“”`´-]*((?:\d[^\S\n]?){4}\d[^\S\n]?\/[^\S\n]?\/?[^\S\n]?(?:\d[^\S\n]?){4,7}\d|\d{3}\s?[A-Z]?\s?\d{5,8})/i);
+    if (bgRoh) {
+      const r = bgRoh[1].replace(/\s+/g, ''), t = r.match(/^(\d{5})\/\/?(\d{5,8})$/);
+      k.bg = t ? t[1] + '//' + t[2] : bgRoh[1].replace(/\s+/g, ' ').trim();
+    } else k.bg = null;
     // Zeichen muss eine Ziffer enthalten: sonst wäre im Spaltenkopf „Unser Zeichen   Datum“ das Wort „Datum“ das Zeichen
     const az = text.match(/(?:Aktenzeichen|Geschäftszeichen|Unser Zeichen|Mein Zeichen|Az\.|Wohngeldnummer)\s*:?\s*([A-Za-z0-9][A-Za-z0-9.\/-]*(?: [A-Za-z0-9.\/-]+){0,3})\s*$/im);
     k.az = az && /\d/.test(az[1]) ? az[1].replace(/\s+/g, ' ').trim() : null;
+    // „Mein Zeichen“ (BA-Briefkopf) ist das Zeichen der Sachbearbeitung, nie die BG-Nummer (Fototest Musterbescheid 03.12.2026)
+    k.azMein = !!(k.az && /^Mein Zeichen/i.test(az[0]));
     if (!k.az) {
       // Spaltenkopf „Unser Zeichen“ ohne Wert, Wert genau darunter (nur mit erhaltenen Spalten, z. B. PDF-Layout; sonst unsicher und leer)
       const roh = text.split(/\r?\n/);
