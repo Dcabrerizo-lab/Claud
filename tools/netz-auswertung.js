@@ -3,9 +3,11 @@
 //   node tools/netz-auswertung.js --selbsttest                         → prüft den pcap-Leser und die Regeln mit erzeugten Daten
 //
 // Entscheidung (Ergebnis):
-//   „befund“        die App hat Netzverkehr: Kernel-Zähler der App-UID > 0, ein Socket der App-UID mit Ziel außerhalb des Geräts,
-//                   Android-Datenzählung der App > 0, oder im Mitschnitt während der App-Zeit ein Ziel der Google-/Firebase-Diagnose,
-//                   über das ML Kit bzw. Firebase senden würden (TELEMETRIE). → Job rot, Issue mit Label „pruefung-netz“.
+//   „befund“        die App hat Netzverkehr: Kernel-Zähler der App-UID > 0, ein Socket der App-UID mit Ziel außerhalb des Geräts
+//                   oder Android-Datenzählung der App > 0. → Job rot, Issue mit Label „pruefung-netz“.
+//                   Ziele der Google-/Firebase-Diagnose (TELEMETRIE) im Mitschnitt sind nur ein Hinweis: Andere Apps des Emulator-Abbilds
+//                   (z. B. Google Messages, Play-Dienste) nutzen Firebase selbst. ML Kit (gebündelt) sendet über Datatransport im
+//                   App-Prozess, also unter der UID der App – das fangen die Zähler. Beleg dazu: Logcat der App „backend 'cct' is not registered“.
 //   „unvollständig“ ein Beleg fehlt (keine UID-Zählung lesbar, Mitschnitt leer, ML Kit nicht ausgelöst, App nicht gestartet). → Job rot.
 //   „ok“            keine Verbindung der App. Alle anderen Ziele im Mitschnitt stammen vom System des Emulators (Google Play-Dienste,
 //                   Netzprüfung, Uhrzeit): Sie laufen unter anderen UIDs, deshalb bleiben die Zähler der App bei 0 (Begründung im Bericht).
@@ -177,15 +179,19 @@ function entscheide(d) {
   if (!d.uid) fehlt.push('UID der App unbekannt');
   if (d.bedienungExit !== 0) fehlt.push('Bedienablauf unvollständig (App-Start oder ML Kit, siehe bedienung.txt)');
   const ipt = d.iptables, ns = d.netstats;
-  const uidZaehlung = ipt.gefunden > 0 || (ns.lesbar);
+  const iptGeprueft = ipt.gefunden > 0 && d.kontrolle.pakete > 0; // Zählregeln zählen nachweislich (Kontroll-Ping von root)
+  if (ipt.gefunden > 0 && !iptGeprueft) fehlt.push('Kontrollregel (root-Ping) hat nichts gezählt: Kernel-Zähler nicht bestätigt');
+  const uidZaehlung = iptGeprueft || ns.lesbar;
   if (!uidZaehlung) fehlt.push('keine Zählung je App lesbar (iptables und netstats fehlen)');
   if (!d.pcapPakete) fehlt.push('Mitschnitt (pcap) fehlt oder ist leer');
+  if (d.wlan !== 'aus') fehlt.push('WLAN war nicht aus: der Mitschnitt (nur Mobilfunk-Schnittstelle) wäre unvollständig');
   if (ipt.pakete > 0) gruende.push('Kernel-Zähler: ' + ipt.pakete + ' Pakete (' + ipt.bytes + ' Bytes) der App-UID nach außen');
   if (ns.bytes > 0) gruende.push('Android-Datenzählung: ' + ns.bytes + ' Bytes für die App');
   if (d.sockets.length) gruende.push('Sockets der App mit Ziel außerhalb: ' + d.sockets.map((s) => s.ziel).join(', '));
   const tele = d.ziele.filter((z) => z.phase === 'App-Zeit' && einordnen(z.namen).telemetrie);
-  if (tele.length) gruende.push('Diagnose-Ziele während der App-Zeit: ' + tele.map((z) => z.namen.join('/') || z.ziel).join(', '));
-  return { ergebnis: gruende.length ? 'befund' : fehlt.length ? 'unvollständig' : 'ok', gruende, fehlt };
+  const hinweise = [];
+  if (tele.length) hinweise.push('Diagnose-Ziele von Google/Firebase während der App-Zeit (andere UID als die App, Zähler der App 0): ' + tele.map((z) => z.namen.join('/') || z.ziel).join(', '));
+  return { ergebnis: gruende.length ? 'befund' : fehlt.length ? 'unvollständig' : 'ok', gruende, fehlt, hinweise };
 }
 
 function bericht(d, e) {
@@ -195,21 +201,25 @@ function bericht(d, e) {
   L.push('Ergebnis: **' + (e.ergebnis === 'ok' ? 'OK – SoLo hat keine Verbindung aufgebaut' : e.ergebnis === 'befund' ? 'BEFUND – die App hat Netzverkehr' : 'UNVOLLSTÄNDIG – ein Beleg fehlt') + '**', '');
   for (const g of e.gruende) L.push('- Befund: ' + g);
   for (const g of e.fehlt) L.push('- Fehlt: ' + g);
-  if (e.gruende.length || e.fehlt.length) L.push('');
+  for (const g of e.hinweise) L.push('- Hinweis: ' + g);
+  if (e.gruende.length || e.fehlt.length || e.hinweise.length) L.push('');
   L.push('| Beleg | Wert | Erwartet |', '|---|---|---|');
   L.push('| App-Paket / UID | ' + (d.pkg || '–') + ' / ' + (d.uid || '–') + ' | – |');
   L.push('| App-Zeit (UTC) | ' + (d.von ? t(d.von) + ' bis ' + t(d.bis) + ' (' + Math.round(d.bis - d.von) + ' s)' : '–') + ' | – |');
   L.push('| Kernel-Zähler (iptables/ip6tables, Regeln: ' + d.iptables.gefunden + ') | ' + d.iptables.pakete + ' Pakete, ' + d.iptables.bytes + ' Bytes | 0 |');
+  L.push('| Kontrolle der Zählregeln (root sendet 2 Pings) | ' + d.kontrolle.pakete + ' Pakete | > 0 (Regeln zählen) |');
   L.push('| Android-Datenzählung (netstats) | ' + (d.netstats.lesbar ? d.netstats.bytes + ' Bytes' : 'nicht lesbar') + ' | 0 |');
   L.push('| Sockets der App nach außen (/proc/net, alle 0,3 s) | ' + (d.sockets.length || 'keine') + ' | keine |');
   L.push('| Geplante Hintergrund-Aufgaben der App | ' + d.jobs + ' (sofort ausgeführt) | 0 |');
   L.push('| Pakete im Mitschnitt (alle Apps und System) | ' + d.pcapPakete + ' | > 0 (System des Emulators) |');
+  L.push('| WLAN während der Aufzeichnung | ' + (d.wlan || '–') + ' | aus (aller Verkehr über die aufgezeichnete Mobilfunk-Schnittstelle) |');
+  L.push('| Datatransport (Sendeweg von ML Kit) in der App verworfen: Logcat der App „backend \'cct\' is not registered“ | ' + d.cct + ' Mal | ≥ 1 (Ereignis verworfen statt gesendet) |');
   L.push('| ML Kit ausgelöst | ' + (d.mlkit ? 'ja: „' + d.mlkit + '“' : 'nein') + ' | ja |');
   L.push('');
   L.push('## Alle Ziele im Mitschnitt', '');
   L.push('Der Mitschnitt enthält den Verkehr des ganzen Emulators. Zugeordnet zur App wird nur über die UID-Zähler oben.');
   L.push('Ziele, die nicht zur App gehören, laufen unter anderen UIDs (System, Google Play-Dienste): Hätte die App sie aufgerufen, stünden die Zähler der App nicht bei 0.');
-  L.push('Ausnahme: Diagnose-Ziele von Google/Firebase während der App-Zeit gelten immer als Befund (ML Kit könnte über die Play-Dienste senden).', '');
+  L.push('Diagnose-Ziele von Google/Firebase sind markiert: Sie stammen von anderen Apps des Emulator-Abbilds (eigene UID); ML Kit sendet, wenn überhaupt, aus dem App-Prozess.', '');
   if (!d.ziele.length) L.push('(keine)');
   else {
     L.push('| Zeit (UTC) | Phase | Art | Ziel | Name | Pakete | Einordnung |', '|---|---|---|---|---|---|---|');
@@ -231,10 +241,11 @@ function auswerten(ordner, pcapDatei) {
   const d = {
     pkg: 'com.Sozialleistungslotse.test', uid, von, bis: bis || von,
     installiert: ab.installiert === 'ja', bedienungExit: ab.bedienung_exit === undefined ? -1 : Number(ab.bedienung_exit),
-    iptables: iptablesPakete(lies('iptables-nachher.txt'), uid),
+    iptables: iptablesPakete(lies('iptables-nachher.txt'), uid), kontrolle: iptablesPakete(lies('iptables-nachher.txt'), '0'),
     netstats: { lesbar: nsN.lesbar, bytes: Math.max(0, nsN.bytes - nsV.bytes) },
     sockets: sockets(lies('sockets.txt')),
-    jobs: Number(ab.jobs || 0), mlkit: ml && /Bescheid|Jobcenter|Betrag/i.test(ml[1]) ? ml[1].trim().slice(0, 80) : '',
+    jobs: Number(ab.jobs || 0), wlan: ab.wlan || '',
+    cct: (() => { const pids = String(ab.pids || '').split(/[ ,]+/).filter(Boolean); return lies('logcat-auszug.txt').split('\n').filter((z) => /backend 'cct' is not registered/.test(z) && pids.some((p) => new RegExp('^\\S+\\s+\\S+\\s+' + p + '\\s').test(z))).length; })(), mlkit: ml && /Bescheid|Jobcenter|Betrag/i.test(ml[1]) ? ml[1].trim().replace(/\|/g, '/').slice(0, 80) : '',
     pcapPakete: pcap.pakete.length, pcapFehler: pcap.fehler || ''
   };
   d.ziele = ziele(pcap.pakete, von, bis || von);
@@ -278,9 +289,10 @@ function selbsttest() {
   ok('System-Ziel eingeordnet', /Netzprüfung/.test(einordnen(cc.namen).text));
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'netz-'));
   const schreib = (n, s) => fs.writeFileSync(path.join(tmp, n), s);
-  schreib('ablauf.txt', 'installiert=ja\nuid=10190\napp_start=200\nbedienung_exit=0\njobs=0\napp_ende=300\n');
+  schreib('logcat-auszug.txt', '12-03 17:05:28.698  2802  4405 W TransportRuntime: Transport backend \'cct\' is not registered\n12-03 17:05:28.698  2900  4405 W TransportRuntime: Transport backend \'cct\' is not registered\n');
+  schreib('ablauf.txt', 'pids=2802 3000\ninstalliert=ja\nwlan=aus\nuid=10190\napp_start=200\nbedienung_exit=0\njobs=0\napp_ende=300\n');
   schreib('bedienung.txt', '      ML Kit erkannte: Bescheid Jobcenter | Betrag 123,45 EUR\n');
-  schreib('iptables-nachher.txt', '## iptables\n       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n## ip6tables\n       0        0            all      *      !lo     ::/0                 ::/0                 owner UID match 10190\n');
+  schreib('iptables-nachher.txt', '## iptables\n       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n       2      168            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 0\n## ip6tables\n       0        0            all      *      !lo     ::/0                 ::/0                 owner UID match 10190\n');
   schreib('netstats-vorher.txt', 'UID stats:\n  ident=[{type=WIFI}] uid=10190 set=DEFAULT tag=0x0\n    NetworkStatsHistory: bucketDuration=7200\n      st=1 rb=0 rp=0 tb=0 tp=0 op=0\n  ident=[{type=WIFI}] uid=10050 set=DEFAULT tag=0x0\n      st=1 rb=500 rp=3 tb=20 tp=1 op=0\n');
   schreib('netstats-nachher.txt', 'UID stats:\n  ident=[{type=WIFI}] uid=10190 set=DEFAULT tag=0x0\n      st=1 rb=0 rp=0 tb=0 tp=0 op=0\n  ident=[{type=WIFI}] uid=10050 set=DEFAULT tag=0x0\n      st=1 rb=900 rp=3 tb=20 tp=1 op=0\n');
   schreib('sockets.txt', '1.0 0: 0100007F:1F90 00000000:0000 0A 00000000:00000000 00:00000000 00000000 10190\n');
@@ -289,8 +301,8 @@ function selbsttest() {
   ok('ohne App-Verkehr: ok', a.e.ergebnis === 'ok', a.e);
   fs.writeFileSync(path.join(tmp, 'b.pcap'), pcap);
   a = auswerten(tmp, path.join(tmp, 'b.pcap'));
-  ok('Diagnose-Ziel während der App-Zeit: Befund', a.e.ergebnis === 'befund' && /firebaselogging/.test(a.e.gruende.join()), a.e);
-  schreib('iptables-nachher.txt', '      12     3000            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n');
+  ok('Diagnose-Ziel während der App-Zeit: nur Hinweis (andere UID), Ergebnis ok', a.e.ergebnis === 'ok' && /firebaselogging/.test(a.e.hinweise.join()), a.e);
+  schreib('iptables-nachher.txt', '      12     3000            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n       2      168            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 0\n');
   schreib('sockets.txt', '1.0 3: 0F02000A:C350 0202D9AC:01BB 01 00000000:00000000 00:00000000 00000000 10190\n');
   a = auswerten(tmp, path.join(tmp, 'a.pcap'));
   ok('Kernel-Zähler > 0: Befund', a.e.ergebnis === 'befund' && /12 Pakete/.test(a.e.gruende.join()), a.e);
@@ -301,7 +313,12 @@ function selbsttest() {
   schreib('netstats-nachher.txt', '  ident=[{type=WIFI}] uid=10190 set=FOREGROUND tag=0x0\n      st=1 rb=40 rp=1 tb=60 tp=1 op=0\n');
   a = auswerten(tmp, path.join(tmp, 'a.pcap'));
   ok('netstats > 0: Befund', a.e.ergebnis === 'befund' && /100 Bytes/.test(a.e.gruende.join()), a.e);
+  ok('Logcat: verworfene Datatransport-Ereignisse der App gezählt (nur App-Prozess)', a.d.cct === 1, a.d.cct);
   ok('Bericht enthält Tabelle der Ziele', /connectivitycheck\.gstatic\.com/.test(a.text));
+  schreib('netstats-nachher.txt', 'nichts');
+  schreib('iptables-nachher.txt', '       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 0\n');
+  a = auswerten(tmp, path.join(tmp, 'a.pcap'));
+  ok('Kontrollregel zählt nichts: unvollständig', a.e.ergebnis === 'unvollständig' && /Kontrollregel/.test(a.e.fehlt.join()), a.e);
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(f ? f + ' Selbsttest(s) fehlgeschlagen' : 'Selbsttest Netz-Auswertung bestanden');
   return f ? 1 : 0;

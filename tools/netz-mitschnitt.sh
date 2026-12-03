@@ -23,20 +23,28 @@ adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
 for i in $(seq 1 30); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
 if [ "$(adb shell id -u | tr -d '\r')" = 0 ]; then log "root=ja"; else log "root=nein"; fi
 
+# WLAN aus, mobile Daten an: Die Option -tcpdump des Emulators zeichnet nur die Mobilfunk-Schnittstelle (eth0) auf, nicht das
+# simulierte WLAN (wlan0; Lauf 03.12.2026: 86 Pakete im Mitschnitt, aber ca. 200 MB über WLAN laut netstats). Ohne WLAN läuft
+# aller Verkehr über eth0 und steht vollständig im Mitschnitt. Die UID-Zähler gelten ohnehin für alle Schnittstellen.
+adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1; sleep 8
+if [ "$(adb shell settings get global wifi_on | tr -d '\r')" = 0 ]; then log "wlan=aus"; else log "wlan=an"; fi
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb install -r "$APK" >/dev/null || { log "installiert=nein"; exit 0; }
-APPUID=$(adb shell dumpsys package "$PKG" | grep -m1 -oE 'userId=[0-9]+' | cut -d= -f2 | tr -d '\r')
+APPUID=$(adb shell pm list packages -U "$PKG" | tr -d '\r' | grep -m1 -oE 'uid:[0-9]+' | cut -d: -f2)
+[ -n "$APPUID" ] || APPUID=$(adb shell dumpsys package "$PKG" | tr -d '\r' | grep -m1 -oE '(userId|appId)=[0-9]+' | cut -d= -f2)
 log "installiert=ja"
 log "uid=$APPUID"
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true   # sonst verdeckt die Rückfrage die App (Fristen-Erinnerung)
 
-# 1. Zählregeln: ganz oben in OUTPUT, ohne Ziel (zählen nur, ändern nichts)
+# 1. Zählregeln: ganz oben in OUTPUT, ohne Ziel (zählen nur, ändern nichts). Dazu eine Kontrollregel für root (UID 0):
+#    Am Ende sendet root zwei Pings an den Emulator-Router; zählt die Kontrollregel sie, zählen die Regeln nachweislich.
 IPT=0
 for t in iptables ip6tables; do
   if adb shell "$t -w -I OUTPUT 1 ! -o lo -m owner --uid-owner $APPUID" >/dev/null 2>&1; then IPT=$((IPT + 1)); fi
 done
+adb shell "iptables -w -I OUTPUT 1 ! -o lo -m owner --uid-owner 0" >/dev/null 2>&1 || true
 log "iptables_regeln=$IPT"
-zaehler() { for t in iptables ip6tables; do echo "## $t"; adb shell "$t -w -L OUTPUT 1 -v -n -x" 2>&1 | tr -d '\r'; done; }
+zaehler() { for t in iptables ip6tables; do echo "## $t"; adb shell "$t -w -L OUTPUT -v -n -x" 2>&1 | tr -d '\r'; done; }
 zaehler > "$OUT/iptables-vorher.txt"
 
 # 3. Android-Datenzählung vorher
@@ -56,6 +64,7 @@ log "app_start=$(zeit)"
 timeout 600 node tools/netz-bedienung.js > "$OUT/bedienung.txt" 2>&1; BED=$?
 cat "$OUT/bedienung.txt"
 log "bedienung_exit=$BED"
+PIDS=$(adb shell pidof "$PKG" | tr -d '\r')
 # Ruhezeit mit der App im Vordergrund (verzögertes Senden nach der Bedienung)
 sleep 45
 # App in den Hintergrund, dann alle geplanten Aufgaben der App sofort ausführen
@@ -70,14 +79,17 @@ sleep 30
 adb shell am force-stop "$PKG"
 adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 30
+PIDS="$PIDS $(adb shell pidof "$PKG" | tr -d '\r')"; log "pids=$PIDS"
 adb exec-out screencap -p > "$OUT/ende.png" 2>/dev/null || true
 log "app_ende=$(zeit)"
 
 touch "$OUT/.stopp"; wait "$SOCKPID" 2>/dev/null; rm -f "$OUT/.stopp"
+adb shell "ping -c 2 -W 2 10.0.2.2" >/dev/null 2>&1 || true   # Kontrolle der Zählregeln (root, siehe oben)
 zaehler > "$OUT/iptables-nachher.txt"
 adb shell dumpsys netstats --poll >/dev/null 2>&1
 adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-nachher.txt"
-adb logcat -d 2>/dev/null | grep -iE "datatransport|firebase|mlkit|clearcut|TransportRuntime" | tail -200 > "$OUT/logcat-auszug.txt" || true
+adb logcat -d 2>/dev/null | grep -iE "datatransport|firebase|mlkit|clearcut|TransportRuntime|DynamiteModule" | tail -400 > "$OUT/logcat-auszug.txt" || true
+adb shell svc wifi enable >/dev/null 2>&1 || true
 # App entfernen: tools/emulator-test.sh installiert danach die ältere Version (Update-Test)
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 log "fertig=ja"
