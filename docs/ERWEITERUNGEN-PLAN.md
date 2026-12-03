@@ -23,6 +23,33 @@ Nach einer Unterbrechung hier weitermachen: erster offener Punkt. Nach jedem Pun
 - **Übersetzt (12 Sprachen):** alle sichtbaren festen Texte aus `vorschau.html` und `vorschau.js` (Pflegegutachten-Check, Widerspruch/Höherstufung, Bescheid-Checks Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag, Nebenkosten, „Anderer Brief“, Fristen, Kopieren), die Knöpfe und Hinweise zum Abgeben der Schreiben (`src/app.js`), Namen der Posten, Hinweise und „Nicht geprüft“ aus `bescheid-*.js`. Prüfung: `test/test-erw-sprachen.js`.
 - **Offen:** (1) Erklärungen der Kriterien und Stufen im Pflegegutachten-Formular (`pflege.js`: Alltagserklärung je Kriterium, Kurzform der Stufen; die amtlichen Namen der Kriterien bleiben bewusst deutsch wie im Gutachten). (2) Befund-Texte der Nebenkosten-Prüfung (`nebenkosten.js`, mit eingesetzten Posten). (3) Begründungen der Profiansicht (`grund` in `bescheid-*.js`; Ansicht für Beratungsstellen). (4) Einfache Sprache für die neu übersetzten Modul-Texte (Posten, „Nicht geprüft“) – liegt in `src/lang/einfach/brief/brief.json`, das parallel bearbeitet wird. (5) Sie-Ebene der Prüfpaket-Texte (auch der deutsche Grundtext duzt in SoLo Pflege & Rente; `tools/sie-schluessel.js` zählt `ppx.*` darum nicht). (6) Erklärtexte aus `brief-lesen.js` (eigener Auftrag). (7) Keine muttersprachliche Prüfung; je Sprache Stichprobe rückübersetzt.
 
+## Prüfvermerk (03.12.2026): Übersetzungen der Erweiterungen (Punkt 7)
+
+Unabhängige Prüfung der 12 Sprachdateien `src/lang/erweiterungen/*.json` (502 Schlüssel) und von `briefe.nurDe` (13 Sprachen + Einfach). Verfahren: Rückübersetzung aller Rechtstexte (ppx.442–451, 306/307, 363, 398/400, 495–502) in allen 12 Sprachen, dazu je Sprache dieselbe Zufalls-Stichprobe von 30 weiteren Schlüsseln; maschineller Abgleich aller 502 Schlüssel je Sprache auf Zahlen, Paragrafen, Gesetzesnamen, Platzhalter, Klammern. Gesetzesstellen am 03.12.2026 auf gesetze-im-internet.de abgerufen. **Keine muttersprachliche Prüfung** (bleibt offen, vor allem Somali, Paschto, Dari).
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Zahlen, Paragrafen, Gesetzesnamen, Platzhalter: in allen 12 Sprachen und 502 Schlüsseln wie im Deutschen | – | keine nötig | maschineller Abgleich; `test/test-sprachen-zahlen.js`, `test/test-erw-sprachen.js` |
+| so ppx.497: Sinn verdreht („die Bruttorente kann etwas höher sein“ statt „der Freibetrag kann mit der Bruttorente etwas höher sein“; „Bruttorente gibt es nicht“ statt „fehlt“) | hoch | neu gefasst | § 82a Abs. 1 SGB XII |
+| ps, fa, fa-AF ppx.398: „übernehmen“ als „annehmen/akzeptieren“ übersetzt (Amt „akzeptiert“ die Nachzahlung statt sie zu zahlen); ps „fällig“ als „wird gezahlt“ | hoch | „auf sich nehmen/tragen“; ps „Monat, in dem die Zahlung fällig ist“ | § 22 Abs. 1 SGB II (Text unverändert deutsch) |
+| ps ppx.400: „verrechnet“ als „rechnet zusammen mit“ (unklar) | mittel | „zieht von den Kosten der Unterkunft ab“ | § 22 Abs. 3 SGB II: Guthaben mindern die Aufwendungen „nach dem Monat der Rückzahlung oder der Gutschrift“ |
+| ps ppx.501/502: „um bis zu {1} höher“ las sich als „steigt auf {1}“ | mittel | „kann bis zu {1} mehr sein“ | deutscher Text |
+| so ppx.446/447: „weniger“ als „ein wenig“; „darf weniger oder nichts mehr zahlen“ unklar | mittel | klar gefasst (kürzen oder Zahlung einstellen) | § 39 Nr. 1 SGB II |
+| ps ppx.446: Rückforderung „wird gezahlt, wenn …“ (Passiv, wer zahlt unklar) | niedrig | „müssen Sie meist erst zahlen, wenn …“ | § 86a Abs. 1 SGG |
+| Deutsche Rechtsbegriffe fehlten in Klammern, obwohl man sie beim Gericht oder im Bescheid braucht: Eilantrag, Sozialgericht, Verwaltungsgericht, aufschiebende Wirkung, Klage, Rechtsbehelfsbelehrung (ppx.442, 446–451, 363; alle 12 Sprachen) | mittel | in Klammern ergänzt (13 Stellen je Sprache) | Vorgabe „Rechtsbegriffe mit deutschem Begriff in Klammern“ |
+| ppx.073: Klammerbegriff doppelt („(Grundsicherung im Alter) … (Grundsicherung)“) in ru, uk, pl, ro, fr, fa, fa-AF, ps | niedrig | zweite Klammer entfernt | – |
+| ppx.019: „falsch“ abgeschwächt zu „ungenau“ (tr, fr, pl, ro, ar, uk, fa, fa-AF); so holprig | niedrig | „falsch“ | deutscher Text |
+| ppx.239: ar „deshalb“ statt „dafür“; so „deswegen würde sich vieles ändern“ | niedrig | „dafür müsste sich einiges ändern“ | deutscher Text |
+| ppx.370: pl, ro „weniger“ statt „zu wenig“ | niedrig | korrigiert | deutscher Text |
+| ru ppx.502: Freibetrag als „Vergünstigung“ (sonst „вычет“) | niedrig | „nicht angerechneter Betrag“ | – |
+| fa-AF ppx.499: iranisches Fachwort für Selbständige; tr ppx.501 Wortstellung missverständlich; tr ppx.398 „fällig“ | niedrig | Dari-üblich umschrieben; umgestellt | – |
+| „kann“ bleibt „kann“, „in der Regel/meist“ erhalten, keine Zusagen; Anrede: Du (en, tr, ar, ru, uk, pl, ro, fr, so), höflich (fa, fa-AF, ps) | – | kein Fehler gefunden | Rückübersetzung, Suche nach Sie-Formen |
+| `briefe.nurDe` (13 Sprachen + Einfach): sinngleich mit dem deutschen Text | – | keine nötig | Rückübersetzung |
+| Rechtslage der geprüften Texte: Bekanntgabe am vierten Tag (§ 37 Abs. 2 SGB X); keine aufschiebende Wirkung bei Aufhebung und Minderung (§ 39 Nr. 1 SGB II); aufschiebende Wirkung als Regel (§ 86a Abs. 1 SGG, § 80 Abs. 1 VwGO); Freibetrag 30 % (§ 82 Abs. 3 SGB XII); Grundrenten-Freibetrag „aus der gesetzlichen Rente“ (§ 82a Abs. 1 SGB XII); sechs Monate, Mindesteinkommen 900/600 € (§ 6a Abs. 1 Nr. 2, Abs. 8 BKGG) | – | stimmt | gesetze-im-internet.de, Abruf 03.12.2026 |
+| Deutscher Text ppx.499: „sechs Monate vor dem Antrag“; das Gesetz sagt „vor Beginn des Bewilligungszeitraums“ (meist der Antragsmonat) | niedrig | **offen** (deutscher Grundtext im Code, nicht Teil dieses Auftrags) | § 6a Abs. 8 Satz 1 BKGG |
+| „Einwände“ gegen die Nebenkostenabrechnung (ppx.388, 453) heißen in ar, fa, fa-AF, ps, ru, uk wie der „Widerspruch“ gegen einen Bescheid | niedrig | **offen** (kein Fehler, aber verwechselbar; bei muttersprachlicher Prüfung klären) | – |
+| Nicht geprüft: die übrigen rund 445 Schlüssel je Sprache im Wortlaut (nur maschinell auf Zahlen und Platzhalter) | – | **offen** | – |
+
 ## Übernächstes Update
 
 - **Installierbare Web-App (PWA) für Windows, Linux, Mac und Tablets** (vorgemerkt, Entscheidung David 02.12.2026; **gebaut 03.12.2026, nicht veröffentlicht**: `npm run build:pwa`, Freischalten siehe `docs/PWA.md`): Manifest + Service Worker für die Browser-Fassung auf GitHub Pages, offline, automatische Updates. Zielgruppe vor allem Beratungsstellen am PC (zusammen mit der Profi-Lizenz). Optional danach Eintrag im Microsoft Store (PWA). Keine eigene Desktop-App.
