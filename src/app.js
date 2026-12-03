@@ -2840,7 +2840,7 @@
           return page.getTextContent().then(function (tc) {
             var t1 = pdfZeilen(tc.items);
             if (t1.replace(/\s/g, '').length >= 40) return t1;
-            pdfMitBild = true; return seiteAlsBild(page).then(bildText); // kaum Text: eingescannte Seite
+            pdfMitBild = true; return seiteAlsBild(page).then(bildText).catch(function (e) { if (e && e.message === 'wenig Text') return ''; throw e; }); // kaum Text: eingescannte Seite (leere Rückseite: kein Fehler)
           });
         }).then(function (t1) { texte.push(t1); return naechste(); });
       }
@@ -2910,7 +2910,8 @@
       return T.createWorker([{ code: 'deu', data: d.deu }], 1, { workerPath: d.workerPath, corePath: d.corePath, workerBlobURL: false, cacheMethod: 'none' }).then(function (w) {
         // Seitenaufteilung automatisch (PSM 3) statt eines einzigen Blocks (Standard von Tesseract.js): Briefkopf mit Infoblock und Tabellen
         // werden im Fototest so deutlich vollständiger gelesen
-        var lesen = function (bild) { return w.recognize(bild, { tessedit_pageseg_mode: '3' }).then(function (r) { return { r: r, q: Bildlage.bewerten(r.data && r.data.words) }; }); };
+        var start = Date.now();
+        var lesen = function (bild, psm) { return w.recognize(bild, { tessedit_pageseg_mode: psm || '3' }).then(function (r) { return { r: r, q: Bildlage.bewerten(r.data && r.data.words), bild: bild }; }); };
         return bildVorbereiten(file).then(function (g) {
           return lesen(graubildCanvas(g)).then(function (e1) {
             // Unsicher gelesen: vielleicht steht das Foto auf dem Kopf (Lage nur auf 180° genau erkennbar) → gedreht noch einmal lesen
@@ -2918,8 +2919,22 @@
             return lesen(graubildCanvas(Bildlage.drehen(g, 180))).then(function (e2) { return Bildlage.besser(e1.q, e2.q) ? e2 : e1; }, function () { return e1; });
           });
         }, function () { return lesen(file); }).then(function (e) {
-          var r = e.r;
-          try { ocrUnsicher = ocrUnsicher.concat(((r.data && r.data.words) || []).filter(function (x) { return x && x.confidence < 70 && /\d/.test(x.text || ''); }).map(function (x) { return x.text; })); } catch (e2) {} return w.terminate().then(function () { return r.data.text; }, function () { return r.data.text; }); });
+          // Zweiter Durchlauf mit PSM 4 (eine Spalte, Zeilen über die ganze Breite): liest Tabellen oft mit Betrag in der Zeile der Bezeichnung
+          // (Fototest 03.12.2026). Nur wenn der erste etwas offen lässt (kein Datum, unsichere Werte, wenig Werte) und Zeit bleibt.
+          // BriefLesen.lies vergleicht beide Durchläufe: Was verschieden gelesen wird, bleibt leer (lieber leer als falsch).
+          var t1 = (e.r.data && e.r.data.text) || '', zweit = false;
+          try { var l1 = BriefLesen.lies(t1, null); zweit = !l1.datum || l1.unsicher.length > 0 || Object.keys(l1.felder).length < 3; } catch (e3) { zweit = false; }
+          if (!zweit || e.q.gut < 10 || Date.now() - start > 50000) return { e: e, text: t1 };
+          return lesen(e.bild, '4').then(function (e4) {
+            var t4 = (e4.r.data && e4.r.data.text) || '';
+            return { e: e, e4: e4, text: t4.trim() ? BriefLesen.zweiDurchlaeufe(t1, t4) : t1 };
+          }, function () { return { e: e, text: t1 }; });
+        }).then(function (x) {
+          var e = x.e, text = x.text, ende = function () { return text; };
+          try { ocrUnsicher = ocrUnsicher.concat([e.r, x.e4 && x.e4.r].filter(Boolean).reduce(function (a, rr) { return a.concat((rr.data && rr.data.words) || []); }, []).filter(function (wd) { return wd && wd.confidence < 70 && /\d/.test(wd.text || ''); }).map(function (wd) { return wd.text; })); } catch (e2) {}
+          // Kaum lesbarer Text (unscharf, schief, zu dunkel): nicht mit Wortsalat weiterarbeiten, sondern um ein neues Foto bitten (el.fehler)
+          if (e.q.gut < 10) ende = function () { throw new Error('wenig Text'); };
+          return w.terminate().then(ende, ende); });
       });
     });
     var limit = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 120000); });

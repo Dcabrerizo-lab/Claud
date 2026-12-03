@@ -425,14 +425,17 @@ const BriefLesen = (function () {
     else if (wert.gm != null || schlecht.has('gm') || schlecht.has('nk')) out.unsicher.push(ID.miete);
   }
 
-  // Zwei Durchläufe der Texterkennung (src/app.js: Seitenaufteilung automatisch und „Spalten“, PSM 3 und 4) stehen getrennt durch DURCHLAUF
-  // hintereinander. Gelesen wird der ganze Text; ein Wert, den beide Durchläufe verschieden lesen, bleibt leer und gilt als unsicher
-  // (Fototest 03.12.2026: lieber leer als falsch). Das Trennzeichen (U+2063, unsichtbar) kommt in Briefen nicht vor.
-  const DURCHLAUF = '\n\u2063\u2063\u2063\n';
+  // Zwei Durchläufe der Texterkennung je Foto (src/app.js: Seitenaufteilung automatisch und eine Spalte, PSM 3 und 4) stehen mit unsichtbaren
+  // Marken (U+2064 + U+2061/2062/2063, in Briefen nicht vorkommend) hintereinander: zweiDurchlaeufe(t1, t2). Gelesen wird der ganze Text;
+  // ein Wert, den die Durchläufe verschieden lesen, bleibt leer und gilt als unsicher (Fototest 03.12.2026: lieber leer als falsch).
+  // Mehrere Fotos hintereinander: jedes mit eigenen Marken; Seiten ohne zweiten Durchlauf zählen in beiden Fassungen.
+  const DL = ['\u2064\u2061', '\u2064\u2062', '\u2064\u2063'];
+  const DL_RE = new RegExp('\\n?' + DL[0] + '\\n([\\s\\S]*?)\\n' + DL[1] + '\\n([\\s\\S]*?)\\n' + DL[2] + '\\n?', 'g');
+  function zweiDurchlaeufe(t1, t2) { return '\n' + DL[0] + '\n' + String(t1 || '') + '\n' + DL[1] + '\n' + String(t2 || '') + '\n' + DL[2] + '\n'; }
   function lies(text, art) {
-    const t = String(text || ''), teile = t.split(DURCHLAUF);
-    if (teile.length !== 2) return lies1(t, art);
-    const g = lies1(t, art), a = lies1(teile[0], art || g.art), b = lies1(teile[1], art || g.art);
+    const t = String(text || '');
+    if (t.indexOf(DL[0]) < 0) return lies1(t, art);
+    const g = lies1(t, art), a = lies1(t.replace(DL_RE, '\n$1\n'), art || g.art), b = lies1(t.replace(DL_RE, '\n$2\n'), art || g.art);
     for (const id of Object.keys(g.felder)) {
       if (a.felder[id] != null && b.felder[id] != null && a.felder[id] !== b.felder[id]) { delete g.felder[id]; if (g.unsicher.indexOf(id) < 0) g.unsicher.push(id); }
     }
@@ -805,6 +808,6 @@ const BriefLesen = (function () {
     return { absender: absenderAus(t) || 'an', art: 'anderes', sicher: !!(a.fristen.length || absenderAus(t)) };
   }
 
-  return { DURCHLAUF, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
+  return { zweiDurchlaeufe, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
 })();
 if (typeof module !== 'undefined') module.exports = BriefLesen;
