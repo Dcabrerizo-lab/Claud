@@ -8,6 +8,9 @@ name: Schwere Tests
 # (Die Knopfdruck-Variante erscheint erst, wenn diese Datei auch im Haupt-Branch liegt.)
 # Zusätzlich: schwer-regeln.yml ruft bei Push auf main mit Änderung an src/rules.js nur die Rechen-Jobs auf
 # (Rastertest, Logik-Test, Mutationstest; nur_logik: true). Browser, Emulator und iOS bleiben bei Sonntag/Release/Knopfdruck.
+# Netzmitschnitt (Beleg „SoLo sendet nichts“, docs/PLAY-DATENSICHERHEIT.md Abschnitt 7): im Emulator-Job API 35, vor dem Emulator-Test.
+# Dort statt eigenem Workflow, weil APK-Bau und Emulator-Start schon da sind (kostet nur ca. 5 Minuten mehr statt eines eigenen Laufs
+# mit Bau und Start, ca. 15 Minuten). Befund: Issue mit Label „pruefung-netz“. Nur den Mitschnitt: Run workflow mit „nur_netz“.
 on:
   workflow_call:
     inputs:
@@ -16,6 +19,11 @@ on:
         type: boolean
         default: false
   workflow_dispatch:
+    inputs:
+      nur_netz:
+        description: Nur den Netzmitschnitt der Android-App (Emulator API 35) und den Emulator-Test, ohne die anderen schweren Tests
+        type: boolean
+        default: false
   schedule:
     - cron: '37 2 * * 0'   # jeden Sonntag früh, damit Umbauten nicht tagelang unbemerkt Tests brechen
   push:
@@ -31,6 +39,7 @@ concurrency:
 jobs:
   raster:
     name: Rastertest 3 Millionen Haushalte
+    if: ${{ !inputs.nur_netz }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -44,6 +53,7 @@ jobs:
 
   eigenschaften:
     name: Logik-Test 1 Million Haushalte
+    if: ${{ !inputs.nur_netz }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -60,6 +70,7 @@ jobs:
 
   mutation:
     name: Mutationstest Teil ${{ matrix.teil }}/3
+    if: ${{ !inputs.nur_netz }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -104,7 +115,7 @@ jobs:
 
   browser:
     name: Browsertests ${{ matrix.browser }} Teil ${{ matrix.teil }}/4
-    if: ${{ !inputs.nur_logik }}
+    if: ${{ !inputs.nur_logik && !inputs.nur_netz }}
     runs-on: ubuntu-latest
     timeout-minutes: 40   # ein Viertel der Arbeit; ungeteilt brauchte der Job bis 75 Minuten
     strategy:
@@ -151,11 +162,14 @@ jobs:
     name: Android-Emulator API ${{ matrix.api }}
     if: ${{ !inputs.nur_logik }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      issues: write   # nur für die Meldung beim Netz-Befund (Label pruefung-netz)
     strategy:
       fail-fast: false
       matrix:
-        api: [26, 30, 35]
+        api: ${{ fromJSON(inputs.nur_netz && '[35]' || '[26, 30, 35]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -177,16 +191,38 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: App im Emulator installieren, starten, bedienen, PDF teilen, Update über die alte Version
+      - name: Netz-Auswertung selbst prüfen (pcap-Leser und Regeln)
+        if: matrix.api == 35
+        run: node tools/netz-auswertung.js --selbsttest
+      # API 35: zuerst Netzmitschnitt (Emulator schreibt mit -tcpdump allen Netzverkehr mit, tools/netz-mitschnitt.sh ordnet ihn der App zu),
+      # danach der gewohnte Emulator-Test. Der Mitschnitt entscheidet erst im nächsten Schritt (nach dem Emulator, pcap vollständig).
+      - name: App im Emulator installieren, starten, bedienen, PDF teilen, Update über die alte Version (API 35 vorher Netzmitschnitt)
         uses: reactivecircus/android-emulator-runner@v2
-        env: { ALT_APK: app-alt.apk }
+        env: { ALT_APK: app-alt.apk, NETZ: "${{ matrix.api == 35 && '1' || '0' }}" }
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash tools/emulator-test.sh
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim${{ matrix.api == 35 && format(' -tcpdump {0}/netz-mitschnitt.pcap', github.workspace) || '' }}
+          script: bash -c 'if [ "$NETZ" = 1 ]; then bash tools/netz-mitschnitt.sh; fi; bash tools/emulator-test.sh'
+      - name: Netzmitschnitt auswerten (Verbindungen der App? erwartet keine)
+        id: netz
+        if: always() && matrix.api == 35
+        run: |
+          [ -d netz ] || { mkdir -p netz; echo "Netzmitschnitt lief nicht" > netz/ablauf.txt; }
+          set +e; node tools/netz-auswertung.js netz netz-mitschnitt.pcap; rc=$?; set -e
+          cat netz/bericht.md >> "$GITHUB_STEP_SUMMARY" || true
+          echo "ergebnis=$(node -p "require('./netz/ergebnis.json').ergebnis" 2>/dev/null || echo fehlt)" >> "$GITHUB_OUTPUT"
+          exit $rc
+      - name: Befund melden (Issue mit Label pruefung-netz, vorhandenes offenes Issue wird ergänzt)
+        if: always() && matrix.api == 35 && steps.netz.outputs.ergebnis == 'befund'
+        env: { GH_TOKEN: '${{ github.token }}', LAUF: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}' }
+        run: |
+          gh label create pruefung-netz --color B60205 --description "Netzmitschnitt: die App hat Netzverkehr" 2>/dev/null || true
+          { echo "Der automatische Netzmitschnitt der Android-App hat Verbindungen gefunden (Lauf: $LAUF, Branch ${GITHUB_REF_NAME})."; echo; cat netz/bericht.md; } > issue.md
+          NR=$(gh issue list --label pruefung-netz --state open --json number -q '.[0].number')
+          if [ -n "$NR" ]; then gh issue comment "$NR" --body-file issue.md; else gh issue create --title "Netzmitschnitt: SoLo hat Netzverkehr" --label pruefung-netz --body-file issue.md; fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -195,10 +231,18 @@ jobs:
             emulator-*.png
             ui-*.xml
           if-no-files-found: ignore
+      - uses: actions/upload-artifact@v7
+        if: always() && matrix.api == 35
+        with:
+          name: netz-mitschnitt
+          path: |
+            netz-mitschnitt.pcap
+            netz/
+          if-no-files-found: ignore
 
   ios:
     name: iOS (Simulator-Build)
-    if: ${{ !inputs.nur_logik }}
+    if: ${{ !inputs.nur_logik && !inputs.nur_netz }}
     runs-on: macos-15-intel
     timeout-minutes: 45
     steps:

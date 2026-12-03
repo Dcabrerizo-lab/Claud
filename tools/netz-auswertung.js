@@ -1,0 +1,320 @@
+// Auswertung des Netzmitschnitts der Android-App (tools/netz-mitschnitt.sh, Emulator mit „-tcpdump“).
+//   node tools/netz-auswertung.js <ordner netz/> <mitschnitt.pcap>   → netz/bericht.md, netz/ergebnis.json; Exit 1 bei Befund oder unvollständig
+//   node tools/netz-auswertung.js --selbsttest                         → prüft den pcap-Leser und die Regeln mit erzeugten Daten
+//
+// Entscheidung (Ergebnis):
+//   „befund“        die App hat Netzverkehr: Kernel-Zähler der App-UID > 0, ein Socket der App-UID mit Ziel außerhalb des Geräts,
+//                   Android-Datenzählung der App > 0, oder im Mitschnitt während der App-Zeit ein Ziel der Google-/Firebase-Diagnose,
+//                   über das ML Kit bzw. Firebase senden würden (TELEMETRIE). → Job rot, Issue mit Label „pruefung-netz“.
+//   „unvollständig“ ein Beleg fehlt (keine UID-Zählung lesbar, Mitschnitt leer, ML Kit nicht ausgelöst, App nicht gestartet). → Job rot.
+//   „ok“            keine Verbindung der App. Alle anderen Ziele im Mitschnitt stammen vom System des Emulators (Google Play-Dienste,
+//                   Netzprüfung, Uhrzeit): Sie laufen unter anderen UIDs, deshalb bleiben die Zähler der App bei 0 (Begründung im Bericht).
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+// Ziele, über die Google ML Kit / Firebase / Datatransport Diagnosedaten senden (Datatransport-Backend „cct“: firebaselogging*.googleapis.com;
+// vgl. docs/PLAY-DATENSICHERHEIT.md, Abschnitt 3 und 5). Tauchen sie während der App-Zeit auf, gilt das als Befund, auch wenn die UID nicht die App ist.
+const TELEMETRIE = /(^|\.)(firebaselogging(-pa)?\.googleapis\.com|firebaseinstallations\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|app-measurement\.com|crashlytics(reports)?\.googleapis\.com|firebase-settings\.crashlytics\.com|mlkit[a-z0-9-]*\.googleapis\.com)$/i;
+// Bekannte Ziele des Emulator-Systems (nur zur Einordnung im Bericht; entscheiden tun die UID-Zähler):
+const SYSTEM = [
+  [/^(connectivitycheck\.gstatic\.com|www\.google\.com|clients[0-9]*\.google\.com|www\.gstatic\.com)$/i, 'Android-Netzprüfung (Captive-Portal-Test des Systems, Dienst „NetworkStack“)'],
+  [/(^|\.)(time\.android\.com|pool\.ntp\.org|time\.google\.com)$/i, 'Uhrzeit (NTP) des Systems'],
+  [/(^|\.)(mtalk\.google\.com|android\.clients\.google\.com|android\.googleapis\.com|play\.googleapis\.com|playatoms-pa\.googleapis\.com|[a-z0-9-]+\.googleapis\.com|[a-z0-9-]+\.gstatic\.com|[a-z0-9-]+\.google\.com|[a-z0-9-]+\.gvt[0-9]\.com|dl\.google\.com|[a-z0-9-]+\.googleusercontent\.com)$/i, 'Google Play-Dienste / System von Google im Emulator-Abbild „google_apis“'],
+  [/(^|\.)(android\.com|googlesyndication\.com)$/i, 'Android-System']
+];
+
+// ---------- pcap lesen (klassisches pcap, wie der Emulator es schreibt) ----------
+function leseNetz(buf) {
+  if (buf.length < 24) return { pakete: [], fehler: 'Datei zu kurz' };
+  const m = buf.readUInt32LE(0);
+  let le, nano;
+  if (m === 0xa1b2c3d4) { le = true; nano = false; } else if (m === 0xa1b23c4d) { le = true; nano = true; } else if (m === 0xd4c3b2a1) { le = false; nano = false; } else if (m === 0x4d3cb2a1) { le = false; nano = true; } else return { pakete: [], fehler: 'kein klassisches pcap (Kennung ' + m.toString(16) + ')' };
+  const u32 = (o) => (le ? buf.readUInt32LE(o) : buf.readUInt32BE(o));
+  const link = u32(20) & 0x0fffffff;
+  const pakete = [];
+  let o = 24;
+  while (o + 16 <= buf.length) {
+    const ts = u32(o) + u32(o + 4) / (nano ? 1e9 : 1e6), cap = u32(o + 8);
+    const d = buf.subarray(o + 16, Math.min(buf.length, o + 16 + cap));
+    o += 16 + cap;
+    const ip = ipAus(d, link);
+    if (ip) { ip.ts = ts; pakete.push(ip); }
+  }
+  return { pakete, link };
+}
+function ipAus(d, link) {
+  let off, typ;
+  if (link === 1) { off = 14; typ = d.length >= 14 ? d.readUInt16BE(12) : 0; if (typ === 0x8100 && d.length >= 18) { typ = d.readUInt16BE(16); off = 18; } }
+  else if (link === 101 || link === 12 || link === 228 || link === 229) { off = 0; typ = d.length && (d[0] >> 4) === 6 ? 0x86dd : 0x0800; }
+  else if (link === 113) { off = 16; typ = d.length >= 16 ? d.readUInt16BE(14) : 0; }
+  else if (link === 276) { off = 20; typ = d.length >= 20 ? d.readUInt16BE(0) : 0; }
+  else return null;
+  const b = d.subarray(off);
+  let proto, src, dst, l4;
+  if (typ === 0x0800 && b.length >= 20 && (b[0] >> 4) === 4) {
+    const ihl = (b[0] & 15) * 4; proto = b[9]; src = [...b.subarray(12, 16)].join('.'); dst = [...b.subarray(16, 20)].join('.'); l4 = b.subarray(ihl);
+  } else if (typ === 0x86dd && b.length >= 40) {
+    proto = b[6]; src = v6(b.subarray(8, 24)); dst = v6(b.subarray(24, 40)); l4 = b.subarray(40);
+  } else return null;
+  const r = { proto: proto === 6 ? 'tcp' : proto === 17 ? 'udp' : proto === 1 || proto === 58 ? 'icmp' : 'ip' + proto, src, dst, sport: 0, dport: 0 };
+  if ((proto === 6 || proto === 17) && l4.length >= 8) {
+    r.sport = l4.readUInt16BE(0); r.dport = l4.readUInt16BE(2);
+    const nutz = proto === 6 ? (l4.length >= 20 ? l4.subarray((l4[12] >> 4) * 4) : Buffer.alloc(0)) : l4.subarray(8);
+    if (proto === 6) { r.syn = (l4[13] & 0x12) === 0x02; }
+    if (proto === 17 && (r.dport === 53 || r.sport === 53)) r.dns = dnsAus(nutz);
+    if (proto === 6 && nutz.length > 5 && nutz[0] === 0x16 && nutz[5] === 0x01) r.sni = sniAus(nutz);
+    if (proto === 6 && /^(GET|POST|PUT|HEAD) /.test(nutz.subarray(0, 5).toString('latin1'))) { const h = /\r\nHost: *([^\r\n]+)/i.exec(nutz.toString('latin1')); if (h) r.host = h[1].trim(); }
+  }
+  return r;
+}
+function v6(a) { const t = []; for (let i = 0; i < 16; i += 2) t.push(((a[i] << 8) | a[i + 1]).toString(16)); return t.join(':').replace(/(^|:)0(:0)+(:|$)/, '::'); }
+function dnsName(b, o, tiefe) {
+  const teile = [];
+  for (let n = 0; o < b.length && n < 64; n++) {
+    const l = b[o];
+    if (l === 0) return { name: teile.join('.'), ende: o + 1 };
+    if ((l & 0xc0) === 0xc0) { if (o + 1 >= b.length || tiefe > 5) return null; const z = dnsName(b, ((l & 0x3f) << 8) | b[o + 1], tiefe + 1); if (!z) return null; teile.push(z.name); return { name: teile.filter(Boolean).join('.'), ende: o + 2 }; }
+    teile.push(b.subarray(o + 1, o + 1 + l).toString('latin1')); o += 1 + l;
+  }
+  return null;
+}
+function dnsAus(b) {
+  if (b.length < 12) return null;
+  const antwort = (b[2] & 0x80) !== 0, qd = b.readUInt16BE(4), an = b.readUInt16BE(6);
+  let o = 12; const fragen = [], ips = [];
+  for (let i = 0; i < qd; i++) { const n = dnsName(b, o, 0); if (!n) return { antwort, fragen, ips }; fragen.push(n.name.toLowerCase()); o = n.ende + 4; }
+  for (let i = 0; i < an && o < b.length; i++) {
+    const n = dnsName(b, o, 0); if (!n || n.ende + 10 > b.length) break;
+    const typ = b.readUInt16BE(n.ende), len = b.readUInt16BE(n.ende + 8), dat = b.subarray(n.ende + 10, n.ende + 10 + len);
+    if (typ === 1 && len === 4) ips.push([...dat].join('.')); else if (typ === 28 && len === 16) ips.push(v6(dat));
+    o = n.ende + 10 + len;
+  }
+  return { antwort, fragen, ips };
+}
+function sniAus(b) {
+  try {
+    let o = 5 + 4 + 2 + 32; o += 1 + b[o]; o += 2 + b.readUInt16BE(o); o += 1 + b[o];
+    const ende = o + 2 + b.readUInt16BE(o); o += 2;
+    while (o + 4 <= ende && o + 4 <= b.length) {
+      const typ = b.readUInt16BE(o), len = b.readUInt16BE(o + 2);
+      if (typ === 0) return b.subarray(o + 9, o + 9 + b.readUInt16BE(o + 7)).toString('latin1').toLowerCase();
+      o += 4 + len;
+    }
+  } catch (e) { /* abgeschnittenes Paket */ }
+  return null;
+}
+const privat = (ip) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|169\.254\.|0\.|255\.|22[4-9]\.|23\d\.)/.test(ip) || /^(fe80|fc|fd|ff|::1$|::$)/i.test(ip);
+
+// ---------- Ziele aus dem Mitschnitt ----------
+function ziele(pakete, von, bis) {
+  const namen = new Map(); // IP → DNS-Name
+  for (const p of pakete) if (p.dns && p.dns.antwort) for (const ip of p.dns.ips) namen.set(ip, p.dns.fragen[0]);
+  const z = new Map();
+  const add = (schl, e) => { const a = z.get(schl); if (a) { a.pakete++; a.erstes = Math.min(a.erstes, e.ts); a.letztes = Math.max(a.letztes, e.ts); if (e.name && !a.namen.includes(e.name)) a.namen.push(e.name); } else z.set(schl, { ...e, pakete: 1, erstes: e.ts, letztes: e.ts, namen: e.name ? [e.name] : [] }); };
+  for (const p of pakete) {
+    if (p.dns && !p.dns.antwort) { for (const f of p.dns.fragen) add('dns ' + f, { art: 'DNS-Anfrage', ziel: f, name: f, ts: p.ts }); continue; }
+    if (p.dns) continue;
+    if (!privat(p.src) || privat(p.dst)) continue; // nur Pakete vom Gerät nach außen
+    const name = p.sni || p.host || namen.get(p.dst) || '';
+    add(p.proto + ' ' + p.dst + ':' + p.dport, { art: p.proto.toUpperCase(), ziel: p.dst + ':' + p.dport, name, ts: p.ts });
+  }
+  const liste = [...z.values()].map((e) => ({ ...e, phase: e.letztes < von ? 'vorher' : e.erstes > bis ? 'nachher' : 'App-Zeit' }));
+  return liste.sort((a, b) => a.erstes - b.erstes);
+}
+function einordnen(namen) {
+  for (const n of namen) { if (TELEMETRIE.test(n)) return { telemetrie: true, text: 'Diagnose-Ziel von Google/Firebase (ML Kit, Datatransport)' }; }
+  for (const n of namen) for (const [re, t] of SYSTEM) if (re.test(n)) return { telemetrie: false, text: t };
+  return { telemetrie: false, text: namen.length ? 'unbekannt – nicht der App zuzuordnen (UID-Zähler der App)' : 'ohne Namen – nicht der App zuzuordnen (UID-Zähler der App)' };
+}
+
+// ---------- Zähler der App-UID ----------
+function iptablesPakete(text, uid) {
+  // Zeile der eigenen Regel: „pkts bytes target prot opt in out source destination … owner UID match <uid>“
+  const r = { gefunden: 0, pakete: 0, bytes: 0 };
+  for (const z of String(text || '').split('\n')) {
+    if (!new RegExp('owner UID match ' + uid + '\\b').test(z)) continue;
+    const m = /^\s*(\d+)\s+(\d+)/.exec(z); if (!m) continue;
+    r.gefunden++; r.pakete += Number(m[1]); r.bytes += Number(m[2]);
+  }
+  return r;
+}
+function netstatsBytes(text, uid) {
+  // dumpsys netstats detail: Blöcke „ident=[…] uid=<uid> set=… tag=0x0“, darunter Zeilen „st=… rb=… rp=… tb=… tp=…“
+  let aktiv = false, n = 0, bytes = 0, gesehen = false;
+  for (const z of String(text || '').split('\n')) {
+    const u = /\buid=(-?\d+)\b.*\btag=(0x[0-9a-f]+)/i.exec(z);
+    if (u) { aktiv = u[1] === String(uid) && /^0x0+$/i.test(u[2]); if (aktiv) n++; continue; }
+    if (/\bst=\d+.*\brb=\d+/.test(z)) gesehen = true;
+    if (!aktiv) continue;
+    const m = /\brb=(\d+).*\btb=(\d+)/.exec(z); if (m) bytes += Number(m[1]) + Number(m[2]);
+  }
+  return { bloecke: n, bytes, lesbar: gesehen };
+}
+function hexIp(h) {
+  if (h.length === 8) return [6, 4, 2, 0].map((i) => parseInt(h.substr(i, 2), 16)).join('.');
+  const w = []; for (let i = 0; i < 32; i += 8) { const s = h.substr(i, 8); w.push(s.substr(6, 2) + s.substr(4, 2), s.substr(2, 2) + s.substr(0, 2)); }
+  const v = w.map((x) => parseInt(x, 16).toString(16)).join(':');
+  const m4 = /^0:0:0:0:0:ffff:([0-9a-f]+):([0-9a-f]+)$/.exec(v); if (m4) { const a = parseInt(m4[1], 16), b = parseInt(m4[2], 16); return [a >> 8, a & 255, b >> 8, b & 255].join('.'); }
+  return v === '0:0:0:0:0:0:0:0' ? '::' : v === '0:0:0:0:0:0:0:1' ? '::1' : v;
+}
+function sockets(text) {
+  const aussen = new Map();
+  for (const z of String(text || '').split('\n')) {
+    const f = z.trim().split(/\s+/); if (f.length < 4) continue;
+    const rem = f[3]; const m = /^([0-9A-F]+):([0-9A-F]+)$/i.exec(rem); if (!m) continue;
+    const ip = hexIp(m[1]), port = parseInt(m[2], 16);
+    if (port === 0 || ip === '0.0.0.0' || ip === '::' || /^127\./.test(ip) || ip === '::1') continue;
+    const k = ip + ':' + port; aussen.set(k, (aussen.get(k) || 0) + 1);
+  }
+  return [...aussen.entries()].map(([ziel, n]) => ({ ziel, n }));
+}
+
+// ---------- Entscheidung ----------
+function entscheide(d) {
+  const gruende = [], fehlt = [];
+  if (!d.installiert) fehlt.push('App wurde nicht installiert');
+  if (!d.uid) fehlt.push('UID der App unbekannt');
+  if (d.bedienungExit !== 0) fehlt.push('Bedienablauf unvollständig (App-Start oder ML Kit, siehe bedienung.txt)');
+  const ipt = d.iptables, ns = d.netstats;
+  const uidZaehlung = ipt.gefunden > 0 || (ns.lesbar);
+  if (!uidZaehlung) fehlt.push('keine Zählung je App lesbar (iptables und netstats fehlen)');
+  if (!d.pcapPakete) fehlt.push('Mitschnitt (pcap) fehlt oder ist leer');
+  if (ipt.pakete > 0) gruende.push('Kernel-Zähler: ' + ipt.pakete + ' Pakete (' + ipt.bytes + ' Bytes) der App-UID nach außen');
+  if (ns.bytes > 0) gruende.push('Android-Datenzählung: ' + ns.bytes + ' Bytes für die App');
+  if (d.sockets.length) gruende.push('Sockets der App mit Ziel außerhalb: ' + d.sockets.map((s) => s.ziel).join(', '));
+  const tele = d.ziele.filter((z) => z.phase === 'App-Zeit' && einordnen(z.namen).telemetrie);
+  if (tele.length) gruende.push('Diagnose-Ziele während der App-Zeit: ' + tele.map((z) => z.namen.join('/') || z.ziel).join(', '));
+  return { ergebnis: gruende.length ? 'befund' : fehlt.length ? 'unvollständig' : 'ok', gruende, fehlt };
+}
+
+function bericht(d, e) {
+  const t = (s) => new Date(s * 1000).toISOString().replace('T', ' ').slice(0, 19);
+  const L = [];
+  L.push('# Netzmitschnitt der Android-App (Emulator)', '');
+  L.push('Ergebnis: **' + (e.ergebnis === 'ok' ? 'OK – SoLo hat keine Verbindung aufgebaut' : e.ergebnis === 'befund' ? 'BEFUND – die App hat Netzverkehr' : 'UNVOLLSTÄNDIG – ein Beleg fehlt') + '**', '');
+  for (const g of e.gruende) L.push('- Befund: ' + g);
+  for (const g of e.fehlt) L.push('- Fehlt: ' + g);
+  if (e.gruende.length || e.fehlt.length) L.push('');
+  L.push('| Beleg | Wert | Erwartet |', '|---|---|---|');
+  L.push('| App-Paket / UID | ' + (d.pkg || '–') + ' / ' + (d.uid || '–') + ' | – |');
+  L.push('| App-Zeit (UTC) | ' + (d.von ? t(d.von) + ' bis ' + t(d.bis) + ' (' + Math.round(d.bis - d.von) + ' s)' : '–') + ' | – |');
+  L.push('| Kernel-Zähler (iptables/ip6tables, Regeln: ' + d.iptables.gefunden + ') | ' + d.iptables.pakete + ' Pakete, ' + d.iptables.bytes + ' Bytes | 0 |');
+  L.push('| Android-Datenzählung (netstats) | ' + (d.netstats.lesbar ? d.netstats.bytes + ' Bytes' : 'nicht lesbar') + ' | 0 |');
+  L.push('| Sockets der App nach außen (/proc/net, alle 0,3 s) | ' + (d.sockets.length || 'keine') + ' | keine |');
+  L.push('| Geplante Hintergrund-Aufgaben der App | ' + d.jobs + ' (sofort ausgeführt) | 0 |');
+  L.push('| Pakete im Mitschnitt (alle Apps und System) | ' + d.pcapPakete + ' | > 0 (System des Emulators) |');
+  L.push('| ML Kit ausgelöst | ' + (d.mlkit ? 'ja: „' + d.mlkit + '“' : 'nein') + ' | ja |');
+  L.push('');
+  L.push('## Alle Ziele im Mitschnitt', '');
+  L.push('Der Mitschnitt enthält den Verkehr des ganzen Emulators. Zugeordnet zur App wird nur über die UID-Zähler oben.');
+  L.push('Ziele, die nicht zur App gehören, laufen unter anderen UIDs (System, Google Play-Dienste): Hätte die App sie aufgerufen, stünden die Zähler der App nicht bei 0.');
+  L.push('Ausnahme: Diagnose-Ziele von Google/Firebase während der App-Zeit gelten immer als Befund (ML Kit könnte über die Play-Dienste senden).', '');
+  if (!d.ziele.length) L.push('(keine)');
+  else {
+    L.push('| Zeit (UTC) | Phase | Art | Ziel | Name | Pakete | Einordnung |', '|---|---|---|---|---|---|---|');
+    for (const z of d.ziele) L.push('| ' + t(z.erstes).slice(11) + ' | ' + z.phase + ' | ' + z.art + ' | ' + z.ziel + ' | ' + (z.namen.join(', ') || '–') + ' | ' + z.pakete + ' | ' + einordnen(z.namen).text + ' |');
+  }
+  L.push('', 'Rohdaten im Artefakt: `netz-mitschnitt.pcap` (mit Wireshark lesbar), `iptables-*.txt`, `netstats-*.txt`, `sockets.txt`, `jobs.txt`, `bedienung.txt`, Bildschirmfotos.');
+  return L.join('\n') + '\n';
+}
+
+function auswerten(ordner, pcapDatei) {
+  const lies = (f) => { try { return fs.readFileSync(path.join(ordner, f), 'utf8'); } catch (e) { return ''; } };
+  const ab = {}; for (const z of lies('ablauf.txt').split('\n')) { const m = /^([a-z_]+)=(.*)$/.exec(z.trim()); if (m) ab[m[1]] = m[2]; }
+  const uid = ab.uid || '';
+  let pcap = { pakete: [] };
+  try { pcap = leseNetz(fs.readFileSync(pcapDatei)); } catch (e) { pcap = { pakete: [], fehler: e.message }; }
+  const von = Number(ab.app_start) || 0, bis = Number(ab.app_ende) || 0;
+  const bed = lies('bedienung.txt'), ml = /ML Kit erkannte: (.*)/.exec(bed);
+  const nsV = netstatsBytes(lies('netstats-vorher.txt'), uid), nsN = netstatsBytes(lies('netstats-nachher.txt'), uid);
+  const d = {
+    pkg: 'com.Sozialleistungslotse.test', uid, von, bis: bis || von,
+    installiert: ab.installiert === 'ja', bedienungExit: ab.bedienung_exit === undefined ? -1 : Number(ab.bedienung_exit),
+    iptables: iptablesPakete(lies('iptables-nachher.txt'), uid),
+    netstats: { lesbar: nsN.lesbar, bytes: Math.max(0, nsN.bytes - nsV.bytes) },
+    sockets: sockets(lies('sockets.txt')),
+    jobs: Number(ab.jobs || 0), mlkit: ml && /Bescheid|Jobcenter|Betrag/i.test(ml[1]) ? ml[1].trim().slice(0, 80) : '',
+    pcapPakete: pcap.pakete.length, pcapFehler: pcap.fehler || ''
+  };
+  d.ziele = ziele(pcap.pakete, von, bis || von);
+  const e = entscheide(d);
+  if (d.pcapFehler) e.fehlt.push('pcap: ' + d.pcapFehler);
+  return { d, e, text: bericht(d, e) };
+}
+
+// ---------- Selbsttest mit erzeugten Daten ----------
+function selbsttest() {
+  let f = 0; const ok = (n, c, x) => { console.log((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : ' ' + JSON.stringify(x))); if (!c) f++; };
+  const eth = (typ, ip) => Buffer.concat([Buffer.alloc(12), Buffer.from([typ >> 8, typ & 255]), ip]);
+  const ip4 = (src, dst, proto, l4) => { const h = Buffer.alloc(20); h[0] = 0x45; h.writeUInt16BE(20 + l4.length, 2); h[8] = 64; h[9] = proto; src.split('.').forEach((x, i) => { h[12 + i] = +x; }); dst.split('.').forEach((x, i) => { h[16 + i] = +x; }); return Buffer.concat([h, l4]); };
+  const udp = (sp, dp, nutz) => { const h = Buffer.alloc(8); h.writeUInt16BE(sp, 0); h.writeUInt16BE(dp, 2); h.writeUInt16BE(8 + nutz.length, 4); return Buffer.concat([h, nutz]); };
+  const tcp = (sp, dp, flags, nutz) => { const h = Buffer.alloc(20); h.writeUInt16BE(sp, 0); h.writeUInt16BE(dp, 2); h[12] = 0x50; h[13] = flags; return Buffer.concat([h, nutz]); };
+  const qname = (n) => Buffer.concat([...n.split('.').map((l) => Buffer.concat([Buffer.from([l.length]), Buffer.from(l)])), Buffer.from([0])]);
+  const dnsQ = (n) => Buffer.concat([Buffer.from([0x12, 0x34, 0x01, 0, 0, 1, 0, 0, 0, 0, 0, 0]), qname(n), Buffer.from([0, 1, 0, 1])]);
+  const dnsA = (n, ip) => Buffer.concat([Buffer.from([0x12, 0x34, 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0]), qname(n), Buffer.from([0, 1, 0, 1, 0xc0, 12, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4]), Buffer.from(ip.split('.').map(Number))]);
+  const hello = (sni) => { const name = Buffer.from(sni); const ext = Buffer.concat([Buffer.from([0, 0]), u16(name.length + 5), u16(name.length + 3), Buffer.from([0]), u16(name.length), name]);
+    const body = Buffer.concat([Buffer.from([3, 3]), Buffer.alloc(32), Buffer.from([0]), u16(2), Buffer.from([0x13, 0x01]), Buffer.from([1, 0]), u16(ext.length), ext]);
+    const hs = Buffer.concat([Buffer.from([1, 0, body.length >> 8, body.length & 255]), body]); return Buffer.concat([Buffer.from([0x16, 3, 1]), u16(hs.length), hs]); };
+  function u16(n) { const b = Buffer.alloc(2); b.writeUInt16BE(n); return b; }
+  const G = '10.0.2.15';
+  const pkts = [
+    [100, eth(0x0800, ip4(G, '10.0.2.3', 17, udp(40000, 53, dnsQ('connectivitycheck.gstatic.com'))))],
+    [100.1, eth(0x0800, ip4('10.0.2.3', G, 17, udp(53, 40000, dnsA('connectivitycheck.gstatic.com', '142.250.1.1'))))],
+    [100.2, eth(0x0800, ip4(G, '142.250.1.1', 6, tcp(50000, 80, 0x02, Buffer.alloc(0))))],
+    [205, eth(0x0800, ip4(G, '10.0.2.3', 17, udp(40001, 53, dnsQ('firebaselogging-pa.googleapis.com'))))],
+    [206, eth(0x0800, ip4(G, '172.217.2.2', 6, tcp(50001, 443, 0x18, hello('firebaselogging-pa.googleapis.com'))))]
+  ];
+  const kopf = Buffer.alloc(24); kopf.writeUInt32LE(0xa1b2c3d4, 0); kopf.writeUInt16LE(2, 4); kopf.writeUInt16LE(4, 6); kopf.writeUInt32LE(65535, 16); kopf.writeUInt32LE(1, 20);
+  const pcap = Buffer.concat([kopf, ...pkts.map(([ts, d]) => { const h = Buffer.alloc(16); h.writeUInt32LE(Math.floor(ts), 0); h.writeUInt32LE(Math.round((ts % 1) * 1e6), 4); h.writeUInt32LE(d.length, 8); h.writeUInt32LE(d.length, 12); return Buffer.concat([h, d]); })]);
+  const r = leseNetz(pcap);
+  ok('pcap: 5 Pakete gelesen', r.pakete.length === 5, r);
+  ok('DNS-Anfrage erkannt', r.pakete[0].dns && r.pakete[0].dns.fragen[0] === 'connectivitycheck.gstatic.com', r.pakete[0]);
+  ok('DNS-Antwort mit IP', r.pakete[1].dns && r.pakete[1].dns.ips[0] === '142.250.1.1', r.pakete[1]);
+  ok('TLS-SNI erkannt', r.pakete[4].sni === 'firebaselogging-pa.googleapis.com', r.pakete[4]);
+  const z = ziele(r.pakete, 200, 300);
+  const cc = z.find((x) => x.ziel === '142.250.1.1:80');
+  ok('Ziel bekommt DNS-Namen und Phase „vorher“', cc && cc.namen[0] === 'connectivitycheck.gstatic.com' && cc.phase === 'vorher', z);
+  ok('System-Ziel eingeordnet', /Netzprüfung/.test(einordnen(cc.namen).text));
+  const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'netz-'));
+  const schreib = (n, s) => fs.writeFileSync(path.join(tmp, n), s);
+  schreib('ablauf.txt', 'installiert=ja\nuid=10190\napp_start=200\nbedienung_exit=0\njobs=0\napp_ende=300\n');
+  schreib('bedienung.txt', '      ML Kit erkannte: Bescheid Jobcenter | Betrag 123,45 EUR\n');
+  schreib('iptables-nachher.txt', '## iptables\n       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n## ip6tables\n       0        0            all      *      !lo     ::/0                 ::/0                 owner UID match 10190\n');
+  schreib('netstats-vorher.txt', 'UID stats:\n  ident=[{type=WIFI}] uid=10190 set=DEFAULT tag=0x0\n    NetworkStatsHistory: bucketDuration=7200\n      st=1 rb=0 rp=0 tb=0 tp=0 op=0\n  ident=[{type=WIFI}] uid=10050 set=DEFAULT tag=0x0\n      st=1 rb=500 rp=3 tb=20 tp=1 op=0\n');
+  schreib('netstats-nachher.txt', 'UID stats:\n  ident=[{type=WIFI}] uid=10190 set=DEFAULT tag=0x0\n      st=1 rb=0 rp=0 tb=0 tp=0 op=0\n  ident=[{type=WIFI}] uid=10050 set=DEFAULT tag=0x0\n      st=1 rb=900 rp=3 tb=20 tp=1 op=0\n');
+  schreib('sockets.txt', '1.0 0: 0100007F:1F90 00000000:0000 0A 00000000:00000000 00:00000000 00000000 10190\n');
+  fs.writeFileSync(path.join(tmp, 'a.pcap'), pcap.subarray(0, 24 + 3 * 16 + pkts.slice(0, 3).reduce((s, x) => s + x[1].length, 0)));
+  let a = auswerten(tmp, path.join(tmp, 'a.pcap'));
+  ok('ohne App-Verkehr: ok', a.e.ergebnis === 'ok', a.e);
+  fs.writeFileSync(path.join(tmp, 'b.pcap'), pcap);
+  a = auswerten(tmp, path.join(tmp, 'b.pcap'));
+  ok('Diagnose-Ziel während der App-Zeit: Befund', a.e.ergebnis === 'befund' && /firebaselogging/.test(a.e.gruende.join()), a.e);
+  schreib('iptables-nachher.txt', '      12     3000            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n');
+  schreib('sockets.txt', '1.0 3: 0F02000A:C350 0202D9AC:01BB 01 00000000:00000000 00:00000000 00000000 10190\n');
+  a = auswerten(tmp, path.join(tmp, 'a.pcap'));
+  ok('Kernel-Zähler > 0: Befund', a.e.ergebnis === 'befund' && /12 Pakete/.test(a.e.gruende.join()), a.e);
+  ok('Socket nach außen erkannt (172.217.2.2:443)', a.d.sockets.some((s) => s.ziel === '172.217.2.2:443'), a.d.sockets);
+  schreib('iptables-nachher.txt', ''); schreib('netstats-nachher.txt', ''); schreib('sockets.txt', '');
+  a = auswerten(tmp, path.join(tmp, 'a.pcap'));
+  ok('ohne UID-Zählung: unvollständig', a.e.ergebnis === 'unvollständig', a.e);
+  schreib('netstats-nachher.txt', '  ident=[{type=WIFI}] uid=10190 set=FOREGROUND tag=0x0\n      st=1 rb=40 rp=1 tb=60 tp=1 op=0\n');
+  a = auswerten(tmp, path.join(tmp, 'a.pcap'));
+  ok('netstats > 0: Befund', a.e.ergebnis === 'befund' && /100 Bytes/.test(a.e.gruende.join()), a.e);
+  ok('Bericht enthält Tabelle der Ziele', /connectivitycheck\.gstatic\.com/.test(a.text));
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log(f ? f + ' Selbsttest(s) fehlgeschlagen' : 'Selbsttest Netz-Auswertung bestanden');
+  return f ? 1 : 0;
+}
+
+if (require.main === module) {
+  if (process.argv[2] === '--selbsttest') process.exit(selbsttest());
+  const ordner = process.argv[2] || 'netz', pcapDatei = process.argv[3] || 'netz-mitschnitt.pcap';
+  const { d, e, text } = auswerten(ordner, pcapDatei);
+  fs.writeFileSync(path.join(ordner, 'bericht.md'), text);
+  fs.writeFileSync(path.join(ordner, 'ergebnis.json'), JSON.stringify({ ergebnis: e.ergebnis, gruende: e.gruende, fehlt: e.fehlt, uid: d.uid, ziele: d.ziele.length, pakete: d.pcapPakete }, null, 2));
+  console.log(text);
+  if (e.ergebnis !== 'ok') console.log('::error::Netzmitschnitt: ' + e.ergebnis + ' – ' + e.gruende.concat(e.fehlt).join('; '));
+  process.exit(e.ergebnis === 'ok' ? 0 : 1);
+}
+module.exports = { leseNetz, ziele, einordnen, iptablesPakete, netstatsBytes, sockets, entscheide, auswerten };

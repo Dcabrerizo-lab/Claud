@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Netzmitschnitt der echten Android-App im Emulator: Beleg „SoLo sendet nichts“ (docs/PLAY-DATENSICHERHEIT.md, Abschnitt 7).
+# Läuft in .github/workflows/schwer.yml im Emulator API 35 VOR tools/emulator-test.sh. Der Emulator schreibt mit der Option
+# „-tcpdump“ den gesamten Netzverkehr des Geräts als pcap (alle Apps, System). Dieses Skript sammelt die Zuordnung zur App:
+#   1. Kernel-Zähler: iptables/ip6tables-Regel „Pakete der App-UID, nicht über loopback“ (zählt jedes Paket, auch ganz kurze Verbindungen)
+#   2. Sockets der App-UID: /proc/net/tcp, tcp6, udp, udp6 alle 0,3 s (zeigt Ziel-Adresse und Port, falls doch etwas offen ist)
+#   3. Android-Datenzählung je App: dumpsys netstats (dieselbe Zählung wie „Datennutzung“ in den Einstellungen), vorher/nachher
+#   4. geplante Hintergrund-Aufgaben der App (JobScheduler/WorkManager): werden am Ende sofort ausgeführt, damit verzögertes Senden auffällt
+# Bedienablauf: tools/netz-bedienung.js. Auswertung (nach dem Emulator, mit pcap): tools/netz-auswertung.js.
+# Ergebnis: Ordner netz/ (Rohdaten). Exit 0, auch wenn ein Teil fehlt: die Auswertung entscheidet (fehlende Teile = „unvollständig“).
+set -u
+APK=app/android/app/build/outputs/apk/debug/app-debug.apk
+PKG=com.Sozialleistungslotse.test   # Debug-APK = Test-App (applicationIdSuffix ".test")
+OUT=netz
+rm -rf "$OUT"; mkdir -p "$OUT"
+log() { echo "[netz] $*"; echo "$*" >> "$OUT/ablauf.txt"; }
+zeit() { date +%s.%N; }
+
+API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+log "api=$API"
+# Root im Emulator (google_apis-Abbild erlaubt das) für iptables und /proc/net
+adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
+for i in $(seq 1 30); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
+if [ "$(adb shell id -u | tr -d '\r')" = 0 ]; then log "root=ja"; else log "root=nein"; fi
+
+adb uninstall "$PKG" >/dev/null 2>&1 || true
+adb install -r "$APK" >/dev/null || { log "installiert=nein"; exit 0; }
+APPUID=$(adb shell dumpsys package "$PKG" | grep -m1 -oE 'userId=[0-9]+' | cut -d= -f2 | tr -d '\r')
+log "installiert=ja"
+log "uid=$APPUID"
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true   # sonst verdeckt die Rückfrage die App (Fristen-Erinnerung)
+
+# 1. Zählregeln: ganz oben in OUTPUT, ohne Ziel (zählen nur, ändern nichts)
+IPT=0
+for t in iptables ip6tables; do
+  if adb shell "$t -w -I OUTPUT 1 ! -o lo -m owner --uid-owner $APPUID" >/dev/null 2>&1; then IPT=$((IPT + 1)); fi
+done
+log "iptables_regeln=$IPT"
+zaehler() { for t in iptables ip6tables; do echo "## $t"; adb shell "$t -w -L OUTPUT 1 -v -n -x" 2>&1 | tr -d '\r'; done; }
+zaehler > "$OUT/iptables-vorher.txt"
+
+# 3. Android-Datenzählung vorher
+adb shell dumpsys netstats --poll >/dev/null 2>&1
+adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-vorher.txt"
+
+# 2. Sockets der App-UID mitschreiben (Feld 8 = UID in /proc/net/*)
+( while [ ! -f "$OUT/.stopp" ]; do
+    T=$(date +%s.%N)
+    adb shell "cat /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6" 2>/dev/null | tr -d '\r' | awk -v u="$APPUID" -v t="$T" '$8==u { print t, $0 }'
+    sleep 0.3
+  done >> "$OUT/sockets.txt" ) &
+SOCKPID=$!
+
+log "app_start=$(zeit)"
+# Bedienung (Start, Leistungs-Check, Brief prüfen mit Text und Foto-Attrappe, Texterkennung ML Kit, Pflege, Fristen, Einstellungen)
+timeout 600 node tools/netz-bedienung.js > "$OUT/bedienung.txt" 2>&1; BED=$?
+cat "$OUT/bedienung.txt"
+log "bedienung_exit=$BED"
+# Ruhezeit mit der App im Vordergrund (verzögertes Senden nach der Bedienung)
+sleep 45
+# App in den Hintergrund, dann alle geplanten Aufgaben der App sofort ausführen
+adb shell input keyevent 3
+adb shell dumpsys jobscheduler 2>/dev/null | tr -d '\r' | grep -E "JOB #.*$PKG" > "$OUT/jobs.txt" || true
+log "jobs=$(wc -l < "$OUT/jobs.txt" | tr -d ' ')"
+for id in $(sed -nE 's/.*JOB #[^/]+\/(-?[0-9]+):.*/\1/p' "$OUT/jobs.txt" | sort -u); do
+  adb shell cmd jobscheduler run -f "$PKG" "$id" >/dev/null 2>&1 && log "job_ausgefuehrt=$id"
+done
+sleep 30
+# Zweiter Kaltstart (manche Bibliotheken senden erst beim nächsten Start)
+adb shell am force-stop "$PKG"
+adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+sleep 30
+adb exec-out screencap -p > "$OUT/ende.png" 2>/dev/null || true
+log "app_ende=$(zeit)"
+
+touch "$OUT/.stopp"; wait "$SOCKPID" 2>/dev/null; rm -f "$OUT/.stopp"
+zaehler > "$OUT/iptables-nachher.txt"
+adb shell dumpsys netstats --poll >/dev/null 2>&1
+adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-nachher.txt"
+adb logcat -d 2>/dev/null | grep -iE "datatransport|firebase|mlkit|clearcut|TransportRuntime" | tail -200 > "$OUT/logcat-auszug.txt" || true
+# App entfernen: tools/emulator-test.sh installiert danach die ältere Version (Update-Test)
+adb uninstall "$PKG" >/dev/null 2>&1 || true
+log "fertig=ja"
+exit 0
