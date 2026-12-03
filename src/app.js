@@ -2565,13 +2565,13 @@
       var box = document.createElement('div'); box.className = 'schreiben-aus'; box.hidden = true;
       var btns = document.createElement('div'); btns.className = 'btns';
       var msg = document.createElement('p'); msg.className = 'small'; msg.setAttribute('role', 'status');
-      var knopf = function (text, haupt, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (haupt ? ' primary' : ''); b.textContent = text; b.addEventListener('click', fn); btns.appendChild(b); return b; };
+      var knopf = function (key, haupt, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (haupt ? ' primary' : ''); b.setAttribute('data-t', key); b.textContent = t(key); b.addEventListener('click', fn); btns.appendChild(b); return b; };
       if (NATIVE) {
-        knopf('Als PDF teilen', true, function () { schreibenAusgeben(ta, x[2], 'teilen', msg); }).setAttribute('data-aus', 'teilen');
-        if (android) { knopf('Drucken', false, function () { schreibenAusgeben(ta, x[2], 'drucken', msg); }); knopf('PDF speichern', false, function () { schreibenAusgeben(ta, x[2], 'speichern', msg); }); }
+        knopf('f.pdf', true, function () { schreibenAusgeben(ta, x[2], 'teilen', msg); }).setAttribute('data-aus', 'teilen');
+        if (android) { knopf('f.print', false, function () { schreibenAusgeben(ta, x[2], 'drucken', msg); }); knopf('f.speichern', false, function () { schreibenAusgeben(ta, x[2], 'speichern', msg); }); }
       } else {
-        knopf('Drucken', true, function () { schreibenDrucken(ta.value); }).setAttribute('data-aus', 'drucken');
-        if (navigator.share) knopf('Teilen', false, function () { navigator.share({ title: x[2].replace(/-/g, ' '), text: ta.value }).catch(function () {}); });
+        knopf('f.print', true, function () { schreibenDrucken(ta.value); }).setAttribute('data-aus', 'drucken');
+        if (navigator.share) knopf('f.share', false, function () { navigator.share({ title: x[2].replace(/-/g, ' '), text: ta.value }).catch(function () {}); });
       }
       var hinweis = document.createElement('p'); hinweis.className = 'note schreiben-hinweis'; hinweis.setAttribute('data-t', 'bp.abgeben.' + x[3]); hinweis.textContent = t('bp.abgeben.' + x[3]);
       box.appendChild(btns); box.appendChild(msg); box.appendChild(hinweis);
