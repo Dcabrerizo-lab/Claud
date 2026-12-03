@@ -97,5 +97,14 @@
   "kb.vorschau": "Arată previzualizarea foii",
   "kb.vorschau.zu": "Ascunde previzualizarea",
   "kw.qr.zuViel": "E prea mult pentru un cod QR. Trimite ca fișier SoLo sau bifează mai puțin.",
-  "kw.imp.pinZeigen": "Arată PIN-ul"
+  "kw.imp.pinZeigen": "Arată PIN-ul",
+  "kb.gs.schalter": "Vizualizare pentru discuție (bilingvă)",
+  "kb.gs.t": "Arată rezultatul, explicația scrisorii, termenele și prestațiile de îngrijire una lângă alta: în stânga în limba persoanei care cere consiliere, în dreapta în germană. Pe telefon, fiecare card are butonul „Arată în germană”.",
+  "kb.gs.nurFremd": "Funcționează doar dacă aplicația nu este setată pe germană.",
+  "kb.gs.lizenz": "Cu licența profesională pentru centrele de consiliere.",
+  "kb.gs.beratung": "Funcționează când modul consiliere este pornit.",
+  "kb.gs.links": "Limba persoanei care cere consiliere",
+  "kb.gs.rechts": "Germană",
+  "kb.gs.de": "Arată în germană",
+  "kb.gs.zurueck": "Înapoi la limba mea"
 }
