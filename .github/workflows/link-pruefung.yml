@@ -1,0 +1,49 @@
+# Wöchentliche Prüfung aller Links, die in der App erscheinen (tools/link-pruefung.js, Beschreibung in docs/PRUEFUNGEN.md).
+# Befunde (tote Links, Weiterleitung auf andere Domain/Startseite, geänderter Titel einer Formularseite) kommen in EIN Issue
+# mit Label „pruefung-links“ (wird aktualisiert, ohne Befund geschlossen). Alle Ergebnisse als Artefakt „link-pruefung“ (JSON).
+# Montags 03:41 UTC (außerhalb 6–9 Uhr Pacific). Dauer etwa 20–40 Minuten (höflich: Pause je Domain, 10 Domains gleichzeitig).
+name: Link-Prüfung
+
+on:
+  schedule:
+    - cron: '41 3 * * 1'
+  workflow_dispatch:
+  # Auf Arbeitszweigen (workflow_dispatch geht erst, wenn die Datei auf main liegt): Änderung an der Auftragsdatei startet den Lauf
+  push:
+    branches-ignore: ['main']
+    paths: ['tools/link-pruefung-auftrag.txt']
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: link-pruefung
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Sammeln (offline-Test)
+        run: node test/test-link-pruefung.js
+      - name: Links prüfen
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p ergebnis
+          issue=--issue
+          # Probeläufe auf Arbeitszweigen melden nur, wenn die Auftragsdatei „issue: ja“ enthält
+          if [ "${{ github.event_name }}" = push ] && ! grep -q '^issue: ja' tools/link-pruefung-auftrag.txt; then issue=; fi
+          node tools/link-pruefung.js --json ergebnis/link-pruefung.json --md ergebnis/bericht.md --titel-neu ergebnis/link-pruefung-titel.json $issue
+          cat ergebnis/bericht.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: link-pruefung
+          path: ergebnis/
+          retention-days: 90
