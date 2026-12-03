@@ -143,7 +143,9 @@ const BriefLesen = (function () {
       .replace(/(^|[\s(:=+-])([\dOolI|]{1,3}(?:[.\s][\dOolI|]{3})*[,.][\dOo]{2})(?=$|[\s€)*]|EUR|Euro)/g, (x, v, z) => (/\d/.test(z) || /^[0O]+,[0O]{2}$/.test(z) ? v + z.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1') : x))
       .replace(/(\d),[ \t](\d{2})(?![\d.,])/g, '$1,$2')
       .replace(/(\d{1,3}(?:\.\d{3})+)\.(\d{2})(?![\d.])/g, '$1,$2')
-      .replace(/(^|[^\d.,])(\d+)\.(\d{2})(?=\s?(?:€|EUR\b|Euro\b))/g, '$1$2,$3');
+      .replace(/(^|[^\d.,])(\d+)\.(\d{2})(?=\s?(?:€|EUR\b|Euro\b))/g, '$1$2,$3')
+      // Tabellenzeile „Heizkosten 65.00“ (Fototest 03.12.2026): Bezeichnung und genau eine Zahl am Zeilenende, Punkt statt Komma
+      .replace(/^([A-Za-zÄÖÜäöüß][^\d§]*\s)(\d{1,4})\.(\d{2})\s*$/, '$1$2,$3');
   }
   function betraege(zeile) {
     const out = []; let m; BETRAG.lastIndex = 0;
@@ -163,7 +165,8 @@ const BriefLesen = (function () {
   function iso(m) { return `${m[3]}-${('0' + m[2]).slice(-2)}-${('0' + m[1]).slice(-2)}`; }
   // Nur gültige Kalenderdaten: die Texterkennung liest „08.02.2023“ auch als „98.02.2023“; ein solches Datum bleibt leer
   function gueltig(m) { const d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])); return d.getUTCDate() === +m[1] && d.getUTCMonth() === +m[2] - 1; }
-  function zeilen(text) { return String(text || '').split(/\r?\n/).map((z) => z.replace(/\s+/g, ' ').trim()).filter(Boolean); }
+  // Tabellenrahmen der Texterkennung am Zeilenanfang und -ende („| Nebenkosten 75,00 |“) weg, sonst greifen Stichwörter mit ^ nicht (Fototest 03.12.2026)
+  function zeilen(text) { return String(text || '').split(/\r?\n/).map((z) => z.replace(/\s+/g, ' ').trim().replace(/^[|¦]\s*|\s*[|¦]$/g, '').trim()).filter(Boolean); }
   // Daten in anderer Schreibweise zum Suchen vereinheitlichen (Prüfung Brief 02.12.2026, G4/G7): „1. Dezember 2026“, „01.12.26“, „01. 12. 2026“,
   // „01,12.2026“ und Lesefehler O/o statt 0, l/I/| statt 1 („O1.12.2O26“, „01.l2.2026“) → „01.12.2026“. Angezeigt wird immer die Zeile wie im Brief.
   // Zweistelliges Jahr nur als 20xx; ungültige Kalenderdaten fallen später bei gueltig() heraus.
@@ -223,7 +226,7 @@ const BriefLesen = (function () {
     return null;
   }
   // Tabellenzeile „01.12.2026 bis 30.11.2027 1.868,00 EUR“ unter der Kopfzeile „Zeitraum | monatlicher Gesamtbetrag“: gehört sicher zum Stichwort
-  const ZEITRAUM_ZEILE = /^\W{0,3}\d{1,2}\.\d{1,2}\.20\d{2}\s*(?:bis|-|–)\s*\d{1,2}\.\d{1,2}\.20\d{2}\s+[\d.,\s€]*(?:EUR|Euro)?\s*$/;
+  const ZEITRAUM_ZEILE = /^(?:\S{0,2}\s*[|¦]\s*|\W{0,3})\d{1,2}\.\d{1,2}\.20\d{2}\s*(?:bis|-|–)\s*\d{1,2}\.\d{1,2}\.20\d{2}[\s|¦]+[\d.,\s€]*(?:EUR|Euro)?[\s|¦]*$/;
   // Schreibt der Brief Beträge mit Cent („1.240,00 €“)? Mindestens drei solche Beträge (für opt.cent in nachI)
   const mitCent = (text) => (zahlNorm(String(text || '')).match(/\d,\d{2}(?!\d)/g) || []).length >= 3;
   // Beträge einer Tabellenzeile. Die Texterkennung verliert in Tabellen oft das Komma („72500 241,67 241,67 241,66“). Ganze Zahlen mit

@@ -1,0 +1,183 @@
+// Regressionstest Fotos/Texterkennung (Fototest 03.12.2026) ohne Texterkennung: 15 fiktive Musterbriefe, fotografiert und mit
+// tesseract 5 (deu) gelesen. test/fotos-ocr/mNN/: f*.txt = Foto roh, PSM 3; p4f*.txt = roh, PSM 4; b3f*.txt / b4f*.txt = Foto wie im
+// Browser vorbereitet (src/bildlage.js), PSM 3 / PSM 4. Soll in test/fotos-ocr/soll.json.
+// Grundsatz (David, 03.12.2026): Ein falscher Wert ist schlimmer als ein fehlender. Darum ist jeder gelesene Wert, der vom Soll abweicht,
+// ein Fehler; fehlende Werte sind erlaubt, aber die Zahl richtig gelesener Werte darf nicht unter den Stand vom 03.12.2026 fallen.
+// Dazu eigene Regel-Fälle mit ausgedachten Texten (Teil 2).
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const L = require('../erweiterungen/brief-lesen.js');
+
+let n = 0, f = 0;
+const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, info !== undefined ? JSON.stringify(info) : ''); } };
+
+// ---------- Teil 1: 15 Musterbriefe ----------
+const DIR = path.join(__dirname, 'fotos-ocr');
+const SOLL = JSON.parse(fs.readFileSync(path.join(DIR, 'soll.json'), 'utf8')).briefe;
+// Bekannte Abweichungen (Feld-ID je Brief und Fassung) mit Grund. Stand 03.12.2026: keine.
+const AUSNAHMEN = {};
+// Mindestzahl richtig gelesener Felder je Fassung (Stand 03.12.2026, von 44 Soll-Feldern): Rückschritte fallen auf
+const MINDEST = { roh3: 16, roh4: 16, roh34: 16, bild34: 27 };
+// Nebenkosten M15: richtige Posten (Gesamtkosten, Ihr Anteil)
+const POSTEN = { m15: [['Grundsteuer', 1240, 186], ['Müll', 980, 147], ['Hausmeister', 2400, 360], ['Gebäudeversicherung', 1120, 168], ['Allgemeinstrom', 360, 54], ['Wasser', 2300, 345]] };
+
+const lesen = (d, f1) => fs.readFileSync(path.join(d, f1), 'utf8');
+const summe = {};
+for (const nr of Object.keys(SOLL).sort()) {
+  const s = SOLL[nr], d = path.join(DIR, nr), dat = fs.readdirSync(d);
+  const fotos = dat.filter((x) => /^f\d\.txt$/.test(x)).sort().map((x) => x.slice(1, 2));
+  const hat = (x) => dat.indexOf(x) >= 0;
+  const fassungen = {
+    roh3: fotos.map((i) => lesen(d, 'f' + i + '.txt')).join('\n'),
+    roh4: fotos.map((i) => lesen(d, hat('p4f' + i + '.txt') ? 'p4f' + i + '.txt' : 'f' + i + '.txt')).join('\n'),
+    // wie src/app.js: je Foto beide Durchläufe mit Marken
+    roh34: fotos.map((i) => (hat('p4f' + i + '.txt') ? L.zweiDurchlaeufe(lesen(d, 'f' + i + '.txt'), lesen(d, 'p4f' + i + '.txt')) : lesen(d, 'f' + i + '.txt'))).join('\n'),
+    bild34: fotos.map((i) => L.zweiDurchlaeufe(lesen(d, 'b3f' + i + '.txt'), lesen(d, 'b4f' + i + '.txt'))).join('\n')
+  };
+  for (const [fa, t] of Object.entries(fassungen)) {
+    const tag = nr + ' ' + fa, r = L.lies(t, null), v = L.vorschlag(t), aus = AUSNAHMEN[tag] || {};
+    ok(tag + ': Art', r.art === s.art, r.art);
+    ok(tag + ': Vorschlag', v.absender === s.vorschlag.absender && v.art === s.vorschlag.art, v);
+    ok(tag + ': Datum falsch', r.datum == null || r.datum === s.datum, r.datum);
+    let richtig = 0;
+    for (const [id, w] of Object.entries(r.felder)) {
+      if (!(id in s.felder)) continue;
+      if (w === s.felder[id]) richtig++; else if (!aus[id]) ok(tag + ': ' + id + ' falsch', false, { ist: w, soll: s.felder[id] });
+    }
+    // Felder, die das Soll nicht kennt, nur für Briefe ohne Rechenteil zulassen, wenn sie Kennungen sind (Stelle, Zeichen)
+    for (const id of Object.keys(r.felder)) if (!(id in s.felder)) ok(tag + ': unerwartetes Feld ' + id, /-(jc|stelle|verm|kasse|az|bg)$/.test(id), r.felder[id]);
+    for (const p of r.posten || []) {
+      const soll = (POSTEN[nr] || []).find((x) => p.bez.toLowerCase().indexOf(x[0].toLowerCase()) === 0 || x[0].toLowerCase().indexOf(p.bez.toLowerCase()) === 0);
+      ok(tag + ': Posten ' + p.bez, soll && (p.gesamt === '' || p.gesamt === soll[1]) && p.anteil === soll[2], p);
+    }
+    summe[fa] = (summe[fa] || 0) + richtig;
+  }
+}
+for (const [fa, m] of Object.entries(MINDEST)) ok('Richtig gelesene Felder ' + fa + ' mindestens ' + m, summe[fa] >= m, summe[fa]);
+
+// ---------- Teil 2: eigene Regel-Fälle (ausgedachte Texte) ----------
+// Datum aus dem Kopf der Folgeseite, wenn Seite 1 keines liefert
+const FOLGE = `Jobcenter Musterstadt
+Bescheid über Grundsicherungsgeld
+Sehr geehrte Frau Beispiel,
+Seite 2
+Jobcenter Musterstadt · BG-Nummer 99999//0012345 · Bescheid vom 01.12.2026 · Seite 2 von 3
+Rechtsbehelfsbelehrung`;
+ok('Folgeseitenkopf: Datum', L.lies(FOLGE, null).datum === '2026-12-01', L.lies(FOLGE, null).datum);
+ok('Verweis „mein Bescheid vom“ ist kein Datum', L.lies('Jobcenter Musterstadt\nÄnderungsbescheid\nmein Bescheid vom 01.10.2026 wird geändert.', null).datum == null);
+
+// Komma verloren: ganze Zahl ab 4 Ziffern vor „€“ in einem Brief mit Cent-Beträgen → leer und unsicher, nie ÷ 100 geraten
+const NK = `Hausverwaltung Muster GmbH
+Betriebskostenabrechnung 2025
+Abrechnungszeitraum: 01.01.2025 bis 31.12.2025
+Ihre Wohnfläche: 60,00 m² Gesamtwohnfläche: 600,00 m²
+Umlageschlüssel | Gesamtkosten | Ihr Anteil
+Grundsteuer Wohnfläche 1.000,00 € 100,00 €
+Müllabfuhr Wohnfläche 800,00 €
+Heiz- und Warmwasserkosten laut Abrechnung Verbrauch 65430 €
+Summe Ihrer Kosten
+Ihre Vorauszahlungen gesamt (12 x 120,00 €)
+Nachzahlung 33,00 €`;
+const rNk = L.lies(NK, 'vm');
+ok('Komma verloren: nk-heiz leer', rNk.felder['nk-heiz'] == null, rNk.felder['nk-heiz']);
+ok('Komma verloren: nk-heiz unsicher', rNk.unsicher.indexOf('nk-heiz') >= 0, rNk.unsicher);
+ok('Faktor-Klammer: 12 × 120,00 = 1.440,00', rNk.felder['nk-voraus'] === 1440, rNk.felder['nk-voraus']);
+ok('Posten mit nur einem Betrag bei zwei Spalten weg', rNk.posten.length === 1 && rNk.posten[0].anteil === 100, rNk.posten);
+ok('Posten: Anteil passt nicht zur Wohnfläche → weg', L.lies(NK.replace('€ 100,00 €', '€ 150,00 €'), 'vm').posten.length === 0);
+ok('Posten: Umlageschlüssel-Ziffer ist kein Tausender', JSON.stringify(L.lies('Hausverwaltung Muster\nKostenart Gesamtkosten Umlageschlüssel Ihr Anteil\nMüllkosten 143,16€ 3 143,16€\nGrundsteuer 203,12€ 1 203,12€\nSumme 346,28 €', 'vm').posten.map((p) => p.anteil)) === '[143.16,203.12]');
+
+// Führende Nullen: kein Betrag
+ok('Führende Nullen: kein Betrag', L.betraege('Kinderzuschlag 0000087200 EUR').length === 0, L.betraege('Kinderzuschlag 0000087200 EUR'));
+ok('Tabellenstrich ist keine 1', JSON.stringify(L.betraege('Kinderzuschlag | 372,00 |')) === '[372]');
+ok('Punkt statt Komma am Zeilenende', JSON.stringify(L.betraege('Heizkosten 65.00')) === '[65]');
+ok('Punkt am Zeilenende nicht bei §', L.betraege('nach § 22.10').length === 0);
+
+// Berechnungstabelle Sozialamt: Werte stehen eine Zeile tiefer (Spalten getrennt gelesen) → Verschiebung erkannt oder leer, nie falsch
+const GSA = `Stadt Musterstadt – Amt für Soziales
+Bescheid über Grundsicherung im Alter und bei Erwerbsminderung (SGB XII)
+Datum: 01.12.2026
+Berechnung
+Regelsatz (Regelbedarfsstufe 1)
+Grundmiete 563,00
+Nebenkosten 380,00
+Heizkosten 75,00
+Kosten der Unterkunft und Heizung 65,00
+Gesamtbedarf 520,00
+Einzusetzendes Einkommen 1.083,00
+Zahlbetrag 742,18
+Summe 340,82`;
+const RICHTIG_GSA = { 'ga-b-regel': 563, 'ga-b-kdu': 520, 'ga-b-eink': 742.18, 'ga-b-zahl': 340.82, 'ga-heiz': 65, 'ga-miete': 455 };
+const rG = L.lies(GSA, null);
+for (const [id, w] of Object.entries(rG.felder)) if (id in RICHTIG_GSA) ok('Verrutschte Tabelle: ' + id + ' richtig oder leer', w === RICHTIG_GSA[id], w);
+ok('Verrutschte Tabelle: Werte erkannt', Object.keys(rG.felder).filter((id) => id in RICHTIG_GSA).length >= 3, rG.felder);
+// Spaltentrennung: Betrag nur darunter und durch keine Prüfung bestätigt → leer und unsicher
+const SPALTE = `Stadt Musterstadt
+Bescheid über Grundsicherung im Alter (SGB XII)
+Regelsatz (Regelbedarfsstufe 1)
+380,00
+Nebenkosten
+Heizkosten
+Kosten der Unterkunft und Heizung
+1.083,00
+Zahlbetrag`;
+const rS = L.lies(SPALTE, 'sa');
+ok('Spalten: Unterkunft aus der Zeile darunter nicht ungeprüft', rS.felder['ga-b-kdu'] == null && rS.unsicher.indexOf('ga-b-kdu') >= 0, rS);
+ok('Spalten: Regelsatz keine Regelbedarfsstufe → leer', rS.felder['ga-b-regel'] == null, rS.felder);
+ok('Tabellenzeile Zeitraum | Betrag unter der Kopfzeile gilt', L.lies('Jobcenter Musterstadt\nBescheid\n| Zeitraum | monatlicher Gesamtbetrag |\n| 01.12.2026 bis 30.11.2027 | 1.868,00 EUR |', 'jc').felder['bs-b-zahl'] === 1868);
+
+// Aufhebung und Erstattung: keine Werte für das Nachrechnen der Bewilligung
+const AUF = `Jobcenter Musterstadt
+Datum: 01.12.2026
+Aufhebungs- und Erstattungsbescheid
+Die Entscheidung über die Bewilligung wird für die Zeit vom 01.09.2026 bis 30.09.2026 teilweise aufgehoben.
+Zu erstatten sind:
+Regelbedarf 415,00
+Kosten der Unterkunft 415,00
+Erstattungsbetrag 830,00 €`;
+const rA = L.lies(AUF, 'jc');
+ok('Aufhebung: keine bs-b-*', !Object.keys(rA.felder).some((id) => /^bs-b-|^bs-heiz$/.test(id)), rA.felder);
+
+// Mahnbescheid ohne gelesene Überschrift
+const MB = `Amtsgericht Musterstadt – Zentrales Mahngericht
+Antragsteller: Muster Versand GmbH
+Antragsgegner: Frau Erika Beispiel
+Bezeichnung des Anspruchs: Warenlieferung
+Hauptforderung 482,17 EUR
+Der Antragsgegner kann gegen den Anspruch Widerspruch erheben. Sind seit der Zustellung zwei Wochen verstrichen,
+kann auf Antrag ein Vollstreckungsbescheid erlassen werden (§§ 688, 692 ZPO).`;
+ok('Mahnbescheid ohne Überschrift', L.vorschlag(MB).art === 'mb', L.vorschlag(MB));
+ok('Mahnbescheid: Lesefehler „58 688“', L.vorschlag(MB.replace('§§ 688', '58 688')).art === 'mb');
+
+// Einladung mit Rechtsbehelfsbelehrung bleibt Einladung
+const EIN = `Jobcenter Musterstadt
+Datum: 01.12.2026
+Einladung
+Sehr geehrter Herr Beispiel,
+bitte kommen Sie am 10.12.2026 um 09:30 Uhr in das Jobcenter Musterstadt, Zimmer 301.
+Rechtsgrundlage: § 59 SGB II in Verbindung mit § 309 SGB III.
+Rechtsbehelfsbelehrung
+Gegen diese Einladung kann innerhalb eines Monats Widerspruch erhoben werden.`;
+ok('Einladung mit Rechtsbehelfsbelehrung', L.vorschlag(EIN).art === 'termin', L.vorschlag(EIN));
+ok('Einladung: Logo-Rest vor dem Betreff', L.vorschlag(EIN.replace('\nEinladung\n', '\nES Einladung zu einem Gespräch\n')).art === 'termin');
+
+// Kennungen
+const KOPF = `Feng Jobcenter Musterstadt
+Bescheid
+BG-Nummer 99999//10012345
+Datum: 01.12.2026
+Regelbedarf 563,00`;
+const rK = L.lies(KOPF, 'jc');
+ok('Logo-Rest vor Jobcenter', rK.felder['bs-jc'] === 'Jobcenter Musterstadt', rK.felder['bs-jc']);
+ok('BG-Nummer //10… → //0…, unsicher', rK.felder['bs-bg'] === '99999//0012345' && rK.unsicher.indexOf('bs-bg') >= 0, rK);
+ok('Aktenzeichen ohne Leerzeichen', L.lies('Stadt Musterstadt\nAktenzeichen 50. 3-GS-0778\nBescheid', 'sa').felder['ga-az'] === '50.3-GS-0778');
+
+// Zwei Durchläufe: verschieden gelesene Werte bleiben leer und gelten als unsicher; gleiche bleiben
+const D1 = 'Stadt Musterstadt\nBescheid Wohngeld\nDatum: 01.12.2026\nmonatliches Wohngeld 214,00 €\nAktenzeichen 50.2-WG-1', D2 = D1.replace('214,00', '274,00');
+const rD = L.lies(L.zweiDurchlaeufe(D1, D2), 'wg');
+ok('Zwei Durchläufe uneins: leer', rD.felder['wg-b-wg'] == null && rD.unsicher.indexOf('wg-b-wg') >= 0, rD.felder);
+ok('Zwei Durchläufe einig: bleibt', L.lies(L.zweiDurchlaeufe(D1, D1), 'wg').felder['wg-b-wg'] === 214);
+ok('Zwei Durchläufe: Datum aus dem zweiten', L.lies(L.zweiDurchlaeufe(D1.replace('Datum: 01.12.2026', ''), D1), 'wg').datum === '2026-12-01');
+
+console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Fotos/Texterkennung: alle ${n} Prüfungen bestanden (richtig gelesen: ${Object.entries(summe).map(([k, v]) => k + ' ' + v).join(', ')} von je 44)`);
+process.exit(f ? 1 : 0);

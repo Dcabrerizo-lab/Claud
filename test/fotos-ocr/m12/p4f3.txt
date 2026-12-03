@@ -1,0 +1,51 @@
+—  Jobcenter Musterstadt
+
+Grundsicherung für Arbeitsuchende
+IR
+; 5
+aa Mein Zeichen 412 -AE 2026/055
+ER BG-Nummer 99999//0012345 A
+Henn Ansprechpartner Herr Beispielmann (Zi. 118) PA
+Max Beispiel j Telefon 0000 000000-118 x
+Musterweg 12 Telefax 0000 000000-99
+99999 Musterstadt Datum 01.12.2026 a
+Seite1 von 2 22
+Re
+2
+Ka Aufhebungs- und Erstattungsbescheid :
+Sehr geehrter Herr Beispiel, \ \
+die Entscheidung vom 20.05.2026 über die Bewilligun: De
+en ı z ewilligung von Grundsicherungsgeld nach dem SGB II wird
+für die Zeit vom 01.06.2026 bis 31.07.2026 teilweise in Höhe von 830,00 Euro aufgehoben. =
+Begründung >
+Sie haben im Juni und Juli 2026 Einkommen aus einer Nebenbeschäftigung erzielt, das zur Minderung 5
+Ihres Anspruchs geführt hätte. Mit Schreiben vom 20.10.2026 wurden Sie hierzu angehört; eine
+Äußerung ist nicht eingegangen. Rechtsgrundlage der Aufhebung ist 8 40 Abs. 1 und Abs. 2 Nr. 3 SGB Il
+in Verbindung mit 8 48 Abs. 1 Satz 2 Nr. 3SGB X und 8 330 Abs. 3 Satz 1 SGB Ill.
+Erstattung
+Die zu Unrecht gezahlten Leistungen sind von Ihnen zu erstatten (850 Abs. 1 SGB X):
+01.06.-30.06.2026 Max Beispiel Regelbedarf 415,00 EUR k
+B
+
+Regelbedarf 415,00 EUR
+
+830,00 EUR
+
+Max Beispiel
+
+01.07.-31.07.2026
+
+Bitte überweisen Sie den Betrag erst nach Erhalt der gesonderten Zahlungsaufforderung. Diese enthält
+das Kassenzeichen und die Bankverbindung.
+
+Erstattungsbetrag
+
+Bankverbindung
+
+Dienstgebäude Öffnungszeiten Telefon 0000 000000-0
+
+‚Amtsweg 1 ‚Mo, Di, Fr 08:00-12:00 Uhr jobcenter@musterstadt.example Musterbank Musterstadt
+‚99999 Musterstadt Do 08:00-12:00, 14:00-17:00 Uhr wwwjobcenter-musterstadt.example IBAN DE0O 0000 0000 0000 0000.00.
+BIC MUSTDEXOXXX
+
+Fikives Muster - Testdokument SoLo : M12 - alle Stellen, Namen, Nummern und Bankdaten sind erfunden

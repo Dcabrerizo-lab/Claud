@@ -71,3 +71,5 @@ node test/test-erw-rechtstexte.js
 node test/test-pflege-referenz.js
 node test/test-sprachpakete.js
 node test/test-lesbarkeit.js
+node test/test-fotos-ocr.js
+node test/test-bildlage.js
