@@ -79,7 +79,7 @@ ok('[vb-pausch-elektronisch] s.pausch.wo nennt die Übermittlung (kein „Antrag
   const hh = lies('src/lang/haushalt/de.json')['hb.hw.kaputt.d'];
   ok('[vb-darlehen-jc] Darlehen: Aufrechnung 5 % (§ 42a), Erlass möglich (§ 44)', /5 % des Regelbedarfs/.test(hh) && /§ 44 SGB II/.test(hh) && /möglich/.test(hh), hh);
   const mi = lies('src/lang/zusatz/de.json')['bp.ua.jc.minderung.pruef'];
-  ok('[vb-minderung-pruef] Prüfpunkte Minderung: 30 %, 3 Monate, Miete, Härte, 6 Monate, Aufhebung', mi && ['30 %', '3 Monate', 'Miete und Heizung', 'außergewöhnlichen Härte', '6 Monaten', 'aufgehoben'].every((x) => mi.includes(x)), mi);
+  ok('[vb-minderung-pruef] Prüfpunkte Minderung: 30 %, 3 Monate, Miete, Härte, 6 Monate, Aufhebung', mi && ['30 %', '3 Monate', 'nach versäumten Terminen 1 Monat', 'Miete und Heizung', 'außergewöhnlichen Härte', '6 Monaten', 'aufgehoben'].every((x) => mi.includes(x)), mi);
   const vs = fs.readFileSync(path.join(ROOT, 'erweiterungen/vorschau.js'), 'utf8');
   ok('[vb-minderung-pruef] vorschau.js zeigt die Prüfpunkte beim Minderungsbescheid', /pruefHinweis\(p, unterartStand\[p\]\)/.test(vs) && vs.includes("tA('bp.ua.jc.minderung.pruef'"));
   const pf = lies('src/lang/pflege/de.json')['pfl.ui.bed.kein3'];

@@ -66,7 +66,7 @@ Status: ✓ eingebaut und gerechnet · ◐ als Hinweis oder als „möglich“ (
 | Wechselmodell: Mehrbedarf für Alleinerziehende vorsichtig zur Hälfte (BSG 3.3.2009, B 4 AS 50/07 R), Kind nur zeitweise in der Bedarfsgemeinschaft: höchstens „möglich“, Betrag als obere Grenze (Abruf DA-KiZ 24.11.2026) | ◐ (Betreuungstage werden nicht abgefragt) | `rechtsmatrix-familie` |
 | Elterngeld als Einkommen: frei höchstens 300 €, nur bis zum Einkommen vor der Geburt, ElterngeldPlus die Hälfte (§ 10 Abs. 5 BEEG); Basis oder Plus unbekannt: vorsichtig 150 €, für „eher nicht“ 300 € | ◐ (Basis oder Plus wird nicht abgefragt) | `rechtsmatrix-familie` |
 | Wohneigentum: geschützt bis 140 m² Haus / 130 m² Wohnung, +20 m² je Person ab der 5. (§ 12 Abs. 1 Satz 2 Nr. 5 SGB II), in der Karenzzeit gar nicht als Vermögen (§ 12 Abs. 1 Satz 3, § 22 Abs. 1 Satz 2) – Hinweis, nur „möglich“ (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-eigentum-flaeche` |
-| Minderungsbescheid (Prüfpaket): Prüfpunkte 30 %, Arbeitsverweigerung, Unterkunft nicht gemindert, außergewöhnliche Härte, 3 Monate, 6-Monats-Frist, Aufhebung (§§ 31a, 31b SGB II) (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-minderung-pruef` |
+| Minderungsbescheid (Prüfpaket): Prüfpunkte 30 %, Arbeitsverweigerung, Unterkunft nicht gemindert, außergewöhnliche Härte, 3 Monate (nach versäumten Terminen 1 Monat, § 32 Abs. 2 Satz 2), 6-Monats-Frist, Aufhebung (§§ 31a, 31b SGB II) (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-minderung-pruef` |
 | Darlehen Jobcenter (Haushaltsbuch): Aufrechnung 5 % des Regelbedarfs (§ 42a Abs. 2 SGB II), Erlass „möglich“ (§ 44 SGB II) (gesetze-im-internet.de, Abruf 03.12.2026; Verbands-Funde 03.12.2026) | ◐ | `vb-darlehen-jc` |
 
 ## Grundsicherung im Alter und bei Erwerbsminderung (SGB XII)
@@ -820,3 +820,17 @@ Brief prüfen → Jobcenter, Sozialamt oder „Anderer Brief oder Formular“ (B
 | Pflege-Gegenrechnung: feste Grenzfälle der unabhängigen Referenz (§ 15 SGB XI mit Anlagen 1 und 2) stimmen mit der App überein | ✓ | `fest` |
 | Pflege-Gegenrechnung: Beträge je Pflegegrad (§§ 36, 37, 41, 42a, 45b, 40 SGB XI, Stand 2026) in App und Referenz gleich | ✓ | `Betrag` |
 | Pflege-Gegenrechnung: jeder Pflegegrad und jede Altersgruppe kommt in den Zufallsfällen vor | ✓ | `Abdeckung` |
+
+## Prüfvermerk (03.12.2026) – unabhängige Prüfung PR #271 (Verbands-Funde, Marken `vb-*`)
+
+Wortlaut aller genannten Paragraphen neu abgerufen (gesetze-im-internet.de, Abruf 03.12.2026): § 39c, § 55, § 62, § 87 SGB V; § 33, § 34, § 40 SGB XI; § 12, § 22, § 31a, § 31b, § 32, § 42a, § 44 SGB II; § 27b, § 94 SGB XII; § 67, § 96a, § 97, § 115 SGB VI; § 65, § 84 EStDV. Beträge: DRV-Meldungen vom 22.01.2026 (Hinzuverdienst EM-Rente) und 13.07.2026 (Freibetrag Hinterbliebene), Abruf 03.12.2026.
+
+Form je Zeile: Befund · Schwere · Korrektur · Quelle (als Liste, weil `test/test-pruefliste.js` jede Tabellenzeile dieser Datei als Regel liest).
+
+- **Befund:** `bp.ua.jc.minderung.pruef`: „in der Regel 3 Monate“ ohne den Fall versäumter Termine; dort dauert die Minderung 1 Monat · **Schwere:** mittel · **Korrektur:** Satz ergänzt („nach versäumten Terminen 1 Monat“) in Deutsch, Einfacher Sprache (2 Stellen), 12 Sprachen und im Rückfalltext in `erweiterungen/vorschau.js` · **Quelle:** § 32 Abs. 2 Satz 2, § 31b Abs. 2 Satz 1 SGB II
+- **Befund:** `t.hzp.barbetrag` in fa, fa-AF, ps: Wort für „Sachleistung“ war zweideutig · **Schwere:** mittel (Sprache) · **Korrektur:** ersetzt durch „nicht in Geld“ (غیرنقدی / غیر نغدي) · **Quelle:** § 27b Abs. 4 Satz 2 SGB XII
+- **Befund:** `t.pausch.elektronisch` (Einfache Sprache): „solange sie gültig sind“ fehlte · **Schwere:** gering · **Korrektur:** ergänzt · **Quelle:** § 84 Abs. 3h Satz 3 EStDV
+- **Befund:** `t.zuzahl.zahn`: „Sozialhilfe“ meint Hilfe zum Lebensunterhalt und Grundsicherung; Härtefall auch bei Berufsausbildungsbeihilfe und Heim auf Kosten des Sozialamts; volle Übernahme nur bei Regelversorgung, höchstens die tatsächlichen Kosten · **Schwere:** gering, offen · **Korrektur:** nicht geändert (Aussage stimmt, Liste nur nicht vollständig) · **Quelle:** § 55 Abs. 2 SGB V
+- **Befund:** `t.emrente.hinzu` auch bei Werkstatt: Werkstattlohn zählt nicht als Hinzuverdienst; steht nicht im Text · **Schwere:** gering, offen · **Korrektur:** nicht geändert · **Quelle:** § 96a Abs. 2 Satz 3 Nr. 2 SGB VI
+- **Befund:** Alle übrigen Aussagen und Werte (`barbetragQuote` 0,27; `pflegeHmZuzahl` 10 % / 25 €; `sgb2Eigentum` 140 / 130 / 4 / 20; `emHinzu` 20.763,75 € / 41.527,50 €; `witwenrente` 1.122,53 € / 238,11 € / 40 % bis 30.06.2027; Zuzahlungsgrenze aus `regelbedarf`; 8 Wochen § 34 SGB XI; Antragsmonat; 5 % Aufrechnung; 100.000 € Gesamteinkommen; § 39c SGB V) · **Schwere:** – · **Korrektur:** stimmen mit dem Wortlaut überein · **Quelle:** siehe oben
+- **Befund:** Sicherheit und Datenschutz: keine neue Speicherung, Texte nur über `text`/`textContent`, keine neue Startkachel, keine neue Farbe · **Schwere:** – · **Korrektur:** kein Befund · **Quelle:** Code-Durchsicht
