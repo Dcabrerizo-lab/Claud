@@ -2,7 +2,7 @@
 //  - volle Fassung: dezenter Knopf im Einkommens-Teil, Blatt „Werte vom Kontoauszug übernehmen“, Text einfügen, Seite „Das haben wir gefunden“
 //    (Betrag, Art, Haken, Feld zum Ändern), nichts vorab angehakt, „unklar“ ohne Haken, IBAN nie sichtbar, Text danach verworfen
 //  - Übernahme ins Formular (Netto-Feld, Miete + Heizung, Haken „Das bekomme ich schon“), Abbrechen ändert nichts, nichts Fremdes gespeichert
-//  - Einfache Sprache und andere App-Sprache (deutscher Text mit Hinweis)
+//  - Einfache Sprache und andere App-Sprachen (Englisch, Arabisch: übersetzt, ohne Hinweis „nur auf Deutsch“)
 //  - Start-Version und SoLo Pflege & Rente: kein Knopf, Modul nicht im Paket
 // Aufruf: node test/test-kontoauszug-dom.js
 'use strict';
@@ -137,10 +137,26 @@ function fuelle(a, text) {
   klick(d.querySelector('[data-ka-einstieg]')); await warte(5);
   check('Einfache Sprache: Blatt', /SoLo schickt den Konto-Auszug nicht weg/.test($('ka').textContent));
   klick(d.querySelector('#ka button')); await warte(5);
-  // andere Sprache
+  // andere Sprachen (Übersetzungen src/lang/kontoauszug/<Sprache>.json): Text in der App-Sprache, kein Hinweis „nur auf Deutsch“
+  const EN = require(path.join(__dirname, '..', 'src', 'lang', 'kontoauszug', 'en.json')), AR = require(path.join(__dirname, '..', 'src', 'lang', 'kontoauszug', 'ar.json'));
   w.__solo.lang('en'); await warte(10);
+  check('Englisch: Knopf übersetzt, ohne lang="de"', d.querySelector('[data-ka-einstieg]').textContent === EN['kto.ui.knopf'] && !d.querySelector('[data-ka-einstieg]').hasAttribute('lang'), d.querySelector('[data-ka-einstieg]').outerHTML);
   klick(d.querySelector('[data-ka-einstieg]')); await warte(5);
-  check('Englisch: deutscher Text mit lang="de" und Hinweis', d.querySelector('#ka .ka-inhalt').getAttribute('lang') === 'de' && !!d.querySelector('#ka .ka-nurde') && d.querySelector('[data-ka-einstieg]').getAttribute('lang') === 'de');
+  check('Englisch: Blatt übersetzt, kein Hinweis „nur Deutsch“, kein lang="de"', $('h-ka').textContent === EN['kto.ui.h'] && $('ka').textContent.includes(EN['kto.ui.intro']) && !d.querySelector('#ka .ka-nurde') && !d.querySelector('#ka .ka-inhalt').hasAttribute('lang'), $('ka').textContent.slice(0, 300));
+  fuelle(a, TEXT); await warte(5);
+  const enTxt = $('ka').textContent, enArt = zeile(d, 'kindergeld') && zeile(d, 'kindergeld').querySelector('select');
+  check('Englisch: Seite „Das haben wir gefunden“ übersetzt (Überschrift, Hinweise, Arten)', $('h-ka').textContent === EN['kto.ui.gefunden'] && enTxt.includes(EN['kto.ui.strom']) && enTxt.includes(EN['kto.art.lohn']) && !/Das haben wir gefunden|Strom fragt/.test(enTxt), enTxt.slice(0, 500));
+  check('Englisch: Auswahl der Art übersetzt', !enArt || [...enArt.options].some((o) => o.textContent === EN['kto.art.kindergeld']), enArt && [...enArt.options].map((o) => o.textContent));
+  check('Englisch: IBAN auch hier nie sichtbar', !/DE12|DE44|7605|5407|3249/.test(enTxt));
+  klick($('kaAbbr') || d.querySelector('#ka button')); await warte(5);
+  if (!$('ka').hidden) { klick(d.querySelector('#ka button')); await warte(5); }
+  w.__solo.lang('ar'); await warte(10);
+  check('Arabisch: Knopf übersetzt', d.querySelector('[data-ka-einstieg]').textContent === AR['kto.ui.knopf'] && !d.querySelector('[data-ka-einstieg]').hasAttribute('lang'));
+  klick(d.querySelector('[data-ka-einstieg]')); await warte(5);
+  const kaIn = d.querySelector('#ka .ka-inhalt');
+  check('Arabisch: Blatt übersetzt, ohne Hinweis, Schreibrichtung der App (kein dir="ltr")', $('h-ka').textContent === AR['kto.ui.h'] && $('ka').textContent.includes(AR['kto.ui.tipp']) && !d.querySelector('#ka .ka-nurde') && !kaIn.hasAttribute('dir') && d.documentElement.getAttribute('dir') === 'rtl', [d.documentElement.getAttribute('dir'), kaIn.outerHTML.slice(0, 120)]);
+  fuelle(a, TEXT); await warte(5);
+  check('Arabisch: Seite „Das haben wir gefunden“ übersetzt', $('h-ka').textContent === AR['kto.ui.gefunden'] && $('ka').textContent.includes(AR['kto.art.heizung']), $('ka').textContent.slice(0, 300));
   check('Keine Skriptfehler (Sprachen)', a.errors.length === 0, a.errors);
   a.zu();
 

@@ -191,6 +191,9 @@ function sprachObjekte(vari) {
   // Ausfüllhilfe und „PDF direkt ausfüllen“ (src/ausfuellhilfe.js, src/pdf-ausfuellen.js): src/lang/ausfuellhilfe/<Sprache>.json, Schlüssel „afh.*“.
   // Deutsch und Einfache Sprache stehen in den Modulen selbst (kein de.json); nur ausliefern, wenn das Modul im Paket ist (wie parts.ausfuellhilfe)
   if (!(vari && (vari.id !== 'solo' || (vari.umfang && vari.umfang.ausfuellhilfe === false)))) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'ausfuellhilfe', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Werte vom Kontoauszug übernehmen (src/kontoauszug.js): src/lang/kontoauszug/<Sprache>.json, Schlüssel „kto.*“ (nur Fremdsprachen; Deutsch und
+  // Einfache Sprache stehen im Modul). Nur ausliefern, wenn das Modul im Paket ist (wie parts.kontoauszug); kommen mit der Sprache (nicht beim Start)
+  if (!(vari && (vari.id !== 'solo' || (vari.umfang && vari.umfang.kontoauszug === false)))) LANGS.filter((l) => l !== 'de').forEach((l) => { const f = path.join(SRC, 'lang', 'kontoauszug', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
   // Sie-Ebene der übersetzten Prüfpaket-Texte (ppx.*, ppm.*) in tr, ru, uk, pl, ro, fr: src/lang/sie/erw/<Sprache>.json (nur SoLo Pflege & Rente).
