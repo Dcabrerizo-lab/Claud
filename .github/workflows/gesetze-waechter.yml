@@ -1,5 +1,8 @@
 # Gesetzes-Wächter: prüft wöchentlich, ob sich eine Rechtsvorschrift geändert hat, auf die SoLo sich stützt.
-# Montags 04:23 UTC und von Hand. Quellen: gesetze-im-internet.de (je Gesetz die amtliche XML-Fassung) und gesetze-bayern.de.
+# Montags 04:23 UTC und von Hand. Quellen: Rechtsinformationsportal des Bundes (testphase.rechtsinformationen.bund.de) und
+# gesetze-bayern.de. gesetze-im-internet.de ist von GitHub-Runnern aus nicht erreichbar (Zeitüberschreitung, 03.12.2026):
+# Gesetze, die nur dort stehen (BGB, ZPO, EStG, SGB I/III/V/VI/VIII–XI …), prüft der Workflow nicht (GW_OHNE_GII=1);
+# sie werden lokal in einer Claude-Sitzung geprüft (node tools/gesetze-waechter.js --pruefen).
 # Befund (geänderter oder weggefallener Normtext): ein offenes Issue mit Label „pruefung-gesetze“ wird angelegt bzw. aktualisiert.
 # Der Workflow ändert docs/gesetze-stand.json nie selbst. Nach dem Abarbeiten: node tools/gesetze-waechter.js --stand
 # (oder hier mit Modus „stand“ starten und das Artefakt „gesetze-stand“ übernehmen). Ablauf: docs/PRUEFUNGEN.md.
@@ -29,6 +32,9 @@ concurrency:
   group: gesetze-waechter-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  GW_OHNE_GII: '1'
+
 jobs:
   pruefen:
     if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
@@ -38,14 +44,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
-      - name: Erreichbarkeit (Diagnose)
-        if: github.event_name == 'push'
-        run: |
-          for u in 'https://testphase.rechtsinformationen.bund.de/v1/legislation?searchTerm=SGB%202&size=2' https://www.gesetze-im-internet.de/sgb_2/xml.zip https://www.gesetze-im-internet.de/sgb_2/__22.html https://www.gesetze-bayern.de/Content/Document/BayBlindG-2; do
-            curl -sS -o /dev/null -m 30 -w "%{http_code} %{remote_ip} %{time_total}s $u\n" -A 'SoLo-Gesetzes-Waechter/1.0' "$u" || echo "FEHLER $u"
-            curl -4 -sS -o /dev/null -m 30 -w "IPv4: %{http_code} %{remote_ip}\n" -A 'SoLo-Gesetzes-Waechter/1.0' "$u" || echo "IPv4 FEHLER"
-          done
-          getent ahosts www.gesetze-im-internet.de | head -4
       - name: Neuen Vergleichsstand erzeugen
         if: github.event_name == 'push' || inputs.modus == 'stand'
         run: |

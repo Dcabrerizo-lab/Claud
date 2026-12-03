@@ -51,6 +51,19 @@ const x = w.xmlAuswerten(d['BJNR295500003.xml'].toString('utf8'));
 assert.deepStrictEqual(x.stand, ['Stand: zuletzt geändert durch Art. 1 G v. 1.1.2026']);
 assert.strictEqual(x.normen['§ 22'], 'Bedarfe für Unterkunft\n(1) Bedarfe werden anerkannt.');
 
+// Rechtsinformationsportal (LegalDocML im ZIP): Paragrafen und Anlagen
+const akn = '<akn:akomaNtoso><akn:body><akn:article eId="art-z22"><akn:num eId="a">§ 22</akn:num><akn:heading eId="b">Bedarfe für Unterkunft</akn:heading>'
+  + '<akn:paragraph><akn:num>(1)</akn:num><akn:content><akn:p eId="c">Bedarfe werden anerkannt.<akn:marker refersTo="satzende"/> Satz 2.</akn:p></akn:content></akn:paragraph></akn:article>'
+  + '<akn:article eId="art-z6a"><akn:num>§ 6a</akn:num><akn:heading>Kinderzuschlag</akn:heading></akn:article></akn:body></akn:akomaNtoso>';
+const anl = '<akn:akomaNtoso><akn:doc><akn:preface><akn:docTitle><akn:inline refersTo="anlageregelungstext-num">Anlage 1</akn:inline><akn:inline refersTo="anlageregelungstext-bezug">(zu § 12 Absatz 1)</akn:inline></akn:docTitle></akn:preface>'
+  + '<akn:mainBody><akn:p>Höchstbetrag 361</akn:p></akn:mainBody></akn:doc></akn:akomaNtoso>';
+const ris = w.risAuswerten({ 'eli/x/regelungstext-1.xml': Buffer.from(akn), 'eli/x/anlage-regelungstext-1.xml': Buffer.from(anl), 'eli/x/regelungstext-1.html': Buffer.from('<html/>') });
+assert.strictEqual(ris['§ 22'], '§ 22\nBedarfe für Unterkunft\n(1)\nBedarfe werden anerkannt. Satz 2.');
+assert.strictEqual(ris['§ 6a'], '§ 6a\nKinderzuschlag');
+assert.strictEqual(ris['Anlage 1'], 'Anlage 1 (zu § 12 Absatz 1)\nHöchstbetrag 361');
+assert.strictEqual(w.risAuswerten({ 'x.html': Buffer.from('') }), null);
+assert.strictEqual(w.RIS.sgb_2, 'SGB 2');
+
 // Seiten (Ersatzweg gesetze-im-internet.de, gesetze-bayern.de)
 assert.strictEqual(w.giiSeiteAuswerten('<div class="jnheader"><h1><span class="jnenbez">§ 22</span> <span class="jnentitel">Titel</span></h1></div><div class="jnhtml"><div class="jurAbsatz">(1) Text.</div></div><div id="footer">x</div>'), 'Titel\n(1) Text.');
 const by = w.bySeiteAuswerten('<div id="doc-metadata"><div>Text gilt ab: 01.05.2022</div><div>Fassung: 20.06.1992</div></div><div id="doc-toolbar"></div><div class="cont"><div class="absatz paranr">Art. 12</div><div class="absatz paratext">(1) Satz.</div></div></main><footer>Kontakt</footer>');
@@ -65,6 +78,10 @@ const v = w.vergleichen({}, stand, abruf);
 assert.deepStrictEqual(v.befunde.map(b => `${b.k}:${b.art}`), ['A:geaendert', 'B:weg']);
 assert.deepStrictEqual(v.neu, ['D']);
 assert.deepStrictEqual(v.fehler.map(f => f.k), ['C']);
+// Quelle gewechselt (z. B. gesetze-im-internet.de -> Portal): nicht vergleichbar, wie neu; nicht geprüft: weder Befund noch Fehler
+const v2 = w.vergleichen({}, { normen: { A: { hash: '1' }, B: { hash: '2', quelle: 'ris' }, C: { hash: '3' } } },
+  { ergebnis: { A: { gefunden: true, quelle: 'ris', hash: '9' }, B: { gefunden: true, quelle: 'ris', hash: '8' }, C: { ausgelassen: true, fehler: 'x' } } });
+assert.deepStrictEqual([v2.befunde.map(b => b.k), v2.neu, v2.fehler, v2.ausgelassen], [['B'], ['A'], [], ['C']]);
 assert.deepStrictEqual(w.unterschied('a\nb\nc', 'a\nB\nc'), ['  a', '- b', '+ B', '  c']);
 
 console.log('Gesetzes-Wächter: alle Offline-Tests bestanden');

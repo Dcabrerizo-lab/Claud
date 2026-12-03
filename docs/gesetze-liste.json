@@ -10139,7 +10139,8 @@
     "docs/PRUEFLISTE.md": [
      309,
      311,
-     312
+     312,
+     804
     ],
     "docs/rechtsmatrix/pflege.md": [
      34,
@@ -10215,6 +10216,9 @@
     "erweiterungen/pflege-assistent.js": [
      252
     ],
+    "docs/PRUEFLISTE.md": [
+     805
+    ],
     "docs/rechtsmatrix/pflege.md": [
      10
     ]
@@ -10241,7 +10245,8 @@
      252
     ],
     "docs/PRUEFLISTE.md": [
-     307
+     307,
+     805
     ],
     "docs/rechtsmatrix/pflege.md": [
      9
@@ -10340,7 +10345,8 @@
      252
     ],
     "docs/PRUEFLISTE.md": [
-     671
+     671,
+     805
     ]
    }
   },
@@ -10352,6 +10358,9 @@
     "src/rules.js": [
      145,
      2910
+    ],
+    "docs/PRUEFLISTE.md": [
+     805
     ],
     "docs/rechtsmatrix/pflege.md": [
      11
@@ -10422,7 +10431,8 @@
      2471
     ],
     "docs/PRUEFLISTE.md": [
-     671
+     671,
+     805
     ],
     "docs/rechtsmatrix/pflege.md": [
      13
@@ -10589,7 +10599,8 @@
      252
     ],
     "docs/PRUEFLISTE.md": [
-     671
+     671,
+     805
     ],
     "docs/rechtsmatrix/pflege.md": [
      12
