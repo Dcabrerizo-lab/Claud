@@ -253,5 +253,22 @@ Zahlbetrag 1.043,00` },
 Kindergeld-Nr.: 123FK456789
 Anhörung
 Nach den vorliegenden Unterlagen hat Ihr Kind die Ausbildung im August 2026 beendet. Es ist beabsichtigt, die Kindergeldfestsetzung aufzuheben und 765,00 Euro Kindergeld zurückzufordern.
-Bitte nehmen Sie hierzu innerhalb von 2 Wochen Stellung.` }
+Bitte nehmen Sie hierzu innerhalb von 2 Wochen Stellung.` },
+{ id: '31 JC Bewilligung Foto (Kopfzeile mit Adressblock vermischt, Satzzeichen vor Datum und BG-Nummer)', kachel: 'jc', soll: { art: 'jc', datum: '2026-10-14', bg: '48213//0005719' }, text: `Jobcenter Musterstadt
+Beispielweg 3, 12345 Musterstadt
+Mein Zeichen: 67890
+BG-Nummer. _48213//0005719
+Frau (Bei jeder Antwort bitte angeben)
+Erika Beispiel
+Lindenallee 9 Telefon: 0123/4567-100
+12345 Musterstadt Telefax:
+E-Mail
+Datum ‚14.10.2026
+Bewilligung von Leistungen zur Sicherung des Lebensunterhalts
+Sehr geehrte Frau Beispiel,
+auf Ihren Antrag vom 20.09.2026 bewillige ich Ihnen und den mit Ihnen in einer Bedarfsgemeinschaft lebenden
+Personen für die Zeit vom 01.10.2026 bis 30.09.2027 folgende Leistungen:
+Monatlicher Gesamtbetrag für Oktober 2026 bis September 2027 in Höhe von 1.234,56 Euro
+Wie sich die Leistungen nach dem Zweiten Buch Sozialgesetzbuch - SGB Il im Einzelnen zusammensetzen,
+können Sie dem beiliegenden Berechnungsbogen entnehmen.` }
 ];

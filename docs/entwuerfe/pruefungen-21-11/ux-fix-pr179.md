@@ -15,4 +15,4 @@ Unabhängige Prüfung von Recht, Unterlagen und Übersetzung. Stand der Quellen:
 | Übrige neue Texte (12 Schlüssel × 12 Sprachen, `f.empfSuche`): Bedeutung, Verneinung, Zahlen 12/6, Platzhalter, Anrede | in Ordnung | keine | wie oben |
 | Farbe `--papier-accent` (#0f6b5c) fehlte in `docs/FARBEN.md` | niedrig | nachgetragen (gleicher Wert wie `--accent` hell, keine neue Farbe) | docs/FARBEN.md |
 | Sicherheit: neue Ausgaben alle über `esc()`, keine neue Speicherung, Suchlink weiter ohne Ort und PLZ | in Ordnung | keine | src/app.js |
-| Kommentar in `src/app.js` verweist auf `docs/entwuerfe/entweder-oder.md`; die Datei liegt nur im Branch `claude/b-entweder-oder` | niedrig, offen | keine (kommt mit dem anderen Branch) | – |
+| Kommentar in `src/app.js` verweist auf `docs/entwuerfe/entweder-oder.md`; die Datei liegt nur im Branch `claude/b-entweder-oder` | niedrig, erledigt 03.12.2026 (Datei übernommen) | keine (kommt mit dem anderen Branch) | – |
