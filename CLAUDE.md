@@ -22,6 +22,11 @@
 - Builds und Store-Uploads nur vom gemergten Stand auf `main`.
 - Fertige Arbeiten bei grünen Tests ohne Rückfrage zusammenführen und mergen. Nach dem Merge eines anderen Branchs den eigenen Branch mit `origin/main` aktualisieren.
 
+## Prüfungen (fest verankert, Wunsch des Nutzers 03.12.2026)
+- Zu Beginn jeder Sitzung zeigt `tools/sitzung-start.sh` die offenen Prüf-Befunde (Issues mit Label `pruefung-*`) und die letzten Läufe der Prüf-Abläufe auf main. **Rote Prüfungen und offene Befunde zuerst abarbeiten** (oder dem Nutzer melden, wenn eine Entscheidung nötig ist), dann den eigentlichen Auftrag.
+- Übersicht aller Prüfungen und wie man einen Befund abarbeitet: `docs/PRUEFUNGEN.md`.
+- Abläufe, die Befunde als Issue melden, legen keine PRs an (GitHub erlaubt das Abläufen hier nicht). Liegt ein Ergebnis auf einem Zweig, legt die Sitzung den PR an.
+
 ## Builds und Store
 - **Builds nur auf ausdrückliche Anweisung starten.** Nie von selbst.
 - Keine Store-Aktionen (Play Console, App Store, TestFlight) ohne Freigabe.

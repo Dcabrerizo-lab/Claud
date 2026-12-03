@@ -16,6 +16,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 concurrency:
   group: behoerden-pvog
@@ -50,4 +51,10 @@ jobs:
           git commit -m "Behörden bundesweit: Portalverbund neu abgerufen ($(date -u +%d.%m.%Y))"
           git push origin "$zweig"
           { echo "Automatischer Abruf aus dem Portalverbund (PVOG)."; echo; cat content/quellen/pvog/bericht.md; echo; echo "Vor dem Merge: Stichprobe nach docs/PRUEFLISTE.md (beh-pvog)."; } > /tmp/pr.md
-          gh pr create --base main --head "$zweig" --title "Behörden bundesweit: Portalverbund-Abruf $(date -u +%d.%m.%Y)" --body-file /tmp/pr.md
+          # GitHub erlaubt Abläufen in diesem Repo keine PRs (Einstellung „Allow GitHub Actions to create … pull requests“ aus).
+          # Dann eine Prüf-Aufgabe (Issue, Label pruefung-pvog) anlegen: die nächste Claude-Sitzung sieht sie beim Start und legt den PR an.
+          if ! gh pr create --base main --head "$zweig" --title "Behörden bundesweit: Portalverbund-Abruf $(date -u +%d.%m.%Y)" --body-file /tmp/pr.md; then
+            gh label create pruefung-pvog --color B60205 --description "Prüf-Befund: Portalverbund-Abruf" 2>/dev/null || true
+            { echo "Neuer Abruf liegt auf dem Zweig \`$zweig\`. PR bitte anlegen (Abläufe dürfen hier keine PRs anlegen) und nach Stichprobe (docs/PRUEFLISTE.md, beh-pvog) mergen."; echo; cat /tmp/pr.md; } > /tmp/issue.md
+            gh issue create --title "PVOG-Abruf $(date -u +%d.%m.%Y): PR anlegen" --label pruefung-pvog --body-file /tmp/issue.md
+          fi
