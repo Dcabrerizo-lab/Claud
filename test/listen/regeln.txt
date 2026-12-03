@@ -69,3 +69,4 @@ node test/test-behoerden-pvog.js
 node test/test-ausfuellhilfe.js
 node test/test-pwa.js
 node test/test-pdf-ausfuellen.js
+node test/test-kontoauszug.js

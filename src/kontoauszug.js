@@ -1,0 +1,554 @@
+// Werte vom Kontoauszug übernehmen (vorgemerkt von David am 20.11.2026; Doku: docs/KONTOAUSZUG.md).
+// Die Person scannt einen Kontoauszug (App: Texterkennung des Geräts, ML Kit / Vision), wählt ein Foto oder PDF (Browser: Tesseract bzw.
+// pdf.js, wie beim Brief-Scan in src/app.js) oder fügt den Text ein. SoLo sucht Eingänge (Lohn/Gehalt, Rente, Kindergeld, Unterhalt,
+// Unterhaltsvorschuss, Wohngeld, Kinderzuschlag, Arbeitslosengeld, Grundsicherungsgeld …) und typische Ausgaben (Miete, Heizung, Strom)
+// und zeigt sie auf der Seite „Das haben wir gefunden“. Übernommen wird nur, was die Person dort ankreuzt.
+// Regeln (Auftrag 20.11.2026):
+//  - alles auf dem Gerät; Foto und Text werden nach der Erkennung verworfen (Eingabefeld geleert, nichts gespeichert). Gespeichert wird nur,
+//    was die Person übernimmt, und zwar als normale Angabe im Check (state der App).
+//  - Beträge vom Konto sind Zahlbeträge (netto). Sie gehen nur in die Felder „Was im Monat auf dem Konto ankommt“ / „Betrag im Monat“,
+//    nie in ein Brutto-Feld.
+//  - Mehrere Monate: Durchschnitt, immer mit Hinweis und den einzelnen Monatsbeträgen.
+//  - IBAN, Kontonummern, BIC und lange Ziffernfolgen (Mandats-, Kunden-, Kartennummern) werden nie angezeigt (maskieren()).
+//  - Unsichere Zuordnung → Art „unklar“ (kein Haken möglich, bis die Person eine Art wählt). Nichts wird geraten.
+// Schalter: scripts/build.js UMFAENGE[..].kontoauszug (Start-Version: aus, Modul dann nicht im Paket) → src/app.js KONTOAUSZUG.
+// Sprache: Deutsch und Einfache Sprache (Texte unten in UI). Andere App-Sprachen: deutscher Text (lang="de") mit Hinweis pu.nurDe.
+// Keine eigenen Zahlen oder Rechtsaussagen: nur Zuordnung von Beträgen zu vorhandenen Feldern des Checks.
+var Kontoauszug = (function () {
+  'use strict';
+
+  // ---------- Texte (Deutsch, Einfache Sprache) ----------
+  var UI = {
+    knopf: ['Werte vom Kontoauszug übernehmen', 'Werte vom Konto-Auszug nehmen'],
+    h: ['Werte vom Kontoauszug übernehmen', 'Werte vom Konto-Auszug nehmen'],
+    intro: ['SoLo liest den Kontoauszug auf deinem Gerät und schlägt Beträge vor. Es wird nichts gesendet und nichts gespeichert. Foto und Text werden nach dem Lesen gelöscht. Du entscheidest, was übernommen wird.',
+      'SoLo liest den Konto-Auszug auf deinem Handy. SoLo schickt nichts weg. SoLo speichert nichts. Danach ist das Foto weg. Du entscheidest, was SoLo übernimmt.'],
+    tipp: ['Am besten den Kontoauszug der letzten 1 bis 3 Monate nehmen. IBAN und Kontonummern zeigt SoLo nicht an.',
+      'Nimm am besten die letzten 1 bis 3 Monate. SoLo zeigt keine Konto-Nummern.'],
+    foto: ['Foto aufnehmen', 'Foto machen'],
+    bild: ['Foto wählen', 'Foto wählen'],
+    pdf: ['PDF wählen', 'PDF wählen'],
+    text: ['Text einfügen', 'Text einfügen'],
+    textLab: ['Text vom Kontoauszug (zum Beispiel aus dem Online-Banking kopiert)', 'Text vom Konto-Auszug'],
+    suchen: ['Beträge suchen', 'Beträge suchen'],
+    lese: ['SoLo liest den Kontoauszug …', 'SoLo liest …'],
+    seite: ['Seite {n} von {m} …', 'Seite {n} von {m} …'],
+    fehler: ['Das hat nicht geklappt. Füge den Text des Kontoauszugs ein.', 'Das hat nicht geklappt. Füge den Text ein.'],
+    leer: ['Bitte zuerst Text einfügen.', 'Bitte zuerst Text einfügen.'],
+    nichts: ['SoLo hat keine passenden Beträge gefunden. Bitte trage die Werte selbst ein.', 'SoLo hat nichts gefunden. Bitte trag die Werte selbst ein.'],
+    gefunden: ['Das haben wir gefunden', 'Das haben wir gefunden'],
+    gefundenT: ['Bitte prüfe jede Zeile. Setze einen Haken bei dem, was stimmt. Betrag und Art kannst du ändern. Ohne Haken wird nichts übernommen.',
+      'Prüf jede Zeile. Mach einen Haken, wenn es stimmt. Du kannst Betrag und Art ändern. Ohne Haken übernimmt SoLo nichts.'],
+    weitere: ['Weitere Eingänge, die SoLo nicht zuordnen kann ({n})', 'Weitere Eingänge ({n})'],
+    betrag: ['Betrag im Monat', 'Betrag im Monat'],
+    art: ['Art', 'Was ist das?'],
+    person: ['Für wen?', 'Für wen?'],
+    p1: ['Person 1', 'Person 1'],
+    p2: ['Person 2', 'Person 2'],
+    an: ['Übernehmen', 'Übernehmen'],
+    aus: ['Gefunden in: {text}', 'Gefunden: {text}'],
+    bisher: ['Jetzt im Check eingetragen: {v}', 'Jetzt steht da: {v}'],
+    ok: ['Ausgewählte übernehmen', 'Übernehmen'],
+    abbrechen: ['Abbrechen', 'Abbrechen'],
+    neu: ['Anderen Kontoauszug lesen', 'Anderen Auszug lesen'],
+    keinHaken: ['Bitte setze mindestens einen Haken.', 'Mach mindestens einen Haken.'],
+    fertig: ['{n} Werte übernommen. Bitte prüfe sie im Check.', 'SoLo hat {n} Werte übernommen. Prüf sie bitte.'],
+    fertig1: ['1 Wert übernommen. Bitte prüfe ihn im Check.', 'SoLo hat 1 Wert übernommen. Prüf ihn bitte.'],
+    // Hinweise je Zeile
+    durchschnitt: ['Durchschnitt aus {n} Monaten ({liste}). Bitte prüfen.', 'Das ist der Mittel-Wert aus {n} Monaten ({liste}). Bitte prüfen.'],
+    schwankt: ['Die Beträge sind unterschiedlich hoch. Einmalige Zahlungen (zum Beispiel Weihnachtsgeld) bitte nicht mitzählen.', 'Die Beträge sind verschieden. Zähl einmalige Zahlungen nicht mit, zum Beispiel Weihnachts-Geld.'],
+    nichtJeden: ['Nicht in jedem Monat gezahlt. Vielleicht ein Betrag für mehrere Monate oder eine einmalige Zahlung. Bitte prüfen.', 'Nicht in jedem Monat. Vielleicht für mehrere Monate oder nur einmal. Bitte prüfen.'],
+    ohneDatum: ['Kein Datum erkannt. SoLo hat die Beträge zusammengezählt. Bitte prüfen, ob das der Betrag für einen Monat ist.', 'SoLo hat kein Datum gefunden. Ist das der Betrag für einen Monat? Bitte prüfen.'],
+    richtung: ['Ob Eingang oder Ausgabe, war nicht sicher zu erkennen.', 'SoLo weiß nicht sicher: Geld bekommen oder bezahlt?'],
+    netto: ['Betrag, der auf dem Konto ankommt (netto). Kommt ins Feld „Was im Monat auf dem Konto ankommt“.', 'Das Geld, das auf dem Konto ankommt.'],
+    nettoBetrag: ['Betrag, der auf dem Konto ankommt. Kommt ins Feld „Betrag im Monat“.', 'Das Geld, das auf dem Konto ankommt.'],
+    haken: ['Wird angekreuzt bei „Das bekomme ich schon“. Den Betrag braucht der Check nicht.', 'SoLo macht einen Haken bei „Das bekomme ich schon“.'],
+    uvg: ['Unterhaltsvorschuss gibt es, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt. SoLo kreuzt darum an: „Der andere Elternteil zahlt keinen oder zu wenig Unterhalt oder ist gestorben“. Den Betrag trägt SoLo nicht als Unterhalt ein.',
+      'Unterhalts-Vorschuss gibt es, wenn der andere Eltern-Teil zu wenig zahlt. SoLo macht dort einen Haken. Den Betrag trägt SoLo nicht als Unterhalt ein.'],
+    heizung: ['Die Miete im Check zählt mit Heizung. Übernimmst du auch die Miete, zählt SoLo beides zusammen.', 'Heizung gehört im Check zur Miete. Nimmst du auch die Miete, zählt SoLo beides zusammen.'],
+    strom: ['Strom fragt der Leistungs-Check nicht ab. Darum kann SoLo ihn nicht übernehmen.', 'Nach Strom fragt der Check nicht. SoLo nimmt ihn nicht.'],
+    unklar: ['SoLo ist nicht sicher, was das ist. Wähle die Art, wenn du es weißt.', 'SoLo weiß nicht, was das ist. Wähl die Art, wenn du es weißt.'],
+    vUnterhalt: ['Wahrscheinlich Unterhalt. Für die Kinder oder für dich selbst?', 'Wahrscheinlich Unterhalt. Für die Kinder oder für dich?'],
+    vFamilienkasse: ['Von der Familienkasse: Kindergeld oder Kinderzuschlag?', 'Von der Familien-Kasse: Kinder-Geld oder Kinder-Zuschlag?'],
+    vAgentur: ['Von der Agentur für Arbeit: Arbeitslosengeld, Kindergeld oder Grundsicherungsgeld?', 'Von der Agentur für Arbeit. Was ist es genau?'],
+    vLohnRente: ['Lohn oder Rente? Das war nicht sicher zu erkennen.', 'Lohn oder Rente? SoLo weiß es nicht sicher.'],
+    vGrundsicherung: ['Grundsicherung vom Jobcenter oder vom Sozialamt?', 'Grundsicherung vom Jobcenter oder vom Sozialamt?'],
+    vAusbildung: ['Ausbildungsvergütung: Lohn einer erwachsenen Person oder Einkommen eines Kindes?', 'Geld aus der Ausbildung: von dir oder von einem Kind?'],
+    vStromGas: ['Strom und Gas zusammen? Dann den Anteil für die Heizung selbst eintragen.', 'Strom und Gas zusammen? Dann trag die Heizung selbst ein.'],
+    vMiete: ['Wohnkosten? Zum Beispiel Garage, Kaution oder Erstattung zählen nicht als Miete.', 'Garage oder Kaution sind keine Miete.'],
+    // nicht übernommen
+    nVoll: ['{art}: Für {wer} sind schon zwei andere Einkommen eingetragen. Bitte selbst prüfen.', '{art}: Für {wer} stehen schon zwei Einkommen da. Bitte selbst prüfen.'],
+    nKinder: ['{art}: Im Check sind keine Kinder angegeben. Bitte zuerst die Kinder eintragen.', '{art}: Im Check stehen keine Kinder. Trag zuerst die Kinder ein.'],
+    nBetrag: ['{art}: Kein gültiger Betrag.', '{art}: Der Betrag stimmt nicht.']
+  };
+  var ARTEN = {
+    // Einkommen (Feld „Was im Monat auf dem Konto ankommt“ bzw. „Betrag im Monat“; Art wie in src/app.js ekArtListe)
+    lohn: ['Lohn oder Gehalt', 'Lohn oder Gehalt'],
+    rente: ['Rente oder Pension', 'Rente oder Pension'],
+    alg: ['Arbeitslosengeld I', 'Arbeitslosen-Geld 1'],
+    kg: ['Krankengeld', 'Kranken-Geld'],
+    eg: ['Elterngeld', 'Eltern-Geld'],
+    unt: ['Unterhalt für dich selbst', 'Unterhalt für dich'],
+    unterhaltKind: ['Unterhalt für die Kinder', 'Unterhalt für die Kinder'],
+    waisen: ['Waisenrente der Kinder', 'Waisen-Rente der Kinder'],
+    uvg: ['Unterhaltsvorschuss', 'Unterhalts-Vorschuss'],
+    // Leistungen, die nur angekreuzt werden („Das bekomme ich schon“)
+    kindergeld: ['Kindergeld', 'Kinder-Geld'],
+    kiz: ['Kinderzuschlag', 'Kinder-Zuschlag'],
+    wohngeld: ['Wohngeld', 'Wohn-Geld'],
+    ggeld: ['Grundsicherungsgeld (Jobcenter)', 'Grundsicherungs-Geld vom Jobcenter'],
+    sozialamt: ['Grundsicherung oder Sozialhilfe (Sozialamt)', 'Grundsicherung oder Sozial-Hilfe vom Sozialamt'],
+    // Ausgaben
+    miete: ['Miete', 'Miete'],
+    heizung: ['Heizung (Gas, Fernwärme, Öl)', 'Heizung (Gas, Fern-Wärme, Öl)'],
+    strom: ['Strom', 'Strom'],
+    uz: ['Unterhalt, den du zahlst', 'Unterhalt, den du zahlst'],
+    unklar: ['Unklar – bitte wählen', 'Unklar – bitte wählen']
+  };
+  var EINKOMMEN = ['lohn', 'rente', 'alg', 'kg', 'eg', 'unt'];
+  var EK_ZWEIT = ['lohn', 'selbst', 'rente', 'alg', 'kg', 'eg', 'wfbm', 'unt']; // wie src/app.js EK_ZWEIT
+  var BEZUG_VON = { kindergeld: 'kindergeld', kiz: 'kiz', wohngeld: 'wohngeld', ggeld: 'grundsicherungsgeld', sozialamt: 'sozialamt' };
+  var EINGANG = ['lohn', 'rente', 'alg', 'kg', 'eg', 'unt', 'unterhaltKind', 'waisen', 'uvg', 'kindergeld', 'kiz', 'wohngeld', 'ggeld', 'sozialamt'];
+  var AUSGANG = ['miete', 'heizung', 'strom', 'uz'];
+  var REIHE = EINGANG.concat(AUSGANG, ['unklar']);
+  // Arten, die man im Auswahlfeld wählen kann (Strom nicht: kein Feld im Check)
+  var WAHL = REIHE.filter(function (a) { return a !== 'strom'; });
+
+  // ---------- Erkennung (reine Funktionen, getestet in test/test-kontoauszug.js) ----------
+  function klein(s) { return String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss'); }
+  function rund(x) { return Math.round(x * 100) / 100; }
+  function euro(x) { var s = rund(x).toFixed(2).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + s[1] + ' €'; }
+
+  // IBAN, BIC, Konto-, Karten-, Mandats- und Kundennummern unkenntlich machen. Datum und Beträge bleiben stehen.
+  var IBAN = /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?(?![A-Za-z0-9])/g;
+  var BIC = /\b[A-Z]{4}(?:DE|AT|CH|LU|NL|FR|BE|IT|ES)[A-Z0-9]{2}(?:[A-Z0-9]{3})?\b/g;
+  var MASKE = '•••';
+  function maskieren(text) {
+    return String(text || '')
+      .replace(IBAN, function (m) { return /\d{2}.*\d{4}/.test(m.replace(/\s/g, '')) ? MASKE : m; })
+      .replace(BIC, MASKE)
+      .replace(/\S+/g, function (w) {
+        if (/^[+\-−–]?\d{1,3}(?:\.\d{3})*,\d{2}[-€]?$/.test(w) || /^\d+,\d{2}$/.test(w)) return w; // Betrag
+        if (/^\d{1,2}\/(\d{2}|\d{4})$/.test(w)) return w; // Monat wie 12/2025
+        if (/^\d{1,2}\.\d{1,2}\.(\d{2}|\d{4})?[,;]?$/.test(w) || /^\d{4}-\d{2}-\d{2}$/.test(w)) return w; // Datum
+        return (w.match(/\d/g) || []).length >= 5 ? MASKE : w;
+      })
+      .replace(/(\d[\d ]{6,}\d)/g, MASKE); // Ziffern in Blöcken mit Leerzeichen (z. B. Kontonummer „1234 5678 90“)
+  }
+
+  // Betrag in einer Zeile: deutsches Format mit Komma und zwei Nachkommastellen; Vorzeichen davor, Minus dahinter oder S/H (Soll/Haben)
+  var BETRAG = /(^|[\s;"'(:])([+\-−–]\s?)?(\d{1,3}(?:[.']\d{3})+|\d+),(\d{2})(?!\d)(\s?(?:€|EUR)(?![A-Za-z]))?(\s?-(?!\d)|\s(?:S|H)\b)?/;
+  function betragIn(zeile) {
+    var m = BETRAG.exec(zeile);
+    if (!m) return null;
+    var wert = Number(m[3].replace(/[.']/g, '') + '.' + m[4]);
+    if (!(wert > 0)) return null;
+    var vor = (m[2] || '').trim(), nach = (m[6] || '').trim(), r = '';
+    if (vor === '+' || nach === 'H') r = 'ein';
+    else if (vor || nach === '-' || nach === 'S') r = 'aus';
+    return { wert: wert, richtung: r, start: m.index + m[1].length, ende: m.index + m[0].length };
+  }
+  function datumIn(zeile) {
+    var m = /(?:^|[^\d.])(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2}(?!\d))?/.exec(zeile), iso = /\b(20\d{2})-(\d{2})-(\d{2})\b/.exec(zeile);
+    var t, mo, j;
+    if (m) { t = Number(m[1]); mo = Number(m[2]); j = m[3] ? Number(m[3].length === 2 ? '20' + m[3] : m[3]) : 0; }
+    else if (iso) { j = Number(iso[1]); mo = Number(iso[2]); t = Number(iso[3]); }
+    else return null;
+    if (!(t >= 1 && t <= 31 && mo >= 1 && mo <= 12)) return null;
+    return { t: t, m: mo, j: j };
+  }
+  // Zeilen, die keine Buchung sind (Kontostand, Saldo, Summen, Rahmen); sie beenden auch die laufende Buchung
+  var KEINE = /kontostand|saldo|uebertrag|zwischensumme|summe (der )?(soll|haben|umsaetze|gutschriften|lastschriften)|kreditrahmen|verfuegungsrahmen|dispositionskredit|dispo-?rahmen|zinssatz|^summe\b|^gesamt\b|umsaetze gesamt|guthaben am|stand am/;
+  var EIN_HINWEIS = /gutschrift|gutschr\b|zahlungseingang|\beingang\b|\bhaben\b/;
+  var AUS_HINWEIS = /lastschrift|dauerauftrag|abbuchung|kartenzahlung|online-ueberweisung|ueberweisung an|ueberweisungsauftrag|belastung|\bausgang\b|\bsoll\b|kartenumsatz|bargeldauszahlung/;
+
+  // Eine Buchung zuordnen: Art und ggf. ein Hinweis, was es sein könnte (bei „unklar“). Reihenfolge wichtig (genaue Begriffe zuerst).
+  function zuordnen(text, richtung) {
+    var k = klein(text);
+    var aus = richtung === 'aus', ein = richtung === 'ein';
+    // Ausgaben (nur bei Ausgang oder unbekannter Richtung)
+    if (!ein) {
+      if (/\bunterhalt/.test(k) && !/unterhaltsvorschuss/.test(k) && aus) return { art: 'uz' };
+      var strom = /\bstrom|stromabschlag|stromlieferung|oekostrom|\bstromkosten/.test(k);
+      var heiz = /\bgas\b|gasabschlag|erdgas|fernwaerme|\bwaerme|heizoel|heizung|heizkosten|pellets|nahwaerme/.test(k);
+      if (strom && heiz) return { art: 'unklar', v: 'vStromGas', ausgabe: true };
+      if (/mietkaution|\bkaution|garage|stellplatz|mietwagen|autovermietung|carsharing|leihwagen/.test(k)) return { art: 'unklar', v: 'vMiete', ausgabe: true };
+      if (/\bmiete\b|\bmiete[ \-/]|mietzahlung|kaltmiete|warmmiete|grundmiete|nutzungsentgelt|nebenkostenvorauszahlung|nk-vorauszahlung|betriebskostenvorauszahlung|wohnungsgenossenschaft|wohnungsbau|hausverwaltung|wohnbau/.test(k)) return { art: 'miete' };
+      if (heiz) return { art: 'heizung' };
+      if (strom) return { art: 'strom' };
+      if (aus) return null; // andere Ausgaben interessieren nicht
+    }
+    // Eingänge
+    if (/unterhaltsvorschuss|\buvg\b/.test(k)) return { art: 'uvg' };
+    if (/kinderzuschlag|\bkiz\b/.test(k)) return { art: 'kiz' };
+    if (/wohngeld/.test(k)) return { art: 'wohngeld' };
+    if (/grundsicherungsgeld|buergergeld|jobcenter|arbeitslosengeld ?(ii|2)\b|\balg ?(ii|2)\b|\bsgb ?ii\b/.test(k)) return { art: 'ggeld' };
+    if (/sozialhilfe|hilfe zum lebensunterhalt|\bsgb ?xii\b|grundsicherung im alter|grundsicherung bei erwerbsminderung|grundsicherung.*sozialamt|sozialamt.*grundsicherung/.test(k)) return { art: 'sozialamt' };
+    if (/grundsicherung/.test(k)) return { art: 'unklar', v: 'vGrundsicherung' };
+    if (/kindergeld/.test(k)) return { art: 'kindergeld' };
+    if (/familienkasse/.test(k)) return { art: 'unklar', v: 'vFamilienkasse' };
+    if (/elterngeld/.test(k)) return { art: 'eg' };
+    if (/krankengeld/.test(k)) return { art: 'kg' };
+    if (/arbeitslosengeld|\balg ?(i|1)\b|\balg\b/.test(k)) return { art: 'alg' };
+    if (/agentur fuer arbeit|bundesagentur/.test(k)) return { art: 'unklar', v: 'vAgentur' };
+    if (/waisenrente/.test(k)) return { art: 'waisen' };
+    if (/kindesunterhalt|kinderunterhalt|unterhalt (fuer )?(das |die )?kind/.test(k)) return { art: 'unterhaltKind' };
+    if (/trennungsunterhalt|ehegattenunterhalt|nachehelich|betreuungsunterhalt/.test(k)) return { art: 'unt' };
+    if (/\bunterhalt/.test(k)) return { art: 'unklar', v: 'vUnterhalt' };
+    if (/ausbildungsverguetung|azubi/.test(k)) return { art: 'unklar', v: 'vAusbildung' };
+    // Buchungsart „Lohn, Gehalt, Rente“ / „Gehalt/Rente“ (Sparkasse, ING, Volksbank) sagt allein nicht, was es ist
+    var rest = k.replace(/lohn\s*[,/]?\s*gehalt\s*[,/]?\s*rente|gehalt\s*[,/]\s*rente|lohn\s*[,/]\s*rente/g, ' ');
+    var gemischt = rest !== k;
+    var rente = /\brente\b|\brenten|rentenversicherung|rentenservice|renten service|\bdrv\b|knappschaft|altersrente|witwenrente|witwerrente|erwerbsminderungsrente|pension|versorgungsbezuege|versorgungsbezug|ruhegehalt|betriebsrente/.test(rest);
+    var lohn = /\blohn|\bgehalt|entgelt|\bbezuege|besoldung|verdienst|minijob|\bsala\b|\bloehne|lohnzahlung|gehaltszahlung|arbeitslohn/.test(rest) && !/lohnsteuer|steuererstattung|finanzamt/.test(rest);
+    if (rente && !lohn) return { art: 'rente' };
+    if (lohn && !rente) return { art: 'lohn' };
+    if (gemischt || (lohn && rente)) return { art: 'unklar', v: 'vLohnRente' };
+    return null;
+  }
+
+  // Wörter, die nichts über die zahlende Stelle sagen (für die Gruppierung gleicher Zahlungen)
+  var FUELL = /^(lohn|gehalt|rente|loehne|gehaelter|gutschr|gutschrift|ueberweisung|ueberw|sepa|dauerauftrag|lastschrift|basislastschrift|basis|eingang|ausgang|gebucht|online|kartenzahlung|zahlung|abschlag|monat|monatlich|januar|februar|maerz|april|mai|juni|juli|august|september|oktober|november|dezember|jan|feb|mrz|apr|jun|jul|aug|sep|sept|okt|nov|dez|fuer|und|der|die|das|von|an|vom|zum|im|in|ref|end|to|end-to-end|mandat|mref|cred|kref|eref|svwz|abwa|iban|bic|kd|nr|kunden|kundennr|vertrag|wert|valuta|buchung|haben|soll|eur|euro|ihre|ihr|lohn\/gehalt|gehalt\/rente|miete|zahlungseingang|ueberweisungsgutschrift)$/;
+  function zahler(text) {
+    var w = klein(maskieren(text)).replace(/[^a-z\- ]/g, ' ').split(/\s+/).filter(function (x) { return x.length >= 2 && !FUELL.test(x) && x !== '-'; });
+    return w.slice(0, 2).join(' ');
+  }
+
+  // Text → Buchungen. Eine Buchung beginnt mit einer Zeile, die einen Betrag hat; die folgenden Zeilen ohne Betrag (höchstens 4) gehören dazu.
+  function buchungen(text) {
+    var liste = [], akt = null, rest = 0, datumVorher = null;
+    String(text || '').split(/\r?\n/).forEach(function (z) {
+      var roh = z.replace(/[\s ]+/g, ' ').replace(/"/g, ' ').trim();
+      if (!roh) return;
+      var k = klein(roh);
+      if (KEINE.test(k)) { akt = null; rest = 0; return; }
+      var b = betragIn(roh);
+      if (b) {
+        var ohne = (roh.slice(0, b.start) + ' ' + roh.slice(b.ende)).replace(/\s+/g, ' ').trim();
+        akt = { datum: datumIn(roh) || datumVorher, betrag: b.wert, richtung: b.richtung, teile: [ohne] };
+        datumVorher = null; liste.push(akt); rest = 4;
+        return;
+      }
+      var d = datumIn(roh), nurDatum = d && roh.replace(/[\d./\-]/g, '').trim().length < 3;
+      if (nurDatum && (!akt || akt.datum)) { datumVorher = d; akt = null; rest = 0; return; }
+      if (akt && rest > 0) { if (!akt.datum && d) akt.datum = d; akt.teile.push(roh); rest--; }
+    });
+    liste.forEach(function (b) {
+      b.text = b.teile.join(' ');
+      var k = klein(b.text);
+      if (!b.richtung) b.richtung = EIN_HINWEIS.test(k) && !AUS_HINWEIS.test(k) ? 'ein' : AUS_HINWEIS.test(k) && !EIN_HINWEIS.test(k) ? 'aus' : '';
+      delete b.teile;
+    });
+    return liste;
+  }
+
+  // Hauptfunktion: Text → Vorschläge (je Art und zahlender Stelle eine Zeile, Betrag im Monat). Der Text wird nicht aufbewahrt.
+  function lesen(text) {
+    var bs = buchungen(text), gruppen = {}, reihe = [], alleMonate = {}, mitJahr = bs.some(function (b) { return b.datum && b.datum.j; });
+    var ohneJahr = bs.some(function (b) { return b.datum && !b.datum.j; });
+    var monat = function (d) { return d ? (mitJahr && !ohneJahr ? d.j + '-' : '') + (d.m < 10 ? '0' : '') + d.m : ''; };
+    bs.forEach(function (b) { if (b.datum) alleMonate[monat(b.datum)] = true; });
+    bs.forEach(function (b) {
+      var z = zuordnen(b.text, b.richtung);
+      if (!z && b.richtung === 'ein') z = { art: 'unklar' }; // anderer Eingang: zeigen, aber nicht zuordnen
+      if (!z) return;
+      var richtungGeraten = !b.richtung;
+      // Richtung prüfen: Leistungen als Ausgang (z. B. Rückzahlung) zählen nicht; Ausgaben als Eingang (z. B. Erstattung) sind unklar
+      if (b.richtung === 'aus' && EINGANG.indexOf(z.art) >= 0) return;
+      if (b.richtung === 'aus' && z.art === 'unklar' && !z.ausgabe) return;
+      if (b.richtung === 'ein' && AUSGANG.indexOf(z.art) >= 0) z = { art: 'unklar', v: z.art === 'miete' ? 'vMiete' : '' };
+      var key = z.art + '|' + (z.v || '') + '|' + zahler(b.text);
+      var g = gruppen[key];
+      if (!g) { g = gruppen[key] = { art: z.art, vermutung: z.v || '', text: maskieren(b.text).slice(0, 90), monate: {}, ohneDatum: 0, anzahl: 0, summe: 0, richtungGeraten: false }; reihe.push(g); }
+      g.anzahl++; g.summe = rund(g.summe + b.betrag);
+      if (richtungGeraten) g.richtungGeraten = true;
+      if (b.datum) { var m = monat(b.datum); g.monate[m] = rund((g.monate[m] || 0) + b.betrag); } else g.ohneDatum++;
+    });
+    var nMonate = Object.keys(alleMonate).length;
+    var vorschlaege = reihe.map(function (g) {
+      var ms = Object.keys(g.monate).sort(), werte = ms.map(function (m) { return g.monate[m]; });
+      var v = { art: g.art, vorschlag: g.art, vermutung: g.vermutung, text: g.text, hinweise: [], monate: ms.length, werte: werte };
+      if (g.ohneDatum) { v.betrag = g.summe; if (g.anzahl > 1) v.hinweise.push('ohneDatum'); }
+      else {
+        v.betrag = rund(g.summe / ms.length);
+        if (ms.length > 1) v.hinweise.push('durchschnitt');
+        var mi = Math.min.apply(null, werte), ma = Math.max.apply(null, werte);
+        if (ms.length > 1 && ma > mi * 1.15) v.hinweise.push('schwankt');
+        if (g.art !== 'unklar' && nMonate > ms.length) v.hinweise.push('nichtJeden');
+      }
+      if (g.richtungGeraten && g.art !== 'unklar') v.hinweise.push('richtung');
+      v.unsicher = g.art === 'unklar' || v.hinweise.length > 0;
+      return v;
+    });
+    vorschlaege.sort(function (a, b) { return REIHE.indexOf(a.art) - REIHE.indexOf(b.art) || b.betrag - a.betrag; });
+    return { vorschlaege: vorschlaege, buchungen: bs.length, monate: nMonate };
+  }
+
+  // Übernahme (rein): ausgewählte Zeilen [{ art, betrag, person }] + aktueller Zustand → Änderungen am Zustand und nicht Übernommenes.
+  // Beträge vom Konto sind netto: nur Netto-/Betragsfelder. Hauptfeld frei oder gleiche Art → Hauptfeld; sonst zweites Einkommen der Person.
+  function aenderungen(zeilen, s) {
+    s = s || {};
+    var w = {}, bezug = {}, nicht = [], n = 0;
+    var get = function (k) { return Object.prototype.hasOwnProperty.call(w, k) ? w[k] : s[k]; };
+    var kids = Number(s.kids) || 0, zwei = Number(s.adults) === 2;
+    var ok = zeilen.filter(function (z) {
+      if (!z || !z.art || z.art === 'unklar' || z.art === 'strom') return false;
+      if (!(Number(z.betrag) > 0) && !BEZUG_VON[z.art] && z.art !== 'uvg') { nicht.push({ art: z.art, grund: 'nBetrag' }); return false; }
+      return true;
+    });
+    // gleiche Art (und Person) zusammenzählen, größere Einkommen zuerst (Hauptfeld = größeres Einkommen, wie ek.art.hint)
+    var sum = {}, folge = [];
+    ok.forEach(function (z) {
+      var p = zwei && Number(z.person) === 2 ? 2 : 1, key = z.art + '|' + (EINKOMMEN.indexOf(z.art) >= 0 ? p : 1);
+      if (!sum[key]) { sum[key] = { art: z.art, p: p, betrag: 0 }; folge.push(sum[key]); }
+      sum[key].betrag = rund(sum[key].betrag + (Number(z.betrag) || 0));
+    });
+    folge.sort(function (a, b) { return (EINKOMMEN.indexOf(a.art) >= 0 ? 0 : 1) - (EINKOMMEN.indexOf(b.art) >= 0 ? 0 : 1) || b.betrag - a.betrag; });
+    var heiz = folge.filter(function (x) { return x.art === 'heizung'; })[0], miete = folge.filter(function (x) { return x.art === 'miete'; })[0];
+    folge.forEach(function (x) {
+      var a = x.art, b = x.betrag;
+      if (EINKOMMEN.indexOf(a) >= 0) {
+        var i = x.p, A = get('ek' + i + 'Art'), B = get('ek' + i + 'bArt');
+        if (!A || A === 'ohne' || A === a) { w['ek' + i + 'Art'] = a; w['ek' + i + 'Netto'] = b; n++; }
+        else if (A !== 'asylblg' && EK_ZWEIT.indexOf(a) >= 0 && (!B || B === a)) { w['ek' + i + 'bArt'] = a; w['ek' + i + 'bBetrag'] = b; n++; }
+        else nicht.push({ art: a, grund: 'nVoll', p: i });
+      } else if (a === 'unterhaltKind' || a === 'waisen' || a === 'uvg') {
+        if (!kids) { nicht.push({ art: a, grund: 'nKinder' }); return; }
+        if (a === 'uvg') w.unterhaltFehlt = true; else w[a === 'waisen' ? 'waisen' : 'unterhalt'] = b;
+        n++;
+      } else if (BEZUG_VON[a]) { bezug[BEZUG_VON[a]] = true; n++; }
+      else if (a === 'uz') { w.uzBetrag = b; n++; }
+      else if (a === 'miete') { w.miete = rund(b + (heiz ? heiz.betrag : 0)); n++; }
+      else if (a === 'heizung') { w.heizkosten = b; if (!miete) { /* Miete bleibt; Hinweis auf der Seite */ } n++; }
+    });
+    return { setze: w, bezug: bezug, nicht: nicht, anzahl: n };
+  }
+
+  // ---------- Oberfläche ----------
+  var ctx = null, sek = null, ergebnis = null, busy = false, meldung = '', status = '';
+  function einfach() { return !!(ctx && ctx.einfach && ctx.einfach()); }
+  function ui(k, p) { var x = UI[k], s = x ? x[einfach() ? 1 : 0] : k; if (p) Object.keys(p).forEach(function (n) { s = s.split('{' + n + '}').join(String(p[n])); }); return s; }
+  function artName(a) { var x = ARTEN[a]; return x ? x[einfach() ? 1 : 0] : a; }
+  function t(k, p) { return ctx && ctx.t ? ctx.t(k, p) : k; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+  function zahl(v) { var s = String(v == null ? '' : v).trim().replace(/\s|€/g, ''); if (!s) return NaN; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); var x = Number(s); return isFinite(x) && x >= 0 ? x : NaN; }
+  function zahlText(x) { return rund(x).toFixed(2).replace('.', ','); }
+
+  function blatt() {
+    if (sek && sek.isConnected) return sek;
+    sek = document.getElementById('ka');
+    if (!sek) {
+      sek = el('section', 'ka'); sek.id = 'ka'; sek.hidden = true; sek.setAttribute('aria-labelledby', 'h-ka');
+      var m = document.getElementById('mappe'), app = document.getElementById('inhalt') || document.getElementById('app') || document.body;
+      if (m && m.parentNode) m.parentNode.insertBefore(sek, m.nextSibling); else app.appendChild(sek);
+    }
+    return sek;
+  }
+  function render(fokus) {
+    var s = blatt(); s.textContent = '';
+    var kopf = typeof Navigation !== 'undefined' && Navigation.kopf ? Navigation.kopf(document, t, { id: 'kaClose' }) : knopf('linkbtn', '← ' + t('nav.zurueck'), schliessen);
+    kopf.classList.add('no-print'); s.appendChild(kopf);
+    var zu = kopf.querySelector ? kopf.querySelector('button') : null; if (zu) zu.addEventListener('click', function (e) { e.preventDefault(); schliessen(); });
+    if (ctx && ctx.lang && ctx.lang() !== 'de') s.appendChild(el('p', 'small ka-nurde', t('pu.nurDe')));
+    var box = el('div', 'ka-inhalt'); box.setAttribute('lang', 'de'); box.setAttribute('dir', 'ltr'); s.appendChild(box);
+    if (ergebnis) ergebnisRender(box); else eingabeRender(box);
+    if (fokus) { var h = s.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } } }
+  }
+  function eingabeRender(box) {
+    var h = el('h2', '', ui('h')); h.id = 'h-ka'; box.appendChild(h);
+    box.appendChild(el('p', '', ui('intro')));
+    box.appendChild(el('p', 'hint', ui('tipp')));
+    var btns = el('div', 'btns ka-wege');
+    var nativ = !!(ctx && ctx.nativ);
+    if (nativ) btns.appendChild(knopf('btn primary', ui('foto'), function () { lies('foto'); }));
+    else {
+      var fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.id = 'kaBild'; fi.hidden = true;
+      fi.addEventListener('change', function () { var f = fi.files && fi.files[0]; fi.value = ''; if (f) lies('bild', f); });
+      box.appendChild(fi);
+      btns.appendChild(knopf('btn primary', ui('bild'), function () { fi.click(); }));
+    }
+    var pi = el('input'); pi.type = 'file'; pi.accept = 'application/pdf,.pdf'; pi.id = 'kaPdf'; pi.hidden = true;
+    pi.addEventListener('change', function () { var f = pi.files && pi.files[0]; pi.value = ''; if (f) lies('pdf', f); });
+    box.appendChild(pi);
+    btns.appendChild(knopf('btn ghost', ui('pdf'), function () { pi.click(); }));
+    var tb = knopf('btn ghost', ui('text')); tb.id = 'kaTextBtn'; tb.setAttribute('aria-expanded', 'false'); tb.setAttribute('aria-controls', 'kaTextBox');
+    btns.appendChild(tb);
+    box.appendChild(btns);
+    var tbox = el('div', 'field ka-textbox'); tbox.id = 'kaTextBox'; tbox.hidden = true;
+    var lab = el('label', '', ui('textLab')); lab.setAttribute('for', 'kaText'); tbox.appendChild(lab);
+    var ta = el('textarea'); ta.id = 'kaText'; ta.rows = 8; ta.setAttribute('autocomplete', 'off'); ta.setAttribute('spellcheck', 'false'); tbox.appendChild(ta);
+    var sb = knopf('btn primary', ui('suchen'), function () { if (!ta.value.trim()) { setMeldung(ui('leer')); return; } var x = ta.value; ta.value = ''; fertig(x); });
+    sb.id = 'kaSuchen'; var p = el('p', 'btns'); p.appendChild(sb); tbox.appendChild(p);
+    box.appendChild(tbox);
+    tb.addEventListener('click', function () { tbox.hidden = !tbox.hidden; tb.setAttribute('aria-expanded', String(!tbox.hidden)); if (!tbox.hidden) ta.focus(); });
+    var msg = el('p', 'ka-msg', meldung); msg.id = 'kaMsg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); box.appendChild(msg);
+    box.querySelectorAll('button').forEach(function (b) { if (b !== tb && b.closest('.ka-wege')) b.disabled = busy; });
+  }
+  function setMeldung(m) { meldung = m || ''; var x = document.getElementById('kaMsg'); if (x) x.textContent = meldung; }
+  function lies(weg, datei) {
+    if (busy || !ctx) return;
+    busy = true; setMeldung(ui('lese')); render(false);
+    var p;
+    try {
+      if (weg === 'foto') p = ctx.foto();
+      else if (weg === 'pdf') p = ctx.pdf(datei, function (i, n) { setMeldung(ui('seite', { n: i, m: n })); });
+      else p = ctx.ocr(datei);
+    } catch (e) { p = Promise.reject(e); }
+    datei = null; // Datei nicht aufbewahren
+    Promise.resolve(p).then(function (text) { busy = false; fertig(text); }, function (e) {
+      busy = false; setMeldung(/cancel/i.test(String(e && (e.message || e) || '')) ? '' : ui('fehler')); render(false);
+    });
+  }
+  // Text erkannt: Vorschläge bilden, Text sofort verwerfen
+  function fertig(text) {
+    var r = lesen(text); text = null;
+    if (!r.vorschlaege.length) { ergebnis = null; setMeldung(ui('nichts')); render(false); var m = document.getElementById('kaMsg'); if (m) m.focus && m.setAttribute('tabindex', '-1'); return; }
+    meldung = '';
+    ergebnis = r.vorschlaege.map(function (v, i) { return { id: i, v: v, art: v.art, betrag: v.betrag, person: 1, an: false }; });
+    render(true);
+  }
+  function bisherWert(z, s) {
+    var a = z.art, p = Number(s.adults) === 2 && z.person === 2 ? 2 : 1, v = '';
+    if (EINKOMMEN.indexOf(a) >= 0) { if (s['ek' + p + 'Art'] === a) v = s['ek' + p + 'Netto']; else if (s['ek' + p + 'bArt'] === a) v = s['ek' + p + 'bBetrag']; }
+    else if (a === 'unterhaltKind') v = s.unterhalt; else if (a === 'waisen') v = s.waisen; else if (a === 'uz') v = s.uzBetrag;
+    else if (a === 'miete') v = s.miete; else if (a === 'heizung') v = s.heizkosten;
+    return v === '' || v == null || !(Number(v) > 0) ? '' : euro(Number(v));
+  }
+  function hinweisText(z) {
+    var a = z.art, v = z.v, h = [];
+    if (a === 'unklar') h.push(v.vermutung ? ui(v.vermutung) + ' ' + ui('unklar') : ui('unklar'));
+    v.hinweise.forEach(function (k) { h.push(k === 'durchschnitt' ? ui(k, { n: v.monate, liste: v.werte.map(euro).join(', ') }) : ui(k)); });
+    if (EINKOMMEN.indexOf(a) >= 0) h.push(ui(a === 'lohn' || a === 'rente' ? 'netto' : 'nettoBetrag'));
+    if (BEZUG_VON[a]) h.push(ui('haken'));
+    if (a === 'uvg') h.push(ui('uvg'));
+    if (a === 'heizung') h.push(ui('heizung'));
+    if (a === 'strom') h.push(ui('strom'));
+    return h;
+  }
+  function zeileEl(z, s) {
+    var li = el('li', 'ka-zeile' + (z.art === 'unklar' ? ' ka-unklar' : '')); li.setAttribute('data-ka', String(z.id)); li.setAttribute('data-art', z.art);
+    var kopfz = el('div', 'ka-kopf');
+    var cb = el('input'); cb.type = 'checkbox'; cb.id = 'kaAn' + z.id; cb.checked = z.an; cb.setAttribute('data-ka-an', String(z.id));
+    var fest = z.art === 'strom', gesperrt = z.art === 'unklar' || fest;
+    cb.disabled = gesperrt; if (gesperrt) cb.checked = z.an = false;
+    var cl = el('label', 'check ka-an'); cl.setAttribute('for', cb.id); cl.appendChild(cb); cl.appendChild(el('span', '', ui('an')));
+    var name = el('strong', 'ka-name', artName(z.art) + (z.art !== 'unklar' ? ': ' + euro(Number(z.betrag) || 0) : ''));
+    kopfz.appendChild(name); kopfz.appendChild(cl); li.appendChild(kopfz);
+    li.appendChild(el('p', 'small muted ka-text', ui('aus', { text: z.v.text })));
+    var felder = el('div', 'ka-felder');
+    if (!fest) {
+      var fa = el('div', 'field'), la = el('label', '', ui('art')); la.setAttribute('for', 'kaArt' + z.id); fa.appendChild(la);
+      var sel = el('select'); sel.id = 'kaArt' + z.id; sel.setAttribute('data-ka-art', String(z.id));
+      WAHL.forEach(function (a) { var o = el('option', '', artName(a)); o.value = a; if (a === z.art) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener('change', function () { z.art = sel.value; if (z.art !== 'unklar') z.an = true; else z.an = false; render(false); var n = document.getElementById('kaArt' + z.id); if (n) n.focus(); });
+      fa.appendChild(sel); felder.appendChild(fa);
+      if (!BEZUG_VON[z.art] && z.art !== 'uvg') {
+        var fb = el('div', 'field'), lb = el('label', '', ui('betrag')); lb.setAttribute('for', 'kaBetrag' + z.id); fb.appendChild(lb);
+        var mw = el('div', 'money'), inp = el('input'); inp.type = 'text'; inp.id = 'kaBetrag' + z.id; inp.setAttribute('inputmode', 'decimal'); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('data-ka-betrag', String(z.id));
+        inp.value = zahlText(Number(z.betrag) || 0);
+        inp.addEventListener('input', function () { var x = zahl(inp.value); z.betrag = isNaN(x) ? '' : x; inp.setAttribute('aria-invalid', isNaN(x) || !(x > 0) ? 'true' : 'false'); name.textContent = artName(z.art) + (z.art !== 'unklar' ? ': ' + (isNaN(x) ? '–' : euro(x)) : ''); });
+        mw.appendChild(inp); var eu = el('span', '', '€'); eu.setAttribute('aria-hidden', 'true'); mw.appendChild(eu); fb.appendChild(mw); felder.appendChild(fb);
+      }
+      if (Number(s.adults) === 2 && EINKOMMEN.indexOf(z.art) >= 0) {
+        var fp = el('div', 'field'), lp = el('label', '', ui('person')); lp.setAttribute('for', 'kaPers' + z.id); fp.appendChild(lp);
+        var ps = el('select'); ps.id = 'kaPers' + z.id; ps.setAttribute('data-ka-person', String(z.id));
+        [1, 2].forEach(function (p) { var o = el('option', '', ui('p' + p)); o.value = String(p); if (p === z.person) o.selected = true; ps.appendChild(o); });
+        ps.addEventListener('change', function () { z.person = Number(ps.value) === 2 ? 2 : 1; render(false); });
+        fp.appendChild(ps); felder.appendChild(fp);
+      }
+    }
+    li.appendChild(felder);
+    var hw = hinweisText(z), bis = bisherWert(z, s);
+    if (bis) hw.push(ui('bisher', { v: bis }));
+    if (hw.length) { var ul = el('ul', 'small ka-hinweise'); hw.forEach(function (x) { ul.appendChild(el('li', '', x)); }); li.appendChild(ul); }
+    cb.addEventListener('change', function () { z.an = cb.checked; });
+    return li;
+  }
+  function ergebnisRender(box) {
+    var s = ctx && ctx.state ? ctx.state() : {};
+    var h = el('h2', '', ui('gefunden')); h.id = 'h-ka'; box.appendChild(h);
+    box.appendChild(el('p', '', ui('gefundenT')));
+    // Zeilen, die SoLo zugeordnet hat (oder die Person schon zugeordnet hat), oben; unklare Eingänge darunter zum Aufklappen
+    var oben = ergebnis.filter(function (z) { return z.v.art !== 'unklar' || z.art !== 'unklar' || z.v.vermutung; });
+    var unten = ergebnis.filter(function (z) { return oben.indexOf(z) < 0; });
+    var ul = el('ul', 'ka-liste'); oben.forEach(function (z) { ul.appendChild(zeileEl(z, s)); }); box.appendChild(ul);
+    if (unten.length) {
+      var d = el('details', 'mehr ka-weitere'); d.appendChild(el('summary', '', ui('weitere', { n: unten.length })));
+      var ul2 = el('ul', 'ka-liste'); unten.forEach(function (z) { ul2.appendChild(zeileEl(z, s)); }); d.appendChild(ul2); box.appendChild(d);
+    }
+    var msg = el('p', 'ka-msg', meldung); msg.id = 'kaMsg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); box.appendChild(msg);
+    var b = el('p', 'btns');
+    var ok = knopf('btn primary', ui('ok'), uebernehmen); ok.id = 'kaOk'; b.appendChild(ok);
+    var ab = knopf('btn ghost', ui('abbrechen'), schliessen); ab.id = 'kaAbbrechen'; b.appendChild(ab);
+    box.appendChild(b);
+    var neu = el('p'); neu.appendChild(knopf('linkbtn', ui('neu'), function () { ergebnis = null; meldung = ''; render(true); })); box.appendChild(neu);
+  }
+  function uebernehmen() {
+    if (!ergebnis || !ctx) return;
+    var gew = ergebnis.filter(function (z) { return z.an && z.art !== 'unklar' && z.art !== 'strom'; }).map(function (z) { return { art: z.art, betrag: z.betrag, person: z.person }; });
+    if (!gew.length) { setMeldung(ui('keinHaken')); return; }
+    var r = aenderungen(gew, ctx.state());
+    if (r.anzahl) ctx.uebernehmen(r.setze, r.bezug);
+    var teile = [];
+    if (r.anzahl) teile.push(r.anzahl === 1 ? ui('fertig1') : ui('fertig', { n: r.anzahl }));
+    r.nicht.forEach(function (x) { teile.push(ui(x.grund, { art: artName(x.art), wer: ui('p' + (x.p || 1)) })); });
+    var heizOhneMiete = gew.some(function (z) { return z.art === 'heizung'; }) && !gew.some(function (z) { return z.art === 'miete'; });
+    if (heizOhneMiete && r.setze.heizkosten) teile.push(ui('heizung'));
+    status = teile.join(' ');
+    ergebnis = null; meldung = '';
+    schliessen(true);
+  }
+
+  function offen() { return !!(sek && !sek.hidden); }
+  var vorher = null;
+  function oeffnen() {
+    if (!ctx) return;
+    vorher = document.activeElement;
+    ergebnis = null; meldung = ''; status = ''; busy = false;
+    statusZeigen();
+    var s = blatt(), app = document.getElementById('app');
+    s.hidden = false; if (app) app.classList.add('pm');
+    render(true);
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+  function schliessen(nachUebernahme) {
+    if (!sek || sek.hidden) return;
+    sek.hidden = true; sek.textContent = ''; // Inhalt (auch erkannte Zeilen) verwerfen
+    ergebnis = null; meldung = ''; busy = false;
+    var app = document.getElementById('app'), m = document.getElementById('mappe');
+    if (app && (!m || m.hidden)) app.classList.remove('pm');
+    if (ctx && ctx.geschlossen) ctx.geschlossen();
+    statusZeigen();
+    var z = document.querySelector('[data-ka-einstieg]:not([hidden])');
+    var ziel = nachUebernahme === true && document.querySelector('.ka-status:not([hidden])') ? document.querySelector('.ka-status:not([hidden])') : (vorher && vorher.isConnected ? vorher : z);
+    if (ziel) { if (!ziel.hasAttribute('tabindex') && ziel.tagName === 'P') ziel.setAttribute('tabindex', '-1'); try { ziel.focus({ preventScroll: false }); } catch (e) {} }
+    vorher = null;
+  }
+  function statusZeigen() {
+    document.querySelectorAll('.ka-status').forEach(function (p) { p.textContent = status; p.hidden = !status; });
+  }
+  function neuZeichnen() {
+    document.querySelectorAll('[data-ka-einstieg]').forEach(function (b) { b.textContent = ui('knopf'); if (ctx && ctx.lang && ctx.lang() !== 'de') b.setAttribute('lang', 'de'); else b.removeAttribute('lang'); });
+    if (offen()) render(false);
+  }
+  // Einstieg: dezenter Knopf „Werte vom Kontoauszug übernehmen“ (im Formular unter der Einleitung zum Einkommen; Frage für Frage auf der Einkommensfrage)
+  function einstieg(nach) {
+    if (!nach || !nach.parentNode) return null;
+    var vorh = nach.parentNode.querySelector('.ka-einstieg-box');
+    if (vorh) return vorh;
+    var box = el('div', 'ka-einstieg-box');
+    var b = knopf('btn ghost ka-einstieg', ui('knopf'), oeffnen); b.setAttribute('data-ka-einstieg', '');
+    if (ctx && ctx.lang && ctx.lang() !== 'de') b.setAttribute('lang', 'de');
+    box.appendChild(b);
+    var st = el('p', 'small ka-status'); st.setAttribute('role', 'status'); st.hidden = !status; st.textContent = status; box.appendChild(st);
+    nach.parentNode.insertBefore(box, nach.nextSibling);
+    return box;
+  }
+  function init(c) { ctx = c; }
+
+  return { init: init, oeffnen: oeffnen, schliessen: schliessen, offen: offen, sprache: neuZeichnen, einstieg: einstieg,
+    lesen: lesen, buchungen: buchungen, zuordnen: zuordnen, maskieren: maskieren, betragIn: betragIn, datumIn: datumIn, aenderungen: aenderungen,
+    UI: UI, ARTEN: ARTEN };
+})();
+if (typeof module !== 'undefined') module.exports = Kontoauszug;
