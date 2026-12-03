@@ -792,7 +792,14 @@ Brief prüfen → Jobcenter, Sozialamt oder „Anderer Brief oder Formular“ (B
 
 ## „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js, src/lang/erweiterungen)
 
-| Prüfpunkt | Stand | Nachweis |
+| Regel | Status | Test |
 |---|---|---|
-| Feste Texte des Prüfpakets (vorschau.html/.js, Abgeben-Hinweise, Posten/Hinweise/„Nicht geprüft“ aus bescheid-*.js) in 12 Sprachen; Schreiben an Ämter und Vermieter bleiben deutsch und förmlich; Rechtsbegriffe mit deutschem Begriff in Klammern; Hinweis `briefe.nurDe` angepasst („Schreiben … immer auf Deutsch. Einzelne Teile … nur auf Deutsch“) (03.12.2026) | ✓ maschinell, Stichproben rückübersetzt; **keine muttersprachliche Prüfung** | `test/test-erw-sprachen.js`, `test/test-sprachen-zahlen.js`, `test/test.js` (Amtsbegriffe) |
-| Offen: Kriterien-Erklärungen und Stufen im Pflegegutachten-Formular (pflege.js), Befund-Texte Nebenkosten (nebenkosten.js), Begründungen der Profiansicht, Einfache Sprache der neuen Modul-Texte, Sie-Ebene | offen | `docs/ERWEITERUNGEN-PLAN.md` Punkt 7 |
+| Feste Texte des Prüfpakets (vorschau.html/.js, Abgeben-Hinweise, Posten/Hinweise/„Nicht geprüft“ aus bescheid-*.js) in 12 Sprachen; Schreiben an Ämter und Vermieter bleiben deutsch und förmlich; Rechtsbegriffe mit deutschem Begriff in Klammern; Hinweis `briefe.nurDe` angepasst („Schreiben … immer auf Deutsch. Einzelne Teile … nur auf Deutsch“) (03.12.2026) | ◐ (✓ maschinell, Stichproben rückübersetzt; **keine muttersprachliche Prüfung**) | `erw-sprachen`; `test/test-erw-sprachen.js`, `test/test-sprachen-zahlen.js`, `test/test.js` (Amtsbegriffe) |
+| Offen: Kriterien-Erklärungen und Stufen im Pflegegutachten-Formular (pflege.js), Befund-Texte Nebenkosten (nebenkosten.js), Begründungen der Profiansicht, Einfache Sprache der neuen Modul-Texte, Sie-Ebene | ○ (offen, siehe Plan Punkt 7) | `docs/ERWEITERUNGEN-PLAN.md` Punkt 7 |
+
+## Ausfüllhilfe in den App-Sprachen (src/lang/ausfuellhilfe)
+
+| Regel | Status | Test |
+|---|---|---|
+| Alle sichtbaren Texte der Ausfüllhilfe und von „PDF direkt ausfüllen“ in 12 Sprachen (Schlüssel `afh.*`); Formular- und Behördenbegriffe, Vordruck-Namen (Anlage KDU …), Feldnummern, „Ja“/„Ab sofort“ deutsch in Klammern bzw. Anführungszeichen; Quellen, Vordruck-Fassungen und Werte zum Abschreiben deutsch (`lang="de"`); Zahlen, Fristen, § wie im Deutschen; fa/fa-AF/ps höflich; Hinweis „nur auf Deutsch“ entfällt (03.12.2026) | ◐ (maschinell, Stichproben rückübersetzt; keine muttersprachliche Prüfung) | `afh-sprachen` |
+| Ausfüllhilfe erst bei Bedarf geladen (Startgröße): beim Start nur src/ausfuellhilfe-lader.js; Web: gepackter Block, CSP über Prüfsumme; App: module/ausfuellhilfe.js; deutsche ppx.*-Texte nicht im Startskript (03.12.2026) | ✓ | `afh-sprachen`, `sprachladen` |
