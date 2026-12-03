@@ -487,7 +487,7 @@ var Haushalt = (function () {
 
   // ----- Werte aus dem Check -----
   function check() { return ctx.daten ? ctx.daten() : null; }
-  function kindergeldEuro() { return ctx.regeln && ctx.regeln().kindergeld || 0; }
+  function kindergeldEuro() { return typeof Rules !== 'undefined' && Rules.kindergeldFuer ? Rules.kindergeldFuer() : (ctx.regeln && ctx.regeln().kindergeld || 0); } // 2027 nur nach Verkündung (R.estr2027)
   function geteilte() { return ausCheck(check(), kindergeldEuro()); }
   function planEin() {
     var g = geteilte(), p = daten.plan;

@@ -9,6 +9,8 @@
 - Begrüßung: „SoLo ist keine App einer Behörde.“; Startseite „Etwa 5 Minuten“ (wie im Store).
 - Fragen: Liste „Trifft etwas davon zu?“ nach Themen mit Zwischenüberschriften; Hinweis, wo das Brutto steht; Mietenstufe erklärt.
 - Kacheln in anderen Sprachen auf dem Handy einspaltig (keine Trennung mitten im Amtsnamen); Telefonnummern und Links zu Stellen mit 44 px Tippfläche.
+- Mietenstufe auch im Formular „Alles auf einer Seite“ erklärt (aufklappbar, mit Hinweis auf die Postleitzahl); Pflegegrad-Einschätzung auch in SoLo Pflege & Rente „10 bis 15 Minuten“.
+- Arbeitslosengeld: neben einer Rente nur noch „möglich“ mit Hinweis (ruht bei Altersrente oder voller Erwerbsminderungsrente, § 156 SGB III); nach dem Krankengeld über der Regelaltersgrenze kein „möglich“ mehr.
 - Weitergabe: Test, dass alte Dateien mit 4-stelliger PIN lesbar bleiben (neue Dateien nutzen schon den 12-stelligen Code).
 
 Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss steigen). Die Versionsnummer kommt aus dem Build.
@@ -241,3 +243,19 @@ Stand: Sammelzweig für Update 1.9 (21.11.2026). Versionsnummer (VersionCode) le
 
 ## 1.0.0 (bis Versionsnummer 132)
 - Erste Testversionen im geschlossenen Test
+
+## Prüfvermerk (03.12.2026)
+
+Unabhängige Prüfung des Branchs `claude/sg-bedienung-inhalt` (Arbeitslosengeld neben Rente, Nahtlosigkeit über der Altersgrenze, Mietenstufe aus der Postleitzahl, 13 Sprachen). Gesetze im Volltext abgerufen am 03.12.2026.
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| `t.alg1.rente`: „Bei … Rente wegen teilweiser Erwerbsminderung ruht es nicht“ war zu fest. Kann die Person ihr Restleistungsvermögen nicht mehr verwerten, fordert die Agentur zum Antrag auf volle EM-Rente auf; ohne Antrag ruht das Arbeitslosengeld | mittel | Satz in allen 13 Sprachen: „kann es Arbeitslosengeld geben“ (wie schon in Einfacher Sprache); Test `[alg-rente] Text` | § 156 Abs. 1 Satz 2, 3 SGB III, gesetze-im-internet.de/sgb_3/__156.html |
+| Ruhen bei Altersrente und Rente wegen voller Erwerbsminderung; Witwenrente steht nicht im Katalog | in Ordnung | keine | § 156 Abs. 1 Satz 1 Nr. 3, 4 SGB III, wie oben |
+| `algRente`: höchstens „möglich“, wenn jede erwachsene Person Rente hat. Richtig und vorsichtig: Die App kennt die Art der Rente nicht; die Frage nach Arbeitslosigkeit gilt für „eine erwachsene Person“ | in Ordnung | keine | § 156 SGB III; `arbeit.label` |
+| Paar, nur eine Person mit Rente: bleibt „wahrscheinlich“ ohne Hinweis. Ist die Person mit Rente die arbeitslose, kann das Arbeitslosengeld ruhen | niedrig, offen | nicht geändert (häufiger Fall: jüngere Person ohne Rente ist arbeitslos). Vorschlag: Hinweis ohne Abstufung | § 156 Abs. 1 SGB III |
+| Text nennt Pension nicht, die Auswahl heißt „Rente oder Pension“. Auch „ähnliche Leistungen öffentlich-rechtlicher Art“ führen zum Ruhen; Sonderfälle Teilrente (erst nach 3 Monaten) und Beginn bei voller EM-Rente (ab laufender Zahlung) fehlen | niedrig, offen | nicht geändert, Stufe „möglich“ und „Frag bei der Agentur für Arbeit“ decken es ab | § 156 Abs. 1 Satz 1 Nr. 4, Abs. 2 Satz 1 Nr. 2, 3 SGB III |
+| `alg10`, Nahtlosigkeit: allein über der Regelaltersgrenze „nein“, Paar „möglich“ mit Hinweis. Richtig: § 145 ersetzt nur die Verfügbarkeit, § 136 Abs. 2 gilt für jeden Anspruch (ab dem Monat nach dem Erreichen) | in Ordnung | keine | § 136 Abs. 2, § 145 Abs. 1 SGB III, gesetze-im-internet.de/sgb_3/__136.html, __145.html |
+| `stufe.plz`: „trägt die App die Mietenstufe daraus selbst ein“ stimmte nur bei eindeutiger Postleitzahl. Bei mehreren Orten muss der Ort gewählt werden, bei unbekannter Postleitzahl oder Ort ohne Stufe die Stufe selbst (`plzUpdate` in `src/app.js`) | niedrig | „Mit der Postleitzahl trägt die App die Mietenstufe meist selbst ein.“ in allen 13 Sprachen und in Einfacher Sprache (ohne Anrede, der Text gilt auch in der Sie-Fassung); Test `[mietstufe-erkl] Text` | Code `src/app.js` (plzUpdate) |
+| Übersetzungen beider Texte (Rückübersetzung): Sinn stimmt, Du-Form seriös, fa, fa-AF und ps in der Höflichkeitsform | in Ordnung | nur die zwei Sätze oben angepasst. Die neuen Sätze in ps und so sollte eine Person mit Muttersprache gegenlesen | – |
+| Link „Mietenstufe nachschlagen“ führt zu wohngeld.org (nicht amtlich; stand schon vorher im Formular) | niedrig, offen | nicht geändert (nicht Teil dieses Branchs). Amtlich wäre die Anlage zur Wohngeldverordnung | nicht abgerufen |

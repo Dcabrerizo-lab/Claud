@@ -119,5 +119,6 @@
   "fri.push.heute": "Astăzi expiră un termen.",
   "fri.push.heuteMehr": "Astăzi expiră {m} termene.",
   "fri.push.mehr": "Mai multe în SoLo la „Dosarul meu”.",
-  "fri.push.kanal": "Termene"
+  "fri.push.kanal": "Termene",
+  "fri.feld.datum.pruefen": "Data scrisorii (citită din scrisoare, de comparat cu scrisoarea)"
 }

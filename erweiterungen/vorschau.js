@@ -890,7 +890,7 @@ Ergebnis: Pflegegrad 2`;
     const eltern = [{ brutto: +$('kz-b1').value || 0, netto: +$('kz-n1').value || 0 }];
     if (zwei) eltern.push({ brutto: +$('kz-b2').value || 0, netto: +$('kz-n2').value || 0 });
     const kinder = [...$('kz-kinder').children].map((tr) => { const i = tr.querySelectorAll('input'); return { alter: i[0].value === '' ? 5 : +i[0].value, unterhalt: +i[1].value || 0, eigenes: +i[2].value || 0 }; });
-    return { eltern, kinder, wohnkosten: +$('kz-wohn').value || 0, bescheid: { bedarf: wert('kz-b-bedarf'), einkommen: wert('kz-b-eink'), kiz: wert('kz-b-kiz') } };
+    return { eltern, kinder, wohnkosten: +$('kz-wohn').value || 0, datum: isoGut($('kz-datum').value) ? $('kz-datum').value : '', bescheid: { bedarf: wert('kz-b-bedarf'), einkommen: wert('kz-b-eink'), kiz: wert('kz-b-kiz') } };
   }
   function fehltKiZ(e) {
     const b = e.bescheid, f = [];
@@ -1537,25 +1537,38 @@ Ergebnis: Pflegegrad 2`;
   // {1} {2} … = Werte aus dem Programm. Ersetzt werden nur sichtbare Texte (Textknoten, placeholder, aria-label) unter der Wurzel,
   // nie Eingaben, nie textarea (Schreiben an Ämter bleiben förmlich), nie Elemente mit data-t (übersetzt die App). Ausschalten stellt alles zurück.
   const EIN = typeof BRIEF_EINFACH !== 'undefined' && BRIEF_EINFACH && BRIEF_EINFACH.texte ? BRIEF_EINFACH.texte : null;
+  // Sie-Ebene (nur SoLo Pflege & Rente, src/lang/sie/brief/brief.json als BRIEF_SIE): gleiche Technik, Schlüssel = deutscher Du-Text
+  // (Standard oder Einfache Sprache). Wirkt immer, wenn vorhanden (die festen Texte von „Brief prüfen“ sind in jeder App-Sprache deutsch).
+  const SIE = typeof BRIEF_SIE !== 'undefined' && BRIEF_SIE && BRIEF_SIE.texte ? BRIEF_SIE.texte : null;
   const einNorm = (x) => String(x).replace(/\s+/g, ' ').trim();
-  const einGenau = new Map(), einMuster = [], einTeile = [];
-  if (EIN) for (const [k, v] of Object.entries(EIN)) {
-    if (v === '=' || typeof v !== 'string') continue;
-    if (/\{\d+\}/.test(k)) {
-      const nr = [], quelle = k.split(/(\{\d+\})/).map((t) => { const m = /^\{(\d+)\}$/.exec(t); if (m) { nr.push(m[1]); return '(.+?)'; } return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('');
-      einMuster.push({ re: new RegExp('^' + quelle + '$'), nr, v });
-    } else { einGenau.set(k, v); if (k.split(' ').length >= 3) einTeile.push([k, v]); }
+  // Wörterbuch → Ersetzungsfunktion (genau, mit Platzhaltern, bekannte ganze Sätze in zusammengesetzten Texten)
+  function woerterbuch(W) {
+    const genau = new Map(), muster = [], teile = [];
+    if (W) for (const [k, v] of Object.entries(W)) {
+      if (v === '=' || typeof v !== 'string') continue;
+      if (/\{\d+\}/.test(k)) {
+        const nr = [], quelle = k.split(/(\{\d+\})/).map((t) => { const m = /^\{(\d+)\}$/.exec(t); if (m) { nr.push(m[1]); return '(.+?)'; } return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('');
+        muster.push({ re: new RegExp('^' + quelle + '$'), nr, v });
+      } else { genau.set(k, v); if (k.split(' ').length >= 3) teile.push([k, v]); }
+    }
+    teile.sort((x, y) => y[0].length - x[0].length);
+    return function (roh) {
+      const n = einNorm(roh); if (!n) return null;
+      if (genau.has(n)) return genau.get(n);
+      for (const m of muster) { const x = m.re.exec(n); if (x) return m.v.replace(/\{(\d+)\}/g, (y, i) => (m.nr.indexOf(i) >= 0 ? x[m.nr.indexOf(i) + 1] : y)); }
+      // zusammengesetzte Texte (z. B. „Kein Grund gefunden. “ + Frist): bekannte ganze Sätze darin ersetzen
+      let r = n; for (const [k, v] of teile) if (r.indexOf(k) >= 0) r = r.split(k).join(v);
+      return r !== n ? r : null;
+    };
   }
-  einTeile.sort((x, y) => y[0].length - x[0].length);
+  const einWort = woerterbuch(EIN), sieWort = woerterbuch(SIE);
+  // Erst Einfache Sprache (wenn an), dann Sie-Form (Pflege-Variante); null = nichts zu ersetzen
   function einText(roh) {
-    const n = einNorm(roh); if (!n) return null;
-    if (einGenau.has(n)) return einGenau.get(n);
-    for (const m of einMuster) { const x = m.re.exec(n); if (x) return m.v.replace(/\{(\d+)\}/g, (y, i) => (m.nr.indexOf(i) >= 0 ? x[m.nr.indexOf(i) + 1] : y)); }
-    // zusammengesetzte Texte (z. B. „Kein Grund gefunden. “ + Frist): bekannte ganze Sätze darin ersetzen
-    let r = n; for (const [k, v] of einTeile) if (r.indexOf(k) >= 0) r = r.split(k).join(v);
-    return r !== n ? r : null;
+    const e = einAn ? einWort(roh) : null;
+    const s = SIE ? sieWort(e != null ? e : roh) : null;
+    return s != null ? s : e;
   }
-  let einAn = false, einMo = null;
+  let einAn = false, einMo = null, einKopf = false;
   const einStand = new Map(); // Knoten oder [Element, Attribut] → { orig, ein }
   const einAus = (el) => !el || el.closest('textarea, script, style, [data-t], [contenteditable="true"]');
   function einKnoten(n) {
@@ -1565,6 +1578,7 @@ Ergebnis: Pflegegrad 2`;
       const e = einText(n.nodeValue); if (e == null) return;
       const m = /^(\s*)[\s\S]*?(\s*)$/.exec(n.nodeValue), neu = m[1] + e + m[2];
       einStand.set(n, { orig: n.nodeValue, ein: neu }); n.nodeValue = neu;
+      if (n.parentElement.closest('th')) einKopf = true; // Spaltenkopf geändert: Beschriftung der Zellen (data-l) neu setzen
       return;
     }
     if (n.nodeType !== 1 || einAus(n)) return;
@@ -1584,16 +1598,20 @@ Ergebnis: Pflegegrad 2`;
     }
     einStand.clear();
   }
+  let einWurzel = null;
   function einSetze(an, wurzel) {
     an = !!an && !!EIN && !!wurzel;
+    if (einMo && an === einAn && (!wurzel || wurzel === einWurzel)) return; // nichts geändert (applyLang ruft bei jedem Sprachwechsel): kein neuer Durchlauf
     if (einMo) { einMo.disconnect(); einMo = null; }
-    if (!an) { if (einAn) einZurueck(); einAn = false; return; }
-    einAn = true;
+    einZurueck(); einAn = an;
+    if (wurzel) einWurzel = wurzel;
+    if (!an && !(SIE && einWurzel)) return;
+    wurzel = wurzel || einWurzel;
     einKnoten(wurzel); beschrifte();
-    einMo = new MutationObserver((liste) => { for (const r of liste) { if (r.type === 'characterData') einKnoten(r.target); else if (r.type === 'attributes') einKnoten(r.target); else r.addedNodes.forEach(einKnoten); } beschrifte(); });
+    einMo = new MutationObserver((liste) => { for (const r of liste) { if (r.type === 'characterData') einKnoten(r.target); else if (r.type === 'attributes') einKnoten(r.target); else r.addedNodes.forEach(einKnoten); } if (einAn || einKopf) { einKopf = false; beschrifte(); } });
     einMo.observe(wurzel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label'] });
   }
-  window.PruefpaketEinfach = { setze: einSetze, text: (x) => (einAn ? einText(x) || x : x), aktiv: () => einAn };
+  window.PruefpaketEinfach = { setze: einSetze, text: (x) => (einAn || SIE ? einText(x) || x : x), aktiv: () => einAn, sie: () => !!SIE };
   if ($('li-demo')) {
     $('li-demo').addEventListener('click', () => zeigeLizenz(DEMO_LIZENZ));
     $('li-datei').addEventListener('change', async (e) => { const f = e.target.files && e.target.files[0]; if (f) zeigeLizenz(await f.text()); });

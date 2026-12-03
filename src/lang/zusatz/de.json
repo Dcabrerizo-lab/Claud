@@ -204,5 +204,12 @@
   "or.naechst": "Als Nächstes",
   "or.alleFristen": "Alle Fristen ({n})",
   "or.inhalt.h": "Gespeichert",
-  "or.inhalt.vg": "Gespeichert für {name}"
+  "or.inhalt.vg": "Gespeichert für {name}",
+  "bp.erkl.anh": "Eine Anhörung kommt, bevor das Amt etwas zu deinen Ungunsten entscheidet, zum Beispiel Geld zurückfordert oder kürzt. Du darfst dich innerhalb der genannten Frist äußern. Erkläre kurz, wie es war, und lege Belege bei. Wenn du nicht antwortest, entscheidet das Amt nach Aktenlage.",
+  "bp.erkl.kg": "Das ist wohl ein Bescheid der Familienkasse über Kindergeld. Bist du nicht einverstanden, heißt das hier Einspruch, nicht Widerspruch (§ 347 AO). Der Einspruch muss innerhalb eines Monats bei der Familienkasse sein. Der Monat beginnt, wenn der Bescheid als bekannt gegeben gilt: bei Post am vierten Tag, nachdem die Familienkasse ihn zur Post gegeben hat – meist ist das das Datum des Bescheids (§§ 122, 355 AO). Was genau gilt, steht am Ende des Bescheids. SoLo rechnet Kindergeld-Bescheide nicht nach.",
+  "bp.erkl.termin": "Das Amt lädt dich zu einem Termin ein. Geh hin und nimm den Brief, deinen Ausweis und die genannten Unterlagen mit. Kannst du nicht kommen (zum Beispiel krank), sag vor dem Termin ab und nenne den Grund, bei Krankheit mit Bescheinigung vom Arzt. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (§ 32 SGB II). Wer drei Termine nacheinander ohne wichtigen Grund versäumt, kann den Anspruch auf das Geld ganz verlieren (§ 7b Abs. 4 SGB II). Steht im Brief etwas von Widerspruch? Ein Widerspruch ändert nichts am Termin. Du musst trotzdem hingehen (§ 39 SGB II).",
+  "bp.erkl.mit": "Das Amt braucht noch Unterlagen. Reiche sie bis zur genannten Frist ein, am besten mit Kopie und Eingangsbestätigung. Wenn du etwas nicht rechtzeitig schaffst, schreib das vor Ablauf der Frist und nenne einen Termin. Ohne Unterlagen kann das Amt die Leistung ganz oder teilweise versagen (§ 66 SGB I).",
+  "bp.abgeben.amt": "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht.",
+  "bp.abgeben.vermieter": "So geht es weiter: unterschreiben und dem Vermieter schicken, so dass du den Zugang nachweisen kannst (Einwurf-Einschreiben oder Übergabe gegen Quittung). Behalte eine Kopie.",
+  "bp.abgeben.beratung": "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch."
 }

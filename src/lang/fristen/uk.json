@@ -119,5 +119,6 @@
   "fri.push.heute": "Сьогодні спливає строк.",
   "fri.push.heuteMehr": "Сьогодні спливають строки: {m}.",
   "fri.push.mehr": "Докладніше в SoLo в розділі «Моя папка».",
-  "fri.push.kanal": "Строки"
+  "fri.push.kanal": "Строки",
+  "fri.feld.datum.pruefen": "Дата листа (зчитано з листа, звірити з листом)"
 }

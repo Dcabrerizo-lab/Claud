@@ -35,7 +35,7 @@ const VERBOTEN = {
 const PRIVAT_SCHLUESSEL = Object.keys(I18N.de).filter((k) => /^pb\./.test(k)).concat(['bp.jc.was']);
 const EINFACH = require('../src/lang/einfach/zusatz.json');
 // Sie-Ebene (src/lang/sie/*.json): eigene Fassungen derselben Texte, mit denselben Regeln
-const SIE = {}; for (const f of fs.readdirSync(path.join(__dirname, '..', 'src', 'lang', 'sie'))) SIE[f.replace('.json', '')] = require('../src/lang/sie/' + f);
+const SIE = {}; for (const f of fs.readdirSync(path.join(__dirname, '..', 'src', 'lang', 'sie')).filter((x) => x.endsWith('.json'))) SIE[f.replace('.json', '')] = require('../src/lang/sie/' + f);
 
 function starte(html, mem) {
   const errors = [];

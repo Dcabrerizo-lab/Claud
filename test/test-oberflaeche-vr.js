@@ -6,6 +6,7 @@
 // - [keine-behoerde] Begrüßung: „SoLo ist keine App einer Behörde“ in allen Sprachen
 // - [pflege-sonderregel] Pflegegrad 5 wegen besonderer Bedarfskonstellation (§ 15 Abs. 4 SGB XI) wird erklärt, auch in „Punkte je Bereich“
 // - [pflege-dauer] Dauer der Einschätzung vorab (Kachel und erste Frage)
+// - [mietstufe-erkl], [zeit-gleich] (03.12.2026): Mietenstufe im Formular erklärt; Zeitangaben einheitlich
 'use strict';
 const fs = require('fs'), path = require('path');
 const { JSDOM } = require('jsdom');
@@ -30,6 +31,15 @@ LANGS.forEach((l) => {
 const einB = lies(path.join(ROOT, 'src', 'lang', 'einfach', 'bausteine.json'));
 KEYS.forEach((k) => check('[hilfe-faq] Einfache Sprache: ' + k, typeof einB[k] === 'string' && einB[k].trim()));
 check('[keine-behoerde] Einfache Sprache: Begrüßung', /keine App von einem Amt/.test(lies(path.join(ROOT, 'src', 'lang', 'einfach', 'e.json'))['first.text']));
+// [mietstufe-erkl] Mietenstufe im Formular „Alles auf einer Seite“ erklärt (aufklappbar), Hinweis auf die Postleitzahl (Prüfung 03.12.2026)
+// [zeit-gleich] Pflegegrad-Einschätzung überall „10 bis 15 Minuten“, auch auf den Kacheln von SoLo Pflege & Rente (vorher dort „10 Minuten“)
+LANGS.forEach((l) => {
+  check('[mietstufe-erkl] ' + l + ': stufe.plz', typeof lies(path.join(ROOT, 'src', 'lang', l + '.json'))['stufe.plz'] === 'string');
+  const ux = lies(path.join(ROOT, 'src', 'lang', 'sen-ux', l + '.json'))['sux.k.schaetzen.t'], ui = lies(path.join(ROOT, 'src', 'lang', 'sen-ui', l + '.json'))['sv.k.schaetzenA.t'];
+  check('[zeit-gleich] ' + l + ': Pflege-Kachel 10 bis 15 Minuten', /10\D{1,8}15/.test(ux) && /10\D{1,8}15/.test(ui), [ux, ui]);
+  const meta = lies(path.join(ROOT, 'src', 'lang', l + '.json'))['home.hero.meta'], kt = lies(path.join(ROOT, 'src', 'lang', l + '.json'))['home.leistungen.t'];
+  check('[zeit-gleich] ' + l + ': Leistungs-Check überall 5 Minuten', /(^|\D)5(\D|$)/.test(meta) && /(^|\D)5(\D|$)/.test(kt) && !/\d/.test(String(meta).replace(/5/, '')), [meta, kt]);
+});
 check('[info-links] Deutsch: Links benannt', /Datenschutzerklärung/.test(deH['info.datenschutz']) && /Nutzungsbedingungen/.test(deH['info.nutzung']));
 
 // ---------- DOM ----------
@@ -53,6 +63,8 @@ const klick = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
 (async () => {
   const { w, d, errors } = starte();
   await warte(200);
+  const sm = d.getElementById('stufeMehr');
+  check('[mietstufe-erkl] Formular: Erklärung zum Aufklappen mit Hinweis auf die Postleitzahl', sm && sm.tagName === 'DETAILS' && !sm.open && /Mietenstufe zeigt/.test(sm.textContent) && /Postleitzahl/.test(sm.textContent), sm && sm.textContent);
   // Häufige Fragen
   const faq = () => [...d.querySelectorAll('#hilfeFaq details')];
   check('[hilfe-faq] 8 Fragen, zugeklappt, Frage und Antwort', faq().length === 8 && faq().every((x) => !x.open && x.querySelector('summary').textContent.trim() && x.querySelector('p').textContent.length > 40), faq().length);

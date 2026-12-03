@@ -10,7 +10,8 @@ const W = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', '
 let n = 0, f = 0;
 const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, info !== undefined ? JSON.stringify(info).slice(0, 400) : ''); } };
 
-const a = alle(), texte = [...new Set(a.statisch.concat(a.skript, a.briefLesen))];
+const a = alle(), texte = [...new Set(a.statisch.concat(a.skript, a.briefLesen, a.modul))];
+ok('Hinweise „Nicht geprüft“ der Rechenbausteine gefunden (5 Bausteine + Zusatz Grundrente)', a.modul.length === 6, a.modul);
 const ohne = texte.filter((t) => !(t in W));
 ok('Jeder sichtbare Text hat eine einfache Fassung', ohne.length === 0, ohne.slice(0, 20));
 const alt = Object.keys(W).filter((k) => !texte.includes(k));

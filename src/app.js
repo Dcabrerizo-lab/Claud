@@ -841,6 +841,7 @@
     schalterText(); einstStatus(); ordnerRender();
     soloVlEinst(); if (window.VORLESEN && window.VORLESEN.aktualisieren) window.VORLESEN.aktualisieren(); // Vorlesen: Beschriftungen (auch Einfache Sprache)
     if (typeof PflegeAssistent !== 'undefined' && $('pflegeAssist').firstChild) paStarten(false); // Pflege-Einschätzung (Einfache Sprache) an derselben Stelle neu zeichnen
+    if (aktAnsicht === 'pflegestart') puRender(false); else if (aktAnsicht === 'pflegeinfo') pflegeInfoBauen(); // Pflege-Übersicht und Erklärseite (Einfache Sprache, auch nach dem Nachladen)
     if (rest && rest.length) {
       langRest = rest;
       var nachholen = function () { if (langRest === rest) langNachholen(); };
@@ -2554,11 +2555,7 @@
     ['kz-wid-text', 'kz-wid-copy', 'Widerspruch-Kinderzuschlag', 'amt'], ['nk-text', 'nk-copy', 'Schreiben-Nebenkosten', 'vermieter'],
     // Liste für die Beratung (Privatansicht der Bescheid-Prüfung, erweiterungen/profi.js): Stellen mit Abweichung zum Mitnehmen
     ['bs-ber-text', 'bs-ber-copy', 'Fuer-die-Beratung', 'beratung'], ['ga-ber-text', 'ga-ber-copy', 'Fuer-die-Beratung', 'beratung'], ['wg-ber-text', 'wg-ber-copy', 'Fuer-die-Beratung', 'beratung'], ['kz-ber-text', 'kz-ber-copy', 'Fuer-die-Beratung', 'beratung']];
-  var ABGEBEN = {
-    amt: 'So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht.',
-    vermieter: 'So geht es weiter: unterschreiben und dem Vermieter schicken, so dass du den Zugang nachweisen kannst (Einwurf-Einschreiben oder Übergabe gegen Quittung). Behalte eine Kopie.',
-    beratung: 'So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch.'
-  };
+  // Hinweis „So geht es weiter“ je Art: Texte bp.abgeben.amt, .vermieter, .beratung (src/lang/zusatz, Einfach, Sie; Verkaufsprüfung 03.12.2026)
   function schreibenPdf(text, titel) {
     return loadPdfLib().then(function (L) {
       return L.buildPdf({ pages: [{ blocks: [{ t: 'pre', text: text }] }], title: titel, loadFont: function (n) { return fetch('fonts/pdf/' + n).then(function (r) { return r.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); }); } });
@@ -2599,15 +2596,15 @@
       var box = document.createElement('div'); box.className = 'schreiben-aus'; box.hidden = true;
       var btns = document.createElement('div'); btns.className = 'btns';
       var msg = document.createElement('p'); msg.className = 'small'; msg.setAttribute('role', 'status');
-      var knopf = function (text, haupt, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (haupt ? ' primary' : ''); b.textContent = text; b.addEventListener('click', fn); btns.appendChild(b); return b; };
+      var knopf = function (key, haupt, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (haupt ? ' primary' : ''); b.setAttribute('data-t', key); b.textContent = t(key); b.addEventListener('click', fn); btns.appendChild(b); return b; };
       if (NATIVE) {
-        knopf('Als PDF teilen', true, function () { schreibenAusgeben(ta, x[2], 'teilen', msg); }).setAttribute('data-aus', 'teilen');
-        if (android) { knopf('Drucken', false, function () { schreibenAusgeben(ta, x[2], 'drucken', msg); }); knopf('PDF speichern', false, function () { schreibenAusgeben(ta, x[2], 'speichern', msg); }); }
+        knopf('f.pdf', true, function () { schreibenAusgeben(ta, x[2], 'teilen', msg); }).setAttribute('data-aus', 'teilen');
+        if (android) { knopf('f.print', false, function () { schreibenAusgeben(ta, x[2], 'drucken', msg); }); knopf('f.speichern', false, function () { schreibenAusgeben(ta, x[2], 'speichern', msg); }); }
       } else {
-        knopf('Drucken', true, function () { schreibenDrucken(ta.value); }).setAttribute('data-aus', 'drucken');
-        if (navigator.share) knopf('Teilen', false, function () { navigator.share({ title: x[2].replace(/-/g, ' '), text: ta.value }).catch(function () {}); });
+        knopf('f.print', true, function () { schreibenDrucken(ta.value); }).setAttribute('data-aus', 'drucken');
+        if (navigator.share) knopf('f.share', false, function () { navigator.share({ title: x[2].replace(/-/g, ' '), text: ta.value }).catch(function () {}); });
       }
-      var hinweis = document.createElement('p'); hinweis.className = 'note schreiben-hinweis'; hinweis.textContent = ABGEBEN[x[3]];
+      var hinweis = document.createElement('p'); hinweis.className = 'note schreiben-hinweis'; hinweis.setAttribute('data-t', 'bp.abgeben.' + x[3]); hinweis.textContent = t('bp.abgeben.' + x[3]);
       box.appendChild(btns); box.appendChild(msg); box.appendChild(hinweis);
       var reihe = copy.closest('.btns') || copy; reihe.parentNode.insertBefore(box, reihe.nextSibling);
       // sichtbar, sobald das Schreiben erstellt ist (die Prüfung zeigt dann das Textfeld)
@@ -3077,7 +3074,7 @@
       // Behinderung schon in der Kindheit (vor dem 25. Geburtstag): Kindergeld für die Eltern (§ 32 Abs. 4 Nr. 3 EStG);
       // „kann sich nicht selbst unterhalten“: eigenes Einkommen unter dem Grundfreibetrag (12.348 € im Jahr)
       bhPerson: es.kind === 'ja' ? 'erwVor25' : (es.ausweis === 'ja' || es.ausweis === 'antrag' || es.arbeit === 'werkstatt' ? 'erwNach25' : ''),
-      bhSelbst: es.kind === 'ja' && ein.reduce(function (a, x) { return a + x.b; }, 0) * 12 < Rules.RULES.beh.grundfreibetrag,
+      bhSelbst: es.kind === 'ja' && ein.reduce(function (a, x) { return a + x.b; }, 0) * 12 < Rules.gfbFuer(heuteJahr()),
       gdb: gdb, mzG: !!(es.mz.G || es.mz.aG), mz: es.mz, blind: es.mz.Bl ? 'blind' : '',
       pflegegrad: es.pflege === 'nein' ? '' : es.pflege,
       vermoegen: es.erspart === 'wenig' ? 0 : es.erspart === 'viel' ? 20000 : '',
@@ -3085,7 +3082,7 @@
       // 33 Jahre Werkstatt sind 33 Jahre Pflichtbeiträge, also Grundrentenzeiten (§ 82a SGB XII)
       grundrente33: es.wfbmJahre === '33',
       // Kindergeld bei Behinderung: eigenes Einkommen klar über Grundfreibetrag plus Pauschbetrag -> kann sich selbst unterhalten
-      bhEinkHoch: es.kind === 'ja' && ein.reduce(function (a, x) { return a + x.b; }, 0) * 12 >= Rules.RULES.beh.grundfreibetrag + (Rules.RULES.beh.pausch[gdb] || 0),
+      bhEinkHoch: es.kind === 'ja' && ein.reduce(function (a, x) { return a + x.b; }, 0) * 12 >= Rules.gfbFuer(heuteJahr()) + (Rules.RULES.beh.pausch[gdb] || 0),
       // Schon vorhanden: Grundsicherung vom Sozialamt, Eingliederungshilfe, Kindergeld (bei den Eltern);
       // Rente vor dem Rentenalter ist meist schon die Erwerbsminderungsrente
       bezug: { sozialamt: !!(es.schon && es.schon.gsa), eingl: !!(es.schon && es.schon.eingl), kindergeld: !!(es.schon && es.schon.kg), emrente: es.renteJa === 'ja' && !esRentenalter() }
@@ -4177,6 +4174,7 @@
     if (a === 'schulden' && window.Schulden) Schulden.zeigen();
     if (a === 'pfaendung') pfRender(false);
     if (a === 'pflegestart') puRender(false);
+    if (a === 'pflegeinfo') pflegeInfoBauen(); // auch über die Adresse #pflegeinfo; baut nur neu, wenn sich Sprache oder Einfache Sprache geändert hat
     if (a === 'sparen') spRender(false);
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
@@ -4712,7 +4710,7 @@
     var pin = tresor && tresor.bereit && tresor.bereit() && tresor.pinAn();
     $('stSicher').textContent = t(pin ? 'vg.pin.an' : 'set.sicher.t') + ' · ' + t('set.sicher.loeschen');
     $('stFach').textContent = t('set.beratung.label') + ': ' + t(beratung ? 'set.an' : 'set.aus');
-    $('stAbout').textContent = t('set.version', { v: APPVERSION });
+    $('stAbout').textContent = t('set.version', { v: APPVERSION }) + ' · ' + t('legal.open'); // Datenschutz in der Liste sichtbar (Apple 5.1.1)
     var fb = $('friHinweisBtn'), fp = $('friPushBtn'); if ($('stErinnern') && fb) $('stErinnern').textContent = t(fb.getAttribute('aria-checked') === 'true' ? 'set.an' : 'set.aus') + (fp && !fp.hidden && fp.getAttribute('aria-checked') === 'true' ? ' · ' + t('fri.push.label') : '');
   }
   // Mein Ordner: geöffneter Vorgang oben, darunter nur Bereiche mit eigenem Inhalt (Kurzstatus, Sprung); die Vorgänge darunter füllt vgRender
@@ -4995,8 +4993,9 @@
   // Beratungsbesuch: § 37 Abs. 3 Satz 1 SGB XI (gesetze-im-internet.de, abgerufen 20.11.2026): Pflegegrad 2–5 halbjährlich Pflicht, 4 und 5 auf Wunsch vierteljährlich
   function pflegeInfoBauen() {
     var R = Rules.RULES, box = $('pflegeInfo');
-    if (box.children.length && box.getAttribute('data-sprache') === lang) return; // nach einem Sprachwechsel neu bauen
-    box.textContent = ''; box.setAttribute('data-sprache', lang);
+    var sk = lang + (lang === 'de' && einfachSprache ? '+einfach' : ''); // Sprache und Schalter „Einfache Sprache“
+    if (box.children.length && box.getAttribute('data-sprache') === sk) return; // nach einem Sprach- oder Schalterwechsel neu bauen
+    box.textContent = ''; box.setAttribute('data-sprache', sk);
     var el = function (tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
     var je = function (o) { return [2, 3, 4, 5].map(function (g) { return 'PG ' + g + ': ' + piEuro(o[g]); }).join(' · '); };
     // Texte: src/lang/pflege/<Sprache>.json (Schlüssel „pfl.pi.*“), Beträge aus den Rechenregeln
@@ -5417,7 +5416,7 @@
     $('p-andere').classList.toggle('an-erkl', erkl); $('p-andere').classList.toggle('pp-anders', erkl);
     if (erkl) { // kg: Kindergeld-Bescheid nur erklären (Einspruch § 347 AO), kein Nachrechnen
       var d = document.createElement('div'); d.className = 'el-erkl';
-      var p = document.createElement('p'); p.textContent = ppEin(BriefLesen.ERKLAERUNG[art]); d.appendChild(p);
+      var p = document.createElement('p'); elT(p, 'bp.erkl.' + art); d.appendChild(p); // Erklärung in der App-Sprache, Einfach, Sie (src/lang/zusatz, Text wie BriefLesen.ERKLAERUNG)
       var fr = art === 'kg' ? null : BriefLesen.frist(text, art);
       if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t(art === 'termin' && BriefLesen.terminMitZeile && BriefLesen.terminMitZeile(text) ? 'el.termin' : 'el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
       else if (art !== 'kg') { var kq = document.createElement('p'); kq.className = 'note'; kq.textContent = t('el.keineFrist'); d.appendChild(kq); }
