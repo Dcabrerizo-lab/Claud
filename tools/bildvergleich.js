@@ -243,8 +243,8 @@ const ANSICHTEN = [
   { id: 'briefe', hash: 'briefe' },
   { id: 'pflegestart', hash: 'pflegestart' },
   { id: 'ordner', hash: 'ordner' },
-  { id: 'ordner-fristen', hash: 'ordner', seite: '#v-ordner .zeile[data-seite="fristen"]' },
-  { id: 'ordner-antraege', hash: 'ordner', seite: '#v-ordner .zeile[data-seite="antraege"]' },
+  { id: 'ordner-fristen', hash: 'ordner', seite: '#or-fristliste' },
+  { id: 'ordner-antraege', hash: 'ordner', seite: '#or-antraege' },
   { id: 'einst', hash: 'einst' },
   ...['sicher', 'anzeige', 'erinnern', 'fach', 'about'].map((s) => ({ id: 'einst-' + s, hash: 'einst', seite: '#einstListe .zeile[data-seite="' + s + '"]' }))
 ].filter((a) => !arg('ansichten') || arg('ansichten').split(',').includes(a.id));
