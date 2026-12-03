@@ -97,7 +97,7 @@ const viele = Array.from({ length: 5 }, (_, i) => Object.assign(lk('https://www.
 const um = Object.assign(lk('http://www.a.de'), { gruppe: 'app', fundstellen: [], befunde: [{ typ: 'umzug', text: 'Startseite umgezogen' }] });
 const r2 = L.bericht([...viele, um], { datum: '1.1.2027' });
 ok(r2.includes('www.gesetze-im-internet.de (5 Links') && !r2.includes('gesetze-im-internet.de/3 '), 'nicht prüfbar je Domain zusammengefasst');
-ok(r2.includes('Befunde: **0**, Hinweise: **1**') && r2.includes('<details>'), 'Umzug nur als Hinweis');
+ok(r2.includes('Befunde: **0**, Hinweise: **1**') && r2.includes('<details>'), '[Umzug] Umzug nur als Hinweis');
 
 // --- echte Sammlung im Repo: plausibel und ohne Fehler
 const echt = L.sammeln();
@@ -105,4 +105,11 @@ ok(echt.links.length > 500, 'Repo: viele Links gesammelt (' + echt.links.length 
 ok(!echt.links.some((l) => l.url === 'https://www.teilhabeberatung.de/beratung/' || l.url.includes('…')), 'Repo: Präfixe und Platzhalter nicht geprüft');
 ok(/HTTP 428/.test(b('https://a.de/x', { status: 428 }).nichtPruefbar), '428 nicht prüfbar');
 ok(echt.links.every((l) => /^https?:\/\/[^/\s]+\.[^/\s]+/.test(l.url) && !/[.,;]$/.test(l.url)), 'Repo: alle Links sauber');
+// --- berichtigte Adressen (docs/PRUEFLISTE.md): Daten der App enthalten keine Tippfehler-Domains mehr
+const ber = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content', 'beratung-bayern.json'), 'utf8')).s.map((x) => x[x.length - 1]).filter((w) => /^https?:/.test(w));
+ok(ber.length > 100 && ber.every((w) => { const h = new URL(w).hostname; return !/^www-/.test(h) && /\.[a-z]{2,}$/.test(h); }), '[link-tippfehler] Beratungsstellen: keine Webadresse mit „www-“ oder ohne Endung');
+ok(['https://www.caritas-wm-sog.de', 'https://www.caritas-bamberg-forchheim.de', 'https://www.schuldner-insolvenzberatung-caritas-muenchen-suedost.de'].every((w) => ber.includes(w)), '[link-tippfehler] die drei berichtigten Adressen stehen in den App-Daten');
+const frg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'content', 'behoerden-bayern.json'), 'utf8'));
+const frgE = (frg.kreise || frg)['09272'];
+ok(frgE && frgE.web === 'https://www.freyung-grafenau.de/' && new URL(frgE.quelle).hostname === new URL(frgE.web).hostname, '[lra-frg] Landratsamt Freyung-Grafenau: Website = Domain des Impressums (Quelle)');
 console.log('Link-Prüfung (offline): ' + n + ' Prüfungen bestanden.');
