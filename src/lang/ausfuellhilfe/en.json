@@ -34,7 +34,7 @@
  "afh.w.lohn2": "Partner's gross monthly wage (brutto)",
  "afh.w.entbindung": "Expected due date (Entbindungstermin)",
  "afh.pdf.h": "Fill in the PDF form directly",
- "afh.pdf.text": "Download the form yourself from the website of the Federal Employment Agency (Bundesagentur für Arbeit, link above) and open it here. SoLo fills in safe details from your check: name, date of birth, address and clear amounts. You do the ticking, the date and the signature yourself.",
+ "afh.pdf.text": "Download the form yourself from the website of the Federal Employment Agency (Bundesagentur für Arbeit, link above) and open it here. SoLo fills in only a few details from “My details”: name, date of birth, address and phone. You fill in everything else yourself: amounts, ticks, date and signature.",
  "afh.pdf.privat": "Your original stays unchanged. SoLo saves a new file. Nothing leaves your device.",
  "afh.pdf.oeffnen": "Open PDF form",
  "afh.pdf.liest": "Reading the PDF …",
@@ -44,11 +44,11 @@
  "afh.pdf.kaputt": "SoLo could not read the PDF. Download it again from the authority's website.",
  "afh.pdf.keinFormular": "This PDF has no fields to fill in.",
  "afh.pdf.anderer": "This form belongs to a different application.",
- "afh.pdf.leer": "SoLo has no details for this form yet. Do the check first and enter your name and address under “My details”.",
+ "afh.pdf.leer": "SoLo has no details for this form yet. First enter your name, date of birth and address under “My details”.",
  "afh.pdf.kontrolle": "Check: this is what SoLo fills in",
  "afh.pdf.erkannt": "Recognised",
  "afh.pdf.pruefen": "Please check all fields – you sign the application.",
- "afh.pdf.aendern": "You can change or delete every value. All other fields stay empty: you fill them in yourself.",
+ "afh.pdf.aendern": "You can change or delete every value. SoLo does not change any other field: you fill them in yourself. The form is not finished after this.",
  "afh.pdf.stand": "The PDF already contained something. SoLo leaves it as it is. From your check",
  "afh.pdf.feld": "Field in the PDF",
  "afh.pdf.teilen": "Share or save as a new file",
@@ -308,5 +308,7 @@
  "afh.gsa.wohnen.pflege.unterlage": "Decision of the long-term care insurance (copy)",
  "afh.gsa.danach.titel": "After the application",
  "afh.gsa.danach.fristen.titel": "Deadlines set by the Sozialamt",
- "afh.gsa.danach.fristen.was": "If the Sozialamt sets a deadline for documents, keep it or ask for an extension in good time. Otherwise it can refuse the benefit for lack of cooperation."
+ "afh.gsa.danach.fristen.was": "If the Sozialamt sets a deadline for documents, keep it or ask for an extension in good time. Otherwise it can refuse the benefit for lack of cooperation.",
+ "afh.pdf.hw.HA:txtfPersonTel": "Voluntary information. You can leave the field empty.",
+ "afh.pdf.hw.KDU:txtfPersonStr": "This means the address of the flat for which you state costs. If that is a different address, change the four fields."
 }

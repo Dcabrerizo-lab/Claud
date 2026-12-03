@@ -272,7 +272,7 @@ var PdfAusfuellen = (function () {
       var inp = el('input'); inp.type = 'text'; inp.id = lid; inp.value = v.wert; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('dir', 'ltr');
       z.appendChild(lb); z.appendChild(inp);
       if (v.alt && v.alt !== v.vorschlag) z.appendChild(el('p', 'small muted', ui('stand') + ': ' + v.vorschlag));
-      if (v.hinweis) z.appendChild(el('p', 'small afh-pdf-hinweis', einf() && v.hinweis[1] ? v.hinweis[1] : v.hinweis[0]));
+      if (v.hinweis) z.appendChild(el('p', 'small afh-pdf-hinweis', c.text ? c.text('afh.pdf.hw.' + fa.vordruck + ':' + v.feld, v.hinweis) : einf() && v.hinweis[1] ? v.hinweis[1] : v.hinweis[0]));
       z.appendChild(el('p', 'small muted afh-pdf-name', ui('feld') + ': ' + v.feld));
       f.appendChild(z); felder.push([v.feld, inp]);
     });

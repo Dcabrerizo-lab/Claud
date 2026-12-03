@@ -34,7 +34,7 @@
  "afh.w.lohn2": "Mushaharka guud ee bishii ee lammaanaha (brutto)",
  "afh.w.entbindung": "Taariikhda dhalmada la filayo (Entbindungstermin)",
  "afh.pdf.h": "Si toos ah u buuxi foomka PDF",
- "afh.pdf.text": "Foomka adiga ka soo dejiso bogga Wakaaladda Federaalka ee Shaqada (Bundesagentur für Arbeit, xiriirka sare) oo halkan ku fur. SoLo wuxuu qorayaa xog la hubo oo ka timid hubintaada: magaca, taariikhda dhalashada, cinwaanka iyo lacagaha cad. Calaamadaynta, taariikhda iyo saxiixa adigaa samaynaya.",
+ "afh.pdf.text": "Foomka adiga ka soo dejiso bogga Wakaaladda Federaalka ee Shaqada (Bundesagentur für Arbeit, xiriirka sare) oo halkan ku fur. SoLo wuxuu ka qorayaa „Xogtayda“ xog yar oo kaliya: magaca, taariikhda dhalashada, cinwaanka iyo taleefanka. Wax kasta oo kale adigaa buuxinaya: lacagaha, calaamadaha, taariikhda iyo saxiixa.",
  "afh.pdf.privat": "Asalkaagu isma beddelayo. SoLo wuxuu kaydinayaa fayl cusub. Waxba kama baxaan qalabkaaga.",
  "afh.pdf.oeffnen": "Fur foomka PDF",
  "afh.pdf.liest": "PDF-ka waa la akhrinayaa …",
@@ -44,11 +44,11 @@
  "afh.pdf.kaputt": "SoLo ma akhrin karin PDF-ka. Mar kale ka soo deji bogga xafiiska.",
  "afh.pdf.keinFormular": "PDF-kan ma laha meelo la buuxiyo.",
  "afh.pdf.anderer": "Foomkani wuxuu ka tirsan yahay codsi kale.",
- "afh.pdf.leer": "SoLo weli xog uma hayo foomkan. Marka hore samee hubinta oo ku qor magacaaga iyo cinwaankaaga „Xogtayda“.",
+ "afh.pdf.leer": "SoLo weli xog uma hayo foomkan. Marka hore ku qor magacaaga, taariikhda dhalashada iyo cinwaankaaga „Xogtayda“.",
  "afh.pdf.kontrolle": "Hubin: tan ayuu SoLo qorayaa",
  "afh.pdf.erkannt": "Waa la aqoonsaday",
  "afh.pdf.pruefen": "Fadlan hubi dhammaan meelaha, adigaa saxiixaya codsiga.",
- "afh.pdf.aendern": "Waad beddeli kartaa ama tirtiri kartaa qiime kasta. Meelaha kale oo dhan way madhan yihiin: adigaa buuxinaya.",
+ "afh.pdf.aendern": "Waad beddeli kartaa ama tirtiri kartaa qiime kasta. SoLo ma beddelo meelaha kale: adigaa buuxinaya. Foomku weli ma dhammaystirna intaas kadib.",
  "afh.pdf.stand": "PDF-ka hore ayaa wax ugu qornaa. SoLo sidiisa ayuu u daynayaa. Hubintaada",
  "afh.pdf.feld": "Meesha PDF-ka",
  "afh.pdf.teilen": "La wadaag ama u kaydi fayl cusub ahaan",
@@ -308,5 +308,7 @@
  "afh.gsa.wohnen.pflege.unterlage": "Go'aanka caymiska daryeelka (koobi)",
  "afh.gsa.danach.titel": "Codsiga kadib",
  "afh.gsa.danach.fristen.titel": "Waqtiyada Sozialamt",
- "afh.gsa.danach.fristen.was": "Haddii Sozialamt u qabto waqti dukumentiyada, ilaali ama waqtigeeda codso dheereyn. Haddii kale wuu diidi karaa gargaarka iskaashi la'aan dartiis."
+ "afh.gsa.danach.fristen.was": "Haddii Sozialamt u qabto waqti dukumentiyada, ilaali ama waqtigeeda codso dheereyn. Haddii kale wuu diidi karaa gargaarka iskaashi la'aan dartiis.",
+ "afh.pdf.hw.HA:txtfPersonTel": "Xog ikhtiyaari ah. Meesha waad madhin kartaa.",
+ "afh.pdf.hw.KDU:txtfPersonStr": "Waxaa loola jeedaa cinwaanka guriga aad kharashkiisa sheegayso. Haddii uu yahay cinwaan kale, beddel afarta meelood."
 }

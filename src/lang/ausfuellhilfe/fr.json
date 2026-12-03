@@ -34,7 +34,7 @@
  "afh.w.lohn2": "Salaire brut mensuel du/de la partenaire (brutto)",
  "afh.w.entbindung": "Date prévue de l'accouchement (Entbindungstermin)",
  "afh.pdf.h": "Remplir directement le formulaire PDF",
- "afh.pdf.text": "Télécharge toi-même le formulaire sur le site de l'Agence fédérale pour l'emploi (Bundesagentur für Arbeit, lien ci-dessus) et ouvre-le ici. SoLo inscrit les données sûres de ton check : nom, date de naissance, adresse et montants clairs. Les cases à cocher, la date et la signature, tu les fais toi-même.",
+ "afh.pdf.text": "Télécharge toi-même le formulaire sur le site de l'Agence fédérale pour l'emploi (Bundesagentur für Arbeit, lien ci-dessus) et ouvre-le ici. SoLo n'inscrit que quelques données de « Mes données » : nom, date de naissance, adresse et téléphone. Tout le reste, tu le remplis toi-même : montants, cases à cocher, date et signature.",
  "afh.pdf.privat": "Ton original reste inchangé. SoLo enregistre un nouveau fichier. Rien ne quitte ton appareil.",
  "afh.pdf.oeffnen": "Ouvrir le formulaire PDF",
  "afh.pdf.liest": "Lecture du PDF …",
@@ -44,11 +44,11 @@
  "afh.pdf.kaputt": "SoLo n'a pas pu lire le PDF. Télécharge-le à nouveau sur le site de l'administration.",
  "afh.pdf.keinFormular": "Ce PDF n'a pas de champs à remplir.",
  "afh.pdf.anderer": "Ce formulaire appartient à une autre demande.",
- "afh.pdf.leer": "SoLo n'a pas encore de données pour ce formulaire. Fais d'abord le check et indique ton nom et ton adresse sous « Mes données ».",
+ "afh.pdf.leer": "SoLo n'a pas encore de données pour ce formulaire. Indique d'abord ton nom, ta date de naissance et ton adresse sous « Mes données ».",
  "afh.pdf.kontrolle": "Contrôle : voici ce que SoLo inscrit",
  "afh.pdf.erkannt": "Reconnu",
  "afh.pdf.pruefen": "Vérifie tous les champs, c'est toi qui signes la demande.",
- "afh.pdf.aendern": "Tu peux modifier ou effacer chaque valeur. Tous les autres champs restent vides : tu les remplis toi-même.",
+ "afh.pdf.aendern": "Tu peux modifier ou effacer chaque valeur. SoLo ne modifie aucun autre champ : tu les remplis toi-même. Le formulaire n'est pas encore terminé après cela.",
  "afh.pdf.stand": "Le PDF contenait déjà quelque chose. SoLo le laisse tel quel. De ton check",
  "afh.pdf.feld": "Champ dans le PDF",
  "afh.pdf.teilen": "Partager ou enregistrer comme nouveau fichier",
@@ -308,5 +308,7 @@
  "afh.gsa.wohnen.pflege.unterlage": "Décision de l'assurance dépendance (copie)",
  "afh.gsa.danach.titel": "Après la demande",
  "afh.gsa.danach.fristen.titel": "Délais du Sozialamt",
- "afh.gsa.danach.fristen.was": "Si le Sozialamt fixe un délai pour des documents, respecte-le ou demande à temps une prolongation. Sinon, il peut refuser la prestation pour défaut de coopération."
+ "afh.gsa.danach.fristen.was": "Si le Sozialamt fixe un délai pour des documents, respecte-le ou demande à temps une prolongation. Sinon, il peut refuser la prestation pour défaut de coopération.",
+ "afh.pdf.hw.HA:txtfPersonTel": "Information facultative. Tu peux laisser le champ vide.",
+ "afh.pdf.hw.KDU:txtfPersonStr": "Il s'agit de l'adresse du logement pour lequel tu indiques des frais. Si c'est une autre adresse, modifie les quatre champs."
 }

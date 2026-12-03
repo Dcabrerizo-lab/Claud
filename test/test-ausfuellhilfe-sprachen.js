@@ -17,8 +17,16 @@ const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [afh-spra
 
 const DE = A.texte();
 Object.keys(P.UI).forEach((k) => { DE['afh.pdf.' + k] = P.UI[k]; });
+Object.keys(P.HINWEIS || {}).forEach((k) => { DE['afh.pdf.hw.' + k] = P.HINWEIS[k]; });
 const keys = Object.keys(DE);
 ck('Deutsche Liste vollständig (Oberfläche, Werte, PDF, 5 Anträge)', keys.length > 250 && ['afh.ui.h', 'afh.w.miete', 'afh.pdf.h', 'afh.ggeld.titel', 'afh.gsa.danach.fristen.was'].every((k) => k in DE), keys.length);
+// Stand des Deutschen, nach dem übersetzt wurde (src/lang/ausfuellhilfe/_de-stand.json): Ändert jemand den deutschen Text, schlägt der Test fehl,
+// bis die 12 Übersetzungen nachgezogen sind und der Stand neu geschrieben ist (node test/test-ausfuellhilfe-sprachen.js --stand).
+const STAND = path.join(DIR, '_de-stand.json');
+if (process.argv.includes('--stand')) { fs.writeFileSync(STAND, JSON.stringify(Object.fromEntries(keys.map((k) => [k, DE[k][0]])), null, 1) + '\n'); console.log('Stand geschrieben: ' + STAND); }
+const stand = fs.existsSync(STAND) ? JSON.parse(fs.readFileSync(STAND, 'utf8')) : {};
+const neu = keys.filter((k) => stand[k] !== DE[k][0]);
+ck('Deutsch unverändert seit der Übersetzung (sonst Übersetzungen nachziehen, dann --stand)', neu.length === 0, neu.slice(0, 10));
 const para = (s) => (String(s).match(/§+\s*\d+[a-z]?/g) || []).sort().join(' ');
 const KUERZEL = /\b(?:Anlage [A-Z]{2,4}|UH[123]|KiZ \d(?:-[A-Za-z]+)?|jobcenter\.digital|kiz-digital\.de|BundID|IBAN|BAföG)\b/g;
 const kuerzel = (s) => [...new Set(String(s).match(KUERZEL) || [])].sort().join(' ');

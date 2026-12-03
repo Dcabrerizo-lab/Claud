@@ -34,7 +34,7 @@
  "afh.w.lohn2": "Miesięczne wynagrodzenie brutto partnera/partnerki (brutto)",
  "afh.w.entbindung": "Przewidywany termin porodu (Entbindungstermin)",
  "afh.pdf.h": "Wypełnij formularz PDF bezpośrednio",
- "afh.pdf.text": "Pobierz formularz sam/sama ze strony Federalnej Agencji Pracy (Bundesagentur für Arbeit, link powyżej) i otwórz go tutaj. SoLo wpisze pewne dane z twojego checku: imię i nazwisko, datę urodzenia, adres i jednoznaczne kwoty. Zaznaczanie, datę i podpis robisz sam/sama.",
+ "afh.pdf.text": "Pobierz formularz sam/sama ze strony Federalnej Agencji Pracy (Bundesagentur für Arbeit, link powyżej) i otwórz go tutaj. SoLo wpisuje tylko kilka danych z „Moje dane”: imię i nazwisko, datę urodzenia, adres i telefon. Wszystko inne wypełniasz sam/sama: kwoty, zaznaczenia, datę i podpis.",
  "afh.pdf.privat": "Twój oryginał pozostaje bez zmian. SoLo zapisuje nowy plik. Nic nie opuszcza twojego urządzenia.",
  "afh.pdf.oeffnen": "Otwórz formularz PDF",
  "afh.pdf.liest": "Odczytywanie PDF …",
@@ -44,11 +44,11 @@
  "afh.pdf.kaputt": "SoLo nie mogło odczytać PDF. Pobierz go jeszcze raz ze strony urzędu.",
  "afh.pdf.keinFormular": "Ten PDF nie ma pól do wypełnienia.",
  "afh.pdf.anderer": "Ten formularz należy do innego wniosku.",
- "afh.pdf.leer": "SoLo nie ma jeszcze danych do tego formularza. Najpierw zrób check i wpisz imię, nazwisko i adres w „Moje dane”.",
+ "afh.pdf.leer": "SoLo nie ma jeszcze danych do tego formularza. Najpierw wpisz imię i nazwisko, datę urodzenia i adres w „Moje dane”.",
  "afh.pdf.kontrolle": "Kontrola: to wpisze SoLo",
  "afh.pdf.erkannt": "Rozpoznano",
  "afh.pdf.pruefen": "Sprawdź wszystkie pola, to ty podpisujesz wniosek.",
- "afh.pdf.aendern": "Możesz zmienić lub usunąć każdą wartość. Wszystkie inne pola pozostają puste: wypełniasz je sam/sama.",
+ "afh.pdf.aendern": "Możesz zmienić lub usunąć każdą wartość. Innych pól SoLo nie zmienia: wypełniasz je sam/sama. Formularz nie jest potem jeszcze gotowy.",
  "afh.pdf.stand": "W PDF było już coś wpisane. SoLo zostawia to bez zmian. Z twojego checku",
  "afh.pdf.feld": "Pole w PDF",
  "afh.pdf.teilen": "Udostępnij lub zapisz jako nowy plik",
@@ -308,5 +308,7 @@
  "afh.gsa.wohnen.pflege.unterlage": "Decyzja ubezpieczenia pielęgnacyjnego (kopia)",
  "afh.gsa.danach.titel": "Po złożeniu wniosku",
  "afh.gsa.danach.fristen.titel": "Terminy Sozialamt",
- "afh.gsa.danach.fristen.was": "Jeśli Sozialamt wyznaczy termin na dokumenty, dotrzymaj go lub poproś na czas o przedłużenie. W przeciwnym razie może odmówić świadczenia z powodu braku współdziałania."
+ "afh.gsa.danach.fristen.was": "Jeśli Sozialamt wyznaczy termin na dokumenty, dotrzymaj go lub poproś na czas o przedłużenie. W przeciwnym razie może odmówić świadczenia z powodu braku współdziałania.",
+ "afh.pdf.hw.HA:txtfPersonTel": "Dane dobrowolne. Możesz zostawić pole puste.",
+ "afh.pdf.hw.KDU:txtfPersonStr": "Chodzi o adres mieszkania, za które podajesz koszty. Jeśli to inny adres, zmień te cztery pola."
 }

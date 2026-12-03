@@ -34,7 +34,7 @@
  "afh.w.lohn2": "Eşinin/partnerinin aylık brüt maaşı (brutto)",
  "afh.w.entbindung": "Tahmini doğum tarihi (Entbindungstermin)",
  "afh.pdf.h": "PDF formunu doğrudan doldur",
- "afh.pdf.text": "Formu Federal İş Ajansı'nın (Bundesagentur für Arbeit) sitesinden kendin indir (yukarıdaki bağlantı) ve burada aç. SoLo kontrolündeki güvenli bilgileri yazar: ad, doğum tarihi, adres ve net tutarlar. İşaretlemeyi, tarihi ve imzayı kendin yaparsın.",
+ "afh.pdf.text": "Formu Federal İş Ajansı'nın (Bundesagentur für Arbeit) sitesinden kendin indir (yukarıdaki bağlantı) ve burada aç. SoLo „Bilgilerim“ bölümünden sadece birkaç bilgi yazar: ad, doğum tarihi, adres ve telefon. Geri kalan her şeyi kendin doldurursun: tutarlar, işaretler, tarih ve imza.",
  "afh.pdf.privat": "Orijinal dosyan değişmez. SoLo yeni bir dosya kaydeder. Hiçbir şey cihazından çıkmaz.",
  "afh.pdf.oeffnen": "PDF formunu aç",
  "afh.pdf.liest": "PDF okunuyor …",
@@ -44,11 +44,11 @@
  "afh.pdf.kaputt": "SoLo PDF'i okuyamadı. Resmi kurumun sitesinden tekrar indir.",
  "afh.pdf.keinFormular": "Bu PDF'te doldurulacak alan yok.",
  "afh.pdf.anderer": "Bu form başka bir başvuruya ait.",
- "afh.pdf.leer": "SoLo'nun bu form için henüz bilgisi yok. Önce kontrolü yap ve „Bilgilerim“ bölümüne adını ve adresini yaz.",
+ "afh.pdf.leer": "SoLo'nun bu form için henüz bilgisi yok. Önce „Bilgilerim“ bölümüne adını, doğum tarihini ve adresini yaz.",
  "afh.pdf.kontrolle": "Kontrol: SoLo bunları yazar",
  "afh.pdf.erkannt": "Tanındı",
  "afh.pdf.pruefen": "Lütfen tüm alanları kontrol et, başvuruyu sen imzalıyorsun.",
- "afh.pdf.aendern": "Her değeri değiştirebilir veya silebilirsin. Diğer tüm alanlar boş kalır: onları kendin doldurursun.",
+ "afh.pdf.aendern": "Her değeri değiştirebilir veya silebilirsin. SoLo diğer alanları değiştirmez: onları kendin doldurursun. Form bundan sonra henüz bitmiş değildir.",
  "afh.pdf.stand": "PDF'te zaten bir şey yazıyordu. SoLo onu olduğu gibi bırakır. Kontrolünden",
  "afh.pdf.feld": "PDF'teki alan",
  "afh.pdf.teilen": "Yeni dosya olarak paylaş veya kaydet",
@@ -308,5 +308,7 @@
  "afh.gsa.wohnen.pflege.unterlage": "Bakım sigortasının kararı (fotokopi)",
  "afh.gsa.danach.titel": "Başvurudan sonra",
  "afh.gsa.danach.fristen.titel": "Sozialamt'ın süreleri",
- "afh.gsa.danach.fristen.was": "Sozialamt belgeler için bir süre verirse buna uy veya zamanında uzatma iste. Aksi halde katılım eksikliği nedeniyle yardımı reddedebilir."
+ "afh.gsa.danach.fristen.was": "Sozialamt belgeler için bir süre verirse buna uy veya zamanında uzatma iste. Aksi halde katılım eksikliği nedeniyle yardımı reddedebilir.",
+ "afh.pdf.hw.HA:txtfPersonTel": "İsteğe bağlı bilgi. Alanı boş bırakabilirsin.",
+ "afh.pdf.hw.KDU:txtfPersonStr": "Burada masraflarını belirttiğin konutun adresi kastediliyor. Bu başka bir adresse dört alanı değiştir."
 }

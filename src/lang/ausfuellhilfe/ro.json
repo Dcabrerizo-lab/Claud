@@ -34,7 +34,7 @@
  "afh.w.lohn2": "Salariul brut lunar al partenerului/partenerei (brutto)",
  "afh.w.entbindung": "Data probabilă a nașterii (Entbindungstermin)",
  "afh.pdf.h": "Completează direct formularul PDF",
- "afh.pdf.text": "Descarcă singur formularul de pe site-ul Agenției Federale pentru Ocuparea Forței de Muncă (Bundesagentur für Arbeit, linkul de mai sus) și deschide-l aici. SoLo completează date sigure din verificarea ta: nume, data nașterii, adresa și sume clare. Bifele, data și semnătura le faci tu.",
+ "afh.pdf.text": "Descarcă singur formularul de pe site-ul Agenției Federale pentru Ocuparea Forței de Muncă (Bundesagentur für Arbeit, linkul de mai sus) și deschide-l aici. SoLo completează doar câteva date din „Datele mele”: nume, data nașterii, adresa și telefonul. Restul îl completezi tu: sume, bife, data și semnătura.",
  "afh.pdf.privat": "Originalul tău rămâne neschimbat. SoLo salvează un fișier nou. Nimic nu părăsește dispozitivul tău.",
  "afh.pdf.oeffnen": "Deschide formularul PDF",
  "afh.pdf.liest": "Se citește PDF-ul …",
@@ -44,11 +44,11 @@
  "afh.pdf.kaputt": "SoLo nu a putut citi PDF-ul. Descarcă-l din nou de pe site-ul autorității.",
  "afh.pdf.keinFormular": "Acest PDF nu are câmpuri de completat.",
  "afh.pdf.anderer": "Acest formular aparține altei cereri.",
- "afh.pdf.leer": "SoLo nu are încă date pentru acest formular. Fă mai întâi verificarea și scrie numele și adresa la „Datele mele”.",
+ "afh.pdf.leer": "SoLo nu are încă date pentru acest formular. Scrie mai întâi numele, data nașterii și adresa la „Datele mele”.",
  "afh.pdf.kontrolle": "Control: asta completează SoLo",
  "afh.pdf.erkannt": "Recunoscut",
  "afh.pdf.pruefen": "Te rog verifică toate câmpurile, tu semnezi cererea.",
- "afh.pdf.aendern": "Poți modifica sau șterge orice valoare. Toate celelalte câmpuri rămân goale: le completezi tu.",
+ "afh.pdf.aendern": "Poți modifica sau șterge orice valoare. Celelalte câmpuri SoLo nu le modifică: le completezi tu. Formularul nu este încă gata după aceea.",
  "afh.pdf.stand": "În PDF era deja ceva scris. SoLo lasă așa. Din verificarea ta",
  "afh.pdf.feld": "Câmp în PDF",
  "afh.pdf.teilen": "Distribuie sau salvează ca fișier nou",
@@ -308,5 +308,7 @@
  "afh.gsa.wohnen.pflege.unterlage": "Decizia asigurării de îngrijire (copie)",
  "afh.gsa.danach.titel": "După cerere",
  "afh.gsa.danach.fristen.titel": "Termenele Sozialamt",
- "afh.gsa.danach.fristen.was": "Dacă Sozialamt stabilește un termen pentru documente, respectă-l sau cere din timp o prelungire. Altfel poate refuza prestația din lipsă de cooperare."
+ "afh.gsa.danach.fristen.was": "Dacă Sozialamt stabilește un termen pentru documente, respectă-l sau cere din timp o prelungire. Altfel poate refuza prestația din lipsă de cooperare.",
+ "afh.pdf.hw.HA:txtfPersonTel": "Informație opțională. Poți lăsa câmpul gol.",
+ "afh.pdf.hw.KDU:txtfPersonStr": "Este vorba de adresa locuinței pentru care declari costuri. Dacă este altă adresă, modifică cele patru câmpuri."
 }
