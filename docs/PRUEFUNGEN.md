@@ -66,7 +66,7 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 | Was | Wie |
 |---|---|
 | npm (Web und App) | `npm audit --omit=dev` für `package-lock.json` und `app/package-lock.json`, dazu OSV-Scanner (google/osv-scanner, feste Version mit Prüfsumme) |
-| Android | Gradle-Lockfile wird im Lauf erzeugt (Init-Skript `dependencyLocking`, Repo bleibt unverändert) und mit OSV geprüft |
+| Android | Gradle-Lockfile wird im Lauf erzeugt (Init-Skript `dependencyLocking`, Repo bleibt unverändert). Geprüft wird nur `releaseRuntimeClasspath` (was in der App landet). Build-Werkzeuge (Lint, AAPT, Kotlin-Compiler) bleiben draußen: Sie brachten im ersten Lauf 39 Fehlalarme (netty, protobuf, guava-jre), die nie auf ein Handy kommen |
 | iOS | Die App nutzt Swift Package Manager, kein CocoaPods. `Package.resolved` wird im Lauf erzeugt, soweit das unter Linux geht; sonst steht es im Bericht unter „nicht geprüft“. Die iOS-Plugins sind dieselben npm-Pakete wie in `app/package-lock.json` |
 | Befund | hoch/kritisch (CVSS ab 7,0; FIRST CVSS v3.1, Abschnitt 5) oder Schadcode (MAL-…) in Paketen, die mit der App ausgeliefert werden. Dann Issue mit Label `pruefung-sicherheit` (ein offenes Issue wird aktualisiert, nie doppelt), Lauf rot. Ohne Befund wird das offene Issue geschlossen |
 | Nicht als Befund | Entwicklungswerkzeuge (dev: Capacitor-CLI, ESLint, Playwright …). Sie landen nicht in der App und stehen nur im Bericht des Laufs |
