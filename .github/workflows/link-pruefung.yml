@@ -1,7 +1,7 @@
 # Wöchentliche Prüfung aller Links, die in der App erscheinen (tools/link-pruefung.js, Beschreibung in docs/PRUEFUNGEN.md).
 # Befunde (tote Links, Weiterleitung auf andere Domain/Startseite, geänderter Titel einer Formularseite) kommen in EIN Issue
 # mit Label „pruefung-links“ (wird aktualisiert, ohne Befund geschlossen). Alle Ergebnisse als Artefakt „link-pruefung“ (JSON).
-# Montags 03:41 UTC (außerhalb 6–9 Uhr Pacific). Dauer etwa 20–40 Minuten (höflich: Pause je Domain, 6 Domains gleichzeitig).
+# Montags 03:41 UTC (außerhalb 6–9 Uhr Pacific). Dauer etwa 20–40 Minuten (höflich: Pause je Domain, 10 Domains gleichzeitig).
 name: Link-Prüfung
 
 on:
