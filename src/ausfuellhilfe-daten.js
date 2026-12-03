@@ -41,6 +41,7 @@ var AusfuellhilfeDaten = (function () {
     baKI: { titel: 'Anlage KI (Kind unter 15 Jahren)', von: BA, stand: '10/2026', url: 'https://www.arbeitsagentur.de/datei/anlageki_ba033000.pdf' },
     baWEP: { titel: 'Anlage WEP (weitere Person ab 15 Jahren)', von: BA, stand: '10/2026', url: 'https://www.arbeitsagentur.de/datei/anlagewep_ba033100.pdf' },
     baSeite: { titel: 'Downloads: Formulare Grundsicherungsgeld', von: BA, stand: 'Seite ohne Datum, Vordrucke 10/2026', url: 'https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/downloads-arbeitslos-arbeit-finden' },
+    sgb2_37: { titel: '§ 37 SGB II (Antragserfordernis)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_2/__37.html' },
     sgb1_16: { titel: '§ 16 SGB I (Antragstellung)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_1/__16.html' },
     fkSeite: { titel: 'Formulare Kinderzuschlag', von: FK, stand: 'Seite ohne Datum', url: 'https://www.arbeitsagentur.de/familie-und-kinder/downloads-familie-und-kinder/formulare-kinderzuschlag' },
     fkKiz1: { titel: 'Antrag auf Kinderzuschlag (KiZ 1)', von: FK, stand: 'September 2024 (Vorblatt: Januar 2025)', url: 'https://www.arbeitsagentur.de/datei/kiz1-antrag_ba036540.pdf' },
@@ -51,9 +52,13 @@ var AusfuellhilfeDaten = (function () {
     byMZ: { titel: 'Antrag auf Wohngeld – Mietzuschuss (Bayern)', von: STMB, stand: 'Januar 2023', url: 'https://www.stmb.bayern.de/assets/stmi/wohnen/wohngeld/35_mz_antrag_bildschirm.pdf' },
     byErl: { titel: 'Erläuterungen zum Antrag auf Mietzuschuss (Bayern)', von: STMB, stand: 'Januar 2023', url: 'https://www.stmb.bayern.de/assets/stmi/wohnen/wohngeld/35_mz_erl%C3%A4uterungen.pdf' },
     byNachweise: { titel: 'Hinweisblatt Nachweise zum Wohngeldantrag (Mietzuschuss)', von: STMB, stand: '07/2026', url: 'https://www.stmb.bayern.de/assets/stmi/wohnen/wohngeld/hinweisblatt_nachweise_f%C3%BCr_mietzuschuss.pdf' },
+    wogg25: { titel: '§ 25 WoGG (Bewilligungszeitraum)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/wogg/__25.html' },
     pfAntrag: { titel: 'Pflegeleistungen beantragen', von: BMG, stand: '08.06.2026', url: 'https://gesund.bund.de/pflegeleistungen-beantragen' },
     pfCheck: { titel: 'Checkliste Pflegebegutachtung', von: BMG, stand: '23.06.2026', url: 'https://gesund.bund.de/pflege/checkliste-pflegebegutachtung' },
     sgb11_33: { titel: '§ 33 SGB XI (Leistungsvoraussetzungen)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_11/__33.html' },
+    sgb11_18c: { titel: '§ 18c SGB XI (Entscheidung über den Antrag, Fristen)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_11/__18c.html' },
+    sgb11_7b: { titel: '§ 7b SGB XI (Beratungsangebot, Beratungsgutscheine)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_11/__7b.html' },
+    sgb12_46: { titel: '§ 46 SGB XII (Zusammenarbeit mit den Trägern der Rentenversicherung)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_12/__46.html' },
     gsDRV: { titel: 'Die Grundsicherung für Bedürftige', von: 'Deutsche Rentenversicherung', stand: 'Seite ohne Datum', url: 'https://www.deutsche-rentenversicherung.de/DRV/DE/Rente/Allgemeine-Informationen/Rentenarten-und-Leistungen/Grundsicherung/grundsicherung_node.html' },
     gsBY: { titel: 'Sozialhilfe; Beantragung von Grundsicherung im Alter und bei Erwerbsminderung', von: 'BayernPortal (Freistaat Bayern)', stand: '24.10.2026', url: 'https://www.bayernportal.de/dokumente/leistung/295757274442' },
     sgb12_44: { titel: '§ 44 SGB XII (Antragserfordernis, Bewilligungszeitraum)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_12/__44.html' }
@@ -78,12 +83,12 @@ var AusfuellhilfeDaten = (function () {
       WEP: { name: 'Anlage WEP', stand: '10/2026', q: 'baWEP' }
     },
     jetzt: [
-      { t: ['Der Antrag wirkt in der Regel auf den Ersten des Monats zurück, in dem du ihn stellst. Stell ihn deshalb noch in diesem Monat.', 'Das Geld gibt es meist ab dem 1. Tag des Monats, in dem du den Antrag stellst. Stell den Antrag deshalb noch in diesem Monat.'], q: ['baAH'] },
+      { t: ['Der Antrag wirkt in der Regel auf den Ersten des Monats zurück, in dem du ihn stellst. Stell ihn deshalb noch in diesem Monat.', 'Das Geld gibt es meist ab dem 1. Tag des Monats, in dem du den Antrag stellst. Stell den Antrag deshalb noch in diesem Monat.'], q: ['baAH', 'sgb2_37'] },
       { t: ['Fehlt noch eine Unterlage, gib den Antrag trotzdem ab. Das Amt muss darauf hinwirken, dass unvollständige Angaben ergänzt werden.', 'Fehlt noch ein Papier? Gib den Antrag trotzdem ab. Das Amt sagt dir dann, was noch fehlt.'], q: ['sgb1_16'] },
-      { t: ['Leg nur Kopien bei, keine Originale. Bei Kontoauszügen darfst du einzelne Ausgaben schwärzen, Einnahmen nicht.', 'Gib nur Kopien ab. Keine Original-Papiere. Auf Konto-Auszügen darfst du manche Ausgaben schwarz machen. Einnahmen nicht.'], q: ['baHA', 'baAH'] }
+      { t: ['Leg nur Kopien bei, keine Originale. In Kontoauszügen darfst du nur bei Ausgaben besonders persönliche Angaben schwärzen (zum Beispiel Partei, Religion, Gesundheit); Betrag und Art der Buchung müssen erkennbar bleiben. Einnahmen nie schwärzen.', 'Gib nur Kopien ab. Keine Original-Papiere. Auf Konto-Auszügen darfst du bei Ausgaben sehr persönliche Angaben schwarz machen. Zum Beispiel den Namen von einer Partei oder Kirche. Der Betrag muss lesbar bleiben. Einnahmen nie schwarz machen.'], q: ['baHA', 'baAH'] }
     ],
     abschnitte: [
-      { id: 'a', titel: ['Persönliche Daten', 'Angaben zu dir'], vordruck: 'HA', nr: 'A, Nr. 1–16', fragen: [
+      { id: 'a', titel: ['Persönliche Daten', 'Angaben zu dir'], vordruck: 'HA', nr: 'A, Nr. 1–22', fragen: [
         { id: 'name', nr: '1–4', titel: ['Name, Geburtsdatum, Geburtsname', 'Name und Geburtstag'],
           was: ['Dein Vorname, Nachname und Geburtsdatum wie im Ausweis. Geburtsname nur, wenn du früher anders hießt.', 'Schreib deinen Namen wie im Ausweis. Und deinen Geburtstag. Hattest du früher einen anderen Nachnamen? Dann schreib ihn auch auf.'],
           unterlage: ['Personalausweis oder Pass', 'Ausweis oder Pass'],
@@ -123,7 +128,7 @@ var AusfuellhilfeDaten = (function () {
           was: ['Erwerbsfähig heißt: Du kannst gesundheitlich mindestens drei Stunden am Tag arbeiten, egal in welchem Beruf. Grundsicherungsgeld gibt es nur, wenn mindestens eine Person deiner Bedarfsgemeinschaft erwerbsfähig ist.', 'Kannst du jeden Tag 3 Stunden arbeiten? Egal welche Arbeit? Dann kreuz Ja an.'],
           q: ['baHA', 'baAH'] },
         { id: 'allein', nr: '35–38', titel: ['Alleinerziehend, schwanger, jünger als 25', 'Allein mit Kind, schwanger, unter 25'],
-          was: ['Für eine Schwangerschaft gibt es einen Mehrbedarf. Schwanger und nicht verheiratet: auch Anlage UH2. Unter 25 und ein Elternteil wohnt nicht bei dir: Anlage UH3.', 'Bist du schwanger? Dann kann es mehr Geld geben. Schwanger und nicht verheiratet: Du brauchst das Blatt UH2.'],
+          was: ['Für eine Schwangerschaft kann es einen Mehrbedarf geben. Schwanger und nicht verheiratet: auch Anlage UH2. Unter 25 und ein Elternteil wohnt nicht bei dir: Anlage UH3.', 'Bist du schwanger? Dann kann es mehr Geld geben. Schwanger und nicht verheiratet: Du brauchst das Blatt UH2.'],
           unterlage: ['Schwangerschaft: Mutterpass oder ärztliche Bescheinigung (das Jobcenter nimmt keine Kopie zur Akte; Kosten für eine Bescheinigung übernimmt es nicht)', 'Schwanger: Zeig den Mutter-Pass.'],
           q: ['baHA', 'baAH'], felder: [{ w: 'entbindung' }] },
         { id: 'schule', nr: '39–41', titel: ['Schule, Studium, Ausbildung', 'Schule, Studium, Ausbildung'],
@@ -162,7 +167,7 @@ var AusfuellhilfeDaten = (function () {
       ] },
       { id: 'g', titel: ['Wer wohnt bei dir?', 'Wer wohnt mit dir?'], vordruck: 'HA', nr: 'G, Nr. 79–81', fragen: [
         { id: 'mitwohnen', nr: '79–80', titel: ['Personen in der Wohnung', 'Wer wohnt mit dir?'],
-          was: ['Wer mit dir wohnt, entscheidet über die Anlagen: Partnerin oder Partner und Kinder von 15 bis 24 Jahren je eine Anlage WEP, Kinder unter 15 je eine Anlage KI, Verwandte je eine Anlage HG. Bei anderen Mitbewohnern prüft das Jobcenter, ob es die Anlage VE braucht.', 'Wer wohnt mit dir? Für jede Person gibt es ein eigenes Blatt: für den Partner und Kinder ab 15 das Blatt WEP. Für Kinder unter 15 das Blatt KI.'],
+          was: ['Wer mit dir wohnt, entscheidet über die Anlagen: Partnerin oder Partner und Kinder von 15 bis 24 Jahren je eine Anlage WEP, Kinder unter 15 je eine Anlage KI, Verwandte je eine Anlage HG (Eltern, wenn du selbst unter 25 bist: Anlage WEP). Bei anderen Mitbewohnern prüft das Jobcenter, ob es die Anlage VE braucht.', 'Wer wohnt mit dir? Für jede Person gibt es ein eigenes Blatt: für den Partner und Kinder ab 15 das Blatt WEP. Für Kinder unter 15 das Blatt KI.'],
           fehler: ['Für jedes Kind und jede Person ein eigenes Blatt. Ein Blatt für alle Kinder reicht nicht.', 'Jedes Kind braucht ein eigenes Blatt.'],
           q: ['baHA'], felder: [{ w: 'personen' }] },
         { id: 'kdu', nr: '81', titel: ['Kosten für Wohnung und Heizung', 'Kosten für die Wohnung'],
@@ -171,7 +176,7 @@ var AusfuellhilfeDaten = (function () {
       ] },
       { id: 'h', titel: ['Anlagen und Unterschrift', 'Zusatz-Blätter und Unterschrift'], vordruck: 'HA', nr: 'H und I, Nr. 82–85', fragen: [
         { id: 'immer', nr: 'H', titel: ['Was immer dazugehört', 'Was du immer brauchst'],
-          was: ['Anlage VM einmal für die ganze Bedarfsgemeinschaft; Anlage EK für jede Person; Kontoauszüge der letzten drei Monate von allen Konten aller Personen, vollständig und lückenlos. Anlage EKS bei Selbstständigkeit.', 'Das Blatt VM brauchst du einmal. Das Blatt EK für jede Person. Dazu Konto-Auszüge von den letzten 3 Monaten. Von allen Konten.'],
+          was: ['Anlage VM einmal für die ganze Bedarfsgemeinschaft; Anlage EK für jede Person ab 15 Jahren; Kontoauszüge der letzten drei Monate von allen Konten aller Personen, vollständig und lückenlos. Anlage EKS bei Selbstständigkeit.', 'Das Blatt VM brauchst du einmal. Das Blatt EK für jede Person ab 15 Jahren. Dazu Konto-Auszüge von den letzten 3 Monaten. Von allen Konten.'],
           fehler: ['Kontoauszüge fehlen oder haben Lücken. Auch PayPal und andere Online-Konten zählen.', 'Es fehlen Konto-Auszüge. Auch PayPal ist ein Konto.'],
           q: ['baHA', 'baVM'] },
         { id: 'unterschrift', nr: '82–85', titel: ['Datum und Unterschrift', 'Datum und Unterschrift'],
@@ -197,7 +202,7 @@ var AusfuellhilfeDaten = (function () {
           was: ['Du kannst wählen, ob das Jobcenter die Miete direkt an die Vermieterin oder den Vermieter überweist. Dann Name, Anschrift und IBAN des Vermieters angeben. Willst du das nicht, darfst du die Angaben zum Vermieter in der Kopie des Mietvertrags schwärzen.', 'Soll das Amt die Miete direkt an den Vermieter zahlen? Dann schreib Name und Konto vom Vermieter auf.'],
           q: ['baKDU', 'baAH'] }
       ] },
-      { id: 'ek', titel: ['Anlage EK: Einkommen', 'Blatt EK: Einkommen'], vordruck: 'EK', nr: 'Nr. 5–37', fragen: [
+      { id: 'ek', titel: ['Anlage EK: Einkommen', 'Blatt EK: Einkommen'], vordruck: 'EK', nr: 'Nr. 1–37', fragen: [
         { id: 'fuer', nr: '1–7', titel: ['Für wen?', 'Für wen?'],
           was: ['Eine Anlage EK für jede Person ab 15 Jahren. Oben (A) stehen immer deine Daten, in B die Person, um die es geht.', 'Jede Person ab 15 Jahren braucht ein eigenes Blatt EK. Oben stehst immer du. Darunter die Person, um die es geht.'],
           q: ['baEK'], felder: [{ w: 'vorname', pdf: 'txtfPersonVorname' }, { w: 'nachname', pdf: 'txtfPersonNachname' }, { w: 'geb', pdf: 'datePersonGebDatum' }] },
@@ -206,11 +211,11 @@ var AusfuellhilfeDaten = (function () {
           unterlage: ['Lohnabrechnungen zusammen mit Kontoauszügen; Einkommensbescheinigung (füllt der Arbeitgeber aus)', 'Lohn-Abrechnungen und Konto-Auszüge'],
           q: ['baEK'], felder: [{ w: 'lohn1' }] },
         { id: 'einnahmen', nr: '21–23', titel: ['Andere Einnahmen', 'Anderes Geld'],
-          was: ['Alles ankreuzen, was die Person bekommt, auch für Kinder unter 15 (zum Beispiel Kindergeld): Wohngeld, Arbeitslosengeld, Krankengeld, Elterngeld, Kinderzuschlag, Unterhalt, Unterhaltsvorschuss, Renten, auch Einnahmen aus Plattformen wie Instagram, TikTok, YouTube oder ebay. Grundsicherungsgeld nicht eintragen.', 'Kreuz alles an, was die Person an Geld bekommt. Auch Kinder-Geld. Auch Geld von Internet-Seiten wie ebay oder YouTube.'],
+          was: ['Alles ankreuzen, was die Person bekommt, auch für Kinder unter 15 (zum Beispiel Kindergeld): Wohngeld, Arbeitslosengeld, Krankengeld, Elterngeld, Kinderzuschlag, Unterhalt, Unterhaltsvorschuss, Renten, auch Einnahmen aus Plattformen wie Instagram, TikTok, YouTube oder ebay. Grundsicherungsgeld nicht eintragen. Bei Selbstständigkeit (Nr. 21) kommt die Anlage EKS dazu.', 'Kreuz alles an, was die Person an Geld bekommt. Auch Kinder-Geld. Auch Geld von Internet-Seiten wie ebay oder YouTube.'],
           fehler: ['Kindergeld vergessen: Es gehört in die Anlage EK, auch wenn es für ein Kind unter 15 ist.', 'Das Kinder-Geld vergessen. Schreib es auf.'],
           q: ['baEK'] },
         { id: 'ausgaben', nr: '24–37', titel: ['Fahrtkosten, Versicherungen, Unterhalt', 'Ausgaben'],
-          was: ['Fahrten zur Arbeit (kürzeste Strecke in km, Tage pro Woche), Arbeitsmittel, Kfz-Haftpflicht, Riester-Rente, gezahlter Unterhalt. Ein Grundbetrag wird pauschal nicht angerechnet; was darüber hinausgeht, prüft das Jobcenter einzeln.', 'Fährst du zur Arbeit? Wie viele Kilometer? Zahlst du Auto-Versicherung oder Unterhalt? Schreib es auf. Das Amt zieht manche Kosten ab.'],
+          was: ['Fahrten zur Arbeit (kürzeste Strecke in km, Tage pro Woche), Arbeitsmittel, Kfz-Haftpflicht, Riester-Rente, gezahlter Unterhalt. Vom Einkommen aus Arbeit zieht das Jobcenter pauschal einen Grundbetrag ab; höhere Ausgaben prüft es einzeln.', 'Fährst du zur Arbeit? Wie viele Kilometer? Zahlst du Auto-Versicherung oder Unterhalt? Schreib es auf. Das Amt zieht manche Kosten ab.'],
           unterlage: ['Fahrschein, Versicherungspolicen, Unterhaltstitel und Zahlungsnachweise', 'Fahr-Karte, Versicherungs-Brief, Nachweis über Unterhalt'],
           q: ['baEK', 'baAH'] }
       ] },
@@ -249,9 +254,9 @@ var AusfuellhilfeDaten = (function () {
       ERL: { name: 'Erläuterungen zum Antrag (Bayern)', stand: 'Januar 2023', q: 'byErl' }
     },
     jetzt: [
-      { t: ['Wohngeld gibt es frühestens ab dem Monat, in dem der Antrag bei der Wohngeldbehörde eingeht. Stell ihn deshalb bald.', 'Wohn-Geld gibt es erst ab dem Monat, in dem dein Antrag beim Amt ankommt. Stell den Antrag bald.'], q: ['bySeite'] },
+      { t: ['Wohngeld gibt es frühestens ab dem Monat, in dem der Antrag bei der Wohngeldbehörde eingeht. Stell ihn deshalb bald.', 'Wohn-Geld gibt es erst ab dem Monat, in dem dein Antrag beim Amt ankommt. Stell den Antrag bald.'], q: ['bySeite', 'wogg25'] },
       { t: ['Hast du einen Nachweis vergessen, kannst du ihn nachreichen.', 'Fehlt ein Papier? Du kannst es später schicken.'], q: ['bySeite'] },
-      { t: ['Wohngeld gibt es in der Regel für zwölf Monate. Danach brauchst du einen neuen Antrag.', 'Wohn-Geld gibt es meist für 12 Monate. Dann musst du einen neuen Antrag stellen.'], q: ['bySeite'] }
+      { t: ['Wohngeld gibt es in der Regel für zwölf Monate. Danach brauchst du einen neuen Antrag.', 'Wohn-Geld gibt es meist für 12 Monate. Dann musst du einen neuen Antrag stellen.'], q: ['bySeite', 'wogg25'] }
     ],
     abschnitte: [
       { id: 'person', titel: ['Antragsteller und Haushalt', 'Du und dein Haushalt'], vordruck: 'MZ', nr: 'Nr. 1–10', fragen: [
@@ -267,9 +272,9 @@ var AusfuellhilfeDaten = (function () {
       ] },
       { id: 'transfer', titel: ['Andere Sozialleistungen', 'Anderes Geld vom Amt'], vordruck: 'MZ', nr: 'Nr. 11–12', fragen: [
         { id: 'transfer', nr: '11', titel: ['Grundsicherungsgeld, Sozialhilfe und Ähnliches', 'Grundsicherungs-Geld oder Sozial-Hilfe'],
-          was: ['Wer solche Leistungen bekommt oder beantragt hat und dabei Wohnkosten berücksichtigt werden, ist in der Regel vom Wohngeld ausgeschlossen. Im bayerischen Vordruck steht dafür noch „Bürgergeld“. Wird ein solcher Antrag abgelehnt, kannst du bis zum Ende des Folgemonats auch rückwirkend Wohngeld beantragen (Ablehnungsbescheid beilegen).', 'Bekommst du schon Geld vom Jobcenter oder Sozial-Amt für die Wohnung? Dann gibt es meist kein Wohn-Geld. Wurde dein Antrag dort abgelehnt? Dann kannst du Wohn-Geld bis Ende vom nächsten Monat auch für früher beantragen.'],
+          was: ['Wer solche Leistungen bekommt oder beantragt hat und dabei Wohnkosten berücksichtigt werden, ist in der Regel vom Wohngeld ausgeschlossen. Im bayerischen Vordruck steht dafür noch „Bürgergeld“. Wird ein solcher Antrag abgelehnt, kannst du Wohngeld auch rückwirkend beantragen: bis zum Ende des Monats nach dem Monat, in dem du von der Ablehnung erfahren hast (Ablehnungsbescheid beilegen).', 'Bekommst du schon Geld vom Jobcenter oder Sozial-Amt für die Wohnung? Dann gibt es meist kein Wohn-Geld. Wurde dein Antrag dort abgelehnt? Dann kannst du Wohn-Geld auch für früher beantragen. Das geht bis zum Ende vom nächsten Monat, nachdem du die Ablehnung bekommen hast. Leg den Brief mit der Ablehnung bei.'],
           unterlage: ['Bescheide über die Leistungen', 'Die Briefe vom Amt'],
-          q: ['byMZ', 'byErl'] },
+          q: ['byMZ', 'byErl', 'wogg25'] },
         { id: 'andere', nr: '12', titel: ['Rente, Unterhaltsvorschuss, Kinderzuschlag, BAföG', 'Rente, Kinder-Zuschlag und anderes'],
           was: ['Kreuz alle diese Leistungen an, auch wenn sie nur beantragt sind. Schon den Antrag musst du der Wohngeldbehörde mitteilen.', 'Kreuz an, was du bekommst oder beantragt hast.'],
           unterlage: ['Aktuelle Bescheide', 'Die Briefe vom Amt'],
@@ -363,14 +368,14 @@ var AusfuellhilfeDaten = (function () {
           unterlage: ['Mietvertrag oder aktuelle Mietbescheinigung; Kontoauszug, wenn der Mietvertrag älter als ein Jahr ist; Wohngeldbescheid, wenn beantragt', 'Miet-Vertrag. Ist er älter als 1 Jahr? Dann auch ein Konto-Auszug.'],
           q: ['fkAnA', 'fkH'], felder: [{ w: 'miete' }, { w: 'heizkosten' }, { w: 'warmwasser' }] },
         { id: 'vermoegen', nr: '3', titel: ['Erhebliches Vermögen', 'Viel Erspartes?'],
-          was: ['Eine Selbstauskunft für die ganze Familie: Ja nur, wenn ihr zusammen erhebliches Vermögen habt. Die Grenzen je Personenzahl stehen im Formular bei Punkt 3. Bei Ja kommt die „Anlage zum erheblichen Vermögen“ (KiZ 6) dazu.', 'Habt ihr sehr viel Geld gespart? Die Grenze steht im Formular bei Punkt 3. Meist kreuzt man Nein an.'],
+          was: ['Eine Selbstauskunft für die ganze Familie: Ja nur, wenn ihr zusammen erhebliches Vermögen habt. Die Grenzen je Personenzahl stehen im Formular bei Punkt 3. Bei Ja kommt die „Anlage zum erheblichen Vermögen“ dazu.', 'Habt ihr sehr viel Geld gespart? Die Grenze steht im Formular bei Punkt 3. Kreuz Ja nur an, wenn ihr zusammen mehr habt.'],
           q: ['fkAnA', 'fkH'] },
         { id: 'mehrbedarf', nr: '4', titel: ['Mehrbedarfe', 'Besondere Kosten'],
-          was: ['Freiwillig: Schwangerschaft (mit Entbindungstermin), Schwerbehinderung, kostenaufwändige Ernährung (KiZ 7), Alleinerziehung. Ein Mehrbedarf erhöht den Kinderzuschlag nicht; er kann aber dazu führen, dass weniger Einkommen angerechnet wird oder dass statt Kinderzuschlag Grundsicherungsgeld in Frage kommt.', 'Das musst du nicht ausfüllen. Bist du schwanger? Dann schreib den Geburts-Termin auf.'],
+          was: ['Freiwillig: Schwangerschaft (mit Entbindungstermin), Schwerbehinderung, kostenaufwändige Ernährung (KiZ 7), Alleinerziehung. Ein Mehrbedarf erhöht den Kinderzuschlag nicht; er kann aber dazu führen, dass weniger Einkommen angerechnet wird oder dass statt Kinderzuschlag Grundsicherungsgeld in Frage kommt.', 'Das musst du nicht ausfüllen. Bist du schwanger? Dann schreib den Geburts-Termin auf. Der Kinder-Zuschlag wird dadurch nicht höher. Aber vielleicht zählt dann weniger von deinem Einkommen.'],
           q: ['fkAnA', 'fkH'], felder: [{ w: 'entbindung' }] },
         { id: 'einnahmen', nr: '5', titel: ['Einnahmen der letzten sechs Monate', 'Geld der letzten 6 Monate'],
           was: ['Alle Einnahmen von dir und deiner Partnerin oder deinem Partner in den sechs Monaten vor dem Antrag: Lohn (auch Minijob), Selbstständigkeit, Freiwilligendienst, andere Leistungen, Unterhalt für euch selbst, Vermietung, Sonstiges.', 'Schreib alles Geld auf, das ihr in den letzten 6 Monaten bekommen habt. Auch Mini-Job.'],
-          unterlage: ['Lohnabrechnungen der sechs Monate oder Verdienstbescheinigung (KiZ 5); Bescheide über andere Leistungen mit Nachweis der Auszahlung', 'Lohn-Abrechnungen von 6 Monaten'],
+          unterlage: ['Lohnabrechnungen der sechs Monate oder der Vordruck „Verdienstbescheinigung des Arbeitgebers“; Bescheide über andere Leistungen mit Nachweis der Auszahlung', 'Lohn-Abrechnungen von 6 Monaten'],
           fehler: ['Einnahmen auf Kontoauszügen geschwärzt. Einnahmen dürfen nicht geschwärzt werden.', 'Einnahmen auf dem Konto-Auszug nicht schwarz machen.'],
           q: ['fkAnA', 'fkH'], felder: [{ w: 'lohn1' }, { w: 'lohn2' }] },
         { id: 'ausgaben', nr: '6', titel: ['Ausgaben der letzten sechs Monate', 'Ausgaben'],
@@ -383,7 +388,7 @@ var AusfuellhilfeDaten = (function () {
           unterlage: ['Bei Schule oder Studium aktuelle Nachweise', 'Bescheinigung von der Schule'],
           q: ['fkAnK', 'fkH'] },
         { id: 'unterhalt', nr: '3', titel: ['Einnahmen des Kindes, Unterhalt', 'Geld vom Kind, Unterhalt'],
-          was: ['Einnahmen des Kindes in den sechs Monaten vor dem Antrag, auch Unterhalt oder Unterhaltsvorschuss. Lebt der andere Elternteil nicht bei euch, kann die „Anlage zu Unterhalt und Unterhaltsvorschuss“ (KiZ 5c) nötig sein; wann, steht im Formular bei Punkt 3.', 'Bekommt das Kind Unterhalt? Dann schreib es auf. Wohnt der andere Eltern-Teil woanders? Dann brauchst du vielleicht das Blatt KiZ 5c.'],
+          was: ['Einnahmen des Kindes in den sechs Monaten vor dem Antrag, auch Unterhalt oder Unterhaltsvorschuss. Lebt der andere Elternteil nicht bei euch, kann die „Anlage zu Unterhalt und Unterhaltsvorschuss“ nötig sein; wann, steht im Formular bei Punkt 3.', 'Bekommt das Kind Unterhalt? Dann schreib es auf. Wohnt der andere Eltern-Teil woanders? Dann brauchst du vielleicht das Blatt „Anlage zu Unterhalt und Unterhaltsvorschuss“.'],
           unterlage: ['Kontoauszüge mit den Unterhaltszahlungen, Bescheid über Unterhaltsvorschuss', 'Konto-Auszüge mit dem Unterhalt'],
           q: ['fkAnK', 'fkH'] }
       ] }
@@ -402,7 +407,7 @@ var AusfuellhilfeDaten = (function () {
     vordrucke: {},
     jetzt: [
       { t: ['Der Antrag geht formlos: Ein Satz wie „Hiermit beantrage ich Leistungen der Pflegeversicherung“ reicht, schriftlich oder mündlich.', 'Ein Satz reicht: „Hiermit beantrage ich Leistungen der Pflege-Versicherung.“ Du kannst ihn schreiben oder sagen.'], q: ['pfAntrag'] },
-      { t: ['Leistungen gibt es ab dem Antrag; stellst du ihn später als im Monat, in dem die Pflegebedürftigkeit begonnen hat, ab Beginn des Antragsmonats. Stell ihn deshalb früh.', 'Geld gibt es erst ab dem Monat, in dem du den Antrag stellst. Stell ihn früh.'], q: ['sgb11_33', 'pfAntrag'] },
+      { t: ['Leistungen gibt es ab dem Antrag; stellst du ihn später als im Monat, in dem die Pflegebedürftigkeit begonnen hat, ab Beginn des Antragsmonats. Stell ihn deshalb früh.', 'Geld gibt es frühestens ab dem Monat, in dem du den Antrag stellst. Für frühere Monate gibt es nichts. Stell ihn früh.'], q: ['sgb11_33', 'pfAntrag'] },
       { t: ['Am Telefon hast du keinen Beleg über den Tag des Antrags. Besser schriftlich oder im Kundenzentrum quittieren lassen; nach einem Anruf um eine schriftliche Eingangsbestätigung bitten.', 'Rufst du an? Dann bitte um eine schriftliche Bestätigung. Besser: Schreib einen Brief.'], q: ['pfAntrag', 'pfCheck'] }
     ],
     abschnitte: [
@@ -421,8 +426,8 @@ var AusfuellhilfeDaten = (function () {
           q: ['pfAntrag'], felder: [{ w: 'vorname' }, { w: 'nachname' }, { w: 'geb' }, { w: 'anschrift' }, { w: 'tel' }] },
         { id: 'leistungen', nr: '2', titel: ['Welche Leistungen?', 'Welche Hilfe willst du?'],
           was: ['Schon im Formular gibst du an, welche Leistungen du willst. Überleg vorher: Pflege zu Hause oder im Heim? Pflegen Angehörige? Braucht es einen ambulanten Pflegedienst? Ändern geht später jederzeit mit einem Änderungsantrag.', 'Im Formular kreuzt du an, welche Hilfe du willst. Zum Beispiel Geld für Angehörige oder einen Pflege-Dienst. Du kannst es später ändern.'],
-          fehler: ['Unsicher? Die Pflegeberatung ist kostenlos und hilft beim Ausfüllen (Termin innerhalb von zwei Wochen nach dem Antrag).', 'Lass dir helfen. Die Pflege-Beratung kostet nichts.'],
-          q: ['pfAntrag'] }
+          fehler: ['Unsicher? Die Pflegeberatung ist kostenlos. Die Pflegekasse muss dir einen Termin innerhalb von zwei Wochen nach dem Antrag anbieten oder einen Beratungsgutschein geben.', 'Lass dir helfen. Die Pflege-Beratung kostet nichts.'],
+          q: ['pfAntrag', 'sgb11_7b'] }
       ] },
       { id: 'begutachtung', titel: ['Die Begutachtung vorbereiten', 'Der Besuch vom Gutachter'], vordruck: '', nr: 'Schritt 3', fragen: [
         { id: 'unterlagen', nr: '3', titel: ['Unterlagen bereitlegen', 'Papiere bereitlegen'],
@@ -431,7 +436,7 @@ var AusfuellhilfeDaten = (function () {
           q: ['pfCheck'] },
         { id: 'frist', nr: '3', titel: ['Wie lange es dauert', 'Wie lange es dauert'],
           was: ['In der Regel hat die Pflegekasse 25 Arbeitstage für die Entscheidung; in bestimmten Fällen (zum Beispiel Krankenhaus, Hospiz) kürzer.', 'Meist entscheidet die Pflege-Kasse in 25 Arbeits-Tagen.'],
-          q: ['pfAntrag'] }
+          q: ['pfAntrag', 'sgb11_18c'] }
       ] }
     ]
   };
@@ -442,15 +447,15 @@ var AusfuellhilfeDaten = (function () {
   var gsa = {
     leistung: 'gsa',
     titel: ['Antrag auf Grundsicherung im Alter und bei Erwerbsminderung', 'Antrag auf Grundsicherung im Alter'],
-    stelle: ['Beim Sozialamt deiner Stadt oder deines Landkreises. Die Rentenversicherung nimmt den Antrag auch an und leitet ihn weiter.', 'Beim Sozial-Amt. Du kannst den Antrag auch bei der Renten-Versicherung abgeben.'],
+    stelle: ['Beim Sozialamt deiner Stadt oder deines Landkreises. Die Rentenversicherung nimmt den Antrag auch an und leitet ihn weiter; schneller geht es direkt beim Sozialamt.', 'Beim Sozial-Amt. Du kannst den Antrag auch bei der Renten-Versicherung abgeben. Direkt beim Sozial-Amt geht es schneller.'],
     formular: { titel: 'Die Grundsicherung für Bedürftige (Deutsche Rentenversicherung)', url: Q.gsDRV.url, stand: 'Seite ohne Datum, abgerufen 03.12.2026', q: 'gsDRV' },
     land: { BY: { titel: 'BayernPortal: Grundsicherung im Alter beantragen', url: Q.gsBY.url, stand: '24.10.2026', q: 'gsBY' } },
     keinVordruck: ['Es gibt keinen bundesweit einheitlichen Vordruck. Das Sozialamt hat ein eigenes Formular; bei kleiner Rente legt die Rentenversicherung ein Antragsformular dem Rentenbescheid bei. Sonst forderst du es beim Sozialamt an. SoLo erklärt, was die Formulare fragen.', 'Es gibt kein Formular, das überall gleich ist. Das Sozial-Amt hat ein eigenes Formular. Bei kleiner Rente kommt es mit dem Renten-Bescheid.'],
     vordrucke: {},
     jetzt: [
       { t: ['Grundsicherung gibt es nur auf Antrag. Er wirkt auf den Ersten des Monats zurück, in dem du ihn stellst, wenn die Voraussetzungen in diesem Monat vorliegen. Für frühere Monate gibt es nichts.', 'Grundsicherung gibt es nur, wenn du einen Antrag stellst. Das Geld gibt es ab dem 1. Tag von dem Monat. Für frühere Monate gibt es kein Geld.'], q: ['sgb12_44', 'gsDRV'] },
-      { t: ['Bewilligt wird in der Regel für zwölf Monate. Danach brauchst du einen neuen Antrag.', 'Du bekommst das Geld meist für 12 Monate. Dann stellst du einen neuen Antrag.'], q: ['sgb12_44', 'gsDRV'] },
-      { t: ['Ein Antrag bei der Rentenversicherung oder einer anderen Stelle wird an das Sozialamt weitergeleitet und zählt ab dem Tag, an dem er dort eingegangen ist.', 'Du kannst den Antrag auch bei einem anderen Amt abgeben. Er zählt ab dem Tag, an dem du ihn abgibst.'], q: ['sgb1_16', 'gsDRV'] }
+      { t: ['Bewilligt wird in der Regel für zwölf Monate. Danach verlangt das Sozialamt in der Regel einen neuen Antrag mit aktuellen Nachweisen: rechtzeitig vor Ablauf kümmern.', 'Du bekommst das Geld meist für 12 Monate. Dann will das Amt meist einen neuen Antrag. Kümmere dich vorher darum.'], q: ['sgb12_44', 'gsDRV'] },
+      { t: ['Ein Antrag bei der Rentenversicherung, einem anderen Sozialleistungsträger (zum Beispiel Krankenkasse, Jobcenter) oder einer Gemeinde wird an das Sozialamt weitergeleitet und zählt ab dem Tag, an dem er dort eingegangen ist. Lass dir den Eingang bestätigen.', 'Du kannst den Antrag auch bei der Renten-Versicherung oder im Rathaus abgeben. Er zählt ab dem Tag, an dem du ihn dort abgibst. Lass dir den Tag bestätigen.'], q: ['sgb1_16', 'sgb12_46', 'gsDRV'] }
     ],
     abschnitte: [
       { id: 'person', titel: ['Angaben zu dir und deinem Haushalt', 'Du und dein Haushalt'], vordruck: '', nr: 'Abschnitt Person', fragen: [
