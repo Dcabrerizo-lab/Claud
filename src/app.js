@@ -831,6 +831,7 @@
     if (window.Schritte) Schritte.render(); // Frage für Frage (src/schritte.js) in der neuen Sprache
     bereicheText();
     vgRender();
+    if (window.Kontoauszug) Kontoauszug.sprache(); // Knopf und offenes Blatt (Deutsch / Einfache Sprache)
     schalterText(); einstStatus(); ordnerRender();
     soloVlEinst(); if (window.VORLESEN && window.VORLESEN.aktualisieren) window.VORLESEN.aktualisieren(); // Vorlesen: Beschriftungen (auch Einfache Sprache)
     if (typeof PflegeAssistent !== 'undefined' && $('pflegeAssist').firstChild) paStarten(false); // Pflege-Einschätzung (Einfache Sprache) an derselben Stelle neu zeichnen
@@ -3341,11 +3342,35 @@
       wegSpeichern: function (w) { if (w) Store.set('lotse.checkWeg', w); else Store.remove('lotse.checkWeg'); },
       frageAus: function (id) { return VAR_PFLEGE && VAR_FRAGEN_AUS.indexOf(id) >= 0; },
       fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt
-      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); sfAllesZeigen(); },
+      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); sfAllesZeigen(); kaSchritte(); },
       kurz: !VAR_PFLEGE, bewerte: function (s) { return Rules.evaluate(s); }, // kurzer Kern mit Sammelfrage und „Genauer rechnen“ (nur SoLo)
       verzoegerung: window.__SOLO_TEST__ ? 0 : 250
     }, $('schritte'));
     Store.get('lotse.checkWeg', function (v) { Schritte.wegLaden(v || (VAR_PFLEGE && !beratung ? 'schritt' : v), beratung); }); // Pflege-Variante: Frage für Frage als Standard
+  }
+  // Werte vom Kontoauszug übernehmen (src/kontoauszug.js, docs/KONTOAUSZUG.md): nur mit Schalter KONTOAUSZUG (scripts/build.js; Start-Version und
+  // SoLo Pflege & Rente: aus). Einstieg: dezenter Knopf unter der Einleitung zum Einkommen (Formular) bzw. auf der Einkommensfrage (Frage für Frage).
+  // Texterkennung wie beim Brief-Scan: App ML Kit / Vision (fotoText), Browser Tesseract (ocr) bzw. pdf.js (pdfLesen). Übernommen wird nur,
+  // was die Person auf „Das haben wir gefunden“ ankreuzt; Foto und Text verwirft das Modul nach der Erkennung.
+  var KONTOAUSZUG = /*KONTOAUSZUG-AN*/ true;
+  function kaSchritte() {
+    if (!KONTOAUSZUG || !window.Kontoauszug || !window.Schritte || !Schritte.pos || Schritte.pos() !== 'ek1Art' || !$('schritte')) return;
+    var z = $('schritte').querySelector('.es-wahl') || $('sfFrage'); if (z) Kontoauszug.einstieg(z);
+  }
+  if (window.Kontoauszug && KONTOAUSZUG) {
+    Kontoauszug.init({
+      t: tL, lang: function () { return lang; }, einfach: function () { return einfachSprache; }, state: function () { return state; },
+      nativ: NATIVE, foto: fotoText, ocr: ocr, pdf: pdfLesen,
+      uebernehmen: function (setze, bezug) {
+        Object.keys(setze).forEach(function (k) { state[k] = setze[k]; });
+        Object.keys(bezug).forEach(function (k) { state.bezug[k] = true; });
+        writeForm(); buildSelects(); touched();
+        if (window.Schritte) Schritte.render();
+      },
+      geschlossen: function () { if (window.Schritte) Schritte.render(); if (navBereit) Navigation.melde(); }
+    });
+    if (document.querySelector('[data-t="ek.intro"]')) Kontoauszug.einstieg(document.querySelector('[data-t="ek.intro"]'));
+    kaSchritte();
   }
   // Einstellungen → Für Fachkräfte: Schalter „Alle Fragen auf einer Seite“ (gemerkt in lotse.checkWeg; Pflege-Variante: Wahl unter „Weitere Möglichkeiten“)
   function sfAllesZeigen() { var b = $('sfAllesBtn'); if (b && window.Schritte) { b.setAttribute('aria-checked', String(Schritte.weg() === 'alles')); schalterText(); } }
@@ -4052,6 +4077,7 @@
     if (window.Bausteine && Bausteine.hilfeSchliessen(true)) return true; // Hilfe-Fenster (src/bausteine.js)
     if (!$('ergBlatt').hidden) { ebSchliessen(); return true; }
     if (window.Klient && Klient.offen()) { Klient.schliessen(); return true; }
+    if (window.Kontoauszug && Kontoauszug.offen()) { Kontoauszug.schliessen(); return true; } // Werte vom Kontoauszug (Blatt über dem Check)
     if (window.Schulden && Schulden.blattOffen && Schulden.blattOffen() && aktAnsicht !== 'schulden') { Schulden.zurueck(); return true; }
     if (!$('legal').hidden) { closeLegal(); return true; }
     if (!$('mappe').hidden) { closeMappe(); return true; }
