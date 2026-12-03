@@ -117,6 +117,12 @@ const klick = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
     PA.start(box, { antworten: baby, ergebnis: true });
     const tb = box.querySelector('.pa-besonders') ? box.querySelector('.pa-besonders').textContent : '';
     check('[pflege-sonderregel] Kind bis 18 Monate: Pflegegrad 5, Text nennt 70 statt 90 Punkte', rb.pg === 5 && rb.saeugling && /weniger als 70 Punkten/.test(tb) && !/90/.test(tb) && !/\{punkte\}/.test(tb), tb);
+    // Frage nach Armen und Beinen: bei Kindern bis 18 Monate eigener Hinweis (BRi 26.08.2026, KF 4.1.B: „keine Bewegungen der Extremitäten
+    // erkennbar“), sonst droht ein falsches „Ja“, weil kein Baby stehen oder gehen kann. Prüfung 03.12.2026
+    const bkText = (antw) => { for (let i = 0; i < 12; i++) { PA.start(box, { antworten: Object.assign(PA.neu(), antw, { pos: i }) }); if (/beide Arme und beide Beine/.test(box.textContent)) return box.textContent; } return ''; };
+    const bkBaby = bkText({ alterJahre: '0', alterMonate: '8' }), bkErw = bkText({ alterJahre: '78', vor: { 1: true } });
+    check('[pflege-sonderregel] Kind bis 18 Monate: Hinweis „keine Bewegungen“, nicht „stehen oder laufen“ als Maßstab', /keine Bewegungen zu erkennen/.test(bkBaby) && /noch nicht stehen oder laufen kann, ist hier nicht gemeint/.test(bkBaby) && !/Querschnittslähmung/.test(bkBaby), bkBaby.slice(0, 300));
+    check('[pflege-sonderregel] Erwachsene: Hinweis wie bisher, ohne Baby-Text', /Querschnittslähmung/.test(bkErw) && !/Baby/.test(bkErw), bkErw.slice(0, 300));
     PA.start(box, { antworten: Object.assign(PA.neu(), { alterJahre: '78', bk: true, vor: { 1: true } }), ergebnis: true });
     check('[pflege-sonderregel] Ohne Punkte: „gäbe es keinen Pflegegrad“', /gäbe es keinen Pflegegrad/.test(box.textContent));
     PA.start(box, { antworten: Object.assign(PA.neu(), { alterJahre: '78', bk: false, vor: { 4: true }, stufen }), ergebnis: true });

@@ -1,5 +1,6 @@
 // Fragen und Erklärungen für die geführte Selbsteinschätzung des Pflegegrads (Leistungsseite der App).
-// Grundlage: § 15 SGB XI mit Anlage 1 und 2 und die Begutachtungs-Richtlinien (BRi) des Medizinischen Dienstes.
+// Grundlage: § 15 SGB XI mit Anlage 1 und 2 und die Begutachtungs-Richtlinien (BRi) des Medizinischen Dienstes Bund vom 26.08.2026
+// (in Kraft 01.10.2026): Erwachsene Kapitel 5.9 (F 4.x), Kinder Kapitel 6.5 (KF 4.x). Texte dagegen geprüft am 03.12.2026.
 // Die Rechnung selbst steht in pflege.js; hier stehen nur die Texte: eine Frage pro Kriterium, „Was zählt hier?“,
 // eine Vorfrage je Bereich (bei „Nein“ wird der Bereich übersprungen) und die vereinfachten Antworten für Bereich 5.
 const PflegeFragen = (function () {
@@ -130,12 +131,15 @@ const PflegeFragen = (function () {
     '5.K': 'Muss jemand das Kind zur Frühförderung begleiten?',
     '5.16': 'Kann die Person eine Diät oder ärztliche Anweisungen allein einhalten?'
   };
+  // 5.1 und 5.16 nach den Begutachtungs-Richtlinien des Medizinischen Dienstes Bund vom 26.08.2026 (in Kraft 01.10.2026; md-bund.de,
+  // Abruf 03.12.2026): F 4.5.1 nennt jetzt auch Nasentropfen und Nasenspray; F 4.5.16 und KF 4.5.16 meinen die Einsicht in eine ärztlich
+  // angeordnete Diät oder Vorschrift zu vitalen Funktionen, nicht das Vorbereiten der Diät (BSG 12.12.2024, B 3 P 9/23 R).
   const M5_TIPP = {
-    '5.1': 'Zum Beispiel Tabletten in die Dosierbox legen, Tropfen geben, an die Einnahme erinnern und darauf achten, dass sie wirklich genommen werden.',
+    '5.1': 'Zum Beispiel Tabletten in die Dosierbox legen oder Tropfen und Spray für Augen, Ohren oder Nase geben. Auch an die Einnahme erinnern und darauf achten, dass sie wirklich genommen werden.',
     '5.6': 'Zum Beispiel Blutzucker vor dem Essen messen und die Insulinmenge danach richten.',
     '5.7': 'Nur das Anlegen und Ablegen zählt. Kompressionsstrümpfe morgens an und abends aus sind zweimal am Tag.',
     '5.13': 'Zählt, wenn die Person nicht allein hingehen kann, sondern begleitet oder gebracht werden muss.',
-    '5.16': 'Zum Beispiel eine Diabetes-Diät, Trinkmengen bei Herzschwäche oder Verbote nach einer Operation.'
+    '5.16': 'Gemeint ist eine Diät, die ein Arzt angeordnet hat. Oder eine ärztliche Vorschrift, die Atmung oder Kreislauf schützt. Zum Beispiel eine Diät bei einer Stoffwechselkrankheit wie Diabetes oder bei einer Allergie, eine feste Trinkmenge bei Herzschwäche oder eine Sauerstoff-Therapie. Es zählt, ob die Person versteht, warum das nötig ist, und sich daran hält. Das Zubereiten der Diät zählt hier nicht.'
   };
 
   // Einfache Sprache (Schalter in den Einstellungen, nur Deutsch): einfache Fassungen aus src/lang/einfach/pflege/pflege.json,

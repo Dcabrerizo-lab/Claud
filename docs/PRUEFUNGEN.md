@@ -54,11 +54,33 @@ Module 1, 2 und 6 nicht (BRi 6.5.1, 6.5.2, 6.5.6, 6.6.1; aus Modul 1 nur KF 4.1.
 | Quellenangabe im Code: „BRi Kapitel 5, 5.5.x, Fassung AOK-Download“ (nicht amtlich, alte Nummerierung) | Gering | Auf die geltende Fassung des Medizinischen Dienstes Bund umgestellt (Kinder jetzt Kapitel 6, 6.5.x, 6.6.1) | md-bund.de, „Übersicht über zentrale Änderungen“ vom 26.08.2026 |
 | Module 1, 2, 6 bei Kindern bis 18 Monate; Altersgrenzen 18 Monate und 18 Jahre | Kein Fehler | Quellen in der Referenz ergänzt | BRi Kapitel 6, 6.5.1, 6.5.2, 6.5.6, 6.6.1 |
 
-Offen (kein Fehler, Vorschlag): Die Frage „beide Arme und beide Beine gar nicht mehr gebrauchen“ könnte für Kinder bis 18 Monate
-einen eigenen Hinweis bekommen. Nach BRi KF 4.1.B liegt die Konstellation bei Säuglingen vor, wenn „keine Bewegungen der
-Extremitäten erkennbar sind“. Neuer Text in 13 Sprachen, daher nicht in dieser Prüfung. Die neue BRi-Fassung ändert außerdem
-Einzelheiten in Modul 3, 5 und 6 (BSG-Urteile vom 12.12.2024 zu Diabetes Typ 1/Mukoviszidose, Nasentropfen, „überwiegend
-selbständig“); ob Hilfetexte der Selbsteinschätzung betroffen sind, wurde hier nicht geprüft.
+Die beiden offenen Punkte dieser Prüfung (Hinweis für Säuglinge, Hilfetexte gegen die neue BRi-Fassung) sind im folgenden Vermerk erledigt.
+
+### Prüfvermerk (03.12.2026, Hilfetexte gegen die Begutachtungs-Richtlinien vom 26.08.2026)
+
+Geprüft: Fragen und Hilfetexte der Selbsteinschätzung (`erweiterungen/pflege-fragen.js`, `pflege-assistent.js`, `pflege.js`,
+`src/lang/pflege/*.json`, Einfache Sprache, Sie-Fassung) gegen die Begutachtungs-Richtlinien des Medizinischen Dienstes Bund vom 26.08.2026 (genehmigt BMG 28.09.2026, in Kraft 01.10.2026), Kapitel 5.8.3, 5.9.1 bis 5.9.6, 5.10.1, 6.5.1 bis 6.5.6, 6.6.1.
+Quelle: md-bund.de/fileadmin/dokumente/Publikationen/SPV/Begutachtungsgrundlagen/261016_MDB_48_002_RICHTLINIE_PFLEGE_2026_16.pdf und „Übersicht zu den zentralen Änderungen“ (_Zentrale_AEnderungen_der_BRi_Pflege_2026_08_26.pdf), Abruf 03.12.2026. Rechenlogik unverändert, Referenz und Gegenrechnung unverändert grün (40.000 Fälle).
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Kinder bis 18 Monate: Die Frage nach beiden Armen und Beinen hatte nur den Hinweis für Erwachsene. Kein Baby kann stehen oder gehen; ein falsches „Ja“ ergibt sofort Pflegegrad 5 | Hoch (falsche Zusage möglich) | Eigener Hinweis `bk.hinweisBaby` für Kinder bis 18 Monate: gemeint ist, dass keine Bewegungen der Arme und Beine zu erkennen sind. 13 Sprachen und Einfache Sprache, Test `[pflege-sonderregel]` | BRi 6.5.1 [KF 4.1.B] („Eine besondere Bedarfskonstellation liegt auch dann vor, wenn bei Säuglingen keine Bewegungen der Extremitäten erkennbar sind“), 6.6.1 |
+| Hilfetext 5.16 nannte „Verbote nach einer Operation“. Das steht nicht in den Richtlinien (nur Diät und Vorschriften zu vitalen Funktionen, mindestens sechs Monate) und es fehlte, dass die Einsicht bewertet wird, nicht das Vorbereiten der Diät | Mittel (Überschätzung möglich) | Text neu: ärztlich angeordnete Diät oder Vorschrift für Atmung oder Kreislauf, Beispiele aus den Richtlinien, „Das Zubereiten der Diät zählt hier nicht“. 13 Sprachen und Einfache Sprache | BRi 5.9.5 [F 4.5.16], 6.5.5 [KF 4.5.16]; BSG 12.12.2024, B 3 P 9/23 R, bsg.bund.de (Abruf 03.12.2026) |
+| Hilfetext 5.1 nannte nur „Tropfen“. Seit 01.10.2026 zählen ausdrücklich auch Nasentropfen und Nasenspray | Gering | „Tropfen und Spray für Augen, Ohren oder Nase“. 13 Sprachen und Einfache Sprache | BRi 5.9.5 [F 4.5.1], 6.5.5 [KF 4.5.1]; Übersicht zu den zentralen Änderungen |
+| Alte Fundstellen: Matrix „BRi 4.9.1“, Testfälle „BRi Abschnitt 5.6.1“, Kommentare „Kap. 5“ und „Kap. 6.2“ | Gering | Auf die neue Nummerierung gestellt (Erwachsene 5.9.x und 5.10.1, Kinder 6.5.x und 6.6.1, Formulargutachten 7.2) | Übersicht zu den zentralen Änderungen („Mit Einfügen des Kapitels 4 sind nachfolgende Kapitel … angepasst“) |
+| Modul 6, „überwiegend selbständig“ bei 6.1 und 6.4 (neu gefasst: auch wer selbst planen kann, aber wegen Kommunikation oder Sinneswahrnehmung Hilfe beim Abstimmen braucht) | Kein Fehler | Keine Änderung: Die App hat je Kriterium keine eigenen Stufentexte, Fragen und Beispiele passen | BRi 5.9.6 [F 4.6.1], [F 4.6.4] |
+| Bewertungsstufen (0/1/2/3, Modul 3: 0/1/3/5), Häufigkeiten in Modul 5 (Umrechnung auf den Tag: Monat durch 30, Woche durch 7; 5.12 bis 5.15: 4,3 bzw. 8,6 je Woche; Punktgrenzen), Kriterienliste der Module 1 bis 6, Beispiele Modul 3 | Kein Fehler | Keine Änderung | BRi 5.8.3, 5.9.1 bis 5.9.6, 5.10.1 (Berechnungsregeln Modul 5); Anlage 1 zu § 15 SGB XI |
+
+Offen (nicht umgesetzt, Entscheidung oder eigener Auftrag nötig):
+
+| Punkt | Schwere | Vorschlag | Quelle |
+|---|---|---|---|
+| Bereich 5: Die App sagt nirgends, dass nur ärztlich angeordnete Maßnahmen zählen (zum Beispiel Eincremen: allgemeine Hautpflege zählt nicht) | Mittel (Überschätzung möglich, besteht schon länger) | Satz im Hinweis zur Liste „Wobei hilft jemand?“ ergänzen; Wortlaut wegen 5.K (Frühförderung) abstimmen | BRi 5.9.5 „Bewertung“ |
+| Modul 3 bei Kindern: Unruhe bei Unterzuckerung und Kratzen bei Neurodermitis zählen nicht in Bereich 3, sondern mit den Maßnahmen in Bereich 5. Der Hinweis zu 3.3 nennt „sich kratzen“ ohne diese Abgrenzung | Gering | Abgrenzung im Hinweis zu 3.3 oder im Kinder-Hinweis ergänzen | BRi 6.5.3 |
+| Kinder von 18 Monaten bis 10 Jahre: Die Richtlinien legen je Kriterium fest, ab welchem Alter es bewertet wird (zum Beispiel 4.4.1 ab 2 Jahren, 4.4.11/4.4.12 ab 5 Jahren). Die App zeigt nur den allgemeinen Kinder-Hinweis | Mittel (Ergebnis bei Kleinkindern nur grob; besteht schon länger) | Eigener Auftrag: Alterstabellen der Kapitel 6.5 und 6.6.1 einbauen oder Ergebnis bei Kindern unter 11 Jahren deutlicher als grob kennzeichnen | BRi 6.5.x, 6.6.1 |
+| Hinweis zu 4.K nennt „Ernährung über eine Sonde“; die Richtlinien nennen Trinkschwäche, sehr häufige oder tröpfchenweise Nahrungsaufnahme, Schluckstörungen, Erbrechen | Gering | Beispiel an die Richtlinien angleichen | BRi 6.5.4 [KF 4.4.0] |
+| Stufe „schafft es meistens allein“ wird mit „braucht nur ab und zu Hilfe“ erklärt. Nach den Richtlinien ist auch überwiegend selbständig, wer jedes Mal nur wenig Hilfe braucht (Bereitlegen, Auffordern, Anwesenheit zur Sicherheit) | Gering | Erklärung auf „nur wenig Hilfe“ umstellen | BRi 5.8.3 |
+| Neue Übersetzungen (3 Texte je Sprache) ohne muttersprachliche Prüfung, vor allem Paschtu und Somali | Gering | In die Sprachpakete aufnehmen | – |
 
 ## Prüfpakete Sprachen
 
