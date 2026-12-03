@@ -9,6 +9,8 @@
 - Begrüßung: „SoLo ist keine App einer Behörde.“; Startseite „Etwa 5 Minuten“ (wie im Store).
 - Fragen: Liste „Trifft etwas davon zu?“ nach Themen mit Zwischenüberschriften; Hinweis, wo das Brutto steht; Mietenstufe erklärt.
 - Kacheln in anderen Sprachen auf dem Handy einspaltig (keine Trennung mitten im Amtsnamen); Telefonnummern und Links zu Stellen mit 44 px Tippfläche.
+- Mietenstufe auch im Formular „Alles auf einer Seite“ erklärt (aufklappbar, mit Hinweis auf die Postleitzahl); Pflegegrad-Einschätzung auch in SoLo Pflege & Rente „10 bis 15 Minuten“.
+- Arbeitslosengeld: neben einer Rente nur noch „möglich“ mit Hinweis (ruht bei Altersrente oder voller Erwerbsminderungsrente, § 156 SGB III); nach dem Krankengeld über der Regelaltersgrenze kein „möglich“ mehr.
 - Weitergabe: Test, dass alte Dateien mit 4-stelliger PIN lesbar bleiben (neue Dateien nutzen schon den 12-stelligen Code).
 
 Versionsname (sichtbar im Store) und Versionsnummer (für Google/Apple, muss steigen). Die Versionsnummer kommt aus dem Build.

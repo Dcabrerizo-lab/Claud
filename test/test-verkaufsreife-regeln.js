@@ -58,6 +58,21 @@ ck('[verm-bald] 13.000 € bei 12.500 € Grenze: Hinweis „neu prüfen“, Stu
 ck('[verm-bald] 14.000 € (mehr als 10 % darüber): kein Hinweis', verm(14000).level === 'nein' && !keys(verm(14000)).includes('verm.bald'));
 ck('[verm-bald] Grundsicherung im Alter: 10.500 € bei 10.000 €: Hinweis', keys(karte({ ...rente, miete: 500, vermoegen: 10500 }, 'gsa')).includes('verm.bald'));
 
+// ---------- 4b. Unpassende Karten, gefunden mit dem Zufallsabgleich am 03.12.2026 ----------
+// Arbeitslosengeld (Nahtlosigkeit) über der Regelaltersgrenze: § 136 Abs. 2 SGB III (Abruf 24.11.2026)
+const nt = { adults: 1, kids: 0, art1: 'ohne', brutto: 0, miete: 500, arbeitSit: 'krank', krankWochen: 'ende', algZeit: true, lohnVorher: 2000 };
+ck('[alg-alt] Krankengeld endet, allein über der Regelaltersgrenze: kein Arbeitslosengeld', karte({ ...nt, gebJahr: 1945 }, 'alg1').level === 'nein' && keys(karte({ ...nt, gebJahr: 1945 }, 'alg1'))[0] === 'alg1.alter', karte({ ...nt, gebJahr: 1945 }, 'alg1'));
+ck('[alg-alt] Paar (ältere Person über der Grenze): „möglich“ mit Hinweis Regelaltersgrenze', karte({ ...nt, adults: 2, art2: 'ohne', gebJahr: 1945 }, 'alg1').level === 'vielleicht' && keys(karte({ ...nt, adults: 2, art2: 'ohne', gebJahr: 1945 }, 'alg1')).includes('alg1.alter'));
+ck('[alg-alt] Unter der Grenze weiter Nahtlosigkeit „möglich“', karte({ ...nt, gebJahr: 1975 }, 'alg1').level === 'vielleicht' && keys(karte({ ...nt, gebJahr: 1975 }, 'alg1'))[0] === 'alg1.nahtlos');
+// Arbeitslosengeld neben laufender Rente: ruht bei Altersrente oder voller EM-Rente (§ 156 Abs. 1 Satz 1 Nr. 3, 4 SGB III, Abruf 03.12.2026)
+const al = { adults: 1, kids: 0, art1: 'rente', brutto: 1100, miete: 500, gebJahr: 1962, arbeitSit: 'arbeitslos', algZeit: true, lohnVorher: 3000 };
+ck('[alg-rente] Allein mit Rente als Einkommen: höchstens „möglich“, Hinweis vorn', karte(al, 'alg1').level === 'vielleicht' && keys(karte(al, 'alg1'))[0] === 'alg1.rente', karte(al, 'alg1'));
+ck('[alg-rente] Ohne Rente weiter „wahrscheinlich“', karte({ ...al, art1: 'ohne', brutto: 0 }, 'alg1').level === 'ja');
+ck('[alg-rente] Paar, nur eine Person mit Rente: weiter „wahrscheinlich“ (die arbeitslose Person kann die andere sein)', karte({ ...al, adults: 2, art2: 'ohne', brutto2: 0 }, 'alg1').level === 'ja');
+ck('[alg-rente] Paar, beide mit Rente: „möglich“ mit Hinweis', karte({ ...al, adults: 2, art2: 'rente', brutto: 1700, brutto2: 600 }, 'alg1').level === 'vielleicht');
+ck('[alg-rente] Einkommensliste: Rente bei Person 1, allein: „möglich“', karte({ ...al, einkommen: [{ art: 'rente', b: 1100, p: 1 }] }, 'alg1').level === 'vielleicht', karte({ ...al, einkommen: [{ art: 'rente', b: 1100, p: 1 }] }, 'alg1'));
+ck('[alg-rente] Nahtlosigkeit mit Rente: Hinweis vorn', keys(karte({ ...nt, art1: 'rente', brutto: 900, gebJahr: 1975 }, 'alg1'))[0] === 'alg1.rente');
+
 // ---------- 6c. Rundung auf 10 €: erst auf Cent (Gleitkomma-Rest), Rastertest-Fälle RASTER-GSA-01/02 ----------
 const G = require('./rechtsmatrix/grusi.json');
 const f1 = G.find((f) => f.id === 'RASTER-GSA-01'), f2 = G.find((f) => f.id === 'RASTER-GSA-02');
