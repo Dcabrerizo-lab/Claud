@@ -26,8 +26,8 @@ const meld = (art, f, alt, neu) => { abw++; console.log('ABWEICHUNG ' + art + ':
   if (welche === 'alle' || welche === 'elterngeld') {
     const A = require('./eg-amtlich.js'); const { b, p } = await A.open();
     for (const x of T('amtlich-elterngeld.json').faelle) {
-      const t = await A.rechne(p, { vorher: x.vorher }); const neu = Number(t.split('||').pop().replace(/[^\d,]/g, '').replace(',', '.')); n++;
-      if (!(Math.abs(neu - x.amtlich) <= 0.01)) meld('Elterngeld', { vorher: x.vorher }, x.amtlich, neu);
+      const t = await A.rechne(p, { vorher: x.vorher, geschwister: !!x.geschwister }); const neu = Number(t.split('||').pop().replace(/[^\d,]/g, '').replace(',', '.')); n++;
+      if (!(Math.abs(neu - x.amtlich) <= 0.01)) meld('Elterngeld', { vorher: x.vorher, geschwister: !!x.geschwister }, x.amtlich, neu);
     }
     await b.close();
   }
