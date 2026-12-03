@@ -2886,12 +2886,40 @@
     tessTeile.catch(function () { tessTeile = null; });
     return tessTeile;
   }
+  // Foto vor der Erkennung vorbereiten (src/bildlage.js, Fototest 03.12.2026): Graustufen, Helligkeit ausgleichen, Lage (90°) und Schräglage
+  // bis ±25° gerade drehen, Tabellenlinien entfernen. Der Browser dreht nach EXIF schon beim Dekodieren (createImageBitmap). Fehler → Originalbild.
+  function bildVorbereiten(quelle) {
+    var bmp = quelle && quelle.getContext ? Promise.resolve(quelle) : (window.createImageBitmap ? createImageBitmap(quelle) : Promise.reject(new Error('alt')));
+    return bmp.then(function (b) {
+      var f = Math.min(1, 2400 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(b.width * f)); c.height = Math.max(1, Math.round(b.height * f));
+      var x = c.getContext('2d'); x.drawImage(b, 0, 0, c.width, c.height); if (b.close) b.close();
+      var g = Bildlage.vorbereiten(Bildlage.grau(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height), 2400);
+      return g.bild;
+    });
+  }
+  function graubildCanvas(g) {
+    var c = document.createElement('canvas'); c.width = g.w; c.height = g.h;
+    var x = c.getContext('2d'), id = x.createImageData(g.w, g.h), d = id.data;
+    for (var i = 0, j = 0; i < g.d.length; i++, j += 4) { d[j] = d[j + 1] = d[j + 2] = g.d[i]; d[j + 3] = 255; }
+    x.putImageData(id, 0, 0); return c;
+  }
   function ocr(file) {
     var work = Promise.all([loadTess(), tessDateien()]).then(function (a) {
       var T = a[0], d = a[1];
       return T.createWorker([{ code: 'deu', data: d.deu }], 1, { workerPath: d.workerPath, corePath: d.corePath, workerBlobURL: false, cacheMethod: 'none' }).then(function (w) {
-        return w.recognize(file).then(function (r) {
-          try { ocrUnsicher = ocrUnsicher.concat(((r.data && r.data.words) || []).filter(function (x) { return x && x.confidence < 70 && /\d/.test(x.text || ''); }).map(function (x) { return x.text; })); } catch (e) {} return w.terminate().then(function () { return r.data.text; }, function () { return r.data.text; }); });
+        // Seitenaufteilung automatisch (PSM 3) statt eines einzigen Blocks (Standard von Tesseract.js): Briefkopf mit Infoblock und Tabellen
+        // werden im Fototest so deutlich vollständiger gelesen
+        var lesen = function (bild) { return w.recognize(bild, { tessedit_pageseg_mode: '3' }).then(function (r) { return { r: r, q: Bildlage.bewerten(r.data && r.data.words) }; }); };
+        return bildVorbereiten(file).then(function (g) {
+          return lesen(graubildCanvas(g)).then(function (e1) {
+            // Unsicher gelesen: vielleicht steht das Foto auf dem Kopf (Lage nur auf 180° genau erkennbar) → gedreht noch einmal lesen
+            if (!Bildlage.unsicher(e1.q)) return e1;
+            return lesen(graubildCanvas(Bildlage.drehen(g, 180))).then(function (e2) { return Bildlage.besser(e1.q, e2.q) ? e2 : e1; }, function () { return e1; });
+          });
+        }, function () { return lesen(file); }).then(function (e) {
+          var r = e.r;
+          try { ocrUnsicher = ocrUnsicher.concat(((r.data && r.data.words) || []).filter(function (x) { return x && x.confidence < 70 && /\d/.test(x.text || ''); }).map(function (x) { return x.text; })); } catch (e2) {} return w.terminate().then(function () { return r.data.text; }, function () { return r.data.text; }); });
       });
     });
     var limit = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 120000); });
