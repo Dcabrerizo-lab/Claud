@@ -13,6 +13,17 @@
 const BescheidWG = (function () {
   'use strict';
   const TOL = 1;
+  // Begründungen der Profiansicht (Schlüssel ppm.wg.*) für „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js; Übersetzungen in
+  // src/lang/erw-module/<Sprache>.json, Vergleichsfassung de.json). Der deutsche Text steht nur hier; {1}, {2} … = Beträge aus der Rechnung.
+  // Der Widerspruch an das Amt bleibt deutsch und förmlich.
+  const TEXTE = {
+    'ppm.wg.miete.1': 'Die Miete ohne Heizung ({1}) ist bis zum Höchstbetrag für 1 Person in Mietenstufe {2} ({3}, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von {4}. Zusammen {5}, im Bescheid nur {6}.',
+    'ppm.wg.miete.n': 'Die Miete ohne Heizung ({1}) ist bis zum Höchstbetrag für {2} Personen in Mietenstufe {3} ({4}, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von {5}. Zusammen {6}, im Bescheid nur {7}.',
+    'ppm.wg.einkommen': 'Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge ({1}) ergeben sich {2} im Monat. Im Bescheid sind {3} angesetzt.',
+    'ppm.wg.formel': 'Schon mit der Miete und dem Einkommen aus dem Bescheid ergibt die Formel {1} Wohngeld, bewilligt sind {2}. Das deutet auf einen Rechenfehler.'
+  };
+  const ROEM = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII']; // Mietenstufen
+  const T = (k, ...w) => TEXTE[k].replace(/\{(\d+)\}/g, (x, i) => w[i - 1]);
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
   // Pauschalabzug § 16 WoGG: je 10 % für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung, zur Rentenversicherung
@@ -95,20 +106,20 @@ const BescheidWG = (function () {
       const diff = c2(r.miete - z(b.miete));
       const w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'miete', name: 'Zu berücksichtigende Miete', erwartet: r.miete, bescheid: z(b.miete), diff, wirkung: w, recht: '§§ 11, 12 WoGG',
-        grund: w === 'zuWenig' ? `Die Miete ohne Heizung (${eur(z(e.bruttokalt))}) ist bis zum Höchstbetrag für ${r.personen} ${r.personen === 1 ? 'Person' : 'Personen'} in Mietenstufe ${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][r.stufe]} (${eur(r.hoechstbetrag)}, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von ${eur(r.heizkomponente)}. Zusammen ${eur(r.miete)}, im Bescheid nur ${eur(z(b.miete))}.` : null });
+        grund: w === 'zuWenig' ? (r.personen === 1 ? T('ppm.wg.miete.1', eur(z(e.bruttokalt)), ROEM[r.stufe], eur(r.hoechstbetrag), eur(r.heizkomponente), eur(r.miete), eur(z(b.miete))) : T('ppm.wg.miete.n', eur(z(e.bruttokalt)), r.personen, ROEM[r.stufe], eur(r.hoechstbetrag), eur(r.heizkomponente), eur(r.miete), eur(z(b.miete)))) : null });
     }
     if (!leer(b.einkommen)) {
       const diff = c2(z(b.einkommen) - r.einkommen);
       const w = Math.abs(diff) <= TOL || passtHoch('einkommen', z(b.einkommen)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'einkommen', name: 'Gesamteinkommen im Monat', erwartet: r.einkommen, bescheid: z(b.einkommen), diff, wirkung: w, recht: '§§ 14–17 WoGG',
-        grund: w === 'zuWenig' ? `Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge (${eur(r.freibetraege)}) ergeben sich ${eur(r.einkommen)} im Monat. Im Bescheid sind ${eur(z(b.einkommen))} angesetzt.` : null });
+        grund: w === 'zuWenig' ? T('ppm.wg.einkommen', eur(r.freibetraege), eur(r.einkommen), eur(z(b.einkommen))) : null });
     }
     if (!leer(b.wohngeld) && !leer(b.miete) && !leer(b.einkommen)) {
       const nach = ausBescheid(r.personen, b.miete, b.einkommen, Rules);
       const diff = c2(nach - z(b.wohngeld));
       const w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'formel', name: 'Rechnung mit den Zahlen des Bescheids', erwartet: nach, bescheid: z(b.wohngeld), diff, wirkung: w, recht: '§ 19 WoGG',
-        grund: w === 'zuWenig' ? `Schon mit der Miete und dem Einkommen aus dem Bescheid ergibt die Formel ${eur(nach)} Wohngeld, bewilligt sind ${eur(z(b.wohngeld))}. Das deutet auf einen Rechenfehler.` : null });
+        grund: w === 'zuWenig' ? T('ppm.wg.formel', eur(nach), eur(z(b.wohngeld))) : null });
     }
     if (!leer(b.wohngeld)) {
       const diff = c2(r.wohngeld - z(b.wohngeld));
@@ -120,6 +131,6 @@ const BescheidWG = (function () {
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
-  return { rechne, pruefe, ausBescheid, abzugAus };
+  return { rechne, pruefe, ausBescheid, abzugAus, TEXTE };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidWG;

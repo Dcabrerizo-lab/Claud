@@ -159,6 +159,10 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'zusatz', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js, Erweiterungen-Plan Punkt 7): src/lang/erweiterungen/<Sprache>.json, Schlüssel „ppx.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'erweiterungen', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Texte der Rechen-Module des Prüfpakets (Pflegegutachten, Nebenkosten, Begründungen der Bescheid-Checks; Schlüssel „ppm.*“): nur die
+  // Übersetzungen. Der deutsche Text steht im Modul (Pflege.TEXTE …), src/lang/erw-module/de.json ist nur Vergleichsfassung (nicht geladen,
+  // damit der beim Start geparste deutsche Teil nicht wächst).
+  LANGS.filter((l) => l !== 'de').forEach((l) => { const f = path.join(SRC, 'lang', 'erw-module', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // „Meine Anträge“ in „Mein Ordner“ (src/antraege.js): src/lang/antraege/<Sprache>.json, Schlüssel „ant.*“ (nicht in SoLo Pflege)
   if (!(vari && vari.ohne.includes('antraege'))) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'antraege', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Texte neuer Karten (Hilfe zum Lebensunterhalt, Landeserziehungsgeld; 25.11.2026): src/lang/karten/<Sprache>.json
@@ -186,6 +190,9 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'behoerden', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
+  // Sie-Ebene der übersetzten Prüfpaket-Texte (ppx.*, ppm.*) in tr, ru, uk, pl, ro, fr: src/lang/sie/erw/<Sprache>.json (nur SoLo Pflege & Rente).
+  // Deutsch: Sie-Wörterbuch src/lang/sie/brief/brief.json (BRIEF_SIE); das deutsche Wörterbuch bleibt unverändert (erweiterungen/sprache.js braucht den Du-Text).
+  if (vari && vari.sprachOrdner.includes('sie')) LANGS.filter((l) => l !== 'de').forEach((l) => { const f = path.join(SRC, 'lang', 'sie', 'erw', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   return all;
 }
 // Alle 13 Sprachen vollständig (dist/i18n.js für die Tests)

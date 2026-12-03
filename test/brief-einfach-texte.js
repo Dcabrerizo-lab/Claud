@@ -71,11 +71,20 @@ function ohneVorschau(n) {
 const KEINE = new Set(['pf-zeile-5K', 'zuWenig', 'pruefen', 'passt']);
 // Hinweise „Nicht geprüft: …“ der Rechenbausteine (erweiterungen/bescheid-*.js, nebenkosten.js: Feld grenzen), erscheinen unter jedem
 // Ergebnis (Verkaufsprüfung 03.12.2026: auch sie in Einfacher Sprache). Aus dem Quelltext gelesen, damit Wörterbuch und Code gleich bleiben.
+// Übersetzte Texte der Rechen-Module (Erweiterungen-Plan Punkt 7): Schlüssel ppm.* (deutscher Text in Pflege.TEXTE, Nebenkosten.TEXTE,
+// Bescheid*.TEXTE) und die ppx.*-Texte aus den Modulen (Namen der Posten, Hinweise, Knöpfe), soweit nicht schon oben erfasst
+function rechen(schon) {
+  const out = new Set();
+  for (const m of ['pflege', 'nebenkosten', 'bescheid-sgb2', 'bescheid-gsa', 'bescheid-wg', 'bescheid-kiz']) for (const v of Object.values(require(path.join(ROOT, 'erweiterungen', m + '.js')).TEXTE)) out.add(norm(v));
+  for (const v of Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'erweiterungen', 'de.json'), 'utf8')))) { const t = norm(v); if (!schon.has(t)) out.add(t); }
+  return [...out];
+}
 function modul() {
   const out = [];
   for (const f of ['bescheid-sgb2.js', 'bescheid-gsa.js', 'bescheid-wg.js', 'bescheid-kiz.js', 'nebenkosten.js']) {
     const src = fs.readFileSync(path.join(ROOT, 'erweiterungen', f), 'utf8');
     for (const m of src.matchAll(/grenzen\s*[:=]\s*'([^']+)'(?:\s*\+\s*\(\w+\s*\?\s*'([^']+)')?/g)) { out.push(norm(m[1])); if (m[2]) out.push(norm(m[2])); }
+    if (f === 'nebenkosten.js') out.push(norm(require(path.join(ROOT, 'erweiterungen', f)).TEXTE['ppm.nk.grenzen'])); // seit 03.12.2026 in Nebenkosten.TEXTE
   }
   return out;
 }
@@ -84,7 +93,8 @@ function alle() {
   const js = skript('vorschau.js', ohneVorschau);
   const BL = require(path.join(ROOT, 'erweiterungen', 'brief-lesen.js'));
   const bl = Object.values(BL.ARTEN).map((a) => a.titel).concat(Object.values(BL.ERKLAERUNG), ['1 Monat', '1 Woche']);
-  return { statisch: st, skript: [...js.keys()], zeilen: js, briefLesen: bl, modul: modul() };
+  const md = modul();
+  return { statisch: st, skript: [...js.keys()], zeilen: js, briefLesen: bl, modul: md, rechen: rechen(new Set(st.concat([...js.keys()], bl, md))) };
 }
 module.exports = { alle, norm };
 if (require.main === module) { const a = alle(); console.log(JSON.stringify({ statisch: a.statisch.length, skript: a.skript.length, bl: a.briefLesen.length })); for (const s of a.skript) console.log(a.zeilen.get(s) + '\t' + s); }

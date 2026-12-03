@@ -1611,7 +1611,7 @@ Ergebnis: Pflegegrad 2`;
     einMo = new MutationObserver((liste) => { for (const r of liste) { if (r.type === 'characterData') einKnoten(r.target); else if (r.type === 'attributes') einKnoten(r.target); else r.addedNodes.forEach(einKnoten); } if (einAn || einKopf) { einKopf = false; beschrifte(); } });
     einMo.observe(wurzel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label'] });
   }
-  window.PruefpaketEinfach = { setze: einSetze, text: (x) => (einAn || SIE ? einText(x) || x : x), aktiv: () => einAn, sie: () => !!SIE };
+  window.PruefpaketEinfach = { setze: einSetze, text: (x) => (einAn || SIE ? einText(x) || x : x), aktiv: () => einAn, sie: () => !!SIE, sieText: (x) => (SIE ? sieWort(x) : null) }; // sieText: für erweiterungen/sprache.js (Sie-Fassung → Schlüssel)
   if ($('li-demo')) {
     $('li-demo').addEventListener('click', () => zeigeLizenz(DEMO_LIZENZ));
     $('li-datei').addEventListener('change', async (e) => { const f = e.target.files && e.target.files[0]; if (f) zeigeLizenz(await f.text()); });

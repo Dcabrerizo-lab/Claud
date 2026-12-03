@@ -5,6 +5,16 @@
 const BescheidKiZ = (function () {
   'use strict';
   const TOL = 1;
+  // Begründungen der Profiansicht (Schlüssel ppm.kiz.*) für „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js; Übersetzungen in
+  // src/lang/erw-module/<Sprache>.json, Vergleichsfassung de.json). Der deutsche Text steht nur hier; {1}, {2} … = Beträge aus der Rechnung.
+  // Der Widerspruch an das Amt bleibt deutsch und förmlich.
+  const TEXTE = {
+    'ppm.kiz.bedarf': 'Der Bedarf der Eltern besteht aus den Regelbedarfen ({1}) und dem Wohnkostenanteil der Eltern ({2} % von {3} = {4}). Zusammen {5}, im Bescheid nur {6}.',
+    'ppm.kiz.bedarf.ae': 'Der Bedarf der Eltern besteht aus den Regelbedarfen ({1}), dem Mehrbedarf für Alleinerziehende ({2}) und dem Wohnkostenanteil der Eltern ({3} % von {4} = {5}). Zusammen {6}, im Bescheid nur {7}.',
+    'ppm.kiz.einkommen': 'Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind {1}, im Bescheid {2}.',
+    'ppm.kiz.kiz': 'Nach der Rechnung stehen {1} im Monat zu (höchstens {2} je Kind, gemindert um 45 % des Einkommens der Kinder und um {3} wegen des Elterneinkommens über dem Bedarf von {4}: Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll). Bewilligt sind {5}.'
+  };
+  const T = (k, ...w) => TEXTE[k].replace(/\{(\d+)\}/g, (x, i) => w[i - 1]);
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
 
@@ -55,17 +65,17 @@ const BescheidKiZ = (function () {
     if (!leer(b.bedarf)) {
       const diff = c2(r.bedarf - z(b.bedarf)), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'bedarf', name: 'Bedarf der Eltern', erwartet: r.bedarf, bescheid: z(b.bedarf), diff, wirkung: w, recht: '§ 6a Abs. 5 BKGG',
-        grund: w === 'zuWenig' ? `Der Bedarf der Eltern besteht aus den Regelbedarfen (${eur(r.regel)})${r.mehrAE ? `, dem Mehrbedarf für Alleinerziehende (${eur(r.mehrAE)})` : ''} und dem Wohnkostenanteil der Eltern (${Math.round(r.wohnanteil * 100)} % von ${eur(z(e.wohnkosten))} = ${eur(r.wohnEltern)}). Zusammen ${eur(r.bedarf)}, im Bescheid nur ${eur(z(b.bedarf))}.` : null });
+        grund: w === 'zuWenig' ? (r.mehrAE ? T('ppm.kiz.bedarf.ae', eur(r.regel), eur(r.mehrAE), Math.round(r.wohnanteil * 100), eur(z(e.wohnkosten)), eur(r.wohnEltern), eur(r.bedarf), eur(z(b.bedarf))) : T('ppm.kiz.bedarf', eur(r.regel), Math.round(r.wohnanteil * 100), eur(z(e.wohnkosten)), eur(r.wohnEltern), eur(r.bedarf), eur(z(b.bedarf)))) : null });
     }
     if (!leer(b.einkommen)) {
       const diff = c2(z(b.einkommen) - r.einkEltern), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'einkommen', name: 'Einkommen der Eltern', erwartet: r.einkEltern, bescheid: z(b.einkommen), diff, wirkung: w, recht: '§ 6a Abs. 6 BKGG, § 11b SGB II',
-        grund: w === 'zuWenig' ? `Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind ${eur(r.einkEltern)}, im Bescheid ${eur(z(b.einkommen))}.` : null });
+        grund: w === 'zuWenig' ? T('ppm.kiz.einkommen', eur(r.einkEltern), eur(z(b.einkommen))) : null });
     }
     if (!leer(b.kiz)) {
       const diff = c2(r.kiz - z(b.kiz)), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'kiz', name: 'Kinderzuschlag im Monat (alle Kinder)', erwartet: r.kiz, bescheid: z(b.kiz), diff, wirkung: w, recht: '§ 6a Abs. 2, 3, 6 BKGG',
-        grund: w === 'zuWenig' && !posten.some((p) => p.grund) ? `Nach der Rechnung stehen ${eur(r.kiz)} im Monat zu (höchstens ${eur(r.max)} je Kind, gemindert um 45 % des Einkommens der Kinder und um ${eur(r.minderung)} wegen des Elterneinkommens über dem Bedarf von ${eur(r.bedarf)}: Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll). Bewilligt sind ${eur(z(b.kiz))}.` : null });
+        grund: w === 'zuWenig' && !posten.some((p) => p.grund) ? T('ppm.kiz.kiz', eur(r.kiz), eur(r.max), eur(r.minderung), eur(r.bedarf), eur(z(b.kiz))) : null });
     }
     const hinweise = [];
     if (!r.mindestOk) hinweise.push(`Die Eltern brauchen mindestens ${eur(r.minEink)} Bruttoeinkommen im Monat (Mindesteinkommensgrenze). Darunter gibt es keinen Kinderzuschlag.`);
@@ -87,6 +97,6 @@ const BescheidKiZ = (function () {
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
-  return { rechne, pruefe };
+  return { rechne, pruefe, TEXTE };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidKiZ;

@@ -351,6 +351,57 @@ const Pflege = (function () {
   }
 
   // ---------------------------------------------------------------
+  // Sichtbare Texte (Schlüssel ppm.pk.*) für „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js; Übersetzungen in
+  // src/lang/erw-module/<Sprache>.json, Vergleichsfassung de.json, Prüfung test/test-erw-sprachen.js). Der deutsche Text steht nur hier.
+  // Übersetzt werden die Alltagserklärungen (leicht, kurz); die amtlichen Namen der Kriterien und Stufen (name, stufen) bleiben deutsch
+  // wie im Gutachten. {1}, {2} … = Werte aus der Rechnung.
+  // ---------------------------------------------------------------
+  const TEXTE = {
+    'ppm.pk.punkte': '{1} Punkte.',
+    'ppm.pk.punkt': '1 Punkt.',
+    'ppm.pk.bereich.0': 'Das gilt als keine Beeinträchtigung und bringt {1} von {2} möglichen Punkten.',
+    'ppm.pk.bereich.1': 'Das gilt als geringe Beeinträchtigung und bringt {1} von {2} möglichen Punkten.',
+    'ppm.pk.bereich.2': 'Das gilt als erhebliche Beeinträchtigung und bringt {1} von {2} möglichen Punkten.',
+    'ppm.pk.bereich.3': 'Das gilt als schwere Beeinträchtigung und bringt {1} von {2} möglichen Punkten.',
+    'ppm.pk.bereich.4': 'Das gilt als schwerste Beeinträchtigung und bringt {1} von {2} möglichen Punkten.',
+    'ppm.pk.zaehlt': 'Von den Bereichen „Verstehen“ und „Verhalten“ zählt nur der höhere, hier dieser.',
+    'ppm.pk.zaehltNicht': 'Zählt nicht, weil der Bereich „{1}“ höher ist. Es zählt nur der höhere von beiden.',
+    'ppm.pk.m5.a': 'Medikamente, Spritzen, Messen, Hilfsmittel anlegen',
+    'ppm.pk.m5.b': 'Wunden, Stoma, Katheter, Übungen zu Hause',
+    'ppm.pk.m5.c': 'Arztbesuche und aufwendige Behandlungen',
+    'ppm.pk.m5.d': 'Diät und ärztliche Anweisungen einhalten',
+    'ppm.pk.m5.proTag': 'Im Schnitt {1}-mal am Tag Hilfe nötig.',
+    'ppm.pk.m5.rechenpunkte': 'Zusammen {1} Rechenpunkte aus Häufigkeit und Dauer.',
+    'ppm.pk.faktor': 'Diese Bewertung zählt {1}-fach, weil sie für die Pflege besonders wichtig ist.',
+    'ppm.pk.ink': 'Zählt hier nicht: Punkte gibt es nur, wenn im Gutachten „überwiegend“ oder „vollständig inkontinent“ steht oder ein Katheter oder Stoma da ist.',
+    'ppm.pk.z.alter': 'Bitte das Alter der gepflegten Person eintragen. Bei Kindern gelten andere Regeln.',
+    'ppm.pk.z.pg': 'Nach den Bewertungen im Gutachten ergeben sich {1} von 100 Punkten. Das ist Pflegegrad {2}.',
+    'ppm.pk.z.keinPg': 'Nach den Bewertungen im Gutachten ergeben sich {1} von 100 Punkten. Das reicht noch nicht für einen Pflegegrad (ab 12,5 Punkten).',
+    'ppm.pk.z.besonders': 'Wegen einer besonderen Bedarfskonstellation gilt Pflegegrad 5, auch mit weniger Punkten.',
+    'ppm.pk.z.saeugling': 'Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien).',
+    'ppm.pk.z.kind': 'Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter. Bewertet wird nur, was über das Übliche in diesem Alter hinausgeht (§ 15 Abs. 6 SGB XI).',
+    'ppm.pk.z.passt': 'Das passt zum Pflegegrad im Bescheid.',
+    'ppm.pk.z.mehr': 'Im Bescheid steht aber nur Pflegegrad {1}. Bitte jede Bewertung mit dem Gutachten vergleichen: Passt alles, liegt ein Rechenfehler vor.',
+    'ppm.pk.z.weniger': 'Im Bescheid steht Pflegegrad {1}. Vermutlich fehlt hier noch eine Bewertung aus dem Gutachten.',
+    'ppm.pk.z.fehlt': 'Bis Pflegegrad {1} fehlen {2} Punkte.',
+    'ppm.pk.z.knapp': 'Das ist knapp.',
+    'ppm.pk.z.geld': 'Mit Pflegegrad {1} gibt es {2} € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu {3} € Entlastungsbetrag.',
+    'ppm.pk.z.geld1': 'Mit Pflegegrad 1 gibt es kein Pflegegeld, aber {1} € Entlastungsbetrag im Monat.',
+    // So rechnet die Pflegekasse (fester Erklärtext)
+    'ppm.pk.so.1': 'Der Gutachter bewertet in sechs Bereichen, wie selbständig die Person ist. Jede Bewertung bringt Punkte.',
+    'ppm.pk.so.2': 'Die Punkte jedes Bereichs werden umgerechnet und gewichtet. Am meisten zählt „Sich selbst versorgen“ mit bis zu 40 Punkten.',
+    'ppm.pk.so.3': 'Von den Bereichen „Verstehen, Erinnern, Sprechen“ und „Verhalten und Gefühle“ zählt nur der höhere.',
+    'ppm.pk.so.4': 'Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5.',
+    'ppm.pk.so.5': 'Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts.'
+  };
+  // Alltagserklärung je Kriterium (64), Kurzform und Bedeutung der Stufen, Bereiche: aus den Tabellen oben
+  K.forEach((k) => { TEXTE['ppm.pk.k.' + k.id] = k.leicht; });
+  M5A.concat(M5B, M5C).forEach(([id, , leicht]) => { TEXTE['ppm.pk.k.' + id] = leicht; });
+  Object.keys(SKALA).forEach((s) => SKALA[s].kurz.forEach((x, i) => { TEXTE[`ppm.pk.s.${s}.kurz.${i}`] = x; TEXTE[`ppm.pk.s.${s}.leicht.${i}`] = SKALA[s].leicht[i]; }));
+  Object.keys(MODUL).forEach((m) => { TEXTE[`ppm.pk.m.${m}.kurz`] = MODUL[m].kurz; TEXTE[`ppm.pk.m.${m}.leicht`] = MODUL[m].leicht; if (/[a-z]/.test(MODUL[m].gewicht)) TEXTE[`ppm.pk.m.${m}.gewicht`] = MODUL[m].gewicht; });
+  const T = (k, ...w) => TEXTE[k].replace(/\{(\d+)\}/g, (x, i) => w[i - 1]);
+
+  // ---------------------------------------------------------------
   // Erklärung in einfachen Worten
   // ---------------------------------------------------------------
   function kriterium(id) { return K.find((k) => k.id === id) || null; }
@@ -362,14 +413,14 @@ const Pflege = (function () {
       const mo = res.module[m];
       const kopf = { modul: m, kurz: MODUL[m].kurz, name: MODUL[m].name, leicht: MODUL[m].leicht, summe: mo.summe, bereich: mo.bereichName, gewichtet: mo.gewichtet,
         zaehlt: m === 2 || m === 3 ? res.zaehlt23 === m : true, kriterien: [] };
-      kopf.satz = `${mo.summe} ${mo.summe === 1 ? 'Punkt' : 'Punkte'}. Das gilt als ${mo.bereichName} Beeinträchtigung und bringt ${fmt(mo.gewichtet)} von ${fmt(ANLAGE2[m].gew[4])} möglichen Punkten.` +
-        (m === 2 || m === 3 ? (kopf.zaehlt ? ' Von den Bereichen „Verstehen“ und „Verhalten“ zählt nur der höhere, hier dieser.' : ' Zählt nicht, weil der Bereich „' + MODUL[m === 2 ? 3 : 2].kurz + '“ höher ist. Es zählt nur der höhere von beiden.') : '');
+      kopf.satz = (mo.summe === 1 ? T('ppm.pk.punkt') : T('ppm.pk.punkte', mo.summe)) + ' ' + T('ppm.pk.bereich.' + BEREICH.indexOf(mo.bereichName), fmt(mo.gewichtet), fmt(ANLAGE2[m].gew[4])) +
+        (m === 2 || m === 3 ? ' ' + (kopf.zaehlt ? T('ppm.pk.zaehlt') : T('ppm.pk.zaehltNicht', MODUL[m === 2 ? 3 : 2].kurz)) : '');
       if (m === 5) {
         const t = mo.teile, i = mo.info;
-        kopf.kriterien.push({ id: '5.1–5.7', titel: 'Medikamente, Spritzen, Messen, Hilfsmittel anlegen', bedeutung: `Im Schnitt ${fmt(i.proTagA)}-mal am Tag Hilfe nötig.`, punkte: t.a });
-        kopf.kriterien.push({ id: '5.8–5.11', titel: 'Wunden, Stoma, Katheter, Übungen zu Hause', bedeutung: `Im Schnitt ${fmt(i.proTagB)}-mal am Tag Hilfe nötig.`, punkte: t.b });
-        kopf.kriterien.push({ id: '5.12–5.15', titel: 'Arztbesuche und aufwendige Behandlungen', bedeutung: `Zusammen ${fmt(i.punkteC)} Rechenpunkte aus Häufigkeit und Dauer.`, punkte: t.c });
-        kopf.kriterien.push({ id: '5.16', titel: 'Diät und ärztliche Anweisungen einhalten', bedeutung: SKALA.sel.leicht[t.d], punkte: t.d });
+        kopf.kriterien.push({ id: '5.1–5.7', titel: T('ppm.pk.m5.a'), bedeutung: T('ppm.pk.m5.proTag', fmt(i.proTagA)), punkte: t.a });
+        kopf.kriterien.push({ id: '5.8–5.11', titel: T('ppm.pk.m5.b'), bedeutung: T('ppm.pk.m5.proTag', fmt(i.proTagB)), punkte: t.b });
+        kopf.kriterien.push({ id: '5.12–5.15', titel: T('ppm.pk.m5.c'), bedeutung: T('ppm.pk.m5.rechenpunkte', fmt(i.punkteC)), punkte: t.c });
+        kopf.kriterien.push({ id: '5.16', titel: T('ppm.pk.m5.d'), bedeutung: SKALA.sel.leicht[t.d], punkte: t.d });
       } else {
         for (const c of mo.kriterien) {
           const k = kriterium(c.id);
@@ -378,8 +429,8 @@ const Pflege = (function () {
           if (s == null || s === '') continue;
           const i = Math.round(+s), sk = SKALA[k.s];
           let zusatz = '';
-          if (k.faktor) zusatz = ` Diese Bewertung zählt ${k.faktor}-fach, weil sie für die Pflege besonders wichtig ist.`;
-          if (k.ink && !(g.inkontinenz && g.inkontinenz[k.ink])) zusatz = ' Zählt hier nicht: Punkte gibt es nur, wenn im Gutachten „überwiegend“ oder „vollständig inkontinent“ steht oder ein Katheter oder Stoma da ist.';
+          if (k.faktor) zusatz = ' ' + T('ppm.pk.faktor', k.faktor);
+          if (k.ink && !(g.inkontinenz && g.inkontinenz[k.ink])) zusatz = ' ' + T('ppm.pk.ink');
           kopf.kriterien.push({ id: k.id, titel: k.leicht, amtlich: k.name, stufe: sk.stufen[i], bedeutung: sk.leicht[i] + zusatz, punkte: c.punkte });
         }
       }
@@ -393,26 +444,20 @@ const Pflege = (function () {
   function zusammenfassung(g, res, regeln) {
     res = res || rechne(g);
     const s = [];
-    if (!res.alterBekannt) s.push('Bitte das Alter der gepflegten Person eintragen. Bei Kindern gelten andere Regeln.');
-    s.push(res.pg ? `Nach den Bewertungen im Gutachten ergeben sich ${fmt(res.gesamt)} von 100 Punkten. Das ist Pflegegrad ${res.pg}.` : `Nach den Bewertungen im Gutachten ergeben sich ${fmt(res.gesamt)} von 100 Punkten. Das reicht noch nicht für einen Pflegegrad (ab 12,5 Punkten).`);
-    if (res.besonders) s.push('Wegen einer besonderen Bedarfskonstellation gilt Pflegegrad 5, auch mit weniger Punkten.');
-    if (res.saeugling) s.push('Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien).');
-    else if (res.kind) s.push('Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter. Bewertet wird nur, was über das Übliche in diesem Alter hinausgeht (§ 15 Abs. 6 SGB XI).');
-    if (res.bescheid) s.push(res.bescheid.passt ? `Das passt zum Pflegegrad im Bescheid.` : res.bescheid.abweichung > 0 ? `Im Bescheid steht aber nur Pflegegrad ${res.bescheid.pg}. Bitte jede Bewertung mit dem Gutachten vergleichen: Passt alles, liegt ein Rechenfehler vor.` : `Im Bescheid steht Pflegegrad ${res.bescheid.pg}. Vermutlich fehlt hier noch eine Bewertung aus dem Gutachten.`);
-    if (res.fehltBisNaechster != null && !res.besonders) s.push(`Bis Pflegegrad ${res.naechsterPg} fehlen ${fmt(res.fehltBisNaechster)} Punkte.${res.grenzfall ? ' Das ist knapp.' : ''}`);
+    if (!res.alterBekannt) s.push(T('ppm.pk.z.alter'));
+    s.push(res.pg ? T('ppm.pk.z.pg', fmt(res.gesamt), res.pg) : T('ppm.pk.z.keinPg', fmt(res.gesamt)));
+    if (res.besonders) s.push(T('ppm.pk.z.besonders'));
+    if (res.saeugling) s.push(T('ppm.pk.z.saeugling'));
+    else if (res.kind) s.push(T('ppm.pk.z.kind'));
+    if (res.bescheid) s.push(res.bescheid.passt ? T('ppm.pk.z.passt') : res.bescheid.abweichung > 0 ? T('ppm.pk.z.mehr', res.bescheid.pg) : T('ppm.pk.z.weniger', res.bescheid.pg));
+    if (res.fehltBisNaechster != null && !res.besonders) s.push(T('ppm.pk.z.fehlt', res.naechsterPg, fmt(res.fehltBisNaechster)) + (res.grenzfall ? ' ' + T('ppm.pk.z.knapp') : ''));
     const geldJetzt = geld(res.pg, regeln);
-    if (res.pg >= 2) s.push(`Mit Pflegegrad ${res.pg} gibt es ${geldJetzt.pflegegeld} € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu ${geldJetzt.entlastung} € Entlastungsbetrag.`);
-    else if (res.pg === 1) s.push(`Mit Pflegegrad 1 gibt es kein Pflegegeld, aber ${geldJetzt.entlastung} € Entlastungsbetrag im Monat.`);
+    if (res.pg >= 2) s.push(T('ppm.pk.z.geld', res.pg, geldJetzt.pflegegeld, geldJetzt.entlastung));
+    else if (res.pg === 1) s.push(T('ppm.pk.z.geld1', geldJetzt.entlastung));
     return s;
   }
   // So rechnet die Pflegekasse (fester Erklärtext)
-  const SO_GEHTS = [
-    'Der Gutachter bewertet in sechs Bereichen, wie selbständig die Person ist. Jede Bewertung bringt Punkte.',
-    'Die Punkte jedes Bereichs werden umgerechnet und gewichtet. Am meisten zählt „Sich selbst versorgen“ mit bis zu 40 Punkten.',
-    'Von den Bereichen „Verstehen, Erinnern, Sprechen“ und „Verhalten und Gefühle“ zählt nur der höhere.',
-    'Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5.',
-    'Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts.'
-  ];
+  const SO_GEHTS = [1, 2, 3, 4, 5].map((i) => TEXTE['ppm.pk.so.' + i]);
   function fmt(x) { return String(r2(x)).replace('.', ','); }
 
   // Pflegegeld und Entlastungsbetrag aus den SoLo-Regeln (gleiche Werte wie in der App)
@@ -421,6 +466,6 @@ const Pflege = (function () {
     return { pflegegeld: pg >= 2 ? p.geld[pg] : 0, entlastung: pg >= 1 ? p.entlastung : 0 };
   }
 
-  return { SKALA, KRITERIEN: K, MODUL, ANLAGE2, GRAD_AB, BEREICH, M5A, M5B, M5C, SO_GEHTS, rechne, erklaerung, zusammenfassung, bereich, grad, modul5, geld, kriterium, alterAus };
+  return { SKALA, KRITERIEN: K, MODUL, ANLAGE2, GRAD_AB, BEREICH, M5A, M5B, M5C, SO_GEHTS, TEXTE, rechne, erklaerung, zusammenfassung, bereich, grad, modul5, geld, kriterium, alterAus };
 })();
 if (typeof module !== 'undefined') module.exports = Pflege;

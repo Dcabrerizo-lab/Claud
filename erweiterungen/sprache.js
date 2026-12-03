@@ -6,45 +6,120 @@
 // Gleiche Regeln wie die Einfache Sprache (vorschau.js, PruefpaketEinfach): nur Textknoten, placeholder und aria-label; nie Eingaben,
 // nie textarea (Schreiben an Ämter bleiben deutsch und förmlich), nie Elemente mit data-t (übersetzt die App selbst).
 // Zurück auf Deutsch stellt alles wieder her. In der Vorschau ohne App (kein I18N) bleibt alles deutsch.
+// Texte der Rechen-Module (ppm.*): deutscher Text in Pflege.TEXTE, Nebenkosten.TEXTE, Bescheid*.TEXTE, Übersetzung in src/lang/erw-module/<Sprache>.json.
+// SoLo Pflege & Rente: Sie-Fassung des deutschen Texts (vorschau.js, BRIEF_SIE) führt zum selben Schlüssel; Sie-Form der Sprache aus src/lang/sie/erw/.
 // Prüfung: test/test-erw-sprachen.js
 const PruefpaketSprache = (function () {
   'use strict';
   const I = typeof I18N !== 'undefined' ? I18N : null;
   const norm = (x) => String(x).replace(/\s+/g, ' ').trim();
-  let genau = null, muster = [], teile = [];
+  // Texte der Rechen-Module (Schlüssel „ppm.*“): Der deutsche Text steht nur im Modul selbst (Pflege.TEXTE, Nebenkosten.TEXTE,
+  // Bescheid*.TEXTE), nicht im beim Start geladenen deutschen Wörterbuch. Übersetzungen: src/lang/erw-module/<Sprache>.json
+  // (lädt mit der Sprache); src/lang/erw-module/de.json ist nur die Vergleichsfassung für Tests und Übersetzung (test/test-erw-sprachen.js).
+  const MODULE = () => [typeof Pflege !== 'undefined' && Pflege, typeof Nebenkosten !== 'undefined' && Nebenkosten, typeof BescheidSGB2 !== 'undefined' && BescheidSGB2,
+    typeof BescheidGSA !== 'undefined' && BescheidGSA, typeof BescheidWG !== 'undefined' && BescheidWG, typeof BescheidKiZ !== 'undefined' && BescheidKiZ];
+  let genau = null, muster = [], teile = [], quelle = null, klein = null;
   // Verzeichnis deutscher Text → Schlüssel (einmal, beim ersten Bedarf)
   function verzeichnis() {
     if (genau || !I || !I.de) return;
-    genau = new Map();
-    for (const k of Object.keys(I.de)) {
-      if (k.slice(0, 4) !== 'ppx.') continue;
-      const v = norm(I.de[k]);
-      if (/\{\w+\}/.test(v)) {
-        const namen = [];
-        const re = v.split(/(\{\w+\})/).map((t) => { const m = /^\{(\w+)\}$/.exec(t); if (m) { namen.push(m[1]); return '(.+?)'; } return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('');
-        muster.push({ re: new RegExp('^' + re + '$'), namen, k, fest: v.replace(/\{\w+\}/g, '').length });
-      } else { genau.set(v, k); if (v.split(' ').length >= 3) teile.push([v, k]); }
+    genau = new Map(); quelle = {}; klein = new Map();
+    for (const k of Object.keys(I.de)) if (k.slice(0, 4) === 'ppx.') quelle[k] = I.de[k];
+    for (const m of MODULE()) if (m && m.TEXTE) Object.assign(quelle, m.TEXTE);
+    // SoLo Pflege & Rente: Die Sie-Ebene (vorschau.js, BRIEF_SIE) kann einen deutschen Text schon in Sie-Form gesetzt haben. Auch diese
+    // Fassung führt zum Schlüssel; die Übersetzung kommt dann aus src/lang/sie/erw/<Sprache>.json (Sie-Form der Sprache, falls es sie gibt).
+    const sie = typeof window !== 'undefined' && window.PruefpaketEinfach && window.PruefpaketEinfach.sieText;
+    for (const k of Object.keys(quelle)) {
+      const de = norm(quelle[k]), fassungen = [de];
+      if (sie) { const s = sie(de); if (s && norm(s) !== de) fassungen.push(norm(s)); }
+      for (const v of fassungen) {
+        if (/\{\w+\}/.test(v)) {
+          const namen = [];
+          const re = v.split(/(\{\w+\})/).map((t) => { const m = /^\{(\w+)\}$/.exec(t); if (m) { namen.push(m[1]); return '(.+?)'; } return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('');
+          muster.push({ re: new RegExp('^' + re + '$'), namen, k, fest: v.replace(/\{\w+\}/g, '').length });
+        } else {
+          genau.set(v, k); if (v.split(' ').length >= 3) teile.push([v, k]);
+          if (k.slice(0, 4) === 'ppm.') klein.set(v.charAt(0).toLowerCase() + v.slice(1), k); // „Schafft es allein“ wie „schafft es allein“
+        }
+      }
     }
     teile.sort((x, y) => y[0].length - x[0].length);
     muster.sort((x, y) => y.fest - x.fest); // genauere Muster zuerst („Person {1}: Alter“ vor „Person {1}: {2}“)
   }
   let lang = 'de', L = null;
-  const ziel = (k) => { const s = L && L[k]; return typeof s === 'string' && s.trim() && s !== I.de[k] ? s : null; };
-  // Übersetzung eines sichtbaren Texts oder null
-  function text(roh) {
-    if (!L) return null;
-    const n = norm(roh); if (!n) return null;
-    const k = genau.get(n);
-    if (k) return ziel(k);
+  const ziel = (k) => { const s = L && L[k]; return typeof s === 'string' && s.trim() && s !== quelle[k] ? s : null; };
+  const gross = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  // genau bekannter Text (auch mit großem Anfangsbuchstaben bei Modul-Texten) → Übersetzung oder null
+  function bekannt(n) {
+    const k = genau.get(n); if (k) return ziel(k);
+    const kk = klein.get(n.charAt(0).toLowerCase() + n.slice(1));
+    if (kk) { const z = ziel(kk); return z ? (n.charAt(0) === n.charAt(0).toUpperCase() ? gross(z) : z) : null; }
+    return null;
+  }
+  // eingesetzter Wert: selbst ein bekannter Text (z. B. Name eines Bereichs) oder eine Liste bekannter Texte („A, B, C“) → übersetzt
+  function wert(w, tiefe) {
+    const n = norm(w), e = text(n, tiefe + 1); if (e != null) return e;
+    const t = n.split(', '); if (t.length < 2) return w;
+    const out = []; let neu = false;
+    for (let i = 0; i < t.length;) {
+      let j = t.length, z = null;
+      for (; j > i; j--) { z = bekannt(t.slice(i, j).join(', ')); if (z) break; }
+      if (z) { out.push(z); neu = true; i = j; } else { out.push(t[i]); i++; }
+    }
+    return neu ? out.join(', ') : w;
+  }
+  // Satzweise: „A. B. C.“ → längste bekannte Satzfolgen ersetzen (Abkürzungen wie „z. B.“, „Abs.“, „Nr.“ trennen nicht)
+  const ABK = /(?:^|\s)(?:z|B|d|h|u|a|Abs|Nr|bzw|ca|vgl|ggf|inkl|ff|S|Ziff|Kap|Art)\.$/;
+  function saetze(n) {
+    const out = []; let von = 0;
+    const re = /[.!?…][“”"]?\s+(?=[A-ZÄÖÜ„(0-9§])/g;
+    for (let m = re.exec(n); m; m = re.exec(n)) {
+      const bis = m.index + m[0].trimEnd().length, stueck = n.slice(von, bis);
+      if (ABK.test(n.slice(Math.max(0, von), m.index + 1)) || /(?:^|\s)\d+\.$/.test(n.slice(von, m.index + 1))) continue;
+      out.push(stueck); von = bis + (m[0].length - m[0].trimEnd().length);
+    }
+    out.push(n.slice(von));
+    return out.map((x) => x.trim()).filter(Boolean);
+  }
+  function satzweise(n, tiefe) {
+    const s = saetze(n); if (s.length < 2) return null;
+    const out = []; let neu = false;
+    for (let i = 0; i < s.length;) {
+      let j = s.length, z = null;
+      for (; j > i; j--) { z = einzeln(s.slice(i, j).join(' '), tiefe); if (z != null) break; }
+      if (z != null) { out.push(z); neu = true; i = j; } else { out.push(s[i]); i++; }
+    }
+    return neu ? out.join(' ') : null;
+  }
+  // ganzer Text: genau oder als Muster mit Platzhaltern (eingesetzte Werte werden mitübersetzt)
+  function einzeln(n, tiefe) {
+    const b = bekannt(n); if (b != null) return b;
+    if (genau.has(n)) return null;
     for (const m of muster) {
       const x = m.re.exec(n); if (!x) continue;
       // Vorlage auch dann, wenn sie wie im Deutschen lautet (z. B. englisch „Person {1}: {2}“): die eingesetzten Werte werden übersetzt
-      const z = ziel(m.k) || (L && typeof L[m.k] === 'string' && L[m.k].trim() ? L[m.k] : null); if (!z) return null;
-      // eingesetzte Werte, die selbst ein bekannter Text sind (z. B. Name eines Bereichs), ebenfalls übersetzen
-      const wert = (w) => { const kk = genau.get(norm(w)); return (kk && ziel(kk)) || w; };
-      const r = z.replace(/\{(\w+)\}/g, (y, name) => { const i = m.namen.indexOf(name); return i >= 0 ? wert(x[i + 1]) : y; });
-      return r !== n ? r : null;
+      const z = ziel(m.k) || (L && typeof L[m.k] === 'string' && L[m.k].trim() ? L[m.k] : null); if (!z) continue;
+      const r = z.replace(/\{(\w+)\}/g, (y, name) => { const i = m.namen.indexOf(name); return i >= 0 ? (tiefe > 4 ? x[i + 1] : wert(x[i + 1], tiefe)) : y; });
+      if (r !== n) return r; // sonst (nichts übersetzt) das nächste, weniger genaue Muster versuchen
     }
+    return null;
+  }
+  // Übersetzung eines sichtbaren Texts oder null
+  function text(roh, tiefe) {
+    if (!L) return null;
+    tiefe = tiefe || 0;
+    const n = norm(roh); if (!n) return null;
+    const e = einzeln(n, tiefe); if (e != null) return e;
+    // Kriterium mit Nummer („1.1 Sich im Bett drehen …“, „5.1–5.7 …“): Nummer bleibt, Erklärung übersetzt
+    const kr = /^((?:\d\.(?:\d{1,2}|K))(?:–\d\.\d{1,2})?) (.+)$/.exec(n);
+    if (kr) { const z = text(kr[2], tiefe + 1); if (z != null) return kr[1] + ' ' + z; }
+    // amtlicher Wortlaut mit Erklärung in Klammern („selbständig (schafft es allein)“): bekannter Teil übersetzt, amtlicher bleibt deutsch
+    const kl = /^(.+?) \((.+)\)$/.exec(n);
+    if (kl) {
+      const zi = bekannt(kl[2]); if (zi != null) return kl[1] + ' (' + zi + ')';
+      const za = bekannt(kl[1]); if (za != null) return za + ' (' + kl[2] + ')';
+      const zk = einzeln('(' + kl[2] + ')', tiefe); if (zk != null) return kl[1] + ' ' + zk; // „Essen (zählt 3-fach)“
+    }
+    if (tiefe < 3) { const s = satzweise(n, tiefe); if (s != null) return s; }
     // zusammengesetzte Texte (z. B. Frist + Hinweis): bekannte ganze Sätze darin ersetzen
     let r = n;
     for (const [d, kk] of teile) if (r.indexOf(d) >= 0) { const z = ziel(kk); if (z) r = r.split(d).join(z); }
