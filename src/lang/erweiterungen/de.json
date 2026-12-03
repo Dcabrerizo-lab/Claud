@@ -114,7 +114,7 @@
  "ppx.113": "Wohngeldstelle",
  "ppx.114": "Wohngeldnummer / Aktenzeichen",
  "ppx.115": "Einkommen der Haushaltsmitglieder",
- "ppx.116": "Trage die Durchschnittsbeträge der letzten sechs Monate vor dem Antrag ein. Mit diesem Zeitraum rechnet auch die Familienkasse. SoLo rechnet mit denselben Regeln wie die App nach.",
+ "ppx.116": "Trage die Durchschnittsbeträge der sechs Monate vor Beginn des Bewilligungszeitraums ein. Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 und 8 BKGG). Mit diesem Zeitraum rechnet auch die Familienkasse. SoLo rechnet mit denselben Regeln wie die App nach.",
  "ppx.117": "Eltern (Monat)",
  "ppx.118": "Eltern im Haushalt",
  "ppx.119": "ein Elternteil (alleinerziehend)",
@@ -492,7 +492,7 @@
  "ppx.496": "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus.",
  "ppx.497": "Grundrenten-Freibetrag aus der Netto-Rente gerechnet, weil die Bruttorente fehlt; mit der Bruttorente kann er etwas höher sein (§ 82a SGB XII).",
  "ppx.498": "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind).",
- "ppx.499": "Die Familienkasse rechnet mit dem Durchschnitt der letzten sechs Monate vor dem Antrag (§ 6a Abs. 8 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe.",
+ "ppx.499": "Die Familienkasse rechnet mit dem Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums (§ 6a Abs. 8 BKGG). Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe.",
  "ppx.500": "Die Eltern brauchen mindestens {1} Bruttoeinkommen im Monat (Mindesteinkommensgrenze). Darunter gibt es keinen Kinderzuschlag.",
  "ppx.501": "Hat ein Kind eine eigene Versicherung (zum Beispiel Haftpflicht), zieht die Familienkasse von seinem Unterhalt vorher 30 € im Monat ab. Dann kann ein um bis zu {1} höherer Kinderzuschlag herauskommen.",
  "ppx.502": "Verdient ein Kind eigenes Geld (zum Beispiel in der Ausbildung), zieht die Familienkasse außer {1} noch einen Freibetrag ab (bis zu {2}). Dann kann ein um bis zu {3} höherer Kinderzuschlag herauskommen."

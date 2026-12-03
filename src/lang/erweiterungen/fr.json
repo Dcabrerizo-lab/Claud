@@ -114,7 +114,7 @@
  "ppx.113": "Service de l'aide au logement (Wohngeldstelle)",
  "ppx.114": "Numéro d'aide au logement (Wohngeld) / numéro de dossier",
  "ppx.115": "Revenus des membres du foyer",
- "ppx.116": "Saisis les montants moyens des six derniers mois avant la demande. La Familienkasse calcule aussi avec cette période. SoLo recalcule avec les mêmes règles que l'application.",
+ "ppx.116": "Saisis les montants moyens des six mois précédant le début de la période d'attribution (Bewilligungszeitraum). Elle figure dans la décision (Bescheid) et commence le plus souvent avec le mois où tu as fait la demande (§ 6a Abs. 7 und 8 BKGG). La Familienkasse calcule aussi avec cette période. SoLo recalcule avec les mêmes règles que l'application.",
  "ppx.117": "Parents (mois)",
  "ppx.118": "Parents dans le foyer",
  "ppx.119": "un parent (parent isolé)",
@@ -492,7 +492,7 @@
  "ppx.496": "Non vérifié : alimentation coûteuse, besoin supplémentaire de 35 % avec aide à l'intégration, besoins ponctuels, patrimoine, revenus locatifs ou d'activité indépendante, caractère approprié du loyer. L'aide au logement (Wohngeld) et la Grundsicherung s'excluent mutuellement.",
  "ppx.497": "Abattement Grundrente calculé à partir de la retraite nette car la retraite brute manque ; avec la retraite brute, il peut être un peu plus élevé (§ 82a SGB XII).",
  "ppx.498": "Non vérifié : niveau de loyer de la commune (reprends-le de la décision), revenus d'activité indépendante, patrimoine, sous-location, propriété du logement (Lastenzuschuss), abattements pour enfants ayant leur propre revenu et pour aidants, abattement Grundrente pour retraites d'entreprise ou privées (vaut seulement pour la retraite légale), revenus sur une année entière avec des montants variables. Allocation parentale : sans indication Basiselterngeld ou ElterngeldPlus, SoLo calcule prudemment avec l'abattement le plus petit (150 au lieu de 300 € par enfant).",
- "ppx.499": "La Familienkasse calcule avec la moyenne des six derniers mois avant la demande (§ 6a Abs. 8 BKGG). Saisis ces montants. Non vérifié : patrimoine, besoins supplémentaires autres que pour parent isolé, indépendants, aide au logement (Wohngeld) comme revenu, éducation et participation.",
+ "ppx.499": "La Familienkasse calcule avec la moyenne des six mois précédant le début de la période d'attribution (Bewilligungszeitraum) (§ 6a Abs. 8 BKGG). Elle figure dans la décision (Bescheid) et commence le plus souvent avec le mois où tu as fait la demande (§ 6a Abs. 7 BKGG). Saisis ces montants. Non vérifié : patrimoine, besoins supplémentaires autres que pour parent isolé, indépendants, aide au logement (Wohngeld) comme revenu, éducation et participation.",
  "ppx.500": "Les parents ont besoin d'au moins {1} de revenu brut par mois (seuil de revenu minimum). En dessous, il n'y a pas de complément pour enfants (Kinderzuschlag).",
  "ppx.501": "Si un enfant a sa propre assurance (par exemple responsabilité civile), la Familienkasse déduit d'abord 30 € par mois de sa pension alimentaire. Le complément pour enfants (Kinderzuschlag) peut alors être jusqu'à {1} plus élevé.",
  "ppx.502": "Si un enfant gagne son propre argent (par exemple en formation), la Familienkasse déduit en plus de {1} un abattement (jusqu'à {2}). Le complément pour enfants (Kinderzuschlag) peut alors être jusqu'à {3} plus élevé."

@@ -4,7 +4,7 @@
  "ppx.045": "İhtiyaç topluluğundaki (Bedarfsgemeinschaft) herkes girilmeli: siz, eşiniz veya hayat arkadaşınız ve evdeki 25 yaşından küçük evlenmemiş çocuklarınız (§ 7 Abs. 3 SGB II).",
  "ppx.073": "Sosyal daireden (Sozialamt) yaşlılıkta ve çalışma gücü kaybında temel güvence (Grundsicherung im Alter) için. Bir aylık tutarları girin. SoLo uygulamayla aynı kurallarla yeniden hesaplar, ayrıca işyeri, Riester ve özel emekli maaşları için muafiyetle.",
  "ppx.098": "Karardaki bilgileri girin (aylık tutarlar). Hesaplama resmi konut yardımı (Wohngeld) hesaplayıcısıyla en fazla 1 € farkla örtüşür.",
- "ppx.116": "Başvurudan önceki son altı ayın ortalama tutarlarını girin. Familienkasse de bu süreyle hesaplar. SoLo uygulamayla aynı kurallarla yeniden hesaplar.",
+ "ppx.116": "Onay döneminin (Bewilligungszeitraum) başlamasından önceki altı ayın ortalama tutarlarını girin. Bu dönem kararda (Bescheid) yazar ve çoğunlukla başvuruyu yaptığınız ayla başlar (§ 6a Abs. 7 und 8 BKGG). Familienkasse de bu süreyle hesaplar. SoLo uygulamayla aynı kurallarla yeniden hesaplar.",
  "ppx.161": "\"Lütfen kontrol edin\" kalemlerini de itirazlara ekleyin",
  "ppx.166": "Mektubu tarayın veya metni yapıştırın. SoLo bir süre arar.",
  "ppx.172": "İtirazı ödeme emrini gönderen mahkemeye gönderirsiniz. Ekteki formu kullanın.",
@@ -58,6 +58,6 @@
  "ppx.466": "Bu mektubu daha ayrıntılı kontrol edin",
  "ppx.492": "En az bir yetişkin kişi girin.",
  "ppx.493": "Bir ihtiyaç topluluğunda en fazla iki yetişkin partner olur. Diğer yetişkinleri lütfen ayrı bir ihtiyaç topluluğu olarak kontrol edin.",
- "ppx.499": "Familienkasse başvurudan önceki son altı ayın ortalamasıyla hesaplar (§ 6a Abs. 8 BKGG). Lütfen bu tutarları girin. Kontrol edilmedi: varlık, yalnız ebeveyn dışındaki ek ihtiyaçlar, serbest çalışanlar, gelir olarak konut yardımı (Wohngeld), eğitim ve katılım.",
+ "ppx.499": "Familienkasse, onay döneminin (Bewilligungszeitraum) başlamasından önceki altı ayın ortalamasıyla hesaplar (§ 6a Abs. 8 BKGG). Bu dönem kararda (Bescheid) yazar ve çoğunlukla başvuruyu yaptığınız ayla başlar (§ 6a Abs. 7 BKGG). Lütfen bu tutarları girin. Kontrol edilmedi: varlık, yalnız ebeveyn dışındaki ek ihtiyaçlar, serbest çalışanlar, gelir olarak konut yardımı (Wohngeld), eğitim ve katılım.",
  "ppm.pk.k.2.10": "Basit ricaları anlamak, örn. „Lütfen oturun“"
 }

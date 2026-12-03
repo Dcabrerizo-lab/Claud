@@ -97,5 +97,14 @@
   "kb.vorschau": "Vorschau des Blatts zeigen",
   "kb.vorschau.zu": "Vorschau ausblenden",
   "kw.qr.zuViel": "Für einen QR-Code ist das zu viel. Teile es als SoLo-Datei oder hake weniger an.",
-  "kw.imp.pinZeigen": "PIN zeigen"
+  "kw.imp.pinZeigen": "PIN zeigen",
+  "kb.gs.schalter": "Gesprächsansicht (zweisprachig)",
+  "kb.gs.t": "Zeigt Ergebnis, Brief-Erklärung, Fristen und Pflege-Leistungen nebeneinander: links in der Sprache der Ratsuchenden, rechts auf Deutsch. Auf dem Handy hat jede Karte den Knopf „Auf Deutsch zeigen“.",
+  "kb.gs.nurFremd": "Wirkt nur, wenn die App nicht auf Deutsch eingestellt ist.",
+  "kb.gs.lizenz": "Mit der Profi-Lizenz für Beratungsstellen.",
+  "kb.gs.beratung": "Wirkt, wenn der Beratungsmodus an ist.",
+  "kb.gs.links": "Sprache der Ratsuchenden",
+  "kb.gs.rechts": "Deutsch",
+  "kb.gs.de": "Auf Deutsch zeigen",
+  "kb.gs.zurueck": "Zurück zur eigenen Sprache"
 }

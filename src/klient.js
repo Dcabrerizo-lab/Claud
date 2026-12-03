@@ -567,4 +567,133 @@ Klient.fotosAufraeumen = (function () {
     }).catch(function () { return 0; });
   };
 })();
+// Gesprächsansicht (zweisprachig) für Beratungsstellen (Wunsch David 03.12.2026, gehört zur Profi-Lizenz): Ergebnis des Leistungs-Checks,
+// Brief-Erklärung, Fristen und Pflege-Leistungen nebeneinander, links in der Sprache der Ratsuchenden, rechts auf Deutsch.
+// Wie das Klientenblatt oben: dieselbe Darstellung zweimal, einmal in der App-Sprache, einmal auf Deutsch (src/app.js ruft dafür die
+// Render-Funktion ein zweites Mal mit lang = 'de' auf; Rechenlogik unverändert). Hier nur das Nebeneinander:
+//  - Die Kinder des Bereichs werden paarweise (gleiche Stelle = gleiche Karte) in Zeilen .zs-zeile gelegt: links das Original (bleibt
+//    bedienbar, behält seine IDs), rechts die deutsche Fassung (IDs mit Vorsilbe zsde-, Eingabefelder ausgeblendet).
+//  - Aufgeklappte Details sind auf beiden Seiten gleich (Ereignis „toggle“). Schmale Bildschirme: je Karte ein Knopf „Auf Deutsch zeigen“,
+//    Spaltenköpfe nur auf breiten Bildschirmen (CSS in src/template.html, Grenze 1000 px).
+// Aktiv nur mit gültiger Profi-Lizenz im Beratungsmodus und App-Sprache nicht Deutsch (Prüfung in src/app.js, zsAn()).
+(function () { // Gesprächsansicht: window.Gespraech
+  'use strict';
+  var ctx = null; // { t(k, p), lang(), rtl(l), an(), nachOeffnen(details) }
+  var VOR = 'zsde-';
+  var REF = ['for', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-owns', 'list', 'form'];
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function kinder(p) { var a = []; for (var c = p.firstElementChild; c; c = c.nextElementSibling) a.push(c); return a; }
+  function passt(e, sel) { return !!sel && e.matches && e.matches(sel); }
+  function spalte(z, l, rtl) { z.setAttribute('lang', l); z.setAttribute('dir', rtl ? 'rtl' : 'ltr'); return z; }
+
+  // Deutsche Fassung vorbereiten: IDs eindeutig, keine Übersetzungs-Marken (applyLang würde sie sonst in die App-Sprache setzen),
+  // keine Vorlese-Leisten und keine deutschen Zweitzeilen (die ganze Spalte ist Deutsch)
+  function zwilling(root) {
+    root.querySelectorAll('.vl-leiste, .de-netz').forEach(function (x) { x.remove(); });
+    var alle = [root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
+    alle.forEach(function (x) {
+      if (x.id) x.id = VOR + x.id;
+      REF.forEach(function (a) { var v = x.getAttribute(a); if (v) x.setAttribute(a, v.split(/\s+/).map(function (i) { return i ? VOR + i : i; }).join(' ')); });
+      var h = x.getAttribute('href'); if (h && h.charAt(0) === '#' && h.length > 1) x.setAttribute('href', '#' + VOR + h.slice(1));
+      ['data-t', 'data-t-aria', 'data-t-ph'].forEach(function (a) { x.removeAttribute(a); });
+      if (x.hasAttribute('data-nur-de')) { x.removeAttribute('data-nur-de'); x.removeAttribute('lang'); x.removeAttribute('dir'); }
+    });
+  }
+
+  function knopf(zeile) {
+    var b = el('button', 'btn ghost klein zs-knopf', ctx.t('kb.gs.de'));
+    b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    spalte(b, ctx.lang(), ctx.rtl(ctx.lang()));
+    b.addEventListener('click', function () {
+      var auf = b.getAttribute('aria-pressed') !== 'true';
+      zeile.classList.toggle('zs-de-zeigen', auf);
+      b.setAttribute('aria-pressed', String(auf));
+      b.textContent = ctx.t(auf ? 'kb.gs.zurueck' : 'kb.gs.de');
+    });
+    return b;
+  }
+
+  function zeileBauen(o, d, opt) {
+    var z = el('div', 'zs-zeile'), l = ctx.lang();
+    var a = spalte(el('div', 'zs-zelle zs-links'), l, ctx.rtl(l)), b = spalte(el('div', 'zs-zelle zs-rechts'), 'de', false);
+    o.parentNode.insertBefore(z, o);
+    if (passt(o, opt.knopf)) z.appendChild(knopf(z));
+    a.appendChild(o); if (d) b.appendChild(d);
+    z.appendChild(a); z.appendChild(b);
+    if (o.hidden) z.hidden = true;
+    // gleicher Aufklapp-Stand rechts wie links
+    var dl = a.querySelectorAll('details'), dr = b.querySelectorAll('details');
+    for (var i = 0; i < dl.length && i < dr.length; i++) if (dr[i].open !== dl[i].open) { dr[i].open = dl[i].open; if (dl[i].open && ctx.nachOeffnen) ctx.nachOeffnen(dr[i]); }
+    return z;
+  }
+
+  // Paarweise verzahnen; opt.auf: Behälter, deren Kinder einzeln gepaart werden (z. B. Rahmen „Entweder – oder“);
+  // opt.ohne: bleibt ohne deutsche Fassung über die ganze Breite (z. B. fester Knopf unten); opt.knopf: Zeilen mit Handy-Knopf
+  function verzahnen(box, de, opt) {
+    var O = kinder(box), D = kinder(de);
+    if (O.length !== D.length) { // sollte nicht vorkommen (gleiche Render-Funktion): dann ein Block je Seite
+      var lw = el('div', 'zs-block'), rw = el('div', 'zs-block');
+      O.forEach(function (x) { lw.appendChild(x); }); D.forEach(function (x) { rw.appendChild(x); });
+      box.appendChild(lw); zeileBauen(lw, rw, { knopf: '.zs-block' });
+      return;
+    }
+    O.forEach(function (o, i) {
+      var d = D[i];
+      if (passt(o, opt.ohne)) return;
+      if (o.tagName === 'SUMMARY') { // Überschrift aufklappbarer Behälter bleibt erstes Kind: Deutsch klein dahinter
+        var s = spalte(el('span', 'zs-sum-de', d.textContent.replace(/\s+/g, ' ').trim()), 'de', false);
+        if (s.textContent && s.textContent !== o.textContent.replace(/\s+/g, ' ').trim()) o.appendChild(s);
+        return;
+      }
+      if (passt(o, opt.auf) && o.tagName === d.tagName) { o.classList.add('zs-behaelter'); verzahnen(o, d, opt); return; }
+      zeileBauen(o, d, opt);
+    });
+  }
+
+  function kopf(box) {
+    var z = el('div', 'zs-zeile zs-kopf'), l = ctx.lang();
+    var a = spalte(el('div', 'zs-zelle zs-links'), l, ctx.rtl(l)), b = spalte(el('div', 'zs-zelle zs-rechts'), 'de', false);
+    a.appendChild(el('p', 'zs-kopf-t', ctx.t('kb.gs.links')));
+    b.appendChild(el('p', 'zs-kopf-t', ctx.de('kb.gs.rechts')));
+    z.appendChild(a); z.appendChild(b);
+    box.insertBefore(z, box.firstChild);
+  }
+
+  // box: fertig gezeichnet in der App-Sprache; deutsch(ziel): zeichnet dieselbe Ansicht auf Deutsch in ziel
+  function zeigen(box, deutsch, opt) {
+    if (!box || !ctx) return false;
+    box.classList.remove('zs-an');
+    if (!ctx.an()) return false;
+    var de = document.createElement('div');
+    try { deutsch(de); } catch (e) { return false; }
+    if (!de.firstElementChild || !box.firstElementChild) return false;
+    zwilling(de);
+    verzahnen(box, de, opt || {});
+    kopf(box);
+    box.classList.add('zs-an');
+    return true;
+  }
+
+  // Aufklappen auf einer Seite: die andere Seite folgt
+  function gegenstueck(d) {
+    var zelle = d.closest('.zs-zelle'); if (!zelle) return null;
+    var zeile = zelle.parentNode, andere = zeile.querySelector(':scope > ' + (zelle.classList.contains('zs-links') ? '.zs-rechts' : '.zs-links'));
+    if (!andere) return null;
+    var i = Array.prototype.indexOf.call(zelle.querySelectorAll('details'), d);
+    return i < 0 ? null : andere.querySelectorAll('details')[i] || null;
+  }
+  function init(c) {
+    ctx = c;
+    document.addEventListener('toggle', function (e) {
+      var d = e.target; if (!d || d.tagName !== 'DETAILS' || !d.closest('.zs-an')) return;
+      var g = gegenstueck(d);
+      if (g && g.open !== d.open) { g.open = d.open; if (g.open && ctx.nachOeffnen) ctx.nachOeffnen(g); }
+    }, true);
+  }
+
+  var api = { init: init, zeigen: zeigen, an: function () { return !!ctx && ctx.an(); } };
+  if (typeof window !== 'undefined') window.Gespraech = api;
+  return api;
+})();
 if (typeof module !== 'undefined') module.exports = Klient;

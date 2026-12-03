@@ -97,5 +97,14 @@
   "kb.vorschau": "Show preview of the sheet",
   "kb.vorschau.zu": "Hide preview",
   "kw.qr.zuViel": "This is too much for a QR code. Share it as a SoLo file or tick fewer items.",
-  "kw.imp.pinZeigen": "Show PIN"
+  "kw.imp.pinZeigen": "Show PIN",
+  "kb.gs.schalter": "Conversation view (bilingual)",
+  "kb.gs.t": "Shows the result, letter explanations, deadlines and care benefits side by side: on the left in the language of the person seeking advice, on the right in German. On a phone, every card has the button “Show in German”.",
+  "kb.gs.nurFremd": "Only works when the app is not set to German.",
+  "kb.gs.lizenz": "With the professional licence for advice centres.",
+  "kb.gs.beratung": "Works when advice mode is on.",
+  "kb.gs.links": "Language of the person seeking advice",
+  "kb.gs.rechts": "German",
+  "kb.gs.de": "Show in German",
+  "kb.gs.zurueck": "Back to my language"
 }
