@@ -92,9 +92,18 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
   ck('HA: Name, Geburtsdatum, Anschrift, Telefon aus dem Check', gleich(Object.keys(vo), ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum', 'txtfPersonStr', 'txtfPersonHausNr', 'txtfPersonPlz', 'txtfPersonOrt', 'txtfPersonTel']) &&
     vo.txtfPersonVorname === 'Maria' && vo.txtfPersonNachname === 'Muster' && vo.datePersonGebDatum === '01.02.1980' && vo.txtfPersonStr === 'Hauptstr.' && vo.txtfPersonHausNr === '1a' && vo.txtfPersonPlz === '91054' && vo.txtfPersonOrt === 'Erlangen' && vo.txtfPersonTel === '09131 123456', vo);
   const rKDU = await P.lesen(L, pdfs.KDU), vKDU = Object.fromEntries(P.vorschlag(P.erkennen(rKDU.felder), rKDU.felder, STATE, PERSON).map((x) => [x.feld, x.wert]));
-  ck('KDU: Kopf, Anschrift der Unterkunft, Personenzahl, Heizkosten; Gesamtmiete wird nicht aufgeteilt', vKDU.txtfPersonVorname === 'Maria' && vKDU.txtfPersonOrt === 'Erlangen' && vKDU.numfUnterkunftAnzahlPersonen === '2' && vKDU.numfBedarfHeizkosten === '110,00' && !('numfBedarfGrundmiete' in vKDU) && !('numfBedarfPauschalmiete' in vKDU), vKDU);
+  ck('KDU: nur Kopf und Anschrift der Unterkunft; keine Personenzahl, keine Heizkosten, keine Miete (Prüfung 03.12.2026)', vKDU.txtfPersonVorname === 'Maria' && vKDU.txtfPersonOrt === 'Erlangen' && Object.keys(vKDU).length === 7 && !Object.keys(vKDU).some((k) => /^numf/.test(k)), vKDU);
   const rVM = await P.lesen(L, pdfs.VM), vVM = Object.fromEntries(P.vorschlag(P.erkennen(rVM.felder), rVM.felder, STATE, PERSON).map((x) => [x.feld, x.wert]));
-  ck('VM: Wert des Autos', vVM.numfKfZWertZ1 === '3.500,00' && vVM.txtfPersonNachname === 'Muster', vVM);
+  ck('VM: nur Kopf, kein Wert des Autos (im Check nur ungefähr)', gleich(Object.keys(vVM), ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum']) && vVM.txtfPersonNachname === 'Muster', vVM);
+  for (const [fa, feld] of [['KDU-2026-10', 'numfBedarfHeizkosten'], ['KDU-2026-10', 'numfUnterkunftAnzahlPersonen'], ['VM-2026-10', 'numfKfZWertZ1']]) {
+    let e = null;
+    try { await P.fuellen(L, pdfs[fa.split('-')[0]], fa, [{ feld, wert: '1' }]); } catch (x) { e = x; }
+    ck('Betrag/Zahl wird abgelehnt: ' + feld, e && e.code === 'nichtErlaubt');
+  }
+  ck('sicher: in keiner Fassung ein Betrags- oder Zahlenfeld (nur Stammdaten)', P.FASSUNGEN.every((f) => f.sicher.every((s) => /^(txtfPerson|datePersonGebDatum$)/.test(s))));
+  const namen = (name) => P.vorschlag(faHA, rHA.felder, STATE, Object.assign({}, PERSON, { name })).filter((x) => /Vorname|Nachname/.test(x.feld)).map((x) => x.wert).join('|');
+  ck('Name nur bei eindeutiger Trennung: zwei Wörter oder „Nachname, Vorname“', namen('Maria Muster') === 'Maria|Muster' && namen('García López, Ana') === 'Ana|García López' && namen('Ana García López') === '' && namen('Anna von der Heide') === '' && namen('Muster') === '' && namen('a, b, c') === '');
+  ck('Hinweise: Telefon freiwillig (HA), Adresse der Wohnung (KDU)', vHA.filter((x) => x.hinweis).map((x) => x.feld).join() === 'txtfPersonTel' && P.vorschlag(P.erkennen(rKDU.felder), rKDU.felder, STATE, PERSON).filter((x) => x.hinweis).map((x) => x.feld).join() === 'txtfPersonStr');
   const rEK = await P.lesen(L, pdfs.EK), vEK = P.vorschlag(P.erkennen(rEK.felder), rEK.felder, STATE, PERSON);
   ck('EK: nur Kopf (kein Lohn ins PDF)', gleich(vEK.map((x) => x.feld), ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum']));
   ck('Geburtsdatum in anderer Form wird nicht eingetragen', !P.vorschlag(faHA, rHA.felder, STATE, Object.assign({}, PERSON, { geb: '1.2.80' })).some((x) => x.feld === 'datePersonGebDatum'));
@@ -170,7 +179,8 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
   await P.verarbeiten(pdfs.HA, 'antrag-sgb2_ba042689.pdf', 'ggeld', msg, ziel);
   const form = ziel.querySelector('form');
   ck('Kontrollansicht: Fassung genannt, Prüfhinweis, alle Felder als Eingabe', form && form.getAttribute('data-afh-pdf-fassung') === 'HA-2026-10' && /Hauptantrag HA, 10\/2026/.test(form.textContent) &&
-    form.querySelector('.afh-pdf-pruefen').textContent === 'Bitte alle Felder prüfen, du unterschreibst den Antrag.' && form.querySelectorAll('.afh-pdf-zeile input').length === vHA.length);
+    form.querySelector('.afh-pdf-pruefen').textContent === 'Bitte alle Felder prüfen, du unterschreibst den Antrag.' && form.querySelectorAll('.afh-pdf-zeile input').length === vHA.length &&
+    /Freiwillige Angabe/.test(form.querySelector('[data-afh-pdf-feld="txtfPersonTel"] .afh-pdf-hinweis').textContent) && /noch nicht fertig/.test(form.textContent));
   ck('Kontrollansicht: jede Eingabe mit Beschriftung', [...form.querySelectorAll('.afh-pdf-zeile')].every((z) => { const i = z.querySelector('input'), l = z.querySelector('label'); return l && l.htmlFor === i.id && l.textContent.trim(); }));
   const inp = (feld) => form.querySelector('[data-afh-pdf-feld="' + feld + '"] input');
   inp('txtfPersonVorname').value = 'Marianne'; inp('txtfPersonTel').value = '';
