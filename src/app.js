@@ -15,6 +15,19 @@
   var UMFANG = /*UMFANG*/ 'voll';
   var VAR_START = UMFANG === 'start';
   var BEREICHE_AUS = /*BEREICHE-AUS*/ [];
+  // Abgefangene Skriptfehler (Prüfung 2.12.2026): nur im Speicher dieser Sitzung, nie gespeichert, nie automatisch gesendet. Unter „Hilfe → Fehler
+  // melden“ kann die Person sie freiwillig als technische Zeile in den E-Mail-Entwurf übernehmen. Text in Anführungszeichen und lange Zahlen
+  // fallen weg (Fehlermeldungen können Teile von Eingaben enthalten, z. B. bei JSON), von der Datei bleibt nur der Name.
+  var SKRIPTFEHLER = [];
+  function skriptFehler(msg, quelle, zeile, spalte) {
+    if (SKRIPTFEHLER.length >= 5) return;
+    var m = String(msg || '').replace(/["'„“”‚‘’`«»][^"'„“”‚‘’`«»]*["'„“”‚‘’`«»]/g, '"…"').replace(/\d{3,}/g, '#').replace(/\s+/g, ' ').slice(0, 160);
+    var q = String(quelle || '').split(/[\\/]/).pop().replace(/[?#][\s\S]*$/, '').slice(0, 40);
+    SKRIPTFEHLER.push(m + (q ? ' @ ' + q + ':' + (Number(zeile) || 0) + ':' + (Number(spalte) || 0) : ''));
+    try { hilfeTechnikZeigen(); } catch (e) { /* Hilfe noch nicht aufgebaut */ }
+  }
+  window.addEventListener('error', function (e) { if (e && e.message) skriptFehler(e.message, e.filename, e.lineno, e.colno); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; skriptFehler('Promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0); });
   // Was zu einem Bereich gehört: Ansichten (auch Adressen #…), Startkachel, Suchziele (src/suche.js), Teile der Löschliste
   var BEREICH_TEILE = {
     geld: { ansichten: ['sparen', 'haushalt', 'schulden', 'pfaendung'], kachel: 'goGeld', suche: /^(geld|g-.+)$/, loeschen: ['clear.teil.haushalt', 'sl.ordner'] },
@@ -28,6 +41,13 @@
   // die Vorgänge-Liste zusätzlich im Beratungsmodus und bei mehr als einem Vorgang (sonst kein Wechseln und kein Löschen einzelner Vorgänge).
   var ORDNER_TEILE = /*ORDNER-TEILE*/ null;
   function ordnerTeil(x) { return !ORDNER_TEILE || ORDNER_TEILE.indexOf(x) >= 0; }
+  // Sprachen, die diese Fassung nicht anbietet (scripts/build.js UMFAENGE.sprachenAus; zurzeit in allen Fassungen leer, Entscheidung David
+  // 02.12.2026). Ihre Texte wären nicht im Paket; gespeicherte Wahl → Deutsch mit Hinweis (detect, spracheAusZeigen).
+  var SPRACHEN_AUS = /*SPRACHEN-AUS*/ [];
+  // Übersetzungen ohne Prüfung durch Muttersprachler (Entscheidung David 02.12.2026: trotzdem in der Start-Version): Hinweis in den Einstellungen
+  // unter der Sprachwahl und über den Ergebnissen (#langUngeprueft, #ungeprueftNotice), Text lang.ungeprueft. Nach der Prüfung Sprache hier streichen.
+  // Nur SoLo; SoLo Pflege & Rente bleibt unverändert (eigene Entscheidung).
+  var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' ? [] : ['so', 'ps', 'fa-AF'];
   function vgSicht(liste) { return ordnerTeil('vorgaenge') || beratung || liste.length > 1; }
   /*VAR-PFLEGE-ANFANG oben*/
   // Leistungen der Pflege-Variante (ids aus test/karten.js): Pflege, häufige Hilfen im Alter und bei dauerhafter Erwerbsminderung.
@@ -73,7 +93,7 @@
     ['kk', 'sux.briefe.kk', 'sux.briefe.kk.t', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12h6"/>']
   ];
   /*VAR-PFLEGE-ENDE oben*/
-  var LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
+  var LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'].filter(function (c) { return SPRACHEN_AUS.indexOf(c) < 0; });
   var MARK = { ja: '✓', vielleicht: '~', nein: '✕', na: '•' };
 
   var state = null; // wird unten mit blankState() belegt (leerer Fragebogen beim ersten Start)
@@ -200,8 +220,15 @@
     return { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, ek1Art: '', ek1Brutto: '', ek1Netto: '', ek2Art: '', ek2Brutto: '', ek2Netto: '', brutto: '', brutto2: '', netto: '', unterhalt: '', waisen: '', uvgPartner: '', uvgWechsel: false, kindEink: '', ek1bArt: '', ek1bBetrag: '', ek2bArt: '', ek2bBetrag: '', zusatzRente: '', baby: '', egVor: '', egKinder: '', egNach: '', egArt1: '', egArt2: '', aufenthalt: '', miete: '', heizkosten: '', mietstufe: '', plz: '', plzPick: '', plzOrt: '', bundesland: '', vermoegen: '', gebJahr: '', arbeitSit: '', algMonate: '', krankWochen: '', lohnVorher: '', ausbildung: '', pflegegrad: '', bhPerson: '', gdb: '', blind: '', emStd: '', uzBetrag: '', uzAn: '', uzTitel: false, wohnart: '', hhAndere: '', autoWert: '', autoBraucht: false, euArbeit: '', euJahre: '', bezug: {} };
   }
 
+  // Umfang: gespeicherte Sprache, die diese Fassung nicht anbietet → Deutsch und einmal ein Hinweis (danach ist Deutsch gespeichert)
+  var spracheAus = null;
+  var SPRACHE_AUS_NAME = { so: 'Soomaali (Somali)', ps: 'پښتو (Paschtu)', 'fa-AF': 'دری (Dari)' };
   function detect() {
-    try { var s = localStorage.getItem('lotse-lang'); if (s && I18N[s]) return s; } catch (e) {}
+    try {
+      var s = localStorage.getItem('lotse-lang');
+      if (s && SPRACHEN_AUS.indexOf(s) >= 0) { spracheAus = s; localStorage.setItem('lotse-lang', 'de'); Store.set('lotse.lang', 'de'); return 'de'; }
+      if (s && I18N[s]) return s;
+    } catch (e) {}
     var l = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'de'];
     for (var i = 0; i < l.length; i++) {
       var voll = String(l[i]).toLowerCase(), exakt = LANGS.filter(function (x) { return x.toLowerCase() === voll; })[0];
@@ -302,7 +329,7 @@
     return '<details class="mehr tipp"' + (id ? ' id="' + id + '"' : '') + '><summary><span class="tipp-sym" aria-hidden="true"><svg viewBox="0 0 24 24">' + (TIPP_SYM[sym] || TIPP_SYM.liste) + '</svg></span>' +
       '<span class="tipp-kurz">' + esc(kurz) + '</span></summary>' + innen + '</details>';
   }
-  window.SoloMehr = { el: mehrEl, quellen: quellenEl, tipp: tippEl, rb: function () { return t('rb.satz'); }, t: function (k, p) { return Object.prototype.hasOwnProperty.call(I18N.de, k) ? t(k, p) : null; } }; // auch für die Prüfpakete (erweiterungen/vorschau.js), Schulden-Liste und „Ich ziehe aus“
+  window.SoloMehr = { el: mehrEl, quellen: quellenEl, tipp: tippEl, rb: function () { return t('rb.satz'); }, speicher: Store, kontakt: function () { return KONTAKT; }, t: function (k, p) { return Object.prototype.hasOwnProperty.call(I18N.de, k) ? t(k, p) : null; } }; // auch für die Prüfpakete (erweiterungen/vorschau.js), Schulden-Liste und „Ich ziehe aus“
 
   function fillSelect(id, items, current) {
     var el = $(id);
@@ -387,8 +414,10 @@
     if (!state.baby) reset(['egVor', 'egKinder', 'egNach']);
     if (state.kids + state.young === 0) reset(['kindEink']);
     // Unterhaltsvorschuss: Folgefragen nur, wenn Unterhalt fehlt; wer die zweite Person ist, nur bei zwei Erwachsenen
-    if (!state.unterhaltFehlt || state.kids === 0) reset(['uvgWechsel', 'uvgPartner']);
-    if (state.adults !== 2) reset(['uvgPartner']);
+    // Unterhalt fehlt auch, wenn Alleinerziehende bei „Wie viel Unterhalt …?“ „Nichts“ oder weniger als den Unterhaltsvorschuss angeben (src/rules.js unterhaltDirekt, R2)
+    var uvgFehlt = !!state.unterhaltFehlt || (function () { try { return !!Rules.derive(state).unterhaltDirekt; } catch (e) { return false; } })();
+    if (!uvgFehlt || state.kids === 0) reset(['uvgWechsel']);
+    if (!state.unterhaltFehlt || state.kids === 0 || state.adults !== 2) reset(['uvgPartner']);
     if (state.arbeitSit !== 'arbeitslos') reset(['algZeit', 'algMonate']);
     // Zweites Einkommen je Person (auch bei Paaren); nur erlaubte Arten (beschädigter Stand -> leer)
     if (!state.ek1Art || state.ek1Art === 'ohne' || EK_ZWEIT.indexOf(state.ek1bArt) < 0) reset(['ek1bArt', 'ek1bBetrag']);
@@ -435,7 +464,7 @@
     show('.cond-ausbich', state.ausbildung === 'ich');
     show('.cond-uz', !ohneUz);
     show('.cond-eu', state.aufenthalt === 'eu');
-    show('.cond-uvg', !!state.unterhaltFehlt && state.kids > 0);
+    show('.cond-uvg', uvgFehlt && state.kids > 0);
     show('.cond-uvgPartner', !!state.unterhaltFehlt && state.kids > 0 && state.adults === 2);
     show('.cond-auto', Number(state.autoWert) > 0);
   }
@@ -777,6 +806,7 @@
     $('stand').textContent = t('stand', { stand: standL() });
     $('vertrauenT').textContent = t('vertrauen', { stand: standL() }); // Stand und Herkunft der Zahlen sichtbar am Ergebnis
     $('appVersion').textContent = t('set.version', { v: APPVERSION });
+    hilfeFaq(); // häufige Fragen in der Hilfe (Platzhalter aus den Texten der App)
     einfacheSpracheAnzeigen();
     if (window.PruefpaketEinfach) window.PruefpaketEinfach.setze(lang === 'de' && einfachSprache, $('v-briefe')); // „Brief prüfen“ in Einfacher Sprache (src/lang/einfach/brief/brief.json)
     if (window.Haushalt && Haushalt.sprache) sicht('haushalt', function () { Haushalt.sprache(); }); // Haushaltsplan (src/haushalt.js) in der neuen Sprache zeichnen
@@ -790,6 +820,8 @@
     var veraltet = regelnVeraltet();
     $('altNotice').hidden = !veraltet; $('altNotice').textContent = veraltet ? t('alt.hinweis', { stand: standL() }) : '';
     $('transNotice').hidden = lang === 'de';
+    var ungeprueft = SPRACHEN_UNGEPRUEFT.indexOf(lang) >= 0;
+    ['langUngeprueft', 'ungeprueftNotice'].forEach(function (id) { if ($(id)) $(id).hidden = !ungeprueft; });
     buildSelects();
     render();
     if (!$('mappe').hidden) buildMappe();
@@ -1110,6 +1142,13 @@
     if (NATIVE && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') { $('anbieterName').textContent = 'Natascha Cabrerizo y Polo'; document.documentElement.classList.add('ios'); }
     $('legalBtn').addEventListener('click', function () { openLegal($('legalBtn')); });
     $('legalBtn2').addEventListener('click', function () { openLegal($('legalBtn2')); });
+    // Hilfe: „Fehler melden“ baut den Entwurf beim Tippen neu (aktuelle Sprache, Haken für technische Zeilen)
+    $('hilfeFehlerMail').addEventListener('click', function () { $('hilfeFehlerMail').setAttribute('href', fehlerMail()); });
+    $('hilfeTechnik').addEventListener('change', function () { $('hilfeFehlerMail').setAttribute('href', fehlerMail()); });
+    // Vollständige Datenschutzerklärung je Plattform (Apple 5.1.1): iPhone-App mit eigener Erklärung der Anbieterin
+    if (plattform() === 'ios') ['infoDatenschutz', 'legalDsLink'].forEach(function (id) { var a = $(id); a.href = 'https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html'; if (id === 'legalDsLink') a.textContent = 'dcabrerizo-lab.github.io/Claud/datenschutz-ios.html'; });
+    // Häufige Fragen und „Fehler melden“ sprechen mit Du und beschreiben SoLo: in der Pflege-Variante (Sie-Ebene) nicht zeigen
+    if (VAR_PFLEGE) { $('hilfeFaqTeil').hidden = true; $('hilfeFehler').hidden = true; }
     $('firstOk').addEventListener('click', function () { $('firstNotice').hidden = true; Store.set('lotse.ack', '1'); });
     // Links ins Netz öffnen in der App im Systembrowser, Anker innerhalb der Seite bleiben
     document.addEventListener('click', function (e) {
@@ -1174,6 +1213,41 @@
     var body = 'SoLo ' + APPVERSION + ', Sprache ' + lang + ', Datum ' + today() + '\n\nErgebnis in SoLo:\n' + (z.length ? z.join('\n') : '- keine Leistung wahrscheinlich oder möglich') +
       '\n\nWas steht in meinem Bescheid? (Leistung, Betrag, ab welchem Monat):\n\n\nWas ich in SoLo angegeben habe (freiwillig, ohne Namen und Anschrift):\n\n';
     return 'mailto:' + KONTAKT + '?subject=' + encodeURIComponent('SoLo: Ergebnis passt nicht zu meinem Bescheid') + '&body=' + encodeURIComponent(body);
+  }
+
+  // Hilfe: häufige Fragen (aufklappbar) in der App-Sprache. Namen von Stufen, Knöpfen und Einstellungen kommen aus den Texten der App,
+  // damit sie auch nach einer Korrektur der Übersetzung zusammenpassen (Prüfung 2.12.2026).
+  var FAQ = ['kosten', 'behoerde', 'daten', 'moeglich', 'aktuell', 'falsch', 'pin', 'offline'];
+  function hilfeFaq() {
+    var box = $('hilfeFaq'); if (!box) return;
+    var pf = I18N[lang] && I18N[lang]['meta.dir'] === 'rtl' ? ' ← ' : ' → ';
+    var w = { ja: t('lvl.ja'), vielleicht: t('lvl.vielleicht'), fehler: t('hilfe.fehler.h'), knopf: t('vg.sperre.vergessen'), pfad: '' };
+    var pfade = { daten: t('nav.einst') + pf + t('set.sicher.h'), aktuell: t('nav.einst') + pf + t('set.about.h') };
+    var offen = {}; box.querySelectorAll('details[open]').forEach(function (d) { offen[d.getAttribute('data-f')] = true; });
+    box.textContent = '';
+    FAQ.forEach(function (k) {
+      w.pfad = pfade[k] || '';
+      var d = document.createElement('details'); d.className = 'mehr'; d.setAttribute('data-f', k); d.open = !!offen[k];
+      var su = document.createElement('summary'); su.textContent = t('hilfe.faq.' + k + '.f', w);
+      var p = document.createElement('p'); p.textContent = t('hilfe.faq.' + k + '.a', w);
+      d.appendChild(su); d.appendChild(p); box.appendChild(d);
+    });
+    hilfeTechnikZeigen();
+  }
+  // „Fehler melden“: E-Mail-Entwurf an die Kontaktadresse aus dem Impressum. Nur App-Version, Plattform und Sprache, keine Angaben aus dem
+  // Fragebogen; technische Fehlerzeilen nur mit Haken. Gesendet wird nur, wenn die Person es selbst tut.
+  function plattform() { try { return NATIVE && window.Capacitor && window.Capacitor.getPlatform ? String(window.Capacitor.getPlatform()) : 'web'; } catch (e) { return 'web'; } }
+  function hilfeTechnikZeigen() {
+    var z = $('hilfeTechnikZeile'); if (!z) return;
+    z.hidden = !SKRIPTFEHLER.length;
+    $('hilfeTechnikT').textContent = t('hilfe.fehler.technik', { n: String(SKRIPTFEHLER.length) });
+    $('hilfeFehlerMail').setAttribute('href', fehlerMail());
+  }
+  function fehlerMail() {
+    var body = 'SoLo ' + APPVERSION + (UMFANG !== 'voll' ? ' (' + UMFANG + ')' : '') + (VAR_PFLEGE ? ' (Pflege)' : '') + '\nPlattform: ' + plattform() +
+      '\nSprache: ' + lang + (lang === 'de' && einfachSprache ? ' (Einfache Sprache)' : '') + '\nDatum: ' + today() + '\n\n' + t('hilfe.fehler.vorlage') + '\n\n\n';
+    if (SKRIPTFEHLER.length && $('hilfeTechnik') && $('hilfeTechnik').checked) body += 'Technik:\n' + SKRIPTFEHLER.join('\n') + '\n';
+    return 'mailto:' + KONTAKT + '?subject=' + encodeURIComponent('SoLo: Fehler melden (' + APPVERSION + ')') + '&body=' + encodeURIComponent(body);
   }
 
   function resultText(r) { return r.tx.map(function (x) { return t('t.' + x[0], x[1]); }).join(' '); }
@@ -2446,10 +2520,13 @@
   // drucken oder speichern, dazu ein klarer Hinweis, wie man es einreicht. Die Knöpfe erscheinen, sobald das Schreiben erstellt ist.
   var SCHREIBEN = [['pf-wid-text', 'pf-wid-copy', 'Schreiben-Pflegekasse', 'amt'], ['bs-wid-text', 'bs-wid-copy', 'Widerspruch-Jobcenter', 'amt'],
     ['ga-wid-text', 'ga-wid-copy', 'Widerspruch-Sozialamt', 'amt'], ['wg-wid-text', 'wg-wid-copy', 'Widerspruch-Wohngeld', 'amt'],
-    ['kz-wid-text', 'kz-wid-copy', 'Widerspruch-Kinderzuschlag', 'amt'], ['nk-text', 'nk-copy', 'Schreiben-Nebenkosten', 'vermieter']];
+    ['kz-wid-text', 'kz-wid-copy', 'Widerspruch-Kinderzuschlag', 'amt'], ['nk-text', 'nk-copy', 'Schreiben-Nebenkosten', 'vermieter'],
+    // Liste für die Beratung (Privatansicht der Bescheid-Prüfung, erweiterungen/profi.js): Stellen mit Abweichung zum Mitnehmen
+    ['bs-ber-text', 'bs-ber-copy', 'Fuer-die-Beratung', 'beratung'], ['ga-ber-text', 'ga-ber-copy', 'Fuer-die-Beratung', 'beratung'], ['wg-ber-text', 'wg-ber-copy', 'Fuer-die-Beratung', 'beratung'], ['kz-ber-text', 'kz-ber-copy', 'Fuer-die-Beratung', 'beratung']];
   var ABGEBEN = {
     amt: 'So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht.',
-    vermieter: 'So geht es weiter: unterschreiben und dem Vermieter schicken, so dass du den Zugang nachweisen kannst (Einwurf-Einschreiben oder Übergabe gegen Quittung). Behalte eine Kopie.'
+    vermieter: 'So geht es weiter: unterschreiben und dem Vermieter schicken, so dass du den Zugang nachweisen kannst (Einwurf-Einschreiben oder Übergabe gegen Quittung). Behalte eine Kopie.',
+    beratung: 'So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch.'
   };
   function schreibenPdf(text, titel) {
     return loadPdfLib().then(function (L) {
@@ -3234,6 +3311,13 @@
   lang = detect();
   if (!spracheBereit(lang, true)) lang = 'de'; // Startsprache noch nicht geladen: erst Deutsch, dann die Sprache
   applyLang();
+  (function spracheAusZeigen() { // Hinweis zur nicht angebotenen Sprache (wie src/sprachladen.js hinweis: verschwindet beim nächsten Sprachwechsel)
+    if (!spracheAus) return;
+    var p = document.createElement('p');
+    p.id = 'sprachFehler'; p.className = 'notice info'; p.setAttribute('role', 'status'); p.setAttribute('data-sprache-aus', spracheAus);
+    p.textContent = (SPRACHE_AUS_NAME[spracheAus] || spracheAus) + ': Diese Sprache gibt es in dieser Version noch nicht. Die Übersetzung wird noch von Muttersprachlern geprüft. Die App zeigt Deutsch. Du kannst in den Einstellungen eine andere Sprache wählen. (This language is not available in this version yet – showing German.)';
+    var w = $('inhalt') || $('app') || document.body; w.insertBefore(p, w.firstChild); // über allen Ansichten, bis die Sprache gewechselt wird
+  })();
   initClaude();
 
   // Schaltet nur den Modus „Eine Frage pro Bildschirm“; er gilt im Bereich Leistungen (kein automatischer Sprung dorthin)
@@ -3923,6 +4007,7 @@
     if (a === 'haushalt') { zurueckZurHerkunft(a); return true; }
     if (a === 'schulden') { if (!(window.Schulden && Schulden.zurueck())) zurueckZurHerkunft(a); return true; }
     if (a === 'ausziehen') { if (window.Ausziehen && Ausziehen.offen()) Ausziehen.zurueck(); else zurueckZurHerkunft(a); return true; }
+    if (a === 'briefe' && vsOffen) { vsZu(); $('elErg').textContent = ''; elGesammelt = ''; var hb = $('h-briefe'); if (hb) { hb.setAttribute('tabindex', '-1'); hb.focus({ preventScroll: true }); } return true; } // Bestätigungsschritt schließen
     if (a === 'briefe' && !$('checkBox').hidden) { briefZurueckTun(); return true; }
     if (a === 'leistungen' && !esModus && window.Schritte && Schritte.zurueck()) return true; // Frage für Frage: eine Frage zurück
     if (a === 'leistungen' && $('es-zurueck')) { $('es-zurueck').click(); return true; }
@@ -3948,7 +4033,7 @@
     else if (a === 'sparen') { d = (sp.bereich ? 1 : 0) + (sp.fall ? 1 : 0) + (sp.thema ? 1 : 0) + (/-brief$/.test(sp.fall) ? 1 : 0) + (window.Geld ? Geld.tiefe(sp.fall) : 0); sub = sp.bereich ? [sp.bereich, sp.thema, sp.fall].filter(Boolean).join('-') + (window.Geld && Geld.tiefe(sp.fall) ? '-w' : '') : ''; }
     else if (a === 'schulden') { x = $('slBlatt'); d = ($('slEingabe') ? 1 : 0) + (x && !x.hidden ? 1 : 0); sub = d ? 'e' + d : ''; }
     else if (a === 'ausziehen') { d = window.Ausziehen && Ausziehen.offen() ? 1 : 0; sub = d ? 'offen' : ''; }
-    else if (a === 'briefe') { d = $('checkBox').hidden ? 0 : 1; sub = d ? (briefArt || '') : ''; }
+    else if (a === 'briefe') { d = ($('checkBox').hidden ? 0 : 1) + (vsOffen ? 1 : 0); sub = (!$('checkBox').hidden ? briefArt || '' : '') + (vsOffen ? '-vs' : ''); }
     else if (a === 'leistungen') { d = esModus && es ? es.schritt || 0 : 0; sub = d ? 'es' + d : ''; if (!d && window.Schritte && (x = Schritte.tiefe())) { d = x; sub = 'sf-' + Schritte.pos(); } }
     else if (a === 'pflegestart') { d = pu.schritt === 'liste' ? 2 : pu.schritt === 'pg' ? 1 : 0; sub = d ? pu.schritt + (pu.pg == null ? '' : pu.pg) : ''; }
     else if (a === 'einst' || a === 'ordner') { d = usOffen(a) ? 1 : 0; sub = usAktiv[a]; }
@@ -4049,13 +4134,16 @@
     if (!$('v-start') || !BRIEFE) return; // applyLang läuft schon vor dieser Stelle
     briefKopf();
     var bk = $('briefKacheln');
+    // Absender als kompakte Liste (weiße Zeilen wie in den Einstellungen), damit Scan-Knopf und alle Absender auf einen Handy-Bildschirm passen
+    // (Entscheidung David 02.12.2026: „Scan zuerst“; farbige Kacheln nur auf der Startseite)
     if (!bk.children.length) BRIEFE.forEach(function (x) {
-      var k = document.createElement('button'); k.type = 'button'; k.className = 'kachel uk-karte'; k.id = 'brief-' + x[0];
-      k.innerHTML = '<span class="kachel-sym" aria-hidden="true"><svg viewBox="0 0 24 24">' + x[3] + '</svg></span><b></b><span class="k-t"></span>';
+      var li = document.createElement('li'), k = document.createElement('button'); k.type = 'button'; k.className = 'zeile brief-zeile'; k.id = 'brief-' + x[0];
+      k.innerHTML = '<span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24">' + x[3] + '</svg></span><span class="zeile-txt"><b></b><span class="zeile-st k-t"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span>';
       k.addEventListener('click', function () { briefOeffnen(x[0]); });
-      bk.appendChild(k);
+      li.appendChild(k); bk.appendChild(li);
     });
     BRIEFE.forEach(function (x) { var k = $('brief-' + x[0]); k.querySelector('b').textContent = t(x[1]); k.querySelector('.k-t').textContent = t(x[2]); });
+    elPlatz();
     var ab = $('abUnter');
     if (ab && !ab.children.length) BRIEFE_UNTER.forEach(function (x) {
       var k = nhKnopf('weg ab-karte', '<span class="weg-sym" aria-hidden="true"><svg viewBox="0 0 24 24">' + x[3] + '</svg></span><span class="weg-txt"><b></b><span></span></span>', null, function () { abVon = true; briefOeffnen(x[0]); });
@@ -4977,7 +5065,8 @@
       var l = box.appendChild(el('div', null, 'weg-liste'));
       [['hilfe', 'pu.hilfe', 'pu.hilfe.t', '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/>', function () { puOeffnen('pg'); }],
         ['schaetzen', 'pu.schaetzen', 'pu.schaetzen.t', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h3"/><path d="M13.5 16l1.8 1.8 3.2-3.6"/>', function () { paOeffnen(true); }]].forEach(function (x) {
-        var b = nhKnopf('weg', '<span class="weg-sym" aria-hidden="true"><svg viewBox="0 0 24 24">' + x[3] + '</svg></span><span class="weg-txt"><b>' + esc(t(x[1])) + '</b><span>' + esc(t(x[2])) + '</span></span>', null, x[4]);
+        var dauer = x[0] === 'schaetzen' ? '<span class="weg-dauer">' + esc(t('pu.schaetzen.dauer')) + '</span>' : ''; // Zeitangabe vorab (Prüfung 2.12.2026)
+        var b = nhKnopf('weg', '<span class="weg-sym" aria-hidden="true"><svg viewBox="0 0 24 24">' + x[3] + '</svg></span><span class="weg-txt"><b>' + esc(t(x[1])) + '</b><span>' + esc(t(x[2])) + '</span>' + dauer + '</span>', null, x[4]);
         b.id = 'pu-' + x[0];
         if (x[0] === 'schaetzen' && typeof PflegeAssistent === 'undefined') b.hidden = true;
         l.appendChild(b);
@@ -5059,12 +5148,18 @@
 
   // Brief prüfen: Kachel öffnet den passenden Teil des Prüfpakets (Abschnitte aus erweiterungen/vorschau.html)
   var BRIEF_TEIL = { jc: 'p-bescheid', sa: 'p-gsa', wg: 'p-wg', fk: 'p-kiz', pk: 'p-pflege', vm: 'p-nk', an: 'p-andere', af: 'scan', ab: 'abWahl', rv: 'p-andere', va: 'p-andere', kk: 'p-andere' }; // rv, va, kk nur in der Pflege-Variante
-  var briefArt = null;
+  // Start-Version (Entscheidung David 02.12.2026): „Formular erklären lassen“ (SCAN) ist ausgeblendet; ein Antragsformular führt zu einer kurzen Karte
+  // „Antrag vorbereiten“ / „Amtliches Formular und zuständige Stelle finden“ (#afStart). Volle Fassung und SoLo Pflege & Rente unverändert.
+  var FORMULAR_AUS = VAR_START;
+  if (FORMULAR_AUS) { BRIEF_TEIL.af = 'afStart'; if ($('scan')) { $('scan').hidden = true; $('scan').classList.add('umfang-aus'); } }
+  else if ($('afStart')) $('afStart').remove();
+  var briefArt = null, briefTitel = null; // briefTitel: Überschrift nach dem Bestätigungsschritt (z. B. „Unterlagen nachreichen“)
   function briefOeffnen(art) {
     var teil = BRIEF_TEIL[art];
     document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { s.hidden = s.id !== teil; });
     if (teil && window.PruefpaketTeil) window.PruefpaketTeil(teil); // Ergebnis erst jetzt zeichnen (erweiterungen/vorschau.js, erstBeimZeigen)
-    $('briefKacheln').hidden = !!teil; $('checkBox').hidden = !teil; $('briefeKopf').hidden = !!teil; $('briefKachelKopf').hidden = !teil; // Zurück oben: zur Absender-Auswahl bzw. eine Ebene hoch
+    $('briefKacheln').hidden = !!teil; $('briefWahlH').hidden = !!teil; $('checkBox').hidden = !teil; $('briefeKopf').hidden = !!teil; $('briefKachelKopf').hidden = !teil; // Zurück oben: zur Absender-Auswahl bzw. eine Ebene hoch
+    vsZu(); briefTitel = null; if ($('p-andere')) $('p-andere').classList.remove('an-erkl', 'pp-anders');
     $('ppNurDe').hidden = lang === 'de';
     if (briefArt !== (teil ? art : null)) { $('elMsg').textContent = ''; $('elErg').textContent = ''; }
     if (!teil) scanBilderSetzen([]);
@@ -5087,10 +5182,10 @@
   // Überschrift oben: ohne Kachel „Von wem ist der Brief?“, in einer Kachel das, was gewählt wurde
   function briefKopf() {
     var x = null; BRIEFE.concat(BRIEFE_UNTER).forEach(function (b) { if (b[0] === briefArt) x = b; });
-    $('h-briefe').textContent = !x ? t('briefe.h') : briefArt === 'af' || briefArt === 'an' || briefArt === 'ab' ? t(x[1]) : t('briefe.von', { name: t(x[1]) });
+    $('h-briefe').textContent = briefTitel || (!x ? t('home.brief') : briefArt === 'af' || briefArt === 'an' || briefArt === 'ab' ? t(x[1]) : t('briefe.von', { name: t(x[1]) }));
     // Eine sichtbare Überschrift (UX-Audit B): Hat die Prüfung eine eigene (z. B. „Bescheid Grundsicherungsgeld prüfen“), bleibt „Brief von: …“ nur für Screenreader
     var sec = briefArt && BRIEF_TEIL[briefArt] && $(BRIEF_TEIL[briefArt]);
-    $('h-briefe').classList.toggle('vh', !!(sec && sec.querySelector('.card h2')));
+    $('h-briefe').classList.toggle('vh', !briefTitel && !!(sec && sec.querySelector('.card h2')));
   }
   // In einer Kachel: Formular der Prüfung zeigen (nach der Wahl „selbst eingeben“ oder nach dem Einlesen)
   function briefFormular(fokus) {
@@ -5099,16 +5194,31 @@
     if (fokus) { var f = sec.querySelector('.card:nth-of-type(2) input, form input, form select'); if (f) f.focus(); }
   }
   // Das Einlesen gibt es nur in einer Kachel, direkt unter der Erklärung des Abschnitts. Auf der Übersicht stehen nur die Kacheln.
+  function elT(e, k) { e.setAttribute('data-t', k); e.textContent = t(k); } // Text samt data-t (Sprachwechsel, Einfache Sprache)
   function elPlatz() {
-    var box = $('einlesen');
-    var sec = briefArt && briefArt !== 'af' && $(BRIEF_TEIL[briefArt]), karte = sec && sec.querySelector('.card');
+    var box = $('einlesen'); if (!box || !BRIEF_TEIL) return;
+    // Brief-Startseite: Scan zuerst (Entscheidung David 02.12.2026). Großer Knopf, darunter klein „oder Text einfügen“, darunter die Absender.
+    if (!briefArt) {
+      var wh = $('briefWahlH'); if (wh) wh.parentNode.insertBefore(box, wh);
+      box.hidden = false; box.classList.add('el-start'); $('elSelbst').hidden = true; $('elMehr').hidden = true;
+      elT($('elScanT'), NATIVE ? 'el.foto' : 'el.fotoWeb'); elT($('elPaste').querySelector('span'), 'el.oderText');
+      $('elScan').classList.add('primary'); $('elScan').classList.remove('ghost');
+      return;
+    }
+    box.classList.remove('el-start'); elT($('elPaste').querySelector('span'), 'el.paste');
+    var sec = briefArt !== 'af' && $(BRIEF_TEIL[briefArt]), karte = sec && sec.querySelector('.card');
     if (!karte) { box.hidden = true; return; }
     box.hidden = false;
     // Scannen zuerst (UX-Audit B): direkt unter dem ersten Satz, vor Art des Briefs und Datum (das Datum wird beim Scan erkannt)
     var satz = karte.querySelector('h2 + p') || karte.querySelector('.pp-frist-box') || karte.querySelector(':scope > p'); // „Anderer Brief“ hat keine eigene Überschrift
     if (satz) satz.insertAdjacentElement('afterend', box); else karte.appendChild(box);
     $('elSelbst').hidden = !sec || !sec.classList.contains('pp-zu');
-    $('elScanT').textContent = t(elGesammelt ? 'el.mehr' : briefArt ? 'el.scanHier' : 'el.scan');
+    // Jobcenter: „Werte selbst eingeben“ ist ein Fachformular; für Laien unter „Mehr“ als „Für Beratungsstellen“, im Beratungsmodus wie bisher
+    var jcMehr = briefArt === 'jc' && !beratung;
+    if (jcMehr) $('elMehrBox').appendChild($('elSelbst')); else $('elScan').parentNode.appendChild($('elSelbst'));
+    $('elMehr').hidden = !jcMehr || $('elSelbst').hidden;
+    elT($('elSelbstT'), jcMehr ? 'el.selbstBeratung' : 'el.selbst');
+    elT($('elScanT'), elGesammelt ? 'el.mehr' : briefArt ? 'el.scanHier' : 'el.scan');
     // Nach dem ersten Scan ist „Weitere Seite scannen“ nur noch zweitrangig; Hauptaktion ist dann „Werte prüfen“ in der Meldung
     $('elScan').classList.toggle('primary', !elGesammelt); $('elScan').classList.toggle('ghost', !!elGesammelt);
   }
@@ -5147,41 +5257,119 @@
     return { erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', alleinerziehend: state.adults === 1 && (state.kids || 0) > 0 };
   }
   function ppEin(x) { return window.PruefpaketEinfach ? window.PruefpaketEinfach.text(x) : x; } // Brief-Art (brief-lesen.js) in Einfacher Sprache
+  // ----- Bestätigungsschritt (Entscheidung David 02.12.2026): Nach Scan oder Text IMMER „Das ist wahrscheinlich: … Stimmt das?“ -----
+  // Erst nach „Ja“ (oder nach eigener Wahl von Absender und Art) kommen Erklärung und Frist. Die Erkennung (BriefLesen.vorschlag) kann sich irren.
+  var BRIEF_ABS = ['jc', 'sa', 'wg', 'fk', 'pk', 'vm'];
+  var VS_ART = { bescheid: 'bp.art.bescheid', anh: 'bp.art.anh', mit: 'bp.art.mit', termin: 'bp.art.termin', kg: 'el.art.kg', ks: 'el.ks.titel', pflege: 'el.art.pflege',
+    abrechnung: 'briefe.vermieter.t', mb: 'el.art.mb', vb: 'el.art.vb', inkasso: 'el.art.inkasso', anderes: 'el.art.anderes', af: 'el.art.af' };
+  var vsOffen = false, vsText = '';
+  function vsZu() { vsOffen = false; var v = $('v-briefe'); if (v) v.classList.remove('vs-offen'); }
+  function vsAbsName(a) { var x = null; BRIEFE.forEach(function (b) { if (b[0] === a) x = b; }); return x ? t(x[1]) : t('el.vs.andereStelle'); }
+  function vsWas(v) { return v.absender === 'af' ? t('el.art.af') : t('briefe.von', { name: vsAbsName(v.absender) }) + ' – ' + t(VS_ART[v.art] || 'el.art.anderes'); }
+  function vsKarte() {
+    $('elErg').textContent = ''; elNachricht('');
+    vsOffen = true; $('v-briefe').classList.add('vs-offen'); if (navBereit) Navigation.melde();
+    var k = document.createElement('div'); k.className = 'card el-vs'; k.id = 'elVs'; $('elErg').appendChild(k); return k;
+  }
   function textLesen(text) {
     if (!text || !text.trim()) { var etx = $('elText'); if (etx && !etx.closest('[hidden]') && window.Bausteine) Bausteine.feldFehler(etx, t('el.leer')); else elNachricht(t('el.leer')); return; } // Fehler am Feld (GOV.UK)
     if (window.Bausteine) Bausteine.feldOk($('elText'));
-    // Gemeinsame Kachel „Anderer Brief oder Formular“: Formular erkannt → Formular erklären, sonst → Brief (Frist, Mahnung, Inkasso; von dort Wechsel zur genauen Prüfung)
-    if (briefArt === 'ab') { var ea = BriefLesen.erkenne(text); abVon = true; briefOeffnen(ea.art === 'af' ? 'af' : 'an'); abVon = true; }
-    var r = BriefLesen.lies(text, briefArt || null);
-    // Auch in einer Kachel: Anhörung oder Aufforderung zur Mitwirkung erkennen und erklären statt nachzurechnen
-    var e0 = briefArt ? BriefLesen.erkenne(text) : null;
-    if (e0 && (e0.art === 'anh' || e0.art === 'mit' || (e0.art === 'kg' && briefArt === 'fk'))) r = BriefLesen.lies(text, null); // Kindergeld in der Kachel „Familienkasse“ (Kinderzuschlag)
-    $('elErg').textContent = '';
-    // Aufforderung zur Senkung der Wohn- oder Heizkosten: Erklärung statt Nachrechnung (erweiterungen/kostensenkung.js)
-    var ks = BriefLesen.kostensenkung ? BriefLesen.kostensenkung(text) : null;
-    if (ks && !ks.ist) ks = null;
-    if (ks && !ks.anhoerung && (!briefArt || briefArt === 'jc' || briefArt === 'sa' || briefArt === 'an')) {
-      if (!briefArt && ks.traeger) briefOeffnen(ks.traeger); // ohne Kachel nur mit erkanntem Absender, nie geraten
-      ksZeigen(ks, text); elNachricht(t('el.erkanntOhne', { titel: t(ks.heiz ? 'el.ks.titelHeiz' : 'el.ks.titel') })); return;
+    vsText = text;
+    var v = BriefLesen.vorschlag(text, BRIEF_ABS.indexOf(briefArt) >= 0 ? briefArt : null);
+    if (!v.sicher) { vsAuswahl(v, true); return; }
+    var k = vsKarte();
+    var p1 = document.createElement('p'); p1.textContent = t('el.vs.wahrsch'); k.appendChild(p1);
+    var w = document.createElement('p'); w.className = 'el-vs-was'; w.id = 'elVsWas'; w.textContent = vsWas(v); k.appendChild(w);
+    var p2 = document.createElement('p'); p2.textContent = t('el.vs.stimmt'); k.appendChild(p2);
+    var b = document.createElement('div'); b.className = 'btns';
+    b.appendChild(nhKnopf('btn primary', esc(t('el.vs.ja')), null, function () { briefAnwenden(vsText, v); })).id = 'elJa';
+    b.appendChild(nhKnopf('btn ghost', esc(t('el.vs.nein')), null, function () { vsAuswahl(v, false); })).id = 'elAendern';
+    k.appendChild(b);
+    w.setAttribute('tabindex', '-1'); w.focus({ preventScroll: true }); k.scrollIntoView({ block: 'nearest' });
+  }
+  // „Nein, ändern“ (oder nicht erkannt): Absender und Art selbst wählen
+  function vsAuswahl(v, unsicher) {
+    var k = vsKarte();
+    var h = document.createElement('p'); h.id = 'elVsWas'; h.className = 'el-vs-was'; h.textContent = t(unsicher ? 'el.vs.unsicher' : 'el.vs.waehle'); k.appendChild(h);
+    var gruppe = function (name, legende, liste, wert) {
+      var fs = document.createElement('fieldset'), lg = document.createElement('legend'); lg.textContent = legende; fs.appendChild(lg);
+      liste.forEach(function (x) {
+        var l = document.createElement('label'); l.className = 'check'; var i = document.createElement('input'); i.type = 'radio'; i.name = name; i.value = x[0]; i.checked = x[0] === wert;
+        var sp = document.createElement('span'); sp.textContent = x[1]; l.appendChild(i); l.appendChild(sp); fs.appendChild(l);
+      });
+      k.appendChild(fs); return fs;
+    };
+    var abs = BRIEF_ABS.map(function (a) { return [a, vsAbsName(a)]; }).concat([['an', t('el.vs.andereStelle')], ['af', t('el.art.af')]]);
+    var arten = ['bescheid', 'anh', 'mit', 'termin', 'anderes'];
+    if (arten.indexOf(v.art) < 0 && v.art !== 'af') arten.splice(arten.length - 1, 0, v.art); // erkannte Sonderart (Mahnbescheid, Kindergeld …) zur Wahl stellen
+    var fsA = gruppe('elVsAbs', t('briefe.h'), abs, v.absender);
+    var fsB = gruppe('elVsArt', t('bp.art.frage'), arten.map(function (a) { return [a, t(VS_ART[a])]; }), v.art === 'pflege' || v.art === 'abrechnung' ? 'bescheid' : v.art);
+    var artSicht = function () { var a = fsA.querySelector('input:checked'); fsB.hidden = !!a && a.value === 'af'; };
+    fsA.addEventListener('change', artSicht); artSicht();
+    var m = document.createElement('p'); m.className = 'msg'; m.setAttribute('role', 'status');
+    var b = document.createElement('div'); b.className = 'btns';
+    b.appendChild(nhKnopf('btn primary', esc(t('el.vs.weiter')), null, function () {
+      var a = fsA.querySelector('input:checked'), r = fsB.querySelector('input:checked');
+      if (!a || (!r && a.value !== 'af')) { m.textContent = t('el.vs.fehlt'); return; }
+      var art = a.value === 'af' ? 'af' : r.value;
+      if (art === 'bescheid' && a.value === 'pk') art = 'pflege';
+      if (art === 'bescheid' && a.value === 'vm') art = 'abrechnung';
+      briefAnwenden(vsText, { absender: a.value, art: art, sicher: true });
+    })).id = 'elWeiter';
+    k.appendChild(b); k.appendChild(m);
+    h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true });
+  }
+  // Nach der Bestätigung: passende Prüfung bzw. Erklärung zeigen. sel = { absender, art }
+  function briefAnwenden(text, sel) {
+    vsZu(); if (navBereit) Navigation.melde();
+    var abs = sel.absender, art = sel.art;
+    if (abs === 'af' || art === 'af') { // Antragsformular: volle Fassung „Formular erklären“, Start-Version kurze Karte
+      if (briefArt !== 'af') { abVon = briefArt === 'ab' || briefArt === 'an'; briefOeffnen('af'); }
+      if (!FORMULAR_AUS) { setScanResult(scanFromText(text)); elNachricht(t('el.erkanntOhne', { titel: t('el.art.af') })); }
+      return;
     }
-    // Anderer Brief: Frist mit Beleg suchen, Mahnbescheid und Inkasso erkennen (Anhörung und Mitwirkung erklärt der Teil darunter)
-    if (briefArt === 'an' && r.art !== 'anh' && r.art !== 'mit') { elNachricht(''); if (window.PruefpaketAndere) window.PruefpaketAndere.zeige(text, { box: $('elErg'), wechseln: function (art) { var tx = text; briefOeffnen(art); textLesen(tx); } }); return; }
-    if (!r.art) { elNachricht(t('el.unbekannt')); return; }
-    if (r.art === 'anh' || r.art === 'mit' || r.art === 'kg') { // kg: Kindergeld-Bescheid nur erklären (Einspruch § 347 AO), kein Nachrechnen
+    if (art === 'ks') { // Aufforderung zur Senkung der Wohn- oder Heizkosten: Erklärung statt Nachrechnung (erweiterungen/kostensenkung.js)
+      var ziel = abs === 'jc' || abs === 'sa' ? abs : 'an';
+      if (briefArt !== ziel) briefOeffnen(ziel);
+      var ks = BriefLesen.kostensenkung(text);
+      $('elErg').textContent = ''; ksZeigen(ks, text); elNachricht(t('el.erkanntOhne', { titel: t(ks.heiz ? 'el.ks.titelHeiz' : 'el.ks.titel') })); return;
+    }
+    var rechnen = (['jc', 'sa', 'wg', 'fk'].indexOf(abs) >= 0 && art === 'bescheid') || (abs === 'pk' && (art === 'pflege' || art === 'bescheid')) || (abs === 'vm' && (art === 'abrechnung' || art === 'bescheid'));
+    if (rechnen) {
+      if (briefArt !== abs) briefOeffnen(abs);
+      $('elErg').textContent = '';
+      if (abs === 'jc') { var rb = document.querySelector('input[name="bs-briefart"][value="bescheid"]'); if (rb && !rb.checked) { rb.checked = true; rb.dispatchEvent(new Event('change', { bubbles: true })); } }
+      $('elPasteBox').hidden = true; $('elPaste').setAttribute('aria-expanded', 'false');
+      var r = BriefLesen.lies(text, abs); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null;
+      if (abs === 'pk') {
+        $('pf-text').value = text; $('pf-lesen').click(); briefFormular(); elNachricht(t('el.erkanntPk', { titel: ppEin(r.titel) }), true);
+        // Pflegebescheid (nicht nur Gutachten): Widerspruchsfrist mit „Frist merken“ (Prüfung Bedienung 02.12.2026)
+        if (BriefLesen.bescheidMerkmale(text) && window.PruefpaketFrist) window.PruefpaketFrist.monat($('elErg'), { datum: r.datum, stelle: 'pk', text: text });
+        return;
+      }
+      var n = window.PruefpaketLesen ? window.PruefpaketLesen.fuelle(abs, r, haushalt(), elQuelle) : 0;
+      briefFormular();
+      elNachricht(n ? t('el.erkannt', { titel: ppEin(r.titel), n: String(n) }) : t('el.keineWerte', { titel: ppEin(r.titel) }), true);
+      return;
+    }
+    // Alles andere: Seite „Anderer Brief“ mit der bestätigten Art als Überschrift
+    if (briefArt !== 'an') { var ausAb = briefArt === 'ab'; briefOeffnen('an'); abVon = ausAb; }
+    briefTitel = art === 'bescheid' || art === 'anderes' ? (abs !== 'an' ? t('briefe.von', { name: vsAbsName(abs) }) : null) : t(VS_ART[art]); briefKopf();
+    $('elErg').textContent = ''; $('elPasteBox').hidden = true; $('elPaste').setAttribute('aria-expanded', 'false');
+    var erkl = art === 'anh' || art === 'mit' || art === 'termin' || art === 'kg';
+    $('p-andere').classList.toggle('an-erkl', erkl); $('p-andere').classList.toggle('pp-anders', erkl);
+    if (erkl) { // kg: Kindergeld-Bescheid nur erklären (Einspruch § 347 AO), kein Nachrechnen
       var d = document.createElement('div'); d.className = 'el-erkl';
-      var b = document.createElement('b'); b.textContent = ppEin(r.titel); d.appendChild(b);
-      var p = document.createElement('p'); p.textContent = BriefLesen.ERKLAERUNG[r.art]; d.appendChild(p);
-      var fr = r.art === 'kg' ? null : BriefLesen.frist(text);
-      if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t('el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
-      var fk = fr && window.FristenOrdner ? FristenOrdner.briefKnopf(text, r.art) : null; if (fk) d.appendChild(fk); // nur auf Knopfdruck merken
-      $('elErg').appendChild(d); if (ks) ksZeigen(ks, text); elNachricht(t('el.erkanntOhne', { titel: ppEin(r.titel) })); return;
+      var p = document.createElement('p'); p.textContent = ppEin(BriefLesen.ERKLAERUNG[art]); d.appendChild(p);
+      var fr = art === 'kg' ? null : BriefLesen.frist(text, art);
+      if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t(art === 'termin' && BriefLesen.terminMitZeile && BriefLesen.terminMitZeile(text) ? 'el.termin' : 'el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
+      else if (art !== 'kg') { var kq = document.createElement('p'); kq.className = 'note'; kq.textContent = t('el.keineFrist'); d.appendChild(kq); }
+      var fk = fr && window.FristenOrdner ? FristenOrdner.briefKnopf(text, art) : null; if (fk) d.appendChild(fk); // nur auf Knopfdruck merken
+      if (art === 'kg' && window.PruefpaketFrist) window.PruefpaketFrist.monat(d, { datum: BriefLesen.lies(text, null).datum, stelle: 'fk', text: text, einspruch: true });
+      $('elErg').appendChild(d); elNachricht(''); return;
     }
-    if (!briefArt) briefOeffnen(r.art);
-    if (r.art === 'pk') { $('pf-text').value = text; $('pf-lesen').click(); briefFormular(); elNachricht(t('el.erkanntPk', { titel: ppEin(r.titel) }), true); return; }
-    if (r.art === 'af') { setScanResult(scanFromText(text)); elNachricht(t('el.erkanntOhne', { titel: ppEin(r.titel) })); return; }
-    var n = window.PruefpaketLesen ? window.PruefpaketLesen.fuelle(r.art, r, haushalt(), elQuelle) : 0;
-    briefFormular();
-    elNachricht(n ? t('el.erkannt', { titel: ppEin(r.titel), n: String(n) }) : t('el.keineWerte', { titel: ppEin(r.titel) }), true);
+    elNachricht('');
+    if (window.PruefpaketAndere) window.PruefpaketAndere.zeige(text, { box: $('elErg'), wechseln: function (a) { briefAnwenden(text, { absender: a, art: a === 'pk' ? 'pflege' : a === 'vm' ? 'abrechnung' : 'bescheid' }); } });
   }
   function ksZeigen(ks, text) {
     if (!window.KostensenkungHilfe) return;
@@ -5235,6 +5423,10 @@
   // Antragsformular: Hinweis auf das Nachladen der Texterkennung gilt nur für die Web-Version; in der App liest das Gerät selbst
   if (NATIVE && $('scLocalNote')) { $('scLocalNote').setAttribute('data-t', 'el.privat'); $('scLocalNote').textContent = t('el.privat'); }
   $('elLesen').addEventListener('click', function () { elGesammelt = ''; elQuelle = { foto: false, unsicher: [] }; textLesen($('elText').value); });
+  // Start-Version: Karte „Das ist ein Antragsformular“ (#afStart): Antrag vorbereiten (Antragsmappe, sonst erst der Check) oder
+  // amtliches Formular und zuständige Stelle finden (geprüfte Links und Stelle stehen in den Ergebnis-Karten, src/formulare.js, src/behoerden.js)
+  if ($('afAntrag')) $('afAntrag').addEventListener('click', function () { if (started) openMappe(); else oeffneVon('leistungen', true); });
+  if ($('afFinden')) $('afFinden').addEventListener('click', function () { oeffneVon('leistungen', true); });
 
   function briefZurueckTun() {
     elGesammelt = ''; var war = null, k, art = null; document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { if (!s.hidden) war = s.id; });
@@ -5527,11 +5719,11 @@
         merker: ssp, zeigen: function () { if (aktAnsicht !== 'ordner') zeigeAnsicht('ordner', true); } });
     }
   }
-  window.addEventListener('hashchange', function () { var a = location.hash.slice(1); if (ANSICHTEN.indexOf(a) >= 0 && a !== aktAnsicht) zeigeAnsicht(a, true); });
+  window.addEventListener('hashchange', function () { var a = location.hash.slice(1); if (FORMULAR_AUS && a === 'scan') a = 'briefe'; if (ANSICHTEN.indexOf(a) >= 0 && a !== aktAnsicht) zeigeAnsicht(a, true); });
   if (NATIVE && window.Klient) Klient.cacheAufraeumen(plug('Filesystem')); // liegengebliebene .solo-/PDF-Dateien vom Teilen (src/klient.js)
   if (androidApp() && window.Klient) Klient.fotosAufraeumen(plug('Filesystem')); // liegengebliebene Kamerafotos (QR-Code, Formular) im App-Bilderordner
   Store.remove('lotse.fristen'); // Fristen aus 1.3.0 (Build 141) gibt es nicht mehr: gespeicherte Einträge vom Gerät löschen
-  zeigeAnsicht((function () { var a = (location.hash || '').slice(1); return ANSICHTEN.indexOf(a) >= 0 ? a : 'start'; })());
+  zeigeAnsicht((function () { var a = (location.hash || '').slice(1); if (FORMULAR_AUS && a === 'scan') a = 'briefe'; return ANSICHTEN.indexOf(a) >= 0 ? a : 'start'; })());
   // Einheitliche Navigation (src/navigation.js): Zurück-Knopf, Android-Taste, Browser-Zurück/-Vorwärts und Wischen auf dem iPhone.
   // Rand-Wischen in JavaScript nur als Rückfall in der iPhone-App, wenn das native Wischen (MainViewController.swift) fehlt.
   if (window.Navigation) {

@@ -25,7 +25,7 @@ ok('Alle 17 Nummern bis auf 6 vorhanden', N.ARTEN.map((a) => a.nr).sort((x, y) =
 
 // 2. Fristen nach § 556 Abs. 3 BGB
 ok('Abrechnung 2025 muss bis 31.12.2026 da sein', N.zwoelfMonateNach('2025-12-31') === '2026-12-31');
-ok('Einwendung: Zugang 15.03.2026 → bis 31.03.2027', N.zwoelfMonateNach('2026-03-15') === '2027-03-31');
+ok('Abrechnungsfrist: Zeitraum endet 15.03.2026 → bis 31.03.2027 (Monatsende, zugunsten des Vermieters gerechnet)', N.zwoelfMonateNach('2026-03-15') === '2027-03-31');
 ok('Februar im Schaltjahr', N.zwoelfMonateNach('2027-02-10') === '2028-02-29');
 ok('Zeitraum 1.1.–31.12. = 12 Monate', N.monate('2025-01-01', '2025-12-31') === 12);
 ok('Zeitraum 1.7.–30.6. = 12 Monate', N.monate('2025-07-01', '2026-06-30') === 12);
@@ -62,7 +62,9 @@ ok('Rauchmelder als „prüfen“', r.befunde.some((b) => b.art === 'pruefen' &&
 ok('CO2: Vermieter 40 % = 48 € fehlt', r.befunde.some((b) => b.art === 'co2' && b.betrag === 48));
 ok('Strittig 180 + 95 + 20 + 48 = 343', r.strittig === 343, r.strittig);
 ok('Korrigiert: Guthaben 208', r.korrigiert === -208, r.korrigiert);
-ok('Einwendungsfrist bis 30.06.2027', r.fristen.einwendungBis === '2027-06-30');
+ok('Einwendungsfrist taggenau 12 Monate nach Zugang (10.06.2026 → 10.06.2027, § 556 Abs. 3 Satz 5 BGB, § 188 Abs. 2 BGB)', r.fristen.einwendungBis === '2027-06-10');
+ok('Einwendungsfrist: 29.02. → 28.02., 31.01. → 31.01.', N.einJahrNach('2028-02-29') === '2029-02-28' && N.einJahrNach('2026-01-31') === '2027-01-31');
+ok('Privatansicht: jeder Befund mit Bewertung hat eine neutrale Fassung ohne „darf“, „muss“, „nicht umlagefähig“', r.befunde.filter((b) => b.schwere === 'fehler' && b.art !== 'rechnung').every((b) => b.neutral && !/darf|muss|nicht umlagefähig|trägt der Vermieter|Erlaubt/.test(b.neutral)));
 ok('Rechtzeitig abgerechnet', !r.fristen.zuSpaet);
 const spaet = N.pruefe(Object.assign({}, abr, { zugang: '2027-01-05' }));
 ok('Zu spät: Nachzahlung entfällt, Befund und Hinweis', spaet.fristen.zuSpaet && spaet.befunde.some((b) => b.art === 'frist') && spaet.hinweise.some((x) => /entfällt/.test(x)));
@@ -81,6 +83,11 @@ ok('Einwendungen: Belegeinsicht § 259 BGB', /§ 259 BGB/.test(ew));
 const au = N.antragUebernahme({ absender: { name: 'Erika Muster' }, stelle: { name: 'Jobcenter' }, von: abr.von, bis: abr.bis, heute: '2026-07-01', faellig: '2026-07-15', leistung: 'sgb2' }, r);
 ok('Antrag Jobcenter: § 22 SGB II, Betrag, Fälligkeit', /§ 22 Abs\. 1 SGB II/.test(au) && /135,00 €/.test(au) && /15\.07\.2026/.test(au));
 ok('Antrag Sozialamt: § 35 SGB XII', /§ 35 SGB XII/.test(N.antragUebernahme({ von: abr.von, bis: abr.bis, heute: '2026-07-01', leistung: 'gsa' }, r)));
+
+// Privatansicht ohne Profi-Lizenz: Belege anfordern, Einwendungen vorbehalten, keine Bewertung einzelner Posten
+const be = N.belegeinsicht({ absender: { name: 'Max' }, vermieter: { name: 'V' }, von: abr.von, bis: abr.bis, heute: '2026-07-01' });
+ok('Belegeinsicht: Belege anfordern, Einwendungen vorbehalten, keine Posten', /Einsicht in die Abrechnungsunterlagen/.test(be) && /behalte ich mir ausdrücklich vor/.test(be) && !/umlagefähig|folgende Einwendungen|Nachzahlung schulde/.test(be), be);
+ok('Antrag Jobcenter ohne erhobene Einwendungen: kein Satz dazu', !/Einwendungen erhoben/.test(N.antragUebernahme({ von: abr.von, bis: abr.bis, heute: '2026-07-01', ohneEinwendungen: true }, r)));
 
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Nebenkosten-Check: alle ${n} Prüfungen bestanden`);
 process.exit(f ? 1 : 0);

@@ -58,7 +58,7 @@ setTimeout(() => {
   check('Entlastungsbetrag: Familienentlastender Dienst bezahlbar, wenn anerkannt', /Familienentlastender Dienst \(FED\) kann so bezahlt werden, wenn er in deinem Bundesland anerkannt ist/.test(d.getElementById('pu-l-entl').textContent));
   check('Kombination mit Rechenbeispiel aus den Regeln (PG 3: 299,50 €)', /Beispiel Pflegegrad 3: Der Pflegedienst nutzt die Hälfte \(748,50 €\)\. Dann kommen noch 299,50 € Pflegegeld/.test(d.getElementById('pu-l-kombi').textContent), d.getElementById('pu-l-kombi').textContent);
   check('[recht-geltend] Kein Satz zu einer geplanten Pflegereform (nur geltendes Recht)', !/Pflegereform|geplant|nicht beschlossen|Entwurf/.test(t3));
-  check('[pu-korr] Beratungsbesuch nach § 37 Abs. 3 SGB XI: Pflicht halbjährlich ab PG 2, PG 4/5 auf Wunsch vierteljährlich', /Mit Pflegegeld kommt einmal im halben Jahr eine kostenlose Pflicht-Beratung/.test(d.getElementById('pu-l-geld').textContent) && /Pflegegrad 4 und 5 geht das auf Wunsch auch jedes Vierteljahr/.test(d.getElementById('pu-l-geld').textContent) && !/4 und 5 einmal im Vierteljahr/.test(t3));
+  check('[pu-korr] Beratungsbesuch nach § 37 Abs. 3 SGB XI: Pflicht halbjährlich ab PG 2, PG 4/5 auf Wunsch vierteljährlich', /Mit Pflegegeld kommt einmal im halben Jahr eine kostenlose Pflicht-Beratung/.test(d.getElementById('pu-l-geld').textContent) && /Pflegegrad 4 und 5 kommt die Beratung auf Wunsch auch jedes Vierteljahr/.test(d.getElementById('pu-l-geld').textContent) && !/4 und 5 einmal im Vierteljahr/.test(t3));
   check('[pu-korr] Verhinderungspflege durch Angehörige: Doppeltes Pflegegeld plus nachgewiesene Kosten', /Personen aus demselben Haushalt \(nicht beruflich\).*Doppelte des monatlichen Pflegegeldes\. Nachgewiesene Kosten wie Fahrt oder Verdienstausfall/.test(d.getElementById('pu-l-verh').textContent));
   check('[pu-korr] Aufs Konto: Pflegegeld und Wohngruppenzuschlag', /Aufs Konto kommen nur das Pflegegeld und, wer in einer ambulant betreuten Wohngruppe lebt, der Wohngruppenzuschlag/.test(t3));
   check('Stand und Quelle genannt', /Stand der Beträge: 14\.9\.2026 \(Bundesministerium für Gesundheit/.test(t3));
@@ -185,8 +185,8 @@ setTimeout(() => {
     const src = fs.readFileSync(path.join(__dirname, '..', 'erweiterungen', 'pflege-assistent.js'), 'utf8');
     for (const m of src.matchAll(/T\('([a-zA-Z0-9.]+)', '((?:[^'\\]|\\.)*)'/g)) if (!m[1].startsWith('aktion.')) soll('pfl.ui.' + m[1], m[2]);
     check('[pflege-sprachen] src/lang/pflege/de.json = deutsche Standardtexte im Code', ab.length === 0, ab.slice(0, 5)); }
-  // Somali und Paschtu (Entscheidung David 21.11.2026): Pflege-Seiten vorerst Deutsch mit Hinweis „nur auf Deutsch“ und lang=de dir=ltr,
-  // bis Muttersprachler geprüft haben (Entwürfe in docs/entwuerfe/sprachen/pflege-wartet/); Arabisch ist übersetzt
+  // Somali und Paschtu: Pflege übersetzt (Entscheidung David 02.12.2026, hebt „vorerst Deutsch“ vom 21.11.2026 für SoLo auf);
+  // der Hinweis „nur auf Deutsch“ (lang=de dir=ltr) bleibt als Mechanismus für Sprachen ohne Pflege-Texte (SoLo Pflege & Rente: so/ps)
   {
     const sel2 = d.getElementById('lang');
     const wechsel = (l) => { sel2.value = l; sel2.dispatchEvent(new w.Event('change', { bubbles: true })); };
@@ -196,10 +196,11 @@ setTimeout(() => {
     };
     for (const l of ['so', 'ps']) {
       const u = uebersicht(l);
-      check('[pflege-fallback] ' + l + ': Pflege-Übersicht auf Deutsch, mit Hinweis „nur auf Deutsch“, lang=de dir=ltr', u.frage === de['pfl.pu.h'].replace('{pg}', '2') && u.geld === de['pfl.pu.geld.t'] && u.hinweis && u.lang === 'de' && u.dir === 'ltr' && !!I18N[l]['pu.nurDe'] && d.getElementById('puNurDe').textContent === I18N[l]['pu.nurDe'], u);
+      check('[pflege-sprachen] ' + l + ': Pflege-Übersicht übersetzt, ohne Hinweis „nur auf Deutsch“, nicht als Deutsch ausgezeichnet', u.frage === I18N[l]['pfl.pu.h'].replace('{pg}', '2') && u.frage !== de['pfl.pu.h'].replace('{pg}', '2') && u.geld === I18N[l]['pfl.pu.geld.t'] && !u.hinweis && !u.lang && !u.dir, u);
       oben().click(); oben().click(); d.getElementById('pu-schaetzen').click(); // Liste → Pflegegrad → Auswahl
-      check('[pflege-fallback] ' + l + ': Einschätzung auf Deutsch, lang=de dir=ltr, Hinweis sichtbar', pa().getAttribute('lang') === 'de' && pa().getAttribute('dir') === 'ltr' && !d.getElementById('paNurDe').hidden && !/[؀-ۿ]/.test(titel()), titel());
+      check('[pflege-sprachen] ' + l + ': Einschätzung übersetzt, ohne Hinweis, nicht als Deutsch ausgezeichnet', pa().getAttribute('lang') !== 'de' && d.getElementById('paNurDe').hidden && titel() !== '' && (l !== 'ps' || /[؀-ۿ]/.test(titel())), titel());
       pa().querySelector('.pa-zur').click();
+      oben().click(); oben().click();
     }
     const a = uebersicht('ar');
     check('[pflege-fallback] ar: Pflege-Übersicht auf Arabisch, ohne Hinweis, nicht als Deutsch ausgezeichnet', a.frage === I18N.ar['pfl.pu.h'].replace('{pg}', '2') && /[؀-ۿ]/.test(a.frage) && a.geld === I18N.ar['pfl.pu.geld.t'] && !a.hinweis && !a.lang && !a.dir, a);

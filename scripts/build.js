@@ -43,11 +43,15 @@ const VARIANTEN = {
 //    Immer sichtbar, weil technisch nötig: „Von der Beratung bekommen“ (Weitergabe), das Blatt von der Beratung, der Link zu PIN-Sperre/Löschen;
 //    die Vorgänge-Liste erscheint trotzdem im Beratungsmodus und sobald es mehr als einen Vorgang gibt (sonst kein Wechsel/Löschen möglich).
 //  - sprachOrdner: Texte, die in dieser Fassung anders lauten (src/lang/start/<Sprache>.json und einfach.json; überschreiben die Grundfassung)
+//  - sprachenAus: Sprachen, die diese Fassung nicht anbietet (nicht in der Sprachwahl, keine Sprachdaten im Paket; src/app.js SPRACHEN_AUS).
+//    Gespeicherte Sprache aus dieser Liste → App startet auf Deutsch mit Hinweis. Zurzeit leer: Somali, Paschtu und Dari sind komplett in der
+//    Start-Version (Entscheidung David 02.12.2026, ausdrücklich als Ausnahme ohne muttersprachliche Prüfung; hebt die Ausblendung aus PR #225 auf).
+//    Mechanismus bleibt für später (Sprache eintragen = ausblenden).
 //  - datei, i18n: Dateinamen der Web-Version (dist/solo-start.html), damit die volle Fassung daneben bestehen bleibt
 // Gilt nur für SoLo; SoLo Pflege & Rente bleibt unverändert (UMFANG wird dort nicht angewendet).
 const UMFAENGE = {
   voll: { aus: [] },
-  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
+  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
 };
 const BEREICHE = ['geld', 'ausziehen'];
 const ORDNER_TEILE_ALLE = ['fristen', 'antraege', 'ergebnis', 'pflege', 'vorgaenge', 'haushalt', 'schulden', 'pfaendung', 'ausziehen'];
@@ -57,6 +61,7 @@ function umfang(u) {
   const x = UMFAENGE[name];
   x.aus.forEach((b) => { if (!BEREICHE.includes(b)) throw new Error('UMFANG ' + name + ': unbekannter Bereich ' + b); });
   (x.ordner || []).forEach((o) => { if (!ORDNER_TEILE_ALLE.includes(o)) throw new Error('UMFANG ' + name + ': unbekannter Ordner-Teil ' + o); });
+  (x.sprachenAus || []).forEach((l) => { if (!LANGS.includes(l) || l === 'de') throw new Error('UMFANG ' + name + ': unbekannte oder unzulässige Sprache ' + l); });
   return Object.assign({ id: name }, x);
 }
 function variante(v, u) {
@@ -125,6 +130,8 @@ function einfachSource(de, vari) {
   return out;
 }
 
+// Pflege-Texte (src/lang/pflege), die nur SoLo ausliefert, nicht SoLo Pflege & Rente (dort bis zur muttersprachlichen Prüfung Deutsch mit Hinweis)
+const PFLEGE_NUR_SOLO = ['so', 'ps'];
 function sprachObjekte(vari) {
   const all = {};
   LANGS.forEach((l) => { all[l] = JSON.parse(read(path.join('lang', l + '.json'))); });
@@ -147,7 +154,8 @@ function sprachObjekte(vari) {
   // „Für Klient zusammenstellen“ (src/klient.js): eigene Sprachdateien src/lang/klient/<Sprache>.json, Schlüssel „kb.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'klient', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Pflege (Übersicht, Erklärseite, Pflegegrad-Einschätzung): src/lang/pflege/<Sprache>.json, Schlüssel „pfl.*“
-  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'pflege', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Somali und Paschtu nur in SoLo (Entscheidung David 02.12.2026); SoLo Pflege & Rente zeigt Pflege dort weiter auf Deutsch (eigene Entscheidung)
+  LANGS.filter((l) => !(vari && vari.id === 'pflege' && PFLEGE_NUR_SOLO.includes(l))).forEach((l) => { const f = path.join(SRC, 'lang', 'pflege', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Suche auf der Startseite (src/suche.js): Texte src/lang/suche/<Sprache>.json, Schlüssel „su.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'suche', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Ergebnisseite (Nächster Schritt, „Jetzt angeben“, Geprüft-Siegel; UX-Benchmark 1.12.2026): src/lang/ergebnis/<Sprache>.json, Schlüssel „erg.*“
@@ -178,7 +186,8 @@ function i18nSource(vari) {
 //  - App (opts.native): Dateien lang/<Sprache>.js (schreibt scripts/build-app.js ins App-Paket)
 function i18nGeteilt(native, vari) {
   const all = sprachObjekte(vari), start = {}, sprachen = {};
-  LANGS.forEach((l) => {
+  const aus = (vari && vari.umfang && vari.umfang.sprachenAus) || []; // Umfang: ausgeblendete Sprachen nicht ausliefern (i18nSource für Tests bleibt vollständig)
+  LANGS.filter((l) => !aus.includes(l)).forEach((l) => {
     if (l === 'de') { start.de = all.de; return; }
     start[l] = Object.fromEntries(Object.entries(all[l]).filter(([k]) => k.startsWith('meta.')));
     sprachen[l] = all[l];
@@ -276,7 +285,9 @@ function pruefpaket() {
   // Einfache Sprache der Pflege-Einschätzung (src/lang/einfach/pflege/pflege.json, liest pflege-fragen.js als PFLEGE_EINFACH)
   const pe = path.join(SRC, 'lang', 'einfach', 'pflege', 'pflege.json');
   const pflegeEinfach = 'const PFLEGE_EINFACH = ' + (fs.existsSync(pe) ? JSON.stringify(JSON.parse(fs.readFileSync(pe, 'utf8'))) : 'null') + ';\n';
-  const js = pflegeEinfach + ['pflege.js', 'pflege-fragen.js', 'pflege-assistent.js', 'brief-lesen.js', 'kostensenkung.js', 'pflege-import.js', 'bescheid-sgb2.js', 'bescheid-gsa.js', 'bescheid-wg.js', 'bescheid-kiz.js', 'fristen.js', 'widerspruch.js', 'nebenkosten.js', 'vorschau.js'].map(ERW).join('\n');
+  const js = pflegeEinfach + ['pflege.js', 'pflege-fragen.js', 'pflege-assistent.js', 'brief-lesen.js', 'kostensenkung.js', 'pflege-import.js', 'bescheid-sgb2.js', 'bescheid-gsa.js', 'bescheid-wg.js', 'bescheid-kiz.js', 'fristen.js', 'widerspruch.js', 'nebenkosten.js', 'lizenz.js', 'profi.js', 'vorschau.js'].map(ERW).join('\n')
+    // Profi-Lizenz (Entscheidung David 02.12.2026): nur der ÖFFENTLICHE Schlüssel kommt in die App
+    .replace('/*PROFISCHLUESSEL*/null', () => JSON.stringify(JSON.parse(ERW('lizenz-schluessel.json'))));
   return { teile, css: ppStile(stil[1]), js };
 }
 
@@ -367,9 +378,10 @@ function render(opts = {}) {
   if (!parts.app.includes("/*VARIANTE*/ 'solo'")) throw new Error('Marker /*VARIANTE*/ fehlt in src/app.js');
   if (vari.id !== 'solo') parts.app = parts.app.replace("/*VARIANTE*/ 'solo'", () => JSON.stringify(vari.id));
   // Umfang (UMFANG=start): Name und Liste der ausgeblendeten Bereiche in src/app.js einsetzen
-  if (!parts.app.includes("/*UMFANG*/ 'voll'") || !parts.app.includes('/*BEREICHE-AUS*/ []') || !parts.app.includes('/*ORDNER-TEILE*/ null')) throw new Error('Marker /*UMFANG*/, /*BEREICHE-AUS*/ oder /*ORDNER-TEILE*/ fehlt in src/app.js');
+  if (!parts.app.includes("/*UMFANG*/ 'voll'") || !parts.app.includes('/*BEREICHE-AUS*/ []') || !parts.app.includes('/*ORDNER-TEILE*/ null') || !parts.app.includes('/*SPRACHEN-AUS*/ []')) throw new Error('Marker /*UMFANG*/, /*BEREICHE-AUS*/, /*ORDNER-TEILE*/ oder /*SPRACHEN-AUS*/ fehlt in src/app.js');
   if (vari.umfang.id !== 'voll') parts.app = parts.app.replace("/*UMFANG*/ 'voll'", () => JSON.stringify(vari.umfang.id)).replace('/*BEREICHE-AUS*/ []', () => JSON.stringify(vari.umfang.aus))
-    .replace('/*ORDNER-TEILE*/ null', () => (vari.umfang.ordner ? JSON.stringify(vari.umfang.ordner) : 'null'));
+    .replace('/*ORDNER-TEILE*/ null', () => (vari.umfang.ordner ? JSON.stringify(vari.umfang.ordner) : 'null'))
+    .replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus || []));
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
@@ -402,10 +414,11 @@ function render(opts = {}) {
     .replace('/*BERATUNG*/\n', () => parts.beratung)
     .replace('/*BERATUNGDATA*/null', () => (opts.plz === false ? 'null' : jsonData('beratung-bayern.json')))
     .replace('<!--PRUEFPAKET-->', () => pp.teile)
+    .replace('<!--LIZENZTEXTE-->', () => read('lizenzen.html')) // volle Lizenztexte der Drittbibliotheken (Prüfung 2.12.2026)
     .replace('/*PPSTIL*/\n', () => pp.css)
     .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + pp.js)
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
-  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->/);
+  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
   const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
   // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)

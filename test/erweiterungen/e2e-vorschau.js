@@ -74,6 +74,17 @@ const ok = (name, c, info) => { n++; console.log((c ? 'ok   ' : 'FEHLER ') + nam
     ok(`${schema}: Höherstufungsantrag erstellt`, /Antrag auf Höherstufung des Pflegegrades/.test(ht) && !/Widerspruch/.test(ht));
     ok(`${schema}: Höherstufung: Hinweis keine Frist`, /Keine Frist/.test(await p.textContent('#pf-frist')));
     await p.check('#pf-art-w');
+    // Bescheid: ohne Lizenz Privatansicht (Entscheidung David 02.12.2026, test/test-profi-dom.js), danach Demo-Lizenz (gilt nur in der Vorschau)
+    if (schema === 'light') {
+      await p.click('#tab-bescheid'); await p.click('#bs-beispiel');
+      const priv = await p.textContent('#bs-erg');
+      ok(`${schema}: ohne Lizenz Privatansicht (neutral, ohne Bewertung)`, /allgemeinen Rechnung ab/.test(priv) && !/zu deinen Lasten|zu wenig|Fehler/.test(priv), priv.slice(0, 200));
+      await p.click('#bs-ber-mach');
+      ok(`${schema}: Liste für die Beratung`, /allgemeinen Rechnung ab:/.test(await p.inputValue('#bs-ber-text')));
+      await axe('Bescheid Privatansicht');
+    }
+    await p.click('#tab-lizenz'); await p.click('#li-demo');
+    await p.waitForFunction(() => window.SoloProfi && window.SoloProfi.aktiv());
     // Bescheid
     await p.click('#tab-bescheid');
     ok(`${schema}: Reiter wechselt`, await p.isVisible('#p-bescheid') && !(await p.isVisible('#p-pflege')));
@@ -185,7 +196,7 @@ const ok = (name, c, info) => { n++; console.log((c ? 'ok   ' : 'FEHLER ') + nam
     ok(`${schema}: Nebenkosten: Verwaltung und CO₂ beanstandet, Jobcenter-Hinweis`, /Verwaltungskosten/.test(nkT) && /CO₂/.test(nkT) && /Jobcenter übernehmen/.test(nkT));
     await axe('Nebenkosten mit Ergebnis');
     await p.click('#nk-ew-mach');
-    ok(`${schema}: Einwände an den Vermieter`, /Betriebskostenabrechnung für den Zeitraum 01\.01\.2025 bis 31\.12\.2025/.test(await p.inputValue('#nk-text')) && /30\.06\.2027/.test(await p.textContent('#nk-info')));
+    ok(`${schema}: Einwände an den Vermieter`, /Betriebskostenabrechnung für den Zeitraum 01\.01\.2025 bis 31\.12\.2025/.test(await p.inputValue('#nk-text')) && /10\.06\.2027/.test(await p.textContent('#nk-info')));
     await p.click('#nk-au-mach');
     ok(`${schema}: Antrag an das Jobcenter`, /§ 22 Abs\. 1 SGB II/.test(await p.inputValue('#nk-text')));
     // Fristen

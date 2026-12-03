@@ -16,7 +16,7 @@
   "ant.st.wid": "Recours (Widerspruch) déposé le {datum}.",
   "ant.st.wid.ohne": "Recours (Widerspruch) déposé. Indique la date, SoLo montre alors depuis combien de temps tu attends.",
   "ant.st.warten": "Pas de réponse depuis {n} jours",
-  "ant.wid.bis": "Tu n'es pas d'accord ? Tu dois alors agir avant le {datum} (calculé). Comment, c'est écrit dans la Rechtsbehelfsbelehrung à la fin de la décision.",
+  "ant.wid.bis": "Tu n'es pas d'accord ? Tu dois alors agir au plus tard le {datum} (calculé). Comment, c'est écrit dans la Rechtsbehelfsbelehrung à la fin de la décision.",
   "ant.ut.h": "Pas de réponse depuis longtemps ?",
   "ant.ut.frage": "Tu peux demander par écrit à tout moment où en est le dossier (Sachstandsanfrage). Un modèle de lettre se trouve plus bas.",
   "ant.ut.jetzt": "Pas de réponse depuis longtemps. Demande d'abord par écrit. Si cela ne suffit pas, un recours en carence (Untätigkeitsklage) est possible. Fais-toi conseiller.",

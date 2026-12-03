@@ -1,6 +1,6 @@
 // Kurzer Leistungs-Check (Benchmark 1.12.2026, Paket kurzcheck): Fragen bis zum Ergebnis, gleiche Ergebnisse, vorsichtiges erstes Ergebnis.
 //  1. Fünf typische Haushalte (tools/fragen-zaehlen.js): höchstens 18 Fragen bis zum ersten Ergebnis, im Schnitt höchstens 15,
-//     keine Zusatzbildschirme (keine Wegwahl, keine Übersicht vor dem Ergebnis), geschätzte Dauer passt zur Startseite („Etwa 3 Minuten“).
+//     keine Zusatzbildschirme (keine Wegwahl, keine Übersicht vor dem Ergebnis), geschätzte Dauer passt zur Startseite („Etwa 5 Minuten“).
 //  2. Kurzer Kern + „Genauer rechnen“ ergibt genau dieselben Karten (Stufe, Überschrift, Texte, Beträge) wie der alte lange Weg
 //     (Endzustände in test/daten/kurzcheck-alt.json, aufgenommen mit main 66e43029).
 //  3. Das erste Ergebnis (ohne die Fragen von „Genauer rechnen“) stuft keine Karte besser ein als das vollständige.
@@ -32,7 +32,10 @@ const sig = (s) => JSON.stringify(ev(s).results.map((r) => [r.id, r.level, r.hl,
     const alt = ALT.faelle[h.name];
     check(h.name + ': ' + r.fragen + ' Fragen bis zum Ergebnis (vorher ' + alt.fragen + ' + ' + alt.zusatzbildschirme + ' Bildschirme), keine Zusatzbildschirme', r.fragen <= 18 && r.extra === 0 && r.fragen < alt.fragen / 2 + 1, { fragen: r.fragen, extra: r.extra, ids: r.ids.join(' ') });
     check(h.name + ': keine Skriptfehler', !r.errors.length, r.errors);
-    check(h.name + ': mit „Genauer rechnen“ dasselbe Ergebnis wie der alte lange Weg', sig(r.stateGenau) === sig(alt.state));
+    // Seit 02.12.2026 (Verkaufsreife R2) speichert „Nichts“ beim Unterhalt 0 statt leer (wirkt wie „Unterhalt fehlt“); der alte lange Weg
+    // ließ das Feld leer. Verglichen wird mit derselben Unterhalts-Angabe, alles andere unverändert.
+    const altGleich = r.stateGenau.unterhalt === 0 && alt.state.unterhalt === '' ? Object.assign({}, alt.state, { unterhalt: 0 }) : alt.state;
+    check(h.name + ': mit „Genauer rechnen“ dasselbe Ergebnis wie der alte lange Weg', sig(r.stateGenau) === sig(altGleich));
     const a = ev(r.state).results, b = ev(r.stateGenau).results;
     check(h.name + ': erstes Ergebnis stuft keine Karte besser ein als das vollständige', a.every((x) => O[x.level] >= O[b.find((y) => y.id === x.id).level]),
       a.filter((x) => O[x.level] < O[b.find((y) => y.id === x.id).level]).map((x) => x.id));
@@ -40,10 +43,11 @@ const sig = (s) => JSON.stringify(ev(s).results.map((r) => [r.id, r.level, r.hl,
   const schnitt = zeilen.reduce((s, r) => s + r.fragen, 0) / zeilen.length;
   // 15 statt 14 (und 18 statt 17 je Haushalt): Heizkosten sind seit der Prüfung vom 01.12.2026 wieder Kernfrage (leere Antwort war nicht die vorsichtige Seite)
   check('Im Schnitt höchstens 15 Fragen bis zum Ergebnis (' + schnitt.toFixed(1) + ')', schnitt <= 15);
-  // Startseite: „Etwa 3 Minuten“ (geschätzt aus denselben Sekunden je Fragetyp wie die Restzeit; längster Fall unter 3:30)
+  // Startseite: „Etwa 5 Minuten“ wie im Store-Text (Prüfung 2.12.2026: Laien brauchen 3 bis 5 Minuten; die Schätzung aus denselben Sekunden
+  // je Fragetyp wie die Restzeit ist reine Bedienzeit, längster Fall unter 3:30, dazu Lesen und Nachsehen von Beträgen)
   const maxSek = Math.max.apply(null, zeilen.map((r) => r.sek));
-  check('Startseite „Etwa 3 Minuten“ passt zur Schätzung (längster Fall ' + Math.round(maxSek) + ' s)', /3 Minuten/.test(I18N.de['home.hero.meta']) && /3 Minuten/.test(I18N.de['home.leistungen.t']) && maxSek <= 210 && maxSek > 90);
-  check('Zeitangabe in allen Sprachen gleich (3)', Object.keys(I18N).filter((l) => I18N[l]['home.hero.meta']).every((l) => /[3٣۳]/.test(I18N[l]['home.hero.meta']) && !/[5٥۵]/.test(I18N[l]['home.hero.meta'])));
+  check('Startseite „Etwa 5 Minuten“ passt zur Schätzung (längster Fall ' + Math.round(maxSek) + ' s)', /5 Minuten/.test(I18N.de['home.hero.meta']) && /5 Minuten/.test(I18N.de['home.leistungen.t']) && maxSek <= 210 && maxSek > 90);
+  check('Zeitangabe in allen Sprachen gleich (5)', Object.keys(I18N).filter((l) => I18N[l]['home.hero.meta']).every((l) => /[5٥۵]/.test(I18N[l]['home.hero.meta']) && !/[3٣۳]/.test(I18N[l]['home.hero.meta']) && /[5٥۵]/.test(I18N[l]['home.leistungen.t']) && !/[3٣۳]/.test(I18N[l]['home.leistungen.t'])));
 
   // ---------- 4. Regeln: leere Antwort bei „Genauer rechnen“ = vorsichtige Seite ----------
   let seed = 4711;

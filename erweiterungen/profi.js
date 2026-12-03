@@ -1,0 +1,142 @@
+// Profi-Lizenz in der App (Entscheidung David 2.12.2026): Die vollständige Bescheid-Auswertung mit Bewertung und Widerspruchsbegründung
+// gibt es nur im Beratungsmodus MIT gültiger Profi-Lizenz (Beratungsstellen, § 8 RDG). Ohne Lizenz zeigt SoLo die Abweichungen neutral
+// zum Mitnehmen in eine Beratung und erstellt nur einen fristwahrenden Widerspruch ohne Begründung (§ 2 Abs. 1 RDG; vgl. BGH I ZR 113/20).
+// Prüfung offline per Signatur (erweiterungen/lizenz.js). In der App steht nur der ÖFFENTLICHE Schlüssel (scripts/build.js setzt
+// erweiterungen/lizenz-schluessel.json ein). Demo-Lizenzen (Feld demo) gelten nur in der Vorschau, nie in der App: Die Demo-Lizenz liegt
+// öffentlich im Repository. Keine Kaufabwicklung (Apple 3.1.1/3.1.3(c) offen, Vertrieb klärt David): nur ein Kontakt-Link.
+const Profi = (function () {
+  'use strict';
+  let schluessel = /*PROFISCHLUESSEL*/null;
+  let demoErlaubt = false;
+  const SPEICHER = 'lotse.profi';
+  let stand = { gueltig: false, grund: 'keine' };
+  let roh = null;
+  const hoerer = [];
+  const pad = (n) => String(n).padStart(2, '0');
+  const heute = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const de = (s) => { const [y, m, d] = String(s).split('-'); return `${d}.${m}.${y}`; };
+  // Texte: in der App aus src/lang/zusatz (window.SoloMehr.t), sonst Deutsch
+  const DE = {
+    'pl.h': 'Profi-Lizenz',
+    'pl.t': 'Für Beratungsstellen: Mit der Profi-Lizenz zeigt SoLo im Beratungsmodus die vollständige Bescheid-Auswertung mit Bewertung und Begründung für den Widerspruch.',
+    'pl.datei': 'Lizenzdatei wählen',
+    'pl.code': 'Oder Lizenz-Code einfügen',
+    'pl.einlesen': 'Lizenz einlesen',
+    'pl.entfernen': 'Lizenz entfernen',
+    'pl.keine': 'Keine Profi-Lizenz eingelesen.',
+    'pl.ok': 'Gültig für {stelle} bis {bis}.',
+    'pl.bald': 'Läuft in {n} Tagen ab. Bitte rechtzeitig verlängern.',
+    'pl.format': 'Das ist keine SoLo-Lizenz.',
+    'pl.signatur': 'Die Lizenz ist beschädigt oder verändert worden.',
+    'pl.nochNicht': 'Die Lizenz gilt erst ab {ab}.',
+    'pl.abgelaufen': 'Die Lizenz ist am {bis} abgelaufen.',
+    'pl.demo': 'Das ist eine Demo-Lizenz. Sie gilt nur in der Vorschau, nicht in der App.',
+    'pl.beratungAus': 'Die vollständige Auswertung erscheint, wenn der Beratungsmodus an ist.',
+    'pl.entfernt': 'Die Lizenz ist entfernt.',
+    'pl.kontakt': 'Profi-Lizenz anfragen'
+  };
+  const tx = (k, p) => {
+    const x = typeof window !== 'undefined' && window.SoloMehr && window.SoloMehr.t ? window.SoloMehr.t(k, p) : null;
+    return x && x !== k ? x : String(DE[k] || k).replace(/\{(\w+)\}/g, (m, n) => (p && p[n] != null ? p[n] : m));
+  };
+  const beratungAn = () => (typeof window !== 'undefined' && window.SoloBeratung ? !!window.SoloBeratung.an() : true); // Vorschau: kein Schalter
+  const melde = () => hoerer.slice().forEach((f) => { try { f(); } catch (e) { /* Anzeige nicht stören */ } });
+
+  // Lizenz-Code: die JSON-Datei selbst oder dieselbe als Base64url (tools/lizenz-erstellen.js gibt beides aus)
+  function ausCode(text) {
+    const t = (text && typeof text === 'object' ? JSON.stringify(text) : String(text || '')).trim();
+    if (!t || t[0] === '{') return t;
+    try { return new TextDecoder().decode(Lizenz.b64u.nach(t.replace(/\s+/g, ''))); } catch (e) { return t; }
+  }
+  // Ergebnis wie Lizenz.pruefe; zusätzlich grund 'demo' (Demo-Lizenz außerhalb der Vorschau) und 'keine'
+  async function pruefe(text, jwk, tag, demo) {
+    const t = ausCode(text);
+    if (!t) return { gueltig: false, grund: 'keine' };
+    if (!jwk) return { gueltig: false, grund: 'signatur' };
+    const r = await Lizenz.pruefe(t, jwk, tag || heute());
+    if (r.gueltig && r.demo && !demo) return Object.assign({}, r, { gueltig: false, grund: 'demo' });
+    return r;
+  }
+  const speicher = () => (typeof window !== 'undefined' && window.SoloMehr && window.SoloMehr.speicher) || {
+    get: (k, cb) => { try { cb(localStorage.getItem(k)); } catch (e) { cb(null); } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* kein Speicher */ } },
+    remove: (k) => { try { localStorage.removeItem(k); } catch (e) { /* kein Speicher */ } }
+  };
+  const jwk = () => (schluessel && schluessel.jwk) || schluessel;
+
+  // Neu einlesen. speichern: nur gültige Lizenzen ablegen. Ergebnis: Status
+  async function einlesen(text, speichern) {
+    const r = await pruefe(text, jwk(), heute(), demoErlaubt);
+    if (r.gueltig) { roh = ausCode(text); stand = r; if (speichern !== false) speicher().set(SPEICHER, roh); }
+    else if (speichern === false) { stand = r; roh = null; } // gespeicherte Lizenz ungültig (abgelaufen, Schlüssel gewechselt): Privatansicht
+    melde();
+    return r;
+  }
+  function entfernen() { roh = null; stand = { gueltig: false, grund: 'keine' }; speicher().remove(SPEICHER); melde(); }
+  function laden() { speicher().get(SPEICHER, (v) => { if (v) einlesen(v, false); }); }
+  // Volle Auswertung: gültige Lizenz (am heutigen Tag) und Beratungsmodus an
+  function aktiv() { return !!(stand.gueltig && stand.bis && heute() <= stand.bis && heute() >= stand.ab && beratungAn()); }
+  function status() { return Object.assign({}, stand); }
+  function optionen(o) { if (o && o.schluessel) schluessel = o.schluessel; if (o && 'demo' in o) demoErlaubt = !!o.demo; }
+  function beiAenderung(fn) { hoerer.push(fn); }
+  function statusText(r) {
+    if (r.gueltig) return tx('pl.ok', { stelle: r.stelle, bis: de(r.bis) }) + (r.baldAblauf ? ' ' + tx('pl.bald', { n: String(r.tageRest) }) : '');
+    if (r.grund === 'nochNicht') return tx('pl.nochNicht', { ab: de(r.ab) });
+    if (r.grund === 'abgelaufen') return tx('pl.abgelaufen', { bis: de(r.bis) });
+    return tx({ format: 'pl.format', signatur: 'pl.signatur', demo: 'pl.demo' }[r.grund] || 'pl.keine');
+  }
+  function kontaktLink() {
+    const k = typeof window !== 'undefined' && window.SoloMehr && window.SoloMehr.kontakt ? window.SoloMehr.kontakt() : '';
+    return k ? 'mailto:' + k + '?subject=' + encodeURIComponent('SoLo: Profi-Lizenz für Beratungsstellen') : '';
+  }
+
+  // Einstellungen > Für Fachkräfte: Lizenz einlesen (Datei oder Code), Lizenznehmer und Laufzeit, entfernen
+  function ui(box) {
+    if (!box || box.dataset.fertig) return;
+    box.dataset.fertig = '1';
+    const el = (tag, attrs, text) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) if (v != null) e.setAttribute(k, v); if (text != null) e.textContent = text; return e; };
+    const st = el('p', { id: 'plStatus', role: 'status', class: 'pl-status' });
+    const datei = el('input', { type: 'file', id: 'plDatei', accept: '.json,application/json,text/plain' });
+    const code = el('textarea', { id: 'plCode', rows: '3', autocomplete: 'off', spellcheck: 'false' });
+    const ein = el('button', { type: 'button', class: 'btn', id: 'plEinlesen', 'data-t': 'pl.einlesen' }, tx('pl.einlesen'));
+    const weg = el('button', { type: 'button', class: 'btn ghost', id: 'plEntfernen', 'data-t': 'pl.entfernen' }, tx('pl.entfernen'));
+    const btns = el('div', { class: 'btns' }); btns.append(ein, weg);
+    const kl = kontaktLink(), kontakt = el('p', { class: 'small', id: 'plKontaktZeile' });
+    if (kl) kontakt.append(el('a', { href: kl, id: 'plKontakt', 'data-t': 'pl.kontakt' }, tx('pl.kontakt')));
+    box.append(el('h3', { 'data-t': 'pl.h' }, tx('pl.h')), el('p', { class: 'small muted', 'data-t': 'pl.t' }, tx('pl.t')), st,
+      el('label', { for: 'plDatei', 'data-t': 'pl.datei' }, tx('pl.datei')), datei,
+      el('label', { for: 'plCode', 'data-t': 'pl.code' }, tx('pl.code')), code, btns, kontakt);
+    let meldung = null; // letzte Rückmeldung nach dem Einlesen (Fehlertext), bis sich etwas ändert
+    const zeige = () => {
+      const r = status();
+      st.textContent = meldung || statusText(r);
+      if (r.gueltig && !beratungAn()) st.textContent += ' ' + tx('pl.beratungAus');
+      weg.hidden = !r.gueltig;
+      kontakt.hidden = r.gueltig;
+    };
+    const lies = async (text) => { meldung = null; const r = await einlesen(text, true); if (!r.gueltig) meldung = statusText(r); else code.value = ''; zeige(); };
+    ein.addEventListener('click', () => lies(code.value));
+    datei.addEventListener('change', async () => { const f = datei.files && datei.files[0]; if (f) await lies(await f.text()); datei.value = ''; });
+    weg.addEventListener('click', () => { entfernen(); meldung = tx('pl.entfernt'); zeige(); });
+    beiAenderung(() => { if (!meldung) zeige(); });
+    // Sprache gewechselt oder Seite geöffnet: Status neu (Texte mit data-t übersetzt die App selbst)
+    const seite = box.closest('.unterseite');
+    if (seite && typeof MutationObserver === 'function') new MutationObserver(() => { if (!seite.hidden) { meldung = null; zeige(); } }).observe(seite, { attributes: true, attributeFilter: ['hidden'] });
+    zeige();
+  }
+
+  function init() {
+    if (typeof document === 'undefined') return;
+    // Beratungsmodus geschaltet (Einstellungen): Anzeige der Prüfungen neu
+    const b = document.getElementById('beratungBtn');
+    if (b && typeof MutationObserver === 'function') new MutationObserver(melde).observe(b, { attributes: true, attributeFilter: ['aria-checked'] });
+    ui(document.getElementById('profiLizenz'));
+    laden();
+  }
+
+  const api = { pruefe, einlesen, entfernen, aktiv, status, optionen, beiAenderung, statusText, kontaktLink, ausCode, init, tx, beratungAn };
+  if (typeof window !== 'undefined') window.SoloProfi = api;
+  return api;
+})();
+if (typeof module !== 'undefined') module.exports = Profi;
+else if (typeof document !== 'undefined') setTimeout(Profi.init, 0); // nach src/app.js (window.SoloMehr.speicher, Beratungsschalter)

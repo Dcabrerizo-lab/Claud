@@ -78,12 +78,12 @@ const MOCK = () => {
   ok('Start: Startseite mit den drei Reitern', await p.isVisible('#v-start') && (await p.locator('#appnav button').count()) === 3);
   ok('Alte Fristen werden über Preferences gelöscht', (await calls('Preferences.remove')).some((c) => c.key === 'lotse.fristen'));
   // Prüfpaket läuft unter der CSP der App
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await p.click('#brief-jc'); await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
+  await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await p.click('#brief-jc'); await p.click('#elMehr summary'); await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
   ok('Brief prüfen rechnet in der App', ((await p.textContent('#p-bescheid')) || '').includes('€'));
   // Widerspruch als PDF teilen (wie die Antragsmappe), mit Hinweis zur Abgabe
-  await p.click('#bs-wid-mach'); await p.waitForSelector('#p-bescheid .schreiben-aus [data-aus="teilen"]', { state: 'visible', timeout: 5000 }).catch(() => {});
-  ok('Widerspruch: Knöpfe und Hinweis zur Abgabe sichtbar', await p.isVisible('#p-bescheid .schreiben-aus [data-aus="teilen"]') && /unterschreiben/.test(await p.textContent('#p-bescheid .schreiben-aus')));
-  await p.click('#p-bescheid .schreiben-aus [data-aus="teilen"]'); await warte(() => (window.__calls || []).some((c) => c[0] === 'Filesystem.writeFile' && c[1].path === 'Widerspruch-Jobcenter.pdf') && (window.__calls || []).some((c) => c[0] === 'Share.share'), null, 15000);
+  await p.click('#bs-wid-mach'); await p.waitForSelector('#p-bescheid .schreiben-aus:not([hidden]) [data-aus="teilen"]', { state: 'visible', timeout: 5000 }).catch(() => {});
+  ok('Widerspruch: Knöpfe und Hinweis zur Abgabe sichtbar', await p.isVisible('#p-bescheid .schreiben-aus:not([hidden]) [data-aus="teilen"]') && /unterschreiben/.test(await p.textContent('#p-bescheid .schreiben-aus:not([hidden])')));
+  await p.click('#p-bescheid .schreiben-aus:not([hidden]) [data-aus="teilen"]'); await warte(() => (window.__calls || []).some((c) => c[0] === 'Filesystem.writeFile' && c[1].path === 'Widerspruch-Jobcenter.pdf') && (window.__calls || []).some((c) => c[0] === 'Share.share'), null, 15000);
   ok('Widerspruch: PDF geschrieben und geteilt', (await calls('Filesystem.writeFile')).some((o) => o.path === 'Widerspruch-Jobcenter.pdf') && (await calls('Share.share')).length >= 1);
   ok('Keine Fristen über Preferences gespeichert', !(await calls('Preferences.set')).some((c) => c.key === 'lotse.fristen'));
   await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
@@ -148,9 +148,9 @@ const MOCK = () => {
 
   // Foto-Scan: Kamera -> Texterkennung -> Felder, Foto wird danach gelöscht
   await p.evaluate(() => document.getElementById('p1').click()); await setzeFeld(p, 'p-name', 'Maria Muster');
-  // „Brief prüfen“: die Übersicht hat kein Scannen; in der Kachel Antragsformular: Kamera → Texterkennung → Felder erklärt
+  // „Brief prüfen“: die Übersicht beginnt mit dem Scan (Entscheidung David 02.12.2026); in der Kachel Antragsformular: Kamera → Texterkennung → Felder erklärt
   await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
-  ok('Übersicht „Brief prüfen“: kein Scannen oder Einfügen', !(await p.isVisible('#einlesen')));
+  ok('Übersicht „Brief prüfen“: Scan zuerst (Foto-Knopf oben)', await p.isVisible('#einlesen') && await p.isVisible('#elScan'));
   await p.click('#brief-ab'); await p.click('#brief-af'); await p.click('#sc-take');
   await p.waitForSelector('#scan:not([hidden])', { timeout: 5000 }).catch(() => {});
   ok('Kachel Antragsformular offen', await p.isVisible('#scan'));

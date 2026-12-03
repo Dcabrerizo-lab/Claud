@@ -16,7 +16,7 @@ const UVG_WK = 1230 / 12, UVG_AZUBI = 100;
 // ---------- Hilfen ----------
 const leer = (v) => v === '' || v == null;
 const zahl = (v) => { const x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) && x > 0 ? x : 0; };
-const runde10 = (x) => Math.round(x / 10) * 10;
+const runde10 = (x) => Math.round(Math.round(x * 100) / 1000) * 10; // erst auf Cent (Gleitkomma-Rest wie 364,9999999999998), dann auf 10 €
 
 // Rentenalter (§ 235 SGB VI): Monate über 65 je Geburtsjahr
 function regelaltersgrenze(jahr) {
@@ -108,7 +108,11 @@ function haushalt(e) {
   // nicht ein einziges Kind im Wechselmodell (Asyl/Duldung offen: deutsches Kind möglich); ab 12 nur mit 600 € eigenem Einkommen (Partner zählt nicht)
   let uvg = 0, uvgOffen = 0, uvgOffenGG = 0;
   const allein = erwachsene === 1 || e.uvgPartner === 'neu';
-  const grundUVG = kinder > 0 && e.unterhaltFehlt && !(e.uvgWechsel && kinder === 1);
+  // Unterhalt fehlt (§ 1 Abs. 1 Nr. 3 a UVG): Haken ODER (seit 02.12.2026, R2) allein mit Kindern und direkte Antwort „Nichts“ (0) bzw. ein
+  // Betrag unter dem höchstmöglichen Unterhaltsvorschuss aller Kinder (6 bis 13 mit Haken „ab 12“ zum Satz ab 12); leer bleibt offen
+  const hoechstUVG = u6 * UVG.u6 + k14 * UVG.u18 + mitte * (e.kinder12 || k14 > 0 ? UVG.u18 : UVG.u12);
+  const unterhaltFehlt = !!e.unterhaltFehlt || (erwachsene === 1 && kinder > 0 && e.unterhalt !== '' && e.unterhalt != null && unterhalt < hoechstUVG);
+  const grundUVG = kinder > 0 && unterhaltFehlt && !(e.uvgWechsel && kinder === 1);
   // Ein Kind von 14 bis 17 ist immer 12 oder älter (§ 1 Abs. 1a UVG), auch ohne Haken
   const ohneAeltere = (!!e.kinder12 || k14 > 0) && brutto - brutto2 < 600;
   // Haken „ab 12“ ohne Kind von 14 bis 17: ein 6- bis 13-jähriges Kind ist 12 oder 13 und gehört zur dritten Altersstufe
@@ -119,7 +123,9 @@ function haushalt(e) {
   // Befunde G2/K1/U1 (Rechenplan): UVG offen, wenn die zweite Person unbekannt ist (Ehe: kein UVG, § 1 Abs. 1 Nr. 2 UVG) oder der andere
   // Elternteil bei mehreren Kindern (§ 1 Abs. 3 UVG nur für gemeinsame Kinder); Kinder ab 12 bekommen UVG auch ohne 600 €, wenn sie kein
   // Grundsicherungsgeld bekommen (§ 1 Abs. 1a Nr. 1 UVG) – also mit Kinderzuschlag oder Wohngeld. Nur für „wahrscheinlich“ (vorsichtig).
-  if (allein && grundUVG) { uvg = uvgSumme(ohneAeltere); uvgOffen = uvgSumme(false) - uvg; }
+  // Nur ein Betrag unter dem Unterhaltsvorschuss, ohne Haken (seit 02.12.2026): Unterhaltsvorschuss offen, nicht sicher (vorsichtige Seite)
+  if (grundUVG && !e.unterhaltFehlt && unterhalt > 0) { uvgOffen = uvgSumme(false); uvgOffenGG = uvgSumme(ohneAeltere); }
+  else if (allein && grundUVG) { uvg = uvgSumme(ohneAeltere); uvgOffen = uvgSumme(false) - uvg; }
   else if (grundUVG && erwachsene === 2 && (!e.uvgPartner || (e.uvgPartner === 'eltern' && kinder > 1))) { uvgOffen = uvgSumme(false); uvgOffenGG = uvgSumme(ohneAeltere); }
   // Mehrbedarf Alleinerziehende (§ 21 Abs. 3 SGB II): 36 % (1 Kind < 7 oder 2-3 Kinder < 16) oder 12 % je Kind, max. 60 %
   let mehrAE = 0;
@@ -132,7 +138,7 @@ function haushalt(e) {
   let mehrAEoffen = 0;
   if (e.uvgWechsel && erwachsene === 1 && kinder > 0) { mehrAEoffen = mehrAE / 2; mehrAE /= 2; }
   const em = e.emStd === 'unter3' || !!e.wfbm || !!e.erwerbsgemindert || e.art1 === 'wfbm' || e.art2 === 'wfbm' || (Array.isArray(e.einkommen) && e.einkommen.some((x) => x.art === 'wfbm'));
-  return { e, erwachsene, kinder, jung, u6, k14, mitte, personen, brutto, brutto2, netto, p, rente, grenz, gruppe, gruppeAlt, azubi, jahre, em,
+  return { e, unterhaltFehlt, erwachsene, kinder, jung, u6, k14, mitte, personen, brutto, brutto2, netto, p, rente, grenz, gruppe, gruppeAlt, azubi, jahre, em,
     mini: minijobAm(heute), regelEltern, regel: regelEltern + regelKinder, regelKinder, mehrAEoffen, miete: zahl(e.miete), vermoegen: zahl(e.vermoegen), unterhalt, waisen, azubiAnr, kindEink, uvg, uvgOffen, uvgOffenGG, mehrAE, uz, uzFest, uzDeckel,
     bezug: e.bezug || {}, kids: kinder + jung };
 }
@@ -245,6 +251,9 @@ function grundsicherungsgeld(h) {
   // Der Mehrbedarf für Teilhabe (§ 21 Abs. 4 SGB II) gehört der Person in der Werkstatt, die hier nicht mitgerechnet wird (wie die App, die den
   // Werkstatt-Haken behält und den Mehrbedarf dann nicht ansetzt; Raster 01.12.2026)
   if (!h.rente && h.erwachsene === 1 && emWerRef(h.e)) { const r = grundsicherungsgeld(haushalt({ ...h.e, wfbm: false, teilhabe: false })); return { level: r.level === 'ja' ? 'vielleicht' : r.level }; }
+  // Seit 02.12.2026 (Verkaufsreife-Prüfung, Fall 4): Paar, älteste Person im Rentenalter, beide nur mit Rente -> Altersrentner-Paar, § 7 Abs. 4
+  // Satz 1 SGB II schließt aus (Sozialamt, Grundsicherung im Alter)
+  if (h.rente && h.erwachsene === 2 && !h.bezug.grundsicherungsgeld && h.p.every((x) => x.art === 'rente')) return { level: 'nein' };
   if (h.rente || emElternteil(h.e)) return { level: h.erwachsene === 2 ? (h.bezug.grundsicherungsgeld ? 'na' : 'vielleicht') : 'nein' };
   const b = h.bezug;
   if (b.grundsicherungsgeld) return { level: 'na' };
@@ -587,6 +596,8 @@ function grundsicherungAlter(e, ohneVoraussetzung) {
   const fehlt = (!Array.isArray(e.einkommen) && leer(e.brutto) && leer(e.netto)) || leer(e.vermoegen) || (!wf && leer(e.miete));
   if (fehlt && level === 'ja') return { level: 'vielleicht' };
   if (fehlt && level === 'vielleicht') return { level: 'vielleicht' };
+  // Seit 02.12.2026 (Verkaufsreife-Prüfung): Miete in der eigenen Wohnung leer -> „nein“ wegen Einkommen ist keine Aussage (Miete gehört zum Bedarf)
+  if (!wf && leer(e.miete) && level === 'nein') return { level: 'vielleicht' };
   return { level, bedarf, luecke, lueckeN };
 }
 
@@ -643,7 +654,7 @@ function uvgOhneAufenthalt(e, ggStufe) {
   const NEIN = { level: 'nein' }, OFFEN = { level: 'vielleicht' };
   if (h.kinder === 0) return NEIN;
   // Waisenrente ohne Haken „Unterhalt fehlt/gestorben“: wie mit Haken, aber höchstens offen
-  if (!e.unterhaltFehlt) {
+  if (!h.unterhaltFehlt) {
     if (!(h.waisen > 0)) return NEIN;
     const r = uvgOhneAufenthalt(Object.assign({}, e, { unterhaltFehlt: true }), ggStufe);
     return r.level === 'nein' ? r : OFFEN;
@@ -758,7 +769,9 @@ function bafoeg0(e) {
 // Lohnsteuer Steuerklasse III: Ausnahme von der Unabhängigkeit. Die Lohnsteuer kommt aus der Umsetzung des Programmablaufplans in
 // src/rules.js (nettoLohn), die test/test-netto.js selbst gegen veröffentlichte Werte und eine Rechnung zu Fuß prüft.
 const lohnIII = (lohn, e) => require('../src/rules.js').nettoLohn(lohn, { stkl: 3, heute: e.heute ? Number(e.heute) : undefined });
-const lstIII = (lohn, e) => { const t = lohnIII(lohn, e); return t.lst + t.soli; };
+// Lohnsteuer nach dem Programmablaufplan ohne die Minijob-Regel von nettoLohn: Das Tagesentgelt x 30 kann knapp unter der Minijob-Grenze liegen,
+// § 153 SGB III zieht die Lohnsteuer trotzdem ab (Prüfung 02.12.2026)
+const lstK = (lohn, e, k) => { const t = require('../src/rules.js').lohnsteuerMonat(lohn, { stkl: k, heute: e.heute ? Number(e.heute) : undefined }); return t.lst + t.soli; };
 // ---------- Arbeitslosengeld I (§§ 137, 147, 149 SGB III) ----------
 function arbeitslosengeld(e) {
   const h = haushalt(e);
@@ -783,9 +796,12 @@ function arbeitslosengeld(e) {
   // konkrete Dauer. Unter 30 Monaten (6, 8, 10, 12 Monate) ist die Dauer vom Alter unabhängig und bleibt konkret.
   if (m && (h.erwachsene !== 2 || m < 30)) dauer = m >= 48 && alter >= 58 ? 24 : m >= 36 && alter >= 55 ? 18 : m >= 30 && alter >= 50 ? 15 : m >= 24 ? 12 : m >= 20 ? 10 : m >= 16 ? 8 : 6;
   const lohn = Math.min(zahl(e.lohnVorher), 8450);
-  // Netto bei kleinem Brutto höher; oben mindestens das Leistungsentgelt in Steuerklasse III (§ 153 SGB III: 20 % SV-Pauschale + Lohnsteuer)
-  const oben = Math.max(lohn <= 2000 ? 0.8 : 0.72, lohn > 0 ? (0.8 * lohn - lstIII(lohn, e)) / lohn : 0);
-  const spanne = lohn > 0 ? [runde10(lohn * 0.6 * satz / 100), runde10(lohn * oben * satz / 100)] : null;
+  // Leistungsentgelt (§ 153 SGB III): Bemessungsentgelt minus 20 % SV-Pauschale minus Lohnsteuer und Soli; Steuerklasse unbekannt
+  // (§ 153 Abs. 2): unten Steuerklasse V, oben Steuerklasse III, unten auf 10 € ab-, oben aufgerundet (seit 02.12.2026; vorher 60 % vom Brutto)
+  // Prüfung 02.12.2026 (Fable): Bemessungsentgelt je Kalendertag (Jahreslohn / 365, § 151 SGB III), Zahlung für 30 Tage im Monat (§ 154 SGB III)
+  const tag30 = Math.round(lohn * 12 / 365 * 100) / 100 * 30;
+  const le = (k) => Math.max(0, 0.8 * tag30 - lstK(tag30, e, k));
+  const spanne = lohn > 0 ? [Math.floor(le(5) * satz / 100 / 10) * 10, Math.ceil(le(3) * satz / 100 / 10) * 10] : null;
   return { level: 'ja', satz, dauer, spanne };
 }
 

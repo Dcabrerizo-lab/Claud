@@ -39,7 +39,7 @@
   "fri.gemerkt": "Gemerkt in „Mein Ordner“: {titel}, bis {datum}.",
   "fri.schonDa": "Den Termin gibt es schon in „Mein Ordner“.",
   "fri.art.wid": "Widerspruch gegen den Brief vom Amt ({stelle})",
-  "fri.art.wid.t": "Du hast 1 Monat Zeit. Dein Widerspruch muss bis dahin beim Amt sein.",
+  "fri.art.wid.t": "Du hast 1 Monat Zeit. Die Zeit beginnt, wenn der Brief als zugestellt gilt. Dein Widerspruch muss bis dahin beim Amt sein.",
   "fri.art.mit": "Unterlagen schicken ({stelle})",
   "fri.art.mit.t": "Schick die Papiere bis zu dem Tag. Schaffst du es nicht? Schreib vorher an das Amt und bitte um mehr Zeit.",
   "fri.art.anh": "Auf die Anhörung antworten ({stelle})",
@@ -76,7 +76,9 @@
   "fri.voll": "Die Liste ist voll. Es sind schon 50 Termine. Lösch erst einen Termin.",
   "fri.art.wid.offen": "Widerspruch, Einspruch oder Klage",
   "fri.art.wid.wg": "Widerspruch oder Klage gegen den Brief vom Amt ({stelle})",
+  "fri.art.klage": "Klage gegen den Widerspruchsbescheid ({stelle})",
+  "fri.art.klage.t": "1 Monat Zeit. Die Zeit beginnt, wenn der Widerspruchsbescheid als zugestellt gilt. Die Klage muss bis dahin beim Gericht sein. Kam der Brief im gelben Umschlag, zählt der Tag, an dem er ankam.",
   "fri.wid.offen": "Du willst dich gegen den Brief wehren? Das heißt nicht bei jedem Amt gleich. Meistens heißt es Widerspruch. Beim Kindergeld heißt es Einspruch. Manchmal geht nur eine Klage beim Gericht. Was für dich gilt, steht am Ende vom Brief. Der Teil heißt Rechtsbehelfsbelehrung. Dein Brief muss bis zu dem Tag dort sein.",
-  "fri.wid.wg": "Beim Wohngeld gibt es in manchen Bundesländern keinen Widerspruch. Dann geht nur eine Klage beim Gericht. Die Zeit dafür ist gleich lang. Was für dich gilt, steht am Ende vom Bescheid. Der Teil heißt Rechtsbehelfsbelehrung.",
+  "fri.wid.wg": "Beim Wohngeld gibt es in manchen Bundesländern keinen Widerspruch. Dann geht nur eine Klage beim Gericht. Die Zeit dafür ist gleich lang. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht am Ende vom Bescheid. Der Teil heißt Rechtsbehelfsbelehrung.",
   "fri.gemerktKnopf": "="
 }

@@ -53,7 +53,8 @@ for (let i = 0; i < 2000; i++) {
   const brutto = Math.round((700 + zuf() * 3800) / 10) * 10, netto = Math.round(brutto * (brutto < 1300 ? 0.8 : 0.7));
   const uh = zuf() < 0.3 ? Math.round(zuf() * 300) : 0, miete = Math.round((400 + zuf() * 1200) / 10) * 10;
   const inp = { adults, kids: nk, kidsU6: alter.filter((x) => x < 6).length, kids14: alter.filter((x) => x >= 14).length, art1: 'lohn', art2: adults === 2 ? 'ohne' : undefined, brutto, brutto2: 0, netto,
-    unterhalt: uh * nk, miete, mietstufe: '3', vermoegen: 0, gebJahr: 1988, bezug: { kindergeld: true }, heute: '2026-11-17' };
+    // Unterhalt 0 als leer: „0“ heißt seit 02.12.2026 bei Alleinerziehenden „Unterhalt fehlt“ (Verkaufsreife R2), der Bescheid-Check rechnet ohne Unterhaltsvorschuss
+    unterhalt: uh > 0 ? uh * nk : '', miete, mietstufe: '3', vermoegen: 0, gebJahr: 1988, bezug: { kindergeld: true }, heute: '2026-11-17' };
   const app = Rules.evaluate(inp).results.find((x) => x.id === 'kiz');
   const sch = app && app.tx.find((t) => t[0] === 'schaetz.eins');
   if (!sch || app.tx.some((t) => t[0] === 'kiz.ae7')) continue;

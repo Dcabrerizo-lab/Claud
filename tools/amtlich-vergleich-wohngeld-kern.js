@@ -5,10 +5,15 @@ const fs = require('fs'), path = require('path');
 const F = require('./amtliche-rechner/wg-differenz-faelle.js');
 function ladeSolo() {
   const src = fs.readFileSync(path.join(__dirname, '../src/rules.js'), 'utf8');
-  const alt = 'const r10 = (x) => Math.round(x / 10) * 10;';
+  const alt = 'const r10 = (x) => Math.round(Math.round(x * 100) / 1000) * 10;'; // seit 02.12.2026 erst auf Cent
   if (src.indexOf(alt) < 0) throw new Error('r10 in src/rules.js nicht gefunden – Vergleichsskript anpassen');
+  // Seit 02.12.2026 (Verkaufsreife R2) setzt die App bei Alleinerziehenden mit Unterhalt unter dem Unterhaltsvorschuss (auch 0 €) einen
+  // möglichen Unterhaltsvorschuss an. Die amtlichen Vergleichsfälle rechnen den eingetragenen Unterhalt als regelmäßig und ohne Unterhaltsvorschuss:
+  // für den Vergleich ausgeschaltet (wie die Rundung nur beim Laden ersetzt).
+  const uvgAlt = 'const unterhaltDirekt = adults === 1 && kids > 0 && !blank(inp.unterhalt) && unterhalt < uvgHoch;';
+  if (src.indexOf(uvgAlt) < 0) throw new Error('unterhaltDirekt in src/rules.js nicht gefunden – Vergleichsskript anpassen');
   const m = { exports: {} };
-  new Function('module', src.replace(alt, 'const r10 = (x) => Math.round(x);'))(m); // eslint-disable-line no-new-func
+  new Function('module', src.replace(alt, 'const r10 = (x) => Math.round(Math.round(x * 100) / 100);').replace(uvgAlt, 'const unterhaltDirekt = false;'))(m); // eslint-disable-line no-new-func
   return m.exports;
 }
 const R = ladeSolo();

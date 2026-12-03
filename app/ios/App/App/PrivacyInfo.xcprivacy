@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Datenschutz-Manifest der App (Apple, „Privacy manifest files“; fehlt es, meldet App Store Connect ITMS-91053).
+  SoLo verfolgt nicht (kein Tracking, keine Tracking-Domains) und erhebt keine Daten (nichts verlässt das Gerät, siehe datenschutz-ios.html).
+  Required Reason API im eigenen Code: UserDefaults (SoloSpeicherPlugin.swift übernimmt alte Werte aus Capacitor Preferences und liest/schreibt
+  dort im Ausweichfall) – Grund CA92.1: Zugriff nur auf Daten, die die App selbst geschrieben hat und die nur ihr zugänglich sind.
+  Gilt auch für „SoLo Pflege & Rente“ (pflege.xcconfig nutzt dasselbe Target „App“ und damit dieselben Ressourcen).
+  Bibliotheken (Capacitor, Plugins) bringen ihre eigenen Manifeste mit.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

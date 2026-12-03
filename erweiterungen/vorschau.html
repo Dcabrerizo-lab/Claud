@@ -153,7 +153,7 @@
         <label class="check"><input type="radio" name="pf-art" id="pf-art-w" value="widerspruch" checked> <span><strong>Widerspruch:</strong> Das Gutachten war schon damals falsch. Frist: ein Monat nach dem Bescheid.</span></label>
         <label class="check"><input type="radio" name="pf-art" id="pf-art-h" value="hoeher"> <span><strong>Höherstufung:</strong> Damals stimmte es, aber seitdem ist es schlimmer geworden. Jederzeit möglich, mehr Geld ab dem Monat des Antrags.</span></label>
       </fieldset>
-      <h3 id="pf-ab-h">Wo das Gutachten zu niedrig ist</h3>
+      <h3 id="pf-ab-h">Wo du es anders einschätzt als das Gutachten</h3>
       <p id="pf-art-text">Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Nur was stimmt, gehört hinein.</p>
       <div id="pf-ab-info" role="status"></div>
       <div id="pf-wid-liste"></div>
@@ -183,7 +183,7 @@
     <div class="card">
       <h2 data-t="bp.jc.h">Bescheid Grundsicherungsgeld prüfen</h2>
       <p data-t="bp.scan.p">Scanne den Bescheid. SoLo rechnet nach und zeigt Abweichungen.</p>
-      <details class="mehr"><summary data-t="bp.was">Was prüft SoLo genau?</summary><p data-t="bp.jc.was">SoLo rechnet die Beträge deines Bescheids für einen Monat nach, mit denselben Regeln wie der Leistungs-Check: Regelbedarfe, Mehrbedarfe, Miete und Heizung und das angerechnete Einkommen. Wo der Bescheid zu deinen Lasten abweicht, zeigt SoLo den Unterschied und den Grund.</p></details>
+      <details class="mehr"><summary data-t="bp.was">Was prüft SoLo genau?</summary><p data-t="bp.jc.was">SoLo rechnet die Beträge deines Bescheids für einen Monat nach, mit denselben Regeln wie der Leistungs-Check: Regelbedarfe, Mehrbedarfe, Miete und Heizung und das angerechnete Einkommen. Wo dein Bescheid von dieser allgemeinen Rechnung abweicht, zeigt SoLo die Stelle. Was das bedeutet, klärt eine Beratungsstelle.</p></details>
       <details class="mehr begriffe"><summary data-t="bp.begriffe">Wörter im Bescheid erklärt</summary>
         <dl>
           <dt>Bedarfsgemeinschaft</dt><dd data-t="bp.w.bg">Alle, für die das Jobcenter zusammen rechnet: du, dein Ehe- oder Lebenspartner und eure unverheirateten Kinder unter 25 im Haushalt (§ 7 Abs. 3 SGB II).</dd>
@@ -225,6 +225,12 @@
     </form>
     <div class="card" id="bs-erg" aria-live="polite"></div>
     <p class="small muted rb-satz rb-erg" data-t="rb.satz">Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht.</p>
+    <div class="pp-ber" id="bs-ber" hidden><!-- Privatansicht: Liste für die Beratung (erweiterungen/profi.js) -->
+      <label for="bs-ber-text" class="vh" data-t="pb.ber.label">Liste für die Beratung</label>
+      <textarea id="bs-ber-text" rows="14" readonly hidden></textarea>
+      <div class="btns"><button type="button" class="btn" id="bs-ber-copy" hidden>Text kopieren</button></div>
+      <p class="small" id="bs-ber-msg" role="status"></p>
+    </div>
     <div class="card">
       <h2>Widerspruch vorbereiten</h2>
       <div class="grid2">
@@ -310,6 +316,12 @@
     </form>
     <div class="card" id="ga-erg" aria-live="polite"></div>
     <p class="small muted rb-satz rb-erg" data-t="rb.satz">Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht.</p>
+    <div class="pp-ber" id="ga-ber" hidden><!-- Privatansicht: Liste für die Beratung (erweiterungen/profi.js) -->
+      <label for="ga-ber-text" class="vh" data-t="pb.ber.label">Liste für die Beratung</label>
+      <textarea id="ga-ber-text" rows="14" readonly hidden></textarea>
+      <div class="btns"><button type="button" class="btn" id="ga-ber-copy" hidden>Text kopieren</button></div>
+      <p class="small" id="ga-ber-msg" role="status"></p>
+    </div>
     <div class="card">
       <h2>Widerspruch vorbereiten</h2>
       <div class="grid2">
@@ -363,6 +375,12 @@
     </form>
     <div class="card" id="wg-erg" aria-live="polite"></div>
     <p class="small muted rb-satz rb-erg" data-t="rb.satz">Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht.</p>
+    <div class="pp-ber" id="wg-ber" hidden><!-- Privatansicht: Liste für die Beratung (erweiterungen/profi.js) -->
+      <label for="wg-ber-text" class="vh" data-t="pb.ber.label">Liste für die Beratung</label>
+      <textarea id="wg-ber-text" rows="14" readonly hidden></textarea>
+      <div class="btns"><button type="button" class="btn" id="wg-ber-copy" hidden>Text kopieren</button></div>
+      <p class="small" id="wg-ber-msg" role="status"></p>
+    </div>
     <div class="card">
       <h2>Widerspruch vorbereiten</h2>
       <div class="grid2">
@@ -417,6 +435,12 @@
     </form>
     <div class="card" id="kz-erg" aria-live="polite"></div>
     <p class="small muted rb-satz rb-erg" data-t="rb.satz">Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht.</p>
+    <div class="pp-ber" id="kz-ber" hidden><!-- Privatansicht: Liste für die Beratung (erweiterungen/profi.js) -->
+      <label for="kz-ber-text" class="vh" data-t="pb.ber.label">Liste für die Beratung</label>
+      <textarea id="kz-ber-text" rows="14" readonly hidden></textarea>
+      <div class="btns"><button type="button" class="btn" id="kz-ber-copy" hidden>Text kopieren</button></div>
+      <p class="small" id="kz-ber-msg" role="status"></p>
+    </div>
     <div class="card">
       <h2>Widerspruch vorbereiten</h2>
       <div class="grid2">
@@ -589,6 +613,7 @@
 /*FRISTEN*/
 /*WIDERSPRUCH*/
 /*LIZENZ*/
+/*PROFI*/
 /*NEBENKOSTEN*/
 const LIZENZ_SCHLUESSEL = /*SCHLUESSEL*/null;
 const DEMO_LIZENZ = /*DEMOLIZENZ*/null;

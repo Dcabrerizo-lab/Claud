@@ -6,7 +6,9 @@
 //  - keine sichtbaren Wege in die Bereiche auf Start, Ergebnis, Brief, Pflege, Ordner, Hilfe, Einstellungen
 //  - Adressen (#sparen, #schulden …) und alte gespeicherte Ansichten fallen auf die Startseite zurück
 //  - gespeicherte Daten der Bereiche bleiben erhalten (spätere Freischaltung); „Alle Angaben löschen“ nennt die Bereiche nicht
-//  - 13 Sprachen ohne leere Texte
+//  - alle 13 Sprachen ohne leere Texte; Somali, Paschtu, Dari komplett in der Start-Version (Entscheidung David 02.12.2026) mit Hinweis
+//    „noch nicht von Muttersprachlern geprüft“; Mechanismus UMFAENGE.sprachenAus (ausblenden, gespeicherte Wahl → Deutsch mit Hinweis) bleibt geprüft
+//  - „Formular erklären lassen“ ausgeblendet: Antragsformular → kurze Karte (Antrag vorbereiten, amtliches Formular finden), #scan → Brief-Startseite
 //  - volle Fassung unverändert (Kacheln, Suche, Ordner-Zeilen)
 //  - „Mein Ordner“ zeigt nur Fristen und „Meine Anträge“ (UMFAENGE.start.ordner): Frist merken aus dem Brief landet in Fristen, „Antrag vorbereiten“
 //    in „Meine Anträge“; keine Zeilen/Suchziele zu Ergebnis, Pflege, Vorgänge; Vorgänge-Liste im Beratungsmodus und bei mehreren Vorgängen (Gegenprobe)
@@ -35,6 +37,27 @@ check('Bau: Start-Datei mit ORDNER_TEILE, volle Fassung ohne Auswahl', /var ORDN
 { let fehler = ''; try { require(path.join(ROOT, 'scripts', 'build.js')).umfang('start'); UMFAENGE.start.ordner.push('quatsch'); require(path.join(ROOT, 'scripts', 'build.js')).umfang('start'); } catch (e) { fehler = String(e.message); } UMFAENGE.start.ordner = UMFAENGE.start.ordner.filter((x) => x !== 'quatsch'); check('Bau: unbekannter Ordner-Teil bricht den Bau ab', /unbekannter Ordner-Teil quatsch/.test(fehler), fehler); }
 check('Bau: Code der Bereiche bleibt in der Start-Datei (Freischaltung per Update)', /var Haushalt = /.test(start.html) && /var Ausziehen = /.test(start.html) && /var Schulden = /.test(start.html));
 check('Bau: Pflege-App unverändert (UMFANG gilt dort nicht)', render({ variante: 'pflege', umfang: 'start' }).variante.umfang.id === 'voll');
+// Sprachen (Entscheidung David 02.12.2026, Ausnahme): Somali, Paschtu, Dari komplett in der Start-Version, obwohl noch nicht muttersprachlich geprüft
+// (hebt die Ausblendung aus PR #225 auf). Der Mechanismus sprachenAus bleibt für später und wird mit einer vorübergehend ausgeblendeten Sprache geprüft.
+const SPR_NEU = ['so', 'ps', 'fa-AF'];
+check('Bau: keine Sprache ausgeblendet (Start und voll)', Array.isArray(UMFAENGE.start.sprachenAus) && UMFAENGE.start.sprachenAus.length === 0 && !UMFAENGE.voll.sprachenAus);
+check('Bau: Start-Datei und volle Fassung mit leerem SPRACHEN_AUS', /var SPRACHEN_AUS = \[\];/.test(start.html) && /var SPRACHEN_AUS = +\[\];/.test(voll.html));
+check('Bau: Start-Datei, volle Fassung und SoLo Pflege & Rente mit allen 12 Sprachdaten', LANGS.filter((l) => l !== 'de').every((l) => start.html.includes('id="solo-sprache-' + l + '"') && voll.html.includes('id="solo-sprache-' + l + '"')) && (() => { const p = render({ variante: 'pflege', umfang: 'start' }); return LANGS.filter((l) => l !== 'de').every((l) => p.html.includes('id="solo-sprache-' + l + '"')); })());
+for (const l of SPR_NEU) { const fehlt = Object.keys(I18N.de).filter((k) => typeof I18N[l][k] !== 'string' || (!I18N[l][k].trim() && I18N.de[k].trim())); check('Texte ' + l + ' (Start): kein Schlüssel fehlt oder ist leer, auch Pflege (pfl.*)', fehlt.length === 0 && Object.keys(I18N.de).filter((k) => k.startsWith('pfl.')).length > 400, fehlt.slice(0, 8)); }
+{ // Dari: ein Wort für „Bescheid“ (Amt): تصمیم رسمی; kein فیصله/حکم für Bescheide des Amts, kein Iran-Persisch دادگاه/فیش حقوقی (Entwurf 02.12.2026)
+  const amt = Object.keys(I18N.de).filter((k) => /[Bb]escheid/.test(I18N.de[k]) && !/Mahnbescheid|Vollstreckungsbescheid|Mahn- und/.test(I18N.de[k]));
+  const fs1 = amt.filter((k) => /فیصله(?! محکمه)/.test(I18N['fa-AF'][k])) // „فیصله محکمه“ = Beschluss des Gerichts, erlaubt;
+  const iran = Object.keys(I18N['fa-AF']).filter((k) => /دادگاه|فیش حقوق/.test(I18N['fa-AF'][k]));
+  check('[dari-begriffe] fa-AF: Bescheid des Amts nicht als فیصله, kein دادگاه/فیش حقوقی', fs1.length === 0 && iran.length === 0 && amt.filter((k) => /تصمیم رسمی/.test(I18N['fa-AF'][k])).length > 30, fs1.concat(iran).slice(0, 8));
+}
+{ const nat = render({ umfang: 'start', native: true }); const f = Object.keys(nat.sprachDateien); check('Bau App (Start): alle 12 Sprachdateien, auch so/ps/fa-AF', f.length === 12 && SPR_NEU.every((l) => f.includes(l + '.js')), f); }
+{ let fehler = ''; UMFAENGE.start.sprachenAus.push('xx'); try { require(path.join(ROOT, 'scripts', 'build.js')).umfang('start'); } catch (e) { fehler = String(e.message); } UMFAENGE.start.sprachenAus = UMFAENGE.start.sprachenAus.filter((x) => x !== 'xx'); check('Bau: unbekannte Sprache in sprachenAus bricht den Bau ab', /unbekannte oder unzulässige Sprache xx/.test(fehler), fehler); }
+// Mechanismus (für später): Somali vorübergehend ausgeblendet → keine Sprachdaten, Sprachwahl ohne Somali; danach wieder leer
+UMFAENGE.start.sprachenAus.push('so');
+const startOhneSo = render({ umfang: 'start' });
+UMFAENGE.start.sprachenAus = [];
+check('Mechanismus sprachenAus: Start-Datei mit SPRACHEN_AUS ["so"], ohne Somali-Daten, mit den übrigen 11', /var SPRACHEN_AUS = \["so"\];/.test(startOhneSo.html) && !startOhneSo.html.includes('id="solo-sprache-so"') && LANGS.filter((l) => l !== 'de' && l !== 'so').every((l) => startOhneSo.html.includes('id="solo-sprache-' + l + '"')));
+check('Mechanismus sprachenAus: Liste danach wieder leer', UMFAENGE.start.sprachenAus.length === 0);
 const distStart = path.join(ROOT, 'dist', 'solo-start.html');
 if (fs.existsSync(distStart)) check('dist/solo-start.html ist die Start-Fassung', /var UMFANG = "start";/.test(fs.readFileSync(distStart, 'utf8')));
 // Texte der Start-Fassung: alle 13 Sprachen gefüllt, ohne Schulden/Pfändung
@@ -172,6 +195,36 @@ const DATEN = {
     await warte(25);
     check('Beim Öffnen mit #' + h + ': Startseite', b.ansicht() === 'start' && b.$('v-' + h).hidden && b.errors.length === 0, [b.ansicht(), b.errors]);
     b.zu();
+  }
+
+  // Formular-Hilfe (Entscheidung David 02.12.2026): „Formular erklären lassen“ ist in der Start-Version ausgeblendet. Ein Antragsformular
+  // (erkannt oder gewählt) führt zu einer kurzen Karte „Antrag vorbereiten“ / „Amtliches Formular und zuständige Stelle finden“; #scan → Brief-Startseite.
+  {
+    const f = app(start.html, {});
+    await warte(30); f.w.__solo.lang('de'); await warte(5);
+    check('Formular aus: Abschnitt „Formular erklären“ versteckt', !!f.$('scan') && !sichtbar(f.$('scan')) && f.$('scan').classList.contains('umfang-aus'));
+    f.$('goBriefe').click(); await warte(5); f.$('brief-ab').click(); await warte(3); f.$('brief-af').click(); await warte(5);
+    check('Formular aus: „Antragsformular“ führt zur kurzen Karte', sichtbar(f.$('afStart')) && !sichtbar(f.$('scan')) && f.$('afStart').textContent.includes(I18N.de['af.start.h']) && sichtbar(f.$('afAntrag')) && sichtbar(f.$('afFinden')));
+    check('Formular aus: keine Feld-Erklärungen, kein „Formular scannen“', !f.d.querySelector('#sc-out .sc-row') && !sichtbar(f.$('sc-take')) && !sichtbar(f.$('sc-file')));
+    check('Formular aus: Unterkarte heißt „Antragsformular“', f.$('brief-af').textContent.includes(I18N.de['briefe.formular']) && I18N.de['briefe.formular'] === 'Antragsformular');
+    f.$('afFinden').click(); await warte(10);
+    check('Formular aus: „Amtliches Formular und zuständige Stelle finden“ öffnet den Check', f.ansicht() === 'leistungen', f.ansicht());
+    f.d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5); f.$('goBriefe').click(); await warte(5);
+    if (sichtbar(f.$('briefZurueck'))) { f.$('briefZurueck').click(); await warte(3); }
+    if (sichtbar(f.$('briefZurueck'))) { f.$('briefZurueck').click(); await warte(3); }
+    f.$('elPaste').click(); f.$('elText').value = 'Antrag auf Wohngeld\nBitte ankreuzen\nFamilienname, Vorname\nGeburtsdatum\nIBAN\nOrt, Datum\nUnterschrift des Antragstellers'; f.$('elLesen').click(); await warte(5);
+    check('Formular aus: erkanntes Formular erst im Bestätigungsschritt', !!f.$('elVsWas') && f.$('elVsWas').textContent === I18N.de['el.art.af'], f.$('elErg').textContent.slice(0, 200));
+    f.$('elJa').click(); await warte(5);
+    check('Formular aus: nach „Ja“ die kurze Karte statt Formular-Erklärung', sichtbar(f.$('afStart')) && !sichtbar(f.$('scan')));
+    check('Formular aus: keine Skriptfehler', f.errors.length === 0, f.errors);
+    f.zu();
+    const g2 = app(start.html, {}, '#scan'); await warte(25);
+    check('Beim Öffnen mit #scan: Brief-Startseite', g2.ansicht() === 'briefe' && sichtbar(g2.$('elScan')) && g2.errors.length === 0, [g2.ansicht(), g2.errors]);
+    g2.zu();
+    const v2 = app(voll.html, {}); await warte(25);
+    check('Voll: „Formular erklären lassen“ unverändert (Abschnitt da, keine Karte afStart)', !!v2.$('scan') && !v2.$('afStart') && !v2.$('scan').classList.contains('umfang-aus'));
+    v2.zu();
+    LANGS.forEach((l) => ['af.start.h', 'af.start.t', 'af.start.antrag', 'af.start.finden', 'briefe.formular.t'].forEach((k) => check('Texte ' + l + ': ' + k + ' gefüllt', typeof I18N[l][k] === 'string' && I18N[l][k].trim().length > 3)));
   }
 
   // Neue Instanz für die Seiten
@@ -338,7 +391,61 @@ const DATEN = {
     g.zu();
   }
 
-  // 13 Sprachen: keine leeren Texte auf Start, Ordner, Einstellungen, Hilfe
+  // Sprachwahl: alle 13 Sprachen in der Start-Version (Startseite und Einstellungen); so/ps/fa-AF mit Hinweis „noch nicht von Muttersprachlern geprüft“
+  {
+    const sp = app(start.html, {});
+    await warte(30);
+    const opt = (id) => [...sp.d.querySelectorAll('#' + id + ' option')].map((o) => o.value);
+    check('Sprachwahl Einstellungen (Start): alle 13 Sprachen, auch so/ps/fa-AF', opt('lang').length === 13 && SPR_NEU.every((l) => opt('lang').includes(l)), opt('lang'));
+    check('Sprachwahl Startseite (Start): mit so/ps/fa-AF und Einfacher Sprache', SPR_NEU.every((l) => opt('langTop').includes(l)) && opt('langTop').includes('de-einfach') && opt('langTop').includes('fa'), opt('langTop'));
+    check('Hinweis ungeprüft: auf Deutsch versteckt', sp.$('langUngeprueft').hidden && sp.$('ungeprueftNotice').hidden);
+    for (const l of SPR_NEU) {
+      sp.w.__solo.lang(l); await warte(15);
+      const h = sp.$('langUngeprueft'), h2 = sp.$('ungeprueftNotice');
+      check('Sprachwahl (Start): ' + l + ' lässt sich einstellen', sp.d.documentElement.getAttribute('lang') === l, sp.d.documentElement.getAttribute('lang'));
+      check('Hinweis ungeprüft (' + l + '): unter der Sprachwahl in den Einstellungen und über den Ergebnissen, in der Sprache', !h.hidden && !h2.hidden && h.textContent === I18N[l]['lang.ungeprueft'] && h2.textContent === I18N[l]['lang.ungeprueft'] && h.textContent.length > 30 && h.textContent !== I18N.de['lang.ungeprueft'], h.textContent);
+      check('Pflege (' + l + '): übersetzt, kein Hinweis „nur auf Deutsch“', I18N[l]['pfl.pu.h'] && I18N[l]['pfl.pu.h'] !== I18N.de['pfl.pu.h'] && I18N[l]['pfl.text.1.1.0'] !== I18N.de['pfl.text.1.1.0']);
+    }
+    for (const l of ['en', 'fa', 'de']) { sp.w.__solo.lang(l); await warte(15); check('Hinweis ungeprüft (' + l + '): versteckt', sp.$('langUngeprueft').hidden && sp.$('ungeprueftNotice').hidden); }
+    check('Sprachwahl (Start): keine Hinweis-Meldung „Sprache nicht in dieser Version“', !sp.$('sprachFehler'));
+    check('Sprachwahl (Start): keine Skriptfehler', sp.errors.length === 0, sp.errors);
+    sp.zu();
+    const vo = app(voll.html, {});
+    await warte(30);
+    const ov = [...vo.d.querySelectorAll('#lang option')].map((o) => o.value);
+    check('Sprachwahl (voll): alle 13 Sprachen', ov.length === 13 && SPR_NEU.every((l) => ov.includes(l)), ov);
+    vo.zu();
+  }
+  // gespeicherte Sprache so/ps/fa-AF (z. B. aus PR #225): bleibt erhalten, kein Rückfall-Hinweis
+  for (const l of SPR_NEU) {
+    const st = { 'lotse-lang': l };
+    const g = app(start.html, st);
+    await warte(40);
+    check('Gespeicherte Sprache ' + l + ' (Start): bleibt, kein Rückfall-Hinweis', st['lotse-lang'] === l && !(g.$('sprachFehler') && g.$('sprachFehler').getAttribute('data-sprache-aus')), st['lotse-lang']);
+    check('Gespeicherte Sprache ' + l + ' (Start): keine Skriptfehler', g.errors.length === 0, g.errors);
+    g.zu();
+  }
+  // Mechanismus (für später): mit ausgeblendetem Somali fällt eine gespeicherte Wahl einmal mit Hinweis auf Deutsch zurück
+  {
+    const st = { 'lotse-lang': 'so' };
+    const g = app(startOhneSo.html, st);
+    await warte(30);
+    const h = g.$('sprachFehler');
+    check('Mechanismus: gespeichertes Somali bei ausgeblendetem Somali → Deutsch mit Hinweis, danach Deutsch gespeichert', g.d.documentElement.getAttribute('lang') === 'de' && !!h && sichtbar(h) && h.getAttribute('data-sprache-aus') === 'so' && /gibt es in dieser Version noch nicht/.test(h.textContent) && st['lotse-lang'] === 'de', h && h.textContent);
+    check('Mechanismus: Sprachwahl ohne Somali', ![...g.d.querySelectorAll('#lang option')].some((o) => o.value === 'so'));
+    g.w.__solo.lang('en'); await warte(15);
+    check('Mechanismus: Hinweis verschwindet beim Sprachwechsel', !g.$('sprachFehler'));
+    check('Mechanismus: keine Skriptfehler', g.errors.length === 0, g.errors);
+    g.zu();
+  }
+  { // SoLo Pflege & Rente unverändert: Pflege in Somali/Paschtu weiter Deutsch, kein Hinweis „ungeprüft“
+    const p = render({ variante: 'pflege' });
+    const IP = new Function(p.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N;')();
+    check('SoLo Pflege & Rente: Pflege-Texte in so/ps fehlen weiter (Deutsch mit Hinweis), Dari vorhanden', ['so', 'ps'].every((l) => !('pfl.text.1.1.0' in IP[l]) && !('pfl.pu.h' in IP[l])) && 'pfl.text.1.1.0' in IP['fa-AF']);
+    check('SoLo Pflege & Rente: Hinweis „ungeprüft“ abgeschaltet', /var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' \? \[\]/.test(p.html) && /var VARIANTE = "pflege";/.test(p.html));
+  }
+
+  // alle 13 Sprachen: keine leeren Texte auf Start, Ordner, Einstellungen, Hilfe
   const e = app(start.html, {});
   await warte(30);
   for (const l of LANGS) {
@@ -347,7 +454,7 @@ const DATEN = {
     check('Sprache ' + l + ': keine leeren Texte (Start, Leiste, Hilfe, Ordner, Einstellungen)', leer.length === 0, leer);
     const kt = ['goLeistungen', 'goPflege', 'goBriefe'].map((id) => e.$(id).textContent.trim());
     check('Sprache ' + l + ': Kacheln beschriftet', kt.every((x) => x.length > 3), kt);
-    const NAME = { de: 'Fristen & Anträge', en: 'Deadlines & applications', tr: 'Süreler ve başvurular', ar: 'المهل والطلبات', ru: 'Сроки и заявления', uk: 'Строки та заяви', pl: 'Terminy i wnioski', ro: 'Termene și cereri', fr: 'Délais et demandes', fa: 'مهلت‌ها و درخواست‌ها', 'fa-AF': 'مهلت‌ها و درخواست‌ها', ps: 'مودې او غوښتنلیکونه', so: 'Waqtiyada iyo codsiyada' }[l];
+    const NAME = { de: 'Fristen & Anträge', en: 'Deadlines & applications', tr: 'Süreler ve başvurular', ar: 'المهل والطلبات', ru: 'Сроки и заявления', uk: 'Строки та заяви', pl: 'Terminy i wnioski', ro: 'Termene și cereri', fr: 'Délais et demandes', fa: 'مهلت‌ها و درخواست‌ها', 'fa-AF': 'مهلت‌ها و درخواست‌ها', ps: 'مودې او غوښتنلیکونه', so: 'Muddooyinka iyo codsiyada' }[l];
     const ALT = new RegExp(I18N_VOLL[l]['nav.ordner'].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     e.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
     check('Sprache ' + l + ': Reiter und Überschrift „' + NAME + '“', e.d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === NAME && e.$('h-ordner').textContent.trim() === NAME, e.d.querySelector('#appnav button[data-ansicht="ordner"]').textContent);

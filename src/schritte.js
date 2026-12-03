@@ -52,7 +52,7 @@ var Schritte = (function () {
     return [
       { id: A, b: 'geld', art: 'wahl', wer: wer, q: 'sf.q.ekArt', h: 'sf.h.ekArt', wenn: da, opts: ekArten, klein: true },
       { id: 'ek' + i + 'Brutto', b: 'geld', art: 'zahl', euro: true, skip: 'sf.weissNicht', wer: wer, wenn: function (s) { return da(s) && mitBrutto(s[A]); },
-        q: function (s) { return 'sf.q.brutto.' + s[A]; }, h: 'sf.h.brutto' },
+        q: function (s) { return 'sf.q.brutto.' + s[A]; }, h: 'sf.h.brutto', tipp: function (s) { return 'sf.tipp.brutto.' + s[A]; } }, // wo der Betrag steht, sichtbar (Prüfung 2.12.2026)
       { id: 'ek' + i + 'Netto', b: 'geld', art: 'zahl', euro: true, skip: 'sf.weissNicht', wer: wer, wenn: function (s) { return da(s) && !!s[A] && s[A] !== 'ohne'; },
         q: function (s) { var a = s[A]; return mitBrutto(a) ? (a === 'selbst' ? 'sf.q.netto.selbst' : 'sf.q.netto') : a === 'wfbm' ? 'sf.q.betrag.wfbm' : a === 'unt' ? 'sf.q.betrag.unt' : 'sf.q.betrag'; },
         h: function (s) { return mitBrutto(s[A]) && s[A] !== 'selbst' ? 'sf.h.netto' : ''; } },
@@ -67,13 +67,14 @@ var Schritte = (function () {
   var nr = function (n) { return function () { return t('pflege.n', { n: n }); }; };
 
   // ---------- Die Fragen in fester Reihenfolge (Bereiche: haus, gesund, arbeit, ausb, wohnen, geld, bezug) ----------
+  // Unterhalt fehlt laut direkter Antwort (Alleinerziehend, „Nichts“ oder weniger als der Unterhaltsvorschuss); Grenze nur in src/rules.js
+  function uvgDirekt(s) { try { return typeof Rules !== 'undefined' && !!Rules.derive(s).unterhaltDirekt; } catch (e) { return false; } }
   var FRAGEN = [
     { id: 'adults', b: 'haus', art: 'wahl', q: 'sf.q.adults', h: 'sf.h.adults', opts: [[1, 'sf.a.allein'], [2, 'sf.a.paar']] },
     { id: 'kids', b: 'haus', art: 'zaehler', q: 'sf.q.kids', max: function (s) { return Math.min(8, 12 - s.adults - s.young); } },
     { id: 'kidsU6', b: 'haus', art: 'zaehler', q: 'sf.q.kidsU6', wenn: function (s) { return s.kids > 0; }, max: function (s) { return s.kids; } },
     { id: 'kids14', b: 'haus', art: 'zaehler', q: 'sf.q.kids14', h: 'sf.h.kids14', wenn: function (s) { return s.kids - (s.kidsU6 || 0) > 0; }, max: function (s) { return s.kids - (s.kidsU6 || 0); } },
     { id: 'kinderMehr', b: 'haus', art: 'mehr', q: 'sf.q.kinderMehr', wenn: function (s) { return s.kids > 0; }, felder: [['kinder12', 'cb.kinder12'], ['kindKrank', 'cb.kindKrank'], ['unterhaltFehlt', 'cb.unterhalt']] },
-    { id: 'uvgWechsel', b: 'haus', art: 'wahl', q: 'sf.q.uvgWechsel', h: 'sf.h.uvgWechsel', opts: JN, wenn: function (s) { return !!s.unterhaltFehlt && s.kids > 0; } },
     { id: 'uvgPartner', b: 'haus', art: 'wahl', q: 'sf.q.uvgPartner', h: 'sf.h.uvgPartner', wenn: function (s) { return !!s.unterhaltFehlt && s.kids > 0 && s.adults === 2; }, opts: [['neu', 'uvgPartner.neu'], ['ehe', 'uvgPartner.ehe'], ['eltern', 'uvgPartner.eltern']] },
     { id: 'young', b: 'haus', art: 'zaehler', q: 'sf.q.young', max: function (s) { return Math.min(8, 12 - s.adults - s.kids); } },
     { id: 'gebJahr', b: 'haus', art: 'zahl', ziffern: 4, skip: 'sf.weissNicht', q: 'sf.q.geb', h: 'sf.h.geb' },
@@ -137,7 +138,10 @@ var Schritte = (function () {
     { id: 'zusatzRente', b: 'geld', art: 'zahl', euro: true, skip: 'sf.keine', q: 'sf.q.zusatzRente', h: 'sf.h.zusatzRente', wenn: hatRente },
     { id: 'grundrente33', b: 'geld', art: 'wahl', q: 'sf.q.grundrente33', h: 'sf.h.grundrente33', opts: JN, wenn: hatRente },
     { id: 'wfbmEssen', b: 'geld', art: 'wahl', q: 'sf.q.wfbmEssen', opts: JN, wenn: hatWfbm },
-    { id: 'unterhalt', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.unterhalt', h: 'sf.h.unterhalt', wenn: function (s) { return s.kids > 0; } },
+    // „Nichts“ speichert 0 (nicht leer): Bei Alleinerziehenden wirkt 0 oder ein Betrag unter dem Unterhaltsvorschuss wie der Haken „Unterhalt
+    // fehlt“ (src/rules.js, unterhaltDirekt; Verkaufsreife-Prüfung 02.12.2026, R2). Danach die Frage zum Wechselmodell (vorher im Haushalt).
+    { id: 'unterhalt', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', skipWert: 0, q: 'sf.q.unterhalt', h: 'sf.h.unterhalt', wenn: function (s) { return s.kids > 0; } },
+    { id: 'uvgWechsel', b: 'geld', art: 'wahl', q: 'sf.q.uvgWechsel', h: 'sf.h.uvgWechsel', opts: JN, wenn: function (s) { return s.kids > 0 && (!!s.unterhaltFehlt || uvgDirekt(s)); } },
     { id: 'waisen', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.waisen', h: 'sf.h.waisen', wenn: function (s) { return s.kids + s.young > 0; } },
     { id: 'kindEink', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.kindEink', h: 'sf.h.kindEink', wenn: function (s) { return s.kids + s.young > 0; } },
     { id: 'uzBetrag', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.uzBetrag', h: 'sf.h.uzBetrag' },
@@ -174,6 +178,10 @@ var Schritte = (function () {
       ['mehrPers', 'sf.k.mehrPers'], ['pflege', 'sf.k.pflege'], ['beh', 'sf.k.beh'], ['em', 'sf.k.em'], ['ernaehrung', 'sf.k.ernaehrung'], ['arbeit', 'sf.k.arbeit'],
       ['ausb', 'sf.k.ausb'], ['aufenthalt', 'sf.k.aufenthalt'], ['eigentum', 'sf.k.eigentum'], ['warmwasser', 'sf.k.warmwasser'], ['zweitEk', 'sf.k.zweitEk'],
       ['uz', 'sf.k.uz'], ['auto', 'sf.k.auto']],
+    // Zwischenüberschriften nach Themen (Prüfung 2.12.2026): nur Anzeige und Reihenfolge, die Haken und ihre Regeln bleiben gleich.
+    // Ein Punkt ohne Gruppe erscheint am Ende (test/test-schritte.js prüft, dass jeder Punkt genau einer Gruppe angehört).
+    gruppen: [['sf.g.familie', ['baby', 'unterhaltFehlt', 'kindKrank', 'kindGeld', 'mehrPers']], ['sf.g.gesund', ['pflege', 'beh', 'em', 'ernaehrung']],
+      ['sf.g.arbeit', ['arbeit', 'ausb', 'zweitEk']], ['sf.g.wohnen', ['eigentum', 'warmwasser', 'uz', 'auto']], ['sf.g.aufenthalt', ['aufenthalt']]],
     get: function (s, k) { if (k === 'eigentum') return s.wohnart === 'eigentum'; if (MERK[k]) return merk(k, s); return !!s[k]; },
     set: function (s, k, v) {
       if (k === 'eigentum') { s.wohnart = v ? 'eigentum' : ''; return; }
@@ -365,6 +373,17 @@ var Schritte = (function () {
     return { n: n, m: bs.length, anteil: bs.length > 1 ? (n - 1) / bs.length : 0 };
   }
   // Antwort mit Kästchen (Mehrfachauswahl); der Haken erscheint über CSS bei .an
+  // Mehrfachauswahl nach Themen: Überschrift nur, wenn in der Gruppe ein passender Punkt steht (z. B. Kinder-Punkte nur mit Kindern)
+  function gruppiert(f, liste) {
+    if (!f.gruppen) return liste;
+    var aus = [], drin = {};
+    f.gruppen.forEach(function (g) {
+      var teil = liste.filter(function (x) { return g[1].indexOf(x[0]) >= 0; });
+      if (!teil.length) return;
+      aus.push({ kopf: g[0] }); teil.forEach(function (x) { aus.push(x); drin[x[0]] = true; });
+    });
+    return aus.concat(liste.filter(function (x) { return !drin[x[0]]; }));
+  }
   function mehrInhalt(txt) { return '<span class="es-kasten" aria-hidden="true"></span><span>' + esc(txt) + '</span>'; }
   function hilfe(key) {
     if (!key) return '';
@@ -399,7 +418,7 @@ var Schritte = (function () {
     var bereich = (kurz ? tl.txt + ' · ' : tl.n ? t('sf.teil', { n: tl.n, m: tl.m }) + ' · ' : '') + t('sf.b.' + f.b) + (f.wer && f.wer(s) ? ' · ' + f.wer(s) : '');
     var h = kopf(zurErg ? 'ergebnis' : vorige(f.id) || (zurUeb ? 'uebersicht' : ''), bereich, tl.anteil) +
       '<h2 class="es-q" id="sfFrage" tabindex="-1">' + esc(t(wert(f, s, f.q))) + '</h2>' +
-      (f.info && f.info(s) ? '<p class="es-h sf-info"><strong>' + esc(f.info(s)) + '</strong></p>' : '') + hilfe(wert(f, s, f.h));
+      (f.info && f.info(s) ? '<p class="es-h sf-info"><strong>' + esc(f.info(s)) + '</strong></p>' : '') + (f.tipp ? '<p class="es-h sf-tipp">' + esc(t(wert(f, s, f.tipp))) + '</p>' : '') + hilfe(wert(f, s, f.h));
     if (f.art === 'wahl') {
       var o = opts(f, s), v = s[f.id];
       h += '<div class="es-wahl' + (f.klein || o.length > 5 ? ' es-klein' : '') + '" role="group" aria-labelledby="sfFrage"' + (f.deutsch ? ' lang="de"' : '') + '>' + o.map(function (x, i) {
@@ -412,7 +431,8 @@ var Schritte = (function () {
       // „Nichts davon“ als letzte Antwort nach „oder“ (springt weiter), dann „Weiter“
       var nichts = ja[f.id] && !felder(f, s).some(function (x) { return feldWert(f, s, x[0]); });
       h += '<p class="es-h es-mehrere" id="sfMehrere">' + esc(t('sf.mehrere')) + '</p>' +
-        '<div class="es-wahl es-mehr" role="group" aria-labelledby="sfFrage" aria-describedby="sfMehrere">' + felder(f, s).map(function (x) {
+        '<div class="es-wahl es-mehr" role="group" aria-labelledby="sfFrage" aria-describedby="sfMehrere">' + gruppiert(f, felder(f, s)).map(function (x) {
+          if (x.kopf) return '<h3 class="sf-gruppe-h">' + esc(t(x.kopf)) + '</h3>';
           var an = feldWert(f, s, x[0]);
           return knopf('es-btn' + (an ? ' an' : ''), mehrInhalt(t(x[1])), ' role="checkbox" data-k="' + esc(x[0]) + '" aria-checked="' + an + '"');
         }).join('') + '<p class="es-oder" aria-hidden="true"><span>' + esc(t('sf.oder')) + '</span></p>' +
@@ -502,7 +522,7 @@ var Schritte = (function () {
       };
       q('#sfWeiter').addEventListener('click', ok);
       inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') ok(); });
-      if (q('#sfSkip')) q('#sfSkip').addEventListener('click', function () { setze(f, ''); weiter(f.id); });
+      if (q('#sfSkip')) q('#sfSkip').addEventListener('click', function () { setze(f, f.skipWert != null ? f.skipWert : ''); weiter(f.id); });
     }
   }
 

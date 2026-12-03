@@ -124,9 +124,15 @@ const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x
 {
   const ende = (st) => F.eintragSauber({ art: 'wid', stelle: st, basis: { datum: '2026-11-10' } }).bis;
   ck('[fristen] Rechtsweg: Wohngeld, Familienkasse, Jobcenter gleicher Tag (4. Tag, 1 Monat: § 37 SGB X, § 122 AO; § 84 SGG, § 70 VwGO, § 355 AO)', ['wg', 'fk', 'jc', 'pk', 'sa'].every((x) => ende(x) === '2026-12-14'));
+  // Widerspruchsbescheid: Art „klage“ (§ 87 SGG, § 74 VwGO) rechnet wie der Widerspruch, heißt aber Klage (unabhängige Prüfung 02.12.2026)
+  const kl = F.eintragSauber({ art: 'klage', stelle: 'jc', basis: { datum: '2026-11-10' }, quelle: 'bescheid' });
+  ck('[fristen] Klage gegen Widerspruchsbescheid: gleicher Tag wie Widerspruch, eigene Art', kl && kl.art === 'klage' && kl.bis === '2026-12-14' && kl.wort === 'gerechnet', kl);
+  ck('[fristen] Klage und Widerspruch sind verschiedene Einträge', F.schluessel(kl) !== F.schluessel(F.eintragSauber({ art: 'wid', stelle: 'jc', basis: { datum: '2026-11-10' } })));
   const DIR = path.join(__dirname, '..', 'src', 'lang');
   const dateien = fs.readdirSync(path.join(DIR, 'fristen')).map((f) => path.join(DIR, 'fristen', f)).concat(path.join(DIR, 'einfach', 'fristen.json'));
   const schlecht = dateien.filter((f) => { const L = JSON.parse(fs.readFileSync(f, 'utf8')); return !(/Widerspruch/.test(L['fri.art.wid.offen']) && /Einspruch/.test(L['fri.art.wid.offen']) && /Klage/.test(L['fri.art.wid.offen']) && /Widerspruch/.test(L['fri.art.wid.wg']) && /Klage/.test(L['fri.art.wid.wg']) && /Einspruch/.test(L['fri.wid.offen']) && /Kindergeld/.test(L['fri.wid.offen']) && /Rechtsbehelfsbelehrung/.test(L['fri.wid.offen']) && /Wohngeld/.test(L['fri.wid.wg']) && /Klage/.test(L['fri.wid.wg']) && /Rechtsbehelfsbelehrung/.test(L['fri.wid.wg'])); });
+  const ohneKlage = dateien.filter((f) => { const L = JSON.parse(fs.readFileSync(f, 'utf8')); return !(/Klage/.test(L['fri.art.klage'] || '') && /Widerspruchsbescheid/.test(L['fri.art.klage'] || '') && /Klage/.test(L['fri.art.klage.t'] || '') && /Bayern|Bavaria|Bavyera|بافاريا|Bavière|Bawarii|Bavaria|Бавари|Баварі|بایرن/.test(L['fri.wid.wg'])); });
+  ck('[fristen] Klage gegen Widerspruchsbescheid und Bayern-Satz beim Wohngeld in allen 13 Sprachen und Einfacher Sprache', !ohneKlage.length, ohneKlage);
   ck('[fristen] Rechtsweg: Amtsbegriffe (Widerspruch, Einspruch, Klage, Rechtsbehelfsbelehrung) in allen 13 Sprachen und Einfacher Sprache deutsch', dateien.length === 14 && !schlecht.length, schlecht);
 }
 
@@ -166,7 +172,7 @@ const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x
   const alle = ['datenschutz.html', 'site/datenschutz.html', 'docs/datenschutz.html', 'datenschutz-ios.html', 'site/datenschutz-ios.html', 'docs/datenschutz-ios.html'];
   // Seit Dezember 2026 ist alles verschlüsselt (Geräteschlüssel, src/geraet.js), auch ohne PIN-Sperre
   ck('[fristen] Befund 4: Datenschutz: Fristen je Vorgang, wie alle Angaben verschlüsselt, auch das Datum des letzten Hinweis-Tags, Löschtext nennt Fristen',
-    alle.every((f) => { const t = R(f); return /Fristen in „Mein Ordner“/.test(t) && /Sie sind wie alle Angaben verschlüsselt/.test(t) && /\(ebenfalls verschlüsselt\) nur das Datum des letzten Hinweis-Tags/.test(t) && /„Ich ziehe aus“, Fristen\)/.test(t); }));
+    alle.every((f) => { const t = R(f); return /Fristen in „(Mein Ordner|Fristen &amp; Anträge)“/.test(t) && /Sie sind wie alle Angaben verschlüsselt/.test(t) && /\(ebenfalls verschlüsselt\) nur das Datum des letzten Hinweis-Tags/.test(t) && /„Ich ziehe aus“, Fristen\)/.test(t); }));
   ck('[fristen] Befund 4: fri.karte im Löschtext (LOESCH_TEILE)', /LOESCH_TEILE = [^\n]*'fri\.karte'/.test(R('src/app.js')));
 }
 

@@ -62,6 +62,22 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   if (r3.status === 0) ok('ausgestellte Lizenz gültig', (await L.pruefe(fs.readFileSync(path.join(tmp, 'SoLo-Lizenz-T-1.json'), 'utf8'), pub, '2029-01-01')).gueltig === true);
   fs.rmSync(tmp, { recursive: true, force: true });
 
+  // Profi-Ansicht in der App (erweiterungen/profi.js): Demo-Lizenz nur in der Vorschau, Code (Base64url) wie Datei, Ablauf → keine Profiansicht
+  global.Lizenz = L;
+  const P = require('../../erweiterungen/profi.js');
+  ok('Profi: gültige Lizenz', (await P.pruefe(JSON.stringify(liz), pub, '2027-06-01', false)).gueltig === true);
+  ok('Profi: Lizenz als Code eingefügt', (await P.pruefe(L.b64u.aus(Buffer.from(JSON.stringify(liz))), pub, '2027-06-01', false)).gueltig === true);
+  ok('Profi: abgelaufene Lizenz ungültig', (await P.pruefe(JSON.stringify(liz), pub, '2028-01-01', false)).grund === 'abgelaufen');
+  ok('Profi: fremder Schlüssel ungültig', (await P.pruefe(JSON.stringify(liz), fremd, '2027-06-01', false)).grund === 'signatur');
+  ok('Profi: Demo-Lizenz in der App abgelehnt', (await P.pruefe(demo, sch.jwk, '2027-03-01', false)).grund === 'demo');
+  ok('Profi: Demo-Lizenz in der Vorschau erlaubt', (await P.pruefe(demo, sch.jwk, '2027-03-01', true)).gueltig === true);
+  ok('Profi: leer → keine', (await P.pruefe('', pub, '2027-06-01', false)).grund === 'keine');
+  const W = require('../../erweiterungen/widerspruch.js');
+  const fw = W.text({ art: 'sgb2', bescheidDatum: '2027-01-10', heute: '2027-01-20', punkte: [], fristwahrend: true });
+  ok('Fristwahrender Widerspruch: ohne Begründung, „Die Begründung reiche ich nach.“', /hiermit lege ich Widerspruch/.test(fw) && /Die Begründung reiche ich nach\./.test(fw) && !/Begründung:|sobald ich/.test(fw), fw);
+  const bl = W.beratungsliste({ art: 'wohngeld', bescheidDatum: '2027-01-10', heute: '2027-01-20', posten: [{ name: 'Wohngeld', bescheid: 100, erwartet: 120, recht: '§ 19 WoGG' }], alle: [], grenzen: 'Nicht geprüft: x', eur: (x) => x + ' €' });
+  ok('Liste für die Beratung: Stelle mit beiden Werten, keine Bewertung', /Wohngeld: im Bescheid 100 €, allgemeine Rechnung 120 €/.test(bl) && !/zu deinen Lasten|Fehler|zu wenig/.test(bl), bl);
+
   console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Profi-Lizenz: alle ${n} Prüfungen bestanden`);
   process.exit(f ? 1 : 0);
 })();

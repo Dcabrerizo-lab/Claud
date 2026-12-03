@@ -65,6 +65,12 @@ const Nebenkosten = (function () {
     const ny = y + 1;
     return `${ny}-${String(m).padStart(2, '0')}-${String(letzterTag(ny, m)).padStart(2, '0')}`;
   }
+  // Einwendungsfrist des Mieters (§ 556 Abs. 3 Satz 5 BGB): vorsichtige Lesart, taggenau 12 Monate nach Zugang (§ 188 Abs. 2 BGB),
+  // nicht erst zum Monatsende. So nennt SoLo nie ein zu spätes Datum (Prüfung 02.12.2026). 29.02. → 28.02.
+  function einJahrNach(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return `${y + 1}-${String(m).padStart(2, '0')}-${String(Math.min(d, letzterTag(y + 1, m))).padStart(2, '0')}`;
+  }
   function monate(von, bis) {
     const [y1, m1, d1] = von.split('-').map(Number), [y2, m2, d2] = bis.split('-').map(Number);
     let n = (y2 - y1) * 12 + (m2 - m1);
@@ -87,14 +93,14 @@ const Nebenkosten = (function () {
     let fristen = null;
     if (a.von && a.bis) {
       const m = monate(a.von, a.bis);
-      if (m > 12) befunde.push({ art: 'zeitraum', schwere: 'fehler', text: `Der Abrechnungszeitraum umfasst ${m} Monate. Erlaubt sind höchstens 12 Monate (§ 556 Abs. 3 Satz 1 BGB).` });
+      if (m > 12) befunde.push({ art: 'zeitraum', schwere: 'fehler', text: `Der Abrechnungszeitraum umfasst ${m} Monate. Erlaubt sind höchstens 12 Monate (§ 556 Abs. 3 Satz 1 BGB).`, neutral: `Der Abrechnungszeitraum umfasst ${m} Monate. Die allgemeine Regel nennt 12 Monate (§ 556 Abs. 3 Satz 1 BGB).` });
       const abrechnungBis = zwoelfMonateNach(a.bis);
       fristen = { abrechnungBis };
       if (a.zugang) {
-        fristen.einwendungBis = zwoelfMonateNach(a.zugang);
+        fristen.einwendungBis = einJahrNach(a.zugang);
         if (a.zugang > abrechnungBis) {
           fristen.zuSpaet = true;
-          befunde.push({ art: 'frist', schwere: 'fehler', text: `Die Abrechnung kam am ${de(a.zugang)}, die Frist endete am ${de(abrechnungBis)}. Eine Nachzahlung kann der Vermieter dann in der Regel nicht mehr verlangen (§ 556 Abs. 3 Satz 3 BGB). Ein Guthaben muss er trotzdem auszahlen.` });
+          befunde.push({ art: 'frist', schwere: 'fehler', text: `Die Abrechnung kam am ${de(a.zugang)}, die Frist endete am ${de(abrechnungBis)}. Eine Nachzahlung kann der Vermieter dann in der Regel nicht mehr verlangen (§ 556 Abs. 3 Satz 3 BGB). Ein Guthaben muss er trotzdem auszahlen.`, neutral: `Die Abrechnung kam am ${de(a.zugang)}. Die allgemeine Frist für die Abrechnung endete am ${de(abrechnungBis)} (§ 556 Abs. 3 Satz 2 BGB).` });
         }
       }
     }
@@ -106,7 +112,7 @@ const Nebenkosten = (function () {
         o.soll = c2(z(p.gesamt) * z(a.wohnflaeche) / z(a.gesamtflaeche));
         if (o.anteil - o.soll > 1) { o.rechenfehler = c2(o.anteil - o.soll); befunde.push({ art: 'rechnung', schwere: 'fehler', text: `${p.bez}: Nach Wohnfläche (${zahl(a.wohnflaeche)} von ${zahl(a.gesamtflaeche)} m²) ergibt sich ein Anteil von ${eur(o.soll)}, berechnet sind ${eur(o.anteil)}.`, betrag: o.rechenfehler }); }
       }
-      if (e.status === 'nicht') befunde.push({ art: 'nicht', schwere: 'fehler', text: `${p.bez} (${eur(o.anteil)}): ${e.grund}`, betrag: o.anteil });
+      if (e.status === 'nicht') befunde.push({ art: 'nicht', schwere: 'fehler', text: `${p.bez} (${eur(o.anteil)}): ${e.grund}`, neutral: `${p.bez} (${eur(o.anteil)}): SoLo findet diese Bezeichnung nicht in der Liste der Betriebskosten (§ 2 BetrKV).`, betrag: o.anteil });
       else if (e.status === 'pruefen' || e.status === 'unbekannt') befunde.push({ art: 'pruefen', schwere: 'pruefen', text: `${p.bez || 'Posten ohne Bezeichnung'} (${eur(o.anteil)}): ${e.grund}`, betrag: o.anteil });
       return o;
     });
@@ -117,16 +123,16 @@ const Nebenkosten = (function () {
       const v = z(h.verbrauchProzent);
       if (v === 0) {
         heizKuerzung = c2(0.15 * z(h.anteil));
-        befunde.push({ art: 'heiz', schwere: 'fehler', text: `Die Heizkosten sind nicht nach Verbrauch abgerechnet. Dann darf der Heizkostenanteil um 15 % gekürzt werden (§ 12 Abs. 1 HeizkostenV), hier ${eur(heizKuerzung)}.`, betrag: heizKuerzung });
-      } else if (v < 50 || v > 70) befunde.push({ art: 'heiz', schwere: 'fehler', text: `Nach Verbrauch abgerechnet sind ${zahl(v)} %. Vorgeschrieben sind 50 bis 70 % (§ 7 Abs. 1 HeizkostenV). Die Heizkosten müssen neu berechnet werden.` });
+        befunde.push({ art: 'heiz', schwere: 'fehler', text: `Die Heizkosten sind nicht nach Verbrauch abgerechnet. Dann darf der Heizkostenanteil um 15 % gekürzt werden (§ 12 Abs. 1 HeizkostenV), hier ${eur(heizKuerzung)}.`, neutral: 'Die Heizkosten sind laut Eingabe nicht nach Verbrauch abgerechnet. Die allgemeine Regel nennt 50 bis 70 % nach Verbrauch (§ 7 Abs. 1 HeizkostenV).', betrag: heizKuerzung });
+      } else if (v < 50 || v > 70) befunde.push({ art: 'heiz', schwere: 'fehler', text: `Nach Verbrauch abgerechnet sind ${zahl(v)} %. Vorgeschrieben sind 50 bis 70 % (§ 7 Abs. 1 HeizkostenV). Die Heizkosten müssen neu berechnet werden.`, neutral: `Nach Verbrauch abgerechnet sind ${zahl(v)} %. Die allgemeine Regel nennt 50 bis 70 % (§ 7 Abs. 1 HeizkostenV).` });
     }
     // 4. CO2-Kosten
     const c = a.co2 || {};
     let co2Fehlt = 0;
     if (z(c.kosten) > 0 && c.kgJeQm != null && c.kgJeQm !== '') {
       const anteil = co2Vermieter(z(c.kgJeQm)), soll = c2(z(c.kosten) * anteil);
-      if (anteil > 0 && !c.vermieterAbgezogen) { co2Fehlt = soll; befunde.push({ art: 'co2', schwere: 'fehler', text: `Bei ${zahl(c.kgJeQm)} kg CO₂ je m² und Jahr trägt der Vermieter ${Math.round(anteil * 100)} % der CO₂-Kosten (CO2KostAufG), hier ${eur(soll)}. Dieser Anteil ist nicht abgezogen.`, betrag: soll }); }
-    } else if (a.co2Fehlt) befunde.push({ art: 'co2', schwere: 'pruefen', text: 'Die Abrechnung nennt die CO₂-Kosten und ihre Aufteilung nicht. Dann darf der Heizkostenanteil um 3 % gekürzt werden (§ 7 Abs. 4 CO2KostAufG).' });
+      if (anteil > 0 && !c.vermieterAbgezogen) { co2Fehlt = soll; befunde.push({ art: 'co2', schwere: 'fehler', text: `Bei ${zahl(c.kgJeQm)} kg CO₂ je m² und Jahr trägt der Vermieter ${Math.round(anteil * 100)} % der CO₂-Kosten (CO2KostAufG), hier ${eur(soll)}. Dieser Anteil ist nicht abgezogen.`, neutral: `Bei ${zahl(c.kgJeQm)} kg CO₂ je m² und Jahr nennt die allgemeine Regel einen Anteil des Vermieters von ${Math.round(anteil * 100)} % der CO₂-Kosten (CO2KostAufG). Laut Eingabe ist in der Abrechnung kein Anteil abgezogen.`, betrag: soll }); }
+    } else if (a.co2Fehlt) befunde.push({ art: 'co2', schwere: 'pruefen', text: 'Die Abrechnung nennt die CO₂-Kosten und ihre Aufteilung nicht. Dann darf der Heizkostenanteil um 3 % gekürzt werden (§ 7 Abs. 4 CO2KostAufG).', neutral: 'Laut Eingabe nennt die Abrechnung die CO₂-Kosten und ihre Aufteilung nicht (§ 7 CO2KostAufG).' });
     // 5. Ergebnis
     const summe = c2(posten.reduce((s, p) => s + p.anteil, 0));
     const strittig = c2(posten.filter((p) => p.status === 'nicht').reduce((s, p) => s + p.anteil, 0) + posten.reduce((s, p) => s + (p.rechenfehler || 0), 0) + heizKuerzung + co2Fehlt);
@@ -155,6 +161,22 @@ const Nebenkosten = (function () {
     return zl.join('\n');
   }
 
+  // Privatansicht ohne Profi-Lizenz (Entscheidung David 02.12.2026, § 2 RDG): abstrakte Vorlage ohne Bewertung einzelner Posten.
+  // Fordert die Belege an (Einsichtsrecht des Mieters, § 259 BGB, § 556 Abs. 3 BGB) und behält Einwendungen vor. Die Einwände selbst
+  // (§ 556 Abs. 3 Satz 5 BGB: bis 12 Monate nach Zugang der Abrechnung) erarbeitet der Mieter mit einer Beratung.
+  function belegeinsicht(w) {
+    const a = w.absender || {}, v = w.vermieter || {};
+    const zl = [];
+    zl.push([a.name, a.strasse, a.ort].filter(Boolean).join('\n') || '[Name, Anschrift]', '', [v.name, v.strasse, v.ort].filter(Boolean).join('\n') || '[Vermieter, Anschrift]', '');
+    zl.push(`${a.ort ? a.ort.replace(/^\d{5}\s*/, '') + ', ' : ''}${de(w.heute)}`, '');
+    zl.push(`Betriebskostenabrechnung für den Zeitraum ${de(w.von)} bis ${de(w.bis)}${w.wohnung ? ', Wohnung ' + w.wohnung : ''}`, '');
+    zl.push('Sehr geehrte Damen und Herren,', '');
+    zl.push('zu der oben genannten Abrechnung bitte ich um Einsicht in die Abrechnungsunterlagen und Belege. Bitte nennen Sie mir dafür einen Termin.', '');
+    zl.push('Einwendungen gegen die Abrechnung behalte ich mir ausdrücklich vor.', '');
+    zl.push('Mit freundlichen Grüßen', '', '', '________________________________', a.name || '[Unterschrift]');
+    return zl.join('\n');
+  }
+
   // Antrag an Jobcenter oder Sozialamt: Nachzahlung als Bedarf für Unterkunft und Heizung übernehmen
   function antragUebernahme(w, res) {
     const a = w.absender || {}, s = w.stelle || {};
@@ -166,7 +188,7 @@ const Nebenkosten = (function () {
     if (w.zeichen) zl.push(`${w.leistung === 'gsa' ? 'Aktenzeichen' : 'Nummer der Bedarfsgemeinschaft'}: ${w.zeichen}`);
     zl.push('', 'Sehr geehrte Damen und Herren,', '');
     zl.push(`mein Vermieter fordert aus der Betriebskostenabrechnung für ${de(w.von)} bis ${de(w.bis)} eine Nachzahlung von ${eur(w.betrag != null ? w.betrag : res.ergebnis)}${w.faellig ? `, fällig am ${de(w.faellig)}` : ''}. Ich beantrage, diese Nachzahlung als Bedarf für Unterkunft und Heizung zu übernehmen (${sgb}). Die Abrechnung liegt bei.`, '');
-    if (res.befunde.some((b) => b.schwere === 'fehler')) zl.push('Gegen einzelne Posten habe ich beim Vermieter Einwendungen erhoben. Eine Kopie liegt bei. Ich informiere Sie über das Ergebnis.', '');
+    if (!w.ohneEinwendungen && res.befunde.some((b) => b.schwere === 'fehler')) zl.push('Gegen einzelne Posten habe ich beim Vermieter Einwendungen erhoben. Eine Kopie liegt bei. Ich informiere Sie über das Ergebnis.', '');
     zl.push('Bitte bestätigen Sie mir den Eingang dieses Antrags.', '', 'Mit freundlichen Grüßen', '', '', '________________________________', a.name || '[Unterschrift]');
     return zl.join('\n');
   }
@@ -175,6 +197,6 @@ const Nebenkosten = (function () {
   function zahl(x) { return String(Math.round(+x * 100) / 100).replace('.', ','); }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
-  return { ARTEN, einordnen, pruefe, einwendungen, antragUebernahme, zwoelfMonateNach, monate, co2Vermieter };
+  return { ARTEN, einordnen, pruefe, einwendungen, belegeinsicht, antragUebernahme, zwoelfMonateNach, einJahrNach, monate, co2Vermieter };
 })();
 if (typeof module !== 'undefined') module.exports = Nebenkosten;

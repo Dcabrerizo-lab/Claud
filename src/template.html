@@ -245,11 +245,16 @@
     padding: 10px 14px; font-size: 0.92em; margin-bottom: 12px;
   }
   .notice.info { background: var(--na-bg); color: var(--na); }
-  .notices { margin-bottom: 8px; }
+  .notices { margin-bottom: 8px; display: flow-root; } /* Abstand oben bleibt im Kasten (kein Durchreichen an #inhalt, sonst rutschen die Werkzeuge mit) */
   /* Übersetzungshinweis nur einmal: auf der Startwahl, „Deine Angaben“ und im Ergebnis, nicht auf jeder Frage (UX-Audit A, Aufgabe 8) */
-  .app.sf-frage #transNotice { display: none; }
+  .app.sf-frage #transNotice, .app.sf-frage #ungeprueftNotice { display: none; }
   /* Hinweis als erstes Element einer Ansicht: Platz für die Lupe oben in der Ecke lassen, nichts darunter verdecken */
   .nav-kopf[hidden] + .notices > .notice { margin-inline-end: 56px; }
+  /* Steht kein Zurück-Knopf der Seite davor (Fragenfolge, Ergebnis), beginnt der erste sichtbare Hinweis in einer eigenen Zeile
+     unter Lupe und Hilfe (--wzh, Höhe der Werkzeuge, misst src/bausteine.js); nichts liegt mehr darüber (Prüfung 2.12.2026, R3) */
+  .app:not([data-ansicht="start"]) #inhalt .nav-kopf[hidden] + .notices > .notice:not([hidden]) { margin-inline-end: 0; margin-top: var(--wzh, 52px); }
+  .app:not([data-ansicht="start"]) #inhalt .nav-kopf[hidden] + .notices > .notice:not([hidden]) ~ .notice { margin-top: 0; }
+  .app.sf-frage:not([data-ansicht="start"]) #inhalt .nav-kopf[hidden] + .notices > #sampleNotice[hidden] ~ #transNotice ~ .notice:not([hidden]) { margin-top: var(--wzh, 52px); }
 
   .cols { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
   @media (min-width: 900px) {
@@ -815,6 +820,10 @@
   .ans-h { font-size: 1.5em; margin: 8px 0 12px; }
   .set-gruppe { margin: 0 0 22px; max-width: 60ch; }
   .set-gruppe h3 { margin: 0 0 8px; font-size: 1.05em; }
+  /* Profi-Lizenz (erweiterungen/profi.js): Beschriftung über dem Feld, Code-Feld volle Breite */
+  #profiLizenz label { display: block; margin: 12px 0 4px; }
+  #profiLizenz textarea { width: 100%; box-sizing: border-box; }
+  #profiLizenz .btns { margin-top: 10px; }
   /* Mein Ordner und Einstellungen: Zeilen mit Symbol, Titel, einer Zeile Status und Pfeil; Unterseiten mit „← Zurück“ */
   .zeilen { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 10px; max-width: 60ch; }
   .zeile { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r-item, 22px); background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer; box-shadow: var(--shadow-s); }
@@ -1134,6 +1143,30 @@
   .einlesen { background: var(--surface); border-radius: var(--r-card); padding: 14px 16px; margin: 0 0 16px; box-shadow: var(--shadow); }
   .einlesen .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
   .einlesen textarea { width: 100%; min-height: 120px; font: inherit; }
+  /* Brief-Startseite „Scan zuerst“ (Entscheidung David 02.12.2026): großer Knopf, darunter klein „oder Text einfügen“, darunter die Absender als Liste */
+  .einlesen.el-start { background: transparent; box-shadow: none; padding: 0; margin: 4px 0 12px; }
+  .el-start > .btns { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+  .el-start #elScan { width: 100%; min-height: 60px; font-size: 1.08em; justify-content: center; }
+  .el-start #elPaste, .el-start #elPdf { background: none; border: 0; box-shadow: none; min-height: 44px; padding: 4px 2px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+  .el-start #elPaste .knopf-sym, .el-start #elPdf .knopf-sym { display: none; }
+  .el-start > .small.muted { display: none; }
+  .el-beta { margin: 6px 0 0; color: var(--muted); }
+  .el-beta-pill { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 1px 8px; border-radius: 999px; font-size: .85em; }
+  .el-mehr { margin-top: 6px; }
+  .brief-wahl-h { font-size: 1em; margin: 14px 0 8px; color: var(--muted); font-weight: 600; }
+  .brief-liste { gap: 6px; max-width: none; }
+  .brief-liste .zeile { min-height: 52px; padding: 6px 14px; gap: 12px; }
+  .brief-liste .zeile-sym { width: 34px; height: 34px; border-radius: 10px; }
+  .brief-liste .zeile-st { font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brief-liste .zeile-txt { gap: 0; }
+  .brief-liste .zeile-txt b { line-height: 1.25; }
+  .app.big .brief-liste .zeile-st { white-space: normal; } /* große Schrift: lieber umbrechen als abschneiden */
+  #p-andere.an-erkl > .card:first-child > :is(h2, h2 + p, details) { display: none; } /* bestätigte Anhörung/Mitwirkung/Einladung: nur Erklärung und Frist */
+  #v-briefe.vs-offen :is(#briefKacheln, #briefWahlH), #v-briefe.vs-offen .einlesen > .btns, #v-briefe.vs-offen #elPasteBox { display: none !important; }
+  .el-vs { margin: 8px 0 12px; }
+  .el-vs .el-vs-was { font-size: 1.12em; font-weight: 700; margin: 4px 0; }
+  .el-vs fieldset { margin: 0 0 12px; }
+  .el-hinweis { border-left: 4px solid var(--warn); padding: 8px 12px; background: var(--warn-bg); border-radius: 8px; }
   .pp .pp-erkannt { background: var(--mark-bg) !important; border-color: var(--mark-line) !important; color: var(--mark-ink) !important; } /* !important: die Feldstile des Prüfpakets sind spezifischer */
   .pp .pp-erkannt.pp-unsicher { background: var(--warn-bg) !important; border: 2px solid var(--warn) !important; color: var(--ink) !important; } /* Foto: schwer lesbar oder unplausibel */
   .el-erkl { background: var(--warn-bg); border-radius: 12px; padding: 10px 14px; margin-top: 8px; }
@@ -1491,6 +1524,14 @@
      Unterseiten die Klasse .uk-karte tragen). Bereichsfarbe: --uk auf der Ansicht (unten), sonst Petrol. */
   .uk-raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 12px; margin: 16px 0; max-width: 640px; }
   .uk-raster > :last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; }
+  /* Andere Sprachen als Deutsch: deutsche Amtsnamen („Grundsicherungsgeld“, „Wohngeldstelle“) haben dort kein Silbentrennungs-Wörterbuch und
+     brächen mitten im Wort um. Kacheln deshalb erst ab etwa 2 × 13em nebeneinander, auf dem Handy einspaltig (Prüfung 2.12.2026, Nr. 8) */
+  .app:not([lang="de"]) .uk-raster { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr)); }
+  .app:not([lang="de"]) .uk-raster > .uk-karte :is(b, h3, .sk-txt > b), .app:not([lang="de"]) .kachel b { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; }
+  /* Telefonnummern und Links zu Stellen: Touch-Ziel mindestens 44 px hoch (Prüfung 2.12.2026, Nr. 8) */
+  #inhalt a[href^="tel:"], #inhalt .behoerde a, #inhalt .bst a { display: inline-flex; align-items: center; min-height: 44px; }
+  .sf-gruppe-h { margin: var(--sp-3) 0 0; font-size: 1em; font-weight: 700; color: var(--ink); } .es-mehr > .sf-gruppe-h:first-child { margin-top: 0; }
+  .weg-txt .weg-dauer { font-weight: 700; }
   /* Geld und Schulden: alle Kacheln einer Auswahl gleich hoch (nicht nur je Zeile), außer bei breiter Schlusskachel */
   #spInhalt > .uk-raster:not(:has(> :last-child:nth-child(odd))) { grid-auto-rows: 1fr; }
   .uk-karte b bdi[lang="de"] { hyphens: auto; -webkit-hyphens: auto; } /* deutscher Amtsbegriff in Übersetzungen: mit Strich trennen */
@@ -1564,6 +1605,7 @@
   #paNurDe { margin-inline-end: 0; }
   .app:not([data-ansicht="start"]) #inhalt .notices > :first-child:not([hidden]), .app:not([data-ansicht="start"]) #firstNotice { margin-inline-end: var(--wz, 156px); } /* nicht zusätzlich der Absatz im Erststart-Hinweis (sonst doppelter Rand, Text in einer Spalte von 1 Zeichen) */
   .pa-zur { white-space: nowrap; flex: none; }
+  .app:not([data-ansicht="start"]) #inhalt > #sprachFehler { margin-inline-end: var(--wz, 156px); } /* Hinweis „Sprache in dieser Version nicht da“ (Start-Version) nicht unter den Werkzeug-Knöpfen */
   #inhalt .pa-zeile { flex-wrap: wrap; row-gap: 0; } /* große Schrift: Fortschritt („Teil 1 von 7“) rutscht unter „Zurück“ statt in eine schmale Spalte */
   .app.pm .werkzeuge, .app.pm .hilfe-knopf { display: none !important; }
   /* --- Hilfe an fester Stelle (WCAG 3.2.6): gleicher Knopf oben rechts auf jeder Seite --- */
@@ -1580,6 +1622,10 @@
   .hilfe-teil { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow); padding: var(--sp-4) var(--sp-4); margin-bottom: var(--sp-4); display: grid; gap: var(--sp-2); }
   .hilfe-teil h3 { margin: 0; }
   .hilfe-liste { margin: 0; padding-inline-start: 1.2em; display: grid; gap: var(--sp-2); }
+  .lizenz-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78em; line-height: 1.4; background: var(--bg); border-radius: 8px; padding: var(--sp-3); max-height: 60vh; overflow-y: auto; }
+  .info-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .hilfe-faq { display: grid; gap: 0; } .hilfe-faq details.mehr { border-top: 1px solid var(--line); margin: 0; } .hilfe-faq details.mehr:first-child { border-top: 0; }
+  .hilfe-faq details.mehr > summary { font-size: 1em; text-align: start; } .hilfe-faq details.mehr > p { margin: 0 0 var(--sp-3); }
 
   /* --- Große Schrift (ab 22 px, html.schrift-gross aus src/bausteine.js): Kopf klein, Hauptknopf im ersten Bildschirm, Leisten schmal --- */
   html.schrift-gross .top { gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); align-items: center; }
@@ -1720,8 +1766,12 @@
           <button type="button" class="btn primary" id="elScan"><svg class="knopf-sym" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="elScanT" data-t="el.scan"></span></button>
           <button type="button" class="btn ghost" id="elPdf"><svg class="knopf-sym" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><span data-t="el.pdf"></span></button>
           <button type="button" class="btn ghost" id="elPaste" aria-expanded="false" aria-controls="elPasteBox"><svg class="knopf-sym" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span data-t="el.paste"></span></button>
-          <button type="button" class="btn ghost" id="elSelbst" hidden><svg class="knopf-sym" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span data-t="el.selbst"></span></button>
+          <button type="button" class="btn ghost" id="elSelbst" hidden><svg class="knopf-sym" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span id="elSelbstT" data-t="el.selbst"></span></button>
         </div>
+        <!-- Scan als Beta (Entscheidung David 02.12.2026): Die Erkennung kann sich irren, danach immer „Stimmt das?“ -->
+        <p class="el-beta small" id="elBeta"><span class="pill el-beta-pill" data-t="el.beta"></span> <span data-t="el.beta.t"></span></p>
+        <!-- Jobcenter: „Werte selbst eingeben“ ist ein Fachformular; für Laien nur unter „Mehr“ (Prüfung Bedienung 02.12.2026) -->
+        <details class="mehr el-mehr" id="elMehr" hidden><summary data-t="el.mehrOpt"></summary><div class="btns" id="elMehrBox"></div></details>
         <input type="file" id="elFile" accept="image/*" hidden>
         <input type="file" id="elPdfFile" accept="application/pdf,.pdf" hidden>
         <div class="field" id="elPasteBox" hidden>
@@ -1732,7 +1782,8 @@
         <p class="small muted" data-t="el.privat"></p>
         <div id="elErg"></div>
       </div>
-      <div class="kacheln uk-raster" id="briefKacheln"></div>
+      <h3 class="brief-wahl-h" id="briefWahlH" data-t="briefe.wahl"></h3>
+      <ul class="zeilen brief-liste" id="briefKacheln"></ul>
       <div id="checkBox" class="pp" hidden>
         <p class="pp-hinweis small no-denetz nur-de-hinweis" id="ppNurDe" data-t="briefe.nurDe" hidden></p>
 <!--PRUEFPAKET-->
@@ -1742,6 +1793,14 @@
             <p data-t="briefe.ab.lead"></p>
             <p class="ab-oder" data-t="briefe.ab.wahl"></p>
             <div class="weg-liste" id="abUnter"></div>
+          </div>
+        </section>
+        <!-- Start-Version (Entscheidung David 02.12.2026): statt „Formular erklären lassen“ eine kurze Karte zum Antragsformular -->
+        <section class="pp-teil" id="afStart" aria-labelledby="h-briefe" hidden>
+          <div class="card">
+            <p class="af-start-h"><b data-t="af.start.h"></b></p>
+            <p data-t="af.start.t"></p>
+            <div class="btns"><button type="button" class="btn primary" id="afAntrag" data-t="af.start.antrag"></button><button type="button" class="btn ghost" id="afFinden" data-t="af.start.finden"></button></div>
           </div>
         </section>
         <!--SCAN-->
@@ -1838,6 +1897,7 @@
     <div class="notices" id="notices">
       <div class="notice" id="sampleNotice" role="note" data-t="sample"></div>
       <div class="notice info no-denetz" id="transNotice" role="note" data-t="trans" hidden></div>
+      <div class="notice info no-denetz" id="ungeprueftNotice" role="note" data-t="lang.ungeprueft" hidden></div>
       <div class="notice" id="altNotice" role="alert" hidden></div>
     </div>
 
@@ -2310,6 +2370,7 @@
         <h2 class="ans-h" data-t="set.anzeige.h"></h2>
         <div class="set-gruppe">
           <label class="langpick set-zeile"><span class="schalter-t" data-t="lang.label"></span><select id="lang"></select></label>
+          <p class="small no-denetz" id="langUngeprueft" role="note" data-t="lang.ungeprueft" hidden></p>
           <p><button type="button" class="schalter" id="bigBtn" role="switch" aria-checked="false"><span class="schalter-t" data-t="big"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p><button type="button" class="schalter" id="einfacheSpracheBtn" role="switch" aria-checked="false" aria-describedby="einfacheSpracheT"><span class="schalter-t"><span data-t="set.es.label"></span><span class="schalter-unter" id="einfacheSpracheT"></span></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p><button type="button" class="schalter" id="deNetzBtn" role="switch" aria-checked="true" aria-describedby="deNetzT"><span class="schalter-t"><span data-t="dn.set.label"></span><span class="schalter-unter" id="deNetzT"></span></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
@@ -2353,6 +2414,8 @@
           <p><button type="button" class="schalter" id="sfAllesBtn" role="switch" aria-checked="false" aria-describedby="sfAllesT"><span class="schalter-t" data-t="sf.set.alles"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="sfAllesT" data-t="sf.set.alles.t"></p>
         </div>
+        <!-- Profi-Lizenz für Beratungsstellen (erweiterungen/profi.js baut den Inhalt): volle Bescheid-Auswertung nur im Beratungsmodus mit Lizenz -->
+        <div class="set-gruppe" id="profiLizenz"></div>
       </div>
       <div class="unterseite" id="es-about" data-seite="about" hidden>
         <!--ZURUECK cls=us-zurueck-->
@@ -2360,6 +2423,8 @@
         <div class="set-gruppe">
           <p class="small muted"><span id="appVersion"></span><br><span class="stand"><span id="stand"></span> <span data-t="foot.3"></span></span></p>
           <p><button type="button" class="linkbtn" id="legalBtn2" data-t="legal.open"></button></p>
+          <p><a class="info-link" id="infoDatenschutz" href="https://dcabrerizo-lab.github.io/Claud/datenschutz.html" target="_blank" rel="noopener" data-t="info.datenschutz"></a></p>
+          <p><a class="info-link" id="infoNutzung" href="https://dcabrerizo-lab.github.io/Claud/nutzungsbedingungen.html" target="_blank" rel="noopener" data-t="info.nutzung"></a></p>
         </div>
         <div class="rules" id="feedback" hidden>
           <details class="mehr mehr-block">
@@ -2431,6 +2496,7 @@
       <h3>Impressum (§ 5 DDG)</h3>
       <p><strong>Anbieter:</strong> <span id="anbieterName">David Cabrerizo</span> (SoLo – Sozialleistungslotse)<br>Haagstraße 33<br>90542 Eckental<br>E-Mail: d.cabrerizo@gmx.de</p>
       <h3>Datenschutz</h3>
+      <p>Vollständige Datenschutzerklärung (mit Rechtsgrundlagen und deinen Rechten): <a class="info-link" id="legalDsLink" href="https://dcabrerizo-lab.github.io/Claud/datenschutz.html" target="_blank" rel="noopener">dcabrerizo-lab.github.io/Claud/datenschutz.html</a>. Nutzungsbedingungen: <a class="info-link" id="legalNbLink" href="https://dcabrerizo-lab.github.io/Claud/nutzungsbedingungen.html" target="_blank" rel="noopener">dcabrerizo-lab.github.io/Claud/nutzungsbedingungen.html</a>. Hier die Kurzfassung:</p>
       <p>SoLo rechnet vollständig auf deinem Gerät. Es gibt keine Konten, keine Tracker und keine Werbung. Deine Angaben werden nicht an einen Server gesendet.</p>
       <ul>
         <li><strong>Was gespeichert wird:</strong> Auf deinem Gerät merkt sich die App deine Eingaben im Formular, die Angaben für die Antragsmappe (Name, Anschrift, Telefon), die gewählte Sprache und die Schriftgröße, damit sie beim nächsten Öffnen noch da sind. Dazu gehören auch deine Postleitzahl und Angaben zu Gesundheit und Behinderung, falls du sie eingibst.</li>
@@ -2439,7 +2505,7 @@
         <li><strong>Antragsmappe:</strong> Wenn du die Mappe teilst oder kopierst, entscheidest du, wohin sie geht. Die App sendet sie nirgendwohin.</li>
         <li><strong>Rückmeldung per E-Mail:</strong> Der Knopf unter den Ergebnissen öffnet nur einen Entwurf in deinem E-Mail-Programm, mit App-Version und Einstufungen, ohne deine Angaben aus dem Formular. Gesendet wird erst, wenn du selbst auf Senden tippst. Ich nutze die Nachricht nur zur Prüfung der Berechnung und lösche sie spätestens nach 12 Monaten.</li>
       </ul>
-      <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von cdnjs; Foto und PDF selbst bleiben auf deinem Gerät. Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</p>
+      <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von jsDelivr; Foto und PDF selbst bleiben auf deinem Gerät. Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</p>
       <p class="small"><strong>Auswertung mit Claude (nur Web-Version innerhalb von Claude):</strong> Wird die Web-Version als Seite in Claude (claude.ai, Anthropic PBC, USA) geöffnet, gibt es zusätzlich die Möglichkeit, ein Foto mit Claude auswerten zu lassen. Das Foto wird nur gesendet, wenn du das Häkchen zur Einwilligung setzt und auf „Mit Claude auswerten“ tippst (Art. 6 Abs. 1 Buchst. a und Art. 9 Abs. 2 Buchst. a DSGVO, weil Unterlagen Gesundheitsdaten enthalten können). Es wird dann an Anthropic in die USA übermittelt und dort nach den Datenschutzbestimmungen von Anthropic verarbeitet. Die Einwilligung ist freiwillig und gilt nur für dieses eine Foto. In der App für Android und iOS gibt es diese Funktion nicht.</p>
       <h3>Lizenzen</h3>
       <ul>
@@ -2455,6 +2521,7 @@
         <li>Zuordnung Postleitzahl zu Ort: GeoNames (geonames.org), CC BY 4.0. Mietenstufen: Anlage zur Wohngeldverordnung (amtliches Werk)</li>
         <li>Zuständige Stellen bundesweit: Portalverbund Online-Gateway (PVOG) von Bund und Ländern (FITKO, servicesuche.bund.de), öffentliche Daten der Verwaltung (§ 4 Datennutzungsgesetz). Gemeindeverzeichnis: Statistisches Bundesamt (Destatis), GV100AD, Verbreitung mit Quellenangabe gestattet. Zuordnung Ortsteil zu Gemeinde: GeoNames, CC BY 4.0</li>
       </ul>
+      <!--LIZENZTEXTE-->
       <h3>Hinweis</h3>
       <p>SoLo gibt eine allgemeine Orientierung nach deinen Angaben und vereinfachten Regeln. SoLo ist keine Rechtsberatung (Rechtsdienstleistungsgesetz) und prüft keinen Einzelfall rechtlich. Die Ergebnisse sind Schätzungen ohne Gewähr; maßgeblich ist allein der Bescheid der zuständigen Stelle. Bei Fragen helfen kostenlose Sozialberatungen, zum Beispiel der Stadt oder der Wohlfahrtsverbände.</p>
       </div>
@@ -2605,6 +2672,20 @@
     <section class="hilfe-teil" aria-labelledby="hilfeAppH">
       <h3 id="hilfeAppH" data-t="hilfe.app.h"></h3>
       <p data-t="first.text"></p>
+    </section>
+    <!-- Häufige Fragen (füllt src/app.js, hilfeFaq) und „Fehler melden“ als E-Mail-Entwurf ohne Angaben aus dem Fragebogen (Prüfung 2.12.2026) -->
+    <section class="hilfe-teil" id="hilfeFaqTeil" aria-labelledby="hilfeFaqH">
+      <h3 id="hilfeFaqH" data-t="hilfe.faq.h"></h3>
+      <div class="hilfe-faq" id="hilfeFaq"></div>
+    </section>
+    <section class="hilfe-teil" id="hilfeFehler" aria-labelledby="hilfeFehlerH">
+      <h3 id="hilfeFehlerH" data-t="hilfe.fehler.h"></h3>
+      <p data-t="hilfe.fehler.t"></p>
+      <div id="hilfeTechnikZeile" hidden>
+        <label class="check"><input type="checkbox" id="hilfeTechnik"> <span id="hilfeTechnikT"></span></label>
+        <p class="small muted" data-t="hilfe.fehler.technik.t"></p>
+      </div>
+      <div class="btns"><a class="btn ghost" id="hilfeFehlerMail" href="#" data-t="hilfe.fehler.btn"></a></div>
     </section>
   </div>
   <nav class="appnav" id="appnav" aria-label="SoLo">
