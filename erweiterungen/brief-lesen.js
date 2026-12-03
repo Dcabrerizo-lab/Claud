@@ -20,7 +20,9 @@ const BriefLesen = (function () {
     mit: { titel: 'Aufforderung, Unterlagen nachzureichen', w: [[/Mitwirkung/i, 4], [MIT_PARA, 4], [/reichen Sie .{0,40}(ein|nach)|legen Sie .{0,40}vor|fehlende Unterlagen|fehlen (noch )?(folgende |die folgenden )?Unterlagen|(noch )?Unterlagen (werden )?(noch )?benötigt/i, 3]] },
     // Einladung zu einem Termin (Meldetermin § 59 SGB II i. V. m. § 309 SGB III): kein Bescheid, die Frist ist der Termin selbst
     termin: { titel: 'Einladung zu einem Termin', w: [[/Einladung/i, 4], [/§\s*59\s*(?:SGB\s*II\b|Zweite)|§\s*309\s*(?:SGB\s*III\b|Dritte)/i, 4], [/Meldetermin|Bitte (kommen|erscheinen) Sie/i, 3], [/\bum\s*\d{1,2}[:.]\d{2}\s*Uhr/i, 2]] },
-    af: { titel: 'Antragsformular', w: [[/[☐□▢]/, 3], [/Bitte (ankreuzen|ausfüllen)|Zutreffendes ankreuzen/i, 3], [/Unterschrift (des|der) Antragstellers?/i, 3], [/^\s*Antrag auf\b/im, 2], [/Angaben zur Person/i, 2]] }
+    // Nur echte Formularmerkmale (Prüfung Musterbriefe 03.12.2026): Ankreuzfelder, „Bitte ausfüllen/ankreuzen“, „Antrag auf …“ als Überschrift,
+    // Unterschriftsfeld der antragstellenden Person, mehrere leere Felder („______“). Telefon, IBAN, Geburtsdatum im Briefkopf/Fuß zählen nicht allein.
+    af: { titel: 'Antragsformular', w: [[/[☐□▢]/, 3], [/Bitte (ankreuzen|ausfüllen)|Zutreffendes ankreuzen/i, 3], [/Unterschrift (des|der) Antragsteller(?:s|in)?\b/i, 3], [/^\s*Antrag auf\b[^.\n]{0,80}$/im, 2], [/Angaben zur Person/i, 2]] }
   };
   // Ein Bescheid schlägt die allgemeinen Arten: „Anhörung“ oder Formular-Merkmale stehen manchmal auch in Bescheiden
   const VORRANG = ['pk', 'vm', 'jc', 'sa', 'wg', 'fk', 'kg', 'anh', 'mit', 'termin', 'af'];
@@ -31,12 +33,12 @@ const BriefLesen = (function () {
   function verbinde(t) { return String(t || '').replace(/([A-Za-zÄÖÜäöüß])-[ \t]*\r?\n[ \t]*([a-zäöüß])/g, '$1$2'); }
   // Merkmale eines Bescheids (Prüfung Brief 02.12.2026, R1): Nur dann zeigt SoLo eine Widerspruchsfrist.
   // Rechtsbehelfsbelehrung (auch mit Lesefehler), „Widerspruch erheben/einlegen“ (nicht „keinen Widerspruch …“), „Einspruch“ gegen den Bescheid,
-  // oder „Bescheid“ im Betreff (die ersten Zeilen; nicht „Bescheid vom …“ als Verweis, nicht Mahn-/Vollstreckungsbescheid).
+  // oder „Bescheid“ im Betreff (Kopfbereich bis zur Anrede, mindestens die ersten 12 Zeilen; nicht „Bescheid vom …“ als Verweis, nicht Mahn-/Vollstreckungsbescheid).
   const RBB = /Rechts(?:behe[l1I]fs|mitte[l1I])\s*-?\s*be[l1I]ehrung/i;
   // nurKopf: nur Zeilen, die wie eine Überschrift aussehen (kurz, kein ganzer Satz)
   const kopfZeile = (z) => z.length <= 90 && !/[.!?]$/.test(z) && !/[.!?]\s+\S/.test(z);
   function bescheidKopf(t, nurKopf) {
-    return zeilen(t).slice(0, 12).some((z) => /bescheid\b/i.test(z) && (!nurKopf || kopfZeile(z)) && !/Mahn\s?bescheid|Vollstreckungsbescheid/i.test(z) &&
+    return kopfBereich(t, 12).some((z) => /bescheid\b/i.test(z) && (!nurKopf || kopfZeile(z)) && !/Mahn\s?bescheid|Vollstreckungsbescheid/i.test(z) &&
       !/\b(?:mein|unser|Ihr|den|dem|des|der|diese)\w*\s+(?:\w+\s+)?Bescheid|Bescheid(?:es)?\s+vom\b|einen Bescheid|ein(?:en)? Bescheid/i.test(z));
   }
   function bescheidMerkmale(text) {
@@ -56,23 +58,38 @@ const BriefLesen = (function () {
     return kopf || (/Mitwirkung/i.test(t) && MIT_PARA.test(t));
   }
 
-  // „Einladung“ als Überschrift in den ersten Zeilen (nicht „Ihrer Einladung vom … sind Sie nicht gefolgt“ in einem Minderungsbescheid)
+  // Kopfbereich bis zur Anrede: Ohne Layout (pdftotext ohne Spalten, Texterkennung) steht der Infoblock als lange Liste vor dem Betreff,
+  // der Betreff rutscht dann hinter Zeile 15 (Prüfung Musterbriefe 03.12.2026). Bis zur Anrede „Sehr geehrte…“, höchstens 45 Zeilen;
+  // ohne Anrede die ersten 15 (bzw. min) Zeilen.
+  function kopfBereich(t, min) {
+    const z = zeilen(t), a = z.slice(0, 45).findIndex((x) => /^Sehr geehrte|^Guten Tag\b|^Hallo\b/i.test(x));
+    return z.slice(0, Math.max(min || 15, a + 1));
+  }
+  // Kindergeld-Bescheid: „Bescheid … Kindergeld…“ als Überschrift (nicht Kinderzuschlag)
+  function kgKopf(t) { return kopfBereich(t).some((z) => /bescheid/i.test(z) && /Kindergeld/i.test(z) && !/Kinderzuschlag/i.test(z) && kopfZeile(z)); }
+
+  // „Einladung“ als Überschrift im Kopfbereich (nicht „Ihrer Einladung vom … sind Sie nicht gefolgt“ in einem Minderungsbescheid)
   // und keine Bescheid-Überschrift davor
   function einladungKopf(t) {
-    const z = zeilen(t).slice(0, 15), i = z.findIndex((x) => /^(?:Ihre\s+)?Einladung\b(?!\s+vom\b)[^.]{0,60}$/i.test(x));
+    const z = kopfBereich(t), i = z.findIndex((x) => /^(?:Ihre\s+)?Einladung\b(?!\s+vom\b)[^.]{0,60}$/i.test(x));
     return i >= 0 && !z.slice(0, i + 1).some((x) => /bescheid\b/i.test(x) && !/Bescheid(?:es)?\s+vom\b/i.test(x));
   }
 
   function erkenne(text) {
     const t = verbinde(text);
     let best = null, bestP = 0; const punkte = {};
-    // Formular: typische Eingabefelder zählen (je Feld 2 Punkte, höchstens 8), Bescheide nennen sie kaum
-    const formFelder = [/Name,? Vorname|Familienname/i, /Geburtsdatum/i, /\bIBAN\b/i, /Steuer-?ID|Steueridentifikationsnummer/i, /Ort,? Datum/i, /Unterschrift/i, /Telefon/i, /Staatsangehörigkeit/i, /Familienstand/i]
+    // Formular: typische Eingabefelder zählen (je Feld 2 Punkte, höchstens 8), aber nur, wenn ein echtes Formularmerkmal da ist
+    // (ARTEN.af oder mehrere leere Felder). Briefköpfe, Bankverbindung im Fuß, „Ort, Datum / Unterschrift“ auf einem Widerspruchsvordruck
+    // und „ohne Unterschrift gültig“ machen aus Bescheid, Mahnbescheid oder Inkasso-Brief kein Formular (Prüfung Musterbriefe 03.12.2026).
+    const formFelder = [/Name,? Vorname|Familienname/i, /Geburtsdatum/i, /\bIBAN\b/i, /Steuer-?ID|Steueridentifikationsnummer/i, /Ort,? Datum/i, /Unterschrift(?! gültig)/i, /Telefon/i, /Staatsangehörigkeit/i, /Familienstand/i]
       .filter((re) => re.test(t)).length;
+    const leer = zeilen(t).filter((z) => /_{5,}|\.{8,}|…{3,}/.test(z)).length;
+    const afKern = ARTEN.af.w.reduce((s, [re, g]) => s + (re.test(t) ? g : 0), 0) + (leer >= 3 ? 3 : 0);
     for (const art of VORRANG) {
       let p = ARTEN[art].w.reduce((s, [re, g]) => s + (re.test(t) ? g : 0), 0);
-      if (art === 'af') p += Math.min(8, formFelder * 2);
-      if (art === 'kg' && !/Einspruch|Rechtsbehelfsbelehrung/i.test(t)) p = 0; // Kindergeld nur als Bescheid mit Rechtsbehelf, sonst Anhörung o. Ä.
+      if (art === 'af') p = afKern ? afKern + Math.min(8, formFelder * 2) : 0;
+      // Kindergeld nur als Bescheid mit Rechtsbehelf oder mit „Bescheid … Kindergeld“ als Überschrift (Einspruch steht oft erst auf Seite 2), sonst Anhörung o. Ä.
+      if (art === 'kg' && !/Einspruch|Rechtsbehelfsbelehrung/i.test(t) && !kgKopf(t)) p = 0;
       punkte[art] = p;
       if (p > bestP) { best = art; bestP = p; }
     }
@@ -93,6 +110,15 @@ const BriefLesen = (function () {
     // Umgekehrt: Bescheid-Merkmal im Text (Rechtsbehelfsbelehrung), aber „Anhörung“ o. Ä. bringt mehr Punkte („Nach Ihrer Anhörung … aufgehoben“):
     // Es ist eine Entscheidung. Dann zählt die beste Bescheid-Art; ohne erkannte Stelle bleibt die Art offen (vorschlag(): Bescheid einer anderen Stelle).
     if (bescheid && OHNE_BESCHEID.indexOf(best) >= 0) {
+      let b2 = null, p2 = 0;
+      for (const art of BESCHEID_ARTEN) if (punkte[art] >= 3 && punkte[art] > p2) { b2 = art; p2 = punkte[art]; }
+      if (!b2) return { art: null, titel: 'Nicht erkannt', sicher: 0, bescheid };
+      best = b2; bestP = p2;
+    }
+    // Bescheid mit Formularteil (Vordruck für den Widerspruch, Rückmeldebogen): Der Bescheid geht vor. Ohne erkannte Stelle bleibt die Art offen.
+    // Mahnbescheid oder Inkasso-Brief mit Vordruck: kein Antragsformular (vorschlag() erkennt Mahnbescheid/Inkasso selbst)
+    if (best === 'af' && afKern < 6 && kopfBereich(t).some((z) => /Mahn\s?bescheid|Vollstreckungsbescheid|Inkasso/i.test(z))) return { art: null, titel: 'Nicht erkannt', sicher: 0, bescheid };
+    if (best === 'af' && bescheid && afKern < 6) {
       let b2 = null, p2 = 0;
       for (const art of BESCHEID_ARTEN) if (punkte[art] >= 3 && punkte[art] > p2) { b2 = art; p2 = punkte[art]; }
       if (!b2) return { art: null, titel: 'Nicht erkannt', sicher: 0, bescheid };
@@ -216,12 +242,23 @@ const BriefLesen = (function () {
       /\bBescheid(?:es)?\s+vom\s*\d{1,2}\.\d{1,2}\.20\d{2}.{0,60}\b(?:geändert|aufgehoben|ersetzt|zurückgenommen|abgeändert)\b/i.test(zl);
     for (const re of muster) for (const zl of z.slice(0, 40)) { if (re === muster[1] && verweis(zl)) continue; const m = zl.match(re); if (m && gut(m[1])) return gut(m[1]); }
     // Briefkopf als Spalten („Unser Zeichen   Datum“, darunter „64.4-412000   Frankfurt am Main,“ / „4125   03.06.2025“): Datum am Zeilenende
+    // Auch „DATUM“ in Großbuchstaben (Vordruck-Kästchen, Mahnbescheid). Texterkennung liest den Infoblock zweispaltig: erst alle Bezeichnungen,
+    // dann alle Werte; das Datum steht dann bis zu 8 Zeilen tiefer (Prüfung Musterbriefe 03.12.2026). Ab der 6. Zeile nur eine Zeile, die allein
+    // aus dem Datum besteht. Abbruch bei Zeitraum, Geburts- oder Antragsdatum.
     for (let i = 0; i < Math.min(z.length, 60); i++) {
-      if (!/(?:^|\s)Datum:?$/.test(z[i])) continue;
-      for (const zl of z.slice(i + 1, i + 6)) { if (/bis|Zeitraum|geboren|Geburt/i.test(zl)) break; const m = zl.match(new RegExp('(?:^|\\s)' + D + '$')); if (m && gut(m[1])) return gut(m[1]); }
+      if (!/(?:^|\s)Datum:?$/i.test(z[i])) continue;
+      const fenster = z.slice(i + 1, i + 9);
+      for (let j = 0; j < fenster.length; j++) {
+        const zl = fenster[j];
+        if (/bis|Zeitraum|geboren|Geburt|Antrag|\bvom\b/i.test(zl)) break;
+        const m = zl.match(new RegExp((j < 5 ? '(?:^|\\s)' : '^' + LZ) + D + '$'));
+        if (m && gut(m[1])) return gut(m[1]);
+      }
     }
     const kopf = new RegExp('^(?:[A-ZÄÖÜ][\\wäöüß .()/-]{1,40},\\s*(?:(?:den|am)\\s+)?)?' + LZ + D + '$');
-    for (const zl of z.slice(0, 15)) { if (/bis|Zeitraum|geboren|Geburt/i.test(zl)) continue; const m = zl.match(kopf); if (m && gut(m[1])) return gut(m[1]); }
+    // Datum allein in der Zeile, aber die Zeile davor ist „Ihr Antrag vom“, „geboren am“ o. Ä. (Texterkennung bricht dort um): kein Briefdatum
+    const davor = (i) => i > 0 && /(?:\bvom|\bam|\bbis|Antrag\w*|geboren|Geburts\w*|Zeitraum)\s*:?$/i.test(z[i - 1]);
+    for (let i = 0; i < Math.min(z.length, 15); i++) { const zl = z[i]; if (/bis|Zeitraum|geboren|Geburt/i.test(zl) || davor(i)) continue; const m = zl.match(kopf); if (m && gut(m[1])) return gut(m[1]); }
     return null;
   }
 
@@ -244,7 +281,8 @@ const BriefLesen = (function () {
       'ga-b-ww': [[/Warmwasser/i]],
       'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft/i]],
       'ga-b-eink': [[/anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen|Einkommen (gesamt|insgesamt)|Summe anrechenb(?:\.|are[sn]?) Einkommen/i]],
-      'ga-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|monatliche[rn]? Leistung|^Lfd\.? Anspruch|laufende[rn]? Anspruch/i]],
+      // nicht „Altersrente (Zahlbetrag)“: Das ist Einkommen, nicht die Grundsicherung (Prüfung Musterbriefe 03.12.2026)
+      'ga-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|monatliche[rn]? Leistung|^Lfd\.? Anspruch|laufende[rn]? Anspruch/i], { ohne: [/Rente|Pension|Einkommen/i] }],
       'ga-heiz': [[/Heizkosten/i]]
     },
     wg: {
@@ -259,7 +297,8 @@ const BriefLesen = (function () {
       'kz-b-bedarf': [[/Bedarf der Eltern|elterliche[rn]? Bedarf|Gesamtbedarf der Eltern/i], { vor: [/gesamte[rn]? Bedarf der Eltern|Gesamtbedarf der Eltern/i], ohne: [/Regelbedarf/i] }],
       'kz-b-eink': [[/Einkommen der Eltern|elterliche[sn]? Einkommen|zu berücksichtigende[sn]? Einkommen/i]],
       'kz-b-kiz': [[/Kinderzuschlag.{0,30}(insgesamt|monatlich|gesamt|in Höhe)|Gesamtbetrag Kinderzuschlag/i]],
-      'kz-wohn': [[/Wohnkosten|Kosten für Unterkunft|Miete und Heizung/i]]
+      // Wohnkosten insgesamt geht vor dem „Anteil der Eltern an den Wohnkosten“ (Prüfung Musterbriefe 03.12.2026)
+      'kz-wohn': [[/Wohnkosten|Kosten für Unterkunft|Miete und Heizung/i], { vor: [/Wohnkosten (?:insgesamt|gesamt)|gesamte[nr]? Wohnkosten|Wohnkosten der Familie/i], ohne: [/Anteil/i] }]
     },
     vm: {
       'nk-voraus': [[/geleistete Vorauszahlung|Ihre Vorauszahlung|Vorauszahlungen? (gesamt|insgesamt)|abzüglich (der )?(vereinbarten |geleisteten )?(Nebenkosten|Betriebskosten)?vorauszahlung/i]],
@@ -292,7 +331,12 @@ const BriefLesen = (function () {
       const gm = nach(zz, [/Grundmiete|Kaltmiete|Nettokaltmiete/i], { vorn }), nk = nach(zz, [/^Nebenkosten|kalte Nebenkosten|Betriebskosten/i], { vorn });
       if (gm != null) out.felder[out.art === 'jc' ? 'bs-miete' : 'ga-miete'] = Math.round((gm + (nk || 0)) * 100) / 100;
     }
-    if (out.art === 'wg') { const m = String(text).match(/(\d+)\s*(?:zu berücksichtigende )?Haushaltsmitglied/i); if (m) out.felder['wg-n'] = +m[1]; }
+    if (out.art === 'wg') {
+      // „3 Haushaltsmitglieder“ oder „Haushaltsmitglieder: 3“ / Zahl allein in der nächsten Zeile (Prüfung Musterbriefe 03.12.2026); nur 1–2 Ziffern
+      const m = String(text).match(/(?:^|[^\d.,])(\d{1,2})\s*(?:zu berücksichtigende )?Haushaltsmitglied/i) ||
+        String(text).match(/Haushaltsmitglieder?[ \t]*:?[ \t]*(?:\r?\n[ \t]*){0,2}(\d{1,2})[ \t]*(?:Personen)?[ \t]*(?:\r?\n|$)/i);
+      if (m) out.felder['wg-n'] = +m[1];
+    }
     // Für das Schreiben: Absender (Stelle) und Zeichen aus dem Brief, damit man sie nicht abtippen muss
     const k = kennungen(z, String(text));
     const ZIEL = { jc: { stelle: 'bs-jc', bg: 'bs-bg', az: 'bs-bg' }, sa: { stelle: 'ga-stelle', az: 'ga-az' }, wg: { stelle: 'wg-stelle', az: 'wg-az' }, fk: { kg: 'kz-kgnr' }, pk: { stelle: 'pf-kasse', vnr: 'pf-vnr' }, vm: { stelle: 'nk-verm' } }[out.art] || {};
@@ -317,7 +361,15 @@ const BriefLesen = (function () {
     const istStelle = (l) => /\b(Jobcenter|Landratsamt|Sozialamt|Bezirk|Stadt |Stadtverwaltung|Gemeinde|Wohngeld|Familienkasse|Pflegekasse|Krankenkasse|AOK|BKK|IKK|Barmer|DAK|Techniker|Knappschaft|Hausverwaltung|Immobilien|Wohnungs|Verwaltung)/i.test(l) && l.length <= 80 && !/\d{2}\.\d{2}\.\d{4}/.test(l) && !/@|E-Mail|Telefon|Sachbearbeit/i.test(l);
     // Briefkopf: erste passende Zeile oben; pdf.js liefert den Kopf manchmal erst nach Fußzeile und Text, dann nur mit Postleitzahl
     const stelle = z.slice(0, 8).find(istStelle) || z.slice(0, 40).find((l) => istStelle(l) && /\b\d{5}\b/.test(l));
-    if (stelle) k.stelle = stelle.replace(/[\s|_]+$/, '').trim(); // Rest eines Rahmens aus der Texterkennung („… am Main |“)
+    if (stelle) {
+      // Rest eines Rahmens aus der Texterkennung („… am Main |“), Logo-Rest vorn („m Jobcenter …“, „(N Stadt …“, „& Muster-Pflegekasse“)
+      let s = stelle.replace(/[\s|_]+$/, '').trim().replace(/^(?:[^A-Za-zÄÖÜäöüß0-9]*\s*[A-Za-z]{1,2}\s+|[^A-Za-zÄÖÜäöüß0-9]+\s*)(?=[A-ZÄÖÜ][a-zäöüß])/, '');
+      // Rücksendezeile („Jobcenter Musterstadt · Amtsweg 1 · 99999 Musterstadt“, Texterkennung mit „-“ statt „·“): nur der Name der Stelle
+      // (Prüfung Musterbriefe 03.12.2026). Ein Bindestrich im Namen ohne Leerzeichen („Muster-Pflegekasse“) bleibt.
+      const teile = s.split(/\s+[·•|–—:-]\s+/);
+      if (teile.length > 1 && /\b\d{5}\b|Postfach/i.test(teile.slice(1).join(' '))) s = teile[0].trim();
+      k.stelle = s;
+    }
     const m = (re) => { const x = text.match(re); return x ? x[1].replace(/\s+/g, ' ').trim() : null; };
     // BG-Nummer: „123 A 12345“ oder wie im BA-Bescheid „73514//0000002“ (Dienststelle // laufende Nummer)
     // Texterkennung (Foto): Satzzeichen statt Doppelpunkt, Unterstrich davor, Leerzeichen in der Nummer, „/“ oder „/ /“ statt „//“
@@ -425,12 +477,25 @@ const BriefLesen = (function () {
   // die Kürzung meist nicht aufhält bzw. kein Geld bringt (§ 39 SGB II; SGB XII § 86a SGG; Wohngeld § 80 VwGO). null = keiner davon erkannt.
   // 'wsb' = Widerspruchsbescheid (Überschrift oben): Dagegen gibt es keinen neuen Widerspruch, nur die Klage (§ 87 SGG, § 74 VwGO);
   // die App zeigt dann „Klage bis …“ statt „Widerspruch bis …“ (unabhängige Prüfung 02.12.2026).
+  // „zu erstatten“ nur als echte Forderung, nicht als allgemeiner Hinweis („Ändern sich die Verhältnisse, … Zu Unrecht erhaltene Leistungen
+  // sind dann zu erstatten.“, Prüfung Musterbriefe 03.12.2026). Satz mit „dann“, „ggf.“, „wenn“, „falls“, „sofern“, „kann“, „müssten“ o. Ä. zählt nicht.
+  function erstattenEcht(t) {
+    const saetze = String(t).replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])/);
+    // „…, dass zu Unrecht gezahltes Wohngeld zu erstatten ist“ (Belehrung im Antrag) ohne Betrag ebenso nicht
+    return saetze.some((x) => /zu erstatten/i.test(x) && !/(?:^|[^\wäöüß])(?:dann|ggf\.|gegebenenfalls|wenn|falls|sofern|soweit|kann|können|könnten|müssten|würden?|wären|eventuell|möglicherweise)(?![\wäöüß])/i.test(x) &&
+      !(/\bdass\b/i.test(x) && !betraege(x).length));
+  }
   function unterart(text) {
     const t = verbinde(text);
     if (zeilen(t).slice(0, 15).some((z) => /^Widerspruchsbescheid\b/i.test(z))) return 'wsb';
     // nicht „Erwerbsminderung“, nicht „Minderung des Einkommens“ in einem Bewilligungsbescheid (unabhängige Prüfung 02.12.2026)
-    if (/Leistungsminderung|Minderungs(?:bescheid|zeitraum|betrag)|(?:^|[^A-Za-zÄÖÜäöüß])Minderung\s+(?:(?:des|der|Ihres|Ihrer|von)\s+)?(?:Grundsicherungsgeld|Bürgergeld|Auszahlungsanspruch|Leistung|Regelbedarf|Regelsatz|Arbeitslosengeld)|(?:^|[^A-Za-zÄÖÜäöüß])Minderung\s*$|(?:wird|werden)[^.\n]{0,80}\bgemindert|\bmindert sich\b/im.test(t)) return 'minderung';
-    if (/Aufhebungs|Erstattungsbescheid|Rücknahme|(?:wird|werden)[^.\n]{0,80}\b(?:aufgehoben|zurückgenommen)|zu erstatten/i.test(t)) return 'aufhebung';
+    // Überschrift entscheidet zuerst (Prüfung Musterbriefe 03.12.2026: „… das zur Minderung / Ihres Anspruchs geführt hätte“ im
+    // Aufhebungsbescheid ist keine Leistungsminderung)
+    const kopf = kopfBereich(t).filter((z) => kopfZeile(z) && /bescheid|Minderung|Aufhebung|Erstattung/i.test(z));
+    if (kopf.some((z) => /Aufhebungs|Erstattungsbescheid|Rücknahmebescheid|Bescheid über die (?:teilweise )?(?:Aufhebung|Rücknahme|Erstattung)/i.test(z))) return 'aufhebung';
+    if (kopf.some((z) => /(?:^|[^A-Za-zÄÖÜäöüß])(?:Leistungs)?Minderung(?!\s+des\s+Einkommens)/i.test(z) && !/Erwerbsminderung/i.test(z))) return 'minderung';
+    if (/Leistungsminderung|Minderungs(?:bescheid|zeitraum|betrag)|(?:^|[^A-Za-zÄÖÜäöüß])Minderung\s+(?:(?:des|der|Ihres|Ihrer|von)\s+)?(?:Grundsicherungsgeld|Bürgergeld|Auszahlungsanspruch|Leistung|Regelbedarf|Regelsatz|Arbeitslosengeld)|(?:wird|werden)[^.\n]{0,80}\bgemindert|\bmindert sich\b/i.test(t)) return 'minderung';
+    if (/Aufhebungs|Erstattungsbescheid|Rücknahme|(?:wird|werden)[^.\n]{0,80}\b(?:aufgehoben|zurückgenommen)/i.test(t) || erstattenEcht(t)) return 'aufhebung';
     if (/Ablehnungsbescheid|(?:wird|werden)[^.\n]{0,80}\babgelehnt|lehne[n]?\b[^.\n]{0,60}\bab\b/i.test(t)) return 'ablehnung';
     return null;
   }
@@ -554,9 +619,11 @@ const BriefLesen = (function () {
     if (!t.trim()) return { absender: k || 'an', art: 'anderes', sicher: false };
     const e = erkenne(t), a = andere(t), ks = kostensenkung(t);
     if (ks.ist && !ks.anhoerung) return { absender: ks.traeger || k || 'an', art: 'ks', sicher: true };
-    if (e.art === 'af') return { absender: 'af', art: 'af', sicher: true };
+    // Mahnbescheid, Vollstreckungsbescheid und Inkasso vor dem Formular: Ihr Widerspruchsvordruck oder Rückantwortbogen ist kein Antrag
     if (a.vollstreckungsbescheid) return { absender: 'an', art: 'vb', sicher: true };
     if (a.mahnbescheid) return { absender: 'an', art: 'mb', sicher: true };
+    if (e.art === 'af' && a.inkasso && !/^\s*Antrag auf\b/im.test(t)) return { absender: 'an', art: 'inkasso', sicher: true };
+    if (e.art === 'af') return { absender: 'af', art: 'af', sicher: true };
     if (OHNE_BESCHEID.indexOf(e.art) >= 0) return { absender: k || absenderAus(t) || 'an', art: e.art, sicher: true };
     if (e.art === 'kg') return { absender: 'fk', art: 'kg', sicher: true };
     const artVon = (x) => (x === 'pk' ? 'pflege' : x === 'vm' ? 'abrechnung' : 'bescheid');
