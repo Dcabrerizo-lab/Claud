@@ -173,7 +173,7 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 
 **Was gesammelt wird:** alle externen Links aus `src/template.html`, `src/*.js`, `src/*.html`, `src/lang/**/*.json`, `erweiterungen/*`, `content/*.json` (App-Daten; nicht `content/quellen/`, das sind Rohabrufe). `docs/` steht als eigener Abschnitt „nur Doku“. Links nur in Code-Kommentaren stehen als „Quellenangaben im Code“.
 
-**Was geprüft wird:** HTTP-Status (Dateien wie PDF per HEAD, sonst GET), Weiterleitungsziel, bei PDFs Typ und Größe, bei Seiten der Titel. Höflich: 1,5 s Pause je Domain, höchstens 6 Domains gleichzeitig, Kennung „SoLo-Linkpruefung“, 20 s Zeitlimit, 2 Wiederholungen, Fehler nach einer Minute noch einmal geprüft.
+**Was geprüft wird:** HTTP-Status (Dateien wie PDF per HEAD, sonst GET), Weiterleitungsziel, bei PDFs Typ und Größe, bei Seiten der Titel. Höflich: 1,5 s Pause je Domain, höchstens 10 Domains gleichzeitig (je Domain nacheinander), Kennung „SoLo-Linkpruefung“, 20 s Zeitlimit, bei 429/502–504 bis zu 2 Wiederholungen. Netzfehler (keine Antwort, Zeitlimit) werden nach einer Minute ein zweites Mal geprüft; antworten 3 Links einer Domain in Folge nicht, wird der Rest dieser Domain nicht mehr einzeln abgefragt. Höchstens 180 s je Link.
 
 **Befunde lesen:**
 

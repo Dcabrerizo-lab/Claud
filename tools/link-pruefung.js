@@ -8,7 +8,7 @@
 //
 // Aufruf:
 //   node tools/link-pruefung.js --sammeln                 nur sammeln und auflisten (ohne Netz)
-//   node tools/link-pruefung.js [--json f] [--md f] [--issue] [--parallel 6] [--grenze N] [--nur app|beleg|doku]
+//   node tools/link-pruefung.js [--json f] [--md f] [--issue] [--parallel 10] [--grenze N] [--nur app|beleg|doku]
 //     --issue: Issue mit Label „pruefung-links“ anlegen/aktualisieren (GITHUB_TOKEN, GITHUB_REPOSITORY), ohne Befund schließen.
 //     --titel-neu f: aktuelle Titel der Formularseiten als neue Vergleichsdatei schreiben.
 'use strict';
@@ -21,6 +21,7 @@ const KENNUNG = 'Mozilla/5.0 (compatible; SoLo-Linkpruefung/1.0; Projekt Soziall
 const ZEITLIMIT = 20000; // ms je Anfrage
 const PAUSE_DOMAIN = 1500; // ms zwischen zwei Anfragen an dieselbe Domain
 const WIEDERHOLUNGEN = 2;
+const DOMAIN_AUS = 3; // Netzfehler in Folge, ab denen eine Domain als „antwortet nicht“ gilt (spart bei toten Servern je Link 75 s)
 const LINK_GESAMT = 180000; // ms je Link insgesamt (bis 10 Weiterleitungen × 3 Versuche × 20 s wären sonst möglich)
 const MAX_KOERPER = 256 * 1024; // so viel einer Seite wird gelesen (für den Titel)
 const LABEL = 'pruefung-links';
@@ -302,7 +303,9 @@ async function anfrage(url, methode) {
       clearTimeout(t);
       const c = e.cause || {};
       letzter = { fehler: e.name === 'AbortError' ? 'Zeitlimit ' + ZEITLIMIT / 1000 + ' s überschritten' : (c.code || e.code || e.name) + (c.message ? ': ' + c.message : e.message ? ': ' + e.message : '') };
-      if (c.code === 'ENOTFOUND') return letzter; // DNS: Wiederholen hilft nicht
+      // Netzfehler (DNS, Zeitlimit, Verbindung) nicht sofort wiederholen: alle Fehler bekommen nach einer Minute einen zweiten Versuch
+      // (main). Sofortiges Wiederholen kostete im ersten Lauf bei toten Servern 75 s je Link und ließ den Lauf über eine Stunde laufen.
+      return letzter;
     }
   }
   return letzter;
@@ -315,7 +318,7 @@ async function pruefeLink(link) {
   for (let hop = 0; hop < 10; hop++) {
     const r = await anfrage(url, methode);
     if (r.fehler) {
-      if (methode === 'HEAD') { methode = 'GET'; continue; }
+      if (methode === 'HEAD' && !/Zeitlimit/.test(r.fehler)) { methode = 'GET'; continue; }
       return { fehler: r.fehler, kette };
     }
     const loc = r.headers.get('location');
@@ -351,13 +354,16 @@ async function allePruefen(links, parallel, fortschritt) {
   const uhr = setInterval(() => { if (Date.now() - letzteMeldung > 60000) console.log('… seit über 60 s kein Link fertig, in Arbeit: ' + [...inArbeit].join(' ')); }, 60000);
   const arbeiter = async () => {
     for (let r = reihen.shift(); r; r = reihen.shift()) {
+      let netzFehler = 0; // Domain antwortet gar nicht: nach DOMAIN_AUS Netzfehlern in Folge den Rest der Domain nicht mehr abfragen
       for (const l of r) {
+        if (netzFehler >= DOMAIN_AUS) { l.ergebnis = { fehler: 'Domain antwortet nicht (' + DOMAIN_AUS + ' Links derselben Domain ohne Antwort), nicht einzeln abgefragt' }; fertig++; continue; }
         inArbeit.add(l.url);
         // Wächter: ein Link darf höchstens LINK_GESAMT dauern (erster Lauf 03.12.2026 blieb bei 3000/3127 hängen, bis er abgebrochen wurde)
         let wt;
         const waechter = new Promise((ok) => { wt = setTimeout(() => ok({ fehler: 'Zeitlimit gesamt ' + LINK_GESAMT / 1000 + ' s überschritten (Server antwortet nicht vollständig)' }), LINK_GESAMT); });
         l.ergebnis = await Promise.race([pruefeLink(l).catch((e) => ({ fehler: 'Programmfehler: ' + e.message })), waechter]);
         clearTimeout(wt); inArbeit.delete(l.url);
+        netzFehler = l.ergebnis.fehler && !/ENOTFOUND/.test(l.ergebnis.fehler) ? netzFehler + 1 : 0;
         fertig++; letzteMeldung = Date.now(); if (fortschritt && fertig % 100 === 0) fortschritt(fertig, links.length);
       }
     }
@@ -388,7 +394,7 @@ function bericht(links, meta) {
     'Befunde: **' + mitBefund.length + '**, nicht prüfbar: **' + np.length + '**.' + (meta.lauf ? ' Lauf: ' + meta.lauf + ' (Artefakt `link-pruefung` mit allen Ergebnissen als JSON).' : ''));
   z.push('');
   z.push('So lesen: „tot“ = Seite fehlt (404/410, Fehlerseite, Domain weg). „andere Domain“/„Startseite“ = Weiterleitung, oft ein entferntes Formular. ' +
-    '„Titel geändert“ = Formularseite zeigt heute einen anderen Titel. „nicht erreichbar“/„Serverfehler“ = auch nach 2 Wiederholungen keine Antwort (kann vorübergehend sein). ' +
+    '„Titel geändert“ = Formularseite zeigt heute einen anderen Titel. „nicht erreichbar“/„Serverfehler“ = auch beim zweiten Versuch eine Minute später keine Antwort (kann vorübergehend sein). ' +
     'Ersetzen nur mit amtlicher Quelle; danach docs/PRUEFLISTE.md angleichen.');
   for (const g of Object.keys(GRUPPEN)) {
     const liste = mitBefund.filter((l) => l.gruppe === g);
@@ -434,7 +440,7 @@ async function issueMelden(text, hatBefund, datum) {
 
 // ---------------------------------------------------------------- Hauptprogramm
 async function main(argv) {
-  const opt = { parallel: 6 };
+  const opt = { parallel: 10 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--sammeln') opt.sammeln = true;
@@ -455,10 +461,10 @@ async function main(argv) {
   const titelDatei = path.join(ROOT, 'tools', 'link-pruefung-titel.json');
   const titel = fs.existsSync(titelDatei) ? JSON.parse(fs.readFileSync(titelDatei, 'utf8')).titel || {} : {};
   const start = Date.now();
-  await allePruefen(auswahl, Number(opt.parallel) || 6, (n, g) => console.log('… ' + n + '/' + g + ' (' + Math.round((Date.now() - start) / 1000) + ' s)'));
+  await allePruefen(auswahl, Number(opt.parallel) || 10, (n, g) => console.log('… ' + n + '/' + g + ' (' + Math.round((Date.now() - start) / 1000) + ' s)'));
   // Zweiter Versuch nach einer Minute für vorübergehende Fehler (Zeitlimit, 5xx), damit kurze Ausfälle keinen Alarm geben
-  const nochmal = auswahl.filter((l) => l.ergebnis.fehler && !/ENOTFOUND/.test(l.ergebnis.fehler) || (l.ergebnis.status >= 500));
-  if (nochmal.length) { console.log('Zweiter Versuch für ' + nochmal.length + ' Links in 60 s …'); await warte(60000); await allePruefen(nochmal, 3); }
+  const nochmal = auswahl.filter((l) => (l.ergebnis.fehler && !/ENOTFOUND/.test(l.ergebnis.fehler)) || l.ergebnis.status >= 500);
+  if (nochmal.length) { console.log('Zweiter Versuch für ' + nochmal.length + ' Links in 60 s …'); await warte(60000); await allePruefen(nochmal, 6); }
   for (const l of auswahl) Object.assign(l, bewerten(l, l.ergebnis, { ausnahmen, titel }));
   const datum = new Date().toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' });
   const lauf = process.env.GITHUB_RUN_ID ? process.env.GITHUB_SERVER_URL + '/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.GITHUB_RUN_ID : '';
