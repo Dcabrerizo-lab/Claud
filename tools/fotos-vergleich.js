@@ -17,7 +17,7 @@ function isoAusFrist(s) { const m = /(\d{1,2})\.(\d{1,2})\.(20\d{2})/.exec(Strin
 
 function vergleiche(text, soll) {
   const t = String(text || '');
-  const e = BriefLesen.erkenne(t), vs = BriefLesen.vorschlag(t, null), r = BriefLesen.lies(t, null);
+  const e = BriefLesen.erkenne(t), vs = BriefLesen.vorschlag(t, null), r = BriefLesen.lies(t, null, { foto: true }); // wie die App bei einem Foto (src/app.js, elQuelle.foto): strenge Regeln
   const fr = BriefLesen.fristFuer(t, vs.art);
   const werte = {
     zeichen: t.replace(/\s/g, '').length,

@@ -221,6 +221,38 @@ const WGB = 'Stadt Musterstadt\nWohngeldbescheid\nDatum: 01.12.2026\nMonatliches
 ok('Foto: Betrag aus Nachbarzeilen ohne Prüfung leer', L.lies(WGB, 'wg', { foto: true }).felder['wg-b-eink'] == null && L.lies(WGB, 'wg', { foto: true }).unsicher.indexOf('wg-b-eink') >= 0);
 ok('PDF/eingefügt: wie bisher', L.lies(WGB, 'wg').felder['wg-b-eink'] === 214);
 
+// ---------- Teil 1c: ML Kit mit Zeilen nach Lage (Plugin ab PR #267, Lauf 47217977565 vom 03.12.2026, 47 Fotos) ----------
+// test/fotos-mlkit-lage/mNN/*.txt: Text je Foto, wie ihn die App vom Plugin bekommt. Kein gelesener Wert darf vom Soll abweichen.
+const MLL = path.join(__dirname, 'fotos-mlkit-lage');
+let mllRichtig = 0;
+for (const nr of Object.keys(SOLL).sort()) {
+  const s = SOLL[nr], d = path.join(MLL, nr); if (!fs.existsSync(d)) continue;
+  const gut = new Set();
+  for (const x of fs.readdirSync(d).filter((y) => /\.txt$/.test(y)).sort()) {
+    const ri = L.lies(lesen(d, x), s.art, { foto: true }), tag = nr + ' ' + x + ' mlkit-lage';
+    ok(tag + ': Datum falsch', ri.datum == null || ri.datum === s.datum, ri.datum);
+    for (const [id, w] of Object.entries(ri.felder)) {
+      if (id in s.felder) { if (w === s.felder[id]) gut.add(id); else ok(tag + ': ' + id + ' falsch', false, { ist: w, soll: s.felder[id] }); }
+      else ok(tag + ': unerwartetes Feld ' + id, /-(jc|stelle|verm|kasse|az|bg)$/.test(id), w);
+    }
+    for (const p of ri.posten || []) {
+      const soll = (POSTEN[nr] || []).find((y) => p.bez.toLowerCase().indexOf(y[0].toLowerCase()) === 0 || y[0].toLowerCase().indexOf(p.bez.toLowerCase()) === 0);
+      ok(tag + ': Posten ' + p.bez, soll && (p.gesamt === '' || p.gesamt === soll[1]) && p.anteil === soll[2], p);
+    }
+  }
+  mllRichtig += gut.size;
+}
+ok('ML Kit nach Lage: richtig gelesene Felder mindestens 25', mllRichtig >= 25, mllRichtig);
+summe.mlkitLage = mllRichtig;
+ok('ML Kit nach Lage: geknickte Anhörung bleibt Anhörung', L.vorschlag(lesen(path.join(MLL, 'm08'), 'f2.txt')).art === 'anh', L.vorschlag(lesen(path.join(MLL, 'm08'), 'f2.txt')));
+// Regeln aus dem Lauf
+ok('Zusatz „bei der …kasse“ ist keine Stelle', L.lies('Muster-Plegekasse\nbei der Muster-Krankenkasse\nBescheid', 'pk').felder['pf-kasse'] == null);
+ok('Nur „Jobcenter“ ohne Ort ist keine Stelle', L.lies('Jobcenter\nBescheid\nText', 'jc').felder['bs-jc'] == null);
+const rFl = L.lies('Hausverwaltung Muster GmbH\nNebenkostenabrechnung\nGesamtwohnfläche: 480,00 m²\nIhre Wohnfläche: 72,00 m²', 'vm');
+ok('Gesamtwohnfläche ist nicht die eigene Wohnfläche', rFl.felder['nk-wfl'] === 72 && rFl.felder['nk-gfl'] === 480, rFl.felder);
+const rFl2 = L.lies('Hausverwaltung Muster GmbH\nNebenkostenabrechnung\nGesamtwohnfläche: 72,00 m²\nIhre Wohnfläche: 480,00 m²', 'vm');
+ok('Wohnfläche nicht kleiner als Gesamtfläche: beide leer', rFl2.felder['nk-wfl'] == null && rFl2.felder['nk-gfl'] == null, rFl2.felder);
+
 // ---------- Teil 3: Prüfung PR #267 (03.12.2026) ----------
 // Sauberer Text (PDF/eingefügt): Bescheid mit weiterem Posten (Mehrbedarf Ernährung, Beitrag Krankenversicherung, Paar-Regelsatz). Die Summe
 // geht nicht auf, die Werte in der Zeile ihres Stichworts sind aber richtig und bleiben. Beim Foto bleiben sie leer (lieber leer als falsch).

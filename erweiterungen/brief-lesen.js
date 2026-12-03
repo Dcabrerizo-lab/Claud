@@ -15,7 +15,7 @@ const BriefLesen = (function () {
     fk: { titel: 'Bescheid der Familienkasse (Kinderzuschlag)', w: [[/Kinderzuschlag/i, 5], [/Familienkasse/i, 3], [/BKGG|Bundeskindergeldgesetz/i, 3]] },
     // Kindergeld (Prüfung Schulden 24.11.2026): Steuerrecht, Rechtsbehelf Einspruch (§§ 347, 355 AO), kein Kinderzuschlag-Prüfer
     kg: { titel: 'Bescheid der Familienkasse (Kindergeld)', w: [[/Kindergeld/i, 3], [/§\s*(?:62|63|66|67|68|70)\b[^\n]{0,20}EStG\b|Einkommensteuergesetz/i, 2], [/Einspruch/i, 3], [/Familienkasse/i, 1]] },
-    anh: { titel: 'Anhörung', w: [[/Anhörung/i, 5], [/§\s*24 SGB X\b/i, 4], [/Gelegenheit, sich (zu|dazu) zu äußern|Stellungnahme/i, 2]] },
+    anh: { titel: 'Anhörung', w: [[/Anh[öôõóò]rung/i, 5], [/[§şŞ]\s*24\s*(?:SGB X\b|Zehnte[sn]? Buch)/i, 4], [/Gelegenheit, sich (?:zu|dazu|bis[^.\n]{0,70}) zu äußern|Gelegenheit, sich bis\b|Stellungnahme/i, 2]] },
     // §§ 60, 66 SGB I in allen üblichen Schreibweisen („§§ 60, 66 SGB I“, „§ 60 Erstes Buch“, Lesefehler „SGB l“); nie „SGB II“ (Prüfung Brief 02.12.2026, R1)
     mit: { titel: 'Aufforderung, Unterlagen nachzureichen', w: [[/Mitwirkung/i, 4], [MIT_PARA, 4], [/reichen Sie .{0,40}(ein|nach)|legen Sie .{0,40}vor|fehlende Unterlagen|fehlen (noch )?(folgende |die folgenden )?Unterlagen|(noch )?Unterlagen (werden )?(noch )?benötigt/i, 3]] },
     // Einladung zu einem Termin (Meldetermin § 59 SGB II i. V. m. § 309 SGB III): kein Bescheid, die Frist ist der Termin selbst
@@ -523,11 +523,14 @@ const BriefLesen = (function () {
     if (out.art === 'vm') {
       const m = String(text).match(/(?:Abrechnungszeitraum|Zeitraum)\s*:?\s*(?:vom\s*)?(\d{1,2}\.\d{1,2}\.20\d{2})\s*(?:bis|-|–|—|‒)\s*(\d{1,2}\.\d{1,2}\.20\d{2})/i);
       if (m && gueltig(m[1].match(DATUM)) && gueltig(m[2].match(DATUM))) { out.felder['nk-von'] = iso(m[1].match(DATUM)); out.felder['nk-bis'] = iso(m[2].match(DATUM)); }
-      const wfl = String(text).match(/(?:Ihre |Wohn)fläche\s*:?\s*(\d+(?:,\d+)?)\s*m/i); if (wfl) out.felder['nk-wfl'] = +wfl[1].replace(',', '.');
+      // nicht „Gesamtwohnfläche“ (stand im Foto vor „Ihre Wohnfläche“, Fototest 04.12.2026: 480 statt 72)
+      const wfl = String(text).match(/(?<![A-Za-zÄÖÜäöüß])(?:Ihre |Wohn)fläche\s*:?\s*(\d+(?:,\d+)?)\s*m/i); if (wfl) out.felder['nk-wfl'] = +wfl[1].replace(',', '.');
       const gfl = String(text).match(/Gesamt(?:wohn)?fläche\s*:?\s*(\d+(?:[.,]\d+)?)\s*m/i); if (gfl) out.felder['nk-gfl'] = +gfl[1].replace('.', '').replace(',', '.');
       // Plausibilität je Posten (Fototest 03.12.2026: Texterkennung verliert die Spalte „Ihr Anteil“, dann stand die Hauskosten-Zahl als Anteil da):
       // Hat die Tabelle die Spalten Gesamtkosten und Anteil, braucht ein Posten beide Beträge. Anteil nie größer als die Gesamtkosten; bei
       // Umlage nach Wohnfläche Anteil = Gesamtkosten × Wohnfläche ÷ Gesamtfläche (Spielraum 1 €). Sonst Posten weglassen (bitte selbst eintragen).
+      // Die eigene Wohnfläche ist kleiner als die Gesamtfläche; sonst ist eine der beiden falsch gelesen: beide leer
+      if (out.felder['nk-wfl'] != null && out.felder['nk-gfl'] != null && out.felder['nk-wfl'] >= out.felder['nk-gfl']) { delete out.felder['nk-wfl']; delete out.felder['nk-gfl']; out.unsicher.push('nk-wfl', 'nk-gfl'); }
       const zweiSp = /Gesamt(?:kosten|betrag)\W{0,5}(?:\w+\W{1,3}){0,2}(?:Ihr(?:e)? )?Anteil/i.test(text);
       const wf = out.felder['nk-wfl'], gf = out.felder['nk-gfl'];
       for (const zl of z) {
@@ -551,7 +554,7 @@ const BriefLesen = (function () {
   // Kennungen für das Schreiben: Stelle (Briefkopf), Aktenzeichen, Nummer der Bedarfsgemeinschaft, Kindergeldnummer, Versichertennummer
   function kennungen(z, text) {
     const k = {};
-    const istStelle = (l) => /\b(Jobcenter|Landratsamt|Sozialamt|Bezirk|Stadt |Stadtverwaltung|Gemeinde|Wohngeld|Familienkasse|Pflegekasse|Krankenkasse|AOK|BKK|IKK|Barmer|DAK|Techniker|Knappschaft|Hausverwaltung|Immobilien|Wohnungs|Verwaltung)/i.test(l) && l.length <= 80 && !/\d{2}\.\d{2}\.\d{4}/.test(l) && !/@|E-Mail|Telefon|Sachbearbeit/i.test(l) && !/^[\wÄÖÜäöüß-]*bescheid\b/i.test(l); // „Wohngeldbescheid“ als Betreff ist keine Stelle (ML Kit, Fototest 03.12.2026)
+    const istStelle = (l) => /\b(Jobcenter|Landratsamt|Sozialamt|Bezirk|Stadt |Stadtverwaltung|Gemeinde|Wohngeld|Familienkasse|Pflegekasse|Krankenkasse|AOK|BKK|IKK|Barmer|DAK|Techniker|Knappschaft|Hausverwaltung|Immobilien|Wohnungs|Verwaltung)/i.test(l) && l.length <= 80 && !/\d{2}\.\d{2}\.\d{4}/.test(l) && !/@|E-Mail|Telefon|Sachbearbeit/i.test(l) && !/^[\wÄÖÜäöüß-]*bescheid\b/i.test(l) && !/^(?:bei|der|die|das|des|dem|den|für|im|in|am|an|vom|von|zur|zum|und|mit)\s/.test(l) && !/\bUhr\b|\d{1,2}:\d{2}|www\.|\.(?:de|example)\b/i.test(l); // nicht „bei der Muster-Krankenkasse“ (Zusatz unter dem Namen) und keine Fußzeile mit Öffnungszeiten oder Internetadresse (Fototest 04.12.2026); „Wohngeldbescheid“ als Betreff ist keine Stelle (ML Kit, Fototest 03.12.2026)
     // Briefkopf: erste passende Zeile oben; pdf.js liefert den Kopf manchmal erst nach Fußzeile und Text, dann nur mit Postleitzahl
     const stelle = z.slice(0, 8).find(istStelle) || z.slice(0, 40).find((l) => istStelle(l) && /\b\d{5}\b/.test(l));
     if (stelle) {
@@ -569,7 +572,8 @@ const BriefLesen = (function () {
       // Logo-Rest vor „Jobcenter …“/„Familienkasse …“ („Feng Jobcenter Musterstadt“): Diese Stellen heißen immer so am Anfang
       const kern = s.match(/\b(?:Jobcenter|Familienkasse)\b/);
       if (kern && kern.index > 0 && kern.index <= 12) s = s.slice(kern.index);
-      k.stelle = s;
+      // Nur das Gattungswort („Jobcenter“ ohne Ort, Foto quer, Fototest 04.12.2026): kein Empfänger, lieber leer
+      k.stelle = /^(?:Jobcenter|Sozialamt|Landratsamt|Wohngeldstelle|Pflegekasse|Krankenkasse|Familienkasse|Stadtverwaltung|Hausverwaltung|Verwaltung|Gemeinde|Stadt|Bezirk)$/i.test(s) ? null : s;
     }
     const m = (re) => { const x = text.match(re); return x ? x[1].replace(/\s+/g, ' ').trim() : null; };
     // BG-Nummer: „123 A 12345“ oder wie im BA-Bescheid „73514//0000002“ (Dienststelle // laufende Nummer)

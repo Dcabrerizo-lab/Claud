@@ -1,0 +1,52 @@
+Hausverwaltung Muster GmbH
+im Aufrag Ihres Vermieters
+Hausvenwalung Muster GmbH - Venwalterweg 8- 99999 Musterstadt
+Objekt Musterweg 12
+Wohnung Nr. 5, 2. OG links
+Mieter-Nr. 0012-05
+Herrn Telefon 0000 000000-12
+Max Beispiel 01.12.2026
+Datum
+Musterweg 12 Seite 1 von 2
+99999 Musterstadt
+Betriebskostenalbrechnung 2025
+Sehr geehrter Herr Beispiel,
+im Auftrag Ihres Vermieters erhalten Sie die Abrechnung der Betriebskosten für Ihre Wohnung.
+Abrechnungszeitraum: 01.01.2025 bis 31.12.2025
+Gesamtwohnfläche: 480,00 m²
+Ihre Wohnfläche: 72,00 m²
+Umlageschlüssel Gesamtkosten Ihr Anteil
+Kostenart
+Wohnfläche 1.240,00 € 186,00€
+Grundsteuer
+Wohnfläche 980,00€ 147,00 €
+Müllabfuhr
+Wohnfläche 2.400,00 360,00 €
+Hausmeister
+Wohnfläche 1.120,00 € 168,00 €
+Gebäudeversicherung
+Wohnfläche 360,00 € 54,00€
+Allgemeinstrom
+Wohnfläche 2.300,00€ 345,00 €
+Wasser und Abwasser
+Verbrauch 812,40 €
+Heiz- und Warmwasserkosten laut Abrechnung
+Messdienst
+2.072,40€
+Summe lhrer Kosten
+1.800,00€
+Ihre Vorauszahlungen gesamt (12 x 150,00 €)
+272,40 €
+Nachzahlung
+Bitte überweisen Sie die Nachzahlung innerhalb von 30 Tagen nach Erhalt dieser Abrechnung auf das
+unten genannte Konto (Verwendungszweck: NK 2025 0012-05).
+Ab 01.02.2027 beträgt Ihre monatliche Vorauszahlung 175,00 € (Anpassung nach S 560 Abs. 4 BGB).
+Bankverbindung
+Telefon 0000 0000O00-0 usterstadt
+Geschaftszeiten
+Hausverwaltung Muster GmbH info@hv-muster.example Musterbank nn on00 0000 0000 00
+Mo-Do 09:00-16:00 Uhr IBAN DE00 O
+Verwalteweg 8
+Fr 09:00--12:00 Uhr
+99999 Musterstadt
+Fiktives Muster- Testdokument SoLo - M15 alle Stellen, Nanen, Nummern und Bankdaten sind erfunden

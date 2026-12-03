@@ -1,0 +1,34 @@
+Stadt Musterstadt
+Wohngeldstelle
+Eingangsstempel
+Rathausplatz 2,99999 Musterstadt
+Antrag auf Wohngeld
+Mietzuschuss nach dem Wohngeldgesetz (WoGG)
+Bitte ausfüllen und Zutreffendes ankreuzen . Bitte in Druckbuchstaben schreiben. Nachweise bitte beifügen.
+1 Angaben zur Person der antragstellenden Person
+Familienname
+Vorname
+Geburtsdatum
+Straße., Hausnummer
+PLZ, Ort
+Staatsangehörigkeit Telefon (freiwillig)
+E-Mail (freiwillig)
+Familienstand
+Dledig O verheiratet / eingetragene Lebenspartnerschaft O geschieden verwitwet getrent lebend
+2. Art des Antrags
+D Erstantrag Weiterleisturngsantrag O Erhöhungsantrag Wohngeldnummer:
+3. Haushaltsmitglieder (einschließlich antragstellender Person)
+Name, Vorname Geburtsdatum Verwandtschaftsverhältnis Einkommen jalnein
+Nr.
+antragstellende Person
+1
+2
+3
+4
+4. Angaben zur Wohnung
+Einzugsdatum
+Zahl der Räume
+Gesamtfläche der Wohnung in m²
+Warmwasser: zentral dezentral
+Heizung: Zentralheizung Etagenheizung Einzelöfen
+Seite 1 von 2
