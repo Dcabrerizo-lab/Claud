@@ -8,8 +8,9 @@ Diese Datei ist die ausführliche Unterlage: Was verarbeitet die Texterkennung (
 SoLo sendet ab Build 154 **keine Daten** an David oder an Google. Im Formular gilt deshalb: **„Erhebt Daten: Nein. Teilt Daten: Nein.“** –
 aber erst umstellen, wenn **kein** Track mehr einen Build 153 oder älter anbietet (siehe Abschnitt 4).
 
-> **Achtung (03.12.2026):** Der automatische Netzmitschnitt (Abschnitt 7) hat eine Verbindung der App gefunden: Die eingebaute
-> WebView fragt bei Formularen `content-autofill.googleapis.com` ab. Bis das geklärt bzw. abgestellt ist, **nicht** auf „Nein“ umstellen.
+> **Stand 03.12.2026:** Der automatische Netzmitschnitt (Abschnitt 7) hatte eine Verbindung der App gefunden: Die eingebaute
+> WebView fragte bei Formularen `content-autofill.googleapis.com` ab (Issue #256). Abhilfe in der App (WebView-Netzsperre, Abschnitt 7);
+> Mitschnitt danach **grün** (Lauf 47182100355, Testlauf auf Branch `claude/pr-netz`). Gilt, sobald diese Änderung in main und im Build 154 ist.
 
 ## 2. Was ML Kit laut Google verarbeitet
 
@@ -40,7 +41,7 @@ Google sagt auf der Seite **nicht**, wie man das Melden abschaltet, und gibt **k
 
 **Automatischer Beleg:** Netzmitschnitt der echten App im Emulator bei jedem Lauf der schweren Tests (Abschnitt 7).
 Ist er grün, ersetzt er den Handtest am echten Handy (Abschnitt 5); der bleibt als zusätzlicher Beleg möglich.
-Stand 03.12.2026: **nicht grün** (Autofill-Abfrage der WebView, Abschnitt 7).
+Stand 03.12.2026: **grün** nach Abhilfe gegen die Autofill-Abfrage der WebView (Lauf 47182100355, Abschnitt 7).
 
 ## 4. Was David im Formular „Datensicherheit“ ankreuzt
 
@@ -129,6 +130,15 @@ des Formulars oder mehr), ist aus dem Mitschnitt **nicht** belegbar.
 Eine Quelle von Google, die das für WebView beschreibt oder ein Abschalten anbietet, wurde nicht gefunden (Suche 03.12.2026).
 Dasselbe Verhalten melden andere Entwickler auch bei abgeschaltetem Autofill-Dienst (forum.ionicframework.com, Thema 232382, abgerufen 03.12.2026).
 
-**Offen (Entscheidung nötig):** Abhilfe in der App suchen (z. B. Autofill für die WebView abschalten) und mit diesem Mitschnitt belegen,
-oder die Abfrage im Formular „Datensicherheit“ angeben. Erst bei grünem Mitschnitt gilt Abschnitt 1 („sendet keine Daten“).
+**Abhilfe (03.12.2026, `app/android/app/src/main/java/de/sozialleistungslotse/app/MainActivity.java`, Branch `claude/pr-netz`, PR #258):**
 
+| Schritt | Was | Ergebnis im Mitschnitt |
+|---|---|---|
+| 1 | WebView, Nachfahren und Fensterwurzel vom Android-Autofill ausgenommen (`setImportantForAutofill(IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS)`, ab Android 8), dazu `setSaveFormData(false)`. Nur in SoLo, Autofill des Handys bleibt sonst unverändert. | **reicht nicht** (Lauf 47176659015): weiter Abfrage an `content-autofill.googleapis.com`. Chromium fragt den Server unabhängig vom Android-Autofill ab; einen Schalter dafür bieten `WebSettings` und androidx.webkit nicht. |
+| 2 | Netzsperre nur für die WebViews von SoLo: androidx.webkit `ProxyController` leitet ihren Netzverkehr an einen Proxy auf dem Gerät, den es nicht gibt (127.0.0.1, Port 9), ohne direkten Ausweichweg. Die App-Seiten kommen aus dem Paket (`https://localhost`, vor dem Netz abgefangen), `localhost` ist ausgenommen. Native Teile (ML Kit, gebündelt) sind nicht betroffen. | **grün** (Lauf 47182100355, 03.12.2026): Kernel-Zähler der App 0 Pakete, Android-Datenzählung 0 Bytes, keine Sockets nach außen, kein `content-autofill` im Mitschnitt; Bedienablauf ohne Fehler (Leistungs-Check, Brief mit Text und Scan, ML Kit, Pflege, Fristen, Einstellungen). |
+
+Kein `autocomplete="off"` im Web-Teil: Es ändert an der Server-Abfrage von Chromium nichts und ist mit der Netzsperre überflüssig.
+
+**Grenze der Abhilfe:** Die Netzsperre braucht eine WebView mit „Proxy-Override“ (ab WebView 72, auf aktuellen Handys vorhanden).
+Fehlt das, startet SoLo trotzdem, dann wirkt nur Schritt 1. Der Mitschnitt lief mit WebView 124 und „Autofill mit Google“ als Autofill-Dienst.
+Links nach außen öffnen weiter den Browser (andere App), das ist von der Sperre nicht betroffen.

@@ -33,13 +33,6 @@ public class MainActivity extends BridgeActivity {
     }
 
     /**
-     * „SoLo sendet nichts“: Der Netzmitschnitt (Issue #256, tools/netz-mitschnitt.sh) fand im App-Prozess eine Abfrage an
-     * content-autofill.googleapis.com (Autofill der WebView, ca. 8–10 s nach dem Start). SoLo braucht kein Autofill:
-     * WebView und alle Nachfahren sowie die Fensterwurzel werden vom Android-Autofill ausgenommen (API 26+,
-     * View#setImportantForAutofill). setSaveFormData(false) schaltet zusätzlich das alte WebView-Formularspeichern ab
-     * (bis API 25 wirksam, danach ohne Wirkung). Wirkt nur in SoLo, nicht systemweit.
-     */
-    /**
      * Netzsperre für die WebView der App (Issue #256): setImportantForAutofill allein reichte nicht, der Netzmitschnitt
      * (Lauf 47176659015) fand weiter content-autofill.googleapis.com im App-Prozess. Chromium fragt den Autofill-Server
      * beim Erkennen von Formularen ab (components/autofill, AutofillCrowdsourcingManager), unabhängig von den Android-
@@ -63,6 +56,13 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    /**
+     * „SoLo sendet nichts“: Der Netzmitschnitt (Issue #256, tools/netz-mitschnitt.sh) fand im App-Prozess eine Abfrage an
+     * content-autofill.googleapis.com (Autofill der WebView, ca. 8–10 s nach dem Start). SoLo braucht kein Autofill:
+     * WebView und alle Nachfahren sowie die Fensterwurzel werden vom Android-Autofill ausgenommen (API 26+,
+     * View#setImportantForAutofill). setSaveFormData(false) schaltet zusätzlich das alte WebView-Formularspeichern ab
+     * (bis API 25 wirksam, danach ohne Wirkung). Wirkt nur in SoLo, nicht systemweit.
+     */
     @SuppressWarnings("deprecation")
     private void autofillAbschalten() {
         WebView wv = getBridge() == null ? null : getBridge().getWebView();
