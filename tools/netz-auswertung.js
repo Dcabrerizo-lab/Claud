@@ -20,6 +20,7 @@ const path = require('path');
 const TELEMETRIE = /(^|\.)(firebaselogging(-pa)?\.googleapis\.com|firebaseinstallations\.googleapis\.com|firebaseremoteconfig\.googleapis\.com|app-measurement\.com|crashlytics(reports)?\.googleapis\.com|firebase-settings\.crashlytics\.com|mlkit[a-z0-9-]*\.googleapis\.com)$/i;
 // Bekannte Ziele des Emulator-Systems (nur zur Einordnung im Bericht; entscheiden tun die UID-Zähler):
 const SYSTEM = [
+  [/^content-autofill\.googleapis\.com$/i, 'Autofill-Vorhersagen von Google (Chromium/WebView fragt zu Formularen ab; im App-Prozess = Befund)'],
   [/^(connectivitycheck\.gstatic\.com|www\.google\.com|clients[0-9]*\.google\.com|www\.gstatic\.com)$/i, 'Android-Netzprüfung (Captive-Portal-Test des Systems, Dienst „NetworkStack“)'],
   [/(^|\.)(time\.android\.com|pool\.ntp\.org|time\.google\.com)$/i, 'Uhrzeit (NTP) des Systems'],
   [/(^|\.)(mtalk\.google\.com|android\.clients\.google\.com|android\.googleapis\.com|play\.googleapis\.com|playatoms-pa\.googleapis\.com|[a-z0-9-]+\.googleapis\.com|[a-z0-9-]+\.gstatic\.com|[a-z0-9-]+\.google\.com|[a-z0-9-]+\.gvt[0-9]\.com|dl\.google\.com|[a-z0-9-]+\.googleusercontent\.com)$/i, 'Google Play-Dienste / System von Google im Emulator-Abbild „google_apis“'],
@@ -64,6 +65,7 @@ function ipAus(d, link) {
     r.sport = l4.readUInt16BE(0); r.dport = l4.readUInt16BE(2);
     const nutz = proto === 6 ? (l4.length >= 20 ? l4.subarray((l4[12] >> 4) * 4) : Buffer.alloc(0)) : l4.subarray(8);
     if (proto === 6) { r.syn = (l4[13] & 0x12) === 0x02; }
+    r.len = nutz.length;
     if (proto === 17 && (r.dport === 53 || r.sport === 53)) r.dns = dnsAus(nutz);
     if (proto === 6 && nutz.length > 5 && nutz[0] === 0x16 && nutz[5] === 0x01) r.sni = sniAus(nutz);
     if (proto === 6 && /^(GET|POST|PUT|HEAD) /.test(nutz.subarray(0, 5).toString('latin1'))) { const h = /\r\nHost: *([^\r\n]+)/i.exec(nutz.toString('latin1')); if (h) r.host = h[1].trim(); }
@@ -167,9 +169,27 @@ function sockets(text) {
     const rem = f[3]; const m = /^([0-9A-F]+):([0-9A-F]+)$/i.exec(rem); if (!m) continue;
     const ip = hexIp(m[1]), port = parseInt(m[2], 16);
     if (port === 0 || ip === '0.0.0.0' || ip === '::' || /^127\./.test(ip) || ip === '::1') continue;
-    const k = ip + ':' + port; aussen.set(k, (aussen.get(k) || 0) + 1);
+    const lp = /:([0-9A-F]+)$/i.exec(f[2] || ''); const lport = lp ? parseInt(lp[1], 16) : 0;
+    const k = ip + ':' + port; const a = aussen.get(k) || { ziel: k, ip, port, n: 0, lports: [] };
+    a.n++; if (lport && !a.lports.includes(lport)) a.lports.push(lport); aussen.set(k, a);
   }
-  return [...aussen.entries()].map(([ziel, n]) => ({ ziel, n }));
+  return [...aussen.values()];
+}
+// Verbindungen der App im Mitschnitt: Pakete mit dem lokalen Port eines App-Sockets (Name aus TLS-SNI bzw. DNS)
+function appVerbindungen(pakete, socks) {
+  const namen = new Map(); for (const p of pakete) if (p.dns && p.dns.antwort) for (const ip of p.dns.ips) namen.set(ip, p.dns.fragen[0]);
+  return socks.map((s) => {
+    const r = { ziel: s.ziel, ports: s.lports, pakete: 0, bytesRaus: 0, erstes: 0, namen: [] };
+    for (const p of pakete) {
+      const raus = p.dst === s.ip && p.dport === s.port && s.lports.includes(p.sport);
+      const rein = p.src === s.ip && p.sport === s.port && s.lports.includes(p.dport);
+      if (!raus && !rein) continue;
+      r.pakete++; if (raus) r.bytesRaus += p.len || 0; if (!r.erstes) r.erstes = p.ts;
+      if (p.sni && !r.namen.includes(p.sni)) r.namen.push(p.sni);
+    }
+    if (!r.namen.length && namen.get(s.ip)) r.namen.push(namen.get(s.ip) + ' (DNS, Adresse von mehreren Diensten genutzt)');
+    return r;
+  });
 }
 
 // ---------- Entscheidung ----------
@@ -187,10 +207,10 @@ function entscheide(d) {
   if (d.wlan !== 'aus') fehlt.push('WLAN war nicht aus: der Mitschnitt (nur Mobilfunk-Schnittstelle) wäre unvollständig');
   if (ipt.pakete > 0) gruende.push('Kernel-Zähler: ' + ipt.pakete + ' Pakete (' + ipt.bytes + ' Bytes) der App-UID nach außen');
   if (ns.bytes > 0) gruende.push('Android-Datenzählung: ' + ns.bytes + ' Bytes für die App');
-  if (d.sockets.length) gruende.push('Sockets der App mit Ziel außerhalb: ' + d.sockets.map((s) => s.ziel).join(', '));
+  if (d.sockets.length) gruende.push('Sockets der App mit Ziel außerhalb: ' + d.sockets.map((s) => { const v = (d.appVerb || []).find((x) => x.ziel === s.ziel); return s.ziel + (v && v.namen.length ? ' (' + v.namen.join(', ') + ')' : ''); }).join(', '));
   const tele = d.ziele.filter((z) => z.phase === 'App-Zeit' && einordnen(z.namen).telemetrie);
   const hinweise = [];
-  if (tele.length) hinweise.push('Diagnose-Ziele von Google/Firebase während der App-Zeit (andere UID als die App, Zähler der App 0): ' + tele.map((z) => z.namen.join('/') || z.ziel).join(', '));
+  if (tele.length) hinweise.push('Diagnose-Ziele von Google/Firebase während der App-Zeit (' + (gruende.length ? 'nicht über die Sockets der App' : 'andere UID als die App, Zähler der App 0') + '): ' + tele.map((z) => z.namen.join('/') || z.ziel).join(', '));
   return { ergebnis: gruende.length ? 'befund' : fehlt.length ? 'unvollständig' : 'ok', gruende, fehlt, hinweise };
 }
 
@@ -216,6 +236,12 @@ function bericht(d, e) {
   L.push('| Datatransport (Sendeweg von ML Kit) in der App verworfen: Logcat der App „backend \'cct\' is not registered“ | ' + d.cct + ' Mal | ≥ 1 (Ereignis verworfen statt gesendet) |');
   L.push('| ML Kit ausgelöst | ' + (d.mlkit ? 'ja: „' + d.mlkit + '“' : 'nein') + ' | ja |');
   L.push('');
+  if ((d.appVerb || []).length) {
+    L.push('## Verbindungen der App (über den lokalen Port der App-Sockets im Mitschnitt gefunden)', '');
+    L.push('| Zeit (UTC) | Ziel | Name (TLS-SNI) | Pakete | Bytes vom Gerät (Nutzdaten) | Einordnung |', '|---|---|---|---|---|---|');
+    for (const v of d.appVerb) L.push('| ' + (v.erstes ? t(v.erstes).slice(11) : '–') + ' | ' + v.ziel + ' | ' + (v.namen.join(', ') || '–') + ' | ' + v.pakete + ' | ' + v.bytesRaus + ' | ' + einordnen(v.namen.map((n) => n.split(' ')[0])).text + ' |');
+    L.push('');
+  }
   L.push('## Alle Ziele im Mitschnitt', '');
   L.push('Der Mitschnitt enthält den Verkehr des ganzen Emulators. Zugeordnet zur App wird nur über die UID-Zähler oben.');
   L.push('Ziele, die nicht zur App gehören, laufen unter anderen UIDs (System, Google Play-Dienste): Hätte die App sie aufgerufen, stünden die Zähler der App nicht bei 0.');
@@ -249,6 +275,7 @@ function auswerten(ordner, pcapDatei) {
     pcapPakete: pcap.pakete.length, pcapFehler: pcap.fehler || ''
   };
   d.ziele = ziele(pcap.pakete, von, bis || von);
+  d.appVerb = appVerbindungen(pcap.pakete, d.sockets);
   const e = entscheide(d);
   if (d.pcapFehler) e.fehlt.push('pcap: ' + d.pcapFehler);
   return { d, e, text: bericht(d, e) };
@@ -307,6 +334,7 @@ function selbsttest() {
   a = auswerten(tmp, path.join(tmp, 'a.pcap'));
   ok('Kernel-Zähler > 0: Befund', a.e.ergebnis === 'befund' && /12 Pakete/.test(a.e.gruende.join()), a.e);
   ok('Socket nach außen erkannt (172.217.2.2:443)', a.d.sockets.some((s) => s.ziel === '172.217.2.2:443'), a.d.sockets);
+  ok('Verbindung der App mit lokalem Port 50000 aufgeführt', a.d.appVerb.length === 1 && a.d.appVerb[0].ports[0] === 50000, a.d.appVerb);
   schreib('iptables-nachher.txt', ''); schreib('netstats-nachher.txt', ''); schreib('sockets.txt', '');
   a = auswerten(tmp, path.join(tmp, 'a.pcap'));
   ok('ohne UID-Zählung: unvollständig', a.e.ergebnis === 'unvollständig', a.e);
@@ -334,4 +362,4 @@ if (require.main === module) {
   if (e.ergebnis !== 'ok') console.log('::error::Netzmitschnitt: ' + e.ergebnis + ' – ' + e.gruende.concat(e.fehlt).join('; '));
   process.exit(e.ergebnis === 'ok' ? 0 : 1);
 }
-module.exports = { leseNetz, ziele, einordnen, iptablesPakete, netstatsBytes, sockets, entscheide, auswerten };
+module.exports = { leseNetz, ziele, appVerbindungen, einordnen, iptablesPakete, netstatsBytes, sockets, entscheide, auswerten };
