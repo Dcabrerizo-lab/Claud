@@ -119,5 +119,6 @@
   "fri.push.heute": "Bugün bir süre doluyor.",
   "fri.push.heuteMehr": "Bugün {m} süre doluyor.",
   "fri.push.mehr": "Ayrıntılar SoLo'da „Klasörüm“ altında.",
-  "fri.push.kanal": "Süreler"
+  "fri.push.kanal": "Süreler",
+  "fri.feld.datum.pruefen": "Mektubun tarihi (mektuptan okundu, mektupla karşılaştırılmalı)"
 }

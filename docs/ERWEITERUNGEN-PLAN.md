@@ -47,6 +47,25 @@ Offen: (1) Somali, Paschtu, Dari, Persisch der neuen Sätze nicht muttersprachli
 
 Nachtrag 02.12.2026 (zweiter PR): Die offenen Punkte (3), (4) und (5) sind erledigt. (3) `fri.wid.wg` nennt die Wahl „Widerspruch oder gleich Klage“ (z. B. Bayern, Art. 12 Abs. 1 Nr. 4 AGVwGO). (4) Widerspruchsbescheid: „Frist merken“ speichert die Art `klage`, der Knopf „Widerspruch schreiben“ ist ausgeblendet, Hinweis `bp.wsb.hilfe` (§ 90 SGG, § 81 Abs. 1 VwGO). (5) Mitwirkung mit erwähntem „Widerspruch einlegen“ bleibt Mitwirkung (`mitwirkungKlar`). Offen bleiben (1) und (2).
 
+Nachtrag 03.12.2026 (Verkaufsprüfung, Branch `claude/sg-brief`): Offener Punkt (2) erledigt. Die Erklärtexte stehen als `bp.erkl.anh`, `bp.erkl.mit`, `bp.erkl.termin`, `bp.erkl.kg` in `src/lang/zusatz/*.json` (13 Sprachen), Einfache Sprache (`src/lang/einfach/zusatz.json`) und Sie-Ebene (`src/lang/sie/de, einfach, tr, ru, uk, pl, ro, fr`); `src/app.js` zeigt sie über den Schlüssel. Deutscher Text unverändert gleich `BriefLesen.ERKLAERUNG` (Test `test/test-brief-sg.js`). Inhalt rechtlich unverändert; Übersetzungen nicht muttersprachlich geprüft (wie (1)). Dazu: SoLo Pflege & Rente siezt in „Brief prüfen“ (Wörterbuch `src/lang/sie/brief/brief.json`), „Frist merken“ bei Dauer-Fristen rechnet nur mit dem geprüften Briefdatum im Feld.
+
+### Prüfvermerk (03.12.2026): Brief – Übersetzungen und Fassungen (`bp.erkl.*`, `bp.abgeben.*`, Einfach „Nicht geprüft“)
+
+Unabhängige Prüfung auf Branch `claude/sg-brief`. Amtliche Quellen abgerufen am 03.12.2026 (gesetze-im-internet.de). Übersetzungen per Rückübersetzung geprüft, nicht muttersprachlich.
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Paschtu `bp.erkl.anh`: „bevor“ fehlte. Der Satz sagte: Die Anhörung findet statt, wenn das Amt zu deinen Ungunsten entscheidet (Sinn verkehrt, Anhörung wirkt nutzlos). | hoch | `src/lang/zusatz/ps.json`: „مخکې له دې کېږي چې …“ (bevor). | § 24 Abs. 1 SGB X |
+| Türkisch `bp.erkl.anh` (Du und Sie): „ödemeyi kesmeden“ heißt eher „Zahlung einstellen“ als „kürzen“ (verschärft). | mittel | „ödemeyi azaltmadan“ (kürzen) in `zusatz/tr.json`, `sie/tr.json`. | deutscher Text |
+| Französisch `bp.abgeben.amt` (Du und Sie): „preuve de dépôt“ ist der Beleg der Aufgabe bei der Post, nicht des Einwurfs beim Empfänger. | niedrig | „preuve de remise dans la boîte aux lettres“ in `zusatz/fr.json`, `sie/fr.json`. | deutscher Text |
+| Arabisch `bp.abgeben.amt/.vermieter`: „إثبات الإيداع“ gleiches Missverständnis (Aufgabe statt Einwurf). | niedrig | Amt: „… في صندوق بريد المستلم“ ergänzt; Vermieter: deutscher Begriff Einwurf-Einschreiben genannt (wie in den anderen Sprachen). | deutscher Text |
+| Dari `bp.erkl.termin`: „تذکره“ meint den afghanischen Ausweis; gemeint ist jeder Ausweis. | niedrig | „سند هویت (Ausweis)“. | deutscher Text |
+| Geprüft und richtig: Paragrafen und Fristen in allen 13 Sprachen, Einfach und Sie identisch (§ 66 SGB I; § 32, § 7b Abs. 4, § 39 SGB II; §§ 122, 347, 355 AO; „ein Monat“, „vierter Tag“, „drei Termine“). „kann“ bleibt überall „kann“ (keine Zusage, keine Verschärfung). fa, fa-AF, ps in Höflichkeitsform. Sie-Fassungen (de, einfach, tr, ru, uk, pl, ro, fr) sinngleich. | – | keine | § 32 SGB II (wiederholt, 30 %, ein Monat), § 7b Abs. 4 SGB II (drei aufeinanderfolgende Meldeaufforderungen), gesetze-im-internet.de |
+| `bp.abgeben.amt` fachlich richtig: Widerspruch schriftlich, in elektronischer Form (qualifizierte Signatur) bzw. schriftformersetzend oder zur Niederschrift; eine einfache E-Mail genügt nicht. „in der Regel“ ist richtig, weil das Schreiben an die Pflegekasse nicht immer ein Widerspruch ist. | – | keine | § 84 Abs. 1 SGG; § 70 Abs. 1 VwGO; § 36a Abs. 2, 2a SGB I, gesetze-im-internet.de |
+| Einfache Sprache, 6 Hinweise „Nicht geprüft“ (`src/lang/einfach/brief/brief.json`): inhaltlich gleich dem Standardtext; § 6a Abs. 8 BKGG (6 Monate), § 82a SGB XII, § 259 BGB, 150/300 € unverändert. | – | keine | Abgleich mit `erweiterungen/bescheid-*.js`, `nebenkosten.js` |
+
+Offen: (1) Somali, Paschtu, Dari, Persisch, Arabisch weiter nicht muttersprachlich geprüft. (2) Knöpfe am Schreiben („Als PDF teilen“, „Drucken“, „PDF speichern“, `src/app.js` `schreibenKnopf`) sind fest deutsch im Code; nicht Teil dieser Prüfung.
+
 ## Prüfvermerk (02.12.2026): Bescheid-Prüfung Privat / Profi aus PR #230
 
 Unabhängige Prüfung. Gesetzestexte abgerufen am 02.12.2026 auf gesetze-im-internet.de. BGH I ZR 113/20 wurde nicht erneut abgerufen (Stand: Projektunterlage `docs/PRUEFUNG-ANWALT.md`).

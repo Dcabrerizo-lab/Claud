@@ -69,12 +69,22 @@ function ohneVorschau(n) {
 }
 // Kennungen und Werte, die keine Texte sind (Element-IDs, Klassen-Werte)
 const KEINE = new Set(['pf-zeile-5K', 'zuWenig', 'pruefen', 'passt']);
+// Hinweise „Nicht geprüft: …“ der Rechenbausteine (erweiterungen/bescheid-*.js, nebenkosten.js: Feld grenzen), erscheinen unter jedem
+// Ergebnis (Verkaufsprüfung 03.12.2026: auch sie in Einfacher Sprache). Aus dem Quelltext gelesen, damit Wörterbuch und Code gleich bleiben.
+function modul() {
+  const out = [];
+  for (const f of ['bescheid-sgb2.js', 'bescheid-gsa.js', 'bescheid-wg.js', 'bescheid-kiz.js', 'nebenkosten.js']) {
+    const src = fs.readFileSync(path.join(ROOT, 'erweiterungen', f), 'utf8');
+    for (const m of src.matchAll(/grenzen\s*[:=]\s*'([^']+)'(?:\s*\+\s*\(\w+\s*\?\s*'([^']+)')?/g)) { out.push(norm(m[1])); if (m[2]) out.push(norm(m[2])); }
+  }
+  return out;
+}
 function alle() {
   const st = statisch();
   const js = skript('vorschau.js', ohneVorschau);
   const BL = require(path.join(ROOT, 'erweiterungen', 'brief-lesen.js'));
   const bl = Object.values(BL.ARTEN).map((a) => a.titel).concat(Object.values(BL.ERKLAERUNG), ['1 Monat', '1 Woche']);
-  return { statisch: st, skript: [...js.keys()], zeilen: js, briefLesen: bl };
+  return { statisch: st, skript: [...js.keys()], zeilen: js, briefLesen: bl, modul: modul() };
 }
 module.exports = { alle, norm };
 if (require.main === module) { const a = alle(); console.log(JSON.stringify({ statisch: a.statisch.length, skript: a.skript.length, bl: a.briefLesen.length })); for (const s of a.skript) console.log(a.zeilen.get(s) + '\t' + s); }

@@ -150,6 +150,7 @@ const E = {
     const k = s.w.FristenOrdner.briefKnopf(text, 'mit');
     s.d.body.appendChild(k);
     ck('[fristen-dom] Knopf mit freiwilligem Feld „Brief bekommen am“, nichts gespeichert', !!k.querySelector('input[type=date]') && /Brief bekommen am/.test(k.textContent) && !m7['lotse.fristliste']);
+    ck('[fristen-dom] Dauer-Frist: Briefdatum steht zum Prüfen im eigenen Feld (keine stille Rechnung mit dem erkannten Datum)', k.querySelector('input.fri-datum') && k.querySelector('input.fri-datum').value === tagIn(-3) && /bitte mit dem Brief vergleichen/.test(k.textContent));
     s.klick(knopf(k, 'Frist merken'));
     const gespeichert = JSON.parse(m7['lotse.fristliste'] || '{"e":[]}').e;
     ck('[fristen-dom] Nach dem Tipp: Knopf zeigt „Gemerkt ✓“', knopf(k, 'Frist merken').textContent === 'Gemerkt ✓');
@@ -187,7 +188,14 @@ const E = {
     ck('[fristen-dom] Befund 1: geänderter Tag gespeichert (Fest), keine Briefzeile gespeichert', g.length === 1 && g[0].bis === '2026-12-14' && g[0].wort === 'fest' && !/äußern|bewilligt/.test(m['lotse.fristliste']), g);
     const ab = 'Jobcenter Musterstadt\nDatum: 01.12.2026\nAufforderung zur Mitwirkung\nBitte reichen Sie die Unterlagen innerhalb von zwei Wochen ab Datum dieses Schreibens ein.';
     const k2 = s.w.FristenOrdner.briefKnopf(ab, 'mit'); s.d.body.appendChild(k2);
-    ck('[fristen-dom] Befund 2: „ab Datum dieses Schreibens“: kein Feld „bekommen am“', !k2.querySelector('input') && !/bekommen am/.test(k2.textContent));
+    const d2 = k2.querySelector('input.fri-datum');
+    ck('[fristen-dom] Befund 2: „ab Datum dieses Schreibens“: kein Feld „bekommen am“, Briefdatum vorausgefüllt zum Prüfen', k2.querySelectorAll('input').length === 1 && d2 && d2.value === '2026-12-01' && /bitte mit dem Brief vergleichen/.test(k2.textContent) && !/bekommen am/.test(k2.textContent), k2.textContent);
+    // Verkaufsprüfung 03.12.2026: gerechnet wird nur mit dem geprüften Datum im Feld (falsch gelesenes Datum korrigiert → andere Frist)
+    const k2b = s.w.FristenOrdner.briefKnopf(ab.replace('01.12.2026', '07.12.2026'), 'mit'); s.d.body.appendChild(k2b);
+    k2b.querySelector('input.fri-datum').value = '2026-12-01';
+    s.klick(knopf(k2b, 'Frist merken'));
+    ck('[fristen-dom] Briefdatum im Feld korrigiert: Frist ab dem korrigierten Datum (15.12.2026, nicht 21.12.2026)', /15\.12\.2026/.test(k2b.textContent) && !/21\.12\.2026/.test(k2b.textContent), k2b.textContent);
+    s.w.FristenOrdner.entfernen(JSON.parse(m['lotse.fristliste']).e.find((e) => e.art === 'mit').id);
     s.klick(knopf(k2, 'Frist merken'));
     const g2 = JSON.parse(m['lotse.fristliste']).e.find((e) => e.art === 'mit');
     ck('[fristen-dom] Befund 2: ab Briefdatum gerechnet: 15.12.2026, Gerechnet', g2 && g2.bis === '2026-12-15' && g2.wort === 'gerechnet' && g2.basis.abBrief === true, g2);
