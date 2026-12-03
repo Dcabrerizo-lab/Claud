@@ -31,7 +31,26 @@ for (const b of briefe) {
   if (/^jc-/.test(s.art)) ok(`${b.id}: Unterart ${s.art.slice(3)}`, L.unterart(b.text) === s.art.slice(3), L.unterart(b.text));
   if (s.datum && !/falsch gelesen/.test(b.id) && !['mb', 'vb'].includes(s.art) && !/^13 /.test(b.id)) ok(`${b.id}: Briefdatum`, L.lies(b.text, null).datum === s.datum, L.lies(b.text, null).datum);
   // Bescheide mit Monatsfrist, die SoLo nicht nachrechnet (Rente, Krankenkasse): Datum für das Fristende (G10)
+  if (s.bg) ok(`${b.id}: BG-Nummer ${s.bg}`, L.lies(b.text, kachel).felder['bs-bg'] === s.bg, L.lies(b.text, kachel).felder);
   if (s.art === null && s.dauer === '1M') { const a = L.andere(b.text); ok(`${b.id}: Monatsfrist mit Bescheiddatum`, a.bescheid && a.datum === s.datum && a.fristen.length && /^Monats$/.test(a.fristen[0].frist), a); }
+}
+// Fototest 03.12.2026 (Texterkennung tesseract bzw. ML Kit): Satzzeichen vor Datum/Nummer, Punkt statt Doppelpunkt, Unterstrich,
+// Leerzeichen in der Nummer, „/“ statt „//“. Erfundene Nummern. „Mein Zeichen“ ist nie die BG-Nummer.
+{
+  const jc = (zeilen) => 'Jobcenter Musterstadt\n' + zeilen + '\nBewilligung von Leistungen zur Sicherung des Lebensunterhalts nach dem SGB II\nBedarfsgemeinschaft\nZahlbetrag monatlich 1.000,00';
+  const BG = [
+    ['BG-Nummer. _48213//0005719', '48213//0005719'], ['BG-Nummer: 48213//0005719', '48213//0005719'], ['BG-Nummer; „48213 // 0005719', '48213//0005719'],
+    ['BG-Nummer: 482 13//000 5719', '48213//0005719'], ['BG-Nummer: 48213/0005719', '48213//0005719'], ['BG Nummer ,48213/ /0005719', '48213//0005719'],
+    ['BG-Nr. 321A7654321', '321A7654321'], ['BG-Nummer: 321 A 7654321', '321 A 7654321'], ['Nummer der Bedarfsgemeinschaft: 48213//0005719', '48213//0005719']
+  ];
+  for (const [zl, soll] of BG) ok(`[Foto] BG-Nummer aus „${zl}“`, L.lies(jc('Mein Zeichen: 67890\n' + zl), 'jc').felder['bs-bg'] === soll, L.lies(jc('Mein Zeichen: 67890\n' + zl), 'jc').felder);
+  ok('[Foto] „Mein Zeichen“ ohne BG-Nummer wird nicht zur BG-Nummer', L.lies(jc('Mein Zeichen: 67890'), 'jc').felder['bs-bg'] == null, L.lies(jc('Mein Zeichen: 67890'), 'jc').felder);
+  ok('[Foto] „Mein Zeichen“ mit unlesbarer BG-Nummer wird nicht zur BG-Nummer', L.lies(jc('Mein Zeichen: 67890\nBG-Nummer: ____'), 'jc').felder['bs-bg'] == null);
+  ok('[Foto] Aktenzeichen bleibt Ersatz, wenn keine BG-Nummer da ist', L.lies(jc('Aktenzeichen: 55-AB/123'), 'jc').felder['bs-bg'] === '55-AB/123', L.lies(jc('Aktenzeichen: 55-AB/123'), 'jc').felder);
+  const DAT = ['Datum ‚14.10.2026', 'Datum. 14.10.2026', 'Datum: _14.10.2026', 'Datum „14.10.2026', 'Datum:14.10.2026', 'Datum , 14.1O.2026', '‚14.10.2026'];
+  for (const zl of DAT) ok(`[Foto] Briefdatum aus „${zl}“`, L.lies(jc('Mein Zeichen: 67890\n' + zl), 'jc').datum === '2026-10-14', L.lies(jc(zl), 'jc').datum);
+  ok('[Foto] Geburtsdatum bleibt kein Briefdatum', L.lies(jc('Geburtsdatum ‚14.10.1990\nGeburtsdatum. 03.05.2001'), 'jc').datum === null);
+  ok('[Foto] „Ihr Antrag vom“ bleibt kein Briefdatum', L.lies(jc('auf Ihren Antrag vom ‚20.09.2026'), 'jc').datum === null);
 }
 ok('Wohngeld, Pflege, Sozialamt: keine falsche Unterart (Erwerbsminderung ist keine Minderung)', L.unterart(briefe.find((b) => /^24 /.test(b.id)).text) === null);
 ok('Mahnbescheid mit Lesefehler „Mahn bescheid“ erkannt (G8)', L.andere(briefe.find((b) => /^10 /.test(b.id)).text).mahnbescheid);
