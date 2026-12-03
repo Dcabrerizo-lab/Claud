@@ -808,3 +808,4 @@ Brief prüfen → Jobcenter, Sozialamt oder „Anderer Brief oder Formular“ (B
 | Pflege-Gegenrechnung: jeder Pflegegrad und jede Altersgruppe kommt in den Zufallsfällen vor | ✓ | `Abdeckung` |
 | Link-Prüfung (wöchentlich): gesetze-im-internet.de und Verbindungs-Zeitlimits gelten als „nicht prüfbar“, nicht als tot; Umzug einer Startseite nur Hinweis; Präfixe/Platzhalter werden nicht geprüft | ✓ | `gesetze-im-internet.de`, `Umzug` |
 | Beratungsstellen Bayern (`content/beratung-bayern.json`): drei Tippfehler in Webadressen der StMAS-Liste in `tools/build-beratung.js` berichtigt (Caritas Weilheim-Schongau, München Süd/Ost, Bamberg-Forchheim; im Browser geprüft 03.12.2026) | ✓ | |
+| Landratsamt Freyung-Grafenau (`content/behoerden-bayern.json`, 09272): Website `landkreis-frg.de` gibt es nicht mehr → `https://www.freyung-grafenau.de/` (Domain des amtlichen Impressums, abgerufen 03.12.2026; Ausnahme `WEB_NEU` in `tools/build-behoerden.js`) | ✓ | |
