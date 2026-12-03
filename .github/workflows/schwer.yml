@@ -8,6 +8,7 @@ name: Schwere Tests
 # (Die Knopfdruck-Variante erscheint erst, wenn diese Datei auch im Haupt-Branch liegt.)
 # Zusätzlich: schwer-regeln.yml ruft bei Push auf main mit Änderung an src/rules.js nur die Rechen-Jobs auf
 # (Rastertest, Logik-Test, Mutationstest; nur_logik: true). Browser, Emulator und iOS bleiben bei Sonntag/Release/Knopfdruck.
+# Fototest (Job android-fotos): Musterbrief-Fotos mit ML Kit; allein per Knopfdruck mit „nur_fotos“ (docs/PRUEFUNGEN.md, „Fototest (ML Kit)“).
 on:
   workflow_call:
     inputs:
@@ -16,6 +17,11 @@ on:
         type: boolean
         default: false
   workflow_dispatch:
+    inputs:
+      nur_fotos:
+        description: Nur Fototest (Musterbrief-Fotos mit ML Kit im Android-Emulator), sonst nichts
+        type: boolean
+        default: false
   schedule:
     - cron: '37 2 * * 0'   # jeden Sonntag früh, damit Umbauten nicht tagelang unbemerkt Tests brechen
   push:
@@ -25,12 +31,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: schwer-${{ github.ref }}
+  group: schwer-${{ github.ref }}${{ inputs.nur_fotos && '-fotos' || '' }}
   cancel-in-progress: false
 
 jobs:
   raster:
     name: Rastertest 3 Millionen Haushalte
+    if: ${{ !inputs.nur_fotos }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -44,6 +51,7 @@ jobs:
 
   eigenschaften:
     name: Logik-Test 1 Million Haushalte
+    if: ${{ !inputs.nur_fotos }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -62,6 +70,7 @@ jobs:
 
   mutation:
     name: Mutationstest Teil ${{ matrix.teil }}/3
+    if: ${{ !inputs.nur_fotos }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -106,7 +115,7 @@ jobs:
 
   browser:
     name: Browsertests ${{ matrix.browser }} Teil ${{ matrix.teil }}/4
-    if: ${{ !inputs.nur_logik }}
+    if: ${{ !inputs.nur_logik && !inputs.nur_fotos }}
     runs-on: ubuntu-latest
     timeout-minutes: 40   # ein Viertel der Arbeit; ungeteilt brauchte der Job bis 75 Minuten
     strategy:
@@ -151,7 +160,7 @@ jobs:
 
   android-geraete:
     name: Android-Emulator API ${{ matrix.api }}
-    if: ${{ !inputs.nur_logik }}
+    if: ${{ !inputs.nur_logik && !inputs.nur_fotos }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -198,9 +207,53 @@ jobs:
             ui-*.xml
           if-no-files-found: ignore
 
+  # Fototest: die Musterbrief-Fotos aus test/fotos (fiktiv) über „Brief prüfen → Foto“ mit der echten Texterkennung (ML Kit) lesen
+  # und mit test/fotos/soll.json vergleichen. Tabelle in der Zusammenfassung, Rohdaten als Artefakt fotos-ergebnis.
+  # Rot nur bei Absturz oder fehlendem Text (tools/emulator-fotos.js). Allein starten: Run workflow mit „nur_fotos“.
+  android-fotos:
+    name: Fototest ML Kit (Android-Emulator API 35)
+    if: ${{ !inputs.nur_logik }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm ci
+        working-directory: app
+      - run: npm run build:app
+      - name: Debug-APK bauen
+        working-directory: app/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: KVM für den Emulator freischalten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Fotos über „Brief prüfen → Foto“ lesen und mit soll.json vergleichen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: adb install -r app/android/app/build/outputs/apk/debug/app-debug.apk && timeout 1200 node tools/emulator-fotos.js
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fotos-ergebnis
+          path: |
+            fotos-ergebnis.json
+            emulator-fotos.png
+          if-no-files-found: ignore
+
   ios:
     name: iOS (Simulator-Build)
-    if: ${{ !inputs.nur_logik }}
+    if: ${{ !inputs.nur_logik && !inputs.nur_fotos }}
     runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
