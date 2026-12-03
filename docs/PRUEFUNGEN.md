@@ -82,6 +82,28 @@ Offen (nicht umgesetzt, Entscheidung oder eigener Auftrag nötig):
 | Stufe „schafft es meistens allein“ wird mit „braucht nur ab und zu Hilfe“ erklärt. Nach den Richtlinien ist auch überwiegend selbständig, wer jedes Mal nur wenig Hilfe braucht (Bereitlegen, Auffordern, Anwesenheit zur Sicherheit) | Gering | Erklärung auf „nur wenig Hilfe“ umstellen | BRi 5.8.3 |
 | Neue Übersetzungen (3 Texte je Sprache) ohne muttersprachliche Prüfung, vor allem Paschtu und Somali | Gering | In die Sprachpakete aufnehmen | – |
 
+### Prüfvermerk (03.12.2026, Gutachten-Import: Kästchen lesen und Gegenrechnung der gewichteten Punkte, PR #264)
+
+Geprüft: `erweiterungen/pflege-import.js` (`kaestchen`, `angabenAus`, `gegenrechnung`), Hinweis in `erweiterungen/vorschau.js` (`#pf-gegen`), Einfache Sprache in `src/lang/einfach/brief/brief.json`.
+Quellen (alle Abruf 03.12.2026): § 15 SGB XI, Anlage 1 und Anlage 2 zu § 15 (gesetze-im-internet.de/sgb_11/__15.html, anlage_1.html, anlage_2.html); Begutachtungs-Richtlinien des Medizinischen Dienstes Bund vom 26.08.2026 (md-bund.de/fileadmin/dokumente/Publikationen/SPV/Begutachtungsgrundlagen/BRi_Pflege_26_08_2026.pdf): Kapitel 5.10.1 (Berechnungsregeln), Kapitel 6 (Kinder), Formulargutachten Erwachsene und Kinder; § 84 Abs. 1 und § 66 SGG (Widerspruchsfrist).
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Punktbereiche und gewichtete Punkte aller 6 Module, Höchstsummen 15 / 33 / 65 / 54 / 15 / 18, Modul 3 Spalten 0 / 1 / 3 / 5, Kriteriennummern 4.1.1 bis 4.6.6 (Kinder: KF …) | Kein Fehler | – | Anlage 1 und 2 zu § 15 SGB XI; BRi 5.10.1 und Formulargutachten |
+| Muster: Modul 1 Summe 5 → 5 (Gutachten 2,50), Modul 6 Summe 6 → 7,5 (Gutachten 3,75) wird richtig gemeldet | Kein Fehler | – | Anlage 2: Modul 1 „4 – 5“ → 5; Modul 6 „4 – 6“ → 7,5 |
+| Module 2 und 3 haben nur einen gemeinsamen Wert (der höhere). Schreibt ein Gutachten beim niedrigeren Modul 0 („entfällt“) oder bei beiden den gemeinsamen Wert, kam der Hinweis „passen nicht zur gesetzlichen Tabelle“ zu Unrecht | Mittel (falscher Hinweis) | Kein Hinweis bei 0 im nicht höheren Modul und beim gemeinsamen Wert; fehlt das andere Modul, wird nur gemeldet, was nie stimmen kann (über 0, unter dem Tabellenwert). Test über alle Kombinationen der Summen und Werte | § 15 Abs. 3 Satz 2 SGB XI; Anlage 2 („Höchster Wert aus Modul 2 oder Modul 3“); BRi 5.10.1 |
+| „11.25“ (Punkt statt Komma) wurde als 11 gelesen, „2 50“ als 2 → falscher Hinweis möglich | Mittel (falscher Hinweis) | Punkt als Dezimalzeichen erlaubt; Hinweis nur, wenn der gelesene Wert ein Tabellenwert des Moduls ist (sonst eher Lesefehler) | Anlage 2 (nur 5 Werte je Modul möglich) |
+| Hinweistext behauptete als Tatsache „Die Punkte im Gutachten passen nicht …“; kein Wort dazu, dass auch das Lesen falsch sein kann, dass der Pflegegrad gleich bleiben kann, und wogegen man sich wehrt | Mittel (zu sichere Aussage) | Neuer Text: „Bitte nachsehen bei Modul … Gelesen wurden … Nach der gesetzlichen Tabelle wären es … Zuerst beide Zahlen mit dem Gutachten vergleichen … prüfen lassen … Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat.“ Ohne Du-Anrede, auch in Einfacher Sprache | § 84 Abs. 1 SGG (1 Monat nach Bekanntgabe), § 66 Abs. 2 SGG (1 Jahr ohne richtige Belehrung); das Gutachten selbst ist kein Bescheid |
+| Hinweis „… ist im Gutachten kein Kästchen oder mehr als ein Kästchen angekreuzt“ stimmte nicht immer (auch bei fehlender Spaltenzeile, anderer Zahl von Kästchen, unpassendem Namen) | Gering | „Nicht sicher erkannte Kreuze: N. Diese Bewertungen bitte selbst aus dem Gutachten eintragen.“ | Code `kaestchen` |
+| Modul 5: Die Einzelpunkte sind immer ganze Zahlen (0 bis 15), die Tabelle gilt. Gegengerechnet wird nur bei ganzer „Summe der Einzelpunkte Modul 5“; Angaben wie „1,5 Punkte“ oder Häufigkeiten werden zu Recht nicht gegengerechnet | Kein Fehler | – | Anlage 1 Modul 5 (Umrechnung in Einzelpunkte 0/1/2/3 bzw. 0/1/2/3/6), Anlage 2 |
+| Kinder: Die Tabelle Summe → gewichtete Punkte gilt unverändert, auch bis 18 Monate (dort nur Module 3, 5 und 20 Einzelpunkte für KF 4.4.0; anders sind nur die Pflegegrad-Grenzen). Gegenrechnung muss nicht abschalten | Kein Fehler | Quelle im Code ergänzt | § 15 Abs. 6 und 7 SGB XI; Anlage 1 Ziffer 4.K; BRi Kapitel 6 („Gewichtung der Summe der Einzelpunkte erfolgt ebenfalls analog der Beurteilung Erwachsener“) |
+| Sicherheit: Hinweise über `textContent`, nichts wird gespeichert, kein Muster-Gutachten im Repo | Kein Fehler | – | Code |
+
+**Offen (gering, kein falscher Hinweis möglich):**
+- Das amtliche Formulargutachten schreibt je Modul nur „Summe der Einzelpunkte: … Gewichtete Punkte: …“ ohne „Modul N“. Dort greift die Gegenrechnung nicht (kein Hinweis). Eine Zuordnung über die Überschrift wäre möglich, braucht aber echte Muster.
+- Kinder unter 11 Jahren: Die Einzelpunkte ergeben sich aus dem Vergleich mit altersentsprechend entwickelten Kindern (BRi Kapitel 6), nicht allein aus der angekreuzten Spalte. Der Import übernimmt die Spalte; die Summe der App kann deshalb von der Summe im Gutachten abweichen (bestand schon beim Lesen aus Text; der Ergebnistext weist bei Kindern auf den Vergleich hin). Zeilen mit „KF 4.1.1“ (KF als eigenes Wort) werden aus Kästchen nicht übernommen.
+- Die beiden Hinweise gibt es nur auf Deutsch und in Einfacher Sprache.
+
 ## Prüfpakete Sprachen
 
 Stand: 03.12.2026. Ziel: Ehrenamtliche Muttersprachler (z. B. Sprachmittlerpool, Migrationsberatung) prüfen in 1–2 Stunden die wichtigsten
@@ -201,6 +223,41 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 
 **Erster Lauf auf GitHub (03.12.2026, Lauf 47157803179):** kein Befund. Geprüft: beide package-lock.json, 95 Android-Bibliotheken der App (releaseRuntimeClasspath), iOS `Package.resolved` (unter Linux auflösbar). Der Lauf davor (alle Gradle-Konfigurationen) hatte Issue #253 angelegt (Fehlalarm aus Build-Werkzeugen); der Lauf ohne Befund hat es selbst geschlossen.
 
+## Link-Prüfung
+
+| Was | Wert |
+|---|---|
+| Workflow | `.github/workflows/link-pruefung.yml` (Name „Link-Prüfung“) |
+| Zeitplan | montags 03:41 UTC, zusätzlich von Hand (workflow_dispatch) |
+| Programm | `tools/link-pruefung.js`, Offline-Test `test/test-link-pruefung.js` |
+| Meldung | ein Issue mit Label `pruefung-links` (angelegt bzw. aktualisiert; ohne Befund geschlossen) |
+| Ergebnis | Artefakt `link-pruefung` (90 Tage): `link-pruefung.json` (alle Links mit Status, Ziel, Titel), `bericht.md`, `link-pruefung-titel.json` |
+
+**Was gesammelt wird:** alle externen Links aus `src/template.html`, `src/*.js`, `src/*.html`, `src/lang/**/*.json`, `erweiterungen/*`, `content/*.json` (App-Daten; nicht `content/quellen/`, das sind Rohabrufe). `docs/` steht als eigener Abschnitt „nur Doku“. Links nur in Code-Kommentaren stehen als „Quellenangaben im Code“.
+
+**Was geprüft wird:** HTTP-Status (Dateien wie PDF per HEAD, sonst GET), Weiterleitungsziel, bei PDFs Typ und Größe, bei Seiten der Titel. Höflich: 1,5 s Pause je Domain, höchstens 10 Domains gleichzeitig (je Domain nacheinander), Kennung „SoLo-Linkpruefung“, 20 s Zeitlimit, bei 429/502–504 bis zu 2 Wiederholungen. Netzfehler (keine Antwort, Zeitlimit) werden nach einer Minute ein zweites Mal geprüft; antworten 3 Links einer Domain in Folge nicht, wird der Rest dieser Domain nicht mehr einzeln abgefragt. Höchstens 180 s je Link.
+
+**Befunde lesen:**
+
+| Befund | Bedeutung | Was tun |
+|---|---|---|
+| tot | 404/410, Weiterleitung auf Fehlerseite oder Domain gibt es nicht mehr | neue amtliche Seite suchen, ersetzen, `docs/PRUEFLISTE.md` angleichen |
+| kein PDF | PDF-Link liefert eine Webseite | Formular wurde verschoben |
+| andere Domain | Weiterleitung auf eine fremde Domain | Ziel ansehen; amtlich und passend → Link ersetzen, sonst entfernen |
+| Startseite | tiefer Link landet auf der Startseite | meist entferntes Formular: neues suchen |
+| Titel geändert | Formularseite hat einen anderen Titel als gespeichert | Seite ansehen; passt sie noch, Vergleichsdatei erneuern (unten) |
+| Zertifikat | Zertifikat abgelaufen/falsch, der Browser zeigt eine Sicherheitswarnung | Stelle prüfen; ggf. andere amtliche Adresse |
+| Serverfehler / nicht erreichbar | 5xx oder Verbindung abgelehnt, auch beim zweiten Versuch | nächste Woche abwarten; bleibt es, von Hand prüfen |
+| umgezogen (Hinweis, aufgeklappt) | Startseite einer Stelle leitet auf eine neue Domain, Link funktioniert | bei Gelegenheit neue Adresse eintragen; löst allein kein Issue aus |
+| nicht prüfbar | keine Verbindung von GitHub aus (Zeitlimit/Abbruch; viele deutsche Behördenserver sperren Rechenzentren im Ausland), Bot-Schutz (401/403/428/429) oder unvollständige Zertifikatskette | kein Befund; Stichproben im Browser. Domains mit vielen Links stehen in einer Zeile, Einzelliste im Artefakt |
+
+**Ausnahmen** (`tools/link-pruefung-ausnahmen.json`, jede mit Grund): `ignorieren` (keine Links für Nutzer, z. B. XML-Namensraum), `nicht_pruefbar` (Domain wird trotzdem abgefragt; Fehler erscheinen unter „nicht prüfbar“, nie verschwiegen), `weiterleitung_ok` (bekannte, geprüfte Umzüge), `kein_formular` (Seite ändert ihren Titel ständig).
+
+**Titel-Vergleich erneuern:** aus dem Artefakt `link-pruefung-titel.json` nach `tools/link-pruefung-titel.json` kopieren und per PR einreichen (nur nach Sichtprüfung der geänderten Seiten).
+
+**gesetze-im-internet.de** antwortet Servern von GitHub oft nicht (Zeitüberschreitung in den ersten Läufen am 03.12.2026; im Probelauf 4 am selben Abend dagegen alle 203 Links beantwortet). Zeitlimits und Verbindungsabbrüche zählen dort deshalb als „von GitHub nicht prüfbar“ unter „nicht prüfbar“, nicht als tot (Ausnahme mit `nur_netzfehler`: antwortet die Seite, zählen 404 usw. normal). Bleibt die Seite länger unerreichbar, von Hand prüfen: `node tools/link-pruefung.js --nur-gii --md /tmp/gii.md` (ohne `--issue`; in einer Claude-Sitzung mit `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt`). Allgemein: `--nur-domain <host>`.
+
+**Lokal:** `node tools/link-pruefung.js --sammeln` listet alle Links ohne Netz. Probelauf auf einem Arbeitszweig: `tools/link-pruefung-auftrag.txt` ändern und pushen (mit Zeile `issue: ja` auch Issue-Meldung).
 ## Netzmitschnitt
 
 Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (sonntags 02:37 UTC, vor Releases, von Hand; nur dieser Teil: Run workflow → „nur_netz“). Skripte: `tools/netz-mitschnitt.sh` (Aufzeichnung), `tools/netz-bedienung.js` (fester Bedienablauf), `tools/netz-auswertung.js` (Entscheidung, `--selbsttest`). Label: `pruefung-netz`. Ausführlich: `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.
