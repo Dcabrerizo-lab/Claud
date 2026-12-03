@@ -294,7 +294,7 @@ Stand 03.12.2026. Prüft, wie gut „Brief prüfen → Foto“ echte Handyfotos 
 
 ### Erster Lauf (03.12.2026, Emulator API 35, Lauf 47202058496)
 
-Alle 47 Fotos gelesen, kein Absturz, kein Foto ohne Text (auch das quer fotografierte M01 Seite 3). Je Brief: ok 52, leer 30, falsch 7.
+Alle 47 Fotos gelesen, kein Absturz, kein Foto ohne Text (auch das quer fotografierte M01 Seite 3). Je Brief: ok 52, leer 30, falsch 7. Zweiter Lauf nach dem Zusammenführen mit main (47204439742): genau derselbe erkannte Text bei allen 47 Fotos, ML Kit arbeitet also gleichbleibend.
 
 | Brief | Art | Vorschlag | Datum | Frist (gelesen) | Felder ok/erwartet | Abweichungen |
 |---|---|---|---|---|---|---|
