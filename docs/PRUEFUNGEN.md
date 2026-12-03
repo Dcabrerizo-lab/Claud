@@ -233,7 +233,7 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 
 **Titel-Vergleich erneuern:** aus dem Artefakt `link-pruefung-titel.json` nach `tools/link-pruefung-titel.json` kopieren und per PR einreichen (nur nach Sichtprüfung der geänderten Seiten).
 
-**gesetze-im-internet.de** antwortet Servern von GitHub nicht (Zeitüberschreitung in allen Läufen am 03.12.2026). Die Links stehen deshalb als „von GitHub nicht prüfbar“ unter „nicht prüfbar“, nicht als tot (Ausnahme mit `nur_netzfehler`: antwortet die Seite doch, zählen 404 usw. normal). Prüfen in einer Sitzung mit Zugang: `node tools/link-pruefung.js --nur-gii --md /tmp/gii.md` (ohne `--issue`; vom Cloud-Rechner der Claude-Sitzung war die Seite am 03.12.2026 ebenfalls nicht erreichbar, also auf einem Rechner in Deutschland). Allgemein: `--nur-domain <host>`.
+**gesetze-im-internet.de** antwortet Servern von GitHub oft nicht (Zeitüberschreitung in den ersten Läufen am 03.12.2026; im Probelauf 4 am selben Abend dagegen alle 203 Links beantwortet). Zeitlimits und Verbindungsabbrüche zählen dort deshalb als „von GitHub nicht prüfbar“ unter „nicht prüfbar“, nicht als tot (Ausnahme mit `nur_netzfehler`: antwortet die Seite, zählen 404 usw. normal). Bleibt die Seite länger unerreichbar, von Hand prüfen: `node tools/link-pruefung.js --nur-gii --md /tmp/gii.md` (ohne `--issue`; in einer Claude-Sitzung mit `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt`). Allgemein: `--nur-domain <host>`.
 
 **Lokal:** `node tools/link-pruefung.js --sammeln` listet alle Links ohne Netz. Probelauf auf einem Arbeitszweig: `tools/link-pruefung-auftrag.txt` ändern und pushen (mit Zeile `issue: ja` auch Issue-Meldung).
 
