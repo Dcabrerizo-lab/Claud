@@ -1,6 +1,7 @@
 // Ausfüllhilfe für die 5 häufigsten Anträge (docs/ERWEITERUNGEN-PLAN.md Punkt 9): Anzeige, Werte aus dem Check, Kopier-Knöpfe.
 // Daten (Texte, Quellen, PDF-Feldnamen): src/ausfuellhilfe-daten.js. Doku: docs/AUSFUELLHILFE.md.
 // Freischaltung: scripts/build.js UMFAENGE[..].ausfuellhilfe (Start-Version: aus, Modul dann nicht im Paket) → src/app.js AUSFUELLHILFE.
+// Geladen erst beim ersten Öffnen (src/ausfuellhilfe-lader.js; beim Start nur der Lader).
 // Sprache: Deutsch und Einfache Sprache stehen hier und in src/ausfuellhilfe-daten.js. Die 12 anderen App-Sprachen: src/lang/ausfuellhilfe/<Sprache>.json,
 // Schlüssel afh.* (Liste: texte(); kommen mit der Sprache, erst bei Bedarf, src/sprachladen.js). Formular- und Behördenbegriffe bleiben dort deutsch
 // (in Klammern), Quellen, Vordruck-Namen und Werte zum Abschreiben immer deutsch (lang="de"). Fehlt eine Übersetzung, erscheint der deutsche

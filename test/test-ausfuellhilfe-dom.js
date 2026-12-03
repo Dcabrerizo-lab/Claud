@@ -8,7 +8,7 @@
 'use strict';
 const { JSDOM } = require('jsdom');
 const path = require('path');
-const { render } = require(path.join(__dirname, '..', 'scripts', 'build.js'));
+const { render, ohneInline } = require(path.join(__dirname, '..', 'scripts', 'build.js'));
 let fails = 0, n = 0;
 const check = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [ausfuellhilfe-dom] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 400))); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
@@ -39,6 +39,8 @@ function person(a) {
 (async () => {
   const voll = render({ umfang: 'voll' }), start = render({ umfang: 'start' }), pfl = render({ variante: 'pflege' });
   const I18N = new Function(voll.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N;')();
+  check('Bau: Modul erst bei Bedarf (Lader beim Start, Code als gepackter Datenblock, in der CSP über Prüfsumme)', /id="solo-daten-ausfuellhilfe"/.test(voll.html) && /var AusfuellhilfeDaten = /.test(voll.ausfuellhilfeCode) && /var PdfAusfuellen = /.test(voll.ausfuellhilfeCode) && !/var AusfuellhilfeDaten = /.test(voll.html) &&
+    ohneInline(voll.html).hashes.includes("'sha256-" + require('crypto').createHash('sha256').update(voll.ausfuellhilfeCode, 'utf8').digest('base64') + "'") && !start.ausfuellhilfeCode && !pfl.ausfuellhilfeCode && !/solo-daten-ausfuellhilfe/.test(start.html + pfl.html));
   check('Bau: Modul und Schalter nur in der vollen SoLo-Fassung (Start und SoLo Pflege & Rente ohne Modul)', /var Ausfuellhilfe = /.test(voll.html) && !/var Ausfuellhilfe = /.test(start.html) && !/var Ausfuellhilfe = /.test(pfl.html) && /var AUSFUELLHILFE = +true;/.test(voll.html) && /var AUSFUELLHILFE = false;/.test(start.html) && /var AUSFUELLHILFE = false;/.test(pfl.html));
 
   // ===== Volle Fassung =====
@@ -81,7 +83,12 @@ function person(a) {
   // Andere App-Sprache: deutscher Text mit Hinweis
   d.querySelector('#mappe [data-afh="ggeld"]').click(); await warte(5);
   w.__solo.lang('en'); await warte(20);
-  check('Englisch: Inhalt deutsch ausgezeichnet, Hinweis in der App-Sprache', afh.querySelector('.afh-inhalt').getAttribute('lang') === 'de' && afh.querySelector('.afh-nurde').textContent === I18N.en['pu.nurDe'] && afh.querySelector('[data-afh-kopie]').textContent === I18N.en['sc.copy']);
+  // Seit 03.12.2026 übersetzt (src/lang/ausfuellhilfe/): kein Hinweis „nur auf Deutsch“; Quellen und Werte bleiben deutsch ausgezeichnet
+  check('Englisch: Inhalt übersetzt, kein Hinweis „nur auf Deutsch“, Quellen und Werte lang="de"', !afh.querySelector('.afh-nurde') && afh.querySelector('.afh-inhalt').getAttribute('lang') !== 'de' &&
+    afh.querySelector('h2').textContent === I18N.en['afh.ggeld.titel'] && afh.querySelector('[data-afh-jetzt] h3').textContent === I18N.en['afh.ui.jetzt'] &&
+    afh.querySelector('[data-afh-kopie]').textContent === I18N.en['sc.copy'] && afh.querySelector('.afh-quelle a').getAttribute('lang') === 'de' && afh.querySelector('.afh-wert-v').getAttribute('lang') === 'de', afh.querySelector('h2').textContent);
+  w.__solo.lang('ar'); await warte(20);
+  check('Arabisch: Inhalt übersetzt, Schreibrichtung der App (rtl), Vordruck-Kürzel bleiben', !afh.querySelector('.afh-nurde') && afh.querySelector('h2').textContent === I18N.ar['afh.ggeld.titel'] && /Anlage KDU/.test(afh.textContent));
   w.__solo.lang('de'); await warte(20);
   $('afhClose').click(); await warte(5);
   // Brief-Karte „Antragsformular“ → Auswahl

@@ -8,7 +8,8 @@ Stand: 03.12.2026. Entscheidung David 02.12.2026. **In der Start-Version aus**, 
 |---|---|
 | Anträge | Grundsicherungsgeld (Hauptantrag HA + Anlagen KDU, EK, VM, KI, WEP), Wohngeld-Mietzuschuss (erklärt nach dem bayerischen Vordruck; andere Länder: Hinweis auf eigenen Vordruck), Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, Anlage Kind), Pflegegrad (formlos, Formular der eigenen Pflegekasse), Grundsicherung im Alter (Formular des Sozialamts) |
 | Aufbau | Karte „Das zählt jetzt“ (Frist/Beginn, amtliches Formular, Online-Weg, Fassung) → Anlagen nach den Angaben → Abschnitte als aufklappbare Karten → je Frage: was gemeint ist, Werte aus dem Check mit Kopier-Knopf, „Unterlagen und typische Fehler“ zum Aufklappen, Quelle mit Stand |
-| Sprache | Deutsch und Einfache Sprache. Andere App-Sprachen: deutscher Text (lang="de") mit Hinweis `pu.nurDe`; Knöpfe mit vorhandenen Übersetzungen (`briefe.formular`, `sc.copy`, `sc.kopiert`, `f.copyFail`, `f.formsLink`, `sc.tipp`) |
+| Sprache | Deutsch und Einfache Sprache in den Modulen. Die 12 anderen App-Sprachen (seit 03.12.2026): `src/lang/ausfuellhilfe/<Sprache>.json`, Schlüssel `afh.*` (Oberfläche `afh.ui.*`, Werte `afh.w.*`, PDF `afh.pdf.*`, Inhalte `afh.<Antrag>.<Abschnitt>.<Frage>.<Feld>`; Liste `Ausfuellhilfe.texte()`). Formular- und Behördenbegriffe, Vordruck-Namen (Anlage KDU …), Feldnummern, „Ja“/„Ab sofort“ bleiben deutsch in Klammern bzw. Anführungszeichen; Quellen, Vordruck-Fassungen und Werte zum Abschreiben bleiben deutsch (`lang="de"`). Fehlt eine Übersetzung: deutscher Text mit Hinweis `pu.nurDe`. **Nicht muttersprachlich geprüft.** |
+| Laden | Erst bei Bedarf (Startgröße): beim Start nur `src/ausfuellhilfe-lader.js`. Web: Code als gepackter Datenblock `solo-daten-ausfuellhilfe`, beim ersten Öffnen als Skript eingefügt (CSP: Prüfsumme, kein eval). App: `module/ausfuellhilfe.js` im Paket. Übersetzungen kommen mit der Sprache. |
 | Keine Vordrucke | nur Links auf amtliche Formularseiten |
 | Einstieg | Antragsmappe: Knopf „Antragsformular ausfüllen“ je Antrag (`data-afh`); Brief-Karte „Antragsformular“ (`#scan`, in der Start-Version nach Freischaltung `#afStart`): Auswahl der 5 Anträge |
 
@@ -20,7 +21,9 @@ Stand: 03.12.2026. Entscheidung David 02.12.2026. **In der Start-Version aus**, 
 | `src/ausfuellhilfe.js` | Werte aus dem Check (`WERTE`, `werte()`), `plan()`, `pdfFelder()` (für Punkt 10), Oberfläche (Blatt `#afh`) |
 | `scripts/build.js` | Schalter `UMFAENGE.start.ausfuellhilfe: false`; aus = Modul nicht im Paket, `AUSFUELLHILFE = false` in `src/app.js` |
 | `test/test-ausfuellhilfe.js` | Datenstruktur (jede Frage mit Quelle, jede Leistung mit Formular-Link und Stand, Einfache Sprache), Werte, PDF-Felder |
-| `test/test-ausfuellhilfe-dom.js` | Anzeige, Kopier-Werte, Einfache Sprache, andere Sprache, Start-Version ohne Ausfüllhilfe |
+| `test/test-ausfuellhilfe-dom.js` | Anzeige, Kopier-Werte, Einfache Sprache, Englisch/Arabisch übersetzt, Laden bei Bedarf, Start-Version ohne Ausfüllhilfe |
+| `src/lang/ausfuellhilfe/*.json` | Übersetzungen (12 Sprachen); `_de-stand.json`: deutscher Stand, nach dem übersetzt wurde |
+| `test/test-ausfuellhilfe-sprachen.js` | alle Schlüssel in allen Sprachen, Zahlen/§/Platzhalter/Vordruck-Kürzel wie im Deutschen, höfliche Anrede fa/fa-AF/ps; schlägt fehl, wenn sich der deutsche Text seit der Übersetzung geändert hat (dann nachziehen, `node test/test-ausfuellhilfe-sprachen.js --stand`) |
 
 ## Freischalten (eine Zeile)
 
@@ -78,7 +81,7 @@ Hinweis: Der bayerische Wohngeld-Vordruck (Stand Januar 2023) nennt noch „Bür
 
 ## Offen
 
-- Übersetzung der Inhalte in die 12 anderen Sprachen (zurzeit Deutsch mit Hinweis).
+- Übersetzungen (03.12.2026, maschinell durch Claude, Stichproben rückübersetzt): muttersprachliche Prüfung offen. Bei jeder Änderung am deutschen Text die 12 Sprachen nachziehen (Test erzwingt es).
 - Unabhängige Prüfung der Inhalte: erledigt am 03.12.2026 (siehe Prüfvermerk). Offen daraus: Folgeantrag Grundsicherung im Alter (Rechtsprechung), Vordruck-Nummern KiZ.
 - Wohngeld anderer Länder: nur allgemeiner Hinweis (keine Landesvordrucke geprüft).
 - PDF direkt ausfüllen: Test auf echten Geräten (Android/iOS: Dateiauswahl, Teilen). Unabhängige Prüfung der Feldzuordnung: erledigt 03.12.2026 (Prüfvermerk unten).
