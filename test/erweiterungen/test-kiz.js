@@ -23,9 +23,22 @@ ok('Unterhalt mindert um 45 %', rc.jeKind[0] === 207, rc.jeKind);
 ok('Alleinerziehend: Mehrbedarf 12 % bei Kind 8', rc.mehrAE === 67.56, rc.mehrAE);
 ok('Alleinerziehend: Wohnanteil 77 % bei einem Kind', rc.wohnanteil === 0.77);
 ok('Eigenes Einkommen des Kindes bis Minijob-Grenze frei', K.rechne({ eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 16, eigenes: R.minijob }], wohnkosten: 700 }, Rules).jeKind[0] === 297);
-// Minijob-Grenze nach Datum (§ 8 Abs. 1a SGB IV): 2026 603 €, ab 1.1.2027 633 € (Fünfte Mindestlohnanpassungsverordnung, BGBl. 2025 I Nr. 268)
-const mjK = (heute, eigenes) => K.rechne({ heute, eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 16, eigenes }], wohnkosten: 700 }, Rules).jeKind[0];
-ok('Kind mit 633 € Lohn: 2026 werden 30 € angerechnet (283,50 €), 2027 nichts (297 €)', mjK(2026.9, 633) === 283.5 && mjK(2027.05, 633) === 297 && mjK(2027.05, 634) === 296.55, [mjK(2026.9, 633), mjK(2027.05, 633), mjK(2027.05, 634)]);
+// Minijob-Grenze nach dem Bemessungszeitraum (§ 6a Abs. 8 Satz 1 BKGG: sechs Monate vor dem Bewilligungszeitraum), nicht nach dem Prüftag:
+// Bescheid bis Januar 2027 -> 603 €; Februar bis Dezember 2027 -> Spanne 603 bis 633 € (gerechnet mit 603 €); ab 2028 -> 633 €
+// (§ 8 Abs. 1a SGB IV; Fünfte Mindestlohnanpassungsverordnung, BGBl. 2025 I Nr. 268)
+const mjF = (zeit, eigenes, kizB) => Object.assign({ eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 16, eigenes }], wohnkosten: 700, bescheid: kizB == null ? {} : { kiz: kizB } }, zeit);
+const mjK = (zeit, eigenes) => K.rechne(mjF(zeit, eigenes), Rules);
+const mjW = (zeit, eigenes, kizB) => K.pruefe(mjF(zeit, eigenes, kizB), Rules).posten.find((p) => p.key === 'kiz').wirkung;
+ok('Kind mit 633 € Lohn, Bescheid 2026 oder Januar 2027: 603 € frei, 30 € angerechnet (283,50 €), keine Spanne',
+  [{ heute: 2026.9 }, { heute: 2027.05 }, { datum: '2026-11-20' }, { datum: '2027-01-28' }, { datum: '2026-12-15', heute: 2027.5 }].every((zt) => { const r = mjK(zt, 633); return r.jeKind[0] === 283.5 && r.kizBis === r.kiz && r.minijobBis === 603; }));
+ok('Bescheid Februar bis Dezember 2027: gerechnet mit 603 € (283,50 €), Obergrenze mit 633 € (297 €)',
+  [{ heute: 2027.5 }, { datum: '2027-02-01' }, { datum: '2027-12-31' }].every((zt) => { const r = mjK(zt, 633); return r.jeKind[0] === 283.5 && r.kiz === 283.5 && r.kizBis === 297 && r.minijob === 603 && r.minijobBis === 633; }));
+ok('Bescheid ab 2028: 633 € frei (297 €), 634 € -> 296,55 €', mjK({ datum: '2028-01-02' }, 633).jeKind[0] === 297 && mjK({ heute: 2028.2 }, 634).jeKind[0] === 296.55 && mjK({ datum: '2028-01-02' }, 633).kizBis === 297);
+ok('Übergang 2027: Bescheid zwischen beiden Ergebnissen ist kein Fehler; darunter „zu wenig“, darüber „zu viel“; 2026 bleibt 297 € „zu viel“',
+  mjW({ datum: '2027-03-10' }, 633, 297) === 'passt' && mjW({ datum: '2027-03-10' }, 633, 290) === 'passt' && mjW({ datum: '2027-03-10' }, 633, 283.5) === 'passt' &&
+  mjW({ datum: '2027-03-10' }, 633, 270) === 'zuWenig' && mjW({ datum: '2027-03-10' }, 633, 299) === 'zuViel' && mjW({ datum: '2026-11-20' }, 633, 297) === 'zuViel');
+ok('Übergang 2027: Hinweis auf 603 € und 633 € nur mit Lohn eines Kindes über 603 €',
+  K.pruefe(mjF({ datum: '2027-03-10' }, 633, 290), Rules).hinweise.some((x) => /603,00 €/.test(x) && /633,00 €/.test(x)) && !K.pruefe(mjF({ datum: '2027-03-10' }, 500, 297), Rules).hinweise.some((x) => /633,00 €/.test(x)) && !K.pruefe(mjF({ datum: '2026-11-20' }, 633, 283.5), Rules).hinweise.some((x) => /633,00 €/.test(x)));
 ok('Mindesteinkommen Paar 900 €', K.rechne({ eltern: [{ brutto: 800, netto: 700 }, {}], kinder: [{ alter: 3 }], wohnkosten: 600 }, Rules).mindestOk === false);
 ok('Mindesteinkommen Alleinerziehend 600 €', K.rechne({ eltern: [{ brutto: 650, netto: 600 }], kinder: [{ alter: 3 }], wohnkosten: 600 }, Rules).mindestOk === true);
 // § 6a Abs. 6 BKGG: anderes Einkommen über dem Bedarf voll angerechnet (hier: Arbeitslosengeld I 1.900 €, Bedarf 1.651 €)

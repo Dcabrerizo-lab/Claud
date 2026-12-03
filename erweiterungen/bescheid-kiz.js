@@ -7,8 +7,21 @@ const BescheidKiZ = (function () {
   const TOL = 1;
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
-  // heute: Jahr mit Monatsbruchteil (wie h.heute in src/rules.js), Standard: jetzt
-  const minijobFuer = (heute, R) => ((heute != null ? +heute : new Date().getFullYear() + new Date().getMonth() / 12) >= 2027 ? R.minijob2027 : R.minijob);
+  // Minijob-Grenze für den Lohn der Kinder (§ 6a Abs. 3 BKGG mit § 11b Abs. 2b SGB II, § 8 Abs. 1a SGB IV; DA-KiZ Stand 20.02.2026 C.2.2.1
+  // Abs. 3 Satz 9: 603 € seit 1.1.2026; ab 1.1.2027 633 €, Fünfte Mindestlohnanpassungsverordnung vom 5.11.2025, BGBl. 2025 I Nr. 268).
+  // Maßgeblich ist nicht der Tag der Prüfung: Die Familienkasse rechnet mit dem Durchschnitt des Einkommens aus den sechs Monaten VOR dem
+  // Bewilligungszeitraum (§ 6a Abs. 8 Satz 1 BKGG, https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 3.12.2026). Den Beginn fragt
+  // SoLo nicht ab, deshalb vorsichtig nach dem Datum des Bescheids (f.datum JJJJ-MM-TT; sonst f.heute als Jahr mit Monatsbruchteil; sonst jetzt):
+  //  - Bescheid bis Januar 2027: alle sechs Monate liegen in 2026 -> 603 €
+  //  - Bescheid Februar bis Dezember 2027: Monate aus 2026 und 2027 möglich -> Spanne 603 bis 633 € (gerechnet wird mit 603 €; ein Bescheid
+  //    bis zum Ergebnis mit 633 € gilt als „passt“, nie als Fehler)
+  //  - Bescheid ab 2028: 633 €
+  const minijobSpanne = (f, R) => {
+    const d = /^(\d{4})-(\d{2})/.exec(String((f && f.datum) || '')), jetzt = new Date();
+    const t = d ? +d[1] + (+d[2] - 1) / 12 : f && f.heute != null ? +f.heute : jetzt.getFullYear() + jetzt.getMonth() / 12;
+    if (!(t >= 2027 + 1 / 12 - 1e-6)) return { von: R.minijob, bis: R.minijob };
+    return t < 2028 ? { von: R.minijob, bis: R.minijob2027 } : { von: R.minijob2027, bis: R.minijob2027 };
+  };
 
   // f = { eltern: [{brutto, netto, sonstiges}], kinder: [{alter, unterhalt, eigenes}], wohnkosten (Miete + Heizung im Monat) }
   function rechne(f, Rules) {
@@ -41,13 +54,16 @@ const BescheidKiZ = (function () {
     const ueber = c2(Math.max(0, einkEltern - bedarf));
     // Vorrang: Überschreitung gilt als durch Arbeit verursacht (45 %), außer das andere Einkommen übersteigt den Bedarf schon allein (dann voll)
     const minderung = c2(anderes > bedarf ? anderes - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * ueber);
-    // Minijob-Grenze § 8 Abs. 1a SGB IV: ab 1.1.2027 633 € (Fünfte Mindestlohnanpassungsverordnung vom 5.11.2025, BGBl. 2025 I Nr. 268: 14,60 €)
-    const minijob = minijobFuer(f.heute, R);
-    const jeKind = kinder.map((k) => { const anr = z(k.unterhalt) + Math.max(0, z(k.eigenes) - minijob); return c2(Math.max(0, R.kiz.max - R.kiz.anrechnung * anr)); });
+    // Minijob-Grenze nach dem Bemessungszeitraum (siehe minijobSpanne): gerechnet wird mit der kleineren Grenze (kleinerer Kinderzuschlag),
+    // kizBis ist das Ergebnis mit der größeren Grenze
+    const mjS = minijobSpanne(f, R), minijob = mjS.von;
+    const jeKindMit = (mj) => kinder.map((k) => { const anr = z(k.unterhalt) + Math.max(0, z(k.eigenes) - mj); return c2(Math.max(0, R.kiz.max - R.kiz.anrechnung * anr)); });
+    const jeKind = jeKindMit(minijob);
     const summeKinder = c2(jeKind.reduce((s, x) => s + x, 0));
     const kiz = c2(Math.max(0, summeKinder - minderung));
+    const kizBis = mjS.bis === mjS.von ? kiz : c2(Math.max(0, jeKindMit(mjS.bis).reduce((s, x) => s + x, 0) - minderung));
     const minEink = ad === 2 ? R.kiz.minPaar : R.kiz.minAlleinerziehend;
-    return { eltern: ad, kinder: nk, regel, mehrAE, wohnanteil: anteil, wohnEltern, bedarf, einkEltern, arbeit: c2(arbeit), anderes: c2(anderes), minderung, ueber, jeKind, summeKinder, kiz, mindestOk: brutto >= minEink, minEink, max: R.kiz.max };
+    return { eltern: ad, kinder: nk, regel, mehrAE, wohnanteil: anteil, wohnEltern, bedarf, einkEltern, arbeit: c2(arbeit), anderes: c2(anderes), minderung, ueber, jeKind, summeKinder, kiz, kizBis, minijob, minijobBis: mjS.bis, mindestOk: brutto >= minEink, minEink, max: R.kiz.max };
   }
 
   // e = { ...f, bescheid: { bedarf, einkommen, kiz } } (Monat; kiz = Kinderzuschlag aller Kinder zusammen)
@@ -66,7 +82,8 @@ const BescheidKiZ = (function () {
         grund: w === 'zuWenig' ? `Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind ${eur(r.einkEltern)}, im Bescheid ${eur(z(b.einkommen))}.` : null });
     }
     if (!leer(b.kiz)) {
-      const diff = c2(r.kiz - z(b.kiz)), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
+      // Liegt der Bescheid zwischen dem Ergebnis mit 603 € und dem mit 633 € Minijob-Grenze (Übergang 2027), ist das kein Fehler
+      const diff = c2(r.kiz - z(b.kiz)), w = Math.abs(diff) <= TOL || (diff < 0 && z(b.kiz) <= r.kizBis + TOL) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'kiz', name: 'Kinderzuschlag im Monat (alle Kinder)', erwartet: r.kiz, bescheid: z(b.kiz), diff, wirkung: w, recht: '§ 6a Abs. 2, 3, 6 BKGG',
         grund: w === 'zuWenig' && !posten.some((p) => p.grund) ? `Nach der Rechnung stehen ${eur(r.kiz)} im Monat zu (höchstens ${eur(r.max)} je Kind, gemindert um 45 % des Einkommens der Kinder und um ${eur(r.minderung)} wegen des Elterneinkommens über dem Bedarf von ${eur(r.bedarf)}: Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll). Bewilligt sind ${eur(z(b.kiz))}.` : null });
     }
@@ -82,8 +99,9 @@ const BescheidKiZ = (function () {
     if (k && k.wirkung === 'zuViel' && mitUh) hinweise.push(`Hat ein Kind eine eigene Versicherung (zum Beispiel Haftpflicht), zieht die Familienkasse von seinem Unterhalt vorher 30 € im Monat ab. Dann kann ein um bis zu ${eur(R.kiz.anrechnung * R.versPauschale * mitUh)} höherer Kinderzuschlag herauskommen.`);
     // Lohn der Kinder: Die Familienkasse zieht außer der Minijob-Grenze (2026: 603 €, ab 2027: 633 €) noch einen Freibetrag ab (§ 11b Abs. 3 SGB II ohne die erste
     // Stufe, höchstens 164 €; DA-KiZ C.2.2.1 Abs. 3 Satz 9-11). SoLo zieht nur die Minijob-Grenze ab (45 % von 164 € = 73,80 € je Kind mit Lohn).
-    const mj = minijobFuer(e.heute, R);
+    const mj = r.minijob;
     const mitLohn = (e.kinder || []).filter((x) => x && z(x.eigenes) > mj).length;
+    if (r.minijobBis > r.minijob && mitLohn) hinweise.push(`Lohn der Kinder: Bis Dezember 2026 bleiben ${eur(r.minijob)} im Monat frei, seit Januar 2027 sind es ${eur(r.minijobBis)}. Die Familienkasse rechnet mit den sechs Monaten vor dem Beginn der Bewilligung. Diese Rechnung nimmt vorsichtig ${eur(r.minijob)}. Deshalb kann der Kinderzuschlag bis zu ${eur(r.kizBis)} betragen.`);
     const lohnFrei = Rules.sgb2Freibetrag(1200, false) - Rules.sgb2Freibetrag(520, false);
     if (k && k.wirkung === 'zuViel' && mitLohn) hinweise.push(`Verdient ein Kind eigenes Geld (zum Beispiel in der Ausbildung), zieht die Familienkasse außer ${eur(mj)} noch einen Freibetrag ab (bis zu ${eur(lohnFrei)}). Dann kann ein um bis zu ${eur(R.kiz.anrechnung * lohnFrei * mitLohn)} höherer Kinderzuschlag herauskommen.`);
     return { rechnung: r, posten, hinweise, gruende: posten.filter((p) => p.grund), zuWenigImMonat: k && k.wirkung === 'zuWenig' ? k.diff : 0,

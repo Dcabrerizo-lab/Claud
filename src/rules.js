@@ -502,7 +502,7 @@ const Rules = (function () {
   const est27 = (heute) => Number(heute) >= 2027 && R.estr2027.verkuendet === true;
   // Kindergeld je Kind im Monat (§ 66 Abs. 1 EStG) für das Jahr heute (Standard: jetzt); Grundfreibetrag (§ 32a Abs. 1 EStG) für Hinweistexte
   function kindergeldFuer(heute) { return est27(heute == null ? new Date().getFullYear() + new Date().getMonth() / 12 : heute) ? R.estr2027.kindergeld : R.kindergeld; }
-  const gfbFuer = (heute) => (est27(heute) ? R.estr2027.gfb : R.beh.grundfreibetrag);
+  function gfbFuer(heute) { return est27(heute == null ? new Date().getFullYear() + new Date().getMonth() / 12 : heute) ? R.estr2027.gfb : R.beh.grundfreibetrag; }
   // Einkommensgrenze der Familienversicherung (1/7 der Bezugsgröße, § 10 Abs. 1 Nr. 5 SGB V) für das Jahr heute (Standard: jetzt); 2027 nur nach Verkündung (sv27).
   // Die Karte „Kostenlose Familienversicherung“ ist entfernt (Entscheidung David, 20.11.2026); die Grenze nutzt noch „Ich ziehe aus“ (src/ausziehen.js).
   function famversGrenze(heute) {
@@ -3488,7 +3488,7 @@ const Rules = (function () {
     return { h, results: sorted, zusammen: zus, grenzen: vermGrenzen(h), wege };
   }
 
-  return { evaluate, egNettoAmtlich, famversGrenze, kindergeldFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  return { evaluate, egNettoAmtlich, famversGrenze, kindergeldFuer, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

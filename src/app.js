@@ -3046,7 +3046,7 @@
       // Behinderung schon in der Kindheit (vor dem 25. Geburtstag): Kindergeld für die Eltern (§ 32 Abs. 4 Nr. 3 EStG);
       // „kann sich nicht selbst unterhalten“: eigenes Einkommen unter dem Grundfreibetrag (12.348 € im Jahr)
       bhPerson: es.kind === 'ja' ? 'erwVor25' : (es.ausweis === 'ja' || es.ausweis === 'antrag' || es.arbeit === 'werkstatt' ? 'erwNach25' : ''),
-      bhSelbst: es.kind === 'ja' && ein.reduce(function (a, x) { return a + x.b; }, 0) * 12 < Rules.RULES.beh.grundfreibetrag,
+      bhSelbst: es.kind === 'ja' && ein.reduce(function (a, x) { return a + x.b; }, 0) * 12 < Rules.gfbFuer(heuteJahr()),
       gdb: gdb, mzG: !!(es.mz.G || es.mz.aG), mz: es.mz, blind: es.mz.Bl ? 'blind' : '',
       pflegegrad: es.pflege === 'nein' ? '' : es.pflege,
       vermoegen: es.erspart === 'wenig' ? 0 : es.erspart === 'viel' ? 20000 : '',
@@ -3054,7 +3054,7 @@
       // 33 Jahre Werkstatt sind 33 Jahre Pflichtbeiträge, also Grundrentenzeiten (§ 82a SGB XII)
       grundrente33: es.wfbmJahre === '33',
       // Kindergeld bei Behinderung: eigenes Einkommen klar über Grundfreibetrag plus Pauschbetrag -> kann sich selbst unterhalten
-      bhEinkHoch: es.kind === 'ja' && ein.reduce(function (a, x) { return a + x.b; }, 0) * 12 >= Rules.RULES.beh.grundfreibetrag + (Rules.RULES.beh.pausch[gdb] || 0),
+      bhEinkHoch: es.kind === 'ja' && ein.reduce(function (a, x) { return a + x.b; }, 0) * 12 >= Rules.gfbFuer(heuteJahr()) + (Rules.RULES.beh.pausch[gdb] || 0),
       // Schon vorhanden: Grundsicherung vom Sozialamt, Eingliederungshilfe, Kindergeld (bei den Eltern);
       // Rente vor dem Rentenalter ist meist schon die Erwerbsminderungsrente
       bezug: { sozialamt: !!(es.schon && es.schon.gsa), eingl: !!(es.schon && es.schon.eingl), kindergeld: !!(es.schon && es.schon.kg), emrente: es.renteJa === 'ja' && !esRentenalter() }
