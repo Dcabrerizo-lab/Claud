@@ -121,6 +121,7 @@ Eine Verbindung, die nur in der Release-Version oder nur auf bestimmten Handys e
 | Kernel-Zähler / Android-Datenzählung der App | 42 Pakete (11.763 Bytes) / 30.074 Bytes |
 | ML Kit / Datatransport | Texterkennung lief, 6 Diagnose-Ereignisse in der App **verworfen**, keine Firebase-Verbindung der App: Abschnitt 3 wirkt |
 | Kontrolle | Zählregeln zählen (Kontroll-Ping 26 Pakete), WLAN aus, Mitschnitt mit 89.834 Paketen |
+| Zweiter Lauf (47173461669) | gleiches Bild: 1 Verbindung zu `content-autofill.googleapis.com` (8.148 Bytes Nutzdaten vom Gerät). Umgebung: Autofill-Dienst „Autofill mit Google“ (`com.google.android.gms/.autofill.service.AutofillService`, wie auf vielen Handys voreingestellt), WebView 124.0.6367.219 |
 
 **Was das ist:** Die WebView von Android (Chromium) läuft im Prozess von SoLo. Sie fragt zu Formularfeldern bei Google
 „Autofill-Vorhersagen“ ab (welche Art Feld ist das). Die Abfrage ist verschlüsselt: Was genau gesendet wird (nur Merkmale
