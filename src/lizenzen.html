@@ -1,5 +1,5 @@
 <!-- Volle Lizenztexte der Drittbibliotheken und Schriften (setzt scripts/build.js an der Marke LIZENZTEXTE in src/template.html ein).
-     Texte unverändert aus den npm-Paketen: MIT (@capacitor/core 9.0.0), Apache 2.0 (pdfjs-dist 4.10.38), OFL 1.1 (@expo-google-fonts/noto-sans 0.4.2); Stand 2.12.2026.
+     Texte unverändert aus den npm-Paketen: MIT (@capacitor/core 8.6.2), Apache 2.0 (pdfjs-dist 4.10.38), OFL 1.1 (@expo-google-fonts/noto-sans 0.4.2); Stand 2.12.2026; mitgebündelte Unterpakete von pdf-lib (pako, @pdf-lib/standard-fonts, @pdf-lib/upng, tslib) ergänzt am 3.12.2026 nach den Lizenzdateien der npm-Pakete.
      Neue Bibliothek im Paket? Hier mit Copyright-Zeile eintragen (Prüfung 2.12.2026, Recht/Store Nr. 9). -->
 <details class="mehr mehr-block lizenzen" id="lizenzTexte">
 <summary>Vollständige Lizenztexte</summary>
@@ -12,6 +12,10 @@
 <li><strong>qrcode-generator 2.0.4 (QR-Code erzeugen)</strong>: MIT License<br>Copyright (c) 2009 Kazuhiko Arase. „QR Code“ ist eine eingetragene Marke von DENSO WAVE INCORPORATED.</li>
 <li><strong>pdf-lib 1.17 (PDF erzeugen)</strong>: MIT License<br>Copyright (c) 2019 Andrew Dillon</li>
 <li><strong>@pdf-lib/fontkit 1.1 (Schriften im PDF)</strong>: MIT License<br>Copyright (c) 2014-present Devon Govett; Bearbeitung als @pdf-lib/fontkit: Andrew Dillon</li>
+<li><strong>Von pdf-lib mitgebracht: @pdf-lib/standard-fonts 1.0 (Schriftmaße)</strong>: MIT License<br>Copyright (c) 2018 Andrew Dillon; beruht auf Arbeiten von Christopher Brown (Copyright 2015–2018, MIT License)</li>
+<li><strong>Von pdf-lib mitgebracht: @pdf-lib/upng 1.0 (PNG-Bilder)</strong>: MIT License<br>Copyright (c) 2017 Photopea</li>
+<li><strong>Von pdf-lib und fontkit mitgebracht: pako 1.0 (Komprimierung)</strong>: MIT License und zlib-Lizenz<br>Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn; zlib: Copyright (C) 1995-2013 Jean-loup Gailly and Mark Adler</li>
+<li><strong>Von pdf-lib mitgebracht: tslib 1.14</strong>: 0BSD License<br>Copyright (c) Microsoft Corporation</li>
 <li><strong>pdf.js 4.10 (PDF-Dateien lesen)</strong>: Apache License 2.0<br>Copyright Mozilla Foundation and contributors</li>
 </ul>
 <h4>App für Android und iOS</h4><ul>
@@ -20,6 +24,7 @@
 <li><strong>@capacitor-community/text-to-speech (Vorlesen)</strong>: MIT License<br>Copyright (c) 2021 Robin Genz</li>
 <li><strong>AndroidX-Bibliotheken (Android)</strong>: Apache License 2.0<br>Copyright The Android Open Source Project</li>
 <li><strong>Google ML Kit Texterkennung (Android)</strong>: Nutzungsbedingungen von Google: https://developers.google.com/ml-kit/terms</li>
+<li><strong>Von ML Kit mitgebrachte Google-Bibliotheken (Android, z. B. Google Datatransport, Firebase Components, Google Play Services Basis)</strong>: Apache License 2.0 bzw. Nutzungsbedingungen von Google (Android Software Development Kit License)</li>
 </ul>
 <h4>Nur Web-Version</h4><ul>
 <li><strong>Tesseract.js und Sprachdaten (Texterkennung, wird bei Bedarf geladen)</strong>: Apache License 2.0<br>Copyright Tesseract.js contributors</li>
@@ -41,6 +46,33 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
+<h4>zlib-Lizenz</h4><p class="small">Gilt für die aus zlib übernommenen Teile von pako, Copyright (C) 1995-2013 Jean-loup Gailly and Mark Adler.</p><pre class="lizenz-text">This software is provided &#39;as-is&#39;, without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.</pre>
+<h4>0BSD License</h4><p class="small">Gilt für tslib.</p><pre class="lizenz-text">Copyright (c) Microsoft Corporation.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.</pre>
 <h4>Apache License 2.0</h4><pre class="lizenz-text">                                 Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/

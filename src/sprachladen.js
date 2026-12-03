@@ -229,5 +229,5 @@ var SprachLaden = (function () {
     var start = startSprache();
     if (start !== 'de' && gueltig(start) && /^[a-zA-Z-]+$/.test(start)) document.write('<' + 'script src="lang/' + start + '.js"><' + '/script>'); // zerlegt: kein Skript-Tag im Quelltext (Build-Prüfungen)
   }
-  return { da: da, laden: laden, dazu: dazu, hinweis: hinweis, hinweisWeg: hinweisWeg, entpacke: entpacke, einfach: einfach, quelle: function () { return quelle; } };
+  return { da: da, laden: laden, dazu: dazu, hinweis: hinweis, hinweisWeg: hinweisWeg, entpacke: entpacke, utf8: utf8, einfach: einfach, quelle: function () { return quelle; } };
 })();

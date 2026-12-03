@@ -19,11 +19,21 @@ const PruefpaketSprache = (function () {
   const MODULE = () => [typeof Pflege !== 'undefined' && Pflege, typeof Nebenkosten !== 'undefined' && Nebenkosten, typeof BescheidSGB2 !== 'undefined' && BescheidSGB2,
     typeof BescheidGSA !== 'undefined' && BescheidGSA, typeof BescheidWG !== 'undefined' && BescheidWG, typeof BescheidKiZ !== 'undefined' && BescheidKiZ];
   let genau = null, muster = [], teile = [], quelle = null, klein = null;
-  // Verzeichnis deutscher Text → Schlüssel (einmal, beim ersten Bedarf)
+  // Deutsche ppx.*-Texte: in der App (Web und Store) nicht im Startskript (Startgröße, scripts/build.js i18nGeteilt), sondern mit jeder
+  // Fremdsprache als Objekt „ppx.__de“; in Tests und der Vorschau mit I18N.de (vollständig)
+  function deQuelle() {
+    if (!I || !I.de) return null;
+    if (Object.keys(I.de).some((k) => k.slice(0, 4) === 'ppx.')) return I.de;
+    const o = lang !== 'de' && I[lang] && I[lang]['ppx.__de'];
+    return o && typeof o === 'object' ? o : null;
+  }
+  // Verzeichnis deutscher Text → Schlüssel (einmal, beim ersten Bedarf). Quelle: ppx.* (deQuelle) und die Modul-Texte (ppm.*)
   function verzeichnis() {
-    if (genau || !I || !I.de) return;
+    if (genau) return;
+    const D = deQuelle();
+    if (!D) return;
     genau = new Map(); quelle = {}; klein = new Map();
-    for (const k of Object.keys(I.de)) if (k.slice(0, 4) === 'ppx.') quelle[k] = I.de[k];
+    for (const k of Object.keys(D)) if (k.slice(0, 4) === 'ppx.') quelle[k] = D[k];
     for (const m of MODULE()) if (m && m.TEXTE) Object.assign(quelle, m.TEXTE);
     // SoLo Pflege & Rente: Die Sie-Ebene (vorschau.js, BRIEF_SIE) kann einen deutschen Text schon in Sie-Form gesetzt haben. Auch diese
     // Fassung führt zum Schlüssel; die Übersetzung kommt dann aus src/lang/sie/erw/<Sprache>.json (Sie-Form der Sprache, falls es sie gibt).

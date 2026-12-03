@@ -188,6 +188,9 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'bausteine', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Zuständige Stellen bundesweit (src/behoerden.js, Portalverbund): src/lang/behoerden/<Sprache>.json, Schlüssel „beh.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'behoerden', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Ausfüllhilfe und „PDF direkt ausfüllen“ (src/ausfuellhilfe.js, src/pdf-ausfuellen.js): src/lang/ausfuellhilfe/<Sprache>.json, Schlüssel „afh.*“.
+  // Deutsch und Einfache Sprache stehen in den Modulen selbst (kein de.json); nur ausliefern, wenn das Modul im Paket ist (wie parts.ausfuellhilfe)
+  if (!(vari && (vari.id !== 'solo' || (vari.umfang && vari.umfang.ausfuellhilfe === false)))) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'ausfuellhilfe', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
   // Sie-Ebene der übersetzten Prüfpaket-Texte (ppx.*, ppm.*) in tr, ru, uk, pl, ro, fr: src/lang/sie/erw/<Sprache>.json (nur SoLo Pflege & Rente).
@@ -207,11 +210,14 @@ function i18nSource(vari) {
 //  - App (opts.native): Dateien lang/<Sprache>.js (schreibt scripts/build-app.js ins App-Paket)
 function i18nGeteilt(native, vari) {
   const all = sprachObjekte(vari), start = {}, sprachen = {};
+  // „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js): die deutschen ppx.*-Texte braucht nur eine Fremdsprache (Vergleichstext).
+  // Startgröße: nicht ins Startskript, sondern als „ppx.__de“ in jede Fremdsprache (lädt mit ihr, gepackt). dist/i18n.js (Tests) bleibt vollständig.
+  const ppxDe = Object.fromEntries(Object.entries(all.de).filter(([k]) => k.startsWith('ppx.')));
   const aus = (vari && vari.umfang && vari.umfang.sprachenAus) || []; // Umfang: ausgeblendete Sprachen nicht ausliefern (i18nSource für Tests bleibt vollständig)
   LANGS.filter((l) => !aus.includes(l)).forEach((l) => {
-    if (l === 'de') { start.de = all.de; return; }
+    if (l === 'de') { start.de = Object.fromEntries(Object.entries(all.de).filter(([k]) => !k.startsWith('ppx.'))); return; }
     start[l] = Object.fromEntries(Object.entries(all[l]).filter(([k]) => k.startsWith('meta.')));
-    sprachen[l] = all[l];
+    sprachen[l] = Object.keys(ppxDe).length ? Object.assign({}, all[l], { 'ppx.__de': ppxDe }) : all[l];
   });
   // Einfache Sprache (nur Deutsch, nur nach Einschalten): Web als gepackter Datenblock am Dateiende (src/sprachladen.js, einfach()), spart ~230 KB beim Start
   const einfach = einfachSource(all.de, vari);
@@ -417,6 +423,10 @@ function render(opts = {}) {
   if (!parts.app.includes('/*PDF-AUSFUELLEN-AN*/ true')) throw new Error('Marker /*PDF-AUSFUELLEN-AN*/ fehlt in src/app.js');
   if (!parts.ausfuellhilfe || vari.umfang.pdfAusfuellen === false) parts.app = parts.app.replace('/*PDF-AUSFUELLEN-AN*/ true', 'false');
   else parts.ausfuellhilfe += parts.pdfAusfuellen;
+  // Erst bei Bedarf (Startgröße; src/ausfuellhilfe-lader.js): beim Start nur der Lader; der Code kommt als gepackter Datenblock (Web) bzw. als
+  // eigene Datei module/ausfuellhilfe.js (App, codeDateien → scripts/build-app.js). ohneInline() nimmt seine Prüfsumme in die CSP auf.
+  const ausfuellhilfeCode = parts.ausfuellhilfe;
+  if (ausfuellhilfeCode) parts.ausfuellhilfe = read('ausfuellhilfe-lader.js');
   // Kontoauszug: nur SoLo und nur, wenn der Umfang ihn nicht ausschaltet; aus = Modul nicht ausliefern (src/app.js prüft window.Kontoauszug)
   if (!parts.app.includes('/*KONTOAUSZUG-AN*/ true')) throw new Error('Marker /*KONTOAUSZUG-AN*/ fehlt in src/app.js');
   parts.kontoauszug = read('kontoauszug.js');
@@ -463,8 +473,12 @@ function render(opts = {}) {
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|AUSFUELLHILFE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
   const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
+  const codeDateien = opts.native && ausfuellhilfeCode ? { 'ausfuellhilfe.js': ausfuellhilfeCode } : {};
+  const afhBlock = !ausfuellhilfeCode ? '' : opts.native ? '<meta name="solo-ausfuellhilfe" content="module/ausfuellhilfe.js">\n' :
+    '<script type="application/json" id="solo-daten-ausfuellhilfe">' + (() => { const roh = Buffer.from(ausfuellhilfeCode, 'utf8'); return JSON.stringify(['deflate-raw', roh.length, zlib.deflateRawSync(roh, { level: 9 }).toString('base64')]); })() + '</script>\n';
   // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)
-  return { html: ohneKommentare(html) + (sprachTeile.bloecke ? '\n' + sprachTeile.bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, variante: vari };
+  const bloecke = afhBlock + (sprachTeile.bloecke || '');
+  return { html: ohneKommentare(html) + (bloecke ? '\n' + bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, codeDateien, ausfuellhilfeCode, variante: vari };
 }
 
 // Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9; ohne 'unsafe-inline' seit Dezember 2026, Benchmark Sicherheit Punkt 11).
@@ -491,6 +505,9 @@ function ohneInline(html) {
   if (fremd) throw new Error('Web-Build: unerwartetes <script>: ' + fremd[0]);
   const hashes = [];
   html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => { const h = "'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"; if (!hashes.includes(h)) hashes.push(h); return m; });
+  // Ausfüllhilfe (src/ausfuellhilfe-lader.js): der gepackte Code wird bei Bedarf als Skript-Element eingefügt; erlaubt über seine Prüfsumme
+  const afh = html.match(/<script type="application\/json" id="solo-daten-ausfuellhilfe">([^<]*)<\/script>/);
+  if (afh) { const j = JSON.parse(afh[1]), code = zlib.inflateRawSync(Buffer.from(j[2], 'base64')).toString('utf8'); hashes.push("'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"); }
   return { html, hashes };
 }
 

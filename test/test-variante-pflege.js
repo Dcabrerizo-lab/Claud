@@ -41,6 +41,8 @@ function app(store) {
   return { w: dom.window, d: dom.window.document, errors };
 }
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
+// Wartet, bis die Bedingung gilt (höchstens 2 s), damit langsame CI-Rechner nicht an festen 20 ms scheitern
+const bis = async (f) => { for (let i = 0; i < 100 && !f(); i++) await warte(20); return f(); };
 
 (async () => {
   const store = {};
@@ -105,8 +107,10 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   check('Ich pflege einen Angehörigen: zuerst Hilfen für Angehörige', ansicht() === 'sen' && knoepfe()[0] === 'sen-angeh-hilfen');
   check('Angehörige: Hilfen, Pflegegrad, Hilfen für den Angehörigen (Check), Brief', knoepfe().join() === 'sen-angeh-hilfen,sen-angeh-pflege,sen-angeh-check,sen-angeh-brief', knoepfe());
   check('Angehörige: Karte „Lieber mit jemandem sprechen?“ mit Bürgertelefon', !!$('senInhalt').querySelector('#varSprechen a.var-tel[href^="tel:"]'));
-  $('varSprechenMehr').click(); await warte(20);
-  check('„Mehr Wege zur Beratung“ öffnet „Hilfe am Telefon“, Zurück führt zu den Angehörigen', $('h-sen').textContent === de['sen.ang.hilfe.h'] && (zur().click(), $('h-sen').textContent === de['sv.angeh']));
+  $('varSprechenMehr').click();
+  const offen = await bis(() => $('h-sen').textContent === de['sen.ang.hilfe.h']);
+  if (offen) zur().click();
+  check('„Mehr Wege zur Beratung“ öffnet „Hilfe am Telefon“, Zurück führt zu den Angehörigen', offen && await bis(() => $('h-sen').textContent === de['sv.angeh']));
   $('sen-angeh-brief').click(); await warte(20);
   check('Angehörige: Brief prüfen öffnet die Briefe', ansicht() === 'briefe');
   d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(20);

@@ -292,7 +292,8 @@ LANGS.forEach((l) => {
   if (l !== 'de') check(l + ': alle ' + PFLEGE_KEYS.length + ' Pflege-Texte vorhanden und übersetzt (nicht deutsch)', PFLEGE_KEYS.every((k) => k in I18N[l]) && PFLEGE_KEYS.filter((k) => I18N[l][k] === I18N.de[k] && /[a-zäöüß]{4} [a-zäöüß]{4}/.test(I18N.de[k])).length === 0, PFLEGE_KEYS.filter((k) => !(k in I18N[l]) || I18N[l][k] === I18N.de[k]).slice(0, 5).join(','));
   const missing = deKeys.filter((k) => !(k in I18N[l]) && !(FALLBACK_DE[l] || []).includes(k));
   // ppm.*: Texte der Rechen-Module des Prüfpakets; der deutsche Text steht im Modul (Pflege.TEXTE …), nicht in I18N.de (Vollständigkeit: test/test-erw-sprachen.js)
-  const extra = ks.filter((k) => !(k in I18N.de) && !k.startsWith('ppm.'));
+  // afh.*: Übersetzungen der Ausfüllhilfe (src/lang/ausfuellhilfe/); Deutsch steht in den Modulen selbst, Prüfung test/test-ausfuellhilfe-sprachen.js
+  const extra = ks.filter((k) => !(k in I18N.de) && !k.startsWith('ppm.') && !(l !== 'de' && k.startsWith('afh.')));
   check(l + ': alle ' + deKeys.length + ' Schlüssel vorhanden, keine überzähligen', missing.length === 0 && extra.length === 0, 'fehlt: ' + missing.join(',') + ' extra: ' + extra.join(','));
   const empty = ks.filter((k) => !String(I18N[l][k]).trim() && !(l === 'de' && k.startsWith('n.')));
   check(l + ': keine leeren Texte', empty.length === 0, empty.join(','));

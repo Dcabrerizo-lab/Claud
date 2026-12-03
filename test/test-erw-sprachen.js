@@ -35,7 +35,7 @@ const appTexte = [...new Set([...app.slice(app.indexOf('function schreibenKnopf'
 const EINZEL = ['schwanger', 'alleinstehend', 'brutto', 'bis', 'nein'];
 const vhtml = fs.readFileSync(path.join(ROOT, 'erweiterungen', 'vorschau.html'), 'utf8');
 ok('Einzelwörter stehen noch in vorschau.html', EINZEL.every((x) => vhtml.includes('>' + x + '<')), EINZEL.filter((x) => !vhtml.includes('>' + x + '<')));
-const texte = [...new Set(a.statisch.concat(a.skript).filter((t) => !bl.has(t) && !roem(t)).concat(appTexte, EINZEL))];
+const texte = [...new Set(a.statisch.concat(a.skript).filter((t) => !bl.has(t) && !roem(t)).concat(appTexte.filter((x) => !/^[a-z]+\.[a-z.]+$/.test(x)), EINZEL))];
 // Zusätzlich übersetzt: sichtbare Texte aus den Rechen-Modulen (Namen der Posten, Hinweise, „Nicht geprüft“ in bescheid-*.js).
 // Sie gelten als vorhanden, wenn sie wörtlich (Platzhalter = beliebiger Wert) in erweiterungen/*.js stehen.
 const QUELLEN = fs.readdirSync(path.join(ROOT, 'erweiterungen')).filter((x) => x.endsWith('.js')).map((x) => fs.readFileSync(path.join(ROOT, 'erweiterungen', x), 'utf8')).join('\n');
@@ -47,7 +47,8 @@ const tset = new Set(texte.map(norm));
 const alt = Object.entries(DE).filter(([, v]) => !tset.has(norm(v)) && !imCode(v)).map(([k]) => k);
 ok('Keine Schlüssel für Texte, die es nicht mehr gibt', alt.length === 0, alt.slice(0, 15));
 ok('Schlüssel nur im Namensraum ppx.', Object.keys(DE).every((k) => /^ppx\.\d{3}$/.test(k)));
-ok('Knopf-Texte aus src/app.js gefunden', appTexte.length >= 3, appTexte);
+// Seit 03.12.2026 (start-gruen) tragen die Knöpfe eigene Schlüssel (f.pdf, f.print, f.share, data-t); ppx.470/472 entfallen
+ok('Knopf-Texte aus src/app.js: nur noch Schlüssel, keine festen deutschen Texte', appTexte.every((x) => /^[a-z]+\.[a-z.]+$/.test(x)), appTexte);
 
 // 2. Sprachen
 const ph = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();

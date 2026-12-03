@@ -88,7 +88,10 @@ const BescheidSGB2 = (function () {
     // abgerufen 24.11.2026), einmal je Kind; nicht bei eigenem Erwerbseinkommen (dort steckt sie im Grundfreibetrag, § 11b Abs. 2).
     // Bei minderjährigen Kindern nur mit eigener Versicherung – nicht gefragt (Hinweis in grenzen).
     const kgVolljaehrig = kinder.filter((k) => +k.alter >= 18 && +k.alter < 25 && !(z(k.brutto) > 0) && !(z(k.netto) > 0)).length;
-    const kindergeld = c2(kinder.filter((k) => +k.alter < 25).length * R.kindergeld - kgVolljaehrig * Math.min(R.versPauschale, R.kindergeld));
+    // Kindergeld 2027 nur ab 2027 und nach Verkündung (R.estr2027, wie kindergeldFuer in src/rules.js); e.heute: Jahr mit Monatsbruchteil, Standard jetzt
+    const kgJahr = e.heute != null ? +e.heute : new Date().getFullYear() + new Date().getMonth() / 12;
+    const kgJe = R.estr2027 && R.estr2027.verkuendet === true && kgJahr >= 2027 ? R.estr2027.kindergeld : R.kindergeld;
+    const kindergeld = c2(kinder.filter((k) => +k.alter < 25).length * kgJe - kgVolljaehrig * Math.min(R.versPauschale, kgJe));
 
     const miete = e.miete || {};
     const kduIst = z(miete.tatsaechlich) + z(miete.heizung);
@@ -107,7 +110,7 @@ const BescheidSGB2 = (function () {
     if (mehrSchw || z(b.mehrSchwanger)) add('mehrSchw', 'Mehrbedarf bei Schwangerschaft', mehrSchw, b.mehrSchwanger == null ? 0 : b.mehrSchwanger, 'bedarf', '§ 21 Abs. 2 SGB II', T('ppm.sgb2.mehrSchw', eur(mehrSchw), eur(z(b.mehrSchwanger))));
     if (mehrWW || z(b.mehrWW)) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, b.mehrWW == null ? 0 : b.mehrWW, 'bedarf', '§ 21 Abs. 7 SGB II', T('ppm.sgb2.mehrWW', eur(mehrWW), eur(z(b.mehrWW))));
     if (ps.some((p) => z(p.brutto) || z(p.netto) || z(p.sonstiges)) || z(b.einkommen)) add('einkommen', 'Angerechnetes Einkommen', einkommen, b.einkommen == null ? 0 : b.einkommen, 'einkommen', '§§ 11, 11b SGB II', T('ppm.sgb2.einkommen', einkTeile.map((t) => eur(t.freibetrag)).join(', '), eur(einkommen), eur(z(b.einkommen))));
-    if (kindergeld || z(b.kindergeld)) add('kindergeld', 'Angerechnetes Kindergeld', kindergeld, b.kindergeld == null ? 0 : b.kindergeld, 'einkommen', '§ 11 Abs. 1 SGB II', kgVolljaehrig ? T('ppm.sgb2.kindergeld.voll', eur(R.kindergeld), eur(R.versPauschale), eur(kindergeld), eur(z(b.kindergeld))) : T('ppm.sgb2.kindergeld', eur(R.kindergeld), eur(kindergeld), eur(z(b.kindergeld))));
+    if (kindergeld || z(b.kindergeld)) add('kindergeld', 'Angerechnetes Kindergeld', kindergeld, b.kindergeld == null ? 0 : b.kindergeld, 'einkommen', '§ 11 Abs. 1 SGB II', kgVolljaehrig ? T('ppm.sgb2.kindergeld.voll', eur(kgJe), eur(R.versPauschale), eur(kindergeld), eur(z(b.kindergeld))) : T('ppm.sgb2.kindergeld', eur(kgJe), eur(kindergeld), eur(z(b.kindergeld))));
     // Unterkunft und Heizung: Kürzung ist nicht automatisch falsch, aber zu prüfen
     let kdu = null;
     if (kduIst > 0 && b.kdu != null && b.kdu !== '') {

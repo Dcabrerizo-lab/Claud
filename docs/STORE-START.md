@@ -16,7 +16,8 @@ Entscheidung David 02.12.2026: Somali, Paschtu und Dari kommen doch in die Start
 | Keine falschen Zusagen | Nichts aus „Geld und Schulden“ und „Ich ziehe aus“, kein „plane dein Geld“, kein „Vorgänge speichern“, kein „Mein Ordner“. |
 | Brief prüfen (Entscheidung David 02.12.2026: Aufteilung Privat / Profi, `docs/PRUEFUNG-ANWALT.md`) | „zeigt Stellen, die du von einer Beratung prüfen lassen solltest, und merkt dir die Frist“. Nicht „hilft beim Widerspruch“, nicht „Fehler“, nicht „zu deinen Lasten“, keine Widerspruchsbegründung. Beratungsmodus und Profi-Lizenz werden im Store nicht beworben. |
 | Pflichtangaben | „keine Rechtsberatung“; letzte Zeile: Quellen und „SoLo ist keine App einer Behörde“ (Google Play, answer/9514050, siehe `docs/STORE.md`). |
-| Zeit | „in etwa 5 Minuten“ (Vorgabe 02.12.2026; die App-Startseite sagt „etwa 3 Minuten“ für den Kurz-Check) |
+| Zeit | „in etwa 5 Minuten“ – wie die App-Startseite („Etwa 5 Minuten“, `home.hero.meta` und `home.leistungen.t` in `src/lang/de.json`; geprüft 03.12.2026) |
+| Update-Zusage (§ 327f BGB) | Ein Satz nach „Rechtsstand 2026“: „Die Regeln werden jedes Jahr zum Jahreswechsel geprüft und per Update aktualisiert.“ (alle 13 Sprachen, 03.12.2026). Gleiche Zusage in `docs/nutzungsbedingungen.html`, Abschnitt 4. Quelle: § 327f BGB, https://www.gesetze-im-internet.de/bgb/__327f.html (Abruf 03.12.2026). |
 | Grundsicherungsgeld | So heißt die Leistung seit 2026 im Text. „Bürgergeld“ nur als Suchwort (Apple-Untertitel) und im Text als „(früher Bürgergeld)“. |
 | Sprachen | 13 Sprachen + Einfache Sprache. Pflege in allen 13 Sprachen (seit 02.12.2026 auch Paschtu und Somali; Somali, Paschtu, Dari ohne muttersprachliche Prüfung, Prüfung vorgesehen). Wird eine Sprache ausgeblendet, Zahl und Liste in allen Fassungen anpassen. |
 | Längen | Google Play: App-Name 30, Kurzbeschreibung 80, Beschreibung 4.000, Neuigkeiten 500. Apple: Untertitel 30, Schlüsselwörter 100, Werbetext 170. Zeichen per Skript gezählt (Unicode-Zeichen, Zeilenumbrüche mitgezählt). `test/test-store-start.js` prüft Längen, Zahlen und verbotene Aussagen. |
@@ -83,13 +84,13 @@ Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänis
 Deine Daten bleiben bei dir
 Kein Konto, keine Werbung, kein Tracking. SoLo rechnet und speichert offline auf deinem Gerät, verschlüsselt. Auch Briefe werden auf dem Gerät gelesen.
 
-Rechtsstand 2026. Einige Landesleistungen (z. B. Blindengeld, Wohnberechtigungsschein) rechnet SoLo bisher nach den Regeln in Bayern; für andere Länder sagt die App das dazu.
+Rechtsstand 2026. Die Regeln werden jedes Jahr zum Jahreswechsel geprüft und per Update aktualisiert. Einige Landesleistungen (z. B. Blindengeld, Wohnberechtigungsschein) rechnet SoLo bisher nach den Regeln in Bayern; für andere Länder sagt die App das dazu.
 
 Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch entscheidet immer die zuständige Stelle.
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.220 Zeichen)
+(3.304 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -130,3 +131,20 @@ dann `node tools/store-bilder.js`. Motive: Startseite („Welche Hilfen stehen d
 außerhalb Bayerns, Muster-PLZ in Leipzig), Brief vom Amt (nach dem Umbau der Bescheid-Prüfung für Privatnutzer neu aufnehmen; kein Bild mit Widerspruchsbegründung), Pflege, Antragsmappe, **Fristen & Anträge**, **Daten bleiben bei dir** (Einstellungen →
 Sicherheit und Daten), Arabisch, nur iOS: eine Frage pro Seite. Keine Bilder mit „Geld und Schulden“, Haushaltsplan, Schulden-Liste, Pfändung oder „Ich ziehe aus“.
 Keine Wappen und Behördenlogos.
+
+### Store-Bilder erzeugen (Anleitung, geprüft 03.12.2026)
+
+Das Skript ist für die Start-Version richtig eingestellt: Es bricht ab, wenn `app/www` nicht die Start-Version ist; Motiv 7 zeigt **„Fristen & Anträge“**
+(Reiter `ordner`, Zeile „Fristen“), kein Motiv zeigt „Mein Ordner“, „Geld und Schulden“ oder „Ich ziehe aus“. Die Bilder sind **deutsch** (Bildtexte
+und App-Oberfläche), dazu Motiv 9 mit arabischer Oberfläche. Für die übrigen 12 Sprachen gibt es keine eigenen Bilder: Google Play und App Store zeigen
+dann die Bilder der Standardsprache (Deutsch). Eigene Bilder je Sprache wären ein späterer Schritt (Bildtexte in 13 Sprachen, Abläufe ohne deutsche
+Knopftexte); für den Start nicht nötig.
+
+| Schritt | Befehl / Klick |
+|---|---|
+| 1 | Auf einem Rechner mit Node.js (nicht während andere Agenten laufen; braucht etwa 1–2 GB Speicher): `cd app && npm install && cd ..` |
+| 2 | `npx playwright install chromium` (einmalig) |
+| 3 | `npm run build:app:start` |
+| 4 | `node tools/store-bilder.js` → Ordner `store-bilder/` (steht in `.gitignore`, **nicht ins Repo**). `AUSGABE=<Ordner>` legt sie woanders ab. |
+| 5 | Hochladen: `store-bilder/play/*.png` (8 Bilder, 1080 × 1920), `play-symbol-512.png`, `play-werbegrafik-1024x500.png` in die Play Console; `store-bilder/ios-6.9/` und `ios-6.5/` (je 10 Bilder) in App Store Connect |
+| 6 | Vorher jedes Bild ansehen: keine echten Daten (nur „Maria Muster“, PLZ 04109), kein Widerspruch mit Begründung, keine Behördenlogos |
