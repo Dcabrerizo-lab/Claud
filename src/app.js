@@ -834,6 +834,7 @@
     schalterText(); einstStatus(); ordnerRender();
     soloVlEinst(); if (window.VORLESEN && window.VORLESEN.aktualisieren) window.VORLESEN.aktualisieren(); // Vorlesen: Beschriftungen (auch Einfache Sprache)
     if (typeof PflegeAssistent !== 'undefined' && $('pflegeAssist').firstChild) paStarten(false); // Pflege-Einschätzung (Einfache Sprache) an derselben Stelle neu zeichnen
+    if (aktAnsicht === 'pflegestart') puRender(false); else if (aktAnsicht === 'pflegeinfo') pflegeInfoBauen(); // Pflege-Übersicht und Erklärseite (Einfache Sprache, auch nach dem Nachladen)
     if (rest && rest.length) {
       langRest = rest;
       var nachholen = function () { if (langRest === rest) langNachholen(); };
@@ -4120,6 +4121,7 @@
     if (a === 'schulden' && window.Schulden) Schulden.zeigen();
     if (a === 'pfaendung') pfRender(false);
     if (a === 'pflegestart') puRender(false);
+    if (a === 'pflegeinfo') pflegeInfoBauen(); // auch über die Adresse #pflegeinfo; baut nur neu, wenn sich Sprache oder Einfache Sprache geändert hat
     if (a === 'sparen') spRender(false);
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
@@ -4938,8 +4940,9 @@
   // Beratungsbesuch: § 37 Abs. 3 Satz 1 SGB XI (gesetze-im-internet.de, abgerufen 20.11.2026): Pflegegrad 2–5 halbjährlich Pflicht, 4 und 5 auf Wunsch vierteljährlich
   function pflegeInfoBauen() {
     var R = Rules.RULES, box = $('pflegeInfo');
-    if (box.children.length && box.getAttribute('data-sprache') === lang) return; // nach einem Sprachwechsel neu bauen
-    box.textContent = ''; box.setAttribute('data-sprache', lang);
+    var sk = lang + (lang === 'de' && einfachSprache ? '+einfach' : ''); // Sprache und Schalter „Einfache Sprache“
+    if (box.children.length && box.getAttribute('data-sprache') === sk) return; // nach einem Sprach- oder Schalterwechsel neu bauen
+    box.textContent = ''; box.setAttribute('data-sprache', sk);
     var el = function (tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
     var je = function (o) { return [2, 3, 4, 5].map(function (g) { return 'PG ' + g + ': ' + piEuro(o[g]); }).join(' · '); };
     // Texte: src/lang/pflege/<Sprache>.json (Schlüssel „pfl.pi.*“), Beträge aus den Rechenregeln

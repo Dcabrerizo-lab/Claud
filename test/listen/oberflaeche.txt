@@ -44,3 +44,4 @@ node test/test-bausteine-dom.js
 node test/test-behoerden-pvog-dom.js
 node test/test-umfang-start-dom.js
 node test/test-oberflaeche-vr.js
+node test/test-pflege-einfach-dom.js
