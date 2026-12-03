@@ -21,6 +21,7 @@ const KENNUNG = 'Mozilla/5.0 (compatible; SoLo-Linkpruefung/1.0; Projekt Soziall
 const ZEITLIMIT = 20000; // ms je Anfrage
 const PAUSE_DOMAIN = 1500; // ms zwischen zwei Anfragen an dieselbe Domain
 const WIEDERHOLUNGEN = 2;
+const LINK_GESAMT = 180000; // ms je Link insgesamt (bis 10 Weiterleitungen × 3 Versuche × 20 s wären sonst möglich)
 const MAX_KOERPER = 256 * 1024; // so viel einer Seite wird gelesen (für den Titel)
 const LABEL = 'pruefung-links';
 
@@ -345,13 +346,24 @@ async function allePruefen(links, parallel, fortschritt) {
   const jeDomain = new Map();
   for (const l of links) { let h = '?'; try { h = new URL(l.url).hostname; } catch (e) { /* bleibt ? */ } if (!jeDomain.has(h)) jeDomain.set(h, []); jeDomain.get(h).push(l); }
   const reihen = [...jeDomain.values()].sort((a, b) => b.length - a.length); // große Domains zuerst
-  let fertig = 0;
+  let fertig = 0, letzteMeldung = Date.now();
+  const inArbeit = new Set();
+  const uhr = setInterval(() => { if (Date.now() - letzteMeldung > 60000) console.log('… seit über 60 s kein Link fertig, in Arbeit: ' + [...inArbeit].join(' ')); }, 60000);
   const arbeiter = async () => {
     for (let r = reihen.shift(); r; r = reihen.shift()) {
-      for (const l of r) { l.ergebnis = await pruefeLink(l).catch((e) => ({ fehler: 'Programmfehler: ' + e.message })); fertig++; if (fortschritt && fertig % 100 === 0) fortschritt(fertig, links.length); }
+      for (const l of r) {
+        inArbeit.add(l.url);
+        // Wächter: ein Link darf höchstens LINK_GESAMT dauern (erster Lauf 03.12.2026 blieb bei 3000/3127 hängen, bis er abgebrochen wurde)
+        let wt;
+        const waechter = new Promise((ok) => { wt = setTimeout(() => ok({ fehler: 'Zeitlimit gesamt ' + LINK_GESAMT / 1000 + ' s überschritten (Server antwortet nicht vollständig)' }), LINK_GESAMT); });
+        l.ergebnis = await Promise.race([pruefeLink(l).catch((e) => ({ fehler: 'Programmfehler: ' + e.message })), waechter]);
+        clearTimeout(wt); inArbeit.delete(l.url);
+        fertig++; letzteMeldung = Date.now(); if (fortschritt && fertig % 100 === 0) fortschritt(fertig, links.length);
+      }
     }
   };
   await Promise.all(Array.from({ length: parallel }, arbeiter));
+  clearInterval(uhr);
 }
 
 // ---------------------------------------------------------------- Bericht
