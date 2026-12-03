@@ -105,7 +105,7 @@ const BescheidKiZ = (function () {
     const lohnFrei = Rules.sgb2Freibetrag(1200, false) - Rules.sgb2Freibetrag(520, false);
     if (k && k.wirkung === 'zuViel' && mitLohn) hinweise.push(`Verdient ein Kind eigenes Geld (zum Beispiel in der Ausbildung), zieht die Familienkasse außer ${eur(mj)} noch einen Freibetrag ab (bis zu ${eur(lohnFrei)}). Dann kann ein um bis zu ${eur(R.kiz.anrechnung * lohnFrei * mitLohn)} höherer Kinderzuschlag herauskommen.`);
     return { rechnung: r, posten, hinweise, gruende: posten.filter((p) => p.grund), zuWenigImMonat: k && k.wirkung === 'zuWenig' ? k.diff : 0,
-      grenzen: 'Die Familienkasse rechnet mit dem Durchschnitt der letzten sechs Monate vor dem Antrag (§ 6a Abs. 8 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe.' };
+      grenzen: 'Die Familienkasse rechnet mit dem Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums (§ 6a Abs. 8 BKGG). Er steht im Bescheid und beginnt meist mit dem Monat, in dem du den Antrag gestellt hast (§ 6a Abs. 7 BKGG). Bitte diese Beträge eintragen. Nicht geprüft: Vermögen, Mehrbedarfe außer Alleinerziehenden, Selbständige, Wohngeld als Einkommen, Bildung und Teilhabe.' };
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }

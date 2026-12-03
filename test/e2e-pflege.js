@@ -165,7 +165,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Unter 2 Jahren: Monate werden gefragt', await p.isVisible('#pa-monate'));
   await p.fill('#pa-monate', '10'); await p.click('text=Weiter ➜');
   // Kinder bis 18 Monate: Bereiche 1, 2 und 6 werden nicht bewertet, aus Bereich 1 nur die Gebrauchsunfähigkeit beider Arme und Beine
-  // (Begutachtungs-Richtlinien Kap. 5, § 15 Abs. 4 und 7 SGB XI; seit 24.11.2026). Reihenfolge: Arme/Beine, Bereich 3, Bereich 4
+  // (Begutachtungs-Richtlinien vom 26.08.2026 Kap. 6, bis 30.09.2026 Kap. 5; § 15 Abs. 4 und 7 SGB XI; seit 24.11.2026). Reihenfolge: Arme/Beine, Bereich 3, Bereich 4
   ok('Kind 10 Monate: zuerst Frage nach beiden Armen und Beinen (Bereich 1 und 2 entfallen)', /Arme und beide Beine/.test(await frage()), await frage());
   await tippe('Nein'); await tippe('Nein'); await tippe('Ja');
   ok('Kind 10 Monate: Frage zum Füttern statt Waschen', /Füttern/.test(await frage()), await frage());

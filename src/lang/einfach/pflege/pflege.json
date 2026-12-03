@@ -90,11 +90,11 @@
     "5.14": "=", "5.15": "=", "5.K": "="
   },
   "m5Tipp": {
-    "5.1": "Zum Beispiel Tabletten in die Dosierbox legen, Tropfen geben, an die Tabletten erinnern und aufpassen, dass sie wirklich genommen werden.",
+    "5.1": "Zum Beispiel Tabletten in die Dosierbox legen. Oder Tropfen und Spray für Augen, Ohren oder Nase geben. Auch an die Tabletten erinnern und aufpassen, dass sie wirklich genommen werden.",
     "5.6": "Zum Beispiel vor dem Essen den Blutzucker messen und danach die Menge Insulin festlegen.",
     "5.7": "Es zählt nur das Anlegen und Ablegen. Kompressionsstrümpfe morgens an und abends aus sind 2-mal am Tag.",
     "5.13": "Es zählt, wenn die Person nicht allein hingehen kann. Jemand muss sie begleiten oder bringen.",
-    "5.16": "Zum Beispiel eine Diät bei Diabetes, eine feste Trinkmenge bei Herzschwäche oder Verbote nach einer Operation."
+    "5.16": "Gemeint ist eine Diät vom Arzt. Oder eine Vorschrift vom Arzt für Atmung oder Kreislauf. Zum Beispiel: eine Diät bei Diabetes oder bei einer Allergie, eine feste Trinkmenge bei Herzschwäche oder Sauerstoff. Es zählt: Versteht die Person, warum das nötig ist? Hält sie sich daran? Das Kochen für die Diät zählt hier nicht."
   },
   "m5Hinweis": "Es zählt nur, wenn jemand anderes hilft, weil die Person es nicht selbst kann. Macht die Person es selbst, ist die Antwort „Nein“.",
   "m5Oft": { "5.12": "Wie oft braucht die Person die aufwendige Behandlung zu Hause?" },
@@ -132,6 +132,7 @@
     "k4K.hinweis": "Nur bei Kindern bis 18 Monate. Zum Beispiel: Das Kind kann schlecht schlucken, das Essen dauert sehr lange oder es bekommt Essen über eine Sonde.",
     "bk.frage": "Kann die Person beide Arme und beide Beine gar nicht mehr bewegen?",
     "bk.hinweis": "Zum Beispiel: Die Person ist hoch gelähmt oder im Wachkoma. Dann gilt Pflegegrad 5. Auch wenn die Punkte niedriger sind.",
+    "bk.hinweisBaby": "Bei einem Baby heißt das: Man sieht keine Bewegungen an Armen und Beinen. Zum Beispiel: Das Baby ist ganz gelähmt oder im Wachkoma. Dann gilt Pflegegrad 5. Auch wenn die Punkte niedriger sind. Nicht gemeint ist: Das Baby kann noch nicht stehen oder laufen.",
     "ink.frage": "Kann die Person Urin oder Stuhl nicht halten? Oder hat sie einen Katheter oder ein Stoma?",
     "ink.hinweis": "Gemeint ist: meistens oder immer. Ab und zu ein paar Tropfen zählen nicht.",
     "ink.0": "=",
@@ -144,7 +145,7 @@
     "erg.titel": "=",
     "erg.titel0": "=",
     "erg.hinweis": "Das ist nur eine Schätzung. Die Pflegekasse entscheidet.",
-    "erg.besonders": "Pflegegrad 5 wegen einer Sonder-Regel: Die Person kann beide Arme und beide Beine nicht mehr bewegen (§ 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5. Auch mit weniger als 90 Punkten.",
+    "erg.besonders": "Pflegegrad 5 wegen einer Sonder-Regel: Die Person kann beide Arme und beide Beine nicht mehr bewegen (§ 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5. Auch mit weniger als {punkte} Punkten.",
     "erg.besondersPunkte": "Nur nach den Punkten wäre es Pflegegrad {pg}. Wegen der Sonder-Regel gilt aber Pflegegrad 5.",
     "erg.besondersPunkte0": "Nur nach den Punkten gäbe es keinen Pflegegrad. Wegen der Sonder-Regel gilt aber Pflegegrad 5.",
     "erg.hoeher": "Du hast jetzt Pflegegrad {jetzt}. Nach deinen Antworten ist Pflegegrad {pg} möglich. Ein Antrag auf einen höheren Pflegegrad lohnt sich wahrscheinlich.",

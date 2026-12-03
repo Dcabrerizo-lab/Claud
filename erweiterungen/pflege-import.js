@@ -1,7 +1,8 @@
 // Text aus einem Pflegegutachten lesen (Erweiterung, nicht Teil der App 1.2.0)
 // Eingabe: Text aus der Texterkennung (Foto/Scan) oder aus einem PDF. Gesucht wird je Kriterium der Name aus Anlage 1
 // und die danach folgende Bewertung. Alles Erkannte ist nur ein Vorschlag: Der Nutzer bestätigt jede Zahl, bevor gerechnet wird.
-// Robust gegen Texterkennung und PDF-Spalten (Muster: Formulargutachten der BRi, Kap. 6.2, md-nord.de, abgerufen 21.11.2026):
+// Robust gegen Texterkennung und PDF-Spalten (Muster: Formulargutachten der BRi, md-nord.de, abgerufen 21.11.2026; in der Fassung vom 26.08.2026 Kap. 7.2, bis 30.09.2026 Kap. 6.2,
+// Kriteriennummern unverändert, md-bund.de, Abruf 03.12.2026):
 // Umlaute fehlen oft („selbstandig“), Namen sind mit der Kriteriennummer dazwischen umbrochen („Sitzpo- / 4.1.2 / sition“),
 // statt des Worts steht nur der Punktwert in der Spalte. Dann zählt die Nummer „4.<Modul>.<Kriterium>“ und genau ein Punktwert.
 const PflegeImport = (function () {
