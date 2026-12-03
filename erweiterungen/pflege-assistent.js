@@ -206,8 +206,9 @@ const PflegeAssistent = (function () {
         h('span', { class: 'es-prog pa-wo', text: T('erg.wo', 'Ergebnis deiner Einschätzung') })),
         h('h2', { class: 'es-q pa-grad', id: 'pa-q', tabindex: '-1', text: titel }),
         h('p', { class: 'es-h pa-hinweis', text: T('erg.hinweis', 'Das ist eine Einschätzung. Entscheiden tut die Pflegekasse.') }));
-      // Besondere Bedarfskonstellation (§ 15 Abs. 4 SGB XI): Pflegegrad 5 trotz weniger Punkte – direkt unter dem Ergebnis erklären (Prüfung 2.12.2026, R4)
-      if (r.besonders) box.append(h('p', { class: 'es-karte pa-besonders', text: T('erg.besonders', 'Pflegegrad 5 wegen einer Sonderregel: Die Person kann beide Arme und beide Beine nicht mehr gebrauchen (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5, auch mit weniger als 90 Punkten.') }));
+      // Besondere Bedarfskonstellation (§ 15 Abs. 4 SGB XI): Pflegegrad 5 trotz weniger Punkte – direkt unter dem Ergebnis erklären (Prüfung 2.12.2026, R4).
+      // Grenze im Text: 90 Punkte, bei Kindern bis 18 Monate 70 Punkte (§ 15 Abs. 7 Nr. 4 SGB XI; BRi 6.6.1, Fassung 26.08.2026). Prüfung 3.12.2026
+      if (r.besonders) box.append(h('p', { class: 'es-karte pa-besonders', text: T('erg.besonders', 'Pflegegrad 5 wegen einer Sonderregel: Die Person kann beide Arme und beide Beine nicht mehr gebrauchen (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5, auch mit weniger als {punkte} Punkten.', { punkte: r.saeugling ? 70 : 90 }) }));
       if (pgAktuell != null) {
         const pw = { jetzt: pgAktuell, pg: r.pg };
         const t = r.pg > pgAktuell ? T('erg.hoeher', 'Du hast jetzt Pflegegrad {jetzt}. Nach deiner Einschätzung käme Pflegegrad {pg} in Frage. Ein Antrag auf Höherstufung lohnt sich wahrscheinlich.', pw)

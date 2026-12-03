@@ -234,7 +234,7 @@
   "pfl.ui.erg.titel0": "Prawdopodobnie brak stopnia opieki (Pflegegrad)",
   "pfl.ui.erg.wo": "Wynik twojej oceny",
   "pfl.ui.erg.hinweis": "To jest szacunek. Decyduje kasa ubezpieczenia pielęgnacyjnego (Pflegekasse).",
-  "pfl.ui.erg.besonders": "Stopień opieki 5 z powodu szczególnej zasady: osoba nie może już używać obu rąk i obu nóg (szczególna sytuacja potrzeb, § 15 Abs. 4 SGB XI). Wtedy obowiązuje stopień opieki 5, nawet przy mniej niż 90 punktach.",
+  "pfl.ui.erg.besonders": "Stopień opieki 5 z powodu szczególnej zasady: osoba nie może już używać obu rąk i obu nóg (szczególna sytuacja potrzeb, § 15 Abs. 4 SGB XI). Wtedy obowiązuje stopień opieki 5, nawet przy mniej niż {punkte} punktach.",
   "pfl.ui.erg.besondersPunkte": "Na podstawie samych punktów byłby to stopień opieki {pg}. Z powodu szczególnej zasady i tak obowiązuje stopień opieki 5.",
   "pfl.ui.erg.besondersPunkte0": "Na podstawie samych punktów nie byłoby stopnia opieki. Z powodu szczególnej zasady i tak obowiązuje stopień opieki 5.",
   "pfl.ui.erg.hoeher": "Masz teraz stopień opieki (Pflegegrad) {jetzt}. Według twojej oceny w grę wchodzi stopień {pg}. Wniosek o podwyższenie stopnia (Höherstufung) prawdopodobnie się opłaca.",

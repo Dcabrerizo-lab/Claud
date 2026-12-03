@@ -234,7 +234,7 @@
   "pfl.ui.erg.titel0": "Probabil niciun grad de îngrijire (Pflegegrad)",
   "pfl.ui.erg.wo": "Rezultatul estimării tale",
   "pfl.ui.erg.hinweis": "Aceasta este o estimare. Decide casa de asigurări de îngrijire (Pflegekasse).",
-  "pfl.ui.erg.besonders": "Gradul de îngrijire 5 din cauza unei reguli speciale: persoana nu mai poate folosi ambele brațe și ambele picioare (situație specială de nevoi, § 15 Abs. 4 SGB XI). Atunci se aplică gradul de îngrijire 5, chiar și cu mai puțin de 90 de puncte.",
+  "pfl.ui.erg.besonders": "Gradul de îngrijire 5 din cauza unei reguli speciale: persoana nu mai poate folosi ambele brațe și ambele picioare (situație specială de nevoi, § 15 Abs. 4 SGB XI). Atunci se aplică gradul de îngrijire 5, chiar și cu mai puțin de {punkte} de puncte.",
   "pfl.ui.erg.besondersPunkte": "Doar după puncte ar fi gradul de îngrijire {pg}. Din cauza regulii speciale se aplică totuși gradul de îngrijire 5.",
   "pfl.ui.erg.besondersPunkte0": "Doar după puncte nu ar exista un grad de îngrijire. Din cauza regulii speciale se aplică totuși gradul de îngrijire 5.",
   "pfl.ui.erg.hoeher": "Acum ai gradul de îngrijire (Pflegegrad) {jetzt}. După estimarea ta ar putea fi gradul {pg}. O cerere de majorare a gradului (Höherstufung) merită probabil.",

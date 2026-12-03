@@ -234,7 +234,7 @@
   "pfl.ui.erg.titel0": "Muhtemelen bakım derecesi (Pflegegrad) yok",
   "pfl.ui.erg.wo": "Değerlendirmenin sonucu",
   "pfl.ui.erg.hinweis": "Bu bir tahmindir. Kararı bakım sigortası kasası (Pflegekasse) verir.",
-  "pfl.ui.erg.besonders": "Özel bir kural nedeniyle bakım derecesi 5: Kişi iki kolunu ve iki bacağını artık kullanamıyor (özel ihtiyaç durumu, § 15 Abs. 4 SGB XI). Bu durumda puanlar 90’dan az olsa bile bakım derecesi 5 geçerlidir.",
+  "pfl.ui.erg.besonders": "Özel bir kural nedeniyle bakım derecesi 5: Kişi iki kolunu ve iki bacağını artık kullanamıyor (özel ihtiyaç durumu, § 15 Abs. 4 SGB XI). Bu durumda toplam puan {punkte} sınırının altında olsa bile bakım derecesi 5 geçerlidir.",
   "pfl.ui.erg.besondersPunkte": "Sadece puanlara göre bakım derecesi {pg} olurdu. Özel kural nedeniyle yine de bakım derecesi 5 geçerlidir.",
   "pfl.ui.erg.besondersPunkte0": "Sadece puanlara göre bakım derecesi olmazdı. Özel kural nedeniyle yine de bakım derecesi 5 geçerlidir.",
   "pfl.ui.erg.hoeher": "Şu an bakım derecen (Pflegegrad) {jetzt}. Değerlendirmene göre {pg}. derece söz konusu olabilir. Derece yükseltme (Höherstufung) başvurusu muhtemelen faydalı olur.",

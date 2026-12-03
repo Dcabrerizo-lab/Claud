@@ -234,7 +234,7 @@
   "pfl.ui.erg.titel0": "U badan tahay inaan heer daryeel (Pflegegrad) jirin",
   "pfl.ui.erg.wo": "Natiijada qiimayntaada",
   "pfl.ui.erg.hinweis": "Tani waa qiyaas. Go'aanka waxa gaara sanduuqa caymiska daryeelka (Pflegekasse).",
-  "pfl.ui.erg.besonders": "Heerka daryeelka (Pflegegrad) 5 sababtoo ah xeer gaar ah: qofku mar dambe ma isticmaali karo labada gacmood iyo labada lugood (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Markaas waxaa khuseeya Pflegegrad 5, xataa haddii dhibcuhu ka yar yihiin 90.",
+  "pfl.ui.erg.besonders": "Heerka daryeelka (Pflegegrad) 5 sababtoo ah xeer gaar ah: qofku mar dambe ma isticmaali karo labada gacmood iyo labada lugood (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Markaas waxaa khuseeya Pflegegrad 5, xataa haddii dhibcuhu ka yar yihiin {punkte}.",
   "pfl.ui.erg.besondersPunkte": "Haddii dhibcaha oo keliya la eego, waxay noqon lahayd heerka daryeelka (Pflegegrad) {pg}. Xeerka gaarka ah awgiis, haddana waxaa khuseeya Pflegegrad 5.",
   "pfl.ui.erg.besondersPunkte0": "Haddii dhibcaha oo keliya la eego, heer daryeel (Pflegegrad) ma jiri lahayn. Xeerka gaarka ah awgiis, haddana waxaa khuseeya Pflegegrad 5.",
   "pfl.ui.erg.hoeher": "Hadda waxaad leedahay heerka daryeelka (Pflegegrad) {jetzt}. Sida qiimayntaadu sheegto heerka {pg} ayaa suurtagal ah. Codsiga kor u qaadidda heerka (Höherstufung) waxay u badan tahay inuu mudan yahay.",

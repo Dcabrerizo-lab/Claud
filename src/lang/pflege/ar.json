@@ -234,7 +234,7 @@
   "pfl.ui.erg.titel0": "على الأرجح لا توجد درجة رعاية (Pflegegrad)",
   "pfl.ui.erg.wo": "نتيجة تقييمك",
   "pfl.ui.erg.hinweis": "هذا تقدير. القرار لصندوق تأمين الرعاية (Pflegekasse).",
-  "pfl.ui.erg.besonders": "Pflegegrad 5 بسبب قاعدة خاصة: لم يعد الشخص قادرًا على استخدام ذراعيه وساقيه كلها (حالة احتياج خاصة، § 15 Abs. 4 SGB XI). عندها ينطبق Pflegegrad 5 حتى مع أقل من 90 نقطة.",
+  "pfl.ui.erg.besonders": "Pflegegrad 5 بسبب قاعدة خاصة: لم يعد الشخص قادرًا على استخدام ذراعيه وساقيه كلها (حالة احتياج خاصة، § 15 Abs. 4 SGB XI). عندها ينطبق Pflegegrad 5 حتى مع أقل من {punkte} نقطة.",
   "pfl.ui.erg.besondersPunkte": "حسب النقاط وحدها ستكون درجة الرعاية {pg}. بسبب القاعدة الخاصة ينطبق رغم ذلك Pflegegrad 5.",
   "pfl.ui.erg.besondersPunkte0": "حسب النقاط وحدها لن تكون هناك درجة رعاية. بسبب القاعدة الخاصة ينطبق رغم ذلك Pflegegrad 5.",
   "pfl.ui.erg.hoeher": "لديك الآن درجة الرعاية (Pflegegrad) {jetzt}. حسب تقييمك قد تنطبق الدرجة {pg}. طلب رفع الدرجة (Höherstufung) مجدٍ على الأرجح.",

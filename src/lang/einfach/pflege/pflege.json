@@ -144,7 +144,7 @@
     "erg.titel": "=",
     "erg.titel0": "=",
     "erg.hinweis": "Das ist nur eine Schätzung. Die Pflegekasse entscheidet.",
-    "erg.besonders": "Pflegegrad 5 wegen einer Sonder-Regel: Die Person kann beide Arme und beide Beine nicht mehr bewegen (§ 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5. Auch mit weniger als 90 Punkten.",
+    "erg.besonders": "Pflegegrad 5 wegen einer Sonder-Regel: Die Person kann beide Arme und beide Beine nicht mehr bewegen (§ 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5. Auch mit weniger als {punkte} Punkten.",
     "erg.besondersPunkte": "Nur nach den Punkten wäre es Pflegegrad {pg}. Wegen der Sonder-Regel gilt aber Pflegegrad 5.",
     "erg.besondersPunkte0": "Nur nach den Punkten gäbe es keinen Pflegegrad. Wegen der Sonder-Regel gilt aber Pflegegrad 5.",
     "erg.hoeher": "Du hast jetzt Pflegegrad {jetzt}. Nach deinen Antworten ist Pflegegrad {pg} möglich. Ein Antrag auf einen höheren Pflegegrad lohnt sich wahrscheinlich.",

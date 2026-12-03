@@ -234,7 +234,7 @@
   "pfl.ui.erg.titel0": "Probablement pas de degré de dépendance (Pflegegrad)",
   "pfl.ui.erg.wo": "Résultat de ton estimation",
   "pfl.ui.erg.hinweis": "C'est une estimation. C'est la caisse d'assurance dépendance (Pflegekasse) qui décide.",
-  "pfl.ui.erg.besonders": "Pflegegrad 5 en raison d’une règle spéciale : la personne ne peut plus utiliser ses deux bras et ses deux jambes (situation de besoins particulière, § 15 Abs. 4 SGB XI). Le Pflegegrad 5 s’applique alors, même avec moins de 90 points.",
+  "pfl.ui.erg.besonders": "Pflegegrad 5 en raison d’une règle spéciale : la personne ne peut plus utiliser ses deux bras et ses deux jambes (situation de besoins particulière, § 15 Abs. 4 SGB XI). Le Pflegegrad 5 s’applique alors, même avec moins de {punkte} points.",
   "pfl.ui.erg.besondersPunkte": "D’après les seuls points, ce serait le degré {pg}. En raison de la règle spéciale, le Pflegegrad 5 s’applique quand même.",
   "pfl.ui.erg.besondersPunkte0": "D’après les seuls points, il n’y aurait aucun degré. En raison de la règle spéciale, le Pflegegrad 5 s’applique quand même.",
   "pfl.ui.erg.hoeher": "Tu as actuellement le degré de dépendance (Pflegegrad) {jetzt}. D'après ton estimation, le degré {pg} pourrait s'appliquer. Une demande de degré supérieur (Höherstufung) vaut probablement la peine.",
