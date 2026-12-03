@@ -10,7 +10,7 @@
   "miete.label": "Wie hoch ist deine Miete im Monat? Mit Nebenkosten und Heizung.",
   "stufe.label": "Mietenstufe von deinem Wohnort",
   "stufe.hint": "Wenn du nichts angibst, rechnet die App vorsichtig.",
-  "stufe.plz": "Gibt es oben ein Feld für die Postleitzahl? Dann trägt die App die Mietenstufe selbst ein.",
+  "stufe.plz": "Gibt es oben ein Feld für die Postleitzahl? Mit der Postleitzahl trägt die App die Mietenstufe meistens selbst ein.",
   "verm.hint": "Zähle Konten, Sparbücher und Wertpapiere zusammen. Zähle dein eigenes Haus und dein Auto nicht mit.",
   "steps.note": "Welche Unterlagen genau nötig sind, sagt dir die zuständige Stelle.",
   "nein.spezial": "Dazu kommen {n} Leistungen für besondere Lebenslagen. Keine davon passt zu deinen Angaben.",

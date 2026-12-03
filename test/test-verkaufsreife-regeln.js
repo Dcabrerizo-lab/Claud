@@ -72,6 +72,12 @@ ck('[alg-rente] Paar, nur eine Person mit Rente: weiter „wahrscheinlich“ (di
 ck('[alg-rente] Paar, beide mit Rente: „möglich“ mit Hinweis', karte({ ...al, adults: 2, art2: 'rente', brutto: 1700, brutto2: 600 }, 'alg1').level === 'vielleicht');
 ck('[alg-rente] Einkommensliste: Rente bei Person 1, allein: „möglich“', karte({ ...al, einkommen: [{ art: 'rente', b: 1100, p: 1 }] }, 'alg1').level === 'vielleicht', karte({ ...al, einkommen: [{ art: 'rente', b: 1100, p: 1 }] }, 'alg1'));
 ck('[alg-rente] Nahtlosigkeit mit Rente: Hinweis vorn', keys(karte({ ...nt, art1: 'rente', brutto: 900, gebJahr: 1975 }, 'alg1'))[0] === 'alg1.rente');
+// Unabhängige Prüfung 03.12.2026 (§ 156 Abs. 1 Satz 2, 3 SGB III, Abruf 03.12.2026): bei teilweiser Erwerbsminderung kann das Arbeitslosengeld
+// doch ruhen (Aufforderung zum Antrag auf volle EM-Rente) -> Text sagt „kann es Arbeitslosengeld geben“, nicht „ruht es nicht“.
+// Mietenstufe: Die App trägt sie nur bei eindeutiger Postleitzahl selbst ein (plzUpdate in src/app.js) -> „meist“.
+const deT = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'lang', 'de.json'), 'utf8'));
+ck('[alg-rente] Text: keine feste Zusage bei Witwenrente oder teilweiser EM-Rente', /kann es Arbeitslosengeld geben/.test(deT['t.alg1.rente']) && !/ruht es nicht/.test(deT['t.alg1.rente']) && /§ 156 SGB III/.test(deT['t.alg1.rente']), deT['t.alg1.rente']);
+ck('[mietstufe-erkl] Text: Mietenstufe aus der Postleitzahl nur „meist“', /meist/.test(deT['stufe.plz']), deT['stufe.plz']);
 
 // ---------- 6c. Rundung auf 10 €: erst auf Cent (Gleitkomma-Rest), Rastertest-Fälle RASTER-GSA-01/02 ----------
 const G = require('./rechtsmatrix/grusi.json');
