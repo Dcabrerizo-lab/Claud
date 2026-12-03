@@ -66,7 +66,7 @@ const M = [
   // Abgleich Musterbescheide 21.11.2026: Befund 1 (Plausibilitätsprüfung Nr. 15.01 WoGVwV mit Wohngeld) und Befund 2 (Vermögen Paar je Person, § 12 Abs. 2 SGB II)
   ['Wohngeld: Mindesteinkommen ohne das Wohngeld selbst (Befund 1)', "- (h.uzBetrag || 0) + wgVorsichtig(h, yPess);", "- (h.uzBetrag || 0);"],
   ['Grundsicherungsgeld: Paar-Vermögen mit Freibetrag der ältesten Person für beide (Befund 2)', "const r2 = vMin && h.vermoegen > vMin ? hoechstensMoeglich(r, h.adults === 2 ? 'ggeld.vermAlter' : 'ggeld.vermAlterEins') : r;", 'const r2 = r;'],
-  ['Kinderzuschlag: Hilfebedürftigkeit mit vollem Netto statt bereinigtem Einkommen', '    const mitKiz = elternEinkSGB2(h) + h.children * R.kindergeld', '    const mitKiz = h.netto + 0 * h.children * R.kindergeld'],
+  ['Kinderzuschlag: Hilfebedürftigkeit mit vollem Netto statt bereinigtem Einkommen', '    const mitKiz = elternEinkSGB2(h) + h.children * kindergeldFuer(h.heute)', '    const mitKiz = h.netto + 0 * h.children * kindergeldFuer(h.heute)'],
   // Ausfüllhilfe: falsche Anlage, Name falsch geteilt
   ['Formulare: Anlage KDU fehlt bei Miete', "if (miete > 0 || eigen) anl.push('Anlage KDU", "if (eigen) anl.push('Anlage KDU", 'src/formulare.js'],
   ['Formulare: Vorname und Nachname vertauscht', "w.length === 1 ? { vor: '', nach: w[0] } : { vor: w.slice(0, -1).join(' '), nach: w[w.length - 1] }", "w.length === 1 ? { vor: '', nach: w[0] } : { nach: w.slice(0, -1).join(' '), vor: w[w.length - 1] }", 'src/formulare.js'],
@@ -94,7 +94,7 @@ const M = [
   ['Hort-Hinweis auch ohne Schulkind', "h.kids > h.kidsU6 ? [['but.hort']]", "true ? [['but.hort']]"],
   ['ALG I: Sperrzeit 8 statt 12 Wochen', 'sperrWochen: 12', 'sperrWochen: 8'],
   ['ALG I: Nebeneinkommen 100 statt 165 €', 'nebenFrei: 165', 'nebenFrei: 100'],
-  ['Kindergeld: Hinweis 21/25 fehlt', "[['kindergeld.ja', { kg: eur(R.kindergeld) }], ['kindergeld.mehr']]", "[['kindergeld.ja', { kg: eur(R.kindergeld) }]]"],
+  ['Kindergeld: Hinweis 21/25 fehlt', "[['kindergeld.ja', { kg: eur(kindergeldFuer(h.heute)) }], ['kindergeld.mehr']]", "[['kindergeld.ja', { kg: eur(kindergeldFuer(h.heute)) }]]"],
   ['Wohngeld: Elterngeld 300 € zählt doch', "const zaehlt = x[0] === 'eg' ? Math.max(0, x[1] - egF.wgLo) : x[1] - wkHier;", 'const zaehlt = x[1] - wkHier;'],
   ['Wohngeld: Elterngeld-Freibetrag bei Mehrlingen nicht vervielfacht (§ 10 Abs. 4 BEEG)', "wgLo: Math.min(...wa) * egMehr, wgHi: Math.max(...wa) * egMehr", 'wgLo: Math.min(...wa), wgHi: Math.max(...wa)'],
   ['Grundsicherungsgeld: Mehrlingszuschlag gilt als Einkommen vor der Geburt (§ 10 Abs. 5 BEEG)', 'const egOhneArbeit = R.elterngeldFrei + R.eg.mehrling * (egMehr - 1);', 'const egOhneArbeit = R.elterngeldFrei;'],
