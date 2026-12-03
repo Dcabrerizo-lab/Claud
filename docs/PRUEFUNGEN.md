@@ -200,3 +200,61 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 **Stand 03.12.2026 (lokal, OSV-Scanner v2.7.0):** `npm audit --omit=dev`: 0 Lücken in beiden Lockfiles. OSV: 0 Meldungen in ausgelieferten Paketen; 20 Meldungen (19 hoch, 1 mittel) im Entwicklungswerkzeug `tar` 7.5.22 (über die Capacitor-CLI in `app/package-lock.json`, dev), behoben ab 7.5.24 bzw. 8.0.0. Kein Befund für die App; `tar` bei Gelegenheit aktualisieren.
 
 **Erster Lauf auf GitHub (03.12.2026, Lauf 47157803179):** kein Befund. Geprüft: beide package-lock.json, 95 Android-Bibliotheken der App (releaseRuntimeClasspath), iOS `Package.resolved` (unter Linux auflösbar). Der Lauf davor (alle Gradle-Konfigurationen) hatte Issue #253 angelegt (Fehlalarm aus Build-Werkzeugen); der Lauf ohne Befund hat es selbst geschlossen.
+
+## Gesetzes-Wächter
+
+Stand 03.12.2026. Erkennt jede Woche, ob sich der Wortlaut einer Vorschrift geändert hat, auf die SoLo sich stützt.
+
+| Was | Wo |
+|---|---|
+| Werkzeug | `tools/gesetze-waechter.js` (`--liste`, `--pruefen [--bericht datei.md]`, `--stand [--nur "SGB II § 22,…"]`) |
+| Zitierte Vorschriften mit Fundstellen | `docs/gesetze-liste.json` (wird bei jedem Lauf neu gesammelt) |
+| Vergleichsstand (Normtext, Prüfsumme, Quelle, Änderungsvermerk, Abrufdatum) | `docs/gesetze-stand.json` |
+| Workflow | `.github/workflows/gesetze-waechter.yml`: montags 04:23 UTC und von Hand (Modus `pruefen` oder `stand`) |
+| Meldung | ein offenes Issue mit Label `pruefung-gesetze` (wird bei weiteren Befunden aktualisiert, nie doppelt) |
+| Offline-Test des Parsers | `test/test-gesetze-waechter.js` (in `test/listen/regeln.txt`) |
+
+**Was gesammelt wird:** Zitate wie „§ 6a BKGG“, „§ 22 Abs. 3 SGB II“, „§§ 19, 20 SGB II“, „Art. 12 AGVwGO“, „Anlage 1 WoGG“
+und Links auf gesetze-im-internet.de bzw. gesetze-bayern.de in `src/`, `erweiterungen/`, `docs/QUELLEN.md`, `docs/PRUEFLISTE.md`,
+`docs/rechtsmatrix/` und `docs/WERTE-2027.md` (03.12.2026: 411 Normen). Geprüft wird die ganze Norm (Absatz- und Satzangaben
+zählen zur Norm). Nicht geprüft: Recht anderer Länder (z. B. GHBG NRW, LPflGG Berlin), EU-Recht (DSGVO), Gesetze ohne Eintrag in
+der Tabelle `GESETZE` im Werkzeug. Neues Gesetz: dort Abkürzung und Kürzel der amtlichen Seite eintragen (und in `RIS`, wenn das
+Portal es enthält).
+
+**Quellen (alle amtlich)**
+
+| Quelle | Wofür | Im Workflow |
+|---|---|---|
+| Rechtsinformationsportal des Bundes (Testphase, `testphase.rechtsinformationen.bund.de`, API `/v1/legislation`) | Bundesgesetze aus der Tabelle `RIS` (03.12.2026: 29 Gesetze, u. a. SGB II, SGB XII, WoGG, BKGG, UVG, BEEG, SGG, VwGO, AufenthG; 171 Normen). Je Gesetz die heute geltende Fassung als ZIP und der Vermerk „zuletzt geändert durch …“ | ja |
+| gesetze-bayern.de | Bayerisches Landesrecht, je Norm die Seite (Vermerk „Text gilt ab …“, „Fassung …“); 20 Normen | ja |
+| gesetze-im-internet.de | Bundesgesetze, die das Portal noch nicht hat (BGB, ZPO, EStG, SGB I, III, V, VI, VIII, IX, X, XI, BAföG, AO, AsylbLG …; 220 Normen). Je Gesetz die XML-Fassung (`…/<kürzel>/xml.zip`) | **nein**: von GitHub-Runnern aus nicht erreichbar (Verbindungs-Zeitüberschreitung, Läufe vom 03.12.2026). Lokal prüfen (unten) |
+
+Texte verschiedener Quellen werden nicht miteinander verglichen (andere Aufbereitung); wechselt eine Norm die Quelle (z. B. weil das
+Portal ein Gesetz neu aufnimmt), gilt sie als „neu zitiert“ und kommt mit dem nächsten `--stand` in den Vergleichsstand.
+Der Vermerk „zuletzt geändert durch …“ gilt für das ganze Gesetz; gemeldet wird deshalb nur, wenn sich der Text der zitierten
+Norm selbst ändert. Text normalisiert (ohne Auszeichnung, Leerraum vereinheitlicht), SHA-256 (16 Zeichen).
+Höflich: nacheinander, 1,5 s Pause, Kennung „SoLo-Gesetzes-Waechter“, bis zu 3 Wiederholungen; nach 3 Fehlschlägen wird eine Seite
+übersprungen. Workflow etwa 90 Abrufe, 3 Minuten.
+
+**Was als Befund zählt (Issue):** Normtext geändert, oder eine Norm mit gespeichertem Stand ist nicht mehr auffindbar
+(aufgehoben oder umnummeriert). Kein Befund: Netzfehler, neu zitierte Normen, unbekannte Kürzel, nicht geprüfte Normen
+(stehen nur im Bericht). Der Lauf wird **rot**, wenn mehr als 20 % der geprüften Normen nicht abrufbar sind (gestörte Prüfung
+soll nicht als „ok“ durchgehen). Beide Quellen zeigen die geltende Fassung: eine beschlossene Änderung (z. B. zum 1.1.2027) wird
+gemeldet, sobald sie in Kraft ist und eingepflegt wurde. Das Portal ist in der Testphase; es kann später als gesetze-im-internet.de
+aktualisiert werden.
+
+**Bericht lesen:** Zusammenfassung des Laufs bzw. Issue. Je geänderter Norm: amtliche Seite, Änderungsvermerk alt/neu,
+Fundstellen im Repo (Datei, Zeilen), aufklappbarer Unterschied (− alt, + neu). Darunter die Übersicht (geprüft je Quelle, neu,
+nicht abrufbar, nicht geprüft).
+
+**Befund abarbeiten**
+1. Im Issue je Norm Vermerk, Unterschied und Fundstellen lesen.
+2. Betroffene Regeln, Texte (alle Sprachen, Einfache Sprache), Briefe und `docs/QUELLEN.md` prüfen und mit Quelle und Datum anpassen
+   (Datumsschalter, wenn die Änderung erst später gilt). Bei Text- oder Anschriftenänderungen `docs/PRUEFLISTE.md` angleichen.
+3. Vergleichsstand erneuern: `node tools/gesetze-waechter.js --stand --nur "BKGG § 6a"` (nur geprüfte Normen) oder Workflow mit
+   Modus `stand` starten und `docs/gesetze-stand.json` aus dem Artefakt „gesetze-stand“ übernehmen (Einträge für Normen, die der
+   Workflow nicht prüft, bleiben dabei erhalten). Committen, Issue schließen.
+
+**Lokal prüfen (auch die Gesetze, die nur auf gesetze-im-internet.de stehen):** in einer Claude-Sitzung mit Proxy
+`NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node tools/gesetze-waechter.js --pruefen` (etwa 5 bis 8 Minuten).
+Ohne `GW_OHNE_GII=1` werden alle Quellen gelesen. Ein Befund erscheint dann nur im Bericht (kein Issue).
