@@ -143,7 +143,7 @@ const BescheidSGB2 = (function () {
       res.zahlbetrag = { bescheid: ib, erwartet: erw, mitSofortzuschlag: mitSZ, diff: c2(erw - ib),
         sofortzuschlagMoeglich: !mitSZ && Math.abs(erwartetZahl - ib) > TOL ? sofortzuschlag : 0 };
     }
-    res.grenzen = 'Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen. Auch nicht, ob die Miete angemessen ist. Auch nicht: Lohn aus Selbständigkeit oder Ausbildung, Geld von Schülern und Studierenden, Überschuss beim Kindergeld. Ebenso nicht die Pauschale für minderjährige Kinder mit eigener Versicherung. Kindergeld für volljährige Kinder zählt nur, wenn es wirklich gezahlt wird (Schule, Ausbildung, Studium). Hat ein Kind ohne Kindergeld genug eigenes Geld, gibt es vielleicht keinen Sofortzuschlag. Auch das ist nicht geprüft.';
+    res.grenzen = 'Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen. Auch nicht, ob die Miete angemessen ist. Auch nicht: Einkommen aus Selbständigkeit, Ausbildungsvergütung, Einkommen von Schülern und Studierenden, Überschuss beim Kindergeld. Ebenso nicht die Versicherungspauschale für minderjährige Kinder mit eigener Versicherung. Die Rechnung nimmt an, dass für volljährige Kinder Kindergeld gezahlt wird. Das gibt es nur in bestimmten Fällen, zum Beispiel bei Schule, Ausbildung oder Studium. Hat ein Kind ohne Kindergeld genug eigenes Einkommen, gibt es vielleicht keinen Sofortzuschlag. Auch das ist nicht geprüft.';
     return res;
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
