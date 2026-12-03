@@ -132,5 +132,9 @@
   "bp.erkl.mit": "Das Amt braucht noch Unterlagen. Gib sie bis zur Frist im Brief ab. Mach dir eine Kopie und lass dir den Eingang bestätigen. Schaffst du es nicht rechtzeitig? Dann schreib das vor dem Ende der Frist und nenne einen Tag. Ohne Unterlagen kann das Amt das Geld ganz oder zum Teil streichen (§ 66 SGB I).",
   "bp.abgeben.amt": "So geht es weiter: Druck das Schreiben aus und unterschreib es. Gib es vor dem Ende der Frist ab. Du kannst es selbst hinbringen. Dann lass dir auf deiner Kopie einen Stempel geben. Oder schick es mit der Post, am besten als Einwurf-Einschreiben. Eine normale E-Mail reicht meistens nicht.",
   "bp.abgeben.vermieter": "So geht es weiter: Unterschreib das Schreiben und schick es dem Vermieter. Du musst zeigen können, dass es angekommen ist. Zum Beispiel mit einem Einwurf-Einschreiben. Oder du gibst es ab und lässt dir das bestätigen. Behalte eine Kopie.",
-  "bp.abgeben.beratung": "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort prüft man, was die Unterschiede bedeuten. Denk an die Frist für den Widerspruch."
+  "bp.abgeben.beratung": "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort prüft man, was die Unterschiede bedeuten. Denk an die Frist für den Widerspruch.",
+  "t.gsa.essenTag": "Dafür gibt es {betrag} für jeden Arbeitstag (Betrag für 2026).",
+  "t.gsa.antrag": "Die Grundsicherung gibt es ab dem Anfang von dem Monat, in dem der Antrag gestellt wird. Dafür müssen die Voraussetzungen in diesem Monat erfüllt sein. Wer erwerbsgemindert ist oder in einer Werkstatt arbeitet: Den Antrag am besten im Monat vom 18. Geburtstag stellen. Meistens gibt es die Grundsicherung dann für 12 Monate.",
+  "t.gsa.erben": "Gut zu wissen: Die Erben müssen die Grundsicherung später nicht zurückzahlen.",
+  "t.hzp.wohngeld": "Wer für immer in einem Heim lebt, kann vielleicht Wohngeld bekommen. Das geht nur, wenn er keine Grundsicherung und keine Hilfe zum Lebensunterhalt bekommt. Das prüft die Wohngeldstelle."
 }

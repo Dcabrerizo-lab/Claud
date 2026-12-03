@@ -44,5 +44,6 @@
   "ant.entfernt": "Removed from the list.",
   "ant.mappe": "To the application folder",
   "ant.n.abschicken": "Send application: {name}",
-  "ant.n.nachfragen": "No answer for a long time: {name}"
+  "ant.n.nachfragen": "No answer for a long time: {name}",
+  "f.onlineLink": "Open online application"
 }

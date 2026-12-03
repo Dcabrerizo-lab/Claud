@@ -136,6 +136,10 @@ const Rules = (function () {
     // Unsichere Teile ohne feste Zahl (die App rechnet sie nicht, sondern verbreitert den Bereich „möglich“):
     // Mittagessen in der Werkstatt (§ 42b Abs. 2 SGB XII), Wohnkosten bei den Eltern ohne Mietvertrag (§ 42a Abs. 3) oder im Wohnheim (§ 42a Abs. 5)
     offen: { essen: 90, elternKdu: 300, heimKdu: 700 },
+    // Mittagessen in der Werkstatt je Arbeitstag: ein Dreißigstel des Sachbezugswerts Mittagessen (§ 42b Abs. 2 Satz 3 SGB XII i. V. m.
+    // § 2 Abs. 1 SvEV: 2026 Mittagessen 137 € -> 4,57 €; https://www.gesetze-im-internet.de/sgb_12/__42b.html, /svev/__2.html, Abruf 3.12.2026).
+    // Nur bis 31.12.2026 angezeigt (Wert 2027 noch nicht verkündet); die Schätzung bleibt offen.essen.
+    essenTag2026: 137 / 30,
     // Mehrbedarfe: Alleinerziehende § 21 Abs. 3 SGB II / § 30 Abs. 3 SGB XII; Merkzeichen G bei Rentenalter oder voller Erwerbsminderung § 30 Abs. 1 SGB XII (17 %)
     mehr: { ae36: 0.36, aeJeKind: 0.12, aeMax: 0.6, g: 0.17, teilhabe: 0.35, schwanger: 0.17, ernaehrung: 0.2,
       // Dezentrale Warmwasserbereitung (§ 21 Abs. 7 SGB II, § 30 Abs. 7 SGB XII): Anteil am Regelbedarf je Person
@@ -1958,7 +1962,8 @@ const Rules = (function () {
   // mit 10.000 € je Person). Unterschiede: Vermutung der Bedarfsdeckung bei Verwandten im Haushalt (§ 39, nicht in der Grundsicherung: § 43 Abs. 5),
   // Mehrbedarf G nur ab der Altersgrenze oder bei voller Erwerbsminderung (§ 30 Abs. 1), Unterhalt (§ 94 Abs. 1a Satz 6: die 100.000-€-Grenze gilt
   // nicht bei Hilfe zum Lebensunterhalt an minderjährige Kinder), kein Antrag nötig (§ 18 Abs. 1: ab Kenntnis des Sozialamts).
-  const HLU_WEG = ['gsa.grenz', 'gsa.emDauer', 'gsa.eltern', 'gsa.heim', 'gsa.mzGBeide', 'ggeld.gemischt', 'ggeld.kindGsa'];
+  // gsa.antrag (§ 44 SGB XII) und gsa.erben (§ 102 Abs. 5 SGB XII: nur Viertes Kapitel) gelten nicht für die Hilfe zum Lebensunterhalt
+  const HLU_WEG = ['gsa.grenz', 'gsa.emDauer', 'gsa.eltern', 'gsa.heim', 'gsa.mzGBeide', 'ggeld.gemischt', 'ggeld.kindGsa', 'gsa.antrag', 'gsa.erben'];
   const HLU_VERWEIS = ['ggeld.vorgezogen', 'gsa.emDauer', 'gsa.eltern'];
   function hilfeLebensunterhalt(h, gsa) {
     const id = 'hlu';
@@ -2026,7 +2031,7 @@ const Rules = (function () {
     // Kindes. Die App kennt Einkommen und Vermögen des Kindes
     // nicht getrennt: weder Betrag noch „nein“ wegen Einkommen oder Vermögen des Haushalts, sondern „möglich“ mit Hinweis.
     // Bis 24.11.2026 rechnete die App hier den ganzen Haushalt („wahrscheinlich, 1.250 €“ bzw. „nein“ bei gut verdienenden Eltern).
-    if (kindNurEM(h) && !h.alter && !h.alterGrenz && h.wohnform === '') return mk(id, 'vielleicht', 'vielleicht', [['ggeld.kindGsa'], ['gsa.eltern']]);
+    if (kindNurEM(h) && !h.alter && !h.alterGrenz && h.wohnform === '') return mk(id, 'vielleicht', 'vielleicht', [['ggeld.kindGsa'], ['gsa.eltern'], ['gsa.antrag'], ['gsa.erben']]);
     if (h.bezug.grundsicherungsgeld) return mk(id, 'nein', 'schonGrund', [['gsa.ggBezug']]);
     // Barbetrag-Verordnung zu § 90 SGB XII: 10.000 € je volljähriger Person, 500 € je überwiegend unterhaltene Person
     const eigen = h.wohnform !== '';
@@ -2037,12 +2042,12 @@ const Rules = (function () {
     const regelP = h.wohnform === 'heim' ? R.regelbedarf.partner : (h.adults === 2 && !eigen ? R.regelbedarf.partner : R.regelbedarf.alleinstehend);
     // Mehrbedarf Merkzeichen G (§ 30 Abs. 1 SGB XII): 17 % des Regelsatzes der Person
     const mehrG = h.mzG ? R.mehr.g * regelP : 0;
-    // § 30 Abs. 4 SGB XII: 35 % bei Eingliederungshilfe für Schule oder Ausbildung (ab 15; nicht für die Werkstatt). Kind unter 18: Alter unbekannt -> nur „möglich“
+    // § 42b Abs. 3 SGB XII (für die Hilfe zum Lebensunterhalt § 30 Abs. 4 entsprechend): 35 % bei Eingliederungshilfe für Schule oder Ausbildung (ab 15; nicht für die Werkstatt). Kind unter 18: Alter unbekannt -> nur „möglich“
     const rpB = regelBhPerson(h);
     const teilFest = h.teilhabe && !h.wfbm && (h.bhPerson === 'erwVor25' || h.bhPerson === 'erwNach25') ? R.mehr.teilhabe * (h.bhPerson === 'erwNach25' && eigen ? regelP : rpB) : 0;
     const teilOffen = h.teilhabe && !h.wfbm && h.bhPerson === 'minder' && !eigen ? R.mehr.teilhabe * rpB : 0;
     let bedarf, kduOffen = 0;
-    // Mehrbedarf G und 35 % für dieselbe Person nicht zusammen (§ 30 Abs. 1 Satz 2 SGB XII): der höhere zählt
+    // Mehrbedarf G und 35 % für dieselbe Person nicht zusammen (§ 42b Abs. 3 Satz 3 SGB XII): der höhere zählt
     const mehrBeh = h.bhPerson === 'erwNach25' || eigen ? Math.max(mehrG, teilFest) : mehrG + teilFest;
     if (h.wohnform === 'eltern') { bedarf = regelP + (h.mieteGegeben ? h.miete : 0) + mehrBeh; if (!h.mieteGegeben) kduOffen = R.offen.elternKdu; }
     else if (h.wohnform === 'heim') { bedarf = regelP + mehrBeh; kduOffen = R.offen.heimKdu; }
@@ -2060,7 +2065,13 @@ const Rules = (function () {
     // Kinderlose um 0,6 % der Rente zu hoch. „Unwahrscheinlich“ erst, wenn es auch mit dem kleineren Netto nicht reicht (Vollprüfung Z4, 26.11.2026).
     const pvOffen = h.nettoGeschaetzt && h.kids + h.young === 0 ? (h.pers || []).reduce((a, x) => a + (x[0] === 'rente' ? lohnParam(h.heute || 2026).pvKinderlos * Math.min(x[1] || 0, lohnParam(h.heute || 2026).bbgKV) : 0), 0) : 0;
     const hatRente = (h.pers || []).some((x) => x[0] === 'rente' && x[1] > 0);
-    const extra = (h.alterGrenz ? [['gsa.grenz']] : []).concat(h.wfbmEssen ? [['gsa.essen']] : [], kduOffen ? [[h.wohnform === 'heim' ? 'gsa.heim' : 'gsa.eltern']] : [],
+    // Antrag wirkt auf den Monatsersten zurück (§ 44 Abs. 2 SGB XII), Bewilligung in der Regel 12 Monate (§ 44 Abs. 3); Erben ersetzen die
+    // Grundsicherung nicht (§ 102 Abs. 5 SGB XII); https://www.gesetze-im-internet.de/sgb_12/__44.html, __102.html, Abruf 3.12.2026.
+    // Nur bei Erwerbsminderung bei den Eltern, im Wohnheim oder mit Werkstatt (junge Erwachsene); nicht bei der Hilfe zum Lebensunterhalt (HLU_WEG).
+    const jungEM = !h.alter && !h.alterGrenz && (h.wfbm || eigen);
+    const extra = (h.alterGrenz ? [['gsa.grenz']] : []).concat(h.wfbmEssen ? [['gsa.essen']] : [],
+      h.wfbmEssen && !((h.heute || 2026) >= 2027) ? [['gsa.essenTag', { betrag: eur2(R.essenTag2026) }]] : [], kduOffen ? [[h.wohnform === 'heim' ? 'gsa.heim' : 'gsa.eltern']] : [],
+      jungEM ? [['gsa.antrag'], ['gsa.erben']] : [],
       hatRente && !h.grundrente33 ? [['gsa.grundrente', { max: { eur: R.grundrente.max * R.regelbedarf.alleinstehend } }]] : [], teilFest ? [['mehr.teilhabe', { betrag: eur(teilFest) }]] : [], teilOffen ? [['ggeld.mehrBeh']] : [], maG.tx,
       !eigen && h.miete > 0 ? [['kdu.angemessen']] : []);
     // Grundsicherung bei Erwerbsminderung nur bei dauerhafter voller Erwerbsminderung (§ 41 Abs. 3 SGB XII); befristet: Hilfe zum Lebensunterhalt
@@ -2638,7 +2649,10 @@ const Rules = (function () {
     // SGB XII, https://www.buzer.de/63_SGB_XII.htm, Abruf 24.11.2026). Bis 24.11.2026 „nein“ (Vollprüfung B06)
     if (h.pflegegrad === 1 && !h.pflegeAntrag) return mk(id, 'vielleicht', 'vielleicht', [['hzp.pg1']]);
     const grenze = hzpGrenze(h);
-    return mk(id, 'vielleicht', 'vielleicht', [[h.netto <= grenze ? 'hzp.unter' : 'hzp.ueber', { grenze: eur(grenze) }], ['hzp.heim']]);
+    // Dauerhaft im Heim: Mietzuschuss möglich (§ 3 Abs. 1 Satz 2 Nr. 3 WoGG; StMB-Seite Wohngeld „auch bei … dauerhafter Aufnahme im Heim“), nicht
+    // neben Grundsicherung oder Hilfe zum Lebensunterhalt (§ 7 Abs. 1 Satz 1 Nr. 5, 6 WoGG); Hilfe zur Pflege schließt Wohngeld nicht aus.
+    // https://www.gesetze-im-internet.de/wogg/__3.html, __7.html, https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php, Abruf 3.12.2026
+    return mk(id, 'vielleicht', 'vielleicht', [[h.netto <= grenze ? 'hzp.unter' : 'hzp.ueber', { grenze: eur(grenze) }], ['hzp.heim'], ['hzp.wohngeld']]);
   }
 
   // Mutterschaftsgeld: für angestellte (auch Minijob) oder arbeitslose Schwangere in der Schutzfrist

@@ -44,5 +44,6 @@
   "ant.entfernt": "Aus der Liste genommen.",
   "ant.mappe": "Zur Antragsmappe",
   "ant.n.abschicken": "Antrag abschicken: {name}",
-  "ant.n.nachfragen": "Lange keine Antwort: {name}"
+  "ant.n.nachfragen": "Lange keine Antwort: {name}",
+  "f.onlineLink": "Online-Antrag öffnen"
 }
