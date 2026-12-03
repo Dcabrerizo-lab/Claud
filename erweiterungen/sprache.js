@@ -11,14 +11,24 @@ const PruefpaketSprache = (function () {
   'use strict';
   const I = typeof I18N !== 'undefined' ? I18N : null;
   const norm = (x) => String(x).replace(/\s+/g, ' ').trim();
-  let genau = null, muster = [], teile = [];
+  let genau = null, muster = [], teile = [], deO = null;
+  // Deutsche ppx.*-Texte: in der App (Web und Store) nicht im Startskript (Startgröße, scripts/build.js i18nGeteilt), sondern mit jeder
+  // Fremdsprache als Objekt „ppx.__de“; in Tests und der Vorschau mit I18N.de (vollständig)
+  function deQuelle() {
+    if (!I || !I.de) return null;
+    if (Object.keys(I.de).some((k) => k.slice(0, 4) === 'ppx.')) return I.de;
+    const o = lang !== 'de' && I[lang] && I[lang]['ppx.__de'];
+    return o && typeof o === 'object' ? o : null;
+  }
   // Verzeichnis deutscher Text → Schlüssel (einmal, beim ersten Bedarf)
   function verzeichnis() {
-    if (genau || !I || !I.de) return;
-    genau = new Map();
-    for (const k of Object.keys(I.de)) {
+    if (genau) return;
+    const D = deQuelle();
+    if (!D) return;
+    deO = D; genau = new Map();
+    for (const k of Object.keys(D)) {
       if (k.slice(0, 4) !== 'ppx.') continue;
-      const v = norm(I.de[k]);
+      const v = norm(D[k]);
       if (/\{\w+\}/.test(v)) {
         const namen = [];
         const re = v.split(/(\{\w+\})/).map((t) => { const m = /^\{(\w+)\}$/.exec(t); if (m) { namen.push(m[1]); return '(.+?)'; } return t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('');
@@ -29,7 +39,7 @@ const PruefpaketSprache = (function () {
     muster.sort((x, y) => y.fest - x.fest); // genauere Muster zuerst („Person {1}: Alter“ vor „Person {1}: {2}“)
   }
   let lang = 'de', L = null;
-  const ziel = (k) => { const s = L && L[k]; return typeof s === 'string' && s.trim() && s !== I.de[k] ? s : null; };
+  const ziel = (k) => { const s = L && L[k]; return typeof s === 'string' && s.trim() && s !== (deO || I.de)[k] ? s : null; };
   // Übersetzung eines sichtbaren Texts oder null
   function text(roh) {
     if (!L) return null;

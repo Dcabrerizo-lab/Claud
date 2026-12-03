@@ -205,10 +205,10 @@ var PdfAusfuellen = (function () {
   };
   var c = null;
   function einf() { return !!(c && c.einfach && c.einfach()); }
-  function ui(k) { var x = UI[k]; return einf() && x[1] ? x[1] : x[0]; }
+  function ui(k) { var x = UI[k]; if (c && c.text) return c.text('afh.pdf.' + k, x); return einf() && x[1] ? x[1] : x[0]; } // c.text: Übersetzung (src/lang/ausfuellhilfe/)
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
-  function label(w) { var Au = A(), x = Au && Au.WERTE[w]; return x ? (einf() && x[0][1] ? x[0][1] : x[0][0]) : w; }
+  function label(w) { if (c && c.label) return c.label(w); var Au = A(), x = Au && Au.WERTE[w]; return x ? (einf() && x[0][1] ? x[0][1] : x[0][0]) : w; }
   function einheit(w) { var Au = A(), x = Au && Au.WERTE[w]; return x && x[2] ? ' ' + x[2] : ''; }
   function neuerName(name) { var b = String(name || 'Formular').replace(/\.pdf$/i, '').replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '').slice(0, 60) || 'Formular'; return b + '-ausgefuellt.pdf'; }
   function bekanntListe() { return FASSUNGEN.map(function (f) { return f.name + ' (' + f.stand + ')'; }).join(', '); }
@@ -272,7 +272,7 @@ var PdfAusfuellen = (function () {
       var inp = el('input'); inp.type = 'text'; inp.id = lid; inp.value = v.wert; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('dir', 'ltr');
       z.appendChild(lb); z.appendChild(inp);
       if (v.alt && v.alt !== v.vorschlag) z.appendChild(el('p', 'small muted', ui('stand') + ': ' + v.vorschlag));
-      if (v.hinweis) z.appendChild(el('p', 'small afh-pdf-hinweis', einf() && v.hinweis[1] ? v.hinweis[1] : v.hinweis[0]));
+      if (v.hinweis) z.appendChild(el('p', 'small afh-pdf-hinweis', c.text ? c.text('afh.pdf.hw.' + fa.vordruck + ':' + v.feld, v.hinweis) : einf() && v.hinweis[1] ? v.hinweis[1] : v.hinweis[0]));
       z.appendChild(el('p', 'small muted afh-pdf-name', ui('feld') + ': ' + v.feld));
       f.appendChild(z); felder.push([v.feld, inp]);
     });

@@ -5586,7 +5586,7 @@
       passend: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return Ausfuellhilfe.fuer(r.id); }).filter(Boolean) : []; },
       anlagen: function (id) { if (!started || !lastOut || typeof Formulare === 'undefined') return null; var f = Formulare.plan(state, person, lastOut.results).filter(function (x) { return Ausfuellhilfe.fuer(x.id) === id; })[0]; return f && f.hilfe ? f.hilfe : null; },
       kopieren: function (v, cb) { var cp = plug('Clipboard'); if (cp) cp.write({ string: v }).then(function () { cb(true); }, function () { cb(false); }); else copyText(v, cb); },
-      pdf: NATIVE && PDF_AUSFUELLEN && window.PdfAusfuellen ? pdfFormularCtx() : null // Plan Punkt 10: nur in der App (pdf-lib in www/pdf.js)
+      pdf: NATIVE && PDF_AUSFUELLEN ? pdfFormularCtx() : null // Plan Punkt 10: nur in der App (pdf-lib in www/pdf.js); PdfAusfuellen kommt erst mit der Ausfüllhilfe (src/ausfuellhilfe-lader.js)
     });
     var afhZiel = FORMULAR_AUS ? $('afStart') : $('scan');
     if (afhZiel) Ausfuellhilfe.einstieg(afhZiel);

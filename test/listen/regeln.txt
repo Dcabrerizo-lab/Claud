@@ -67,6 +67,7 @@ node test/test-beratung-plz.js
 node test/test-antraege.js
 node test/test-behoerden-pvog.js
 node test/test-ausfuellhilfe.js
+node test/test-ausfuellhilfe-sprachen.js
 node test/test-pwa.js
 node test/test-pdf-ausfuellen.js
 node test/test-kontoauszug.js

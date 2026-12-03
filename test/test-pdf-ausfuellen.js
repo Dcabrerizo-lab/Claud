@@ -202,7 +202,7 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
   // ===== Bau =====
   const { render } = require(path.join(ROOT, 'scripts', 'build.js'));
   const voll = render({ umfang: 'voll' }), start = render({ umfang: 'start' }), pfl = render({ variante: 'pflege' });
-  ck('Bau: Modul und Schalter nur in der vollen SoLo-Fassung', /var PdfAusfuellen = /.test(voll.html) && !/var PdfAusfuellen = /.test(start.html) && !/var PdfAusfuellen = /.test(pfl.html) &&
+  ck('Bau: Modul und Schalter nur in der vollen SoLo-Fassung (Code erst bei Bedarf, src/ausfuellhilfe-lader.js)', /var PdfAusfuellen = /.test(voll.ausfuellhilfeCode) && !/var PdfAusfuellen = /.test(start.html + (start.ausfuellhilfeCode || '')) && !/var PdfAusfuellen = /.test(pfl.html + (pfl.ausfuellhilfeCode || '')) &&
     /var PDF_AUSFUELLEN = +true;/.test(voll.html) && /var PDF_AUSFUELLEN = false;/.test(start.html) && /var PDF_AUSFUELLEN = false;/.test(pfl.html));
   ck('App-Modul pdf.js gibt pdf-lib und fontkit weiter', /pdfLib, fontkit/.test(fs.readFileSync(path.join(ROOT, 'app', 'pdf', 'pdf-entry.js'), 'utf8')));
 
