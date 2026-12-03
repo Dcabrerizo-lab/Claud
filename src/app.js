@@ -4655,7 +4655,7 @@
     var pin = tresor && tresor.bereit && tresor.bereit() && tresor.pinAn();
     $('stSicher').textContent = t(pin ? 'vg.pin.an' : 'set.sicher.t') + ' · ' + t('set.sicher.loeschen');
     $('stFach').textContent = t('set.beratung.label') + ': ' + t(beratung ? 'set.an' : 'set.aus');
-    $('stAbout').textContent = t('set.version', { v: APPVERSION });
+    $('stAbout').textContent = t('set.version', { v: APPVERSION }) + ' · ' + t('legal.open'); // Datenschutz in der Liste sichtbar (Apple 5.1.1)
     var fb = $('friHinweisBtn'), fp = $('friPushBtn'); if ($('stErinnern') && fb) $('stErinnern').textContent = t(fb.getAttribute('aria-checked') === 'true' ? 'set.an' : 'set.aus') + (fp && !fp.hidden && fp.getAttribute('aria-checked') === 'true' ? ' · ' + t('fri.push.label') : '');
   }
   // Mein Ordner: geöffneter Vorgang oben, darunter nur Bereiche mit eigenem Inhalt (Kurzstatus, Sprung); die Vorgänge darunter füllt vgRender
