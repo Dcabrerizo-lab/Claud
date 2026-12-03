@@ -299,6 +299,12 @@ function briefEinfachJs() {
   const texte = Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')).texte).filter(([, v]) => v !== '='));
   return 'const BRIEF_EINFACH = ' + alsJson(JSON.stringify({ texte })) + ';\n';
 }
+// Sie-Ebene für „Brief prüfen“ (nur SoLo Pflege & Rente): Wörterbuch src/lang/sie/brief/brief.json (Schlüssel = deutscher Du-Text), liest vorschau.js als BRIEF_SIE
+function briefSieJs(vari) {
+  const f = path.join(SRC, 'lang', 'sie', 'brief', 'brief.json');
+  if (!vari || !vari.sprachOrdner.includes('sie') || !fs.existsSync(f)) return 'const BRIEF_SIE = null;\n';
+  return 'const BRIEF_SIE = ' + alsJson(JSON.stringify({ texte: JSON.parse(fs.readFileSync(f, 'utf8')).texte })) + ';\n';
+}
 
 // Alltagswörter und alte Namen für die Suche: src/lang/suche/woerter/<Sprache>.json ({ Ziel-ID: [Wörter] }), in src/suche.js eingesetzt
 // Umfang ohne „Geld und Schulden“ (UMFANG=start): Wörter zu Inkasso und Mahnbescheid führen zu „Anderer Brief“ (dort stehen beide Briefarten erklärt)
@@ -416,7 +422,7 @@ function render(opts = {}) {
     .replace('<!--PRUEFPAKET-->', () => pp.teile)
     .replace('<!--LIZENZTEXTE-->', () => read('lizenzen.html')) // volle Lizenztexte der Drittbibliotheken (Prüfung 2.12.2026)
     .replace('/*PPSTIL*/\n', () => pp.css)
-    .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + pp.js)
+    .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + briefSieJs(vari) + pp.js)
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);

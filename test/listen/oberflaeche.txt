@@ -22,6 +22,7 @@ node test/test-haushalt-geld-dom.js
 node test/test-schritte.js
 node test/test-infotexte-dom.js
 node test/test-brief-einfach.js
+node test/test-brief-sg.js
 node test/test-navigation.js
 node test/test-frisch-dom.js
 node test/test-profi-dom.js

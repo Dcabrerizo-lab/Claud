@@ -119,5 +119,6 @@
   "fri.push.heute": "A deadline ends today.",
   "fri.push.heuteMehr": "{m} deadlines end today.",
   "fri.push.mehr": "More in SoLo under “My folder”.",
-  "fri.push.kanal": "Deadlines"
+  "fri.push.kanal": "Deadlines",
+  "fri.feld.datum.pruefen": "Date of the letter (read from the letter, please compare it with the letter)"
 }

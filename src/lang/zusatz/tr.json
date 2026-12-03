@@ -204,5 +204,12 @@
   "or.naechst": "Sıradaki",
   "or.alleFristen": "Tüm süreler ({n})",
   "or.inhalt.h": "Kaydedilenler",
-  "or.inhalt.vg": "Kaydedilenler: {name}"
+  "or.inhalt.vg": "Kaydedilenler: {name}",
+  "bp.erkl.anh": "Dinleme (Anhörung), daire senin aleyhine bir karar vermeden önce gelir; örneğin para geri istemeden veya ödemeyi kesmeden önce. Belirtilen süre içinde görüşünü bildirebilirsin. Ne olduğunu kısaca açıkla ve belgeleri ekle. Cevap vermezsen daire dosyadaki bilgilere göre karar verir.",
+  "bp.erkl.kg": "Bu muhtemelen Familienkasse’nin çocuk parası (Kindergeld) hakkındaki kararıdır. Kabul etmiyorsan burada buna itiraz (Widerspruch) değil, Einspruch denir (§ 347 AO). Einspruch bir ay içinde Familienkasse’ye ulaşmış olmalıdır. Bu bir ay, kararın tebliğ edilmiş sayıldığı günden başlar: postayla gönderildiyse Familienkasse’nin postaya verdiği günden sonraki dördüncü gün – bu genellikle kararın tarihidir (§§ 122, 355 AO). Tam olarak ne geçerli olduğu kararın sonunda yazar. SoLo çocuk parası kararlarını yeniden hesaplamaz.",
+  "bp.erkl.termin": "Daire seni bir randevuya davet ediyor. Git ve mektubu, kimliğini ve belirtilen belgeleri yanına al. Gelemiyorsan (örneğin hastaysan) randevudan önce iptal et ve nedenini bildir; hastalıkta doktor raporuyla. Jobcenter’da şu geçerlidir: Önemli bir neden olmadan tekrar tekrar gelmeyen kişi bir ay boyunca daha az para alır (§ 32 SGB II). Önemli bir neden olmadan art arda üç randevuyu kaçıran kişi paraya olan hakkını tamamen kaybedebilir (§ 7b Abs. 4 SGB II). Mektupta itiraz (Widerspruch) ile ilgili bir şey mi yazıyor? İtiraz randevuyu değiştirmez. Yine de gitmen gerekir (§ 39 SGB II).",
+  "bp.erkl.mit": "Dairenin hâlâ belgelere ihtiyacı var. Belgeleri belirtilen süreye kadar teslim et; en iyisi bir kopyasını al ve teslim alındığını onaylat. Bir şeyi zamanında yetiştiremezsen bunu süre bitmeden yaz ve bir tarih bildir. Belgeler olmadan daire yardımı tamamen veya kısmen reddedebilir (§ 66 SGB I).",
+  "bp.abgeben.amt": "Sonraki adımlar: yazdır, imzala ve süre bitmeden teslim et – kendin götürüp kopyana alındı damgası vurdurarak ya da postayla, en iyisi teslim belgeli taahhütlü mektup (Einwurf-Einschreiben) olarak. Basit bir e-posta genellikle yeterli değildir.",
+  "bp.abgeben.vermieter": "Sonraki adımlar: imzala ve ev sahibine gönder; ulaştığını kanıtlayabilmen gerekir (teslim belgeli taahhütlü mektup ya da makbuz karşılığı teslim). Bir kopyasını sakla.",
+  "bp.abgeben.beratung": "Sonraki adımlar: listeyi ve kararı danışma merkezine götür. Orada farkların ne anlama geldiği incelenebilir. İtiraz süresine dikkat et."
 }

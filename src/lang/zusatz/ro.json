@@ -204,5 +204,12 @@
   "or.naechst": "Urmează",
   "or.alleFristen": "Toate termenele ({n})",
   "or.inhalt.h": "Salvate",
-  "or.inhalt.vg": "Salvat pentru {name}"
+  "or.inhalt.vg": "Salvat pentru {name}",
+  "bp.erkl.anh": "Audierea (Anhörung) vine înainte ca instituția să decidă ceva în defavoarea ta, de exemplu să ceară bani înapoi sau să reducă plata. Te poți exprima în termenul indicat. Explică pe scurt cum a fost și atașează dovezi. Dacă nu răspunzi, instituția decide pe baza dosarului.",
+  "bp.erkl.kg": "Aceasta este probabil o decizie a Familienkasse (casa pentru familii) privind alocația pentru copii (Kindergeld). Dacă nu ești de acord, aici se numește Einspruch, nu contestație (Widerspruch) (§ 347 AO). Einspruch trebuie să ajungă la Familienkasse în termen de o lună. Luna începe când decizia se consideră comunicată: prin poștă, în a patra zi după ce Familienkasse a predat-o la poștă – de obicei aceasta este data deciziei (§§ 122, 355 AO). Ce se aplică exact scrie la sfârșitul deciziei. SoLo nu recalculează deciziile privind alocația pentru copii.",
+  "bp.erkl.termin": "Instituția te invită la o programare. Du-te și ia cu tine scrisoarea, actul de identitate și documentele menționate. Dacă nu poți veni (de exemplu, ești bolnav), anulează înainte de programare și spune motivul; în caz de boală, cu adeverință de la medic. La Jobcenter se aplică: cine nu vine în mod repetat fără un motiv important primește mai puțini bani timp de o lună (§ 32 SGB II). Cine lipsește de la trei programări la rând fără un motiv important poate pierde complet dreptul la bani (§ 7b Abs. 4 SGB II). Scrisoarea pomenește de contestație (Widerspruch)? O contestație nu schimbă nimic la programare. Tot trebuie să mergi (§ 39 SGB II).",
+  "bp.erkl.mit": "Instituția mai are nevoie de documente. Depune-le până la termenul indicat, cel mai bine cu o copie și confirmare de primire. Dacă nu reușești ceva la timp, scrie acest lucru înainte de expirarea termenului și indică o dată. Fără documente instituția poate refuza plata complet sau parțial (§ 66 SGB I).",
+  "bp.abgeben.amt": "Pașii următori: tipărește, semnează și depune înainte de expirarea termenului – personal, cu ștampilă de primire pe copia ta, sau prin poștă, cel mai bine ca scrisoare recomandată cu confirmare de depunere în cutie (Einwurf-Einschreiben). Un simplu e-mail de regulă nu ajunge.",
+  "bp.abgeben.vermieter": "Pașii următori: semnează și trimite proprietarului astfel încât să poți dovedi primirea (scrisoare recomandată Einwurf-Einschreiben sau predare contra chitanță). Păstrează o copie.",
+  "bp.abgeben.beratung": "Pașii următori: ia lista și decizia la centrul de consiliere. Acolo se poate verifica ce înseamnă diferențele. Fii atent la termenul pentru contestație."
 }

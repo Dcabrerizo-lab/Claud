@@ -31,8 +31,10 @@ UNERREICHBAR.push('af');
 const SB_SICHTBAR = ['sb.finden.link', 'sb.finden.link.t'];
 // Schlüssel zu weggefallenen Leistungen: zweites Segment ist eine Karten-ID (t.kindergeld.x, s.kiz.wo, fw.ggeld, f.uvg.hinweis …)
 const KARTEN_PRAEFIXE = ['t', 's', 'fw', 'f', 'n', 'zu', 'd', 'w', 'card', 'unterlagen', 'u', 'nh'];
-// Bescheid prüfen: Jobcenter und Familienkasse gibt es in der Variante nicht (brief-jc, brief-fk)
-const BRIEF_AUS = /^bp\.(jc|fk)\b/;
+// Bescheid prüfen: Die Kacheln Jobcenter und Familienkasse fehlen in der Variante (brief-jc, brief-fk), ein eingelesener Brief vom
+// Jobcenter oder von der Familienkasse öffnet die Prüfung aber trotzdem (Bestätigungsschritt). Deshalb auch bp.jc.*, bp.fk.* in Sie-Form
+// (Verkaufsprüfung 03.12.2026). Muster bleibt für spätere Ausnahmen.
+const BRIEF_AUS = /^$^/;
 // Texte zu weggefallenen Leistungen mit Kürzeln statt Karten-ID (Asylbewerberleistungen, Elterngeld, Kindergeld, Krankengeld, Mutterschaft,
 // Hinweise für die Zukunft zu Arbeitslosengeld/Elterngeld, Kombinationen mit Grundsicherungsgeld/Kinderzuschlag)
 // Hinweise zu Kindergeld/Kinderzuschlag/Unterhaltsvorschuss filtert die Variante heraus (VAR_HINWEISE_AUS in src/app.js).

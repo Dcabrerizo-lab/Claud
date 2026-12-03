@@ -119,5 +119,6 @@
   "fri.push.heute": "امروز یک مهلت تمام می‌شود.",
   "fri.push.heuteMehr": "امروز {m} مهلت تمام می‌شود.",
   "fri.push.mehr": "جزئیات در SoLo زیر «پوشهٔ من».",
-  "fri.push.kanal": "مهلت‌ها"
+  "fri.push.kanal": "مهلت‌ها",
+  "fri.feld.datum.pruefen": "تاریخ نامه (از نامه خوانده شد، لطفاً با نامه مقایسه کنید)"
 }

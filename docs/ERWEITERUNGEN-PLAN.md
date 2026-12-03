@@ -41,6 +41,8 @@ Offen: (1) Somali, Paschtu, Dari, Persisch der neuen Sätze nicht muttersprachli
 
 Nachtrag 02.12.2026 (zweiter PR): Die offenen Punkte (3), (4) und (5) sind erledigt. (3) `fri.wid.wg` nennt die Wahl „Widerspruch oder gleich Klage“ (z. B. Bayern, Art. 12 Abs. 1 Nr. 4 AGVwGO). (4) Widerspruchsbescheid: „Frist merken“ speichert die Art `klage`, der Knopf „Widerspruch schreiben“ ist ausgeblendet, Hinweis `bp.wsb.hilfe` (§ 90 SGG, § 81 Abs. 1 VwGO). (5) Mitwirkung mit erwähntem „Widerspruch einlegen“ bleibt Mitwirkung (`mitwirkungKlar`). Offen bleiben (1) und (2).
 
+Nachtrag 03.12.2026 (Verkaufsprüfung, Branch `claude/sg-brief`): Offener Punkt (2) erledigt. Die Erklärtexte stehen als `bp.erkl.anh`, `bp.erkl.mit`, `bp.erkl.termin`, `bp.erkl.kg` in `src/lang/zusatz/*.json` (13 Sprachen), Einfache Sprache (`src/lang/einfach/zusatz.json`) und Sie-Ebene (`src/lang/sie/de, einfach, tr, ru, uk, pl, ro, fr`); `src/app.js` zeigt sie über den Schlüssel. Deutscher Text unverändert gleich `BriefLesen.ERKLAERUNG` (Test `test/test-brief-sg.js`). Inhalt rechtlich unverändert; Übersetzungen nicht muttersprachlich geprüft (wie (1)). Dazu: SoLo Pflege & Rente siezt in „Brief prüfen“ (Wörterbuch `src/lang/sie/brief/brief.json`), „Frist merken“ bei Dauer-Fristen rechnet nur mit dem geprüften Briefdatum im Feld.
+
 ## Prüfvermerk (02.12.2026): Bescheid-Prüfung Privat / Profi aus PR #230
 
 Unabhängige Prüfung. Gesetzestexte abgerufen am 02.12.2026 auf gesetze-im-internet.de. BGH I ZR 113/20 wurde nicht erneut abgerufen (Stand: Projektunterlage `docs/PRUEFUNG-ANWALT.md`).

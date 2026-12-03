@@ -119,5 +119,6 @@
   "fri.push.heute": "تنتهي مهلة اليوم.",
   "fri.push.heuteMehr": "تنتهي {m} مهل اليوم.",
   "fri.push.mehr": "المزيد في SoLo تحت «ملفي».",
-  "fri.push.kanal": "المهل"
+  "fri.push.kanal": "المهل",
+  "fri.feld.datum.pruefen": "تاريخ الرسالة (مقروء من الرسالة، يرجى مقارنته بالرسالة)"
 }
