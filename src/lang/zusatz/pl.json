@@ -204,5 +204,12 @@
   "or.naechst": "Najbliższe",
   "or.alleFristen": "Wszystkie terminy ({n})",
   "or.inhalt.h": "Zapisane",
-  "or.inhalt.vg": "Zapisane dla: {name}"
+  "or.inhalt.vg": "Zapisane dla: {name}",
+  "bp.erkl.anh": "Wysłuchanie (Anhörung) następuje, zanim urząd podejmie decyzję na twoją niekorzyść, na przykład zażąda zwrotu pieniędzy albo obniży świadczenie. W podanym terminie możesz się wypowiedzieć. Krótko wyjaśnij, jak było, i dołącz dowody. Jeśli nie odpowiesz, urząd zdecyduje na podstawie akt.",
+  "bp.erkl.kg": "To prawdopodobnie decyzja Familienkasse (kasy rodzinnej) w sprawie zasiłku na dzieci (Kindergeld). Jeśli się z nią nie zgadzasz, nazywa się to tutaj Einspruch, a nie sprzeciw (Widerspruch) (§ 347 AO). Einspruch musi dotrzeć do Familienkasse w ciągu jednego miesiąca. Miesiąc zaczyna się, gdy decyzję uważa się za doręczoną: pocztą czwartego dnia po nadaniu przez Familienkasse – zwykle jest to data decyzji (§§ 122, 355 AO). Co dokładnie obowiązuje, podano na końcu decyzji. SoLo nie przelicza decyzji o zasiłku na dzieci.",
+  "bp.erkl.termin": "Urząd zaprasza cię na wizytę. Przyjdź i weź ze sobą pismo, dowód tożsamości oraz wymienione dokumenty. Jeśli nie możesz przyjść (na przykład z powodu choroby), odwołaj wizytę przed terminem i podaj powód; przy chorobie z zaświadczeniem od lekarza. W Jobcenter obowiązuje zasada: kto wielokrotnie nie przychodzi bez ważnego powodu, przez miesiąc dostaje mniej pieniędzy (§ 32 SGB II). Kto opuści trzy wizyty z rzędu bez ważnego powodu, może całkowicie stracić prawo do pieniędzy (§ 7b Abs. 4 SGB II). W piśmie jest mowa o sprzeciwie (Widerspruch)? Sprzeciw nic nie zmienia w sprawie wizyty. Mimo to trzeba przyjść (§ 39 SGB II).",
+  "bp.erkl.mit": "Urząd potrzebuje jeszcze dokumentów. Złóż je do podanego terminu, najlepiej z kopią i potwierdzeniem odbioru. Jeśli czegoś nie zdążysz, napisz o tym przed upływem terminu i podaj datę. Bez dokumentów urząd może całkowicie lub częściowo odmówić świadczenia (§ 66 SGB I).",
+  "bp.abgeben.amt": "Co dalej: wydrukuj, podpisz i złóż przed upływem terminu – osobiście z pieczątką wpływu na twojej kopii albo pocztą, najlepiej listem poleconym z potwierdzeniem doręczenia do skrzynki (Einwurf-Einschreiben). Zwykły e-mail z reguły nie wystarcza.",
+  "bp.abgeben.vermieter": "Co dalej: podpisz i wyślij wynajmującemu tak, aby można było udowodnić doręczenie (list polecony Einwurf-Einschreiben albo przekazanie za pokwitowaniem). Zachowaj kopię.",
+  "bp.abgeben.beratung": "Co dalej: zabierz listę i decyzję do poradni. Tam można sprawdzić, co oznaczają różnice. Pilnuj terminu na sprzeciw."
 }

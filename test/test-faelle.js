@@ -758,6 +758,28 @@ ck('[recht-geltend] Nach Verkündung (Schalter): ab 2027 neue Grenzen (KV 6.375 
   JSON.stringify(kgBetrag(2027.05)) !== JSON.stringify(kgBetrag(2026.9)) && JSON.stringify(algBetrag(2027.05)) !== JSON.stringify(algBetrag(2026.9)) &&
   JSON.stringify(fvGrenze(2027.05)) === JSON.stringify(E(590)) && JSON.stringify(fvGrenze(2026.9)) === JSON.stringify(E(565)) && JSON.stringify(kkgHoechst(2027.05)) === '"148,75 €"');
 R.RULES.svrg2027.verkuendet = false;
+// Einkommensteuerreformgesetz 2027 (BT-Drs. 21/8235): Stand 3.12.2026 nicht beschlossen -> 2027 weiter 259 € Kindergeld und 12.348 € Grundfreibetrag
+{
+  const kgKarte = (hj) => res({ ...f1, heute: hj }).m.kindergeld.tx.find((t) => t[0] === 'kindergeld.ja')[1].kg;
+  const aus = [kgKarte(2026.9), kgKarte(2027.05), R.kindergeldFuer(2027.05), R.kindergeldFuer(2026.9)];
+  R.RULES.estr2027.verkuendet = true;
+  const an = [kgKarte(2026.9), kgKarte(2027.05), R.kindergeldFuer(2027.05), R.kindergeldFuer(2026.9)];
+  R.RULES.estr2027.verkuendet = false;
+  ck('[recht-geltend] Kindergeld 2027: Schalter aus -> 259 € auch 2027; Schalter an -> 267 € ab 2027, 2026 unverändert 259 €',
+    JSON.stringify(aus) === JSON.stringify(['259 €', '259 €', 259, 259]) && JSON.stringify(an) === JSON.stringify(['259 €', '267 €', 267, 259]) && R.RULES.estr2027.kindergeld === 267 && R.RULES.estr2027.gfb === 12564, JSON.stringify({ aus, an }));
+  // Grundfreibetrag: gleiche Regel (gfbFuer); die Oberfläche (src/app.js, bhSelbst/bhEinkHoch) muss dieselbe Funktion nutzen wie der Hinweistext
+  const gAus = [R.gfbFuer(2026.9), R.gfbFuer(2027.05), R.gfbFuer(2028.3)];
+  R.RULES.estr2027.verkuendet = true;
+  const gAn = [R.gfbFuer(2026.9), R.gfbFuer(2027.05)];
+  R.RULES.estr2027.verkuendet = false;
+  const lies = (d) => require('fs').readFileSync(require('path').join(__dirname, '..', d), 'utf8');
+  ck('[recht-geltend] Grundfreibetrag 2027: Schalter aus -> 12.348 € auch 2027; Schalter an -> 12.564 € ab 2027; kein fester Wert neben gfbFuer/kindergeldFuer',
+    JSON.stringify(gAus) === '[12348,12348,12348]' && JSON.stringify(gAn) === '[12348,12564]' && !/beh\.grundfreibetrag/.test(lies('src/app.js')) &&
+    (lies('src/rules.js').match(/R\.kindergeld\b/g) || []).length === 1 && (lies('src/rules.js').match(/R\.beh\.grundfreibetrag/g) || []).length === 1 &&
+    (lies('erweiterungen/bescheid-sgb2.js').match(/R\.kindergeld\b/g) || []).length === 1, JSON.stringify({ gAus, gAn }));
+  // Wächter: Kindergeld 2027 nur zusammen mit Unterhaltsvorschuss 2027 (Mindestunterhalt minus Kindergeld, § 2 Abs. 2 UVG) umstellen
+  ck('[recht-geltend] Kindergeld-Schalter 2027 erst an, wenn auch die Unterhaltsvorschuss-Beträge 2027 eingetragen sind (R.uvg2027)', R.RULES.estr2027.verkuendet === false || !!R.RULES.uvg2027);
+}
 { // „Ich ziehe aus“ holt die Grenze über Rules.famversGrenze (mit Schalter), nicht über das Kalenderjahr
   const aus = [2026.9, 2027.05, 2028.5].map((hj) => R.famversGrenze(hj));
   R.RULES.svrg2027.verkuendet = true;

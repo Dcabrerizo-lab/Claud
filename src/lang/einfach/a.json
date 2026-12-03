@@ -158,6 +158,7 @@
  "t.alg1.nahtlos": "Das Krankengeld endet? Dann kann es Arbeitslosengeld geben. Das gilt auch, wenn du wegen Krankheit nur eingeschränkt arbeiten kannst, solange die Rentenversicherung prüft (Nahtlosigkeit, § 145 SGB III). Melde dich vorher rechtzeitig bei der Agentur für Arbeit.",
  "t.alg1.keine": "Arbeitslosengeld gibt es nach einer versicherten Beschäftigung. Du musst arbeitslos sein oder werden.",
  "t.alg1.alter": "Ab der Regelaltersgrenze gibt es kein Arbeitslosengeld mehr. Dann gibt es die Altersrente.",
+ "t.alg1.rente": "Du hast schon eine Rente angegeben. Ist das eine Altersrente oder eine Rente wegen voller Erwerbsminderung? Dann gibt es kein Arbeitslosengeld (§ 156 SGB III). Bei einer Witwenrente oder einer Rente wegen teilweiser Erwerbsminderung kann es Arbeitslosengeld geben. Frag bei der Agentur für Arbeit.",
  "t.alg1.zeit": "Du brauchst mindestens 12 Monate versicherungspflichtige Arbeit in den letzten 30 Monaten. Die Agentur für Arbeit prüft deine Zeiten.",
  "t.alg1.ja": "Du bekommst {p} % des pauschalierten Nettolohns der letzten 12 Monate. Das ist ein Nettolohn, den das Amt nach festen Regeln berechnet.",
  "t.alg1.dauer": "Nach deinen Angaben für etwa {m} Monate.",

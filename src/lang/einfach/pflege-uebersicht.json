@@ -47,7 +47,7 @@
   "pfl.pu.kurs.t": "Kurse für Angehörige, die nichts kosten (Pflegekurse)",
   "pfl.pu.kurs.x": "Hier lernst du Pflege. Zum Beispiel: richtig heben und richtig hinlegen. Das geht auch bei dir zu Hause. Die Kurse kosten nichts. Du brauchst keinen Pflegegrad.",
   "pfl.pu.beratung.t": "Beratung, die nichts kostet (Pflegeberatung)",
-  "pfl.pu.beratung.x": "Die Beratung gibt es bei der Pflegekasse oder im Pflegestützpunkt. Dort hilft man dir beim Antrag. Und beim Planen der Hilfen.",
+  "pfl.pu.beratung.x": "Die Beratung gibt es bei der Pflegekasse oder im Pflegestützpunkt. Ein Pflegestützpunkt ist eine Beratungsstelle für Pflege. Dort hilft man dir beim Antrag. Und beim Planen der Hilfen.",
   "pfl.pu.beratung.m0": "Die Pflegeberatung gibt es für alle, die Leistungen bekommen. Oder die Leistungen beantragt haben. Angehörige dürfen mitkommen.",
   "pfl.pu.rente.t": "Rente für Angehörige, die pflegen (Beiträge zur Rentenversicherung)",
   "pfl.pu.rente.x": "Die Pflegekasse zahlt Beiträge zur Rente für die Pflegeperson. Das gilt, wenn sie ohne Bezahlung pflegt. Mindestens 10 Stunden pro Woche, an mindestens 2 Tagen. Und sie arbeitet höchstens 30 Stunden pro Woche. So bekommt sie später mehr Rente.",
@@ -145,6 +145,6 @@
   "pfl.pi.gut.h": "Gut zu wissen für Angehörige, die pflegen",
   "pfl.pi.gut.0": "Pflegt jemand mindestens 10 Stunden in der Woche, an mindestens 2 Tagen? Und arbeitet diese Person höchstens 30 Stunden? Dann zahlt die Pflegekasse Beiträge für ihre Rente.",
   "pfl.pi.gut.1": "In der Steuererklärung kannst du einen festen Betrag für die Pflege angeben (Pflege-Pauschbetrag). Das kann die Steuer senken.",
-  "pfl.pi.gut.2": "Die Pflegeberatung kostet nichts. Es gibt sie bei der Pflegekasse oder im Pflegestützpunkt. Dort hilft man dir auch beim Antrag.",
+  "pfl.pi.gut.2": "Die Pflegeberatung kostet nichts. Es gibt sie bei der Pflegekasse oder im Pflegestützpunkt. Ein Pflegestützpunkt ist eine Beratungsstelle für Pflege. Dort hilft man dir auch beim Antrag.",
   "pfl.pi.stand": "Stand der Beträge: {stand}. Wie viel du genau bekommst, entscheidet die Pflegekasse."
 }

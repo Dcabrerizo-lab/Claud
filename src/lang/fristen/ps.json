@@ -119,5 +119,6 @@
   "fri.push.heute": "نن یوه موده پای ته رسېږي.",
   "fri.push.heuteMehr": "نن {m} مودې پای ته رسېږي.",
   "fri.push.mehr": "نور په SoLo کې د «زما فولډر» لاندې.",
-  "fri.push.kanal": "مودې"
+  "fri.push.kanal": "مودې",
+  "fri.feld.datum.pruefen": "د لیک نېټه (له لیک څخه لوستل شوې، مهرباني وکړئ له لیک سره یې پرتله کړئ)"
 }
