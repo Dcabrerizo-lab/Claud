@@ -21,7 +21,7 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     /** Höchstens so lange wird die erste Seite zurückgehalten, falls die Bestätigung der Netzsperre ausbleibt. */
-    private static final long SPERRE_WARTEN_MS = 1000;
+    private static final long SPERRE_WARTEN_MS = 3000; // Emulator API 35 (Lauf 47212519658): Bestätigung nach 1094 ms; im Normalfall wird nur bis zur Bestätigung gewartet
     /** Netzsperre bestätigt (gilt für den ganzen App-Prozess, auch nach Neuanlage der Activity). */
     private static volatile boolean netzSperreAktiv = false;
     private final Handler haupt = new Handler(Looper.getMainLooper());
