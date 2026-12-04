@@ -397,6 +397,22 @@ Stand: Plugin ordnet die Zeilen nach ihrer Lage im Bild (mit Ausgleich der Schr�
 
 Der Vergleich (`tools/fotos-vergleich.js`) las bis zu diesem Lauf ohne Foto-Modus, die App liest Fotos immer im Foto-Modus. Das ist angeglichen. Die erkannten Texte des Laufs liegen als Regressionssatz in `test/fotos-mlkit-lage` (`test/test-fotos-ocr.js`, Teil 1c).
 
+### Lauf 2 nach PR #267 (03./04.12.2026, Emulator API 35, Lauf 47224080291)
+
+Stand 34a904fe9 (PR #267, gemergt als 584265abc). Alle 47 Fotos gelesen, kein Absturz, 0 Fotos ohne Text. Je Brief: ok 75, leer 14, falsch 0 (Lauf davor: ok 74, leer 14, falsch 1).
+
+| Brief | Datum | Felder ok/erwartet | falsch | leer |
+|---|---|---|---|---|
+| M01 | ok | 3/9 | 0 | Regelbedarf, KdU, Kindergeld, Einkommen, Heizung, Miete |
+| M02 | ok | 3/7 | 0 | Einkommen, Miete, Kaltmiete, Haushalt |
+| M03 | ok | 5/5 | 0 | – |
+| M05 | ok | 5/7 | 0 | Einkommen, Zahlbetrag |
+| M12, M13 | ok | 2/2 | 0 | – |
+| M15 | leer | 5/6 | 0 | Datum, Heizkosten |
+| M04, M06–M11, M14 | Art, Vorschlag und Frist richtig | 0 | – |
+
+Grenze: Einzelfotos nur von Seite 2 (m04/f2, m06/f2, m12/f2, m15/f2) erkennen die Art nicht. Es gibt keinen falschen Wert, die App fragt nach.
+
 ### Prüfvermerk (03.12.2026, PR #267, unabhängige Prüfung)
 
 | Befund | Schwere | Korrektur | Quelle |
