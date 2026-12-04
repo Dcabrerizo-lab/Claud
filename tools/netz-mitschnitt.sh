@@ -59,7 +59,7 @@ if [ -n "$KPKG" ]; then
   log "kontrolle_pid=$(adb shell pidof "$KPKG" | tr -d '\r')"
   adb exec-out screencap -p > "$OUT/0-kontrolle.png" 2>/dev/null || true
   log "kontrolle_ende=$(zeit)"
-  adb logcat -d 2>/dev/null | grep -iE "font" | tail -300 > "$OUT/logcat-schrift-kontrolle.txt" || true
+  adb logcat -d 2>/dev/null | grep -E "FontLog|fonts\.gstatic\.com|com\.google\.android\.gms\.fonts" | tail -400 > "$OUT/logcat-schrift-kontrolle.txt" || true
   adb shell am force-stop "$KPKG"
   adb shell dumpsys netstats --poll >/dev/null 2>&1
   adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-kontrolle.txt"
@@ -134,18 +134,8 @@ adb logcat -d 2>/dev/null | grep -iE "datatransport|firebase|mlkit|clearcut|Tran
 adb shell svc wifi enable >/dev/null 2>&1 || true
 # App entfernen: tools/emulator-test.sh installiert danach die ältere Version (Update-Test)
 adb uninstall "$PKG" >/dev/null 2>&1 || true
-# Binder-Spur (Issue #275), NACH allen Messungen: Welcher Code im App-Prozess fragt den Schriftanbieter der Play-Dienste
-# („com.google.android.gms.fonts“) ab? „am trace-ipc“ schreibt zu jedem Binder-Aufruf der Prozesse die Aufrufkette (nur Test-Abbilder).
-# Kommt die Kette aus der WebView (Klassen „WV.…“/org.chromium), fragt Chromium; kommt sie aus androidx.emoji2/androidx.core, die App.
-adb shell am force-stop "$PKG"
-adb shell am trace-ipc start > "$OUT/binder-spur-ablauf.txt" 2>&1
-adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-sleep 25
-adb shell am trace-ipc stop --dump-file /data/local/tmp/binder-spur.txt >> "$OUT/binder-spur-ablauf.txt" 2>&1
-sleep 8
-adb shell cat /data/local/tmp/binder-spur.txt 2>/dev/null | tr -d '\r' | awk -v p="$PKG" '/^Traces for process: /{an = index($0, p) > 0} an' > "$OUT/binder-spur.txt" || true
-log "binder_spur_zeilen=$(wc -l < "$OUT/binder-spur.txt" | tr -d ' ')"
-# Schrift-Zeilen (Issue #275): Wer fragt den Schriftanbieter der Play-Dienste, was laden die Play-Dienste?
-adb logcat -d 2>/dev/null | grep -iE "font" | tail -600 > "$OUT/logcat-schrift.txt" || true
+# Schrift-Zeilen (Issue #275): Logcat der Play-Dienste („FontLog“) – welche Schriften werden angefragt, was laden die Play-Dienste?
+# Nur diese Zeilen: Ein breiter Filter („font“) verdrängte sie im Lauf 47240796854 aus dem Auszug.
+adb logcat -d 2>/dev/null | grep -E "FontLog|fonts\.gstatic\.com|com\.google\.android\.gms\.fonts" | tail -800 > "$OUT/logcat-schrift.txt" || true
 log "fertig=ja"
 exit 0
