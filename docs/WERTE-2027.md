@@ -53,6 +53,7 @@ Fassung BT-Drs. 21/9408), ESt-Reform = Einkommensteuerreformgesetz 2027 (BT-Drs.
 | Frühstart-Rente | 10 € im Monat für Kinder 6–18 ins Altersvorsorgedepot, ohne Antrag | BR-Zustimmung 20.11.2026, nicht verkündet (datev.de **[nur Fachseite]**; Nichtverkündung amtlich: Aktualitätendienst bis Nr. 364) | keine Karte nötig (ohne Antrag); höchstens Hinweis |
 | Elterngeldreform, UVG-Reform | 4+6+4-Modell ab 1.11.2027; UVG-Einkommensgrenze ab 2029 | nur Kabinettsentwürfe (gegen-hartz.de 28.11.2026 **[nur Fachseite]**) | – |
 | Mindestunterhaltsverordnung 2027 | Mindestunterhalt 2027 | nicht erlassen | UVG-Beträge, Unterhalts-Lücke (`src/rules.js` um Zeile 830) |
+| Rechtskreiswechsel Ukraine (Leistungsrechtsanpassungsgesetz; Kabinett 19.11.2025, BR-Drs. 763/25) | Geflüchtete aus der Ukraine mit Einreise nach dem 1.4.2025 sollen statt Grundsicherungsgeld/Sozialhilfe Leistungen nach dem AsylbLG bekommen | Geltender § 1 AsylbLG (gesetze-im-internet.de/asylblg/__1.html, Abruf 3.12.2026) ohne Stichtag nach Einreise; Verkündung nicht feststellbar (bundesregierung.de, Stand 19.11.2025: nur Kabinettsentwurf) | Satz in `t.asyl.analog` am 3.12.2026 gestrichen (Funde Verbände). Bei Verkündung: eigene Auswahl oder Hinweis für § 24 AufenthG mit Einreisedatum, Karten Grundsicherungsgeld/Asylbewerberleistungen anpassen, Texte in allen Sprachen |
 
 ### PNOG: Folgen für SoLo bei Verkündung (Merkliste, Verbands-Funde 3.12.2026; nichts geändert)
 

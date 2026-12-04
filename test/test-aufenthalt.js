@@ -147,10 +147,84 @@ for (const land of ['', 'NW']) {
   ck('[ausreise] Einkommensart Asylbewerberleistungen auch bei Ausreisepflicht (§ 1 Abs. 1 Nr. 5 AsylbLG)', b.asylblg.level === 'na' && b.rundfunk.level === 'ja', [b.asylblg.level, b.rundfunk.level]);
 }
 
+// Funde AWO/Paritätischer/DRK (03.12.2026), Wortlaut auf gesetze-im-internet.de abgerufen am 03.12.2026:
+//  - Humanitäre Aufenthaltserlaubnis (aufenthalt = 'human'): § 1 Abs. 1 Nr. 3 AsylbLG, § 7 Abs. 1 Satz 2 Nr. 3 SGB II, § 23 Abs. 2 SGB XII,
+//    § 62 Abs. 2 EStG, § 1 Abs. 7 BEEG, § 1 Abs. 2a UVG, § 6a Abs. 1 Nr. 1 BKGG, § 8 Abs. 2 BAföG -> höchstens „möglich“ mit Hinweis vorn
+//  - Ausreisepflichtig ohne Duldung: § 1 Abs. 4, § 1a Abs. 1 AsylbLG -> Asylbewerberleistungen höchstens „möglich“
+//  - § 9 Abs. 3 SGB II (schwanger oder Kind unter 6 bei den Eltern), § 21 Abs. 6 SGB II (Umgangskosten), § 28 Abs. 4, 5 und § 37 Abs. 1 Satz 2
+//    SGB II (Schulweg, Lernförderung), § 27 Abs. 1 WoGG (neu beantragen), §§ 2, 4, 5 MuKStiftG, § 7 Abs. 1 Satz 2 Nr. 2 SGB II (EU, Kinder in der Schule)
+{
+  const arm = { adults: 1, kids: 2, kidsU6: 1, art1: 'ohne', brutto: 0, netto: 0, miete: 600, mietstufe: '3' };
+  const o = res(arm), m = res({ ...arm, aufenthalt: 'human' });
+  ck('[human] Ohne Angabe: Grundsicherungsgeld „wahrscheinlich“ (Vergleich)', o.ggeld.level === 'ja', o.ggeld.level);
+  ck('[human] Grundsicherungsgeld höchstens „möglich“, Hinweis AsylbLG vorn (§ 1 Abs. 1 Nr. 3 AsylbLG)', m.ggeld.level === 'vielleicht' && keys(m.ggeld)[0] === 'human.sozial', m.ggeld);
+  ck('[human] Kindergeld höchstens „möglich“, Hinweis vorn (§ 62 Abs. 2 EStG)', o.kindergeld.level === 'ja' && m.kindergeld.level === 'vielleicht' && keys(m.kindergeld)[0] === 'human.familie', m.kindergeld);
+  ck('[human] Asylbewerberleistungen „möglich“ statt „unwahrscheinlich“', o.asylblg.level === 'nein' && m.asylblg.level === 'vielleicht' && keys(m.asylblg)[0] === 'human.sozial', m.asylblg);
+  ck('[human] Bildung und Teilhabe bleibt offen (§ 3 Abs. 4 AsylbLG bzw. SGB II)', m.but.level !== 'nein', m.but.level);
+  const eg = res({ ...arm, kids: 1, kidsU6: 1, baby: 'da', egVor: 1500, aufenthalt: 'human' }).elterngeld;
+  ck('[human] Elterngeld höchstens „möglich“, Hinweis vorn (§ 1 Abs. 7 BEEG)', eg.level === 'vielleicht' && keys(eg)[0] === 'human.familie', eg);
+  const uvE = { adults: 1, kids: 1, art1: 'lohn', brutto: 1500, netto: 1200, miete: 700, unterhaltFehlt: true };
+  const uo = res(uvE).uvg, uv = res({ ...uvE, aufenthalt: 'human' }).uvg;
+  ck('[human] Unterhaltsvorschuss höchstens „möglich“, Hinweis vorn (§ 1 Abs. 2a UVG)', uo.level === 'ja' && uv.level === 'vielleicht' && keys(uv)[0] === 'human.familie', [uo.level, uv]);
+  const kz = res({ adults: 2, kids: 2, kidsU6: 1, art1: 'lohn', brutto: 2600, netto: 1950, miete: 900, mietstufe: '4', aufenthalt: 'human' }).kiz;
+  ck('[human] Kinderzuschlag höchstens „möglich“, Hinweis vorn (§ 6a Abs. 1 Nr. 1 BKGG)', kz.level === 'vielleicht' && keys(kz)[0] === 'human.familie', kz);
+  const [bo, bm] = [res({ adults: 2, kids: 0, young: 1, ausbildung: 'kind', art1: 'lohn', brutto: 1200, netto: 950 }).bafoeg, res({ adults: 2, kids: 0, young: 1, ausbildung: 'kind', art1: 'lohn', brutto: 1200, netto: 950, aufenthalt: 'human' }).bafoeg];
+  ck('[human] BAföG höchstens „möglich“ mit Hinweis (§ 8 Abs. 2 BAföG)', bo.level === 'ja' && bm.level === 'vielleicht' && keys(bm)[0] === 'human.bafoeg', [bo.level, bm]);
+  const alt = res({ art1: 'rente', brutto: 600, netto: 600, miete: 500, gebJahr: 1950, aufenthalt: 'human' }).gsa;
+  ck('[human] Grundsicherung im Alter höchstens „möglich“, Hinweis vorn (§ 23 Abs. 2 SGB XII)', alt.level === 'vielleicht' && keys(alt)[0] === 'human.sozial', alt);
+  const b = res({ ...arm, art1: 'asylblg', aufenthalt: 'human' });
+  ck('[human] Mit Asylbewerberleistungen: Grundsicherungsgeld „unwahrscheinlich“, Wohngeld ausgeschlossen, Karte „bekommst du schon“', b.ggeld.level === 'nein' && keys(b.ggeld)[0] === 'human.sozial' && b.wohngeld.level === 'nein' && b.asylblg.level === 'na', [b.ggeld, b.wohngeld.level, b.asylblg.level]);
+  ck('[human] Wohngeld, WBS und Ausweis unverändert (keine Sonderregel im WoGG/WoFG für diese Titel)', ['wohngeld', 'wbs'].every((id) => m[id].level === o[id].level), ['wohngeld', 'wbs'].map((id) => [o[id].level, m[id].level]));
+  // Prüfung 03.12.2026: Landesblindengeld (§ 9 Abs. 1 AsylbLG) höchstens „möglich“; Hilfe zur Pflege und Blindenhilfe (§ 23 Abs. 2 SGB XII) mit Hinweis vorn, nie „nein“ allein deswegen
+  const bl = { art1: 'rente', brutto: 600, netto: 600, miete: 500, gebJahr: 1950, blind: 'blind', pflegegrad: '3' };
+  const [blO, blM, blB] = [res(bl), res({ ...bl, aufenthalt: 'human' }), res({ ...bl, aufenthalt: 'human', art1: 'asylblg' })];
+  ck('[human] Landesblindengeld höchstens „möglich“ mit Hinweis (§ 9 Abs. 1 AsylbLG)', blO.blindengeld.level === 'ja' && blM.blindengeld.level === 'vielleicht' && keys(blM.blindengeld)[0] === 'blindengeld.asyl' && blB.blindengeld.level === 'vielleicht', [blO.blindengeld.level, blM.blindengeld, blB.blindengeld.level]);
+  for (const id of ['hzp', 'blh']) ck('[human] ' + id + ': Hinweis AsylbLG vorn, Stufe nicht „wahrscheinlich“ und nicht schlechter als ohne Auswahl', (blO[id].level === 'nein' ? blM[id].level === 'nein' : blM[id].level === 'vielleicht' && keys(blM[id])[0] === 'human.sozial' && blB[id].level === 'vielleicht'), [blO[id].level, blM[id], blB[id].level]);
+  const ohne = res({ ...arm, aufenthalt: '' });
+  ck('[human] Ohne Auswahl kein Hinweis human.*', !Object.values(ohne).some((x) => keys(x).some((k) => /^human\./.test(k))));
+}
+{
+  const ohne = { adults: 1, art1: 'ohne', brutto: 0, netto: 0, miete: 500, mietstufe: '3' };
+  const a = res({ ...ohne, aufenthalt: 'asyl' }).asylblg, x = res({ ...ohne, aufenthalt: 'ausreise' }).asylblg;
+  ck('[ausreise-asylblg] Ohne Einkommen: Asyl „wahrscheinlich“, ausreisepflichtig höchstens „möglich“ mit Hinweis (§ 1 Abs. 4, § 1a Abs. 1 AsylbLG)', a.level === 'ja' && x.level === 'vielleicht' && keys(x)[0] === 'asyl.ausreise', [a.level, x]);
+  ck('[ausreise-asylblg] Der Hinweis fehlt bei Asylverfahren oder Duldung', !keys(a).includes('asyl.ausreise'));
+}
+{
+  const eltern = { adults: 1, kids: 0, art1: 'ohne', brutto: 0, netto: 0, miete: 0, wohnform: 'eltern', gebJahr: 2004, heute: 2026.8 };
+  const n = res(eltern).ggeld, s = res({ ...eltern, schwanger: true }).ggeld, k = res({ ...eltern, kids: 1, kidsU6: 1 }).ggeld, alt = res({ ...eltern, gebJahr: 1995, schwanger: true }).ggeld;
+  ck('[u25-9-3] Unter 25 bei den Eltern: Hinweis Bedarfsgemeinschaft der Eltern', keys(n).includes('ggeld.u25Eltern') && !keys(n).includes('ggeld.u25Ausnahme'), keys(n));
+  ck('[u25-9-3] Schwanger unter 25 bei den Eltern: Einkommen der Eltern zählt nicht (§ 9 Abs. 3 SGB II), weiter höchstens „möglich“', keys(s).includes('ggeld.u25Ausnahme') && !keys(s).includes('ggeld.u25Eltern') && s.level !== 'ja', [s.level, keys(s)]);
+  ck('[u25-9-3] Mit eigenem Kind unter 6 bei den Eltern: Ausnahme § 9 Abs. 3 SGB II', keys(k).includes('ggeld.u25Ausnahme') && k.level !== 'ja', [k.level, keys(k)]);
+  ck('[u25-9-3] Ab 25 bleibt der Hinweis § 9 Abs. 5 SGB II', keys(alt).includes('ggeld.u25Eltern'), keys(alt));
+}
+{
+  const ae = res({ adults: 1, kids: 1, kidsU6: 0, art1: 'ohne', brutto: 0, netto: 0, miete: 500, mietstufe: '3' });
+  ck('[umgang] Alleinerziehend mit Grundsicherungsgeld: Hinweis Umgangskosten (§ 21 Abs. 6 SGB II), Stufe unverändert', keys(ae.ggeld).includes('ggeld.umgang'), keys(ae.ggeld));
+  ck('[umgang] Paar ohne Unterhaltszahlung: kein Hinweis', !keys(res({ adults: 2, kids: 1, art1: 'ohne', brutto: 0, netto: 0, miete: 600, mietstufe: '3' }).ggeld).includes('ggeld.umgang'));
+  ck('[lern] Bildung und Teilhabe mit Schulkind: Lernförderung und Schulweg (§ 28 Abs. 4, 5, § 37 Abs. 1 Satz 2 SGB II)', keys(ae.but).includes('but.lern'), keys(ae.but));
+  const klein = res({ adults: 1, kids: 1, kidsU6: 1, art1: 'ohne', brutto: 0, netto: 0, miete: 500, mietstufe: '3' }).but;
+  ck('[lern] Nur Kinder unter 6: kein Hinweis Lernförderung', !keys(klein).includes('but.lern'), keys(klein));
+  const sw = res({ adults: 1, kids: 0, art1: 'ohne', brutto: 0, netto: 0, miete: 500, mietstufe: '3', schwanger: true, baby: 'bald' });
+  ck('[stiftung] Schwanger: Bundesstiftung Mutter und Kind beim Grundsicherungsgeld und beim Mutterschaftsgeld ohne Arbeit (§§ 2, 4, 5 MuKStiftG)', keys(sw.ggeld).includes('mehr.stiftung') && keys(sw.mutter).includes('mehr.stiftung'), [keys(sw.ggeld), keys(sw.mutter)]);
+  ck('[stiftung] Kind schon geboren: kein Stiftungs-Hinweis beim Mutterschaftsgeld (nur werdende Mütter, § 2 Abs. 1 MuKStiftG)', !keys(res({ adults: 1, kids: 1, kidsU6: 1, art1: 'ohne', brutto: 0, netto: 0, baby: 'da' }).mutter).includes('mehr.stiftung'));
+  const wg = res({ adults: 1, kids: 1, art1: 'lohn', brutto: 1800, netto: 1350, miete: 700, mietstufe: '3', bezug: { wohngeld: true } }).wohngeld;
+  ck('[wg-neu] Wohngeld läuft: Hinweis neu beantragen (§ 27 Abs. 1 WoGG)', wg.level === 'na' && keys(wg).includes('wohngeld.neu'), wg);
+  const eu = res({ adults: 1, kids: 1, art1: 'ohne', brutto: 0, netto: 0, miete: 500, mietstufe: '3', aufenthalt: 'eu', euArbeit: 'ja', euJahre: 'unter5' }).ggeld;
+  ck('[eu-schule] EU-Bürger, früher Arbeit, Kinder: Hinweis Schule nach dem Hinweis zur früheren Arbeit, höchstens „möglich“', eu.level === 'vielleicht' && keys(eu).indexOf('ggeld.euSchule') > keys(eu).indexOf('ggeld.euFrueher') && keys(eu).indexOf('ggeld.euFrueher') >= 0, [eu.level, keys(eu)]);
+  ck('[eu-schule] Ohne Kinder kein Hinweis Schule', !keys(res({ adults: 1, art1: 'ohne', brutto: 0, netto: 0, miete: 500, mietstufe: '3', aufenthalt: 'eu', euArbeit: 'ja', euJahre: 'unter5' }).ggeld).includes('ggeld.euSchule'));
+}
+
+{
+  const I = require('../src/lang/de.json');
+  const kg = res({ adults: 1, kids: 1, art1: 'ohne', brutto: 0, netto: 0, aufenthalt: 'asyl' }).kindergeld;
+  ck('[beschduldung] Kindergeld und Elterngeld bei Asyl/Duldung: Hinweis nennt die Beschäftigungsduldung (§ 62 Abs. 2 Nr. 5 EStG, § 1 Abs. 7 Satz 1 Nr. 5 BEEG)', keys(kg)[0] === 'kindergeld.asyl' && /Beschäftigungsduldung/.test(I['t.kindergeld.asyl']) && /Beschäftigungsduldung/.test(I['t.eg.asyl']), keys(kg));
+  ck('[asyl-ja] Leistungsform im Text: Geld, Sachleistung oder Bezahlkarte (§ 3 Abs. 3, 5 AsylbLG); kein Ukraine-Stichtag-Satz mehr', /Bezahlkarte/.test(I['t.asyl.ja']) && !/Ukraine/.test(I['t.asyl.analog']));
+}
+
 // Jeder Hinweis-Schlüssel hat einen deutschen Text
 {
   const I18N = require('../src/lang/de.json');
-  const neu = ['wbs.asyl', 'wohngeld.asyl', 'but.asyl', 'bafoeg.asyl', 'bab.asyl', 'hzp.asyl', 'eingl.asyl', 'alg1.asyl', 'blindengeld.asyl', 'ausweis.asyl', 'blh.asyl', 'sh.eu', 'bafoeg.eu', 'krank.rente', 'wohngeld.asylBezug', 'but.asylBezug', 'asyl.na', 'wohngeld.ausreise', 'wbs.ausreise'];
+  const neu = ['wbs.asyl', 'wohngeld.asyl', 'but.asyl', 'bafoeg.asyl', 'bab.asyl', 'hzp.asyl', 'eingl.asyl', 'alg1.asyl', 'blindengeld.asyl', 'ausweis.asyl', 'blh.asyl', 'sh.eu', 'bafoeg.eu', 'krank.rente', 'wohngeld.asylBezug', 'but.asylBezug', 'asyl.na', 'wohngeld.ausreise', 'wbs.ausreise', 'human.sozial', 'human.familie', 'human.bafoeg', 'asyl.ausreise', 'mehr.stiftung', 'ggeld.euSchule', 'ggeld.umgang', 'but.lern', 'ggeld.u25Ausnahme', 'wohngeld.neu'];
   ck('Alle Asyl-Hinweise haben einen Text', neu.every((k) => typeof I18N['t.' + k] === 'string' && I18N['t.' + k].length > 20), neu.filter((k) => !I18N['t.' + k]));
   ck('Karte Familienversicherung ist entfernt (keine Texte mehr)', !Object.keys(I18N).some((k) => /famvers/.test(k)) && !R.evaluate({ ...base }).results.some((x) => x.id === 'famvers'));
 }
