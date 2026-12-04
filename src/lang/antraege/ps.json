@@ -44,5 +44,6 @@
   "ant.entfernt": "له لېست څخه لرې شو.",
   "ant.mappe": "د غوښتنلیک فولډر ته",
   "ant.n.abschicken": "غوښتنلیک ولېږئ: {name}",
-  "ant.n.nachfragen": "ډېر وخت کېږي چې ځواب نه دی راغلی: {name}"
+  "ant.n.nachfragen": "ډېر وخت کېږي چې ځواب نه دی راغلی: {name}",
+  "f.onlineLink": "آنلاین غوښتنلیک پرانیزئ"
 }

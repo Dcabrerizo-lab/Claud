@@ -44,5 +44,6 @@
   "ant.entfernt": "از فهرست حذف شد.",
   "ant.mappe": "به پوشهٔ درخواست",
   "ant.n.abschicken": "درخواست را روان کنید: {name}",
-  "ant.n.nachfragen": "مدت زیادی است پاسخی نیامده: {name}"
+  "ant.n.nachfragen": "مدت زیادی است پاسخی نیامده: {name}",
+  "f.onlineLink": "باز کردن درخواست آنلاین"
 }

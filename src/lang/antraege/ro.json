@@ -44,5 +44,6 @@
   "ant.entfernt": "Scos din listă.",
   "ant.mappe": "La dosarul de cereri",
   "ant.n.abschicken": "Trimite cererea: {name}",
-  "ant.n.nachfragen": "Fără răspuns de mult timp: {name}"
+  "ant.n.nachfragen": "Fără răspuns de mult timp: {name}",
+  "f.onlineLink": "Deschide cererea online"
 }

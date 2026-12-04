@@ -211,5 +211,9 @@
   "bp.erkl.mit": "Xafiisku weli wuxuu u baahan yahay dukumentiyo. Soo gudbi muddada la sheegay ka hor, waxaa fiican nuqul iyo xaqiijin helitaan. Haddii aadan wax waqtigooda ku dhammayn karin, qor arrintaas ka hor dhammaadka muddada oo sheeg taariikh. Dukumentiyo la’aantood xafiisku wuu diidi karaa gargaarka gebi ahaan ama qayb ahaan (§ 66 SGB I).",
   "bp.abgeben.amt": "Tallaabooyinka xiga: daabac, saxiix oo dhiib ka hor dhammaadka muddada – adigoo keenaya oo nuqulkaaga lagu shaabadeeyo helitaanka, ama boosto, waxaa fiican warqad diiwaangashan oo leh caddeyn dhiibid (Einwurf-Einschreiben). Iimayl caadi ah inta badan kuma filna.",
   "bp.abgeben.vermieter": "Tallaabooyinka xiga: saxiix oo u dir mulkiilaha guriga si aad u caddayn karto inay gaartay (warqad diiwaangashan Einwurf-Einschreiben ama dhiibid rasiid lagu bixiyo). Hay nuqul.",
-  "bp.abgeben.beratung": "Tallaabooyinka xiga: liiska iyo go’aanka u qaado xarunta talo-bixinta. Halkaas waxaa lagu eegi karaa waxa kala duwanaanshuhu macnaheedu yahay. U fiirso muddada racfaanka."
+  "bp.abgeben.beratung": "Tallaabooyinka xiga: liiska iyo go’aanka u qaado xarunta talo-bixinta. Halkaas waxaa lagu eegi karaa waxa kala duwanaanshuhu macnaheedu yahay. U fiirso muddada racfaanka.",
+  "t.gsa.essenTag": "Baahida dheeriga ah (Mehrbedarf) ee qadada waa {betrag} maalin shaqo kasta (qiimaha {jahr}).",
+  "t.gsa.antrag": "Codsigu wuxuu shaqeeyaa laga bilaabo maalinta koowaad ee bisha la gudbiyo, haddii shuruudaha la buuxiyo bishaas. Sidaas darteed naafonimo shaqo ama shaqo Werkstatt ah, waxaa fiican in codsiga la gudbiyo bisha dhalashada 18-aad. Badanaa waxaa la oggolaadaa 12 bilood.",
+  "t.gsa.erben": "Waa wanaag in la ogaado: dhaxlayaashu dambe uma baahna inay Grundsicherung celiyaan.",
+  "t.hzp.wohngeld": "Qofka si joogto ah ugu nool xarun (Heim) wuxuu Wohngeld u heli karaa kaalmo kiro (Mietzuschuss), haddii aan la bixin Grundsicherung iyo Hilfe zum Lebensunterhalt. Tan waxaa hubiya Wohngeldstelle."
 }

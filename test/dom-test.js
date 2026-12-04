@@ -231,6 +231,7 @@ check('[antraege] Formulare vor den Briefen: Wohngeld (Formular), Kinderzuschlag
 check('[antraege] Je Leistung genau eine Aktion (Formular-Link oder „Anschreiben ansehen“)', zeilen.every((z) => [...z.querySelectorAll('a.btn, summary.btn')].filter((x) => !x.closest('.page')).length === 1), zeilen.map((z) => z.getAttribute('data-ant') + ':' + [...z.querySelectorAll('a.btn, summary.btn')].map((x) => x.textContent).join('+')).join(' | '));
 const wgZeile = d.querySelector('[data-ant="f-wg"]');
 check('[antraege] Wohngeld: Link auf die amtliche Seite, Satz unter dem Knopf, Ausfüllhilfe zum Aufklappen', !!wgZeile && !!wgZeile.querySelector('a[href*="stmb.bayern.de"]') && wgZeile.textContent.indexOf(I18N.de['fw.wg.by']) >= 0 && !!wgZeile.querySelector('details.mehr'));
+check('[antraege] Wohngeld Bayern: Online-Antrag BayernPortal als Textlink (kein zweiter Knopf)', !!wgZeile && !!wgZeile.querySelector('.form-link2 a[href="https://www.bayernportal.de/dokumente/onlineservice/41887779239"]') && !wgZeile.querySelector('a.btn[href*="bayernportal"]'));
 const uvgZeile = d.querySelector('[data-ant="b-uvg"]');
 check('[antraege] Anschreiben-Zeile nennt den Empfänger, Brief zugeklappt', !!uvgZeile && /^An: Stadt Erlangen/.test(uvgZeile.querySelector('.ant-an').textContent) && !uvgZeile.querySelector('details.ant-zeigen').open);
 const pages = [...d.querySelectorAll('#mappeBody .page')];

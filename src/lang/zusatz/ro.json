@@ -211,5 +211,9 @@
   "bp.erkl.mit": "Instituția mai are nevoie de documente. Depune-le până la termenul indicat, cel mai bine cu o copie și confirmare de primire. Dacă nu reușești ceva la timp, scrie acest lucru înainte de expirarea termenului și indică o dată. Fără documente instituția poate refuza plata complet sau parțial (§ 66 SGB I).",
   "bp.abgeben.amt": "Pașii următori: tipărește, semnează și depune înainte de expirarea termenului – personal, cu ștampilă de primire pe copia ta, sau prin poștă, cel mai bine ca scrisoare recomandată cu confirmare de depunere în cutie (Einwurf-Einschreiben). Un simplu e-mail de regulă nu ajunge.",
   "bp.abgeben.vermieter": "Pașii următori: semnează și trimite proprietarului astfel încât să poți dovedi primirea (scrisoare recomandată Einwurf-Einschreiben sau predare contra chitanță). Păstrează o copie.",
-  "bp.abgeben.beratung": "Pașii următori: ia lista și decizia la centrul de consiliere. Acolo se poate verifica ce înseamnă diferențele. Fii atent la termenul pentru contestație."
+  "bp.abgeben.beratung": "Pașii următori: ia lista și decizia la centrul de consiliere. Acolo se poate verifica ce înseamnă diferențele. Fii atent la termenul pentru contestație.",
+  "t.gsa.essenTag": "Necesarul suplimentar pentru prânz este de {betrag} pentru fiecare zi de lucru (valoare pentru {jahr}).",
+  "t.gsa.antrag": "Cererea este valabilă de la prima zi a lunii în care este depusă, dacă în acea lună sunt îndeplinite condițiile. În caz de incapacitate de muncă sau de lucru într-un atelier (Werkstatt), cererea se depune deci cel mai bine în luna în care persoana împlinește 18 ani. De obicei se acordă pentru 12 luni.",
+  "t.gsa.erben": "Bine de știut: moștenitorii nu trebuie să ramburseze mai târziu Grundsicherung.",
+  "t.hzp.wohngeld": "Cine locuiește permanent într-un cămin (Heim) poate primi Wohngeld ca subvenție pentru chirie (Mietzuschuss), dacă nu se plătește Grundsicherung și nici Hilfe zum Lebensunterhalt. Wohngeldstelle verifică acest lucru."
 }

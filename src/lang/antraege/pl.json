@@ -44,5 +44,6 @@
   "ant.entfernt": "Usunięto z listy.",
   "ant.mappe": "Do teczki wniosków",
   "ant.n.abschicken": "Wyślij wniosek: {name}",
-  "ant.n.nachfragen": "Długo brak odpowiedzi: {name}"
+  "ant.n.nachfragen": "Długo brak odpowiedzi: {name}",
+  "f.onlineLink": "Otwórz wniosek online"
 }

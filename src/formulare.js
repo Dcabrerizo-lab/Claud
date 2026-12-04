@@ -106,15 +106,31 @@ const Formulare = (function () {
       'Einkommensnachweise der letzten 6 Monate (Lohnabrechnungen), Mietvertrag und Nebenkostenabrechnung, Kindergeld- und Unterhaltsnachweise',
       'Kinderzuschlag gibt es erst ab dem Monat des Antrags und jeweils für 6 Monate: früh stellen',
       'Vorher prüfen geht mit dem KiZ-Lotsen der Familienkasse']);
-    // Wohngeld: jedes Land hat eigene Vordrucke; Bayern verlinkt, sonst Hinweis auf die Wohngeldstelle
+    // Wohngeld: jedes Land hat eigene Vordrucke; Bayern verlinkt, sonst Hinweis auf die Wohngeldstelle.
+    // Eigentum: Lastenzuschuss (§ 3 Abs. 2 WoGG), sonst Mietzuschuss (§ 3 Abs. 1 WoGG); https://www.gesetze-im-internet.de/wogg/__3.html, Abruf 3.12.2026.
+    // Unterlagen nach den Hinweisblättern „Nachweise zum Wohngeldantrag (Mietzuschuss)“ und „(Lastenzuschuss)“, StMB 07/2026, und der StMB-Seite
+    // https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php (Abruf 3.12.2026). Kein Personalausweis: steht dort nicht.
+    // Online-Antrag: BayernPortal https://www.bayernportal.de/dokumente/onlineservice/41887779239 (von der StMB-Seite verlinkt, HTTP 200 am 3.12.2026).
     if (ok(R('wohngeld')) && !(s.bezug || {}).wohngeld) {
-      const wgHilfe = ['Mietvertrag und Mietbescheinigung bzw. Nachweis der Miete, Nebenkosten und Heizkosten',
-        'Einkommensnachweise aller Personen im Haushalt (Lohnabrechnungen der letzten 12 Monate, Rentenbescheid, Bescheide über Arbeitslosengeld, Elterngeld usw.)',
-        'Personalausweis; bei Kindern Kindergeldbescheid; bei Schwerbehinderung den Ausweis (Freibetrag)',
-        'Wohngeld gibt es ab dem Monat des Antrags: früh stellen, Unterlagen können nachgereicht werden'];
       const by = !s.bundesland || s.bundesland === 'BY';
-      if (by) link('wg', 'Antrag auf Wohngeld (Mietzuschuss)', 'Bayern: Vordruck des Staatsministeriums oder online über das BayernPortal; abgeben bei der Wohngeldstelle (Landratsamt oder kreisfreie Stadt)', 'https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php', wgHilfe);
-      else { add('wg', '', 'Antrag auf Wohngeld (Mietzuschuss)', 'Den Vordruck gibt es bei der Wohngeldstelle deiner Stadt oder deines Landkreises und meist auf deren Internetseite; viele Länder haben einen Online-Antrag', {}, 'hinweis'); liste[liste.length - 1].hilfe = wgHilfe; }
+      const titel = eigen ? 'Antrag auf Wohngeld (Lastenzuschuss)' : 'Antrag auf Wohngeld (Mietzuschuss)';
+      const wgHilfe = (eigen
+        ? ['Belastung für das Eigentum: Grundbuchauszug, Kauf- oder Übergabevertrag, Wohnflächenberechnung, Darlehensverträge und Bescheinigung der Bank über den Verwendungszweck, Grundsteuerbescheid, Nachweise über Hausnebenkosten; bei einer Eigentumswohnung die Hausgeldabrechnung oder den Wirtschaftsplan']
+        : ['Mietvertrag und Mietbescheinigung bzw. Nachweis der Miete, Nebenkosten und Heizkosten'])
+        .concat([by && a.indexOf('lohn') >= 0
+          ? 'Einkommensnachweise aller Personen im Haushalt; bei Lohn entweder die Verdienstbescheinigung (Formular, füllt der Arbeitgeber aus) und die letzte Lohnabrechnung oder die Lohnabrechnungen der letzten 12 Monate; dazu Rentenbescheid, Bescheide über Arbeitslosengeld, Elterngeld usw.'
+          : 'Einkommensnachweise aller Personen im Haushalt (Lohnabrechnungen der letzten 12 Monate, Rentenbescheid, Bescheide über Arbeitslosengeld, Elterngeld usw.)',
+        by ? 'Nachweise zum Vermögen aller Personen im Haushalt (z. B. Kontoauszüge, Depotauszug, Bausparverträge, Versicherungen)'
+          // andere Länder: kein eigenes Hinweisblatt geprüft -> nur Angaben (§ 21 Nr. 3, § 23 WoGG), Nachweise auf Verlangen der Wohngeldstelle
+          : 'Angaben zum Vermögen aller Personen im Haushalt; Nachweise (z. B. Kontoauszüge, Depotauszug), wenn die Wohngeldstelle sie verlangt',
+        by ? 'Für Kinder ab 16 eine Schulbescheinigung; bei Schwerbehinderung den Ausweis oder Feststellungsbescheid, bei Pflegegrad den Bescheid (Freibeträge)'
+          : 'Bei Schwerbehinderung den Ausweis oder Feststellungsbescheid, bei Pflegegrad den Bescheid (Freibeträge)'
+      ].concat(by ? ['Auf Kontoauszügen darfst du Empfänger und Verwendungszweck schwärzen, wenn sie besondere Daten zeigen (z. B. Gesundheit, Religion, Gewerkschaft); die Beträge nicht'] : [], [
+        'Wohngeld gibt es ab dem Monat des Antrags: früh stellen, Unterlagen können nachgereicht werden']));
+      if (by) {
+        link('wg', titel, 'Bayern: Vordruck des Staatsministeriums oder online über das BayernPortal; abgeben bei der Wohngeldstelle (Landratsamt oder kreisfreie Stadt)', 'https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php', wgHilfe);
+        liste[liste.length - 1].url2 = 'https://www.bayernportal.de/dokumente/onlineservice/41887779239';
+      } else { add('wg', '', titel, 'Den Vordruck gibt es bei der Wohngeldstelle deiner Stadt oder deines Landkreises und meist auf deren Internetseite; viele Länder haben einen Online-Antrag', {}, 'hinweis'); liste[liste.length - 1].hilfe = wgHilfe; }
     }
     // Kindergeld (Familienkasse): Vordrucke sind vom Herausgeber geschützt und ändern sich oft. Link auf die amtliche Formularseite.
     const kgOk = ok(R('kindergeld')), kgNa = (R('kindergeld') || {}).level === 'na';
@@ -143,7 +159,7 @@ const Formulare = (function () {
         'Einkommen: Rentenbescheid, bei Werkstatt Lohnabrechnung; Vermögen mit Kontoauszügen aller Konten – wie viele Monate, sagt dein Sozialamt (in Bayern laut BayernPortal die letzten 6 Monate); geschützt sind 10.000 €',
         'Bei Erwerbsminderung: Rentenbescheid oder Bescheid über die volle Erwerbsminderung; bei Werkstatt reicht der Nachweis der Werkstatt',
         'Unterhalt von Kindern oder Eltern wird erst bei mehr als 100.000 € Jahreseinkommen geprüft (§ 94 Abs. 1a SGB XII)',
-        'Schwerbehindertenausweis mit Merkzeichen G oder aG: Mehrbedarf, Kopie beilegen']);
+        'Schwerbehindertenausweis oder Bescheid mit Merkzeichen G (§ 30 Abs. 1 SGB XII): Mehrbedarf, Kopie beilegen']);
     }
     // Hilfe zum Lebensunterhalt (Sozialamt, 3. Kapitel SGB XII): kein Antrag nötig, die Hilfe beginnt, sobald das Amt die Notlage kennt (§ 18 Abs. 1 SGB XII)
     if (ok(R('hlu')) && !(s.bezug || {}).sozialamt) {

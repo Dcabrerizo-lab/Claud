@@ -44,5 +44,6 @@
   "ant.entfernt": "Retiré de la liste.",
   "ant.mappe": "Vers le dossier de demande",
   "ant.n.abschicken": "Envoyer la demande : {name}",
-  "ant.n.nachfragen": "Pas de réponse depuis longtemps : {name}"
+  "ant.n.nachfragen": "Pas de réponse depuis longtemps : {name}",
+  "f.onlineLink": "Ouvrir la demande en ligne"
 }
