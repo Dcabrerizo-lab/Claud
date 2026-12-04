@@ -1,0 +1,209 @@
+{
+ "stand": "03.12.2026",
+ "hinweis": "Soll-Werte der 15 fiktiven Musterbriefe (Fototest 03.12.2026, alles erfunden: Musterstadt, Beispiel). Texte: tesseract 5 deu, f*.txt = PSM 3, p4f*.txt = PSM 4. art = erkenne().art, vorschlag = vorschlag(text). felder: nur Werte, die lies() liefert (Nachzahlung, Forderungen, Pflegegeld usw. liest SoLo an anderer Stelle).",
+ "briefe": {
+  "m01": {
+   "titel": "Jobcenter – Bewilligungsbescheid mit Berechnungsbogen",
+   "art": "jc",
+   "vorschlag": {
+    "absender": "jc",
+    "art": "bescheid"
+   },
+   "datum": "2026-12-01",
+   "felder": {
+    "bs-b-regel": 1402,
+    "bs-b-kdu": 725,
+    "bs-b-kg": 259,
+    "bs-b-eink": 0,
+    "bs-b-zahl": 1868,
+    "bs-heiz": 95,
+    "bs-miete": 630,
+    "bs-bg": "99999//0012345",
+    "bs-jc": "Jobcenter Musterstadt"
+   }
+  },
+  "m02": {
+   "titel": "Wohngeldstelle – Wohngeldbescheid (Bewilligung)",
+   "art": "wg",
+   "vorschlag": {
+    "absender": "wg",
+    "art": "bescheid"
+   },
+   "datum": "2026-12-01",
+   "felder": {
+    "wg-b-wg": 214,
+    "wg-b-eink": 1850,
+    "wg-b-miete": 640,
+    "wg-kalt": 640,
+    "wg-n": 3,
+    "wg-az": "50.2-WG-2026/04711",
+    "wg-stelle": "Stadt Musterstadt"
+   }
+  },
+  "m03": {
+   "titel": "Familienkasse – Kinderzuschlag (Bewilligung, Berechnung als Folgeseite)",
+   "art": "fk",
+   "vorschlag": {
+    "absender": "fk",
+    "art": "bescheid"
+   },
+   "datum": "2026-12-01",
+   "felder": {
+    "kz-b-bedarf": 1572,
+    "kz-b-eink": 1836,
+    "kz-b-kiz": 372,
+    "kz-wohn": 780,
+    "kz-kgnr": "999FK123456"
+   }
+  },
+  "m04": {
+   "titel": "Familienkasse – Aufhebung der Kindergeldfestsetzung (Einspruch)",
+   "art": "kg",
+   "vorschlag": {
+    "absender": "fk",
+    "art": "kg"
+   },
+   "datum": "2026-12-01",
+   "felder": {}
+  },
+  "m05": {
+   "titel": "Sozialamt – Grundsicherung im Alter (SGB XII)",
+   "art": "sa",
+   "vorschlag": {
+    "absender": "sa",
+    "art": "bescheid"
+   },
+   "datum": "2026-12-01",
+   "felder": {
+    "ga-b-regel": 563,
+    "ga-b-kdu": 520,
+    "ga-b-eink": 742.18,
+    "ga-b-zahl": 340.82,
+    "ga-heiz": 65,
+    "ga-miete": 455,
+    "ga-az": "50.3-GS-0778"
+   }
+  },
+  "m06": {
+   "titel": "Amtsgericht – Mahnbescheid (Vordruck-Stil, mit Widerspruchsvordruck)",
+   "art": null,
+   "vorschlag": {
+    "absender": "an",
+    "art": "mb"
+   },
+   "datum": "2026-11-26",
+   "felder": {
+    "hauptforderung": 482.17
+   }
+  },
+  "m07": {
+   "titel": "Inkasso-Mahnung mit Zahlungsfrist",
+   "art": null,
+   "vorschlag": {
+    "absender": "an",
+    "art": "inkasso"
+   },
+   "datum": "2026-12-01",
+   "felder": {
+    "gesamtforderung": 226.4,
+    "hauptforderung": 189.9
+   }
+  },
+  "m08": {
+   "titel": "Jobcenter – Anhörung nach § 24 SGB X (fester Tag)",
+   "art": "anh",
+   "vorschlag": {
+    "absender": "jc",
+    "art": "anh"
+   },
+   "datum": "2026-12-01",
+   "felder": {}
+  },
+  "m09": {
+   "titel": "Jobcenter – Aufforderung zur Mitwirkung (Frist mit Monatsnamen)",
+   "art": "mit",
+   "vorschlag": {
+    "absender": "jc",
+    "art": "mit"
+   },
+   "datum": "2026-12-01",
+   "felder": {}
+  },
+  "m10": {
+   "titel": "Jobcenter – Einladung zum Meldetermin",
+   "art": "termin",
+   "vorschlag": {
+    "absender": "jc",
+    "art": "termin"
+   },
+   "datum": "2026-12-01",
+   "felder": {}
+  },
+  "m11": {
+   "titel": "Antragsformular – Antrag auf Wohngeld (leer, zum Ausfüllen)",
+   "art": "af",
+   "vorschlag": {
+    "absender": "af",
+    "art": "af"
+   },
+   "datum": null,
+   "felder": {}
+  },
+  "m12": {
+   "titel": "Jobcenter – Aufhebungs- und Erstattungsbescheid (Rückforderung)",
+   "art": "jc",
+   "vorschlag": {
+    "absender": "jc",
+    "art": "bescheid"
+   },
+   "datum": "2026-12-01",
+   "felder": {
+    "erstattung": 830,
+    "bs-bg": "99999//0012345"
+   }
+  },
+  "m13": {
+   "titel": "Pflegekasse – Bescheid Pflegegrad 2 mit Gutachten-Ergebnis",
+   "art": "pk",
+   "vorschlag": {
+    "absender": "pk",
+    "art": "pflege"
+   },
+   "datum": "2026-12-01",
+   "felder": {
+    "pf-vnr": "X999999999",
+    "pf-kasse": "Muster-Pflegekasse",
+    "pflegegrad": 2,
+    "pflegegeld": 347
+   }
+  },
+  "m14": {
+   "titel": "Rentenversicherung – Rentenbescheid (Art von SoLo nicht unterstützt)",
+   "art": null,
+   "vorschlag": {
+    "absender": "an",
+    "art": "bescheid"
+   },
+   "datum": "2026-12-01",
+   "felder": {}
+  },
+  "m15": {
+   "titel": "Vermieter – Betriebskostenabrechnung 2025 mit Nachzahlung",
+   "art": "vm",
+   "vorschlag": {
+    "absender": "vm",
+    "art": "abrechnung"
+   },
+   "datum": "2026-12-01",
+   "felder": {
+    "nk-voraus": 1800,
+    "nk-heiz": 812.4,
+    "nk-von": "2025-01-01",
+    "nk-bis": "2025-12-31",
+    "nk-wfl": 72,
+    "nk-gfl": 480,
+    "nachzahlung": 272.4
+   }
+  }
+ }
+}

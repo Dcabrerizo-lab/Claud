@@ -1,0 +1,69 @@
+Hausverwaltung Muster GmbH
+
+im Auftrag Ihres Vermieters
+
+Objekt Musterweg 12
+
+Wohnung Nr. 5, 2. OG links
+re Mieter-Nr. 0012-05
+
+Telefon 0000 000000-12
+
+Max Beispiel
+ae 12 Datum 01.12.2026
+Seite 1 von 2
+
+99999 Musterstadt
+
+Betriebskostenabrechnung 2025
+
+Sehr geehrter Herr Beispiel,
+im Auftrag Ihres Vermieters erhalten Sie die Abrechnung der Betriebskosten für Ihre Wohnung.
+
+'Abrechnungszeitraum: 01.01.2025 bis 31.12.2025
+Ihre Wohnfläche: 72,00 m?
+
+Gesamtwohnfläche: 480,00 m?
+
+Umlageschlüssel | Gesamtkosten Ihr Anteil
+Wohnfläche 1.240,00 € 186,00 €
+
+Grundsteuer
+
+Müllabfuhr
+
+Wohnfläche 980,00 €
+Wohnfläche 2.400,00 €
+
+Gebäudeversicherung Wohnfläche
+
+Allgemeinstrom Wohnfläche
+Wohnfläche 2.300,00 €
+
+Wasser und Abwasser
+
+Heiz- und Warmwasserkosten laut Abrechnung
+Messdienst
+
+Summe her Kosten BEnnzee
+Ihre Vorauszahlungen gesamt (12 x 150,00 €) ERS 1.800,00 €
+
+nachatu De Tuer
+
+Verbrauch
+
+lung innerhalb von 30 Tagen nach Erhalt dieser Abrechnung auf das
+
+Bitte überweisen Sie die Nachzahlı
+unten genannte Konto (Verwendungszweck: NK 2025 0012-05).
+
+re monatliche Vorauszahlung 175,00 € (Anpassung nach 8 560 Abs. 4 BGB).
+
+‚Ab 01.02.2027 beträgt Ih
+
+il Telefon 0000 000000-0 ee Den
+1o-Do : info@hv-muster.example justerbanl
+un ee IBAN DEOO 0000 0000 ‚0000 0000 00.
+
+Fikives Muster — Testdokument SoLo - M1S + alle Stellen, Namen, Nummern und Bankdaten sind erfunden
+

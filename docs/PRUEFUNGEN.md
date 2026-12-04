@@ -372,3 +372,45 @@ Alle 47 Fotos gelesen, kein Absturz, kein Foto ohne Text (auch das quer fotograf
 | M15 Betriebskosten | vm ✓ | vm/abrechnung ✓ | leer | – | 4/6 | nk-voraus 150 statt 1800; nk-heiz leer |
 
 Hauptbefund: ML Kit liefert den Text **in Blöcken**, nicht Zeile für Zeile. Im Briefkopf stehen dadurch die Bezeichnungen („Datum“, „Aktenzeichen“) getrennt von ihren Werten, ebenso Tabellenspalten (Bezeichnung und Betrag). Daher fehlt das Briefdatum meist (13 von 15 Briefen), und Tabellenwerte sind oft leer oder einer falschen Zeile zugeordnet. Möglicher Weg: Zeilen im TextRecognition-Plugin nach ihrer Lage auf dem Bild ordnen, oder `brief-lesen.js` auf getrennte Bezeichnung/Wert einstellen (beides nicht Teil dieses Tests). Aufnahmeart: schief, geknickt und Schatten kosten nur einzelne Werte (z. B. M08 geknickt: als Bescheid statt Anhörung vorgeschlagen; M02 schief: Wohngeldbetrag verloren).
+
+### Lauf nach PR #267 (03.12.2026, Emulator API 35, Lauf 47217977565)
+
+Stand: Plugin ordnet die Zeilen nach ihrer Lage im Bild (mit Ausgleich der Schräglage), Brieflesen im Foto-Modus. Android-Paket gebaut, alle 47 Fotos gelesen, kein Absturz, kein Foto ohne Text. Je Brief: ok 74, leer 14, falsch 1 (erster Lauf: ok 52, leer 30, falsch 7).
+
+| Brief | Art | Vorschlag | Datum | Frist (gelesen) | Felder ok/erwartet | falsch | Abweichungen |
+|---|---|---|---|---|---|---|---|
+| M01 Jobcenter Bewilligung | jc ✓ | jc/bescheid ✓ | ✓ | Monat | 3/9 | 0 | Regelbedarf, Unterkunft, Kindergeld, Einkommen, Heizung, Miete leer |
+| M02 Wohngeld | wg ✓ | wg/bescheid ✓ | ✓ | Monat | 3/7 | 0 | Einkommen, Miete, Haushalt leer |
+| M03 Kinderzuschlag | fk ✓ | fk/bescheid ✓ | ✓ | Monat | 5/5 | 0 | – |
+| M04 Kindergeld Aufhebung | kg ✓ | fk/kg ✓ | ✓ | – | – | 0 | – |
+| M05 Grundsicherung im Alter | sa ✓ | sa/bescheid ✓ | ✓ | Monat | 5/7 | 0 | Einkommen, Zahlbetrag leer |
+| M06 Mahnbescheid | – ✓ | an/mb ✓ | ✓ | – | – | 0 | – |
+| M07 Inkasso | – ✓ | an/inkasso ✓ | ✓ | – | – | 0 | – |
+| M08 Anhörung | anh ✓ | jc/anh ✓ | ✓ | 18.12.2026 ✓ | – | 0 | – |
+| M09 Mitwirkung | mit ✓ | jc/mit ✓ | ✓ | 15.12.2026 ✓ | – | 0 | – |
+| M10 Meldetermin | termin ✓ | jc/termin ✓ | ✓ | 10.12.2026 ✓ | – | 0 | – |
+| M11 Antragsformular | af ✓ | af/af ✓ | – | – | – | 0 | – |
+| M12 Aufhebung/Erstattung | jc ✓ | jc/bescheid ✓ | ✓ | Monat | 2/2 | 0 | – |
+| M13 Pflegegrad | pk ✓ | pk/pflege ✓ | ✓ | Monat | 2/2 | 0 | – |
+| M14 Rente | – ✓ | an/bescheid ✓ | ✓ | – | – | 0 | – |
+| M15 Betriebskosten | vm ✓ | vm/abrechnung ✓ | leer | – | 4/6 | 1 | Wohnfläche 480 statt 72 (behoben, siehe unten); Heizkosten leer |
+
+Der Vergleich (`tools/fotos-vergleich.js`) las bis zu diesem Lauf ohne Foto-Modus, die App liest Fotos immer im Foto-Modus. Das ist angeglichen. Die erkannten Texte des Laufs liegen als Regressionssatz in `test/fotos-mlkit-lage` (`test/test-fotos-ocr.js`, Teil 1c).
+
+### Prüfvermerk (03.12.2026, PR #267, unabhängige Prüfung)
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Zwei Durchläufe der Texterkennung standen doppelt (mit unsichtbaren Marken) im Textfeld der Pflege-Prüfung und gingen an Erklärungen, Fristen und „Formular erklären“ | mittel | `BriefLesen.einDurchlauf`: Nur `BriefLesen.lies` und der Vorschlag bekommen beide Durchläufe, alles andere den ersten | `src/app.js` (briefAnwenden, runLocal) |
+| Android: Zeilen wurden nur nach der Höhe im Bild verbunden. Bei 2 bis 3° Schräglage steht der Betrag am rechten Rand eine Zeile höher oder tiefer: fremder Betrag in der Zeile der Bezeichnung | hoch | Lage vor dem Ordnen um die Schräglage zurückdrehen (Eckpunkte der Zeilen, Median); im Lauf bei den schiefen Fotos kein falscher Wert | `TextRecognitionPlugin.java`, Lauf 47217977565 |
+| Android: `OutOfMemoryError` beim Dekodieren großer Fotos wurde nicht gefangen (Absturz des Aufrufs) | mittel | `catch (Throwable)`, dann der alte Weg direkt aus der Datei | `TextRecognitionPlugin.java` |
+| Summenprüfung löschte bei sauberem Text (PDF, eingefügt) richtige Werte, wenn der Bescheid weitere Posten hat (Mehrbedarf Ernährung, Beiträge Krankenversicherung, Paar-Regelsatz, Aufrechnung) | mittel | Ohne Foto bleiben Werte in der Zeile ihres Stichworts; beim Foto bleiben sie leer | `tabellePruefen`, Test Teil 3 |
+| Heizkosten über der Summe der eigenen Kosten wurden durch 100 geteilt (geraten) | mittel | leer und unsicher | `lies1`, Test Teil 3 |
+| „Datum allein vor Seite 1 von N“ nahm auch ein Datum nach „vom/bis/geboren“ oder in der Zukunft (Beginn, Ende der Bewilligung) | mittel | beides ausgeschlossen | `bescheidDatum`, Test Teil 3 |
+| Lauf: „Gesamtwohnfläche: 480 m²“ als eigene Wohnfläche gelesen | hoch | Wortgrenze vor „Wohnfläche“; eigene Fläche nicht kleiner als Gesamtfläche → beide leer | Lauf 47217977565, M15 |
+| Lauf: „bei der Muster-Krankenkasse“ (Zusatz unter dem Namen) und Fußzeile mit Öffnungszeiten als Stelle; nur „Jobcenter“ ohne Ort | hoch (Empfänger) | solche Zeilen sind keine Stelle, bloßes Gattungswort bleibt leer | Lauf 47217977565, M13, M01 |
+| Lauf: geknickte Anhörung („Anhôrung nach ş 24 Zehntes Buch“) als Bescheid vorgeschlagen | mittel | Lesefehler in den Merkmalen der Anhörung zugelassen | Lauf 47217977565, M08 |
+| Regelbedarfsstufen der Summenprüfung kommen aus `src/rules.js` (keine Zahl doppelt). 2026 gelten die Beträge von 2025 weiter | – | keine | § 1 Abs. 2 RBSFV 2026, gesetze-im-internet.de, abgerufen 03.12.2026 |
+| Mahnbescheid: Widerspruch binnen zwei Wochen ab Zustellung; Vollstreckungsbescheid: Einspruch | – | keine | § 692 Abs. 1 Nr. 3, § 700 ZPO, gesetze-im-internet.de, abgerufen 03.12.2026 |
+
+Offen: (1) Beträge für 2027 sind in dieser Prüfung nicht geprüft; weicht ein Regelsatz im Bescheid von den Stufen der App ab, bleibt er beim Foto leer, wenn keine Summe ihn bestätigt (sichere Richtung). (2) Ein Foto, das nur Seite 2 zeigt, wird allein oft nicht richtig eingeordnet (M04, M06, M12, M15); die App fragt dann nach. (3) Knicke und starke Perspektive gleicht das Plugin nicht aus; dort bleiben Werte leer. (4) Die Texterkennung im Browser (Tesseract, zweiter Durchlauf) ist nur über die gespeicherten Texte geprüft, nicht im Gerät.
