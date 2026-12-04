@@ -155,6 +155,19 @@ function netstatsBytes(text, uid) {
   }
   return { bloecke: n, bytes, lesbar: gesehen };
 }
+// Wie netstatsBytes, aber nur Blöcke MIT Marke (tag ≠ 0x0): Verkehr, den ein Prozess ausdrücklich markiert hat (TrafficStats).
+// Liegt der ganze Verkehr einer UID unter einer Marke und der Kernel-Zähler der UID bei 0, hat ein anderer Prozess
+// (z. B. Google Play-Dienste) ihn der App zugerechnet (Issue #275: Schriften für die WebView, Marke 0x6001).
+function netstatsMarken(text, uid) {
+  const m = new Map(); let tag = '';
+  for (const z of String(text || '').split('\n')) {
+    const u = /\buid=(-?\d+)\b.*\btag=(0x[0-9a-f]+)/i.exec(z);
+    if (u) { tag = u[1] === String(uid) && !/^0x0+$/i.test(u[2]) ? u[2].toLowerCase() : ''; continue; }
+    if (!tag) continue;
+    const b = /\brb=(\d+).*\btb=(\d+)/.exec(z); if (b) m.set(tag, (m.get(tag) || 0) + Number(b[1]) + Number(b[2]));
+  }
+  return [...m.entries()].map(([t, bytes]) => ({ tag: t, bytes }));
+}
 function hexIp(h) {
   if (h.length === 8) return [6, 4, 2, 0].map((i) => parseInt(h.substr(i, 2), 16)).join('.');
   const w = []; for (let i = 0; i < 32; i += 8) { const s = h.substr(i, 8); w.push(s.substr(6, 2) + s.substr(4, 2), s.substr(2, 2) + s.substr(0, 2)); }
@@ -211,6 +224,10 @@ function entscheide(d) {
   const tele = d.ziele.filter((z) => z.phase === 'App-Zeit' && einordnen(z.namen).telemetrie);
   const hinweise = [];
   if (tele.length) hinweise.push('Diagnose-Ziele von Google/Firebase während der App-Zeit (' + (gruende.length ? 'nicht über die Sockets der App' : 'andere UID als die App, Zähler der App 0') + '): ' + tele.map((z) => z.namen.join('/') || z.ziel).join(', '));
+  const markeText = (l) => l.map((x) => x.tag + ': ' + x.bytes + ' Bytes').join(', ');
+  if (ns.bytes > 0 && ipt.pakete === 0 && iptGeprueft && !d.sockets.length && (d.marken || []).length) hinweise.push('Zurechnung durch einen anderen Prozess: Der Kernel-Zähler der App steht auf 0 und die App hatte keinen Socket nach außen, die Android-Datenzählung trägt aber eine Marke (' + markeText(d.marken) + '). So rechnen die Google Play-Dienste Downloads der anfragenden App zu (z. B. Schriften für die WebView von fonts.gstatic.com, Issue #275).');
+  const k = d.kontrollApp;
+  if (k && k.pkg && k.bytes > 0) hinweise.push('Kontroll-App ' + k.pkg + ' (UID ' + k.uid + ', WebView, vor SoLo gestartet): ' + k.bytes + ' Bytes laut Android-Datenzählung' + (k.marken.length ? ' (Marke ' + markeText(k.marken) + ')' : '') + ', Kernel-Zähler ' + k.iptables.pakete + ' Pakete. Der Download entsteht also ohne SoLo.');
   return { ergebnis: gruende.length ? 'befund' : fehlt.length ? 'unvollständig' : 'ok', gruende, fehlt, hinweise };
 }
 
@@ -229,6 +246,8 @@ function bericht(d, e) {
   L.push('| Kernel-Zähler (iptables/ip6tables, Regeln: ' + d.iptables.gefunden + ') | ' + d.iptables.pakete + ' Pakete, ' + d.iptables.bytes + ' Bytes | 0 |');
   L.push('| Kontrolle der Zählregeln (root sendet 2 Pings) | ' + d.kontrolle.pakete + ' Pakete | > 0 (Regeln zählen) |');
   L.push('| Android-Datenzählung (netstats) | ' + (d.netstats.lesbar ? d.netstats.bytes + ' Bytes' : 'nicht lesbar') + ' | 0 |');
+  L.push('| davon mit Marke (von einem Prozess markiert, TrafficStats) | ' + ((d.marken || []).length ? d.marken.map((x) => x.tag + ': ' + x.bytes + ' Bytes').join(', ') : 'keine') + ' | keine |');
+  if (d.kontrollApp && d.kontrollApp.pkg) { const k = d.kontrollApp; L.push('| Kontroll-App mit WebView, vor SoLo gestartet (Issue #275) | ' + k.pkg + ' / UID ' + k.uid + ': ' + k.bytes + ' Bytes laut Android-Datenzählung' + (k.marken.length ? ' (Marke ' + k.marken.map((x) => x.tag + ': ' + x.bytes).join(', ') + ')' : '') + ', Kernel-Zähler ' + k.iptables.pakete + ' Pakete, gestartet: ' + (k.gestartet ? 'ja' : 'nein') + ' | – (zeigt, ob Schriften auch ohne SoLo geladen und einer App zugerechnet werden) |'); }
   L.push('| Sockets der App nach außen (/proc/net, alle 0,3 s) | ' + (d.sockets.length || 'keine') + ' | keine |');
   L.push('| Geplante Hintergrund-Aufgaben der App | ' + d.jobs + ' (sofort ausgeführt) | 0 |');
   L.push('| Pakete im Mitschnitt (alle Apps und System) | ' + d.pcapPakete + ' | > 0 (System des Emulators) |');
@@ -270,6 +289,13 @@ function auswerten(ordner, pcapDatei) {
     installiert: ab.installiert === 'ja', bedienungExit: ab.bedienung_exit === undefined ? -1 : Number(ab.bedienung_exit),
     iptables: iptablesPakete(lies('iptables-nachher.txt'), uid), kontrolle: iptablesPakete(lies('iptables-nachher.txt'), '0'),
     netstats: { lesbar: nsN.lesbar, bytes: Math.max(0, nsN.bytes - nsV.bytes) },
+    marken: (() => { const v = new Map(netstatsMarken(lies('netstats-vorher.txt'), uid).map((x) => [x.tag, x.bytes])); return netstatsMarken(lies('netstats-nachher.txt'), uid).map((x) => ({ tag: x.tag, bytes: x.bytes - (v.get(x.tag) || 0) })).filter((x) => x.bytes > 0); })(),
+    kontrollApp: (() => {
+      const k = ab.kontrolle_paket, ku = ab.kontrolle_uid; if (!k || !ku) return null;
+      const v = lies('netstats-kontrolle-vorher.txt'), n = lies('netstats-kontrolle.txt');
+      const mv = new Map(netstatsMarken(v, ku).map((x) => [x.tag, x.bytes]));
+      return { pkg: k, uid: ku, gestartet: !!ab.kontrolle_pid, bytes: Math.max(0, netstatsBytes(n, ku).bytes - netstatsBytes(v, ku).bytes), marken: netstatsMarken(n, ku).map((x) => ({ tag: x.tag, bytes: x.bytes - (mv.get(x.tag) || 0) })).filter((x) => x.bytes > 0), iptables: iptablesPakete(lies('iptables-nachher.txt'), ku) };
+    })(),
     sockets: sockets(lies('sockets.txt')),
     jobs: Number(ab.jobs || 0), wlan: ab.wlan || '', autofill: ab.autofill_dienst || '', webview: ab.webview || '',
     cct: (() => { const pids = String(ab.pids || '').split(/[ ,]+/).filter(Boolean); return lies('logcat-auszug.txt').split('\n').filter((z) => /backend 'cct' is not registered/.test(z) && pids.some((p) => new RegExp('^\\S+\\s+\\S+\\s+' + p + '\\s').test(z))).length; })(), mlkit: ml && /Bescheid|Jobcenter|Betrag/i.test(ml[1]) ? ml[1].trim().replace(/\|/g, '/').slice(0, 80) : '',
