@@ -19,6 +19,7 @@ const appNamen = Object.fromEntries([
   'BriefLesen', 'PflegeAssistent', 'Pflege', 'PflegeFragen', 'PflegeImport',
   'BescheidGSA', 'BescheidKiZ', 'BescheidSGB2', 'BescheidWG', 'Fristen', 'Nebenkosten',
   'Widerspruch', 'Lizenz', 'Profi', 'BRIEF_EINFACH', 'BRIEF_SIE', 'Haushalt', 'Ausziehen', 'Schulden', 'Geld', 'Navigation', 'Schritte', 'FristenOrdner', 'Antraege', 'Klient', 'Suche', 'Bausteine', 'DeNetz', 'Mehrarbeit', 'Beratung', 'LIZENZ_SCHLUESSEL', 'DEMO_LIZENZ', 'Vorgaenge',
+  'Bildlage', // src/bildlage.js (Fotos für die Texterkennung im Browser vorbereiten)
   'SprachLaden', 'SPRACH_QUELLE', // src/sprachladen.js (Sprachen nur bei Bedarf; SPRACH_QUELLE setzt scripts/build.js)
 ].map((n) => [n, 'readonly']));
 
@@ -63,7 +64,7 @@ module.exports = [
   {
     // Browsertests (Playwright): Code in page.evaluate() läuft in der Seite
     files: ['test/a11y.js', 'test/app-test.js', 'test/e2e-*.js', 'test/erweiterungen/e2e-*.js',
-      'tools/emulator-bedienung.js', 'tools/netz-bedienung.js', 'tools/store-bilder.js'],
+      'tools/emulator-bedienung.js', 'tools/emulator-fotos.js', 'tools/netz-bedienung.js', 'tools/store-bilder.js'],
     languageOptions: { globals: { ...globals.browser, ...appNamen } },
   },
   {

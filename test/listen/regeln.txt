@@ -71,9 +71,12 @@ node test/test-ausfuellhilfe-sprachen.js
 node test/test-pwa.js
 node test/test-pdf-ausfuellen.js
 node test/test-kontoauszug.js
+node test/test-link-pruefung.js
 node test/test-gesetze-waechter.js
 node test/test-kontoauszug-sprachen.js
 node test/test-erw-rechtstexte.js
 node test/test-pflege-referenz.js
 node test/test-sprachpakete.js
 node test/test-lesbarkeit.js
+node test/test-fotos-ocr.js
+node test/test-bildlage.js

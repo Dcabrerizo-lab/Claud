@@ -1068,7 +1068,7 @@
       var f = $('sc-pdf').files && $('sc-pdf').files[0]; if (!f || scanBusy) return;
       scanBusyOn(true);
       pdfLesen(f, function (i, n) { $('sc-msg').textContent = t('el.pdfSeite', { n: String(i), m: String(n) }); })
-        .then(function (text) { return pdfVorschau(f).then(function (b) { scanBilderSetzen(b); }, function () { scanBilderSetzen([]); }).then(function () { scanBusyOn(false); $('sc-pdf').value = ''; setScanResult(scanFromText(text)); }); }, function () { scanBusyOn(false); $('sc-pdf').value = ''; scanMsg('el.pdfFehler'); });
+        .then(function (text) { return pdfVorschau(f).then(function (b) { scanBilderSetzen(b); }, function () { scanBilderSetzen([]); }).then(function () { scanBusyOn(false); $('sc-pdf').value = ''; setScanResult(scanFromText(einText(text))); }); }, function () { scanBusyOn(false); $('sc-pdf').value = ''; scanMsg('el.pdfFehler'); });
     });
     if ($('sc-claude')) {
       $('sc-claude').addEventListener('click', function () { runClaude(); });
@@ -1147,7 +1147,7 @@
       loeschFragen($('sfLeiste'), b, loeschEinsTitel(a), loeschWas(), function () { vgLoeschen(a.id, null); }, true);
     });
     // Anbieter im Impressum: iPhone-App über das Apple-Konto von Natascha Cabrerizo y Polo, Android und Web: David Cabrerizo
-    if (NATIVE && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') { $('anbieterName').textContent = 'Natascha Cabrerizo y Polo'; document.documentElement.classList.add('ios'); }
+    if (NATIVE && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') { $('anbieterName').textContent = 'Natascha Cabrerizo y Polo'; const rh = $('rechteHinweis'); if (rh) rh.remove(); document.documentElement.classList.add('ios'); }
     $('legalBtn').addEventListener('click', function () { openLegal($('legalBtn')); });
     $('legalBtn2').addEventListener('click', function () { openLegal($('legalBtn2')); });
     // Hilfe: „Fehler melden“ baut den Entwurf beim Tippen neu (aktuelle Sprache, Haken für technische Zeilen)
@@ -2872,7 +2872,7 @@
           return page.getTextContent().then(function (tc) {
             var t1 = pdfZeilen(tc.items);
             if (t1.replace(/\s/g, '').length >= 40) return t1;
-            pdfMitBild = true; return seiteAlsBild(page).then(bildText); // kaum Text: eingescannte Seite
+            pdfMitBild = true; return seiteAlsBild(page).then(bildText).catch(function (e) { if (e && e.message === 'wenig Text') return ''; throw e; }); // kaum Text: eingescannte Seite (leere Rückseite: kein Fehler)
           });
         }).then(function (t1) { texte.push(t1); return naechste(); });
       }
@@ -2918,12 +2918,57 @@
     tessTeile.catch(function () { tessTeile = null; });
     return tessTeile;
   }
+  // Foto vor der Erkennung vorbereiten (src/bildlage.js, Fototest 03.12.2026): Graustufen, Helligkeit ausgleichen, Lage (90°) und Schräglage
+  // bis ±25° gerade drehen, Tabellenlinien entfernen. Der Browser dreht nach EXIF schon beim Dekodieren (createImageBitmap). Fehler → Originalbild.
+  function bildVorbereiten(quelle) {
+    var bmp = quelle && quelle.getContext ? Promise.resolve(quelle) : (window.createImageBitmap ? createImageBitmap(quelle) : Promise.reject(new Error('alt')));
+    return bmp.then(function (b) {
+      var f = Math.min(1, 2400 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(b.width * f)); c.height = Math.max(1, Math.round(b.height * f));
+      var x = c.getContext('2d'); x.drawImage(b, 0, 0, c.width, c.height); if (b.close) b.close();
+      var g = Bildlage.vorbereiten(Bildlage.grau(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height), 2400);
+      return g.bild;
+    });
+  }
+  function graubildCanvas(g) {
+    var c = document.createElement('canvas'); c.width = g.w; c.height = g.h;
+    var x = c.getContext('2d'), id = x.createImageData(g.w, g.h), d = id.data;
+    for (var i = 0, j = 0; i < g.d.length; i++, j += 4) { d[j] = d[j + 1] = d[j + 2] = g.d[i]; d[j + 3] = 255; }
+    x.putImageData(id, 0, 0); return c;
+  }
+  // Text der Texterkennung nur einmal (erster Durchlauf, ohne Marken): für Anzeige und Formular-Erklärung
+  function einText(text) { return typeof BriefLesen !== 'undefined' && BriefLesen.einDurchlauf ? BriefLesen.einDurchlauf(text) : text; }
   function ocr(file) {
     var work = Promise.all([loadTess(), tessDateien()]).then(function (a) {
       var T = a[0], d = a[1];
       return T.createWorker([{ code: 'deu', data: d.deu }], 1, { workerPath: d.workerPath, corePath: d.corePath, workerBlobURL: false, cacheMethod: 'none' }).then(function (w) {
-        return w.recognize(file).then(function (r) {
-          try { ocrUnsicher = ocrUnsicher.concat(((r.data && r.data.words) || []).filter(function (x) { return x && x.confidence < 70 && /\d/.test(x.text || ''); }).map(function (x) { return x.text; })); } catch (e) {} return w.terminate().then(function () { return r.data.text; }, function () { return r.data.text; }); });
+        // Seitenaufteilung automatisch (PSM 3) statt eines einzigen Blocks (Standard von Tesseract.js): Briefkopf mit Infoblock und Tabellen
+        // werden im Fototest so deutlich vollständiger gelesen
+        var start = Date.now();
+        var lesen = function (bild, psm) { return w.recognize(bild, { tessedit_pageseg_mode: psm || '3' }).then(function (r) { return { r: r, q: Bildlage.bewerten(r.data && r.data.words), bild: bild }; }); };
+        return bildVorbereiten(file).then(function (g) {
+          return lesen(graubildCanvas(g)).then(function (e1) {
+            // Unsicher gelesen: vielleicht steht das Foto auf dem Kopf (Lage nur auf 180° genau erkennbar) → gedreht noch einmal lesen
+            if (!Bildlage.unsicher(e1.q)) return e1;
+            return lesen(graubildCanvas(Bildlage.drehen(g, 180))).then(function (e2) { return Bildlage.besser(e1.q, e2.q) ? e2 : e1; }, function () { return e1; });
+          });
+        }, function () { return lesen(file); }).then(function (e) {
+          // Zweiter Durchlauf mit PSM 4 (eine Spalte, Zeilen über die ganze Breite): liest Tabellen oft mit Betrag in der Zeile der Bezeichnung
+          // (Fototest 03.12.2026). Nur wenn der erste etwas offen lässt (kein Datum, unsichere Werte, wenig Werte) und Zeit bleibt.
+          // BriefLesen.lies vergleicht beide Durchläufe: Was verschieden gelesen wird, bleibt leer (lieber leer als falsch).
+          var t1 = (e.r.data && e.r.data.text) || '', zweit = false;
+          try { var l1 = BriefLesen.lies(t1, null, { foto: true }); zweit = !l1.datum || l1.unsicher.length > 0 || Object.keys(l1.felder).length < 3; } catch (e3) { zweit = false; }
+          if (!zweit || e.q.gut < 10 || Date.now() - start > 50000) return { e: e, text: t1 };
+          return lesen(e.bild, '4').then(function (e4) {
+            var t4 = (e4.r.data && e4.r.data.text) || '';
+            return { e: e, e4: e4, text: t4.trim() ? BriefLesen.zweiDurchlaeufe(t1, t4) : t1 };
+          }, function () { return { e: e, text: t1 }; });
+        }).then(function (x) {
+          var e = x.e, text = x.text, ende = function () { return text; };
+          try { ocrUnsicher = ocrUnsicher.concat([e.r, x.e4 && x.e4.r].filter(Boolean).reduce(function (a, rr) { return a.concat((rr.data && rr.data.words) || []); }, []).filter(function (wd) { return wd && wd.confidence < 70 && /\d/.test(wd.text || ''); }).map(function (wd) { return wd.text; })); } catch (e2) {}
+          // Kaum lesbarer Text (unscharf, schief, zu dunkel): nicht mit Wortsalat weiterarbeiten, sondern um ein neues Foto bitten (el.fehler)
+          if (e.q.gut < 10) ende = function () { throw new Error('wenig Text'); };
+          return w.terminate().then(ende, ende); });
       });
     });
     var limit = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('timeout')); }, 120000); });
@@ -2948,7 +2993,7 @@
     ocr(file).then(function (text) {
       scanBusyOn(false);
       try { scanBilderSetzen([URL.createObjectURL(file)]); } catch (e) { scanBilderSetzen([]); }
-      setScanResult(scanFromText(text));
+      setScanResult(scanFromText(einText(text)));
     }, function () {
       scanBusyOn(false); scanMsg('sc.ocrFail');
     });
@@ -3388,7 +3433,7 @@
   if (window.Kontoauszug && KONTOAUSZUG) {
     Kontoauszug.init({
       t: tL, lang: function () { return lang; }, einfach: function () { return einfachSprache; }, state: function () { return state; },
-      nativ: NATIVE, foto: fotoText, ocr: ocr, pdf: pdfLesen,
+      nativ: NATIVE, foto: fotoText, ocr: function (f) { return ocr(f).then(einText); }, pdf: function (f, p) { return pdfLesen(f, p).then(einText); }, // Texterkennung einmal, ohne Marken (BriefLesen.einDurchlauf, PR #267)
       uebernehmen: function (setze, bezug) {
         Object.keys(setze).forEach(function (k) { state[k] = setze[k]; });
         Object.keys(bezug).forEach(function (k) { state.bezug[k] = true; });
@@ -5379,6 +5424,9 @@
   }
   // Nach der Bestätigung: passende Prüfung bzw. Erklärung zeigen. sel = { absender, art }
   function briefAnwenden(text, sel) {
+    // Foto mit zwei Durchläufen der Texterkennung: Nur BriefLesen.lies vergleicht beide (roh). Alles andere (Anzeige im Textfeld,
+    // Erklärungen, Fristen) bekommt den Text einmal, ohne Marken (Prüfung PR #267, 03.12.2026)
+    var roh = text; text = BriefLesen.einDurchlauf ? BriefLesen.einDurchlauf(text) : text;
     vsZu(); if (navBereit) Navigation.melde();
     var abs = sel.absender, art = sel.art;
     if (abs === 'af' || art === 'af') { // Antragsformular: volle Fassung „Formular erklären“, Start-Version kurze Karte
@@ -5398,7 +5446,7 @@
       $('elErg').textContent = '';
       if (abs === 'jc') { var rb = document.querySelector('input[name="bs-briefart"][value="bescheid"]'); if (rb && !rb.checked) { rb.checked = true; rb.dispatchEvent(new Event('change', { bubbles: true })); } }
       $('elPasteBox').hidden = true; $('elPaste').setAttribute('aria-expanded', 'false');
-      var r = BriefLesen.lies(text, abs); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null;
+      var r = BriefLesen.lies(roh, abs, { foto: !!(elQuelle && elQuelle.foto) }); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null;
       if (abs === 'pk') {
         $('pf-text').value = text; $('pf-lesen').click(); briefFormular(); elNachricht(t('el.erkanntPk', { titel: ppEin(r.titel) }), true);
         // Pflegebescheid (nicht nur Gutachten): Widerspruchsfrist mit „Frist merken“ (Prüfung Bedienung 02.12.2026)
@@ -5422,7 +5470,7 @@
       elNachricht(''); return;
     }
     elNachricht('');
-    if (window.PruefpaketAndere) window.PruefpaketAndere.zeige(text, { box: $('elErg'), wechseln: function (a) { briefAnwenden(text, { absender: a, art: a === 'pk' ? 'pflege' : a === 'vm' ? 'abrechnung' : 'bescheid' }); } });
+    if (window.PruefpaketAndere) window.PruefpaketAndere.zeige(text, { box: $('elErg'), wechseln: function (a) { briefAnwenden(roh, { absender: a, art: a === 'pk' ? 'pflege' : a === 'vm' ? 'abrechnung' : 'bescheid' }); } });
   }
   // Erklärung und Frist eines Briefs (Anhörung, Mitwirkung, Termin, Kindergeld) in #elErg; auch zweimal für die Gesprächsansicht
   function elErklaeren(text, art) {
@@ -5547,7 +5595,7 @@
       setze: function (werte) { if (started && !edited) state = blankState(); Object.assign(state, werte); writeForm(); buildSelects(); touched(); },
       zeige: oeffneVon, regeln: function () { return Rules.RULES; }, plug: plug, nativ: NATIVE,
       sparen: function (thema) { gsSprung('sparen', thema); }, // Auswertung: „Mehr Spartipps“ → Geld und Schulden → Sparen im Alltag
-      foto: NATIVE ? fotoText : null, bild: ocr,
+      foto: NATIVE ? fotoText : null, bild: function (f) { return ocr(f).then(einText); }, // Texterkennung einmal, ohne Marken (PR #267)
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); }
     });
   }
