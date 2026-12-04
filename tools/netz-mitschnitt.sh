@@ -34,10 +34,10 @@ adb shell pm list packages -U 2>/dev/null | tr -d '\r' | sort > "$OUT/pakete-uid
 # Renderers Schriften über den Schriftanbieter der Google Play-Dienste (Chromium: FontUniqueNameLookupAndroid::Init →
 # AndroidFontLookupImpl.fetchAllFontFiles, Anbieter „com.google.android.gms.fonts“). Die Play-Dienste laden sie von fonts.gstatic.com
 # und rechnen den Verkehr der anfragenden App zu (netstats mit Marke/Tag, Kernel-Zähler der App bleibt 0, kein Socket der App).
-# Die Kontroll-App zeigt: Das passiert jeder App mit WebView, auch einer ohne Internet-Recht, und nur einmal je Gerät
-# (danach liegt die Schrift bei den Play-Diensten). Abschalten: NETZ_KONTROLLE=0.
+# Die Kontroll-App zeigt: Jede App mit WebView stellt diese Abfragen, auch eine ohne Internet-Recht (Lauf 47238428396: FontLog
+# „… for com.android.htmlviewer“). Nur für die Diagnose, im normalen Lauf aus (sie verzögert SoLo um 45 s). Einschalten: NETZ_KONTROLLE=1.
 KPKG=""; KUID=""
-if [ "${NETZ_KONTROLLE:-1}" = 1 ]; then
+if [ "${NETZ_KONTROLLE:-0}" = 1 ]; then
   for k in com.android.htmlviewer org.chromium.webview_shell; do
     if grep -q "^package:$k uid:" "$OUT/pakete-uids.txt"; then KPKG=$k; break; fi
   done
