@@ -232,7 +232,8 @@ function entscheide(d) {
   if (d.wlan !== 'aus') fehlt.push('WLAN war nicht aus: der Mitschnitt (nur Mobilfunk-Schnittstelle) wäre unvollständig');
   if (ipt.pakete > 0) gruende.push('Kernel-Zähler: ' + ipt.pakete + ' Pakete (' + ipt.bytes + ' Bytes) der App-UID nach außen');
   // Ausnahme „Schrift der WebView“ (Issue #275), Bedingungen siehe Kopf der Datei. SCHRIFT_MARKE ist ein Messwert, keine amtliche Angabe:
-  // In vier Läufen (47217877558, 47224784628, 47238428396 und 47212519658) trug genau der Verkehr mit fonts.gstatic.com diese Marke.
+  // In fünf Läufen (47217877558, 47224784628, 47238428396, 47240796854, 47245780067) deckte sich die Zählung unter dieser Marke auf das Byte
+  // und Paket mit den Verbindungen zu fonts.gstatic.com im Mitschnitt.
   const marken = d.marken || [], markenSumme = marken.reduce((x, y) => x + y.bytes, 0);
   const schrift = ns.bytes > 0 && iptGeprueft && ipt.pakete === 0 && !d.sockets.length && markenSumme === ns.bytes && marken.every((x) => x.tag === SCHRIFT_MARKE)
     && d.schriftBytes > 0 && ns.bytes <= d.schriftBytes && d.schriftAbfragen > 0;
