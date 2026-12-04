@@ -44,5 +44,6 @@
   "ant.entfernt": "أُزيل من القائمة.",
   "ant.mappe": "إلى ملف الطلبات",
   "ant.n.abschicken": "أرسل الطلب: {name}",
-  "ant.n.nachfragen": "لا رد منذ مدة طويلة: {name}"
+  "ant.n.nachfragen": "لا رد منذ مدة طويلة: {name}",
+  "f.onlineLink": "فتح الطلب عبر الإنترنت"
 }

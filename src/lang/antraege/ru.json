@@ -44,5 +44,6 @@
   "ant.entfernt": "Убрано из списка.",
   "ant.mappe": "К папке с заявлениями",
   "ant.n.abschicken": "Отправить заявление: {name}",
-  "ant.n.nachfragen": "Долго нет ответа: {name}"
+  "ant.n.nachfragen": "Долго нет ответа: {name}",
+  "f.onlineLink": "Открыть онлайн-заявление"
 }

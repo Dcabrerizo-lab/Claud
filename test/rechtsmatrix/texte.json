@@ -975,7 +975,7 @@
  {
   "id": "T59",
   "schluessel": "t.gsa.eltern",
-  "beschreibung": "Unterhaltsrückgriff auf Eltern erst bei mehr als 100.000 € Jahreseinkommen je Elternteil; Betrag als {eur:100000}, TS-04/TS-07",
+  "beschreibung": "Unterhalt der Eltern erst bei mehr als 100.000 € Jahreseinkommen je Elternteil (Sozialamt kann Unterhalt verlangen, Grundsicherung kann es trotzdem geben; bei Eingliederungshilfe/Pflegegrad nur kleiner fester Betrag ohne Euro-Zahl); Betrag als {eur:100000}, TS-04/TS-07, Fable-Prüfung 03.12.2026",
   "sprachen": "alle",
   "erwartet": {
    "zahlen": [],
@@ -984,7 +984,7 @@
    ],
    "platzhalter": ""
   },
-  "quelle": "§ 94 Abs. 1a SGB XII, https://www.buzer.de/94_SGB_XII.htm, abgerufen 24.11.2026 („jeweils mehr als 100.000 Euro“)"
+  "quelle": "§ 94 Abs. 1a, 2 SGB XII, https://www.gesetze-im-internet.de/sgb_12/__94.html, abgerufen 03.12.2026 („jeweils mehr als 100 000 Euro“; Abs. 2: „bis zu 20 Euro monatlich“, Betrag bewusst nicht im Text)"
  },
  {
   "id": "T60",
@@ -1098,5 +1098,41 @@
    "keinDeutschesZahlformat": true
   },
   "quelle": "Befund TS-07"
+ },
+ {
+  "id": "T67",
+  "schluessel": "s.wohngeld.tip",
+  "beschreibung": "Wohngeld ab dem Antragsmonat, nicht rückwirkend; Bewilligung meist 12 Monate, danach neuer Antrag (Fable-Prüfung 03.12.2026)",
+  "sprachen": "alle",
+  "erwartet": {
+   "zahlen": [
+    "12"
+   ]
+  },
+  "quelle": "§ 25 Abs. 1, 2 WoGG, https://www.gesetze-im-internet.de/wogg/__25.html, abgerufen 03.12.2026; StMB-Seite Wohngeld („in der Regel für zwölf Monate … Danach ist ein neuer Antrag erforderlich“), abgerufen 03.12.2026"
+ },
+ {
+  "id": "T68",
+  "schluessel": "t.gsa.essenTag",
+  "beschreibung": "Mittagessen Werkstatt je Arbeitstag {betrag} = Sachbezugswert Mittagessen / 30 (2026: 137 € -> 4,57 €; 2027: 141 € -> 4,70 €), Jahr als {jahr}; ohne verkündeten Wert (ab 2028) nicht angezeigt (Prüfung 03.12.2026)",
+  "sprachen": "alle",
+  "erwartet": {
+   "zahlen": [],
+   "platzhalter": "{betrag} {jahr}"
+  },
+  "quelle": "§ 42b Abs. 2 Satz 3 SGB XII i. V. m. § 2 Abs. 1 SvEV, https://www.gesetze-im-internet.de/sgb_12/__42b.html, https://www.gesetze-im-internet.de/svev/__2.html, abgerufen 03.12.2026; 2027: Siebzehnte Verordnung zur Änderung der SvEV, BGBl. 2026 I Nr. 324 vom 29.10.2026, https://www.recht.bund.de/bgbl/1/2026/324/VO.html, abgerufen 03.12.2026"
+ },
+ {
+  "id": "T69",
+  "schluessel": "t.gsa.antrag",
+  "beschreibung": "Antrag wirkt auf den Monatsersten zurück, wenn die Voraussetzungen im Monat vorliegen; bei Erwerbsminderung/Werkstatt im Monat des 18. Geburtstags; Bewilligung meist 12 Monate",
+  "sprachen": "alle",
+  "erwartet": {
+   "zahlen": [
+    "12",
+    "18"
+   ]
+  },
+  "quelle": "§ 44 Abs. 2, 3 SGB XII, https://www.gesetze-im-internet.de/sgb_12/__44.html, abgerufen 03.12.2026"
  }
 ]

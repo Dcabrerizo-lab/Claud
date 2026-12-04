@@ -44,5 +44,6 @@
   "ant.entfernt": "=",
   "ant.mappe": "=",
   "ant.n.abschicken": "=",
-  "ant.n.nachfragen": "Das Amt antwortet lange nicht: {name}"
+  "ant.n.nachfragen": "Das Amt antwortet lange nicht: {name}",
+  "f.onlineLink": "Antrag im Internet stellen"
 }

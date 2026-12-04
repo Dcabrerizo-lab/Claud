@@ -211,5 +211,9 @@
   "bp.erkl.mit": "Das Amt braucht noch Unterlagen. Reiche sie bis zur genannten Frist ein, am besten mit Kopie und Eingangsbestätigung. Wenn du etwas nicht rechtzeitig schaffst, schreib das vor Ablauf der Frist und nenne einen Termin. Ohne Unterlagen kann das Amt die Leistung ganz oder teilweise versagen (§ 66 SGB I).",
   "bp.abgeben.amt": "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht.",
   "bp.abgeben.vermieter": "So geht es weiter: unterschreiben und dem Vermieter schicken, so dass du den Zugang nachweisen kannst (Einwurf-Einschreiben oder Übergabe gegen Quittung). Behalte eine Kopie.",
-  "bp.abgeben.beratung": "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch."
+  "bp.abgeben.beratung": "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch.",
+  "t.gsa.essenTag": "Der Mehrbedarf für das Mittagessen beträgt {betrag} je Arbeitstag (Wert für {jahr}).",
+  "t.gsa.antrag": "Der Antrag gilt ab dem Ersten des Monats, in dem er gestellt wird, wenn die Voraussetzungen in diesem Monat vorliegen. Bei Erwerbsminderung oder Arbeit in einer Werkstatt deshalb den Antrag im Monat des 18. Geburtstags stellen. Bewilligt wird meist für 12 Monate.",
+  "t.gsa.erben": "Gut zu wissen: Erben müssen die Grundsicherung später nicht zurückzahlen.",
+  "t.hzp.wohngeld": "Wer dauerhaft in einem Heim lebt, kann Wohngeld als Mietzuschuss bekommen, wenn keine Grundsicherung und keine Hilfe zum Lebensunterhalt gezahlt wird. Das prüft die Wohngeldstelle."
 }

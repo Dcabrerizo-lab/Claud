@@ -14,6 +14,8 @@ const GEPRUEFT = [
   'https://www.arbeitsagentur.de/familie-und-kinder/downloads-familie-und-kinder/formulare-kindergeld-ab-18',
   'https://www.arbeitsagentur.de/familie-und-kinder/downloads-familie-und-kinder/formulare-erwachsene-mit-behinderungen',
   'https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php',
+  // Online-Antrag Wohngeld (von der StMB-Seite verlinkt; HTTP 200, Titel „Wohngeld online beantragen - BayernPortal“, Abruf 3.12.2026)
+  'https://www.bayernportal.de/dokumente/onlineservice/41887779239',
   'https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/gefoerderte_wohnung_mieten/index.php',
   'https://www.hamburg.de/service/info/11268748/n0/',
   'https://mlw.baden-wuerttemberg.de/de/bauen-wohnen/wohnungsbau/wohnberechtigung',
@@ -64,6 +66,22 @@ const beh = finde(plan({ adults: 1, bhPerson: 'erwVor25', pflegegrad: '3', bezug
 ck('Erwachsenes Kind mit Behinderung: Link auf die Behinderungs-Vordrucke, KG 4e', !!beh && /formulare-erwachsene-mit-behinderungen$/.test(beh.url) && /KG 4e/.test(beh.hilfe.join(' ')));
 
 // Wohngeld: Bayern Link, sonst Hinweis auf die Wohngeldstelle; Grundsicherung im Alter: Hinweis (kein mitgeliefertes Muster)
+// [wg-bayern] Fable-Prüfung 03.12.2026 (Hinweisblätter Mietzuschuss/Lastenzuschuss StMB 07/2026, § 3 WoGG)
+{
+  const wg = (s) => finde(plan(s, [{ id: 'wohngeld', level: 'ja' }]), 'wg');
+  const miete = wg({ bundesland: 'BY', miete: 600, ek1Art: 'lohn' }), eig = wg({ bundesland: 'BY', wohnart: 'eigentum', ek1Art: 'rente' }), nw = wg({ bundesland: 'NW', miete: 600, ek1Art: 'lohn' });
+  const tx = (f) => f.hilfe.join(' | ');
+  ck('[wg-bayern] Miete: Mietzuschuss, Eigentum: Lastenzuschuss mit Unterlagen zur Belastung', /Mietzuschuss/.test(miete.titel) && /Lastenzuschuss/.test(eig.titel) && /Grundbuchauszug/.test(tx(eig)) && !/Mietvertrag/.test(tx(eig)), [miete.titel, eig.titel]);
+  ck('[wg-bayern] Bayern mit Lohn: Verdienstbescheinigung und letzte Abrechnung oder 12 Abrechnungen', /Verdienstbescheinigung/.test(tx(miete)) && /letzte Lohnabrechnung/.test(tx(miete)) && /12 Monate/.test(tx(miete)) && !/Verdienstbescheinigung/.test(tx(nw)));
+  ck('[wg-bayern] Vermögen aller Haushaltsmitglieder, kein Personalausweis', [miete, eig, nw].every((f) => /Vermögen aller Personen/.test(tx(f)) && !/Personalausweis/.test(tx(f))));
+  ck('[wg-bayern] Bayern: Schwärzen nur Empfänger und Verwendungszweck, nicht die Beträge', /schwärzen/.test(tx(miete)) && /Beträge nicht/.test(tx(miete)) && !/schwärzen/.test(tx(nw)));
+  ck('[wg-bayern] Bayern: zweiter Knopf Online-Antrag BayernPortal, andere Länder nicht', miete.url2 === 'https://www.bayernportal.de/dokumente/onlineservice/41887779239' && !nw.url2);
+}
+// [gsa-mz-g] Merkzeichen G wie § 30 Abs. 1 SGB XII (nicht „G oder aG“)
+{
+  const g = finde(plan({ adults: 1 }, [{ id: 'gsa', level: 'ja' }]), 'gsa');
+  ck('[gsa-mz-g] Grundsicherung: Merkzeichen G, kein „oder aG“', /Merkzeichen G/.test(g.hilfe.join(' ')) && !/aG/.test(g.hilfe.join(' ')));
+}
 const wgFall = { adults: 1, ek1Art: 'rente', ek1Brutto: 1150, miete: 520, mietstufe: '3', gebJahr: 1955 };
 ck('Wohngeld Bayern: Link auf das Staatsministerium', finde(plan(Object.assign({ bundesland: 'BY' }, wgFall), [{ id: 'wohngeld', level: 'ja' }]), 'wg').art === 'link');
 ck('Wohngeld anderes Land: Hinweis auf die Wohngeldstelle', finde(plan(Object.assign({ bundesland: 'NW' }, wgFall), [{ id: 'wohngeld', level: 'ja' }]), 'wg').art === 'hinweis');
@@ -84,7 +102,7 @@ ck('Kein WBS ohne passendes Ergebnis', !finde(F.plan(wbsFall, PERSON, [{ id: 'wb
 // Alle Einträge: nur Link oder Hinweis, kein mitgeliefertes Formular; jeder Link steht auf der Liste der geprüften Seiten
 plan({ adults: 1, kids: 1, young: 1, aufenthalt: 'eu', bhPerson: 'erwVor25', pflegegrad: '3', bezug: {}, bundesland: 'BY', miete: 700 }, [{ id: 'kindergeld', level: 'ja' }, { id: 'kgBeh', level: 'ja' }, { id: 'gsa', level: 'ja' }, { id: 'wohngeld', level: 'ja' }, { id: 'kiz', level: 'ja' }, { id: 'ggeld', level: 'ja' }, { id: 'wbs', level: 'ja' }]);
 ck('Nur Links oder Hinweise, keine mitgelieferten Vordrucke', alle.every((f) => (f.art === 'link' || f.art === 'hinweis') && !f.datei), alle.filter((f) => f.datei || (f.art !== 'link' && f.art !== 'hinweis')).map((f) => f.id).join(' '));
-const links = [...new Set(alle.filter((f) => f.url).map((f) => f.url))];
+const links = [...new Set(alle.filter((f) => f.url).map((f) => f.url).concat(alle.filter((f) => f.url2).map((f) => f.url2)))];
 links.forEach((u) => ck('Link geprüft: ' + u, GEPRUEFT.indexOf(u) >= 0));
 ck('Jeder Link mit Ausfüllhilfe', alle.filter((f) => f.art === 'link').every((f) => Array.isArray(f.hilfe) && f.hilfe.length >= 3));
 ck('Keine Formular-Dateien mehr in der App', !require('fs').existsSync(require('path').join(__dirname, '..', 'content', 'formulare')));

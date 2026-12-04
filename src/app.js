@@ -2044,7 +2044,8 @@
   function antraegeHtml(ids, briefe, ohneOrt) {
     var nameLang = function (r) { return '<span' + (lang === 'de' ? '' : ' lang="de"') + '>' + esc(r.name) + '</span>' + (lang === 'de' ? '' : ' <span class="small">(' + esc(t('n.' + r.id)) + ')</span>'); };
     var satzP = function (s) { return '<p class="small"' + (s.de ? ' lang="de" dir="ltr"' : '') + '>' + esc(s.text) + '</p>'; };
-    var hilfe = function (f) { return f.hilfe ? '<details class="mehr"><summary>' + esc(t('mehr.ausfuellen')) + '</summary><div lang="de" dir="ltr">' + listItems(f.hilfe) + '</div></details>' : ''; };
+    // Zweiter Weg (Wohngeld Bayern: Online-Antrag BayernPortal) als Textlink vor der Ausfüllhilfe, kein zweiter Knopf: je Leistung genau eine Aktion (UX-Prüfung Nr. 5)
+    var hilfe = function (f) { return (f.url2 ? '<p class="small form-link2"><a href="' + esc(f.url2) + '" target="_blank" rel="noopener">' + esc(t('f.onlineLink')) + '</a></p>' : '') + (f.hilfe ? '<details class="mehr"><summary>' + esc(t('mehr.ausfuellen')) + '</summary><div lang="de" dir="ltr">' + listItems(f.hilfe) + '</div></details>' : ''); };
     var tipp = function (r) { return r ? '<p class="small ant-tipp">' + esc(tL(r.steps.tip)) + '</p>' : ''; };
     var g = function (id) { return ids.filter(function (r) { return r.id === id; })[0]; };
     var fp = formPlan(), hinweise = {}, h = wegeOffenHtml();
@@ -2112,7 +2113,7 @@
       b.push({ t: 'small', text: tL(j.r.steps.tip) });
     });
     var fl = formPlan().filter(function (f) { return f.art === 'link'; });
-    if (fl.length) { b.push({ t: 'h', sub: true, text: t('f.forms') }); fl.forEach(function (f) { b.push({ t: 'li', text: f.titel + ': ' + f.url }); }); }
+    if (fl.length) { b.push({ t: 'h', sub: true, text: t('f.forms') }); fl.forEach(function (f) { b.push({ t: 'li', text: f.titel + ': ' + f.url + (f.url2 ? ' (' + t('f.onlineLink') + ': ' + f.url2 + ')' : '') }); }); }
     b.push({ t: 'small', text: t('rb.satz') }); // „Keine Rechtsberatung“ auf jedem Ausdruck
     return b;
   }

@@ -211,5 +211,9 @@
   "bp.erkl.mit": "Dairenin hâlâ belgelere ihtiyacı var. Belgeleri belirtilen süreye kadar teslim et; en iyisi bir kopyasını al ve teslim alındığını onaylat. Bir şeyi zamanında yetiştiremezsen bunu süre bitmeden yaz ve bir tarih bildir. Belgeler olmadan daire yardımı tamamen veya kısmen reddedebilir (§ 66 SGB I).",
   "bp.abgeben.amt": "Sonraki adımlar: yazdır, imzala ve süre bitmeden teslim et – kendin götürüp kopyana alındı damgası vurdurarak ya da postayla, en iyisi teslim belgeli taahhütlü mektup (Einwurf-Einschreiben) olarak. Basit bir e-posta genellikle yeterli değildir.",
   "bp.abgeben.vermieter": "Sonraki adımlar: imzala ve ev sahibine gönder; ulaştığını kanıtlayabilmen gerekir (teslim belgeli taahhütlü mektup ya da makbuz karşılığı teslim). Bir kopyasını sakla.",
-  "bp.abgeben.beratung": "Sonraki adımlar: listeyi ve kararı danışma merkezine götür. Orada farkların ne anlama geldiği incelenebilir. İtiraz süresine dikkat et."
+  "bp.abgeben.beratung": "Sonraki adımlar: listeyi ve kararı danışma merkezine götür. Orada farkların ne anlama geldiği incelenebilir. İtiraz süresine dikkat et.",
+  "t.gsa.essenTag": "Öğle yemeği için ek ihtiyaç iş günü başına {betrag} tutarındadır ({jahr} değeri).",
+  "t.gsa.antrag": "Başvuru, şartlar o ayda yerine geliyorsa yapıldığı ayın ilk gününden itibaren geçerlidir. Bu nedenle çalışma gücü kaybında veya atölyede (Werkstatt) çalışmada başvuruyu en iyisi 18. doğum gününün olduğu ayda yapmaktır. Genellikle 12 ay için onaylanır.",
+  "t.gsa.erben": "Bilmekte fayda var: Mirasçılar Grundsicherung'u sonradan geri ödemek zorunda değildir.",
+  "t.hzp.wohngeld": "Bir yurtta veya bakımevinde (Heim) sürekli yaşayan kişi, Grundsicherung ve Hilfe zum Lebensunterhalt ödenmiyorsa Wohngeld'i kira yardımı (Mietzuschuss) olarak alabilir. Bunu Wohngeldstelle inceler."
 }
