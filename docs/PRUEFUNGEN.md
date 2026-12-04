@@ -331,6 +331,24 @@ nicht abrufbar, nicht geprüft).
 `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node tools/gesetze-waechter.js --pruefen` (etwa 5 bis 8 Minuten).
 Ohne `GW_OHNE_GII=1` werden alle Quellen gelesen. Ein Befund erscheint dann nur im Bericht (kein Issue).
 
+## Bildvergleich
+
+Workflow: `.github/workflows/bildvergleich.yml` (mittwochs 03:17 UTC, von Hand, Probelauf bei Push auf Arbeitszweige). Werkzeug: `tools/bildvergleich.js`. Label: `pruefung-bild`.
+
+| Was | Wie |
+|---|---|
+| Umfang | Start-Version wie im Store (`UMFANG=start`, `dist/solo-start.html`), 13 Sprachen (de en ar tr ru uk pl ro fr fa fa-AF ps so), 360 und 412 px breit, 780 px hoch. 13 Ansichten: Start, Leistungs-Check mit Beispiel-Haushalt, Briefe, Pflegegrad, Fristen und Anträge (Übersicht, Fristen, Meine Anträge), Einstellungen (Übersicht und 5 Unterseiten) |
+| Schriften | wie auf dem Handy: Atkinson Hyperlegible und Nunito (liefert die App mit), Roboto und Noto Sans Arabic statt Systemschrift (@fontsource 5.3.0, feste Versionen). Ohne sie hängen Umbrüche von den Schriften des Rechners ab |
+| Befund: Überlauf | Seite scrollt seitlich, oder ein Element ragt über den Rand (gewollt seitlich scrollende Behälter ausgenommen) |
+| Befund: abgeschnitten | Text größer als sein Kasten, der abschneidet (overflow hidden/clip, Ellipse, Zeilenbegrenzung) bei Überschrift, Knopf, Reiter, Zeilen-Titel. Gewollt gekürzte Unterzeilen („…“, `.zeile-st`/`.k-t`, z. B. Beschreibung unter einer Briefart) sind nur Hinweis |
+| Befund: Wortumbruch | Wort über zwei Zeilen in Überschriften, Reitern der Leiste unten, Zeilen-Titeln (erlaubt: nach Binde-/Schrägstrich, `hyphens: auto`). Dazu „و“ allein am Zeilenende in kurzen Titeln (bis 4 Wörter) und ein einbuchstabiges Wort allein in einer Zeile |
+| Befund: Überlappung | zwei Bedienelemente überdecken sich (verglichen ohne Innenabstand: der Fuß der Ergebniskarten ist gewollt 14 px in den Innenabstand des Karten-Titels gezogen); ganz unten gescrollt liegt Inhalt unter der festen Leiste |
+| Befund: Richtung | ar, fa, fa-AF, ps: `dir=rtl`, Inhalt rtl, erster Reiter rechts, keine fest links ausgerichteten Absätze; übrige Sprachen ltr |
+| Hinweis: Pixelvergleich | Bilder je Sprache/Breite/Ansicht im Artefakt `bildvergleich-bilder` (30 Tage). Der Lauf lädt die Bilder des letzten main-Laufs und meldet Bilder mit ≥ 1 % geänderten Pixeln (Farbabstand > 32). Nur Hinweis: Textänderungen ändern Bilder gewollt |
+
+**Befund abarbeiten:** Issue `pruefung-bild` öffnen, Zeile lesen (Sprache, Breite, Ansicht, was). Bild im Artefakt des Laufs ansehen (`<sprache>-<breite>-<ansicht>.png`). Lokal nachstellen: `UMFANG=start node scripts/build.js`, dann `SCHRIFTEN=<Ordner mit @fontsource> node tools/bildvergleich.js --sprachen ru --breiten 360 --ansichten einst-sicher` (Bilder und `befunde.json` in `bildvergleich-aus/`). Beheben meist in `src/template.html` (CSS) oder im Text (z. B. geschütztes Leerzeichen nach „و“). Ein Lauf ohne Befund schließt das Issue selbst.
+
+**Stand 03.12.2026:** behoben: Überschriften neben den Werkzeugen oben brachen mitten im Wort (ru, uk, pl, so bei 360 px; Platzhalter statt Rand, das Wort rutscht unter die Werkzeuge); „و“ allein am Zeilenende in fa/fa-AF (Reiter „مهلت‌ها و درخواست‌ها“, „امنیت و …“: geschütztes Leerzeichen). Die gemeldete Datenschutzzeile auf Somali unter der Leiste unten ließ sich im Web-Stand (360/412 px, Höhen 640–1000) nicht nachstellen; die Prüfung „unter der festen Leiste“ deckt den Fall künftig ab.
 ## Fototest (ML Kit)
 
 Stand 03.12.2026. Prüft, wie gut „Brief prüfen → Foto“ echte Handyfotos liest: mit der Texterkennung der Android-App (Google ML Kit, auf dem Gerät) und der Auswertung der App (`erweiterungen/brief-lesen.js`).
@@ -396,6 +414,22 @@ Stand: Plugin ordnet die Zeilen nach ihrer Lage im Bild (mit Ausgleich der Schr�
 | M15 Betriebskosten | vm ✓ | vm/abrechnung ✓ | leer | – | 4/6 | 1 | Wohnfläche 480 statt 72 (behoben, siehe unten); Heizkosten leer |
 
 Der Vergleich (`tools/fotos-vergleich.js`) las bis zu diesem Lauf ohne Foto-Modus, die App liest Fotos immer im Foto-Modus. Das ist angeglichen. Die erkannten Texte des Laufs liegen als Regressionssatz in `test/fotos-mlkit-lage` (`test/test-fotos-ocr.js`, Teil 1c).
+
+### Lauf 2 nach PR #267 (03./04.12.2026, Emulator API 35, Lauf 47224080291)
+
+Stand 34a904fe9 (PR #267, gemergt als 584265abc). Alle 47 Fotos gelesen, kein Absturz, 0 Fotos ohne Text. Je Brief: ok 75, leer 14, falsch 0 (Lauf davor: ok 74, leer 14, falsch 1).
+
+| Brief | Datum | Felder ok/erwartet | falsch | leer |
+|---|---|---|---|---|
+| M01 | ok | 3/9 | 0 | Regelbedarf, KdU, Kindergeld, Einkommen, Heizung, Miete |
+| M02 | ok | 3/7 | 0 | Einkommen, Miete, Kaltmiete, Haushalt |
+| M03 | ok | 5/5 | 0 | – |
+| M05 | ok | 5/7 | 0 | Einkommen, Zahlbetrag |
+| M12, M13 | ok | 2/2 | 0 | – |
+| M15 | leer | 5/6 | 0 | Datum, Heizkosten |
+| M04, M06–M11, M14 | Art, Vorschlag und Frist richtig | 0 | – |
+
+Grenze: Einzelfotos nur von Seite 2 (m04/f2, m06/f2, m12/f2, m15/f2) erkennen die Art nicht. Es gibt keinen falschen Wert, die App fragt nach.
 
 ### Prüfvermerk (03.12.2026, PR #267, unabhängige Prüfung)
 
