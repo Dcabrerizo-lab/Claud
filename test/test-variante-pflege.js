@@ -41,8 +41,8 @@ function app(store) {
   return { w: dom.window, d: dom.window.document, errors };
 }
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
-// Wartet, bis die Bedingung gilt (höchstens 2 s), damit langsame CI-Rechner nicht an festen 20 ms scheitern
-const bis = async (f) => { for (let i = 0; i < 100 && !f(); i++) await warte(20); return f(); };
+// Wartet, bis die Bedingung gilt (höchstens 5 s), damit langsame CI-Rechner nicht an festen 20 ms scheitern
+const bis = async (f) => { for (let i = 0; i < 250 && !f(); i++) await warte(20); return f(); };
 
 (async () => {
   const store = {};
@@ -50,7 +50,12 @@ const bis = async (f) => { for (let i = 0; i < 100 && !f(); i++) await warte(20)
   const $ = (id) => d.getElementById(id);
   const ansicht = () => $('app').getAttribute('data-ansicht');
   const sichtbar = (el) => !!el && !el.hidden && !el.classList.contains('var-aus') && !el.closest('.var-aus, [hidden]');
-  await warte(20);
+  // Wartet, bis die Navigation fertig ist (höchstens 5 s): „Zurück“ geht mit history.go durch den Verlauf, popstate und hashchange
+  // kommen erst später. Ein Klick davor kann von einem verspäteten hashchange überholt werden (Mutationstest Teil 2/3, Lauf
+  // 47217979751 und PR #271: nach „Brief prüfen“ sprang ein alter Schritt zurück auf „start“). Fertig = kein Schritt offen und die
+  // Adresse passt zur Ansicht, dreimal hintereinander.
+  const ruhig = async () => { let n = 0; for (let i = 0; i < 250 && n < 3; i++) { await warte(20); n = !w.Navigation.stand().warte && w.location.hash === '#' + ansicht() ? n + 1 : 0; } return n >= 3; };
+  await ruhig();
   check('Keine Skriptfehler beim Laden', errors.length === 0, errors.join('; '));
   check('Klasse var-pflege am Dokument', d.documentElement.classList.contains('var-pflege'));
   // Vereinfachung 30.11.2026: normale Grundschrift 18 px (Variante) statt automatisch „Große Schrift“; der Schalter bleibt in den Einstellungen
@@ -80,28 +85,28 @@ const bis = async (f) => { for (let i = 0; i < 100 && !f(); i++) await warte(20)
   // Jedes Thema öffnet eine kurze Seite mit seinen Leistungen; zusammen alle 12 Leistungen von früher
   const inThemen = [];
   for (let g = 0; g < 4; g++) {
-    $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="sen-grp:' + g + '"]').click(); await warte(20);
+    $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="sen-grp:' + g + '"]').click(); await ruhig();
     [...$('senInhalt').querySelectorAll('.sen-inhalt button.weg[data-karte]')].forEach((b) => inThemen.push(b.getAttribute('data-karte')));
     if (g === 1) check('Thema „Geld zum Leben“: Schuldnerberatung', !!$('sen-sb') && /meine-schulden\.de/.test($('sen-sb').href));
-    d.querySelector('#v-sen [data-nav-zurueck]').click(); await warte(20);
+    d.querySelector('#v-sen [data-nav-zurueck]').click(); await ruhig();
   }
   check('Themen: alle 12 Leistungen erreichbar (gsa, wohngeld, pflege …)', inThemen.length === 12 && ['pflege', 'gsa', 'wohngeld', 'ausweis', 'rundfunk', 'zuzahl'].every((k) => inThemen.includes(k)), inThemen);
   const nav = $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="check"]');
   if (nav) nav.click();
   check('… Knopf führt zum Leistungs-Check', ansicht() === 'leistungen');
-  await warte(50); d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(50);
-  $('goSelbst').click(); await warte(50);
-  $('sen-selbst-pflege').click(); await warte(50);
+  await ruhig(); d.querySelector('#appnav button[data-ansicht="start"]').click(); await ruhig();
+  $('goSelbst').click(); await ruhig();
+  $('sen-selbst-pflege').click(); await ruhig();
   check('„Pflegegrad“: Einschätzen, Beantragen, Was zahlt die Pflegekasse', $('h-sen').textContent === de['sux.k.pg'] && knoepfe().join() === 'sen-pflegegrad-schaetzen,sen-pflegegrad-antrag,sen-pflegegrad-pflege', knoepfe());
-  $('sen-pflegegrad-antrag').click(); await warte(50);
+  $('sen-pflegegrad-antrag').click(); await ruhig();
   check('Unterseite Pflegegrad beantragen: 5 Schritte mit Kurztitel', $('h-sen').textContent === de['sv.antrag'] && $('senInhalt').querySelectorAll('.sen-inhalt .sen-schritte > li').length === 5 &&
     [...$('senInhalt').querySelectorAll('.sen-schritt-txt b')].map((b) => b.textContent).join() === ['sux.antrag.k1', 'sux.antrag.k2', 'sux.antrag.k3', 'sux.antrag.k4', 'sux.antrag.k5'].map((k) => de[k]).join());
   check('… geprüfte Langtexte bleiben (zum Aufklappen), auch „Am Termin“ und „Höherer Pflegegrad“', ['sen.antrag.s1', 'sen.antrag.s4', 'sen.antrag.s6', 'sen.antrag.s7'].every((k) => $('senInhalt').textContent.includes(de[k].slice(0, 30))));
-  d.querySelector('#v-sen [data-nav-zurueck]').click(); await warte(30);
+  d.querySelector('#v-sen [data-nav-zurueck]').click(); await ruhig();
   const zur = () => d.querySelector('#v-sen [data-nav-zurueck]');
-  zur().click(); await warte(30);
+  zur().click(); await ruhig();
   check('Zurück: wieder „Ich brauche selbst Hilfe“', ansicht() === 'sen' && $('h-sen').textContent === de['sv.selbst']);
-  zur().click(); await warte();
+  zur().click(); await ruhig();
   check('Zurück: Startseite', ansicht() === 'start');
   $('goAngeh').click();
   check('Ich pflege einen Angehörigen: zuerst Hilfen für Angehörige', ansicht() === 'sen' && knoepfe()[0] === 'sen-angeh-hilfen');
@@ -109,30 +114,31 @@ const bis = async (f) => { for (let i = 0; i < 100 && !f(); i++) await warte(20)
   check('Angehörige: Karte „Lieber mit jemandem sprechen?“ mit Bürgertelefon', !!$('senInhalt').querySelector('#varSprechen a.var-tel[href^="tel:"]'));
   $('varSprechenMehr').click();
   const offen = await bis(() => $('h-sen').textContent === de['sen.ang.hilfe.h']);
-  if (offen) zur().click();
+  if (offen) { await ruhig(); zur().click(); }
   check('„Mehr Wege zur Beratung“ öffnet „Hilfe am Telefon“, Zurück führt zu den Angehörigen', offen && await bis(() => $('h-sen').textContent === de['sv.angeh']));
-  $('sen-angeh-brief').click(); await warte(20);
-  check('Angehörige: Brief prüfen öffnet die Briefe', ansicht() === 'briefe');
-  d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(20);
-  $('goAngeh').click(); await warte(20);
+  await ruhig();
+  $('sen-angeh-brief').click(); await ruhig();
+  check('Angehörige: Brief prüfen öffnet die Briefe', ansicht() === 'briefe', ansicht());
+  d.querySelector('#appnav button[data-ansicht="start"]').click(); await ruhig();
+  $('goAngeh').click(); await ruhig();
   $('sen-angeh-hilfen').click();
   check('Hilfen für Angehörige: oben „Die 3 wichtigsten Schritte“, darunter vier Gruppen', $('h-sen').textContent === de['sv.hilfen'] && !$('senInhalt').querySelector('.sen-platzhalter') &&
     $('senInhalt').querySelectorAll('.sen-top3 .sen-schritte > li').length === 3 && $('senInhalt').querySelectorAll('.sen-inhalt [data-sen-ziel^="sen-ang-"]').length === 4);
   check('Vorlesen-Knopf auf der Seite', !!d.querySelector('#v-sen .vl-knopf'));
-  $('senInhalt').querySelector('[data-sen-ziel="sen-ang-hilfe"]').click(); await warte(20);
+  $('senInhalt').querySelector('[data-sen-ziel="sen-ang-hilfe"]').click(); await ruhig();
   check('Gruppe „Hilfe am Telefon“: Bürgertelefon als Knopf mit tel:-Link', $('h-sen').textContent === de['sen.ang.hilfe.h'] && !!$('senInhalt').querySelector('a.sen-tel-knopf[href^="tel:"]'));
-  zur().click(); await warte(); zur().click(); await warte(); zur().click(); await warte();
+  zur().click(); await ruhig(); zur().click(); await ruhig(); zur().click(); await ruhig();
   check('Zurück aus den Angehörigen-Seiten: Startseite', ansicht() === 'start');
-  $('goAngeh').click(); await warte(20);
+  $('goAngeh').click(); await ruhig();
   $('sen-angeh-check').click();
   check('Check aus „Hilfen für Ihren Angehörigen“ öffnet die Leistungen', ansicht() === 'leistungen');
-  await warte(20);
+  await ruhig(); await bis(() => !!$('sfFrage'));
   check('Leistungs-Check: Frage für Frage als Standard (erste Frage)', !!$('sfFrage') && $('sfFrage').textContent === de['sf.q.adults'], ($('sfFrage') || {}).textContent);
   const opt = [...$('schritte').querySelectorAll('[data-i]')].find((x) => x.textContent.trim() === de['sux.a.allein']);
-  opt.click(); await warte(20);
+  opt.click(); await bis(() => $('sfFrage').textContent === de['sux.q.kinder']);
   // Seit 25.11.2026: eine Frage nach Kindern unter 25 (Auftrag David); bei „Nein“ weiter mit dem Geburtsjahr
   check('Nach „allein“: Frage nach Kindern unter 25', $('sfFrage').textContent === de['sux.q.kinder'], $('sfFrage').textContent);
-  [...$('schritte').querySelectorAll('[data-i]')].find((x) => x.textContent.trim() === de['sf.a.nein']).click(); await warte(20);
+  [...$('schritte').querySelectorAll('[data-i]')].find((x) => x.textContent.trim() === de['sf.a.nein']).click(); await bis(() => $('sfFrage').textContent === de['sf.q.geb']);
   check('Kinder „Nein“: weiter mit dem Geburtsjahr', $('sfFrage').textContent === de['sf.q.geb'], $('sfFrage').textContent);
   check('Formular: Felder zu Schwangerschaft, Elterngeld ausgeblendet', ['schwanger', 'baby', 'egVor', 'kindKrank', 'unterhaltFehlt', 'uvgWechsel'].every((id) => $(id).closest('.var-aus')));
   check('Formular: Felder zu Kindern sichtbar', ['kids', 'kidsU6', 'kids14', 'young', 'waisen', 'kindEink'].every((id) => !$(id).closest('.var-aus')));
@@ -141,7 +147,7 @@ const bis = async (f) => { for (let i = 0; i < 100 && !f(); i++) await warte(20)
 
   // Kartenfilter: Rentnerin mit Pflegegrad 2, kleine Rente (Rechnung unverändert, Anzeige gefiltert)
   w.__solo.set({ adults: 1, kids: 0, gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 900, ek1Netto: 800, miete: 450, heizkosten: 60, mietstufe: '3', pflegegrad: '2', vermoegen: 1000 });
-  await warte(20);
+  await bis(() => d.querySelectorAll('#cards article[data-id]').length > 0);
   const V = w.__soloVariante;
   const roh = w.__solo.eval(), gef = V.filter(roh);
   check('Rechnung selbst unverändert (alle Karten)', roh.results.length > gef.results.length && roh.results.some((r) => r.id === 'kindergeld'));
@@ -157,7 +163,7 @@ const bis = async (f) => { for (let i = 0; i < 100 && !f(); i++) await warte(20)
   check('Telefon: 0800 1234567 und +49 911 123456', nr('Tel. 0800 1234567 oder +49 911 123456').join() === '08001234567,+49911123456');
   check('Kein Telefon: PLZ, Datum, Betrag, IBAN', nr('01067 Dresden, 01.07.2025, 1.230 €, DE12 0123 4567 8901').length === 0, nr('01067 Dresden, 01.07.2025, 1.230 €, DE12 0123 4567 8901'));
   const p = d.createElement('p'); p.textContent = 'Pflegetelefon: 030 20179131 (Mo–Do)'; $('senInhalt').appendChild(p);
-  await warte(20);
+  await bis(() => !!p.querySelector('a[href^="tel:"]'));
   const a = p.querySelector('a[href^="tel:"]');
   check('Telefonnummer im Text wird zum tel:-Link', !!a && a.getAttribute('href') === 'tel:03020179131' && p.textContent === 'Pflegetelefon: 030 20179131 (Mo–Do)');
 

@@ -1,0 +1,67 @@
+Amtsgericht Musterstadt
+— Zentrales Mahngericht — | Ill) | III] Il)
+Justizweg 3, 99999 Musterstadt 26-0123456-0-9
+
+{ Amtsnericht Musterstadt - Justizweg 3 - 99999 Musterstadt
+
+GESCHÄFTSNUMMER
+26-0123456-0-9
+
+R DATUM
+
+; Herm u 26.11.2026 |
+: Max Beispiel
+
+\ Musterweg 12 ZUSTELLUNG
+
+' 99999 Musterstadt Datum der Zustellung siehe Umschlag
+
+Mahnbescheid
+
+ı ANTRAGSTELLER
+
+Energieversorgung Muster GmbH, vertreten durch die Geschäftsführerin Petra Muster, Leitungsweg 10,
+99999 Musterstadt
+
+2 PROZESSBEVOLLMÄCHTIGTER DES ANTRAGSTELLERS
+Rechtsanwälte Beispiel & Partner, Kanzleiplatz 4, 99999 Musterstadt
+
+3 ANTRAGSGEGNER
+Herrn Max Beispiel, Musterweg 12, 99999 Musterstadt
+| 4 BEZEICHNUNG DES ANSPRUCHS
+
+| Hauptforderung: Strom- und Gaslieferung gemäß Rechnung Nr. 9999-001 vom 15.07.2026 | 482.17 eur |
+
+—____ [00
+
+Zinsen: 5 Prozentpunkte über dem jeweiligen Basiszinssatz seit 01.09.2026 aus 482,17 EUR laufend
+(8 288 Abs. 1 BGB)
+| Mahnkosten des Antragstellers | 5.00 eur |
+5 KOSTEN DIESES VERFAHRENS
+| Serichtskosten | 36,00 EUR |
+| Gebühr des Rechtsanwalts | 58,50 EUR |
+| Ausiagen des Rechtsanwalts | 11,70 EUR |
+| Kosten insgesamt | 106,20 EUR |
+
+LIE Der Antragsteller macht gegen Sie den vorstehend bezeichneten Anspruch geltend. Das Gericht hat nicht
+geprüft, ob dem Antragsteller der Anspruch zusteht.
+
+Es fordert Sie hiermit auf, innerhalb von zwei Wochen seit der Zustellung dieses Bescheids, soweit Sie den
+geltend gemachten Anspruch als begründet ansehen, die vorstehend bezeichneten Beträge zu begleichen oder
+dem Gericht auf dem beigefügten Vordruck mitzuteilen, ob und in welchem Umfang Sie dem Anspruch
+widersprechen.
+
+Wenn Sie die geforderten Beträge nicht begleichen und auch nicht Widerspruch erheben, kann der
+‚Antragsteller nach Ablauf der Frist einen Vollstreckungsbescheid erwirken und aus diesem die
+Zwangsvollstreckung betreiben.
+
+Im Falle eines Widerspruchs wird das Verfahren an das ‚Amtsgericht Musterstadt abgegeben, vorbehaltlich
+anderer Bestimmung durch die Parteien,
+
+Rechtsgrundlage: 58 688 ff., 692 Ziviiprozessordnung (ZPO). Ein Widerspruch ist auch nach Ablauf der zwei Wochen noch möglich, solange
+der Vollstreckungsbescheid nicht verfügt ist (8 694 Abs. 1 ZPO).
+
+Seite 1von 2
+
+i n
+Fiktives Muster - Testdokument SoLo - MO6 « alle Stellen, Namen, Nunwmern und Bankdaten sind erlunder

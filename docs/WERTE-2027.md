@@ -55,6 +55,24 @@ Fassung BT-Drs. 21/9408), ESt-Reform = Einkommensteuerreformgesetz 2027 (BT-Drs.
 | Mindestunterhaltsverordnung 2027 | Mindestunterhalt 2027 | nicht erlassen | UVG-Beträge, Unterhalts-Lücke (`src/rules.js` um Zeile 830) |
 | Rechtskreiswechsel Ukraine (Leistungsrechtsanpassungsgesetz; Kabinett 19.11.2025, BR-Drs. 763/25) | Geflüchtete aus der Ukraine mit Einreise nach dem 1.4.2025 sollen statt Grundsicherungsgeld/Sozialhilfe Leistungen nach dem AsylbLG bekommen | Geltender § 1 AsylbLG (gesetze-im-internet.de/asylblg/__1.html, Abruf 3.12.2026) ohne Stichtag nach Einreise; Verkündung nicht feststellbar (bundesregierung.de, Stand 19.11.2025: nur Kabinettsentwurf) | Satz in `t.asyl.analog` am 3.12.2026 gestrichen (Funde Verbände). Bei Verkündung: eigene Auswahl oder Hinweis für § 24 AufenthG mit Einreisedatum, Karten Grundsicherungsgeld/Asylbewerberleistungen anpassen, Texte in allen Sprachen |
 
+### PNOG: Folgen für SoLo bei Verkündung (Merkliste, Verbands-Funde 3.12.2026; nichts geändert)
+
+| Stelle im Code | Was dann zu prüfen ist |
+|---|---|
+| Einstufung `GRAD_AB` (Pflege-Einschätzung) | Schwellen der Pflegegrade, falls das PNOG die Begutachtung ändert |
+| `pflegeHeimZuschlag` | Leistungszuschläge im Heim (§ 43c SGB XI) neu |
+| Teilrente bei Rentenbeiträgen der Pflegeperson (`t.pflege.renteAlt`, `sen.ang.rente.alt`) | ob der Ausweg „Teilrente“ bleibt |
+| Umwandlung 40 % der Sachleistung (§ 45a Abs. 4 SGB XI) | Entfall oder neue Quote in den Budgets |
+| Rest-Entlastungsbetrag (Übertrag ins Folgehalbjahr) | Übergangsregel für angesparte Entlastungsbeträge ab 2027 |
+| Pflegehilfsmittel (`pflegeHm`, `beh.verbrauch`, `pflegeHmZuzahl`, `t.pflegeplus.frist`) | 42 € entfallen laut Entwurf; Fristen § 40 Abs. 7 und Zuzahlung § 40 Abs. 3 gegen neue Fassung |
+
+### Beobachtung: 100.000-€-Grenze beim Elternunterhalt
+Geplante Streichung bzw. Änderung der Jahreseinkommensgrenze (§ 94 Abs. 1a SGB XII) nur als Beobachtung; nach geltendem Recht gilt „mehr als 100.000 € Gesamteinkommen (§ 16 SGB IV)“. Texte: `t.hzp.heim`, `s.gsa.tip`, `pfl.pi.heim.2`, `t.gsa.eltern`. Nichts ändern vor Verkündung.
+
+### Weitere Werte mit Stichtag aus den Verbands-Funden
+- `witwenrente.frei/kind` (1.122,53 € / 238,11 €) gelten bis 30.6.2027 (`gueltigBis`); danach Werte der DRV zum 1.7.2027 eintragen (§ 97 Abs. 2 SGB VI: 26,4- bzw. 5,6-facher Rentenwert).
+- EM-Hinzuverdienst (`emHinzu`) folgt der Bezugsgröße (`famvers.bezug2027`, nur mit `svrg2027.verkuendet`).
+
 ## 3. Im Code geändert (3.12.2026, Branch `claude/sg-werte-2027`)
 
 - `src/rules.js`: neuer Schalter `estr2027 { verkuendet: false, kindergeld: 267, gfb: 12564, kfb: 10056, anPausch: 1430, handwerkQuote: 0.15, handwerkMax: 900 }`;

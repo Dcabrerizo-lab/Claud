@@ -293,9 +293,10 @@ const MOCK = () => {
   ok('Keine CSP-Verstöße', csp.length === 0, csp.join('|'));
   ok('Keine Skriptfehler', errs.length === 0, errs.join('|'));
 
-  // Impressum je Plattform: Android David Cabrerizo, iPhone Natascha Cabrerizo y Polo (Apple-Konto); iPhone ohne Android-Knöpfe
+  // Impressum je Plattform: Android David Cabrerizo, iPhone Natascha Cabrerizo y Polo (Apple-Konto), Zeile „Alle Rechte vorbehalten“ (#rechteHinweis) nur außerhalb iOS; iPhone ohne Android-Knöpfe
   const anbieter = () => p.evaluate(() => document.getElementById('anbieterName').textContent);
   ok('Android: Anbieter im Impressum David Cabrerizo', (await anbieter()) === 'David Cabrerizo', await anbieter());
+  ok('Android: Lizenzhinweis „© 2026 David Cabrerizo. Alle Rechte vorbehalten.“ im Rechtlichen', await p.evaluate(() => /© 2026 David Cabrerizo\. Alle Rechte vorbehalten\./.test((document.getElementById('rechteHinweis') || {}).textContent || '')));
   const ctxI = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', serviceWorkers: 'block' });
   await ctxI.addInitScript(() => { window.__platform = 'ios'; }); await ctxI.addInitScript(MOCK);
   const pi = await ctxI.newPage(); await pi.addInitScript(SF_ALLES); await pi.goto(origin + '/index.html#leistungen'); await pi.waitForFunction(() => /Natascha/.test(document.getElementById('legal').textContent), null, { timeout: 5000 }).catch(() => {});

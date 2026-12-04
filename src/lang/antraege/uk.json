@@ -44,5 +44,6 @@
   "ant.entfernt": "Прибрано зі списку.",
   "ant.mappe": "До папки із заявами",
   "ant.n.abschicken": "Надіслати заяву: {name}",
-  "ant.n.nachfragen": "Довго немає відповіді: {name}"
+  "ant.n.nachfragen": "Довго немає відповіді: {name}",
+  "f.onlineLink": "Відкрити онлайн-заяву"
 }

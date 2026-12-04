@@ -153,7 +153,7 @@ lokale Mitteilungen) und Impressum nach § 5 DDG (Name vollständig? iOS-Impress
 **E16.** Anschriften: PVOG-Suchdienst (öffentlich), BayernPortal, Impressen der Behörden; je Anschrift Quelle und Datum; unsichere Fälle nur Art der Stelle.
 Reicht „Bitte vor dem Absenden prüfen“?
 
-**E17.** Urheberrecht. (a) Der Code ist mit KI-Unterstützung entstanden. Ob und wieweit er urheberrechtlich geschützt ist (persönliche geistige Schöpfung, § 2 Abs. 2 UrhG), ist offen; das betrifft die Rechteeinräumung an Natascha/Apple (C10), die LICENSE „Alle Rechte vorbehalten“ und den Verkauf. (b) Im öffentlichen Repo liegen Rohkopien amtlicher Webseiten als Quellenbelege (`content/quellen/roh/`). Amtliche Werke nach § 5 UrhG sind teils gemeinfrei, Behördenseiten insgesamt aber nicht zwingend. Fragen: zulässig, nur Auszüge, oder aus dem öffentlichen Repo entfernen?
+**E17.** Urheberrecht. (a) Der Code ist mit KI-Unterstützung entstanden. Ob und wieweit er urheberrechtlich geschützt ist (persönliche geistige Schöpfung, § 2 Abs. 2 UrhG), ist offen; das betrifft die Rechteeinräumung an Natascha/Apple (C10), die LICENSE „Alle Rechte vorbehalten“ und den Verkauf. (b) Im öffentlichen Repo liegen Rohkopien amtlicher Webseiten als Quellenbelege (`content/quellen/roh/`). Amtliche Werke nach § 5 UrhG sind teils gemeinfrei, Behördenseiten insgesamt aber nicht zwingend. Fragen: zulässig, nur Auszüge, oder aus dem öffentlichen Repo entfernen? Lizenzhinweis „Alle Rechte vorbehalten“ am 03.12.2026 eingefügt (LICENSE, README, App) – Wortlaut bitte prüfen.
 
 ## 4. Formulare (Stand Start-Version)
 - **Mitgelieferte Vordrucke gibt es nicht** (`content/formulare/` entfernt). „Formular erklären lassen“ ist ausgeblendet. Erkennt die App ein Antragsformular,

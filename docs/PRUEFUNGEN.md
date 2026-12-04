@@ -82,6 +82,28 @@ Offen (nicht umgesetzt, Entscheidung oder eigener Auftrag nötig):
 | Stufe „schafft es meistens allein“ wird mit „braucht nur ab und zu Hilfe“ erklärt. Nach den Richtlinien ist auch überwiegend selbständig, wer jedes Mal nur wenig Hilfe braucht (Bereitlegen, Auffordern, Anwesenheit zur Sicherheit) | Gering | Erklärung auf „nur wenig Hilfe“ umstellen | BRi 5.8.3 |
 | Neue Übersetzungen (3 Texte je Sprache) ohne muttersprachliche Prüfung, vor allem Paschtu und Somali | Gering | In die Sprachpakete aufnehmen | – |
 
+### Prüfvermerk (03.12.2026, Gutachten-Import: Kästchen lesen und Gegenrechnung der gewichteten Punkte, PR #264)
+
+Geprüft: `erweiterungen/pflege-import.js` (`kaestchen`, `angabenAus`, `gegenrechnung`), Hinweis in `erweiterungen/vorschau.js` (`#pf-gegen`), Einfache Sprache in `src/lang/einfach/brief/brief.json`.
+Quellen (alle Abruf 03.12.2026): § 15 SGB XI, Anlage 1 und Anlage 2 zu § 15 (gesetze-im-internet.de/sgb_11/__15.html, anlage_1.html, anlage_2.html); Begutachtungs-Richtlinien des Medizinischen Dienstes Bund vom 26.08.2026 (md-bund.de/fileadmin/dokumente/Publikationen/SPV/Begutachtungsgrundlagen/BRi_Pflege_26_08_2026.pdf): Kapitel 5.10.1 (Berechnungsregeln), Kapitel 6 (Kinder), Formulargutachten Erwachsene und Kinder; § 84 Abs. 1 und § 66 SGG (Widerspruchsfrist).
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Punktbereiche und gewichtete Punkte aller 6 Module, Höchstsummen 15 / 33 / 65 / 54 / 15 / 18, Modul 3 Spalten 0 / 1 / 3 / 5, Kriteriennummern 4.1.1 bis 4.6.6 (Kinder: KF …) | Kein Fehler | – | Anlage 1 und 2 zu § 15 SGB XI; BRi 5.10.1 und Formulargutachten |
+| Muster: Modul 1 Summe 5 → 5 (Gutachten 2,50), Modul 6 Summe 6 → 7,5 (Gutachten 3,75) wird richtig gemeldet | Kein Fehler | – | Anlage 2: Modul 1 „4 – 5“ → 5; Modul 6 „4 – 6“ → 7,5 |
+| Module 2 und 3 haben nur einen gemeinsamen Wert (der höhere). Schreibt ein Gutachten beim niedrigeren Modul 0 („entfällt“) oder bei beiden den gemeinsamen Wert, kam der Hinweis „passen nicht zur gesetzlichen Tabelle“ zu Unrecht | Mittel (falscher Hinweis) | Kein Hinweis bei 0 im nicht höheren Modul und beim gemeinsamen Wert; fehlt das andere Modul, wird nur gemeldet, was nie stimmen kann (über 0, unter dem Tabellenwert). Test über alle Kombinationen der Summen und Werte | § 15 Abs. 3 Satz 2 SGB XI; Anlage 2 („Höchster Wert aus Modul 2 oder Modul 3“); BRi 5.10.1 |
+| „11.25“ (Punkt statt Komma) wurde als 11 gelesen, „2 50“ als 2 → falscher Hinweis möglich | Mittel (falscher Hinweis) | Punkt als Dezimalzeichen erlaubt; Hinweis nur, wenn der gelesene Wert ein Tabellenwert des Moduls ist (sonst eher Lesefehler) | Anlage 2 (nur 5 Werte je Modul möglich) |
+| Hinweistext behauptete als Tatsache „Die Punkte im Gutachten passen nicht …“; kein Wort dazu, dass auch das Lesen falsch sein kann, dass der Pflegegrad gleich bleiben kann, und wogegen man sich wehrt | Mittel (zu sichere Aussage) | Neuer Text: „Bitte nachsehen bei Modul … Gelesen wurden … Nach der gesetzlichen Tabelle wären es … Zuerst beide Zahlen mit dem Gutachten vergleichen … prüfen lassen … Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat.“ Ohne Du-Anrede, auch in Einfacher Sprache | § 84 Abs. 1 SGG (1 Monat nach Bekanntgabe), § 66 Abs. 2 SGG (1 Jahr ohne richtige Belehrung); das Gutachten selbst ist kein Bescheid |
+| Hinweis „… ist im Gutachten kein Kästchen oder mehr als ein Kästchen angekreuzt“ stimmte nicht immer (auch bei fehlender Spaltenzeile, anderer Zahl von Kästchen, unpassendem Namen) | Gering | „Nicht sicher erkannte Kreuze: N. Diese Bewertungen bitte selbst aus dem Gutachten eintragen.“ | Code `kaestchen` |
+| Modul 5: Die Einzelpunkte sind immer ganze Zahlen (0 bis 15), die Tabelle gilt. Gegengerechnet wird nur bei ganzer „Summe der Einzelpunkte Modul 5“; Angaben wie „1,5 Punkte“ oder Häufigkeiten werden zu Recht nicht gegengerechnet | Kein Fehler | – | Anlage 1 Modul 5 (Umrechnung in Einzelpunkte 0/1/2/3 bzw. 0/1/2/3/6), Anlage 2 |
+| Kinder: Die Tabelle Summe → gewichtete Punkte gilt unverändert, auch bis 18 Monate (dort nur Module 3, 5 und 20 Einzelpunkte für KF 4.4.0; anders sind nur die Pflegegrad-Grenzen). Gegenrechnung muss nicht abschalten | Kein Fehler | Quelle im Code ergänzt | § 15 Abs. 6 und 7 SGB XI; Anlage 1 Ziffer 4.K; BRi Kapitel 6 („Gewichtung der Summe der Einzelpunkte erfolgt ebenfalls analog der Beurteilung Erwachsener“) |
+| Sicherheit: Hinweise über `textContent`, nichts wird gespeichert, kein Muster-Gutachten im Repo | Kein Fehler | – | Code |
+
+**Offen (gering, kein falscher Hinweis möglich):**
+- Das amtliche Formulargutachten schreibt je Modul nur „Summe der Einzelpunkte: … Gewichtete Punkte: …“ ohne „Modul N“. Dort greift die Gegenrechnung nicht (kein Hinweis). Eine Zuordnung über die Überschrift wäre möglich, braucht aber echte Muster.
+- Kinder unter 11 Jahren: Die Einzelpunkte ergeben sich aus dem Vergleich mit altersentsprechend entwickelten Kindern (BRi Kapitel 6), nicht allein aus der angekreuzten Spalte. Der Import übernimmt die Spalte; die Summe der App kann deshalb von der Summe im Gutachten abweichen (bestand schon beim Lesen aus Text; der Ergebnistext weist bei Kindern auf den Vergleich hin). Zeilen mit „KF 4.1.1“ (KF als eigenes Wort) werden aus Kästchen nicht übernommen.
+- Die beiden Hinweise gibt es nur auf Deutsch und in Einfacher Sprache.
+
 ## Prüfpakete Sprachen
 
 Stand: 03.12.2026. Ziel: Ehrenamtliche Muttersprachler (z. B. Sprachmittlerpool, Migrationsberatung) prüfen in 1–2 Stunden die wichtigsten
@@ -201,6 +223,41 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 
 **Erster Lauf auf GitHub (03.12.2026, Lauf 47157803179):** kein Befund. Geprüft: beide package-lock.json, 95 Android-Bibliotheken der App (releaseRuntimeClasspath), iOS `Package.resolved` (unter Linux auflösbar). Der Lauf davor (alle Gradle-Konfigurationen) hatte Issue #253 angelegt (Fehlalarm aus Build-Werkzeugen); der Lauf ohne Befund hat es selbst geschlossen.
 
+## Link-Prüfung
+
+| Was | Wert |
+|---|---|
+| Workflow | `.github/workflows/link-pruefung.yml` (Name „Link-Prüfung“) |
+| Zeitplan | montags 03:41 UTC, zusätzlich von Hand (workflow_dispatch) |
+| Programm | `tools/link-pruefung.js`, Offline-Test `test/test-link-pruefung.js` |
+| Meldung | ein Issue mit Label `pruefung-links` (angelegt bzw. aktualisiert; ohne Befund geschlossen) |
+| Ergebnis | Artefakt `link-pruefung` (90 Tage): `link-pruefung.json` (alle Links mit Status, Ziel, Titel), `bericht.md`, `link-pruefung-titel.json` |
+
+**Was gesammelt wird:** alle externen Links aus `src/template.html`, `src/*.js`, `src/*.html`, `src/lang/**/*.json`, `erweiterungen/*`, `content/*.json` (App-Daten; nicht `content/quellen/`, das sind Rohabrufe). `docs/` steht als eigener Abschnitt „nur Doku“. Links nur in Code-Kommentaren stehen als „Quellenangaben im Code“.
+
+**Was geprüft wird:** HTTP-Status (Dateien wie PDF per HEAD, sonst GET), Weiterleitungsziel, bei PDFs Typ und Größe, bei Seiten der Titel. Höflich: 1,5 s Pause je Domain, höchstens 10 Domains gleichzeitig (je Domain nacheinander), Kennung „SoLo-Linkpruefung“, 20 s Zeitlimit, bei 429/502–504 bis zu 2 Wiederholungen. Netzfehler (keine Antwort, Zeitlimit) werden nach einer Minute ein zweites Mal geprüft; antworten 3 Links einer Domain in Folge nicht, wird der Rest dieser Domain nicht mehr einzeln abgefragt. Höchstens 180 s je Link.
+
+**Befunde lesen:**
+
+| Befund | Bedeutung | Was tun |
+|---|---|---|
+| tot | 404/410, Weiterleitung auf Fehlerseite oder Domain gibt es nicht mehr | neue amtliche Seite suchen, ersetzen, `docs/PRUEFLISTE.md` angleichen |
+| kein PDF | PDF-Link liefert eine Webseite | Formular wurde verschoben |
+| andere Domain | Weiterleitung auf eine fremde Domain | Ziel ansehen; amtlich und passend → Link ersetzen, sonst entfernen |
+| Startseite | tiefer Link landet auf der Startseite | meist entferntes Formular: neues suchen |
+| Titel geändert | Formularseite hat einen anderen Titel als gespeichert | Seite ansehen; passt sie noch, Vergleichsdatei erneuern (unten) |
+| Zertifikat | Zertifikat abgelaufen/falsch, der Browser zeigt eine Sicherheitswarnung | Stelle prüfen; ggf. andere amtliche Adresse |
+| Serverfehler / nicht erreichbar | 5xx oder Verbindung abgelehnt, auch beim zweiten Versuch | nächste Woche abwarten; bleibt es, von Hand prüfen |
+| umgezogen (Hinweis, aufgeklappt) | Startseite einer Stelle leitet auf eine neue Domain, Link funktioniert | bei Gelegenheit neue Adresse eintragen; löst allein kein Issue aus |
+| nicht prüfbar | keine Verbindung von GitHub aus (Zeitlimit/Abbruch; viele deutsche Behördenserver sperren Rechenzentren im Ausland), Bot-Schutz (401/403/428/429) oder unvollständige Zertifikatskette | kein Befund; Stichproben im Browser. Domains mit vielen Links stehen in einer Zeile, Einzelliste im Artefakt |
+
+**Ausnahmen** (`tools/link-pruefung-ausnahmen.json`, jede mit Grund): `ignorieren` (keine Links für Nutzer, z. B. XML-Namensraum), `nicht_pruefbar` (Domain wird trotzdem abgefragt; Fehler erscheinen unter „nicht prüfbar“, nie verschwiegen), `weiterleitung_ok` (bekannte, geprüfte Umzüge), `kein_formular` (Seite ändert ihren Titel ständig).
+
+**Titel-Vergleich erneuern:** aus dem Artefakt `link-pruefung-titel.json` nach `tools/link-pruefung-titel.json` kopieren und per PR einreichen (nur nach Sichtprüfung der geänderten Seiten).
+
+**gesetze-im-internet.de** antwortet Servern von GitHub oft nicht (Zeitüberschreitung in den ersten Läufen am 03.12.2026; im Probelauf 4 am selben Abend dagegen alle 203 Links beantwortet). Zeitlimits und Verbindungsabbrüche zählen dort deshalb als „von GitHub nicht prüfbar“ unter „nicht prüfbar“, nicht als tot (Ausnahme mit `nur_netzfehler`: antwortet die Seite, zählen 404 usw. normal). Bleibt die Seite länger unerreichbar, von Hand prüfen: `node tools/link-pruefung.js --nur-gii --md /tmp/gii.md` (ohne `--issue`; in einer Claude-Sitzung mit `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt`). Allgemein: `--nur-domain <host>`.
+
+**Lokal:** `node tools/link-pruefung.js --sammeln` listet alle Links ohne Netz. Probelauf auf einem Arbeitszweig: `tools/link-pruefung-auftrag.txt` ändern und pushen (mit Zeile `issue: ja` auch Issue-Meldung).
 ## Netzmitschnitt
 
 Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (sonntags 02:37 UTC, vor Releases, von Hand; nur dieser Teil: Run workflow → „nur_netz“). Skripte: `tools/netz-mitschnitt.sh` (Aufzeichnung), `tools/netz-bedienung.js` (fester Bedienablauf), `tools/netz-auswertung.js` (Entscheidung, `--selbsttest`). Label: `pruefung-netz`. Ausführlich: `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.
@@ -273,3 +330,121 @@ nicht abrufbar, nicht geprüft).
 **Lokal prüfen (auch die Gesetze, die nur auf gesetze-im-internet.de stehen):** in einer Claude-Sitzung mit Proxy
 `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node tools/gesetze-waechter.js --pruefen` (etwa 5 bis 8 Minuten).
 Ohne `GW_OHNE_GII=1` werden alle Quellen gelesen. Ein Befund erscheint dann nur im Bericht (kein Issue).
+
+## Bildvergleich
+
+Workflow: `.github/workflows/bildvergleich.yml` (mittwochs 03:17 UTC, von Hand, Probelauf bei Push auf Arbeitszweige). Werkzeug: `tools/bildvergleich.js`. Label: `pruefung-bild`.
+
+| Was | Wie |
+|---|---|
+| Umfang | Start-Version wie im Store (`UMFANG=start`, `dist/solo-start.html`), 13 Sprachen (de en ar tr ru uk pl ro fr fa fa-AF ps so), 360 und 412 px breit, 780 px hoch. 13 Ansichten: Start, Leistungs-Check mit Beispiel-Haushalt, Briefe, Pflegegrad, Fristen und Anträge (Übersicht, Fristen, Meine Anträge), Einstellungen (Übersicht und 5 Unterseiten) |
+| Schriften | wie auf dem Handy: Atkinson Hyperlegible und Nunito (liefert die App mit), Roboto und Noto Sans Arabic statt Systemschrift (@fontsource 5.3.0, feste Versionen). Ohne sie hängen Umbrüche von den Schriften des Rechners ab |
+| Befund: Überlauf | Seite scrollt seitlich, oder ein Element ragt über den Rand (gewollt seitlich scrollende Behälter ausgenommen) |
+| Befund: abgeschnitten | Text größer als sein Kasten, der abschneidet (overflow hidden/clip, Ellipse, Zeilenbegrenzung) bei Überschrift, Knopf, Reiter, Zeilen-Titel. Gewollt gekürzte Unterzeilen („…“, `.zeile-st`/`.k-t`, z. B. Beschreibung unter einer Briefart) sind nur Hinweis |
+| Befund: Wortumbruch | Wort über zwei Zeilen in Überschriften, Reitern der Leiste unten, Zeilen-Titeln (erlaubt: nach Binde-/Schrägstrich, `hyphens: auto`). Dazu „و“ allein am Zeilenende in kurzen Titeln (bis 4 Wörter) und ein einbuchstabiges Wort allein in einer Zeile |
+| Befund: Überlappung | zwei Bedienelemente überdecken sich (verglichen ohne Innenabstand: der Fuß der Ergebniskarten ist gewollt 14 px in den Innenabstand des Karten-Titels gezogen); ganz unten gescrollt liegt Inhalt unter der festen Leiste |
+| Befund: Richtung | ar, fa, fa-AF, ps: `dir=rtl`, Inhalt rtl, erster Reiter rechts, keine fest links ausgerichteten Absätze; übrige Sprachen ltr |
+| Hinweis: Pixelvergleich | Bilder je Sprache/Breite/Ansicht im Artefakt `bildvergleich-bilder` (30 Tage). Der Lauf lädt die Bilder des letzten main-Laufs und meldet Bilder mit ≥ 1 % geänderten Pixeln (Farbabstand > 32). Nur Hinweis: Textänderungen ändern Bilder gewollt |
+
+**Befund abarbeiten:** Issue `pruefung-bild` öffnen, Zeile lesen (Sprache, Breite, Ansicht, was). Bild im Artefakt des Laufs ansehen (`<sprache>-<breite>-<ansicht>.png`). Lokal nachstellen: `UMFANG=start node scripts/build.js`, dann `SCHRIFTEN=<Ordner mit @fontsource> node tools/bildvergleich.js --sprachen ru --breiten 360 --ansichten einst-sicher` (Bilder und `befunde.json` in `bildvergleich-aus/`). Beheben meist in `src/template.html` (CSS) oder im Text (z. B. geschütztes Leerzeichen nach „و“). Ein Lauf ohne Befund schließt das Issue selbst.
+
+**Stand 03.12.2026:** behoben: Überschriften neben den Werkzeugen oben brachen mitten im Wort (ru, uk, pl, so bei 360 px; Platzhalter statt Rand, das Wort rutscht unter die Werkzeuge); „و“ allein am Zeilenende in fa/fa-AF (Reiter „مهلت‌ها و درخواست‌ها“, „امنیت و …“: geschütztes Leerzeichen). Die gemeldete Datenschutzzeile auf Somali unter der Leiste unten ließ sich im Web-Stand (360/412 px, Höhen 640–1000) nicht nachstellen; die Prüfung „unter der festen Leiste“ deckt den Fall künftig ab.
+## Fototest (ML Kit)
+
+Stand 03.12.2026. Prüft, wie gut „Brief prüfen → Foto“ echte Handyfotos liest: mit der Texterkennung der Android-App (Google ML Kit, auf dem Gerät) und der Auswertung der App (`erweiterungen/brief-lesen.js`).
+
+| Was | Wo |
+|---|---|
+| Fotos (47 Stück, fiktive Musterbriefe M01–M15, ohne Metadaten) | `test/fotos/mNN/*.jpg`, Beschreibung `test/fotos/LIESMICH.md` |
+| Soll-Werte je Brief und Zuordnung Foto → Brief, Seite, Aufnahmeart (gerade, schief, geknickt, schatten, quer) | `test/fotos/soll.json` |
+| Bedienung im Emulator | `tools/emulator-fotos.js` |
+| Vergleich und Bericht | `tools/fotos-vergleich.js` (auch ohne Emulator: `--texte <ordner>` mit Textdateien je Foto) |
+| Lauf | `.github/workflows/schwer.yml`, Job „Fototest ML Kit (Android-Emulator API 35)“: sonntags mit den schweren Tests, allein über Actions → Schwere Tests → Run workflow mit Haken `nur_fotos` (ca. 20 Minuten) |
+
+**Ablauf je Foto:** `adb push` und Kopie in den Cache der Debug-App (`run-as`) → ein Test-Ersatz für die Kamera gibt genau diese Datei zurück (die Kamera im Emulator zeigt nur eine Testszene) → ab hier echte App: Knopf „Foto“ (`#elScan`) → ML Kit → Einlesen → Vorschlag „Das ist wahrscheinlich …“. Abgegriffen werden die ML-Kit-Zeilen und der angezeigte Vorschlag.
+
+**Ergebnis lesen:** Job-Zusammenfassung (Tabelle je Brief und je Foto), Rohdaten im Artefakt `fotos-ergebnis` (`fotos-ergebnis.json`: erkannter Text je Foto, Werte, Vergleich). „ok“ = wie erwartet, „leer“ = nichts gelesen, „falsch“ = anderer Wert gelesen (auch „EXTRA“: Betrag gelesen, der nicht erwartet ist). „Je Brief“ nimmt je Seite das gerade Foto (sonst quer), wie ein Nutzer, der Seite für Seite fotografiert. „schlechter als gerade“ nennt Prüfpunkte, die beim geraden Foto derselben Seite stimmten.
+
+**Rot** nur bei Absturz der App, wenn kein Foto Text liefert oder ein gerades Foto keinen Text liefert. Falsche oder fehlende Werte sind Befunde für die Erkennung (kein Issue, keine rote Prüfung), weil sich die Erkennung gerade noch ändert. Wer einen Befund abarbeitet: Text des Fotos aus `fotos-ergebnis.json` als Testfall für `erweiterungen/brief-lesen.js` übernehmen.
+
+### Erster Lauf (03.12.2026, Emulator API 35, Lauf 47202058496)
+
+Alle 47 Fotos gelesen, kein Absturz, kein Foto ohne Text (auch das quer fotografierte M01 Seite 3). Je Brief: ok 52, leer 30, falsch 7. Zweiter Lauf nach dem Zusammenführen mit main (47204439742): genau derselbe erkannte Text bei allen 47 Fotos, ML Kit arbeitet also gleichbleibend.
+
+| Brief | Art | Vorschlag | Datum | Frist (gelesen) | Felder ok/erwartet | Abweichungen |
+|---|---|---|---|---|---|---|
+| M01 Jobcenter Bewilligung | jc ✓ | jc/bescheid ✓ | leer | Monat | 7/9 | bs-b-eink −259 statt 0; bs-jc mit Anschrift |
+| M02 Wohngeld | wg ✓ | wg/bescheid ✓ | leer | Monat | 1/7 | wg-b-eink 214 statt 1850; wg-stelle mit Anschrift; Miete, Haushalt, Az. leer |
+| M03 Kinderzuschlag | fk ✓ | fk/bescheid ✓ | leer | Monat | 1/5 | Berechnungswerte leer |
+| M04 Kindergeld Aufhebung | kg ✓ | fk/kg ✓ | leer | – | – | – |
+| M05 Grundsicherung im Alter | sa ✓ | sa/bescheid ✓ | leer | Monat | 0/7 | alle Werte leer |
+| M06 Mahnbescheid | – ✓ | an/mb ✓ | ✓ | – | – | – |
+| M07 Inkasso | – ✓ | an/inkasso ✓ | leer | – | – | – |
+| M08 Anhörung | anh ✓ | jc/anh ✓ | leer | 18.12.2026 | – | – |
+| M09 Mitwirkung | jc ✗ | jc/bescheid ✗ | leer | 15.12.2026 | – | als Bescheid erkannt (beim Schatten-Foto richtig) |
+| M10 Meldetermin | termin ✓ | jc/termin ✓ | leer | 10.12.2026 ✓ | – | – |
+| M11 Antragsformular | af ✓ | af/af ✓ | – | – | – | – |
+| M12 Aufhebung/Erstattung | jc ✓ | jc/bescheid ✓ | ✓ | Monat | 1/2 | erstattung leer |
+| M13 Pflegegrad | pk ✓ | pk/pflege ✓ | leer | Monat | 1/2 | pf-kasse leer |
+| M14 Rente | – ✓ | an/bescheid ✓ | leer | – | – | – |
+| M15 Betriebskosten | vm ✓ | vm/abrechnung ✓ | leer | – | 4/6 | nk-voraus 150 statt 1800; nk-heiz leer |
+
+Hauptbefund: ML Kit liefert den Text **in Blöcken**, nicht Zeile für Zeile. Im Briefkopf stehen dadurch die Bezeichnungen („Datum“, „Aktenzeichen“) getrennt von ihren Werten, ebenso Tabellenspalten (Bezeichnung und Betrag). Daher fehlt das Briefdatum meist (13 von 15 Briefen), und Tabellenwerte sind oft leer oder einer falschen Zeile zugeordnet. Möglicher Weg: Zeilen im TextRecognition-Plugin nach ihrer Lage auf dem Bild ordnen, oder `brief-lesen.js` auf getrennte Bezeichnung/Wert einstellen (beides nicht Teil dieses Tests). Aufnahmeart: schief, geknickt und Schatten kosten nur einzelne Werte (z. B. M08 geknickt: als Bescheid statt Anhörung vorgeschlagen; M02 schief: Wohngeldbetrag verloren).
+
+### Lauf nach PR #267 (03.12.2026, Emulator API 35, Lauf 47217977565)
+
+Stand: Plugin ordnet die Zeilen nach ihrer Lage im Bild (mit Ausgleich der Schräglage), Brieflesen im Foto-Modus. Android-Paket gebaut, alle 47 Fotos gelesen, kein Absturz, kein Foto ohne Text. Je Brief: ok 74, leer 14, falsch 1 (erster Lauf: ok 52, leer 30, falsch 7).
+
+| Brief | Art | Vorschlag | Datum | Frist (gelesen) | Felder ok/erwartet | falsch | Abweichungen |
+|---|---|---|---|---|---|---|---|
+| M01 Jobcenter Bewilligung | jc ✓ | jc/bescheid ✓ | ✓ | Monat | 3/9 | 0 | Regelbedarf, Unterkunft, Kindergeld, Einkommen, Heizung, Miete leer |
+| M02 Wohngeld | wg ✓ | wg/bescheid ✓ | ✓ | Monat | 3/7 | 0 | Einkommen, Miete, Haushalt leer |
+| M03 Kinderzuschlag | fk ✓ | fk/bescheid ✓ | ✓ | Monat | 5/5 | 0 | – |
+| M04 Kindergeld Aufhebung | kg ✓ | fk/kg ✓ | ✓ | – | – | 0 | – |
+| M05 Grundsicherung im Alter | sa ✓ | sa/bescheid ✓ | ✓ | Monat | 5/7 | 0 | Einkommen, Zahlbetrag leer |
+| M06 Mahnbescheid | – ✓ | an/mb ✓ | ✓ | – | – | 0 | – |
+| M07 Inkasso | – ✓ | an/inkasso ✓ | ✓ | – | – | 0 | – |
+| M08 Anhörung | anh ✓ | jc/anh ✓ | ✓ | 18.12.2026 ✓ | – | 0 | – |
+| M09 Mitwirkung | mit ✓ | jc/mit ✓ | ✓ | 15.12.2026 ✓ | – | 0 | – |
+| M10 Meldetermin | termin ✓ | jc/termin ✓ | ✓ | 10.12.2026 ✓ | – | 0 | – |
+| M11 Antragsformular | af ✓ | af/af ✓ | – | – | – | 0 | – |
+| M12 Aufhebung/Erstattung | jc ✓ | jc/bescheid ✓ | ✓ | Monat | 2/2 | 0 | – |
+| M13 Pflegegrad | pk ✓ | pk/pflege ✓ | ✓ | Monat | 2/2 | 0 | – |
+| M14 Rente | – ✓ | an/bescheid ✓ | ✓ | – | – | 0 | – |
+| M15 Betriebskosten | vm ✓ | vm/abrechnung ✓ | leer | – | 4/6 | 1 | Wohnfläche 480 statt 72 (behoben, siehe unten); Heizkosten leer |
+
+Der Vergleich (`tools/fotos-vergleich.js`) las bis zu diesem Lauf ohne Foto-Modus, die App liest Fotos immer im Foto-Modus. Das ist angeglichen. Die erkannten Texte des Laufs liegen als Regressionssatz in `test/fotos-mlkit-lage` (`test/test-fotos-ocr.js`, Teil 1c).
+
+### Lauf 2 nach PR #267 (03./04.12.2026, Emulator API 35, Lauf 47224080291)
+
+Stand 34a904fe9 (PR #267, gemergt als 584265abc). Alle 47 Fotos gelesen, kein Absturz, 0 Fotos ohne Text. Je Brief: ok 75, leer 14, falsch 0 (Lauf davor: ok 74, leer 14, falsch 1).
+
+| Brief | Datum | Felder ok/erwartet | falsch | leer |
+|---|---|---|---|---|
+| M01 | ok | 3/9 | 0 | Regelbedarf, KdU, Kindergeld, Einkommen, Heizung, Miete |
+| M02 | ok | 3/7 | 0 | Einkommen, Miete, Kaltmiete, Haushalt |
+| M03 | ok | 5/5 | 0 | – |
+| M05 | ok | 5/7 | 0 | Einkommen, Zahlbetrag |
+| M12, M13 | ok | 2/2 | 0 | – |
+| M15 | leer | 5/6 | 0 | Datum, Heizkosten |
+| M04, M06–M11, M14 | Art, Vorschlag und Frist richtig | 0 | – |
+
+Grenze: Einzelfotos nur von Seite 2 (m04/f2, m06/f2, m12/f2, m15/f2) erkennen die Art nicht. Es gibt keinen falschen Wert, die App fragt nach.
+
+### Prüfvermerk (03.12.2026, PR #267, unabhängige Prüfung)
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Zwei Durchläufe der Texterkennung standen doppelt (mit unsichtbaren Marken) im Textfeld der Pflege-Prüfung und gingen an Erklärungen, Fristen und „Formular erklären“ | mittel | `BriefLesen.einDurchlauf`: Nur `BriefLesen.lies` und der Vorschlag bekommen beide Durchläufe, alles andere den ersten | `src/app.js` (briefAnwenden, runLocal) |
+| Android: Zeilen wurden nur nach der Höhe im Bild verbunden. Bei 2 bis 3° Schräglage steht der Betrag am rechten Rand eine Zeile höher oder tiefer: fremder Betrag in der Zeile der Bezeichnung | hoch | Lage vor dem Ordnen um die Schräglage zurückdrehen (Eckpunkte der Zeilen, Median); im Lauf bei den schiefen Fotos kein falscher Wert | `TextRecognitionPlugin.java`, Lauf 47217977565 |
+| Android: `OutOfMemoryError` beim Dekodieren großer Fotos wurde nicht gefangen (Absturz des Aufrufs) | mittel | `catch (Throwable)`, dann der alte Weg direkt aus der Datei | `TextRecognitionPlugin.java` |
+| Summenprüfung löschte bei sauberem Text (PDF, eingefügt) richtige Werte, wenn der Bescheid weitere Posten hat (Mehrbedarf Ernährung, Beiträge Krankenversicherung, Paar-Regelsatz, Aufrechnung) | mittel | Ohne Foto bleiben Werte in der Zeile ihres Stichworts; beim Foto bleiben sie leer | `tabellePruefen`, Test Teil 3 |
+| Heizkosten über der Summe der eigenen Kosten wurden durch 100 geteilt (geraten) | mittel | leer und unsicher | `lies1`, Test Teil 3 |
+| „Datum allein vor Seite 1 von N“ nahm auch ein Datum nach „vom/bis/geboren“ oder in der Zukunft (Beginn, Ende der Bewilligung) | mittel | beides ausgeschlossen | `bescheidDatum`, Test Teil 3 |
+| Lauf: „Gesamtwohnfläche: 480 m²“ als eigene Wohnfläche gelesen | hoch | Wortgrenze vor „Wohnfläche“; eigene Fläche nicht kleiner als Gesamtfläche → beide leer | Lauf 47217977565, M15 |
+| Lauf: „bei der Muster-Krankenkasse“ (Zusatz unter dem Namen) und Fußzeile mit Öffnungszeiten als Stelle; nur „Jobcenter“ ohne Ort | hoch (Empfänger) | solche Zeilen sind keine Stelle, bloßes Gattungswort bleibt leer | Lauf 47217977565, M13, M01 |
+| Lauf: geknickte Anhörung („Anhôrung nach ş 24 Zehntes Buch“) als Bescheid vorgeschlagen | mittel | Lesefehler in den Merkmalen der Anhörung zugelassen | Lauf 47217977565, M08 |
+| Regelbedarfsstufen der Summenprüfung kommen aus `src/rules.js` (keine Zahl doppelt). 2026 gelten die Beträge von 2025 weiter | – | keine | § 1 Abs. 2 RBSFV 2026, gesetze-im-internet.de, abgerufen 03.12.2026 |
+| Mahnbescheid: Widerspruch binnen zwei Wochen ab Zustellung; Vollstreckungsbescheid: Einspruch | – | keine | § 692 Abs. 1 Nr. 3, § 700 ZPO, gesetze-im-internet.de, abgerufen 03.12.2026 |
+
+Offen: (1) Beträge für 2027 sind in dieser Prüfung nicht geprüft; weicht ein Regelsatz im Bescheid von den Stufen der App ab, bleibt er beim Foto leer, wenn keine Summe ihn bestätigt (sichere Richtung). (2) Ein Foto, das nur Seite 2 zeigt, wird allein oft nicht richtig eingeordnet (M04, M06, M12, M15); die App fragt dann nach. (3) Knicke und starke Perspektive gleicht das Plugin nicht aus; dort bleiben Werte leer. (4) Die Texterkennung im Browser (Tesseract, zweiter Durchlauf) ist nur über die gespeicherten Texte geprüft, nicht im Gerät.

@@ -1,0 +1,49 @@
+®) Familienkasse Musterstadt
+
+Familienkasse Musterstadt - Postfach 00 00 - 99999 Musterstadt
+
+orNc) Kindergeldnummer 999FK123456
+
+E ; :
+
+& n Bitte bei Antwort immer angeben
+
+Ansprechpartner Service-Team 3
+Herrn Telefon 0000 000000-0
+Max Beispiel Datum 01.12.2026
+Musterweg 12 Ri
+Seite 1von 2
+
+99999 Musterstadt
+
+Bescheid über Kinderzuschlag nach 8 6a Bundeskindergeldgesetz (BKGG)
+
+Sehr geehrter Herr Beispiel,
+
+auf Ihren Antrag vom 20.10.2026 wird Ihnen Kinderzuschlag für die Zeit vom 01.12.2026 bis 31.05.2027
+bewilligt. Der Bewilligungszeitraum beträgt sechs Monate (8 6a Abs. 7 BKGG).
+
+| Kind Geburtsdatum Kinderzuschlag monatlich
+| Lena Beispiel 21.05.2018 186,00 EUR
+| Paul Beispiel 09.11.2021 186,00 EUR
+FE | Kinderzuschlag monatlich insgesamt 372,00 EUR
+
+Der Kinderzuschlag wird monatlich auf folgendes Konto überwiesen:
+
+| Zahlungsempfänger | IBAN | Betrag |
+| Max Beispiel | PE0O 0000 0000 oooo oooo 00 | 372.00 eur |
+
+Mit dem Kinderzuschlag haben Ihre Kinder auch Anspruch auf Leistungen für Bildung und Teilhabe. Diese
+beantragen Sie bei der dafür zuständigen Stelle Ihrer Stadt oder Ihres Landkreises.
+
+“ —
+
+Postanschrift Senicezeiten Telefon Telefon 0000. 0000000 ‚Bankverbindung
+
+Familienkasse Musterstadt - Mo-Fr 08:00-18:00 Uhr familienkasse@musterstadt.example :  Musterbank Musterstadt
+
+Postfach 00.00, 99999 Musterstadt ke IBAN DE00.0000 0000 00000000 00
+BIC MUSTDEXOXXX
+
+Fiktives Muster.- Testdokument SoLo'- M03 - alle Stellen, Namen, Nummern und Bankdaten ‚sind erfunden
+

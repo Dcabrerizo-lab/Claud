@@ -1,0 +1,61 @@
+Stadt Musterstadt - Amt tor Soziales Rathausplatz 2-99999 Musterstadt
+Frau
+Gisela Beispiel
+Lindenallee 3a
+99999 Musterstadt
+Sehr geehrte Frau Beispiel,
+Bedarf
+Regelsatz (Regelbedarfsstufe 1)
+Grundmiete
+Nebenkosten
+Berechnung des monatlichen Anspruchs (Beträge in EUR)
+Heizkosten
+Kosten der Unterkunft und Heizung
+Gesamtbedarf
+Bescheid über Grundsicherung im Alter und bei Erwerbsminderung nach dem Zwölften Buch
+Sozialgesetzbuch (SGB XI)
+Altersrete (Zahlbetrag)
+Einzusetzendes Einkommen
+auf Ihren Antrag vom 28.10.2026 erhalten Sie für die Zeit vom 01.12.2026 bis 30.11.2027 Leistungen der
+Grundsicherung im Alter und bei Ervwerbsminderung (59 41 ff. SGB XII). Die Leistung wird für zwölf
+Monate bewiligt (S 44 Abs. 3 SGB XI).
+Zahlbetrag
+Dienstgetbảude
+Rathausplatz 2, Zimmer 2.07
+99999 Musterstadt
+Aktenzeichen
+Sachbearbeitung
+Sprechzeiten
+Grundsicherung im Alter und bei Erwerbsminderung
+Zimmer
+Mo, Di, Do 08:30-12:00 Uhr
+Telefon
+und nach Vereinbarung
+Datum
+Stadt Musterstadt
+Telelon 0000 o00000-0
+Amt für Soziales
+50.3-GS-0778
+mIsterstadt.example
+ww.musterstadt.example
+Frau Beispielfrau
+2.07
+0000 000000-207
+01.12.2026
+Seite 1 Von 2
+Stadtkasse Musterstadt
+Musterbank Musterstadt
+Betrag
+Der Betrag wird monatlich im Voraus auf Ihr Konto IBAN DEO0 0000 0000 0000 0000 00 überwiesen.
+Fiktives Muster- Testdokument SoL0 MO5-alle Stellen, Namen, Nummern und Bankdaten sind ertunden
+563,00
+380,00
+75,00
+65,00
+520,00
+1.083,00
+742,18
+742,18
+340,82
+IBAN DE00 0000 0000 0000 0000 00
+BIC MUSTDEXOXXX

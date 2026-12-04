@@ -130,6 +130,8 @@
     const schwach = new Set(((quelle && quelle.unsicher) || []).map((w) => String(w).replace(/\D/g, '')).filter((d) => d.length >= 3));
     const ziffern = (v) => (typeof v === 'number' ? [String(Math.round(v * 100)), Number.isInteger(v) ? String(v) : ''] : isoGut(v) ? [v.slice(8, 10) + v.slice(5, 7) + v.slice(0, 4)] : [String(v).replace(/\D/g, '')]);
     if (schwach.size) for (const [id, v] of Object.entries(f)) if (ziffern(v).some((d) => d && schwach.has(d))) aus.add(id);
+    // 1b. Vom Brieflesen selbst als unsicher gemeldet (erweiterungen/brief-lesen.js: Lesefehler ausgeglichen, zwei Durchläufe uneins)
+    for (const id of (r && r.unsicher) || []) if (f[id] != null) aus.add(id);
     // 2. Wert außerhalb üblicher Spannen
     for (const [id, [lo, hi]] of Object.entries(SPANNE)) { const v = n(id); if (v != null && (v < lo || v > hi)) aus.add(id); }
     // 3. Summe passt nicht: Zahlbetrag = Bedarfe + Unterkunft − Einkommen (wie BescheidSGB2/BescheidGSA rechnen), Spielraum 1 €
@@ -1029,10 +1031,17 @@ Ergebnis: Pflegegrad 2`;
     for (const id of ['harn', 'stuhl']) if (im.inkontinenz && im.inkontinenz[id]) $('pf-' + id).closest('label').classList.add('pp-erkannt');
     erkMarke('pf', null);
     $('pf-msg').textContent = `${im.gefunden.length} von ${P.KRITERIEN.length} Bewertungen erkannt${im.pgBescheid ? `, Pflegegrad ${im.pgBescheid} im Text gefunden` : ''}. Bitte jede Zahl mit dem Gutachten vergleichen und korrigieren.`;
+    // Hinweise: Kästchen nicht eindeutig angekreuzt; gewichtete Punkte im Gutachten passen nicht zu Anlage 2 zu § 15 SGB XI (PflegeImport.gegenrechnung)
+    const gegen = [];
+    // Wortlaut nach unabhängiger Prüfung 03.12.2026: keine Aussage „Gutachten falsch“ (auch das Lesen kann falsch sein), keine Zusage zum Pflegegrad;
+    // Widerspruch richtet sich gegen den Bescheid der Pflegekasse, nicht gegen das Gutachten (Frist § 84 Abs. 1 SGG: 1 Monat nach Bekanntgabe, ohne richtige Belehrung 1 Jahr, § 66 SGG).
+    if (im.unklar && im.unklar.length) gegen.push(`Nicht sicher erkannte Kreuze: ${im.unklar.length}. Diese Bewertungen bitte selbst aus dem Gutachten eintragen.`);
+    for (const a of im.abweichungen || []) gegen.push(`Bitte nachsehen bei Modul ${a.modul}: Gelesen wurden ${a.summe} Einzelpunkte und ${zahl(a.gutachten)} gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es ${zahl(a.anlage2)} gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat.`);
+    $('pf-gegen').replaceChildren(...gegen.map((x) => { const el = document.createElement('p'); el.textContent = x; return el; }));
     zeigePflege();
   });
   $('pf-beispiel').addEventListener('click', () => { $('pf-alter').value = 82; $('pf-text').value = BEISPIEL_GUTACHTEN; $('pf-lesen').click(); erkFertig('pf'); }); // Beispiel: kein Brief, nichts zu prüfen
-  $('pf-leeren').addEventListener('click', () => { erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
+  $('pf-leeren').addEventListener('click', () => { erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', zeigePfArt);
@@ -1233,6 +1242,7 @@ Ergebnis: Pflegegrad 2`;
         p === 'wg' && !wsb ? h('p', { class: 'small', text: tA('fri.wid.wg', WG_KLAGE) }) : null));
       if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => widEintrag(stelle, feld.value)));
       const ua = uaHinweis(p, unterartStand[p]); if (ua) aus.append(ua);
+      const pr = pruefHinweis(p, unterartStand[p]); if (pr) aus.append(pr);
     };
     // Einladung, Anhörung, Aufforderung zur Mitwirkung: erster Schritt und der Tag aus dem Brief (kein Nachrechnen des Bescheids)
     const zeigeArt = () => {
@@ -1301,6 +1311,15 @@ Ergebnis: Pflegegrad 2`;
     'wg.ablehnung': ['bp.ua.wg.ablehnung', 'Wichtig: Widerspruch oder Klage allein bringen noch kein Wohngeld. Brauchst du dringend Geld, frag eine Beratungsstelle, ob ein Eilantrag beim Verwaltungsgericht möglich ist.']
   };
   UA_TEXT['ga.minderung'] = UA_TEXT['ga.aufhebung']; UA_TEXT['wg.minderung'] = UA_TEXT['wg.aufhebung']; UA_TEXT['ga.ablehnung'] = UA_TEXT['bs.ablehnung'];
+  // Minderungsbescheid Jobcenter: neutrale Prüfpunkte aus §§ 31a, 31b SGB II (Fassung ab 1.7.2026, gesetze-im-internet.de, Abruf 03.12.2026):
+  // 30 % des Regelbedarfs, auch wiederholt höchstens 30 % (§ 31a Abs. 1, 4 Satz 1); Arbeitsverweigerung: Regelbedarf entfällt (§ 31a Abs. 7);
+  // Unterkunft und Heizung nicht gemindert (§ 31a Abs. 4 Satz 2); außergewöhnliche Härte (§ 31a Abs. 3); 3 Monate (§ 31b Abs. 2 Satz 1);
+  // Meldeversäumnis: 1 Monat (§ 32 Abs. 2 Satz 2); Feststellung nur binnen 6 Monaten (§ 31b Abs. 1 Satz 3); Aufhebung bei Pflichterfüllung, frühestens nach einem Monat (§ 31a Abs. 1 Satz 2, § 31b Abs. 2 Satz 2)
+  const MINDERUNG_PRUEF = 'Das lässt sich im Bescheid prüfen: Die Minderung beträgt 30 % des Regelbedarfs, auch bei mehreren Pflichtverletzungen nicht mehr. Ausnahme: Wer eine zumutbare Arbeit verweigert, kann den Regelbedarf ganz verlieren. Die Minderung dauert in der Regel 3 Monate, nach versäumten Terminen 1 Monat. Miete und Heizung werden nicht gekürzt. Bei einer außergewöhnlichen Härte darf nicht gemindert werden. Das Jobcenter muss die Minderung innerhalb von 6 Monaten nach der Pflichtverletzung feststellen. Wer die Pflicht erfüllt oder sich ernsthaft dazu bereit erklärt, bekommt die Minderung aufgehoben, frühestens nach einem Monat.';
+  function pruefHinweis(p, ua) {
+    if (p !== 'bs' || ua !== 'minderung') return null;
+    return h('p', { class: 'el-hinweis pp-ua-pruef', role: 'note', text: tA('bp.ua.jc.minderung.pruef', MINDERUNG_PRUEF) });
+  }
   function uaHinweis(p, ua) {
     const x = ua && UA_TEXT[p + '.' + ua]; if (!x) return null;
     return h('p', { class: 'el-hinweis pp-ua', role: 'note', 'data-ua': ua, text: tA(x[0], x[1]) });
@@ -1429,7 +1448,7 @@ Ergebnis: Pflegegrad 2`;
     for (const id of ['pf-wid-copy', 'bs-wid-copy', 'ga-wid-copy', 'wg-wid-copy', 'kz-wid-copy', 'nk-copy', 'bs-ber-copy', 'ga-ber-copy', 'wg-ber-copy', 'kz-ber-copy']) if ($(id)) $(id).hidden = true;
     for (const id of ['bs-ber', 'ga-ber', 'wg-ber', 'kz-ber']) if ($(id)) $(id).hidden = true;
     for (const id of ['pf-msg', 'nk-info']) if ($(id)) $(id).textContent = '';
-    for (const id of ['an-erg', 'pf-wid-liste', 'pf-vorbei']) if ($(id)) $(id).replaceChildren();
+    for (const id of ['an-erg', 'pf-wid-liste', 'pf-vorbei', 'pf-gegen']) if ($(id)) $(id).replaceChildren();
     for (const id of ['pf-module']) if ($(id)) for (const el of $(id).querySelectorAll('input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
     $('bs-personen').replaceChildren(); personZeile('erw');
     $('wg-mitglieder').replaceChildren(); wgZeile();
