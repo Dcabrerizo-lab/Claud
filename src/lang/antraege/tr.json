@@ -44,5 +44,6 @@
   "ant.entfernt": "Listeden çıkarıldı.",
   "ant.mappe": "Başvuru dosyasına git",
   "ant.n.abschicken": "Başvuruyu gönder: {name}",
-  "ant.n.nachfragen": "Uzun süredir cevap yok: {name}"
+  "ant.n.nachfragen": "Uzun süredir cevap yok: {name}",
+  "f.onlineLink": "Online başvuruyu aç"
 }

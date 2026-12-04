@@ -1,0 +1,34 @@
+Muster-Plegekasse
+bei der MUster-Krankenkasse
+Muster-Plegekasse -Kasseweg 5- 99999 Musterstadt
+DRA Versichertennummer X999999999
+Ihr Zeichen Antrag vom 12.09.2026
+Frau Ansprechpartnerin Frau Muster
+Gisela Beispiel Telefon 0000 000000-55
+Lindenallee 3a Datum
+01.12.2026
+99999 Musterstadt Seite 1 von 2
+Bescheid über Ihren Antrag auf Leistungen der Pflegeversicherung
+Sehr geehrte Frau Beispiel,
+vielen Dank für Ihren Antrag vom 12.09.2026. Der Medizinische Dienst hat Sie am 05.11.2026 in Ihrer
+Wohnung begutachtet. Nach dem Ergebnis der Begutachtung liegt bei lhnen Pflegegrad 2 vor (S 15 SGB
+XI). Den Pflegegrad erkennen wir ab dem 01.09.2026 an.
+Modul gewichtete Punkte
+1 Mobilität 5,00
+213 Kognitive und kommunikative Fähigkeiten / Verhaltensweisen 7,50
+4 Selbstversorgung 10,00
+5 Umgang mit krankheits- oder therapiebedingten Anforderungen 5,00
+6 Gestaltung des Alltagslebens und soziale Kontakte 7,50
+Gesamtpunkte (Pflegegrad 2: ab 27 bis unter 47,5) 35,00
+Ab 01.09.2026 erhalten Sie Pflegegeld in Höhe von 347.00 EUR monatlich (8 37 SGB XI). Für die
+Monate September bis November 2026 zahlen wir 1.041.00 EUR nach. Zusätzlich steht Ihnen der
+Entlastungsbetrag nach § 45b SGB XI zu.
+Das Gutachten liegt diesem Bescheid bei.
+Geschaftszeiten Teleton 0000 000000-0 Bankverbindung
+plegeGmuster-kasse.example Musterbank MUstet Musterstadt
+MO-Do 08:00-17:00 Uhr
+Muster-Plegekasse IBAN DE00 0000 0000 0000 O000 00
+Fr 08:00-14:00 Uhr
+Kasserweg 5 alle stelen, Namen. Nummern und Bankdaten sind erfunden
+99999 Musterstadt Testdokument SoLo- M13
+Fiktives Muster
