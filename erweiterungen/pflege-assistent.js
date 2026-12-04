@@ -275,6 +275,8 @@ const PflegeAssistent = (function () {
       } else {
         li.push(T('bed.kein1', 'Ohne Pflegegrad gibt es kein Geld von der Pflegekasse.'));
         li.push(T('bed.kein2', 'Kostenlos sind Pflegeberatung und Pflegekurse für Angehörige.'));
+        // Kurzzeitpflege der Krankenkasse ohne Pflegegrad 2-5 (§ 39c SGB V, gesetze-im-internet.de, Abruf 03.12.2026)
+        li.push(T('bed.kein3', 'Reicht die Hilfe zu Hause nach einem Krankenhausaufenthalt nicht, kann die Krankenkasse eine Kurzzeitpflege bezahlen. Das geht auch ohne Pflegegrad.'));
       }
       const stand = R && R.RULES && R.RULES.pflegeUnterst ? R.RULES.pflegeUnterst.stand : null;
       return h('div', { class: 'es-karte pa-bedeutung' }, h('div', { class: 'es-lvl', text: pg ? T('bed.titel', 'Das bedeutet Pflegegrad {pg}', { pg }) : T('bed.titel0', 'Das bedeutet das') }),
