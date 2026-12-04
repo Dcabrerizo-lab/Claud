@@ -138,6 +138,9 @@ const AUSWAHL = {
 // Impressum nicht abrufbar (Seite lehnte den Abruf ab oder antwortete nicht): Anschrift stattdessen aus dem BayernPortal (s. u.)
 const OHNE_ANSCHRIFT = ['09175', '09375', '09464', '09474', '09573', '09672'];
 
+// Website laut Ministeriumsliste existiert nicht mehr (Link-Prüfung 03.12.2026: Domain nicht gefunden). Neue Adresse = Domain des
+// amtlichen Impressums „Herausgeber Landratsamt Freyung-Grafenau, Grafenauer Str. 44“ (https://www.freyung-grafenau.de/impressum, abgerufen 03.12.2026).
+const WEB_NEU = { '09272': 'https://www.freyung-grafenau.de/' };
 const deDatum = (iso) => { const [y, m, d] = iso.slice(0, 10).split('-'); return Number(d) + '.' + Number(m) + '.' + y; };
 const fehler = [];
 const kreise = {};
@@ -146,7 +149,7 @@ plz.kreise.forEach((k) => {
   const web = agsZuWeb[ags];
   const eintrag = [...lra, ...staedte].find((x) => x.web === web);
   if (!eintrag) { fehler.push(ags + ': kein Eintrag im Ministerium für ' + web); return; }
-  const e = { name: eintrag.name, web: web.replace(/^http:\/\//, 'https://'), anschrift: null, quelle: '', stand: '' };
+  const e = { name: eintrag.name, web: WEB_NEU[ags] || web.replace(/^http:\/\//, 'https://'), anschrift: null, quelle: '', stand: '' };
   const a = AUSWAHL[ags];
   if (a) {
     const [datei, strasse, ort] = a;

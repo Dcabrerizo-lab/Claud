@@ -223,6 +223,41 @@ Workflow: `.github/workflows/sicherheit-abhaengigkeiten.yml` (montags 02:41 UTC 
 
 **Erster Lauf auf GitHub (03.12.2026, Lauf 47157803179):** kein Befund. Geprüft: beide package-lock.json, 95 Android-Bibliotheken der App (releaseRuntimeClasspath), iOS `Package.resolved` (unter Linux auflösbar). Der Lauf davor (alle Gradle-Konfigurationen) hatte Issue #253 angelegt (Fehlalarm aus Build-Werkzeugen); der Lauf ohne Befund hat es selbst geschlossen.
 
+## Link-Prüfung
+
+| Was | Wert |
+|---|---|
+| Workflow | `.github/workflows/link-pruefung.yml` (Name „Link-Prüfung“) |
+| Zeitplan | montags 03:41 UTC, zusätzlich von Hand (workflow_dispatch) |
+| Programm | `tools/link-pruefung.js`, Offline-Test `test/test-link-pruefung.js` |
+| Meldung | ein Issue mit Label `pruefung-links` (angelegt bzw. aktualisiert; ohne Befund geschlossen) |
+| Ergebnis | Artefakt `link-pruefung` (90 Tage): `link-pruefung.json` (alle Links mit Status, Ziel, Titel), `bericht.md`, `link-pruefung-titel.json` |
+
+**Was gesammelt wird:** alle externen Links aus `src/template.html`, `src/*.js`, `src/*.html`, `src/lang/**/*.json`, `erweiterungen/*`, `content/*.json` (App-Daten; nicht `content/quellen/`, das sind Rohabrufe). `docs/` steht als eigener Abschnitt „nur Doku“. Links nur in Code-Kommentaren stehen als „Quellenangaben im Code“.
+
+**Was geprüft wird:** HTTP-Status (Dateien wie PDF per HEAD, sonst GET), Weiterleitungsziel, bei PDFs Typ und Größe, bei Seiten der Titel. Höflich: 1,5 s Pause je Domain, höchstens 10 Domains gleichzeitig (je Domain nacheinander), Kennung „SoLo-Linkpruefung“, 20 s Zeitlimit, bei 429/502–504 bis zu 2 Wiederholungen. Netzfehler (keine Antwort, Zeitlimit) werden nach einer Minute ein zweites Mal geprüft; antworten 3 Links einer Domain in Folge nicht, wird der Rest dieser Domain nicht mehr einzeln abgefragt. Höchstens 180 s je Link.
+
+**Befunde lesen:**
+
+| Befund | Bedeutung | Was tun |
+|---|---|---|
+| tot | 404/410, Weiterleitung auf Fehlerseite oder Domain gibt es nicht mehr | neue amtliche Seite suchen, ersetzen, `docs/PRUEFLISTE.md` angleichen |
+| kein PDF | PDF-Link liefert eine Webseite | Formular wurde verschoben |
+| andere Domain | Weiterleitung auf eine fremde Domain | Ziel ansehen; amtlich und passend → Link ersetzen, sonst entfernen |
+| Startseite | tiefer Link landet auf der Startseite | meist entferntes Formular: neues suchen |
+| Titel geändert | Formularseite hat einen anderen Titel als gespeichert | Seite ansehen; passt sie noch, Vergleichsdatei erneuern (unten) |
+| Zertifikat | Zertifikat abgelaufen/falsch, der Browser zeigt eine Sicherheitswarnung | Stelle prüfen; ggf. andere amtliche Adresse |
+| Serverfehler / nicht erreichbar | 5xx oder Verbindung abgelehnt, auch beim zweiten Versuch | nächste Woche abwarten; bleibt es, von Hand prüfen |
+| umgezogen (Hinweis, aufgeklappt) | Startseite einer Stelle leitet auf eine neue Domain, Link funktioniert | bei Gelegenheit neue Adresse eintragen; löst allein kein Issue aus |
+| nicht prüfbar | keine Verbindung von GitHub aus (Zeitlimit/Abbruch; viele deutsche Behördenserver sperren Rechenzentren im Ausland), Bot-Schutz (401/403/428/429) oder unvollständige Zertifikatskette | kein Befund; Stichproben im Browser. Domains mit vielen Links stehen in einer Zeile, Einzelliste im Artefakt |
+
+**Ausnahmen** (`tools/link-pruefung-ausnahmen.json`, jede mit Grund): `ignorieren` (keine Links für Nutzer, z. B. XML-Namensraum), `nicht_pruefbar` (Domain wird trotzdem abgefragt; Fehler erscheinen unter „nicht prüfbar“, nie verschwiegen), `weiterleitung_ok` (bekannte, geprüfte Umzüge), `kein_formular` (Seite ändert ihren Titel ständig).
+
+**Titel-Vergleich erneuern:** aus dem Artefakt `link-pruefung-titel.json` nach `tools/link-pruefung-titel.json` kopieren und per PR einreichen (nur nach Sichtprüfung der geänderten Seiten).
+
+**gesetze-im-internet.de** antwortet Servern von GitHub oft nicht (Zeitüberschreitung in den ersten Läufen am 03.12.2026; im Probelauf 4 am selben Abend dagegen alle 203 Links beantwortet). Zeitlimits und Verbindungsabbrüche zählen dort deshalb als „von GitHub nicht prüfbar“ unter „nicht prüfbar“, nicht als tot (Ausnahme mit `nur_netzfehler`: antwortet die Seite, zählen 404 usw. normal). Bleibt die Seite länger unerreichbar, von Hand prüfen: `node tools/link-pruefung.js --nur-gii --md /tmp/gii.md` (ohne `--issue`; in einer Claude-Sitzung mit `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt`). Allgemein: `--nur-domain <host>`.
+
+**Lokal:** `node tools/link-pruefung.js --sammeln` listet alle Links ohne Netz. Probelauf auf einem Arbeitszweig: `tools/link-pruefung-auftrag.txt` ändern und pushen (mit Zeile `issue: ja` auch Issue-Meldung).
 ## Netzmitschnitt
 
 Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (sonntags 02:37 UTC, vor Releases, von Hand; nur dieser Teil: Run workflow → „nur_netz“). Skripte: `tools/netz-mitschnitt.sh` (Aufzeichnung), `tools/netz-bedienung.js` (fester Bedienablauf), `tools/netz-auswertung.js` (Entscheidung, `--selbsttest`). Label: `pruefung-netz`. Ausführlich: `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.

@@ -49,7 +49,7 @@ Alle Tabellen HOECHST, KLIMA, HEIZ, WGF (je 12 Werte a, b, c) und der Faktor 1,1
 
 ## Nicht abrufbar
 
-- https://www.gesetze-im-internet.de/wogg/__21a.html (nicht auf der Allowlist; § 21a existiert nach der Trefferlage vermutlich nicht, nicht geklärt)
+- § 21a WoGG (Pfad `wogg/__21a.html` auf gesetze-im-internet.de): gibt es nicht. Das Inhaltsverzeichnis https://www.gesetze-im-internet.de/wogg/ nennt nach § 21 gleich § 22 (abgerufen 03.12.2026); der Abruf der Seite ergibt HTTP 404. Hier bewusst ohne Link, sonst meldet die Link-Prüfung ihn jede Woche als tot.
 - https://www.gesetze-im-internet.de/wogg/__43.html (§ 43 Fortschreibung im geltenden Recht, nicht auf der Allowlist)
 - https://www.gesetze-im-internet.de/wogg/__14.html (§ 14 Jahreseinkommen, nicht auf der Allowlist), ebenso §§ 13 und 15 nicht abgerufen
 - https://lxgesetze.de/wogg/21a und https://lxgesetze.de/wogg/7 (nicht auf der Allowlist); https://www.sozialgesetzbuch-sgb.de/wogg/7.html (nicht auf der Allowlist)
