@@ -464,6 +464,7 @@
     show('.cond-ausbich', state.ausbildung === 'ich');
     show('.cond-uz', !ohneUz);
     show('.cond-eu', state.aufenthalt === 'eu');
+    show('.cond-human', state.aufenthalt === 'human'); // Paragrafen sichtbar, sobald die kurze Auswahl „humanitär“ gewählt ist
     show('.cond-uvg', uvgFehlt && state.kids > 0);
     show('.cond-uvgPartner', !!state.unterhaltFehlt && state.kids > 0 && state.adults === 2);
     show('.cond-auto', Number(state.autoWert) > 0);

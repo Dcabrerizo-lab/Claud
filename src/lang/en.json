@@ -917,7 +917,7 @@
   "aufenthalt.0": "German or residence permit",
   "aufenthalt.asyl": "Asylum procedure or Duldung",
   "aufenthalt.ausreise": "Obliged to leave, without Duldung",
-  "aufenthalt.human": "Humanitarian residence permit (§ 23 Abs. 1, § 23a, § 25 Abs. 3 to 5)",
+  "aufenthalt.human": "Humanitarian residence permit",
   "aufenthalt.humanHint": "Humanitarian residence permit means: because of war in the home country (§ 23 Abs. 1 AufenthG) or through the hardship commission (§ 23a). Or because of a deportation ban (§ 25 Abs. 3), for urgent humanitarian or personal reasons (§ 25 Abs. 4) or because leaving is not possible (§ 25 Abs. 5). The section is written on the residence permit. Special rules apply to some benefits.",
   "aufenthalt.hint": "Asylum procedure means: you have an Aufenthaltsgestattung. Duldung means: your deportation is temporarily suspended. Important because there are separate benefits for people in the asylum procedure, with a Duldung or obliged to leave.",
   "baby.label": "Is a baby here or coming soon?",

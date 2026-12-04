@@ -917,7 +917,7 @@
   "aufenthalt.0": "Alman veya oturma izni",
   "aufenthalt.asyl": "İltica süreci veya Duldung",
   "aufenthalt.ausreise": "Ayrılmak zorunda, Duldung yok",
-  "aufenthalt.human": "İnsani oturma izni (§ 23 Abs. 1, § 23a, § 25 Abs. 3 ile 5 arası)",
+  "aufenthalt.human": "İnsani oturma izni",
   "aufenthalt.humanHint": "İnsani oturma izni şu demektir: memlekette savaş nedeniyle (§ 23 Abs. 1 AufenthG) veya zor durumlar komisyonu aracılığıyla (§ 23a). Ya da sınır dışı etme yasağı nedeniyle (§ 25 Abs. 3), acil insani veya kişisel nedenlerle (§ 25 Abs. 4) veya ülkeden çıkış mümkün olmadığı için (§ 25 Abs. 5). Paragraf oturma izni belgesinde yazar. Bazı yardımlar için o zaman özel kurallar geçerlidir.",
   "aufenthalt.hint": "İltica süreci: Aufenthaltsgestattung belgen var. Duldung: sınır dışı edilmen geçici olarak askıya alınmış. Önemli, çünkü iltica sürecindeki, Duldung sahibi veya ülkeyi terk etmekle yükümlü kişiler için ayrı yardımlar vardır.",
   "baby.label": "Bebek var mı veya yakında geliyor mu?",

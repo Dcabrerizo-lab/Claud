@@ -917,7 +917,7 @@
   "aufenthalt.0": "Jarmal ama Aufenthaltstitel",
   "aufenthalt.asyl": "Asylverfahren ama Duldung",
   "aufenthalt.ausreise": "Waajib ka bixitaan, Duldung la'aan",
-  "aufenthalt.human": "Oggolaansho deganaansho bini’aadannimo (§ 23 Abs. 1, § 23a, § 25 Abs. 3 ilaa 5)",
+  "aufenthalt.human": "Deganaansho bini’aadannimo",
   "aufenthalt.humanHint": "Oggolaansho deganaansho bini’aadannimo waxay ka dhigan tahay: dagaal ka socda dalka hooyo dartiis (§ 23 Abs. 1 AufenthG) ama iyadoo loo marayo guddiga xaaladaha adag (§ 23a). Ama mamnuucid masaafurin dartiis (§ 25 Abs. 3), sababo bini’aadannimo ama shakhsi ah oo degdeg ah (§ 25 Abs. 4) ama sababtoo ah ka bixitaanku suurtagal ma aha (§ 25 Abs. 5). Qodobka waxaa lagu qoray dukumentiga deganaanshaha. Markaas gargaarrada qaarkood waxaa khuseeya xeerar gaar ah.",
   "aufenthalt.hint": "Asylverfahren macnaheedu: waxaad haysataa Aufenthaltsgestattung. Duldung macnaheedu: masaafuriskaaga si ku meel gaar ah ayaa loo joojiyay. Muhiim, maxaa yeelay dadka ku jira Asylverfahren, leh Duldung ama waajibka ka bixitaanka (Ausreisepflicht) waxay leeyihiin gargaar u gaar ah.",
   "baby.label": "Ilmo yar ma jiraa mise dhowaan ma imanayaa?",

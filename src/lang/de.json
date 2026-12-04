@@ -917,7 +917,7 @@
   "aufenthalt.0": "Deutsch oder Aufenthaltstitel",
   "aufenthalt.asyl": "Asylverfahren oder Duldung",
   "aufenthalt.ausreise": "Ausreisepflichtig, ohne Duldung",
-  "aufenthalt.human": "Humanitäre Aufenthaltserlaubnis (§ 23 Abs. 1, § 23a, § 25 Abs. 3 bis 5)",
+  "aufenthalt.human": "Humanitäre Aufenthaltserlaubnis",
   "aufenthalt.humanHint": "Humanitäre Aufenthaltserlaubnis heißt: wegen Krieg im Heimatland (§ 23 Abs. 1 AufenthG) oder über die Härtefallkommission (§ 23a). Oder wegen eines Abschiebungsverbots (§ 25 Abs. 3) oder aus dringenden humanitären oder persönlichen Gründen (§ 25 Abs. 4). Oder weil die Ausreise nicht möglich ist (§ 25 Abs. 5). Der Paragraf steht auf dem Aufenthaltstitel. Für einige Leistungen gelten damit eigene Regeln.",
   "aufenthalt.hint": "Asylverfahren heißt: Du hast eine Aufenthaltsgestattung. Duldung heißt: Deine Abschiebung ist vorübergehend ausgesetzt. Wichtig, weil es für Menschen im Asylverfahren, mit Duldung oder Ausreisepflicht eigene Leistungen gibt.",
   "baby.label": "Ist ein Baby da oder kommt bald?",

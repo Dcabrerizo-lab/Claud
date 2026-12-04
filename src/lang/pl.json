@@ -917,7 +917,7 @@
   "aufenthalt.0": "Niemiec lub dokument pobytowy",
   "aufenthalt.asyl": "Procedura azylowa lub Duldung",
   "aufenthalt.ausreise": "Obowiązek wyjazdu bez Duldung",
-  "aufenthalt.human": "Humanitarne zezwolenie na pobyt (§ 23 Abs. 1, § 23a, § 25 Abs. 3 do 5)",
+  "aufenthalt.human": "Humanitarne zezwolenie na pobyt",
   "aufenthalt.humanHint": "Humanitarne zezwolenie na pobyt oznacza: z powodu wojny w kraju pochodzenia (§ 23 Abs. 1 AufenthG) lub przez komisję ds. trudnych przypadków (§ 23a). Albo z powodu zakazu deportacji (§ 25 Abs. 3), z pilnych względów humanitarnych lub osobistych (§ 25 Abs. 4) albo dlatego, że wyjazd nie jest możliwy (§ 25 Abs. 5). Paragraf jest wpisany w dokumencie pobytowym. Dla niektórych świadczeń obowiązują wtedy osobne zasady.",
   "aufenthalt.hint": "Procedura azylowa oznacza: masz Aufenthaltsgestattung. Duldung oznacza: twoja deportacja jest tymczasowo zawieszona. Ważne, bo dla osób w procedurze azylowej, z Duldung lub zobowiązanych do wyjazdu są osobne świadczenia.",
   "baby.label": "Czy jest dziecko lub wkrótce się urodzi?",

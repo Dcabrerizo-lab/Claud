@@ -19,7 +19,7 @@
  "aufenthalt.asyl": "Asylverfahren oder Duldung",
  "aufenthalt.ausreise": "Ausreisepflichtig, ohne Duldung",
  "aufenthalt.human": "=",
- "aufenthalt.humanHint": "Humanitäre Aufenthaltserlaubnis heißt zum Beispiel: wegen Krieg im Heimatland. Oder weil die Ausreise nicht möglich ist. Oder wegen eines Abschiebungsverbots. Oder aus dringenden persönlichen Gründen. Oder über die Härtefallkommission. Der Paragraf steht auf dem Aufenthaltstitel. Für einige Leistungen gelten damit eigene Regeln.",
+ "aufenthalt.humanHint": "Humanitäre Aufenthaltserlaubnis heißt: wegen Krieg im Heimatland (§ 23 Abs. 1). Oder über die Härtefallkommission (§ 23a). Oder wegen eines Abschiebungsverbots (§ 25 Abs. 3). Oder aus dringenden persönlichen Gründen (§ 25 Abs. 4). Oder weil die Ausreise nicht möglich ist (§ 25 Abs. 5). Der Paragraf steht auf dem Aufenthaltstitel. Für einige Leistungen gelten damit eigene Regeln.",
  "t.wohngeld.ausreise": "Du musst ausreisen und hast keine Duldung? Dann gibt es kein Wohngeld (§ 3 WoGG). Für Wohnung und Essen ist das Sozialamt zuständig.",
  "t.wbs.ausreise": "Du musst ausreisen und hast keine Duldung? Dann gibt es keinen Wohnberechtigungsschein (§ 27 WoFG). Lass dich beraten, zum Beispiel bei einer Flüchtlingsberatung."
 }

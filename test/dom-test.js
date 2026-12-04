@@ -543,10 +543,13 @@ setTimeout(async () => {
   // Humanitäre Aufenthaltserlaubnis (Funde Verbände 03.12.2026): eigene Auswahl, Erklärung im Aufklapp-Text, Einkommensart Asylbewerberleistungen wählbar
   const humOpt = [...d.getElementById('aufenthalt').options].find((o) => o.value === 'human');
   const humP = d.querySelector('p[data-t="aufenthalt.humanHint"]');
+  const humSicht = d.querySelector('p.cond-human');
+  const humVorher = !!humSicht && humSicht.hidden;
   setSel('aufenthalt', 'human');
+  check('Aufenthalt: Auswahltext kurz und ohne Paragrafen (390 px), Paragrafen nach der Auswahl sichtbar unter dem Feld, im Schritt-Weg auf dem Knopf', humVorher && !humSicht.hidden && !/§/.test(I18N.de['aufenthalt.human']) && I18N.de['aufenthalt.human'].length <= 31 && ['§ 23 Abs. 1', '§ 23a', '§ 25 Abs. 3', '§ 25 Abs. 4', '§ 25 Abs. 5'].every((x) => humSicht.textContent.includes(x)) && ['§ 23 Abs. 1', '§ 23a', '§ 25 Abs. 3 bis 5'].every((x) => I18N.de['sf.a.human'].includes(x)), I18N.de['aufenthalt.human']);
   check('Aufenthalt: Auswahl „humanitäre Aufenthaltserlaubnis“ mit Text, Erklärung vorhanden, Einkommensart Asylbewerberleistungen wählbar', !!humOpt && humOpt.textContent === I18N.de['aufenthalt.human'] && !!humP && humP.textContent === I18N.de['aufenthalt.humanHint'] && [...d.getElementById('ek1Art').options].some((o) => o.value === 'asylblg'));
   setSel('aufenthalt', '');
-  check('Aufenthalt abgewählt: Einkommensart Asylbewerberleistungen nicht mehr wählbar', ![...d.getElementById('ek1Art').options].some((o) => o.value === 'asylblg'));
+  check('Aufenthalt abgewählt: Einkommensart Asylbewerberleistungen nicht mehr wählbar', humSicht.hidden && ![...d.getElementById('ek1Art').options].some((o) => o.value === 'asylblg'));
   setNum('autoWert', '12000');
   check('Auto mit Wert: Haken „wird gebraucht“ erscheint', vis('.cond-auto'));
   setNum('autoWert', '');
