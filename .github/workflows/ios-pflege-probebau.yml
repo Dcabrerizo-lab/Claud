@@ -4,6 +4,8 @@
 # Web-Inhalt der Variante (variante.json) und dass kein eingebettetes Paket (Capacitor-Ressourcen-Bundles) dieselbe Bundle-ID trägt
 # wie die App. Genau das passiert, wenn eine Einstellung für alle Targets gilt (xcodebuild -xcconfig); App Store Connect lehnt das ab.
 # Wege: „target“ (Standard, eigenes Target/Schema „App Pflege“ im Projekt) oder „xcconfig“ (alter Vorschlag, nur zum Vergleich).
+# Erster Lauf 05.12.2026 (47498095397) mit -xcconfig: Bau scheitert im Capacitor-Paket ion-ios-camera ("kein Symbol AppIconPflege"),
+# weil die Einstellungen für alle Targets gelten. Darum das eigene Target „App Pflege“.
 # Start: Actions → „iOS Probebau Pflege“ → Run workflow, oder automatisch, wenn diese Datei geändert wird.
 name: iOS Probebau Pflege
 
@@ -29,16 +31,16 @@ permissions:
   contents: read
 
 concurrency:
-  group: ios-pflege-probebau-${{ github.ref }}-${{ inputs.weg || 'xcconfig' }}
+  group: ios-pflege-probebau-${{ github.ref }}-${{ inputs.weg || 'target' }}
   cancel-in-progress: true
 
 jobs:
   probebau:
-    name: iOS Pflege (Simulator, Weg ${{ inputs.weg || 'xcconfig' }})
+    name: iOS Pflege (Simulator, Weg ${{ inputs.weg || 'target' }})
     runs-on: ${{ inputs.rechner || 'macos-15' }}
     timeout-minutes: 50
     env:
-      WEG: ${{ inputs.weg || 'xcconfig' }}
+      WEG: ${{ inputs.weg || 'target' }}
     steps:
       - name: Neuestes Xcode 26 wählen (sonst das voreingestellte)
         run: |
