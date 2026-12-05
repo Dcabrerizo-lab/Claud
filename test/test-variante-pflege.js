@@ -91,6 +91,13 @@ const bis = async (f) => { for (let i = 0; i < 250 && !f(); i++) await warte(20)
     d.querySelector('#v-sen [data-nav-zurueck]').click(); await ruhig();
   }
   check('Themen: alle 12 Leistungen erreichbar (gsa, wohngeld, pflege …)', inThemen.length === 12 && ['pflege', 'gsa', 'wohngeld', 'ausweis', 'rundfunk', 'zuzahl'].every((k) => inThemen.includes(k)), inThemen);
+  // Leistung im Thema antippen, dann „Zurück“: wieder auf der Themen-Seite, nicht auf der Startseite mit offener Suche (Freigabe-Prüfung 10, 05.12.2026)
+  $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="sen-grp:0"]').click(); await ruhig();
+  $('senInhalt').querySelector('.sen-inhalt button.weg[data-karte]').click(); await ruhig();
+  const zuLeistung = ansicht();
+  w.Navigation.zurueck(); await ruhig();
+  check('Thema → Leistung → Zurück: wieder das Thema, Such-Fenster zu', zuLeistung === 'leistungen' && ansicht() === 'sen' && $('h-sen').textContent === de['sux.grp.pflege'] && (!$('suFenster') || $('suFenster').hidden), [zuLeistung, ansicht(), $('h-sen').textContent]);
+  d.querySelector('#v-sen [data-nav-zurueck]').click(); await ruhig();
   const nav = $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="check"]');
   if (nav) nav.click();
   check('… Knopf führt zum Leistungs-Check', ansicht() === 'leistungen');

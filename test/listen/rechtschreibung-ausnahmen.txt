@@ -1,0 +1,73 @@
+# Fachwörter, Namen und Abkürzungen für die Freigabe-Prüfung 13 „Rechtschreibung“ (tools/freigabe/rechtschreibung.js)
+# Ein Wort je Zeile. Nur echte Fachwörter, Eigennamen und Abkürzungen eintragen, Tippfehler im Text beheben.
+SoLo
+# Abkürzungen und Gesetzesnamen
+Abs
+bzw
+ltr
+AsylbLG
+AufenthG
+BayBlindG
+EGStGB
+EnWG
+EStG
+MuKStiftG
+RBeitrStV
+StromGVV
+VwGO
+WoFG
+WoGG
+WoGVwV
+GdB
+KiZ
+TBl
+# Namen, Verbände, Technik
+BundID
+SoVD
+VdK
+Schufa
+Rürup
+App
+Apps
+iOS
+Keystore
+Play
+Language
+Emoji
+Emojis
+# Fachwörter (Sozialrecht, Pflege, Medizin)
+Höherstufung
+Pauschbetrag
+Mehrlingen
+Mehrlingsgeburt
+Mehrlingszuschlag
+Nahtlosigkeit
+Reha
+verpartnert
+unwirtschaftlich
+unbillig
+Arbeitslosigkeit
+Antriebslosigkeit
+Badewannenlifter
+inkontinent
+stuhlinkontinent
+Stoma
+Urostoma
+palliativ
+Mukoviszidose
+Zöliakie
+Azubi
+Azubis
+Dispo
+Nettos
+Antippen
+# Wortteile vor Bindestrich („Pfändungs- und …“, „Verhinderungs- oder …“)
+Pfändungs
+Verhinderungs
+# Imperative ohne Endungs-e (Duden: heb[e], markier[e], notier[e])
+heb
+Markier
+Notier
+angehakt
+antriebslos
+paarmal

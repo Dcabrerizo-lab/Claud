@@ -8,7 +8,7 @@
 //   5. Schreibrichtung (ar, fa, fa-AF, ps: rtl; sonst ltr)
 // Je Ansicht ein Bildschirmfoto (ganze Seite) als Referenzbild. Mit --vergleich <Ordner> (Bilder des letzten main-Laufs) wird je Bild
 // der Anteil geänderter Pixel berechnet: nur Hinweis, kein Befund (Textänderungen ändern Bilder gewollt).
-// Aufruf: node tools/bildvergleich.js [--aus <Ordner>] [--vergleich <Ordner>] [--sprachen de,ru] [--breiten 360,412] [--ansichten start,einst] [--datei solo-start.html]
+// Aufruf: node tools/bildvergleich.js [--variante solo|pflege] [--konsole] [--aus <Ordner>] [--vergleich <Ordner>] [--sprachen de,ru] [--breiten 360,412] [--ansichten start,einst] [--datei solo-start.html]
 //         [--bericht bericht.md] [--json befunde.json] [--ohne-bilder]
 // Umgebung: CHROME_PFAD (eigener Chromium, sonst der von Playwright), SCHRIFTEN (Ordner mit @fontsource-Paketen, siehe unten).
 // Rückgabe: 0 ohne Befund, 1 mit Befund, 2 bei Fehler.
@@ -25,11 +25,15 @@ const { chromium } = require('playwright');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const hat = (n) => process.argv.includes('--' + n);
 const WURZEL = path.join(__dirname, '..');
-const DATEI = arg('datei', 'solo-start.html');
+// --variante pflege: SoLo Pflege & Rente (dist/solo-pflege.html, VARIANTE=pflege node scripts/build.js), eigene Hauptansichten, ohne ps/so
+// (Freigabe-Prüfung 11, docs/FREIGABE-CHECKLISTE.md). --konsole: auch Konsolenfehler sind ein Befund (390-px-Test bei PRs, Freigabe).
+const VARIANTE = arg('variante', 'solo');
+const DATEI = arg('datei', VARIANTE === 'pflege' ? 'solo-pflege.html' : 'solo-start.html');
+const KONSOLE = hat('konsole');
 const APP = 'file://' + path.join(WURZEL, 'dist', DATEI);
 const AUS = path.resolve(arg('aus', path.join(WURZEL, 'bildvergleich-aus')));
 const VERGLEICH = arg('vergleich', '');
-const SPRACHEN = (arg('sprachen', 'de,en,ar,tr,ru,uk,pl,ro,fr,fa,fa-AF,ps,so')).split(',');
+const SPRACHEN = (arg('sprachen', VARIANTE === 'pflege' ? 'de,en,ar,tr,ru,uk,pl,ro,fr,fa,fa-AF' : 'de,en,ar,tr,ru,uk,pl,ro,fr,fa,fa-AF,ps,so')).split(',');
 const BREITEN = arg('breiten', '360,412').split(',').map(Number);
 const HOEHE = Number(arg('hoehe', 780)); // Höhe eines typischen Handys im Hochformat (CSS-Pixel)
 const RTL = ['ar', 'fa', 'fa-AF', 'ps'];
@@ -237,7 +241,23 @@ function pruefen(opt) {
 // Hauptansichten der Start-Version (UMFANG=start): Start, Leistungs-Check (mit Beispiel-Haushalt, Karten sichtbar), Briefe,
 // Pflegegrad-Start, Fristen und Anträge (Übersicht, Fristen, Meine Anträge), Einstellungen (Übersicht und alle Unterseiten).
 const HH = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: '2400', ek1Netto: '1750', ek2Art: 'rente', ek2Brutto: '700', ek2Netto: '640', miete: '850', plz: '90402', vermoegen: '2000', gebJahr: '1962', pflegegrad: '2', bezug: {} };
-const ANSICHTEN = [
+const EINST = ['sicher', 'anzeige', 'erinnern', 'fach', 'about'].map((s) => ({ id: 'einst-' + s, hash: 'einst', seite: '#einstListe .zeile[data-seite="' + s + '"]' }));
+const ANSICHTEN = (VARIANTE === 'pflege' ? [
+  // SoLo Pflege & Rente: Start mit zwei Einstiegen, „Ich brauche selbst Hilfe“ (mit „Was steht mir zu?“, „Pflegegrad“), „Ich pflege einen
+  // Angehörigen“ (mit „Hilfen für pflegende Angehörige“), Leistungs-Check, Briefe, Mein Ordner, Einstellungen
+  { id: 'start', hash: 'start' },
+  { id: 'selbst', hash: 'start', seite: ['#goSelbst'] },
+  { id: 'selbst-was', hash: 'start', seite: ['#goSelbst', '#sen-selbst-check'] },
+  { id: 'selbst-pflegegrad', hash: 'start', seite: ['#goSelbst', '#sen-selbst-pflege'] },
+  { id: 'angeh', hash: 'start', seite: ['#goAngeh'] },
+  { id: 'angeh-hilfen', hash: 'start', seite: ['#goAngeh', '#sen-angeh-hilfen'] },
+  { id: 'leistungen', hash: 'leistungen', haushalt: true },
+  { id: 'briefe', hash: 'briefe' },
+  { id: 'ordner', hash: 'ordner' },
+  { id: 'ordner-frist-neu', hash: 'ordner', seite: '#orFristNeu' }, // Pflege: Fristen stehen direkt im Ordner; „Frist eintragen“ öffnet die Eingabe
+  { id: 'einst', hash: 'einst' },
+  ...EINST
+] : [
   { id: 'start', hash: 'start' },
   { id: 'leistungen', hash: 'leistungen', haushalt: true },
   { id: 'briefe', hash: 'briefe' },
@@ -246,8 +266,8 @@ const ANSICHTEN = [
   { id: 'ordner-fristen', hash: 'ordner', seite: '#or-fristliste' },
   { id: 'ordner-antraege', hash: 'ordner', seite: '#or-antraege' },
   { id: 'einst', hash: 'einst' },
-  ...['sicher', 'anzeige', 'erinnern', 'fach', 'about'].map((s) => ({ id: 'einst-' + s, hash: 'einst', seite: '#einstListe .zeile[data-seite="' + s + '"]' }))
-].filter((a) => !arg('ansichten') || arg('ansichten').split(',').includes(a.id));
+  ...EINST
+]).filter((a) => !arg('ansichten') || arg('ansichten').split(',').includes(a.id));
 
 // ---------- Pixelvergleich (im Browser, ohne zusätzliche Pakete) ----------
 async function pixelDiff(page, a, b) {
@@ -283,6 +303,7 @@ async function pixelDiff(page, a, b) {
       }, [lang]);
       const page = await ctx.newPage();
       const err = []; page.on('pageerror', (e) => err.push(e.message));
+      if (KONSOLE) page.on('console', (m) => { if (m.type() === 'error' && !/favicon|net::ERR_FILE_NOT_FOUND/.test(m.text())) err.push('Konsole: ' + m.text().slice(0, 160)); });
       for (const a of ANSICHTEN) {
         const wo = { sprache: lang, breite, ansicht: a.id };
         try {
@@ -294,11 +315,13 @@ async function pixelDiff(page, a, b) {
           if (schrift.css) await page.addStyleTag({ content: schrift.css });
           await page.evaluate(() => document.fonts.ready);
           await page.waitForTimeout(250);
-          if (a.seite) {
-            const ok = await page.evaluate((sel) => { const b = document.querySelector(sel); if (!b) return false; b.click(); return true; }, a.seite);
-            if (!ok) { hinweise.push({ ...wo, text: 'Unterseite nicht gefunden (' + a.seite + '), übersprungen' }); continue; }
+          let fehlt = '';
+          for (const sel of [].concat(a.seite || [])) { // eine Unterseite oder ein Klickweg (Liste)
+            const ok = await page.evaluate((sel) => { const b = document.querySelector(sel); if (!b) return false; b.click(); return true; }, sel);
+            if (!ok) { fehlt = sel; break; }
             await page.waitForTimeout(200);
           }
+          if (fehlt) { hinweise.push({ ...wo, text: 'Unterseite nicht gefunden (' + fehlt + '), übersprungen' }); continue; }
           await page.evaluate(() => window.scrollTo(0, 0));
           const opt = { rtl: RTL.includes(lang), unten: false };
           const oben = await page.evaluate(pruefen, opt);
@@ -334,7 +357,7 @@ async function pixelDiff(page, a, b) {
   const gruppen = new Map();
   befunde.forEach((b) => { const k = b.sprache + '|' + b.ansicht + '|' + b.art + '|' + b.text; const g = gruppen.get(k) || { ...b, breiten: [] }; g.breiten.push(b.breite); gruppen.set(k, g); });
   const liste = [...gruppen.values()];
-  let md = '# Bildvergleich (Prüfung 6)\n\n';
+  let md = '# ' + arg('titel', 'Bildvergleich (Prüfung 6)') + '\n\n';
   md += `Stand: ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · Datei: dist/${DATEI} · Sprachen: ${SPRACHEN.length} · Breiten: ${BREITEN.join(', ')} px · Ansichten: ${ANSICHTEN.length} · Bilder: ${bilder}\n\n`;
   md += liste.length ? `**${liste.length} Befund(e)**\n\n` : '**Kein Befund.**\n\n';
   const proSprache = SPRACHEN.map((s) => [s, liste.filter((b) => b.sprache === s).length]);

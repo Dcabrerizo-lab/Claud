@@ -13,3 +13,5 @@ store-bilder/
 __pycache__/
 test/listen/.betroffen.txt
 .pvog-cache/
+bildvergleich-aus/
+freigabe-aus/

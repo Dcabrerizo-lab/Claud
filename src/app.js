@@ -6113,7 +6113,9 @@
         else if (ziel === 'pflege-einschaetzen') paOeffnen();
         else if (ziel === 'check') oeffneVon('leistungen', true);
         else if (/^sen-grp:[0-3]$/.test(ziel)) senWeiter('grp' + ziel.slice(8));
-        else if (/^karte:/.test(ziel) && varKarten().indexOf(ziel.slice(6)) >= 0) sucheGehe('l-' + ziel.slice(6));
+        // Karte einer Leistung (z. B. „Was steht mir zu?“ → Pflege → Pflegegeld): wie ein Suchtreffer öffnen, aber „Zurück“ führt zur Seite davor
+        // (herkunft aus oeffneVon), nicht zur Startseite mit offenem Such-Fenster (Freigabe-Prüfung 10, Klick-Vollabdeckung 05.12.2026)
+        else if (/^karte:/.test(ziel) && varKarten().indexOf(ziel.slice(6)) >= 0) { sucheGehe('l-' + ziel.slice(6)); sucheRueck = ''; }
       }
     };
   }
