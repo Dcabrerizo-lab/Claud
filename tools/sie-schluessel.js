@@ -91,6 +91,10 @@ function hatImperativ(s) {
 }
 // „ihr“ als Anrede an mehrere (nicht „Ihr“ als Sie-Possessiv): nur mit Verbform der 2. Person Plural
 const IHR = /(^|[^A-Za-zÄÖÜäöüß])(ihr|Ihr)\s+(seid|habt|könnt|müsst|dürft|wollt|bekommt|lebt|wohnt|zahlt|braucht|geht|kriegt)\b|\b(bekommt|habt|seid|könnt|müsst|wohnt|lebt|zahlt|braucht)\s+ihr\b/;
+// Persisch und Dari: Du-Pronomen, Verbformen der 2. Person Einzahl und Du-Imperative (höflich wäre „شما“, „…ید“). Wortgrenze mit Halbabstand (U+200C),
+// damit Zusammensetzungen wie „خشک‌کن“ oder „خانه‌داری“ nicht zählen. „بدهی“ (Schulden) fehlt absichtlich in der Liste.
+const WFA = (l) => '(?<![\\p{L}\\p{M}\\u200c])(?:' + l + ')(?![\\p{L}\\p{M}\\u200c])';
+const DU_FA = new RegExp(WFA('تو|ترا|خودت|برایت|کردی|شدی|بودی|هستی|نیستی|داری|نداری|باشی|نباشی|می‌توانی|نمی‌توانی|بتوانی|می‌خواهی|بخواهی|می‌کنی|بکنی|نکنی|می‌گیری|بگیری|می‌دهی|می‌بینی|ببینی|می‌شوی|بشوی|می‌دانی|بدانی|می‌روی|بروی|می‌مانی|می‌پردازی|بپردازی|کن|بکن|نکن|بنشین|ببر|بده|نده|بگیر|نگیر|برو|نرو|بزن|نزن|بنویس|بخوان|ببین|بپرس|بفرست|بیاور|بگذار|نگذار|بگو|بیا|بردار|بساز|بمان|نگه دار|دستت|نامت|پولت|حسابت|خانه‌ات|درخواستت'), 'u');
 function hatDu(s) { return typeof s === 'string' && (DU.test(s) || IHR.test(s) || hatImperativ(s)); }
 
 function neueNamensraeume() {
@@ -152,4 +156,4 @@ if (require.main === module) {
     console.log(liste.length + ' erreichbare Texte mit Du-Anrede (ohne neue Namensräume der Variante)');
   }
 }
-module.exports = { FALSCH_POSITIV, FRAGEN_AUS, fehlend, schluessel, hatDu, hatImperativ, erreichbar, grundtexte, neueNamensraeume, UNERREICHBAR, KARTEN_AUS };
+module.exports = { DU_FA, FALSCH_POSITIV, FRAGEN_AUS, fehlend, schluessel, hatDu, hatImperativ, erreichbar, grundtexte, neueNamensraeume, UNERREICHBAR, KARTEN_AUS };

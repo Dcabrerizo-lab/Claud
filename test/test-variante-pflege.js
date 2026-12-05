@@ -24,6 +24,13 @@ check('Pflege: alle Texte sv.* vorhanden (src/lang/sen-ui/de.json)', svFehlt.len
 check('Pflege: Variante im Code gesetzt', /var VARIANTE = "pflege";/.test(gebaut.html));
 check('Pflege: ohne „Ich ziehe aus“ und Haushaltsplan (Startgröße)', !/var Ausziehen = /.test(gebaut.html) && !/var Haushalt = /.test(gebaut.html));
 const start = Buffer.byteLength(gebaut.html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, ''), 'utf8');
+require('../tools/startgroesse.js').warnung(start, 'SoLo Pflege & Rente Web (beim Start geparster Teil)'); // ab 98 %: gelbe Warnung, nicht rot
+{ // Frühwarnung selbst: ab 98 % gelb (in CI ::warning::), darunter still, über der Grenze nur der rote Test
+  const SG = require('../tools/startgroesse.js'), aus = [], merk = (x) => aus.push(x), ci = process.env.GITHUB_ACTIONS;
+  process.env.GITHUB_ACTIONS = 'true'; SG.warnung(0.985 * SG.GRENZE, 'Probe', merk); SG.warnung(0.97 * SG.GRENZE, 'Probe', merk); SG.warnung(SG.GRENZE, 'Probe', merk);
+  if (ci === undefined) delete process.env.GITHUB_ACTIONS; else process.env.GITHUB_ACTIONS = ci;
+  check('Startgröße: Warnung ab 98 % als ::warning:: (gelb, nicht rot), sonst keine', aus.length === 1 && /^::warning title=[^:]+::Startgröße Probe: \d+ KB = 98,5 %/.test(aus[0]), aus);
+}
 check('Pflege: beim Start geparster Teil unter 3 MB', start < 3 * 1024 * 1024, (start / 1024).toFixed(0) + ' KB');
 
 function app(store) {

@@ -477,3 +477,16 @@ Geprüft: `erweiterungen/vorschau.js` (PK_TERMIN, pfOffen, pfLeer, pfGesamtHinwe
 | Sie-Ebene und Einfache Sprache: neue Texte ohne Anrede, kurze Sätze, keine Zusage („Ob sich der Pflegegrad ändert, steht nicht fest“) | – | keine | – |
 
 Offen (niedrig): (1) Ankündigung einer telefonischen Begutachtung („ruft Sie am … an“) wird nicht als Termin erkannt; sie läuft in die Gutachten-Prüfung und zeigt dort „Noch kein Ergebnis“. (2) Bei Medicproof (private Pflegeversicherung) nennt der Hinweis „Pflegekasse“ und § 18a SGB XI; dort gelten die Versicherungsbedingungen. (3) 4.5.16 wird nie gelesen; passen die Punkte des Gutachtens trotzdem zum Gelesenen (gleiche Stufe nach Anlage 2), fragt die App nicht nach. Das Ergebnis bleibt gleich, das Feld 5.16 bleibt leer. (4) Das Test-Gutachten G1 nummeriert 4.5.3 und 4.5.12 mit Absicht anders als Anlage 1 (Probe „Name passt nicht zur Nummer“). (5) `test/erweiterungen/e2e-vorschau.js` lief lokal nicht (lange Tests nur auf GitHub).
+
+## Dauerhafte Tests aus Block B (05.12.2026)
+
+Laufen bei jedem PR in der normalen CI (Listen `test/listen/oberflaeche.txt` bzw. `regeln.txt`). Alle Briefe sind erfunden; Daten relativ zu heute (laufen nie von selbst ab).
+
+| Test | Prüft |
+|---|---|
+| `test/test-rechtsbehelf-matrix.js` | Briefart × Stelle (Jobcenter, Sozialamt, Wohngeldstelle, Familienkasse, Pflegekasse, Rentenversicherung, Krankenkasse, Versorgungsamt, Finanzamt, Mahngericht) → angezeigter Rechtsbehelf (Widerspruch, Einspruch, Klage, keiner) und Frist; fehlende Belehrung (Jahr); Normen im Kopf der Datei (SGG §§ 66, 78, 84, 87; VwGO §§ 58, 68, 70, 74; AO §§ 347, 355, 356; FGO § 47; ZPO §§ 339, 692, 700). Dazu feste Musterbriefe `test/erweiterungen/muster/feste/` (Pflegekasse mit/ohne Gutachten, Einladung Begutachtung, Rentenbescheid, Anhörung, Widerspruchsbescheide). Beide Apps |
+| `test/test-gutachten-vollstaendig.js` | Gutachten-Import liest alle 6 Bereiche; fehlt ein Bereich oder eine Bewertung: Ergebnis gesperrt mit Hinweis, nie eine stille Punktzahl. Beide Apps |
+| `test/test-sie-dom.js` | Pflege-App ohne Du in de, ar, fa, fa-AF, en: alle Hauptseiten und „Brief prüfen“ (sichtbare Texte inkl. deutscher Ersatztexte), keine rohen Schlüssel. Ergänzt `test/test-sie-ebene.js` |
+| `test/test-sprachen-je-app.js` | Je App (SoLo, Start, Pflege) hat jede wählbare Sprache alle ausgelieferten Texte; im Code genannte Schlüssel haben Text |
+| `test/test-vorlesen.js` (Teil 14) | Pflege-App: Vorlesen-Knopf auf jeder Hauptseite, liest den Inhalt, nicht nur die Überschrift, nicht „Zurück“ |
+| `tools/startgroesse.js` | Startgrenze 3 MB: ab 98 % gelbe Warnung (`::warning::` in CI, Sammlung am Ende von `tools/tests.js`), rot erst über der Grenze |
