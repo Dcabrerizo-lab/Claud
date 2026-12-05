@@ -1703,6 +1703,7 @@
   "weg.beide": "Bildung und Teilhabe (pakiet na edukację i uczestnictwo) i przedszkole bez opłaty rodziców są na obu drogach.",
   "weg.dazu": "Do tego mogą pasować",
   "h.vorrang": "Prawdopodobnie inna droga ma pierwszeństwo",
+  "t.weg.wgBezug": "Otrzymujesz już Wohngeld. To świadczenie nie przysługuje dodatkowo, tylko zamiast Wohngeld. Aplikacja liczy tutaj bez twojego Wohngeld. Zmiana zwykle opłaca się tylko wtedy, gdy dostaniesz więcej pieniędzy niż teraz z Wohngeld. Przed złożeniem wniosku skorzystaj z porady. Możesz pozostać przy Wohngeld.",
   "t.weg.unklar": "Aplikacja nie może z pewnością powiedzieć, która droga dotyczy ciebie. Urzędy sprawdzają, co ma pierwszeństwo.",
   "t.ggeld.vorrang": "Wohngeld i Kinderzuschlag prawdopodobnie wystarczą dla twojego gospodarstwa domowego. Wtedy mają pierwszeństwo i Grundsicherungsgeld nie przysługuje. Urzędy to sprawdzają.",
   "t.ggeld.vorrangWg": "Wohngeld prawdopodobnie wystarczy dla twojego gospodarstwa domowego. Wtedy ma pierwszeństwo i Grundsicherungsgeld nie przysługuje. Urzędy to sprawdzają.",

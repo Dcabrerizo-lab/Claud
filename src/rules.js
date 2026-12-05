@@ -2448,8 +2448,13 @@ const Rules = (function () {
     if (!h.emStd) return mk(id, 'nein', 'vorausFehlt', [['emrente.keine']]);
     if (h.emStd === 'unklar') return mk(id, 'vielleicht', 'vielleicht', [['emrente.unklar']]);
     const art = h.emStd === 'unter3' ? 'emrente.voll' : 'emrente.teil';
+    // Werkstatt vor der Frage „5 Jahre eingezahlt“ (Verkaufsreife-Prüfung Pflege 05.12.2026, Rechnen Fund 2): Die allgemeine Wartezeit muss
+    // VOR Eintritt der Erwerbsminderung erfüllt sein (§ 43 Abs. 2 Satz 1 Nr. 3 SGB VI). Wer schon vorher voll erwerbsgemindert war (in der
+    // Werkstatt der übliche Fall, § 43 Abs. 2 Satz 3 Nr. 1), braucht 20 Jahre (§ 43 Abs. 6, § 50 Abs. 2 SGB VI;
+    // https://www.gesetze-im-internet.de/sgb_6/__43.html, .../__50.html, Abruf 05.12.2026). Ob die 5 Jahre vor der Werkstatt lagen, fragt
+    // die App nicht: ohne 20 Werkstatt-Jahre höchstens „möglich“. Bis 05.12.2026: „wahrscheinlich“ mit „Die Wartezeit ist erfüllt“.
+    if (h.wfbm) return h.wfbmJahre >= 20 ? mk(id, 'ja', 'ja', [[art], ['emrente.wfbm20'], emHinzuTx(h)]) : mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.werkstatt'], emHinzuTx(h)]);
     if (h.em5) return mk(id, 'ja', 'ja', [[art], ['emrente.ja'], emHinzuTx(h)]);
-    if (h.wfbm) return mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.werkstatt'], emHinzuTx(h)]);
     return mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.warte'], emHinzuTx(h)]);
   }
   // Hinzuverdienstgrenzen (§ 96a Abs. 1c SGB VI) aus der monatlichen Bezugsgröße des Jahres (2027 erst nach Verkündung der SV-Rechengrößen, sv27)
@@ -2911,7 +2916,7 @@ const Rules = (function () {
     if (!gdbEff(h) && h.gdbAntrag) return mk(id, 'na', 'na', [['ausweis.laeuft']]);
     if (gdbEff(h) && g >= 50) {
       // Wertmarke ohne Eigenbeteiligung nur für blinde und hilflose Menschen (und bei Grundsicherung u. a.), § 228 Abs. 4 SGB IX
-      // (https://www.buzer.de/228_SGB_IX.htm, Abruf 24.11.2026); aG: Kfz-Steuer frei (§ 3a Abs. 1 KraftStG), Wertmarke gegen Eigenbeteiligung.
+      // (https://www.gesetze-im-internet.de/sgb_9_2018/__228.html, Abruf 05.12.2026); aG: Kfz-Steuer frei (§ 3a Abs. 1 KraftStG), Wertmarke gegen Eigenbeteiligung.
       // Bis 24.11.2026 hieß es auch bei aG „kostenlos“ (Vollprüfung B03).
       const frei = gdbEff(h) === 'H' || h.blind === 'blind'; // H, Bl, TBl
       // Kind unter 18: Zusatzurlaub und Kündigungsschutz gelten nur für Beschäftigte (§§ 168, 208 SGB IX) -> eigener Text (Vollprüfung B14)
@@ -3530,6 +3535,22 @@ const Rules = (function () {
     if (lage === 'bUeblich') { kappe(wg); zu(wg, rente ? 'wohngeld.verzichtGsa' : offen(kz) ? 'wohngeld.verzichtKiz' : 'wohngeld.verzicht'); }
     return { lage, rente, a: a.map((r) => r.id), b: [b.id], aBetrag: wegSpanne(a), bBetrag: b.hl === 'vorrang' ? null : wegSpanne([b]) };
   }
+  // Wohngeld läuft schon (Karte Wohngeld „schon vorhanden“, wegeAnwenden greift dann nicht): Grundsicherungsgeld, Grundsicherung im Alter
+  // und Hilfe zum Lebensunterhalt gibt es nur statt Wohngeld, nie dazu (§ 7 Abs. 1 Satz 1 Nr. 1, 5, 6 WoGG; Ausschluss ab dem Antragsmonat,
+  // § 8 Abs. 1 WoGG; beim Wohngeld bleiben ist erlaubt, § 8 Abs. 2 WoGG; https://www.gesetze-im-internet.de/wogg/__7.html, .../__8.html,
+  // Abruf 05.12.2026). Der Nachrang (§ 2 Abs. 1 SGB XII, https://www.gesetze-im-internet.de/sgb_12/__2.html) schließt den Antrag nicht aus
+  // (BSG 23.03.2021, B 8 SO 2/20 R, https://www.bsg.bund.de/SharedDocs/Entscheidungen/DE/2021/2021_03_23_B_08_SO_02_20_R.html, Abruf
+  // 05.12.2026), deshalb nicht „nein“. Der Betrag der Karte ist ohne das Wohngeld gerechnet und kann kleiner sein als das Wohngeld:
+  // höchstens „möglich“, Hinweis vorn (Verkaufsreife-Prüfung Pflege 05.12.2026, Rechnen Fund 1: Rente 1.100 €, Miete 480 €, Wohngeld läuft
+  // -> bisher „wahrscheinlich ca. 80 €“ ohne Hinweis). Nicht bei „vorrang“ (dort steht schon, dass Wohngeld vorgeht, und kein Betrag).
+  function wgBezugAnwenden(h, karten) {
+    if (!h.bezug.wohngeld) return;
+    karten.forEach((r) => {
+      if (!r || (r.level !== 'ja' && r.level !== 'vielleicht') || r.hl === 'vorrang' || r.tx.some((t) => t[0] === 'weg.wgBezug')) return;
+      if (r.level === 'ja') { r.level = 'vielleicht'; if (r.hl === 'ja') r.hl = 'vielleicht'; }
+      r.tx = [['weg.wgBezug']].concat(r.tx);
+    });
+  }
   // Summe der Schätzungen eines Wegs (nur Karten mit Betrag; fehlt einer, gilt „mindestens“)
   function wegSpanne(rs) {
     let lo = 0, hi = 0, mind = false, irgend = false;
@@ -3569,6 +3590,7 @@ const Rules = (function () {
     // Bildung und Teilhabe gibt es auf beiden Wegen (§ 6b BKGG, § 28 SGB II): Einstufung vor dem Kappen bei unklarem Weg
     const but = bildungTeilhabe(h, wg, kz, gg, hlu);
     const wege = h.ohneWege ? null : wegeAnwenden(h, wg, kz, gg, gsa, lagen, lagenR);
+    wgBezugAnwenden(h, [gg, gsa, hlu]);
     const uvg = unterhaltsvorschuss(h, gg);
     const baf = bafoeg(h);
     const pf = pflege(h);

@@ -1703,6 +1703,7 @@
   "weg.beide": "Bildung und Teilhabe (education and participation package) and daycare without a parental fee are available on both routes.",
   "weg.dazu": "You may also get",
   "h.vorrang": "Another route probably takes priority",
+  "t.weg.wgBezug": "You already receive Wohngeld. You cannot get this benefit on top of it, only instead of Wohngeld. The app calculates here without your Wohngeld. Switching is usually only worthwhile if you would then get more money than you do now with Wohngeld. Get advice before you apply. You may stay with Wohngeld.",
   "t.weg.unklar": "The app cannot say for sure which route applies to you. The offices check which one takes priority.",
   "t.ggeld.vorrang": "Wohngeld and Kinderzuschlag are probably enough for your household. Then they take priority, and there is no Grundsicherungsgeld. The offices check this.",
   "t.ggeld.vorrangWg": "Wohngeld is probably enough for your household. Then it takes priority, and there is no Grundsicherungsgeld. The offices check this.",

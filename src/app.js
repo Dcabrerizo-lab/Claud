@@ -126,7 +126,7 @@
     if (p) s = s.replace(/\{(\w+)\}/g, function (m, k) {
       if (!Object.prototype.hasOwnProperty.call(p, k)) return m;
       var v = p[k];
-      return v && typeof v === 'object' && 'eur' in v ? Fmt.euro(v.eur, lang, rtl) : v;
+      return v && typeof v === 'object' && 'eur' in v ? Fmt.euro(v.eur, lang, rtl) : typeof v === 'number' && v % 1 !== 0 ? Fmt.zahl(v, lang) : v;
     });
     if (echt && window.NurDeutsch) window.NurDeutsch.merke(s); // übersetzt: nicht als Deutsch auszeichnen (src/denetz.js, NurDeutsch)
     if (lang !== 'de' && window.DeNetz) DeNetz.merke(key, s, p); // Sicherheitsnetz: wichtige Sätze auch auf Deutsch (src/denetz.js)
