@@ -18,7 +18,7 @@
   /* ===== Variante „SoLo Pflege“: für ältere Menschen (BAGSO-Leitfaden „Ältere Menschen und digitale Angebote“, WCAG 2.2 AA/AAA:
      große Grundschrift, hoher Kontrast, große Tippflächen ≥ 48 px, wenig Text auf einmal) ===== */
   html.var-pflege { font-size: 18px; } /* Vereinfachung 30.11.2026: normal-groß statt 19/22 px (weniger Silbentrennung, weniger Blättern) */
-  html.var-pflege.big { font-size: 20px; }
+  html.var-pflege.big { font-size: 21px; } /* Bedienungsprüfung 05.12.2026, Fund 5: mit .app.big 1.1rem 23,1 px statt 18 px (+28 %; vorher 20 px, +11 %) */
   .var-pflege .app { --muted: #48443e; --field: #5f574d; --line: #ddd2c1; --kante: #cfc3b0; line-height: 1.55; }
   @media (prefers-color-scheme: dark) { .var-pflege .app { --muted: #d9d2c7; --field: #b3a897; --line: #4a443c; --kante: #4a443c; } }
   .var-pflege button, .var-pflege .btn, .var-pflege a.uk-karte, .var-pflege select, .var-pflege input:not([type="checkbox"]):not([type="radio"]) { min-height: 48px; }
@@ -55,8 +55,6 @@
   .var-pflege .vl-knopf, .var-pflege .vl-tempo { -webkit-hyphens: manual; hyphens: manual; }
   .var-pflege .vl-knopf { white-space: nowrap; }
   .var-pflege .vl-tempo { flex: 0 1 auto; min-width: 0; padding: 6px 12px; font-size: .9rem; line-height: 1.2; }
-  /* Erststart-Hinweis oben auf den anderen Seiten: Platz für die Lupe rechts oben, damit sie keinen Text verdeckt */
-  .var-pflege #inhalt > #firstNotice p { padding-inline-end: 52px; }
   .sen .weg { min-height: 72px; }
   .sen .sen-druck { margin-top: 22px; }
   .sen-inhalt > h2 { display: none; } /* Überschrift steht schon oben (h-sen) */
@@ -72,8 +70,8 @@
   .var-pflege .app :is(.auf-titel, .ant-zeile h4, .card header h3) { -webkit-hyphens: auto; hyphens: auto; }
   .var-pflege .app :is(input, select, textarea, address, bdi, [dir="ltr"], a[href^="tel:"], .no-tel) { -webkit-hyphens: manual; hyphens: manual; }
   /* Punkt 4: 320 px bei 200 % Schrift – untere Leiste und Sprachwahl ohne seitliches Scrollen */
-  .var-pflege .appnav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .var-pflege .appnav button { min-width: 0; font-size: min(.82rem, 3.7vw); line-height: 1.15; padding-inline: 2px; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+  .var-pflege .appnav { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.25fr); } /* lange Wörter („Einstellungen“, „Налаштування“) bekommen mehr Platz (Bedienungsprüfung 05.12.2026) */
+  .var-pflege .appnav button { min-width: 0; font-size: .9rem; line-height: 1.15; padding-inline: 2px; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
   .var-pflege .top { flex-wrap: wrap; }
   .var-pflege .top .sprach-knopf { flex: 1 1 0; min-width: 0; max-width: none; margin-inline-start: 0; }
   .var-pflege .top .su-lupe-knopf { flex: none; }
@@ -141,7 +139,7 @@
   .var-pflege .vl-leiste.var-vl { display: inline-flex; flex-wrap: nowrap; margin: 0 0 10px; gap: 0; }
   .var-pflege .nav-kopf .vl-leiste.var-vl { margin: 0; }
   .var-pflege .var-vl .vl-tempo { display: none; }
-  .var-pflege .var-vl .vl-knopf { flex: 0 0 auto; width: auto; min-height: 44px; padding: 6px 14px; font-size: .95rem; border-radius: 999px; }
+  .var-pflege .var-vl .vl-knopf { flex: 0 0 auto; width: auto; min-height: 48px; padding: 6px 14px; font-size: .95rem; border-radius: 999px; }
   .var-pflege .var-vl .vl-hinweis { font-size: .85rem; }
   /* Kacheln: Titel kräftig, Unterzeile kurz; etwas mehr Luft dazwischen */
   .var-pflege .sen .weg { min-height: 64px; }
@@ -158,7 +156,7 @@
   .var-pflege .sen-inhalt .quellen, .var-pflege #v-sen .quellen { display: none; }
   /* Telefon-Karte: ein Satz, Anruf-Knopf, Rest zum Aufklappen */
   .var-pflege .var-sprechen-mehr { margin-top: 10px; }
-  .var-pflege .var-sprechen-mehr > summary { min-height: 44px; }
+  .var-pflege .var-sprechen-mehr > summary { min-height: 48px; }
   /* Ergebnis: weniger Kopfzeilen; „Weitere Möglichkeiten“ erreicht man über Zurück („Ihre Angaben“) */
   .var-pflege .app.sf-erg #sfLeiste, .var-pflege .app.sf-erg #count, .var-pflege .app.sf-erg #vertrauen, .var-pflege .app.sf-erg #legende { display: none !important; }
   .var-pflege #resSatz { font-size: 1.1rem; font-weight: 700; margin: 4px 0 12px; }
@@ -167,6 +165,34 @@
   .var-pflege .var-erg-mehr > summary { min-height: 48px; font-weight: 700; }
   .var-pflege .app.sf-erg .kb-open:not(:has(button:not([hidden]))), .var-pflege .app.sf-erg #together:empty { display: none; }
   .var-pflege .app.sf-erg .summary { margin-bottom: 4px; padding-bottom: 0; }
+  /* ===== Bedienungsprüfung 05.12.2026 (Funde 5, 10, 11, 12) ===== */
+  /* Untere Leiste in rem (wächst mit großer Schrift und Systemschrift): 16,2 px statt 13,3 px bei 360 px; bei großer Schrift 20 px, Wörter
+     umbrechen statt mit „…“ abschneiden */
+  html.var-pflege.schrift-gross .appnav { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.25fr); }
+  html.var-pflege.schrift-gross .appnav button { font-size: min(.95rem, 4.7vw); min-height: 56px; } /* 360 px: 16,9 px (vorher 15,6) */
+  html.var-pflege .appnav button > span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  /* Große Schrift: Sprachwahl in einer eigenen Zeile, damit „Deutsch“ ganz zu lesen ist (vorher „De…“) */
+  html.var-pflege.schrift-gross .top .sprach-knopf { flex: 1 1 100%; max-width: none; }
+  /* Check-Fragen (.einfach: 1.15rem) wachsen mit .app.big mit: 26,6 statt 20,7 px (+28 %) statt nur 24,2 px */
+  html.var-pflege.big .app .einfach { font-size: 1.15em; }
+  /* Alle Tippziele mindestens 48 px (WCAG 2.5.5 AAA, BAGSO): aufklappbare Zeilen, „PDF wählen“, „oder Text einfügen“, Links als Knopf */
+  .var-pflege .app summary { min-height: 48px !important; }
+  .var-pflege .app :is(#elPdf, #elPaste, .linkbtn, .karte-fuss .btn) { min-height: 48px !important; }
+  .var-pflege #inhalt :is(a[href^="tel:"], .behoerde a, .bst a) { min-height: 48px; }
+  /* 200 % Textgröße: Telefon-Knöpfe brechen um statt über den Rand zu ragen (Fund 12) */
+  .var-pflege a.sen-tel-knopf, .var-pflege a.var-tel { min-width: 0; max-width: 100%; }
+  .var-pflege :is(.sen-tel-txt, .var-tel > span) { min-width: 0; overflow-wrap: anywhere; }
+  .var-pflege :is(.sen-tel-nr, .var-tel-nr) { white-space: normal; }
+  /* „Geprüft“-Abzeichen nicht an jeder Karte (Fund 9): Stand und Quelle stehen in der Karte unter „Quelle und Stand“ */
+  .var-pflege #cards details.siegel { display: none; }
+  /* „Ihre Angaben“ kurz (Fund 7): je Abschnitt eine Zeile, alle Antworten mit „ändern“ zugeklappt */
+  .var-pflege .sf-ueb-kurz { list-style: none; margin: 4px 0 16px; padding: 12px 16px; display: grid; gap: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .var-pflege .sf-ueb-alle { margin-top: 12px; }
+  .var-pflege .sf-ueb-alle[open] > summary { margin-bottom: 8px; }
+  /* „Beta“ in Brief einlesen: kein Fachwort, der Satz daneben sagt es („Erkennung kann sich irren“) (Fund 9) */
+  .var-pflege #elBeta .el-beta-pill { display: none; }
+  /* Brief → Pflegekasse → Werte selbst eingeben kürzer (Fund 6): Hinweis zu Kindern beim Alter entfällt (Zielgruppe Rente; das Feld bleibt) */
+  .var-pflege #pf-alter-hilfe { display: none; }
 <!--TEIL legal-->
       <h3>Impressum (§ 5 DDG)</h3>
       <p><strong>Anbieter:</strong> <span id="anbieterName">David Cabrerizo</span> (SoLo Pflege &amp; Rente)<br>Haagstraße 33<br>90542 Eckental<br>E-Mail: d.cabrerizo@gmx.de</p>

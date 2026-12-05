@@ -46,5 +46,6 @@ node test/test-behoerden-pvog-dom.js
 node test/test-umfang-start-dom.js
 node test/test-oberflaeche-vr.js
 node test/test-pflege-einfach-dom.js
+node test/test-gruen-bedienung.js
 node test/test-variante-recht.js
 node test/test-variante-gruen.js

@@ -3408,7 +3408,7 @@
       laender: function () { return BUNDESLAENDER; }, kurzAn: function () { return esModus; },
       wegSpeichern: function (w) { if (w) Store.set('lotse.checkWeg', w); else Store.remove('lotse.checkWeg'); },
       frageAus: function (id) { return VAR_PFLEGE && VAR_FRAGEN_AUS.indexOf(id) >= 0; },
-      fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt
+      fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, angabenKurz: VAR_PFLEGE, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt, „Ihre Angaben“ kurz
       nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); sfAllesZeigen(); },
       kurz: !VAR_PFLEGE, bewerte: function (s) { return Rules.evaluate(s); }, // kurzer Kern mit Sammelfrage und „Genauer rechnen“ (nur SoLo)
       verzoegerung: window.__SOLO_TEST__ ? 0 : 250
@@ -5977,6 +5977,21 @@
     // Telefonnummern zum Antippen (tel:-Links), auch in später gezeichneten Seiten
     var tm = null;
     if (window.MutationObserver) new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = null; varTelefon($('inhalt')); }, 0); }).observe($('inhalt'), { childList: true, subtree: true, characterData: true });
+    // Vorlesen auf jeder Seite (Bedienungsprüfung 05.12.2026, Fund 4): Pflegegrad-Fragen, Brief prüfen, Fristen und Unterseiten der Einstellungen
+    // zeichnen sich ohne zeigeAnsicht neu. Nach jedem Tippen und Zurück den Knopf nachziehen (wie soloVlStart in SoLo).
+    var vlNach = function () { setTimeout(varVorlesenNach, 0); };
+    document.addEventListener('click', vlNach); window.addEventListener('popstate', vlNach);
+  }
+  function varVorlesenNach() {
+    var a = aktAnsicht;
+    if (a === 'start') varVorlesen($('v-start'), $('h-start'));
+    else if (a === 'leistungen') varVorlesenCheck();
+    else varVorlesen(varVlZiel(a));
+  }
+  // Einstellungen und Mein Ordner: offene Unterseite (Anzeige und Sprache, Fristen …) statt der versteckten Liste
+  function varVlZiel(a) {
+    var v = $('v-' + a), u = v && usAktiv[a] ? v.querySelector('.unterseite[data-seite="' + usAktiv[a] + '"]') : null;
+    return u || v;
   }
   // Karte „Lieber mit jemandem sprechen?“ (Senioren-Prüfung Punkt 18): früher auf der Startseite, jetzt oben auf den Seiten „Ich brauche selbst Hilfe“
   // und „Ich pflege einen Angehörigen“ (Startseite nur mit den zwei Einstiegen, Wunsch David 24.11.2026). Pflegeberatung, Pflegestützpunkt,
@@ -6047,7 +6062,8 @@
     if (aktAnsicht !== 'leistungen') return;
     var f = $('sfFrage');
     if (f && !$('schritte').hidden) varVorlesen($('schritte'), f, $('schritte'));
-    else if ($('h-res') && !$('h-res').closest('[hidden]')) varVorlesen($('v-leistungen'), $('h-res'), $('h-res').parentNode);
+    // Ergebnis: die ganze Ergebnis-Ansicht mit allen Karten vorlesen, nicht nur Überschrift und ersten Satz (Bedienungsprüfung 05.12.2026, Fund 3)
+    else if ($('h-res') && !$('h-res').closest('[hidden]')) varVorlesen($('v-leistungen'), $('h-res'), $('ergebnis'));
   }
   // Erststart-Hinweis: auf der Startseite unter die zwei Einstiege (die sollen ohne Blättern sichtbar sein), sonst wie in SoLo oben
   function varHinweis(a) {
@@ -6062,7 +6078,7 @@
     if (a === 'briefe') ['brief-jc', 'brief-fk'].forEach(function (id) { if ($(id)) $(id).classList.add('var-aus'); });
     if (a === 'start') varVorlesen($('v-start'), $('h-start'));
     else if (a === 'leistungen') varVorlesenCheck();
-    else varVorlesen($('v-' + a));
+    else varVorlesen(varVlZiel(a));
   }
   function senOeffnen(seite) { senStapel = []; senSeite = seite; if (aktAnsicht === 'sen') senRender(true); else oeffneVon('sen', true); }
   function senWeiter(seite) { senStapel.push(senSeite); senSeite = seite; senRender(true); if (navBereit) Navigation.melde(); }
@@ -6181,7 +6197,8 @@
     var leeren = function (s, keys) { keys.forEach(function (k) { s[k] = typeof s[k] === 'boolean' ? false : ''; }); };
     var ekFilter = function (id, erstes) {
       var alt = nach[id].opts;
-      return kopie(id, { opts: function (s) { var l = varUnter67(s) ? VAR_EK_JUNG : VAR_EK_ALT; return (typeof alt === 'function' ? alt(s) : alt).filter(function (o) { return (erstes && o[0] === '') || l.indexOf(o[0]) >= 0; }); } });
+      // Reihenfolge wie in der Liste: Rente oder Pension zuerst (Bedienungsprüfung 05.12.2026, Fund 8)
+      return kopie(id, { opts: function (s) { var l = varUnter67(s) ? VAR_EK_JUNG : VAR_EK_ALT; return (typeof alt === 'function' ? alt(s) : alt).filter(function (o) { return (erstes && o[0] === '') || l.indexOf(o[0]) >= 0; }).sort(function (a, b) { return (a[0] === '' ? -1 : l.indexOf(a[0])) - (b[0] === '' ? -1 : l.indexOf(b[0])); }); } });
     };
     // Sammelfrage 1 (nach dem Geburtsjahr): Lebenslage
     var lage = { id: 'senLage', b: 'haus', art: 'mehr', q: 'sux.q.lage', h: 'sux.h.lage',
@@ -6247,6 +6264,9 @@
     var weg = VAR_FRAGEN_AUS.concat(['wohnart', 'warmwasser', 'ernaehrung', 'grundrente33']);
     var neu = {
       adults: kopie('adults', { opts: [[1, 'sux.a.allein'], [2, 'sf.a.paar']] }),
+      // Allein lebend: nach dem eigenen Geburtsjahr fragen, nicht nach „der ältesten erwachsenen Person“ (Fund 8). Bei einem Erwachsenen gilt das
+      // Geburtsjahr ohnehin dieser Person (src/rules.js: Regelaltersgrenze, Schwerbehindertenrente bei adults !== 2).
+      gebJahr: kopie('gebJahr', { q: function (s) { return s.adults === 2 ? 'sf.q.geb' : 'sux.q.gebAllein'; } }),
       aufenthalt: mitWenn('aufenthalt', function (s) { return merk('pass', s, s.aufenthalt); }),
       hhAndere: mitWenn('hhAndere', function (s) { return merk('mitbew', s, s.hhAndere); }),
       // „Ein Kind unter 18“ nur, wenn Kinder unter 18 angegeben sind
@@ -6262,7 +6282,9 @@
       zusatzRente: mitWenn('zusatzRente', function (s) { return merk('zusatz', s, Number(s.zusatzRente) > 0); }),
       uzBetrag: mitWenn('uzBetrag', function (s) { return merk('unterhalt', s, Number(s.uzBetrag) > 0); }),
       autoWert: mitWenn('autoWert', function (s) { return merk('auto', s, Number(s.autoWert) > 0); }),
-      bezug: kopie('bezug', { felder: nach.bezug.felder.map(function (x) { return x[0] === 'kiz' || x[0] === 'kindergeld' ? [x[0], x[1], varMitKindern] : x; }) })
+      // „Was bekommen Sie schon?“: Grundsicherungsgeld vom Jobcenter (bis zur Regelaltersgrenze) nicht an erster Stelle, sondern zuletzt (Fund 8)
+      bezug: kopie('bezug', { felder: nach.bezug.felder.map(function (x) { return x[0] === 'kiz' || x[0] === 'kindergeld' ? [x[0], x[1], varMitKindern] : x; })
+        .sort(function (a, b) { return (a[0] === 'grundsicherungsgeld') - (b[0] === 'grundsicherungsgeld'); }) })
     };
     ['ek1bArt', 'ek2bArt'].forEach(function (id) { var f = neu[id], alt = f.wenn; f.wenn = function (s) { return alt(s) && merk('zweitEk', s, s.ek1bArt || s.ek2bArt); }; });
     neu.ek1bBetrag = nach.ek1bBetrag; neu.ek2bBetrag = nach.ek2bBetrag;
