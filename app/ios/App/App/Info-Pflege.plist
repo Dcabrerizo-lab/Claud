@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Nur für das Target „App Pflege“ (SoLo Pflege &amp; Rente, docs/VARIANTE-PFLEGE.md). Gleich wie Info.plist bis auf: Sie-Form in den
+	     Berechtigungstexten, Startbildschirm UILaunchScreen (SplashPflege) statt LaunchScreen.storyboard, .solo-Dateien nur „importiert“
+	     (Rang Alternate): Der Dateityp gehört SoLo; die Variante kann SoLo-Dateien (z. B. von der Beratung) trotzdem öffnen.
+	     test/test-variante-nativ.js prüft, dass sonst alles mit Info.plist übereinstimmt. -->
+	<key>NSCameraUsageDescription</key>
+	<string>Zum Fotografieren von Briefen, Bescheiden und Antragsformularen. Die Texterkennung läuft nur auf Ihrem Gerät, das Foto wird nicht gesendet und danach gelöscht.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Zum Auswählen eines Fotos von einem Antragsformular. Das Foto bleibt auf Ihrem Gerät.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Die App speichert keine Fotos in Ihrer Mediathek.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+  <key>CAPACITOR_DEBUG</key>
+	<string>$(CAPACITOR_DEBUG)</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+        <string>$(SOLO_ANZEIGENAME)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<!-- SoLo-Datei (.solo) mit SoLo öffnen (Mail, Messenger, Dateien-App). Eigener Dateityp, nur die Endung .solo.
+	     LSSupportsOpeningDocumentsInPlace = false: iOS legt eine Kopie in Documents/Inbox an; SoLo liest sie über den vorhandenen
+	     Weg mit PIN-Abfrage (src/weitergabe.js nativInit) und löscht die Kopie danach. Kein Zugriff auf andere Dateien. -->
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>SoLo-Datei</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>com.Sozialleistungslotse.solo</string>
+			</array>
+		</dict>
+	</array>
+	<key>UTImportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>com.Sozialleistungslotse.solo</string>
+			<key>UTTypeDescription</key>
+			<string>SoLo-Datei</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+				<string>public.content</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>solo</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/x-solo</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<false/>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+    <false/>
+    <key>UISceneConfigurations</key>
+    <dict>
+      <key>UIWindowSceneSessionRoleApplication</key>
+      <array>
+        <dict>
+            <key>UISceneConfigurationName</key>
+            <string>Default Configuration</string>
+            <key>UISceneDelegateClassName</key>
+            <string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+            <key>UISceneStoryboardFile</key>
+            <string>Main</string>
+        </dict>
+      </array>
+    </dict>
+	</dict>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>SplashGrundPflege</string>
+		<key>UIImageName</key>
+		<string>SplashPflege</string>
+		<key>UIImageRespectsSafeAreaInsets</key>
+		<false/>
+	</dict>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>armv7</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<true/>
+</dict>
+</plist>

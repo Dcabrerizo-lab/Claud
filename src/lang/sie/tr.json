@@ -627,5 +627,18 @@
   "bp.erkl.mit": "Dairenin hâlâ belgelere ihtiyacı var. Belgeleri belirtilen süreye kadar teslim edin; en iyisi bir kopyasını alın ve teslim alındığını onaylatın. Bir şeyi zamanında yetiştiremezseniz bunu süre bitmeden yazın ve bir tarih bildirin. Belgeler olmadan daire yardımı tamamen veya kısmen reddedebilir (§ 66 SGB I).",
   "bp.abgeben.amt": "Sonraki adımlar: yazdırın, imzalayın ve süre bitmeden teslim edin – kendiniz götürüp kopyanıza alındı damgası vurdurarak ya da postayla, en iyisi teslim belgeli taahhütlü mektup (Einwurf-Einschreiben) olarak. Basit bir e-posta genellikle yeterli değildir.",
   "bp.abgeben.vermieter": "Sonraki adımlar: imzalayın ve ev sahibine gönderin; ulaştığını kanıtlayabilmeniz gerekir (teslim belgeli taahhütlü mektup ya da makbuz karşılığı teslim). Bir kopyasını saklayın.",
-  "bp.abgeben.beratung": "Sonraki adımlar: listeyi ve kararı danışma merkezine götürün. Orada farkların ne anlama geldiği incelenebilir. İtiraz süresine dikkat edin."
+  "bp.abgeben.beratung": "Sonraki adımlar: listeyi ve kararı danışma merkezine götürün. Orada farkların ne anlama geldiği incelenebilir. İtiraz süresine dikkat edin.",
+  "hilfe.faq.kosten.a": "Hayır. Kurumlar sosyal yardım başvuruları için ücret almaz (§ 64 SGB X). Sadece başka yerden alacağınız belgeler, örneğin resmî bir belge, para tutabilir.",
+  "hilfe.faq.behoerde.a": "Hayır. SoLo resmî bir kurumun uygulaması değildir ve hiçbir daireye bağlı değildir. SoLo ilk bir yol gösterir, hukuki danışmanlık değildir. Başvuruyu kurumda kendiniz yaparsınız ve kararı kurum verir.",
+  "hilfe.faq.daten.a": "Bilgileriniz bu cihazda kalır ve şifreli olarak saklanır. SoLo’nun hesabı ve sunucusu yoktur, hiçbir şey göndermez. Sadece kendinizin paylaştığı, gönderdiği veya yazdırdığı şeyler cihazdan çıkar. Bir PIN ile bilgilerinizi ek olarak korursunuz ({pfad}).",
+  "hilfe.faq.moeglich.a": "„{ja}“: Verdiğiniz bilgilere göre yardım iyi uyuyor. „{vielleicht}“: SoLo’nun tam kontrol edemediği şeylere bağlı. Yine de başvurmaya değebilir. SoLo hiçbir zaman kesin söz vermez – kararı her zaman kurum verir.",
+  "hilfe.faq.aktuell.a": "Tutarlar ve sınırlar yasalardan ve resmî tablolardan gelir. Tarihi {pfad} bölümünde görürsünüz. Bir yasa değişince güncelleme gelir. Bilgiler çok eskiyse SoLo bir uyarı gösterir.",
+  "hilfe.faq.falsch.a": "Önce bilgilerinizi kontrol edin, gerekirse değiştirin. Emin değilseniz yine de başvurun: Kurum sizin gerçek durumunuzu inceler. Kurumun kararı SoLo’dan farklıysa lütfen aşağıdaki „{fehler}“ ile bildirin. Ücretsiz yardımı sosyal danışma merkezlerinde bulabilirsiniz.",
+  "hilfe.faq.pin.a": "PIN olmadan kayıtlı bilgiler açılamaz – koruma budur. Arka kapı yoktur. „{knopf}“ ile bu cihazdaki her şeyi silip yeniden başlayabilirsiniz.",
+  "hilfe.faq.offline.a": "Hayır. Sorular ve sonuç internetsiz çalışır. Sadece kurumlara ve danışma merkezlerine giden bağlantılar internette sayfa açar.",
+  "hilfe.faq.datennutzung.a": "Android ayarlarında SoLo için veri kullanımı altında yaklaşık 3 ila 4 MB görünebilir. Bunlar yazı tipi verileridir, özellikle bir emoji yazı tipi. Cihazınızdaki Google Play hizmetleri bunları görüntüleme için indirir. SoLo kendisi hiçbir şey göndermez.",
+  "hilfe.fehler.t": "Bir şey çalışmıyor mu ya da bir metin yanlış mı? Düğme, e-posta uygulamanızda bir e-posta açar. İçinde sadece uygulama sürümü, cihaz ve dil yazar, sorulara verdiğiniz cevaplar yazmaz. Siz kendiniz Gönder’e dokunana kadar hiçbir şey gönderilmez.",
+  "hilfe.fehler.technik.t": "SoLo bu cihazda teknik hatalar fark etti. Bunlar sorulara verdiğiniz cevapları içermez ve sadece kutuyu işaretlerseniz eklenir.",
+  "hilfe.fehler.technik": "Teknik hata mesajını ekleyin ({n})",
+  "hilfe.faq.pin.f": "PIN’inizi mi unuttunuz?"
 }
