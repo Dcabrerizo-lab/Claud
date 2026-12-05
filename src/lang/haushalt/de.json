@@ -152,7 +152,7 @@
   "hb.hw.nk.d": "Die Nachzahlung zählt im Monat, in dem sie fällig ist, zu den Kosten der Unterkunft (§ 22 Abs. 1 SGB II, § 35 SGB XII). Das kann auch helfen, wenn du sonst keine Leistung bekommst. Reich die Abrechnung sofort ein. Mit „Brief prüfen“ kannst du die Abrechnung prüfen. Stell den Antrag noch im Monat, in dem sie fällig ist.",
   "hb.hw.brief": "Abrechnung prüfen",
   "hb.hw.kaputt": "Etwas Wichtiges ist kaputt? Dafür ist möglicherweise ein Darlehen vom Amt möglich.",
-  "hb.hw.kaputt.d": "Mit Grundsicherungsgeld gibt das Jobcenter für einen unaufschiebbaren Bedarf, zum Beispiel einen neuen Kühlschrank, möglicherweise ein Darlehen (§ 24 Abs. 1 SGB II). Es wird später in Raten mit der Leistung verrechnet (§ 42a SGB II). Beim Sozialamt gilt das ähnlich (§ 37 Abs. 1 SGB XII). Stell den Antrag, bevor du kaufst.",
+  "hb.hw.kaputt.d": "Mit Grundsicherungsgeld gibt das Jobcenter für einen unaufschiebbaren Bedarf, zum Beispiel einen neuen Kühlschrank, möglicherweise ein Darlehen (§ 24 Abs. 1 SGB II). Es wird später in Raten mit der Leistung verrechnet (§ 42a SGB II): jeden Monat 5 % des Regelbedarfs. Wäre die Rückzahlung im Einzelfall unbillig, ist ein Erlass möglich (§ 44 SGB II). Beim Sozialamt gilt das ähnlich (§ 37 Abs. 1 SGB XII). Stell den Antrag, bevor du kaufst.",
   "hb.hw.but": "Für Schulsachen, Klassenfahrt, Mittagessen oder Verein gibt es möglicherweise Geld.",
   "hb.hw.but.d": "Das Bildungspaket (Bildung und Teilhabe) bekommen Familien mit Grundsicherungsgeld, Sozialhilfe, Wohngeld oder Kinderzuschlag (§ 28 SGB II, § 34 SGB XII, § 6b BKGG). Der Leistungs-Check zeigt, ob es für dich in Frage kommt.",
   "hb.hw.schulden": "Du zahlst Raten oder Schulden. Es gibt kostenlose Hilfe und den Pfändungsrechner.",

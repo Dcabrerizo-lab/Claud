@@ -331,6 +331,24 @@ nicht abrufbar, nicht geprüft).
 `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node tools/gesetze-waechter.js --pruefen` (etwa 5 bis 8 Minuten).
 Ohne `GW_OHNE_GII=1` werden alle Quellen gelesen. Ein Befund erscheint dann nur im Bericht (kein Issue).
 
+## Bildvergleich
+
+Workflow: `.github/workflows/bildvergleich.yml` (mittwochs 03:17 UTC, von Hand, Probelauf bei Push auf Arbeitszweige). Werkzeug: `tools/bildvergleich.js`. Label: `pruefung-bild`.
+
+| Was | Wie |
+|---|---|
+| Umfang | Start-Version wie im Store (`UMFANG=start`, `dist/solo-start.html`), 13 Sprachen (de en ar tr ru uk pl ro fr fa fa-AF ps so), 360 und 412 px breit, 780 px hoch. 13 Ansichten: Start, Leistungs-Check mit Beispiel-Haushalt, Briefe, Pflegegrad, Fristen und Anträge (Übersicht, Fristen, Meine Anträge), Einstellungen (Übersicht und 5 Unterseiten) |
+| Schriften | wie auf dem Handy: Atkinson Hyperlegible und Nunito (liefert die App mit), Roboto und Noto Sans Arabic statt Systemschrift (@fontsource 5.3.0, feste Versionen). Ohne sie hängen Umbrüche von den Schriften des Rechners ab |
+| Befund: Überlauf | Seite scrollt seitlich, oder ein Element ragt über den Rand (gewollt seitlich scrollende Behälter ausgenommen) |
+| Befund: abgeschnitten | Text größer als sein Kasten, der abschneidet (overflow hidden/clip, Ellipse, Zeilenbegrenzung) bei Überschrift, Knopf, Reiter, Zeilen-Titel. Gewollt gekürzte Unterzeilen („…“, `.zeile-st`/`.k-t`, z. B. Beschreibung unter einer Briefart) sind nur Hinweis |
+| Befund: Wortumbruch | Wort über zwei Zeilen in Überschriften, Reitern der Leiste unten, Zeilen-Titeln (erlaubt: nach Binde-/Schrägstrich, `hyphens: auto`). Dazu „و“ allein am Zeilenende in kurzen Titeln (bis 4 Wörter) und ein einbuchstabiges Wort allein in einer Zeile |
+| Befund: Überlappung | zwei Bedienelemente überdecken sich (verglichen ohne Innenabstand: der Fuß der Ergebniskarten ist gewollt 14 px in den Innenabstand des Karten-Titels gezogen); ganz unten gescrollt liegt Inhalt unter der festen Leiste |
+| Befund: Richtung | ar, fa, fa-AF, ps: `dir=rtl`, Inhalt rtl, erster Reiter rechts, keine fest links ausgerichteten Absätze; übrige Sprachen ltr |
+| Hinweis: Pixelvergleich | Bilder je Sprache/Breite/Ansicht im Artefakt `bildvergleich-bilder` (30 Tage). Der Lauf lädt die Bilder des letzten main-Laufs und meldet Bilder mit ≥ 1 % geänderten Pixeln (Farbabstand > 32). Nur Hinweis: Textänderungen ändern Bilder gewollt |
+
+**Befund abarbeiten:** Issue `pruefung-bild` öffnen, Zeile lesen (Sprache, Breite, Ansicht, was). Bild im Artefakt des Laufs ansehen (`<sprache>-<breite>-<ansicht>.png`). Lokal nachstellen: `UMFANG=start node scripts/build.js`, dann `SCHRIFTEN=<Ordner mit @fontsource> node tools/bildvergleich.js --sprachen ru --breiten 360 --ansichten einst-sicher` (Bilder und `befunde.json` in `bildvergleich-aus/`). Beheben meist in `src/template.html` (CSS) oder im Text (z. B. geschütztes Leerzeichen nach „و“). Ein Lauf ohne Befund schließt das Issue selbst.
+
+**Stand 03.12.2026:** behoben: Überschriften neben den Werkzeugen oben brachen mitten im Wort (ru, uk, pl, so bei 360 px; Platzhalter statt Rand, das Wort rutscht unter die Werkzeuge); „و“ allein am Zeilenende in fa/fa-AF (Reiter „مهلت‌ها و درخواست‌ها“, „امنیت و …“: geschütztes Leerzeichen). Die gemeldete Datenschutzzeile auf Somali unter der Leiste unten ließ sich im Web-Stand (360/412 px, Höhen 640–1000) nicht nachstellen; die Prüfung „unter der festen Leiste“ deckt den Fall künftig ab.
 ## Fototest (ML Kit)
 
 Stand 03.12.2026. Prüft, wie gut „Brief prüfen → Foto“ echte Handyfotos liest: mit der Texterkennung der Android-App (Google ML Kit, auf dem Gerät) und der Auswertung der App (`erweiterungen/brief-lesen.js`).
@@ -372,3 +390,61 @@ Alle 47 Fotos gelesen, kein Absturz, kein Foto ohne Text (auch das quer fotograf
 | M15 Betriebskosten | vm ✓ | vm/abrechnung ✓ | leer | – | 4/6 | nk-voraus 150 statt 1800; nk-heiz leer |
 
 Hauptbefund: ML Kit liefert den Text **in Blöcken**, nicht Zeile für Zeile. Im Briefkopf stehen dadurch die Bezeichnungen („Datum“, „Aktenzeichen“) getrennt von ihren Werten, ebenso Tabellenspalten (Bezeichnung und Betrag). Daher fehlt das Briefdatum meist (13 von 15 Briefen), und Tabellenwerte sind oft leer oder einer falschen Zeile zugeordnet. Möglicher Weg: Zeilen im TextRecognition-Plugin nach ihrer Lage auf dem Bild ordnen, oder `brief-lesen.js` auf getrennte Bezeichnung/Wert einstellen (beides nicht Teil dieses Tests). Aufnahmeart: schief, geknickt und Schatten kosten nur einzelne Werte (z. B. M08 geknickt: als Bescheid statt Anhörung vorgeschlagen; M02 schief: Wohngeldbetrag verloren).
+
+### Lauf nach PR #267 (03.12.2026, Emulator API 35, Lauf 47217977565)
+
+Stand: Plugin ordnet die Zeilen nach ihrer Lage im Bild (mit Ausgleich der Schräglage), Brieflesen im Foto-Modus. Android-Paket gebaut, alle 47 Fotos gelesen, kein Absturz, kein Foto ohne Text. Je Brief: ok 74, leer 14, falsch 1 (erster Lauf: ok 52, leer 30, falsch 7).
+
+| Brief | Art | Vorschlag | Datum | Frist (gelesen) | Felder ok/erwartet | falsch | Abweichungen |
+|---|---|---|---|---|---|---|---|
+| M01 Jobcenter Bewilligung | jc ✓ | jc/bescheid ✓ | ✓ | Monat | 3/9 | 0 | Regelbedarf, Unterkunft, Kindergeld, Einkommen, Heizung, Miete leer |
+| M02 Wohngeld | wg ✓ | wg/bescheid ✓ | ✓ | Monat | 3/7 | 0 | Einkommen, Miete, Haushalt leer |
+| M03 Kinderzuschlag | fk ✓ | fk/bescheid ✓ | ✓ | Monat | 5/5 | 0 | – |
+| M04 Kindergeld Aufhebung | kg ✓ | fk/kg ✓ | ✓ | – | – | 0 | – |
+| M05 Grundsicherung im Alter | sa ✓ | sa/bescheid ✓ | ✓ | Monat | 5/7 | 0 | Einkommen, Zahlbetrag leer |
+| M06 Mahnbescheid | – ✓ | an/mb ✓ | ✓ | – | – | 0 | – |
+| M07 Inkasso | – ✓ | an/inkasso ✓ | ✓ | – | – | 0 | – |
+| M08 Anhörung | anh ✓ | jc/anh ✓ | ✓ | 18.12.2026 ✓ | – | 0 | – |
+| M09 Mitwirkung | mit ✓ | jc/mit ✓ | ✓ | 15.12.2026 ✓ | – | 0 | – |
+| M10 Meldetermin | termin ✓ | jc/termin ✓ | ✓ | 10.12.2026 ✓ | – | 0 | – |
+| M11 Antragsformular | af ✓ | af/af ✓ | – | – | – | 0 | – |
+| M12 Aufhebung/Erstattung | jc ✓ | jc/bescheid ✓ | ✓ | Monat | 2/2 | 0 | – |
+| M13 Pflegegrad | pk ✓ | pk/pflege ✓ | ✓ | Monat | 2/2 | 0 | – |
+| M14 Rente | – ✓ | an/bescheid ✓ | ✓ | – | – | 0 | – |
+| M15 Betriebskosten | vm ✓ | vm/abrechnung ✓ | leer | – | 4/6 | 1 | Wohnfläche 480 statt 72 (behoben, siehe unten); Heizkosten leer |
+
+Der Vergleich (`tools/fotos-vergleich.js`) las bis zu diesem Lauf ohne Foto-Modus, die App liest Fotos immer im Foto-Modus. Das ist angeglichen. Die erkannten Texte des Laufs liegen als Regressionssatz in `test/fotos-mlkit-lage` (`test/test-fotos-ocr.js`, Teil 1c).
+
+### Lauf 2 nach PR #267 (03./04.12.2026, Emulator API 35, Lauf 47224080291)
+
+Stand 34a904fe9 (PR #267, gemergt als 584265abc). Alle 47 Fotos gelesen, kein Absturz, 0 Fotos ohne Text. Je Brief: ok 75, leer 14, falsch 0 (Lauf davor: ok 74, leer 14, falsch 1).
+
+| Brief | Datum | Felder ok/erwartet | falsch | leer |
+|---|---|---|---|---|
+| M01 | ok | 3/9 | 0 | Regelbedarf, KdU, Kindergeld, Einkommen, Heizung, Miete |
+| M02 | ok | 3/7 | 0 | Einkommen, Miete, Kaltmiete, Haushalt |
+| M03 | ok | 5/5 | 0 | – |
+| M05 | ok | 5/7 | 0 | Einkommen, Zahlbetrag |
+| M12, M13 | ok | 2/2 | 0 | – |
+| M15 | leer | 5/6 | 0 | Datum, Heizkosten |
+| M04, M06–M11, M14 | Art, Vorschlag und Frist richtig | 0 | – |
+
+Grenze: Einzelfotos nur von Seite 2 (m04/f2, m06/f2, m12/f2, m15/f2) erkennen die Art nicht. Es gibt keinen falschen Wert, die App fragt nach.
+
+### Prüfvermerk (03.12.2026, PR #267, unabhängige Prüfung)
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Zwei Durchläufe der Texterkennung standen doppelt (mit unsichtbaren Marken) im Textfeld der Pflege-Prüfung und gingen an Erklärungen, Fristen und „Formular erklären“ | mittel | `BriefLesen.einDurchlauf`: Nur `BriefLesen.lies` und der Vorschlag bekommen beide Durchläufe, alles andere den ersten | `src/app.js` (briefAnwenden, runLocal) |
+| Android: Zeilen wurden nur nach der Höhe im Bild verbunden. Bei 2 bis 3° Schräglage steht der Betrag am rechten Rand eine Zeile höher oder tiefer: fremder Betrag in der Zeile der Bezeichnung | hoch | Lage vor dem Ordnen um die Schräglage zurückdrehen (Eckpunkte der Zeilen, Median); im Lauf bei den schiefen Fotos kein falscher Wert | `TextRecognitionPlugin.java`, Lauf 47217977565 |
+| Android: `OutOfMemoryError` beim Dekodieren großer Fotos wurde nicht gefangen (Absturz des Aufrufs) | mittel | `catch (Throwable)`, dann der alte Weg direkt aus der Datei | `TextRecognitionPlugin.java` |
+| Summenprüfung löschte bei sauberem Text (PDF, eingefügt) richtige Werte, wenn der Bescheid weitere Posten hat (Mehrbedarf Ernährung, Beiträge Krankenversicherung, Paar-Regelsatz, Aufrechnung) | mittel | Ohne Foto bleiben Werte in der Zeile ihres Stichworts; beim Foto bleiben sie leer | `tabellePruefen`, Test Teil 3 |
+| Heizkosten über der Summe der eigenen Kosten wurden durch 100 geteilt (geraten) | mittel | leer und unsicher | `lies1`, Test Teil 3 |
+| „Datum allein vor Seite 1 von N“ nahm auch ein Datum nach „vom/bis/geboren“ oder in der Zukunft (Beginn, Ende der Bewilligung) | mittel | beides ausgeschlossen | `bescheidDatum`, Test Teil 3 |
+| Lauf: „Gesamtwohnfläche: 480 m²“ als eigene Wohnfläche gelesen | hoch | Wortgrenze vor „Wohnfläche“; eigene Fläche nicht kleiner als Gesamtfläche → beide leer | Lauf 47217977565, M15 |
+| Lauf: „bei der Muster-Krankenkasse“ (Zusatz unter dem Namen) und Fußzeile mit Öffnungszeiten als Stelle; nur „Jobcenter“ ohne Ort | hoch (Empfänger) | solche Zeilen sind keine Stelle, bloßes Gattungswort bleibt leer | Lauf 47217977565, M13, M01 |
+| Lauf: geknickte Anhörung („Anhôrung nach ş 24 Zehntes Buch“) als Bescheid vorgeschlagen | mittel | Lesefehler in den Merkmalen der Anhörung zugelassen | Lauf 47217977565, M08 |
+| Regelbedarfsstufen der Summenprüfung kommen aus `src/rules.js` (keine Zahl doppelt). 2026 gelten die Beträge von 2025 weiter | – | keine | § 1 Abs. 2 RBSFV 2026, gesetze-im-internet.de, abgerufen 03.12.2026 |
+| Mahnbescheid: Widerspruch binnen zwei Wochen ab Zustellung; Vollstreckungsbescheid: Einspruch | – | keine | § 692 Abs. 1 Nr. 3, § 700 ZPO, gesetze-im-internet.de, abgerufen 03.12.2026 |
+
+Offen: (1) Beträge für 2027 sind in dieser Prüfung nicht geprüft; weicht ein Regelsatz im Bescheid von den Stufen der App ab, bleibt er beim Foto leer, wenn keine Summe ihn bestätigt (sichere Richtung). (2) Ein Foto, das nur Seite 2 zeigt, wird allein oft nicht richtig eingeordnet (M04, M06, M12, M15); die App fragt dann nach. (3) Knicke und starke Perspektive gleicht das Plugin nicht aus; dort bleiben Werte leer. (4) Die Texterkennung im Browser (Tesseract, zweiter Durchlauf) ist nur über die gespeicherten Texte geprüft, nicht im Gerät.

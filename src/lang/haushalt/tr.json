@@ -152,7 +152,7 @@
   "hb.hw.nk.d": "Ek ödeme, vadesinin geldiği ayda konut giderlerine sayılır (§ 22 Abs. 1 SGB II, § 35 SGB XII). Bu, başka yardım almasan da yardımcı olabilir. Hesabı hemen teslim et. „Mektup kontrol“ ile hesabı kontrol edebilirsin. Başvuruyu ödemenin vadesinin geldiği ay içinde yap.",
   "hb.hw.brief": "Hesabı kontrol et",
   "hb.hw.kaputt": "Önemli bir şey mi bozuldu? Kurumdan bir borç almak mümkün olabilir.",
-  "hb.hw.kaputt.d": "Grundsicherungsgeld alıyorsan Jobcenter ertelenemeyen bir ihtiyaç için, örneğin yeni bir buzdolabı, belki bir borç verir (§ 24 Abs. 1 SGB II). Bu sonra taksitlerle yardımdan düşülür (§ 42a SGB II). Sosyal dairede (Sozialamt) de benzerdir (§ 37 Abs. 1 SGB XII). Satın almadan önce başvur.",
+  "hb.hw.kaputt.d": "Grundsicherungsgeld alıyorsan Jobcenter ertelenemeyen bir ihtiyaç için, örneğin yeni bir buzdolabı, belki bir borç verir (§ 24 Abs. 1 SGB II). Bu sonra taksitlerle yardımdan düşülür (§ 42a SGB II): her ay temel ihtiyacın (Regelbedarf) %5’i. Geri ödeme somut durumda hakkaniyete aykırı olursa, borç silinebilir (§ 44 SGB II). Sosyal dairede (Sozialamt) de benzerdir (§ 37 Abs. 1 SGB XII). Satın almadan önce başvur.",
   "hb.hw.but": "Okul malzemeleri, sınıf gezisi, öğle yemeği veya kulüp için para olabilir.",
   "hb.hw.but.d": "Eğitim paketini (Bildung und Teilhabe) Grundsicherungsgeld, sosyal yardım, kira yardımı (Wohngeld) veya çocuk ek yardımı (Kinderzuschlag) alan aileler alır (§ 28 SGB II, § 34 SGB XII, § 6b BKGG). Yardım kontrolü senin için söz konusu olup olmadığını gösterir.",
   "hb.hw.schulden": "Taksit veya borç ödüyorsun. Ücretsiz yardım ve haciz hesaplayıcısı var.",

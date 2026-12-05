@@ -1,0 +1,119 @@
+# Prüfung „Bildvergleich“ (Freigabe David 03.12.2026, Prüf-Workflows): Web-Fassung der Start-Version (dist/solo-start.html, wie im Store)
+# in 13 Sprachen bei 360 und 412 px. tools/bildvergleich.js prüft die Hauptansichten maschinell: horizontaler Überlauf, abgeschnittene Texte,
+# Umbruch mitten im Wort in Überschriften/Reitern, überlappende Bedienelemente, Schreibrichtung (rtl). Referenzbilder als Artefakt;
+# Pixelvergleich mit dem letzten main-Lauf nur als Hinweis (Textänderungen ändern Bilder gewollt).
+# Schriften: wie auf dem Handy (App liefert Atkinson Hyperlegible + Nunito, System Roboto + Noto Sans Arabic), feste Versionen von @fontsource,
+# damit Umbrüche nicht von den Schriften des Runners abhängen.
+# Befund → Issue mit Label „pruefung-bild“ (ein offenes Issue wird aktualisiert, nie doppelt); ohne Befund wird es geschlossen.
+name: Bildvergleich
+
+on:
+  schedule:
+    - cron: '17 3 * * 3'   # mittwochs 03:17 UTC (außerhalb 6–9 Uhr Pacific)
+  workflow_dispatch:
+  # Erster Lauf auf dem Arbeitszweig (workflow_dispatch geht erst, wenn die Datei auf main liegt)
+  push:
+    branches-ignore: ['main']
+    paths: ['.github/workflows/bildvergleich.yml', 'tools/bildvergleich.js']
+
+permissions:
+  contents: read
+  issues: write
+  actions: read   # Bilder des letzten main-Laufs für den Pixelvergleich laden
+
+concurrency:
+  group: bildvergleich-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bild:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Playwright-Version für den Browser-Zwischenspeicher
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - name: Browser installieren (bis zu 3 Versuche)
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Systempakete für den Browser (bei Treffer im Zwischenspeicher)
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Schriften wie auf dem Handy (feste Versionen, außerhalb des Repos)
+        run: |
+          mkdir -p "$RUNNER_TEMP/fs" && cd "$RUNNER_TEMP/fs" && npm init -y >/dev/null
+          npm install --no-audit --no-fund --ignore-scripts @fontsource/atkinson-hyperlegible@5.3.0 @fontsource/nunito@5.3.0 @fontsource/roboto@5.3.0 @fontsource/noto-sans-arabic@5.3.0
+      - name: Start-Version bauen
+        run: UMFANG=start node scripts/build.js
+      - name: Bilder des letzten main-Laufs (für den Pixelvergleich)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          id=$(gh run list --workflow bildvergleich.yml --branch main --limit 10 --json databaseId,status --jq '[.[] | select(.status=="completed")][0].databaseId // empty')
+          [ -n "$id" ] && gh run download "$id" --name bildvergleich-bilder --dir "$RUNNER_TEMP/alt" && echo "VERGLEICH=--vergleich $RUNNER_TEMP/alt" >> "$GITHUB_ENV" || echo "Kein früherer main-Lauf mit Bildern."
+      - name: Prüfen
+        id: aus
+        env:
+          SCHRIFTEN: ${{ runner.temp }}/fs/node_modules
+        run: |
+          set +e
+          node tools/bildvergleich.js --aus "$RUNNER_TEMP/bv" $VERGLEICH
+          rc=$?
+          cat "$RUNNER_TEMP/bv/bericht.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          [ $rc -le 1 ]
+      - name: Bilder und Bericht als Artefakt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: bildvergleich-bilder
+          path: ${{ runner.temp }}/bv/bilder/
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Bericht als Artefakt
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: bildvergleich-bericht
+          path: |
+            ${{ runner.temp }}/bv/bericht.md
+            ${{ runner.temp }}/bv/befunde.json
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: Issue anlegen oder aktualisieren
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RC: ${{ steps.aus.outputs.rc }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          label=pruefung-bild
+          gh label create "$label" --color 5319E7 --description "Automatische Prüfung: Bildvergleich (Darstellung in 13 Sprachen)" 2>/dev/null || true
+          offen=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          { head -c 60000 "$RUNNER_TEMP/bv/bericht.md"; echo; echo "Lauf (Bilder im Artefakt „bildvergleich-bilder“): $LAUF"; } > "$RUNNER_TEMP/issue.md"
+          if [ "$RC" = "1" ]; then
+            if [ -n "$offen" ]; then
+              gh issue edit "$offen" --body-file "$RUNNER_TEMP/issue.md"
+              gh issue comment "$offen" --body "Neuer Lauf mit Befund ($(date -u +%d.%m.%Y)): $LAUF"
+            else
+              gh issue create --title "Bildvergleich: Darstellungsfehler in der App" --label "$label" --body-file "$RUNNER_TEMP/issue.md"
+            fi
+            exit 1
+          elif [ -n "$offen" ]; then
+            gh issue close "$offen" --comment "Kein Befund mehr ($(date -u +%d.%m.%Y)): $LAUF"
+          fi
+      - name: Probelauf auf dem Arbeitszweig (kein Issue)
+        if: github.event_name == 'push' && steps.aus.outputs.rc == '1'
+        run: echo "Befund im Probelauf, siehe Zusammenfassung"; exit 1

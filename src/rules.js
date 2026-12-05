@@ -124,7 +124,7 @@ const Rules = (function () {
     krank: { satz: 0.7, nettoMax: 0.9, bbg: 5812.5, bbg2027: 6375, abzug: 0.125, wochen: 78 },
     // Pauschale für Versicherungen bei Einkommen, das kein Lohn ist (§ 6 Abs. 1 Nr. 1 GrusiGV)
     versPauschale: 30,
-    // § 7 Abs. 3 und 5 AsylbLG (https://www.buzer.de/7_AsylbLG.htm, Abruf 24.11.2026): 25 % vom Lohn frei, 200 € Vermögen je Person
+    // § 7 Abs. 3 und 5 AsylbLG (https://www.gesetze-im-internet.de/asylblg/__7.html, Abruf 03.12.2026): 25 % vom Lohn frei, 200 € Vermögen je Person
     asylblg: { vermFrei: 200, lohnFrei: 0.25 },
     // Elterngeld: bis 300 € frei beim Wohngeld (§ 10 Abs. 1 BEEG); bei Grundsicherung und Kinderzuschlag nur, wenn vor der Geburt Einkommen da war (§ 10 Abs. 5 BEEG)
     elterngeldFrei: 300,
@@ -136,6 +136,12 @@ const Rules = (function () {
     // Unsichere Teile ohne feste Zahl (die App rechnet sie nicht, sondern verbreitert den Bereich „möglich“):
     // Mittagessen in der Werkstatt (§ 42b Abs. 2 SGB XII), Wohnkosten bei den Eltern ohne Mietvertrag (§ 42a Abs. 3) oder im Wohnheim (§ 42a Abs. 5)
     offen: { essen: 90, elternKdu: 300, heimKdu: 700 },
+    // Mittagessen in der Werkstatt je Arbeitstag: ein Dreißigstel des Sachbezugswerts Mittagessen (§ 42b Abs. 2 Satz 3 SGB XII i. V. m.
+    // § 2 Abs. 1 Satz 2 Nr. 2 SvEV: 2026 Mittagessen 137 € -> 4,57 €; https://www.gesetze-im-internet.de/sgb_12/__42b.html, /svev/__2.html, Abruf 3.12.2026).
+    // 2027 Mittagessen 141 € -> 4,70 €: Siebzehnte Verordnung zur Änderung der SvEV vom 26.10.2026, BGBl. 2026 I Nr. 324, ausgegeben 29.10.2026,
+    // in Kraft 1.1.2027 (BR-Drs. 503/26, Zustimmung Bundesrat 16.10.2026); https://www.recht.bund.de/bgbl/1/2026/324/VO.html, Abruf 3.12.2026.
+    // Jahre ohne verkündeten Wert (ab 2028): kein Betrag je Arbeitstag; die Schätzung bleibt offen.essen.
+    essenTag: { 2026: 137 / 30, 2027: 141 / 30 },
     // Mehrbedarfe: Alleinerziehende § 21 Abs. 3 SGB II / § 30 Abs. 3 SGB XII; Merkzeichen G bei Rentenalter oder voller Erwerbsminderung § 30 Abs. 1 SGB XII (17 %)
     mehr: { ae36: 0.36, aeJeKind: 0.12, aeMax: 0.6, g: 0.17, teilhabe: 0.35, schwanger: 0.17, ernaehrung: 0.2,
       // Dezentrale Warmwasserbereitung (§ 21 Abs. 7 SGB II, § 30 Abs. 7 SGB XII): Anteil am Regelbedarf je Person
@@ -187,6 +193,23 @@ const Rules = (function () {
     eg: { pausch: 1230 / 12, bonus: 0.1, bonusMin: 75, min: 300, max: 1800, satz: 0.67, satzHoch: 0.65, grenzeUnten: 1000, grenzeOben: 1200, monate: 12, partner: 2, einkommenGrenze: 175000, deckel: 2770, mehrling: 300, svPausch: 0.09 + 0.10 + 0.02 },
     // Hilfe zur Pflege (§§ 61 ff., 85 SGB XII): Einkommensgrenze 2 × RS1 + Wohnkosten + 70 % RS1 je weiterer Person; Vermögen 10.000 € je Erwachsenem
     hzp: { grund: 2, familie: 0.7 },
+    // Verbands-Funde 03.12.2026 (Caritas, Diakonie, VdK, SoVD, Lebenshilfe, bvkm; Fable). Wortlaut jeweils gesetze-im-internet.de, Abruf 03.12.2026:
+    // Barbetrag im Heim mindestens 27 % der Regelbedarfsstufe 1 für Volljährige (§ 27b Abs. 3 Satz 2 Nr. 1 SGB XII), dazu Bekleidungspauschale (Abs. 4, Land)
+    barbetragQuote: 0.27,
+    // Pflegehilfsmittel: Zuzahlung 10 %, höchstens 25 € je Hilfsmittel, ab 18, nicht bei Verbrauchsmitteln (§ 40 Abs. 3 Satz 4 SGB XI);
+    // Entscheidung binnen 3 Wochen (5 mit Pflegefachperson/Medizinischem Dienst), sonst Genehmigungsfiktion (§ 40 Abs. 7 SGB XI)
+    pflegeHmZuzahl: { quote: 10, max: 25 },
+    // Selbst genutztes Wohneigentum geschützt bis 140 m² (Haus) bzw. 130 m² (Wohnung), mehr als 4 Personen: +20 m² je weitere Person (§ 12 Abs. 1
+    // Satz 2 Nr. 5 SGB II); in der Karenzzeit (1 Jahr ab erstem Leistungsmonat, § 22 Abs. 1 Satz 2 SGB II) gar nicht als Vermögen (§ 12 Abs. 1 Satz 3)
+    sgb2Eigentum: { haus: 140, wohnung: 130, personen: 4, je: 20 },
+    // Hinzuverdienstgrenze Erwerbsminderungsrente (§ 96a Abs. 1c SGB VI): volle EM 3/8 der 14fachen monatlichen Bezugsgröße (= 5,25fach),
+    // teilweise EM mindestens 6/8 der 14fachen (= 10,5fach; individuell höher möglich). 2026: 20.763,75 € / 41.527,50 € (Bezugsgröße 3.955 €,
+    // famvers.bezug2026); bestätigt durch DRV-Meldung „Erwerbsminderungsrente: Hinzuverdienstgrenzen, Arbeitserprobung“ vom 22.01.2026 (Abruf 03.12.2026)
+    emHinzu: { voll: 14 * 3 / 8, teilMin: 14 * 6 / 8 },
+    // Witwen-/Witwerrente (§ 97 SGB VI): Einkommen über dem 26,4fachen aktuellen Rentenwert (+5,6fach je waisenrentenberechtigtem Kind) wird zu
+    // 40 % angerechnet; nicht solange der Rentenartfaktor 1,0 ist (Sterbevierteljahr, § 97 Abs. 1 Satz 2, § 67 Nr. 5 und 6 SGB VI). Beträge
+    // 1.7.2026-30.6.2027 laut DRV-Meldung „Ab Juli können Hinterbliebene mehr hinzuverdienen“ vom 13.07.2026 (Abruf 03.12.2026). Antrag: § 115 Abs. 1 SGB VI
+    witwenrente: { frei: 1122.53, kind: 238.11, quote: 40, gueltigBis: '2027-06-30' },
     // Blindenhilfe (§ 72 SGB XII): gleiche Einkommensgrenze wie Hilfe zur Pflege (§ 85); vom Einkommen über der Grenze
     // werden höchstens 40 % eingesetzt (§ 87 Abs. 1 Satz 3); Landesblindengeld wird voll angerechnet (§ 72 Abs. 1 Satz 2)
     blh: { einsatzUeber: 0.4 },
@@ -930,8 +953,16 @@ const Rules = (function () {
       egNach: blank(inp.egNach) ? null : num(inp.egNach), egKinder: Math.min(3, Math.max(1, Number(inp.egKinder) | 0)), asyl: inp.aufenthalt === 'asyl' || inp.aufenthalt === 'ausreise',
       // ausreisepflichtig ohne Duldung (§ 1 Abs. 1 Nr. 5 AsylbLG): sonst wie asyl, aber kein Wohngeld und kein WBS
       ausreise: inp.aufenthalt === 'ausreise',
-      // Bezug von Asylbewerberleistungen: Einkommensart „asylblg“ einer Person, nur zusammen mit Aufenthalt „asyl“
-      asylBezug: (inp.aufenthalt === 'asyl' || inp.aufenthalt === 'ausreise') && (inp.art1 === 'asylblg' || (adults === 2 && inp.art2 === 'asylblg') || (Array.isArray(inp.einkommen) && inp.einkommen.some((x) => x && x.art === 'asylblg'))),
+      // Humanitäre Aufenthaltserlaubnis (§ 23 Abs. 1, § 23a, § 25 Abs. 3 bis 5 AufenthG; Funde AWO/Paritätischer/DRK 03.12.2026): Mit § 23 Abs. 1
+      // (Krieg), § 25 Abs. 4 Satz 1 und § 25 Abs. 5 (Aussetzung der Abschiebung unter 18 Monate) gilt das AsylbLG (§ 1 Abs. 1 Nr. 3 AsylbLG), dann
+      // kein Grundsicherungsgeld und keine Sozialhilfe (§ 7 Abs. 1 Satz 2 Nr. 3 SGB II, § 23 Abs. 2 SGB XII). Kindergeld, Elterngeld und
+      // Unterhaltsvorschuss mit allen diesen Titeln nur mit Erwerbstätigkeit, Elternzeit, Geldleistungen nach dem SGB III oder nach 15 Monaten
+      // (§ 62 Abs. 2 Nr. 2 Buchst. c, Nr. 3, 4 EStG; § 1 Abs. 7 BEEG; § 1 Abs. 2a UVG). Die App kennt den Paragrafen nicht: höchstens „möglich“
+      // (besondere()). Quellen: gesetze-im-internet.de/asylblg/__1.html, sgb_2/__7.html, estg/__62.html, beeg/__1.html, uhvorschg/__1.html,
+      // baf_g/__8.html (Abruf 03.12.2026).
+      human: inp.aufenthalt === 'human',
+      // Bezug von Asylbewerberleistungen: Einkommensart „asylblg“ einer Person, nur zusammen mit Aufenthalt „asyl“, „ausreise“ oder „human“
+      asylBezug: (inp.aufenthalt === 'asyl' || inp.aufenthalt === 'ausreise' || inp.aufenthalt === 'human') && (inp.art1 === 'asylblg' || (adults === 2 && inp.art2 === 'asylblg') || (Array.isArray(inp.einkommen) && inp.einkommen.some((x) => x && x.art === 'asylblg'))),
       wohnform: inp.wohnform === 'eltern' || inp.wohnform === 'heim' ? inp.wohnform : '', wfbmEssen: !!inp.wfbmEssen,
       mieteGegeben: !blank(inp.miete) && num(inp.miete) > 0,
       // Heizkosten (freiwillig): nur gültig, wenn kleiner als die Warmmiete
@@ -1331,7 +1362,9 @@ const Rules = (function () {
   function wohngeld0(h) {
     const id = 'wohngeld';
     if (h.bezug.grundsicherungsgeld || sozialamtEigen(h)) return mk(id, 'nein', 'ausschluss', [['wohngeld.ausschluss']]);
-    if (h.bezug.wohngeld) return mk(id, 'na', 'na', [['wohngeld.na']]);
+    // § 27 Abs. 1 WoGG (https://www.gesetze-im-internet.de/wogg/__27.html, Abruf 03.12.2026): neu beantragen bei mehr Haushaltsmitgliedern,
+    // Miete mehr als 10 % höher oder Einkommen mehr als 10 % niedriger, wenn das Wohngeld dadurch steigt
+    if (h.bezug.wohngeld) return mk(id, 'na', 'na', [['wohngeld.na'], ['wohngeld.neu']]);
     // Bei den Eltern: Wohngeld gibt es nur für den ganzen Haushalt (Antrag der Eltern); im Wohnheim geht die Grundsicherung vor
     if (h.wohnform) return mk(id, 'nein', 'vorausFehlt', [['wohngeld.' + h.wohnform]]);
     const vermLimit = R.wohngeld.vermoegenErste + R.wohngeld.vermoegenJeWeitere * (h.persons - 1);
@@ -1657,7 +1690,10 @@ const Rules = (function () {
     const r0 = ggeldRechnung0(dRegel ? { ...h, regel: h.regel - dRegel, regelElt: h.regelElt - dRegel } : h);
     // Lage der zwei Wege (wegeLage) bleibt erhalten
     const hm = (x, key) => { const o = hoechstensMoeglich(x, key); if (x.lage && o !== x) Object.defineProperty(o, 'lage', { value: x.lage }); return o; };
-    const r1 = eltern ? hm(r0, 'ggeld.u25Eltern') : r0;
+    // Ausnahme § 9 Abs. 3 SGB II (https://www.gesetze-im-internet.de/sgb_2/__9.html, Abruf 03.12.2026): Schwanger oder mit eigenem Kind unter 6
+    // zählen Einkommen und Vermögen der Eltern nicht (§ 9 Abs. 2 Satz 2 gilt nicht). Weiter höchstens „möglich“ (Alter, Haushalt), anderer Text.
+    const u25Ausn = eltern && h.adults === 1 && h.alterJahre && h.alterJahre < 25 && (h.schwanger || h.baby === 'bald' || h.kidsU6 > 0);
+    const r1 = eltern ? hm(r0, u25Ausn ? 'ggeld.u25Ausnahme' : 'ggeld.u25Eltern') : r0;
     let r = r1;
     if (ausbAus && (r1.level === 'ja' || r1.level === 'vielleicht')) {
       r = mk(r1.id, r1.level, r1.hl, r1.tx.concat([['ggeld.ausbildung']]));
@@ -1670,7 +1706,13 @@ const Rules = (function () {
     // (unfreiwillige Arbeitslosigkeit, § 2 Abs. 3 FreizügG/EU; Befund B-08).
     if (h.ausbildung === 'ich' && h.babBetrieb && h.babWohnt) r = hm(r, 'ggeld.babZuerst');
     if (h.ausbildung === 'kind' && h.young > 0) r = hm(r, 'ggeld.kindStudium');
-    if (h.eu && !h.euJahre5 && h.euArbeit && !h.selbst && !(h.erwerb && h.brutto > 0)) r = hm(r, 'ggeld.euFrueher');
+    if (h.eu && !h.euJahre5 && h.euArbeit && !h.selbst && !(h.erwerb && h.brutto > 0)) {
+      r = hm(r, 'ggeld.euFrueher');
+      // Kinder in der Schule: § 7 Abs. 1 Satz 2 Nr. 2 SGB II schließt nur aus, wer kein Aufenthaltsrecht hat oder es allein zur Arbeitsuche hat
+      // (gesetze-im-internet.de/sgb_2/__7.html, Abruf 03.12.2026); ein Recht aus dem Schulbesuch der Kinder (Art. 10 VO (EU) 492/2011,
+      // eur-lex.europa.eu CELEX 32011R0492, Abruf 03.12.2026) nennt die Vorschrift nicht. Nur Hinweis, Stufe bleibt „möglich“.
+      if ((h.kids > 0 || h.young > 0) && (r.level === 'ja' || r.level === 'vielleicht')) r = mk(r.id, r.level, r.hl, r.tx.concat([['ggeld.euSchule']]));
+    }
     const r2 = vMin && h.vermoegen > vMin ? hoechstensMoeglich(r, h.adults === 2 ? 'ggeld.vermAlter' : 'ggeld.vermAlterEins') : r;
     // Nur das erwachsene Kind ist voll erwerbsgemindert: Es kann eigene Grundsicherung beim Sozialamt bekommen (§ 41 Abs. 3 SGB XII, vorrangig
     // nach § 5 Abs. 2 Satz 2, § 19 Abs. 1 Satz 2 SGB II); das Jobcenter rechnet dann für den Elternteil ohne Bedarf und Einkommen des Kindes.
@@ -1706,7 +1748,7 @@ const Rules = (function () {
     const luecke = bedarf - einkommen;
     mb.offen += ma.offen;
     const behTx = (mb.fest ? [['mehr.teilhabe', { betrag: eur(mb.fest) }]] : []).concat(mb.offen - ma.offen ? [['ggeld.mehrBeh']] : [],
-      ma.tx, h.schwanger ? [['mehr.erstausstattung']] : [],
+      ma.tx, h.schwanger ? [['mehr.erstausstattung'], ['mehr.stiftung']] : [],
       h.kids > 0 && h.land && h.land !== 'BY' ? [['ggeld.schulbuch']] : [], h.miete > 0 ? [['kdu.angemessen']] : []);
     // Puffer gegen ein falsches „eher nicht“ (Vollprüfung 24.11.2026): Kinder ohne Altersangabe können 14 bis 17 sein (471 statt 390 €,
     // § 23 Nr. 1 SGB II; Befund B-04); bei mehreren Kindern ist offen, wessen Unterhalt es ist (B-03); Alter unbekannt in Ausbildung:
@@ -1796,9 +1838,12 @@ const Rules = (function () {
     // § 90 Abs. 4 SGB VIII: Kita und Tagespflege ohne Kostenbeitrag bei Grundsicherung, Wohngeld, Kinderzuschlag, Asylbewerberleistungen.
     // Gilt auch für den Hort als Tageseinrichtung (§ 22 Abs. 1 SGB VIII), nicht für Mittagsbetreuung/Offenen Ganztag der Schule
     // (https://www.gesetze-im-internet.de/sgb_8/__90.html, .../__22.html, Abruf 20.11.2026)
-    const betreuung = (h.kidsU6 > 0 ? [['but.kita']] : []).concat(h.kids > h.kidsU6 ? [['but.hort']] : []);
+    let betreuung = (h.kidsU6 > 0 ? [['but.kita']] : []).concat(h.kids > h.kidsU6 ? [['but.hort']] : []);
     const inhalt = nurJung ? ['but.inhaltJung', { schul: eur(R.but.schulbedarf), teil: eur(R.but.teilhabeMonat) }]
       : h.young === 0 && h.kids > 0 && h.kidsU6 === h.kids ? ['but.inhaltKlein', { teil: eur(R.but.teilhabeMonat) }] : ['but.inhalt', { schul: eur(R.but.schulbedarf), teil: eur(R.but.teilhabeMonat) }];
+    // Lernförderung (§ 28 Abs. 5 SGB II, gesondert zu beantragen nach § 37 Abs. 1 Satz 2) und Schülerbeförderung (§ 28 Abs. 4)
+    // (gesetze-im-internet.de/sgb_2/__28.html, __37.html, Abruf 03.12.2026): Hinweis bei Schulkindern bzw. jungen Erwachsenen
+    if (inhalt[0] !== 'but.inhaltKlein') betreuung = [['but.lern']].concat(betreuung);
     const r = bildungTeilhabe0(h, wg, kz, gg, inhalt, betreuung, hlu);
     return nurJung ? hoechstensMoeglich(r, 'but.azubi') : r;
   }
@@ -1958,7 +2003,8 @@ const Rules = (function () {
   // mit 10.000 € je Person). Unterschiede: Vermutung der Bedarfsdeckung bei Verwandten im Haushalt (§ 39, nicht in der Grundsicherung: § 43 Abs. 5),
   // Mehrbedarf G nur ab der Altersgrenze oder bei voller Erwerbsminderung (§ 30 Abs. 1), Unterhalt (§ 94 Abs. 1a Satz 6: die 100.000-€-Grenze gilt
   // nicht bei Hilfe zum Lebensunterhalt an minderjährige Kinder), kein Antrag nötig (§ 18 Abs. 1: ab Kenntnis des Sozialamts).
-  const HLU_WEG = ['gsa.grenz', 'gsa.emDauer', 'gsa.eltern', 'gsa.heim', 'gsa.mzGBeide', 'ggeld.gemischt', 'ggeld.kindGsa'];
+  // gsa.antrag (§ 44 SGB XII) und gsa.erben (§ 102 Abs. 5 SGB XII: nur Viertes Kapitel) gelten nicht für die Hilfe zum Lebensunterhalt
+  const HLU_WEG = ['gsa.grenz', 'gsa.emDauer', 'gsa.eltern', 'gsa.heim', 'gsa.mzGBeide', 'ggeld.gemischt', 'ggeld.kindGsa', 'gsa.antrag', 'gsa.erben'];
   const HLU_VERWEIS = ['ggeld.vorgezogen', 'gsa.emDauer', 'gsa.eltern'];
   function hilfeLebensunterhalt(h, gsa) {
     const id = 'hlu';
@@ -2026,7 +2072,7 @@ const Rules = (function () {
     // Kindes. Die App kennt Einkommen und Vermögen des Kindes
     // nicht getrennt: weder Betrag noch „nein“ wegen Einkommen oder Vermögen des Haushalts, sondern „möglich“ mit Hinweis.
     // Bis 24.11.2026 rechnete die App hier den ganzen Haushalt („wahrscheinlich, 1.250 €“ bzw. „nein“ bei gut verdienenden Eltern).
-    if (kindNurEM(h) && !h.alter && !h.alterGrenz && h.wohnform === '') return mk(id, 'vielleicht', 'vielleicht', [['ggeld.kindGsa'], ['gsa.eltern']]);
+    if (kindNurEM(h) && !h.alter && !h.alterGrenz && h.wohnform === '') return mk(id, 'vielleicht', 'vielleicht', [['ggeld.kindGsa'], ['gsa.eltern'], ['gsa.antrag'], ['gsa.erben']]);
     if (h.bezug.grundsicherungsgeld) return mk(id, 'nein', 'schonGrund', [['gsa.ggBezug']]);
     // Barbetrag-Verordnung zu § 90 SGB XII: 10.000 € je volljähriger Person, 500 € je überwiegend unterhaltene Person
     const eigen = h.wohnform !== '';
@@ -2037,12 +2083,12 @@ const Rules = (function () {
     const regelP = h.wohnform === 'heim' ? R.regelbedarf.partner : (h.adults === 2 && !eigen ? R.regelbedarf.partner : R.regelbedarf.alleinstehend);
     // Mehrbedarf Merkzeichen G (§ 30 Abs. 1 SGB XII): 17 % des Regelsatzes der Person
     const mehrG = h.mzG ? R.mehr.g * regelP : 0;
-    // § 30 Abs. 4 SGB XII: 35 % bei Eingliederungshilfe für Schule oder Ausbildung (ab 15; nicht für die Werkstatt). Kind unter 18: Alter unbekannt -> nur „möglich“
+    // § 42b Abs. 3 SGB XII (für die Hilfe zum Lebensunterhalt § 30 Abs. 4 entsprechend): 35 % bei Eingliederungshilfe für Schule oder Ausbildung (ab 15; nicht für die Werkstatt). Kind unter 18: Alter unbekannt -> nur „möglich“
     const rpB = regelBhPerson(h);
     const teilFest = h.teilhabe && !h.wfbm && (h.bhPerson === 'erwVor25' || h.bhPerson === 'erwNach25') ? R.mehr.teilhabe * (h.bhPerson === 'erwNach25' && eigen ? regelP : rpB) : 0;
     const teilOffen = h.teilhabe && !h.wfbm && h.bhPerson === 'minder' && !eigen ? R.mehr.teilhabe * rpB : 0;
     let bedarf, kduOffen = 0;
-    // Mehrbedarf G und 35 % für dieselbe Person nicht zusammen (§ 30 Abs. 1 Satz 2 SGB XII): der höhere zählt
+    // Mehrbedarf G und 35 % für dieselbe Person nicht zusammen (§ 42b Abs. 3 Satz 3 SGB XII): der höhere zählt
     const mehrBeh = h.bhPerson === 'erwNach25' || eigen ? Math.max(mehrG, teilFest) : mehrG + teilFest;
     if (h.wohnform === 'eltern') { bedarf = regelP + (h.mieteGegeben ? h.miete : 0) + mehrBeh; if (!h.mieteGegeben) kduOffen = R.offen.elternKdu; }
     else if (h.wohnform === 'heim') { bedarf = regelP + mehrBeh; kduOffen = R.offen.heimKdu; }
@@ -2060,7 +2106,14 @@ const Rules = (function () {
     // Kinderlose um 0,6 % der Rente zu hoch. „Unwahrscheinlich“ erst, wenn es auch mit dem kleineren Netto nicht reicht (Vollprüfung Z4, 26.11.2026).
     const pvOffen = h.nettoGeschaetzt && h.kids + h.young === 0 ? (h.pers || []).reduce((a, x) => a + (x[0] === 'rente' ? lohnParam(h.heute || 2026).pvKinderlos * Math.min(x[1] || 0, lohnParam(h.heute || 2026).bbgKV) : 0), 0) : 0;
     const hatRente = (h.pers || []).some((x) => x[0] === 'rente' && x[1] > 0);
-    const extra = (h.alterGrenz ? [['gsa.grenz']] : []).concat(h.wfbmEssen ? [['gsa.essen']] : [], kduOffen ? [[h.wohnform === 'heim' ? 'gsa.heim' : 'gsa.eltern']] : [],
+    // Antrag wirkt auf den Monatsersten zurück (§ 44 Abs. 2 SGB XII), Bewilligung in der Regel 12 Monate (§ 44 Abs. 3); Erben ersetzen die
+    // Grundsicherung nicht (§ 102 Abs. 5 SGB XII); https://www.gesetze-im-internet.de/sgb_12/__44.html, __102.html, Abruf 3.12.2026.
+    // Nur bei Erwerbsminderung bei den Eltern, im Wohnheim oder mit Werkstatt (junge Erwachsene); nicht bei der Hilfe zum Lebensunterhalt (HLU_WEG).
+    const jungEM = !h.alter && !h.alterGrenz && (h.wfbm || eigen);
+    const essenJahr = Math.floor(h.heute || 2026);
+    const extra = (h.alterGrenz ? [['gsa.grenz']] : []).concat(h.wfbmEssen ? [['gsa.essen']] : [],
+      h.wfbmEssen && R.essenTag[essenJahr] ? [['gsa.essenTag', { betrag: eur2(R.essenTag[essenJahr]), jahr: essenJahr }]] : [], kduOffen ? [[h.wohnform === 'heim' ? 'gsa.heim' : 'gsa.eltern']] : [],
+      jungEM ? [['gsa.antrag'], ['gsa.erben']] : [],
       hatRente && !h.grundrente33 ? [['gsa.grundrente', { max: { eur: R.grundrente.max * R.regelbedarf.alleinstehend } }]] : [], teilFest ? [['mehr.teilhabe', { betrag: eur(teilFest) }]] : [], teilOffen ? [['ggeld.mehrBeh']] : [], maG.tx,
       !eigen && h.miete > 0 ? [['kdu.angemessen']] : []);
     // Grundsicherung bei Erwerbsminderung nur bei dauerhafter voller Erwerbsminderung (§ 41 Abs. 3 SGB XII); befristet: Hilfe zum Lebensunterhalt
@@ -2330,10 +2383,13 @@ const Rules = (function () {
     // außer mit Teilrente (Vollprüfung B12)
     const renteAlt = h.alter ? [['pflege.renteAlt']] : [];
     return mk(id, 'ja', 'ja', [['pflege.pg2', { geld: eur(R.pflege.geld[pg]), pg, ent: eur(R.pflege.entlastung) }],
+      // Pflegegeld ruht nicht: erste 8 Wochen Krankenhaus/Reha (§ 34 Abs. 2 Satz 2 SGB XI), Ausland bis 8 Wochen im Jahr (§ 34 Abs. 1 Nr. 1 Satz 2),
+      // in EU/EWR/Schweiz gar nicht (§ 34 Abs. 1a); Rentenbeiträge der Pflegeperson ebenso (§ 34 Abs. 3). Geltende Fassung, Abruf 03.12.2026
+      ['pflege.weiter'],
       // Pflegedienst statt Angehörige (Sachleistung, auch kombiniert), Tages- und Nachtpflege zusätzlich
       ['pflege.sach', { sach: eur(R.pflegeSach[pg]), tages: eur(R.pflegeTages[pg]) }],
       // Pflegende Angehörige: Rentenversicherung (§ 44 SGB XI), Pflege-Pauschbetrag (§ 33b Abs. 6 EStG), Steuerermäßigung (§ 35a EStG), Pflegezeit
-      ['pflege.rente']].concat(renteAlt, [['pflege.pauschbetrag', { betrag: eur(R.pflegePausch[pg]) }], ['pflege.steuer35a'], ['pflege.zeit']]));
+      ['pflege.rente'], ['pflege.renteWeiter']].concat(renteAlt, [['pflege.pauschbetrag', { betrag: eur(R.pflegePausch[pg]) }], ['pflege.steuer35a'], ['pflege.zeit']]));
   }
 
   // ---------------------------------------------------------------
@@ -2365,7 +2421,7 @@ const Rules = (function () {
     // verneinen, sondern höchstens „vielleicht“ (§ 43 Abs. 1 und 2 SGB VI: Rente bis zur Regelaltersgrenze; §§ 35, 235 SGB VI).
     const altPaar = h.alter && h.adults === 2;
     if (h.alter && !altPaar) return mk(id, 'nein', 'vorausFehlt', [['emrente.alter']]);
-    if (h.bezug.emrente) return mk(id, 'na', 'na', [['emrente.na']]);
+    if (h.bezug.emrente) return mk(id, 'na', 'na', [['emrente.na'], emHinzuTx(h)]);
     if (altPaar) {
       // Auch bei „vielleicht“ den Hinweis auf die Regelaltersgrenze zeigen: Ist die ältere Person betroffen, gibt es die Rente nicht
       const r = emrenteJung(h, id);
@@ -2392,9 +2448,15 @@ const Rules = (function () {
     if (!h.emStd) return mk(id, 'nein', 'vorausFehlt', [['emrente.keine']]);
     if (h.emStd === 'unklar') return mk(id, 'vielleicht', 'vielleicht', [['emrente.unklar']]);
     const art = h.emStd === 'unter3' ? 'emrente.voll' : 'emrente.teil';
-    if (h.em5) return mk(id, 'ja', 'ja', [[art], ['emrente.ja']]);
-    if (h.wfbm) return mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.werkstatt']]);
-    return mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.warte']]);
+    if (h.em5) return mk(id, 'ja', 'ja', [[art], ['emrente.ja'], emHinzuTx(h)]);
+    if (h.wfbm) return mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.werkstatt'], emHinzuTx(h)]);
+    return mk(id, 'vielleicht', 'vielleicht', [[art], ['emrente.warte'], emHinzuTx(h)]);
+  }
+  // Hinzuverdienstgrenzen (§ 96a Abs. 1c SGB VI) aus der monatlichen Bezugsgröße des Jahres (2027 erst nach Verkündung der SV-Rechengrößen, sv27)
+  function emHinzuTx(h) {
+    const hj = h.heute ? Number(h.heute) : (new Date().getFullYear() + new Date().getMonth() / 12);
+    const bg = sv27(hj) ? R.famvers.bezug2027 : R.famvers.bezug2026;
+    return ['emrente.hinzu', { voll: eur2(R.emHinzu.voll * bg), teil: eur2(R.emHinzu.teilMin * bg) }];
   }
 
   // Netto grob als Anteil vom Brutto: 60 % (Steuerklasse V, hohe Abzüge) bis 72 %, bei kleinem Brutto (bis 2.000 €) bis 80 %.
@@ -2633,12 +2695,17 @@ const Rules = (function () {
     // § 23 Abs. 2 SGB XII: keine Sozialhilfe für Leistungsberechtigte nach § 1 AsylbLG (https://www.gesetze-im-internet.de/sgb_12/__23.html,
     // Abruf 20.11.2026). Nach 36 Monaten SGB XII entsprechend (§ 2 Abs. 1 AsylbLG), davor nur im Einzelfall (§ 6 Abs. 1 AsylbLG,
     // https://www.gesetze-im-internet.de/asylblg/__6.html, Abruf 20.11.2026)
-    if (h.asyl) return mk(id, 'vielleicht', 'vielleicht', [['hzp.asyl'], ['hzp.heim']]);
+    // Barbetrag im Heim (§ 27b Abs. 3 Satz 2 Nr. 1 SGB XII): mindestens 27 % der Regelbedarfsstufe 1, aus R berechnet
+    const barbetrag = ['hzp.barbetrag', { betrag: eur2(R.barbetragQuote * R.regelbedarf.alleinstehend) }];
+    if (h.asyl) return mk(id, 'vielleicht', 'vielleicht', [['hzp.asyl'], ['hzp.heim'], barbetrag]);
     // Pflegegrad 1: Hilfe zur Pflege nur für Pflegehilfsmittel, Wohnumfeld, digitale Pflegeanwendungen und den Entlastungsbetrag (§ 63 Abs. 2
     // SGB XII, https://www.buzer.de/63_SGB_XII.htm, Abruf 24.11.2026). Bis 24.11.2026 „nein“ (Vollprüfung B06)
     if (h.pflegegrad === 1 && !h.pflegeAntrag) return mk(id, 'vielleicht', 'vielleicht', [['hzp.pg1']]);
     const grenze = hzpGrenze(h);
-    return mk(id, 'vielleicht', 'vielleicht', [[h.netto <= grenze ? 'hzp.unter' : 'hzp.ueber', { grenze: eur(grenze) }], ['hzp.heim']]);
+    // Dauerhaft im Heim: Mietzuschuss möglich (§ 3 Abs. 1 Satz 2 Nr. 3 WoGG; StMB-Seite Wohngeld „auch bei … dauerhafter Aufnahme im Heim“), nicht
+    // neben Grundsicherung oder Hilfe zum Lebensunterhalt (§ 7 Abs. 1 Satz 1 Nr. 5, 6 WoGG); Hilfe zur Pflege schließt Wohngeld nicht aus.
+    // https://www.gesetze-im-internet.de/wogg/__3.html, __7.html, https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php, Abruf 3.12.2026
+    return mk(id, 'vielleicht', 'vielleicht', [[h.netto <= grenze ? 'hzp.unter' : 'hzp.ueber', { grenze: eur(grenze) }], ['hzp.heim'], barbetrag, ['hzp.wohngeld']]);
   }
 
   // Mutterschaftsgeld: für angestellte (auch Minijob) oder arbeitslose Schwangere in der Schutzfrist
@@ -2655,7 +2722,9 @@ const Rules = (function () {
     const M = R.mutter, p = { tag: eur(M.tag), bas: eur(M.bas), vor: M.vor, nach: M.nach, nachLang: M.nachLang };
     if (!lohn.length && !alg && !kg) {
       if (selbst) return mk(id, 'vielleicht', 'vielleicht', [['mu.selbst'], ['mu.frist', p]]);
-      return mk(id, 'nein', 'vorausFehlt', [['mu.ohne']]);
+      // Bundesstiftung Mutter und Kind: nur für werdende Mütter über eine Schwangerschaftsberatungsstelle, kein Rechtsanspruch, nicht als Einkommen
+      // angerechnet (§§ 2, 4, 5 MuKStiftG, gesetze-im-internet.de/mukstiftg/, Abruf 03.12.2026)
+      return mk(id, 'nein', 'vorausFehlt', [['mu.ohne']].concat(h.baby === 'bald' ? [['mehr.stiftung']] : []));
     }
     const tx = [[lohn.length ? 'mu.lohn' : alg ? 'mu.alg' : 'mu.kg', p]];
     if (lohn.some((x) => x[1] <= h.minijob)) tx.push(['mu.minijob', p]);
@@ -2735,9 +2804,18 @@ const Rules = (function () {
   // Leistungen nach dem Asylbewerberleistungsgesetz
   function asylbewerber(h) {
     const id = 'asylblg';
-    if (!h.asyl) return mk(id, 'nein', 'vorausFehlt', [['asyl.keine']]);
+    if (!h.asyl && !h.human) return mk(id, 'nein', 'vorausFehlt', [['asyl.keine']]);
     if (h.asylBezug) return mk(id, 'na', 'na', [['asyl.na'], ['asyl.analog']]);
-    // § 7 AsylbLG (https://www.buzer.de/7_AsylbLG.htm, Abruf 24.11.2026; Befunde B-15 / Fable 3): Einkommen und Vermögen sind vorher
+    // Humanitäre Aufenthaltserlaubnis: AsylbLG nur mit § 23 Abs. 1, § 25 Abs. 4 Satz 1, § 25 Abs. 5 unter 18 Monaten (§ 1 Abs. 1 Nr. 3 AsylbLG),
+    // nicht mit § 23a oder § 25 Abs. 3 (dann § 1 Abs. 2 AsylbLG): höchstens „möglich“. Ausreisepflichtig ohne Duldung (§ 1 Abs. 1 Nr. 5): in
+    // manchen Fällen kein Anspruch oder nur eingeschränkte bzw. kurze Leistungen (§ 1 Abs. 4, § 1a Abs. 1 AsylbLG): höchstens „möglich“
+    // (gesetze-im-internet.de/asylblg/__1.html, __1a.html, Abruf 03.12.2026; Funde AWO/Paritätischer/DRK 03.12.2026).
+    const r = asylbewerber0(h);
+    return h.human ? hoechstensMoeglich(r, 'human.sozial') : h.ausreise ? hoechstensMoeglich(r, 'asyl.ausreise') : r;
+  }
+  function asylbewerber0(h) {
+    const id = 'asylblg';
+    // § 7 AsylbLG (https://www.gesetze-im-internet.de/asylblg/__7.html, Abruf 03.12.2026; Befunde B-15 / Fable 3): Einkommen und Vermögen sind vorher
     // aufzubrauchen (Abs. 1). Frei: 25 % vom Lohn, höchstens 50 % der Bedarfsstufe (Abs. 3), 200 € Vermögen je Person (Abs. 5).
     // Grob gerechnet mit den Regelbedarfen nach dem SGB II als obere Grenze (Analogleistungen nach § 2 AsylbLG) plus Miete.
     // Einkommen mehr als 100 € über diesem Bedarf: „eher nicht“. Vermögen über dem Freibetrag: „möglich“ (nach dem Verbrauch kann der Anspruch
@@ -2804,9 +2882,12 @@ const Rules = (function () {
     // Menschen mit einer Behinderung“), Abruf 24.11.2026. Blind ohne GdB-Angabe: Nachweis Merkzeichen Bl fehlt evtl. noch -> „möglich“.
     // Bis 24.11.2026 zählte nur das Merkzeichen H (Vollprüfung B01/B02).
     const hilflos = g === 'H' || h.blind === 'blind' || h.pflegegrad >= 4;
-    if (!g && !hilflos && h.gdbAntrag) return mk(id, 'vielleicht', 'vielleicht', [['pausch.laeuft']]);
+    // Seit 1.1.2026 zählt eine neue oder geänderte GdB-Feststellung nur nach elektronischer Übermittlung auf Antrag (mit Steuer-ID) ans Finanzamt;
+    // ältere gültige Ausweise/Bescheide gelten weiter (§ 65 Abs. 3a, § 84 Abs. 3h EStDV, gesetze-im-internet.de, Abruf 03.12.2026)
+    if (!g && !hilflos && h.gdbAntrag) return mk(id, 'vielleicht', 'vielleicht', [['pausch.laeuft'], ['pausch.elektronisch']]);
     if (!g && !hilflos) return keinBeh(id);
     const tx = [hilflos ? ['pausch.hilflos', { betrag: eur(R.beh.pausch.H) }] : ['pausch.ja', { betrag: eur(R.beh.pausch[g]) }]];
+    if (g) tx.push(['pausch.elektronisch']);
     // Fahrtkostenpauschale (§ 33 Abs. 2a EStG): 900 € ab GdB 80 oder GdB 70 mit Merkzeichen G; 4.500 € bei aG, Bl, TBl oder H, Pflegegrad 4 und 5
     // wie H (§ 33 Abs. 4 EStG mit § 65 Abs. 2 Satz 2 EStDV; Finanzverwaltung NRW, Abruf 24.11.2026)
     if (hilflos || h.mzAG) tx.push(['pausch.fahrt', { betrag: eur(4500) }]);
@@ -2851,7 +2932,9 @@ const Rules = (function () {
   // Leistungen nach „vergleichbaren Landesgesetzen“ aus (https://www.gesetze-im-internet.de/asylblg/__9.html, Abruf 20.11.2026). Ob das
   // Landesblindengeld darunter fällt, steht nicht im Gesetz -> bei asyl höchstens „möglich“ mit Hinweis
   function blindengeld(h) {
-    return asylHoechstens(h, blindengeld0(h), 'blindengeld.asyl');
+    // Humanitäre Aufenthaltserlaubnis: mit § 23 Abs. 1 (Krieg), § 25 Abs. 4 Satz 1, § 25 Abs. 5 unter 18 Monaten gilt das AsylbLG (§ 1 Abs. 1 Nr. 3),
+    // also auch § 9 Abs. 1 AsylbLG: ebenso höchstens „möglich“ (gesetze-im-internet.de/asylblg/__1.html, Abruf 03.12.2026; Prüfung 03.12.2026)
+    return h.human ? hoechstensMoeglich(blindengeld0(h), 'blindengeld.asyl') : asylHoechstens(h, blindengeld0(h), 'blindengeld.asyl');
   }
   function blindengeld0(h) {
     const id = 'blindengeld';
@@ -2937,7 +3020,7 @@ const Rules = (function () {
     const id = 'pflegeplus';
     if (h.pflegeAntrag) return mk(id, 'vielleicht', 'vielleicht', [['pflegeplus.antrag']]);
     if (h.pflegegrad === 0) return mk(id, 'nein', 'vorausFehlt', [['pflegeplus.keiner']]);
-    const tx = [['pflegeplus.mittel', { verbrauch: eur(R.beh.verbrauch), wohn: eur(R.beh.wohnumfeld) }]];
+    const tx = [['pflegeplus.mittel', { verbrauch: eur(R.beh.verbrauch), wohn: eur(R.beh.wohnumfeld) }], ['pflegeplus.frist', { quote: R.pflegeHmZuzahl.quote, max: eur(R.pflegeHmZuzahl.max) }]];
     if (h.pflegegrad >= 2) tx.push(['pflegeplus.budget', { betrag: eur(R.entlastungsbudget) }]);
     // Besondere Wohnform (§ 43a SGB XI): Leistungen für die Pflege zu Hause nur anteilig bzw. für Tage zu Hause -> „möglich“ (Vollprüfung B07)
     if (h.wohnform === 'heim' && h.pflegegrad >= 2) return mk(id, 'vielleicht', 'vielleicht', [['pflege.wohnform', { quote: R.pflege43a.quote, max: eur(R.pflege43a.max) }]].concat(tx));
@@ -2991,13 +3074,21 @@ const Rules = (function () {
     // Die Belastungsgrenze von 2 % gilt für alle gesetzlich Versicherten (§ 62 Abs. 1 SGB V, https://www.buzer.de/62_SGB_V.htm, Abruf 24.11.2026);
     // bis 24.11.2026 „nein“ ohne Behinderung oder Pflegegrad (Vollprüfung F7)
     // Ohne Behinderung, Pflegegrad, Rente oder Grundsicherung erreicht man die Grenze selten: „eher nicht“ mit Hinweis, dass sie trotzdem gilt
-    if (!hatBeh(h) && !h.alter && !h.bezug.grundsicherungsgeld && !h.bezug.sozialamt) return mk(id, 'nein', 'keinBeh', [['zuzahl.keine']]);
+    // Zahnersatz-Härtefall (§ 55 Abs. 2 SGB V: doppelter Festzuschuss = Regelversorgung ganz bei geringem Einkommen, SGB II/XII, BAföG, Heim über
+    // Sozialhilfe); Heil- und Kostenplan prüft die Kasse vor Beginn der Behandlung (§ 87 Abs. 1a SGB V). gesetze-im-internet.de, Abruf 03.12.2026
+    const zahn = ['zuzahl.zahn'];
+    if (!hatBeh(h) && !h.alter && !h.bezug.grundsicherungsgeld && !h.bezug.sozialamt) return mk(id, 'nein', 'keinBeh', [['zuzahl.keine'], zahn]);
     const tx = [['zuzahl.grenze']];
+    // Mit Grundsicherungsgeld bzw. Hilfe zum Lebensunterhalt/Grundsicherung im Alter zählt als Bruttoeinnahme für die ganze Bedarfsgemeinschaft nur
+    // der Regelbedarf (Stufe 1) (§ 62 Abs. 2 Satz 5 und 6 SGB V, gesetze-im-internet.de, Abruf 03.12.2026) -> Grenze im Jahr aus R berechnet
+    const rs1 = R.regelbedarf.alleinstehend;
+    if (h.bezug.grundsicherungsgeld || h.bezug.sozialamt) tx.push(['zuzahl.bezug', { rb: eur(rs1), grenze2: eur2(rs1 * 12 * 0.02), grenze1: eur2(rs1 * 12 * 0.01) }]);
     // Chroniker-Richtlinie § 2: GdB mindestens 60 oder Pflegegrad 3 bis 5 (bei Dauerbehandlung)
     if (gdbNum(h) >= 60 || h.pflegegrad >= 3) tx.push(['zuzahl.chron']);
     // Fahrten zur ambulanten Behandlung (§ 60 SGB V, Krankentransport-Richtlinie): bei aG, Bl, H oder Pflegegrad 3 (mit Einschränkung) bis 5;
     // für Krankenfahrten gilt die Genehmigung dann als erteilt (§ 60 Abs. 1 Satz 5 SGB V, https://www.buzer.de/60_SGB_V.htm, Abruf 24.11.2026)
     if (gdbEff(h) === 'H' || h.mzAG || h.blind === 'blind' || h.pflegegrad >= 3) tx.push(['zuzahl.fahrt']);
+    tx.push(zahn);
     return mk(id, 'vielleicht', 'vielleicht', tx);
   }
 
@@ -3350,6 +3441,8 @@ const Rules = (function () {
       if (!offen(r)) return;
       const id = r.id;
       if (h.eigentum && (id === 'ggeld' || id === 'gsa' || id === 'hlu')) { kappe(r); zu(r, 'kdu.eigentum'); }
+      // Wohnfläche des geschützten Eigentums und Karenzzeit (§ 12 Abs. 1 Satz 2 Nr. 5 und Satz 3 SGB II); nur Grundsicherungsgeld, Hinweis ohne Rechnung
+      if (h.eigentum && id === 'ggeld') zu(r, 'kdu.eigentumGross', { ...R.sgb2Eigentum });
       if (h.eigentum && id === 'wohngeld') { kappe(r); zu(r, 'wohngeld.lasten'); }
       if (h.hhAndere === 'verwandte' && id === 'ggeld') { kappe(r); zu(r, 'ggeld.verwandte'); }
       if (h.hhAndere === 'verwandte' && id === 'wohngeld') { kappe(r); zu(r, 'wohngeld.verwandte'); }
@@ -3360,6 +3453,17 @@ const Rules = (function () {
       if (h.autoWert > R.autoPruefen && !h.autoBraucht && !h.mzG && !h.mzAG && (id === 'gsa' || id === 'hlu' || id === 'hzp' || id === 'blh')) { kappe(r); zu(r, 'auto.hochSgb12', { wert: eur(R.autoPruefen) }); }
       if (h.selbst && (id === 'ggeld' || id === 'kiz' || id === 'wohngeld' || id === 'gsa' || id === 'hlu')) zu(r, 'selbst.hinweis');
       if (h.eu && id === 'kindergeld' && !euAusschluss(h)) zu(r, 'kg.eu');
+      // Humanitäre Aufenthaltserlaubnis (derive, h.human): höchstens „möglich“, Hinweis vorn. Mit Asylbewerberleistungen (h.asylBezug) kein
+      // Grundsicherungsgeld und keine Sozialhilfe (§ 7 Abs. 1 Satz 2 Nr. 3 SGB II, § 23 Abs. 2 SGB XII).
+      const human = { ggeld: 'human.sozial', gsa: 'human.sozial', hlu: 'human.sozial', kindergeld: 'human.familie', kgBeh: 'human.familie', elterngeld: 'human.familie', uvg: 'human.familie', kiz: 'human.familie', bafoeg: 'human.bafoeg' }[id];
+      if (h.human && human && h.asylBezug && human === 'human.sozial') { r.level = 'nein'; r.hl = 'ausschluss'; r.tx = [[human]]; return; }
+      if (h.human && human) { kappe(r); r.tx = [[human]].concat(r.tx); }
+      // Hilfe zur Pflege und Blindenhilfe sind Sozialhilfe: mit AsylbLG-Titel ausgeschlossen (§ 23 Abs. 2 SGB XII), aber nach 36 Monaten oder im
+      // Einzelfall möglich (§ 2 Abs. 1, § 6 Abs. 1 AsylbLG): nie „nein“ allein deswegen, höchstens „möglich“ mit Hinweis vorn (Prüfung 03.12.2026)
+      if (h.human && (id === 'hzp' || id === 'blh')) { kappe(r); r.tx = [['human.sozial']].concat(r.tx); }
+      // Mehrbedarf für Umgangskosten (§ 21 Abs. 6 SGB II; BA, Fachliche Weisungen § 21 SGB II, Stand 25.11.2024, „Kosten zur Wahrnehmung des
+      // Umgangsrechts“, https://www.arbeitsagentur.de/datei/dok_ba034415.pdf, Abruf 03.12.2026): alleinerziehend oder Unterhalt an ein Kind
+      if (id === 'ggeld' && ((h.adults === 1 && h.children > 0) || h.uzBetrag > 0)) zu(r, 'ggeld.umgang');
     });
   }
 

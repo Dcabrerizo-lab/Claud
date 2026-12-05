@@ -200,6 +200,21 @@ ck('[gsa-essen] W3 mit Mittagessen in der Werkstatt: weiter möglich, Hinweis Me
 // W4: Wohnheim, Werkstatt 200: anrechenbar 148 - (70,375 + 38,8125) = 38,81; Bedarf Stufe 2: 506 -> Lücke 467 -> wahrscheinlich
 const w4 = { einkommen: [{ art: 'wfbm', b: 200 }], wohnform: 'heim', wfbm: true, gebJahr: 1975, heute: 2026.8, vermoegen: 0 };
 ck('[gsa-heim] W4 Wohnheim: Regelbedarfsstufe 2 (506 €), wahrscheinlich, mindestens 470 €', L(w4, 'gsa') === 'ja' && P(w4, 'gsa', 'bedarf') === E(506) && T(w4, 'gsa', 'schaetz.mind').a === E(470));
+// Fable-Prüfung 03.12.2026: Mittagessen je Arbeitstag 137/30 = 4,57 € (§ 42b Abs. 2 SGB XII, § 2 Abs. 1 SvEV 2026), 2027 141/30 = 4,70 €;
+// Antrag ab Monatserstem / 12 Monate (§ 44 Abs. 2, 3), Erben ersetzen nicht (§ 102 Abs. 5) bei Werkstatt, Eltern, Wohnheim; nicht bei der HLU
+{
+  const tag = T({ ...w3, wfbmEssen: true }, 'gsa', 'gsa.essenTag');
+  ck('[gsa-essen-tag] Mittagessen: 4,57 € je Arbeitstag (2026)', !!tag && /4,57/.test(String(tag.betrag.eur || tag.betrag)), tag);
+  ck('[gsa-essen-tag] Jahr im Text: 2026', !!tag && tag.jahr === 2026, tag);
+  // 2027: 141 € / 30 = 4,70 € (17. Verordnung zur Änderung der SvEV, BGBl. 2026 I Nr. 324 vom 29.10.2026, in Kraft 1.1.2027)
+  const tag27 = T({ ...w3, wfbmEssen: true, heute: 2027.1 }, 'gsa', 'gsa.essenTag');
+  ck('[gsa-essen-tag] 2027: 4,70 € je Arbeitstag (141 € / 30)', !!tag27 && /4,70/.test(String(tag27.betrag.eur || tag27.betrag)) && tag27.jahr === 2027, tag27);
+  ck('[gsa-essen-tag] ab 2028 kein Betrag je Arbeitstag (Wert noch nicht verkündet)', !K({ ...w3, wfbmEssen: true, heute: 2028.1 }, 'gsa').includes('gsa.essenTag'));
+  ck('[gsa-antrag] Werkstatt, Eltern, Wohnheim: Hinweis Antrag (Monatserster, 12 Monate) und Erben', [w1, w3, w4].every((w) => K(w, 'gsa').includes('gsa.antrag') && K(w, 'gsa').includes('gsa.erben')));
+  ck('[gsa-antrag] Rentnerin allein: kein Hinweis zum 18. Geburtstag', !K({ art1: 'rente', brutto: 700, netto: 700, miete: 450, vermoegen: 0, gebJahr: 1950, heute: 2026.8 }, 'gsa').includes('gsa.antrag'));
+  const hl = res({ ...w1, emStd: 'unter3' }).m.hlu;
+  ck('[gsa-antrag] Hilfe zum Lebensunterhalt: kein Erben- und kein Antragshinweis (§ 102 Abs. 5 nur Viertes Kapitel)', !hl || !hl.tx.some((a) => a[0] === 'gsa.erben' || a[0] === 'gsa.antrag'));
+}
 // W5: Vermögen über 10.000 € -> nein (Barbetragsverordnung), auch bei den Eltern
 ck('[gsa-verm] W5 Vermögen 12.000 € -> keine Grundsicherung', L({ ...w1, vermoegen: 12000 }, 'gsa') === 'nein');
 // W6: Arbeitsförderungsgeld bleibt frei: 52 € Werkstattlohn zählen gar nicht
@@ -557,6 +572,7 @@ ck('[pfl-geld] Pflegegeld Pflegegrad 2: 347 €, Entlastungsbetrag 131 €; Pfle
 ck('[pfl-plus] Pflegehilfsmittel 42 €, Wohnumfeld 4.180 €, Entlastungsbudget 3.539 €', P({ pflegegrad: '2' }, 'pflegeplus', 'verbrauch') === E(42) && P({ pflegegrad: '2' }, 'pflegeplus', 'wohn') === E(4180) && T({ pflegegrad: '2' }, 'pflegeplus', 'pflegeplus.budget').betrag === E(3539));
 ck('[pfl-zeit] Hinweis Pflegezeit und Familienpflegezeit', K({ pflegegrad: '2' }, 'pflege').includes('pflege.zeit') && K({ pflegegrad: '1' }, 'pflege').includes('pflege.zeit'));
 ck('[hzp-heim] Hilfe zur Pflege: Hinweis Heim und Unterhalt erst ab 100.000 €', K({ pflegegrad: '3', miete: 500 }, 'hzp').includes('hzp.heim'));
+ck('[hzp-wohngeld] Hilfe zur Pflege: Hinweis Mietzuschuss im Heim möglich (§ 3 Abs. 1 Satz 2 Nr. 3 WoGG)', K({ pflegegrad: '3', miete: 500 }, 'hzp').includes('hzp.wohngeld'));
 ck('[st-35a] Hinweis Steuerermäßigung § 35a', K({ pflegegrad: '2' }, 'pflege').includes('pflege.steuer35a'));
 // Schwerbehinderung, Renten, Blindengeld
 ck('[sb-ausweis] Ausweis ab GdB 50 mit 5 Tagen Zusatzurlaub, Gleichstellung bei 30', T({ gdb: '50', bhPerson: 'erwNach25' }, 'ausweis', 'ausweis.schwer').tage === 5 && L({ gdb: '30', bhPerson: 'erwNach25' }, 'ausweis') === 'vielleicht' && K({ gdb: '30', bhPerson: 'erwNach25' }, 'ausweis')[0] === 'ausweis.gleich');

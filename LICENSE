@@ -1,0 +1,25 @@
+© 2026 David Cabrerizo. Alle Rechte vorbehalten.
+
+Der Quellcode, die Texte und die Gestaltung von SoLo – Sozialleistungslotse
+sind urheberrechtlich geschützt. Kopieren, Verändern, Weitergeben und
+Veröffentlichen (auch als eigene App) nur mit vorheriger schriftlicher
+Erlaubnis. Das Ansehen auf GitHub nach den GitHub-Nutzungsbedingungen bleibt
+unberührt.
+
+Bestandteile mit eigener Lizenz
+-------------------------------
+
+Die folgenden Bestandteile gelten nach ihren eigenen Lizenzen; der Vorbehalt
+oben gilt für sie nicht:
+
+- Schriften (Atkinson Hyperlegible, Nunito, Noto Sans): SIL Open Font
+  License 1.1.
+- Bibliotheken (u. a. Capacitor, pdf-lib: MIT-Lizenz; pdf.js, Tesseract.js:
+  Apache License 2.0; weitere siehe dort).
+  Liste mit Copyright-Hinweisen und vollständigen Lizenztexten:
+  src/lizenzen.html (in der App unter „Impressum, Datenschutz, Lizenzen“).
+- Datenquellen: GeoNames (geonames.org, CC BY 4.0), Portalverbund
+  Online-Gateway (PVOG) von Bund und Ländern, Wikidata (CC0), Statistisches
+  Bundesamt (GV100AD) sowie amtliche Werke (§ 5 UrhG), etwa Gesetze und
+  Verordnungen. Die Angaben zu Herkunft und Nutzungsbedingungen stehen in
+  src/template.html (Abschnitt „Lizenzen“) und docs/QUELLEN.md.

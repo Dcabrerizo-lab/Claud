@@ -231,6 +231,7 @@ check('[antraege] Formulare vor den Briefen: Wohngeld (Formular), Kinderzuschlag
 check('[antraege] Je Leistung genau eine Aktion (Formular-Link oder „Anschreiben ansehen“)', zeilen.every((z) => [...z.querySelectorAll('a.btn, summary.btn')].filter((x) => !x.closest('.page')).length === 1), zeilen.map((z) => z.getAttribute('data-ant') + ':' + [...z.querySelectorAll('a.btn, summary.btn')].map((x) => x.textContent).join('+')).join(' | '));
 const wgZeile = d.querySelector('[data-ant="f-wg"]');
 check('[antraege] Wohngeld: Link auf die amtliche Seite, Satz unter dem Knopf, Ausfüllhilfe zum Aufklappen', !!wgZeile && !!wgZeile.querySelector('a[href*="stmb.bayern.de"]') && wgZeile.textContent.indexOf(I18N.de['fw.wg.by']) >= 0 && !!wgZeile.querySelector('details.mehr'));
+check('[antraege] Wohngeld Bayern: Online-Antrag BayernPortal als Textlink (kein zweiter Knopf)', !!wgZeile && !!wgZeile.querySelector('.form-link2 a[href="https://www.bayernportal.de/dokumente/onlineservice/41887779239"]') && !wgZeile.querySelector('a.btn[href*="bayernportal"]'));
 const uvgZeile = d.querySelector('[data-ant="b-uvg"]');
 check('[antraege] Anschreiben-Zeile nennt den Empfänger, Brief zugeklappt', !!uvgZeile && /^An: Stadt Erlangen/.test(uvgZeile.querySelector('.ant-an').textContent) && !uvgZeile.querySelector('details.ant-zeigen').open);
 const pages = [...d.querySelectorAll('#mappeBody .page')];
@@ -539,6 +540,16 @@ setTimeout(async () => {
   check('EU: Fragen zu Arbeit und Aufenthaltsdauer erscheinen', vis('.cond-eu') && d.getElementById('euJahre').options.length === 3);
   setSel('euArbeit', 'nein'); setSel('aufenthalt', '');
   check('EU abgewählt: Zusatzfragen verborgen und zurückgesetzt', !vis('.cond-eu') && d.getElementById('euArbeit').value === '');
+  // Humanitäre Aufenthaltserlaubnis (Funde Verbände 03.12.2026): eigene Auswahl, Erklärung im Aufklapp-Text, Einkommensart Asylbewerberleistungen wählbar
+  const humOpt = [...d.getElementById('aufenthalt').options].find((o) => o.value === 'human');
+  const humP = d.querySelector('p[data-t="aufenthalt.humanHint"]');
+  const humSicht = d.querySelector('p.cond-human');
+  const humVorher = !!humSicht && humSicht.hidden;
+  setSel('aufenthalt', 'human');
+  check('Aufenthalt: Auswahltext kurz und ohne Paragrafen (390 px), Paragrafen nach der Auswahl sichtbar unter dem Feld, im Schritt-Weg auf dem Knopf', humVorher && !humSicht.hidden && !/§/.test(I18N.de['aufenthalt.human']) && I18N.de['aufenthalt.human'].length <= 31 && ['§ 23 Abs. 1', '§ 23a', '§ 25 Abs. 3', '§ 25 Abs. 4', '§ 25 Abs. 5'].every((x) => humSicht.textContent.includes(x)) && ['§ 23 Abs. 1', '§ 23a', '§ 25 Abs. 3 bis 5'].every((x) => I18N.de['sf.a.human'].includes(x)), I18N.de['aufenthalt.human']);
+  check('Aufenthalt: Auswahl „humanitäre Aufenthaltserlaubnis“ mit Text, Erklärung vorhanden, Einkommensart Asylbewerberleistungen wählbar', !!humOpt && humOpt.textContent === I18N.de['aufenthalt.human'] && !!humP && humP.textContent === I18N.de['aufenthalt.humanHint'] && [...d.getElementById('ek1Art').options].some((o) => o.value === 'asylblg'));
+  setSel('aufenthalt', '');
+  check('Aufenthalt abgewählt: Einkommensart Asylbewerberleistungen nicht mehr wählbar', humSicht.hidden && ![...d.getElementById('ek1Art').options].some((o) => o.value === 'asylblg'));
   setNum('autoWert', '12000');
   check('Auto mit Wert: Haken „wird gebraucht“ erscheint', vis('.cond-auto'));
   setNum('autoWert', '');

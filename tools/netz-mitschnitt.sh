@@ -130,7 +130,7 @@ adb shell "ping -c 2 -W 2 10.0.2.2" >/dev/null 2>&1 || true   # Kontrolle der ZÃ
 zaehler > "$OUT/iptables-nachher.txt"
 adb shell dumpsys netstats --poll >/dev/null 2>&1
 adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-nachher.txt"
-adb logcat -d 2>/dev/null | grep -iE "datatransport|firebase|mlkit|clearcut|TransportRuntime|DynamiteModule|autofill" | tail -400 > "$OUT/logcat-auszug.txt" || true
+adb logcat -d 2>/dev/null | grep -iE "datatransport|firebase|mlkit|clearcut|TransportRuntime|DynamiteModule|autofill|SoLoNetz" | tail -400 > "$OUT/logcat-auszug.txt" || true
 adb shell svc wifi enable >/dev/null 2>&1 || true
 # App entfernen: tools/emulator-test.sh installiert danach die Ã¤ltere Version (Update-Test)
 adb uninstall "$PKG" >/dev/null 2>&1 || true
