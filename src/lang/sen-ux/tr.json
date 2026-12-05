@@ -93,5 +93,9 @@
   "sux.erg.mehr": "Daha fazla bilgi",
   "sux.q.gebAllein": "Hangi yıl doğdunuz?",
   "sux.wohnort": "Oturduğunuz yer: {ort}",
-  "sux.ueb.aendern": "Cevapları değiştirin"
+  "sux.ueb.aendern": "Cevapları değiştirin",
+  "sf.q.brutto.rente": "Aylık brüt emekli maaşı (kesintilerden önce) ne kadar?",
+  "vg.liste.h": "Kaydedilen kayıtlar",
+  "vg.plus": "Yeni kayıt ekleyin, örneğin başka bir kişi için",
+  "vg.plusWeiter": "Yeni kayıt ekleyin, örneğin başka bir kişi için"
 }

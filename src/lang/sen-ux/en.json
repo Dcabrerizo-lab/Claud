@@ -93,5 +93,9 @@
   "sux.erg.mehr": "More information",
   "sux.q.gebAllein": "In which year were you born?",
   "sux.wohnort": "Place of residence: {ort}",
-  "sux.ueb.aendern": "Change answers"
+  "sux.ueb.aendern": "Change answers",
+  "sf.q.brutto.rente": "How much is the gross pension per month (before deductions)?",
+  "vg.liste.h": "Saved entries",
+  "vg.plus": "Add a new entry, for example for another person",
+  "vg.plusWeiter": "Add a new entry, for example for another person"
 }

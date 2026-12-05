@@ -93,5 +93,9 @@
   "sux.erg.mehr": "Więcej wskazówek",
   "sux.q.gebAllein": "W którym roku Pan/Pani się urodził(a)?",
   "sux.wohnort": "Miejsce zamieszkania: {ort}",
-  "sux.ueb.aendern": "Zmień odpowiedzi"
+  "sux.ueb.aendern": "Zmień odpowiedzi",
+  "sf.q.brutto.rente": "Ile wynosi emerytura brutto miesięcznie (przed potrąceniami)?",
+  "vg.liste.h": "Zapisane wpisy",
+  "vg.plus": "Proszę dodać nowy wpis, na przykład dla innej osoby",
+  "vg.plusWeiter": "Proszę dodać nowy wpis, na przykład dla innej osoby"
 }

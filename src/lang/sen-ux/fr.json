@@ -93,5 +93,9 @@
   "sux.erg.mehr": "Plus d’informations",
   "sux.q.gebAllein": "En quelle année êtes-vous né(e) ?",
   "sux.wohnort": "Domicile : {ort}",
-  "sux.ueb.aendern": "Modifier les réponses"
+  "sux.ueb.aendern": "Modifier les réponses",
+  "sf.q.brutto.rente": "Quelle est la pension brute mensuelle (avant retenues) ?",
+  "vg.liste.h": "Entrées enregistrées",
+  "vg.plus": "Ajouter une nouvelle entrée, par exemple pour une autre personne",
+  "vg.plusWeiter": "Ajouter une nouvelle entrée, par exemple pour une autre personne"
 }
