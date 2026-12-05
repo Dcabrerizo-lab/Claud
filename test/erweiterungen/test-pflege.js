@@ -338,5 +338,31 @@ const REF = (() => {
   ok('[pflege-import] Gegenrechnung: widersprüchliche Angaben und Kommasumme → keine Meldung', wid.abweichungen.length === 0, wid);
 }
 
+// ---------- Verkaufsprüfung Pflege 05.12.2026, Fund 2: Modul 5 wird gelesen, Unlesbares wird gemeldet (keine stille Lücke) ----------
+{
+  const I = require('../../erweiterungen/pflege-import.js');
+  const txt = require('fs').readFileSync(require('path').join(__dirname, 'muster', 'pflege-rot', 'G1-gutachten-modul5.txt'), 'utf8');
+  const im = I.lies(txt, P);
+  ok('[pflege-import] Modul 5: „4.5.1 Medikation … 1x täglich“ gelesen', JSON.stringify(im.m5['5.1']) === '{"tag":1}' && im.m5Gefunden.join() === '5.1', im.m5);
+  // 4.5.3 ist nach Anlage 1 „Versorgung intravenöser Zugänge“, 4.5.12 „Zeit- und technikintensive Maßnahmen“: Name passt nicht zur Nummer → nicht raten
+  ok('[pflege-import] Modul 5: Name passt nicht zur Nummer → unklar, nicht übernommen', im.m5Unklar.join() === '5.3,5.12' && im.m5['5.3'] == null && im.m5['5.12'] == null, im.m5Unklar);
+  const r = P.rechne({ stufen: im.stufen, m5: im.m5, inkontinenz: im.inkontinenz, alterJahre: 82 });
+  ok('[pflege-import] Modul 5: Ergebnis mit Bereich 5 = 45 Punkte, bis Pflegegrad 3 fehlen 2,5 (vorher 40 und 7,5)', r.gesamt === 45 && r.module[5].gewichtet === 5 && r.fehltBisNaechster === 2.5, [r.gesamt, r.fehltBisNaechster]);
+  ok('[pflege-import] Ohne Bereich 5 wären es 40 Punkte (die alte Lücke)', P.rechne({ stufen: im.stufen, inkontinenz: im.inkontinenz, alterJahre: 82 }).gesamt === 40);
+  ok('[pflege-import] Nicht gelesene Bewertung wird genannt (4.13)', im.fehlend.join() === '4.13' && im.gefunden.length === 47, im.fehlend);
+  ok('[pflege-import] Gesamtpunkte aus dem Gutachten gelesen (38,75), Angabe Modul 5 (5,00)', im.gesamt === 38.75 && im.angaben[5].gewichtet === 5, [im.gesamt, im.angaben[5]]);
+  const m = (zeile) => I.lies('4.5 Modul 5\n' + zeile + '\n', P);
+  ok('[pflege-import] Modul 5: Schreibweisen der Häufigkeit', JSON.stringify(m('4.5.2 Injektionen 2 x täglich').m5['5.2']) === '{"tag":2}' && JSON.stringify(m('4.5.8 Verbandswechsel und Wundversorgung 3-mal pro Woche').m5['5.8']) === '{"woche":3}' &&
+    JSON.stringify(m('4.5.13 Arztbesuche 2x monatlich').m5['5.13']) === '{"monat":2}' && JSON.stringify(m('F 4.5.1 Medikation 3mal täglich').m5['5.1']) === '{"tag":3}');
+  ok('[pflege-import] Modul 5: Zahl ohne lesbare Häufigkeit → unklar; leere Formularzeile → weder gelesen noch unklar', m('4.5.1 Medikation 2 0 0').m5Unklar.join() === '5.1' && !m('4.5.1 Medikation').m5Unklar.length && !m('4.5.1 Medikation').m5Gefunden.length);
+  ok('[pflege-import] Modul 5: zwei verschiedene Angaben zur selben Zeile → unklar', m('4.5.1 Medikation 1x täglich\n4.5.1 Medikation 3x täglich').m5Unklar.join() === '5.1');
+  ok('[pflege-import] Modul 5: Arztbesuch „täglich“ gibt es nicht → unklar; Klammerzusatz zählt nicht', m('4.5.13 Arztbesuche 1x täglich').m5Unklar.join() === '5.13' && JSON.stringify(m('4.5.1 Medikation 1x täglich (7x / Woche)').m5['5.1']) === '{"tag":1}');
+  ok('[pflege-import] Modul 5: Verweis im Fließtext („(4.5.1)“) ist keine Zeile', !m('Die Medikation (4.5.1) erfolgt 3x täglich durch den Pflegedienst.').m5Gefunden.length);
+  ok('[pflege-import] Leeres Formular: nichts gelesen, nichts unklar', (() => { const l = I.lies(require('fs').readFileSync(require('path').join(__dirname, 'muster', 'pk-bri-formular.txt'), 'utf8'), P); return !l.m5Gefunden.length && !l.m5Unklar.length && l.gesamt === null; })());
+  ok('[pflege-import] Gesamtpunkte: Bescheid „erreichen Sie 10,00 Gesamtpunkte … ab 12,5 Gesamtpunkten“ → 10; Grenze allein → keine Angabe',
+    I.lies('Nach dem Gutachten erreichen Sie 10,00 Gesamtpunkte. Ein Pflegegrad liegt erst ab 12,5 Gesamtpunkten vor (§ 15 SGB XI).', P).gesamt === 10 && I.lies('Ein Pflegegrad liegt erst ab 12,5 Gesamtpunkten vor.', P).gesamt === null);
+  ok('[pflege-import] Gesamtpunkte: zwei verschiedene Angaben → keine Angabe', I.lies('Gesamtpunktzahl: 38,75 Punkte. Gesamtpunktzahl 45 Punkte', P).gesamt === null);
+}
+
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Pflegegutachten-Check: alle ${n} Prüfungen bestanden (${kombis} Grenzfall-Kombinationen nachgerechnet, ${geprueft} auf Minimalität geprüft)`);
 process.exit(f ? 1 : 0);

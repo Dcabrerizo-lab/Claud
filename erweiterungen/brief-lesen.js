@@ -679,6 +679,19 @@ const BriefLesen = (function () {
     }
     return null;
   }
+  // Einladung oder Ankündigung zur Pflegebegutachtung (Medizinischer Dienst, Medicproof, Pflegekasse): kein Bescheid und kein Gutachten.
+  // Verkaufsprüfung Pflege 05.12.2026 (Funde 3 und 4): Solche Briefe liefen in die Gutachten-Prüfung („0 von 100 Punkten“) oder galten wegen
+  // „§§ 60, 66 SGB I“ als Aufforderung, Unterlagen nachzureichen. Ergebnis wie terminMitZeile oder null.
+  // Nicht: Bescheid (Rechtsbehelfsbelehrung), das Gutachten selbst (Module, Punkte), Bericht über eine Begutachtung, die schon war.
+  function begutachtung(text) {
+    const t = verbinde(text);
+    if (bescheidMerkmale(t)) return null;
+    if (!/Begutachtung|Hausbesuch/i.test(t) || !/Medizinische[rn]? Dienst|Medicproof|Pflegekasse|Pflegeversicherung|Pflegebedürftigkeit|Pflegegrad/i.test(t)) return null;
+    if (/Summe der Einzelpunkte|Gewichtete Punkte|Gesamtpunkt|\bModul\s*[1-6]\b/i.test(t)) return null;
+    const tm = terminMitZeile(t);
+    if (!tm || /\b(?:fand|wurden?|hat|haben|war)\b[^\n]{0,110}\b(?:statt|begutachtet|besucht)\b|\bwar am\b/i.test(tm.zeile)) return null;
+    return tm;
+  }
   // Frist je Art: Einladung → Termin, sonst Frist aus den Zeilen mit Frist-Wort
   function fristFuer(text, art) { return art === 'termin' ? terminMitZeile(text) || fristMitZeile(text) : fristMitZeile(text); }
   function frist(text, art) { const r = fristFuer(text, art); return r ? r.frist : null; }
@@ -836,6 +849,7 @@ const BriefLesen = (function () {
     if (a.mahnbescheid) return { absender: 'an', art: 'mb', sicher: true };
     if (e.art === 'af' && a.inkasso && !/^\s*Antrag auf\b/im.test(t)) return { absender: 'an', art: 'inkasso', sicher: true };
     if (e.art === 'af') return { absender: 'af', art: 'af', sicher: true };
+    if (begutachtung(t)) return { absender: 'pk', art: 'termin', sicher: true }; // Termin zur Pflegebegutachtung: nie in die Gutachten-Prüfung
     if (OHNE_BESCHEID.indexOf(e.art) >= 0) return { absender: k || absenderAus(t) || 'an', art: e.art, sicher: true };
     if (e.art === 'kg') return { absender: 'fk', art: 'kg', sicher: true };
     const artVon = (x) => (x === 'pk' ? 'pflege' : x === 'vm' ? 'abrechnung' : 'bescheid');
@@ -846,6 +860,6 @@ const BriefLesen = (function () {
     return { absender: absenderAus(t) || 'an', art: 'anderes', sicher: !!(a.fristen.length || absenderAus(t)) };
   }
 
-  return { zweiDurchlaeufe, einDurchlauf, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
+  return { zweiDurchlaeufe, einDurchlauf, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, begutachtung, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
 })();
 if (typeof module !== 'undefined') module.exports = BriefLesen;

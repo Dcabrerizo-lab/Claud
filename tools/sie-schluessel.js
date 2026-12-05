@@ -53,7 +53,7 @@ const IMPERATIVE = ['Frag', 'Frage', 'Lass', 'Prüfe', 'Prüf', 'Trag', 'Trage',
   'Füge', 'Merke', 'Setze', 'Achte', 'Ergänze', 'Antworte', 'Bewahre', 'Mach', 'Mache', 'Nutze', 'Kündige', 'Zeig', 'Zeige', 'Heb', 'Hebe', 'Widersprich',
   'Handle', 'Speichere', 'Reagiere', 'Kümmere', 'Denk', 'Denke', 'Fang', 'Erledige', 'Entsperre', 'Ruf', 'Rufe', 'Erzähl', 'Erzähle', 'Tu', 'Behalte', 'Halte',
   'Schau', 'Such', 'Suche', 'Öffne', 'Kopiere', 'Klicke', 'Klick', 'Lade', 'Gehe', 'Sieh', 'Iss', 'Komm', 'Bleib', 'Bleibe', 'Ändere', 'Notiere', 'Wende',
-  'Informiere', 'Beachte', 'Fülle', 'Füll', 'Bitte', 'Stelle'];
+  'Informiere', 'Beachte', 'Fülle', 'Füll', 'Bitte', 'Stelle', 'Beschreibe', 'Beschreib'];
 // „Stelle“, „Frage“, „Suche“, „Tipp“ und „Bitte“ sind auch Nomen/Höflichkeitswort: nur als Imperativ zählen, wenn klein geschrieben mitten im Satz
 // oder am Satzanfang direkt gefolgt von einem Kleinwort, das kein Artikel ist (heuristisch).
 const MEHRDEUTIG = ['Frage', 'Suche', 'Tipp', 'Bitte', 'Plane', 'Reich', 'Hebe', 'Versuche', 'Ruf', 'Lade', 'Wende'];

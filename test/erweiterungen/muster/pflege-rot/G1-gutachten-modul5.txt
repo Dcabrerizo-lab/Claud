@@ -1,0 +1,83 @@
+GUTACHTEN ZUR FESTSTELLUNG DER PFLEGEBEDÜRFTIGKEIT GEMÄSS SGB XI
+Erfundenes Beispiel für den Test (Verkaufsprüfung Pflege 05.12.2026, Fund 2). Keine echte Person.
+Versicherte: Gisela Beispiel, Lindenallee 3a, 99999 Musterstadt
+
+4.1 Modul 1: Mobilität
+Nr.      Kriterium                                              0   1   2   3
+4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐
+4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐
+4.1.3   Umsetzen   ☐   ☒   ☐   ☐
+4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐
+4.1.5   Treppensteigen   ☐   ☐   ☐   ☒
+Summe der Einzelpunkte Modul 1: 5 Punkte          Gewichtete Punkte Modul 1: 2,50
+
+4.2 Modul 2: Kognitive und kommunikative Fähigkeiten
+Nr.      Kriterium                                              0   1   2   3
+4.2.1   Erkennen von Personen aus dem näheren Umfeld   ☒   ☐   ☐   ☐
+4.2.2   Örtliche Orientierung   ☐   ☒   ☐   ☐
+4.2.3   Zeitliche Orientierung   ☐   ☐   ☒   ☐
+4.2.4   Erinnern an wesentliche Ereignisse oder Beobachtungen   ☐   ☒   ☐   ☐
+4.2.5   Steuern von mehrschrittigen Alltagshandlungen   ☐   ☒   ☐   ☐
+4.2.6   Treffen von Entscheidungen im Alltag   ☐   ☒   ☐   ☐
+4.2.7   Verstehen von Sachverhalten und Informationen   ☐   ☒   ☐   ☐
+4.2.8   Erkennen von Risiken und Gefahren   ☐   ☒   ☐   ☐
+4.2.9   Mitteilen von elementaren Bedürfnissen   ☒   ☐   ☐   ☐
+4.2.10   Verstehen von Aufforderungen   ☒   ☐   ☐   ☐
+4.2.11   Beteiligen an einem Gespräch   ☒   ☐   ☐   ☐
+Summe der Einzelpunkte Modul 2: 8 Punkte          Gewichtete Punkte Modul 2: 7,50
+
+4.3 Modul 3: Verhaltensweisen und psychische Problemlagen
+Nr.      Kriterium                                              0   1   3   5
+4.3.1   Motorisch geprägte Verhaltensauffälligkeiten   ☒   ☐   ☐   ☐
+4.3.2   Nächtliche Unruhe   ☐   ☒   ☐   ☐
+4.3.3   Selbstschädigendes und autoaggressives Verhalten   ☒   ☐   ☐   ☐
+4.3.4   Beschädigen von Gegenständen   ☒   ☐   ☐   ☐
+4.3.5   Physisch aggressives Verhalten gegenüber anderen Personen   ☒   ☐   ☐   ☐
+4.3.6   Verbale Aggression   ☒   ☐   ☐   ☐
+4.3.7   Andere pflegerelevante vokale Auffälligkeiten   ☒   ☐   ☐   ☐
+4.3.8   Abwehr pflegerischer und anderer unterstützender Maßnahmen   ☒   ☐   ☐   ☐
+4.3.9   Wahnvorstellungen   ☒   ☐   ☐   ☐
+4.3.10   Ängste   ☐   ☒   ☐   ☐
+4.3.11   Antriebslosigkeit bei depressiver Stimmungslage   ☒   ☐   ☐   ☐
+4.3.12   Sozial inadäquate Verhaltensweisen   ☒   ☐   ☐   ☐
+4.3.13   Sonstige pflegerelevante inadäquate Handlungen   ☒   ☐   ☐   ☐
+Summe der Einzelpunkte Modul 3: 2 Punkte          Gewichtete Punkte Modul 3: 3,75
+
+4.4 Modul 4: Selbstversorgung
+Nr.      Kriterium                                              0   1   2   3
+4.4.1   Waschen des vorderen Oberkörpers   ☒   ☐   ☐   ☐
+4.4.2   Körperpflege im Bereich des Kopfes   ☒   ☐   ☐   ☐
+4.4.3   Waschen des Intimbereichs   ☐   ☐   ☒   ☐
+4.4.4   Duschen und Baden einschließlich Waschen der Haare   ☐   ☐   ☐   ☒
+4.4.5   An- und Auskleiden des Oberkörpers   ☐   ☒   ☐   ☐
+4.4.6   An- und Auskleiden des Unterkörpers   ☐   ☐   ☒   ☐
+4.4.7   Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken   ☐   ☒   ☐   ☐
+4.4.8   Essen   ☒   ☐   ☐   ☐
+4.4.9   Trinken   ☒   ☐   ☐   ☐
+4.4.10   Benutzen einer Toilette oder eines Toilettenstuhls   ☐   ☒   ☐   ☐
+4.4.11   Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma   ☐   ☐   ☒   ☐
+4.4.12   Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma   ☒   ☐   ☐   ☐
+4.4.13   Ernährung parenteral oder über Sonde
+Summe der Einzelpunkte Modul 4: 12 Punkte          Gewichtete Punkte Modul 4: 20,00
+
+4.5 Modul 5: Bewältigung von und selbständiger Umgang mit krankheits- oder therapiebedingten Anforderungen und Belastungen (Gewichtung: 20 %)
+Nr.       Maßnahme                                   Häufigkeit                 Unterstützungsbedarf
+4.5.1     Medikation (Richten und Verabreichen)      1x täglich (7x / Woche)    Richten der Wochenbox durch den Pflegedienst
+4.5.3     Messung und Deutung von Körperzuständen (Blutdruck)   3x wöchentlich   Durchführung durch den Sohn
+4.5.12    Besuche von Ärztinnen/Ärzten oder anderen medizinischen Einrichtungen   1x monatlich (Hausarzt)   Begleitung durch den Sohn
+Umrechnung der Häufigkeiten: 1 Punkt                         Gewichtete Punkte Modul 5: 5,00
+
+4.6 Modul 6: Gestaltung des Alltagslebens und sozialer Kontakte
+Nr.      Kriterium                                              0   1   2   3
+4.6.1   Gestaltung des Tagesablaufs und Anpassung an Veränderungen   ☐   ☐   ☒   ☐
+4.6.2   Ruhen und Schlafen   ☒   ☐   ☐   ☐
+4.6.3   Sichbeschäftigen   ☐   ☒   ☐   ☐
+4.6.4   Vornehmen von in die Zukunft gerichteten Planungen   ☐   ☐   ☒   ☐
+4.6.5   Interaktion mit Personen im direkten Kontakt   ☒   ☐   ☐   ☐
+4.6.6   Kontaktpflege zu Personen außerhalb des direkten Umfelds   ☐   ☒   ☐   ☐
+Summe der Einzelpunkte Modul 6: 6 Punkte          Gewichtete Punkte Modul 6: 3,75
+
+5. Gesamtbewertung
+Gesamtpunktzahl (Summe der gewichteten Punkte)                 38,75 Punkte
+Festgestellter Pflegegrad: ☐ Kein PG ☐ PG 1
+☒ Pflegegrad 2 (27 bis unter 47,5 Punkte) ☐ PG 3 ☐ PG 4 ☐ PG 5

@@ -192,5 +192,27 @@ ok('[M] Einladung mit langem Infoblock (Betreff nach Zeile 15): Termin', L.vorsc
 ok('[M] Einladung mit langem Infoblock: Termin 12.11.2026', (L.fristFuer(einl, 'termin') || {}).frist === '12.11.2026');
 ok('[M] Gegenprobe: „Einladung“ erst nach der Anrede bleibt Bescheid', L.erkenne(info('Jobcenter Beispielkreis') + 'Bescheid über eine Minderung\nSehr geehrter Herr Probe,\nEinladung zum Termin\nSie sind dem Meldetermin am 01.10.2026 um 9:00 Uhr nicht gefolgt (§ 59 SGB II, § 309 SGB III).\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann Widerspruch erhoben werden.').art === 'jc');
 
+// ---------- Verkaufsprüfung Pflege 05.12.2026 (rote Funde 1 und 3): Widerspruchsbescheid und Termin zur Begutachtung ----------
+// Erfundene Briefe in muster/pflege-rot/. Widerspruchsbescheid: nur Klage (§ 78, § 87 SGG; gesetze-im-internet.de, Abruf 05.12.2026).
+{
+  const rot = (name) => require('fs').readFileSync(require('path').join(__dirname, 'muster', 'pflege-rot', name), 'utf8');
+  for (const [datei, abs] of [['P6-pk-wsb.txt', 'pk'], ['R5-drv-wsb.txt', 'an']]) {
+    ok(`[rot] ${datei}: Widerspruchsbescheid erkannt (Unterart wsb), Absender ${abs}`, L.unterart(rot(datei)) === 'wsb' && L.vorschlag(rot(datei), null).absender === abs, L.vorschlag(rot(datei), null));
+    ok(`[rot] ${datei}: kein Termin zur Begutachtung`, L.begutachtung(rot(datei)) === null);
+  }
+  const an = L.andere(rot('R5-drv-wsb.txt'));
+  ok('[rot] R5: Monatsfrist mit Bescheiddatum 24.11.2026', an.bescheid && an.datum === '2026-11-24' && /^Monats$/.test(an.fristen[0].frist), an);
+  ok('[rot] R5: Fristende wie beim Widerspruch (ein Monat nach Bekanntgabe): 28.12.2026', F.widerspruch({ datum: '2026-11-24' }).fristende === '2026-12-28');
+  for (const [datei, tag] of [['P2-md-termin.txt', '01.12.2026'], ['P3-pk-einladung-begutachtung.txt', '03.12.2026']]) {
+    const v = L.vorschlag(rot(datei), null), b = L.begutachtung(rot(datei));
+    ok(`[rot] ${datei}: Termin zur Begutachtung am ${tag}, nicht Gutachten und nicht „Unterlagen nachreichen“`, v.absender === 'pk' && v.art === 'termin' && v.sicher && b && b.frist === tag, [v, b]);
+    ok(`[rot] ${datei}: auch in der Kachel Pflegekasse ein Termin`, L.vorschlag(rot(datei), 'pk').art === 'termin');
+  }
+  ok('[rot] P1 Ablehnung ohne Punkte: Bescheid der Pflegekasse, kein Termin, keine Unterart wsb', L.vorschlag(rot('P1-pk-ablehnung.txt'), null).art === 'pflege' && L.begutachtung(rot('P1-pk-ablehnung.txt')) === null && L.unterart(rot('P1-pk-ablehnung.txt')) === 'ablehnung');
+  ok('[rot] Das Gutachten selbst ist kein Termin', L.begutachtung(rot('G1-gutachten-modul5.txt') + '\nDie Begutachtung im Hausbesuch war am 10.11.2026 um 10:00 Uhr.') === null);
+  ok('[rot] Bericht über eine Begutachtung, die schon war, ist kein Termin', L.begutachtung('Muster-Pflegekasse\nIhre Begutachtung\nDer Medizinische Dienst hat Sie am 10.11.2026 um 10:00 Uhr besucht.') === null);
+  ok('[rot] Einladung des Jobcenters bleibt eine Einladung ohne Pflege', L.begutachtung(briefe.find((b) => /^23 /.test(b.id)).text) === null);
+}
+
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Brief-Korpus (Prüfung 02.12.2026): alle ${n} Prüfungen bestanden`);
 process.exit(f ? 1 : 0);
