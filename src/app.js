@@ -5808,7 +5808,7 @@
       importieren: function (name, daten) {
         flush(); var weg = VAR_PFLEGE ? varImport(daten) : false; // SoLo Pflege & Rente: Teile ohne Gegenstück nicht übernehmen (varImport)
         var id = tresor.importieren(name, daten); if (id) vgRender();
-        if (id && weg) setTimeout(function () { var ok = $('kwImpOk'); if (ok && !$('kwImpVar')) { var p = document.createElement('p'); p.id = 'kwImpVar'; p.className = 'note'; p.setAttribute('role', 'note'); p.setAttribute('data-t', 'sux.imp.teile'); p.textContent = t('sux.imp.teile'); ok.parentNode.insertBefore(p, ok.nextSibling); } }, 0);
+        if (id && weg) setTimeout(varImportHinweis, 0);
         return id;
       },
       oeffnen: function (id) { vgOeffnen(id); },
@@ -6238,6 +6238,12 @@
       daten['lotse.state'] = JSON.stringify(j);
     } catch (e) { /* Inhalt wurde in src/weitergabe.js schon streng geprüft */ }
     return weg;
+  }
+  // Hinweis unter „gespeichert“ (src/weitergabe.js #kwImpOk): was nicht übernommen wurde
+  function varImportHinweis() {
+    var ok = $('kwImpOk'); if (!ok || $('kwImpVar')) return;
+    var p = document.createElement('p'); p.id = 'kwImpVar'; p.className = 'note'; p.setAttribute('role', 'note'); p.setAttribute('data-t', 'sux.imp.teile'); p.textContent = t('sux.imp.teile');
+    ok.parentNode.insertBefore(p, ok.nextSibling);
   }
   // „Ihre Angaben“ (Kurzfassung): kurze Beschriftung je Frage aus src/lang/sen-fragen (sux.kl.<id>); ohne Eintrag steht die Antwort allein
   // (Antworten wie „Pflegegrad 3“, „Rente“, „Zu Hause“ sagen selbst, worum es geht)

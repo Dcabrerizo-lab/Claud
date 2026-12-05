@@ -954,7 +954,7 @@ Form je Zeile: Befund · Schwere · Korrektur · Quelle.
 - **Befund:** Neue Übersetzungen (10 Sprachen) nicht muttersprachlich geprüft; Formular „Alles auf einer Seite“ ohne die drei Zusatzfragen; Blindengeld und Landespflegegeld im Heim nicht eigens geprüft · **Schwere:** gelb, offen · **Korrektur:** nicht geändert · **Quelle:** –
 - **Befund:** Sicherheit und Datenschutz: keine neue Speicherung außer drei Antworten im vorhandenen Zustand, Texte nur über die vorhandene Textausgabe (`esc`, `textContent`), keine neue Startkachel, keine neue Farbe, Liste für die Beratung nur mit eigenen Angaben · **Schwere:** – · **Korrektur:** kein Befund · **Quelle:** Code-Durchsicht
 
-## Prüfvermerk (05.12.2026) – Auftrag D: offene Funde der Verkaufsreife-Prüfung Pflege (Marken `d-*`, `gg-kizbezug`, `rente-wfbm20`)
+## Prüfvermerk (05.12.2026) – Auftrag D: offene Funde der Verkaufsreife-Prüfung Pflege (Marken `d-formular`, `d-heim-formular`, `d-emdauer-formular`, `d-paar-formular`, `d-angaben`, `d-pk-seite`, `d-pk-kurz`, `d-brief`, `d-telefon`, `d-medicproof`, `d-esb`, `d-4516`, `d-solo-datei`, `d-solo-hinweis`, `d-solo-sauber`, `d-claude`, `d-vorlesen`, `gg-kizbezug`, `rente-wfbm20`)
 
 Form je Zeile: Befund · Schwere · Korrektur · Quelle.
 
@@ -964,3 +964,11 @@ Form je Zeile: Befund · Schwere · Korrektur · Quelle.
 - **Befund:** Telefonische Begutachtung, Medicproof, Einspruchsentscheidung, 4.5.16 (siehe docs/PRUEFUNGEN.md) · **Schwere:** gelb · **Korrektur:** siehe dort · **Quelle:** § 142a SGB XI; § 23 Abs. 6 SGB XI; § 51 SGG; § 348 AO; §§ 44, 47, 64 FGO; Anlage 2 zu § 15 SGB XI
 - **Befund:** Formular „Alles auf einer Seite“ ohne die drei Zusatzfragen; „Ihre Angaben“ ohne Beschriftung; Pflegekasse-Eingabe zu lang; .solo-Datei mit unsichtbar mitrechnenden Angaben · **Schwere:** gelb · **Korrektur:** siehe docs/VARIANTE-PFLEGE.md, Abschnitt „Auftrag D“ · **Quelle:** Anzeige der gebauten App
 - **Befund:** Neue Übersetzungen (10 Sprachen) nicht muttersprachlich geprüft · **Schwere:** gelb, offen · **Korrektur:** nicht geändert · **Quelle:** –
+
+| Regel | Status | Test |
+|---|---|---|
+| Grundsicherungsgeld bei laufendem Kinderzuschlag höchstens „möglich“, Hinweis vorn (§ 6a Abs. 1 Nr. 3, Abs. 7 BKGG; § 11 Abs. 1 Satz 4 SGB II) | ✓ | `gg-kizbezug` |
+| Werkstatt: Erwerbsminderungsrente erst ab 20 Jahren „wahrscheinlich“, auch mit „weniger als 3 Stunden“ (§ 43 Abs. 6, § 50 Abs. 2 SGB VI) | ✓ | `rente-wfbm20` |
+| Pflege-App: drei Zusatzfragen auch im Formular „Alles auf einer Seite“; SoLo ohne diese Felder | ✓ | `d-formular` |
+| Pflege-App: „Claude“ in keiner Ansicht sichtbar | ✓ | `d-claude` |
+| Pflege-App: Knopf „Vorlesen“ auf der Brief-Seite | ✓ | `d-vorlesen` |
