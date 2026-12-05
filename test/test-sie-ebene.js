@@ -39,7 +39,7 @@ const DU = {
 // damit Zusammensetzungen wie „خشک‌کن“ oder „خانه‌داری“ nicht zählen. „بدهی“ (Schulden) fehlt absichtlich in der Liste.
 const WFA = (l) => '(?<![\\p{L}\\p{M}\\u200c])(?:' + l + ')(?![\\p{L}\\p{M}\\u200c])';
 DU.fa = DU['fa-AF'] = new RegExp(WFA('تو|ترا|خودت|برایت|کردی|شدی|بودی|هستی|نیستی|داری|نداری|باشی|نباشی|می‌توانی|نمی‌توانی|بتوانی|می‌خواهی|بخواهی|می‌کنی|بکنی|نکنی|می‌گیری|بگیری|می‌دهی|می‌بینی|ببینی|می‌شوی|بشوی|می‌دانی|بدانی|می‌روی|بروی|می‌مانی|می‌پردازی|بپردازی|کن|بکن|نکن|بنشین|ببر|بده|نده|بگیر|نگیر|برو|نرو|بزن|نزن|بنویس|بخوان|ببین|بپرس|بفرست|بیاور|بگذار|نگذار|بگو|بیا|بردار|بساز|بمان|نگه دار|دستت|نامت|پولت|حسابت|خانه‌ات|درخواستت'), 'u');
-// Sprachen ohne eigene Datei in src/lang/sie: Die Grundtexte sind dort schon höflich
+// Persisch und Dari: Die Grundtexte sind schon höflich (in src/lang/sie stehen dort nur einzelne Texte der Variante)
 const OHNE_SIE_DATEI = ['fa', 'fa-AF'];
 // Satz-Imperative der Du-Form; kurze Schaltflächen und Überschriften sind in pl, ro und tr üblich und bleiben (Ausnahmeliste unten)
 const IMP = {
@@ -109,7 +109,6 @@ Object.keys(DU).forEach((l) => {
   aus.forEach((k) => ok(`${l} Ausnahme ${k} ist erreichbar und vorhanden`, erreichbar.includes(k) && typeof I18N[l][k] === 'string'));
   // Persisch und Dari: auch die eigenen Texte der Variante (sen-ui, senioren, vorlesen, sen-ux)
   if (OHNE_SIE_DATEI.includes(l)) {
-    ok(`${l}: keine Datei in src/lang/sie (Grundtexte sind höflich)`, !fs.existsSync(path.join(ORDNER, l + '.json')));
     ok(`${l}: Pflege-Texte im Paket`, typeof I18N[l]['pfl.text.2.10.1'] === 'string' && I18N[l]['pfl.text.2.10.1'] !== I18N.de['pfl.text.2.10.1']);
     neu.forEach((k) => { const t = I18N[l][k]; if (typeof t !== 'string') return; const m = t.match(DU[l]); ok(`${l} (neu) ${k}: keine Du-Anrede`, !m, m && [m[0], t]); });
   }
