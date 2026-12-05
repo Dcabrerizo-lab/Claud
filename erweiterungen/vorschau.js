@@ -306,7 +306,7 @@
   const pfEingetragen = (g) => Object.keys(g.stufen).length > 0 || [...document.querySelectorAll('#pf-module .freq:not(.kopf) input')].some(m5Feld) || +g.m5['5.16'] > 0 || g.inkontinenz.harn || g.inkontinenz.stuhl;
   // Bewertungen, die das Einlesen nicht gefunden hat und die noch leer sind. Kinder bis 18 Monate: nur Bereich 3 zählt (erweiterungen/pflege.js).
   function pfLuecken(r) {
-    if (!pfImport || !pfImport.gefunden.length) return [];
+    if (!pfImport || !(pfImport.gefunden.length || (pfImport.m5Gefunden || []).length || (pfImport.m5Unklar || []).length)) return []; // auch wenn nur Bereich 5 gelesen wurde (nur diese Seite fotografiert): kein Ergebnis mit 48 leeren Bewertungen
     return P.KRITERIEN.filter((k) => pfImport.fehlend.includes(k.id) && $('pf-' + k.id).value === '' && !(r.saeugling && k.m !== 3));
   }
   // Passen die Punkte, die das Gutachten selbst für Modul 5 nennt, zu den gelesenen Häufigkeiten? Nur dann gilt Bereich 5 ohne Nachfrage als gelesen.

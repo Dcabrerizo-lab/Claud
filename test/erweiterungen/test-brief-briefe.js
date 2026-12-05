@@ -212,6 +212,26 @@ ok('[M] Gegenprobe: „Einladung“ erst nach der Anrede bleibt Bescheid', L.erk
   ok('[rot] Das Gutachten selbst ist kein Termin', L.begutachtung(rot('G1-gutachten-modul5.txt') + '\nDie Begutachtung im Hausbesuch war am 10.11.2026 um 10:00 Uhr.') === null);
   ok('[rot] Bericht über eine Begutachtung, die schon war, ist kein Termin', L.begutachtung('Muster-Pflegekasse\nIhre Begutachtung\nDer Medizinische Dienst hat Sie am 10.11.2026 um 10:00 Uhr besucht.') === null);
   ok('[rot] Einladung des Jobcenters bleibt eine Einladung ohne Pflege', L.begutachtung(briefe.find((b) => /^23 /.test(b.id)).text) === null);
+  // Zweitprüfung 05.12.2026 (erfundene Grenzfälle): Anhörung, Absage, andere Stellen und das Deckblatt eines Gutachtens sind kein Termin zur Pflegebegutachtung
+  const pkK = 'Muster-Pflegekasse\nKassenweg 5, 99999 Musterstadt\nFrau Gisela Beispiel\nMusterstadt, 17.11.2026\n\n';
+  const anh = pkK + 'Anhörung\n\nwir beabsichtigen, den Pflegegrad herabzusetzen. Grundlage ist die Begutachtung des Medizinischen Dienstes. Bitte äußern Sie sich bis 10.12.2026. Ein Gespräch ist möglich am 08.12.2026 um 10:00 Uhr in unserer Geschäftsstelle.\n';
+  ok('[rot] Anhörung der Pflegekasse mit Gesprächstermin bleibt Anhörung', L.begutachtung(anh) === null && L.vorschlag(anh, null).art === 'anh', L.vorschlag(anh, null));
+  ok('[rot] Absage eines Hausbesuchs ist kein Termin zur Begutachtung', L.begutachtung('Medizinischer Dienst Musterland\n17.11.2026\n\nAbsage des Hausbesuchs\n\nder Termin zur Pflegebegutachtung am 01.12.2026 um 10:00 Uhr muss leider entfallen.\n') === null);
+  const jcA = 'Jobcenter Musterstadt\n17.11.2026\n\nEinladung\n\nbitte kommen Sie am 02.12.2026 um 10:00 Uhr zur Begutachtung durch den Ärztlichen Dienst. Ihre Mutter hat Pflegegrad 2 bei der Pflegekasse.\n';
+  ok('[rot] Jobcenter lädt zum Ärztlichen Dienst und erwähnt die Pflegekasse: Einladung des Jobcenters', L.begutachtung(jcA) === null && L.vorschlag(jcA, null).absender === 'jc' && L.vorschlag(jcA, null).art === 'termin', L.vorschlag(jcA, null));
+  ok('[rot] Versorgungsamt, Rentenversicherung, Gericht: keine Pflegebegutachtung', ['Versorgungsamt Musterstadt', 'Deutsche Rentenversicherung Musterland', 'Sozialgericht Musterstadt'].every((st) => L.begutachtung(st + '\n17.11.2026\n\nEinladung zur Begutachtung\n\nbitte kommen Sie am 02.12.2026 um 10:00 Uhr. Bitte den Bescheid der Pflegekasse über die Pflegebedürftigkeit mitbringen.\n') === null));
+  ok('[rot] Deckblatt eines Gutachtens (ohne Module) ist kein Termin', L.begutachtung('Gutachten zur Feststellung der Pflegebedürftigkeit\nMedizinischer Dienst\nHausbesuch am 01.12.2026 um 10:00 Uhr\nPflegebegründende Diagnosen\n') === null && L.begutachtung('Gutachten zur Feststellung der Pflegebedürftigkeit\nMedizinischer Dienst\nHausbesuch am 01.12.2026 um 10:00 Uhr\n') === null);
+  ok('[rot] Begutachtung im Widerspruchsverfahren (ohne Bescheid) bleibt ein Termin', (L.begutachtung(pkK + 'Ihr Widerspruch vom 01.11.2026\n\nwir haben den Medizinischen Dienst mit einer erneuten Begutachtung beauftragt. Der Hausbesuch ist am 05.12.2026 um 11:00 Uhr.\n') || {}).frist === '05.12.2026');
+  // Widerspruchsbescheid in anderen Schreibweisen (sonst zeigte die App wieder „Widerspruch bis …“)
+  const wsbEnde = '\nDer Widerspruch gegen den Bescheid vom 01.09.2026 wird zurückgewiesen.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Klage beim Sozialgericht Musterstadt erheben.\n';
+  for (const [was, kopfz] of [['gesperrt', 'W i d e r s p r u c h s b e s c h e i d'], ['hinter dem Betreff', 'Ihr Widerspruch vom 15.09.2026 - Widerspruchsbescheid'], ['Teilabhilfe- und Widerspruchsbescheid', 'Teilabhilfe- und Widerspruchsbescheid'],
+    ['unter langem Briefkopf', 'Unser Zeichen: X\nTelefon: 0000\nFax: 0000\nE-Mail\nSprechzeiten\nMo-Fr\nBank\nIBAN\nBIC\nSeite 1\nIhr Zeichen\nIhre Nachricht\n\nWiderspruchsbescheid'], ['ohne Überschrift', 'Ihr Widerspruch vom 15.09.2026\n\nder Widerspruchsausschuss hat entschieden:']])
+    ok(`[rot] Widerspruchsbescheid erkannt: ${was}`, L.unterart(pkK + kopfz + '\n' + wsbEnde) === 'wsb');
+  ok('[rot] Kein Widerspruchsbescheid: Eingangsbestätigung, Abhilfebescheid, Bescheid mit Rückblick, Schreiben des Gerichts', [
+    pkK + 'Ihr Widerspruch\n\nIhren Widerspruch haben wir erhalten. Sie erhalten einen Widerspruchsbescheid, sobald der Ausschuss entschieden hat.\n',
+    pkK + 'Abhilfebescheid\n\nIhrem Widerspruch vom 15.09.2026 helfen wir ab. Sie erhalten Pflegegrad 3.\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie Widerspruch erheben.\n',
+    pkK + 'Bescheid\n\nIhr Widerspruch vom 01.02.2026 wurde mit Bescheid vom 01.03.2026 zurückgewiesen. Auf Ihren neuen Antrag bewilligen wir Pflegegrad 2.\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats Widerspruch erheben.\n',
+    'Sozialgericht Musterstadt\nAz. S 1 P 1/26\n\nIhre Klage ist eingegangen. Der Widerspruch wurde von der Beklagten zurückgewiesen. Gegen den Bescheid konnten Sie Klage erheben.\n'].every((x) => L.unterart(x) !== 'wsb'));
 }
 
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Brief-Korpus (Prüfung 02.12.2026): alle ${n} Prüfungen bestanden`);

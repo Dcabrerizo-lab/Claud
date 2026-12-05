@@ -683,11 +683,20 @@ const BriefLesen = (function () {
   // Verkaufsprüfung Pflege 05.12.2026 (Funde 3 und 4): Solche Briefe liefen in die Gutachten-Prüfung („0 von 100 Punkten“) oder galten wegen
   // „§§ 60, 66 SGB I“ als Aufforderung, Unterlagen nachzureichen. Ergebnis wie terminMitZeile oder null.
   // Nicht: Bescheid (Rechtsbehelfsbelehrung), das Gutachten selbst (Module, Punkte), Bericht über eine Begutachtung, die schon war.
+  // Zweitprüfung 05.12.2026: auch nicht Anhörung (§ 24 SGB X), Absage eines Termins, Termine anderer Stellen (Jobcenter, Agentur für Arbeit,
+  // Rentenversicherung, Versorgungsamt, Gericht), die einen Pflegegrad nur erwähnen, und nicht das Deckblatt eines Gutachtens.
+  // Im Zweifel null: Dann gilt die allgemeine Erkennung (Einladung, Anhörung, Brief der Pflegekasse).
+  const BG_ANDERE = /Jobcenter|Agentur für Arbeit|Arbeitsagentur|Rentenversicherung|Versorgungsamt|Familienkasse|Sozialamt|Ärztliche[rn]? Dienst|Berufspsychologisch|Grad der Behinderung|Schwerbehinder|(?:Sozial|Amts|Betreuungs|Land|Verwaltungs)gericht|Beweisanordnung/i;
+  const BG_ANH = /Anhörung|§\s*24\s*(?:Abs\.\s*\d\s*)?(?:SGB\s*X\b|des Zehnten)|beabsichtigen wir|wir beabsichtigen|Gelegenheit[^.\n]{0,60}(?:äußern|Stellungnahme)/i;
+  const BG_ABSAGE = /Absage|abgesagt|abzusagen|entfällt|entfallen|findet nicht statt|nicht stattfinden|storniert/i;
+  const BG_GUTACHTEN = /Summe der Einzelpunkte|Gewichtete Punkte|Gesamtpunkt|\bModul\s*[1-6]\b|Pflegebegründende Diagnose|Festgestellter Pflegegrad|Ergebnis\s*:\s*Pflegegrad/i;
   function begutachtung(text) {
     const t = verbinde(text);
     if (bescheidMerkmale(t)) return null;
-    if (!/Begutachtung|Hausbesuch/i.test(t) || !/Medizinische[rn]? Dienst|Medicproof|Pflegekasse|Pflegeversicherung|Pflegebedürftigkeit|Pflegegrad/i.test(t)) return null;
-    if (/Summe der Einzelpunkte|Gewichtete Punkte|Gesamtpunkt|\bModul\s*[1-6]\b/i.test(t)) return null;
+    if (!/Begutachtung|Hausbesuch/i.test(t) || !/Medizinische[rn]? Dienst|Medicproof|Pflegekasse|Pflegeversicherung|Pflegebedürftigkeit|Pflegebegutachtung/i.test(t)) return null;
+    if (BG_GUTACHTEN.test(t) || BG_ANDERE.test(t) || BG_ANH.test(t) || BG_ABSAGE.test(t)) return null;
+    // Überschrift „Gutachten zur Feststellung der Pflegebedürftigkeit“ (ohne Satzende): das Gutachten selbst, keine Einladung
+    if (zeilen(t).slice(0, 15).some((z) => /^\s*(?:Pflege)?gutachten\b/i.test(z) && !/[.,;]\s*$/.test(z) && !/\b(?:erstellen|beauftragt|Termin)\b/i.test(z))) return null;
     const tm = terminMitZeile(t);
     if (!tm || /\b(?:fand|wurden?|hat|haben|war)\b[^\n]{0,110}\b(?:statt|begutachtet|besucht)\b|\bwar am\b/i.test(tm.zeile)) return null;
     return tm;
@@ -709,7 +718,18 @@ const BriefLesen = (function () {
   }
   function unterart(text) {
     const t = verbinde(text);
-    if (zeilen(t).slice(0, 15).some((z) => /^Widerspruchsbescheid\b/i.test(z))) return 'wsb';
+    // Überschrift oben, auch gesperrt („W i d e r s p r u c h s b e s c h e i d“), hinter einem Betreff („Ihr Widerspruch vom … – Widerspruchsbescheid“),
+    // als „Teilabhilfe- und Widerspruchsbescheid“ oder unter einem langen Briefkopf. Ohne Überschrift: „Gegen diesen Widerspruchsbescheid …“ oder
+    // „Der Widerspruch wird zurückgewiesen“ zusammen mit einer Klage-Belehrung und ohne Belehrung über einen Widerspruch (Zweitprüfung 05.12.2026:
+    // Sonst steht dort wieder „Widerspruch bis …“; § 78 Abs. 1, § 87 Abs. 2 SGG, gesetze-im-internet.de, Abruf 05.12.2026).
+    const wz = zeilen(t).slice(0, 40).map((z) => (/^\s*(?:\S\s){6,}\S\s*$/.test(z) ? z.replace(/\s+/g, '') : z).trim());
+    if (wz.some((z, i) => (i < 15 && /^Widerspruchsbescheid\b/i.test(z)) || /^(?:Teil)?abhilfe-?\s*und\s*Widerspruchsbescheid\b/i.test(z)
+      || (z.length <= 100 && /Widerspruchsbescheid(?:\s+vom\s+\d{1,2}\.\s?\d{1,2}\.\s?\d{2,4})?\s*$/i.test(z) && !/\b(?:Sie|wir|uns|erhalten|sobald|durch|einen|einem|ergeht|entscheide[nt]|nach|mit|dem|den)\b/i.test(z)))) return 'wsb';
+    if (/Gegen diesen Widerspruchsbescheid\b/i.test(t)) return 'wsb';
+    if (/Widerspruch\b[^\n]{0,160}\b(?:wird|wurde)\b[^\n]{0,80}\bzurückgewiesen|\bweis(?:en|t)\b[^\n]{0,100}\bWiderspruch\b[^\n]{0,100}\bzurück\b/i.test(t)
+      && /\bKlage\b[^.\n]{0,160}\b(?:erheben|erhoben werden)\b|\bKlage\s+(?:zulässig|gegeben)\b/i.test(t)
+      && !/Widerspruch\s+(?:erheben|einlegen|einzulegen|erhoben werden|eingelegt werden|zulässig)\b/i.test(t)
+      && !/\b(?:Beklagte[nr]?|Kläger(?:in|s)?)\b/.test(t)) return 'wsb'; // kein Schreiben des Gerichts
     // nicht „Erwerbsminderung“, nicht „Minderung des Einkommens“ in einem Bewilligungsbescheid (unabhängige Prüfung 02.12.2026)
     // Überschrift entscheidet zuerst (Prüfung Musterbriefe 03.12.2026: „… das zur Minderung / Ihres Anspruchs geführt hätte“ im
     // Aufhebungsbescheid ist keine Leistungsminderung)

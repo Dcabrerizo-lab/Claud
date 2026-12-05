@@ -362,6 +362,17 @@ const REF = (() => {
   ok('[pflege-import] Gesamtpunkte: Bescheid „erreichen Sie 10,00 Gesamtpunkte … ab 12,5 Gesamtpunkten“ → 10; Grenze allein → keine Angabe',
     I.lies('Nach dem Gutachten erreichen Sie 10,00 Gesamtpunkte. Ein Pflegegrad liegt erst ab 12,5 Gesamtpunkten vor (§ 15 SGB XI).', P).gesamt === 10 && I.lies('Ein Pflegegrad liegt erst ab 12,5 Gesamtpunkten vor.', P).gesamt === null);
   ok('[pflege-import] Gesamtpunkte: zwei verschiedene Angaben → keine Angabe', I.lies('Gesamtpunktzahl: 38,75 Punkte. Gesamtpunktzahl 45 Punkte', P).gesamt === null);
+  // Zweitprüfung 05.12.2026: Im Zweifel bleibt die Zeile leer und wird als „nicht sicher gelesen“ gemeldet (keine falsche Häufigkeit)
+  for (const [was, zeile, id] of [['Kommazahl', '4.5.1 Medikation 1,5x täglich', '5.1'], ['Spanne mit Strich', '4.5.1 Medikation 1-2x täglich', '5.1'], ['Spanne „bis“', '4.5.1 Medikation 1 bis 2x täglich', '5.1'],
+    ['Verneinung', '4.5.1 Medikation nicht mehr 3x täglich, sondern selbständig', '5.1'], ['„bis zu“', '4.5.1 Medikation bei Bedarf bis zu 3x täglich', '5.1'], ['„ca.“', '4.5.1 Medikation ca. 3x täglich', '5.1'],
+    ['Umrechnung „=“', '4.5.1 Medikation 4x täglich = 28x wöchentlich', '5.1'], ['zweite Angabe ohne Klammer', '4.5.1 Medikation 1x täglich 7x / Woche', '5.1'],
+    ['dieselbe Einheit zweimal', '4.5.13 Arztbesuche 1x monatlich Hausarzt, 1x monatlich Neurologe', '5.13'], ['Dauer in Monaten', '4.5.8 Verbandswechsel und Wundversorgung 2x wöchentlich seit 6 Monaten', '5.8'],
+    ['Dosis „2.5 mg“ vor zweiter Angabe', '4.5.1 Medikation 1x täglich Ramipril 2.5 mg 2x täglich', '5.1'], ['Zahlwort', '4.5.1 Medikation zweimal täglich', '5.1'], ['Nacht', '4.5.4 Absaugen und Sauerstoffgabe 2x am Tag und 1x in der Nacht', '5.4']]) {
+    const l = m(zeile);
+    ok(`[pflege-import] Modul 5 im Zweifel leer: ${was}`, l.m5Unklar.join() === id && l.m5[id] == null && !l.m5Gefunden.length, [l.m5, l.m5Unklar]);
+  }
+  ok('[pflege-import] Modul 5: „entfällt“ und „selbständig“ ohne Zahl sind keine Lücke', !m('4.5.1 Medikation entfällt\n4.5.2 Injektionen selbständig').m5Unklar.length);
+  ok('[pflege-import] Gesamtpunkte: Spanne aus der Legende („Gesamtpunktzahl 12,5 bis unter 27“) ist keine Angabe', I.lies('Pflegegrad 1: Gesamtpunktzahl 12,5 bis unter 27 Punkte', P).gesamt === null);
 }
 
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Pflegegutachten-Check: alle ${n} Prüfungen bestanden (${kombis} Grenzfall-Kombinationen nachgerechnet, ${geprueft} auf Minimalität geprüft)`);
