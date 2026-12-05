@@ -27,6 +27,22 @@ Bitte je Frage: **Risiko gering / mittel / hoch** und **empfohlene Änderung** (
 | E16 | Anschriften aus amtlichen Verzeichnissen: reicht „Bitte vor dem Absenden prüfen“? | gering |
 | E17 | Urheberrecht: (a) Schutz für mit KI-Unterstützung erzeugten Code (§ 2 Abs. 2 UrhG) – was kann David einräumen und lizenzieren? (b) Rohkopien fremder Behördenseiten im öffentlichen Repo (`content/quellen/roh/`) – zulässig oder entfernen/privat ablegen? | mittel |
 
+### Zweite App „SoLo Pflege & Rente“: zusätzliche Fragen P1–P8 (ergänzt am 05.12.2026)
+
+Aus demselben Code entsteht eine zweite, eigene App für Menschen in Rente, Menschen mit Erwerbsminderung und pflegende Angehörige (`docs/VARIANTE-PFLEGE.md`).
+Alle Fragen oben gelten auch für sie. Dazu kommen diese Fragen (Einzelheiten in Abschnitt 3, Teil P):
+
+| Nr. | Frage | Vorrang |
+|---|---|---|
+| **P1** | **A2 verschärft:** In der Pflege-App sind Pflegegrad-Einschätzung, Gutachten-Vergleich, Widerspruch und Höherstufungsantrag die Hauptfunktion. Ändert das die Bewertung nach § 2 Abs. 1 RDG gegenüber SoLo? Reicht „Begründung nur aus eigenen Angaben, Punkte nach § 15 SGB XI“, oder nur fristwahrend ohne Begründung wie A1? | **Start hängt davon ab** |
+| P2 | Ist die **Pflegegrad-Einschätzung** selbst (Punkte nach § 15 SGB XI mit Anlagen 1 und 2, Ergebnis „nach Ihren Angaben ergäbe sich Pflegegrad X“) eine schematische Anwendung im Sinne von Smartlaw oder schon eine „Prüfung des Einzelfalls“? | hoch |
+| P3 | **Medizinprodukt (MDR):** Trägt die Zweckbestimmung in `docs/ZWECKBESTIMMUNG-PFLEGE.md` (Information und Orientierung zu Sozialleistungen; keine Diagnose, keine Therapie, keine Pflegeplanung)? Kritisch: das Merkmal „Kompensierung von Behinderungen“ (Art. 2 Nr. 1 MDR). Welcher Wortlaut? Lohnt ein Antrag beim BfArM (§ 6 Abs. 2 MPDG, gebührenpflichtig)? | mittel |
+| P4 | **Digitale Pflegeanwendung (DiPA, § 40a SGB XI):** Die App ist keine DiPA und wird nicht so beworben. Gibt es Werbewörter, die das nahelegen und abmahnfähig wären? | gering |
+| P5 | **BFSG:** Fällt eine Einmalkauf-App ohne Shop in der App unter § 1 Abs. 3 Nr. 5 BFSG? Greift die Ausnahme für Kleinstunternehmen (§ 3 Abs. 3 BFSG) bei zwei Verkäufern im Nebenerwerb? | gering |
+| P6 | **Gutachten und Angaben Dritter:** Angehörige geben das Gutachten und Gesundheitsangaben der gepflegten Person ein. Ist das reine Privatnutzung (Art. 2 Abs. 2 lit. c DSGVO), oder braucht es weitere Hinweise? In der Web-Version innerhalb von Claude gibt es „Mit Claude auswerten“: Einwilligung der gepflegten Person nötig? | mittel |
+| P7 | **Zweite App = zweites Angebot:** Eigene Nutzungsbedingungen, Datenschutzerklärung und Impressum je App nötig (so jetzt angelegt), oder reicht ein gemeinsames Dokument mit Abschnitt? Gleiche Verkäuferfrage (C10) und Marke (D14: „SoLo Pflege & Rente“)? | hoch |
+| P8 | **Rente:** Hinweise zu Witwen- und Witwerrente, Erwerbsminderung und Grundsicherung im Alter sind allgemeine Informationen. Bleibt das außerhalb des RDG (A3), auch wenn die App „wahrscheinlich“ mit Betrag zeigt? | mittel |
+
 ## 1. Was die App ist (Start-Version)
 - Offline-App für Android und iPhone (dazu eine Web-Datei), für Laien. Keine Server, keine Konten; Angaben bleiben verschlüsselt auf dem Gerät.
 - **Welche Hilfen stehen mir zu?** Fragebogen → 32 Karten (Leistungen) mit „wahrscheinlich / möglich / unwahrscheinlich“, grobem Betrag oder Spanne,
@@ -155,6 +171,53 @@ Reicht „Bitte vor dem Absenden prüfen“?
 
 **E17.** Urheberrecht. (a) Der Code ist mit KI-Unterstützung entstanden. Ob und wieweit er urheberrechtlich geschützt ist (persönliche geistige Schöpfung, § 2 Abs. 2 UrhG), ist offen; das betrifft die Rechteeinräumung an Natascha/Apple (C10), die LICENSE „Alle Rechte vorbehalten“ und den Verkauf. (b) Im öffentlichen Repo liegen Rohkopien amtlicher Webseiten als Quellenbelege (`content/quellen/roh/`). Amtliche Werke nach § 5 UrhG sind teils gemeinfrei, Behördenseiten insgesamt aber nicht zwingend. Fragen: zulässig, nur Auszüge, oder aus dem öffentlichen Repo entfernen? Lizenzhinweis „Alle Rechte vorbehalten“ am 03.12.2026 eingefügt (LICENSE, README, App) – Wortlaut bitte prüfen.
 
+**P. Zweite App „SoLo Pflege & Rente“ (ergänzt am 05.12.2026)**
+
+Was die App ist: Startseite mit zwei Einstiegen („Ich brauche selbst Hilfe“, „Ich pflege einen Angehörigen“), Anrede „Sie“, große Schrift, Vorlesen.
+Inhalte: Leistungs-Check für Pflege, Rente, Behinderung und Geld im Alter (15 Karten, mit Kindern eine weitere), Pflegegrad einschätzen, Leistungen je Pflegegrad,
+Pflegegrad beantragen, Hilfen für pflegende Angehörige, Briefe (auch Pflegekasse, Rentenversicherung, Versorgungsamt, Krankenkasse), „Mein Ordner“ mit Fristen.
+Keine Leistungen für Kinder, kein „Geld und Schulden“. Eigene App-Kennung `com.Sozialleistungslotse.pflege`, Verkäufer wie bei SoLo (Google: David, Apple: Natascha).
+
+Was bis zur Prüfung schon vorsichtig eingestellt ist (Entscheidungen vom 05.12.2026):
+
+| Punkt | Stand |
+|---|---|
+| Widerspruch in der Pflege-App | bis zur Anwaltsprüfung nur **fristwahrend ohne Begründung**, dazu eine Liste für die Beratung (wie SoLo Privatansicht, A1). Wird in einem eigenen Arbeitszweig umgesetzt; die Store-Texte bewerben keine Begründung. |
+| Zweckbestimmung | schriftlich in `docs/ZWECKBESTIMMUNG-PFLEGE.md`; Store-Texte, Seite zur App und Hinweis in der App ohne medizinische Versprechen |
+| Datenschutzerklärung, Impressum | eigene Fassungen in Sie-Form: `docs/datenschutz-pflege.html` (Android/Web, David), `docs/datenschutz-pflege-ios.html` (iOS, Natascha); neu darin: Vorlesen (Stimme des Geräts, Online-Stimmen möglich), Pflegegutachten und Angaben über Angehörige, Schriftdaten der Google Play-Dienste |
+| Nutzungsbedingungen | **Entwurf, nicht veröffentlicht, in der App nicht verlinkt:** `docs/entwuerfe/nutzungsbedingungen-pflege.html` (Entscheidung David: erst nach der Anwaltsprüfung) |
+| Store-Texte | `docs/STORE-PFLEGE.md` (Deutsch und 10 weitere Sprachen), ohne Preis |
+| Paschtu und Somali | in der Pflege-App ausgeblendet, bis übersetzt und muttersprachlich geprüft |
+
+**P1. Widerspruch und Höherstufung als Hauptfunktion (zu A2).** In SoLo war das eine Nebenfunktion. In der Pflege-App steht es im Mittelpunkt.
+Der kostenlose Pflegegradrechner der Verbraucherzentralen liefert ebenfalls einen Entwurf für eine Widerspruchsbegründung; Verbraucherzentralen sind
+aber nach § 8 Abs. 1 Nr. 4 RDG berechtigt, ein gewerblicher Anbieter nicht (https://www.gesetze-im-internet.de/rdg/__8.html).
+Frage: Darf die Pflege-App die Begründung aus eigenen Angaben wieder anbieten, oder bleibt es bei „fristwahrend ohne Begründung“?
+
+**P2. Pflegegrad-Einschätzung.** Die Person beantwortet die Kriterien der Anlage 1 zu § 15 SGB XI selbst; die App gewichtet nach Anlage 2 und nennt den Pflegegrad,
+der sich danach ergäbe, mit dem Satz „Den Pflegegrad legt die Pflegekasse fest“. Schematische Anwendung (Smartlaw) oder Prüfung des Einzelfalls?
+
+**P3. Medizinprodukt.** Eigene Einschätzung und Quellen (MDR Art. 2 Nr. 1 und 12; MDCG 2019-11 rev. 1, Juni 2025; BfArM, Orientierungshilfe „Medical Apps“):
+`docs/ZWECKBESTIMMUNG-PFLEGE.md`. Fragen: Trägt die Zweckbestimmung? Ist das „Berechnen“ von Punkten nach § 15 SGB XI ein Hinweis auf ein Medizinprodukt,
+obwohl der Zweck sozialrechtlich ist? Ist ein Antrag beim BfArM sinnvoll?
+
+**P4. DiPA.** § 40a SGB XI (https://www.gesetze-im-internet.de/sgb_11/__40a.html). Die Texte meiden „digitale Pflegeanwendung“, „auf Rezept“, „von der Kasse bezahlt“.
+Gibt es weitere Wörter, die zu meiden sind?
+
+**P5. BFSG.** §§ 1 bis 3 BFSG (https://www.gesetze-im-internet.de/bfsg/__1.html, …/__2.html, …/__3.html). Die Barrierefreiheit wird unabhängig davon freiwillig
+umgesetzt (`docs/STORE-BARRIEREFREIHEIT.md`); die Zielgruppe ist 60 und älter.
+
+**P6. Angaben und Gutachten Dritter.** Die Datenschutzerklärung der Pflege-App bittet darum, Angaben über einen anderen Menschen nur mit dessen Einverständnis
+oder als rechtliche Vertretung einzugeben; verarbeitet wird nur auf dem Gerät. Reicht das? Ist der Anbieter für diese Daten überhaupt Verantwortlicher,
+wenn er sie nie erhält? „Mit Claude auswerten“ gibt es nur in der Web-Version innerhalb von Claude, nicht in den Store-Apps.
+
+**P7. Zwei Apps.** Sind getrennte Dokumente je App der richtige Weg? Müssen die Nutzungsbedingungen der Pflege-App vor dem Verkaufsstart veröffentlicht und im
+Store verlinkt sein, oder genügen bis dahin Store-Bedingungen und gesetzliche Rechte? Typische Schäden in der Pflege-App (zu B7): zu niedrig eingeschätzter
+Pflegegrad und deshalb kein Antrag, versäumte Widerspruchsfrist, nicht beantragte Rente. Reicht die allgemeine Haftungsklausel?
+Apple 5.1.1(ix) (C12): Das Risiko, dass Apple eine juristische Person verlangt, ist bei einer App mit Pflege-Bezug nach eigener Einschätzung höher.
+
+**P8. Rente.** Die App zeigt allgemeine Hinweise und bei Erwerbsminderungsrente und Grundsicherung eine Einstufung („wahrscheinlich / möglich“), teils mit Betrag.
+
 ## 4. Formulare (Stand Start-Version)
 - **Mitgelieferte Vordrucke gibt es nicht** (`content/formulare/` entfernt). „Formular erklären lassen“ ist ausgeblendet. Erkennt die App ein Antragsformular,
   verweist sie auf „Antrag vorbereiten“ und die **Links zu den amtlichen Formularseiten** in den Ergebnis-Karten. Sie füllt keine amtlichen Vordrucke aus.
@@ -167,7 +230,7 @@ Reicht „Bitte vor dem Absenden prüfen“?
   Wohnung, EU-Bürger, schwankendes Einkommen, Landesrecht außerhalb Bayerns (Blindengeld, WBS nach bayerischen Regeln mit Hinweis).
 
 ## 6. Bitte um Rückmeldung
-Kurz je Frage: Risiko und Änderung. Vorrangig: **A1, B6, C10, D14** (davon hängt der Verkaufsstart ab), dann A2. Nach der Prüfung:
+Kurz je Frage: Risiko und Änderung. Vorrangig: **A1, B6, C10, D14** (davon hängt der Verkaufsstart ab), dann A2. Für die zweite App „SoLo Pflege & Rente“ zusätzlich **P1**, dann P2 und P7. Nach der Prüfung:
 Entwurfs-Kommentar in den Nutzungsbedingungen entfernen, Nutzungsbedingungen im Store und auf der Startseite verlinken.
 
 ## 7. Dateien für den Anwalt
@@ -185,5 +248,7 @@ Am einfachsten als PDF ausdrucken (Browser → Drucken → „Als PDF speichern�
 | `docs/DAVID-START-CHECKLISTE.md` (Abschnitte 4 und 5) | Händler-Angaben, Verkäuferoptionen, Mustertext Rechteeinräumung | C10, C11 |
 | `docs/APPLE-REVIEW-ANTWORT.md` | Angaben gegenüber Apple | C12 |
 | `docs/PLAY-DATENSICHERHEIT.md` | Beleg zu ML Kit und Angaben gegenüber Google | E15 |
+| `docs/VARIANTE-PFLEGE.md`, `docs/ZWECKBESTIMMUNG-PFLEGE.md`, `docs/STORE-PFLEGE.md` | zweite App: Überblick, Zweckbestimmung, Store-Texte | P1–P8, A5 |
+| `docs/datenschutz-pflege.html`, `docs/datenschutz-pflege-ios.html`, `docs/entwuerfe/nutzungsbedingungen-pflege.html` (Entwurf, nicht veröffentlicht) | zweite App: Datenschutz, Impressum, Nutzungsbedingungen | P6, P7, B6 |
 | Bildschirmfotos: Ergebnis, Bescheid-Prüfung (Privat), fristwahrender Widerspruch, Pflege-Widerspruch | Ansicht der Texte, wie Nutzer sie sehen | A1, A2 |
 | optional `docs/PRUEFLISTE.md` | Rechenregeln | Abschnitt 5 |
