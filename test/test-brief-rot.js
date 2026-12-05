@@ -1,19 +1,19 @@
 // Verkaufsprüfung „SoLo Pflege & Rente“ 05.12.2026, Bereich „Brief prüfen“: drei rote Funde. Der Code ist gemeinsam, deshalb läuft jeder
 // Fall in der Start-Version von SoLo (UMFANG=start) und in SoLo Pflege & Rente (VARIANTE=pflege). Gebaute App im Speicher (JSDOM).
-// Erfundene Briefe: test/erweiterungen/muster/pflege-rot/.
+// Erfundene Briefe: test/erweiterungen/muster/pflege-rot/ (Daten relativ zu heute: test/erweiterungen/muster/daten-relativ.js).
 // 1. Widerspruchsbescheid (Pflegekasse, „Andere Stelle“): nie „Widerspruch bis …“, kein Widerspruchsschreiben; „Klage bis …“ erst nach
 //    bestätigtem Datum, Rat zur Beratung, kein Klageschreiben (§ 78 Abs. 1, § 87 Abs. 1 und 2, § 90 SGG; gesetze-im-internet.de, Abruf 05.12.2026).
 // 2. Gutachten: Bereich 5 wird gelesen; was nicht lesbar ist, nennt die App und zeigt so lange kein Ergebnis (45 statt 40 Punkte).
 // 3. Brief der Pflegekasse ohne Bewertungen: kein Ergebnis-Block; Terminankündigung: Termin und Hinweise zur Begutachtung.
 'use strict';
-const fs = require('fs');
-const path = require('path');
 const { JSDOM } = require('jsdom');
 const { webcrypto } = require('crypto');
 const { render } = require('../scripts/build.js');
 const S = require('../tools/sie-schluessel.js');
 
-const rot = (name) => fs.readFileSync(path.join(__dirname, 'erweiterungen', 'muster', 'pflege-rot', name), 'utf8');
+const R = require('./erweiterungen/muster/daten-relativ.js');
+const rot = (name) => R.lies('pflege-rot', name);
+const ENDE = R.D.ENDE, TERMIN = R.D.TERMIN, re = (s) => s.replace(/\./g, '\\.');
 let n = 0, f = 0;
 const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, info !== undefined ? JSON.stringify(info).slice(0, 500) : ''); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
@@ -68,7 +68,7 @@ function app(html) {
       ok(T(`F1 ${wo}: vor der Bestätigung des Datums weder „Klage bis“ noch „Widerspruch bis“`), !/(Klage|Widerspruch) bis \d/.test(vor) && !!a.d.querySelector('#elErg .pp-datum-frage'), vor.slice(0, 300));
       await a.datumOk();
       const t = a.text(), erg = a.$('elErg');
-      ok(T(`F1 ${wo}: „Klage bis 28.12.2026“`), /Klage bis 28\.12\.2026/.test(erg.textContent), erg.textContent.slice(0, 300));
+      ok(T(`F1 ${wo}: „Klage bis ${ENDE}“`), new RegExp('Klage bis ' + re(ENDE)).test(erg.textContent), erg.textContent.slice(0, 300));
       ok(T(`F1 ${wo}: nirgends „Widerspruch bis …“`), !/Widerspruch bis \d/.test(t), (t.match(/.{60}Widerspruch bis \d.{20}/) || [])[0]);
       ok(T(`F1 ${wo}: Hinweis „nur die Klage“ und Rat zur Beratung, kein Widerspruch von SoLo`), !!erg.querySelector('.pp-wsb') && /Ein neuer Widerspruch ist dagegen nicht möglich/.test(erg.textContent) && /Beratungsstelle/.test(erg.textContent) && /Rechtsantragstelle/.test(erg.querySelector('.pp-wsb-hilfe').textContent));
       ok(T(`F1 ${wo}: keine Zusage und kein Klageschreiben`), !/Klage (erstellen|schreiben)|Klageschrift/i.test(t) && !/(wird|haben Sie) Erfolg|Sie gewinnen|du gewinnst/i.test(t));
@@ -88,7 +88,7 @@ function app(html) {
     {
       const a = app(html); await warte(60);
       await a.brief(rot('P1-pk-ablehnung.txt'), 'pk'); await a.datumOk();
-      ok(T('F1 Gegenprobe Ablehnungsbescheid: „Widerspruch bis 28.12.2026“, Schreiben möglich'), /Widerspruch bis 28\.12\.2026/.test(a.$('elErg').textContent) && !a.$('pf-wid-mach').hidden && !a.d.querySelector('.pp-wsb'));
+      ok(T(`F1 Gegenprobe Ablehnungsbescheid: „Widerspruch bis ${ENDE}“, Schreiben möglich`), new RegExp('Widerspruch bis ' + re(ENDE)).test(a.$('elErg').textContent) && !a.$('pf-wid-mach').hidden && !a.d.querySelector('.pp-wsb'));
       // ---------- 3. Ablehnung ohne Punkte: kein Ergebnis-Block ----------
       const erg = a.$('pf-erg').textContent, t = a.text();
       ok(T('F3 Ablehnung ohne Punkte: kein „Ergebnis: das sagt das Gutachten“, kein „0 von 100 Punkten“'), !/das sagt das Gutachten/.test(t) && !/von 100 Punkten/.test(t) && !/Kein Pflegegrad/.test(erg) && !a.d.querySelector('#pf-erg .big'), erg.slice(0, 300));
@@ -112,7 +112,7 @@ function app(html) {
       ok(T('Beispiel-Gutachten: Ergebnis ohne Nachfrage (kein Brief)'), !!a.d.querySelector('#pf-erg .big') && !a.d.querySelector('#pf-erg .pf-m5-offen'), a.$('pf-erg').textContent.slice(0, 200));
     }
     // ---------- 3. Terminankündigung und Einladung zur Begutachtung ----------
-    for (const [datei, tag, zeit] of [['P2-md-termin.txt', '01.12.2026', 'zwischen 10:00 und 12:00 Uhr'], ['P3-pk-einladung-begutachtung.txt', '03.12.2026', '09:30 Uhr']]) {
+    for (const [datei, tag, zeit] of [['P2-md-termin.txt', TERMIN, 'zwischen 10:00 und 12:00 Uhr'], ['P3-pk-einladung-begutachtung.txt', TERMIN, '09:30 Uhr']]) {
       const a = app(html); await warte(60);
       const vs = await a.brief(rot(datei), null);
       const t = a.text(), erg = a.$('elErg').textContent;

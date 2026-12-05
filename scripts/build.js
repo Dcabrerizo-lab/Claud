@@ -216,6 +216,19 @@ function i18nGeteilt(native, vari) {
 
 // Optional: PLZ-Daten (content/plz-data.json). Fehlen sie, bleibt das PLZ-Feld ausgeblendet.
 function plzData() { return jsonData('plz-data.json'); }
+// Web (Startgröße 05.12.2026, Startgrenze 3 MB bleibt): Im Startskript nur der kleine Teil (stand, bl, blNamen) mit gepackt: true; die große
+// Liste (plz, kreise, etwa 590 KB) als gepackter Datenblock solo-daten-plz vor den Skripten (beim Start schon im DOM, aber nicht geparst).
+// src/plz.js entpackt ihn synchron bei der ersten Abfrage einer PLZ (offline, wie Sprachen und Portalverbund). App: unverändert volle Daten.
+function plzGeteilt() {
+  const roh = plzData();
+  if (roh === 'null') return { start: 'null', block: '' };
+  const o = JSON.parse(roh), gross = { plz: o.plz, kreise: o.kreise }, klein = {};
+  Object.keys(o).forEach((k) => { if (!(k in gross)) klein[k] = o[k]; });
+  klein.gepackt = true;
+  const b = Buffer.from(JSON.stringify(gross), 'utf8');
+  const block = '<script type="application/json" id="solo-daten-plz">' + JSON.stringify(['deflate-raw', b.length, zlib.deflateRawSync(b, { level: 9 }).toString('base64')]) + '</script>\n';
+  return { start: JSON.stringify(klein), block };
+}
 // Optional: Behördenverzeichnis Bayern (content/behoerden-bayern.json). Fehlt es, nennt die App nur die Art der Stelle.
 // Dazu Stellen außerhalb Bayerns (content/behoerden-deutschland.json: Name und Website, noch ohne Anschrift) als Feld „de“.
 function behoerdenData() {
@@ -414,16 +427,17 @@ function render(opts = {}) {
     .replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus || []));
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
   if (vari.umfang.id === 'voll' && (vari.umfang.sprachenAus || []).length) parts.app = parts.app.replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus));
+  const plzTeile = opts.plz === false ? { start: 'null', block: '' } : opts.native ? { start: plzData(), block: '' } : plzGeteilt();
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
   const html = vorlage
-    .replace('<script>\n/*I18N*/\n', () => (opts.plz === false ? '' : opts.native ? behoerdenPvogMeta() : behoerdenPvogBlock()) + '<script>\n/*I18N*/\n') // Datenblöcke vor den Skripten: beim Start schon im DOM
+    .replace('<script>\n/*I18N*/\n', () => (opts.plz === false ? '' : opts.native ? behoerdenPvogMeta() : behoerdenPvogBlock()) + plzTeile.block + '<script>\n/*I18N*/\n') // Datenblöcke vor den Skripten: beim Start schon im DOM
     .replace('/*RULES*/\n', () => parts.rules)
     .replace('/*I18N*/\n', () => parts.i18n)
     .replace('/*FMT*/\n', () => parts.fmt)
     .replace('/*PLZ*/\n', () => parts.plz)
-    .replace('/*PLZDATA*/null', () => (opts.plz === false ? 'null' : alsJson(plzData())))
+    .replace('/*PLZDATA*/null', () => alsJson(plzTeile.start))
     .replace('/*BEHOERDEN*/\n', () => parts.behoerden)
     .replace('/*BEHOERDENDATA*/null', () => (opts.plz === false ? 'null' : alsJson(behoerdenData())))
     .replace('/*FORMULARE*/\n', () => parts.formulare)

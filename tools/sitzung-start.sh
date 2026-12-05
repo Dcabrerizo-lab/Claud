@@ -15,7 +15,7 @@ if command -v gh >/dev/null; then
   echo "Offene Prüf-Befunde (Issues mit Label pruefung-*):"
   gh api 'repos/Dcabrerizo-lab/claud/issues?state=open&per_page=50' --jq '.[] | select(.pull_request|not) | select([.labels[].name] | any(startswith("pruefung-"))) | "  #\(.number) [\([.labels[].name]|join(","))] \(.title)"' 2>/dev/null | grep . || echo "  keine"
   echo "Letzte Läufe der Prüf-Abläufe auf main:"
-  for w in ci.yml schwer.yml schwer-regeln.yml amtliche-rechner.yml behoerden-pvog.yml gesetze-waechter.yml link-pruefung.yml netz-pruefung.yml sicherheit-abhaengigkeiten.yml bildvergleich.yml; do
+  for w in ci.yml schwer.yml schwer-regeln.yml amtliche-rechner.yml behoerden-pvog.yml gesetze-waechter.yml link-pruefung.yml netz-pruefung.yml sicherheit-abhaengigkeiten.yml bildvergleich.yml freigabe.yml; do
     gh api "repos/Dcabrerizo-lab/claud/actions/workflows/$w/runs?branch=main&per_page=1" --jq '.workflow_runs[0] | select(.) | "  \(.name): \(.conclusion // .status) (\(.created_at[0:10]))"' 2>/dev/null | grep -v '"message"'
   done | sed 's/: failure/: ROT/'
   echo "  (Abläufe ohne Lauf auf main fehlen in der Liste; Prüfungen erklärt in docs/PRUEFUNGEN.md)"

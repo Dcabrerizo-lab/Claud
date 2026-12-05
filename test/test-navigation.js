@@ -151,6 +151,16 @@ const start = (s) => klick(s, s.d.querySelector('#appnav [data-ansicht=start]'))
       check('Android: Pflegegrad-Wahl → Pflege-Auswahl', nav().ebene.pfad === 'pflegestart', nav());
       taste(); await warte(60);
       check('Android: → Start', nav().ansicht === 'start', nav());
+      // Liste „Pflegegrad 2“ → „Höherstufung prüfen“ (Einschätzung) → Zurück: wieder die Liste, nicht die Pflege-Auswahl (Freigabe-Prüfung 10, 05.12.2026)
+      klick(s, $('goPflege')); await warte(); klick(s, $('pu-hilfe')); await warte();
+      const pg2 = [...d.querySelectorAll('#puInhalt button.wahl')].find((b) => b.textContent.trim() === '2');
+      if (pg2) { klick(s, pg2); await warte(); }
+      const liste = nav().ebene.pfad;
+      if ($('pu-schaetzen-knopf')) { klick(s, $('pu-schaetzen-knopf')); await warte(); }
+      const inEinschaetzung = nav().ansicht === 'pflege';
+      taste(); await warte(60);
+      check('Android: Liste Pflegegrad 2 → Einschätzung → zurück auf die Liste', liste === 'pflegestart/liste2' && inEinschaetzung && nav().ebene.pfad === 'pflegestart/liste2', [liste, inEinschaetzung, nav()]);
+      start(s); await warte();
       w.__solo.unterseite('einst', 'anzeige'); await warte();
       taste(); await warte(60);
       check('Android: Unterseite → Liste der Einstellungen', nav().ebene.pfad === 'einst', nav());

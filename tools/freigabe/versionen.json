@@ -1,0 +1,5 @@
+{
+  "_hinweis": "Zuletzt veröffentlichte Version je App für den Update-Test (Freigabe-Prüfung 14, tools/freigabe/update-test.js). Nach jeder Veröffentlichung hier Version und Commit (Stand auf main, aus dem gebaut wurde) eintragen. null = noch nicht veröffentlicht (dann Neustart-Test mit der neuen Version).",
+  "solo": { "version": "1.10.0", "build": 153, "datum": "2026-11-22", "commit": "870f889ff84bfb8bd99e8f945dfea3486dadb265" },
+  "pflege": null
+}

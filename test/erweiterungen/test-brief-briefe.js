@@ -195,15 +195,16 @@ ok('[M] Gegenprobe: „Einladung“ erst nach der Anrede bleibt Bescheid', L.erk
 // ---------- Verkaufsprüfung Pflege 05.12.2026 (rote Funde 1 und 3): Widerspruchsbescheid und Termin zur Begutachtung ----------
 // Erfundene Briefe in muster/pflege-rot/. Widerspruchsbescheid: nur Klage (§ 78, § 87 SGG; gesetze-im-internet.de, Abruf 05.12.2026).
 {
-  const rot = (name) => require('fs').readFileSync(require('path').join(__dirname, 'muster', 'pflege-rot', name), 'utf8');
+  const R = require('./muster/daten-relativ.js'); // Daten der Briefe relativ zu heute
+  const rot = (name) => R.lies('pflege-rot', name);
   for (const [datei, abs] of [['P6-pk-wsb.txt', 'pk'], ['R5-drv-wsb.txt', 'an']]) {
     ok(`[rot] ${datei}: Widerspruchsbescheid erkannt (Unterart wsb), Absender ${abs}`, L.unterart(rot(datei)) === 'wsb' && L.vorschlag(rot(datei), null).absender === abs, L.vorschlag(rot(datei), null));
     ok(`[rot] ${datei}: kein Termin zur Begutachtung`, L.begutachtung(rot(datei)) === null);
   }
   const an = L.andere(rot('R5-drv-wsb.txt'));
-  ok('[rot] R5: Monatsfrist mit Bescheiddatum 24.11.2026', an.bescheid && an.datum === '2026-11-24' && /^Monats$/.test(an.fristen[0].frist), an);
-  ok('[rot] R5: Fristende wie beim Widerspruch (ein Monat nach Bekanntgabe): 28.12.2026', F.widerspruch({ datum: '2026-11-24' }).fristende === '2026-12-28');
-  for (const [datei, tag] of [['P2-md-termin.txt', '01.12.2026'], ['P3-pk-einladung-begutachtung.txt', '03.12.2026']]) {
+  ok(`[rot] R5: Monatsfrist mit Bescheiddatum ${R.D.BRIEFDATUM}`, an.bescheid && an.datum === R.iso(R.D.BRIEFDATUM) && /^Monats$/.test(an.fristen[0].frist), an);
+  ok('[rot] Fristende wie beim Widerspruch (ein Monat nach Bekanntgabe): 24.11.2026 → 28.12.2026', F.widerspruch({ datum: '2026-11-24' }).fristende === '2026-12-28');
+  for (const [datei, tag] of [['P2-md-termin.txt', R.D.TERMIN], ['P3-pk-einladung-begutachtung.txt', R.D.TERMIN]]) {
     const v = L.vorschlag(rot(datei), null), b = L.begutachtung(rot(datei));
     ok(`[rot] ${datei}: Termin zur Begutachtung am ${tag}, nicht Gutachten und nicht „Unterlagen nachreichen“`, v.absender === 'pk' && v.art === 'termin' && v.sicher && b && b.frist === tag, [v, b]);
     ok(`[rot] ${datei}: auch in der Kachel Pflegekasse ein Termin`, L.vorschlag(rot(datei), 'pk').art === 'termin');

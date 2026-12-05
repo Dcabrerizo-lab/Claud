@@ -591,6 +591,7 @@ Neue Karte seit 25.11.2026 (Auftrag David). Matrix: docs/rechtsmatrix/grusi.md, 
 | Beispiele aus allen 16 Ländern (je Land mindestens eine Gemeinde, Berlin ohne Angabe, weil Bezirksämter); Stichprobe gegen die Websites der Behörden siehe docs/BEHOERDEN-BUNDESWEIT.md | ✓ | `beh-pvog-bsp` |
 | PLZ und Ort → Gemeinde (GeoNames-Orte mit Gemeindeschlüssel, Destatis-Namen); gegen die amtliche Ortssuche des PVOG (BKG) geprüft: 387 von 387 prüfbaren Stichproben richtig, 0 falsch (1.12.2026) | ✓ | `beh-pvog-plz` |
 | App-Datei: Daten komprimiert als Datenblock, erst bei Bedarf entpackt (zählt nicht zum Start), Quelle „Portalverbund, abgerufen …“ in der Karte | ✓ | `beh-pvog-app` |
+| Web-Datei: PLZ-Liste (PLZ → Ort, Kreis, Mietenstufe) als gepackter Datenblock, erst bei der ersten PLZ-Abfrage entpackt (offline, zählt nicht zum Start; Startgrenze 3 MB bleibt, 05.12.2026); Ergebnis gleich wie mit den vollen Daten, App-Paket unverändert | ✓ | `plz-block` |
 | Jobcenter außerhalb Bayerns: nur einzeln belegte Fälle (Stuttgart, Bonn, Wiesbaden) mit Anschrift aus Impressum/Kontaktseite, abgerufen 19.11.2026; alle übrigen ohne Anschrift (Impressen trennen Post- und Hausanschrift meist nicht, viele Seiten nicht abrufbar) | ◐ | `jobcenter-de` |
 | Postanschriften außerhalb Bayerns | ○ (noch nicht hinterlegt; die Karte verweist auf die Website der Behörde) | |
 | Einzelne Zuständigkeiten (z. B. Thüringen, Niedersachsen, Schleswig-Holstein beim Blindengeld) | ○ (nicht sicher bestätigt, daher die allgemeine Angabe; bitte von Fachleuten prüfen lassen) | |

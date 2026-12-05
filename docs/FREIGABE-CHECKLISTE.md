@@ -1,0 +1,75 @@
+# Freigabe-Checkliste vor jedem Release
+
+Für SoLo und SoLo Pflege & Rente. Erst die automatische Prüfung, dann die drei Punkte von Hand.
+
+## Schritt 1: Automatische Prüfung (Punkte 10–15)
+
+GitHub → Actions → „Freigabe-Prüfung“ → „Run workflow“ → App wählen (beide) → Start. Dauer etwa 45 Minuten.
+
+| Punkt | Was wird geprüft? | Ampel |
+|---|---|---|
+| 10 | Jeder Knopf auf jeder Seite einmal gedrückt: keine Fehler, keine Sackgasse, „Zurück“ geht | ☐ grün |
+| 11 | Hauptseiten auf schmalen Handys (390 und 360 px), Deutsch und Arabisch: nichts abgeschnitten, nichts überlappt | ☐ grün |
+| 12 | Gleiches Aussehen: Knöpfe, Karten, Schriftgrößen, nur Farben der App | ☐ grün oder gelb angesehen |
+| 13 | Rechtschreibung der deutschen Texte | ☐ grün |
+| 14 | Update: Daten der alten Version (Vorgänge, Fristen, Angaben, Einstellungen) sind nach dem Update noch da | ☐ grün |
+| 15 | Daten: verschlüsselt, Löschen löscht alles, SoLo-Datei (.solo) geht, nichts geht ins Internet | ☐ grün |
+
+Rot = Claude behebt es vor dem Bau. Gelb = Claude sieht es an und sagt, ob es so gewollt ist.
+
+## Schritt 2: Echte Geräte (Punkt 16)
+
+Test-App installieren (APK aus dem CI-Lauf bzw. TestFlight). Je Gerät 10 Minuten.
+
+| Gerät | SoLo | Pflege & Rente | Auffälligkeiten |
+|---|---|---|---|
+| Kleines Android-Handy (z. B. 5,5 Zoll) | ☐ | ☐ | |
+| Großes Android-Handy | ☐ | ☐ | |
+| Altes Android (Version 9 oder 10) | ☐ | ☐ | |
+| iPhone (klein, z. B. SE) | ☐ | ☐ | |
+| iPhone (groß) | ☐ | ☐ | |
+| Tablet (Android oder iPad) | ☐ | ☐ | |
+
+Auf jedem Gerät abhaken:
+
+| Prüfen | ☐ |
+|---|---|
+| App startet ohne Internet (Flugmodus) | ☐ |
+| Große Schrift im Handy eingestellt: alles lesbar, nichts abgeschnitten | ☐ |
+| Dunkles Design des Handys: alles gut lesbar | ☐ |
+| Zurück-Taste (Android) bzw. Wischen vom Rand (iPhone) führt immer eine Seite zurück | ☐ |
+| Brief fotografieren: Kamera öffnet, Text wird erkannt | ☐ |
+| Vorlesen: Stimme spricht Deutsch | ☐ |
+| Erinnerung an eine Frist kommt als Mitteilung | ☐ |
+| PIN-Sperre an, App schließen und öffnen: PIN wird verlangt | ☐ |
+| Update über die alte Version installiert: Daten noch da | ☐ |
+
+## Schritt 3: Test mit 3–5 Nutzern (Punkt 17)
+
+Menschen aus der Zielgruppe (bei Pflege & Rente: über 60 oder pflegende Angehörige). Nicht helfen, nur zusehen und notieren.
+
+| Aufgabe für die Testperson | Person 1 | Person 2 | Person 3 | Person 4 | Person 5 |
+|---|---|---|---|---|---|
+| „Finden Sie heraus, welche Hilfen Ihnen zustehen.“ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| „Sie haben diesen Brief bekommen. Was müssen Sie tun?“ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| „Tragen Sie eine Frist ein.“ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| „Stellen Sie die Schrift größer.“ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| Pflege & Rente: „Schätzen Sie den Pflegegrad ein.“ | ☐ | ☐ | ☐ | ☐ | ☐ |
+
+Notieren: Wo hat die Person gezögert, falsch getippt oder gefragt? Welche Wörter waren unklar? Ergebnis an Claude geben.
+
+## Schritt 4: Store-Vorprüfung (Punkt 18)
+
+| Prüfen | SoLo | Pflege & Rente |
+|---|---|---|
+| Versionsnummer und VersionCode richtig (SoLo: nächster Code laut CLAUDE.md; Pflege: ab 10001) | ☐ | ☐ |
+| Store-Texte aktuell (docs/STORE-START.md bzw. docs/STORE-PFLEGE.md), „Neuigkeiten“ geschrieben | ☐ | ☐ |
+| Bildschirmfotos zeigen die aktuelle Version | ☐ | ☐ |
+| Datenschutzerklärung online und gleich wie in der App | ☐ | ☐ |
+| Play Console: Angaben zur Datensicherheit stimmen (docs/PLAY-DATENSICHERHEIT.md) | ☐ | ☐ |
+| Apple: Datenschutz-Angaben („Nutzungsdaten“) und Altersfreigabe stimmen | ☐ | ☐ |
+| Kontakt-E-Mail und Impressum im Store eingetragen | ☐ | ☐ |
+| Pre-Launch-Bericht in der Play Console ohne Abstürze | ☐ | ☐ |
+| Signatur des Bundles beginnt mit C8:E4:5D:61 | ☐ | ☐ |
+
+Alles abgehakt: Freigabe für den Upload geben.

@@ -3,7 +3,7 @@ Kassenweg 5, 99999 Musterstadt
 Herrn Herbert Beispiel
 Am Mustergraben 7
 99999 Musterstadt
-Musterstadt, 17.11.2026
+Musterstadt, {BRIEFDATUM}
 
 Einladung zur Begutachtung durch den Medizinischen Dienst
 Ihr Antrag auf einen höheren Pflegegrad
@@ -11,7 +11,7 @@ Ihr Antrag auf einen höheren Pflegegrad
 Sehr geehrter Herr Beispiel,
 
 für Ihren Antrag auf Höherstufung ist eine Begutachtung nötig. Der Medizinische Dienst kommt
-am 03.12.2026 um 09:30 Uhr zu Ihnen nach Hause. Bitte seien Sie zu diesem Termin anwesend.
+am {TERMIN} um 09:30 Uhr zu Ihnen nach Hause. Bitte seien Sie zu diesem Termin anwesend.
 Sie sind zur Mitwirkung verpflichtet (§§ 60, 62 SGB I). Verweigern Sie die Begutachtung, kann die
 Pflegekasse die Leistung versagen (§ 18 Abs. 2 SGB XI, § 66 SGB I).
 

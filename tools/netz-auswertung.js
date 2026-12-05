@@ -225,6 +225,7 @@ function entscheide(d) {
   if (d.bedienungExit !== 0) fehlt.push('Bedienablauf unvollständig (App-Start oder ML Kit, siehe bedienung.txt)');
   const ipt = d.iptables, ns = d.netstats;
   const iptGeprueft = ipt.gefunden > 0 && d.kontrolle.pakete > 0; // Zählregeln zählen nachweislich (Kontroll-Ping von root)
+  if (d.mobil === 'nein') fehlt.push('Emulator ohne Mobilfunk-Verbindung (mobil=nein): Messung nicht möglich, Lauf wiederholen');
   if (ipt.gefunden > 0 && !iptGeprueft) fehlt.push('Kontrollregel (root-Ping) hat nichts gezählt: Kernel-Zähler nicht bestätigt');
   const uidZaehlung = iptGeprueft || ns.lesbar;
   if (!uidZaehlung) fehlt.push('keine Zählung je App lesbar (iptables und netstats fehlen)');
@@ -318,7 +319,7 @@ function auswerten(ordner, pcapDatei) {
       return { pkg: k, uid: ku, gestartet: !!ab.kontrolle_pid, bytes: Math.max(0, netstatsBytes(n, ku).bytes - netstatsBytes(v, ku).bytes), marken: netstatsMarken(n, ku).map((x) => ({ tag: x.tag, bytes: x.bytes - (mv.get(x.tag) || 0) })).filter((x) => x.bytes > 0), iptables: iptablesPakete(lies('iptables-nachher.txt'), ku) };
     })(),
     sockets: sockets(lies('sockets.txt')),
-    jobs: Number(ab.jobs || 0), wlan: ab.wlan || '', autofill: ab.autofill_dienst || '', webview: ab.webview || '',
+    jobs: Number(ab.jobs || 0), wlan: ab.wlan || '', mobil: ab.mobil || '', autofill: ab.autofill_dienst || '', webview: ab.webview || '',
     cct: (() => { const pids = String(ab.pids || '').split(/[ ,]+/).filter(Boolean); return lies('logcat-auszug.txt').split('\n').filter((z) => /backend 'cct' is not registered/.test(z) && pids.some((p) => new RegExp('^\\S+\\s+\\S+\\s+' + p + '\\s').test(z))).length; })(), mlkit: ml && /Bescheid|Jobcenter|Betrag/i.test(ml[1]) ? ml[1].trim().replace(/\|/g, '/').slice(0, 80) : '',
     pcapPakete: pcap.pakete.length, pcapFehler: pcap.fehler || ''
   };

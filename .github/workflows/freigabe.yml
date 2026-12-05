@@ -1,0 +1,237 @@
+# Freigabe-Prüfung vor jedem Release (Auftrag David 05.12.2026, Punkte 10–15; Checkliste für David: docs/FREIGABE-CHECKLISTE.md, Punkte 16–18).
+# Beide Apps (SoLo, SoLo Pflege & Rente = VARIANTE=pflege), automatisch:
+#   10 Klick-Vollabdeckung (tools/freigabe/klick-abdeckung.js)   11 Bildvergleich 390/360 px, de + ar (tools/bildvergleich.js)
+#   12 Design-Einheitlichkeit (tools/freigabe/design.js)          13 Rechtschreibung (tools/freigabe/rechtschreibung.js)
+#   14 Update-Test alte → neue Version (tools/freigabe/update-test.js, alte Version aus tools/freigabe/versionen.json)
+#   15 Daten-Test (tools/freigabe/daten-test.js + test-krypto, test-sicherheit*, test-weitergabe*, e2e-sicherheit)
+# Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte und Bilder als Artefakt „freigabe-<app>-…“.
+# Start: Actions → Freigabe-Prüfung → Run workflow (app = solo, pflege oder beide). Rot = vor dem Release beheben (docs/PRUEFUNGEN.md).
+name: Freigabe-Prüfung
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: 'Welche App? solo, pflege oder beide'
+        type: choice
+        options: [beide, solo, pflege]
+        default: beide
+  # Probelauf, wenn sich die Prüfung selbst ändert (workflow_dispatch geht erst, wenn die Datei auf main liegt)
+  pull_request:
+    paths: ['.github/workflows/freigabe.yml', 'tools/freigabe/**']
+
+permissions:
+  contents: read
+  actions: read   # Bilder des letzten Laufs auf main für den Pixelvergleich
+
+concurrency:
+  group: freigabe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apps:
+    name: Apps wählen
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      liste: ${{ steps.w.outputs.liste }}
+    steps:
+      - id: w
+        env:
+          APP: ${{ github.event.inputs.app || 'beide' }}
+        run: |
+          case "$APP" in solo) l='["solo"]';; pflege) l='["pflege"]';; *) l='["solo","pflege"]';; esac
+          echo "liste=$l" >> "$GITHUB_OUTPUT"; echo "Apps: $l"
+
+  # Punkt 10 braucht am längsten (jeder Knopf jeder Seite): eigener Job je App, parallel zu den übrigen Punkten
+  klick:
+    name: 10 Klick-Vollabdeckung (${{ matrix.app }})
+    needs: apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.apps.outputs.liste) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Playwright-Version für den Browser-Zwischenspeicher
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - name: Browser installieren (bis zu 3 Versuche)
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Systempakete für den Browser (bei Treffer im Zwischenspeicher)
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Web-Version bauen
+        run: if [ "${{ matrix.app }}" = pflege ]; then VARIANTE=pflege node scripts/build.js; else node scripts/build.js; fi
+      - name: Jeden Knopf jeder Seite anklicken
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          set +e
+          D=sozialleistungslotse.html; [ "$APP" = pflege ] && D=solo-pflege.html
+          node tools/freigabe/klick-abdeckung.js --datei "$D" --aus "$RUNNER_TEMP/fa" --zeit 2400
+          rc=$?; case $rc in 0) a=gruen;; 3) a=gelb;; *) a=rot;; esac
+          echo "$a" > "$RUNNER_TEMP/fa/ampel-10-$APP.txt"; echo "Ampel 10 ($APP): $a"
+          cat "$RUNNER_TEMP/fa/klick-$APP.md" >> "$GITHUB_STEP_SUMMARY" 2>/dev/null; exit 0
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: freigabe-${{ matrix.app }}-klick
+          path: ${{ runner.temp }}/fa/
+          retention-days: 30
+
+  pruefen:
+    name: 11–15 (${{ matrix.app }})
+    needs: apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.apps.outputs.liste) }}
+    env:
+      APP: ${{ matrix.app }}
+    steps:
+      - name: Ausgabeordner
+        run: echo "AUS=$RUNNER_TEMP/fa" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Playwright-Version für den Browser-Zwischenspeicher
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - name: Browser installieren (bis zu 3 Versuche)
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Systempakete für den Browser (bei Treffer im Zwischenspeicher)
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Schriften wie auf dem Handy (feste Versionen, außerhalb des Repos; wie bildvergleich.yml)
+        run: |
+          mkdir -p "$RUNNER_TEMP/fs" && cd "$RUNNER_TEMP/fs" && npm init -y >/dev/null
+          npm install --no-audit --no-fund --ignore-scripts @fontsource/atkinson-hyperlegible@5.3.0 @fontsource/nunito@5.3.0 @fontsource/roboto@5.3.0 @fontsource/noto-sans-arabic@5.3.0
+      - name: Web-Version bauen (SoLo immer, für die Daten-Tests; Pflege dazu)
+        run: |
+          mkdir -p "$AUS"
+          node scripts/build.js
+          if [ "$APP" = pflege ]; then VARIANTE=pflege node scripts/build.js; fi
+      # Rückgabe der Werkzeuge: 0 grün, 3 gelb, sonst rot. Jeder Punkt läuft, auch wenn ein früherer rot ist.
+      - name: 11 Bildvergleich (390 und 360 px, Deutsch und Arabisch)
+        env:
+          SCHRIFTEN: ${{ runner.temp }}/fs/node_modules
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          # Referenzbilder: letzter Freigabe-Lauf auf main (nur Hinweis bei Änderungen, Textänderungen ändern Bilder gewollt)
+          VERGLEICH=''
+          id=$(gh run list --workflow freigabe.yml --branch main --limit 10 --json databaseId,status --jq '[.[] | select(.status=="completed")][0].databaseId // empty' 2>/dev/null)
+          if [ -n "$id" ] && gh run download "$id" --name "freigabe-$APP-bilder" --dir "$RUNNER_TEMP/alt" 2>/dev/null; then VERGLEICH="--vergleich $RUNNER_TEMP/alt"; else echo "Keine Referenzbilder eines früheren main-Laufs (erster Lauf: Bilder dieses Laufs sind die Referenz)."; fi
+          if [ "$APP" = pflege ]; then V="--variante pflege"; else V="--datei sozialleistungslotse.html"; fi
+          node tools/bildvergleich.js $V --konsole --breiten 390,360 --sprachen de,ar --aus "$RUNNER_TEMP/bv" $VERGLEICH --titel "11 Bildvergleich – $APP (390/360 px, de + ar)"
+          rc=$?; [ $rc = 0 ] && a=gruen || a=rot
+          cp "$RUNNER_TEMP/bv/bericht.md" "$AUS/bild-$APP.md"; echo "$a" > "$AUS/ampel-11-$APP.txt"; echo "Ampel 11: $a"; exit 0
+      - name: 12 Design-Einheitlichkeit
+        run: |
+          set +e
+          D=sozialleistungslotse.html; [ "$APP" = pflege ] && D=solo-pflege.html
+          node tools/freigabe/design.js --datei "$D" --aus "$AUS"
+          rc=$?; case $rc in 0) a=gruen;; 3) a=gelb;; *) a=rot;; esac
+          echo "$a" > "$AUS/ampel-12-$APP.txt"; echo "Ampel 12: $a"; exit 0
+      - name: 13 Rechtschreibung
+        run: |
+          set +e
+          node tools/freigabe/rechtschreibung.js --app "$APP" --aus "$AUS"
+          rc=$?; [ $rc = 0 ] && a=gruen || a=rot
+          mv "$AUS/rechtschreibung.md" "$AUS/rechtschreibung-$APP.md"; mv "$AUS/rechtschreibung.json" "$AUS/rechtschreibung-$APP.json"
+          echo "$a" > "$AUS/ampel-13-$APP.txt"; echo "Ampel 13: $a"; exit 0
+      - name: 14 Update-Test (letzte veröffentlichte Version → neue Version)
+        run: |
+          set +e
+          C=$(node -p "(require('./tools/freigabe/versionen.json')['$APP'] || {}).commit || ''")
+          V=$(node -p "(require('./tools/freigabe/versionen.json')['$APP'] || {}).version || ''")
+          D=sozialleistungslotse.html; [ "$APP" = pflege ] && D=solo-pflege.html
+          if [ -n "$C" ]; then
+            git fetch --depth=1 origin "$C" && git worktree add --detach "$RUNNER_TEMP/alt-app" "$C" && ln -s "$PWD/node_modules" "$RUNNER_TEMP/alt-app/node_modules" || { echo "::error::Alte Version $V ($C) nicht abrufbar"; echo rot > "$AUS/ampel-14-$APP.txt"; exit 0; }
+            if [ "$APP" = pflege ]; then (cd "$RUNNER_TEMP/alt-app" && VARIANTE=pflege node scripts/build.js); else (cd "$RUNNER_TEMP/alt-app" && node scripts/build.js); fi
+            ALT="$RUNNER_TEMP/alt-app/dist/$D"; NAME_ALT="$V"
+          else
+            ALT="dist/$D"; NAME_ALT="noch nicht veröffentlicht: Neustart-Test"
+          fi
+          N="SoLo"; [ "$APP" = pflege ] && N="SoLo Pflege & Rente"
+          node tools/freigabe/update-test.js --alt "$ALT" --neu "dist/$D" --altname "$NAME_ALT" --name "$N" --kurz "$APP" --aus "$AUS"
+          rc=$?; [ $rc = 0 ] && a=gruen || a=rot
+          echo "$a" > "$AUS/ampel-14-$APP.txt"; echo "Ampel 14: $a"; exit 0
+      - name: 15 Daten-Test (Verschlüsselung, Löschen, Export/Import .solo, nichts verlässt das Gerät)
+        run: |
+          set +e
+          D=sozialleistungslotse.html; [ "$APP" = pflege ] && D=solo-pflege.html
+          node tools/freigabe/daten-test.js --datei "$D" --aus "$AUS"; rc=$?
+          # Dauerhafte Tests zu Krypto, Sicherheit und Weitergabe (gemeinsamer Code beider Apps; laufen auf der SoLo-Datei)
+          tests="test/test-krypto.js test/test-sicherheit.js test/test-sicherheit-dom.js test/test-weitergabe.js test/test-weitergabe-dom.js test/test-weitergabe-boese.js test/test-vorgaenge-app.js test/e2e-sicherheit.js"
+          { echo; echo "Dauerhafte Tests:"; echo; } >> "$AUS/daten-$APP.md"
+          for t in $tests; do
+            if node "$t" > "$RUNNER_TEMP/t.log" 2>&1; then echo "- $t: ok" >> "$AUS/daten-$APP.md"; else rc=1; echo "- $t: **rot**" >> "$AUS/daten-$APP.md"; tail -20 "$RUNNER_TEMP/t.log"; fi
+          done
+          [ $rc = 0 ] && a=gruen || a=rot
+          echo "$a" > "$AUS/ampel-15-$APP.txt"; echo "Ampel 15: $a"; exit 0
+      - name: Berichte als Artefakt
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: freigabe-${{ matrix.app }}-berichte
+          path: ${{ runner.temp }}/fa/
+          retention-days: 30
+      - name: Bilder als Artefakt (Referenz für den nächsten Lauf)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: freigabe-${{ matrix.app }}-bilder
+          path: ${{ runner.temp }}/bv/bilder/
+          retention-days: 90
+          if-no-files-found: ignore
+
+  ampel:
+    name: Ampel
+    needs: [klick, pruefen]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: freigabe-*
+          path: ${{ runner.temp }}/alle
+      # Rot lässt den Lauf auf Knopfdruck scheitern. Im Probelauf am Pull Request (Änderung der Prüfung selbst) nur Warnung: Funde der App
+      # werden dort gemeldet und behoben, blockieren aber nicht die Änderung der Prüfung.
+      - name: Ampel-Zusammenfassung
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          set +e
+          node tools/freigabe/ampel.js "$RUNNER_TEMP/alle" > "$RUNNER_TEMP/ampel.md"; rc=$?
+          head -c 900000 "$RUNNER_TEMP/ampel.md" >> "$GITHUB_STEP_SUMMARY"
+          sed -n '1,20p' "$RUNNER_TEMP/ampel.md"
+          if [ $rc != 0 ]; then
+            if [ "$EVENT" = pull_request ]; then echo "::warning::Freigabe-Prüfung (Probelauf am PR): mindestens ein Punkt rot (siehe Zusammenfassung)"; exit 0; fi
+            echo "::error::Freigabe-Prüfung: mindestens ein Punkt rot (siehe Zusammenfassung)"; exit 1
+          fi
