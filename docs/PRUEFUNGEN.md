@@ -2,6 +2,17 @@
 
 Übersicht der wiederkehrenden Prüfungen. Je Prüfung ein eigener Abschnitt (mehrere Sitzungen ergänzen diese Datei; nur den eigenen Abschnitt ändern). Ergebnisse zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung.
 
+## Verkaufsreife-Prüfung vor jeder Version
+
+Fest verankert (Wunsch des Nutzers 05.12.2026), für SoLo und SoLo Pflege & Rente, vor jedem Bau einer neuen Version.
+
+| Punkt | Inhalt |
+|---|---|
+| Bereiche | Rechnen (Fable), Brief/Pflege (Fable), Bedienung, Sprachen, Technik/Store, Recht/Markt; Ampel 🟢/🟡/🔴 je Bereich |
+| Neues prüfen | Jedes Mal Dinge und Details, die bis dahin noch nicht getestet wurden: frühere Berichte (Projekt-Doku `claude/verkaufsreife-*.md`) lesen, dann neue Haushalte, Briefe, Wege, Geräte, Texte und Grenzfälle wählen |
+| Ergebnis | `claude/verkaufsreife-<app>-<datum>.md` im Projekt; rote Funde vor dem Bau beheben; neue Fehlerarten als dauerhaften Test verankern |
+| Bisher | SoLo Start-Version 02.12.2026; SoLo Pflege & Rente 05.12.2026 |
+
 ## Pflege-Gegenrechnung
 
 Stand 03.12.2026. Prüft, ob die App den Pflegegrad und die Pflegebeträge genau so rechnet wie das Gesetz.

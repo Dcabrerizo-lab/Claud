@@ -4,13 +4,20 @@ apply plugin: 'com.android.application'
 // (assembleDebug, bundleRelease) in CI und tools/paket-bauen.sh gleich heißen. Die Variante folgt dem Web-Inhalt:
 // `VARIANTE=pflege npm run build:app` schreibt www/variante.json, `cap sync` kopiert sie nach src/main/assets/public.
 // So passen Paket-ID, Name und Symbol immer zum Inhalt. Optional -Pvariante=pflege; widerspricht es dem Inhalt, bricht der Bau ab.
-def soloVarianteInhalt = {
+def soloVarianteJson = {
     def f = file('src/main/assets/public/variante.json')
-    f.exists() ? new groovy.json.JsonSlurper().parse(f).id : 'solo'
+    f.exists() ? new groovy.json.JsonSlurper().parse(f) : [id: 'solo']
 }()
+def soloVarianteInhalt = soloVarianteJson.id
 def soloVariante = project.findProperty('variante') ?: soloVarianteInhalt
 if (!(soloVariante in ['solo', 'pflege'])) throw new GradleException("Unbekannte Variante: ${soloVariante} (bekannt: solo, pflege)")
 if (soloVariante != soloVarianteInhalt) throw new GradleException("Variante ${soloVariante} passt nicht zum Web-Inhalt (${soloVarianteInhalt}). Erst VARIANTE=${soloVariante} npm run build:app ausführen.")
+
+// Signierter Store-Bau der Variante nur mit versionCode aus ihrem eigenen Bereich (ab versionCodeAb, 10001), damit nie ein SoLo-Code
+// (zuletzt 153, nächster 154) bei der Pflege-App landet. Test-Apps (Debug, ohne Upload-Schlüssel) sind davon frei.
+if (soloVariante == 'pflege' && System.getenv('ANDROID_KEYSTORE_FILE') && soloVarianteJson.versionCodeAb &&
+        (System.getenv('VERSION_CODE') ?: '1').toInteger() < (soloVarianteJson.versionCodeAb as Integer))
+    throw new GradleException("SoLo Pflege & Rente: VERSION_CODE ${System.getenv('VERSION_CODE')} liegt unter dem Bereich der Variante (ab ${soloVarianteJson.versionCodeAb}, docs/VARIANTE-PFLEGE.md)")
 
 android {
     namespace = "de.sozialleistungslotse.app"
@@ -23,6 +30,8 @@ android {
         // Version: versionName aus package.json im Hauptordner, versionCode aus der Build-Nummer (CI) oder 1 (lokal)
         versionCode((System.getenv('VERSION_CODE') ?: '1').toInteger())
         versionName new groovy.json.JsonSlurper().parse(rootProject.file('../../package.json')).version
+        // SoLo Pflege & Rente: eigene Versionsnummer aus variante.json (scripts/build.js, VARIANTEN.pflege.version, Start 1.0.0)
+        if (soloVariante == 'pflege' && soloVarianteJson.version) versionName soloVarianteJson.version
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
