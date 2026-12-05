@@ -12,6 +12,7 @@
  "kto.ui.lese": "SoLo lit le relevé de compte …",
  "kto.ui.seite": "Page {n} sur {m} …",
  "kto.ui.fehler": "Cela n'a pas fonctionné. Colle le texte du relevé de compte.",
+ "kto.ui.ladeFehler": "Cela n'a pas fonctionné. Rouvre SoLo et réessaie. Tu peux aussi saisir les valeurs toi-même.",
  "kto.ui.leer": "Colle d'abord le texte.",
  "kto.ui.nichts": "SoLo n'a trouvé aucun montant adapté. Saisis les valeurs toi-même.",
  "kto.ui.gefunden": "Voici ce que nous avons trouvé",

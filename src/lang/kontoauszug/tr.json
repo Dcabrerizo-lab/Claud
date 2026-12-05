@@ -12,6 +12,7 @@
  "kto.ui.lese": "SoLo hesap özetini okuyor …",
  "kto.ui.seite": "Sayfa {n} / {m} …",
  "kto.ui.fehler": "Bu işe yaramadı. Hesap özetinin metnini yapıştır.",
+ "kto.ui.ladeFehler": "Bu işe yaramadı. Lütfen SoLo'yu yeniden aç ve tekrar dene. Değerleri kendin de girebilirsin.",
  "kto.ui.leer": "Lütfen önce metni yapıştır.",
  "kto.ui.nichts": "SoLo uygun tutar bulamadı. Lütfen değerleri kendin gir.",
  "kto.ui.gefunden": "Bulduklarımız",

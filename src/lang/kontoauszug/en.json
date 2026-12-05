@@ -12,6 +12,7 @@
  "kto.ui.lese": "SoLo is reading the bank statement …",
  "kto.ui.seite": "Page {n} of {m} …",
  "kto.ui.fehler": "That did not work. Paste the text of the bank statement.",
+ "kto.ui.ladeFehler": "That did not work. Please open SoLo again and try once more. You can also enter the values yourself.",
  "kto.ui.leer": "Please paste text first.",
  "kto.ui.nichts": "SoLo did not find any matching amounts. Please enter the values yourself.",
  "kto.ui.gefunden": "This is what we found",

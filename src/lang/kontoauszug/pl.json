@@ -12,6 +12,7 @@
  "kto.ui.lese": "SoLo czyta wyciąg bankowy …",
  "kto.ui.seite": "Strona {n} z {m} …",
  "kto.ui.fehler": "Nie udało się. Wklej tekst wyciągu bankowego.",
+ "kto.ui.ladeFehler": "Nie udało się. Otwórz SoLo ponownie i spróbuj jeszcze raz. Możesz też wpisać wartości samodzielnie.",
  "kto.ui.leer": "Najpierw wklej tekst.",
  "kto.ui.nichts": "SoLo nie znalazło pasujących kwot. Wpisz wartości samodzielnie.",
  "kto.ui.gefunden": "Oto co znaleźliśmy",

@@ -4,11 +4,12 @@
 //  - Übernahme ins Formular (Netto-Feld, Miete + Heizung, Haken „Das bekomme ich schon“), Abbrechen ändert nichts, nichts Fremdes gespeichert
 //  - Einfache Sprache und andere App-Sprachen (Englisch, Arabisch: übersetzt, ohne Hinweis „nur auf Deutsch“)
 //  - Start-Version und SoLo Pflege & Rente: kein Knopf, Modul nicht im Paket
+//  - erst bei Bedarf (src/kontoauszug-lader.js, Entscheidung David 05.12.2026): nicht im Startteil, nach dem Öffnen voll da, Fehler beim Laden mit Meldung
 // Aufruf: node test/test-kontoauszug-dom.js
 'use strict';
 const { JSDOM } = require('jsdom');
 const path = require('path');
-const { render } = require(path.join(__dirname, '..', 'scripts', 'build.js'));
+const { render, ohneInline } = require(path.join(__dirname, '..', 'scripts', 'build.js'));
 let fails = 0, n = 0;
 const check = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [kontoauszug-dom] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 500))); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
@@ -58,14 +59,26 @@ function fuelle(a, text) {
   const voll = render({ umfang: 'voll' }), start = render({ umfang: 'start' }), pfl = render({ variante: 'pflege' });
   check('Bau: Modul nur in der vollen SoLo-Fassung', /var Kontoauszug = /.test(voll.html) && !/var Kontoauszug = /.test(start.html) && !/var Kontoauszug = /.test(pfl.html) && /var KONTOAUSZUG = false;/.test(start.html) && /var KONTOAUSZUG = false;/.test(pfl.html));
 
+  // Erst bei Bedarf (wie die Ausfüllhilfe): beim Start nur der Lader, Code als gepackter Datenblock (Web) bzw. module/kontoauszug.js (App)
+  const sha = (x) => "'sha256-" + require('crypto').createHash('sha256').update(x, 'utf8').digest('base64') + "'";
+  const startTeil = (h) => h.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, '');
+  check('Bei Bedarf: Modulcode nicht im Startteil, nur der Lader', /var Kontoauszug = /.test(voll.kontoauszugCode) && /function zuordnen/.test(voll.kontoauszugCode) && !/function zuordnen|function buchungen/.test(startTeil(voll.html)) && /solo-daten-kontoauszug/.test(voll.html) && /lader: true/.test(startTeil(voll.html)));
+  check('Bei Bedarf: CSP erlaubt den Code nur über seine Prüfsumme (keine Fremdquelle dazu)', ohneInline(voll.html).hashes.includes(sha(voll.kontoauszugCode)) && !/kontoauszug/i.test((voll.html.match(/https?:\/\/[^"' )]+/g) || []).filter((u) => /module|kontoauszug/.test(u)).join()));
+  check('Bei Bedarf: Start und SoLo Pflege & Rente ohne Code und ohne Datenblock', !start.kontoauszugCode && !pfl.kontoauszugCode && !/solo-daten-kontoauszug|solo-kontoauszug/.test(start.html + pfl.html));
+  const nat = render({ umfang: 'voll', native: true });
+  check('Bei Bedarf (App): eigene Datei module/kontoauszug.js, Verweis per meta, kein Datenblock', nat.codeDateien['kontoauszug.js'] === nat.kontoauszugCode && /<meta name="solo-kontoauszug" content="module\/kontoauszug.js">/.test(nat.html) && !/id="solo-daten-kontoauszug"/.test(nat.html) && !/function zuordnen/.test(nat.html));
   // ===== Volle Fassung =====
   const a = app(voll.html), { d, $, w } = a;
   await warte(30);
+  const laderTexte = w.Kontoauszug && w.Kontoauszug.TEXT;
+  check('Bei Bedarf: beim Start nur der Lader geladen', w.Kontoauszug && w.Kontoauszug.lader === true && typeof w.Kontoauszug.lesen === 'undefined' && !!$('solo-daten-kontoauszug'));
   check('Voll: keine Skriptfehler beim Laden', a.errors.length === 0, a.errors);
   w.__solo.set(FALL); await warte(10);
   const knopf = d.querySelector('[data-ka-einstieg]');
   check('Voll: Knopf im Einkommens-Teil, dezent (ghost), Text', knopf && knopf.closest('fieldset') && knopf.closest('fieldset').querySelector('[data-t="ek.intro"]') && /ghost/.test(knopf.className) && knopf.textContent === 'Werte vom Kontoauszug übernehmen', knopf && knopf.outerHTML);
   klick(knopf); await warte(5);
+  check('Bei Bedarf: nach dem Öffnen ist das Modul geladen, Datenblock entfernt', typeof w.Kontoauszug.lesen === 'function' && !w.Kontoauszug.lader && !$('solo-daten-kontoauszug'));
+  check('Bei Bedarf: Knopftext und Fehlermeldung im Lader wie im Modul (Deutsch, Einfache Sprache)', !!laderTexte && ['knopf', 'ladeFehler'].every((k) => JSON.stringify(laderTexte[k]) === JSON.stringify(w.Kontoauszug.UI[k])), laderTexte);
   check('Blatt offen, Seite im Vordergrund (pm)', sichtbar($('ka')) && $('app').classList.contains('pm') && /Werte vom Kontoauszug übernehmen/.test($('h-ka').textContent));
   check('Blatt: Hinweis „Kontoauszug nicht gesendet, nicht gespeichert“', /Der Kontoauszug wird nicht gesendet und nicht gespeichert/.test($('ka').textContent));
   check('Blatt (Browser): Foto wählen, PDF wählen, Text einfügen', /Foto wählen/.test($('ka').textContent) && /PDF wählen/.test($('ka').textContent) && !!$('kaTextBtn') && $('kaBild').accept === 'image/*' && /pdf/.test($('kaPdf').accept));
@@ -189,6 +202,20 @@ function fuelle(a, text) {
   }
   check('Frage für Frage: keine Skriptfehler', f.errors.length === 0, f.errors);
   f.zu();
+
+  // Fehler beim Laden (Datenblock beschädigt): verständliche Meldung am Knopf, keine leere Seite, App bleibt bedienbar
+  {
+    const kaputt = voll.html.replace(/(<script type="application\/json" id="solo-daten-kontoauszug">)[^<]*/, '$1["deflate-raw",10,"AAAA"]');
+    const x = app(kaputt); await warte(30);
+    x.w.__solo.set(FALL); await warte(10);
+    klick(x.d.querySelector('[data-ka-einstieg]')); await warte(5);
+    const st = x.d.querySelector('.ka-status');
+    check('Ladefehler: Meldung am Knopf sichtbar und verständlich', st && !st.hidden && /Das hat nicht geklappt\. Bitte öffne SoLo neu/.test(st.textContent), st && st.outerHTML);
+    check('Ladefehler: keine leere Seite (Blatt zu, Formular sichtbar, kein pm)', (!x.$('ka') || x.$('ka').hidden) && !x.$('app').classList.contains('pm') && sichtbar(x.d.querySelector('[data-t="ek.intro"]')));
+    check('Ladefehler: Zurück-Taste und Sprache ohne Fehler', (x.w.__solo.lang('en'), true) && x.d.querySelector('[data-ka-einstieg]').textContent === require(path.join(__dirname, '..', 'src', 'lang', 'kontoauszug', 'en.json'))['kto.ui.knopf']);
+    check('Ladefehler: keine Skriptfehler', x.errors.length === 0, x.errors);
+    x.zu();
+  }
 
   // ===== Start-Version und SoLo Pflege & Rente: kein Knopf =====
   for (const [name, html] of [['Start', start.html], ['Pflege', pfl.html]]) {

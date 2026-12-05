@@ -12,6 +12,7 @@
  "kto.ui.lese": "SoLo citește extrasul de cont …",
  "kto.ui.seite": "Pagina {n} din {m} …",
  "kto.ui.fehler": "Nu a funcționat. Lipește textul extrasului de cont.",
+ "kto.ui.ladeFehler": "Nu a funcționat. Te rog deschide din nou SoLo și încearcă încă o dată. Poți introduce valorile și singur(ă).",
  "kto.ui.leer": "Lipește mai întâi textul.",
  "kto.ui.nichts": "SoLo nu a găsit sume potrivite. Te rog introdu valorile singur(ă).",
  "kto.ui.gefunden": "Iată ce am găsit",

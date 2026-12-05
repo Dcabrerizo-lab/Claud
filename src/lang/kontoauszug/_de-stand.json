@@ -12,6 +12,7 @@
  "kto.ui.lese": "SoLo liest den Kontoauszug …",
  "kto.ui.seite": "Seite {n} von {m} …",
  "kto.ui.fehler": "Das hat nicht geklappt. Füge den Text des Kontoauszugs ein.",
+ "kto.ui.ladeFehler": "Das hat nicht geklappt. Bitte öffne SoLo neu und versuche es noch einmal. Du kannst die Werte auch selbst eintragen.",
  "kto.ui.leer": "Bitte zuerst Text einfügen.",
  "kto.ui.nichts": "SoLo hat keine passenden Beträge gefunden. Bitte trage die Werte selbst ein.",
  "kto.ui.gefunden": "Das haben wir gefunden",

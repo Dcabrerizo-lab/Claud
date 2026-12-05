@@ -40,8 +40,9 @@ var SprachLaden = (function () {
   var FEST = null;
   function entpacke(z, n) {
     var o = new Uint8Array(n), op = 0, ip = 0, bb = 0, bc = 0, i, fin, typ, L, D;
-    function bits(k) { while (bc < k) { bb |= (z[ip++] | 0) << bc; bc += 8; } var v = bb & ((1 << k) - 1); bb >>>= k; bc -= k; return v; }
-    function sym(T) { while (bc < T.b) { bb |= (z[ip++] | 0) << bc; bc += 8; } var e = T.t[bb & ((1 << T.b) - 1)], l = e & 15; if (!l) throw new Error('Deflate'); bb >>>= l; bc -= l; return e >> 4; }
+    // beschädigte Daten (über das Ende hinaus lesen): Fehler statt Endlosschleife (Prüfung 05.12.2026)
+    function bits(k) { while (bc < k) { if (ip > z.length + 4) throw new Error('Deflate'); bb |= (z[ip++] | 0) << bc; bc += 8; } var v = bb & ((1 << k) - 1); bb >>>= k; bc -= k; return v; }
+    function sym(T) { while (bc < T.b) { if (ip > z.length + 4) throw new Error('Deflate'); bb |= (z[ip++] | 0) << bc; bc += 8; } var e = T.t[bb & ((1 << T.b) - 1)], l = e & 15; if (!l) throw new Error('Deflate'); bb >>>= l; bc -= l; return e >> 4; }
     do {
       fin = bits(1); typ = bits(2);
       if (typ === 0) {

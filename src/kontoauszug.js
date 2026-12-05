@@ -37,6 +37,8 @@ var Kontoauszug = (function () {
     lese: ['SoLo liest den Kontoauszug …', 'SoLo liest …'],
     seite: ['Seite {n} von {m} …', 'Seite {n} von {m} …'],
     fehler: ['Das hat nicht geklappt. Füge den Text des Kontoauszugs ein.', 'Das hat nicht geklappt. Füge den Text ein.'],
+    // Kontoauszug ließ sich nicht laden (erst bei Bedarf, src/kontoauszug-lader.js zeigt den Text am Knopf; gleicher Text dort, Prüfung test/test-kontoauszug-dom.js)
+    ladeFehler: ['Das hat nicht geklappt. Bitte öffne SoLo neu und versuche es noch einmal. Du kannst die Werte auch selbst eintragen.', 'Das hat nicht geklappt. Bitte öffne SoLo neu. Du kannst die Werte auch selbst eintragen.'],
     leer: ['Bitte zuerst Text einfügen.', 'Bitte zuerst Text einfügen.'],
     nichts: ['SoLo hat keine passenden Beträge gefunden. Bitte trage die Werte selbst ein.', 'SoLo hat nichts gefunden. Bitte trag die Werte selbst ein.'],
     gefunden: ['Das haben wir gefunden', 'Das haben wir gefunden'],

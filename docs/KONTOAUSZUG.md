@@ -11,6 +11,7 @@ Stand: 03.12.2026. Vorgemerkt von David am 20.11.2026 („Werte aus Dokumenten �
 | Erkennen | SoLo sucht Buchungen (Zeile mit Betrag + bis zu 4 Folgezeilen) und ordnet sie nach Stichwörtern zu |
 | Bestätigen | Seite „Das haben wir gefunden“: je Zeile Art und Betrag im Monat, Haken „Übernehmen“, Auswahl „Art“, Feld „Betrag im Monat“, bei zwei Erwachsenen „Für wen?“. **Nichts ist vorab angehakt.** |
 | Übernehmen | Nur angehakte Zeilen, erst nach „Ausgewählte übernehmen“. Danach Blatt zu, Hinweis „x Werte übernommen. Bitte prüfe sie im Check.“ |
+| Laden | Erst bei Bedarf (Startgröße, Entscheidung David 05.12.2026): beim Start nur `src/kontoauszug-lader.js` (Knopf). Web: Code als gepackter Datenblock `solo-daten-kontoauszug`, beim ersten Öffnen als Skript eingefügt (CSP: Prüfsumme, kein eval, keine Fremdquelle, offline). App: `module/kontoauszug.js` im Paket. Lädt das Modul nicht: Meldung am Knopf (`kto.ui.ladeFehler`). Prüfung: `test/test-kontoauszug-dom.js` |
 
 ## Erkannte Arten und wohin sie gehen
 

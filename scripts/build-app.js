@@ -139,7 +139,7 @@ if (rest) throw new Error('App-Build: Inline-Skript oder Ereignisattribut übrig
 // Daten nur bei Bedarf (src/behoerden.js: zuständige Stellen bundesweit): Dateien daten/<Name>.json im App-Paket
 fs.mkdirSync(path.join(WWW, 'daten'), { recursive: true });
 Object.entries(gebaut.datenDateien || {}).forEach(([f, inhalt]) => fs.writeFileSync(path.join(WWW, 'daten', f), inhalt));
-// Code erst bei Bedarf (src/ausfuellhilfe-lader.js lädt module/ausfuellhilfe.js beim ersten Öffnen der Ausfüllhilfe; eigener Ordner, nicht js/:
+// Code erst bei Bedarf (src/ausfuellhilfe-lader.js, src/kontoauszug-lader.js: module/ausfuellhilfe.js, module/kontoauszug.js beim ersten Öffnen; eigener Ordner, nicht js/:
 // zählt nicht zum Start, test/app-test.js „Startgröße“)
 fs.mkdirSync(path.join(WWW, 'module'), { recursive: true });
 Object.entries(gebaut.codeDateien || {}).forEach(([f, code]) => fs.writeFileSync(path.join(WWW, 'module', f), esbuildApp.transformSync(code, { minifyWhitespace: true, legalComments: 'none', target: 'es2019', charset: 'utf8' }).code));

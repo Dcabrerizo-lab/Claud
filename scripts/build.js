@@ -435,6 +435,10 @@ function render(opts = {}) {
   if (!parts.app.includes('/*KONTOAUSZUG-AN*/ true')) throw new Error('Marker /*KONTOAUSZUG-AN*/ fehlt in src/app.js');
   parts.kontoauszug = read('kontoauszug.js');
   if (vari.id !== 'solo' || vari.umfang.kontoauszug === false) { parts.app = parts.app.replace('/*KONTOAUSZUG-AN*/ true', 'false'); parts.kontoauszug = ''; }
+  // Erst bei Bedarf wie die Ausfüllhilfe (Startgröße, Entscheidung David 05.12.2026; src/kontoauszug-lader.js): beim Start nur der Lader,
+  // der Code als gepackter Datenblock (Web) bzw. als eigene Datei module/kontoauszug.js (App)
+  const kontoauszugCode = parts.kontoauszug;
+  if (kontoauszugCode) parts.kontoauszug = read('kontoauszug-lader.js');
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
@@ -477,12 +481,16 @@ function render(opts = {}) {
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|AUSFUELLHILFE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
   const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
-  const codeDateien = opts.native && ausfuellhilfeCode ? { 'ausfuellhilfe.js': ausfuellhilfeCode } : {};
-  const afhBlock = !ausfuellhilfeCode ? '' : opts.native ? '<meta name="solo-ausfuellhilfe" content="module/ausfuellhilfe.js">\n' :
-    '<script type="application/json" id="solo-daten-ausfuellhilfe">' + (() => { const roh = Buffer.from(ausfuellhilfeCode, 'utf8'); return JSON.stringify(['deflate-raw', roh.length, zlib.deflateRawSync(roh, { level: 9 }).toString('base64')]); })() + '</script>\n';
+  const codeDateien = {};
+  if (opts.native && ausfuellhilfeCode) codeDateien['ausfuellhilfe.js'] = ausfuellhilfeCode;
+  if (opts.native && kontoauszugCode) codeDateien['kontoauszug.js'] = kontoauszugCode;
+  // Modul erst bei Bedarf: App <meta name="solo-<name>" content="module/<name>.js">, Web gepackter Datenblock id="solo-daten-<name>"
+  const spaeter = (name, code) => !code ? '' : opts.native ? '<meta name="solo-' + name + '" content="module/' + name + '.js">\n' :
+    '<script type="application/json" id="solo-daten-' + name + '">' + (() => { const roh = Buffer.from(code, 'utf8'); return JSON.stringify(['deflate-raw', roh.length, zlib.deflateRawSync(roh, { level: 9 }).toString('base64')]); })() + '</script>\n';
+  const afhBlock = spaeter('ausfuellhilfe', ausfuellhilfeCode) + spaeter('kontoauszug', kontoauszugCode);
   // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)
   const bloecke = afhBlock + (sprachTeile.bloecke || '');
-  return { html: ohneKommentare(html) + (bloecke ? '\n' + bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, codeDateien, ausfuellhilfeCode, variante: vari };
+  return { html: ohneKommentare(html) + (bloecke ? '\n' + bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, codeDateien, ausfuellhilfeCode, kontoauszugCode, variante: vari };
 }
 
 // Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9; ohne 'unsafe-inline' seit Dezember 2026, Benchmark Sicherheit Punkt 11).
@@ -509,9 +517,12 @@ function ohneInline(html) {
   if (fremd) throw new Error('Web-Build: unerwartetes <script>: ' + fremd[0]);
   const hashes = [];
   html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => { const h = "'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"; if (!hashes.includes(h)) hashes.push(h); return m; });
-  // Ausfüllhilfe (src/ausfuellhilfe-lader.js): der gepackte Code wird bei Bedarf als Skript-Element eingefügt; erlaubt über seine Prüfsumme
-  const afh = html.match(/<script type="application\/json" id="solo-daten-ausfuellhilfe">([^<]*)<\/script>/);
-  if (afh) { const j = JSON.parse(afh[1]), code = zlib.inflateRawSync(Buffer.from(j[2], 'base64')).toString('utf8'); hashes.push("'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"); }
+  // Ausfüllhilfe und Kontoauszug (src/ausfuellhilfe-lader.js, src/kontoauszug-lader.js): der gepackte Code wird bei Bedarf als Skript-Element
+  // eingefügt; erlaubt über seine Prüfsumme (nur diese beiden Blöcke, nur gleiche Herkunft, keine Fremdquelle)
+  ['ausfuellhilfe', 'kontoauszug'].forEach((name) => {
+    const m = html.match(new RegExp('<script type="application/json" id="solo-daten-' + name + '">([^<]*)</script>'));
+    if (m) { const j = JSON.parse(m[1]), code = zlib.inflateRawSync(Buffer.from(j[2], 'base64')).toString('utf8'); hashes.push("'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"); }
+  });
   return { html, hashes };
 }
 
