@@ -80,22 +80,30 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
     [de['sf.q.bezug']]: async () => p.click('#sfNichts')
   };
   const gesehen = [];
-  for (let i = 0; i < 40; i++) {
+  // Robust gegen Zwischenstände beim Umschalten der Frage (CI, langsamer Runner): leere oder gerade wechselnde Frage nicht beantworten,
+  // unbekannte Fragen erst nach kurzer Ruhe mit der Standardantwort, nach jeder Antwort auf die nächste Frage oder das Ergebnis warten.
+  // Sonst traf ein Klick manchmal schon die folgende Frage (z. B. „Erspartes“ übersprungen) oder einen Knopf, den es nicht mehr gab.
+  const ergebnisDa = () => p.isVisible('#sfErgebnis');
+  for (let i = 0; i < 80; i++) {
     await p.waitForTimeout(80);
-    if (await p.isVisible('#sfErgebnis')) { await p.click('#sfErgebnis'); break; }
+    if (await ergebnisDa()) { await p.click('#sfErgebnis'); break; }
     const q = await frage();
-    if (gesehen[gesehen.length - 1] === q) continue;
+    if (!q.trim() || gesehen[gesehen.length - 1] === q) continue;
+    if (!antworten[q]) { await p.waitForTimeout(250); if ((await frage()) !== q || await ergebnisDa()) continue; }
     gesehen.push(q);
     if (antworten[q]) await antworten[q]();
     else if (await p.isVisible('#sfNichts')) await p.click('#sfNichts');
     else if (await p.isVisible('#sfSkip')) await p.click('#sfSkip');
     else await p.click('#schritte [data-i="0"]');
+    await p.waitForFunction((alt) => { const e = document.getElementById('sfFrage'), r = document.getElementById('sfErgebnis');
+      return (r && r.offsetParent !== null) || !e || e.textContent !== alt; }, q, { timeout: 5000 }).catch(() => {});
   }
   ok('Fragen zu Waisenrente/Einkommen der Kinder nicht gestellt (nichts angekreuzt)', !gesehen.includes(de['sf.q.waisen']) && !gesehen.includes(de['sf.q.kindEink']), gesehen);
   await p.waitForSelector('#cards article[data-id="wohngeld"]', { timeout: 8000 }).catch(() => {});
   const wg = await p.textContent('#cards article[data-id="wohngeld"]').catch(() => '');
   ok('Ergebnis: Wohngeld-Karte da', !!wg, wg.slice(0, 120));
   ok('EM-Rente mit 2 Kindern: Wohngeld etwa 620–670 € (nicht 180–240 €)', /6[2-6]\d\s*€|670\s*€/.test(wg), wg.replace(/\s+/g, ' ').slice(0, 300));
+  await p.waitForSelector('#varKinderHinweis', { state: 'visible', timeout: 5000 }).catch(() => {});
   ok('Hinweis auf die App SoLo unter den Karten', await p.isVisible('#varKinderHinweis') && (await p.textContent('#varKinderHinweis')) === de['sux.kinder.solo']);
   ok('Keine Kindergeld-, Kinderzuschlag- oder Bildungspaket-Karte (Fokus Rente und Pflege)', !(await p.$('#cards article[data-id="kindergeld"], #cards article[data-id="kiz"], #cards article[data-id="but"]')));
   ok('Keine Unterhaltsvorschuss-Karte (nicht in der Variante)', !(await p.$('#cards article[data-id="uvg"]')));
