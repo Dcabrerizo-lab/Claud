@@ -663,6 +663,6 @@
   "hilfe.fehler.technik.t": "SoLo hat auf diesem Gerät technische Fehler bemerkt. Darin stehen keine Angaben aus den Fragen. Sie gehen nur mit, wenn Sie den Haken setzen.",
   "t.weg.kizBezug": "Sie bekommen schon Kinderzuschlag. Grundsicherungsgeld gibt es nur, wenn das Geld trotzdem nicht reicht. Dann zählt der Kinderzuschlag als Geld der Kinder. Die App rechnet hier ohne Kinderzuschlag. Der Betrag kann deshalb zu hoch sein. Lassen Sie sich vor dem Antrag beraten.",
   "t.ggeld.asyl": "Sie sind im Asylverfahren, haben eine Duldung oder müssen ausreisen? Dann gibt es kein Grundsicherungsgeld und keine Grundsicherung. Sie bekommen stattdessen Leistungen nach dem Asylbewerberleistungsgesetz.",
-  "t.ggeld.mehrBeh": "Ihr Kind hat eine Behinderung und ist mindestens 15 Jahre alt? Dann kann ein Mehrbedarf dazukommen: 35 % bei Hilfe für Schule oder Ausbildung, 17 % bei Merkzeichen G. Sagen Sie das beim Antrag.",
+  "t.ggeld.mehrBeh": "Ihr Kind hat eine Behinderung und ist mindestens 15 Jahre alt? Dann kann ein Mehrbedarf dazukommen. Bei Hilfe für Schule oder Ausbildung sind es 35 %. Bei Merkzeichen G sind es 17 %. Sagen Sie das beim Antrag.",
   "t.ggeld.vorgezogen": "Sie bekommen Altersrente? Auch vor der Regelaltersgrenze? Dann gibt es kein Grundsicherungsgeld (§ 7 Abs. 4 SGB II). Dann ist das Sozialamt zuständig (Hilfe zum Lebensunterhalt). Das gilt nicht für Witwenrente, Waisenrente oder Rente wegen teilweiser Erwerbsminderung."
 }
