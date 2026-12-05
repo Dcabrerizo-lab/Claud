@@ -254,7 +254,7 @@ function bericht(d, e) {
   const t = (s) => new Date(s * 1000).toISOString().replace('T', ' ').slice(0, 19);
   const L = [];
   L.push('# Netzmitschnitt der Android-App (Emulator)', '');
-  L.push('Ergebnis: **' + (e.ergebnis === 'ok' ? 'OK – SoLo hat keine Verbindung aufgebaut' : e.ergebnis === 'befund' ? 'BEFUND – die App hat Netzverkehr' : 'UNVOLLSTÄNDIG – ein Beleg fehlt') + '**', '');
+  L.push('Ergebnis: **' + (e.ergebnis === 'ok' ? 'OK – ' + (d.name || 'SoLo') + ' hat keine Verbindung aufgebaut' : e.ergebnis === 'befund' ? 'BEFUND – die App hat Netzverkehr' : 'UNVOLLSTÄNDIG – ein Beleg fehlt') + '**', '');
   for (const g of e.gruende) L.push('- Befund: ' + g);
   for (const g of e.fehlt) L.push('- Fehlt: ' + g);
   for (const g of e.hinweise) L.push('- Hinweis: ' + g);
@@ -305,7 +305,8 @@ function auswerten(ordner, pcapDatei) {
   const bed = lies('bedienung.txt'), ml = /ML Kit erkannte: (.*)/.exec(bed);
   const nsV = netstatsBytes(lies('netstats-vorher.txt'), uid), nsN = netstatsBytes(lies('netstats-nachher.txt'), uid);
   const d = {
-    pkg: 'com.Sozialleistungslotse.test', uid, von, bis: bis || von,
+    // Paket und Variante aus tools/netz-mitschnitt.sh (APP_PKG/VARIANTE; SoLo Pflege & Rente: com.Sozialleistungslotse.pflege.test)
+    pkg: ab.paket || 'com.Sozialleistungslotse.test', name: ab.variante === 'pflege' ? 'SoLo Pflege & Rente' : 'SoLo', uid, von, bis: bis || von,
     installiert: ab.installiert === 'ja', bedienungExit: ab.bedienung_exit === undefined ? -1 : Number(ab.bedienung_exit),
     iptables: iptablesPakete(lies('iptables-nachher.txt'), uid), kontrolle: iptablesPakete(lies('iptables-nachher.txt'), '0'),
     netstats: { lesbar: nsN.lesbar, bytes: Math.max(0, nsN.bytes - nsV.bytes) },
