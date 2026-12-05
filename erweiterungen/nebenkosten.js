@@ -45,7 +45,9 @@ const Nebenkosten = (function () {
   // Einordnung eines Postens nach seiner Bezeichnung: { status: 'ok'|'nicht'|'pruefen'|'unbekannt', art, grund }
   function einordnen(bez, opts) {
     const t = norm(bez);
-    if (!t) return { status: 'unbekannt' };
+    // Ohne Bezeichnung (nur Betrag eingegeben): derselbe Grund wie bei einer unbekannten Bezeichnung, sonst stand „undefined“ im Befund
+    // (Zufalls-Klicktest, Startwert 196, 05.12.2026)
+    if (!t) return { status: 'unbekannt', grund: UNBEKANNT };
     // Wartung ist umlagefähig (z. B. Heizung, Aufzug), Reparatur nicht: „Wartung“ schützt vor dem Treffer „Reparatur“ nicht, deshalb Reparatur zuerst
     for (const [w, grund] of NICHT) if (w.some((x) => t.includes(x))) return { status: 'nicht', grund };
     for (const nr of REIHENFOLGE) {
@@ -56,8 +58,9 @@ const Nebenkosten = (function () {
         return { status: 'ok', art: a };
       }
     }
-    return { status: 'unbekannt', grund: 'Diese Bezeichnung kennt SoLo nicht. Bitte prüfen, ob sie zu den Betriebskosten nach § 2 BetrKV gehört und im Mietvertrag vereinbart ist.' };
+    return { status: 'unbekannt', grund: UNBEKANNT };
   }
+  const UNBEKANNT = 'Diese Bezeichnung kennt SoLo nicht. Bitte prüfen, ob sie zu den Betriebskosten nach § 2 BetrKV gehört und im Mietvertrag vereinbart ist.';
 
   // Datumshilfen ('JJJJ-MM-TT')
   const letzterTag = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate(); // m = 1..12
