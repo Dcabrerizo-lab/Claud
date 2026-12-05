@@ -1703,6 +1703,7 @@
   "weg.beide": "Bildung und Teilhabe (aide à l'éducation et à la participation) et la crèche sans participation des parents existent dans les deux voies.",
   "weg.dazu": "Peuvent aussi te concerner",
   "h.vorrang": "Une autre voie passe probablement en premier",
+  "t.weg.wgBezug": "Tu reçois déjà le Wohngeld. Cette aide ne s'ajoute pas au Wohngeld, elle le remplace. L'appli calcule ici sans ton Wohngeld. Changer ne vaut en général la peine que si tu reçois alors plus d'argent qu'aujourd'hui avec le Wohngeld. Fais-toi conseiller avant la demande. Tu peux garder le Wohngeld.",
   "t.weg.unklar": "L'appli ne peut pas dire avec certitude quelle voie s'applique à toi. Les services vérifient ce qui passe en premier.",
   "t.ggeld.vorrang": "Le Wohngeld et le Kinderzuschlag suffisent probablement pour ton foyer. Ils passent alors en premier, et il n'y a pas de Grundsicherungsgeld. Les services le vérifient.",
   "t.ggeld.vorrangWg": "Le Wohngeld suffit probablement pour ton foyer. Il passe alors en premier, et il n'y a pas de Grundsicherungsgeld. Les services le vérifient.",
