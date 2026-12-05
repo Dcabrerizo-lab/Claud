@@ -143,3 +143,24 @@ Sprache, tr, ru, uk, pl, ro, fr; für en, ar, fa, fa-AF nur die Antwort „Brauc
   Unterhaltsvorschuss zeigt die Variante nicht, auch nicht die Hinweise dazu (`VAR_HINWEISE_AUS`). Stattdessen steht mit Kindern unter den Karten
   der Hinweis `sux.kinder.solo` („… nutzen Sie bitte die App SoLo“). Entscheidung David 25.11.2026: Fokus auf Rente und Pflege.
 - Tests: `test/test-variante-pfad.js` (Fall „EM-Rente mit 2 Kindern“: Wohngeld gleich SoLo, etwa 660 €, keine Kinder-Karten, Hinweis auf SoLo), `test/e2e-variante-kinder.js` (Browser).
+
+## Auftrag „alles auf grün“ (David 05.12.2026): Fragen, Karten, Sprachen, Schreiben
+
+Grundlage: Verkaufsreife-Prüfung Pflege vom 05.12.2026 (Rechnen Funde 4 bis 7 und 9, Sprachen F1/F2, Recht R2/R5). SoLo bleibt unverändert.
+
+| Punkt | Was die Variante jetzt tut | Wo |
+|---|---|---|
+| Frage „Wo lebt die Person mit Pflegegrad?“ | Nach dem Pflegegrad (nur mit Pflegegrad 1 bis 5): zu Hause oder dauerhaft im Pflegeheim. Im Heim: Pflegegeld und Verhinderungspflege „Voraussetzung nicht erfüllt“, Karte Hilfe zur Pflege mit dem Betrag der Pflegekasse an das Heim und dem Zuschlag; Grundsicherung und Wohngeld höchstens „möglich“, ohne Betrag | `varFragen` (`pflegeOrt`) in `src/app.js`; `pflege`, `pflegeplus`, `hilfeZurPflege`, `heimAnwenden` in `src/rules.js` |
+| Frage „Ist die volle Erwerbsminderung auf Dauer festgestellt?“ | Nach „weniger als 3 Stunden“, nicht bei Werkstatt: Ja, Nein (auf Zeit), Weiß nicht. Auf Zeit: keine Grundsicherung bei Erwerbsminderung, dafür Hilfe zum Lebensunterhalt „möglich“ | `emDauer`; `grundsicherungAlter`, `hilfeLebensunterhalt` |
+| Frage „Haben Sie beide das Rentenalter erreicht?“ | Beim Paar, wenn die älteste Person im Rentenalter ist: Ja, Nein, Weiß nicht. Eine Person jünger oder unbekannt: Grundsicherung im Alter höchstens „möglich“. Beide: keine Frage zur Erwerbsminderung mehr | `paarAlter`; `grundsicherungAlter`, `ggeldRechnung`, `erwerbsminderungsrente`, `varUnter67` |
+| Jobcenter | Karte Grundsicherungsgeld bleibt weg. Ergeben die Regeln sie als „wahrscheinlich“ oder „möglich“, steht unter den Karten ein Hinweis auf das Jobcenter, ohne Betrag (der kurze Fragepfad fragt nicht nach Arbeit) | `varFilter`, `varJcHinweis`; Text `sux.jc.hinweis` |
+| Kindergeld für erwachsene Kinder mit Behinderung | Karte auch ohne „Kinder unter 25“, sobald „Ja, ein Kind ab 18“ gewählt ist; der Hinweis zur Frage sagt, dass das Kind heute älter als 25 sein darf | `varKarten`; Text `sux.h.bhPerson` |
+| Sprachen | Paschtu und Somali sind nicht in der Sprachwahl und nicht im Paket. Gespeicherte Wahl: Deutsch mit kurzem Hinweis. Die Variante hat damit 11 Sprachen (Deutsch und 10 weitere) | `VARIANTEN.pflege.sprachenAus` in `scripts/build.js`; `SPRACHEN_AUS` in `src/app.js` |
+| „Mit Claude auswerten“ | In der Variante aus, auch wenn die Web-Version in Claude läuft; die Sätze dazu im Datenschutz-Hinweis sind ausgeblendet | `initClaude`, `varInit` |
+| Widerspruch und Höherstufung (ohne Profi-Lizenz) | Widerspruch gegen den Pflegebescheid nur fristwahrend ohne Begründung; Höherstufung als reiner Antrag; die Abweichungen stehen in der Liste „Das sollte eine Beratung prüfen“ (kopieren, teilen, drucken). Kein errechneter Ziel-Pflegegrad im Schreiben und im Hinweis darunter | `pfPrivat`, `pfBerListe` in `erweiterungen/vorschau.js`; `beratungslistePflege` in `erweiterungen/widerspruch.js` |
+
+- Neue Texte: `src/lang/sen-fragen/` (Deutsch und 10 Sprachen, Sie-Form bzw. höflich) und `src/lang/einfach/sen-fragen.json`. Für Paschtu und Somali gibt es dort bewusst keine Dateien.
+- Die Übersetzungen sind nicht von Muttersprachlern geprüft (wie die übrigen Texte, Sprachen F4).
+- Tests: `test/test-variante-gruen.js`, Rechtsmatrix `GR-*` in `test/rechtsmatrix/pflege.json` (Übersicht in `docs/rechtsmatrix/pflege.md`).
+- Wieder mit Paschtu und Somali: `sprachenAus` leeren, `src/lang/senioren/` und `src/lang/sen-fragen/` für beide Sprachen ergänzen, `FALLBACK_DE` in `test/test-sprachen-zahlen.js` anpassen.
+- Offen: Die Pflegegrad-Einschätzung selbst nennt weiter „käme Pflegegrad X in Frage“ (Frage P2 an den Anwalt). Im Formular „Alles auf einer Seite“ gibt es die drei Zusatzfragen nicht, nur im Fragepfad.

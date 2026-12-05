@@ -30,7 +30,8 @@ const Widerspruch = (function () {
     if (w.hilfsweise44 && !w.ueberpruefung) z.push('Sollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.');
     z.push('');
     // Ohne geprüfte Begründung (Angaben unvollständig oder kein Grund gefunden): fristwahrender Widerspruch, Begründung folgt – nie eine halbe Zahlen-Begründung
-    const ohne = w.art !== 'pflege' && !(w.punkte || []).length;
+    // Pflege: fristwahrend nur in SoLo Pflege & Rente ohne Profi-Lizenz (vorschau.js pfPrivat, Entscheidung David 05.12.2026)
+    const ohne = (w.art !== 'pflege' || !!w.fristwahrend) && !(w.punkte || []).length;
     // fristwahrend (Privatansicht ohne Profi-Lizenz, Entscheidung David 02.12.2026): abstrakte Vorlage ohne jede Begründung
     if (ohne && w.fristwahrend) {
       z.push('Die Begründung reiche ich nach.');
@@ -52,7 +53,7 @@ const Widerspruch = (function () {
       if (w.pflege.gesamt) z.push(`Gesamtpunkte: ${w.pflege.gesamt.gutachten} / ${w.pflege.gesamt.eigen}`);
       z.push('');
     }
-    if (w.art === 'pflege') {
+    if (w.art === 'pflege' && !(ohne && w.fristwahrend)) {
       z.push('Ich bitte um eine erneute Begutachtung, möglichst im häuslichen Umfeld und in Anwesenheit der Pflegeperson.');
       z.push('');
     } else if (!(ohne && w.fristwahrend)) {
@@ -74,7 +75,8 @@ const Widerspruch = (function () {
 
   // Antrag auf Höherstufung (Neufeststellung des Pflegegrades), wenn sich der Zustand seit der letzten Begutachtung verschlechtert hat.
   // Jederzeit möglich, keine Frist; höhere Leistungen ab dem Monat des Antrags (§ 33 Abs. 1 SGB XI, § 48 SGB X).
-  // w = { absender, stelle, zeichen, heute, pgJetzt, seit (Datum der letzten Begutachtung), punkte: [string], arzt: bool }
+  // w = { absender, stelle, zeichen, heute, pgJetzt, seit (Datum der letzten Begutachtung), punkte: [string], arzt: bool, nurAntrag: bool }
+  // nurAntrag (SoLo Pflege & Rente ohne Profi-Lizenz): reiner Antrag ohne Begründung, ohne Liste der Veränderungen
   function hoeherstufung(w) {
     const a = w.absender || {}, s = w.stelle || {};
     const z = [];
@@ -89,12 +91,17 @@ const Widerspruch = (function () {
     z.push('');
     z.push('Sehr geehrte Damen und Herren,');
     z.push('');
-    z.push(`derzeit ist Pflegegrad ${w.pgJetzt != null && w.pgJetzt !== '' ? w.pgJetzt : '…'} festgestellt${w.seit ? ` (Begutachtung vom ${de(w.seit)})` : ''}. Seitdem hat sich der Gesundheitszustand deutlich verschlechtert, der Hilfebedarf ist gestiegen. Ich beantrage deshalb die erneute Begutachtung und die Feststellung eines höheren Pflegegrades.`);
-    z.push('');
-    z.push('Folgendes hat sich verändert:');
-    z.push('');
-    (w.punkte || []).forEach((p, i) => { z.push(`${i + 1}. ${p}`); z.push(''); });
-    if (w.arzt) { z.push('Ärztliche Unterlagen zu den Veränderungen füge ich bei bzw. reiche ich nach.'); z.push(''); }
+    if (w.nurAntrag) {
+      z.push(`ich beantrage die Höherstufung des Pflegegrades und dafür eine erneute Begutachtung.${w.seit ? ` Die letzte Begutachtung war am ${de(w.seit)}.` : ''} Der Hilfebedarf ist seitdem gestiegen.`);
+      z.push('');
+    } else {
+      z.push(`derzeit ist Pflegegrad ${w.pgJetzt != null && w.pgJetzt !== '' ? w.pgJetzt : '…'} festgestellt${w.seit ? ` (Begutachtung vom ${de(w.seit)})` : ''}. Seitdem hat sich der Gesundheitszustand deutlich verschlechtert, der Hilfebedarf ist gestiegen. Ich beantrage deshalb die erneute Begutachtung und die Feststellung eines höheren Pflegegrades.`);
+      z.push('');
+      z.push('Folgendes hat sich verändert:');
+      z.push('');
+      (w.punkte || []).forEach((p, i) => { z.push(`${i + 1}. ${p}`); z.push(''); });
+    }
+    if (w.arzt && !w.nurAntrag) { z.push('Ärztliche Unterlagen zu den Veränderungen füge ich bei bzw. reiche ich nach.'); z.push(''); }
     z.push('Ich bitte um eine Begutachtung im häuslichen Umfeld und in Anwesenheit der Pflegeperson. Bitte bestätigen Sie mir den Eingang dieses Antrags.');
     z.push('');
     z.push('Mit freundlichen Grüßen');
@@ -141,6 +148,29 @@ const Widerspruch = (function () {
     return z.join('\n');
   }
 
-  return { text, hoeherstufung, punkteSGB2, punktePflege, punkteHoeher, beratungsliste };
+  // Liste „Das sollte eine Beratung prüfen“ zum Pflegegutachten (SoLo Pflege & Rente ohne Profi-Lizenz, Entscheidung David 05.12.2026):
+  // Gutachten und eigene Angabe je Bewertung nebeneinander, dazu die eigene Beschreibung. Keine Punkte, kein Ziel-Pflegegrad, keine Aussage,
+  // ob das Gutachten falsch ist. Deutsch, weil sie für die Beratungsstelle ist.
+  // b = { hoeher: bool, datum (Bescheid bzw. letzte Begutachtung), heute, pg (festgestellter Pflegegrad oder null), posten: [{ name, gutachten, eigen, alltag }] }
+  function beratungslistePflege(b) {
+    const z = ['Das sollte eine Beratung prüfen: ' + (b.hoeher ? 'Antrag auf Höherstufung des Pflegegrades' : 'Widerspruch gegen den Pflegebescheid'), ''];
+    z.push(b.hoeher ? `Letzte Begutachtung: ${de(b.datum)}` : `Bescheid der Pflegekasse vom ${de(b.datum)}`);
+    if (b.pg != null && b.pg !== '') z.push(`Festgestellt: Pflegegrad ${b.pg}`);
+    z.push(`Erstellt mit SoLo Pflege & Rente am ${de(b.heute)}`, '');
+    if ((b.posten || []).length) {
+      z.push(b.hoeher ? 'Hier hat sich nach meinen Angaben etwas verändert:' : 'Hier weicht meine Einschätzung vom Gutachten ab:', '');
+      b.posten.forEach((p, i) => {
+        z.push(`${i + 1}. ${p.name}: ${b.hoeher ? 'bei der letzten Begutachtung' : 'im Gutachten'} ${p.gutachten == null ? 'nicht eingetragen' : p.gutachten}, ${b.hoeher ? 'heute' : 'meine Einschätzung'} ${p.eigen}.`);
+        z.push(`   Im Alltag: ${p.alltag || '[noch nicht beschrieben]'}`);
+      });
+    } else z.push('Noch keine Bewertung ausgewählt.');
+    z.push('', 'Fragen an die Beratung:');
+    if (b.hoeher) z.push('- Ist ein Antrag auf Höherstufung sinnvoll? Die Pflegekasse lässt neu begutachten und kann dabei auch niedriger einstufen.', '- Welche Unterlagen helfen (zum Beispiel Arztberichte, Pflegetagebuch)?');
+    else z.push('- Soll der Widerspruch begründet werden, und womit?', '- Bis wann sollte die Begründung bei der Pflegekasse sein?', '- Welche Unterlagen helfen (zum Beispiel Arztberichte, Pflegetagebuch)?');
+    z.push('', 'Hinweis: Diese Liste enthält nur meine eigenen Angaben. Sie ist keine Rechtsberatung und keine Bewertung des Gutachtens. Ob das Gutachten richtig ist, klärt die Beratung, zum Beispiel ein Pflegestützpunkt, ein Sozialverband oder die Verbraucherzentrale.');
+    return z.join('\n');
+  }
+
+  return { text, hoeherstufung, punkteSGB2, punktePflege, punkteHoeher, beratungsliste, beratungslistePflege };
 })();
 if (typeof module !== 'undefined') module.exports = Widerspruch;

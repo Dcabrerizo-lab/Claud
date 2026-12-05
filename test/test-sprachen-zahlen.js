@@ -14,7 +14,9 @@ const lies = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 // Gewollt fehlende Übersetzungen: die App zeigt dort Deutsch (lang="de" dir="ltr") mit Hinweis „nur auf Deutsch“.
 // Senioren-Texte (nur SoLo Pflege & Rente) in Somali und Paschtu: Entscheidung David 21.11.2026 – erst nach Prüfung durch Muttersprachler
 // (Entwürfe in docs/entwuerfe/sprachen/senioren-wartet/). Pflege (src/lang/pflege) seit 02.12.2026 auch in so/ps vollständig (Entscheidung David).
-const FALLBACK_DE = { senioren: ['so', 'ps'] };
+// sen-fragen (Zusatzfragen und Heim-Texte, nur SoLo Pflege & Rente): Die Variante bietet Somali und Paschtu seit 05.12.2026 nicht an
+// (scripts/build.js VARIANTEN.pflege.sprachenAus), deshalb gibt es dort keine so/ps-Dateien.
+const FALLBACK_DE = { senioren: ['so', 'ps'], 'sen-fragen': ['so', 'ps'] };
 let fehler = 0, geprueft = 0;
 const fail = (t) => { fehler++; console.log('FAIL ' + t); };
 
