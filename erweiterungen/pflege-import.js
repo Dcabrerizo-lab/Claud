@@ -161,6 +161,67 @@ const PflegeImport = (function () {
     return out;
   }
 
+  // ---------------------------------------------------------------
+  // Modul 5 (Umgang mit Krankheit und Therapie): keine Stufen, sondern Häufigkeiten je Maßnahme (Anlage 1 zu § 15 SGB XI, Ziffer 5;
+  // gesetze-im-internet.de/sgb_11/anlage_1.html, Abruf 05.12.2026). Bis 05.12.2026 las der Import Modul 5 gar nicht: Das Ergebnis rechnete
+  // dann still mit 0 Punkten für diesen Bereich (Verkaufsprüfung Pflege 05.12.2026, Fund 2: 40 statt 45 Punkte).
+  // Gelesen wird nur eine Zeile „4.5.<Nr> <Name> … <Zahl>x täglich|wöchentlich|monatlich“ (auch „2-mal pro Woche“), deren Name zur Nummer passt.
+  // Alles andere bleibt offen: Zeile mit Zahlen, aber ohne lesbare Häufigkeit, anderer Name, zwei verschiedene Lesarten → „unklar“.
+  // Die App fragt dann nach und zeigt kein Ergebnis, bis Bereich 5 bestätigt ist (erweiterungen/vorschau.js, pfSperre).
+  const M5_HAEUFIG = /(\d{1,2})\s*(?:x|×|-?\s?mal)\s*(?:pro\s|je\s|am\s|in der\s|im\s)?(tag(?:lich)?|woche(?:ntlich)?|monat(?:lich)?)(?![a-z])/g;
+  const M5_NAECHSTE = /(?:^|[\s(])(?:k?f\s?)?4\.[1-6]\.(?:\d{1,2}|k)(?=[\s.,;:)]|$)/;
+  const M5_WORT = /\b(?:taglich|wochentlich|monatlich|tgl|[a-z]+mal)\b|\b(?:pro|je|am|im|in der) (?:tag|woche|monat)\b/;
+  const M5_ZWEIFEL = /=|\b(?:nicht|kein|keine|fruher|bisher|vorher|zuvor|bis|ca|circa|etwa|ungefahr|maximal|max|hochstens|mindestens|bedarf|gelegentlich|selten|oder|statt|sondern|alle|jeden|selbstandig|entfallt)\b/;
+  function modul5Aus(t, Pflege) {
+    const werte = {}, gefunden = [], unklar = new Set();
+    const alle = (Pflege.M5A || []).concat(Pflege.M5B || [], Pflege.M5C || []);
+    const nr = /(?:^|\s)(?:k?f\s?)?4\.5\.(\d{1,2}|k)(?=\s)/g;
+    let m;
+    while ((m = nr.exec(t))) {
+      const id = '5.' + m[1].toUpperCase();
+      let nach = t.slice(m.index + m[0].length, m.index + m[0].length + 260).replace(SEITE, ' ');
+      // Ende der Zeile: nur die nächste Nummer „4.x.y“ (nicht „2.5 mg“: Das bliebe sonst als abgeschnittener Rest ungeprüft; Zweitprüfung 05.12.2026)
+      const n2 = M5_NAECHSTE.exec(nach); if (n2) nach = nach.slice(0, n2.index);
+      const ende = /\b(?:umrechnung|erlauterung|summe der|gewichtete punkte|modul [1-6])\b/.exec(nach); if (ende) nach = nach.slice(0, ende.index);
+      // 5.16 (Diät, Verhaltensvorschriften) hat Stufen und wird nicht gelesen: Im leeren Formular stehen dort alle Stufen nebeneinander.
+      // Die App lässt Bereich 5 deshalb immer bestätigen, außer die Punkte des Gutachtens für Modul 5 passen zu den gelesenen Zeilen.
+      if (id === '5.16') continue;
+      const k = alle.find((x) => x[0] === id);
+      const ohneKlammer = nach.replace(/\([^)]*\)?/g, ' ');
+      const h = {}; let doppelt = false, x;
+      M5_HAEUFIG.lastIndex = 0;
+      // Dieselbe Einheit zweimal („1x monatlich Hausarzt, 1x monatlich Neurologe“): nicht eine davon nehmen, sondern offen lassen
+      while ((x = M5_HAEUFIG.exec(ohneKlammer))) { const e = x[2][0] === 't' ? 'tag' : x[2][0] === 'w' ? 'woche' : 'monat'; if (h[e] != null) doppelt = true; h[e] = +x[1]; }
+      const hat = Object.keys(h).length > 0;
+      // leere Zeile des Formulars: keine Hilfe eingetragen. Aber „zweimal täglich“ (Zahlwort) ist eine Angabe, die SoLo nicht lesen kann → offen
+      if (!hat && !/\d/.test(ohneKlammer) && !M5_WORT.test(ohneKlammer)) continue;
+      // Im Zweifel leer (Zweitprüfung 05.12.2026): Bleibt neben den gelesenen Häufigkeiten noch eine Ziffer übrig („1,5x“, „1-2x“, „1 bis 2x“,
+      // „7x / Woche“, „seit 6 Monaten“, „500 mg“) oder schränkt ein Wort die Angabe ein („nicht mehr“, „früher“, „bis zu“, „ca.“, „bei Bedarf“,
+      // „selbständig“, „entfällt“, „=“ als Umrechnung), wird die Zeile nicht übernommen.
+      const rest = ohneKlammer.replace(M5_HAEUFIG, ' ');
+      const zweifel = /\d/.test(rest) || M5_ZWEIFEL.test(ohneKlammer);
+      // 5.12 kennt „täglich“ nur als Häkchen, 5.13 bis 5.15 und 5.K nur pro Woche und pro Monat
+      const c = (Pflege.M5C || []).some((z) => z[0] === id);
+      const passt = k && nameOk(nach, { name: k[1] }) && hat && !doppelt && !zweifel && !(c && h.tag != null && (id !== '5.12' || h.tag !== 1)) && Object.values(h).every((v) => v > 0);
+      const wert = passt ? (id === '5.12' && h.tag ? { taeglich: true, woche: h.woche, monat: h.monat } : h) : null;
+      if (!wert || (werte[id] && JSON.stringify(werte[id]) !== JSON.stringify(wert))) { unklar.add(id); continue; }
+      if (!werte[id]) { werte[id] = wert; gefunden.push(id); }
+    }
+    for (const id of unklar) { delete werte[id]; const i = gefunden.indexOf(id); if (i >= 0) gefunden.splice(i, 1); }
+    return { werte, gefunden, unklar: [...unklar] };
+  }
+  // Gesamtpunkte, die das Gutachten oder der Bescheid selbst nennt („Gesamtpunktzahl … 38,75 Punkte“, „erreichen Sie 10,00 Gesamtpunkte“).
+  // Nicht die Grenzen („ab 12,5 Gesamtpunkten“). Mehrere verschiedene Werte → keine Angabe.
+  function gesamtAus(t) {
+    const w = new Set(); let x;
+    const a = /(?:gesamtpunkt(?:zahl|wert)|summe der gewichteten punkte)\b[^0-9§]{0,70}?(\d{1,3}(?:[.,]\d{1,2})?)(?![.,]?\d)(?!\s*(?:bis|und mehr|oder mehr|-\s*\d))/g;
+    while ((x = a.exec(t))) { if (!/\b(?:ab|bis|unter|von|mindestens)\s*$/.test(t.slice(Math.max(0, x.index + x[0].length - x[1].length - 14), x.index + x[0].length - x[1].length))) w.add(+x[1].replace(',', '.')); }
+    const b = /(\d{1,3}(?:[.,]\d{1,2})?)\s*gesamtpunkte/g;
+    while ((x = b.exec(t))) { if (!/\b(?:ab|bis|unter|von|mindestens)\s*$/.test(t.slice(Math.max(0, x.index - 14), x.index))) w.add(+x[1].replace(',', '.')); }
+    const gut = [...w].filter((v) => v >= 0 && v <= 100);
+    return gut.length === 1 && w.size === 1 ? gut[0] : null;
+  }
+
   function lies(text, Pflege) {
     const kasten = kaestchen(text, Pflege);
     // Spaltenköpfe von 4.4.13 („Versorgung selbständig“, „Versorgung mit Hilfe …“) sind keine Bewertung des Kriteriums davor
@@ -191,7 +252,9 @@ const PflegeImport = (function () {
     // Pflegegrad: nicht aus einer leeren Ankreuzzeile („☐ Pflegegrad 3 …“)
     const pg = /(?<!(?:[☐□▢◻]|\[\s*\])\s*)pflegegrad\s*:?\s*([1-5])\b/.exec(t);
     const angaben = angabenAus(t);
-    return { stufen, gefunden, fehlend, unklar, inkontinenz, pgBescheid: pg ? +pg[1] : null, angaben, abweichungen: gegenrechnung(angaben, Pflege) };
+    const m5 = modul5Aus(t, Pflege);
+    return { stufen, gefunden, fehlend, unklar, inkontinenz, pgBescheid: pg ? +pg[1] : null, angaben, abweichungen: gegenrechnung(angaben, Pflege),
+      m5: m5.werte, m5Gefunden: m5.gefunden, m5Unklar: m5.unklar, gesamt: gesamtAus(t) };
   }
   return { lies, norm, gegenrechnung };
 })();

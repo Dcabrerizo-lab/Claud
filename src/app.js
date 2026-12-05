@@ -5426,7 +5426,10 @@
       $('elPasteBox').hidden = true; $('elPaste').setAttribute('aria-expanded', 'false');
       var r = BriefLesen.lies(roh, abs, { foto: !!(elQuelle && elQuelle.foto) }); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null;
       if (abs === 'pk') {
-        $('pf-text').value = text; $('pf-lesen').click(); briefFormular(); elNachricht(t('el.erkanntPk', { titel: ppEin(r.titel) }), true);
+        $('pf-text').value = text; $('pf-lesen').click(); briefFormular();
+        // Brief ohne Bewertungen (Ablehnung ohne Punkte, Widerspruchsbescheid): nicht „Bewertungen stehen unten“ melden (Verkaufsprüfung Pflege 05.12.2026, Fund 3)
+        var pkN = window.PruefpaketPflege && window.PruefpaketPflege.gelesen ? window.PruefpaketPflege.gelesen() : null;
+        elNachricht(pkN === 0 ? t('el.erkanntOhne', { titel: ppEin(r.titel) }) : t('el.erkanntPk', { titel: ppEin(r.titel) }), pkN !== 0);
         // Pflegebescheid (nicht nur Gutachten): Widerspruchsfrist mit „Frist merken“ (Prüfung Bedienung 02.12.2026)
         if (BriefLesen.bescheidMerkmale(text) && window.PruefpaketFrist) window.PruefpaketFrist.monat($('elErg'), { datum: r.datum, stelle: 'pk', text: text });
         return;
@@ -5444,7 +5447,9 @@
     $('p-andere').classList.toggle('an-erkl', erkl); $('p-andere').classList.toggle('pp-anders', erkl);
     if (erkl) { // kg: Kindergeld-Bescheid nur erklären (Einspruch § 347 AO), kein Nachrechnen
       var d = document.createElement('div'); d.className = 'el-erkl';
-      var p = document.createElement('p'); elT(p, 'bp.erkl.' + art); d.appendChild(p); // Erklärung in der App-Sprache, Einfach, Sie (src/lang/zusatz, Text wie BriefLesen.ERKLAERUNG)
+      // Termin zur Pflegebegutachtung: eigene Hinweise (erweiterungen/vorschau.js), nicht der Text zum Meldetermin beim Jobcenter (§ 32 SGB II)
+      var pkTermin = abs === 'pk' && art === 'termin' && window.PruefpaketPflege && window.PruefpaketPflege.termin;
+      var p = document.createElement('p'); if (pkTermin) window.PruefpaketPflege.termin(d); else { elT(p, 'bp.erkl.' + art); d.appendChild(p); } // Erklärung in der App-Sprache, Einfach, Sie (src/lang/zusatz, Text wie BriefLesen.ERKLAERUNG)
       var fr = art === 'kg' ? null : BriefLesen.frist(text, art);
       if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t(art === 'termin' && BriefLesen.terminMitZeile && BriefLesen.terminMitZeile(text) ? 'el.termin' : 'el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
       else if (art !== 'kg') { var kq = document.createElement('p'); kq.className = 'note'; kq.textContent = t('el.keineFrist'); d.appendChild(kq); }
