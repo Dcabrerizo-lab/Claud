@@ -22,6 +22,8 @@
   "hilfe.faq.pin.a": "Without the PIN, the saved information cannot be opened – that is the protection. There is no back door. With “{knopf}” you can delete everything on this device and start again.",
   "hilfe.faq.offline.f": "Do I need internet?",
   "hilfe.faq.offline.a": "No. Questions, result and application folder work without internet. Only links to offices and counselling services open pages on the internet.",
+  "hilfe.faq.datennutzung.f": "Why does Android show data usage for SoLo?",
+  "hilfe.faq.datennutzung.a": "In the Android settings, about 3 to 4 MB may be listed under data usage for SoLo. This is font data, mainly an emoji font. Google Play services on your device download it for display. SoLo itself sends nothing.",
   "hilfe.fehler.h": "Report a problem",
   "hilfe.fehler.t": "Something does not work or a text is wrong? The button opens an e-mail in your e-mail app. It only contains the app version, device and language, no answers from the questionnaire. Nothing is sent until you tap Send yourself.",
   "hilfe.fehler.btn": "Report a problem by e-mail",

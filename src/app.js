@@ -1220,6 +1220,11 @@
   // Hilfe: häufige Fragen (aufklappbar) in der App-Sprache. Namen von Stufen, Knöpfen und Einstellungen kommen aus den Texten der App,
   // damit sie auch nach einer Korrektur der Übersetzung zusammenpassen (Prüfung 2.12.2026).
   var FAQ = ['kosten', 'behoerde', 'daten', 'moeglich', 'aktuell', 'falsch', 'pin', 'offline'];
+  // Nur in der Android-App: Frage „datennutzung“ (Issue #275). Die WebView fragt Schriften beim Schriftanbieter der Google Play-Dienste an;
+  // die Play-Dienste laden Schriftdaten (Schriftenliste und Emoji-Schrift) von fonts.gstatic.com, Android rechnet die Menge der fragenden App zu.
+  // Gemessen im Emulator: 2,9 bis 4,3 MB (Läufe 47217877558, 47224784628, 47238428396, 47245780067; docs/PLAY-DATENSICHERHEIT.md, Zeile „Emoji-Schrift“).
+  // Kein „einmalig“: Wie oft die Play-Dienste neu laden, ist nicht belegt. Schriftanbieter: developer.android.com/develop/ui/views/text-and-emoji/downloadable-fonts (Abruf 05.12.2026).
+  var FAQ_ANDROID = ['datennutzung'];
   function hilfeFaq() {
     var box = $('hilfeFaq'); if (!box) return;
     var pf = I18N[lang] && I18N[lang]['meta.dir'] === 'rtl' ? ' ← ' : ' → ';
@@ -1227,7 +1232,7 @@
     var pfade = { daten: t('nav.einst') + pf + t('set.sicher.h'), aktuell: t('nav.einst') + pf + t('set.about.h') };
     var offen = {}; box.querySelectorAll('details[open]').forEach(function (d) { offen[d.getAttribute('data-f')] = true; });
     box.textContent = '';
-    FAQ.forEach(function (k) {
+    (plattform() === 'android' ? FAQ.concat(FAQ_ANDROID) : FAQ).forEach(function (k) {
       w.pfad = pfade[k] || '';
       var d = document.createElement('details'); d.className = 'mehr'; d.setAttribute('data-f', k); d.open = !!offen[k];
       var su = document.createElement('summary'); su.textContent = t('hilfe.faq.' + k + '.f', w);

@@ -22,6 +22,8 @@
   "hilfe.faq.pin.a": "Bez PIN-u zapisanych danych nie da się otworzyć – na tym polega ochrona. Nie ma tylnych drzwi. Przez „{knopf}” możesz usunąć wszystko na tym urządzeniu i zacząć od nowa.",
   "hilfe.faq.offline.f": "Czy potrzebuję internetu?",
   "hilfe.faq.offline.a": "Nie. Pytania, wynik i teczka z wnioskiem działają bez internetu. Tylko linki do urzędów i poradni otwierają strony w internecie.",
+  "hilfe.faq.datennutzung.f": "Dlaczego Android pokazuje przy SoLo użycie danych?",
+  "hilfe.faq.datennutzung.a": "W ustawieniach Androida przy SoLo w pozycji „Użycie danych” może widnieć około 3–4 MB. To dane czcionek, głównie czcionka emoji. Pobierają je Usługi Google Play na twoim urządzeniu na potrzeby wyświetlania. Samo SoLo niczego nie wysyła.",
   "hilfe.fehler.h": "Zgłoś błąd",
   "hilfe.fehler.t": "Coś nie działa albo tekst jest błędny? Przycisk otwiera e-mail w twoim programie pocztowym. Są w nim tylko wersja aplikacji, urządzenie i język, bez odpowiedzi z kwestionariusza. Nic nie zostanie wysłane, dopóki sam(a) nie dotkniesz „Wyślij”.",
   "hilfe.fehler.btn": "Zgłoś błąd e-mailem",

@@ -22,6 +22,8 @@
   "hilfe.faq.pin.a": "Fără PIN, datele salvate nu se pot deschide – aceasta este protecția. Nu există o ușă din spate. Prin „{knopf}” poți șterge tot de pe acest dispozitiv și o poți lua de la capăt.",
   "hilfe.faq.offline.f": "Am nevoie de internet?",
   "hilfe.faq.offline.a": "Nu. Întrebările, rezultatul și dosarul cererii funcționează fără internet. Doar linkurile către autorități și servicii de consiliere deschid pagini pe internet.",
+  "hilfe.faq.datennutzung.f": "De ce arată Android utilizare de date la SoLo?",
+  "hilfe.faq.datennutzung.a": "În setările Android, la SoLo pot apărea la „Utilizarea datelor” aproximativ 3–4 MB. Sunt date de fonturi, mai ales un font pentru emoji. Serviciile Google Play de pe dispozitivul tău le descarcă pentru afișare. SoLo însuși nu trimite nimic.",
   "hilfe.fehler.h": "Raportează o eroare",
   "hilfe.fehler.t": "Ceva nu funcționează sau un text e greșit? Butonul deschide un e-mail în programul tău de e-mail. În el sunt doar versiunea aplicației, dispozitivul și limba, fără răspunsurile din chestionar. Nu se trimite nimic până nu atingi tu „Trimite”.",
   "hilfe.fehler.btn": "Raportează eroarea prin e-mail",

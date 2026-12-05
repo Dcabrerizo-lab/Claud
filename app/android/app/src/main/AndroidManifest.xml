@@ -74,7 +74,7 @@
         <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" />
 
         <!--
-          Keine Emoji-Schrift aus dem Netz (Issue #275). AppCompat 1.7.1 bringt androidx.emoji2 1.3.0 mit (POM, Abruf 04.12.2026).
+          Kein eigener Abruf der Emoji-Schrift durch die App (Issue #275). AppCompat 1.7.1 bringt androidx.emoji2 1.3.0 mit (POM, Abruf 04.12.2026).
           Dessen EmojiCompatInitializer startet über androidx.startup und lädt mit der Standard-Einstellung eine Emoji-Schrift
           über die Google Play-Dienste (downloadable fonts). Das war NICHT die Ursache des Downloads von fonts.gstatic.com im Netz-Lauf
           (den löst die WebView aus, siehe docs/PLAY-DATENSICHERHEIT.md, Zeile „Emoji-Schrift“); der Eintrag bleibt entfernt, damit es
