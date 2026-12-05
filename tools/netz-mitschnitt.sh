@@ -129,7 +129,18 @@ adb exec-out screencap -p > "$OUT/ende.png" 2>/dev/null || true
 log "app_ende=$(zeit)"
 
 touch "$OUT/.stopp"; wait "$SOCKPID" 2>/dev/null; rm -f "$OUT/.stopp"
-adb shell "ping -c 2 -W 2 10.0.2.2" >/dev/null 2>&1 || true   # Kontrolle der Zählregeln (root, siehe oben)
+# Kontrolle der Zählregeln (root, siehe oben). Robust gegen ein kurz verlorenes root bzw. fehlende Route im Emulator
+# (Schwere Tests 5.12.2026: 0 Pakete gezählt, Mitschnitt fast leer): root sicherstellen, Datenverbindung an, bis zu 3 Versuche
+# mit zwei Zielen; zählt die Kontrollregel danach immer noch nichts, meldet die Auswertung weiter „unvollständig“.
+kontrolle_pakete() { adb shell "iptables -w -L OUTPUT -v -n -x" 2>/dev/null | tr -d '\r' | awk '/owner UID match 0( |$)/ { s += $1 } END { print s + 0 }'; }
+for versuch in 1 2 3; do
+  if [ "$(adb shell id -u | tr -d '\r')" != 0 ]; then adb root >/dev/null 2>&1; sleep 3; adb wait-for-device; fi
+  adb shell svc data enable >/dev/null 2>&1 || true
+  adb shell "ping -c 2 -W 2 10.0.2.2" >/dev/null 2>&1 || adb shell "ping -c 2 -W 2 10.0.2.3" >/dev/null 2>&1 || true
+  k=$(kontrolle_pakete); log "kontroll_ping_versuch_$versuch=$k"
+  [ "${k:-0}" -gt 0 ] && break
+  sleep 5
+done
 zaehler > "$OUT/iptables-nachher.txt"
 adb shell dumpsys netstats --poll >/dev/null 2>&1
 adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-nachher.txt"
