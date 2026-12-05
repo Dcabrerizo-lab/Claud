@@ -24,6 +24,8 @@ const WWW = fs.mkdtempSync(path.join(os.tmpdir(), 'solo-pflege-app-'));
 execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-app.js')], { env: Object.assign({}, process.env, { VARIANTE: 'pflege', APP_WWW: WWW }), stdio: 'pipe' });
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.json': 'application/json' };
 
+const out = []; // auch bei einem Absturz ausgeben (zeigt, bis wohin der Test kam)
+let zustand = null; // Zustand der Seite für die Meldung bei einem Absturz (Ansicht, Adresse, offene Hinweise)
 const MOCK = () => {
   const calls = (window.__calls = []);
   const log = (name) => (o) => { calls.push([name, o]); return Promise.resolve({}); };
@@ -54,7 +56,6 @@ const MOCK = () => {
   await new Promise((r) => server.once('listening', r));
   const origin = 'http://127.0.0.1:' + server.address().port;
 
-  const out = [];
   const ok = (n, c, x) => out.push((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : ' ' + String(x === undefined ? '' : x).slice(0, 400)));
   const hinweis = (n, x) => out.push('HINW ' + n + ' ' + String(x).slice(0, 300));
   const b = await chromium.launch();
@@ -72,6 +73,7 @@ const MOCK = () => {
     const P = '[' + plattform + '] ';
     // Sichtbarer Text eines Bereichs (ohne verborgene Teile); Deutsch
     const text = (sel) => p.evaluate((s) => [...document.querySelectorAll(s)].filter((e) => e.offsetParent !== null || e.getClientRects().length).map((e) => e.innerText).join('\n'), sel);
+    zustand = () => p.evaluate(() => { const g = (id) => document.getElementById(id); const sicht = (e) => !!e && (e.offsetParent !== null || e.getClientRects().length > 0); return JSON.stringify({ ansicht: g('app').getAttribute('data-ansicht'), hash: location.hash, appKlasse: g('app').className, htmlKlasse: document.documentElement.className, einstVerborgen: g('v-einst').hidden, offen: [...document.querySelectorAll('[role=dialog],dialog,.blatt,.overlay,#firstNotice,#legal,#mappe,#ergBlatt')].filter(sicht).map((e) => e.id || e.className), about: (() => { const b = document.querySelector('#v-einst button.zeile[data-seite="about"]'); if (!b) return null; const r = b.getBoundingClientRect(); const v = b.closest('[hidden]'); return { r: [r.x, r.y, r.width, r.height].map(Math.round), inVerborgen: v ? (v.id || v.className) : '' }; })(), scrollY: window.scrollY, breite: document.documentElement.scrollWidth }); }).catch((e) => 'Zustand nicht lesbar: ' + e.message);
     const ohneDu = (name, t) => { const z = t.split(/\n+/).filter((x) => hatDu(x)); ok(P + 'Sie-Form: ' + name, z.length === 0, z.slice(0, 3).join(' | ')); };
 
     await p.goto(origin + '/index.html');
@@ -145,4 +147,9 @@ const MOCK = () => {
   const f = out.filter((z) => z.startsWith('FAIL')).length;
   console.log(f ? `\n${f} von ${out.length} FEHLGESCHLAGEN` : `App-Test SoLo Pflege & Rente: ${out.filter((z) => z.startsWith('ok')).length} Prüfungen bestanden`);
   process.exit(f ? 1 : 0);
-})().catch((e) => { console.log('FAIL Absturz: ' + e.stack); process.exit(1); });
+})().catch(async (e) => {
+  out.forEach((z) => console.log(z));
+  console.log('FAIL Absturz: ' + e.stack);
+  if (zustand) console.log('Zustand der Seite: ' + await zustand());
+  process.exit(1);
+});
