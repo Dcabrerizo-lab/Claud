@@ -37,6 +37,13 @@ const Fmt = (function () {
     return rtl ? '⁦' + out + '⁩' : out;
   }
 
+  // Zahl mit Nachkommastellen im Fließtext, z. B. zahl(10.8, 'de') -> „10,8“, zahl(10.8, 'en') -> „10.8“ (Prüfung 05.12.2026: „10.8 %“ im deutschen Text)
+  function zahl(v, lang) {
+    var k = lang + 'z';
+    if (!NF[k]) NF[k] = new Intl.NumberFormat(LOCALE[lang] || 'de-DE', { maximumFractionDigits: 2, useGrouping: false });
+    return NF[k].format(v).replace(/[‎‏؜]/g, '');
+  }
+
   // Betragseingabe: „1.200,50“, „1200“, „1,5“, „950.50“ -> Zahl; leer oder ungültig -> ''
   // Betrag aus einer Eingabe lesen: „1.234,50“, „1234,5“, „780 €“, „780 warm“, „2,050.50“ (englisch). Ungültig oder negativ: ''.
   function parse(v) {
@@ -78,6 +85,6 @@ const Fmt = (function () {
     return (t < 10 ? '0' : '') + t + '.' + (mo < 10 ? '0' : '') + mo + '.' + j;
   }
 
-  return { euro: euro, parse: parse, datum: datum, monat: monat, ohnePara: ohnePara, gebDatum: gebDatum, LOCALE: LOCALE };
+  return { euro: euro, zahl: zahl, parse: parse, datum: datum, monat: monat, ohnePara: ohnePara, gebDatum: gebDatum, LOCALE: LOCALE };
 })();
 if (typeof module !== 'undefined') module.exports = Fmt;
