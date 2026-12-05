@@ -152,7 +152,7 @@
   "hb.hw.nk.d": "Dopłata liczy się do kosztów mieszkania w miesiącu, w którym jest wymagalna (§ 22 Abs. 1 SGB II, § 35 SGB XII). Może to pomóc, nawet jeśli poza tym nie dostajesz świadczeń. Złóż rozliczenie od razu. Przez „Sprawdź pismo” możesz sprawdzić rozliczenie. Złóż wniosek jeszcze w miesiącu, w którym przypada termin płatności.",
   "hb.hw.brief": "Sprawdź rozliczenie",
   "hb.hw.kaputt": "Coś ważnego się zepsuło? Możliwa może być pożyczka z urzędu.",
-  "hb.hw.kaputt.d": "Przy Grundsicherungsgeld Jobcenter może dać pożyczkę na niezbędną potrzebę, której nie da się odłożyć, na przykład nową lodówkę (§ 24 Abs. 1 SGB II). Potem jest potrącana w ratach ze świadczenia (§ 42a SGB II). W urzędzie socjalnym (Sozialamt) podobnie (§ 37 Abs. 1 SGB XII). Złóż wniosek przed zakupem.",
+  "hb.hw.kaputt.d": "Przy Grundsicherungsgeld Jobcenter może dać pożyczkę na niezbędną potrzebę, której nie da się odłożyć, na przykład nową lodówkę (§ 24 Abs. 1 SGB II). Potem jest potrącana w ratach ze świadczenia (§ 42a SGB II): co miesiąc 5 % podstawowego zapotrzebowania (Regelbedarf). Jeśli spłata byłaby w danym przypadku niesłuszna, możliwe jest umorzenie (§ 44 SGB II). W urzędzie socjalnym (Sozialamt) podobnie (§ 37 Abs. 1 SGB XII). Złóż wniosek przed zakupem.",
   "hb.hw.but": "Na przybory szkolne, wycieczkę klasową, obiad lub klub mogą być pieniądze.",
   "hb.hw.but.d": "Pakiet edukacyjny (Bildung und Teilhabe) dostają rodziny z Grundsicherungsgeld, pomocą społeczną, dodatkiem mieszkaniowym (Wohngeld) lub dodatkiem na dziecko (Kinderzuschlag) (§ 28 SGB II, § 34 SGB XII, § 6b BKGG). Sprawdzanie świadczeń pokazuje, czy może cię dotyczyć.",
   "hb.hw.schulden": "Płacisz raty lub długi. Jest bezpłatna pomoc i kalkulator zajęcia.",

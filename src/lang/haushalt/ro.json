@@ -152,7 +152,7 @@
   "hb.hw.nk.d": "Plata suplimentară se socotește la costurile locuinței în luna în care este scadentă (§ 22 Abs. 1 SGB II, § 35 SGB XII). Asta poate ajuta chiar dacă altfel nu primești prestații. Depune decontul imediat. Cu „Verifică o scrisoare” poți verifica decontul. Depune cererea chiar în luna în care este scadentă.",
   "hb.hw.brief": "Verifică decontul",
   "hb.hw.kaputt": "S-a stricat ceva important? Poate fi posibil un împrumut de la autoritate.",
-  "hb.hw.kaputt.d": "Cu Grundsicherungsgeld, Jobcenter poate da un împrumut pentru o nevoie care nu poate aștepta, de exemplu un frigider nou (§ 24 Abs. 1 SGB II). Apoi se reține în rate din prestație (§ 42a SGB II). La oficiul social (Sozialamt) este asemănător (§ 37 Abs. 1 SGB XII). Depune cererea înainte să cumperi.",
+  "hb.hw.kaputt.d": "Cu Grundsicherungsgeld, Jobcenter poate da un împrumut pentru o nevoie care nu poate aștepta, de exemplu un frigider nou (§ 24 Abs. 1 SGB II). Apoi se reține în rate din prestație (§ 42a SGB II): în fiecare lună 5 % din necesarul standard (Regelbedarf). Dacă rambursarea ar fi inechitabilă în cazul concret, este posibilă scutirea (§ 44 SGB II). La oficiul social (Sozialamt) este asemănător (§ 37 Abs. 1 SGB XII). Depune cererea înainte să cumperi.",
   "hb.hw.but": "Pentru rechizite, excursie cu clasa, prânz sau club pot exista bani.",
   "hb.hw.but.d": "Pachetul educațional (Bildung und Teilhabe) îl primesc familiile cu Grundsicherungsgeld, asistență socială, ajutor pentru locuință (Wohngeld) sau supliment pentru copii (Kinderzuschlag) (§ 28 SGB II, § 34 SGB XII, § 6b BKGG). Verificarea prestațiilor arată dacă poate fi valabil pentru tine.",
   "hb.hw.schulden": "Plătești rate sau datorii. Există ajutor gratuit și calculatorul de poprire.",

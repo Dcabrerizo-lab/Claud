@@ -152,7 +152,7 @@
   "hb.hw.nk.d": "The back payment counts as housing costs in the month it is due (§ 22 Abs. 1 SGB II, § 35 SGB XII). This can help even if you do not otherwise receive benefits. Hand in the statement straight away. With “Check a letter” you can check the statement. Apply in the same month in which it is due.",
   "hb.hw.brief": "Check the statement",
   "hb.hw.kaputt": "Something important is broken? A loan from the office may be possible.",
-  "hb.hw.kaputt.d": "With Grundsicherungsgeld, the Jobcenter may give a loan for an essential need that cannot wait, for example a new fridge (§ 24 Abs. 1 SGB II). It is later deducted in instalments from the benefit (§ 42a SGB II). The social welfare office (Sozialamt) works similarly (§ 37 Abs. 1 SGB XII). Apply before you buy.",
+  "hb.hw.kaputt.d": "With Grundsicherungsgeld, the Jobcenter may give a loan for an essential need that cannot wait, for example a new fridge (§ 24 Abs. 1 SGB II). It is later deducted in instalments from the benefit (§ 42a SGB II): 5 % of the standard rate (Regelbedarf) each month. If repayment would be unfair in the individual case, it may be waived (§ 44 SGB II). The social welfare office (Sozialamt) works similarly (§ 37 Abs. 1 SGB XII). Apply before you buy.",
   "hb.hw.but": "There may be money for school supplies, class trips, lunch or clubs.",
   "hb.hw.but.d": "Families with Grundsicherungsgeld, social assistance, housing benefit (Wohngeld) or child supplement (Kinderzuschlag) get the education package (Bildung und Teilhabe) (§ 28 SGB II, § 34 SGB XII, § 6b BKGG). The benefits check shows whether it may apply to you.",
   "hb.hw.schulden": "You pay instalments or debts. There is free help and the garnishment calculator.",

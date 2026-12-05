@@ -10,7 +10,7 @@ Abrufdatum aller Quellen: 24.11.2026, wenn nicht anders genannt. gesetze-im-inte
 |---|---|---|
 | Grundsicherungsgeld (SGB II) | §§ 7, 9, 11, 11b, 12, 12a, 19–22, 27 SGB II | https://www.buzer.de/7_SGB_II.htm, …/11_SGB_II.htm, …/11b_SGB_II.htm, …/12_SGB_II.htm, https://www.gesetze-im-internet.de/sgb_2/__22.html |
 | Grundsicherung im Alter (SGB XII) | §§ 35, 41, 43, 82, 90, 94 SGB XII | https://www.buzer.de/35_SGB_XII.htm |
-| AsylbLG | §§ 1–3a, 7 AsylbLG | https://www.buzer.de/7_AsylbLG.htm (Fassung ab 1.1.2026) |
+| AsylbLG | §§ 1–3a, 7 AsylbLG | https://www.gesetze-im-internet.de/asylblg/__1.html, …/__1a.html, …/__2.html, …/__3.html, …/__7.html (Abruf 03.12.2026; bis dahin buzer.de, Abruf 24.11.2026) |
 | BAföG / BAB | § 2 BAföG; §§ 56, 60 SGB III | https://www.gesetze-im-internet.de/sgb_3/__60.html (Abruf durch Fable 24.11.2026) |
 | Rundfunkbeitrag | § 4 Abs. 1 RBeitrStV | https://www.gesetze-bayern.de/Content/Document/RBeitrStV-4 |
 | WBS Bayern | Art. 4 BayWoBindG | https://www.gesetze-bayern.de/Content/Document/BayWoBindG-4 |
@@ -70,7 +70,8 @@ Abrufdatum aller Quellen: 24.11.2026, wenn nicht anders genannt. gesetze-im-inte
 ## Offen (nicht in SoLo abgebildet)
 
 - Hilfe zum Lebensunterhalt: längerer Klinik- oder Heimaufenthalt (§ 7 Abs. 4 Satz 1, 3 Nr. 1 SGB II, § 27b SGB XII) und die Dauer der vollen Erwerbsminderung werden nicht abgefragt (Karte seit 25.11.2026, siehe unten).
-- Humanitäre Aufenthaltstitel (§ 23 Abs. 1, § 24, § 25 Abs. 4, 5 AufenthG) laufen als „Aufenthaltstitel“, obwohl teils AsylbLG gilt (Z-01 / Z5). Rechtskreiswechsel Ukraine: Verkündung am 24.11.2026 nicht feststellbar.
+- ~~Humanitäre Aufenthaltstitel laufen als „Aufenthaltstitel“ (Z-01 / Z5)~~: seit 03.12.2026 eigene Auswahl „humanitäre Aufenthaltserlaubnis (§ 23 Abs. 1, § 23a, § 25 Abs. 3 bis 5)“. AsylbLG nur mit § 23 Abs. 1, § 25 Abs. 4 Satz 1, § 25 Abs. 5 unter 18 Monaten (§ 1 Abs. 1 Nr. 3 AsylbLG); Grundsicherungsgeld, Grundsicherung im Alter, Hilfe zum Lebensunterhalt, Asylbewerberleistungen, Kindergeld, Kinderzuschlag, Elterngeld, Unterhaltsvorschuss, BAföG höchstens „möglich“ mit Hinweis (§ 7 Abs. 1 Satz 2 Nr. 3 SGB II, § 23 Abs. 2 SGB XII, § 62 Abs. 2 EStG, § 1 Abs. 7 BEEG, § 1 Abs. 2a UVG, § 8 Abs. 2 BAföG; gesetze-im-internet.de, Abruf 03.12.2026; Test `[human]` in test/test-aufenthalt.js). § 24 AufenthG (Ukraine) ist im geltenden § 1 AsylbLG nur in Nr. 1b (Schutzgesuch ohne Erlaubnis/Fiktionsbescheinigung) und Nr. 8 (Sonderfall 2022 ohne erkennungsdienstliche Behandlung) genannt. Rechtskreiswechsel Ukraine (Einreise ab 1.4.2025): am 03.12.2026 weiter nicht als verkündet feststellbar; Satz zu Sonderregeln gestrichen, Beobachtung in docs/WERTE-2027.md.
+- Ausreisepflichtig ohne Duldung: Asylbewerberleistungen höchstens „möglich“ (§ 1 Abs. 4, § 1a Abs. 1 AsylbLG, Abruf 03.12.2026; Test `[ausreise-asylblg]`).
 - Geringfügige Tätigkeit von EU-Bürgern (Z-02), Rundfunk-Härtefall bei Vorrang Wohngeld (Z-03), Werte ab 1.1.2027 (Z-05).
 
 ## Hilfe zum Lebensunterhalt (Karte `hlu`, neu seit 25.11.2026)

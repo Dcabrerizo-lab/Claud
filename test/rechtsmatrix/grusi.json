@@ -3563,8 +3563,8 @@
  {
   "id": "FA-AS-06",
   "pruefer": "fable-familie-grundsicherung",
-  "beschreibung": "Ausreisepflichtig ohne Duldung, kein Einkommen",
-  "quelle": "§ 1 Abs. 1 Nr. 5 AsylbLG",
+  "beschreibung": "Ausreisepflichtig ohne Duldung, kein Einkommen: seit 03.12.2026 höchstens „möglich“ (in manchen Fällen kein Anspruch oder nur kurze/eingeschränkte Hilfe)",
+  "quelle": "§ 1 Abs. 1 Nr. 5, Abs. 4, § 1a Abs. 1 AsylbLG (gesetze-im-internet.de, Abruf 03.12.2026; Funde AWO/Paritätischer/DRK 03.12.2026)",
   "h": {
    "adults": 1,
    "kids": 0,
@@ -3586,7 +3586,7 @@
   },
   "erwartet": {
    "asylblg": {
-    "status": "ja"
+    "status": "vielleicht"
    },
    "ggeld": {
     "status": "nein"

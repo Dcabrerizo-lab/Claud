@@ -84,8 +84,8 @@ check('Blindengeld: Landeshinweis immer dabei', txKeys({ bundesland: 'BY', blind
 check('Pflege plus: kein Pflegegrad => nein', lv({}, 'pflegeplus') === 'nein');
 check('Pflege plus: beantragt => möglich', lv({ pflegegrad: 'antrag' }, 'pflegeplus') === 'vielleicht');
 const pp1 = get({ pflegegrad: '1' }, 'pflegeplus'), pp3 = get({ pflegegrad: '3' }, 'pflegeplus');
-check('Pflege plus Grad 1: 42 € / 4.180 €, keine Verhinderungspflege', pp1.level === 'ja' && pp1.tx[0][1].verbrauch === '42 €' && pp1.tx[0][1].wohn === '4.180 €' && pp1.tx.length === 1);
-check('Pflege plus Grad 3: mit Verhinderungs-/Kurzzeitpflege und Entlastungsbudget 3.539 €', pp3.tx.length === 2 && pp3.tx[1][0] === 'pflegeplus.budget' && pp3.tx[1][1].betrag === '3.539 €');
+check('Pflege plus Grad 1: 42 € / 4.180 €, keine Verhinderungspflege', pp1.level === 'ja' && pp1.tx[0][1].verbrauch === '42 €' && pp1.tx[0][1].wohn === '4.180 €' && pp1.tx.length === 2 && pp1.tx[1][0] === 'pflegeplus.frist'); // Fristen § 40 Abs. 7 SGB XI (Verbands-Funde 03.12.2026)
+check('Pflege plus Grad 3: mit Verhinderungs-/Kurzzeitpflege und Entlastungsbudget 3.539 €', pp3.tx.length === 3 && pp3.tx[2][0] === 'pflegeplus.budget' && pp3.tx[2][1].betrag === '3.539 €');
 
 // --- Budget für Arbeit ---
 check('Budget für Arbeit: ohne Werkstatt => nein', lv({ gdb: '100' }, 'arbeit') === 'nein');
@@ -110,11 +110,11 @@ check('Rundfunk: Rentnerin mit Anspruch auf Grundsicherung => möglich', lv({ al
 
 // --- Zuzahlung ---
 check('Zuzahlung: ohne Angabe => nein', lv({}, 'zuzahl') === 'nein');
-check('Zuzahlung: mit Pflegegrad => möglich, nur 2 %', lv({ pflegegrad: '2' }, 'zuzahl') === 'vielleicht' && txKeys({ pflegegrad: '2' }, 'zuzahl').join() === 'zuzahl.grenze');
-check('Zuzahlung: GdB 50 => nur 2 %', txKeys({ gdb: '50' }, 'zuzahl').join() === 'zuzahl.grenze');
-['60', '100'].forEach((g) => check('Zuzahlung: GdB ' + g + ' => 1 %-Hinweis', txKeys({ gdb: g }, 'zuzahl').join() === 'zuzahl.grenze,zuzahl.chron'));
-check('Zuzahlung: Merkzeichen H => 1 %-Hinweis und Fahrtkosten', txKeys({ gdb: 'H' }, 'zuzahl').join() === 'zuzahl.grenze,zuzahl.chron,zuzahl.fahrt');
-check('Zuzahlung: Pflegegrad 3 => 1 %-Hinweis und Fahrtkosten', txKeys({ pflegegrad: '3' }, 'zuzahl').join() === 'zuzahl.grenze,zuzahl.chron,zuzahl.fahrt');
+check('Zuzahlung: mit Pflegegrad => möglich, nur 2 %', lv({ pflegegrad: '2' }, 'zuzahl') === 'vielleicht' && txKeys({ pflegegrad: '2' }, 'zuzahl').join() === 'zuzahl.grenze,zuzahl.zahn');
+check('Zuzahlung: GdB 50 => nur 2 %', txKeys({ gdb: '50' }, 'zuzahl').join() === 'zuzahl.grenze,zuzahl.zahn');
+['60', '100'].forEach((g) => check('Zuzahlung: GdB ' + g + ' => 1 %-Hinweis', txKeys({ gdb: g }, 'zuzahl').join() === 'zuzahl.grenze,zuzahl.chron,zuzahl.zahn'));
+check('Zuzahlung: Merkzeichen H => 1 %-Hinweis und Fahrtkosten', txKeys({ gdb: 'H' }, 'zuzahl').join() === 'zuzahl.grenze,zuzahl.chron,zuzahl.fahrt,zuzahl.zahn');
+check('Zuzahlung: Pflegegrad 3 => 1 %-Hinweis und Fahrtkosten', txKeys({ pflegegrad: '3' }, 'zuzahl').join() === 'zuzahl.grenze,zuzahl.chron,zuzahl.fahrt,zuzahl.zahn');
 
 // --- BAB ---
 check('BAB: ohne Angaben => nein', lv({}, 'bab') === 'nein');

@@ -162,7 +162,8 @@ var SENIOREN = (function () {
   }
   function angSchutz(box) {
     var r = R();
-    box.appendChild(karte('sen.ang.rente', 'schild', { stunden: w('rvStunden'), tage: w('rvTage'), arbeit: w('rvArbeitMax') }, [el('p', 'small', t('sen.ang.rente.alt'))]));
+    // Rentenbeiträge ruhen nicht: erste 8 Wochen Krankenhaus/Reha, Ausland und Urlaub der Pflegeperson bis 8 Wochen im Jahr (§ 34 Abs. 3 SGB XI, Abruf 03.12.2026)
+    box.appendChild(karte('sen.ang.rente', 'schild', { stunden: w('rvStunden'), tage: w('rvTage'), arbeit: w('rvArbeitMax') }, [el('p', 'small', t('sen.ang.rente.alt')), el('p', 'small', t('sen.ang.rente.weiter'))]));
     box.appendChild(karte('sen.ang.unfall', 'schild', { stunden: w('rvStunden'), tage: w('rvTage') }));
     box.appendChild(karte('sen.ang.alv', 'schild', { stunden: w('rvStunden'), tage: w('rvTage') }));
     box.appendChild(karte('sen.ang.pausch', 'geld', { betrag: euro(r.pflegePausch[5]), pg2: euro(r.pflegePausch[2]), pg3: euro(r.pflegePausch[3]), pg4: euro(r.pflegePausch[4]) }));
@@ -244,9 +245,20 @@ var SENIOREN = (function () {
         if (unter.toLowerCase().indexOf(String(name).toLowerCase()) >= 0 && unter.length < String(name).length + 12) unter = '';
         var z = zeile(SYM_KARTE[id], name, unter, 'karte:' + id, box, opt); z.setAttribute('data-karte', id); l.appendChild(z);
       });
+      if (g.h === 'sux.grp.geld') box.appendChild(witwe());
     };
   }
 
+  // Witwen-/Witwerrente (Zustimmung David 03.12.2026): Antrag nötig (§ 115 Abs. 1 SGB VI), Einkommen über dem Freibetrag zu 40 % angerechnet,
+  // nicht im Sterbevierteljahr (§ 97 Abs. 1 Satz 2 und Abs. 2, § 67 Nr. 5 und 6 SGB VI). Freibeträge aus rules.js (witwenrente), nur bis gueltigBis.
+  function witwe(heute) {
+    var r = R(), wr = r && r.witwenrente;
+    if (!wr) return document.createDocumentFragment();
+    var cent = function (x) { return Number(x).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+    var tag = (heute || new Date().toISOString()).slice(0, 10), extra = [];
+    if (tag <= wr.gueltigBis) extra.push(el('p', 'small', t('sen.witwe.frei', { bis: wr.gueltigBis.split('-').reverse().join('.'), frei: cent(wr.frei), kind: cent(wr.kind) })));
+    return karte('sen.witwe', 'schild', { quote: wr.quote }, extra);
+  }
   var SEITEN = { 'sen-antrag': antrag, 'sen-angehoerige': angehoerige, 'sen-selbst': selbst, 'sen-ang-entl': gruppe('sen-ang-entl'), 'sen-ang-arbeit': gruppe('sen-ang-arbeit'), 'sen-ang-schutz': gruppe('sen-ang-schutz'), 'sen-ang-hilfe': gruppe('sen-ang-hilfe'),
     'sen-grp-0': selbstGruppe(0, true), 'sen-grp-1': selbstGruppe(1, true), 'sen-grp-2': selbstGruppe(2, true), 'sen-grp-3': selbstGruppe(3, true) };
   function render(id, container, opt) {
@@ -255,7 +267,7 @@ var SENIOREN = (function () {
     SEITEN[id](container, opt || {});
     return true;
   }
-  var api = { render: render, seiten: Object.keys(SEITEN), WERTE: WERTE, STAND: STAND, BMG_TEL: BMG_TEL, KARTEN_SELBST: KARTEN_SELBST };
+  var api = { witwe: witwe, render: render, seiten: Object.keys(SEITEN), WERTE: WERTE, STAND: STAND, BMG_TEL: BMG_TEL, KARTEN_SELBST: KARTEN_SELBST };
   if (typeof window !== 'undefined') window.SENIOREN = api;
   return api;
 })();
