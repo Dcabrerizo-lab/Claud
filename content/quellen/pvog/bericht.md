@@ -4,7 +4,7 @@ Abdeckung (Anteil der Gemeinden mit eindeutiger Stelle und vollständiger Anschr
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | SH | 1104 | 88 % | 21 % | 23 % | 89 % | 40 % | 85 % | 12 % | 100 % | 100 % | 89 % | 66 % | 45 % | 24 % | 33 % |
 | HH | 1 | 0 % | 0 % | 0 % | 0 % | 100 % | 0 % | 0 % | 0 % | 100 % | 0 % | 0 % | 0 % | 100 % | 100 % |
-| NI | 964 | 68 % | 63 % | 55 % | 76 % | 0 % | 71 % | 30 % | 94 % | 99 % | 75 % | 82 % | 79 % | 51 % | 47 % |
+| NI | 964 | 68 % | 63 % | 55 % | 76 % | 0 % | 71 % | 30 % | 92 % | 99 % | 75 % | 82 % | 79 % | 49 % | 47 % |
 | HB | 2 | 100 % | 50 % | 50 % | 100 % | 50 % | 100 % | 0 % | 100 % | 100 % | 50 % | 50 % | 50 % | 50 % | 50 % |
 | NW | 396 | 81 % | 30 % | 26 % | 41 % | 31 % | 31 % | 10 % | 51 % | 35 % | 94 % | 2 % | 24 % | 64 % | 17 % |
 | HE | 425 | 46 % | 70 % | 73 % | 85 % | 80 % | 71 % | 23 % | 6 % | 99 % | 99 % | 0 % | 10 % | 15 % | 0 % |
@@ -18,9 +18,9 @@ Abdeckung (Anteil der Gemeinden mit eindeutiger Stelle und vollständiger Anschr
 | SN | 418 | 86 % | 100 % | 100 % | 93 % | 73 % | 69 % | 93 % | 93 % | 86 % | 79 % | 20 % | 20 % | 1 % | 14 % |
 | ST | 218 | 97 % | 90 % | 56 % | 90 % | 47 % | 71 % | 29 % | 99 % | 100 % | 84 % | 10 % | 0 % | 61 % | 52 % |
 | TH | 601 | 92 % | 75 % | 93 % | 85 % | 57 % | 96 % | 25 % | 100 % | 100 % | 0 % | 63 % | 85 % | 95 % | 90 % |
-| **DE** | 10943 | 82 % | 67 % | 65 % | 86 % | 41 % | 76 % | 43 % | 84 % | 89 % | 69 % | 69 % | 63 % | 62 % | 43 % |
+| **DE** | 10943 | 82 % | 67 % | 65 % | 86 % | 41 % | 76 % | 43 % | 83 % | 89 % | 69 % | 69 % | 63 % | 61 % | 43 % |
 
-Stellen: 4745, Kreise: 403, Kreise mit Abweichungen je Gemeinde: 260
+Stellen: 4744, Kreise: 403, Kreise mit Abweichungen je Gemeinde: 260
 PLZ-Orte mit Gemeinde: 14529 von 17442 (83 %), PLZ-Einträge im Datensatz: 8178
-Gründe ohne Angabe (Gemeinde × Leistung): mehrere zuständige Stellen 31739, keine Stelle im PVOG 14266, Anschrift unvollständig 2215, Stelle in anderem Land 1605, Name nennt nur andere Leistungen 446, Stadt ohne Eintrag, Kreis sonst zuständig 60, Sammelstelle ohne Ortsbezug 14, amtlich nicht geklärt 1
-Größe: 1179 KB roh, 261 KB gzip
+Gründe ohne Angabe (Gemeinde × Leistung): mehrere zuständige Stellen 31739, keine Stelle im PVOG 14266, Anschrift unvollständig 2255, Stelle in anderem Land 1605, Name nennt nur andere Leistungen 446, Hinweissatz statt Anschrift (ersetzt) 376, Stadt ohne Eintrag, Kreis sonst zuständig 60, Sammelstelle ohne Ortsbezug 14, amtlich nicht geklärt 1
+Größe: 1178 KB roh, 261 KB gzip
