@@ -5793,7 +5793,8 @@
         merker: ssp, zeigen: function () { if (aktAnsicht !== 'ordner') zeigeAnsicht('ordner', true); } });
     }
   }
-  window.addEventListener('hashchange', function () { var a = location.hash.slice(1); if (FORMULAR_AUS && a === 'scan') a = 'briefe'; if (ANSICHTEN.indexOf(a) >= 0 && a !== aktAnsicht) zeigeAnsicht(a, true); });
+  function adresseAnsicht() { var a = location.hash.slice(1); if (FORMULAR_AUS && a === 'scan') a = 'briefe'; return a; }
+  window.addEventListener('hashchange', function () { var a = adresseAnsicht(); if (ANSICHTEN.indexOf(a) >= 0 && a !== aktAnsicht) zeigeAnsicht(a, true); });
   if (NATIVE && window.Klient) Klient.cacheAufraeumen(plug('Filesystem')); // liegengebliebene .solo-/PDF-Dateien vom Teilen (src/klient.js)
   if (androidApp() && window.Klient) Klient.fotosAufraeumen(plug('Filesystem')); // liegengebliebene Kamerafotos (QR-Code, Formular) im App-Bilderordner
   Store.remove('lotse.fristen'); // Fristen aus 1.3.0 (Build 141) gibt es nicht mehr: gespeicherte Einträge vom Gerät löschen
@@ -5802,6 +5803,7 @@
   // Rand-Wischen in JavaScript nur als Rückfall in der iPhone-App, wenn das native Wischen (MainViewController.swift) fehlt.
   if (window.Navigation) {
     Navigation.init({ ebene: navEbene, hoch: ebeneHoch, vor: navVor, schliessen: blattSchliessen,
+      folgtAdresse: function () { var a = adresseAnsicht(); return ANSICHTEN.indexOf(a) >= 0 && a !== aktAnsicht; }, // Link #ansicht noch nicht verarbeitet (hashchange folgt)
       randWischen: NATIVE && !!window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios' && !window.SoLoNativWischen });
     navBereit = true;
   }
