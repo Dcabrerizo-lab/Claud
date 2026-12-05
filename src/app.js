@@ -4959,8 +4959,8 @@
         { id: 'antrag', kachel: 'antrag', sym: PA_SYM.antrag, titel: 'Pflegegrad beantragen', text: 'Mit der Antragsmappe, deine Daten sind schon drin', wenn: function (r, pg) { return pg == null && r.pg >= 1; }, fn: function (r) {
           paUebernehmen(r); picked.pflege = true; pickedUser.pflege = true; if (lastOut) renderPick(lastOut.results, lastOut.zusammen);
           paZurueck('mappeMake'); paUnterseite('leistungen'); } },
-        // SoLo Pflege & Rente: Der Antrag enthält die Antworten nicht (reiner Antrag, erweiterungen/vorschau.js pfPrivat) -> eigener Text (textFest: ohne Übersetzung über die id)
-        { id: 'hoeher', kachel: 'antrag', sym: PA_SYM.antrag, titel: 'Höherstufung beantragen', text: VAR_PFLEGE ? function () { return t('sux.hoeher.text'); } : 'Schreiben an die Pflegekasse mit deinen Antworten', textFest: VAR_PFLEGE, wenn: function (r, pg) { return pg != null && r.pg > pg; }, fn: function (r, a, g) {
+        // SoLo Pflege & Rente: Der Antrag enthält die Antworten nicht (reiner Antrag, erweiterungen/vorschau.js pfPrivat) -> eigener Text (textVar, Text sux.hoeher.text)
+        { id: 'hoeher', kachel: 'antrag', sym: PA_SYM.antrag, titel: 'Höherstufung beantragen', text: 'Schreiben an die Pflegekasse mit deinen Antworten', textVar: VAR_PFLEGE ? varHoeherText : null, wenn: function (r, pg) { return pg != null && r.pg > pg; }, fn: function (r, a, g) {
           paUebernehmen(r); zeigeAnsicht('briefe', false); briefOeffnen('pk'); paUnterseite('briefe');
           if (window.PruefpaketPflege) { window.PruefpaketPflege.setze(g, 'hoeher'); briefFormular(); } } },
         // Nach dem Antrag (falls passend): mit dem Gutachten vergleichen. Öffnet die Gutachten-Prüfung (wie Brief → Pflegekasse); briefOeffnen('pk') übergibt die Antworten
@@ -5911,6 +5911,7 @@
     if (!VAR_PFLEGE || !varMitKindern(state)) return '';
     return '<p class="small muted var-kinder-hinweis" id="varKinderHinweis" data-t="sux.kinder.solo">' + esc(t('sux.kinder.solo')) + '</p>';
   }
+  function varHoeherText() { return t('sux.hoeher.text'); } // Kachel „Höherstufung beantragen“ auf der Ergebnisseite der Pflege-Einschätzung (paStarten)
   // Unter der Altersgrenze und arbeitsfähig: Hinweis auf das Jobcenter (Text sux.jc.hinweis), siehe varFilter
   function varJcHinweis(out) {
     if (!VAR_PFLEGE || !out || !out.varJc) return '';
