@@ -280,6 +280,7 @@ jobs:
       - name: 390 px durchklicken (SoLo und SoLo Pflege & Rente, de + ar)
         if: steps.ui.outputs.an == 'true'
         run: |
+          set +e   # Rückgaben der Teilprüfungen selbst auswerten (3 = gelb ist hier kein Fehler)
           O="$RUNNER_TEMP/o390"; mkdir -p "$O"
           node tools/bildvergleich.js --datei sozialleistungslotse.html --konsole --breiten 390 --sprachen de,ar --ohne-bilder --aus "$O/bv-solo" --titel "390 px – SoLo" > "$O/bv-solo.log" 2>&1 & p1=$!
           node tools/bildvergleich.js --variante pflege --konsole --breiten 390 --sprachen de,ar --ohne-bilder --aus "$O/bv-pflege" --titel "390 px – SoLo Pflege & Rente" > "$O/bv-pflege.log" 2>&1 & p2=$!
