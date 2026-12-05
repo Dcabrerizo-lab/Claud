@@ -5,7 +5,7 @@ Gisela Beispiel
 Lindenallee 3a
 99999 Musterstadt
 Auftragsnummer 2026-123456
-Datum: 17.11.2026
+Datum: {BRIEFDATUM}
 
 Ankündigung eines Hausbesuchs zur Pflegebegutachtung
 
@@ -14,7 +14,7 @@ Sehr geehrte Frau Beispiel,
 Ihre Pflegekasse hat uns beauftragt, ein Gutachten zur Feststellung der Pflegebedürftigkeit zu erstellen.
 Unsere Gutachterin Frau Muster besucht Sie dazu
 
-am Dienstag, den 01.12.2026, zwischen 10:00 und 12:00 Uhr
+am {TERMIN_WOCHENTAG}, den {TERMIN}, zwischen 10:00 und 12:00 Uhr
 
 in Ihrer Wohnung. Bitte halten Sie folgende Unterlagen bereit: Arztberichte, Medikamentenplan,
 Pflegedokumentation. Es ist hilfreich, wenn Ihre Pflegeperson anwesend ist.

@@ -206,7 +206,8 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Paar mit Kind: Sammelfrage mit Antworten zu Kindern', P.frage() === q('sf.q.lage') && P.$('schritte').querySelectorAll('[data-k]').length === 17);
   await plauf([[L['cb.unterhalt'], L['sf.k.pflege'], L['sf.k.beh'], L['sf.k.em'], L['sf.k.arbeit'], L['sf.k.aufenthalt']]]);
   check('Paar, Unterhalt fehlt: Frage „Wer ist die zweite Person?“', await bis('uvgPartner', { uvgWechsel: L['sf.a.nein'] }));
-  await plauf([L['uvgPartner.neu'], '1960', L['aufenthalt.asyl']]);
+  // Geburtsjahr relativ zu heute (62 Jahre, sicher unter der Regelaltersgrenze): fest „1960“ erreichte 2027 die Altersgrenze, dann fielen die Fragen zur Arbeit weg
+  await plauf([L['uvgPartner.neu'], String(new Date().getFullYear() - 62), L['aufenthalt.asyl']]);
   check('Asyl: keine EU-Fragen', P.frage() === q('sf.q.pflege') && !pg.includes(q('sf.q.euArbeit')));
   await plauf([L['pflege.antrag'], L['bh.person.erwNach25']]);
   check('Behinderung erwachsene Person: Merkzeichen-Fragen ohne „Kind kann sich nicht selbst unterhalten“', await bis('bhMehr', { gdb: 'GdB 80', blind: L['bh.blind.0'] }) && !P.$('schritte').textContent.includes(L['cb.bhSelbst']) && P.$('schritte').textContent.includes(L['cb.wfbm']));

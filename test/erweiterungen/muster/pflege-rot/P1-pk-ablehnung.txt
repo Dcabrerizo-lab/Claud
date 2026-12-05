@@ -6,13 +6,13 @@ Gisela Beispiel
 Lindenallee 3a
 99999 Musterstadt
 Versichertennummer X999999999
-Datum 24.11.2026
+Datum {BRIEFDATUM}
 
-Ihr Antrag auf Leistungen der Pflegeversicherung vom 02.10.2026
+Ihr Antrag auf Leistungen der Pflegeversicherung vom {ALT}
 
 Sehr geehrte Frau Beispiel,
 
-der Medizinische Dienst hat Sie am 10.11.2026 begutachtet. Nach dem Gutachten erreichen Sie 10,00 Gesamtpunkte.
+der Medizinische Dienst hat Sie am {VORHER} begutachtet. Nach dem Gutachten erreichen Sie 10,00 Gesamtpunkte.
 Ein Pflegegrad liegt erst ab 12,5 Gesamtpunkten vor (§ 15 SGB XI). Die Voraussetzungen für einen Pflegegrad sind
 daher nicht erfüllt. Ihren Antrag lehnen wir deshalb ab.
 
