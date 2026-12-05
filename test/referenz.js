@@ -233,6 +233,11 @@ function euAus(h) {
 // Besondere Lagen: „wahrscheinlich“ wird „möglich“ (Eigentum, Verwandte in der Wohnung, teures Auto)
 function kappe(e, id, level) {
   if (level !== 'ja') return level;
+  // Wohngeld läuft schon: Grundsicherungsgeld, Grundsicherung im Alter und Hilfe zum Lebensunterhalt gibt es nur statt Wohngeld
+  // (§ 7 Abs. 1 Satz 1 Nr. 1, 5, 6 WoGG, https://www.gesetze-im-internet.de/wogg/__7.html, Abruf 05.12.2026). Der Bedarf ist ohne das
+  // Wohngeld gerechnet und kann kleiner sein als das laufende Wohngeld -> höchstens „möglich“ (Verkaufsreife-Prüfung Pflege 05.12.2026,
+  // Rechnen Fund 1; Referenz und App wurden gemeinsam angepasst, weil beide den laufenden Bezug bis dahin nicht beachteten).
+  if (e.bezug && e.bezug.wohngeld && (id === 'ggeld' || id === 'gsa' || id === 'hlu')) return 'vielleicht';
   const eig = e.wohnart === 'eigentum', verw = e.hhAndere === 'verwandte', auto = (Number(e.autoWert) || 0) > 15000 && !e.autoBraucht;
   if (eig && (id === 'ggeld' || id === 'gsa' || id === 'hlu' || id === 'wohngeld')) return 'vielleicht';
   if (verw && (id === 'ggeld' || id === 'wohngeld')) return 'vielleicht';
