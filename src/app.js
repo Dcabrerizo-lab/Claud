@@ -92,6 +92,14 @@
     ['va', 'sux.briefe.va', 'sux.briefe.va.t', '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="8.5" cy="12" r="2"/><path d="M13 10h5M13 14h3"/>'],
     ['kk', 'sux.briefe.kk', 'sux.briefe.kk.t', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 9v6M9 12h6"/>']
   ];
+  // Drei Zusatzfragen (Fragepfad varFragen und Formular „Alles auf einer Seite“): Frage, Hinweis, wann gefragt, Antworten, Feld davor im Formular.
+  // Verkaufsreife-Prüfung Pflege 05.12.2026: Im Formular fehlten sie, dort rechnete die App ohne sie (Pflegegeld im Heim „wahrscheinlich“ usw.).
+  var VAR_ZUSATZ = {
+    pflegeOrt: { q: 'sux.q.ort', h: 'sux.h.ort', nach: 'pflegegrad', wenn: function (s) { return /^[1-5]$/.test(String(s.pflegegrad)); }, opts: [['zuhause', 'sux.a.ortHaus'], ['heim', 'sux.a.ortHeim']] },
+    emDauer: { q: 'sux.q.emDauer', h: 'sux.h.emDauer', nach: 'emStd', wenn: function (s) { return varUnter67(s) && s.emStd === 'unter3' && !s.wfbm; }, opts: [['ja', 'sux.a.emDauerJa'], ['nein', 'sux.a.emDauerNein'], ['weiss', 'sf.weissNicht']] },
+    paarAlter: { q: 'sux.q.paarAlter', h: 'sux.h.paarAlter', nach: 'gebJahr', opts: [['ja', 'sux.a.paarJa'], ['nein', 'sux.a.paarNein'], ['weiss', 'sf.weissNicht']],
+      wenn: function (s) { if (Number(s.adults) !== 2 || varAlter(s) == null) return false; var h = Rules.derive({ gebJahr: s.gebJahr }); return !!(h.alter || h.alterGrenz); } }
+  };
   /*VAR-PFLEGE-ENDE oben*/
   var LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'].filter(function (c) { return SPRACHEN_AUS.indexOf(c) < 0; });
   var MARK = { ja: '✓', vielleicht: '~', nein: '✕', na: '•' };
@@ -414,6 +422,7 @@
       if (!/^[1-5]$/.test(String(state.pflegegrad))) state.pflegeOrt = '';
       if (state.emStd !== 'unter3' || state.wfbm) state.emDauer = '';
       if (Number(state.adults) !== 2) state.paarAlter = '';
+      varFormZeigen(); // dieselben drei Fragen im Formular „Alles auf einer Seite“
     }
     if (state.emStd !== 'unter3' && state.emStd !== '3bis6') reset(['em5']);
     if (!state.bhPerson) reset(['mzG', 'mzGl', 'teilhabe', 'bhWeitere']);
@@ -781,6 +790,7 @@
     fillSelect('blind', [['', t('bh.blind.0')], ['blind', t('bh.blind.blind')], ['hoch', t('bh.blind.hoch')]], state.blind);
     fillSelect('uzAn', [['', t('uz.an.0')], ['k1', t('uz.an.k1')], ['k2', t('uz.an.k2')], ['k3', t('uz.an.k3')], ['ex', t('uz.an.ex')], ['exk', t('uz.an.exk')]], state.uzAn);
     fillSelect('emStd', [['', t('bh.em.0')], ['unter3', t('bh.em.unter3')], ['3bis6', t('bh.em.3bis6')], ['unklar', t('bh.em.unklar')]], state.emStd);
+    if (VAR_PFLEGE) varFormFuellen(); // Zusatzfragen der Pflege-Variante im Formular (Auswahl in der App-Sprache)
     fillSelect('lang', LANGS.map(function (c) { return [c, I18N[c]['meta.name']]; }), lang);
     // Sprachwahl oben auf der Startseite: jede Sprache in ihrer eigenen Schrift, dazu „Deutsch – Einfache Sprache“
     fillSelect('langTop', LANGS.map(function (c) { return [c, I18N[c]['meta.name']]; }).concat([['de-einfach', I18N.de['lang.einfach']]]), lang === 'de' && einfachSprache ? 'de-einfach' : lang);
@@ -5449,7 +5459,7 @@
       var d = document.createElement('div'); d.className = 'el-erkl';
       // Termin zur Pflegebegutachtung: eigene Hinweise (erweiterungen/vorschau.js), nicht der Text zum Meldetermin beim Jobcenter (§ 32 SGB II)
       var pkTermin = abs === 'pk' && art === 'termin' && window.PruefpaketPflege && window.PruefpaketPflege.termin;
-      var p = document.createElement('p'); if (pkTermin) window.PruefpaketPflege.termin(d); else { elT(p, 'bp.erkl.' + art); d.appendChild(p); } // Erklärung in der App-Sprache, Einfach, Sie (src/lang/zusatz, Text wie BriefLesen.ERKLAERUNG)
+      var p = document.createElement('p'); if (pkTermin) window.PruefpaketPflege.termin(d, text); else { elT(p, art === 'kg' && BriefLesen.unterart && BriefLesen.unterart(text) === 'esb' ? 'bp.erkl.kgEsb' : 'bp.erkl.' + art); d.appendChild(p); } // Erklärung in der App-Sprache, Einfach, Sie (src/lang/zusatz, Text wie BriefLesen.ERKLAERUNG)
       var fr = art === 'kg' ? null : BriefLesen.frist(text, art);
       if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t(art === 'termin' && BriefLesen.terminMitZeile && BriefLesen.terminMitZeile(text) ? 'el.termin' : 'el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
       else if (art !== 'kg') { var kq = document.createElement('p'); kq.className = 'note'; kq.textContent = t('el.keineFrist'); d.appendChild(kq); }
@@ -6204,6 +6214,29 @@
   function varRente(s) { return s.ek1Art === 'rente' || s.ek2Art === 'rente' || s.ek1bArt === 'rente' || s.ek2bArt === 'rente'; }
   var VAR_EK_ALT = ['rente', 'lohn', 'selbst', 'unt', 'asylblg', 'ohne'];             // Regelaltersgrenze sicher erreicht: Rente, Minijob/Lohn, selbstständig, Unterhalt, Asylbewerberleistungen (keine Altersgrenze; nur bei passendem Aufenthalt angeboten), kein Einkommen
   var VAR_EK_JUNG = ['rente', 'lohn', 'wfbm', 'alg', 'kg', 'unt', 'selbst', 'asylblg', 'ohne']; // unter 67 (Erwerbsminderung); Elterngeld nie
+  // Formular: je Frage ein Auswahlfeld direkt nach dem passenden Feld (Pflegegrad, Erwerbsminderung, Geburtsjahr), sichtbar wie im Fragepfad
+  function varFormFelder() {
+    Object.keys(VAR_ZUSATZ).forEach(function (id) {
+      var z = VAR_ZUSATZ[id], vor = $(z.nach) && $(z.nach).closest('.field'); if ($(id) || !vor) return;
+      var f = document.createElement('div'); f.className = 'field var-zusatz'; f.id = id + 'Feld'; f.hidden = true;
+      f.innerHTML = '<label for="' + id + '" data-t="' + z.q + '"></label><select id="' + id + '"></select>' +
+        '<details class="mehr"><summary data-t="mehr.warum"></summary><p data-t="' + z.h + '"></p></details>';
+      f.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); });
+      vor.parentNode.insertBefore(f, vor.nextSibling);
+      $(id).addEventListener('change', function () { state[id] = $(id).value; touched(); });
+    });
+  }
+  function varFormFuellen() {
+    varFormFelder();
+    Object.keys(VAR_ZUSATZ).forEach(function (id) { if ($(id)) fillSelect(id, [['', t('plz.choose')]].concat(VAR_ZUSATZ[id].opts.map(function (o) { return [o[0], t(o[1])]; })), state[id]); });
+  }
+  function varFormZeigen() {
+    Object.keys(VAR_ZUSATZ).forEach(function (id) {
+      var sel = $(id), f = $(id + 'Feld'); if (!sel || !f) return;
+      f.hidden = !VAR_ZUSATZ[id].wenn(state);
+      var v = state[id] == null ? '' : String(state[id]); if (sel.value !== v) sel.value = v;
+    });
+  }
   function varFragen(basis) {
     var nach = {}; basis.forEach(function (f) { nach[f.id] = f; });
     var kopie = function (id, neu) { return Object.assign({}, nach[id], neu); };
@@ -6271,11 +6304,9 @@
     //  pflegeOrt: nach dem Pflegegrad (nur mit Pflegegrad 1 bis 5): zu Hause oder dauerhaft im Pflegeheim (§§ 37, 43 SGB XI)
     //  emDauer:   nach „weniger als 3 Stunden“: volle Erwerbsminderung auf Dauer oder auf Zeit (§ 41 Abs. 3 SGB XII); nicht bei Werkstatt
     //  paarAlter: Paar, älteste Person im Rentenalter oder im Grenzjahr: beide im Rentenalter? (§ 41 Abs. 2 SGB XII, § 7 Abs. 1 Satz 1 Nr. 1 SGB II)
-    var paarAlt = function (s) { if (Number(s.adults) !== 2 || varAlter(s) == null) return false; var h = Rules.derive({ gebJahr: s.gebJahr }); return !!(h.alter || h.alterGrenz); };
-    var ort = { id: 'pflegeOrt', b: 'gesund', art: 'wahl', q: 'sux.q.ort', h: 'sux.h.ort', wenn: function (s) { return /^[1-5]$/.test(String(s.pflegegrad)); }, opts: [['zuhause', 'sux.a.ortHaus'], ['heim', 'sux.a.ortHeim']] };
-    var emDauer = { id: 'emDauer', b: 'gesund', art: 'wahl', q: 'sux.q.emDauer', h: 'sux.h.emDauer', wenn: function (s) { return varUnter67(s) && s.emStd === 'unter3' && !s.wfbm; },
-      opts: [['ja', 'sux.a.emDauerJa'], ['nein', 'sux.a.emDauerNein'], ['weiss', 'sf.weissNicht']] };
-    var paarAlter = { id: 'paarAlter', b: 'haus', art: 'wahl', q: 'sux.q.paarAlter', h: 'sux.h.paarAlter', wenn: paarAlt, opts: [['ja', 'sux.a.paarJa'], ['nein', 'sux.a.paarNein'], ['weiss', 'sf.weissNicht']] };
+    var ort = { id: 'pflegeOrt', b: 'gesund', art: 'wahl', q: VAR_ZUSATZ.pflegeOrt.q, h: VAR_ZUSATZ.pflegeOrt.h, wenn: VAR_ZUSATZ.pflegeOrt.wenn, opts: VAR_ZUSATZ.pflegeOrt.opts };
+    var emDauer = { id: 'emDauer', b: 'gesund', art: 'wahl', q: VAR_ZUSATZ.emDauer.q, h: VAR_ZUSATZ.emDauer.h, wenn: VAR_ZUSATZ.emDauer.wenn, opts: VAR_ZUSATZ.emDauer.opts };
+    var paarAlter = { id: 'paarAlter', b: 'haus', art: 'wahl', q: VAR_ZUSATZ.paarAlter.q, h: VAR_ZUSATZ.paarAlter.h, wenn: VAR_ZUSATZ.paarAlter.wenn, opts: VAR_ZUSATZ.paarAlter.opts };
     var weg = VAR_FRAGEN_AUS.concat(['wohnart', 'warmwasser', 'ernaehrung', 'grundrente33']);
     var neu = {
       adults: kopie('adults', { opts: [[1, 'sux.a.allein'], [2, 'sf.a.paar']] }),

@@ -197,6 +197,7 @@
             ...['woche', 'monat'].map((x) => h('input', { type: 'number', min: '0', step: '1', inputmode: 'numeric', id: `pf-${id}-${x}`, 'aria-label': `${id} ${leicht}: Anzahl pro ${x === 'woche' ? 'Woche' : 'Monat'}` }))));
         }
         const sel = h('select', { id: 'pf-5.16' }, P.SKALA.sel.stufen.map((s, i) => h('option', { value: i, text: `${s} (${P.SKALA.sel.kurz[i]})` })));
+        sel.addEventListener('change', () => { pf16Offen = false; sel.classList.remove('pp-fehlt'); }); // selbst eingetragen: gilt als geprüft
         fs.append(h('div', { class: 'row' }, h('label', { for: 'pf-5.16' }, '5.16 Diät und ärztliche Anweisungen einhalten', h('span', { class: 'amt', text: 'Einhaltung einer Diät und anderer krankheits- oder therapiebedingter Verhaltensvorschriften' })), sel));
       } else {
         for (const k of P.KRITERIEN.filter((x) => x.m === m)) {
@@ -283,6 +284,7 @@
       h('p', {}, h('span', { class: 'big', text: r.pg ? `Pflegegrad ${r.pg}` : 'Kein Pflegegrad' }), h('span', { class: 'muted', text: ` · ${zahl(r.gesamt)} von 100 Punkten` })),
       leiste(r.gesamt));
     const gg = pfGesamtHinweis(r); if (gg) box.append(gg);
+    if (pf16Offen) box.append(h('p', { class: 'note pf-16-offen', role: 'note', text: '5.16 (Diät oder ärztliche Anweisungen einhalten) hat SoLo im Gutachten nicht gelesen. Am Pflegegrad ändert das nichts: Die Punkte für Bereich 5 passen. Für den Vergleich mit der eigenen Einschätzung die Bewertung bitte selbst eintragen.' }));
     vergleichTabelle(g, r, box);
     for (const satz of P.zusammenfassung(g, r, Rules)) box.append(h('p', { text: satz }));
     // Bereiche als kleine Tabelle
@@ -307,6 +309,19 @@
   // pfImport: Ergebnis des letzten Einlesens (PflegeImport.lies) oder null (Werte von Hand, Beispiel, eigene Einschätzung).
   // pfM5Ok: Bereich 5 ist geprüft (vom Nutzer bestätigt oder die Punkte des Gutachtens für Modul 5 passen zu den gelesenen Zeilen).
   let pfImport = null, pfM5Ok = true;
+  // 4.5.16 (Diät, ärztliche Anweisungen) hat Stufen statt Häufigkeiten und wird nicht gelesen (pflege-import.js). Passen die gewichteten Punkte
+  // des Gutachtens für Modul 5 zu den gelesenen Zeilen, steht das Ergebnis fest; 5.16 kann trotzdem 1 bis 3 Einzelpunkte haben, wenn die
+  // Stufe nach Anlage 2 zu § 15 SGB XI dieselbe bleibt (Summe 2, 4 oder ab 6). Dann gilt 5.16 als „nicht gelesen“: Feld markiert, Hinweis,
+  // und 5.16 kommt nicht in die Liste „im Gutachten niedriger“ (sonst stünde dort „im Gutachten selbständig“ ohne Beleg). Offener Punkt (3)
+  // der Zweitprüfung 05.12.2026 (PR #283). Anlage 2 zu § 15 SGB XI, gesetze-im-internet.de/sgb_11/anlage_2.html, Abruf 05.12.2026.
+  let pf16Offen = false;
+  function pf16Unklar(im) {
+    if (!im || !(im.gefunden.length || (im.m5Gefunden || []).length)) return false;
+    const a = im.angaben && im.angaben[5], eig = P.modul5(im.m5 || {}, false).summe;
+    if (a && Number.isInteger(a.summe) && a.summe === eig) return false; // Summe genau gleich: 5.16 hat 0 Punkte
+    if (a && Number.isFinite(a.gewichtet) && P.bereich(5, eig + 1) !== P.bereich(5, eig)) return false; // ein Punkt mehr hätte eine andere Stufe
+    return true;
+  }
   const PF_WARTE = 'Bitte zuerst die fehlenden Bewertungen eintragen.';
   const m5Feld = (el) => (el.type === 'checkbox' ? el.checked : el.value !== '');
   const pfEingetragen = (g) => Object.keys(g.stufen).length > 0 || [...document.querySelectorAll('#pf-module .freq:not(.kopf) input')].some(m5Feld) || +g.m5['5.16'] > 0 || g.inkontinenz.harn || g.inkontinenz.stuhl;
@@ -349,7 +364,8 @@
         ...s.map((x) => h('p', { text: x })),
         h('p', { text: 'Bitte im Gutachten bei Modul 5 nachsehen. Dann unten im Bereich 5 eintragen: Wie oft ist Hilfe nötig? Steht dort nichts, bleibt der Bereich leer.' }),
         h('p', { text: 'Erst danach zeigt SoLo ein Ergebnis. Ohne Bereich 5 wären die Punkte zu niedrig.' }),
-        h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-m5-ok', text: 'Bereich 5 stimmt jetzt', onclick: () => { pfM5Ok = true; zeigePflege(); } }))));
+        h('p', { text: '5.16 (Diät oder ärztliche Anweisungen einhalten) liest SoLo nicht. Bitte auch diese Bewertung aus dem Gutachten eintragen.' }),
+        h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-m5-ok', text: 'Bereich 5 stimmt jetzt', onclick: () => { pfM5Ok = true; pf16Offen = false; $('pf-5.16').classList.remove('pp-fehlt'); zeigePflege(); } }))));
     }
     return offen;
   }
@@ -434,7 +450,7 @@
       if (m5Mass(id, em[id]) > m5Mass(id, g.m5[id])) ab.push({ typ: 'm5', id, titel: `${id} ${M5_NAME[id][2]}`, ist: haeufigkeit(g.m5[id]), soll: haeufigkeit(em[id]), wert: em[id] });
     }
     const e16 = em['5.16'] != null ? +em['5.16'] : es['5.16'] != null ? +es['5.16'] : null, g16 = +g.m5['5.16'] || 0;
-    if (e16 != null && e16 > g16) { const sk = P.SKALA.sel; ab.push({ typ: 'm5', id: '5.16', titel: '5.16 Diät oder ärztliche Anweisungen einhalten', ist: `„${sk.kurz[g16]}“ (${sk.stufen[g16]})`, soll: `„${sk.kurz[e16]}“ (${sk.stufen[e16]})`, wert: e16 }); }
+    if (e16 != null && e16 > g16 && !pf16Offen) { const sk = P.SKALA.sel; ab.push({ typ: 'm5', id: '5.16', titel: '5.16 Diät oder ärztliche Anweisungen einhalten', ist: `„${sk.kurz[g16]}“ (${sk.stufen[g16]})`, soll: `„${sk.kurz[e16]}“ (${sk.stufen[e16]})`, wert: e16 }); }
     return { ab, fehlt };
   }
   // Eigene Einschätzung neben dem Gutachten: Punkte je Bereich (gewichtet nach Anlage 2 zu § 15 SGB XI, gerechnet von pflege.js), Unterschied hervorgehoben.
@@ -1154,6 +1170,7 @@ Ergebnis: Pflegegrad 2`;
     pfM5Leeren();
     setzePflege(im);
     pfImport = im; pfM5Ok = !(im.gefunden.length || im.m5Gefunden.length || im.m5Unklar.length) || m5Geprueft(im); // Brief ohne Bewertungen: Werte kommen von Hand, keine Nachfrage
+    pf16Offen = pfM5Ok && pf16Unklar(im); $('pf-5.16').classList.toggle('pp-fehlt', pf16Offen);
     unterartStand.pf = typeof BriefLesen !== 'undefined' && BriefLesen.unterart ? BriefLesen.unterart(t) : null; // Widerspruchsbescheid: Klage statt Widerspruch
     zeigePfArt();
     // Gelesene Häufigkeiten in Bereich 5 markieren und den Bereich aufklappen, solange er nicht geprüft ist
@@ -1177,8 +1194,8 @@ Ergebnis: Pflegegrad 2`;
     $('pf-gegen').replaceChildren(...gegen.map((x) => { const el = document.createElement('p'); el.textContent = x; return el; }));
     zeigePflege();
   });
-  $('pf-beispiel').addEventListener('click', () => { $('pf-alter').value = 82; $('pf-text').value = BEISPIEL_GUTACHTEN; $('pf-lesen').click(); pfImport = null; pfM5Ok = true; erkFertig('pf'); zeigePflege(); }); // Beispiel: kein Brief, nichts zu prüfen
-  $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; unterartStand.pf = null; erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
+  $('pf-beispiel').addEventListener('click', () => { $('pf-alter').value = 82; $('pf-text').value = BEISPIEL_GUTACHTEN; $('pf-lesen').click(); pfImport = null; pfM5Ok = true; pf16Offen = false; erkFertig('pf'); zeigePflege(); }); // Beispiel: kein Brief, nichts zu prüfen
+  $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   if ($('pf-ber-mach')) $('pf-ber-mach').addEventListener('click', pfBerListe);
@@ -1232,14 +1249,33 @@ Ergebnis: Pflegegrad 2`;
       'Vorher aufschreiben, wobei im Alltag Hilfe nötig ist und wie oft. Am Termin den Alltag so zeigen, wie er wirklich ist.',
       'Der Termin passt nicht? Gleich die Telefonnummer im Brief anrufen und um einen neuen Termin bitten.'],
     'Das ist noch kein Bescheid. Einen Widerspruch gibt es dagegen nicht. Ohne Begutachtung kann die Pflegekasse die Leistung aber ablehnen (§ 18a Abs. 2 SGB XI).'];
+  // Begutachtung am Telefon oder per Video (BriefLesen.telefonisch): strukturiertes Telefoninterview statt oder neben dem Besuch; der Wunsch nach
+  // einer Untersuchung zu Hause hat Vorrang, darauf muss der Gutachter hinweisen (§ 142a Abs. 4 SGB XI, https://www.gesetze-im-internet.de/sgb_11/__142a.html,
+  // Abruf 05.12.2026). Keine Frist, kein Widerspruch (kein Bescheid). Offener Punkt (1) der Zweitprüfung 05.12.2026 (PR #283).
+  const PK_TELEFON = ['Das ist ein Termin für eine Begutachtung am Telefon. Ein Gutachter oder eine Gutachterin ruft an und fragt, wobei Hilfe nötig ist. Erst danach entscheidet die Pflegekasse über den Pflegegrad.',
+    ['Zur genannten Zeit gut erreichbar sein, an einem ruhigen Ort. Am besten ist auch die Pflegeperson dabei, zum Beispiel über den Lautsprecher.',
+      'Unterlagen neben das Telefon legen: Berichte vom Arzt oder Krankenhaus, den Medikamentenplan und eine Liste der Hilfsmittel.',
+      'Vorher aufschreiben, wobei im Alltag Hilfe nötig ist und wie oft. Am Telefon nichts schöner beschreiben, als es ist.',
+      'Lieber ein Besuch zu Hause? Das ist möglich und geht vor. Gleich die Telefonnummer im Brief anrufen und darum bitten (§ 142a Abs. 4 SGB XI).']];
+  // Private Pflegeversicherung (BriefLesen.privatPflege): Medicproof begutachtet statt des Medizinischen Dienstes, mit denselben Maßstäben
+  // (§ 23 Abs. 6 Nr. 1 SGB XI). Das Verfahren richtet sich nach dem Versicherungsvertrag, nicht nach § 18a SGB XI; Streit gehört vor das
+  // Sozialgericht (§ 51 Abs. 1 Nr. 2 SGG). Abruf gesetze-im-internet.de 05.12.2026. Offener Punkt (2) der Zweitprüfung 05.12.2026.
+  const PK_PRIVAT = 'Das ist noch keine Entscheidung. Bei einer privaten Pflegeversicherung begutachtet Medicproof statt des Medizinischen Dienstes, nach denselben Regeln. Über den Pflegegrad entscheidet dann das Versicherungsunternehmen, nicht eine Pflegekasse. Was gilt, wenn der Termin nicht stattfinden kann, steht im Brief oder in den Versicherungsbedingungen.';
+  // Erster Satz bei privater Pflegeversicherung (dort entscheidet das Versicherungsunternehmen, keine Pflegekasse)
+  const PK_ERST_PRIVAT = ['Das ist ein Termin für die Begutachtung. Ein Gutachter oder eine Gutachterin kommt und sieht, wobei Hilfe nötig ist. Erst danach entscheidet die Pflegeversicherung über den Pflegegrad.',
+    'Das ist ein Termin für eine Begutachtung am Telefon. Ein Gutachter oder eine Gutachterin ruft an und fragt, wobei Hilfe nötig ist. Erst danach entscheidet die Pflegeversicherung über den Pflegegrad.'];
   window.PruefpaketPflege = {
-    termin(box) {
-      box.append(h('div', { class: 'pp-pk-termin' }, h('p', { text: PK_TERMIN[0] }), h('ul', {}, PK_TERMIN[1].map((x) => h('li', { text: x }))), h('p', { class: 'small', text: PK_TERMIN[2] })));
+    termin(box, text) {
+      const tel = !!text && typeof BriefLesen !== 'undefined' && BriefLesen.telefonisch && BriefLesen.telefonisch(text);
+      const privat = !!text && typeof BriefLesen !== 'undefined' && BriefLesen.privatPflege && BriefLesen.privatPflege(text);
+      const T = tel ? PK_TELEFON : PK_TERMIN;
+      box.append(h('div', { class: 'pp-pk-termin' + (tel ? ' pp-pk-telefon' : '') + (privat ? ' pp-pk-privat' : '') }, h('p', { text: privat ? PK_ERST_PRIVAT[tel ? 1 : 0] : T[0] }),
+        h('ul', {}, T[1].map((x) => h('li', { text: x }))), h('p', { class: 'small', text: privat ? PK_PRIVAT : PK_TERMIN[2] })));
     },
     gelesen: () => (pfImport ? pfImport.gefunden.length + (pfImport.m5Gefunden || []).length : null),
     setze(g, art) {
       erkFertig('pf', false); // Antworten der eigenen Einschätzung, nicht aus dem Brief
-      pfImport = null; pfM5Ok = true; unterartStand.pf = null;
+      pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null;
       setzePflege(g);
       if (g.alterJahre != null) $('pf-alter').value = g.alterJahre;
       if (g.alterMonate != null) $('pf-monate').value = g.alterMonate;
@@ -1440,6 +1476,8 @@ Ergebnis: Pflegegrad 2`;
   const WSB_TEXT = 'Das ist ein Widerspruchsbescheid: Das Amt hat über einen Widerspruch entschieden. Ein neuer Widerspruch ist dagegen nicht möglich. Möglich ist nur die Klage beim Gericht. Welches Gericht zuständig ist, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Am besten schnell zu einer Beratungsstelle gehen.';
   // Klage zu Protokoll der Geschäftsstelle: § 90 SGG, § 81 Abs. 1 VwGO (gesetze-im-internet.de, abgerufen 02.12.2026)
   const WSB_HILFE = 'Hilfe bei der Klage gibt es bei einer Beratungsstelle oder bei der Rechtsantragstelle des Gerichts. Dort wird die Klage kostenlos aufgeschrieben. Einen Widerspruch erstellt SoLo für diesen Brief nicht.';
+  const ESB_TEXT = 'Das ist eine Einspruchsentscheidung: Die Familienkasse hat über einen Einspruch entschieden. Ein neuer Einspruch ist dagegen nicht möglich. Möglich ist nur die Klage beim Finanzgericht, innerhalb eines Monats (§ 47 FGO). Welches Finanzgericht zuständig ist, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Am besten schnell zu einer Beratungsstelle gehen.';
+  const ESB_HILFE = 'Die Klage geht schriftlich an das Finanzgericht. Sie kann dort auch in der Geschäftsstelle aufgeschrieben werden (§ 64 FGO). Einen Einspruch erstellt SoLo für diesen Brief nicht.';
   const MF_TEXT = 'Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später.';
   const MF_FRUEHER = 'Vorsicht: Wurde der Brief förmlich zugestellt (zum Beispiel im gelben Umschlag), zählt der Tag der Zustellung. Dann endet die Frist früher. Auch bei manchen Behörden der Länder kann sie früher enden. Am sichersten: nicht bis zum letzten Tag warten.';
   // „Stimmt das Datum?“: Datum aus dem Brief erst bestätigen lassen, dann rechnen
@@ -1616,7 +1654,7 @@ Ergebnis: Pflegegrad 2`;
     $('wg-mitglieder').replaceChildren(); wgZeile();
     $('kz-kinder').replaceChildren();
     $('nk-posten').replaceChildren(); nkZeile();
-    eigen = null; pfImport = null; pfM5Ok = true; unterartStand.pf = null;
+    eigen = null; pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null;
     zeigePfArt(); zeigePflege(); zeigeBescheid(); zeigeGSA(); zeigeWG(); zeigeKiZ(); zeigeNK();
     for (const f of Object.values(fristNeu)) f();
   }
@@ -1673,7 +1711,10 @@ Ergebnis: Pflegegrad 2`;
     // (§ 78 Abs. 1, § 87 Abs. 1 und 2 SGG: ein Monat nach Bekanntgabe des Widerspruchsbescheids; Verwaltungsgericht: § 74 VwGO;
     // gesetze-im-internet.de, Abruf 05.12.2026). Verkaufsprüfung Pflege 05.12.2026, Fund 1: Pflegekasse und „Andere Stelle“ zeigten „Widerspruch bis …“.
     const wsb = !opt.einspruch && (opt.wsb === true || (typeof BriefLesen !== 'undefined' && BriefLesen.unterart && BriefLesen.unterart(opt.text || '') === 'wsb'));
-    const wort = wsb ? 'klage' : opt.einspruch || /Einspruch/i.test(zeile) ? 'ein' : /Klage/i.test(zeile) && !/Widerspruch(?!s?bescheid)/i.test(zeile) ? 'klage' : 'wid';
+    // Einspruchsentscheidung der Familienkasse (Kindergeld, Abgabenordnung): kein neuer Einspruch (§ 348 Nr. 1 AO), nur die Klage beim Finanzgericht,
+    // ein Monat nach Bekanntgabe (§ 44 Abs. 1, § 47 Abs. 1 FGO; gesetze-im-internet.de, Abruf 05.12.2026). Offener Einzelpunkt Verkaufsreife Pflege 05.12.2026.
+    const esb = !!opt.einspruch && (opt.esb === true || (typeof BriefLesen !== 'undefined' && BriefLesen.unterart && BriefLesen.unterart(opt.text || '') === 'esb'));
+    const wort = wsb || esb ? 'klage' : opt.einspruch || /Einspruch/i.test(zeile) ? 'ein' : /Klage/i.test(zeile) && !/Widerspruch(?!s?bescheid)/i.test(zeile) ? 'klage' : 'wid';
     const feld = h('input', { type: 'date', id, class: opt.datum ? 'pp-erkannt' : null });
     if (opt.datum) feld.value = opt.datum;
     const aus = h('div', { 'aria-live': 'polite' });
@@ -1690,10 +1731,12 @@ Ergebnis: Pflegegrad 2`;
       aus.append(h('div', { class: 'frist', role: 'note' },
         h('p', { class: 'frist-wann', text: tA(kopf[0], kopf[1], { datum: de(f.fristende) }) }),
         wsb ? h('p', { class: 'pp-wsb', text: tA('bp.wsb.t', WSB_TEXT) }) : null,
+        esb ? h('p', { class: 'pp-esb', text: tA('bp.esb.t', ESB_TEXT) }) : null,
         h('p', { text: tA('bp.mf.t', MF_TEXT) }),
         h('p', { class: 'small', text: tA('bp.mf.frueher', MF_FRUEHER) }),
-        wsb ? h('p', { class: 'pp-wsb-hilfe', text: tA('bp.wsb.hilfe', WSB_HILFE) }) : null));
-      if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: wsb ? 'klage' : 'wid', stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
+        wsb ? h('p', { class: 'pp-wsb-hilfe', text: tA('bp.wsb.hilfe', WSB_HILFE) }) : null,
+        esb ? h('p', { class: 'pp-esb-hilfe', text: tA('bp.esb.hilfe', ESB_HILFE) }) : null));
+      if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: wsb || esb ? 'klage' : 'wid', stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
     };
     feld.addEventListener('input', () => { ok = true; feld.classList.remove('pp-erkannt'); zeigen(); });
     const k = h('div', { class: 'pp-mf' },
