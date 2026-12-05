@@ -161,14 +161,16 @@ function zustand() {
     if (fehlerJetzt.length) { [...new Set(fehlerJetzt)].forEach((f) => melde('fehler', seite, d, f)); fehlerJetzt = []; }
     return true;
   };
-  const hin = async (s) => {
+  let frisch = false; // Seite gerade neu aufgebaut (Neustart und Klickweg), noch nichts darauf geklickt
+  const hin = async (s, erzwingen) => {
     const l = await L().catch(() => null);
-    if (l && l.key === s.key) return true;
+    if (l && l.key === s.key && !erzwingen) return true;
     await neu();
     for (const d of s.weg) { if (!(await klick(d))) return false; await ruhe(); }
     const l2 = await L();
     fehlerJetzt = []; // Fehler beim Nachklicken wurden beim ersten Mal schon gemeldet
-    return l2.key === s.key;
+    frisch = l2.key === s.key;
+    return frisch;
   };
 
   await neu();
@@ -191,7 +193,11 @@ function zustand() {
       const schritt = async () => {
       const vor = await L();
       fehlerJetzt = [];
-      if (!(await klick(d))) { s.erg.set(j, 'nicht mehr da (nach früherem Klick verschwunden)'); return; }
+      // Knopf weg, weil ein früherer Klick die Seite verändert hat (z. B. „Schritt für Schritt“): Seite frisch aufbauen und noch einmal
+      let geklickt = await klick(d);
+      if (!geklickt && !frisch && await hin(s, true)) { fehlerJetzt = []; geklickt = await klick(d); }
+      if (!geklickt) { s.erg.set(j, 'nicht mehr da (auch nach Neustart nicht gefunden)'); return; }
+      frisch = false;
       await ruhe();
       const nach = await L().catch(() => vor);
       if (!(await pruefeZustand(s.key, d))) { s.erg.set(j, 'App verlassen'); await neu(); return; }
