@@ -67,6 +67,8 @@ Grundlage für künftige Aktualitätsprüfungen. Zusammengeführt aus zwei unabh
 | Paar, ältere Person über Regelaltersgrenze, jüngere erwerbsgemindert | emrente, srente, ggeld | möglich (nicht „nein“) | C-EMR-03, F-em-08, F-sr-06 (schon in main, PR #189) |
 | Kind unter 18 mit Werkstatt-Haken | gsa | nein, `gsa.kindU18` | F-gsa-23 (schon in main) |
 | Rente nur als Zahlbetrag (Wohngeld) | wohngeld | untere Schätzung ≤ Schätzung mit Brutto | fest im Läufer |
+| Rentnerin bezieht schon Wohngeld (Rente 1.100/968 €, Miete 480 €) | gsa, hlu | höchstens möglich, Hinweis `weg.wgBezug` vorn; nur statt Wohngeld (§ 7 Abs. 1 Satz 1 Nr. 5, 6, § 8 WoGG; § 2 Abs. 1 SGB XII; BSG B 8 SO 2/20 R; Abruf 05.12.2026) | VR-gsa-wgBezug, VR-gsa-ohneWgBezug, VR-hlu-wgBezug |
+| Werkstatt, „5 Jahre eingezahlt“ bejaht | emrente | möglich mit `emrente.werkstatt`, nicht `emrente.ja`; ab 20 Werkstatt-Jahren wahrscheinlich mit `emrente.wfbm20` (§ 43 Abs. 2 Satz 1 Nr. 3, Abs. 6, § 50 Abs. 2 SGB VI, Abruf 05.12.2026) | VR-em-wfbm-em5, VR-em-wfbm-em5-10J, VR-em-wfbm-20J, VR-em-ohne-wfbm-em5 |
 | Grundsicherung im Alter, Lohn 1.000 brutto / 800 netto, Miete 500 | gsa | ja, Spanne 500–540 € (§ 82 Abs. 3 SGB XII: Brutto-Lesart oben, Netto-Lesart unten) | R-GSA-AE1, R-GSA-AE2 |
 | Rente 600 + Minijob 400 (brutto = netto) | gsa | ja, ein Betrag 130 € | R-GSA-AE3 |
 | Rente 520 + Lohn 900/720, Miete 500 | gsa | möglich, Spanne bis 90 €, Text `bedarfRand` | R-GSA-AE4 |

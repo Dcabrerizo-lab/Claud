@@ -38,7 +38,12 @@ const BRIEF_AUS = /^$^/;
 // Texte zu weggefallenen Leistungen mit Kürzeln statt Karten-ID (Asylbewerberleistungen, Elterngeld, Kindergeld, Krankengeld, Mutterschaft,
 // Hinweise für die Zukunft zu Arbeitslosengeld/Elterngeld, Kombinationen mit Grundsicherungsgeld/Kinderzuschlag)
 // Hinweise zu Kindergeld/Kinderzuschlag/Unterhaltsvorschuss filtert die Variante heraus (VAR_HINWEISE_AUS in src/app.js).
-const KUERZEL_AUS = /^(t\.(asyl|eg|kg|krank|mu|zuk)|z\.(ggBezug|ggVsWg|wgKiz|kgZuerst|uvgZuerst|zuk))\b/;
+// z.ggBezug und z.ggVsWg filtert die Variante NICHT (nur VAR_HINWEISE_AUS): Sie stehen im Kasten unter den Karten und brauchen eine
+// Sie-Fassung (Verkaufsreife-Prüfung Pflege 05.12.2026, Rechnen Fund 3; bis dahin hier als unerreichbar geführt).
+const KUERZEL_AUS = /^(t\.(asyl|eg|kg|krank|mu|zuk)|z\.(wgKiz|kgZuerst|uvgZuerst|zuk))\b/;
+// Texte einer weggefallenen Karte, die eine sichtbare Karte mitbenutzt: ggeld.gemischt steht in der Karte Grundsicherung im Alter
+// (grundsicherungAlter in src/rules.js, gemischtes Paar)
+const TROTZDEM_SICHTBAR = ['t.ggeld.gemischt'];
 // Kurzer Kern des Leistungs-Checks (src/schritte.js mit ctx.kurz, nur SoLo): Sammelfrage, Restzeit, „Genauer rechnen“, „Das hilft beim Ausfüllen“,
 // Schalter „Alle Fragen auf einer Seite“ (in der Variante verborgen). Die Pflege-Variante hat ihren eigenen Fragepfad (varFragen).
 const KURZ_NUR_SOLO = /^sf\.((k|g|brauchst|genau|rest|set)\.|(q|h)\.(lage|kinder12)$)/;
@@ -97,6 +102,7 @@ function neueNamensraeume() {
 }
 function erreichbar(k) {
   const teile = k.split('.');
+  if (TROTZDEM_SICHTBAR.includes(k)) return true;
   if (UNERREICHBAR.includes(teile[0])) return false;
   if (FRAGEN_AUS.includes(teile[0])) return false;
   // Schritt-für-Schritt-Fragen zu ausgeblendeten Feldern (sf.q.egArt, sf.q.egArt2 …)
