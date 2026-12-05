@@ -4,7 +4,7 @@
 //  - Sprache = Sprache der App (html[lang]); Blöcke mit eigenem lang (z. B. deutscher Text auf einer arabischen Seite) in ihrer Sprache.
 //  - Keine Stimme für die Sprache: Knopf aus, kurzer Hinweis. Keine Sprachausgabe im Gerät: ganze Leiste aus.
 //  - Gelesen wird nur Sichtbares: nichts mit hidden, aria-hidden, display:none, zugeklappte <details> (nur die Überschrift),
-//    keine Navigation, keine Eingabefelder, nichts mit data-vorlesen="nein".
+//    keine Navigation (auch nicht die Zurück-Kopfzeile), keine Eingabefelder, nichts mit data-vorlesen="nein".
 // Aufruf (src/app.js): if (window.VORLESEN) VORLESEN.knopf(seitenContainer);  optional VORLESEN.uebersetzer(t) für Einfache Sprache.
 // Kleine Form (SoLo, Benchmark 01.12.2026): VORLESEN.knopf(container, { klein: true, wurzel, aria }) – nur ein runder Lautsprecher-Knopf
 // (44 px, beschriftet über aria-label), ohne Tempo-Knopf (Tempo in den Einstellungen) und ohne Hinweistext (fehlt die Stimme: Knopf aus).
@@ -115,6 +115,8 @@ var VORLESEN = (function () {
     if (el.nodeType !== 1) return false;
     if (SKIP.test(el.tagName.toUpperCase())) return true;
     if (el.hidden || el.getAttribute('aria-hidden') === 'true' || el.getAttribute('data-vorlesen') === 'nein' || el.getAttribute('role') === 'navigation') return true;
+    // Zurück-Knopf und Kopfzeile mit Zurück (src/navigation.js „nav-kopf“, Knöpfe „pa-zur“) sind Navigation: nicht „Zurück“ vorlesen (Block B, Punkt 6)
+    if (el.classList && (el.classList.contains('nav-kopf') || el.classList.contains('pa-zur'))) return true;
     var p = el.parentElement;
     if (p && p.tagName === 'DETAILS' && !p.open && el.tagName !== 'SUMMARY') return true;
     try {

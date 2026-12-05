@@ -1,0 +1,23 @@
+Deutsche Rentenversicherung Musterland
+Musterallee 1 · 99999 Musterstadt
+Frau
+Gisela Beispiel
+Lindenallee 3a
+99999 Musterstadt
+Versicherungsnummer 12 345678 X 001
+Datum {BRIEFDATUM}
+
+Rentenbescheid
+Rente wegen voller Erwerbsminderung
+
+Sehr geehrte Frau Beispiel,
+
+auf Ihren Antrag vom {VORHER} erhalten Sie Rente wegen voller Erwerbsminderung.
+Zahlbetrag monatlich 980,12 EUR
+
+Rechtsbehelfsbelehrung
+Gegen diesen Bescheid kann innerhalb eines Monats nach seiner Bekanntgabe Widerspruch erhoben werden.
+Der Widerspruch ist schriftlich oder zur Niederschrift bei der Deutschen Rentenversicherung Musterland einzulegen.
+
+Mit freundlichen Grüßen
+Deutsche Rentenversicherung Musterland

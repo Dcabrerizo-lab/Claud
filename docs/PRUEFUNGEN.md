@@ -487,3 +487,15 @@ Offen (niedrig): (1) Ankündigung einer telefonischen Begutachtung („ruft Sie 
 | (3) 4.5.16 wird nie gelesen; bei passender Stufe nach Anlage 2 fragte die App nicht nach, 5.16 stand als „selbständig“ da | Kann 5.16 bei gleicher Stufe 1 bis 3 Punkte haben (Summe 2, 4 oder ab 6): Feld markiert, Hinweis „nicht gelesen, Pflegegrad bleibt“, nicht in der Liste „im Gutachten niedriger“; die Nachfrage zu Bereich 5 nennt 5.16 | Anlage 1 und 2 zu § 15 SGB XI; Test `[d-4516]`, Muster G2 |
 | Einspruchsentscheidung der Familienkasse wie Kindergeld-Bescheid behandelt („Einspruch bis …“) | `unterart` 'esb': „Klage bis …“ beim Finanzgericht, ein Monat; kein Einspruch | § 348 Nr. 1 AO; §§ 44, 47 Abs. 1, 64 Abs. 1 FGO; Abruf 05.12.2026 |
 | „null“ als Wort unter „Noch kein Ergebnis“ (beide Apps) | `pfLeer` filtert leere Teile | – |
+## Dauerhafte Tests aus Block B (05.12.2026)
+
+Laufen bei jedem PR in der normalen CI (Listen `test/listen/oberflaeche.txt` bzw. `regeln.txt`). Alle Briefe sind erfunden; Daten relativ zu heute (laufen nie von selbst ab).
+
+| Test | Prüft |
+|---|---|
+| `test/test-rechtsbehelf-matrix.js` | Briefart × Stelle (Jobcenter, Sozialamt, Wohngeldstelle, Familienkasse, Pflegekasse, Rentenversicherung, Krankenkasse, Versorgungsamt, Finanzamt, Mahngericht) → angezeigter Rechtsbehelf (Widerspruch, Einspruch, Klage, keiner) und Frist; fehlende Belehrung (Jahr); Normen im Kopf der Datei (SGG §§ 66, 78, 84, 87; VwGO §§ 58, 68, 70, 74; AO §§ 347, 355, 356; FGO § 47; ZPO §§ 339, 692, 700). Dazu feste Musterbriefe `test/erweiterungen/muster/feste/` (Pflegekasse mit/ohne Gutachten, Einladung Begutachtung, Rentenbescheid, Anhörung, Widerspruchsbescheide). Beide Apps |
+| `test/test-gutachten-vollstaendig.js` | Gutachten-Import liest alle 6 Bereiche; fehlt ein Bereich oder eine Bewertung: Ergebnis gesperrt mit Hinweis, nie eine stille Punktzahl. Beide Apps |
+| `test/test-sie-dom.js` | Pflege-App ohne Du in de, ar, fa, fa-AF, en: alle Hauptseiten und „Brief prüfen“ (sichtbare Texte inkl. deutscher Ersatztexte), keine rohen Schlüssel. Ergänzt `test/test-sie-ebene.js` |
+| `test/test-sprachen-je-app.js` | Je App (SoLo, Start, Pflege) hat jede wählbare Sprache alle ausgelieferten Texte; im Code genannte Schlüssel haben Text |
+| `test/test-vorlesen.js` (Teil 14) | Pflege-App: Vorlesen-Knopf auf jeder Hauptseite, liest den Inhalt, nicht nur die Überschrift, nicht „Zurück“ |
+| `tools/startgroesse.js` | Startgrenze 3 MB: ab 98 % gelbe Warnung (`::warning::` in CI, Sammlung am Ende von `tools/tests.js`), rot erst über der Grenze |

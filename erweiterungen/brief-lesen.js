@@ -39,7 +39,7 @@ const BriefLesen = (function () {
   const kopfZeile = (z) => z.length <= 90 && !/[.!?]$/.test(z) && !/[.!?]\s+\S/.test(z);
   function bescheidKopf(t, nurKopf) {
     return kopfBereich(t, 12).some((z) => /bescheid\b/i.test(z) && (!nurKopf || kopfZeile(z)) && !/Mahn\s?bescheid|Vollstreckungsbescheid/i.test(z) &&
-      !/^\s*[•·*]|\(\s*Bescheid\b|\b(?:mein|unser|Ihr|den|dem|des|der|diese)\w*\s+(?:\w+\s+)?Bescheid|Bescheid(?:es)?\s+vom\b|einen Bescheid|ein(?:en)? Bescheid/i.test(z));
+      !/^\s*[•·*]|\(\s*Bescheid\b|\b(?:mein|unser|Ihr|den|dem|des|der|diese)\w*\s+(?:\w+\s+)?\w*Bescheid|Bescheid(?:es)?\s+vom\b|einen Bescheid|ein(?:en)? Bescheid/i.test(z));
   }
   function bescheidMerkmale(text) {
     const t = verbinde(text);
@@ -91,6 +91,9 @@ const BriefLesen = (function () {
       if (art === 'af') p = afKern ? afKern + Math.min(8, formFelder * 2) : 0;
       // Kindergeld nur als Bescheid mit Rechtsbehelf oder mit „Bescheid … Kindergeld“ als Überschrift (Einspruch steht oft erst auf Seite 2), sonst Anhörung o. Ä.
       if (art === 'kg' && !/Einspruch|Rechtsbehelfsbelehrung/i.test(t) && !kgKopf(t)) p = 0;
+      // Steuerbescheid des Finanzamts (Einspruch, § 347 AO) ist kein Kindergeld-Bescheid, auch wenn er Kindergeld erwähnt (Günstigerprüfung):
+      // Kindergeld nur mit „Kindergeld“ im Text und nicht vom Finanzamt ohne Familienkasse (Rechtsbehelf-Matrix 05.12.2026)
+      if (art === 'kg' && (!/Kindergeld/i.test(t) || (/Finanzamt/i.test(t) && !/Familienkasse/i.test(t)))) p = 0;
       punkte[art] = p;
       if (p > bestP) { best = art; bestP = p; }
     }

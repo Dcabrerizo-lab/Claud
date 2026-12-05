@@ -1,0 +1,26 @@
+Muster-Pflegekasse
+bei der Muster-Krankenkasse
+Muster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt
+Frau
+Gisela Beispiel
+Lindenallee 3a
+99999 Musterstadt
+Versichertennummer X999999999
+Datum {BRIEFDATUM}
+
+Ihr Antrag auf Leistungen der Pflegeversicherung vom {VORHER}
+
+Sehr geehrte Frau Beispiel,
+
+der Medizinische Dienst hat Sie am {VORHER} begutachtet. Nach dem Gutachten erreichen Sie 10,00 Gesamtpunkte.
+Ein Pflegegrad liegt erst ab 12,5 Gesamtpunkten vor (§ 15 SGB XI). Die Voraussetzungen für einen Pflegegrad sind
+daher nicht erfüllt. Ihren Antrag lehnen wir deshalb ab.
+
+Das Gutachten haben wir beigefügt.
+
+Rechtsbehelfsbelehrung
+Gegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch
+ist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.
+
+Mit freundlichen Grüßen
+Ihre Muster-Pflegekasse

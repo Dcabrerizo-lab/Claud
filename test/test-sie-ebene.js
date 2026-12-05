@@ -35,10 +35,7 @@ const DU = {
   ro: new RegExp(W('tu|tine|tău|tale|tăi|îți|îţi|ți|ţi|te|poți|poţi|ești|eşti|ai uitat|nu ai|dacă ai|ta'), 'iu'),
   tr: new RegExp(W('sen|seni|sana|senin|sende|senden|hanen|hanende|seninle'), 'iu'),
 };
-// Persisch und Dari: Du-Pronomen, Verbformen der 2. Person Einzahl und Du-Imperative (höflich wäre „شما“, „…ید“). Wortgrenze mit Halbabstand (U+200C),
-// damit Zusammensetzungen wie „خشک‌کن“ oder „خانه‌داری“ nicht zählen. „بدهی“ (Schulden) fehlt absichtlich in der Liste.
-const WFA = (l) => '(?<![\\p{L}\\p{M}\\u200c])(?:' + l + ')(?![\\p{L}\\p{M}\\u200c])';
-DU.fa = DU['fa-AF'] = new RegExp(WFA('تو|ترا|خودت|برایت|کردی|شدی|بودی|هستی|نیستی|داری|نداری|باشی|نباشی|می‌توانی|نمی‌توانی|بتوانی|می‌خواهی|بخواهی|می‌کنی|بکنی|نکنی|می‌گیری|بگیری|می‌دهی|می‌بینی|ببینی|می‌شوی|بشوی|می‌دانی|بدانی|می‌روی|بروی|می‌مانی|می‌پردازی|بپردازی|کن|بکن|نکن|بنشین|ببر|بده|نده|بگیر|نگیر|برو|نرو|بزن|نزن|بنویس|بخوان|ببین|بپرس|بفرست|بیاور|بگذار|نگذار|بگو|بیا|بردار|بساز|بمان|نگه دار|دستت|نامت|پولت|حسابت|خانه‌ات|درخواستت'), 'u');
+DU.fa = DU['fa-AF'] = S.DU_FA; // tools/sie-schluessel.js (auch für test/test-sie-dom.js)
 // Persisch und Dari: Die Grundtexte sind schon höflich (in src/lang/sie stehen dort nur einzelne Texte der Variante)
 const OHNE_SIE_DATEI = ['fa', 'fa-AF'];
 // Satz-Imperative der Du-Form; kurze Schaltflächen und Überschriften sind in pl, ro und tr üblich und bleiben (Ausnahmeliste unten)

@@ -1,0 +1,19 @@
+Deutsche Rentenversicherung Musterland
+Musterallee 1 · 99999 Musterstadt
+Frau
+Gisela Beispiel
+Lindenallee 3a
+99999 Musterstadt
+Versicherungsnummer 12 345678 X 001
+Datum {BRIEFDATUM}
+
+Anhörung nach § 24 SGB X
+
+Sehr geehrte Frau Beispiel,
+
+nach unseren Unterlagen haben Sie neben Ihrer Rente wegen voller Erwerbsminderung Einkommen erzielt.
+Wir beabsichtigen, den Rentenbescheid teilweise aufzuheben und 1.240,00 EUR zurückzufordern.
+Sie haben Gelegenheit, sich bis zum {FRIST} zu äußern.
+
+Mit freundlichen Grüßen
+Deutsche Rentenversicherung Musterland
