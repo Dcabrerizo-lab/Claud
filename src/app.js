@@ -1155,6 +1155,13 @@
     $('hilfeTechnik').addEventListener('change', function () { $('hilfeFehlerMail').setAttribute('href', fehlerMail()); });
     // Vollständige Datenschutzerklärung je Plattform (Apple 5.1.1): iPhone-App mit eigener Erklärung der Anbieterin
     if (plattform() === 'ios') ['infoDatenschutz', 'legalDsLink'].forEach(function (id) { var a = $(id); a.href = 'https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html'; if (id === 'legalDsLink') a.textContent = 'dcabrerizo-lab.github.io/Claud/datenschutz-ios.html'; });
+    // Pflege-Variante: eigene Datenschutzerklärung (Sie-Form, Name der App; iPhone-App mit der Erklärung der Anbieterin). Nutzungsbedingungen der
+    // Variante sind noch Entwurf (docs/entwuerfe/, Entscheidung David: erst nach der Anwaltsprüfung): kein Link. Schriftdaten-Hinweis nur auf Android.
+    if (VAR_PFLEGE) {
+      var dsPflege = 'dcabrerizo-lab.github.io/Claud/datenschutz-pflege' + (plattform() === 'ios' ? '-ios' : '') + '.html';
+      $('infoDatenschutz').href = 'https://' + dsPflege; $('legalDsLink').href = 'https://' + dsPflege; $('legalDsLink').textContent = dsPflege;
+      $('infoNutzung').parentNode.hidden = true; if ($('legalAndroid')) $('legalAndroid').hidden = plattform() !== 'android';
+    }
     // Häufige Fragen und „Fehler melden“ auch in der Pflege-Variante (Auftrag David 05.12.2026): Sie-Fassungen in src/lang/sie/*.json
     $('firstOk').addEventListener('click', function () { $('firstNotice').hidden = true; Store.set('lotse.ack', '1'); });
     // Links ins Netz öffnen in der App im Systembrowser, Anker innerhalb der Seite bleiben
