@@ -16,6 +16,12 @@
   // gültiger Lizenz. Sonst Privatansicht: Abweichungen neutral zum Mitnehmen in die Beratung, fristwahrender Widerspruch ohne Begründung.
   const profi = () => typeof Profi !== 'undefined' && Profi.aktiv();
   const beratungAn = () => !window.SoloBeratung || window.SoloBeratung.an();
+  // SoLo Pflege & Rente ohne Profi-Lizenz (Entscheidung David 05.12.2026, Verkaufsreife-Prüfung Pflege, Recht R2; § 2 Abs. 1 RDG): Der Widerspruch
+  // gegen den Pflegebescheid entsteht nur fristwahrend ohne Begründung, der Antrag auf Höherstufung als reiner Antrag ohne Begründung und ohne
+  // Ziel-Pflegegrad. Die Abweichungen zum Gutachten stehen neutral in einer Liste „Das sollte eine Beratung prüfen“ (wie die Privatansicht der
+  // Bescheid-Prüfungen oben). SoLo bleibt unverändert.
+  const pfPrivat = () => !!(window.SoloMehr && window.SoloMehr.variante === 'pflege') && !profi();
+  const pfAufnehmen = () => (pfPrivat() ? 'In die Liste für die Beratung aufnehmen' : 'In das Schreiben aufnehmen');
   if (typeof Profi !== 'undefined' && typeof LIZENZ_SCHLUESSEL !== 'undefined') Profi.optionen({ schluessel: LIZENZ_SCHLUESSEL, demo: true }); // nur die Vorschau erlaubt die Demo-Lizenz
   const h = (tag, attrs, ...kids) => {
     const e = document.createElement(tag);
@@ -508,7 +514,7 @@
     const mit = h('input', { type: 'checkbox', id: `pw-m-${n}`, class: 'pw-mit', checked: true });
     zeile.append(h('strong', { text: x.titel }), h('p', { class: 'small pw-ist', text: 'Im Gutachten: ' + x.ist }), h('p', { class: 'pw-soll', text: 'Deine Einschätzung: ' + x.soll }),
       h('label', { for: `pw-a-${n}`, text: 'Wie ist es im Alltag wirklich? (in eigenen Worten)' }), h('textarea', { id: `pw-a-${n}`, rows: '3', placeholder: x.typ === 'm5' ? 'z. B. „Morgens, mittags und abends müssen wir die Tabletten richten und geben, allein vergisst sie sie.“' : 'z. B. „Sie schafft es nachts nicht mehr rechtzeitig zur Toilette und braucht Einlagen.“' }),
-      h('label', { class: 'check' }, mit, h('span', { text: 'In das Schreiben aufnehmen' })));
+      h('label', { class: 'check' }, mit, h('span', { class: 'pw-mit-t', text: pfAufnehmen() })));
     liste.append(zeile);
   }
   // Eine Karte: Bewertung (bei „selbst hinzufügen“ wählbar), wie es tatsächlich ist, Beschreibung aus dem Alltag, Haken „aufnehmen“
@@ -535,7 +541,7 @@
     zeile.append(...[kopf,
       h('label', { for: `pw-s-${n}`, text: auto ? 'Deine Einschätzung: so ist es wirklich' : 'So ist es wirklich' }), sollSel,
       h('label', { for: `pw-a-${n}`, text: 'Wie ist es im Alltag wirklich? (in eigenen Worten)' }), alltag,
-      h('label', { class: 'check' }, mit, h('span', { text: 'In das Schreiben aufnehmen' })),
+      h('label', { class: 'check' }, mit, h('span', { class: 'pw-mit-t', text: pfAufnehmen() })),
       auto ? null : h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', onclick: () => zeile.remove() }, 'Entfernen'))].filter(Boolean));
     liste.append(zeile);
   }
@@ -561,7 +567,13 @@
     pfVorbei();
     const hoch = pfArt() === 'hoeher';
     $('pf-ab-h').textContent = hoch ? 'Wo es schlimmer geworden ist' : 'Wo du es anders einschätzt als das Gutachten';
-    $('pf-art-text').textContent = hoch ? 'Beschreibe bei jeder Bewertung, was sich seit der letzten Begutachtung verändert hat und seit wann. Nur was stimmt, gehört hinein.' : 'Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Nur was stimmt, gehört hinein.';
+    const privat = pfPrivat();
+    $('pf-art-text').textContent = privat
+      ? (hoch ? 'Beschreiben Sie bei jeder Bewertung, was sich seit der letzten Begutachtung verändert hat und seit wann. Das steht nicht im Antrag, sondern in der Liste für die Beratung.' : 'Beschreiben Sie bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Das steht nicht im Widerspruch, sondern in der Liste für die Beratung.')
+      : hoch ? 'Beschreibe bei jeder Bewertung, was sich seit der letzten Begutachtung verändert hat und seit wann. Nur was stimmt, gehört hinein.' : 'Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Nur was stimmt, gehört hinein.';
+    if ($('pf-ber-mach')) $('pf-ber-mach').hidden = !privat;
+    if (!privat) berWeg('pf');
+    for (const e of document.querySelectorAll('#pf-wid-liste .pw-mit-t')) e.textContent = pfAufnehmen();
     $('pf-datum-label').textContent = hoch ? 'Datum der letzten Begutachtung' : 'Datum des Bescheids';
   }
   function machePflegeWiderspruch(opt) {
@@ -577,20 +589,45 @@
       else if (eigen && z.dataset.id === '5.16') neu.m5['5.16'] = eigen.m5 && eigen.m5['5.16'] != null ? eigen.m5['5.16'] : eigen.stufen['5.16'];
     }
     const zusatz = textKarten.map((z) => { const a = z.querySelector('textarea').value.trim(); return hoch ? `${z.dataset.titel}: bei der letzten Begutachtung ${z.dataset.ist}, heute ${z.dataset.soll}. ${a || '[Bitte beschreiben, was sich verändert hat und seit wann.]'}` : `${z.dataset.titel}: im Gutachten ${z.dataset.ist}, tatsächlich ${z.dataset.soll}. ${a || '[Bitte beschreiben, wie es im Alltag wirklich ist.]'}`; });
-    const ziel = P.rechne(neu).pg, ist = r.bescheid ? r.bescheid.pg : r.pg;
+    const ziel = P.rechne(neu).pg, ist = r.bescheid ? r.bescheid.pg : r.pg, privat = pfPrivat();
     const absender = { name: $('pf-name').value.trim(), strasse: $('pf-anschrift').value.trim(), ort: $('pf-ort').value.trim() }, stelle = { name: $('pf-kasse').value.trim() };
     const mod = !hoch && eigen && Object.keys(g.stufen).length ? modulAbweichung(g, r) : null;
-    const t = hoch
+    // Privatansicht der Pflege-Variante (pfPrivat): Widerspruch nur fristwahrend, Höherstufung als reiner Antrag; keine Punkte, kein Ziel-Pflegegrad
+    const t = privat
+      ? (hoch ? Widerspruch.hoeherstufung({ absender, stelle, zeichen: $('pf-vnr').value.trim(), heute: heute(), pgJetzt: ist, seit: $('pf-datum').value, nurAntrag: true })
+        : Widerspruch.text(Object.assign({ art: 'pflege', absender, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), punkte: [], fristwahrend: true }, widArt('pf', $('pf-datum').value, opt))))
+      : hoch
       ? Widerspruch.hoeherstufung({ absender, stelle, zeichen: $('pf-vnr').value.trim(), heute: heute(), pgJetzt: ist, seit: $('pf-datum').value, punkte: Widerspruch.punkteHoeher(auswahl, P).concat(zusatz), arzt: true })
       : Widerspruch.text(Object.assign({ art: 'pflege', absender, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: ziel > ist ? ziel : null }, mod || {}), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
     $('pf-wid-text').value = t; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
     let info = hoch ? 'Keine Frist. Mehr Geld gibt es ab dem Monat, in dem der Antrag bei der Pflegekasse eingeht. Deshalb bald abschicken.' : $('pf-datum').value ? fristText($('pf-datum').value, 'pf') : 'Tipp: Datum des Bescheids eintragen, dann zeigt SoLo die Frist.';
-    if ((auswahl.length || textKarten.length) && ziel > ist) info = `Nach deinen Angaben ergäbe die Punkte-Rechnung Pflegegrad ${ziel}. Ob das so ist, entscheidet die Pflegekasse nach einer neuen Begutachtung. ` + info;
-    if (!auswahl.length && !textKarten.length) info = 'Noch keine Bewertung mit höherer Stufe gewählt. ' + info;
+    if (privat) {
+      const d = $('pf-datum').value;
+      info = hoch ? info + ' Dieser Antrag hat keine Begründung. Die Pflegekasse lässt neu begutachten. Was sich verändert hat, steht in der Liste für die Beratung.'
+        : d && fristVorbei('pf', d) ? fristText(d, 'pf') + ' ' + tA('pb.ue.t', 'Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll.')
+          : pbWid() + ' ' + info;
+    } else if ((auswahl.length || textKarten.length) && ziel > ist) info = `Nach deinen Angaben ergäbe die Punkte-Rechnung Pflegegrad ${ziel}. Ob das so ist, entscheidet die Pflegekasse nach einer neuen Begutachtung. ` + info;
+    if (!privat && !auswahl.length && !textKarten.length) info = 'Noch keine Bewertung mit höherer Stufe gewählt. ' + info;
     $('pf-frist').classList.toggle('frist', !hoch && !!$('pf-datum').value); // Frist-Muster nur bei echter Frist
     $('pf-frist').textContent = info;
     merkKnopf('pf', hoch ? null : widEintrag('pk', $('pf-datum').value)); // Höherstufung: keine Frist
     if (opt && opt.ue === true) $('pf-wid-text').scrollIntoView({ block: 'center' });
+  }
+  // Privatansicht der Pflege-Variante: Liste „Das sollte eine Beratung prüfen“ aus den gewählten Karten (Gutachten und eigene Angabe nebeneinander,
+  // dazu die Beschreibung aus dem Alltag). Keine Punkte, kein Ziel-Pflegegrad, keine Aussage, ob das Gutachten falsch ist.
+  function pfBerListe() {
+    const ta = $('pf-ber-text'); if (!ta) return;
+    const g = lesePflege(), r = P.rechne(g), hoch = pfArt() === 'hoeher';
+    const gewaehlt = [...$('pf-wid-liste').children].filter((z) => z.querySelector('.pw-mit').checked && z.dataset.id);
+    const posten = gewaehlt.map((z) => {
+      const alltag = z.querySelector('textarea').value.trim();
+      if (z.dataset.typ) return { name: z.dataset.titel, gutachten: z.dataset.ist, eigen: z.dataset.soll, alltag };
+      const k = P.kriterium(z.dataset.id), sk = P.SKALA[k.s].stufen, sel = z.querySelectorAll('select'), gu = g.stufen[k.id];
+      return { name: `${k.id} ${k.name}`, gutachten: gu == null ? null : `„${sk[gu]}“`, eigen: `„${sk[+sel[sel.length - 1].value]}“`, alltag };
+    });
+    ta.value = Widerspruch.beratungslistePflege({ hoeher: hoch, datum: $('pf-datum').value, heute: heute(), pg: r.bescheid ? r.bescheid.pg : null, posten });
+    $('pf-ber').hidden = false; ta.hidden = false; $('pf-ber-copy').hidden = false;
+    ta.scrollIntoView({ block: 'center' });
   }
   // Knopf „Frist merken“ unter der Frist (nur in der App mit src/fristen.js; erst der Tipp speichert, nie automatisch)
   function merkKnopf(p, eintrag) {
@@ -1144,6 +1181,8 @@ Ergebnis: Pflegegrad 2`;
   $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; unterartStand.pf = null; erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
+  if ($('pf-ber-mach')) $('pf-ber-mach').addEventListener('click', pfBerListe);
+  if ($('pf-ber-copy')) $('pf-ber-copy').addEventListener('click', () => kopiere($('pf-ber-text'), $('pf-ber-msg')));
   for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', zeigePfArt);
   zugangFeld('pf', $('pf-datum'), pfVorbei);
   for (const ev of ['input', 'change']) $('pf-datum').addEventListener(ev, pfVorbei);
@@ -1537,6 +1576,11 @@ Ergebnis: Pflegegrad 2`;
       const f = $(p === 'nk' ? 'nk-info' : p + '-frist'); if (f && p !== 'nk') { f.textContent = ''; f.classList.remove('frist'); } else if (f) f.textContent = '';
       berWeg(p);
     }
+    // SoLo Pflege & Rente: fertiges Schreiben an die Pflegekasse der anderen Ansicht entfernen, Texte und Knopf „Liste für die Beratung“ anpassen
+    if (window.SoloMehr && window.SoloMehr.variante === 'pflege' && $('pf-wid-text')) {
+      $('pf-wid-text').hidden = true; $('pf-wid-text').value = ''; $('pf-wid-copy').hidden = true; $('pf-frist').textContent = ''; $('pf-frist').classList.remove('frist');
+      berWeg('pf'); zeigePfArt();
+    }
     for (const [id, fn] of [['p-bescheid', zeigeBescheid], ['p-gsa', zeigeGSA], ['p-wg', zeigeWG], ['p-kiz', zeigeKiZ], ['p-nk', zeigeNK]]) if (!beimZeigen[id]) fn();
   });
 
@@ -1563,8 +1607,8 @@ Ergebnis: Pflegegrad 2`;
       for (const el of sec.querySelectorAll('[role="status"]')) el.textContent = '';
       delete sec.dataset.offen; // Formular der Prüfung beim nächsten Öffnen wieder erst nach der Wahl (App: briefOeffnen)
     }
-    for (const id of ['pf-wid-copy', 'bs-wid-copy', 'ga-wid-copy', 'wg-wid-copy', 'kz-wid-copy', 'nk-copy', 'bs-ber-copy', 'ga-ber-copy', 'wg-ber-copy', 'kz-ber-copy']) if ($(id)) $(id).hidden = true;
-    for (const id of ['bs-ber', 'ga-ber', 'wg-ber', 'kz-ber']) if ($(id)) $(id).hidden = true;
+    for (const id of ['pf-wid-copy', 'bs-wid-copy', 'ga-wid-copy', 'wg-wid-copy', 'kz-wid-copy', 'nk-copy', 'bs-ber-copy', 'ga-ber-copy', 'wg-ber-copy', 'kz-ber-copy', 'pf-ber-copy']) if ($(id)) $(id).hidden = true;
+    for (const id of ['bs-ber', 'ga-ber', 'wg-ber', 'kz-ber', 'pf-ber']) if ($(id)) $(id).hidden = true;
     for (const id of ['pf-msg', 'nk-info']) if ($(id)) $(id).textContent = '';
     for (const id of ['an-erg', 'pf-wid-liste', 'pf-vorbei', 'pf-gegen']) if ($(id)) $(id).replaceChildren();
     for (const id of ['pf-module']) if ($(id)) for (const el of $(id).querySelectorAll('input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }

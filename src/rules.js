@@ -1013,6 +1013,15 @@ const Rules = (function () {
       land: /^(BW|BY|BE|BB|HB|HH|HE|MV|NI|NW|RP|SL|SN|ST|SH|TH)$/.test(inp.bundesland) ? inp.bundesland : '',
       emStd: inp.emStd === 'unter3' || inp.emStd === '3bis6' || inp.emStd === 'unklar' ? inp.emStd : '',
       em5: !!inp.em5, wfbm: !!inp.wfbm, bhSelbst: !!inp.bhSelbst,
+      // Drei Zusatzfragen, die zurzeit nur SoLo Pflege & Rente stellt (src/app.js varFragen; Verkaufsreife-Prüfung Pflege 05.12.2026, Rechnen
+      // Funde 6, 7, 9). Ohne Angabe ('' bzw. false) rechnet alles wie bisher.
+      //  pflegeHeim: Die Person mit Pflegegrad lebt dauerhaft im Pflegeheim (vollstationäre Pflege, § 43 SGB XI). Nicht die besondere Wohnform
+      //              der Eingliederungshilfe (wohnform 'heim', § 43a SGB XI).
+      //  emDauer:    volle Erwerbsminderung auf Dauer ('ja'), auf Zeit ('nein') oder unbekannt ('weiss'); § 41 Abs. 3 SGB XII
+      //  paarAlter:  Paar, beide über der Altersgrenze ('ja'), eine Person jünger ('nein') oder unbekannt ('weiss'); § 41 Abs. 2 SGB XII, § 7 SGB II
+      pflegeHeim: inp.pflegeOrt === 'heim' && pg >= 1,
+      emDauer: ['ja', 'nein', 'weiss'].indexOf(inp.emDauer) >= 0 ? inp.emDauer : '',
+      paarAlter: adults === 2 && ['ja', 'nein', 'weiss'].indexOf(inp.paarAlter) >= 0 ? inp.paarAlter : '',
       babBetrieb: !!inp.babBetrieb, babWohnt: !!inp.babWohnt
     };
   }
@@ -1645,6 +1654,9 @@ const Rules = (function () {
         // der Prüfung vom 02.12.2026 (Fable) deren Grenze: nur solange diese Person selbst unter der Regelaltersgrenze ist (§ 7 Abs. 1 Satz 1 Nr. 1, § 7a SGB II).
         const nurRente = (h.pers || []).length > 0 && h.pers.every((x) => x[0] === 'rente' || !(x[1] > 0)) && h.art1 === 'rente' && h.art2 === 'rente';
         if (h.alter && nurRente) return mk(id, 'nein', 'andereStelle', [['ggeld.rentnerPaar']]);
+        // Beide über der Altersgrenze (Angabe paarAlter 'ja', Frage zurzeit nur in SoLo Pflege & Rente), keine Kinder im Haushalt: kein
+        // Grundsicherungsgeld (§ 7 Abs. 1 Satz 1 Nr. 1, § 7a SGB II, https://www.gesetze-im-internet.de/sgb_2/__7.html, Abruf 05.12.2026)
+        if (h.alter && h.paarAlter === 'ja' && h.children === 0) return mk(id, 'nein', 'andereStelle', [['ggeld.sozialamtZustaendig']]);
         return mk(id, 'vielleicht', 'vielleicht', [['ggeld.gemischt']]);
       }
       if (h.emWer && !h.alter) return ohneKindBetrag(ggeldRechnung({ ...h, emEltern: false, emWer: false, erwerbsgemindert: false }), 'ggeld.emWer');
@@ -2011,14 +2023,15 @@ const Rules = (function () {
     if (h.asyl) return mk(id, 'nein', 'ausschluss', [['ggeld.asyl']]);
     const werkstatt = !!h.wfbm || (h.pers || []).some((x) => x[0] === 'wfbm');
     const vorgezogen = !h.alter && altersrenteMoeglich(h);
-    const emZeit = !h.alter && !h.alterGrenz && !!h.emEltern && !werkstatt;
+    // emDauer 'ja' (Frage „auf Dauer?“): dann gilt nur die Grundsicherung (§ 19 Abs. 2 Satz 2 SGB XII), keine Hilfe zum Lebensunterhalt wegen Erwerbsminderung
+    const emZeit = !h.alter && !h.alterGrenz && !!h.emEltern && !werkstatt && !(h.emDauer === 'ja' && h.emStd === 'unter3');
     const gsaOk = !!gsa && (gsa.level === 'ja' || gsa.level === 'vielleicht' || gsa.level === 'na');
     const rente2 = h.liste ? (h.pers || []).some((x) => x[5] === 2 && x[0] === 'rente' && x[1] > 0) : h.art2 === 'rente';
     // Kinder neben Grundsicherung im Alter: allein oder als Paar über der Altersgrenze (Fable-Nachprüfung 26.11.2026, Nr. 10; beim Paar nur „möglich“,
     // die zweite Person kann erwerbsfähig sein, dann gehören die Kinder zum Jobcenter, § 7 Abs. 3 SGB II)
     const kinder = (h.adults === 1 || (h.adults === 2 && h.alter)) && h.kids > 0 && gsaOk && !kindNurEM(h);
     const partner = h.adults === 2 && h.alter && rente2 && gsaOk;
-    if (!vorgezogen && !emZeit && !kinder && !partner) return mk(id, 'nein', 'vorausFehlt', [[h.alter || h.alterGrenz ? 'hlu.gsaVorrang' : 'hlu.voraus']]);
+    if (!vorgezogen && !emZeit && !kinder && !partner) return mk(id, 'nein', 'vorausFehlt', [[h.alter || h.alterGrenz || (h.emDauer === 'ja' && h.emStd === 'unter3') ? 'hlu.gsaVorrang' : 'hlu.voraus']]);
     if (h.bezug.grundsicherungsgeld) return mk(id, 'nein', 'schonGrund', [['hlu.ggBezug']]);
     if (euAusschluss(h)) return mk(id, 'nein', 'ausschluss', [['gsa.eu']]);
     if (h.bezug.sozialamt) return mk(id, 'na', 'na', [['gsa.na']]);
@@ -2074,6 +2087,13 @@ const Rules = (function () {
     // Bis 24.11.2026 rechnete die App hier den ganzen Haushalt („wahrscheinlich, 1.250 €“ bzw. „nein“ bei gut verdienenden Eltern).
     if (kindNurEM(h) && !h.alter && !h.alterGrenz && h.wohnform === '') return mk(id, 'vielleicht', 'vielleicht', [['ggeld.kindGsa'], ['gsa.eltern'], ['gsa.antrag'], ['gsa.erben']]);
     if (h.bezug.grundsicherungsgeld) return mk(id, 'nein', 'schonGrund', [['gsa.ggBezug']]);
+    // Frage „auf Dauer?“ (emDauer, zurzeit nur SoLo Pflege & Rente; Rechnen Fund 6): Grundsicherung bei Erwerbsminderung nur bei dauerhafter
+    // voller Erwerbsminderung (§ 41 Abs. 3 SGB XII, https://www.gesetze-im-internet.de/sgb_12/__41.html, Abruf 05.12.2026). Auf Zeit: nicht
+    // diese Leistung, sondern Hilfe zum Lebensunterhalt (Karte hlu, dort mit Betrag) oder das Jobcenter (§ 8 Abs. 1 SGB II: erwerbsfähig, wer
+    // nicht „auf absehbare Zeit“ außerstande ist; Rente wegen des Arbeitsmarkts). Unbekannt: höchstens „möglich“. Nicht bei Werkstatt
+    // (gilt als voll erwerbsgemindert) und nicht ab der Altersgrenze.
+    const emFrage = !h.alter && !h.alterGrenz && h.emStd === 'unter3' && !h.wfbm;
+    if (!hlu && emFrage && h.emDauer === 'nein') return mk(id, 'nein', 'vorausFehlt', [['gsa.emBefristet']]);
     // Barbetrag-Verordnung zu § 90 SGB XII: 10.000 € je volljähriger Person, 500 € je überwiegend unterhaltene Person
     const eigen = h.wohnform !== '';
     const schon = eigen ? R.grundsicherung.schonAllein : R.grundsicherung.schonAllein * h.adults + 500 * h.children;
@@ -2118,12 +2138,16 @@ const Rules = (function () {
       !eigen && h.miete > 0 ? [['kdu.angemessen']] : []);
     // Grundsicherung bei Erwerbsminderung nur bei dauerhafter voller Erwerbsminderung (§ 41 Abs. 3 SGB XII); befristet: Hilfe zum Lebensunterhalt
     // (3. Kapitel, gleiches Amt, gleiche Regelsätze). Die App fragt „dauerhaft“ nicht -> Hinweis (Vollprüfung B16/F11, 24.11.2026)
-    if (!h.alter && !h.alterGrenz && h.emStd === 'unter3' && !h.wfbm) extra.push(['gsa.emDauer']);
+    if (emFrage && h.emDauer !== 'ja') extra.push(['gsa.emDauer']);
     // Merkzeichen G fragt die App nur für eine Person ab. Der Mehrbedarf von 17 % gilt für jede leistungsberechtigte Person mit Merkzeichen G
     // (§ 30 Abs. 1 SGB XII, https://www.gesetze-im-internet.de/sgb_12/__30.html, Abruf 21.11.2026; Beispiel b) im Merkblatt Grundsicherung
     // der Stadt Bochum: Ehepaar, beide G). Bei Paaren deshalb ein Hinweis, dass der Betrag dann höher ist (vorsichtige Seite).
     if (h.mzG && h.adults === 2 && !eigen) extra.push(['gsa.mzGBeide', { betrag: eur(R.mehr.g * regelP) }]);
-    const ja = !h.alterGrenz;
+    // Paar, Alter der zweiten Person unbekannt (paarAlter 'weiss', Rechnen Fund 9): Ist sie jünger und erwerbsfähig, gehört sie zum Jobcenter
+    // (§ 7 Abs. 1 Satz 1 Nr. 1, 2 SGB II, https://www.gesetze-im-internet.de/sgb_2/__7.html, Abruf 05.12.2026) -> höchstens „möglich“ mit Hinweis
+    const paarOffen = !eigen && h.alter && h.paarAlter === 'weiss';
+    if (paarOffen) extra.push(['gsa.paarWeiss']);
+    const ja = !h.alterGrenz && !(emFrage && h.emDauer === 'weiss') && !paarOffen;
     let r;
     if (luecke >= R.grundsicherung.sicherAb) {
       const lo = r10(Math.max(0, lueckeN)), hi = r10(luecke);
@@ -2136,7 +2160,8 @@ const Rules = (function () {
     // im Haushalt, gehören diese in der Regel zum Jobcenter (§ 7 Abs. 2, 3 SGB II). Grundsicherung nach § 43 Abs. 1 SGB XII bekommt nur die
     // Person im Rentenalter bzw. voll erwerbsgemindert, für ihren eigenen Bedarf. Kinder: nur ab 14 Jahren bzw. volljährig (ab 15 erwerbsfähig möglich). Die Rechnung für den ganzen Haushalt passt dann nicht:
     // höchstens „möglich“, ohne Betrag.
-    if (!eigen && h.adults === 2 && ((h.erwerb2 && h.brutto2 > 0) || h.art2 === 'alg' || h.young > 0 || h.kids14 > 0)) {
+    // Ebenso, wenn eine Person des Paars die Altersgrenze noch nicht erreicht hat (paarAlter 'nein') und keine volle Erwerbsminderung angegeben ist
+    if (!eigen && h.adults === 2 && ((h.erwerb2 && h.brutto2 > 0) || h.art2 === 'alg' || h.young > 0 || h.kids14 > 0 || (h.alter && h.paarAlter === 'nein' && h.emStd !== 'unter3' && !h.wfbm))) {
       const tx = r.tx.filter((t) => t[0].indexOf('schaetz.') !== 0 && t[0].indexOf('bedarf') !== 0);
       return mk(id, 'vielleicht', 'vielleicht', [['ggeld.gemischt']].concat(tx));
     }
@@ -2373,6 +2398,11 @@ const Rules = (function () {
     const id = 'pflege';
     if (h.pflegeAntrag) return mk(id, 'vielleicht', 'vielleicht', [['pflege.antrag']]);
     if (h.pflegegrad === 0) return mk(id, 'nein', 'vorausFehlt', [['pflege.keiner']]);
+    // Dauerhaft im Pflegeheim: kein Pflegegeld (§ 37 Abs. 1 SGB XI: nur statt häuslicher Pflegehilfe) und kein Entlastungsbetrag (§ 45b Abs. 1
+    // SGB XI: nur bei häuslicher Pflege). Die Pflegekasse zahlt den Leistungsbetrag nach § 43 Abs. 2 SGB XI an das Heim, bei Pflegegrad 1 einen
+    // Zuschuss (§ 43 Abs. 3). https://www.gesetze-im-internet.de/sgb_11/__37.html, __43.html, __45b.html, Abruf 05.12.2026. Bis 05.12.2026 hieß
+    // es auch im Heim „wahrscheinlich“ (Verkaufsreife-Prüfung Pflege, Rechnen Fund 7). Mehr zum Heim steht auf der Karte Hilfe zur Pflege.
+    if (h.pflegeHeim) return mk(id, 'nein', 'vorausFehlt', [h.pflegegrad === 1 ? ['pflege.heim1', { betrag: eur(R.pflegeHeim[1]) }] : ['pflege.heim', { betrag: eur(R.pflegeHeim[h.pflegegrad]), pg: h.pflegegrad }]]);
     if (h.pflegegrad === 1) return mk(id, 'ja', 'ja', [['pflege.pg1', { ent: eur(R.pflege.entlastung) }], ['pflege.zeit']]);
     const pg = h.pflegegrad;
     // Besondere Wohnform der Eingliederungshilfe (Wohnheim): Die Pflegekasse zahlt pauschal 15 % der Vergütung, höchstens 278 € im Monat, an die
@@ -2419,7 +2449,7 @@ const Rules = (function () {
     // Das Geburtsjahr gilt der ältesten erwachsenen Person. Bei einem Paar kann die jüngere Person die Regelaltersgrenze noch nicht
     // erreicht haben und erwerbsgemindert sein (die Frage nach der Erwerbsminderung gilt „einer erwachsenen Person“): dann nicht
     // verneinen, sondern höchstens „vielleicht“ (§ 43 Abs. 1 und 2 SGB VI: Rente bis zur Regelaltersgrenze; §§ 35, 235 SGB VI).
-    const altPaar = h.alter && h.adults === 2;
+    const altPaar = h.alter && h.adults === 2 && h.paarAlter !== 'ja'; // paarAlter 'ja': beide über der Altersgrenze (Frage in SoLo Pflege & Rente)
     if (h.alter && !altPaar) return mk(id, 'nein', 'vorausFehlt', [['emrente.alter']]);
     if (h.bezug.emrente) return mk(id, 'na', 'na', [['emrente.na'], emHinzuTx(h)]);
     if (altPaar) {
@@ -2706,6 +2736,16 @@ const Rules = (function () {
     // Pflegegrad 1: Hilfe zur Pflege nur für Pflegehilfsmittel, Wohnumfeld, digitale Pflegeanwendungen und den Entlastungsbetrag (§ 63 Abs. 2
     // SGB XII, https://www.buzer.de/63_SGB_XII.htm, Abruf 24.11.2026). Bis 24.11.2026 „nein“ (Vollprüfung B06)
     if (h.pflegegrad === 1 && !h.pflegeAntrag) return mk(id, 'vielleicht', 'vielleicht', [['hzp.pg1']]);
+    // Dauerhaft im Pflegeheim (Angabe pflegeHeim, Pflegegrad 2 bis 5): Leistungsbetrag der Pflegekasse (§ 43 Abs. 2 SGB XI) und Zuschlag auf den
+    // Eigenanteil an den pflegebedingten Aufwendungen (§ 43c SGB XI: 15 % bis 12 Monate, 30 % über 12, 50 % über 24, 75 % über 36 Monate);
+    // stationäre Hilfe zur Pflege, wenn häusliche oder teilstationäre Pflege nicht möglich ist (§ 65 SGB XII); Sozialhilfe setzt ein, sobald der
+    // Träger von der Notlage erfährt (§ 18 Abs. 1 SGB XII). Die Einkommensgrenze (§ 85 SGB XII) steht hier nicht: Bei längerem Aufenthalt im
+    // Heim kann das Amt auch Einkommen unter der Grenze verlangen (§ 88 Abs. 1 Satz 2 SGB XII). https://www.gesetze-im-internet.de/sgb_11/__43.html,
+    // __43c.html, https://www.gesetze-im-internet.de/sgb_12/__65.html, __18.html, __88.html, Abruf 05.12.2026 (Rechnen Fund 7)
+    if (h.pflegeHeim) {
+      const z = R.pflegeHeimZuschlag;
+      return mk(id, 'vielleicht', 'vielleicht', [['hzp.heimKasse', { betrag: eur(R.pflegeHeim[h.pflegegrad]), pg: h.pflegegrad, z1: z[0], z2: z[1], z3: z[2], z4: z[3] }], ['hzp.heim'], barbetrag, ['hzp.wohngeld']]);
+    }
     const grenze = hzpGrenze(h);
     // Dauerhaft im Heim: Mietzuschuss möglich (§ 3 Abs. 1 Satz 2 Nr. 3 WoGG; StMB-Seite Wohngeld „auch bei … dauerhafter Aufnahme im Heim“), nicht
     // neben Grundsicherung oder Hilfe zum Lebensunterhalt (§ 7 Abs. 1 Satz 1 Nr. 5, 6 WoGG); Hilfe zur Pflege schließt Wohngeld nicht aus.
@@ -3025,6 +3065,11 @@ const Rules = (function () {
     const id = 'pflegeplus';
     if (h.pflegeAntrag) return mk(id, 'vielleicht', 'vielleicht', [['pflegeplus.antrag']]);
     if (h.pflegegrad === 0) return mk(id, 'nein', 'vorausFehlt', [['pflegeplus.keiner']]);
+    // Dauerhaft im Pflegeheim: Verhinderungspflege setzt Pflege „in häuslicher Umgebung“ voraus (§ 39 Abs. 1 SGB XI), der Zuschuss zum Wohnumfeld
+    // soll die häusliche Pflege ermöglichen (§ 40 Abs. 4 SGB XI); https://www.gesetze-im-internet.de/sgb_11/__39.html, __40.html, Abruf
+    // 05.12.2026. Pflegehilfsmittel zum Verbrauch (§ 40 Abs. 2) nennt der Wortlaut nicht ausdrücklich nur für zu Hause: Text deshalb vorsichtig
+    // („für die Pflege zu Hause gedacht“, Nachfrage beim Heim oder bei der Pflegekasse). Rechnen Fund 7
+    if (h.pflegeHeim) return mk(id, 'nein', 'vorausFehlt', [['pflegeplus.heim']]);
     const tx = [['pflegeplus.mittel', { verbrauch: eur(R.beh.verbrauch), wohn: eur(R.beh.wohnumfeld) }], ['pflegeplus.frist', { quote: R.pflegeHmZuzahl.quote, max: eur(R.pflegeHmZuzahl.max) }]];
     if (h.pflegegrad >= 2) tx.push(['pflegeplus.budget', { betrag: eur(R.entlastungsbudget) }]);
     // Besondere Wohnform (§ 43a SGB XI): Leistungen für die Pflege zu Hause nur anteilig bzw. für Tage zu Hause -> „möglich“ (Vollprüfung B07)
@@ -3551,6 +3596,21 @@ const Rules = (function () {
       r.tx = [['weg.wgBezug']].concat(r.tx);
     });
   }
+  // Dauerhaft im Pflegeheim (pflegeHeim, Frage zurzeit nur in SoLo Pflege & Rente; Rechnen Fund 7): Grundsicherung, Hilfe zum Lebensunterhalt
+  // und Wohngeld sind mit der Miete einer Wohnung gerechnet. Im Heim gilt anderes: notwendiger Lebensunterhalt in Einrichtungen (§ 27b Abs. 1
+  // SGB XII: Regelbedarfsstufe 3, Unterkunft nach § 42 Nr. 4 Buchst. b), Wohngeld mit dem Höchstbetrag statt der Miete (§ 3 Abs. 1 Satz 2
+  // Nr. 3, § 9 Abs. 3 Nr. 3 WoGG). Ob die Person allein lebt oder eine Person eines Paars im Heim ist, weiß die App nicht: höchstens
+  // „möglich“, ohne Betrag, Hinweis vorn. https://www.gesetze-im-internet.de/sgb_12/__27b.html, https://www.gesetze-im-internet.de/wogg/__3.html,
+  // __9.html, Abruf 05.12.2026
+  function heimAnwenden(h, results) {
+    if (!h.pflegeHeim) return;
+    results.forEach((r) => {
+      const key = { gsa: 'gsa.pflegeheim', hlu: 'gsa.pflegeheim', wohngeld: 'wohngeld.pflegeheim' }[r.id];
+      if (!key || (r.level !== 'ja' && r.level !== 'vielleicht')) return;
+      if (r.level === 'ja') { r.level = 'vielleicht'; if (r.hl === 'ja') r.hl = 'vielleicht'; }
+      r.tx = [[key]].concat(r.tx.filter((t) => !/^(schaetz\.|bedarf|zuk\.betrag|kdu\.angemessen|wohngeld\.verzicht)/.test(t[0])));
+    });
+  }
   // Summe der Schätzungen eines Wegs (nur Karten mit Betrag; fehlt einer, gilt „mindestens“)
   function wegSpanne(rs) {
     let lo = 0, hi = 0, mind = false, irgend = false;
@@ -3599,6 +3659,7 @@ const Rules = (function () {
     const results = [kg, wg, kz, gg, but, uvg, gsa, hlu, baf, pf,
       a1, krg, eg, mutterschaftsgeld(h), kinderkrankengeld(h), hzp, landespflegegeld(h), asylbewerber(h), kindergeldBeh(h), erwerbsminderungsrente(h), schwerbRente(h), eingliederungshilfe(h), pauschbetrag(h), ausweis(h), blindengeld(h), blh,
       pflegeplus(h), budgetArbeit(h), rundfunk(h, gg, gsa, { hzp, blh, baf, bab: babK, hlu }), zuzahlung(h), babK, wbs(h)].map(angabeFehlt(h)).map((x, i) => ({ ...x, name: NAMES[x.id], order: i, steps: x.id === 'krankengeld' && h.heute >= 2027 ? { ...STEPS.krankengeld, tip: 's.krankengeld.tip27' } : STEPS[x.id], recht: RECHT[x.id] }));
+    heimAnwenden(h, results);
     // Beträge der Wege aus den Karten, wie sie angezeigt werden: Ersetzt „Angaben fehlen noch“ eine Karte (angabeFehlt), zählt ihr
     // früherer Betrag nicht mehr (Kopfsatz und Karten dürfen sich nicht widersprechen; UX-Benchmark 1.12.2026, Nr. 2)
     if (wege) {
