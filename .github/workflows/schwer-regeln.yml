@@ -16,6 +16,12 @@ permissions:
 
 jobs:
   schwer:
+    # Der aufgerufene Workflow enthält den Emulator-Job mit issues: write (Netz-Befund). Ein aufgerufener
+    # Workflow darf nicht mehr Rechte verlangen als der Aufrufer, sonst startet der Lauf nicht
+    # (startup_failure seit 04.12.2026). Der Emulator-Job läuft hier wegen nur_logik ohnehin nicht.
+    permissions:
+      contents: read
+      issues: write
     uses: ./.github/workflows/schwer.yml
     with:
       nur_logik: true

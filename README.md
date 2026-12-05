@@ -89,6 +89,6 @@ Gesetzesänderungen stehen in `src/rules.js`. Jährlich zum 1. Januar prüfen un
 
 ## Lizenz
 
-© 2026 David Cabrerizo. Alle Rechte vorbehalten. Quellcode, Texte und Gestaltung sind urheberrechtlich geschützt; Kopieren, Verändern, Weitergeben und Veröffentlichen (auch als eigene App) nur mit vorheriger schriftlicher Erlaubnis. Schriften, Bibliotheken und Datenquellen gelten nach ihren eigenen Lizenzen. Einzelheiten: [`LICENSE`](LICENSE).
+© 2026 David Cabrerizo y Polo. Alle Rechte vorbehalten. Quellcode, Texte und Gestaltung sind urheberrechtlich geschützt; Kopieren, Verändern, Weitergeben und Veröffentlichen (auch als eigene App) nur mit vorheriger schriftlicher Erlaubnis. Schriften, Bibliotheken und Datenquellen gelten nach ihren eigenen Lizenzen. Einzelheiten: [`LICENSE`](LICENSE).
 
 **Hinweis:** SoLo ist eine Orientierung, keine Rechtsberatung.
