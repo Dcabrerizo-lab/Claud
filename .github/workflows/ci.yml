@@ -224,6 +224,77 @@ jobs:
           name: sozialleistungslotse-web
           path: dist/sozialleistungslotse.html
 
+  # 390-px-Browsertest bei Pull Requests mit Oberflächenänderung (Auftrag David 05.12.2026, B1): nur wenn der PR Oberflächendateien
+  # ändert (git diff gegen die Basis; Liste im Schritt „Oberfläche geändert?“), sonst sofort fertig. Dann beide Apps (SoLo voll und
+  # SoLo Pflege & Rente) bei 390 px, Deutsch und Arabisch: Hauptseiten mit den Prüfungen aus tools/bildvergleich.js (Überlauf, abgeschnittene
+  # Knöpfe/Texte, überlappende Bedienelemente, Schreibrichtung, Skript- und Konsolenfehler) und eine kurze Klick-Runde
+  # (tools/freigabe/klick-abdeckung.js, zwei Ebenen tief, je App höchstens 100 s: Konsolenfehler, Sackgassen, Zurück, seitliches Scrollen).
+  # Beides je App gleichzeitig; Ziel unter 5 Minuten. Die volle Abdeckung prüft die Freigabe-Prüfung (freigabe.yml) vor jedem Release.
+  oberflaeche-390:
+    name: Oberfläche 390 px (beide Apps)
+    needs: aenderungen
+    if: github.event_name == 'pull_request' && needs.aenderungen.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Oberfläche geändert?
+        id: ui
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          d=$(git diff --name-only "$PR_BASE...$PR_HEAD" 2>/dev/null) || d='?'
+          # Oberflächendateien: Vorlage, Stile, App-Code und Module mit Anzeige, Sprachdateien, Varianten-Teile, Erweiterungen, Bauskripte, Prüfwerkzeuge
+          ui=$(grep -E '^(src/(template\.html|.*\.css|app\.js|navigation\.js|bausteine\.js|suche\.js|senioren\.js|vorlesen\.js|schritte\.js|fristen\.js|klient\.js|pflege.*\.js|lang/|variante/)|erweiterungen/|scripts/build|tools/bildvergleich\.js|tools/freigabe/klick-abdeckung\.js)' <<< "$d" || true)
+          if [ "$d" = '?' ] || [ -n "$ui" ]; then echo "an=true" >> "$GITHUB_OUTPUT"; echo "Oberflächendateien geändert:"; echo "${ui:-(Vergleich nicht möglich)}" | head -30
+          else echo "an=false" >> "$GITHUB_OUTPUT"; echo "Keine Oberflächendatei geändert: 390-px-Test entfällt." | tee -a "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/setup-node@v7
+        if: steps.ui.outputs.an == 'true'
+        with: { node-version: 22, cache: npm }
+      - if: steps.ui.outputs.an == 'true'
+        run: npm ci
+      - name: Playwright-Version für den Browser-Zwischenspeicher
+        if: steps.ui.outputs.an == 'true'
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        if: steps.ui.outputs.an == 'true'
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - name: Browser installieren (bis zu 3 Versuche)
+        if: steps.ui.outputs.an == 'true' && steps.pwcache.outputs.cache-hit != 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Systempakete für den Browser (bei Treffer im Zwischenspeicher)
+        if: steps.ui.outputs.an == 'true' && steps.pwcache.outputs.cache-hit == 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Beide Apps bauen
+        if: steps.ui.outputs.an == 'true'
+        run: node scripts/build.js && VARIANTE=pflege node scripts/build.js
+      - name: 390 px durchklicken (SoLo und SoLo Pflege & Rente, de + ar)
+        if: steps.ui.outputs.an == 'true'
+        run: |
+          set +e   # Rückgaben der Teilprüfungen selbst auswerten (3 = gelb ist hier kein Fehler)
+          O="$RUNNER_TEMP/o390"; mkdir -p "$O"
+          node tools/bildvergleich.js --datei sozialleistungslotse.html --konsole --breiten 390 --sprachen de,ar --ohne-bilder --aus "$O/bv-solo" --titel "390 px – SoLo" > "$O/bv-solo.log" 2>&1 & p1=$!
+          node tools/bildvergleich.js --variante pflege --konsole --breiten 390 --sprachen de,ar --ohne-bilder --aus "$O/bv-pflege" --titel "390 px – SoLo Pflege & Rente" > "$O/bv-pflege.log" 2>&1 & p2=$!
+          node tools/freigabe/klick-abdeckung.js --datei sozialleistungslotse.html --tiefe 2 --zeit 100 --aus "$O/kl" > "$O/kl-solo.log" 2>&1 & p3=$!
+          node tools/freigabe/klick-abdeckung.js --datei solo-pflege.html --tiefe 2 --zeit 100 --aus "$O/kl" > "$O/kl-pflege.log" 2>&1 & p4=$!
+          F=0
+          wait $p1 || F=1; wait $p2 || F=1
+          wait $p3; r3=$?; wait $p4; r4=$?
+          # Klick-Runde: 3 = gelb (Zeit reichte nicht für alle Knöpfe) ist hier gewollt, nur 1/2 (Befund/Fehler) ist rot
+          for r in $r3 $r4; do [ $r = 0 ] || [ $r = 3 ] || F=1; done
+          for f in bv-solo/bericht.md bv-pflege/bericht.md kl/klick-solo.md kl/klick-pflege.md; do [ -f "$O/$f" ] && sed -n '1,60p' "$O/$f" >> "$GITHUB_STEP_SUMMARY"; done
+          for f in "$O"/*.log; do echo "===== $f"; sed -n '1,40p' "$f"; done
+          [ $F = 0 ] || { echo "::error::390-px-Test: Befund in mindestens einer App (siehe Zusammenfassung)"; exit 1; }
+
   # Abschluss mit dem bisherigen Namen: Pflicht-Check für main (Auto-Merge). Läuft immer (always()).
   # Grün nur, wenn „Änderungen“ erfolgreich war UND
   #  - bei Code-Änderungen: Teil a, beide Teile von a2, alle Matrix-Teile von b, Android und Android Pflege „success“ sind,

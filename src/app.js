@@ -4931,9 +4931,12 @@
   }
   function heuteIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   var paVonStart = false; // Einschätzung aus der Pflege-Startkachel geöffnet: „Zurück“ führt zur Auswahl
+  // … und zwar auf die Seite, von der sie geöffnet wurde (Auswahl oder Liste „Was zahlt die Pflegekasse?“ bei Pflegegrad X; vorher immer die
+  // Auswahl: Freigabe-Prüfung 10, Klick-Vollabdeckung 05.12.2026)
+  var paStartSeite = { schritt: 'wahl', pg: null };
   var paRueck = ''; // Unterseite, die aus der Ergebnisseite geöffnet wurde ('briefe', 'leistungen', 'pflegestart'): „← Zurück“ führt zur Ergebnisseite
   function paVomLeistungsCheck() { return !paVonStart && herkunftVon('pflege') === 'leistungen'; }
-  function paVerlassen() { if (aktAnsicht === 'pflege' && sucheRueck.indexOf('pflege/') === 0) { sucheZurStart(); return; } paRueck = ''; if (paVonStart) puOeffnen('wahl'); else if (herkunftVon('pflege') === 'leistungen') paZurueck('paStart'); else zurueckZurHerkunft('pflege'); }
+  function paVerlassen() { if (aktAnsicht === 'pflege' && sucheRueck.indexOf('pflege/') === 0) { sucheZurStart(); return; } paRueck = ''; if (paVonStart) puOeffnen(paStartSeite.schritt, paStartSeite.pg); else if (herkunftVon('pflege') === 'leistungen') paZurueck('paStart'); else zurueckZurHerkunft('pflege'); }
   // Unterseite der Ergebnisseite öffnen: Rückweg merken
   function paUnterseite(ziel) { paRueck = ziel; if (aktAnsicht === ziel) paRueckPruefen(ziel); }
   // Beim Ansichtswechsel: Rückweg nur auf der Unterseite selbst (der gemeinsame „← Zurück“ führt dann über zurueckSchritt zur Ergebnisseite)
@@ -5001,6 +5004,7 @@
   function paOeffnen(vonStart, zumErgebnis) {
     if (typeof PflegeAssistent === 'undefined') return;
     paVonStart = vonStart === true; paRueck = '';
+    paStartSeite = paVonStart && aktAnsicht === 'pflegestart' && pu.schritt === 'liste' ? { schritt: 'liste', pg: pu.pg } : { schritt: 'wahl', pg: null };
     if (aktAnsicht !== 'pflege' && aktAnsicht !== 'pflegeinfo') herkunft.pflege = aktAnsicht; // vor dem Start: die Ergebnisseite fragt die Herkunft ab
     paStarten(zumErgebnis);
     zeigeAnsicht('pflege', false);
@@ -6113,7 +6117,9 @@
         else if (ziel === 'pflege-einschaetzen') paOeffnen();
         else if (ziel === 'check') oeffneVon('leistungen', true);
         else if (/^sen-grp:[0-3]$/.test(ziel)) senWeiter('grp' + ziel.slice(8));
-        else if (/^karte:/.test(ziel) && varKarten().indexOf(ziel.slice(6)) >= 0) sucheGehe('l-' + ziel.slice(6));
+        // Karte einer Leistung (z. B. „Was steht mir zu?“ → Pflege → Pflegegeld): wie ein Suchtreffer öffnen, aber „Zurück“ führt zur Seite davor
+        // (herkunft aus oeffneVon), nicht zur Startseite mit offenem Such-Fenster (Freigabe-Prüfung 10, Klick-Vollabdeckung 05.12.2026)
+        else if (/^karte:/.test(ziel) && varKarten().indexOf(ziel.slice(6)) >= 0) { sucheGehe('l-' + ziel.slice(6)); sucheRueck = ''; }
       }
     };
   }
