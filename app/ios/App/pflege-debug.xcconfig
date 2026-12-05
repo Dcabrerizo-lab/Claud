@@ -1,0 +1,3 @@
+// Debug-Grundeinstellungen des Targets „App Pflege“: Capacitor-Debug (wie das Target „App“) plus die Werte der Variante
+#include "../debug.xcconfig"
+#include "pflege.xcconfig"

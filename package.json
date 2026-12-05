@@ -10,7 +10,7 @@
   "scripts": {
     "build:web": "node scripts/build.js",
     "build:data": "node tools/build-plz-data.js && node tools/build-behoerden.js",
-    "build:app": "node scripts/build-app.js && cd app && npx cap sync",
+    "build:app": "node scripts/build-app.js && cd app && npx cap sync && node ../scripts/variante-nach-sync.js",
     "build:web:start": "UMFANG=start node scripts/build.js",
     "build:app:start": "UMFANG=start node scripts/build-app.js && cd app && npx cap sync",
     "test": "npm run build:web && npm run test:rules && npm run test:dom",
@@ -20,7 +20,7 @@
     "test:vor-push": "npm run lint && npm run build:web && node tools/tests.js regeln -j 2 && node tools/test-betroffen.js",
     "test:betroffen": "node tools/test-betroffen.js",
     "test:e2e": "npm run build:web && node test/e2e-beh.js && node test/e2e-einfach.js && node test/e2e-klein.js && node test/e2e-briefe.js && node test/e2e-pflege.js && node test/e2e-variante-kinder.js && node test/e2e-pdf.js && node test/e2e-rundgang.js && node test/e2e-zufall.js 400 && node test/a11y.js && node test/e2e-sicherheit.js",
-    "test:app": "node scripts/build-app.js && node test/app-test.js",
+    "test:app": "node scripts/build-app.js && node test/app-test.js && node test/app-test-pflege.js",
     "test:mutation": "npm run build:web && node tools/mutationstest.js",
     "e2e:basis": "node test/e2e-beh.js && node test/e2e-einfach.js && node test/e2e-klein.js && node test/e2e-briefe.js && node test/e2e-pflege.js && node test/e2e-pdf.js && node test/e2e-rundgang.js && node test/e2e-variante-kinder.js && node test/a11y.js && node test/e2e-sicherheit.js",
     "e2e:zufall": "node test/e2e-zufall.js 400",
