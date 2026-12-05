@@ -4,10 +4,14 @@
 // Texterkennung Google ML Kit (eigenes Plugin TextRecognition), Pflege-Einschätzung, Fristen, Einstellungen.
 // Pflicht (sonst Exit 1, der Beleg wäre unvollständig): App startet, WebView erreichbar, ML Kit hat Text erkannt.
 // Alle anderen Schritte: „warn“ bei Problemen (Oberfläche ändert sich öfter; das Netz-Ergebnis hängt nicht davon ab).
+// Variante „SoLo Pflege & Rente“ (VARIANTE=pflege, APP_PKG=com.Sozialleistungslotse.pflege.test; schwer.yml Eingabe „variante“): statt
+// SoLo-Leistungs-Check und Jobcenter-Brief die Wege der Variante: „Ich brauche selbst Hilfe“ → Check bis zum Ergebnis, „Ich pflege einen
+// Angehörigen“, VORLESEN (Sprachausgabe des Geräts über das Plugin TextToSpeech). Texterkennung, Pflege, Fristen, Einstellungen wie SoLo.
 'use strict';
 const { _android: android } = require('playwright');
 const { execSync } = require('child_process');
-const PKG = 'com.Sozialleistungslotse.test';
+const PKG = process.env.APP_PKG || 'com.Sozialleistungslotse.test'; // Debug-APK = Test-App (applicationIdSuffix ".test")
+const PFLEGE = process.env.VARIANTE === 'pflege';
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 const adb = (c) => { try { return execSync('adb ' + c, { encoding: 'utf8' }); } catch (e) { return ''; } };
 let pflichtFehler = 0, warn = 0;
@@ -31,7 +35,39 @@ const bild = (name) => adb('exec-out screencap -p > netz/' + name + '.png');
   pflicht('App gestartet, Oberfläche geladen', await bisDa(() => !!document.getElementById('cards'), null, 60000));
   pflicht('Native App (Capacitor)', await js(() => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) === true);
   await klick('#firstOk'); bild('1-start');
+  if (PFLEGE) {
+    pflicht('Variante Pflege: Startseite mit „Ich brauche selbst Hilfe“', await js(() => !!document.getElementById('goSelbst') && document.documentElement.classList.contains('var-pflege')) === true);
+    // 2P. „Ich brauche selbst Hilfe“ → Check Frage für Frage bis zum Ergebnis (erste Antwort bzw. „Nichts davon“/„Weiter“, Zahlen fest)
+    await klick('#goSelbst'); await warte(1200); await klick('#sen-selbst-check'); await warte(1000); await klick('.sen-inhalt [data-sen-ziel="check"]'); await warte(1500);
+    let fertig = false;
+    for (let i = 0; i < 60 && !fertig; i++) {
+      fertig = await js(() => document.querySelectorAll('#cards .card:not(.startcard)').length > 0 && !document.getElementById('sfFrage')) === true;
+      if (fertig) break;
+      await js(() => {
+        const q = (document.getElementById('sfFrage') || {}).textContent || '', inp = document.getElementById('sfIn');
+        if (inp && !inp.value) { inp.value = /Geburtsjahr|geboren/i.test(q) ? '1952' : /Postleitzahl/i.test(q) ? '91054' : '900'; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+        const b = document.querySelector('#schritte [data-i="0"]') || document.getElementById('sfNichts') || document.getElementById('sfWeiter');
+        if (inp && document.getElementById('sfWeiter')) document.getElementById('sfWeiter').click(); else if (b) b.click();
+      });
+      await warte(700);
+    }
+    const karten = await js(() => document.querySelectorAll('#cards .card:not(.startcard)').length);
+    schritt('Variante: Check bis zum Ergebnis (' + karten + ' Karten)', karten > 0, karten);
+    bild('2-pflege-check');
+    // 3P. Vorlesen: erster sichtbarer Vorlesen-Knopf; das Plugin TextToSpeech spricht über die Sprach-Engine des Geräts
+    const vl = await js(() => { const k = [...document.querySelectorAll('.vl-knopf')].find((x) => x.offsetParent !== null); if (!k) return 'kein Knopf'; k.click(); return 'ok'; });
+    await warte(6000);
+    const tts = await js(() => !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech));
+    schritt('Vorlesen ausgelöst (Plugin TextToSpeech vorhanden)', vl === 'ok' && tts === true, vl + ' / ' + tts);
+    bild('3-vorlesen');
+    await js(() => { const k = [...document.querySelectorAll('.vl-knopf[aria-pressed="true"]')][0]; if (k) k.click(); });
+    // 3P2. „Ich pflege einen Angehörigen“
+    await ansicht('start'); await klick('#goAngeh'); await warte(1500);
+    schritt('Variante: Seite „Ich pflege einen Angehörigen“', await js(() => document.getElementById('app').getAttribute('data-ansicht')) === 'sen');
+    bild('3-angehoerige');
+  }
 
+  if (!PFLEGE) {
   // 2. Leistungs-Check: Beispiel-Haushalt, Einkommen, Postleitzahl (Zuständigkeit wird lokal aus mitgelieferten Daten bestimmt)
   await klick('#goLeistungen'); await warte(1000);
   await klick('#p2'); await warte(800); await klick('#goLeistungen'); await warte(500);
@@ -49,6 +85,7 @@ const bild = (name) => adb('exec-out screencap -p > netz/' + name + '.png');
   schritt('Brief prüfen (Text): Ergebnis erscheint', await js(() => (document.getElementById('elErg') || {}).textContent.trim().length > 0) === true);
   await klick('#elJa'); await warte(800); await klick('#bs-fristbox .pp-datum-ok'); await warte(800);
   bild('3-brief-text');
+  } else await ansicht('briefe');
 
   // 4. Foto-Attrappe: Brief als Bild (Canvas, JPEG) in ein PDF ohne Textebene verpackt = eingescannter Brief.
   //    „Brief prüfen“ → PDF: pdf.js (mitgeliefert) findet keinen Text und gibt die Seite an die Texterkennung des Geräts (ML Kit).

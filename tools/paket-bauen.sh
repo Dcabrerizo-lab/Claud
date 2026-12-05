@@ -6,27 +6,59 @@
 # Bricht bei jedem Fehler ab. Das Passwort wird nie in einen Ordner oder ein ZIP geschrieben.
 # Umfang der Store-App (Entscheidung David 02.12.2026): Standard UMFANG=start (schlanke Fassung zum Markteintritt: Leistungen, Brief, Pflege,
 # Mein Ordner; ohne „Geld und Schulden“ und „Ich ziehe aus“). Volle Fassung: UMFANG=voll tools/paket-bauen.sh … (siehe docs/UMFANG-START.md).
+# Variante „SoLo Pflege & Rente“: VARIANTE=pflege tools/paket-bauen.sh <Versionsnummer ab 10001> … (docs/VARIANTE-PFLEGE.md). Eigene Versionsnummer
+# (1.0.0) und eigener versionCode-Bereich aus scripts/build.js (VARIANTEN.pflege), Pakete „SoLo-Pflege…“, Prüfung der Pflege-Paket-IDs.
+# Ohne VARIANTE (oder VARIANTE=solo) läuft alles wie bisher.
+# Trockenlauf ohne Schlüssel, ohne Bau: TROCKEN=1 tools/paket-bauen.sh <VC> <Ordner> - -  (prüft Eingaben und zeigt den Plan, ändert nichts).
 set -euo pipefail
 VC="${1:?Versionsnummer fehlt (größer als die letzte, z. B. 134)}"; ZIEL="${2:?Zielordner fehlt}"
 JKS="${3:?Pfad zu upload.jks fehlt}"; PWDATEI="${4:?Datei mit dem Passwort fehlt}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
-VN=$(node -p "require('./package.json').version")
-PW=$(grep -m1 '^Passwort' "$PWDATEI" | sed 's/^Passwort[^:]*: *//')
+VARIANTE="${VARIANTE:-solo}"
+case "$VARIANTE" in
+  solo) VN=$(node -p "require('./package.json').version"); NAME=SoLo; PKG=com.Sozialleistungslotse; APPTEST=test/app-test.js
+        DS=datenschutz.html; DSI=datenschutz-ios.html; STORE=docs/STORE.md; SCHEMA=App;;
+  pflege) VN=$(node -p "require('./scripts/build.js').VARIANTEN.pflege.version"); VCAB=$(node -p "require('./scripts/build.js').VARIANTEN.pflege.versionCodeAb")
+        NAME=SoLo-Pflege; PKG=com.Sozialleistungslotse.pflege; APPTEST=test/app-test-pflege.js
+        DS=datenschutz-pflege.html; DSI=datenschutz-pflege-ios.html; STORE=docs/STORE-PFLEGE.md; SCHEMA="App Pflege"
+        [[ "$VC" =~ ^[0-9]+$ ]] && [ "$VC" -ge "$VCAB" ] || { echo "VERSIONSNUMMER $VC PASST NICHT ZUR VARIANTE (ab $VCAB; SoLo-Nummern wie 154 nie für die Pflege-App)"; exit 1; }
+        [ -z "${UMFANG:-}" ] || [ "$UMFANG" = voll ] || { echo "UMFANG gilt nur für SoLo, nicht für VARIANTE=pflege"; exit 1; }
+        UMFANG=voll;;
+  *) echo "UNBEKANNTE VARIANTE: $VARIANTE (solo oder pflege)"; exit 1;;
+esac
+if [ "${TROCKEN:-}" = 1 ]; then PW=""; else PW=$(grep -m1 '^Passwort' "$PWDATEI" | sed 's/^Passwort[^:]*: *//'); fi
 SHA_SOLL="C8:E4:5D:61"   # Anfang des SHA-256-Fingerabdrucks des Upload-Schlüssels (Play Console)
 HEUTE=$(date +%-d.%-m.%Y)
 UMFANG="${UMFANG:-start}"
 case "$UMFANG" in start) WEB=dist/solo-start.html;; voll) WEB=dist/sozialleistungslotse.html;; *) echo "UNBEKANNTER UMFANG: $UMFANG (start oder voll)"; exit 1;; esac
-echo "== SoLo $VN, Versionsnummer $VC, Umfang $UMFANG =="
+[ "$VARIANTE" = pflege ] && WEB=dist/solo-pflege.html
+if [ "$VARIANTE" = solo ]; then echo "== SoLo $VN, Versionsnummer $VC, Umfang $UMFANG =="; else echo "== SoLo Pflege & Rente $VN, Versionsnummer $VC =="; fi
+if [ "${TROCKEN:-}" = 1 ]; then
+  echo "TROCKENLAUF (kein Bau, kein Schlüssel, nichts wird geändert)"
+  echo "  Web-Datei:        $WEB"
+  echo "  Test-APK:         $PKG.test, versionCode $VC, versionName $VN"
+  echo "  Play-Bundle:      $PKG (signiert, SHA-256 beginnt mit $SHA_SOLL)"
+  echo "  App-Test:         $APPTEST"
+  echo "  iOS-Schema:       $SCHEMA"
+  echo "  Pakete:           $ZIEL/$NAME/, $ZIEL/$NAME-iOS/, $ZIEL/$NAME-Komplett.zip, $ZIEL/$NAME-iOS.zip, $NAME-PlayStore-$VC.aab"
+  for f in "$APPTEST" "$DS" "$DSI" "$STORE"; do [ -f "$f" ] && echo "  vorhanden:        $f" || echo "  FEHLT:            $f"; done
+  exit 0
+fi
 
 echo "== 1. Tests =="
 # Tests immer mit der vollen Fassung (dist/sozialleistungslotse.html); die Start-Fassung prüft test/test-umfang-start-dom.js mit
-if [ "${OHNE_TESTS:-}" != 1 ]; then env -u UMFANG npm test >/tmp/solo-test.log 2>&1 || { tail -30 /tmp/solo-test.log; echo "TESTS FEHLGESCHLAGEN"; exit 1; }; fi
+if [ "${OHNE_TESTS:-}" != 1 ]; then env -u UMFANG -u VARIANTE npm test >/tmp/solo-test.log 2>&1 || { tail -30 /tmp/solo-test.log; echo "TESTS FEHLGESCHLAGEN"; exit 1; }; fi
 grep -E "bestanden" /tmp/solo-test.log | cut -c1-110 || true
 
 echo "== 2. Builds =="
+if [ "$VARIANTE" = solo ]; then
 UMFANG="$UMFANG" npm run build:web >/dev/null && UMFANG="$UMFANG" npm run build:app >/dev/null
 grep -q "var UMFANG = \"$UMFANG\"\|var UMFANG = *'$UMFANG'" app/www/index.html app/www/js/*.js 2>/dev/null || { echo "APP-BUILD HAT NICHT DEN UMFANG $UMFANG"; exit 1; }
-node test/app-test.js >/tmp/solo-app.log 2>&1 || { tail -20 /tmp/solo-app.log; echo "APP-TEST FEHLGESCHLAGEN"; exit 1; }
+else
+env -u UMFANG VARIANTE=pflege npm run build:web >/dev/null && env -u UMFANG VARIANTE=pflege npm run build:app >/dev/null
+grep -q '"id": "pflege"' app/www/variante.json 2>/dev/null || { echo "APP-BUILD IST NICHT DIE VARIANTE PFLEGE"; exit 1; }
+fi
+node "$APPTEST" >/tmp/solo-app.log 2>&1 || { tail -20 /tmp/solo-app.log; echo "APP-TEST FEHLGESCHLAGEN"; exit 1; }
 tail -1 /tmp/solo-app.log
 
 echo "== 3. Android =="
@@ -41,33 +73,35 @@ AAPT=$(ls -d "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1 || true)
 if [ -n "$AAPT" ]; then
   INFO=$("$AAPT" dump badging "$APK" 2>/dev/null | awk 'NR==1')
   # Die APK ist die Test-App (Debug-Build, Paket com.Sozialleistungslotse.test, Name „SoLo Test“), neben der Store-App installierbar
-  echo "$INFO" | grep -q "name='com.Sozialleistungslotse.test'" || { echo "FALSCHER PAKETNAME: $INFO"; exit 1; }
+  echo "$INFO" | grep -q "name='$PKG.test'" || { echo "FALSCHER PAKETNAME: $INFO"; exit 1; }
   echo "$INFO" | grep -q "versionCode='$VC'" || { echo "FALSCHE VERSIONSNUMMER: $INFO"; exit 1; }
   echo "$INFO" | grep -q "versionName='$VN'" || { echo "FALSCHER VERSIONSNAME: $INFO"; exit 1; }
 fi
-echo "Signatur $SHA, Play-Bundle com.Sozialleistungslotse, Test-APK com.Sozialleistungslotse.test, Version $VN ($VC)"
+echo "Signatur $SHA, Play-Bundle $PKG, Test-APK $PKG.test, Version $VN ($VC)"
 
 echo "== 4. Pakete =="
-mkdir -p "$ZIEL"; P="$ZIEL/SoLo"; I="$ZIEL/SoLo-iOS"
+mkdir -p "$ZIEL"; P="$ZIEL/$NAME"; I="$ZIEL/$NAME-iOS"
 mkdir -p "$P/1-App-zum-Installieren" "$P/2-Google-Play" "$P/3-Projekt-Sicherung" "$P/4-Unterlagen" "$I/1-Xcode-Projekt" "$I/3-Texte"
-cp "$APK" "$P/1-App-zum-Installieren/SoLo-Android.apk"
-cp "$WEB" "$P/1-App-zum-Installieren/SoLo-Web.html"
-cp "$AAB" "$P/2-Google-Play/SoLo-PlayStore.aab"
-cp "$AAB" "$ROOT/SoLo-PlayStore-$VC.aab"
-cp datenschutz.html "$P/2-Google-Play/datenschutz.html"; cp datenschutz-ios.html "$I/3-Texte/datenschutz-ios.html"
-[ -f docs/STORE.md ] && cp docs/STORE.md "$P/2-Google-Play/Store-Texte.md" && cp docs/STORE.md "$I/3-Texte/Store-Texte.md"
+cp "$APK" "$P/1-App-zum-Installieren/$NAME-Android.apk"
+cp "$WEB" "$P/1-App-zum-Installieren/$NAME-Web.html"
+cp "$AAB" "$P/2-Google-Play/$NAME-PlayStore.aab"
+cp "$AAB" "$ROOT/$NAME-PlayStore-$VC.aab"
+if [ -f "$DS" ]; then cp "$DS" "$P/2-Google-Play/$DS"; else echo "HINWEIS: $DS fehlt noch (Datenschutzerklärung der Variante)"; fi
+if [ -f "$DSI" ]; then cp "$DSI" "$I/3-Texte/$DSI"; else echo "HINWEIS: $DSI fehlt noch"; fi
+[ -f "$STORE" ] && cp "$STORE" "$P/2-Google-Play/Store-Texte.md" && cp "$STORE" "$I/3-Texte/Store-Texte.md"
 for d in AENDERUNGEN PRUEFUNG-ANWALT WBS-GRENZEN ABGLEICH-SOZIALPLATTFORM BESCHEID-VERGLEICH PRUEFLISTE PRUEFBERICHT; do
   [ -f "docs/$d.md" ] && cp "docs/$d.md" "$P/4-Unterlagen/$d.md"; done
-git archive --format=zip -o "$P/3-Projekt-Sicherung/SoLo-Code.zip" HEAD
-git bundle create "$P/3-Projekt-Sicherung/SoLo-mit-Verlauf.bundle" --all 2>/dev/null
+git archive --format=zip -o "$P/3-Projekt-Sicherung/$NAME-Code.zip" HEAD
+git bundle create "$P/3-Projekt-Sicherung/$NAME-mit-Verlauf.bundle" --all 2>/dev/null
 rm -rf "$I/1-Xcode-Projekt/ios"; cp -r app/ios "$I/1-Xcode-Projekt/ios"; cp app/capacitor.config.json app/package.json "$I/1-Xcode-Projekt/"
-cp "$WEB" "$I/SoLo-Web-fuer-iPhone-Safari.html"
+cp "$WEB" "$I/$NAME-Web-fuer-iPhone-Safari.html"
+[ "$VARIANTE" = pflege ] && echo "Xcode: Schema „$SCHEMA“ wählen (eigenes Target, Bundle-ID $PKG), nicht „App“ (SoLo)." > "$I/1-Xcode-Projekt/SCHEMA-PFLEGE.txt"
 # Stand in den LIESMICH-Dateien (2. Zeile)
 [ -f "$P/LIESMICH.txt" ] && sed -i "2s/.*/Stand: $HEUTE (Version $VN: App-Datei und Play-Store-Datei $VC)/" "$P/LIESMICH.txt"
 [ -f "$I/LIESMICH-iOS.txt" ] && sed -i "2s/.*/Stand: $HEUTE (gleicher Inhalt wie Android-Version $VN, Versionsnummer $VC)/" "$I/LIESMICH-iOS.txt"
 # Sicherheit: kein Passwort und keine Schlüsseldatei mit Passwort in den Paketen
 if grep -rIl --exclude='*.aab' --exclude='*.apk' --exclude='*.bundle' --exclude='*.zip' -F "$PW" "$P" "$I" >/dev/null 2>&1; then echo "PASSWORT IN DEN PAKETEN GEFUNDEN"; exit 1; fi
 find "$P" "$I" -name 'upload-schluessel*' -delete
-( cd "$ZIEL" && rm -f SoLo-Komplett.zip SoLo-iOS.zip && zip -qr SoLo-Komplett.zip SoLo && zip -qr SoLo-iOS.zip SoLo-iOS )
-ls -la "$ZIEL"/SoLo-Komplett.zip "$ZIEL"/SoLo-iOS.zip "$ROOT/SoLo-PlayStore-$VC.aab" | awk '{print $5, $9}'
+( cd "$ZIEL" && rm -f "$NAME-Komplett.zip" "$NAME-iOS.zip" && zip -qr "$NAME-Komplett.zip" "$NAME" && zip -qr "$NAME-iOS.zip" "$NAME-iOS" )
+ls -la "$ZIEL/$NAME-Komplett.zip" "$ZIEL/$NAME-iOS.zip" "$ROOT/$NAME-PlayStore-$VC.aab" | awk '{print $5, $9}'
 echo "== FERTIG: Version $VN ($VC) =="

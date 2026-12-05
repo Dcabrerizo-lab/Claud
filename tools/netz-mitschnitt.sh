@@ -10,7 +10,8 @@
 # Ergebnis: Ordner netz/ (Rohdaten). Exit 0, auch wenn ein Teil fehlt: die Auswertung entscheidet (fehlende Teile = „unvollständig“).
 set -u
 APK=app/android/app/build/outputs/apk/debug/app-debug.apk
-PKG=com.Sozialleistungslotse.test   # Debug-APK = Test-App (applicationIdSuffix ".test")
+PKG=${APP_PKG:-com.Sozialleistungslotse.test}   # Debug-APK = Test-App (applicationIdSuffix ".test"); Variante: APP_PKG=com.Sozialleistungslotse.pflege.test VARIANTE=pflege (schwer.yml)
+export APP_PKG="$PKG"   # tools/netz-bedienung.js liest dasselbe Paket
 OUT=netz
 rm -rf "$OUT"; mkdir -p "$OUT"
 log() { echo "[netz] $*"; echo "$*" >> "$OUT/ablauf.txt"; }
@@ -18,6 +19,8 @@ zeit() { date +%s.%N; }
 
 API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 log "api=$API"
+log "paket=$PKG"
+log "variante=${VARIANTE:-solo}"
 # Root im Emulator (google_apis-Abbild erlaubt das) für iptables und /proc/net
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
 for i in $(seq 1 30); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
