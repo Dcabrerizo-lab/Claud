@@ -90,7 +90,9 @@ const MOCK = () => {
     ohneDu('Seite „Ich brauche selbst Hilfe“', await text('#v-sen'));
 
     // Einstellungen: Version, Datenschutz-Link, Impressum-Link
-    await p.evaluate(() => { location.hash = '#einst'; });
+    // Klick und gleich danach der Link #einst in einem Schritt: so steht der vom Klick geplante Abgleich (src/navigation.js) sicher vor
+    // dem hashchange. Früher überschrieb er die Adresse mit der alten Ansicht und der Link ging verloren (in der CI nur manchmal, 05.12.2026)
+    await p.evaluate(() => { document.body.click(); location.hash = '#einst'; });
     await warte(() => document.getElementById('app').getAttribute('data-ansicht') === 'einst');
     ohneDu('Einstellungen (Liste)', await text('#v-einst'));
     await p.click('#v-einst button.zeile[data-seite="about"]');
