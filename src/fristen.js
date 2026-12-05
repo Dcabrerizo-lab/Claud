@@ -484,7 +484,10 @@ var FristenOrdner = (function () {
       x.basis[feld] = i.value; var r = rechne(x); x.bis = r.bis; x.wort = r.wort;
       aendern(); var neu = $('fri-' + e.id); var h3 = neu && neu.querySelector('h3'); if (h3) { h3.setAttribute('tabindex', '-1'); h3.focus(); }
     });
-    art.insertBefore(f, art.querySelector('.btns').nextSibling);
+    // Direkt unter die eigene Knopfzeile (Eltern des Auslösers): art.querySelector('.btns') fand auch verschachtelte Knopfzeilen
+    // (z. B. im Untätigkeits-Kasten „Sachstandsanfrage“), dann warf insertBefore NotFoundError und „Ändern“ öffnete nichts (05.12.2026)
+    var kz = ausloeser.parentNode;
+    art.insertBefore(f, kz && kz.parentNode === art ? kz.nextSibling : null);
     i.focus();
   }
   function eigenForm(box) {
