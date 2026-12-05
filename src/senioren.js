@@ -30,7 +30,7 @@ var SENIOREN = (function () {
     rvArbeitMax: { wert: 30, recht: '§ 3 Satz 3 SGB VI, § 44 Abs. 1 Satz 1 SGB XI', quelle: 'https://www.gesetze-im-internet.de/sgb_6/__3.html' }
   };
   var STAND = '24.11.2026';
-  // Bundesweit feste Nummer: Bürgertelefon des BMG, Pflegeversicherung (Quelle: bundesgesundheitsministerium.de/service/buergertelefon)
+  // Bundesweit feste Nummer: Bürgertelefon des BMG, Pflegeversicherung (Quelle: bundesgesundheitsministerium.de/service/buergertelefon, Stand der Seite 5.8.2026, zuletzt geprüft 05.12.2026)
   var BMG_TEL = { anzeige: '030 340 60 66-02', tel: '+4930340606602', quelle: 'https://www.bundesgesundheitsministerium.de/service/buergertelefon' };
 
   // Karten im Leistungs-Check, die für Menschen in Rente oder mit voller Erwerbsminderung am häufigsten passen (ids aus test/karten.js)

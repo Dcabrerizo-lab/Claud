@@ -633,5 +633,18 @@
   "bp.jc.was": "SoLo rechnet Ihren Bescheid für einen Monat nach. SoLo nimmt dieselben Regeln wie der Leistungs-Check. Wenn Ihr Bescheid anders ist als diese allgemeine Rechnung, zeigt SoLo die Stelle. Was das bedeutet, sagt Ihnen eine Beratungsstelle.",
   "bp.abgeben.amt": "So geht es weiter: Drucken Sie das Schreiben aus und unterschreiben Sie es. Geben Sie es vor dem Ende der Frist ab. Sie können es selbst hinbringen. Dann lassen Sie sich auf Ihrer Kopie einen Stempel geben. Oder schicken Sie es mit der Post, am besten als Einwurf-Einschreiben. Eine normale E-Mail reicht meistens nicht.",
   "bp.abgeben.vermieter": "So geht es weiter: Unterschreiben Sie das Schreiben und schicken Sie es dem Vermieter. Sie müssen zeigen können, dass es angekommen ist. Zum Beispiel mit einem Einwurf-Einschreiben. Oder Sie geben es ab und lassen sich das bestätigen. Behalten Sie eine Kopie.",
-  "bp.abgeben.beratung": "So geht es weiter: Nehmen Sie die Liste und den Bescheid mit zur Beratungsstelle. Dort prüft man, was die Unterschiede bedeuten. Denken Sie an die Frist für den Widerspruch."
+  "bp.abgeben.beratung": "So geht es weiter: Nehmen Sie die Liste und den Bescheid mit zur Beratungsstelle. Dort prüft man, was die Unterschiede bedeuten. Denken Sie an die Frist für den Widerspruch.",
+  "pfl.grundsatz.2": "Denken Sie an einen normalen Tag. Denken Sie auch an schlechte Tage, wenn sie oft vorkommen. Es zählt: So war es in den letzten Monaten. Und so bleibt es noch mindestens 6 Monate.",
+  "pfl.grundsatz.3": "Antworten Sie ehrlich, nicht zu hoch. Nur ehrliche Antworten helfen beim Antrag und beim Termin mit dem Gutachter.",
+  "pfl.text.2.10.1": "Zum Beispiel „Bitte setzen Sie sich“ oder „Heben Sie den Arm“. Ein Hörgerät zählt als Hilfsmittel.",
+  "pfl.ui.sogehts.1": "Es gibt 6 Bereiche im Leben. Zu jedem Bereich kommt zuerst eine Frage. Sie antworten mit Ja oder Nein.",
+  "pfl.ui.sogehts.klein": "Es zählt nur Hilfe von anderen Menschen. Hilfsmittel wie Rollator oder Brille zählen als „allein“. Sie können jederzeit aufhören.",
+  "pfl.ui.alter.warn": "Bitte tragen Sie das Alter in Jahren ein.",
+  "pfl.ui.m5liste.hinweis": "Tippen Sie alles an, was passt. Es zählt nur Hilfe von anderen Menschen. Und nur, wenn die Person es nicht selbst kann. Danach fragen wir zu jedem Punkt: Wie oft?",
+  "pfl.ui.erg.hoeher": "Sie haben jetzt Pflegegrad {jetzt}. Nach Ihren Antworten ist Pflegegrad {pg} möglich. Ein Antrag auf einen höheren Pflegegrad lohnt sich wahrscheinlich.",
+  "pfl.ui.erg.gleich": "Das passt zu Ihrem Pflegegrad {jetzt}. Ein Antrag auf einen höheren Pflegegrad lohnt sich jetzt noch nicht.",
+  "pfl.ui.erg.niedriger": "Nach Ihren Antworten liegt der Pflegegrad unter Ihrem jetzigen Pflegegrad {jetzt}. Stellen Sie keinen Antrag auf einen höheren Pflegegrad ohne Beratung. Die Pflegekasse prüft dann alles neu. Sie kann den Pflegegrad auch senken.",
+  "pfl.ui.erg.knapp": "Es ist knapp. Bis Pflegegrad {pg} fehlen {f} Punkte. Schauen Sie sich die Antworten noch einmal an, bei denen Sie unsicher waren.",
+  "pfl.ui.erg.tipp": "Schreiben Sie 1 Woche lang ein Pflegetagebuch: Was war nötig? Wie oft? Wie lange? Legen Sie zum Termin Arztberichte und den Medikamentenplan bereit. Seien Sie beim Termin dabei, wenn es geht. Die Person soll sich nicht besser zeigen als im Alltag.",
+  "pfl.ui.aktion.antrag.text": "Mit der Antragsmappe. Ihre Daten sind schon drin."
 }

@@ -158,9 +158,15 @@ const PflegeFragen = (function () {
   // Text an Pfad (z. B. ['text', '1.1', 0]) in Einfacher Sprache, sonst der Standardtext
   function ein(pfad, std) {
     if (!einfach) { const s = sprache ? sprache(schluessel(pfad)) : null; return typeof s === 'string' && s.trim() ? s : std; }
+    // Sie-Fassung der Einfachen Sprache (nur SoLo Pflege & Rente; sprache(Schlüssel, true) liefert sonst nichts) geht vor
+    const sie = sprache ? sprache(schluessel(pfad), true) : null;
+    if (typeof sie === 'string' && sie.trim()) return sie;
     let v = EINFACH;
     for (const k of pfad) v = v == null ? null : v[k];
-    return typeof v === 'string' && v !== '=' && v.trim() ? v : std;
+    if (typeof v === 'string' && v !== '=' && v.trim()) return v;
+    // „=“ oder keine einfache Fassung: Standardtext, in SoLo Pflege & Rente dessen Sie-Fassung
+    const s = sprache ? sprache(schluessel(pfad)) : null;
+    return typeof s === 'string' && s.trim() ? s : std;
   }
   const fuellen = (s, p) => (p ? s.replace(/\{(\w+)\}/g, (x, k) => (p[k] != null ? String(p[k]) : x)) : s);
   // Feste Texte der Oberfläche (pflege-assistent.js): Schlüssel, Standardtext mit {Platzhaltern}, Werte

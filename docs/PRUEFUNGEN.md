@@ -115,7 +115,7 @@ Stand: 03.12.2026. Ziel: Ehrenamtliche Muttersprachler (z. B. Sprachmittlerpool,
 | 2. Verschicken | Datei der Sprache per E-Mail mit dem Anschreiben | – |
 | 3. Rückläufer einlesen | `node tools/sprachpakete-einlesen.js <Dateien oder Ordner> --aus vorschlaege.md [--json vorschlaege.json]` | Liste der Änderungsvorschläge mit Datei, in der der Text steht. **Nichts wird automatisch übernommen.** |
 | 4. In einer Sitzung prüfen | Liste durchgehen, Vorschläge von Hand in die genannte Datei unter `src/lang/` einpflegen | danach `npm run test:rules`; bei Texten mit Fristen/Beträgen `docs/PRUEFLISTE.md` angleichen |
-| 5. Sprache als geprüft markieren | erst wenn Teil 1 vollständig geprüft ist: Sprache aus `SPRACHEN_UNGEPRUEFT` in `src/app.js` streichen (nur `so`, `ps`, `fa-AF` stehen dort) | Hinweis „noch nicht von Muttersprachlern geprüft“ verschwindet |
+| 5. Sprache als geprüft markieren | erst wenn Teil 1 vollständig geprüft ist: Sprache aus `SPRACHEN_UNGEPRUEFT` in `src/app.js` streichen (SoLo: `so`, `ps`, `fa-AF`; SoLo Pflege & Rente seit 05.12.2026: alle 12 Fremdsprachen) | Hinweis „noch nicht von Muttersprachlern geprüft“ verschwindet |
 
 **Inhalt jeder Datei**
 
