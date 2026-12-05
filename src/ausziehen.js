@@ -211,7 +211,9 @@ var Ausziehen = (function () {
     // Jede Kachel eine eigene Farbe aus der Palette (keine doppelt): Bevor = Violett, Tage = Schiefer, Geld = Grün (Geld sparen), Versicherungen = Blau (Schutz), Finger weg = Ziegel, Hilfen = Petrol (Leistungen)
     '.az .az-k{--c:var(--c-ausziehen);min-height:140px}.az .az-k-tage{--c:var(--c-formular)}.az .az-k-geld{--c:var(--c-sparen)}.az .az-k-vers{--c:var(--c-pflege)}.az .az-k-achtung{--c:var(--c-briefe)}.az .az-k-hilfen{--c:var(--c-leistungen)}.az-k .az-fort{font-weight:700;margin-top:4px;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 10px;justify-self:start}' +
     '.az-liste{list-style:none;margin:0;padding:0;display:grid;gap:10px}' +
-    '.az-punkt{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px;display:grid;gap:6px}' +
+    // Spalte minmax(0,1fr) und min-width:0: WebKit misst die Mindestbreite eines langen deutschen Worts (z. B. „Mietschuldenfreiheitsbescheinigung“)
+    // in RTL-Sprachen mit großer Schrift ohne Umbruch; die Spalte wurde 414 px breit (seitliches Scrollen, Schwere Tests webkit 4/4, Startwert 3000200)
+    '.az-punkt{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}.az-punkt>*{min-width:0}' +
     '.az-check{display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer;font-weight:700}' +
     '.az-check input{flex:none;width:32px;height:32px;margin:0;accent-color:var(--accent)}' +
     '.az-punkt.ok .az-check span{text-decoration:line-through;text-decoration-thickness:1px;opacity:.75}' +
