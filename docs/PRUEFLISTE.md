@@ -924,3 +924,21 @@ Unabhängige Prüfung gegen die amtlichen Texte, alle selbst abgerufen am 03.12.
 - **niedrig**: Lastenzuschuss-Unterlagen stehen auch außerhalb Bayerns in der Liste; Quelle ist das bayerische Hinweisblatt. Korrektur: keine; die Liste nennt übliche Nachweise zur Belastung, die Wohngeldstelle fordert Fehlendes nach. Quelle: § 3 Abs. 2 WoGG; Hinweisblatt Lastenzuschuss StMB 07/2026.
 - Bestätigt ohne Änderung: Lastenzuschuss bei Eigentum (§ 3 Abs. 2 WoGG); Verdienstbescheinigung und letzte Abrechnung oder 12 Abrechnungen; Vermögen aller Haushaltsmitglieder; Schwärzen nur Empfänger und Verwendungszweck (Art. 9 DSGVO), nicht Betrag; Schulbescheinigung ab 16; Bescheid über Pflegegrad; kein Personalausweis; Online-Antrag BayernPortal; Bewilligung Wohngeld „soll“ 12 Monate (§ 25 Abs. 1 WoGG); Merkzeichen G (§ 30 Abs. 1 SGB XII); Zahlung an die Person, Direktzahlung auf Wunsch oder nach Gesetz (§ 43a Abs. 2, 3); Unterhalt erst über 100.000 € je Elternteil, Grundsicherung trotzdem möglich (§ 94 Abs. 1a, § 43 SGB XII ohne Ausschluss); Antrag wirkt auf den Monatsersten, in der Regel 12 Monate (§ 44 Abs. 2, 3); kein Kostenersatz der Erben nur für das Vierte Kapitel (§ 102 Abs. 5), deshalb nicht bei Hilfe zum Lebensunterhalt; Heim: Mietzuschuss, kein Lastenzuschuss (§ 3 Abs. 1 Satz 2 Nr. 3 WoGG); Ausschluss bei Grundsicherung und Hilfe zum Lebensunterhalt (§ 7 Abs. 1 Satz 1 Nr. 5, 6 WoGG), Hilfe zur Pflege dort nicht genannt.
 - Sicherheit und Datenschutz: zweiter Link mit `esc()` und fester Adresse, `rel="noopener"`; Ausdruck nennt nur die Adressen der Formulare; keine neue Speicherung, keine neue Startkachel, keine neuen Farben.
+
+## Prüfvermerk (05.12.2026) – ppx.505 (Minderungsbescheid, 12 Sprachen) und kto.ui.ladeFehler
+
+Rechtsstand: §§ 7b, 31, 31a, 31b, 32 SGB II, gesetze-im-internet.de, direkt abgerufen 05.12.2026.
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Deutsch (`MINDERUNG_PRUEF`, `bp.ua.jc.minderung.pruef`, `ppx.505`): 30 %, auch wiederholt höchstens 30 %; Arbeitsverweigerung; 3 Monate; Meldeversäumnis 30 % für 1 Monat; Unterkunft und Heizung; Härte; 6 Monate; Aufhebung frühestens nach einem Monat | keine | bestätigt, keine Änderung | § 31a Abs. 1, 3, 4, 7; § 31b Abs. 1 Satz 3, Abs. 2; § 32 Abs. 1, Abs. 2 Satz 2 SGB II |
+| Lücke: Fällt der Regelbedarf wegen Arbeitsverweigerung ganz weg, dauert das 1 Monat, höchstens 2 Monate. Der Text nennt danach nur „in der Regel 3 Monate“ | mittel | offen (Entscheidung): Ergänzung in Deutsch, Einfacher Sprache und 12 Sprachen | § 31b Abs. 3 SGB II |
+| Lücke: Nach 3 versäumten Terminen in Folge entfällt der Anspruch (im ersten Monat bleiben Miete und Heizung, danach nicht). Das ist keine Minderung, steht aber neben „nicht mehr als 30 %“ und „Miete und Heizung werden nicht gekürzt“ nicht im Text. Minderung wegen Terminen erst bei wiederholtem Versäumnis | mittel | offen (Entscheidung): Warnsatz ergänzen | § 7b Abs. 4, § 32 Abs. 1 Satz 1 SGB II |
+| ar, fa, fa-AF, ps, so: „frühestens nach einem Monat“ war als „so früh wie möglich nach einem Monat“ bzw. (so) „zuerst nach einem Monat“ übersetzt; liest sich wie eine Zusage | mittel | „aber nicht vor einem Monat“ (so: „am schnellsten nach einem Monat“), in `ppx.505` und im angezeigten `bp.ua.jc.minderung.pruef` (zusatz) | § 31b Abs. 2 Satz 2 SGB II |
+| ru: Grammatikfehler „При исключительной тяжёлой ситуации“ | niedrig | „В исключительно тяжёлой ситуации“ | – |
+| pl: „po opuszczonych terminach“ kann als versäumte Fristen gelesen werden | niedrig | „po niestawieniu się na wyznaczone spotkania“ | § 32 Abs. 1 SGB II |
+| fr, pl, ro, tr, fa-AF, ps: Regelbedarf anders benannt als im Nachbartext `ppx.038` | niedrig | Begriff an `ppx.038` angeglichen | – |
+| en, uk: ohne Befund. Alle 12: keine Platzhalter (wie Deutsch), Zahlen 30/3/1/6 gleich, unpersönlich formuliert (keine Anrede), arabische Schrift und lateinische Fachwörter in Ordnung | keine | – | – |
+| `kto.ui.ladeFehler` (Deutsch, Einfache Sprache, 12 Sprachen): Sinn gleich, verständlich, Du-Form; fa, fa-AF, ps höflich (شما/تاسو) wie `kto.ui.nichts` | keine | bestätigt, keine Änderung | – |
+
+Übersetzungen sind weiterhin ohne muttersprachliche Prüfung (besonders so, ps).
