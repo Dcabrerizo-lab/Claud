@@ -237,6 +237,9 @@ const markus = { einkommen: [{ art: 'wfbm', b: 320 }], wohnform: 'heim', wfbm: t
 ck('Markus: Wohnheim, mindestens 490 €', T(markus, 'gsa', 'schaetz.mind').a === E(490));
 ck('Markus: Erwerbsminderungsrente möglich (Werkstatt, 20 Jahre Wartezeit)', L(markus, 'emrente') === 'vielleicht' && K(markus, 'emrente')[0] === 'emrente.werkstatt');
 ck('[rente-wfbm] Markus mit 20 Jahren Werkstatt: Erwerbsminderungsrente wahrscheinlich', L({ ...markus, wfbmJahre: 20 }, 'emrente') === 'ja');
+// Grenze genau bei 20 Jahren (§ 43 Abs. 6, § 50 Abs. 2 SGB VI), auch mit Angabe „weniger als 3 Stunden“ (zweiter Zweig in erwerbsminderungsrente)
+ck('[rente-wfbm20] Werkstatt 19 Jahre: nur „möglich“; 20 Jahre mit „weniger als 3 Stunden“: „wahrscheinlich“', L({ ...markus, wfbmJahre: 19 }, 'emrente') === 'vielleicht' &&
+  L({ ...markus, emStd: 'unter3', wfbmJahre: 20 }, 'emrente') === 'ja' && L({ ...markus, emStd: 'unter3', wfbmJahre: 19 }, 'emrente') === 'vielleicht' && K({ ...markus, emStd: 'unter3', wfbmJahre: 19 }, 'emrente').includes('emrente.werkstatt'));
 ck('Schon Grundsicherung und Eingliederungshilfe: „schon vorhanden“', L({ ...markus, bezug: { sozialamt: true, eingl: true } }, 'gsa') === 'na' && L({ ...markus, bezug: { sozialamt: true, eingl: true } }, 'eingl') === 'na');
 // Sabine: eigene Wohnung 480 €, Werkstatt 250 € + Rente 1.100 €, G: Bedarf 1.138,71; Einkommen 63,81 + 1.100 = 1.163,81 -> knapp (möglich)
 const sabine = { einkommen: [{ art: 'wfbm', b: 250 }, { art: 'rente', b: 1100 }], miete: 480, wfbm: true, wfbmEssen: true, mzG: true, gebJahr: 1968, heute: 2026.8, vermoegen: 4000 };
@@ -1047,6 +1050,16 @@ ck('[eu] EU-Bürger: Grundsicherung im Alter ausgeschlossen (§ 23 SGB XII) unte
 { const EG = (v) => res({ adults: 1, baby: 'bald', egVor: v, heute: 2026.9 }).m.elterngeld.tx[0][1].basis;
   ck('[rechenbefunde-e2] Elterngeld 2.000 € netto (kinderlos, Steuerklasse I): Elterngeld-Netto 2.021,78 € -> 1.248 €', EG(2000) === '1.248 €', EG(2000));
   ck('[rechenbefunde-e2] Elterngeld 1.200 € netto (Übergangsbereich): unverändert 735 €', EG(1200) === '735 €', EG(1200)); }
+
+// Kinderzuschlag läuft schon (offener Einzelpunkt der Verkaufsreife-Prüfung Pflege 05.12.2026): Grundsicherungsgeld nur, wenn das Geld trotzdem
+// nicht reicht; der Kinderzuschlag zählt dann als Einkommen des Kindes (§ 6a Abs. 1 Nr. 3, Abs. 7 BKGG; § 11 Abs. 1 Satz 4 SGB II). Rechnung ohne ihn:
+// höchstens „möglich“, Hinweis vorn. Ohne laufenden Kinderzuschlag unverändert.
+{ const fam = { adults: 1, kids: 2, kidsU6: 1, einkommen: [{ art: 'lohn', b: 1400, n: 1100 }], miete: 700, heizkosten: 80, mietstufe: '4', bundesland: 'BY', heute: 2026.9 };
+  const mit = res({ ...fam, bezug: { kiz: true } }).m.ggeld, beide = res({ ...fam, bezug: { kiz: true, wohngeld: true } }).m.ggeld;
+  ck('[gg-kizbezug] Kinderzuschlag läuft: Grundsicherungsgeld höchstens „möglich“, Hinweis weg.kizBezug vorn', mit.level === 'vielleicht' && mit.tx[0][0] === 'weg.kizBezug', [mit.level, mit.tx.map((t) => t[0])]);
+  ck('[gg-kizbezug] Kinderzuschlag und Wohngeld laufen: beide Hinweise, höchstens „möglich“', beide.level === 'vielleicht' && beide.tx[0][0] === 'weg.kizBezug' && beide.tx.some((t) => t[0] === 'weg.wgBezug'));
+  ck('[gg-kizbezug] Ohne Bezug kein Kinderzuschlag-Hinweis', !res(fam).m.ggeld.tx.some((t) => t[0] === 'weg.kizBezug'));
+  ck('[gg-kizbezug] Grundsicherung im Alter und Hilfe zum Lebensunterhalt bleiben unberührt', !['gsa', 'hlu'].some((id) => res({ ...fam, bezug: { kiz: true } }).m[id].tx.some((t) => t[0] === 'weg.kizBezug'))); }
 
 console.log(fails ? '\n' + fails + ' von ' + n + ' FEHLGESCHLAGEN' : '\nFall-Tests bestanden: ' + n + ' Prüfungen');
 process.exit(fails ? 1 : 0);

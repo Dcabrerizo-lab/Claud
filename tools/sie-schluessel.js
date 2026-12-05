@@ -42,8 +42,10 @@ const BRIEF_AUS = /^$^/;
 // Sie-Fassung (Verkaufsreife-Prüfung Pflege 05.12.2026, Rechnen Fund 3; bis dahin hier als unerreichbar geführt).
 const KUERZEL_AUS = /^(t\.(asyl|eg|kg|krank|mu|zuk)|z\.(wgKiz|kgZuerst|uvgZuerst|zuk))\b/;
 // Texte einer weggefallenen Karte, die eine sichtbare Karte mitbenutzt: ggeld.gemischt steht in der Karte Grundsicherung im Alter
-// (grundsicherungAlter in src/rules.js, gemischtes Paar)
-const TROTZDEM_SICHTBAR = ['t.ggeld.gemischt'];
+// (grundsicherungAlter in src/rules.js, gemischtes Paar). Ebenso ggeld.asyl (Grundsicherung im Alter und Hilfe zum Lebensunterhalt bei
+// Asylverfahren oder Duldung), ggeld.mehrBeh (Grundsicherung im Alter, Mehrbedarf noch offen) und ggeld.vorgezogen (Altersrente vor der
+// Regelaltersgrenze, Verweis in Hinweisen anderer Karten über HLU_VERWEIS). Verkaufsreife-Prüfung Pflege 05.12.2026, offener Einzelpunkt Rechnen.
+const TROTZDEM_SICHTBAR = ['t.ggeld.gemischt', 't.ggeld.asyl', 't.ggeld.mehrBeh', 't.ggeld.vorgezogen'];
 // Kurzer Kern des Leistungs-Checks (src/schritte.js mit ctx.kurz, nur SoLo): Sammelfrage, Restzeit, „Genauer rechnen“, „Das hilft beim Ausfüllen“,
 // Schalter „Alle Fragen auf einer Seite“ (in der Variante verborgen). Die Pflege-Variante hat ihren eigenen Fragepfad (varFragen).
 const KURZ_NUR_SOLO = /^sf\.((k|g|brauchst|genau|rest|set)\.|(q|h)\.(lage|kinder12)$)/;

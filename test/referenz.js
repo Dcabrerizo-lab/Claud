@@ -238,6 +238,10 @@ function kappe(e, id, level) {
   // Wohngeld gerechnet und kann kleiner sein als das laufende Wohngeld -> höchstens „möglich“ (Verkaufsreife-Prüfung Pflege 05.12.2026,
   // Rechnen Fund 1; Referenz und App wurden gemeinsam angepasst, weil beide den laufenden Bezug bis dahin nicht beachteten).
   if (e.bezug && e.bezug.wohngeld && (id === 'ggeld' || id === 'gsa' || id === 'hlu')) return 'vielleicht';
+  // Kinderzuschlag läuft schon: Grundsicherungsgeld nur, wenn das Geld trotzdem nicht reicht; der Kinderzuschlag zählt dann als Einkommen
+  // des Kindes (§ 6a Abs. 1 Nr. 3, Abs. 7 BKGG; § 11 Abs. 1 Satz 4 SGB II; gesetze-im-internet.de, Abruf 05.12.2026). Der Bedarf ist ohne den
+  // Kinderzuschlag gerechnet -> höchstens „möglich“ (offener Einzelpunkt der Verkaufsreife-Prüfung Pflege 05.12.2026; App und Referenz gemeinsam).
+  if (e.bezug && e.bezug.kiz && id === 'ggeld') return 'vielleicht';
   const eig = e.wohnart === 'eigentum', verw = e.hhAndere === 'verwandte', auto = (Number(e.autoWert) || 0) > 15000 && !e.autoBraucht;
   if (eig && (id === 'ggeld' || id === 'gsa' || id === 'hlu' || id === 'wohngeld')) return 'vielleicht';
   if (verw && (id === 'ggeld' || id === 'wohngeld')) return 'vielleicht';

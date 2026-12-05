@@ -136,7 +136,13 @@ const M = [
   ['UVG: Heirat mit neuem Partner schließt nicht aus', "if (h.uvgPartner === 'ehe') return mk(id, 'nein'", "if (false) return mk(id, 'nein'"],
   ['UVG: Einkommen des Kindes ohne Halbierung', '? Math.max(0, kindEink - R.uvg.wk - R.uvg.azubi) * R.uvg.haelfte : 0;', '? Math.max(0, kindEink - R.uvg.wk - R.uvg.azubi) : 0;'],
   ['Lohn: KV-Arbeitnehmeranteil ermäßigt 7,0 % statt 7,3 %', 'kvBasis: 0.07, kvAn: 0.073,', 'kvBasis: 0.07, kvAn: 0.07,'],
-  ['Rente: Pflege 1,8 % (Arbeitnehmeranteil) statt 3,6 % allein', 'rente: { kvHalb: 0.073, pv: 0.036 }', 'rente: { kvHalb: 0.073, pv: 0.018 }']
+  ['Rente: Pflege 1,8 % (Arbeitnehmeranteil) statt 3,6 % allein', 'rente: { kvHalb: 0.073, pv: 0.036 }', 'rente: { kvHalb: 0.073, pv: 0.018 }'],
+  // Offene Einzelpunkte der Verkaufsreife-Prüfung Pflege 05.12.2026: laufendes Wohngeld / laufender Kinderzuschlag, Werkstatt 20 Jahre
+  ['Wohngeld läuft: Grundsicherung, Grundsicherungsgeld, Hilfe zum Lebensunterhalt bleiben „wahrscheinlich“ (wgBezugAnwenden)', "      if (r.level === 'ja') { r.level = 'vielleicht'; if (r.hl === 'ja') r.hl = 'vielleicht'; }\n      r.tx = [['weg.wgBezug']]", "      r.tx = [['weg.wgBezug']]"],
+  ['Wohngeld läuft: kein Hinweis „nur statt Wohngeld“ (wgBezugAnwenden fehlt)', '    wgBezugAnwenden(h, [gg, gsa, hlu]);\n', ''],
+  ['Kinderzuschlag läuft: Grundsicherungsgeld bleibt „wahrscheinlich“ (kizBezugAnwenden)', "    if (gg.level === 'ja') { gg.level = 'vielleicht'; if (gg.hl === 'ja') gg.hl = 'vielleicht'; }\n", ''],
+  ['Werkstatt: Erwerbsminderungsrente erst nach 21 statt 20 Jahren (ohne Angabe zur Arbeitszeit)', 'if (!h.emStd && h.wfbm) return h.wfbmJahre >= 20 ?', 'if (!h.emStd && h.wfbm) return h.wfbmJahre >= 21 ?'],
+  ['Werkstatt: Erwerbsminderungsrente schon nach 19 Jahren (mit „weniger als 3 Stunden“)', '    if (h.wfbm) return h.wfbmJahre >= 20 ?', '    if (h.wfbm) return h.wfbmJahre >= 19 ?']
 ];
 
 // SHARD=k/n (CI-Matrix): nur jede n-te Mutation (Nummer modulo n); ohne SHARD alle

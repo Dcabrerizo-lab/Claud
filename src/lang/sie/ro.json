@@ -422,7 +422,7 @@
   "t.emrente.ja": "După datele dumneavoastră, stagiul este îndeplinit. Asigurarea de pensie verifică mai întâi dacă reabilitarea poate reda capacitatea de muncă.",
   "t.emrente.na": "Primiți deja pensia.",
   "t.emrente.warte": "De regulă sunt necesari cel puțin 5 ani de asigurare și 3 ani de contribuții obligatorii în ultimii 5 ani. Există excepții, de exemplu după un accident de muncă. Cereți asigurării de pensie să verifice perioadele dumneavoastră.",
-  "t.emrente.werkstatt": "Cei care lucrează într-un atelier pentru persoane cu dizabilități sunt de regulă considerați total incapabili de muncă. În loc de stagiul de 5 ani poate fi suficient un stagiu de 20 de ani. Clarificați la asigurarea de pensie.",
+  "t.emrente.werkstatt": "Cei care lucrează într-un atelier pentru persoane cu dizabilități sunt de regulă considerați total incapabili de muncă. Stagiul de 5 ani contează pentru această pensie doar dacă a fost îndeplinit înainte de începutul incapacității totale. Cine era deja înainte total incapabil de muncă, de exemplu de la naștere, are nevoie de un stagiu de 20 de ani, de exemplu 20 de ani de contribuții din munca în atelier. Clarificați la asigurarea de pensie.",
   "t.emrente.wfbm20": "După 20 de ani într-un atelier puteți primi o pensie pentru incapacitate totală de muncă. Cereți sfat la Rentenversicherung.",
   "t.fehlt.einkommen": "Introduceți venitul brut lunar al gospodăriei (0 dacă nu există). Abia atunci se poate evalua această prestație.",
   "t.fehlt.miete": "Introduceți chiria, 0 dacă nu plătiți.",
@@ -656,5 +656,7 @@
   "hilfe.fehler.t": "Ceva nu funcționează sau un text e greșit? Butonul deschide un e-mail în programul dumneavoastră de e-mail. În el sunt doar versiunea aplicației, dispozitivul și limba, fără răspunsurile din chestionar. Nu se trimite nimic până nu atingeți dumneavoastră „Trimite”.",
   "hilfe.fehler.technik.t": "SoLo a observat erori tehnice pe acest dispozitiv. Ele nu conțin răspunsuri din chestionar și se atașează doar dacă bifați căsuța.",
   "hilfe.faq.pin.f": "Ați uitat PIN-ul?",
-  "hilfe.fehler.technik": "Atașați mesajul tehnic de eroare ({n})"
+  "hilfe.fehler.technik": "Atașați mesajul tehnic de eroare ({n})",
+  "t.weg.kizBezug": "Primiți deja Kinderzuschlag. Grundsicherungsgeld intră în discuție doar dacă banii tot nu ajung. Atunci Kinderzuschlag se socotește venit al copiilor. Aplicația calculează aici fără el, deci suma poate fi prea mare. Cereți consiliere înainte de cerere.",
+  "t.ggeld.mehrBeh": "Pentru un copil cu dizabilitate de la 15 ani se poate adăuga un necesar suplimentar (35 % la ajutor pentru școală sau formare, 17 % la mențiunea G). Spuneți asta la cerere."
 }

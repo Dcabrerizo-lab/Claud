@@ -3596,6 +3596,18 @@ const Rules = (function () {
       r.tx = [['weg.wgBezug']].concat(r.tx);
     });
   }
+  // Kinderzuschlag läuft schon (Karte Kinderzuschlag „schon vorhanden“, wegeAnwenden greift dann nicht; offener Einzelpunkt der
+  // Verkaufsreife-Prüfung Pflege 05.12.2026): Kinderzuschlag gibt es nur, wenn er mit Wohngeld die Hilfebedürftigkeit vermeidet (§ 6a Abs. 1
+  // Nr. 3 BKGG; Ausnahme bis 100 € nur ohne Antrag auf Grundsicherungsgeld, Abs. 1a Nr. 3). Er ist für sechs Monate fest bewilligt (Abs. 7).
+  // Reicht das Geld trotzdem nicht, kann Grundsicherungsgeld in Frage kommen; der Kinderzuschlag zählt dann als Einkommen des Kindes
+  // (§ 11 Abs. 1 Satz 4 SGB II). Die Karte rechnet ohne ihn (wegA nimmt nur Leistungen, die noch nicht laufen): höchstens „möglich“,
+  // Hinweis vorn, Betrag bleibt als obere Grenze stehen (Muster wie wgBezugAnwenden). Quellen: https://www.gesetze-im-internet.de/bkgg_1996/__6a.html,
+  // https://www.gesetze-im-internet.de/sgb_2/__11.html, https://www.gesetze-im-internet.de/sgb_2/__12a.html (Abruf 05.12.2026)
+  function kizBezugAnwenden(h, gg) {
+    if (!h.bezug.kiz || !gg || (gg.level !== 'ja' && gg.level !== 'vielleicht') || gg.hl === 'vorrang' || gg.tx.some((t) => t[0] === 'weg.kizBezug')) return;
+    if (gg.level === 'ja') { gg.level = 'vielleicht'; if (gg.hl === 'ja') gg.hl = 'vielleicht'; }
+    gg.tx = [['weg.kizBezug']].concat(gg.tx);
+  }
   // Dauerhaft im Pflegeheim (pflegeHeim, Frage zurzeit nur in SoLo Pflege & Rente; Rechnen Fund 7): Grundsicherung, Hilfe zum Lebensunterhalt
   // und Wohngeld sind mit der Miete einer Wohnung gerechnet. Im Heim gilt anderes: notwendiger Lebensunterhalt in Einrichtungen (§ 27b Abs. 1
   // SGB XII: Regelbedarfsstufe 3, Unterkunft nach § 42 Nr. 4 Buchst. b), Wohngeld mit dem Höchstbetrag statt der Miete (§ 3 Abs. 1 Satz 2
@@ -3651,6 +3663,7 @@ const Rules = (function () {
     const but = bildungTeilhabe(h, wg, kz, gg, hlu);
     const wege = h.ohneWege ? null : wegeAnwenden(h, wg, kz, gg, gsa, lagen, lagenR);
     wgBezugAnwenden(h, [gg, gsa, hlu]);
+    kizBezugAnwenden(h, gg);
     const uvg = unterhaltsvorschuss(h, gg);
     const baf = bafoeg(h);
     const pf = pflege(h);

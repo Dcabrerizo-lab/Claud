@@ -216,5 +216,6 @@
   "t.gsa.essenTag": "د غرمې ډوډۍ لپاره اضافي اړتیا (Mehrbedarf) د هرې کاري ورځې لپاره {betrag} ده (د {jahr} کال ارزښت).",
   "t.gsa.antrag": "غوښتنلیک د هغې میاشتې له لومړۍ ورځې اعتبار لري چې پکې ورکړل شي، که شرطونه په هماغه میاشت کې پوره وي. نو د کار د وړتیا د کمښت یا په ورکشاپ (Werkstatt) کې د کار په صورت کې غوره دا ده چې غوښتنلیک د 18 کلنۍ د زوکړې په میاشت کې ورکړل شي. معمولاً د 12 میاشتو لپاره منظورېږي.",
   "t.gsa.erben": "ښه ده چې پوه شئ: وارثان وروسته اړ نه دي چې Grundsicherung بېرته ورکړي.",
-  "t.hzp.wohngeld": "څوک چې په دایمي ډول په یوه کور (Heim) کې اوسېږي، کولی شي Wohngeld د کرایې د مرستې (Mietzuschuss) په توګه ترلاسه کړي، که Grundsicherung او Hilfe zum Lebensunterhalt نه ورکول کېږي. دا Wohngeldstelle څېړي."
+  "t.hzp.wohngeld": "څوک چې په دایمي ډول په یوه کور (Heim) کې اوسېږي، کولی شي Wohngeld د کرایې د مرستې (Mietzuschuss) په توګه ترلاسه کړي، که Grundsicherung او Hilfe zum Lebensunterhalt نه ورکول کېږي. دا Wohngeldstelle څېړي.",
+  "t.weg.kizBezug": "تاسو له مخکې Kinderzuschlag اخلئ. Grundsicherungsgeld یوازې هغه وخت کېدای شي چې پیسې بیا هم بسې نه وي. بیا Kinderzuschlag د ماشومانو عاید ګڼل کېږي. اپ دلته له هغه پرته حساب کوي، نو مبلغ ښايي ډېر لوړ وي. له غوښتنلیک مخکې مشوره واخلئ."
 }

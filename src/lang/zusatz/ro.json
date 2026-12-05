@@ -216,5 +216,6 @@
   "t.gsa.essenTag": "Necesarul suplimentar pentru prânz este de {betrag} pentru fiecare zi de lucru (valoare pentru {jahr}).",
   "t.gsa.antrag": "Cererea este valabilă de la prima zi a lunii în care este depusă, dacă în acea lună sunt îndeplinite condițiile. În caz de incapacitate de muncă sau de lucru într-un atelier (Werkstatt), cererea se depune deci cel mai bine în luna în care persoana împlinește 18 ani. De obicei se acordă pentru 12 luni.",
   "t.gsa.erben": "Bine de știut: moștenitorii nu trebuie să ramburseze mai târziu Grundsicherung.",
-  "t.hzp.wohngeld": "Cine locuiește permanent într-un cămin (Heim) poate primi Wohngeld ca subvenție pentru chirie (Mietzuschuss), dacă nu se plătește Grundsicherung și nici Hilfe zum Lebensunterhalt. Wohngeldstelle verifică acest lucru."
+  "t.hzp.wohngeld": "Cine locuiește permanent într-un cămin (Heim) poate primi Wohngeld ca subvenție pentru chirie (Mietzuschuss), dacă nu se plătește Grundsicherung și nici Hilfe zum Lebensunterhalt. Wohngeldstelle verifică acest lucru.",
+  "t.weg.kizBezug": "Primești deja Kinderzuschlag. Grundsicherungsgeld intră în discuție doar dacă banii tot nu ajung. Atunci Kinderzuschlag se socotește venit al copiilor. Aplicația calculează aici fără el, deci suma poate fi prea mare. Cere consiliere înainte de cerere."
 }

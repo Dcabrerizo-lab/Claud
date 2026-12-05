@@ -438,7 +438,7 @@
   "t.emrente.ja": "Bilgilerinize göre bekleme süresi dolmuş. Emeklilik sigortası önce rehabilitasyonun çalışma gücünü geri kazandırıp kazandıramayacağını inceler.",
   "t.emrente.na": "Aylığı zaten alıyorsunuz.",
   "t.emrente.warte": "Genellikle en az 5 yıl sigorta süresi ve son 5 yılda 3 yıl zorunlu prim gerekir. İstisnalar vardır, örneğin iş kazasından sonra. Sigorta sürelerinizi emeklilik sigortasına kontrol ettirin.",
-  "t.emrente.werkstatt": "Engelliler atölyesinde çalışanlar genellikle tam çalışma gücü azalmış sayılır. 5 yıllık bekleme süresi yerine 20 yıllık bekleme süresi yeterli olabilir. Bunu emeklilik sigortasına danışarak netleştirin.",
+  "t.emrente.werkstatt": "Engelliler atölyesinde çalışanlar genellikle tam çalışma gücü azalmış sayılır. 5 yıllık bekleme süresi bu emekli maaşı için ancak tam çalışma gücü kaybı başlamadan önce dolmuşsa sayılır. Daha önce zaten tam çalışma gücü azalmış olan, örneğin doğuştan, 20 yıllık bekleme süresine ihtiyaç duyar, örneğin atölyedeki çalışmadan 20 yıl prim. Bunu emeklilik sigortasına danışarak netleştirin.",
   "t.emrente.wfbm20": "Bir atölyede 20 yıl çalıştıktan sonra tam çalışma gücü kaybı aylığı alabilirsiniz. Rentenversicherung'dan danışmanlık alın.",
   "t.fehlt.einkommen": "Hanenin aylık brüt gelirini girin (yoksa 0). Ancak bundan sonra bu yardım değerlendirilebilir.",
   "t.fehlt.miete": "Kirayı girin, ödemiyorsanız 0.",
@@ -640,5 +640,7 @@
   "hilfe.fehler.t": "Bir şey çalışmıyor mu ya da bir metin yanlış mı? Düğme, e-posta uygulamanızda bir e-posta açar. İçinde sadece uygulama sürümü, cihaz ve dil yazar, sorulara verdiğiniz cevaplar yazmaz. Siz kendiniz Gönder’e dokunana kadar hiçbir şey gönderilmez.",
   "hilfe.fehler.technik.t": "SoLo bu cihazda teknik hatalar fark etti. Bunlar sorulara verdiğiniz cevapları içermez ve sadece kutuyu işaretlerseniz eklenir.",
   "hilfe.fehler.technik": "Teknik hata mesajını ekleyin ({n})",
-  "hilfe.faq.pin.f": "PIN’inizi mi unuttunuz?"
+  "hilfe.faq.pin.f": "PIN’inizi mi unuttunuz?",
+  "t.weg.kizBezug": "Zaten Kinderzuschlag alıyorsunuz. Grundsicherungsgeld ancak para yine de yetmiyorsa söz konusu olur. O zaman Kinderzuschlag çocukların geliri sayılır. Uygulama burada onu saymadan hesaplar, bu yüzden tutar fazla yüksek olabilir. Başvurudan önce danışmanlık alın.",
+  "t.ggeld.mehrBeh": "15 yaşından itibaren engelli bir çocuk için ek ihtiyaç eklenebilir (okul veya eğitim yardımında %35, G işaretinde %17). Başvuruda bunu belirtin."
 }

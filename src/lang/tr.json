@@ -399,7 +399,7 @@
   "t.emrente.voll": "Günde 3 saatten az çalışabilen kişi tam çalışma gücü azalmış sayılır ve tam aylık alır.",
   "t.emrente.teil": "Günde 3 ile 6 saatten az çalışabilen kısmen çalışma gücünü kaybetmiş sayılır ve emekli maaşının yarısını alır. Uygun yarı zamanlı iş bulunamazsa yine de tam maaş verilebilir.",
   "t.emrente.ja": "Bilgilerine göre bekleme süresi dolmuş. Emeklilik sigortası önce rehabilitasyonun çalışma gücünü geri kazandırıp kazandıramayacağını inceler.",
-  "t.emrente.werkstatt": "Engelliler atölyesinde çalışanlar genellikle tam çalışma gücü azalmış sayılır. 5 yıllık bekleme süresi yerine 20 yıllık bekleme süresi yeterli olabilir. Bunu emeklilik sigortasına danışarak netleştir.",
+  "t.emrente.werkstatt": "Engelliler atölyesinde çalışanlar genellikle tam çalışma gücü azalmış sayılır. 5 yıllık bekleme süresi bu emekli maaşı için ancak tam çalışma gücü kaybı başlamadan önce dolmuşsa sayılır. Daha önce zaten tam çalışma gücü azalmış olan, örneğin doğuştan, 20 yıllık bekleme süresine ihtiyaç duyar, örneğin atölyedeki çalışmadan 20 yıl prim. Bunu emeklilik sigortasına danışarak netleştir.",
   "t.emrente.warte": "Genellikle en az 5 yıl sigorta süresi ve son 5 yılda 3 yıl zorunlu prim gerekir. İstisnalar vardır, örneğin iş kazasından sonra. Sigorta sürelerini emeklilik sigortasına kontrol ettir.",
   "t.eingl.keine": "Engelli bir kişi belirtilmedi.",
   "t.eingl.kind": "Engelli çocuklar için örneğin erken destek, okul refakati ve katılım yardımları söz konusu olabilir. Bedensel veya zihinsel engellilikte Eingliederungshilfe kurumu, ruhsal engellilikte Jugendamt sorumludur (§ 35a SGB VIII). Mal varlığında yıllık referans tutarın %150’sine kadar nakit varlık dikkate alınmaz (§ 139 SGB IX).",

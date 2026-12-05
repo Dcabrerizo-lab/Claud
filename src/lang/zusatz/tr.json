@@ -216,5 +216,6 @@
   "t.gsa.essenTag": "Öğle yemeği için ek ihtiyaç iş günü başına {betrag} tutarındadır ({jahr} değeri).",
   "t.gsa.antrag": "Başvuru, şartlar o ayda yerine geliyorsa yapıldığı ayın ilk gününden itibaren geçerlidir. Bu nedenle çalışma gücü kaybında veya atölyede (Werkstatt) çalışmada başvuruyu en iyisi 18. doğum gününün olduğu ayda yapmaktır. Genellikle 12 ay için onaylanır.",
   "t.gsa.erben": "Bilmekte fayda var: Mirasçılar Grundsicherung'u sonradan geri ödemek zorunda değildir.",
-  "t.hzp.wohngeld": "Bir yurtta veya bakımevinde (Heim) sürekli yaşayan kişi, Grundsicherung ve Hilfe zum Lebensunterhalt ödenmiyorsa Wohngeld'i kira yardımı (Mietzuschuss) olarak alabilir. Bunu Wohngeldstelle inceler."
+  "t.hzp.wohngeld": "Bir yurtta veya bakımevinde (Heim) sürekli yaşayan kişi, Grundsicherung ve Hilfe zum Lebensunterhalt ödenmiyorsa Wohngeld'i kira yardımı (Mietzuschuss) olarak alabilir. Bunu Wohngeldstelle inceler.",
+  "t.weg.kizBezug": "Zaten Kinderzuschlag alıyorsun. Grundsicherungsgeld ancak para yine de yetmiyorsa söz konusu olur. O zaman Kinderzuschlag çocukların geliri sayılır. Uygulama burada onu saymadan hesaplar, bu yüzden tutar fazla yüksek olabilir. Başvurudan önce danışmanlık al."
 }

@@ -216,5 +216,6 @@
   "t.gsa.essenTag": "يبلغ الاحتياج الإضافي لوجبة الغداء {betrag} عن كل يوم عمل (قيمة عام {jahr}).",
   "t.gsa.antrag": "يسري الطلب من أول الشهر الذي يُقدَّم فيه، إذا تحققت الشروط في هذا الشهر. لذلك عند فقدان القدرة على العمل أو العمل في ورشة (Werkstatt) يُفضَّل تقديم الطلب في شهر بلوغ 18 عامًا. يُمنح عادةً لمدة 12 شهرًا.",
   "t.gsa.erben": "معلومة مفيدة: لا يتعين على الورثة لاحقًا ردّ Grundsicherung.",
-  "t.hzp.wohngeld": "من يعيش بشكل دائم في دار (Heim) يمكنه الحصول على Wohngeld كإعانة إيجار (Mietzuschuss)، إذا لم تُدفع له Grundsicherung ولا Hilfe zum Lebensunterhalt. يتحقق من ذلك مكتب Wohngeldstelle."
+  "t.hzp.wohngeld": "من يعيش بشكل دائم في دار (Heim) يمكنه الحصول على Wohngeld كإعانة إيجار (Mietzuschuss)، إذا لم تُدفع له Grundsicherung ولا Hilfe zum Lebensunterhalt. يتحقق من ذلك مكتب Wohngeldstelle.",
+  "t.weg.kizBezug": "أنت تحصل بالفعل على Kinderzuschlag. لا يأتي Grundsicherungsgeld إلا إذا كان المال لا يكفي رغم ذلك. عندها يُحتسب Kinderzuschlag دخلًا للأطفال. يحسب التطبيق هنا بدونه، لذلك قد يكون المبلغ أعلى من اللازم. اطلب المشورة قبل تقديم الطلب."
 }

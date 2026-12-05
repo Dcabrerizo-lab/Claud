@@ -416,7 +416,7 @@
   "t.emrente.ja": "Według podanych danych okres oczekiwania jest spełniony. Ubezpieczenie emerytalne najpierw sprawdzi, czy rehabilitacja może przywrócić zdolność do pracy.",
   "t.emrente.na": "Renta jest już pobierana.",
   "t.emrente.warte": "Zwykle potrzeba co najmniej 5 lat ubezpieczenia i 3 lat obowiązkowych składek w ostatnich 5 latach. Są wyjątki, na przykład po wypadku przy pracy. Warto poprosić ubezpieczenie emerytalne o sprawdzenie okresów ubezpieczenia.",
-  "t.emrente.werkstatt": "Osoby pracujące w warsztacie dla osób z niepełnosprawnościami są zazwyczaj uznawane za całkowicie niezdolne do pracy. Zamiast 5 lat okresu oczekiwania może wystarczyć 20 lat. Warto to wyjaśnić w ubezpieczeniu emerytalnym.",
+  "t.emrente.werkstatt": "Osoby pracujące w warsztacie dla osób z niepełnosprawnościami są zazwyczaj uznawane za całkowicie niezdolne do pracy. 5 lat okresu oczekiwania liczy się dla tej renty tylko wtedy, gdy zostało spełnione przed początkiem całkowitej niezdolności do pracy. Kto był całkowicie niezdolny do pracy już wcześniej, na przykład od urodzenia, potrzebuje 20 lat okresu oczekiwania, na przykład 20 lat składek z pracy w warsztacie. Warto to wyjaśnić w ubezpieczeniu emerytalnym.",
   "t.emrente.wfbm20": "Po 20 latach pracy w warsztacie można dostać rentę z tytułu całkowitej niezdolności do pracy. Warto zasięgnąć porady w Rentenversicherung.",
   "t.fehlt.einkommen": "Proszę wpisać miesięczny dochód brutto gospodarstwa (0, jeśli go nie ma). Dopiero wtedy można ocenić to świadczenie.",
   "t.fehlt.miete": "Proszę wpisać czynsz, 0 jeśli nie jest płacony.",
@@ -627,5 +627,7 @@
   "hilfe.faq.datennutzung.a": "W ustawieniach Androida przy SoLo w pozycji „Użycie danych” może widnieć około 3–4 MB. To dane czcionek, głównie czcionka emoji. Pobierają je Usługi Google Play na Pana/Pani urządzeniu na potrzeby wyświetlania. Samo SoLo niczego nie wysyła.",
   "hilfe.fehler.t": "Coś nie działa albo tekst jest błędny? Przycisk otwiera e-mail w Pana/Pani programie pocztowym. Są w nim tylko wersja aplikacji, urządzenie i język, bez odpowiedzi z kwestionariusza. Nic nie zostanie wysłane, dopóki Pan/Pani sam(a) nie dotknie „Wyślij”.",
   "hilfe.fehler.technik.t": "SoLo zauważył błędy techniczne na tym urządzeniu. Nie zawierają one odpowiedzi z kwestionariusza i są dołączane tylko wtedy, gdy zaznaczy Pan/Pani pole.",
-  "hilfe.fehler.technik": "Dołączyć techniczny komunikat o błędzie ({n})"
+  "hilfe.fehler.technik": "Dołączyć techniczny komunikat o błędzie ({n})",
+  "t.weg.kizBezug": "Kinderzuschlag jest już wypłacany. Grundsicherungsgeld wchodzi w grę tylko wtedy, gdy pieniędzy mimo to nie wystarcza. Kinderzuschlag liczy się wtedy jako dochód dzieci. Aplikacja liczy tutaj bez niego, więc kwota może być za wysoka. Przed złożeniem wniosku warto skorzystać z porady.",
+  "t.ggeld.mehrBeh": "Dla dziecka z niepełnosprawnością od 15 lat może dojść dodatek (35 % przy pomocy w szkole lub nauce zawodu, 17 % przy oznaczeniu G). Warto podać to we wniosku."
 }

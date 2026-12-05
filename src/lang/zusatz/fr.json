@@ -216,5 +216,6 @@
   "t.gsa.essenTag": "Le besoin supplémentaire (Mehrbedarf) pour le repas de midi est de {betrag} par jour de travail (valeur pour {jahr}).",
   "t.gsa.antrag": "La demande vaut à partir du premier jour du mois où elle est faite, si les conditions sont remplies ce mois-là. En cas d'incapacité de travail ou de travail en atelier protégé (Werkstatt), il vaut donc mieux faire la demande le mois des 18 ans. Elle est en général accordée pour 12 mois.",
   "t.gsa.erben": "Bon à savoir : les héritiers n'ont pas à rembourser plus tard la Grundsicherung.",
-  "t.hzp.wohngeld": "Une personne qui vit durablement dans un établissement (Heim) peut recevoir l'aide au logement (Wohngeld) sous forme d'aide au loyer (Mietzuschuss) si aucune Grundsicherung ni Hilfe zum Lebensunterhalt n'est versée. C'est la Wohngeldstelle qui vérifie."
+  "t.hzp.wohngeld": "Une personne qui vit durablement dans un établissement (Heim) peut recevoir l'aide au logement (Wohngeld) sous forme d'aide au loyer (Mietzuschuss) si aucune Grundsicherung ni Hilfe zum Lebensunterhalt n'est versée. C'est la Wohngeldstelle qui vérifie.",
+  "t.weg.kizBezug": "Tu reçois déjà le Kinderzuschlag. Le Grundsicherungsgeld n'est possible que si l'argent ne suffit toujours pas. Le Kinderzuschlag compte alors comme revenu des enfants. L'appli calcule ici sans lui, le montant peut donc être trop élevé. Fais-toi conseiller avant la demande."
 }
