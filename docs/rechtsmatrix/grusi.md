@@ -66,6 +66,7 @@ Abrufdatum aller Quellen: 24.11.2026, wenn nicht anders genannt. gesetze-im-inte
 | 25 | Rente nur brutto eingegeben, keine Kinder im Haushalt, knapp über der Grenze | „unwahrscheinlich“ erst, wenn es auch mit Kinderlosen-Zuschlag (Netto 0,6 % kleiner) nicht reicht, sonst „möglich“ | § 55 Abs. 3 SGB XI (EX-GSA-PV1, R-PV-01/02) |
 | 21 | Wohngeld Studium ab 45 allein | „möglich“ (kein § 20 WoGG ohne BAföG-Anspruch dem Grunde nach wegen Alters) | § 20 Abs. 2 WoGG; WoGVwV 20.21 |
 | 26 | Neue vorrangige Leistung (ZUK-01): Krankengeld ohne geschätzten Betrag (z. B. selbstständig), Baby kommt bald, allein | Zweite Rechnung mit dem Elterngeld (nicht abbrechen): Grundsicherungsgeld und Kinderzuschlag mit Hinweis „sobald Elterngeld gezahlt wird“, Grundsicherungsgeld „möglich“ statt „wahrscheinlich“ (Raster 01.12.2026) | § 12a SGB II; § 10 Abs. 5 BEEG |
+| 27 | Wohngeld läuft schon (auch mit Kinderzuschlag), Bedarf über dem Einkommen | Grundsicherungsgeld höchstens „möglich“ mit Hinweis `weg.wgBezug` vorn: nur statt Wohngeld, Betrag ohne Wohngeld gerechnet; bisher „wahrscheinlich“ ohne Hinweis (Verkaufsreife-Prüfung Pflege 05.12.2026) | § 7 Abs. 1 Satz 1 Nr. 1, § 8 Abs. 1, 2 WoGG; § 12a SGB II; gesetze-im-internet.de, Abruf 05.12.2026 (VR-GG-wgBezug, VR-GG-wgKizBezug) |
 
 ## Offen (nicht in SoLo abgebildet)
 
