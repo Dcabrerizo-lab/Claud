@@ -50,3 +50,6 @@ node test/test-pflege-einfach-dom.js
 node test/test-gruen-bedienung.js
 node test/test-variante-recht.js
 node test/test-variante-gruen.js
+node test/test-rechtsbehelf-matrix.js
+node test/test-gutachten-vollstaendig.js
+node test/test-sie-dom.js

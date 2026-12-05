@@ -105,6 +105,7 @@ const MOCK = () => {
     const langDir = path.join(WWW, 'lang'), langDateien = fs.existsSync(langDir) ? fs.readdirSync(langDir) : [];
     const langBytes = langDateien.reduce((a, f) => a + fs.statSync(path.join(langDir, f)).size, 0);
     console.log('Größe App-Paket (www): beim Start ' + (startBytes / 1024).toFixed(0) + ' KB, Sprachdateien zusammen ' + (langBytes / 1024).toFixed(0) + ' KB');
+    require('../tools/startgroesse.js').warnung(startBytes, 'App-Paket (index.html + js/)'); // ab 98 %: gelbe Warnung, nicht rot
     ok('[sprachladen] Beim Start geladen (index.html + js/) unter 3 MB', startBytes < 3 * 1024 * 1024, (startBytes / 1024).toFixed(0) + ' KB');
     ok('[sprachladen] 12 Sprachdateien im App-Paket (alle außer Deutsch)', langDateien.length === 12 && !langDateien.includes('de.js') && Object.keys(T).filter((l) => l !== 'de').every((l) => langDateien.includes(l + '.js')), langDateien.join());
     ok('[sprachladen] Sprachen nur aus dem App-Paket nachgeladen', reqs.some((u) => u === origin + '/lang/ar.js') && reqs.filter((u) => /\/lang\//.test(u)).every((u) => u.startsWith(origin + '/lang/')));

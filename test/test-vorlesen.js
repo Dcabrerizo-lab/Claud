@@ -259,6 +259,38 @@ const SEITE =
     check('Pflege: SoLo-Vorlesen-Funktionen tun nichts (VAR_PFLEGE)', /function soloVl\(\) \{ return !VAR_PFLEGE/.test(pfl.html));
   }
 
+  // 14. SoLo Pflege & Rente: Vorlesen je Hauptseite (Block B, Punkt 6; Übergabe 05.12.2026). Knopf sichtbar, liest den Hauptinhalt der Seite
+  //     (Überschrift und mindestens zwei weitere Blöcke mit Inhalt), nicht „Zurück“. Seiten und Wege: test/pflege-seiten.js
+  {
+    const { render } = require(path.join(ROOT, 'scripts', 'build.js'));
+    const PS = require('./pflege-seiten.js');
+    const html = render({ variante: 'pflege' }).html;
+    for (const lang of ['de', 'ar']) {
+      const a = PS.app(html); await PS.warte(60);
+      if (lang !== 'de') { a.w.__solo.lang(lang); await PS.warte(30); }
+      const seiten = lang === 'de' ? a.SEITEN : a.SEITEN.slice(0, 3); // Arabisch: Stichprobe (Sprache der Stimme, Inhalt)
+      for (const s of seiten) {
+        const T = (x) => 'Pflege ' + lang + ' ' + s.name + ': ' + x;
+        await s.weg();
+        const wurzel = s.wurzel(), knoepfe = [...wurzel.querySelectorAll('.vl-knopf')].filter(a.sichtbar);
+        check(T('Vorlesen-Knopf sichtbar'), knoepfe.length >= 1, knoepfe.length);
+        if (!knoepfe.length) continue;
+        const ueber = [...wurzel.querySelectorAll('h1, h2, h3, legend')].filter(a.sichtbar).map((x) => x.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+        a.w.__gesprochen.length = 0;
+        knoepfe[0].click();
+        for (let i = 0; i < 80 && a.w.__gesprochen.length < 6; i++) await PS.warte(5);
+        await PS.warte(30);
+        if (knoepfe[0].getAttribute('aria-pressed') === 'true') knoepfe[0].click();
+        const g = a.w.__gesprochen.slice(), inhalt = g.filter((x) => !ueber.includes(x) && x.length >= 15);
+        check(T('liest mehr als die Überschrift (mindestens 3 Blöcke, davon 2 Inhalt)'), g.length >= 3 && inhalt.length >= 2, JSON.stringify(g.slice(0, 5)));
+        check(T('liest eine Überschrift oder Frage der Seite'), ueber.length === 0 || g.some((x) => ueber.some((u) => x.indexOf(u) >= 0 || u.indexOf(x) >= 0)), JSON.stringify([ueber.slice(0, 3), g.slice(0, 3)]));
+        check(T('liest nicht „Zurück“'), !g.some((x) => /^(←\s*)?(Zurück|Back|رجوع|العودة)$/.test(x)), JSON.stringify(g.slice(0, 3)));
+        if (s.name.startsWith('Was steht mir zu') && a.d.getElementById('sfFrage')) check(T('liest die Frage'), g.some((x) => x.indexOf(a.d.getElementById('sfFrage').textContent.replace(/\s+/g, ' ').trim().slice(0, 20)) >= 0), JSON.stringify(g.slice(0, 4)));
+      }
+      check('Pflege ' + lang + ': ohne Skriptfehler', !a.errors.length, a.errors.join(' | '));
+    }
+  }
+
   console.log('Vorlesen-Test: ' + (n - fehler) + '/' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })();

@@ -1,0 +1,31 @@
+Muster-Pflegekasse
+bei der Muster-Krankenkasse
+Muster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt
+Frau
+Gisela Beispiel
+Lindenallee 3a
+99999 Musterstadt
+Versichertennummer X999999999
+Datum {BRIEFDATUM}
+
+Bescheid über Ihren Antrag auf Leistungen der Pflegeversicherung
+
+Sehr geehrte Frau Beispiel,
+
+nach dem Gutachten des Medizinischen Dienstes erreichen Sie 38,75 Gesamtpunkte. Wir bewilligen Ihnen Pflegegrad 2 (§ 15 SGB XI).
+Das Gutachten haben wir beigefügt.
+
+Rechtsbehelfsbelehrung
+Gegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch
+ist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.
+
+Mit freundlichen Grüßen
+Ihre Muster-Pflegekasse
+
+Anlage: Gutachten zur Feststellung der Pflegebedürftigkeit
+4.1 Modul 1: Mobilität
+4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐
+4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐
+4.1.3   Umsetzen   ☐   ☒   ☐   ☐
+4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐
+4.1.5   Treppensteigen   ☐   ☐   ☐   ☒
