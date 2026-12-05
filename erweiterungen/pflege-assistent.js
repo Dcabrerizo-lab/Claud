@@ -227,6 +227,7 @@ const PflegeAssistent = (function () {
       const tu = (x) => () => x.fn(r, JSON.parse(JSON.stringify(a)), g);
       // Texte der Aktionen: mit „id“ gibt es eine einfache Fassung (ui „aktion.<id>.titel/text“, bei Pflegegrad 0 „text0“)
       const txt = (x, k) => { const std = typeof x[k] === 'function' ? x[k](r, pgAktuell) : x[k];
+        if (k === 'text' && typeof x.textVar === 'function') return x.textVar(); // eigener Text der App (SoLo Pflege & Rente, Kachel „Höherstufung“)
         return x.id ? T('aktion.' + x.id + '.' + k + (k === 'text' && !r.pg && x.id === 'hilfen' ? '0' : ''), std, { pg: r.pg }) : std; }; // einfache Fassung oder Übersetzung
       const kacheln = sichtbar.filter((x) => x.kachel).slice(0, 3), links = sichtbar.filter((x) => !x.kachel);
       if (kacheln.length) box.append(h('div', { class: 'pa-kacheln' }, kacheln.map((x) => h('button', { type: 'button', class: 'uk-karte pa-k-' + x.kachel, onclick: tu(x) },
