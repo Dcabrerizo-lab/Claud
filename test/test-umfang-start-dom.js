@@ -443,7 +443,8 @@ const DATEN = {
     const p = render({ variante: 'pflege' });
     const IP = new Function(p.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N;')();
     check('SoLo Pflege & Rente: Pflege-Texte in so/ps fehlen weiter (Deutsch mit Hinweis), Dari vorhanden', ['so', 'ps'].every((l) => !('pfl.text.1.1.0' in IP[l]) && !('pfl.pu.h' in IP[l])) && 'pfl.text.1.1.0' in IP['fa-AF']);
-    check('SoLo Pflege & Rente: Hinweis „ungeprüft“ abgeschaltet', /var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' \? \[\]/.test(p.html) && /var VARIANTE = "pflege";/.test(p.html));
+    // Seit 05.12.2026 (Verkaufsprüfung Pflege, Sprachen F5): in der Variante Hinweis für alle Fremdsprachen, SoLo unverändert so, ps, fa-AF
+    check('SoLo Pflege & Rente: Hinweis „ungeprüft“ für alle Fremdsprachen', /var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' \? \['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'\] : \['so', 'ps', 'fa-AF'\];/.test(p.html) && /var VARIANTE = "pflege";/.test(p.html));
   }
 
   // alle 13 Sprachen: keine leeren Texte auf Start, Ordner, Einstellungen, Hilfe

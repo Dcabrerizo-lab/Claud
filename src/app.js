@@ -46,8 +46,8 @@
   var SPRACHEN_AUS = /*SPRACHEN-AUS*/ [];
   // Übersetzungen ohne Prüfung durch Muttersprachler (Entscheidung David 02.12.2026: trotzdem in der Start-Version): Hinweis in den Einstellungen
   // unter der Sprachwahl und über den Ergebnissen (#langUngeprueft, #ungeprueftNotice), Text lang.ungeprueft. Nach der Prüfung Sprache hier streichen.
-  // Nur SoLo; SoLo Pflege & Rente bleibt unverändert (eigene Entscheidung).
-  var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' ? [] : ['so', 'ps', 'fa-AF'];
+  // SoLo Pflege & Rente (Verkaufsprüfung 05.12.2026, Fund Sprachen F5): keine Fremdsprache ist dort muttersprachlich geprüft, deshalb der Hinweis für alle.
+  var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' ? ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] : ['so', 'ps', 'fa-AF'];
   function vgSicht(liste) { return ordnerTeil('vorgaenge') || beratung || liste.length > 1; }
   /*VAR-PFLEGE-ANFANG oben*/
   // Leistungen der Pflege-Variante (ids aus test/karten.js): Pflege, häufige Hilfen im Alter und bei dauerhafter Erwerbsminderung.
@@ -814,6 +814,7 @@
     $('vertrauenT').textContent = t('vertrauen', { stand: standL() }); // Stand und Herkunft der Zahlen sichtbar am Ergebnis
     $('appVersion').textContent = t('set.version', { v: APPVERSION });
     hilfeFaq(); // häufige Fragen in der Hilfe (Platzhalter aus den Texten der App)
+    if (VAR_PFLEGE) hilfeBmg(); // Hilfe der Variante: Bürgertelefon Pflege (Funktion im Block „Variante Pflege“)
     einfacheSpracheAnzeigen();
     if (window.PruefpaketEinfach) window.PruefpaketEinfach.setze(lang === 'de' && einfachSprache, $('v-briefe')); // „Brief prüfen“ in Einfacher Sprache (src/lang/einfach/brief/brief.json)
     if (window.Haushalt && Haushalt.sprache) sicht('haushalt', function () { Haushalt.sprache(); }); // Haushaltsplan (src/haushalt.js) in der neuen Sprache zeichnen
@@ -4948,7 +4949,16 @@
   };
   // Pflege-Texte übersetzt? (src/lang/pflege/<Sprache>.json; eigener Schlüssel, nicht der deutsche Rückfall von t())
   function pflUebersetzt() { return lang !== 'de' && !!I18N[lang] && Object.prototype.hasOwnProperty.call(I18N[lang], 'pfl.text.1.1.0'); }
-  function pflSprache(k) { return pflUebersetzt() && Object.prototype.hasOwnProperty.call(I18N[lang], k) ? I18N[lang][k] : null; }
+  // SoLo Pflege & Rente siezt (Verkaufsprüfung 05.12.2026): Auf Deutsch und in Sprachen ohne Pflege-Übersetzung kommen die Texte der Einschätzung dort
+  // aus dem Sprachpaket (Sie-Fassung src/lang/sie/de.json; einf: Einfache Sprache src/lang/sie/einfach.json) statt aus den Du-Standardtexten im Code.
+  function pflSprache(k, einf) {
+    var has = Object.prototype.hasOwnProperty;
+    if (VARIANTE === 'pflege' && (lang === 'de' || !pflUebersetzt())) {
+      if (einf) return typeof I18N_EINFACH !== 'undefined' && has.call(I18N_EINFACH, k) ? I18N_EINFACH[k] : null;
+      return has.call(I18N.de, k) ? I18N.de[k] : null;
+    }
+    return !einf && pflUebersetzt() && has.call(I18N[lang], k) ? I18N[lang][k] : null;
+  }
   function paStarten(zumErgebnis) {
     $('paNurDe').hidden = lang === 'de' || pflUebersetzt();
     var pgJetzt = paEchterPg();
@@ -6346,6 +6356,14 @@
       [tipps, nein].forEach(function (e) { if (e) d.appendChild(e); });
       d.open = varErgOffen; d.addEventListener('toggle', function () { varErgOffen = d.open; });
     }
+  }
+  // SoLo Pflege & Rente: Die Hilfe nennt statt der Schuldnerberatung das Bürgertelefon des Bundesgesundheitsministeriums zur Pflegeversicherung
+  // (Verkaufsprüfung 05.12.2026, Bedienung Fund 14). Nummer nur aus src/senioren.js (BMG_TEL; bundesgesundheitsministerium.de/service/buergertelefon,
+  // Stand der Seite 5.8.2026, Abruf 05.12.2026). Text sen.ang.hilfe.bmg wie auf den Einstiegsseiten.
+  function hilfeBmg() {
+    var li = window.SENIOREN && window.SENIOREN.BMG_TEL ? $('hilfeSb') : null; if (!li) return;
+    li.removeAttribute('data-t'); li.textContent = t('sen.ang.hilfe.bmg') + ': ';
+    var a = document.createElement('a'); a.href = 'tel:' + window.SENIOREN.BMG_TEL.tel; a.setAttribute('dir', 'ltr'); a.textContent = window.SENIOREN.BMG_TEL.anzeige; li.appendChild(a);
   }
   if (window.__SOLO_TEST__) window.__soloVariante = { telNummern: varTelNummern, filter: varFilter, karten: VAR_KARTEN, kartenKinder: VAR_KARTEN_KINDER, variante: VARIANTE };
   if (window.__SOLO_TEST__) window.__soloVariante.fragen = varFragen;

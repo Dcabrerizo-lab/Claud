@@ -208,6 +208,30 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   check('Einstellungen: „Für Fachkräfte“ am Ende', zeilen[zeilen.length - 1] === 'fach', zeilen);
   check('Löschen: ohne Schulden-Liste und Pfändungsrechner', !/Schulden|Pfändung/.test(de['clear.teil.mehr'] + de['l.einsKurz']) && !gebaut.html.includes("window.Schulden ? ['sl.ordner']"));
   check('Rückgängig in der Variante 30 Sekunden', /VAR_PFLEGE \? 30000 : 10000/.test(gebaut.html));
+  // Verkaufsprüfung Pflege 05.12.2026: Sie-Form in der Pflegegrad-Einschätzung (auch Einfache Sprache), Hilfe mit Bürgertelefon Pflege statt
+  // Schuldnerberatung, Hinweis „Übersetzung nicht muttersprachlich geprüft“ in allen Fremdsprachen der Variante.
+  {
+    const pa = () => $('pflegeAssist').textContent, hl = () => d.querySelector('#hilfeFenster .hilfe-liste');
+    w.__solo.lang('de'); await warte(30);
+    $('paStart').click(); await warte(20);
+    check('Pflegegrad-Einschätzung (Deutsch): Sie-Form', pa().includes('Am Ende sehen Sie, welcher Pflegegrad wahrscheinlich ist.') && pa().includes('Sie können jederzeit aufhören.') && !/\b(du|dein\w*|dir|dich)\b/i.test(pa()), pa().slice(0, 600));
+    check('Hilfe: Bürgertelefon Pflege mit Nummer zum Antippen, keine Schuldnerberatung', hl().textContent.includes(de['sen.ang.hilfe.bmg'] + ': 030 340 60 66-02') && !!hl().querySelector('a[href="tel:+4930340606602"][dir="ltr"]')
+      && !/Schuldnerberatung/.test($('hilfeFenster').textContent) && hl().textContent.includes(de['pu.tipp.beratung.kurz']), hl().textContent);
+    check('Hinweis „ungeprüft“: auf Deutsch versteckt', $('langUngeprueft').hidden && $('ungeprueftNotice').hidden);
+    const alle = new Function(gebaut.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N;')();
+    for (const l of ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF']) {
+      w.__solo.lang(l); await warte(60);
+      const h1 = $('langUngeprueft'), h2 = $('ungeprueftNotice');
+      check('Hinweis „ungeprüft“ (' + l + '): unter der Sprachwahl und über den Ergebnissen, in der Sprache', !h1.hidden && !h2.hidden && h1.textContent === alle[l]['lang.ungeprueft'] && h2.textContent === alle[l]['lang.ungeprueft'] && h1.textContent !== de['lang.ungeprueft'], h1.textContent);
+      check('Hilfe (' + l + '): Bürgertelefon in der Sprache, Nummer bleibt', hl().textContent.includes(alle[l]['sen.ang.hilfe.bmg'] + ': 030 340 60 66-02') && alle[l]['sen.ang.hilfe.bmg'] !== de['sen.ang.hilfe.bmg'], hl().textContent);
+    }
+    w.__solo.lang('de'); await warte(30);
+    check('Zurück auf Deutsch: Hinweis „ungeprüft“ wieder versteckt', $('langUngeprueft').hidden && $('ungeprueftNotice').hidden);
+    // Einfache Sprache: Sie-Fassung (src/lang/sie/einfach.json) statt der einfachen Du-Fassung
+    $('einfacheSpracheBtn').click(); await warte(80);
+    check('Pflegegrad-Einschätzung (Einfache Sprache): Sie-Form', pa().includes('Sie antworten mit Ja oder Nein.') && pa().includes('Sie können jederzeit aufhören.') && !/\b(du|dein\w*|dir|dich)\b/i.test(pa()), pa().slice(0, 600));
+    $('einfacheSpracheBtn').click(); await warte(40);
+  }
   check('Keine Skriptfehler im Ablauf', errors.length === 0, errors);
   console.log(fails ? fails + ' Fehler' : 'Variante Pflege, kurzer Pfad: alles ok');
   process.exit(fails ? 1 : 0);
