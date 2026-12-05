@@ -1156,8 +1156,7 @@
       $('infoDatenschutz').href = 'https://' + dsPflege; $('legalDsLink').href = 'https://' + dsPflege; $('legalDsLink').textContent = dsPflege;
       $('infoNutzung').parentNode.hidden = true; if ($('legalAndroid')) $('legalAndroid').hidden = plattform() !== 'android';
     }
-    // Häufige Fragen und „Fehler melden“ sprechen mit Du und beschreiben SoLo: in der Pflege-Variante (Sie-Ebene) nicht zeigen
-    if (VAR_PFLEGE) { $('hilfeFaqTeil').hidden = true; $('hilfeFehler').hidden = true; }
+    // Häufige Fragen und „Fehler melden“ auch in der Pflege-Variante (Auftrag David 05.12.2026): Sie-Fassungen in src/lang/sie/*.json
     $('firstOk').addEventListener('click', function () { $('firstNotice').hidden = true; Store.set('lotse.ack', '1'); });
     // Links ins Netz öffnen in der App im Systembrowser, Anker innerhalb der Seite bleiben
     document.addEventListener('click', function (e) {
@@ -1261,7 +1260,7 @@
     var body = 'SoLo ' + APPVERSION + (UMFANG !== 'voll' ? ' (' + UMFANG + ')' : '') + (VAR_PFLEGE ? ' (Pflege)' : '') + '\nPlattform: ' + plattform() +
       '\nSprache: ' + lang + (lang === 'de' && einfachSprache ? ' (Einfache Sprache)' : '') + '\nDatum: ' + today() + '\n\n' + t('hilfe.fehler.vorlage') + '\n\n\n';
     if (SKRIPTFEHLER.length && $('hilfeTechnik') && $('hilfeTechnik').checked) body += 'Technik:\n' + SKRIPTFEHLER.join('\n') + '\n';
-    return 'mailto:' + KONTAKT + '?subject=' + encodeURIComponent('SoLo: Fehler melden (' + APPVERSION + ')') + '&body=' + encodeURIComponent(body);
+    return 'mailto:' + KONTAKT + '?subject=' + encodeURIComponent((VAR_PFLEGE ? 'SoLo Pflege' : 'SoLo') + ': Fehler melden (' + APPVERSION + ')') + '&body=' + encodeURIComponent(body);
   }
 
   function resultText(r) { return r.tx.map(function (x) { return t('t.' + x[0], x[1]); }).join(' '); }

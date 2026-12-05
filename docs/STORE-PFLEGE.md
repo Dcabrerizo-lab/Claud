@@ -32,7 +32,7 @@ Die Texte gehen vor dem Start an den Anwalt (`docs/PRUEFUNG-ANWALT.md`, Fragen A
 | Datenschutz-URL | Google Play: `https://dcabrerizo-lab.github.io/Claud/datenschutz-pflege.html` · App Store: `https://dcabrerizo-lab.github.io/Claud/datenschutz-pflege-ios.html` (dieselben Adressen wie in der App) |
 | Support-URL / Website | `https://dcabrerizo-lab.github.io/Claud/pflege.html` (Kurzbeschreibung, Kontakt, häufige Fragen, Links zu Datenschutz und Impressum) |
 | Nutzungsbedingungen | **nicht eintragen.** Entwurf in `docs/entwuerfe/nutzungsbedingungen-pflege.html`, Veröffentlichung erst nach der Anwaltsprüfung (Entscheidung David). Bei Apple gilt bis dahin die Standard-Lizenzvereinbarung. |
-| Version zum Start | offen (Entscheidung David): gemeinsame Nummer mit SoLo oder eigene Zählung |
+| Version zum Start | **1.0.0** (eigene Zählung der Variante, versionCode ab 10001; siehe `docs/VARIANTE-PFLEGE.md`) |
 | Preis | steht nicht in dieser Datei (Entscheidung David, nach der Anwaltsprüfung) |
 
 ## Kategorie (Vorschlag, Entscheidung David)
@@ -112,7 +112,7 @@ Text für App Store Connect → „App-Review-Informationen“ → „Notizen“
 
 ```
 1. VERSION
-Version [x.y.z] (build [nnn]). A screen recording from a physical iPhone is attached. No account, no login, no user-generated content, no in-app purchases.
+Version 1.0.0 (build [nnn]). A screen recording from a physical iPhone is attached. No account, no login, no user-generated content, no in-app purchases.
 
 2. PURPOSE AND AUDIENCE
 SoLo Pflege & Rente ("care and pension") is an orientation tool on German social benefits for older people, people with reduced earning capacity and family carers. It shows which benefits of the long-term care insurance, the pension insurance and social assistance may apply, estimates the care level from the user's own answers using the statutory point rules (section 15 SGB XI), explains letters from insurance funds and authorities, and remembers deadlines.
@@ -166,7 +166,7 @@ Vor dem Hochladen jedes Bild ansehen. Wird die Bedienung geändert (andere Arbei
 | Punkt | Wer |
 |---|---|
 | Anwaltsprüfung der Texte (A5, P1–P8), danach erst eintragen | David / Anwalt |
-| Kategorie, Preis, Versionsnummer zum Start | David |
+| Kategorie, Preis | David |
 | „11 Sprachen“ erst richtig, wenn Paschtu und Somali in der Pflege-App ausgeblendet sind | Claude (anderer Arbeitszweig) |
 | Netzmitschnitt der Pflege-Test-App, mit Vorlesen; danach Datensicherheit ausfüllen | Claude nach Freigabe der Workflows |
 | Muttersprachliche Prüfung der 10 Übersetzungen | David |

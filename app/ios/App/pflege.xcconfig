@@ -1,7 +1,10 @@
-// Variante „SoLo Pflege & Rente“ (docs/VARIANTE-PFLEGE.md). Nicht im Xcode-Projekt eingetragen: wird beim Bauen auf der
-// Kommandozeile übergeben und überschreibt dann die Einstellungen des Targets „App“ (SoLo bleibt unverändert):
-//   xcodebuild -project App.xcodeproj -scheme App -configuration Release -xcconfig pflege.xcconfig …
-// Vorher den Web-Inhalt der Variante bauen: VARIANTE=pflege npm run build:app
+// Variante „SoLo Pflege & Rente“ (docs/VARIANTE-PFLEGE.md): Grundeinstellungen des Targets „App Pflege“ (Release; Debug über
+// pflege-debug.xcconfig). Gilt nur für dieses Target, NICHT mehr mit „xcodebuild -xcconfig“ übergeben: das setzte die Werte auch für die
+// Capacitor-Pakete (gleiche Bundle-ID in eingebetteten Ressourcen-Bundles, Probebau 05.12.2026, .github/workflows/ios-pflege-probebau.yml).
+// Bauen: VARIANTE=pflege npm run build:app, dann xcodebuild -project App.xcodeproj -scheme "App Pflege" …
+// Das Target „App“ (SoLo, com.Sozialleistungslotse) bleibt unverändert.
 PRODUCT_BUNDLE_IDENTIFIER = com.Sozialleistungslotse.pflege
 ASSETCATALOG_COMPILER_APPICON_NAME = AppIconPflege
 SOLO_ANZEIGENAME = SoLo Pflege
+INFOPLIST_FILE = App/Info-Pflege.plist
+MARKETING_VERSION = 1.0.0

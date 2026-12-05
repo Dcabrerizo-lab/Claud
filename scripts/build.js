@@ -26,7 +26,11 @@ const VARIANTEN = {
     name: 'SoLo Pflege & Rente', kurzname: 'SoLo Pflege', titel: 'SoLo <span class="sub">Pflege &amp; Rente</span>', appId: 'com.Sozialleistungslotse.pflege', datei: 'solo-pflege.html', i18n: 'i18n-pflege.js',
     sprachOrdner: ['sen-ui', 'senioren', 'vorlesen', 'sen-ux', 'sie'], skripte: ['senioren.js', 'vorlesen.js'], teile: 'pflege.html',
     // Teile, die es in SoLo Pflege nicht gibt (Startgröße unter 3 MB): Module und ihre Texte; src/app.js prüft window.Ausziehen/window.Haushalt
-    ohne: ['ausziehen', 'haushalt', 'antraege']
+    ohne: ['ausziehen', 'haushalt', 'antraege'],
+    // Eigene Versionsnummer (Auftrag David 05.12.2026, docs/VARIANTE-PFLEGE.md „Version“): Start mit 1.0.0 statt der SoLo-Nummer aus package.json.
+    // versionCodeAb: eigener Bereich für Play-Store-Bundles der Variante (ab 10001); SoLo zählt weiter darunter (nächster SoLo-Code 154).
+    // App-Paket: build-app.js schreibt beides in variante.json, build.gradle übernimmt versionName und prüft den Bereich beim signierten Bau.
+    version: '1.0.0', versionCodeAb: 10001
   }
 };
 // Umfang der App SoLo (Entscheidung David 02.12.2026): UMFANG=start baut die schlanke Fassung zum Markteintritt im Store mit den Bereichen
@@ -438,7 +442,7 @@ function render(opts = {}) {
     .replace('<!--LIZENZTEXTE-->', () => read('lizenzen.html')) // volle Lizenztexte der Drittbibliotheken (Prüfung 2.12.2026)
     .replace('/*PPSTIL*/\n', () => pp.css)
     .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + briefSieJs(vari) + pp.js)
-    .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
+    .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(vari.version || require(path.join(ROOT, 'package.json')).version)));
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
   const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
