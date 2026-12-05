@@ -4,7 +4,8 @@
 set -u
 APK=app/android/app/build/outputs/apk/debug/app-debug.apk
 ALT=${ALT_APK:-$APK}   # ältere Version (kleinere Versionsnummer) für den Update-Test
-PKG=com.Sozialleistungslotse.test   # Debug-APK = Test-App (applicationIdSuffix ".test" in app/android/app/build.gradle)
+PKG=${APP_PKG:-com.Sozialleistungslotse.test}   # Debug-APK = Test-App (applicationIdSuffix ".test" in app/android/app/build.gradle); Variante Pflege: APP_PKG=com.Sozialleistungslotse.pflege.test, VARIANTE=pflege
+export APP_PKG="$PKG"   # tools/emulator-bedienung.js liest dasselbe Paket
 API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 echo "Android-API $API"
 adb install -r "$ALT" || { echo "::error::Installation fehlgeschlagen (API $API)"; exit 1; }

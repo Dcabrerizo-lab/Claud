@@ -104,7 +104,7 @@ check('Datenschutz: Hosting GitHub Pages genannt', ['datenschutz.html', 'datensc
 const pi = R('app/ios/App/App/PrivacyInfo.xcprivacy'), pbx = R('app/ios/App/App.xcodeproj/project.pbxproj');
 check('iOS: PrivacyInfo.xcprivacy ohne Tracking, ohne erhobene Daten, UserDefaults CA92.1', /<key>NSPrivacyTracking<\/key>\s*<false\/>/.test(pi) && /<key>NSPrivacyTrackingDomains<\/key>\s*<array\/>/.test(pi) &&
   /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/.test(pi) && /NSPrivacyAccessedAPICategoryUserDefaults<\/string>\s*<key>NSPrivacyAccessedAPITypeReasons<\/key>\s*<array>\s*<string>CA92\.1<\/string>/.test(pi));
-check('iOS: PrivacyInfo.xcprivacy im Xcode-Projekt (Verweis, Gruppe, Ressourcen)', (pbx.match(/PrivacyInfo\.xcprivacy/g) || []).length === 6 && /PrivacyInfo\.xcprivacy in Resources \*\/,/.test(pbx));
+check('iOS: PrivacyInfo.xcprivacy im Xcode-Projekt (Verweis, Gruppe, Ressourcen der Targets App und App Pflege)', (pbx.match(/PrivacyInfo\.xcprivacy/g) || []).length === 9 && /PrivacyInfo\.xcprivacy in Resources \*\/,/.test(pbx) && /PrivacyInfo\.xcprivacy in Resources \(App Pflege\) \*\/,/.test(pbx));
 const mf = R('app/android/app/src/main/AndroidManifest.xml'), der = R('app/android/app/src/main/res/xml/data_extraction_rules.xml');
 check('Android: dataExtractionRules gesetzt, Cloud-Sicherung und Geräteübertragung schließen alles aus', /android:dataExtractionRules="@xml\/data_extraction_rules"/.test(mf) && /android:allowBackup="false"/.test(mf) &&
   ['cloud-backup', 'device-transfer'].every((t) => { const m = der.match(new RegExp('<' + t + '>([\\s\\S]*?)</' + t + '>')); return m && ['root', 'file', 'database', 'sharedpref', 'external'].every((d) => m[1].includes('<exclude domain="' + d + '" path="." />')); }));

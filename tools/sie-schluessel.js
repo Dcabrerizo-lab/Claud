@@ -42,8 +42,9 @@ const KUERZEL_AUS = /^(t\.(asyl|eg|kg|krank|mu|zuk)|z\.(ggBezug|ggVsWg|wgKiz|kgZ
 // Kurzer Kern des Leistungs-Checks (src/schritte.js mit ctx.kurz, nur SoLo): Sammelfrage, Restzeit, „Genauer rechnen“, „Das hilft beim Ausfüllen“,
 // Schalter „Alle Fragen auf einer Seite“ (in der Variante verborgen). Die Pflege-Variante hat ihren eigenen Fragepfad (varFragen).
 const KURZ_NUR_SOLO = /^sf\.((k|g|brauchst|genau|rest|set)\.|(q|h)\.(lage|kinder12)$)/;
-// Hilfe: häufige Fragen und „Fehler melden“ (Prüfung 2.12.2026) sind in der Variante verborgen (VAR_PFLEGE in src/app.js)
-const HILFE_NUR_SOLO = /^hilfe\.(faq|fehler)\./;
+// Hilfe: häufige Fragen und „Fehler melden“ sind seit 05.12.2026 auch in der Variante sichtbar (Sie-Fassungen in src/lang/sie/), also erreichbar.
+// Muster bleibt für spätere Ausnahmen.
+const HILFE_NUR_SOLO = /^$^/;
 
 // Du-Anrede im Deutschen: Pronomen und Imperative (Liste aus allen Satzanfängen der App, von Hand ausgewählt)
 const DU = /(^|[^\wäöüßÄÖÜ])(du|dich|dir|dein|deine|deinen|deinem|deiner|deines|Du|Dich|Dir|Dein|Deine|Deinen|Deinem|Deiner|Deines|euch|euer|eure|euren|eurem|eurer)(?![\wäöüß])/;

@@ -638,5 +638,19 @@
   "bp.jc.was": "SoLo recalculează sumele din decizia dumneavoastră pentru o lună, cu aceleași reguli ca verificarea ajutoarelor: nevoile standard, nevoile suplimentare, chiria și încălzirea și venitul luat în calcul. Unde decizia dumneavoastră diferă de acest calcul general, SoLo arată locul. Ce înseamnă asta clarifică un centru de consiliere.",
   "bp.abgeben.amt": "Pașii următori: tipăriți, semnați și depuneți înainte de expirarea termenului – personal, cu ștampilă de primire pe copia dumneavoastră, sau prin poștă, cel mai bine ca scrisoare recomandată cu confirmare de depunere în cutie (Einwurf-Einschreiben). Un simplu e-mail de regulă nu ajunge.",
   "bp.abgeben.vermieter": "Pașii următori: semnați și trimiteți proprietarului astfel încât să puteți dovedi primirea (scrisoare recomandată Einwurf-Einschreiben sau predare contra chitanță). Păstrați o copie.",
-  "bp.abgeben.beratung": "Pașii următori: luați lista și decizia la centrul de consiliere. Acolo se poate verifica ce înseamnă diferențele. Fiți atent la termenul pentru contestație."
+  "bp.abgeben.beratung": "Pașii următori: luați lista și decizia la centrul de consiliere. Acolo se poate verifica ce înseamnă diferențele. Fiți atent la termenul pentru contestație.",
+  "hilfe.faq.kosten.a": "Nu. Autoritățile nu iau taxe pentru cererile de prestații sociale (§ 64 SGB X). Pot costa bani doar documentele pe care le obțineți din altă parte, de exemplu un certificat.",
+  "hilfe.faq.behoerde.a": "Nu. SoLo nu este o aplicație a unei autorități și nu aparține niciunei instituții. SoLo oferă o primă orientare, nu consultanță juridică. Cererea o depuneți dumneavoastră la autoritate, iar autoritatea decide.",
+  "hilfe.faq.daten.a": "Datele dumneavoastră rămân pe acest dispozitiv și sunt salvate criptat. SoLo nu are cont și nici server și nu trimite nimic. Părăsește dispozitivul doar ce distribuiți, trimiteți sau tipăriți dumneavoastră. Cu un PIN vă protejați datele în plus ({pfad}).",
+  "hilfe.faq.moeglich.a": "„{ja}”: după datele dumneavoastră, ajutorul se potrivește bine. „{vielleicht}”: depinde de lucruri pe care SoLo nu le poate verifica exact. O cerere poate merita totuși. SoLo nu promite niciodată nimic sigur – decide întotdeauna autoritatea.",
+  "hilfe.faq.aktuell.a": "Sumele și limitele provin din legi și tabele oficiale. Data o vedeți în {pfad}. Când se schimbă o lege, vine o actualizare. Dacă datele sunt prea vechi, SoLo afișează un avertisment.",
+  "hilfe.faq.falsch.f": "Ce faceți dacă rezultatul nu e corect?",
+  "hilfe.faq.falsch.a": "Verificați mai întâi datele și modificați-le dacă e nevoie. Dacă nu sunteți sigur(ă), depuneți totuși cererea: autoritatea verifică situația dumneavoastră reală. Dacă decizia autorității diferă de SoLo, vă rugăm să anunțați acest lucru prin „{fehler}” mai jos. Ajutor gratuit găsiți la serviciile de consiliere socială.",
+  "hilfe.faq.pin.a": "Fără PIN, datele salvate nu se pot deschide – aceasta este protecția. Nu există o ușă din spate. Prin „{knopf}” puteți șterge tot de pe acest dispozitiv și o puteți lua de la capăt.",
+  "hilfe.faq.offline.a": "Nu. Întrebările și rezultatul funcționează fără internet. Doar linkurile către autorități și servicii de consiliere deschid pagini pe internet.",
+  "hilfe.faq.datennutzung.a": "În setările Android, la SoLo pot apărea la „Utilizarea datelor” aproximativ 3–4 MB. Sunt date de fonturi, mai ales un font pentru emoji. Serviciile Google Play de pe dispozitivul dumneavoastră le descarcă pentru afișare. SoLo însuși nu trimite nimic.",
+  "hilfe.fehler.t": "Ceva nu funcționează sau un text e greșit? Butonul deschide un e-mail în programul dumneavoastră de e-mail. În el sunt doar versiunea aplicației, dispozitivul și limba, fără răspunsurile din chestionar. Nu se trimite nimic până nu atingeți dumneavoastră „Trimite”.",
+  "hilfe.fehler.technik.t": "SoLo a observat erori tehnice pe acest dispozitiv. Ele nu conțin răspunsuri din chestionar și se atașează doar dacă bifați căsuța.",
+  "hilfe.faq.pin.f": "Ați uitat PIN-ul?",
+  "hilfe.fehler.technik": "Atașați mesajul tehnic de eroare ({n})"
 }
