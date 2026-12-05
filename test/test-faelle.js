@@ -1054,14 +1054,19 @@ ck('[eu] EU-Bürger: Grundsicherung im Alter ausgeschlossen (§ 23 SGB XII) unte
 // Kinderzuschlag läuft schon (offener Einzelpunkt der Verkaufsreife-Prüfung Pflege 05.12.2026): Grundsicherungsgeld nur, wenn das Geld trotzdem
 // nicht reicht; der Kinderzuschlag zählt dann als Einkommen des Kindes (§ 6a Abs. 1 Nr. 3, Abs. 7 BKGG; § 11 Abs. 1 Satz 4 SGB II). Rechnung ohne ihn:
 // höchstens „möglich“, Hinweis vorn. Ohne laufenden Kinderzuschlag unverändert.
-{ const fam = (b) => ({ adults: 1, kids: 2, kidsU6: 1, einkommen: [{ art: 'lohn', b, n: b * 0.75 }], miete: 700, heizkosten: 80, mietstufe: '4', bundesland: 'BY', heute: 2026.9 });
-  // Unabhängige Prüfung PR #300, Punkt 3: Bleibt nach Abzug des Höchst-Kinderzuschlags (2 × 297 €) mehr als 100 €, bleibt „wahrscheinlich“
-  const viel = res({ ...fam(1800), bezug: { kiz: true } }).m.ggeld, wenig = res({ ...fam(2000), bezug: { kiz: true } }).m.ggeld, beide = res({ ...fam(2000), bezug: { kiz: true, wohngeld: true } }).m.ggeld;
-  ck('[gg-kizbezug] Kinderzuschlag läuft, Lücke 770 € (über 2 × 297 € + 100 €): „wahrscheinlich“, Hinweis vorn', viel.level === 'ja' && viel.tx[0][0] === 'weg.kizBezug', [viel.level, viel.tx.map((t) => t[0])]);
-  ck('[gg-kizbezug] Kinderzuschlag läuft, Lücke 620 € (darunter): höchstens „möglich“', wenig.level === 'vielleicht' && wenig.tx[0][0] === 'weg.kizBezug', [wenig.level, wenig.tx.map((t) => t[0])]);
+{ const fam = (n) => ({ adults: 1, kids: 2, kidsU6: 1, einkommen: [{ art: n ? 'lohn' : 'ohne', b: n ? Math.round(n / 0.75) : 0, n }], miete: 700, heizkosten: 80, mietstufe: '4', bundesland: 'BY', heute: 2026.9 });
+  // Unabhängige Prüfung PR #300 und Nachprüfung: KiZ setzt voraus, dass KiZ und Wohngeld zusammen den Bedarf decken (§ 6a Abs. 1 Nr. 3 BKGG).
+  // Abgezogen werden Höchst-Kinderzuschlag (2 × 297 €) und die untere Wohngeld-Schätzung; bleibt mehr als 100 €, bleibt „wahrscheinlich“.
+  for (const n of [1300, 1100]) {
+    const g = res({ ...fam(n), bezug: { kiz: true } }).m.ggeld;
+    ck('[gg-kizbezug] Nur Kinderzuschlag angekreuzt, ' + n + ' € netto: Wohngeld und Kinderzuschlag decken den Bedarf, höchstens „möglich“', g.level === 'vielleicht' && g.tx[0][0] === 'weg.kizBezug', [g.level, g.tx.map((t) => t[0])]);
+  }
+  const null0 = res({ ...fam(0), bezug: { kiz: true } }).m.ggeld;
+  ck('[gg-kizbezug] Kinderzuschlag läuft, kein Einkommen: Lücke bleibt groß, „wahrscheinlich“ mit Hinweis vorn', null0.level === 'ja' && null0.tx[0][0] === 'weg.kizBezug', [null0.level, null0.tx.map((t) => t[0])]);
+  const beide = res({ ...fam(1300), bezug: { kiz: true, wohngeld: true } }).m.ggeld;
   ck('[gg-kizbezug] Kinderzuschlag und Wohngeld laufen: beide Hinweise, höchstens „möglich“', beide.level === 'vielleicht' && beide.tx[0][0] === 'weg.kizBezug' && beide.tx.some((t) => t[0] === 'weg.wgBezug'));
-  ck('[gg-kizbezug] Ohne Bezug kein Kinderzuschlag-Hinweis', !res(fam(1800)).m.ggeld.tx.some((t) => t[0] === 'weg.kizBezug'));
-  ck('[gg-kizbezug] Grundsicherung im Alter und Hilfe zum Lebensunterhalt bleiben unberührt', !['gsa', 'hlu'].some((id) => res({ ...fam(1800), bezug: { kiz: true } }).m[id].tx.some((t) => t[0] === 'weg.kizBezug'))); }
+  ck('[gg-kizbezug] Ohne Bezug kein Kinderzuschlag-Hinweis', !res(fam(0)).m.ggeld.tx.some((t) => t[0] === 'weg.kizBezug'));
+  ck('[gg-kizbezug] Grundsicherung im Alter und Hilfe zum Lebensunterhalt bleiben unberührt', !['gsa', 'hlu'].some((id) => res({ ...fam(0), bezug: { kiz: true } }).m[id].tx.some((t) => t[0] === 'weg.kizBezug'))); }
 
 console.log(fails ? '\n' + fails + ' von ' + n + ' FEHLGESCHLAGEN' : '\nFall-Tests bestanden: ' + n + ' Prüfungen');
 process.exit(fails ? 1 : 0);

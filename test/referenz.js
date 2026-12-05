@@ -231,7 +231,7 @@ function euAus(h) {
   return e.aufenthalt === 'eu' && e.euJahre !== 'ab5' && e.euArbeit !== 'ja' && !selbst && !(h.p[0].art === 'lohn' && h.brutto > 0);
 }
 // Besondere Lagen: „wahrscheinlich“ wird „möglich“ (Eigentum, Verwandte in der Wohnung, teures Auto)
-function kappe(e, id, level, luecke) {
+function kappe(e, id, level, luecke, wgLo) {
   if (level !== 'ja') return level;
   // Wohngeld läuft schon: Grundsicherungsgeld, Grundsicherung im Alter und Hilfe zum Lebensunterhalt gibt es nur statt Wohngeld
   // (§ 7 Abs. 1 Satz 1 Nr. 1, 5, 6 WoGG, https://www.gesetze-im-internet.de/wogg/__7.html, Abruf 05.12.2026). Der Bedarf ist ohne das
@@ -241,9 +241,10 @@ function kappe(e, id, level, luecke) {
   // Kinderzuschlag läuft schon: Grundsicherungsgeld nur, wenn das Geld trotzdem nicht reicht; der Kinderzuschlag zählt dann als Einkommen
   // des Kindes (§ 6a Abs. 1 Nr. 3, Abs. 7 BKGG; § 11 Abs. 1 Satz 4 SGB II; gesetze-im-internet.de, Abruf 05.12.2026). Der Bedarf ist ohne den
   // Kinderzuschlag gerechnet -> höchstens „möglich“ (offener Einzelpunkt der Verkaufsreife-Prüfung Pflege 05.12.2026; App und Referenz gemeinsam).
-  // Unabhängige Prüfung PR #300: Bleibt nach Abzug des höchstmöglichen Kinderzuschlags (297 € je Kind, § 6a Abs. 2 BKGG) mehr als 100 €,
+  // Unabhängige Prüfung PR #300 und Nachprüfung: KiZ setzt voraus, dass KiZ UND Wohngeld zusammen Hilfebedürftigkeit vermeiden (§ 6a Abs. 1 Nr. 3 BKGG).
+  // wgLo = untere Wohngeld-Schätzung (wie die Karte). Bleibt nach Abzug des höchstmöglichen Kinderzuschlags (297 € je Kind, § 6a Abs. 2 BKGG) und wgLo mehr als 100 €,
   // bleibt „wahrscheinlich“. luecke = Lücke der Grundrechnung (wie gg0 in test/test-raster.js); ohne Angabe vorsichtig „möglich“.
-  if (e.bezug && e.bezug.kiz && id === 'ggeld' && !(luecke != null && Math.round(Math.round(luecke * 100) / 1000) * 10 - 297 * Math.max(1, haushalt(e).kids) > 100)) return 'vielleicht';
+  if (e.bezug && e.bezug.kiz && id === 'ggeld' && !(luecke != null && Math.round(Math.round(luecke * 100) / 1000) * 10 - 297 * Math.max(1, haushalt(e).kids) - (e.bezug.wohngeld ? 0 : wgLo || 0) > 100)) return 'vielleicht';
   const eig = e.wohnart === 'eigentum', verw = e.hhAndere === 'verwandte', auto = (Number(e.autoWert) || 0) > 15000 && !e.autoBraucht;
   if (eig && (id === 'ggeld' || id === 'gsa' || id === 'hlu' || id === 'wohngeld')) return 'vielleicht';
   if (verw && (id === 'ggeld' || id === 'wohngeld')) return 'vielleicht';
@@ -653,7 +654,8 @@ function grundsicherungsgeldStufe(e) {
   if (e2) lv = zusammen(lv, grundsicherungsgeld(haushalt(e2)).level);
   const g = kduGrenze(e);
   if (g && (Number(e.miete) || 0) > g) lv = zusammen(lv, grundsicherungsgeld(haushalt({ ...e, miete: g })).level);
-  return kappe(e, 'ggeld', lv, g0.luecke);
+  const w0 = wohngeld(h), wgLo = (w0.level === 'ja' || w0.level === 'vielleicht') && w0.betrag && w0.betrag[0] >= 10 ? w0.betrag[0] : 0;
+  return kappe(e, 'ggeld', lv, g0.luecke, wgLo);
 }
 function unterhaltsvorschuss(e, ggStufe) {
   const r = uvgOhneAufenthalt(e, ggStufe);

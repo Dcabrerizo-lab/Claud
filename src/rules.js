@@ -3603,18 +3603,23 @@ const Rules = (function () {
   // (§ 11 Abs. 1 Satz 4 SGB II). Die Karte rechnet ohne ihn (wegA nimmt nur Leistungen, die noch nicht laufen): höchstens „möglich“,
   // Hinweis vorn, Betrag bleibt als obere Grenze stehen (Muster wie wgBezugAnwenden). Quellen: https://www.gesetze-im-internet.de/bkgg_1996/__6a.html,
   // https://www.gesetze-im-internet.de/sgb_2/__11.html, https://www.gesetze-im-internet.de/sgb_2/__12a.html (Abruf 05.12.2026)
-  function kizBezugAnwenden(h, gg, basis) {
+  function kizBezugAnwenden(h, gg, basis, wgKarte, hK) {
     if (!h.bezug.kiz || !gg || (gg.level !== 'ja' && gg.level !== 'vielleicht') || gg.hl === 'vorrang' || gg.tx.some((t) => t[0] === 'weg.kizBezug')) return;
-    // Unabhängige Prüfung PR #300, Punkt 3: nicht pauschal „möglich“. Der laufende Kinderzuschlag ist höchstens Höchstbetrag × Kinder (§ 6a Abs. 2
-    // BKGG). Bleibt nach dessen Abzug vom geschätzten Betrag noch deutlich mehr (über 100 €), reicht das Geld auch mit Kinderzuschlag nicht:
-    // „wahrscheinlich“ bleibt. Sonst höchstens „möglich“. Der Hinweis rät, den Antrag bald zu stellen: Grundsicherungsgeld gibt es erst ab dem
-    // Antragsmonat (§ 37 Abs. 2 SGB II, https://www.gesetze-im-internet.de/sgb_2/__37.html, Abruf 05.12.2026).
-    // Betrag der Grundrechnung (ohne zweite Rechnung mit künftiger Leistung oder Mietgrenze), wie die Referenz test/referenz.js
-    const s = (basis || gg).tx.find((t) => /^schaetz\.(eins|spanne|mind)$/.test(t[0]));
-    const betrag = s ? s[1].a.eur : 0, rest = betrag - R.kiz.max * Math.max(1, h.children || 0);
-    if (gg.level === 'ja' && !(rest > R.kiz.restSicher)) { gg.level = 'vielleicht'; if (gg.hl === 'ja') gg.hl = 'vielleicht'; }
+    // Unabhängige Prüfung PR #300, Punkt 3 und Nachprüfung: Kinderzuschlag gibt es nur, wenn er ZUSAMMEN mit Wohngeld die Hilfebedürftigkeit
+    // vermeidet (§ 6a Abs. 1 Nr. 3 BKGG). Vom geschätzten Betrag der Grundrechnung werden deshalb abgezogen: höchstmöglicher Kinderzuschlag
+    // (Höchstbetrag × Kinder, § 6a Abs. 2 BKGG) und, wenn Wohngeld nicht schon läuft, die untere Wohngeld-Schätzung der Karte. Bleibt mehr als
+    // 100 €, reicht das Geld auch mit beidem nicht: „wahrscheinlich“ bleibt. Sonst höchstens „möglich“, ebenso wenn die Rechnung ohne den
+    // laufenden Kinderzuschlag „Wohngeld und Kinderzuschlag gehen vor“ ergäbe. Der Hinweis rät, den Antrag bald zu stellen: Grundsicherungsgeld
+    // gibt es erst ab dem Antragsmonat (§ 37 Abs. 2 SGB II). Quellen: gesetze-im-internet.de/bkgg_1996/__6a.html, sgb_2/__37.html, Abruf 05.12.2026.
+    const betragVon = (r, re) => { const x = r && (r.level === 'ja' || r.level === 'vielleicht') && r.tx.find((t) => re.test(t[0])); return x ? x[1].a.eur : 0; };
+    const betrag = betragVon(basis || gg, /^schaetz\.(eins|spanne|mind)$/);
+    const wgLo = h.bezug.wohngeld ? 0 : betragVon(wgKarte, /^schaetz\.(eins|spanne|mind)$/);
+    const rest = betrag - R.kiz.max * Math.max(1, h.children || 0) - wgLo;
+    const vorrang = !!hK && grundsicherungsgeld(Object.assign({}, hK, { bezug: Object.assign({}, hK.bezug, { kiz: false }) })).hl === 'vorrang';
+    if (gg.level === 'ja' && (!(rest > R.kiz.restSicher) || vorrang)) { gg.level = 'vielleicht'; if (gg.hl === 'ja') gg.hl = 'vielleicht'; }
     gg.tx = [['weg.kizBezug']].concat(gg.tx);
   }
+
 
   // Dauerhaft im Pflegeheim (pflegeHeim, Frage zurzeit nur in SoLo Pflege & Rente; Rechnen Fund 7): Grundsicherung, Hilfe zum Lebensunterhalt
   // und Wohngeld sind mit der Miete einer Wohnung gerechnet. Im Heim gilt anderes: notwendiger Lebensunterhalt in Einrichtungen (§ 27b Abs. 1
@@ -3648,6 +3653,7 @@ const Rules = (function () {
     const a1 = alg1(h), krg = krankengeld(h), eg = elterngeld(h);
     const zk = zukunft(inp, h, a1, krg, eg);
     let wg = wohngeld(h);
+    const wgBasis = wg;
     let kz = kinderzuschlag(h);
     // Seit 1.7.2026: Unterkunftskosten über dem Eineinhalbfachen der angemessenen Grenze werden auch im ersten Jahr nicht anerkannt
     // (§ 22 Abs. 1 Satz 6 SGB II, https://www.gesetze-im-internet.de/sgb_2/__22.html; § 35 Abs. 1 Satz 7 SGB XII, https://www.buzer.de/35_SGB_XII.htm;
@@ -3672,7 +3678,7 @@ const Rules = (function () {
     const but = bildungTeilhabe(h, wg, kz, gg, hlu);
     const wege = h.ohneWege ? null : wegeAnwenden(h, wg, kz, gg, gsa, lagen, lagenR);
     wgBezugAnwenden(h, [gg, gsa, hlu]);
-    kizBezugAnwenden(h, gg, ggBasis);
+    kizBezugAnwenden(h, gg, ggBasis, wgBasis, hK);
     const uvg = unterhaltsvorschuss(h, gg);
     const baf = bafoeg(h);
     const pf = pflege(h);
