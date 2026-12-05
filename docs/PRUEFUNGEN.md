@@ -498,3 +498,15 @@ Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: 
 **390-px-Test bei Pull Requests (B1):** Job „Oberfläche 390 px (beide Apps)“ in `ci.yml`, nur wenn ein PR Oberflächendateien ändert (Vorlage, CSS, `src/app.js` und Module mit Anzeige, `src/lang/*`, `src/variante/*`, `erweiterungen/*`, Bauskripte). Beide Apps bei 390 px, de + ar: Hauptseiten mit den Prüfungen aus `tools/bildvergleich.js` und eine kurze Klick-Runde (zwei Ebenen, 100 s je App); Ziel unter 5 Minuten.
 
 **Erster Lauf (05.12.2026):** behoben: SoLo Pflege & Rente, „Was steht mir zu?“ → Thema → Leistung → Zurück landete auf der Startseite mit offenem Such-Fenster statt auf dem Thema (Leistungskarten nutzten den Sprung der Suche; `src/app.js` senCtx, Test in `test/test-variante-pflege.js`). SoLo: Pflege → „Welche Unterstützung gibt es?“ → Pflegegrad X → „Höherstufung prüfen“ bzw. „Pflegegrad selbst einschätzen“ → Zurück führte zur Pflege-Auswahl statt zurück zur Liste des Pflegegrads (`src/app.js` paStartSeite, Test in `test/test-navigation.js`).
+## Dauerhafte Tests aus Block B (05.12.2026)
+
+Laufen bei jedem PR in der normalen CI (Listen `test/listen/oberflaeche.txt` bzw. `regeln.txt`). Alle Briefe sind erfunden; Daten relativ zu heute (laufen nie von selbst ab).
+
+| Test | Prüft |
+|---|---|
+| `test/test-rechtsbehelf-matrix.js` | Briefart × Stelle (Jobcenter, Sozialamt, Wohngeldstelle, Familienkasse, Pflegekasse, Rentenversicherung, Krankenkasse, Versorgungsamt, Finanzamt, Mahngericht) → angezeigter Rechtsbehelf (Widerspruch, Einspruch, Klage, keiner) und Frist; fehlende Belehrung (Jahr); Normen im Kopf der Datei (SGG §§ 66, 78, 84, 87; VwGO §§ 58, 68, 70, 74; AO §§ 347, 355, 356; FGO § 47; ZPO §§ 339, 692, 700). Dazu feste Musterbriefe `test/erweiterungen/muster/feste/` (Pflegekasse mit/ohne Gutachten, Einladung Begutachtung, Rentenbescheid, Anhörung, Widerspruchsbescheide). Beide Apps |
+| `test/test-gutachten-vollstaendig.js` | Gutachten-Import liest alle 6 Bereiche; fehlt ein Bereich oder eine Bewertung: Ergebnis gesperrt mit Hinweis, nie eine stille Punktzahl. Beide Apps |
+| `test/test-sie-dom.js` | Pflege-App ohne Du in de, ar, fa, fa-AF, en: alle Hauptseiten und „Brief prüfen“ (sichtbare Texte inkl. deutscher Ersatztexte), keine rohen Schlüssel. Ergänzt `test/test-sie-ebene.js` |
+| `test/test-sprachen-je-app.js` | Je App (SoLo, Start, Pflege) hat jede wählbare Sprache alle ausgelieferten Texte; im Code genannte Schlüssel haben Text |
+| `test/test-vorlesen.js` (Teil 14) | Pflege-App: Vorlesen-Knopf auf jeder Hauptseite, liest den Inhalt, nicht nur die Überschrift, nicht „Zurück“ |
+| `tools/startgroesse.js` | Startgrenze 3 MB: ab 98 % gelbe Warnung (`::warning::` in CI, Sammlung am Ende von `tools/tests.js`), rot erst über der Grenze |
