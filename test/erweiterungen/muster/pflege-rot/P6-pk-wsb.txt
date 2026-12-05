@@ -3,12 +3,12 @@ Widerspruchsausschuss
 Frau Gisela Beispiel
 Lindenallee 3a
 99999 Musterstadt
-Datum 24.11.2026
+Datum {BRIEFDATUM}
 
 Widerspruchsbescheid
 
 In dem Widerspruchsverfahren der Frau Gisela Beispiel gegen die Muster-Pflegekasse wegen Pflegegrad
-hat der Widerspruchsausschuss beschlossen: Der Widerspruch gegen den Bescheid vom 01.09.2026 wird zurückgewiesen.
+hat der Widerspruchsausschuss beschlossen: Der Widerspruch gegen den Bescheid vom {ALT} wird zurückgewiesen.
 
 Rechtsbehelfsbelehrung
 Gegen diesen Widerspruchsbescheid können Sie innerhalb eines Monats nach Bekanntgabe Klage beim Sozialgericht
