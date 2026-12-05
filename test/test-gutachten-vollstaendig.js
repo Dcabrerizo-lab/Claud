@@ -34,16 +34,16 @@ const KRIT = (m) => P.KRITERIEN.filter((k) => k.m === m).map((k) => k.id);
 // ---------- 1. Import (ohne Oberfläche) ----------
 {
   const r = I.lies(VOLL, P);
-  ok('[Import] vollständiges Gutachten: alle 48 Bewertungen der Bereiche 1–4 und 6 gelesen, keine fehlt', r.gefunden.length === 48 && r.fehlend.length === 0, [r.gefunden.length, r.fehlend]);
-  ok('[Import] vollständiges Gutachten: Bereich 5 gelesen und passt zu den gewichteten Punkten des Gutachtens', (r.m5Gefunden || []).join() === '5.1' && !(r.m5Unklar || []).length && r.angaben[5] && r.angaben[5].gewichtet === 5);
+  ok('Import: vollständiges Gutachten: alle 48 Bewertungen der Bereiche 1–4 und 6 gelesen, keine fehlt', r.gefunden.length === 48 && r.fehlend.length === 0, [r.gefunden.length, r.fehlend]);
+  ok('Import: vollständiges Gutachten: Bereich 5 gelesen und passt zu den gewichteten Punkten des Gutachtens', (r.m5Gefunden || []).join() === '5.1' && !(r.m5Unklar || []).length && r.angaben[5] && r.angaben[5].gewichtet === 5);
   const g = P.rechne({ alter: 82, stufen: r.stufen, m5: r.m5, inkontinenz: r.inkontinenz || {} });
-  ok('[Import] vollständiges Gutachten: 45 Punkte, Pflegegrad 2 (§ 15 SGB XI, Anlage 2)', g && Math.abs(g.gesamt - 45) < 1e-9 && g.pg === 2, g && [g.gesamt, g.pg]);
+  ok('Import: vollständiges Gutachten: 45 Punkte, Pflegegrad 2 (§ 15 SGB XI, Anlage 2)', g && Math.abs(g.gesamt - 45) < 1e-9 && g.pg === 2, g && [g.gesamt, g.pg]);
   for (const m of [1, 2, 3, 4, 6]) {
     const x = I.lies(ohneBereich(m), P);
-    ok(`[Import] ohne Bereich ${m}: alle ${KRIT(m).length} Bewertungen des Bereichs als fehlend gemeldet, die anderen gelesen`, KRIT(m).every((id) => x.fehlend.includes(id)) && x.fehlend.length === KRIT(m).length, x.fehlend);
+    ok(`Import: ohne Bereich ${m}: alle ${KRIT(m).length} Bewertungen des Bereichs als fehlend gemeldet, die anderen gelesen`, KRIT(m).every((id) => x.fehlend.includes(id)) && x.fehlend.length === KRIT(m).length, x.fehlend);
   }
   const x5 = I.lies(ohneBereich(5), P);
-  ok('[Import] ohne Bereich 5: keine Angaben zu Bereich 5 (wird von der App erfragt)', !(x5.m5Gefunden || []).length && !(x5.angaben && x5.angaben[5]) && x5.gefunden.length === 48, [x5.m5Gefunden, x5.angaben && x5.angaben[5]]);
+  ok('Import: ohne Bereich 5: keine Angaben zu Bereich 5 (wird von der App erfragt)', !(x5.m5Gefunden || []).length && !(x5.angaben && x5.angaben[5]) && x5.gefunden.length === 48, [x5.m5Gefunden, x5.angaben && x5.angaben[5]]);
 }
 
 // ---------- 2. Oberfläche ----------

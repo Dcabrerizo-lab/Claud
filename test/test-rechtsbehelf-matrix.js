@@ -110,12 +110,12 @@ const FAELLE = MATRIX.concat(MUSTER);
 // ---------- 1. Erkennung (ohne Oberfläche) ----------
 for (const x of FAELLE) {
   const v = L.vorschlag(x.text, null);
-  ok(`[Erkennung] ${x.id}: Stelle ${x.abs}, Art ${x.art}`, v.absender === x.abs && v.art === x.art && v.sicher, v);
-  ok(`[Erkennung] ${x.id}: ${x.wsb ? '' : 'kein '}Widerspruchsbescheid`, (L.unterart(x.text) === 'wsb') === !!x.wsb, L.unterart(x.text));
-  ok(`[Erkennung] ${x.id}: Briefdatum ${x.datum || DATUM}`, ['mb', 'vb'].includes(x.art) || L.lies(x.text, null).datum === iso(x.datum || DATUM), L.lies(x.text, null).datum);
+  ok(`Erkennung: ${x.id}: Stelle ${x.abs}, Art ${x.art}`, v.absender === x.abs && v.art === x.art && v.sicher, v);
+  ok(`Erkennung: ${x.id}: ${x.wsb ? '' : 'kein '}Widerspruchsbescheid`, (L.unterart(x.text) === 'wsb') === !!x.wsb, L.unterart(x.text));
+  ok(`Erkennung: ${x.id}: Briefdatum ${x.datum || DATUM}`, ['mb', 'vb'].includes(x.art) || L.lies(x.text, null).datum === iso(x.datum || DATUM), L.lies(x.text, null).datum);
 }
-ok('[Erkennung] Einladung zur Begutachtung: Termin', (L.begutachtung(muster('pk-einladung-begutachtung.txt')) || {}).frist === TERMIN);
-ok('[Erkennung] Anhörung: Frist im Brief', (L.fristFuer(muster('drv-anhoerung.txt'), 'anh') || {}).frist === FRIST);
+ok('Erkennung: Einladung zur Begutachtung: Termin', (L.begutachtung(muster('pk-einladung-begutachtung.txt')) || {}).frist === TERMIN);
+ok('Erkennung: Anhörung: Frist im Brief', (L.fristFuer(muster('drv-anhoerung.txt'), 'anh') || {}).frist === FRIST);
 
 // ---------- 2. Oberfläche: angezeigter Rechtsbehelf und Frist ----------
 function app(html) {
