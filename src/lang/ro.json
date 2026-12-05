@@ -1703,6 +1703,7 @@
   "weg.beide": "Bildung und Teilhabe (pachetul pentru educație și participare) și grădinița fără contribuția părinților există pe ambele căi.",
   "weg.dazu": "Pe lângă acestea pot fi potrivite",
   "h.vorrang": "Probabil o altă cale are prioritate",
+  "t.weg.wgBezug": "Primești deja Wohngeld. Acest ajutor nu se acordă în plus, ci doar în locul Wohngeld. Aplicația calculează aici fără Wohngeld-ul tău. Schimbarea merită de obicei doar dacă primești atunci mai mulți bani decât acum cu Wohngeld. Cere consiliere înainte de cerere. Poți rămâne la Wohngeld.",
   "t.weg.unklar": "Aplicația nu poate spune sigur care cale se aplică în cazul tău. Autoritățile verifică ce are prioritate.",
   "t.ggeld.vorrang": "Wohngeld și Kinderzuschlag probabil ajung pentru gospodăria ta. Atunci au prioritate și nu se acordă Grundsicherungsgeld. Autoritățile verifică acest lucru.",
   "t.ggeld.vorrangWg": "Wohngeld probabil ajunge pentru gospodăria ta. Atunci are prioritate și nu se acordă Grundsicherungsgeld. Autoritățile verifică acest lucru.",

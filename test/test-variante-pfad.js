@@ -106,6 +106,35 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   await warte(30);
   check('Ohne Kinder: kein Hinweis auf die App SoLo', !$('varKinderHinweis'));
 
+  // Verkaufsreife-Prüfung Pflege 05.12.2026, Bereich Rechnen (Funde 1, 2, 3, 8, 10)
+  // Fund 1: Wohngeld läuft schon -> Grundsicherung im Alter höchstens „möglich“, Hinweis „nur statt Wohngeld“ in Sie-Form auf der Karte
+  // (§ 7 Abs. 1 Satz 1 Nr. 5 WoGG, https://www.gesetze-im-internet.de/wogg/__7.html, Abruf 05.12.2026)
+  const karteVar = (st, id) => { w.__solo.set(Object.assign(JSON.parse(JSON.stringify(leer)), st)); return V.filter(w.__solo.eval()).results.find((r) => r.id === id); };
+  const rentnerin = { gebJahr: 1952, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 968, miete: 480, plz: '91207', plzOrt: 'ja', mietstufe: '3', vermoegen: 2000 };
+  const gsaOhne = karteVar(rentnerin, 'gsa');
+  check('[vr-rechnen-1] Rentnerin ohne laufendes Wohngeld: Grundsicherung „wahrscheinlich“, kein Bezugs-Hinweis', !!gsaOhne && gsaOhne.level === 'ja' && !gsaOhne.tx.some((t) => t[0] === 'weg.wgBezug'), gsaOhne && [gsaOhne.level, gsaOhne.tx]);
+  const gsaWg = karteVar(Object.assign({}, rentnerin, { bezug: { wohngeld: true } }), 'gsa');
+  check('[vr-rechnen-1] Rentnerin bezieht Wohngeld: Grundsicherung höchstens „möglich“, Hinweis steht vorn', !!gsaWg && gsaWg.level === 'vielleicht' && gsaWg.tx[0][0] === 'weg.wgBezug', gsaWg && [gsaWg.level, gsaWg.tx]);
+  await warte(30);
+  const gsaDom = d.querySelector('#cards article[data-id="gsa"]');
+  check('[vr-rechnen-1] … Karte zeigt den Hinweis in Sie-Form', !!gsaDom && gsaDom.textContent.includes(de0['t.weg.wgBezug']) && /^Sie bekommen schon Wohngeld\./.test(de0['t.weg.wgBezug']) && !/\b(du|dein|deinem)\b/i.test(de0['t.weg.wgBezug']), de0['t.weg.wgBezug']);
+  // Fund 2: Werkstatt und „5 Jahre eingezahlt“ -> nicht „Die Wartezeit ist erfüllt“ (§ 43 Abs. 6, § 50 Abs. 2 SGB VI: 20 Jahre)
+  const werk = { gebJahr: 1996, emStd: 'unter3', em5: true, bhPerson: 'erwVor25', gdb: '100', wfbm: true, ek1Art: 'wfbm', ek1Netto: 240, wohnform: 'eltern', vermoegen: 0 };
+  const emW = karteVar(werk, 'emrente');
+  check('[vr-rechnen-2] Werkstatt, 5 Jahre eingezahlt: Erwerbsminderungsrente „möglich“ mit Werkstatt-Hinweis', !!emW && emW.level === 'vielleicht' && emW.tx.some((t) => t[0] === 'emrente.werkstatt') && !emW.tx.some((t) => t[0] === 'emrente.ja'), emW && [emW.level, emW.tx]);
+  const emO = karteVar(Object.assign({}, werk, { wfbm: false, ek1Art: 'ohne', ek1Netto: '', wohnform: '' }), 'emrente');
+  check('[vr-rechnen-2] Ohne Werkstatt, 5 Jahre eingezahlt: unverändert „wahrscheinlich“', !!emO && emO.level === 'ja' && emO.tx.some((t) => t[0] === 'emrente.ja'), emO && [emO.level, emO.tx]);
+  // Fund 3: Du-Form in sichtbaren Hinweisen der Sie-App
+  ['z.ggVsWg', 'z.ggBezug', 't.ggeld.gemischt', 't.weg.wgBezug'].forEach((k) => check('[vr-rechnen-3] ' + k + ' in Sie-Form', typeof de0[k] === 'string' && !/(^|[^\wäöüß])(du|dich|dir|dein\w*|Lass)(?![\wäöüß])/.test(de0[k]) && /Sie|Ihr/.test(de0[k]), de0[k]));
+  // Fund 8: Wertmarke nur mit H, Bl (blind, hilflos) kostenlos, nicht mit aG (§ 228 Abs. 4 SGB IX,
+  // https://www.gesetze-im-internet.de/sgb_9_2018/__228.html, Abruf 05.12.2026)
+  check('[vr-rechnen-8] Wertmarke kostenlos: Satz nennt aG nicht', !/aG/.test(de0['t.ausweis.frei']) && /Wertmarke/.test(de0['t.ausweis.frei']), de0['t.ausweis.frei']);
+  // Fund 10: „10,8 %“ mit Komma
+  w.__solo.set(Object.assign(JSON.parse(JSON.stringify(leer)), { gebJahr: 1964, bhPerson: 'erwNach25', gdb: '50', ek1Art: 'lohn', ek1Brutto: 2500, ek1Netto: 1800, miete: 600, mietstufe: '3', vermoegen: 0 }));
+  await warte(30);
+  const srDom = d.querySelector('#cards article[data-id="srente"]');
+  check('[vr-rechnen-10] Altersrente für schwerbehinderte Menschen: „10,8 %“ mit Komma', !!srDom && srDom.textContent.includes('10,8 %') && !srDom.textContent.includes('10.8'), srDom && srDom.textContent.slice(0, 300));
+
   // Ablauf in der Oberfläche: Sammelfrage
   w.__solo.set({}); store['lotse.state'] = undefined;
   $('goSelbst').click(); await warte(10); $('sen-selbst-check').click(); await warte(10);
