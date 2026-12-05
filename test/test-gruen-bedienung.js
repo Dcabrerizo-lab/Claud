@@ -20,7 +20,7 @@ const tpl = fs.readFileSync(path.join(ROOT, 'src', 'template.html'), 'utf8');
 const stil = fs.readFileSync(path.join(ROOT, 'src', 'variante', 'pflege.html'), 'utf8');
 
 // ---- 1. Erst-Hinweis (gilt für beide Fassungen) ----
-check('Erst-Hinweis auf Unterseiten ohne Rand für die Werkzeuge, unter Lupe und Hilfe', /\.app:not\(\[data-ansicht="start"\]\) #firstNotice \{ margin-inline-end: 0; margin-top: var\(--wzh, 52px\); \}/.test(tpl));
+check('[gruen-bedienung] Erst-Hinweis auf Unterseiten ohne Rand für die Werkzeuge, unter Lupe und Hilfe', /\.app:not\(\[data-ansicht="start"\]\) #firstNotice \{ margin-inline-end: 0; margin-top: var\(--wzh, 52px\); \}/.test(tpl));
 check('Erst-Hinweis: alte Regel mit Rand var(--wz) entfernt', !/#firstNotice \{ margin-inline-end: var\(--wz/.test(tpl) && !/, \.app:not\(\[data-ansicht="start"\]\) #firstNotice \{ margin-inline-end: var/.test(tpl));
 check('Variante: kein zusätzlicher Rand im Absatz des Hinweises', !/#firstNotice p \{ padding-inline-end/.test(stil));
 
