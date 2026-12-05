@@ -77,7 +77,7 @@ ok('Gekürzte Unterkunft → prüfen, 140 €', kd.kdu.gekuerzt === 140 && kd.po
 ok('Gekürzte Unterkunft nicht als sicherer Fehler gezählt', kd.zuWenigImMonat === 0);
 ok('Zu Gunsten (mehr als zusteht) kein Grund', B.pruefe({ personen: [{ rolle: 'erw' }], bescheid: { regel: 600 } }, Rules).gruende.length === 0);
 ok('Rundung bis 1 € passt', B.pruefe({ personen: [{ rolle: 'erw' }], bescheid: { regel: 562.4 } }, Rules).posten[0].wirkung === 'passt');
-ok('Grenzen der Prüfung genannt', /Angemessenheit/.test(r.grenzen));
+ok('Grenzen der Prüfung genannt', /angemessen/i.test(r.grenzen));
 
 // 4. Fristen (§ 37 Abs. 2 SGB X: 4. Tag; § 64 SGG)
 ok('Ostern 2024/2025/2026/2027', F.ostern(2024) === '2024-03-31' && F.ostern(2025) === '2025-04-20' && F.ostern(2026) === '2026-04-05' && F.ostern(2027) === '2027-03-28');

@@ -83,7 +83,7 @@
   "bp.pf.h": "Bakım raporunu kontrol et",
   "bp.pf.p": "Raporu tara veya bir PDF seç. SoLo puanları yeniden hesaplar.",
   "bp.sa.h": "Yaşlılıkta temel güvence (Grundsicherung im Alter) kararını kontrol et",
-  "briefe.nurDe": "Form ve sonuç şimdilik sadece Almanca. Resmî kurumlara yazılan mektuplar her zaman Almancadır.",
+  "briefe.nurDe": "Resmî kurumlara ve ev sahibine yazılan mektuplar her zaman Almancadır. Bazı bölümler şimdilik sadece Almanca.",
   "plz.wohnort": "Oturduğun yer: {ort} · Kira kademesi {stufe}",
   "plz.aendern": "Değiştir",
   "plz.stimmt": "Yer doğru mu? Kira kademesi posta koduna değil, belediyene bağlıdır.",

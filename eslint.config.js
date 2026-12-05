@@ -14,7 +14,8 @@ const appNamen = Object.fromEntries([
   'Weitergabe', // src/weitergabe.js (QR-Code und SoLo-Datei)
   'Krypto', // src/krypto.js (gemeinsame Verschlüsselung für Vorgänge und Weitergabe)
   'Geraet', // src/geraet.js (Geräteschlüssel: gespeicherte Angaben immer verschlüsselt)
-  'Rules', 'Fmt', 'Plz', 'Behoerden', 'Formulare', 'I18N', 'I18N_EINFACH', 'PFLEGE_EINFACH',
+  'Kontoauszug', // src/kontoauszug.js (Werte vom Kontoauszug übernehmen)
+  'Rules', 'Fmt', 'Plz', 'Behoerden', 'Formulare', 'Ausfuellhilfe', 'AusfuellhilfeDaten', 'PdfAusfuellen', 'I18N', 'I18N_EINFACH', 'PFLEGE_EINFACH',
   'BriefLesen', 'PflegeAssistent', 'Pflege', 'PflegeFragen', 'PflegeImport',
   'BescheidGSA', 'BescheidKiZ', 'BescheidSGB2', 'BescheidWG', 'Fristen', 'Nebenkosten',
   'Widerspruch', 'Lizenz', 'Profi', 'BRIEF_EINFACH', 'BRIEF_SIE', 'Haushalt', 'Ausziehen', 'Schulden', 'Geld', 'Navigation', 'Schritte', 'FristenOrdner', 'Antraege', 'Klient', 'Suche', 'Bausteine', 'DeNetz', 'Mehrarbeit', 'Beratung', 'LIZENZ_SCHLUESSEL', 'DEMO_LIZENZ', 'Vorgaenge',
@@ -32,6 +33,17 @@ module.exports = [
       sourceType: 'script',
       globals: { ...globals.browser, ...globals.commonjs, ...appNamen },
     },
+    rules: regeln,
+  },
+  {
+    // Installierbare Web-App (scripts/build-pwa.js): Seite (Browser) und Service Worker
+    files: ['src/pwa/registrierung.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.browser } },
+    rules: regeln,
+  },
+  {
+    files: ['src/pwa/sw.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.serviceworker } },
     rules: regeln,
   },
   {

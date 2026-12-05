@@ -148,7 +148,7 @@ sinnvolle Klassen (9, 35, 42, 45). (d) Eine Registerrecherche (DPMA, TMview, EUI
 **E. Datenschutz, Impressum, Anschriften**
 
 **E15.** `datenschutz.html` / `datenschutz-ios.html` (inkl. Hosting GitHub Pages, ML Kit auf Android mit abgeschaltetem Diagnoseversand,
-lokale Mitteilungen) und Impressum nach § 5 DDG (Name vollständig? iOS-Impressum mit Anbieterin Natascha). Beleg zu ML Kit: `docs/PLAY-DATENSICHERHEIT.md`.
+lokale Mitteilungen) und Impressum nach § 5 DDG (Name vollständig? iOS-Impressum mit Anbieterin Natascha). Beleg zu ML Kit: `docs/PLAY-DATENSICHERHEIT.md`. **Nächstes Update:** Kontoauszug übernehmen, PDF-Formular ausfüllen und installierbare Web-App sind in der Datenschutzerklärung beschrieben (Stand 03.12.2026, Fable-geprüft gegen den Code). Frage dazu: Ein Kontoauszug kann besondere Kategorien nach Art. 9 DSGVO zeigen (Arztpraxis, Gewerkschaft, Kirche) – reicht der Rechtsgrundlagen-Absatz (bisher nur Gesundheitsangaben genannt)? Passt „keine Server“ im Kurztext noch, wenn die Web-App von GitHub Pages kommt?
 
 **E16.** Anschriften: PVOG-Suchdienst (öffentlich), BayernPortal, Impressen der Behörden; je Anschrift Quelle und Datum; unsichere Fälle nur Art der Stelle.
 Reicht „Bitte vor dem Absenden prüfen“?
@@ -159,6 +159,7 @@ Reicht „Bitte vor dem Absenden prüfen“?
 - **Mitgelieferte Vordrucke gibt es nicht** (`content/formulare/` entfernt). „Formular erklären lassen“ ist ausgeblendet. Erkennt die App ein Antragsformular,
   verweist sie auf „Antrag vorbereiten“ und die **Links zu den amtlichen Formularseiten** in den Ergebnis-Karten. Sie füllt keine amtlichen Vordrucke aus.
 - Geplant: feste Ausfüllhilfen und später das Übertragen in vom Nutzer geladene amtliche PDF (siehe B9).
+- Umsetzung fürs nächste Update (03.12.2026, in der Start-Version aus): feste Ausfüllhilfen für 5 Anträge; PDF-Übertragung nur Textfelder mit Stammdaten (Name, Geburtsdatum, Anschrift, Telefon), nie Ankreuzfelder, Beträge oder Unterschrift, Kontrollansicht mit Hinweis „Bitte alle Felder prüfen, du unterschreibst den Antrag.“, neue Datei statt Original (Einzelheiten `docs/AUSFUELLHILFE.md`).
 
 ## 5. Fachliche Prüfung der Rechenregeln (optional, stichprobenartig)
 - `docs/PRUEFLISTE.md`: je Leistung Voraussetzungen, Freibeträge, Sonderregeln mit Status (✓ gerechnet, ◐ Hinweis/„möglich“, ○ nicht gerechnet).

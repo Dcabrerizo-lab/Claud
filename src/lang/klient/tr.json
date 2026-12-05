@@ -97,5 +97,14 @@
   "kb.vorschau": "Sayfanın önizlemesini göster",
   "kb.vorschau.zu": "Önizlemeyi gizle",
   "kw.qr.zuViel": "Bu bir QR kodu için fazla. SoLo dosyası olarak paylaş veya daha az işaretle.",
-  "kw.imp.pinZeigen": "PIN'i göster"
+  "kw.imp.pinZeigen": "PIN'i göster",
+  "kb.gs.schalter": "Görüşme görünümü (iki dilli)",
+  "kb.gs.t": "Sonucu, mektup açıklamasını, süreleri ve bakım yardımlarını yan yana gösterir: solda danışanın dilinde, sağda Almanca. Telefonda her kartta „Almanca göster“ düğmesi vardır.",
+  "kb.gs.nurFremd": "Yalnızca uygulama Almancaya ayarlı değilse çalışır.",
+  "kb.gs.lizenz": "Danışmanlık merkezleri için profesyonel lisans ile.",
+  "kb.gs.beratung": "Danışmanlık modu açıkken çalışır.",
+  "kb.gs.links": "Danışanın dili",
+  "kb.gs.rechts": "Almanca",
+  "kb.gs.de": "Almanca göster",
+  "kb.gs.zurueck": "Kendi dilime dön"
 }

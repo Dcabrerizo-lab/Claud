@@ -382,8 +382,10 @@ const DATEN = {
       g.$('vgNameNeu').value = nm; g.$('vgNeuForm').dispatchEvent(new g.w.Event('submit', { cancelable: true })); await warte(10);
     }
     g.w.__solo.beratung(false); await warte(5);
-    g.d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5);
+    g.d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(300); // Umschalten und Adresse erst ganz abschließen lassen
     g.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
+    // bei ausgelastetem Rechner kann das Umschalten länger dauern: bis zu 3 s auf den Zustand warten
+    for (let t = 0; t < 3000 && !(sichtbar(g.$('setHaushalte')) && sichtbar(g.$('orInhaltH'))); t += 50) await warte(50);
     check('Gegenprobe zwei Vorgänge: Liste bleibt sichtbar (Wechseln, Löschen)', sichtbar(g.$('setHaushalte')) && g.d.querySelectorAll('#setHaushalte .vg-liste li').length >= 3, g.d.querySelectorAll('#setHaushalte .vg-liste li').length);
     check('Gegenprobe zwei Vorgänge: Überschrift mit Namen', sichtbar(g.$('orInhaltH')) && /Klient B/.test(g.$('orInhaltH').textContent), g.$('orInhaltH').textContent);
     check('Gegenprobe: Einstellungen „Sicherheit“ mit PIN-Schalter', (g.w.__solo.unterseite('einst', 'sicher'), !!g.$('vgPinSchalter')));

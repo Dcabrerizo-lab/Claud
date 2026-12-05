@@ -129,7 +129,7 @@
   "bp.pf.h": "Check a care assessment",
   "bp.pf.p": "Scan the assessment or choose a PDF. SoLo recalculates the points.",
   "bp.sa.h": "Check a decision on basic income support in old age (Grundsicherung im Alter)",
-  "briefe.nurDe": "The form and the result are only available in German for now. Letters to authorities are always in German.",
+  "briefe.nurDe": "Letters to authorities and landlords are always in German. Some parts are currently only available in German.",
   "plz.wohnort": "Place of residence: {ort} · Rent level {stufe}",
   "plz.aendern": "Change",
   "plz.stimmt": "Is the place right? The rent level depends on your municipality, not on the postcode.",
