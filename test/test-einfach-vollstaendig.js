@@ -33,6 +33,8 @@ UNTER.push('behoerden');
 // anderer Aufbau: pfl.text.1.1.0 → text["1.1"][0]); dort geprüft über pflegeEinfach(). pfl.m5Oft.* außer 5.12 baut erweiterungen/pflege-fragen.js
 // in Einfacher Sprache aus dem Standardtext (kurze „Wie oft …?“-Frage).
 UNTER.push('pflege');
+// Zusatzfragen und Heim-Texte von SoLo Pflege & Rente (src/lang/sen-fragen/, 05.12.2026)
+UNTER.push('sen-fragen');
 const PE = JSON.parse(fs.readFileSync(path.join(DIR, 'einfach', 'pflege', 'pflege.json'), 'utf8'));
 function pflegeEinfach(k) {
   if (/^pfl\.p[ui]\./.test(k)) return false;

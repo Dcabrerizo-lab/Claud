@@ -24,7 +24,12 @@ const VARIANTEN = {
   solo: { name: 'SoLo', kurzname: 'SoLo', appId: 'com.Sozialleistungslotse', datei: 'sozialleistungslotse.html', i18n: 'i18n.js', sprachOrdner: ['vorlesen'], skripte: ['vorlesen.js'], teile: null, ohne: [] },
   pflege: {
     name: 'SoLo Pflege & Rente', kurzname: 'SoLo Pflege', titel: 'SoLo <span class="sub">Pflege &amp; Rente</span>', appId: 'com.Sozialleistungslotse.pflege', datei: 'solo-pflege.html', i18n: 'i18n-pflege.js',
-    sprachOrdner: ['sen-ui', 'senioren', 'vorlesen', 'sen-ux', 'sie'], skripte: ['senioren.js', 'vorlesen.js'], teile: 'pflege.html',
+    sprachOrdner: ['sen-ui', 'senioren', 'vorlesen', 'sen-ux', 'sen-fragen', 'sie'], skripte: ['senioren.js', 'vorlesen.js'], teile: 'pflege.html',
+    // Paschtu und Somali bietet SoLo Pflege & Rente nicht an (Entscheidung David 05.12.2026, Verkaufsreife-Prüfung Pflege, Sprachen F1/F2): Die
+    // Pflege-Einschätzung und die Seiten für Angehörige sind dort nicht übersetzt und nicht muttersprachlich geprüft. Nicht in der Sprachwahl,
+    // keine Sprachdaten im Paket; gespeicherte Wahl ps/so → Deutsch mit Hinweis (src/app.js SPRACHEN_AUS). SoLo bleibt unverändert (13 Sprachen).
+    // Wieder anbieten: Sprache hier streichen (und src/lang/senioren/, src/lang/sen-fragen/ ergänzen).
+    sprachenAus: ['ps', 'so'],
     // Teile, die es in SoLo Pflege nicht gibt (Startgröße unter 3 MB): Module und ihre Texte; src/app.js prüft window.Ausziehen/window.Haushalt
     ohne: ['ausziehen', 'haushalt', 'antraege'],
     // Eigene Versionsnummer (Auftrag David 05.12.2026, docs/VARIANTE-PFLEGE.md „Version“): Start mit 1.0.0 statt der SoLo-Nummer aus package.json.
@@ -72,7 +77,7 @@ function variante(v, u) {
   const name = v || process.env.VARIANTE || 'solo';
   if (!VARIANTEN[name]) throw new Error('Unbekannte VARIANTE: ' + name + ' (bekannt: ' + Object.keys(VARIANTEN).join(', ') + ')');
   const vari = Object.assign({ id: name }, VARIANTEN[name]);
-  const um = name === 'solo' ? umfang(u) : umfang('voll');
+  const um = name === 'solo' ? umfang(u) : Object.assign({}, umfang('voll'), vari.sprachenAus ? { sprachenAus: vari.sprachenAus } : {});
   vari.umfang = um;
   if (um.id !== 'voll') {
     vari.sprachOrdner = vari.sprachOrdner.concat(um.sprachOrdner || []);
@@ -393,6 +398,8 @@ function render(opts = {}) {
   if (vari.umfang.id !== 'voll') parts.app = parts.app.replace("/*UMFANG*/ 'voll'", () => JSON.stringify(vari.umfang.id)).replace('/*BEREICHE-AUS*/ []', () => JSON.stringify(vari.umfang.aus))
     .replace('/*ORDNER-TEILE*/ null', () => (vari.umfang.ordner ? JSON.stringify(vari.umfang.ordner) : 'null'))
     .replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus || []));
+  // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
+  if (vari.umfang.id === 'voll' && (vari.umfang.sprachenAus || []).length) parts.app = parts.app.replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus));
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
