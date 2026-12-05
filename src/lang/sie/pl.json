@@ -628,6 +628,7 @@
   "hilfe.fehler.t": "Coś nie działa albo tekst jest błędny? Przycisk otwiera e-mail w Pana/Pani programie pocztowym. Są w nim tylko wersja aplikacji, urządzenie i język, bez odpowiedzi z kwestionariusza. Nic nie zostanie wysłane, dopóki Pan/Pani sam(a) nie dotknie „Wyślij”.",
   "hilfe.fehler.technik.t": "SoLo zauważył błędy techniczne na tym urządzeniu. Nie zawierają one odpowiedzi z kwestionariusza i są dołączane tylko wtedy, gdy zaznaczy Pan/Pani pole.",
   "hilfe.fehler.technik": "Dołączyć techniczny komunikat o błędzie ({n})",
-  "t.weg.kizBezug": "Kinderzuschlag jest już wypłacany. Grundsicherungsgeld wchodzi w grę tylko wtedy, gdy pieniędzy mimo to nie wystarcza. Kinderzuschlag liczy się wtedy jako dochód dzieci. Aplikacja liczy tutaj bez niego, więc kwota może być za wysoka. Przed złożeniem wniosku warto skorzystać z porady.",
-  "t.ggeld.mehrBeh": "Dla dziecka z niepełnosprawnością od 15 lat może dojść dodatek (35 % przy pomocy w szkole lub nauce zawodu, 17 % przy oznaczeniu G). Warto podać to we wniosku."
+  "t.weg.kizBezug": "Kinderzuschlag jest już wypłacany. Grundsicherungsgeld wchodzi w grę, jeśli pieniędzy mimo to nie wystarcza. Kinderzuschlag liczy się wtedy jako dochód dzieci; aplikacja liczy tutaj bez niego. Mimo to warto złożyć wniosek wkrótce: Grundsicherungsgeld przysługuje dopiero od miesiąca złożenia wniosku (§ 37 Abs. 2 SGB II).",
+  "t.ggeld.mehrBeh": "Dla dziecka z niepełnosprawnością od 15 lat może dojść dodatek (35 % przy pomocy w szkole lub nauce zawodu, 17 % przy oznaczeniu G). Warto podać to we wniosku.",
+  "bp.pv.t": "W prywatnym ubezpieczeniu pielęgnacyjnym nie ma sprzeciwu (Widerspruch) z ustawowym terminem. Można napisać do ubezpieczyciela swoje zastrzeżenia i zażądać nowej oceny. Jeśli w piśmie podano termin na zastrzeżenia, warto go dotrzymać. Skarga do Sozialgericht jest możliwa."
 }

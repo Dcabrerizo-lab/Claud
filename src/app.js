@@ -5441,7 +5441,9 @@
         var pkN = window.PruefpaketPflege && window.PruefpaketPflege.gelesen ? window.PruefpaketPflege.gelesen() : null;
         elNachricht(pkN === 0 ? t('el.erkanntOhne', { titel: ppEin(r.titel) }) : t('el.erkanntPk', { titel: ppEin(r.titel) }), pkN !== 0);
         // Pflegebescheid (nicht nur Gutachten): Widerspruchsfrist mit „Frist merken“ (Prüfung Bedienung 02.12.2026)
-        if (BriefLesen.bescheidMerkmale(text) && window.PruefpaketFrist) window.PruefpaketFrist.monat($('elErg'), { datum: r.datum, stelle: 'pk', text: text });
+        // Private Pflegeversicherung (Medicproof): kein Verwaltungsakt, keine Widerspruchsfrist (§ 54 Abs. 5 SGG; erweiterungen/vorschau.js PV_TEXT)
+        if (BriefLesen.privatPflege && BriefLesen.privatPflege(text) && window.PruefpaketFrist && window.PruefpaketFrist.privat) window.PruefpaketFrist.privat($('elErg'));
+        else if (BriefLesen.bescheidMerkmale(text) && window.PruefpaketFrist) window.PruefpaketFrist.monat($('elErg'), { datum: r.datum, stelle: 'pk', text: text });
         return;
       }
       var n = window.PruefpaketLesen ? window.PruefpaketLesen.fuelle(abs, r, haushalt(), elQuelle) : 0;

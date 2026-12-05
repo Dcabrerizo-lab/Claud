@@ -12,7 +12,7 @@
   "sux.a.paarJa": "Ja, beide",
   "sux.a.paarNein": "Nein, eine Person ist jünger",
   "sux.h.bhPerson": "Kind ab 18: nur wenn die Behinderung schon vor dem 25. Geburtstag bestand (wichtig für das Kindergeld). Das Kind darf heute auch älter als 25 Jahre sein. Sonst „eine erwachsene Person“ wählen. Arbeiten Sie selbst in einer Werkstatt, wählen Sie „eine erwachsene Person“.",
-  "sux.jc.hinweis": "Jobcenter: Wer das Rentenalter noch nicht erreicht hat und arbeiten kann, bekommt Hilfe zum Leben meist vom Jobcenter (Grundsicherungsgeld). Nach Ihren Angaben kann das für Ihren Haushalt in Frage kommen. Diese App rechnet diese Leistung nicht aus. Fragen Sie beim Jobcenter nach oder nutzen Sie die App SoLo.",
+  "sux.jc.hinweis": "Jobcenter: Wer das Rentenalter noch nicht erreicht hat und arbeiten kann, bekommt Hilfe zum Leben meist vom Jobcenter (Grundsicherungsgeld). Nach Ihren Angaben kann das für Ihren Haushalt in Frage kommen. Diese App rechnet diese Leistung nicht aus. Fragen Sie beim Jobcenter nach oder nutzen Sie die App SoLo. Bekommen Sie schon eine Altersrente, auch vorzeitig, ist nicht das Jobcenter zuständig, sondern das Sozialamt (§ 7 Abs. 4 SGB II).",
   "sux.hoeher.text": "Antrag an die Pflegekasse und Liste für die Beratung",
   "t.pflege.heim": "Im Pflegeheim gibt es kein Pflegegeld und keinen Entlastungsbetrag. Stattdessen zahlt die Pflegekasse bei Pflegegrad {pg} {betrag} im Monat direkt an das Heim. Mehr dazu auf der Karte „Hilfe zur Pflege“.",
   "t.pflege.heim1": "Im Pflegeheim gibt es bei Pflegegrad 1 einen Zuschuss von {betrag} im Monat. Den Entlastungsbetrag für die Pflege zu Hause gibt es im Heim nicht.",

@@ -161,6 +161,38 @@ const woerter = (s) => s.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).len
       ok(T('ohne Skriptfehler (Einspruchsentscheidung)'), !a.errors.length, a.errors);
     }
     {
+      // Unabhängige Prüfung PR #300, Punkt 1: Hausbesuch mit angekündigtem Anruf ist keine Begutachtung am Telefon
+      const BL = require('../erweiterungen/brief-lesen.js');
+      const haus = 'Medizinischer Dienst Musterland\nIhre Pflegekasse hat uns mit der Begutachtung beauftragt.\nUnser Gutachter besucht Sie am 12.12.2026 um 10:00 Uhr in Ihrer Wohnung.\n';
+      for (const satz of ['Die Gutachterin wird Sie am Vortag anrufen, um den Termin zu bestätigen.', 'Unsere Gutachterin ruft Sie kurz vorher an.', 'Wir werden Sie gegebenenfalls vorab anrufen.']) {
+        ok(T('[d-telefon-nein] Hausbesuch mit „' + satz.slice(0, 30) + '…“: keine Telefon-Begutachtung'), BL.begutachtung(haus + satz) && !BL.telefonisch(haus + satz));
+      }
+      const a = app(html(v, u)); await warte(60);
+      await a.brief(haus + 'Die Gutachterin wird Sie am Vortag anrufen, um den Termin zu bestätigen.', null);
+      const erg = a.$('elErg').textContent;
+      ok(T('[d-telefon-nein] Oberfläche: Hinweise für den Hausbesuch („Am Termin zu Hause sein“)'), /Am Termin zu Hause sein/.test(erg) && !a.d.querySelector('#elErg .pp-pk-telefon'), erg.slice(0, 300));
+      const b = app(html(v, u)); await warte(60);
+      await b.brief(rot('P4-md-telefon.txt'), null);
+      ok(T('[d-telefon] Telefon-Hinweis nennt § 66 SGB I und die Ausschlüsse nach § 142a Abs. 2 SGB XI, nicht § 18a'), /§ 66 SGB I/.test(b.$('elErg').textContent) && /§ 142a Abs\. 2 SGB XI/.test(b.$('elErg').textContent) && !/§ 18a/.test(b.$('elErg').textContent));
+    }
+    {
+      // Unabhängige Prüfung PR #300, Punkt 2: private Pflegeversicherung – kein Verwaltungsakt, keine Widerspruchsfrist (§ 54 Abs. 5 SGG)
+      const a = app(html(v, u)); await warte(60);
+      await a.brief(rot('P7-ppv-mitteilung.txt'), null);
+      await a.datumOk();
+      const t1 = a.text();
+      ok(T('[d-ppv] Mitteilung der privaten Pflegeversicherung: kein „Widerspruch bis …“, Hinweis ohne gesetzliche Frist'), !/Widerspruch bis|Klage bis/.test(t1) && /keinen Widerspruch mit gesetzlicher Frist/.test(t1) && /Sozialgericht/.test(t1), t1.slice(0, 600));
+      ok(T('[d-ppv] kein „Frist merken“ oben'), !a.d.querySelector('#elErg .frist-merken, #elErg [data-frist-merken]') && !/Frist merken/.test(a.$('elErg').textContent));
+      a.$('pf-datum').value = '2026-01-10'; a.$('pf-datum').dispatchEvent(new a.w.Event('input', { bubbles: true })); a.$('pf-datum').dispatchEvent(new a.w.Event('change', { bubbles: true })); await warte(20);
+      if (a.$('pf-wid-mehr')) a.$('pf-wid-mehr').open = true;
+      a.klick(a.$('pf-wid-mach')); await warte(30);
+      const fr = a.$('pf-frist').textContent, vb = a.$('pf-vorbei').textContent;
+      ok(T('[d-ppv] Pflege-Seite: kein § 44 SGB X, keine abgelaufene Frist, kein „Frist merken“, Hinweis private Versicherung'), /keinen Widerspruch mit gesetzlicher Frist/.test(fr + vb) && !/§ 44|Frist für den Widerspruch|Widerspruch bis/.test(fr + vb) && !a.$('pf-merken') && !a.$('pf-frist').classList.contains('frist'), [fr, vb]);
+      if (sie) ok(T('[d-ppv] Sie-Form'), /Sie können dem Versicherungsunternehmen Ihre Einwände/.test(fr + vb) && !S.hatDu(fr + vb), fr + vb);
+      else ok(T('[d-ppv] SoLo duzt'), /Du kannst dem Versicherungsunternehmen deine Einwände/.test(fr + vb), fr + vb);
+      ok(T('ohne Skriptfehler (private Pflegeversicherung)'), !a.errors.length, a.errors);
+    }
+    {
       // 4.5.16: Bereich 5 passt nach Anlage 2 (10 gewichtete Punkte), 5.16 ist nicht gelesen (1 bis 3 Einzelpunkte wären möglich)
       const a = app(html(v, u)); await warte(60);
       await a.brief(rot('G2-gutachten-516.txt'), 'pk');

@@ -140,7 +140,8 @@ const M = [
   // Offene Einzelpunkte der Verkaufsreife-Prüfung Pflege 05.12.2026: laufendes Wohngeld / laufender Kinderzuschlag, Werkstatt 20 Jahre
   ['Wohngeld läuft: Grundsicherung, Grundsicherungsgeld, Hilfe zum Lebensunterhalt bleiben „wahrscheinlich“ (wgBezugAnwenden)', "      if (r.level === 'ja') { r.level = 'vielleicht'; if (r.hl === 'ja') r.hl = 'vielleicht'; }\n      r.tx = [['weg.wgBezug']]", "      r.tx = [['weg.wgBezug']]"],
   ['Wohngeld läuft: kein Hinweis „nur statt Wohngeld“ (wgBezugAnwenden fehlt)', '    wgBezugAnwenden(h, [gg, gsa, hlu]);\n', ''],
-  ['Kinderzuschlag läuft: Grundsicherungsgeld bleibt „wahrscheinlich“ (kizBezugAnwenden)', "    if (gg.level === 'ja') { gg.level = 'vielleicht'; if (gg.hl === 'ja') gg.hl = 'vielleicht'; }\n", ''],
+  ['Kinderzuschlag läuft: Grundsicherungsgeld bleibt „wahrscheinlich“ (kizBezugAnwenden)', "if (gg.level === 'ja' && !(rest > R.kiz.restSicher))", "if (false)"],
+  ['Kinderzuschlag läuft: Höchstbetrag des Kinderzuschlags nicht abgezogen', 'rest = betrag - R.kiz.max * Math.max(1, h.children || 0);', 'rest = betrag;'],
   ['Werkstatt: Erwerbsminderungsrente erst nach 21 statt 20 Jahren (ohne Angabe zur Arbeitszeit)', 'if (!h.emStd && h.wfbm) return h.wfbmJahre >= 20 ?', 'if (!h.emStd && h.wfbm) return h.wfbmJahre >= 21 ?'],
   ['Werkstatt: Erwerbsminderungsrente schon nach 19 Jahren (mit „weniger als 3 Stunden“)', '    if (h.wfbm) return h.wfbmJahre >= 20 ?', '    if (h.wfbm) return h.wfbmJahre >= 19 ?']
 ];

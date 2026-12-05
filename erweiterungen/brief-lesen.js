@@ -709,8 +709,13 @@ const BriefLesen = (function () {
   // 05.12.2026): strukturiertes Telefoninterview, ergänzend oder statt der Untersuchung im Wohnbereich; der Wunsch nach einem Besuch zu Hause
   // hat Vorrang (Abs. 4). Nur zusammen mit begutachtung(text) verwenden (offener Punkt der Zweitprüfung 05.12.2026, PR #283).
   // Nicht: „Sie erreichen uns telefonisch …“, „Passt der Termin nicht, rufen Sie uns an“ (stehen auch in Briefen zum Hausbesuch)
-  const BG_TEL = /telefonische[nrs]?\s+(?:Begutachtung|Interview|Gespräch)|Telefoninterview|Videotelefonie|Begutachtung[^.\n]{0,100}\b(?:telefonisch|per Telefon|am Telefon|per Video)\b|\b(?:telefonisch|per Telefon|am Telefon|per Video)\b[^.\n]{0,60}\b(?:begutacht\w*|durchgeführt|durchführen|stattfinden|befragen)\b|\b(?:Gutachter(?:in)?|wir|Medizinische[rn]? Dienst)\b[^.\n]{0,40}\bruf(?:t|en)\s+Sie\b[^\n]{0,80}?\ban\b|\b(?:wird|werden)\s+Sie\b[^\n]{0,60}?\banrufen\b/i;
-  function telefonisch(text) { return BG_TEL.test(verbinde(text)); }
+  // Ausdrücklich: telefonische Begutachtung, Telefoninterview, Begutachtung per Telefon oder Video. „Anrufen“ allein zählt nur ohne jedes Merkmal
+  // eines Hausbesuchs: Briefe zum Hausbesuch kündigen oft einen Anruf an („ruft Sie am Vortag an, um den Termin zu bestätigen“). Wer dann nicht
+  // zu Hause ist, riskiert die Leistung (§ 66 SGB I). Unabhängige Prüfung PR #300.
+  const BG_TEL_SICHER = /telefonische[nrs]?\s+(?:Begutachtung|Interview)|Telefoninterview|Videotelefonie|Begutachtung[^.\n]{0,100}\b(?:telefonisch|per Telefon|am Telefon|per Video)\b|\b(?:telefonisch|per Telefon|am Telefon|per Video)\b[^.\n]{0,60}\b(?:begutacht\w*)\b/i;
+  const BG_TEL_ANRUF = /\b(?:Gutachter(?:in)?|wir|Medizinische[rn]? Dienst)\b[^.\n]{0,40}\bruf(?:t|en)\s+Sie\b[^\n]{0,80}?\ban\b|\b(?:wird|werden)\s+Sie\b[^\n]{0,60}?\banrufen\b/i;
+  const BG_HAUS = /besuch(?:t|en)\s+Sie|zu Hause|Hausbesuch|in Ihrer Wohnung|Wohnbereich|bei Ihnen vorbei|in Ihrer Häuslichkeit/i;
+  function telefonisch(text) { const t = verbinde(text); return BG_TEL_SICHER.test(t) || (BG_TEL_ANRUF.test(t) && !BG_HAUS.test(t)); }
   // Private Pflegeversicherung (Pflege-Pflichtversicherung bei einem privaten Versicherungsunternehmen): Begutachtung durch Medicproof statt
   // durch den Medizinischen Dienst; dieselben Maßstäbe wie in der sozialen Pflegeversicherung (§ 23 Abs. 6 Nr. 1 SGB XI); das Verfahren richtet
   // sich nach dem Versicherungsvertrag, Streit gehört vor das Sozialgericht (§ 51 Abs. 1 Nr. 2 SGG). Abruf gesetze-im-internet.de 05.12.2026.
@@ -871,7 +876,7 @@ const BriefLesen = (function () {
   function absenderAus(t) {
     if (/Jobcenter/i.test(t)) return 'jc';
     if (/Familienkasse/i.test(t)) return 'fk';
-    if (/Pflegekasse/i.test(t)) return 'pk';
+    if (/Pflegekasse|Pflege-?pflichtversicherung|private[nr]?\s+Pflegeversicherung|Medicproof/i.test(t)) return 'pk'; // auch private Pflegeversicherung (Medicproof)
     if (/Wohngeld(?:stelle|behörde|amt)/i.test(t)) return 'wg';
     if (/Sozialamt|Amt für Soziales|Sozialhilfe|SGB XII\b|Grundsicherung im Alter/i.test(t)) return 'sa';
     if (/Hausverwaltung|Vermieter/i.test(t)) return 'vm';

@@ -66,6 +66,7 @@
  "Kindergeld: Hinweis 21/25 fehlt": "test-faelle.js",
  "Kinderkrankentage 2027 nicht umgestellt": "test-faelle.js",
  "Kinderzuschlag läuft: Grundsicherungsgeld bleibt „wahrscheinlich“ (kizBezugAnwenden)": "test-faelle.js",
+ "Kinderzuschlag läuft: Höchstbetrag des Kinderzuschlags nicht abgezogen": "test-faelle.js",
  "Kinderzuschlag: Hilfebedürftigkeit mit vollem Netto statt bereinigtem Einkommen": "test.js",
  "Kinderzuschlag: Versicherungspauschale des Werkstatt-Beschäftigten mindert das Arbeitslosengeld des Partners": "test-rechtsmatrix-familie.js",
  "Kinderzuschlag: anderes Elterneinkommen nur zu 45 %": "test-faelle.js",

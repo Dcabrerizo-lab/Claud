@@ -499,3 +499,12 @@ Laufen bei jedem PR in der normalen CI (Listen `test/listen/oberflaeche.txt` bzw
 | `test/test-sprachen-je-app.js` | Je App (SoLo, Start, Pflege) hat jede wählbare Sprache alle ausgelieferten Texte; im Code genannte Schlüssel haben Text |
 | `test/test-vorlesen.js` (Teil 14) | Pflege-App: Vorlesen-Knopf auf jeder Hauptseite, liest den Inhalt, nicht nur die Überschrift, nicht „Zurück“ |
 | `tools/startgroesse.js` | Startgrenze 3 MB: ab 98 % gelbe Warnung (`::warning::` in CI, Sammlung am Ende von `tools/tests.js`), rot erst über der Grenze |
+
+### Prüfvermerk (05.12.2026, unabhängige Prüfung PR #300 – Korrekturen)
+
+| Befund | Korrektur | Quelle |
+|---|---|---|
+| Hausbesuch mit angekündigtem Anruf („ruft Sie am Vortag an“, „kurz vorher an“, „gegebenenfalls vorab anrufen“) galt als Begutachtung am Telefon (Gefahr: Person nicht zu Hause) | Nur ausdrücklich (telefonische Begutachtung, Telefoninterview, per Telefon/Video); „anrufen“ nur ohne Hausbesuch-Merkmal; Telefon-Text nennt § 66 SGB I und die Ausschlüsse | § 142a Abs. 2, 4 SGB XI; § 66 Abs. 1, 3 SGB I; Test `[d-telefon-nein]` |
+| Private Pflegeversicherung: „Widerspruch bis …“, „Frist merken“, § 44 SGB X | Kein Verwaltungsakt: kein Widerspruch mit gesetzlicher Frist, Einwände an das Versicherungsunternehmen, Leistungsklage beim Sozialgericht; Brief wird der Pflege-Seite zugeordnet, Zustand `pfPrivatBrief` | § 54 Abs. 5, § 51 Abs. 1 Nr. 2 SGG; BSG 22.02.2024, B 3 P 8/22 R (bsg.bund.de); Test `[d-ppv]` |
+| Kinderzuschlag läuft: Grundsicherungsgeld pauschal „möglich“ | Höchst-Kinderzuschlag × Kinder abziehen; bleibt mehr als 100 €, „wahrscheinlich“; Text: Antrag bald stellen | § 6a Abs. 2, 7 BKGG; § 37 Abs. 2 SGB II; Referenz gleichgezogen |
+| Jobcenter-Hinweis auch bei (vorgezogener) Altersrente | Satz: dann Sozialamt zuständig | § 7 Abs. 4 SGB II |

@@ -15,7 +15,7 @@ const Rules = (function () {
     kindergeld: 259,
     // Wohnkostenanteil der Eltern (§ 6a Abs. 5 BKGG): Tabelle der Familienkasse nach dem Existenzminimumbericht
     // (DA-KiZ C.3.1.2, Stand 20.02.2026), Index = Zahl der Kinder 1-10; ab 10 Kindern gilt der Wert für 10
-    kiz: { vermZwei: 55000, vermDrei: 70000, vermJeWeiteres: 15000, max: 297, minAlleinerziehend: 600, minPaar: 900, anrechnung: 0.45, ampelGruenAb: 60,
+    kiz: { restSicher: 100, vermZwei: 55000, vermDrei: 70000, vermJeWeiteres: 15000, max: 297, minAlleinerziehend: 600, minPaar: 900, anrechnung: 0.45, ampelGruenAb: 60,
       // Erweiterter Zugang § 6a Abs. 1a BKGG: Kinderzuschlag auch, wenn der Bedarfsgemeinschaft mit Kinderzuschlag (und Wohngeld)
       // höchstens 100 € fehlen (u. a. Absetzbeträge aus Arbeit mindestens 100 €, kein Antrag auf SGB II/XII).
       // https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 21.11.2026
@@ -3603,11 +3603,19 @@ const Rules = (function () {
   // (§ 11 Abs. 1 Satz 4 SGB II). Die Karte rechnet ohne ihn (wegA nimmt nur Leistungen, die noch nicht laufen): höchstens „möglich“,
   // Hinweis vorn, Betrag bleibt als obere Grenze stehen (Muster wie wgBezugAnwenden). Quellen: https://www.gesetze-im-internet.de/bkgg_1996/__6a.html,
   // https://www.gesetze-im-internet.de/sgb_2/__11.html, https://www.gesetze-im-internet.de/sgb_2/__12a.html (Abruf 05.12.2026)
-  function kizBezugAnwenden(h, gg) {
+  function kizBezugAnwenden(h, gg, basis) {
     if (!h.bezug.kiz || !gg || (gg.level !== 'ja' && gg.level !== 'vielleicht') || gg.hl === 'vorrang' || gg.tx.some((t) => t[0] === 'weg.kizBezug')) return;
-    if (gg.level === 'ja') { gg.level = 'vielleicht'; if (gg.hl === 'ja') gg.hl = 'vielleicht'; }
+    // Unabhängige Prüfung PR #300, Punkt 3: nicht pauschal „möglich“. Der laufende Kinderzuschlag ist höchstens Höchstbetrag × Kinder (§ 6a Abs. 2
+    // BKGG). Bleibt nach dessen Abzug vom geschätzten Betrag noch deutlich mehr (über 100 €), reicht das Geld auch mit Kinderzuschlag nicht:
+    // „wahrscheinlich“ bleibt. Sonst höchstens „möglich“. Der Hinweis rät, den Antrag bald zu stellen: Grundsicherungsgeld gibt es erst ab dem
+    // Antragsmonat (§ 37 Abs. 2 SGB II, https://www.gesetze-im-internet.de/sgb_2/__37.html, Abruf 05.12.2026).
+    // Betrag der Grundrechnung (ohne zweite Rechnung mit künftiger Leistung oder Mietgrenze), wie die Referenz test/referenz.js
+    const s = (basis || gg).tx.find((t) => /^schaetz\.(eins|spanne|mind)$/.test(t[0]));
+    const betrag = s ? s[1].a.eur : 0, rest = betrag - R.kiz.max * Math.max(1, h.children || 0);
+    if (gg.level === 'ja' && !(rest > R.kiz.restSicher)) { gg.level = 'vielleicht'; if (gg.hl === 'ja') gg.hl = 'vielleicht'; }
     gg.tx = [['weg.kizBezug']].concat(gg.tx);
   }
+
   // Dauerhaft im Pflegeheim (pflegeHeim, Frage zurzeit nur in SoLo Pflege & Rente; Rechnen Fund 7): Grundsicherung, Hilfe zum Lebensunterhalt
   // und Wohngeld sind mit der Miete einer Wohnung gerechnet. Im Heim gilt anderes: notwendiger Lebensunterhalt in Einrichtungen (§ 27b Abs. 1
   // SGB XII: Regelbedarfsstufe 3, Unterkunft nach § 42 Nr. 4 Buchst. b), Wohngeld mit dem Höchstbetrag statt der Miete (§ 3 Abs. 1 Satz 2
@@ -3648,6 +3656,7 @@ const Rules = (function () {
     const kdu15 = h.stufe && !h.eigentum && !h.wohnform ? wgCap(h.stufe, h.persons) * 1.1 * 1.5 + wgHeiz(h.persons) : null;
     const hK = kdu15 && h.miete > kdu15 ? Object.assign({}, h, { miete: kdu15 }) : h;
     let gg = grundsicherungsgeld(hK);
+    const ggBasis = gg;
     const lagen = [gg.lage];
     if (zk) { wg = mitZukunft(wg, wohngeld(zk.h), zk); kz = mitZukunft(kz, kinderzuschlag(zk.h), zk); const ggZ = grundsicherungsgeld(zk.h); lagen.push(ggZ.lage); gg = mitZukunft(gg, ggZ, zk); }
     const kdu = kduGrenze(h);
@@ -3663,7 +3672,7 @@ const Rules = (function () {
     const but = bildungTeilhabe(h, wg, kz, gg, hlu);
     const wege = h.ohneWege ? null : wegeAnwenden(h, wg, kz, gg, gsa, lagen, lagenR);
     wgBezugAnwenden(h, [gg, gsa, hlu]);
-    kizBezugAnwenden(h, gg);
+    kizBezugAnwenden(h, gg, ggBasis);
     const uvg = unterhaltsvorschuss(h, gg);
     const baf = bafoeg(h);
     const pf = pflege(h);

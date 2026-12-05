@@ -12,7 +12,7 @@
   "sux.a.paarJa": "Evet, ikimiz de",
   "sux.a.paarNein": "Hayır, biri daha genç",
   "sux.h.bhPerson": "18 yaş ve üstü çocuk: sadece engel 25. doğum gününden önce varsa (Kindergeld için önemli). Çocuk bugün 25 yaşından büyük de olabilir. Yoksa „bir yetişkin“ seçin. Kendiniz bir atölyede çalışıyorsanız, „bir yetişkin“i seçin.",
-  "sux.jc.hinweis": "Jobcenter: Emeklilik yaşına henüz ulaşmamış ve çalışabilen kişiler geçim yardımını çoğunlukla Jobcenter'dan alır (Grundsicherungsgeld). Verdiğiniz bilgilere göre bu, haneniz için söz konusu olabilir. Bu uygulama bu yardımı hesaplamaz. Jobcenter'a sorun veya SoLo uygulamasını kullanın.",
+  "sux.jc.hinweis": "Jobcenter: Emeklilik yaşına henüz ulaşmamış ve çalışabilen kişiler geçim yardımını çoğunlukla Jobcenter'dan alır (Grundsicherungsgeld). Verdiğiniz bilgilere göre bu, haneniz için söz konusu olabilir. Bu uygulama bu yardımı hesaplamaz. Jobcenter'a sorun veya SoLo uygulamasını kullanın. Zaten yaşlılık emekli maaşı (Altersrente) alıyorsanız, erken de olsa, yetkili olan Jobcenter değil Sozialamt'tır (§ 7 Abs. 4 SGB II).",
   "sux.hoeher.text": "Pflegekasse'ye başvuru ve danışma için liste",
   "t.pflege.heim": "Bakımevinde (Pflegeheim) Pflegegeld ve destek tutarı (Entlastungsbetrag) yoktur. Bunun yerine bakım sigortası (Pflegekasse), bakım derecesi {pg} için ayda {betrag} tutarını doğrudan bakımevine öder. Ayrıntılar „Hilfe zur Pflege“ kartında.",
   "t.pflege.heim1": "Bakımevinde (Pflegeheim) bakım derecesi 1 için ayda {betrag} katkı vardır. Evde bakım için olan destek tutarı (Entlastungsbetrag) bakımevinde verilmez.",

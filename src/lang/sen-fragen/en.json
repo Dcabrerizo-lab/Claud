@@ -12,7 +12,7 @@
   "sux.a.paarJa": "Yes, both",
   "sux.a.paarNein": "No, one person is younger",
   "sux.h.bhPerson": "Child aged 18 or over: only if the disability already existed before the 25th birthday (important for Kindergeld). The child may also be older than 25 today. Otherwise choose “an adult”. If you yourself work in a workshop, choose “an adult”.",
-  "sux.jc.hinweis": "Jobcenter: Anyone who has not yet reached retirement age and can work usually gets help with living costs from the Jobcenter (Grundsicherungsgeld). Based on your answers, this may apply to your household. This app does not calculate this benefit. Ask the Jobcenter or use the SoLo app.",
+  "sux.jc.hinweis": "Jobcenter: Anyone who has not yet reached retirement age and can work usually gets help with living costs from the Jobcenter (Grundsicherungsgeld). Based on your answers, this may apply to your household. This app does not calculate this benefit. Ask the Jobcenter or use the SoLo app. If you already receive an old-age pension (Altersrente), even early, the Sozialamt is responsible, not the Jobcenter (§ 7 Abs. 4 SGB II).",
   "sux.hoeher.text": "Application to the care insurance (Pflegekasse) and a list for the advice centre",
   "t.pflege.heim": "In a care home there is no Pflegegeld and no relief amount (Entlastungsbetrag). Instead, the care insurance (Pflegekasse) pays {betrag} per month directly to the home at care level {pg}. More on the card “Hilfe zur Pflege”.",
   "t.pflege.heim1": "In a care home there is a subsidy of {betrag} per month at care level 1. The relief amount (Entlastungsbetrag) for care at home is not available in a care home.",
