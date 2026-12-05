@@ -31,6 +31,17 @@ if [ "$(adb shell id -u | tr -d '\r')" = 0 ]; then log "root=ja"; else log "root
 # aller Verkehr über eth0 und steht vollständig im Mitschnitt. Die UID-Zähler gelten ohnehin für alle Schnittstellen.
 adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1; sleep 8
 if [ "$(adb shell settings get global wifi_on | tr -d '\r')" = 0 ]; then log "wlan=aus"; else log "wlan=an"; fi
+# Mobilfunk muss stehen, sonst misst der Test nichts (Schwere Tests 5.12.2026: „All mobile interfaces“ leer, Kontroll-Ping 0).
+# Bis zu 90 s warten; dazwischen Datenverbindung bzw. Flugmodus einmal umschalten. Ergebnis im Protokoll (mobil=ja/nein).
+mobil_da() { adb shell "ping -c 1 -W 2 10.0.2.2" >/dev/null 2>&1; }
+mobil=nein
+for i in $(seq 1 18); do
+  if mobil_da; then mobil=ja; break; fi
+  if [ "$i" = 6 ]; then adb shell svc data disable >/dev/null 2>&1; sleep 2; adb shell svc data enable >/dev/null 2>&1; fi
+  if [ "$i" = 12 ]; then adb shell cmd connectivity airplane-mode enable >/dev/null 2>&1; sleep 3; adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1; adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1; fi
+  sleep 5
+done
+log "mobil=$mobil"
 adb shell pm list packages -U 2>/dev/null | tr -d '\r' | sort > "$OUT/pakete-uids.txt"   # Zuordnung UID → Paket für netstats und Logcat
 
 # Kontrolle ohne SoLo (Issue #275): Eine andere App mit WebView startet VOR SoLo. Die WebView (Chromium) holt beim Start ihres
