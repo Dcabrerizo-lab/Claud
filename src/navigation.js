@@ -52,7 +52,10 @@ var Navigation = (function () {
     if (warte) { warte.nochmal = true; return; }
     var e = app.ebene(), cur = st[k], hs = null;
     try { hs = history.state; } catch (x) { /* ohne Verlauf */ }
-    // Ein Link (#ansicht) hat einen eigenen Eintrag angelegt: übernehmen statt einen weiteren anzulegen
+    // Ein Link (#ansicht) hat einen eigenen Eintrag angelegt: übernehmen statt einen weiteren anzulegen.
+    // Folgt die App der neuen Adresse erst noch (hashchange kommt nach einem schon geplanten Abgleich, z. B. Klick und gleich danach
+    // ein Link), die Adresse nicht mit der alten Ansicht überschreiben; sonst geht der Link verloren (App-Test Pflege, CI 05.12.2026).
+    if (!(hs && hs.solo === sitzung) && app.folgtAdresse && app.folgtAdresse()) return;
     if (!(hs && hs.solo === sitzung)) { k++; st.length = k; st[k] = e; setze('replaceState', e, k); return; }
     if (gleich(e, cur)) { if (location.hash !== adresse(e)) setze('replaceState', e, k); return; }
     if (e.tiefe > cur.tiefe) { k++; st.length = k; st[k] = e; setze('pushState', e, k); return; }
@@ -123,7 +126,7 @@ var Navigation = (function () {
     }, { passive: true });
   }
 
-  // a: { ebene(), hoch(), vor(pfad), schliessen(), randWischen }
+  // a: { ebene(), hoch(), vor(pfad), schliessen(), folgtAdresse(), randWischen }
   function init(a) {
     app = a;
     sitzung = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
