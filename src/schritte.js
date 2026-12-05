@@ -560,7 +560,12 @@ var Schritte = (function () {
       // SoLo Pflege & Rente (Bedienungsprüfung 05.12.2026, Fund 7: 280 Wörter vor dem Ergebnis): je Abschnitt eine Zeile mit den Antworten,
       // die etwas angeben (ohne „Nein“, 0 und leere Antworten), dann „Ergebnis zeigen“. Alle Fragen mit „ändern“ zugeklappt unter „Antworten ändern“.
       var kurzZeilen = bereiche.map(function (b) {
-        var w = l.filter(function (f) { return f.b === b && ja[f.id] && !leer(f, s) && s[f.id] !== 'nein'; }).map(function (f) { return anzeigeWert(f, s); }).filter(Boolean);
+        // Mit kurzer Beschriftung, wo die Antwort allein nichts sagt („Geburtsjahr: 1950“, „Miete: 520 €“; ctx.kurzLabel, Verkaufsreife-Prüfung Pflege 05.12.2026)
+        var w = l.filter(function (f) { return f.b === b && ja[f.id] && !leer(f, s) && s[f.id] !== 'nein'; }).map(function (f) {
+          var v = anzeigeWert(f, s); if (!v) return '';
+          var lab = ctx.kurzLabel ? ctx.kurzLabel(f) : '';
+          return lab ? lab + ': ' + v : v;
+        }).filter(Boolean);
         return w.length ? '<li><b>' + esc(t('sf.b.' + b)) + ':</b> ' + esc(w.join(' · ')) + '</li>' : '';
       }).join('');
       var rtl = document.documentElement.getAttribute('dir') === 'rtl';

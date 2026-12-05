@@ -672,11 +672,12 @@ const BriefLesen = (function () {
   }
   // Einladung: der Termin selbst („am 10.12.2026 um 09:30 Uhr“, „Termin: 10.12.2026“, „am Donnerstag, den 10.12.2026, um 9 Uhr“).
   // Ergebnis wie fristMitZeile: { frist, zeile, abBrief: false, termin: true } oder null
-  const TERMIN = /(?:\bam|\bfür|\bTermin\s*:?)\s+(?:(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag),?\s+(?:den\s+)?)?(\d{1,2}\.\d{1,2}\.20\d{2})(?=\s*,?\s*(?:um|ab|von)\s*\d{1,2}(?:[:.]\d{2})?\s*Uhr|\s*$|\s*[.,;])/i;
+  // Auch „am 10.12.2026 zwischen 9 und 12 Uhr“ (Ankündigung eines Anrufs zur telefonischen Begutachtung, § 142a Abs. 4 SGB XI)
+  const TERMIN = /(?:\bam|\bfür|\bTermin\s*:?)\s+(?:(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag),?\s+(?:den\s+)?)?(\d{1,2}\.\d{1,2}\.20\d{2})(?=\s*,?\s*(?:um|ab|von|zwischen)\s*\d{1,2}(?:[:.]\d{2})?\s*(?:Uhr|und|bis|-|–)|\s*$|\s*[.,;])/i;
   function terminMitZeile(text) {
     for (const zz of zeilen(text)) {
       const z = datumNorm(zz), m = z.match(TERMIN);
-      if (!m || !/Uhr|Termin|kommen|erscheinen|Gespräch|Einladung/i.test(z)) continue;
+      if (!m || !/Uhr|Termin|kommen|erscheinen|Gespräch|Einladung|anrufen|\bruft\b|Anruf/i.test(z)) continue;
       const d = m[1].match(DATUM); if (!d || !gueltig(d)) continue;
       return { frist: m[1], zeile: zz.length > 160 ? zz.slice(0, 157) + '…' : zz, abBrief: false, termin: true };
     }
@@ -696,7 +697,7 @@ const BriefLesen = (function () {
   function begutachtung(text) {
     const t = verbinde(text);
     if (bescheidMerkmale(t)) return null;
-    if (!/Begutachtung|Hausbesuch/i.test(t) || !/Medizinische[rn]? Dienst|Medicproof|Pflegekasse|Pflegeversicherung|Pflegebedürftigkeit|Pflegebegutachtung/i.test(t)) return null;
+    if (!/Begutachtung|Hausbesuch|Telefoninterview/i.test(t) || !/Medizinische[rn]? Dienst|Medicproof|Pflegekasse|Pflegeversicherung|Pflegebedürftigkeit|Pflegebegutachtung/i.test(t)) return null;
     if (BG_GUTACHTEN.test(t) || BG_ANDERE.test(t) || BG_ANH.test(t) || BG_ABSAGE.test(t)) return null;
     // Überschrift „Gutachten zur Feststellung der Pflegebedürftigkeit“ (ohne Satzende): das Gutachten selbst, keine Einladung
     if (zeilen(t).slice(0, 15).some((z) => /^\s*(?:Pflege)?gutachten\b/i.test(z) && !/[.,;]\s*$/.test(z) && !/\b(?:erstellen|beauftragt|Termin)\b/i.test(z))) return null;
@@ -704,6 +705,21 @@ const BriefLesen = (function () {
     if (!tm || /\b(?:fand|wurden?|hat|haben|war)\b[^\n]{0,110}\b(?:statt|begutachtet|besucht)\b|\bwar am\b/i.test(tm.zeile)) return null;
     return tm;
   }
+  // Begutachtung am Telefon oder per Video statt zu Hause (§ 142a SGB XI, https://www.gesetze-im-internet.de/sgb_11/__142a.html, Abruf
+  // 05.12.2026): strukturiertes Telefoninterview, ergänzend oder statt der Untersuchung im Wohnbereich; der Wunsch nach einem Besuch zu Hause
+  // hat Vorrang (Abs. 4). Nur zusammen mit begutachtung(text) verwenden (offener Punkt der Zweitprüfung 05.12.2026, PR #283).
+  // Nicht: „Sie erreichen uns telefonisch …“, „Passt der Termin nicht, rufen Sie uns an“ (stehen auch in Briefen zum Hausbesuch)
+  // Ausdrücklich: telefonische Begutachtung, Telefoninterview, Begutachtung per Telefon oder Video. „Anrufen“ allein zählt nur ohne jedes Merkmal
+  // eines Hausbesuchs: Briefe zum Hausbesuch kündigen oft einen Anruf an („ruft Sie am Vortag an, um den Termin zu bestätigen“). Wer dann nicht
+  // zu Hause ist, riskiert die Leistung (§ 66 SGB I). Unabhängige Prüfung PR #300.
+  const BG_TEL_SICHER = /telefonische[nrs]?\s+(?:Begutachtung|Interview)|Telefoninterview|Videotelefonie|Begutachtung[^.\n]{0,100}\b(?:telefonisch|per Telefon|am Telefon|per Video)\b|\b(?:telefonisch|per Telefon|am Telefon|per Video)\b[^.\n]{0,60}\b(?:begutacht\w*)\b/i;
+  const BG_TEL_ANRUF = /\b(?:Gutachter(?:in)?|wir|Medizinische[rn]? Dienst)\b[^.\n]{0,40}\bruf(?:t|en)\s+Sie\b[^\n]{0,80}?\ban\b|\b(?:wird|werden)\s+Sie\b[^\n]{0,60}?\banrufen\b/i;
+  const BG_HAUS = /besuch(?:t|en)\s+Sie|zu Hause|Hausbesuch|in Ihrer Wohnung|Wohnbereich|bei Ihnen vorbei|in Ihrer Häuslichkeit/i;
+  function telefonisch(text) { const t = verbinde(text); return BG_TEL_SICHER.test(t) || (BG_TEL_ANRUF.test(t) && !BG_HAUS.test(t)); }
+  // Private Pflegeversicherung (Pflege-Pflichtversicherung bei einem privaten Versicherungsunternehmen): Begutachtung durch Medicproof statt
+  // durch den Medizinischen Dienst; dieselben Maßstäbe wie in der sozialen Pflegeversicherung (§ 23 Abs. 6 Nr. 1 SGB XI); das Verfahren richtet
+  // sich nach dem Versicherungsvertrag, Streit gehört vor das Sozialgericht (§ 51 Abs. 1 Nr. 2 SGG). Abruf gesetze-im-internet.de 05.12.2026.
+  function privatPflege(text) { return /Medicproof|private[nr]?\s+Pflege(?:pflicht)?versicherung|Pflegepflichtversicherung|Pflege-Pflichtversicherung/i.test(verbinde(text)); }
   // Frist je Art: Einladung → Termin, sonst Frist aus den Zeilen mit Frist-Wort
   function fristFuer(text, art) { return art === 'termin' ? terminMitZeile(text) || fristMitZeile(text) : fristMitZeile(text); }
   function frist(text, art) { const r = fristFuer(text, art); return r ? r.frist : null; }
@@ -729,6 +745,10 @@ const BriefLesen = (function () {
     if (wz.some((z, i) => (i < 15 && /^Widerspruchsbescheid\b/i.test(z)) || /^(?:Teil)?abhilfe-?\s*und\s*Widerspruchsbescheid\b/i.test(z)
       || (z.length <= 100 && /Widerspruchsbescheid(?:\s+vom\s+\d{1,2}\.\s?\d{1,2}\.\s?\d{2,4})?\s*$/i.test(z) && !/\b(?:Sie|wir|uns|erhalten|sobald|durch|einen|einem|ergeht|entscheide[nt]|nach|mit|dem|den)\b/i.test(z)))) return 'wsb';
     if (/Gegen diesen Widerspruchsbescheid\b/i.test(t)) return 'wsb';
+    // 'esb' = Einspruchsentscheidung (Familienkasse, Kindergeld nach dem EStG; Abgabenordnung): Dagegen gibt es keinen neuen Einspruch (§ 348 Nr. 1 AO),
+    // nur die Klage beim Finanzgericht binnen eines Monats nach Bekanntgabe (§ 44 Abs. 1, § 47 Abs. 1 FGO; gesetze-im-internet.de, Abruf 05.12.2026)
+    if (wz.some((z, i) => i < 15 && /^Einspruchsentscheidung\b/i.test(z)) || /Gegen diese Einspruchsentscheidung\b/i.test(t)
+      || (/Einspruch\b[^\n]{0,160}\b(?:wird|wurde)\b[^\n]{0,80}\bzurückgewiesen/i.test(t) && /Finanzgericht/i.test(t) && !/Einspruch\s+(?:einlegen|einzulegen|eingelegt werden)\b/i.test(t))) return 'esb';
     if (/Widerspruch\b[^\n]{0,160}\b(?:wird|wurde)\b[^\n]{0,80}\bzurückgewiesen|\bweis(?:en|t)\b[^\n]{0,100}\bWiderspruch\b[^\n]{0,100}\bzurück\b/i.test(t)
       && /\bKlage\b[^.\n]{0,160}\b(?:erheben|erhoben werden)\b|\bKlage\s+(?:zulässig|gegeben)\b/i.test(t)
       && !/Widerspruch\s+(?:erheben|einlegen|einzulegen|erhoben werden|eingelegt werden|zulässig)\b/i.test(t)
@@ -856,7 +876,7 @@ const BriefLesen = (function () {
   function absenderAus(t) {
     if (/Jobcenter/i.test(t)) return 'jc';
     if (/Familienkasse/i.test(t)) return 'fk';
-    if (/Pflegekasse/i.test(t)) return 'pk';
+    if (/Pflegekasse|Pflege-?pflichtversicherung|private[nr]?\s+Pflegeversicherung|Medicproof/i.test(t)) return 'pk'; // auch private Pflegeversicherung (Medicproof)
     if (/Wohngeld(?:stelle|behörde|amt)/i.test(t)) return 'wg';
     if (/Sozialamt|Amt für Soziales|Sozialhilfe|SGB XII\b|Grundsicherung im Alter/i.test(t)) return 'sa';
     if (/Hausverwaltung|Vermieter/i.test(t)) return 'vm';
@@ -883,6 +903,6 @@ const BriefLesen = (function () {
     return { absender: absenderAus(t) || 'an', art: 'anderes', sicher: !!(a.fristen.length || absenderAus(t)) };
   }
 
-  return { zweiDurchlaeufe, einDurchlauf, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, begutachtung, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
+  return { zweiDurchlaeufe, einDurchlauf, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, begutachtung, telefonisch, privatPflege, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
 })();
 if (typeof module !== 'undefined') module.exports = BriefLesen;

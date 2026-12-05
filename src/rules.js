@@ -15,7 +15,7 @@ const Rules = (function () {
     kindergeld: 259,
     // Wohnkostenanteil der Eltern (§ 6a Abs. 5 BKGG): Tabelle der Familienkasse nach dem Existenzminimumbericht
     // (DA-KiZ C.3.1.2, Stand 20.02.2026), Index = Zahl der Kinder 1-10; ab 10 Kindern gilt der Wert für 10
-    kiz: { vermZwei: 55000, vermDrei: 70000, vermJeWeiteres: 15000, max: 297, minAlleinerziehend: 600, minPaar: 900, anrechnung: 0.45, ampelGruenAb: 60,
+    kiz: { restSicher: 100, vermZwei: 55000, vermDrei: 70000, vermJeWeiteres: 15000, max: 297, minAlleinerziehend: 600, minPaar: 900, anrechnung: 0.45, ampelGruenAb: 60,
       // Erweiterter Zugang § 6a Abs. 1a BKGG: Kinderzuschlag auch, wenn der Bedarfsgemeinschaft mit Kinderzuschlag (und Wohngeld)
       // höchstens 100 € fehlen (u. a. Absetzbeträge aus Arbeit mindestens 100 €, kein Antrag auf SGB II/XII).
       // https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 21.11.2026
@@ -3596,6 +3596,31 @@ const Rules = (function () {
       r.tx = [['weg.wgBezug']].concat(r.tx);
     });
   }
+  // Kinderzuschlag läuft schon (Karte Kinderzuschlag „schon vorhanden“, wegeAnwenden greift dann nicht; offener Einzelpunkt der
+  // Verkaufsreife-Prüfung Pflege 05.12.2026): Kinderzuschlag gibt es nur, wenn er mit Wohngeld die Hilfebedürftigkeit vermeidet (§ 6a Abs. 1
+  // Nr. 3 BKGG; Ausnahme bis 100 € nur ohne Antrag auf Grundsicherungsgeld, Abs. 1a Nr. 3). Er ist für sechs Monate fest bewilligt (Abs. 7).
+  // Reicht das Geld trotzdem nicht, kann Grundsicherungsgeld in Frage kommen; der Kinderzuschlag zählt dann als Einkommen des Kindes
+  // (§ 11 Abs. 1 Satz 4 SGB II). Die Karte rechnet ohne ihn (wegA nimmt nur Leistungen, die noch nicht laufen): höchstens „möglich“,
+  // Hinweis vorn, Betrag bleibt als obere Grenze stehen (Muster wie wgBezugAnwenden). Quellen: https://www.gesetze-im-internet.de/bkgg_1996/__6a.html,
+  // https://www.gesetze-im-internet.de/sgb_2/__11.html, https://www.gesetze-im-internet.de/sgb_2/__12a.html (Abruf 05.12.2026)
+  function kizBezugAnwenden(h, gg, basis, wgKarte, hK) {
+    if (!h.bezug.kiz || !gg || (gg.level !== 'ja' && gg.level !== 'vielleicht') || gg.hl === 'vorrang' || gg.tx.some((t) => t[0] === 'weg.kizBezug')) return;
+    // Unabhängige Prüfung PR #300, Punkt 3 und Nachprüfung: Kinderzuschlag gibt es nur, wenn er ZUSAMMEN mit Wohngeld die Hilfebedürftigkeit
+    // vermeidet (§ 6a Abs. 1 Nr. 3 BKGG). Vom geschätzten Betrag der Grundrechnung werden deshalb abgezogen: höchstmöglicher Kinderzuschlag
+    // (Höchstbetrag × Kinder, § 6a Abs. 2 BKGG) und, wenn Wohngeld nicht schon läuft, die untere Wohngeld-Schätzung der Karte. Bleibt mehr als
+    // 100 €, reicht das Geld auch mit beidem nicht: „wahrscheinlich“ bleibt. Sonst höchstens „möglich“, ebenso wenn die Rechnung ohne den
+    // laufenden Kinderzuschlag „Wohngeld und Kinderzuschlag gehen vor“ ergäbe. Der Hinweis rät, den Antrag bald zu stellen: Grundsicherungsgeld
+    // gibt es erst ab dem Antragsmonat (§ 37 Abs. 2 SGB II). Quellen: gesetze-im-internet.de/bkgg_1996/__6a.html, sgb_2/__37.html, Abruf 05.12.2026.
+    const betragVon = (r, re) => { const x = r && (r.level === 'ja' || r.level === 'vielleicht') && r.tx.find((t) => re.test(t[0])); return x ? x[1].a.eur : 0; };
+    const betrag = betragVon(basis || gg, /^schaetz\.(eins|spanne|mind)$/);
+    const wgLo = h.bezug.wohngeld ? 0 : betragVon(wgKarte, /^schaetz\.(eins|spanne|mind)$/);
+    const rest = betrag - R.kiz.max * Math.max(1, h.children || 0) - wgLo;
+    const vorrang = !!hK && grundsicherungsgeld(Object.assign({}, hK, { bezug: Object.assign({}, hK.bezug, { kiz: false }) })).hl === 'vorrang';
+    if (gg.level === 'ja' && (!(rest > R.kiz.restSicher) || vorrang)) { gg.level = 'vielleicht'; if (gg.hl === 'ja') gg.hl = 'vielleicht'; }
+    gg.tx = [['weg.kizBezug']].concat(gg.tx);
+  }
+
+
   // Dauerhaft im Pflegeheim (pflegeHeim, Frage zurzeit nur in SoLo Pflege & Rente; Rechnen Fund 7): Grundsicherung, Hilfe zum Lebensunterhalt
   // und Wohngeld sind mit der Miete einer Wohnung gerechnet. Im Heim gilt anderes: notwendiger Lebensunterhalt in Einrichtungen (§ 27b Abs. 1
   // SGB XII: Regelbedarfsstufe 3, Unterkunft nach § 42 Nr. 4 Buchst. b), Wohngeld mit dem Höchstbetrag statt der Miete (§ 3 Abs. 1 Satz 2
@@ -3628,6 +3653,7 @@ const Rules = (function () {
     const a1 = alg1(h), krg = krankengeld(h), eg = elterngeld(h);
     const zk = zukunft(inp, h, a1, krg, eg);
     let wg = wohngeld(h);
+    const wgBasis = wg;
     let kz = kinderzuschlag(h);
     // Seit 1.7.2026: Unterkunftskosten über dem Eineinhalbfachen der angemessenen Grenze werden auch im ersten Jahr nicht anerkannt
     // (§ 22 Abs. 1 Satz 6 SGB II, https://www.gesetze-im-internet.de/sgb_2/__22.html; § 35 Abs. 1 Satz 7 SGB XII, https://www.buzer.de/35_SGB_XII.htm;
@@ -3636,6 +3662,7 @@ const Rules = (function () {
     const kdu15 = h.stufe && !h.eigentum && !h.wohnform ? wgCap(h.stufe, h.persons) * 1.1 * 1.5 + wgHeiz(h.persons) : null;
     const hK = kdu15 && h.miete > kdu15 ? Object.assign({}, h, { miete: kdu15 }) : h;
     let gg = grundsicherungsgeld(hK);
+    const ggBasis = gg;
     const lagen = [gg.lage];
     if (zk) { wg = mitZukunft(wg, wohngeld(zk.h), zk); kz = mitZukunft(kz, kinderzuschlag(zk.h), zk); const ggZ = grundsicherungsgeld(zk.h); lagen.push(ggZ.lage); gg = mitZukunft(gg, ggZ, zk); }
     const kdu = kduGrenze(h);
@@ -3651,6 +3678,7 @@ const Rules = (function () {
     const but = bildungTeilhabe(h, wg, kz, gg, hlu);
     const wege = h.ohneWege ? null : wegeAnwenden(h, wg, kz, gg, gsa, lagen, lagenR);
     wgBezugAnwenden(h, [gg, gsa, hlu]);
+    kizBezugAnwenden(h, gg, ggBasis, wgBasis, hK);
     const uvg = unterhaltsvorschuss(h, gg);
     const baf = bafoeg(h);
     const pf = pflege(h);

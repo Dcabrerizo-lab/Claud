@@ -368,7 +368,7 @@
   "t.emrente.ja": "Die Wartezeit ist nach Ihren Angaben erfüllt. Die Rentenversicherung prüft zuerst, ob eine Rehabilitation die Erwerbsfähigkeit wiederherstellen kann.",
   "t.emrente.na": "Sie bekommen die Rente schon.",
   "t.emrente.warte": "Meist braucht es mindestens 5 Jahre Versicherungszeit und 3 Jahre Pflichtbeiträge in den letzten 5 Jahren. Es gibt Ausnahmen, zum Beispiel nach einem Arbeitsunfall. Lassen Sie Ihre Versicherungszeiten bei der Rentenversicherung prüfen.",
-  "t.emrente.werkstatt": "Wer in einer Werkstatt für behinderte Menschen arbeitet, gilt in der Regel als voll erwerbsgemindert. Statt der 5-Jahres-Wartezeit kann eine Wartezeit von 20 Jahren genügen. Lassen Sie das bei der Rentenversicherung klären.",
+  "t.emrente.werkstatt": "Wer in einer Werkstatt für behinderte Menschen arbeitet, gilt in der Regel als voll erwerbsgemindert. Die 5 Jahre Wartezeit zählen für diese Rente nur, wenn sie erfüllt waren, bevor die volle Erwerbsminderung begann. Wer schon vorher voll erwerbsgemindert war, zum Beispiel von Geburt an, braucht 20 Jahre Wartezeit, etwa 20 Jahre mit Beiträgen aus der Werkstatt. Lassen Sie das bei der Rentenversicherung klären.",
   "t.emrente.wfbm20": "Wer seit 20 Jahren in einer Werkstatt arbeitet, kann eine Rente wegen voller Erwerbsminderung bekommen. Lassen Sie sich bei der Rentenversicherung beraten.",
   "t.fehlt.einkommen": "Tragen Sie das monatliche Bruttoeinkommen des Haushalts ein (0, wenn es keins gibt). Erst dann kann die Leistung eingeschätzt werden.",
   "t.fehlt.miete": "Tragen Sie die Miete ein, 0 wenn Sie keine zahlen.",
@@ -575,5 +575,8 @@
   "hilfe.faq.offline.a": "Nein. Fragen und Ergebnis funktionieren ohne Internet. Nur Links zu Ämtern und Beratungsstellen öffnen Seiten im Internet.",
   "hilfe.faq.datennutzung.a": "In den Android-Einstellungen können bei SoLo unter Datennutzung etwa 3 bis 4 MB stehen. Das sind Schriftdaten, vor allem eine Emoji-Schrift. Die Google Play-Dienste auf Ihrem Gerät laden sie für die Anzeige. SoLo selbst sendet nichts.",
   "hilfe.fehler.t": "Etwas funktioniert nicht oder ein Text ist falsch? Der Knopf öffnet eine E-Mail in Ihrem E-Mail-Programm. Darin stehen nur App-Version, Gerät und Sprache, keine Angaben aus dem Fragebogen. Gesendet wird erst, wenn Sie selbst auf Senden tippen.",
-  "hilfe.fehler.technik.t": "SoLo hat auf diesem Gerät technische Fehler bemerkt. Sie enthalten keine Angaben aus dem Fragebogen und gehen nur mit, wenn Sie den Haken setzen."
+  "hilfe.fehler.technik.t": "SoLo hat auf diesem Gerät technische Fehler bemerkt. Sie enthalten keine Angaben aus dem Fragebogen und gehen nur mit, wenn Sie den Haken setzen.",
+  "t.weg.kizBezug": "Sie bekommen schon Kinderzuschlag. Grundsicherungsgeld kommt in Frage, wenn das Geld trotzdem nicht reicht. Der Kinderzuschlag zählt dann als Einkommen der Kinder; die App rechnet hier ohne ihn. Stellen Sie den Antrag trotzdem bald: Grundsicherungsgeld gibt es erst ab dem Antragsmonat (§ 37 Abs. 2 SGB II).",
+  "t.ggeld.mehrBeh": "Für ein Kind mit Behinderung ab 15 Jahren kann ein Mehrbedarf dazukommen (35 % bei Hilfe für Schule oder Ausbildung, 17 % bei Merkzeichen G). Sagen Sie das beim Antrag.",
+  "bp.pv.t": "Bei einer privaten Pflegeversicherung gibt es keinen Widerspruch mit gesetzlicher Frist. Sie können dem Versicherungsunternehmen Ihre Einwände schreiben und ein neues Gutachten verlangen. Steht im Brief eine Frist für Einwände, halten Sie sie ein. Klage beim Sozialgericht ist möglich."
 }

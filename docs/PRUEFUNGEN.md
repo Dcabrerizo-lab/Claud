@@ -478,6 +478,15 @@ Geprüft: `erweiterungen/vorschau.js` (PK_TERMIN, pfOffen, pfLeer, pfGesamtHinwe
 
 Offen (niedrig): (1) Ankündigung einer telefonischen Begutachtung („ruft Sie am … an“) wird nicht als Termin erkannt; sie läuft in die Gutachten-Prüfung und zeigt dort „Noch kein Ergebnis“. (2) Bei Medicproof (private Pflegeversicherung) nennt der Hinweis „Pflegekasse“ und § 18a SGB XI; dort gelten die Versicherungsbedingungen. (3) 4.5.16 wird nie gelesen; passen die Punkte des Gutachtens trotzdem zum Gelesenen (gleiche Stufe nach Anlage 2), fragt die App nicht nach. Das Ergebnis bleibt gleich, das Feld 5.16 bleibt leer. (4) Das Test-Gutachten G1 nummeriert 4.5.3 und 4.5.12 mit Absicht anders als Anlage 1 (Probe „Name passt nicht zur Nummer“). (5) `test/erweiterungen/e2e-vorschau.js` lief lokal nicht (lange Tests nur auf GitHub).
 
+### Prüfvermerk (05.12.2026, Auftrag D: offene Punkte der Zweitprüfung PR #283 und Einzelpunkte)
+
+| Befund | Korrektur | Quelle |
+|---|---|---|
+| (1) Telefonische Begutachtung („ruft Sie am … an“) nicht als Termin erkannt | `BriefLesen.telefonisch`, Termin auch „zwischen … Uhr“; eigene Hinweise (erreichbar sein, Unterlagen am Telefon, Besuch zu Hause auf Wunsch geht vor); keine Frist, kein Widerspruch | § 142a Abs. 2, 4 SGB XI, gesetze-im-internet.de, Abruf 05.12.2026 |
+| (2) Medicproof: Hinweis nannte Pflegekasse und § 18a SGB XI | `BriefLesen.privatPflege`: Versicherungsunternehmen entscheidet, gleiche Maßstäbe, Verfahren nach den Versicherungsbedingungen | § 23 Abs. 6 Nr. 1 SGB XI; § 51 Abs. 1 Nr. 2 SGG; Abruf 05.12.2026 |
+| (3) 4.5.16 wird nie gelesen; bei passender Stufe nach Anlage 2 fragte die App nicht nach, 5.16 stand als „selbständig“ da | Kann 5.16 bei gleicher Stufe 1 bis 3 Punkte haben (Summe 2, 4 oder ab 6): Feld markiert, Hinweis „nicht gelesen, Pflegegrad bleibt“, nicht in der Liste „im Gutachten niedriger“; die Nachfrage zu Bereich 5 nennt 5.16 | Anlage 1 und 2 zu § 15 SGB XI; Test `[d-4516]`, Muster G2 |
+| Einspruchsentscheidung der Familienkasse wie Kindergeld-Bescheid behandelt („Einspruch bis …“) | `unterart` 'esb': „Klage bis …“ beim Finanzgericht, ein Monat; kein Einspruch | § 348 Nr. 1 AO; §§ 44, 47 Abs. 1, 64 Abs. 1 FGO; Abruf 05.12.2026 |
+| „null“ als Wort unter „Noch kein Ergebnis“ (beide Apps) | `pfLeer` filtert leere Teile | – |
 ## Freigabe-Prüfung vor jedem Release
 
 Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: Actions → „Freigabe-Prüfung“ → Run workflow, Eingabe `app` = solo, pflege oder beide; Probelauf bei Pull Requests, die die Prüfung selbst ändern). Werkzeuge: `tools/freigabe/`. Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte im Artefakt `freigabe-<app>-klick` / `freigabe-<app>-berichte`, Bilder in `freigabe-<app>-bilder` (Referenz für den nächsten Lauf). Danach die Handprüfung `docs/FREIGABE-CHECKLISTE.md` (Punkte 16–18).
@@ -510,3 +519,12 @@ Laufen bei jedem PR in der normalen CI (Listen `test/listen/oberflaeche.txt` bzw
 | `test/test-sprachen-je-app.js` | Je App (SoLo, Start, Pflege) hat jede wählbare Sprache alle ausgelieferten Texte; im Code genannte Schlüssel haben Text |
 | `test/test-vorlesen.js` (Teil 14) | Pflege-App: Vorlesen-Knopf auf jeder Hauptseite, liest den Inhalt, nicht nur die Überschrift, nicht „Zurück“ |
 | `tools/startgroesse.js` | Startgrenze 3 MB: ab 98 % gelbe Warnung (`::warning::` in CI, Sammlung am Ende von `tools/tests.js`), rot erst über der Grenze |
+
+### Prüfvermerk (05.12.2026, unabhängige Prüfung PR #300 – Korrekturen)
+
+| Befund | Korrektur | Quelle |
+|---|---|---|
+| Hausbesuch mit angekündigtem Anruf („ruft Sie am Vortag an“, „kurz vorher an“, „gegebenenfalls vorab anrufen“) galt als Begutachtung am Telefon (Gefahr: Person nicht zu Hause) | Nur ausdrücklich (telefonische Begutachtung, Telefoninterview, per Telefon/Video); „anrufen“ nur ohne Hausbesuch-Merkmal; Telefon-Text nennt § 66 SGB I und die Ausschlüsse | § 142a Abs. 2, 4 SGB XI; § 66 Abs. 1, 3 SGB I; Test `[d-telefon-nein]` |
+| Private Pflegeversicherung: „Widerspruch bis …“, „Frist merken“, § 44 SGB X | Kein Verwaltungsakt: kein Widerspruch mit gesetzlicher Frist, Einwände an das Versicherungsunternehmen, Leistungsklage beim Sozialgericht; Brief wird der Pflege-Seite zugeordnet, Zustand `pfPrivatBrief` | § 54 Abs. 5, § 51 Abs. 1 Nr. 2 SGG; BSG 22.02.2024, B 3 P 8/22 R (bsg.bund.de); Test `[d-ppv]` |
+| Kinderzuschlag läuft: Grundsicherungsgeld pauschal „möglich“; Nachprüfung: Wohngeld nicht berücksichtigt (1.300 € netto, 2 Kinder: „wahrscheinlich 870 €“, obwohl Wohngeld und KiZ decken) | Höchst-Kinderzuschlag × Kinder und, wenn Wohngeld nicht schon läuft, die untere Wohngeld-Schätzung abziehen; bleibt mehr als 100 €, „wahrscheinlich“; „möglich“ auch, wenn die Rechnung ohne KiZ-Bezug „Vorrang“ ergibt; Text: Antrag bald stellen | § 6a Abs. 1 Nr. 3, Abs. 2, 7 BKGG; § 37 Abs. 2 SGB II; Referenz und Raster gleichgezogen |
+| Jobcenter-Hinweis auch bei (vorgezogener) Altersrente | Satz: dann Sozialamt zuständig | § 7 Abs. 4 SGB II |

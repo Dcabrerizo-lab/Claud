@@ -161,7 +161,7 @@ const paar = { adults: 2, gebJahr: 1956, einkommen: [{ art: 'rente', b: 1000, n:
   const gg = karte(w.__solo.eval(), 'ggeld');
   check('Teilweise Erwerbsminderung, Rente 400 €: Regeln ergeben Grundsicherungsgeld', gg.level === 'ja' || gg.level === 'vielleicht', gg.level);
   check('… Karte Grundsicherungsgeld bleibt in der Variante weg', !d.querySelector('#cards article[data-id="ggeld"]'));
-  check('[gr-jobcenter] … Hinweis auf das Jobcenter unter den Karten, ohne Betrag', !!$('varJcHinweis') && $('varJcHinweis').textContent === de0['sux.jc.hinweis'] && !/\d/.test($('varJcHinweis').textContent) && /Jobcenter/.test($('varJcHinweis').textContent) && /kann/.test($('varJcHinweis').textContent));
+  check('[gr-jobcenter] … Hinweis auf das Jobcenter unter den Karten, ohne Betrag', !!$('varJcHinweis') && $('varJcHinweis').textContent === de0['sux.jc.hinweis'] && !/€/.test($('varJcHinweis').textContent) && /§ 7 Abs\. 4 SGB II/.test($('varJcHinweis').textContent) && /Jobcenter/.test($('varJcHinweis').textContent) && /kann/.test($('varJcHinweis').textContent));
   w.__solo.set(st(rentnerin)); await warte(40);
   check('Rentnerin über der Altersgrenze: kein Jobcenter-Hinweis', !$('varJcHinweis'));
   w.__solo.set(st({ adults: 2, gebJahr: 1956, ek1Art: 'rente', ek1Brutto: 1000, ek1Netto: 880, ek2Art: 'ohne', miete: 600, mietstufe: '3', vermoegen: 0, paarAlter: 'ja' })); await warte(40);

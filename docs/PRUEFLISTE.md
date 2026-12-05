@@ -954,3 +954,22 @@ Form je Zeile: Befund · Schwere · Korrektur · Quelle.
 - **Befund:** Pflegehilfsmittel zum Verbrauch im Heim: § 40 Abs. 2 SGB XI nennt die häusliche Pflege nicht ausdrücklich · **Schwere:** gering · **Korrektur:** Text vorsichtig („für die Pflege zu Hause gedacht“, Nachfrage beim Heim oder bei der Pflegekasse) · **Quelle:** § 40 SGB XI
 - **Befund:** Neue Übersetzungen (10 Sprachen) nicht muttersprachlich geprüft; Formular „Alles auf einer Seite“ ohne die drei Zusatzfragen; Blindengeld und Landespflegegeld im Heim nicht eigens geprüft · **Schwere:** gelb, offen · **Korrektur:** nicht geändert · **Quelle:** –
 - **Befund:** Sicherheit und Datenschutz: keine neue Speicherung außer drei Antworten im vorhandenen Zustand, Texte nur über die vorhandene Textausgabe (`esc`, `textContent`), keine neue Startkachel, keine neue Farbe, Liste für die Beratung nur mit eigenen Angaben · **Schwere:** – · **Korrektur:** kein Befund · **Quelle:** Code-Durchsicht
+
+## Prüfvermerk (05.12.2026) – Auftrag D: offene Funde der Verkaufsreife-Prüfung Pflege (Marken `d-formular`, `d-heim-formular`, `d-emdauer-formular`, `d-paar-formular`, `d-angaben`, `d-pk-seite`, `d-pk-kurz`, `d-brief`, `d-telefon`, `d-telefon-nein`, `d-ppv`, `d-medicproof`, `d-esb`, `d-4516`, `d-solo-datei`, `d-solo-hinweis`, `d-solo-sauber`, `d-claude`, `d-vorlesen`, `gg-kizbezug`, `rente-wfbm20`)
+
+Form je Zeile: Befund · Schwere · Korrektur · Quelle.
+
+- **Befund:** Grundsicherungsgeld „wahrscheinlich“ mit Betrag, obwohl schon Kinderzuschlag läuft (der Betrag ist ohne ihn gerechnet) · **Schwere:** gelb · **Korrektur:** `kizBezugAnwenden`: höchstens „möglich“, Hinweis `t.weg.kizBezug` vorn; Referenz gleichgezogen · **Quelle:** § 6a Abs. 1 Nr. 3, Abs. 1a, Abs. 7 BKGG; § 11 Abs. 1 Satz 4, § 12a SGB II (gesetze-im-internet.de, Abruf 05.12.2026)
+- **Befund:** `t.emrente.werkstatt` erklärte nicht, warum 5 Jahre in der Werkstatt nicht reichen · **Schwere:** gelb · **Korrektur:** Text: 5 Jahre zählen nur, wenn sie vor der vollen Erwerbsminderung erfüllt waren, sonst 20 Jahre · **Quelle:** § 43 Abs. 2 Satz 1 Nr. 3, Abs. 6, § 50 Abs. 2 SGB VI
+- **Befund:** `t.ggeld.asyl`, `t.ggeld.mehrBeh`, `t.ggeld.vorgezogen` in der Sie-App teils in Du-Form (Karten Grundsicherung im Alter, Hilfe zum Lebensunterhalt) · **Schwere:** gelb · **Korrektur:** Sie-Fassungen; `tools/sie-schluessel.js` führt sie als erreichbar · **Quelle:** `src/rules.js`
+- **Befund:** Telefonische Begutachtung, Medicproof, Einspruchsentscheidung, 4.5.16 (siehe docs/PRUEFUNGEN.md) · **Schwere:** gelb · **Korrektur:** siehe dort · **Quelle:** § 142a SGB XI; § 23 Abs. 6 SGB XI; § 51 SGG; § 348 AO; §§ 44, 47, 64 FGO; Anlage 2 zu § 15 SGB XI
+- **Befund:** Formular „Alles auf einer Seite“ ohne die drei Zusatzfragen; „Ihre Angaben“ ohne Beschriftung; Pflegekasse-Eingabe zu lang; .solo-Datei mit unsichtbar mitrechnenden Angaben · **Schwere:** gelb · **Korrektur:** siehe docs/VARIANTE-PFLEGE.md, Abschnitt „Auftrag D“ · **Quelle:** Anzeige der gebauten App
+- **Befund:** Neue Übersetzungen (10 Sprachen) nicht muttersprachlich geprüft · **Schwere:** gelb, offen · **Korrektur:** nicht geändert · **Quelle:** –
+
+| Regel | Status | Test |
+|---|---|---|
+| Grundsicherungsgeld bei laufendem Kinderzuschlag höchstens „möglich“, Hinweis vorn (§ 6a Abs. 1 Nr. 3, Abs. 7 BKGG; § 11 Abs. 1 Satz 4 SGB II) | ✓ | `gg-kizbezug` |
+| Werkstatt: Erwerbsminderungsrente erst ab 20 Jahren „wahrscheinlich“, auch mit „weniger als 3 Stunden“ (§ 43 Abs. 6, § 50 Abs. 2 SGB VI) | ✓ | `rente-wfbm20` |
+| Pflege-App: drei Zusatzfragen auch im Formular „Alles auf einer Seite“; SoLo ohne diese Felder | ✓ | `d-formular` |
+| Pflege-App: „Claude“ in keiner Ansicht sichtbar | ✓ | `d-claude` |
+| Pflege-App: Knopf „Vorlesen“ auf der Brief-Seite | ✓ | `d-vorlesen` |

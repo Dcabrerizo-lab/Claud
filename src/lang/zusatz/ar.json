@@ -216,5 +216,10 @@
   "t.gsa.essenTag": "يبلغ الاحتياج الإضافي لوجبة الغداء {betrag} عن كل يوم عمل (قيمة عام {jahr}).",
   "t.gsa.antrag": "يسري الطلب من أول الشهر الذي يُقدَّم فيه، إذا تحققت الشروط في هذا الشهر. لذلك عند فقدان القدرة على العمل أو العمل في ورشة (Werkstatt) يُفضَّل تقديم الطلب في شهر بلوغ 18 عامًا. يُمنح عادةً لمدة 12 شهرًا.",
   "t.gsa.erben": "معلومة مفيدة: لا يتعين على الورثة لاحقًا ردّ Grundsicherung.",
-  "t.hzp.wohngeld": "من يعيش بشكل دائم في دار (Heim) يمكنه الحصول على Wohngeld كإعانة إيجار (Mietzuschuss)، إذا لم تُدفع له Grundsicherung ولا Hilfe zum Lebensunterhalt. يتحقق من ذلك مكتب Wohngeldstelle."
+  "t.hzp.wohngeld": "من يعيش بشكل دائم في دار (Heim) يمكنه الحصول على Wohngeld كإعانة إيجار (Mietzuschuss)، إذا لم تُدفع له Grundsicherung ولا Hilfe zum Lebensunterhalt. يتحقق من ذلك مكتب Wohngeldstelle.",
+  "t.weg.kizBezug": "أنت تحصل بالفعل على Kinderzuschlag. يأتي Grundsicherungsgeld إذا كان المال لا يكفي رغم ذلك. عندها يُحتسب Kinderzuschlag دخلًا للأطفال؛ يحسب التطبيق هنا بدونه. قدّم الطلب قريبًا مع ذلك: لا يُدفع Grundsicherungsgeld إلا ابتداءً من شهر الطلب (§ 37 Abs. 2 SGB II).",
+  "bp.esb.t": "هذا قرار بشأن اعتراض (Einspruchsentscheidung): قرّرت Familienkasse بشأن اعتراض. لا يمكن تقديم اعتراض (Einspruch) جديد عليه. الممكن فقط هو الدعوى (Klage) أمام Finanzgericht خلال شهر واحد (§ 47 FGO). أيّ Finanzgericht هو المختص مذكور في Rechtsbehelfsbelehrung في نهاية الرسالة. الأفضل التوجّه بسرعة إلى مركز استشارة.",
+  "bp.esb.hilfe": "تُرسَل الدعوى كتابيًا إلى Finanzgericht. ويمكن أيضًا تدوينها هناك في مكتب المحكمة (Geschäftsstelle) (§ 64 FGO). لا يُنشئ SoLo اعتراضًا لهذه الرسالة.",
+  "bp.erkl.kgEsb": "هذا على الأرجح قرار بشأن اعتراض (Einspruchsentscheidung) من Familienkasse حول Kindergeld. لا يمكن تقديم اعتراض (Einspruch) جديد عليه (§ 348 AO). الممكن فقط هو الدعوى (Klage) أمام Finanzgericht خلال شهر واحد من التبليغ (§ 47 FGO). التفاصيل في نهاية الرسالة. لا يعيد SoLo حساب قرارات Kindergeld.",
+  "bp.pv.t": "في تأمين الرعاية الخاص لا يوجد اعتراض (Widerspruch) بمهلة قانونية. يمكنك أن تكتب اعتراضاتك لشركة التأمين وتطلب تقييمًا جديدًا. إذا ذُكرت في الرسالة مهلة للاعتراضات، فالتزم بها. الدعوى أمام Sozialgericht ممكنة."
 }
