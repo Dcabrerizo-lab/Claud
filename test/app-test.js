@@ -296,7 +296,7 @@ const MOCK = () => {
   // Impressum je Plattform: Android David Cabrerizo, iPhone Natascha Cabrerizo y Polo (Apple-Konto), Zeile „Alle Rechte vorbehalten“ (#rechteHinweis) nur außerhalb iOS; iPhone ohne Android-Knöpfe
   const anbieter = () => p.evaluate(() => document.getElementById('anbieterName').textContent);
   ok('Android: Anbieter im Impressum David Cabrerizo', (await anbieter()) === 'David Cabrerizo', await anbieter());
-  ok('Android: Lizenzhinweis „© 2026 David Cabrerizo. Alle Rechte vorbehalten.“ im Rechtlichen', await p.evaluate(() => /© 2026 David Cabrerizo\. Alle Rechte vorbehalten\./.test((document.getElementById('rechteHinweis') || {}).textContent || '')));
+  ok('Android: Lizenzhinweis „© 2026 David Cabrerizo y Polo. Alle Rechte vorbehalten.“ im Rechtlichen', await p.evaluate(() => /© 2026 David Cabrerizo y Polo\. Alle Rechte vorbehalten\./.test((document.getElementById('rechteHinweis') || {}).textContent || '')));
   // Häufige Fragen: „Datennutzung“ (Schriftdaten der Google Play-Dienste, Issue #275) nur in der Android-App
   const faqDn = (seite) => seite.evaluate(() => { const d = document.querySelector('#hilfeFaq details[data-f="datennutzung"]'); return d ? d.textContent : ''; });
   ok('Android: Hilfe mit der Frage zur Datennutzung (Google Play-Dienste, „SoLo selbst sendet nichts“)', /Datennutzung/.test(await faqDn(p)) && /Google Play-Dienste/.test(await faqDn(p)) && /SoLo selbst sendet nichts\./.test(await faqDn(p)), await faqDn(p));
