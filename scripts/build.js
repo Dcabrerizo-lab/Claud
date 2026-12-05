@@ -343,6 +343,20 @@ function varianteVorlage(html, vari) {
       teile[k] = m[1];
     }
   }
+  // Impressum, Datenschutz-Kurzfassung und Hinweis in #legal: Die Variante ersetzt die SoLo-Absätze (Du-Form, Name „SoLo – Sozialleistungslotse“)
+  // durch ihre eigenen (TEIL legal, TEIL hinweis). Die Vorlage bleibt unverändert; Lizenzen und Lizenztexte gelten für beide.
+  if (vari.teile) {
+    const q = fs.readFileSync(path.join(SRC, 'variante', vari.teile), 'utf8');
+    const teil = (k) => { const m = q.match(new RegExp('<!--TEIL ' + k + '-->\\n([\\s\\S]*?)(?=<!--TEIL |$)')); return m ? m[1] : null; };
+    const ersetze = (von, bis, x, was) => {
+      const a = html.indexOf(von), b = a < 0 ? -1 : html.indexOf(bis, a);
+      if (a < 0 || b < 0 || html.indexOf(von, a + 1) >= 0) throw new Error('Variante ' + vari.id + ': ' + was + ' in src/template.html nicht (eindeutig) gefunden');
+      html = html.slice(0, a) + x + html.slice(b);
+    };
+    const legal = teil('legal'), hinweis = teil('hinweis');
+    if (legal) ersetze('      <h3>Impressum (§ 5 DDG)</h3>\n', '      <h3>Lizenzen</h3>\n', legal, 'Impressum bis Lizenzen');
+    if (hinweis) ersetze('      <h3>Hinweis</h3>\n      <p>SoLo gibt eine allgemeine Orientierung', '      </div>\n    </section>', hinweis, 'Abschnitt Hinweis');
+  }
   const marken = [['<!--VAR-START-->\n', teile.start], ['<!--VAR-ANSICHT-->\n', teile.ansicht], ['/*VAR-STIL*/\n', teile.stil]];
   for (const [m, x] of marken) { if (!html.includes(m)) throw new Error('Marke ' + m.trim() + ' fehlt in src/template.html'); html = html.replace(m, () => x); }
   const js = vari.skripte.map((f) => (fs.existsSync(path.join(SRC, f)) ? read(f) : '')).join('\n');

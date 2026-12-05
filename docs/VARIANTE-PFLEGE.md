@@ -49,8 +49,21 @@ cd app/ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration R
 1. **Google Play:** neue App in der Play Console anlegen (Paket `com.Sozialleistungslotse.pflege`), eigener Store-Eintrag,
    Datensicherheit, Inhaltsbewertung. Der Upload-Schlüssel kann derselbe sein (Play App Signing je App).
 2. **App Store:** neue App-ID `com.Sozialleistungslotse.pflege` im Apple-Developer-Konto und neue App in App Store Connect.
-3. Store-Texte und -Bilder für die Variante (noch nicht erstellt).
-4. Datenschutzerklärung: Hinweis zur Sprachausgabe (Vorlesen nutzt die Stimme des Geräts; manche Android-Geräte nutzen Online-Stimmen).
+3. Store-Texte und Hinweise für die Prüfung: `docs/STORE-PFLEGE.md` (Deutsch und 10 weitere Sprachen, ohne Preis; erstellt 05.12.2026). Durchsehen, dem Anwalt geben, dann eintragen.
+   Store-Bilder: `VARIANTE=pflege node tools/store-bilder.js` (nicht im Repo).
+4. Datenschutz-URL eintragen: Google Play `…/Claud/datenschutz-pflege.html`, App Store `…/Claud/datenschutz-pflege-ios.html`; Support-URL `…/Claud/pflege.html`.
+
+## Rechtstexte der Variante (05.12.2026)
+
+| Was | Wo | Stand |
+|---|---|---|
+| Impressum, Datenschutz-Kurzfassung, Hinweis in der App | `src/variante/pflege.html` (TEIL legal, TEIL hinweis); `scripts/build.js` setzt sie statt der SoLo-Absätze in `#legal` ein | Name „SoLo Pflege & Rente“, Sie-Form; Anbieter je Plattform wie SoLo (Android/Web David, iOS Natascha) |
+| Datenschutzerklärung | `datenschutz-pflege.html`, `datenschutz-pflege-ios.html` (gleich in `site/` und `docs/`) | Sie-Form; neu: Vorlesen (Stimme des Geräts, Online-Stimmen möglich, Abstellen), Pflegegutachten und Angaben über Angehörige, Schriftdaten der Google Play-Dienste. Die App verlinkt je Plattform die passende Seite (`src/app.js`). |
+| Nutzungsbedingungen | `docs/entwuerfe/nutzungsbedingungen-pflege.html` | **Entwurf, nicht veröffentlicht, in der App kein Link** (Entscheidung David: erst nach dem Anwalt). Nach der Prüfung: nach `docs/` und `site/` legen, in der App und im Store verlinken. |
+| Zweckbestimmung (kein medizinischer Zweck) | `docs/ZWECKBESTIMMUNG-PFLEGE.md` | gilt für alle Texte; offen: Anwaltsfrage P3 |
+| Seite zur App (Support-URL) | `docs/pflege.html`, `site/pflege.html` | Kontakt, häufige Fragen, Links |
+| Fragen an den Anwalt | `docs/PRUEFUNG-ANWALT.md`, P1–P8 | offen |
+| Test | `test/test-variante-recht.js` | läuft mit `npm run test:dom` |
 
 ## Offen
 - iOS: `-xcconfig` gilt beim Kommandozeilenbau für alle Targets, auch für die Swift-Pakete (Capacitor). Ob das stört, zeigt erst

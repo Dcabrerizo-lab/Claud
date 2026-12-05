@@ -1149,6 +1149,13 @@
     $('hilfeTechnik').addEventListener('change', function () { $('hilfeFehlerMail').setAttribute('href', fehlerMail()); });
     // Vollständige Datenschutzerklärung je Plattform (Apple 5.1.1): iPhone-App mit eigener Erklärung der Anbieterin
     if (plattform() === 'ios') ['infoDatenschutz', 'legalDsLink'].forEach(function (id) { var a = $(id); a.href = 'https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html'; if (id === 'legalDsLink') a.textContent = 'dcabrerizo-lab.github.io/Claud/datenschutz-ios.html'; });
+    // Pflege-Variante: eigene Datenschutzerklärung (Sie-Form, Name der App; iPhone-App mit der Erklärung der Anbieterin). Nutzungsbedingungen der
+    // Variante sind noch Entwurf (docs/entwuerfe/, Entscheidung David: erst nach der Anwaltsprüfung): kein Link. Schriftdaten-Hinweis nur auf Android.
+    if (VAR_PFLEGE) {
+      var dsPflege = 'dcabrerizo-lab.github.io/Claud/datenschutz-pflege' + (plattform() === 'ios' ? '-ios' : '') + '.html';
+      $('infoDatenschutz').href = 'https://' + dsPflege; $('legalDsLink').href = 'https://' + dsPflege; $('legalDsLink').textContent = dsPflege;
+      $('infoNutzung').parentNode.hidden = true; if ($('legalAndroid')) $('legalAndroid').hidden = plattform() !== 'android';
+    }
     // Häufige Fragen und „Fehler melden“ sprechen mit Du und beschreiben SoLo: in der Pflege-Variante (Sie-Ebene) nicht zeigen
     if (VAR_PFLEGE) { $('hilfeFaqTeil').hidden = true; $('hilfeFehler').hidden = true; }
     $('firstOk').addEventListener('click', function () { $('firstNotice').hidden = true; Store.set('lotse.ack', '1'); });
