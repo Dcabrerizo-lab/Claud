@@ -5889,14 +5889,6 @@
   // Karten der Variante; mit Kindern unter 25 im Haushalt auch Kindergeld, Kinderzuschlag, Bildung und Teilhabe, Unterhaltsvorschuss
   function varMitKindern(s) { return !!s && (Number(s.kids) || 0) + (Number(s.young) || 0) > 0; }
   function varKarten(s) { return varMitKindern(s || state) ? VAR_KARTEN.concat(VAR_KARTEN_KINDER) : VAR_KARTEN; }
-  // SoLo Pflege & Rente: Die Hilfe nennt statt der Schuldnerberatung das Bürgertelefon des Bundesgesundheitsministeriums zur Pflegeversicherung
-  // (Verkaufsprüfung 05.12.2026, Bedienung Fund 14). Nummer nur aus src/senioren.js (BMG_TEL; bundesgesundheitsministerium.de/service/buergertelefon,
-  // Stand der Seite 5.8.2026, Abruf 05.12.2026). Text sen.ang.hilfe.bmg wie auf den Einstiegsseiten.
-  function hilfeBmg() {
-    var li = window.SENIOREN && window.SENIOREN.BMG_TEL ? $('hilfeSb') : null; if (!li) return;
-    li.removeAttribute('data-t'); li.textContent = t('sen.ang.hilfe.bmg') + ': ';
-    var a = document.createElement('a'); a.href = 'tel:' + window.SENIOREN.BMG_TEL.tel; a.setAttribute('dir', 'ltr'); a.textContent = window.SENIOREN.BMG_TEL.anzeige; li.appendChild(a);
-  }
   function varFilter(out) {
     if (!VAR_PFLEGE || !out || !out.results) return out;
     var w = out.wege, k = varKarten();
@@ -6295,6 +6287,14 @@
       [tipps, nein].forEach(function (e) { if (e) d.appendChild(e); });
       d.open = varErgOffen; d.addEventListener('toggle', function () { varErgOffen = d.open; });
     }
+  }
+  // SoLo Pflege & Rente: Die Hilfe nennt statt der Schuldnerberatung das Bürgertelefon des Bundesgesundheitsministeriums zur Pflegeversicherung
+  // (Verkaufsprüfung 05.12.2026, Bedienung Fund 14). Nummer nur aus src/senioren.js (BMG_TEL; bundesgesundheitsministerium.de/service/buergertelefon,
+  // Stand der Seite 5.8.2026, Abruf 05.12.2026). Text sen.ang.hilfe.bmg wie auf den Einstiegsseiten.
+  function hilfeBmg() {
+    var li = window.SENIOREN && window.SENIOREN.BMG_TEL ? $('hilfeSb') : null; if (!li) return;
+    li.removeAttribute('data-t'); li.textContent = t('sen.ang.hilfe.bmg') + ': ';
+    var a = document.createElement('a'); a.href = 'tel:' + window.SENIOREN.BMG_TEL.tel; a.setAttribute('dir', 'ltr'); a.textContent = window.SENIOREN.BMG_TEL.anzeige; li.appendChild(a);
   }
   if (window.__SOLO_TEST__) window.__soloVariante = { telNummern: varTelNummern, filter: varFilter, karten: VAR_KARTEN, kartenKinder: VAR_KARTEN_KINDER, variante: VARIANTE };
   if (window.__SOLO_TEST__) window.__soloVariante.fragen = varFragen;
