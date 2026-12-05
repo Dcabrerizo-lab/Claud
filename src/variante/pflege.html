@@ -68,7 +68,7 @@
   .var-pflege .app :is(.auf-titel, .ant-zeile h4, .card header h3) { -webkit-hyphens: auto; hyphens: auto; }
   .var-pflege .app :is(input, select, textarea, address, bdi, [dir="ltr"], a[href^="tel:"], .no-tel) { -webkit-hyphens: manual; hyphens: manual; }
   /* Punkt 4: 320 px bei 200 % Schrift – untere Leiste und Sprachwahl ohne seitliches Scrollen */
-  .var-pflege .appnav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .var-pflege .appnav { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.25fr); } /* lange Wörter („Einstellungen“, „Налаштування“) bekommen mehr Platz (Bedienungsprüfung 05.12.2026) */
   .var-pflege .appnav button { min-width: 0; font-size: .9rem; line-height: 1.15; padding-inline: 2px; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
   .var-pflege .top { flex-wrap: wrap; }
   .var-pflege .top .sprach-knopf { flex: 1 1 0; min-width: 0; max-width: none; margin-inline-start: 0; }
@@ -166,10 +166,13 @@
   /* ===== Bedienungsprüfung 05.12.2026 (Funde 5, 10, 11, 12) ===== */
   /* Untere Leiste in rem (wächst mit großer Schrift und Systemschrift): 16,2 px statt 13,3 px bei 360 px; bei großer Schrift 20 px, Wörter
      umbrechen statt mit „…“ abschneiden */
-  html.var-pflege.schrift-gross .appnav button { font-size: .95rem; min-height: 56px; }
+  html.var-pflege.schrift-gross .appnav { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.25fr); }
+  html.var-pflege.schrift-gross .appnav button { font-size: min(.95rem, 4.7vw); min-height: 56px; } /* 360 px: 16,9 px (vorher 15,6) */
   html.var-pflege .appnav button > span { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
   /* Große Schrift: Sprachwahl in einer eigenen Zeile, damit „Deutsch“ ganz zu lesen ist (vorher „De…“) */
   html.var-pflege.schrift-gross .top .sprach-knopf { flex: 1 1 100%; max-width: none; }
+  /* Check-Fragen (.einfach: 1.15rem) wachsen mit .app.big mit: 26,6 statt 20,7 px (+28 %) statt nur 24,2 px */
+  html.var-pflege.big .app .einfach { font-size: 1.15em; }
   /* Alle Tippziele mindestens 48 px (WCAG 2.5.5 AAA, BAGSO): aufklappbare Zeilen, „PDF wählen“, „oder Text einfügen“, Links als Knopf */
   .var-pflege .app summary { min-height: 48px !important; }
   .var-pflege .app :is(#elPdf, #elPaste, .linkbtn, .karte-fuss .btn) { min-height: 48px !important; }
@@ -186,3 +189,5 @@
   .var-pflege .sf-ueb-alle[open] > summary { margin-bottom: 8px; }
   /* „Beta“ in Brief einlesen: kein Fachwort, der Satz daneben sagt es („Erkennung kann sich irren“) (Fund 9) */
   .var-pflege #elBeta .el-beta-pill { display: none; }
+  /* Brief → Pflegekasse → Werte selbst eingeben kürzer (Fund 6): Hinweis zu Kindern beim Alter entfällt (Zielgruppe Rente; das Feld bleibt) */
+  .var-pflege #pf-alter-hilfe { display: none; }
