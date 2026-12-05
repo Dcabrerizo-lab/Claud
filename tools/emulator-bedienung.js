@@ -2,10 +2,13 @@
 //  node tools/emulator-bedienung.js vorher  : Fragebogen ausfüllen, Karten prüfen, Antragsmappe erzeugen,
 //                                             PDF über Teilen öffnen (natives Filesystem- und Share-Plugin)
 //  node tools/emulator-bedienung.js nachher : nach dem Update über die alte Version: alle Angaben noch da
+// Variante „SoLo Pflege & Rente“ (VARIANTE=pflege, APP_PKG=com.Sozialleistungslotse.pflege.test): eigener kurzer Ablauf (zwei Einstiege,
+// Geburtsjahr und Postleitzahl eintragen; nach dem Update noch da). Antragsmappe und Beispiel-Haushalt gibt es dort nicht.
 'use strict';
 const { _android: android } = require('playwright');
 const { execSync } = require('child_process');
-const PKG = 'com.Sozialleistungslotse.test'; // Debug-APK = Test-App (applicationIdSuffix ".test")
+const PKG = process.env.APP_PKG || 'com.Sozialleistungslotse.test'; // Debug-APK = Test-App (applicationIdSuffix ".test")
+const PFLEGE = process.env.VARIANTE === 'pflege';
 const KARTEN = require('../test/karten.js');
 const phase = process.argv[2] || 'vorher';
 let n = 0, fails = 0;
@@ -32,7 +35,20 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms));
   await warte(1500);
   ok('Native App erkannt (Capacitor)', await p.evaluate(() => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())));
 
-  if (phase === 'vorher') {
+  if (PFLEGE && phase === 'vorher') {
+    if (await sichtbar('#firstOk')) await p.evaluate(() => document.getElementById('firstOk').click());
+    ok('Variante Pflege: Klasse var-pflege und Einstieg „Ich brauche selbst Hilfe“', await p.evaluate(() => document.documentElement.classList.contains('var-pflege') && !!document.getElementById('goSelbst')));
+    await p.evaluate(() => { location.hash = '#start'; }); await warte(1000);
+    await p.evaluate(() => document.getElementById('goSelbst').click()); await warte(1500);
+    ok('„Ich brauche selbst Hilfe“ öffnet die Seite der Variante', await p.evaluate(() => document.getElementById('app').getAttribute('data-ansicht')) === 'sen');
+    await tippe('#gebJahr', '1952'); await tippe('#plz', '91054');
+    await warte(1500); // Speichern ist verzögert
+    try { adb('exec-out screencap -p > emulator-pflege.png'); } catch (e) {}
+  } else if (PFLEGE) {
+    await warte(1000);
+    ok('Nach dem Update: Geburtsjahr noch da', (await p.inputValue('#gebJahr')) === '1952', await p.inputValue('#gebJahr'));
+    ok('Nach dem Update: Postleitzahl noch da', (await p.inputValue('#plz')) === '91054', await p.inputValue('#plz'));
+  } else if (phase === 'vorher') {
     if (await sichtbar('#firstOk')) await p.evaluate(() => document.getElementById('firstOk').click());
     await p.evaluate(() => document.getElementById('p2').click()); await warte(800);
     await p.evaluate(() => { const b = document.getElementById('goLeistungen'); if (b) b.click(); }); await warte(500);
