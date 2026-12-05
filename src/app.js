@@ -3419,7 +3419,7 @@
       laender: function () { return BUNDESLAENDER; }, kurzAn: function () { return esModus; },
       wegSpeichern: function (w) { if (w) Store.set('lotse.checkWeg', w); else Store.remove('lotse.checkWeg'); },
       frageAus: function (id) { return VAR_PFLEGE && VAR_FRAGEN_AUS.indexOf(id) >= 0; },
-      fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, angabenKurz: VAR_PFLEGE, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt, „Ihre Angaben“ kurz
+      fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, angabenKurz: VAR_PFLEGE, kurzLabel: VAR_PFLEGE ? varKurzLabel : null, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt, „Ihre Angaben“ kurz
       nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); sfAllesZeigen(); },
       kurz: !VAR_PFLEGE, bewerte: function (s) { return Rules.evaluate(s); }, // kurzer Kern mit Sammelfrage und „Genauer rechnen“ (nur SoLo)
       verzoegerung: window.__SOLO_TEST__ ? 0 : 250
@@ -5805,7 +5805,12 @@
   if (window.Weitergabe) {
     Weitergabe.importInit({
       t: t, bereit: function () { return !!(tresor && tresor.bereit()); },
-      importieren: function (name, daten) { flush(); var id = tresor.importieren(name, daten); if (id) vgRender(); return id; },
+      importieren: function (name, daten) {
+        flush(); var weg = VAR_PFLEGE ? varImport(daten) : false; // SoLo Pflege & Rente: Teile ohne Gegenstück nicht übernehmen (varImport)
+        var id = tresor.importieren(name, daten); if (id) vgRender();
+        if (id && weg) setTimeout(function () { var ok = $('kwImpOk'); if (ok && !$('kwImpVar')) { var p = document.createElement('p'); p.id = 'kwImpVar'; p.className = 'note'; p.setAttribute('role', 'note'); p.setAttribute('data-t', 'sux.imp.teile'); p.textContent = t('sux.imp.teile'); ok.parentNode.insertBefore(p, ok.nextSibling); } }, 0);
+        return id;
+      },
       oeffnen: function (id) { vgOeffnen(id); },
       fotoWeg: function () { if (androidApp() && window.Klient) Klient.fotosAufraeumen(plug('Filesystem')); }, // Foto vom QR-Code (Android) nach dem Lesen löschen
       // Fristen wie beim Laden prüfen (src/fristen.js normiere): Unbekanntes fällt weg; „Erinnerung beim Öffnen“ gilt dann wie für eigene Fristen
@@ -6214,6 +6219,29 @@
   function varRente(s) { return s.ek1Art === 'rente' || s.ek2Art === 'rente' || s.ek1bArt === 'rente' || s.ek2bArt === 'rente'; }
   var VAR_EK_ALT = ['rente', 'lohn', 'selbst', 'unt', 'asylblg', 'ohne'];             // Regelaltersgrenze sicher erreicht: Rente, Minijob/Lohn, selbstständig, Unterhalt, Asylbewerberleistungen (keine Altersgrenze; nur bei passendem Aufenthalt angeboten), kein Einkommen
   var VAR_EK_JUNG = ['rente', 'lohn', 'wfbm', 'alg', 'kg', 'unt', 'selbst', 'asylblg', 'ohne']; // unter 67 (Erwerbsminderung); Elterngeld nie
+  // SoLo-Datei (.solo) in SoLo Pflege & Rente öffnen (Verkaufsreife-Prüfung Pflege 05.12.2026, Technik): Die Datei kommt meist von einer Beratungsstelle,
+  // die mit SoLo arbeitet. Angaben, die diese App nicht fragt und nicht zeigt (Arbeit, Ausbildung, Elterngeld, Schwangerschaft, Unterhaltsvorschuss:
+  // VAR_FRAGEN_AUS, VAR_FELDER_AUS) würden sonst unsichtbar mitrechnen. Sie werden nicht übernommen, ebenso Haushaltsplan, „Ich ziehe aus“,
+  // Pfändung und Schulden-Liste (gibt es hier nicht). Die Person bekommt einen Hinweis (sux.imp.teile). true = etwas wurde weggelassen.
+  var VAR_IMPORT_AUS = ['lotse.haushalt', 'lotse.ausziehen', 'lotse.pfaendung', 'lotse.schulden'];
+  function varImport(daten) {
+    var weg = false;
+    VAR_IMPORT_AUS.forEach(function (k) { if (daten[k] != null) { delete daten[k]; weg = true; } });
+    if (typeof daten['lotse.state'] !== 'string') return weg;
+    try {
+      var j = JSON.parse(daten['lotse.state']), s = j && j.s, leer = blankState(); if (!s) return weg;
+      var felder = VAR_FRAGEN_AUS.concat(VAR_FELDER_AUS, ['algZeit', 'algMonate', 'krankWochen', 'lohnVorher', 'babBetrieb', 'babWohnt', 'egArt1', 'egArt2', 'kinder12', 'kindKrank', 'unterhaltFehlt']);
+      felder.forEach(function (k) { if (k in s && s[k] !== '' && s[k] !== false && s[k] != null && String(s[k]) !== String(leer[k] == null ? '' : leer[k])) { s[k] = k in leer ? leer[k] : ''; weg = true; } });
+      ['1', '2', '1b', '2b'].forEach(function (n) { // Elterngeld als Einkommen fragt diese App nicht (VAR_EK_JUNG, VAR_EK_ALT)
+        if (s['ek' + n + 'Art'] === 'eg') { s['ek' + n + 'Art'] = ''; ['Brutto', 'Netto', 'Betrag'].forEach(function (x) { if (('ek' + n + x) in s) s['ek' + n + x] = ''; }); weg = true; }
+      });
+      daten['lotse.state'] = JSON.stringify(j);
+    } catch (e) { /* Inhalt wurde in src/weitergabe.js schon streng geprüft */ }
+    return weg;
+  }
+  // „Ihre Angaben“ (Kurzfassung): kurze Beschriftung je Frage aus src/lang/sen-fragen (sux.kl.<id>); ohne Eintrag steht die Antwort allein
+  // (Antworten wie „Pflegegrad 3“, „Rente“, „Zu Hause“ sagen selbst, worum es geht)
+  function varKurzLabel(f) { var k = 'sux.kl.' + f.id; return Object.prototype.hasOwnProperty.call(I18N.de, k) ? t(k) : ''; }
   // Formular: je Frage ein Auswahlfeld direkt nach dem passenden Feld (Pflegegrad, Erwerbsminderung, Geburtsjahr), sichtbar wie im Fragepfad
   function varFormFelder() {
     Object.keys(VAR_ZUSATZ).forEach(function (id) {
@@ -6402,7 +6430,7 @@
     var a = document.createElement('a'); a.href = 'tel:' + window.SENIOREN.BMG_TEL.tel; a.setAttribute('dir', 'ltr'); a.textContent = window.SENIOREN.BMG_TEL.anzeige; li.appendChild(a);
   }
   if (window.__SOLO_TEST__) window.__soloVariante = { telNummern: varTelNummern, filter: varFilter, karten: VAR_KARTEN, kartenKinder: VAR_KARTEN_KINDER, variante: VARIANTE };
-  if (window.__SOLO_TEST__) window.__soloVariante.fragen = varFragen;
+  if (window.__SOLO_TEST__) { window.__soloVariante.fragen = varFragen; window.__soloVariante.importieren = varImport; }
   /*VAR-PFLEGE-ENDE*/
 
   // Umfang (UMFANG=start): Startkacheln ausgeblendeter Bereiche aus dem Raster nehmen. Die Knöpfe bleiben versteckt im Dokument (Klick-Handler,

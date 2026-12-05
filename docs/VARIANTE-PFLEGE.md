@@ -163,4 +163,15 @@ Grundlage: Verkaufsreife-Prüfung Pflege vom 05.12.2026 (Rechnen Funde 4 bis 7 u
 - Die Übersetzungen sind nicht von Muttersprachlern geprüft (wie die übrigen Texte, Sprachen F4).
 - Tests: `test/test-variante-gruen.js`, Rechtsmatrix `GR-*` in `test/rechtsmatrix/pflege.json` (Übersicht in `docs/rechtsmatrix/pflege.md`).
 - Wieder mit Paschtu und Somali: `sprachenAus` leeren, `src/lang/senioren/` und `src/lang/sen-fragen/` für beide Sprachen ergänzen, `FALLBACK_DE` in `test/test-sprachen-zahlen.js` anpassen.
-- Offen: Die Pflegegrad-Einschätzung selbst nennt weiter „käme Pflegegrad X in Frage“ (Frage P2 an den Anwalt). Im Formular „Alles auf einer Seite“ gibt es die drei Zusatzfragen nicht, nur im Fragepfad.
+- Offen: Die Pflegegrad-Einschätzung selbst nennt weiter „käme Pflegegrad X in Frage“ (Frage P2 an den Anwalt). Die drei Zusatzfragen stehen seit Auftrag D (05.12.2026) auch im Formular „Alles auf einer Seite“ (`VAR_ZUSATZ`, `varFormFelder` in `src/app.js`).
+
+## Auftrag D (05.12.2026): offene Funde der Verkaufsreife-Prüfung
+
+| Punkt | Was die Variante jetzt tut | Wo |
+|---|---|---|
+| Formular „Alles auf einer Seite“ | Heim/zu Hause, Erwerbsminderung auf Dauer, Alter des Partners als Auswahlfelder direkt nach Pflegegrad, Erwerbsminderung, Geburtsjahr; gleiche Bedingungen wie im Fragepfad | `VAR_ZUSATZ`, `varFormFelder`, `varFormFuellen`, `varFormZeigen` |
+| „Ihre Angaben“ (Kurzfassung) | Kurze Beschriftung, wo die Antwort allein nichts sagt („Geburtsjahr: 1950“, „Miete: 520 €“) | `ctx.kurzLabel` in `src/schritte.js`, Texte `sux.kl.*` in `src/lang/sen-fragen/` |
+| Brief → Pflegekasse → Werte eingeben | „Schreiben vorbereiten“ und „Wo stehen die Bewertungen?“ zum Aufklappen, Zähler „0 von … eingetragen“ erst ab der ersten Eingabe: 186 statt 335 sichtbare Wörter | `pfWidKompakt`, `pfLeer`, `pfZaehlen` in `erweiterungen/vorschau.js` |
+| SoLo-Datei (.solo) | Öffnet sauber; Angaben ohne Gegenstück (Arbeit, Ausbildung, Elterngeld, Schwangerschaft, Unterhaltsvorschuss, Haushaltsplan, „Ich ziehe aus“, Pfändung, Schulden-Liste) werden nicht übernommen, Hinweis `sux.imp.teile` | `varImport` |
+| „Mit Claude auswerten“ | weiter aus; dauerhafter Test: „Claude“ in keiner Ansicht sichtbar | `test/test-verkaufsreife-d.js` |
+| Nachgeprüft ohne Änderung | Pflegegeld im Heim (#290, jetzt auch im Formular), Jobcenter-Hinweis unter der Altersgrenze, Kindergeld für erwachsene Kinder mit Behinderung (§ 32 Abs. 4 Satz 1 Nr. 3 EStG), Vorlesen auf der Brief-Seite, Tippziele 48 px (CSS `src/variante/pflege.html`) | `test/test-variante-gruen.js`, `test/test-gruen-bedienung.js` |

@@ -477,3 +477,13 @@ Geprüft: `erweiterungen/vorschau.js` (PK_TERMIN, pfOffen, pfLeer, pfGesamtHinwe
 | Sie-Ebene und Einfache Sprache: neue Texte ohne Anrede, kurze Sätze, keine Zusage („Ob sich der Pflegegrad ändert, steht nicht fest“) | – | keine | – |
 
 Offen (niedrig): (1) Ankündigung einer telefonischen Begutachtung („ruft Sie am … an“) wird nicht als Termin erkannt; sie läuft in die Gutachten-Prüfung und zeigt dort „Noch kein Ergebnis“. (2) Bei Medicproof (private Pflegeversicherung) nennt der Hinweis „Pflegekasse“ und § 18a SGB XI; dort gelten die Versicherungsbedingungen. (3) 4.5.16 wird nie gelesen; passen die Punkte des Gutachtens trotzdem zum Gelesenen (gleiche Stufe nach Anlage 2), fragt die App nicht nach. Das Ergebnis bleibt gleich, das Feld 5.16 bleibt leer. (4) Das Test-Gutachten G1 nummeriert 4.5.3 und 4.5.12 mit Absicht anders als Anlage 1 (Probe „Name passt nicht zur Nummer“). (5) `test/erweiterungen/e2e-vorschau.js` lief lokal nicht (lange Tests nur auf GitHub).
+
+### Prüfvermerk (05.12.2026, Auftrag D: offene Punkte der Zweitprüfung PR #283 und Einzelpunkte)
+
+| Befund | Korrektur | Quelle |
+|---|---|---|
+| (1) Telefonische Begutachtung („ruft Sie am … an“) nicht als Termin erkannt | `BriefLesen.telefonisch`, Termin auch „zwischen … Uhr“; eigene Hinweise (erreichbar sein, Unterlagen am Telefon, Besuch zu Hause auf Wunsch geht vor); keine Frist, kein Widerspruch | § 142a Abs. 2, 4 SGB XI, gesetze-im-internet.de, Abruf 05.12.2026 |
+| (2) Medicproof: Hinweis nannte Pflegekasse und § 18a SGB XI | `BriefLesen.privatPflege`: Versicherungsunternehmen entscheidet, gleiche Maßstäbe, Verfahren nach den Versicherungsbedingungen | § 23 Abs. 6 Nr. 1 SGB XI; § 51 Abs. 1 Nr. 2 SGG; Abruf 05.12.2026 |
+| (3) 4.5.16 wird nie gelesen; bei passender Stufe nach Anlage 2 fragte die App nicht nach, 5.16 stand als „selbständig“ da | Kann 5.16 bei gleicher Stufe 1 bis 3 Punkte haben (Summe 2, 4 oder ab 6): Feld markiert, Hinweis „nicht gelesen, Pflegegrad bleibt“, nicht in der Liste „im Gutachten niedriger“; die Nachfrage zu Bereich 5 nennt 5.16 | Anlage 1 und 2 zu § 15 SGB XI; Test `[d-4516]`, Muster G2 |
+| Einspruchsentscheidung der Familienkasse wie Kindergeld-Bescheid behandelt („Einspruch bis …“) | `unterart` 'esb': „Klage bis …“ beim Finanzgericht, ein Monat; kein Einspruch | § 348 Nr. 1 AO; §§ 44, 47 Abs. 1, 64 Abs. 1 FGO; Abruf 05.12.2026 |
+| „null“ als Wort unter „Noch kein Ergebnis“ (beide Apps) | `pfLeer` filtert leere Teile | – |

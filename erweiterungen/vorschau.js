@@ -21,6 +21,7 @@
   // Ziel-Pflegegrad. Die Abweichungen zum Gutachten stehen neutral in einer Liste „Das sollte eine Beratung prüfen“ (wie die Privatansicht der
   // Bescheid-Prüfungen oben). SoLo bleibt unverändert.
   const pfPrivat = () => !!(window.SoloMehr && window.SoloMehr.variante === 'pflege') && !profi();
+  const pfVariante = () => !!(window.SoloMehr && window.SoloMehr.variante === 'pflege');
   const pfAufnehmen = () => (pfPrivat() ? 'In die Liste für die Beratung aufnehmen' : 'In das Schreiben aufnehmen');
   if (typeof Profi !== 'undefined' && typeof LIZENZ_SCHLUESSEL !== 'undefined') Profi.optionen({ schluessel: LIZENZ_SCHLUESSEL, demo: true }); // nur die Vorschau erlaubt die Demo-Lizenz
   const h = (tag, attrs, ...kids) => {
@@ -215,7 +216,8 @@
       if (m === 5) for (const z of d.querySelectorAll('.freq:not(.kopf)')) { if (z.hidden) continue; n++; if ([...z.querySelectorAll('input')].some((i) => (i.type === 'checkbox' ? i.checked : i.value !== ''))) x++; }
       else for (const sel of d.querySelectorAll('select')) { n++; if (sel.value !== '') x++; }
       const pruefen = !!d.querySelector('.pp-erkannt'); // aus dem Brief gelesen, noch nicht bestätigt (UX-Audit B)
-      d.querySelector('.pf-zahl').textContent = ` · ${x} von ${n} eingetragen` + (pruefen ? ' · bitte prüfen' : '');
+      // SoLo Pflege & Rente: „0 von … eingetragen“ weglassen, solange im Bereich nichts steht (kürzere Seite, Verkaufsreife-Prüfung Pflege 05.12.2026)
+      d.querySelector('.pf-zahl').textContent = (x || pruefen || !pfVariante() ? ` · ${x} von ${n} eingetragen` : '') + (pruefen ? ' · bitte prüfen' : '');
       d.classList.toggle('pf-b-pruefen', pruefen);
     }
   }
@@ -263,8 +265,18 @@
     P.GRAD_AB.forEach((x, i) => bar.append(h('div', { class: 'mark', style: `left:${x}%` }, h('span', { text: `PG ${i + 1}` }))));
     return bar;
   }
+  // SoLo Pflege & Rente: Teil „Widerspruch oder Höherstufung“ zum Aufklappen (Verkaufsreife-Prüfung Pflege 05.12.2026: 559 Wörter auf der Seite
+  // „Werte eingeben“). Er öffnet sich von selbst, sobald es Abweichungen, ein Schreiben oder eine gewählte Art aus der Einschätzung gibt.
+  function pfWidKompakt() {
+    const box = $('pf-wid'); if (!box || !pfVariante() || $('pf-wid-mehr')) return;
+    const d = h('details', { class: 'mehr pf-wid-mehr', id: 'pf-wid-mehr' }, h('summary', { text: 'Schreiben vorbereiten' }));
+    // Hinweis „Noch keine eigene Einschätzung“ mit Knopf bleibt sichtbar (pf-ab-info), der Rest kommt in die Aufklappbox
+    [...box.children].filter((e) => e.tagName !== 'H2' && e.id !== 'pf-ab-info').forEach((e) => d.append(e));
+    box.append(d);
+  }
+  function pfWidAuf() { const d = $('pf-wid-mehr'); if (d && !d.open && ($('pf-wid-liste').children.length || !$('pf-wid-text').hidden)) d.open = true; }
   function zeigePflege() {
-    moduleBereit();
+    moduleBereit(); pfWidKompakt();
     const g = lesePflege(), r = P.rechne(g), box = $('pf-erg');
     $('pf-monate-box').hidden = !(g.alterJahre !== '' && +g.alterJahre < 2);
     const war5K = $('pf-zeile-5K').hidden;
@@ -373,11 +385,14 @@
   // man kann es auch später verlangen (gesetze-im-internet.de, Abruf 05.12.2026).
   function pfLeer(box) {
     const brief = !!pfImport;
-    box.append(h('h2', { text: 'Noch kein Ergebnis' }),
+    // SoLo Pflege & Rente: Erklärung, wo die Bewertungen stehen, zum Aufklappen (Verkaufsreife-Prüfung Pflege 05.12.2026: Seite zu lang)
+    const wo = h('p', { text: 'Die Bewertungen stehen im Gutachten. Das sind mehrere Seiten mit „Modul 1“ bis „Modul 6“. Das Gutachten kommt meist zusammen mit dem Bescheid. Fehlt es, schickt die Pflegekasse es auf Wunsch zu (§ 18c Abs. 2 SGB XI).' });
+    // Kein „null“ im Text: Element.append schreibt null als Wort (Fund 05.12.2026, beide Apps)
+    box.append(...[h('h2', { text: 'Noch kein Ergebnis' }),
       h('p', { class: 'pf-leer', text: brief ? 'In diesem Brief stehen keine Bewertungen aus dem Gutachten. Deshalb gibt es hier kein Ergebnis.' : 'Hier steht das Ergebnis, sobald die Bewertungen aus dem Gutachten eingetragen sind.' }),
       brief && pfImport.gesamt != null ? h('p', { text: `Im Brief steht als Gesamtpunktzahl: ${zahl(pfImport.gesamt)}. Wie diese Zahl entsteht, zeigt nur das Gutachten.` }) : null,
-      h('p', { text: 'Die Bewertungen stehen im Gutachten. Das sind mehrere Seiten mit „Modul 1“ bis „Modul 6“. Das Gutachten kommt meist zusammen mit dem Bescheid. Fehlt es, schickt die Pflegekasse es auf Wunsch zu (§ 18c Abs. 2 SGB XI).' }),
-      h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-werte-eingeben', text: 'Werte aus dem Gutachten eingeben', onclick: () => { const b = $('pf-bereich-1'); if (b) b.open = true; $('pf-form2').scrollIntoView({ block: 'start' }); const f = $('pf-form2').querySelector('select, input'); if (f) f.focus({ preventScroll: true }); } })));
+      pfVariante() ? h('details', { class: 'mehr pf-leer-wo' }, h('summary', { text: 'Wo stehen die Bewertungen?' }), wo) : wo,
+      h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-werte-eingeben', text: 'Werte aus dem Gutachten eingeben', onclick: () => { const b = $('pf-bereich-1'); if (b) b.open = true; $('pf-form2').scrollIntoView({ block: 'start' }); const f = $('pf-form2').querySelector('select, input'); if (f) f.focus({ preventScroll: true }); } }))].filter(Boolean));
   }
   // Gesamtpunkte, die das Gutachten selbst nennt, neben das eigene Ergebnis stellen. Keine Aussage, wer recht hat.
   function pfGesamtHinweis(r) {
@@ -518,6 +533,7 @@
       }
     }
     // Text der Karten aktualisieren (Gutachten-Wert kann sich geändert haben)
+    pfWidAuf();
     for (const z of $('pf-wid-liste').children) { if (z.dataset.typ) continue; const k = P.kriterium(z.dataset.id), el = z.querySelector('.pw-ist'); if (k && el) { const gu = g.stufen[k.id]; el.textContent = 'Im Gutachten: ' + (gu == null ? 'nicht eingetragen' : `„${P.SKALA[k.s].kurz[gu]}“ (${P.SKALA[k.s].stufen[gu]})`); } }
   }
   let pwn = 0;
@@ -559,7 +575,7 @@
       h('label', { for: `pw-a-${n}`, text: 'Wie ist es im Alltag wirklich? (in eigenen Worten)' }), alltag,
       h('label', { class: 'check' }, mit, h('span', { class: 'pw-mit-t', text: pfAufnehmen() })),
       auto ? null : h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', onclick: () => zeile.remove() }, 'Entfernen'))].filter(Boolean));
-    liste.append(zeile);
+    liste.append(zeile); pfWidAuf();
   }
   const pfArt = () => ($('pf-art-h').checked ? 'hoeher' : 'widerspruch');
   // Widerspruch Pflege: Frist nach dem Datum des Bescheids vorbei → Kasten mit Überprüfung (wie bei den Bescheiden oben)
@@ -1281,6 +1297,7 @@ Ergebnis: Pflegegrad 2`;
       if (g.alterMonate != null) $('pf-monate').value = g.alterMonate;
       if (art === 'hoeher') $('pf-art-h').checked = true; else if (art === 'widerspruch') $('pf-art-w').checked = true;
       zeigePfArt(); zeigePflege();
+      if (art && $('pf-wid-mehr')) $('pf-wid-mehr').open = true; // aus der Einschätzung mit gewählter Art: Schreiben gleich offen
     },
     eigene(g) {
       eigen = g || null;
