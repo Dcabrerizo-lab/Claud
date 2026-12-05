@@ -46,8 +46,8 @@
   var SPRACHEN_AUS = /*SPRACHEN-AUS*/ [];
   // Übersetzungen ohne Prüfung durch Muttersprachler (Entscheidung David 02.12.2026: trotzdem in der Start-Version): Hinweis in den Einstellungen
   // unter der Sprachwahl und über den Ergebnissen (#langUngeprueft, #ungeprueftNotice), Text lang.ungeprueft. Nach der Prüfung Sprache hier streichen.
-  // Nur SoLo; SoLo Pflege & Rente bleibt unverändert (eigene Entscheidung).
-  var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' ? [] : ['so', 'ps', 'fa-AF'];
+  // SoLo Pflege & Rente (Verkaufsprüfung 05.12.2026, Fund Sprachen F5): keine Fremdsprache ist dort muttersprachlich geprüft, deshalb der Hinweis für alle.
+  var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' ? ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] : ['so', 'ps', 'fa-AF'];
   function vgSicht(liste) { return ordnerTeil('vorgaenge') || beratung || liste.length > 1; }
   /*VAR-PFLEGE-ANFANG oben*/
   // Leistungen der Pflege-Variante (ids aus test/karten.js): Pflege, häufige Hilfen im Alter und bei dauerhafter Erwerbsminderung.
@@ -814,6 +814,7 @@
     $('vertrauenT').textContent = t('vertrauen', { stand: standL() }); // Stand und Herkunft der Zahlen sichtbar am Ergebnis
     $('appVersion').textContent = t('set.version', { v: APPVERSION });
     hilfeFaq(); // häufige Fragen in der Hilfe (Platzhalter aus den Texten der App)
+    if (VAR_PFLEGE) hilfeBmg(); // Hilfe der Variante: Bürgertelefon Pflege (Funktion im Block „Variante Pflege“)
     einfacheSpracheAnzeigen();
     if (window.PruefpaketEinfach) window.PruefpaketEinfach.setze(lang === 'de' && einfachSprache, $('v-briefe')); // „Brief prüfen“ in Einfacher Sprache (src/lang/einfach/brief/brief.json)
     if (window.Haushalt && Haushalt.sprache) sicht('haushalt', function () { Haushalt.sprache(); }); // Haushaltsplan (src/haushalt.js) in der neuen Sprache zeichnen
@@ -1155,6 +1156,13 @@
     $('hilfeTechnik').addEventListener('change', function () { $('hilfeFehlerMail').setAttribute('href', fehlerMail()); });
     // Vollständige Datenschutzerklärung je Plattform (Apple 5.1.1): iPhone-App mit eigener Erklärung der Anbieterin
     if (plattform() === 'ios') ['infoDatenschutz', 'legalDsLink'].forEach(function (id) { var a = $(id); a.href = 'https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html'; if (id === 'legalDsLink') a.textContent = 'dcabrerizo-lab.github.io/Claud/datenschutz-ios.html'; });
+    // Pflege-Variante: eigene Datenschutzerklärung (Sie-Form, Name der App; iPhone-App mit der Erklärung der Anbieterin). Nutzungsbedingungen der
+    // Variante sind noch Entwurf (docs/entwuerfe/, Entscheidung David: erst nach der Anwaltsprüfung): kein Link. Schriftdaten-Hinweis nur auf Android.
+    if (VAR_PFLEGE) {
+      var dsPflege = 'dcabrerizo-lab.github.io/Claud/datenschutz-pflege' + (plattform() === 'ios' ? '-ios' : '') + '.html';
+      $('infoDatenschutz').href = 'https://' + dsPflege; $('legalDsLink').href = 'https://' + dsPflege; $('legalDsLink').textContent = dsPflege;
+      $('infoNutzung').parentNode.hidden = true; if ($('legalAndroid')) $('legalAndroid').hidden = plattform() !== 'android';
+    }
     // Häufige Fragen und „Fehler melden“ auch in der Pflege-Variante (Auftrag David 05.12.2026): Sie-Fassungen in src/lang/sie/*.json
     $('firstOk').addEventListener('click', function () { $('firstNotice').hidden = true; Store.set('lotse.ack', '1'); });
     // Links ins Netz öffnen in der App im Systembrowser, Anker innerhalb der Seite bleiben
@@ -3401,7 +3409,7 @@
       laender: function () { return BUNDESLAENDER; }, kurzAn: function () { return esModus; },
       wegSpeichern: function (w) { if (w) Store.set('lotse.checkWeg', w); else Store.remove('lotse.checkWeg'); },
       frageAus: function (id) { return VAR_PFLEGE && VAR_FRAGEN_AUS.indexOf(id) >= 0; },
-      fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt
+      fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, angabenKurz: VAR_PFLEGE, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt, „Ihre Angaben“ kurz
       nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); sfAllesZeigen(); },
       kurz: !VAR_PFLEGE, bewerte: function (s) { return Rules.evaluate(s); }, // kurzer Kern mit Sammelfrage und „Genauer rechnen“ (nur SoLo)
       verzoegerung: window.__SOLO_TEST__ ? 0 : 250
@@ -4941,7 +4949,16 @@
   };
   // Pflege-Texte übersetzt? (src/lang/pflege/<Sprache>.json; eigener Schlüssel, nicht der deutsche Rückfall von t())
   function pflUebersetzt() { return lang !== 'de' && !!I18N[lang] && Object.prototype.hasOwnProperty.call(I18N[lang], 'pfl.text.1.1.0'); }
-  function pflSprache(k) { return pflUebersetzt() && Object.prototype.hasOwnProperty.call(I18N[lang], k) ? I18N[lang][k] : null; }
+  // SoLo Pflege & Rente siezt (Verkaufsprüfung 05.12.2026): Auf Deutsch und in Sprachen ohne Pflege-Übersetzung kommen die Texte der Einschätzung dort
+  // aus dem Sprachpaket (Sie-Fassung src/lang/sie/de.json; einf: Einfache Sprache src/lang/sie/einfach.json) statt aus den Du-Standardtexten im Code.
+  function pflSprache(k, einf) {
+    var has = Object.prototype.hasOwnProperty;
+    if (VARIANTE === 'pflege' && (lang === 'de' || !pflUebersetzt())) {
+      if (einf) return typeof I18N_EINFACH !== 'undefined' && has.call(I18N_EINFACH, k) ? I18N_EINFACH[k] : null;
+      return has.call(I18N.de, k) ? I18N.de[k] : null;
+    }
+    return !einf && pflUebersetzt() && has.call(I18N[lang], k) ? I18N[lang][k] : null;
+  }
   function paStarten(zumErgebnis) {
     $('paNurDe').hidden = lang === 'de' || pflUebersetzt();
     var pgJetzt = paEchterPg();
@@ -5975,6 +5992,21 @@
     // Telefonnummern zum Antippen (tel:-Links), auch in später gezeichneten Seiten
     var tm = null;
     if (window.MutationObserver) new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = null; varTelefon($('inhalt')); }, 0); }).observe($('inhalt'), { childList: true, subtree: true, characterData: true });
+    // Vorlesen auf jeder Seite (Bedienungsprüfung 05.12.2026, Fund 4): Pflegegrad-Fragen, Brief prüfen, Fristen und Unterseiten der Einstellungen
+    // zeichnen sich ohne zeigeAnsicht neu. Nach jedem Tippen und Zurück den Knopf nachziehen (wie soloVlStart in SoLo).
+    var vlNach = function () { setTimeout(varVorlesenNach, 0); };
+    document.addEventListener('click', vlNach); window.addEventListener('popstate', vlNach);
+  }
+  function varVorlesenNach() {
+    var a = aktAnsicht;
+    if (a === 'start') varVorlesen($('v-start'), $('h-start'));
+    else if (a === 'leistungen') varVorlesenCheck();
+    else varVorlesen(varVlZiel(a));
+  }
+  // Einstellungen und Mein Ordner: offene Unterseite (Anzeige und Sprache, Fristen …) statt der versteckten Liste
+  function varVlZiel(a) {
+    var v = $('v-' + a), u = v && usAktiv[a] ? v.querySelector('.unterseite[data-seite="' + usAktiv[a] + '"]') : null;
+    return u || v;
   }
   // Karte „Lieber mit jemandem sprechen?“ (Senioren-Prüfung Punkt 18): früher auf der Startseite, jetzt oben auf den Seiten „Ich brauche selbst Hilfe“
   // und „Ich pflege einen Angehörigen“ (Startseite nur mit den zwei Einstiegen, Wunsch David 24.11.2026). Pflegeberatung, Pflegestützpunkt,
@@ -6045,7 +6077,8 @@
     if (aktAnsicht !== 'leistungen') return;
     var f = $('sfFrage');
     if (f && !$('schritte').hidden) varVorlesen($('schritte'), f, $('schritte'));
-    else if ($('h-res') && !$('h-res').closest('[hidden]')) varVorlesen($('v-leistungen'), $('h-res'), $('h-res').parentNode);
+    // Ergebnis: die ganze Ergebnis-Ansicht mit allen Karten vorlesen, nicht nur Überschrift und ersten Satz (Bedienungsprüfung 05.12.2026, Fund 3)
+    else if ($('h-res') && !$('h-res').closest('[hidden]')) varVorlesen($('v-leistungen'), $('h-res'), $('ergebnis'));
   }
   // Erststart-Hinweis: auf der Startseite unter die zwei Einstiege (die sollen ohne Blättern sichtbar sein), sonst wie in SoLo oben
   function varHinweis(a) {
@@ -6060,7 +6093,7 @@
     if (a === 'briefe') ['brief-jc', 'brief-fk'].forEach(function (id) { if ($(id)) $(id).classList.add('var-aus'); });
     if (a === 'start') varVorlesen($('v-start'), $('h-start'));
     else if (a === 'leistungen') varVorlesenCheck();
-    else varVorlesen($('v-' + a));
+    else varVorlesen(varVlZiel(a));
   }
   function senOeffnen(seite) { senStapel = []; senSeite = seite; if (aktAnsicht === 'sen') senRender(true); else oeffneVon('sen', true); }
   function senWeiter(seite) { senStapel.push(senSeite); senSeite = seite; senRender(true); if (navBereit) Navigation.melde(); }
@@ -6179,7 +6212,8 @@
     var leeren = function (s, keys) { keys.forEach(function (k) { s[k] = typeof s[k] === 'boolean' ? false : ''; }); };
     var ekFilter = function (id, erstes) {
       var alt = nach[id].opts;
-      return kopie(id, { opts: function (s) { var l = varUnter67(s) ? VAR_EK_JUNG : VAR_EK_ALT; return (typeof alt === 'function' ? alt(s) : alt).filter(function (o) { return (erstes && o[0] === '') || l.indexOf(o[0]) >= 0; }); } });
+      // Reihenfolge wie in der Liste: Rente oder Pension zuerst (Bedienungsprüfung 05.12.2026, Fund 8)
+      return kopie(id, { opts: function (s) { var l = varUnter67(s) ? VAR_EK_JUNG : VAR_EK_ALT; return (typeof alt === 'function' ? alt(s) : alt).filter(function (o) { return (erstes && o[0] === '') || l.indexOf(o[0]) >= 0; }).sort(function (a, b) { return (a[0] === '' ? -1 : l.indexOf(a[0])) - (b[0] === '' ? -1 : l.indexOf(b[0])); }); } });
     };
     // Sammelfrage 1 (nach dem Geburtsjahr): Lebenslage
     var lage = { id: 'senLage', b: 'haus', art: 'mehr', q: 'sux.q.lage', h: 'sux.h.lage',
@@ -6245,6 +6279,9 @@
     var weg = VAR_FRAGEN_AUS.concat(['wohnart', 'warmwasser', 'ernaehrung', 'grundrente33']);
     var neu = {
       adults: kopie('adults', { opts: [[1, 'sux.a.allein'], [2, 'sf.a.paar']] }),
+      // Allein lebend: nach dem eigenen Geburtsjahr fragen, nicht nach „der ältesten erwachsenen Person“ (Fund 8). Bei einem Erwachsenen gilt das
+      // Geburtsjahr ohnehin dieser Person (src/rules.js: Regelaltersgrenze, Schwerbehindertenrente bei adults !== 2).
+      gebJahr: kopie('gebJahr', { q: function (s) { return s.adults === 2 ? 'sf.q.geb' : 'sux.q.gebAllein'; } }),
       aufenthalt: mitWenn('aufenthalt', function (s) { return merk('pass', s, s.aufenthalt); }),
       hhAndere: mitWenn('hhAndere', function (s) { return merk('mitbew', s, s.hhAndere); }),
       // „Ein Kind unter 18“ nur, wenn Kinder unter 18 angegeben sind
@@ -6260,7 +6297,9 @@
       zusatzRente: mitWenn('zusatzRente', function (s) { return merk('zusatz', s, Number(s.zusatzRente) > 0); }),
       uzBetrag: mitWenn('uzBetrag', function (s) { return merk('unterhalt', s, Number(s.uzBetrag) > 0); }),
       autoWert: mitWenn('autoWert', function (s) { return merk('auto', s, Number(s.autoWert) > 0); }),
-      bezug: kopie('bezug', { felder: nach.bezug.felder.map(function (x) { return x[0] === 'kiz' || x[0] === 'kindergeld' ? [x[0], x[1], varMitKindern] : x; }) })
+      // „Was bekommen Sie schon?“: Grundsicherungsgeld vom Jobcenter (bis zur Regelaltersgrenze) nicht an erster Stelle, sondern zuletzt (Fund 8)
+      bezug: kopie('bezug', { felder: nach.bezug.felder.map(function (x) { return x[0] === 'kiz' || x[0] === 'kindergeld' ? [x[0], x[1], varMitKindern] : x; })
+        .sort(function (a, b) { return (a[0] === 'grundsicherungsgeld') - (b[0] === 'grundsicherungsgeld'); }) })
     };
     ['ek1bArt', 'ek2bArt'].forEach(function (id) { var f = neu[id], alt = f.wenn; f.wenn = function (s) { return alt(s) && merk('zweitEk', s, s.ek1bArt || s.ek2bArt); }; });
     neu.ek1bBetrag = nach.ek1bBetrag; neu.ek2bBetrag = nach.ek2bBetrag;
@@ -6322,6 +6361,14 @@
       [tipps, nein].forEach(function (e) { if (e) d.appendChild(e); });
       d.open = varErgOffen; d.addEventListener('toggle', function () { varErgOffen = d.open; });
     }
+  }
+  // SoLo Pflege & Rente: Die Hilfe nennt statt der Schuldnerberatung das Bürgertelefon des Bundesgesundheitsministeriums zur Pflegeversicherung
+  // (Verkaufsprüfung 05.12.2026, Bedienung Fund 14). Nummer nur aus src/senioren.js (BMG_TEL; bundesgesundheitsministerium.de/service/buergertelefon,
+  // Stand der Seite 5.8.2026, Abruf 05.12.2026). Text sen.ang.hilfe.bmg wie auf den Einstiegsseiten.
+  function hilfeBmg() {
+    var li = window.SENIOREN && window.SENIOREN.BMG_TEL ? $('hilfeSb') : null; if (!li) return;
+    li.removeAttribute('data-t'); li.textContent = t('sen.ang.hilfe.bmg') + ': ';
+    var a = document.createElement('a'); a.href = 'tel:' + window.SENIOREN.BMG_TEL.tel; a.setAttribute('dir', 'ltr'); a.textContent = window.SENIOREN.BMG_TEL.anzeige; li.appendChild(a);
   }
   if (window.__SOLO_TEST__) window.__soloVariante = { telNummern: varTelNummern, filter: varFilter, karten: VAR_KARTEN, kartenKinder: VAR_KARTEN_KINDER, variante: VARIANTE };
   if (window.__SOLO_TEST__) window.__soloVariante.fragen = varFragen;

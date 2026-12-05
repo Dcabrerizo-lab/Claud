@@ -1612,7 +1612,11 @@
   /* Unterseiten: Zurück-Zeile mindestens so hoch wie die Werkzeuge, die Überschrift darunter braucht keinen Platzhalter */
   .app:not([data-ansicht="start"]) #inhalt .nav-kopf { min-height: calc(var(--wzh, 52px) - 8px); }
   .app:not([data-ansicht="start"]) #inhalt .ansicht .nav-kopf:not([hidden]) ~ .ans-h::before { content: none; }
-  .app:not([data-ansicht="start"]) #inhalt .notices > :first-child:not([hidden]), .app:not([data-ansicht="start"]) #firstNotice { margin-inline-end: var(--wz, 156px); } /* nicht zusätzlich der Absatz im Erststart-Hinweis (sonst doppelter Rand, Text in einer Spalte von 1 Zeichen) */
+  .app:not([data-ansicht="start"]) #inhalt .notices > :first-child:not([hidden]) { margin-inline-end: var(--wz, 156px); }
+  /* Erststart-Hinweis auf Unterseiten in voller Breite unter Lupe und Hilfe (Bedienungsprüfung 05.12.2026, Fund 1: neben den Werkzeugen
+     blieb nur ein Streifen von 107–204 px, ein Wort pro Zeile) */
+  .app:not([data-ansicht="start"]) #firstNotice { margin-inline-end: 0; margin-top: var(--wzh, 52px); }
+  .app:not([data-ansicht="start"]) #inhalt:has(> #firstNotice:not([hidden])) { display: flow-root; } /* Rand oben nicht mit #inhalt zusammenfallen lassen */
   .pa-zur { white-space: nowrap; flex: none; }
   .app:not([data-ansicht="start"]) #inhalt > #sprachFehler { margin-inline-end: var(--wz, 156px); } /* Hinweis „Sprache in dieser Version nicht da“ (Start-Version) nicht unter den Werkzeug-Knöpfen */
   #inhalt .pa-zeile { flex-wrap: wrap; row-gap: 0; } /* große Schrift: Fortschritt („Teil 1 von 7“) rutscht unter „Zurück“ statt in eine schmale Spalte */
@@ -2677,7 +2681,7 @@
       <h3 id="hilfeBerH" data-t="hilfe.beratung.h"></h3>
       <p data-t="foot.2"></p>
       <ul class="hilfe-liste">
-        <li data-t="pf.tipp.beratung.kurz"></li>
+        <li id="hilfeSb" data-t="pf.tipp.beratung.kurz"></li>
         <li data-t="pu.tipp.beratung.kurz"></li>
       </ul>
     </section>

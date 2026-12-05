@@ -56,8 +56,8 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await warteFrage(de['sux.q.kindLage']);
   ok('Sammelfrage zu den Kindern', await frage() === de['sux.q.kindLage'], await frage());
   await p.click('#sfNichts');
-  await warteFrage(de['sf.q.geb']);
-  ok('„Nichts davon“ → Geburtsjahr', await frage() === de['sf.q.geb'], await frage());
+  await warteFrage(de['sux.q.gebAllein']);
+  ok('„Nichts davon“ → Geburtsjahr', await frage() === de['sux.q.gebAllein'], await frage());
   await zahl(1980);
   // Rest des Fragepfads: EM-Rente (voll, Wartezeit erfüllt), 1.100 € brutto / 970 € netto, Miete 750 €, Heizung 90 €, Mietenstufe III
   const antworten = {

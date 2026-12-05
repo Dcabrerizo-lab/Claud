@@ -117,7 +117,8 @@ var Schritte = (function () {
     { id: 'plz', b: 'wohnen', art: 'zahl', ziffern: 5, skip: 'sf.weissNicht', q: 'sf.q.plz', h: 'sf.h.plz', wenn: function () { return !!(ctx.plzDa && ctx.plzDa()); } },
     // Stufe aus der PLZ ist nur eine Vorbelegung (Rechtsprüfung 21.11.2026, Frage 4): Ort und Stufe zeigen, Nutzer bestätigt oder wählt selbst
     { id: 'plzOrt', b: 'wohnen', art: 'wahl', q: 'sf.q.plzOrt', h: 'sf.h.plzOrt', opts: [['ja', 'sf.a.ortJa'], ['nein', 'sf.a.ortNein']],
-      info: function (s) { var r = plzInfo(s); return r && r.sure ? t('plz.wohnort', { ort: r.candidates[0].label, stufe: ctx.roman(r.stufe) }) : ''; },
+      // SoLo Pflege & Rente (ctx.angabenKurz): nur der Ort, ohne das Fachwort „Mietenstufe“ (Bedienungsprüfung 05.12.2026, Fund 9)
+      info: function (s) { var r = plzInfo(s); return r && r.sure ? t(ctx.angabenKurz ? 'sux.wohnort' : 'plz.wohnort', { ort: r.candidates[0].label, stufe: ctx.roman(r.stufe) }) : ''; },
       wenn: function (s) { var r = plzInfo(s); return !!(r && r.sure && r.stufe); } },
     { id: 'plzPick', b: 'wohnen', art: 'wahl', q: 'sf.q.plzPick', deutsch: true,
       wenn: function (s) { var r = plzInfo(s); return !!(r && !r.sure && r.candidates.some(function (c) { return c.stufe; })); },
@@ -348,7 +349,9 @@ var Schritte = (function () {
   }
   function leisteEinsetzen() {
     var k = box.querySelector('.sf-kopf');
-    if (k) k.insertAdjacentHTML('afterend', leiste()); else box.insertAdjacentHTML('afterbegin', leiste());
+    // SoLo Pflege & Rente: „Weitere Möglichkeiten“ in „Ihre Angaben“ ganz unten statt über der Überschrift (Bedienungsprüfung 05.12.2026, Fund 7)
+    if (ctx.angabenKurz && pos === 'uebersicht') box.insertAdjacentHTML('beforeend', leiste());
+    else if (k) k.insertAdjacentHTML('afterend', leiste()); else box.insertAdjacentHTML('afterbegin', leiste());
     var a = box.querySelector('#sfWegSchritt'), b = box.querySelector('#sfWegAlles');
     if (a) a.addEventListener('click', function () { if (weg !== 'schritt') setzeWeg('schritt', true); });
     if (b) b.addEventListener('click', function () { if (weg !== 'alles') setzeWeg('alles', true); });
@@ -534,8 +537,9 @@ var Schritte = (function () {
     return v === '' || v == null || v === false || v === 0 || v === '0';
   }
   function renderUebersicht() {
+    var kurzUeb = !!ctx.angabenKurz;
     var s = S(), l = liste(), h = kopf(vorige('uebersicht'), '') +
-      '<h2 class="es-q" id="sfFrage" tabindex="-1">' + esc(t('sf.ueb.h')) + '</h2><p class="es-h">' + esc(t('sf.ueb.t')) + '</p>';
+      '<h2 class="es-q" id="sfFrage" tabindex="-1">' + esc(t('sf.ueb.h')) + '</h2>' + (kurzUeb ? '' : '<p class="es-h">' + esc(t('sf.ueb.t')) + '</p>');
     var bereiche = [];
     l.forEach(function (f) { if (bereiche.indexOf(f.b) < 0) bereiche.push(f.b); });
     // Je Abschnitt eine Karte; Antworten mit „Nein“, 0 oder ohne Angabe zusammen zugeklappt (UX-Audit A, Aufgabe 6), „ändern“ bleibt je Zeile
@@ -544,13 +548,25 @@ var Schritte = (function () {
       return '<div class="sf-zeile"><dt>' + esc(wer + t(wert(f, s, f.q))) + '</dt><dd' + (f.deutsch ? ' lang="de"' : '') + '>' + esc(ja[f.id] ? anzeigeWert(f, s) : t('sf.offen')) + '</dd><dd class="sf-aendern">' +
         knopf('linkbtn', esc(t(ja[f.id] ? 'sf.aendern' : 'sf.beantworten')) + '<span class="vh"> ' + esc(t(wert(f, s, f.q))) + '</span>', ' data-aendern="' + esc(f.id) + '"') + '</dd></div>';
     };
+    var karten = '';
     bereiche.forEach(function (b) {
       var fs = l.filter(function (f) { return f.b === b; });
       var rest = fs.filter(function (f) { return ja[f.id] && leer(f, s); }), haupt = fs.filter(function (f) { return rest.indexOf(f) < 0; });
-      h += '<section class="sf-ueb-karte"><h3 class="sf-ueb-b">' + esc(t('sf.b.' + b)) + '</h3>' + (haupt.length ? '<dl class="sf-ueb">' + haupt.map(zeile).join('') + '</dl>' : '') +
+      karten += '<section class="sf-ueb-karte"><h3 class="sf-ueb-b">' + esc(t('sf.b.' + b)) + '</h3>' + (haupt.length ? '<dl class="sf-ueb">' + haupt.map(zeile).join('') + '</dl>' : '') +
         (rest.length ? '<details class="mehr sf-ueb-rest"><summary>' + esc(t('sf.ueb.rest', { n: rest.length })) + '</summary><dl class="sf-ueb">' + rest.map(zeile).join('') + '</dl></details>' : '') + '</section>';
     });
-    h += '<div class="es-nav1">' + knopf('es-btn es-weiter', esc(t('sf.zumErgebnis')), ' id="sfErgebnis"') + '</div>';
+    var weiter = '<div class="es-nav1">' + knopf('es-btn es-weiter', esc(t('sf.zumErgebnis')), ' id="sfErgebnis"') + '</div>';
+    if (kurzUeb) {
+      // SoLo Pflege & Rente (Bedienungsprüfung 05.12.2026, Fund 7: 280 Wörter vor dem Ergebnis): je Abschnitt eine Zeile mit den Antworten,
+      // die etwas angeben (ohne „Nein“, 0 und leere Antworten), dann „Ergebnis zeigen“. Alle Fragen mit „ändern“ zugeklappt unter „Antworten ändern“.
+      var kurzZeilen = bereiche.map(function (b) {
+        var w = l.filter(function (f) { return f.b === b && ja[f.id] && !leer(f, s) && s[f.id] !== 'nein'; }).map(function (f) { return anzeigeWert(f, s); }).filter(Boolean);
+        return w.length ? '<li><b>' + esc(t('sf.b.' + b)) + ':</b> ' + esc(w.join(' · ')) + '</li>' : '';
+      }).join('');
+      var rtl = document.documentElement.getAttribute('dir') === 'rtl';
+      h += (kurzZeilen ? '<ul class="sf-ueb-kurz">' + kurzZeilen + '</ul>' : '') + weiter +
+        '<details class="mehr sf-ueb-alle"><summary>' + esc(t('sux.ueb.aendern')) + (rtl ? '' : '<span aria-hidden="true"> ›</span>') + '</summary>' + karten + '</details>';
+    } else h += karten + weiter;
     box.innerHTML = h;
     var zb = box.querySelector('#sfZurueck'); if (zb) zb.addEventListener('click', function () { geheZu(zb.getAttribute('data-zu')); });
     box.querySelectorAll('[data-aendern]').forEach(function (b) { b.addEventListener('click', function () { zurUeb = true; geheZu(b.getAttribute('data-aendern')); }); });
