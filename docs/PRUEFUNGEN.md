@@ -267,6 +267,7 @@ Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (son
 | Warum in schwer.yml und kein eigener Workflow | APK-Bau und Emulator-Start sind dort schon da; der Mitschnitt kostet ca. 5 Minuten mehr statt eines eigenen Laufs mit Bau und Start (ca. 15 Minuten) |
 | Bedienablauf | Start, Leistungs-Check mit Postleitzahl, Brief prüfen (Text und Scan-PDF), Texterkennung ML Kit (muss Text erkennen), Pflege-Einschätzung, Fristen, Einstellungen; danach 45 s Ruhe, Hintergrund-Aufgaben sofort ausführen, zweiter Kaltstart |
 | Befund | ein Zähler der App-UID über 0 (iptables, Android-Datenzählung) oder ein Socket der App nach außen → Job rot, Issue `pruefung-netz` (offenes Issue wird ergänzt, nie doppelt). Ohne Befund wird ein offenes Issue geschlossen |
+| Hinweis statt Befund (seit 05.12.2026, Issue #275) | nur Schriftdaten, die die Google Play-Dienste von fonts.gstatic.com laden und SoLo zurechnen: Kernel-Zähler bestätigt 0, kein Socket, ganze Android-Datenzählung unter Marke 0x6001, nicht mehr als der Verkehr mit fonts.gstatic.com, Abfrage im Logcat „FontLog“ in der App-Zeit. Fehlt eine Bedingung: Befund |
 | Unvollständig (Job rot, kein Issue) | ein Beleg fehlt: Kontrollregel zählt nicht, Mitschnitt leer, WLAN an, ML Kit nicht ausgelöst |
 | Kein Befund | Verkehr anderer UIDs (System, Google Play-Dienste); steht nur in der Ziel-Tabelle des Berichts |
 | Befund lesen | Summary des Laufs, Abschnitt „Verbindungen der App“: Ziel, TLS-Name (SNI), Bytes. Rohdaten im Artefakt `netz-mitschnitt` (pcap für Wireshark) |

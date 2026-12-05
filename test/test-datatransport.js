@@ -15,6 +15,15 @@ const man = lies('android/app/src/main/AndroidManifest.xml');
 ck('Manifest: tools-Namensraum', /xmlns:tools="http:\/\/schemas\.android\.com\/tools"/.test(man));
 ck('[datatransport] Manifest: TransportBackendDiscovery wird entfernt (tools:node="remove")', /<service android:name="com\.google\.android\.datatransport\.runtime\.backends\.TransportBackendDiscovery" tools:node="remove" \/>/.test(man));
 ck('Manifest: Planungsdienste bleiben (alte Ereignisse werden gelöscht statt gesendet, kein Absturz)', !/JobInfoSchedulerService"[^>]*tools:node="remove"/.test(man));
+ck('[emoji2] Manifest: EmojiCompatInitializer wird entfernt (kein eigener Abruf der Emoji-Schrift durch die App, Issue #275; die WebView fragt sie weiter über die Play-Dienste an)', /<provider\s+android:name="androidx\.startup\.InitializationProvider"\s+android:authorities="\$\{applicationId\}\.androidx-startup"\s+android:exported="false"\s+tools:node="merge">\s*<meta-data android:name="androidx\.emoji2\.text\.EmojiCompatInitializer"\s+tools:node="remove" \/>\s*<\/provider>/.test(man));
+// [netz-schrift] Netz-Test (tools/netz-auswertung.js): Schriftdaten der Google Play-Dienste sind nur Hinweis, eigener Verkehr von SoLo bleibt Befund.
+// Der Selbsttest läuft sonst nur in den Schweren Tests; hier bei jeder CI (Sekundenbruchteile, ohne Netz).
+{
+  const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '..', 'tools', 'netz-auswertung.js'), '--selbsttest'], { encoding: 'utf8' });
+  const aus = String(r.stdout);
+  ck('[netz-schrift] Netz-Auswertung: Selbsttest bestanden', r.status === 0 && /Selbsttest Netz-Auswertung bestanden/.test(aus) && !/^FAIL/m.test(aus), aus.split('\n').filter((z) => /^FAIL/.test(z)).join(' | '));
+  ck('[netz-schrift] Selbsttest deckt eigenen Verkehr trotz Schrift-Zeichen ab (Kernel-Zähler, Socket, Marke nur zum Teil, zweite Marke, Zählregeln nicht bestätigt)', ['Kernel-Zähler der App > 0: Befund', 'Socket der App nach außen: Befund', 'nur ein Teil der Datenzählung trägt die Marke', 'zweite Marke neben 0x6001', 'Zählregeln nicht bestätigt'].every((t) => aus.split('\n').some((z) => /^ok /.test(z) && z.includes(t))), aus);
+}
 ck('Manifest: allowBackup aus', /android:allowBackup="false"/.test(man));
 const java = lies('android/app/src/main/java/de/sozialleistungslotse/app/SoloSchluesselPlugin.java');
 ck('Android: SoloSchluessel nutzt den AndroidKeyStore mit AES-GCM 256', /KeyStore\.getInstance\("AndroidKeyStore"\)/.test(java) && /BLOCK_MODE_GCM/.test(java) && /setKeySize\(256\)/.test(java) && /SecureRandom/.test(java));

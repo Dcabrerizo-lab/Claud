@@ -72,6 +72,27 @@
           Prüfung: test/test-datatransport.js (Quell-Manifest) und tools/apk-pruefen.sh (zusammengeführtes Manifest bzw. fertige APK, aapt2).
         -->
         <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" />
+
+        <!--
+          Kein eigener Abruf der Emoji-Schrift durch die App (Issue #275). AppCompat 1.7.1 bringt androidx.emoji2 1.3.0 mit (POM, Abruf 04.12.2026).
+          Dessen EmojiCompatInitializer startet über androidx.startup und lädt mit der Standard-Einstellung eine Emoji-Schrift
+          über die Google Play-Dienste (downloadable fonts). Das war NICHT die Ursache des Downloads von fonts.gstatic.com im Netz-Lauf
+          (den löst die WebView aus, siehe docs/PLAY-DATENSICHERHEIT.md, Zeile „Emoji-Schrift“); der Eintrag bleibt entfernt, damit es
+          keinen zweiten Weg zur selben Schrift gibt.
+          Entfernt nach der offiziellen Doku: https://developer.android.com/develop/ui/views/text-and-emoji/emoji2
+          (Abschnitt „Configure emoji2 to use a different font or downloadable font provider“, Schritt 1, Abruf 04.12.2026).
+          Nur dieser Eintrag fällt weg; andere androidx.startup-Initializer bleiben. Emojis zeigt SoLo nur in der WebView,
+          die sie selbst zeichnet; es gibt keine nativen Textfelder (activity_main.xml enthält nur die WebView).
+          Prüfung: test/test-datatransport.js.
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
     </application>
 
     <!--

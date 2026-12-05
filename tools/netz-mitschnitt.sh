@@ -28,6 +28,45 @@ if [ "$(adb shell id -u | tr -d '\r')" = 0 ]; then log "root=ja"; else log "root
 # aller Verkehr über eth0 und steht vollständig im Mitschnitt. Die UID-Zähler gelten ohnehin für alle Schnittstellen.
 adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1; sleep 8
 if [ "$(adb shell settings get global wifi_on | tr -d '\r')" = 0 ]; then log "wlan=aus"; else log "wlan=an"; fi
+adb shell pm list packages -U 2>/dev/null | tr -d '\r' | sort > "$OUT/pakete-uids.txt"   # Zuordnung UID → Paket für netstats und Logcat
+
+# Kontrolle ohne SoLo (Issue #275): Eine andere App mit WebView startet VOR SoLo. Die WebView (Chromium) holt beim Start ihres
+# Renderers Schriften über den Schriftanbieter der Google Play-Dienste (Chromium: FontUniqueNameLookupAndroid::Init →
+# AndroidFontLookupImpl.fetchAllFontFiles, Anbieter „com.google.android.gms.fonts“). Die Play-Dienste laden sie von fonts.gstatic.com
+# und rechnen den Verkehr der anfragenden App zu (netstats mit Marke/Tag, Kernel-Zähler der App bleibt 0, kein Socket der App).
+# Die Kontroll-App zeigt: Jede App mit WebView stellt diese Abfragen, auch eine ohne Internet-Recht (Lauf 47238428396: FontLog
+# „… for com.android.htmlviewer“). Nur für die Diagnose, im normalen Lauf aus (sie verzögert SoLo um 45 s). Einschalten: NETZ_KONTROLLE=1.
+KPKG=""; KUID=""
+if [ "${NETZ_KONTROLLE:-0}" = 1 ]; then
+  for k in com.android.htmlviewer org.chromium.webview_shell; do
+    if grep -q "^package:$k uid:" "$OUT/pakete-uids.txt"; then KPKG=$k; break; fi
+  done
+fi
+if [ -n "$KPKG" ]; then
+  KUID=$(grep -m1 "^package:$KPKG uid:" "$OUT/pakete-uids.txt" | grep -oE 'uid:[0-9]+' | cut -d: -f2)
+  log "kontrolle_paket=$KPKG"; log "kontrolle_uid=$KUID"
+  log "kontrolle_internet_recht=$(adb shell dumpsys package "$KPKG" | tr -d '\r' | grep -c 'android.permission.INTERNET')"
+  for t in iptables ip6tables; do adb shell "$t -w -I OUTPUT 1 ! -o lo -m owner --uid-owner $KUID" >/dev/null 2>&1 || true; done
+  adb shell dumpsys netstats --poll >/dev/null 2>&1
+  adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-kontrolle-vorher.txt"
+  log "kontrolle_start=$(zeit)"
+  if [ "$KPKG" = com.android.htmlviewer ]; then
+    adb shell am start -a android.intent.action.VIEW -t text/html -d content://settings/system/font_scale "$KPKG" > "$OUT/kontrolle-start.txt" 2>&1
+  else
+    adb shell monkey -p "$KPKG" -c android.intent.category.LAUNCHER 1 > "$OUT/kontrolle-start.txt" 2>&1
+  fi
+  sleep 40
+  log "kontrolle_pid=$(adb shell pidof "$KPKG" | tr -d '\r')"
+  adb exec-out screencap -p > "$OUT/0-kontrolle.png" 2>/dev/null || true
+  log "kontrolle_ende=$(zeit)"
+  adb logcat -d 2>/dev/null | grep -E "FontLog|fonts\.gstatic\.com|com\.google\.android\.gms\.fonts" | tail -400 > "$OUT/logcat-schrift-kontrolle.txt" || true
+  adb shell am force-stop "$KPKG"
+  adb shell dumpsys netstats --poll >/dev/null 2>&1
+  adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-kontrolle.txt"
+else
+  log "kontrolle_paket="
+fi
+
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb install -r "$APK" >/dev/null || { log "installiert=nein"; exit 0; }
 APPUID=$(adb shell pm list packages -U "$PKG" | tr -d '\r' | grep -m1 -oE 'uid:[0-9]+' | cut -d: -f2)
@@ -95,5 +134,8 @@ adb logcat -d 2>/dev/null | grep -iE "datatransport|firebase|mlkit|clearcut|Tran
 adb shell svc wifi enable >/dev/null 2>&1 || true
 # App entfernen: tools/emulator-test.sh installiert danach die ältere Version (Update-Test)
 adb uninstall "$PKG" >/dev/null 2>&1 || true
+# Schrift-Zeilen (Issue #275): Logcat der Play-Dienste („FontLog“) – welche Schriften werden angefragt, was laden die Play-Dienste?
+# Nur diese Zeilen: Ein breiter Filter („font“) verdrängte sie im Lauf 47240796854 aus dem Auszug.
+adb logcat -d 2>/dev/null | grep -E "FontLog|fonts\.gstatic\.com|com\.google\.android\.gms\.fonts" | tail -800 > "$OUT/logcat-schrift.txt" || true
 log "fertig=ja"
 exit 0

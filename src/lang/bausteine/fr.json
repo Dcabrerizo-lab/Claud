@@ -22,6 +22,8 @@
   "hilfe.faq.pin.a": "Sans le code PIN, les données enregistrées ne peuvent pas être ouvertes – c’est la protection. Il n’y a pas de porte dérobée. Avec « {knopf} », tu peux tout effacer sur cet appareil et recommencer.",
   "hilfe.faq.offline.f": "Ai-je besoin d’internet ?",
   "hilfe.faq.offline.a": "Non. Les questions, le résultat et le dossier de demande fonctionnent sans internet. Seuls les liens vers les administrations et les services de conseil ouvrent des pages internet.",
+  "hilfe.faq.datennutzung.f": "Pourquoi Android affiche-t-il une consommation de données pour SoLo ?",
+  "hilfe.faq.datennutzung.a": "Dans les paramètres Android, environ 3 à 4 Mo peuvent apparaître pour SoLo dans la consommation des données. Ce sont des données de police, surtout une police d’emojis. Les services Google Play de ton appareil les téléchargent pour l’affichage. SoLo lui-même n’envoie rien.",
   "hilfe.fehler.h": "Signaler un problème",
   "hilfe.fehler.t": "Quelque chose ne marche pas ou un texte est faux ? Le bouton ouvre un e-mail dans ta messagerie. Il contient seulement la version de l’application, l’appareil et la langue, aucune réponse du questionnaire. Rien n’est envoyé tant que tu ne touches pas toi-même « Envoyer ».",
   "hilfe.fehler.btn": "Signaler un problème par e-mail",

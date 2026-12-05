@@ -22,6 +22,8 @@
   "hilfe.faq.pin.a": "Ohne PIN kann niemand die gespeicherten Angaben öffnen. Auch du nicht. So sind sie geschützt. Bei „{knopf}“ kannst du alles auf diesem Gerät löschen. Dann fängst du neu an.",
   "hilfe.faq.offline.f": "=",
   "hilfe.faq.offline.a": "Nein. Fragen, Ergebnis und Antrags-Mappe gehen ohne Internet. Nur Links zu Ämtern und Beratungs-Stellen öffnen Seiten im Internet.",
+  "hilfe.faq.datennutzung.f": "Warum zeigt Android bei SoLo Daten-Nutzung an?",
+  "hilfe.faq.datennutzung.a": "In den Einstellungen von Android können bei SoLo etwa 3 bis 4 MB stehen. Das steht dort bei „Datennutzung“. Das sind Daten für Schriften. Vor allem eine Schrift für Emojis. Die Google Play-Dienste auf deinem Gerät laden sie. SoLo selbst schickt nichts weg.",
   "hilfe.fehler.h": "=",
   "hilfe.fehler.t": "Etwas geht nicht? Oder ein Text ist falsch? Dann tipp auf den Knopf. Er öffnet eine E-Mail in deinem E-Mail-Programm. In der E-Mail stehen nur: App-Version, Gerät und Sprache. Deine Angaben aus den Fragen stehen nicht drin. Die E-Mail geht erst weg, wenn du selbst auf Senden tippst.",
   "hilfe.fehler.btn": "=",
