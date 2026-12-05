@@ -90,5 +90,8 @@
   "sux.erg.weg": "You can only get one of these: {a} or {b}.",
   "sux.erg.wegVor": "{x} is probably your way.",
   "sux.erg.wegBeide": "Have both checked.",
-  "sux.erg.mehr": "More information"
+  "sux.erg.mehr": "More information",
+  "sux.q.gebAllein": "In which year were you born?",
+  "sux.wohnort": "Place of residence: {ort}",
+  "sux.ueb.aendern": "Change answers"
 }

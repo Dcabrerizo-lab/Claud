@@ -90,5 +90,8 @@
   "sux.erg.weg": "يمكنك الحصول على واحد فقط منها: {a} أو {b}.",
   "sux.erg.wegVor": "على الأرجح طريقك هو {x}.",
   "sux.erg.wegBeide": "اطلب فحص الاثنين.",
-  "sux.erg.mehr": "مزيد من المعلومات"
+  "sux.erg.mehr": "مزيد من المعلومات",
+  "sux.q.gebAllein": "في أي سنة وُلدت؟",
+  "sux.wohnort": "مكان السكن: {ort}",
+  "sux.ueb.aendern": "تغيير الإجابات"
 }

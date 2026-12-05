@@ -90,5 +90,8 @@
   "sux.erg.weg": "Vous ne pouvez obtenir qu’une seule de ces aides : {a} ou {b}.",
   "sux.erg.wegVor": "{x} est probablement votre voie.",
   "sux.erg.wegBeide": "Faites vérifier les deux.",
-  "sux.erg.mehr": "Plus d’informations"
+  "sux.erg.mehr": "Plus d’informations",
+  "sux.q.gebAllein": "En quelle année êtes-vous né(e) ?",
+  "sux.wohnort": "Domicile : {ort}",
+  "sux.ueb.aendern": "Modifier les réponses"
 }

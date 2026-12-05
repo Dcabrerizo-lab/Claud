@@ -90,5 +90,8 @@
   "sux.erg.weg": "Puteți primi doar una dintre ele: {a} sau {b}.",
   "sux.erg.wegVor": "Probabil calea dumneavoastră este {x}.",
   "sux.erg.wegBeide": "Cereți verificarea ambelor.",
-  "sux.erg.mehr": "Mai multe informații"
+  "sux.erg.mehr": "Mai multe informații",
+  "sux.q.gebAllein": "În ce an v-ați născut?",
+  "sux.wohnort": "Domiciliu: {ort}",
+  "sux.ueb.aendern": "Modificați răspunsurile"
 }

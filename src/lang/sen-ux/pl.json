@@ -90,5 +90,8 @@
   "sux.erg.weg": "Można otrzymać tylko jedno z nich: {a} albo {b}.",
   "sux.erg.wegVor": "Prawdopodobnie właściwa droga to {x}.",
   "sux.erg.wegBeide": "Warto zlecić sprawdzenie obu.",
-  "sux.erg.mehr": "Więcej wskazówek"
+  "sux.erg.mehr": "Więcej wskazówek",
+  "sux.q.gebAllein": "W którym roku Pan/Pani się urodził(a)?",
+  "sux.wohnort": "Miejsce zamieszkania: {ort}",
+  "sux.ueb.aendern": "Zmień odpowiedzi"
 }

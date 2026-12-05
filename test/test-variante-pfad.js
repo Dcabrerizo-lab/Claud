@@ -128,14 +128,14 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   check('… dann Sammelfrage zu den Kindern', frage() === de['sux.q.kindLage'], frage());
   [...$('schritte').querySelectorAll('[data-k]')].find((b) => b.getAttribute('data-k') === 'kWaisen').click(); await warte(5);
   $('sfWeiter').click(); await warte(20);
-  check('Haken „Waisenrente“ → Frage kommt später bei den Einkommen (nächste Frage: Geburtsjahr)', frage() === de['sf.q.geb'], frage());
+  check('Haken „Waisenrente“ → Frage kommt später bei den Einkommen (nächste Frage: Geburtsjahr)', frage() === de['sux.q.gebAllein'], frage());
   check('Waisenrente-Frage im Pfad aktiv', FR.some((f) => f.id === 'waisen' && f.wenn(w.__solo.state())));
   check('Kind unter 18 mit Behinderung wählbar', (() => { const f = FR.find((x) => x.id === 'bhPerson'); return f.opts(w.__solo.state()).some((o) => o[0] === 'minder'); })());
   // Zurück zur Kinder-Frage, „Nein“ löscht alle Angaben zu Kindern
   for (let i = 0; i < 8 && frage() !== de['sux.q.kinder']; i++) { $('sfZurueck').click(); await warte(20); }
   wahl(de['sf.a.nein']); await warte(30);
   const sk = w.__solo.state();
-  check('„Nein“ → Kinder gelöscht, weiter mit dem Geburtsjahr', frage() === de['sf.q.geb'] && sk.kids === 0 && sk.kids14 === 0 && sk.young === 0 && !(Number(sk.waisen) > 0), [frage(), sk.kids, sk.waisen]);
+  check('„Nein“ → Kinder gelöscht, weiter mit dem Geburtsjahr', frage() === de['sux.q.gebAllein'] && sk.kids === 0 && sk.kids14 === 0 && sk.young === 0 && !(Number(sk.waisen) > 0), [frage(), sk.kids, sk.waisen]);
   check('Ohne Kinder: „Kind unter 18“ nicht wählbar', !FR.find((x) => x.id === 'bhPerson').opts(sk).some((o) => o[0] === 'minder'));
   $('sfIn').value = '1950'; $('sfWeiter').click(); await warte(20);
   check('Danach Sammelfrage „Trifft etwas davon zu?“', frage() === de['sux.q.lage'], frage());
