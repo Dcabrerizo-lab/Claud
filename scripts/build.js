@@ -248,7 +248,7 @@ function i18nGeteilt(native, vari) {
 function plzData() { return jsonData('plz-data.json'); }
 // Web (Startgröße 05.12.2026, Startgrenze 3 MB bleibt): Im Startskript nur der kleine Teil (stand, bl, blNamen) mit gepackt: true; die große
 // Liste (plz, kreise, etwa 590 KB) als gepackter Datenblock solo-daten-plz vor den Skripten (beim Start schon im DOM, aber nicht geparst).
-// src/plz.js entpackt ihn synchron bei der ersten Abfrage einer PLZ (offline, wie Sprachen und Portalverbund). App: genauso (index.html).
+// src/plz.js entpackt ihn synchron bei der ersten Abfrage einer PLZ (offline, wie Sprachen und Portalverbund). App: genauso (index.html, seit 06.12.2026).
 function plzGeteilt() {
   const roh = plzData();
   if (roh === 'null') return { start: 'null', block: '' };
@@ -477,7 +477,7 @@ function render(opts = {}) {
   if (kontoauszugCode) parts.kontoauszug = read('kontoauszug-lader.js');
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
   if (vari.umfang.id === 'voll' && (vari.umfang.sprachenAus || []).length) parts.app = parts.app.replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus));
-  // App wie Web (Startgröße des Update-Zweigs, App-Paket sonst über 3 MB): große PLZ-Liste als gepackter Datenblock in index.html (wird nicht
+  // App wie Web (Startgröße App-Paket, Entscheidung David 06.12.2026): große PLZ-Liste als gepackter Datenblock in index.html (wird nicht
   // ausgeführt, keine Skript-Ausnahme in der CSP nötig; scripts/build-app.js lässt nur application/json-Blöcke mit id solo-daten-* zu)
   const plzTeile = opts.plz === false ? { start: 'null', block: '' } : plzGeteilt();
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
