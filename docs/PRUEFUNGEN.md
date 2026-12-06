@@ -2,6 +2,17 @@
 
 Übersicht der wiederkehrenden Prüfungen. Je Prüfung ein eigener Abschnitt (mehrere Sitzungen ergänzen diese Datei; nur den eigenen Abschnitt ändern). Ergebnisse zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung.
 
+## Verkaufsreife-Prüfung vor jeder Version
+
+Fest verankert (Wunsch des Nutzers 05.12.2026), für SoLo und SoLo Pflege & Rente, vor jedem Bau einer neuen Version.
+
+| Punkt | Inhalt |
+|---|---|
+| Bereiche | Rechnen (Fable), Brief/Pflege (Fable), Bedienung, Sprachen, Technik/Store, Recht/Markt; Ampel 🟢/🟡/🔴 je Bereich |
+| Neues prüfen | Jedes Mal Dinge und Details, die bis dahin noch nicht getestet wurden: frühere Berichte (Projekt-Doku `claude/verkaufsreife-*.md`) lesen, dann neue Haushalte, Briefe, Wege, Geräte, Texte und Grenzfälle wählen |
+| Ergebnis | `claude/verkaufsreife-<app>-<datum>.md` im Projekt; rote Funde vor dem Bau beheben; neue Fehlerarten als dauerhaften Test verankern |
+| Bisher | SoLo Start-Version 02.12.2026; SoLo Pflege & Rente 05.12.2026 |
+
 ## Pflege-Gegenrechnung
 
 Stand 03.12.2026. Prüft, ob die App den Pflegegrad und die Pflegebeträge genau so rechnet wie das Gesetz.
@@ -115,7 +126,7 @@ Stand: 03.12.2026. Ziel: Ehrenamtliche Muttersprachler (z. B. Sprachmittlerpool,
 | 2. Verschicken | Datei der Sprache per E-Mail mit dem Anschreiben | – |
 | 3. Rückläufer einlesen | `node tools/sprachpakete-einlesen.js <Dateien oder Ordner> --aus vorschlaege.md [--json vorschlaege.json]` | Liste der Änderungsvorschläge mit Datei, in der der Text steht. **Nichts wird automatisch übernommen.** |
 | 4. In einer Sitzung prüfen | Liste durchgehen, Vorschläge von Hand in die genannte Datei unter `src/lang/` einpflegen | danach `npm run test:rules`; bei Texten mit Fristen/Beträgen `docs/PRUEFLISTE.md` angleichen |
-| 5. Sprache als geprüft markieren | erst wenn Teil 1 vollständig geprüft ist: Sprache aus `SPRACHEN_UNGEPRUEFT` in `src/app.js` streichen (nur `so`, `ps`, `fa-AF` stehen dort) | Hinweis „noch nicht von Muttersprachlern geprüft“ verschwindet |
+| 5. Sprache als geprüft markieren | erst wenn Teil 1 vollständig geprüft ist: Sprache aus `SPRACHEN_UNGEPRUEFT` in `src/app.js` streichen (SoLo: `so`, `ps`, `fa-AF`; SoLo Pflege & Rente seit 05.12.2026: alle 12 Fremdsprachen) | Hinweis „noch nicht von Muttersprachlern geprüft“ verschwindet |
 
 **Inhalt jeder Datei**
 
@@ -267,6 +278,7 @@ Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (son
 | Warum in schwer.yml und kein eigener Workflow | APK-Bau und Emulator-Start sind dort schon da; der Mitschnitt kostet ca. 5 Minuten mehr statt eines eigenen Laufs mit Bau und Start (ca. 15 Minuten) |
 | Bedienablauf | Start, Leistungs-Check mit Postleitzahl, Brief prüfen (Text und Scan-PDF), Texterkennung ML Kit (muss Text erkennen), Pflege-Einschätzung, Fristen, Einstellungen; danach 45 s Ruhe, Hintergrund-Aufgaben sofort ausführen, zweiter Kaltstart |
 | Befund | ein Zähler der App-UID über 0 (iptables, Android-Datenzählung) oder ein Socket der App nach außen → Job rot, Issue `pruefung-netz` (offenes Issue wird ergänzt, nie doppelt). Ohne Befund wird ein offenes Issue geschlossen |
+| Hinweis statt Befund (seit 05.12.2026, Issue #275) | nur Schriftdaten, die die Google Play-Dienste von fonts.gstatic.com laden und SoLo zurechnen: Kernel-Zähler bestätigt 0, kein Socket, ganze Android-Datenzählung unter Marke 0x6001, nicht mehr als der Verkehr mit fonts.gstatic.com, Abfrage im Logcat „FontLog“ in der App-Zeit. Fehlt eine Bedingung: Befund |
 | Unvollständig (Job rot, kein Issue) | ein Beleg fehlt: Kontrollregel zählt nicht, Mitschnitt leer, WLAN an, ML Kit nicht ausgelöst |
 | Kein Befund | Verkehr anderer UIDs (System, Google Play-Dienste); steht nur in der Ziel-Tabelle des Berichts |
 | Befund lesen | Summary des Laufs, Abschnitt „Verbindungen der App“: Ziel, TLS-Name (SNI), Bytes. Rohdaten im Artefakt `netz-mitschnitt` (pcap für Wireshark) |
@@ -448,3 +460,71 @@ Grenze: Einzelfotos nur von Seite 2 (m04/f2, m06/f2, m12/f2, m15/f2) erkennen di
 | Mahnbescheid: Widerspruch binnen zwei Wochen ab Zustellung; Vollstreckungsbescheid: Einspruch | – | keine | § 692 Abs. 1 Nr. 3, § 700 ZPO, gesetze-im-internet.de, abgerufen 03.12.2026 |
 
 Offen: (1) Beträge für 2027 sind in dieser Prüfung nicht geprüft; weicht ein Regelsatz im Bescheid von den Stufen der App ab, bleibt er beim Foto leer, wenn keine Summe ihn bestätigt (sichere Richtung). (2) Ein Foto, das nur Seite 2 zeigt, wird allein oft nicht richtig eingeordnet (M04, M06, M12, M15); die App fragt dann nach. (3) Knicke und starke Perspektive gleicht das Plugin nicht aus; dort bleiben Werte leer. (4) Die Texterkennung im Browser (Tesseract, zweiter Durchlauf) ist nur über die gespeicherten Texte geprüft, nicht im Gerät.
+
+### Prüfvermerk (05.12.2026, PR #283, unabhängige Zweitprüfung „Brief prüfen: rote Funde Pflege“)
+
+Geprüft: `erweiterungen/vorschau.js` (PK_TERMIN, pfOffen, pfLeer, pfGesamtHinweis, Hinweis „nur Klage“), `erweiterungen/brief-lesen.js` (`begutachtung`, `unterart`), `erweiterungen/pflege-import.js` (Modul 5, Gesamtpunkte). Fixtures `test/erweiterungen/muster/pflege-rot/` und erfundene Grenzfälle. Alle Abrufe gesetze-im-internet.de, 05.12.2026.
+
+| Befund | Schwere | Korrektur | Quelle |
+|---|---|---|---|
+| Modul 5: falsche Häufigkeit gelesen bei „1,5x täglich“ (→ 5), „1-2x“ und „1 bis 2x“ (→ 2), „nicht mehr 3x täglich“ (→ 3), „bis zu“, „ca.“, „4x täglich = 28x wöchentlich“ (doppelt gezählt), „1x monatlich …, 1x monatlich …“ (→ 1 statt 2), zweite Angabe hinter „2.5 mg“ abgeschnitten | hoch | Bleibt neben den gelesenen Häufigkeiten eine Ziffer übrig, steht dieselbe Einheit zweimal da oder schränkt ein Wort die Angabe ein: Zeile bleibt leer und gilt als „nicht sicher gelesen“. Zeilenende nur noch bei „4.x.y“ | Anlage 1 zu § 15 SGB XI, Ziffer 5 (Spalten pro Tag, Woche, Monat; 5.12 täglich als Kreuz; 5.13 bis 5.15 und 5.K nur Woche und Monat) |
+| Modul 5: Zahlwort („zweimal täglich“) galt als leere Formularzeile, wurde also nicht gemeldet | mittel | gilt als „nicht sicher gelesen“ | wie oben |
+| Nur die Seite mit Modul 5 eingelesen: Ergebnis erschien mit 48 leeren Bewertungen | mittel | Lücken-Sperre greift auch dann (`pfLuecken`) | – |
+| Gesamtpunkte: Spanne aus der Legende („Gesamtpunktzahl 12,5 bis unter 27“) als Angabe des Gutachtens gelesen | mittel | Zahl vor „bis“ zählt nicht | § 15 Abs. 3 SGB XI |
+| `begutachtung`: Anhörung mit Gesprächstermin, Absage eines Hausbesuchs, Einladung von Jobcenter oder Versorgungsamt (erwähnt Pflegegrad oder Pflegekasse) und Deckblatt eines Gutachtens galten als Termin zur Pflegebegutachtung | hoch | ausgeschlossen (Anhörung, Absage, andere Stellen, Gericht, Überschrift „Gutachten …“); bloßes „Pflegegrad“ genügt nicht mehr | § 18a Abs. 2 SGB XI; § 24 SGB X |
+| Widerspruchsbescheid nicht erkannt bei gesperrter Überschrift, Überschrift hinter dem Betreff, „Teilabhilfe- und Widerspruchsbescheid“, langem Briefkopf, fehlender Überschrift: Die App zeigte dann wieder „Widerspruch bis …“ | hoch | `unterart` erkennt diese Fälle; ohne Überschrift nur mit „Gegen diesen Widerspruchsbescheid“ oder „Widerspruch … zurückgewiesen“ plus Klage-Belehrung und ohne Widerspruchs-Belehrung; Schreiben des Gerichts, Eingangsbestätigung, Abhilfebescheid bleiben ausgenommen | § 78 Abs. 1, § 87 Abs. 1 und 2 SGG |
+| Texte: Klage binnen eines Monats nach Bekanntgabe des Widerspruchsbescheids; Klage zu Protokoll der Geschäftsstelle; Gutachten kommt mit dem Bescheid, auf Wunsch auch später; ohne Einverständnis zur Untersuchung kann die Pflegekasse die Leistung verweigern; gewichtete Punkte Modul 5: 0, 5, 10, 15, 20 | – | keine, stimmt | § 87, § 90 SGG; § 18c Abs. 2, § 18a Abs. 2 SGB XI; Anlage 2 zu § 15 SGB XI |
+| Sie-Ebene und Einfache Sprache: neue Texte ohne Anrede, kurze Sätze, keine Zusage („Ob sich der Pflegegrad ändert, steht nicht fest“) | – | keine | – |
+
+Offen (niedrig): (1) Ankündigung einer telefonischen Begutachtung („ruft Sie am … an“) wird nicht als Termin erkannt; sie läuft in die Gutachten-Prüfung und zeigt dort „Noch kein Ergebnis“. (2) Bei Medicproof (private Pflegeversicherung) nennt der Hinweis „Pflegekasse“ und § 18a SGB XI; dort gelten die Versicherungsbedingungen. (3) 4.5.16 wird nie gelesen; passen die Punkte des Gutachtens trotzdem zum Gelesenen (gleiche Stufe nach Anlage 2), fragt die App nicht nach. Das Ergebnis bleibt gleich, das Feld 5.16 bleibt leer. (4) Das Test-Gutachten G1 nummeriert 4.5.3 und 4.5.12 mit Absicht anders als Anlage 1 (Probe „Name passt nicht zur Nummer“). (5) `test/erweiterungen/e2e-vorschau.js` lief lokal nicht (lange Tests nur auf GitHub).
+
+### Prüfvermerk (05.12.2026, Auftrag D: offene Punkte der Zweitprüfung PR #283 und Einzelpunkte)
+
+| Befund | Korrektur | Quelle |
+|---|---|---|
+| (1) Telefonische Begutachtung („ruft Sie am … an“) nicht als Termin erkannt | `BriefLesen.telefonisch`, Termin auch „zwischen … Uhr“; eigene Hinweise (erreichbar sein, Unterlagen am Telefon, Besuch zu Hause auf Wunsch geht vor); keine Frist, kein Widerspruch | § 142a Abs. 2, 4 SGB XI, gesetze-im-internet.de, Abruf 05.12.2026 |
+| (2) Medicproof: Hinweis nannte Pflegekasse und § 18a SGB XI | `BriefLesen.privatPflege`: Versicherungsunternehmen entscheidet, gleiche Maßstäbe, Verfahren nach den Versicherungsbedingungen | § 23 Abs. 6 Nr. 1 SGB XI; § 51 Abs. 1 Nr. 2 SGG; Abruf 05.12.2026 |
+| (3) 4.5.16 wird nie gelesen; bei passender Stufe nach Anlage 2 fragte die App nicht nach, 5.16 stand als „selbständig“ da | Kann 5.16 bei gleicher Stufe 1 bis 3 Punkte haben (Summe 2, 4 oder ab 6): Feld markiert, Hinweis „nicht gelesen, Pflegegrad bleibt“, nicht in der Liste „im Gutachten niedriger“; die Nachfrage zu Bereich 5 nennt 5.16 | Anlage 1 und 2 zu § 15 SGB XI; Test `[d-4516]`, Muster G2 |
+| Einspruchsentscheidung der Familienkasse wie Kindergeld-Bescheid behandelt („Einspruch bis …“) | `unterart` 'esb': „Klage bis …“ beim Finanzgericht, ein Monat; kein Einspruch | § 348 Nr. 1 AO; §§ 44, 47 Abs. 1, 64 Abs. 1 FGO; Abruf 05.12.2026 |
+| „null“ als Wort unter „Noch kein Ergebnis“ (beide Apps) | `pfLeer` filtert leere Teile | – |
+## Freigabe-Prüfung vor jedem Release
+
+Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: Actions → „Freigabe-Prüfung“ → Run workflow, Eingabe `app` = solo, pflege oder beide; Probelauf bei Pull Requests, die die Prüfung selbst ändern). Werkzeuge: `tools/freigabe/`. Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte im Artefakt `freigabe-<app>-klick` / `freigabe-<app>-berichte`, Bilder in `freigabe-<app>-bilder` (Referenz für den nächsten Lauf). Danach die Handprüfung `docs/FREIGABE-CHECKLISTE.md` (Punkte 16–18).
+
+| Punkt | Werkzeug | Rot, wenn | Gelb, wenn |
+|---|---|---|---|
+| 10 Klick-Vollabdeckung | `tools/freigabe/klick-abdeckung.js` | Skript-/Konsolenfehler, Sackgasse (Seite ohne Weg hinaus), Android-Zurück schließt ein Blatt nicht oder führt nicht genau eine Ebene hoch, seitliches Scrollen, NaN/undefined, App verlassen, App hängt (25 s), Anfrage ins Netz | Zeit (40 min) reichte nicht für jeden Knopf, Seite über den Klickweg nicht wieder erreichbar |
+| 11 Bildvergleich | `tools/bildvergleich.js --variante pflege` bzw. `--datei sozialleistungslotse.html`, `--konsole`, 390 und 360 px, de + ar | Befund wie in „Bildvergleich“ (Überlauf, abgeschnitten, Wortumbruch, Überlappung, Richtung) oder Skript-/Konsolenfehler | – (Pixelvergleich mit dem letzten Lauf auf main nur als Hinweis) |
+| 12 Design-Einheitlichkeit | `tools/freigabe/design.js` (15/16 Hauptseiten, hell und dunkel) | Farbe außerhalb der Palette in `:root` (auch keine Mischung zweier Palettenfarben) | Knopf- oder Kartenart in mehreren Fassungen, seltene Schriftgröße, Abstand außerhalb des 2-px-Rasters |
+| 13 Rechtschreibung | `tools/freigabe/rechtschreibung.js` (nspell + dictionary-de, Zerlegung zusammengesetzter Wörter) | unbekanntes Wort in den deutschen Texten (`src/lang/de.json`, `einfach.json`, alle Modul-Ordner, Pflege-Ordner) | – |
+| 14 Update-Test | `tools/freigabe/update-test.js`, alte Version aus `tools/freigabe/versionen.json` | Daten der alten Version (Vorgang, Angaben, Name, Frist, große Schrift, dunkles Design) fehlen nach dem Update oder nach erneutem Start, Klartext im Speicher, Skriptfehler | – |
+| 15 Daten-Test | `tools/freigabe/daten-test.js` + `test-krypto`, `test-sicherheit*`, `test-weitergabe*`, `test-vorgaenge-app`, `e2e-sicherheit` | nicht verschlüsselt, Export/Import `.solo` scheitert oder enthält Klartext, „Alles löschen“ lässt Reste, Anfrage ins Netz, ein Test rot | – |
+
+**Lokal nachstellen** (lange Läufe auf GitHub, lokal nur einzelne Punkte): `node scripts/build.js` bzw. `VARIANTE=pflege node scripts/build.js`, dann z. B. `node tools/freigabe/klick-abdeckung.js --datei solo-pflege.html --zeit 300` (Abdeckungsliste: `freigabe-aus/klick-pflege-abdeckung.txt`, jeder Knopf mit Ergebnis), `node tools/freigabe/rechtschreibung.js`, `node tools/freigabe/design.js`. Mit `CHROME_PFAD` ein eigener Chromium.
+
+**Befund abarbeiten:** Zeile in der Zusammenfassung lesen (Seite › Knopf). Klick-Befund: Klickweg steht in der Abdeckungsliste, lokal mit `FV_LOG=1` nachklicken. Rechtschreibung: Tippfehler im Text beheben; echte Fachwörter, Namen und Abkürzungen in `test/listen/rechtschreibung-ausnahmen.txt`. Design: Farbe aus der Palette nehmen (`docs/FARBEN.md`), Hinweise (gelb) ansehen und gewollte Abweichungen so lassen. Nach jeder Veröffentlichung `tools/freigabe/versionen.json` nachtragen (Version, Commit auf main).
+
+**390-px-Test bei Pull Requests (B1):** Job „Oberfläche 390 px (beide Apps)“ in `ci.yml`, nur wenn ein PR Oberflächendateien ändert (Vorlage, CSS, `src/app.js` und Module mit Anzeige, `src/lang/*`, `src/variante/*`, `erweiterungen/*`, Bauskripte). Beide Apps bei 390 px, de + ar: Hauptseiten mit den Prüfungen aus `tools/bildvergleich.js` und eine kurze Klick-Runde (zwei Ebenen, 100 s je App); Ziel unter 5 Minuten.
+
+**Erster Lauf (05.12.2026):** behoben: SoLo Pflege & Rente, „Was steht mir zu?“ → Thema → Leistung → Zurück landete auf der Startseite mit offenem Such-Fenster statt auf dem Thema (Leistungskarten nutzten den Sprung der Suche; `src/app.js` senCtx, Test in `test/test-variante-pflege.js`). SoLo: Pflege → „Welche Unterstützung gibt es?“ → Pflegegrad X → „Höherstufung prüfen“ bzw. „Pflegegrad selbst einschätzen“ → Zurück führte zur Pflege-Auswahl statt zurück zur Liste des Pflegegrads (`src/app.js` paStartSeite, Test in `test/test-navigation.js`).
+## Dauerhafte Tests aus Block B (05.12.2026)
+
+Laufen bei jedem PR in der normalen CI (Listen `test/listen/oberflaeche.txt` bzw. `regeln.txt`). Alle Briefe sind erfunden; Daten relativ zu heute (laufen nie von selbst ab).
+
+| Test | Prüft |
+|---|---|
+| `test/test-rechtsbehelf-matrix.js` | Briefart × Stelle (Jobcenter, Sozialamt, Wohngeldstelle, Familienkasse, Pflegekasse, Rentenversicherung, Krankenkasse, Versorgungsamt, Finanzamt, Mahngericht) → angezeigter Rechtsbehelf (Widerspruch, Einspruch, Klage, keiner) und Frist; fehlende Belehrung (Jahr); Normen im Kopf der Datei (SGG §§ 66, 78, 84, 87; VwGO §§ 58, 68, 70, 74; AO §§ 347, 355, 356; FGO § 47; ZPO §§ 339, 692, 700). Dazu feste Musterbriefe `test/erweiterungen/muster/feste/` (Pflegekasse mit/ohne Gutachten, Einladung Begutachtung, Rentenbescheid, Anhörung, Widerspruchsbescheide). Beide Apps |
+| `test/test-gutachten-vollstaendig.js` | Gutachten-Import liest alle 6 Bereiche; fehlt ein Bereich oder eine Bewertung: Ergebnis gesperrt mit Hinweis, nie eine stille Punktzahl. Beide Apps |
+| `test/test-sie-dom.js` | Pflege-App ohne Du in de, ar, fa, fa-AF, en: alle Hauptseiten und „Brief prüfen“ (sichtbare Texte inkl. deutscher Ersatztexte), keine rohen Schlüssel. Ergänzt `test/test-sie-ebene.js` |
+| `test/test-sprachen-je-app.js` | Je App (SoLo, Start, Pflege) hat jede wählbare Sprache alle ausgelieferten Texte; im Code genannte Schlüssel haben Text |
+| `test/test-vorlesen.js` (Teil 14) | Pflege-App: Vorlesen-Knopf auf jeder Hauptseite, liest den Inhalt, nicht nur die Überschrift, nicht „Zurück“ |
+| `tools/startgroesse.js` | Startgrenze 3 MB: ab 98 % gelbe Warnung (`::warning::` in CI, Sammlung am Ende von `tools/tests.js`), rot erst über der Grenze |
+
+### Prüfvermerk (05.12.2026, unabhängige Prüfung PR #300 – Korrekturen)
+
+| Befund | Korrektur | Quelle |
+|---|---|---|
+| Hausbesuch mit angekündigtem Anruf („ruft Sie am Vortag an“, „kurz vorher an“, „gegebenenfalls vorab anrufen“) galt als Begutachtung am Telefon (Gefahr: Person nicht zu Hause) | Nur ausdrücklich (telefonische Begutachtung, Telefoninterview, per Telefon/Video); „anrufen“ nur ohne Hausbesuch-Merkmal; Telefon-Text nennt § 66 SGB I und die Ausschlüsse | § 142a Abs. 2, 4 SGB XI; § 66 Abs. 1, 3 SGB I; Test `[d-telefon-nein]` |
+| Private Pflegeversicherung: „Widerspruch bis …“, „Frist merken“, § 44 SGB X | Kein Verwaltungsakt: kein Widerspruch mit gesetzlicher Frist, Einwände an das Versicherungsunternehmen, Leistungsklage beim Sozialgericht; Brief wird der Pflege-Seite zugeordnet, Zustand `pfPrivatBrief` | § 54 Abs. 5, § 51 Abs. 1 Nr. 2 SGG; BSG 22.02.2024, B 3 P 8/22 R (bsg.bund.de); Test `[d-ppv]` |
+| Kinderzuschlag läuft: Grundsicherungsgeld pauschal „möglich“; Nachprüfung: Wohngeld nicht berücksichtigt (1.300 € netto, 2 Kinder: „wahrscheinlich 870 €“, obwohl Wohngeld und KiZ decken) | Höchst-Kinderzuschlag × Kinder und, wenn Wohngeld nicht schon läuft, die untere Wohngeld-Schätzung abziehen; bleibt mehr als 100 €, „wahrscheinlich“; „möglich“ auch, wenn die Rechnung ohne KiZ-Bezug „Vorrang“ ergibt; Text: Antrag bald stellen | § 6a Abs. 1 Nr. 3, Abs. 2, 7 BKGG; § 37 Abs. 2 SGB II; Referenz und Raster gleichgezogen |
+| Jobcenter-Hinweis auch bei (vorgezogener) Altersrente | Satz: dann Sozialamt zuständig | § 7 Abs. 4 SGB II |

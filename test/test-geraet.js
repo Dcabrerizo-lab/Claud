@@ -101,7 +101,9 @@ const holen = (h, k) => new Promise((res, rej) => h.get(k, res, () => rej(new Er
   ck('Vorgänge: alter Stand übernommen', tr.bereit() && JSON.parse(await new Promise((r) => tr.get('lotse.state', r))).s.gdb === '50');
   tr.set('lotse.state', '{"s":{"gdb":"70"},"p":{"name":"Max Mustermann"}}'); tr.neu('Familie Beispiel');
   await tr.fertig(); await h6.fertig();
-  ck('Vorgänge: Speicher enthält keinen Klartext (Name des Vorgangs, Angaben)', ![...s6.m.values()].some((v) => /Mustermann|Beispiel|gdb/.test(v)), Object.fromEntries(s6.m));
+  // Suchwörter so, dass verschlüsselter Text (Base64) sie nicht zufällig enthält: „gdb“ allein kam darin vor (offener Einzelpunkt 05.12.2026).
+  // Mit Anführungszeichen und Doppelpunkt kann Base64 sie nicht bilden; Namen mit Leerzeichen ebenso nicht.
+  ck('Vorgänge: Speicher enthält keinen Klartext (Name des Vorgangs, Angaben)', ![...s6.m.values()].some((v) => /Max Mustermann|Familie Beispiel|"gdb"\s*:|"s"\s*:\s*\{/.test(v)), Object.fromEntries(s6.m));
   ck('Vorgänge: PIN zusätzlich setzbar', await tr.pinSetzen('480263'));
   await tr.fertig(); await h6.fertig();
   const h7 = G.huelle(s6, () => Promise.resolve({ key: k1, neu: false }));

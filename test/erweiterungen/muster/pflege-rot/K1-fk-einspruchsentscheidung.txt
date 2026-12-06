@@ -1,0 +1,23 @@
+Familienkasse Musterland
+Postfach 1234, 99999 Musterstadt
+Frau
+Erika Beispiel
+Lindenallee 3a
+99999 Musterstadt
+Kindergeldnummer 123FK456789
+Datum: 26.11.2026
+
+Einspruchsentscheidung
+
+Sehr geehrte Frau Beispiel,
+
+Ihr Einspruch vom 20.10.2026 gegen den Bescheid über die Aufhebung der Festsetzung des Kindergeldes vom 01.10.2026 wird als unbegründet zurückgewiesen.
+
+Gründe
+Ihr Sohn hat im September 2026 seine Ausbildung beendet. Ein Anspruch auf Kindergeld besteht ab Oktober 2026 nicht mehr (§ 32 Abs. 4 EStG).
+
+Rechtsbehelfsbelehrung
+Gegen diese Einspruchsentscheidung kann Klage beim Finanzgericht Musterland, Gerichtsstraße 1, 99999 Musterstadt, erhoben werden. Die Klage ist innerhalb eines Monats nach Bekanntgabe dieser Einspruchsentscheidung schriftlich oder zu Protokoll des Urkundsbeamten der Geschäftsstelle zu erheben.
+
+Mit freundlichen Grüßen
+Ihre Familienkasse

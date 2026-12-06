@@ -78,7 +78,9 @@ const rang = (t) => { const i = LANG.indexOf(path.basename(t.datei)); return i <
 // --teil k/n (CI-Matrix): Tests nach gemessener Dauer gleichmäßig auf n Teile verteilt (jeder Test in genau einem Teil,
 // alle Teile zusammen = die ganze Liste; feste Verteilung, unabhängig vom Rechner). Sekunden aus CI, einzeln gemessen am 21.11.2026.
 const DAUER = { 'test-jahreswechsel.js': 113, 'test-anzeige.js': 83, 'dom-test.js': 23, 'test-altstaende.js': 21, 'test-mietgrenze-dom.js': 21,
-  'test-strict.js': 20, 'test-vorgaenge-app.js': 18, 'test-schritte.js': 13, 'test-fristen-dom.js': 12, 'test-weitergabe-boese.js': 11, 'test-raster.js': 11, 'test-vorgang-wechsel-dom.js': 10, 'test-umfang-start-dom.js': 18 };
+  'test-strict.js': 20, 'test-vorgaenge-app.js': 18, 'test-schritte.js': 13, 'test-fristen-dom.js': 12, 'test-weitergabe-boese.js': 11, 'test-raster.js': 11, 'test-vorgang-wechsel-dom.js': 10, 'test-umfang-start-dom.js': 18,
+  // lokal gemessen 05.12.2026 (Block B): neue Oberflächentests
+  'test-sie-dom.js': 28, 'test-rechtsbehelf-matrix.js': 20, 'test-gutachten-vollstaendig.js': 12, 'test-vorlesen.js': 15, 'test-brief-rot.js': 22, 'test-brief-sg.js': 25 };
 let auswahl = tests;
 if (teil) {
   const last = Array(teil[1]).fill(0), zu = new Map();
@@ -91,6 +93,8 @@ if (zeigen) { auswahl.forEach((t) => console.log(t.zeile)); process.exit(0); }
 const reihe = N > 1 ? [...auswahl].sort((a, b) => rang(a) - rang(b)) : auswahl;
 
 const ergebnisse = [];
+// Warnungen der Tests (z. B. Startgröße ab 98 % der Grenze, tools/startgroesse.js): am Ende noch einmal gesammelt zeigen, damit sie im langen Log auffallen
+const warnungen = [];
 const lauf = (t) => new Promise((fertig) => {
   const start = Date.now();
   const live = N === 1;
@@ -101,6 +105,7 @@ const lauf = (t) => new Promise((fertig) => {
   p.on('close', (code, signal) => {
     const r = { zeile: t.zeile, s: (Date.now() - start) / 1000, ok: code === 0 && !signal, code, signal };
     ergebnisse.push(r);
+    for (const z of aus.split('\n')) if (/^::warning\b|^!{8} WARNUNG/.test(z.trim())) warnungen.push(z.trim());
     if (!live) process.stdout.write('\n===== ' + (r.ok ? 'bestanden' : 'ROT') + ' (' + r.s.toFixed(1) + ' s): ' + t.zeile + ' =====\n' + aus + (aus.endsWith('\n') ? '' : '\n'));
     else if (!r.ok) console.log('===== ROT: ' + t.zeile + (signal ? ' (beendet durch ' + signal + ')' : ' (Rückgabe ' + code + ')'));
     fertig(r);
@@ -137,6 +142,7 @@ const lauf = (t) => new Promise((fertig) => {
     console.log('\nTest                                                     Sek.  Ergebnis');
     for (const r of [...ergebnisse].sort((a, b) => b.s - a.s)) console.log(r.zeile.padEnd(55).slice(0, 55) + ' ' + r.s.toFixed(1).padStart(6) + '  ' + (r.ok ? 'bestanden' : 'ROT' + (r.signal ? ' (' + r.signal + ')' : ' (' + r.code + ')')));
   }
+  if (warnungen.length) console.log('\nWarnungen (nicht rot):\n' + [...new Set(warnungen)].map((x) => x.replace(/^::warning[^:]*::/, '')).join('\n'));
   const gesamt = ((Date.now() - t0) / 1000).toFixed(0);
   if (!abbruch && ergebnisse.length !== auswahl.length) { console.log('FEHLER: ' + ergebnisse.length + ' von ' + auswahl.length + ' Tests gelaufen'); process.exit(1); }
   if (rot.length) { console.log('\n' + rot.length + ' von ' + auswahl.length + ' Tests ROT (' + namen.join(', ') + ', ' + gesamt + ' s)' + (abbruch ? ' – nach dem ersten Fehler abgebrochen (--alle: weitermachen)' : '') + ':\n- ' + rot.map((r) => r.zeile).join('\n- ')); process.exit(1); }

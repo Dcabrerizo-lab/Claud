@@ -10,7 +10,8 @@
 # Ergebnis: Ordner netz/ (Rohdaten). Exit 0, auch wenn ein Teil fehlt: die Auswertung entscheidet (fehlende Teile = „unvollständig“).
 set -u
 APK=app/android/app/build/outputs/apk/debug/app-debug.apk
-PKG=com.Sozialleistungslotse.test   # Debug-APK = Test-App (applicationIdSuffix ".test")
+PKG=${APP_PKG:-com.Sozialleistungslotse.test}   # Debug-APK = Test-App (applicationIdSuffix ".test"); Variante: APP_PKG=com.Sozialleistungslotse.pflege.test VARIANTE=pflege (schwer.yml)
+export APP_PKG="$PKG"   # tools/netz-bedienung.js liest dasselbe Paket
 OUT=netz
 rm -rf "$OUT"; mkdir -p "$OUT"
 log() { echo "[netz] $*"; echo "$*" >> "$OUT/ablauf.txt"; }
@@ -18,6 +19,8 @@ zeit() { date +%s.%N; }
 
 API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 log "api=$API"
+log "paket=$PKG"
+log "variante=${VARIANTE:-solo}"
 # Root im Emulator (google_apis-Abbild erlaubt das) für iptables und /proc/net
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device
 for i in $(seq 1 30); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done
@@ -28,6 +31,56 @@ if [ "$(adb shell id -u | tr -d '\r')" = 0 ]; then log "root=ja"; else log "root
 # aller Verkehr über eth0 und steht vollständig im Mitschnitt. Die UID-Zähler gelten ohnehin für alle Schnittstellen.
 adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1; sleep 8
 if [ "$(adb shell settings get global wifi_on | tr -d '\r')" = 0 ]; then log "wlan=aus"; else log "wlan=an"; fi
+# Mobilfunk muss stehen, sonst misst der Test nichts (Schwere Tests 5.12.2026: „All mobile interfaces“ leer, Kontroll-Ping 0).
+# Bis zu 90 s warten; dazwischen Datenverbindung bzw. Flugmodus einmal umschalten. Ergebnis im Protokoll (mobil=ja/nein).
+mobil_da() { adb shell "ping -c 1 -W 2 10.0.2.2" >/dev/null 2>&1; }
+mobil=nein
+for i in $(seq 1 18); do
+  if mobil_da; then mobil=ja; break; fi
+  if [ "$i" = 6 ]; then adb shell svc data disable >/dev/null 2>&1; sleep 2; adb shell svc data enable >/dev/null 2>&1; fi
+  if [ "$i" = 12 ]; then adb shell cmd connectivity airplane-mode enable >/dev/null 2>&1; sleep 3; adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1; adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1; fi
+  sleep 5
+done
+log "mobil=$mobil"
+adb shell pm list packages -U 2>/dev/null | tr -d '\r' | sort > "$OUT/pakete-uids.txt"   # Zuordnung UID → Paket für netstats und Logcat
+
+# Kontrolle ohne SoLo (Issue #275): Eine andere App mit WebView startet VOR SoLo. Die WebView (Chromium) holt beim Start ihres
+# Renderers Schriften über den Schriftanbieter der Google Play-Dienste (Chromium: FontUniqueNameLookupAndroid::Init →
+# AndroidFontLookupImpl.fetchAllFontFiles, Anbieter „com.google.android.gms.fonts“). Die Play-Dienste laden sie von fonts.gstatic.com
+# und rechnen den Verkehr der anfragenden App zu (netstats mit Marke/Tag, Kernel-Zähler der App bleibt 0, kein Socket der App).
+# Die Kontroll-App zeigt: Jede App mit WebView stellt diese Abfragen, auch eine ohne Internet-Recht (Lauf 47238428396: FontLog
+# „… for com.android.htmlviewer“). Nur für die Diagnose, im normalen Lauf aus (sie verzögert SoLo um 45 s). Einschalten: NETZ_KONTROLLE=1.
+KPKG=""; KUID=""
+if [ "${NETZ_KONTROLLE:-0}" = 1 ]; then
+  for k in com.android.htmlviewer org.chromium.webview_shell; do
+    if grep -q "^package:$k uid:" "$OUT/pakete-uids.txt"; then KPKG=$k; break; fi
+  done
+fi
+if [ -n "$KPKG" ]; then
+  KUID=$(grep -m1 "^package:$KPKG uid:" "$OUT/pakete-uids.txt" | grep -oE 'uid:[0-9]+' | cut -d: -f2)
+  log "kontrolle_paket=$KPKG"; log "kontrolle_uid=$KUID"
+  log "kontrolle_internet_recht=$(adb shell dumpsys package "$KPKG" | tr -d '\r' | grep -c 'android.permission.INTERNET')"
+  for t in iptables ip6tables; do adb shell "$t -w -I OUTPUT 1 ! -o lo -m owner --uid-owner $KUID" >/dev/null 2>&1 || true; done
+  adb shell dumpsys netstats --poll >/dev/null 2>&1
+  adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-kontrolle-vorher.txt"
+  log "kontrolle_start=$(zeit)"
+  if [ "$KPKG" = com.android.htmlviewer ]; then
+    adb shell am start -a android.intent.action.VIEW -t text/html -d content://settings/system/font_scale "$KPKG" > "$OUT/kontrolle-start.txt" 2>&1
+  else
+    adb shell monkey -p "$KPKG" -c android.intent.category.LAUNCHER 1 > "$OUT/kontrolle-start.txt" 2>&1
+  fi
+  sleep 40
+  log "kontrolle_pid=$(adb shell pidof "$KPKG" | tr -d '\r')"
+  adb exec-out screencap -p > "$OUT/0-kontrolle.png" 2>/dev/null || true
+  log "kontrolle_ende=$(zeit)"
+  adb logcat -d 2>/dev/null | grep -E "FontLog|fonts\.gstatic\.com|com\.google\.android\.gms\.fonts" | tail -400 > "$OUT/logcat-schrift-kontrolle.txt" || true
+  adb shell am force-stop "$KPKG"
+  adb shell dumpsys netstats --poll >/dev/null 2>&1
+  adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-kontrolle.txt"
+else
+  log "kontrolle_paket="
+fi
+
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb install -r "$APK" >/dev/null || { log "installiert=nein"; exit 0; }
 APPUID=$(adb shell pm list packages -U "$PKG" | tr -d '\r' | grep -m1 -oE 'uid:[0-9]+' | cut -d: -f2)
@@ -87,7 +140,18 @@ adb exec-out screencap -p > "$OUT/ende.png" 2>/dev/null || true
 log "app_ende=$(zeit)"
 
 touch "$OUT/.stopp"; wait "$SOCKPID" 2>/dev/null; rm -f "$OUT/.stopp"
-adb shell "ping -c 2 -W 2 10.0.2.2" >/dev/null 2>&1 || true   # Kontrolle der Zählregeln (root, siehe oben)
+# Kontrolle der Zählregeln (root, siehe oben). Robust gegen ein kurz verlorenes root bzw. fehlende Route im Emulator
+# (Schwere Tests 5.12.2026: 0 Pakete gezählt, Mitschnitt fast leer): root sicherstellen, Datenverbindung an, bis zu 3 Versuche
+# mit zwei Zielen; zählt die Kontrollregel danach immer noch nichts, meldet die Auswertung weiter „unvollständig“.
+kontrolle_pakete() { adb shell "iptables -w -L OUTPUT -v -n -x" 2>/dev/null | tr -d '\r' | awk '/owner UID match 0( |$)/ { s += $1 } END { print s + 0 }'; }
+for versuch in 1 2 3; do
+  if [ "$(adb shell id -u | tr -d '\r')" != 0 ]; then adb root >/dev/null 2>&1; sleep 3; adb wait-for-device; fi
+  adb shell svc data enable >/dev/null 2>&1 || true
+  adb shell "ping -c 2 -W 2 10.0.2.2" >/dev/null 2>&1 || adb shell "ping -c 2 -W 2 10.0.2.3" >/dev/null 2>&1 || true
+  k=$(kontrolle_pakete); log "kontroll_ping_versuch_$versuch=$k"
+  [ "${k:-0}" -gt 0 ] && break
+  sleep 5
+done
 zaehler > "$OUT/iptables-nachher.txt"
 adb shell dumpsys netstats --poll >/dev/null 2>&1
 adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-nachher.txt"
@@ -95,5 +159,8 @@ adb logcat -d 2>/dev/null | grep -iE "datatransport|firebase|mlkit|clearcut|Tran
 adb shell svc wifi enable >/dev/null 2>&1 || true
 # App entfernen: tools/emulator-test.sh installiert danach die ältere Version (Update-Test)
 adb uninstall "$PKG" >/dev/null 2>&1 || true
+# Schrift-Zeilen (Issue #275): Logcat der Play-Dienste („FontLog“) – welche Schriften werden angefragt, was laden die Play-Dienste?
+# Nur diese Zeilen: Ein breiter Filter („font“) verdrängte sie im Lauf 47240796854 aus dem Auszug.
+adb logcat -d 2>/dev/null | grep -E "FontLog|fonts\.gstatic\.com|com\.google\.android\.gms\.fonts" | tail -800 > "$OUT/logcat-schrift.txt" || true
 log "fertig=ja"
 exit 0

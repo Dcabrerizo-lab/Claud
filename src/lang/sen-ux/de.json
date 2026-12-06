@@ -14,8 +14,8 @@
   "sux.g.grundrente": "Mindestens 33 Jahre Rentenzeiten aus Arbeit, Kindererziehung oder Pflege (ohne Zeiten mit Arbeitslosengeld)",
   "sux.g.auto": "Es gibt ein Auto",
   "sux.g.unterhalt": "Ich zahle Unterhalt an jemanden, der woanders wohnt",
-  "sux.p.netto0": "Bitte prüfen Sie: Netto ist meist etwas weniger als brutto, aber nicht 0 €. Stimmt die Zahl, tippen Sie noch einmal auf „Weiter“.",
-  "sux.p.nettoHoch": "Bitte prüfen Sie: Netto ist normalerweise weniger als brutto. Stimmt die Zahl, tippen Sie noch einmal auf „Weiter“.",
+  "sux.p.netto0": "Bitte prüfen Sie: Nach Abzügen ist der Betrag meist etwas kleiner, aber nicht 0 €. Stimmt die Zahl, tippen Sie noch einmal auf „Weiter“.",
+  "sux.p.nettoHoch": "Bitte prüfen Sie: Nach Abzügen ist der Betrag normalerweise kleiner als vorher. Stimmt die Zahl, tippen Sie noch einmal auf „Weiter“.",
   "sux.p.klein": "Bitte prüfen Sie: Der Betrag ist sehr klein. Gemeint ist der Betrag pro Monat in Euro. Stimmt die Zahl, tippen Sie noch einmal auf „Weiter“.",
   "sux.p.geb": "Bitte prüfen Sie das Geburtsjahr. Stimmt es, tippen Sie noch einmal auf „Weiter“.",
   "sux.mehr": "Weitere Möglichkeiten",
@@ -90,5 +90,12 @@
   "sux.erg.weg": "Sie können nur eines davon bekommen: {a} oder {b}.",
   "sux.erg.wegVor": "Voraussichtlich ist {x} Ihr Weg.",
   "sux.erg.wegBeide": "Lassen Sie beides prüfen.",
-  "sux.erg.mehr": "Mehr Hinweise"
+  "sux.erg.mehr": "Mehr Hinweise",
+  "sux.q.gebAllein": "In welchem Jahr sind Sie geboren?",
+  "sux.wohnort": "Wohnort: {ort}",
+  "sux.ueb.aendern": "Antworten ändern",
+  "sf.q.brutto.rente": "Wie hoch ist die Rente im Monat vor Abzügen?",
+  "vg.liste.h": "Gespeicherte Einträge",
+  "vg.plus": "Neuen Eintrag anlegen, zum Beispiel für eine andere Person",
+  "vg.plusWeiter": "Neuen Eintrag anlegen, zum Beispiel für eine andere Person"
 }

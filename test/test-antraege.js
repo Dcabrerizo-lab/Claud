@@ -124,6 +124,16 @@ function seite(o) {
     ck('[ant] Musterschreiben: Absender, Empfänger ohne Lücken-Zeile, Leistung deutsch, Klage-Satz nach Ablauf', /^Maria Muster/.test(ta.value) && /Landratsamt Muster/.test(ta.value) && !/____/.test(ta.value) && /Antrag auf Grundsicherungsgeld vom 1\.5\.2026/.test(ta.value) && /§ 88 SGG/.test(ta.value) && ta.lang === 'de', ta.value);
     s.klick(s.knopf(bd, 'Drucken oder teilen'));
     ck('[ant] „Drucken oder teilen“ gibt den Brief aus', s.st.aus && s.st.aus.titel === 'Sachstandsanfrage' && s.st.aus.text === ta.value);
+    // „Stand ändern“ bei abgeschicktem Antrag: Untätigkeits-Kasten mit eigener Knopfzeile steht davor; das Formular kommt unter die
+    // Knopfzeile der Karte (vorher NotFoundError in insertBefore, Formular öffnete nicht; Zufalls-Klicktest Firefox/WebKit 05.12.2026)
+    {
+      const fehlerVorher = [];
+      try { s.klick(s.knopf(a2, 'Stand ändern')); } catch (e) { fehlerVorher.push(e.message); }
+      const fa = a2.querySelector(':scope > form');
+      ck('[ant] Abgeschickt mit Untätigkeits-Kasten: „Stand ändern“ öffnet das Formular direkt unter der eigenen Knopfzeile', !fehlerVorher.length && !!fa && fa.previousElementSibling && fa.previousElementSibling.querySelector('.ant-aendern-btn'), fehlerVorher);
+      s.klick(s.knopf(a2, 'Stand ändern'));
+      ck('[ant] Zweiter Klick auf „Stand ändern“ schließt das Formular wieder', !a2.querySelector('form'));
+    }
     // Bescheid da → Widerspruchsfrist, merken nur auf Knopfdruck
     s.klick(s.knopf(s.$('ant-wohngeld'), 'Stand ändern'));
     const f2 = s.$('ant-wohngeld').querySelector('form'), r2 = s.$('antS-wohngeld-bescheid'); r2.checked = true; r2.dispatchEvent(new s.w.Event('change'));

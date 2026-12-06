@@ -58,7 +58,7 @@ Stand: 03.12.2026. Entscheidung David 02.12.2026. **Nur in der App** und **in de
 | `test/test-pdf-ausfuellen.js` | Test-PDFs mit den echten Feldnamen: Fassung erkannt/unbekannt, Werte, nur erlaubte Felder, Original unverändert, verschlüsselt, Zeichen, Länge, Kontrollansicht (JSDOM), Bau. Braucht pdf-lib aus `app/node_modules` (CI), lokal sonst übersprungen. |
 | `scripts/build.js` | `UMFAENGE.start.pdfAusfuellen: false`; aus (oder Ausfüllhilfe aus) = Modul nicht im Paket, `PDF_AUSFUELLEN = false` |
 
-**Freischalten:** in `scripts/build.js`, `UMFAENGE.start`, `pdfAusfuellen: false` streichen (braucht die freigeschaltete Ausfüllhilfe), neu bauen.
+**Freischalten:** in `scripts/build.js`, `UMFAENGE.start`, `pdfAusfuellen: false` streichen (braucht die freigeschaltete Ausfüllhilfe), neu bauen. Dazu in datenschutz.html und datenschutz-ios.html (Hauptordner, site/, docs/) beim Punkt „Amtliches PDF-Formular ausfüllen“ `hidden` entfernen (`data-freischaltung="pdfAusfuellen"`, Test `test/test-datenschutz-freischaltung.js`).
 
 **Neue Fassung der Bundesagentur:** PDF laden, `node tools/pdf-fingerabdruck.js datei.pdf --liste`, Feldbedeutung im PDF (Feldhilfe/Tooltip) prüfen,
 neue Fassung in `FASSUNGEN` eintragen (alte bleibt, solange die Jobcenter sie annehmen), Feldliste in `test/daten/pdf-feldnamen-ba.json`, Test anpassen.

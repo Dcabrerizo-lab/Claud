@@ -4,6 +4,9 @@
 // - Jeder Schlüssel der Sie-Ebene gibt es in der Grundfassung und er gehört nicht zu den neuen Namensräumen der Variante.
 // - Platzhalter und Zahlen sind in Grundtext und Sie-Fassung gleich (nur die Anrede ändert sich).
 // - Die Sie-Ebene wirkt nur in der Pflege-Variante: SoLo lädt sie nicht.
+// - Persisch und Dari (fa, fa-AF) sprechen höflich an (شما): keine Du-Formen, auch nicht in den eigenen Texten der Variante (Verkaufsprüfung 05.12.2026).
+// - Pflegegrad-Einschätzung (erweiterungen/pflege-assistent.js, pflege-fragen.js): Die Standardtexte im Code duzen (SoLo). In der Variante kommt
+//   auf Deutsch und in Einfacher Sprache die Sie-Fassung aus dem Sprachpaket (src/app.js pflSprache); geprüft werden alle Ersatztexte im Code.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -14,6 +17,9 @@ let n = 0, f = 0;
 const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, info !== undefined ? JSON.stringify(info) : ''); } };
 const ORDNER = path.join(__dirname, '..', 'src', 'lang', 'sie');
 const SPRACHEN = ['de', 'einfach', 'tr', 'ru', 'uk', 'pl', 'ro', 'fr'];
+// Einfache Sprache der Pflegegrad-Einschätzung (verschachtelt, eigener Weg ins Paket): Grundtext der Sie-Fassung für „pfl.*“
+const PFL_EINFACH = (function flach(o, p, out) { Object.keys(o).forEach((k) => { if (typeof o[k] === 'string') { if (o[k] !== '=') out[p.concat(k).join('.')] = o[k]; } else flach(o[k], p.concat(k), out); }); return out; })(
+  JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', 'einfach', 'pflege', 'pflege.json'), 'utf8')), ['pfl'], {});
 const lies = (l) => JSON.parse(fs.readFileSync(path.join(ORDNER, l + '.json'), 'utf8'));
 const ph = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();
 const zahlen = (s) => (String(s).replace(/\{\w+\}/g, '').match(/\d+(?:[.,]\d+)*/g) || []).sort().join();
@@ -21,6 +27,9 @@ const zahlen = (s) => (String(s).replace(/\{\w+\}/g, '').match(/\d+(?:[.,]\d+)*/
 // Eindeutige Du-Formen je Sprache und Satz-Imperative der Du-Form (test/sie-du-formen.js); kurze Schaltflächen und Überschriften
 // sind in pl, ro und tr üblich und bleiben (Ausnahmeliste unten)
 const { DU, IMP, kurz } = require('./sie-du-formen.js');
+DU.fa = DU['fa-AF'] = S.DU_FA; // tools/sie-schluessel.js (auch für test/test-sie-dom.js)
+// Persisch und Dari: Die Grundtexte sind schon höflich (in src/lang/sie stehen dort nur einzelne Texte der Variante)
+const OHNE_SIE_DATEI = ['fa', 'fa-AF'];
 // Ausnahmen mit Grund
 const AUSNAHMEN = {
   // Handlungs-Überschriften und Schaltflächen: Du-Imperativ ist in pl, ro und tr die übliche Form (wie „Usuń“, „Șterge“, „Sil“)
@@ -47,7 +56,7 @@ SPRACHEN.forEach((l) => {
   Object.entries(o).forEach(([k, t]) => {
     ok(`${l} ${k}: Schlüssel in der Grundfassung`, k in GRUND.de);
     ok(`${l} ${k}: kein Schlüssel der neuen Namensräume der Variante (sen-ui, senioren, vorlesen, sen-ux …)`, !neu.has(k));
-    const basis = l === 'de' ? GRUND.de[k] : l === 'einfach' ? (GRUND_EINF[k] !== undefined ? GRUND_EINF[k] : GRUND.de[k]) : GRUND[l][k];
+    const basis = l === 'de' ? GRUND.de[k] : l === 'einfach' ? (GRUND_EINF[k] !== undefined ? GRUND_EINF[k] : PFL_EINFACH[k] !== undefined ? PFL_EINFACH[k] : GRUND.de[k]) : GRUND[l][k];
     ok(`${l} ${k}: Grundtext vorhanden`, typeof basis === 'string', basis);
     ok(`${l} ${k}: Text nicht leer`, typeof t === 'string' && t.trim() !== '');
     if (typeof basis !== 'string' || typeof t !== 'string') return;
@@ -80,7 +89,15 @@ Object.keys(DU).forEach((l) => {
     ok(`${l} ${k}: keine Du-Anrede`, !m, m && [m[0], t]);
   });
   aus.forEach((k) => ok(`${l} Ausnahme ${k} ist erreichbar und vorhanden`, erreichbar.includes(k) && typeof I18N[l][k] === 'string'));
+  // Persisch und Dari: auch die eigenen Texte der Variante (sen-ui, senioren, vorlesen, sen-ux)
+  if (OHNE_SIE_DATEI.includes(l)) {
+    ok(`${l}: Pflege-Texte im Paket`, typeof I18N[l]['pfl.text.2.10.1'] === 'string' && I18N[l]['pfl.text.2.10.1'] !== I18N.de['pfl.text.2.10.1']);
+    neu.forEach((k) => { const t = I18N[l][k]; if (typeof t !== 'string') return; const m = t.match(DU[l]); ok(`${l} (neu) ${k}: keine Du-Anrede`, !m, m && [m[0], t]); });
+  }
 });
+// Die Du-Erkennung für Persisch/Dari greift (Gegenprobe mit den vier Funden vom 05.12.2026) und meldet höfliche Formen nicht
+['PIN را فراموش کردی؟', 'نگه دار', 'مثلاً «لطفاً بنشین» یا «دستت را بالا ببر».'].forEach((t) => ok('fa Gegenprobe: Du erkannt', DU.fa.test(t), t));
+['PIN را فراموش کرده‌اید؟', 'نگه دارید', 'مثلاً «لطفاً بنشینید» یا «دستتان را بالا ببرید».', 'نگهداری', 'بدهی', 'خانه‌داری'].forEach((t) => ok('fa Gegenprobe: höflich bleibt', !DU.fa.test(t), t));
 
 // 4. Nur in der Pflege-Variante
 Object.entries(build.VARIANTEN).forEach(([id, v]) => {
@@ -91,6 +108,50 @@ const soloSrc = build.i18nSource(build.variante('solo'));
 const SOLO = new Function('module', soloSrc + ';return I18N;')({});
 const sieDe = lies('de');
 ok('SoLo behält die Du-Fassung', Object.keys(sieDe).every((k) => SOLO.de[k] !== sieDe[k] || GRUND.de[k] === sieDe[k]));
+
+// 5. Pflegegrad-Einschätzung: Ersatztexte im Code. Die App gibt PflegeFragen in der Variante eine Nachschlage-Funktion mit (src/app.js pflSprache):
+// Deutsch → I18N.de (mit Sie-Ebene), Einfache Sprache → zuerst I18N_EINFACH (Sie-Fassung), dann die einfache Fassung, dann I18N.de.
+{
+  const ROOT = path.join(__dirname, '..');
+  const F = require('../erweiterungen/pflege-fragen.js');
+  const appJs = fs.readFileSync(path.join(ROOT, 'src', 'app.js'), 'utf8');
+  const assi = fs.readFileSync(path.join(ROOT, 'erweiterungen', 'pflege-assistent.js'), 'utf8');
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  ok('src/app.js: Variante nimmt auf Deutsch und ohne Pflege-Übersetzung die Sie-Fassung aus dem Sprachpaket',
+    /function pflSprache\(k, einf\) \{[^}]*VARIANTE === 'pflege' && \(lang === 'de' \|\| !pflUebersetzt\(\)\)[^}]*I18N_EINFACH\[k\][^}]*I18N\.de\[k\]/.test(appJs));
+  ok('src/app.js: SoLo bekommt auf Deutsch weiter nichts aus dem Sprachpaket (Du-Standardtexte)', /return !einf && pflUebersetzt\(\) && has\.call\(I18N\[lang\], k\) \? I18N\[lang\]\[k\] : null;/.test(appJs));
+  const wieApp = (k, einf) => (einf ? (has(EINF, k) ? EINF[k] : null) : has(I18N.de, k) ? I18N.de[k] : null); // wie pflSprache in der Variante
+  // Feste Texte der Oberfläche: T('schlüssel', 'Standardtext' …) im Assistenten und die Aktionen (Kacheln) aus src/app.js
+  const ui = [];
+  assi.replace(/\bT\('([\w.]+)',\s*'((?:[^'\\]|\\.)*)'/g, (x, k, std) => { ui.push([k, std]); return x; });
+  appJs.replace(/\{ id: '(\w+)', (?:kachel: '\w+', )?(?:sym: [\w.]+, )?titel: '([^']*)'(?:, text: '([^']*)')?/g, (x, id, titel, text) => { ui.push(['aktion.' + id + '.titel', titel]); if (text) ui.push(['aktion.' + id + '.text', text]); return x; });
+  ok('Ersatztexte gefunden (Assistent und Aktionen)', ui.length > 60 && ui.some((x) => x[0] === 'aktion.antrag.text') && ui.some((x) => x[0] === 'erg.wo'), ui.length);
+  const duImCode = ui.filter((x) => S.hatDu(x[1])).map((x) => x[0]);
+  ok('Gegenprobe: Die Standardtexte im Code duzen (SoLo), die Prüfung greift also', duImCode.includes('erg.wo') && duImCode.includes('aktion.antrag.text') && duImCode.length >= 10, duImCode);
+  const lauf = (einfach, name) => {
+    F.setEinfach(einfach); F.setSprache(wieApp);
+    ui.forEach(([k, std]) => {
+      ok(`${name} pfl.ui.${k}: im Sprachpaket der Variante`, typeof I18N.de['pfl.ui.' + k] === 'string');
+      const t = F.ui(k, std);
+      ok(`${name} pfl.ui.${k}: keine Du-Anrede`, !S.hatDu(t), t);
+    });
+    const texte = [].concat(F.grundsatz(), [F.kind()]);
+    [1, 2, 3, 4, 5, 6].forEach((m) => { const v = F.vorfrage(m); texte.push(v.frage, v.hinweis); });
+    Object.keys(F.TEXT).forEach((id) => texte.push(F.frage(id), F.hinweis(id)));
+    Object.keys(F.M5).forEach((id) => texte.push(F.frage(id), F.hinweis(id), F.m5Tipp(id), F.kurz(id), F.m5Oft(id)));
+    ok(`${name}: Fragen und Hinweise gefunden`, texte.length > 150, texte.length);
+    texte.forEach((t) => ok(`${name} Frage/Hinweis: keine Du-Anrede`, !S.hatDu(t), t));
+  };
+  lauf(false, 'de'); lauf(true, 'einfach');
+  // SoLo: ohne Nachschlage-Funktion bleiben die Du-Standardtexte
+  F.setEinfach(false); F.setSprache(null);
+  ok('SoLo behält „Ergebnis deiner Einschätzung“', F.ui('erg.wo', 'Ergebnis deiner Einschätzung') === 'Ergebnis deiner Einschätzung');
+  F.setSprache(() => null);
+  ok('SoLo (Deutsch, Nachschlagen liefert nichts): Du-Standardtext bleibt', F.ui('erg.wo', 'Ergebnis deiner Einschätzung') === 'Ergebnis deiner Einschätzung' && /Denke an/.test(F.grundsatz()[2]));
+  F.setEinfach(true);
+  ok('SoLo (Einfache Sprache): einfache Du-Fassung bleibt', /Du antwortest/.test(F.ui('sogehts.1', 'x')) && F.ui('erg.wo', 'Ergebnis deiner Einschätzung') === 'Ergebnis deiner Einschätzung');
+  F.setEinfach(false); F.setSprache(null);
+}
 
 console.log(`Sie-Ebene: ${n - f}/${n} Prüfungen ok`);
 if (f) process.exit(1);

@@ -231,8 +231,20 @@ function euAus(h) {
   return e.aufenthalt === 'eu' && e.euJahre !== 'ab5' && e.euArbeit !== 'ja' && !selbst && !(h.p[0].art === 'lohn' && h.brutto > 0);
 }
 // Besondere Lagen: „wahrscheinlich“ wird „möglich“ (Eigentum, Verwandte in der Wohnung, teures Auto)
-function kappe(e, id, level) {
+function kappe(e, id, level, luecke, wgLo) {
   if (level !== 'ja') return level;
+  // Wohngeld läuft schon: Grundsicherungsgeld, Grundsicherung im Alter und Hilfe zum Lebensunterhalt gibt es nur statt Wohngeld
+  // (§ 7 Abs. 1 Satz 1 Nr. 1, 5, 6 WoGG, https://www.gesetze-im-internet.de/wogg/__7.html, Abruf 05.12.2026). Der Bedarf ist ohne das
+  // Wohngeld gerechnet und kann kleiner sein als das laufende Wohngeld -> höchstens „möglich“ (Verkaufsreife-Prüfung Pflege 05.12.2026,
+  // Rechnen Fund 1; Referenz und App wurden gemeinsam angepasst, weil beide den laufenden Bezug bis dahin nicht beachteten).
+  if (e.bezug && e.bezug.wohngeld && (id === 'ggeld' || id === 'gsa' || id === 'hlu')) return 'vielleicht';
+  // Kinderzuschlag läuft schon: Grundsicherungsgeld nur, wenn das Geld trotzdem nicht reicht; der Kinderzuschlag zählt dann als Einkommen
+  // des Kindes (§ 6a Abs. 1 Nr. 3, Abs. 7 BKGG; § 11 Abs. 1 Satz 4 SGB II; gesetze-im-internet.de, Abruf 05.12.2026). Der Bedarf ist ohne den
+  // Kinderzuschlag gerechnet -> höchstens „möglich“ (offener Einzelpunkt der Verkaufsreife-Prüfung Pflege 05.12.2026; App und Referenz gemeinsam).
+  // Unabhängige Prüfung PR #300 und Nachprüfung: KiZ setzt voraus, dass KiZ UND Wohngeld zusammen Hilfebedürftigkeit vermeiden (§ 6a Abs. 1 Nr. 3 BKGG).
+  // wgLo = untere Wohngeld-Schätzung (wie die Karte). Bleibt nach Abzug des höchstmöglichen Kinderzuschlags (297 € je Kind, § 6a Abs. 2 BKGG) und wgLo mehr als 100 €,
+  // bleibt „wahrscheinlich“. luecke = Lücke der Grundrechnung (wie gg0 in test/test-raster.js); ohne Angabe vorsichtig „möglich“.
+  if (e.bezug && e.bezug.kiz && id === 'ggeld' && !(luecke != null && Math.round(Math.round(luecke * 100) / 1000) * 10 - 297 * Math.max(1, haushalt(e).kids) - (e.bezug.wohngeld ? 0 : wgLo || 0) > 100)) return 'vielleicht';
   const eig = e.wohnart === 'eigentum', verw = e.hhAndere === 'verwandte', auto = (Number(e.autoWert) || 0) > 15000 && !e.autoBraucht;
   if (eig && (id === 'ggeld' || id === 'gsa' || id === 'hlu' || id === 'wohngeld')) return 'vielleicht';
   if (verw && (id === 'ggeld' || id === 'wohngeld')) return 'vielleicht';
@@ -637,12 +649,13 @@ function hilfeLebensunterhalt(e, gsaStufe) {
 // ---------- Unterhaltsvorschuss (UVG) ----------
 // Einstufung Grundsicherungsgeld wie in der App-Karte: mit künftiger vorrangiger Leistung und Grenze der angemessenen Miete
 function grundsicherungsgeldStufe(e) {
-  const h = haushalt(e), e2 = kuenftig(e);
+  const h = haushalt(e), e2 = kuenftig(e), k15 = kdu15(e), g0 = grundsicherungsgeld(k15 && (Number(e.miete) || 0) > k15 ? haushalt({ ...e, miete: k15 }) : h);
   let lv = grundsicherungsgeld(h).level;
   if (e2) lv = zusammen(lv, grundsicherungsgeld(haushalt(e2)).level);
   const g = kduGrenze(e);
   if (g && (Number(e.miete) || 0) > g) lv = zusammen(lv, grundsicherungsgeld(haushalt({ ...e, miete: g })).level);
-  return kappe(e, 'ggeld', lv);
+  const w0 = wohngeld(h), wgLo = (w0.level === 'ja' || w0.level === 'vielleicht') && w0.betrag && w0.betrag[0] >= 10 ? w0.betrag[0] : 0;
+  return kappe(e, 'ggeld', lv, g0.luecke, wgLo);
 }
 function unterhaltsvorschuss(e, ggStufe) {
   const r = uvgOhneAufenthalt(e, ggStufe);
@@ -1107,4 +1120,5 @@ if (require.main === module) {
   process.exit(v.fehler.length ? 1 : 0);
 }
 
-module.exports = { asylbewerber, kdu15: (e) => { const g = kduGrenze(e); if (!g) return null; const st = Number(e.mietstufe), n = Math.min((e.adults === 2 ? 2 : 1) + kinderMitBaby(e) + Math.max(0, e.young | 0), 12); return hoechst(st, n) * 1.1 * 1.5 + heiz(n); }, wbs, pfaendung, pkonto, vergleich, kappe, euAus, kduGrenze, kuenftig, zusammen, elterngeld, egAbgleich, egHaushalt, egNettoRef, svAN, EG_PAUSCH, EG_PAUSCH_RECHNER, grenze85, schon90, ASYL_NEIN, ASYL_MOEGLICH, haushalt, grundsicherungsgeld, wohngeld, kinderzuschlag, grundsicherungAlter, hilfeLebensunterhalt, unterhaltsvorschuss, bafoeg, arbeitslosengeld, krankengeld, regelaltersgrenze, freibetragArbeit, RB };
+const kdu15 = (e) => { const g = kduGrenze(e); if (!g) return null; const st = Number(e.mietstufe), n = Math.min((e.adults === 2 ? 2 : 1) + kinderMitBaby(e) + Math.max(0, e.young | 0), 12); return hoechst(st, n) * 1.1 * 1.5 + heiz(n); };
+module.exports = { asylbewerber, kdu15: kdu15, wbs, pfaendung, pkonto, vergleich, kappe, euAus, kduGrenze, kuenftig, zusammen, elterngeld, egAbgleich, egHaushalt, egNettoRef, svAN, EG_PAUSCH, EG_PAUSCH_RECHNER, grenze85, schon90, ASYL_NEIN, ASYL_MOEGLICH, haushalt, grundsicherungsgeld, wohngeld, kinderzuschlag, grundsicherungAlter, hilfeLebensunterhalt, unterhaltsvorschuss, bafoeg, arbeitslosengeld, krankengeld, regelaltersgrenze, freibetragArbeit, RB };

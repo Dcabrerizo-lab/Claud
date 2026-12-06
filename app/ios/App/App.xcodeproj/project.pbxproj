@@ -7,6 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B1B2C3D4E5F6071800000001 /* AppDelegate.swift in Sources (App Pflege) */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
+		B1B2C3D4E5F6071800000002 /* MainViewController.swift in Sources (App Pflege) */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071800000004 /* MainViewController.swift */; };
+		B1B2C3D4E5F6071800000003 /* TextRecognitionPlugin.swift in Sources (App Pflege) */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071800000002 /* TextRecognitionPlugin.swift */; };
+		B1B2C3D4E5F6071800000004 /* SoloSpeicherPlugin.swift in Sources (App Pflege) */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071800000006 /* SoloSpeicherPlugin.swift */; };
+		B1B2C3D4E5F6071800000005 /* SceneDelegate.swift in Sources (App Pflege) */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		B1B2C3D4E5F6071800000007 /* public in Resources (App Pflege) */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
+		B1B2C3D4E5F6071800000008 /* Assets.xcassets in Resources (App Pflege) */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
+		B1B2C3D4E5F6071800000009 /* PrivacyInfo.xcprivacy in Resources (App Pflege) */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071800000010 /* PrivacyInfo.xcprivacy */; };
+		B1B2C3D4E5F607180000000A /* capacitor.config.json in Resources (App Pflege) */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
+		B1B2C3D4E5F607180000000B /* Main.storyboard in Resources (App Pflege) */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
+		B1B2C3D4E5F607180000000C /* config.xml in Resources (App Pflege) */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
+		B1B2C3D4E5F6071800000006 /* CapApp-SPM in Frameworks (App Pflege) */ = {isa = PBXBuildFile; productRef = B1B2C3D4E5F6071800000020 /* CapApp-SPM */; };
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = 4D22ABE82AF431CB00220026 /* CapApp-SPM */; };
 		50379B232058CBB4000EE86E /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 50379B222058CBB4000EE86E /* capacitor.config.json */; };
@@ -23,6 +35,10 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B1B2C3D4E5F6071800000010 /* App.app (App Pflege) */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1B2C3D4E5F6071800000011 /* pflege.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = pflege.xcconfig; sourceTree = SOURCE_ROOT; };
+		B1B2C3D4E5F6071800000012 /* pflege-debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "pflege-debug.xcconfig"; sourceTree = SOURCE_ROOT; };
+		B1B2C3D4E5F6071800000013 /* Info-Pflege.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info-Pflege.plist"; sourceTree = "<group>"; };
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		50379B222058CBB4000EE86E /* capacitor.config.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		504EC3041FED79650016851F /* App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -41,6 +57,14 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		B1B2C3D4E5F6071800000031 /* Frameworks (App Pflege) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1B2C3D4E5F6071800000006 /* CapApp-SPM in Frameworks (App Pflege) */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3011FED79650016851F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -56,6 +80,8 @@
 			isa = PBXGroup;
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
+				B1B2C3D4E5F6071800000011 /* pflege.xcconfig */,
+				B1B2C3D4E5F6071800000012 /* pflege-debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
 				504EC3051FED79650016851F /* Products */,
 			);
@@ -65,6 +91,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				B1B2C3D4E5F6071800000010 /* App.app (App Pflege) */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -82,6 +109,7 @@
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
+				B1B2C3D4E5F6071800000013 /* Info-Pflege.plist */,
 				A1B2C3D4E5F6071800000010 /* PrivacyInfo.xcprivacy */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
@@ -112,6 +140,26 @@
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B1B2C3D4E5F6071800000040 /* App Pflege */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1B2C3D4E5F6071800000050 /* Build configuration list for PBXNativeTarget "App Pflege" */;
+			buildPhases = (
+				B1B2C3D4E5F6071800000030 /* Sources (App Pflege) */,
+				B1B2C3D4E5F6071800000031 /* Frameworks (App Pflege) */,
+				B1B2C3D4E5F6071800000032 /* Resources (App Pflege) */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "App Pflege";
+			packageProductDependencies = (
+				B1B2C3D4E5F6071800000020 /* CapApp-SPM */,
+			);
+			productName = App;
+			productReference = B1B2C3D4E5F6071800000010 /* App.app (App Pflege) */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -122,6 +170,11 @@
 				LastUpgradeCheck = 0920;
 				TargetAttributes = {
 					504EC3031FED79650016851F = {
+						CreatedOnToolsVersion = 9.2;
+						LastSwiftMigration = 1100;
+						ProvisioningStyle = Automatic;
+					};
+					B1B2C3D4E5F6071800000040 = {
 						CreatedOnToolsVersion = 9.2;
 						LastSwiftMigration = 1100;
 						ProvisioningStyle = Automatic;
@@ -145,6 +198,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				B1B2C3D4E5F6071800000040 /* App Pflege */,
 			);
 		};
 /* End PBXProject section */
@@ -164,6 +218,19 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B1B2C3D4E5F6071800000032 /* Resources (App Pflege) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1B2C3D4E5F6071800000007 /* public in Resources (App Pflege) */,
+				B1B2C3D4E5F6071800000008 /* Assets.xcassets in Resources (App Pflege) */,
+				B1B2C3D4E5F6071800000009 /* PrivacyInfo.xcprivacy in Resources (App Pflege) */,
+				B1B2C3D4E5F607180000000A /* capacitor.config.json in Resources (App Pflege) */,
+				B1B2C3D4E5F607180000000B /* Main.storyboard in Resources (App Pflege) */,
+				B1B2C3D4E5F607180000000C /* config.xml in Resources (App Pflege) */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -176,6 +243,18 @@
 				A1B2C3D4E5F6071800000001 /* TextRecognitionPlugin.swift in Sources */,
 				A1B2C3D4E5F6071800000005 /* SoloSpeicherPlugin.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1B2C3D4E5F6071800000030 /* Sources (App Pflege) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1B2C3D4E5F6071800000001 /* AppDelegate.swift in Sources (App Pflege) */,
+				B1B2C3D4E5F6071800000002 /* MainViewController.swift in Sources (App Pflege) */,
+				B1B2C3D4E5F6071800000003 /* TextRecognitionPlugin.swift in Sources (App Pflege) */,
+				B1B2C3D4E5F6071800000004 /* SoloSpeicherPlugin.swift in Sources (App Pflege) */,
+				B1B2C3D4E5F6071800000005 /* SceneDelegate.swift in Sources (App Pflege) */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -356,6 +435,43 @@
 			};
 			name = Release;
 		};
+		B1B2C3D4E5F6071800000051 /* Debug (App Pflege) */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B1B2C3D4E5F6071800000012 /* pflege-debug.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				PRODUCT_NAME = App;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B1B2C3D4E5F6071800000052 /* Release (App Pflege) */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B1B2C3D4E5F6071800000011 /* pflege.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				PRODUCT_NAME = App;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -377,6 +493,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		B1B2C3D4E5F6071800000050 /* Build configuration list for PBXNativeTarget "App Pflege" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1B2C3D4E5F6071800000051 /* Debug (App Pflege) */,
+				B1B2C3D4E5F6071800000052 /* Release (App Pflege) */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -388,6 +513,11 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		4D22ABE82AF431CB00220026 /* CapApp-SPM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */;
+			productName = "CapApp-SPM";
+		};
+		B1B2C3D4E5F6071800000020 /* CapApp-SPM */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = D4C12C0A2AAA248700AAC8A2 /* XCLocalSwiftPackageReference "CapApp-SPM" */;
 			productName = "CapApp-SPM";

@@ -29,6 +29,7 @@
 
 ## Builds und Store
 - **Builds nur auf ausdrückliche Anweisung starten.** Nie von selbst.
+- **Vor jeder Version (SoLo und SoLo Pflege & Rente): Verkaufsreife-Prüfung** (Wunsch des Nutzers 05.12.2026). Parallele Prüfer, Inhalte durch Fable, Ampel je Bereich (Rechnen, Brief/Pflege, Bedienung, Sprachen, Technik/Store, Recht/Markt). Jedes Mal zusätzlich Dinge und Details prüfen, die bis dahin noch nicht getestet wurden (frühere Berichte in der Projekt-Doku `claude/verkaufsreife-*.md` lesen, neue Wege, Geräte, Texte, Grenzfälle wählen). Ziel: so fehlerfrei und nutzerfreundlich wie möglich. Rote Funde vor dem Bau beheben; Ergebnis als `claude/verkaufsreife-<app>-<datum>.md` ins Projekt. Neue Fehlerarten möglichst als dauerhaften Test verankern.
 - Keine Store-Aktionen (Play Console, App Store, TestFlight) ohne Freigabe.
 - Upload-Schlüssel (`upload.jks`) und Passwort liegen NIE im Repo, nie im Chat, nie in Commits. Nutzer reicht sie bei Bedarf als Zip an. In den Scratchpad entpacken. Signatur-SHA beginnt mit `C8:E4:5D:61`. Nächster VersionCode: 154 (zuletzt gebaut: 1.10.0 / 153 am 22.11.2026).
 - Lizenz-Privatschlüssel des Prüfpakets nie ins Repo.
@@ -39,9 +40,12 @@
 - Nie `npm install --omit=optional` (bricht esbuild).
 - Nach Änderungen an Anschriften oder Texten: `docs/PRUEFLISTE.md` und Faktenblatt angleichen.
 
-## Tempo (Vorgabe des Nutzers, 20.11.2026)
-- Tempo hat Vorrang; Claude entscheidet selbst den schnellsten Weg zum Ziel. Nur bei echten Weichenstellungen nachfragen.
-- Parallel mit mehreren Agenten arbeiten, wo es Sinn macht; Fable für unabhängige Prüfungen von Inhalten und Sicherheit nutzen.
+## Effizienz bei gleicher Qualität (Vorgabe des Nutzers 05.12.2026, ersetzt „Tempo hat Vorrang“ vom 20.11.2026)
+- Guthaben soll lange halten, die Qualität bleibt gleich. Claude wählt den sparsamsten Weg, der dieselbe Prüftiefe hält; nur bei echten Weichenstellungen nachfragen.
+- Kurze Sitzungen: nach einem großen Block Übergabe in `claude/uebergabe-sitzung.md` (Projekt) schreiben und eine neue Sitzung vorschlagen, statt eine Sitzung endlos zu verlängern.
+- Passendes Modell je Aufgabe: einfache Modelle (z. B. haiku) für Wächter, Warten und Mergen; Programmieren mit dem Standardmodell; unabhängige Prüfungen von Inhalten und Sicherheit durch Fable (bei erschöpftem Kontingent ein anderes starkes Modell als der Autor, Fable-Nachprüfung später).
+- Höchstens 2–3 Agenten gleichzeitig; zusammengehörige Fixes in einem PR bündeln.
+- Selten nachsehen: Wächter höchstens stündlich, Agenten warten auf GitHub mit langen Pausen.
 - Lange Tests nur auf GitHub (schwere Tests vor jedem Release und sonntags), lokal nur das Nötigste.
 - Nach jedem erledigten Auftrag committen und pushen (siehe „Mehrere Sitzungen parallel“).
 - Unverändert: amtliche Quellen, keine Builds und keine Store-Aktionen ohne Anweisung, Schlüssel nie ins Repo.

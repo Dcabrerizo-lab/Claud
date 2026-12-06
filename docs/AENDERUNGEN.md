@@ -2,6 +2,7 @@
 
 ## Nächstes Update (Verkaufsreife)
 
+- Brief prüfen: Bei einem Widerspruchsbescheid (auch Pflegekasse, Rentenversicherung und andere Stellen) zeigt SoLo „Klage bis …“ statt „Widerspruch bis …“ und bietet kein Widerspruchsschreiben mehr an. Pflegegutachten: Bereich 5 wird mitgelesen; fehlt etwas, sagt SoLo das und zeigt erst danach ein Ergebnis. Briefe der Pflegekasse ohne Bewertungen zeigen kein „0 von 100 Punkten“ mehr; eine Einladung zur Begutachtung zeigt den Termin und Hinweise.
 - Oberfläche: Übersetzungshinweis im Ergebnis überdeckt Suche und Hilfe nicht mehr (eigene Zeile, auch RTL).
 - Pflegegrad-Einschätzung: Sonderregel für Pflegegrad 5 (§ 15 Abs. 4 SGB XI) wird erklärt, auch bei den Punkten; Dauer „etwa 10 bis 15 Minuten“ vorab.
 - Hilfe: 8 häufige Fragen zum Aufklappen, „Fehler melden“ per E-Mail (ohne Angaben aus dem Fragebogen).

@@ -19,7 +19,7 @@ const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL 
 const lies = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {});
 const FAQ = ['kosten', 'behoerde', 'daten', 'moeglich', 'aktuell', 'falsch', 'pin', 'offline'];
 const KEYS = ['hilfe.faq.h', 'hilfe.fehler.h', 'hilfe.fehler.t', 'hilfe.fehler.btn', 'hilfe.fehler.technik', 'hilfe.fehler.technik.t', 'hilfe.fehler.vorlage']
-  .concat(...FAQ.map((k) => ['hilfe.faq.' + k + '.f', 'hilfe.faq.' + k + '.a']));
+  .concat(...FAQ.concat(['datennutzung']).map((k) => ['hilfe.faq.' + k + '.f', 'hilfe.faq.' + k + '.a'])); // „datennutzung“ zeigt nur die Android-App (Issue #275)
 const ph = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join();
 const deB = lies(path.join(ROOT, 'src', 'lang', 'bausteine', 'de.json')), deH = lies(path.join(ROOT, 'src', 'lang', 'de.json'));
 LANGS.forEach((l) => {
@@ -40,6 +40,15 @@ LANGS.forEach((l) => {
   const meta = lies(path.join(ROOT, 'src', 'lang', l + '.json'))['home.hero.meta'], kt = lies(path.join(ROOT, 'src', 'lang', l + '.json'))['home.leistungen.t'];
   check('[zeit-gleich] ' + l + ': Leistungs-Check überall 5 Minuten', /(^|\D)5(\D|$)/.test(meta) && /(^|\D)5(\D|$)/.test(kt) && !/\d/.test(String(meta).replace(/5/, '')), [meta, kt]);
 });
+// [faq-datennutzung] Frage nur in der Android-App (Issue #275). Wortlaut ohne Zusage, die nicht belegt ist: kein „einmalig“, Menge „etwa 3 bis 4 MB“
+// (gemessen 2,9 bis 4,3 MB), Google Play-Dienste als Lader genannt, in jeder Sprache „3“, „4“ und „Google Play“.
+check('[faq-datennutzung] Deutsch: Wortlaut', deB['hilfe.faq.datennutzung.a'] === 'In den Android-Einstellungen können bei SoLo unter Datennutzung etwa 3 bis 4 MB stehen. Das sind Schriftdaten, vor allem eine Emoji-Schrift. Die Google Play-Dienste auf deinem Gerät laden sie für die Anzeige. SoLo selbst sendet nichts.', deB['hilfe.faq.datennutzung.a']);
+LANGS.concat(['einfach']).forEach((l) => {
+  const b = l === 'einfach' ? einB : lies(path.join(ROOT, 'src', 'lang', 'bausteine', l + '.json'));
+  const a = String(b['hilfe.faq.datennutzung.a']), f = String(b['hilfe.faq.datennutzung.f']);
+  check('[faq-datennutzung] ' + l + ': Android, SoLo, Google Play, 3 bis 4, kein „einmalig“', /Android/.test(f) && /SoLo/.test(f) && /Android/.test(a) && /Google Play/.test(a) && /3\D{1,6}4/.test(a) && /SoLo/.test(a) && !/einmal|once|une seule fois|bir kez|один раз|jeden raz|o singură dată/i.test(a), [f, a]);
+});
+check('[faq-datennutzung] App: Frage nur auf Android (plattform), nicht in Web und iOS', /\(plattform\(\) === 'android' \? FAQ\.concat\(FAQ_ANDROID\) : FAQ\)\.forEach/.test(fs.readFileSync(path.join(ROOT, 'src', 'app.js'), 'utf8')));
 check('[info-links] Deutsch: Links benannt', /Datenschutzerklärung/.test(deH['info.datenschutz']) && /Nutzungsbedingungen/.test(deH['info.nutzung']));
 
 // ---------- DOM ----------

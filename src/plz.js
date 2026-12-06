@@ -2,8 +2,34 @@
 // Daten: content/plz-data.json, erzeugt von tools/build-plz-data.js (Mietenstufen: Anlage WoGV; PLZ -> Ort/Kreis: GeoNames).
 const Plz = (function () {
   var D = null;
-  function init(data) { D = data && data.plz ? data : null; return !!D; }
+  // Web-Datei (scripts/build.js): Die große PLZ-Liste (plz, kreise) liegt als gepackter Datenblock (id solo-daten-plz, ["deflate-raw", Länge, Base64])
+  // in derselben Datei, wie Sprachen und Portalverbund. Beim Start kommt nur der kleine Teil (stand, bl, blNamen, gepackt: true); entpackt wird
+  // synchron und ohne Netz bei der ersten Abfrage einer PLZ (Startgröße, Entscheidung David: Startgrenze 3 MB bleibt). App und Tests: volle Daten.
+  var BLOCK = 'solo-daten-plz';
+  function init(data) { D = data && (data.plz || data.gepackt) ? data : null; return !!D; }
   function available() { return !!D; }
+  function entpackeBlock(text) {
+    var j = JSON.parse(text);
+    if (!Array.isArray(j)) return j;
+    if (j[0] !== 'deflate-raw' || typeof j[2] !== 'string') return null;
+    var bin = atob(j[2]), z = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i);
+    /* global SprachLaden, Behoerden */
+    var roh = typeof SprachLaden !== 'undefined' && SprachLaden.entpacke ? SprachLaden.entpacke(z, j[1]) : Behoerden._inflate(z);
+    if (roh.length !== j[1]) throw new Error('Länge');
+    return JSON.parse(new TextDecoder('utf-8').decode(roh));
+  }
+  function daten() {
+    if (D && !D.plz && D.gepackt) {
+      var el = typeof document !== 'undefined' && document.getElementById ? document.getElementById(BLOCK) : null, voll = null;
+      try { voll = el ? entpackeBlock(el.textContent) : null; } catch (e) { voll = null; }
+      if (voll && voll.plz && voll.kreise) {
+        D.plz = voll.plz; D.kreise = voll.kreise;
+        if (el.parentNode) el.parentNode.removeChild(el); // Inhalt liegt jetzt in D; Block nicht doppelt im Speicher halten
+      }
+    }
+    return D && D.plz ? D : null;
+  }
   function stufeLabel(s) { return s; }
   function short(name) { return String(name).split(',')[0]; }
 
@@ -14,6 +40,7 @@ const Plz = (function () {
   //  candidates: Orte dieser PLZ. sure = true: alle haben dieselbe Mietenstufe, die App setzt sie selbst.
   //  Sonst fragt die App nach dem Wohnort. alternatives: größere Gemeinden desselben Kreises mit anderer Stufe, falls der Ort ein Ortsteil sein könnte (optionale Auswahl).
   function lookup(plz) {
+    var D = daten();
     if (!D) return null;
     var p = String(plz == null ? '' : plz).replace(/\s/g, '');
     if (!/^\d{5}$/.test(p) || !D.plz[p]) return null;

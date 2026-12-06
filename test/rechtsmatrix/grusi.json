@@ -5620,5 +5620,73 @@
     ]
    }
   }
+ },
+ {
+  "id": "VR-GG-wgBezug",
+  "pruefer": "Claude (Verkaufsreife-Prüfung Pflege 05.12.2026, Rechnen Fund 1)",
+  "beschreibung": "Alleinstehend 36 J., Lohn 1.000 € brutto / 800 € netto, Warmmiete 500 €, bezieht schon Wohngeld: Grundsicherungsgeld gibt es nur statt Wohngeld -> höchstens „möglich“ mit Hinweis",
+  "quelle": "§ 7 Abs. 1 Satz 1 Nr. 1, § 8 Abs. 1 und 2 WoGG – https://www.gesetze-im-internet.de/wogg/__7.html, https://www.gesetze-im-internet.de/wogg/__8.html; § 12a SGB II – https://www.gesetze-im-internet.de/sgb_2/__12a.html; Abruf 05.12.2026",
+  "h": {
+   "adults": 1,
+   "kids": 0,
+   "young": 0,
+   "heute": 2026.93,
+   "bezug": {
+    "wohngeld": true
+   },
+   "aufenthalt": "",
+   "art1": "lohn",
+   "brutto": 1000,
+   "netto": 800,
+   "miete": 500,
+   "mietstufe": "3",
+   "gebJahr": 1990,
+   "vermoegen": 0
+  },
+  "erwartet": {
+   "ggeld": {
+    "status": "vielleicht",
+    "tx": [
+     "weg.wgBezug"
+    ]
+   },
+   "wohngeld": {
+    "status": "na"
+   }
+  }
+ },
+ {
+  "id": "VR-GG-wgKizBezug",
+  "pruefer": "Claude (Verkaufsreife-Prüfung Pflege 05.12.2026, Rechnen Fund 1)",
+  "beschreibung": "Alleinerziehend, 1 Kind unter 6, Lohn 1.400/1.100 €, Miete 620 €, bezieht Wohngeld und Kinderzuschlag: Grundsicherungsgeld höchstens „möglich“ mit Hinweis (bisher „wahrscheinlich ca. 780 €“ ohne Hinweis)",
+  "quelle": "§ 7 Abs. 1 Satz 1 Nr. 1, § 8 Abs. 1 und 2 WoGG – https://www.gesetze-im-internet.de/wogg/__7.html, https://www.gesetze-im-internet.de/wogg/__8.html; § 12a SGB II – https://www.gesetze-im-internet.de/sgb_2/__12a.html; Abruf 05.12.2026",
+  "h": {
+   "adults": 1,
+   "kids": 1,
+   "kidsU6": 1,
+   "young": 0,
+   "heute": 2026.93,
+   "bezug": {
+    "wohngeld": true,
+    "kiz": true
+   },
+   "aufenthalt": "",
+   "art1": "lohn",
+   "brutto": 1400,
+   "netto": 1100,
+   "miete": 620,
+   "mietstufe": "3",
+   "gebJahr": 1985,
+   "vermoegen": 1000,
+   "bundesland": "BY"
+  },
+  "erwartet": {
+   "ggeld": {
+    "status": "vielleicht",
+    "tx": [
+     "weg.wgBezug"
+    ]
+   }
+  }
  }
 ]

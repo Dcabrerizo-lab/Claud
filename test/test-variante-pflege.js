@@ -24,6 +24,13 @@ check('Pflege: alle Texte sv.* vorhanden (src/lang/sen-ui/de.json)', svFehlt.len
 check('Pflege: Variante im Code gesetzt', /var VARIANTE = "pflege";/.test(gebaut.html));
 check('Pflege: ohne „Ich ziehe aus“ und Haushaltsplan (Startgröße)', !/var Ausziehen = /.test(gebaut.html) && !/var Haushalt = /.test(gebaut.html));
 const start = Buffer.byteLength(gebaut.html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, ''), 'utf8');
+require('../tools/startgroesse.js').warnung(start, 'SoLo Pflege & Rente Web (beim Start geparster Teil)'); // ab 98 %: gelbe Warnung, nicht rot
+{ // Frühwarnung selbst: ab 98 % gelb (in CI ::warning::), darunter still, über der Grenze nur der rote Test
+  const SG = require('../tools/startgroesse.js'), aus = [], merk = (x) => aus.push(x), ci = process.env.GITHUB_ACTIONS;
+  process.env.GITHUB_ACTIONS = 'true'; SG.warnung(0.985 * SG.GRENZE, 'Probe', merk); SG.warnung(0.97 * SG.GRENZE, 'Probe', merk); SG.warnung(SG.GRENZE, 'Probe', merk);
+  if (ci === undefined) delete process.env.GITHUB_ACTIONS; else process.env.GITHUB_ACTIONS = ci;
+  check('Startgröße: Warnung ab 98 % als ::warning:: (gelb, nicht rot), sonst keine', aus.length === 1 && /^::warning title=[^:]+::Startgröße Probe: \d+ KB = 98,5 %/.test(aus[0]), aus);
+}
 check('Pflege: beim Start geparster Teil unter 3 MB', start < 3 * 1024 * 1024, (start / 1024).toFixed(0) + ' KB');
 
 function app(store) {
@@ -91,6 +98,13 @@ const bis = async (f) => { for (let i = 0; i < 250 && !f(); i++) await warte(20)
     d.querySelector('#v-sen [data-nav-zurueck]').click(); await ruhig();
   }
   check('Themen: alle 12 Leistungen erreichbar (gsa, wohngeld, pflege …)', inThemen.length === 12 && ['pflege', 'gsa', 'wohngeld', 'ausweis', 'rundfunk', 'zuzahl'].every((k) => inThemen.includes(k)), inThemen);
+  // Leistung im Thema antippen, dann „Zurück“: wieder auf der Themen-Seite, nicht auf der Startseite mit offener Suche (Freigabe-Prüfung 10, 05.12.2026)
+  $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="sen-grp:0"]').click(); await ruhig();
+  $('senInhalt').querySelector('.sen-inhalt button.weg[data-karte]').click(); await ruhig();
+  const zuLeistung = ansicht();
+  w.Navigation.zurueck(); await ruhig();
+  check('Thema → Leistung → Zurück: wieder das Thema, Such-Fenster zu', zuLeistung === 'leistungen' && ansicht() === 'sen' && $('h-sen').textContent === de['sux.grp.pflege'] && (!$('suFenster') || $('suFenster').hidden), [zuLeistung, ansicht(), $('h-sen').textContent]);
+  d.querySelector('#v-sen [data-nav-zurueck]').click(); await ruhig();
   const nav = $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="check"]');
   if (nav) nav.click();
   check('… Knopf führt zum Leistungs-Check', ansicht() === 'leistungen');
@@ -138,8 +152,8 @@ const bis = async (f) => { for (let i = 0; i < 250 && !f(); i++) await warte(20)
   opt.click(); await bis(() => $('sfFrage').textContent === de['sux.q.kinder']);
   // Seit 25.11.2026: eine Frage nach Kindern unter 25 (Auftrag David); bei „Nein“ weiter mit dem Geburtsjahr
   check('Nach „allein“: Frage nach Kindern unter 25', $('sfFrage').textContent === de['sux.q.kinder'], $('sfFrage').textContent);
-  [...$('schritte').querySelectorAll('[data-i]')].find((x) => x.textContent.trim() === de['sf.a.nein']).click(); await bis(() => $('sfFrage').textContent === de['sf.q.geb']);
-  check('Kinder „Nein“: weiter mit dem Geburtsjahr', $('sfFrage').textContent === de['sf.q.geb'], $('sfFrage').textContent);
+  [...$('schritte').querySelectorAll('[data-i]')].find((x) => x.textContent.trim() === de['sf.a.nein']).click(); await bis(() => $('sfFrage').textContent === de['sux.q.gebAllein']);
+  check('Kinder „Nein“: weiter mit dem Geburtsjahr', $('sfFrage').textContent === de['sux.q.gebAllein'], $('sfFrage').textContent);
   check('Formular: Felder zu Schwangerschaft, Elterngeld ausgeblendet', ['schwanger', 'baby', 'egVor', 'kindKrank', 'unterhaltFehlt', 'uvgWechsel'].every((id) => $(id).closest('.var-aus')));
   check('Formular: Felder zu Kindern sichtbar', ['kids', 'kidsU6', 'kids14', 'young', 'waisen', 'kindEink'].every((id) => !$(id).closest('.var-aus')));
   check('Formular: Abschnitte Arbeit und Ausbildung ausgeblendet', $('arbeitSit').closest('fieldset').classList.contains('var-aus') && $('ausbildung').closest('fieldset').classList.contains('var-aus'));

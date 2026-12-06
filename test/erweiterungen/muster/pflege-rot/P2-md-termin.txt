@@ -1,0 +1,24 @@
+Medizinischer Dienst Musterland
+Beratungs- und Begutachtungszentrum Musterstadt
+Frau
+Gisela Beispiel
+Lindenallee 3a
+99999 Musterstadt
+Auftragsnummer 2026-123456
+Datum: {BRIEFDATUM}
+
+Ankündigung eines Hausbesuchs zur Pflegebegutachtung
+
+Sehr geehrte Frau Beispiel,
+
+Ihre Pflegekasse hat uns beauftragt, ein Gutachten zur Feststellung der Pflegebedürftigkeit zu erstellen.
+Unsere Gutachterin Frau Muster besucht Sie dazu
+
+am {TERMIN_WOCHENTAG}, den {TERMIN}, zwischen 10:00 und 12:00 Uhr
+
+in Ihrer Wohnung. Bitte halten Sie folgende Unterlagen bereit: Arztberichte, Medikamentenplan,
+Pflegedokumentation. Es ist hilfreich, wenn Ihre Pflegeperson anwesend ist.
+Können Sie den Termin nicht wahrnehmen, rufen Sie uns bitte umgehend unter 0000 000000-10 an.
+
+Mit freundlichen Grüßen
+Medizinischer Dienst Musterland

@@ -224,14 +224,85 @@ jobs:
           name: sozialleistungslotse-web
           path: dist/sozialleistungslotse.html
 
+  # 390-px-Browsertest bei Pull Requests mit Oberflächenänderung (Auftrag David 05.12.2026, B1): nur wenn der PR Oberflächendateien
+  # ändert (git diff gegen die Basis; Liste im Schritt „Oberfläche geändert?“), sonst sofort fertig. Dann beide Apps (SoLo voll und
+  # SoLo Pflege & Rente) bei 390 px, Deutsch und Arabisch: Hauptseiten mit den Prüfungen aus tools/bildvergleich.js (Überlauf, abgeschnittene
+  # Knöpfe/Texte, überlappende Bedienelemente, Schreibrichtung, Skript- und Konsolenfehler) und eine kurze Klick-Runde
+  # (tools/freigabe/klick-abdeckung.js, zwei Ebenen tief, je App höchstens 100 s: Konsolenfehler, Sackgassen, Zurück, seitliches Scrollen).
+  # Beides je App gleichzeitig; Ziel unter 5 Minuten. Die volle Abdeckung prüft die Freigabe-Prüfung (freigabe.yml) vor jedem Release.
+  oberflaeche-390:
+    name: Oberfläche 390 px (beide Apps)
+    needs: aenderungen
+    if: github.event_name == 'pull_request' && needs.aenderungen.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Oberfläche geändert?
+        id: ui
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          d=$(git diff --name-only "$PR_BASE...$PR_HEAD" 2>/dev/null) || d='?'
+          # Oberflächendateien: Vorlage, Stile, App-Code und Module mit Anzeige, Sprachdateien, Varianten-Teile, Erweiterungen, Bauskripte, Prüfwerkzeuge
+          ui=$(grep -E '^(src/(template\.html|.*\.css|app\.js|navigation\.js|bausteine\.js|suche\.js|senioren\.js|vorlesen\.js|schritte\.js|fristen\.js|klient\.js|pflege.*\.js|lang/|variante/)|erweiterungen/|scripts/build|tools/bildvergleich\.js|tools/freigabe/klick-abdeckung\.js)' <<< "$d" || true)
+          if [ "$d" = '?' ] || [ -n "$ui" ]; then echo "an=true" >> "$GITHUB_OUTPUT"; echo "Oberflächendateien geändert:"; echo "${ui:-(Vergleich nicht möglich)}" | head -30
+          else echo "an=false" >> "$GITHUB_OUTPUT"; echo "Keine Oberflächendatei geändert: 390-px-Test entfällt." | tee -a "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/setup-node@v7
+        if: steps.ui.outputs.an == 'true'
+        with: { node-version: 22, cache: npm }
+      - if: steps.ui.outputs.an == 'true'
+        run: npm ci
+      - name: Playwright-Version für den Browser-Zwischenspeicher
+        if: steps.ui.outputs.an == 'true'
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        if: steps.ui.outputs.an == 'true'
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - name: Browser installieren (bis zu 3 Versuche)
+        if: steps.ui.outputs.an == 'true' && steps.pwcache.outputs.cache-hit != 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Systempakete für den Browser (bei Treffer im Zwischenspeicher)
+        if: steps.ui.outputs.an == 'true' && steps.pwcache.outputs.cache-hit == 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Beide Apps bauen
+        if: steps.ui.outputs.an == 'true'
+        run: node scripts/build.js && VARIANTE=pflege node scripts/build.js
+      - name: 390 px durchklicken (SoLo und SoLo Pflege & Rente, de + ar)
+        if: steps.ui.outputs.an == 'true'
+        run: |
+          set +e   # Rückgaben der Teilprüfungen selbst auswerten (3 = gelb ist hier kein Fehler)
+          O="$RUNNER_TEMP/o390"; mkdir -p "$O"
+          node tools/bildvergleich.js --datei sozialleistungslotse.html --konsole --breiten 390 --sprachen de,ar --ohne-bilder --aus "$O/bv-solo" --titel "390 px – SoLo" > "$O/bv-solo.log" 2>&1 & p1=$!
+          node tools/bildvergleich.js --variante pflege --konsole --breiten 390 --sprachen de,ar --ohne-bilder --aus "$O/bv-pflege" --titel "390 px – SoLo Pflege & Rente" > "$O/bv-pflege.log" 2>&1 & p2=$!
+          node tools/freigabe/klick-abdeckung.js --datei sozialleistungslotse.html --tiefe 2 --zeit 100 --aus "$O/kl" > "$O/kl-solo.log" 2>&1 & p3=$!
+          node tools/freigabe/klick-abdeckung.js --datei solo-pflege.html --tiefe 2 --zeit 100 --aus "$O/kl" > "$O/kl-pflege.log" 2>&1 & p4=$!
+          F=0
+          wait $p1 || F=1; wait $p2 || F=1
+          wait $p3; r3=$?; wait $p4; r4=$?
+          # Klick-Runde: 3 = gelb (Zeit reichte nicht für alle Knöpfe) ist hier gewollt, nur 1/2 (Befund/Fehler) ist rot
+          for r in $r3 $r4; do [ $r = 0 ] || [ $r = 3 ] || F=1; done
+          for f in bv-solo/bericht.md bv-pflege/bericht.md kl/klick-solo.md kl/klick-pflege.md; do [ -f "$O/$f" ] && sed -n '1,60p' "$O/$f" >> "$GITHUB_STEP_SUMMARY"; done
+          for f in "$O"/*.log; do echo "===== $f"; sed -n '1,40p' "$f"; done
+          [ $F = 0 ] || { echo "::error::390-px-Test: Befund in mindestens einer App (siehe Zusammenfassung)"; exit 1; }
+
   # Abschluss mit dem bisherigen Namen: Pflicht-Check für main (Auto-Merge). Läuft immer (always()).
   # Grün nur, wenn „Änderungen“ erfolgreich war UND
-  #  - bei Code-Änderungen: Teil a, beide Teile von a2, alle Matrix-Teile von b und Android „success“ sind,
+  #  - bei Code-Änderungen: Teil a, beide Teile von a2, alle Matrix-Teile von b, Android und Android Pflege „success“ sind,
   #  - bei reinen Doku-Änderungen: diese Jobs „skipped“ (oder success) sind.
   # failure, cancelled oder ein unerwartetes skipped bei Code-Änderungen ergeben rot.
   test:
     name: Tests (Regeln, Oberfläche, Browser, App)
-    needs: [aenderungen, regeln, oberflaeche, browser, android]
+    needs: [aenderungen, regeln, oberflaeche, browser, android, android-pflege]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -244,10 +315,11 @@ jobs:
           B: ${{ needs.browser.result }}
           A2: ${{ needs.oberflaeche.result }}
           ANDROID: ${{ needs.android.result }}
+          ANDROID_PFLEGE: ${{ needs.android-pflege.result }}
         run: |
-          echo "Änderungen: $FILTER (code=$CODE) | Teil a: $A | Teil a2 (Oberfläche): $A2 | Teil b (alle Teile): $B | Android: $ANDROID"
+          echo "Änderungen: $FILTER (code=$CODE) | Teil a: $A | Teil a2 (Oberfläche): $A2 | Teil b (alle Teile): $B | Android: $ANDROID | Android Pflege: $ANDROID_PFLEGE"
           [ "$FILTER" = success ] || { echo "::error::Pfadfilter nicht erfolgreich"; exit 1; }
-          for r in "$A" "$A2" "$B" "$ANDROID"; do
+          for r in "$A" "$A2" "$B" "$ANDROID" "$ANDROID_PFLEGE"; do
             if [ "$CODE" = true ]; then [ "$r" = success ] || { echo "::error::Teiljob nicht bestanden ($r)"; exit 1; }
             else [ "$r" = skipped ] || [ "$r" = success ] || { echo "::error::Teiljob nicht bestanden ($r)"; exit 1; }
             fi
@@ -308,6 +380,61 @@ jobs:
           name: android-release-aab
           path: app/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: ignore
+
+  # Test-App „SoLo Pflege Test“ (Variante pflege, docs/VARIANTE-PFLEGE.md): eigener Job neben „Android“, damit der Gradle-Zweig der Variante
+  # (eigene Paket-ID, Name, Symbol, Startbild aus app/android/app/src/pflege) bei jedem Code-PR mitgebaut wird. Nur Debug mit dem festen
+  # Test-Schlüssel, NICHT signiert für den Store, KEIN Upload (Freigabe David 05.12.2026). APK als Artefakt „android-pflege-test-apk“.
+  # versionCode 10000 + Laufnummer: eigener Bereich der Variante (ab 10001), neue Test-Apps lassen sich über alte installieren.
+  android-pflege:
+    name: Android Pflege (Test-App)
+    needs: aenderungen
+    if: needs.aenderungen.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm ci
+        working-directory: app
+      - name: Web-Inhalt der Variante bauen
+        run: VARIANTE=pflege npm run build:app
+      - name: Debug-APK der Variante (Test-App)
+        working-directory: app/android
+        run: VERSION_CODE=$((10000 + ${{ github.run_number }})) ./gradlew --no-daemon assembleDebug
+      - name: Paket, Name, Version, Symbol und Startbild prüfen (aapt2), Signatur und Datensparsamkeit wie SoLo
+        run: |
+          APK=app/android/app/build/outputs/apk/debug/app-debug.apk
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          "$BT/aapt2" dump badging "$APK" > "$RUNNER_TEMP/badging.txt"
+          head -1 "$RUNNER_TEMP/badging.txt"; grep -E "^application(-label)?:" "$RUNNER_TEMP/badging.txt"
+          F=0
+          grep -q "^package: name='com.Sozialleistungslotse.pflege.test'" "$RUNNER_TEMP/badging.txt" || { echo "::error::Paket ist nicht com.Sozialleistungslotse.pflege.test"; F=1; }
+          grep -q "^application-label:'SoLo Pflege Test'" "$RUNNER_TEMP/badging.txt" || { echo "::error::Name ist nicht „SoLo Pflege Test“"; F=1; }
+          grep -q "versionName='1.0.0'" "$RUNNER_TEMP/badging.txt" || { echo "::error::versionName ist nicht 1.0.0 (VARIANTEN.pflege.version)"; F=1; }
+          # Symbol und Startbild: Debug-Bauten komprimieren PNGs nicht neu, die Dateien im APK sind also Byte für Byte die aus src/pflege.
+          for d in mipmap-xxxhdpi/ic_launcher.png mipmap-xxxhdpi/ic_launcher_round.png mipmap-xxxhdpi/ic_launcher_foreground.png drawable-port-xxhdpi/splash.png drawable-land-hdpi/splash.png drawable/splash.png; do
+            IN=$(unzip -l "$APK" | awk '{print $4}' | grep -E "^res/${d%%/*}(-v[0-9]+)?/${d##*/}$" | head -1)
+            [ -n "$IN" ] || { echo "::error::$d fehlt im APK"; F=1; continue; }
+            A=$(unzip -p "$APK" "$IN" | sha256sum | cut -c1-64); B=$(sha256sum "app/android/app/src/pflege/res-symbol/$d" | cut -c1-64)
+            [ "$A" = "$B" ] && echo "ok   $IN = src/pflege/res-symbol/$d" || { echo "::error::$IN ist nicht das Pflege-Bild ($d)"; F=1; }
+          done
+          grep -q '"iconColor": "#3d67a3"' <(unzip -p "$APK" assets/capacitor.config.json) && echo "ok   Mitteilungsfarbe Pflege-Blau" || { echo "::error::Mitteilungsfarbe nicht Pflege-Blau"; F=1; }
+          unzip -p "$APK" assets/public/variante.json | grep -q '"id": "pflege"' && echo "ok   Web-Inhalt der Variante" || { echo "::error::variante.json fehlt"; F=1; }
+          "$BT/apksigner" verify --print-certs "$APK" | grep -qi "SHA-256 digest: 2e2df4ead968b510de7d000f2a4c193e82add2f3aa2d0cd81f22aa0e52da9563" && echo "ok   fester Test-Schlüssel" || { echo "::error::nicht mit app/android/debug.keystore signiert"; F=1; }
+          { echo "### Test-App SoLo Pflege"; echo; echo '```'; head -1 "$RUNNER_TEMP/badging.txt"; grep -E "^application-label:" "$RUNNER_TEMP/badging.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $F
+      - name: Keine Diagnosedaten an Google, Geräteschlüssel-Plugin enthalten (wie SoLo)
+        run: tools/apk-pruefen.sh app/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: APK umbenennen
+        run: cp app/android/app/build/outputs/apk/debug/app-debug.apk "SoLo-Pflege-Test-1.0.0-$((10000 + ${{ github.run_number }})).apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-pflege-test-apk
+          path: SoLo-Pflege-Test-*.apk
 
   ios:
     name: iOS (Simulator-Build)

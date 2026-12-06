@@ -78,7 +78,9 @@ const Nebenkosten = (function () {
   // Einordnung eines Postens nach seiner Bezeichnung: { status: 'ok'|'nicht'|'pruefen'|'unbekannt', art, grund }
   function einordnen(bez, opts) {
     const t = norm(bez);
-    if (!t) return { status: 'unbekannt' };
+    // Ohne Bezeichnung (nur Betrag eingegeben): derselbe Grund wie bei einer unbekannten Bezeichnung, sonst stand „undefined“ im Befund
+    // (Zufalls-Klicktest, Startwert 196, 05.12.2026)
+    if (!t) return { status: 'unbekannt', grund: T('ppm.nk.unbekannt') };
     // Wartung ist umlagefähig (z. B. Heizung, Aufzug), Reparatur nicht: „Wartung“ schützt vor dem Treffer „Reparatur“ nicht, deshalb Reparatur zuerst
     for (const [w, grund] of NICHT) if (w.some((x) => t.includes(x))) return { status: 'nicht', grund };
     for (const nr of REIHENFOLGE) {

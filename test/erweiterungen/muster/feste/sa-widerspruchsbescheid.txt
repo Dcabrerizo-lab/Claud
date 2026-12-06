@@ -1,0 +1,17 @@
+Landratsamt Musterkreis
+Sozialamt
+Frau
+Gisela Beispiel
+Lindenallee 3a
+99999 Musterstadt
+Datum {BRIEFDATUM}
+
+Widerspruchsbescheid
+
+Sehr geehrte Frau Beispiel,
+
+Ihr Widerspruch vom {VORHER} gegen den Bescheid über Grundsicherung im Alter und bei Erwerbsminderung (SGB XII) vom {ALT}
+wird als unbegründet zurückgewiesen.
+
+Rechtsbehelfsbelehrung
+Gegen diesen Widerspruchsbescheid können Sie innerhalb eines Monats nach Bekanntgabe Klage beim Sozialgericht Musterstadt erheben.

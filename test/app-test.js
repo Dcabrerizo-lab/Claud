@@ -105,6 +105,7 @@ const MOCK = () => {
     const langDir = path.join(WWW, 'lang'), langDateien = fs.existsSync(langDir) ? fs.readdirSync(langDir) : [];
     const langBytes = langDateien.reduce((a, f) => a + fs.statSync(path.join(langDir, f)).size, 0);
     console.log('Größe App-Paket (www): beim Start ' + (startBytes / 1024).toFixed(0) + ' KB, Sprachdateien zusammen ' + (langBytes / 1024).toFixed(0) + ' KB');
+    require('../tools/startgroesse.js').warnung(startBytes, 'App-Paket (index.html + js/)'); // ab 98 %: gelbe Warnung, nicht rot
     ok('[sprachladen] Beim Start geladen (index.html + js/) unter 3 MB', startBytes < 3 * 1024 * 1024, (startBytes / 1024).toFixed(0) + ' KB');
     // Kontoauszug erst bei Bedarf (src/kontoauszug-lader.js, Entscheidung David 05.12.2026): eigene Datei module/kontoauszug.js, nicht in js/
     const idxHtml = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
@@ -300,10 +301,14 @@ const MOCK = () => {
   const anbieter = () => p.evaluate(() => document.getElementById('anbieterName').textContent);
   ok('Android: Anbieter im Impressum David Cabrerizo', (await anbieter()) === 'David Cabrerizo', await anbieter());
   ok('Android: Lizenzhinweis „© 2026 David Cabrerizo y Polo. Alle Rechte vorbehalten.“ im Rechtlichen', await p.evaluate(() => /© 2026 David Cabrerizo y Polo\. Alle Rechte vorbehalten\./.test((document.getElementById('rechteHinweis') || {}).textContent || '')));
+  // Häufige Fragen: „Datennutzung“ (Schriftdaten der Google Play-Dienste, Issue #275) nur in der Android-App
+  const faqDn = (seite) => seite.evaluate(() => { const d = document.querySelector('#hilfeFaq details[data-f="datennutzung"]'); return d ? d.textContent : ''; });
+  ok('Android: Hilfe mit der Frage zur Datennutzung (Google Play-Dienste, „SoLo selbst sendet nichts“)', /Datennutzung/.test(await faqDn(p)) && /Google Play-Dienste/.test(await faqDn(p)) && /SoLo selbst sendet nichts\./.test(await faqDn(p)), await faqDn(p));
   const ctxI = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', serviceWorkers: 'block' });
   await ctxI.addInitScript(() => { window.__platform = 'ios'; }); await ctxI.addInitScript(MOCK);
   const pi = await ctxI.newPage(); await pi.addInitScript(SF_ALLES); await pi.goto(origin + '/index.html#leistungen'); await pi.waitForFunction(() => /Natascha/.test(document.getElementById('legal').textContent), null, { timeout: 5000 }).catch(() => {});
   const legalI = await pi.evaluate(() => document.getElementById('legal').textContent);
+  ok('iPhone: Hilfe ohne die Android-Frage zur Datennutzung', (await faqDn(pi)) === '' && (await pi.locator('#hilfeFaq details').count()) === 8);
   ok('iPhone: Anbieter im Impressum Natascha Cabrerizo y Polo, nicht David', /Anbieter: Natascha Cabrerizo y Polo/.test(legalI.replace(/\s+/g, ' ')) && !/David/.test(legalI), legalI.slice(0, 200));
   if (await pi.isVisible('#schritte .sf-w2')) await pi.click('#schritte .sf-w2');
   await pi.evaluate(() => document.getElementById('p1').click()); await setzeFeld(pi, 'p-name', 'Test'); await pi.evaluate(() => { document.getElementById('mappeMake').click(); document.getElementById('aufAbschickenD').open = true; }); await pi.waitForSelector('#mappePrint', { state: 'visible', timeout: 5000 }).catch(() => {});

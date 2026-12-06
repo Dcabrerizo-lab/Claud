@@ -66,7 +66,7 @@ Stand: 03.12.2026. Vorgemerkt von David am 20.11.2026 („Werte aus Dokumenten �
 ## Offen
 
 - Übersetzung in 12 Sprachen liegt vor (`src/lang/kontoauszug/`, 03.12.2026), aber nicht muttersprachlich geprüft. Vor Freischaltung vor allem Somali, Paschtu und Dari gegenlesen lassen.
-- Datenschutzerklärung: Punkt „Werte vom Kontoauszug übernehmen“ eingetragen (03.12.2026, alle sechs Fassungen); Stand-Datum bei Freischaltung anpassen.
+- Datenschutzerklärung: Punkt „Werte vom Kontoauszug übernehmen“ eingetragen (03.12.2026, SoLo: datenschutz.html und datenschutz-ios.html, je Hauptordner, site/, docs/). Seit 06.12.2026 verborgen (`<li hidden data-freischaltung="kontoauszug">`), bis der Schalter umgelegt ist; bei der Freischaltung `hidden` entfernen und das Stand-Datum anpassen (Test `test/test-datenschutz-freischaltung.js` prüft, dass Schalter und Absatz zusammenpassen). Vom Anwalt prüfen lassen.
 - `docs/UMFANG-START.md`: Zeile „Kontoauszug“ nach dem Zusammenführen ergänzen (dort ändert gerade ein anderer Zweig dieselbe Tabelle).
 - CSV mit Punkt als Dezimalzeichen (z. B. englischer N26-Export) wird nicht erkannt.
 - Gerätetest mit echten Fotos (ML Kit / Vision) steht aus.

@@ -42,12 +42,20 @@ const BRIEF_AUS = /^$^/;
 // Texte zu weggefallenen Leistungen mit Kürzeln statt Karten-ID (Asylbewerberleistungen, Elterngeld, Kindergeld, Krankengeld, Mutterschaft,
 // Hinweise für die Zukunft zu Arbeitslosengeld/Elterngeld, Kombinationen mit Grundsicherungsgeld/Kinderzuschlag)
 // Hinweise zu Kindergeld/Kinderzuschlag/Unterhaltsvorschuss filtert die Variante heraus (VAR_HINWEISE_AUS in src/app.js).
-const KUERZEL_AUS = /^(t\.(asyl|eg|kg|krank|mu|zuk)|z\.(ggBezug|ggVsWg|wgKiz|kgZuerst|uvgZuerst|zuk))\b/;
+// z.ggBezug und z.ggVsWg filtert die Variante NICHT (nur VAR_HINWEISE_AUS): Sie stehen im Kasten unter den Karten und brauchen eine
+// Sie-Fassung (Verkaufsreife-Prüfung Pflege 05.12.2026, Rechnen Fund 3; bis dahin hier als unerreichbar geführt).
+const KUERZEL_AUS = /^(t\.(asyl|eg|kg|krank|mu|zuk)|z\.(wgKiz|kgZuerst|uvgZuerst|zuk))\b/;
+// Texte einer weggefallenen Karte, die eine sichtbare Karte mitbenutzt: ggeld.gemischt steht in der Karte Grundsicherung im Alter
+// (grundsicherungAlter in src/rules.js, gemischtes Paar). Ebenso ggeld.asyl (Grundsicherung im Alter und Hilfe zum Lebensunterhalt bei
+// Asylverfahren oder Duldung), ggeld.mehrBeh (Grundsicherung im Alter, Mehrbedarf noch offen) und ggeld.vorgezogen (Altersrente vor der
+// Regelaltersgrenze, Verweis in Hinweisen anderer Karten über HLU_VERWEIS). Verkaufsreife-Prüfung Pflege 05.12.2026, offener Einzelpunkt Rechnen.
+const TROTZDEM_SICHTBAR = ['t.ggeld.gemischt', 't.ggeld.asyl', 't.ggeld.mehrBeh', 't.ggeld.vorgezogen'];
 // Kurzer Kern des Leistungs-Checks (src/schritte.js mit ctx.kurz, nur SoLo): Sammelfrage, Restzeit, „Genauer rechnen“, „Das hilft beim Ausfüllen“,
 // Schalter „Alle Fragen auf einer Seite“ (in der Variante verborgen). Die Pflege-Variante hat ihren eigenen Fragepfad (varFragen).
 const KURZ_NUR_SOLO = /^sf\.((k|g|brauchst|genau|rest|set)\.|(q|h)\.(lage|kinder12)$)/;
-// Hilfe: häufige Fragen und „Fehler melden“ (Prüfung 2.12.2026) sind in der Variante verborgen (VAR_PFLEGE in src/app.js)
-const HILFE_NUR_SOLO = /^hilfe\.(faq|fehler)\./;
+// Hilfe: häufige Fragen und „Fehler melden“ sind seit 05.12.2026 auch in der Variante sichtbar (Sie-Fassungen in src/lang/sie/), also erreichbar.
+// Muster bleibt für spätere Ausnahmen.
+const HILFE_NUR_SOLO = /^$^/;
 
 // Du-Anrede im Deutschen: Pronomen und Imperative (Liste aus allen Satzanfängen der App, von Hand ausgewählt)
 const DU = /(^|[^\wäöüßÄÖÜ])(du|dich|dir|dein|deine|deinen|deinem|deiner|deines|Du|Dich|Dir|Dein|Deine|Deinen|Deinem|Deiner|Deines|euch|euer|eure|euren|eurem|eurer)(?![\wäöüß])/;
@@ -57,7 +65,7 @@ const IMPERATIVE = ['Frag', 'Frage', 'Lass', 'Prüfe', 'Prüf', 'Trag', 'Trage',
   'Füge', 'Merke', 'Setze', 'Achte', 'Ergänze', 'Antworte', 'Bewahre', 'Mach', 'Mache', 'Nutze', 'Kündige', 'Zeig', 'Zeige', 'Heb', 'Hebe', 'Widersprich',
   'Handle', 'Speichere', 'Reagiere', 'Kümmere', 'Denk', 'Denke', 'Fang', 'Erledige', 'Entsperre', 'Ruf', 'Rufe', 'Erzähl', 'Erzähle', 'Tu', 'Behalte', 'Halte',
   'Schau', 'Such', 'Suche', 'Öffne', 'Kopiere', 'Klicke', 'Klick', 'Lade', 'Gehe', 'Sieh', 'Iss', 'Komm', 'Bleib', 'Bleibe', 'Ändere', 'Notiere', 'Wende',
-  'Informiere', 'Beachte', 'Fülle', 'Füll', 'Bitte', 'Stelle'];
+  'Informiere', 'Beachte', 'Fülle', 'Füll', 'Bitte', 'Stelle', 'Beschreibe', 'Beschreib'];
 // „Stelle“, „Frage“, „Suche“, „Tipp“ und „Bitte“ sind auch Nomen/Höflichkeitswort: nur als Imperativ zählen, wenn klein geschrieben mitten im Satz
 // oder am Satzanfang direkt gefolgt von einem Kleinwort, das kein Artikel ist (heuristisch).
 const MEHRDEUTIG = ['Frage', 'Suche', 'Tipp', 'Bitte', 'Plane', 'Reich', 'Hebe', 'Versuche', 'Ruf', 'Lade', 'Wende'];
@@ -89,6 +97,10 @@ function hatImperativ(s) {
 }
 // „ihr“ als Anrede an mehrere (nicht „Ihr“ als Sie-Possessiv): nur mit Verbform der 2. Person Plural
 const IHR = /(^|[^A-Za-zÄÖÜäöüß])(ihr|Ihr)\s+(seid|habt|könnt|müsst|dürft|wollt|bekommt|lebt|wohnt|zahlt|braucht|geht|kriegt)\b|\b(bekommt|habt|seid|könnt|müsst|wohnt|lebt|zahlt|braucht)\s+ihr\b/;
+// Persisch und Dari: Du-Pronomen, Verbformen der 2. Person Einzahl und Du-Imperative (höflich wäre „شما“, „…ید“). Wortgrenze mit Halbabstand (U+200C),
+// damit Zusammensetzungen wie „خشک‌کن“ oder „خانه‌داری“ nicht zählen. „بدهی“ (Schulden) fehlt absichtlich in der Liste.
+const WFA = (l) => '(?<![\\p{L}\\p{M}\\u200c])(?:' + l + ')(?![\\p{L}\\p{M}\\u200c])';
+const DU_FA = new RegExp(WFA('تو|ترا|خودت|برایت|کردی|شدی|بودی|هستی|نیستی|داری|نداری|باشی|نباشی|می‌توانی|نمی‌توانی|بتوانی|می‌خواهی|بخواهی|می‌کنی|بکنی|نکنی|می‌گیری|بگیری|می‌دهی|می‌بینی|ببینی|می‌شوی|بشوی|می‌دانی|بدانی|می‌روی|بروی|می‌مانی|می‌پردازی|بپردازی|کن|بکن|نکن|بنشین|ببر|بده|نده|بگیر|نگیر|برو|نرو|بزن|نزن|بنویس|بخوان|ببین|بپرس|بفرست|بیاور|بگذار|نگذار|بگو|بیا|بردار|بساز|بمان|نگه دار|دستت|نامت|پولت|حسابت|خانه‌ات|درخواستت'), 'u');
 function hatDu(s) { return typeof s === 'string' && (DU.test(s) || IHR.test(s) || hatImperativ(s)); }
 
 function neueNamensraeume() {
@@ -101,6 +113,7 @@ function neueNamensraeume() {
 }
 function erreichbar(k) {
   const teile = k.split('.');
+  if (TROTZDEM_SICHTBAR.includes(k)) return true;
   if (UNERREICHBAR.includes(teile[0])) return false;
   if (FRAGEN_AUS.includes(teile[0])) return false;
   // Schritt-für-Schritt-Fragen zu ausgeblendeten Feldern (sf.q.egArt, sf.q.egArt2 …)
@@ -149,4 +162,4 @@ if (require.main === module) {
     console.log(liste.length + ' erreichbare Texte mit Du-Anrede (ohne neue Namensräume der Variante)');
   }
 }
-module.exports = { FALSCH_POSITIV, FRAGEN_AUS, fehlend, schluessel, hatDu, hatImperativ, erreichbar, grundtexte, neueNamensraeume, UNERREICHBAR, KARTEN_AUS };
+module.exports = { DU_FA, FALSCH_POSITIV, FRAGEN_AUS, fehlend, schluessel, hatDu, hatImperativ, erreichbar, grundtexte, neueNamensraeume, UNERREICHBAR, KARTEN_AUS };

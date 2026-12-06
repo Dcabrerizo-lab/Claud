@@ -24,6 +24,7 @@ node test/test-infotexte-dom.js
 node test/test-brief-einfach.js
 node test/test-erw-sprachen.js
 node test/test-brief-sg.js
+node test/test-brief-rot.js
 node test/test-navigation.js
 node test/test-frisch-dom.js
 node test/test-profi-dom.js
@@ -44,9 +45,17 @@ node test/test-funktionen-dom.js
 node test/test-kurzcheck.js
 node test/test-bausteine-dom.js
 node test/test-behoerden-pvog-dom.js
+node test/test-plz-block-dom.js
 node test/test-umfang-start-dom.js
 node test/test-oberflaeche-vr.js
 node test/test-ausfuellhilfe-dom.js
 node test/test-kontoauszug-dom.js
 node test/test-pflege-einfach-dom.js
 node test/test-gespraech-dom.js
+node test/test-gruen-bedienung.js
+node test/test-variante-recht.js
+node test/test-variante-gruen.js
+node test/test-verkaufsreife-d.js
+node test/test-rechtsbehelf-matrix.js
+node test/test-gutachten-vollstaendig.js
+node test/test-sie-dom.js

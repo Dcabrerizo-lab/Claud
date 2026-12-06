@@ -24,9 +24,18 @@ const VARIANTEN = {
   solo: { name: 'SoLo', kurzname: 'SoLo', appId: 'com.Sozialleistungslotse', datei: 'sozialleistungslotse.html', i18n: 'i18n.js', sprachOrdner: ['vorlesen'], skripte: ['vorlesen.js'], teile: null, ohne: [] },
   pflege: {
     name: 'SoLo Pflege & Rente', kurzname: 'SoLo Pflege', titel: 'SoLo <span class="sub">Pflege &amp; Rente</span>', appId: 'com.Sozialleistungslotse.pflege', datei: 'solo-pflege.html', i18n: 'i18n-pflege.js',
-    sprachOrdner: ['sen-ui', 'senioren', 'vorlesen', 'sen-ux', 'sie'], skripte: ['senioren.js', 'vorlesen.js'], teile: 'pflege.html',
+    sprachOrdner: ['sen-ui', 'senioren', 'vorlesen', 'sen-ux', 'sen-fragen', 'sie'], skripte: ['senioren.js', 'vorlesen.js'], teile: 'pflege.html',
+    // Paschtu und Somali bietet SoLo Pflege & Rente nicht an (Entscheidung David 05.12.2026, Verkaufsreife-Prüfung Pflege, Sprachen F1/F2): Die
+    // Pflege-Einschätzung und die Seiten für Angehörige sind dort nicht übersetzt und nicht muttersprachlich geprüft. Nicht in der Sprachwahl,
+    // keine Sprachdaten im Paket; gespeicherte Wahl ps/so → Deutsch mit Hinweis (src/app.js SPRACHEN_AUS). SoLo bleibt unverändert (13 Sprachen).
+    // Wieder anbieten: Sprache hier streichen (und src/lang/senioren/, src/lang/sen-fragen/ ergänzen).
+    sprachenAus: ['ps', 'so'],
     // Teile, die es in SoLo Pflege nicht gibt (Startgröße unter 3 MB): Module und ihre Texte; src/app.js prüft window.Ausziehen/window.Haushalt
-    ohne: ['ausziehen', 'haushalt', 'antraege']
+    ohne: ['ausziehen', 'haushalt', 'antraege'],
+    // Eigene Versionsnummer (Auftrag David 05.12.2026, docs/VARIANTE-PFLEGE.md „Version“): Start mit 1.0.0 statt der SoLo-Nummer aus package.json.
+    // versionCodeAb: eigener Bereich für Play-Store-Bundles der Variante (ab 10001); SoLo zählt weiter darunter (nächster SoLo-Code 154).
+    // App-Paket: build-app.js schreibt beides in variante.json, build.gradle übernimmt versionName und prüft den Bereich beim signierten Bau.
+    version: '1.0.0', versionCodeAb: 10001
   }
 };
 // Umfang der App SoLo (Entscheidung David 02.12.2026): UMFANG=start baut die schlanke Fassung zum Markteintritt im Store mit den Bereichen
@@ -80,7 +89,7 @@ function variante(v, u) {
   const name = v || process.env.VARIANTE || 'solo';
   if (!VARIANTEN[name]) throw new Error('Unbekannte VARIANTE: ' + name + ' (bekannt: ' + Object.keys(VARIANTEN).join(', ') + ')');
   const vari = Object.assign({ id: name }, VARIANTEN[name]);
-  const um = name === 'solo' ? umfang(u) : umfang('voll');
+  const um = name === 'solo' ? umfang(u) : Object.assign({}, umfang('voll'), vari.sprachenAus ? { sprachenAus: vari.sprachenAus } : {});
   vari.umfang = um;
   if (um.id !== 'voll') {
     vari.sprachOrdner = vari.sprachOrdner.concat(um.sprachOrdner || []);
@@ -237,6 +246,19 @@ function i18nGeteilt(native, vari) {
 
 // Optional: PLZ-Daten (content/plz-data.json). Fehlen sie, bleibt das PLZ-Feld ausgeblendet.
 function plzData() { return jsonData('plz-data.json'); }
+// Web (Startgröße 05.12.2026, Startgrenze 3 MB bleibt): Im Startskript nur der kleine Teil (stand, bl, blNamen) mit gepackt: true; die große
+// Liste (plz, kreise, etwa 590 KB) als gepackter Datenblock solo-daten-plz vor den Skripten (beim Start schon im DOM, aber nicht geparst).
+// src/plz.js entpackt ihn synchron bei der ersten Abfrage einer PLZ (offline, wie Sprachen und Portalverbund). App: genauso (index.html).
+function plzGeteilt() {
+  const roh = plzData();
+  if (roh === 'null') return { start: 'null', block: '' };
+  const o = JSON.parse(roh), gross = { plz: o.plz, kreise: o.kreise }, klein = {};
+  Object.keys(o).forEach((k) => { if (!(k in gross)) klein[k] = o[k]; });
+  klein.gepackt = true;
+  const b = Buffer.from(JSON.stringify(gross), 'utf8');
+  const block = '<script type="application/json" id="solo-daten-plz">' + JSON.stringify(['deflate-raw', b.length, zlib.deflateRawSync(b, { level: 9 }).toString('base64')]) + '</script>\n';
+  return { start: JSON.stringify(klein), block };
+}
 // Optional: Behördenverzeichnis Bayern (content/behoerden-bayern.json). Fehlt es, nennt die App nur die Art der Stelle.
 // Dazu Stellen außerhalb Bayerns (content/behoerden-deutschland.json: Name und Website, noch ohne Anschrift) als Feld „de“.
 function behoerdenData() {
@@ -373,6 +395,20 @@ function varianteVorlage(html, vari) {
       teile[k] = m[1];
     }
   }
+  // Impressum, Datenschutz-Kurzfassung und Hinweis in #legal: Die Variante ersetzt die SoLo-Absätze (Du-Form, Name „SoLo – Sozialleistungslotse“)
+  // durch ihre eigenen (TEIL legal, TEIL hinweis). Die Vorlage bleibt unverändert; Lizenzen und Lizenztexte gelten für beide.
+  if (vari.teile) {
+    const q = fs.readFileSync(path.join(SRC, 'variante', vari.teile), 'utf8');
+    const teil = (k) => { const m = q.match(new RegExp('<!--TEIL ' + k + '-->\\n([\\s\\S]*?)(?=<!--TEIL |$)')); return m ? m[1] : null; };
+    const ersetze = (von, bis, x, was) => {
+      const a = html.indexOf(von), b = a < 0 ? -1 : html.indexOf(bis, a);
+      if (a < 0 || b < 0 || html.indexOf(von, a + 1) >= 0) throw new Error('Variante ' + vari.id + ': ' + was + ' in src/template.html nicht (eindeutig) gefunden');
+      html = html.slice(0, a) + x + html.slice(b);
+    };
+    const legal = teil('legal'), hinweis = teil('hinweis');
+    if (legal) ersetze('      <h3>Impressum (§ 5 DDG)</h3>\n', '      <h3>Lizenzen</h3>\n', legal, 'Impressum bis Lizenzen');
+    if (hinweis) ersetze('      <h3>Hinweis</h3>\n      <p>SoLo gibt eine allgemeine Orientierung', '      </div>\n    </section>', hinweis, 'Abschnitt Hinweis');
+  }
   const marken = [['<!--VAR-START-->\n', teile.start], ['<!--VAR-ANSICHT-->\n', teile.ansicht], ['/*VAR-STIL*/\n', teile.stil]];
   for (const [m, x] of marken) { if (!html.includes(m)) throw new Error('Marke ' + m.trim() + ' fehlt in src/template.html'); html = html.replace(m, () => x); }
   const js = vari.skripte.map((f) => (fs.existsSync(path.join(SRC, f)) ? read(f) : '')).join('\n');
@@ -439,16 +475,21 @@ function render(opts = {}) {
   // der Code als gepackter Datenblock (Web) bzw. als eigene Datei module/kontoauszug.js (App)
   const kontoauszugCode = parts.kontoauszug;
   if (kontoauszugCode) parts.kontoauszug = read('kontoauszug-lader.js');
+  // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
+  if (vari.umfang.id === 'voll' && (vari.umfang.sprachenAus || []).length) parts.app = parts.app.replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus));
+  // App wie Web (Startgröße des Update-Zweigs, App-Paket sonst über 3 MB): große PLZ-Liste als gepackter Datenblock in index.html (wird nicht
+  // ausgeführt, keine Skript-Ausnahme in der CSP nötig; scripts/build-app.js lässt nur application/json-Blöcke mit id solo-daten-* zu)
+  const plzTeile = opts.plz === false ? { start: 'null', block: '' } : plzGeteilt();
   const vorlage = require(path.join(SRC, 'navigation.js')).vorlage(varianteVorlage(read('template.html'), vari)); // gemeinsamer Zurück-Knopf: Marken <!--ZURUECK ...-->
   if (/<!--ZURUECK/.test(vorlage)) throw new Error('Marke <!--ZURUECK--> mit falscher Schreibweise in src/template.html');
   if (!vorlage.includes('<script>\n/*I18N*/\n')) throw new Error('Marke <script> /*I18N*/ fehlt in src/template.html');
   const html = vorlage
-    .replace('<script>\n/*I18N*/\n', () => (opts.plz === false ? '' : opts.native ? behoerdenPvogMeta() : behoerdenPvogBlock()) + '<script>\n/*I18N*/\n') // Datenblöcke vor den Skripten: beim Start schon im DOM
+    .replace('<script>\n/*I18N*/\n', () => (opts.plz === false ? '' : opts.native ? behoerdenPvogMeta() : behoerdenPvogBlock()) + plzTeile.block + '<script>\n/*I18N*/\n') // Datenblöcke vor den Skripten: beim Start schon im DOM
     .replace('/*RULES*/\n', () => parts.rules)
     .replace('/*I18N*/\n', () => parts.i18n)
     .replace('/*FMT*/\n', () => parts.fmt)
     .replace('/*PLZ*/\n', () => parts.plz)
-    .replace('/*PLZDATA*/null', () => (opts.plz === false ? 'null' : alsJson(plzData())))
+    .replace('/*PLZDATA*/null', () => alsJson(plzTeile.start))
     .replace('/*BEHOERDEN*/\n', () => parts.behoerden)
     .replace('/*BEHOERDENDATA*/null', () => (opts.plz === false ? 'null' : alsJson(behoerdenData())))
     .replace('/*FORMULARE*/\n', () => parts.formulare)
@@ -476,7 +517,7 @@ function render(opts = {}) {
     .replace('<!--LIZENZTEXTE-->', () => read('lizenzen.html')) // volle Lizenztexte der Drittbibliotheken (Prüfung 2.12.2026)
     .replace('/*PPSTIL*/\n', () => pp.css)
     .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + briefSieJs(vari) + pp.js)
-    .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(require(path.join(ROOT, 'package.json')).version)));
+    .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(vari.version || require(path.join(ROOT, 'package.json')).version)));
   if (html.includes('/*KONTOAUSZUG*/')) throw new Error('Platzhalter nicht ersetzt: /*KONTOAUSZUG*/');
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|AUSFUELLHILFE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);

@@ -206,13 +206,16 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Paar mit Kind: Sammelfrage mit Antworten zu Kindern', P.frage() === q('sf.q.lage') && P.$('schritte').querySelectorAll('[data-k]').length === 17);
   await plauf([[L['cb.unterhalt'], L['sf.k.pflege'], L['sf.k.beh'], L['sf.k.em'], L['sf.k.arbeit'], L['sf.k.aufenthalt']]]);
   check('Paar, Unterhalt fehlt: Frage „Wer ist die zweite Person?“', await bis('uvgPartner', { uvgWechsel: L['sf.a.nein'] }));
-  await plauf([L['uvgPartner.neu'], '1960', L['aufenthalt.asyl']]);
+  // Geburtsjahr relativ zu heute (62 Jahre, sicher unter der Regelaltersgrenze): fest „1960“ erreichte 2027 die Altersgrenze, dann fielen die Fragen zur Arbeit weg
+  await plauf([L['uvgPartner.neu'], String(new Date().getFullYear() - 62), L['aufenthalt.asyl']]);
   check('Asyl: keine EU-Fragen', P.frage() === q('sf.q.pflege') && !pg.includes(q('sf.q.euArbeit')));
   await plauf([L['pflege.antrag'], L['bh.person.erwNach25']]);
   check('Behinderung erwachsene Person: Merkzeichen-Fragen ohne „Kind kann sich nicht selbst unterhalten“', await bis('bhMehr', { gdb: 'GdB 80', blind: L['bh.blind.0'] }) && !P.$('schritte').textContent.includes(L['cb.bhSelbst']) && P.$('schritte').textContent.includes(L['cb.wfbm']));
   await plauf([[L['cb.mzG'], L['cb.wfbm']]]);
-  check('Erwerbsminderung (Haken): Frage nach den Stunden, dann nach 5 Jahren Beiträgen', await bis('emStd', { bhWeitere: L['bhWeitere.0'] }) && (await plauf([L['bh.em.unter3']]), P.w.Schritte.pos() === 'em5'));
-  await plauf([L['sf.a.ja']]);
+  // Seit 05.12.2026 (Verkaufsreife-Prüfung Pflege, Rechnen Fund 2): Mit Werkstatt-Haken ändert „5 Jahre Beiträge“ das Ergebnis nicht mehr
+  // (20 Jahre Wartezeit, § 43 Abs. 6 SGB VI) – die Frage entfällt dort (nur nötige Folgefragen). Ohne Werkstatt wird sie weiter gestellt
+  // (test/test-variante-pfad.js, Fälle mit em5; Regel in test/rechtsmatrix/pflege.json, VR-em-ohne-wfbm-em5).
+  check('Erwerbsminderung (Haken) mit Werkstatt: Frage nach den Stunden, „5 Jahre Beiträge“ entfällt', await bis('emStd', { bhWeitere: L['bhWeitere.0'] }) && (await plauf([L['bh.em.unter3']]), P.w.Schritte.pos() !== 'em5'), P.w.Schritte.pos());
   check('Arbeitslos (Haken): Fragen zum Arbeitslosengeld', P.frage() === q('sf.q.arbeitSit') && (await plauf([L['arbeit.arbeitslos']]), P.frage() === q('sf.q.algZeit')), P.frage());
   check('Ohne PLZ: Bundesland und Mietenstufe werden gefragt', await bis('bundesland', { algZeit: L['sf.a.ja'], algMonate: L['algMon.48'], lohnVorher: '2500', miete: '800', heizkosten: '100', plz: 'skip' }) && !pg.includes(q('sf.q.ausbildung')) && !pg.includes(q('sf.q.wohnart')));
   await plauf(['Bayern', L['stufe.unbekannt']]);
@@ -226,7 +229,7 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   if (P.frage() === q('sf.q.uvgWechsel')) await plauf([L['sf.a.nein']]); // Wechselmodell seit 02.12.2026 nach den Geld-Fragen zum Unterhalt
   check('Paar ohne Haken: kein Unterhalt für Kinder, keine Waisenrente, kein gezahlter Unterhalt, Werkstatt-Essen erst später; weiter mit Erspartem', P.frage() === q('sf.q.vermoegen') && !pg.includes(q('sf.q.unterhalt')) && !pg.includes(q('sf.q.waisen')) && !pg.includes(q('sf.q.wfbmEssen')), P.frage());
   const ps = P.solo().state();
-  check('Paar: Werte im gemeinsamen Zustand', ps.adults === 2 && ps.kids === 1 && ps.unterhaltFehlt === true && ps.uvgPartner === 'neu' && ps.aufenthalt === 'asyl' && ps.gdb === '80' && ps.mzG === true && ps.wfbm === true && ps.emStd === 'unter3' && ps.em5 === true && ps.algZeit === true && ps.algMonate === '48' && ps.lohnVorher === 2500 && ps.bundesland === 'BY' && ps.ek1Art === 'rente' && ps.ek1Brutto === 1200 && ps.ek1Netto === 1080);
+  check('Paar: Werte im gemeinsamen Zustand', ps.adults === 2 && ps.kids === 1 && ps.unterhaltFehlt === true && ps.uvgPartner === 'neu' && ps.aufenthalt === 'asyl' && ps.gdb === '80' && ps.mzG === true && ps.wfbm === true && ps.emStd === 'unter3' && !ps.em5 && ps.algZeit === true && ps.algMonate === '48' && ps.lohnVorher === 2500 && ps.bundesland === 'BY' && ps.ek1Art === 'rente' && ps.ek1Brutto === 1200 && ps.ek1Netto === 1080);
   // Haken wieder weg: zugehörige Angaben leer (keine alten Werte im Ergebnis)
   P.w.Schritte.laden({ pos: 'kurzLage', ja: ['adults', 'kids', 'kidsU6', 'kids14'] });
   [...P.$('schritte').querySelectorAll('[data-k]')].find((x) => x.textContent.trim() === L['sf.k.arbeit']).click(); await P.warte();

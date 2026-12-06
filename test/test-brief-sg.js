@@ -101,6 +101,10 @@ function app(html, mem) {
   return { w, d, $, klick, brief, errors, mem, sichtbar };
 }
 const B = (nr) => briefe.find((b) => b.id.startsWith(nr + ' ')).text;
+// Bescheide mit Widerspruchsfrist: Briefdatum relativ zu heute (3 Tage vorher), sonst ist die Frist nach dem 05.01.2027 abgelaufen und die App
+// zeigt kein „Widerspruch bis …“ mehr (test/erweiterungen/muster/daten-relativ.js)
+const R = require('./erweiterungen/muster/daten-relativ.js');
+const Bfrisch = (nr) => { const b = briefe.find((x) => x.id.startsWith(nr + ' ')); return b.text.replace(b.soll.datum.split('-').reverse().join('.'), R.D.BRIEFDATUM); };
 const datumOk = async (a) => { for (let i = 0; i < 4; i++) { await warte(10); a.d.querySelectorAll('.pp-datum-ok').forEach((x) => { if (a.sichtbar(x) && x.isConnected) a.klick(x); }); } await warte(10); };
 
 (async () => {
@@ -109,7 +113,7 @@ const datumOk = async (a) => { for (let i = 0; i < 4; i++) { await warte(10); a.
   {
     const a = app(solo.html, { 'lotse.ack': '1' }); await warte(50);
     ok('App lädt ohne Skriptfehler', !a.errors.length, a.errors);
-    await a.brief(B('20'), 'jc');
+    await a.brief(Bfrisch('20'), 'jc');
     const box = a.$('bs-fristbox');
     ok('[brief-sg] P1: Vor der Bestätigung des Briefdatums: Frage „Stimmt es?“, keine Frist, kein „Frist merken“, kein § 39-Hinweis', box && box.querySelector('.pp-datum-frage') && !box.querySelector('.frist-wann') && !box.querySelector('.fri-merken') && !box.querySelector('.pp-ua'), box && box.textContent.slice(0, 300));
     await datumOk(a);
@@ -118,7 +122,7 @@ const datumOk = async (a) => { for (let i = 0; i < 4; i++) { await warte(10); a.
     ok('[brief-sg] P2: Aufhebung: Hinweis „Widerspruch hält die Aufhebung nicht auf (§ 39 SGB II)“', ua && ua.dataset.ua === 'aufhebung' && /§ 39 SGB II/.test(ua.textContent), ua && ua.textContent);
     // Minderung in Einfacher Sprache
     a.klick(a.$('einfacheSpracheBtn')); await warte(150);
-    await a.brief(B('21'), 'jc'); await datumOk(a);
+    await a.brief(Bfrisch('21'), 'jc'); await datumOk(a);
     const ua2 = a.$('bs-fristbox').querySelector('.pp-ua');
     ok('[brief-sg] P2: Minderung, Einfache Sprache: Hinweis mit § 39 SGB II', ua2 && ua2.textContent === EZ['bp.ua.jc.minderung'], ua2 ? ua2.textContent : a.$('bs-fristbox').textContent.slice(0, 400));
     // 6. Anhörung, Mitwirkung, Einladung in Einfacher Sprache über den Text-Schlüssel
@@ -133,7 +137,7 @@ const datumOk = async (a) => { for (let i = 0; i < 4; i++) { await warte(10); a.
     const fd = a.d.querySelector('#elErg input.fri-datum');
     ok('[brief-sg] P1: Dauer-Frist ab Briefdatum: Datum steht zum Prüfen im Feld „Frist merken“, keine fertige Frist vorher', fd && fd.value === '2026-12-01' && !/15\.12\.2026/.test(a.$('elErg').textContent), a.$('elErg').textContent.slice(0, 300));
     // 4. Pflegebescheid: Frist erst nach Bestätigung, dann „Frist merken“
-    await a.brief(B('19'), 'pk');
+    await a.brief(Bfrisch('19'), 'pk');
     const erg = a.$('elErg');
     ok('[brief-sg] P4: Pflegebescheid: vor der Bestätigung kein „Frist merken“', erg.querySelector('.pp-mf') && !erg.querySelector('.fri-merken') && erg.querySelector('.pp-datum-frage'), erg.textContent.slice(0, 300));
     await datumOk(a);

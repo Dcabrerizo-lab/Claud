@@ -67,6 +67,8 @@ Grundlage für künftige Aktualitätsprüfungen. Zusammengeführt aus zwei unabh
 | Paar, ältere Person über Regelaltersgrenze, jüngere erwerbsgemindert | emrente, srente, ggeld | möglich (nicht „nein“) | C-EMR-03, F-em-08, F-sr-06 (schon in main, PR #189) |
 | Kind unter 18 mit Werkstatt-Haken | gsa | nein, `gsa.kindU18` | F-gsa-23 (schon in main) |
 | Rente nur als Zahlbetrag (Wohngeld) | wohngeld | untere Schätzung ≤ Schätzung mit Brutto | fest im Läufer |
+| Rentnerin bezieht schon Wohngeld (Rente 1.100/968 €, Miete 480 €) | gsa, hlu | höchstens möglich, Hinweis `weg.wgBezug` vorn; nur statt Wohngeld (§ 7 Abs. 1 Satz 1 Nr. 5, 6, § 8 WoGG; § 2 Abs. 1 SGB XII; BSG B 8 SO 2/20 R; Abruf 05.12.2026) | VR-gsa-wgBezug, VR-gsa-ohneWgBezug, VR-hlu-wgBezug |
+| Werkstatt, „5 Jahre eingezahlt“ bejaht | emrente | möglich mit `emrente.werkstatt`, nicht `emrente.ja`; ab 20 Werkstatt-Jahren wahrscheinlich mit `emrente.wfbm20` (§ 43 Abs. 2 Satz 1 Nr. 3, Abs. 6, § 50 Abs. 2 SGB VI, Abruf 05.12.2026) | VR-em-wfbm-em5, VR-em-wfbm-em5-10J, VR-em-wfbm-20J, VR-em-ohne-wfbm-em5 |
 | Grundsicherung im Alter, Lohn 1.000 brutto / 800 netto, Miete 500 | gsa | ja, Spanne 500–540 € (§ 82 Abs. 3 SGB XII: Brutto-Lesart oben, Netto-Lesart unten) | R-GSA-AE1, R-GSA-AE2 |
 | Rente 600 + Minijob 400 (brutto = netto) | gsa | ja, ein Betrag 130 € | R-GSA-AE3 |
 | Rente 520 + Lohn 900/720, Miete 500 | gsa | möglich, Spanne bis 90 €, Text `bedarfRand` | R-GSA-AE4 |
@@ -74,6 +76,25 @@ Grundlage für künftige Aktualitätsprüfungen. Zusammengeführt aus zwei unabh
 | Renten-Netto 5 bzw. 7 Kinder | nettoRente | 886,50 € (PV 2,6 %) | R-PV-03, R-PV-04 |
 | Brutto aus Zahlbetrag, ohne Kinder / 1 Kind | bruttoAusNettoRente | 1.000 € aus 870,50 € / 876,50 € | R-PV-05, R-PV-06 |
 | Volle Erwerbsminderung unter der Altersgrenze (nicht Werkstatt) | gsa, hlu | Grundsicherung „wahrscheinlich“ mit Hinweis + Verweis; Hilfe zum Lebensunterhalt „möglich“ (nur bei befristeter Erwerbsminderung, § 19 Abs. 2, § 27, § 41 Abs. 3, 3a SGB XII), ohne doppelten Betrag; bei den Eltern Hinweis § 39 SGB XII (seit 25.11.2026) | HLU-P01 bis HLU-P05 |
+
+### Zusatzfragen von SoLo Pflege & Rente (05.12.2026, Testfälle GR-*)
+
+Die Angaben `pflegeOrt`, `emDauer` und `paarAlter` kommen zurzeit nur aus dem Fragepfad von SoLo Pflege & Rente. Ohne sie rechnet alles wie vorher. Quellen: gesetze-im-internet.de, Abruf 05.12.2026.
+
+| Konstellation | Karte | Soll | Testfall |
+|---|---|---|---|
+| Dauerhaft im Pflegeheim, Pflegegrad 2 bis 5 | pflege, pflegeplus, hzp | Pflegegeld und Verhinderungspflege „nein“ (Voraussetzung nicht erfüllt) mit dem Betrag an das Heim 805 / 1.319 / 1.855 / 2.096 € (§ 37 Abs. 1, § 43 Abs. 2, § 45b Abs. 1, § 39 SGB XI); Hilfe zur Pflege „möglich“ mit Heimbetrag und Zuschlag 15 / 30 / 50 / 75 % (§ 43c SGB XI, § 65 SGB XII) | GR-heim-pg2 bis GR-heim-pg5, GR-heim-zuschlag, GR-heim-zuschlag-75 |
+| Dauerhaft im Pflegeheim, Pflegegrad 1 | pflege | „nein“, Zuschuss 131 € (§ 43 Abs. 3 SGB XI) | GR-heim-pg1 |
+| Dauerhaft im Pflegeheim | gsa, wohngeld | höchstens „möglich“, ohne Betrag (§ 27b Abs. 1 SGB XII; § 3 Abs. 1 Satz 2 Nr. 3, § 9 Abs. 3 Nr. 3 WoGG) | GR-heim-lebensunterhalt |
+| Pflege zu Hause (Gegenprobe) | pflege, pflegeplus, gsa | wie ohne die Frage | GR-zuhause-pg3 |
+| Volle Erwerbsminderung auf Dauer | gsa, hlu | Grundsicherung „wahrscheinlich“ ohne Hinweis „nur bei Dauer“; Hilfe zum Lebensunterhalt „nein“ (§ 41 Abs. 3 SGB XII) | GR-em-dauer |
+| Volle Erwerbsminderung auf Zeit | gsa, hlu | Grundsicherung „nein“ (`gsa.emBefristet`); Hilfe zum Lebensunterhalt „möglich“ mit Betrag (§ 41 Abs. 3 SGB XII, § 8 Abs. 1 SGB II) | GR-em-zeit |
+| Volle Erwerbsminderung, Dauer unbekannt | gsa | höchstens „möglich“ mit `gsa.emDauer` | GR-em-weiss, GR-em-ohne-frage (Gegenprobe ohne Frage) |
+| Paar, beide über der Altersgrenze | gsa, ggeld, emrente | Grundsicherung „wahrscheinlich“ mit Betrag; Grundsicherungsgeld und Erwerbsminderungsrente „nein“ (§ 41 Abs. 2 SGB XII, § 7 Abs. 1 Satz 1 Nr. 1, § 7a SGB II) | GR-paar-beide-alt |
+| Paar, eine Person unter der Altersgrenze | gsa, ggeld | Grundsicherung höchstens „möglich“ ohne Betrag (`ggeld.gemischt`), Grundsicherungsgeld „möglich“ | GR-paar-juenger |
+| Paar, Alter der zweiten Person unbekannt | gsa | höchstens „möglich“ mit `gsa.paarWeiss` | GR-paar-weiss, GR-paar-ohne-frage (Gegenprobe ohne Frage) |
+| Erwachsenes Kind mit Behinderung, heute über 25, Behinderung vor dem 25. Geburtstag | kgBeh | „möglich“ (§ 32 Abs. 4 Satz 1 Nr. 3 EStG); SoLo Pflege & Rente zeigt die Karte auch ohne „Kinder unter 25“ | GR-kgbeh-ueber25 |
+| Unter der Altersgrenze, teilweise erwerbsgemindert, kleine Rente | ggeld | „wahrscheinlich“ oder „möglich“; SoLo Pflege & Rente zeigt statt der Karte den Hinweis auf das Jobcenter ohne Betrag | GR-teil-em-jobcenter |
 
 ## 3. Offen / zu klären (nicht als harte Erwartung im Test)
 

@@ -59,5 +59,6 @@
  "ppx.492": "En az bir yetişkin kişi girin.",
  "ppx.493": "Bir ihtiyaç topluluğunda en fazla iki yetişkin partner olur. Diğer yetişkinleri lütfen ayrı bir ihtiyaç topluluğu olarak kontrol edin.",
  "ppx.499": "Familienkasse, onay döneminin (Bewilligungszeitraum) başlamasından önceki altı ayın ortalamasıyla hesaplar (§ 6a Abs. 8 BKGG). Bu dönem kararda (Bescheid) yazar ve çoğunlukla başvuruyu yaptığınız ayla başlar (§ 6a Abs. 7 BKGG). Lütfen bu tutarları girin. Kontrol edilmedi: varlık, yalnız ebeveyn dışındaki ek ihtiyaçlar, serbest çalışanlar, gelir olarak konut yardımı (Wohngeld), eğitim ve katılım.",
- "ppm.pk.k.2.10": "Basit ricaları anlamak, örn. „Lütfen oturun“"
+ "ppm.pk.k.2.10": "Basit ricaları anlamak, örn. „Lütfen oturun“",
+ "ppx.557": "Özel bakım sigortasında yasal süreli itiraz (Widerspruch) yoktur. Sigorta şirketine itirazlarınızı yazabilir ve yeni bir değerlendirme isteyebilirsiniz. Mektupta itiraz için bir süre yazıyorsa ona uyun. Sozialgericht'te dava açmak mümkündür."
 }

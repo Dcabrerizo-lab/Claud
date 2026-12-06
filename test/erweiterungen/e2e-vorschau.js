@@ -127,7 +127,12 @@ const ok = (name, c, info) => { n++; console.log((c ? 'ok   ' : 'FEHLER ') + nam
     ok(`${schema}: Gutachten gelesen: Hinweis und Markierung`, await p.isVisible('#pf-erk') && (await p.locator('#p-pflege .pp-erkannt').count()) > 5);
     ok(`${schema}: Gutachten: Ergebnis wartet`, /Bitte zuerst die erkannten Werte prüfen/.test(await p.textContent('#pf-erg')) && !(await p.$('#pf-erg .big')));
     await p.click('#pf-erk-ok');
-    ok(`${schema}: Gutachten: nach „Werte stimmen“ Pflegegrad sichtbar`, !!(await p.$('#pf-erg .big')) && (await p.locator('#p-pflege .pp-erkannt').count()) === 0);
+    // Verkaufsprüfung Pflege 05.12.2026, Fund 2: nicht gelesene Bewertungen und ein ungeprüfter Bereich 5 sperren das Ergebnis (keine stille Lücke)
+    ok(`${schema}: Gutachten: nach „Werte stimmen“ noch kein Ergebnis, solange Bereich 5 nicht geprüft ist`, !(await p.$('#pf-erg .big')) && await p.isVisible('#pf-erg .pf-m5-offen') && (await p.locator('#p-pflege .pp-erkannt').count()) === 0, (await p.textContent('#pf-erg')).slice(0, 200));
+    await p.evaluate(() => { for (const el of document.querySelectorAll('#pf-module select')) if (el.value === '') { el.value = '0'; el.dispatchEvent(new Event('change', { bubbles: true })); } });
+    ok(`${schema}: Gutachten: fehlende Bewertungen eingetragen, Hinweis auf Lücken weg`, !(await p.$('#pf-erg .pf-luecke')) && !(await p.$('#pf-erg .big')));
+    await p.click('#pf-m5-ok');
+    ok(`${schema}: Gutachten: nach „Bereich 5 stimmt jetzt“ Pflegegrad sichtbar`, !!(await p.$('#pf-erg .big')) && !(await p.$('#pf-erg .pf-m5-offen')));
     await p.click('#tab-bescheid');
     // Grundsicherung im Alter
     await p.click('#tab-gsa');

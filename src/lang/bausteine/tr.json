@@ -22,6 +22,8 @@
   "hilfe.faq.pin.a": "PIN olmadan kayıtlı bilgiler açılamaz – koruma budur. Arka kapı yoktur. „{knopf}“ ile bu cihazdaki her şeyi silip yeniden başlayabilirsin.",
   "hilfe.faq.offline.f": "İnternete ihtiyacım var mı?",
   "hilfe.faq.offline.a": "Hayır. Sorular, sonuç ve başvuru dosyası internetsiz çalışır. Sadece kurumlara ve danışma merkezlerine giden bağlantılar internette sayfa açar.",
+  "hilfe.faq.datennutzung.f": "Android neden SoLo için veri kullanımı gösteriyor?",
+  "hilfe.faq.datennutzung.a": "Android ayarlarında SoLo için veri kullanımı altında yaklaşık 3 ila 4 MB görünebilir. Bunlar yazı tipi verileridir, özellikle bir emoji yazı tipi. Cihazındaki Google Play hizmetleri bunları görüntüleme için indirir. SoLo kendisi hiçbir şey göndermez.",
   "hilfe.fehler.h": "Hata bildir",
   "hilfe.fehler.t": "Bir şey çalışmıyor mu ya da bir metin yanlış mı? Düğme, e-posta uygulamanda bir e-posta açar. İçinde sadece uygulama sürümü, cihaz ve dil yazar, sorulara verdiğin cevaplar yazmaz. Sen kendin Gönder’e dokunana kadar hiçbir şey gönderilmez.",
   "hilfe.fehler.btn": "Hatayı e-posta ile bildir",

@@ -73,7 +73,7 @@ function textRoh(lang, key, p) {
   if (s == null) return null; // Schlüssel fehlt: wird als Fehler gemeldet
   const rtl = dl['meta.dir'] === 'rtl';
   s = s.replace(/\{eur:(\d+(?:\.\d+)?)\}/g, (m, n) => Fmt.euro(Number(n), lang, rtl));
-  if (p) s = s.replace(/\{(\w+)\}/g, (m, k) => (!Object.prototype.hasOwnProperty.call(p, k) ? m : (p[k] && typeof p[k] === 'object' && 'eur' in p[k] ? Fmt.euro(p[k].eur, lang, rtl) : p[k])));
+  if (p) s = s.replace(/\{(\w+)\}/g, (m, k) => (!Object.prototype.hasOwnProperty.call(p, k) ? m : (p[k] && typeof p[k] === 'object' && 'eur' in p[k] ? Fmt.euro(p[k].eur, lang, rtl) : typeof p[k] === 'number' && p[k] % 1 !== 0 ? Fmt.zahl(p[k], lang) : p[k])));
   return s;
 }
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();

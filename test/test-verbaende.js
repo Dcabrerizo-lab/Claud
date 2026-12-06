@@ -79,7 +79,25 @@ ok('[vb-pausch-elektronisch] s.pausch.wo nennt die Übermittlung (kein „Antrag
   const hh = lies('src/lang/haushalt/de.json')['hb.hw.kaputt.d'];
   ok('[vb-darlehen-jc] Darlehen: Aufrechnung 5 % (§ 42a), Erlass möglich (§ 44)', /5 % des Regelbedarfs/.test(hh) && /§ 44 SGB II/.test(hh) && /möglich/.test(hh), hh);
   const mi = lies('src/lang/zusatz/de.json')['bp.ua.jc.minderung.pruef'];
-  ok('[vb-minderung-pruef] Prüfpunkte Minderung: 30 %, 3 Monate, Miete, Härte, 6 Monate, Aufhebung', mi && ['30 %', '3 Monate', 'nach versäumten Terminen 1 Monat', 'Miete und Heizung', 'außergewöhnlichen Härte', '6 Monaten', 'aufgehoben'].every((x) => mi.includes(x)), mi);
+  ok('[vb-minderung-pruef] Prüfpunkte Minderung: 30 %, 3 Monate, Miete, Härte, 6 Monate, Aufhebung', mi && ['30 %', '3 Monate', 'Miete und Heizung', 'außergewöhnlichen Härte', '6 Monaten', 'aufgehoben'].every((x) => mi.includes(x)), mi);
+  // Nachtrag 05.12.2026 (gesetze-im-internet.de): § 32 Abs. 1 (erst bei wiederholtem Versäumnis, 1 Monat), § 31b Abs. 3 (Arbeitsverweigerung 1 bis 2 Monate), § 7b Abs. 4 (3 Termine in Folge)
+  ok('[vb-minderung-pruef] versäumte Termine: erst bei Wiederholung, dann 1 Monat (§ 32)', /Wegen versäumter Termine wird erst gemindert, wenn das wiederholt vorkommt, und dann für 1 Monat \(§ 32 SGB II\)/.test(mi), mi);
+  ok('[vb-minderung-pruef] Arbeitsverweigerung: mindestens 1 Monat, höchstens 2 Monate, nicht „3 Monate“ (§ 31b Abs. 3)', /verweigert, kann den Regelbedarf ganz verlieren \(§ 31a Abs\. 7 SGB II\)\. Das dauert mindestens 1 Monat und höchstens 2 Monate \(§ 31b Abs\. 3 SGB II\)/.test(mi), mi);
+  ok('[vb-minderung-pruef] 3 Termine in Folge: Anspruch kann ganz entfallen, ab dem zweiten Monat auch Miete und Heizung (§ 7b Abs. 4)', /3 Termine in Folge ohne wichtigen Grund versäumt, kann den Anspruch ganz verlieren \(§ 7b Abs\. 4 SGB II\)\. Ab dem zweiten Monat gilt das auch für Miete und Heizung\./.test(mi) && /persönlich beim Jobcenter meldet, kann wieder/.test(mi), mi);
+  ok('[vb-minderung-pruef] kein uneingeschränktes „Miete und Heizung werden nicht gekürzt“', !/Miete und Heizung werden nicht gekürzt/.test(mi) && /Miete und Heizung werden dabei nicht gekürzt/.test(mi), mi);
+  ok('[vb-minderung-pruef] Rückfalltext in vorschau.js gleich dem deutschen Text', fs.readFileSync(path.join(ROOT, 'erweiterungen/vorschau.js'), 'utf8').includes("'" + mi + "'"));
+  {
+    const ei = lies('src/lang/einfach/verbaende.json')['bp.ua.jc.minderung.pruef'];
+    ok('[vb-minderung-pruef] Einfache Sprache nennt dieselben Punkte', ei && ['mehrmals', '1 Monat (§ 32 SGB II)', '1 bis 2 Monate', '3 Termine nacheinander', '§ 7b Abs. 4 SGB II', 'zweiten Monat'].every((x) => ei.includes(x)), ei);
+    ok('[vb-minderung-pruef] Einfache Sprache im Prüfpaket (brief.json) gleich', fs.readFileSync(path.join(ROOT, 'src/lang/einfach/brief/brief.json'), 'utf8').includes(JSON.stringify(mi) + ': ' + JSON.stringify(ei)));
+    // Paragrafen als Anker: stehen sie in jeder Sprache, fehlt keiner der neuen Sätze; „frühestens“ nicht als Zusage (ar, fa, fa-AF, ps, so)
+    const spr = ['ar', 'en', 'fa', 'fa-AF', 'fr', 'pl', 'ps', 'ro', 'ru', 'so', 'tr', 'uk'];
+    const fehlt = spr.filter((l) => { const x = lies('src/lang/zusatz/' + l + '.json')['bp.ua.jc.minderung.pruef'] || ''; return !['(§ 31b SGB II)', '(§ 32 SGB II)', '(§ 31a Abs. 7 SGB II, § 31b Abs. 3 SGB II)', '(§ 7b Abs. 4 SGB II)'].every((p) => x.includes(p)); });
+    ok('[vb-minderung-pruef] 12 Sprachen: alle vier Fundstellen genannt', fehlt.length === 0, fehlt);
+    const zusage = { ar: 'في أقرب وقت', fa: 'زودترین زمان', 'fa-AF': 'زودترین وقت', ps: 'تر ټولو ژر', so: 'ugu horrayn' };
+    const alt = Object.keys(zusage).filter((l) => lies('src/lang/zusatz/' + l + '.json')['bp.ua.jc.minderung.pruef'].includes(zusage[l]));
+    ok('[vb-minderung-pruef] „frühestens nach einem Monat“ liest sich nicht als Zusage (ar, fa, fa-AF, ps, so)', alt.length === 0, alt);
+  }
   const vs = fs.readFileSync(path.join(ROOT, 'erweiterungen/vorschau.js'), 'utf8');
   ok('[vb-minderung-pruef] vorschau.js zeigt die Prüfpunkte beim Minderungsbescheid', /pruefHinweis\(p, unterartStand\[p\]\)/.test(vs) && vs.includes("tA('bp.ua.jc.minderung.pruef'"));
   const pf = lies('src/lang/pflege/de.json')['pfl.ui.bed.kein3'];

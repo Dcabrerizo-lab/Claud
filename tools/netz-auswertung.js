@@ -8,6 +8,11 @@
 //                   Ziele der Google-/Firebase-Diagnose (TELEMETRIE) im Mitschnitt sind nur ein Hinweis: Andere Apps des Emulator-Abbilds
 //                   (z. B. Google Messages, Play-Dienste) nutzen Firebase selbst. ML Kit (gebündelt) sendet über Datatransport im
 //                   App-Prozess, also unter der UID der App – das fangen die Zähler. Beleg dazu: Logcat der App „backend 'cct' is not registered“.
+//                   Ausnahme „Schrift der WebView“ (Issue #275, nur Hinweis, kein Befund): Die WebView (Chromium) fragt beim Start den
+//                   Schriftanbieter der Google Play-Dienste nach der Emoji-Schrift. Liegt sie dort noch nicht, laden die Play-Dienste sie von
+//                   fonts.gstatic.com und rechnen den Verkehr der anfragenden App zu (Marke 0x6001). Gilt nur, wenn ALLES zutrifft:
+//                   Kernel-Zähler der App bestätigt 0, kein Socket der App, die ganze Datenzählung der App trägt die Marke 0x6001,
+//                   sie ist nicht größer als der Verkehr mit fonts.gstatic.com im Mitschnitt, und die Play-Dienste melden die Abfrage (FontLog).
 //   „unvollständig“ ein Beleg fehlt (keine UID-Zählung lesbar, Mitschnitt leer, ML Kit nicht ausgelöst, App nicht gestartet). → Job rot.
 //   „ok“            keine Verbindung der App. Alle anderen Ziele im Mitschnitt stammen vom System des Emulators (Google Play-Dienste,
 //                   Netzprüfung, Uhrzeit): Sie laufen unter anderen UIDs, deshalb bleiben die Zähler der App bei 0 (Begründung im Bericht).
@@ -54,13 +59,13 @@ function ipAus(d, link) {
   else if (link === 276) { off = 20; typ = d.length >= 20 ? d.readUInt16BE(0) : 0; }
   else return null;
   const b = d.subarray(off);
-  let proto, src, dst, l4;
+  let proto, src, dst, l4, ipLen = 0;
   if (typ === 0x0800 && b.length >= 20 && (b[0] >> 4) === 4) {
-    const ihl = (b[0] & 15) * 4; proto = b[9]; src = [...b.subarray(12, 16)].join('.'); dst = [...b.subarray(16, 20)].join('.'); l4 = b.subarray(ihl);
+    const ihl = (b[0] & 15) * 4; ipLen = b.readUInt16BE(2); proto = b[9]; src = [...b.subarray(12, 16)].join('.'); dst = [...b.subarray(16, 20)].join('.'); l4 = b.subarray(ihl);
   } else if (typ === 0x86dd && b.length >= 40) {
-    proto = b[6]; src = v6(b.subarray(8, 24)); dst = v6(b.subarray(24, 40)); l4 = b.subarray(40);
+    ipLen = 40 + b.readUInt16BE(4); proto = b[6]; src = v6(b.subarray(8, 24)); dst = v6(b.subarray(24, 40)); l4 = b.subarray(40);
   } else return null;
-  const r = { proto: proto === 6 ? 'tcp' : proto === 17 ? 'udp' : proto === 1 || proto === 58 ? 'icmp' : 'ip' + proto, src, dst, sport: 0, dport: 0 };
+  const r = { proto: proto === 6 ? 'tcp' : proto === 17 ? 'udp' : proto === 1 || proto === 58 ? 'icmp' : 'ip' + proto, src, dst, sport: 0, dport: 0, ipLen };
   if ((proto === 6 || proto === 17) && l4.length >= 8) {
     r.sport = l4.readUInt16BE(0); r.dport = l4.readUInt16BE(2);
     const nutz = proto === 6 ? (l4.length >= 20 ? l4.subarray((l4[12] >> 4) * 4) : Buffer.alloc(0)) : l4.subarray(8);
@@ -107,6 +112,13 @@ function sniAus(b) {
     }
   } catch (e) { /* abgeschnittenes Paket */ }
   return null;
+}
+const SCHRIFT_MARKE = '0x6001', SCHRIFT_ZIEL = 'fonts.gstatic.com';
+// Verkehr mit fonts.gstatic.com während der App-Zeit (Bytes auf IP-Ebene, beide Richtungen; so zählt auch netstats)
+function schriftVerkehr(pakete, von, bis) {
+  const ips = new Set(); for (const p of pakete) if (p.dns && p.dns.antwort && p.dns.fragen[0] === SCHRIFT_ZIEL) for (const ip of p.dns.ips) ips.add(ip);
+  let n = 0; for (const p of pakete) if (!p.dns && p.ts >= von && p.ts <= bis + 60 && ((ips.has(p.dst) && p.dport === 443) || (ips.has(p.src) && p.sport === 443))) n += p.ipLen || 0;
+  return n;
 }
 const privat = (ip) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|169\.254\.|0\.|255\.|22[4-9]\.|23\d\.)/.test(ip) || /^(fe80|fc|fd|ff|::1$|::$)/i.test(ip);
 
@@ -155,6 +167,19 @@ function netstatsBytes(text, uid) {
   }
   return { bloecke: n, bytes, lesbar: gesehen };
 }
+// Wie netstatsBytes, aber nur Blöcke MIT Marke (tag ≠ 0x0): Verkehr, den ein Prozess ausdrücklich markiert hat (TrafficStats).
+// Liegt der ganze Verkehr einer UID unter einer Marke und der Kernel-Zähler der UID bei 0, hat ein anderer Prozess
+// (z. B. Google Play-Dienste) ihn der App zugerechnet (Issue #275: Schriften für die WebView, Marke 0x6001).
+function netstatsMarken(text, uid) {
+  const m = new Map(); let tag = '';
+  for (const z of String(text || '').split('\n')) {
+    const u = /\buid=(-?\d+)\b.*\btag=(0x[0-9a-f]+)/i.exec(z);
+    if (u) { tag = u[1] === String(uid) && !/^0x0+$/i.test(u[2]) ? u[2].toLowerCase() : ''; continue; }
+    if (!tag) continue;
+    const b = /\brb=(\d+).*\btb=(\d+)/.exec(z); if (b) m.set(tag, (m.get(tag) || 0) + Number(b[1]) + Number(b[2]));
+  }
+  return [...m.entries()].map(([t, bytes]) => ({ tag: t, bytes }));
+}
 function hexIp(h) {
   if (h.length === 8) return [6, 4, 2, 0].map((i) => parseInt(h.substr(i, 2), 16)).join('.');
   const w = []; for (let i = 0; i < 32; i += 8) { const s = h.substr(i, 8); w.push(s.substr(6, 2) + s.substr(4, 2), s.substr(2, 2) + s.substr(0, 2)); }
@@ -200,17 +225,29 @@ function entscheide(d) {
   if (d.bedienungExit !== 0) fehlt.push('Bedienablauf unvollständig (App-Start oder ML Kit, siehe bedienung.txt)');
   const ipt = d.iptables, ns = d.netstats;
   const iptGeprueft = ipt.gefunden > 0 && d.kontrolle.pakete > 0; // Zählregeln zählen nachweislich (Kontroll-Ping von root)
+  if (d.mobil === 'nein') fehlt.push('Emulator ohne Mobilfunk-Verbindung (mobil=nein): Messung nicht möglich, Lauf wiederholen');
   if (ipt.gefunden > 0 && !iptGeprueft) fehlt.push('Kontrollregel (root-Ping) hat nichts gezählt: Kernel-Zähler nicht bestätigt');
   const uidZaehlung = iptGeprueft || ns.lesbar;
   if (!uidZaehlung) fehlt.push('keine Zählung je App lesbar (iptables und netstats fehlen)');
   if (!d.pcapPakete) fehlt.push('Mitschnitt (pcap) fehlt oder ist leer');
   if (d.wlan !== 'aus') fehlt.push('WLAN war nicht aus: der Mitschnitt (nur Mobilfunk-Schnittstelle) wäre unvollständig');
   if (ipt.pakete > 0) gruende.push('Kernel-Zähler: ' + ipt.pakete + ' Pakete (' + ipt.bytes + ' Bytes) der App-UID nach außen');
-  if (ns.bytes > 0) gruende.push('Android-Datenzählung: ' + ns.bytes + ' Bytes für die App');
+  // Ausnahme „Schrift der WebView“ (Issue #275), Bedingungen siehe Kopf der Datei. SCHRIFT_MARKE ist ein Messwert, keine amtliche Angabe:
+  // In fünf Läufen (47217877558, 47224784628, 47238428396, 47240796854, 47245780067) deckte sich die Zählung unter dieser Marke auf das Byte
+  // und Paket mit den Verbindungen zu fonts.gstatic.com im Mitschnitt.
+  const marken = d.marken || [], markenSumme = marken.reduce((x, y) => x + y.bytes, 0);
+  const schrift = ns.bytes > 0 && iptGeprueft && ipt.pakete === 0 && !d.sockets.length && markenSumme === ns.bytes && marken.every((x) => x.tag === SCHRIFT_MARKE)
+    && d.schriftBytes > 0 && ns.bytes <= d.schriftBytes && d.schriftAbfragen > 0;
+  if (ns.bytes > 0 && !schrift) gruende.push('Android-Datenzählung: ' + ns.bytes + ' Bytes für die App');
   if (d.sockets.length) gruende.push('Sockets der App mit Ziel außerhalb: ' + d.sockets.map((s) => { const v = (d.appVerb || []).find((x) => x.ziel === s.ziel); return s.ziel + (v && v.namen.length ? ' (' + v.namen.join(', ') + ')' : ''); }).join(', '));
   const tele = d.ziele.filter((z) => z.phase === 'App-Zeit' && einordnen(z.namen).telemetrie);
   const hinweise = [];
   if (tele.length) hinweise.push('Diagnose-Ziele von Google/Firebase während der App-Zeit (' + (gruende.length ? 'nicht über die Sockets der App' : 'andere UID als die App, Zähler der App 0') + '): ' + tele.map((z) => z.namen.join('/') || z.ziel).join(', '));
+  const markeText = (l) => l.map((x) => x.tag + ': ' + x.bytes + ' Bytes').join(', ');
+  if (schrift) hinweise.push('Schrift der WebView (kein Verkehr der App): Die Google Play-Dienste haben ' + ns.bytes + ' Bytes von fonts.gstatic.com geladen und SoLo zugerechnet (Marke ' + SCHRIFT_MARKE + '). Die WebView hat beim Start Schriften (auch die Emoji-Schrift) beim Schriftanbieter der Play-Dienste angefragt (' + d.schriftAbfragen + ' Abfragen im Logcat „FontLog“). SoLo selbst hat nichts gesendet: Kernel-Zähler 0, kein Socket. In den Android-Einstellungen erscheint die Menge trotzdem unter „Datennutzung“ von SoLo (Issue #275).');
+  else if (ns.bytes > 0 && ipt.pakete === 0 && iptGeprueft && !d.sockets.length && marken.length) hinweise.push('Zurechnung durch einen anderen Prozess: Der Kernel-Zähler der App steht auf 0 und die App hatte keinen Socket nach außen, die Android-Datenzählung trägt aber eine Marke (' + markeText(marken) + '). Das ist nicht als Schrift der WebView belegt (Verkehr mit fonts.gstatic.com im Mitschnitt: ' + (d.schriftBytes || 0) + ' Bytes, Abfragen im FontLog: ' + (d.schriftAbfragen || 0) + '), darum Befund.');
+  const k = d.kontrollApp;
+  if (k && k.pkg && k.bytes > 0) hinweise.push('Kontroll-App ' + k.pkg + ' (UID ' + k.uid + ', WebView, vor SoLo gestartet): ' + k.bytes + ' Bytes laut Android-Datenzählung' + (k.marken.length ? ' (Marke ' + markeText(k.marken) + ')' : '') + ', Kernel-Zähler ' + k.iptables.pakete + ' Pakete. Der Download entsteht also ohne SoLo.');
   return { ergebnis: gruende.length ? 'befund' : fehlt.length ? 'unvollständig' : 'ok', gruende, fehlt, hinweise };
 }
 
@@ -218,7 +255,7 @@ function bericht(d, e) {
   const t = (s) => new Date(s * 1000).toISOString().replace('T', ' ').slice(0, 19);
   const L = [];
   L.push('# Netzmitschnitt der Android-App (Emulator)', '');
-  L.push('Ergebnis: **' + (e.ergebnis === 'ok' ? 'OK – SoLo hat keine Verbindung aufgebaut' : e.ergebnis === 'befund' ? 'BEFUND – die App hat Netzverkehr' : 'UNVOLLSTÄNDIG – ein Beleg fehlt') + '**', '');
+  L.push('Ergebnis: **' + (e.ergebnis === 'ok' ? 'OK – ' + (d.name || 'SoLo') + ' hat keine Verbindung aufgebaut' : e.ergebnis === 'befund' ? 'BEFUND – die App hat Netzverkehr' : 'UNVOLLSTÄNDIG – ein Beleg fehlt') + '**', '');
   for (const g of e.gruende) L.push('- Befund: ' + g);
   for (const g of e.fehlt) L.push('- Fehlt: ' + g);
   for (const g of e.hinweise) L.push('- Hinweis: ' + g);
@@ -229,6 +266,9 @@ function bericht(d, e) {
   L.push('| Kernel-Zähler (iptables/ip6tables, Regeln: ' + d.iptables.gefunden + ') | ' + d.iptables.pakete + ' Pakete, ' + d.iptables.bytes + ' Bytes | 0 |');
   L.push('| Kontrolle der Zählregeln (root sendet 2 Pings) | ' + d.kontrolle.pakete + ' Pakete | > 0 (Regeln zählen) |');
   L.push('| Android-Datenzählung (netstats) | ' + (d.netstats.lesbar ? d.netstats.bytes + ' Bytes' : 'nicht lesbar') + ' | 0 |');
+  L.push('| davon mit Marke (von einem Prozess markiert, TrafficStats) | ' + ((d.marken || []).length ? d.marken.map((x) => x.tag + ': ' + x.bytes + ' Bytes').join(', ') : 'keine') + ' | keine |');
+  if (d.kontrollApp && d.kontrollApp.pkg) { const k = d.kontrollApp; L.push('| Kontroll-App mit WebView, vor SoLo gestartet (Issue #275) | ' + k.pkg + ' / UID ' + k.uid + ': ' + k.bytes + ' Bytes laut Android-Datenzählung' + (k.marken.length ? ' (Marke ' + k.marken.map((x) => x.tag + ': ' + x.bytes).join(', ') + ')' : '') + ', Kernel-Zähler ' + k.iptables.pakete + ' Pakete, gestartet: ' + (k.gestartet ? 'ja' : 'nein') + ' | – (zeigt, ob Schriften auch ohne SoLo geladen und einer App zugerechnet werden) |'); }
+  L.push('| Schriftanbieter der Play-Dienste: Abfragen der WebView (Logcat „FontLog“) / Verkehr mit fonts.gstatic.com in der App-Zeit | ' + (d.schriftAbfragen || 0) + ' / ' + (d.schriftBytes || 0) + ' Bytes | – (Play-Dienste, eigene UID; Issue #275) |');
   L.push('| Sockets der App nach außen (/proc/net, alle 0,3 s) | ' + (d.sockets.length || 'keine') + ' | keine |');
   L.push('| Geplante Hintergrund-Aufgaben der App | ' + d.jobs + ' (sofort ausgeführt) | 0 |');
   L.push('| Pakete im Mitschnitt (alle Apps und System) | ' + d.pcapPakete + ' | > 0 (System des Emulators) |');
@@ -266,16 +306,34 @@ function auswerten(ordner, pcapDatei) {
   const bed = lies('bedienung.txt'), ml = /ML Kit erkannte: (.*)/.exec(bed);
   const nsV = netstatsBytes(lies('netstats-vorher.txt'), uid), nsN = netstatsBytes(lies('netstats-nachher.txt'), uid);
   const d = {
-    pkg: 'com.Sozialleistungslotse.test', uid, von, bis: bis || von,
+    // Paket und Variante aus tools/netz-mitschnitt.sh (APP_PKG/VARIANTE; SoLo Pflege & Rente: com.Sozialleistungslotse.pflege.test)
+    pkg: ab.paket || 'com.Sozialleistungslotse.test', name: ab.variante === 'pflege' ? 'SoLo Pflege & Rente' : 'SoLo', uid, von, bis: bis || von,
     installiert: ab.installiert === 'ja', bedienungExit: ab.bedienung_exit === undefined ? -1 : Number(ab.bedienung_exit),
     iptables: iptablesPakete(lies('iptables-nachher.txt'), uid), kontrolle: iptablesPakete(lies('iptables-nachher.txt'), '0'),
     netstats: { lesbar: nsN.lesbar, bytes: Math.max(0, nsN.bytes - nsV.bytes) },
+    marken: (() => { const v = new Map(netstatsMarken(lies('netstats-vorher.txt'), uid).map((x) => [x.tag, x.bytes])); return netstatsMarken(lies('netstats-nachher.txt'), uid).map((x) => ({ tag: x.tag, bytes: x.bytes - (v.get(x.tag) || 0) })).filter((x) => x.bytes > 0); })(),
+    kontrollApp: (() => {
+      const k = ab.kontrolle_paket, ku = ab.kontrolle_uid; if (!k || !ku) return null;
+      const v = lies('netstats-kontrolle-vorher.txt'), n = lies('netstats-kontrolle.txt');
+      const mv = new Map(netstatsMarken(v, ku).map((x) => [x.tag, x.bytes]));
+      return { pkg: k, uid: ku, gestartet: !!ab.kontrolle_pid, bytes: Math.max(0, netstatsBytes(n, ku).bytes - netstatsBytes(v, ku).bytes), marken: netstatsMarken(n, ku).map((x) => ({ tag: x.tag, bytes: x.bytes - (mv.get(x.tag) || 0) })).filter((x) => x.bytes > 0), iptables: iptablesPakete(lies('iptables-nachher.txt'), ku) };
+    })(),
     sockets: sockets(lies('sockets.txt')),
-    jobs: Number(ab.jobs || 0), wlan: ab.wlan || '', autofill: ab.autofill_dienst || '', webview: ab.webview || '',
+    jobs: Number(ab.jobs || 0), wlan: ab.wlan || '', mobil: ab.mobil || '', autofill: ab.autofill_dienst || '', webview: ab.webview || '',
     cct: (() => { const pids = String(ab.pids || '').split(/[ ,]+/).filter(Boolean); return lies('logcat-auszug.txt').split('\n').filter((z) => /backend 'cct' is not registered/.test(z) && pids.some((p) => new RegExp('^\\S+\\s+\\S+\\s+' + p + '\\s').test(z))).length; })(), mlkit: ml && /Bescheid|Jobcenter|Betrag/i.test(ml[1]) ? ml[1].trim().replace(/\|/g, '/').slice(0, 80) : '',
     pcapPakete: pcap.pakete.length, pcapFehler: pcap.fehler || ''
   };
   d.ziele = ziele(pcap.pakete, von, bis || von);
+  d.schriftBytes = schriftVerkehr(pcap.pakete, von, bis || von);
+  // Abfragen in der Form der WebView (Chromium AndroidFontLookupImpl.createFontQuery: „name=…&weight=…&besteffort=false“) im Logcat der Play-Dienste
+  // Nur Abfragen in der App-Zeit (Logcat-Zeit ohne Jahr, Emulator läuft in UTC; Jahr aus dem App-Start).
+  const jahr = new Date((von || 0) * 1000).getUTCFullYear();
+  d.schriftAbfragen = lies('logcat-schrift.txt').split('\n').filter((z) => {
+    if (!/FontLog\s*: Received query name=[^,]*&besteffort=false/.test(z)) return false;
+    const m = /^(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)/.exec(z); if (!m) return false;
+    const ts = Date.UTC(jahr, m[1] - 1, +m[2], +m[3], +m[4], +m[5]) / 1000;
+    return ts >= von - 2 && ts <= (bis || von) + 2;
+  }).length;
   d.appVerb = appVerbindungen(pcap.pakete, d.sockets);
   const e = entscheide(d);
   if (d.pcapFehler) e.fehlt.push('pcap: ' + d.pcapFehler);
@@ -344,6 +402,49 @@ function selbsttest() {
   ok('netstats > 0: Befund', a.e.ergebnis === 'befund' && /100 Bytes/.test(a.e.gruende.join()), a.e);
   ok('Logcat: verworfene Datatransport-Ereignisse der App gezählt (nur App-Prozess)', a.d.cct === 1, a.d.cct);
   ok('Bericht enthält Tabelle der Ziele', /connectivitycheck\.gstatic\.com/.test(a.text));
+  // Ausnahme „Schrift der WebView“ (#275): Marke 0x6001, Kernel-Zähler 0, kein Socket, Verkehr mit fonts.gstatic.com, FontLog
+  const kern0 = '       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n       2      168            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 0\n';
+  const ns = (tag, rb) => '  ident=[{type=0}] uid=10190 set=FOREGROUND tag=0x0\n      st=1 rb=' + rb + ' rp=1 tb=0 tp=0 op=0\nUID tag stats:\n  ident=[{type=0}] uid=10190 set=FOREGROUND tag=' + tag + '\n      st=1 rb=' + rb + ' rp=1 tb=0 tp=0 op=0\n';
+  const sPkts = [[210, eth(0x0800, ip4('10.0.2.3', G, 17, udp(53, 40002, dnsA('fonts.gstatic.com', '142.250.9.9'))))], [211, eth(0x0800, ip4('142.250.9.9', G, 17, udp(443, 40003, Buffer.alloc(972))))]];
+  const sPcap = Buffer.concat([kopf, ...pkts.slice(0, 3).concat(sPkts).map(([ts, d]) => { const h = Buffer.alloc(16); h.writeUInt32LE(Math.floor(ts), 0); h.writeUInt32LE(Math.round((ts % 1) * 1e6), 4); h.writeUInt32LE(d.length, 8); h.writeUInt32LE(d.length, 12); return Buffer.concat([h, d]); })]);
+  fs.writeFileSync(path.join(tmp, 's.pcap'), sPcap);
+  const fontlog = '01-01 00:04:00.239  1172  2226 I FontLog : Received query name=Noto Color Emoji Compat&weight=400&besteffort=false, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]\n';
+  schreib('iptables-nachher.txt', kern0); schreib('sockets.txt', ''); schreib('netstats-nachher.txt', ns('0x6001', 1000)); schreib('logcat-schrift.txt', fontlog);
+  a = auswerten(tmp, path.join(tmp, 's.pcap'));
+  ok('Schrift der WebView (Marke 0x6001, fonts.gstatic.com, FontLog): ok mit Hinweis', a.e.ergebnis === 'ok' && /Schrift der WebView/.test(a.e.hinweise.join()) && a.d.schriftBytes === 1000, [a.e, a.d.schriftBytes]);
+  schreib('netstats-nachher.txt', ns('0x6001', 1001));
+  ok('Schrift: mehr zugerechnet als Verkehr mit fonts.gstatic.com: Befund', auswerten(tmp, path.join(tmp, 's.pcap')).e.ergebnis === 'befund');
+  schreib('netstats-nachher.txt', ns('0x1234', 1000));
+  ok('Schrift: andere Marke: Befund', auswerten(tmp, path.join(tmp, 's.pcap')).e.ergebnis === 'befund');
+  schreib('netstats-nachher.txt', ns('0x6001', 1000)); schreib('logcat-schrift.txt', '');
+  ok('Schrift: ohne FontLog-Abfrage: Befund', auswerten(tmp, path.join(tmp, 's.pcap')).e.ergebnis === 'befund');
+  schreib('logcat-schrift.txt', fontlog.replace('00:04:00', '00:09:00'));
+  ok('Schrift: FontLog-Abfrage außerhalb der App-Zeit: Befund', auswerten(tmp, path.join(tmp, 's.pcap')).e.ergebnis === 'befund');
+  schreib('logcat-schrift.txt', fontlog);
+  ok('Schrift: ohne Verkehr mit fonts.gstatic.com im Mitschnitt: Befund', auswerten(tmp, path.join(tmp, 'a.pcap')).e.ergebnis === 'befund');
+  schreib('netstats-nachher.txt', '  ident=[{type=0}] uid=10190 set=FOREGROUND tag=0x0\n      st=1 rb=1000 rp=1 tb=0 tp=0 op=0\n');
+  ok('Schrift: Datenzählung ohne Marke: Befund', auswerten(tmp, path.join(tmp, 's.pcap')).e.ergebnis === 'befund');
+  // Eigener Verkehr von SoLo bleibt ein Befund, auch wenn zugleich alle Zeichen der Schrift-Ausnahme vorliegen (unabhängige Prüfung 05.12.2026)
+  const befundMit = (re) => { const x = auswerten(tmp, path.join(tmp, 's.pcap')).e; return x.ergebnis === 'befund' && re.test(x.gruende.join()) && !/Schrift der WebView \(kein Verkehr/.test(x.hinweise.join()); };
+  schreib('netstats-nachher.txt', ns('0x6001', 1000));
+  schreib('iptables-nachher.txt', kern0.replace('       0        0', '       3      180'));
+  ok('Schrift-Zeichen, aber Kernel-Zähler der App > 0: Befund', befundMit(/Kernel-Zähler: 3 Pakete/) && befundMit(/Android-Datenzählung/));
+  schreib('iptables-nachher.txt', kern0); schreib('sockets.txt', '1.0 3: 0F02000A:C350 0202D9AC:01BB 01 00000000:00000000 00:00000000 00000000 10190\n');
+  ok('Schrift-Zeichen, aber Socket der App nach außen: Befund', befundMit(/Sockets der App/) && befundMit(/Android-Datenzählung/));
+  schreib('sockets.txt', '');
+  schreib('netstats-nachher.txt', '  ident=[{type=0}] uid=10190 set=FOREGROUND tag=0x0\n      st=1 rb=1000 rp=1 tb=0 tp=0 op=0\nUID tag stats:\n  ident=[{type=0}] uid=10190 set=FOREGROUND tag=0x6001\n      st=1 rb=600 rp=1 tb=0 tp=0 op=0\n');
+  ok('Schrift: nur ein Teil der Datenzählung trägt die Marke (Rest eigener Verkehr): Befund', befundMit(/Android-Datenzählung: 1000 Bytes/));
+  schreib('netstats-nachher.txt', '  ident=[{type=0}] uid=10190 set=FOREGROUND tag=0x0\n      st=1 rb=1000 rp=1 tb=0 tp=0 op=0\nUID tag stats:\n  ident=[{type=0}] uid=10190 set=FOREGROUND tag=0x6001\n      st=1 rb=600 rp=1 tb=0 tp=0 op=0\n  ident=[{type=0}] uid=10190 set=FOREGROUND tag=0xffffff01\n      st=1 rb=400 rp=1 tb=0 tp=0 op=0\n');
+  ok('Schrift: zweite Marke neben 0x6001 (z. B. Download-Dienst): Befund', befundMit(/Android-Datenzählung: 1000 Bytes/));
+  schreib('netstats-nachher.txt', ns('0x6001', 1000));
+  schreib('iptables-nachher.txt', kern0.replace('       2      168', '       0        0'));
+  ok('Schrift-Zeichen, aber Zählregeln nicht bestätigt (Kontroll-Ping 0): Befund', befundMit(/Android-Datenzählung/));
+  schreib('iptables-nachher.txt', '');
+  ok('Schrift-Zeichen, aber kein Kernel-Zähler vorhanden: Befund', befundMit(/Android-Datenzählung/));
+  schreib('iptables-nachher.txt', kern0); schreib('logcat-schrift.txt', fontlog.replace('Received query name=Noto Color Emoji Compat&weight=400&besteffort=false', 'Download finished for https://fonts.gstatic.com/s/a/x.ttf'));
+  ok('Schrift: FontLog ohne Abfrage in der Form der WebView: Befund', befundMit(/Android-Datenzählung/));
+  schreib('logcat-schrift.txt', fontlog);
+  ok('Schrift: Ausgangslage danach wieder ok mit Hinweis', (() => { const x = auswerten(tmp, path.join(tmp, 's.pcap')).e; return x.ergebnis === 'ok' && /Schrift der WebView/.test(x.hinweise.join()); })());
   schreib('netstats-nachher.txt', 'nichts');
   schreib('iptables-nachher.txt', '       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 0\n');
   a = auswerten(tmp, path.join(tmp, 'a.pcap'));

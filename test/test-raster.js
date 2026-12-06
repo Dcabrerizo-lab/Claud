@@ -103,7 +103,8 @@ function pruefe(e) {
   // Miete über der Angemessenheitsgrenze: zusätzlich mit der Grenze gerechnet, Einstufung aus beiden
   const kduG = Ref.kduGrenze(e);
   if (kduG && (Number(e.miete) || 0) > kduG) { gg.level = Ref.zusammen(gg.level, Ref.grundsicherungsgeld(Ref.haushalt({ ...e, miete: kduG })).level); kduZahl++; }
-  gg.level = Ref.kappe(e, 'ggeld', gg.level);
+  const wB = Ref.wohngeld(h), wgLo = (wB.level === 'ja' || wB.level === 'vielleicht') && wB.betrag && wB.betrag[0] >= 10 ? wB.betrag[0] : 0;
+  gg.level = Ref.kappe(e, 'ggeld', gg.level, gg0.luecke, wgLo);
   if (e2) {
     const g2 = Ref.grundsicherungsgeld(h2), s2 = zahlAus(r.ggeld, 'zuk.betragEins', 'a');
     if (gg0.level !== 'na' && !(gg0.level === 'nein' && g2.level === 'nein') && g2.level === 'ja' && s2 !== r10c(g2.luecke)) melde('Grundsicherungsgeld: Betrag nach der neuen Leistung', e, { app: s2, ref: g2.luecke });

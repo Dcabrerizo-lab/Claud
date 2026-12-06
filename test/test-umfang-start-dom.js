@@ -42,7 +42,8 @@ check('Bau: Pflege-App unverändert (UMFANG gilt dort nicht)', render({ variante
 const SPR_NEU = ['so', 'ps', 'fa-AF'];
 check('Bau: keine Sprache ausgeblendet (Start und voll)', Array.isArray(UMFAENGE.start.sprachenAus) && UMFAENGE.start.sprachenAus.length === 0 && !UMFAENGE.voll.sprachenAus);
 check('Bau: Start-Datei und volle Fassung mit leerem SPRACHEN_AUS', /var SPRACHEN_AUS = \[\];/.test(start.html) && /var SPRACHEN_AUS = +\[\];/.test(voll.html));
-check('Bau: Start-Datei, volle Fassung und SoLo Pflege & Rente mit allen 12 Sprachdaten', LANGS.filter((l) => l !== 'de').every((l) => start.html.includes('id="solo-sprache-' + l + '"') && voll.html.includes('id="solo-sprache-' + l + '"')) && (() => { const p = render({ variante: 'pflege', umfang: 'start' }); return LANGS.filter((l) => l !== 'de').every((l) => p.html.includes('id="solo-sprache-' + l + '"')); })());
+// SoLo Pflege & Rente bietet Paschtu und Somali seit 05.12.2026 nicht an (VARIANTEN.pflege.sprachenAus, test/test-variante-gruen.js): dort 10 Sprachdaten
+check('Bau: Start-Datei und volle Fassung mit allen 12 Sprachdaten, SoLo Pflege & Rente mit 10 (ohne Paschtu und Somali)', LANGS.filter((l) => l !== 'de').every((l) => start.html.includes('id="solo-sprache-' + l + '"') && voll.html.includes('id="solo-sprache-' + l + '"')) && (() => { const p = render({ variante: 'pflege', umfang: 'start' }); return LANGS.filter((l) => l !== 'de').every((l) => p.html.includes('id="solo-sprache-' + l + '"') === !['ps', 'so'].includes(l)) && /var SPRACHEN_AUS = \["ps","so"\];/.test(p.html); })());
 for (const l of SPR_NEU) { const fehlt = Object.keys(I18N.de).filter((k) => typeof I18N[l][k] !== 'string' || (!I18N[l][k].trim() && I18N.de[k].trim())); check('Texte ' + l + ' (Start): kein Schlüssel fehlt oder ist leer, auch Pflege (pfl.*)', fehlt.length === 0 && Object.keys(I18N.de).filter((k) => k.startsWith('pfl.')).length > 400, fehlt.slice(0, 8)); }
 { // Dari: ein Wort für „Bescheid“ (Amt): تصمیم رسمی; kein فیصله/حکم für Bescheide des Amts, kein Iran-Persisch دادگاه/فیش حقوقی (Entwurf 02.12.2026)
   const amt = Object.keys(I18N.de).filter((k) => /[Bb]escheid/.test(I18N.de[k]) && !/Mahnbescheid|Vollstreckungsbescheid|Mahn- und/.test(I18N.de[k]));
@@ -84,7 +85,10 @@ function app(html, store, hash) {
   const w = dom.window, d = w.document;
   return { w, d, $: (id) => d.getElementById(id), errors, ansicht: () => d.getElementById('app').getAttribute('data-ansicht'), zu: () => w.close() };
 }
-const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
+// Feste Pausen x6: unter Last (Mutationstest, parallele Teile) reichten 3–10 ms nicht (rot am 6.12.2026). Kostet insgesamt nur wenige Sekunden.
+const warte = (ms) => new Promise((r) => setTimeout(r, (ms || 5) * 6));
+// Wartet, bis die Bedingung erfüllt ist (höchstens ms). Feste Pausen von 5–10 ms reichen unter Last nicht (Mutationstest 6.12.2026).
+const warteBis = async (fn, ms = 3000) => { const ende = Date.now() + ms; while (Date.now() < ende) { try { if (fn()) return true; } catch (e) { /* noch nicht da */ } await new Promise((r) => setTimeout(r, 20)); } return false; };
 const sichtbar = (el) => !!el && !el.hidden && !el.closest('[hidden], .umfang-aus, .var-aus');
 // Wege in die ausgeblendeten Bereiche: Knöpfe/Links mit diesen Namen oder Kennungen
 const WEG_TEXT = /Geld und Schulden|Schulden-Liste|Haushaltsplan|Haushaltsbuch|Pfändung|P-Konto|ziehe aus|Spartipp|Sparen im Alltag|Geld sparen|Krisen-Check/i;
@@ -379,13 +383,13 @@ const DATEN = {
     g.w.__solo.beratung(true); await warte(5);
     for (const nm of ['Klient A', 'Klient B']) { // der erste leere Vorgang bekommt nur den Namen, der zweite ist neu
       g.$('vgPlus').click(); await warte(5);
-      g.$('vgNameNeu').value = nm; g.$('vgNeuForm').dispatchEvent(new g.w.Event('submit', { cancelable: true })); await warte(10);
+      g.$('vgNameNeu').value = nm; g.$('vgNeuForm').dispatchEvent(new g.w.Event('submit', { cancelable: true }));
+      await warteBis(() => new RegExp(nm).test(g.$('setHaushalte').textContent));
     }
     g.w.__solo.beratung(false); await warte(5);
-    g.d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(300); // Umschalten und Adresse erst ganz abschließen lassen
-    g.d.querySelector('#appnav button[data-ansicht="ordner"]').click(); await warte(10);
-    // bei ausgelastetem Rechner kann das Umschalten länger dauern: bis zu 3 s auf den Zustand warten
-    for (let t = 0; t < 3000 && !(sichtbar(g.$('setHaushalte')) && sichtbar(g.$('orInhaltH'))); t += 50) await warte(50);
+    g.d.querySelector('#appnav button[data-ansicht="start"]').click(); await warte(5);
+    g.d.querySelector('#appnav button[data-ansicht="ordner"]').click();
+    await warteBis(() => sichtbar(g.$('setHaushalte')) && sichtbar(g.$('orInhaltH')) && /Klient B/.test(g.$('orInhaltH').textContent));
     check('Gegenprobe zwei Vorgänge: Liste bleibt sichtbar (Wechseln, Löschen)', sichtbar(g.$('setHaushalte')) && g.d.querySelectorAll('#setHaushalte .vg-liste li').length >= 3, g.d.querySelectorAll('#setHaushalte .vg-liste li').length);
     check('Gegenprobe zwei Vorgänge: Überschrift mit Namen', sichtbar(g.$('orInhaltH')) && /Klient B/.test(g.$('orInhaltH').textContent), g.$('orInhaltH').textContent);
     check('Gegenprobe: Einstellungen „Sicherheit“ mit PIN-Schalter', (g.w.__solo.unterseite('einst', 'sicher'), !!g.$('vgPinSchalter')));
@@ -444,7 +448,8 @@ const DATEN = {
     const p = render({ variante: 'pflege' });
     const IP = new Function(p.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N;')();
     check('SoLo Pflege & Rente: Pflege-Texte in so/ps fehlen weiter (Deutsch mit Hinweis), Dari vorhanden', ['so', 'ps'].every((l) => !('pfl.text.1.1.0' in IP[l]) && !('pfl.pu.h' in IP[l])) && 'pfl.text.1.1.0' in IP['fa-AF']);
-    check('SoLo Pflege & Rente: Hinweis „ungeprüft“ abgeschaltet', /var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' \? \[\]/.test(p.html) && /var VARIANTE = "pflege";/.test(p.html));
+    // Seit 05.12.2026 (Verkaufsprüfung Pflege, Sprachen F5): in der Variante Hinweis für alle Fremdsprachen, SoLo unverändert so, ps, fa-AF
+    check('SoLo Pflege & Rente: Hinweis „ungeprüft“ für alle Fremdsprachen', /var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' \? \['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'\] : \['so', 'ps', 'fa-AF'\];/.test(p.html) && /var VARIANTE = "pflege";/.test(p.html));
   }
 
   // alle 13 Sprachen: keine leeren Texte auf Start, Ordner, Einstellungen, Hilfe

@@ -136,5 +136,9 @@
   "t.gsa.essenTag": "Dafür gibt es {betrag} für jeden Arbeitstag (Betrag für {jahr}).",
   "t.gsa.antrag": "Die Grundsicherung gibt es ab dem Anfang vom Monat. Gemeint ist der Monat, in dem der Antrag gestellt wird. Dafür müssen die Voraussetzungen in diesem Monat erfüllt sein. Wer erwerbsgemindert ist oder in einer Werkstatt arbeitet: Den Antrag am besten im Monat vom 18. Geburtstag stellen. Meistens gibt es die Grundsicherung dann für 12 Monate.",
   "t.gsa.erben": "Gut zu wissen: Die Erben müssen die Grundsicherung später nicht zurückzahlen.",
-  "t.hzp.wohngeld": "Wer für immer in einem Heim lebt, kann vielleicht Wohngeld bekommen. Das geht nur, wenn er keine Grundsicherung und keine Hilfe zum Lebensunterhalt bekommt. Das prüft die Wohngeldstelle."
+  "t.hzp.wohngeld": "Wer für immer in einem Heim lebt, kann vielleicht Wohngeld bekommen. Das geht nur, wenn er keine Grundsicherung und keine Hilfe zum Lebensunterhalt bekommt. Das prüft die Wohngeldstelle.",
+  "bp.esb.t": "Das ist eine Einspruchsentscheidung. Das heißt: Die Familienkasse hat über einen Einspruch entschieden. Ein neuer Einspruch geht nicht. Es geht nur die Klage beim Finanzgericht. Dafür ist 1 Monat Zeit (§ 47 FGO). Welches Finanzgericht, steht am Ende vom Brief in der Rechtsbehelfsbelehrung. Am besten schnell zu einer Beratungsstelle gehen.",
+  "bp.esb.hilfe": "Die Klage geht schriftlich an das Finanzgericht. Oder das Gericht schreibt sie in der Geschäftsstelle auf (§ 64 FGO). Einen Einspruch macht die App für diesen Brief nicht.",
+  "bp.erkl.kgEsb": "Das ist wohl eine Einspruchsentscheidung von der Familienkasse über Kindergeld. Ein neuer Einspruch geht nicht (§ 348 AO). Es geht nur die Klage beim Finanzgericht. Dafür ist 1 Monat Zeit (§ 47 FGO). Was genau gilt, steht am Ende vom Brief. SoLo rechnet Kindergeld-Bescheide nicht nach.",
+  "bp.pv.t": "Bei einer privaten Pflegeversicherung gibt es keinen Widerspruch mit Frist aus dem Gesetz. Du kannst der Versicherung deine Einwände schreiben. Du kannst ein neues Gutachten verlangen. Steht im Brief eine Frist für Einwände? Dann halte sie ein. Du kannst auch beim Sozialgericht klagen."
 }

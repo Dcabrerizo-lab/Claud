@@ -106,6 +106,35 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   await warte(30);
   check('Ohne Kinder: kein Hinweis auf die App SoLo', !$('varKinderHinweis'));
 
+  // Verkaufsreife-Prüfung Pflege 05.12.2026, Bereich Rechnen (Funde 1, 2, 3, 8, 10)
+  // Fund 1: Wohngeld läuft schon -> Grundsicherung im Alter höchstens „möglich“, Hinweis „nur statt Wohngeld“ in Sie-Form auf der Karte
+  // (§ 7 Abs. 1 Satz 1 Nr. 5 WoGG, https://www.gesetze-im-internet.de/wogg/__7.html, Abruf 05.12.2026)
+  const karteVar = (st, id) => { w.__solo.set(Object.assign(JSON.parse(JSON.stringify(leer)), st)); return V.filter(w.__solo.eval()).results.find((r) => r.id === id); };
+  const rentnerin = { gebJahr: 1952, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 968, miete: 480, plz: '91207', plzOrt: 'ja', mietstufe: '3', vermoegen: 2000 };
+  const gsaOhne = karteVar(rentnerin, 'gsa');
+  check('[vr-rechnen-1] Rentnerin ohne laufendes Wohngeld: Grundsicherung „wahrscheinlich“, kein Bezugs-Hinweis', !!gsaOhne && gsaOhne.level === 'ja' && !gsaOhne.tx.some((t) => t[0] === 'weg.wgBezug'), gsaOhne && [gsaOhne.level, gsaOhne.tx]);
+  const gsaWg = karteVar(Object.assign({}, rentnerin, { bezug: { wohngeld: true } }), 'gsa');
+  check('[vr-rechnen-1] Rentnerin bezieht Wohngeld: Grundsicherung höchstens „möglich“, Hinweis steht vorn', !!gsaWg && gsaWg.level === 'vielleicht' && gsaWg.tx[0][0] === 'weg.wgBezug', gsaWg && [gsaWg.level, gsaWg.tx]);
+  await warte(30);
+  const gsaDom = d.querySelector('#cards article[data-id="gsa"]');
+  check('[vr-rechnen-1] … Karte zeigt den Hinweis in Sie-Form', !!gsaDom && gsaDom.textContent.includes(de0['t.weg.wgBezug']) && /^Sie bekommen schon Wohngeld\./.test(de0['t.weg.wgBezug']) && !/\b(du|dein|deinem)\b/i.test(de0['t.weg.wgBezug']), de0['t.weg.wgBezug']);
+  // Fund 2: Werkstatt und „5 Jahre eingezahlt“ -> nicht „Die Wartezeit ist erfüllt“ (§ 43 Abs. 6, § 50 Abs. 2 SGB VI: 20 Jahre)
+  const werk = { gebJahr: 1996, emStd: 'unter3', em5: true, bhPerson: 'erwVor25', gdb: '100', wfbm: true, ek1Art: 'wfbm', ek1Netto: 240, wohnform: 'eltern', vermoegen: 0 };
+  const emW = karteVar(werk, 'emrente');
+  check('[vr-rechnen-2] Werkstatt, 5 Jahre eingezahlt: Erwerbsminderungsrente „möglich“ mit Werkstatt-Hinweis', !!emW && emW.level === 'vielleicht' && emW.tx.some((t) => t[0] === 'emrente.werkstatt') && !emW.tx.some((t) => t[0] === 'emrente.ja'), emW && [emW.level, emW.tx]);
+  const emO = karteVar(Object.assign({}, werk, { wfbm: false, ek1Art: 'ohne', ek1Netto: '', wohnform: '' }), 'emrente');
+  check('[vr-rechnen-2] Ohne Werkstatt, 5 Jahre eingezahlt: unverändert „wahrscheinlich“', !!emO && emO.level === 'ja' && emO.tx.some((t) => t[0] === 'emrente.ja'), emO && [emO.level, emO.tx]);
+  // Fund 3: Du-Form in sichtbaren Hinweisen der Sie-App
+  ['z.ggVsWg', 'z.ggBezug', 't.ggeld.gemischt', 't.weg.wgBezug'].forEach((k) => check('[vr-rechnen-3] ' + k + ' in Sie-Form', typeof de0[k] === 'string' && !/(^|[^\wäöüß])(du|dich|dir|dein\w*|Lass)(?![\wäöüß])/.test(de0[k]) && /Sie|Ihr/.test(de0[k]), de0[k]));
+  // Fund 8: Wertmarke nur mit H, Bl (blind, hilflos) kostenlos, nicht mit aG (§ 228 Abs. 4 SGB IX,
+  // https://www.gesetze-im-internet.de/sgb_9_2018/__228.html, Abruf 05.12.2026)
+  check('[vr-rechnen-8] Wertmarke kostenlos: Satz nennt aG nicht', !/aG/.test(de0['t.ausweis.frei']) && /Wertmarke/.test(de0['t.ausweis.frei']), de0['t.ausweis.frei']);
+  // Fund 10: „10,8 %“ mit Komma
+  w.__solo.set(Object.assign(JSON.parse(JSON.stringify(leer)), { gebJahr: 1964, bhPerson: 'erwNach25', gdb: '50', ek1Art: 'lohn', ek1Brutto: 2500, ek1Netto: 1800, miete: 600, mietstufe: '3', vermoegen: 0 }));
+  await warte(30);
+  const srDom = d.querySelector('#cards article[data-id="srente"]');
+  check('[vr-rechnen-10] Altersrente für schwerbehinderte Menschen: „10,8 %“ mit Komma', !!srDom && srDom.textContent.includes('10,8 %') && !srDom.textContent.includes('10.8'), srDom && srDom.textContent.slice(0, 300));
+
   // Ablauf in der Oberfläche: Sammelfrage
   w.__solo.set({}); store['lotse.state'] = undefined;
   $('goSelbst').click(); await warte(10); $('sen-selbst-check').click(); await warte(10);
@@ -128,14 +157,14 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   check('… dann Sammelfrage zu den Kindern', frage() === de['sux.q.kindLage'], frage());
   [...$('schritte').querySelectorAll('[data-k]')].find((b) => b.getAttribute('data-k') === 'kWaisen').click(); await warte(5);
   $('sfWeiter').click(); await warte(20);
-  check('Haken „Waisenrente“ → Frage kommt später bei den Einkommen (nächste Frage: Geburtsjahr)', frage() === de['sf.q.geb'], frage());
+  check('Haken „Waisenrente“ → Frage kommt später bei den Einkommen (nächste Frage: Geburtsjahr)', frage() === de['sux.q.gebAllein'], frage());
   check('Waisenrente-Frage im Pfad aktiv', FR.some((f) => f.id === 'waisen' && f.wenn(w.__solo.state())));
   check('Kind unter 18 mit Behinderung wählbar', (() => { const f = FR.find((x) => x.id === 'bhPerson'); return f.opts(w.__solo.state()).some((o) => o[0] === 'minder'); })());
   // Zurück zur Kinder-Frage, „Nein“ löscht alle Angaben zu Kindern
   for (let i = 0; i < 8 && frage() !== de['sux.q.kinder']; i++) { $('sfZurueck').click(); await warte(20); }
   wahl(de['sf.a.nein']); await warte(30);
   const sk = w.__solo.state();
-  check('„Nein“ → Kinder gelöscht, weiter mit dem Geburtsjahr', frage() === de['sf.q.geb'] && sk.kids === 0 && sk.kids14 === 0 && sk.young === 0 && !(Number(sk.waisen) > 0), [frage(), sk.kids, sk.waisen]);
+  check('„Nein“ → Kinder gelöscht, weiter mit dem Geburtsjahr', frage() === de['sux.q.gebAllein'] && sk.kids === 0 && sk.kids14 === 0 && sk.young === 0 && !(Number(sk.waisen) > 0), [frage(), sk.kids, sk.waisen]);
   check('Ohne Kinder: „Kind unter 18“ nicht wählbar', !FR.find((x) => x.id === 'bhPerson').opts(sk).some((o) => o[0] === 'minder'));
   $('sfIn').value = '1950'; $('sfWeiter').click(); await warte(20);
   check('Danach Sammelfrage „Trifft etwas davon zu?“', frage() === de['sux.q.lage'], frage());
@@ -179,6 +208,30 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   check('Einstellungen: „Für Fachkräfte“ am Ende', zeilen[zeilen.length - 1] === 'fach', zeilen);
   check('Löschen: ohne Schulden-Liste und Pfändungsrechner', !/Schulden|Pfändung/.test(de['clear.teil.mehr'] + de['l.einsKurz']) && !gebaut.html.includes("window.Schulden ? ['sl.ordner']"));
   check('Rückgängig in der Variante 30 Sekunden', /VAR_PFLEGE \? 30000 : 10000/.test(gebaut.html));
+  // Verkaufsprüfung Pflege 05.12.2026: Sie-Form in der Pflegegrad-Einschätzung (auch Einfache Sprache), Hilfe mit Bürgertelefon Pflege statt
+  // Schuldnerberatung, Hinweis „Übersetzung nicht muttersprachlich geprüft“ in allen Fremdsprachen der Variante.
+  {
+    const pa = () => $('pflegeAssist').textContent, hl = () => d.querySelector('#hilfeFenster .hilfe-liste');
+    w.__solo.lang('de'); await warte(30);
+    $('paStart').click(); await warte(20);
+    check('Pflegegrad-Einschätzung (Deutsch): Sie-Form', pa().includes('Am Ende sehen Sie, welcher Pflegegrad wahrscheinlich ist.') && pa().includes('Sie können jederzeit aufhören.') && !/\b(du|dein\w*|dir|dich)\b/i.test(pa()), pa().slice(0, 600));
+    check('Hilfe: Bürgertelefon Pflege mit Nummer zum Antippen, keine Schuldnerberatung', hl().textContent.includes(de['sen.ang.hilfe.bmg'] + ': 030 340 60 66-02') && !!hl().querySelector('a[href="tel:+4930340606602"][dir="ltr"]')
+      && !/Schuldnerberatung/.test($('hilfeFenster').textContent) && hl().textContent.includes(de['pu.tipp.beratung.kurz']), hl().textContent);
+    check('Hinweis „ungeprüft“: auf Deutsch versteckt', $('langUngeprueft').hidden && $('ungeprueftNotice').hidden);
+    const alle = new Function(gebaut.i18n.replace('if (typeof module !== "undefined") module.exports = I18N;', '') + '; return I18N;')();
+    for (const l of ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF']) {
+      w.__solo.lang(l); await warte(60);
+      const h1 = $('langUngeprueft'), h2 = $('ungeprueftNotice');
+      check('Hinweis „ungeprüft“ (' + l + '): unter der Sprachwahl und über den Ergebnissen, in der Sprache', !h1.hidden && !h2.hidden && h1.textContent === alle[l]['lang.ungeprueft'] && h2.textContent === alle[l]['lang.ungeprueft'] && h1.textContent !== de['lang.ungeprueft'], h1.textContent);
+      check('Hilfe (' + l + '): Bürgertelefon in der Sprache, Nummer bleibt', hl().textContent.includes(alle[l]['sen.ang.hilfe.bmg'] + ': 030 340 60 66-02') && alle[l]['sen.ang.hilfe.bmg'] !== de['sen.ang.hilfe.bmg'], hl().textContent);
+    }
+    w.__solo.lang('de'); await warte(30);
+    check('Zurück auf Deutsch: Hinweis „ungeprüft“ wieder versteckt', $('langUngeprueft').hidden && $('ungeprueftNotice').hidden);
+    // Einfache Sprache: Sie-Fassung (src/lang/sie/einfach.json) statt der einfachen Du-Fassung
+    $('einfacheSpracheBtn').click(); await warte(80);
+    check('Pflegegrad-Einschätzung (Einfache Sprache): Sie-Form', pa().includes('Sie antworten mit Ja oder Nein.') && pa().includes('Sie können jederzeit aufhören.') && !/\b(du|dein\w*|dir|dich)\b/i.test(pa()), pa().slice(0, 600));
+    $('einfacheSpracheBtn').click(); await warte(40);
+  }
   check('Keine Skriptfehler im Ablauf', errors.length === 0, errors);
   console.log(fails ? fails + ' Fehler' : 'Variante Pflege, kurzer Pfad: alles ok');
   process.exit(fails ? 1 : 0);

@@ -9,7 +9,8 @@ const path = require('path');
 const { render, ROOT } = require('./build.js');
 
 const APP = path.join(ROOT, 'app');
-const WWW = path.join(APP, 'www');
+// APP_WWW: anderer Zielordner, nur für Tests (test/app-test-pflege.js baut die Variante in einen eigenen Ordner, app/www bleibt unberührt)
+const WWW = process.env.APP_WWW ? path.resolve(process.env.APP_WWW) : path.join(APP, 'www');
 const MODS = path.join(APP, 'node_modules');
 
 function need(p, hint) {
@@ -133,7 +134,8 @@ html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
 });
 if (!skriptNr) throw new Error('App-Build: keine Skripte gefunden');
 html = html.replace(/ onsubmit="return false"/g, ' data-kein-senden');
-const rest = html.match(/<script(?![^>]*\ssrc=)[^>]*>|\son[a-z]+\s*=\s*["']/i);
+// Erlaubt: gepackte Datenblöcke <script type="application/json" id="solo-daten-…"> (PLZ-Liste, src/plz.js): Daten, kein ausführbarer Code
+const rest = html.match(/<script(?![^>]*\ssrc=)(?! type="application\/json" id="solo-daten-[a-z-]+">)[^>]*>|\son[a-z]+\s*=\s*["']/i);
 if (rest) throw new Error('App-Build: Inline-Skript oder Ereignisattribut übrig (CSP ohne unsafe-inline): ' + rest[0]);
 
 // Daten nur bei Bedarf (src/behoerden.js: zuständige Stellen bundesweit): Dateien daten/<Name>.json im App-Paket
@@ -169,7 +171,7 @@ fs.writeFileSync(path.join(WWW, 'index.html'), head + html + '\n</body></html>\n
 // -xcconfig pflege.xcconfig übergeben (Bundle-ID, Anzeigename, Symbol). Siehe docs/VARIANTE-PFLEGE.md.
 if (gebaut.variante && gebaut.variante.id !== 'solo') {
   const v = gebaut.variante;
-  fs.writeFileSync(path.join(WWW, 'variante.json'), JSON.stringify({ id: v.id, appId: v.appId, appName: v.kurzname, name: v.name }, null, 2) + '\n');
+  fs.writeFileSync(path.join(WWW, 'variante.json'), JSON.stringify({ id: v.id, appId: v.appId, appName: v.kurzname, name: v.name, version: v.version, versionCodeAb: v.versionCodeAb }, null, 2) + '\n');
   console.log('App-Build: Variante ' + v.name + ' (' + v.appId + ', Kurzname „' + v.kurzname + '“). Android übernimmt das nach cap sync selbst; iOS: xcodebuild … -xcconfig pflege.xcconfig');
 }
 

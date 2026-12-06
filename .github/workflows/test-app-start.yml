@@ -1,0 +1,49 @@
+name: Test-App Start-Version
+
+# Debug-APK der Start-Version (UMFANG=start, Store-Fassung zum Markteintritt) zum Ausprobieren auf dem Handy.
+# Nur Debug mit dem festen Test-Schlüssel, NICHT für den Store signiert, KEIN Upload (Wunsch David 05.12.2026).
+# Gleiche Paket-ID wie „SoLo Test“ (volle Fassung aus der CI): Installation ersetzt die andere Test-App.
+# Start: Actions → Test-App Start-Version → Run workflow (erst wenn die Datei auf main liegt);
+# auf Arbeitszweigen startet eine Änderung an dieser Datei den Lauf.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/test-app-start.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Debug-APK Start-Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm ci
+        working-directory: app
+      - name: App bauen (Start-Version)
+        run: npm run build:app
+        env:
+          UMFANG: start
+      - name: Debug-APK
+        working-directory: app/android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Signatur (fester Test-Schlüssel) und App-Prüfung
+        run: |
+          AS="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner"
+          "$AS" verify --print-certs app/android/app/build/outputs/apk/debug/app-debug.apk | tee "$RUNNER_TEMP/cert.txt"
+          grep -qi "SHA-256 digest: 2e2df4ead968b510de7d000f2a4c193e82add2f3aa2d0cd81f22aa0e52da9563" "$RUNNER_TEMP/cert.txt" \
+            || { echo "::error::Test-APK ist nicht mit app/android/debug.keystore signiert"; exit 1; }
+          tools/apk-pruefen.sh app/android/app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-start-test-apk
+          path: app/android/app/build/outputs/apk/debug/*.apk
