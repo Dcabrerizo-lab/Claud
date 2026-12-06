@@ -121,7 +121,9 @@ async function weitere() {
   const nativ = render({ native: true }).html;
   const tags = [...nativ.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]);
   const attr = [...nativ.replace(/<script>[\s\S]*?<\/script>/g, '').matchAll(/\son[a-z]+\s*=\s*"[^"]*"/gi)].map((m) => m[0].trim());
-  ck('[csp-app] Vorlage: nur einfache <script>-Blöcke (werden zu Dateien), keine anderen Ereignisattribute', tags.length > 5 && tags.every((x) => x === '') && attr.every((x) => x === 'onsubmit="return false"'), [tags.filter(Boolean), attr.filter((x) => x !== 'onsubmit="return false"')]);
+  // Erlaubt außerdem: gepackte Datenblöcke <script type="application/json" id="solo-daten-…"> (PLZ-Liste im App-Paket, Startgröße): Daten, kein Code
+  const datenblock = (x) => /^ type="application\/json" id="solo-daten-[a-z-]+"$/.test(x);
+  ck('[csp-app] Vorlage: nur einfache <script>-Blöcke (werden zu Dateien) und JSON-Datenblöcke, keine anderen Ereignisattribute', tags.length > 5 && tags.every((x) => x === '' || datenblock(x)) && attr.every((x) => x === 'onsubmit="return false"'), [tags.filter((x) => x && !datenblock(x)), attr.filter((x) => x !== 'onsubmit="return false"')]);
   ck('[csp-app] build-app.js schreibt Skripte als Dateien und ersetzt onsubmit', /html\.replace\(\/<script>\(\[\\s\\S\]\*\?\)<\\\/script>\/g/.test(buildApp) && buildApp.includes("html.replace(/ onsubmit=\"return false\"/g, ' data-kein-senden')") && /throw new Error\('App-Build: Inline-Skript oder Ereignisattribut übrig/.test(buildApp));
   // data-kein-senden: Absenden wird verhindert (sonst würde die App neu laden)
   const f = d.createElement('form'); f.setAttribute('data-kein-senden', ''); d.body.appendChild(f);

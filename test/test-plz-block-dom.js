@@ -52,9 +52,9 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
     ok(T('Bundesländer und Stand unverändert'), w.eval('JSON.stringify(Plz.blList())') === JSON.stringify(Plz.blList()) && w.eval('JSON.stringify(Plz.info())') === JSON.stringify(Plz.info()));
     ok(T('ohne Skriptfehler'), !errors.length, errors.join(' | '));
   }
-  // App-Paket (opts.native): volle Daten im Startskript, kein Datenblock (keine Inline-Datenblöcke unter der CSP der App)
+  // App-Paket (opts.native): wie Web gepackter Datenblock (Startgröße App-Paket; Datenblock wird nicht ausgeführt, CSP unverändert)
   const app = render({ native: true }).html;
-  ok('[plz-block] App: volle PLZ-Liste, kein Datenblock', !/id="solo-daten-plz"/.test(app) && /Plz\.init\(JSON\.parse\('\{[^']*"plz":\{/.test(app));
+  ok('[plz-block] App: Datenblock wie Web, Startskript ohne große PLZ-Liste', /id="solo-daten-plz"/.test(app) && !/"plz":\{"0/.test(app) && /Plz\.init\(JSON\.parse\('\{[^']*"gepackt":true/.test(app));
   // Ohne PLZ-Daten (opts.plz === false): weder Block noch Daten
   const ohne = render({ plz: false }).html;
   ok('[plz-block] Ohne PLZ-Daten: kein Block, Plz.init(null)', !/id="solo-daten-plz"/.test(ohne) && /Plz\.init\(null\)/.test(ohne));

@@ -4,7 +4,7 @@ const Plz = (function () {
   var D = null;
   // Web-Datei (scripts/build.js): Die große PLZ-Liste (plz, kreise) liegt als gepackter Datenblock (id solo-daten-plz, ["deflate-raw", Länge, Base64])
   // in derselben Datei, wie Sprachen und Portalverbund. Beim Start kommt nur der kleine Teil (stand, bl, blNamen, gepackt: true); entpackt wird
-  // synchron und ohne Netz bei der ersten Abfrage einer PLZ (Startgröße, Entscheidung David: Startgrenze 3 MB bleibt). App und Tests: volle Daten.
+  // synchron und ohne Netz bei der ersten Abfrage einer PLZ (Startgröße, Entscheidung David: Startgrenze 3 MB bleibt). App: ebenso gepackter Datenblock in index.html (seit 06.12.2026, Startgröße App-Paket). Tests in Node: volle Daten.
   var BLOCK = 'solo-daten-plz';
   function init(data) { D = data && (data.plz || data.gepackt) ? data : null; return !!D; }
   function available() { return !!D; }

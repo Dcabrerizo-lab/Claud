@@ -134,7 +134,8 @@ html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
 });
 if (!skriptNr) throw new Error('App-Build: keine Skripte gefunden');
 html = html.replace(/ onsubmit="return false"/g, ' data-kein-senden');
-const rest = html.match(/<script(?![^>]*\ssrc=)[^>]*>|\son[a-z]+\s*=\s*["']/i);
+// Erlaubt: gepackte Datenblöcke <script type="application/json" id="solo-daten-…"> (PLZ-Liste, src/plz.js): Daten, kein ausführbarer Code
+const rest = html.match(/<script(?![^>]*\ssrc=)(?! type="application\/json" id="solo-daten-[a-z-]+">)[^>]*>|\son[a-z]+\s*=\s*["']/i);
 if (rest) throw new Error('App-Build: Inline-Skript oder Ereignisattribut übrig (CSP ohne unsafe-inline): ' + rest[0]);
 
 // Daten nur bei Bedarf (src/behoerden.js: zuständige Stellen bundesweit): Dateien daten/<Name>.json im App-Paket
