@@ -71,3 +71,12 @@ Notier
 angehakt
 antriebslos
 paarmal
+# Update-Zweig (Brief prüfen in 12 Sprachen, deutsche Grundtexte src/lang/erweiterungen, src/lang/erw-module; 06.12.2026)
+BetrKV
+HeizkostenV
+KostAufG
+KdU
+Medicproof
+Strg
+Ziff
+Begutachtungs
