@@ -9,6 +9,8 @@
 //   - Karten: Rundungen der Kartenarten (card, sk, zeile, fieldset, details …) → wie Knöpfe.
 //   - Schriftstufen: Schriftgrößen, die nur sehr selten vorkommen (weniger als 3 Elemente und mehr als 1 px von jeder häufigen Stufe weg) → Hinweis.
 //   - Abstände: Innenabstände von Knöpfen und Karten, die nicht auf dem 2-px-Raster liegen und selten sind → Hinweis.
+// Bewusste Ausnahmen stehen begründet in AUSNAHMEN (unten): eigene Knopf-/Kartenart, nur Form vergleichen oder gar nicht vergleichen.
+//   Erst CSS angleichen; eine Ausnahme nur, wenn der Unterschied gewollt ist (Hauptaktion, Textlink, kompakte Liste …).
 // Aufruf: node tools/freigabe/design.js [--datei sozialleistungslotse.html|solo-pflege.html] [--aus <Ordner>]
 // Rückgabe: 0 grün, 1 rot, 3 gelb, 2 Fehler. Bericht: <aus>/design-<app>.md und .json
 /* global window, document, getComputedStyle */
@@ -29,7 +31,8 @@ const HH = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn',
 const SEITEN = {
   solo: [
     { id: 'start', hash: 'start' }, { id: 'leistungen', hash: 'leistungen', haushalt: true }, { id: 'briefe', hash: 'briefe' }, { id: 'brief-jobcenter', hash: 'briefe', klick: ['#brief-jc'] },
-    { id: 'pflegestart', hash: 'pflegestart' }, { id: 'ordner', hash: 'ordner' }, { id: 'ordner-fristen', hash: 'ordner', klick: ['#or-fristliste'] }, { id: 'ordner-antraege', hash: 'ordner', klick: ['#or-antraege'] },
+    { id: 'pflegestart', hash: 'pflegestart' }, { id: 'ordner', hash: 'ordner' }, { id: 'ordner-fristen', hash: 'ordner', klick: ['#orFristNeu'] },
+    { id: 'ordner-antraege', hash: 'ordner', haushalt: true, speicher: { 'lotse.antraege': '{"v":1,"a":{"wohngeld":{"s":"vor"}}}' }, klick: ['#or-antraege'] },
     { id: 'einst', hash: 'einst' }, ...['sicher', 'anzeige', 'erinnern', 'fach', 'about'].map((s) => ({ id: 'einst-' + s, hash: 'einst', klick: ['#einstListe .zeile[data-seite="' + s + '"]'] })),
     { id: 'mappe', hash: 'leistungen', haushalt: true, klick: ['#mappeMake'] }
   ],
@@ -42,8 +45,23 @@ const SEITEN = {
   ]
 }[KURZ];
 
+// Bewusste Ausnahmen (Freigabe-Prüfung 12, Design-Runde 06.12.2026). Je Eintrag: wo (CSS-Selektor), grund und eins von
+//   art: eigene Knopf-/Kartenart (wird nur mit sich selbst verglichen), form: nur Rundung und Mindesthöhe vergleichen, weg: nicht vergleichen.
+const AUSNAHMEN = [
+  { wo: '#elScan', weg: true, grund: 'Hauptaktion „Brief scannen“: bewusst größer (Höhe 56–60 px, Schrift 1,05–1,08em), UX-Audit B' },
+  { wo: '.el-start #elPaste, .el-start #elPdf', art: 'Textlink-Knopf (Brief prüfen)', grund: '„oder Text einfügen / PDF“ unter dem Scan-Knopf als unterstrichener Link, Entscheidung David 02.12.2026' },
+  { wo: '.empf-im-brief a.btn', art: 'btn.ghost (Suchlink im Brief)', grund: 'Suchlink im Brief möglichst einzeilig (0,95em), UX-Nachprüfung 22.11.2026 Nr. 4' },
+  { wo: 'a.var-tel', art: 'Telefon-Knopf (Pflege)', grund: 'zweizeiliger Telefon-Knopf mit Nummer, Rundung 16 px wie Kacheln (src/variante/pflege.html)' },
+  { wo: '.var-pflege .pa-karte-knopf .btn', art: 'Kartenknopf volle Breite (Pflege)', grund: 'Knopf über die ganze Kartenbreite, Rundung wie Bedienelemente (--r-ctl)' },
+  { wo: '.btns > .btn:not(.ghost):not(.klein):not(.small)', art: 'btn (Hauptknopf in Knopfreihe)', grund: 'Hauptknopf in einer Knopfreihe 52 px, einzelne Knöpfe 48 px (src/template.html „.btns > .btn:not(.ghost):not(.klein)“)' },
+  { wo: '.linkbtn:not(.pa-zur)', form: true, grund: 'Textlinks erben Schriftgröße und -stärke des umgebenden Textes (font: inherit), verglichen werden Rundung und Höhe' },
+  { wo: '.brief-liste .zeile', art: 'zeile (Absenderliste kompakt)', grund: 'Absenderliste auf „Briefe“ bewusst kompakt (52 px), damit alle Absender ohne Blättern sichtbar sind' }
+];
+
 // Läuft in der Seite: Palette und Stile einsammeln
-function sammeln() {
+function sammeln(AUSNAHMEN) {
+  const ausnahme = (e) => AUSNAHMEN.find((a) => { try { return e.matches(a.wo); } catch (x) { return false; } });
+  const ausgenommen = [];
   const probe = document.createElement('div'); document.body.appendChild(probe);
   const rgb = (v) => { probe.style.color = ''; probe.style.color = v; const c = getComputedStyle(probe).color; const m = c.match(/[\d.]+/g); return m ? m.map(Number) : null; };
   const palette = [];
@@ -65,20 +83,24 @@ function sammeln() {
     ['Top', 'Right', 'Bottom', 'Left'].forEach((s) => { if (parseFloat(c['border' + s + 'Width']) > 0 && c['border' + s + 'Style'] !== 'none') farben.push({ art: 'Rand', w: c['border' + s + 'Color'], e: name(e) }); });
     const cls = typeof e.className === 'string' ? e.className.trim().split(/\s+/) : [];
     if (e.matches('button, a.btn, [role=button], label.chip, summary')) {
-      const art = ['btn', 'ghost', 'chip', 'linkbtn', 'sk', 'sk-haupt', 'weg', 'zeile', 'es-btn', 'pa-zur', 'sen-zeile', 'sen-weiter', 'small'].filter((k) => cls.includes(k)).join('.') || (e.closest('#appnav') ? 'leiste' : '');
-      if (art) knoepfe.push({ art, stil: [c.borderRadius, c.fontSize, c.fontWeight, c.minHeight].join(' / '), pad: [c.paddingTop, c.paddingRight].join(' '), e: name(e) });
+      let art = ['btn', 'ghost', 'chip', 'linkbtn', 'sk', 'sk-haupt', 'weg', 'zeile', 'es-btn', 'pa-zur', 'sen-zeile', 'sen-weiter', 'small', 'klein'].filter((k) => cls.includes(k)).join('.') || (e.closest('#appnav') ? 'leiste' : '');
+      const a = art && ausnahme(e);
+      if (a) { ausgenommen.push(a.wo); if (a.art) art = a.art; }
+      if (art && !(a && a.weg)) knoepfe.push({ art, stil: (a && a.form ? [c.borderRadius, c.minHeight] : [c.borderRadius, c.fontSize, c.fontWeight, c.minHeight]).join(' / '), pad: [c.paddingTop, c.paddingRight].join(' '), e: name(e) });
     }
     if (e.matches('.card, .sk, .zeile, form > fieldset, details.optblock, .es-karte, .weg, .kasten, .hinweis, .together')) {
-      const art = ['card', 'sk', 'zeile', 'es-karte', 'weg', 'kasten', 'hinweis', 'together', 'optblock'].filter((k) => cls.includes(k)).join('.') || e.tagName.toLowerCase();
+      let art = ['card', 'sk', 'zeile', 'es-karte', 'weg', 'kasten', 'hinweis', 'together', 'optblock'].filter((k) => cls.includes(k)).join('.') || e.tagName.toLowerCase();
+      const a = ausnahme(e);
+      if (a) { ausgenommen.push(a.wo); if (a.art) art = a.art; if (a.weg) return; }
       karten.push({ art, stil: c.borderRadius, pad: [c.paddingTop, c.paddingRight].join(' '), e: name(e) });
     }
   });
-  return { palette, farben, schrift, knoepfe, karten };
+  return { palette, farben, schrift, knoepfe, karten, ausgenommen };
 }
 
 (async () => {
   const browser = await chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});
-  const alle = { palette: new Map(), farben: [], schrift: [], knoepfe: [], karten: [] };
+  const alle = { palette: new Map(), farben: [], schrift: [], knoepfe: [], karten: [] }, genutzt = new Map();
   const fehler = [];
   for (const schema of ['light', 'dark']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, locale: 'de-DE', colorScheme: schema, reducedMotion: 'reduce' });
@@ -88,10 +110,11 @@ function sammeln() {
       try {
         await page.goto('about:blank');
         await page.goto(APP + '#' + s.hash);
-        await page.evaluate(([hh, mit]) => { try { localStorage.setItem('lotse.state', JSON.stringify(mit ? { s: hh, p: {}, e: true } : { s: {}, p: {} })); } catch (e) { /* ohne Speicher */ } }, [HH, !!s.haushalt]);
+        await page.evaluate(([hh, mit, sp]) => { try { localStorage.setItem('lotse.state', JSON.stringify(mit ? { s: hh, p: {}, e: true } : { s: {}, p: {} })); Object.keys(sp).forEach((k) => localStorage.setItem(k, sp[k])); } catch (e) { /* ohne Speicher */ } }, [HH, !!s.haushalt, s.speicher || {}]);
         await page.reload(); await page.waitForTimeout(350);
-        for (const k of s.klick || []) { const ok = await page.evaluate((sel) => { const b = document.querySelector(sel); if (!b) return false; b.click(); return true; }, k); if (!ok) throw new Error('nicht gefunden: ' + k); await page.waitForTimeout(250); }
-        const r = await page.evaluate(sammeln);
+        for (const k of s.klick || []) { await page.waitForSelector(k, { state: 'attached', timeout: 3000 }).catch(() => {}); const ok = await page.evaluate((sel) => { const b = document.querySelector(sel); if (!b) return false; b.click(); return true; }, k); if (!ok) throw new Error('nicht gefunden: ' + k); await page.waitForTimeout(250); }
+        const r = await page.evaluate(sammeln, AUSNAHMEN);
+        r.ausgenommen.forEach((w) => genutzt.set(w, (genutzt.get(w) || 0) + 1));
         r.palette.forEach((p) => alle.palette.set(p.c.slice(0, 3).join(','), p.n));
         const wo = schema === 'dark' ? s.id + ' (dunkel)' : s.id;
         ['farben', 'schrift', 'knoepfe', 'karten'].forEach((k) => r[k].forEach((x) => alle[k].push(Object.assign(x, { seite: wo }))));
@@ -147,6 +170,8 @@ function sammeln() {
   let md = `## 12 Design-Einheitlichkeit – ${NAME}\n\n`;
   md += `Seiten: ${SEITEN.length} (hell und dunkel, 390 px) · Palettenfarben: ${pal.length} · Farbangaben geprüft: ${alle.farben.length} · Knöpfe: ${alle.knoepfe.length} · Karten: ${alle.karten.length} · Schriftstufen: ${[...stufen.keys()].sort((a, b) => a - b).join(', ')} px\n\n`;
   md += befunde.length ? `**${befunde.length} Befund(e)**\n\n| Art | Befund | Beispiele |\n|---|---|---|\n` + befunde.slice(0, 80).map((b) => `| ${b.art} | ${b.text} | ${b.bsp.join('<br>').replace(/\|/g, '\\|')} |`).join('\n') + '\n\n' : '**Kein Befund** (alle Farben aus der Palette).\n\n';
+  const ausn = AUSNAHMEN.filter((a) => genutzt.has(a.wo));
+  if (ausn.length) md += `### Bewusste Ausnahmen (${ausn.length}, in tools/freigabe/design.js begründet)\n\n| Wo | Behandlung | Grund |\n|---|---|---|\n` + ausn.map((a) => `| \`${a.wo}\` (${genutzt.get(a.wo)}×) | ${a.weg ? 'nicht verglichen' : a.form ? 'nur Rundung und Höhe' : 'eigene Art „' + a.art + '“'} | ${a.grund} |`).join('\n') + '\n\n';
   if (hinweise.length) md += `### Hinweise (${hinweise.length}, bitte ansehen)\n\n| Art | Hinweis | Beispiele |\n|---|---|---|\n` + hinweise.slice(0, 120).map((b) => `| ${b.art} | ${b.text} | ${b.bsp.join('<br>').replace(/\|/g, '\\|')} |`).join('\n') + '\n';
   fs.mkdirSync(AUS, { recursive: true });
   fs.writeFileSync(path.join(AUS, 'design-' + KURZ + '.md'), md);

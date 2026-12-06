@@ -21,7 +21,7 @@
   html.var-pflege.big { font-size: 21px; } /* Bedienungsprüfung 05.12.2026, Fund 5: mit .app.big 1.1rem 23,1 px statt 18 px (+28 %; vorher 20 px, +11 %) */
   .var-pflege .app { --muted: #48443e; --field: #5f574d; --line: #ddd2c1; --kante: #cfc3b0; line-height: 1.55; }
   @media (prefers-color-scheme: dark) { .var-pflege .app { --muted: #d9d2c7; --field: #b3a897; --line: #4a443c; --kante: #4a443c; } }
-  .var-pflege button, .var-pflege .btn, .var-pflege a.uk-karte, .var-pflege select, .var-pflege input:not([type="checkbox"]):not([type="radio"]) { min-height: 48px; }
+  .var-pflege button:not(:where(.zeile)), .var-pflege .btn, .var-pflege a.uk-karte, .var-pflege select, .var-pflege input:not([type="checkbox"]):not([type="radio"]) { min-height: 48px; } /* Zeilen (.zeile) behalten ihre 64 px wie in SoLo (Freigabe-Prüfung 12) */
   .var-pflege .linkbtn, .var-pflege .pa-zur { min-height: 48px; font-size: 1.05em; }
   .var-pflege label.check { min-height: 48px; align-items: center; }
   .var-pflege label.check input { width: 26px; height: 26px; }
@@ -29,6 +29,7 @@
   .var-pflege .var-aus { display: none !important; }
   .var-einstiege { margin: 4px 0 14px; }
   .var-einstiege .var-ein { flex-direction: row; align-items: center; gap: 16px; min-height: 120px; }
+  .start-raster.var-einstiege > .sk.var-ein { min-height: 120px; } /* beide Einstiege gleich hoch (sonst setzt .start-raster > .sk:last-child:nth-child(2n) den zweiten auf 0) */
   .var-einstiege .var-ein .sk-txt { flex: 1; }
   .var-einstiege .var-selbst { --c: var(--c-pflege); }
   .var-einstiege .var-angeh { --c: var(--c-leistungen); }

@@ -656,7 +656,7 @@
   .ant-form legend { font-weight: 700; margin-bottom: 4px; } .ant-wahl { display: flex; align-items: center; gap: 8px; min-height: 44px; }
   .ant-form .field[hidden] { display: none; }
   .fri-e .btns .fri-weg { margin-inline-start: auto; } .fri-wort-t { display: block; margin-top: 2px; }
-  .btn.klein { min-height: 44px; padding: 6px 12px; font-size: .95em; }
+  .btn.klein { min-height: 48px; padding: 6px 12px; font-size: .95em; } /* auch klein mindestens 48 px (Freigabe-Prüfung 12) */
   .hb-liste { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
   .hb-liste li.fehlt::marker { content: "! "; color: var(--bad); font-weight: 700; }
   .hb-liste li.ok::marker { content: "✓ "; color: var(--accent); font-weight: 700; }
@@ -1006,7 +1006,7 @@
   .form-karte h4 { margin: 0 0 8px; }
   .form-karte .form-link { margin: 0 0 8px; }
   .page .form-karte a.btn, .page .form-karte a.btn:visited { color: var(--accent-ink); text-decoration: none; display: inline-flex; align-items: center; }
-  .empf-im-brief a.btn { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+  .empf-im-brief a.btn { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; }
   .haken-liste .u-zeit { display: block; font-size: var(--fs-xs); color: var(--muted); margin-top: 2px; } /* Zeitraum je Leistung als Unterzeile */
   .empf-im-brief a.btn { padding-inline: 12px; font-size: .95em; } .empf-im-brief .empf-such-ort { margin-top: 6px; } /* Suchlink-Knopf möglichst einzeilig (UX-Nachprüfung 22.11.2026, Nr. 4) */
   .mappe-ende { display: grid; gap: 10px; }
@@ -1063,7 +1063,7 @@
   .ant-zeile p { margin: 0; }
   .ant-zeile .form-link { margin: 0; }
   .ant-an.fehlt { color: var(--bad); }
-  .ant-zeigen > summary { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; list-style: none; cursor: pointer; }
+  .ant-zeigen > summary { justify-self: start; display: inline-flex; align-items: center; min-height: 48px; list-style: none; cursor: pointer; }
   .ant-zeigen > summary::-webkit-details-marker { display: none; }
   .ant-zeigen[open] > summary { margin-bottom: 8px; }
   .page .form-karte a.btn, .ant-zeile a.btn, .ant-zeile a.btn:visited { color: var(--accent-ink); text-decoration: none; display: inline-flex; align-items: center; }
@@ -1156,7 +1156,7 @@
   details summary { min-height: 44px; }
   /* Knöpfe */
   .btn { border-radius: 999px; box-shadow: none; }
-  .btns > .btn:not(.ghost), .es-weiter { min-height: 52px; }
+  .btns > .btn:not(.ghost):not(.klein), .es-weiter { min-height: 52px; }
   .btn.ghost { box-shadow: none; }
   /* Leiste unten: leicht durchscheinend, Knopf als Pille */
   .jump { background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
@@ -1173,7 +1173,7 @@
   /* Brief prüfen wie der Rest der App: runde weiße Karten mit Schatten statt eckiger Kästen */
   #checkBox.pp .card { border: 0; border-radius: var(--r-card); box-shadow: var(--shadow); padding: 20px; }
   /* Der Einstieg jeder Brief-Stelle steht direkt auf der Seite wie die anderen Seiten (kein großer weißer Rahmen um den ganzen Inhalt) */
-  #checkBox.pp .pp-teil > .card:first-child { background: transparent; box-shadow: none; border-radius: 0; padding: 0; }
+  #checkBox.pp .pp-teil > .card:first-child { background: transparent; box-shadow: none; padding: 0; }
   #checkBox.pp fieldset { border-radius: var(--r-feld); }
   .pp-frist-box { display: grid; gap: 10px; margin: 12px 0 4px; }
   .pp-frist-box .frist { margin: 0; }
@@ -1187,7 +1187,8 @@
   #checkBox .pp-zu .pp-frist-box { display: none; } /* Art des Briefs und Datum erst nach dem Scan bzw. „Werte selbst eingeben“ (UX-Audit B) */
   #checkBox .pp-zu .einlesen > .btns { display: flex; flex-wrap: wrap; gap: 8px; }
   #checkBox .pp-zu .einlesen > .btns #elScan.primary { justify-content: flex-start; min-height: 56px; width: 100%; font-size: 1.05em; }
-  #checkBox .pp-zu .einlesen > .btns .btn.ghost { flex: 1 1 auto; min-height: 44px; }
+  #checkBox .pp-zu .einlesen > .btns .btn.ghost { flex: 1 1 auto; }
+  #checkBox .einlesen .btn { min-height: 48px; } /* Mindesthöhe 48 px wie alle Knöpfe, auch „Werte selbst eingeben“ unter „Mehr“ (Freigabe-Prüfung 12) */
   .app.brief-offen .notices, .app.brief-offen .first { display: none !important; }
   .einlesen { background: var(--surface); border-radius: var(--r-card); padding: 14px 16px; margin: 0 0 16px; box-shadow: var(--shadow); }
   .einlesen .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
@@ -1196,7 +1197,7 @@
   .einlesen.el-start { background: transparent; box-shadow: none; padding: 0; margin: 4px 0 12px; }
   .el-start > .btns { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
   .el-start #elScan { width: 100%; min-height: 60px; font-size: 1.08em; justify-content: center; }
-  .el-start #elPaste, .el-start #elPdf { background: none; border: 0; box-shadow: none; min-height: 44px; padding: 4px 2px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+  .el-start #elPaste, .el-start #elPdf { background: none; border: 0; box-shadow: none; min-height: 48px; padding: 4px 2px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
   .el-start #elPaste .knopf-sym, .el-start #elPdf .knopf-sym { display: none; }
   .el-start > .small.muted { display: none; }
   .el-beta { margin: 6px 0 0; color: var(--muted); }
@@ -1475,6 +1476,7 @@
   .gs-box details.mehr.tipp, .frist details.mehr.tipp, .pf-jetzt details.mehr.tipp { border: 0; background: none; padding: 0; margin: 0; }
   details.mehr.tipp.tipp-warn { border-color: var(--warn); }
   details.mehr > :not(summary) { margin: 0 0 6px; color: var(--muted); font-size: .92em; font-weight: 400; }
+  details.mehr > .btns { font-size: inherit; } /* Knöpfe in Zusatzinfos so groß wie alle Knöpfe (Freigabe-Prüfung 12) */
   /* Gleiches Aufklapp-Bauteil ohne Sonderrahmen: .mehr-block (Formular, Rechenweg) zeigt den Inhalt in normaler Schrift,
      .mehr-liste („Weitere Punkte (4)“, „Weitere Leistungen“, Erledigt-Liste) ohne i-Symbol, weil darin Karten stehen */
   details.mehr.mehr-block > :not(summary), details.mehr.mehr-liste > :not(summary) { color: var(--ink); font-size: 1em; margin: 0 0 10px; }
@@ -1529,7 +1531,7 @@
 
   /* --- Drei Knopf-Ränge: Hauptknopf (Fläche), Zweitknopf (Rand), Textlink. Chips nur für Auswahl („Beispiel laden“). --- */
   .pp .btn, .pi-link { background: transparent; color: var(--accent); border: 2px solid var(--accent); border-radius: 999px; font-weight: 700; box-shadow: none; }
-  .pp .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .pp .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; } /* Schriftstärke wie Hauptknopf der App (Prüfpaket-Stil hat 600) */
   .pi-link-tab { border: 0; }
   .btn .knopf-sym, .linkbtn .knopf-sym { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.25em; margin-inline-end: 8px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
   .btn:has(.knopf-sym) { display: inline-flex; align-items: center; }
