@@ -190,6 +190,16 @@ const woerter = (s) => s.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).len
       ok(T('[d-ppv] Pflege-Seite: kein § 44 SGB X, keine abgelaufene Frist, kein „Frist merken“, Hinweis private Versicherung'), /keinen Widerspruch mit gesetzlicher Frist/.test(fr + vb) && !/§ 44|Frist für den Widerspruch|Widerspruch bis/.test(fr + vb) && !a.$('pf-merken') && !a.$('pf-frist').classList.contains('frist'), [fr, vb]);
       if (sie) ok(T('[d-ppv] Sie-Form'), /Sie können dem Versicherungsunternehmen Ihre Einwände/.test(fr + vb) && !S.hatDu(fr + vb), fr + vb);
       else ok(T('[d-ppv] SoLo duzt'), /Du kannst dem Versicherungsunternehmen deine Einwände/.test(fr + vb), fr + vb);
+      // Koordinator-Fund 06.12.2026: SoLo zeigt bei privater Pflegeversicherung keine Sie-Texte (zeigePfArt: Sie-Fassung nur in der Pflege-App)
+      if (!sie) {
+        for (const art of ['pf-art-w', 'pf-art-h']) {
+          const r = a.$(art); if (r) { r.checked = true; r.dispatchEvent(new a.w.Event('change', { bubbles: true })); } await warte(20);
+          const alle = []; const tw = a.d.createTreeWalker(a.$('v-briefe'), 4);
+          for (let x = tw.nextNode(); x; x = tw.nextNode()) { if (!x.parentElement.closest('textarea, script, style')) { const s0 = x.nodeValue.replace(/\s+/g, ' ').trim(); if (s0) alle.push(s0); } }
+          const sieT = alle.filter((x) => /\b(?:Sie|Ihre[nmrs]?|Ihnen)\b/.test(x) && !/^(?:Sie|Ihre?)\b.{0,3}$/.test(x));
+          ok(T('[d-ppv-du] SoLo, private Pflegeversicherung, ' + art + ': „Beschreibe …“ und keine Sie-Anrede in „Brief prüfen“'), /^Beschreibe bei jeder Bewertung/.test(a.$('pf-art-text').textContent) && sieT.length === 0, sieT.slice(0, 4));
+        }
+      }
       ok(T('ohne Skriptfehler (private Pflegeversicherung)'), !a.errors.length, a.errors);
     }
     {
