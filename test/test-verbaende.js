@@ -94,6 +94,12 @@ ok('[vb-pausch-elektronisch] s.pausch.wo nennt die Übermittlung (kein „Antrag
     const spr = ['ar', 'en', 'fa', 'fa-AF', 'fr', 'pl', 'ps', 'ro', 'ru', 'so', 'tr', 'uk'];
     const fehlt = spr.filter((l) => { const x = lies('src/lang/zusatz/' + l + '.json')['bp.ua.jc.minderung.pruef'] || ''; return !['(§ 31b SGB II)', '(§ 32 SGB II)', '(§ 31a Abs. 7 SGB II, § 31b Abs. 3 SGB II)', '(§ 7b Abs. 4 SGB II)'].every((p) => x.includes(p)); });
     ok('[vb-minderung-pruef] 12 Sprachen: alle vier Fundstellen genannt', fehlt.length === 0, fehlt);
+    // Aufhebungssatz (§ 31a Abs. 1 Satz 2, § 31b Abs. 2 Satz 2 SGB II, Wortlaut gesetze-im-internet.de, Abruf 06.12.2026): „nachträglich ernsthaft und
+    // nachhaltig … künftig“, frühestens nach einem Monat; gilt nicht für Meldeversäumnisse (§ 32 Abs. 2 verweist nicht auf diese Vorschriften)
+    ok('[vb-minderung-aufhebung] Aufhebung: Pflicht erfüllt oder ernsthaft und auf Dauer zugesagt, nicht vor einem Monat, nicht bei Terminen', /Wer die Pflicht erfüllt, bekommt die Minderung aufgehoben\. Das gilt auch, wenn man später ernsthaft und auf Dauer erklärt, sie künftig zu erfüllen\. Aufgehoben wird aber nicht vor Ablauf eines Monats \(§ 31a Abs\. 1 Satz 2, § 31b Abs\. 2 Satz 2 SGB II\)\. Bei versäumten Terminen gilt das nicht\./.test(mi), mi);
+    const ohneAuf = spr.filter((l) => !(lies('src/lang/zusatz/' + l + '.json')['bp.ua.jc.minderung.pruef'] || '').includes('(§ 31a Abs. 1 Satz 2, § 31b Abs. 2 Satz 2 SGB II)'));
+    ok('[vb-minderung-aufhebung] 12 Sprachen: Fundstelle des Aufhebungssatzes genannt', ohneAuf.length === 0, ohneAuf);
+    ok('[vb-minderung-aufhebung] Einfache Sprache: Zusage reicht nur „ernsthaft und auf Dauer“, nicht bei verpassten Terminen', /wenn man ernsthaft und auf Dauer zusagt/.test(ei) && /Bei verpassten Terminen gilt das nicht\./.test(ei), ei);
     const zusage = { ar: 'في أقرب وقت', fa: 'زودترین زمان', 'fa-AF': 'زودترین وقت', ps: 'تر ټولو ژر', so: 'ugu horrayn' };
     const alt = Object.keys(zusage).filter((l) => lies('src/lang/zusatz/' + l + '.json')['bp.ua.jc.minderung.pruef'].includes(zusage[l]));
     ok('[vb-minderung-pruef] „frühestens nach einem Monat“ liest sich nicht als Zusage (ar, fa, fa-AF, ps, so)', alt.length === 0, alt);

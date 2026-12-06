@@ -1388,7 +1388,7 @@ Ergebnis: Pflegegrad 2`;
       if (datumId && $(datumId)) delete $(datumId).dataset.ok; // neues Datum aus dem Brief: wieder bestätigen
       if (datumId && r && r.datum) setze(datumId, r.datum);
       else if (datumId && r && leer(datumId)) datumFehlt(datumId);
-      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) unterartStand[up] = r ? r.unterart || null : null;
+      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); }
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
       if (teil) erkMarke(teil, quelle && quelle.foto && r ? unsichereFelder(art, r, quelle) : null);
       const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
@@ -1462,7 +1462,8 @@ Ergebnis: Pflegegrad 2`;
         wsb ? h('p', { text: tA('bp.mf.t', MF_TEXT) }) : h('p', { text: tA('bp.wid.bis.t', 'Bis zu diesem Tag muss der Widerspruch bei der Stelle sein, die den Bescheid geschickt hat. Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Kam der Brief nachweislich später an, endet die Frist später.') }),
         wsb ? h('p', { class: 'small', text: tA('bp.mf.frueher', MF_FRUEHER) }) : null,
         wsb ? h('p', { class: 'pp-wsb-hilfe', text: tA('bp.wsb.hilfe', WSB_HILFE) }) : null,
-        p === 'wg' && !wsb ? h('p', { class: 'small', text: tA('fri.wid.wg', WG_KLAGE) }) : null));
+        p === 'wg' && !wsb ? h('p', { class: 'small', text: tA('fri.wid.wg', WG_KLAGE) }) : null,
+        ohneRbbStand[p] ? rbFehlt() : null));
       if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => widEintrag(stelle, feld.value)));
       const ua = uaHinweis(p, unterartStand[p]); if (ua) aus.append(ua);
       const pr = pruefHinweis(p, unterartStand[p]); if (pr) aus.append(pr);
@@ -1512,6 +1513,12 @@ Ergebnis: Pflegegrad 2`;
   const WSB_HILFE = 'Hilfe bei der Klage gibt es bei einer Beratungsstelle oder bei der Rechtsantragstelle des Gerichts. Dort wird die Klage kostenlos aufgeschrieben. Einen Widerspruch erstellt SoLo für diesen Brief nicht.';
   const ESB_TEXT = 'Das ist eine Einspruchsentscheidung: Die Familienkasse hat über einen Einspruch entschieden. Ein neuer Einspruch ist dagegen nicht möglich. Möglich ist nur die Klage beim Finanzgericht, innerhalb eines Monats (§ 47 FGO). Welches Finanzgericht zuständig ist, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Am besten schnell zu einer Beratungsstelle gehen.';
   const ESB_HILFE = 'Die Klage geht schriftlich an das Finanzgericht. Sie kann dort auch in der Geschäftsstelle aufgeschrieben werden (§ 64 FGO). Einen Einspruch erstellt SoLo für diesen Brief nicht.';
+  // Bescheid ohne Rechtsbehelfsbelehrung (BriefLesen.ohneBelehrung, nur wenn der Brief erkennbar vollständig ist): Die Frist rechnet SoLo weiter
+  // mit dem frühesten sicheren Ende (1 Monat, „Frist merken“), dazu der Hinweis auf die Jahresfrist. § 66 Abs. 2 SGG, § 58 Abs. 2 VwGO,
+  // § 356 Abs. 2 AO (gesetze-im-internet.de/sgg/__66.html, vwgo/__58.html, ao_1977/__356.html, Abruf 06.12.2026).
+  const RB_FEHLT = 'In diesem Bescheid hat SoLo keine Rechtsbehelfsbelehrung gefunden. Fehlt die Belehrung, gilt meist ein Jahr (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Sicherer ist es, innerhalb eines Monats zu handeln.';
+  const rbFehlt = () => h('p', { class: 'small pp-rb-fehlt', 'data-t': 'bp.rb.fehlt', text: tA('bp.rb.fehlt', RB_FEHLT) });
+  const ohneRbbStand = {};
   const PV_TEXT = 'Bei einer privaten Pflegeversicherung gibt es keinen Widerspruch mit gesetzlicher Frist. Du kannst dem Versicherungsunternehmen deine Einwände schreiben und ein neues Gutachten verlangen. Steht im Brief eine Frist für Einwände, halte sie ein. Klage beim Sozialgericht ist möglich.';
   function privatHinweis(box) { box.append(h('p', { class: 'note pp-pv', role: 'note', 'data-t': 'bp.pv.t', text: tA('bp.pv.t', PV_TEXT) })); }
   const MF_TEXT = 'Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später.';
@@ -1541,12 +1548,13 @@ Ergebnis: Pflegegrad 2`;
   // Minderungsbescheid Jobcenter: neutrale Prüfpunkte aus §§ 31a, 31b SGB II (Fassung ab 1.7.2026, gesetze-im-internet.de, Abruf 03.12.2026):
   // 30 % des Regelbedarfs, auch wiederholt höchstens 30 % (§ 31a Abs. 1, 4 Satz 1); Arbeitsverweigerung: Regelbedarf entfällt (§ 31a Abs. 7);
   // Unterkunft und Heizung nicht gemindert (§ 31a Abs. 4 Satz 2); außergewöhnliche Härte (§ 31a Abs. 3); 3 Monate (§ 31b Abs. 2 Satz 1);
-  // Meldeversäumnis: 1 Monat (§ 32 Abs. 2 Satz 2); Feststellung nur binnen 6 Monaten (§ 31b Abs. 1 Satz 3); Aufhebung bei Pflichterfüllung, frühestens nach einem Monat (§ 31a Abs. 1 Satz 2, § 31b Abs. 2 Satz 2)
+  // Meldeversäumnis: 1 Monat (§ 32 Abs. 2 Satz 2); Feststellung nur binnen 6 Monaten (§ 31b Abs. 1 Satz 3); Aufhebung bei Pflichterfüllung oder nachträglicher ernsthafter und nachhaltiger Bereitschaftserklärung, frühestens nach einem Monat (§ 31a Abs. 1 Satz 2, § 31b Abs. 2 Satz 2);
+  // nicht bei Meldeversäumnissen: § 32 Abs. 2 verweist nur auf § 31a Abs. 2 bis 5 und § 31b Abs. 1 und 4 (Wortlaut geprüft 06.12.2026, gesetze-im-internet.de)
   // Nachtrag (gesetze-im-internet.de, Abruf 05.12.2026): Meldeversäumnis mindert erst bei wiederholtem Versäumnis (§ 32 Abs. 1 Satz 1);
   // Arbeitsverweigerung: Wegfall des Regelbedarfs mindestens 1 Monat, höchstens 2 Monate (§ 31b Abs. 3), Unterkunft bleibt (§ 31a Abs. 7 Satz 2);
   // 3 Meldeaufforderungen in Folge versäumt: gilt als nicht erreichbar, Anspruch entfällt; 1 Kalendermonat noch Unterkunft und Heizung, danach nichts;
   // endet mit persönlicher Meldung beim Jobcenter (§ 7b Abs. 4 Satz 1 bis 5)
-  const MINDERUNG_PRUEF = 'Das lässt sich im Bescheid prüfen: Die Minderung beträgt 30 % des Regelbedarfs, auch bei mehreren Pflichtverletzungen nicht mehr. Sie dauert in der Regel 3 Monate (§ 31b SGB II). Wegen versäumter Termine wird erst gemindert, wenn das wiederholt vorkommt, und dann für 1 Monat (§ 32 SGB II). Miete und Heizung werden dabei nicht gekürzt. Bei einer außergewöhnlichen Härte darf nicht gemindert werden. Das Jobcenter muss die Minderung innerhalb von 6 Monaten nach der Pflichtverletzung feststellen. Wer die Pflicht erfüllt oder sich ernsthaft dazu bereit erklärt, bekommt die Minderung aufgehoben, frühestens nach einem Monat. Zwei Ausnahmen: Wer eine zumutbare Arbeit verweigert, kann den Regelbedarf ganz verlieren (§ 31a Abs. 7 SGB II). Das dauert mindestens 1 Monat und höchstens 2 Monate (§ 31b Abs. 3 SGB II). Wer 3 Termine in Folge ohne wichtigen Grund versäumt, kann den Anspruch ganz verlieren (§ 7b Abs. 4 SGB II). Ab dem zweiten Monat gilt das auch für Miete und Heizung. Wer sich dann persönlich beim Jobcenter meldet, kann wieder Leistungen bekommen.';
+  const MINDERUNG_PRUEF = 'Das lässt sich im Bescheid prüfen: Die Minderung beträgt 30 % des Regelbedarfs, auch bei mehreren Pflichtverletzungen nicht mehr. Sie dauert in der Regel 3 Monate (§ 31b SGB II). Wegen versäumter Termine wird erst gemindert, wenn das wiederholt vorkommt, und dann für 1 Monat (§ 32 SGB II). Miete und Heizung werden dabei nicht gekürzt. Bei einer außergewöhnlichen Härte darf nicht gemindert werden. Das Jobcenter muss die Minderung innerhalb von 6 Monaten nach der Pflichtverletzung feststellen. Wer die Pflicht erfüllt, bekommt die Minderung aufgehoben. Das gilt auch, wenn man später ernsthaft und auf Dauer erklärt, sie künftig zu erfüllen. Aufgehoben wird aber nicht vor Ablauf eines Monats (§ 31a Abs. 1 Satz 2, § 31b Abs. 2 Satz 2 SGB II). Bei versäumten Terminen gilt das nicht. Zwei Ausnahmen: Wer eine zumutbare Arbeit verweigert, kann den Regelbedarf ganz verlieren (§ 31a Abs. 7 SGB II). Das dauert mindestens 1 Monat und höchstens 2 Monate (§ 31b Abs. 3 SGB II). Wer 3 Termine in Folge ohne wichtigen Grund versäumt, kann den Anspruch ganz verlieren (§ 7b Abs. 4 SGB II). Ab dem zweiten Monat gilt das auch für Miete und Heizung. Wer sich dann persönlich beim Jobcenter meldet, kann wieder Leistungen bekommen.';
   function pruefHinweis(p, ua) {
     if (p !== 'bs' || ua !== 'minderung') return null;
     return h('p', { class: 'el-hinweis pp-ua-pruef', role: 'note', text: tA('bp.ua.jc.minderung.pruef', MINDERUNG_PRUEF) });
@@ -1691,6 +1699,7 @@ Ergebnis: Pflegegrad 2`;
     $('kz-kinder').replaceChildren();
     $('nk-posten').replaceChildren(); nkZeile();
     eigen = null; pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false;
+    for (const k of Object.keys(ohneRbbStand)) delete ohneRbbStand[k];
     zeigePfArt(); zeigePflege(); zeigeBescheid(); zeigeGSA(); zeigeWG(); zeigeKiZ(); zeigeNK();
     for (const f of Object.values(fristNeu)) f();
   }
@@ -1732,6 +1741,7 @@ Ergebnis: Pflegegrad 2`;
       }
     } else if (!mf) {
       box.append(h('p', {}, h('strong', { text: 'Keine Frist gefunden.' }), ' Das heißt nicht, dass es keine gibt. Suche im Brief nach „bis zum“, „innerhalb von“ oder „binnen“. Im Zweifel frag eine Beratungsstelle.'));
+      if (r.bescheid && BriefLesen.ohneBelehrung && BriefLesen.ohneBelehrung(text)) box.append(rbFehlt());
     }
     if (r.art && ARTNAME[r.art] && opt && opt.wechseln) box.append(h('p', {}, 'Das sieht aus wie: ' + ARTNAME[r.art] + '. ', h('button', { type: 'button', class: 'btn ghost', text: 'Diesen Brief genauer prüfen', onclick: () => opt.wechseln(r.art) })));
     box.append(h('p', { class: 'small muted rb-satz', 'data-t': 'rb.satz', text: rbSatz() })); // unter jedem Prüfergebnis, immer derselbe Satz
@@ -1752,6 +1762,7 @@ Ergebnis: Pflegegrad 2`;
     // Einspruchsentscheidung der Familienkasse (Kindergeld, Abgabenordnung): kein neuer Einspruch (§ 348 Nr. 1 AO), nur die Klage beim Finanzgericht,
     // ein Monat nach Bekanntgabe (§ 44 Abs. 1, § 47 Abs. 1 FGO; gesetze-im-internet.de, Abruf 05.12.2026). Offener Einzelpunkt Verkaufsreife Pflege 05.12.2026.
     const esb = !!opt.einspruch && (opt.esb === true || (typeof BriefLesen !== 'undefined' && BriefLesen.unterart && BriefLesen.unterart(opt.text || '') === 'esb'));
+    const ohneRb = typeof BriefLesen !== 'undefined' && BriefLesen.ohneBelehrung ? BriefLesen.ohneBelehrung(opt.text || '') : false;
     const wort = wsb || esb ? 'klage' : opt.einspruch || /Einspruch/i.test(zeile) ? 'ein' : /Klage/i.test(zeile) && !/Widerspruch(?!s?bescheid)/i.test(zeile) ? 'klage' : 'wid';
     const feld = h('input', { type: 'date', id, class: opt.datum ? 'pp-erkannt' : null });
     if (opt.datum) feld.value = opt.datum;
@@ -1773,7 +1784,8 @@ Ergebnis: Pflegegrad 2`;
         h('p', { text: tA('bp.mf.t', MF_TEXT) }),
         h('p', { class: 'small', text: tA('bp.mf.frueher', MF_FRUEHER) }),
         wsb ? h('p', { class: 'pp-wsb-hilfe', text: tA('bp.wsb.hilfe', WSB_HILFE) }) : null,
-        esb ? h('p', { class: 'pp-esb-hilfe', text: tA('bp.esb.hilfe', ESB_HILFE) }) : null));
+        esb ? h('p', { class: 'pp-esb-hilfe', text: tA('bp.esb.hilfe', ESB_HILFE) }) : null,
+        ohneRb ? rbFehlt() : null));
       if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: wsb || esb ? 'klage' : 'wid', stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
     };
     feld.addEventListener('input', () => { ok = true; feld.classList.remove('pp-erkannt'); zeigen(); });

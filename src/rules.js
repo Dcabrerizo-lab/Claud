@@ -2914,6 +2914,13 @@ const Rules = (function () {
     // AsylbLG), davor im Einzelfall (§ 6 Abs. 1 AsylbLG); Kinder mit seelischer Behinderung: Jugendamt, mit Duldung oder rechtmäßigem
     // Aufenthalt (§ 6 Abs. 2 SGB VIII, https://www.gesetze-im-internet.de/sgb_8/__6.html, Abruf 20.11.2026)
     if (h.asyl) return mk(id, 'vielleicht', 'vielleicht', [['eingl.asyl']]);
+    // Humanitäre Aufenthaltserlaubnis (h.human, §§ 23, 23a, 25 Abs. 3 bis 5 AufenthG): Mit § 23 Abs. 1, § 25 Abs. 4 Satz 1 und § 25 Abs. 5
+    // (unter 18 Monaten) gilt das AsylbLG (§ 1 Abs. 1 Nr. 3 AsylbLG) und damit § 100 Abs. 2 SGB IX (keine Eingliederungshilfe; nach 36 Monaten
+    // § 2 Abs. 1 AsylbLG: Teil 2 SGB IX entsprechend, davor § 6 Abs. 1 AsylbLG im Einzelfall). Sonst § 100 Abs. 1 SGB IX: Ermessen, Anspruch
+    // mit befristetem Aufenthaltstitel und voraussichtlich dauerhaftem Aufenthalt. Kinder mit seelischer Behinderung: § 35a, § 6 Abs. 2 SGB VIII
+    // (rechtmäßiger Aufenthalt). Die App kennt den Paragrafen des Titels nicht: höchstens „möglich“, Hinweis vorn.
+    // Quellen: gesetze-im-internet.de/sgb_9_2018/__100.html, asylblg/__1.html, asylblg/__2.html, asylblg/__6.html, sgb_8/__6.html (Abruf 06.12.2026)
+    if (h.human) return mk(id, 'vielleicht', 'vielleicht', [['human.eingl'], [h.bhPerson === 'minder' ? 'eingl.kind' : 'eingl.erw']]);
     if (h.bhPerson === 'minder') return mk(id, 'vielleicht', 'vielleicht', [['eingl.kind']]);
     return mk(id, 'vielleicht', 'vielleicht', [['eingl.erw']]);
   }

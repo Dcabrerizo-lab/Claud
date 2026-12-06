@@ -5497,7 +5497,7 @@
       $('elErg').textContent = '';
       if (abs === 'jc') { var rb = document.querySelector('input[name="bs-briefart"][value="bescheid"]'); if (rb && !rb.checked) { rb.checked = true; rb.dispatchEvent(new Event('change', { bubbles: true })); } }
       $('elPasteBox').hidden = true; $('elPaste').setAttribute('aria-expanded', 'false');
-      var r = BriefLesen.lies(roh, abs, { foto: !!(elQuelle && elQuelle.foto) }); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null;
+      var r = BriefLesen.lies(roh, abs, { foto: !!(elQuelle && elQuelle.foto) }); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null; r.ohneBelehrung = BriefLesen.ohneBelehrung ? BriefLesen.ohneBelehrung(text) : false; // Hinweis Jahresfrist (erweiterungen/vorschau.js RB_FEHLT)
       if (abs === 'pk') {
         $('pf-text').value = text; $('pf-lesen').click(); briefFormular();
         // Brief ohne Bewertungen (Ablehnung ohne Punkte, Widerspruchsbescheid): nicht „Bewertungen stehen unten“ melden (Verkaufsprüfung Pflege 05.12.2026, Fund 3)
