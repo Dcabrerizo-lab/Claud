@@ -106,6 +106,18 @@ const MATRIX = [
   { id: 'Jobcenter × Bescheid mit Verweis „umseitig“', text: JC + '\nDie Berechnung finden Sie umseitig.' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
   { id: 'Jobcenter × Bescheid mit „Erläuterungen auf Seite 2“', text: JC + '\nErläuterungen auf Seite 2.' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
   { id: 'Jobcenter × Bescheid mit „Seite 1“ ohne „von“', text: JC + '\nSeite 1' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
+  // Erinnerung und Aufforderung zum Weiterbewilligungsantrag: keine Entscheidung, keine Widerspruchsfrist (Mitwirkung; Frist aus dem Brief).
+  // Gegenproben: echte Bescheide mit Hinweis auf den Weiterbewilligungsantrag bleiben Bescheide (unabhängige Prüfung PR #305)
+  { id: '[jc-erinnerung] Jobcenter × Erinnerung: Bewilligungsbescheid läuft aus', text: 'Jobcenter Musterstadt' + adr + 'Erinnerung: Ihr Bewilligungsbescheid läuft am ' + TERMIN + ' aus\n\nBitte stellen Sie rechtzeitig einen Weiterbewilligungsantrag.' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'mit', wort: null, norm: 'kein Verwaltungsakt' },
+  { id: '[jc-erinnerung] Jobcenter × Weiterbewilligungsantrag – Bescheid erst nach Vorlage', text: 'Jobcenter Musterstadt' + adr + 'Weiterbewilligungsantrag – Bescheid erst nach Vorlage\n\nBitte reichen Sie den Weiterbewilligungsantrag bis zum ' + FRIST + ' ein. Ihr Bescheid wird erst danach erteilt.' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'mit', wort: null, norm: '§ 37 SGB II (Antrag), §§ 60, 66 SGB I',
+    extra: [['Frist aus dem Brief: ' + FRIST, (t, vs, erg) => erg.includes(FRIST)]] },
+  { id: '[jc-erinnerung] Jobcenter × Mitwirkung mit langem Abstand „reichen Sie … ein“', text: 'Jobcenter Musterstadt' + adr + 'Fehlende Nachweise\n\nBitte reichen Sie die Kontoauszüge der letzten drei Monate und die Lohnabrechnungen für Oktober und November 2026 bis zum ' + FRIST + ' ein.' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'mit', wort: null, norm: '§ 60 SGB I',
+    extra: [['Frist aus dem Brief: ' + FRIST, (t, vs, erg) => erg.includes(FRIST)]] },
+  { id: '[jc-erinnerung] Gegenprobe: Bewilligungsbescheid mit Hinweis auf Weiterbewilligungsantrag', text: JC + '\nBitte stellen Sie rechtzeitig vor Ende des Bewilligungszeitraums einen Weiterbewilligungsantrag.' + RB_W, abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 84 Abs. 1 SGG' },
+  { id: '[jc-erinnerung] Gegenprobe: Bewilligungsbescheid ohne Belehrung mit Hinweis auf Weiterbewilligungsantrag', text: JC + '\nBitte reichen Sie den Weiterbewilligungsantrag rechtzeitig ein.', abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (frühestes Ende)' },
+  { id: '[jc-erinnerung] Gegenprobe: Ablehnungsbescheid', text: 'Jobcenter Musterstadt' + adr + 'Bescheid\nIhr Antrag auf Weiterbewilligung von Grundsicherungsgeld wird abgelehnt.' + RB_W, abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 84 Abs. 1 SGG' },
+  { id: '[jc-erinnerung] Gegenprobe: Aufhebungs- und Erstattungsbescheid', text: 'Jobcenter Musterstadt' + adr + 'Aufhebungs- und Erstattungsbescheid\nDie Bewilligung wird ab 01.11.2026 aufgehoben. Zu erstatten sind 830,00 EUR. Reichen Sie künftig Änderungen sofort ein.' + RB_W, abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 84 Abs. 1 SGG' },
+  { id: '[jc-erinnerung] Gegenprobe: Erstattungsbescheid ohne Belehrung', text: 'Jobcenter Musterstadt' + adr + 'Erstattungsbescheid\nSie haben 412,00 EUR zu erstatten.', abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (frühestes Ende)' },
   { id: 'Jobcenter × mit Belehrung und Grußformel', text: JC + RB_W + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 84 Abs. 1 SGG' },
   // Gericht: Mahnbescheid und Vollstreckungsbescheid (Zustellung zählt, kein Briefdatum)
   { id: 'Mahngericht × Mahnbescheid', text: 'Amtsgericht Musterstadt\n– Mahngericht –\nGeschäftsnummer 26-1234567-0-1\nDatum ' + DATUM + '\nMahnbescheid\nAntragsteller: Stadtwerke Muster GmbH\nAntragsgegner: Gisela Beispiel\nHauptforderung 310,55 EUR\nDas Gericht hat nicht geprüft, ob dem Antragsteller der Anspruch zusteht.\nSie können innerhalb von zwei Wochen seit der Zustellung Widerspruch erheben.', abs: 'an', art: 'mb', wort: null, norm: '§ 692 Abs. 1 Nr. 3 ZPO',
@@ -144,11 +156,6 @@ for (const x of FAELLE) {
   ok(`Erkennung: ${x.id}: Briefdatum ${x.datum || DATUM}`, ['mb', 'vb'].includes(x.art) || L.lies(x.text, null).datum === iso(x.datum || DATUM), L.lies(x.text, null).datum);
 }
 for (const x of FAELLE) ok(`[rb-fehlt] Erkennung: ${x.id}: Bescheid ohne Belehrung ${x.rbFehlt ? '' : 'nicht '}sicher erkannt`, L.ohneBelehrung(x.text) === !!x.rbFehlt, L.ohneBelehrung(x.text));
-// Kein Bescheid ohne Belehrung, auch wenn „Bescheid“ im Betreff steht: Antrag oder Erinnerung (nur Erkennung; unabhängige Prüfung PR #305)
-for (const [name, t] of [
-  ['Weiterbewilligungsantrag – Bescheid erst nach Vorlage', 'Jobcenter Musterstadt' + adr + 'Weiterbewilligungsantrag – Bescheid erst nach Vorlage\n\nBitte reichen Sie den Weiterbewilligungsantrag bis zum ' + FRIST + ' ein. Ihr Bescheid wird erst danach erteilt.' + GRUSS('Ihr Jobcenter Musterstadt')],
-  ['Erinnerung: Bewilligungsbescheid läuft aus', 'Jobcenter Musterstadt' + adr + 'Erinnerung: Ihr Bewilligungsbescheid läuft am ' + FRIST + ' aus\n\nBitte stellen Sie rechtzeitig einen Weiterbewilligungsantrag.' + GRUSS('Ihr Jobcenter Musterstadt')]
-]) ok(`[rb-fehlt] Erkennung: ${name}: kein „Bescheid ohne Belehrung“`, !L.ohneBelehrung(t), t);
 ok('Erkennung: Einladung zur Begutachtung: Termin', (L.begutachtung(muster('pk-einladung-begutachtung.txt')) || {}).frist === TERMIN);
 ok('Erkennung: Anhörung: Frist im Brief', (L.fristFuer(muster('drv-anhoerung.txt'), 'anh') || {}).frist === FRIST);
 
