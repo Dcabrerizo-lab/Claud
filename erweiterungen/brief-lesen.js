@@ -48,6 +48,29 @@ const BriefLesen = (function () {
     while ((m = re.exec(t))) { if (!/kein(?:en)?\s*$|nicht\s*$/i.test(t.slice(Math.max(0, m.index - 12), m.index))) return true; }
     return bescheidKopf(t);
   }
+  // Bescheid ohne Rechtsbehelfsbelehrung: Dann gilt meist ein Jahr statt eines Monats (§ 66 Abs. 2 SGG, § 58 Abs. 2 VwGO, § 356 Abs. 2 AO;
+  // gesetze-im-internet.de/sgg/__66.html, vwgo/__58.html, ao_1977/__356.html, Abruf 06.12.2026). Nur „sicher“, wenn der Brief erkennbar
+  // vollständig ist – sonst fehlt die Belehrung vielleicht nur, weil eine Seite nicht fotografiert wurde:
+  //  - Überschrift „… Bescheid …“ oben (kein Widerspruchsbescheid, keine Einspruchsentscheidung),
+  //  - im ganzen Text kein Wort zu einem Rechtsbehelf (Belehrung, Widerspruch, Einspruch, Klage, Gericht) und kein Verweis auf Rückseite,
+  //    Anlage, Merkblatt oder weitere Seiten,
+  //  - eine Grußformel, danach höchstens 4 kurze Zeilen (Unterschrift, Stelle),
+  //  - steht eine Seitenzahl da, ist die letzte Seite dabei („Seite 2 von 2“).
+  // Sonst false (dann bleibt alles wie bisher).
+  function ohneBelehrung(text) {
+    const t = verbinde(text);
+    if (!t.trim() || !bescheidKopf(t, true) || RBB.test(t)) return false;
+    if (/Rechtsbehelf|Rechtsmittel|Belehrung|Widerspruch|Einspruch|\bKlage|Gericht|Rückseite|bitte wenden|\bb\.\s?w\.|\bAnlage|beigefügt|beiliegend|Merkblatt|Hinweise?\s+(?:auf|zu)\s+(?:der|den)\s+(?:folgenden|nächsten)|nächste[nr]? Seite|folgende[nr]? Seite/i.test(t)) return false;
+    const z = zeilen(t);
+    let gi = -1;
+    z.forEach((x, i) => { if (/^(?:Mit freundlichen Grüßen|Freundliche Grüße|Mit freundlichem Gruß|Hochachtungsvoll)\b/i.test(x)) gi = i; });
+    if (gi < 0) return false;
+    const rest = z.slice(gi + 1);
+    if (rest.length > 4 || rest.some((x) => x.length > 60)) return false;
+    const seiten = [...t.matchAll(/Seite\s+(\d+)\s*(?:von|\/)\s*(\d+)/gi)];
+    if (seiten.length && !seiten.some((m) => m[1] === m[2])) return false;
+    return true;
+  }
   // Aufforderung zur Mitwirkung, die „Widerspruch einlegen“ nur erwähnt („Gegen einen späteren Bescheid können Sie Widerspruch einlegen“):
   // kein Bescheid, wenn die Mitwirkung klar überwiegt – „Mitwirkung“ im Betreff (erste Zeilen) oder „Mitwirkung“ zusammen mit §§ 60, 66 SGB I –
   // und weder eine Rechtsbehelfsbelehrung noch „Bescheid“ im Betreff steht (unabhängige Prüfung 02.12.2026, Punkt e).
@@ -793,14 +816,17 @@ const BriefLesen = (function () {
     // Ohne lesbare Überschrift (große, gesperrte Schrift liest die Texterkennung oft nicht, Fototest 03.12.2026): Mahngericht, Antragsgegner,
     // Widerspruch und zwei Wochen bzw. Zustellung zusammen; kein Einspruch (das wäre ein Vollstreckungsbescheid, § 700 ZPO)
     const mbMerk = /Mahn\s?gericht/i.test(t) && /Antragsgegner/i.test(t) && /Widerspruch/i.test(t) && /(?:zwei|2) Wochen|Zustellung/i.test(t) && !/Einspruch/i.test(t);
-    const mb = mbKopf || mbMerk || (mbZ.length > 0 && /Widerspruch/i.test(t) && /Zustellung|zugestellt/i.test(t));
+    // Nur Seite 2 fotografiert (Widerspruchsvordruck „Widerspruch gegen den Mahnbescheid“, Musterbrief M06, Fototest m06/f2 03.12.2026): „Geschäftsnummer
+    // des Mahnbescheids“ (auch mit Lesefehlern) und „widerspreche“ – Formular zum Mahnbescheid (§ 692 Abs. 1 Nr. 5 ZPO, gesetze-im-internet.de, Abruf 06.12.2026), kein Antrag
+    const mbVordruck = /Gesch\S{0,3}fts\s?nummer\s+des\s+Mahn\s?be\s?scheids/i.test(t) && /widersprech|Widerspruch/i.test(t) && !/Vollstreckungsbescheid/i.test(t);
+    const mb = mbKopf || mbMerk || mbVordruck || (mbZ.length > 0 && /Widerspruch/i.test(t) && /Zustellung|zugestellt/i.test(t));
     // Vollstreckungsbescheid: Wort und (Einspruch oder „auf der Grundlage des Mahnbescheids“); ein Mahnbescheid mit eigener
     // Überschrift erwähnt ihn oft nur als Folge, dann zählt er nur mit eigener Überschrift
     const vbKopf = zl.some((z) => /(^|[–—-]\s*)Vollstreckungsbescheid\s*$/i.test(z.trim()));
     const vb = /Vollstreckungsbescheid/i.test(t) && (/Einspruch/i.test(t) || /auf der Grundlage des Mahnbescheids/i.test(t)) && (vbKopf || !(mbKopf || mbMerk));
     const e = erkenne(t);
     // bescheid/datum: Bescheid mit Monatsfrist (Rente, Krankenkasse …): SoLo rechnet das Ende ab dem Bescheiddatum (Prüfung Brief 02.12.2026, G10)
-    return { fristen, mahnbescheid: !vb && mb && /Amtsgericht|Mahn\s?gericht/i.test(t), vollstreckungsbescheid: vb, inkasso: /Inkasso/i.test(t), art: e.art,
+    return { fristen, mahnbescheid: !vb && mb && (mbVordruck || /Amtsgericht|Mahn\s?gericht/i.test(t)), vollstreckungsbescheid: vb, inkasso: /Inkasso/i.test(t), art: e.art,
       bescheid: e.bescheid, datum: bescheidDatum(zl) };
   }
 
@@ -903,6 +929,6 @@ const BriefLesen = (function () {
     return { absender: absenderAus(t) || 'an', art: 'anderes', sicher: !!(a.fristen.length || absenderAus(t)) };
   }
 
-  return { zweiDurchlaeufe, einDurchlauf, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, begutachtung, telefonisch, privatPflege, unterart, bescheidMerkmale, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
+  return { zweiDurchlaeufe, einDurchlauf, vorschlag, erkenne, lies, betraege, ERKLAERUNG, frist, fristLesbar, fristMitZeile, fristFuer, terminMitZeile, begutachtung, telefonisch, privatPflege, unterart, bescheidMerkmale, ohneBelehrung, OHNE_BESCHEID, datumNorm, andere, ARTEN, kostensenkung, kennungen: (text) => kennungen(zeilen(text), String(text || '')) };
 })();
 if (typeof module !== 'undefined') module.exports = BriefLesen;

@@ -174,6 +174,12 @@ for (const land of ['', 'NW']) {
   ck('[human] Grundsicherung im Alter höchstens „möglich“, Hinweis vorn (§ 23 Abs. 2 SGB XII)', alt.level === 'vielleicht' && keys(alt)[0] === 'human.sozial', alt);
   const b = res({ ...arm, art1: 'asylblg', aufenthalt: 'human' });
   ck('[human] Mit Asylbewerberleistungen: Grundsicherungsgeld „unwahrscheinlich“, Wohngeld ausgeschlossen, Karte „bekommst du schon“', b.ggeld.level === 'nein' && keys(b.ggeld)[0] === 'human.sozial' && b.wohngeld.level === 'nein' && b.asylblg.level === 'na', [b.ggeld, b.wohngeld.level, b.asylblg.level]);
+  // Eingliederungshilfe (§ 100 Abs. 1 und 2 SGB IX, § 1 Abs. 1 Nr. 3, § 2 Abs. 1 AsylbLG; gesetze-im-internet.de, Abruf 06.12.2026)
+  const I18N0 = require('../src/lang/de.json');
+  const ei = res({ ...arm, bhPerson: 'ich', gdb: '80', aufenthalt: 'human' }).eingl, eo = res({ ...arm, bhPerson: 'ich', gdb: '80' }).eingl;
+  ck('[human-eingl] Eingliederungshilfe „möglich“, Hinweis auf § 100 SGB IX vorn, danach der normale Text', ei.level === 'vielleicht' && keys(ei)[0] === 'human.eingl' && keys(ei)[1] === keys(eo)[0] && /§ 100 Abs\. 2 SGB IX/.test(I18N0['t.human.eingl']) && /§ 100 Abs\. 1 SGB IX/.test(I18N0['t.human.eingl']), [ei, eo]);
+  const eiA = res({ ...arm, bhPerson: 'ich', gdb: '80', art1: 'asylblg', aufenthalt: 'human' }).eingl;
+  ck('[human-eingl] Mit Asylbewerberleistungen: derselbe Hinweis (§ 100 Abs. 2 SGB IX, nach 36 Monaten § 2 AsylbLG), nie „nein“', eiA.level === 'vielleicht' && keys(eiA)[0] === 'human.eingl' && /36 Monaten/.test(I18N0['t.human.eingl']), eiA);
   ck('[human] Wohngeld, WBS und Ausweis unverändert (keine Sonderregel im WoGG/WoFG für diese Titel)', ['wohngeld', 'wbs'].every((id) => m[id].level === o[id].level), ['wohngeld', 'wbs'].map((id) => [o[id].level, m[id].level]));
   // Prüfung 03.12.2026: Landesblindengeld (§ 9 Abs. 1 AsylbLG) höchstens „möglich“; Hilfe zur Pflege und Blindenhilfe (§ 23 Abs. 2 SGB XII) mit Hinweis vorn, nie „nein“ allein deswegen
   const bl = { art1: 'rente', brutto: 600, netto: 600, miete: 500, gebJahr: 1950, blind: 'blind', pflegegrad: '3' };
@@ -224,7 +230,7 @@ for (const land of ['', 'NW']) {
 // Jeder Hinweis-Schlüssel hat einen deutschen Text
 {
   const I18N = require('../src/lang/de.json');
-  const neu = ['wbs.asyl', 'wohngeld.asyl', 'but.asyl', 'bafoeg.asyl', 'bab.asyl', 'hzp.asyl', 'eingl.asyl', 'alg1.asyl', 'blindengeld.asyl', 'ausweis.asyl', 'blh.asyl', 'sh.eu', 'bafoeg.eu', 'krank.rente', 'wohngeld.asylBezug', 'but.asylBezug', 'asyl.na', 'wohngeld.ausreise', 'wbs.ausreise', 'human.sozial', 'human.familie', 'human.bafoeg', 'asyl.ausreise', 'mehr.stiftung', 'ggeld.euSchule', 'ggeld.umgang', 'but.lern', 'ggeld.u25Ausnahme', 'wohngeld.neu'];
+  const neu = ['wbs.asyl', 'wohngeld.asyl', 'but.asyl', 'bafoeg.asyl', 'bab.asyl', 'hzp.asyl', 'eingl.asyl', 'alg1.asyl', 'blindengeld.asyl', 'ausweis.asyl', 'blh.asyl', 'sh.eu', 'bafoeg.eu', 'krank.rente', 'wohngeld.asylBezug', 'but.asylBezug', 'asyl.na', 'wohngeld.ausreise', 'wbs.ausreise', 'human.sozial', 'human.familie', 'human.bafoeg', 'human.eingl', 'asyl.ausreise', 'mehr.stiftung', 'ggeld.euSchule', 'ggeld.umgang', 'but.lern', 'ggeld.u25Ausnahme', 'wohngeld.neu'];
   ck('Alle Asyl-Hinweise haben einen Text', neu.every((k) => typeof I18N['t.' + k] === 'string' && I18N['t.' + k].length > 20), neu.filter((k) => !I18N['t.' + k]));
   ck('Karte Familienversicherung ist entfernt (keine Texte mehr)', !Object.keys(I18N).some((k) => /famvers/.test(k)) && !R.evaluate({ ...base }).results.some((x) => x.id === 'famvers'));
 }

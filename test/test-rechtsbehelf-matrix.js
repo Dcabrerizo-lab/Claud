@@ -12,14 +12,14 @@
 //  - Widerspruchsbescheid: kein neuer Widerspruch, nur Klage, 1 Monat nach Bekanntgabe des Widerspruchsbescheids (§ 87 Abs. 1 und 2 SGG;
 //    Verwaltungsgericht: § 74 Abs. 1 VwGO).
 //  - Kindergeld (Familienkasse) und Steuerbescheid (Finanzamt): Einspruch (§ 347 Abs. 1 AO), 1 Monat nach Bekanntgabe (§ 355 Abs. 1 AO).
-//    Einspruchsentscheidung der Familienkasse: Klage beim Finanzgericht, 1 Monat (§ 47 Abs. 1 FGO) – wird von einem anderen Zweig behoben und
-//    nach dessen Merge hier ergänzt (heute zeigt die App noch „Einspruch bis …“).
+//    Einspruchsentscheidung der Familienkasse: kein neuer Einspruch (§ 348 Nr. 1 AO), nur Klage beim Finanzgericht, 1 Monat nach Bekanntgabe
+//    (§ 47 Abs. 1 FGO; gesetze-im-internet.de/ao_1977/__348.html, fgo/__47.html, Abruf 06.12.2026). Seit PR #300 zeigt die App „Klage bis …“.
 //  - Fehlt die Rechtsbehelfsbelehrung oder ist sie falsch: 1 Jahr (§ 66 Abs. 2 SGG, § 58 Abs. 2 VwGO, § 356 Abs. 2 AO). SoLo nennt dann nie
 //    „zu spät“, sondern weist auf das Jahr hin; ohne Belehrung im Brief einer anderen Stelle rechnet SoLo keine Frist.
 //  - Mahnbescheid: Widerspruch, 2 Wochen ab Zustellung (§ 692 Abs. 1 Nr. 3 ZPO); Vollstreckungsbescheid: Einspruch, 2 Wochen, Notfrist
 //    (§ 700 Abs. 1, § 339 Abs. 1 ZPO). SoLo rechnet hier nicht mit dem Briefdatum (Zustellung zählt).
-//  - Anhörung (§ 24 SGB X), Aufforderung zur Mitwirkung (§§ 60, 66 SGB I), Einladung zur Begutachtung: keine Entscheidung, kein Rechtsbehelf;
-//    es zählt die Frist bzw. der Termin im Brief.
+//  - Anhörung (§ 24 SGB X), Aufforderung zur Mitwirkung (§§ 60, 66 SGB I), Einladung zur Begutachtung (auch telefonisch, § 142a SGB XI):
+//    keine Entscheidung, kein Rechtsbehelf; es zählt die Frist bzw. der Termin im Brief.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -50,6 +50,7 @@ const adr = `\nFrau Gisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nDatum ${
 const RB_W = '\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.';
 const RB_K = (g) => `\nRechtsbehelfsbelehrung\nGegen diesen Widerspruchsbescheid können Sie innerhalb eines Monats nach Bekanntgabe Klage beim ${g} Musterstadt erheben.`;
 const WSB = (st, g) => st + adr + `Widerspruchsbescheid\n\nDer Widerspruch vom ${VORHER} gegen den Bescheid vom ${ALT} wird als unbegründet zurückgewiesen.\n` + RB_K(g);
+const GRUSS = (st) => `\n\nMit freundlichen Grüßen\n${st}`;
 const JC = 'Jobcenter Musterstadt' + adr + 'Bescheid über die Bewilligung von Grundsicherungsgeld (SGB II)\nBG-Nummer 12345//0001234\nZahlbetrag monatlich 1.000,00 EUR';
 
 // soll: abs (Stelle im Vorschlag), art (Art im Vorschlag), wsb (Unterart Widerspruchsbescheid), wort (angezeigter Rechtsbehelf mit Frist ENDE oder null),
@@ -82,6 +83,20 @@ const MATRIX = [
       ['„Überprüfung beantragen“ angeboten', (t) => /Überprüfung beantragen/.test(t)]] },
   { id: 'Rentenversicherung × Bescheid ohne Belehrung', text: 'Deutsche Rentenversicherung Musterland' + adr + 'Rentenbescheid\nRente wegen Alters\nZahlbetrag 980,12 EUR', abs: 'an', art: 'bescheid', wort: null, norm: '§ 66 Abs. 2 SGG',
     extra: [['keine erfundene Frist, Hinweis „heißt nicht, dass es keine gibt“', (t) => /Keine Frist gefunden/.test(t) && /Das heißt nicht, dass es keine gibt/.test(t)]] },
+  // Einspruchsentscheidung der Familienkasse (Kindergeld): nur Klage beim Finanzgericht, 1 Monat (§ 348 Nr. 1 AO, § 47 Abs. 1 FGO)
+  { id: '[esb-klage] Familienkasse × Einspruchsentscheidung', text: 'Familienkasse Musterstadt' + adr + 'Kindergeldnummer 123FK456789\nEinspruchsentscheidung\n\nIhr Einspruch vom ' + VORHER + ' gegen den Bescheid über die Aufhebung der Festsetzung des Kindergeldes vom ' + ALT + ' wird als unbegründet zurückgewiesen.\nRechtsbehelfsbelehrung\nGegen diese Einspruchsentscheidung kann Klage beim Finanzgericht Musterland erhoben werden. Die Klage ist innerhalb eines Monats nach Bekanntgabe zu erheben.', abs: 'fk', art: 'kg', esb: true, wort: 'Klage', norm: '§ 348 Nr. 1 AO, § 47 Abs. 1 FGO',
+    extra: [['Hinweis: kein neuer Einspruch, Klage beim Finanzgericht', (t, vs, erg) => /Ein neuer Einspruch ist dagegen nicht möglich/.test(erg) && /Finanzgericht/.test(erg) && !/Einspruch bis/.test(t)]] },
+  // Erkennbar vollständiger Bescheid ohne Rechtsbehelfsbelehrung (Grußformel am Ende, keine Seite fehlt): frühestes Ende (1 Monat) als Frist,
+  // dazu der Hinweis auf die Jahresfrist (§ 66 Abs. 2 SGG, § 58 Abs. 2 VwGO, § 356 Abs. 2 AO). rbFehlt: Hinweis erwartet.
+  { id: 'Jobcenter × vollständiger Bescheid ohne Belehrung', text: JC + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', rbFehlt: true, norm: '§ 66 Abs. 2 SGG' },
+  { id: 'Wohngeldstelle × vollständiger Bescheid ohne Belehrung', text: 'Stadt Musterstadt\nWohngeldstelle' + adr + 'Wohngeldbescheid\nWohngeld monatlich 188,00 EUR\nSeite 2 von 2' + GRUSS('Ihre Wohngeldstelle'), abs: 'wg', art: 'bescheid', wort: 'Widerspruch', rbFehlt: true, norm: '§ 58 Abs. 2 VwGO' },
+  { id: 'Pflegekasse × vollständiger Bescheid ohne Belehrung', text: 'Muster-Pflegekasse' + adr + 'Bescheid über Ihren Antrag auf Leistungen der Pflegeversicherung\nWir bewilligen Ihnen Pflegegrad 2.' + GRUSS('Ihre Pflegekasse'), abs: 'pk', art: 'pflege', wort: 'Widerspruch', rbFehlt: true, norm: '§ 66 Abs. 2 SGG' },
+  { id: 'Rentenversicherung × vollständiger Bescheid ohne Belehrung', text: 'Deutsche Rentenversicherung Musterland' + adr + 'Rentenbescheid\nRente wegen Alters\nZahlbetrag 980,12 EUR' + GRUSS('Deutsche Rentenversicherung'), abs: 'an', art: 'bescheid', wort: null, rbFehlt: true, norm: '§ 66 Abs. 2 SGG',
+    extra: [['keine erfundene Frist', (t) => /Keine Frist gefunden/.test(t)]] },
+  // Nicht sicher erkennbar: Seite 1 von 2 (Belehrung vielleicht auf Seite 2), Verweis auf die Rückseite, ohne Grußformel → kein Hinweis
+  { id: 'Jobcenter × Seite 1 von 2 ohne Belehrung', text: JC + '\nSeite 1 von 2' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
+  { id: 'Jobcenter × Verweis auf Rückseite', text: JC + '\nBitte beachten Sie die Hinweise auf der Rückseite.' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
+  { id: 'Jobcenter × mit Belehrung und Grußformel', text: JC + RB_W + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 84 Abs. 1 SGG' },
   // Gericht: Mahnbescheid und Vollstreckungsbescheid (Zustellung zählt, kein Briefdatum)
   { id: 'Mahngericht × Mahnbescheid', text: 'Amtsgericht Musterstadt\n– Mahngericht –\nGeschäftsnummer 26-1234567-0-1\nDatum ' + DATUM + '\nMahnbescheid\nAntragsteller: Stadtwerke Muster GmbH\nAntragsgegner: Gisela Beispiel\nHauptforderung 310,55 EUR\nDas Gericht hat nicht geprüft, ob dem Antragsteller der Anspruch zusteht.\nSie können innerhalb von zwei Wochen seit der Zustellung Widerspruch erheben.', abs: 'an', art: 'mb', wort: null, norm: '§ 692 Abs. 1 Nr. 3 ZPO',
     extra: [['Widerspruch innerhalb von 2 Wochen ab Zustellung', (t, vs, erg) => /Widerspruch am besten innerhalb von 2 Wochen ab Zustellung/.test(erg)]] },
@@ -99,6 +114,9 @@ const MUSTER = [
     extra: [['kein Ergebnis-Block, keine Punkte als Aussage', (t, vs, erg, a) => !a.d.querySelector('#pf-erg .big') && !/von 100 Punkten/.test(t)]] },
   { id: 'Muster Pflegekasse: Einladung zur Begutachtung', text: muster('pk-einladung-begutachtung.txt'), abs: 'pk', art: 'termin', wort: null, norm: '§ 18 SGB XI (kein Bescheid)',
     extra: [['Termin am ' + TERMIN, (t, vs, erg) => erg.includes('Termin am ' + TERMIN)], ['Hinweise zur Begutachtung', (t, vs, erg, a) => !!a.d.querySelector('#elErg .pp-pk-termin')]] },
+  // Einladung zur telefonischen Begutachtung (§ 142a SGB XI): Termin, keine Frist, kein Rechtsbehelf
+  { id: 'Medizinischer Dienst: Einladung telefonische Begutachtung', text: 'Medizinischer Dienst Musterland' + adr + 'Ankündigung einer telefonischen Begutachtung\n\nIhre Pflegekasse hat uns beauftragt, ein Gutachten zur Feststellung der Pflegebedürftigkeit zu erstellen.\nDie Begutachtung führen wir als strukturiertes Telefoninterview durch. Unsere Gutachterin ruft Sie\nam ' + TERMIN + ' zwischen 9:00 und 11:00 Uhr\nunter der Nummer an, die Sie im Antrag angegeben haben.\nWünschen Sie stattdessen eine Begutachtung in Ihrer Wohnung, teilen Sie uns das bitte mit.', abs: 'pk', art: 'termin', wort: null, norm: '§ 142a SGB XI (kein Bescheid, keine Frist)',
+    extra: [['Termin am ' + TERMIN, (t, vs, erg) => erg.includes('Termin am ' + TERMIN)], ['Hinweise für das Telefon, kein Rechtsbehelf', (t, vs, erg, a) => !!a.d.querySelector('#elErg .pp-pk-telefon') && /noch kein Bescheid/.test(erg) && !/Widerspruch bis|Klage bis|Einspruch bis/.test(t)]] },
   { id: 'Muster Rentenversicherung: Rentenbescheid', text: muster('drv-rentenbescheid.txt'), abs: 'an', art: 'bescheid', wort: 'Widerspruch', norm: '§ 84 Abs. 1 SGG' },
   { id: 'Muster Rentenversicherung: Anhörung', text: muster('drv-anhoerung.txt'), abs: 'an', art: 'anh', wort: null, norm: '§ 24 SGB X',
     extra: [['Frist aus dem Brief: ' + FRIST, (t, vs, erg) => erg.includes(FRIST)], ['erklärt: Anhörung ist noch keine Entscheidung', (t, vs, erg) => /Anhörung/.test(erg)]] },
@@ -112,8 +130,10 @@ for (const x of FAELLE) {
   const v = L.vorschlag(x.text, null);
   ok(`Erkennung: ${x.id}: Stelle ${x.abs}, Art ${x.art}`, v.absender === x.abs && v.art === x.art && v.sicher, v);
   ok(`Erkennung: ${x.id}: ${x.wsb ? '' : 'kein '}Widerspruchsbescheid`, (L.unterart(x.text) === 'wsb') === !!x.wsb, L.unterart(x.text));
+  ok(`Erkennung: ${x.id}: ${x.esb ? '' : 'keine '}Einspruchsentscheidung`, (L.unterart(x.text) === 'esb') === !!x.esb, L.unterart(x.text));
   ok(`Erkennung: ${x.id}: Briefdatum ${x.datum || DATUM}`, ['mb', 'vb'].includes(x.art) || L.lies(x.text, null).datum === iso(x.datum || DATUM), L.lies(x.text, null).datum);
 }
+for (const x of FAELLE) ok(`[rb-fehlt] Erkennung: ${x.id}: Bescheid ohne Belehrung ${x.rbFehlt ? '' : 'nicht '}sicher erkannt`, L.ohneBelehrung(x.text) === !!x.rbFehlt, L.ohneBelehrung(x.text));
 ok('Erkennung: Einladung zur Begutachtung: Termin', (L.begutachtung(muster('pk-einladung-begutachtung.txt')) || {}).frist === TERMIN);
 ok('Erkennung: Anhörung: Frist im Brief', (L.fristFuer(muster('drv-anhoerung.txt'), 'anh') || {}).frist === FRIST);
 
@@ -164,6 +184,7 @@ function app(html) {
       const gezeigt = [...new Set(t.match(/(Widerspruch|Einspruch|Klage) bis \d\d\.\d\d\.\d{4}/g) || [])];
       if (x.wort) ok(T(`„${x.wort} bis ${ENDE}“ und kein anderer Rechtsbehelf`), gezeigt.length === 1 && gezeigt[0] === `${x.wort} bis ${ENDE}`, [gezeigt, vs.slice(-80)]);
       else ok(T('kein „Widerspruch/Einspruch/Klage bis <Datum>“'), gezeigt.length === 0, gezeigt);
+      ok(T(x.rbFehlt ? '[rb-fehlt] Hinweis: ohne Belehrung meist ein Jahr, sicherer 1 Monat' : 'kein Hinweis auf fehlende Belehrung'), [...a.d.querySelectorAll('#v-briefe .pp-rb-fehlt')].some((e) => !e.closest('[hidden]')) === !!x.rbFehlt && (!x.rbFehlt || /meist ein Jahr \(§ 66 Abs\. 2 SGG \/ § 58 Abs\. 2 VwGO \/ § 356 Abs\. 2 AO\)\. Sicherer ist es, innerhalb eines Monats zu handeln\./.test(t)), t.slice(0, 600));
       if (x.wsb) ok(T('Hinweis: nur noch Klage, kein Widerspruchsschreiben'), /Ein neuer Widerspruch ist dagegen nicht möglich/.test(t) && /Rechtsantragstelle/.test(t));
       for (const [was, pruef] of x.extra || []) ok(T(was), pruef(t, vs, erg, a), [vs.slice(-80), erg.slice(0, 300)]);
     }

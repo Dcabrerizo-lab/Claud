@@ -178,6 +178,14 @@ Der Antragsgegner kann gegen den Anspruch Widerspruch erheben. Sind seit der Zus
 kann auf Antrag ein Vollstreckungsbescheid erlassen werden (§§ 688, 692 ZPO).`;
 ok('Mahnbescheid ohne Überschrift', L.vorschlag(MB).art === 'mb', L.vorschlag(MB));
 ok('Mahnbescheid: Lesefehler „58 688“', L.vorschlag(MB.replace('§§ 688', '58 688')).art === 'mb');
+// Musterbrief M06 nur Seite 2 (Widerspruchsformular, Fototest m06/f2): als Mahnbescheid erkannt (§ 692 Abs. 1 Nr. 5 ZPO); Inkasso-Rückantwort nicht
+{
+  const f2 = fs.readFileSync(path.join(__dirname, 'fotos-mlkit-lage', 'm06', 'f2.txt'), 'utf8');
+  ok('[m06-seite2] M06 nur Seite 2 (Widerspruchsformular): Mahnbescheid', L.vorschlag(f2).art === 'mb' && L.andere(f2).mahnbescheid, L.vorschlag(f2));
+  const sauber = 'Widerspruch gegen den Mahnbescheid\nGeschäftsnummer des Mahnbescheids 26-0123456-0-9\nIch widerspreche dem Anspruch insgesamt.\nOrt, Datum, Unterschrift';
+  ok('Widerspruchsformular (sauberer Text): Mahnbescheid', L.vorschlag(sauber).art === 'mb');
+  ok('Inkasso-Schreiben mit „Mahnbescheid beantragen“: kein Mahnbescheid', L.vorschlag('Muster Inkasso GmbH\nForderung 300,00 EUR\nZahlen Sie bis zum 20.12.2026, sonst werden wir einen Mahnbescheid beantragen.').art !== 'mb');
+}
 
 // Einladung mit Rechtsbehelfsbelehrung bleibt Einladung
 const EIN = `Jobcenter Musterstadt
