@@ -39,6 +39,7 @@ const BriefLesen = (function () {
   const kopfZeile = (z) => z.length <= 90 && !/[.!?]$/.test(z) && !/[.!?]\s+\S/.test(z);
   function bescheidKopf(t, nurKopf) {
     return kopfBereich(t, 12).some((z) => /bescheid\b/i.test(z) && (!nurKopf || kopfZeile(z)) && !/Mahn\s?bescheid|Vollstreckungsbescheid/i.test(z) &&
+      !/Anh[öôõóò]rung\b.*bescheid|beabsichtig|geplant|Bescheid\s+(?:wird\s+)?erst\b/i.test(z) && // „Anhörung zum (beabsichtigten) Aufhebungsbescheid“ ist keine Entscheidung (§ 24 SGB X)
       !/^\s*[•·*]|\(\s*Bescheid\b|\b(?:mein|unser|Ihr|den|dem|des|der|diese)\w*\s+(?:\w+\s+)?\w*Bescheid|Bescheid(?:es)?\s+vom\b|einen Bescheid|ein(?:en)? Bescheid/i.test(z));
   }
   function bescheidMerkmale(text) {
@@ -61,6 +62,10 @@ const BriefLesen = (function () {
     const t = verbinde(text);
     if (!t.trim() || !bescheidKopf(t, true) || RBB.test(t)) return false;
     if (/Rechtsbehelf|Rechtsmittel|Belehrung|Widerspruch|Einspruch|\bKlage|Gericht|Rückseite|bitte wenden|\bb\.\s?w\.|\bAnlage|beigefügt|beiliegend|Merkblatt|Hinweise?\s+(?:auf|zu)\s+(?:der|den)\s+(?:folgenden|nächsten)|nächste[nr]? Seite|folgende[nr]? Seite/i.test(t)) return false;
+    // keine Entscheidung oder Hinweis auf weitere Teile (unabhängige Prüfung PR #305): Anhörung (§ 24 SGB X), Absicht, Antrag oder Erinnerung im
+    // Betreff, „umseitig“, „Erläuterungen“, „Seite N“ ohne „von“, „Bescheid erst nach Vorlage“, „läuft aus“
+    if (/Anh[öôõóò]rung|[§şŞ]\s*24\s*(?:SGB X\b|Zehnte)|Gelegenheit[^.\n]{0,80}äußern|beabsichtig|geplant|umseitig|Erläuterung|\bSeite\s+\d+\b(?!\s*(?:von|\/)\s*\d)|erst nach Vorlage|läuft\s+(?:\S+\s+){0,3}aus\b|auslaufen/i.test(t)) return false;
+    if (kopfBereich(t, 12).some((x) => /Erinnerung/i.test(x) || (/antrag/i.test(x) && !/bescheid\b.*antrag/i.test(x)))) return false; // „Bescheid über Ihren Antrag“ bleibt
     const z = zeilen(t);
     let gi = -1;
     z.forEach((x, i) => { if (/^(?:Mit freundlichen Grüßen|Freundliche Grüße|Mit freundlichem Gruß|Hochachtungsvoll)\b/i.test(x)) gi = i; });
@@ -818,7 +823,8 @@ const BriefLesen = (function () {
     const mbMerk = /Mahn\s?gericht/i.test(t) && /Antragsgegner/i.test(t) && /Widerspruch/i.test(t) && /(?:zwei|2) Wochen|Zustellung/i.test(t) && !/Einspruch/i.test(t);
     // Nur Seite 2 fotografiert (Widerspruchsvordruck „Widerspruch gegen den Mahnbescheid“, Musterbrief M06, Fototest m06/f2 03.12.2026): „Geschäftsnummer
     // des Mahnbescheids“ (auch mit Lesefehlern) und „widerspreche“ – Formular zum Mahnbescheid (§ 692 Abs. 1 Nr. 5 ZPO, gesetze-im-internet.de, Abruf 06.12.2026), kein Antrag
-    const mbVordruck = /Gesch\S{0,3}fts\s?nummer\s+des\s+Mahn\s?be\s?scheids/i.test(t) && /widersprech|Widerspruch/i.test(t) && !/Vollstreckungsbescheid/i.test(t);
+    const mbVordruck = /Gesch\S{0,3}fts\s?nummer\s+des\s+Mahn\s?be\s?scheids/i.test(t) && /[lI1]ch\s+widerspreche|Umfang des Widerspruchs/i.test(t)
+      && !/Vollstreckungsbescheid|Inkasso|erhoben|abgegeben|Abgabe|Mandant/i.test(t); // nicht: Inkasso-, Abgabe- oder Anwaltsbrief (unabhängige Prüfung PR #305)
     const mb = mbKopf || mbMerk || mbVordruck || (mbZ.length > 0 && /Widerspruch/i.test(t) && /Zustellung|zugestellt/i.test(t));
     // Vollstreckungsbescheid: Wort und (Einspruch oder „auf der Grundlage des Mahnbescheids“); ein Mahnbescheid mit eigener
     // Überschrift erwähnt ihn oft nur als Folge, dann zählt er nur mit eigener Überschrift

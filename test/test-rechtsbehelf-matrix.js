@@ -96,6 +96,16 @@ const MATRIX = [
   // Nicht sicher erkennbar: Seite 1 von 2 (Belehrung vielleicht auf Seite 2), Verweis auf die Rückseite, ohne Grußformel → kein Hinweis
   { id: 'Jobcenter × Seite 1 von 2 ohne Belehrung', text: JC + '\nSeite 1 von 2' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
   { id: 'Jobcenter × Verweis auf Rückseite', text: JC + '\nBitte beachten Sie die Hinweise auf der Rückseite.' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
+  // Unabhängige Prüfung PR #305: kein Hinweis bei Anhörung (§ 24 SGB X; auch mit „…bescheid“ im Betreff – das ist keine Entscheidung),
+  // Absicht/Plan, Verweis auf weitere Teile (umseitig, Erläuterungen, „Seite 1“ ohne „von“)
+  { id: '[anh-kein-bescheid] Jobcenter × Anhörung zum beabsichtigten Aufhebungsbescheid', text: 'Jobcenter Musterstadt' + adr + 'Anhörung zum beabsichtigten Aufhebungsbescheid\n\nWir beabsichtigen, den Bewilligungsbescheid vom ' + ALT + ' aufzuheben. Sie haben Gelegenheit, sich bis zum ' + FRIST + ' zu äußern (§ 24 SGB X).' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'anh', wort: null, norm: '§ 24 SGB X',
+    extra: [['Frist aus dem Brief: ' + FRIST, (t, vs, erg) => erg.includes(FRIST)]] },
+  { id: '[anh-kein-bescheid] Rentenversicherung × Anhörung vor Erlass eines Aufhebungsbescheids', text: 'Deutsche Rentenversicherung Musterland' + adr + 'Anhörung vor Erlass eines Aufhebungsbescheids\n\nSie können sich bis zum ' + FRIST + ' dazu äußern.' + GRUSS('Deutsche Rentenversicherung'), abs: 'an', art: 'anh', wort: null, norm: '§ 24 SGB X',
+    extra: [['Frist aus dem Brief: ' + FRIST, (t, vs, erg) => erg.includes(FRIST)]] },
+  { id: 'Jobcenter × Bescheid mit „geplant“', text: JC + '\nDie geplante Änderung ab Januar teilen wir Ihnen gesondert mit.' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
+  { id: 'Jobcenter × Bescheid mit Verweis „umseitig“', text: JC + '\nDie Berechnung finden Sie umseitig.' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
+  { id: 'Jobcenter × Bescheid mit „Erläuterungen auf Seite 2“', text: JC + '\nErläuterungen auf Seite 2.' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
+  { id: 'Jobcenter × Bescheid mit „Seite 1“ ohne „von“', text: JC + '\nSeite 1' + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 66 Abs. 2 SGG (nicht sicher)' },
   { id: 'Jobcenter × mit Belehrung und Grußformel', text: JC + RB_W + GRUSS('Ihr Jobcenter Musterstadt'), abs: 'jc', art: 'bescheid', wort: 'Widerspruch', norm: '§ 84 Abs. 1 SGG' },
   // Gericht: Mahnbescheid und Vollstreckungsbescheid (Zustellung zählt, kein Briefdatum)
   { id: 'Mahngericht × Mahnbescheid', text: 'Amtsgericht Musterstadt\n– Mahngericht –\nGeschäftsnummer 26-1234567-0-1\nDatum ' + DATUM + '\nMahnbescheid\nAntragsteller: Stadtwerke Muster GmbH\nAntragsgegner: Gisela Beispiel\nHauptforderung 310,55 EUR\nDas Gericht hat nicht geprüft, ob dem Antragsteller der Anspruch zusteht.\nSie können innerhalb von zwei Wochen seit der Zustellung Widerspruch erheben.', abs: 'an', art: 'mb', wort: null, norm: '§ 692 Abs. 1 Nr. 3 ZPO',
@@ -134,6 +144,11 @@ for (const x of FAELLE) {
   ok(`Erkennung: ${x.id}: Briefdatum ${x.datum || DATUM}`, ['mb', 'vb'].includes(x.art) || L.lies(x.text, null).datum === iso(x.datum || DATUM), L.lies(x.text, null).datum);
 }
 for (const x of FAELLE) ok(`[rb-fehlt] Erkennung: ${x.id}: Bescheid ohne Belehrung ${x.rbFehlt ? '' : 'nicht '}sicher erkannt`, L.ohneBelehrung(x.text) === !!x.rbFehlt, L.ohneBelehrung(x.text));
+// Kein Bescheid ohne Belehrung, auch wenn „Bescheid“ im Betreff steht: Antrag oder Erinnerung (nur Erkennung; unabhängige Prüfung PR #305)
+for (const [name, t] of [
+  ['Weiterbewilligungsantrag – Bescheid erst nach Vorlage', 'Jobcenter Musterstadt' + adr + 'Weiterbewilligungsantrag – Bescheid erst nach Vorlage\n\nBitte reichen Sie den Weiterbewilligungsantrag bis zum ' + FRIST + ' ein. Ihr Bescheid wird erst danach erteilt.' + GRUSS('Ihr Jobcenter Musterstadt')],
+  ['Erinnerung: Bewilligungsbescheid läuft aus', 'Jobcenter Musterstadt' + adr + 'Erinnerung: Ihr Bewilligungsbescheid läuft am ' + FRIST + ' aus\n\nBitte stellen Sie rechtzeitig einen Weiterbewilligungsantrag.' + GRUSS('Ihr Jobcenter Musterstadt')]
+]) ok(`[rb-fehlt] Erkennung: ${name}: kein „Bescheid ohne Belehrung“`, !L.ohneBelehrung(t), t);
 ok('Erkennung: Einladung zur Begutachtung: Termin', (L.begutachtung(muster('pk-einladung-begutachtung.txt')) || {}).frist === TERMIN);
 ok('Erkennung: Anhörung: Frist im Brief', (L.fristFuer(muster('drv-anhoerung.txt'), 'anh') || {}).frist === FRIST);
 
