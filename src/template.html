@@ -1687,6 +1687,8 @@
   .ka-felder .field { margin: 0; min-width: 0; flex: 1 1 12em; }
   .ka-hinweise { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 2px; }
   .ka-einstieg-box { margin: 6px 0; display: grid; gap: 4px; justify-items: start; }
+  /* lange Wörter (z. B. Paschtu mit „(Kontoauszug)“) bei 200 % Schrift auf 320 px: umbrechen statt seitlich scrollen (e2e-klein, webkit) */
+  .ka-einstieg-box { grid-template-columns: minmax(0, 1fr); } .ka-einstieg-box > * { max-width: 100%; } .ka-einstieg { white-space: normal; overflow-wrap: anywhere; text-align: start; }
   /* --- Hilfe an fester Stelle (WCAG 3.2.6): gleicher Knopf oben rechts auf jeder Seite --- */
   .hilfe-knopf { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-height: 44px; min-width: 44px; padding: 0 14px 0 10px;
     border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); font: inherit; font-size: var(--fs-s); font-weight: 700; line-height: 1.1; cursor: pointer; }

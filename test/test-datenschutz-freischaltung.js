@@ -2,7 +2,7 @@
 // „Amtliches PDF-Formular ausfüllen“ und „Installierbare Web-App“ stehen schon in den Seiten, sind aber mit hidden verborgen,
 // solange der Baustein nicht freigeschaltet ist (Schalter in scripts/build.js UMFAENGE.start bzw. PWA-Ordner auf GitHub Pages,
 // docs/PWA.md „Freischalten“). Wird ein Schalter umgelegt, ohne den Absatz sichtbar zu machen (oder umgekehrt), wird dieser Test rot.
-// Geprüft in Hauptordner, site/ und docs/ (gleich) für SoLo (Android/Web, iOS; Du) und SoLo Pflege & Rente (Android/Web; Sie, nur PWA).
+// Geprüft in Hauptordner, site/ und docs/ (gleich) für SoLo (Android/Web, iOS; Du) und SoLo Pflege & Rente (Android/Web und iOS, gleicher Text; Sie, nur PWA).
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +23,7 @@ const SEITEN = [
   ['datenschutz.html', { kontoauszug: an.kontoauszug, pdfAusfuellen: an.pdfAusfuellen, pwa: an.pwa }, /\bdu\b|\bdein/i],
   ['datenschutz-ios.html', { kontoauszug: an.kontoauszug, pdfAusfuellen: an.pdfAusfuellen, pwa: an.pwa }, /\bdu\b|\bdein/i],
   ['datenschutz-pflege.html', { pwa: an.pwaPflege }, /\bSie\b|\bIhre?\b/],
+  ['datenschutz-pflege-ios.html', { pwa: an.pwaPflege }, /\bSie\b|\bIhre?\b/],
 ];
 for (const [datei, soll, anrede] of SEITEN) {
   const html = fs.readFileSync(path.join(ROOT, datei), 'utf8');
