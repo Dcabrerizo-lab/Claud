@@ -746,7 +746,19 @@ const BriefLesen = (function () {
   const BG_TEL_SICHER = /telefonische[nrs]?\s+(?:Begutachtung|Interview)|Telefoninterview|Videotelefonie|Begutachtung[^.\n]{0,100}\b(?:telefonisch|per Telefon|am Telefon|per Video)\b|\b(?:telefonisch|per Telefon|am Telefon|per Video)\b[^.\n]{0,60}\b(?:begutacht\w*)\b/i;
   const BG_TEL_ANRUF = /\b(?:Gutachter(?:in)?|wir|Medizinische[rn]? Dienst)\b[^.\n]{0,40}\bruf(?:t|en)\s+Sie\b[^\n]{0,80}?\ban\b|\b(?:wird|werden)\s+Sie\b[^\n]{0,60}?\banrufen\b/i;
   const BG_HAUS = /besuch(?:t|en)\s+Sie|zu Hause|Hausbesuch|in Ihrer Wohnung|Wohnbereich|bei Ihnen vorbei|in Ihrer Häuslichkeit/i;
-  function telefonisch(text) { const t = verbinde(text); return BG_TEL_SICHER.test(t) || (BG_TEL_ANRUF.test(t) && !BG_HAUS.test(t)); }
+  // „telefonisch anrufen“ mit Zeitfenster ist die Ankündigung des Telefoninterviews (§ 142a Abs. 4 SGB XI) – außer es geht nur um den Termin
+  // eines Hausbesuchs („vorher/am Vortag … um den Termin zu bestätigen“). „Zu Hause (gut/telefonisch) erreichbar“ ist kein Hausbesuch-Merkmal
+  // (Fund 07.12.2026: „wird Sie … zwischen 9 und 11 Uhr telefonisch anrufen … zu Hause gut erreichbar“ wurde als Hausbesuch gelesen).
+  const BG_TEL_FENSTER = /\btelefonisch\s+(?:an)?ruf(?:en|t)\b|\bruf(?:t|en)\s+Sie\b[^.\n]{0,80}\btelefonisch\b[^.\n]{0,20}\ban\b/i;
+  const BG_NUR_TERMIN = /\b(?:vorher|vorab|am Vortag|kurz vor)\b|Termin\w*\s+(?:zu\s+)?(?:bestätigen|vereinbaren|abzustimmen|abstimmen)|um\s+(?:den|einen)\s+Termin/i;
+  const BG_ERREICHBAR = /zu Hause[^.\n]{0,30}\berreichbar\b/gi;
+  function telefonisch(text) {
+    const t = verbinde(text);
+    if (BG_TEL_SICHER.test(t)) return true;
+    const satz = (t.match(/[^.\n]*\btelefonisch\b[^.\n]*/gi) || []).find((z) => BG_TEL_FENSTER.test(z));
+    if (satz && /\d{1,2}(?:[.:]\d{2})?\s*(?:und|bis|-|–)\s*\d{1,2}(?:[.:]\d{2})?\s*Uhr/i.test(satz) && !BG_NUR_TERMIN.test(satz)) return true;
+    return BG_TEL_ANRUF.test(t) && !BG_HAUS.test(t.replace(BG_ERREICHBAR, ''));
+  }
   // Private Pflegeversicherung (Pflege-Pflichtversicherung bei einem privaten Versicherungsunternehmen): Begutachtung durch Medicproof statt
   // durch den Medizinischen Dienst; dieselben Maßstäbe wie in der sozialen Pflegeversicherung (§ 23 Abs. 6 Nr. 1 SGB XI); das Verfahren richtet
   // sich nach dem Versicherungsvertrag, Streit gehört vor das Sozialgericht (§ 51 Abs. 1 Nr. 2 SGG). Abruf gesetze-im-internet.de 05.12.2026.
