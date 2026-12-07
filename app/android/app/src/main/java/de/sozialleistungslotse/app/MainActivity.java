@@ -36,6 +36,7 @@ public class MainActivity extends BridgeActivity {
         soloDateiAusIntent(getIntent()); // vor super.onCreate: Capacitor liest die Start-Adresse beim Anlegen der Bridge
         // Eigene Plugins vor super.onCreate registrieren
         registerPlugin(TextRecognitionPlugin.class);
+        registerPlugin(DokumentScannerPlugin.class); // Dokument-Scanner der Google Play-Dienste vor der Texterkennung (docs/DOKUMENT-SCANNER.md)
         registerPlugin(PdfAusgabePlugin.class);
         registerPlugin(SoloSchutzPlugin.class); // Bildschirmfoto-Schutz (FLAG_SECURE), gesteuert aus src/app.js
         registerPlugin(SoloSchluesselPlugin.class); // Geräteschlüssel aus dem Android-Keystore für die verschlüsselte Ablage (src/geraet.js)

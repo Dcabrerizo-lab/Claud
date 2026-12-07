@@ -72,6 +72,10 @@ const BEREICHE = ['geld', 'ausziehen'];
 // kontoauszug: false = aus (kein Knopf, Modul nicht im Paket). Fehlt = an. Start-Version: aus (eigene Zeile, damit parallele Zweige nicht
 // dieselbe Zeile oben ändern). SPÄTER FREISCHALTEN: diese Zeile streichen, neu bauen. In SoLo Pflege & Rente immer aus.
 UMFAENGE.start.kontoauszug = false;
+// Dokument-Scanner (docs/DOKUMENT-SCANNER.md; Auftrag David 07.12.2026): „Brief fotografieren“ öffnet in der App zuerst den Dokument-Scanner
+// (Android: Google ML Kit Document Scanner über die Play-Dienste, iOS: VisionKit), danach Texterkennung wie bisher. Web unverändert.
+// dokumentScanner: false = aus (bisherige Kamera, Hinweis- und Datenschutz-Absatz verborgen). Fehlt = an (auch in SoLo Pflege & Rente, die UMFAENGE.voll nutzt).
+// ABSCHALTEN: z. B. UMFAENGE.start.dokumentScanner = false; (eigene Zeile), neu bauen; test/test-datenschutz-freischaltung.js verlangt dann den Absatz verborgen.
 const ORDNER_TEILE_ALLE = ['fristen', 'antraege', 'ergebnis', 'pflege', 'vorgaenge', 'haushalt', 'schulden', 'pfaendung', 'ausziehen'];
 function umfang(u) {
   const name = u || process.env.UMFANG || 'voll';
@@ -81,6 +85,7 @@ function umfang(u) {
   (x.ordner || []).forEach((o) => { if (!ORDNER_TEILE_ALLE.includes(o)) throw new Error('UMFANG ' + name + ': unbekannter Ordner-Teil ' + o); });
   if ('ausfuellhilfe' in x && typeof x.ausfuellhilfe !== 'boolean') throw new Error('UMFANG ' + name + ': ausfuellhilfe muss true oder false sein');
   if ('pdfAusfuellen' in x && typeof x.pdfAusfuellen !== 'boolean') throw new Error('UMFANG ' + name + ': pdfAusfuellen muss true oder false sein');
+  if ('dokumentScanner' in x && typeof x.dokumentScanner !== 'boolean') throw new Error('UMFANG ' + name + ': dokumentScanner muss true oder false sein');
   if ('kontoauszug' in x && typeof x.kontoauszug !== 'boolean') throw new Error('UMFANG ' + name + ': kontoauszug muss true oder false sein');
   (x.sprachenAus || []).forEach((l) => { if (!LANGS.includes(l) || l === 'de') throw new Error('UMFANG ' + name + ': unbekannte oder unzulässige Sprache ' + l); });
   return Object.assign({ id: name }, x);
@@ -138,6 +143,7 @@ function einfachSource(de, vari) {
     const aktiv = (vari && vari.sprachOrdner) || [];
     const fremd = [...new Set(Object.values(VARIANTEN).flatMap((v) => v.sprachOrdner))].filter((o) => !aktiv.includes(o));
     const ohne = (vari && vari.ohne || []).filter((m) => m !== 'haushalt').concat(fremd);
+    if (vari && vari.umfang && vari.umfang.dokumentScanner === false) ohne.push('scanner'); // einfach/scanner.json nur mit Dokument-Scanner
     fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_') && !ohne.some((m) => f.startsWith(m))).sort().forEach((f) => {
       const o = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
       Object.keys(o).forEach((k) => {
@@ -203,6 +209,8 @@ function sprachObjekte(vari) {
   // Werte vom Kontoauszug übernehmen (src/kontoauszug.js): src/lang/kontoauszug/<Sprache>.json, Schlüssel „kto.*“ (nur Fremdsprachen; Deutsch und
   // Einfache Sprache stehen im Modul). Nur ausliefern, wenn das Modul im Paket ist (wie parts.kontoauszug); kommen mit der Sprache (nicht beim Start)
   if (!(vari && (vari.id !== 'solo' || (vari.umfang && vari.umfang.kontoauszug === false)))) LANGS.filter((l) => l !== 'de').forEach((l) => { const f = path.join(SRC, 'lang', 'kontoauszug', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Dokument-Scanner vor der Texterkennung (src/app.js DOKUMENT_SCANNER, docs/DOKUMENT-SCANNER.md): src/lang/scanner/<Sprache>.json, Schlüssel „el.seiten“
+  if (!(vari && vari.umfang && vari.umfang.dokumentScanner === false)) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'scanner', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
   // Sie-Ebene der übersetzten Prüfpaket-Texte (ppx.*, ppm.*) in tr, ru, uk, pl, ro, fr: src/lang/sie/erw/<Sprache>.json (nur SoLo Pflege & Rente).
@@ -468,6 +476,8 @@ function render(opts = {}) {
   const ausfuellhilfeCode = parts.ausfuellhilfe;
   if (ausfuellhilfeCode) parts.ausfuellhilfe = read('ausfuellhilfe-lader.js');
   // Kontoauszug: nur SoLo und nur, wenn der Umfang ihn nicht ausschaltet; aus = Modul nicht ausliefern (src/app.js prüft window.Kontoauszug)
+  if (!parts.app.includes('/*DOKUMENT-SCANNER-AN*/ true')) throw new Error('Marker /*DOKUMENT-SCANNER-AN*/ fehlt in src/app.js');
+  if (vari.umfang.dokumentScanner === false) parts.app = parts.app.replace('/*DOKUMENT-SCANNER-AN*/ true', 'false');
   if (!parts.app.includes('/*KONTOAUSZUG-AN*/ true')) throw new Error('Marker /*KONTOAUSZUG-AN*/ fehlt in src/app.js');
   parts.kontoauszug = read('kontoauszug.js');
   if (vari.id !== 'solo' || vari.umfang.kontoauszug === false) { parts.app = parts.app.replace('/*KONTOAUSZUG-AN*/ true', 'false'); parts.kontoauszug = ''; }

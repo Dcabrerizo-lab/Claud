@@ -37,15 +37,39 @@ const MIN_ZEICHEN = 20; // darunter gilt ein Foto als „kein Text“
   await p.evaluate(() => { const f = document.getElementById('firstOk'); if (f && f.offsetParent !== null) f.click(); const b = document.getElementById('goBriefe'); if (b) b.click(); });
   await warte(1000);
 
-  // Test-Ersatz für die Kamera und Mitschnitt der ML-Kit-Zeilen (die echte Texterkennung bleibt dahinter)
+  // Probe des echten Dokument-Scanners (docs/DOKUMENT-SCANNER.md, nur Hinweis, nie rot): Oberfläche der Google Play-Dienste öffnen,
+  // Bildschirm festhalten, mit „Zurück“ abbrechen. Die Kamera des Emulators zeigt nur eine Testszene; ein echtes Blatt scannt hier niemand.
+  const scannerProbe = await (async () => {
+    const da = await p.evaluate(() => !!(window.Capacitor.Plugins.DokumentScanner && window.Capacitor.Plugins.DokumentScanner.scannen));
+    if (!da) return { ergebnis: 'Plugin DokumentScanner fehlt in der App' };
+    const pruef = await p.evaluate(() => window.Capacitor.Plugins.DokumentScanner.pruefen().catch((e) => ({ fehler: String(e && e.message) })));
+    await p.evaluate(() => { window.__probe = null; window.Capacitor.Plugins.DokumentScanner.scannen({ seiten: 1 }).then((r) => { window.__probe = { ok: (r.seiten || []).length }; }, (e) => { window.__probe = { code: e && e.code, text: String(e && e.message).slice(0, 200) }; }); });
+    let oben = '';
+    for (let i = 0; i < 40; i++) {
+      await warte(1000);
+      const r = await p.evaluate(() => window.__probe).catch(() => null);
+      if (r) return { pruefen: pruef, ergebnis: r.code === 'NICHT_VERFUEGBAR' ? 'nicht verfügbar: ' + r.text : JSON.stringify(r), oben };
+      try { oben = (adb('shell dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity)[^\n]*/) || [''])[0].trim(); } catch (x) { /* nur Hinweis */ }
+      if (i === 15) { try { adb('exec-out screencap -p > emulator-scanner.png'); } catch (x) { /* nur Bild */ } }
+      if (i >= 20 && /com\.google\.android\.gms/.test(oben)) adb('shell input keyevent KEYCODE_BACK'); // nur den Scanner schließen, nie SoLo
+    }
+    return { pruefen: pruef, ergebnis: 'keine Antwort nach 40 s', oben };
+  })().catch((x) => ({ ergebnis: 'Probe fehlgeschlagen: ' + String(x.message).slice(0, 200) }));
+  console.log('Dokument-Scanner (echt, Probe): ' + JSON.stringify(scannerProbe));
+  await p.evaluate(() => { const b = document.getElementById('goBriefe'); if (b) b.click(); }).catch(() => {});
+
+  // Test-Ersatz für den Dokument-Scanner und die Kamera; Mitschnitt der ML-Kit-Zeilen (die echte Texterkennung bleibt dahinter).
+  // Ersatz-Scanner liefert genau die Testdatei als einzige Seite (Weg wie in der App mit Scanner). Beim ersten Foto meldet er
+  // NICHT_VERFUEGBAR: dann muss die App die Kamera nehmen (Rückfall wie auf Handys ohne Play-Dienste).
   const weg = await p.evaluate(() => {
     const P = window.Capacitor.Plugins;
     window.__echtRec = window.__echtRec || P.TextRecognition;
     if (!window.__echtRec) return 'kein TextRecognition-Plugin';
+    const scan = { scannen: () => { if (window.__scanFehlt) { window.__fotoWeg = 'kamera'; const e = new Error('Scanner nicht verfügbar'); e.code = 'NICHT_VERFUEGBAR'; return Promise.reject(e); } window.__fotoWeg = 'scanner'; return Promise.resolve({ seiten: [window.__fotoPfad] }); }, pruefen: () => Promise.resolve({}), __test: true };
     const cam = { getPhoto: () => Promise.resolve({ path: window.__fotoPfad, format: 'jpeg' }), __test: true };
     const rec = { recognize: (o) => window.__echtRec.recognize(o).then((r) => { window.__fotoZeilen = (r && r.lines) || []; return r; }, (e) => { window.__fotoFehler = String((e && e.message) || e); throw e; }), __test: true };
     const setze = (name, wert) => { try { P[name] = wert; } catch (e) { /* schreibgeschützt */ } if (P[name] !== wert) { try { Object.defineProperty(P, name, { value: wert, configurable: true, writable: true }); } catch (e) { /* nicht möglich */ } } return P[name] === wert; };
-    return setze('Camera', cam) && setze('TextRecognition', rec) ? 'ui' : 'direkt';
+    return setze('Camera', cam) && setze('TextRecognition', rec) && setze('DokumentScanner', scan) ? 'ui' : 'direkt';
   });
   if (weg === 'kein TextRecognition-Plugin') { console.log('::error::TextRecognition-Plugin fehlt in der App'); process.exit(1); }
   console.log('Weg: ' + (weg === 'ui' ? 'Knopf „Foto“ in Brief prüfen (Kamera durch Testdatei ersetzt)' : 'Texterkennung direkt, Text über „Text einfügen“'));
@@ -73,7 +97,7 @@ const MIN_ZEICHEN = 20; // darunter gilt ein Foto als „kein Text“
         pfad = await p.evaluate(([d, n]) => window.Capacitor.Plugins.Filesystem.writeFile({ path: n, data: d, directory: 'CACHE' }).then((r) => r.uri), [b64, name]);
       }
       // 2. Einlesen zurücksetzen (gesammelte Seiten leeren) und Foto lesen
-      await p.evaluate((pf) => { window.__fotoPfad = pf; window.__fotoZeilen = undefined; window.__fotoFehler = undefined; const t = document.getElementById('elText'); if (t) t.value = ''; document.getElementById('elLesen').click(); const m = document.getElementById('elMsg'); if (m) m.textContent = ''; }, pfad);
+      await p.evaluate(([pf, erstes]) => { window.__scanFehlt = erstes; window.__fotoWeg = ''; window.__fotoPfad = pf; window.__fotoZeilen = undefined; window.__fotoFehler = undefined; const t = document.getElementById('elText'); if (t) t.value = ''; document.getElementById('elLesen').click(); const m = document.getElementById('elMsg'); if (m) m.textContent = ''; }, [pfad, ergebnisse.length === 0]);
       if (weg === 'ui') {
         await p.evaluate(() => document.getElementById('elScan').click());
         for (let i = 0; i < 120; i++) { await warte(500); const s = await p.evaluate(() => ({ fertig: window.__fotoZeilen !== undefined || window.__fotoFehler !== undefined, frei: !document.getElementById('elScan').disabled })); if (s.fertig && s.frei) break; }
@@ -83,9 +107,9 @@ const MIN_ZEICHEN = 20; // darunter gilt ein Foto als „kein Text“
         await p.evaluate(() => { const t = document.getElementById('elText'); t.value = (window.__fotoZeilen || []).join('\n'); document.getElementById('elLesen').click(); });
         await warte(500);
       }
-      const r = await p.evaluate(() => ({ zeilen: window.__fotoZeilen, fehler: window.__fotoFehler, was: (document.getElementById('elVsWas') || {}).textContent || '', msg: (document.getElementById('elMsg') || {}).textContent || '' }));
+      const r = await p.evaluate(() => ({ fotoWeg: window.__fotoWeg, zeilen: window.__fotoZeilen, fehler: window.__fotoFehler, was: (document.getElementById('elVsWas') || {}).textContent || '', msg: (document.getElementById('elMsg') || {}).textContent || '' }));
       e.zeilen = r.zeilen || []; e.text = e.zeilen.join('\n'); e.fehler = r.fehler || (r.zeilen === undefined ? 'keine Antwort der Texterkennung' : '');
-      e.appZeigt = (r.was || r.msg).trim();
+      e.appZeigt = (r.was || r.msg).trim(); e.weg = r.fotoWeg || '';
     } catch (x) { e.fehler = String(x.message || x).slice(0, 300); }
     e.ms = Date.now() - t0;
     try { adb('shell pidof ' + PKG); } catch (x) { absturz = 'App läuft nach ' + f.datei + ' nicht mehr'; }
@@ -98,11 +122,15 @@ const MIN_ZEICHEN = 20; // darunter gilt ein Foto als „kein Text“
   if (/FATAL EXCEPTION/.test(log) && new RegExp('Process: ' + PKG.replace(/\./g, '\\.')).test(log)) absturz = absturz || 'Absturz im Log (FATAL EXCEPTION)';
 
   const texte = Object.fromEntries(ergebnisse.map((e) => [e.datei, e.text]));
-  const erg = { stand: new Date().toISOString(), geraet: 'Android-Emulator API ' + api, weg: weg === 'ui' ? 'Brief prüfen → Foto (Kamera durch Testdatei ersetzt)' : 'ML Kit direkt, Text eingefügt', fotos: ergebnisse, skriptFehler, absturz, auswertung: V.auswerten(texte) };
+  const erg = { stand: new Date().toISOString(), geraet: 'Android-Emulator API ' + api, weg: weg === 'ui' ? 'Brief prüfen → Foto (Dokument-Scanner bzw. Kamera durch Testdatei ersetzt)' : 'ML Kit direkt, Text eingefügt', scannerProbe, fotos: ergebnisse, skriptFehler, absturz, auswertung: V.auswerten(texte) };
   fs.writeFileSync('fotos-ergebnis.json', JSON.stringify(erg, null, 1));
   const md = V.bericht(erg);
   console.log('\n' + md);
-  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n');
+  const scannerMd = '\n### Dokument-Scanner\n\n| Was | Ergebnis |\n|---|---|\n' +
+    `| Weg in der App (Ersatz-Scanner) | ${ergebnisse.filter((e) => e.weg === 'scanner').length} Fotos über den Scanner-Anschluss, ${ergebnisse.filter((e) => e.weg === 'kamera').length} über den Rückfall auf die Kamera |\n` +
+    `| Echter Scanner im Emulator (nur Hinweis) | ${String(scannerProbe.ergebnis).replace(/\|/g, '/')}; Play-Dienste: ${JSON.stringify(scannerProbe.pruefen || {}).replace(/\|/g, '/')}; oben: ${String(scannerProbe.oben || '–').replace(/\|/g, '/')} |\n`;
+  console.log(scannerMd);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n' + scannerMd);
 
   const ohneText = ergebnisse.filter((e) => e.text.replace(/\s/g, '').length < MIN_ZEICHEN);
   const geradeOhne = ohneText.filter((e) => (V.SOLL.fotos.find((f) => f.datei === e.datei) || {}).aufnahme === 'gerade');
@@ -112,6 +140,7 @@ const MIN_ZEICHEN = 20; // darunter gilt ein Foto als „kein Text“
   if (absturz) { console.log('::error::' + absturz); process.exit(1); }
   if (ergebnisse.length < V.SOLL.fotos.length) { console.log('::error::Nicht alle Fotos gelesen'); process.exit(1); }
   if (ohneText.length === ergebnisse.length) { console.log('::error::Kein einziges Foto lieferte Text'); process.exit(1); }
+  if (weg === 'ui' && ergebnisse.length && (ergebnisse[0].weg !== 'kamera' || ergebnisse.slice(1).some((e) => e.weg !== 'scanner'))) { console.log('::error::Dokument-Scanner-Anschluss: erstes Foto nicht über die Kamera (Rückfall) oder weitere nicht über den Scanner: ' + ergebnisse.slice(0, 5).map((e) => e.datei + '=' + e.weg).join(', ')); process.exit(1); }
   if (geradeOhne.length) { console.log('::error::Kein Text bei geraden Fotos: ' + geradeOhne.map((e) => e.datei + (e.fehler ? ' (' + e.fehler + ')' : '')).join(', ')); process.exit(1); }
   console.log(`Fototest fertig: ${ergebnisse.length} Fotos gelesen, ${ohneText.length} ohne Text`);
   process.exit(0);

@@ -643,5 +643,6 @@
   "hilfe.faq.pin.f": "PIN’inizi mi unuttunuz?",
   "t.weg.kizBezug": "Zaten Kinderzuschlag alıyorsunuz. Para yine de yetmiyorsa Grundsicherungsgeld söz konusu olur. O zaman Kinderzuschlag çocukların geliri sayılır; uygulama burada onu saymadan hesaplar. Yine de başvuruyu yakında yapın: Grundsicherungsgeld yalnızca başvuru ayından itibaren ödenir (§ 37 Abs. 2 SGB II).",
   "t.ggeld.mehrBeh": "15 yaşından itibaren engelli bir çocuk için ek ihtiyaç eklenebilir (okul veya eğitim yardımında %35, G işaretinde %17). Başvuruda bunu belirtin.",
-  "bp.pv.t": "Özel bakım sigortasında yasal süreli itiraz (Widerspruch) yoktur. Sigorta şirketine itirazlarınızı yazabilir ve yeni bir değerlendirme isteyebilirsiniz. Mektupta itiraz için bir süre yazıyorsa ona uyun. Sozialgericht'te dava açmak mümkündür."
+  "bp.pv.t": "Özel bakım sigortasında yasal süreli itiraz (Widerspruch) yoktur. Sigorta şirketine itirazlarınızı yazabilir ve yeni bir değerlendirme isteyebilirsiniz. Mektupta itiraz için bir süre yazıyorsa ona uyun. Sozialgericht'te dava açmak mümkündür.",
+  "el.seiten": "Birden fazla sayfa mı? Tüm sayfaların fotoğrafını sırayla çekin."
 }

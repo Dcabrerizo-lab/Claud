@@ -26,6 +26,7 @@ Bitte je Frage: **Risiko gering / mittel / hoch** und **empfohlene Änderung** (
 | E15 | Datenschutzerklärungen (Android/Web, iOS), Impressum § 5 DDG | gering |
 | E16 | Anschriften aus amtlichen Verzeichnissen: reicht „Bitte vor dem Absenden prüfen“? | gering |
 | E17 | Urheberrecht: (a) Schutz für mit KI-Unterstützung erzeugten Code (§ 2 Abs. 2 UrhG) – was kann David einräumen und lizenzieren? (b) Rohkopien fremder Behördenseiten im öffentlichen Repo (`content/quellen/roh/`) – zulässig oder entfernen/privat ablegen? | mittel |
+| E18 | **Dokument-Scanner (Update Dezember 2026, Anwalt prüfen):** Auf Android kommt der Scanner aus den Google Play-Diensten (Google ML Kit Document Scanner, läuft dort auf dem Gerät; Programmteile lädt Google Play einmalig). Reicht der neue Absatz „Dokument-Scanner beim Fotografieren“ in den vier Datenschutzerklärungen? Ist Google dabei Empfänger oder eigener Verantwortlicher? Bleibt die Play-Angabe „Erhebt: Nein“ richtig, obwohl die Play-Dienste eigene Diagnosedaten senden könnten, die SoLo nicht steuert? Unterlage: `docs/DOKUMENT-SCANNER.md` | mittel |
 
 ### Zweite App „SoLo Pflege & Rente“: zusätzliche Fragen P1–P8 (ergänzt am 05.12.2026)
 

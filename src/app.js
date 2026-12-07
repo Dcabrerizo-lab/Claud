@@ -5547,8 +5547,27 @@
     if (!window.KostensenkungHilfe) return;
     window.KostensenkungHilfe.zeige($('elErg'), ks, { t: t, tL: tL, person: person, kennungen: BriefLesen.kennungen ? BriefLesen.kennungen(text) : {}, briefArt: briefArt, schreibenKnopf: schreibenKnopf, heute: new Date() });
   }
-  // Foto aufnehmen und auf dem Gerät lesen (App), Foto danach löschen; im Browser: Bild wählen und mit Tesseract lesen
+  // Dokument-Scanner vor der Texterkennung (App; docs/DOKUMENT-SCANNER.md): Android Google ML Kit Document Scanner (Play-Dienste),
+  // iOS VisionKit. Blatt erkennen, zuschneiden, entzerren, mehrere Seiten in einem Durchgang. Schalter scripts/build.js dokumentScanner.
+  // Ohne Scanner (keine Play-Dienste, Modul nicht geladen, Simulator): Code NICHT_VERFUEGBAR → bisherige Kamera (kameraText).
+  var DOKUMENT_SCANNER = /*DOKUMENT-SCANNER-AN*/ true;
   function fotoText() {
+    var sc = DOKUMENT_SCANNER ? plug('DokumentScanner') : null, rec = plug('TextRecognition'), fsys = plug('Filesystem');
+    if (!sc || !rec) return kameraText();
+    return sc.scannen({ seiten: 20 }).then(function (r) {
+      var seiten = (r && r.seiten) || [], texte = [];
+      var weg = function () { seiten.forEach(function (p) { if (fsys) { try { fsys.deleteFile({ path: p }).catch(function () {}); } catch (e) {} } }); };
+      // Seite für Seite lesen (Reihenfolge des Scans), danach alle Bilder löschen, auch bei Fehlern
+      return seiten.reduce(function (kette, p) {
+        return kette.then(function () { return rec.recognize({ path: p }); }).then(function (x) { texte.push(((x && x.lines) || []).join('\n')); });
+      }, Promise.resolve()).then(function () { weg(); return texte.join('\n'); }, function (e) { weg(); throw e; });
+    }, function (e) {
+      if (e && e.code === 'NICHT_VERFUEGBAR') return kameraText();
+      throw e; // Abbruch („canceled“) → elFehler ohne Meldung
+    });
+  }
+  // Foto aufnehmen und auf dem Gerät lesen (App), Foto danach löschen; im Browser: Bild wählen und mit Tesseract lesen
+  function kameraText() {
     return new Promise(function (res, rej) {
       var cam = plug('Camera'), rec = plug('TextRecognition'), fsys = plug('Filesystem'), path = null;
       if (!cam || !rec) { rej(new Error('kein Plugin')); return; }
@@ -5593,6 +5612,7 @@
   if ($('an-pfaendung') && ansichtAus('pfaendung')) { var anP = $('an-pfaendung'), anB = anP.closest('.btns'); (anB && anB.children.length === 1 ? anB : anP).classList.add('umfang-aus'); } // Umfang: kein Weg zum Pfändungsrechner
   if ($('an-eingabe')) $('an-eingabe').hidden = true; // in der App liest das Einlesen oben den Brief
   // Antragsformular: Hinweis auf das Nachladen der Texterkennung gilt nur für die Web-Version; in der App liest das Gerät selbst
+  if ($('elSeiten')) $('elSeiten').hidden = !(NATIVE && DOKUMENT_SCANNER); // Hinweis „mehrere Seiten nacheinander“ nur mit Dokument-Scanner
   if (NATIVE && $('scLocalNote')) { $('scLocalNote').setAttribute('data-t', 'el.privat'); $('scLocalNote').textContent = t('el.privat'); }
   $('elLesen').addEventListener('click', function () { elGesammelt = ''; elQuelle = { foto: false, unsicher: [] }; textLesen($('elText').value); });
   // Start-Version: Karte „Das ist ein Antragsformular“ (#afStart): Antrag vorbereiten (Antragsmappe, sonst erst der Check) oder
