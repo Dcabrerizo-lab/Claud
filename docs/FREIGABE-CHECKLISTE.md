@@ -40,6 +40,7 @@ Auf jedem Gerät abhaken:
 | Zurück-Taste (Android) bzw. Wischen vom Rand (iPhone) führt immer eine Seite zurück | ☐ |
 | Brief fotografieren: Kamera öffnet, Text wird erkannt | ☐ |
 | Kein Knopf „Vorlesen“ mehr (entfernt in 1.11.1) | ☐ |
+| Brief fotografieren: Dokument-Scanner öffnet (Android ohne Play-Dienste: Kamera), 2 Seiten in einem Durchgang, Text wird erkannt, Abbruch ohne Fehlermeldung, kein Bild in der Galerie (Gerätetest durch David, `docs/DOKUMENT-SCANNER.md`) | ☐ |
 | Erinnerung an eine Frist kommt als Mitteilung | ☐ |
 | PIN-Sperre an, App schließen und öffnen: PIN wird verlangt | ☐ |
 | Update über die alte Version installiert: Daten noch da | ☐ |
