@@ -17,6 +17,20 @@ Nach einer Unterbrechung hier weitermachen: erster offener Punkt. Nach jedem Pun
 | 9 | **Übernächstes Update** (Entscheidung David 02.12.2026): feste Ausfüllhilfen für die 5 häufigsten Anträge (Grundsicherungsgeld-Hauptantrag + Anlagen, Wohngeld, Kinderzuschlag, Pflegegrad-Antrag, Grundsicherung im Alter) – Frage für Frage erklärt, Werte aus dem Check zum Abschreiben, keine mitgelieferten Vordrucke, jede Erklärung mit amtlicher Quelle, Fable-Prüfung. Ersetzt in der Start-Version die ausgeblendete Formular-Hilfe (docs/UMFANG-START.md) | geplant |
 | 10 | **Danach** (Entscheidung David 02.12.2026): Angaben direkt in ausfüllbare amtliche PDF übernehmen – Nutzer lädt das PDF selbst von der Amtsseite (keine mitgelieferten Vordrucke), SoLo füllt bekannte Felder aus dem Check; zuerst bundesweit einheitliche Formulare (Grundsicherungsgeld-Hauptantrag + Anlagen, Kinderzuschlag); Fassungserkennung je Formular (unbekannte Fassung → nichts eintragen), Kontrollansicht aller Felder vor dem Speichern, Tests je Fassung; Haftungsfrage vorausgefüllter Felder zum Anwalt (docs/PRUEFUNG-ANWALT.md). Online-Anträge: nur Kopier-Knöpfe je Frage | geplant |
 
+## Gesprächsansicht (zweisprachig) für Beratungsstellen (gebaut 03.12.2026, in der Start-Version seit 07.12.2026, Entscheidung David)
+
+Wunsch David 03.12.2026, gehört zur Profi-Lizenz. Berater und Ratsuchende sehen dasselbe nebeneinander: links in der Sprache der Ratsuchenden, rechts Deutsch.
+
+| Punkt | Stand |
+|---|---|
+| Schalter Einstellungen > Für Fachkräfte, nur mit gültiger Profi-Lizenz im Beratungsmodus, nur bei App-Sprache ≠ Deutsch; ohne Lizenz ausgegraut mit Hinweis und Kontakt | fertig |
+| Breit (ab 1000 px, auch PWA): Ergebnis des Leistungs-Checks, Brief-Erklärung (Anhörung, Mitwirkung, Termin, Kindergeld), Fristen-Übersicht, Pflege-Leistungen je Pflegegrad (nur wo die Pflege-Übersicht übersetzt ist) | fertig |
+| Schmal (Handy): je Karte „Auf Deutsch zeigen“ / zurück | fertig |
+| Barrierefreiheit: lang/dir je Spalte, Spaltenköpfe, 44-px-Knöpfe, Vorlesen bleibt auf der linken Spalte (Karten), Druck zweispaltig | fertig |
+| Nicht zweispaltig (bleiben einspaltig): „Gut zu wissen“-Tipps unter den Karten, Kasten „Beachten“ über den Karten, Nachrechnen von Bescheiden (Prüfpaket) | bewusst offen |
+
+Technik und Tests: siehe `docs/ERWEITERUNGEN.md`, Abschnitt „Privat und Profi“; `test/test-gespraech-dom.js`.
+
 ## Übernächstes Update
 
 - **Installierbare Web-App (PWA) für Windows, Linux, Mac und Tablets** (vorgemerkt, Entscheidung David 02.12.2026; nichts gebaut): Manifest + Service Worker für die Browser-Fassung auf GitHub Pages, offline, automatische Updates. Zielgruppe vor allem Beratungsstellen am PC (zusammen mit der Profi-Lizenz). Optional danach Eintrag im Microsoft Store (PWA). Keine eigene Desktop-App.

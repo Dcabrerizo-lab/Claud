@@ -55,3 +55,4 @@ node test/test-verkaufsreife-d.js
 node test/test-rechtsbehelf-matrix.js
 node test/test-gutachten-vollstaendig.js
 node test/test-sie-dom.js
+node test/test-gespraech-dom.js

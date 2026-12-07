@@ -97,5 +97,14 @@
   "kb.vorschau": "Pokaż podgląd arkusza",
   "kb.vorschau.zu": "Ukryj podgląd",
   "kw.qr.zuViel": "To za dużo na kod QR. Udostępnij jako plik SoLo albo zaznacz mniej.",
-  "kw.imp.pinZeigen": "Pokaż PIN"
+  "kw.imp.pinZeigen": "Pokaż PIN",
+  "kb.gs.schalter": "Widok rozmowy (dwujęzyczny)",
+  "kb.gs.t": "Pokazuje wynik, wyjaśnienie pisma, terminy i świadczenia opiekuńcze obok siebie: po lewej w języku osoby szukającej porady, po prawej po niemiecku. Na telefonie każda karta ma przycisk „Pokaż po niemiecku”.",
+  "kb.gs.nurFremd": "Działa tylko wtedy, gdy aplikacja nie jest ustawiona na niemiecki.",
+  "kb.gs.lizenz": "Z licencją profesjonalną dla poradni.",
+  "kb.gs.beratung": "Działa, gdy tryb doradztwa jest włączony.",
+  "kb.gs.links": "Język osoby szukającej porady",
+  "kb.gs.rechts": "Niemiecki",
+  "kb.gs.de": "Pokaż po niemiecku",
+  "kb.gs.zurueck": "Wróć do mojego języka"
 }
