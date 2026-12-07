@@ -310,6 +310,7 @@ jobs:
           path: |
             fotos-ergebnis.json
             emulator-fotos.png
+            emulator-scanner.png
           if-no-files-found: ignore
 
   ios:

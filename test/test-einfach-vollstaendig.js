@@ -35,6 +35,7 @@ UNTER.push('behoerden');
 UNTER.push('pflege');
 // Zusatzfragen und Heim-Texte von SoLo Pflege & Rente (src/lang/sen-fragen/, 05.12.2026)
 UNTER.push('sen-fragen');
+UNTER.push('scanner'); // Dokument-Scanner (src/lang/scanner/, 07.12.2026)
 const PE = JSON.parse(fs.readFileSync(path.join(DIR, 'einfach', 'pflege', 'pflege.json'), 'utf8'));
 function pflegeEinfach(k) {
   if (/^pfl\.p[ui]\./.test(k)) return false;

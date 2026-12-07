@@ -659,5 +659,6 @@
   "hilfe.fehler.technik": "Atașați mesajul tehnic de eroare ({n})",
   "t.weg.kizBezug": "Primiți deja Kinderzuschlag. Grundsicherungsgeld intră în discuție dacă banii tot nu ajung. Atunci Kinderzuschlag se socotește venit al copiilor; aplicația calculează aici fără el. Depuneți totuși cererea curând: Grundsicherungsgeld se plătește doar din luna cererii (§ 37 Abs. 2 SGB II).",
   "t.ggeld.mehrBeh": "Pentru un copil cu dizabilitate de la 15 ani se poate adăuga un necesar suplimentar (35 % la ajutor pentru școală sau formare, 17 % la mențiunea G). Spuneți asta la cerere.",
-  "bp.pv.t": "La o asigurare privată de îngrijire nu există contestație (Widerspruch) cu termen legal. Puteți scrie companiei de asigurări obiecțiile dumneavoastră și puteți cere o nouă evaluare. Dacă în scrisoare este un termen pentru obiecții, respectați-l. Acțiunea la Sozialgericht este posibilă."
+  "bp.pv.t": "La o asigurare privată de îngrijire nu există contestație (Widerspruch) cu termen legal. Puteți scrie companiei de asigurări obiecțiile dumneavoastră și puteți cere o nouă evaluare. Dacă în scrisoare este un termen pentru obiecții, respectați-l. Acțiunea la Sozialgericht este posibilă.",
+  "el.seiten": "Mai multe pagini? Fotografiați toate paginile, una după alta."
 }

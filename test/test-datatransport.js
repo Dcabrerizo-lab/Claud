@@ -31,6 +31,17 @@ ck('Android: Plugin registriert', /registerPlugin\(SoloSchluesselPlugin\.class\)
 const swift = lies('ios/App/App/SoloSpeicherPlugin.swift');
 ck('iOS: SoloSchluessel im Schlüsselbund, nur dieses Gerät, nur entsperrt', /jsName = "SoloSchluessel"/.test(swift) && /kSecAttrAccessibleWhenUnlockedThisDeviceOnly/.test(swift) && /SecRandomCopyBytes/.test(swift) && /import Security/.test(swift));
 ck('iOS: Plugin registriert', /registerPluginInstance\(SoloSchluesselPlugin\(\)\)/.test(lies('ios/App/App/MainViewController.swift')));
+// Dokument-Scanner (docs/DOKUMENT-SCANNER.md): registriert, nur Kamera (keine Galerie), nur JPEG, kein Modus FULL (kein Wegradieren im Bild);
+// iOS VisionKit ohne Netz, Seiten im eigenen temporären Ordner, vor jedem Scan geleert
+{
+  const ds = lies('android/app/src/main/java/de/sozialleistungslotse/app/DokumentScannerPlugin.java');
+  ck('[scanner] Android: DokumentScanner registriert', /registerPlugin\(DokumentScannerPlugin\.class\)/.test(lies('android/app/src/main/java/de/sozialleistungslotse/app/MainActivity.java')));
+  ck('[scanner] Android: keine Galerie, nur JPEG, Modus BASE_WITH_FILTER (nicht FULL)', /setGalleryImportAllowed\(false\)/.test(ds) && /setResultFormats\(GmsDocumentScannerOptions\.RESULT_FORMAT_JPEG\)/.test(ds) && /SCANNER_MODE_BASE_WITH_FILTER/.test(ds) && !/\.setScannerMode\(GmsDocumentScannerOptions\.SCANNER_MODE_FULL/.test(ds));
+  ck('[scanner] Android: ohne Play-Dienste oder bei Startfehler NICHT_VERFUEGBAR (App nimmt dann die Kamera)', (ds.match(/"NICHT_VERFUEGBAR"/g) || []).length >= 3 && /isGooglePlayServicesAvailable/.test(ds));
+  ck('[scanner] Android: Bibliothek play-services-mlkit-document-scanner eingebunden', /com\.google\.android\.gms:play-services-mlkit-document-scanner:/.test(lies('android/app/build.gradle')));
+  const sw = lies('ios/App/App/TextRecognitionPlugin.swift');
+  ck('[scanner] iOS: VisionKit-Scanner registriert, eigener Ordner wird vor jedem Scan geleert', /import VisionKit/.test(sw) && /jsName = "DokumentScanner"/.test(sw) && /VNDocumentCameraViewController\.isSupported/.test(sw) && /removeItem\(at: ordner\)/.test(sw) && /registerPluginInstance\(DokumentScannerPlugin\(\)\)/.test(lies('ios/App/App/MainViewController.swift')));
+}
 ck('CI: fertige APK wird geprüft (tools/apk-pruefen.sh)', /tools\/apk-pruefen\.sh app\/android\/app\/build\/outputs\/apk\/debug\/app-debug\.apk/.test(fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', 'ci.yml'), 'utf8')));
 console.log(fails ? '\n' + fails + ' von ' + n + ' FEHLGESCHLAGEN' : '\nNative Datenschutz-Teile: ' + n + ' Prüfungen bestanden');
 process.exit(fails ? 1 : 0);

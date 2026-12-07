@@ -9,6 +9,7 @@ import Capacitor
 class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(TextRecognitionPlugin())
+        bridge?.registerPluginInstance(DokumentScannerPlugin()) // VisionKit-Dokumentscanner vor der Texterkennung (in TextRecognitionPlugin.swift)
         bridge?.registerPluginInstance(SoloSpeicherPlugin()) // Angaben ohne iCloud-/Finder-Sicherung (SoloSpeicherPlugin.swift)
         bridge?.registerPluginInstance(SoloSchutzPlugin()) // Abdeckung im App-Wechsler bei App-PIN
         bridge?.registerPluginInstance(SoloSchluesselPlugin()) // Geräteschlüssel im Schlüsselbund (verschlüsselte Ablage, src/geraet.js)

@@ -1,4 +1,4 @@
-// Datenschutzerklärungen und Bausteine des nächsten Updates (PR #245): Die Absätze zu „Werte vom Kontoauszug übernehmen“,
+// Datenschutzerklärungen und Bausteine des nächsten Updates (PR #245): Die Absätze zu „Werte vom Kontoauszug übernehmen“, „Dokument-Scanner“,
 // „Amtliches PDF-Formular ausfüllen“ und „Installierbare Web-App“ stehen schon in den Seiten, sind aber mit hidden verborgen,
 // solange der Baustein nicht freigeschaltet ist (Schalter in scripts/build.js UMFAENGE.start bzw. PWA-Ordner auf GitHub Pages,
 // docs/PWA.md „Freischalten“). Wird ein Schalter umgelegt, ohne den Absatz sichtbar zu machen (oder umgekehrt), wird dieser Test rot.
@@ -16,14 +16,17 @@ const start = B.UMFAENGE.start;
 const an = {
   kontoauszug: start.kontoauszug !== false,
   pdfAusfuellen: start.pdfAusfuellen !== false && start.ausfuellhilfe !== false,
+  // Dokument-Scanner (docs/DOKUMENT-SCANNER.md): Schalter so, wie die Store-Fassung ihn baut (SoLo: Start-Version; Pflege & Rente: eigener Schalter)
+  dokumentScanner: B.variante('solo', 'start').umfang.dokumentScanner !== false,
+  dokumentScannerPflege: B.variante('pflege').umfang.dokumentScanner !== false,
   pwa: fs.existsSync(path.join(ROOT, 'docs', 'app', 'manifest.webmanifest')),
   pwaPflege: fs.existsSync(path.join(ROOT, 'docs', 'app-pflege', 'manifest.webmanifest')),
 };
 const SEITEN = [
-  ['datenschutz.html', { kontoauszug: an.kontoauszug, pdfAusfuellen: an.pdfAusfuellen, pwa: an.pwa }, /\bdu\b|\bdein/i],
-  ['datenschutz-ios.html', { kontoauszug: an.kontoauszug, pdfAusfuellen: an.pdfAusfuellen, pwa: an.pwa }, /\bdu\b|\bdein/i],
-  ['datenschutz-pflege.html', { pwa: an.pwaPflege }, /\bSie\b|\bIhre?\b/],
-  ['datenschutz-pflege-ios.html', { pwa: an.pwaPflege }, /\bSie\b|\bIhre?\b/],
+  ['datenschutz.html', { kontoauszug: an.kontoauszug, pdfAusfuellen: an.pdfAusfuellen, dokumentScanner: an.dokumentScanner, pwa: an.pwa }, /\bdu\b|\bdein/i],
+  ['datenschutz-ios.html', { kontoauszug: an.kontoauszug, pdfAusfuellen: an.pdfAusfuellen, dokumentScanner: an.dokumentScanner, pwa: an.pwa }, /\bdu\b|\bdein/i],
+  ['datenschutz-pflege.html', { dokumentScanner: an.dokumentScannerPflege, pwa: an.pwaPflege }, /\bSie\b|\bIhre?\b/],
+  ['datenschutz-pflege-ios.html', { dokumentScanner: an.dokumentScannerPflege, pwa: an.pwaPflege }, /\bSie\b|\bIhre?\b/],
 ];
 for (const [datei, soll, anrede] of SEITEN) {
   const html = fs.readFileSync(path.join(ROOT, datei), 'utf8');
