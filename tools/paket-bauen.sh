@@ -53,12 +53,18 @@ grep -E "bestanden" /tmp/solo-test.log | cut -c1-110 || true
 echo "== 2. Builds =="
 if [ "$VARIANTE" = solo ]; then
 UMFANG="$UMFANG" npm run build:web >/dev/null && UMFANG="$UMFANG" npm run build:app >/dev/null
-grep -q "var UMFANG = \"$UMFANG\"\|var UMFANG = *'$UMFANG'" app/www/index.html app/www/js/*.js 2>/dev/null || { echo "APP-BUILD HAT NICHT DEN UMFANG $UMFANG"; exit 1; }
+grep -qE "UMFANG *= *[\"']$UMFANG[\"']" app/www/index.html app/www/js/*.js 2>/dev/null || { echo "APP-BUILD HAT NICHT DEN UMFANG $UMFANG"; exit 1; }  # auch verkleinert (UMFANG="start")
 else
 env -u UMFANG VARIANTE=pflege npm run build:web >/dev/null && env -u UMFANG VARIANTE=pflege npm run build:app >/dev/null
 grep -q '"id": "pflege"' app/www/variante.json 2>/dev/null || { echo "APP-BUILD IST NICHT DIE VARIANTE PFLEGE"; exit 1; }
 fi
+if [ "$VARIANTE" = solo ] && [ "$UMFANG" != voll ]; then  # app-test.js prüft die volle Fassung (u. a. Antragsformular) – erst voll testen, dann wieder den Store-Umfang bauen
+  UMFANG=voll npm run build:app >/dev/null && { node "$APPTEST" >/tmp/solo-app.log 2>&1 || { tail -20 /tmp/solo-app.log; echo "APP-TEST FEHLGESCHLAGEN"; exit 1; }; }
+  UMFANG="$UMFANG" npm run build:app >/dev/null
+  grep -qE "UMFANG *= *[\"']$UMFANG[\"']" app/www/index.html app/www/js/*.js 2>/dev/null || { echo "APP-BUILD HAT NICHT DEN UMFANG $UMFANG"; exit 1; }
+else
 node "$APPTEST" >/tmp/solo-app.log 2>&1 || { tail -20 /tmp/solo-app.log; echo "APP-TEST FEHLGESCHLAGEN"; exit 1; }
+fi
 tail -1 /tmp/solo-app.log
 
 echo "== 3. Android =="
