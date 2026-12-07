@@ -170,6 +170,12 @@
       return P[name] || null;
     } catch (e) { return null; }
   }
+  // Text aus dem Ergebnis des TextRecognition-Plugins: Liefert es die Zeilen mit Eckpunkten („stuecke“: [{ t, p: [8 Zahlen] }]), ordnet
+  // BriefLesen.zeilenNachLage Bezeichnung und Betrag nach der Lage im Foto (auch Perspektive, quer fotografiert); sonst die fertigen Zeilen.
+  function ocrText(x) {
+    try { if (x && Array.isArray(x.stuecke) && x.stuecke.length && typeof BriefLesen !== 'undefined' && BriefLesen.zeilenNachLage) { var z = BriefLesen.zeilenNachLage(x.stuecke); if (z.length) return z.join('\n'); } } catch (e) { /* weiter mit lines */ }
+    return ((x && x.lines) || []).join('\n');
+  }
   function androidApp() { try { return !!(NATIVE && window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android'); } catch (e) { return false; } }
   var StoreBasis = {
     // fehler (nur die Vorgänge): Lesen ist fehlgeschlagen, z. B. iOS-Datei vor dem ersten Entsperren nicht lesbar (SoloSpeicherPlugin.swift
@@ -2890,7 +2896,7 @@
     var name = 'solo-pdfseite-' + Date.now() + '.jpg';
     return fsys.writeFile({ path: name, data: canvas.toDataURL('image/jpeg', 0.92).split(',')[1], directory: 'CACHE' }).then(function (r) {
       var weg = function () { return fsys.deleteFile({ path: name, directory: 'CACHE' }).catch(function () {}); };
-      return rec.recognize({ path: r.uri }).then(function (x) { weg(); return ((x && x.lines) || []).join('\n'); }, function (e) { weg(); throw e; });
+      return rec.recognize({ path: r.uri }).then(function (x) { weg(); return ocrText(x); }, function (e) { weg(); throw e; });
     });
   }
   function pdfLesen(file, fortschritt) {
@@ -3050,7 +3056,7 @@
       return vorschau.then(function (u) { scanBilderSetzen(u ? [u] : []); return rec.recognize({ path: path }); });
     }).then(function (r) {
       cleanup(); scanBusyOn(false);
-      setScanResult(scanFromText(((r && r.lines) || []).join('\n')));
+      setScanResult(scanFromText(ocrText(r)));
     }, function (e) {
       cleanup(); scanBusyOn(false);
       var m = String(e && (e.message || e) || '');
@@ -5556,7 +5562,7 @@
       cam.getPhoto({ source: 'CAMERA', resultType: 'uri', quality: 90, saveToGallery: false, correctOrientation: true }).then(function (ph) {
         path = ph && (ph.path || ph.webPath); if (!path) throw new Error('nopath');
         return rec.recognize({ path: path });
-      }).then(function (r) { weg(); res(((r && r.lines) || []).join('\n')); }, function (e) { weg(); rej(e); });
+      }).then(function (r) { weg(); res(ocrText(r)); }, function (e) { weg(); rej(e); });
     });
   }
   // Woher der gelesene Text stammt: Foto (Texterkennung) oder Text/PDF. Bei Fotos prüft „Brief prüfen“ zusätzlich die Plausibilität.

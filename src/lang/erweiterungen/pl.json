@@ -551,5 +551,9 @@
  "ppx.555": "To jest decyzja w sprawie sprzeciwu (Einspruchsentscheidung): Familienkasse rozstrzygnęła sprzeciw. Nowy sprzeciw (Einspruch) nie jest możliwy. Możliwa jest tylko skarga (Klage) do Finanzgericht, w ciągu jednego miesiąca (§ 47 FGO). Który Finanzgericht jest właściwy, podano w Rechtsbehelfsbelehrung na końcu pisma. Najlepiej szybko udać się do poradni.",
  "ppx.556": "Skargę składa się do Finanzgericht na piśmie. Można ją też spisać tam w sekretariacie sądu (Geschäftsstelle) (§ 64 FGO). SoLo nie tworzy sprzeciwu do tego pisma.",
  "ppx.557": "W prywatnym ubezpieczeniu pielęgnacyjnym nie ma sprzeciwu (Widerspruch) z ustawowym terminem. Możesz napisać do ubezpieczyciela swoje zastrzeżenia i zażądać nowej oceny. Jeśli w piśmie podano termin na zastrzeżenia, dotrzymaj go. Skarga do Sozialgericht jest możliwa.",
- "ppx.558": "SoLo nie znalazło w tej decyzji Rechtsbehelfsbelehrung (pouczenia o środkach odwoławczych). Jeśli go brakuje, termin wynosi zwykle jeden rok (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Bezpieczniej jest działać w ciągu jednego miesiąca."
+ "ppx.558": "SoLo nie znalazło w tej decyzji Rechtsbehelfsbelehrung (pouczenia o środkach odwoławczych). Jeśli go brakuje, termin wynosi zwykle jeden rok (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Bezpieczniej jest działać w ciągu jednego miesiąca.",
+ "ppx.559": "Odczytano z pisma:",
+ "ppx.560": "Odczytano niepewnie. Ten wiersz jest w piśmie:",
+ "ppx.561": "Odczytano niepewnie. Sprawdź w piśmie i wpisz wartość samodzielnie.",
+ "ppx.562": "Zmień wartość"
 }

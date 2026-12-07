@@ -551,5 +551,9 @@
  "ppx.555": "Bu bir itiraz kararıdır (Einspruchsentscheidung): Familienkasse bir itiraz hakkında karar verdi. Buna karşı yeni bir itiraz (Einspruch) mümkün değildir. Yalnızca Finanzgericht'te dava (Klage) açmak mümkündür, bir ay içinde (§ 47 FGO). Hangi Finanzgericht'in yetkili olduğu mektubun sonundaki Rechtsbehelfsbelehrung'da yazar. En iyisi hızla bir danışma merkezine gitmektir.",
  "ppx.556": "Dava Finanzgericht'e yazılı olarak gönderilir. Orada mahkeme kaleminde (Geschäftsstelle) tutanağa da geçirilebilir (§ 64 FGO). SoLo bu mektup için itiraz yazısı oluşturmaz.",
  "ppx.557": "Özel bakım sigortasında yasal süreli itiraz (Widerspruch) yoktur. Sigorta şirketine itirazlarını yazabilir ve yeni bir değerlendirme isteyebilirsin. Mektupta itiraz için bir süre yazıyorsa ona uy. Sozialgericht'te dava açmak mümkündür.",
- "ppx.558": "SoLo bu kararda Rechtsbehelfsbelehrung (itiraz yolları bilgisi) bulamadı. Bu bilgi yoksa süre çoğunlukla bir yıldır (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Bir ay içinde harekete geçmek daha güvenlidir."
+ "ppx.558": "SoLo bu kararda Rechtsbehelfsbelehrung (itiraz yolları bilgisi) bulamadı. Bu bilgi yoksa süre çoğunlukla bir yıldır (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Bir ay içinde harekete geçmek daha güvenlidir.",
+ "ppx.559": "Mektuptan okunan:",
+ "ppx.560": "Kesin okunamadı. Mektupta bu satır var:",
+ "ppx.561": "Kesin okunamadı. Lütfen mektuba bak ve değeri kendin gir.",
+ "ppx.562": "Değeri değiştir"
 }

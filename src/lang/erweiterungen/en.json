@@ -551,5 +551,9 @@
  "ppx.555": "This is a decision on an objection (Einspruchsentscheidung): the Familienkasse has decided on an objection. A new objection (Einspruch) is not possible. The only option is a court action (Klage) at the Finanzgericht, within one month (§ 47 FGO). Which Finanzgericht is responsible is stated in the Rechtsbehelfsbelehrung at the end of the letter. Best go to an advice centre quickly.",
  "ppx.556": "The Klage is sent in writing to the Finanzgericht. It can also be written down there at the court office (Geschäftsstelle) (§ 64 FGO). SoLo does not create an objection for this letter.",
  "ppx.557": "With a private long-term care insurance there is no objection (Widerspruch) with a legal deadline. You can write your objections to the insurance company and ask for a new assessment. If the letter states a deadline for objections, keep to it. A court action at the Sozialgericht is possible.",
- "ppx.558": "SoLo found no Rechtsbehelfsbelehrung (information on legal remedies) in this decision. If it is missing, there is usually one year (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). It is safer to act within one month."
+ "ppx.558": "SoLo found no Rechtsbehelfsbelehrung (information on legal remedies) in this decision. If it is missing, there is usually one year (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). It is safer to act within one month.",
+ "ppx.559": "Read from the letter:",
+ "ppx.560": "Not read with certainty. This line is in the letter:",
+ "ppx.561": "Not read with certainty. Please look in the letter and enter the value yourself.",
+ "ppx.562": "Change value"
 }
