@@ -48,13 +48,13 @@ async function lauf(html, variante) {
   await warte(30);
   // 1. gelesene Felder: Zeile aus dem Brief darunter, mit dem Feld verbunden
   const hk = $('ga-b-kdu-hk');
-  ok(variante + ': gelesenes Feld zeigt die Zeile aus dem Brief', !!hk && hk.textContent.includes('Kosten der Unterkunft und Heizung 520,00') && hk.textContent.includes(DE['ppx.559']), hk && hk.textContent);
+  ok('[foto-herkunft] ' + variante + ': gelesenes Feld zeigt die Zeile aus dem Brief', !!hk && hk.textContent.includes('Kosten der Unterkunft und Heizung 520,00') && hk.textContent.includes(DE['ppx.559']), hk && hk.textContent);
   ok(variante + ': Zeile aus dem Brief ist deutsch ausgezeichnet', !!hk && hk.querySelector('q').getAttribute('lang') === 'de');
   ok(variante + ': Feld verweist auf die Herkunft (aria-describedby)', ($('ga-b-kdu').getAttribute('aria-describedby') || '').split(' ').includes('ga-b-kdu-hk'));
   ok(variante + ': Datum mit Herkunft', !!$('ga-datum-hk') && $('ga-datum-hk').textContent.includes('Datum 01.12.2026'));
   // 2. nicht gelesenes, unsicheres Feld: gelber Knopf „Bitte prüfen“, Zeile erst nach dem Antippen
   const el = $('ga-b-regel'), kn = $('ga-b-regel-hk'), box = $('ga-b-regel-hkz');
-  ok(variante + ': unsicheres leeres Feld markiert (Klasse und Knopf)', el.classList.contains('pp-pruefen') && !!kn && kn.tagName === 'BUTTON' && kn.textContent.includes(DE['ppx.331']), kn && kn.outerHTML);
+  ok('[foto-pruefen] ' + variante + ': unsicheres leeres Feld markiert (Klasse und Knopf)', el.classList.contains('pp-pruefen') && !!kn && kn.tagName === 'BUTTON' && kn.textContent.includes(DE['ppx.331']), kn && kn.outerHTML);
   ok(variante + ': Knopf mit Zeichen und Text, aufklappbar (aria-expanded, aria-controls)', !!kn && kn.getAttribute('aria-expanded') === 'false' && kn.getAttribute('aria-controls') === 'ga-b-regel-hkz' && !!kn.querySelector('.pp-hk-zeichen') && box.hidden);
   klick(w, kn);
   ok(variante + ': antippen zeigt die Zeile aus dem Brief', !box.hidden && kn.getAttribute('aria-expanded') === 'true' && box.textContent.includes('Regelsatz (Regelbedarfsstufe 1) 5G3,00') && box.textContent.includes(DE['ppx.560']), box.textContent);
