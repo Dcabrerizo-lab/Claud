@@ -1029,7 +1029,7 @@ Form je Zeile: Befund · Schwere · Korrektur · Quelle.
 - **Befund:** Neue Übersetzungen (10 Sprachen) nicht muttersprachlich geprüft; Formular „Alles auf einer Seite“ ohne die drei Zusatzfragen; Blindengeld und Landespflegegeld im Heim nicht eigens geprüft · **Schwere:** gelb, offen · **Korrektur:** nicht geändert · **Quelle:** –
 - **Befund:** Sicherheit und Datenschutz: keine neue Speicherung außer drei Antworten im vorhandenen Zustand, Texte nur über die vorhandene Textausgabe (`esc`, `textContent`), keine neue Startkachel, keine neue Farbe, Liste für die Beratung nur mit eigenen Angaben · **Schwere:** – · **Korrektur:** kein Befund · **Quelle:** Code-Durchsicht
 
-## Prüfvermerk (05.12.2026) – Auftrag D: offene Funde der Verkaufsreife-Prüfung Pflege (Marken `d-formular`, `d-heim-formular`, `d-emdauer-formular`, `d-paar-formular`, `d-angaben`, `d-pk-seite`, `d-pk-kurz`, `d-brief`, `d-telefon`, `d-telefon-nein`, `d-ppv`, `d-medicproof`, `d-esb`, `d-4516`, `d-solo-datei`, `d-solo-hinweis`, `d-solo-sauber`, `d-claude`, `d-vorlesen`, `gg-kizbezug`, `rente-wfbm20`)
+## Prüfvermerk (05.12.2026) – Auftrag D: offene Funde der Verkaufsreife-Prüfung Pflege (Marken `d-formular`, `d-heim-formular`, `d-emdauer-formular`, `d-paar-formular`, `d-angaben`, `d-pk-seite`, `d-pk-kurz`, `d-brief`, `d-telefon`, `d-telefon-nein`, `d-telefon-fenster`, `d-ppv`, `d-medicproof`, `d-esb`, `d-4516`, `d-solo-datei`, `d-solo-hinweis`, `d-solo-sauber`, `d-claude`, `d-vorlesen`, `gg-kizbezug`, `rente-wfbm20`)
 
 Form je Zeile: Befund · Schwere · Korrektur · Quelle.
 
