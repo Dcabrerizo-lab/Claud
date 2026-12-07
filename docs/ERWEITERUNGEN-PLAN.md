@@ -89,6 +89,20 @@ Wunsch David 03.12.2026, gehört zur Profi-Lizenz. Berater und Ratsuchende sehen
 
 Technik und Tests: siehe `docs/ERWEITERUNGEN.md`, Abschnitt „Privat und Profi“; `test/test-gespraech-dom.js`.
 
+## Gesprächsansicht (zweisprachig) für Beratungsstellen (gebaut 03.12.2026, in der Start-Version seit 07.12.2026, Entscheidung David)
+
+Wunsch David 03.12.2026, gehört zur Profi-Lizenz. Berater und Ratsuchende sehen dasselbe nebeneinander: links in der Sprache der Ratsuchenden, rechts Deutsch.
+
+| Punkt | Stand |
+|---|---|
+| Schalter Einstellungen > Für Fachkräfte, nur mit gültiger Profi-Lizenz im Beratungsmodus, nur bei App-Sprache ≠ Deutsch; ohne Lizenz ausgegraut mit Hinweis und Kontakt | fertig |
+| Breit (ab 1000 px, auch PWA): Ergebnis des Leistungs-Checks, Brief-Erklärung (Anhörung, Mitwirkung, Termin, Kindergeld), Fristen-Übersicht, Pflege-Leistungen je Pflegegrad (nur wo die Pflege-Übersicht übersetzt ist) | fertig |
+| Schmal (Handy): je Karte „Auf Deutsch zeigen“ / zurück | fertig |
+| Barrierefreiheit: lang/dir je Spalte, Spaltenköpfe, 44-px-Knöpfe, Vorlesen bleibt auf der linken Spalte (Karten), Druck zweispaltig | fertig |
+| Nicht zweispaltig (bleiben einspaltig): „Gut zu wissen“-Tipps unter den Karten, Kasten „Beachten“ über den Karten, Nachrechnen von Bescheiden (Prüfpaket) | bewusst offen |
+
+Technik und Tests: siehe `docs/ERWEITERUNGEN.md`, Abschnitt „Privat und Profi“; `test/test-gespraech-dom.js`.
+
 ## Übernächstes Update
 
 - **Installierbare Web-App (PWA) für Windows, Linux, Mac und Tablets** (vorgemerkt, Entscheidung David 02.12.2026; **gebaut 03.12.2026, nicht veröffentlicht**: `npm run build:pwa`, Freischalten siehe `docs/PWA.md`): Manifest + Service Worker für die Browser-Fassung auf GitHub Pages, offline, automatische Updates. Zielgruppe vor allem Beratungsstellen am PC (zusammen mit der Profi-Lizenz). Optional danach Eintrag im Microsoft Store (PWA). Keine eigene Desktop-App.
