@@ -97,5 +97,14 @@
   "kb.vorschau": "Afficher l'aperçu de la feuille",
   "kb.vorschau.zu": "Masquer l'aperçu",
   "kw.qr.zuViel": "C'est trop pour un QR code. Partage-le comme fichier SoLo ou coche moins d'éléments.",
-  "kw.imp.pinZeigen": "Afficher le PIN"
+  "kw.imp.pinZeigen": "Afficher le PIN",
+  "kb.gs.schalter": "Vue d’entretien (bilingue)",
+  "kb.gs.t": "Affiche côte à côte le résultat, l’explication du courrier, les délais et les prestations de soins : à gauche dans la langue de la personne conseillée, à droite en allemand. Sur un téléphone, chaque carte a le bouton « Afficher en allemand ».",
+  "kb.gs.nurFremd": "Fonctionne uniquement si l’application n’est pas réglée en allemand.",
+  "kb.gs.lizenz": "Avec la licence professionnelle pour les services de conseil.",
+  "kb.gs.beratung": "Fonctionne quand le mode conseil est activé.",
+  "kb.gs.links": "Langue de la personne conseillée",
+  "kb.gs.rechts": "Allemand",
+  "kb.gs.de": "Afficher en allemand",
+  "kb.gs.zurueck": "Revenir à ma langue"
 }
