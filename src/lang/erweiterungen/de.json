@@ -551,5 +551,9 @@
  "ppx.555": "Das ist eine Einspruchsentscheidung: Die Familienkasse hat über einen Einspruch entschieden. Ein neuer Einspruch ist dagegen nicht möglich. Möglich ist nur die Klage beim Finanzgericht, innerhalb eines Monats (§ 47 FGO). Welches Finanzgericht zuständig ist, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Am besten schnell zu einer Beratungsstelle gehen.",
  "ppx.556": "Die Klage geht schriftlich an das Finanzgericht. Sie kann dort auch in der Geschäftsstelle aufgeschrieben werden (§ 64 FGO). Einen Einspruch erstellt SoLo für diesen Brief nicht.",
  "ppx.557": "Bei einer privaten Pflegeversicherung gibt es keinen Widerspruch mit gesetzlicher Frist. Du kannst dem Versicherungsunternehmen deine Einwände schreiben und ein neues Gutachten verlangen. Steht im Brief eine Frist für Einwände, halte sie ein. Klage beim Sozialgericht ist möglich.",
- "ppx.558": "In diesem Bescheid hat SoLo keine Rechtsbehelfsbelehrung gefunden. Fehlt die Belehrung, gilt meist ein Jahr (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Sicherer ist es, innerhalb eines Monats zu handeln."
+ "ppx.558": "In diesem Bescheid hat SoLo keine Rechtsbehelfsbelehrung gefunden. Fehlt die Belehrung, gilt meist ein Jahr (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Sicherer ist es, innerhalb eines Monats zu handeln.",
+ "ppx.559": "Im Brief gelesen:",
+ "ppx.560": "Nicht sicher gelesen. Diese Zeile steht im Brief:",
+ "ppx.561": "Nicht sicher gelesen. Bitte im Brief nachsehen und den Wert selbst eintragen.",
+ "ppx.562": "Wert ändern"
 }

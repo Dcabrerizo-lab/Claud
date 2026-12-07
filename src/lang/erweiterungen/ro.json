@@ -551,5 +551,9 @@
  "ppx.555": "Aceasta este o decizie asupra contestației (Einspruchsentscheidung): Familienkasse a decis asupra unei contestații. O nouă contestație (Einspruch) nu este posibilă. Este posibilă doar acțiunea (Klage) la Finanzgericht, în termen de o lună (§ 47 FGO). Ce Finanzgericht este competent scrie în Rechtsbehelfsbelehrung de la sfârșitul scrisorii. Cel mai bine mergeți repede la un centru de consiliere.",
  "ppx.556": "Acțiunea se trimite în scris la Finanzgericht. Poate fi consemnată și acolo, la grefa instanței (Geschäftsstelle) (§ 64 FGO). SoLo nu creează o contestație pentru această scrisoare.",
  "ppx.557": "La o asigurare privată de îngrijire nu există contestație (Widerspruch) cu termen legal. Poți scrie companiei de asigurări obiecțiile tale și poți cere o nouă evaluare. Dacă în scrisoare este un termen pentru obiecții, respectă-l. Acțiunea la Sozialgericht este posibilă.",
- "ppx.558": "SoLo nu a găsit în această decizie Rechtsbehelfsbelehrung (informarea despre căile de atac). Dacă lipsește, termenul este de obicei de un an (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Este mai sigur să acționați în termen de o lună."
+ "ppx.558": "SoLo nu a găsit în această decizie Rechtsbehelfsbelehrung (informarea despre căile de atac). Dacă lipsește, termenul este de obicei de un an (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Este mai sigur să acționați în termen de o lună.",
+ "ppx.559": "Citit din scrisoare:",
+ "ppx.560": "Nu s-a citit sigur. Acest rând este în scrisoare:",
+ "ppx.561": "Nu s-a citit sigur. Uită-te în scrisoare și introdu singur valoarea.",
+ "ppx.562": "Modifică valoarea"
 }

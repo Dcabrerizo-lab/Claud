@@ -551,5 +551,9 @@
  "ppx.555": "Ceci est une décision sur réclamation (Einspruchsentscheidung) : la Familienkasse a statué sur une réclamation. Une nouvelle réclamation (Einspruch) n'est pas possible. Seul un recours (Klage) devant le Finanzgericht est possible, dans un délai d'un mois (§ 47 FGO). Le Finanzgericht compétent est indiqué dans la Rechtsbehelfsbelehrung à la fin de la lettre. Le mieux est d'aller vite voir un service de conseil.",
  "ppx.556": "Le recours est adressé par écrit au Finanzgericht. Il peut aussi y être enregistré au greffe (Geschäftsstelle) (§ 64 FGO). SoLo ne crée pas de réclamation pour cette lettre.",
  "ppx.557": "Avec une assurance dépendance privée, il n'y a pas de recours (Widerspruch) avec un délai légal. Tu peux écrire tes objections à l'assureur et demander une nouvelle expertise. Si la lettre indique un délai pour les objections, respecte-le. Un recours devant le Sozialgericht est possible.",
- "ppx.558": "SoLo n’a trouvé aucune Rechtsbehelfsbelehrung (indication des voies de recours) dans cette décision. Si elle manque, le délai est généralement d’un an (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Il est plus sûr d’agir dans un délai d’un mois."
+ "ppx.558": "SoLo n’a trouvé aucune Rechtsbehelfsbelehrung (indication des voies de recours) dans cette décision. Si elle manque, le délai est généralement d’un an (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Il est plus sûr d’agir dans un délai d’un mois.",
+ "ppx.559": "Lu dans la lettre :",
+ "ppx.560": "Lecture incertaine. Cette ligne figure dans la lettre :",
+ "ppx.561": "Lecture incertaine. Regarde dans la lettre et saisis toi-même la valeur.",
+ "ppx.562": "Modifier la valeur"
 }

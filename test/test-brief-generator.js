@@ -94,6 +94,11 @@ ok('[regel] Frist: Satz läuft in die nächste Zeile', (L.fristFuer('Anhörung\n
 ok('[regel] Wohngeld: Satz umbrochen', L.lies('Stadt Musterstadt Wohngeldstelle\nWohngeldbescheid\naufgrund Ihres Antrags wird Ihnen nach dem Wohngeldgesetz (WoGG) Wohngeld in\nHöhe von 448,00 EUR monatlich bewilligt.', 'wg', F).felder['wg-b-wg'] === 448);
 ok('[regel] Wohngeld: kurze Tabellenzeile „Wohngeld in“ nicht', L.lies('Stadt Musterstadt Wohngeldstelle\nWohngeldbescheid\nWohngeld in\nHöhe von 448,00 EUR', 'wg', F).felder['wg-b-wg'] == null);
 
+ok('[regel] quer ohne Lage gelesen (Spalten als Zeilen): keine Tabellenwerte', (() => { const r = L.lies('Stadt Musterstadt Amt für Soziales\nBescheid über Grundsicherung im Alter\nHeizkosten Nebenkosten Grundmiete Regelsatz\nZahlbetrag 340,82\n563,00 380,00 75,00 65,00\n520,00 1.083,00 742,18\nStadt Musterstadt', 'sa', F); return r.felder['ga-b-zahl'] == null && r.verdreht; })());
+ok('[regel] Aktenzeichen ohne angehängte Spalte', L.lies('Stadt Musterstadt Wohngeldstelle\nAktenzeichen 50.2-WG-2026/55755 BIC MUSTDEXXXXX\nWohngeldbescheid\nStadt Musterstadt Wohngeldstelle', 'wg', F).felder['wg-az'] === '50.2-WG-2026/55755');
+ok('[regel] Aktenzeichen „Seite 1 von 1“: leer', L.lies('Stadt Musterstadt Wohngeldstelle\nAktenzeichen Seite 1 von 1\nWohngeldbescheid', 'wg', F).felder['wg-az'] == null);
+ok('[regel] Satztext zwischen Bezeichnung und Betrag: nicht ohne Prüfung', L.lies('Stadt Musterstadt Wohngeldstelle\nWohngeldbescheid\nBruttokaltmiete laut Mietbescheinigung Höhe von 87,00 EUR monatlich bewilligt.\nStadt Musterstadt Wohngeldstelle', 'wg', F).felder['wg-kalt'] == null);
+
 // ---------- Teil 3: großer Testsatz ----------
 const SEED = 20261207, ANZAHL = 208;
 const briefe = G.erzeuge({ seed: SEED, anzahl: ANZAHL });
@@ -108,11 +113,23 @@ ok('Testsatz nach Lage: kein falscher Wert (Felder, Art/Vorschlag/Datum/Frist, P
 ok('Testsatz nach Lage: Einzelwerte gelesen mindestens 96 %', q(nach.felder) >= 0.96, nach.felder);
 ok('Testsatz nach Lage: Art, Vorschlag, Datum, Frist mindestens 99 %', q(nach.merkmale) >= 0.99, nach.merkmale);
 ok('Testsatz nach Lage: Posten mindestens 95 %', q(nach.posten) >= 0.95, nach.posten);
+// Heutiger Weg der App, solange das Plugin keine Eckpunkte liefert (Zeilen nach Höhe, quer fotografiert ohne Ausgleich): ebenfalls nie falsch
+const falscheVor = vor.briefe.flatMap((b) => b.pruef.filter((p) => p.status === 'falsch').map((p) => b.nr + ' ' + b.typ + ' ' + p.name + ': ' + JSON.stringify(p.ist)));
+ok('Testsatz Zeilen nach Höhe (Plugin bis PR #267): kein falscher Wert', falscheVor.length === 0, falscheVor.slice(0, 10));
+// Herkunft (Anzeige in der Bestätigung): jedes gelesene Feld hat seine Zeile aus dem Brief
+{
+  let mit = 0, alle = 0; const ohne = [];
+  for (const b of nach.briefe) for (const id of Object.keys(b.r.felder)) { alle++; if (b.r.herkunft && b.r.herkunft[id]) mit++; else if (ohne.length < 5) ohne.push(b.nr + ' ' + id); }
+  ok('Testsatz: jedes gelesene Feld mit Herkunft (Zeile aus dem Brief)', mit === alle, { mit, alle, ohne });
+}
 // weitere Seeds: keine falschen Werte (andere Briefe, andere Fotos)
 for (const sd of [1, 2, 3]) {
-  const a = G.auswerten(G.erzeuge({ seed: sd, anzahl: ANZAHL }), (st) => L.zeilenNachLage(st).join('\n'));
-  const fa = a.briefe.flatMap((b) => b.pruef.filter((p) => p.status === 'falsch').map((p) => b.nr + ' ' + p.name + ': ' + JSON.stringify(p.ist)));
-  ok('Testsatz Seed ' + sd + ': kein falscher Wert', fa.length === 0, fa.slice(0, 5));
+  const bs = G.erzeuge({ seed: sd, anzahl: ANZAHL });
+  for (const [wie, weg] of [['nach Lage', (st) => L.zeilenNachLage(st).join('\n')], ['nach Höhe', (st) => G.pluginZeilen(st).join('\n')]]) {
+    const a = G.auswerten(bs, weg);
+    const fa = a.briefe.flatMap((b) => b.pruef.filter((p) => p.status === 'falsch').map((p) => b.nr + ' ' + p.name + ': ' + JSON.stringify(p.ist)));
+    ok('Testsatz Seed ' + sd + ' ' + wie + ': kein falscher Wert', fa.length === 0, fa.slice(0, 5));
+  }
 }
 
 const pz = (z) => `gelesen ${z.ok} · leer ${z.leer} · falsch ${z.falsch} (${(100 * q(z)).toFixed(1)} %)`;

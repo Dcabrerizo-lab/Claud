@@ -443,6 +443,54 @@ Stand 34a904fe9 (PR #267, gemergt als 584265abc). Alle 47 Fotos gelesen, kein Ab
 
 Grenze: Einzelfotos nur von Seite 2 (m04/f2, m06/f2, m12/f2, m15/f2) erkennen die Art nicht. Es gibt keinen falschen Wert, die App fragt nach.
 
+### Großer Testsatz ohne echte Daten (07.12.2026, Auftrag Fotoerkennung)
+
+Vorgabe David: sehr geringe Fehlerquote, lieber leer als falsch; Ziel Einzelwerte über 95 % gelesen, 0 falsch.
+
+| Was | Wo |
+|---|---|
+| Generator: 208 erfundene Briefe (je 16: Jobcenter-Bewilligung mit Berechnungsbogen, Grundsicherung im Alter, Wohngeld, Kinderzuschlag, Kindergeld-Aufhebung, Pflegekasse, Rentenbescheid, Anhörung, Mitwirkung, Meldetermin, Mahnbescheid, Inkasso, Betriebskosten), fester Zufalls-Seed, Soll-Werte mitgeschrieben | `tools/brief-generator.js` |
+| Nachgebildet | Text je Seite so, wie ML Kit ihn liefert: Zeilen mit vier Eckpunkten, in Blöcken geordnet. Tabellen mit Bezeichnung und Betrag in getrennten Spalten (rechtsbündig, Euro-Zeichen getrennt, „Gesamt“ und Personenspalten, Umlageschlüssel), Infoblock in Spalten oder „Datum: …“, Schriften (Höhe, Breite, Zeilenabstand), Logo-Reste, Fußzeilen, mehrere Seiten. Je Seite ein Foto: gerade, schief (1,5–4,5°), Perspektive (Schräglage ändert sich über die Höhe), Knick, Schatten (verlorene Zeilen, mehr Lesefehler), quer (90°). Lesefehler l/I/1, O/0, ü/ű, rn/m, Komma verloren |
+| Nicht nachgebildet | vertauschte Ziffern (8 statt 3). Dagegen helfen nur Summenprüfungen und die Markierung „Bitte prüfen“ |
+| Test (normale CI, rund 3 s) | `test/test-brief-generator.js` (Liste `regeln.txt`): Regeln einzeln, Testsatz mit Seed 20261207 und drei weiteren Seeds, beide Wege, falsch muss 0 sein |
+| Bericht je Feld und Briefart | `node tools/brief-generator.js` (`--seed N`, `--anzahl N`); `--svg <ordner>` schreibt die Seiten als Bilder (SVG) samt `soll.json` für einen späteren Lauf im Emulator, nicht Teil der CI |
+
+**Kennzahlen (Seed 20261207, 208 Briefe, 594 Einzelwerte):**
+
+| Stand | gelesen | leer | falsch | Art/Vorschlag/Datum/Frist (672) | Posten Nebenkosten |
+|---|---|---|---|---|---|
+| vorher: Brieflesen vor diesem PR, Zeilen nach Höhe (Plugin bis PR #267) | 472 (79,5 %) | 116 | **6** | ok 641, leer 31, falsch 0 | ok 54, leer 19 |
+| heute in der App: Brieflesen neu, Zeilen nach Höhe | 503 (84,7 %) | 91 | 0 | ok 648, leer 24, falsch 0 | ok 54, leer 19 |
+| Zeilen nach Lage (`BriefLesen.zeilenNachLage`) | **577 (97,1 %)** | 17 | **0** | ok 670, leer 2, falsch 0 | ok 73, leer 0 |
+
+Die 6 falschen Werte vorher: Stelle mit Lesefehler („Landratsamt Teshausen“), Aktenzeichen mit angehängter Spalte, Stelle aus verdrehtem Text (quer), Wohngeld-Miete = Höchstbetrag. Weitere Seeds (Stichprobe 07.12.2026, je 208 Briefe): nach Lage 95,1–97,6 % gelesen; über rund 25 000 Briefe (Seeds 400–520) 0 falsche Einzelwerte, 1 Mahnbescheid ohne gelesene Überschrift als „Bescheid“ vorgeschlagen (die App fragt nach). Bekannter Rest: derselbe Lesefehler im Namen der Stelle öfter als die richtige Schreibung (1 von rund 21 000 Briefen) – darum zeigt die App jetzt die Herkunft jedes Werts.
+
+Nach Briefart (nach Lage): Jobcenter 145/146 Einzelwerte, Sozialamt 125/128, Wohngeld 106/112 (Wohngeld-Betrag im umbrochenen Satz 4× leer), Kinderzuschlag 76/80, Pflegekasse 32/32, Betriebskosten 93/96 und Posten 73/73; Kindergeld, Rente, Anhörung, Mitwirkung, Meldetermin, Mahnbescheid, Inkasso: Art, Vorschlag, Datum, Frist 445/447.
+
+**Echter Regressionssatz** (`test/fotos-mlkit-lage`, 47 Fotos, Auswertung je Brief wie `tools/fotos-vergleich.js --texte`): vorher ok 75 · leer 14 · falsch 0, jetzt **ok 81 · leer 8 · falsch 0** (M02 Einkommen, Bruttokaltmiete, Haushaltsmitglieder; M05 Einkommen, Zahlbetrag; M15 Datum). Je Foto (Teil 1c in `test/test-fotos-ocr.js`): 25 → 30 richtig gelesene Felder, Mindestwert auf 30 gesetzt. Rest: M01 Seite 3 ist quer fotografiert; das Plugin dreht die Lage bei 90° nicht zurück, die Tabelle steht verdreht da (jetzt erkannt, keine Werte daraus). Das löst erst `zeilenNachLage` mit Eckpunkten.
+
+**Zeilen nach Lage** (`BriefLesen.zeilenNachLage(stuecke)`, `stuecke: [{ t, p: [x0, y0, x1, y1, x2, y2, x3, y3] }]` = ML-Kit-Zeile mit `cornerPoints`): Laufrichtung aus den langen Zeilen (jeder Winkel, auch quer und kopfüber), Perspektive als Schräglage, die sich über die Höhe ändert, Zeilen über gleiche Bezugshöhe, zusammengeratene Zeilen nach der Höhe getrennt, ein Stück fast gleich nah an zwei Zeilen bleibt allein. `src/app.js` (`ocrText`) nutzt sie, sobald das TextRecognition-Plugin `stuecke` mitliefert; sonst wie bisher `lines`. **Offen:** Das Android-Plugin (`TextRecognitionPlugin.java`, `ergebnis()`) muss dafür je Zeile Text und `getCornerPoints()` als `stuecke` zurückgeben (Abstimmung mit der Sitzung „Dokument-Scanner“, die `android/` und `ios/` ändert).
+
+**Neue Foto-Regeln in `erweiterungen/brief-lesen.js`** (alle mit Test in `test/test-brief-generator.js`):
+
+| Fall | Regel |
+|---|---|
+| Betrag eine Zeile über oder unter seiner Bezeichnung (Fototest M05: „742,18“ / „Einzusetzendes Einkommen“) | Alle Zuordnungen durchprobieren; gilt nur, wenn jede bestmögliche Zuordnung denselben Betrag nennt und eine Summe ihn bestätigt; zwei mögliche Zuordnungen: leer |
+| Monatseinkommen Wohngeld aus der Nachbarzeile | nur wenn × 12 das Jahreseinkommen ergibt |
+| Folgezeile hängt sich als Bezeichnung an („Gesamtbetrag Kinderzuschlag 252,00 EUR“ / „Dienstgebäude …“) | Betrag bleibt gültig, wenn das Stichwort in der eigenen Zeile steht |
+| Personenspalten (Kopf „Gesamt Person 1 …“): ein Betrag fehlt oder steht allein | leer; ein einzelner Betrag nur, wenn er mit genau einer Nachbarzeile eine aufgehende Zeile bildet |
+| Komma verloren („1.52400 €“, „12 x 22300 €“, „75000 m²“, Posten „21300 €“) | kein Betrag, leer und unsicher |
+| Name der Stelle | nur, wenn er mindestens zweimal gleich im Brief steht und öfter als fast gleiche Schreibweisen |
+| Kindergeld im Gesamteinkommen: Zeile verlesen („Kinergeld“), verloren oder unbekannte Zeile zwischen Bedarf und Einkommen | Einkommen leer |
+| Wohngeld: „zu berücksichtigende Miete“ verlesen | nicht der Höchstbetrag, leer |
+| „Nebenkosten“ verlesen | Miete ohne Heizung nur, wenn Grundmiete + Heizkosten = Unterkunft |
+| Satztext zwischen Bezeichnung und Betrag („… Höhe von 87,00 EUR monatlich bewilligt“) | nur mit Prüfung |
+| Quer fotografiert ohne Lage-Ausgleich (Spalten als Zeilen) | keine Tabellenwerte aus diesem Foto |
+| Aktenzeichen | nur in derselben Zeile, ohne angehängte Wörter („BIC …“, „Seite 1 von 1“) |
+| Datum eine Zeile über „Datum“, Frist-Satz über zwei Zeilen, Wohngeld-Satz umbrochen, Anhörung/Mahnbescheid/Mitwirkung ohne gelesene Überschrift, Lesefehler „Bruttokaltrmiete“, „Medlzinische“, „2.2O7,l5“ | gelesen (mit den bisherigen Ausschlüssen) |
+
+**Herkunft und „Bitte prüfen“** (`erweiterungen/vorschau.js` `herkunftZeigen`, Test `test/test-herkunft-dom.js`): Nach dem Einlesen steht unter jedem Feld „Im Brief gelesen: „…““ mit der Zeile aus dem Brief (`BriefLesen.lies(…).herkunft`). Unsichere und beim Foto nicht gelesene Felder: Feld gelb mit Rand, gelber Knopf „Bitte prüfen“ mit Zeichen (nicht nur Farbe), mindestens 48 px; antippen zeigt die Zeile aus dem Brief bzw. „Nicht sicher gelesen. Bitte im Brief nachsehen …“, „Wert ändern“ setzt den Cursor ins Feld. Eigene Eingabe oder „Werte stimmen“ nimmt die Hinweise weg. Die Zeile aus dem Brief bleibt deutsch (nicht übersetzt, nicht vereinfacht). Texte `ppx.559`–`ppx.562` in allen Sprachen, Sie-Form in `src/lang/sie/erw`, Einfache Sprache in `src/lang/einfach/brief/brief.json`.
+
 ### Prüfvermerk (03.12.2026, PR #267, unabhängige Prüfung)
 
 | Befund | Schwere | Korrektur | Quelle |

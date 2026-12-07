@@ -137,7 +137,7 @@ const PruefpaketSprache = (function () {
   }
   const merke = (s) => { if (window.NurDeutsch && window.NurDeutsch.merke) window.NurDeutsch.merke(s); }; // übersetzt: nicht als Deutsch auszeichnen
   const stand = new Map(); // Textknoten oder Element → { orig, neu } bzw. { 'placeholder@': {…} }
-  const aus = (el) => !el || el.closest('textarea, script, style, [data-t], [contenteditable="true"], .de-netz'); // .de-netz: deutsche Zeile des Sicherheitsnetzes (src/denetz.js) bleibt deutsch
+  const aus = (el) => !el || el.closest('textarea, script, style, [data-t], [contenteditable="true"], .de-netz, .pp-hk-q'); // .de-netz: deutsche Zeile des Sicherheitsnetzes (src/denetz.js) bleibt deutsch; .pp-hk-q: Zeile aus dem Brief (vorschau.js herkunftZeigen)
   function knoten(n) {
     if (n.nodeType === 3) {
       if (aus(n.parentElement)) return;

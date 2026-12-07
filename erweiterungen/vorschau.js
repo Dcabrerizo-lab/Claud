@@ -57,6 +57,44 @@
     el.classList.remove('pp-erkannt', 'pp-unsicher');
     erkBeschr(el, p + '-erk-t', false); erkBeschr(el, el.id + '-unsicher', false);
     const u = el.id && $(el.id + '-unsicher'); if (u) u.remove();
+    herkunftWeg(el);
+  }
+  // Herkunft der Werte aus dem Brief (Auftrag Fotoerkennung 07.12.2026). Unter jedem eingelesenen Feld steht die Zeile aus dem Brief, aus der SoLo
+  // den Wert gelesen hat (erweiterungen/brief-lesen.js, r.herkunft). Unsichere oder nicht gelesene Felder: gelber Knopf „Bitte prüfen“ mit Zeichen
+  // und Text (nicht nur Farbe), mindestens 48 px hoch. Antippen zeigt die Zeile aus dem Brief; „Wert ändern“ setzt den Cursor ins Feld.
+  // Die Zeile aus dem Brief bleibt deutsch (lang="de"), wie im Brief. Eigene Eingabe oder „Werte stimmen“ nimmt alles wieder weg.
+  function herkunftWeg(el) {
+    if (!el || !el.id) return;
+    for (const x of ['-hk', '-hkz']) { const e = $(el.id + x); if (e) e.remove(); }
+    erkBeschr(el, el.id + '-hk', false); el.classList.remove('pp-pruefen');
+  }
+  function herkunftZeigen(el, zeile, pruefen) {
+    herkunftWeg(el);
+    const nach = (e, neu) => e.insertAdjacentElement('afterend', neu);
+    const anker = $(el.id + '-unsicher') || el;
+    const briefZeile = () => h('q', { class: 'pp-hk-q', lang: 'de', text: zeile });
+    if (!pruefen) {
+      if (!zeile) return;
+      const p = h('p', { class: 'small pp-hk', id: el.id + '-hk' }, h('span', { text: 'Im Brief gelesen:' }), ' ', briefZeile());
+      nach(anker, p); erkBeschr(el, p.id, true); return;
+    }
+    el.classList.add('pp-pruefen');
+    const zid = el.id + '-hkz';
+    const knopf = h('button', { type: 'button', class: 'pp-hk-knopf', id: el.id + '-hk', 'aria-expanded': 'false', 'aria-controls': zid },
+      h('span', { class: 'pp-hk-zeichen', 'aria-hidden': 'true', text: '!' }), h('span', { text: 'Bitte prüfen' }));
+    const box = h('div', { class: 'pp-hk-box', id: zid, hidden: true },
+      zeile ? [h('p', { class: 'small', text: 'Nicht sicher gelesen. Diese Zeile steht im Brief:' }), h('p', { class: 'pp-hk-zeile' }, briefZeile())]
+        : h('p', { class: 'small', text: 'Nicht sicher gelesen. Bitte im Brief nachsehen und den Wert selbst eintragen.' }),
+      h('button', { type: 'button', class: 'btn', text: 'Wert ändern', onclick: () => { el.focus(); if (typeof el.select === 'function') el.select(); } }));
+    knopf.addEventListener('click', () => { const auf = box.hidden; box.hidden = !auf; knopf.setAttribute('aria-expanded', String(auf)); });
+    nach(anker, knopf); nach(knopf, box);
+    erkBeschr(el, knopf.id, true);
+    // nicht gelesenes Feld: eigene Eingabe nimmt den Hinweis weg (gelesene Felder: erkFeldWeg)
+    if (!el.classList.contains('pp-erkannt') && !el.dataset.hkHoert) {
+      el.dataset.hkHoert = '1';
+      const weg = () => { if (el.value !== '') herkunftWeg(el); };
+      el.addEventListener('input', weg); el.addEventListener('change', weg);
+    }
   }
   // Erst prüfen, dann bestätigen (GOV.UK „Check answers“): Hinweis über den Werten, Knopf „Werte stimmen“ darunter (nach dem letzten Formular).
   // Fehlende Angaben stehen schon im Hinweis oben, mit Sprung zum Formular (GOV.UK Error summary), nicht erst unten im Ergebnis.
@@ -89,6 +127,7 @@
     const war = erkOffen[p];
     erkOffen[p] = false;
     for (const el of erkFelder(p)) erkFeldWeg(el, p);
+    if ($(ERK[p][0])) for (const el of $(ERK[p][0]).querySelectorAll('.pp-pruefen')) herkunftWeg(el);
     const d = $(p + '-erk'); if (d) d.hidden = true;
     const u = $(p + '-erk-unten'); if (u) u.hidden = true;
     if (war && neu !== false) ERK[p][2]();
@@ -96,18 +135,25 @@
   }
   // Nach dem Einlesen: markierte Felder des Teils sperren das Ergebnis, bis sie bestätigt oder geändert sind.
   // unsicher: Feld-IDs mit geringer Sicherheit (nur Foto) – zusätzlich farbig und mit kurzem Text „Schwer zu lesen“
-  function erkMarke(p, unsicher) {
+  // hk (optional): { zeilen: { Feld-ID: Zeile aus dem Brief }, offen: [Feld-IDs, die nicht sicher gelesen und leer sind] }
+  function erkMarke(p, unsicher, hk) {
     const felder = erkFelder(p);
+    hk = hk || {};
+    const zeilen = hk.zeilen || {};
+    // nicht sicher gelesene, leere Felder: „Bitte prüfen“ auch ohne Wert (sperrt das Ergebnis nicht)
+    for (const id of hk.offen || []) { const el = $(id); if (el && el.value === '' && el.closest('#' + ERK[p][0])) herkunftZeigen(el, zeilen[id] || null, true); }
     if (!felder.length) { erkFertig(p, false); return; }
     erkOffen[p] = true;
     erkHinweis(p).hidden = false; $(p + '-erk-unten').hidden = false;
     for (const el of felder) {
       erkBeschr(el, p + '-erk-t', true);
-      if (el.id && unsicher && unsicher.has(el.id)) {
+      const unsich = !!(el.id && unsicher && unsicher.has(el.id));
+      if (unsich) {
         el.classList.add('pp-unsicher');
         const u = h('p', { class: 'small pp-unsicher-t', id: el.id + '-unsicher', 'data-t': 'bp.erk.feld', text: tA('bp.erk.feld', 'Schwer zu lesen. Bitte genau prüfen.') });
         el.insertAdjacentElement('afterend', u); erkBeschr(el, u.id, true);
       }
+      if (el.id && el.tagName !== 'LABEL') herkunftZeigen(el, zeilen[el.id] || null, unsich);
       if (el.dataset.erkHoert) continue;
       el.dataset.erkHoert = '1';
       // Eigene Änderung = geprüft. Läuft vor der Neuberechnung des Formulars (Ziel-Element vor dem Formular).
@@ -1390,7 +1436,10 @@ Ergebnis: Pflegegrad 2`;
       else if (datumId && r && leer(datumId)) datumFehlt(datumId);
       const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); }
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
-      if (teil) erkMarke(teil, quelle && quelle.foto && r ? unsichereFelder(art, r, quelle) : null);
+      // Herkunft je Feld (Datum unter der Feld-ID des Datums); nicht sicher gelesene leere Felder nur beim Foto
+      const hkZeilen = Object.assign({}, (r && r.herkunft) || {}); if (datumId && hkZeilen.datum) hkZeilen[datumId] = hkZeilen.datum;
+      const hkOffen = quelle && quelle.foto && r ? (r.unsicher || []).filter((id) => !(r.felder && r.felder[id] != null)) : [];
+      if (teil) erkMarke(teil, quelle && quelle.foto && r ? unsichereFelder(art, r, quelle) : null, { zeilen: hkZeilen, offen: hkOffen });
       const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
       ({ jc: zeigeBescheid, sa: zeigeGSA, wg: zeigeWG, fk: zeigeKiZ, vm: zeigeNK }[art] || (() => {}))();
       return n;
@@ -1850,7 +1899,7 @@ Ergebnis: Pflegegrad 2`;
   }
   let einAn = false, einMo = null, einKopf = false;
   const einStand = new Map(); // Knoten oder [Element, Attribut] → { orig, ein }
-  const einAus = (el) => !el || el.closest('textarea, script, style, [data-t], [contenteditable="true"]');
+  const einAus = (el) => !el || el.closest('textarea, script, style, [data-t], [contenteditable="true"], .pp-hk-q'); // .pp-hk-q: Zeile aus dem Brief, bleibt wie im Brief
   function einKnoten(n) {
     if (n.nodeType === 3) {
       if (einAus(n.parentElement)) return;
