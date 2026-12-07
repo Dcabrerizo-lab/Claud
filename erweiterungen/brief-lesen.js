@@ -245,8 +245,11 @@ const BriefLesen = (function () {
       // Nur Beträge ab dem Stichwort („von 912,40 € ergibt sich … ein monatliches Wohngeld von“ / „355,00 €“: nicht 912,40)
       const ab = Math.min(...muster.map((re) => { const x = z[i].match(re); return x ? x.index : Infinity; }));
       // „Vorauszahlungen gesamt (12 x 150,00 €) 1.800,00 €“: Monatsbetrag in der Klammer nicht nehmen; steht nur er da, Faktor × Betrag
-      let rest = z[i].slice(ab); const kl = rest.match(/\(\s*(\d{1,2})\s*[x×]\s*([^)]*)\)/i);
+      let rest = z[i].slice(ab); let kl = rest.match(/\(\s*(\d{1,2})\s*[x×]\s*([^)]*)\)/i);
       if (kl) rest = rest.replace(kl[0], ' ');
+      // Klammer gehört zu einer anderen Bezeichnung in derselben Zeile („Heiz- und Warmwasserkosten … Ihre Vorauszahlungen gesamt (12 x 105,00 €)“,
+      // Generator-Testsatz 07.12.2026, quer gelesen): nicht rechnen
+      if (kl) { const zw = z[i].slice(ab).slice(0, z[i].slice(ab).indexOf(kl[0])); TAB_WORT.lastIndex = 0; const t0 = zw.match(TAB_WORT) || []; if (t0.length >= 2 || (t0.length === 1 && !muster.some((re) => re.test(zw)))) kl = null; }
       let b = zeilenBetraege(rest);
       // Foto: Zwischen Bezeichnung und Betrag steht Satztext („Bruttokaltmiete laut Mietbescheinigung Höhe von 87,00 EUR monatlich bewilligt.“ – quer
       // fotografiert, fremde Zeilen verbunden; Generator-Testsatz 07.12.2026): Betrag gilt wie aus einer Nachbarzeile (nur mit Prüfung)
@@ -809,8 +812,11 @@ const BriefLesen = (function () {
       const ri = z.findIndex((l) => RE[0].test(l)), ai = z.findIndex((l) => AN[0].test(l)), b0 = out.felder['kz-b-bedarf'];
       const kand = (i) => { const eig = betraege(z[i]); return eig.length ? [eig[eig.length - 1]] : nachbarBetraege(z, i, vorn).map((c) => c.w); };
       let schlecht = false;
-      if (ri >= 0 && betraege(z[ri]).length && rb) { const RB = require0(rb); const w = kand(ri)[0]; if (!RB.some((x) => Math.abs(x - w) < 0.01)) schlecht = true; }
-      if (!schlecht && ri >= 0 && ai >= 0 && b0 != null) schlecht = !kand(ri).some((r1) => kand(ai).some((a1) => Math.abs(Math.round((r1 + a1) * 100) - Math.round(b0 * 100)) <= 2));
+      const RB = rb ? require0(rb) : null;
+      if (ri >= 0 && betraege(z[ri]).length && RB) { const w = kand(ri)[0]; if (!RB.some((x) => Math.abs(x - w) < 0.01)) schlecht = true; }
+      // Zeile „Regelbedarfe der Eltern“ verlesen oder verloren: dann gilt eine der beiden Stufen (allein, Paar)
+      const R = ri >= 0 ? kand(ri) : RB || [];
+      if (!schlecht && ai >= 0 && b0 != null && R.length) schlecht = !R.some((r1) => kand(ai).some((a1) => Math.abs(Math.round((r1 + a1) * 100) - Math.round(b0 * 100)) <= 2));
       if (schlecht) for (const id of ['kz-b-bedarf', 'kz-b-eink', 'kz-b-kiz', 'kz-wohn']) if (out.felder[id] != null) { delete out.felder[id]; out.unsicher.push(id); }
     }
     // Foto: Der Höchstbetrag ist nur die Grenze. Ist die Zeile „zu berücksichtigende Miete“ verlesen oder verloren, nicht den Höchstbetrag nehmen
@@ -903,7 +909,7 @@ const BriefLesen = (function () {
       // Foto: Kopfzeile oft zerrissen („Ihr Anteil“ in eigener Zeile) – dann zählen beide Wörter irgendwo im Brief oder eine Postenzeile mit zwei
       // Beträgen (Generator-Testsatz 07.12.2026: sonst stand die Gesamtkosten-Zahl als Anteil da)
       const zweiSp = /Gesamt(?:kosten|betrag)\W{0,5}(?:\w+\W{1,3}){0,2}(?:Ihr(?:e)? )?Anteil/i.test(text) ||
-        (opt.foto && ((/Gesamtkosten|Gesamtbetrag/i.test(text) && /\bAnteil\b/i.test(text)) || z.some((zl) => POSTEN.test(zl) && betraege(zl).length >= 2)));
+        (opt.foto && (/\bIhr(?:e)?\s+Anteil\b/i.test(text) || (/Ges\w{0,3}mt(?:kosten|betrag)/i.test(text) && /\bAnteil\b/i.test(text)) || z.some((zl) => POSTEN.test(zl) && betraege(zl).length >= 2)));
       const wf = out.felder['nk-wfl'], gf = out.felder['nk-gfl'];
       for (const zl of z) {
         if (!POSTEN.test(zl)) continue;
@@ -915,6 +921,11 @@ const BriefLesen = (function () {
           const b2 = (zahlNorm(zl).match(/(?<![\d.,])\d{1,3}(?:\.\d{3})*,\d{2}(?!\d)/g) || []).map((x) => +x.replace(/\./g, '').replace(',', '.'));
           if (b2.length === b.length && b2[b2.length - 1] <= b2[0]) b = b2;
         }
+        // Foto: ein einzelner Betrag, daneben eine Zeile nur mit Beträgen – die Zeile ist zerrissen (Anteil oder Gesamtkosten in der Nachbarzeile;
+        // Generator-Testsatz 07.12.2026): Posten weglassen
+        const zi = z.indexOf(zl);
+        const rest1 = (x) => nurBetraege(x) || (betraege(x).length > 0 && !POSTEN.test(x) && !/Summe|Vorauszahl|Heiz|fläche|Abrechnungszeitraum|Nachzahlung|Guthaben/i.test(x.replace(/^\S*Wohnfläche\b/i, '')));
+        if (opt.foto && b.length === 1 && [zi - 1, zi + 1].some((j) => j >= 0 && j < z.length && rest1(z[j]))) { if (out.unsicher.indexOf('nk-posten') < 0) out.unsicher.push('nk-posten'); continue; }
         const p = { bez: zl.match(POSTEN)[0], gesamt: b.length > 1 ? b[0] : '', anteil: b[b.length - 1], flaeche: /m²|Wohnfläche|qm/i.test(zl) };
         const falsch = (zweiSp && b.length < 2) || (b.length > 1 && p.anteil > p.gesamt) ||
           (b.length > 1 && p.flaeche && wf > 0 && gf > wf && Math.abs(p.gesamt * wf / gf - p.anteil) > 1);

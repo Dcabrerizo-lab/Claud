@@ -463,7 +463,9 @@ Vorgabe David: sehr geringe Fehlerquote, lieber leer als falsch; Ziel Einzelwert
 | heute in der App: Brieflesen neu, Zeilen nach Höhe | 503 (84,7 %) | 91 | 0 | ok 648, leer 24, falsch 0 | ok 54, leer 19 |
 | Zeilen nach Lage (`BriefLesen.zeilenNachLage`) | **577 (97,1 %)** | 17 | **0** | ok 670, leer 2, falsch 0 | ok 73, leer 0 |
 
-Die 6 falschen Werte vorher: Stelle mit Lesefehler („Landratsamt Teshausen“), Aktenzeichen mit angehängter Spalte, Stelle aus verdrehtem Text (quer), Wohngeld-Miete = Höchstbetrag. Weitere Seeds (Stichprobe 07.12.2026, je 208 Briefe): nach Lage 95,1–97,6 % gelesen; über rund 25 000 Briefe (Seeds 400–520) 0 falsche Einzelwerte, 1 Mahnbescheid ohne gelesene Überschrift als „Bescheid“ vorgeschlagen (die App fragt nach). Bekannter Rest: derselbe Lesefehler im Namen der Stelle öfter als die richtige Schreibung (1 von rund 21 000 Briefen) – darum zeigt die App jetzt die Herkunft jedes Werts.
+Die 6 falschen Werte vorher: Stelle mit Lesefehler („Landratsamt Teshausen“), Aktenzeichen mit angehängter Spalte, Stelle aus verdrehtem Text (quer), Wohngeld-Miete = Höchstbetrag.
+
+Gegenprobe mit anderen Seeds (07.12.2026, Seeds 131–330, 41 600 Briefe, beide Wege): nach Lage 113 196 gelesen · 4 342 leer · **1 falsch** (96,3 %), Merkmale 134 122 ok · 278 leer · 0 falsch; nach Höhe 103 437 · 14 096 · 6 falsch, Merkmale 2 falsch (quer fotografierter Mahnbescheid als „anderer Brief“; die App fragt nach). Die dabei gefundenen Fehlerarten (Betriebskosten quer, zerrissene Postenzeilen, verrutschte Kinderzuschlag-Tabelle) sind behoben und als Regel getestet; der eine Rest nach Lage ist derselbe Lesefehler im Namen der Stelle, der öfter vorkommt als die richtige Schreibung („Mustcr-Pflegekasse“ zweimal, „Muster-Pflegekasse“ einmal) – darum zeigt die App jetzt die Herkunft jedes Werts. Lokal nachrechnen: `node tools/brief-generator.js --seed N`.
 
 Nach Briefart (nach Lage): Jobcenter 145/146 Einzelwerte, Sozialamt 125/128, Wohngeld 106/112 (Wohngeld-Betrag im umbrochenen Satz 4× leer), Kinderzuschlag 76/80, Pflegekasse 32/32, Betriebskosten 93/96 und Posten 73/73; Kindergeld, Rente, Anhörung, Mitwirkung, Meldetermin, Mahnbescheid, Inkasso: Art, Vorschlag, Datum, Frist 445/447.
 
@@ -486,6 +488,8 @@ Nach Briefart (nach Lage): Jobcenter 145/146 Einzelwerte, Sozialamt 125/128, Woh
 | „Nebenkosten“ verlesen | Miete ohne Heizung nur, wenn Grundmiete + Heizkosten = Unterkunft |
 | Satztext zwischen Bezeichnung und Betrag („… Höhe von 87,00 EUR monatlich bewilligt“) | nur mit Prüfung |
 | Quer fotografiert ohne Lage-Ausgleich (Spalten als Zeilen) | keine Tabellenwerte aus diesem Foto |
+| Kinderzuschlag: „Regelbedarfe der Eltern“ keine Regelbedarfsstufe oder Regelbedarfe + Anteil Wohnkosten ≠ Gesamtbedarf | keine Werte aus der Berechnung |
+| Betriebskosten: Postenzeile zerrissen (ein Betrag, daneben eine Zeile nur mit Betrag oder Umlageschlüssel) oder Kopf „Ihr Anteil“ verlesen | Posten weglassen; Klammer „(12 x …)“ einer anderen Bezeichnung derselben Zeile wird nicht gerechnet |
 | Aktenzeichen | nur in derselben Zeile, ohne angehängte Wörter („BIC …“, „Seite 1 von 1“) |
 | Datum eine Zeile über „Datum“, Frist-Satz über zwei Zeilen, Wohngeld-Satz umbrochen, Anhörung/Mahnbescheid/Mitwirkung ohne gelesene Überschrift, Lesefehler „Bruttokaltrmiete“, „Medlzinische“, „2.2O7,l5“ | gelesen (mit den bisherigen Ausschlüssen) |
 
