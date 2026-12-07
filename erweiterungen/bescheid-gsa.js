@@ -6,6 +6,26 @@
 const BescheidGSA = (function () {
   'use strict';
   const TOL = 1;
+  // Begründungen der Profiansicht (Schlüssel ppm.gsa.*) für „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js; Übersetzungen in
+  // src/lang/erw-module/<Sprache>.json, Vergleichsfassung de.json). Der deutsche Text steht nur hier; {1}, {2} … = Beträge aus der Rechnung.
+  // Der Widerspruch an das Amt bleibt deutsch und förmlich.
+  const TEXTE = {
+    'ppm.gsa.regel.allein': 'Für eine alleinstehende Person beträgt der Regelbedarf {1}. Im Bescheid sind nur {2} angesetzt.',
+    'ppm.gsa.regel.paar': 'Für ein Paar 2 × {1} beträgt der Regelbedarf {2}. Im Bescheid sind nur {3} angesetzt.',
+    'ppm.gsa.mehrG': 'Mit Merkzeichen G im Schwerbehindertenausweis und Erreichen der Altersgrenze oder voller Erwerbsminderung steht ein Mehrbedarf von 17 % des Regelbedarfs zu ({1}). Im Bescheid sind {2} angesetzt.',
+    'ppm.gsa.mehrWW': 'Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür stehen {1} zu. Im Bescheid sind {2} angesetzt.',
+    'ppm.gsa.frei.grundrente': 'Grundrentenfreibetrag (§ 82a)',
+    'ppm.gsa.frei.vorsorge': 'Freibetrag für Betriebs-, Riester- oder private Rente (§ 82 Abs. 4)',
+    'ppm.gsa.frei.arbeit': 'Freibetrag für Arbeit (§ 82 Abs. 3)',
+    'ppm.gsa.frei.versicherung': 'Versicherungsbeiträge (§ 82 Abs. 2)',
+    'ppm.gsa.freibetrag.unklar': 'Das angerechnete Einkommen liegt um {1} im Monat über der Rechnung mit einem Freibetrag von 30 % des Bruttoeinkommens (§ 82 Abs. 3 Satz 1 SGB XII). So rechnen z. B. die Fachanweisung Hamburg zu §§ 82–84 SGB XII, Ziff. 5.6, und die Verwaltungsanweisung Bremen zu § 82 SGB XII. Es entspricht auch nicht der Rechnung mit 30 % des Nettoeinkommens ({2}). Die Berechnung des Freibetrags ist nicht nachvollziehbar.',
+    'ppm.gsa.freibetrag.netto': 'Der Freibetrag für Erwerbseinkommen (§ 82 Abs. 3 Satz 1 SGB XII) wurde offenbar aus dem Nettolohn berechnet ({1} statt {2}). Nach verbreiteter Verwaltungspraxis sind 30 % des Bruttoeinkommens abzusetzen (z. B. Fachanweisung Hamburg zu §§ 82–84 SGB XII, Ziff. 5.6; Verwaltungsanweisung Bremen zu § 82 SGB XII). Das anzurechnende Einkommen wäre damit um {3} im Monat niedriger.',
+    'ppm.gsa.einkommen': 'Anzurechnen sind höchstens {1}. Im Bescheid sind {2} angerechnet.',
+    'ppm.gsa.einkommen.abzug': 'Anzurechnen sind höchstens {1}, weil abzuziehen sind: {2}, zusammen {3}. Im Bescheid sind {4} angerechnet.',
+    'ppm.gsa.einkommen.brutto': 'Werden die 30 % vom Bruttolohn berechnet, wie viele Sozialämter es tun, sind es nur {1}.',
+    'ppm.gsa.kdu': 'Anerkannt sind {1}, die tatsächlichen Kosten betragen {2}. Bitte prüfen: Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 35 Abs. 2 und 3 SGB XII)? Ist die Angemessenheitsgrenze nachvollziehbar begründet?'
+  };
+  const T = (k, ...w) => TEXTE[k].replace(/\{(\d+)\}/g, (x, i) => w[i - 1]);
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
 
@@ -51,14 +71,14 @@ const BescheidGSA = (function () {
       const w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key, name, erwartet: c2(erwartet), bescheid: ib, diff, wirkung: w, recht, grund: w === 'zuWenig' ? grund : null });
     };
-    add('regel', 'Regelbedarf', regel, b.regel, 'bedarf', '§ 27a SGB XII, Regelbedarfsstufen', `Für ${n === 2 ? 'ein Paar 2 × ' + eur(regelP) : 'eine alleinstehende Person'} beträgt der Regelbedarf ${eur(regel)}. Im Bescheid sind nur ${eur(z(b.regel))} angesetzt.`);
-    if (mehrG || z(b.mehrG)) add('mehrG', 'Mehrbedarf Merkzeichen G', mehrG, leer(b.mehrG) ? 0 : b.mehrG, 'bedarf', '§ 30 Abs. 1 SGB XII', `Mit Merkzeichen G im Schwerbehindertenausweis und Erreichen der Altersgrenze oder voller Erwerbsminderung steht ein Mehrbedarf von 17 % des Regelbedarfs zu (${eur(mehrG)}). Im Bescheid sind ${eur(z(b.mehrG))} angesetzt.`);
-    if (mehrWW || z(b.mehrWW)) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, leer(b.mehrWW) ? 0 : b.mehrWW, 'bedarf', '§ 30 Abs. 7 SGB XII', `Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür stehen ${eur(mehrWW)} zu. Im Bescheid sind ${eur(z(b.mehrWW))} angesetzt.`);
+    add('regel', 'Regelbedarf', regel, b.regel, 'bedarf', '§ 27a SGB XII, Regelbedarfsstufen', n === 2 ? T('ppm.gsa.regel.paar', eur(regelP), eur(regel), eur(z(b.regel))) : T('ppm.gsa.regel.allein', eur(regel), eur(z(b.regel))));
+    if (mehrG || z(b.mehrG)) add('mehrG', 'Mehrbedarf Merkzeichen G', mehrG, leer(b.mehrG) ? 0 : b.mehrG, 'bedarf', '§ 30 Abs. 1 SGB XII', T('ppm.gsa.mehrG', eur(mehrG), eur(z(b.mehrG))));
+    if (mehrWW || z(b.mehrWW)) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, leer(b.mehrWW) ? 0 : b.mehrWW, 'bedarf', '§ 30 Abs. 7 SGB XII', T('ppm.gsa.mehrWW', eur(mehrWW), eur(z(b.mehrWW))));
     const welche = [];
-    if (teile.some((t) => t.freiGrundrente)) welche.push('Grundrentenfreibetrag (§ 82a)');
-    if (teile.some((t) => t.freiVorsorge)) welche.push('Freibetrag für Betriebs-, Riester- oder private Rente (§ 82 Abs. 4)');
-    if (teile.some((t) => t.freiArbeit)) welche.push('Freibetrag für Arbeit (§ 82 Abs. 3)');
-    if (teile.some((t) => t.versicherungen)) welche.push('Versicherungsbeiträge (§ 82 Abs. 2)');
+    if (teile.some((t) => t.freiGrundrente)) welche.push(T('ppm.gsa.frei.grundrente'));
+    if (teile.some((t) => t.freiVorsorge)) welche.push(T('ppm.gsa.frei.vorsorge'));
+    if (teile.some((t) => t.freiArbeit)) welche.push(T('ppm.gsa.frei.arbeit'));
+    if (teile.some((t) => t.versicherungen)) welche.push(T('ppm.gsa.frei.versicherung'));
     const hatEink = ps.some((p) => z(p.renteNetto) || z(p.zusatzRente) || z(p.lohnNetto) || z(p.sonstiges)) || z(b.einkommen);
     const ibE = leer(b.einkommen) ? 0 : z(b.einkommen);
     // Bruttolohn angegeben und der Bescheid passt nur zur Rechnung mit 30 % vom Netto: kein Fehler, sondern „prüfen“ mit vorsichtigem Hinweis
@@ -70,21 +90,21 @@ const BescheidGSA = (function () {
       const diff = c2(ibE - einkommen);
       posten.push({ key: 'einkommen', name: 'Angerechnetes Einkommen', erwartet: einkommen, bescheid: ibE, diff, wirkung: 'pruefen', recht: '§ 82 Abs. 3 Satz 1 SGB XII',
         tKey: 'bp.sa.zwischen', tP: { diff: eur(diff) },
-        grund: `Das angerechnete Einkommen liegt um ${eur(diff)} im Monat über der Rechnung mit einem Freibetrag von 30 % des Bruttoeinkommens (§ 82 Abs. 3 Satz 1 SGB XII; z. B. Fachanweisung Hamburg zu §§ 82–84 SGB XII, Ziff. 5.6; Verwaltungsanweisung Bremen zu § 82 SGB XII). Es entspricht auch nicht der Rechnung mit 30 % des Nettoeinkommens (${eur(einkommenN)}). Die Berechnung des Freibetrags ist nicht nachvollziehbar.` });
+        grund: T('ppm.gsa.freibetrag.unklar', eur(diff), eur(einkommenN)) });
     } else if (hatEink && einkommenN - einkommen > TOL && ibE - einkommen > TOL && Math.abs(ibE - einkommenN) <= TOL) {
       const diff = c2(ibE - einkommen), fAN = teile.reduce((s, t) => s + t.freiArbeitNetto, 0), fAB = teile.reduce((s, t) => s + t.freiArbeit, 0);
       posten.push({ key: 'einkommen', name: 'Angerechnetes Einkommen', erwartet: einkommen, bescheid: ibE, diff, wirkung: 'pruefen', recht: '§ 82 Abs. 3 Satz 1 SGB XII',
         tKey: 'bp.sa.nettoFrei', tP: { diff: eur(diff) },
-        grund: `Der Freibetrag für Erwerbseinkommen (§ 82 Abs. 3 Satz 1 SGB XII) wurde offenbar aus dem Nettolohn berechnet (${eur(fAN)} statt ${eur(fAB)}). Nach verbreiteter Verwaltungspraxis sind 30 % des Bruttoeinkommens abzusetzen (z. B. Fachanweisung Hamburg zu §§ 82–84 SGB XII, Ziff. 5.6; Verwaltungsanweisung Bremen zu § 82 SGB XII). Das anzurechnende Einkommen wäre damit um ${eur(diff)} im Monat niedriger.` });
+        grund: T('ppm.gsa.freibetrag.netto', eur(fAN), eur(fAB), eur(diff)) });
     } else if (hatEink) add('einkommen', 'Angerechnetes Einkommen', ibE - einkommenN > TOL ? einkommenN : einkommen, ibE, 'einkommen', '§§ 82, 82a SGB XII',
-      `Anzurechnen sind höchstens ${eur(einkommenN)}${welche.length ? `, weil abzuziehen sind: ${welche.join(', ')}, zusammen ${eur(teile.reduce((s, t) => s + t.freiGrundrente + t.freiVorsorge + t.freiArbeitNetto + t.versicherungen, 0))}` : ''}. Im Bescheid sind ${eur(z(b.einkommen))} angerechnet.` +
-      (einkommenN - einkommen > TOL ? ` Werden die 30 % vom Bruttolohn berechnet, wie viele Sozialämter es tun, sind es nur ${eur(einkommen)}.` : ''));
+      (welche.length ? T('ppm.gsa.einkommen.abzug', eur(einkommenN), welche.join(', '), eur(teile.reduce((s, t) => s + t.freiGrundrente + t.freiVorsorge + t.freiArbeitNetto + t.versicherungen, 0)), eur(z(b.einkommen))) : T('ppm.gsa.einkommen', eur(einkommenN), eur(z(b.einkommen)))) +
+      (einkommenN - einkommen > TOL ? ' ' + T('ppm.gsa.einkommen.brutto', eur(einkommen)) : ''));
     let kdu = null;
     if (kduIst > 0 && !leer(b.kdu)) {
       const diff = c2(kduIst - z(b.kdu));
       kdu = { tatsaechlich: kduIst, anerkannt: z(b.kdu), gekuerzt: diff > TOL ? diff : 0 };
       posten.push({ key: 'kdu', name: 'Unterkunft und Heizung', erwartet: kduIst, bescheid: z(b.kdu), diff, wirkung: diff > TOL ? 'pruefen' : 'passt', recht: '§§ 35, 42a SGB XII',
-        grund: diff > TOL ? `Anerkannt sind ${eur(z(b.kdu))}, die tatsächlichen Kosten betragen ${eur(kduIst)}. Bitte prüfen: Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 35 Abs. 2 SGB XII)? Ist die Angemessenheitsgrenze nachvollziehbar begründet?` : null });
+        grund: diff > TOL ? T('ppm.gsa.kdu', eur(z(b.kdu)), eur(kduIst)) : null });
     }
     const bedarf = c2(regel + mehrG + mehrWW + (kdu ? kdu.anerkannt : kduIst));
     // Zahlbetrag: sicher mit der Netto-Rechnung; mit Bruttolohn zusätzlich die Rechnung mit 30 % vom Brutto (zahlbetragBrutto)
@@ -98,6 +118,6 @@ const BescheidGSA = (function () {
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
-  return { pruefe, freiGrundrente, freiVorsorge, freiArbeit };
+  return { pruefe, freiGrundrente, freiVorsorge, freiArbeit, TEXTE };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidGSA;

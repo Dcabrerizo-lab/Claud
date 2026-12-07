@@ -15,6 +15,10 @@
   var UMFANG = /*UMFANG*/ 'voll';
   var VAR_START = UMFANG === 'start';
   var BEREICHE_AUS = /*BEREICHE-AUS*/ [];
+  // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, Plan Punkt 9): Schalter in scripts/build.js (UMFAENGE.start.ausfuellhilfe: false;
+  // SoLo Pflege & Rente: aus). Aus = kein Knopf in der Antragsmappe, #afStart und #scan unverändert.
+  var AUSFUELLHILFE = /*AUSFUELLHILFE-AN*/ true;
+  var PDF_AUSFUELLEN = /*PDF-AUSFUELLEN-AN*/ true; // amtliche PDF-Formulare ausfüllen (src/pdf-ausfuellen.js, Plan Punkt 10; nur App, Start-Version: aus)
   // Abgefangene Skriptfehler (Prüfung 2.12.2026): nur im Speicher dieser Sitzung, nie gespeichert, nie automatisch gesendet. Unter „Hilfe → Fehler
   // melden“ kann die Person sie freiwillig als technische Zeile in den E-Mail-Entwurf übernehmen. Text in Anführungszeichen und lange Zahlen
   // fallen weg (Fehlermeldungen können Teile von Eingaben enthalten, z. B. bei JSON), von der Datei bleibt nur der Name.
@@ -827,6 +831,7 @@
     if (VAR_PFLEGE) hilfeBmg(); // Hilfe der Variante: Bürgertelefon Pflege (Funktion im Block „Variante Pflege“)
     einfacheSpracheAnzeigen();
     if (window.PruefpaketEinfach) window.PruefpaketEinfach.setze(lang === 'de' && einfachSprache, $('v-briefe')); // „Brief prüfen“ in Einfacher Sprache (src/lang/einfach/brief/brief.json)
+    if (window.PruefpaketSprache) window.PruefpaketSprache.setze(lang, $('v-briefe')); // „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js, src/lang/erweiterungen)
     if (window.Haushalt && Haushalt.sprache) sicht('haushalt', function () { Haushalt.sprache(); }); // Haushaltsplan (src/haushalt.js) in der neuen Sprache zeichnen
     if (window.FristenOrdner) sicht('ordner', function () { FristenOrdner.sprache(); }); // Fristen in „Mein Ordner“ (src/fristen.js)
     if (window.Antraege) sicht('ordner', function () { Antraege.sprache(); }); // „Meine Anträge“ (src/antraege.js)
@@ -845,10 +850,12 @@
     if (!$('mappe').hidden) buildMappe();
     if (!$('ergBlatt').hidden) ebBauen();
     renderScan();
+    if (window.Ausfuellhilfe) Ausfuellhilfe.sprache(); // offene Ausfüllhilfe neu zeichnen
     if (esModus) esRender();
     if (window.Schritte) Schritte.render(); // Frage für Frage (src/schritte.js) in der neuen Sprache
     bereicheText();
     vgRender();
+    if (window.Kontoauszug) Kontoauszug.sprache(); // Knopf und offenes Blatt (Deutsch / Einfache Sprache)
     schalterText(); einstStatus(); ordnerRender(); zsSchalter();
     soloVlEinst(); if (window.VORLESEN && window.VORLESEN.aktualisieren) window.VORLESEN.aktualisieren(); // Vorlesen: Beschriftungen (auch Einfache Sprache)
     if (typeof PflegeAssistent !== 'undefined' && $('pflegeAssist').firstChild) paStarten(false); // Pflege-Einschätzung (Einfache Sprache) an derselben Stelle neu zeichnen
@@ -2079,12 +2086,13 @@
     var hilfe = function (f) { return (f.url2 ? '<p class="small form-link2"><a href="' + esc(f.url2) + '" target="_blank" rel="noopener">' + esc(t('f.onlineLink')) + '</a></p>' : '') + (f.hilfe ? '<details class="mehr"><summary>' + esc(t('mehr.ausfuellen')) + '</summary><div lang="de" dir="ltr">' + listItems(f.hilfe) + '</div></details>' : ''); };
     var tipp = function (r) { return r ? '<p class="small ant-tipp">' + esc(tL(r.steps.tip)) + '</p>' : ''; };
     var g = function (id) { return ids.filter(function (r) { return r.id === id; })[0]; };
+    var afhDa = {}, afh = function (id) { var a = AUSFUELLHILFE && window.Ausfuellhilfe ? Ausfuellhilfe.fuer(id) : null; if (!a || afhDa[a]) return ''; afhDa[a] = true; return '<p class="btns"><button type="button" class="btn ghost" data-afh="' + esc(a) + '">' + esc(t('briefe.formular')) + '</button></p>'; }; // Ausfüllhilfe (Plan Punkt 9)
     var fp = formPlan(), hinweise = {}, h = wegeOffenHtml();
     fp.forEach(function (f) {
       if (f.art !== 'link') { if (HINWEIS_FUER[f.id]) hinweise[HINWEIS_FUER[f.id]] = f; return; }
       var r = g(LINK_FUER[f.id]);
       h += '<section class="ant-zeile ant-form" data-ant="f-' + esc(f.id) + '" data-leistung="' + esc(LINK_FUER[f.id] || f.id) + '"><h4 lang="de" dir="ltr">' + esc(f.titel) + '</h4>' +
-        '<p class="form-link"><a class="btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('f.formsLink')) + '</a></p>' + satzP(formSatz(f)) + hilfe(f) + tipp(r) + '</section>';
+        '<p class="form-link"><a class="btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('f.formsLink')) + '</a></p>' + satzP(formSatz(f)) + afh(f.id) + hilfe(f) + tipp(r) + '</section>';
     });
     briefe.forEach(function (r) {
       var bekannt = empfBekannt(r.id) || Object.prototype.hasOwnProperty.call(empfEdit, r.id);
@@ -2093,7 +2101,7 @@
       h += '<section class="ant-zeile ant-brief" data-ant="b-' + esc(r.id) + '" data-leistung="' + esc(r.id) + '"><h4>' + nameLang(r) + '</h4>' +
         (bekannt && an.length ? '<p class="small ant-an">' + esc(t('f.ant.an', { stelle: an[0] })) + '</p>' : '<p class="small ant-an fehlt">' + esc(t('f.ant.anFehlt')) + '</p>') +
         (f ? satzP(formSatz(f)) : '') +
-        '<details class="ant-zeigen"><summary class="btn ghost">' + esc(t('f.ant.brief')) + '</summary>' + briefSeite(r.id) + '</details>' + (f ? hilfe(f) : '') + tipp(r) + '</section>';
+        '<details class="ant-zeigen"><summary class="btn ghost">' + esc(t('f.ant.brief')) + '</summary>' + briefSeite(r.id) + '</details>' + afh(r.id) + (f ? hilfe(f) : '') + tipp(r) + '</section>';
     });
     if (fp.some(function (f) { return f.art === 'link'; })) h += '<p class="small muted">' + esc(t('f.formsCheck')) + '</p>';
     return h + '<label class="haken"><input type="checkbox" data-haken="mappe|antraege" data-haken-alt="' + esc(JSON.stringify(['mappe|brief', 'mappe|formular'])) + '"' + (antraegeErledigt() ? ' checked' : '') + '><span>' + esc(t('f.auf.erledigt')) + '</span></label>';
@@ -2210,6 +2218,8 @@
       mappeTextNeu();
     });
     $('mappe').addEventListener('click', function (ev) {
+      var ah = ev.target && ev.target.closest && ev.target.closest('[data-afh]');
+      if (ah && window.Ausfuellhilfe) { Ausfuellhilfe.oeffnen(ah.getAttribute('data-afh')); return; } // Ausfüllhilfe (Plan Punkt 9)
       var ww = ev.target && ev.target.closest && ev.target.closest('[data-weg-waehlen]');
       if (ww) { // „Weg wählen“: zur Weg-Wahl oben in der Mappe, Fokus auf die erste Möglichkeit
         var r1 = $('pick').querySelector('input[data-weg="' + ww.getAttribute('data-weg-waehlen') + '"]');
@@ -2498,6 +2508,27 @@
       document.head.appendChild(s);
     });
     return pdfScript;
+  }
+  // Amtliches PDF-Formular ausfüllen (src/pdf-ausfuellen.js): pdf-lib und Schrift nachladen, neue Datei teilen oder (Android) in Downloads speichern
+  function pdfFormularCtx() {
+    var android = !!(plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios'));
+    return {
+      lib: function () { return loadPdfLib().then(function (L) { return L.pdfLib; }); },
+      schrift: function () { return loadPdfLib().then(function (L) { return fetch('fonts/pdf/NotoSans-Regular.ttf').then(function (r) { return r.arrayBuffer(); }).then(function (b) { return { schrift: new Uint8Array(b), fontkit: L.fontkit }; }); }); },
+      download: android,
+      ausgeben: function (bytes, name, art, msg) {
+        if (art === 'speichern') {
+          return plug('PdfAusgabe').speichern({ data: toBase64(bytes), name: name }).then(function (r) { msg.textContent = r && r.ort === 'Download' ? t('f.gespeichert', { name: r.name || name }) : t('f.gespeichertWahl'); },
+            function (e) { msg.textContent = /abgebrochen/.test(String(e && e.message || e)) ? '' : t('f.pdfFail'); });
+        }
+        var fs = plug('Filesystem'), sh = plug('Share');
+        if (!fs || !sh) { msg.textContent = t('f.pdfFail'); return Promise.resolve(); }
+        return fs.writeFile({ path: name, data: toBase64(bytes), directory: 'CACHE' })
+          .then(function (r) { return sh.share({ title: name, files: [r.uri] }).then(function () {}, function () {}); })
+          .then(function () { return fs.deleteFile({ path: name, directory: 'CACHE' }).catch(function () {}); })
+          .catch(function () { msg.textContent = t('f.pdfFail'); });
+      }
+    };
   }
   function pdfPages() {
     // Briefe und Angabenblatt sind deutsch. Die Unterlagen- und Formularliste folgt der Sprache; Arabisch kann pdf-lib nicht setzen, dort bleibt sie deutsch.
@@ -3421,11 +3452,35 @@
       wegSpeichern: function (w) { if (w) Store.set('lotse.checkWeg', w); else Store.remove('lotse.checkWeg'); },
       frageAus: function (id) { return VAR_PFLEGE && VAR_FRAGEN_AUS.indexOf(id) >= 0; },
       fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, angabenKurz: VAR_PFLEGE, kurzLabel: VAR_PFLEGE ? varKurzLabel : null, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt, „Ihre Angaben“ kurz
-      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); sfAllesZeigen(); },
+      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); sfAllesZeigen(); kaSchritte(); },
       kurz: !VAR_PFLEGE, bewerte: function (s) { return Rules.evaluate(s); }, // kurzer Kern mit Sammelfrage und „Genauer rechnen“ (nur SoLo)
       verzoegerung: window.__SOLO_TEST__ ? 0 : 250
     }, $('schritte'));
     Store.get('lotse.checkWeg', function (v) { Schritte.wegLaden(v || (VAR_PFLEGE && !beratung ? 'schritt' : v), beratung); }); // Pflege-Variante: Frage für Frage als Standard
+  }
+  // Werte vom Kontoauszug übernehmen (src/kontoauszug.js, docs/KONTOAUSZUG.md): nur mit Schalter KONTOAUSZUG (scripts/build.js; Start-Version und
+  // SoLo Pflege & Rente: aus). Einstieg: dezenter Knopf unter der Einleitung zum Einkommen (Formular) bzw. auf der Einkommensfrage (Frage für Frage).
+  // Texterkennung wie beim Brief-Scan: App ML Kit / Vision (fotoText), Browser Tesseract (ocr) bzw. pdf.js (pdfLesen). Übernommen wird nur,
+  // was die Person auf „Das haben wir gefunden“ ankreuzt; Foto und Text verwirft das Modul nach der Erkennung.
+  var KONTOAUSZUG = /*KONTOAUSZUG-AN*/ true;
+  function kaSchritte() {
+    if (!KONTOAUSZUG || !window.Kontoauszug || !window.Schritte || !Schritte.pos || Schritte.pos() !== 'ek1Art' || !$('schritte')) return;
+    var z = $('schritte').querySelector('.es-wahl') || $('sfFrage'); if (z) Kontoauszug.einstieg(z);
+  }
+  if (window.Kontoauszug && KONTOAUSZUG) {
+    Kontoauszug.init({
+      t: tL, lang: function () { return lang; }, einfach: function () { return einfachSprache; }, state: function () { return state; },
+      nativ: NATIVE, foto: fotoText, ocr: function (f) { return ocr(f).then(einText); }, pdf: function (f, p) { return pdfLesen(f, p).then(einText); }, // Texterkennung einmal, ohne Marken (BriefLesen.einDurchlauf, PR #267)
+      uebernehmen: function (setze, bezug) {
+        Object.keys(setze).forEach(function (k) { state[k] = setze[k]; });
+        Object.keys(bezug).forEach(function (k) { state.bezug[k] = true; });
+        writeForm(); buildSelects(); touched();
+        if (window.Schritte) Schritte.render();
+      },
+      geschlossen: function () { if (window.Schritte) Schritte.render(); if (navBereit) Navigation.melde(); }
+    });
+    if (document.querySelector('[data-t="ek.intro"]')) Kontoauszug.einstieg(document.querySelector('[data-t="ek.intro"]'));
+    kaSchritte();
   }
   // Einstellungen → Für Fachkräfte: Schalter „Alle Fragen auf einer Seite“ (gemerkt in lotse.checkWeg; Pflege-Variante: Wahl unter „Weitere Möglichkeiten“)
   function sfAllesZeigen() { var b = $('sfAllesBtn'); if (b && window.Schritte) { b.setAttribute('aria-checked', String(Schritte.weg() === 'alles')); schalterText(); } }
@@ -4132,8 +4187,10 @@
     if (window.Bausteine && Bausteine.hilfeSchliessen(true)) return true; // Hilfe-Fenster (src/bausteine.js)
     if (!$('ergBlatt').hidden) { ebSchliessen(); return true; }
     if (window.Klient && Klient.offen()) { Klient.schliessen(); return true; }
+    if (window.Kontoauszug && Kontoauszug.offen()) { Kontoauszug.schliessen(); return true; } // Werte vom Kontoauszug (Blatt über dem Check)
     if (window.Schulden && Schulden.blattOffen && Schulden.blattOffen() && aktAnsicht !== 'schulden') { Schulden.zurueck(); return true; }
     if (!$('legal').hidden) { closeLegal(); return true; }
+    if (window.Ausfuellhilfe && Ausfuellhilfe.offen()) { Ausfuellhilfe.schliessen(); return true; } // Ausfüllhilfe (Blatt über der Mappe)
     if (!$('mappe').hidden) { closeMappe(); return true; }
     return false;
   }
@@ -5596,7 +5653,7 @@
       setze: function (werte) { if (started && !edited) state = blankState(); Object.assign(state, werte); writeForm(); buildSelects(); touched(); },
       zeige: oeffneVon, regeln: function () { return Rules.RULES; }, plug: plug, nativ: NATIVE,
       sparen: function (thema) { gsSprung('sparen', thema); }, // Auswertung: „Mehr Spartipps“ → Geld und Schulden → Sparen im Alltag
-      foto: NATIVE ? fotoText : null, bild: ocr,
+      foto: NATIVE ? fotoText : null, bild: function (f) { return ocr(f).then(einText); }, // Texterkennung einmal, ohne Marken (PR #267)
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); }
     });
   }
@@ -5634,6 +5691,20 @@
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); }
     });
+  }
+  // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, Plan Punkt 9): nur mit Schalter AUSFUELLHILFE (Start-Version: aus).
+  // Einstieg: Knopf je Antrag in der Antragsmappe (data-afh) und Knopf „Antragsformular ausfüllen“ in der Brief-Karte „Antragsformular“.
+  if (window.Ausfuellhilfe && AUSFUELLHILFE) {
+    Ausfuellhilfe.init({
+      t: tL, lang: function () { return lang; }, einfach: function () { return einfachSprache; },
+      state: function () { return state; }, person: function () { return person; }, started: function () { return started; },
+      passend: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return Ausfuellhilfe.fuer(r.id); }).filter(Boolean) : []; },
+      anlagen: function (id) { if (!started || !lastOut || typeof Formulare === 'undefined') return null; var f = Formulare.plan(state, person, lastOut.results).filter(function (x) { return Ausfuellhilfe.fuer(x.id) === id; })[0]; return f && f.hilfe ? f.hilfe : null; },
+      kopieren: function (v, cb) { var cp = plug('Clipboard'); if (cp) cp.write({ string: v }).then(function () { cb(true); }, function () { cb(false); }); else copyText(v, cb); },
+      pdf: NATIVE && PDF_AUSFUELLEN ? pdfFormularCtx() : null // Plan Punkt 10: nur in der App (pdf-lib in www/pdf.js); PdfAusfuellen kommt erst mit der Ausfüllhilfe (src/ausfuellhilfe-lader.js)
+    });
+    var afhZiel = FORMULAR_AUS ? $('afStart') : $('scan');
+    if (afhZiel) Ausfuellhilfe.einstieg(afhZiel);
   }
   // Schulden-Liste (src/schulden.js): je Vorgang (lotse.schulden in Vorgaenge.DATEN), mit PIN verschlüsselt, kopiert und gelöscht.
   // Das Blatt für die Beratung ist deutsch (tDe, ohne Einfache Sprache); App: PDF wie das Ergebnisblatt, Web: Druckdialog.

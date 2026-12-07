@@ -129,7 +129,7 @@
   "bp.pf.h": "Sprawdź orzeczenie o opiece",
   "bp.pf.p": "Zeskanuj orzeczenie albo wybierz PDF. SoLo przeliczy punkty.",
   "bp.sa.h": "Sprawdź decyzję o zabezpieczeniu podstawowym na starość (Grundsicherung im Alter)",
-  "briefe.nurDe": "Formularz i wynik są na razie tylko po niemiecku. Pisma do urzędów są zawsze po niemiecku.",
+  "briefe.nurDe": "Pisma do urzędów i wynajmującego są zawsze po niemiecku. Niektóre części są na razie tylko po niemiecku.",
   "plz.wohnort": "Miejsce zamieszkania: {ort} · Stopień czynszu {stufe}",
   "plz.aendern": "Zmień",
   "plz.stimmt": "Czy miejscowość się zgadza? Stopień czynszu zależy od twojej gminy, nie od kodu pocztowego.",

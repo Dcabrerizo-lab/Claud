@@ -107,6 +107,9 @@ const MOCK = () => {
     console.log('Größe App-Paket (www): beim Start ' + (startBytes / 1024).toFixed(0) + ' KB, Sprachdateien zusammen ' + (langBytes / 1024).toFixed(0) + ' KB');
     require('../tools/startgroesse.js').warnung(startBytes, 'App-Paket (index.html + js/)'); // ab 98 %: gelbe Warnung, nicht rot
     ok('[sprachladen] Beim Start geladen (index.html + js/) unter 3 MB', startBytes < 3 * 1024 * 1024, (startBytes / 1024).toFixed(0) + ' KB');
+    // Kontoauszug erst bei Bedarf (src/kontoauszug-lader.js, Entscheidung David 05.12.2026): eigene Datei module/kontoauszug.js, nicht in js/
+    const idxHtml = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
+    if (/name="solo-kontoauszug"/.test(idxHtml)) ok('Kontoauszug: Modul als eigene Datei im Paket (module/kontoauszug.js), nicht beim Start', fs.existsSync(path.join(WWW, 'module', 'kontoauszug.js')) && !/function zuordnen/.test(idxHtml) && !fs.readdirSync(path.join(WWW, 'js')).some((f) => /function zuordnen\(/.test(fs.readFileSync(path.join(WWW, 'js', f), 'utf8'))));
     ok('[sprachladen] 12 Sprachdateien im App-Paket (alle außer Deutsch)', langDateien.length === 12 && !langDateien.includes('de.js') && Object.keys(T).filter((l) => l !== 'de').every((l) => langDateien.includes(l + '.js')), langDateien.join());
     ok('[sprachladen] Sprachen nur aus dem App-Paket nachgeladen', reqs.some((u) => u === origin + '/lang/ar.js') && reqs.filter((u) => /\/lang\//.test(u)).every((u) => u.startsWith(origin + '/lang/')));
     // Ohne Netz (Flugmodus): jede Anfrage außerhalb des App-Pakets wird abgebrochen; gespeicherte Sprache Ukrainisch, App neu starten

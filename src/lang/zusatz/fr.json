@@ -129,7 +129,7 @@
   "bp.pf.h": "Vérifier une expertise de dépendance",
   "bp.pf.p": "Scanne l’expertise ou choisis un PDF. SoLo recalcule les points.",
   "bp.sa.h": "Vérifier une décision de minimum vieillesse (Grundsicherung im Alter)",
-  "briefe.nurDe": "Le formulaire et le résultat existent pour l’instant seulement en allemand. Les lettres aux administrations sont toujours en allemand.",
+  "briefe.nurDe": "Les lettres aux administrations et aux bailleurs sont toujours en allemand. Certaines parties existent pour l’instant seulement en allemand.",
   "plz.wohnort": "Domicile : {ort} · Niveau de loyer {stufe}",
   "plz.aendern": "Modifier",
   "plz.stimmt": "Le lieu est-il correct ? Le niveau de loyer dépend de ta commune, pas du code postal.",

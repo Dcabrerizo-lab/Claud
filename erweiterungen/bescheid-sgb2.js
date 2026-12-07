@@ -5,6 +5,23 @@
 const BescheidSGB2 = (function () {
   'use strict';
   const TOL = 1; // Rundungsdifferenzen bis 1 € gelten als passend
+  // Begründungen der Profiansicht (Schlüssel ppm.sgb2.*) für „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js; Übersetzungen in
+  // src/lang/erw-module/<Sprache>.json, Vergleichsfassung de.json). Der deutsche Text steht nur hier; {1}, {2} … = Beträge aus der Rechnung.
+  // Der Widerspruch an das Amt bleibt deutsch und förmlich.
+  const TEXTE = {
+    'ppm.sgb2.regel': 'Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von {1} (Stufen {2}). Im Bescheid sind nur {3} angesetzt.',
+    'ppm.sgb2.mehrAE.1': 'Als alleinerziehende Person mit 1 minderjährigen Kind steht ein Mehrbedarf von {1} zu. Im Bescheid sind {2} angesetzt.',
+    'ppm.sgb2.mehrAE.n': 'Als alleinerziehende Person mit {1} minderjährigen Kindern steht ein Mehrbedarf von {2} zu. Im Bescheid sind {3} angesetzt.',
+    'ppm.sgb2.mehrSchw': 'Ab der 13. Schwangerschaftswoche steht ein Mehrbedarf von 17 % des Regelbedarfs zu ({1}). Im Bescheid sind {2} angesetzt.',
+    'ppm.sgb2.mehrWW': 'Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür steht ein Mehrbedarf von {1} zu. Im Bescheid sind {2} angesetzt.',
+    'ppm.sgb2.einkommen': 'Nach Abzug des Erwerbstätigenfreibetrags ({1}) sind höchstens {2} anzurechnen. Im Bescheid sind {3} angerechnet.',
+    'ppm.sgb2.kindergeld': 'Kindergeld wird je Kind mit {1} angerechnet, zusammen {2}. Im Bescheid sind {3} angerechnet.',
+    'ppm.sgb2.kindergeld.voll': 'Kindergeld wird je Kind mit {1} angerechnet, bei volljährigen Kindern abzüglich {2} Versicherungspauschale (§ 6 Abs. 1 Nr. 1 Grundsicherungsgeld-V), zusammen {3}. Im Bescheid sind {4} angerechnet.',
+    // kdu: Begrenzung auch ohne Aufforderung möglich (§ 22 Abs. 1 Satz 6 bis 9, Abs. 1a SGB II, Fassung ab 1.7.2026; gesetze-im-internet.de/sgb_2/__22.html, abgerufen 03.12.2026)
+    'ppm.sgb2.kdu': 'Anerkannt sind {1}, die tatsächlichen Kosten betragen {2}. Bitte prüfen: Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 22 Abs. 1 und 1a SGB II)? Ist die Angemessenheitsgrenze nachvollziehbar begründet? Die Heizkosten werden in tatsächlicher Höhe übernommen, soweit sie angemessen sind. Auch ohne Aufforderung kann das Jobcenter die Miete begrenzen: Den Teil über dem Eineinhalbfachen der angemessenen Miete erkennt es in der Regel von Anfang an nicht an. Das gilt auch in der Karenzzeit (in der Regel das erste Jahr mit Leistungen). Im Einzelfall kann es mehr anerkennen, zum Beispiel wenn Kinder zur Bedarfsgemeinschaft gehören (§ 22 Abs. 1 Satz 6 und 7 SGB II). Liegt die Miete über einer örtlichen Obergrenze je Quadratmeter oder über der Mietpreisbremse, schützt die Karenzzeit nicht. Das Jobcenter kann dann schon im ersten Jahr zur Senkung der Kosten auffordern (§ 22 Abs. 1 Satz 8 SGB II). Ob das hier gilt, sollte aus dem Bescheid hervorgehen; im Zweifel beraten lassen.',
+    'ppm.sgb2.sofort': 'Für jedes Kind (auch volljährige Kinder unter 25) steht zusätzlich ein Sofortzuschlag von {1} im Monat zu, zusammen {2}. Im Bescheid sind {3} angesetzt.'
+  };
+  const T = (k, ...w) => TEXTE[k].replace(/\{(\d+)\}/g, (x, i) => w[i - 1]);
 
   function regelbedarfPerson(p, erwZahl, R) {
     const rb = R.regelbedarf;
@@ -89,19 +106,19 @@ const BescheidSGB2 = (function () {
       const wirkung = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key, name, erwartet: c2(erwartet), bescheid: ib, diff, wirkung, recht, grund: wirkung === 'zuWenig' ? grund : null });
     };
-    add('regel', 'Regelbedarfe', regel, b.regel, 'bedarf', '§ 20 SGB II, Regelbedarfsstufen', `Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von ${eur(regel)} (Stufen ${regelTeile.map((r) => r.stufe).join(', ')}). Im Bescheid sind nur ${eur(z(b.regel))} angesetzt.`);
-    if (mehrAE || z(b.mehrAE)) add('mehrAE', 'Mehrbedarf für Alleinerziehende', mehrAE, b.mehrAE == null ? 0 : b.mehrAE, 'bedarf', '§ 21 Abs. 3 SGB II', `Als alleinerziehende Person mit ${minderj.length} minderjährigen ${minderj.length === 1 ? 'Kind' : 'Kindern'} steht ein Mehrbedarf von ${eur(mehrAE)} zu. Im Bescheid sind ${eur(z(b.mehrAE))} angesetzt.`);
-    if (mehrSchw || z(b.mehrSchwanger)) add('mehrSchw', 'Mehrbedarf bei Schwangerschaft', mehrSchw, b.mehrSchwanger == null ? 0 : b.mehrSchwanger, 'bedarf', '§ 21 Abs. 2 SGB II', `Ab der 13. Schwangerschaftswoche steht ein Mehrbedarf von 17 % des Regelbedarfs zu (${eur(mehrSchw)}). Im Bescheid sind ${eur(z(b.mehrSchwanger))} angesetzt.`);
-    if (mehrWW || z(b.mehrWW)) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, b.mehrWW == null ? 0 : b.mehrWW, 'bedarf', '§ 21 Abs. 7 SGB II', `Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür steht ein Mehrbedarf von ${eur(mehrWW)} zu. Im Bescheid sind ${eur(z(b.mehrWW))} angesetzt.`);
-    if (ps.some((p) => z(p.brutto) || z(p.netto) || z(p.sonstiges)) || z(b.einkommen)) add('einkommen', 'Angerechnetes Einkommen', einkommen, b.einkommen == null ? 0 : b.einkommen, 'einkommen', '§§ 11, 11b SGB II', `Nach Abzug des Erwerbstätigenfreibetrags (${einkTeile.map((t) => eur(t.freibetrag)).join(', ')}) sind höchstens ${eur(einkommen)} anzurechnen. Im Bescheid sind ${eur(z(b.einkommen))} angerechnet.`);
-    if (kindergeld || z(b.kindergeld)) add('kindergeld', 'Angerechnetes Kindergeld', kindergeld, b.kindergeld == null ? 0 : b.kindergeld, 'einkommen', '§ 11 Abs. 1 SGB II', `Kindergeld wird je Kind mit ${eur(kgJe)} angerechnet${kgVolljaehrig ? `, bei volljährigen Kindern abzüglich ${eur(R.versPauschale)} Versicherungspauschale (§ 6 Abs. 1 Nr. 1 Grundsicherungsgeld-V)` : ''}, zusammen ${eur(kindergeld)}. Im Bescheid sind ${eur(z(b.kindergeld))} angerechnet.`);
+    add('regel', 'Regelbedarfe', regel, b.regel, 'bedarf', '§ 20 SGB II, Regelbedarfsstufen', T('ppm.sgb2.regel', eur(regel), regelTeile.map((r) => r.stufe).join(', '), eur(z(b.regel))));
+    if (mehrAE || z(b.mehrAE)) add('mehrAE', 'Mehrbedarf für Alleinerziehende', mehrAE, b.mehrAE == null ? 0 : b.mehrAE, 'bedarf', '§ 21 Abs. 3 SGB II', minderj.length === 1 ? T('ppm.sgb2.mehrAE.1', eur(mehrAE), eur(z(b.mehrAE))) : T('ppm.sgb2.mehrAE.n', minderj.length, eur(mehrAE), eur(z(b.mehrAE))));
+    if (mehrSchw || z(b.mehrSchwanger)) add('mehrSchw', 'Mehrbedarf bei Schwangerschaft', mehrSchw, b.mehrSchwanger == null ? 0 : b.mehrSchwanger, 'bedarf', '§ 21 Abs. 2 SGB II', T('ppm.sgb2.mehrSchw', eur(mehrSchw), eur(z(b.mehrSchwanger))));
+    if (mehrWW || z(b.mehrWW)) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, b.mehrWW == null ? 0 : b.mehrWW, 'bedarf', '§ 21 Abs. 7 SGB II', T('ppm.sgb2.mehrWW', eur(mehrWW), eur(z(b.mehrWW))));
+    if (ps.some((p) => z(p.brutto) || z(p.netto) || z(p.sonstiges)) || z(b.einkommen)) add('einkommen', 'Angerechnetes Einkommen', einkommen, b.einkommen == null ? 0 : b.einkommen, 'einkommen', '§§ 11, 11b SGB II', T('ppm.sgb2.einkommen', einkTeile.map((t) => eur(t.freibetrag)).join(', '), eur(einkommen), eur(z(b.einkommen))));
+    if (kindergeld || z(b.kindergeld)) add('kindergeld', 'Angerechnetes Kindergeld', kindergeld, b.kindergeld == null ? 0 : b.kindergeld, 'einkommen', '§ 11 Abs. 1 SGB II', kgVolljaehrig ? T('ppm.sgb2.kindergeld.voll', eur(kgJe), eur(R.versPauschale), eur(kindergeld), eur(z(b.kindergeld))) : T('ppm.sgb2.kindergeld', eur(kgJe), eur(kindergeld), eur(z(b.kindergeld))));
     // Unterkunft und Heizung: Kürzung ist nicht automatisch falsch, aber zu prüfen
     let kdu = null;
     if (kduIst > 0 && b.kdu != null && b.kdu !== '') {
       const diff = c2(kduIst - z(b.kdu));
       kdu = { tatsaechlich: c2(kduIst), anerkannt: z(b.kdu), gekuerzt: diff > TOL ? diff : 0 };
       posten.push({ key: 'kdu', name: 'Unterkunft und Heizung', erwartet: c2(kduIst), bescheid: z(b.kdu), diff, wirkung: diff > TOL ? 'pruefen' : 'passt', recht: '§ 22 SGB II',
-        grund: diff > TOL ? `Anerkannt sind ${eur(z(b.kdu))}, die tatsächlichen Kosten betragen ${eur(kduIst)}. Bitte prüfen: Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 22 Abs. 1 SGB II)? Ist die Angemessenheitsgrenze nachvollziehbar begründet? Die Heizkosten werden in tatsächlicher Höhe übernommen, soweit sie angemessen sind.` : null });
+        grund: diff > TOL ? T('ppm.sgb2.kdu', eur(z(b.kdu)), eur(kduIst)) : null });
     }
 
     const bedarf = c2(regel + mehrAE + mehrSchw + mehrWW + (kdu ? kdu.anerkannt : kduIst));
@@ -114,7 +131,7 @@ const BescheidSGB2 = (function () {
     const szKinder = regelTeile.filter((r) => r.stufe >= 3).length;
     const szAnspruch = szKinder > 0 && c2(bedarf - einkommen) > 0;
     const sofortzuschlag = szAnspruch ? c2(szKinder * R.sofortzuschlag) : 0;
-    if (b.sofortzuschlag != null && b.sofortzuschlag !== '') add('sofort', 'Sofortzuschlag für Kinder', sofortzuschlag, b.sofortzuschlag, 'bedarf', '§ 72 SGB II', `Für jedes Kind (auch volljährige Kinder unter 25) steht zusätzlich ein Sofortzuschlag von ${eur(R.sofortzuschlag)} im Monat zu, zusammen ${eur(sofortzuschlag)}. Im Bescheid sind ${eur(z(b.sofortzuschlag))} angesetzt.`);
+    if (b.sofortzuschlag != null && b.sofortzuschlag !== '') add('sofort', 'Sofortzuschlag für Kinder', sofortzuschlag, b.sofortzuschlag, 'bedarf', '§ 72 SGB II', T('ppm.sgb2.sofort', eur(R.sofortzuschlag), eur(sofortzuschlag), eur(z(b.sofortzuschlag))));
     const zuWenig = c2(posten.filter((p) => p.wirkung === 'zuWenig').reduce((s, p) => s + p.diff, 0));
     const res = { posten, kdu, hinweise, erwartet: { regel, mehrAE, mehrSchw: c2(mehrSchw), mehrWW: c2(mehrWW), einkommen: c2(einkommen), kindergeld, bedarf, zahlbetrag: erwartetZahl, sofortzuschlag, zahlbetragMitSofortzuschlag: c2(erwartetZahl + sofortzuschlag) },
       zuWenigImMonat: zuWenig, gruende: posten.filter((p) => p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') };
@@ -127,12 +144,12 @@ const BescheidSGB2 = (function () {
       res.zahlbetrag = { bescheid: ib, erwartet: erw, mitSofortzuschlag: mitSZ, diff: c2(erw - ib),
         sofortzuschlagMoeglich: !mitSZ && Math.abs(erwartetZahl - ib) > TOL ? sofortzuschlag : 0 };
     }
-    res.grenzen = 'Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Ausbildungsvergütung, Einkommen von Schülern und Studierenden, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).';
+    res.grenzen = 'Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen. Auch nicht, ob die Miete angemessen ist. Auch nicht: Einkommen aus Selbständigkeit, Ausbildungsvergütung, Einkommen von Schülern und Studierenden, Überschuss beim Kindergeld. Ebenso nicht die Versicherungspauschale für minderjährige Kinder mit eigener Versicherung. Die Rechnung nimmt an, dass für volljährige Kinder Kindergeld gezahlt wird. Das gibt es nur in bestimmten Fällen, zum Beispiel bei Schule, Ausbildung oder Studium. Hat ein Kind ohne Kindergeld genug eigenes Einkommen, gibt es vielleicht keinen Sofortzuschlag. Auch das ist nicht geprüft.';
     return res;
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
 
-  return { pruefe, regelbedarfPerson, eur };
+  return { pruefe, regelbedarfPerson, eur, TEXTE };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidSGB2;

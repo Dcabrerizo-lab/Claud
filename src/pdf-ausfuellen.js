@@ -1,0 +1,302 @@
+// PDF direkt ausfüllen (docs/ERWEITERUNGEN-PLAN.md Punkt 10; Doku: docs/AUSFUELLHILFE.md, Abschnitt „PDF direkt ausfüllen“).
+// Die Person lädt das amtliche PDF selbst von der Amtsseite und öffnet es in SoLo (keine mitgelieferten Vordrucke). SoLo erkennt die
+// Fassung am Fingerabdruck der Feldnamen, zeigt alle Einträge zur Kontrolle (jeder Wert änderbar oder leer) und speichert eine NEUE Datei.
+// Grundsätze (Entscheidung David 02.12.2026):
+//  - unbekannte Fassung → nichts eintragen, klarer Hinweis; nur Textfelder aus der Liste SICHER der erkannten Fassung
+//  - nie Ankreuzfelder, Ja/Nein-Knöpfe, Datum der Unterschrift oder Unterschrift; nur Stammdaten aus „Meine Angaben“.
+//    Keine Beträge und keine Zahlen aus dem Check (Prüfung 03.12.2026, docs/AUSFUELLHILFE.md „Prüfvermerk“): Heizkosten, Personenzahl und
+//    Auto-Wert meinen im Vordruck etwas anderes als im Check oder hängen an einem Ankreuzfeld. Dafür bleiben die Kopier-Knöpfe.
+//  - offline, nichts verlässt das Gerät; das Original bleibt unverändert (gelesen wird eine Kopie der Bytes)
+// Werte: Ausfuellhilfe.pdfFelder() (src/ausfuellhilfe.js, Feldnamen in src/ausfuellhilfe-daten.js) und KOPF (Kopfzeile aller BA-Vordrucke).
+// pdf-lib: nur in der App (app/pdf/pdf-entry.js → www/pdf.js, LotsePdf.pdfLib, wird erst bei Bedarf geladen). Die Browser-Fassung hat
+// kein pdf-lib (eine HTML-Datei, Größe): dort erscheint die Karte nicht. Schalter: scripts/build.js UMFAENGE[..].pdfAusfuellen
+// (Start-Version: aus) → src/app.js PDF_AUSFUELLEN. Sprache wie die Ausfüllhilfe: Deutsch und Einfache Sprache.
+var PdfAusfuellen = (function () {
+  'use strict';
+  var A = function () { return typeof Ausfuellhilfe !== 'undefined' ? Ausfuellhilfe : (typeof require === 'function' ? require('./ausfuellhilfe.js') : null); };
+
+  // Kopfzeile, gleich in HA, KDU, EK, VM (Feldhilfe im PDF: „1 - Vorname der antragstellenden Person“, „2 - Nachname …“,
+  // „3 - Geburtsdatum (TT.MM.JJJJ) der antragstellenden Person“; ausgelesen am 03.12.2026 aus den Vordrucken 10/2026)
+  var KOPF = [{ w: 'vorname', pdf: 'txtfPersonVorname' }, { w: 'nachname', pdf: 'txtfPersonNachname' }, { w: 'geb', pdf: 'datePersonGebDatum' }];
+  var ANSCHRIFT = ['txtfPersonStr', 'txtfPersonHausNr', 'txtfPersonPlz', 'txtfPersonOrt'];
+
+  // Bekannte Fassungen. anzahl/hash: Fingerabdruck aller Formularfelder (Name und Art, siehe fingerabdruck()), berechnet mit
+  // tools/pdf-fingerabdruck.js aus den amtlichen PDFs, abgerufen am 03.12.2026 von arbeitsagentur.de (Quelle: src/ausfuellhilfe-daten.js QUELLEN[q]).
+  // Feldlisten für die Tests: test/daten/pdf-feldnamen-ba.json. Die PDFs selbst liegen nicht im Repo.
+  // sicher: die einzigen Felder, die SoLo in dieser Fassung beschreiben darf (nur Textfelder mit Stammdaten; Feldhilfe im PDF je Feld geprüft).
+  // Bewusst NICHT in sicher (Prüfung 03.12.2026 an den amtlichen PDFs, Feldhilfen wörtlich in docs/AUSFUELLHILFE.md):
+  //  - KDU numfBedarfHeizkosten („monatlicher Bedarf für Heizkosten“, Nr. 20, Abschnitt „Wohnen zur Miete“): gehört zum Ankreuzfeld
+  //    chbxBedarfHeizkosten; der Check fragt freiwillig einen Abschlag „davon Heizkosten“ (auch bei Eigentum, dort gilt Abschnitt D);
+  //    die Ausfüllhinweise der BA erklären das Feld nicht → nicht eindeutig.
+  //  - KDU numfUnterkunftAnzahlPersonen („Wie viele Personen wohnen in der Unterkunft?“): der Check kennt nur die Familie, nicht Mitbewohner.
+  //  - VM numfKfZWertZ1: der Check fragt den Wert nur „ungefähr“; das Feld gehört zur Ja/Nein-Frage Nr. 12 und zur Zeile mit
+  //    Eigentümer, Modell, Baujahr, Kilometerstand; verlangt wird ein Nachweis (Wertermittlung). Angaben müssen stimmen (§ 60 Abs. 1 SGB I).
+  // Kinderzuschlag (KiZ 1, KiZ 1-AnA, KiZ 1-AnK): die PDFs der Familienkasse sind verschlüsselt (Rechteschutz, geprüft 03.12.2026);
+  // pdf-lib kann sie nicht beschreiben → keine Fassung, Hinweis auf Kopier-Knöpfe und kiz-digital.de.
+  var FASSUNGEN = [
+    { id: 'HA-2026-10', antrag: 'ggeld', vordruck: 'HA', name: 'Hauptantrag HA', stand: '10/2026', q: 'baHA', abgerufen: '03.12.2026', anzahl: 116, hash: '1460d9c2e4def8',
+      sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'].concat(ANSCHRIFT, ['txtfPersonTel']) },
+    { id: 'KDU-2026-10', antrag: 'ggeld', vordruck: 'KDU', name: 'Anlage KDU', stand: '10/2026', q: 'baKDU', abgerufen: '03.12.2026', anzahl: 77, hash: '1599c25526145a',
+      sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'].concat(ANSCHRIFT) },
+    { id: 'EK-2026-10', antrag: 'ggeld', vordruck: 'EK', name: 'Anlage EK', stand: '10/2026', q: 'baEK', abgerufen: '03.12.2026', anzahl: 68, hash: '5a60b04d7c673',
+      sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'] },
+    { id: 'VM-2026-10', antrag: 'ggeld', vordruck: 'VM', name: 'Anlage VM', stand: '10/2026', q: 'baVM', abgerufen: '03.12.2026', anzahl: 196, hash: '6fd0b9354dcf5',
+      sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'] }
+  ];
+  // Hinweis unter einem Feld in der Kontrollansicht (Vordruck:Feld → [Deutsch, Einfach]). Feldhilfe im PDF: HA Nr. 14 „Telefon der
+  // antragstellenden Person (freiwillige Angabe für Rückfragen)“; KDU Nr. 5–8 „Straße/Hausnummer/Postleitzahl/Ort der Unterkunft“.
+  var HINWEIS = {
+    'HA:txtfPersonTel': ['Freiwillige Angabe. Du kannst das Feld leer lassen.', 'Das musst du nicht angeben. Du kannst das Feld leer machen.'],
+    'KDU:txtfPersonStr': ['Gemeint ist die Adresse der Wohnung, für die du Kosten angibst. Ist das eine andere Adresse, ändere die vier Felder.', 'Hier ist die Adresse von der Wohnung gemeint. Ist das eine andere Adresse? Dann ändere sie.']
+  };
+  // Vor- und Nachname trägt SoLo nur ein, wenn die Trennung eindeutig ist: „Nachname, Vorname“ oder genau zwei Wörter.
+  // Sonst (z. B. „Ana García López“, „Anna von der Heide“) wäre die Aufteilung geraten: Die Person trägt den Namen selbst ein.
+  function nameEindeutig(name) {
+    var t = String(name || '').trim().replace(/\s+/g, ' ');
+    if (!t) return false;
+    if (t.indexOf(',') >= 0) return /^[^,]+,[^,]+$/.test(t);
+    return t.split(' ').length === 2;
+  }
+  var GESCHUETZT = { kiz: true }; // Anträge, deren amtliche PDFs SoLo nicht beschreiben kann (verschlüsselt)
+
+  // ---------- Fingerabdruck ----------
+  // Prüfwert über die sortierten Zeilen „Name<TAB>Art“ (cyrb53, 53 Bit, als Hex). Kein Schutz gegen Fälschung, nur Wiedererkennung.
+  function cyrb53(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < str.length; i++) { var ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+  function fingerabdruck(felder) {
+    var z = (felder || []).map(function (f) { return f.name + '\t' + f.art; }).sort();
+    return { anzahl: z.length, hash: cyrb53(z.join('\n')) };
+  }
+  function erkennen(felder) {
+    var fa = fingerabdruck(felder);
+    return FASSUNGEN.filter(function (x) { return x.anzahl === fa.anzahl && x.hash === fa.hash; })[0] || null;
+  }
+
+  // ---------- PDF lesen und füllen (L = pdf-lib) ----------
+  function art(f, L) {
+    if (f instanceof L.PDFTextField) return 'T';
+    if (f instanceof L.PDFCheckBox) return 'C';
+    if (f instanceof L.PDFRadioGroup) return 'R';
+    if (f instanceof L.PDFDropdown) return 'D';
+    if (f instanceof L.PDFOptionList) return 'O';
+    if (f instanceof L.PDFButton) return 'B';
+    if (f instanceof L.PDFSignature) return 'S';
+    return '?';
+  }
+  function kopie(bytes) { return new Uint8Array(bytes).slice(); } // nie das Original an pdf-lib geben
+  function laden(L, bytes) {
+    return Promise.resolve().then(function () { return L.PDFDocument.load(kopie(bytes), { updateMetadata: false }); });
+  }
+  function felderVon(form, L) {
+    return form.getFields().map(function (f) {
+      var a = art(f, L), x = { name: f.getName(), art: a };
+      if (a === 'T') { x.wert = f.getText() || ''; x.maxLen = f.getMaxLength() || 0; }
+      return x;
+    });
+  }
+  // → { felder: [{ name, art, wert?, maxLen? }] } oder { fehler: 'verschluesselt' | 'kaputt' | 'keinFormular' }
+  function lesen(L, bytes) {
+    return laden(L, bytes).then(function (doc) {
+      var fl;
+      try { fl = felderVon(doc.getForm(), L); } catch (e) { return { fehler: 'kaputt' }; }
+      return fl.length ? { felder: fl } : { fehler: 'keinFormular' };
+    }, function (e) {
+      return { fehler: (L.EncryptedPDFError && e instanceof L.EncryptedPDFError) || /encrypt/i.test(String(e && e.message)) ? 'verschluesselt' : 'kaputt' };
+    });
+  }
+  // Prüfung je Feldart: nur Werte in der Form, die das Feld verlangt (sonst nicht eintragen)
+  function gueltig(feld, wert) {
+    var v = String(wert == null ? '' : wert).trim();
+    if (!v) return false;
+    if (/^date/.test(feld)) return /^\d{2}\.\d{2}\.\d{4}$/.test(v);
+    if (/^numf/.test(feld)) return /^(\d{1,3}(\.\d{3})*|\d+)(,\d{1,2})?$/.test(v);
+    if (/Plz$/.test(feld)) return /^\d{5}$/.test(v);
+    return v.length <= 200;
+  }
+  // Vorschläge für eine erkannte Fassung: [{ feld, w, wert, alt, vorschlag }] in der Reihenfolge von fassung.sicher.
+  // alt = Wert, der schon im PDF steht. Steht dort schon etwas anderes, bleibt es (wert = alt) und SoLo zeigt den Vorschlag nur an.
+  function vorschlag(fassung, felder, s, p) {
+    var Au = A(); if (!Au || !fassung) return [];
+    var w = Au.werte(s, p), quelle = {};
+    var nameOk = nameEindeutig((p || {}).name);
+    KOPF.forEach(function (k) { if (w[k.w]) quelle[k.pdf] = { w: k.w, wert: w[k.w] }; });
+    Au.pdfFelder(fassung.antrag, s, p).forEach(function (x) { if (x.vordruck === fassung.vordruck) quelle[x.feld] = { w: x.w, wert: x.wert }; });
+    if (!nameOk) Object.keys(quelle).forEach(function (k) { if (/^(vorname|nachname|famname)$/.test(quelle[k].w)) delete quelle[k]; });
+    var aus = [];
+    fassung.sicher.forEach(function (feld) {
+      var q = quelle[feld], f = (felder || []).filter(function (x) { return x.name === feld && x.art === 'T'; })[0];
+      if (!q || !f || !gueltig(feld, q.wert)) return;
+      var alt = String(f.wert || '').trim();
+      aus.push({ feld: feld, w: q.w, vorschlag: q.wert, alt: alt, wert: alt && alt !== q.wert ? alt : q.wert, hinweis: HINWEIS[fassung.vordruck + ':' + feld] || null });
+    });
+    return aus;
+  }
+  function fehler(code, feld) { var e = new Error(code + (feld ? ': ' + feld : '')); e.code = code; e.feld = feld || ''; return e; }
+  // Neue Datei mit den Einträgen [{ feld, wert }] (aus der Kontrollansicht). Prüft die Fassung erneut; schreibt nur Felder aus
+  // fassung.sicher, nur Textfelder; leerer Wert = Feld leeren. opt: { fontkit, schrift } für Zeichen, die Helvetica nicht kennt.
+  function fuellen(L, bytes, fassungId, eintraege, opt) {
+    opt = opt || {};
+    var fa = FASSUNGEN.filter(function (x) { return x.id === fassungId; })[0];
+    if (!fa) return Promise.reject(fehler('fassung'));
+    return laden(L, bytes).then(function (doc) {
+      var form = doc.getForm(), bek = erkennen(felderVon(form, L));
+      if (!bek || bek.id !== fa.id) throw fehler('fassung');
+      var neu = [];
+      (eintraege || []).forEach(function (e) {
+        if (fa.sicher.indexOf(e.feld) < 0) throw fehler('nichtErlaubt', e.feld);
+        var f = form.getField(e.feld);
+        if (!(f instanceof L.PDFTextField)) throw fehler('nichtErlaubt', e.feld);
+        var v = String(e.wert == null ? '' : e.wert).replace(/[\r\n\t]+/g, ' ').trim();
+        if (v === (f.getText() || '')) return;
+        var ml = f.getMaxLength();
+        if (ml && v.length > ml) throw fehler('zuLang', e.feld);
+        neu.push([f, v]);
+      });
+      if (!neu.length) return doc.save({ updateFieldAppearances: false });
+      return doc.embedFont(L.StandardFonts.Helvetica).then(function (helv) {
+        var ok = neu.every(function (x) { try { helv.encodeText(x[1]); return true; } catch (e) { return false; } });
+        if (ok) return helv;
+        if (!opt.schrift || !opt.fontkit) throw fehler('zeichen');
+        doc.registerFontkit(opt.fontkit);
+        return doc.embedFont(opt.schrift, { subset: false }); // subset: true zeichnet Formularfelder lückenhaft (pdf-lib 1.17, geprüft 03.12.2026)
+      }).then(function (font) {
+        neu.forEach(function (x) { if (x[1]) x[0].setText(x[1]); else x[0].setText(undefined); });
+        form.updateFieldAppearances(font);
+        return doc.save({ updateFieldAppearances: false });
+      });
+    });
+  }
+
+  // =====================================================================
+  // Oberfläche: Karte in der Ausfüllhilfe (src/ausfuellhilfe.js antragRender) → PDF öffnen → Kontrollansicht → neue Datei
+  // =====================================================================
+  var UI = {
+    h: ['PDF-Formular direkt ausfüllen', 'PDF-Formular ausfüllen lassen'],
+    text: ['Lade das Formular selbst von der Seite der Bundesagentur für Arbeit (Link oben) und öffne es hier. SoLo trägt nur wenige Angaben aus „Meine Angaben“ ein: Name, Geburtsdatum, Anschrift und Telefon. Alles andere füllst du selbst aus: Beträge, Kreuze, Datum und Unterschrift.',
+      'Lade das Formular selbst von der Seite der Arbeitsagentur (Link oben). Öffne es hier. SoLo schreibt nur wenig hinein: Name, Geburtstag, Adresse und Telefon. Alles andere schreibst du selbst: Beträge, Kreuze, Datum und Unterschrift.'],
+    privat: ['Dein Original bleibt unverändert. SoLo speichert eine neue Datei. Nichts verlässt dein Gerät.', 'Dein Formular bleibt, wie es ist. SoLo macht eine neue Datei. Alles bleibt auf deinem Handy.'],
+    oeffnen: ['PDF-Formular öffnen', 'PDF öffnen'],
+    liest: ['PDF wird gelesen …', 'SoLo liest das PDF …'],
+    unbekannt: ['Diese Fassung des Formulars kennt SoLo nicht. SoLo trägt deshalb nichts ein. Nutze die Kopier-Knöpfe unten.', 'SoLo kennt dieses Formular nicht. Darum schreibt SoLo nichts hinein. Nimm die Knöpfe zum Kopieren weiter unten.'],
+    bekannt: ['SoLo kennt diese Formulare', 'Diese Formulare kennt SoLo'],
+    verschluesselt: ['Dieses PDF ist geschützt. SoLo kann es nicht ausfüllen. Nutze die Kopier-Knöpfe unten.', 'Dieses PDF ist gesperrt. SoLo kann nichts hineinschreiben. Nimm die Knöpfe zum Kopieren weiter unten.'],
+    kaputt: ['SoLo konnte das PDF nicht lesen. Lade es noch einmal von der Amtsseite.', 'SoLo kann das PDF nicht lesen. Lade es noch einmal von der Seite vom Amt.'],
+    keinFormular: ['Dieses PDF hat keine Felder zum Ausfüllen.', 'In diesem PDF kann man nichts eintragen.'],
+    anderer: ['Dieses Formular gehört zu einem anderen Antrag.', 'Dieses Formular ist für einen anderen Antrag.'],
+    leer: ['SoLo hat für dieses Formular noch keine Angaben. Trage zuerst unter „Meine Angaben“ Name, Geburtsdatum und Anschrift ein.', 'SoLo hat noch keine Angaben für dieses Formular. Schreib zuerst deinen Namen, deinen Geburtstag und deine Adresse bei „Meine Angaben“ auf.'],
+    kontrolle: ['Kontrolle: Das trägt SoLo ein', 'Prüfen: Das schreibt SoLo hinein'],
+    erkannt: ['Erkannt', 'Erkannt'],
+    pruefen: ['Bitte alle Felder prüfen, du unterschreibst den Antrag.', 'Bitte alle Felder prüfen. Du unterschreibst den Antrag.'],
+    aendern: ['Du kannst jeden Wert ändern oder löschen. Alle anderen Felder ändert SoLo nicht: die füllst du selbst aus. Das Formular ist danach noch nicht fertig.', 'Du kannst jeden Wert ändern oder löschen. Die anderen Felder füllst du selbst aus. Das Formular ist danach noch nicht fertig.'],
+    stand: ['Im PDF stand schon etwas. SoLo lässt es so. Aus deinem Check', 'Im PDF stand schon etwas. SoLo lässt es so. Aus deinem Check'],
+    feld: ['Feld im PDF', 'Feld im PDF'],
+    teilen: ['Als neue Datei teilen oder speichern', 'Neue Datei teilen oder speichern'],
+    download: ['Neue Datei im Ordner „Downloads“ speichern', 'Neue Datei in „Downloads“ speichern'],
+    abbrechen: ['Abbrechen', 'Abbrechen'],
+    zuLang: ['Dieser Wert ist zu lang für das Feld', 'Dieser Wert passt nicht ins Feld'],
+    zeichen: ['Ein Wert enthält Zeichen, die SoLo nicht ins PDF schreiben kann. Bitte ändere ihn oder trage ihn selbst ein.', 'Ein Wert hat Zeichen, die SoLo nicht ins PDF schreiben kann. Ändere ihn oder schreib ihn selbst hinein.'],
+    fehler: ['Das PDF konnte nicht erstellt werden.', 'Das PDF hat nicht geklappt.'],
+    kiz: ['Die PDF-Formulare der Familienkasse sind geschützt. SoLo kann sie nicht direkt ausfüllen. Nutze die Kopier-Knöpfe unten oder den Online-Antrag.', 'Die PDF-Formulare der Familienkasse sind gesperrt. SoLo kann nichts hineinschreiben. Nimm die Knöpfe zum Kopieren oder den Antrag im Internet.']
+  };
+  var c = null;
+  function einf() { return !!(c && c.einfach && c.einfach()); }
+  function ui(k) { var x = UI[k]; if (c && c.text) return c.text('afh.pdf.' + k, x); return einf() && x[1] ? x[1] : x[0]; } // c.text: Übersetzung (src/lang/ausfuellhilfe/)
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function label(w) { if (c && c.label) return c.label(w); var Au = A(), x = Au && Au.WERTE[w]; return x ? (einf() && x[0][1] ? x[0][1] : x[0][0]) : w; }
+  function einheit(w) { var Au = A(), x = Au && Au.WERTE[w]; return x && x[2] ? ' ' + x[2] : ''; }
+  function neuerName(name) { var b = String(name || 'Formular').replace(/\.pdf$/i, '').replace(/[^A-Za-z0-9ÄÖÜäöüß._-]+/g, '-').replace(/^[-.]+|[-.]+$/g, '').slice(0, 60) || 'Formular'; return b + '-ausgefuellt.pdf'; }
+  function bekanntListe() { return FASSUNGEN.map(function (f) { return f.name + ' (' + f.stand + ')'; }).join(', '); }
+
+  // Karte für den Antrag id in box. ctx (aus der Ausfüllhilfe): { einfach, state, person, started, pdf: { lib, schrift, ausgeben, download } }
+  function karte(box, id, ctx) {
+    c = ctx;
+    if (!c || !c.pdf) return null;
+    if (GESCHUETZT[id]) { var g = el('div', 'card afh-pdf'); g.setAttribute('data-afh-pdf', id); g.appendChild(el('h3', '', ui('h'))); g.appendChild(el('p', 'small', ui('kiz'))); box.appendChild(g); return g; }
+    if (!FASSUNGEN.some(function (f) { return f.antrag === id; })) return null;
+    var k = el('div', 'card afh-pdf'); k.setAttribute('data-afh-pdf', id);
+    k.appendChild(el('h3', '', ui('h')));
+    k.appendChild(el('p', '', ui('text')));
+    k.appendChild(el('p', 'small muted', ui('privat')));
+    var inp = el('input'); inp.type = 'file'; inp.accept = 'application/pdf,.pdf'; inp.hidden = true; inp.tabIndex = -1; inp.setAttribute('data-afh-pdf-datei', '');
+    var b = knopf('btn primary', ui('oeffnen'), function () { inp.value = ''; inp.click(); }); b.setAttribute('data-afh-pdf-oeffnen', '');
+    var msg = el('p', 'small afh-pdf-msg'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+    var ziel = el('div', 'afh-pdf-kontrolle');
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function () { verarbeiten(new Uint8Array(r.result), f.name, id, msg, ziel); };
+      r.onerror = function () { msg.textContent = ui('kaputt'); };
+      r.readAsArrayBuffer(f);
+    });
+    var bp = el('p', 'btns'); bp.appendChild(b); k.appendChild(bp); k.appendChild(inp); k.appendChild(msg); k.appendChild(ziel);
+    var bek = el('details', 'mehr'); bek.appendChild(el('summary', '', ui('bekannt'))); bek.appendChild(el('p', 'small', bekanntListe())); k.appendChild(bek);
+    box.appendChild(k);
+    return k;
+  }
+  // Datei gelesen → Fassung erkennen → Kontrollansicht (auch für Tests aufrufbar)
+  function verarbeiten(bytes, name, id, msg, ziel) {
+    ziel.textContent = ''; msg.textContent = ui('liest');
+    var orig = new Uint8Array(bytes); // nur lesen; pdf-lib bekommt Kopien
+    return c.pdf.lib().then(function (L) {
+      return lesen(L, orig).then(function (r) {
+        if (r.fehler) { msg.textContent = ui(r.fehler); return null; }
+        var fa = erkennen(r.felder);
+        if (!fa) { msg.textContent = ui('unbekannt'); var p = el('p', 'small muted', ui('bekannt') + ': ' + bekanntListe()); ziel.appendChild(p); return null; }
+        if (fa.antrag !== id) { msg.textContent = ui('anderer') + ' (' + fa.name + ')'; return null; }
+        var s = c.started && !c.started() ? {} : (c.state ? c.state() : {});
+        var vs = vorschlag(fa, r.felder, s, c.person ? c.person() : {});
+        if (!vs.length) { msg.textContent = ui('leer'); return null; }
+        msg.textContent = '';
+        kontrolle(ziel, L, orig, name, fa, vs);
+        return fa;
+      });
+    }, function () { msg.textContent = ui('fehler'); return null; });
+  }
+  function kontrolle(ziel, L, orig, name, fa, vs) {
+    ziel.textContent = '';
+    var f = el('form', 'afh-pdf-form'); f.setAttribute('data-afh-pdf-fassung', fa.id); f.addEventListener('submit', function (e) { e.preventDefault(); });
+    f.appendChild(el('h4', '', ui('kontrolle')));
+    f.appendChild(el('p', 'small muted', ui('erkannt') + ': ' + fa.name + ', ' + fa.stand));
+    f.appendChild(el('p', 'warn afh-pdf-pruefen', ui('pruefen')));
+    f.appendChild(el('p', 'small', ui('aendern')));
+    var felder = [];
+    vs.forEach(function (v, i) {
+      var z = el('div', 'field afh-pdf-zeile'); z.setAttribute('data-afh-pdf-feld', v.feld);
+      var lid = 'afhPdf' + i, lb = el('label', '', label(v.w) + einheit(v.w)); lb.htmlFor = lid;
+      var inp = el('input'); inp.type = 'text'; inp.id = lid; inp.value = v.wert; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('dir', 'ltr');
+      z.appendChild(lb); z.appendChild(inp);
+      if (v.alt && v.alt !== v.vorschlag) z.appendChild(el('p', 'small muted', ui('stand') + ': ' + v.vorschlag));
+      if (v.hinweis) z.appendChild(el('p', 'small afh-pdf-hinweis', c.text ? c.text('afh.pdf.hw.' + fa.vordruck + ':' + v.feld, v.hinweis) : einf() && v.hinweis[1] ? v.hinweis[1] : v.hinweis[0]));
+      z.appendChild(el('p', 'small muted afh-pdf-name', ui('feld') + ': ' + v.feld));
+      f.appendChild(z); felder.push([v.feld, inp]);
+    });
+    var msg = el('p', 'small afh-pdf-msg2'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
+    var los = function (art) {
+      msg.textContent = '';
+      var eintraege = felder.map(function (x) { return { feld: x[0], wert: x[1].value }; });
+      (c.pdf.schrift ? c.pdf.schrift().catch(function () { return null; }) : Promise.resolve(null)).then(function (sch) {
+        return fuellen(L, orig, fa.id, eintraege, sch ? { schrift: sch.schrift, fontkit: sch.fontkit } : {});
+      }).then(function (bytes) { return c.pdf.ausgeben(bytes, neuerName(name), art, msg); }, function (e) {
+        if (e && e.code === 'zuLang') { var z = felder.filter(function (x) { return x[0] === e.feld; })[0]; msg.textContent = ui('zuLang') + (z ? ': ' + z[1].value : ''); if (z) z[1].focus(); }
+        else msg.textContent = e && e.code === 'zeichen' ? ui('zeichen') : ui('fehler');
+      });
+    };
+    var bt = el('p', 'btns');
+    var tb = knopf('btn primary', ui('teilen'), function () { los('teilen'); }); tb.setAttribute('data-afh-pdf-teilen', ''); bt.appendChild(tb);
+    if (c.pdf.download) { var db = knopf('btn ghost', ui('download'), function () { los('speichern'); }); db.setAttribute('data-afh-pdf-download', ''); bt.appendChild(db); }
+    bt.appendChild(knopf('btn ghost', ui('abbrechen'), function () { ziel.textContent = ''; }));
+    f.appendChild(bt); f.appendChild(msg);
+    ziel.appendChild(f);
+    var h = f.querySelector('h4'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: false }); } catch (e) { /* alte WebView */ } }
+  }
+
+  return { FASSUNGEN: FASSUNGEN, KOPF: KOPF, GESCHUETZT: GESCHUETZT, HINWEIS: HINWEIS, UI: UI, nameEindeutig: nameEindeutig, fingerabdruck: fingerabdruck, erkennen: erkennen, lesen: lesen,
+    vorschlag: vorschlag, fuellen: fuellen, gueltig: gueltig, karte: karte, verarbeiten: verarbeiten, neuerName: neuerName };
+})();
+if (typeof module !== 'undefined') module.exports = PdfAusfuellen;

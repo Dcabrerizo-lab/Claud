@@ -57,12 +57,21 @@ const VARIANTEN = {
 //    Start-Version (Entscheidung David 02.12.2026, ausdrücklich als Ausnahme ohne muttersprachliche Prüfung; hebt die Ausblendung aus PR #225 auf).
 //    Mechanismus bleibt für später (Sprache eintragen = ausblenden).
 //  - datei, i18n: Dateinamen der Web-Version (dist/solo-start.html), damit die volle Fassung daneben bestehen bleibt
+//  - ausfuellhilfe: feste Ausfüllhilfen für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md; Plan Punkt 9).
+//    false = aus (Start-Version: #afStart bleibt wie es ist, kein Knopf in der Antragsmappe). Fehlt = an.
+//    SPÄTER FREISCHALTEN: in „start“ die Angabe ausfuellhilfe: false streichen (eine Zeile), neu bauen. In SoLo Pflege & Rente immer aus.
+//  - pdfAusfuellen: amtliche PDF-Formulare direkt ausfüllen (src/pdf-ausfuellen.js, Plan Punkt 10; nur App, braucht die Ausfüllhilfe).
+//    false = aus (Modul nicht im Paket). Fehlt = an. SPÄTER FREISCHALTEN: in „start“ pdfAusfuellen: false streichen. Pflege & Rente: aus.
 // Gilt nur für SoLo; SoLo Pflege & Rente bleibt unverändert (UMFANG wird dort nicht angewendet).
 const UMFAENGE = {
   voll: { aus: [] },
-  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
+  start: { aus: ['geld', 'ausziehen'], ordner: ['fristen', 'antraege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js', ausfuellhilfe: false, pdfAusfuellen: false }
 };
 const BEREICHE = ['geld', 'ausziehen'];
+// Kontoauszug (src/kontoauszug.js, docs/KONTOAUSZUG.md; vorgemerkt von David am 20.11.2026): „Werte vom Kontoauszug übernehmen“ im Leistungs-Check.
+// kontoauszug: false = aus (kein Knopf, Modul nicht im Paket). Fehlt = an. Start-Version: aus (eigene Zeile, damit parallele Zweige nicht
+// dieselbe Zeile oben ändern). SPÄTER FREISCHALTEN: diese Zeile streichen, neu bauen. In SoLo Pflege & Rente immer aus.
+UMFAENGE.start.kontoauszug = false;
 const ORDNER_TEILE_ALLE = ['fristen', 'antraege', 'ergebnis', 'pflege', 'vorgaenge', 'haushalt', 'schulden', 'pfaendung', 'ausziehen'];
 function umfang(u) {
   const name = u || process.env.UMFANG || 'voll';
@@ -70,6 +79,9 @@ function umfang(u) {
   const x = UMFAENGE[name];
   x.aus.forEach((b) => { if (!BEREICHE.includes(b)) throw new Error('UMFANG ' + name + ': unbekannter Bereich ' + b); });
   (x.ordner || []).forEach((o) => { if (!ORDNER_TEILE_ALLE.includes(o)) throw new Error('UMFANG ' + name + ': unbekannter Ordner-Teil ' + o); });
+  if ('ausfuellhilfe' in x && typeof x.ausfuellhilfe !== 'boolean') throw new Error('UMFANG ' + name + ': ausfuellhilfe muss true oder false sein');
+  if ('pdfAusfuellen' in x && typeof x.pdfAusfuellen !== 'boolean') throw new Error('UMFANG ' + name + ': pdfAusfuellen muss true oder false sein');
+  if ('kontoauszug' in x && typeof x.kontoauszug !== 'boolean') throw new Error('UMFANG ' + name + ': kontoauszug muss true oder false sein');
   (x.sprachenAus || []).forEach((l) => { if (!LANGS.includes(l) || l === 'de') throw new Error('UMFANG ' + name + ': unbekannte oder unzulässige Sprache ' + l); });
   return Object.assign({ id: name }, x);
 }
@@ -154,6 +166,12 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'fristen', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Nachträge aus der Prüfung mit frischen Augen (Brief prüfen, Ergebnis, Sprachwahl): src/lang/zusatz/<Sprache>.json (getrennt, damit parallele Arbeiten nicht kollidieren)
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'zusatz', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js, Erweiterungen-Plan Punkt 7): src/lang/erweiterungen/<Sprache>.json, Schlüssel „ppx.*“
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'erweiterungen', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Texte der Rechen-Module des Prüfpakets (Pflegegutachten, Nebenkosten, Begründungen der Bescheid-Checks; Schlüssel „ppm.*“): nur die
+  // Übersetzungen. Der deutsche Text steht im Modul (Pflege.TEXTE …), src/lang/erw-module/de.json ist nur Vergleichsfassung (nicht geladen,
+  // damit der beim Start geparste deutsche Teil nicht wächst).
+  LANGS.filter((l) => l !== 'de').forEach((l) => { const f = path.join(SRC, 'lang', 'erw-module', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // „Meine Anträge“ in „Mein Ordner“ (src/antraege.js): src/lang/antraege/<Sprache>.json, Schlüssel „ant.*“ (nicht in SoLo Pflege)
   if (!(vari && vari.ohne.includes('antraege'))) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'antraege', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Texte neuer Karten (Hilfe zum Lebensunterhalt, Landeserziehungsgeld; 25.11.2026): src/lang/karten/<Sprache>.json
@@ -179,8 +197,17 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'bausteine', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Zuständige Stellen bundesweit (src/behoerden.js, Portalverbund): src/lang/behoerden/<Sprache>.json, Schlüssel „beh.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'behoerden', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Ausfüllhilfe und „PDF direkt ausfüllen“ (src/ausfuellhilfe.js, src/pdf-ausfuellen.js): src/lang/ausfuellhilfe/<Sprache>.json, Schlüssel „afh.*“.
+  // Deutsch und Einfache Sprache stehen in den Modulen selbst (kein de.json); nur ausliefern, wenn das Modul im Paket ist (wie parts.ausfuellhilfe)
+  if (!(vari && (vari.id !== 'solo' || (vari.umfang && vari.umfang.ausfuellhilfe === false)))) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'ausfuellhilfe', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Werte vom Kontoauszug übernehmen (src/kontoauszug.js): src/lang/kontoauszug/<Sprache>.json, Schlüssel „kto.*“ (nur Fremdsprachen; Deutsch und
+  // Einfache Sprache stehen im Modul). Nur ausliefern, wenn das Modul im Paket ist (wie parts.kontoauszug); kommen mit der Sprache (nicht beim Start)
+  if (!(vari && (vari.id !== 'solo' || (vari.umfang && vari.umfang.kontoauszug === false)))) LANGS.filter((l) => l !== 'de').forEach((l) => { const f = path.join(SRC, 'lang', 'kontoauszug', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
+  // Sie-Ebene der übersetzten Prüfpaket-Texte (ppx.*, ppm.*) in tr, ru, uk, pl, ro, fr: src/lang/sie/erw/<Sprache>.json (nur SoLo Pflege & Rente).
+  // Deutsch: Sie-Wörterbuch src/lang/sie/brief/brief.json (BRIEF_SIE); das deutsche Wörterbuch bleibt unverändert (erweiterungen/sprache.js braucht den Du-Text).
+  if (vari && vari.sprachOrdner.includes('sie')) LANGS.filter((l) => l !== 'de').forEach((l) => { const f = path.join(SRC, 'lang', 'sie', 'erw', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   return all;
 }
 // Alle 13 Sprachen vollständig (dist/i18n.js für die Tests)
@@ -195,11 +222,14 @@ function i18nSource(vari) {
 //  - App (opts.native): Dateien lang/<Sprache>.js (schreibt scripts/build-app.js ins App-Paket)
 function i18nGeteilt(native, vari) {
   const all = sprachObjekte(vari), start = {}, sprachen = {};
+  // „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js): die deutschen ppx.*-Texte braucht nur eine Fremdsprache (Vergleichstext).
+  // Startgröße: nicht ins Startskript, sondern als „ppx.__de“ in jede Fremdsprache (lädt mit ihr, gepackt). dist/i18n.js (Tests) bleibt vollständig.
+  const ppxDe = Object.fromEntries(Object.entries(all.de).filter(([k]) => k.startsWith('ppx.')));
   const aus = (vari && vari.umfang && vari.umfang.sprachenAus) || []; // Umfang: ausgeblendete Sprachen nicht ausliefern (i18nSource für Tests bleibt vollständig)
   LANGS.filter((l) => !aus.includes(l)).forEach((l) => {
-    if (l === 'de') { start.de = all.de; return; }
+    if (l === 'de') { start.de = Object.fromEntries(Object.entries(all.de).filter(([k]) => !k.startsWith('ppx.'))); return; }
     start[l] = Object.fromEntries(Object.entries(all[l]).filter(([k]) => k.startsWith('meta.')));
-    sprachen[l] = all[l];
+    sprachen[l] = Object.keys(ppxDe).length ? Object.assign({}, all[l], { 'ppx.__de': ppxDe }) : all[l];
   });
   // Einfache Sprache (nur Deutsch, nur nach Einschalten): Web als gepackter Datenblock am Dateiende (src/sprachladen.js, einfach()), spart ~230 KB beim Start
   const einfach = einfachSource(all.de, vari);
@@ -307,7 +337,7 @@ function pruefpaket() {
   // Einfache Sprache der Pflege-Einschätzung (src/lang/einfach/pflege/pflege.json, liest pflege-fragen.js als PFLEGE_EINFACH)
   const pe = path.join(SRC, 'lang', 'einfach', 'pflege', 'pflege.json');
   const pflegeEinfach = 'const PFLEGE_EINFACH = ' + (fs.existsSync(pe) ? JSON.stringify(JSON.parse(fs.readFileSync(pe, 'utf8'))) : 'null') + ';\n';
-  const js = pflegeEinfach + ['pflege.js', 'pflege-fragen.js', 'pflege-assistent.js', 'brief-lesen.js', 'kostensenkung.js', 'pflege-import.js', 'bescheid-sgb2.js', 'bescheid-gsa.js', 'bescheid-wg.js', 'bescheid-kiz.js', 'fristen.js', 'widerspruch.js', 'nebenkosten.js', 'lizenz.js', 'profi.js', 'vorschau.js'].map(ERW).join('\n')
+  const js = pflegeEinfach + ['pflege.js', 'pflege-fragen.js', 'pflege-assistent.js', 'brief-lesen.js', 'kostensenkung.js', 'pflege-import.js', 'bescheid-sgb2.js', 'bescheid-gsa.js', 'bescheid-wg.js', 'bescheid-kiz.js', 'fristen.js', 'widerspruch.js', 'nebenkosten.js', 'lizenz.js', 'profi.js', 'vorschau.js', 'sprache.js'].map(ERW).join('\n')
     // Profi-Lizenz (Entscheidung David 02.12.2026): nur der ÖFFENTLICHE Schlüssel kommt in die App
     .replace('/*PROFISCHLUESSEL*/null', () => JSON.stringify(JSON.parse(ERW('lizenz-schluessel.json'))));
   return { teile, css: ppStile(stil[1]), js };
@@ -399,7 +429,7 @@ function render(opts = {}) {
   const vari = variante(opts.variante, opts.umfang);
   const pp = pruefpaket();
   const sprachTeile = i18nGeteilt(!!opts.native, vari);
-  const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), antraege: read('antraege.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(vari), denetz: denetzJs(vari), mehrarbeit: read('mehrarbeit.js'), beratung: read('beratung.js'), navigation: read('navigation.js'), bausteine: read('bausteine.js'), app: read('app.js') };
+  const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), ausfuellhilfe: read('ausfuellhilfe-daten.js') + read('ausfuellhilfe.js'), pdfAusfuellen: read('pdf-ausfuellen.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), antraege: read('antraege.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(vari), denetz: denetzJs(vari), mehrarbeit: read('mehrarbeit.js'), beratung: read('beratung.js'), navigation: read('navigation.js'), bausteine: read('bausteine.js'), app: read('app.js') };
   if (opts.native) {
     if (!parts.app.includes('/*NATIVE*/ false')) throw new Error('Marker /*NATIVE*/ fehlt in src/app.js');
     parts.app = parts.app.replace('/*NATIVE*/ false', 'true');
@@ -425,6 +455,26 @@ function render(opts = {}) {
   if (vari.umfang.id !== 'voll') parts.app = parts.app.replace("/*UMFANG*/ 'voll'", () => JSON.stringify(vari.umfang.id)).replace('/*BEREICHE-AUS*/ []', () => JSON.stringify(vari.umfang.aus))
     .replace('/*ORDNER-TEILE*/ null', () => (vari.umfang.ordner ? JSON.stringify(vari.umfang.ordner) : 'null'))
     .replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus || []));
+  // Ausfüllhilfe (Plan Punkt 9): nur SoLo und nur, wenn der Umfang sie nicht ausschaltet
+  if (!parts.app.includes('/*AUSFUELLHILFE-AN*/ true')) throw new Error('Marker /*AUSFUELLHILFE-AN*/ fehlt in src/app.js');
+  // Aus: Modul nicht ausliefern (Startgröße; Freischalten heißt ohnehin neu bauen). src/app.js prüft window.Ausfuellhilfe.
+  if (vari.id !== 'solo' || vari.umfang.ausfuellhilfe === false) { parts.app = parts.app.replace('/*AUSFUELLHILFE-AN*/ true', 'false'); parts.ausfuellhilfe = ''; }
+  // PDF direkt ausfüllen (Plan Punkt 10): nur mit Ausfüllhilfe; aus = Modul nicht im Paket, PDF_AUSFUELLEN = false
+  if (!parts.app.includes('/*PDF-AUSFUELLEN-AN*/ true')) throw new Error('Marker /*PDF-AUSFUELLEN-AN*/ fehlt in src/app.js');
+  if (!parts.ausfuellhilfe || vari.umfang.pdfAusfuellen === false) parts.app = parts.app.replace('/*PDF-AUSFUELLEN-AN*/ true', 'false');
+  else parts.ausfuellhilfe += parts.pdfAusfuellen;
+  // Erst bei Bedarf (Startgröße; src/ausfuellhilfe-lader.js): beim Start nur der Lader; der Code kommt als gepackter Datenblock (Web) bzw. als
+  // eigene Datei module/ausfuellhilfe.js (App, codeDateien → scripts/build-app.js). ohneInline() nimmt seine Prüfsumme in die CSP auf.
+  const ausfuellhilfeCode = parts.ausfuellhilfe;
+  if (ausfuellhilfeCode) parts.ausfuellhilfe = read('ausfuellhilfe-lader.js');
+  // Kontoauszug: nur SoLo und nur, wenn der Umfang ihn nicht ausschaltet; aus = Modul nicht ausliefern (src/app.js prüft window.Kontoauszug)
+  if (!parts.app.includes('/*KONTOAUSZUG-AN*/ true')) throw new Error('Marker /*KONTOAUSZUG-AN*/ fehlt in src/app.js');
+  parts.kontoauszug = read('kontoauszug.js');
+  if (vari.id !== 'solo' || vari.umfang.kontoauszug === false) { parts.app = parts.app.replace('/*KONTOAUSZUG-AN*/ true', 'false'); parts.kontoauszug = ''; }
+  // Erst bei Bedarf wie die Ausfüllhilfe (Startgröße, Entscheidung David 05.12.2026; src/kontoauszug-lader.js): beim Start nur der Lader,
+  // der Code als gepackter Datenblock (Web) bzw. als eigene Datei module/kontoauszug.js (App)
+  const kontoauszugCode = parts.kontoauszug;
+  if (kontoauszugCode) parts.kontoauszug = read('kontoauszug-lader.js');
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
   if (vari.umfang.id === 'voll' && (vari.umfang.sprachenAus || []).length) parts.app = parts.app.replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus));
   // App wie Web (Startgröße App-Paket, Entscheidung David 06.12.2026): große PLZ-Liste als gepackter Datenblock in index.html (wird nicht
@@ -443,9 +493,11 @@ function render(opts = {}) {
     .replace('/*BEHOERDEN*/\n', () => parts.behoerden)
     .replace('/*BEHOERDENDATA*/null', () => (opts.plz === false ? 'null' : alsJson(behoerdenData())))
     .replace('/*FORMULARE*/\n', () => parts.formulare)
+    .replace('/*AUSFUELLHILFE*/\n', () => parts.ausfuellhilfe)
     .replace('/*QRCODE*/\n', () => parts.qrcode)
     .replace('/*WEITERGABE*/\n', () => parts.weitergabe)
     .replace('/*VORGAENGE*/\n', () => parts.vorgaenge)
+    .replace('/*KONTOAUSZUG*/\n', () => parts.kontoauszug)
     .replace('/*HAUSHALT*/\n', () => parts.haushalt)
     .replace('/*AUSZIEHEN*/\n', () => parts.ausziehen)
     .replace('/*FRISTEN*/\n', () => parts.fristen)
@@ -466,11 +518,20 @@ function render(opts = {}) {
     .replace('/*PPSTIL*/\n', () => pp.css)
     .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + briefSieJs(vari) + pp.js)
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(vari.version || require(path.join(ROOT, 'package.json')).version)));
-  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
+  if (html.includes('/*KONTOAUSZUG*/')) throw new Error('Platzhalter nicht ersetzt: /*KONTOAUSZUG*/');
+  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|AUSFUELLHILFE|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
   const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
+  const codeDateien = {};
+  if (opts.native && ausfuellhilfeCode) codeDateien['ausfuellhilfe.js'] = ausfuellhilfeCode;
+  if (opts.native && kontoauszugCode) codeDateien['kontoauszug.js'] = kontoauszugCode;
+  // Modul erst bei Bedarf: App <meta name="solo-<name>" content="module/<name>.js">, Web gepackter Datenblock id="solo-daten-<name>"
+  const spaeter = (name, code) => !code ? '' : opts.native ? '<meta name="solo-' + name + '" content="module/' + name + '.js">\n' :
+    '<script type="application/json" id="solo-daten-' + name + '">' + (() => { const roh = Buffer.from(code, 'utf8'); return JSON.stringify(['deflate-raw', roh.length, zlib.deflateRawSync(roh, { level: 9 }).toString('base64')]); })() + '</script>\n';
+  const afhBlock = spaeter('ausfuellhilfe', ausfuellhilfeCode) + spaeter('kontoauszug', kontoauszugCode);
   // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)
-  return { html: ohneKommentare(html) + (sprachTeile.bloecke ? '\n' + sprachTeile.bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, variante: vari };
+  const bloecke = afhBlock + (sprachTeile.bloecke || '');
+  return { html: ohneKommentare(html) + (bloecke ? '\n' + bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, codeDateien, ausfuellhilfeCode, kontoauszugCode, variante: vari };
 }
 
 // Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9; ohne 'unsafe-inline' seit Dezember 2026, Benchmark Sicherheit Punkt 11).
@@ -497,7 +558,18 @@ function ohneInline(html) {
   if (fremd) throw new Error('Web-Build: unerwartetes <script>: ' + fremd[0]);
   const hashes = [];
   html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => { const h = "'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"; if (!hashes.includes(h)) hashes.push(h); return m; });
+  // Ausfüllhilfe und Kontoauszug (src/ausfuellhilfe-lader.js, src/kontoauszug-lader.js): der gepackte Code wird bei Bedarf als Skript-Element
+  // eingefügt; erlaubt über seine Prüfsumme (nur diese beiden Blöcke, nur gleiche Herkunft, keine Fremdquelle)
+  ['ausfuellhilfe', 'kontoauszug'].forEach((name) => {
+    const m = html.match(new RegExp('<script type="application/json" id="solo-daten-' + name + '">([^<]*)</script>'));
+    if (m) { const j = JSON.parse(m[1]), code = zlib.inflateRawSync(Buffer.from(j[2], 'base64')).toString('utf8'); hashes.push("'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"); }
+  });
   return { html, hashes };
+}
+
+// Rahmen der eigenständigen Web-Datei. kopf: zusätzliche Zeilen im <head> (installierbare Web-App, scripts/build-pwa.js: Manifest und Symbole statt „data:,“)
+function webDokument(html, csp, kopf) {
+  return '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n' + (kopf || '<link rel="icon" href="data:,">\n') + '</head>\n<body>\n' + html + '\n</body>\n</html>\n';
 }
 
 function build() {
@@ -508,11 +580,11 @@ function build() {
   fs.writeFileSync(path.join(DIST, vari.i18n), i18n);
   // Eigenständige Datei (zum Öffnen im Browser, für die Webseite): mit Zeichensatz und Viewport. Ohne <meta charset> zeigt
   // Safari (WebKit) die Umlaute falsch; ohne Viewport ist die Seite auf dem Handy winzig. Die App setzt ihren Kopf selbst (build-app.js).
-  const doc = '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + WEB_CSP + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n<link rel="icon" href="data:,">\n</head>\n<body>\n' + html + '\n</body>\n</html>\n';
+  const doc = webDokument(html, WEB_CSP);
   fs.writeFileSync(path.join(DIST, vari.datei), doc);
   const startTeil = html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, '');
   console.log('Web-Build (' + vari.name + (vari.umfang.id !== 'voll' ? ', Umfang ' + vari.umfang.id : '') + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 
-module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
+module.exports = { render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, webDokument, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
 if (require.main === module) build();

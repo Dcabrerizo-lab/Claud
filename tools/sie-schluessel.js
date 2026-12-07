@@ -25,6 +25,10 @@ const FRAGEN_AUS = [...new Set(liste('VAR_FRAGEN_AUS').concat(liste('VAR_FELDER_
 const UNERREICHBAR = ['hb', 'sl', 'pf', 'gs', 'kc', 'ms', 'ra', 'sp', 'tv', 'ip', 'az'];
 // „Lohnt sich mehr Arbeit?“ (ma.*) und Beratungsstellen per PLZ (bst.*): in der Variante ausgeblendet (VAR_PFLEGE in src/app.js)
 UNERREICHBAR.push('ma', 'bst');
+// „Brief prüfen“ in der App-Sprache (ppx.*, src/lang/erweiterungen, erweiterungen/sprache.js): Übersetzungen der Prüfpaket-Texte. Der deutsche
+// Grundtext steht in erweiterungen/vorschau.html und vorschau.js und duzt auch in der Pflege-Variante; eine Sie-Fassung dieser Texte gibt es
+// noch nicht (offen, docs/ERWEITERUNGEN-PLAN.md Punkt 7). Darum hier nicht als Sie-Text der Pflege-Variante gezählt.
+UNERREICHBAR.push('ppx');
 // Karte „Antragsformular“ der Start-Version (af.start.*): gibt es nur in SoLo (UMFANG=start), nicht in der Pflege-Variante
 UNERREICHBAR.push('af');
 // Aus „Schuldnerberatung“ ist in der Variante nur der Link zur Suche sichtbar (Ansicht „Geld im Alter“)

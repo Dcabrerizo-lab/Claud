@@ -129,7 +129,7 @@
   "bp.pf.h": "Verifică expertiza de îngrijire",
   "bp.pf.p": "Scanează expertiza sau alege un PDF. SoLo recalculează punctele.",
   "bp.sa.h": "Verifică decizia privind asigurarea de bază la bătrânețe (Grundsicherung im Alter)",
-  "briefe.nurDe": "Formularul și rezultatul există deocamdată doar în limba germană. Scrisorile către autorități sunt mereu în limba germană.",
+  "briefe.nurDe": "Scrisorile către autorități și proprietari sunt mereu în limba germană. Unele părți există deocamdată doar în limba germană.",
   "plz.wohnort": "Domiciliu: {ort} · Treapta de chirie {stufe}",
   "plz.aendern": "Schimbă",
   "plz.stimmt": "Localitatea e corectă? Treapta de chirie depinde de comuna ta, nu de codul poștal.",

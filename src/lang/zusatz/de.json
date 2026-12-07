@@ -129,7 +129,7 @@
   "bp.pf.h": "Pflegegutachten prüfen",
   "bp.pf.p": "Scanne das Gutachten oder wähle ein PDF. SoLo rechnet die Punkte nach.",
   "bp.sa.h": "Bescheid Grundsicherung im Alter prüfen",
-  "briefe.nurDe": "Formular und Ergebnis gibt es zurzeit nur auf Deutsch. Schreiben an Ämter sind immer auf Deutsch.",
+  "briefe.nurDe": "Schreiben an Ämter und Vermieter sind immer auf Deutsch. Einzelne Teile gibt es zurzeit nur auf Deutsch.",
   "plz.wohnort": "Wohnort: {ort} · Mietenstufe {stufe}",
   "plz.aendern": "Ändern",
   "plz.stimmt": "Stimmt der Ort? Die Mietenstufe hängt von deiner Gemeinde ab, nicht von der Postleitzahl.",

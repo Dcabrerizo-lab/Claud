@@ -411,12 +411,12 @@ setTimeout(async () => {
   check('[sprachladen] Beim Start geparster Teil unter 3 MB (Fremdsprachen erst beim Wechsel)', Buffer.byteLength(startTeil, 'utf8') < 3 * 1024 * 1024, (Buffer.byteLength(startTeil, 'utf8') / 1024).toFixed(0) + ' KB');
   check('[sprachladen] 12 Fremdsprachen als Datenblöcke, Deutsch nicht', sprachBloecke.length === 12 && !/id="solo-sprache-de"/.test(html));
   check('[sprachladen] Datenblöcke ohne „<“ im Inhalt (kein vorzeitiges </script>)', sprachBloecke.every((b) => b.replace(/^<script[^>]*>/, '').replace(/<\/script>\n$/, '').indexOf('<') < 0));
-  check('[sprachladen] Startskript: nur Deutsch vollständig, andere Sprachen nur Name und Schreibrichtung', Object.keys(I18N).filter((l) => l !== 'de').every((l) => w.eval('I18N')[l] === undefined || Object.keys(w.eval('I18N')[l]).every((k) => k.startsWith('meta.')) || w.eval('SprachLaden').da(l)) && Object.keys(w.eval('I18N').de).length === Object.keys(I18N.de).length);
+  check('[sprachladen] Startskript: nur Deutsch vollständig, andere Sprachen nur Name und Schreibrichtung', Object.keys(I18N).filter((l) => l !== 'de').every((l) => w.eval('I18N')[l] === undefined || Object.keys(w.eval('I18N')[l]).every((k) => k.startsWith('meta.')) || w.eval('SprachLaden').da(l)) && Object.keys(w.eval('I18N').de).length === Object.keys(I18N.de).filter((k) => !k.startsWith('ppx.')).length); // ppx.* (Deutsch) kommt mit der Fremdsprache als „ppx.__de“
   // Sprachwechsel ohne Netz: JSDOM lädt hier nichts nach (keine Ressourcen) – die Texte kommen nur aus der Datei selbst
   ['ar', 'uk', 'so'].forEach((l) => {
     setLang(l);
     const I = w.eval('I18N')[l];
-    check('[sprachladen] Offline-Wechsel nach ' + l + ': sofort übersetzt, alle Texte da', d.getElementById('app').getAttribute('lang') === l && JSON.stringify(I) === JSON.stringify(I18N[l]) && d.querySelector('[data-t="nav.ordner"]') && d.querySelector('[data-t="nav.ordner"]').textContent === I18N[l]['nav.ordner'] && !d.getElementById('sprachFehler'));
+    check('[sprachladen] Offline-Wechsel nach ' + l + ': sofort übersetzt, alle Texte da', d.getElementById('app').getAttribute('lang') === l && JSON.stringify(Object.assign({}, I, { 'ppx.__de': undefined })) === JSON.stringify(I18N[l]) && Object.keys(I['ppx.__de'] || {}).length === Object.keys(I18N.de).filter((k) => k.startsWith('ppx.')).length && d.querySelector('[data-t="nav.ordner"]') && d.querySelector('[data-t="nav.ordner"]').textContent === I18N[l]['nav.ordner'] && !d.getElementById('sprachFehler'));
   });
   // Unabhängige Sicherheitsprüfung 21.11.2026: nur Kürzel aus der festen Liste; nichts von „außen“ (Pfad, Objekt-Eigenschaften) gilt als Sprache
   check('[sprachladen] Nur erlaubte Sprachkürzel: kein Pfad, keine Objekt-Eigenschaft', ['constructor', 'toString', '__proto__', 'hasOwnProperty', '../de', 'de/../ar', 'ar.js', 'AR', '', null, 5].every((x) => w.eval('SprachLaden').da(x) === false) &&

@@ -38,29 +38,61 @@ const Nebenkosten = (function () {
     [['leerstand'], 'Kosten für leer stehende Wohnungen trägt der Vermieter.'],
     [['rechtsschutz', 'mietausfall'], 'Rechtsschutz- und Mietausfallversicherungen schützen den Vermieter und sind nicht umlagefähig.'],
     [['notdienst'], 'Eine Notdienstpauschale des Hausmeisters ist nicht umlagefähig (BGH, Urteil vom 18.12.2019, VIII ZR 62/19).'],
-    [['kabel', 'kabelfernsehen', 'kabelanschluss', 'antenne', 'tv-gebühr', 'fernseh'], 'Kabelfernsehen (Kabelanschluss, Grundgebühren, Gebühren für die Kabelweitersendung) darf seit dem 1.7.2024 nicht mehr über die Nebenkosten abgerechnet werden (Ende des Nebenkostenprivilegs, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Weiter umlagefähig ist nur der Betriebsstrom einer Gemeinschafts-Antenne oder einer Verteilanlage im Haus, bei der Antenne auch ihre regelmäßige Prüfung, wenn die Anlage vor dem 1.12.2021 errichtet wurde. Bitte prüfen, ob der Posten nur solche Kosten enthält.']
+    [['kabel', 'kabelfernsehen', 'kabelanschluss', 'antenne', 'tv-gebühr', 'fernseh'], 'Kabelfernsehen darf seit dem 1.7.2024 nicht mehr über die Nebenkosten abgerechnet werden. Das gilt für Kabelanschluss, Grundgebühren und Gebühren für die Kabelweitersendung (Ende des Nebenkostenprivilegs, § 2 Nr. 15 BetrKV, § 230 Abs. 4 TKG). Weiter umlagefähig ist nur der Betriebsstrom einer Gemeinschafts-Antenne oder einer Verteilanlage im Haus, bei der Antenne auch ihre regelmäßige Prüfung. Das gilt nur, wenn die Anlage vor dem 1.12.2021 errichtet wurde. Bitte prüfen, ob der Posten nur solche Kosten enthält.']
   ];
   const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+  // Sichtbare Texte (Schlüssel ppm.nk.*) für „Brief prüfen“ in der App-Sprache (erweiterungen/sprache.js; Übersetzungen in
+  // src/lang/erw-module/<Sprache>.json, Vergleichsfassung de.json). Der deutsche Text steht nur hier. {1}, {2} … = eingesetzte Werte.
+  // Zwei Fassungen je Befund (Entscheidung David 02.12.2026, § 2 RDG): text = Bewertung (Profiansicht, Einwände an den Vermieter),
+  // neutral = nur die Regel und die Eingabe, ohne Bewertung (Privatansicht). Beide Fassungen werden getrennt übersetzt.
+  // Die Einwände an den Vermieter (einwendungen, belegeinsicht, antragUebernahme) bleiben deutsch und förmlich.
+  const TEXTE = {
+    'ppm.nk.sonstige': 'Sonstige Betriebskosten sind nur umlagefähig, wenn sie im Mietvertrag einzeln genannt sind (§ 2 Nr. 17 BetrKV). Bitte im Mietvertrag nachsehen.',
+    'ppm.nk.glasfaser': 'Das Bereitstellungsentgelt für Glasfaser ist auf 60 € im Jahr begrenzt (§ 72 TKG).',
+    'ppm.nk.unbekannt': 'Diese Bezeichnung kennt SoLo nicht. Bitte prüfen, ob sie zu den Betriebskosten nach § 2 BetrKV gehört und im Mietvertrag vereinbart ist.',
+    'ppm.nk.zeitraum': 'Der Abrechnungszeitraum umfasst {1} Monate. Erlaubt sind höchstens 12 Monate (§ 556 Abs. 3 Satz 1 BGB).',
+    'ppm.nk.zeitraum.neutral': 'Der Abrechnungszeitraum umfasst {1} Monate. Die allgemeine Regel nennt 12 Monate (§ 556 Abs. 3 Satz 1 BGB).',
+    'ppm.nk.frist': 'Die Abrechnung kam am {1}, die Frist endete am {2}. Eine Nachzahlung kann der Vermieter dann in der Regel nicht mehr verlangen (§ 556 Abs. 3 Satz 3 BGB). Ein Guthaben muss er trotzdem auszahlen.',
+    'ppm.nk.frist.neutral': 'Die Abrechnung kam am {1}. Die allgemeine Frist für die Abrechnung endete am {2} (§ 556 Abs. 3 Satz 2 BGB).',
+    'ppm.nk.rechnung': '{1}: Nach Wohnfläche ({2} von {3} m²) ergibt sich ein Anteil von {4}, berechnet sind {5}.',
+    'ppm.nk.posten': '{1} ({2}): {3}',
+    'ppm.nk.nicht.neutral': '{1} ({2}): SoLo findet diese Bezeichnung nicht in der Liste der Betriebskosten (§ 2 BetrKV).',
+    'ppm.nk.ohneName': 'Posten ohne Bezeichnung',
+    'ppm.nk.heiz0': 'Die Heizkosten sind nicht nach Verbrauch abgerechnet. Dann darf der Heizkostenanteil um 15 % gekürzt werden (§ 12 Abs. 1 HeizkostenV), hier {1}.',
+    'ppm.nk.heiz0.neutral': 'Die Heizkosten sind laut Eingabe nicht nach Verbrauch abgerechnet. Die allgemeine Regel nennt 50 bis 70 % nach Verbrauch (§ 7 Abs. 1 HeizkostenV).',
+    'ppm.nk.heiz': 'Nach Verbrauch abgerechnet sind {1} %. Vorgeschrieben sind 50 bis 70 % (§ 7 Abs. 1 HeizkostenV). Die Heizkosten müssen neu berechnet werden.',
+    'ppm.nk.heiz.neutral': 'Nach Verbrauch abgerechnet sind {1} %. Die allgemeine Regel nennt 50 bis 70 % (§ 7 Abs. 1 HeizkostenV).',
+    'ppm.nk.co2': 'Bei {1} kg CO₂ je m² und Jahr trägt der Vermieter {2} % der CO₂-Kosten (CO2KostAufG), hier {3}. Dieser Anteil ist nicht abgezogen.',
+    'ppm.nk.co2.neutral': 'Bei {1} kg CO₂ je m² und Jahr nennt die allgemeine Regel einen Anteil des Vermieters von {2} % der CO₂-Kosten (CO2KostAufG). Laut Eingabe ist in der Abrechnung kein Anteil abgezogen.',
+    'ppm.nk.co2fehlt': 'Die Abrechnung nennt die CO₂-Kosten und ihre Aufteilung nicht. Dann darf der Heizkostenanteil um 3 % gekürzt werden (§ 7 Abs. 4 CO2KostAufG).',
+    'ppm.nk.co2fehlt.neutral': 'Laut Eingabe nennt die Abrechnung die CO₂-Kosten und ihre Aufteilung nicht (§ 7 CO2KostAufG).',
+    'ppm.nk.zuSpaet': 'Wegen der verspäteten Abrechnung entfällt die Nachzahlung voraussichtlich ganz.',
+    'ppm.nk.grenzen': 'Nicht geprüft: ob einzelne Beträge zu hoch sind (Wirtschaftlichkeitsgebot), was im Mietvertrag vereinbart ist, Verbrauchswerte von Wasser und Heizung, andere Verteilerschlüssel als die Wohnfläche. Belege kann man beim Vermieter einsehen (§ 259 BGB).'
+  };
+  // Namen der Betriebskostenarten (§ 2 BetrKV) und Gründe „keine Betriebskosten“: aus den Tabellen oben
+  ARTEN.forEach((a) => { TEXTE['ppm.nk.art.' + a.nr] = a.name; });
+  NICHT.forEach(([, grund], i) => { TEXTE['ppm.nk.nicht.' + i] = grund; });
+  const T = (k, ...w) => TEXTE[k].replace(/\{(\d+)\}/g, (x, i) => w[i - 1]);
 
   // Einordnung eines Postens nach seiner Bezeichnung: { status: 'ok'|'nicht'|'pruefen'|'unbekannt', art, grund }
   function einordnen(bez, opts) {
     const t = norm(bez);
     // Ohne Bezeichnung (nur Betrag eingegeben): derselbe Grund wie bei einer unbekannten Bezeichnung, sonst stand „undefined“ im Befund
     // (Zufalls-Klicktest, Startwert 196, 05.12.2026)
-    if (!t) return { status: 'unbekannt', grund: UNBEKANNT };
+    if (!t) return { status: 'unbekannt', grund: T('ppm.nk.unbekannt') };
     // Wartung ist umlagefähig (z. B. Heizung, Aufzug), Reparatur nicht: „Wartung“ schützt vor dem Treffer „Reparatur“ nicht, deshalb Reparatur zuerst
     for (const [w, grund] of NICHT) if (w.some((x) => t.includes(x))) return { status: 'nicht', grund };
     for (const nr of REIHENFOLGE) {
       const a = ARTEN.find((x) => x.nr === nr);
       if (a.muster.some((x) => t.includes(x))) {
-        if (a.sonstige) return { status: 'pruefen', art: a, grund: 'Sonstige Betriebskosten sind nur umlagefähig, wenn sie im Mietvertrag einzeln genannt sind (§ 2 Nr. 17 BetrKV). Bitte im Mietvertrag nachsehen.' };
-        if (a.nr === 15 && opts && opts.glasfaserJahr > 60) return { status: 'pruefen', art: a, grund: 'Das Bereitstellungsentgelt für Glasfaser ist auf 60 € im Jahr begrenzt (§ 72 TKG).' };
+        if (a.sonstige) return { status: 'pruefen', art: a, grund: T('ppm.nk.sonstige') };
+        if (a.nr === 15 && opts && opts.glasfaserJahr > 60) return { status: 'pruefen', art: a, grund: T('ppm.nk.glasfaser') };
         return { status: 'ok', art: a };
       }
     }
-    return { status: 'unbekannt', grund: UNBEKANNT };
+    return { status: 'unbekannt', grund: T('ppm.nk.unbekannt') };
   }
-  const UNBEKANNT = 'Diese Bezeichnung kennt SoLo nicht. Bitte prüfen, ob sie zu den Betriebskosten nach § 2 BetrKV gehört und im Mietvertrag vereinbart ist.';
 
   // Datumshilfen ('JJJJ-MM-TT')
   const letzterTag = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate(); // m = 1..12
@@ -98,14 +130,14 @@ const Nebenkosten = (function () {
     let fristen = null;
     if (a.von && a.bis) {
       const m = monate(a.von, a.bis);
-      if (m > 12) befunde.push({ art: 'zeitraum', schwere: 'fehler', text: `Der Abrechnungszeitraum umfasst ${m} Monate. Erlaubt sind höchstens 12 Monate (§ 556 Abs. 3 Satz 1 BGB).`, neutral: `Der Abrechnungszeitraum umfasst ${m} Monate. Die allgemeine Regel nennt 12 Monate (§ 556 Abs. 3 Satz 1 BGB).` });
+      if (m > 12) befunde.push({ art: 'zeitraum', schwere: 'fehler', text: T('ppm.nk.zeitraum', m), neutral: T('ppm.nk.zeitraum.neutral', m) });
       const abrechnungBis = zwoelfMonateNach(a.bis);
       fristen = { abrechnungBis };
       if (a.zugang) {
         fristen.einwendungBis = einJahrNach(a.zugang);
         if (a.zugang > abrechnungBis) {
           fristen.zuSpaet = true;
-          befunde.push({ art: 'frist', schwere: 'fehler', text: `Die Abrechnung kam am ${de(a.zugang)}, die Frist endete am ${de(abrechnungBis)}. Eine Nachzahlung kann der Vermieter dann in der Regel nicht mehr verlangen (§ 556 Abs. 3 Satz 3 BGB). Ein Guthaben muss er trotzdem auszahlen.`, neutral: `Die Abrechnung kam am ${de(a.zugang)}. Die allgemeine Frist für die Abrechnung endete am ${de(abrechnungBis)} (§ 556 Abs. 3 Satz 2 BGB).` });
+          befunde.push({ art: 'frist', schwere: 'fehler', text: T('ppm.nk.frist', de(a.zugang), de(abrechnungBis)), neutral: T('ppm.nk.frist.neutral', de(a.zugang), de(abrechnungBis)) });
         }
       }
     }
@@ -115,10 +147,10 @@ const Nebenkosten = (function () {
       const o = { bez: p.bez, anteil: c2(z(p.anteil)), status: e.status, art: e.art ? e.art.name : null, grund: e.grund || null };
       if (p.flaeche && z(p.gesamt) > 0 && z(a.wohnflaeche) > 0 && z(a.gesamtflaeche) > 0) {
         o.soll = c2(z(p.gesamt) * z(a.wohnflaeche) / z(a.gesamtflaeche));
-        if (o.anteil - o.soll > 1) { o.rechenfehler = c2(o.anteil - o.soll); befunde.push({ art: 'rechnung', schwere: 'fehler', text: `${p.bez}: Nach Wohnfläche (${zahl(a.wohnflaeche)} von ${zahl(a.gesamtflaeche)} m²) ergibt sich ein Anteil von ${eur(o.soll)}, berechnet sind ${eur(o.anteil)}.`, betrag: o.rechenfehler }); }
+        if (o.anteil - o.soll > 1) { o.rechenfehler = c2(o.anteil - o.soll); befunde.push({ art: 'rechnung', schwere: 'fehler', text: T('ppm.nk.rechnung', p.bez, zahl(a.wohnflaeche), zahl(a.gesamtflaeche), eur(o.soll), eur(o.anteil)), betrag: o.rechenfehler }); }
       }
-      if (e.status === 'nicht') befunde.push({ art: 'nicht', schwere: 'fehler', text: `${p.bez} (${eur(o.anteil)}): ${e.grund}`, neutral: `${p.bez} (${eur(o.anteil)}): SoLo findet diese Bezeichnung nicht in der Liste der Betriebskosten (§ 2 BetrKV).`, betrag: o.anteil });
-      else if (e.status === 'pruefen' || e.status === 'unbekannt') befunde.push({ art: 'pruefen', schwere: 'pruefen', text: `${p.bez || 'Posten ohne Bezeichnung'} (${eur(o.anteil)}): ${e.grund}`, betrag: o.anteil });
+      if (e.status === 'nicht') befunde.push({ art: 'nicht', schwere: 'fehler', text: T('ppm.nk.posten', p.bez, eur(o.anteil), e.grund), neutral: T('ppm.nk.nicht.neutral', p.bez, eur(o.anteil)), betrag: o.anteil });
+      else if (e.status === 'pruefen' || e.status === 'unbekannt') befunde.push({ art: 'pruefen', schwere: 'pruefen', text: T('ppm.nk.posten', p.bez || T('ppm.nk.ohneName'), eur(o.anteil), e.grund), betrag: o.anteil });
       return o;
     });
     // 3. Heizkosten (HeizkostenV)
@@ -128,25 +160,25 @@ const Nebenkosten = (function () {
       const v = z(h.verbrauchProzent);
       if (v === 0) {
         heizKuerzung = c2(0.15 * z(h.anteil));
-        befunde.push({ art: 'heiz', schwere: 'fehler', text: `Die Heizkosten sind nicht nach Verbrauch abgerechnet. Dann darf der Heizkostenanteil um 15 % gekürzt werden (§ 12 Abs. 1 HeizkostenV), hier ${eur(heizKuerzung)}.`, neutral: 'Die Heizkosten sind laut Eingabe nicht nach Verbrauch abgerechnet. Die allgemeine Regel nennt 50 bis 70 % nach Verbrauch (§ 7 Abs. 1 HeizkostenV).', betrag: heizKuerzung });
-      } else if (v < 50 || v > 70) befunde.push({ art: 'heiz', schwere: 'fehler', text: `Nach Verbrauch abgerechnet sind ${zahl(v)} %. Vorgeschrieben sind 50 bis 70 % (§ 7 Abs. 1 HeizkostenV). Die Heizkosten müssen neu berechnet werden.`, neutral: `Nach Verbrauch abgerechnet sind ${zahl(v)} %. Die allgemeine Regel nennt 50 bis 70 % (§ 7 Abs. 1 HeizkostenV).` });
+        befunde.push({ art: 'heiz', schwere: 'fehler', text: T('ppm.nk.heiz0', eur(heizKuerzung)), neutral: T('ppm.nk.heiz0.neutral'), betrag: heizKuerzung });
+      } else if (v < 50 || v > 70) befunde.push({ art: 'heiz', schwere: 'fehler', text: T('ppm.nk.heiz', zahl(v)), neutral: T('ppm.nk.heiz.neutral', zahl(v)) });
     }
     // 4. CO2-Kosten
     const c = a.co2 || {};
     let co2Fehlt = 0;
     if (z(c.kosten) > 0 && c.kgJeQm != null && c.kgJeQm !== '') {
       const anteil = co2Vermieter(z(c.kgJeQm)), soll = c2(z(c.kosten) * anteil);
-      if (anteil > 0 && !c.vermieterAbgezogen) { co2Fehlt = soll; befunde.push({ art: 'co2', schwere: 'fehler', text: `Bei ${zahl(c.kgJeQm)} kg CO₂ je m² und Jahr trägt der Vermieter ${Math.round(anteil * 100)} % der CO₂-Kosten (CO2KostAufG), hier ${eur(soll)}. Dieser Anteil ist nicht abgezogen.`, neutral: `Bei ${zahl(c.kgJeQm)} kg CO₂ je m² und Jahr nennt die allgemeine Regel einen Anteil des Vermieters von ${Math.round(anteil * 100)} % der CO₂-Kosten (CO2KostAufG). Laut Eingabe ist in der Abrechnung kein Anteil abgezogen.`, betrag: soll }); }
-    } else if (a.co2Fehlt) befunde.push({ art: 'co2', schwere: 'pruefen', text: 'Die Abrechnung nennt die CO₂-Kosten und ihre Aufteilung nicht. Dann darf der Heizkostenanteil um 3 % gekürzt werden (§ 7 Abs. 4 CO2KostAufG).', neutral: 'Laut Eingabe nennt die Abrechnung die CO₂-Kosten und ihre Aufteilung nicht (§ 7 CO2KostAufG).' });
+      if (anteil > 0 && !c.vermieterAbgezogen) { co2Fehlt = soll; befunde.push({ art: 'co2', schwere: 'fehler', text: T('ppm.nk.co2', zahl(c.kgJeQm), Math.round(anteil * 100), eur(soll)), neutral: T('ppm.nk.co2.neutral', zahl(c.kgJeQm), Math.round(anteil * 100)), betrag: soll }); }
+    } else if (a.co2Fehlt) befunde.push({ art: 'co2', schwere: 'pruefen', text: T('ppm.nk.co2fehlt'), neutral: T('ppm.nk.co2fehlt.neutral') });
     // 5. Ergebnis
     const summe = c2(posten.reduce((s, p) => s + p.anteil, 0));
     const strittig = c2(posten.filter((p) => p.status === 'nicht').reduce((s, p) => s + p.anteil, 0) + posten.reduce((s, p) => s + (p.rechenfehler || 0), 0) + heizKuerzung + co2Fehlt);
     const voraus = c2(z(a.vorauszahlungen));
     const ergebnis = c2(summe - voraus); // > 0 Nachzahlung, < 0 Guthaben
     const korrigiert = c2(summe - strittig - voraus);
-    if (fristen && fristen.zuSpaet && ergebnis > 0) hinweise.push('Wegen der verspäteten Abrechnung entfällt die Nachzahlung voraussichtlich ganz.');
+    if (fristen && fristen.zuSpaet && ergebnis > 0) hinweise.push(T('ppm.nk.zuSpaet'));
     return { posten, befunde, hinweise, fristen, summe, vorauszahlungen: voraus, ergebnis, strittig, korrigiert,
-      grenzen: 'Nicht geprüft: ob einzelne Beträge zu hoch sind (Wirtschaftlichkeitsgebot), was im Mietvertrag vereinbart ist, Verbrauchswerte von Wasser und Heizung, andere Verteilerschlüssel als die Wohnfläche. Belege kann man beim Vermieter einsehen (§ 259 BGB).' };
+      grenzen: T('ppm.nk.grenzen') };
   }
 
   // Schreiben an den Vermieter
@@ -202,6 +234,6 @@ const Nebenkosten = (function () {
   function zahl(x) { return String(Math.round(+x * 100) / 100).replace('.', ','); }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
-  return { ARTEN, einordnen, pruefe, einwendungen, belegeinsicht, antragUebernahme, zwoelfMonateNach, einJahrNach, monate, co2Vermieter };
+  return { ARTEN, TEXTE, einordnen, pruefe, einwendungen, belegeinsicht, antragUebernahme, zwoelfMonateNach, einJahrNach, monate, co2Vermieter };
 })();
 if (typeof module !== 'undefined') module.exports = Nebenkosten;
