@@ -16,8 +16,9 @@ const start = B.UMFAENGE.start;
 const an = {
   kontoauszug: start.kontoauszug !== false,
   pdfAusfuellen: start.pdfAusfuellen !== false && start.ausfuellhilfe !== false,
-  dokumentScanner: start.dokumentScanner !== false, // Dokument-Scanner (docs/DOKUMENT-SCANNER.md); Store-App = Start-Version
-  dokumentScannerPflege: B.UMFAENGE.voll.dokumentScanner !== false, // SoLo Pflege & Rente nutzt UMFAENGE.voll
+  // Dokument-Scanner (docs/DOKUMENT-SCANNER.md): Schalter so, wie die Store-Fassung ihn baut (SoLo: Start-Version; Pflege & Rente: eigener Schalter)
+  dokumentScanner: B.variante('solo', 'start').umfang.dokumentScanner !== false,
+  dokumentScannerPflege: B.variante('pflege').umfang.dokumentScanner !== false,
   pwa: fs.existsSync(path.join(ROOT, 'docs', 'app', 'manifest.webmanifest')),
   pwaPflege: fs.existsSync(path.join(ROOT, 'docs', 'app-pflege', 'manifest.webmanifest')),
 };

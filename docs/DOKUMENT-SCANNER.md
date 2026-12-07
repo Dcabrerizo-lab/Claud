@@ -21,7 +21,7 @@ Brief-Startseite blendet das Design kleine Hinweise aus (wie den Datenschutz-Sat
 
 | Teil | Datei |
 |---|---|
-| Schalter | `scripts/build.js`: `dokumentScanner` im Umfang (fehlt = an; `false` = aus, dann Kamera wie bisher, Text nicht im Paket). Pflege & Rente nutzt `UMFAENGE.voll`. |
+| Schalter | `scripts/build.js`: `dokumentScanner` (fehlt = an; `false` = aus, dann Kamera wie bisher, Hinweis verborgen). **Stand: voll an** (Test-Apps aus der CI, damit David testen kann), **Start-Version (Store) und SoLo Pflege & Rente aus** (`UMFAENGE.start.dokumentScanner = false;`, `VARIANTEN.pflege.dokumentScanner = false;`, eigene Zeilen wie beim Kontoauszug). |
 | Anschluss in JavaScript | `src/app.js`: `fotoText()` → Plugin `DokumentScanner.scannen({ seiten: 20 })` → je Seite `TextRecognition.recognize` → Dateien löschen. Code `NICHT_VERFUEGBAR` → `kameraText()` (bisheriger Weg). |
 | Android | `app/android/app/src/main/java/de/sozialleistungslotse/app/DokumentScannerPlugin.java`, Bibliothek `com.google.android.gms:play-services-mlkit-document-scanner:16.0.0` |
 | iOS | Klasse `DokumentScannerPlugin` in `app/ios/App/App/TextRecognitionPlugin.swift` (Apple VisionKit, `VNDocumentCameraViewController`) |
@@ -55,11 +55,22 @@ Brief-Startseite blendet das Design kleine Hinweise aus (wie den Datenschutz-Sat
 | Probe im Fototest | Echter Scanner im Emulator (API 35, google_apis): Play-Dienste vorhanden, `getStartScanIntent` klappt, oben erscheint der Download-Bildschirm der Play-Dienste, „Zurück“ → Abbruch. Ein echtes Blatt wird dort nicht gescannt. |
 | Netz-Mitschnitt (`tools/netz-mitschnitt.sh`) | Bedienung unverändert: der Scanner wird dort **nicht** geöffnet. Grund: Der Scanner läuft im Prozess der Play-Dienste (andere UID); deren Verkehr ist dort ohnehin „kein Befund“. Ob die Play-Dienste den Download des Moduls SoLo zurechnen (wie die Schriftdaten, Issue #275), ist **nicht gemessen**. Falls ja, wäre es heute ein Befund (die Ausnahme gilt nur für Schriftdaten); dann die Ausnahme in `tools/netz-auswertung.js` mit eigenen Bedingungen ergänzen, nicht pauschal. |
 | Play-Formular „Datensicherheit“ | „Erhebt: Nein. Teilt: Nein.“ bleibt **möglich**: SoLo selbst sendet nichts, der Sendeweg der Bibliothek ist entfernt. Offen (**Anwalt prüfen**, Frage E18 in `docs/PRUEFUNG-ANWALT.md`): eigene Diagnosedaten der Play-Dienste beim Scannen. Siehe `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 8. |
-| Datenschutzerklärungen | Neuer Absatz „Dokument-Scanner beim Fotografieren“ (`data-freischaltung="dokumentScanner"`) in `datenschutz.html`, `datenschutz-ios.html`, `datenschutz-pflege.html`, `datenschutz-pflege-ios.html` (je auch `site/`, `docs/`). Sichtbar, weil der Schalter im Update-Zweig an ist; `test/test-datenschutz-freischaltung.js` verlangt: Schalter aus → Absatz verborgen. **Anwalt prüfen** (E18). |
+| Datenschutzerklärungen | Neuer Absatz „Dokument-Scanner beim Fotografieren“ (`hidden data-freischaltung="dokumentScanner"`) in `datenschutz.html`, `datenschutz-ios.html`, `datenschutz-pflege.html`, `datenschutz-pflege-ios.html` (je auch `site/`, `docs/`). **Verborgen**, solange der Scanner in der Store-Fassung aus ist; `test/test-datenschutz-freischaltung.js` prüft je App, dass Schalter der Store-Fassung (SoLo: Start-Version, Pflege & Rente: eigener Schalter) und Absatz zusammenpassen. **Anwalt prüfen** (E18). |
+
+## SPÄTER FREISCHALTEN
+
+Erst nach Antwort des Anwalts (Frage E18) und dem Gerätetest unten.
+
+| Schritt | SoLo (Start-Version) | SoLo Pflege & Rente |
+|---|---|---|
+| 1. Schalter | in `scripts/build.js` die Zeile `UMFAENGE.start.dokumentScanner = false;` streichen | die Zeile `VARIANTEN.pflege.dokumentScanner = false;` streichen |
+| 2. Datenschutz | in `datenschutz.html` und `datenschutz-ios.html` (Hauptordner, `site/`, `docs/`) beim Absatz `data-freischaltung="dokumentScanner"` das `hidden` entfernen | dasselbe in `datenschutz-pflege.html` und `datenschutz-pflege-ios.html` |
+| 3. Prüfen | `node test/test-datenschutz-freischaltung.js` und `npm run test:app` (Test erwartet dann „an“: `test/app-test-scanner.js` anpassen) | wie links |
+| 4. Play-Formular | Abschnitt 8 in `docs/PLAY-DATENSICHERHEIT.md` | wie links |
 
 ## Gerätetest durch David (nicht im Emulator automatisierbar)
 
-Die Kamera im Emulator zeigt nur eine Testszene, ein echtes Blatt lässt sich dort nicht scannen. Darum von Hand, mit der Test-App aus dem CI-Lauf (Android) bzw. TestFlight (iPhone):
+Die Kamera im Emulator zeigt nur eine Testszene, ein echtes Blatt lässt sich dort nicht scannen. Darum von Hand, mit der Test-App der **vollen Fassung** aus dem CI-Lauf (Android) bzw. einem TestFlight-Bau der vollen Fassung (iPhone; der Store-Umfang „start“ hat den Scanner noch aus):
 
 | Nr. | Was tun | Erwartet |
 |---|---|---|
@@ -73,4 +84,4 @@ Die Kamera im Emulator zeigt nur eine Testszene, ein echtes Blatt lässt sich do
 | 7 | Netzmitschnitt mit PCAPdroid (`docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 5) beim Scannen | Keine Zeile für SoLo. Zeilen für „Google Play-Dienste“ notieren (gehören nicht zu SoLo, aber für Frage E18 wichtig) |
 | 8 | Altes Android ohne Play-Dienste oder Huawei (falls vorhanden) | Normale Kamera wie bisher |
 | 9 | iPhone: „Brief fotografieren“, 2 Seiten, abbrechen, Flugmodus | VisionKit-Scanner, beide Seiten gelesen, ohne Internet |
-| 10 | SoLo Pflege & Rente: dasselbe kurz | gleiches Verhalten |
+| 10 | Test-App der Start-Version bzw. SoLo Pflege & Rente | Normale Kamera wie bisher (Scanner dort aus bis zur Freischaltung) |

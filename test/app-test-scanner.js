@@ -5,7 +5,7 @@
 //  - Abbruch im Scanner → keine Fehlermeldung, keine Kamera, Knopf wieder frei
 //  - Texterkennung scheitert bei Seite 2 → trotzdem alle Bilder gelöscht, Fehlermeldung
 //  - ohne Plugin DokumentScanner (alte App-Hülle) → Kamera
-//  - Hinweis „mehrere Seiten“ nur in der App; Schalter dokumentScanner: false → Code aus, Text nicht im Paket
+//  - Hinweis „mehrere Seiten“ nur in der App; Schalter dokumentScanner: voll an, Start-Version und Pflege & Rente aus (Code aus, Hinweis verborgen)
 // Aufruf: node test/app-test-scanner.js (Teil von npm run test:app)
 'use strict';
 const { chromium } = require('playwright');
@@ -116,14 +116,18 @@ const MOCK = () => {
   await b.close(); server.close();
 
   // 6. Schalter in scripts/build.js
-  ok('Schalter: in voll und start an (fehlt = an)', B.UMFAENGE.voll.dokumentScanner !== false && B.UMFAENGE.start.dokumentScanner !== false);
+  ok('Schalter: voll an (Test-Apps), Start-Version und Pflege & Rente aus bis zur Freischaltung', B.variante('solo', 'voll').umfang.dokumentScanner !== false && B.variante('solo', 'start').umfang.dokumentScanner === false && B.variante('pflege').umfang.dokumentScanner === false);
+  for (const [name, o] of [['Start-Version', { umfang: 'start' }], ['Pflege & Rente', { variante: 'pflege' }]]) {
+    const r = B.render(o);
+    ok(`${name}: Scanner-Code aus (gebaut wie die Store-Fassung)`, /var DOKUMENT_SCANNER =\s+false/.test(r.html));
+  }
   const an = B.render({ umfang: 'voll' });
   ok('Schalter an: Code an, Hinweistext im Paket', /var DOKUMENT_SCANNER =\s+true/.test(an.html) && /Mehrere Seiten\? Alle Seiten nacheinander fotografieren/.test(an.html + an.i18n));
   const vorher = B.UMFAENGE.voll.dokumentScanner;
   B.UMFAENGE.voll.dokumentScanner = false;
   try {
     const aus = B.render({ umfang: 'voll' });
-    ok('Schalter aus: Code aus, Hinweistext nicht im Paket', /var DOKUMENT_SCANNER =\s+false/.test(aus.html) && !/Mehrere Seiten\? Alle Seiten nacheinander fotografieren/.test(aus.html + aus.i18n));
+    ok('Schalter aus: Code aus', /var DOKUMENT_SCANNER =\s+false/.test(aus.html));
   } finally { if (vorher === undefined) delete B.UMFAENGE.voll.dokumentScanner; else B.UMFAENGE.voll.dokumentScanner = vorher; }
 
   console.log(f ? `\n[dokument-scanner] ${f} von ${n} Prüfungen FEHLGESCHLAGEN` : `\n[dokument-scanner] alle ${n} Prüfungen bestanden`);

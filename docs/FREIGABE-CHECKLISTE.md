@@ -38,7 +38,7 @@ Auf jedem Gerät abhaken:
 | Große Schrift im Handy eingestellt: alles lesbar, nichts abgeschnitten | ☐ |
 | Dunkles Design des Handys: alles gut lesbar | ☐ |
 | Zurück-Taste (Android) bzw. Wischen vom Rand (iPhone) führt immer eine Seite zurück | ☐ |
-| Brief fotografieren: Dokument-Scanner öffnet (Android ohne Play-Dienste: Kamera), 2 Seiten in einem Durchgang, Text wird erkannt, Abbruch ohne Fehlermeldung, kein Bild in der Galerie (Gerätetest durch David, `docs/DOKUMENT-SCANNER.md`) | ☐ |
+| Brief fotografieren: Kamera öffnet, Text wird erkannt. Ist der Dokument-Scanner freigeschaltet (`docs/DOKUMENT-SCANNER.md`, „SPÄTER FREISCHALTEN“): Scanner öffnet (Android ohne Play-Dienste: Kamera), 2 Seiten in einem Durchgang, Abbruch ohne Fehlermeldung, kein Bild in der Galerie | ☐ |
 | Vorlesen: Stimme spricht Deutsch | ☐ |
 | Erinnerung an eine Frist kommt als Mitteilung | ☐ |
 | PIN-Sperre an, App schließen und öffnen: PIN wird verlangt | ☐ |
