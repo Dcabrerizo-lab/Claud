@@ -167,6 +167,11 @@ const woerter = (s) => s.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).len
       for (const satz of ['Die Gutachterin wird Sie am Vortag anrufen, um den Termin zu bestätigen.', 'Unsere Gutachterin ruft Sie kurz vorher an.', 'Wir werden Sie gegebenenfalls vorab anrufen.']) {
         ok(T('[d-telefon-nein] Hausbesuch mit „' + satz.slice(0, 30) + '…“: keine Telefon-Begutachtung'), BL.begutachtung(haus + satz) && !BL.telefonisch(haus + satz));
       }
+      // Fund 07.12.2026: Anruf mit Zeitfenster ist die Telefon-Begutachtung, auch wenn „zu Hause gut erreichbar“ dabei steht
+      const tel = 'Medizinischer Dienst Musterland\nEinladung zur Pflegebegutachtung\nIhre Pflegekasse hat uns mit der Begutachtung beauftragt. Die Gutachterin wird Sie am 15.12.2026 zwischen 9 und 11 Uhr telefonisch anrufen. Bitte sorgen Sie dafür, dass Sie zu Hause gut erreichbar sind.\n';
+      ok(T('[d-telefon-fenster] „zwischen 9 und 11 Uhr telefonisch anrufen“ = Telefon-Begutachtung'), BL.begutachtung(tel) && BL.telefonisch(tel));
+      const hausTel = haus.replace('um 10:00 Uhr', 'zwischen 9 und 11 Uhr') + 'Die Gutachterin wird Sie vorher telefonisch anrufen, um den Termin zu bestätigen.';
+      ok(T('[d-telefon-fenster] Hausbesuch mit „vorher telefonisch anrufen … Termin bestätigen“ bleibt Hausbesuch'), BL.begutachtung(hausTel) && !BL.telefonisch(hausTel));
       const a = app(html(v, u)); await warte(60);
       await a.brief(haus + 'Die Gutachterin wird Sie am Vortag anrufen, um den Termin zu bestätigen.', null);
       const erg = a.$('elErg').textContent;
