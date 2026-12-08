@@ -974,4 +974,16 @@ Form je Zeile: Befund · Schwere · Korrektur · Quelle.
 | Werkstatt: Erwerbsminderungsrente erst ab 20 Jahren „wahrscheinlich“, auch mit „weniger als 3 Stunden“ (§ 43 Abs. 6, § 50 Abs. 2 SGB VI) | ✓ | `rente-wfbm20` |
 | Pflege-App: drei Zusatzfragen auch im Formular „Alles auf einer Seite“; SoLo ohne diese Felder | ✓ | `d-formular` |
 | Pflege-App: „Claude“ in keiner Ansicht sichtbar | ✓ | `d-claude` |
-| Pflege-App: Knopf „Vorlesen“ auf der Brief-Seite | ✓ | `d-vorlesen` |
+| Pflege-App: ~~Knopf „Vorlesen“ auf der Brief-Seite~~ seit 08.12.2026: kein Knopf „Vorlesen“ (Vorlesen entfernt) | ✓ | `d-vorlesen` |
+
+## Prüfvermerk (08.12.2026) – Vorlesen entfernt (Entscheidung David 08.12.2026, Version 1.11.1)
+
+Ersetzt die Entscheidung „Pflege-App mit Vorlesen“ (24.11.2026) und „Vorlesen auch in SoLo“ (01.12.2026). Betrifft SoLo (voll und Start) und SoLo Pflege & Rente, Web und App.
+
+| Regel | Status | Test |
+|---|---|---|
+| Kein Vorlesen-Knopf, kein Schalter „Knopf zeigen“/„Langsam vorlesen“, kein Wort „Vorlesen“ auf Start, Check, Brief, Einstellungen; Gerätestimme wird nie benutzt | ✓ | `ohne-vorlesen` (test/test-ohne-vorlesen.js) |
+| Kein Vorlese-Code und keine Texte `vl.*`, `sux.vl.*` im Paket; Plugin `@capacitor-community/text-to-speech` nicht in `app/package.json`, Gradle, iOS-Paket, Lizenzen | ✓ | `ohne-vorlesen` (test/test-ohne-vorlesen.js, test/test-sprachen-je-app.js) |
+| Altes Vorlesetempo (`lotse.vorlesenTempo`) wird wie alle Werte verschlüsselt; nur die Sprache bleibt Klartext | ✓ | `geraet` (test/test-sicherheit-dom.js, test/test-geraet.js) |
+| Datenschutzerklärungen (SoLo und Pflege, Android/Web und iOS; Hauptordner, `site/`, `docs/`): Absatz „Vorlesen“ und Vorlesetempo gestrichen, Stand 8. Dezember 2026 | ✓ | `recht-pflege` (test/test-variante-recht.js) |
+| Store-Texte (Start 13 Sprachen, volle Fassung 13 Sprachen, Pflege 11 Sprachen): kein Vorlesen in Beschreibung, Neuigkeiten, Schlüsselwörtern, Werbetext, Apple-Notizen | ✓ | `store-pflege` (test/test-variante-recht.js; SoLo: test/test-store-start.js, test/test-store-sprachen.js) |

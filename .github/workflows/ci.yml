@@ -249,7 +249,7 @@ jobs:
         run: |
           d=$(git diff --name-only "$PR_BASE...$PR_HEAD" 2>/dev/null) || d='?'
           # Oberflächendateien: Vorlage, Stile, App-Code und Module mit Anzeige, Sprachdateien, Varianten-Teile, Erweiterungen, Bauskripte, Prüfwerkzeuge
-          ui=$(grep -E '^(src/(template\.html|.*\.css|app\.js|navigation\.js|bausteine\.js|suche\.js|senioren\.js|vorlesen\.js|schritte\.js|fristen\.js|klient\.js|pflege.*\.js|lang/|variante/)|erweiterungen/|scripts/build|tools/bildvergleich\.js|tools/freigabe/klick-abdeckung\.js)' <<< "$d" || true)
+          ui=$(grep -E '^(src/(template\.html|.*\.css|app\.js|navigation\.js|bausteine\.js|suche\.js|senioren\.js|schritte\.js|fristen\.js|klient\.js|pflege.*\.js|lang/|variante/)|erweiterungen/|scripts/build|tools/bildvergleich\.js|tools/freigabe/klick-abdeckung\.js)' <<< "$d" || true)
           if [ "$d" = '?' ] || [ -n "$ui" ]; then echo "an=true" >> "$GITHUB_OUTPUT"; echo "Oberflächendateien geändert:"; echo "${ui:-(Vergleich nicht möglich)}" | head -30
           else echo "an=false" >> "$GITHUB_OUTPUT"; echo "Keine Oberflächendatei geändert: 390-px-Test entfällt." | tee -a "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/setup-node@v7

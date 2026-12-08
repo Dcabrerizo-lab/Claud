@@ -80,7 +80,7 @@ const rang = (t) => { const i = LANG.indexOf(path.basename(t.datei)); return i <
 const DAUER = { 'test-jahreswechsel.js': 113, 'test-anzeige.js': 83, 'dom-test.js': 23, 'test-altstaende.js': 21, 'test-mietgrenze-dom.js': 21,
   'test-strict.js': 20, 'test-vorgaenge-app.js': 18, 'test-schritte.js': 13, 'test-fristen-dom.js': 12, 'test-weitergabe-boese.js': 11, 'test-raster.js': 11, 'test-vorgang-wechsel-dom.js': 10, 'test-umfang-start-dom.js': 18,
   // lokal gemessen 05.12.2026 (Block B): neue Oberflächentests
-  'test-sie-dom.js': 28, 'test-rechtsbehelf-matrix.js': 20, 'test-gutachten-vollstaendig.js': 12, 'test-vorlesen.js': 15, 'test-brief-rot.js': 22, 'test-brief-sg.js': 25 };
+  'test-sie-dom.js': 28, 'test-rechtsbehelf-matrix.js': 20, 'test-gutachten-vollstaendig.js': 12, 'test-brief-rot.js': 22, 'test-brief-sg.js': 25 };
 let auswahl = tests;
 if (teil) {
   const last = Array(teil[1]).fill(0), zu = new Map();

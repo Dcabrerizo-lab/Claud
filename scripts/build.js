@@ -20,11 +20,11 @@ const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'f
 //  - teile: src/variante/<Name>.html mit den Marken TEIL start, TEIL ansicht, TEIL stil
 //  - ohne: Module src/<x>.js, die nicht eingebaut werden (dazu ihre Texte src/lang/<x>/, außer haushalt: dessen Texte nutzt auch „Geld“)
 const VARIANTEN = {
-  // Vorlesen (src/vorlesen.js, Texte src/lang/vorlesen/) auch in SoLo: Benchmark-Umsetzung 01.12.2026 (vorher nur SoLo Pflege & Rente)
-  solo: { name: 'SoLo', kurzname: 'SoLo', appId: 'com.Sozialleistungslotse', datei: 'sozialleistungslotse.html', i18n: 'i18n.js', sprachOrdner: ['vorlesen'], skripte: ['vorlesen.js'], teile: null, ohne: [] },
+  // Vorlesen (früher src/vorlesen.js) ist seit 08.12.2026 in beiden Apps entfernt (Entscheidung David, Version 1.11.1)
+  solo: { name: 'SoLo', kurzname: 'SoLo', appId: 'com.Sozialleistungslotse', datei: 'sozialleistungslotse.html', i18n: 'i18n.js', sprachOrdner: [], skripte: [], teile: null, ohne: [] },
   pflege: {
     name: 'SoLo Pflege & Rente', kurzname: 'SoLo Pflege', titel: 'SoLo <span class="sub">Pflege &amp; Rente</span>', appId: 'com.Sozialleistungslotse.pflege', datei: 'solo-pflege.html', i18n: 'i18n-pflege.js',
-    sprachOrdner: ['sen-ui', 'senioren', 'vorlesen', 'sen-ux', 'sen-fragen', 'sie'], skripte: ['senioren.js', 'vorlesen.js'], teile: 'pflege.html',
+    sprachOrdner: ['sen-ui', 'senioren', 'sen-ux', 'sen-fragen', 'sie'], skripte: ['senioren.js'], teile: 'pflege.html',
     // Paschtu und Somali bietet SoLo Pflege & Rente nicht an (Entscheidung David 05.12.2026, Verkaufsreife-Prüfung Pflege, Sprachen F1/F2): Die
     // Pflege-Einschätzung und die Seiten für Angehörige sind dort nicht übersetzt und nicht muttersprachlich geprüft. Nicht in der Sprachwahl,
     // keine Sprachdaten im Paket; gespeicherte Wahl ps/so → Deutsch mit Hinweis (src/app.js SPRACHEN_AUS). SoLo bleibt unverändert (13 Sprachen).

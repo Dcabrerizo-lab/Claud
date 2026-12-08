@@ -47,7 +47,7 @@ LANGS.forEach((l) => {
     const k = (feld.Beschreibung.match(new RegExp(PASCHTU[l], 'g')) || []).length;
     check(l + ': Pflege-Hinweis zu Paschtu/Somali (Name Paschtu mindestens zweimal)', k >= 2, k);
   }
-  check(l + ': Vorlesen nur mit Gerätestimme (Neuigkeiten nennen Einstellungen)', /→|←/.test(feld.Neuigkeiten || ''));
+  check(l + ': kein Vorlesen mehr (Beschreibung, Neuigkeiten, Schlüsselwörter; entfernt 08.12.2026)', !/vorles|reads aloud|sesli okur|вслух|вголос|na głos|voce tare|voix haute|بصوت عال|بلند می|لوړ غږ|kor (ayuu u|ugu) akhriy/i.test(Object.values(feld).join(' ')));
   check(l + ': Schlüsselwörter ohne Leerzeichen nach Komma', !/,\s/.test(feld['Schlüsselwörter'] || ''));
 });
 if (pflegeFehlt.length) check('Deutsch: Pflege-Hinweis wörtlich', /Der Bereich Pflege ist auf Paschtu und Somali noch deutsch\./.test(abschnitte.de || ''));

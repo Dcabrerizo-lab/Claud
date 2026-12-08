@@ -512,7 +512,7 @@
   .zs-zeile.zs-de-zeigen > .zs-rechts { display: block; }
   .zs-knopf { min-height: 44px; margin: 0 0 6px; }
   .zs-kopf-t { margin: 0; font-weight: 800; color: var(--muted); }
-  .zs-rechts input, .zs-rechts select, .zs-rechts textarea, .zs-rechts form, .zs-rechts .vl-leiste, .zs-rechts .fri-merken { display: none !important; }
+  .zs-rechts input, .zs-rechts select, .zs-rechts textarea, .zs-rechts form, .zs-rechts .fri-merken { display: none !important; }
   @media (min-width: 62.5em) { /* ca. 1000 px */
     .zs-zeile { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: stretch; direction: ltr; } /* links immer die Sprache der Ratsuchenden, auch in RTL; Zellen haben eigenes dir */
     .zs-zeile > .zs-zelle, .zs-zeile.zs-de-zeigen > .zs-links, .zs-zeile > .zs-rechts { display: flex; flex-direction: column; }
@@ -1261,7 +1261,7 @@
   /* Kopfzeile (Logo, App-Name, Satz „Prüfe in etwa 5 Minuten …“) nur auf der Startseite (David, 20.11.2026).
      Sonst nur sichtbar versteckt: h1 bleibt für Screenreader. */
   .app:not([data-ansicht="start"]) .top { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
-  /* Sprachwahl oben nur auf der Startseite (sonst in den Einstellungen): auf allen anderen Seiten, auch „Deine Angaben“, nicht unsichtbar per Tastatur oder Vorlesefunktion erreichbar */
+  /* Sprachwahl oben nur auf der Startseite (sonst in den Einstellungen): auf allen anderen Seiten, auch „Deine Angaben“, nicht unsichtbar per Tastatur oder Bildschirmleser erreichbar */
   .app:not([data-ansicht="start"]) .top .sprach-knopf { display: none; }
   .gruss { font-size: 1.7em; font-weight: 900; margin: 4px 0 6px; }
   /* Suche auf der Startseite (src/suche.js): dezent, über den Kacheln; Treffer als Zeilen, Symbol in der Bereichsfarbe */
@@ -1291,14 +1291,6 @@
   .top .sprach-knopf + .su-lupe-knopf { margin-inline-start: -12px; }
   /* Große Schrift: Sprachwahl und Lupe bleiben in einer Zeile (UX-Audit A, Aufgabe 8); die Sprachliste lässt Platz für die Lupe */
   .top .sprach-knopf { max-width: calc(100% - 56px); }
-  /* Vorlesen in SoLo (src/vorlesen.js, kleine Form): runder Lautsprecher neben Lupe bzw. am Ende der Kopfzeile mit „Zurück“; aus: Einstellungen */
-  .app.vl-aus .solo-vl { display: none !important; }
-  .top.mit-vl .sprach-knopf { max-width: calc(100% - 112px); }
-  .top .solo-vl { align-self: flex-start; margin-inline-start: -16px; }
-  .nav-kopf > .solo-vl { margin-inline-start: auto; margin-inline-end: 52px; }
-  .solo-vl-h { margin: 0 0 10px; }
-  .solo-vl-karte { float: right; margin: 0 0 6px 10px; }
-  [dir="rtl"] .solo-vl-karte { float: left; margin: 0 10px 6px 0; }
   .app:not([data-ansicht="start"]) #inhalt .pa-zeile { padding-inline-end: 52px; }
   .su-fenster { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--bg); padding: max(16px, env(safe-area-inset-top)) 16px 24px; }
   .su-fenster > * { max-width: 640px; margin-inline: auto; }
@@ -1676,12 +1668,12 @@
   html.schrift-gross .top h1 .logo { width: 36px; height: 36px; border-radius: 10px; }
   html.schrift-gross .top .sprach-knopf { max-width: calc(100% - 112px); }
   html.schrift-gross .hilfe-knopf { width: 44px; padding: 0; }
-  /* sehr schmale Bildschirme (320 px): Hilfe nur als Symbol (Name bleibt für Vorlesefunktionen), sonst bleibt neben den Werkzeugen kaum Platz für Hinweise */
+  /* sehr schmale Bildschirme (320 px): Hilfe nur als Symbol (Name bleibt für Bildschirmleser), sonst bleibt neben den Werkzeugen kaum Platz für Hinweise */
   @media (max-width: 359px) { .hilfe-knopf { width: 44px; padding: 0; } .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; } }
-  /* Kopfzeile Start: Sprache, Lupe, Vorlesen und Hilfe gleich dick umrandet und bündig in einer Reihe (Rückmeldung David, 02.12.2026) */
-  .top .su-lupe-knopf, .top .hilfe-knopf, .top .solo-vl .vl-knopf { border: 2px solid var(--accent); }
+  /* Kopfzeile Start: Sprache, Lupe und Hilfe gleich dick umrandet und bündig in einer Reihe (Rückmeldung David, 02.12.2026) */
+  .top .su-lupe-knopf, .top .hilfe-knopf { border: 2px solid var(--accent); }
   .top { column-gap: 8px; }
-  .top .sprach-knopf + .su-lupe-knopf, .top .solo-vl, .top .hilfe-knopf { margin-inline-start: 0; }
+  .top .sprach-knopf + .su-lupe-knopf, .top .hilfe-knopf { margin-inline-start: 0; }
   @media (max-width: 719px) { .top .kopf-titel { flex: 1 1 100%; } .top .sprach-knopf { margin-inline-start: 0; flex: 1 1 0; min-width: 0; } .top .sprach-knopf select { width: 100%; max-width: none; min-width: 0; text-overflow: ellipsis; } }
   .top .sprach-knopf { overflow: hidden; } /* Auswahlfeld darf den Rand nicht überdecken (Rand rechts sonst dünner) */
   .top .sprach-knopf:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -1695,7 +1687,7 @@
   html.schrift-gross .app .sk-haupt .sk-txt b { font-size: 1.25rem; }
   html.schrift-gross .app .sk-haupt .hero-los { min-height: 48px; }
   html.schrift-gross #firstNotice p { font-size: var(--fs-s); }
-  /* Leiste unten: nur eine Textzeile (voller Name bleibt für Vorlesefunktionen im Text) */
+  /* Leiste unten: nur eine Textzeile (voller Name bleibt für Bildschirmleser im Text) */
   html.schrift-gross .appnav { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* lange Namen (uk „Налаштування“) verbreitern die Spalte nicht */
   html.schrift-gross .appnav button { min-width: 0; min-height: 52px; padding: 2px; font-size: min(0.78rem, 16px); }
   html.schrift-gross .appnav button > span { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; hyphens: none; -webkit-hyphens: none; }
@@ -2560,7 +2552,6 @@
         <li>Schriften Atkinson Hyperlegible (Braille Institute) und Nunito (The Nunito Project Authors): SIL Open Font License 1.1</li>
         <li>Noto Sans (PDF-Erzeugung): SIL Open Font License 1.1</li>
         <li>Capacitor und seine Plugins, pdf-lib: MIT-Lizenz</li>
-        <li>Vorlesen (App): @capacitor-community/text-to-speech (Capacitor Community): MIT-Lizenz</li>
         <li>QR-Code erzeugen: qrcode-generator 2.0.4 (Kazuhiko Arase): MIT-Lizenz. „QR Code“ ist eine eingetragene Marke von DENSO WAVE INCORPORATED.</li>
         <li>pdf.js (Mozilla, PDF-Dateien lesen): Apache License 2.0</li>
         <li>Texterkennung Android: Google ML Kit (Nutzungsbedingungen von Google)</li>

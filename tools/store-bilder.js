@@ -22,7 +22,7 @@ const WWW = path.join(__dirname, '..', 'app', 'www');
 // kein medizinisches Versprechen: docs/ZWECKBESTIMMUNG-PFLEGE.md; kein Bild mit Widerspruch).
 async function pflegeAufnahmen({ p, roh, zu, oben, start, sprache }) {
   const sichtbar = (sel) => p.isVisible(sel).catch(() => false);
-  await roh('1-start', async () => { await oben(); }); // Gruß, Vorlesen, zwei Einstiege, darunter der Hinweis „Erste Orientierung, keine Rechtsberatung“
+  await roh('1-start', async () => { await oben(); }); // Gruß, zwei Einstiege, darunter der Hinweis „Erste Orientierung, keine Rechtsberatung“
   await p.click('#firstOk').catch(() => {});
   await roh('2-selbst', async () => { await p.click('#goSelbst'); await oben(); });
   // Leistungs-Check mit Musterdaten: Frage für Frage (Antworten über den Fragetext; unbekannte Frage: „Nichts davon“, überspringen oder weiter)
@@ -46,7 +46,7 @@ async function pflegeAufnahmen({ p, roh, zu, oben, start, sprache }) {
   }
   if (!pruefFrage) throw new Error('Pflege: Fragepfad hat sich geändert (Frage zum Pflegegrad nicht gefunden)');
   // „Ihre Angaben“ → Ergebnis
-  await p.evaluate(() => { const k = [...document.querySelectorAll('#schritte button, #sfWeiter')].filter((e) => e.offsetParent !== null && !/Zurück|ändern|Vorlesen|Tempo/.test(e.textContent)); (k.find((e) => /Ergebnis|Weiter|zeigen/.test(e.textContent)) || k[k.length - 1]).click(); });
+  await p.evaluate(() => { const k = [...document.querySelectorAll('#schritte button, #sfWeiter')].filter((e) => e.offsetParent !== null && !/Zurück|ändern/.test(e.textContent)); (k.find((e) => /Ergebnis|Weiter|zeigen/.test(e.textContent)) || k[k.length - 1]).click(); });
   await p.waitForFunction(() => { const c = document.querySelector('#cards .card'); return c && c.offsetParent !== null; }, null, { timeout: 8000 });
   await roh('3-ergebnis', async () => { await zu('#ergebnis', 10); });
   // Pflegegrad einschätzen: erste Frage zum Alltag (Ich pflege einen Angehörigen → Pflegegrad → einschätzen)
@@ -87,7 +87,7 @@ async function pflegeAufnahmen({ p, roh, zu, oben, start, sprache }) {
     ['6-angeh', 'Sie pflegen einen Angehörigen?', 'Entlastung, Auszeit, Rente für Pflegende'],
     ['7-brief', 'Brief von Kasse oder Amt?', 'Die App erklärt den Brief und merkt die Frist'],
     ['8-daten', 'Ihre Daten bleiben bei Ihnen', 'Offline. Ohne Konto. Verschlüsselt auf Ihrem Gerät'],
-    ['9-sprachen', 'In 11 Sprachen, mit Vorlesen', 'Amtsbegriffe bleiben deutsch', 'nurIos']]; // Play: höchstens 8 Bilder
+    ['9-sprachen', 'In 11 Sprachen', 'Amtsbegriffe bleiben deutsch', 'nurIos']]; // Play: höchstens 8 Bilder
 }
 const MOCK = (pl) => { const st = {}; const ok = () => Promise.resolve({});
   // Geräteschlüssel wie Keystore/Schlüsselbund (Einstellungen zeigen dann „Verschlüsselt gespeichert“ wie in der echten App)
@@ -231,7 +231,7 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
     <img src="${logoImg}" style="width:210px;height:210px;border-radius:46px;box-shadow:0 14px 40px rgba(0,0,0,.35)">
     ${PFLEGE ? `<div><div style="font-size:66px;font-weight:800;letter-spacing:-1px;line-height:1">SoLo</div><div style="font-size:30px;font-weight:600;opacity:.9;margin-top:4px">Pflege &amp; Rente</div>
     <div style="font-size:34px;font-weight:700;margin-top:16px;line-height:1.25">Hilfen bei Pflege.<br>Geld im Alter.<br><span style="color:#ffc2ad">Briefe verstehen.</span></div>
-    <div style="font-size:24px;margin-top:16px;opacity:.9">Offline · ohne Konto · große Schrift · Vorlesen</div></div>` : `<div><div style="font-size:66px;font-weight:800;letter-spacing:-1px;line-height:1">SoLo</div><div style="font-size:26px;font-weight:600;opacity:.85;margin-top:4px">Sozialleistungslotse</div>
+    <div style="font-size:24px;margin-top:16px;opacity:.9">Offline · ohne Konto · große Schrift</div></div>` : `<div><div style="font-size:66px;font-weight:800;letter-spacing:-1px;line-height:1">SoLo</div><div style="font-size:26px;font-weight:600;opacity:.85;margin-top:4px">Sozialleistungslotse</div>
     <div style="font-size:34px;font-weight:700;margin-top:16px;line-height:1.25">Hilfen finden.<br>Stelle per PLZ.<br><span style="color:#ffc2ad">Briefe verstehen.</span></div>
     <div style="font-size:24px;margin-top:16px;opacity:.9">Bundesweit · offline · ohne Konto · 13 Sprachen</div></div>`}</body></html>`);
   await p2.waitForTimeout(100);

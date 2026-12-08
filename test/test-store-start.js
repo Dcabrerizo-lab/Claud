@@ -73,7 +73,7 @@ SPRACHEN.forEach((l) => {
   check(l + ': letzte Zeile = Quellen + „keine App einer Behörde“', /\n[^\n]*deutsche-rentenversicherung\.de[^\n]*SoLo[^\n]*$/.test(b));
   check(l + ': „keine Rechtsberatung“', b.includes(RECHT[l]));
   check(l + ': Schlüsselwörter ohne Leerzeichen nach Komma', !/,\s/.test(feld['Schlüsselwörter'] || ''));
-  check(l + ': Neuigkeiten nennen den Weg zu den Einstellungen (Vorlesen)', /→|←/.test(feld.Neuigkeiten || ''));
+  check(l + ': kein Vorlesen mehr (entfernt 08.12.2026)', !/vorles|reads aloud|sesli okur|вслух|вголос|na głos|voce tare|voix haute|بصوت عال|بلند می|لوړ غږ|kor (ayuu u|ugu) akhriy/i.test(alles));
   check(l + ': kein Beratungsmodus/Profi beworben', !/advisor mode|danışma modu|وضع الاستشارة|режим консультант|tryb doradcy|modul de consiliere|mode conseil|حالت مشاوره|Beratungsmodus|Profi/i.test(alles));
   (VERBOTEN[l] || []).forEach((re, i) => check(l + ': keine verbotene Aussage ' + ['(ausgeblendete Bereiche)', '(„nur Bayern“)', '(Widerspruch zu stark)'][i], !re.test(alles), (alles.match(re) || [])[0]));
 });

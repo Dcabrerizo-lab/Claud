@@ -6,7 +6,7 @@
 // - Jede wählbare Sprache: alle Schlüssel des Deutschen dieser App, nicht leer, gleiche Platzhalter.
 // - Jeder im ausgelieferten Code wörtlich genannte Schlüssel (t('…'), tL('…'), tA('…'), elT(…, '…'), data-t="…") ist im Deutschen der App
 //   vorhanden (sonst sähe man den Schlüssel oder in jeder Sprache den deutschen Ersatztext). Ausnahmen mit Grund in AUSNAHMEN.
-// - Vorlesen: Texte in jeder wählbaren Sprache der App.
+// - Vorlesen ist entfernt (08.12.2026, Version 1.11.1): keine Vorlese-Texte (vl.*, sux.vl.*) mehr im Paket.
 'use strict';
 const zlib = require('zlib');
 const build = require('../scripts/build.js');
@@ -54,7 +54,7 @@ for (const [name, vari] of [['SoLo', build.variante('solo', 'voll')], ['SoLo Sta
     ok(T(`${l}: alle ${Object.keys(de).length} Texte der App vorhanden`), fehlt.length === 0, fehlt.slice(0, 10));
     ok(T(`${l}: keine leeren Texte`), leer.length === 0, leer.slice(0, 10));
     ok(T(`${l}: Platzhalter wie im Deutschen`), platz.length === 0, platz.slice(0, 5).map((k) => [k, de[k], L[k]]));
-    ok(T(`${l}: Vorlesen beschriftet (vl.lesen)`), typeof L['vl.lesen'] === 'string' && L['vl.lesen'] !== de['vl.lesen']);
+    ok(T(`${l}: keine Vorlese-Texte (vl.*) mehr`), !Object.keys(L).some((k) => /^(sux\.)?vl\./.test(k)));
   }
   // Im ausgelieferten Code genannte Schlüssel
   const ks = new Set();

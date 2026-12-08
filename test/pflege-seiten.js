@@ -1,16 +1,61 @@
-// Hilfsmodul (kein eigener Test): SoLo Pflege & Rente im Speicher (JSDOM) mit nachgebauter Sprachausgabe und die Wege zu den Hauptseiten.
-// Genutzt von test/test-vorlesen.js (Vorlesen je Hauptseite) und test/test-sie-dom.js (sichtbare Texte ohne Du-Formen je Sprache).
+// Hilfsmodul (kein eigener Test): SoLo Pflege & Rente im Speicher (JSDOM) und die Wege zu den Hauptseiten.
+// Genutzt von test/test-sie-dom.js (sichtbare Texte ohne Du-Formen je Sprache). Vorlesen ist seit 08.12.2026 entfernt (Version 1.11.1);
+// die Textsammlung (früher src/vorlesen.js) steht deshalb hier: sichtbare Blöcke ohne Verborgenes und ohne Navigation.
 'use strict';
 const { JSDOM } = require('jsdom');
 const { webcrypto } = require('crypto');
 
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
+const SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|SVG|INPUT|SELECT|TEXTAREA|NAV|IFRAME|CANVAS|OPTION|DIALOG|OBJECT|IMG|VIDEO|AUDIO)$/;
+const INLINE = /^(A|SPAN|STRONG|EM|B|I|U|S|SMALL|ABBR|CODE|BDI|BDO|MARK|TIME|BR|SUP|SUB|Q|CITE|DFN|KBD|SAMP|VAR|WBR|DATA|LABEL)$/;
+
+// Sichtbare Textblöcke einer Seite: nichts mit hidden, aria-hidden, display:none, zugeklappte <details> nur mit Überschrift, keine Navigation
+function bloecke(w, wurzel) {
+  const versteckt = (el) => {
+    if (el.nodeType !== 1) return false;
+    if (SKIP.test(el.tagName.toUpperCase())) return true;
+    if (el.hidden || el.getAttribute('aria-hidden') === 'true' || el.getAttribute('role') === 'navigation') return true;
+    if (el.classList && (el.classList.contains('nav-kopf') || el.classList.contains('pa-zur'))) return true;
+    const p = el.parentElement;
+    if (p && p.tagName === 'DETAILS' && !p.open && el.tagName !== 'SUMMARY') return true;
+    const cs = w.getComputedStyle(el);
+    return cs.display === 'none' || cs.visibility === 'hidden';
+  };
+  const nurInline = (el) => { for (let c = el.firstElementChild; c; c = c.nextElementSibling) { if (versteckt(c)) continue; if (!INLINE.test(c.tagName.toUpperCase()) || !nurInline(c)) return false; } return true; };
+  const alsBlock = (el) => { const d = w.getComputedStyle(el).display; return !!d && d !== 'inline' && d !== 'contents'; };
+  const textVon = (el) => {
+    let out = '';
+    for (let n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3) out += n.nodeValue;
+      else if (n.nodeType === 1 && !versteckt(n)) out += (n.tagName === 'BR' ? ' ' : (alsBlock(n) ? ' ' + textVon(n) + ' ' : textVon(n)));
+    }
+    return out;
+  };
+  const sauber = (x) => String(x || '').replace(/\s+/g, ' ').trim();
+  const out = [];
+  const sammle = (el) => {
+    if (versteckt(el)) return;
+    if (nurInline(el)) { const x = sauber(textVon(el)); if (x) out.push(x); return; }
+    let lose = '';
+    const fluss = () => { const x = sauber(lose); if (x) out.push(x); lose = ''; };
+    for (let n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 3) lose += n.nodeValue;
+      else if (n.nodeType === 1) {
+        if (versteckt(n)) continue;
+        if (INLINE.test(n.tagName.toUpperCase()) && nurInline(n)) lose += ' ' + textVon(n) + ' ';
+        else { fluss(); sammle(n); }
+      }
+    }
+    fluss();
+  };
+  if (wurzel) sammle(wurzel);
+  return out;
+}
 
 // html: render({ variante: 'pflege' }).html; lang: gespeicherte App-Sprache
 function app(html, lang) {
   const errors = [], mem = { 'lotse.ack': '1' };
   if (lang && lang !== 'de') { mem['lotse-lang'] = lang; mem['lotse.lang'] = lang; }
-  const stimmen = ['de-DE', 'en-GB', 'ar-SA', 'fa-IR', 'tr-TR', 'ru-RU', 'uk-UA', 'pl-PL', 'ro-RO', 'fr-FR'];
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start',
     beforeParse(w) {
@@ -19,11 +64,6 @@ function app(html, lang) {
       Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });
       Object.defineProperty(w.navigator, 'languages', { value: ['de-DE', 'de'], configurable: true });
       w.addEventListener('error', (e) => errors.push(String(e.error || e.message)));
-      w.__gesprochen = [];
-      const synth = { speaking: false, pending: false, paused: false, getVoices: () => stimmen.map((l) => ({ lang: l, name: l, localService: true, default: l === 'de-DE', voiceURI: l })),
-        speak(u) { w.__gesprochen.push(u.text); setTimeout(() => { if (u.onend) u.onend({}); }, 0); }, cancel() {}, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {} };
-      Object.defineProperty(w, 'speechSynthesis', { get: () => synth, configurable: true });
-      w.SpeechSynthesisUtterance = function (t) { this.text = t; this.lang = ''; this.rate = 1; };
     }
   });
   const w = dom.window, d = w.document, $ = (id) => d.getElementById(id);
@@ -33,7 +73,7 @@ function app(html, lang) {
   const nav = async (a) => { klick(d.querySelector('#appnav [data-ansicht="' + a + '"]')); await warte(30); };
   // Zurück zur Startseite: warten, bis sie wirklich steht (Navigation über den Verlauf läuft verzögert)
   const start = async () => { await nav('start'); for (let i = 0; i < 50 && ansicht() !== 'start'; i++) await warte(10); await warte(40); };
-  // Hauptseiten: Name, Weg dorthin, Wurzel des Inhalts (für Text und Vorlesen)
+  // Hauptseiten: Name, Weg dorthin, Wurzel des Inhalts (für die sichtbaren Texte)
   const SEITEN = [
     { name: 'Startseite', weg: async () => { await start(); }, wurzel: () => $('v-start') },
     { name: 'Ich brauche selbst Hilfe', weg: async () => { await start(); klick($('goSelbst')); await warte(30); }, wurzel: () => $('v-sen') },
@@ -51,9 +91,9 @@ function app(html, lang) {
     { name: 'Einstellungen', weg: async () => { await nav('einst'); }, wurzel: () => $('v-einst') },
     { name: 'Einstellungen: Anzeige und Sprache', weg: async () => { await nav('einst'); klick(d.querySelector('#einstListe .zeile[data-seite="anzeige"]')); await warte(30); }, wurzel: () => $('v-einst') }
   ];
-  // Sichtbare Texte wie beim Vorlesen (src/vorlesen.js: ohne Verborgenes, zugeklappte Details nur mit Überschrift) plus Beschriftungen
+  // Sichtbare Texte (ohne Verborgenes, zugeklappte Details nur mit Überschrift) plus Beschriftungen
   const texte = (wurzel) => {
-    const b = w.VORLESEN._bloecke(wurzel).map((x) => x.text);
+    const b = bloecke(w, wurzel);
     for (const el of wurzel.querySelectorAll('[aria-label], [placeholder], [title]')) if (sichtbar(el)) for (const at of ['aria-label', 'placeholder', 'title']) { const v = el.getAttribute(at); if (v && v.trim()) b.push(v.trim()); }
     return b;
   };

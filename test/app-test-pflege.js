@@ -40,8 +40,7 @@ const MOCK = () => {
         remove: (o) => { delete store[o.key]; return Promise.resolve(); }
       },
       Share: { share: log('Share.share') }, Clipboard: { write: log('Clipboard.write') }, Browser: { open: log('Browser.open') },
-      Filesystem: { writeFile: (o) => Promise.resolve({ uri: 'file:///cache/' + o.path }), deleteFile: log('Filesystem.deleteFile') },
-      TextToSpeech: { speak: log('TextToSpeech.speak'), stop: log('TextToSpeech.stop'), getSupportedVoices: () => Promise.resolve({ voices: [] }), getSupportedLanguages: () => Promise.resolve({ languages: ['de-DE'] }), isLanguageSupported: () => Promise.resolve({ supported: true }) }
+      Filesystem: { writeFile: (o) => Promise.resolve({ uri: 'file:///cache/' + o.path }), deleteFile: log('Filesystem.deleteFile') }
     }
   };
 };

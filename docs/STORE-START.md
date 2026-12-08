@@ -1,6 +1,6 @@
 # Store-Texte der Start-Version (UMFANG=start)
 
-Stand: 02.12.2026. Fertige Texte für **Version 1.11.0** (Markteintritt, Entscheidung David 02.12.2026). Die Store-App wird mit `UMFANG=start` gebaut
+Stand: 08.12.2026. Fertige Texte für **Version 1.11.0** (Markteintritt, Entscheidung David 02.12.2026) und **1.11.1** (Vorlesen entfernt, Entscheidung David 08.12.2026: Satz zum Vorlesen aus Beschreibung und Neuigkeiten aller 13 Sprachen gestrichen). Die Store-App wird mit `UMFANG=start` gebaut
 (siehe `docs/UMFANG-START.md`): nur die Bereiche **„Welche Hilfen stehen mir zu?“** (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen),
 **„Ich habe einen Brief bekommen“**, **„Pflege“** und **„Fristen & Anträge“** (Fristen und Meine Anträge). „Geld und Schulden“ (Schulden-Liste, Pfändung/P-Konto,
 Haushaltsplan und Haushaltsbuch, Spartipps, Inkasso), „Ich ziehe aus“ und die Liste gespeicherter Vorgänge sind in dieser Fassung **ausgeblendet**. Die Texte unten versprechen sie nicht.
@@ -79,7 +79,7 @@ Fristen & Anträge
 Die Fristen-Übersicht zeigt, was bis wann zu tun ist, auf Wunsch mit Erinnerung. Meine Anträge zeigt den Stand je Antrag. Eine PIN schützt deine Angaben.
 
 Für alle gemacht
-Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch. Große Schrift, heller und dunkler Modus. Auf Wunsch liest SoLo vor, mit der Stimme deines Geräts, wenn es eine für deine Sprache hat.
+Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch. Große Schrift, heller und dunkler Modus.
 
 Deine Daten bleiben bei dir
 Kein Konto, keine Werbung, kein Tracking. SoLo rechnet und speichert offline auf deinem Gerät, verschlüsselt. Auch Briefe werden auf dem Gerät gelesen.
@@ -90,14 +90,14 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.304 Zeichen)
+(3.211 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Übersichtlicher: SoLo konzentriert sich auf drei Bereiche – Welche Hilfen stehen mir zu?, Ich habe einen Brief bekommen und Pflege – dazu Fristen & Anträge. Neu: die zuständige Stelle mit Anschrift per Postleitzahl jetzt in ganz Deutschland (für viele Leistungen). SoLo liest vor (Stimme deines Geräts, Einstellungen → Anzeige und Sprache).
+Übersichtlicher: SoLo konzentriert sich auf drei Bereiche – Welche Hilfen stehen mir zu?, Ich habe einen Brief bekommen und Pflege – dazu Fristen & Anträge. Neu: die zuständige Stelle mit Anschrift per Postleitzahl jetzt in ganz Deutschland (für viele Leistungen).
 ```
-(340 Zeichen)
+(264 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 

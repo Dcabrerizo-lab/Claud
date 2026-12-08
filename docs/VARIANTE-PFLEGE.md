@@ -86,7 +86,7 @@ Die Variante behält `.solo` und liest solche Dateien mit; es gibt keine eigene 
 
 ## Netz- und Emulatortest
 - Schwere Tests mit der Eingabe **`variante: pflege`** (Actions → Schwere Tests → Run workflow): baut die Test-App der Variante und läuft nur
-  im Emulator API 35. Netzmitschnitt mit eigenem Bedienablauf (Check „Ich brauche selbst Hilfe“ bis zum Ergebnis, Vorlesen, „Ich pflege einen
+  im Emulator API 35. Netzmitschnitt mit eigenem Bedienablauf (Check „Ich brauche selbst Hilfe“ bis zum Ergebnis, Prüfung „kein Vorlesen“, „Ich pflege einen
   Angehörigen“, Texterkennung, Pflege-Einschätzung, Fristen, Einstellungen), danach Emulator-Test (Start, Update, Angaben bleiben).
   Befund: Issue mit Label `pruefung-netz-pflege` (getrennt von SoLo). Artefakte `netz-mitschnitt-pflege`, `emulator-api-35-pflege`.
 - Umschalten: `APP_PKG=com.Sozialleistungslotse.pflege.test VARIANTE=pflege` für `tools/netz-mitschnitt.sh`, `tools/emulator-test.sh`,
@@ -117,7 +117,7 @@ Sprache, tr, ru, uk, pl, ro, fr; für en, ar, fa, fa-AF nur die Antwort „Brauc
 | Was | Wo | Stand |
 |---|---|---|
 | Impressum, Datenschutz-Kurzfassung, Hinweis in der App | `src/variante/pflege.html` (TEIL legal, TEIL hinweis); `scripts/build.js` setzt sie statt der SoLo-Absätze in `#legal` ein | Name „SoLo Pflege & Rente“, Sie-Form; Anbieter je Plattform wie SoLo (Android/Web David, iOS Natascha) |
-| Datenschutzerklärung | `datenschutz-pflege.html`, `datenschutz-pflege-ios.html` (gleich in `site/` und `docs/`) | Sie-Form; neu: Vorlesen (Stimme des Geräts, Online-Stimmen möglich, Abstellen), Pflegegutachten und Angaben über Angehörige, Schriftdaten der Google Play-Dienste. Die App verlinkt je Plattform die passende Seite (`src/app.js`). |
+| Datenschutzerklärung | `datenschutz-pflege.html`, `datenschutz-pflege-ios.html` (gleich in `site/` und `docs/`) | Sie-Form; neu: Pflegegutachten und Angaben über Angehörige, Schriftdaten der Google Play-Dienste. Die App verlinkt je Plattform die passende Seite (`src/app.js`). |
 | Nutzungsbedingungen | `docs/entwuerfe/nutzungsbedingungen-pflege.html` | **Entwurf, nicht veröffentlicht, in der App kein Link** (Entscheidung David: erst nach dem Anwalt). Nach der Prüfung: nach `docs/` und `site/` legen, in der App und im Store verlinken. |
 | Zweckbestimmung (kein medizinischer Zweck) | `docs/ZWECKBESTIMMUNG-PFLEGE.md` | gilt für alle Texte; offen: Anwaltsfrage P3 |
 | Seite zur App (Support-URL) | `docs/pflege.html`, `site/pflege.html` | Kontakt, häufige Fragen, Links |
@@ -131,7 +131,7 @@ Sprache, tr, ru, uk, pl, ro, fr; für en, ar, fa, fa-AF nur die Antwort „Brauc
   Davids Freigabe für Store-Aktionen. Für TestFlight dann `-scheme "App Pflege"` und die Bundle-ID-Prüfung auf das Target umstellen.
 - Datenschutzseiten der Variante: `tools/paket-bauen.sh` erwartet `datenschutz-pflege.html` und `datenschutz-pflege-ios.html` (fehlen noch;
   ohne sie gibt das Skript einen Hinweis), Store-Texte `docs/STORE-PFLEGE.md` ebenso.
-- Das Vorlese-Plugin (`@capacitor-community/text-to-speech`) steckt auch in der SoLo-App (gemeinsame `app/package.json`); SoLo nutzt Vorlesen seit 01.12.2026 ebenfalls.
+- Vorlesen ist seit 08.12.2026 in beiden Apps entfernt (Entscheidung David, ersetzt „Pflege-App mit Vorlesen“ vom 24.11.2026): `src/vorlesen.js`, Texte und Plugin `@capacitor-community/text-to-speech` gelöscht; `test/test-ohne-vorlesen.js` prüft das. Für Apple 4.3(a) fällt damit ein Unterschied zu SoLo weg (`docs/STORE-PFLEGE.md`).
 
 ## Kinder unter 25 im Haushalt (Auftrag David 25.11.2026)
 - Frage „Leben Kinder unter 25 Jahren in Ihrem Haushalt?“ direkt nach der Haushaltsfrage (`senKinder` in `varFragen`, `src/app.js`).

@@ -41,7 +41,7 @@ const BEREICHE = {
   rules: 'So rechnet der Check', qs: 'So rechnet der Check', alt: 'Hinweise', rb: 'Rechtshinweis', foot: 'Rechtshinweis', first: 'Rechtshinweis', legal: 'Impressum und Datenschutz',
   info: 'Impressum und Datenschutz', vg: 'Datenschutz und PIN', vgp: 'Datenschutz und PIN', sich: 'Datenschutz und PIN', l: 'Datenschutz und PIN', clear: 'Datenschutz und PIN',
   set: 'Einstellungen', einst: 'Einstellungen', lang: 'Einstellungen', dn: 'Einstellungen', big: 'Einstellungen', nav: 'Bedienung', home: 'Startseite', su: 'Suche',
-  hilfe: 'Hilfe', fe: 'Fehlermeldungen', fb: 'Rückmeldung', vl: 'Vorlesen', jump: 'Ergebnis',
+  hilfe: 'Hilfe', fe: 'Fehlermeldungen', fb: 'Rückmeldung', jump: 'Ergebnis',
   hh: 'Fragen (Check)', bhWeitere: 'Fragen (Check)', nein: 'Fragen (Check)', auto: 'Fragen (Check)', wg: 'Fragen (Check)',
   lead: 'Startseite', stand: 'Startseite', vertrauen: 'Startseite', sample: 'Startseite', trans: 'Startseite', einfach: 'Einstellungen'
 };
@@ -55,7 +55,7 @@ const W_SCHL = WICHTIG.schluessel.map((r) => new RegExp(r)), W_TEXT = new RegExp
 const W1_SCHL = /^(bp|fri|t|ppx|ppm|rb|foot)\.|^first\.text$/;
 const GELD = /€|\bEuro\b|\bEUR\b|§|\d\s?%|Prozent/;
 // 2 = Bedienung: Knöpfe, Überschriften, Beschriftungen, Auswahl, Einstellungen, Navigation, kurze Texte ohne Satzende
-const W2_SCHL = /^(nav|set|einst|home|hilfe|fe|su|vl|kw|vg|vgp|l|lang|big|dn|karte|akt|jump|mehr|or|ordner|lvl|c|sich|info|legal|steps|es|kc)\.|^(jump|big|legende|zust|beachten)$/;
+const W2_SCHL = /^(nav|set|einst|home|hilfe|fe|su|kw|vg|vgp|l|lang|big|dn|karte|akt|jump|mehr|or|ordner|lvl|c|sich|info|legal|steps|es|kc)\.|^(jump|big|legende|zust|beachten)$/;
 const W2_ENDE = /\.(btn|label|label2|h|titel|wahl|weiter|zurueck|ok|abbrechen|hint|ph|link|knopf|feld|q|sum|\d+|tab\.[a-z]+)$/;
 function wichtigkeit(k, de) {
   // Textmuster nicht bei Bedienelementen (wichtig.json „nie“: Überschriften, Knöpfe, Beschriftungen, Einstellungen)
@@ -79,7 +79,7 @@ function texteStart() {
 
 // Datei, aus der ein Text einer Sprache kommt (Ladereihenfolge wie scripts/build.js sprachObjekte(); die letzte gewinnt)
 const ORDNER = ['haushalt', 'ausziehen', 'schulden', 'fristen', 'zusatz', 'antraege', 'karten', 'schritte', 'klient', 'pflege', 'suche', 'ergebnis', 'denetz',
-  'sicherheit', 'funktionen', 'bausteine', 'behoerden', 'vorlesen', 'start'];
+  'sicherheit', 'funktionen', 'bausteine', 'behoerden', 'start'];
 const DATEI_CACHE = {};
 function quelleDatei(l, k) {
   const kand = ['src/lang/' + l + '.json'].concat(ORDNER.map((o) => 'src/lang/' + o + '/' + l + '.json'));
