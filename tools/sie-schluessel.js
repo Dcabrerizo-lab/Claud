@@ -3,7 +3,7 @@
 // Aufruf: node tools/sie-schluessel.js [--json] [--fehlend]
 //   ohne Option: Übersicht je Namensraum; --json: Liste der Schlüssel (für Übersetzungsarbeit);
 //   --fehlend: erreichbare Du-Texte ohne Eintrag in src/lang/sie/de.json (Exit-Code 1, wenn welche fehlen)
-// Nicht erfasst: Texte der neuen Namensräume der Variante (sen-ui, senioren, vorlesen – die sind selbst in Sie geschrieben)
+// Nicht erfasst: Texte der neuen Namensräume der Variante (sen-ui, senioren – die sind selbst in Sie geschrieben)
 // und Bereiche, die es in der Variante nicht gibt (Liste UNERREICHBAR unten; Quelle: Variantenblock in src/app.js).
 'use strict';
 const fs = require('fs');

@@ -1,7 +1,7 @@
 // Klicktest im Browser: „SoLo Pflege & Rente“ (VARIANTE=pflege), Frage „Leben Kinder unter 25 Jahren in Ihrem Haushalt?“ (Auftrag David 25.11.2026)
 // - Fragepfad: Ja → Zahl unter 18, davon unter 6 / 14 bis 17, 18 bis 24, Sammelfrage zu den Kindern; Nein → weiter mit dem Geburtsjahr
 // - Fall „EM-Rente mit 2 Kindern“ bis zum Ergebnis: Wohngeld wie in SoLo (etwa 620–670 €), keine Kindergeld-Karte, dafür Hinweis auf die App SoLo
-// - Vorlesen-Leiste unter der Frage, Sie-Form in Französisch und Polnisch, kein seitliches Scrollen bei 320 px
+// - kein Vorlesen (entfernt 08.12.2026), Sie-Form in Französisch und Polnisch, kein seitliches Scrollen bei 320 px
 // Baut die Variante selbst in einen temporären Ordner (dist/ bleibt unberührt). Aufruf: node test/e2e-variante-kinder.js
 'use strict';
 const { chromium } = require('playwright');
@@ -40,7 +40,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await waehle(de['sux.a.allein']);
   await warteFrage(de['sux.q.kinder']);
   ok('Danach: „Leben Kinder unter 25 Jahren in Ihrem Haushalt?“', await frage() === de['sux.q.kinder'], await frage());
-  ok('Vorlesen-Leiste unter der Kinder-Frage', await p.isVisible('#schritte .vl-leiste'));
+  ok('Kein Vorlesen-Knopf unter der Kinder-Frage (Vorlesen entfernt)', (await p.locator('.vl-leiste, .vl-knopf').count()) === 0);
   ok('Hinweis „Warum fragen wir?“ mit Erklärung', (await p.textContent('#schritte')).includes(de['sux.h.kinder']));
   ok('Kein seitliches Scrollen (360 px)', await breit());
 

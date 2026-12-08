@@ -39,7 +39,7 @@ Auf jedem Gerät abhaken:
 | Dunkles Design des Handys: alles gut lesbar | ☐ |
 | Zurück-Taste (Android) bzw. Wischen vom Rand (iPhone) führt immer eine Seite zurück | ☐ |
 | Brief fotografieren: Kamera öffnet, Text wird erkannt | ☐ |
-| Vorlesen: Stimme spricht Deutsch | ☐ |
+| Kein Knopf „Vorlesen“ mehr (entfernt in 1.11.1) | ☐ |
 | Erinnerung an eine Frist kommt als Mitteilung | ☐ |
 | PIN-Sperre an, App schließen und öffnen: PIN wird verlangt | ☐ |
 | Update über die alte Version installiert: Daten noch da | ☐ |

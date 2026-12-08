@@ -20,8 +20,9 @@ const Geraet = (function () {
   'use strict';
   var PREFIX = 'SOLOG1:';
   // Bleiben im Klartext, weil sie vor dem Start ohne Wartezeit gelesen werden und nichts Persönliches enthalten:
-  // Sprache (src/sprachladen.js) und Vorlesetempo (src/vorlesen.js) lesen localStorage direkt.
-  var KLAR = ['lotse.vorlesenTempo'];
+  // Sprache (src/sprachladen.js, Schlüssel „lotse-lang“ ohne Punkt) liest localStorage direkt. Das frühere Vorlesetempo („lotse.vorlesenTempo“,
+  // bis Version 1.11.0) ist seit 08.12.2026 nicht mehr ausgenommen: Vorlesen ist entfernt, ein alter Wert wird wie alle anderen verschlüsselt.
+  var KLAR = [];
   function verwaltet(name) { return typeof name === 'string' && name.indexOf('lotse.') === 0 && KLAR.indexOf(name) < 0; }
   function istVerschluesselt(v) { return typeof v === 'string' && v.indexOf(PREFIX) === 0; }
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');

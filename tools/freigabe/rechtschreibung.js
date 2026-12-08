@@ -3,7 +3,7 @@
 // gegen ein Wörterbuch (nspell + dictionary-de, Hunspell-Wörterbuch de_DE) und eine Fachwort-Liste im Repo.
 //   SoLo:   src/lang/de.json, src/lang/einfach.json und die deutschen Texte aller Modul-Ordner (src/lang/<Ordner>/de.json, einfach.json)
 //   Pflege: dieselben ohne die Module, die die Variante nicht einbaut, plus die Ordner der Variante (VARIANTEN.pflege.sprachOrdner:
-//           sen-ui, senioren, sen-ux, sen-fragen, sie, vorlesen). Ordner der Start-Version (src/lang/start) mit SoLo.
+//           sen-ui, senioren, sen-ux, sen-fragen, sie). Ordner der Start-Version (src/lang/start) mit SoLo.
 // Zusammengesetzte Wörter (Wohngeldantrag, Pflegegradrechner) zerlegt das Werkzeug selbst in bekannte Teile (mit Fugen-s/-n/-es/-en),
 // weil nspell die Wortbildung des deutschen Hunspell-Wörterbuchs nicht kennt. Was dann noch unbekannt ist, ist ein Befund.
 // Fachwörter, Namen und Abkürzungen stehen in test/listen/rechtschreibung-ausnahmen.txt (ein Wort je Zeile, # Kommentar).

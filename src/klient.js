@@ -588,9 +588,9 @@ Klient.fotosAufraeumen = (function () {
   function spalte(z, l, rtl) { z.setAttribute('lang', l); z.setAttribute('dir', rtl ? 'rtl' : 'ltr'); return z; }
 
   // Deutsche Fassung vorbereiten: IDs eindeutig, keine Übersetzungs-Marken (applyLang würde sie sonst in die App-Sprache setzen),
-  // keine Vorlese-Leisten und keine deutschen Zweitzeilen (die ganze Spalte ist Deutsch)
+  // keine deutschen Zweitzeilen (die ganze Spalte ist Deutsch)
   function zwilling(root) {
-    root.querySelectorAll('.vl-leiste, .de-netz').forEach(function (x) { x.remove(); });
+    root.querySelectorAll('.de-netz').forEach(function (x) { x.remove(); });
     var alle = [root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
     alle.forEach(function (x) {
       if (x.id) x.id = VOR + x.id;

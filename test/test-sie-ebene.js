@@ -70,7 +70,7 @@ SPRACHEN.forEach((l) => {
   const o = lies(l);
   Object.entries(o).forEach(([k, t]) => {
     ok(`${l} ${k}: Schlüssel in der Grundfassung`, k in GRUND.de);
-    ok(`${l} ${k}: kein Schlüssel der neuen Namensräume der Variante (sen-ui, senioren, vorlesen, sen-ux …)`, !neu.has(k));
+    ok(`${l} ${k}: kein Schlüssel der neuen Namensräume der Variante (sen-ui, senioren, sen-ux …)`, !neu.has(k));
     const basis = l === 'de' ? GRUND.de[k] : l === 'einfach' ? (GRUND_EINF[k] !== undefined ? GRUND_EINF[k] : PFL_EINFACH[k] !== undefined ? PFL_EINFACH[k] : GRUND.de[k]) : GRUND[l][k];
     ok(`${l} ${k}: Grundtext vorhanden`, typeof basis === 'string', basis);
     ok(`${l} ${k}: Text nicht leer`, typeof t === 'string' && t.trim() !== '');
@@ -87,7 +87,7 @@ erreichbar.forEach((k) => {
   ok(`de ${k}: keine Du-Anrede`, !S.hatDu(I18N.de[k]), I18N.de[k]);
   if (EINF[k] !== undefined) ok(`einfach ${k}: keine Du-Anrede`, !S.hatDu(EINF[k]), EINF[k]);
 });
-// Schlüssel der neuen Namensräume (sen-ui, senioren, vorlesen, sen-ux): auch die wirksame Einfache Sprache ohne Du
+// Schlüssel der neuen Namensräume (sen-ui, senioren, sen-ux): auch die wirksame Einfache Sprache ohne Du
 // (Lücke gefunden: home.gruss war in sen-ui/de.json überschrieben, Einfache Sprache fiel auf „Schön, dass du da bist.“ zurück)
 S.neueNamensraeume().forEach((k) => {
   if (typeof I18N.de[k] === 'string') ok(`de (neu) ${k}: keine Du-Anrede`, !S.hatDu(I18N.de[k]), I18N.de[k]);
@@ -104,7 +104,7 @@ Object.keys(DU).forEach((l) => {
     ok(`${l} ${k}: keine Du-Anrede`, !m, m && [m[0], t]);
   });
   aus.forEach((k) => ok(`${l} Ausnahme ${k} ist erreichbar und vorhanden`, erreichbar.includes(k) && typeof I18N[l][k] === 'string'));
-  // Persisch und Dari: auch die eigenen Texte der Variante (sen-ui, senioren, vorlesen, sen-ux)
+  // Persisch und Dari: auch die eigenen Texte der Variante (sen-ui, senioren, sen-ux)
   if (OHNE_SIE_DATEI.includes(l)) {
     ok(`${l}: Pflege-Texte im Paket`, typeof I18N[l]['pfl.text.2.10.1'] === 'string' && I18N[l]['pfl.text.2.10.1'] !== I18N.de['pfl.text.2.10.1']);
     neu.forEach((k) => { const t = I18N[l][k]; if (typeof t !== 'string') return; const m = t.match(DU[l]); ok(`${l} (neu) ${k}: keine Du-Anrede`, !m, m && [m[0], t]); });

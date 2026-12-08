@@ -67,7 +67,7 @@ const bis = async (f) => { for (let i = 0; i < 250 && !f(); i++) await warte(20)
   check('Klasse var-pflege am Dokument', d.documentElement.classList.contains('var-pflege'));
   // Vereinfachung 30.11.2026: normale Grundschrift 18 px (Variante) statt automatisch „Große Schrift“; der Schalter bleibt in den Einstellungen
   check('Erster Start: normale Schrift (nicht doppelt groß), Schalter „Große Schrift“ aus', !d.documentElement.classList.contains('big') && $('bigBtn').getAttribute('aria-checked') === 'false');
-  check('Einstellungen: Schalter „Langsam vorlesen“ neben „Große Schrift“', !!$('varTempo') && $('varTempo').getAttribute('role') === 'switch');
+  check('Einstellungen: kein Schalter „Langsam vorlesen“ mehr (Vorlesen entfernt 08.12.2026)', !$('varTempo') && !$('vlEinst'));
   check('Titel „SoLo Pflege & Rente“', /SoLo\s*Pflege & Rente/.test(d.querySelector('h1 .titel').textContent));
   check('Startseite: zwei große Einstiege', sichtbar($('goSelbst')) && sichtbar($('goAngeh')) && $('goSelbst').textContent.includes(de['sv.selbst']) && $('goAngeh').textContent.includes(de['sv.angeh']));
   // Wunsch David 24.11.2026: Startseite nur mit den zwei Einstiegen (alle übrigen Ziele über die Unterseiten, siehe unten „Inventur“)
@@ -138,7 +138,7 @@ const bis = async (f) => { for (let i = 0; i < 250 && !f(); i++) await warte(20)
   $('sen-angeh-hilfen').click();
   check('Hilfen für Angehörige: oben „Die 3 wichtigsten Schritte“, darunter vier Gruppen', $('h-sen').textContent === de['sv.hilfen'] && !$('senInhalt').querySelector('.sen-platzhalter') &&
     $('senInhalt').querySelectorAll('.sen-top3 .sen-schritte > li').length === 3 && $('senInhalt').querySelectorAll('.sen-inhalt [data-sen-ziel^="sen-ang-"]').length === 4);
-  check('Vorlesen-Knopf auf der Seite', !!d.querySelector('#v-sen .vl-knopf'));
+  check('Kein Vorlesen-Knopf auf der Seite (Vorlesen entfernt 08.12.2026)', !d.querySelector('#v-sen .vl-knopf, #v-sen .vl-leiste'));
   $('senInhalt').querySelector('[data-sen-ziel="sen-ang-hilfe"]').click(); await ruhig();
   check('Gruppe „Hilfe am Telefon“: Bürgertelefon als Knopf mit tel:-Link', $('h-sen').textContent === de['sen.ang.hilfe.h'] && !!$('senInhalt').querySelector('a.sen-tel-knopf[href^="tel:"]'));
   zur().click(); await ruhig(); zur().click(); await ruhig(); zur().click(); await ruhig();

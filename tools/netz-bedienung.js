@@ -6,7 +6,7 @@
 // Alle anderen Schritte: „warn“ bei Problemen (Oberfläche ändert sich öfter; das Netz-Ergebnis hängt nicht davon ab).
 // Variante „SoLo Pflege & Rente“ (VARIANTE=pflege, APP_PKG=com.Sozialleistungslotse.pflege.test; schwer.yml Eingabe „variante“): statt
 // SoLo-Leistungs-Check und Jobcenter-Brief die Wege der Variante: „Ich brauche selbst Hilfe“ → Check bis zum Ergebnis, „Ich pflege einen
-// Angehörigen“, VORLESEN (Sprachausgabe des Geräts über das Plugin TextToSpeech). Texterkennung, Pflege, Fristen, Einstellungen wie SoLo.
+// Angehörigen“ (Vorlesen seit 08.12.2026 entfernt: Prüfung, dass kein Knopf und kein Plugin TextToSpeech da ist). Texterkennung, Pflege, Fristen, Einstellungen wie SoLo.
 'use strict';
 const { _android: android } = require('playwright');
 const { execSync } = require('child_process');
@@ -54,13 +54,10 @@ const bild = (name) => adb('exec-out screencap -p > netz/' + name + '.png');
     const karten = await js(() => document.querySelectorAll('#cards .card:not(.startcard)').length);
     schritt('Variante: Check bis zum Ergebnis (' + karten + ' Karten)', karten > 0, karten);
     bild('2-pflege-check');
-    // 3P. Vorlesen: erster sichtbarer Vorlesen-Knopf; das Plugin TextToSpeech spricht über die Sprach-Engine des Geräts
-    const vl = await js(() => { const k = [...document.querySelectorAll('.vl-knopf')].find((x) => x.offsetParent !== null); if (!k) return 'kein Knopf'; k.click(); return 'ok'; });
-    await warte(6000);
+    // 3P. Vorlesen ist entfernt (08.12.2026, Version 1.11.1): kein Knopf, kein Plugin TextToSpeech
+    const vl = await js(() => document.querySelectorAll('.vl-knopf, .vl-leiste').length);
     const tts = await js(() => !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech));
-    schritt('Vorlesen ausgelöst (Plugin TextToSpeech vorhanden)', vl === 'ok' && tts === true, vl + ' / ' + tts);
-    bild('3-vorlesen');
-    await js(() => { const k = [...document.querySelectorAll('.vl-knopf[aria-pressed="true"]')][0]; if (k) k.click(); });
+    schritt('Kein Vorlesen (kein Knopf, kein Plugin TextToSpeech)', vl === 0 && tts === false, vl + ' / ' + tts);
     // 3P2. „Ich pflege einen Angehörigen“
     await ansicht('start'); await klick('#goAngeh'); await warte(1500);
     schritt('Variante: Seite „Ich pflege einen Angehörigen“', await js(() => document.getElementById('app').getAttribute('data-ansicht')) === 'sen');

@@ -850,7 +850,6 @@
     bereicheText();
     vgRender();
     schalterText(); einstStatus(); ordnerRender(); zsSchalter();
-    soloVlEinst(); if (window.VORLESEN && window.VORLESEN.aktualisieren) window.VORLESEN.aktualisieren(); // Vorlesen: Beschriftungen (auch Einfache Sprache)
     if (typeof PflegeAssistent !== 'undefined' && $('pflegeAssist').firstChild) paStarten(false); // Pflege-Einschätzung (Einfache Sprache) an derselben Stelle neu zeichnen
     if (aktAnsicht === 'pflegestart') puRender(false); else if (aktAnsicht === 'pflegeinfo') pflegeInfoBauen(); // Pflege-Übersicht und Erklärseite (Einfache Sprache, auch nach dem Nachladen)
     if (rest && rest.length) {
@@ -1663,7 +1662,6 @@
       (!VAR_PFLEGE && window.Mehrarbeit && Mehrarbeit.moeglich(state, Rules, out) ? tippHtml('bank', t('ma.kurz'), '<div id="maInhalt"></div>', 'mehrarbeit') : '') +
       tippHtml('person', t('res.beratung'), '<p>' + esc(t('foot.2')) + '</p>' + beratungHtml(), 'beratung');
     $('cards').innerHTML = kartenHtml(out.results, out.wege) + (VAR_PFLEGE ? varJcHinweis(out) + varKinderHinweis() : ''); // Pflege-Variante: Hinweis auf SoLo bei Kindern
-    soloVlKarten();
     Object.keys(openIds).forEach(function (id) { var d = document.querySelector('#' + id + ' details'); if (d) d.open = true; });
     Object.keys(siegelOffen).forEach(function (id) { var d = document.querySelector('#' + id + ' details.siegel'); if (d) { siegelFuellen(d); d.open = true; } });
     Object.keys(deAuf).forEach(function (id) { var a = id && $(id), b = a && a.querySelector(':scope > .karte-fuss .de-zeigen, :scope > .wege-fuss .de-zeigen'); if (b) { a.classList.add('de-auf'); b.setAttribute('aria-pressed', 'true'); } });
@@ -3421,7 +3419,7 @@
       wegSpeichern: function (w) { if (w) Store.set('lotse.checkWeg', w); else Store.remove('lotse.checkWeg'); },
       frageAus: function (id) { return VAR_PFLEGE && VAR_FRAGEN_AUS.indexOf(id) >= 0; },
       fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, angabenKurz: VAR_PFLEGE, kurzLabel: VAR_PFLEGE ? varKurzLabel : null, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt, „Ihre Angaben“ kurz
-      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); if (VAR_PFLEGE) varVorlesenCheck(); else soloVorlesen(); sfAllesZeigen(); },
+      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); sfAllesZeigen(); },
       kurz: !VAR_PFLEGE, bewerte: function (s) { return Rules.evaluate(s); }, // kurzer Kern mit Sammelfrage und „Genauer rechnen“ (nur SoLo)
       verzoegerung: window.__SOLO_TEST__ ? 0 : 250
     }, $('schritte'));
@@ -4204,7 +4202,7 @@
     if (a === 'sparen') spRender(false);
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
-    if (VAR_PFLEGE) varAnsicht(a); else soloVorlesen();
+    if (VAR_PFLEGE) varAnsicht(a);
     document.querySelectorAll('#appnav button').forEach(function (b) { if (b.getAttribute('data-ansicht') === navA) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (navBereit) Navigation.melde(); else { try { if (location.hash !== '#' + a) history.replaceState(null, '', '#' + a); } catch (e) {} }
     bereicheText();
@@ -5913,95 +5911,10 @@
   }
 
 
-  // ===================== Vorlesen in SoLo (src/vorlesen.js; Benchmark-Umsetzung 01.12.2026, vorher nur in SoLo Pflege & Rente) =====================
-  // Freiwillig: kleiner runder Lautsprecher-Knopf oben in der Kopfzeile jeder Seite (neben „Zurück“, auf der Startseite neben Sprache und Lupe)
-  // und je Ergebnis-Karte (aufgeklappt, liest nur diese Karte). Gerätestimme, offline, keine Daten nach außen. Ohne Stimme für die Sprache ist der
-  // Knopf aus; den Hinweis zeigt Einstellungen → Anzeige → Vorlesen. Dort auch „Knopf zeigen“ (Standard an) und „Langsam vorlesen“.
-  // SoLo Pflege & Rente hat eigene Stellen (varVorlesen); diese Funktionen tun dort nichts.
-  function soloVl() { return !VAR_PFLEGE && window.VORLESEN && typeof window.VORLESEN.knopf === 'function' && window.VORLESEN.moeglich && window.VORLESEN.moeglich(); }
-  var soloVlBereit = false, soloVlKnopf = true;
-  function soloVlAn() { return soloVlKnopf; }
-  function soloVlStart() {
-    if (soloVlBereit) return; soloVlBereit = true;
-    window.VORLESEN.uebersetzer(t); // Vorlesen in der App-Sprache, auch Einfache Sprache
-    // Unterseiten (Einstellungen, Mein Ordner, Briefe …) öffnen ohne zeigeAnsicht: nach jedem Klick und Zurück den Knopf nachziehen
-    var spaeter = function () { setTimeout(soloVorlesen, 0); };
-    document.addEventListener('click', spaeter); window.addEventListener('popstate', spaeter);
-    Store.get('lotse.vorlesenKnopf', function (v) { soloVlKnopf = v !== '0'; $('app').classList.toggle('vl-aus', !soloVlKnopf); if ($('vlEinst')) soloVlEinst(); });
-  }
-  function soloVorlesen() {
-    if (!soloVl()) return;
-    try {
-      soloVlStart();
-      var a = aktAnsicht, v = $('v-' + a); if (!v) return;
-      if (a === 'start') {
-        var lupe = $('suLupeStart'), l0 = window.VORLESEN.knopf(lupe.parentNode, { klein: true, wurzel: v });
-        if (l0) { l0.classList.add('solo-vl'); l0.id = 'vlStart'; if (lupe.nextSibling !== l0) lupe.parentNode.insertBefore(l0, lupe.nextSibling); lupe.parentNode.classList.add('mit-vl'); }
-        return;
-      }
-      // Leistungs-Check Frage für Frage: liest die aktuelle Frage (src/schritte.js zeichnet sie neu)
-      var wurzel = (a === 'leistungen' && $('schritte') && !$('schritte').hidden) ? $('schritte') : v;
-      var kopf = null;
-      v.querySelectorAll('.nav-kopf').forEach(function (k) { if (!kopf && !k.hidden && !k.closest('[hidden]')) kopf = k; });
-      var h = v.querySelector('h2:not([hidden])');
-      var box = kopf || (h ? h.parentNode : v), l = window.VORLESEN.knopf(box, { klein: true, wurzel: wurzel });
-      if (!l) return;
-      l.classList.add('solo-vl');
-      if (kopf) { if (l !== kopf.lastElementChild) kopf.appendChild(l); }
-      else if (h && h.nextSibling !== l) { l.classList.add('solo-vl-h'); box.insertBefore(l, h.nextSibling); }
-    } catch (e) { /* Vorlesen ist eine Hilfe; Fehler darin dürfen die Seite nicht stören */ }
-  }
-  // Je Ergebnis-Karte: Knopf oben im aufgeklappten Teil, liest Name, Einschätzung und den sichtbaren Inhalt der Karte
-  function soloVlKarten() {
-    if (!soloVl()) return;
-    try {
-      soloVlStart();
-      document.querySelectorAll('#cards article.card > details > .body').forEach(function (b) {
-        var l = window.VORLESEN.knopf(b, { klein: true, wurzel: b.closest('article'), aria: 'vl.karte' });
-        if (l) l.classList.add('solo-vl', 'solo-vl-karte');
-      });
-    } catch (e) { /* wie oben */ }
-  }
-  // Einstellungen → Anzeige: Gruppe „Vorlesen“ (nur wenn das Gerät eine Sprachausgabe hat)
-  function soloVlEinst() {
-    if (!soloVl() || !$('bigBtn')) return;
-    soloVlStart();
-    var g = $('vlEinst');
-    var schalter = function (id, k, unter) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 'schalter'; b.id = id; b.setAttribute('role', 'switch');
-      b.innerHTML = '<span class="schalter-t"><span></span>' + (unter ? '<span class="schalter-unter" id="' + id + 'T"></span>' : '') + '</span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span>';
-      if (unter) b.setAttribute('aria-describedby', id + 'T');
-      b.setAttribute('data-k', k); var p = document.createElement('p'); p.appendChild(b); return p;
-    };
-    if (!g) {
-      g = document.createElement('div'); g.className = 'set-gruppe'; g.id = 'vlEinst'; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', 'vlEinstH');
-      var hh = document.createElement('h3'); hh.id = 'vlEinstH'; g.appendChild(hh);
-      g.appendChild(schalter('vlZeigen', 'vl.set.zeigen', true));
-      g.appendChild(schalter('vlLangsam', 'vl.set.langsam', false));
-      var hin = document.createElement('p'); hin.className = 'small muted'; hin.id = 'vlKeineStimme'; hin.setAttribute('role', 'status'); g.appendChild(hin);
-      var grp = $('bigBtn').closest('.set-gruppe'); grp.parentNode.insertBefore(g, grp.nextSibling);
-      $('vlZeigen').addEventListener('click', function () {
-        var an = !soloVlAn(); soloVlKnopf = an; Store.set('lotse.vorlesenKnopf', an ? '1' : '0');
-        if (!an) window.VORLESEN.stop();
-        $('app').classList.toggle('vl-aus', !an); soloVlEinst();
-      });
-      $('vlLangsam').addEventListener('click', function () { window.VORLESEN.tempoSetzen(window.VORLESEN.tempo() === 'langsam' ? 'normal' : 'langsam'); soloVlEinst(); });
-    }
-    $('vlEinstH').textContent = t('vl.set.h');
-    $('vlZeigen').querySelector('.schalter-t > span').textContent = t('vl.set.zeigen');
-    $('vlZeigenT').textContent = t('vl.set.t');
-    $('vlLangsam').querySelector('.schalter-t > span').textContent = t('vl.set.langsam');
-    [['vlZeigen', soloVlAn()], ['vlLangsam', window.VORLESEN.tempo() === 'langsam']].forEach(function (x) {
-      $(x[0]).setAttribute('aria-checked', x[1] ? 'true' : 'false'); $(x[0]).querySelector('.schalter-zst').textContent = t(x[1] ? 'set.an' : 'set.aus');
-    });
-    var keine = window.VORLESEN.verfuegbar() === false;
-    $('vlKeineStimme').textContent = keine ? t('vl.keineStimme') : ''; $('vlKeineStimme').hidden = !keine;
-  }
-
   /*VAR-PFLEGE-ANFANG*/
   // ===================== Variante Pflege („SoLo Pflege“, nur bei VARIANTE=pflege aktiv) =====================
   // Startseite mit zwei Einstiegen, eigene Ansicht „sen“, weniger Leistungen und Fragen, große Schrift, Telefonnummern zum Antippen.
-  // Inhalte für Angehörige und für den Pflegegrad-Antrag liefert src/senioren.js (window.SENIOREN), Vorlesen src/vorlesen.js (window.VORLESEN).
+  // Inhalte für Angehörige und für den Pflegegrad-Antrag liefert src/senioren.js (window.SENIOREN).
   // Karten der Variante; mit Kindern unter 25 im Haushalt auch Kindergeld, Kinderzuschlag, Bildung und Teilhabe, Unterhaltsvorschuss
   function varMitKindern(s) { return !!s && (Number(s.kids) || 0) + (Number(s.young) || 0) > 0; }
   // Kindergeld für erwachsene Kinder mit Behinderung auch ohne „Kinder unter 25“: Bei „Ja, ein Kind ab 18“ (bhPerson erwVor25) darf das Kind heute
@@ -6040,31 +5953,14 @@
   // Erster Start: bis 30.11.2026 wurde hier „Große Schrift“ eingeschaltet (19/22 px). Vereinfachung 30.11.2026: die Variante hat schon 18 px als
   // Grundschrift (src/variante/pflege.html); doppelt groß führte zu Silbentrennung in fast jeder Zeile. „Große Schrift“ bleibt in den Einstellungen.
   function varGross() { /* bewusst leer */ }
-  // Einstellungen → Anzeige: Schalter „Langsam vorlesen“ (früher neben jedem Vorlesen-Knopf). Speicher wie src/vorlesen.js (lotse.vorlesenTempo).
-  function varTempoSchalter() {
-    var big = $('bigBtn'); if (!big || $('varTempo') || !window.VORLESEN) return;
-    var lies = function () { try { return window.localStorage.getItem('lotse.vorlesenTempo') === 'langsam'; } catch (e) { return false; } };
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'schalter'; b.id = 'varTempo'; b.setAttribute('role', 'switch');
-    b.innerHTML = '<span class="schalter-t" data-t="sux.vl.langsam"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span>';
-    b.querySelector('.schalter-t').textContent = t('sux.vl.langsam');
-    var zeigen = function () { b.setAttribute('aria-checked', lies() ? 'true' : 'false'); b.querySelector('.schalter-zst').textContent = t(lies() ? 'set.an' : 'set.aus'); };
-    b.addEventListener('click', function () {
-      try { window.localStorage.setItem('lotse.vorlesenTempo', lies() ? 'normal' : 'langsam'); } catch (e) { /* kein Speicher */ }
-      zeigen(); if (typeof window.VORLESEN.aktualisieren === 'function') window.VORLESEN.aktualisieren();
-    });
-    zeigen();
-    var p = document.createElement('p'); p.appendChild(b); var bp = big.closest('p'); if (bp && bp.parentNode) bp.parentNode.insertBefore(p, bp.nextSibling);
-  }
   function varInit() {
     if (varBereit) return; varBereit = true;
     document.documentElement.classList.add('var-pflege');
-    if (window.VORLESEN && typeof window.VORLESEN.uebersetzer === 'function') window.VORLESEN.uebersetzer(t); // Vorlesen in der App-Sprache, auch Einfache Sprache
     // Startseite (Wunsch David 24.11.2026): nur die zwei Einstiege. Alle übrigen Startkacheln (Leistungen, Pflege, Brief, Geld, Ausziehen) und die
     // Datenschutz-Zeile entfallen; ihre Ziele stehen auf den Seiten „Ich brauche selbst Hilfe“ und „Ich pflege einen Angehörigen“ (senRender),
     // „Sicherheit und Daten“ in den Einstellungen. Die Knöpfe bleiben im Dokument (versteckt), weil andere Teile sie per click() nutzen (goBriefe).
     ['goLeistungen', 'goPflege', 'goBriefe', 'goGeld', 'goAusziehen', 'startSicher'].forEach(function (id) { if ($(id)) $(id).classList.add('var-aus'); });
     var raster = $('goPflege') && $('goPflege').closest('.start-raster'); if (raster) raster.classList.add('var-aus');
-    varTempoSchalter();
     // „Mit Claude auswerten“ gibt es in dieser App nicht (initClaude): die zwei Sätze dazu im Datenschutz-Hinweis ausblenden
     ['legalClaude', 'legalClaudeSatz'].forEach(function (id) { if ($(id)) $(id).hidden = true; });
     $('goSelbst').addEventListener('click', function () { senOeffnen('selbst'); });
@@ -6081,21 +5977,6 @@
     // Telefonnummern zum Antippen (tel:-Links), auch in später gezeichneten Seiten
     var tm = null;
     if (window.MutationObserver) new MutationObserver(function () { if (!tm) tm = setTimeout(function () { tm = null; varTelefon($('inhalt')); }, 0); }).observe($('inhalt'), { childList: true, subtree: true, characterData: true });
-    // Vorlesen auf jeder Seite (Bedienungsprüfung 05.12.2026, Fund 4): Pflegegrad-Fragen, Brief prüfen, Fristen und Unterseiten der Einstellungen
-    // zeichnen sich ohne zeigeAnsicht neu. Nach jedem Tippen und Zurück den Knopf nachziehen (wie soloVlStart in SoLo).
-    var vlNach = function () { setTimeout(varVorlesenNach, 0); };
-    document.addEventListener('click', vlNach); window.addEventListener('popstate', vlNach);
-  }
-  function varVorlesenNach() {
-    var a = aktAnsicht;
-    if (a === 'start') varVorlesen($('v-start'), $('h-start'));
-    else if (a === 'leistungen') varVorlesenCheck();
-    else varVorlesen(varVlZiel(a));
-  }
-  // Einstellungen und Mein Ordner: offene Unterseite (Anzeige und Sprache, Fristen …) statt der versteckten Liste
-  function varVlZiel(a) {
-    var v = $('v-' + a), u = v && usAktiv[a] ? v.querySelector('.unterseite[data-seite="' + usAktiv[a] + '"]') : null;
-    return u || v;
   }
   // Karte „Lieber mit jemandem sprechen?“ (Senioren-Prüfung Punkt 18): früher auf der Startseite, jetzt oben auf den Seiten „Ich brauche selbst Hilfe“
   // und „Ich pflege einen Angehörigen“ (Startseite nur mit den zwei Einstiegen, Wunsch David 24.11.2026). Pflegeberatung, Pflegestützpunkt,
@@ -6144,31 +6025,6 @@
       k.parentNode.replaceChild(f, k);
     });
   }
-  // Vorlesen-Leiste (src/vorlesen.js) unter die Überschrift der Seite statt ganz nach oben (vor Zurück-Knopf und Überschrift)
-  // Überall an derselben Stelle (Senioren-Prüfung Punkt 8): direkt unter der ersten Überschrift der Seite; gelesen wird die ganze Seite (wurzel)
-  // Vereinfachung 30.11.2026: kleiner, beschrifteter Knopf „Vorlesen“ in der Kopfzeile neben „Zurück“ (kein großer Balken); Tempo in den
-  // Einstellungen (Anzeige). Ohne Kopfzeile (Startseite) unter der Überschrift.
-  function varVorlesen(el, h, wurzel) {
-    if (!el || !window.VORLESEN || typeof window.VORLESEN.knopf !== 'function') return;
-    try {
-      h = h || el.querySelector(':scope > h2') || el.querySelector('h2');
-      var kopf = null;
-      el.querySelectorAll('.nav-kopf').forEach(function (k) { if (!kopf && !k.hidden && !k.closest('[hidden]') && (!h || (k.compareDocumentPosition(h) & 4))) kopf = k; });
-      var box = kopf || (h ? h.parentNode : el), l = window.VORLESEN.knopf(box, { wurzel: wurzel || el });
-      if (!l) return;
-      l.classList.add('var-vl');
-      if (kopf) { if (l.parentNode !== kopf || l !== kopf.lastElementChild) kopf.appendChild(l); }
-      else if (h && h.nextSibling !== l) box.insertBefore(l, h.nextSibling);
-    } catch (e) { /* Vorlesen ist eine Hilfe; Fehler darin dürfen die Seite nicht stören */ }
-  }
-  // Leistungs-Check Schritt für Schritt: nach jeder Frage neu unter die Frage (src/schritte.js zeichnet die Seite neu); im Ergebnis unter dessen Überschrift
-  function varVorlesenCheck() {
-    if (aktAnsicht !== 'leistungen') return;
-    var f = $('sfFrage');
-    if (f && !$('schritte').hidden) varVorlesen($('schritte'), f, $('schritte'));
-    // Ergebnis: die ganze Ergebnis-Ansicht mit allen Karten vorlesen, nicht nur Überschrift und ersten Satz (Bedienungsprüfung 05.12.2026, Fund 3)
-    else if ($('h-res') && !$('h-res').closest('[hidden]')) varVorlesen($('v-leistungen'), $('h-res'), $('ergebnis'));
-  }
   // Erststart-Hinweis: auf der Startseite unter die zwei Einstiege (die sollen ohne Blättern sichtbar sein), sonst wie in SoLo oben
   function varHinweis(a) {
     var n = $('firstNotice'), e = $('varEinstiege'); if (!n || !e) return;
@@ -6180,9 +6036,6 @@
     varHinweis(a);
     if (a === 'sen') senRender(false);
     if (a === 'briefe') ['brief-jc', 'brief-fk'].forEach(function (id) { if ($(id)) $(id).classList.add('var-aus'); });
-    if (a === 'start') varVorlesen($('v-start'), $('h-start'));
-    else if (a === 'leistungen') varVorlesenCheck();
-    else varVorlesen(varVlZiel(a));
   }
   function senOeffnen(seite) { senStapel = []; senSeite = seite; if (aktAnsicht === 'sen') senRender(true); else oeffneVon('sen', true); }
   function senWeiter(seite) { senStapel.push(senSeite); senSeite = seite; senRender(true); if (navBereit) Navigation.melde(); }
@@ -6261,7 +6114,6 @@
     }));
     box.appendChild(dz);
     varTelefon(box);
-    varVorlesen($('v-sen'));
     if (fokus) { window.scrollTo(0, 0); var h = $('h-sen'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
   // ----- Kurzer Fragepfad im Leistungs-Check (Senioren-Prüfung 24.11.2026, Punkt 1): statt etwa 25 meist 12–15 Fragen -----

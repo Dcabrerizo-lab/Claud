@@ -48,9 +48,9 @@ const holen = (h, k) => new Promise((res, rej) => h.get(k, res, () => rej(new Er
   ck('Nach dem Laden: Status „an“ gemeldet, wartende Anfrage beantwortet', gemeldet === 'an' && frueh === alt['lotse.state']);
   ck('Umstellung: lotse.* verschlüsselt im Speicher', ['lotse.state', 'lotse.vorgaenge', 'lotse.ack'].every((k) => s1.m.get(k).startsWith('SOLOG1:')), Object.fromEntries(s1.m));
   ck('Umstellung: kein Klartext mehr', ![...s1.m.values()].some((v) => v.includes('Erika')));
-  ck('Umstellung: Vorlesetempo und fremde Schlüssel bleiben im Klartext', s1.m.get('lotse.vorlesenTempo') === 'langsam' && s1.m.get('fremd.app') === 'bleibt');
+  ck('Umstellung: fremde Schlüssel bleiben im Klartext, altes Vorlesetempo (Vorlesen entfernt 08.12.2026) wird verschlüsselt', s1.m.get('fremd.app') === 'bleibt' && String(s1.m.get('lotse.vorlesenTempo')).indexOf('SOLOG1:') === 0);
   ck('Umstellung: Werte lesbar wie vorher', (await holen(h1, 'lotse.state')) === alt['lotse.state'] && (await holen(h1, 'lotse.ack')) === '1');
-  ck('Umstellung gezählt', h1.info().umgestellt === 3, h1.info());
+  ck('Umstellung gezählt (mit altem Vorlesetempo)', h1.info().umgestellt === 4, h1.info());
 
   // 3. Schreiben, Reihenfolge, Löschen
   let okN = 0;

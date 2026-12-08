@@ -112,8 +112,8 @@ const anlegen = (A, name) => {
   const alt = { s: { adults: 2, kids: 0, miete: '640', gdb: '80', bezug: {} }, p: { name: 'Erika Klartext' }, e: true };
   const mem3 = { 'lotse.state': JSON.stringify(alt), 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.checkWeg': 'alles', 'lotse.vorlesenTempo': 'langsam' };
   const D = app(mem3, fakeIdb(ablage));
-  ck('[geraet] Umstellung: alle lotse.*-Werte verschlüsselt (außer Vorlesetempo)', await bis(() => Object.keys(mem3).filter((k) => k.startsWith('lotse.') && k !== 'lotse.vorlesenTempo').every((k) => mem3[k].startsWith('SOLOG1:'))), mem3);
-  ck('[geraet] Umstellung: kein Klartext mehr, Sprache und Vorlesetempo bleiben lesbar', !JSON.stringify(mem3).includes('Erika') && mem3['lotse-lang'] === 'de' && mem3['lotse.vorlesenTempo'] === 'langsam');
+  ck('[geraet] Umstellung: alle lotse.*-Werte verschlüsselt (auch das alte Vorlesetempo, Vorlesen entfernt 08.12.2026)', await bis(() => Object.keys(mem3).filter((k) => k.startsWith('lotse.')).every((k) => mem3[k].startsWith('SOLOG1:'))), mem3);
+  ck('[geraet] Umstellung: kein Klartext mehr, nur die Sprache bleibt lesbar', !JSON.stringify(mem3).includes('Erika') && !JSON.stringify(mem3).includes('langsam') && mem3['lotse-lang'] === 'de');
   ck('[geraet] Umstellung: alte Angaben in der App (Miete 640)', await bis(() => D.d.getElementById('miete').value === '640'));
   einst(D);
   ck('[geraet] Anzeige „Verschlüsselt gespeichert: immer an“', await bis(() => D.d.getElementById('vgGeraet') && D.d.getElementById('vgGeraet').textContent.includes(DE['sich.geraet.an'])));

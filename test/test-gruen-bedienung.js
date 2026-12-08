@@ -1,6 +1,6 @@
 // SoLo Pflege & Rente: Bedienungsprüfung 05.12.2026 („Alles auf grün“, Bericht bedienung.md)
 // 1. Erst-Hinweis auf Unterseiten in voller Breite (SoLo und Variante, Fund 1) – Regel in src/template.html
-// 2. Vorlesen: Ergebnis liest alle Karten (Fund 3), Knopf auch auf Pflegegrad-Fragen, Unterseiten (Fund 4), mindestens 48 px (Fund 10)
+// 2. Vorlesen ist seit 08.12.2026 entfernt (Version 1.11.1): kein Knopf auf Ergebnis, Pflegegrad-Fragen und Unterseiten, auch wenn das Gerät eine Stimme hat
 // 3. Große Schrift +28 % und untere Leiste in rem (Funde 5, 11)
 // 4. „Ihre Angaben“ kurz mit „Antworten ändern“ (Fund 7)
 // 5. Fragen für Rentner: Geburtsjahr bei „allein“, Rente zuerst, Jobcenter zuletzt (Fund 8)
@@ -28,7 +28,7 @@ check('Variante: kein zusätzlicher Rand im Absatz des Hinweises', !/#firstNotic
 const px = (re) => { const m = re.exec(stil); return m ? Number(m[1]) : 0; };
 check('Große Schrift: Wurzel 21 px (mit .app.big 1.1rem = 23,1 px, +28 % gegenüber 18 px)', px(/html\.var-pflege\.big \{ font-size: (\d+)px/) >= 21 && /\.var-pflege \.app\.big \{ font-size: 1\.1rem; \}/.test(stil));
 check('Untere Leiste in rem (wächst mit), nicht mehr an vw gebunden', /\.var-pflege \.appnav button \{ min-width: 0; font-size: \.9rem;/.test(stil) && !/3\.7vw/.test(stil));
-check('Vorlesen-Knopf mindestens 48 px', /\.var-pflege \.var-vl \.vl-knopf \{[^}]*min-height: 48px/.test(stil) && !/\.var-vl \.vl-knopf \{[^}]*min-height: 44px/.test(stil));
+check('Kein Stil mehr für Vorlesen-Knöpfe (Vorlesen entfernt)', !/\.vl-(knopf|leiste|tempo)|\.var-vl/.test(stil + tpl));
 check('Aufklappbare Zeilen, PDF wählen, Text einfügen mindestens 48 px', /\.var-pflege \.app summary \{ min-height: 48px !important; \}/.test(stil) && /#elPdf, #elPaste/.test(stil));
 check('Telefon-Knopf bricht bei 200 % um', /\.var-pflege :is\(\.sen-tel-nr, \.var-tel-nr\) \{ white-space: normal; \}/.test(stil));
 check('„Geprüft“ nicht an jeder Karte', /\.var-pflege #cards details\.siegel \{ display: none; \}/.test(stil));
@@ -52,7 +52,7 @@ const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><
     w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
     Object.defineProperty(w.navigator, 'languages', { value: ['de-DE', 'de'], configurable: true });
     Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } }, configurable: true });
-    // Sprachausgabe nachbilden: gesprochene Texte sammeln
+    // Sprachausgabe des Geräts nachbilden: Auch mit Stimme darf die App nichts vorlesen (Vorlesen entfernt 08.12.2026)
     w.__gesprochen = [];
     const synth = { speaking: false, pending: false, paused: false, getVoices: () => [{ lang: 'de-DE', name: 'Test', localService: true, default: true, voiceURI: 'de' }],
       speak(u) { w.__gesprochen.push(u.text); setTimeout(() => { if (u.onend) u.onend({}); }, 0); }, cancel() {}, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {} };
@@ -97,38 +97,29 @@ const bis = async (f) => { for (let i = 0; i < 250 && !f(); i++) await warte(20)
   check('„Weitere Möglichkeiten“ unter „Ergebnis zeigen“, nicht über der Überschrift', posErg > 0 && (posLeiste < 0 || posLeiste > posErg));
   check('Wohnort ohne „Mietenstufe“', !/Mietenstufe/.test(box.textContent));
 
-  // Ergebnis: Vorlesen liest alle Karten
+  // Ergebnis: kein Vorlesen-Knopf (Vorlesen entfernt 08.12.2026)
+  const keinVl = () => { const k = d.body.cloneNode(true); k.querySelectorAll('script, style').forEach((x) => x.remove()); return !d.querySelector('.vl-knopf, .vl-leiste, .var-vl, .solo-vl') && !/vorlesen/i.test(k.textContent); };
   $('sfErgebnis').click(); await bis(() => $('h-res') && !$('h-res').closest('[hidden]') && d.querySelector('#cards .card'));
   await warte(30);
-  const vl = [...d.querySelectorAll('#v-leistungen .vl-knopf')].find((b) => !b.closest('[hidden]'));
-  check('Ergebnis: Vorlesen-Knopf da', !!vl);
-  w.__gesprochen.length = 0;
-  if (vl) vl.click();
-  await bis(() => w.__gesprochen.length > 5);
-  await warte(100);
-  const gesagt = w.__gesprochen.join(' ');
-  const karte = d.querySelector('#cards .card h3, #cards .card summary');
-  check('Ergebnis: Vorlesen liest die Karten, nicht nur Überschrift und ersten Satz (vorher 2 Blöcke)', w.__gesprochen.length > 5 && !!karte && gesagt.indexOf(karte.textContent.trim().split(/[\s✓]+/)[0]) >= 0, [w.__gesprochen.length, karte && karte.textContent.trim().slice(0, 40), gesagt.slice(0, 300)]);
-  check('Ergebnis: „Geprüft“ wird nicht vorgelesen, „Zurück“ auch nicht', !/Geprüft/.test(gesagt) && !/Zurück/.test(gesagt));
-  if (vl && vl.getAttribute('aria-pressed') === 'true') vl.click();
+  check('Ergebnis: kein Vorlesen-Knopf, kein Wort „Vorlesen“', keinVl());
 
-  // Pflegegrad-Fragen: Knopf auf jeder Frage
+  // Pflegegrad-Fragen: kein Vorlesen-Knopf
   w.__solo.set({});
   $('appnav').querySelector('[data-ansicht="start"]').click(); await warte(20);
   $('goAngeh').click(); await warte(20); $('sen-angeh-pflege').click(); await warte(20); $('sen-pflegegrad-schaetzen').click(); await warte(30);
   const jahre = $('pa-jahre'); if (jahre) { jahre.value = '83'; jahre.dispatchEvent(new w.Event('input', { bubbles: true })); }
   const weiter = [...d.querySelectorAll('#pflegeAssist button')].find((b) => /Weiter/.test(b.textContent)); if (weiter) weiter.click();
   await warte(40);
-  const knopfDa = () => [...d.querySelectorAll('#v-pflege .vl-knopf')].some((b) => !b.closest('[hidden]'));
-  check('Pflegegrad: Vorlesen auf der ersten Frage', await bis(knopfDa));
+  check('Pflegegrad: Frage da, kein Vorlesen-Knopf', !!d.querySelector('#pflegeAssist .es-btn') && keinVl());
   const ant = [...d.querySelectorAll('#pflegeAssist .es-btn')].find((b) => !b.closest('[hidden]')); if (ant) ant.click();
   await warte(40);
-  check('Pflegegrad: Vorlesen auch auf der nächsten Frage (neu gezeichnet)', await bis(knopfDa), $('pa-q') && $('pa-q').textContent);
+  check('Pflegegrad: auch auf der nächsten Frage kein Vorlesen-Knopf', keinVl(), $('pa-q') && $('pa-q').textContent);
 
   // Einstellungen → Anzeige und Sprache
   $('appnav').querySelector('[data-ansicht="einst"]').click(); await warte(20);
   d.querySelector('#einstListe .zeile[data-seite="anzeige"]').click(); await warte(30);
-  check('Anzeige und Sprache: Vorlesen-Knopf auf der Unterseite', await bis(() => !!d.querySelector('#es-anzeige .vl-knopf')));
+  check('Anzeige und Sprache: kein Vorlesen-Knopf, kein Schalter „Langsam vorlesen“', !!$('bigBtn') && keinVl() && !$('varTempo') && !$('vlEinst'));
+  check('Gerätestimme wurde nie benutzt', w.__gesprochen.length === 0, w.__gesprochen);
 
   check('Keine Skriptfehler', errors.length === 0, errors);
 

@@ -173,7 +173,7 @@ Reicht „Bitte vor dem Absenden prüfen“?
 
 **P. Zweite App „SoLo Pflege & Rente“ (ergänzt am 05.12.2026)**
 
-Was die App ist: Startseite mit zwei Einstiegen („Ich brauche selbst Hilfe“, „Ich pflege einen Angehörigen“), Anrede „Sie“, große Schrift, Vorlesen.
+Was die App ist: Startseite mit zwei Einstiegen („Ich brauche selbst Hilfe“, „Ich pflege einen Angehörigen“), Anrede „Sie“, große Schrift (Vorlesen seit 08.12.2026 entfernt).
 Inhalte: Leistungs-Check für Pflege, Rente, Behinderung und Geld im Alter (15 Karten, mit Kindern eine weitere), Pflegegrad einschätzen, Leistungen je Pflegegrad,
 Pflegegrad beantragen, Hilfen für pflegende Angehörige, Briefe (auch Pflegekasse, Rentenversicherung, Versorgungsamt, Krankenkasse), „Mein Ordner“ mit Fristen.
 Keine Leistungen für Kinder, kein „Geld und Schulden“. Eigene App-Kennung `com.Sozialleistungslotse.pflege`, Verkäufer wie bei SoLo (Google: David, Apple: Natascha).
@@ -184,7 +184,7 @@ Was bis zur Prüfung schon vorsichtig eingestellt ist (Entscheidungen vom 05.12.
 |---|---|
 | Widerspruch in der Pflege-App | bis zur Anwaltsprüfung nur **fristwahrend ohne Begründung**, dazu eine Liste für die Beratung (wie SoLo Privatansicht, A1). Wird in einem eigenen Arbeitszweig umgesetzt; die Store-Texte bewerben keine Begründung. |
 | Zweckbestimmung | schriftlich in `docs/ZWECKBESTIMMUNG-PFLEGE.md`; Store-Texte, Seite zur App und Hinweis in der App ohne medizinische Versprechen |
-| Datenschutzerklärung, Impressum | eigene Fassungen in Sie-Form: `docs/datenschutz-pflege.html` (Android/Web, David), `docs/datenschutz-pflege-ios.html` (iOS, Natascha); neu darin: Vorlesen (Stimme des Geräts, Online-Stimmen möglich), Pflegegutachten und Angaben über Angehörige, Schriftdaten der Google Play-Dienste |
+| Datenschutzerklärung, Impressum | eigene Fassungen in Sie-Form: `docs/datenschutz-pflege.html` (Android/Web, David), `docs/datenschutz-pflege-ios.html` (iOS, Natascha); neu darin: Pflegegutachten (Absatz zum Vorlesen am 08.12.2026 gestrichen, Funktion entfernt) und Angaben über Angehörige, Schriftdaten der Google Play-Dienste |
 | Nutzungsbedingungen | **Entwurf, nicht veröffentlicht, in der App nicht verlinkt:** `docs/entwuerfe/nutzungsbedingungen-pflege.html` (Entscheidung David: erst nach der Anwaltsprüfung) |
 | Store-Texte | `docs/STORE-PFLEGE.md` (Deutsch und 10 weitere Sprachen), ohne Preis |
 | Paschtu und Somali | in der Pflege-App ausgeblendet, bis übersetzt und muttersprachlich geprüft |

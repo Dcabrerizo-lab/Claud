@@ -1,18 +1,18 @@
 # Store-Texte in 13 Sprachen
 
-Stand: 01.12.2026 (Benchmark-Umsetzung, Paket „vorlesen“). Gilt für das **nächste Update** (erste Version mit Vorlesen in SoLo); bis dahin gelten die deutschen Texte in `docs/STORE.md`.
+Stand: 08.12.2026 (Vorlesen entfernt, Entscheidung David 08.12.2026, Version 1.11.1; vorher 01.12.2026 Benchmark-Umsetzung). Gilt für die volle Fassung, sobald sie in den Store kommt; bis dahin gelten die deutschen Texte in `docs/STORE.md`.
 Deutsch ist die Hauptsprache; die übrigen 12 Sprachen sind von Claude übersetzt und **nicht muttersprachlich geprüft** (wie in der App: besonders Dari, Farsi, Paschtu, Somali, Französisch). Jede Übersetzung sagt deshalb selbst, dass Übersetzungen Fehler enthalten können.
 
 | Regel | Umsetzung |
 |---|---|
 | Zahl der Leistungen | 32 (`test/karten.js`), in Kurzbeschreibung und Beschreibung jeder Sprache |
 | Pflege-Sprachen | Stand dieser Texte (1.10): Pflege in 11 Sprachen, Paschtu und Somali Deutsch. **Seit 02.12.2026 (Entscheidung David) hat SoLo Pflege in allen 13 Sprachen** (`src/lang/pflege/ps.json`, `so.json`); nur SoLo Pflege & Rente zeigt Pflege auf Paschtu und Somali weiter auf Deutsch. Bei der nächsten Überarbeitung den Satz „Pflege auf Paschtu und Somali noch deutsch“ aus den SoLo-Beschreibungen streichen. |
-| Vorlesen | nur mit Gerätestimme; jede Beschreibung sagt „wenn das Gerät eine Stimme für die Sprache hat“ (Paschtu, Somali und Dari haben auf vielen Geräten keine) |
+| Vorlesen | seit 08.12.2026 entfernt (Version 1.11.1): in keiner Beschreibung, keinen Neuigkeiten und keinen Schlüsselwörtern nennen |
 | Datenschutz | „Deine Angaben bleiben auf dem Gerät“, nicht „keine Datenübertragung“: Android-Texterkennung (ML Kit) sendet laut Google Diagnosedaten (siehe `docs/STORE.md`, Datensicherheit) |
 | Pflichtzeile Google Play | Quellen und „keine App einer Behörde“ am Ende jeder Beschreibung (answer/9514050, siehe `docs/STORE.md`) |
 | Anrede | Du; Dari, Farsi, Paschtu höflich (wie in der App) |
 | Store-Sprachen | Google Play und App Store bieten nicht jede Sprache an (App Store z. B. kein Dari, Farsi, Paschtu, Somali). Nur eintragen, wo die Sprache wählbar ist. Arabisch, Farsi und Dari sind rechts-nach-links: Text unverändert einfügen. |
-| Neuigkeiten | nennen nur das Vorlesen. **Vor dem Release** um die Neuerungen der übrigen gemergten Benchmark-Pakete ergänzen (Platz: je Sprache etwa 190 Zeichen) |
+| Neuigkeiten | Platzhalter „Kleine Verbesserungen und Fehlerbehebungen“. **Vor dem Release** durch die Neuerungen der Version ersetzen |
 
 Zeichenzahlen per Skript gezählt (Unicode-Zeichen, Zeilenumbrüche mitgezählt); `test/test-store-sprachen.js` prüft Grenzen, Kartenzahl, Pflege-Hinweis, Quellenzeile und dass alle 13 Sprachen da sind.
 
@@ -49,7 +49,7 @@ Geld, Schulden und Pflege
 Erste Schritte bei Pfändung, Mahnbescheid und Stromsperre, P-Konto, Haushaltsplan, Netto aus Brutto und Spartipps. Pflege: Leistungen je Pflegegrad und den Pflegegrad selbst einschätzen.
 
 Für alle gemacht
-13 Sprachen und Einfache Sprache: Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali. Amtsbegriffe bleiben deutsch. Der Bereich Pflege ist auf Paschtu und Somali noch deutsch. Große Schrift, Hell- und Dunkelmodus, starke Kontraste. Auf Wunsch liest SoLo vor, mit der Stimme deines Geräts, wenn es eine Stimme für deine Sprache hat.
+13 Sprachen und Einfache Sprache: Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Dari, Farsi, Paschtu und Somali. Amtsbegriffe bleiben deutsch. Der Bereich Pflege ist auf Paschtu und Somali noch deutsch. Große Schrift, Hell- und Dunkelmodus, starke Kontraste.
 
 Deine Daten bleiben bei dir
 Keine Anmeldung, keine Werbung, kein Tracking. Deine Angaben werden offline auf deinem Gerät berechnet und gespeichert, auch beim Scannen von Briefen.
@@ -61,14 +61,14 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(2.380 Zeichen)
+(2.280 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Neu: SoLo liest vor. Tippe auf den Lautsprecher oben auf einer Seite oder in einer Ergebnis-Karte. Es spricht die Stimme deines Geräts, auch ohne Internet. Langsamer vorlesen oder den Knopf ausblenden: Einstellungen → Anzeige und Sprache. Hat dein Gerät keine Stimme für deine Sprache, steht dort ein Hinweis.
+Kleine Verbesserungen und Fehlerbehebungen.
 ```
-(309 Zeichen)
+(43 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -80,9 +80,9 @@ Hilfen finden, Briefe prüfen
 ### App Store: Schlüsselwörter (max. 100, kommagetrennt)
 
 ```
-Wohngeld,Bürgergeld,Grundsicherung,Kinderzuschlag,Bescheid,Widerspruch,Pflegegrad,Pfändung,Vorlesen
+Wohngeld,Bürgergeld,Grundsicherung,Kinderzuschlag,Bescheid,Widerspruch,Pflegegrad,Pfändung,Rente
 ```
-(99 Zeichen)
+(96 Zeichen)
 
 
 ---
@@ -117,7 +117,7 @@ Money, debts and care
 First steps for account seizure, payment orders and power cuts, P-account, budget planner, net from gross pay and saving tips. Care: benefits for each care level and estimating the care level yourself.
 
 Made for everyone
-13 languages and plain German: German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, Dari, Farsi, Pashto and Somali. Official terms stay in German. The care section is still in German in Pashto and Somali. Translations may contain errors. Large text, light and dark mode, strong contrast. If you like, SoLo reads aloud with your device's voice, if it has a voice for your language.
+13 languages and plain German: German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, Dari, Farsi, Pashto and Somali. Official terms stay in German. The care section is still in German in Pashto and Somali. Translations may contain errors. Large text, light and dark mode, strong contrast.
 
 Your data stays with you
 No sign-up, no ads, no tracking. Your information is calculated and stored offline on your device, also when you scan letters.
@@ -129,14 +129,14 @@ Important: SoLo gives guidance, not legal advice. The office in charge decides o
 
 Sources: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo is not a government app.
 ```
-(2.468 Zeichen)
+(2.375 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-New: SoLo reads aloud. Tap the speaker at the top of a page or in a result card. Your device's voice speaks, even without internet. To read more slowly or hide the button: Settings → Display and language. If your device has no voice for your language, you will see a note there.
+Small improvements and bug fixes.
 ```
-(278 Zeichen)
+(33 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -185,7 +185,7 @@ Para, borçlar ve bakım
 Hesap haczi, ödeme emri ve elektrik kesintisinde ilk adımlar, P-hesabı, bütçe planı, brütten nete hesaplama ve tasarruf ipuçları. Bakım: bakım derecesine göre yardımlar ve bakım derecesini kendin tahmin etme.
 
 Herkes için
-13 dil ve Kolay Almanca: Almanca, İngilizce, Türkçe, Arapça, Rusça, Ukraynaca, Lehçe, Rumence, Fransızca, Darice, Farsça, Peştuca ve Somalice. Resmi terimler Almanca kalır. Bakım bölümü Peştuca ve Somalicede henüz Almanca. Çeviriler hata içerebilir. Büyük yazı, açık ve koyu mod, güçlü kontrast. İstersen SoLo, cihazında dilin için bir ses varsa, cihazının sesiyle sesli okur.
+13 dil ve Kolay Almanca: Almanca, İngilizce, Türkçe, Arapça, Rusça, Ukraynaca, Lehçe, Rumence, Fransızca, Darice, Farsça, Peştuca ve Somalice. Resmi terimler Almanca kalır. Bakım bölümü Peştuca ve Somalicede henüz Almanca. Çeviriler hata içerebilir. Büyük yazı, açık ve koyu mod, güçlü kontrast.
 
 Verilerin sende kalır
 Kayıt yok, reklam yok, takip yok. Bilgilerin cihazında çevrimdışı hesaplanır ve saklanır, mektup tararken de.
@@ -197,14 +197,14 @@ Tüm eyaletler. SoLo birçok yardım için yetkili kurumu posta koduna göre adr
 
 Kaynaklar: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo bir devlet kurumunun uygulaması değildir.
 ```
-(2.357 Zeichen)
+(2.276 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Yeni: SoLo sesli okur. Bir sayfanın üstündeki veya bir sonuç kartındaki hoparlöre dokun. Cihazının sesi okur, internet olmadan da. Daha yavaş okutmak veya düğmeyi gizlemek için: Ayarlar → Görünüm ve dil. Cihazında dilin için ses yoksa orada bir uyarı görürsün.
+Küçük iyileştirmeler ve hata düzeltmeleri.
 ```
-(260 Zeichen)
+(42 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -253,7 +253,7 @@ Wohngeld,Kindergeld,Bürgergeld,Almanya,sosyal yardım,çocuk parası,kira yard�
 خطوات أولى عند حجز الحساب وأمر الدفع وقطع الكهرباء، وحساب الحماية من الحجز (P-Konto)، وخطة الميزانية، وصافي الأجر من الإجمالي، ونصائح للتوفير. الرعاية: المساعدات حسب درجة الرعاية وتقدير درجة الرعاية بنفسك.
 
 للجميع
-13 لغة والألمانية المبسطة: الألمانية والإنجليزية والتركية والعربية والروسية والأوكرانية والبولندية والرومانية والفرنسية والدارية والفارسية والبشتو والصومالية. تبقى المصطلحات الرسمية بالألمانية. قسم الرعاية ما زال بالألمانية في البشتو والصومالية. قد تحتوي الترجمات على أخطاء. خط كبير، ووضع فاتح وداكن، وتباين قوي. وإن أردت يقرأ SoLo بصوت عالٍ بصوت جهازك، إذا كان فيه صوت للغتك.
+13 لغة والألمانية المبسطة: الألمانية والإنجليزية والتركية والعربية والروسية والأوكرانية والبولندية والرومانية والفرنسية والدارية والفارسية والبشتو والصومالية. تبقى المصطلحات الرسمية بالألمانية. قسم الرعاية ما زال بالألمانية في البشتو والصومالية. قد تحتوي الترجمات على أخطاء. خط كبير، ووضع فاتح وداكن، وتباين قوي.
 
 بياناتك تبقى معك
 لا تسجيل، لا إعلانات، لا تتبع. تُحسب بياناتك وتُحفظ دون إنترنت على جهازك، حتى عند مسح الرسائل.
@@ -265,14 +265,14 @@ Wohngeld,Kindergeld,Bürgergeld,Almanya,sosyal yardım,çocuk parası,kira yard�
 
 المصادر: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ليس تطبيقًا لجهة حكومية.
 ```
-(2.095 Zeichen)
+(2.031 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-جديد: SoLo يقرأ بصوت عالٍ. المس مكبّر الصوت أعلى الصفحة أو في بطاقة النتيجة. يتكلم صوت جهازك، حتى دون إنترنت. للقراءة ببطء أو لإخفاء الزر: الإعدادات ← العرض واللغة. إذا لم يكن في جهازك صوت للغتك، تجد هناك ملاحظة.
+تحسينات صغيرة وإصلاح أخطاء.
 ```
-(212 Zeichen)
+(27 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -321,7 +321,7 @@ SoLo пишет неформальные заявления на немецко�
 Первые шаги при аресте счёта, судебном приказе о платеже и отключении электричества, P-счёт, план бюджета, нетто из брутто и советы по экономии. Уход: выплаты по степеням ухода и самостоятельная оценка степени ухода.
 
 Для всех
-13 языков и простой немецкий: немецкий, английский, турецкий, арабский, русский, украинский, польский, румынский, французский, дари, фарси, пушту и сомали. Официальные термины остаются на немецком. Раздел об уходе на пушту и сомали пока на немецком. В переводах возможны ошибки. Крупный шрифт, светлая и тёмная тема, сильный контраст. По желанию SoLo читает вслух голосом твоего устройства, если на нём есть голос для твоего языка.
+13 языков и простой немецкий: немецкий, английский, турецкий, арабский, русский, украинский, польский, румынский, французский, дари, фарси, пушту и сомали. Официальные термины остаются на немецком. Раздел об уходе на пушту и сомали пока на немецком. В переводах возможны ошибки. Крупный шрифт, светлая и тёмная тема, сильный контраст.
 
 Твои данные остаются у тебя
 Без регистрации, без рекламы, без отслеживания. Твои данные рассчитываются и хранятся офлайн на твоём устройстве, в том числе при сканировании писем.
@@ -333,14 +333,14 @@ SoLo пишет неформальные заявления на немецко�
 
 Источники: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не приложение государственного органа.
 ```
-(2.502 Zeichen)
+(2.405 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Новое: SoLo читает вслух. Нажми на динамик вверху страницы или в карточке результата. Говорит голос твоего устройства, даже без интернета. Читать медленнее или скрыть кнопку: Настройки → Отображение и язык. Если на устройстве нет голоса для твоего языка, там будет подсказка.
+Небольшие улучшения и исправления ошибок.
 ```
-(275 Zeichen)
+(41 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -389,7 +389,7 @@ SoLo пише неформальні заяви німецькою. Так дл�
 Перші кроки при арешті рахунку, судовому наказі про сплату й відключенні електрики, P-рахунок, план бюджету, нетто з брутто й поради з економії. Догляд: виплати за ступенями догляду й самостійна оцінка ступеня догляду.
 
 Для всіх
-13 мов і проста німецька: німецька, англійська, турецька, арабська, російська, українська, польська, румунська, французька, дарі, фарсі, пушту й сомалі. Офіційні терміни залишаються німецькою. Розділ про догляд пушту й сомалі поки німецькою. У перекладах можливі помилки. Великий шрифт, світла й темна тема, сильний контраст. За бажанням SoLo читає вголос голосом твого пристрою, якщо на ньому є голос для твоєї мови.
+13 мов і проста німецька: німецька, англійська, турецька, арабська, російська, українська, польська, румунська, французька, дарі, фарсі, пушту й сомалі. Офіційні терміни залишаються німецькою. Розділ про догляд пушту й сомалі поки німецькою. У перекладах можливі помилки. Великий шрифт, світла й темна тема, сильний контраст.
 
 Твої дані залишаються в тебе
 Без реєстрації, без реклами, без стеження. Твої дані обчислюються й зберігаються офлайн на твоєму пристрої, також під час сканування листів.
@@ -401,14 +401,14 @@ SoLo пише неформальні заяви німецькою. Так дл�
 
 Джерела: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не застосунок державного органу.
 ```
-(2.470 Zeichen)
+(2.378 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Нове: SoLo читає вголос. Торкнися динаміка вгорі сторінки або в картці результату. Говорить голос твого пристрою, навіть без інтернету. Читати повільніше або сховати кнопку: Налаштування → Відображення і мова. Якщо на пристрої немає голосу для твоєї мови, там буде підказка.
+Невеликі покращення та виправлення помилок.
 ```
-(274 Zeichen)
+(43 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -457,7 +457,7 @@ Pieniądze, długi i opieka
 Pierwsze kroki przy zajęciu konta, nakazie zapłaty i odcięciu prądu, konto P, plan budżetu, netto z brutto i porady oszczędnościowe. Opieka: świadczenia według stopnia opieki i samodzielna ocena stopnia opieki.
 
 Dla wszystkich
-13 języków i prosty niemiecki: niemiecki, angielski, turecki, arabski, rosyjski, ukraiński, polski, rumuński, francuski, dari, farsi, paszto i somalijski. Terminy urzędowe pozostają po niemiecku. Dział opieki w paszto i somalijskim jest jeszcze po niemiecku. Tłumaczenia mogą zawierać błędy. Duża czcionka, tryb jasny i ciemny, mocny kontrast. Na życzenie SoLo czyta na głos głosem twojego urządzenia, jeśli ma ono głos dla twojego języka.
+13 języków i prosty niemiecki: niemiecki, angielski, turecki, arabski, rosyjski, ukraiński, polski, rumuński, francuski, dari, farsi, paszto i somalijski. Terminy urzędowe pozostają po niemiecku. Dział opieki w paszto i somalijskim jest jeszcze po niemiecku. Tłumaczenia mogą zawierać błędy. Duża czcionka, tryb jasny i ciemny, mocny kontrast.
 
 Twoje dane zostają u ciebie
 Bez rejestracji, bez reklam, bez śledzenia. Twoje dane są liczone i zapisywane offline na twoim urządzeniu, także przy skanowaniu pism.
@@ -469,14 +469,14 @@ Ważne: SoLo daje orientację, nie jest poradą prawną. O twoim prawie decyduje
 
 Źródła: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nie jest aplikacją urzędu.
 ```
-(2.578 Zeichen)
+(2.482 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Nowość: SoLo czyta na głos. Dotknij głośnika u góry strony lub w karcie wyniku. Mówi głos twojego urządzenia, także bez internetu. Wolniejsze czytanie lub ukrycie przycisku: Ustawienia → Wyświetlanie i język. Jeśli urządzenie nie ma głosu dla twojego języka, zobaczysz tam informację.
+Drobne ulepszenia i poprawki błędów.
 ```
-(284 Zeichen)
+(36 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -525,7 +525,7 @@ Bani, datorii și îngrijire
 Primii pași la poprirea contului, somația de plată și debranșarea curentului, contul P, planul de buget, net din brut și sfaturi de economisire. Îngrijire: prestații pe grade de îngrijire și estimarea singur a gradului de îngrijire.
 
 Pentru toți
-13 limbi și germană simplă: germană, engleză, turcă, arabă, rusă, ucraineană, poloneză, română, franceză, dari, farsi, paștună și somaleză. Termenii oficiali rămân în germană. Secțiunea despre îngrijire este încă în germană în paștună și somaleză. Traducerile pot conține greșeli. Text mare, mod luminos și întunecat, contrast puternic. Dacă vrei, SoLo citește cu voce tare cu vocea dispozitivului tău, dacă are o voce pentru limba ta.
+13 limbi și germană simplă: germană, engleză, turcă, arabă, rusă, ucraineană, poloneză, română, franceză, dari, farsi, paștună și somaleză. Termenii oficiali rămân în germană. Secțiunea despre îngrijire este încă în germană în paștună și somaleză. Traducerile pot conține greșeli. Text mare, mod luminos și întunecat, contrast puternic.
 
 Datele tale rămân la tine
 Fără cont, fără reclame, fără urmărire. Datele tale sunt calculate și salvate offline pe dispozitivul tău, și când scanezi scrisori.
@@ -537,14 +537,14 @@ Important: SoLo oferă orientare, nu consultanță juridică. Despre dreptul tă
 
 Surse: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nu este o aplicație a unei autorități.
 ```
-(2.634 Zeichen)
+(2.535 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Nou: SoLo citește cu voce tare. Atinge difuzorul din partea de sus a unei pagini sau dintr-un card de rezultat. Vorbește vocea dispozitivului tău, și fără internet. Pentru citire mai lentă sau pentru a ascunde butonul: Setări → Afișare și limbă. Dacă dispozitivul nu are o voce pentru limba ta, vezi acolo o notă.
+Mici îmbunătățiri și remedieri de erori.
 ```
-(313 Zeichen)
+(40 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -593,7 +593,7 @@ Argent, dettes et soins
 Premiers pas en cas de saisie sur compte, d’injonction de payer ou de coupure d’électricité, compte P, budget, net à partir du brut et conseils d’économie. Soins : aides selon le degré de dépendance et estimation du degré par toi-même.
 
 Pour tout le monde
-13 langues et allemand simplifié : allemand, anglais, turc, arabe, russe, ukrainien, polonais, roumain, français, dari, farsi, pachto et somali. Les termes officiels restent en allemand. La partie soins est encore en allemand en pachto et en somali. Les traductions peuvent contenir des erreurs. Grand texte, mode clair et sombre, contraste élevé. Si tu veux, SoLo lit à voix haute avec la voix de ton appareil, s’il a une voix pour ta langue.
+13 langues et allemand simplifié : allemand, anglais, turc, arabe, russe, ukrainien, polonais, roumain, français, dari, farsi, pachto et somali. Les termes officiels restent en allemand. La partie soins est encore en allemand en pachto et en somali. Les traductions peuvent contenir des erreurs. Grand texte, mode clair et sombre, contraste élevé.
 
 Tes données restent chez toi
 Pas d’inscription, pas de publicité, pas de pistage. Tes informations sont calculées et enregistrées hors ligne sur ton appareil, même quand tu scannes un courrier.
@@ -605,14 +605,14 @@ Important : SoLo est une orientation, pas un conseil juridique. C’est le servi
 
 Sources : gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo n’est pas une application d’une administration.
 ```
-(2.771 Zeichen)
+(2.675 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Nouveau : SoLo lit à voix haute. Touche le haut-parleur en haut d’une page ou dans une carte de résultat. La voix de ton appareil parle, même sans internet. Pour lire plus lentement ou masquer le bouton : Paramètres → Affichage et langue. Si ton appareil n’a pas de voix pour ta langue, une note s’y affiche.
+Petites améliorations et corrections de bugs.
 ```
-(308 Zeichen)
+(45 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -661,7 +661,7 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 گام‌های نخست هنگام توقیف حساب، حکم پرداخت و قطع برق، حساب P، پلان بودجه، خالص از ناخالص و نکته‌های صرفه‌جویی. مراقبت: کمک‌ها بر اساس درجه مراقبت و تخمین درجه مراقبت توسط خودتان.
 
 برای همه
-13 زبان و آلمانی ساده: آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، دری، فارسی، پشتو و سومالیایی. اصطلاحات اداری آلمانی می‌مانند. بخش مراقبت در پشتو و سومالیایی هنوز آلمانی است. ترجمه‌ها ممکن است اشتباه داشته باشند. متن بزرگ، حالت روشن و تیره، کنتراست قوی. در صورت تمایل SoLo با صدای دستگاه شما بلند می‌خواند، اگر دستگاه برای زبان شما صدا داشته باشد.
+13 زبان و آلمانی ساده: آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، دری، فارسی، پشتو و سومالیایی. اصطلاحات اداری آلمانی می‌مانند. بخش مراقبت در پشتو و سومالیایی هنوز آلمانی است. ترجمه‌ها ممکن است اشتباه داشته باشند. متن بزرگ، حالت روشن و تیره، کنتراست قوی.
 
 داده‌های شما نزد خودتان می‌ماند
 بدون ثبت‌نام، بدون اعلانات، بدون تعقیب. معلومات شما به‌صورت آفلاین روی دستگاهتان محاسبه و ذخیره می‌شود، حتی هنگام اسکن نامه‌ها.
@@ -673,14 +673,14 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo اپلیکیشن یک اداره دولتی نیست.
 ```
-(2.257 Zeichen)
+(2.163 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-تازه: SoLo با صدای بلند می‌خواند. روی بلندگو در بالای صفحه یا در کارت نتیجه بزنید. صدای دستگاه شما می‌خواند، حتی بدون انترنت. برای خواندن آهسته‌تر یا پنهان کردن دکمه: تنظیمات ← نمایش و زبان. اگر دستگاه برای زبان شما صدا نداشته باشد، آنجا یک توضیح می‌بینید.
+بهبودهای کوچک و رفع اشکال.
 ```
-(256 Zeichen)
+(26 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -729,7 +729,7 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 گام‌های نخست هنگام توقیف حساب، حکم پرداخت و قطع برق، حساب P، برنامه بودجه، خالص از ناخالص و نکته‌های صرفه‌جویی. مراقبت: کمک‌ها بر اساس درجه مراقبت و تخمین درجه مراقبت توسط خودتان.
 
 برای همه
-13 زبان و آلمانی ساده: آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، دری، فارسی، پشتو و سومالیایی. اصطلاحات اداری آلمانی می‌مانند. بخش مراقبت در پشتو و سومالیایی هنوز آلمانی است. ترجمه‌ها ممکن است اشتباه داشته باشند. متن بزرگ، حالت روشن و تیره، کنتراست قوی. در صورت تمایل SoLo با صدای دستگاه شما بلند می‌خواند، اگر دستگاه برای زبان شما صدا داشته باشد.
+13 زبان و آلمانی ساده: آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، دری، فارسی، پشتو و سومالیایی. اصطلاحات اداری آلمانی می‌مانند. بخش مراقبت در پشتو و سومالیایی هنوز آلمانی است. ترجمه‌ها ممکن است اشتباه داشته باشند. متن بزرگ، حالت روشن و تیره، کنتراست قوی.
 
 داده‌های شما نزد خودتان می‌ماند
 بدون ثبت‌نام، بدون تبلیغات، بدون ردیابی. اطلاعات شما به‌صورت آفلاین روی دستگاهتان محاسبه و ذخیره می‌شود، حتی هنگام اسکن نامه‌ها.
@@ -741,14 +741,14 @@ SoLo درخواست‌های غیررسمی به آلمانی می‌نویسد.
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(2.260 Zeichen)
+(2.166 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-تازه: SoLo بلند می‌خواند. روی بلندگو در بالای صفحه یا در کارت نتیجه بزنید. صدای دستگاه شما می‌خواند، حتی بدون اینترنت. برای خواندن آهسته‌تر یا پنهان کردن دکمه: تنظیمات ← نمایش و زبان. اگر دستگاه برای زبان شما صدا نداشته باشد، آنجا یک توضیح می‌بینید.
+بهبودهای کوچک و رفع اشکال.
 ```
-(249 Zeichen)
+(26 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -797,7 +797,7 @@ SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. �
 د حساب د بندیز، د تادیې د حکم او د برېښنا د قطع کېدو پر وخت لومړني ګامونه، P حساب، د بودجې پلان، له ناخالص څخه خالص او د سپما لارښوونې. پاملرنه: د پاملرنې د درجې له مخې مرستې او د پاملرنې د درجې پخپله اټکل.
 
 د ټولو لپاره
-13 ژبې او ساده آلماني: آلماني، انګلیسي، ترکي، عربي، روسي، اوکرایني، پولنډي، رومانیایي، فرانسوي، دري، فارسي، پښتو او سومالي. اداري اصطلاحات آلماني پاتې کېږي. د پاملرنې برخه په پښتو او سومالي کې لا هم آلماني ده. ژباړې ښايي تېروتنې ولري. لوی متن، روښانه او تیاره حالت، قوي کنتراست. که وغواړئ، SoLo ستاسو د وسیلې په غږ لوړ لولي، که وسیله ستاسو د ژبې لپاره غږ ولري.
+13 ژبې او ساده آلماني: آلماني، انګلیسي، ترکي، عربي، روسي، اوکرایني، پولنډي، رومانیایي، فرانسوي، دري، فارسي، پښتو او سومالي. اداري اصطلاحات آلماني پاتې کېږي. د پاملرنې برخه په پښتو او سومالي کې لا هم آلماني ده. ژباړې ښايي تېروتنې ولري. لوی متن، روښانه او تیاره حالت، قوي کنتراست.
 
 ستاسو معلومات له تاسو سره پاتې کېږي
 نه نوم لیکنه، نه اعلانونه، نه تعقیب. ستاسو معلومات له انټرنېټ پرته ستاسو په وسیله کې حسابېږي او ساتل کېږي، د لیکونو د سکن پر وخت هم.
@@ -809,14 +809,14 @@ SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. �
 
 سرچینې: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo د کومې دولتي ادارې اپلیکیشن نه دی.
 ```
-(2.271 Zeichen)
+(2.189 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-نوی: SoLo په لوړ غږ لولي. د پاڼې په سر یا د پایلې په کارت کې پر سپیکر ټک وکړئ. ستاسو د وسیلې غږ لولي، له انټرنېټ پرته هم. د ورو لوستلو یا د تڼۍ پټولو لپاره: تنظیمات ← ښودنه او ژبه. که ستاسو وسیله ستاسو د ژبې لپاره غږ ونه لري، هلته یوه یادونه ګورئ.
+کوچني ښه والي او د تېروتنو سمون.
 ```
-(247 Zeichen)
+(32 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -865,7 +865,7 @@ Lacag, deyn iyo daryeel
 Tallaabooyinka ugu horreeya marka akoonka la qabto, amarka lacag bixinta iyo goynta korontada, akoonka P, qorshaha miisaaniyadda, saafiga oo laga xisaabiyo wadarta iyo talooyin keyd. Daryeel: gargaarka heer kasta oo daryeel iyo adiga oo qiyaasaya heerka daryeelka.
 
 Qof walba
-13 luqadood iyo Jarmal fudud: Jarmal, Ingiriis, Turki, Carabi, Ruush, Yukreeni, Boolish, Romaaniyaan, Faransiis, Dari, Faarsi, Bashtuu iyo Soomaali. Ereyada rasmiga ah waxay ku harayaan Jarmal. Qaybta daryeelka weli waa Jarmal marka la doorto Bashtuu ama Soomaali. Turjumaaduhu khaladaad ayay yeelan karaan. Qoraal weyn, hab iftiin iyo mugdi, kala duwanaansho xooggan. Haddii aad rabto, SoLo wuxuu kor ugu akhriyaa codka qalabkaaga, haddii uu leeyahay cod luqaddaada ah.
+13 luqadood iyo Jarmal fudud: Jarmal, Ingiriis, Turki, Carabi, Ruush, Yukreeni, Boolish, Romaaniyaan, Faransiis, Dari, Faarsi, Bashtuu iyo Soomaali. Ereyada rasmiga ah waxay ku harayaan Jarmal. Qaybta daryeelka weli waa Jarmal marka la doorto Bashtuu ama Soomaali. Turjumaaduhu khaladaad ayay yeelan karaan. Qoraal weyn, hab iftiin iyo mugdi, kala duwanaansho xooggan.
 
 Xogtaadu adiga ayay kula jirtaa
 Diiwaangelin ma jirto, xayeysiis ma jiro, la socod ma jiro. Xogtaada waxaa lagu xisaabiyaa laguna kaydiyaa offline qalabkaaga, xitaa marka aad sawirto waraaqaha.
@@ -877,14 +877,14 @@ Muhiim: SoLo waa hage, ma aha talo sharci. Xafiiska mas'uulka ah ayaa go'aamiya 
 
 Ilaha: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ma aha app hay'ad dowladeed.
 ```
-(2.779 Zeichen)
+(2.677 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Cusub: SoLo kor ayuu u akhriyaa. Taabo sameecadda korka bogga ama kaarka natiijada. Codka qalabkaaga ayaa hadla, xitaa internet la'aan. Si tartiib ah u akhrinta ama qarinta badhanka: Dejinta → Muuqaalka iyo luqadda. Haddii qalabkaagu aanu lahayn cod luqaddaada ah, halkaas ayaad ku arki doontaa ogeysiis.
+Horumarin yaryar iyo cilad-bixin.
 ```
-(304 Zeichen)
+(33 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 

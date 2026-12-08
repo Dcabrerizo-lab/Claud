@@ -5,7 +5,7 @@
 // 4. Brief (beide Apps): telefonische Begutachtung (§ 142a SGB XI), Medicproof (§ 23 Abs. 6 SGB XI), Einspruchsentscheidung der Familienkasse
 //    (§ 348 Nr. 1 AO, § 47 FGO), 4.5.16 nicht gelesen (Anlage 2 zu § 15 SGB XI)
 // 5. Pflege-App: SoLo-Datei (.solo) öffnet sauber, Angaben ohne Gegenstück werden nicht übernommen und genannt
-// 6. Pflege-App: „Mit Claude auswerten“ nirgends sichtbar; Vorlesen auf der Brief-Seite
+// 6. Pflege-App: „Mit Claude auswerten“ nirgends sichtbar; kein Vorlesen auf der Brief-Seite (entfernt 08.12.2026)
 // Erfundene Briefe: test/erweiterungen/muster/pflege-rot/ (P4, P5, K1, G2). Aufruf: node test/test-verkaufsreife-d.js
 'use strict';
 const fs = require('fs');
@@ -261,7 +261,7 @@ const woerter = (s) => s.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).len
     ok(T('Datei ohne fremde Angaben: nichts weggelassen, Inhalt gleich'), V.importieren(d2) === false && JSON.parse(d2['lotse.state']).s.pflegeOrt === 'zuhause');
   }
 
-  // ---------- 6. Claude nirgends sichtbar, Vorlesen auf der Brief-Seite ----------
+  // ---------- 6. Claude nirgends sichtbar, kein Vorlesen auf der Brief-Seite ----------
   {
     const a = app(html('pflege'), { claude: true }); await warte(80);
     const { $, d } = a, T = (x) => '[d-claude] ' + x;
@@ -270,7 +270,7 @@ const woerter = (s) => s.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).len
     for (const ansicht of ['briefe', 'leistungen', 'einstellungen', 'ordner']) { a.klick(d.querySelector('#appnav [data-ansicht="' + ansicht + '"]') || $('goBriefe')); await warte(30); ok(T(ansicht + ': „Claude“ nirgends sichtbar'), !claudeSichtbar().length, claudeSichtbar()); }
     a.klick(d.querySelector('#appnav [data-ansicht="start"]')); await warte(); a.klick($('goBriefe')); await warte(20); a.klick($('brief-pk')); await warte(20); a.klick($('elSelbst')); await warte(30);
     ok(T('Pflegekasse-Seite: „Claude“ nirgends sichtbar'), !claudeSichtbar().length, claudeSichtbar());
-    ok('[d-vorlesen] Brief-Seite der Pflege-App: Knopf „Vorlesen“ da', !!$('v-briefe').querySelector('.var-vl'));
+    ok('[d-vorlesen] Brief-Seite der Pflege-App: kein Knopf „Vorlesen“ (entfernt 08.12.2026)', !$('v-briefe').querySelector('.var-vl, .vl-knopf'));
     ok('[d-claude] ohne Skriptfehler', !a.errors.length, a.errors);
   }
 

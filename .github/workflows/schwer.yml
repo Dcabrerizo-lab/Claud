@@ -13,7 +13,7 @@ name: Schwere Tests
 # mit Bau und Start, ca. 15 Minuten). Befund: Issue mit Label „pruefung-netz“. Nur den Mitschnitt: Run workflow mit „nur_netz“.
 # Fototest (Job android-fotos): Musterbrief-Fotos mit ML Kit; allein per Knopfdruck mit „nur_fotos“ (docs/PRUEFUNGEN.md, „Fototest (ML Kit)“).
 # Variante „SoLo Pflege & Rente“ (docs/VARIANTE-PFLEGE.md): Run workflow mit „variante: pflege“ baut die Test-App der Variante
-# (com.Sozialleistungslotse.pflege.test) und läuft NUR im Emulator API 35: Netzmitschnitt (mit Vorlesen) und Emulator-Test (Start, Update,
+# (com.Sozialleistungslotse.pflege.test) und läuft NUR im Emulator API 35: Netzmitschnitt und Emulator-Test (Start, Update,
 # Angaben bleiben). Die Rechen- und Browsertests prüfen denselben Code wie bei SoLo und laufen dann nicht. Befund: Label „pruefung-netz-pflege“.
 on:
   workflow_call:

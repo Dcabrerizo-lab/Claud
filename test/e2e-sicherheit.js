@@ -22,7 +22,7 @@ const warte = (p, fn, arg, ms) => p.waitForFunction(fn, arg, { timeout: ms || 15
   const alt = { s: { adults: 2, kids: 1, miete: '640', plz: '90542', bezug: {} }, p: { name: 'Erika Klartext' }, e: true };
   await p.addInitScript((a) => { if (!sessionStorage.getItem('vorbereitet')) { sessionStorage.setItem('vorbereitet', '1'); localStorage.setItem('lotse.state', JSON.stringify(a)); localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('lotse-lang', 'de'); } }, alt);
   await p.goto(APP);
-  await warte(p, () => Object.keys(localStorage).filter((k) => k.indexOf('lotse.') === 0).every((k) => localStorage.getItem(k).indexOf('SOLOG1:') === 0 || k === 'lotse.vorlesenTempo'));
+  await warte(p, () => Object.keys(localStorage).filter((k) => k.indexOf('lotse.') === 0).every((k) => localStorage.getItem(k).indexOf('SOLOG1:') === 0));
   const roh = await p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
   ok('[geraet-web] Umstellung: alle lotse.*-Werte in localStorage verschlüsselt (SOLOG1:)', Object.keys(roh).filter((k) => k.startsWith('lotse.')).length >= 3 && Object.entries(roh).filter(([k]) => k.startsWith('lotse.')).every(([, v]) => v.startsWith('SOLOG1:')), roh);
   ok('Umstellung: kein Klartext mehr im Speicher', !JSON.stringify(roh).includes('Erika') && !JSON.stringify(roh).includes('90542'));

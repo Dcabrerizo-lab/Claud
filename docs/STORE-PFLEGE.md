@@ -1,6 +1,6 @@
 # Store-Unterlagen „SoLo Pflege & Rente“
 
-Stand: 05.12.2026. Entwurf für die **erste Veröffentlichung** der zweiten App (Android `com.Sozialleistungslotse.pflege`, iOS `com.Sozialleistungslotse.pflege`,
+Stand: 08.12.2026 (Vorlesen entfernt, Entscheidung David 08.12.2026; vorher 05.12.2026). Entwurf für die **erste Veröffentlichung** der zweiten App (Android `com.Sozialleistungslotse.pflege`, iOS `com.Sozialleistungslotse.pflege`,
 siehe `docs/VARIANTE-PFLEGE.md`). **Noch nichts davon ist in einem Store eingetragen.** Eintragen und Hochladen nur durch David bzw. nach seiner Freigabe.
 Die Texte gehen vor dem Start an den Anwalt (`docs/PRUEFUNG-ANWALT.md`, Fragen A5 und P1–P8).
 
@@ -17,7 +17,7 @@ Die Texte gehen vor dem Start an den Anwalt (`docs/PRUEFUNG-ANWALT.md`, Fragen A
 | Anschriften ehrlich | „für viele Leistungen“; „Wo die Stelle nicht sicher feststeht, nennt die App die Art der Stelle.“ |
 | Landesrecht | Blindengeld rechnet die App nach bayerischen Regeln und sagt das für andere Länder dazu. Ein Satz im Text. |
 | Sprachen | **11 Sprachen**: Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Farsi, Dari, dazu Einfache Sprache. **Paschtu und Somali sind in der Pflege-App ausgeblendet**, bis sie übersetzt und muttersprachlich geprüft sind (Entscheidung 05.12.2026). Die Zahl 11 gilt erst, wenn diese Ausblendung auf main ist; vor dem Eintragen prüfen. |
-| Vorlesen | „liest die Stimme Ihres Geräts vor, wenn es eine Stimme für die Sprache hat“. Kein „in allen Sprachen“. |
+| Vorlesen | gibt es nicht mehr (entfernt 08.12.2026). In keinem Text nennen, auch nicht in Schlüsselwörtern. |
 | Update-Zusage (§ 327f BGB) | „Die Regeln werden jedes Jahr zum Jahreswechsel geprüft und per Update aktualisiert.“ Quelle: https://www.gesetze-im-internet.de/bgb/__327f.html (Abruf 03.12.2026, wie `docs/STORE-START.md`). |
 | Pflichtzeile | Letzte Zeile: Quellen und „keine App einer Behörde oder Kasse“ (Google Play verlangt bei Apps mit staatlichen Informationen Quelle und Hinweis; answer/9514050, siehe `docs/STORE.md`). |
 | Übersetzungen | Von Claude übersetzt, **nicht muttersprachlich geprüft**. Jede fremdsprachige Fassung sagt, dass Übersetzungen Fehler enthalten können. Amtsbegriffe stehen in Klammern auf Deutsch. Arabisch, Farsi und Dari sind rechts-nach-links: Text unverändert einfügen. Der App Store bietet kein Farsi und kein Dari an: diese nur bei Google Play eintragen (darum dort keine Apple-Felder). |
@@ -79,14 +79,13 @@ Die Technik ist dieselbe wie bei SoLo (gleicher Code, gleiches Android-Manifest)
 | Daten verschlüsselt übertragen? | Es werden keine Daten übertragen. |
 | Können Nutzer das Löschen beantragen? | Ja für die Angaben in der App: „Meine Angaben löschen“ (geöffneter Vorgang), „Alles auf diesem Gerät löschen“ (alle Vorgänge und PIN) oder Deinstallation. Beim Anbieter liegen keine Daten. |
 | Berechtigungen (Android) | wie SoLo: `INTERNET` (WebView lädt die App über eine interne Adresse), `POST_NOTIFICATIONS` (erst nach „Ja, erinnern“), `RECEIVE_BOOT_COMPLETED`. Keine Kamera-Berechtigung, kein Speicherzugriff. Sicherung aus. |
-| Vorlesen | Die App übergibt den sichtbaren Text an die Sprachausgabe des Geräts (Android TextToSpeech, iOS AVSpeechSynthesizer) und sendet selbst nichts. **Möglich:** Ist auf dem Gerät eine Online-Stimme eingestellt, sendet die Sprachausgabe des Geräts den Text an ihren Anbieter. Das ist keine Erhebung durch die App, steht aber in der Datenschutzerklärung (mit dem Weg zum Abstellen). In der Pflege-App ist Vorlesen ein Hauptmerkmal; ein Netzmitschnitt **mit Vorlesen** steht noch aus. |
 | **Offener Punkt „möglich“: Schriftdaten der Google Play-Dienste** (Issue #275, wie SoLo) | In den Android-Einstellungen können bei der App unter „Datennutzung“ etwa 3 bis 4 MB stehen. Nach dem Befund bei SoLo lädt nicht die App, sondern laden die Google Play-Dienste Schriftdaten (vor allem eine Emoji-Schrift) von `fonts.gstatic.com`, und Android rechnet die Menge der App zu, die zuerst gefragt hat. Die WebView übergibt nur Name und Stärke der Schrift. Was die Play-Dienste beim Abruf mitsenden, ist nicht belegbar. Für die Angabe „Erhebt: Nein“ gilt deshalb wie bei SoLo: **vertretbar, aber nicht bewiesen**; für die Pflege-App gibt es noch **keine eigene Messung** (kein Netz- und kein Emulatortest der Variante). Vor dem Ausfüllen: Netzlauf der Pflege-Test-App. Der Satz dazu steht in der Datenschutzerklärung der Pflege-App. |
 | Apple, App-Datenschutz | „Daten werden nicht erfasst“ (`PrivacyInfo.xcprivacy` wie SoLo: kein Tracking, keine erhobenen Daten). Datenschutzrichtlinie: die iOS-Adresse oben. |
 | Quellen | wie `docs/STORE.md` (Google, „ML Kit – Android data disclosure“, Stand 15.07.2026, erneut abgerufen am 05.12.2026; Google Play Console-Hilfe, „Provide information for Google Play's Data safety section“) und `docs/PLAY-DATENSICHERHEIT.md` (Issue #275) |
 
 ## Barrierefreiheit
 
-Wie `docs/STORE-BARRIEREFREIHEIT.md` (gleicher Code). Für die Pflege-App zusätzlich: Grundschrift 18 px, Tippflächen mindestens 48 px, Knopf „Vorlesen“ auf jeder Seite.
+Wie `docs/STORE-BARRIEREFREIHEIT.md` (gleicher Code). Für die Pflege-App zusätzlich: Grundschrift 18 px, Tippflächen mindestens 48 px.
 Die Angaben bei Apple (Bedienungshilfen im Store-Eintrag) erst eintragen, nachdem die Pflege-App auf einem echten iPhone mit VoiceOver und großer Schrift geprüft ist.
 
 ## Hinweise für die Apple-Prüfung (Richtlinie 4.3(a))
@@ -105,7 +104,6 @@ Google Play Console-Hilfe, Richtlinie „Spam“, Abschnitt „Repetitive Conten
 | Startseite | Kacheln nach Themen | zwei Einstiege: „Ich brauche selbst Hilfe“, „Ich pflege einen Angehörigen“ |
 | Inhalt | 32 Leistungen, darunter Kindergeld, Kinderzuschlag, Elterngeld, Grundsicherungsgeld, BAföG | Pflege, Rente, Behinderung, Geld im Alter; **keine** Leistungen für Kinder, Arbeit und Ausbildung. Eigene Inhalte: Pflegegrad beantragen Schritt für Schritt, Hilfen für pflegende Angehörige, Briefe von Rentenversicherung, Versorgungsamt und Krankenkasse |
 | Anrede und Gestaltung | Du, normale Schrift | Sie, größere Grundschrift, größere Tippflächen, Telefonnummern zum Antippen, eigenes Symbol in Blau |
-| Vorlesen | in den Einstellungen | Knopf „Vorlesen“ auf der Startseite und auf jeder Seite |
 | Fragen | ausführlicher Fragebogen | kurzer Fragepfad, eine Frage pro Seite, ohne Fragen zu Kindern und Arbeit |
 
 Text für App Store Connect → „App-Review-Informationen“ → „Notizen“ (Englisch, zum Kopieren; vor dem Einreichen Build-Nummer eintragen und ein Bildschirmvideo vom echten iPhone anhängen):
@@ -122,20 +120,18 @@ The same seller also offers "SoLo – Sozialleistungslotse", a general benefits 
 - Audience: people aged 60+ and family carers, instead of families and working-age households.
 - Content: only care, pension, disability and old-age income. No child, family, work or education benefits. Own content that the other app does not have: applying for a care level step by step, support for family carers, letters from the pension insurance, the pension office (Versorgungsamt) and the health insurance fund.
 - Design for older users: formal address ("Sie"), larger base font, larger touch targets, tappable phone numbers, two entry points on the home screen ("Ich brauche selbst Hilfe", "Ich pflege einen Angehörigen"), a short question path with one question per screen.
-- Read-aloud button on every screen (device voice).
 A single combined app would force older users through content and wording made for families and young adults; that is why this audience gets its own app.
 
 4. HOW TO TEST (no login, no sample files)
 - Home → "Ich brauche selbst Hilfe" → "Welche Hilfen stehen mir zu?" → answer a few questions (e.g. born 1950, pension 900 €, rent 500 €, postcode 04109).
 - Home → "Ich pflege einen Angehörigen" → "Pflegegrad einschätzen" → answer the questions; the result says that the care insurance fund decides.
-- "Vorlesen" reads the visible page with the device voice.
 - Tab "Mein Ordner": deadlines, optional local reminders (permission asked only after "Ja, erinnern").
 
 5. NOT A MEDICAL APP
 The app has no medical purpose. It makes no diagnosis, gives no treatment or care advice, measures nothing and does not use HealthKit. The care-level estimate only adds up points defined by German social law from answers the user gives about everyday life; it is about entitlement to benefits. The app states that it is not legal or medical advice and that the insurance fund or authority decides.
 
 6. DATA PROCESSING ONLY ON THE DEVICE (GUIDELINE 5.1.1)
-Nothing is collected. No server, no account, no analytics, no tracking, no ads. Entries are stored encrypted on the device and marked as excluded from backups. Photos and PDFs are read on the device (Apple Vision) and deleted afterwards. Read-aloud uses AVSpeechSynthesizer. Privacy label: "Data Not Collected". Privacy policy: https://dcabrerizo-lab.github.io/Claud/datenschutz-pflege-ios.html
+Nothing is collected. No server, no account, no analytics, no tracking, no ads. Entries are stored encrypted on the device and marked as excluded from backups. Photos and PDFs are read on the device (Apple Vision) and deleted afterwards. Privacy label: "Data Not Collected". Privacy policy: https://dcabrerizo-lab.github.io/Claud/datenschutz-pflege-ios.html
 
 7. SELLER
 The seller is the account holder, Natascha Cabrerizo y Polo (individual), named as provider in the iOS imprint and privacy policy. David Cabrerizo (same address) is the technical developer.
@@ -168,7 +164,7 @@ Vor dem Hochladen jedes Bild ansehen. Wird die Bedienung geändert (andere Arbei
 | Anwaltsprüfung der Texte (A5, P1–P8), danach erst eintragen | David / Anwalt |
 | Kategorie, Preis | David |
 | „11 Sprachen“ erst richtig, wenn Paschtu und Somali in der Pflege-App ausgeblendet sind | Claude (anderer Arbeitszweig) |
-| Netzmitschnitt der Pflege-Test-App, mit Vorlesen; danach Datensicherheit ausfüllen | Claude nach Freigabe der Workflows |
+| Netzmitschnitt der Pflege-Test-App; danach Datensicherheit ausfüllen | Claude nach Freigabe der Workflows |
 | Muttersprachliche Prüfung der 10 Übersetzungen | David |
 | Apple: Frage zu medizinischen Informationen im Alters-Fragebogen, Erklärung zu Gesundheits-Apps bei Google | David nach P3 |
 
@@ -188,18 +184,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-Pflegegrad, Rente, Grundsicherung: Hilfen finden. Offline, mit Vorlesen.
+Pflegegrad, Rente, Grundsicherung: Hilfen finden. Offline, große Schrift.
 ```
-(72 Zeichen)
+(73 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-Hilfe bei Pflege und Geld im Alter – für Sie und für pflegende Angehörige. SoLo Pflege & Rente zeigt, welche Leistungen in Frage kommen und wo Sie sie beantragen. Offline, ohne Konto, mit großer Schrift und Vorlesen.
+Hilfe bei Pflege und Geld im Alter – für Sie und für pflegende Angehörige. SoLo Pflege & Rente zeigt, welche Leistungen in Frage kommen und wo Sie sie beantragen. Offline, ohne Konto, mit großer Schrift.
 
 ✓ Zwei klare Wege: „Ich brauche selbst Hilfe“ und „Ich pflege einen Angehörigen“
 ✓ Ihre Daten bleiben auf Ihrem Gerät
-✓ Vorlesen und große Schrift
+✓ Große Schrift und große Knöpfe
 
 Welche Hilfen stehen mir zu?
 Wenige Fragen, eine Frage pro Seite. Sie sehen, was wahrscheinlich, möglich oder unwahrscheinlich ist, meist mit ungefährem Betrag, den nächsten Schritten und den nötigen Unterlagen. Zum Beispiel: Pflegegeld und weitere Leistungen der Pflegekasse, Hilfe zur Pflege, Grundsicherung im Alter und bei Erwerbsminderung, Wohngeld, Erwerbsminderungsrente, Schwerbehindertenausweis, Befreiung vom Rundfunkbeitrag und von Zuzahlungen.
@@ -220,7 +216,7 @@ Wo muss ich hin?
 Mit Ihrer Postleitzahl nennt die App für viele Leistungen die zuständige Stelle mit Anschrift, in ganz Deutschland und ohne Internet. Wo die Stelle nicht sicher feststeht, nennt die App die Art der Stelle.
 
 Leicht zu bedienen
-Anrede „Sie“, große Schrift, große Knöpfe, heller und dunkler Modus, Telefonnummern zum Antippen. Auf Wunsch liest die Stimme Ihres Geräts die Seite vor, wenn es eine Stimme für die Sprache hat. 11 Sprachen: Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Farsi und Dari, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch.
+Anrede „Sie“, große Schrift, große Knöpfe, heller und dunkler Modus, Telefonnummern zum Antippen. 11 Sprachen: Deutsch, Englisch, Türkisch, Arabisch, Russisch, Ukrainisch, Polnisch, Rumänisch, Französisch, Farsi und Dari, dazu Einfache Sprache. Amtsbegriffe bleiben deutsch.
 
 Ihre Daten bleiben bei Ihnen
 Kein Konto, keine Werbung, kein Tracking. Die App rechnet und speichert offline auf Ihrem Gerät, verschlüsselt. Auch Briefe und Gutachten werden nur auf dem Gerät gelesen.
@@ -231,14 +227,14 @@ Wichtig: Die App ist eine Orientierung zu Sozialleistungen. Sie ist keine Rechts
 
 Quellen: gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente ist keine App einer Behörde oder Kasse.
 ```
-(2.956 Zeichen)
+(2.850 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Erste Version von SoLo Pflege & Rente: Hilfen bei Pflege und im Alter finden, Pflegegrad einschätzen, Leistungen der Pflegekasse, Hilfen für pflegende Angehörige, Briefe verstehen und Fristen merken. Mit großer Schrift und Vorlesen (Stimme Ihres Geräts, Einstellungen → Anzeige und Sprache).
+Erste Version von SoLo Pflege & Rente: Hilfen bei Pflege und im Alter finden, Pflegegrad einschätzen, Leistungen der Pflegekasse, Hilfen für pflegende Angehörige, Briefe verstehen und Fristen merken. Mit großer Schrift und großen Knöpfen.
 ```
-(291 Zeichen)
+(238 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -250,16 +246,16 @@ Pflegegrad, Hilfen im Alter
 ### App Store: Schlüsselwörter (max. 100)
 
 ```
-Pflegegeld,Pflegekasse,Grundsicherung,Wohngeld,Angehörige,Erwerbsminderung,Antrag,Senioren,Vorlesen
+Pflegegeld,Pflegekasse,Grundsicherung,Wohngeld,Angehörige,Erwerbsminderung,Antrag,Senioren,Rente
 ```
-(99 Zeichen)
+(96 Zeichen)
 
 ### App Store: Werbetext (max. 170)
 
 ```
-Hilfe bei Pflege und Geld im Alter: Leistungen finden, Pflegegrad einschätzen, Briefe verstehen. Offline, ohne Konto, mit großer Schrift und Vorlesen.
+Hilfe bei Pflege und Geld im Alter: Leistungen finden, Pflegegrad einschätzen, Briefe verstehen. Offline, ohne Konto, mit großer Schrift.
 ```
-(150 Zeichen)
+(137 Zeichen)
 
 ---
 
@@ -275,18 +271,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-Care level, pension, basic income in Germany. Offline, with read-aloud.
+Care level, pension, basic income in Germany. Offline, large text.
 ```
-(71 Zeichen)
+(66 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-Help with care and money in old age in Germany – for you and for family carers. SoLo Pflege & Rente shows which benefits may apply and where to apply. Offline, no account, large text and read-aloud.
+Help with care and money in old age in Germany – for you and for family carers. SoLo Pflege & Rente shows which benefits may apply and where to apply. Offline, no account, large text.
 
 ✓ Two clear paths: “I need help myself” and “I care for a family member”
 ✓ Your data stays on your device
-✓ Read-aloud and large text
+✓ Large text and large buttons
 
 Which benefits can I get?
 A few questions, one per page. You see what is likely, possible or unlikely, usually with an approximate amount, the next steps and the documents you need. For example: care allowance (Pflegegeld) and other benefits of the care insurance fund (Pflegekasse), help with care (Hilfe zur Pflege), basic income in old age and with reduced earning capacity (Grundsicherung), housing benefit (Wohngeld), reduced earning capacity pension (Erwerbsminderungsrente), the disabled person's pass (Schwerbehindertenausweis), exemption from the broadcasting fee and from co-payments.
@@ -307,7 +303,7 @@ Where do I go?
 With your postcode the app names the office in charge with its address for many benefits, across Germany and without internet. Where the office is not certain, the app names the type of office.
 
 Easy to use
-Formal address, large text, large buttons, light and dark mode, phone numbers you can tap. If you like, your device's voice reads the page aloud, if it has a voice for the language. 11 languages: German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, Farsi and Dari, plus plain German. Official terms stay in German. Translations may contain errors.
+Formal address, large text, large buttons, light and dark mode, phone numbers you can tap. 11 languages: German, English, Turkish, Arabic, Russian, Ukrainian, Polish, Romanian, French, Farsi and Dari, plus plain German. Official terms stay in German. Translations may contain errors.
 
 Your data stays with you
 No account, no ads, no tracking. The app calculates and stores offline on your device, encrypted. Letters and assessments are read on the device only.
@@ -318,14 +314,14 @@ Important: the app gives orientation on social benefits. It is not legal advice 
 
 Sources: gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente is not an app of a public authority or an insurance fund.
 ```
-(3.012 Zeichen)
+(2.909 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-First version of SoLo Pflege & Rente: find benefits for care and old age, estimate the care level, benefits of the care insurance fund, help for family carers, understand letters and remember deadlines. With large text and read-aloud (your device's voice, Einstellungen → Anzeige und Sprache).
+First version of SoLo Pflege & Rente: find benefits for care and old age, estimate the care level, benefits of the care insurance fund, help for family carers, understand letters and remember deadlines. With large text and large buttons.
 ```
-(293 Zeichen)
+(237 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -337,16 +333,16 @@ Care level & help in old age
 ### App Store: Schlüsselwörter (max. 100)
 
 ```
-Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,carer,pension,Germany,benefits,senior,read aloud
+Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,carer,pension,Germany,benefits,senior,old age
 ```
-(94 Zeichen)
+(91 Zeichen)
 
 ### App Store: Werbetext (max. 170)
 
 ```
-Help with care and money in old age in Germany: find benefits, estimate the care level, understand letters. Offline, no account, large text and read-aloud.
+Help with care and money in old age in Germany: find benefits, estimate the care level, understand letters. Offline, no account, large text.
 ```
-(155 Zeichen)
+(140 Zeichen)
 
 ---
 
@@ -362,18 +358,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-Bakım derecesi, emeklilik, temel güvence. Çevrimdışı, sesli okuma ile.
+Bakım derecesi, emeklilik, temel güvence. Çevrimdışı, büyük yazı.
 ```
-(70 Zeichen)
+(65 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-Almanya'da bakım ve yaşlılıkta geçim için yardım – sizin için ve yakınına bakanlar için. SoLo Pflege & Rente hangi yardımların söz konusu olabileceğini ve nereye başvuracağınızı gösterir. Çevrimdışı, hesapsız, büyük yazı ve sesli okuma ile.
+Almanya'da bakım ve yaşlılıkta geçim için yardım – sizin için ve yakınına bakanlar için. SoLo Pflege & Rente hangi yardımların söz konusu olabileceğini ve nereye başvuracağınızı gösterir. Çevrimdışı, hesapsız, büyük yazı ile.
 
 ✓ İki açık yol: “Benim yardıma ihtiyacım var” ve “Bir yakınıma bakıyorum”
 ✓ Verileriniz cihazınızda kalır
-✓ Sesli okuma ve büyük yazı
+✓ Büyük yazı ve büyük düğmeler
 
 Hangi yardımları alabilirim?
 Az sayıda soru, her sayfada bir soru. Neyin muhtemel, mümkün veya düşük ihtimalli olduğunu görürsünüz; çoğunlukla yaklaşık tutar, sonraki adımlar ve gerekli belgelerle birlikte. Örneğin: bakım parası (Pflegegeld) ve bakım sigortasının (Pflegekasse) diğer yardımları, bakım yardımı (Hilfe zur Pflege), yaşlılıkta ve çalışma gücü azaldığında temel güvence (Grundsicherung), kira yardımı (Wohngeld), malulen emeklilik (Erwerbsminderungsrente), ağır engelli kimliği (Schwerbehindertenausweis), yayın ücretinden ve katkı paylarından muafiyet.
@@ -394,7 +390,7 @@ Nereye gitmeliyim?
 Posta kodunuzla uygulama, birçok yardım için yetkili kurumu adresiyle birlikte gösterir; tüm Almanya'da ve internetsiz. Kurum kesin değilse uygulama kurumun türünü söyler.
 
 Kullanımı kolay
-“Siz” hitabı, büyük yazı, büyük düğmeler, açık ve koyu mod, dokunulabilir telefon numaraları. İsterseniz cihazınızın sesi sayfayı okur; cihazda o dil için ses varsa. 11 dil: Almanca, İngilizce, Türkçe, Arapça, Rusça, Ukraynaca, Lehçe, Rumence, Fransızca, Farsça ve Darice, ayrıca kolay Almanca. Resmî terimler Almanca kalır. Çevirilerde hata olabilir.
+“Siz” hitabı, büyük yazı, büyük düğmeler, açık ve koyu mod, dokunulabilir telefon numaraları. 11 dil: Almanca, İngilizce, Türkçe, Arapça, Rusça, Ukraynaca, Lehçe, Rumence, Fransızca, Farsça ve Darice, ayrıca kolay Almanca. Resmî terimler Almanca kalır. Çevirilerde hata olabilir.
 
 Verileriniz sizde kalır
 Hesap yok, reklam yok, izleme yok. Uygulama cihazınızda çevrimdışı hesaplar ve şifreli olarak saklar. Mektuplar ve raporlar da yalnızca cihazda okunur.
@@ -405,14 +401,14 @@ Hukuki durum 2026. Kurallar her yıl yılbaşında kontrol edilir ve güncelleni
 
 Kaynaklar: gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente bir resmî kurumun veya sigortanın uygulaması değildir.
 ```
-(2.991 Zeichen)
+(2.907 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-SoLo Pflege & Rente'nin ilk sürümü: bakım ve yaşlılık için yardımları bulun, bakım derecesini tahmin edin, bakım sigortasının yardımları, yakınına bakanlar için destek, mektupları anlayın ve süreleri kaydedin. Büyük yazı ve sesli okuma ile (cihazınızın sesi, Einstellungen → Anzeige und Sprache).
+SoLo Pflege & Rente'nin ilk sürümü: bakım ve yaşlılık için yardımları bulun, bakım derecesini tahmin edin, bakım sigortasının yardımları, yakınına bakanlar için destek, mektupları anlayın ve süreleri kaydedin. Büyük yazı ve büyük düğmelerle.
 ```
-(296 Zeichen)
+(241 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -424,16 +420,16 @@ Bakım derecesi ve yardımlar
 ### App Store: Schlüsselwörter (max. 100)
 
 ```
-Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,bakım,emeklilik,Almanya,yardım,yaşlı,sesli okuma
+Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,bakım,emeklilik,Almanya,yardım,yaşlı,emekli
 ```
-(94 Zeichen)
+(89 Zeichen)
 
 ### App Store: Werbetext (max. 170)
 
 ```
-Almanya'da bakım ve yaşlılıkta geçim için yardım: yardımları bulun, bakım derecesini tahmin edin, mektupları anlayın. Çevrimdışı, hesapsız, sesli okuma ile.
+Almanya'da bakım ve yaşlılıkta geçim için yardım: yardımları bulun, bakım derecesini tahmin edin, mektupları anlayın. Çevrimdışı, hesapsız, büyük yazı ile.
 ```
-(156 Zeichen)
+(155 Zeichen)
 
 ---
 
@@ -449,18 +445,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-درجة الرعاية، التقاعد، الضمان الأساسي في ألمانيا. بدون إنترنت، مع القراءة بصوت.
+درجة الرعاية، التقاعد، الضمان الأساسي في ألمانيا. بدون إنترنت، بخط كبير.
 ```
-(79 Zeichen)
+(72 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-مساعدة في الرعاية والمال في سن الشيخوخة في ألمانيا – لكم ولمن يرعى أحد أقاربه. يعرض SoLo Pflege & Rente المساعدات التي قد تنطبق عليكم وأين تقدمون الطلب. بدون إنترنت، بدون حساب، بخط كبير ومع القراءة بصوت عالٍ.
+مساعدة في الرعاية والمال في سن الشيخوخة في ألمانيا – لكم ولمن يرعى أحد أقاربه. يعرض SoLo Pflege & Rente المساعدات التي قد تنطبق عليكم وأين تقدمون الطلب. بدون إنترنت، بدون حساب، بخط كبير.
 
 ✓ طريقان واضحان: «أنا أحتاج إلى المساعدة» و«أرعى أحد أقاربي»
 ✓ بياناتكم تبقى على جهازكم
-✓ قراءة بصوت عالٍ وخط كبير
+✓ خط كبير وأزرار كبيرة
 
 ما المساعدات التي يحق لي الحصول عليها؟
 أسئلة قليلة، سؤال واحد في كل صفحة. ترون ما هو مرجَّح أو ممكن أو غير مرجَّح، وغالباً مع مبلغ تقريبي والخطوات التالية والمستندات المطلوبة. مثلاً: بدل الرعاية (Pflegegeld) ومساعدات أخرى من صندوق الرعاية (Pflegekasse)، المساعدة في الرعاية (Hilfe zur Pflege)، الضمان الأساسي في الشيخوخة وعند نقص القدرة على العمل (Grundsicherung)، إعانة السكن (Wohngeld)، معاش نقص القدرة على العمل (Erwerbsminderungsrente)، بطاقة ذوي الإعاقة الشديدة (Schwerbehindertenausweis)، الإعفاء من رسوم البث ومن المساهمات المالية.
@@ -481,7 +477,7 @@ SoLo Pflege & Rente
 برمزكم البريدي يذكر التطبيق الجهة المختصة مع عنوانها لكثير من المساعدات، في كل ألمانيا وبدون إنترنت. إذا لم تكن الجهة مؤكدة، يذكر التطبيق نوع الجهة.
 
 سهل الاستخدام
-مخاطبة رسمية، خط كبير، أزرار كبيرة، وضع فاتح وداكن، أرقام هاتف يمكن النقر عليها. إن رغبتم يقرأ صوت جهازكم الصفحة، إذا كان في الجهاز صوت لهذه اللغة. 11 لغة: الألمانية، الإنجليزية، التركية، العربية، الروسية، الأوكرانية، البولندية، الرومانية، الفرنسية، الفارسية والدرية، إضافة إلى الألمانية المبسطة. المصطلحات الرسمية تبقى بالألمانية. قد تحتوي الترجمات على أخطاء.
+مخاطبة رسمية، خط كبير، أزرار كبيرة، وضع فاتح وداكن، أرقام هاتف يمكن النقر عليها. 11 لغة: الألمانية، الإنجليزية، التركية، العربية، الروسية، الأوكرانية، البولندية، الرومانية، الفرنسية، الفارسية والدرية، إضافة إلى الألمانية المبسطة. المصطلحات الرسمية تبقى بالألمانية. قد تحتوي الترجمات على أخطاء.
 
 بياناتكم تبقى عندكم
 لا حساب، لا إعلانات، لا تتبع. التطبيق يحسب ويحفظ على جهازكم بدون إنترنت وبشكل مشفَّر. الرسائل والتقارير تُقرأ على الجهاز فقط.
@@ -492,14 +488,14 @@ SoLo Pflege & Rente
 
 المصادر: gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente ليس تطبيقاً لجهة حكومية أو لصندوق تأمين.
 ```
-(2.617 Zeichen)
+(2.524 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-الإصدار الأول من SoLo Pflege & Rente: العثور على مساعدات الرعاية والشيخوخة، تقدير درجة الرعاية، مساعدات صندوق الرعاية، دعم لمن يرعى أحد أقاربه، فهم الرسائل وحفظ المواعيد. بخط كبير ومع القراءة بصوت عالٍ (صوت جهازكم، Einstellungen ← Anzeige und Sprache).
+الإصدار الأول من SoLo Pflege & Rente: العثور على مساعدات الرعاية والشيخوخة، تقدير درجة الرعاية، مساعدات صندوق الرعاية، دعم لمن يرعى أحد أقاربه، فهم الرسائل وحفظ المواعيد. بخط كبير وأزرار كبيرة.
 ```
-(252 Zeichen)
+(193 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -518,9 +514,9 @@ Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,رعاية,تقاعد,ألماني
 ### App Store: Werbetext (max. 170)
 
 ```
-مساعدة في الرعاية والمال في الشيخوخة في ألمانيا: اعثروا على المساعدات، قدّروا درجة الرعاية، افهموا الرسائل. بدون إنترنت، بدون حساب، مع القراءة بصوت عالٍ.
+مساعدة في الرعاية والمال في الشيخوخة في ألمانيا: اعثروا على المساعدات، قدّروا درجة الرعاية، افهموا الرسائل. بدون إنترنت، بدون حساب، بخط كبير.
 ```
-(153 Zeichen)
+(141 Zeichen)
 
 ---
 
@@ -536,18 +532,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-Степень ухода, пенсия, базовое обеспечение. Офлайн, с чтением вслух.
+Степень ухода, пенсия, базовое обеспечение. Офлайн, крупный шрифт.
 ```
-(68 Zeichen)
+(66 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-Помощь по уходу и деньгам в пожилом возрасте в Германии – для вас и для тех, кто ухаживает за близкими. SoLo Pflege & Rente показывает, какие выплаты возможны и куда подавать заявление. Офлайн, без аккаунта, с крупным шрифтом и чтением вслух.
+Помощь по уходу и деньгам в пожилом возрасте в Германии – для вас и для тех, кто ухаживает за близкими. SoLo Pflege & Rente показывает, какие выплаты возможны и куда подавать заявление. Офлайн, без аккаунта, с крупным шрифтом.
 
 ✓ Два понятных пути: «Помощь нужна мне» и «Я ухаживаю за родственником»
 ✓ ваши данные остаются на вашем устройстве
-✓ Чтение вслух и крупный шрифт
+✓ Крупный шрифт и большие кнопки
 
 Какая помощь мне положена?
 Немного вопросов, по одному на странице. Вы видите, что вероятно, возможно или маловероятно, обычно с примерной суммой, следующими шагами и нужными документами. Например: пособие по уходу (Pflegegeld) и другие выплаты кассы по уходу (Pflegekasse), помощь по уходу (Hilfe zur Pflege), базовое обеспечение в старости и при снижении трудоспособности (Grundsicherung), жилищное пособие (Wohngeld), пенсия по снижению трудоспособности (Erwerbsminderungsrente), удостоверение инвалида (Schwerbehindertenausweis), освобождение от сбора за телерадиовещание и от доплат.
@@ -568,7 +564,7 @@ SoLo Pflege & Rente
 По почтовому индексу приложение называет ответственное учреждение с адресом для многих выплат, по всей Германии и без интернета. Если учреждение точно не известно, приложение называет вид учреждения.
 
 Просто пользоваться
-Обращение на «вы», крупный шрифт, большие кнопки, светлый и тёмный режим, номера телефонов для нажатия. При желании голос вашего устройства читает страницу вслух, если в устройстве есть голос для этого языка. 11 языков: немецкий, английский, турецкий, арабский, русский, украинский, польский, румынский, французский, фарси и дари, а также простой немецкий. Официальные термины остаются на немецком. В переводах возможны ошибки.
+Обращение на «вы», крупный шрифт, большие кнопки, светлый и тёмный режим, номера телефонов для нажатия. 11 языков: немецкий, английский, турецкий, арабский, русский, украинский, польский, румынский, французский, фарси и дари, а также простой немецкий. Официальные термины остаются на немецком. В переводах возможны ошибки.
 
 Ваши данные остаются у вас
 Без аккаунта, без рекламы, без отслеживания. Приложение считает и хранит данные офлайн на вашем устройстве, в зашифрованном виде. Письма и заключения читаются только на устройстве.
@@ -579,14 +575,14 @@ SoLo Pflege & Rente
 
 Источники: gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente не является приложением государственного органа или кассы.
 ```
-(3.186 Zeichen)
+(3.067 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Первая версия SoLo Pflege & Rente: найти помощь по уходу и в пожилом возрасте, оценить степень ухода, выплаты кассы по уходу, помощь ухаживающим близким, понять письма и запомнить сроки. С крупным шрифтом и чтением вслух (голос вашего устройства, Einstellungen → Anzeige und Sprache).
+Первая версия SoLo Pflege & Rente: найти помощь по уходу и в пожилом возрасте, оценить степень ухода, выплаты кассы по уходу, помощь ухаживающим близким, понять письма и запомнить сроки. С крупным шрифтом и большими кнопками.
 ```
-(284 Zeichen)
+(225 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -598,16 +594,16 @@ SoLo Pflege & Rente
 ### App Store: Schlüsselwörter (max. 100)
 
 ```
-Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,уход,пенсия,Германия,пособия,пожилые,чтение вслух
+Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,уход,пенсия,Германия,пособия,пожилые,пенсионеры
 ```
-(95 Zeichen)
+(93 Zeichen)
 
 ### App Store: Werbetext (max. 170)
 
 ```
-Помощь по уходу и деньгам в пожилом возрасте в Германии: найти выплаты, оценить степень ухода, понять письма. Офлайн, без аккаунта, с чтением вслух.
+Помощь по уходу и деньгам в пожилом возрасте в Германии: найти выплаты, оценить степень ухода, понять письма. Офлайн, без аккаунта, крупный шрифт.
 ```
-(148 Zeichen)
+(146 Zeichen)
 
 ---
 
@@ -623,18 +619,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-Ступінь догляду, пенсія, базове забезпечення. Офлайн, із читанням уголос.
+Ступінь догляду, пенсія, базове забезпечення. Офлайн, великий шрифт.
 ```
-(73 Zeichen)
+(68 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-Допомога з доглядом і грошима в літньому віці в Німеччині – для вас і для тих, хто доглядає близьких. SoLo Pflege & Rente показує, які виплати можливі та куди подавати заяву. Офлайн, без облікового запису, з великим шрифтом і читанням уголос.
+Допомога з доглядом і грошима в літньому віці в Німеччині – для вас і для тих, хто доглядає близьких. SoLo Pflege & Rente показує, які виплати можливі та куди подавати заяву. Офлайн, без облікового запису, з великим шрифтом.
 
 ✓ Два зрозумілі шляхи: «Допомога потрібна мені» і «Я доглядаю за родичем»
 ✓ ваші дані залишаються на вашому пристрої
-✓ Читання вголос і великий шрифт
+✓ Великий шрифт і великі кнопки
 
 Яка допомога мені належить?
 Небагато запитань, по одному на сторінці. Ви бачите, що ймовірно, можливо або малоймовірно, зазвичай з приблизною сумою, наступними кроками та потрібними документами. Наприклад: допомога з догляду (Pflegegeld) та інші виплати каси догляду (Pflegekasse), допомога на догляд (Hilfe zur Pflege), базове забезпечення в старості та при зниженій працездатності (Grundsicherung), житлова допомога (Wohngeld), пенсія через знижену працездатність (Erwerbsminderungsrente), посвідчення особи з тяжкою інвалідністю (Schwerbehindertenausweis), звільнення від збору за мовлення та від доплат.
@@ -655,7 +651,7 @@ SoLo Pflege & Rente
 За поштовим індексом застосунок називає відповідальну установу з адресою для багатьох виплат, по всій Німеччині та без інтернету. Якщо установа точно не відома, застосунок називає вид установи.
 
 Просто користуватися
-Звертання на «ви», великий шрифт, великі кнопки, світлий і темний режим, номери телефонів для натискання. За бажанням голос вашого пристрою читає сторінку вголос, якщо в пристрої є голос для цієї мови. 11 мов: німецька, англійська, турецька, арабська, російська, українська, польська, румунська, французька, фарсі та дарі, а також проста німецька. Офіційні терміни залишаються німецькою. У перекладах можливі помилки.
+Звертання на «ви», великий шрифт, великі кнопки, світлий і темний режим, номери телефонів для натискання. 11 мов: німецька, англійська, турецька, арабська, російська, українська, польська, румунська, французька, фарсі та дарі, а також проста німецька. Офіційні терміни залишаються німецькою. У перекладах можливі помилки.
 
 Ваші дані залишаються у вас
 Без облікового запису, без реклами, без відстеження. Застосунок рахує і зберігає дані офлайн на вашому пристрої, у зашифрованому вигляді. Листи та висновки читаються лише на пристрої.
@@ -666,14 +662,14 @@ SoLo Pflege & Rente
 
 Джерела: gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente не є застосунком державного органу чи каси.
 ```
-(3.165 Zeichen)
+(3.050 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Перша версія SoLo Pflege & Rente: знайти допомогу з догляду та в літньому віці, оцінити ступінь догляду, виплати каси догляду, допомога тим, хто доглядає близьких, зрозуміти листи й запам'ятати строки. З великим шрифтом і читанням уголос (голос вашого пристрою, Einstellungen → Anzeige und Sprache).
+Перша версія SoLo Pflege & Rente: знайти допомогу з догляду та в літньому віці, оцінити ступінь догляду, виплати каси догляду, допомога тим, хто доглядає близьких, зрозуміти листи й запам'ятати строки. З великим шрифтом і великими кнопками.
 ```
-(299 Zeichen)
+(240 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -685,9 +681,9 @@ SoLo Pflege & Rente
 ### App Store: Schlüsselwörter (max. 100)
 
 ```
-Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,догляд,пенсія,Німеччина,виплати,літні,читання вголос
+Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,догляд,пенсія,Німеччина,виплати,літні,пенсіонери
 ```
-(98 Zeichen)
+(94 Zeichen)
 
 ### App Store: Werbetext (max. 170)
 
@@ -710,18 +706,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-Stopień opieki, emerytura, zabezpieczenie podstawowe. Offline, z czytaniem.
+Stopień opieki, emerytura, zabezpieczenie podstawowe. Offline, duża czcionka.
 ```
-(75 Zeichen)
+(77 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-Pomoc w sprawach opieki i pieniędzy na starość w Niemczech – dla Państwa i dla osób opiekujących się bliskimi. SoLo Pflege & Rente pokazuje, jakie świadczenia mogą przysługiwać i gdzie złożyć wniosek. Offline, bez konta, z dużą czcionką i czytaniem na głos.
+Pomoc w sprawach opieki i pieniędzy na starość w Niemczech – dla Państwa i dla osób opiekujących się bliskimi. SoLo Pflege & Rente pokazuje, jakie świadczenia mogą przysługiwać i gdzie złożyć wniosek. Offline, bez konta, z dużą czcionką.
 
 ✓ Dwie jasne drogi: „Potrzebuję pomocy dla siebie” i „Opiekuję się bliską osobą”
 ✓ Państwa dane zostają na Państwa urządzeniu
-✓ Czytanie na głos i duża czcionka
+✓ Duża czcionka i duże przyciski
 
 Jaka pomoc mi przysługuje?
 Kilka pytań, jedno pytanie na stronie. Widzą Państwo, co jest prawdopodobne, możliwe lub mało prawdopodobne, zwykle z przybliżoną kwotą, kolejnymi krokami i potrzebnymi dokumentami. Na przykład: zasiłek pielęgnacyjny (Pflegegeld) i inne świadczenia kasy opiekuńczej (Pflegekasse), pomoc w opiece (Hilfe zur Pflege), zabezpieczenie podstawowe na starość i przy ograniczonej zdolności do pracy (Grundsicherung), dodatek mieszkaniowy (Wohngeld), renta z tytułu ograniczonej zdolności do pracy (Erwerbsminderungsrente), legitymacja osoby ze znacznym stopniem niepełnosprawności (Schwerbehindertenausweis), zwolnienie z opłaty radiowo-telewizyjnej i z dopłat.
@@ -742,7 +738,7 @@ Dokąd mam się zgłosić?
 Po kodzie pocztowym aplikacja podaje właściwy urząd z adresem dla wielu świadczeń, w całych Niemczech i bez internetu. Gdy urząd nie jest pewny, aplikacja podaje rodzaj urzędu.
 
 Łatwa obsługa
-Forma grzecznościowa, duża czcionka, duże przyciski, tryb jasny i ciemny, numery telefonów do dotknięcia. Na życzenie głos Państwa urządzenia czyta stronę na głos, jeśli urządzenie ma głos dla danego języka. 11 języków: niemiecki, angielski, turecki, arabski, rosyjski, ukraiński, polski, rumuński, francuski, farsi i dari, a także prosty niemiecki. Terminy urzędowe pozostają po niemiecku. Tłumaczenia mogą zawierać błędy.
+Forma grzecznościowa, duża czcionka, duże przyciski, tryb jasny i ciemny, numery telefonów do dotknięcia. 11 języków: niemiecki, angielski, turecki, arabski, rosyjski, ukraiński, polski, rumuński, francuski, farsi i dari, a także prosty niemiecki. Terminy urzędowe pozostają po niemiecku. Tłumaczenia mogą zawierać błędy.
 
 Państwa dane zostają u Państwa
 Bez konta, bez reklam, bez śledzenia. Aplikacja liczy i zapisuje dane offline na Państwa urządzeniu, w postaci zaszyfrowanej. Pisma i opinie są odczytywane tylko na urządzeniu.
@@ -753,14 +749,14 @@ Ważne: aplikacja daje orientację w świadczeniach socjalnych. Aplikacja nie za
 
 Źródła: gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente nie jest aplikacją urzędu ani kasy.
 ```
-(3.253 Zeichen)
+(3.129 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Pierwsza wersja SoLo Pflege & Rente: znajdź pomoc w opiece i na starość, oszacuj stopień opieki, świadczenia kasy opiekuńczej, pomoc dla opiekujących się bliskimi, zrozum pisma i zapamiętaj terminy. Z dużą czcionką i czytaniem na głos (głos Państwa urządzenia, Einstellungen → Anzeige und Sprache).
+Pierwsza wersja SoLo Pflege & Rente: znajdź pomoc w opiece i na starość, oszacuj stopień opieki, świadczenia kasy opiekuńczej, pomoc dla opiekujących się bliskimi, zrozum pisma i zapamiętaj terminy. Z dużą czcionką i dużymi przyciskami.
 ```
-(298 Zeichen)
+(236 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -772,16 +768,16 @@ Stopień opieki i pomoc
 ### App Store: Schlüsselwörter (max. 100)
 
 ```
-Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,opieka,emerytura,Niemcy,zasiłki,seniorzy,czytanie
+Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,opieka,emerytura,Niemcy,zasiłki,seniorzy,renta
 ```
-(95 Zeichen)
+(92 Zeichen)
 
 ### App Store: Werbetext (max. 170)
 
 ```
-Pomoc w sprawach opieki i pieniędzy na starość w Niemczech: znajdź świadczenia, oszacuj stopień opieki, zrozum pisma. Offline, bez konta, z czytaniem na głos.
+Pomoc w sprawach opieki i pieniędzy na starość w Niemczech: znajdź świadczenia, oszacuj stopień opieki, zrozum pisma. Offline, bez konta, z dużą czcionką.
 ```
-(158 Zeichen)
+(154 Zeichen)
 
 ---
 
@@ -797,18 +793,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-Grad de îngrijire, pensie, venit de bază. Offline, cu citire cu voce tare.
+Grad de îngrijire, pensie, venit de bază. Offline, text mare.
 ```
-(74 Zeichen)
+(61 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-Ajutor pentru îngrijire și bani la bătrânețe în Germania – pentru dumneavoastră și pentru cei care îngrijesc o rudă. SoLo Pflege & Rente arată ce prestații pot fi posibile și unde depuneți cererea. Offline, fără cont, cu text mare și citire cu voce tare.
+Ajutor pentru îngrijire și bani la bătrânețe în Germania – pentru dumneavoastră și pentru cei care îngrijesc o rudă. SoLo Pflege & Rente arată ce prestații pot fi posibile și unde depuneți cererea. Offline, fără cont, cu text mare.
 
 ✓ Două căi clare: „Eu am nevoie de ajutor” și „Îngrijesc o rudă”
 ✓ Datele dumneavoastră rămân pe dispozitivul dumneavoastră
-✓ Citire cu voce tare și text mare
+✓ Text mare și butoane mari
 
 Ce ajutoare mi se cuvin?
 Câteva întrebări, câte una pe pagină. Vedeți ce este probabil, posibil sau puțin probabil, de obicei cu o sumă aproximativă, pașii următori și documentele necesare. De exemplu: indemnizația de îngrijire (Pflegegeld) și alte prestații ale casei de îngrijire (Pflegekasse), ajutorul pentru îngrijire (Hilfe zur Pflege), venitul de bază la bătrânețe și la capacitate de muncă redusă (Grundsicherung), ajutorul pentru locuință (Wohngeld), pensia pentru capacitate de muncă redusă (Erwerbsminderungsrente), legitimația pentru persoane cu handicap grav (Schwerbehindertenausweis), scutirea de taxa radio-TV și de coplăți.
@@ -829,7 +825,7 @@ Unde trebuie să merg?
 Cu codul poștal, aplicația numește pentru multe prestații instituția competentă cu adresă, în toată Germania și fără internet. Unde instituția nu este sigură, aplicația numește tipul instituției.
 
 Ușor de folosit
-Adresare politicoasă, text mare, butoane mari, mod luminos și întunecat, numere de telefon pe care se poate apăsa. La cerere, vocea dispozitivului dumneavoastră citește pagina, dacă dispozitivul are o voce pentru limba respectivă. 11 limbi: germană, engleză, turcă, arabă, rusă, ucraineană, poloneză, română, franceză, farsi și dari, plus germană simplă. Termenii oficiali rămân în germană. Traducerile pot conține greșeli.
+Adresare politicoasă, text mare, butoane mari, mod luminos și întunecat, numere de telefon pe care se poate apăsa. 11 limbi: germană, engleză, turcă, arabă, rusă, ucraineană, poloneză, română, franceză, farsi și dari, plus germană simplă. Termenii oficiali rămân în germană. Traducerile pot conține greșeli.
 
 Datele dumneavoastră rămân la dumneavoastră
 Fără cont, fără reclame, fără urmărire. Aplicația calculează și salvează offline pe dispozitivul dumneavoastră, criptat. Scrisorile și evaluările sunt citite doar pe dispozitiv.
@@ -840,14 +836,14 @@ Important: aplicația oferă o orientare privind prestațiile sociale. Nu este c
 
 Surse: gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente nu este aplicația unei autorități sau a unei case de asigurări.
 ```
-(3.414 Zeichen)
+(3.268 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Prima versiune SoLo Pflege & Rente: găsiți ajutoare pentru îngrijire și bătrânețe, estimați gradul de îngrijire, prestațiile casei de îngrijire, sprijin pentru cei care îngrijesc o rudă, înțelegeți scrisorile și rețineți termenele. Cu text mare și citire cu voce tare (vocea dispozitivului, Einstellungen → Anzeige und Sprache).
+Prima versiune SoLo Pflege & Rente: găsiți ajutoare pentru îngrijire și bătrânețe, estimați gradul de îngrijire, prestațiile casei de îngrijire, sprijin pentru cei care îngrijesc o rudă, înțelegeți scrisorile și rețineți termenele. Cu text mare și butoane mari.
 ```
-(328 Zeichen)
+(261 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -859,9 +855,9 @@ Grad de îngrijire și ajutoare
 ### App Store: Schlüsselwörter (max. 100)
 
 ```
-Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,îngrijire,pensie,Germania,ajutoare,seniori,citire
+Pflegegeld,Pflegegrad,Grundsicherung,Wohngeld,îngrijire,pensie,Germania,ajutoare,seniori,vârstnici
 ```
-(95 Zeichen)
+(98 Zeichen)
 
 ### App Store: Werbetext (max. 170)
 
@@ -884,18 +880,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-Degré de soins, retraite, minimum vieillesse. Hors ligne, lecture à voix haute.
+Degré de soins, retraite, minimum vieillesse. Hors ligne, grands caractères.
 ```
-(79 Zeichen)
+(76 Zeichen)
 
 ### Beschreibung, Google Play und App Store (max. 4.000)
 
 ```
-De l'aide pour les soins et l'argent à un âge avancé en Allemagne – pour vous et pour les proches aidants. SoLo Pflege & Rente montre quelles prestations peuvent entrer en ligne de compte et où faire la demande. Hors ligne, sans compte, avec grands caractères et lecture à voix haute.
+De l'aide pour les soins et l'argent à un âge avancé en Allemagne – pour vous et pour les proches aidants. SoLo Pflege & Rente montre quelles prestations peuvent entrer en ligne de compte et où faire la demande. Hors ligne, sans compte, avec grands caractères.
 
 ✓ Deux chemins clairs : « J'ai besoin d'aide pour moi » et « Je m'occupe d'un proche »
 ✓ Vos données restent sur votre appareil
-✓ Lecture à voix haute et grands caractères
+✓ Grands caractères et grands boutons
 
 Quelles aides puis-je obtenir ?
 Peu de questions, une par page. Vous voyez ce qui est probable, possible ou peu probable, le plus souvent avec un montant approximatif, les prochaines étapes et les documents nécessaires. Par exemple : l'allocation de soins (Pflegegeld) et d'autres prestations de la caisse de soins (Pflegekasse), l'aide aux soins (Hilfe zur Pflege), le minimum vieillesse et en cas de capacité de travail réduite (Grundsicherung), l'aide au logement (Wohngeld), la pension pour capacité de travail réduite (Erwerbsminderungsrente), la carte de personne gravement handicapée (Schwerbehindertenausweis), l'exonération de la redevance audiovisuelle et des participations aux frais.
@@ -916,7 +912,7 @@ Où dois-je m'adresser ?
 Avec votre code postal, l'application indique pour de nombreuses prestations le service compétent avec son adresse, dans toute l'Allemagne et sans internet. Si le service n'est pas certain, l'application indique le type de service.
 
 Facile à utiliser
-Vouvoiement, grands caractères, grands boutons, mode clair et sombre, numéros de téléphone à toucher. Si vous le souhaitez, la voix de votre appareil lit la page, si l'appareil a une voix pour la langue. 11 langues : allemand, anglais, turc, arabe, russe, ukrainien, polonais, roumain, français, farsi et dari, plus l'allemand simplifié. Les termes officiels restent en allemand. Les traductions peuvent contenir des erreurs.
+Vouvoiement, grands caractères, grands boutons, mode clair et sombre, numéros de téléphone à toucher. 11 langues : allemand, anglais, turc, arabe, russe, ukrainien, polonais, roumain, français, farsi et dari, plus l'allemand simplifié. Les termes officiels restent en allemand. Les traductions peuvent contenir des erreurs.
 
 Vos données restent chez vous
 Pas de compte, pas de publicité, pas de suivi. L'application calcule et enregistre hors ligne sur votre appareil, de façon chiffrée. Les courriers et les expertises sont lus uniquement sur l'appareil.
@@ -927,14 +923,14 @@ Important : l'application donne une orientation sur les prestations sociales. Ce
 
 Sources : gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente n'est pas l'application d'une administration ou d'une caisse.
 ```
-(3.604 Zeichen)
+(3.472 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-Première version de SoLo Pflege & Rente : trouver des aides pour les soins et la vieillesse, estimer le degré de soins, prestations de la caisse de soins, soutien aux proches aidants, comprendre les courriers et retenir les délais. Avec grands caractères et lecture à voix haute (voix de votre appareil, Einstellungen → Anzeige und Sprache).
+Première version de SoLo Pflege & Rente : trouver des aides pour les soins et la vieillesse, estimer le degré de soins, prestations de la caisse de soins, soutien aux proches aidants, comprendre les courriers et retenir les délais. Avec grands caractères et grands boutons.
 ```
-(341 Zeichen)
+(273 Zeichen)
 
 ### App Store: Untertitel (max. 30)
 
@@ -971,18 +967,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-درجهٔ مراقبت، بازنشستگی، تأمین پایه در آلمان. آفلاین، با خواندن با صدا.
+درجهٔ مراقبت، بازنشستگی، تأمین پایه در آلمان. آفلاین، با خط بزرگ.
 ```
-(71 Zeichen)
+(65 Zeichen)
 
 ### Beschreibung, Google Play (max. 4.000)
 
 ```
-کمک برای مراقبت و پول در دوران سالمندی در آلمان – برای شما و برای کسانی که از یکی از بستگان خود مراقبت می‌کنند. SoLo Pflege & Rente نشان می‌دهد کدام کمک‌ها ممکن است به شما تعلق بگیرد و کجا درخواست بدهید. آفلاین، بدون حساب کاربری، با خط بزرگ و خواندن با صدای بلند.
+کمک برای مراقبت و پول در دوران سالمندی در آلمان – برای شما و برای کسانی که از یکی از بستگان خود مراقبت می‌کنند. SoLo Pflege & Rente نشان می‌دهد کدام کمک‌ها ممکن است به شما تعلق بگیرد و کجا درخواست بدهید. آفلاین، بدون حساب کاربری، با خط بزرگ.
 
 ✓ دو راه روشن: «خودم به کمک نیاز دارم» و «از یکی از اعضای خانواده‌ام مراقبت می‌کنم»
 ✓ اطلاعات شما روی دستگاه خودتان می‌ماند
-✓ خواندن با صدای بلند و خط بزرگ
+✓ خط بزرگ و دکمه‌های بزرگ
 
 چه کمک‌هایی به من تعلق می‌گیرد؟
 چند پرسش، در هر صفحه یک پرسش. می‌بینید چه چیزی محتمل، ممکن یا کم‌احتمال است، بیشتر وقت‌ها با مبلغ تقریبی، گام‌های بعدی و مدارک لازم. برای نمونه: پول مراقبت (Pflegegeld) و کمک‌های دیگر صندوق مراقبت (Pflegekasse)، کمک برای مراقبت (Hilfe zur Pflege)، تأمین پایه در سالمندی و هنگام کاهش توان کار (Grundsicherung)، کمک‌هزینهٔ مسکن (Wohngeld)، مستمری کاهش توان کار (Erwerbsminderungsrente)، کارت معلولیت شدید (Schwerbehindertenausweis)، معافیت از هزینهٔ رادیو و تلویزیون و از پرداخت‌های اضافی.
@@ -1003,7 +999,7 @@ SoLo Pflege & Rente
 با کد پستی شما، برنامه برای بسیاری از کمک‌ها ادارهٔ مسئول را با نشانی نام می‌برد؛ در سراسر آلمان و بدون اینترنت. اگر اداره قطعی نباشد، برنامه نوع اداره را می‌گوید.
 
 استفادهٔ آسان
-خطاب محترمانه، خط بزرگ، دکمه‌های بزرگ، حالت روشن و تیره، شماره‌های تلفن قابل لمس. اگر بخواهید صدای دستگاه شما صفحه را می‌خواند، به شرطی که دستگاه برای آن زبان صدا داشته باشد. 11 زبان: آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، فارسی و دری، و نیز آلمانی ساده. اصطلاحات اداری به آلمانی می‌مانند. ترجمه‌ها ممکن است خطا داشته باشند.
+خطاب محترمانه، خط بزرگ، دکمه‌های بزرگ، حالت روشن و تیره، شماره‌های تلفن قابل لمس. 11 زبان: آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، فارسی و دری، و نیز آلمانی ساده. اصطلاحات اداری به آلمانی می‌مانند. ترجمه‌ها ممکن است خطا داشته باشند.
 
 اطلاعات شما نزد خودتان می‌ماند
 بدون حساب کاربری، بدون تبلیغ، بدون ردیابی. برنامه آفلاین روی دستگاه شما حساب می‌کند و به‌صورت رمزگذاری‌شده ذخیره می‌کند. نامه‌ها و گزارش‌های ارزیابی هم فقط روی دستگاه خوانده می‌شوند.
@@ -1014,14 +1010,14 @@ SoLo Pflege & Rente
 
 منابع: gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente برنامهٔ هیچ ادارهٔ دولتی یا صندوق بیمه نیست.
 ```
-(2.940 Zeichen)
+(2.819 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-نسخهٔ نخست SoLo Pflege & Rente: یافتن کمک‌ها برای مراقبت و سالمندی، برآورد درجهٔ مراقبت، کمک‌های صندوق مراقبت، پشتیبانی برای مراقبان خانوادگی، فهمیدن نامه‌ها و به خاطر سپردن مهلت‌ها. با خط بزرگ و خواندن با صدای بلند (صدای دستگاه شما، Einstellungen ← Anzeige und Sprache).
+نسخهٔ نخست SoLo Pflege & Rente: یافتن کمک‌ها برای مراقبت و سالمندی، برآورد درجهٔ مراقبت، کمک‌های صندوق مراقبت، پشتیبانی برای مراقبان خانوادگی، فهمیدن نامه‌ها و به خاطر سپردن مهلت‌ها. با خط بزرگ و دکمه‌های بزرگ.
 ```
-(271 Zeichen)
+(210 Zeichen)
 
 ---
 
@@ -1037,18 +1033,18 @@ SoLo Pflege & Rente
 ### Google Play: Kurzbeschreibung (max. 80)
 
 ```
-درجهٔ مراقبت، تقاعد، تأمین پایه در آلمان. آفلاین، با خواندن با صدا.
+درجهٔ مراقبت، تقاعد، تأمین پایه در آلمان. آفلاین، با خط بزرگ.
 ```
-(67 Zeichen)
+(61 Zeichen)
 
 ### Beschreibung, Google Play (max. 4.000)
 
 ```
-کمک برای مراقبت و پول در دوران سالمندی در آلمان – برای شما و برای کسانی که از یکی از اعضای فامیل خود مراقبت می‌کنند. SoLo Pflege & Rente نشان می‌دهد کدام کمک‌ها ممکن است به شما تعلق بگیرد و کجا درخواست بدهید. آفلاین، بدون حساب کاربری، با خط بزرگ و خواندن با صدای بلند.
+کمک برای مراقبت و پول در دوران سالمندی در آلمان – برای شما و برای کسانی که از یکی از اعضای فامیل خود مراقبت می‌کنند. SoLo Pflege & Rente نشان می‌دهد کدام کمک‌ها ممکن است به شما تعلق بگیرد و کجا درخواست بدهید. آفلاین، بدون حساب کاربری، با خط بزرگ.
 
 ✓ دو راه روشن: «خودم به کمک ضرورت دارم» و «از یکی از اعضای فامیلم مراقبت می‌کنم»
 ✓ اطلاعات شما روی دستگاه خودتان می‌ماند
-✓ خواندن با صدای بلند و خط بزرگ
+✓ خط بزرگ و دکمه‌های بزرگ
 
 چه کمک‌هایی به من تعلق می‌گیرد؟
 چند پرسش، در هر صفحه یک پرسش. می‌بینید چه چیزی محتمل، ممکن یا کم‌احتمال است، بیشتر وقت‌ها با مبلغ تقریبی، گام‌های بعدی و مدارک لازم. برای نمونه: پول مراقبت (Pflegegeld) و کمک‌های دیگر صندوق مراقبت (Pflegekasse)، کمک برای مراقبت (Hilfe zur Pflege)، تأمین پایه در سالمندی و هنگام کاهش توان کار (Grundsicherung)، کمک‌هزینهٔ کرایه (Wohngeld)، مستمری کاهش توان کار (Erwerbsminderungsrente)، کارت معلولیت شدید (Schwerbehindertenausweis)، معافیت از هزینهٔ رادیو و تلویزیون و از پرداخت‌های اضافی.
@@ -1069,7 +1065,7 @@ SoLo Pflege & Rente
 با کود پستی شما، برنامه برای بسیاری از کمک‌ها ادارهٔ مسئول را با آدرس نام می‌برد؛ در سراسر آلمان و بدون اینترنت. اگر اداره قطعی نباشد، برنامه نوع اداره را می‌گوید.
 
 استفادهٔ آسان
-خطاب محترمانه، خط بزرگ، دکمه‌های بزرگ، حالت روشن و تیره، شماره‌های تلفن قابل لمس. اگر بخواهید صدای دستگاه شما صفحه را می‌خواند، به شرطی که دستگاه برای آن زبان صدا داشته باشد. 11 زبان: آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، فارسی و دری، و نیز آلمانی ساده. اصطلاحات اداری به آلمانی می‌مانند. ترجمه‌ها ممکن است خطا داشته باشند.
+خطاب محترمانه، خط بزرگ، دکمه‌های بزرگ، حالت روشن و تیره، شماره‌های تلفن قابل لمس. 11 زبان: آلمانی، انگلیسی، ترکی، عربی، روسی، اوکراینی، لهستانی، رومانیایی، فرانسوی، فارسی و دری، و نیز آلمانی ساده. اصطلاحات اداری به آلمانی می‌مانند. ترجمه‌ها ممکن است خطا داشته باشند.
 
 اطلاعات شما نزد خودتان می‌ماند
 بدون حساب کاربری، بدون تبلیغ، بدون ردیابی. برنامه آفلاین روی دستگاه شما حساب می‌کند و به‌صورت رمزگذاری‌شده ذخیره می‌کند. نامه‌ها و گزارش‌های ارزیابی هم فقط روی دستگاه خوانده می‌شوند.
@@ -1080,11 +1076,11 @@ SoLo Pflege & Rente
 
 منابع: gesetze-im-internet.de, bundesgesundheitsministerium.de, deutsche-rentenversicherung.de, bmas.de. SoLo Pflege & Rente برنامهٔ هیچ ادارهٔ دولتی یا صندوق بیمه نیست.
 ```
-(2.948 Zeichen)
+(2.827 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
 ```
-نسخهٔ نخست SoLo Pflege & Rente: یافتن کمک‌ها برای مراقبت و سالمندی، برآورد درجهٔ مراقبت، کمک‌های صندوق مراقبت، پشتیبانی برای اعضای فامیل که مراقبت می‌کنند، فهمیدن نامه‌ها و به خاطر سپردن مهلت‌ها. با خط بزرگ و خواندن با صدای بلند (صدای دستگاه شما، Einstellungen ← Anzeige und Sprache).
+نسخهٔ نخست SoLo Pflege & Rente: یافتن کمک‌ها برای مراقبت و سالمندی، برآورد درجهٔ مراقبت، کمک‌های صندوق مراقبت، پشتیبانی برای اعضای فامیل که مراقبت می‌کنند، فهمیدن نامه‌ها و به خاطر سپردن مهلت‌ها. با خط بزرگ و دکمه‌های بزرگ.
 ```
-(284 Zeichen)
+(223 Zeichen)
