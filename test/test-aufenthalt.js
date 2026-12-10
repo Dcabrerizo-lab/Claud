@@ -172,6 +172,12 @@ for (const land of ['', 'NW']) {
   ck('[human] BAföG höchstens „möglich“ mit Hinweis (§ 8 Abs. 2 BAföG)', bo.level === 'ja' && bm.level === 'vielleicht' && keys(bm)[0] === 'human.bafoeg', [bo.level, bm]);
   const alt = res({ art1: 'rente', brutto: 600, netto: 600, miete: 500, gebJahr: 1950, aufenthalt: 'human' }).gsa;
   ck('[human] Grundsicherung im Alter höchstens „möglich“, Hinweis vorn (§ 23 Abs. 2 SGB XII)', alt.level === 'vielleicht' && keys(alt)[0] === 'human.sozial', alt);
+  const hhW = { adults: 1, kids: 1, art1: 'lohn', brutto: 1200, netto: 950, miete: 600, mietstufe: '3' };
+  // Gelber Fund Opus 07.12.2026: WBS bei humanitärer Erlaubnis nur bei Wohnsitz auf längere Dauer (§ 27 Abs. 2 WoFG, Art. 14 Abs. 2 BayWoFG)
+  for (const extra of [{}, { land: 'NW' }]) {
+    const wo = res({ ...hhW, ...extra }).wbs, wm = res({ ...hhW, ...extra, aufenthalt: 'human' }).wbs;
+    ck('[human] WBS höchstens „möglich“, Hinweis vorn' + (extra.land ? ' (NRW)' : ' (Bayern)'), wo.level === 'ja' && wm.level === 'vielleicht' && keys(wm)[0] === 'wbs.human', [wo.level, wm]);
+  }
   const b = res({ ...arm, art1: 'asylblg', aufenthalt: 'human' });
   ck('[human] Mit Asylbewerberleistungen: Grundsicherungsgeld „unwahrscheinlich“, Wohngeld ausgeschlossen, Karte „bekommst du schon“', b.ggeld.level === 'nein' && keys(b.ggeld)[0] === 'human.sozial' && b.wohngeld.level === 'nein' && b.asylblg.level === 'na', [b.ggeld, b.wohngeld.level, b.asylblg.level]);
   // Eingliederungshilfe (§ 100 Abs. 1 und 2 SGB IX, § 1 Abs. 1 Nr. 3, § 2 Abs. 1 AsylbLG; gesetze-im-internet.de, Abruf 06.12.2026)
@@ -180,7 +186,8 @@ for (const land of ['', 'NW']) {
   ck('[human-eingl] Eingliederungshilfe „möglich“, Hinweis auf § 100 SGB IX vorn, danach der normale Text', ei.level === 'vielleicht' && keys(ei)[0] === 'human.eingl' && keys(ei)[1] === keys(eo)[0] && /§ 100 Abs\. 2 SGB IX/.test(I18N0['t.human.eingl']) && /§ 100 Abs\. 1 SGB IX/.test(I18N0['t.human.eingl']), [ei, eo]);
   const eiA = res({ ...arm, bhPerson: 'ich', gdb: '80', art1: 'asylblg', aufenthalt: 'human' }).eingl;
   ck('[human-eingl] Mit Asylbewerberleistungen: derselbe Hinweis (§ 100 Abs. 2 SGB IX, nach 36 Monaten § 2 AsylbLG), nie „nein“', eiA.level === 'vielleicht' && keys(eiA)[0] === 'human.eingl' && /36 Monaten/.test(I18N0['t.human.eingl']), eiA);
-  ck('[human] Wohngeld, WBS und Ausweis unverändert (keine Sonderregel im WoGG/WoFG für diese Titel)', ['wohngeld', 'wbs'].every((id) => m[id].level === o[id].level), ['wohngeld', 'wbs'].map((id) => [o[id].level, m[id].level]));
+  // WBS seit 10.12.2026 höchstens „möglich“ (§ 27 Abs. 2 WoFG: Wohnsitz auf längere Dauer, eigene Prüfung oben); Wohngeld unverändert
+  ck('[human] Wohngeld unverändert (keine Sonderregel im WoGG für diese Titel)', m.wohngeld.level === o.wohngeld.level, [o.wohngeld.level, m.wohngeld.level]);
   // Prüfung 03.12.2026: Landesblindengeld (§ 9 Abs. 1 AsylbLG) höchstens „möglich“; Hilfe zur Pflege und Blindenhilfe (§ 23 Abs. 2 SGB XII) mit Hinweis vorn, nie „nein“ allein deswegen
   const bl = { art1: 'rente', brutto: 600, netto: 600, miete: 500, gebJahr: 1950, blind: 'blind', pflegegrad: '3' };
   const [blO, blM, blB] = [res(bl), res({ ...bl, aufenthalt: 'human' }), res({ ...bl, aufenthalt: 'human', art1: 'asylblg' })];

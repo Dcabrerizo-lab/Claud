@@ -1,6 +1,6 @@
 # SoLo – Sozialleistungslotse: Unterlage für die rechtliche Prüfung
 
-Stand: 3. Dezember 2026, **Version 1.11.0, Start-Version** (Store-Fassung zum Markteintritt, `docs/UMFANG-START.md`). Ersetzt den Stand vom
+Stand: 10. Dezember 2026, **Version 1.11.1, Start-Version** (ohne Vorlesen; Nachtrag 10.12.: Nutzungsbedingungen als Entwurf online, Profi-Lizenz in Datenschutz und Apple-Notizen, E18–E19) (Store-Fassung zum Markteintritt, `docs/UMFANG-START.md`). Ersetzt den Stand vom
 2.12.2026. Für eine Rechtsanwältin oder einen Rechtsanwalt mit Schwerpunkt Sozial-/Verwaltungsrecht und IT-/Legal-Tech-Recht;
 Markenfrage gegebenenfalls getrennt. Ziel: **in 2–4 Stunden** Risiken bewerten und konkrete Änderungen empfehlen.
 Bitte je Frage: **Risiko gering / mittel / hoch** und **empfohlene Änderung** (Text oder Funktion).
@@ -21,11 +21,13 @@ Bitte je Frage: **Risiko gering / mittel / hoch** und **empfohlene Änderung** (
 | **C10** | **Verkäufer:** zwei Verkäufer (Google: David, Apple: Natascha) oder einer? Rechteeinräumung (Muster in `docs/DAVID-START-CHECKLISTE.md`, Abschnitt 5) | **Start hängt davon ab** |
 | C11 | Händler-Angaben (DSA): Pflicht im Nebenerwerb? Postfach/Geschäftsanschrift zulässig? Verhältnis zum Impressum | mittel |
 | C12 | Apple 5.1.1(ix) (sensible Daten): Risiko für Einzelverkäufer | mittel |
-| C13 | Vertrieb der Profi-Lizenz an Beratungsstellen (Apple 3.1.1 / 3.1.3(c), Google-Zahlungsregeln, B2B-Vertrag) | für später |
+| C13 | Vertrieb der Profi-Lizenz an Beratungsstellen (Apple 3.1.1 / 3.1.3(c), Google-Zahlungsregeln, B2B-Vertrag). Stand 10.12.: auf dem iPhone kein Link „Profi-Lizenz anfragen“, Apple-Notizen Abschnitt 8 | **vor Verkauf der ersten Lizenz** |
 | **D14** | **Marke:** „SoLo“, „Sozialleistungslotse“, Kollision mit **LeistungsLotse GmbH, Berlin** | **Start hängt davon ab** |
 | E15 | Datenschutzerklärungen (Android/Web, iOS), Impressum § 5 DDG | gering |
 | E16 | Anschriften aus amtlichen Verzeichnissen: reicht „Bitte vor dem Absenden prüfen“? | gering |
 | E17 | Urheberrecht: (a) Schutz für mit KI-Unterstützung erzeugten Code (§ 2 Abs. 2 UrhG) – was kann David einräumen und lizenzieren? (b) Rohkopien fremder Behördenseiten im öffentlichen Repo (`content/quellen/roh/`) – zulässig oder entfernen/privat ablegen? | mittel |
+| E18 | **Dokument-Scanner** (Update, PR #311): Android nutzt den Scanner der Google-Play-Dienste (ML Kit), iPhone VisionKit; Bild bleibt auf dem Gerät. Hinweis in Datenschutz und Store ausreichend? | vor dem Update |
+| E19 | **Profi-Lizenz in der Datenschutzerklärung** (seit 10.12.): Lizenzdatei mit Name der Beratungsstelle, Plätzen, Laufzeit auf dem Gerät, offline geprüft – Text ausreichend? | gering |
 
 ### Zweite App „SoLo Pflege & Rente“: zusätzliche Fragen P1–P8 (ergänzt am 05.12.2026)
 
@@ -115,7 +117,7 @@ Play „SoLo – Sozialleistungen prüfen“), „zuständige Stelle“, „zeig
 **B. Haftung und Verbraucherrecht**
 
 **B6. Nutzungsbedingungen-Entwurf** `docs/nutzungsbedingungen.html` (gleich `site/nutzungsbedingungen.html`; im Repo als „Entwurf – vor Veröffentlichung
-anwaltlich prüfen“ gekennzeichnet). **Die App verlinkt die Seite bereits** (Einstellungen → Über die App, Impressum) – Prüfung vor dem Store-Upload nötig.
+anwaltlich prüfen“ gekennzeichnet). **Die App verlinkt die Seite bereits** (Einstellungen → Über die App, Impressum). Seit 10.12.2026 ist der Entwurf online (Freigabe David: sonst lief der Link ins Leere); nach der Prüfung wird der Text ersetzt.
 Inhalt: Anbieter je Plattform, Leistungsbeschreibung, „keine Rechtsberatung“, **Aktualisierungen nach § 327f BGB** (jährliche Prüfung zum Jahreswechsel,
 Updates während der Bereitstellung und so lange, wie Nutzer es erwarten dürfen; Folgen nicht installierter Updates nach § 327f Abs. 2 BGB;
 https://www.gesetze-im-internet.de/bgb/__327f.html), gesetzliche Mängelrechte (§§ 327 ff. BGB), Haftung (§ 309 Nr. 7 BGB), Nutzung auch in

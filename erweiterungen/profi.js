@@ -85,7 +85,10 @@ const Profi = (function () {
     if (r.grund === 'abgelaufen') return tx('pl.abgelaufen', { bis: de(r.bis) });
     return tx({ format: 'pl.format', signatur: 'pl.signatur', demo: 'pl.demo' }[r.grund] || 'pl.keine');
   }
+  // Kein Kontakt-Link auf dem iPhone (Apple 3.1.3: in der App keine Aufforderung zu einem Kauf außerhalb von Apple; Lizenzen gibt es nur
+  // direkt für Beratungsstellen nach 3.1.3(c), Vertrieb außerhalb der App). Einlesen einer Lizenz bleibt auf allen Geräten möglich.
   function kontaktLink() {
+    try { if (typeof window !== 'undefined' && window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') return ''; } catch (e) { /* weiter */ }
     const k = typeof window !== 'undefined' && window.SoloMehr && window.SoloMehr.kontakt ? window.SoloMehr.kontakt() : '';
     return k ? 'mailto:' + k + '?subject=' + encodeURIComponent('SoLo: Profi-Lizenz für Beratungsstellen') : '';
   }

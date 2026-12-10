@@ -1282,13 +1282,14 @@ Ergebnis: Pflegegrad 2`;
     'Das ist noch kein Bescheid. Einen Widerspruch gibt es dagegen nicht. Ohne Begutachtung kann die Pflegekasse die Leistung aber ablehnen (§ 18a Abs. 2 SGB XI).'];
   // Begutachtung am Telefon oder per Video (BriefLesen.telefonisch): strukturiertes Telefoninterview statt oder neben dem Besuch; der Wunsch nach
   // einer Untersuchung zu Hause hat Vorrang, darauf muss der Gutachter hinweisen (§ 142a Abs. 4 SGB XI, https://www.gesetze-im-internet.de/sgb_11/__142a.html,
-  // Abruf 05.12.2026). Keine Frist, kein Widerspruch (kein Bescheid). Offener Punkt (1) der Zweitprüfung 05.12.2026 (PR #283).
+  // Abruf 05.12.2026; Abs. 2 Nr. 1–4 erneut abgerufen 10.12.2026, Nr. 4 ergänzt: letzte Begutachtung ohne Pflegebedürftigkeit nach § 14 Abs. 1,
+  // gelber Fund Opus 07.12.2026). Keine Frist, kein Widerspruch (kein Bescheid). Offener Punkt (1) der Zweitprüfung 05.12.2026 (PR #283).
   const PK_TELEFON = ['Das ist ein Termin für eine Begutachtung am Telefon. Ein Gutachter oder eine Gutachterin ruft an und fragt, wobei Hilfe nötig ist. Erst danach entscheidet die Pflegekasse über den Pflegegrad.',
     ['Zur genannten Zeit gut erreichbar sein, an einem ruhigen Ort. Am besten ist auch die Pflegeperson dabei, zum Beispiel über den Lautsprecher.',
       'Unterlagen neben das Telefon legen: Berichte vom Arzt oder Krankenhaus, den Medikamentenplan und eine Liste der Hilfsmittel.',
       'Vorher aufschreiben, wobei im Alltag Hilfe nötig ist und wie oft. Am Telefon nichts schöner beschreiben, als es ist.',
       'Lieber ein Besuch zu Hause? Das ist möglich und geht vor. Gleich die Telefonnummer im Brief anrufen und darum bitten (§ 142a Abs. 4 SGB XI).',
-      'Am Telefon wird nicht begutachtet beim ersten Antrag, im Widerspruch und bei Kindern (§ 142a Abs. 2 SGB XI). Trifft das zu, bei der Nummer im Brief nachfragen.'],
+      'Am Telefon wird nicht begutachtet beim ersten Antrag, im Widerspruch, bei Kindern und wenn beim letzten Mal kein Pflegegrad festgestellt wurde (§ 142a Abs. 2 SGB XI). Trifft das zu, bei der Nummer im Brief nachfragen.'],
     'Das ist noch kein Bescheid. Einen Widerspruch gibt es dagegen nicht. Ohne Begutachtung kann die Leistung aber abgelehnt werden, wenn man nicht mitwirkt (§ 66 SGB I).'];
   // Private Pflegeversicherung (BriefLesen.privatPflege): Medicproof begutachtet statt des Medizinischen Dienstes, mit denselben Maßstäben
   // (§ 23 Abs. 6 Nr. 1 SGB XI). Das Verfahren richtet sich nach dem Versicherungsvertrag, nicht nach § 18a SGB XI; Streit gehört vor das
@@ -1713,9 +1714,15 @@ Ergebnis: Pflegegrad 2`;
     box.replaceChildren();
     if (!String(text || '').trim()) return;
     const r = BriefLesen.andere(text);
+    // Brief einer privaten Pflegeversicherung auch ohne Kachel „Pflegekasse“ erkannt (gelber Fund Opus 07.12.2026): Hinweis zuerst, keine
+    // Monatsfrist und kein Hinweis auf die Jahresfrist (kein Verwaltungsakt, siehe PV_TEXT)
+    // Prüfung Opus 10.12.2026: nicht bei Bescheiden einer Behörde, die nur Beiträge zur privaten Pflegeversicherung nennen (z. B. Grundsicherung,
+    // Bürgergeld): dort gilt die Monatsfrist des Widerspruchs (§ 84 SGG). Private Versicherer schreiben keine Rechtsbehelfsbelehrung.
+    const pvPrivat = typeof BriefLesen.privatPflege === 'function' && BriefLesen.privatPflege(text) && !/Rechtsbehelfsbelehrung|Jobcenter|Sozialamt|Grundsicherung|B\u00fcrgergeld|Sozialhilfe|Wohngeld/i.test(text);
+    if (pvPrivat) privatHinweis(box);
     // Bescheid mit Monatsfrist, den SoLo nicht nachrechnet (Rente, Krankenkasse, Pflegekasse …): Ende rechnen und „Frist merken“ anbieten
     // (Prüfung Brief 02.12.2026, G10; Bedienung: Bescheiddatum aus dem eingefügten Text übernehmen)
-    const mf = r.bescheid && r.fristen.length && /^(Monats|einem Monat|1 Monat)$/i.test(String(r.fristen[0].frist).trim()) && /Widerspruch|Einspruch|Klage/i.test(r.fristen[0].zeile) && !r.mahnbescheid && !r.vollstreckungsbescheid;
+    const mf = !pvPrivat && r.bescheid && r.fristen.length && /^(Monats|einem Monat|1 Monat)$/i.test(String(r.fristen[0].frist).trim()) && /Widerspruch|Einspruch|Klage/i.test(r.fristen[0].zeile) && !r.mahnbescheid && !r.vollstreckungsbescheid;
     if (mf) { monatsFrist(box, { datum: r.datum, text, zeile: r.fristen[0].zeile, stelle: 'andere' }); r.fristen.shift(); }
     // Frist zuerst und im festen Frist-Muster (.frist, src/template.html „Gestaltungs-System“); Beleg und Prüfhinweis in normaler Größe
     if (r.fristen.length) {
@@ -1741,7 +1748,7 @@ Ergebnis: Pflegegrad 2`;
       }
     } else if (!mf) {
       box.append(h('p', {}, h('strong', { text: 'Keine Frist gefunden.' }), ' Das heißt nicht, dass es keine gibt. Suche im Brief nach „bis zum“, „innerhalb von“ oder „binnen“. Im Zweifel frag eine Beratungsstelle.'));
-      if (r.bescheid && BriefLesen.ohneBelehrung && BriefLesen.ohneBelehrung(text)) box.append(rbFehlt());
+      if (!pvPrivat && r.bescheid && BriefLesen.ohneBelehrung && BriefLesen.ohneBelehrung(text)) box.append(rbFehlt());
     }
     if (r.art && ARTNAME[r.art] && opt && opt.wechseln) box.append(h('p', {}, 'Das sieht aus wie: ' + ARTNAME[r.art] + '. ', h('button', { type: 'button', class: 'btn ghost', text: 'Diesen Brief genauer prüfen', onclick: () => opt.wechseln(r.art) })));
     box.append(h('p', { class: 'small muted rb-satz', 'data-t': 'rb.satz', text: rbSatz() })); // unter jedem Prüfergebnis, immer derselbe Satz
