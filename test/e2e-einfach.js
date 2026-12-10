@@ -2,6 +2,7 @@
 const chromium = require('playwright')[process.env.BROWSER || 'chromium']; // BROWSER=firefox oder webkit für andere Browser
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
+const { vorbelegen, warteGespeichert } = require('./warten.js');
 const SHARD = require('./shard.js'); // SHARD=k/n: nur jede n-te Sprache (Fälle davor laufen in jedem Teil)
 const out = []; const ok = (n, c, x) => out.push((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : ' ' + (x || '')));
 const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html');
@@ -27,9 +28,11 @@ const ergebnis = (p) => p.evaluate(() => {
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', deviceScaleFactor: 1 });
-  const p = await ctx.newPage(); await p.addInitScript(SF_ALLES); const errs = [];
+  // Weg „Alles auf einer Seite“ nicht per addInitScript vorwählen: ein Init-Skript mit localStorage-Zugriff lässt Chromium bei file:// beim
+  // reload() manchmal den ganzen Speicher verlieren (test/warten.js), dann fehlte unten „Nach Neuladen“ das Ergebnis (CI-Wackler).
+  const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
-  await p.goto('file://' + file + '#leistungen');
+  await vorbelegen(p, 'file://' + file + '#leistungen', SF_ALLES);
 
   await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen'); ok('Link „Kurzer Check“ am Anfang des Leistungs-Checks sichtbar, nicht in den Einstellungen', await p.isVisible('#einfachBtn') && (await p.locator('#v-einst #einfachBtn').count()) === 0);
   await p.evaluate(() => document.getElementById('einfachBtn').click());
@@ -72,6 +75,8 @@ const ergebnis = (p) => p.evaluate(() => {
   // landete je nach Zeitpunkt auf einem anderen Eintrag (CI: Klick-Timeout an #es-neu, beim Neustart grün). Danach auf den Knopf warten statt 300 ms.
   await p.waitForSelector('#einfach', { state: 'visible', timeout: 15000 });
   await p.waitForFunction(() => { const w = window, u = location.href + '|' + (history.state && history.state.i); if (w.__u !== u) { w.__u = u; w.__t = Date.now(); return false; } return Date.now() - w.__t > 2000; }, null, { timeout: 15000, polling: 100 });
+  // Erst neu laden, wenn das Ergebnis wirklich gespeichert ist (verzögert und verschlüsselt, src/geraet.js): einfache Version an, Postleitzahl drin
+  await warteGespeichert(p, 'lotse.einfach', (t) => { try { const d = JSON.parse(t); return d.an === true && JSON.stringify(d.es).includes('93047'); } catch (e) { return false; } });
   await p.reload(); await p.waitForSelector('#es-neu', { state: 'visible', timeout: 15000 }).catch(() => {});
   ok('Nach Neuladen: einfache Version und Ergebnis noch da', await p.isVisible('#einfach') && /Das kannst du bekommen/.test(await p.textContent('#einfach')));
 
@@ -154,7 +159,7 @@ const ergebnis = (p) => p.evaluate(() => {
   await p3.waitForFunction(() => { const v = (id) => { const e = document.getElementById(id); return !!e && e.offsetParent !== null && !e.closest('[hidden]'); }; return v('sfFrage') && !v('sfWahlSchritt'); }, null, { timeout: 15000 }).catch(() => {});
   ok('Erstes Öffnen: gleich Frage 1 (keine Wegwahl), Formular verborgen', !(await p3.isVisible('#sfWahlSchritt')) && await p3.isVisible('#sfFrage') && !(await p3.isVisible('#form')));
   ok('Schritt für Schritt: eine Frage, großer Antwort-Knopf', await p3.isVisible('#sfFrage') && !(await p3.isVisible('#form')) && (await p3.locator('#schritte .es-btn').first().boundingBox()).height >= 56);
-  await p3.click('#schritte [data-i="0"]'); await p3.waitForTimeout(400);
+  await p3.click('#schritte [data-i="0"]'); await p3.waitForSelector('#sfZurueck', { state: 'visible', timeout: 15000 }).catch(() => {}); // statt 400 ms: auf die nächste Frage warten
   ok('Nach der Antwort: nächste Frage mit „← Zurück“ oben', await p3.isVisible('#sfZurueck'));
   ok('Frageseite: oben keine Wegwahl (nur Zurück und Fortschritt)', !(await p3.isVisible('#sfWegAlles')));
   await p3.evaluate(() => document.getElementById('sfAllesBtn').click()); // Umschalten (Einstellungen → Für Fachkräfte: „Alle Fragen auf einer Seite“)

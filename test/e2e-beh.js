@@ -2,6 +2,7 @@ const chromium = require('playwright')[process.env.BROWSER || 'chromium']; // BR
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
 const KARTEN = require('./karten.js');
+const { warteAppBereit } = require('./warten.js');
 const SHARD = require('./shard.js'); // SHARD=k/n: nur jede n-te Sprache (Fälle davor laufen in jedem Teil)
 const out = []; const ok = (n, c, x) => out.push((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : ' ' + (x || '')));
 const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html');
@@ -12,9 +13,12 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
   const netz = []; p.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) netz.push(r.url()); });
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_TUNNEL|ERR_NAME|ERR_INTERNET|fonts.g/.test(m.text())) errs.push(m.text()); });
   await p.goto('file://' + file + '#leistungen');
+  // Erst bedienen, wenn die App ihren (verschlüsselten) Speicher geladen hat: sonst setzt das Laden das Beispiel unten wieder zurück
+  // (Firefox in den Schweren Tests: „GdB-Frage erst sichtbar …“ fehlgeschlagen, beim Neustart grün)
+  await warteAppBereit(p);
   const card = (name) => p.evaluate((nm) => { const c = [...document.querySelectorAll('#cards .card')].find((x) => x.querySelector('h3').textContent === nm); return c ? { pill: c.querySelector('.pill').className.replace('pill ', ''), text: [...c.querySelectorAll('.body .head2, .body .kern, .body .punkte > li')].map((x) => x.textContent).join(' ').replace(/\u00a0/g, ' '), zust: c.querySelector('.zust').textContent } : null; }, name);
   const sel = (id, v) => p.selectOption('#' + id, v);
-  const geb = async (v) => { await p.fill('#gebJahr', v); await p.waitForTimeout(250); };
+  const geb = async (v) => { await p.fill('#gebJahr', v); await p.press('#gebJahr', 'Tab'); }; // Tab: „change“ rechnet sofort neu (statt 250 ms auf die verzögerte Neuberechnung zu warten)
   const fillNum = async (id, v) => { await p.fill('#' + id, v); await p.press('#' + id, 'Tab'); };
   await p.evaluate(() => document.getElementById('p2').click());
   await p.evaluate(() => document.getElementById('p2').click());
