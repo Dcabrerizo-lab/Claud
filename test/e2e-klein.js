@@ -7,12 +7,21 @@ const { chromium, firefox, webkit } = require('playwright');
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
 const fs = require('fs'), path = require('path');
+const { warteRuhig } = require('./warten.js');
 const SHARD = require('./shard.js'); // SHARD=k/n: nur jede n-te Kombination aus Modus und Sprache
 const APP = 'file://' + path.join(__dirname, '..', 'dist', process.env.SOLO_DATEI || 'sozialleistungslotse.html'); // SOLO_DATEI=solo-start.html: Start-Version (UMFANG=start)
 const SPRACHEN = fs.readdirSync(path.join(__dirname, '..', 'src', 'lang')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''));
 const HH = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: '2400', ek1Netto: '1750', ek2Art: 'rente', ek2Brutto: '700', ek2Netto: '640', miete: '850', plz: '90402', vermoegen: '2000', gebJahr: '1962', pflegegrad: '2', gdb: '60', baby: 'bald', bezug: {} };
 let n = 0, fails = 0;
 const ok = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : String(x).slice(0, 400)); } };
+// Statt fester Pausen auf den Zustand warten (Firefox/WebKit in der CI sind manchmal langsamer als 300 ms). Läuft die Zeit ab, prüft der Test
+// trotzdem und meldet den Fehler wie bisher (keine Prüfung entfällt).
+const da = (p, fn, arg, ms) => p.waitForFunction(fn, arg, { timeout: ms || 15000 }).catch(() => {});
+// Gespeicherte Angaben geladen (Speicher ist verschlüsselt und lädt asynchron) und Karten gezeichnet
+const geladen = (p, miete) => da(p, (m) => { const e = document.getElementById('miete'); const k = [...document.querySelectorAll('#cards .card:not(.startcard)')];
+  return e && e.value === m && k.length > 20 && k.some((c) => c.getBoundingClientRect().height > 0); }, miete);
+const zuSehen = (p, sel) => da(p, (s) => { const e = document.querySelector(s); return !!e && e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden'; }, sel);
+const weg = (p, sel) => da(p, (s) => { const e = document.querySelector(s); return !e || e.getBoundingClientRect().height === 0; }, sel);
 
 const pruefen = () => {
   const W = window.innerWidth, out = [];
@@ -64,7 +73,7 @@ const pruefen = () => {
       const err = []; p.on('pageerror', (e) => err.push(e.message));
       await p.goto(APP + '#leistungen'); // ausführliche Version direkt (ohne Adresszusatz öffnet die Startseite, die Karten wären verborgen)
       if (modus === 'system200') await p.addStyleTag({ content: 'html { font-size: 200% !important; } html.big { font-size: 200% !important; }' });
-      await p.waitForTimeout(300);
+      await geladen(p, HH.miete); await warteRuhig(p);
       const karten = await p.locator('#cards .card:not(.startcard)').count(), sichtbar = await p.isVisible('#cards .card:not(.startcard)');
       ok(`${modus} ${lang}: ausführliche Version mit sichtbaren Karten, ohne Skriptfehler`, sichtbar && karten > 20 && err.length === 0, karten + ' sichtbar=' + sichtbar + ' ' + err.join('; '));
       const f1 = await p.evaluate(pruefen);
@@ -75,16 +84,16 @@ const pruefen = () => {
       if (mk) {
         await p.evaluate(() => document.getElementById('mappeMake').click()); // Leiste unten kann den Knopf verdecken
         await p.evaluate(() => document.querySelectorAll('#mappeAufgaben details').forEach((d) => { d.open = true; }));
-        await p.waitForTimeout(200);
+        await zuSehen(p, '#mappe'); await warteRuhig(p);
         const offen = await p.isVisible('#mappe');
         const f2 = await p.evaluate(pruefen);
         ok(`${modus} ${lang}: Antragsmappe offen und passt auf 320 px`, offen && f2.length === 0, 'offen=' + offen + ' ' + f2.join(' | '));
         await p.evaluate(() => document.getElementById('mappeClose').click());
-        await p.waitForTimeout(150);
+        await weg(p, '#mappe');
       }
       // Einfache Version: erste Frage
       await p.evaluate(() => document.getElementById('einfachBtn').click()); // Leiste unten kann den Knopf je nach Scrollstand verdecken
-      await p.waitForTimeout(250);
+      await zuSehen(p, '#es-q'); await warteRuhig(p);
       const f3 = await p.evaluate(pruefen);
       ok(`${modus} ${lang}: einfache Version passt auf 320 px`, f3.length === 0 && err.length === 0, f3.join(' | ') + err.join('; '));
       await ctx.close();
@@ -105,15 +114,16 @@ const pruefen = () => {
     const err = []; p.on('pageerror', (e) => err.push(e.message));
     await p.goto(APP + '#leistungen');
     await p.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    await geladen(p, hh.miete);
     await p.evaluate(() => document.querySelectorAll('#cards details').forEach((d) => { d.open = true; }));
-    await p.waitForTimeout(250);
+    await warteRuhig(p);
     const breit = () => ({ sw: document.documentElement.scrollWidth, wer: [...document.querySelectorAll('body *')].filter((e) => e.getBoundingClientRect().right > 391 && e.getBoundingClientRect().width > 0 && !e.closest('[hidden]')).slice(0, 3).map((e) => e.tagName + '.' + e.className + ' „' + (e.textContent || '').trim().slice(0, 30) + '“') });
     const e1 = await p.evaluate(breit), sichtbar = await p.isVisible('#cards .card');
     ok(`system200 390px Fall ${name}: Ergebnis (alle Karten offen) sichtbar und höchstens 390 px breit`, sichtbar && e1.sw <= 390 && err.length === 0, e1.sw + ' ' + e1.wer.join(' ; ') + err.join('; '));
     if (await p.locator('#mappeMake').count()) {
       await p.evaluate(() => document.getElementById('mappeMake').click());
       await p.evaluate(() => document.querySelectorAll('#mappe details').forEach((d) => { d.open = true; }));
-      await p.waitForTimeout(250);
+      await zuSehen(p, '#mappe'); await warteRuhig(p);
       const e2 = await p.evaluate(breit);
       ok(`system200 390px Fall ${name}: Antragsmappe (alles offen) höchstens 390 px breit`, e2.sw <= 390 && err.length === 0, e2.sw + ' ' + e2.wer.join(' ; ') + err.join('; '));
     } else ok(`system200 390px Fall ${name}: Knopf „Antrag vorbereiten“ da`, false);

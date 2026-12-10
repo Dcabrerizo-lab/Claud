@@ -6,6 +6,7 @@
 'use strict';
 const { chromium } = require('playwright');
 const path = require('path');
+const { warteGespeichert, leereSeite } = require('./warten.js');
 const APP = 'file://' + path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html');
 let n = 0, fails = 0;
 const ok = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : String(JSON.stringify(x)).slice(0, 600)); } else console.log('ok  ', name); };
@@ -20,7 +21,11 @@ const warte = (p, fn, arg, ms) => p.waitForFunction(fn, arg, { timeout: ms || 15
   p.on('pageerror', (e) => verstoss.push('Fehler: ' + e.message));
   // Alter Stand wie vor dem Update: Angaben im Klartext
   const alt = { s: { adults: 2, kids: 1, miete: '640', plz: '90542', bezug: {} }, p: { name: 'Erika Klartext' }, e: true };
-  await p.addInitScript((a) => { if (!sessionStorage.getItem('vorbereitet')) { sessionStorage.setItem('vorbereitet', '1'); localStorage.setItem('lotse.state', JSON.stringify(a)); localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('lotse-lang', 'de'); } }, alt);
+  // Vorbelegen auf einer leeren file://-Seite (gleicher Speicher), bevor die App läuft. Nicht per addInitScript: greift ein Init-Skript bei
+  // file:// auf localStorage zu, verliert Chromium beim reload() manchmal den ganzen Speicher (lokal etwa 1 von 6 Läufen; test/warten.js),
+  // dann war die neue Eingabe nach dem Neuladen weg (Wackler „Nach dem Neuladen: Eingabe wieder da“).
+  await p.goto(leereSeite());
+  await p.evaluate((a) => { localStorage.setItem('lotse.state', JSON.stringify(a)); localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('lotse-lang', 'de'); }, alt);
   await p.goto(APP);
   await warte(p, () => Object.keys(localStorage).filter((k) => k.indexOf('lotse.') === 0).every((k) => localStorage.getItem(k).indexOf('SOLOG1:') === 0));
   const roh = await p.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
@@ -34,9 +39,11 @@ const warte = (p, fn, arg, ms) => p.waitForFunction(fn, arg, { timeout: ms || 15
   ok('Schlüssel in IndexedDB: AES-GCM, nicht exportierbar (exportKey scheitert)', k && k.alg === 'AES-GCM' && k.extractable === false && k.ex === false, k);
   // Neue Eingabe wird verschlüsselt gespeichert und ist nach dem Neuladen wieder da
   await p.evaluate(() => { const m = document.getElementById('miete'); m.value = '777'; m.dispatchEvent(new Event('input', { bubbles: true })); m.dispatchEvent(new Event('change', { bubbles: true })); });
-  await p.waitForTimeout(800);
+  // Auf den gespeicherten Wert warten (Speichern läuft verzögert und verschlüsselt) statt fester 800 ms: sonst lädt reload() ggf. den alten Stand
+  await warteGespeichert(p, 'lotse.state', (t) => { try { return String(JSON.parse(t).s.miete) === '777'; } catch (e) { return false; } });
   const roh2 = await p.evaluate(() => localStorage.getItem('lotse.state'));
-  ok('Neue Eingabe: verschlüsselt gespeichert', roh2.startsWith('SOLOG1:') && !roh2.includes('777'));
+  // Kein Klartext: weder Feldname noch Wert im Rohtext. Früher nur „777“: Das kommt im Base64 der Chiffre zufällig vor (etwa 1 von 100 Läufen).
+  ok('Neue Eingabe: verschlüsselt gespeichert', roh2.startsWith('SOLOG1:') && !roh2.includes('miete') && !roh2.includes('"s":{'), roh2.slice(0, 80));
   await p.reload();
   await warte(p, () => document.getElementById('miete') && document.getElementById('miete').value === '777');
   ok('Nach dem Neuladen: Eingabe wieder da (entschlüsselt)', true);
