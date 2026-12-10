@@ -77,3 +77,4 @@ node test/test-fotos-ocr.js
 node test/test-bildlage.js
 node test/test-sprachen-je-app.js
 node test/test-link-korrekturen.js
+node test/test-seiten-online.js
