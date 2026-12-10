@@ -975,6 +975,7 @@
   "t.blindengeld.asyl": "څوک چې د Asylbewerberleistungsgesetz له مخې مرستې ترلاسه کوي، ښايي Landesblindengeld ترلاسه نه کړي. قانون په دې اړه روښانه نه دی. بیا هم غوښتنه وکړئ، اداره یې ګوري.",
   "t.bab.asyl": "د Aufenthaltsgestattung سره Berufsausbildungsbeihilfe نه ورکول کېږي. د Duldung سره یوازې په آلمان کې له 15 میاشتو وروسته ممکنه ده.",
   "t.wbs.asyl": "د Duldung یا Aufenthaltsgestattung سره معمولاً Wohnberechtigungsschein نه ورکول کېږي. یو استثنا د بېلګې په توګه Ausbildungsduldung دی. له Wohnungsamt څخه وپوښتئ.",
+  "t.wbs.human": "د بشردوستانه استوګنې اجازې سره Wohnberechtigungsschein یوازې هغه وخت ورکول کېږي چې تاسو ته په آلمان کې د اوږدې مودې لپاره د اوسېدو اجازه وي. دا ستاسو د اجازې په ډول او موده پورې اړه لري. له Wohnungsamt څخه وپوښتئ.",
   "t.wbs.ausreise": "که تاسو له آلمان څخه د وتلو مکلف یاست او Duldung نه لرئ، Wohnberechtigungsschein نه ترلاسه کوئ (§ 27 Abs. 2 WoFG). د خپلې اقامې په اړه مشوره واخلئ، د بېلګې په توګه د کډوالو په مشورتي مرکز کې.",
   "t.kiz.asyl": "Kinderzuschlag، Kindergeld ته اړتیا لري، چې د پناه غوښتنې په پروسه کې معمولاً نه ورکول کېږي.",
   "t.kindergeld.asyl": "د پناه غوښتنې په پروسه کې یا د Duldung سره Kindergeld معمولاً نه ورکول کېږي. استثناوې د ځینو Aufenthaltstitel سره شته. Beschäftigungsduldung هم یو استثنا ده. Familienkasse یې ګوري.",

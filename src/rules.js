@@ -3510,9 +3510,11 @@ const Rules = (function () {
       if (h.autoWert > R.autoPruefen && !h.autoBraucht && !h.mzG && !h.mzAG && (id === 'gsa' || id === 'hlu' || id === 'hzp' || id === 'blh')) { kappe(r); zu(r, 'auto.hochSgb12', { wert: eur(R.autoPruefen) }); }
       if (h.selbst && (id === 'ggeld' || id === 'kiz' || id === 'wohngeld' || id === 'gsa' || id === 'hlu')) zu(r, 'selbst.hinweis');
       if (h.eu && id === 'kindergeld' && !euAusschluss(h)) zu(r, 'kg.eu');
+      // WBS: nur bei Wohnsitz auf längere Dauer (§ 27 Abs. 2 WoFG, Art. 14 Abs. 2 BayWoFG; Quellen bei wbs()), hängt von Art und Dauer der
+      // humanitären Erlaubnis ab → höchstens „möglich“ mit Hinweis (gelber Fund Opus-Verkaufsreife 07.12.2026)
       // Humanitäre Aufenthaltserlaubnis (derive, h.human): höchstens „möglich“, Hinweis vorn. Mit Asylbewerberleistungen (h.asylBezug) kein
       // Grundsicherungsgeld und keine Sozialhilfe (§ 7 Abs. 1 Satz 2 Nr. 3 SGB II, § 23 Abs. 2 SGB XII).
-      const human = { ggeld: 'human.sozial', gsa: 'human.sozial', hlu: 'human.sozial', kindergeld: 'human.familie', kgBeh: 'human.familie', elterngeld: 'human.familie', uvg: 'human.familie', kiz: 'human.familie', bafoeg: 'human.bafoeg' }[id];
+      const human = { ggeld: 'human.sozial', gsa: 'human.sozial', hlu: 'human.sozial', kindergeld: 'human.familie', kgBeh: 'human.familie', elterngeld: 'human.familie', uvg: 'human.familie', kiz: 'human.familie', bafoeg: 'human.bafoeg', wbs: 'wbs.human' }[id];
       if (h.human && human && h.asylBezug && human === 'human.sozial') { r.level = 'nein'; r.hl = 'ausschluss'; r.tx = [[human]]; return; }
       if (h.human && human) { kappe(r); r.tx = [[human]].concat(r.tx); }
       // Hilfe zur Pflege und Blindenhilfe sind Sozialhilfe: mit AsylbLG-Titel ausgeschlossen (§ 23 Abs. 2 SGB XII), aber nach 36 Monaten oder im

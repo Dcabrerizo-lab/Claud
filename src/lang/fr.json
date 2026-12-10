@@ -975,6 +975,7 @@
   "t.blindengeld.asyl": "Une personne qui reçoit des prestations au titre de l'Asylbewerberleistungsgesetz ne reçoit peut-être pas le Landesblindengeld. La loi n'est pas claire sur ce point. Fais quand même la demande, le service vérifie.",
   "t.bab.asyl": "Avec une Aufenthaltsgestattung, il n'y a pas de Berufsausbildungsbeihilfe. Avec une Duldung, elle n'est possible qu'après 15 mois en Allemagne.",
   "t.wbs.asyl": "Avec une Duldung ou une Aufenthaltsgestattung, on n'obtient en général pas de Wohnberechtigungsschein. Exception par exemple : l'Ausbildungsduldung. Renseigne-toi au Wohnungsamt.",
+  "t.wbs.human": "Avec un titre de séjour humanitaire, tu n’obtiens le Wohnberechtigungsschein que si tu as le droit de vivre en Allemagne sur une longue durée. Cela dépend du type et de la durée de ton titre. Renseigne-toi au Wohnungsamt.",
   "t.wbs.ausreise": "Si tu es obligé(e) de quitter l'Allemagne et n'as pas de Duldung, tu ne reçois pas de Wohnberechtigungsschein (§ 27 Abs. 2 WoFG). Fais-toi conseiller sur ton séjour, par exemple auprès d'un service de conseil aux réfugiés.",
   "t.kiz.asyl": "Le supplément pour enfants (Kinderzuschlag) suppose de percevoir les allocations familiales (Kindergeld), qui ne sont en général pas versées pendant la procédure d'asile.",
   "t.kindergeld.asyl": "En procédure d'asile ou avec une Duldung, les allocations familiales (Kindergeld) ne sont en général pas versées. Il existe des exceptions avec certains titres de séjour. Une Beschäftigungsduldung est aussi une exception. La Familienkasse le vérifie.",

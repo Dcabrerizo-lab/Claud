@@ -975,6 +975,7 @@
   "t.blindengeld.asyl": "Cine primește prestații după Asylbewerberleistungsgesetz poate să nu primească Landesblindengeld. Legea nu este clară aici. Depune totuși cererea, oficiul verifică.",
   "t.bab.asyl": "Cu Aufenthaltsgestattung nu există Berufsausbildungsbeihilfe. Cu Duldung este posibilă abia după 15 luni în Germania.",
   "t.wbs.asyl": "Cu Duldung sau Aufenthaltsgestattung de obicei nu se acordă Wohnberechtigungsschein. O excepție este de exemplu Ausbildungsduldung. Întreabă la Wohnungsamt.",
+  "t.wbs.human": "Cu un permis de ședere din motive umanitare primești Wohnberechtigungsschein doar dacă ai voie să locuiești în Germania pe o perioadă mai lungă. Aceasta depinde de tipul și durata permisului. Întreabă la Wohnungsamt.",
   "t.wbs.ausreise": "Cine este obligat să părăsească Germania și nu are Duldung nu primește Wohnberechtigungsschein (§ 27 Abs. 2 WoFG). Cere sfatul privind șederea ta, de exemplu la un serviciu de consiliere pentru refugiați.",
   "t.kiz.asyl": "Kinderzuschlag presupune Kindergeld, care în procedura de azil de obicei nu se acordă.",
   "t.kindergeld.asyl": "În procedură de azil sau cu Duldung de obicei nu există Kindergeld. Există excepții cu anumite permise de ședere. O Beschäftigungsduldung este și ea o excepție. Familienkasse verifică.",

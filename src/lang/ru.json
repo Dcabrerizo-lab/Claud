@@ -975,6 +975,7 @@
   "t.blindengeld.asyl": "Получатели пособий по Asylbewerberleistungsgesetz могут не получить Landesblindengeld. Закон здесь неоднозначен. Всё равно подай заявление, ведомство это проверит.",
   "t.bab.asyl": "С Aufenthaltsgestattung Berufsausbildungsbeihilfe не положена. С Duldung — только после 15 месяцев в Германии.",
   "t.wbs.asyl": "С Duldung или Aufenthaltsgestattung Wohnberechtigungsschein обычно не выдают. Исключение, например, Ausbildungsduldung. Спроси в Wohnungsamt.",
+  "t.wbs.human": "С гуманитарным видом на жительство Wohnberechtigungsschein выдают, только если тебе разрешено жить в Германии длительное время. Это зависит от вида и срока действия разрешения. Спроси в Wohnungsamt.",
   "t.wbs.ausreise": "Если ты обязан(а) выехать из Германии и у тебя нет Duldung, Wohnberechtigungsschein ты не получишь (§ 27 Abs. 2 WoFG). Получи консультацию по твоему пребыванию, например в консультации для беженцев.",
   "t.kiz.asyl": "Kinderzuschlag требует Kindergeld, который в процедуре убежища обычно не положен.",
   "t.kindergeld.asyl": "В процедуре убежища или с Duldung Kindergeld обычно не положен. Исключения есть при определённых видах на жительство. Исключением является и Beschäftigungsduldung. Это проверяет Familienkasse.",

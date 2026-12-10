@@ -975,6 +975,7 @@
   "t.blindengeld.asyl": "Отримувачі допомоги за Asylbewerberleistungsgesetz можуть не отримати Landesblindengeld. Закон тут неоднозначний. Все одно подай заяву, відомство це перевірить.",
   "t.bab.asyl": "З Aufenthaltsgestattung Berufsausbildungsbeihilfe не належить. З Duldung — лише після 15 місяців у Німеччині.",
   "t.wbs.asyl": "З Duldung або Aufenthaltsgestattung Wohnberechtigungsschein зазвичай не видають. Виняток, наприклад, Ausbildungsduldung. Запитай у Wohnungsamt.",
+  "t.wbs.human": "З гуманітарним дозволом на проживання Wohnberechtigungsschein видають, лише якщо тобі дозволено жити в Німеччині тривалий час. Це залежить від виду і строку дії дозволу. Запитай у Wohnungsamt.",
   "t.wbs.ausreise": "Якщо на тобі лежить обов'язок виїхати з Німеччини і не маєш Duldung, Wohnberechtigungsschein ти не отримаєш (§ 27 Abs. 2 WoFG). Отримай консультацію щодо перебування, наприклад у консультації для біженців.",
   "t.kiz.asyl": "Kinderzuschlag потребує Kindergeld, якого в процедурі притулку зазвичай немає.",
   "t.kindergeld.asyl": "У процедурі притулку або з Duldung Kindergeld зазвичай не належить. Винятки є за певних дозволів на проживання. Винятком є також Beschäftigungsduldung. Це перевіряє Familienkasse.",

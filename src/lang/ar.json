@@ -975,6 +975,7 @@
   "t.blindengeld.asyl": "من يحصل على إعانات حسب Asylbewerberleistungsgesetz قد لا يحصل على Landesblindengeld. القانون غير واضح في ذلك. قدّم الطلب رغم ذلك، فالمكتب يفحص الأمر.",
   "t.bab.asyl": "مع Aufenthaltsgestattung لا يوجد Berufsausbildungsbeihilfe. مع Duldung يمكن الحصول عليها فقط بعد 15 شهرًا في ألمانيا.",
   "t.wbs.asyl": "مع Duldung أو Aufenthaltsgestattung لا يُمنح Wohnberechtigungsschein عادةً. من الاستثناءات مثلًا Ausbildungsduldung. اسأل في Wohnungsamt.",
+  "t.wbs.human": "مع تصريح إقامة لأسباب إنسانية يُمنح Wohnberechtigungsschein فقط إذا كان مسموحًا لك بالسكن في ألمانيا لمدة طويلة. هذا يتوقف على نوع التصريح ومدته. اسأل في Wohnungsamt.",
   "t.wbs.ausreise": "إذا كنت ملزمًا بمغادرة ألمانيا وليس لديك Duldung فلا تحصل على Wohnberechtigungsschein (§ 27 Abs. 2 WoFG). اطلب الاستشارة بشأن إقامتك، مثلًا لدى مركز استشارات اللاجئين.",
   "t.kiz.asyl": "يتطلب Kinderzuschlag وجود Kindergeld، الذي لا يُمنح عادةً في إجراءات اللجوء.",
   "t.kindergeld.asyl": "في إجراءات اللجوء أو مع Duldung لا يوجد Kindergeld عادةً. توجد استثناءات مع بعض تصاريح الإقامة. وتُعد Beschäftigungsduldung أيضًا استثناءً. تفحص ذلك Familienkasse.",

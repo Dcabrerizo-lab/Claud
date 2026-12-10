@@ -975,6 +975,7 @@
   "t.blindengeld.asyl": "People receiving benefits under the Asylbewerberleistungsgesetz may not get the Landesblindengeld. The law is not clear on this. Apply anyway – the office checks this.",
   "t.bab.asyl": "With an Aufenthaltsgestattung there is no Berufsausbildungsbeihilfe. With a Duldung it is only possible after 15 months in Germany.",
   "t.wbs.asyl": "With a Duldung or Aufenthaltsgestattung you usually do not get a Wohnberechtigungsschein. One exception is the Ausbildungsduldung. Ask at the Wohnungsamt.",
+  "t.wbs.human": "With a humanitarian residence permit, you only get a Wohnberechtigungsschein if you are allowed to live in Germany for a longer period. This depends on the type and duration of your permit. Ask at the Wohnungsamt.",
   "t.wbs.ausreise": "If you are obliged to leave Germany and have no Duldung, you do not get a Wohnberechtigungsschein (§ 27 Abs. 2 WoFG). Get advice on your residence, for example from a refugee counselling service.",
   "t.kiz.asyl": "Kinderzuschlag requires Kindergeld, which is usually not paid in the asylum procedure.",
   "t.kindergeld.asyl": "In the asylum procedure or with Duldung there is usually no Kindergeld. Exceptions exist with certain residence permits. A Beschäftigungsduldung is also an exception. The Familienkasse checks this.",

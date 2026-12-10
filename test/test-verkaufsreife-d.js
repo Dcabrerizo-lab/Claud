@@ -161,6 +161,16 @@ const woerter = (s) => s.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).len
       ok(T('ohne Skriptfehler (Einspruchsentscheidung)'), !a.errors.length, a.errors);
     }
     {
+      // Gelber Fund Opus 07.12.2026: Brief der privaten Pflegeversicherung, der auf „Anderer Brief“ landet → Hinweis trotzdem, keine Jahresfrist
+      const a = app(html(v, u)); await warte(60);
+      await a.brief('Musterversicherung a.G.\nIhre Pflegeversicherung, Tarif PVN\n\nSehr geehrter Herr Muster,\ndas Gutachten der Medicproof GmbH hat ergeben, dass die Voraussetzungen für einen höheren Pflegegrad nicht vorliegen.\n', null);
+      await a.datumOk();
+      const erg = a.$('elErg').textContent;
+      ok(T('[d-pv-andere] private Pflegeversicherung ohne Kachel: Hinweis „kein Widerspruch mit gesetzlicher Frist“, kein Jahresfrist-Hinweis'), /keinen Widerspruch mit gesetzlicher Frist/.test(erg) && !/ein Jahr \(§ 66|Rechtsbehelfsbelehrung gefunden/.test(erg), erg.slice(0, 500));
+      if (sie) ok(T('[d-pv-andere] Sie-Form'), !S.hatDu(a.d.querySelector('#elErg .pp-pv').textContent));
+      ok(T('ohne Skriptfehler (private PV, anderer Brief)'), !a.errors.length, a.errors);
+    }
+    {
       // Unabhängige Prüfung PR #300, Punkt 1: Hausbesuch mit angekündigtem Anruf ist keine Begutachtung am Telefon
       const BL = require('../erweiterungen/brief-lesen.js');
       const haus = 'Medizinischer Dienst Musterland\nIhre Pflegekasse hat uns mit der Begutachtung beauftragt.\nUnser Gutachter besucht Sie am 12.12.2026 um 10:00 Uhr in Ihrer Wohnung.\n';
@@ -178,7 +188,7 @@ const woerter = (s) => s.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).len
       ok(T('[d-telefon-nein] Oberfläche: Hinweise für den Hausbesuch („Am Termin zu Hause sein“)'), /Am Termin zu Hause sein/.test(erg) && !a.d.querySelector('#elErg .pp-pk-telefon'), erg.slice(0, 300));
       const b = app(html(v, u)); await warte(60);
       await b.brief(rot('P4-md-telefon.txt'), null);
-      ok(T('[d-telefon] Telefon-Hinweis nennt § 66 SGB I und die Ausschlüsse nach § 142a Abs. 2 SGB XI, nicht § 18a'), /§ 66 SGB I/.test(b.$('elErg').textContent) && /§ 142a Abs\. 2 SGB XI/.test(b.$('elErg').textContent) && !/§ 18a/.test(b.$('elErg').textContent));
+      ok(T('[d-telefon] Telefon-Hinweis nennt § 66 SGB I und die Ausschlüsse nach § 142a Abs. 2 SGB XI, nicht § 18a'), /§ 66 SGB I/.test(b.$('elErg').textContent) && /§ 142a Abs\. 2 SGB XI/.test(b.$('elErg').textContent) && /kein Pflegegrad festgestellt/.test(b.$('elErg').textContent) && !/§ 18a/.test(b.$('elErg').textContent));
     }
     {
       // Unabhängige Prüfung PR #300, Punkt 2: private Pflegeversicherung – kein Verwaltungsakt, keine Widerspruchsfrist (§ 54 Abs. 5 SGG)

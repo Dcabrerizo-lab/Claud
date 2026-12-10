@@ -975,6 +975,7 @@
   "t.blindengeld.asyl": "Osoby otrzymujące świadczenia z Asylbewerberleistungsgesetz mogą nie dostać Landesblindengeld. Ustawa nie jest tu jednoznaczna. Mimo to złóż wniosek, urząd to sprawdzi.",
   "t.bab.asyl": "Z Aufenthaltsgestattung Berufsausbildungsbeihilfe nie przysługuje. Z Duldung dopiero po 15 miesiącach w Niemczech.",
   "t.wbs.asyl": "Z Duldung lub Aufenthaltsgestattung Wohnberechtigungsschein zwykle nie jest wydawany. Wyjątkiem jest na przykład Ausbildungsduldung. Zapytaj w Wohnungsamt.",
+  "t.wbs.human": "Z humanitarnym zezwoleniem na pobyt Wohnberechtigungsschein przysługuje tylko wtedy, gdy możesz mieszkać w Niemczech przez dłuższy czas. Zależy to od rodzaju i okresu ważności zezwolenia. Zapytaj w Wohnungsamt.",
   "t.wbs.ausreise": "Jeśli masz obowiązek wyjazdu z Niemiec i nie masz Duldung, nie dostaniesz Wohnberechtigungsschein (§ 27 Abs. 2 WoFG). Skorzystaj z porady w sprawie pobytu, na przykład w poradni dla uchodźców.",
   "t.kiz.asyl": "Kinderzuschlag wymaga Kindergeld, którego w procedurze azylowej zwykle nie ma.",
   "t.kindergeld.asyl": "W procedurze azylowej lub z Duldung Kindergeld zwykle nie przysługuje. Wyjątki są przy niektórych tytułach pobytowych. Wyjątkiem jest też Beschäftigungsduldung. Sprawdza to Familienkasse.",

@@ -975,6 +975,7 @@
   "t.blindengeld.asyl": "Asylbewerberleistungsgesetz kapsamında yardım alanlar Landesblindengeld'i belki alamaz. Kanun bu konuda net değildir. Yine de başvur, kurum bunu inceler.",
   "t.bab.asyl": "Aufenthaltsgestattung ile Berufsausbildungsbeihilfe yoktur. Duldung ile ancak Almanya'da 15 ay sonra mümkündür.",
   "t.wbs.asyl": "Duldung veya Aufenthaltsgestattung ile genellikle Wohnberechtigungsschein verilmez. İstisna örneğin Ausbildungsduldung'dur. Wohnungsamt'a sor.",
+  "t.wbs.human": "İnsani nedenlerle oturma izniyle Wohnberechtigungsschein ancak Almanya’da uzun süre yaşamana izin varsa verilir. Bu, iznin türüne ve süresine bağlıdır. Wohnungsamt’a sor.",
   "t.wbs.ausreise": "Ülkeyi terk etmekle yükümlüysen ve Duldung'un yoksa Wohnberechtigungsschein alamazsın (§ 27 Abs. 2 WoFG). Oturumun hakkında danışmanlık al, örneğin bir mülteci danışma merkezinde.",
   "t.kiz.asyl": "Kinderzuschlag, iltica sürecinde genellikle verilmeyen Kindergeld'i gerektirir.",
   "t.kindergeld.asyl": "İltica sürecinde veya Duldung ile genellikle Kindergeld yoktur. Belirli oturma izinleriyle istisnalar vardır. Beschäftigungsduldung da bir istisnadır. Familienkasse bunu inceler.",

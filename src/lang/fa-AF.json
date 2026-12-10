@@ -975,6 +975,7 @@
   "t.blindengeld.asyl": "کسی که کمک‌ها طبق Asylbewerberleistungsgesetz می‌گیرد، شاید Landesblindengeld را نگیرد. قانون در این مورد روشن نیست. با این حال درخواست بدهید، اداره بررسی می‌کند.",
   "t.bab.asyl": "با Aufenthaltsgestattung، Berufsausbildungsbeihilfe داده نمی‌شود. با Duldung فقط بعد از 15 ماه در آلمان ممکن است.",
   "t.wbs.asyl": "با Duldung یا Aufenthaltsgestattung معمولاً Wohnberechtigungsschein داده نمی‌شود. یک استثنا مثلاً Ausbildungsduldung است. از Wohnungsamt بپرسید.",
+  "t.wbs.human": "با اجازه اقامت بشردوستانه، Wohnberechtigungsschein تنها زمانی داده می‌شود که اجازه داشته باشید برای مدت طولانی‌تر در آلمان زندگی کنید. این به نوع و مدت اجازه اقامت شما بستگی دارد. از Wohnungsamt بپرسید.",
   "t.wbs.ausreise": "اگر مکلف به خروج از آلمان هستید و Duldung ندارید، Wohnberechtigungsschein نمی‌گیرید (§ 27 Abs. 2 WoFG). در باره اقامت خود مشوره بگیرید، مثلاً در یک مرکز مشوره پناهندگان.",
   "t.kiz.asyl": "برای Kinderzuschlag، Kindergeld لازم است، که در مراحل پناهندگی معمولاً داده نمی‌شود.",
   "t.kindergeld.asyl": "در مراحل پناهندگی (Asylverfahren) یا با Duldung، Kindergeld معمولاً داده نمی‌شود. با بعضی اجازه‌های اقامت (Aufenthaltstitel) استثناهایی وجود دارد. Beschäftigungsduldung هم یک استثنا است. Familienkasse این را بررسی می‌کند.",
