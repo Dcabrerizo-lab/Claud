@@ -79,3 +79,4 @@ node test/test-sprachen-je-app.js
 node test/test-apple-notizen.js
 node test/test-link-korrekturen.js
 node test/test-seiten-online.js
+node test/test-shell-pipefail.js

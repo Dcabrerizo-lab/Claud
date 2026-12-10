@@ -79,9 +79,9 @@ AAPT=$(ls -d "$SDK"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1 || true)
 if [ -n "$AAPT" ]; then
   INFO=$("$AAPT" dump badging "$APK" 2>/dev/null | awk 'NR==1')
   # Die APK ist die Test-App (Debug-Build, Paket com.Sozialleistungslotse.test, Name „SoLo Test“), neben der Store-App installierbar
-  echo "$INFO" | grep -q "name='$PKG.test'" || { echo "FALSCHER PAKETNAME: $INFO"; exit 1; }
-  echo "$INFO" | grep -q "versionCode='$VC'" || { echo "FALSCHE VERSIONSNUMMER: $INFO"; exit 1; }
-  echo "$INFO" | grep -q "versionName='$VN'" || { echo "FALSCHER VERSIONSNAME: $INFO"; exit 1; }
+  grep -q "name='$PKG.test'" <<< "$INFO" || { echo "FALSCHER PAKETNAME: $INFO"; exit 1; }
+  grep -q "versionCode='$VC'" <<< "$INFO" || { echo "FALSCHE VERSIONSNUMMER: $INFO"; exit 1; }
+  grep -q "versionName='$VN'" <<< "$INFO" || { echo "FALSCHER VERSIONSNAME: $INFO"; exit 1; }
 fi
 echo "Signatur $SHA, Play-Bundle $PKG, Test-APK $PKG.test, Version $VN ($VC)"
 

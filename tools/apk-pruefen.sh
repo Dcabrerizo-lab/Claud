@@ -16,7 +16,7 @@ else
   unzip -q -o "$APK" 'classes*.dex' -d "$TMP"
   if grep -q -a "SoloSchluesselPlugin" "$TMP"/classes*.dex; then echo "ok   Plugin SoloSchluessel (Android-Keystore) enthalten"; else echo "FEHLER Plugin SoloSchluessel fehlt"; fehl=1; fi
 fi
-if echo "$M" | grep -q "TransportBackendDiscovery"; then echo "FEHLER Dienst TransportBackendDiscovery noch im Manifest (Datatransport könnte senden)"; fehl=1; else echo "ok   kein TransportBackendDiscovery"; fi
-if echo "$M" | grep -q "CctBackendFactory\|backend:"; then echo "FEHLER Datatransport-Backend (cct) noch im Manifest"; fehl=1; else echo "ok   kein Datatransport-Backend (cct)"; fi
-if echo "$M" | grep -q 'allowBackup.*\(false\|0x0\)'; then echo "ok   allowBackup aus"; else echo "FEHLER allowBackup nicht aus"; fehl=1; fi
+if grep -q "TransportBackendDiscovery" <<< "$M"; then echo "FEHLER Dienst TransportBackendDiscovery noch im Manifest (Datatransport könnte senden)"; fehl=1; else echo "ok   kein TransportBackendDiscovery"; fi
+if grep -q "CctBackendFactory\|backend:" <<< "$M"; then echo "FEHLER Datatransport-Backend (cct) noch im Manifest"; fehl=1; else echo "ok   kein Datatransport-Backend (cct)"; fi
+if grep -q 'allowBackup.*\(false\|0x0\)' <<< "$M"; then echo "ok   allowBackup aus"; else echo "FEHLER allowBackup nicht aus"; fehl=1; fi
 exit $fehl
