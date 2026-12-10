@@ -69,7 +69,7 @@ Beispiel Tarifvertrag öffentlicher Dienst der Länder: „Nebentätigkeiten geg
 schriftlich anzuzeigen“ (§ 3 Abs. 4 TV-L, amtlich veröffentlicht in Bayern: https://www.gesetze-bayern.de/Content/Document/TV_L-3, abgerufen 03.12.2026).
 **Achtung, je nach Arbeitgeber gilt etwas anderes.** Der TV-L gilt nur, wenn dein Arbeitsvertrag auf ihn verweist (z. B. beim Freistaat). Bei kirchlichen und diakonischen Trägern gelten meist eigene Arbeitsvertragsrichtlinien, und die können strenger sein:
 Nach den Arbeitsvertragsrichtlinien des Diakonischen Werkes Bayern (AVR-Bayern, § 5 Abs. 2) „bedarf“ eine bezahlte Nebenbeschäftigung „der schriftlichen Genehmigung durch den Dienstgeber“; eine Ablehnung muss schriftlich begründet werden
-(Internetausgabe Stand 17.07.2026: https://www.diakonie-bayern.de/fileadmin/Bilder_Dateien/Mitarbeiten/AVR_Bayern_Onlineversion_17.07.2026.pdf, abgerufen 03.12.2026).
+(Internetausgabe Stand 17.07.2026 auf diakonie-bayern.de, abgerufen 03.12.2026; die Datei ist seit 12/2026 dort nicht mehr abrufbar, geprüft 10.12.2026 – aktuelle Fassung beim Dienstgeber oder auf diakonie-bayern.de erfragen).
 Dann reicht eine Anzeige nicht: **erst die schriftliche Genehmigung abwarten, dann starten.**
 Welche Regel für dich gilt, steht im Arbeitsvertrag (dort ist der Tarifvertrag oder die Richtlinie genannt). Im Zweifel die Personalabteilung oder die Mitarbeitervertretung fragen.
 **Bei mehreren Arbeitgebern: jedem einzeln anzeigen.**

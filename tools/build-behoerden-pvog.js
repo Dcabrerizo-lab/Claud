@@ -21,6 +21,7 @@ const ROOT = path.join(__dirname, '..');
 const Q = path.join(ROOT, 'content', 'quellen', 'pvog');
 const OUT = path.join(ROOT, 'content', 'behoerden-pvog.json');
 // Große Rohdateien liegen gzip-komprimiert im Repo (.json.gz)
+const { korrigiere: linkKorrektur } = require('./link-korrekturen.js'); // geprüfte Korrekturen veralteter Links (überleben einen Neuabruf)
 const lies = (f) => { const g = path.join(Q, f + '.gz'); return JSON.parse(fs.existsSync(g) ? require('zlib').gunzipSync(fs.readFileSync(g)).toString('utf8') : fs.readFileSync(path.join(Q, f), 'utf8')); };
 
 const abruf = lies('abruf.json');
@@ -134,7 +135,7 @@ function stelleIdx(id, landCode, leistung) {
     if (vorne && !BEHOERDE.test(name.replace(/\s*\([^)]*\)$/, ''))) name = vorne + ', ' + name.replace(/\s*\([^)]*\)$/, '');
     const ort = brief[1].slice(6);
     if (!BEHOERDE.test(name) && name.indexOf(ort) < 0) name += ' (' + ort + ')';
-    const zeile = [name, brief, haus, e.web || ''];
+    const zeile = [name, brief, haus, linkKorrektur(e.web || '')];
     const sig = JSON.stringify(zeile);
     if (sigIdx[sig] !== undefined) { oIdx[key] = sigIdx[sig]; return oIdx[key]; }
     sigIdx[sig] = o.length;

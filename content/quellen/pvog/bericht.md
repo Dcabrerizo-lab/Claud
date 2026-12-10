@@ -23,4 +23,4 @@ Abdeckung (Anteil der Gemeinden mit eindeutiger Stelle und vollständiger Anschr
 Stellen: 4744, Kreise: 403, Kreise mit Abweichungen je Gemeinde: 260
 PLZ-Orte mit Gemeinde: 14529 von 17442 (83 %), PLZ-Einträge im Datensatz: 8178
 Gründe ohne Angabe (Gemeinde × Leistung): mehrere zuständige Stellen 31739, keine Stelle im PVOG 14266, Anschrift unvollständig 2255, Stelle in anderem Land 1605, Name nennt nur andere Leistungen 446, Hinweissatz statt Anschrift (ersetzt) 376, Stadt ohne Eintrag, Kreis sonst zuständig 60, Sammelstelle ohne Ortsbezug 14, amtlich nicht geklärt 1
-Größe: 1178 KB roh, 261 KB gzip
+Größe: 1175 KB roh, 260 KB gzip

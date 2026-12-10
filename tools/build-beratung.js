@@ -61,6 +61,8 @@ function dazu(artKurz, s, kreise) {
 const SB_DATEI = 'stmas-insolvenzberatung.json';
 // Tippfehler in der Webadresse der Ministeriumsliste (Punkt statt Bindestrich bzw. umgekehrt; Link-Prüfung 03.12.2026: Domain
 // existiert nicht). Richtige Adresse jeweils im Browser aufgerufen am 03.12.2026: Seite der genannten Stelle.
+// veraltete Links (geprüft, mit Grund): tools/link-korrekturen.json
+const { korrigiere: linkKorrektur } = require('./link-korrekturen.js');
 const SB_WEB_TIPPFEHLER = {
   'https://www-caritas-bamberg-forchheim.de': 'https://www.caritas-bamberg-forchheim.de',
   'https://www.caritas-wm-sog-de': 'https://www.caritas-wm-sog.de',
@@ -79,7 +81,7 @@ for (const x of sb) {
   if (!/^kostenfrei$/i.test(String(x.shortDescription || '').trim())) { sbOhne++; continue; }
   const a = x.address || {}, c = x.generalContact || {};
   const web = String(c.web || '').trim();
-  dazu('sb', { name: String(x.nameAdditional || '').trim(), strasse: String(a.street || '').trim(), ort: `${String(a.zipcode || '').trim()} ${String(a.city || '').trim()}`, tel: String(c.telephone || '').trim(), web: SB_WEB_TIPPFEHLER[web] || web }, ks);
+  dazu('sb', { name: String(x.nameAdditional || '').trim(), strasse: String(a.street || '').trim(), ort: `${String(a.zipcode || '').trim()} ${String(a.city || '').trim()}`, tel: String(c.telephone || '').trim(), web: linkKorrektur(SB_WEB_TIPPFEHLER[web] || web) }, ks);
 }
 const ohneSb = KREISE.filter((k) => !(jeKreis[k.ags] || []).some((i) => stellen[i][0] === 'sb'));
 // Kreise ohne „kostenfrei“ geführte Stelle: die App zeigt dort den Link zur Übersicht des Ministeriums (höchstens 5, sonst Seite geändert?)
