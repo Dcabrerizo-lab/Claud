@@ -146,7 +146,7 @@
   },
   "12061": {
    "name": "Landkreis Dahme-Spreewald",
-   "web": "https://www.dahme-spreewald.info/",
+   "web": "https://www.dahme-spreewald.de/",
    "typ": "kreis",
    "wiki": "Landkreis Dahme-Spreewald",
    "anschrift": [
@@ -967,7 +967,7 @@
   },
   "16073": {
    "name": "Saalfeld-Rudolstadt",
-   "web": "https://www.kreis-slf.de/",
+   "web": "https://kreis-slf.de/",
    "typ": "kreis",
    "wiki": "Landkreis Saalfeld-Rudolstadt",
    "quelleArt": "ohne-beleg"
@@ -981,9 +981,9 @@
     "Im Schloß",
     "07607 Eisenberg"
    ],
-   "quelle": "https://www.saaleholzlandkreis.de/fileadmin/user_upload/PDF/2026_PDF/DSGVO_13_Erlaeuterung.pdf",
+   "quelle": "https://www.saaleholzlandkreis.de/de/impressum.html",
    "quelleArt": "impressum",
-   "stand": "16.11.2026"
+   "stand": "10.12.2026"
   },
   "16075": {
    "name": "Saale-Orla-Kreis",
@@ -1319,9 +1319,9 @@
     "Vogteistraße 42–46",
     "75365 Calw"
    ],
-   "quelle": "https://www.kreis-calw.de/Schnellnavigation/Impressum/",
+   "quelle": "https://www.kreis-calw.de/impressum",
    "quelleArt": "impressum",
-   "stand": "11.11.2026"
+   "stand": "10.12.2026"
   },
   "08236": {
    "name": "Enzkreis",
@@ -1338,7 +1338,7 @@
   },
   "08237": {
    "name": "Freudenstadt",
-   "web": "https://www.landkreis-freudenstadt.de/",
+   "web": "https://www.kreis-fds.de/",
    "typ": "kreis",
    "wiki": "Landkreis Freudenstadt",
    "anschrift": [
@@ -1442,7 +1442,7 @@
   },
   "08335": {
    "name": "Landkreis Konstanz",
-   "web": "http://www.landkreis-konstanz.de/",
+   "web": "https://www.lrakn.de/",
    "typ": "kreis",
    "wiki": "Landkreis Konstanz",
    "anschrift": [
@@ -2075,9 +2075,9 @@
     "Hildesheimer Straße 20",
     "30169 Hannover"
    ],
-   "quelle": "https://serviceportal.region-hannover.de/portal/seiten/impressum-serviceportal-region-hannover-900000014-20001.html",
+   "quelle": "https://region-hannover.gov.de/portal/seiten/impressum-900000014-20001.html",
    "quelleArt": "impressum",
-   "stand": "21.11.2026"
+   "stand": "10.12.2026"
   },
   "03251": {
    "name": "Landkreis Diepholz",
@@ -2361,9 +2361,9 @@
     "Rathausplatz 1",
     "26382 Wilhelmshaven"
    ],
-   "quelle": "https://www.wilhelmshaven.de/Service/Impressum.php",
+   "quelle": "https://www.wilhelmshaven.de/portal/seiten/impressum-900000038-40900.html",
    "quelleArt": "impressum",
-   "stand": "11.11.2026"
+   "stand": "10.12.2026"
   },
   "03451": {
    "name": "Landkreis Ammerland",
@@ -2764,9 +2764,9 @@
     "Bismarckstraße 16",
     "52351 Düren"
    ],
-   "quelle": "https://www.kreis-dueren.de/impressum.php",
+   "quelle": "https://www.kreis-dueren.de/impressum",
    "quelleArt": "impressum",
-   "stand": "11.11.2026"
+   "stand": "10.12.2026"
   },
   "05362": {
    "name": "Rhein-Erft-Kreis",
@@ -3276,7 +3276,7 @@
   },
   "07137": {
    "name": "Landkreis Mayen-Koblenz",
-   "web": "http://www.mayen-koblenz.de",
+   "web": "https://www.kvmyk.de/",
    "typ": "kreis",
    "wiki": "Landkreis Mayen-Koblenz",
    "anschrift": [
@@ -3302,7 +3302,7 @@
   },
   "07140": {
    "name": "Rhein-Hunsrück-Kreis",
-   "web": "https://www.kreis-sim.de/",
+   "web": "https://www.kv-rhk.de/",
    "typ": "kreis",
    "wiki": "Rhein-Hunsrück-Kreis",
    "anschrift": [
@@ -3328,7 +3328,7 @@
   },
   "07143": {
    "name": "Westerwaldkreis",
-   "web": "http://www.westerwald-kreis.de",
+   "web": "https://www.westerwaldkreis.de/",
    "typ": "kreis",
    "wiki": "Westerwaldkreis",
    "anschrift": [

@@ -102,8 +102,8 @@
     "Alois-Schießl-Platz 2",
     "85435 Erding"
    ],
-   "quelle": "http://www.landkreis-erding.de/buerger-verwaltung/familie-jugend-arbeit-soziales-auslaenderwesen/jobcenter-aruso-erding/impressum/",
-   "stand": "5.11.2026"
+   "quelle": "https://www.landkreis-erding.de/meta/impressum/",
+   "stand": "10.12.2026"
   },
   "09178": {
    "name": "Landratsamt Freising",
@@ -207,13 +207,13 @@
   },
   "09188": {
    "name": "Landratsamt Starnberg",
-   "web": "https://www.landkreis-starnberg.de/",
+   "web": "https://www.lk-starnberg.de/landkreis/",
    "anschrift": [
     "Strandbadstraße 2",
     "82319 Starnberg"
    ],
-   "quelle": "http://www.landkreis-starnberg.de/B%C3%BCrgerservice/Kontakt/Impressum/",
-   "stand": "5.11.2026"
+   "quelle": "https://www.lk-starnberg.de/B%C3%BCrgerservice/Kontakt/Impressum/",
+   "stand": "10.12.2026"
   },
   "09189": {
    "name": "Landratsamt Traunstein",
@@ -347,7 +347,7 @@
   },
   "09279": {
    "name": "Landratsamt Dingolfing-Landau",
-   "web": "https://www.landkreis-dingolfing-landau.de/",
+   "web": "https://dingolfing-landau.de/",
    "anschrift": [
     "Obere Stadt 1",
     "84130 Dingolfing"
@@ -663,8 +663,8 @@
     "Nägelsbachstraße 1",
     "91052 Erlangen"
    ],
-   "quelle": "http://www.erlangen-hoechstadt.de/meta/impressum/",
-   "stand": "5.11.2026"
+   "quelle": "https://www.erlangen-hoechstadt.de/Service/Impressum/",
+   "stand": "10.12.2026"
   },
   "09573": {
    "name": "Landratsamt Fürth",
@@ -692,13 +692,13 @@
   },
   "09575": {
    "name": "Landratsamt Neustadt a.d.Aisch-Bad Windsheim",
-   "web": "https://www.landkreis-nea.de/",
+   "web": "https://www.kreis-nea.de/",
    "anschrift": [
     "Konrad-Adenauer-Straße 1",
     "91413 Neustadt a.d.Aisch"
    ],
-   "quelle": "http://www.landkreis-nea.de/",
-   "stand": "5.11.2026"
+   "quelle": "https://www.kreis-nea.de/",
+   "stand": "10.12.2026"
   },
   "09576": {
    "name": "Landratsamt Roth",
@@ -926,7 +926,7 @@
   },
   "09775": {
    "name": "Landratsamt Neu-Ulm",
-   "web": "https://www.landkreis.neu-ulm.de/",
+   "web": "https://www.landkreis-nu.de/",
    "anschrift": [
     "Kantstraße 8",
     "89231 Neu-Ulm"
@@ -946,7 +946,7 @@
   },
   "09777": {
    "name": "Landratsamt Ostallgäu",
-   "web": "https://www.lra-ostallgaeu.de/",
+   "web": "https://www.ostallgaeu.de/",
    "anschrift": [
     "Schwabenstraße 11",
     "87616 Marktoberdorf"
@@ -2678,7 +2678,7 @@
    "anschrift": [
     "34196 Kassel"
    ],
-   "web": "https://www.familienkasse.de",
+   "web": "https://www.arbeitsagentur.de/familie-und-kinder",
    "quelle": "https://www.arbeitsagentur.de/vor-ort/familienkasse/familienkasse-hessen-kassel.html",
    "stand": "19.11.2026"
   },
@@ -2687,7 +2687,7 @@
    "anschrift": [
     "30131 Hannover"
    ],
-   "web": "https://www.familienkasse.de",
+   "web": "https://www.arbeitsagentur.de/familie-und-kinder",
    "quelle": "https://www.arbeitsagentur.de/vor-ort/familienkasse/familienkasse-niedersachsen-bremen-hannover.html",
    "stand": "19.11.2026"
   },
@@ -2696,7 +2696,7 @@
    "anschrift": [
     "06073 Halle"
    ],
-   "web": "https://www.familienkasse.de",
+   "web": "https://www.arbeitsagentur.de/familie-und-kinder",
    "quelle": "https://www.arbeitsagentur.de/vor-ort/familienkasse/familienkasse-sachsen-anhalt-thueringen-halle.html",
    "stand": "19.11.2026"
   },
@@ -2705,7 +2705,7 @@
    "anschrift": [
     "09092 Chemnitz"
    ],
-   "web": "https://www.familienkasse.de",
+   "web": "https://www.arbeitsagentur.de/familie-und-kinder",
    "quelle": "https://www.arbeitsagentur.de/vor-ort/familienkasse/familienkasse-sachsen-chemnitz.html",
    "stand": "19.11.2026"
   },
@@ -2714,7 +2714,7 @@
    "anschrift": [
     "14465 Potsdam"
    ],
-   "web": "https://www.familienkasse.de",
+   "web": "https://www.arbeitsagentur.de/familie-und-kinder",
    "quelle": "https://www.arbeitsagentur.de/vor-ort/familienkasse/familienkasse-berlin-brandenburg-berlin.html",
    "stand": "19.11.2026"
   },
@@ -2723,7 +2723,7 @@
    "anschrift": [
     "20069 Hamburg"
    ],
-   "web": "https://www.familienkasse.de",
+   "web": "https://www.arbeitsagentur.de/familie-und-kinder",
    "quelle": "https://www.arbeitsagentur.de/vor-ort/familienkasse/familienkasse-nord-hamburg.html",
    "stand": "19.11.2026"
   },
@@ -2732,7 +2732,7 @@
    "anschrift": [
     "55149 Mainz"
    ],
-   "web": "https://www.familienkasse.de",
+   "web": "https://www.arbeitsagentur.de/familie-und-kinder",
    "quelle": "https://www.arbeitsagentur.de/vor-ort/familienkasse/familienkasse-rheinland-pfalz-saarland-koblenz.html",
    "stand": "19.11.2026"
   }
@@ -2786,8 +2786,8 @@
     "65189 Wiesbaden"
    ],
    "web": "https://www.wiesbaden.de/leben-in-wiesbaden/arbeit-beruf/kjc",
-   "quelle": "https://www.wiesbaden.de/en/leben-in-wiesbaden/arbeit-beruf/kjc/ueberuns/kontaktdaten-kjc",
-   "stand": "19.11.2026"
+   "quelle": "https://www.wiesbaden.de/vv/oe/04/50/Sozialleistungs-und-Jobcenter",
+   "stand": "10.12.2026"
   }
  }
 }

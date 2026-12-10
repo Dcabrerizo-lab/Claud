@@ -4,11 +4,16 @@
   { "muster": "^https?://www\\.w3\\.org/", "grund": "XML-Namensraum (kein Link für Nutzer)" },
   { "muster": "^https://duckduckgo\\.com/\\?q=", "grund": "Suchvorlage, Suchbegriff wird in der App angehängt" },
   { "muster": "^https://www\\.teilhabeberatung\\.de/beratung/$", "grund": "Präfix in src/beratung.js (EUTB_WEB), die App hängt den Namen der Stelle an (zusammengesetzte Seiten geprüft 03.12.2026: HTTP 200)" },
-  { "muster": "^https://irgendein-name\\.netlify\\.app", "grund": "Platzhalter in docs/PLAY-TEST.md" }
+  { "muster": "^https://(irgendein-name|sozialleistungslotse)\\.netlify\\.app", "grund": "Platzhalter bzw. Beispielname in docs/PLAY-TEST.md (alte Anleitung für Netlify; die Datenschutzseiten liegen heute auf GitHub Pages), geprüft 10.12.2026" }
  ],
  "nicht_pruefbar": [
-  { "domain": "gesetze-im-internet.de", "nur_netzfehler": true, "grund": "von GitHub nicht prüfbar: gesetze-im-internet.de antwortet Servern von GitHub oft nicht (Zeitüberschreitung in den ersten Läufen am 03.12.2026, im Probelauf 4 erreichbar), nicht tot. Antwortet die Seite, zählen 404 usw. normal. Lokal prüfen: node tools/link-pruefung.js --nur-gii" }
+  { "domain": "gesetze-im-internet.de", "nur_netzfehler": true, "grund": "von GitHub nicht prüfbar: gesetze-im-internet.de antwortet Servern von GitHub oft nicht (Zeitüberschreitung in den ersten Läufen am 03.12.2026, im Probelauf 4 erreichbar), nicht tot. Antwortet die Seite, zählen 404 usw. normal. Lokal prüfen: node tools/link-pruefung.js --nur-gii" },
+  { "domain": "ludwigshafen.de", "grund": "Bot-Schutz (Myra): automatische Abrufe landen auf der Sperrseite /myracloud-blocked mit HTTP 503 (geprüft 10.12.2026), im Browser erreichbar" }
  ],
- "weiterleitung_ok": [],
+ "weiterleitung_ok": [
+  { "von": "^https://www\\.kassel\\.de/civ-posteingang-", "nach": "^https://antragsportal\\.stadt-kassel\\.de/", "grund": "Kurzlink der Stadt Kassel auf ihr eigenes Antragsportal (Posteingang Sozialamt), geprüft 10.12.2026" },
+  { "von": "^https://www\\.kreis-borken\\.de/asyl-kontakt$", "nach": "^https://formular-server\\.de/KAAW_FS/findform\\?shortname=kbor_", "grund": "Kurzlink des Kreises Borken auf sein Formular beim kommunalen Formularserver (KAAW), geprüft 10.12.2026" },
+  { "von": "^http://www\\.zeithain\\.de$", "nach": "^https://zeithain\\.orts\\.app/", "grund": "Gemeinde Zeithain leitet ihre Adresse auf ihre Ortsapp weiter (zeithain.de bleibt die amtliche Adresse), geprüft 10.12.2026" }
+ ],
  "kein_formular": []
 }

@@ -1,0 +1,683 @@
+{
+ "hinweis": "Korrekturen veralteter Links aus amtlichen Rohdaten (PVOG, Verzeichnis der Insolvenzberatungsstellen). Angewendet in tools/build-behoerden-pvog.js und tools/build-beratung.js, damit sie einen Neuabruf überleben. neu = null: Link entfernen (Name und Anschrift bleiben). Ersatz nur durch die amtliche Seite derselben Stelle. Test: test/test-link-korrekturen.js.",
+ "korrekturen": [
+  {
+   "alt": "http://www.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/freiburg/JobcenterBreisgauHochschwarzwald/index.htm",
+   "neu": "https://jobcenter-breisgau-hochschwarzwald.de/",
+   "grund": "alte BA-Seite 404; eigene Website des Jobcenters, Anschrift 79106 Freiburg dort genannt",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/freiburg/JobcenterFreiburg/index.htm",
+   "neu": "https://www.jobcenter-freiburg.de/",
+   "grund": "alte BA-Seite 404; eigene Website des Jobcenters, Impressum nennt 79106 Freiburg",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/freiburg/JobcenterLandkreisEmmendingen/index.htm",
+   "neu": "https://www.jobcenter-landkreis-emmendingen.de/",
+   "grund": "alte BA-Seite 404; eigene Website, Impressum nennt 79312 Emmendingen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/heilbronn/JobcenterHeilbronnLkr/index.htm",
+   "neu": "https://www.jobcenter-landkreis-heilbronn.de/",
+   "grund": "alte BA-Seite 404; eigene Website, nennt 74074 Heilbronn",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/karlsruherastatt/JobcenterRastattLkr/index.htm",
+   "neu": "https://www.jobcenter-landkreis-rastatt.de/",
+   "grund": "alte BA-Seite 404; eigene Website, nennt 76437 Rastatt",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/nagoldpforzheim/JobcenterLandkreisCalw/index.htm",
+   "neu": "https://www.jobcenter-landkreis-calw.de/",
+   "grund": "alte BA-Seite 404; eigene Website des Jobcenters Landkreis Calw (Nagold)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/nagoldpforzheim/JobcenterLandkreisFreudenstadt/index.htm",
+   "neu": null,
+   "grund": "alte BA-Seite 404; keine eigene Website des Jobcenters sicher gefunden",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/rottweilvillingenschwenningen/JobcenterLandkreisRottweil/index.htm",
+   "neu": null,
+   "grund": "alte BA-Seite 404; keine eigene Website des Jobcenters sicher gefunden",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/rottweilvillingenschwenningen/JobcenterSchwarzwaldBaarKreis/index.htm",
+   "neu": "https://www.jobcenter-sbk.de/",
+   "grund": "alte BA-Seite 404; eigene Website, nennt Villingen-Schwenningen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/schwaebischhalltauberbischofsheim/JobcenterMainTauber/index.htm",
+   "neu": null,
+   "grund": "alte BA-Seite 404; keine eigene Website des Jobcenters sicher gefunden",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www3.arbeitsagentur.de/web/content/DE/dienststellen/rdbw/schwaebischhalltauberbischofsheim/JobcenterNeckarOdenwald/Detail/index.htm?dfContentId=L6019022DSTBAI430592",
+   "neu": null,
+   "grund": "alte BA-Seite 404; keine eigene Website des Jobcenters sicher gefunden",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.arbeitsagentur.de/web/content/DE/dienststellen/rds/pirna/Agentur/index.htm",
+   "neu": "https://www.jobcenter-soe.de/",
+   "grund": "alte BA-Seite 404; eigene Website des Jobcenters Sächsische Schweiz-Osterzgebirge, nennt 01705 Freital",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-landkreisbb.de/jobcenter/regionales-jobcenter-boeblingen.htm",
+   "neu": "https://jobcenter-landkreisbb.de/",
+   "grund": "Unterseite 404; Startseite derselben Website (Impressum nennt 71034 Böblingen)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-landkreisbb.de/jobcenter/regionales-jobcenter-herrenberg.htm",
+   "neu": "https://jobcenter-landkreisbb.de/",
+   "grund": "Unterseite 404; Startseite derselben Website (Impressum nennt 71034 Böblingen)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-landkreisbb.de/jobcenter/regionales-jobcenter-leonberg.htm",
+   "neu": "https://jobcenter-landkreisbb.de/",
+   "grund": "Unterseite 404; Startseite derselben Website (Impressum nennt 71034 Böblingen)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-landkreisbb.de/jobcenter/regionales-jobcenter-sindelfingen.htm",
+   "neu": "https://jobcenter-landkreisbb.de/",
+   "grund": "Unterseite 404; Startseite derselben Website (Impressum nennt 71034 Böblingen)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://jobcenter-ge.de/tuebingen",
+   "neu": "https://www.jobcenter-tuebingen.de/",
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; eigene Website, Impressum nennt 72070 Tübingen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/Argen/ArgeGoeppingen/DE/Home/Home-Knoten.html",
+   "neu": "https://www.jobcenter-goeppingen.de/",
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; eigene Website, nennt 73033 Göppingen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/goeppingen",
+   "neu": "https://www.jobcenter-goeppingen.de/",
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; eigene Website des Jobcenters Landkreis Göppingen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/Argen/Schwaebisch-Hall/DE/Homepage/Homepage-Knoten.html",
+   "neu": null,
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; keine eigene Website sicher gefunden",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/Argen/Zollernalbkreis/DE/Homepage/Homepage-Knoten.html",
+   "neu": "https://www.jobcenter-zollernalbkreis.de/",
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; eigene Website, nennt 72336 Balingen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/lang_de/nn_611158/Argen/Zollernalbkreis/DE/Jobcenter-vor-Ort/Albstadt/Albstadt-Knoten.html__nnn=true",
+   "neu": "https://www.jobcenter-zollernalbkreis.de/",
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; eigene Website des Jobcenters Zollernalbkreis",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/lang_de/nn_296806/Argen/ArgeChemnitz/DE/Home/Home-Knoten.html__nnn=true",
+   "neu": null,
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; keine eigene Website sicher geprüft (jobcenter-chemnitz.de sperrt Abrufe)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/lang_de/nn_296818/Argen/Freudenstadt/DE/Home/Home-Knoten.html__nnn=true",
+   "neu": null,
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; keine eigene Website sicher gefunden",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/lang_de/nn_578396/Argen/Esslingen/DE/Homepage/Homepage-Knoten.html__nnn=true",
+   "neu": "https://www.jobcenter-landkreis-esslingen.de/",
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; eigene Website, nennt 73712 Esslingen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/lang_de/nn_578396/Argen/Esslingen/DE/wir__ueber__uns/Leinfelden-Echterdingen/LE__Navigationsknoten.html__nnn=true",
+   "neu": "https://www.jobcenter-landkreis-esslingen.de/",
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; eigene Website, nennt 73712 Esslingen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/lang_de/nn_578396/Argen/Esslingen/DE/wir__ueber__uns/Nuertingen/Nuertingen__Knoten.html__nnn=true",
+   "neu": "https://www.jobcenter-landkreis-esslingen.de/",
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; eigene Website, nennt 73712 Esslingen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-ge.de/lang_de/nn_578546/Argen/Esslingen/DE/wir__ueber__uns/Kirchheim/Kirchheim__Navigationsknoten.html__nnn=true",
+   "neu": "https://www.jobcenter-landkreis-esslingen.de/",
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; eigene Website, nennt 73712 Esslingen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.jobcenter-ge.de/Jobcenter/Muehldorf-am-Inn",
+   "neu": null,
+   "grund": "jobcenter-ge.de leitet auf allgemeine BA-Seite; keine eigene Website sicher geprüft (jobcenter-muehldorf.de sperrt Abrufe)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.durlangen.de",
+   "neu": "https://www.durlangen.de/",
+   "grund": "http-Adresse 404; dieselbe Website per https, nennt 73568 Durlangen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.gemeinde-talheim.de",
+   "neu": "https://gemeinde-talheim.de/",
+   "grund": "www-Adresse 404; dieselbe Domain ohne www, nennt Kirchbrunnen 6, 78607 Talheim",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.gvv-altshausen.de/gemeinden/hosskirch.htm",
+   "neu": "https://www.gemeinde-hosskirch.de/",
+   "grund": "Seite 404; Website der Gemeinde (verlinkt vom GVV Altshausen), nennt 88374 Hoßkirch",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.gvv-altshausen.de/gemeinden/riedhausen.htm",
+   "neu": "https://www.riedhausen.de/",
+   "grund": "Seite 404; Website der Gemeinde (verlinkt vom GVV Altshausen), Impressum nennt 88377 Riedhausen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.gvv-altshausen.de/gemeinden/unterwaldhausen.htm",
+   "neu": "https://www.unterwaldhausen.online/",
+   "grund": "Seite 404; Website der Gemeinde (verlinkt vom GVV Altshausen), nennt 88379 Unterwaldhausen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.holzkirch.de",
+   "neu": "https://www.holzkirch.de/kontakt",
+   "grund": "Startseite antwortet 404; Kontaktseite derselben Website nennt Breitinger Straße 4, 89183 Holzkirch",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.lrasbk.de/landkreis/aemter-im-ueberblick/sozialamt.html",
+   "neu": "https://www.lrasbk.de/",
+   "grund": "Unterseite 404; Startseite des Landratsamts Schwarzwald-Baar-Kreis",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.nussloch.de",
+   "neu": "https://www.nussloch.de/",
+   "grund": "http-Adresse 404; dieselbe Website per https, Impressum nennt 69222 Nußloch",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.stadt-gengenbach.de",
+   "neu": "https://www.stadt-gengenbach.de/",
+   "grund": "http-Adresse 404; dieselbe Website per https, nennt 77723 Gengenbach",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.steinenbronn.de",
+   "neu": "https://www.steinenbronn.de/",
+   "grund": "http-Adresse 404; dieselbe Website per https",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://wetteraukreis.de/verwaltung/organisationsstruktur/fachbereich-jugend-und-soziales/jugendhilfe/unterhaltsvorschuss",
+   "neu": "https://www.wetteraukreis.de/service/kinder-jugend-familie-frauen/dienstleistungen/unterhaltsvorschuss-1",
+   "grund": "Seite 404; neue Seite „Unterhaltsvorschuss“ des Wetteraukreises (verlinkt von der Seite Jugendhilfe)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.amt-krempermarsch.landsh.de",
+   "neu": "https://www.amt-krempermarsch.de/",
+   "grund": "Domain gibt es nicht mehr; Website des Amts, nennt 25361 Krempe",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.amt-lauenburgische-seen.de/",
+   "neu": "https://amt-lauenburgische-seen.de/",
+   "grund": "www-Adresse 404; dieselbe Domain ohne www, Impressum nennt Fünfhausen 1, 23909 Ratzeburg",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.bodenseekreis.de/de/landratsamt-a-z/aemteruebersicht/jobcenter/",
+   "neu": "https://www.bodenseekreis.de/soziales-gesundheit/arbeitslosigkeit-jobcenter/",
+   "grund": "Seite 404; neue Seite des Landratsamts zum Jobcenter, nennt 88045 Friedrichshafen",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.deutsche-rentenversicherung.de/DRV/DE/Online-Dienste/online-dienste_node.html",
+   "neu": null,
+   "grund": "Seite 404; war ohnehin keine Seite der Stelle (Sozialamt Wülfrath)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.friolzheim.de/verwaltung/fachaemter/",
+   "neu": "https://www.friolzheim.de/",
+   "grund": "Unterseite 404; Startseite der Gemeinde Friolzheim",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.landkreis-kronach.de/bildung-gesundheit-und-soziales/soziale-angelegenheiten/",
+   "neu": "https://www.landkreis-kronach.de/Landratsamt/Verwaltung/Soziales/",
+   "grund": "Seite 404; neue Seite „Soziales“ des Landratsamts, nennt Güterstraße 18, 96317 Kronach",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.leipzig.de/buergerservice-und-verwaltung/aemter-und-behoerdengaenge/behoerden-und-dienstleistungen/dienststelle/eingliederungshilfe-5031",
+   "neu": null,
+   "grund": "Seite 404; neue Seite auf leipzig.de nicht sicher gefunden",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.leipzig.de/wirtschaft-und-wissenschaft/arbeiten-in-leipzig/jobcenter/",
+   "neu": "https://jobcenter-leipzig.de/",
+   "grund": "Seite 404; eigene Website des Jobcenters Leipzig (Impressum nach § 5 DDG)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.maulbronn.de/de/alle/rathaus-buergerservice/aemter/standesamt",
+   "neu": "https://www.maulbronn.de/",
+   "grund": "Unterseite 404; Startseite der Stadt Maulbronn, nennt 75433 Maulbronn",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.stadt-brandenburg.de/struktur/hilfe-lebensunterhalt",
+   "neu": "https://www.stadt-brandenburg.de/behoerden/existenzsichernde-leistungen",
+   "grund": "Seite 404; neue Seite „Existenzsichernde Leistungen“, nennt Wiener Straße 1, 14772 Brandenburg an der Havel",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.tiefenbach-federsee.de/startseite",
+   "neu": "https://www.tiefenbach-federsee.de/",
+   "grund": "Unterseite 404; Startseite derselben Website, nennt 88422 Tiefenbach",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.wohngeldrechner.nrw.de/wg/wgrbhtml/WGRBWLKM?BULA=NW",
+   "neu": null,
+   "grund": "Seite 404; war ohnehin keine Seite der Stelle (Sozialamt Bad Lippspringe)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://jobcenter-spree-neisse.de/index.php/de/",
+   "neu": "https://jobcenter-spree-neisse.de/",
+   "grund": "Unterseite leitet auf Startseite; Startseite derselben Website, Impressum nennt 03149 Forst",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://formulare.kaaw.de/findform?shortname=kbor_Online_Einr&formtecid=8&areashortname=Kreis_Borken",
+   "neu": "https://formular-server.de/KAAW_FS/findform?shortname=kbor_Online_Einr&formtecid=8&areashortname=Kreis_Borken",
+   "grund": "Formularserver des Kreises Borken (KAAW) umgezogen, dasselbe Formular",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://onlineantrag.ekom21.de/olav/abmeldungnebenwohnung?mbom=6633003",
+   "neu": "https://www.baunatal.de/de/rathaus/service/online-services/index.php",
+   "grund": "alter Antrag leitet auf die Online-Services der Stadt Baunatal (nennt Marktplatz 14, 34225 Baunatal)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.amberg-sulzbach.de/wohnungswesen/",
+   "neu": "https://www.kreis-as.de/index.php?NavID=2026.226",
+   "grund": "Landratsamt Amberg-Sulzbach auf neue Domain kreis-as.de umgezogen, Weiterleitung auf die Seite Wohngeld",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.lkbh.de/schwerbehinderung",
+   "neu": "https://www.breisgau-hochschwarzwald.de/schwerbehinderung",
+   "grund": "Landratsamt Breisgau-Hochschwarzwald auf neue Domain umgezogen, dieselbe Seite (nennt Berliner Allee 1, 79114 Freiburg)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.landkreis-hassberge.de",
+   "neu": "https://www.hassberge.de/",
+   "grund": "Zertifikat passt nicht; Website des Landratsamts Haßberge, nennt 97437 Haßfurt",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.amtdw.de",
+   "neu": "https://www.amt-daenischer-wohld.de/",
+   "grund": "TLS-Fehler; Website des Amts Dänischer Wohld, nennt 24214 Gettorf",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.eisenberg.de",
+   "neu": "https://www.vg-eisenberg.de/",
+   "grund": "TLS-Fehler; Website der Verbandsgemeinde Eisenberg (Pfalz), nennt 67304 Eisenberg",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.verbandsgemeinde-unkel.de",
+   "neu": "https://www.vgvunkel.de/",
+   "grund": "TLS-Fehler; Website der Verbandsgemeinde Unkel, nennt Linzer Straße 4, 53572 Unkel",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.vg-bellheim.de/",
+   "neu": "https://www.bellheim.de/",
+   "grund": "TLS-Fehler; Website der Verbandsgemeinde Bellheim, nennt 76756 Bellheim",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.vgds.de",
+   "neu": "https://www.vg-dannstadt-schauernheim.de/",
+   "grund": "TLS-Fehler; Website der Verbandsgemeinde, nennt 67125 Dannstadt-Schauernheim",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.vgwthurm.de",
+   "neu": "https://www.verbandsgemeindeweissenthurm.de/",
+   "grund": "TLS-Fehler; Website der Verbandsgemeinde Weißenthurm, nennt Kärlicher Straße 4, 56575 Weißenthurm",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.willingen.org",
+   "neu": null,
+   "grund": "Zertifikat passt nicht; Website der Gemeindeverwaltung nicht sicher gefunden (willingen.de ist die Tourismusseite)",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.elztal.de",
+   "neu": "https://www.elztal.de/",
+   "grund": "http-Adresse HTTP 500; dieselbe Website per https, nennt 74834 Elztal",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.frauenstein.com",
+   "neu": "https://www.frauenstein-erzgebirge.de/",
+   "grund": "HTTP 503, Zertifikat ungültig; Website der Stadt Frauenstein, nennt Markt 28, 09623 Frauenstein",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.ebersbach-neugersdorf.de",
+   "neu": "https://www.ebersbach-neugersdorf.de/",
+   "grund": "http-Adresse Weiterleitungsschleife; dieselbe Website per https, nennt 02730 Ebersbach-Neugersdorf",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://muenchen-jobcenter.de",
+   "neu": "https://jobcenter-muenchen.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.altdorf-bb.de",
+   "neu": "https://www.altdorf-boeblingen.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.breitingen-lonetal.de",
+   "neu": "https://breitingen.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.breitnau.de",
+   "neu": "https://www.gemeinde-breitnau.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.burkau.de",
+   "neu": "https://www.gemeinde-burkau.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.eichstegen.de",
+   "neu": "https://www.gemeinde-eichstegen.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.gemeinde-arnsdorf.de",
+   "neu": "https://www.gemeindearnsdorf.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.gemeindemachern.de",
+   "neu": "https://www.gemeinde-machern.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.hagnau.de",
+   "neu": "https://www.gemeinde-hagnau.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.illingen-online.de",
+   "neu": "https://illingen-enzkreis.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.landratsamt-sigmaringen.de",
+   "neu": "https://www.landkreis-sigmaringen.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.loessnitz.de",
+   "neu": "https://www.stadt-loessnitz.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.neenstetten.info",
+   "neu": "https://www.neenstetten.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.oelsnitz-erzgeb.de",
+   "neu": "https://www.oelsnitz-erzgeb.com/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.ohmden.de",
+   "neu": "https://www.gemeinde-ohmden.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.rheinfelden-baden.de",
+   "neu": "https://www.rheinfelden.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.schirgiswalde-kirschau.de",
+   "neu": "https://www.stadt-schirgiswalde-kirschau.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.schneeberg.de",
+   "neu": "https://www.bergstadt-schneeberg.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.setzingen.de",
+   "neu": "https://www.setzingen.info/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.stadt-geyer.com",
+   "neu": "https://www.stadt-geyer.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.stadtscheer.de",
+   "neu": "https://www.stadt-scheer.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.walddorfhaeslach.de",
+   "neu": "https://www.walddorfhaeslach.com/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://pflege-kreis-borken.de",
+   "neu": "https://www.kreis-borken.de/de/kreisregion/gesundheit-soziales/pflege.php",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.ahlden.eu/",
+   "neu": "https://www.ahlden.info/de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.amberg-sulzbach.de",
+   "neu": "https://www.kreis-as.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.amt-berkenthin.de",
+   "neu": "https://berkenthin-amt.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.bad-duerrheim.de",
+   "neu": "https://www.badduerrheim.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.badzwesten.de",
+   "neu": "https://bad-zwesten.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.kreis-alzey-worms.eu",
+   "neu": "https://www.kreis-alzey-worms.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.kreis-meissen.org/",
+   "neu": "https://www.kreis-meissen.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.landkreis-soemmerda.de",
+   "neu": "https://www.lra-soemmerda.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.messstetten.de",
+   "neu": "https://www.stadt-messstetten.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.versorgungsamt-hessen.de",
+   "neu": "https://rp-giessen.hessen.de/versorgung-und-familie",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.weinbach.de",
+   "neu": "https://www.gemeinde-weinbach.de/",
+   "grund": "alte amtliche Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.aschaffenburg.de/Buerger-in-Aschaffenburg/Gesundheit-und-Soziales/Finanzielle-Hilfen-und-Notlagen/Schuldnerberatung/",
+   "neu": "https://www.aschaffenburg.de/Leben-in-Aschaffenburg/Gesundheit-Soziales/Notlagen-Opfer-Finanzhilfen/",
+   "grund": "Seite 404; neue Seite der Stadt, nennt die Schuldner- und Insolvenzberatung, Dalbergstraße 15",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.awo-sad.de/schuldnerberatung.html",
+   "neu": "https://awo-sad.de/schuldnerberatung-2/",
+   "grund": "Seite 404; neue Seite Schuldnerberatung des AWO-Kreisverbands, nennt Ettmannsdorfer Straße, 92421 Schwandorf",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.caritasverband-unterallgaeu.de",
+   "neu": "https://www.caritas-unterallgaeu.de/",
+   "grund": "Domain gibt es nicht mehr; Website des Caritasverbands Memmingen-Unterallgäu, nennt Mindelheim",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.diakonie-nes.de/schuldnerberatung",
+   "neu": "https://www.diakonie-nes.de/beratung/schuldner-und-insolvenzberatung",
+   "grund": "Seite 404; neue Seite derselben Website, nennt Marktplatz 11, 97616 Bad Neustadt",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.caritas-kreisstelle-neumarkt.de",
+   "neu": null,
+   "grund": "Verbindung abgelehnt; keine eigene Website der Kreisstelle gefunden",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.landkreis.neu-ulm.de",
+   "neu": "https://www.landkreis-nu.de/",
+   "grund": "Zertifikat selbstsigniert; Website des Landratsamts Neu-Ulm (wie die Quelle im Anschriftenteil), nennt Kantstraße 8",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "http://www.caritas-kreisstelle-roth.de/",
+   "neu": "https://www.caritas-kreisstellen.de/alle-kreisstellen/roth/",
+   "grund": "alte Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.as-neustadt.de",
+   "neu": "https://as-neustadt-sd.de/",
+   "grund": "alte Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.dw-regensburg.de",
+   "neu": "https://www.diakonie-regensburg.de/",
+   "grund": "alte Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.herzogsägmühle.de",
+   "neu": "https://www.herzogsaegmuehle.de/",
+   "grund": "alte Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.lra-donau-ries.de",
+   "neu": "https://www.donau-ries.de/",
+   "grund": "alte Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
+   "geprueft": "10.12.2026"
+  }
+ ]
+}
