@@ -1716,7 +1716,9 @@ Ergebnis: Pflegegrad 2`;
     const r = BriefLesen.andere(text);
     // Brief einer privaten Pflegeversicherung auch ohne Kachel „Pflegekasse“ erkannt (gelber Fund Opus 07.12.2026): Hinweis zuerst, keine
     // Monatsfrist und kein Hinweis auf die Jahresfrist (kein Verwaltungsakt, siehe PV_TEXT)
-    const pvPrivat = typeof BriefLesen.privatPflege === 'function' && BriefLesen.privatPflege(text);
+    // Prüfung Opus 10.12.2026: nicht bei Bescheiden einer Behörde, die nur Beiträge zur privaten Pflegeversicherung nennen (z. B. Grundsicherung,
+    // Bürgergeld): dort gilt die Monatsfrist des Widerspruchs (§ 84 SGG). Private Versicherer schreiben keine Rechtsbehelfsbelehrung.
+    const pvPrivat = typeof BriefLesen.privatPflege === 'function' && BriefLesen.privatPflege(text) && !/Rechtsbehelfsbelehrung|Jobcenter|Sozialamt|Grundsicherung|B\u00fcrgergeld|Sozialhilfe|Wohngeld/i.test(text);
     if (pvPrivat) privatHinweis(box);
     // Bescheid mit Monatsfrist, den SoLo nicht nachrechnet (Rente, Krankenkasse, Pflegekasse …): Ende rechnen und „Frist merken“ anbieten
     // (Prüfung Brief 02.12.2026, G10; Bedienung: Bescheiddatum aus dem eingefügten Text übernehmen)

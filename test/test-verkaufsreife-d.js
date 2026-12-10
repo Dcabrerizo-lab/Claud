@@ -171,6 +171,15 @@ const woerter = (s) => s.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).len
       ok(T('ohne Skriptfehler (private PV, anderer Brief)'), !a.errors.length, a.errors);
     }
     {
+      // Prüfung Opus 10.12.2026: Grundsicherungs-Bescheid, der nur Beiträge zur privaten Pflegeversicherung nennt → Monatsfrist bleibt, kein PV-Hinweis
+      const a = app(html(v, u)); await warte(60);
+      await a.brief('Landratsamt Musterkreis, Sozialamt\nBescheid über Grundsicherung im Alter und bei Erwerbsminderung\nDatum: 01.12.2026\nBei Ihrem Bedarf berücksichtigen wir Beiträge zur privaten Pflegeversicherung in Höhe von 30,00 Euro.\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.\n', null);
+      await a.datumOk();
+      const erg = a.$('elErg').textContent;
+      ok(T('[d-pv-amt] Behördenbescheid mit Beitrag private PV: kein PV-Hinweis'), !/keinen Widerspruch mit gesetzlicher Frist/.test(erg), erg.slice(0, 500));
+      ok(T('ohne Skriptfehler (Behördenbescheid mit privater PV)'), !a.errors.length, a.errors);
+    }
+    {
       // Unabhängige Prüfung PR #300, Punkt 1: Hausbesuch mit angekündigtem Anruf ist keine Begutachtung am Telefon
       const BL = require('../erweiterungen/brief-lesen.js');
       const haus = 'Medizinischer Dienst Musterland\nIhre Pflegekasse hat uns mit der Begutachtung beauftragt.\nUnser Gutachter besucht Sie am 12.12.2026 um 10:00 Uhr in Ihrer Wohnung.\n';
