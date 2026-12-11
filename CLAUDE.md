@@ -25,6 +25,7 @@
 ## Prüfungen (fest verankert, Wunsch des Nutzers 03.12.2026)
 - Zu Beginn jeder Sitzung zeigt `tools/sitzung-start.sh` die offenen Prüf-Befunde (Issues mit Label `pruefung-*`) und die letzten Läufe der Prüf-Abläufe auf main. **Rote Prüfungen und offene Befunde zuerst abarbeiten** (oder dem Nutzer melden, wenn eine Entscheidung nötig ist), dann den eigentlichen Auftrag.
 - Übersicht aller Prüfungen und wie man einen Befund abarbeitet: `docs/PRUEFUNGEN.md`.
+- **Entwurfs-Prüfliste (Wunsch des Nutzers 11.12.2026):** Jeden neuen Entwurf und jede Oberflächen-Änderung vor dem Vorlegen und Bauen gegen `docs/ENTWURF-PRUEFLISTE.md` prüfen (14 Blickwinkel, z. B. wer hält das Gerät, Mengen 0–1–50, Datenschutz), Ergebnis kurz im PR/in der Antwort nennen; Zweitprüfung durch eine andere Instanz. Auch Teil jeder Verkaufsreife-Prüfung.
 - Abläufe, die Befunde als Issue melden, legen keine PRs an (GitHub erlaubt das Abläufen hier nicht). Liegt ein Ergebnis auf einem Zweig, legt die Sitzung den PR an.
 
 ## Builds und Store
