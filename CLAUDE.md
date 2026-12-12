@@ -8,6 +8,8 @@
 - Nie einen unsicheren Empfänger einsetzen. Dann nur die Art der Stelle nennen.
 - App-Nutzer sind Laien ohne Bürokratiewissen: erst das, was jetzt zählt, Details zum Aufklappen.
 
+- **Alle drei Fassungen gleich mitziehen (Vorgabe des Nutzers 12.12.2026):** Jede Änderung, die alle betrifft, wird im selben PR für die **Start-Version** (`UMFANG=start`), die **Vollversion** (`UMFANG=voll`) und **SoLo Pflege & Rente** (`VARIANTE=pflege`, Sie-Form) umgesetzt und getestet – nicht nacheinander. Nur wenn eine Funktion in einer Fassung bewusst fehlt (z. B. Beratungsmodus nicht in Pflege), dort weglassen und im PR-Text begründen.
+
 ## Git
 - Eigenen Branch von `main` anlegen. Kein Force-Push. Kein Push auf `main`.
 - PRs automatisch anlegen und nach grünen Tests mergen (Genehmigung des Nutzers, 20.11.2026). main wird geschützt (nur PRs mit grünem Pflicht-Check), dann Auto-Merge nutzen.
@@ -48,7 +50,7 @@
 - **Fable vorerst NICHT nutzen (Vorgabe des Nutzers 12.12.2026, geht der Regel darunter vor):** Alle Prüfungen – je PR, Verkaufsreife-/Abschlussprüfung, monatliche Blindprüfung, Aktualitätsprüfung (z. B. Werte 2027) – macht Opus (Agent-Typ `pruefer`, immer eine andere Instanz als der Autor). **Einzige Ausnahme (Freigabe des Nutzers 12.12.2026): neue Rechtsregeln und Werte** (z. B. Werte 2027, Gesetzesänderungen) prüft Fable einmal je Gesetzespaket – eng begrenzt auf die geänderten Regeln/Beträge/Fristen und ihre amtlichen Quellen, nicht die ganze App. Sonst Fable erst wieder nach ausdrücklicher Freigabe. Was sonst Fable geprüft hätte, im PR-Text unter „Für eine spätere Fable-Prüfung“ sammeln.
 - **Warteschlange komplett abarbeiten (Vorgabe des Nutzers 12.12.2026):** Alles im FAHRPLAN der Übergabe (`claude/uebergabe-sitzung.md`) wird der Reihe nach abgearbeitet, Sitzung für Sitzung, ohne auf neue Aufträge zu warten. Nur bei echten Weichenstellungen oder Davids Teilen (Anwalt, Entscheidungen) melden und mit dem nächsten Punkt weitermachen.
 - **Fable sparsam (Vorgabe des Nutzers 06.12.2026):** Unabhängige Zwischenprüfungen je PR (Inhalte, Recht, Sicherheit) macht Opus – Agent-Typ `pruefer` (steht auf Opus), immer eine andere Instanz als der Autor. Fable prüft **einmal pro Update** den fertigen Gesamtstand (Abschlussprüfung vor dem Bau, Teil der Verkaufsreife-Prüfung; Agent mit `model: fable`), nicht jeden PR einzeln. Ausnahmen mit Fable bleiben: monatliche Blindprüfung und die Aktualitätsprüfung (z. B. Werte 2027). Nie mehrere Fable-Agenten parallel. Inhalte, die nur Opus geprüft hat, im PR-Text unter „Für die Fable-Abschlussprüfung“ sammeln.
-- Höchstens 2–3 Agenten gleichzeitig; zusammengehörige Fixes in einem PR bündeln.
+- Agenten: normalerweise 2–3 gleichzeitig; **bei Bedarf auch mehr Opus-Agenten parallel erlaubt** (Vorgabe des Nutzers 12.12.2026), wenn die Teilaufgaben unabhängig sind (eigene Worktrees, keine Überschneidung in denselben Dateien) – nur so viele wie die Arbeit wirklich braucht. Zusammengehörige Fixes in einem PR bündeln.
 - Selten nachsehen: Wächter höchstens stündlich, Agenten warten auf GitHub mit langen Pausen.
 - Lange Tests nur auf GitHub (schwere Tests vor jedem Release und sonntags), lokal nur das Nötigste.
 - Nach jedem erledigten Auftrag committen und pushen (siehe „Mehrere Sitzungen parallel“).
