@@ -22,6 +22,7 @@ const Q = path.join(ROOT, 'content', 'quellen', 'pvog');
 const OUT = path.join(ROOT, 'content', 'behoerden-pvog.json');
 // Große Rohdateien liegen gzip-komprimiert im Repo (.json.gz)
 const { korrigiere: linkKorrektur } = require('./link-korrekturen.js'); // geprüfte Korrekturen veralteter Links (überleben einen Neuabruf)
+const { korrigiere: anschriftKorrektur } = require('./anschrift-korrekturen.js'); // geprüfte Korrekturen veralteter Anschriften (mit Quelle)
 const lies = (f) => { const g = path.join(Q, f + '.gz'); return JSON.parse(fs.existsSync(g) ? require('zlib').gunzipSync(fs.readFileSync(g)).toString('utf8') : fs.readFileSync(path.join(Q, f), 'utf8')); };
 
 const abruf = lies('abruf.json');
@@ -113,7 +114,7 @@ const oIdx = {}, sigIdx = {}, o = [];
 function stelleIdx(id, landCode, leistung) {
   const e0 = OE[id];
   if (!e0 || !e0.name) { grund('ohne Daten'); return -1; }
-  const e = Object.assign({}, e0, { haus: sauber(e0.haus), post: sauber(e0.post) });
+  const e = Object.assign({}, e0, { haus: anschriftKorrektur(e0.name, sauber(e0.haus)), post: anschriftKorrektur(e0.name, sauber(e0.post)) });
   if (zentral.has(id)) { grund('Sammelstelle ohne Ortsbezug'); return -1; }
   // Postanschrift nur ein Hinweissatz: amtlich belegte Korrektur, sonst Hausanschrift; die Behörde aus dem Hinweis kommt vor den Namen
   const vorne = hinweisBehoerde(e.post);
