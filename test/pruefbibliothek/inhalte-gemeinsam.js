@@ -37,7 +37,7 @@ function sammler(marke) {
   const BEKANNT = JSON.parse(lies('test/pruefbibliothek/inhalte-bekannte-funde.json')).funde.filter((f) => f.test === marke);
   const benutzt = new Set();
   let n = 0, rot = 0, gelb = 0;
-  const zeige = (x) => (Array.isArray(x) ? x.slice(0, 8).map((y) => '\n    - ' + (typeof y === 'string' ? y : JSON.stringify(y)).slice(0, 300)).join('') + (x.length > 8 ? `\n    … und ${x.length - 8} weitere` : '') : ' ' + JSON.stringify(x).slice(0, 400));
+  const zeige = (x) => (Array.isArray(x) ? x.slice(0, Number(process.env.PB_ALLE) ? 999 : 8).map((y) => '\n    - ' + (typeof y === 'string' ? y : JSON.stringify(y)).slice(0, 300)).join('') + (x.length > 8 && !Number(process.env.PB_ALLE) ? `\n    … und ${x.length - 8} weitere` : '') : ' ' + JSON.stringify(x).slice(0, 400));
   // Bekannter Fund: Eintrag mit id (genau diese Prüfung) oder ids (mehrere Prüfungen, z. B. je Fassung). Mit „liste“ (Schlüssel der Funde, Text
   // vor dem ersten Doppelpunkt) ist er eng: ein neuer Fund außerhalb der Liste ist ROT, ein Listeneintrag ohne Fund ebenfalls (Liste kürzen).
   const schl = (x) => String(typeof x === 'string' ? x : JSON.stringify(x)).split(':')[0].trim();

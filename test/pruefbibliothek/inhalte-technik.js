@@ -1,0 +1,132 @@
+// Prüfbibliothek Inhalte – Technik (Auftrag David 12.12.2026, Funde der Vertriebsreife 12.12.2026 als dauerhafte Prüfung).
+// Ergänzt (nicht doppelt): test/test-sicherheit.js (CSP, SRI nur Vollversion), test/test-vorgaenge-app.js (Löschen in der Oberfläche, Vollversion),
+// test/test-altstaende.js (alte Stände, Vollversion), test/dom-test.js und test/test-variante-pflege.js (Startgröße Voll und Pflege).
+//  1. [pb-bauwaechter] tools/paket-bauen.sh bricht ab, wenn erweiterungen/lizenz-schluessel.json "demo": true hat (Schalter für bewusste Testbauten)
+//  2. [pb-loeschen] je Fassung in JSDOM: alter Stand (nur lotse.state, wie vor den Vorgängen) wird übernommen (Datenmigration), danach
+//     „Alles löschen“: KEIN lotse.*-Schlüssel bleibt. Die Schlüssel werden aus dem Code abgeleitet (src/*.js, erweiterungen/*.js); ein neuer
+//     Schlüssel ohne Lösch-Eintrag ist rot. Bewusst bleibende Einstellungen stehen mit Grund in BLEIBT.
+//  3. [pb-csv] jede CSV-Ausgabe (text/csv, .csv) geht durch einen Formelschutz; jeder Formelschutz entschärft =, +, -, @, Tab, Zeilenumbruch (OWASP)
+//  4. [pb-netz] je Fassung (Web-Datei): keine automatisch geladenen Fremdquellen (img/link/script/iframe/CSS url mit http), keine Netz-APIs
+//     außer fetch für die zwei geprüften Quellen (cdnjs, jsDelivr: Texterkennung und PDF, nur auf Knopfdruck), connect-src nur diese
+//  5. [pb-startgroesse] Start-Version: beim Start geparster Teil unter 3 MB (Voll: dom-test.js, Pflege: test-variante-pflege.js)
+// Aufruf: node test/pruefbibliothek/inhalte-technik.js
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { JSDOM } = require('jsdom');
+const { webcrypto } = require('crypto');
+const G = require('./inhalte-gemeinsam.js');
+const SG = require(path.join(G.WURZEL, 'tools', 'startgroesse.js'));
+const { pruefe, ende } = G.sammler('pb-technik');
+const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Einstellungen, die „Alles löschen“ mit Absicht stehen lässt (Grund aus src/app.js angabenLoeschen). Neue Einträge nur mit Entscheidung.
+const BLEIBT = {
+  'lotse-lang': 'Sprache der Oberfläche (keine Angabe zur Person)'
+};
+
+const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f.endsWith('.js')).map((f) => 'src/' + f)
+  .concat(fs.readdirSync(path.join(G.WURZEL, 'erweiterungen')).filter((f) => f.endsWith('.js')).map((f) => 'erweiterungen/' + f));
+
+(async () => {
+  // 1. Bauwächter
+  {
+    const sh = G.lies('tools/paket-bauen.sh');
+    const f = [];
+    if (!/lizenz-schluessel\.json/.test(sh)) f.push('tools/paket-bauen.sh: liest erweiterungen/lizenz-schluessel.json nicht');
+    if (!/demo/.test(sh) || !/exit\s+[1-9]/.test(sh)) f.push('tools/paket-bauen.sh: kein Abbruch bei "demo": true');
+    if (!/[A-Z_]*DEMO[A-Z_]*=/.test(sh) && !/\$\{?[A-Z_]*DEMO[A-Z_]*/.test(sh)) f.push('tools/paket-bauen.sh: kein Schalter für bewusste Testbauten (z. B. DEMO_ERLAUBT=1)');
+    pruefe('bau-demo', '[pb-bauwaechter] Paketbau bricht bei Demo-Lizenzschlüssel ab (Schalter für Testbauten)', f);
+  }
+
+  // 2. Alles löschen + Datenmigration, je Fassung
+  const KEYS = new Set();
+  for (const q of quellen()) for (const m of G.lies(q).matchAll(/['"`](lotse[.-][A-Za-z0-9_.-]*[A-Za-z0-9_])['"`]/g)) KEYS.add(m[1]);
+  const { render } = G.build;
+  for (const app of G.APPS) {
+    const html = render({ variante: app.variante, umfang: app.umfang }).html;
+    const alt = { s: { adults: 1, kids: 0, ek1Art: 'lohn', ek1Brutto: 2100, ek1Netto: 1600, miete: 640, mietstufe: '3', vermoegen: 500, bezug: {} }, p: { name: 'Erika Muster' }, e: true };
+    const mem = { 'lotse.state': JSON.stringify(alt), 'lotse.ack': '1', 'lotse-lang': 'de' };
+    const errors = [];
+    const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
+      runScripts: 'dangerously', pretendToBeVisual: true,
+      beforeParse(w) {
+        w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {}; w.confirm = () => true; w.alert = () => {};
+        Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
+        Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; }, clear: () => { for (const k of Object.keys(mem)) delete mem[k]; }, key: (i) => Object.keys(mem)[i] || null, get length() { return Object.keys(mem).length; } }, configurable: true });
+        w.addEventListener('error', (e) => errors.push(e.message));
+      }
+    });
+    const d = dom.window.document;
+    await warte(150);
+    const miete = d.getElementById('miete');
+    // Pflege fragt die Miete nicht im Formular „miete“ ab: dann gilt die Übernahme im Speicher (Vorgang mit den alten Angaben)
+    const imSpeicher = /640/.test(mem['lotse.vorgaenge'] || '') || /640/.test(mem['lotse.state'] || '');
+    pruefe('migration-' + app.id, `[pb-loeschen] ${app.name}: alter Stand (nur lotse.state) wird ohne Skriptfehler übernommen`,
+      [].concat(errors.length ? ['Skriptfehler: ' + errors.slice(0, 3).join(' | ')] : [], (miete && miete.value === '640') || imSpeicher ? [] : ['Miete 640 aus dem alten Stand fehlt (Feld: ' + (miete ? miete.value : '–') + ')']));
+    // Jeden Schlüssel aus dem Code belegen, dann „Alles löschen“ wie in der Oberfläche
+    for (const k of KEYS) if (!(k in mem) && !/\.$/.test(k)) mem[k] = k === 'lotse-lang' ? 'de' : '1';
+    const btn = d.getElementById('vgAlle');
+    if (!btn) { pruefe('loeschen-' + app.id, `[pb-loeschen] ${app.name}: Knopf „Alles löschen“ (#vgAlle) vorhanden`, ['#vgAlle fehlt']); continue; }
+    btn.click(); const ja = d.getElementById('loeschJa'); if (ja) ja.click();
+    await warte(120);
+    const rest = Object.keys(mem).filter((k) => /^lotse[.-]/.test(k) && !(k in BLEIBT)).sort();
+    pruefe('loeschen-' + app.id, `[pb-loeschen] ${app.name}: „Alles löschen“ entfernt jeden der ${KEYS.size} lotse-Schlüssel aus dem Code (außer: ${Object.keys(BLEIBT).join(', ')})`, rest.map((k) => k + ': bleibt nach „Alles löschen“'));
+    dom.window.close();
+  }
+
+  // 3. CSV-Formelschutz
+  {
+    const f = [];
+    for (const q of quellen()) {
+      const s = G.lies(q);
+      if (!/text\/csv|\.csv['"]/.test(s)) continue;
+      const schutz = [...s.matchAll(/function (csv\w*Feld|\w*[Ff]ormel\w*)\s*\(([^)]*)\)\s*\{([^\n]*)\}/g)];
+      if (!schutz.length) { f.push(q + ': CSV-Ausgabe ohne Formelschutz-Funktion'); continue; }
+      for (const m of schutz) {
+        const fn = new Function(m[2], m[3]);
+        const boese = ['=1+1', '+1', '-1+1', '@SUMME(A1)', '\t=1', '\r=1', '=HYPERLINK("http://x")'];
+        const durch = boese.filter((b) => { const r = String(fn(b)).replace(/^"/, ''); return /^[=+\-@\t\r]/.test(r); });
+        if (durch.length) f.push(`${q} ${m[1]}: lässt Formel durch: ${durch.map((x) => JSON.stringify(x)).join(', ')}`);
+      }
+      // jede CSV-Zeile läuft über die Schutzfunktion: in Dateien mit CSV-Ausgabe kein .join(';') auf Daten ohne vorheriges map(Schutz)
+      const name = schutz[0][1];
+      const roh = [...s.matchAll(/\]\.join\(';'\)/g)].filter((m) => !new RegExp('map\\(' + name + '\\)\\s*$').test(s.slice(Math.max(0, m.index - 200), m.index + 1).replace(/\]$/, '')));
+      const ohne = [...s.matchAll(/\.join\(';'\)/g)].filter((m) => !s.slice(Math.max(0, m.index - 30), m.index).includes('map(' + name + ')')).length;
+      if (ohne && roh.length) f.push(`${q}: ${ohne} CSV-Zeile(n) mit join(';') ohne map(${name}) davor – Felder prüfen`);
+    }
+    pruefe('csv', '[pb-csv] CSV-Ausgaben mit Formelschutz (=, +, -, @, Tab, CR)', f);
+  }
+
+  // 4. Keine Fremdverbindungen, je Fassung (Web-Datei, gebaut wie scripts/build.js build())
+  for (const app of G.APPS) {
+    const html = render({ variante: app.variante, umfang: app.umfang }).html;
+    const f = [];
+    const code = html.replace(/<script type="application\/json"[^>]*>[^<]*<\/script>/g, '');
+    for (const m of code.matchAll(/<(img|script|link|iframe|audio|video|source|embed|object)\b[^>]*\b(src|href|data)\s*=\s*["']https?:/gi)) if (!(m[1].toLowerCase() === 'link' && /rel=["'](?!stylesheet|preload|prefetch|preconnect|icon|manifest)/i.test(m[0]))) f.push('lädt automatisch: ' + m[0].slice(0, 120));
+    for (const m of code.matchAll(/url\(\s*['"]?https?:[^)]*\)|@import\s+['"]?https?:/gi)) f.push('CSS lädt aus dem Netz: ' + m[0].slice(0, 100));
+    for (const api of ['navigator.sendBeacon', 'new WebSocket', 'new EventSource', 'new XMLHttpRequest', 'importScripts(']) {
+      // XMLHttpRequest nur für eigene Datendateien im App-Paket (src/behoerden.js pvDatei: Adresse muss „daten/….json“ sein)
+      for (let i = code.indexOf(api); i >= 0; i = code.indexOf(api, i + 1)) if (!(api === 'new XMLHttpRequest' && /\^daten\\\/\[a-z-\]\+\\\.json\$/.test(code.slice(Math.max(0, i - 300), i)))) f.push('Netz-API im Code: ' + api);
+    }
+    const hosts = new Set();
+    for (const m of code.matchAll(/fetch\(\s*['"`](https?:\/\/[^/'"`]+)/g)) hosts.add(m[1]);
+    for (const m of code.matchAll(/['"](https:\/\/[^/'"]+)\/[^'"]*\.(?:m?js|wasm|traineddata(?:\.gz)?)['"]/g)) hosts.add(m[1]);
+    const fremd = [...hosts].filter((h) => !['https://cdnjs.cloudflare.com', 'https://cdn.jsdelivr.net'].includes(h));
+    if (fremd.length) f.push('Programm/Daten von fremden Quellen: ' + fremd.join(', '));
+    const csp = G.build.webCsp(G.build.ohneInline(html).hashes);
+    const connect = ((csp.split(';').map((x) => x.trim()).find((x) => x.startsWith('connect-src ')) || '').split(/\s+/).slice(1)).filter((x) => /^https?:/.test(x));
+    const connFremd = connect.filter((h) => !['https://cdnjs.cloudflare.com', 'https://cdn.jsdelivr.net'].includes(h));
+    if (connFremd.length) f.push('CSP connect-src erlaubt fremde Quellen: ' + connFremd.join(' '));
+    pruefe('netz-' + app.id, `[pb-netz] ${app.name}: keine Fremdverbindungen (nur cdnjs/jsDelivr auf Knopfdruck)`, f);
+  }
+
+  // 5. Startgröße Start-Version
+  {
+    const html = render({ umfang: 'start' }).html;
+    const start = Buffer.byteLength(html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, ''), 'utf8');
+    SG.warnung(start, 'SoLo Start-Version Web (beim Start geparster Teil)');
+    pruefe('startgroesse-start', `[pb-startgroesse] SoLo Start-Version: beim Start geparster Teil unter 3 MB (${SG.kb(start)})`, SG.unterGrenze(start) ? [] : [SG.kb(start)]);
+  }
+  ende('Technik je Fassung');
+})().catch((e) => { console.log('ROT  [pb-technik] Absturz: ' + (e && e.stack || e)); process.exit(1); });
