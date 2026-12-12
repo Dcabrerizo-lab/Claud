@@ -12,7 +12,7 @@ Personen (`persons`), Kinder (`children` = Kinder + junge Erwachsene), Brutto de
    - Seit 21.11.2026: Abzug = (Jahr − Arbeitnehmer-Pauschbetrag) × 0,7 − 4.000 € je Person mit GdB ab 50 − gezahlter Unterhalt (Art. 5 Abs. 2, 3 BayWoFG).
    - Jahr ≤ Grenze → ja; nach Abzug ≤ Grenze → möglich; nach Abzug ≤ höchste Grenze → möglich (Gebiet mit erhöhtem Bedarf); sonst nein.
 4. **Andere Länder mit Landeswerten:** Grenze nach Landesrecht (Tabelle), SH +3.000 € (1 Person) / +2.000 € (2 Personen), RP/SH auf volle 100 € aufgerundet. Jahr ≤ Grenze → ja. Nein nur, wenn das Land eine höchste Stufe hat und Jahr × 0,7 − Freibeträge − gezahlter Unterhalt × 12 > Grenze × Stufenfaktor × 1,05. Sonst möglich. Stufen werden genannt (welche das Brutto sicher, welche nach Abzug vielleicht erreicht).
-5. **Land ohne Landeswerte:** Bundeswerte § 9 Abs. 2 WoFG (12.000 / 18.000 / 4.100 / 500 €): Jahr ≤ Grenze → ja, sonst möglich (nie nein). Seit 12.12.2026 hat jedes Land Landeswerte (Saarland: § 9 Abs. 2 Nr. 1 SWoFG 19.500 / 29.900 / 7.800 / 1.300 €, ohne höhere Stufe, also nie nein).
+5. **Land ohne Landeswerte:** Bundeswerte § 9 Abs. 2 WoFG (12.000 / 18.000 / 4.100 / 500 €): Jahr ≤ Grenze → ja, sonst möglich (nie nein). Seit 12.12.2026 hat jedes Land Landeswerte (Saarland: § 9 Abs. 2 Nr. 1 WoFG SL 19.600 / 30.000 / 7.900 / 1.400 € laut SIKB 06/2026, ohne höhere Stufe, also nie nein).
 
 ## Grenzwerte
 Siehe Tabelle in docs/WBS-GRENZEN.md (Stand 14.11.2026, Quellen je Land). Bayern: Art. 4 BayWoBindG (seit 1.8.2024), Art. 11 BayWoFG.

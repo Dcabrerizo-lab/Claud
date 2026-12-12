@@ -270,10 +270,12 @@ const Rules = (function () {
     //      IFB Hamburg, Einkommensvoraussetzungen (Stand 01.07.2022, https://ifbhh.de/api/services/document/754): Basiswert 2 Erw. + 1 Ki.
     //      23.100 €; hamburg.de, BSW „Sozialwohnungen“: 1. Förderweg 19.200 / 28.800 €, „je weitere Person rund 8.100 €“ (= 6.560 + 1.600,
     //      weitere Person als Kind). Bis 12.12.2026 stand hier kind: 800 (Bundeswert 500 × 1,6; Fallbibliothek F628/F629).
-    //  SL: § 9 Abs. 2 Nr. 1 SWoFG 19.500 / 29.900 €, + 7.800 € je weitere Person, + 1.300 € je Kind (SIKB, Merkblatt Mietwohnungsbau
-    //      Stand 04/2025, https://sikb.de/sites/default/files/SIKB/Merkbl%C3%A4tter/20250430_K_Mietwohnungsbau.pdf, und Merkblatt 24 WRF
-    //      Stand 08/2024, Abruf 12.12.2026). Höhere Stufen nicht amtlich belegt -> hoch: 0 (nie „unwahrscheinlich“ über die Landesgrenze).
-    //      Bis 12.12.2026 ohne Eintrag (Bundeswerte; Fallbibliothek F691/F693/F695/F696).
+    //  SL: § 9 Abs. 2 Nr. 1 WoFG SL (Saarländisches Wohnraumförderungsgesetz) 19.600 / 30.000 €, + 7.900 € je weitere Person, + 1.400 € je Kind
+    //      laut SIKB-Merkblättern Stand 06/2026 (https://www.sikb.de/sites/default/files/SIKB/Merkbl%C3%A4tter/Mietwohnungsbau_Kredit_2026_06.pdf
+    //      und .../Besondere_Wohnformen_Zuschuss_2026_06.pdf, Abruf 12.12.2026; ältere Merkblätter 04/2025 und 08/2024: 19.500 / 29.900 / 7.800 / 1.300 €).
+    //      Nur mittelbar belegt: Den Wortlaut des WoFG SL bzw. die Bekanntmachung der fortgeschriebenen Grenzen konnten wir nicht abrufen;
+    //      die Förderbank des Landes gibt die Werte wieder. Höhere Stufen nicht belegt -> hoch: 0 (nie „eher nicht“).
+    //      Bis 12.12.2026 ohne Eintrag (Bundeswerte; Fallbibliothek F690–F697).
     //  HE: § 5 HWoFG, ab 1.1.2026 (Hessisches Wirtschaftsministerium)
     //  MV: Einkommensgrenzenverordnung MV, 1. Förderweg (2. Förderweg 27.000 € allein), laut Hansestadt Rostock 7/2026
     //  NI: § 3 Abs. 2 NWoFG ab 1.3.2025 (Kind +3.750 €)
@@ -301,7 +303,7 @@ const Rules = (function () {
       NW: { ein: 23540, zwei: 28350, weitere: 6530, kind: 860, hoch: 1.4, stand: '1.1.2025' },
       RP: { ein: 19998.91, zwei: 28665.10, weitere: 6666.31, kind: 1333.25, rund: 100, hoch: 1.6, stand: '1.1.2026' },
       SH: { ein: 19945.94, zwei: 29918.91, weitere: 6925.68, kind: 831.08, rund: 100, plus1: 3000, plus2: 2000, hoch: 1.4, stand: '1.1.2025' },
-      SL: { ein: 19500, zwei: 29900, weitere: 7800, kind: 1300, hoch: 0, stand: '04/2025' },
+      SL: { ein: 19600, zwei: 30000, weitere: 7900, kind: 1400, hoch: 0, stand: '06/2026' },
       SN: { ein: 20520, zwei: 30780, weitere: 7011, kind: 855, hoch: 23640 / 20520, stand: '1.1.2026' },
       ST: { ein: 12000, zwei: 18000, weitere: 4100, kind: 500, hoch: 1.2, stand: '2026' },
       TH: { ein: 14400, zwei: 21600, weitere: 5000, kind: 1000, hoch: 1.4, stand: '2026' },

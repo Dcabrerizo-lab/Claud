@@ -628,10 +628,19 @@ ck('[rf-weitere] BAföG in eigener Wohnung: Rundfunkbefreiung möglich', K({ aus
 ck('[rf-weitere] BAföG bei den Eltern: keine Befreiung wegen BAföG', !K({ ausbildung: 'ich', gebJahr: 2004, art1: 'lohn', brutto: 300, netto: 300, miete: 0, wohnform: 'eltern' }, 'rundfunk').includes('rundfunk.weitere'));
 // Wohnberechtigungsschein
 ck('[wbs-schwerb] WBS: Freibetrag Schwerbehinderte verbessert die Einstufung (2.200 € brutto: Gebietsgrenze -> Grenzbereich)', L({ art1: 'lohn', brutto: 2200, netto: 1600 }, 'wbs') === 'vielleicht' && K({ art1: 'lohn', brutto: 2200, netto: 1600 }, 'wbs')[0] === 'wbs.gebiet' && K({ art1: 'lohn', brutto: 2200, netto: 1600, gdb: '100', bhPerson: 'erwNach25' }, 'wbs')[0] === 'wbs.rand');
-// Saarland (seit 12.12.2026, vorher Bundeswerte): § 9 Abs. 2 Nr. 1 SWoFG 19.500 / 29.900 €, + 7.800 € je weitere Person, + 1.300 € je Kind
-// (SIKB-Merkblätter 04/2025 und 08/2024). Zwischen Bundes- und Landesgrenze jetzt wahrscheinlich (Fallbibliothek F691/F693/F695/F696).
-ck('[wbs-land] Saarland: Landesgrenze statt Bundeswert (allein 1.100 € x 12 = 13.200 < 19.500: wahrscheinlich; Paar mit 1 Kind 29.900 + 7.800 + 1.300 = 39.000 €)', L({ art1: 'lohn', brutto: 1100, netto: 880, bundesland: 'SL' }, 'wbs') === 'ja' && T({ art1: 'lohn', brutto: 1100, netto: 880, bundesland: 'SL' }, 'wbs', 'wbs.landGrenze').grenze === E(19500) && T({ adults: 2, kids: 1, art1: 'lohn', brutto: 2000, netto: 1500, bundesland: 'SL' }, 'wbs', 'wbs.landGrenze').grenze === E(39000));
-ck('[wbs-land] Saarland: über der Landesgrenze nur möglich, nie „eher nicht“ (keine belegte höhere Stufe)', L({ art1: 'lohn', brutto: 1625.01, netto: 1100, bundesland: 'SL' }, 'wbs') === 'vielleicht' && L({ art1: 'lohn', brutto: 9000, netto: 5000, bundesland: 'SL' }, 'wbs') === 'vielleicht');
+// Saarland (seit 12.12.2026, vorher Bundeswerte): § 9 Abs. 2 Nr. 1 WoFG SL 19.600 / 30.000 €, + 7.900 € je weitere Person, + 1.400 € je Kind
+// (SIKB-Merkblätter Stand 06/2026, Abruf 12.12.2026). Zwischen Bundes- und Landesgrenze jetzt wahrscheinlich (Fallbibliothek F690–F697).
+ck('[wbs-land] Saarland: Landesgrenze statt Bundeswert (allein 1.100 € x 12 = 13.200 < 19.600: wahrscheinlich; Paar mit 1 Kind 30.000 + 7.900 + 1.400 = 39.300 €)', L({ art1: 'lohn', brutto: 1100, netto: 880, bundesland: 'SL' }, 'wbs') === 'ja' && T({ art1: 'lohn', brutto: 1100, netto: 880, bundesland: 'SL' }, 'wbs', 'wbs.landGrenze').grenze === E(19600) && T({ adults: 2, kids: 1, art1: 'lohn', brutto: 2000, netto: 1500, bundesland: 'SL' }, 'wbs', 'wbs.landGrenze').grenze === E(39300));
+ck('[wbs-land] Saarland: über der Landesgrenze nur möglich, nie „eher nicht“ (keine belegte höhere Stufe)', L({ art1: 'lohn', brutto: 1633.34, netto: 1100, bundesland: 'SL' }, 'wbs') === 'vielleicht' && L({ art1: 'lohn', brutto: 9000, netto: 5000, bundesland: 'SL' }, 'wbs') === 'vielleicht');
+// Rückfall auf die Bundeswerte § 9 Abs. 2 WoFG (12.000 / 18.000 €, + 4.100 € je weitere Person, + 500 € je Kind), wenn für ein Land kein Eintrag
+// vorliegt (seit 12.12.2026 hat jedes Land einen; geprüft mit vorübergehend entferntem Eintrag)
+{ const alt = R.RULES.wbsLand.SL; delete R.RULES.wbsLand.SL;
+  try {
+    ck('[wbs-land] Land ohne Eintrag: Bundeswerte als Untergrenze (allein 10.800 € wahrscheinlich, 13.200 € möglich; Paar mit 2 Kindern 27.200 €)',
+      L({ art1: 'lohn', brutto: 900, netto: 750, bundesland: 'SL' }, 'wbs') === 'ja' && T({ art1: 'lohn', brutto: 900, netto: 750, bundesland: 'SL' }, 'wbs', 'wbs.landJa').grenze === E(12000) &&
+      K({ art1: 'lohn', brutto: 1100, netto: 880, bundesland: 'SL' }, 'wbs')[0] === 'wbs.landEigen' && L({ art1: 'lohn', brutto: 9000, netto: 5000, bundesland: 'SL' }, 'wbs') === 'vielleicht' &&
+      T({ adults: 2, kids: 2, art1: 'lohn', brutto: 2000, netto: 1500, bundesland: 'SL' }, 'wbs', 'wbs.landJa').grenze === E(27200));
+  } finally { R.RULES.wbsLand.SL = alt; } }
 // Hamburg: § 8 Abs. 2 HmbWoFG 1.000 € je Kind (nicht 500 €), 1. Förderweg +60 % = 1.600 €; IFB: 2 Erw. + 1 Ki. 23.100 € x 1,6 = 36.960 € (F628/F629)
 ck('[wbs-land] Hamburg: Paar mit 1 Kind 36.960 € (je Kind 1.600 €), genau darauf wahrscheinlich', T({ adults: 2, kids: 1, art1: 'lohn', brutto: 3080, netto: 2156, bundesland: 'HH' }, 'wbs', 'wbs.landGrenze').grenze === E(36960) && L({ adults: 2, kids: 1, art1: 'lohn', brutto: 3080, netto: 2156, bundesland: 'HH' }, 'wbs') === 'ja');
 // Rundung (F706): 19.200 x (2,4 / 1,6) = 28.799,999… -> auf Cent gerundet 28.800 €; genau 28.800 € erfüllt die Stufe 3. Förderweg
@@ -639,7 +648,7 @@ ck('[wbs-land] Hamburg: genau 28.800 € (allein) erfüllt die Stufe 3. Förderw
 // Landesgrenzen aller Länder (amtliche Quellen 11/2026, docs/WBS-GRENZEN.md): allein, Paar, Paar mit 2 Kindern
 const WBSL = {
   BW: [60350, 60350, 78350], BE: [16800, 25200, 38080], BB: [18500, 26000, 41600], HB: [13200, 19800, 29920], HH: [19200, 28800, 45120],
-  HE: [20146, 30565, 46309], MV: [25800, 38700, 59300], NI: [21250, 28750, 43750], NW: [23540, 28350, 43130], RP: [20000, 28700, 44700], SL: [19500, 29900, 48100],
+  HE: [20146, 30565, 46309], MV: [25800, 38700, 59300], NI: [21250, 28750, 43750], NW: [23540, 28350, 43130], RP: [20000, 28700, 44700], SL: [19600, 30000, 48600],
   SH: [23000, 32000, 45500], SN: [20520, 30780, 46512], ST: [12000, 18000, 27200], TH: [14400, 21600, 33600]
 };
 Object.keys(WBSL).forEach((bl) => {
