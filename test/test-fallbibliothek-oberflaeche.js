@@ -211,24 +211,24 @@ function sollVergleich(f, results, rechentag) {
 }
 
 // Ein Fall in einer geladenen Fassung. Rückgabe: Zusammenfassung der Anzeige (für den Vergleich mit Einfacher Sprache)
-function fallPruefen(a, fassung, f, rechentag, roh, einfach) {
+function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   const { w, d, I18N } = a;
+  const rechentag = f.rechentag != null ? f.rechentag : rechentagStandard; // je Fall (Jahreswechsel) oder Standard aus faelle.json
   const T = einfach ? 'einfach:' : '';
   const bf = f.bekannterFehler;
   const vorher = a.errors.length;
   const z = zuApp(f.eingaben);
   if (!einfach && z.grenzen.length) hinweise.push(f.id + ': nicht ganz über die Oberfläche eingebbar: ' + z.grenzen.join('; '));
   // Zustand aus SoLo Pflege & Rente (z. B. per Weitergabe) in Start/Voll: Anzeige darf trotzdem keine Rohschlüssel zeigen
-  let nichtEingebbar = null;
   const nurPflege = NUR_PFLEGE.filter((k) => z.s[k] !== undefined && z.s[k] !== '');
   if (fassung !== 'pflege' && nurPflege.length) {
     w.__solo.set(Object.assign({ heute: rechentag }, z.s));
     const t2 = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards'), d.getElementById('together')]);
     const r2 = [...new Set(t2.flatMap(roh))];
     pruefe(f.id, fassung, T + 'fremdzustand:rohschluessel', r2.length === 0, 'Zustand mit ' + nurPflege.join(', ') + ' (nur in SoLo Pflege & Rente gefragt): ' + r2.slice(0, 6).join(', '));
-    nurPflege.forEach((k) => delete z.s[k]);
-    nichtEingebbar = 'Fall in ' + P.NAME[fassung] + ' nicht eingebbar (' + nurPflege.join(', ') + ' fragt nur SoLo Pflege & Rente); Markierung "fassungen" des Falls prüfen';
-    if (!einfach) hinweise.push(f.id + ' ' + fassung + ': ' + nurPflege.join(', ') + ' nur in SoLo Pflege & Rente gefragt – hier ohne diese Angabe geprüft');
+    // Der Fall gilt in Start/Voll nicht (pruefe.js sichtbar: "fassungen" dort leer) – sonst nichts weiter zu prüfen
+    pruefe(f.id, fassung, T + 'fassungen-leer', !(f.fassungen[fassung] || []).length, 'Fall mit ' + nurPflege.join(', ') + ' (nur SoLo Pflege & Rente) ist für ' + P.NAME[fassung] + ' markiert');
+    return { _text: '' };
   }
   w.__solo.set(Object.assign({ heute: rechentag }, z.s));
   const st = w.__solo.state();
@@ -289,7 +289,8 @@ function fallPruefen(a, fassung, f, rechentag, roh, einfach) {
   for (const id of ids) {
     if (!karten[id] || !res[id]) continue;
     pruefe(f.id, fassung, T + 'soll:' + id, je[id].ok, 'angezeigt: ' + je[id].app + ' – ' + je[id].gruende.join('; ') + ' (Soll: ' + je[id].soll + ')',
-      bf ? 'bekannter Fehler der Rechnung (Fallbibliothek): ' + bf : nichtEingebbar);
+      // gelb nur für die bekannte Abweichung: altes Format (Text) für den Fall, enges Format nur für die genannte Leistung mit dem genannten Fehlwert
+      bf && P.bekanntPasst(f, id, je[id]) ? 'bekannter Fehler der Rechnung (Fallbibliothek): ' + P.bfText(f) : undefined);
     // Werte und Bedarf des Sollwerts stehen sichtbar in der Karte (unter „Mehr dazu“)
     const text = textVon(karten[id]);
     const s = f.erwartet[id];
@@ -301,7 +302,7 @@ function fallPruefen(a, fassung, f, rechentag, roh, einfach) {
       const istEuro = v && typeof v === 'object' && typeof v.eur === 'number';
       if (!istEuro && typeof v !== 'number') continue; // fehlt in der Rechnung: meldet der Sollwert-Vergleich
       const da = istEuro ? text.includes(euro(v.eur)) : zahlImText(text, v);
-      pruefe(f.id, fassung, T + 'wert-sichtbar:' + id + ':' + name, da, (istEuro ? euro(v.eur) : zahlDe(v)) + ' steht nicht in der Karte', nichtEingebbar);
+      pruefe(f.id, fassung, T + 'wert-sichtbar:' + id + ':' + name, da, (istEuro ? euro(v.eur) : zahlDe(v)) + ' steht nicht in der Karte');
     }
   }
   // 4. Ganzes Ergebnis: keine Rohschlüssel, nichts Kaputtes; Pflege: Sie-Form
