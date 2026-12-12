@@ -11,7 +11,7 @@
   "hilfe.faq.behoerde.f": "Ist SoLo eine Behörde?",
   "hilfe.faq.behoerde.a": "Nein. SoLo ist keine App einer Behörde und gehört zu keinem Amt. SoLo gibt eine erste Orientierung, keine Rechtsberatung. Den Antrag stellst du selbst beim Amt, und das Amt entscheidet.",
   "hilfe.faq.daten.f": "Sind meine Daten sicher?",
-  "hilfe.faq.daten.a": "Deine Angaben bleiben auf diesem Gerät und werden verschlüsselt gespeichert. SoLo hat kein Konto und keinen Server und sendet nichts. Nur was du selbst teilst, verschickst oder druckst, verlässt das Gerät. Mit einer PIN schützt du die Angaben zusätzlich ({pfad}). Eine Sicherung in einer Cloud gibt es nicht. Bei einem neuen Handy musst du die Angaben neu eingeben. Hat dir eine Beratungsstelle eine SoLo-Datei gegeben, kannst du sie auf dem neuen Handy wieder öffnen.",
+  "hilfe.faq.daten.a": "Deine Angaben bleiben auf diesem Gerät und werden verschlüsselt gespeichert. SoLo hat kein Konto und keinen Server und sendet nichts. Nur was du selbst teilst, verschickst oder druckst, verlässt das Gerät. Mit einer PIN schützt du die Angaben zusätzlich ({pfad}). Eine Sicherung im Internet gibt es nicht. Bei einem neuen Handy musst du die Angaben neu eingeben. Hat dir eine Beratungsstelle eine SoLo-Datei gegeben, kannst du sie auf dem neuen Handy wieder öffnen.",
   "hilfe.faq.moeglich.f": "Was heißt „{ja}“ und „{vielleicht}“?",
   "hilfe.faq.moeglich.a": "„{ja}“: Nach deinen Angaben passt die Hilfe gut. „{vielleicht}“: Es hängt von Dingen ab, die SoLo nicht genau prüfen kann. Ein Antrag kann sich trotzdem lohnen. SoLo sagt nichts sicher zu – die Entscheidung trifft immer das Amt.",
   "hilfe.faq.aktuell.f": "Wie aktuell sind die Zahlen?",

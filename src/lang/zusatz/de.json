@@ -223,5 +223,8 @@
   "bp.esb.hilfe": "Die Klage geht schriftlich an das Finanzgericht. Sie kann dort auch in der Geschäftsstelle aufgeschrieben werden (§ 64 FGO). Einen Einspruch erstellt SoLo für diesen Brief nicht.",
   "bp.erkl.kgEsb": "Das ist wohl eine Einspruchsentscheidung der Familienkasse über Kindergeld. Ein neuer Einspruch ist dagegen nicht möglich (§ 348 AO). Möglich ist nur die Klage beim Finanzgericht, innerhalb eines Monats nach Bekanntgabe (§ 47 FGO). Was genau gilt, steht am Ende des Briefs. SoLo rechnet Kindergeld-Bescheide nicht nach.",
   "bp.pv.t": "Bei einer privaten Pflegeversicherung gibt es keinen Widerspruch mit gesetzlicher Frist. Du kannst dem Versicherungsunternehmen deine Einwände schreiben und ein neues Gutachten verlangen. Steht im Brief eine Frist für Einwände, halte sie ein. Klage beim Sozialgericht ist möglich.",
-  "bp.rb.fehlt": "In diesem Bescheid hat SoLo keine Rechtsbehelfsbelehrung gefunden. Fehlt die Belehrung, gilt meist ein Jahr (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Sicherer ist es, innerhalb eines Monats zu handeln."
+  "bp.rb.fehlt": "In diesem Bescheid hat SoLo keine Rechtsbehelfsbelehrung gefunden. Fehlt die Belehrung, gilt meist ein Jahr (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Sicherer ist es, innerhalb eines Monats zu handeln.",
+  "pb.oder": "{a} oder {b}",
+  "pb.wg.rechnung": "Allgemeine Rechnung: {wert} Wohngeld im Monat",
+  "pb.wg.grenz": "Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen."
 }

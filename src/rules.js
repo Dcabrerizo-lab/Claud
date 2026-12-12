@@ -232,6 +232,20 @@ const Rules = (function () {
     // BB 443,03 € (§ 3 Abs. 1 LTeilhGG: 425 € + Rentenanpassung 1.7.2026; unter 18: 221,51 €), HB 559,73 € (unter 18: 279,87 €),
     // HH 724,99 € (alle Alter), SL 460 € seit 1/2026 (unter 18: 327 €; auch down-syndrom.org 29.1.2026), ST 479,96 € (unter 18: 333,32 €),
     // TH 472 € seit 1.7.2023 (alle Alter; ThürSinnbGG, 8. Änderungsgesetz; amtlich bestätigt durch FIM-Leistungsbeschreibung Thüringen).
+    // Amtliche Fundstellen (Suche 12.12.2026, Fable-Rechtsprüfung F716–F749):
+    //  BB: § 3 Abs. 1 LTeilhGG (https://bravors.brandenburg.de/gesetze/lteilhgg, Abruf 12.12.2026): 425 € / unter 18 212,50 €, jährlich zum 1.7.
+    //      wie der aktuelle Rentenwert angepasst, erstmals 1.7.2026 -> 443,03 € / 221,51 € (Faktor 1,0424; Betrag selbst nur DBSV/betanet).
+    //  HB: FIM-Leistung Bremen „Landespflegegeld für blinde und schwerstbehinderte Menschen“ (https://fimportal.de/api/v0/xzufi-services/S100003/
+    //      S1000030000242380/de/pdf, freigegeben 29.06.2024, Abruf 12.12.2026): 517,61 € / unter 18 258,81 € (Stand 2024); mit den Rentenanpassungen
+    //      2025 und 2026 ergeben sich die 559,73 € / 279,87 € von DBSV/betanet (Abweichung höchstens 1 Cent).
+    //  ST: FIM-Leistung Sachsen-Anhalt „Blindengeld beantragen“ (https://fimportal.de/api/v0/xzufi-services/L100008/7292076/de/pdf, freigegeben
+    //      30.05.2025, Abruf 12.12.2026): bis 460,44 € / unter 18 bis 319,76 € ab 1.7.2025. Für 1.7.2026 nennen DBSV/betanet 479,96 € / 333,32 €;
+    //      eine bloße Hochrechnung 460,44 € × Faktor 1,0424 ergäbe gerundet 479,97 € (1 Cent mehr; Rundungsweise des Landes unbekannt). Kein amtlicher
+    //      Beleg für 2026 gefunden, daher bleibt 479,96 € (Fachseiten, Vorgabe David 26.11.2026); Abweichung höchstens 1 Cent.
+    //  HH, SL, SH: KEIN amtlicher Beleg des Betrags gefunden (hamburg.de „Blindengeld beantragen“ nennt nur das HmbBlinGG, Stand 11.12.2026;
+    //      Landesrechtsportale SL/HH nicht abrufbar). SH: Landesseite 300 € (Stand 01.03.2024, veraltet); Landtag SH Drs. 20/2782 (11.12.2024):
+    //      +25 € beschlossen; Plenarprotokoll 20/121 (18.06.2026): „zum 1. April dieses Jahres … erneut erhöht“ (ohne Betrag). Die 350 € sind damit
+    //      plausibel (300 + 25 + 25), amtlich aber nicht belegt. Beträge bleiben nach Vorgabe David 26.11.2026 (zwei Fachseiten); Entscheidung offen.
     // Nur NW ohne festen Betrag (altersabhängig: unter 60 Höhe der Blindenhilfe, ab 60 473 €) -> Spanne.
     landBlind: { von: 350, bis: 952, land: { BW: 410, BE: 761.54, BB: 443.03, HB: 559.73, HH: 724.99, HE: 818.65, MV: 430, NI: 450, RP: 410, SL: 460, SN: 380, ST: 479.96, SH: 350, TH: 472 },
       // Kinder unter 18 (bhPerson „minder“), Nachprüfung Fable Nr. 7, 27.11.2026: DBSV-Länderseiten Stand 1.7.2026 und betanet Stand 28.7.2026
@@ -278,7 +292,7 @@ const Rules = (function () {
     //      23.100 €; hamburg.de, BSW „Sozialwohnungen“: 1. Förderweg 19.200 / 28.800 €, „je weitere Person rund 8.100 €“ (= 6.560 + 1.600,
     //      weitere Person als Kind). Bis 12.12.2026 stand hier kind: 800 (Bundeswert 500 × 1,6; Fallbibliothek F628/F629).
     //  SL: § 9 Abs. 2 Nr. 1 WoFG SL (Saarländisches Wohnraumförderungsgesetz) 19.600 / 30.000 €, + 7.900 € je weitere Person, + 1.400 € je Kind
-    //      laut SIKB-Merkblättern Stand 06/2026 (https://www.sikb.de/sites/default/files/SIKB/Merkbl%C3%A4tter/Mietwohnungsbau_Kredit_2026_06.pdf
+    //      laut Förderbank SIKB 06/2026 (nicht aus dem Gesetzestext): SIKB-Merkblätter Stand 06/2026 (https://www.sikb.de/sites/default/files/SIKB/Merkbl%C3%A4tter/Mietwohnungsbau_Kredit_2026_06.pdf
     //      und .../Besondere_Wohnformen_Zuschuss_2026_06.pdf, Abruf 12.12.2026; ältere Merkblätter 04/2025 und 08/2024: 19.500 / 29.900 / 7.800 / 1.300 €).
     //      Nur mittelbar belegt: Den Wortlaut des WoFG SL bzw. die Bekanntmachung der fortgeschriebenen Grenzen konnten wir nicht abrufen;
     //      die Förderbank des Landes gibt die Werte wieder. Höhere Stufen nicht belegt -> hoch: 0 (nie „eher nicht“).
@@ -294,7 +308,7 @@ const Rules = (function () {
     //      Grenze 23.640 / 35.460 / 8.077 / 985 € (https://revosax.sachsen.de/vorschrift_gesamt/21430/49103.html, Abruf 12.12.2026); höchste
     //      Stufe = zweite Grenze (hoch, seit 12.12.2026; vorher hoch: 0)
     //  ST: Bundeswerte (§ 9 WoFG), je nach Landesprogramm +20 %
-    //  TH: § 10 ThürWoFG 14.400 / 21.600 / 5.000 / 1.000 €; Richtlinie bis +40 %. Prüfung 12.12.2026: Thüringer Formular ThürBau III b
+    //  TH: § 10 ThürWoFG 14.400 / 21.600 / 5.000 / 1.000 €; Richtlinie bis +40 % laut Stadt Jena (Merkblatt WBS 06/2025, nicht aus Landesrecht belegt). Prüfung 12.12.2026: Thüringer Formular ThürBau III b
     //      (Fassung 2018) nennt +20 % nur für ThürModR-Mietwohnungen/ISSP Programmjahre 2018–2020; Stadt Jena, Merkblatt WBS (06/2025,
     //      https://service.jena.de/system/files/2025-06/Merkblatt.pdf) wendet 20.160 / 30.240 / 7.000 / 1.400 € an (= +40 %). Die App behält
     //      +40 % als höchste Stufe: das ist die vorsichtige Seite, weil „hoch“ nur die Schwelle für „eher nicht“ setzt (mit +20 % käme
@@ -943,7 +957,7 @@ const Rules = (function () {
     const heute = inp.heute ? Number(inp.heute) : (new Date().getFullYear() + new Date().getMonth() / 12);
     let alter = !!inp.alter, alterGrenz = false, gruppe = ({ '<31': '<30', '31-40': '30-39', '41-50': '40-49', '51+': '50+' })[inp.alterGruppe] || (R.sgb2.schon.hasOwnProperty(inp.alterGruppe || '') ? (inp.alterGruppe || '') : '');
     // gruppeAlt: Wird die Person in diesem Jahr 30, 40 oder 50, hängt der Vermögensfreibetrag vom Geburtsmonat ab. Der höhere Betrag gilt
-    // ab Beginn des Monats, in dem sie das Alter erreicht (§ 12 Abs. 2 Satz 2 SGB II, https://www.buzer.de/12_SGB_II.htm, Abruf 24.11.2026).
+    // ab Beginn des Monats, in dem sie das Alter erreicht (§ 12 Abs. 2 Satz 2 SGB II, https://www.gesetze-im-internet.de/sgb_2/__12.html, Abruf 12.12.2026).
     // Dann ist die andere mögliche Altersgruppe gruppeAlt (Vollprüfung 24.11.2026, Befunde B-09 / Fable 13).
     let gruppeAlt = '';
     if (jahr >= 1900 && jahr <= 2010) {
@@ -1075,7 +1089,7 @@ const Rules = (function () {
     if (b > 1000) f += 0.1 * (Math.min(b, cap) - 1000);
     return f;
   }
-  // § 11b Abs. 2b und Abs. 3 Satz 4 SGB II (https://www.buzer.de/11b_SGB_II.htm, Abruf 24.11.2026): unter 25 in Schule, Studium,
+  // § 11b Abs. 2b und Abs. 3 Satz 4 SGB II (https://www.gesetze-im-internet.de/sgb_2/__11b.html, Abruf 12.12.2026): unter 25 in Schule, Studium,
   // Ausbildung oder Freiwilligendienst statt 100 € die Minijob-Grenze (§ 8 Abs. 1a SGB IV) frei; die Stufe 20 % (100 bis 520 €) entfällt,
   // 30 % von 520 bis 1.000 € und 10 % bis 1.200 / 1.500 € bleiben (Vollprüfung 24.11.2026, Befunde B-01 / Fable 15).
   function sgb2Freibetrag2b(b, mitKindern, minijob) {
@@ -1091,12 +1105,12 @@ const Rules = (function () {
   // (§ 11 Abs. 1 SGB II, § 82 SGB XII). Einkommen der Kinder: Unterhalt, Unterhaltsvorschuss und eigenes Einkommen
   // (Ausbildungsvergütung bis zur Minijob-Grenze frei).
   // Reihenfolge (Vollprüfung 24.11.2026, Befunde B-03 / Fable 4): Unterhalt zählt zuerst beim Kind; das Kindergeld nur, soweit das Kind es
-  // noch braucht. Der Rest des Kindergelds ist Einkommen des Elternteils (§ 11 Abs. 1 Satz 5 SGB II, https://www.buzer.de/11_SGB_II.htm,
-  // Abruf 24.11.2026), davon geht die Versicherungspauschale von 30 € ab, wenn sie bei dieser Person noch nicht abgezogen ist
+  // noch braucht. Der Rest des Kindergelds ist Einkommen des Elternteils (§ 11 Abs. 1 Satz 5 SGB II, https://www.gesetze-im-internet.de/sgb_2/__11.html,
+  // Abruf 12.12.2026), davon geht die Versicherungspauschale von 30 € ab, wenn sie bei dieser Person noch nicht abgezogen ist
   // (§ 6 Abs. 1 Nr. 1 Grundsicherungsgeld-Verordnung). Das Kindergeld zählt der Aufrufer voll; zurück kommt der Unterhaltsteil.
   // Bis 24.11.2026 zählte der Unterhalt nur bis zum Bedarf nach Abzug des Kindergelds: Lücke bis 259 € je Kind zu hoch.
   // ohnePauschale: Grundsicherung im Alter (SGB XII) kennt keine Pauschale; abgezogen werden nur tatsächliche Beiträge (§ 82 Abs. 2 Satz 1 Nr. 3
-  // SGB XII, https://www.buzer.de/82_SGB_XII.htm, Abruf 25.11.2026; Gegenprüfung PR #194, Befund 6)
+  // SGB XII, https://www.gesetze-im-internet.de/sgb_12/__82.html, Abruf 12.12.2026; Gegenprüfung PR #194, Befund 6)
   // frei: Freibetrag vom eigenen Einkommen der Kinder (Standard die Minijob-Grenze; beim Grundsicherungsgeld kindFreiSGB2)
   function unterhaltAnrechenbar(h, ohnePauschale, frei) {
     const eink = (h.kindZahl || 0) + Math.max(0, (h.kindEink || 0) - (frei == null ? h.minijob : frei));

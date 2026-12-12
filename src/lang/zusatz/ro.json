@@ -223,5 +223,8 @@
   "bp.esb.hilfe": "Acțiunea se trimite în scris la Finanzgericht. Poate fi consemnată și acolo, la grefa instanței (Geschäftsstelle) (§ 64 FGO). SoLo nu creează o contestație pentru această scrisoare.",
   "bp.erkl.kgEsb": "Aceasta este probabil o decizie asupra contestației (Einspruchsentscheidung) a Familienkasse privind Kindergeld. O nouă contestație (Einspruch) nu este posibilă (§ 348 AO). Este posibilă doar acțiunea (Klage) la Finanzgericht, în termen de o lună de la comunicare (§ 47 FGO). Detaliile sunt la sfârșitul scrisorii. SoLo nu recalculează deciziile privind Kindergeld.",
   "bp.pv.t": "La o asigurare privată de îngrijire nu există contestație (Widerspruch) cu termen legal. Poți scrie companiei de asigurări obiecțiile tale și poți cere o nouă evaluare. Dacă în scrisoare este un termen pentru obiecții, respectă-l. Acțiunea la Sozialgericht este posibilă.",
-  "bp.rb.fehlt": "SoLo nu a găsit în această decizie Rechtsbehelfsbelehrung (informarea despre căile de atac). Dacă lipsește, termenul este de obicei de un an (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Este mai sigur să acționați în termen de o lună."
+  "bp.rb.fehlt": "SoLo nu a găsit în această decizie Rechtsbehelfsbelehrung (informarea despre căile de atac). Dacă lipsește, termenul este de obicei de un an (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Este mai sigur să acționați în termen de o lună.",
+  "pb.oder": "{a} sau {b}",
+  "pb.wg.rechnung": "Calcul general: {wert} ajutor pentru locuință (Wohngeld) pe lună",
+  "pb.wg.grenz": "Foarte aproape de limita de 10 €: legea rotunjește ajutorul pentru locuință (Wohngeld) la euro întregi, sub 10 € nu se acordă (Anlage 3 Nr. 3 și § 21 Nr. 1 WoGG). Calculatorul oficial arată în astfel de cazuri uneori 0 €, alteori 10 €. În decizie poate apărea oricare dintre ele."
 }

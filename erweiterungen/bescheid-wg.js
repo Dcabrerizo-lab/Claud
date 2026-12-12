@@ -73,7 +73,8 @@ const BescheidWG = (function () {
     frei += grFrei; // § 17a WoGG
     eink = Math.max(0, eink - frei);
     const b = betrag(n, miete, eink, Rules);
-    return { personen: n, stufe: st, hoechstbetrag: c2(hoechst), heizkomponente: c2(heiz), miete: c2(miete), mieteGekappt: kalt > hoechst, einkommen: c2(eink), freibetraege: c2(frei), teile, wohngeld: b.wohngeld, grenz10: b.grenz10, egOffen };
+    return { personen: n, stufe: st, hoechstbetrag: c2(hoechst), heizkomponente: c2(heiz), miete: c2(miete), mieteGekappt: kalt > hoechst, einkommen: c2(eink), freibetraege: c2(frei), teile, wohngeld: b.wohngeld, grenz10: b.grenz10,
+      wohngeldGrenz: b.grenz10 ? Rules.wgUeber12(n, WG_MIN, miete) : null, egOffen }; // an der 10-€-Grenze: zweiter möglicher Betrag (10 €, über 12 Personen plus Mehrbetrag)
   }
   // 10-€-Grenze. Gesetz: Anlage 3 Nr. 3 WoGG rundet das Wohngeld kaufmännisch auf volle Euro (https://www.gesetze-im-internet.de/wogg/anlage_3.html),
   // § 21 Nr. 1 WoGG: kein Wohngeld, „wenn das Wohngeld weniger als 10 Euro monatlich betragen würde“ (https://www.gesetze-im-internet.de/wogg/__21.html;
@@ -124,12 +125,12 @@ const BescheidWG = (function () {
       const nb = betrag(r.personen, z(b.miete), z(b.einkommen), Rules), nach = nb.wohngeld;
       const diff = c2(nach - z(b.wohngeld));
       const w = passtBetrag(nach, nb.grenz10, r.personen, z(b.miete), z(b.wohngeld), Rules) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
-      posten.push({ key: 'formel', name: 'Rechnung mit den Zahlen des Bescheids', erwartet: nach, bescheid: z(b.wohngeld), diff, wirkung: w, recht: '§ 19 WoGG',
+      posten.push({ key: 'formel', name: 'Rechnung mit den Zahlen des Bescheids', erwartet: nach, erwartetAlt: nb.grenz10 ? Rules.wgUeber12(r.personen, WG_MIN, z(b.miete)) : null, bescheid: z(b.wohngeld), diff, wirkung: w, recht: '§ 19 WoGG',
         grund: w === 'zuWenig' ? `Schon mit der Miete und dem Einkommen aus dem Bescheid ergibt die Formel ${eur(nach)} Wohngeld, bewilligt sind ${eur(z(b.wohngeld))}. Das deutet auf einen Rechenfehler.` : null });
     }
     if (!leer(b.wohngeld)) {
       const diff = c2(r.wohngeld - z(b.wohngeld));
-      posten.push({ key: 'wohngeld', name: 'Wohngeld im Monat', erwartet: r.wohngeld, bescheid: z(b.wohngeld), diff, wirkung: passtBetrag(r.wohngeld, r.grenz10, r.personen, r.miete, z(b.wohngeld), Rules) || passtHoch('wohngeld', z(b.wohngeld)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel', recht: '§ 19 WoGG', grund: null });
+      posten.push({ key: 'wohngeld', name: 'Wohngeld im Monat', erwartet: r.wohngeld, erwartetAlt: r.wohngeldGrenz, bescheid: z(b.wohngeld), diff, wirkung: passtBetrag(r.wohngeld, r.grenz10, r.personen, r.miete, z(b.wohngeld), Rules) || passtHoch('wohngeld', z(b.wohngeld)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel', recht: '§ 19 WoGG', grund: null });
     }
     const gesamt = posten.find((p) => p.key === 'wohngeld');
     return { rechnung: r, posten, gruende: posten.filter((p) => p.grund), zuWenigImMonat: gesamt && gesamt.wirkung === 'zuWenig' ? gesamt.diff : 0,

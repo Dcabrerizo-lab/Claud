@@ -223,5 +223,8 @@
   "bp.esb.hilfe": "Le recours est adressé par écrit au Finanzgericht. Il peut aussi y être enregistré au greffe (Geschäftsstelle) (§ 64 FGO). SoLo ne crée pas de réclamation pour cette lettre.",
   "bp.erkl.kgEsb": "Il s'agit probablement d'une décision sur réclamation (Einspruchsentscheidung) de la Familienkasse concernant le Kindergeld. Une nouvelle réclamation (Einspruch) n'est pas possible (§ 348 AO). Seul un recours (Klage) devant le Finanzgericht est possible, dans un délai d'un mois après la notification (§ 47 FGO). Les détails figurent à la fin de la lettre. SoLo ne recalcule pas les décisions de Kindergeld.",
   "bp.pv.t": "Avec une assurance dépendance privée, il n'y a pas de recours (Widerspruch) avec un délai légal. Tu peux écrire tes objections à l'assureur et demander une nouvelle expertise. Si la lettre indique un délai pour les objections, respecte-le. Un recours devant le Sozialgericht est possible.",
-  "bp.rb.fehlt": "SoLo n’a trouvé aucune Rechtsbehelfsbelehrung (indication des voies de recours) dans cette décision. Si elle manque, le délai est généralement d’un an (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Il est plus sûr d’agir dans un délai d’un mois."
+  "bp.rb.fehlt": "SoLo n’a trouvé aucune Rechtsbehelfsbelehrung (indication des voies de recours) dans cette décision. Si elle manque, le délai est généralement d’un an (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Il est plus sûr d’agir dans un délai d’un mois.",
+  "pb.oder": "{a} ou {b}",
+  "pb.wg.rechnung": "Calcul général : {wert} d’aide au logement (Wohngeld) par mois",
+  "pb.wg.grenz": "Tout près de la limite de 10 € : la loi arrondit l’aide au logement (Wohngeld) à l’euro entier, et en dessous de 10 € il n’y en a pas (Anlage 3 Nr. 3 et § 21 Nr. 1 WoGG). Dans ces cas, le calculateur officiel affiche tantôt 0 €, tantôt 10 €. Les deux peuvent figurer dans la décision."
 }

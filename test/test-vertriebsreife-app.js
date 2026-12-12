@@ -191,7 +191,7 @@ const oeffnePk = async (a) => { a.$('goBriefe').click(); await warte(10); a.$('b
       const fehlt = sprachen.filter((l2) => !/SoLo[\s\S]*SoLo/.test(I18N[l2]['hilfe.faq.daten.a'] || ''));
       ok(N('[vr-faq-handy] Antwort nennt in allen Sprachen der Fassung den Handywechsel und die SoLo-Datei'), fehlt.length === 0 && sprachen.length >= 11, fehlt);
       const de = DE['hilfe.faq.daten.a'], ein = E['hilfe.faq.daten.a'] || '';
-      ok(N('[vr-faq-handy] Deutsch: keine Cloud, neues Handy, neu eingeben, Datei der Beratungsstelle' + (sie ? ' (Sie-Form)' : '')), /Cloud/.test(de) && /neuen Handy/.test(de) && /neu eingeben/.test(de) && /Beratungsstelle/.test(de) && (sie ? /müssen Sie/.test(de) && !/\bdu\b|\bdir\b/.test(de) : /musst du/.test(de)), de);
+      ok(N('[vr-faq-handy] Deutsch: keine Sicherung im Internet, neues Handy, neu eingeben, Datei der Beratungsstelle' + (sie ? ' (Sie-Form)' : '')), /Sicherung im Internet/.test(de) && !/Cloud/.test(de) && /neuen Handy/.test(de) && /neu eingeben/.test(de) && /Beratungsstelle/.test(de) && (sie ? /müssen Sie/.test(de) && !/\bdu\b|\bdir\b/.test(de) : /musst du/.test(de)), de);
       ok(N('[vr-faq-handy] Einfache Sprache: Handywechsel'), /neues Handy/.test(ein) && (sie ? /Haben Sie/.test(ein) : /Hast du/.test(ein)), ein);
     }
 
