@@ -5,15 +5,8 @@
    "id": "r-quelle-datum",
    "test": "pb-quellen",
    "liste": [
-    "regelbedarf",
-    "kindergeld",
     "grundsicherung",
     "wege",
-    "but",
-    "minijob",
-    "svrg2027",
-    "famvers",
-    "pfaendung",
     "alg",
     "krank",
     "versPauschale",
@@ -39,10 +32,9 @@
     "vorsorge",
     "rag",
     "uzWG",
-    "autoPruefen",
-    "pflege"
+    "autoPruefen"
    ],
-   "fundstelle": "src/rules.js, Objekt R: bei diesen Werten fehlt im Kommentar davor eine Quelle oder ein Datum (Abruf/Stand). Belege stehen teils in docs/QUELLEN.md und docs/quellen/*.md, nicht am Wert. Beim Nachtragen den Namen aus der Liste streichen.",
+   "fundstelle": "src/rules.js, Objekt R: bei diesen Werten fehlt im Kommentar davor eine Quelle oder ein Datum (Abruf/Stand). Für sie belegt das Repo (docs/QUELLEN.md, docs/quellen/*.md, docs/WERTE-2027.md, docs/PRUEFLISTE.md) den ganzen Wert nicht mit Datum – nur mit amtlicher Quelle nachtragen, nichts erfinden (12.12.2026: 8 Werte nachgetragen). Teils App-Annahmen ohne Rechtsquelle (wege, offen, grundsicherung.knappPuffer, autoPruefen): dort Produktentscheidung mit Datum nennen. Beim Nachtragen den Namen aus der Liste streichen.",
    "seit": "2026-12-12"
   }
  ]
