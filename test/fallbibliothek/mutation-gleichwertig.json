@@ -1,0 +1,1071 @@
+{
+ "hinweis": "Mutationen ohne Wirkung auf die Rechnung der Fallbibliothek (Rules.evaluate). tools/fallbibliothek-abdeckung.js rechnet sie in der Quote „echter“ Fehler heraus; test/test-fallbibliothek-abdeckung.js prüft, dass jeder Eintrag zu einer aktuellen Mutation passt, eine erlaubte Art und einen Grund hat und dass Schalter (solange) noch aus sind. Nur mit Begründung eintragen; jede Art ist in tools/fallbibliothek-abdeckung.js GLEICH_ARTEN erklärt. Stand 12.12.2026.",
+ "eintraege": [
+  {
+   "quelle": "eigen",
+   "mutation": "R.wohngeld.abzugMittel: 0.8 → 0.88",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.wohngeld.abzugMittel: 0.8 → 0.727273",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.grundsicherung.schonPaar: 20000 → 20001",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.grundsicherung.schonPaar: 20000 → 19999",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.grundsicherung.schonPaar: 20000 → 22000",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.kindergeld: 267 → 268",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.kindergeld: 267 → 266",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.kindergeld: 267 → 294",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.gfb: 12564 → 12565",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.gfb: 12564 → 12563",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.gfb: 12564 → 13820",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.kfb: 10056 → 10057",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.kfb: 10056 → 10055",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.kfb: 10056 → 11062",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.anPausch: 1430 → 1431",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.anPausch: 1430 → 1429",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.anPausch: 1430 → 1573",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.handwerkQuote: 0.15 → 0.165",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.handwerkQuote: 0.15 → 0.136364",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.handwerkMax: 900 → 901",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.handwerkMax: 900 → 899",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.estr2027.handwerkMax: 900 → 990",
+   "art": "Schalter aus",
+   "grund": "Wert des Einkommensteuerreformgesetzes 2027; gilt erst mit R.estr2027.verkuendet = true (est27 in src/rules.js)",
+   "solange": "estr2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.lohn.bbg2027.rv: 8850 → 8851",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.lohn.bbg2027.rv: 8850 → 8849",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.lohn.bbg2027.rv: 8850 → 9735",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.lohn.bbg2027.kv: 6375 → 6376",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.lohn.bbg2027.kv: 6375 → 6374",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.lohn.bbg2027.kv: 6375 → 7013",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.famvers.bezug2027: 4130 → 4131",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.famvers.bezug2027: 4130 → 4129",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.famvers.bezug2027: 4130 → 4543",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pfaendung.grund: 1587.4 → 1746.14",
+   "art": "außerhalb evaluate",
+   "grund": "Pfändungsfreigrenzen: nur pfaendung()/pfaendFreibetrag() für den Bereich „Geld und Schulden“ der App, kein Aufruf aus evaluate"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pfaendung.grund: 1587.4 → 1443.090909",
+   "art": "außerhalb evaluate",
+   "grund": "Pfändungsfreigrenzen: nur pfaendung()/pfaendFreibetrag() für den Bereich „Geld und Schulden“ der App, kein Aufruf aus evaluate"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pfaendung.erste: 597.42 → 657.162",
+   "art": "außerhalb evaluate",
+   "grund": "Pfändungsfreigrenzen: nur pfaendung()/pfaendFreibetrag() für den Bereich „Geld und Schulden“ der App, kein Aufruf aus evaluate"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pfaendung.erste: 597.42 → 543.109091",
+   "art": "außerhalb evaluate",
+   "grund": "Pfändungsfreigrenzen: nur pfaendung()/pfaendFreibetrag() für den Bereich „Geld und Schulden“ der App, kein Aufruf aus evaluate"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pfaendung.weitere: 332.83 → 366.113",
+   "art": "außerhalb evaluate",
+   "grund": "Pfändungsfreigrenzen: nur pfaendung()/pfaendFreibetrag() für den Bereich „Geld und Schulden“ der App, kein Aufruf aus evaluate"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pfaendung.weitere: 332.83 → 302.572727",
+   "art": "außerhalb evaluate",
+   "grund": "Pfändungsfreigrenzen: nur pfaendung()/pfaendFreibetrag() für den Bereich „Geld und Schulden“ der App, kein Aufruf aus evaluate"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pfaendung.hoechst: 4866.3 → 5352.93",
+   "art": "außerhalb evaluate",
+   "grund": "Pfändungsfreigrenzen: nur pfaendung()/pfaendFreibetrag() für den Bereich „Geld und Schulden“ der App, kein Aufruf aus evaluate"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pfaendung.hoechst: 4866.3 → 4423.909091",
+   "art": "außerhalb evaluate",
+   "grund": "Pfändungsfreigrenzen: nur pfaendung()/pfaendFreibetrag() für den Bereich „Geld und Schulden“ der App, kein Aufruf aus evaluate"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.alg.bbg2027: 8850 → 8851",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.alg.bbg2027: 8850 → 8849",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.alg.bbg2027: 8850 → 9735",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.krank.bbg2027: 6375 → 6376",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.krank.bbg2027: 6375 → 6374",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.krank.bbg2027: 6375 → 7013",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.krank.wochen: 78 → 79",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.krank.wochen: 78 → 77",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.krank.wochen: 78 → 86",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pflegeHm: 42 → 43",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pflegeHm: 42 → 41",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.pflegeHm: 42 → 46",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.quote: 0.2 → 0.22",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.quote: 0.2 → 0.181818",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.minijob: 510 → 511",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.minijob: 510 → 509",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.minijob: 510 → 561",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.hnd: 4000 → 4001",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.hnd: 4000 → 3999",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.hnd: 4000 → 4400",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.handwerk: 1200 → 1201",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.handwerk: 1200 → 1199",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.handwerk: 1200 → 1320",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.anPausch: 1230 → 1231",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.anPausch: 1230 → 1229",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.steuer.anPausch: 1230 → 1353",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.srente.bis1951: 63 → 64",
+   "art": "Vergangenheit",
+   "grund": "Schwerbehinderten-Altersrente Jahrgang bis 1951 (Grenze 63): diese Jahrgänge sind 2026 mindestens 75 Jahre alt, Regelaltersgrenze längst erreicht"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.srente.bis1951: 63 → 62",
+   "art": "Vergangenheit",
+   "grund": "Schwerbehinderten-Altersrente Jahrgang bis 1951 (Grenze 63): diese Jahrgänge sind 2026 mindestens 75 Jahre alt, Regelaltersgrenze längst erreicht"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.srente.bis1951: 63 → 69",
+   "art": "Vergangenheit",
+   "grund": "Schwerbehinderten-Altersrente Jahrgang bis 1951 (Grenze 63): diese Jahrgänge sind 2026 mindestens 75 Jahre alt, Regelaltersgrenze längst erreicht"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.witwenrente.frei: 1122.53 → 1234.783",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.witwenrente.frei: 1122.53 → 1020.481818",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.witwenrente.kind: 238.11 → 261.921",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.witwenrente.kind: 238.11 → 216.463636",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.witwenrente.quote: 40 → 41",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.witwenrente.quote: 40 → 39",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.witwenrente.quote: 40 → 44",
+   "art": "nie gelesen",
+   "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.kkg.hoechst2027: 148.75 → 163.625",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.kkg.hoechst2027: 148.75 → 135.227273",
+   "art": "Schalter aus",
+   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
+   "solange": "svrg2027"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1947: 1 → 2",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1947: auch mit 2 Monaten Anhebung vor Dezember 2026 erreicht (1947 + 1 + 65 + 2/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1947: 1 → 0",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1947: auch mit 0 Monaten Anhebung vor Dezember 2026 erreicht (1947 + 1 + 65 + 0/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1948: 2 → 3",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1948: auch mit 3 Monaten Anhebung vor Dezember 2026 erreicht (1948 + 1 + 65 + 3/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1948: 2 → 1",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1948: auch mit 1 Monaten Anhebung vor Dezember 2026 erreicht (1948 + 1 + 65 + 1/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1949: 3 → 4",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1949: auch mit 4 Monaten Anhebung vor Dezember 2026 erreicht (1949 + 1 + 65 + 4/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1949: 3 → 2",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1949: auch mit 2 Monaten Anhebung vor Dezember 2026 erreicht (1949 + 1 + 65 + 2/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1950: 4 → 5",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1950: auch mit 5 Monaten Anhebung vor Dezember 2026 erreicht (1950 + 1 + 65 + 5/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1950: 4 → 3",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1950: auch mit 3 Monaten Anhebung vor Dezember 2026 erreicht (1950 + 1 + 65 + 3/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1951: 5 → 6",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1951: auch mit 6 Monaten Anhebung vor Dezember 2026 erreicht (1951 + 1 + 65 + 6/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1951: 5 → 4",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1951: auch mit 4 Monaten Anhebung vor Dezember 2026 erreicht (1951 + 1 + 65 + 4/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1952: 6 → 7",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1952: auch mit 7 Monaten Anhebung vor Dezember 2026 erreicht (1952 + 1 + 65 + 7/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1952: 6 → 5",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1952: auch mit 5 Monaten Anhebung vor Dezember 2026 erreicht (1952 + 1 + 65 + 5/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1953: 7 → 8",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1953: auch mit 8 Monaten Anhebung vor Dezember 2026 erreicht (1953 + 1 + 65 + 8/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1953: 7 → 6",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1953: auch mit 6 Monaten Anhebung vor Dezember 2026 erreicht (1953 + 1 + 65 + 6/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1954: 8 → 9",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1954: auch mit 9 Monaten Anhebung vor Dezember 2026 erreicht (1954 + 1 + 65 + 9/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1954: 8 → 7",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1954: auch mit 7 Monaten Anhebung vor Dezember 2026 erreicht (1954 + 1 + 65 + 7/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1955: 9 → 10",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1955: auch mit 10 Monaten Anhebung vor Dezember 2026 erreicht (1955 + 1 + 65 + 10/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1955: 9 → 8",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1955: auch mit 8 Monaten Anhebung vor Dezember 2026 erreicht (1955 + 1 + 65 + 8/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1956: 10 → 9",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1956: auch mit 9 Monaten Anhebung vor Dezember 2026 erreicht (1956 + 1 + 65 + 9/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1957: 11 → 10",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1957: auch mit 10 Monaten Anhebung vor Dezember 2026 erreicht (1957 + 1 + 65 + 10/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1958: 12 → 11",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1958: auch mit 11 Monaten Anhebung vor Dezember 2026 erreicht (1958 + 1 + 65 + 11/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.rag.1959: 14 → 13",
+   "art": "Vergangenheit",
+   "grund": "Regelaltersgrenze Jahrgang 1959: auch mit 13 Monaten Anhebung vor Dezember 2026 erreicht (1959 + 1 + 65 + 13/12 ≤ 2026,9); für jeden Rechentag ab 2026,9 gleiches Ergebnis"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "wgCap: <= → < in „return k <= 5 ? row[k - 1] + KLIMA[k - 1] : row[4] + (k - 5) * row[5] + KLIMA[4] + (k - 5) * KLIMA_WEITER;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "wgHeiz: <= → < in „return k <= 5 ? HEIZ[k - 1] : HEIZ[4] + (k - 5) * HEIZ_WEITER;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "num: > → >= in „return isFinite(x) && x > 0 ? x : 0;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "lohnsteuerMonat: >= → > in „const stkl = [1, 2, 3, 4, 5, 6].indexOf(o.stkl) >= 0 ? o.stkl : 1;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "lohnsteuerMonat: <= → < in „const kfbJe = stkl === 4 ? P.kfb / 2 : stkl <= 3 ? P.kfb : 0;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "lohnsteuerMonat: > → >= in „const jbmg = kinder > 0 ? jahresSteuer(ab2(ztabfb + ab0(kinder * kfbJe))) : lstJahr;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "svMonat: <= → < in „if (brutto <= P.minijob) return 0; // Minijob: wie bisher in der App ohne Abzüge (Befreiung von der Rentenvers“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 194 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "svMonat: <= → < in „const be = brutto <= P.uebergang ? P.uebergang / (P.uebergang - P.minijob) * (brutto - P.minijob) : brutto;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 26 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "schaetzNetto: > → >= in „if (!(b > 0)) return a;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "pfaendFreibetrag: >= → > in „return Math.round((P.grund + (n >= 1 ? P.erste : 0) + Math.max(0, n - 1) * P.weitere) * 100) / 100;“",
+   "art": "außerhalb evaluate",
+   "grund": "Vergleich in pfaendFreibetrag(): kein Aufruf aus evaluate (nur andere Rechner der App)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "pfaendung: > → >= in „let betrag = stufe > frei ? Math.round((stufe - frei) * quote * 100 + 1e-6) / 100 : 0;“",
+   "art": "außerhalb evaluate",
+   "grund": "Vergleich in pfaendung(): kein Aufruf aus evaluate (nur andere Rechner der App)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "pfaendung: > → >= in „if (netto > P.hoechst) betrag = Math.round((betrag + netto - P.hoechst) * 100) / 100;“",
+   "art": "außerhalb evaluate",
+   "grund": "Vergleich in pfaendung(): kein Aufruf aus evaluate (nur andere Rechner der App)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "pfaendung: > → >= in „return { pfaendbar: betrag, bleibt: Math.round((netto - betrag) * 100) / 100, frei, ueberHoechst: netto > P.ho“",
+   "art": "außerhalb evaluate",
+   "grund": "Vergleich in pfaendung(): kein Aufruf aus evaluate (nur andere Rechner der App)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "pkonto: >= → > in „const unterhalt = Math.round(((n >= 1 ? P.erste : 0) + Math.max(0, n - 1) * P.weitere) * 100) / 100;“",
+   "art": "außerhalb evaluate",
+   "grund": "Vergleich in pkonto(): kein Aufruf aus evaluate (nur andere Rechner der App)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „const nettoGiven = liste ? true : inp.netto !== '' && inp.netto != null && num(inp.netto) > 0;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „const nettoGeschaetzt = !liste && !nettoGiven && brutto > 0;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „const unterhalt = kids + young > 0 ? num(inp.unterhalt) : 0;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: >= → > in „const art1 = liste ? hauptArt(1) : ARTEN.indexOf(aSel(inp.art1)) >= 0 ? aSel(inp.art1) : (inp.nichtArbeit ? 'r“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: >= → > in „const art2 = liste && adults === 2 ? hauptArt(2) : ARTEN.indexOf(aSel(inp.art2)) >= 0 ? aSel(inp.art2) : (inp.“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „const egBonusMoegl = inp.baby === 'da' && kidsU6 > egMehr;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "egFrei: > → >= in „const plusSicher = art ? art === 'plus' : b < egOhneArbeit, basisSicher = art ? art === 'basis' : b > egPlusMa“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 57 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: >= → > in „const uzAn = ['k1', 'k2', 'k3', 'ex', 'exk'].indexOf(inp.uzAn) >= 0 ? inp.uzAn : '';“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „const uzTitel = uzBetrag > 0 && !!inp.uzTitel;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „const kindEink = kids + young > 0 ? num(inp.kindEink) : 0;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „const waisen = kids + young > 0 ? num(inp.waisen) : 0;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „const uvgWechsel = kids > 0 && !!inp.uvgWechsel;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „const unterhaltDirekt = adults === 1 && kids > 0 && !blank(inp.unterhalt) && unterhalt < uvgHoch;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „const uvgGrund = kids > 0 && unterhaltFehlt && !(uvgWechsel && kids === 1);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „if (adults === 1 && kids > 0) {“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: <= → < in „if (kidsU6 >= 1 || (unter16 >= 2 && unter16 <= 3)) p = Math.max(p, R.mehr.ae36);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: < → <= in „if (kidsU6 === 0 && (kids - kids14 >= 1 || kids >= 2) && p < R.mehr.ae36) mehrAEhoch = Math.min(R.mehr.ae36, R“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: >= → > in „const ragJahre = jahr < 1947 ? 65 : jahr >= 1964 ? 67 : 65 + R.rag[jahr] / 12;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 3 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „if (!(anders > 0)) return a;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „return a + Math.min(anders, lohn > 0 ? Math.max(0, R.versPauschale - lohn) : R.versPauschale);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „: sumIf((a, b) => a !== 'lohn' && a !== 'ohne' && b > 0 ? Math.min(b, R.versPauschale) : 0),“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 165 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „heizkosten: num(inp.heizkosten) > 0 && num(inp.heizkosten) < num(inp.miete) ? num(inp.heizkosten) : 0,“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "derive: > → >= in „kidsAlter: !!inp.kidsAlter || (kids > 0 && kidsU6 === kids),“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "sgb2Freibetrag: > → >= in „if (b > 100) f += 0.2 * (Math.min(b, 520) - 100);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 27 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "sgb2Freibetrag: > → >= in „if (b > 520) f += 0.3 * (Math.min(b, 1000) - 520);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "sgb2Freibetrag: > → >= in „if (b > 1000) f += 0.1 * (Math.min(b, cap) - 1000);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "sgb2Freibetrag2b: > → >= in „if (b > 1000) f += 0.1 * (Math.min(b, cap) - 1000);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 9 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "unterhaltAnrechenbar: > → >= in „return Math.max(0, anr - (kgUeber > 0 && !pauschaleSchon && !ohnePauschale ? Math.min(kgUeber, R.versPauschale“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "nettosJe: > → >= in „const iL = pers.findIndex((x) => x[0] === 'lohn' && x[1] > 0);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "nettosJe: > → >= in „if (pers.length !== 2 || iL < 0 || LOHNART[pers[1 - iL][0]] || !(pers[1 - iL][1] > 0)) return anteilig();“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 17 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "vPauschAndere: > → >= in „if (!h.liste) return pers.reduce((a, x) => a + (!LOHNART[x[0]] && x[1] > 0 ? Math.min(x[1], R.versPauschale) :“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 25 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "kizMinderungEltern: > → >= in „return andere > bedarf ? andere - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * Math.max(0, gesamt -“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 5 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "haushaltsFreibetrag: >= → > in „if (!h.pers || !(h.netto >= 0)) return f1 + f2;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "haushaltsFreibetrag: > → >= in „return Math.min(f1, nettoLohn(1)) + (f2 > 0 ? Math.min(f2, nettoLohn(2)) : 0);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "wgEinkommen: > → >= in „pers.forEach(function (x, i) { const p = persNr(x, i); if (x[1] > 0) abHi[p] = Math.max(abHi[p] || 0, tab(x)[1“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "kizRechnung: <= → < in „const vermGrenze = h.persons <= 2 ? R.kiz.vermZwei : R.kiz.vermDrei + R.kiz.vermJeWeiteres * (h.persons - 3);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "kizRechnung0: > → >= in „const pe = (h.pers || []).filter((x) => x[1] > 0);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "kizRechnung0: > → >= in „const hEgHoch = h.egFreiOffen > 0 ? Object.assign({}, h, { egFreiSGB: (h.egFreiSGB || 0) + h.egFreiOffen }) : “",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "kizRechnung0: >= → > in „const erweitert = haushaltsFreibetrag(h) >= R.kiz.erweitert ? R.kiz.erweitert : 0;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 5 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "kizRechnung0: > → >= in „const estU = h.uvgOffen > 0 ? estMit(bemessung, kindAnr + h.uvgOffen) : est;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "ggeldUvgOffen: > → >= in „if (r.level !== 'ja' || !(h.uvgOffenGG > 0)) return r;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "ggeldRechnung: > → >= in „const r3 = kindNurEM(h) && r2.level === 'nein' && r2.hl === 'einkoHoch' && (h.kindEink || 0) > 0“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "ggeldRechnung0: > → >= in „const pufferUnt = h.children > 1 ? Math.max(0, unterhaltAnrechenbar(h) - unterhaltAnrechenbarMin(h)) : 0;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "ggeldRechnung0: > → >= in „const kindDeckt = h.children > 0 && kindEigen >= (h.regel - h.regelElt) + h.miete * h.children / h.persons;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "wegA: > → >= in „const wr = wohngeld(h), kr = h.children > 0 ? kinderzuschlag(h) : null;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "uvgKarte: > → >= in „if (h.uvgKindAnr > 0 && anr + h.uvgKindAnr >= hoch) return mk(id, 'nein', 'vorausFehlt', [['uvg.kindEinkGenug'“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "freiStaffel: > → >= in „const freiStaffel = (x, p, rs1) => (x > 0 ? Math.min(p.sockel + p.quote * Math.max(0, x - p.sockel), p.max * r“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "bafEink: > → >= in „const L = ps.filter((x) => x.art === 'lohn' && !x.selbst && x.b > 0);“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "bafEink21: > → >= in „if (x.art === 'lohn' && !x.selbst && x.b > 0) {“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 176 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "nettoSpanne: <= → < in „const nettoSpanne = (b, nettoIII) => [R.alg.netto[0], Math.max(b <= R.alg.kleinBis ? R.alg.nettoKlein : R.alg.“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 7 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "egNettoAmtlich: > → >= in „if (!(netto > 0)) return netto;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "asylbewerber0: > → >= in „const lohnNetto = h.erwerb || h.erwerb2 ? (h.pers || []).reduce((a, x) => a + (x[0] === 'lohn' ? (h.liste ? x[“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 4 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "blindengeld0: > → >= in „const nwAlter = h.land === 'NW' && h.bhPerson !== 'minder' && h.bhPerson !== 'erwVor25' && h.adults === 1 && h“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "wbsWerbung: > → >= in „if (x[4] || !(x[0] === 'lohn' || x[0] === 'wfbm') || !(x[1] > 0)) return;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "zukunft: > → >= in „if (a1.level === 'ja' && h.arbeitSit === 'arbeitslos' && h.lohnVorher > 0) { quelle = 'alg'; art = 'alg'; betr“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "zukunft: > → >= in „const netto1 = h.adults === 1 ? h.netto : h.brutto > 0 ? nettosJe(h)[0] : 0;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "vermGrenzen: > → >= in „const unsicher = h.gruppe === '' || h.adults > 1 || !!h.gruppeAlt;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "vermGrenzen: <= → < in „kiz: h.persons <= 2 ? R.kiz.vermZwei : R.kiz.vermDrei + R.kiz.vermJeWeiteres * (h.persons - 3) };“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "alt",
+   "mutation": "2027: Familienversicherungs-Grenze ohne Schalter",
+   "art": "außerhalb evaluate",
+   "grund": "famversGrenze() wird nur von src/app.js („Ich ziehe aus“) aufgerufen, nicht von evaluate"
+  }
+ ]
+}

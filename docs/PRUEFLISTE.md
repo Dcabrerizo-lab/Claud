@@ -870,6 +870,7 @@ Brief prüfen → Jobcenter, Sozialamt oder „Anderer Brief oder Formular“ (B
 | Pflege-Gegenrechnung: Beträge je Pflegegrad (§§ 36, 37, 41, 42a, 45b, 40 SGB XI, Stand 2026) in App und Referenz gleich | ✓ | `Betrag` |
 | Pflege-Gegenrechnung: jeder Pflegegrad und jede Altersgruppe kommt in den Zufallsfällen vor | ✓ | `Abdeckung` |
 | Fallbibliothek: Abdeckung sinkt nicht (Grenzen mit Fällen auf beiden Seiten, Leistungskarte × Einstufung je Fassung gegen `test/fallbibliothek/abdeckung-mindest.json`); Mutationsmessung findet ihre Fehler | ✓ | `fb-abdeckung` |
+| Fallbibliothek, Prüfarten (12.12.2026): Hinweis muss erscheinen (`mitText`), untere Grenze der Spanne (`betragVon`, `spanne`), Einstufung „schon vorhanden“, Rechentag je Fall mit Verkündungs-Schaltern (Jahreswechsel 2026/2027), Grenzfälle mit `grenzwert` und `pruefFeld` knapp an der Grenze, Bedarf genau, enger `bekannterFehler` (nur die genannte Abweichung gelb) | ✓ | `fb-pruefarten` |
 
 ## Prüfvermerk (03.12.2026) – unabhängige Prüfung PR #271 (Verbands-Funde, Marken `vb-*`)
 

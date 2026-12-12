@@ -39,7 +39,7 @@ function erzeuge(erg) {
     const kurz = '**' + f.titel + '**' + (f.grenzfall ? ' (Grenzfall)' : '') + '<br>' + f.beschreibung + '<br>_' + f.kategorie + ' · Fassungen ' + fa.join(', ') + pNur + '_';
     const ids = Object.keys(f.erwartet);
     const app = ids.map((id) => P.LEISTUNG[id] + ': ' + x.je[id].app + (x.je[id].ok ? '' : ' **✗ ' + x.je[id].gruende.join('; ') + '**')).join('<br>') +
-      (f.bekannterFehler ? '<br>**Bekannter Fehler:** ' + f.bekannterFehler : '');
+      (f.bekannterFehler ? '<br>**Bekannter Fehler:** ' + P.bfText(f) : '');
     const soll = ids.map((id) => P.LEISTUNG[id] + ': ' + x.je[id].soll).join('<br>');
     const beleg = f.beleg.map((b) => '[' + b.quelle + '](' + b.url + ') (' + b.fundstelle + '; abgerufen ' + datum(b.abruf) + ')').join('<br>');
     const fr = f.freigabe || {};

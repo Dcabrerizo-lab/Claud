@@ -8,7 +8,9 @@
 //     - alt: die Liste M aus tools/mutationstest.js (Quote nur über die Fehler in src/rules.js, die anderen Dateien rechnet die Fallbibliothek nicht)
 //     - eigen: automatisch erzeugt aus src/rules.js: jede Zahl der Werte-Tabelle R (ganze Zahl ±1, Kommazahl ×1,1 und ÷1,1) und jeder
 //       Vergleich in den Leistungsfunktionen (< ↔ <=, > ↔ >=). Stichprobe mit festem Seed.
-//       FB_MUT_ANZAHL (Standard 1500, 0 = alle), FB_MUT_SEED (Standard 20261212). Ein Lauf dauert etwa 0,15 s.
+//       FB_MUT_ANZAHL (Standard 0 = alle, sonst Stichprobe), FB_MUT_SEED (Standard 20261212). Ein Lauf dauert etwa 0,2–0,5 s.
+//     - gleichwertig: test/fallbibliothek/mutation-gleichwertig.json (Mutationen ohne Wirkung, mit Art und Grund) – in der Quote „echter“
+//       Fehler herausgerechnet; die Mindestwerte gelten für die echten Quoten (altEchtMin, eigenEchtMin).
 //  b) Grenzen-Inventar: Felder "grenze" und "seite" der Fälle (oder "grenzen": [{ grenze, seite }]) – welche Grenzen haben Fälle auf beiden Seiten.
 //  c) Karten-Abdeckung: jede Leistungskarte (R.evaluate) × Einstufung (ja/vielleicht/nein) × Fassung (start/voll/pflege).
 //
@@ -24,6 +26,16 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const MINDEST_DATEI = path.join(ROOT, 'test', 'fallbibliothek', 'abdeckung-mindest.json');
+// Gleichwertige Mutationen (ohne Wirkung auf die Rechnung der Fallbibliothek), mit Begründung; werden in der Quote „echter“ Fehler herausgerechnet
+const GLEICH_DATEI = path.join(ROOT, 'test', 'fallbibliothek', 'mutation-gleichwertig.json');
+const GLEICH_ARTEN = {
+  'Schalter aus': 'Wert/Zweig gilt erst nach Verkündung (Schalter R.<name>.verkuendet in src/rules.js steht auf false); Eintrag wird ungültig, sobald der Schalter umgestellt ist',
+  'außerhalb evaluate': 'Wert oder Funktion wird von Rules.evaluate nie benutzt (nur von anderen Rechnern der App, z. B. Pfändung, Familienversicherung im Bereich „Ich ziehe aus“); die Fallbibliothek prüft nur evaluate',
+  'Vergangenheit': 'Wert betrifft nur Jahrgänge/Zeiträume, die vor dem frühesten Rechentag (Dezember 2026) abgeschlossen sind; Ergebnis für jeden Rechentag ab 2026,9 gleich',
+  'Gleichstand ohne Wirkung': 'Vergleich < ↔ <= bzw. > ↔ >= ändert nur bei Gleichstand etwas; Gleichstand tritt in den Eingaben aller Tests auf, das ganze Ergebnis von evaluate bleibt dabei gleich (nachgerechnet)',
+  'gelesen ohne Wirkung': 'Wert wird gelesen, die Änderung ändert aber in keiner Eingabe aller Tests das Ergebnis von evaluate (z. B. nur Zwischenwert, der danach gedeckelt oder gerundet wird)',
+  'nie gelesen': 'Wert wird bei keiner Eingabe aller Tests (rund 150.000 Aufrufe von evaluate) gelesen und hat keinen Aufruf aus evaluate (toter Wert)'
+};
 const MD_DATEI = path.join(ROOT, 'docs', 'FALLBIBLIOTHEK-ABDECKUNG.md');
 const STUFEN = ['ja', 'vielleicht', 'nein'];
 const STUFE_WORT = { ja: 'wahrscheinlich', vielleicht: 'möglich', nein: 'unwahrscheinlich' };
@@ -60,7 +72,18 @@ function grenzenInventar(faelle) {
     const s = je[g], seiten = ['unter', 'auf', 'ueber'].filter((x) => s[x].length);
     return { grenze: g, unter: s.unter, auf: s.auf, ueber: s.ueber, beide: seiten.length >= 2, fehlt: ['unter', 'auf', 'ueber'].filter((x) => !s[x].length) };
   });
-  return { zeilen, mitFall: zeilen.length, beideSeiten: zeilen.filter((z) => z.beide).length, ungueltig, ohneName };
+  // knapp: Fall mit Grenzwert, der die Abstandsprüfung besteht (nicht "knapp": false) – je Grenze beide Seiten knapp?
+  const P = require('../test/fallbibliothek/pruefe.js');
+  const knapp = {};
+  for (const f of faelle) {
+    if (P.grenzPruefung(f).length) continue;
+    for (const g of P.grenzAngaben(f)) {
+      const s = seiteNorm(g.seite); if (!s || g.knapp === false) continue;
+      const k = knapp[g.grenze.trim()] = knapp[g.grenze.trim()] || new Set(); k.add(s);
+    }
+  }
+  const beideKnapp = Object.values(knapp).filter((x) => x.size >= 2).length;
+  return { zeilen, mitFall: zeilen.length, beideSeiten: zeilen.filter((z) => z.beide).length, beideSeitenKnapp: beideKnapp, ungueltig, ohneName };
 }
 
 // ---------- c) Karten-Abdeckung ----------
@@ -221,7 +244,7 @@ function mutationsMessung(log) {
     // eigen
     const src = lies('src/rules.js');
     const alle = eigeneMutationen(src);
-    const anzahl = process.env.FB_MUT_ANZAHL != null ? Number(process.env.FB_MUT_ANZAHL) : 1500;
+    const anzahl = process.env.FB_MUT_ANZAHL != null ? Number(process.env.FB_MUT_ANZAHL) : 0; // 0 = alle (Standard seit 12.12.2026)
     const seed = process.env.FB_MUT_SEED != null ? Number(process.env.FB_MUT_SEED) : 20261212;
     const auswahl = stichprobe(alle, anzahl, seed);
     let i = 0;
@@ -230,14 +253,16 @@ function mutationsMessung(log) {
       m.status = r.gefangen ? 'gefangen' : 'überlebt'; m.von = r.von;
       if (++i % 200 === 0) log('eigen: ' + i + ' von ' + auswahl.length);
     }
+    const gleich = leseGleich();
+    markiereGleich(alt, gleich); markiereGleich(auswahl, gleich);
     return { alt, eigen: auswahl, kandidaten: { gesamt: alle.length, werte: alle.filter((m) => m.art !== 'Vergleich').length, vergleiche: alle.filter((m) => m.art === 'Vergleich').length }, anzahl, seed };
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 }
 
-const quote = (liste) => {
-  const z = liste.filter((m) => m.status === 'gefangen' || m.status === 'überlebt');
+const quote = (liste, echt) => {
+  const z = liste.filter((m) => (m.status === 'gefangen' || m.status === 'überlebt') && !(echt && m.gleichwertig));
   const g = z.filter((m) => m.status === 'gefangen').length;
   return { gefangen: g, gesamt: z.length, prozent: z.length ? Math.round(1000 * g / z.length) / 10 : 0 };
 };
@@ -251,6 +276,14 @@ function messeFaelle() {
 }
 
 const leseMindest = () => JSON.parse(fs.readFileSync(MINDEST_DATEI, 'utf8'));
+const leseGleich = () => (fs.existsSync(GLEICH_DATEI) ? JSON.parse(fs.readFileSync(GLEICH_DATEI, 'utf8')).eintraege || [] : []);
+// Gleichwertig-Eintrag zu einer Mutation (Schlüssel: Quelle + Name; Name enthält bei eigenen Fehlern den neuen Wert bzw. das Zeichen)
+const gleichKey = (m) => m.quelle + '|' + m.name;
+function markiereGleich(liste, gleich) {
+  const map = new Map(gleich.map((e) => [e.quelle + '|' + e.mutation, e]));
+  for (const m of liste) { const e = map.get(gleichKey(m)); if (e) m.gleichwertig = e; }
+  return liste;
+}
 
 // ---------- Bericht ----------
 const zelle = (s) => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ');
@@ -271,12 +304,16 @@ function erzeugeMd(f, mut, mindest, dauer) {
   z.push('| Messung | Heute | Mindestwert | |');
   z.push('|---|---|---|---|');
   if (mut) {
-    const qa = quote(mut.alt), qe = quote(mut.eigen);
-    z.push('| Eingebaute Fehler aus dem Mutationstest (`tools/mutationstest.js`, nur `src/rules.js`) gefangen | ' + qa.gefangen + ' von ' + qa.gesamt + ' = **' + pz(qa.prozent) + '** | ' + pz(mindest.mutation.altQuoteMin) + ' | ' + (qa.prozent >= mindest.mutation.altQuoteMin ? 'ok' : '**zu niedrig**') + ' |');
-    z.push('| Automatisch erzeugte Fehler (Werte ±1/×1,1, Vergleiche gedreht) gefangen | ' + qe.gefangen + ' von ' + qe.gesamt + ' = **' + pz(qe.prozent) + '** | ' + pz(mindest.mutation.eigenQuoteMin) + ' | ' + (qe.prozent >= mindest.mutation.eigenQuoteMin ? 'ok' : '**zu niedrig**') + ' |');
+    const qa = quote(mut.alt), qe = quote(mut.eigen), qa2 = quote(mut.alt, true), qe2 = quote(mut.eigen, true);
+    const mm = mindest.mutation, okt = (q, min) => (min == null || q.prozent >= min ? 'ok' : '**zu niedrig**');
+    z.push('| Eingebaute Fehler aus dem Mutationstest (`tools/mutationstest.js`, nur `src/rules.js`) gefangen, alle | ' + qa.gefangen + ' von ' + qa.gesamt + ' = ' + pz(qa.prozent) + ' | ' + pz(mm.altQuoteMin) + ' | ' + okt(qa, mm.altQuoteMin) + ' |');
+    z.push('| … davon **echte** (ohne gleichwertige) | ' + qa2.gefangen + ' von ' + qa2.gesamt + ' = **' + pz(qa2.prozent) + '** | ' + (mm.altEchtMin != null ? pz(mm.altEchtMin) : '–') + ' (Ziel 90 %) | ' + okt(qa2, mm.altEchtMin) + ' |');
+    z.push('| Automatisch erzeugte Fehler (Werte ±1/×1,1, Vergleiche gedreht) gefangen, alle | ' + qe.gefangen + ' von ' + qe.gesamt + ' = ' + pz(qe.prozent) + ' | ' + pz(mm.eigenQuoteMin) + ' | ' + okt(qe, mm.eigenQuoteMin) + ' |');
+    z.push('| … davon **echte** (ohne gleichwertige) | ' + qe2.gefangen + ' von ' + qe2.gesamt + ' = **' + pz(qe2.prozent) + '** | ' + (mm.eigenEchtMin != null ? pz(mm.eigenEchtMin) : '–') + ' (Ziel 70 %) | ' + okt(qe2, mm.eigenEchtMin) + ' |');
   } else z.push('| Eingebaute Fehler | nicht gemessen (Aufruf mit `--ohne-mutation`) | | |');
   z.push('| Grenzen mit mindestens einem Fall | ' + grenzen.mitFall + ' | ' + mindest.grenzen.mitFall + ' | |');
   z.push('| Grenzen mit Fällen auf beiden Seiten | ' + grenzen.beideSeiten + ' | ' + mindest.grenzen.beideSeiten + ' | |');
+  z.push('| Grenzen mit knappen Fällen auf beiden Seiten (Eingabewert höchstens einen Schritt vom Grenzwert, test/fallbibliothek/pruefe.js grenzPruefung) | ' + grenzen.beideSeitenKnapp + ' | ' + (mindest.grenzen.beideSeitenKnapp != null ? mindest.grenzen.beideSeitenKnapp : '–') + ' | |');
   for (const fa of P.FASSUNGEN) {
     const k = karten.je[fa];
     z.push('| Karte × Einstufung abgedeckt: ' + P.NAME[fa] + ' | ' + k.gedeckt + ' von ' + k.moeglich + ' = ' + pz(k.quote) + ' | ' + mindest.karten[fa] + ' | |');
@@ -297,17 +334,30 @@ function erzeugeMd(f, mut, mindest, dauer) {
       '„Wert ×1,1“ zeigt, ob ein Wert überhaupt von einem Fall berührt wird.');
     z.push('Nicht jede überlebende Mutation ist eine echte Lücke: Manche Werte nutzt die App nur in Texten oder erst ab 2027, manche Vergleiche ändern das Ergebnis nie (z. B. `x > 0` bei ganzen Beträgen über 0). Solche Zeilen beim Abarbeiten kurz begründen.');
     z.push('');
+    const gl = mut.alt.concat(mut.eigen).filter((m) => m.gleichwertig);
+    z.push('### Gleichwertige Mutationen (herausgerechnet)');
+    z.push('');
+    z.push('Aus `test/fallbibliothek/mutation-gleichwertig.json`: ' + gl.length + ' Mutationen ohne Wirkung auf die Rechnung, die die Fallbibliothek prüft. Sie zählen in der Quote „echter“ Fehler nicht mit.');
+    z.push('');
+    z.push('| Art | Anzahl | Bedeutung |');
+    z.push('|---|---|---|');
+    Object.keys(GLEICH_ARTEN).forEach((a) => { const n = gl.filter((m) => m.gleichwertig.art === a).length; if (n) z.push('| ' + a + ' | ' + n + ' | ' + zelle(GLEICH_ARTEN[a]) + ' |'); });
+    const glGef = gl.filter((m) => m.status === 'gefangen');
+    if (glGef.length) { z.push(''); z.push('**Widerspruch:** als gleichwertig geführt, aber gefangen (Eintrag prüfen): ' + glGef.map((m) => zelle(m.name)).join('; ') + '.'); }
+    z.push('');
     z.push('### Überlebende je Bereich (eigene Fehler)');
     z.push('');
     const ber = {};
-    for (const m of mut.eigen) { const b = ber[m.bereich] = ber[m.bereich] || [0, 0]; b[1]++; if (m.status === 'überlebt') b[0]++; }
+    for (const m of mut.eigen.filter((x) => !x.gleichwertig)) { const b = ber[m.bereich] = ber[m.bereich] || [0, 0]; b[1]++; if (m.status === 'überlebt') b[0]++; }
+    z.push('Ohne gleichwertige Mutationen.');
+    z.push('');
     z.push('| Bereich (Tabelle R bzw. Funktion) | überlebt | geprüft |');
     z.push('|---|---|---|');
     Object.entries(ber).sort((a, b) => b[1][0] - a[1][0] || a[0].localeCompare(b[0])).forEach(([b, v]) => z.push('| ' + zelle(b) + ' | ' + v[0] + ' | ' + v[1] + ' |'));
     z.push('');
     z.push('### Überlebende Fehler aus dem Mutationstest');
     z.push('');
-    const ua = mut.alt.filter((m) => m.status === 'überlebt');
+    const ua = mut.alt.filter((m) => m.status === 'überlebt' && !m.gleichwertig);
     if (!ua.length) z.push('Keine.');
     else { z.push('| Zeile `src/rules.js` | Fehler |'); z.push('|---|---|'); ua.forEach((m) => z.push('| ' + m.zeile + ' | ' + zelle(m.name) + ' |')); }
     const nz = mut.alt.filter((m) => m.status !== 'gefangen' && m.status !== 'überlebt');
@@ -315,7 +365,7 @@ function erzeugeMd(f, mut, mindest, dauer) {
     z.push('');
     z.push('### Überlebende eigene Fehler');
     z.push('');
-    const ue = mut.eigen.filter((m) => m.status === 'überlebt');
+    const ue = mut.eigen.filter((m) => m.status === 'überlebt' && !m.gleichwertig);
     if (!ue.length) z.push('Keine.');
     else { z.push('| Zeile `src/rules.js` | Art | Fehler |'); z.push('|---|---|---|'); ue.forEach((m) => z.push('| ' + m.zeile + ' | ' + m.art + ' | ' + zelle(m.name) + ' |')); }
     z.push('');
@@ -371,17 +421,22 @@ function main() {
   for (const fa of f.P.FASSUNGEN) console.log('Karten ' + fa + ': ' + f.karten.je[fa].gedeckt + '/' + f.karten.je[fa].moeglich);
   console.log('Grenzen: ' + f.grenzen.mitFall + ' mit Fall, ' + f.grenzen.beideSeiten + ' mit beiden Seiten');
   if (!mut) return 0;
-  const qa = quote(mut.alt), qe = quote(mut.eigen);
-  for (const m of mut.alt.filter((x) => x.status === 'überlebt')) console.log('::warning::Fallbibliothek: überlebt (Mutationstest, src/rules.js Zeile ' + m.zeile + '): ' + m.name);
-  for (const m of mut.eigen.filter((x) => x.status === 'überlebt')) console.log('ÜBERLEBT src/rules.js:' + m.zeile + ' ' + m.name);
+  const qa = quote(mut.alt), qe = quote(mut.eigen), qa2 = quote(mut.alt, true), qe2 = quote(mut.eigen, true);
+  for (const m of mut.alt.filter((x) => x.status === 'überlebt' && !x.gleichwertig)) console.log('::warning::Fallbibliothek: überlebt (Mutationstest, src/rules.js Zeile ' + m.zeile + '): ' + m.name);
+  for (const m of mut.eigen.filter((x) => x.status === 'überlebt' && !x.gleichwertig)) console.log('ÜBERLEBT src/rules.js:' + m.zeile + ' ' + m.name);
   console.log('Mutationstest-Fehler gefangen: ' + qa.gefangen + '/' + qa.gesamt + ' = ' + pz(qa.prozent) + ' (Mindestwert ' + pz(mindest.mutation.altQuoteMin) + ')');
   console.log('Eigene Fehler gefangen: ' + qe.gefangen + '/' + qe.gesamt + ' = ' + pz(qe.prozent) + ' (Mindestwert ' + pz(mindest.mutation.eigenQuoteMin) + ')');
+  console.log('Echte (ohne gleichwertige): Mutationstest ' + qa2.gefangen + '/' + qa2.gesamt + ' = ' + pz(qa2.prozent) + ', eigene ' + qe2.gefangen + '/' + qe2.gesamt + ' = ' + pz(qe2.prozent));
+  const widerspruch = mut.alt.concat(mut.eigen).filter((m) => m.gleichwertig && m.status === 'gefangen');
   let rot = 0;
+  if (widerspruch.length) { rot++; console.log('::error::Als gleichwertig geführt, aber gefangen (Eintrag in mutation-gleichwertig.json falsch): ' + widerspruch.map((m) => m.name).join('; ')); }
+  if (mindest.mutation.altEchtMin != null && qa2.prozent < mindest.mutation.altEchtMin) { rot++; console.log('::error::Fallbibliothek fängt weniger echte Fehler aus dem Mutationstest als der Mindestwert'); }
+  if (mindest.mutation.eigenEchtMin != null && qe2.prozent < mindest.mutation.eigenEchtMin) { rot++; console.log('::error::Fallbibliothek fängt weniger echte eigene Fehler als der Mindestwert'); }
   if (qa.prozent < mindest.mutation.altQuoteMin) { rot++; console.log('::error::Fallbibliothek fängt weniger Fehler aus dem Mutationstest als der Mindestwert'); }
   if (qe.prozent < mindest.mutation.eigenQuoteMin) { rot++; console.log('::error::Fallbibliothek fängt weniger eigene Fehler als der Mindestwert'); }
   if (!rot && (qa.prozent >= mindest.mutation.altQuoteMin + 2 || qe.prozent >= mindest.mutation.eigenQuoteMin + 2)) console.log('Hinweis: Mindestwerte in test/fallbibliothek/abdeckung-mindest.json können erhöht werden.');
   return rot ? 1 : 0;
 }
 
-module.exports = { grenzenInventar, grenzenDesFalls, seiteNorm, kartenAbdeckung, messeFaelle, leseMindest, eigeneMutationen, altMutationen, stichprobe, STUFEN, MINDEST_DATEI };
+module.exports = { grenzenInventar, grenzenDesFalls, seiteNorm, kartenAbdeckung, messeFaelle, leseMindest, leseGleich, markiereGleich, GLEICH_ARTEN, GLEICH_DATEI, eigeneMutationen, altMutationen, stichprobe, STUFEN, MINDEST_DATEI };
 if (require.main === module) process.exit(main());

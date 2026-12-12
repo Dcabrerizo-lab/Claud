@@ -320,6 +320,8 @@
    "grenzfall": "Altersgrenze 25 Jahre bei den Eltern",
    "grenze": "U25 (§ 7 Abs. 3 Nr. 4, § 20 Abs. 2 Satz 2 Nr. 1 SGB II)",
    "seite": "unter",
+   "grenzwert": 25,
+   "pruefFeld": "alterImJahr",
    "beschreibung": "Eine Person, Jahrgang 2002 (im November 2026 sicher 23 oder 24 Jahre), wohnt bei den Eltern, Anteil Warmmiete 300 €, kein Einkommen. Unter 25 gehört sie zur Bedarfsgemeinschaft der Eltern, Regelbedarfsstufe 3: Bedarf 451 + 300 = 751 €. Einkommen der Eltern unbekannt: höchstens „möglich“.",
    "eingaben": {
     "adults": 1,
@@ -383,6 +385,8 @@
    "grenzfall": "Altersgrenze 25 Jahre bei den Eltern",
    "grenze": "U25 (§ 7 Abs. 3 Nr. 4, § 20 Abs. 2 Satz 2 Nr. 1 SGB II)",
    "seite": "ueber",
+   "grenzwert": 25,
+   "pruefFeld": "alterImJahr",
    "beschreibung": "Eine Person, Jahrgang 2000 (im November 2026 sicher 25 oder 26 Jahre), wohnt bei den Eltern, Anteil Warmmiete 300 €, kein Einkommen. Ab 25 eigene Bedarfsgemeinschaft, Regelbedarfsstufe 1: Bedarf 563 + 300 = 863 €. Vermutung der Unterstützung durch Verwandte (§ 9 Abs. 5 SGB II): „möglich“.",
    "eingaben": {
     "adults": 1,
@@ -453,6 +457,10 @@
    "grenzfall": "Freibetragsstufe 520 € (§ 11b Abs. 3 SGB II)",
    "grenze": "§ 11b Abs. 3 SGB II: 520 €",
    "seite": "unter",
+   "grenzwert": 520,
+   "pruefFeld": "eingaben.einkommen.0.b",
+   "schritt": 20,
+   "schrittGrund": "Freibetrag § 11b Abs. 3 SGB II ändert sich bei 20 € Lohn um 2 bis 6 € (Sätze 20/30/10 %) – deutlich mehr als 1 €, daher 20-€-Schritt",
    "beschreibung": "Allein, 41 Jahre, Lohn 500 € brutto / 500 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 180,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 320,00 €, Grundsicherungsgeld 743,00 €.",
    "eingaben": {
     "adults": 1,
@@ -518,6 +526,10 @@
    "grenzfall": "Freibetragsstufe 520 € (§ 11b Abs. 3 SGB II)",
    "grenze": "§ 11b Abs. 3 SGB II: 520 €",
    "seite": "ueber",
+   "grenzwert": 520,
+   "pruefFeld": "eingaben.einkommen.0.b",
+   "schritt": 20,
+   "schrittGrund": "Freibetrag § 11b Abs. 3 SGB II ändert sich bei 20 € Lohn um 2 bis 6 € (Sätze 20/30/10 %) – deutlich mehr als 1 €, daher 20-€-Schritt",
    "beschreibung": "Allein, 41 Jahre, Lohn 540 € brutto / 540 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 190,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 350,00 €, Grundsicherungsgeld 713,00 €.",
    "eingaben": {
     "adults": 1,
@@ -583,6 +595,10 @@
    "grenzfall": "Freibetragsstufe 1000 € (§ 11b Abs. 3 SGB II)",
    "grenze": "§ 11b Abs. 3 SGB II: 1000 €",
    "seite": "unter",
+   "grenzwert": 1000,
+   "pruefFeld": "eingaben.einkommen.0.b",
+   "schritt": 20,
+   "schrittGrund": "Freibetrag § 11b Abs. 3 SGB II ändert sich bei 20 € Lohn um 2 bis 6 € (Sätze 20/30/10 %) – deutlich mehr als 1 €, daher 20-€-Schritt",
    "beschreibung": "Allein, 41 Jahre, Lohn 980 € brutto / 784 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 322,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 462,00 €, Grundsicherungsgeld 601,00 €.",
    "eingaben": {
     "adults": 1,
@@ -648,6 +664,10 @@
    "grenzfall": "Freibetragsstufe 1000 € (§ 11b Abs. 3 SGB II)",
    "grenze": "§ 11b Abs. 3 SGB II: 1000 €",
    "seite": "ueber",
+   "grenzwert": 1000,
+   "pruefFeld": "eingaben.einkommen.0.b",
+   "schritt": 20,
+   "schrittGrund": "Freibetrag § 11b Abs. 3 SGB II ändert sich bei 20 € Lohn um 2 bis 6 € (Sätze 20/30/10 %) – deutlich mehr als 1 €, daher 20-€-Schritt",
    "beschreibung": "Allein, 41 Jahre, Lohn 1020 € brutto / 815 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 330,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 485,00 €, Grundsicherungsgeld 578,00 €.",
    "eingaben": {
     "adults": 1,
@@ -713,6 +733,10 @@
    "grenzfall": "Freibetragsstufe 1200 € (§ 11b Abs. 3 SGB II)",
    "grenze": "§ 11b Abs. 3 SGB II: 1200 €",
    "seite": "unter",
+   "grenzwert": 1200,
+   "pruefFeld": "eingaben.einkommen.0.b",
+   "schritt": 20,
+   "schrittGrund": "Freibetrag § 11b Abs. 3 SGB II ändert sich bei 20 € Lohn um 2 bis 6 € (Sätze 20/30/10 %) – deutlich mehr als 1 €, daher 20-€-Schritt",
    "beschreibung": "Allein, 41 Jahre, Lohn 1180 € brutto / 920 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 346,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 574,00 €, Grundsicherungsgeld 489,00 €.",
    "eingaben": {
     "adults": 1,
@@ -778,6 +802,10 @@
    "grenzfall": "Freibetragsstufe 1200 € (§ 11b Abs. 3 SGB II)",
    "grenze": "§ 11b Abs. 3 SGB II: 1200 €",
    "seite": "ueber",
+   "grenzwert": 1200,
+   "pruefFeld": "eingaben.einkommen.0.b",
+   "schritt": 20,
+   "schrittGrund": "Freibetrag § 11b Abs. 3 SGB II ändert sich bei 20 € Lohn um 2 bis 6 € (Sätze 20/30/10 %) – deutlich mehr als 1 €, daher 20-€-Schritt",
    "beschreibung": "Allein, 41 Jahre, Lohn 1220 € brutto / 950 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 348,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 602,00 €, Grundsicherungsgeld 461,00 €.",
    "eingaben": {
     "adults": 1,
@@ -905,6 +933,10 @@
    "grenzfall": "Freibetragsstufe 1.500 € mit Kind (§ 11b Abs. 3 Satz 3 SGB II)",
    "grenze": "§ 11b Abs. 3 Satz 3 SGB II: 1.500 €",
    "seite": "unter",
+   "grenzwert": 1500,
+   "pruefFeld": "eingaben.einkommen.0.b",
+   "schritt": 20,
+   "schrittGrund": "Freibetrag § 11b Abs. 3 SGB II ändert sich bei 20 € Lohn um 2 bis 6 € (Sätze 20/30/10 %) – deutlich mehr als 1 €, daher 20-€-Schritt",
    "beschreibung": "Paar, Kind 15 Jahre, Lohn 1480 € brutto / 1160 € netto, Kindergeld 259 €, Warmmiete 750 €. Bedarf 2 × 506 + 471 + 750 = 2.233 €. Mit minderjährigem Kind 10 % bis 1.500 €: Freibetrag 376,00 €. Lücke 2.233 − 784,00 € − 259 = 1.190,00 €, mit Sofortzuschlag 25 € = 1.215,00 €. Wohngeld und Kinderzuschlag decken diese Lücke nicht (§ 12a SGB II greift nicht).",
    "eingaben": {
     "adults": 2,
@@ -988,6 +1020,10 @@
    "grenzfall": "Freibetragsstufe 1.500 € mit Kind (§ 11b Abs. 3 Satz 3 SGB II)",
    "grenze": "§ 11b Abs. 3 Satz 3 SGB II: 1.500 €",
    "seite": "ueber",
+   "grenzwert": 1500,
+   "pruefFeld": "eingaben.einkommen.0.b",
+   "schritt": 20,
+   "schrittGrund": "Freibetrag § 11b Abs. 3 SGB II ändert sich bei 20 € Lohn um 2 bis 6 € (Sätze 20/30/10 %) – deutlich mehr als 1 €, daher 20-€-Schritt",
    "beschreibung": "Paar, Kind 15 Jahre, Lohn 1520 € brutto / 1185 € netto, Kindergeld 259 €, Warmmiete 750 €. Bedarf 2 × 506 + 471 + 750 = 2.233 €. Mit minderjährigem Kind 10 % bis 1.500 €: Freibetrag 378,00 €. Lücke 2.233 − 807,00 € − 259 = 1.167,00 €, mit Sofortzuschlag 25 € = 1.192,00 €. Wohngeld und Kinderzuschlag decken diese Lücke nicht (§ 12a SGB II greift nicht).",
    "eingaben": {
     "adults": 2,
@@ -1071,6 +1107,11 @@
    "grenzfall": "Hilfebedürftigkeit: Einkommen am Bedarf (§ 9 SGB II)",
    "grenze": "§ 9 Abs. 1 SGB II: Bedarf 1.063 €",
    "seite": "unter",
+   "grenzwert": 1063,
+   "pruefWert": 1033,
+   "pruefRechnung": "Netto 1.381 − Freibetrag 348 = 1.033 € anrechenbar",
+   "schritt": 30,
+   "schrittGrund": "Grundsicherungsgeld unter 50 € zeigt die App anders (Puffer R.wege); 30 € als kleiner sicherer Abstand",
    "beschreibung": "Allein, 41 Jahre, Lohn 1.800 € brutto / 1.381 € netto, Warmmiete 500 €. Freibetrag 348 € (Deckel 1.200 €), anrechenbar 1.033 €, Bedarf 1.063 €: Anspruch 30 € (§ 9 SGB II). Kleiner Betrag, Wohngeld kann vorgehen: nicht „unwahrscheinlich“.",
    "eingaben": {
     "adults": 1,
@@ -1147,6 +1188,11 @@
    "grenzfall": "Hilfebedürftigkeit: Einkommen am Bedarf (§ 9 SGB II)",
    "grenze": "§ 9 Abs. 1 SGB II: Bedarf 1.063 €",
    "seite": "ueber",
+   "grenzwert": 1063,
+   "pruefWert": 1093,
+   "pruefRechnung": "Netto 1.441 − Freibetrag 348 = 1.093 € anrechenbar",
+   "schritt": 30,
+   "schrittGrund": "Gegenstück zu F215 mit 30 € Abstand",
    "beschreibung": "Allein, 41 Jahre, Lohn 1.800 € brutto / 1.441 € netto, Warmmiete 500 €. Freibetrag 348 €, anrechenbar 1.093 € > Bedarf 1.063 €: nach dieser Rechnung kein Anspruch, so knapp aber nicht „wahrscheinlich“ (Mehrbedarfe, Schwankungen).",
    "eingaben": {
     "adults": 1,
@@ -1379,6 +1425,8 @@
    "grenzfall": "Vermögensfreibetrag 5.000 € (sicher unter 30 Jahre)",
    "grenze": "§ 12 Abs. 2 SGB II: 5000 €",
    "seite": "unter",
+   "grenzwert": 5000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, Jahrgang 1998 (sicher unter 30 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 5.000 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 5.000 €: Vermögen nicht über dem Freibetrag, Grundsicherungsgeld 1.063 €.",
    "eingaben": {
     "adults": 1,
@@ -1444,6 +1492,8 @@
    "grenzfall": "Vermögensfreibetrag 5.000 € (sicher unter 30 Jahre)",
    "grenze": "§ 12 Abs. 2 SGB II: 5000 €",
    "seite": "ueber",
+   "grenzwert": 5000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, Jahrgang 1998 (sicher unter 30 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 5.001 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 5.000 €: Vermögen 1 € über dem Freibetrag, erst verbrauchen.",
    "eingaben": {
     "adults": 1,
@@ -1505,6 +1555,8 @@
    "grenzfall": "Vermögensfreibetrag 10.000 € (31 oder 32 Jahre)",
    "grenze": "§ 12 Abs. 2 SGB II: 10000 €",
    "seite": "unter",
+   "grenzwert": 10000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, Jahrgang 1994 (31 oder 32 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 10.000 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 10.000 €: Vermögen nicht über dem Freibetrag, Grundsicherungsgeld 1.063 €.",
    "eingaben": {
     "adults": 1,
@@ -1570,6 +1622,8 @@
    "grenzfall": "Vermögensfreibetrag 10.000 € (31 oder 32 Jahre)",
    "grenze": "§ 12 Abs. 2 SGB II: 10000 €",
    "seite": "ueber",
+   "grenzwert": 10000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, Jahrgang 1994 (31 oder 32 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 10.001 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 10.000 €: Vermögen 1 € über dem Freibetrag, erst verbrauchen.",
    "eingaben": {
     "adults": 1,
@@ -1631,6 +1685,8 @@
    "grenzfall": "Vermögensfreibetrag 12.500 € (42 oder 43 Jahre)",
    "grenze": "§ 12 Abs. 2 SGB II: 12500 €",
    "seite": "unter",
+   "grenzwert": 12500,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, Jahrgang 1983 (42 oder 43 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 12.500 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 12.500 €: Vermögen nicht über dem Freibetrag, Grundsicherungsgeld 1.063 €.",
    "eingaben": {
     "adults": 1,
@@ -1696,6 +1752,8 @@
    "grenzfall": "Vermögensfreibetrag 12.500 € (42 oder 43 Jahre)",
    "grenze": "§ 12 Abs. 2 SGB II: 12500 €",
    "seite": "ueber",
+   "grenzwert": 12500,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, Jahrgang 1983 (42 oder 43 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 12.501 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 12.500 €: Vermögen 1 € über dem Freibetrag, erst verbrauchen.",
    "eingaben": {
     "adults": 1,
@@ -1757,6 +1815,8 @@
    "grenzfall": "Vermögensfreibetrag 20.000 € (55 oder 56 Jahre)",
    "grenze": "§ 12 Abs. 2 SGB II: 20000 €",
    "seite": "unter",
+   "grenzwert": 20000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, Jahrgang 1970 (55 oder 56 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 20.000 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 20.000 €: Vermögen nicht über dem Freibetrag, Grundsicherungsgeld 1.063 €.",
    "eingaben": {
     "adults": 1,
@@ -1822,6 +1882,8 @@
    "grenzfall": "Vermögensfreibetrag 20.000 € (55 oder 56 Jahre)",
    "grenze": "§ 12 Abs. 2 SGB II: 20000 €",
    "seite": "ueber",
+   "grenzwert": 20000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, Jahrgang 1970 (55 oder 56 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 20.001 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 20.000 €: Vermögen 1 € über dem Freibetrag, erst verbrauchen.",
    "eingaben": {
     "adults": 1,
@@ -1883,6 +1945,8 @@
    "grenzfall": "Vermögensfreibetrag mit Kind 15.000 €",
    "grenze": "§ 12 Abs. 2 SGB II: 10.000 + 5.000 €",
    "seite": "unter",
+   "grenzwert": 15000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, 36 Jahre, Kind 10 Jahre, kein Einkommen, Kindergeld 259 €, Warmmiete 650 €, Vermögen 15.000 €. Freibeträge 10.000 € + 5.000 € (Kind) = 15.000 €, übertragbar: nichts zu berücksichtigen. Bedarf 563 + 390 + 12 % (67,56) + 650 = 1.670,56 €; Lücke 1.411,56 € + Sofortzuschlag 25 € = 1.436,56 €.",
    "eingaben": {
     "adults": 1,
@@ -1965,6 +2029,8 @@
    "grenzfall": "Vermögensfreibetrag mit Kind 15.000 €",
    "grenze": "§ 12 Abs. 2 SGB II: 10.000 + 5.000 €",
    "seite": "ueber",
+   "grenzwert": 15000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Wie F228, Vermögen 15.001 €: 1 € über den zusammengerechneten Freibeträgen (10.000 + 5.000 €). Erst verbrauchen: unwahrscheinlich.",
    "eingaben": {
     "adults": 1,
@@ -2022,6 +2088,8 @@
    "grenzfall": "Vermögensfreibetrag im Jahr des 30. Geburtstags",
    "grenze": "§ 12 Abs. 2 Satz 2 SGB II: 5.000 / 10.000 €",
    "seite": "unter",
+   "grenzwert": 30,
+   "pruefFeld": "alterImJahr",
    "beschreibung": "Allein, Jahrgang 1996: im November 2026 29 oder 30 Jahre. Freibetrag 5.000 € (noch 29) oder 10.000 € (ab Beginn des Geburtsmonats mit 30, § 12 Abs. 2 Satz 2 SGB II). Vermögen 7.000 €: je nach Geburtsmonat, also „möglich“.",
    "eingaben": {
     "adults": 1,
@@ -2077,6 +2145,8 @@
    "grenzfall": "Vermögensfreibetrag Paar (jüngere Person unbekannt)",
    "grenze": "§ 12 Abs. 2 SGB II: mindestens 20.000 + 5.000 €",
    "seite": "unter",
+   "grenzwert": 25000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Paar, ältere Person Jahrgang 1967 (59), Alter der zweiten Person unbekannt, kein Einkommen, Warmmiete 600 €, Vermögen 25.000 €. Kleinste mögliche Summe der Freibeträge 20.000 + 5.000 € = 25.000 €: in jedem Fall frei. Bedarf 2 × 506 + 600 = 1.612 €.",
    "eingaben": {
     "adults": 2,
@@ -2142,6 +2212,8 @@
    "grenzfall": "Vermögensfreibetrag Paar (jüngere Person unbekannt)",
    "grenze": "§ 12 Abs. 2 SGB II: mindestens 20.000 + 5.000 €",
    "seite": "ueber",
+   "grenzwert": 25000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Wie F231, Vermögen 25.001 €. Ist die zweite Person unter 30, liegt das Vermögen 1 € über den Freibeträgen; ist sie älter, nicht. Alter unbekannt: „möglich“.",
    "eingaben": {
     "adults": 2,
@@ -2197,6 +2269,8 @@
    "grenzfall": "Höchste mögliche Freibeträge Paar",
    "grenze": "§ 12 Abs. 2 SGB II: höchstens 2 × 20.000 €",
    "seite": "ueber",
+   "grenzwert": 40000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Wie F231, Vermögen 40.001 €: auch wenn beide 50 oder älter sind (2 × 20.000 €), 1 € über den Freibeträgen. Unwahrscheinlich.",
    "eingaben": {
     "adults": 2,
@@ -2296,6 +2370,8 @@
    "grenzfall": "Regelaltersgrenze nach Geburtsjahr",
    "grenze": "§ 41 Abs. 2 SGB XII: Jahrgang 1959 66 J. 2 M.",
    "seite": "ueber",
+   "grenzwert": 66,
+   "pruefFeld": "alterImJahr",
    "beschreibung": "Allein, Jahrgang 1959 (Regelaltersgrenze 66 Jahre 2 Monate, spätestens Februar 2026 erreicht), Rente 700 € brutto / 623 € netto, Warmmiete 450 €. Bedarf 563 + 450 = 1.013 €; Grundsicherung 1.013 − 623 = 390 €. Kein Grundsicherungsgeld, keine Hilfe zum Lebensunterhalt (Viertes Kapitel geht vor).",
    "eingaben": {
     "adults": 1,
@@ -2395,6 +2471,8 @@
    "grenzfall": "Regelaltersgrenze nach Geburtsjahr",
    "grenze": "§ 41 Abs. 2 SGB XII: Jahrgang 1961 66 J. 6 M.",
    "seite": "unter",
+   "grenzwert": 66,
+   "pruefFeld": "alterImJahr",
    "beschreibung": "Allein, Jahrgang 1961 (Regelaltersgrenze 66 Jahre 6 Monate, frühestens Juli 2027), Altersrente 700 € brutto / 623 € netto, Warmmiete 450 €. Keine Grundsicherung im Alter; Altersrente schließt Grundsicherungsgeld aus (§ 7 Abs. 4 SGB II): Hilfe zum Lebensunterhalt 1.013 − 623 = 390 € (keine Versicherungspauschale im SGB XII). Ob die Rente eine Altersrente ist, fragt die App nicht: „möglich“.",
    "eingaben": {
     "adults": 1,
@@ -2500,7 +2578,9 @@
    "grenzfall": "Regelaltersgrenze nach Geburtsjahr",
    "grenze": "§ 41 Abs. 2 SGB XII: Jahrgang 1960 66 J. 4 M.",
    "seite": "unter",
-   "beschreibung": "Allein, Jahrgang 1960 (66 Jahre 4 Monate: geboren Januar bis Juli 1960 erreicht bis November 2026, später geboren erst 2027), Rente 700 € brutto / 623 € netto, Warmmiete 450 €. Betrag 390 €, Stufe „möglich“.",
+   "grenzwert": 66,
+   "pruefFeld": "alterImJahr",
+   "beschreibung": "Allein, Jahrgang 1960 (66 Jahre 4 Monate: geboren bis einschließlich 1. August 1960 erreicht bis 30.11.2026, später Geborene erst ab Dezember 2026, also nach dem Rechentag), Rente 700 € brutto / 623 € netto, Warmmiete 450 €. Betrag 390 €, Stufe „möglich“.",
    "eingaben": {
     "adults": 1,
     "kids": 0,
@@ -2716,6 +2796,10 @@
    "grenzfall": "Deckel Grundrentenfreibetrag 281,50 €",
    "grenze": "§ 82a Abs. 1 SGB XII: 50 % RBS 1",
    "seite": "unter",
+   "grenzwert": 705,
+   "pruefFeld": "eingaben.einkommen.0.b",
+   "schritt": 20,
+   "schrittGrund": "Freibetrag steigt um 0,30 € je Euro Rente; 690 € liegt 15 € unter der Kante 705 € (Deckel 281,50 €)",
    "beschreibung": "Allein, 71 Jahre, gesetzliche Rente 690 € brutto / 614 € netto, 33 Jahre Grundrentenzeiten, Warmmiete 450 €. Freibetrag 100 + 30 % von 590 = 277 € (unter dem Deckel 281,50 €, erreicht bei 705 € brutto). Grundsicherung 1.013 − (614 − 277) = 676 €.",
    "eingaben": {
     "adults": 1,
@@ -2784,6 +2868,10 @@
    "grenzfall": "Deckel Grundrentenfreibetrag 281,50 €",
    "grenze": "§ 82a Abs. 1 SGB XII: 50 % RBS 1",
    "seite": "ueber",
+   "grenzwert": 705,
+   "pruefFeld": "eingaben.einkommen.0.b",
+   "knapp": false,
+   "knappGrund": "Rente 1.200 € deutlich über der Kante: prüft den Deckel 281,50 €",
    "beschreibung": "Allein, 71 Jahre, gesetzliche Rente 1.200 € brutto / 1.070 € netto, 33 Jahre Grundrentenzeiten, Warmmiete 500 €. 100 + 30 % von 1.100 = 430 €, gedeckelt auf 281,50 €. Grundsicherung 1.063 − (1.070 − 281,50) = 274,50 €.",
    "eingaben": {
     "adults": 1,
@@ -2993,6 +3081,8 @@
    "grenzfall": "Schonbetrag SGB XII 10.000 €",
    "grenze": "§ 1 DV § 90 Abs. 2 Nr. 9 SGB XII: 10.000 €",
    "seite": "unter",
+   "grenzwert": 10000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, 71 Jahre, Rente 700 € brutto / 623 € netto, Warmmiete 450 €, Vermögen 10.000 €: nicht über dem Schonbetrag von 10.000 €. Grundsicherung 390 €.",
    "eingaben": {
     "adults": 1,
@@ -3060,6 +3150,8 @@
    "grenzfall": "Schonbetrag SGB XII 10.000 €",
    "grenze": "§ 1 DV § 90 Abs. 2 Nr. 9 SGB XII: 10.000 €",
    "seite": "ueber",
+   "grenzwert": 10000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Wie F249, Vermögen 10.001 €: 1 € über dem Schonbetrag. Erst verbrauchen; auch keine Rundfunk-Befreiung über Sozialleistungen.",
    "eingaben": {
     "adults": 1,
@@ -3211,6 +3303,8 @@
    "grenzfall": "Schonbetrag SGB XII Paar 20.000 €",
    "grenze": "§ 1 DV § 90 Abs. 2 Nr. 9 SGB XII: 2 × 10.000 €",
    "seite": "ueber",
+   "grenzwert": 20000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Paar wie F251 mit Vermögen 20.001 €: Schonbetrag 2 × 10.000 € überschritten. Unwahrscheinlich.",
    "eingaben": {
     "adults": 2,
@@ -3319,14 +3413,8 @@
     }
    ],
    "fassungen": {
-    "start": [
-     "gsa",
-     "ggeld"
-    ],
-    "voll": [
-     "gsa",
-     "ggeld"
-    ],
+    "start": [],
+    "voll": [],
     "pflege": [
      "gsa"
     ]
@@ -3389,14 +3477,8 @@
     }
    ],
    "fassungen": {
-    "start": [
-     "gsa",
-     "hlu"
-    ],
-    "voll": [
-     "gsa",
-     "hlu"
-    ],
+    "start": [],
+    "voll": [],
     "pflege": [
      "gsa",
      "hlu"
@@ -3678,6 +3760,8 @@
    "grenzfall": "Vermögensfreibetrag AsylbLG 200 €",
    "grenze": "§ 7 Abs. 5 AsylbLG: 200 € je Person",
    "seite": "unter",
+   "grenzwert": 200,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Wie F260 mit 200 € Vermögen: Freibetrag 200 € je Person (§ 7 Abs. 5 AsylbLG), nichts aufzubrauchen.",
    "eingaben": {
     "adults": 1,
@@ -3726,6 +3810,8 @@
    "grenzfall": "Vermögensfreibetrag AsylbLG 200 €",
    "grenze": "§ 7 Abs. 5 AsylbLG: 200 € je Person",
    "seite": "ueber",
+   "grenzwert": 200,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Wie F260 mit 201 € Vermögen: 1 € über dem Freibetrag, vorher aufzubrauchen (§ 7 Abs. 1 AsylbLG). Danach Anspruch: „möglich“.",
    "eingaben": {
     "adults": 1,
@@ -4140,6 +4226,8 @@
    "grenzfall": "5 Jahre gewöhnlicher Aufenthalt (EU-Bürger)",
    "grenze": "§ 7 Abs. 1 Satz 4 SGB II: 5 Jahre",
    "seite": "unter",
+   "grenzArt": "Auswahl",
+   "pruefFeld": "eingaben.euJahre",
    "beschreibung": "Allein, EU-Staatsangehörigkeit, unter 5 Jahren in Deutschland, keine Arbeit (auch früher nicht), kein Einkommen. Aufenthaltsrecht höchstens zur Arbeitsuche: kein Grundsicherungsgeld (§ 7 Abs. 1 Satz 2 Nr. 2 SGB II). Keine Rundfunk-Befreiung über Sozialleistungen.",
    "eingaben": {
     "adults": 1,
@@ -4211,6 +4299,8 @@
    "grenzfall": "5 Jahre gewöhnlicher Aufenthalt (EU-Bürger)",
    "grenze": "§ 7 Abs. 1 Satz 4 SGB II: 5 Jahre",
    "seite": "ueber",
+   "grenzArt": "Auswahl",
+   "pruefFeld": "eingaben.euJahre",
    "beschreibung": "Wie F269, aber seit 5 Jahren oder länger gewöhnlicher Aufenthalt in Deutschland: Rückausnahme § 7 Abs. 1 Satz 4 SGB II. Grundsicherungsgeld 563 + 500 = 1.063 €.",
    "eingaben": {
     "adults": 1,
@@ -5424,6 +5514,8 @@
    "grenzfall": "Vermögensfreibetrag im Jahr des 50. Geburtstags",
    "grenze": "§ 12 Abs. 2 Satz 2 SGB II: 12.500 / 20.000 €",
    "seite": "unter",
+   "grenzwert": 50,
+   "pruefFeld": "alterImJahr",
    "beschreibung": "Allein, Jahrgang 1976 (im November 2026 49 oder 50), Vermögen 15.000 €, kein Einkommen. Freibetrag 12.500 € (noch 49) oder 20.000 € (ab dem Monat des 50. Geburtstags, § 12 Abs. 2 Satz 2 SGB II): „möglich“.",
    "eingaben": {
     "adults": 1,
@@ -5479,6 +5571,8 @@
    "grenzfall": "Vermögensfreibetrag im Jahr des 30. Geburtstags",
    "grenze": "§ 12 Abs. 2 Satz 2 SGB II: 5.000 / 10.000 €",
    "seite": "ueber",
+   "grenzwert": 10000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Allein, Jahrgang 1996 (29 oder 30), Vermögen 10.001 €: über beiden möglichen Freibeträgen (5.000 / 10.000 €). Unwahrscheinlich.",
    "eingaben": {
     "adults": 1,
@@ -6268,6 +6362,11 @@
    "grenzfall": "Vorrang Wohngeld und Kinderzuschlag",
    "grenze": "§ 12a SGB II: Bedarf durch vorrangige Leistungen gedeckt",
    "seite": "ueber",
+   "grenzwert": 655,
+   "pruefWert": 1044,
+   "pruefRechnung": "Wohngeld 450 € + Kinderzuschlag 594 € = 1.044 € gegen die Lücke 655 €",
+   "knapp": false,
+   "knappGrund": "Merkblatt-Beispiel: vorrangige Leistungen decken die Lücke deutlich",
    "beschreibung": "Merkblatt Kinderzuschlag 1.3, Beispiel 1 (wie F16): Ehepaar, Kinder 11 und 16, Warmmiete 900 €, Lohn 2.700 € brutto (zu berücksichtigen 1.600 €). Bedarf 2.773 €; Lücke ohne vorrangige Leistungen 2.773 − 1.600 − 518 = 655 €. Wohngeld 450 € + Kinderzuschlag 594 € decken sie: Grundsicherungsgeld geht nach (§ 12a SGB II). Die Karte darf dann keinen Betrag nennen (sonst rechnen Laien ihn zu Wohngeld und Kinderzuschlag dazu).",
    "eingaben": {
     "adults": 2,
