@@ -13,6 +13,8 @@
 //                   fonts.gstatic.com und rechnen den Verkehr der anfragenden App zu (Marke 0x6001). Gilt nur, wenn ALLES zutrifft:
 //                   Kernel-Zähler der App bestätigt 0, kein Socket der App, die ganze Datenzählung der App trägt die Marke 0x6001,
 //                   sie ist nicht größer als der Verkehr mit fonts.gstatic.com im Mitschnitt, und die Play-Dienste melden die Abfrage (FontLog).
+//                   Ausnahme „IPv6-Prüfung der WebView“ (Lauf 49012663919, nur Hinweis): UDP-Socket der App zu [2001:4860:4860::8888]:443
+//                   ohne ein einziges Paket (Chromium prüft so vor jeder Namensauflösung, ob IPv6 geht; Bedingungen bei IPV6_PROBE).
 //   „unvollständig“ ein Beleg fehlt (keine UID-Zählung lesbar, Mitschnitt leer, ML Kit nicht ausgelöst, App nicht gestartet). → Job rot.
 //   „ok“            keine Verbindung der App. Alle anderen Ziele im Mitschnitt stammen vom System des Emulators (Google Play-Dienste,
 //                   Netzprüfung, Uhrzeit): Sie laufen unter anderen UIDs, deshalb bleiben die Zähler der App bei 0 (Begründung im Bericht).
@@ -114,6 +116,15 @@ function sniAus(b) {
   return null;
 }
 const SCHRIFT_MARKE = '0x6001', SCHRIFT_ZIEL = 'fonts.gstatic.com';
+// Prüfung der IPv6-Erreichbarkeit der WebView (Chromium, Netz-Befund Lauf 49012663919 vom 12.12.2026). Chromium 124.0.6367.219
+// (= WebView im Emulator), net/dns/host_resolver_manager.cc: Jede Namensauflösung der WebView beginnt mit StartIPv6ReachabilityCheck
+// (host_resolver_manager_request_impl.cc, Zustand STATE_IPV6_REACHABILITY, auch für IP-Adressen wie den Proxy 127.0.0.1 der Netzsperre).
+// Die Prüfung legt einen UDP-Socket an, ruft connect() auf kIPv6ProbeAddress = 2001:4860:4860::8888 („Google DNS address used for
+// IPv6 probes“) Port 443 (GetPortForGloballyReachableCheck, Schalter UseAlternativePortForGloballyReachableCheck ab Werk aus) und liest
+// nur die eigene Adresse (GetLocalAddress); gesendet wird nichts, Ergebnis 1 s zwischengespeichert. connect() bei UDP verschickt kein Paket.
+// Darum nur Hinweis, wenn ALLES zutrifft: Art udp6, genau dieses Ziel, kein Paket mit dem lokalen Port im Mitschnitt, Mitschnitt vollständig
+// (WLAN aus, nicht leer) und Kernel-Zähler der App bestätigt 0. Jeder TCP-Socket, jedes andere Ziel, jedes Paket bleibt Befund.
+const IPV6_PROBE = { ip: '2001:4860:4860:0:0:0:0:8888', port: 443, art: 'udp6' };
 // Verkehr mit fonts.gstatic.com während der App-Zeit (Bytes auf IP-Ebene, beide Richtungen; so zählt auch netstats)
 function schriftVerkehr(pakete, von, bis) {
   const ips = new Set(); for (const p of pakete) if (p.dns && p.dns.antwort && p.dns.fragen[0] === SCHRIFT_ZIEL) for (const ip of p.dns.ips) ips.add(ip);
@@ -145,6 +156,8 @@ function einordnen(namen) {
 }
 
 // ---------- Zähler der App-UID ----------
+// Nur der Abschnitt „## ip6tables“ (zaehler() in tools/netz-mitschnitt.sh): IPv6-Zählregeln getrennt nachweisen (Ausnahme IPV6_PROBE)
+function nurIp6(text) { const m = /(^|\n)## ip6tables\n([\s\S]*?)(\n## |$)/.exec(String(text || '')); return m ? m[2] : ''; }
 function iptablesPakete(text, uid) {
   // Zeile der eigenen Regel: „pkts bytes target prot opt in out source destination … owner UID match <uid>“
   const r = { gefunden: 0, pakete: 0, bytes: 0 };
@@ -190,29 +203,40 @@ function hexIp(h) {
 function sockets(text) {
   const aussen = new Map();
   for (const z of String(text || '').split('\n')) {
-    const f = z.trim().split(/\s+/); if (f.length < 4) continue;
-    const rem = f[3]; const m = /^([0-9A-F]+):([0-9A-F]+)$/i.exec(rem); if (!m) continue;
+    const f = z.trim().split(/\s+/);
+    // Ab 12.12.2026 schreibt tools/netz-mitschnitt.sh die Art (tcp, tcp6, udp, udp6) als zweites Feld; ältere Mitschnitte ohne Art: art = ''
+    const art = /^(tcp|udp)6?$/.test(f[1] || '') ? f.splice(1, 1)[0] : '';
+    if (f.length < 5) continue;
+    const rem = f[3], st = f[4]; const m = /^([0-9A-F]+):([0-9A-F]+)$/i.exec(rem); if (!m) continue;
     const ip = hexIp(m[1]), port = parseInt(m[2], 16);
     if (port === 0 || ip === '0.0.0.0' || ip === '::' || /^127\./.test(ip) || ip === '::1') continue;
     const lp = /:([0-9A-F]+)$/i.exec(f[2] || ''); const lport = lp ? parseInt(lp[1], 16) : 0;
-    const k = ip + ':' + port; const a = aussen.get(k) || { ziel: k, ip, port, n: 0, lports: [] };
-    a.n++; if (lport && !a.lports.includes(lport)) a.lports.push(lport); aussen.set(k, a);
+    const k = ip + ':' + port; const a = aussen.get(k) || { ziel: k, ip, port, n: 0, lports: [], arten: [], zustaende: [] };
+    a.n++; if (lport && !a.lports.includes(lport)) a.lports.push(lport);
+    if (!a.arten.includes(art)) a.arten.push(art); if (!a.zustaende.includes(st)) a.zustaende.push(st); aussen.set(k, a);
   }
   return [...aussen.values()];
 }
 // Verbindungen der App im Mitschnitt: Pakete mit dem lokalen Port eines App-Sockets (Name aus TLS-SNI bzw. DNS)
+// IPv6 im Mitschnitt kurz („2001:4860:4860::8888“, v6), aus /proc/net lang („2001:4860:4860:0:0:0:0:8888“, hexIp): vor dem Vergleich angleichen
+function ipVoll(ip) {
+  if (!ip || !ip.includes(':')) return ip;
+  const [l, r] = ip.split('::'); const a = l ? l.split(':') : [], b = r !== undefined && r ? r.split(':') : [];
+  const mitte = r === undefined ? [] : Array(8 - a.length - b.length).fill('0');
+  return a.concat(mitte, b).map((x) => parseInt(x, 16).toString(16)).join(':');
+}
 function appVerbindungen(pakete, socks) {
-  const namen = new Map(); for (const p of pakete) if (p.dns && p.dns.antwort) for (const ip of p.dns.ips) namen.set(ip, p.dns.fragen[0]);
+  const namen = new Map(); for (const p of pakete) if (p.dns && p.dns.antwort) for (const ip of p.dns.ips) namen.set(ipVoll(ip), p.dns.fragen[0]);
   return socks.map((s) => {
-    const r = { ziel: s.ziel, ports: s.lports, pakete: 0, bytesRaus: 0, erstes: 0, namen: [] };
+    const r = { ziel: s.ziel, ports: s.lports, pakete: 0, bytesRaus: 0, erstes: 0, namen: [] }, sip = ipVoll(s.ip);
     for (const p of pakete) {
-      const raus = p.dst === s.ip && p.dport === s.port && s.lports.includes(p.sport);
-      const rein = p.src === s.ip && p.sport === s.port && s.lports.includes(p.dport);
+      const raus = ipVoll(p.dst) === sip && p.dport === s.port && s.lports.includes(p.sport);
+      const rein = ipVoll(p.src) === sip && p.sport === s.port && s.lports.includes(p.dport);
       if (!raus && !rein) continue;
       r.pakete++; if (raus) r.bytesRaus += p.len || 0; if (!r.erstes) r.erstes = p.ts;
       if (p.sni && !r.namen.includes(p.sni)) r.namen.push(p.sni);
     }
-    if (!r.namen.length && namen.get(s.ip)) r.namen.push(namen.get(s.ip) + ' (DNS, Adresse von mehreren Diensten genutzt)');
+    if (!r.namen.length && namen.get(sip)) r.namen.push(namen.get(sip) + ' (DNS, Adresse von mehreren Diensten genutzt)');
     return r;
   });
 }
@@ -239,13 +263,18 @@ function entscheide(d) {
   const schrift = ns.bytes > 0 && iptGeprueft && ipt.pakete === 0 && !d.sockets.length && markenSumme === ns.bytes && marken.every((x) => x.tag === SCHRIFT_MARKE)
     && d.schriftBytes > 0 && ns.bytes <= d.schriftBytes && d.schriftAbfragen > 0;
   if (ns.bytes > 0 && !schrift) gruende.push('Android-Datenzählung: ' + ns.bytes + ' Bytes für die App');
-  if (d.sockets.length) gruende.push('Sockets der App mit Ziel außerhalb: ' + d.sockets.map((s) => { const v = (d.appVerb || []).find((x) => x.ziel === s.ziel); return s.ziel + (v && v.namen.length ? ' (' + v.namen.join(', ') + ')' : ''); }).join(', '));
+  const probe = (s) => { const v = (d.appVerb || []).find((x) => x.ziel === s.ziel); return s.ip === IPV6_PROBE.ip && s.port === IPV6_PROBE.port && s.arten.length === 1 && s.arten[0] === IPV6_PROBE.art
+    && s.lports.length > 0 && !!v && v.pakete === 0 && iptGeprueft && ipt.pakete === 0 && d.pcapPakete > 0 && d.wlan === 'aus'
+    && !!d.ip6 && d.ip6.app.gefunden > 0 && d.ip6.app.pakete === 0 && d.ip6.kontrolle.pakete > 0; }; // IPv6-Zählregel der App vorhanden, durch IPv6-Kontroll-Ping bestätigt
+  const proben = d.sockets.filter(probe), echteSockets = d.sockets.filter((s) => !probe(s));
+  if (echteSockets.length) gruende.push('Sockets der App mit Ziel außerhalb: ' + echteSockets.map((s) => { const v = (d.appVerb || []).find((x) => x.ziel === s.ziel); return s.ziel + (v && v.namen.length ? ' (' + v.namen.join(', ') + ')' : ''); }).join(', '));
   const tele = d.ziele.filter((z) => z.phase === 'App-Zeit' && einordnen(z.namen).telemetrie);
   const hinweise = [];
   if (tele.length) hinweise.push('Diagnose-Ziele von Google/Firebase während der App-Zeit (' + (gruende.length ? 'nicht über die Sockets der App' : 'andere UID als die App, Zähler der App 0') + '): ' + tele.map((z) => z.namen.join('/') || z.ziel).join(', '));
   const markeText = (l) => l.map((x) => x.tag + ': ' + x.bytes + ' Bytes').join(', ');
   if (schrift) hinweise.push('Schrift der WebView (kein Verkehr der App): Die Google Play-Dienste haben ' + ns.bytes + ' Bytes von fonts.gstatic.com geladen und SoLo zugerechnet (Marke ' + SCHRIFT_MARKE + '). Die WebView hat beim Start Schriften (auch die Emoji-Schrift) beim Schriftanbieter der Play-Dienste angefragt (' + d.schriftAbfragen + ' Abfragen im Logcat „FontLog“). SoLo selbst hat nichts gesendet: Kernel-Zähler 0, kein Socket. In den Android-Einstellungen erscheint die Menge trotzdem unter „Datennutzung“ von SoLo (Issue #275).');
   else if (ns.bytes > 0 && ipt.pakete === 0 && iptGeprueft && !d.sockets.length && marken.length) hinweise.push('Zurechnung durch einen anderen Prozess: Der Kernel-Zähler der App steht auf 0 und die App hatte keinen Socket nach außen, die Android-Datenzählung trägt aber eine Marke (' + markeText(marken) + '). Das ist nicht als Schrift der WebView belegt (Verkehr mit fonts.gstatic.com im Mitschnitt: ' + (d.schriftBytes || 0) + ' Bytes, Abfragen im FontLog: ' + (d.schriftAbfragen || 0) + '), darum Befund.');
+  if (proben.length) hinweise.push('IPv6-Prüfung der WebView (kein Verkehr der App): UDP-Socket zu ' + proben.map((s) => '[' + s.ip + ']:' + s.port + ' (lokaler Port ' + s.lports.join('/') + ', ' + s.n + ' Mal gesehen)').join(', ') + '. Chromium prüft vor jeder Namensauflösung mit connect() ohne Senden, ob IPv6 erreichbar ist (Ziel fest: Google Public DNS, Port 443). Belegt: kein Paket mit diesem Port im Mitschnitt, Kernel-Zähler der App 0.');
   const k = d.kontrollApp;
   if (k && k.pkg && k.bytes > 0) hinweise.push('Kontroll-App ' + k.pkg + ' (UID ' + k.uid + ', WebView, vor SoLo gestartet): ' + k.bytes + ' Bytes laut Android-Datenzählung' + (k.marken.length ? ' (Marke ' + markeText(k.marken) + ')' : '') + ', Kernel-Zähler ' + k.iptables.pakete + ' Pakete. Der Download entsteht also ohne SoLo.');
   return { ergebnis: gruende.length ? 'befund' : fehlt.length ? 'unvollständig' : 'ok', gruende, fehlt, hinweise };
@@ -269,7 +298,7 @@ function bericht(d, e) {
   L.push('| davon mit Marke (von einem Prozess markiert, TrafficStats) | ' + ((d.marken || []).length ? d.marken.map((x) => x.tag + ': ' + x.bytes + ' Bytes').join(', ') : 'keine') + ' | keine |');
   if (d.kontrollApp && d.kontrollApp.pkg) { const k = d.kontrollApp; L.push('| Kontroll-App mit WebView, vor SoLo gestartet (Issue #275) | ' + k.pkg + ' / UID ' + k.uid + ': ' + k.bytes + ' Bytes laut Android-Datenzählung' + (k.marken.length ? ' (Marke ' + k.marken.map((x) => x.tag + ': ' + x.bytes).join(', ') + ')' : '') + ', Kernel-Zähler ' + k.iptables.pakete + ' Pakete, gestartet: ' + (k.gestartet ? 'ja' : 'nein') + ' | – (zeigt, ob Schriften auch ohne SoLo geladen und einer App zugerechnet werden) |'); }
   L.push('| Schriftanbieter der Play-Dienste: Abfragen der WebView (Logcat „FontLog“) / Verkehr mit fonts.gstatic.com in der App-Zeit | ' + (d.schriftAbfragen || 0) + ' / ' + (d.schriftBytes || 0) + ' Bytes | – (Play-Dienste, eigene UID; Issue #275) |');
-  L.push('| Sockets der App nach außen (/proc/net, alle 0,3 s) | ' + (d.sockets.length || 'keine') + ' | keine |');
+  L.push('| Sockets der App nach außen (/proc/net, alle 0,3 s) | ' + (d.sockets.length ? d.sockets.map((s) => s.ziel + ' (' + (s.arten.filter(Boolean).join('/') || 'Art unbekannt') + ')').join(', ') : 'keine') + ' | keine (Ausnahme: IPv6-Prüfung der WebView, UDP ohne Paket) |');
   L.push('| Geplante Hintergrund-Aufgaben der App | ' + d.jobs + ' (sofort ausgeführt) | 0 |');
   L.push('| Pakete im Mitschnitt (alle Apps und System) | ' + d.pcapPakete + ' | > 0 (System des Emulators) |');
   L.push('| Autofill-Dienst des Systems / WebView | ' + (d.autofill || '–') + ' / ' + (d.webview || '–') + ' | – (Umgebung) |');
@@ -310,6 +339,7 @@ function auswerten(ordner, pcapDatei) {
     pkg: ab.paket || 'com.Sozialleistungslotse.test', name: ab.variante === 'pflege' ? 'SoLo Pflege & Rente' : 'SoLo', uid, von, bis: bis || von,
     installiert: ab.installiert === 'ja', bedienungExit: ab.bedienung_exit === undefined ? -1 : Number(ab.bedienung_exit),
     iptables: iptablesPakete(lies('iptables-nachher.txt'), uid), kontrolle: iptablesPakete(lies('iptables-nachher.txt'), '0'),
+    ip6: { app: iptablesPakete(nurIp6(lies('iptables-nachher.txt')), uid), kontrolle: iptablesPakete(nurIp6(lies('iptables-nachher.txt')), '0') },
     netstats: { lesbar: nsN.lesbar, bytes: Math.max(0, nsN.bytes - nsV.bytes) },
     marken: (() => { const v = new Map(netstatsMarken(lies('netstats-vorher.txt'), uid).map((x) => [x.tag, x.bytes])); return netstatsMarken(lies('netstats-nachher.txt'), uid).map((x) => ({ tag: x.tag, bytes: x.bytes - (v.get(x.tag) || 0) })).filter((x) => x.bytes > 0); })(),
     kontrollApp: (() => {
@@ -376,7 +406,8 @@ function selbsttest() {
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'netz-'));
   const schreib = (n, s) => fs.writeFileSync(path.join(tmp, n), s);
   schreib('logcat-auszug.txt', '12-03 17:05:28.698  2802  4405 W TransportRuntime: Transport backend \'cct\' is not registered\n12-03 17:05:28.698  2900  4405 W TransportRuntime: Transport backend \'cct\' is not registered\n');
-  schreib('ablauf.txt', 'pids=2802 3000\ninstalliert=ja\nwlan=aus\nuid=10190\napp_start=200\nbedienung_exit=0\njobs=0\napp_ende=300\n');
+  const lies0 = () => 'pids=2802 3000\ninstalliert=ja\nwlan=aus\nuid=10190\napp_start=200\nbedienung_exit=0\njobs=0\napp_ende=300\n';
+  schreib('ablauf.txt', lies0());
   schreib('bedienung.txt', '      ML Kit erkannte: Bescheid Jobcenter | Betrag 123,45 EUR\n');
   schreib('iptables-nachher.txt', '## iptables\n       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n       2      168            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 0\n## ip6tables\n       0        0            all      *      !lo     ::/0                 ::/0                 owner UID match 10190\n');
   schreib('netstats-vorher.txt', 'UID stats:\n  ident=[{type=WIFI}] uid=10190 set=DEFAULT tag=0x0\n    NetworkStatsHistory: bucketDuration=7200\n      st=1 rb=0 rp=0 tb=0 tp=0 op=0\n  ident=[{type=WIFI}] uid=10050 set=DEFAULT tag=0x0\n      st=1 rb=500 rp=3 tb=20 tp=1 op=0\n');
@@ -445,6 +476,43 @@ function selbsttest() {
   ok('Schrift: FontLog ohne Abfrage in der Form der WebView: Befund', befundMit(/Android-Datenzählung/));
   schreib('logcat-schrift.txt', fontlog);
   ok('Schrift: Ausgangslage danach wieder ok mit Hinweis', (() => { const x = auswerten(tmp, path.join(tmp, 's.pcap')).e; return x.ergebnis === 'ok' && /Schrift der WebView/.test(x.hinweise.join()); })());
+  // Ausnahme „IPv6-Prüfung der WebView“ (Lauf 49012663919): UDP-connect() ohne Paket zu [2001:4860:4860::8888]:443
+  const kern6 = '## iptables\n' + kern0 + '## ip6tables\n' + kern0; // IPv4- und IPv6-Zählregeln mit Kontrolle
+  const probeZeile = (art, ziel) => '250.1 ' + art + ' 1604: 0000C0FE00000000FF005450563412FE:E7A4 ' + (ziel || '60480120000060480000000088880000') + ':01BB 01 00000000:00000000 00:00000000 00000000 10190 0 29701\n';
+  schreib('netstats-nachher.txt', ns('0x0', 0).split('UID tag')[0]); schreib('iptables-nachher.txt', kern6); schreib('logcat-schrift.txt', '');
+  schreib('sockets.txt', probeZeile('udp6'));
+  a = auswerten(tmp, path.join(tmp, 'a.pcap'));
+  ok('IPv6-Prüfung der WebView (udp6, kein Paket, Kernel-Zähler 0): ok mit Hinweis', a.e.ergebnis === 'ok' && /IPv6-Prüfung der WebView/.test(a.e.hinweise.join()) && a.d.sockets[0].ip === '2001:4860:4860:0:0:0:0:8888', [a.e, a.d.sockets]);
+  const befundP = (re) => { const x = auswerten(tmp, path.join(tmp, 'a.pcap')).e; return x.ergebnis === 'befund' && (re || /Sockets der App/).test(x.gruende.join()) && !/IPv6-Prüfung der WebView/.test(x.hinweise.join()); };
+  schreib('sockets.txt', probeZeile('tcp6'));
+  ok('IPv6-Prüfung: TCP statt UDP: Befund', befundP());
+  schreib('sockets.txt', probeZeile('').replace('250.1  ', '250.1 '));
+  ok('IPv6-Prüfung: alter Mitschnitt ohne Art: Befund', befundP());
+  schreib('sockets.txt', probeZeile('udp6', '60480120000060480000000044880000'));
+  ok('IPv6-Prüfung: anderes Ziel (8844): Befund', befundP());
+  schreib('sockets.txt', probeZeile('udp6') + probeZeile('udp6').replace('01BB', '0035'));
+  ok('IPv6-Prüfung: zusätzlich Port 53: Befund nur für diesen', (() => { const x = auswerten(tmp, path.join(tmp, 'a.pcap')).e; return x.ergebnis === 'befund' && /8888:53/.test(x.gruende.join()) && !/8888:443/.test(x.gruende.join()); })());
+  schreib('sockets.txt', probeZeile('udp6'));
+  schreib('iptables-nachher.txt', kern6.replace('       0        0', '       1       80'));
+  ok('IPv6-Prüfung, aber Kernel-Zähler der App > 0: Befund', befundP(/Kernel-Zähler/) && befundP());
+  schreib('iptables-nachher.txt', kern6.split('       2      168').join('       0        0'));
+  ok('IPv6-Prüfung, aber Zählregeln nicht bestätigt: Befund', befundP());
+  schreib('iptables-nachher.txt', kern6); schreib('ablauf.txt', lies0().replace('wlan=aus', 'wlan=an'));
+  ok('IPv6-Prüfung, aber WLAN an (Mitschnitt unvollständig): Befund', befundP());
+  schreib('ablauf.txt', lies0());
+  schreib('iptables-nachher.txt', '## iptables\n' + kern0);
+  ok('IPv6-Prüfung, aber keine ip6tables-Zählregel (nur IPv4 gezählt): Befund', befundP());
+  schreib('iptables-nachher.txt', '## iptables\n' + kern0 + '## ip6tables\n' + kern0.replace('       2      168', '       0        0'));
+  ok('IPv6-Prüfung, aber IPv6-Kontroll-Ping nicht gezählt: Befund', befundP());
+  schreib('iptables-nachher.txt', kern6); schreib('sockets.txt', probeZeile('udp6').replace(':E7A4', ':0000'));
+  ok('IPv6-Prüfung, aber ohne lokalen Port: Befund', befundP());
+  schreib('sockets.txt', probeZeile('udp6'));
+  // Paket mit dem lokalen Port der Prüfung im Mitschnitt → doch gesendet → Befund
+  const ip6 = (src, dst, l4) => { const h = Buffer.alloc(40); h[0] = 0x60; h.writeUInt16BE(l4.length, 4); h[6] = 17; h[7] = 64; const w = (a, o) => a.split(':').forEach((x, i) => h.writeUInt16BE(parseInt(x, 16), o + 2 * i)); w(src, 8); w(dst, 24); return Buffer.concat([h, l4]); };
+  const pPcap = Buffer.concat([kopf, ...pkts.slice(0, 3).concat([[250.2, eth(0x86dd, ip6('fec0:0:0:0:5054:ff:fe12:3456', '2001:4860:4860:0:0:0:0:8888', udp(0xE7A4, 443, Buffer.alloc(20))))]]).map(([ts, d]) => { const h = Buffer.alloc(16); h.writeUInt32LE(Math.floor(ts), 0); h.writeUInt32LE(Math.round((ts % 1) * 1e6), 4); h.writeUInt32LE(d.length, 8); h.writeUInt32LE(d.length, 12); return Buffer.concat([h, d]); })]);
+  fs.writeFileSync(path.join(tmp, 'p.pcap'), pPcap);
+  ok('IPv6-Prüfung, aber Paket mit diesem Port im Mitschnitt: Befund', (() => { const x = auswerten(tmp, path.join(tmp, 'p.pcap')); return x.e.ergebnis === 'befund' && /8888:443/.test(x.e.gruende.join()) && x.d.appVerb[0].pakete === 1; })());
+  schreib('sockets.txt', '');
   schreib('netstats-nachher.txt', 'nichts');
   schreib('iptables-nachher.txt', '       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 10190\n       0        0            all  --  *      !lo     0.0.0.0/0            0.0.0.0/0            owner UID match 0\n');
   a = auswerten(tmp, path.join(tmp, 'a.pcap'));

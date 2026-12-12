@@ -23,6 +23,9 @@ ck('[emoji2] Manifest: EmojiCompatInitializer wird entfernt (kein eigener Abruf 
   const aus = String(r.stdout);
   ck('[netz-schrift] Netz-Auswertung: Selbsttest bestanden', r.status === 0 && /Selbsttest Netz-Auswertung bestanden/.test(aus) && !/^FAIL/m.test(aus), aus.split('\n').filter((z) => /^FAIL/.test(z)).join(' | '));
   ck('[netz-schrift] Selbsttest deckt eigenen Verkehr trotz Schrift-Zeichen ab (Kernel-Zähler, Socket, Marke nur zum Teil, zweite Marke, Zählregeln nicht bestätigt)', ['Kernel-Zähler der App > 0: Befund', 'Socket der App nach außen: Befund', 'nur ein Teil der Datenzählung trägt die Marke', 'zweite Marke neben 0x6001', 'Zählregeln nicht bestätigt'].every((t) => aus.split('\n').some((z) => /^ok /.test(z) && z.includes(t))), aus);
+  // [netz-ipv6] IPv6-Prüfung der WebView (UDP-connect() ohne Paket, Lauf 49012663919) nur Hinweis; TCP, alter Mitschnitt ohne Art, anderes Ziel,
+  // Paket im Mitschnitt, Kernel-Zähler > 0, unbestätigte Zählregeln, fehlende/unbestätigte IPv6-Zählregel, kein lokaler Port, WLAN an bleiben Befund.
+  ck('[netz-ipv6] Selbsttest: IPv6-Prüfung der WebView nur unter allen Bedingungen Hinweis', ['IPv6-Prüfung der WebView (udp6', 'TCP statt UDP: Befund', 'ohne Art: Befund', 'anderes Ziel (8844): Befund', 'Paket mit diesem Port im Mitschnitt: Befund', 'IPv6-Prüfung, aber Kernel-Zähler der App > 0: Befund', 'IPv6-Prüfung, aber Zählregeln nicht bestätigt', 'keine ip6tables-Zählregel', 'IPv6-Kontroll-Ping nicht gezählt', 'ohne lokalen Port', 'WLAN an'].every((t) => aus.split('\n').some((z) => /^ok /.test(z) && z.includes(t))), aus);
 }
 ck('Manifest: allowBackup aus', /android:allowBackup="false"/.test(man));
 const java = lies('android/app/src/main/java/de/sozialleistungslotse/app/SoloSchluesselPlugin.java');
