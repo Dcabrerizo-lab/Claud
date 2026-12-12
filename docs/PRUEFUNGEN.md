@@ -12,6 +12,7 @@ Fest verankert (Wunsch des Nutzers 05.12.2026), für SoLo und SoLo Pflege & Rent
 |---|---|
 | Bereiche | Rechnen (Fable-Abschlussprüfung), Brief/Pflege (Fable-Abschlussprüfung), Bedienung, Sprachen, Technik/Store, Recht/Markt; Ampel 🟢/🟡/🔴 je Bereich |
 | Neues prüfen | Jedes Mal Dinge und Details, die bis dahin noch nicht getestet wurden: frühere Berichte (Projekt-Doku `claude/verkaufsreife-*.md`) lesen, dann neue Haushalte, Briefe, Wege, Geräte, Texte und Grenzfälle wählen |
+| Abgleich amtliche Rechner | **Pflicht vor jeder Version und nach jeder Werte-Umstellung** (Vorgabe des Nutzers 12.12.2026): `gross-abgleich.yml` (3.000 Wohngeld-Haushalte gegen den Wohngeldrechner, 300 Familien gegen den KiZ-Lotsen) und `gross-schwer.yml` (Grenz- und Sonderfälle) auf main starten; Ergebnis in den Verkaufsreife-Bericht. Läuft auf GitHub, kostet kein Claude-Guthaben. Nach Werten 2027 erst, wenn die amtlichen Rechner umgestellt sind |
 | Bedienung | Bereich „Bedienung“ prüft alle Bildschirme zusätzlich gegen die Entwurfs-Prüfliste `docs/ENTWURF-PRUEFLISTE.md` (14 Blickwinkel, seit 11.12.2026); neue Entwürfe werden schon vor dem Bauen damit geprüft |
 | Ergebnis | `claude/verkaufsreife-<app>-<datum>.md` im Projekt; rote Funde vor dem Bau beheben; neue Fehlerarten als dauerhaften Test verankern |
 | Bisher | SoLo Start-Version 02.12.2026; SoLo Pflege & Rente 05.12.2026 |
