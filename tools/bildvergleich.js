@@ -173,6 +173,17 @@ function pruefen(opt) {
             let nachWeich = false;
             for (const t of teile) { const r2 = document.createRange(); const ab = nachWeich && t.length > 1 ? 1 : 0; r2.setStart(n, pos + ab); r2.setEnd(n, pos + t.replace(/\u00ad$/, '').length); pos += t.length; nachWeich = /\u00ad$/.test(t); if (new Set([...r2.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top / 4))).size > 1) erlaubt = false; }
           }
+          // Nutzereingabe ([data-eingabe], z. B. Name einer Frist) mit überlangem Einzelwort (breiter als die ganze Zeile): Notumbruch ist
+          // richtig. Gemessen mit der Schrift des Elements gegen die Innenbreite der Überschrift; Wörter, die in eine Zeile passen würden, und
+          // App-Texte bleiben rot (dort hilft &shy;).
+          if (!erlaubt && n.parentElement.closest('[data-eingabe]')) {
+            const cs = getComputedStyle(n.parentElement), blk = h, bcs = getComputedStyle(blk);
+            const innen = blk.clientWidth - parseFloat(bcs.paddingLeft || 0) - parseFloat(bcs.paddingRight || 0);
+            const cv = (window.__bvCanvas = window.__bvCanvas || document.createElement('canvas')).getContext('2d');
+            cv.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+            const breit = cv.measureText(wort.replace(/\u00ad/g, '')).width + (parseFloat(cs.letterSpacing) || 0) * wort.length;
+            if (innen > 0 && breit > innen) erlaubt = true;
+          }
           if (!erlaubt && hy !== 'auto') out.push({ art: 'wortumbruch', text: 'Umbruch mitten im Wort „' + wort + '“ in ' + name(h) });
         }
         const top = Math.round(rects[0].top / 4);

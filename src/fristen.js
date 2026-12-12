@@ -430,7 +430,7 @@ var FristenOrdner = (function () {
   var PILL = { fest: 'ja', gerechnet: 'na', ungefaehr: 'vielleicht', offen: 'nein' };
   function eintragEl(e, h) {
     var art = el('article', 'fri-e'); art.id = 'fri-' + e.id;
-    var kopf = el('h3', 'fri-titel', titelVon(e)); art.appendChild(kopf);
+    var kopf = el('h3', 'fri-titel', titelVon(e)); kopf.setAttribute('data-eingabe', ''); art.appendChild(kopf); // Name von Nutzern: Notumbruch überlanger Wörter erlaubt (tools/bildvergleich.js)
     var z = el('p', 'fri-bis');
     var w = el('span', 'pill ' + PILL[e.wort], t('fri.wort.' + e.wort)); w.title = t('fri.wort.' + e.wort + '.t');
     if (e.bis) { var bb = el('b', null, t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) })); z.appendChild(bb); z.appendChild(document.createTextNode(' ')); }

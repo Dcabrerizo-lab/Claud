@@ -55,7 +55,8 @@ setTimeout(() => {
   // Eine Kachel „Anderer Brief oder Formular“: erst einlesen, darunter zwei Unterkarten zur Wahl von Hand
   check('Brief-Übersicht: 7 Kacheln, „Anderer Brief oder Formular“ statt zwei Kacheln', d.querySelectorAll('#briefKacheln .zeile').length === 7 && !!$('brief-ab') && !$('briefKacheln').contains($('brief-an')) && !$('briefKacheln').contains($('brief-af')) && $('brief-ab').querySelector('b').textContent === de['briefe.ab']);
   $('brief-ab').click();
-  check('[brief-ab] „Anderer Brief“: nur eine Überschrift (die der Seite)', !$('abWahl').querySelector('h2') && $('abWahl').getAttribute('aria-labelledby') === 'h-briefe');
+  // Teilbereich ohne eigenen Namen: sonst zwei gleich benannte Bereiche neben #v-briefe (axe landmark-unique, Prüfbibliothek 12.12.2026)
+  check('[brief-ab] „Anderer Brief“: nur eine Überschrift (die der Seite), kein zweiter Bereich mit demselben Namen', !$('abWahl').querySelector('h2') && !$('abWahl').hasAttribute('aria-labelledby') && $('v-briefe').getAttribute('aria-labelledby') === 'h-briefe');
   check('Gemeinsame Kachel: Einlesen oben, darunter „Brief mit Frist oder Mahnung“ und „Antragsformular ausfüllen“', !$('abWahl').hidden && $('abWahl').contains($('einlesen')) && !$('einlesen').hidden && $('abWahl').compareDocumentPosition($('abUnter')) & w.Node.DOCUMENT_POSITION_CONTAINED_BY && $('einlesen').compareDocumentPosition($('abUnter')) & w.Node.DOCUMENT_POSITION_FOLLOWING && $('brief-an').textContent.includes(de['briefe.andere']) && $('brief-af').textContent.includes(de['briefe.formular']));
   $('elPaste').click(); $('elText').value = 'Antrag auf Wohngeld\nBitte ankreuzen\nFamilienname, Vorname\nGeburtsdatum\nIBAN\nOrt, Datum\nUnterschrift des Antragstellers'; $('elLesen').click();
   check('Bestätigungsschritt: „Das ist wahrscheinlich: Antragsformular“', !!$('elJa') && $('elVsWas').textContent === de['el.art.af'], $('elErg').textContent); $('elJa').click();
