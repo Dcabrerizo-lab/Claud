@@ -1,6 +1,6 @@
 # Automatische Prüfungen
 
-> **Seit 12.12.2026: Fable pausiert** (Vorgabe des Nutzers). Wo unten „Fable“ steht, prüft Opus (Agent `pruefer`, andere Instanz als der Autor), bis der Nutzer Fable wieder freigibt. **Ausnahme:** neue Rechtsregeln und Werte (Werte 2027, Gesetzesänderungen) prüft Fable einmal je Gesetzespaket, nur die geänderten Regeln mit ihren amtlichen Quellen.
+> **Prüfpyramide nach Risiko (verbindlich seit 12.12.2026, ersetzt „Fable pausiert“ vom 12.12.2026 und „Fable sparsam“ vom 06.12.2026):** (1) GitHub: Tests, Fall- und Prüfbibliothek, amtliche Rechner bei jeder Änderung; (2) je PR ein Opus-Prüfer nur für die Änderung (Diff + betroffene Regeln/Fälle, keine Testwiederholung); (3) Fable nur für die Rechtsprüfung (Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen) bei Gesetzesänderung und einmal vor jeder Version; (4) Urteilsfragen Opus nur vor einer Version mit Rest-Prüfauftrag; (5) Geräte, Nutzer, Muttersprachler: David. Risiko niedrig = nur Tests. Wo unten „Fable“ für andere Prüfungen steht, gilt Opus. Einzelheiten, Katalog aller Prüfungen und Wochenlauf: Abschnitt „Prüfbibliothek“ und `docs/PRUEFBIBLIOTHEK.md`.
 
 Übersicht der wiederkehrenden Prüfungen. Je Prüfung ein eigener Abschnitt (mehrere Sitzungen ergänzen diese Datei; nur den eigenen Abschnitt ändern). Ergebnisse zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung.
 
@@ -8,9 +8,17 @@
 
 Fest verankert (Wunsch des Nutzers 05.12.2026), für SoLo und SoLo Pflege & Rente, vor jedem Bau einer neuen Version.
 
+**Pflicht-Reihenfolge (Vorgabe des Nutzers 12.12.2026, „immer“, auch für Reife- und Vertriebsreife-Prüfungen):**
+
+1. Stufe 1 komplett: `pruefbibliothek.yml` von Hand (`ci_erzwingen` an; alle drei Fassungen), großer Abgleich amtliche Rechner (`gross-abgleich.yml`, `gross-schwer.yml`), schwere Tests (`schwer.yml`), Freigabe-Prüfung (`freigabe.yml`).
+2. Stufe 3: Fable-Rechtsprüfung (Rest-Prüfauftrag Stufe 3: Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen).
+3. Alle roten Funde beheben (jeder Fund Test + Katalogeintrag); Stufe 1 wieder grün.
+4. Erst dann die Reifeprüfung (Stufe 4): Opus nur für Urteilsfragen und Neues seit der letzten Prüfung (`node tools/pruefbibliothek.js --rest --seit <Commit>`).
+5. Davids Teil: `docs/FREIGABE-CHECKLISTE.md` Schritte 2–4.
+
 | Punkt | Inhalt |
 |---|---|
-| Bereiche | Rechnen (Fable-Abschlussprüfung), Brief/Pflege (Fable-Abschlussprüfung), Bedienung, Sprachen, Technik/Store, Recht/Markt; Ampel 🟢/🟡/🔴 je Bereich |
+| Bereiche | Rechnen und Brief/Pflege (Rechtsteil: Fable, Stufe 3; Rest Opus), Bedienung, Sprachen, Technik/Store, Recht/Markt (Opus, Stufe 4); Ampel 🟢/🟡/🔴 je Bereich |
 | Neues prüfen | Jedes Mal Dinge und Details, die bis dahin noch nicht getestet wurden: frühere Berichte (Projekt-Doku `claude/verkaufsreife-*.md`) lesen, dann neue Haushalte, Briefe, Wege, Geräte, Texte und Grenzfälle wählen |
 | Abgleich amtliche Rechner | **Pflicht vor jeder Version und nach jeder Werte-Umstellung** (Vorgabe des Nutzers 12.12.2026): `gross-abgleich.yml` (3.000 Wohngeld-Haushalte gegen den Wohngeldrechner, 300 Familien gegen den KiZ-Lotsen) und `gross-schwer.yml` (Grenz- und Sonderfälle) auf main starten; Ergebnis in den Verkaufsreife-Bericht. Läuft auf GitHub, kostet kein Claude-Guthaben. Nach Werten 2027 erst, wenn die amtlichen Rechner umgestellt sind |
 | Bedienung | Bereich „Bedienung“ prüft alle Bildschirme zusätzlich gegen die Entwurfs-Prüfliste `docs/ENTWURF-PRUEFLISTE.md` (14 Blickwinkel, seit 11.12.2026); neue Entwürfe werden schon vor dem Bauen damit geprüft |
@@ -560,3 +568,18 @@ Laufen bei jedem PR in der normalen CI (Listen `test/listen/oberflaeche.txt` bzw
 | Private Pflegeversicherung: „Widerspruch bis …“, „Frist merken“, § 44 SGB X | Kein Verwaltungsakt: kein Widerspruch mit gesetzlicher Frist, Einwände an das Versicherungsunternehmen, Leistungsklage beim Sozialgericht; Brief wird der Pflege-Seite zugeordnet, Zustand `pfPrivatBrief` | § 54 Abs. 5, § 51 Abs. 1 Nr. 2 SGG; BSG 22.02.2024, B 3 P 8/22 R (bsg.bund.de); Test `[d-ppv]` |
 | Kinderzuschlag läuft: Grundsicherungsgeld pauschal „möglich“; Nachprüfung: Wohngeld nicht berücksichtigt (1.300 € netto, 2 Kinder: „wahrscheinlich 870 €“, obwohl Wohngeld und KiZ decken) | Höchst-Kinderzuschlag × Kinder und, wenn Wohngeld nicht schon läuft, die untere Wohngeld-Schätzung abziehen; bleibt mehr als 100 €, „wahrscheinlich“; „möglich“ auch, wenn die Rechnung ohne KiZ-Bezug „Vorrang“ ergibt; Text: Antrag bald stellen | § 6a Abs. 1 Nr. 3, Abs. 2, 7 BKGG; § 37 Abs. 2 SGB II; Referenz und Raster gleichgezogen |
 | Jobcenter-Hinweis auch bei (vorgezogener) Altersrente | Satz: dann Sozialamt zuständig | § 7 Abs. 4 SGB II |
+
+## Prüfbibliothek
+
+Stand 12.12.2026 (Auftrag David). Anleitung für Laien: `docs/PRUEFBIBLIOTHEK.md`.
+
+| Was | Wo |
+|---|---|
+| Katalog aller wiederkehrenden Prüfungen (Bereich, Art automatisch/teilweise/manuell/Lücke, Risiko, Fassungen, Stufe der Prüfpyramide) | `test/pruefbibliothek/katalog.json` |
+| Wächter (jede laufende Testdatei genau einmal im Katalog, Verweise zeigen auf laufende Tests/Jobs, Schema) | `test/test-pruefbibliothek-katalog.js` (Liste `regeln`, Marke `pb-katalog`) |
+| Wochenlauf | `.github/workflows/pruefbibliothek.yml`: sonntags 05:43 UTC (nach `schwer.yml` und `fallbibliothek-mutation.yml`) und von Hand; baut alle drei Fassungen, ruft `ci.yml` nur, wenn dessen letzter vollständiger Lauf auf main nicht grün, älter als 7 Tage oder für anderen Code war; liest die letzten Läufe der anderen Prüf-Workflows und offene `pruefung-*`-Issues |
+| Ergebnis | Bericht (Ampel je Bereich, rote Prüfungen) in der Zusammenfassung und im Artefakt `pruefbibliothek-bericht` (mit `rest-pruefauftrag.md`); bei Rot Issue mit Label `pruefung-bibliothek` (ohne Rot geschlossen) |
+| Werkzeug | `tools/pruefbibliothek.js` (`--pruefen`, `--zaehlen`, `--rest [--seit <Commit>]`, `--bericht`) |
+
+**Befund abarbeiten:** Im Issue bzw. Bericht unter „Rote Prüfungen“ steht je Katalogeintrag der rote Test (bei Testlisten die Zeile) oder Job mit Link. Beheben wie bei der jeweiligen Prüfung oben; gelb „veraltet“ heißt: der Workflow lief zu lange nicht auf main (von Hand starten).
+

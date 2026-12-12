@@ -1,0 +1,105 @@
+# Prüfbibliothek
+
+Stand 12.12.2026 (Auftrag David: „Übernehme alles in eine Prüfbibliothek, was es besser und günstiger macht“).
+Die Prüfbibliothek sammelt **jede wiederkehrende Prüfung genau einmal** – aus Tests, Workflows, Freigabe-Checkliste,
+Entwurfs-Prüfliste, Nutzertest und den Funden der Verkaufsreife-Prüfungen. Sie zeigt, was der Rechner von selbst prüft und was
+noch ein Mensch oder Prüf-Agent tun muss. Grundlage ist die **Prüfpyramide nach Risiko** (unten).
+
+| Was | Wo |
+|---|---|
+| Katalog (alle Prüfungen) | `test/pruefbibliothek/katalog.json` |
+| Wächter für den Katalog | `test/test-pruefbibliothek-katalog.js` (Marke `pb-katalog`, läuft bei jedem `npm test`) |
+| Wochenlauf | `.github/workflows/pruefbibliothek.yml` („Prüfbibliothek“), sonntags 05:43 UTC und von Hand |
+| Werkzeug (Bericht, Rest-Prüfauftrag, Zählung) | `tools/pruefbibliothek.js` |
+| Befund | Issue mit Label `pruefung-bibliothek` (zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung) |
+
+## Der Katalog in Zahlen (12.12.2026)
+
+| Art | Anzahl | Bedeutung |
+|---|---|---|
+| automatisch | 105 | läuft auf GitHub ohne Zutun (2 davon „im Bau“: Prüfbibliothek Oberfläche und Inhalte) |
+| teilweise | 9 | Rechner prüft einen Teil, Rest macht Claude, ein Prüf-Agent oder David |
+| manuell | 33 | nur ein Mensch oder Prüf-Agent kann es beurteilen (14 davon: Entwurfs-Prüfliste) |
+| Lücke | 3 | sollte geprüft werden, es gibt aber noch keinen Weg (main-Schutz, Startzeit auf schwachem Gerät, Store-Bilder) |
+
+Geschätzt **etwa drei Viertel** aller Prüfungen laufen automatisch. Anzahl je Bereich: `node tools/pruefbibliothek.js --zaehlen`.
+
+Jeder Eintrag hat: Bereich (Rechnen/Recht, Brief/Fristen, Pflege, Bedienung, Sprachen, Technik/Sicherheit, Store, Rechtstexte/Vertrieb),
+Prüfung in Laiensprache, Herkunft, Art, Risiko (Beträge/Recht/Datenschutz = hoch, Text/Optik = niedrig), Tests, Fassungen (Start, Voll,
+Pflege), wer prüft, Stufe der Prüfpyramide, wann, und bei Handarbeit: warum nicht automatisch.
+
+## Die Prüfpyramide nach Risiko (verbindlich seit 12.12.2026)
+
+| Stufe | Wer | Was | Wann | Kostet Guthaben? |
+|---|---|---|---|---|
+| 1 | GitHub | Tests, Fallbibliothek, Prüfbibliothek, amtliche Rechner, schwere Tests | bei jeder Änderung, wöchentlich, vor jeder Version | nein |
+| 2 | Opus (ein Prüfer je PR) | **nur die Änderung**: vorbereiteter Prüfauftrag mit Diff und betroffenen Regeln/Fällen; verlässt sich auf grüne CI, prüft Begründung und Quellen, wiederholt keine Tests | je PR mit Risiko hoch oder mittel | wenig |
+| 3 | Fable | **nur Rechtsprüfung**: Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen | bei Gesetzesänderung (Gesetzes-Wächter) und einmal vor jeder Version | ja, eng begrenzt |
+| 4 | Opus | Urteilsfragen (Verständlichkeit, Ton, Markt, Store-Regeln) mit Rest-Prüfauftrag + Unterschied seit der letzten Prüfung | nur vor einer Version | mittel |
+| 5 | David | echte Geräte, echte Nutzer, Muttersprachler, Verträge/Anwalt | vor einer Version bzw. einmalig | – |
+
+- **Prüftiefe nach Risiko:** hoch = volle Pyramide; mittel = Tests + Opus je PR; **niedrig = nur Tests, kein Agent.**
+- **Mutationsquote als Messwert:** neue Prüfarbeit nur dort, wo eingebaute Fehler nicht gefunden werden (`fallbibliothek-mutation.yml`, `docs/FALLBIBLIOTHEK-ABDECKUNG.md`).
+- **Jeder Fund wird ein Test und ein Katalogeintrag** (oder ergänzt einen vorhandenen). Der Katalog-Test wird rot, wenn eine laufende Testdatei in keinem Eintrag steht.
+- **Wöchentliche Prüf-Sitzung:** montags eine geplante Sitzung liest den Wochenbericht und die offenen `pruefung-*`-Issues; ohne Funde endet sie sofort.
+
+## Reihenfolge vor jeder Reife-, Verkaufsreife- oder Vertriebsreife-Prüfung (Pflicht, Vorgabe David 12.12.2026)
+
+1. **Stufe 1 komplett:** Prüfbibliothek von Hand starten (Actions → „Prüfbibliothek“ → Run workflow, `ci_erzwingen` an; baut alle drei Fassungen, CI neu),
+   dazu der Abgleich mit den amtlichen Rechnern (`gross-abgleich.yml`, `gross-schwer.yml`) und die schweren Tests (`schwer.yml`), die Freigabe-Prüfung (`freigabe.yml`).
+2. **Stufe 3:** Fable-Rechtsprüfung (nur Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen; Rest-Prüfauftrag Stufe 3).
+3. **Alle roten Funde beheben** (jeder Fund wird Test + Katalogeintrag), Stufe 1 danach wieder grün.
+4. **Erst dann die Reifeprüfung (Stufe 4):** Opus nur für Urteilsfragen und Neues seit der letzten Prüfung (Rest-Prüfauftrag Stufe 4 + `git log`).
+5. Davids Teil (Stufe 5): Geräte, Nutzer, Store-Vorprüfung (`docs/FREIGABE-CHECKLISTE.md` Schritte 2–4).
+
+## Was automatisch läuft und wann
+
+| Wann | Was | Workflow |
+|---|---|---|
+| bei jeder Änderung (PR, Push auf main) | Regeltests, Oberflächentests, Browser- und App-Tests, Android-Bau (Voll und Pflege), Lint; bei Oberflächen-PRs 390 px | `ci.yml` |
+| bei Regeländerung auf main | Raster, Logik, Mutationstest | `schwer-regeln.yml` |
+| sonntags 02:37 | 3 Mio. Haushalte, 1 Mio. Logik, Pflege-Gegenrechnung 2 Mio., Mutationstest, Browser, Android-Emulator mit Netzmitschnitt, Fototest, iOS | `schwer.yml` |
+| sonntags 03:17 | Mutationsmessung der Fallbibliothek | `fallbibliothek-mutation.yml` |
+| **sonntags 05:43** | **Prüfbibliothek: drei Fassungen bauen, CI nur wenn nötig, Bericht mit Ampel, Issue bei Rot** | `pruefbibliothek.yml` |
+| montags | Sicherheit der Abhängigkeiten (02:41), Link-Prüfung (03:41), Gesetzes-Wächter (04:23) | je eigener Workflow |
+| mittwochs 03:17 | Bildvergleich 13 Sprachen | `bildvergleich.yml` |
+| monatlich (3.) | amtliche Rechner unverändert? Zuständige Stellen neu abrufen | `amtliche-rechner.yml`, `behoerden-pvog.yml` |
+| vor jeder Version (Claude startet) | Freigabe-Prüfung 10–15, großer Abgleich amtliche Rechner | `freigabe.yml`, `gross-*.yml` |
+
+Der Wochenlauf **wiederholt keine Tests**: Hat der letzte vollständige CI-Lauf auf main denselben Code geprüft, ist grün und höchstens 7 Tage alt, zählt
+sein Ergebnis. Sonst ruft er `ci.yml` auf. Ergebnisse der anderen Workflows liest er aus deren letztem Lauf auf main (zu alt = gelb).
+
+**Bericht lesen** (Zusammenfassung des Laufs bzw. Issue, Artefakt `pruefbibliothek-bericht`): 🟢 grün · 🟡 ansehen (veraltet, nicht gelaufen, Test im Bau)
+· 🔴 rot: vor dem nächsten Bau beheben · ⚪ läuft nur auf Anstoß (vor einer Version) oder nur bei PRs · ✋ von Hand. Unter „Rote Prüfungen“ steht je Prüfung,
+welcher Test oder Job rot war (bei Testlisten die genaue Zeile).
+
+## Wer macht was
+
+| Automatisch auf GitHub | Macht Claude in der Sitzung | Macht David |
+|---|---|---|
+| alle Einträge „automatisch“ (Stufe 1), z. B. Rechnen gegen unabhängige Referenz und amtliche Rechner, Fallbibliothek, Fristen und Rechtsbehelfe, Pflegegrad, Sprachen (Zahlen, Vollständigkeit, Sie-Form), Sicherheit, Netzmitschnitt, Bildvergleich, Store-Texte | Befunde abarbeiten (rote Prüfungen, `pruefung-*`-Issues); Gesetzes-Wächter lokal für ~220 Normen (wöchentlich); PVOG-PR anlegen; überlebende Mutationen in Fälle umsetzen; Prüf-Agenten beauftragen (Opus je PR, Fable Recht, Opus Urteilsfragen) | echte Geräte (Punkt 16), Nutzertest mit 3–5 Personen (Punkt 17), Store-Vorprüfung (Punkt 18), Muttersprachler, Verträge/Anwalt, Freigabe der Fallbibliothek |
+
+## Rest-Prüfauftrag für Prüf-Agenten
+
+Alles, was nicht vollautomatisch ist (Arten teilweise, manuell, Lücke), erzeugt das Werkzeug als Prüfauftrag – geordnet nach Stufe, mit dem
+Unterschied seit der letzten Prüfung:
+
+```
+node tools/pruefbibliothek.js --rest --seit <Commit der letzten Prüfung>
+```
+
+(Den Commit der letzten Prüfung nennt der letzte Bericht `claude/verkaufsreife-*.md`; ohne `--seit` nur die Liste.) Der Wochenlauf legt den Auftrag ohne
+Unterschied als `rest-pruefauftrag.md` ins Artefakt.
+
+So gibt man ihn weiter:
+- **Fable (Stufe 3):** nur die Einträge der Stufe 3 + Diff der geänderten Regeln/Texte. Keine Bedienung, keine Optik.
+- **Opus vor einer Version (Stufe 4):** nur Stufe 4 + Neues seit der letzten Prüfung; grüne Stufe 1 voraussetzen, keine Tests wiederholen.
+- **Opus je PR (Stufe 2):** Diff des PRs, die betroffenen Katalogeinträge (Bereich, Risiko) und die Fälle der Fallbibliothek zu den geänderten Regeln. Bei Risiko niedrig kein Prüfer.
+- **Rückweg:** Jeder Fund wird ein Test (oder Fall der Fallbibliothek) und ein Katalogeintrag. Wird eine Handprüfung automatisch, Art auf „automatisch“ bzw. „teilweise“ ändern.
+
+## Neuen Test eintragen
+
+1. Test schreiben, Zeile in `test/listen/regeln.txt` oder `oberflaeche.txt` (bzw. npm-Skript in `ci.yml`).
+2. Eintrag in `test/pruefbibliothek/katalog.json` ergänzen oder vorhandenen erweitern (jede Testdatei genau einmal; eine Datei auf mehrere
+   Einträge aufteilen nur mit Testmarke, z. B. `"test/test-variante-recht.js#store-pflege"`).
+3. `node test/test-pruefbibliothek-katalog.js` – meldet fehlende oder doppelte Einträge.
