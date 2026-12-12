@@ -21,8 +21,18 @@ const { pruefe, ende } = G.sammler('pb-technik');
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Einstellungen, die „Alles löschen“ mit Absicht stehen lässt (Grund aus src/app.js angabenLoeschen). Neue Einträge nur mit Entscheidung.
+// Die App sagt dazu (l.alleWas): „Weg sind: alle Vorgänge mit allen Angaben und die PIN. Sprache, Anzeige und ‚Automatisch löschen‘ bleiben.“
 const BLEIBT = {
-  'lotse-lang': 'Sprache der Oberfläche (keine Angabe zur Person)'
+  'lotse-lang': 'Sprache der Oberfläche (keine Angabe zur Person)',
+  'lotse.lang': 'Sprache der Oberfläche (keine Angabe zur Person)',
+  'lotse.thema': 'Anzeige: hell/dunkel',
+  'lotse.einfachSprache': 'Anzeige: Einfache Sprache',
+  'lotse.zweisprachig': 'Anzeige: zweisprachige Ausgabe',
+  'lotse.deNetz': 'Anzeige: wichtige Sätze auch auf Deutsch',
+  'lotse.checkWeg': 'Anzeige: Fragebogen Schritt für Schritt oder auf einer Seite',
+  'lotse.beratung': 'Anzeige: Beratungsmodus (Paragrafen zeigen); die Profi-Lizenz wird gelöscht',
+  'lotse.autoGefragt': '„Automatisch löschen“: Merker, dass die App danach gefragt hat (gehört zur Einstellung, die bleibt)',
+  'lotse.vorgaenge': '„Automatisch löschen“ (tage) und der neue leere Vorgang ohne Namen und Daten (wird unten geprüft)'
 };
 
 const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f.endsWith('.js')).map((f) => 'src/' + f)
@@ -35,7 +45,14 @@ const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f
     const f = [];
     if (!/lizenz-schluessel\.json/.test(sh)) f.push('tools/paket-bauen.sh: liest erweiterungen/lizenz-schluessel.json nicht');
     if (!/demo/.test(sh) || !/exit\s+[1-9]/.test(sh)) f.push('tools/paket-bauen.sh: kein Abbruch bei "demo": true');
-    if (!/[A-Z_]*DEMO[A-Z_]*=/.test(sh) && !/\$\{?[A-Z_]*DEMO[A-Z_]*/.test(sh)) f.push('tools/paket-bauen.sh: kein Schalter für bewusste Testbauten (z. B. DEMO_ERLAUBT=1)');
+    if (!/\$\{?TESTBAU\b/.test(sh)) f.push('tools/paket-bauen.sh: kein Schalter TESTBAU=1 für bewusste Testbauten');
+    // Verhalten: Trockenlauf mit dem Demo-Schlüssel bricht ab, mit TESTBAU=1 nicht (der Schlüssel im Repo ist bis zum Verkauf der Demo-Schlüssel)
+    if (JSON.parse(G.lies('erweiterungen/lizenz-schluessel.json')).demo === true) {
+      const lauf = (env) => require('child_process').spawnSync('bash', ['tools/paket-bauen.sh', '156', '/tmp/pb-bauwaechter', '-', '-'], { cwd: G.WURZEL, encoding: 'utf8', env: Object.assign({}, process.env, { TROCKEN: '1' }, env) });
+      const ohne = lauf({}), mit = lauf({ TESTBAU: '1' });
+      if (ohne.status === 0 || !/DEMO-LIZENZSCHLÜSSEL/.test(ohne.stdout)) f.push('tools/paket-bauen.sh: Trockenlauf mit Demo-Schlüssel bricht nicht ab (Status ' + ohne.status + ')');
+      if (mit.status !== 0) f.push('tools/paket-bauen.sh: Trockenlauf mit TESTBAU=1 bricht ab: ' + (mit.stdout + mit.stderr).trim().split('\n').pop());
+    }
     pruefe('bau-demo', '[pb-bauwaechter] Paketbau bricht bei Demo-Lizenzschlüssel ab (Schalter für Testbauten)', f);
   }
 
@@ -71,6 +88,13 @@ const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f
     btn.click(); const ja = d.getElementById('loeschJa'); if (ja) ja.click();
     await warte(120);
     const rest = Object.keys(mem).filter((k) => /^lotse[.-]/.test(k) && !(k in BLEIBT)).sort();
+    // lotse.vorgaenge darf nur die Einstellung „Automatisch löschen“ und den neuen, leeren Vorgang enthalten (ohne Namen, ohne Daten)
+    if ('lotse.vorgaenge' in mem) {
+      let o = null; try { o = JSON.parse(mem['lotse.vorgaenge']); } catch (e) {}
+      const leer = (v) => v && !v.name && !v.sperre && (v.daten == null || Object.keys(v.daten).length === 0);
+      const ok = o && Object.keys(o).every((x) => ['v', 'tage', 'zuletzt', 'klar'].includes(x)) && (!o.klar || (Array.isArray(o.klar.liste) && o.klar.liste.length <= 1 && o.klar.liste.every(leer)));
+      if (!ok) rest.push('lotse.vorgaenge (mehr als „Automatisch löschen“ und ein leerer Vorgang)');
+    }
     pruefe('loeschen-' + app.id, `[pb-loeschen] ${app.name}: „Alles löschen“ entfernt jeden der ${KEYS.size} lotse-Schlüssel aus dem Code (außer: ${Object.keys(BLEIBT).join(', ')})`, rest.map((k) => k + ': bleibt nach „Alles löschen“'));
     dom.window.close();
   }

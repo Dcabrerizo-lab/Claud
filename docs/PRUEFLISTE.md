@@ -1028,15 +1028,15 @@ Bekannte Funde stehen in `test/pruefbibliothek/inhalte-bekannte-funde.json` (GEL
 | Store SoLo Pflege & Rente verspricht keine ausgeblendeten Bereiche | ✓ | `pb-store-pflege` |
 | Zeitangaben in Store und Website wie in der App | ✓ | `pb-zeit` |
 | Stand-Angaben nicht in der Zukunft (älter als 12 Monate: Warnung) | ✓ | `pb-stand` |
-| Versionsnummern in CLAUDE.md, STATUS.md, docs/*.md, package.json widerspruchsfrei | ◐ | `pb-version` |
+| Versionsnummern in CLAUDE.md, STATUS.md, docs/*.md, package.json widerspruchsfrei | ✓ | `pb-version` |
 | Impressum je Fassung vollständig (Name, Anschrift, E-Mail) | ✓ | `pb-impressum` |
-| Anbieter-Name „David Cabrerizo y Polo“ und Anschrift überall gleich | ◐ | `pb-name` |
+| Anbieter-Name „David Cabrerizo y Polo“ und Anschrift überall gleich | ✓ | `pb-name` |
 | Rechtstexte von SoLo duzen | ✓ | `pb-anrede-recht` |
 | Datenschutzerklärung nennt jede Datenverarbeitung des Codes (`inhalte-datenschutz.json`) | ◐ | `pb-datenschutz` |
 | Nutzungsbedingungen: Zahl der Leistungen wie in der App, kein Konto/Server | ✓ | `pb-nutzung` |
 | Jeder Wert in R (src/rules.js) mit Quelle und Datum; Rechtsstand in Store/Website = R.stand | ◐ | `pb-quellen` |
-| Paketbau bricht bei Demo-Lizenzschlüssel ab | ◐ | `pb-bauwaechter` |
-| „Alles löschen“ entfernt jeden lotse-Schlüssel aus dem Code; alter Stand wird übernommen (alle drei Fassungen) | ◐ | `pb-loeschen` |
+| Paketbau bricht bei Demo-Lizenzschlüssel ab (Trockenlauf geprüft; bewusster Testbau nur mit `TESTBAU=1`) | ✓ | `pb-bauwaechter` |
+| „Alles löschen“ entfernt jeden lotse-Schlüssel aus dem Code außer Sprache, Anzeige und „Automatisch löschen“ (Liste BLEIBT mit Grund, wie l.alleWas); Profi-Lizenz und Erinnerungen werden mitgelöscht; alter Stand wird übernommen (alle drei Fassungen) | ✓ | `pb-loeschen` |
 | CSV-Ausgaben mit Formelschutz | ✓ | `pb-csv` |
 | Keine Fremdverbindungen in allen drei Fassungen | ✓ | `pb-netz` |
 | Startgröße der Start-Version unter 3 MB | ✓ | `pb-startgroesse` |

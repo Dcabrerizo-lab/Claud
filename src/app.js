@@ -4391,10 +4391,15 @@
   function angabenLoeschen(alle) {
     clearTimeout(saveTimer); saveTimer = null;
     if (alle) tresor.allesLoeschen(); else Vorgaenge.DATEN.forEach(function (k) { Store.remove(k); });
-    if (alle) StoreRoh.remove('lotse.fristTag'); // Merker der Fristen (nur ein Datum); die Einstellung lotse.fristHinweis bleibt wie die PIN
-    // Enddaten gesperrter Vorgänge für die Erinnerungen (lotse.fristPushTage) gehören zu den gelöschten Vorgängen (Vertriebsreife-Prüfung 12.12.2026,
-    // Fund 8). Ist die Erinnerung an, schreibt src/fristen.js den Merker beim nächsten Planen neu – nur noch mit den Daten, die es noch gibt.
-    if (alle) StoreRoh.remove('lotse.fristPushTage');
+    // „Alles auf diesem Gerät löschen“ hält, was es sagt (l.alleWas: „Sprache, Anzeige und Automatisch löschen bleiben“; Prüfbibliothek
+    // test/pruefbibliothek/inhalte-technik.js [pb-loeschen], Liste BLEIBT): außer diesen Einstellungen geht jeder lotse-Schlüssel – Merker,
+    // Hinweise, Erinnerungen samt Enddaten (lotse.fristPushTage, Vertriebsreife 12.12.2026 Fund 8), Bildschirmfoto-Erlaubnis und Profi-Lizenz.
+    if (alle) {
+      ['lotse.fristTag', 'lotse.fristen', 'lotse.ack', 'lotse.umfangHinweis', 'lotse.fotosErlaubt', 'lotse.profiZeit'].forEach(function (k) { StoreRoh.remove(k); });
+      if (window.FristenOrdner && FristenOrdner.zuruecksetzen) FristenOrdner.zuruecksetzen(); else ['lotse.fristHinweis', 'lotse.fristPush', 'lotse.fristPushTage'].forEach(function (k) { StoreRoh.remove(k); });
+      if (window.SoloProfi && window.SoloProfi.entfernen) window.SoloProfi.entfernen(); else StoreRoh.remove('lotse.profi');
+      fotosErlaubt = false; schutzAnwenden();
+    }
     vgNeuLaden();
   }
   // Start-Version (Vertriebsreife-Prüfung 12.12.2026, Fund 2): Bestandskunden mit gespeicherten Angaben aus ausgeblendeten Bereichen (Haushaltsbuch,

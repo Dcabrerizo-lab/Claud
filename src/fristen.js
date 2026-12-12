@@ -764,6 +764,13 @@ var FristenOrdner = (function () {
     if (ctx.roh) ctx.roh.get('lotse.fristHinweis', function (v) { erlaubt = v !== '0'; schalterSetzen(); mitPush(); });
     else mitPush();
   }
+  // „Alles auf diesem Gerät löschen“: Einstellungen der Erinnerungen auf den Anfang (Hinweis beim Öffnen an, Push nie gefragt) und gespeicherte
+  // Enddaten weg; geplante Benachrichtigungen werden beim nächsten Planen entfernt (pushAn null: kein Plan)
+  function zuruecksetzen() {
+    erlaubt = true; pushAn = null; pushCache = {};
+    if (ctx && ctx.roh && ctx.roh.remove) ['lotse.fristHinweis', 'lotse.fristPush', 'lotse.fristPushTage'].forEach(function (k) { ctx.roh.remove(k); });
+    schalterSetzen(); pushSchalter(); pushPlanen();
+  }
   // Nach einem Wechsel des Vorgangs (oder Löschen): Liste des geöffneten Vorgangs neu lesen, ohne zu schreiben
   function neuLaden() {
     if (!ctx) return;
@@ -779,7 +786,7 @@ var FristenOrdner = (function () {
     dauerAusText: dauerAusText, zeigen: zeigen, spaeterTag: spaeterTag, schluessel: schluessel, normiere: normiere, eintragSauber: eintragSauber,
     ARTEN: ARTEN, STELLEN: STELLEN, WORTE: WORTE, MAX: MAX, TITEL_MAX: TITEL_MAX, pushTermine: pushTermine,
     // Oberfläche
-    speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, render: render, stand: stand, offeneTexte: offeneTexte, startHinweis: startHinweis,
+    speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, zuruecksetzen: zuruecksetzen, render: render, stand: stand, offeneTexte: offeneTexte, startHinweis: startHinweis,
     neu: function () { if (bereit()) neuZeichnen(); },
     pushPlanen: pushPlanen, pushStatus: function () { return pushAn; },
     sprache: function () { if (!bereit()) return; render(); pushSchalter(); pushPlanen(); var s = $('friStart'); if (s && s.getAttribute('data-art') === 'hinweis') startHinweisZeichnen(false); },

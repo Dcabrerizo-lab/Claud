@@ -18,43 +18,6 @@
    "seit": "2026-12-12"
   },
   {
-   "id": "bau-demo",
-   "test": "pb-technik",
-   "fundstelle": "tools/paket-bauen.sh: kein Abbruch bei \"demo\": true in erweiterungen/lizenz-schluessel.json, kein Schalter für Testbauten (Vertriebsreife 12.12.2026; PR #334 hat es nicht behoben)",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "loeschen-rest",
-   "test": "pb-technik",
-   "ids": [
-    "loeschen-voll",
-    "loeschen-start",
-    "loeschen-pflege"
-   ],
-   "liste": [
-    "lotse.ack",
-    "lotse.autoGefragt",
-    "lotse.beratung",
-    "lotse.checkWeg",
-    "lotse.deNetz",
-    "lotse.einfachSprache",
-    "lotse.fotosErlaubt",
-    "lotse.fristHinweis",
-    "lotse.fristPush",
-    "lotse.fristPushTage",
-    "lotse.fristen",
-    "lotse.lang",
-    "lotse.profi",
-    "lotse.profiZeit",
-    "lotse.thema",
-    "lotse.umfangHinweis",
-    "lotse.vorgaenge",
-    "lotse.zweisprachig"
-   ],
-   "fundstelle": "src/app.js angabenLoeschen(true) / src/vorgaenge.js allesLoeschen(): diese Schlüssel bleiben nach „Alles löschen“ (Einstellungen, Hinweis-Merker, Lizenz lotse.profi, lotse.vorgaenge mit Einstellung). Gewollte Einstellungen mit Grund in BLEIBT (inhalte-technik.js) eintragen, den Rest mitlöschen (Vertriebsreife 12.12.2026)",
-   "seit": "2026-12-12"
-  },
-  {
    "id": "r-quelle-datum",
    "test": "pb-quellen",
    "liste": [
