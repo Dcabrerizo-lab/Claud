@@ -1,6 +1,6 @@
 # Geschlossener Test mit der Lebenshilfe (Fürth/Nürnberg)
 
-Stand: 03.12.2026. Für die Start-Version 1.11.0 (Build 154 oder neuer). Dauer: **2–3 Wochen**.
+Stand: 03.12.2026. Für die Start-Version 1.11.1 (Build 155 oder neuer, gebaut 08.12.2026). Dauer: **2–3 Wochen**.
 Ziel: echte Nutzerinnen und Nutzer (auch mit Lernschwierigkeiten, Einfache Sprache) und Fachkräfte probieren SoLo aus, bevor die App in den Verkauf geht.
 
 ## Ablauf für David

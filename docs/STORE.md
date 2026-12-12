@@ -14,7 +14,7 @@ Jedes Textfeld steht in einem eigenen Kasten zum Kopieren. Die Zahl in Klammern 
 | Kategorie | Play: *Finanzen* · iOS: *Finanzen* (Zweitkategorie *Dienstprogramme*) |
 | Altersfreigabe | Ab 0 / 4+ (keine kritischen Inhalte) |
 | Preis | 1,49 € einmalig (Play Console: „Mit Google Play monetarisieren“), keine In-App-Käufe, keine Werbung, kein Abo. Tester bekommen Gutscheincodes. |
-| Anbieter | Google Play: David Cabrerizo · Apple App Store: Natascha Cabrerizo y Polo (Inhaberin des Apple-Entwicklerkontos). Die App zeigt im Impressum auf dem iPhone automatisch ihren Namen. |
+| Anbieter | Google Play: David Cabrerizo y Polo · Apple App Store: Natascha Cabrerizo y Polo (Inhaberin des Apple-Entwicklerkontos). Die App zeigt im Impressum auf dem iPhone automatisch ihren Namen. |
 | Datenschutz-URL Apple | `https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html` |
 | Datenschutz-URL Google | `https://dcabrerizo-lab.github.io/Claud/datenschutz.html` (GitHub Pages aus dem Ordner `docs/`) |
 | Support-URL (beide) | `https://dcabrerizo-lab.github.io/Claud/` |
@@ -89,11 +89,11 @@ Keine Anmeldung, keine Server, keine Werbung, kein Tracking. Alles wird offline 
 Für ganz Deutschland
 Per Postleitzahl nennt SoLo für viele Leistungen die zuständige Stelle mit Anschrift, bundesweit; sonst die Art der Stelle.
 
-Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch entscheidet immer die zuständige Stelle. Rechtsstand: November 2026.
+Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch entscheidet immer die zuständige Stelle. Rechtsstand 2026.
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.966 Zeichen)
+(3.956 Zeichen)
 
 ### Neuigkeiten in dieser Version (max. 500)
 
@@ -118,7 +118,7 @@ Neu: Pflege in 11 Sprachen (Paschtu und Somali folgen). Die Antragsmappe führt 
 |---|---|
 | Befund im Code (Stand 02.12.2026) | Gebündelte Texterkennung `com.google.mlkit:text-recognition:16.0.1` (`app/android/app/build.gradle`, Modell in der App, kein Download über Play-Dienste). ML Kit meldet laut Google Diagnose- und Nutzungsdaten über die Bibliothek „Google Datatransport“ (Backend „cct“). `app/android/app/src/main/AndroidManifest.xml` entfernt den einzigen Sendeweg (`TransportBackendDiscovery`, `tools:node="remove"`); ohne Backend verwirft Datatransport jedes Ereignis, bevor es gespeichert oder gesendet würde. Die Planungsdienste bleiben (alte Ereignisse werden gelöscht, kein Absturz). `google-services` ist nicht aktiv (keine `google-services.json`); keine Firebase-, Analyse- oder Werbe-Bibliothek. |
 | Belege | `test/test-datatransport.js` (Quell-Manifest, jede CI) und `tools/apk-pruefen.sh` (fertige Debug-APK mit aapt2: kein `TransportBackendDiscovery`, kein Backend „cct“, `allowBackup` aus; CI-Schritt „Keine Diagnosedaten an Google (Datatransport ohne Backend)“ bei jedem Android-Bau). Das Store-Bundle entsteht aus demselben Manifest (Release unterscheidet sich durch R8 und Signatur, nicht im Manifest). **Offen:** Netzmitschnitt am Gerät/Emulator beim Scannen – bestätigt den Befund zusätzlich; wer ganz vorsichtig sein will, stellt erst danach um. |
-| Erhebt oder teilt die App Nutzerdaten? | **Ab Build 154 (erste Version mit entferntem Sendeweg): Erhebt: Nein. Teilt: Nein.** Begründung: Kein Datum verlässt das Gerät durch SoLo; die Angaben bleiben verschlüsselt auf dem Gerät (Schlüssel im Android-Keystore). Daten verlassen das Gerät nur, wenn der Nutzer selbst teilt (PDF, SoLo-Datei mit Weitergabe-Code, QR-Code) – vom Nutzer veranlasstes Teilen gilt nach der Play-Hilfe nicht als Erhebung. Links öffnen den Browser. |
+| Erhebt oder teilt die App Nutzerdaten? | **Ab Build 155 (1.11.1, erste gebaute Version mit entferntem Sendeweg, 08.12.2026): Erhebt: Nein. Teilt: Nein.** Begründung: Kein Datum verlässt das Gerät durch SoLo; die Angaben bleiben verschlüsselt auf dem Gerät (Schlüssel im Android-Keystore). Daten verlassen das Gerät nur, wenn der Nutzer selbst teilt (PDF, SoLo-Datei mit Weitergabe-Code, QR-Code) – vom Nutzer veranlasstes Teilen gilt nach der Play-Hilfe nicht als Erhebung. Links öffnen den Browser. |
 | Bisherige Angabe (Build 153 und älter) | „Erhebt: Ja. Teilt: Nein.“ – „App-Informationen und Leistung“ → „Diagnose“ und „Geräte- oder andere IDs“ (Kennung je Installation), Zweck Analyse. Gilt weiter, solange in einem Track noch ein Build ≤ 153 aktiv ist; erst nach dem Wechsel aller Tracks auf ≥ 154 umstellen. |
 | Daten verschlüsselt übertragen? | Es werden keine Daten übertragen. |
 | Können Nutzer das Löschen beantragen? | Ja für die Angaben in der App: „Angaben löschen“ (geöffneter Vorgang), „Alles auf diesem Gerät löschen“ (alle Vorgänge und PIN) oder Deinstallation. Von Builds ≤ 153 früher gesendete Diagnosedaten liegen bei Google und hängen an keinem Konto in SoLo. |
@@ -157,7 +157,7 @@ Welche Hilfen stehen dir zu? Prüfe 32 Sozialleistungen, lass Briefe vom Amt nac
 
 ### Beschreibung (max. 4.000)
 
-Gleicher Text wie bei Google Play (siehe oben, Abschnitt „Vollständige Beschreibung“). App Store Connect zeigt ebenfalls keine Formatierung. Damit stehen Quellenzeile und Behörden-Hinweis auch hier (3.966 Zeichen).
+Gleicher Text wie bei Google Play (siehe oben, Abschnitt „Vollständige Beschreibung“). App Store Connect zeigt ebenfalls keine Formatierung. Damit stehen Quellenzeile und Behörden-Hinweis auch hier (3.956 Zeichen).
 
 ### Schlüsselwörter (max. 100, kommagetrennt, ohne Leerzeichen)
 

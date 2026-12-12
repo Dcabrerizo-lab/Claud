@@ -2,8 +2,10 @@
 const { chromium } = require('playwright');
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
-const axePfad = require.resolve('axe-core/axe.min.js');
-const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html');
+const path = require('path');
+const { axePfad, pruefeSeite, bericht } = require('./a11y-pruefen.js');
+// Aufruf: node test/a11y.js [Datei]; ohne Angabe die Vollversion, in CI zusätzlich dist/solo-start.html (Start-Version, UMFANG=start)
+const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'));
 (async () => {
   const b = await chromium.launch();
   const out = [];
@@ -11,24 +13,7 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
     // bypassCSP: axe-core wird als Skript eingefügt; die Inhaltssicherheitsrichtlinie der Seite (CSP) prüft test/app-test.js
     const p = await (await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', colorScheme: schema, bypassCSP: true })).newPage(); await p.addInitScript(SF_ALLES);
     await p.goto('file://' + file);
-    const pruefe = async (name) => {
-      await p.addScriptTag({ path: axePfad });
-      const r = await p.evaluate(async () => {
-        const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } });
-        return res.violations.map((v) => ({ id: v.id, impact: v.impact, n: v.nodes.length, beispiel: v.nodes.slice(0, 2).map((x) => x.target.join(' ') + ' | ' + (x.failureSummary || '').split('\n').slice(1, 2).join('')) }));
-      });
-      // Tippflächen: jedes Bedienelement mind. 44 x 44 px (Apple HIG 44 pt, Material 48 dp; WCAG 2.5.5); Häkchen zählen mit ihrer Beschriftung, Links im Fließtext sind ausgenommen
-      const klein = await p.evaluate(() => [...document.querySelectorAll('button, a[href], input, select, summary')].filter((el) => {
-        const cs = getComputedStyle(el); const rc = el.getBoundingClientRect();
-        if (!rc.width || !rc.height || cs.visibility === 'hidden' || el.closest('[hidden]')) return false;
-        if (el.type === 'checkbox' || el.type === 'radio') { const l = el.closest('label') || (el.id && document.querySelector('label[for="' + el.id + '"]')); if (l && l.getBoundingClientRect().height >= 44) return false; if (el.closest('.seg')) return false; }
-        if (el.tagName === 'A' && cs.display === 'inline') return false;
-        if (el.closest('#mappeBody')) return false; // Druckseiten
-        return rc.height < 43.5;
-      }).map((el) => (el.id || el.tagName) + ' ' + Math.round(el.getBoundingClientRect().height) + 'px'));
-      if (klein.length) r.push({ id: 'tippflaeche-44', impact: 'serious', n: klein.length, beispiel: klein.slice(0, 5) });
-      out.push({ name: schema + ': ' + name, r });
-    };
+    const pruefe = async (name) => { out.push({ name: schema + ': ' + name, r: await pruefeSeite(p) }); };
     await pruefe('Startseite');
     await p.click('#goBriefe'); await pruefe('Brief prüfen');
     await p.click('#brief-pk'); await pruefe('Brief prüfen: Wahl scannen, einfügen, selbst eingeben'); await p.click('#elSelbst'); await p.evaluate(() => document.getElementById('pf-beispiel').click()); await pruefe('Brief prüfen: Pflegegutachten');
@@ -78,12 +63,5 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
     await pruefe('Einfache Version: Ergebnis');
   }
   await b.close();
-  let fehler = 0;
-  out.forEach((x) => {
-    if (!x.r.length) { console.log('ok   ' + x.name); return; }
-    fehler += x.r.length;
-    console.log('FAIL ' + x.name); x.r.forEach((v) => console.log('     ' + v.id + ' (' + v.impact + ', ' + v.n + 'x): ' + v.beispiel.join(' || ')));
-  });
-  console.log(fehler ? '\n' + fehler + ' Barrierefreiheits-Probleme' : '\nBarrierefreiheit (WCAG 2.2 AA, Best Practice, Tippflächen 44 px, axe-core): keine Probleme gefunden');
-  process.exit(fehler ? 1 : 0);
+  bericht(out, path.basename(file));
 })().catch((e) => { console.log('ABSTURZ', e.message); process.exit(1); });

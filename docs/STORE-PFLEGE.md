@@ -28,7 +28,7 @@ Die Texte gehen vor dem Start an den Anwalt (`docs/PRUEFUNG-ANWALT.md`, Fragen A
 | Feld | Vorschlag |
 |---|---|
 | App-Name (beide Stores) | **SoLo Pflege & Rente** (19 Zeichen). Unter dem Symbol: „SoLo Pflege“. Marke siehe `docs/PRUEFUNG-ANWALT.md`, D14 und P7. |
-| Anbieter | Google Play: David Cabrerizo. App Store: Natascha Cabrerizo y Polo. Wie bei SoLo (Frage C10). |
+| Anbieter | Google Play: David Cabrerizo y Polo. App Store: Natascha Cabrerizo y Polo. Wie bei SoLo (Frage C10). |
 | Datenschutz-URL | Google Play: `https://dcabrerizo-lab.github.io/Claud/datenschutz-pflege.html` · App Store: `https://dcabrerizo-lab.github.io/Claud/datenschutz-pflege-ios.html` (dieselben Adressen wie in der App) |
 | Support-URL / Website | `https://dcabrerizo-lab.github.io/Claud/pflege.html` (Kurzbeschreibung, Kontakt, häufige Fragen, Links zu Datenschutz und Impressum) |
 | Nutzungsbedingungen | **nicht eintragen.** Entwurf in `docs/entwuerfe/nutzungsbedingungen-pflege.html`, Veröffentlichung erst nach der Anwaltsprüfung (Entscheidung David). Bei Apple gilt bis dahin die Standard-Lizenzvereinbarung. |
