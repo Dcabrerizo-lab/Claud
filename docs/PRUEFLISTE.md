@@ -996,3 +996,31 @@ Ersetzt die Entscheidung „Pflege-App mit Vorlesen“ (24.11.2026) und „Vorle
 | Altes Vorlesetempo (`lotse.vorlesenTempo`) wird wie alle Werte verschlüsselt; nur die Sprache bleibt Klartext | ✓ | `geraet` (test/test-sicherheit-dom.js, test/test-geraet.js) |
 | Datenschutzerklärungen (SoLo und Pflege, Android/Web und iOS; Hauptordner, `site/`, `docs/`): Absatz „Vorlesen“ und Vorlesetempo gestrichen, Stand 8. Dezember 2026 | ✓ | `recht-pflege` (test/test-variante-recht.js) |
 | Store-Texte (Start 13 Sprachen, volle Fassung 13 Sprachen, Pflege 11 Sprachen): kein Vorlesen in Beschreibung, Neuigkeiten, Schlüsselwörtern, Werbetext, Apple-Notizen | ✓ | `store-pflege` (test/test-variante-recht.js; SoLo: test/test-store-start.js, test/test-store-sprachen.js) |
+
+## Prüfbibliothek Inhalte (12.12.2026, Stufe 1 der Prüfpyramide: `test/pruefbibliothek/inhalte-*.js`, alle drei Fassungen)
+
+Bekannte Funde stehen in `test/pruefbibliothek/inhalte-bekannte-funde.json` (GELB, Test grün); ein neuer Fund ist ROT, ein behobener Fund ohne gelöschten Eintrag ebenfalls.
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Sprachen je Fassung: dieselben Zahlen, Beträge, Paragrafen, Daten und Platzhalter wie das Deutsch der Fassung; Einfache Sprache ohne neue Zahlen/Platzhalter | ✓ | `pb-sprachen-zahlen` |
+| Glossar verbotener Fehlübersetzungen (`inhalte-glossar.json`, erweiterbar: Somali „nafaqo“, Türkisch „Olası“, Französisch „opposition“, „Bürgergeld“) | ✓ | `pb-glossar` |
+| Anrede je Sprache: SoLo duzt (Deutsch, Einfache Sprache, ro, fr, ru, uk, pl), fa/fa-AF/ps höflich, Pflege siezt | ✓ | `pb-anrede` |
+| Schreibrichtung rtl genau für ar, fa, fa-AF, ps in jeder Fassung | ✓ | `pb-rtl` |
+| Store SoLo Pflege & Rente verspricht keine ausgeblendeten Bereiche | ✓ | `pb-store-pflege` |
+| Zeitangaben in Store und Website wie in der App | ✓ | `pb-zeit` |
+| Stand-Angaben nicht in der Zukunft (älter als 12 Monate: Warnung) | ✓ | `pb-stand` |
+| Versionsnummern in CLAUDE.md, STATUS.md, docs/*.md, package.json widerspruchsfrei | ◐ | `pb-version` |
+| Impressum je Fassung vollständig (Name, Anschrift, E-Mail) | ✓ | `pb-impressum` |
+| Anbieter-Name „David Cabrerizo y Polo“ und Anschrift überall gleich | ◐ | `pb-name` |
+| Rechtstexte von SoLo duzen | ✓ | `pb-anrede-recht` |
+| Datenschutzerklärung nennt jede Datenverarbeitung des Codes (`inhalte-datenschutz.json`) | ◐ | `pb-datenschutz` |
+| Nutzungsbedingungen: Zahl der Leistungen wie in der App, kein Konto/Server | ✓ | `pb-nutzung` |
+| Jeder Wert in R (src/rules.js) mit Quelle und Datum; Rechtsstand in Store/Website = R.stand | ◐ | `pb-quellen` |
+| Paketbau bricht bei Demo-Lizenzschlüssel ab | ◐ | `pb-bauwaechter` |
+| „Alles löschen“ entfernt jeden lotse-Schlüssel aus dem Code; alter Stand wird übernommen (alle drei Fassungen) | ◐ | `pb-loeschen` |
+| CSV-Ausgaben mit Formelschutz | ✓ | `pb-csv` |
+| Keine Fremdverbindungen in allen drei Fassungen | ✓ | `pb-netz` |
+| Startgröße der Start-Version unter 3 MB | ✓ | `pb-startgroesse` |
+| Briefdatum in weiteren Schreibweisen (Wochentag, Monat abgekürzt, ohne führende Null) | ◐ | `pb-brief-datum` |
+| Briefe ohne Entscheidung (Anhörung, Mitwirkung, Einladung, Erinnerung) sind kein Bescheid | ✓ | `pb-brief-art` |
