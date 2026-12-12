@@ -1,0 +1,4030 @@
+{
+ "fassungen": {
+  "start": [
+   {
+    "seite": "start",
+    "weg": []
+   },
+   {
+    "seite": "Blatt suFenster",
+    "weg": [
+     {
+      "id": "suLupeStart",
+      "tag": "button",
+      "text": "Suchen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "Blatt hilfeFenster",
+    "weg": [
+     {
+      "id": "hilfeStart",
+      "tag": "button",
+      "text": "Hilfe",
+      "tk": "hilfe.knopf",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "leistungen",
+    "weg": [
+     {
+      "id": "goLeistungen",
+      "tag": "button",
+      "text": "Welche Hilfen stehen mir zu? Etwa 5 Minuten · ohne",
+      "tk": "home.leistungen",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/sicher",
+    "weg": [
+     {
+      "id": "startSicher",
+      "tag": "button",
+      "text": "Deine Angaben bleiben auf diesem Gerät, solange du",
+      "tk": "home.sicher",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ordner",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Fristen & Anträge",
+      "tk": "nav.ordner",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflege/q0",
+    "weg": [
+     {
+      "id": "goLeistungen",
+      "tag": "button",
+      "text": "Welche Hilfen stehen mir zu? Etwa 5 Minuten · ohne",
+      "tk": "home.leistungen",
+      "nr": 0
+     },
+     {
+      "id": "paStart",
+      "tag": "button",
+      "text": "Pflegegrad selbst einschätzen",
+      "tk": "pa.start",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/jc",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-jc",
+      "tag": "button",
+      "text": "Jobcenter Grundsicherungsgeld (früher Bürgergeld) ",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/sa",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-sa",
+      "tag": "button",
+      "text": "Sozialamt Grundsicherung im Alter, Sozialhilfe ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/wg",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-wg",
+      "tag": "button",
+      "text": "Wohngeldstelle Wohngeld ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/fk",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-fk",
+      "tag": "button",
+      "text": "Familienkasse Bescheid über Kinderzuschlag ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/pk",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-pk",
+      "tag": "button",
+      "text": "Pflegekasse Pflegegrad, Gutachten, Höherstufung ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/vm",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-vm",
+      "tag": "button",
+      "text": "Vermieter Nebenkostenabrechnung ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/ab",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Mahnung,",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ordner/fristen",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Fristen & Anträge",
+      "tk": "nav.ordner",
+      "nr": 0
+     },
+     {
+      "id": "or-fristliste",
+      "tag": "button",
+      "text": "Fristen Keine offene Frist ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ordner/antraege",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Fristen & Anträge",
+      "tk": "nav.ordner",
+      "nr": 0
+     },
+     {
+      "id": "or-antraege",
+      "tag": "button",
+      "text": "Meine Anträge Noch keine Anträge. Wähle nach dem C",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/anzeige",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Anzeige und Sprache Deutsch ›",
+      "tk": "set.anzeige.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/erinnern",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Erinnerungen An ›",
+      "tk": "set.erinnern.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/fach",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Für Fachkräfte Beratungsmodus: Aus ›",
+      "tk": "set.fach.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/about",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Über die App Version 1.11.1 · Impressum, Datenschu",
+      "tk": "set.about.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/an",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Mahnung,",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-an",
+      "tag": "button",
+      "text": "Brief mit Frist oder Mahnung Frist finden, Mahnbes",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/af",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Mahnung,",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-af",
+      "tag": "button",
+      "text": "Antragsformular Antrag vorbereiten, amtliches Form",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste1",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "1",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste2",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "2",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste3",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "3",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste4",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "4",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste5",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "5",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste0",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Noch keiner",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg1",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "1",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg2",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "2",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg3",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "3",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg4",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "4",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg5",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "5",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg0",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Noch keiner",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   }
+  ],
+  "voll": [
+   {
+    "seite": "start",
+    "weg": []
+   },
+   {
+    "seite": "Blatt suFenster",
+    "weg": [
+     {
+      "id": "suLupeStart",
+      "tag": "button",
+      "text": "Suchen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "Blatt hilfeFenster",
+    "weg": [
+     {
+      "id": "hilfeStart",
+      "tag": "button",
+      "text": "Hilfe",
+      "tk": "hilfe.knopf",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "leistungen",
+    "weg": [
+     {
+      "id": "goLeistungen",
+      "tag": "button",
+      "text": "Welche Hilfen stehen mir zu? Etwa 5 Minuten · ohne",
+      "tk": "home.leistungen",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ausziehen",
+    "weg": [
+     {
+      "id": "goAusziehen",
+      "tag": "button",
+      "text": "Ich ziehe aus Checklisten, Geld, Hilfen",
+      "tk": "az.kachel",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/sicher",
+    "weg": [
+     {
+      "id": "startSicher",
+      "tag": "button",
+      "text": "Deine Angaben bleiben auf diesem Gerät, solange du",
+      "tk": "home.sicher",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ordner",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Ordner",
+      "tk": "nav.ordner",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflege/q0",
+    "weg": [
+     {
+      "id": "goLeistungen",
+      "tag": "button",
+      "text": "Welche Hilfen stehen mir zu? Etwa 5 Minuten · ohne",
+      "tk": "home.leistungen",
+      "nr": 0
+     },
+     {
+      "id": "paStart",
+      "tag": "button",
+      "text": "Pflegegrad selbst einschätzen",
+      "tk": "pa.start",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/jc",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-jc",
+      "tag": "button",
+      "text": "Jobcenter Grundsicherungsgeld (früher Bürgergeld) ",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/sa",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-sa",
+      "tag": "button",
+      "text": "Sozialamt Grundsicherung im Alter, Sozialhilfe ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/wg",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-wg",
+      "tag": "button",
+      "text": "Wohngeldstelle Wohngeld ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/fk",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-fk",
+      "tag": "button",
+      "text": "Familienkasse Bescheid über Kinderzuschlag ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/pk",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-pk",
+      "tag": "button",
+      "text": "Pflegekasse Pflegegrad, Gutachten, Höherstufung ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/vm",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-vm",
+      "tag": "button",
+      "text": "Vermieter Nebenkostenabrechnung ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/ab",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/dringend",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pfaendung/0",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Was bleibt mir? Pfändung vom Lohn oder Konto ausre",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "schulden",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Meine Schulden-Liste Alle Schulden auf einen Blick",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/inkasso",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Post vom Inkasso Brief prüfen und antworten",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Geld planen Haushaltsplan, Abschlag und Spart",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/hilfe",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Schuldnerberatung Finden, vorbereiten, Wartezeit n",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ausziehen/offen",
+    "weg": [
+     {
+      "id": "goAusziehen",
+      "tag": "button",
+      "text": "Ich ziehe aus Checklisten, Geld, Hilfen",
+      "tk": "az.kachel",
+      "nr": 0
+     },
+     {
+      "id": "az-geh-vorher",
+      "tag": "button",
+      "text": "Bevor du ausziehst Planen, suchen, Vertrag prüfen ",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ordner/fristen",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Ordner",
+      "tk": "nav.ordner",
+      "nr": 0
+     },
+     {
+      "id": "orFristNeu",
+      "tag": "button",
+      "text": "Frist eintragen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/anzeige",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Anzeige und Sprache Deutsch ›",
+      "tk": "set.anzeige.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/erinnern",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Erinnerungen An ›",
+      "tk": "set.erinnern.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/fach",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Für Fachkräfte Beratungsmodus: Aus ›",
+      "tk": "set.fach.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/about",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Über die App Version 1.11.1 · Impressum, Datenschu",
+      "tk": "set.about.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste1",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "1",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste2",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "2",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste3",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "3",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste4",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "4",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste5",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "5",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste0",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Noch keiner",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/an",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-an",
+      "tag": "button",
+      "text": "Brief mit Frist oder Mahnung Frist finden, Mahnbes",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/af",
+    "weg": [
+     {
+      "id": "goBriefe",
+      "tag": "button",
+      "text": "Ich habe einen Brief bekommen Bescheid, Abrechnung",
+      "tk": "home.brief",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-af",
+      "tag": "button",
+      "text": "Antragsformular ausfüllen Felder erklären lassen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/dringend-check",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Was ist zuerst dran? 7 Fragen, etwa 1 Minute",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/dringend-konto",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Konto ist gepfändet",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/dringend-strom",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Strom- oder Gassperre droht",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/dringend-mahn",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mahnbescheid vom Gericht",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/dringend-miete",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Wohnung gekündigt oder Mietschulden",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/dringend-geld",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Geldstrafe: Haft droht",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pfaendung/lohn1",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Was bleibt mir? Pfändung vom Lohn oder Konto ausre",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Lohn wird gepfändet Auch Rente oder Arbeitslo",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pfaendung/konto1",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Was bleibt mir? Pfändung vom Lohn oder Konto ausre",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Freibetrag auf dem P-Konto ausrechnen Die Bank spe",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pfaendung/besch1",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Was bleibt mir? Pfändung vom Lohn oder Konto ausre",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Bescheinigung für das P-Konto Bitte an Familienkas",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "haushalt",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Meine Schulden-Liste Alle Schulden auf einen Blick",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sl-hh",
+      "tag": "button",
+      "text": "Haushaltsplan Was kommt rein, was geht raus? Plan,",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "schulden/e1",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Meine Schulden-Liste Alle Schulden auf einen Blick",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sl-neu",
+      "tag": "button",
+      "text": "Schuld eintragen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/inkasso-pruef",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Post vom Inkasso Brief prüfen und antworten",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Stimmt der Brief? 6 Punkte zum Abhaken",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/inkasso-schreiben",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Post vom Inkasso Brief prüfen und antworten",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Schreiben an Gläubiger Muster zum Ausfüllen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/inkasso-rate",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Post vom Inkasso Brief prüfen und antworten",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Raten anbieten Erst rechnen, dann zusagen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-energie",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Geld planen Haushaltsplan, Abschlag und Spart",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Energie-Check: Abschlag und Tarif Nachzahlung früh",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-strom",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Geld planen Haushaltsplan, Abschlag und Spart",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Strom Weniger verbrauchen, Nachzahlung vermeiden",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-heizen",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Geld planen Haushaltsplan, Abschlag und Spart",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Heizen Warm bleiben und weniger zahlen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-essen",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Geld planen Haushaltsplan, Abschlag und Spart",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Günstig und gesund essen Einkaufen, Reste, Tafel",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-vertraege",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Geld planen Haushaltsplan, Abschlag und Spart",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Verträge und Sozialtarife Befreiungen, Sozialticke",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/hilfe-finden",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Schuldnerberatung Finden, vorbereiten, Wartezeit n",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Beratungsstelle finden Kostenlos, in deiner Nähe",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/hilfe-termin",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Schuldnerberatung Finden, vorbereiten, Wartezeit n",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Bis zum Termin 6 Dinge, die du jetzt tun kannst",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/hilfe-mappe",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Schuldnerberatung Finden, vorbereiten, Wartezeit n",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Beratungsmappe Alles für den Termin",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/hilfe-ablauf",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Schuldnerberatung Finden, vorbereiten, Wartezeit n",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Ablauf und Privatinsolvenz In einfachen Schritten",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg1",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "1",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg2",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "2",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg3",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "3",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg4",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "4",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg5",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "5",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg0",
+    "weg": [
+     {
+      "id": "goPflege",
+      "tag": "button",
+      "text": "Pflege Pflegegrad, Unterstützungsleistungen",
+      "tk": "home.pflege",
+      "nr": 0
+     },
+     {
+      "id": "pu-hilfe",
+      "tag": "button",
+      "text": "Welche Unterstützung gibt es? Geld, Budgets und Hi",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Noch keiner",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-energie-abschlag-strom",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Strom- oder Gassperre droht",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Abschlag prüfen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/dringend-strom-brief",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Strom- oder Gassperre droht",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mit dem Versorger Raten vereinbaren",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/dringend-miete-brief",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Wohnung gekündigt oder Mietschulden",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Antrag auf Übernahme der Mietschulden",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pfaendung/lohn2",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Was bleibt mir? Pfändung vom Lohn oder Konto ausre",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Lohn wird gepfändet Auch Rente oder Arbeitslo",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "0",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pfaendung/konto2",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Was bleibt mir? Pfändung vom Lohn oder Konto ausre",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Freibetrag auf dem P-Konto ausrechnen Die Bank spe",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "0",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/inkasso-schreiben-w",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Post vom Inkasso Brief prüfen und antworten",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Schreiben an Gläubiger Muster zum Ausfüllen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Bitte um Geduld Ich bereite eine Schuldnerberatung",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-energie-tarif-strom",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Geld planen Haushaltsplan, Abschlag und Spart",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Energie-Check: Abschlag und Tarif Nachzahlung früh",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Tarife vergleichen Ist ein anderer Tarif günstiger",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-energie-abschlag-gas",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Strom- oder Gassperre droht",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Abschlag prüfen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "gs-e-abschlag-gas-k",
+      "tag": "button",
+      "text": "Gas (Heizung)",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pfaendung/konto3",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Was bleibt mir? Pfändung vom Lohn oder Konto ausre",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Freibetrag auf dem P-Konto ausrechnen Die Bank spe",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "0",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "0",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-energie-tarif-gas",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Geld planen Haushaltsplan, Abschlag und Spart",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Energie-Check: Abschlag und Tarif Nachzahlung früh",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Tarife vergleichen Ist ein anderer Tarif günstiger",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "gs-e-tarif-gas-k",
+      "tag": "button",
+      "text": "Gas (Heizung)",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   }
+  ],
+  "pflege": [
+   {
+    "seite": "start",
+    "weg": []
+   },
+   {
+    "seite": "Blatt suFenster",
+    "weg": [
+     {
+      "id": "suLupeStart",
+      "tag": "button",
+      "text": "Suchen",
+      "tk": "su.suchen",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "Blatt hilfeFenster",
+    "weg": [
+     {
+      "id": "hilfeStart",
+      "tag": "button",
+      "text": "Hilfe",
+      "tk": "hilfe.knopf",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/selbst",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/angeh",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ordner",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Ordner",
+      "tk": "nav.ordner",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/was",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-check",
+      "tag": "button",
+      "text": "Was steht mir zu? In wenigen Minuten prüfen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/pflegegrad",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/angHilfe",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "varSprechenMehr",
+      "tag": "button",
+      "text": "",
+      "tk": "sux.sprechen.mehr",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/hilfen",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     },
+     {
+      "id": "sen-angeh-hilfen",
+      "tag": "button",
+      "text": "Hilfen für pflegende Angehörige Auszeit, Arbeit, R",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "leistungen",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     },
+     {
+      "id": "sen-angeh-check",
+      "tag": "button",
+      "text": "Hilfen für Ihren Angehörigen Grundsicherung, Wohng",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ordner/fristen",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Ordner",
+      "tk": "nav.ordner",
+      "nr": 0
+     },
+     {
+      "id": "orFristNeu",
+      "tag": "button",
+      "text": "Frist eintragen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/sicher",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Ordner",
+      "tk": "nav.ordner",
+      "nr": 0
+     },
+     {
+      "id": "vgZuSicher",
+      "tag": "button",
+      "text": "PIN-Sperre und automatisch löschen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/anzeige",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Anzeige und Sprache Deutsch ›",
+      "tk": "set.anzeige.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/erinnern",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Erinnerungen An ›",
+      "tk": "set.erinnern.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/about",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Über die App Version 1.0.0 · Impressum, Datenschut",
+      "tk": "set.about.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/fach",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Für Fachkräfte Beratungsmodus: Aus ›",
+      "tk": "set.fach.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/grp0",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-check",
+      "tag": "button",
+      "text": "Was steht mir zu? In wenigen Minuten prüfen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Pflege Pflegegeld, Hilfe zur Pflege",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/grp1",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-check",
+      "tag": "button",
+      "text": "Was steht mir zu? In wenigen Minuten prüfen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Geld zum Leben Grundsicherung, Wohngeld, Rente",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/grp2",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-check",
+      "tag": "button",
+      "text": "Was steht mir zu? In wenigen Minuten prüfen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Ausweis und Steuer Schwerbehindertenausweis, Steue",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/grp3",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-check",
+      "tag": "button",
+      "text": "Was steht mir zu? In wenigen Minuten prüfen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Kosten sparen Rundfunkbeitrag, Zuzahlungen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflege/q0",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-schaetzen",
+      "tag": "button",
+      "text": "Pflegegrad einschätzen In etwa 10 bis 15 Minuten",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/antrag",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-antrag",
+      "tag": "button",
+      "text": "Pflegegrad beantragen In 5 Schritten",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/sa",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-sa",
+      "tag": "button",
+      "text": "Sozialamt Grundsicherung im Alter, Sozialhilfe ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/wg",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-wg",
+      "tag": "button",
+      "text": "Wohngeldstelle Wohngeld ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/pk",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-pk",
+      "tag": "button",
+      "text": "Pflegekasse Pflegegrad, Gutachten, Höherstufung ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/rv",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-rv",
+      "tag": "button",
+      "text": "Deutsche Rentenversicherung Rentenbescheid, Erwerb",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/va",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-va",
+      "tag": "button",
+      "text": "Versorgungsamt Grad der Behinderung, Schwerbehinde",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/kk",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-kk",
+      "tag": "button",
+      "text": "Krankenkasse Zuzahlung, Hilfsmittel, Ablehnung ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/vm",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-vm",
+      "tag": "button",
+      "text": "Vermieter Nebenkostenabrechnung ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/ab",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/angEntl",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     },
+     {
+      "id": "sen-angeh-hilfen",
+      "tag": "button",
+      "text": "Hilfen für pflegende Angehörige Auszeit, Arbeit, R",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Entlastung im Alltag Vertretung, Tagespflege, Hilf",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/angArbeit",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     },
+     {
+      "id": "sen-angeh-hilfen",
+      "tag": "button",
+      "text": "Hilfen für pflegende Angehörige Auszeit, Arbeit, R",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Arbeit und Pflege Freistellung im Notfall, Pflegez",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/angSchutz",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     },
+     {
+      "id": "sen-angeh-hilfen",
+      "tag": "button",
+      "text": "Hilfen für pflegende Angehörige Auszeit, Arbeit, R",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Ihre Absicherung Rente, Unfall- und Arbeitslosenve",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste1",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "1",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste2",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "2",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste3",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "3",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste4",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "4",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste5",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "5",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste0",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Noch keiner",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/an",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-an",
+      "tag": "button",
+      "text": "Brief mit Frist oder Mahnung Frist finden, Mahnbes",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/af",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-af",
+      "tag": "button",
+      "text": "Antragsformular ausfüllen Felder erklären lassen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg1",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "1",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg2",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "2",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg3",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "3",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg4",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "4",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg5",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "5",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg0",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Noch keiner",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pfaendung/0",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-an",
+      "tag": "button",
+      "text": "Brief mit Frist oder Mahnung Frist finden, Mahnbes",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "an-pfaendung",
+      "tag": "button",
+      "text": "Pfändung: Was muss mir bleiben? (Rechner)",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   }
+  ]
+ },
+ "_hinweis": "Seitenkarte der Prüfbibliothek Oberfläche: Klickweg zu jeder erreichbaren Seite je Fassung, aus tools/freigabe/klick-abdeckung.js (Feld karte). Neu erzeugen: node test/pruefbibliothek/oberflaeche-seiten.js --karte-neu [start,voll,pflege]. Nicht von Hand ändern.",
+ "stand": "2026-12-12"
+}

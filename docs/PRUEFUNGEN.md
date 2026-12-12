@@ -598,3 +598,21 @@ Stand 12.12.2026 (Auftrag David). Anleitung für Laien: `docs/PRUEFBIBLIOTHEK.md
 
 **Befund abarbeiten:** Im Issue bzw. Bericht unter „Rote Prüfungen“ steht je Katalogeintrag der rote Test (bei Testlisten die Zeile) oder Job mit Link. Beheben wie bei der jeweiligen Prüfung oben; gelb „veraltet“ heißt: der Workflow lief zu lange nicht auf main (von Hand starten).
 
+## Prüfbibliothek Oberfläche
+
+Auftrag David 12.12.2026 (Prüfpyramide Stufe 1: automatische, kostenlose Prüfungen auf GitHub). Bereich Bedienung, alle drei Fassungen: Start-Version (`UMFANG=start`, Du), Vollversion (Du), SoLo Pflege & Rente (`VARIANTE=pflege`, Sie, 60+). Ergänzt die vorhandenen Prüfungen, statt sie zu wiederholen: `test/a11y.js` (axe nur Vollversion, 20 Ansichten), `tools/bildvergleich.js` (Hauptseiten voll/pflege), `test/e2e-klein.js` (320 px/200 % nur Leistungs-Check), Klick-Vollabdeckung (Freigabe 10, Knöpfe/Zurück), `test/test-sie-dom.js` (Hauptseiten Pflege).
+
+| Teil | Datei | Liste / Lauf | Prüft | Dauer |
+|---|---|---|---|---|
+| Seiten-Crawler `[pb-seiten]` | `test/pruefbibliothek/oberflaeche-seiten.js` | `test/listen/oberflaeche-browser.txt`, CI-Job „Tests b (Prüfbibliothek Oberfläche …)“ bei jedem Code-PR (`npm run test:pb-oberflaeche`) | jede Seite der Seitenkarte + Zusatzseiten (Ergebnis mit Haushalt, Antragsmappe, Einfache Version), Deutsch, 390 px: axe, Überlauf/abgeschnitten/Überlappung, feste Elemente verdecken nichts, Tippziele 44 (Pflege 48) px, Tastatur und sichtbarer Fokus, Weg hinaus, rohe Schlüssel/undefined/NaN/null/{a}, Skript-/Konsolenfehler, Netz, Anrede, Fachwörter, Wortzahl (Pflege streng), Design aus CSS-Variablen (Warnliste). Selbsttest mit eingebauten Fehlern auf der ersten Seite | Start 1,5 min, Voll 3 min, Pflege 2 min |
+| Listen `[pb-listen]` | `oberflaeche-listen.js` | wie oben | Fristen, Meine Anträge, Vorgänge mit 0 und 50 Einträgen (lange Titel): kein leerer Kasten, Einträge sichtbar, Suche ab vielen Einträgen, Seiten-Prüfungen | 1 min |
+| Schwer `[pb-schwer]` | `oberflaeche-schwer.js` | `test/listen/oberflaeche-schwer.txt`, `schwer.yml` Job „Prüfbibliothek Oberfläche schwer“ (sonntags, von Hand) | jede Seite in 320 px, Systemschrift 200 %, Arabisch (RTL), Einfacher Sprache, Pflege auch Persisch (Sie) | je Fassung 6–12 min |
+| Zeitangaben `[pb-zeit-sprachen]` | `oberflaeche-zeitangaben.js` | `test/listen/oberflaeche.txt` | Minutenangaben der Store-Texte je Sprache und Fassung = App (Deutsch: `[pb-zeit]`) | < 1 s |
+
+**Seitenkarte** (`test/pruefbibliothek/oberflaeche-karte.json`): Klickweg zu jeder Seite, erzeugt aus der Klick-Vollabdeckung (`tools/freigabe/klick-abdeckung.js` schreibt seit 12.12.2026 das Feld `karte`). Meldet der Crawler „Seite nicht erreichbar – Karte veraltet?“, Karte neu erzeugen: `node test/pruefbibliothek/oberflaeche-seiten.js --karte-neu [start,voll,pflege]` (startet die Klick-Vollabdeckung, je Fassung 10–15 min) oder aus den Artefakten der Freigabe-Prüfung: `--karte-neu --aus-klick <ordner>` (Unterordner `start/`, `voll/`, `pflege/` mit `klick-*.json`). Neue Seiten in der App kommen erst mit der neuen Karte in die Prüfung: nach größeren Oberflächen-Änderungen Karte erneuern.
+
+**Ampel und bekannte Funde** (`test/pruefbibliothek/oberflaeche-bekannte-funde.json`): bekannter Fund = GELB (Test grün), neuer Fund = ROT, bekannter Fund, der nicht mehr auftritt = ROT („behoben – Eintrag löschen“). Funde werden je Fassung, Art und Text über alle Seiten zusammengefasst; Bericht in der Konsole und in der Zusammenfassung des Laufs. Echte App-Fehler behebt eine Sitzung mit Auftrag in `src/`, nicht der Prüfzweig. Fachwörter: `oberflaeche-fachwoerter.json` (Liste erweiterbar, dort auch Seiten ohne Wortzahl-Budget).
+
+**Lokal:** alle drei Fassungen bauen (`node scripts/build.js`, `UMFANG=start node scripts/build.js`, `VARIANTE=pflege node scripts/build.js`), dann z. B. `node test/pruefbibliothek/oberflaeche-seiten.js pflege`. Teilläufe: `PB_SEITEN=briefe,einst` (Teil des Seitennamens), `PB_MAX=5`, schwer `PB_EINSTELLUNGEN=ar`.
+
+**Erster Lauf (12.12.2026):** siehe bekannte Funde. Wichtigster: SoLo Pflege & Rente erreicht über Briefe › Anderer Brief › Brief mit Frist oder Mahnung › „Pfändung: Was muss mir bleiben?“ den Pfändungsrechner mit Du-Überschrift „Pfändung: Was bleibt dir?“ (`pf.h`; `tools/sie-schluessel.js` führt `pf.*` als unerreichbar).

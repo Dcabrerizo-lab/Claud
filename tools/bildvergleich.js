@@ -42,7 +42,7 @@ const OHNE_BILDER = hat('ohne-bilder');
 // Kantenglättung allein darunter). Pixel gilt als geändert ab Farbabstand 32 (von 255) in einem Kanal.
 const HINWEIS_AB = 0.01;
 
-if (!fs.existsSync(APP.slice(7))) { console.error('Fehlt: dist/' + DATEI + ' (vorher: UMFANG=start node scripts/build.js)'); process.exit(2); }
+if (require.main === module && !fs.existsSync(APP.slice(7))) { console.error('Fehlt: dist/' + DATEI + ' (vorher: UMFANG=start node scripts/build.js)'); process.exit(2); }
 
 // ---------- Schriften ----------
 function schriftenCss() {
@@ -283,7 +283,10 @@ async function pixelDiff(page, a, b) {
   }, ['data:image/png;base64,' + fs.readFileSync(a).toString('base64'), 'data:image/png;base64,' + fs.readFileSync(b).toString('base64')]);
 }
 
-(async () => {
+// pruefen() und schriftenCss() nutzt auch die Prüfbibliothek (test/pruefbibliothek/seiten.js); der Ablauf läuft nur beim direkten Aufruf.
+module.exports = { pruefen, schriftenCss };
+
+if (require.main === module) (async () => {
   const schrift = schriftenCss();
   fs.mkdirSync(path.join(AUS, 'bilder'), { recursive: true });
   const browser = await chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});
