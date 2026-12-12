@@ -266,47 +266,66 @@ const Rules = (function () {
     wbsBund: { ein: 12000, zwei: 18000, weitere: 4100, kind: 500 },
     // Landesgrenzen für den WBS (Jahres-Gesamteinkommen; geprüft 11/2026 an amtlichen Quellen, siehe docs/WBS-GRENZEN.md).
     // hoch: höchste Stufe (Faktor) für eingeschränkte/erhöhte Scheine; rund: Grenze auf volle 100 € aufrunden; plus1/plus2: Zuschlag
-    // für Ein- und Zweipersonenhaushalte (Schleswig-Holstein). Ohne Eintrag (Saarland): Bundeswerte als sichere Untergrenze.
+    // für Ein- und Zweipersonenhaushalte (Schleswig-Holstein). Ohne Eintrag: Bundeswerte als sichere Untergrenze (seit 12.12.2026 hat jedes Land einen Eintrag).
     //  BW: Erlass MLW 1.12.2025, Bezugsgröße 71.000 € - 15 % = 60.350 € für 1-2 Personen, +9.000 € ab der 3. Person
-    //  BE: Bundeswerte +40 % (WBS 140); erhöhte Stufen WBS 180 und WBS 220 (berlin.de)
+    //  BE: Bundeswerte +40 % (WBS 140); erhöhte Stufen WBS 160 (19.200 / 28.800 / 6.560 / 800 €, neue Sozialwohnungen ab Programmjahr 2015),
+    //      WBS 180 und WBS 220 (berlin.de, Berliner Mietratgeber „Wohnberechtigungsschein“, Abruf 12.12.2026; WBS 160 bis 12.12.2026 nicht in der Liste)
     //  BB: § 22 BbgWoFG, Bekanntmachung MIL 6.6.2023 (Amtsblatt 28/2023), ab 1.1.2024; Kind +2.000 € (§ 22 Abs. 4)
     //  HB: Bundeswerte +10 % (uneingeschränkter Schein), eingeschränkt bis +60 % (Senatorin für Bau, Erläuterungen zum Antrag)
-    //  HH: § 8 HmbWoFG (wie Bund) +60 % im 1. Förderweg, bis +140 % im 3. Förderweg (hamburg.de)
+    //  HH: § 8 Abs. 2 HmbWoFG 12.000 / 18.000 €, + 4.100 € je weitere Person, + 1.000 € je Kind (nicht 500 € wie im Bund); +60 % im
+    //      1. Förderweg = 19.200 / 28.800 / 6.560 / 1.600 €, 2. Förderweg +100 %, 3. Förderweg +140 %. Quellen (Abruf 12.12.2026):
+    //      IFB Hamburg, Einkommensvoraussetzungen (Stand 01.07.2022, https://ifbhh.de/api/services/document/754): Basiswert 2 Erw. + 1 Ki.
+    //      23.100 €; hamburg.de, BSW „Sozialwohnungen“: 1. Förderweg 19.200 / 28.800 €, „je weitere Person rund 8.100 €“ (= 6.560 + 1.600,
+    //      weitere Person als Kind). Bis 12.12.2026 stand hier kind: 800 (Bundeswert 500 × 1,6; Fallbibliothek F628/F629).
+    //  SL: § 9 Abs. 2 Nr. 1 WoFG SL (Saarländisches Wohnraumförderungsgesetz) 19.600 / 30.000 €, + 7.900 € je weitere Person, + 1.400 € je Kind
+    //      laut SIKB-Merkblättern Stand 06/2026 (https://www.sikb.de/sites/default/files/SIKB/Merkbl%C3%A4tter/Mietwohnungsbau_Kredit_2026_06.pdf
+    //      und .../Besondere_Wohnformen_Zuschuss_2026_06.pdf, Abruf 12.12.2026; ältere Merkblätter 04/2025 und 08/2024: 19.500 / 29.900 / 7.800 / 1.300 €).
+    //      Nur mittelbar belegt: Den Wortlaut des WoFG SL bzw. die Bekanntmachung der fortgeschriebenen Grenzen konnten wir nicht abrufen;
+    //      die Förderbank des Landes gibt die Werte wieder. Höhere Stufen nicht belegt -> hoch: 0 (nie „eher nicht“).
+    //      Bis 12.12.2026 ohne Eintrag (Bundeswerte; Fallbibliothek F690–F697).
     //  HE: § 5 HWoFG, ab 1.1.2026 (Hessisches Wirtschaftsministerium)
     //  MV: Einkommensgrenzenverordnung MV, 1. Förderweg (2. Förderweg 27.000 € allein), laut Hansestadt Rostock 7/2026
     //  NI: § 3 Abs. 2 NWoFG ab 1.3.2025 (Kind +3.750 €)
     //  NW: § 13 WFNG NRW mit Einkommenserlass Wohnen (MB.NRW 2025 Nr. 88, 2026 Nr. 82), Gruppe B bis +40 %
     //  RP: § 13 LWoFG, Bekanntmachung FM 12.12.2025, ab 1.1.2026, aufgerundet auf 100 €; „speziell“ bis +60 %
     //  SH: § 8 SHWoFG mit § 7 Abs. 2, § 9 Abs. 2 SHWoFG-DVO, Dynamisierung ab 1.1.2025; 2./3. Förderweg +20 %/+40 %
-    //  SN: Sächsische Einkommensgrenzen-Verordnung vom 2.12.2025, ab 1.1.2026
+    //  SN: Sächsische Einkommensgrenzen-Verordnung vom 2.12.2025, ab 1.1.2026: § 1 erste Grenze 20.520 / 30.780 / 7.011 / 855 €, § 2 zweite
+    //      Grenze 23.640 / 35.460 / 8.077 / 985 € (https://revosax.sachsen.de/vorschrift_gesamt/21430/49103.html, Abruf 12.12.2026); höchste
+    //      Stufe = zweite Grenze (hoch, seit 12.12.2026; vorher hoch: 0)
     //  ST: Bundeswerte (§ 9 WoFG), je nach Landesprogramm +20 %
-    //  TH: § 10 ThürWoFG; Richtlinie bis +40 %
+    //  TH: § 10 ThürWoFG 14.400 / 21.600 / 5.000 / 1.000 €; Richtlinie bis +40 %. Prüfung 12.12.2026: Thüringer Formular ThürBau III b
+    //      (Fassung 2018) nennt +20 % nur für ThürModR-Mietwohnungen/ISSP Programmjahre 2018–2020; Stadt Jena, Merkblatt WBS (06/2025,
+    //      https://service.jena.de/system/files/2025-06/Merkblatt.pdf) wendet 20.160 / 30.240 / 7.000 / 1.400 € an (= +40 %). Die App behält
+    //      +40 % als höchste Stufe: das ist die vorsichtige Seite, weil „hoch“ nur die Schwelle für „eher nicht“ setzt (mit +20 % käme
+    //      „eher nicht“ zu früh); die Stufe heißt „Förderrichtlinie“ und wird nicht zugesagt.
     wbsLand: {
       BW: { ein: 60350, zwei: 60350, weitere: 9000, kind: 0, hoch: 0, stand: '1.12.2025' },
       BE: { ein: 16800, zwei: 25200, weitere: 5740, kind: 700, hoch: 2.2 / 1.4, stand: '2026' },
       BB: { ein: 18500, zwei: 26000, weitere: 5800, kind: 2000, hoch: 0, stand: '1.1.2024' },
       HB: { ein: 13200, zwei: 19800, weitere: 4510, kind: 550, hoch: 1.6 / 1.1, stand: '2026' },
-      HH: { ein: 19200, zwei: 28800, weitere: 6560, kind: 800, hoch: 2.4 / 1.6, stand: '2026' },
+      HH: { ein: 19200, zwei: 28800, weitere: 6560, kind: 1600, hoch: 2.4 / 1.6, stand: '2026' },
       HE: { ein: 20146, zwei: 30565, weitere: 6948, kind: 924, hoch: 0, stand: '1.1.2026' },
       MV: { ein: 25800, zwei: 38700, weitere: 8800, kind: 1500, hoch: 27000 / 25800, stand: '7/2026' },
       NI: { ein: 21250, zwei: 28750, weitere: 3750, kind: 3750, hoch: 0, stand: '1.3.2025' },
       NW: { ein: 23540, zwei: 28350, weitere: 6530, kind: 860, hoch: 1.4, stand: '1.1.2025' },
       RP: { ein: 19998.91, zwei: 28665.10, weitere: 6666.31, kind: 1333.25, rund: 100, hoch: 1.6, stand: '1.1.2026' },
       SH: { ein: 19945.94, zwei: 29918.91, weitere: 6925.68, kind: 831.08, rund: 100, plus1: 3000, plus2: 2000, hoch: 1.4, stand: '1.1.2025' },
-      SN: { ein: 20520, zwei: 30780, weitere: 7011, kind: 855, hoch: 0, stand: '1.1.2026' },
+      SL: { ein: 19600, zwei: 30000, weitere: 7900, kind: 1400, hoch: 0, stand: '06/2026' },
+      SN: { ein: 20520, zwei: 30780, weitere: 7011, kind: 855, hoch: 23640 / 20520, stand: '1.1.2026' },
       ST: { ein: 12000, zwei: 18000, weitere: 4100, kind: 500, hoch: 1.2, stand: '2026' },
       TH: { ein: 14400, zwei: 21600, weitere: 5000, kind: 1000, hoch: 1.4, stand: '2026' },
     },
     // WBS-Stufen je Land (gleiche Quellen wie wbsLand, docs/WBS-GRENZEN.md): [Name, Faktor auf die Landesgrenze oder eigene Werte].
     // Wohnungen werden für eine Stufe gefördert; wer eine niedrigere Stufe erfüllt, kommt auch an Wohnungen der höheren Stufen.
     wbsStufen: {
-      BE: [['WBS 140', 1], ['WBS 180', 1.8 / 1.4], ['WBS 220', 2.2 / 1.4]],
+      BE: [['WBS 140', 1], ['WBS 160', 1.6 / 1.4], ['WBS 180', 1.8 / 1.4], ['WBS 220', 2.2 / 1.4]],
       HB: [['uneingeschränkter WBS', 1], ['eingeschränkter WBS', 1.6 / 1.1]],
       HH: [['1. Förderweg', 1], ['2. Förderweg', 2 / 1.6], ['3. Förderweg', 2.4 / 1.6]],
       MV: [['1. Förderweg', 1], ['2. Förderweg', { ein: 27000, zwei: 40500, weitere: 9200, kind: 1500 }]],
       NW: [['Einkommensgruppe A', 1], ['Einkommensgruppe B', 1.4]],
       RP: [['allgemeine Grenze', 1], ['erhöhte Grenze („speziell“)', 1.6]],
       SH: [['1. Förderweg', 1], ['2. Förderweg', 1.2], ['3. Förderweg', 1.4]],
+      SN: [['erste Einkommensgrenze', 1], ['zweite Einkommensgrenze', { ein: 23640, zwei: 35460, weitere: 8077, kind: 985 }]],
       ST: [['allgemeine Grenze', 1], ['Landesprogramme', 1.2]],
       TH: [['allgemeine Grenze', 1], ['Förderrichtlinie', 1.4]]
     },
@@ -3270,14 +3289,16 @@ const Rules = (function () {
       const gr = (w) => {
         let g = (h.persons <= 1 ? w.ein : w.zwei + (h.persons - 2) * w.weitere) + h.children * w.kind;
         if (w.plus1 && h.persons <= 1) g += w.plus1; else if (w.plus2 && h.persons === 2) g += w.plus2;
-        return w.rund ? Math.ceil(Math.round(g * 100) / 100 / w.rund) * w.rund : g;
+        g = Math.round(g * 100) / 100;
+        return w.rund ? Math.ceil(g / w.rund) * w.rund : g;
       };
       const L = R.wbsLand[h.land];
       if (L) {
         const grenze = gr(L), land = BL_NAME[h.land];
         // Stufen: jede mit ihrer Grenze; welche erfüllt das Brutto (sicher), welche vielleicht nach den Abzügen des Amts
         const ST = R.wbsStufen[h.land] || [];
-        const gS = (f) => (typeof f === 'number' ? grenze * f : gr(Object.assign({}, L, f, { rund: 0, plus1: 0, plus2: 0 })));
+        // Auf Cent runden: 19.200 × (2,4 / 1,6) ergibt sonst 28.799,999… und genau 28.800 € fiele heraus (Fallbibliothek F706, 12.12.2026)
+        const gS = (f) => (typeof f === 'number' ? Math.round(grenze * f * 100) / 100 : gr(Object.assign({}, L, f, { rund: 0, plus1: 0, plus2: 0 })));
         const stufenTx = (sicher) => {
           if (!ST.length) return [];
           const liste = ST.map((x) => ['wbs.stufe', { name: x[0], grenze: eur(r10(gS(x[1]))) }]);
