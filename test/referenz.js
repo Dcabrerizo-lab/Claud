@@ -1025,12 +1025,13 @@ function kduGrenze(e) {
 // ---------- Wohnberechtigungsschein (neu 21.11.2026, Rechenplan docs/rechenplan/wbs.md) ----------
 // Eigene Tabelle aus docs/WBS-GRENZEN.md (Jahreseinkommen in Euro: allein, zwei Personen, je weitere Person, je Kind, höchster Stufenfaktor).
 // Bayern: Art. 4 Abs. 1 BayWoBindG (17.500 / 27.500 / 5.000 / 1.300 €) und Art. 11 Abs. 1 BayWoFG (28.300 / 43.200 / 10.700 / 3.200 €).
+// Stand 12.12.2026: HH je Kind 1.600 € (§ 8 Abs. 2 HmbWoFG), SL § 9 Abs. 2 Nr. 1 SWoFG, SN höchste Stufe = zweite Grenze (§ 2 SächsEinkGrenzVO).
 // Bund: § 9 Abs. 2 WoFG. SH: Zuschlag 3.000 € (1 Person) / 2.000 € (2 Personen), RP und SH auf volle 100 € aufgerundet.
 const WBS_TAB = {
   BW: [60350, 60350, 9000, 0, 0], BE: [16800, 25200, 5740, 700, 220 / 140], BB: [18500, 26000, 5800, 2000, 0], HB: [13200, 19800, 4510, 550, 160 / 110],
-  HH: [19200, 28800, 6560, 800, 240 / 160], HE: [20146, 30565, 6948, 924, 0], MV: [25800, 38700, 8800, 1500, 27000 / 25800], NI: [21250, 28750, 3750, 3750, 0],
-  NW: [23540, 28350, 6530, 860, 1.4], RP: [19998.91, 28665.10, 6666.31, 1333.25, 1.6], SH: [19945.94, 29918.91, 6925.68, 831.08, 1.4], SN: [20520, 30780, 7011, 855, 0],
-  ST: [12000, 18000, 4100, 500, 1.2], TH: [14400, 21600, 5000, 1000, 1.4]
+  HH: [19200, 28800, 6560, 1600, 240 / 160], HE: [20146, 30565, 6948, 924, 0], MV: [25800, 38700, 8800, 1500, 27000 / 25800], NI: [21250, 28750, 3750, 3750, 0],
+  NW: [23540, 28350, 6530, 860, 1.4], RP: [19998.91, 28665.10, 6666.31, 1333.25, 1.6], SH: [19945.94, 29918.91, 6925.68, 831.08, 1.4], SN: [20520, 30780, 7011, 855, 23640 / 20520],
+  SL: [19500, 29900, 7800, 1300, 0], ST: [12000, 18000, 4100, 500, 1.2], TH: [14400, 21600, 5000, 1000, 1.4]
 };
 const WBS_BY = [17500, 27500, 5000, 1300], WBS_BY_MAX = [28300, 43200, 10700, 3200], WBS_BUND = [12000, 18000, 4100, 500];
 // Freibeträge Schwerbehinderung nach dem Muster § 24 Abs. 1 WoFG (andere Länder): 4.500 € (GdB 100 oder ab 80 mit Pflegebedarf), 2.100 € (GdB unter 80 mit Pflegebedarf)
