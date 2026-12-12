@@ -22,7 +22,7 @@
   "pl.signatur": "Lisans bozuk veya değiştirilmiş.",
   "pl.nochNicht": "Lisans ancak {ab} tarihinden itibaren geçerli.",
   "pl.abgelaufen": "Lisansın süresi {bis} tarihinde doldu.",
-  "pl.uhr": "Cihazın tarihi veya saati geri alınmış. Profesyonel lisans, tarih ve saat doğru olduğunda yeniden geçerli olur.",
+  "pl.uhr": "Cihazın tarihi, SoLo'nun en son kullanıldığı günden önce. Lütfen tarihi ve saati kontrol edin. Tarih daha önce yanlışlıkla fazla ileri alındıysa lisansı yeniden yükleyin.",
   "pl.demo": "Bu bir deneme lisansı. Yalnızca önizlemede geçerlidir, uygulamada geçerli değildir.",
   "pl.beratungAus": "Tam değerlendirme, danışma modu açıkken görünür.",
   "pl.entfernt": "Lisans kaldırıldı.",

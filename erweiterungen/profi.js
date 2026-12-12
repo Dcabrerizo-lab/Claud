@@ -39,7 +39,7 @@ const Profi = (function () {
     'pl.signatur': 'Die Lizenz ist beschädigt oder verändert worden.',
     'pl.nochNicht': 'Die Lizenz gilt erst ab {ab}.',
     'pl.abgelaufen': 'Die Lizenz ist am {bis} abgelaufen.',
-    'pl.uhr': 'Datum oder Uhrzeit des Geräts wurden zurückgestellt. Die Profi-Lizenz gilt erst wieder, wenn Datum und Uhrzeit stimmen.',
+    'pl.uhr': 'Das Datum des Geräts liegt vor dem Tag, an dem SoLo zuletzt benutzt wurde. Bitte Datum und Uhrzeit prüfen. War das Datum vorher versehentlich zu weit vorgestellt, die Lizenz einfach neu einlesen.',
     'pl.demo': 'Das ist eine Demo-Lizenz. Sie gilt nur in der Vorschau, nicht in der App.',
     'pl.beratungAus': 'Die vollständige Auswertung erscheint, wenn der Beratungsmodus an ist.',
     'pl.entfernt': 'Die Lizenz ist entfernt.',
@@ -77,7 +77,9 @@ const Profi = (function () {
   // Neu einlesen. speichern: nur gültige Lizenzen ablegen. Ergebnis: Status
   async function einlesen(text, speichern) {
     const r = await pruefe(text, jwk(), heute(), demoErlaubt);
-    if (r.gueltig) { roh = ausCode(text); stand = r; if (speichern !== false) speicher().set(SPEICHER, roh); if (!uhrZurueck()) zeitMerken(); }
+    // Neu eingelesen (speichern !== false): Zeitmerker neu setzen, damit ein versehentlich vorgestelltes Datum die Lizenz nach der Korrektur nicht
+    // dauerhaft sperrt (Zweitprüfung PR #334, GELB 2). Gespeicherte Lizenz beim Start (speichern === false): Merker bleibt.
+    if (r.gueltig) { roh = ausCode(text); stand = r; if (speichern !== false) { speicher().set(SPEICHER, roh); zuletzt = 0; } if (!uhrZurueck()) zeitMerken(); }
     else if (speichern === false) { stand = r; roh = null; } // gespeicherte Lizenz ungültig (abgelaufen, Schlüssel gewechselt): Privatansicht
     melde();
     return r;

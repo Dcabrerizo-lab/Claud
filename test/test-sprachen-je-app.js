@@ -21,7 +21,7 @@ const AUSNAHMEN = {
     'kc.q': 'Präfix: kc.q1 … (Krisen-Check, src/geld.js)', 'sb.w': 'Präfix: sb.w1 … (Schuldnerberatung)', 'sf.wer': 'Präfix: sf.wer1/sf.wer2 (src/schritte.js)'
   },
   // Hinweis auf Daten ausgeblendeter Bereiche (src/app.js umfangDatenHinweis): nur mit BEREICHE_AUS, also nur in der Start-Version (Texte src/lang/start/)
-  ohneStart: { 'umf.daten.t': 'nur Start-Version (src/lang/start/)', 'umf.daten.frage': 'nur Start-Version', 'umf.daten.weg': 'nur Start-Version' },
+  ohneStart: { 'umf.daten.t': 'nur Start-Version (src/lang/start/)', 'umf.daten.frage': 'nur Start-Version' },
   solo: { 'sux.mehr': 'nur im Pflege-Zweig (VAR_PFLEGE) von src/app.js', 'sux.ueb.aendern': 'nur im Pflege-Zweig (VAR_PFLEGE) von src/schritte.js' },
   pflege: {
     'az.kachel': 'Kachel „Ich ziehe aus“ in der Pflege-App ausgeblendet (var-aus), Modul nicht eingebaut', 'az.kachel.t': 'wie az.kachel',

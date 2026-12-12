@@ -134,6 +134,9 @@ const oeffnePk = async (a) => { a.$('goBriefe').click(); await warte(10); a.$('b
       u.d.querySelector('#appnav [data-ansicht="einst"]').click(); u.d.querySelector('#einstListe .zeile[data-seite="fach"]').click(); await warte(10);
       ok(N('[vr-lizenz-uhr] Hinweis in „Für Fachkräfte“'), await bis(() => u.$('plStatus').textContent.includes(DE['pl.uhr'])), u.$('plStatus').textContent);
       ok(N('[vr-lizenz-uhr] Zeitmerker wird nicht zurückgesetzt'), Number(u.mem['lotse.profiZeit']) > Date.now() + 4 * 864e5);
+      // Zweitprüfung PR #334 (GELB 2): Datum war versehentlich vorgestellt → Lizenz neu einlesen hebt die Sperre auf
+      u.$('plCode').value = T.gueltig; u.klick(u.$('plEinlesen'));
+      ok(N('[vr-lizenz-uhr] Lizenz neu eingelesen: Merker neu, Lizenz wieder aktiv'), await bis(() => u.w.SoloProfi.aktiv()) && Number(u.mem['lotse.profiZeit']) < Date.now() + 60000, u.mem['lotse.profiZeit']);
       u.w.close();
       // Gegenprobe: richtige Uhr, Merker wird gesetzt
       const g = app(lhtml, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': T.gueltig }); await warte(60);
@@ -155,11 +158,16 @@ const oeffnePk = async (a) => { a.$('goBriefe').click(); await warte(10); a.$('b
         b2.w.close();
         // Löschen: Abbrechen der Rückfrage ändert nichts, Bestätigen löscht nur die Daten der Bereiche
         let antwort = false;
-        const c = app(html, Object.assign({}, daten, { 'lotse.haushalt': '{"v":1,"e":[1]}', 'lotse.ausziehen': '{"v":1}' }), { confirm: () => antwort }); await warte(80);
+        const c = app(html, Object.assign({}, daten, { 'lotse.haushalt': '{"v":1,"e":[1]}', 'lotse.ausziehen': '{"v":1}', 'lotse.pfaendung': JSON.stringify({ art: 'lohn', schritt: 1, netto: '1800', pers: 1, kg: null, kiz: '' }), 'lotse.beratung-haken': '{"a":true}' }), { confirm: () => antwort }); await warte(80);
         c.klick(c.$('umfDatenLoeschen')); await warte(10);
         ok(N('[vr-umfang-daten] Rückfrage abgebrochen: nichts gelöscht, Hinweis bleibt'), !!c.$('umfDaten') && !!c.mem['lotse.schulden'] && !c.mem['lotse.umfangHinweis']);
         antwort = true; c.klick(c.$('umfDatenLoeschen')); await warte(20);
         ok(N('[vr-umfang-daten] „Löschen“: Schulden, Haushalt, Ausziehen weg, Meldung, Einstellung und Sprache bleiben'), !c.mem['lotse.schulden'] && !c.mem['lotse.haushalt'] && !c.mem['lotse.ausziehen'] && c.$('umfDaten').textContent.includes(DE['umf.daten.weg']) && c.mem['lotse-lang'] === 'de' && c.mem['lotse.umfangHinweis'] === '1', Object.keys(c.mem));
+        // Zweitprüfung PR #334 (ROT): Zustände im Arbeitsspeicher dürfen beim nächsten Speichern nichts zurückschreiben
+        c.w.dispatchEvent(new c.w.Event('pagehide')); c.d.dispatchEvent(new c.w.Event('visibilitychange')); await warte(400);
+        const pfd = (() => { try { return JSON.parse(c.mem['lotse.pfaendung'] || 'null'); } catch (e) { return 'kaputt'; } })();
+        ok(N('[vr-umfang-daten] nach „Löschen“ und Speichern (pagehide): Pfändung leer, Haushalt, Schulden, Ausziehen, Haken der Schuldnerberatung nicht zurückgeschrieben'), (!pfd || (!pfd.art && !pfd.netto)) && !c.mem['lotse.schulden'] && !c.mem['lotse.haushalt'] && !c.mem['lotse.ausziehen'] && !c.mem['lotse.beratung-haken'], [c.mem['lotse.pfaendung'], Object.keys(c.mem)]);
+        ok(N('[vr-umfang-daten] Rückfrage nennt die offenen Vorgänge; Hinweis „Behalten“ sagt, wann die Daten wieder da sind'), /offen/.test(DE['umf.daten.frage']) && /Update/.test(DE['umf.daten.t']) && /eigener PIN/.test(DE['umf.daten.wegGesperrt']));
         ok(N('[vr-umfang-daten] nach dem Löschen Knopf „Verstanden“ mit Fokus'), !!c.$('umfDatenOk') && c.d.activeElement === c.$('umfDatenOk'));
         c.klick(c.$('umfDatenOk')); ok(N('[vr-umfang-daten] „Verstanden“ schließt'), !c.$('umfDaten'));
         ok(N('Fund 2: keine Skriptfehler'), a.errors.length === 0 && c.errors.length === 0, a.errors.concat(c.errors));
@@ -169,7 +177,7 @@ const oeffnePk = async (a) => { a.$('goBriefe').click(); await warte(10); a.$('b
         ok(N('[vr-umfang-daten] ohne Angaben der Bereiche kein Hinweis'), !l.$('umfDaten'));
         l.w.close();
         // Sprachen: Texte in allen 13 Sprachen und Einfacher Sprache
-        const K = ['umf.daten.t', 'umf.daten.behalten', 'umf.daten.loeschen', 'umf.daten.frage', 'umf.daten.weg'];
+        const K = ['umf.daten.t', 'umf.daten.behalten', 'umf.daten.loeschen', 'umf.daten.frage', 'umf.daten.weg', 'umf.daten.wegGesperrt'];
         ok(N('[vr-umfang-daten] Texte in allen Sprachen und Einfacher Sprache'), LANGS.every((l2) => K.every((k) => I18N[l2] && I18N[l2][k] && I18N[l2][k] !== k)) && !!E['umf.daten.t'], LANGS.filter((l2) => !K.every((k) => I18N[l2] && I18N[l2][k])));
       } else {
         ok(N('[vr-umfang-daten] kein Hinweis (Bereiche sind sichtbar bzw. gibt es nicht)'), !box);

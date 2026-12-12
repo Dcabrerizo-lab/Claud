@@ -14,9 +14,10 @@
   "briefe.formular": "Formularz wniosku",
   "briefe.formular.t": "Przygotuj wniosek, znajdź urzędowy formularz",
   "briefe.ab.t": "Znajdź termin, upomnienie, windykacja lub formularz wniosku",
-  "umf.daten.t": "„Pieniądze i długi” oraz „Wyprowadzam się” są w tej wersji ukryte. Twoje dane z tych części (np. zeszyt wydatków lub lista długów) zostają zapisane na tym urządzeniu. Możesz je zachować lub usunąć.",
+  "umf.daten.t": "„Pieniądze i długi” oraz „Wyprowadzam się” są w tej wersji ukryte. Twoje dane z tych części (np. zeszyt wydatków lub lista długów) zostają zapisane na tym urządzeniu i wrócą, gdy aktualizacja doda te części. Możesz je zachować lub usunąć.",
   "umf.daten.behalten": "Zachowaj",
   "umf.daten.loeschen": "Usuń",
-  "umf.daten.frage": "Usunąć twoje dane z „Pieniądze i długi” oraz „Wyprowadzam się” na tym urządzeniu? Tego nie da się cofnąć.",
-  "umf.daten.weg": "Dane zostały usunięte."
+  "umf.daten.frage": "Usunąć twoje dane z „Pieniądze i długi” oraz „Wyprowadzam się” na tym urządzeniu? Zostaną usunięte we wszystkich obecnie otwartych sprawach. Tego nie da się cofnąć.",
+  "umf.daten.weg": "Dane zostały usunięte.",
+  "umf.daten.wegGesperrt": "Dane w otwartych sprawach zostały usunięte. Sprawy z własnym PIN-em nie są objęte, dane pozostają tam zapisane."
 }

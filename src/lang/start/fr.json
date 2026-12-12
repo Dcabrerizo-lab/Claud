@@ -14,9 +14,10 @@
   "briefe.formular": "Formulaire de demande",
   "briefe.formular.t": "Préparer la demande, trouver le formulaire officiel",
   "briefe.ab.t": "Trouver un délai, relance, recouvrement ou formulaire de demande",
-  "umf.daten.t": "« Argent et dettes » et « Je déménage » sont masqués dans cette version. Tes données (par exemple le carnet de dépenses ou la liste des dettes) restent enregistrées sur cet appareil. Tu peux les garder ou les supprimer.",
+  "umf.daten.t": "« Argent et dettes » et « Je déménage » sont masqués dans cette version. Tes données (par exemple le carnet de dépenses ou la liste des dettes) restent enregistrées sur cet appareil et reviendront quand une mise à jour ajoutera ces parties. Tu peux les garder ou les supprimer.",
   "umf.daten.behalten": "Garder",
   "umf.daten.loeschen": "Supprimer",
-  "umf.daten.frage": "Supprimer tes données « Argent et dettes » et « Je déménage » sur cet appareil ? Impossible d’annuler.",
-  "umf.daten.weg": "Les données sont supprimées."
+  "umf.daten.frage": "Supprimer tes données « Argent et dettes » et « Je déménage » sur cet appareil ? Elles sont supprimées dans tous les dossiers ouverts en ce moment. Impossible d’annuler.",
+  "umf.daten.weg": "Les données sont supprimées.",
+  "umf.daten.wegGesperrt": "Les données des dossiers ouverts sont supprimées. Les dossiers avec leur propre code PIN ne sont pas concernés, les données y restent enregistrées."
 }

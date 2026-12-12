@@ -14,9 +14,10 @@
   "briefe.formular": "Formular de cerere",
   "briefe.formular.t": "Pregătește cererea, găsește formularul oficial",
   "briefe.ab.t": "Găsește termenul, somație, recuperare datorii sau formular de cerere",
-  "umf.daten.t": "„Bani și datorii” și „Mă mut singur” sunt ascunse în această versiune. Datele tale de acolo (de exemplu caietul de cheltuieli sau lista de datorii) rămân salvate pe acest dispozitiv. Le poți păstra sau șterge.",
+  "umf.daten.t": "„Bani și datorii” și „Mă mut singur” sunt ascunse în această versiune. Datele tale de acolo (de exemplu caietul de cheltuieli sau lista de datorii) rămân salvate pe acest dispozitiv și revin când o actualizare adaugă aceste părți. Le poți păstra sau șterge.",
   "umf.daten.behalten": "Păstrează",
   "umf.daten.loeschen": "Șterge",
-  "umf.daten.frage": "Ștergi datele tale din „Bani și datorii” și „Mă mut singur” de pe acest dispozitiv? Nu se poate anula.",
-  "umf.daten.weg": "Datele au fost șterse."
+  "umf.daten.frage": "Ștergi datele tale din „Bani și datorii” și „Mă mut singur” de pe acest dispozitiv? Se șterg în toate dosarele deschise acum. Nu se poate anula.",
+  "umf.daten.weg": "Datele au fost șterse.",
+  "umf.daten.wegGesperrt": "Datele din dosarele deschise au fost șterse. Dosarele cu PIN propriu nu sunt afectate, datele rămân salvate acolo."
 }

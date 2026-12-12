@@ -31,7 +31,7 @@
   // Was zu einem Bereich gehört: Ansichten (auch Adressen #…), Startkachel, Suchziele (src/suche.js), Teile der Löschliste
   var BEREICH_TEILE = {
     geld: { ansichten: ['sparen', 'haushalt', 'schulden', 'pfaendung'], kachel: 'goGeld', suche: /^(geld|g-.+)$/, loeschen: ['clear.teil.haushalt', 'sl.ordner'],
-      daten: ['lotse.haushalt', 'lotse.schulden', 'lotse.pfaendung', 'lotse.haushalt.defekt', 'lotse.schulden.defekt'] },
+      daten: ['lotse.haushalt', 'lotse.schulden', 'lotse.pfaendung', 'lotse.beratung-haken', 'lotse.haushalt.defekt', 'lotse.schulden.defekt'] },
     ausziehen: { ansichten: ['ausziehen'], kachel: 'goAusziehen', suche: /^(ausziehen|a-.+)$/, loeschen: ['az.h'], daten: ['lotse.ausziehen', 'lotse.ausziehen.defekt'] }
   };
   function bereichTeil(art, x) { return BEREICHE_AUS.some(function (b) { var v = BEREICH_TEILE[b] && BEREICH_TEILE[b][art]; return !!v && (v instanceof RegExp ? v.test(x) : v.indexOf(x) >= 0); }); }
@@ -4427,7 +4427,12 @@
       knopf('umfDatenLoeschen', 'umf.daten.loeschen', 'btn ghost', function () {
         if (!window.confirm(t('umf.daten.frage'))) return; // Abbrechen: Hinweis bleibt, nichts gespeichert
         flush(); tresor.entfernenUeberall(umfangDatenSchluessel()); fertig();
-        p.setAttribute('data-t', 'umf.daten.weg'); p.textContent = t('umf.daten.weg'); btns.textContent = '';
+        // Zustände im Arbeitsspeicher der Bereiche leeren, sonst schriebe der nächste flush() bzw. das Modul sie zurück (Zweitprüfung PR #334, ROT)
+        pf = pfLeer(); ['Haushalt', 'Ausziehen', 'Schulden', 'Geld'].forEach(function (m) { if (window[m] && window[m].neuLaden) window[m].neuLaden(); });
+        flush();
+        // Gesperrte Vorgänge (eigene PIN) bleiben unangetastet: das ehrlich sagen
+        var zu = tresor.liste().some(function (v) { return v.gesperrt && !v.offen; });
+        p.setAttribute('data-t', zu ? 'umf.daten.wegGesperrt' : 'umf.daten.weg'); p.textContent = t(zu ? 'umf.daten.wegGesperrt' : 'umf.daten.weg'); btns.textContent = '';
         knopf('umfDatenOk', 'first.ok', 'btn', function () { box.remove(); }).focus();
       });
       box.appendChild(btns);
