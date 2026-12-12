@@ -302,7 +302,8 @@ const Rules = (function () {
     //  NI: § 3 Abs. 2 NWoFG ab 1.3.2025 (Kind +3.750 €)
     //  NW: § 13 WFNG NRW mit Einkommenserlass Wohnen (MB.NRW 2025 Nr. 88, 2026 Nr. 82), Gruppe B bis +40 %
     //  RP: § 13 LWoFG, Bekanntmachung FM 12.12.2025, ab 1.1.2026, aufgerundet auf 100 €; „speziell“ bis +60 %
-    //  SH: § 8 SHWoFG mit § 7 Abs. 2, § 9 Abs. 2 SHWoFG-DVO, Dynamisierung ab 1.1.2025; 2./3. Förderweg +20 %/+40 %
+    //  SH: § 8 SHWoFG mit § 7 Abs. 2, § 9 Abs. 2 SHWoFG-DVO, Dynamisierung ab 1.1.2025, unverändert in Anlage 1 Einkommensgrenzen 2026
+    //      (ab 6.1.2026, transparenz.schleswig-holstein.de, Abruf 12.12.2026; stand seitdem '6.1.2026'); 2./3. Förderweg +20 %/+40 %
     //  SN: Sächsische Einkommensgrenzen-Verordnung vom 2.12.2025, ab 1.1.2026: § 1 erste Grenze 20.520 / 30.780 / 7.011 / 855 €, § 2 zweite
     //      Grenze 23.640 / 35.460 / 8.077 / 985 € (https://revosax.sachsen.de/vorschrift_gesamt/21430/49103.html, Abruf 12.12.2026); höchste
     //      Stufe = zweite Grenze (hoch, seit 12.12.2026; vorher hoch: 0)
@@ -323,7 +324,7 @@ const Rules = (function () {
       NI: { ein: 21250, zwei: 28750, weitere: 3750, kind: 3750, hoch: 0, stand: '1.3.2025' },
       NW: { ein: 23540, zwei: 28350, weitere: 6530, kind: 860, hoch: 1.4, stand: '1.1.2025' },
       RP: { ein: 19998.91, zwei: 28665.10, weitere: 6666.31, kind: 1333.25, rund: 100, hoch: 1.6, stand: '1.1.2026' },
-      SH: { ein: 19945.94, zwei: 29918.91, weitere: 6925.68, kind: 831.08, rund: 100, plus1: 3000, plus2: 2000, hoch: 1.4, stand: '1.1.2025' },
+      SH: { ein: 19945.94, zwei: 29918.91, weitere: 6925.68, kind: 831.08, rund: 100, plus1: 3000, plus2: 2000, hoch: 1.4, stand: '6.1.2026' },
       SL: { ein: 19600, zwei: 30000, weitere: 7900, kind: 1400, hoch: 0, stand: '06/2026' },
       SN: { ein: 20520, zwei: 30780, weitere: 7011, kind: 855, hoch: 23640 / 20520, stand: '1.1.2026' },
       ST: { ein: 12000, zwei: 18000, weitere: 4100, kind: 500, hoch: 1.2, stand: '2026' },
@@ -700,8 +701,18 @@ const Rules = (function () {
     const P = lohnParam((o && o.heute) || 2026);
     if (netto <= P.minijob) return netto;
     let lo = netto, hi = netto * 2.5 + 500;
-    for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo = m; else hi = m; }
-    return Math.round(hi);
+    // o.genau: das kleinste Brutto in Euro und Cent, dessen Netto (Beiträge auf den Cent) mindestens den ausgezahlten Betrag ergibt – so wie
+    // eine Lohnabrechnung (Freibetrag vom Lohn eines Kindes, kindFreiSGB2). Auf den Euro gerundet lag das Brutto bis 0,50 € neben dem Wert,
+    // der das Netto ergibt (790 € netto -> 871 € brutto, aber 871 € brutto -> 789,85 € netto); der Freibetrag (§ 11b Abs. 3 SGB II: 30 % bzw.
+    // 10 % des Bruttos) wich dadurch bis 0,15 € ab und kippte die Rundung auf 10 € (Rastertest 12.12.2026, Fallbibliothek F900/F901).
+    const genau = !!(o && o.genau);
+    for (let i = 0; i < 60 && hi - lo > (genau ? 0.001 : 0.5); i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo = m; else hi = m; }
+    if (!genau) return Math.round(hi);
+    const c2 = (x) => Math.round(x * 100) / 100;
+    let c = c2(hi);
+    while (c - 0.01 > netto && nettoLohn(c2(c - 0.01), o).netto >= netto) c = c2(c - 0.01);
+    while (nettoLohn(c, o).netto < netto) c = c2(c + 0.01);
+    return c;
   }
   // Annahmen, wenn nur das Brutto bekannt ist: Steuerklasse aus dem Haushalt (allein I, allein mit Kind II,
   // Paar mit zwei Einkommen IV, Paar mit einem Einkommen III), ohne Kirchensteuer; Pflege: kinderlos ohne Kinder im Haushalt.
@@ -1139,14 +1150,26 @@ const Rules = (function () {
   // Ausbildung oder Studium“) und bei der Antwort „ein Kind in Schule/Studium“ bzw. „in betrieblicher Ausbildung“. Sonst (Kind 14 bis 17 ohne
   // diese Antwort) kann es auch ein Job ohne Schule sein: untere Grenze mit dem normalen Freibetrag (100 €, 20 % / 30 % / 10 %, § 11b Abs. 2
   // Satz 1, Abs. 3 SGB II), obere mit Abs. 2b (Prüfung 12.12.2026; Fallbibliothek F299).
+  // Obergrenze der 10-%-Stufe (§ 11b Abs. 3 Satz 3 SGB II): 1.500 € statt 1.200 €, wenn in der Bedarfsgemeinschaft ein minderjähriges Kind
+  // lebt (BA Fachliche Weisungen §§ 11–11b Rz. 11.158: „gilt stets, wenn in der BG ein minderjähriges Kind (auch Stiefkind) vorhanden ist“,
+  // Rz. 11.159: ein Tag im Monat reicht; https://www.arbeitsagentur.de/datei/fw-p11-11b-sgb-ii-stand-01072023_ba044381.pdf, Stand 24.10.2024,
+  // und https://www.gesetze-im-internet.de/sgb_2/__11b.html, Abruf 12.12.2026; Fable-Rechtsprüfung PR #341, bis dahin immer 1.200 €).
+  // Verdienendes Kind 18–24 mit minderjährigem Geschwister: sicher 1.500 €. Verdienendes Kind 14–17 ohne weiteres minderjähriges Kind: es ist
+  // selbst das minderjährige Kind der BG, der Wortlaut ist unklar -> untere Grenze 1.200 €, obere 1.500 € (vorsichtig). Sonst 1.200 €.
+  // Kinderzuschlag (keEins) bleibt bei 1.200 € (DA-KiZ C.2.2.1), offen.
+  function kindDeckel1500(h, hoch) {
+    const earnerMinder = (h.kids14 || 0) === 1 && !(h.young || 0);
+    const andere = (h.kids || 0) - (earnerMinder ? 1 : 0);
+    return andere > 0 || (hoch && earnerMinder);
+  }
   function kindFreiSGB2(h, hoch) {
     const ke = h.kindEink || 0;
     if ((h.kids14 || 0) + (h.young || 0) !== 1 || !ke) return h.minijob;
     const in2b = (h.young || 0) > 0 || h.ausbildung === 'kind' || h.ausbildung === 'kindBetrieb';
-    if (!in2b && !hoch) return sgb2Freibetrag(ke, false);
+    if (!in2b && !hoch) return sgb2Freibetrag(ke, kindDeckel1500(h, false));
     if (ke <= h.minijob) return h.minijob;
-    const brutto = hoch ? bruttoAusNetto(ke, { stkl: 1, heute: h.heute, ohneUebergang: h.ausbildung === 'kindBetrieb' }) : ke;
-    return Math.max(h.minijob, sgb2Freibetrag2b(brutto, false, h.minijob));
+    const brutto = hoch ? bruttoAusNetto(ke, { stkl: 1, heute: h.heute, ohneUebergang: h.ausbildung === 'kindBetrieb', genau: true }) : ke;
+    return Math.max(h.minijob, sgb2Freibetrag2b(brutto, kindDeckel1500(h, hoch), h.minijob));
   }
   // Weitere Mehrbedarfe (SGB II und SGB XII gleich): Schwangerschaft 17 % ab der 13. Woche (§ 21 Abs. 2 / § 30 Abs. 2),
   // dezentrale Warmwasserbereitung (§ 21 Abs. 7 / § 30 Abs. 7). Kostenaufwändige Ernährung (§ 21 Abs. 5 / § 30 Abs. 5) hängt von der
@@ -3315,7 +3338,9 @@ const Rules = (function () {
         const gS = (f) => (typeof f === 'number' ? Math.round(grenze * f * 100) / 100 : gr(Object.assign({}, L, f, { rund: 0, plus1: 0, plus2: 0 })));
         const stufenTx = (sicher) => {
           if (!ST.length) return [];
-          const liste = ST.map((x) => ['wbs.stufe', { name: x[0], grenze: eur(r10(gS(x[1]))) }]);
+          // Angezeigte Stufengrenze auf volle Euro abgerundet (nie höher als die amtliche Grenze; bis 12.12.2026 kaufmännisch auf 10 €,
+          // z. B. NRW Gruppe B 32.956 € als 32.960 €, Opus-Prüfung PR #340)
+          const liste = ST.map((x) => ['wbs.stufe', { name: x[0], grenze: eur(Math.floor(gS(x[1]) + 1e-9)) }]);
           const nachAbzug = (jahr - wkW) * (1 - R.wbs.maxAbzug) - freiS;
           const du = ST.find((x) => jahr <= gS(x[1])), vl = ST.find((x) => nachAbzug <= gS(x[1]));
           return liste.concat(du ? [['wbs.stufeDu', { name: du[0] }]] : vl ? [['wbs.stufeVielleicht', { name: vl[0] }]] : []);
