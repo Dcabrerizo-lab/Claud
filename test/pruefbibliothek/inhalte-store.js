@@ -75,7 +75,7 @@ const ohneTags = (s) => s.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|sty
   const f = [];
   const cm = G.lies('CLAUDE.md'), st = G.lies('STATUS.md');
   const nCM = +((cm.match(/Nächster VersionCode:\s*(\d+)/) || [])[1]), nST = +((st.match(/Nächster VersionCode:\s*\**\s*(\d+)/) || [])[1]);
-  const gCM = cm.match(/zuletzt gebaut:\s*([\d.]+)\s*\/\s*(\d+)/) || [], gST = st.match(/Letzte gebaute Version:\s*\**([\d.]+), VersionCode\/Build (\d+)/) || [];
+  const gCM = cm.match(/zuletzt gebaut(?: am [\d.]+)?:\s*(?:SoLo\s+)?([\d.]+)\s*\/\s*(\d+)/) || [], gST = st.match(/Letzte gebaute Version:\s*\**([\d.]+), VersionCode\/Build (\d+)/) || [];
   if (!nCM || nCM !== nST) f.push(`Nächster VersionCode: CLAUDE.md ${nCM}, STATUS.md ${nST}`);
   if (gCM[1] !== gST[1] || gCM[2] !== gST[2]) f.push(`Zuletzt gebaut: CLAUDE.md ${gCM[1]}/${gCM[2]}, STATUS.md ${gST[1]}/${gST[2]}`);
   if (+gCM[2] + 1 !== nCM) f.push(`CLAUDE.md: zuletzt gebaut ${gCM[2]}, nächster ${nCM} (sollte ${+gCM[2] + 1} sein)`);

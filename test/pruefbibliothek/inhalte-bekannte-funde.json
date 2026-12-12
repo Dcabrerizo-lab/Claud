@@ -20,7 +20,7 @@
   {
    "id": "bau-demo",
    "test": "pb-technik",
-   "fundstelle": "tools/paket-bauen.sh: kein Abbruch bei \"demo\": true in erweiterungen/lizenz-schluessel.json, kein Schalter für Testbauten (Vertriebsreife 12.12.2026, Fix in PR #334 erwartet)",
+   "fundstelle": "tools/paket-bauen.sh: kein Abbruch bei \"demo\": true in erweiterungen/lizenz-schluessel.json, kein Schalter für Testbauten (Vertriebsreife 12.12.2026; PR #334 hat es nicht behoben)",
    "seit": "2026-12-12"
   },
   {
@@ -45,7 +45,9 @@
     "lotse.fristen",
     "lotse.lang",
     "lotse.profi",
+    "lotse.profiZeit",
     "lotse.thema",
+    "lotse.umfangHinweis",
     "lotse.vorgaenge",
     "lotse.zweisprachig"
    ],
@@ -94,38 +96,6 @@
     "pflege"
    ],
    "fundstelle": "src/rules.js, Objekt R: bei diesen Werten fehlt im Kommentar davor eine Quelle oder ein Datum (Abruf/Stand). Belege stehen teils in docs/QUELLEN.md und docs/quellen/*.md, nicht am Wert. Beim Nachtragen den Namen aus der Liste streichen.",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "versionen",
-   "test": "pb-store",
-   "liste": [
-    "docs/APPLE-REVIEW-ANTWORT.md",
-    "docs/TESTPHASE.md"
-   ],
-   "fundstelle": "docs/APPLE-REVIEW-ANTWORT.md Z. 3 (Start-Version 1.11.1, Build 155) und docs/TESTPHASE.md Z. 3 (1.11.0, Build 154) gegen CLAUDE.md/STATUS.md (zuletzt gebaut 1.10.0/153, nächster 154). CLAUDE.md/STATUS.md nur auf Wunsch Davids ändern (Vertriebsreife 12.12.2026: Versionsnummern widersprüchlich)",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "name",
-   "test": "pb-recht",
-   "liste": [
-    "src/template.html",
-    "src/variante/pflege.html",
-    "docs/entwuerfe/nutzungsbedingungen-pflege.html",
-    "datenschutz.html",
-    "datenschutz-pflege.html",
-    "nutzungsbedingungen.html",
-    "site/datenschutz.html",
-    "site/datenschutz-pflege.html",
-    "site/nutzungsbedingungen.html",
-    "docs/datenschutz.html",
-    "docs/datenschutz-pflege.html",
-    "docs/nutzungsbedingungen.html",
-    "docs/STORE.md",
-    "docs/STORE-PFLEGE.md"
-   ],
-   "fundstelle": "Anbieter „David Cabrerizo“ statt „David Cabrerizo y Polo“ (Impressum #anbieterName in src/template.html und src/variante/pflege.html, Datenschutz, Nutzungsbedingungen, Store); © in der App schon mit „y Polo“. test/test-anbieter.js prüft noch die Kurzform: beim Beheben mit anpassen (Entscheidung David, Vertriebsreife 12.12.2026 „Impressum-Name“)",
    "seit": "2026-12-12"
   },
   {

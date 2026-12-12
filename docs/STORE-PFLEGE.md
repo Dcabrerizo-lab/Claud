@@ -134,7 +134,7 @@ The app has no medical purpose. It makes no diagnosis, gives no treatment or car
 Nothing is collected. No server, no account, no analytics, no tracking, no ads. Entries are stored encrypted on the device and marked as excluded from backups. Photos and PDFs are read on the device (Apple Vision) and deleted afterwards. Privacy label: "Data Not Collected". Privacy policy: https://dcabrerizo-lab.github.io/Claud/datenschutz-pflege-ios.html
 
 7. SELLER
-The seller is the account holder, Natascha Cabrerizo y Polo (individual), named as provider in the iOS imprint and privacy policy. David Cabrerizo (same address) is the technical developer.
+The seller is the account holder, Natascha Cabrerizo y Polo (individual), named as provider in the iOS imprint and privacy policy. David Cabrerizo y Polo (same address) is the technical developer.
 ```
 
 Vor dem Einreichen prüfen: Testschritte in Abschnitt 4 am echten Gerät nachtippen (Knopfnamen), Abschnitt 7 mit der Verkäuferfrage (C10) abgleichen.
