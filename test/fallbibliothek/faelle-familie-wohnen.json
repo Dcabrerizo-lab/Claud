@@ -8,6 +8,8 @@
    "grenzfall": "Mindestbetrag 10 € (§ 21 Nr. 1 WoGG) (knapp darüber)",
    "grenze": "Mindestbetrag 10 € (§ 21 Nr. 1 WoGG)",
    "seite": "ueber",
+   "grenzwert": 10,
+   "pruefFeld": "erwartet.wohngeld.betrag",
    "beschreibung": "Nachrechnung § 19 WoGG: 3 Personen, Mietenstufe VII, Miete 1.020 € (unter dem Höchstbetrag 975 € + 29,60 € + 170,20 €), Y = (Brutto × 12 − 1.230 €) × 0,7 / 12 = 2.644,25 € → 10 €. Amtlicher Wohngeldrechner: 10 €. Ab 10 € wird Wohngeld gezahlt.",
    "eingaben": {
     "vermoegen": 0,
@@ -30,8 +32,8 @@
      "betrag": 10,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -88,6 +90,9 @@
    "grenzfall": "Mindestbetrag 10 € (§ 21 Nr. 1 WoGG) (knapp darunter)",
    "grenze": "Mindestbetrag 10 € (§ 21 Nr. 1 WoGG)",
    "seite": "unter",
+   "grenzwert": 10,
+   "pruefWert": 9,
+   "pruefRechnung": "Amtlich ungerundet 9,x € (Nachrechnung § 19 WoGG mit Y = 2.647,75 €), also unter 10 €",
    "beschreibung": "Nachrechnung § 19 WoGG: 3 Personen, Mietenstufe VII, Miete 1.020 € (unter dem Höchstbetrag 975 € + 29,60 € + 170,20 €), Y = (Brutto × 12 − 1.230 €) × 0,7 / 12 = 2.647,75 € → unter 10 € (ungerundet 9,x €), also kein Wohngeld (§ 21 Nr. 1 WoGG). Gleicher Haushalt wie F100 mit 3.885 € Lohn.",
    "eingaben": {
     "vermoegen": 0,
@@ -169,6 +174,10 @@
    "grenzfall": "Höchstbetrag Miete (Anlage 1 WoGG) (knapp darunter)",
    "grenze": "Höchstbetrag Miete (Anlage 1 WoGG)",
    "seite": "unter",
+   "grenzwert": 585.6,
+   "pruefFeld": "eingaben.miete",
+   "schritt": 30,
+   "schrittGrund": "Miete in ganzen 10 €; 560 € liegt 25,60 € unter dem Höchstbetrag 585,60 € (456 + 19,20 + 110,40)",
    "beschreibung": "Alleinstehend, Lohn 1.300 € brutto, Mietenstufe III. Höchstbetrag für die Warmmiete 456 € (Anlage 1) + 19,20 € Klimakomponente + 110,40 € Heizkostenentlastung = 585,60 €. Y = (15.600 − 1.230) × 0,7 / 12 = 838,25 €. Miete 560 € zählt ganz: 314 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -191,8 +200,8 @@
      "betrag": 314,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -256,6 +265,10 @@
    "grenzfall": "Höchstbetrag Miete (Anlage 1 WoGG) (knapp darüber)",
    "grenze": "Höchstbetrag Miete (Anlage 1 WoGG)",
    "seite": "ueber",
+   "grenzwert": 585.6,
+   "pruefFeld": "eingaben.miete",
+   "knapp": false,
+   "knappGrund": "Miete 800 € weit über dem Höchstbetrag: prüft, dass nur der Höchstbetrag zählt (jede Miete darüber gleich)",
    "beschreibung": "Alleinstehend, Lohn 1.300 € brutto, Mietenstufe III. Höchstbetrag für die Warmmiete 456 € (Anlage 1) + 19,20 € Klimakomponente + 110,40 € Heizkostenentlastung = 585,60 €. Y = (15.600 − 1.230) × 0,7 / 12 = 838,25 €. Von 800 € zählen nur 585,60 €: 331 € (wie bei jeder Miete ab 585,60 €).",
    "eingaben": {
     "vermoegen": 0,
@@ -278,8 +291,8 @@
      "betrag": 331,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -343,6 +356,8 @@
    "grenzfall": "Mietenstufe (Anlage 1 WoGG) (knapp darunter)",
    "grenze": "Mietenstufe (Anlage 1 WoGG)",
    "seite": "unter",
+   "grenzArt": "Auswahl",
+   "pruefFeld": "eingaben.mietstufe",
    "beschreibung": "Wie F103, Miete 700 €, aber Mietenstufe I: zählt 361 + 19,20 + 110,40 = 490,60 € → 266 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -365,8 +380,8 @@
      "betrag": 266,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -423,6 +438,8 @@
    "grenzfall": "Mietenstufe (Anlage 1 WoGG) (knapp darüber)",
    "grenze": "Mietenstufe (Anlage 1 WoGG)",
    "seite": "ueber",
+   "grenzArt": "Auswahl",
+   "pruefFeld": "eingaben.mietstufe",
    "beschreibung": "Wie F104 in Mietenstufe II: zählt 408 + 19,20 + 110,40 = 537,60 € → 298 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -445,8 +462,8 @@
      "betrag": 298,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -522,8 +539,8 @@
      "betrag": 178,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -594,8 +611,8 @@
      "betrag": 413,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -673,8 +690,8 @@
      "betrag": 336,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -745,8 +762,8 @@
      "betrag": 336,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -818,8 +835,8 @@
      "betrag": 423,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -1010,8 +1027,8 @@
      "betrag": 314,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     },
     "wbs": {
      "einstufung": "unwahrscheinlich"
@@ -1073,6 +1090,8 @@
    "grenzfall": "Mindesteinkommen Kinderzuschlag 600 € (Alleinerziehende) (knapp darunter)",
    "grenze": "Mindesteinkommen Kinderzuschlag 600 € (Alleinerziehende)",
    "seite": "unter",
+   "grenzwert": 600,
+   "pruefFeld": "eingaben.brutto",
    "beschreibung": "Alleinerziehend, vier Kinder (6, 6, 1, 2), Warmmiete 460 €, Lohn 599 € brutto / 479 € netto. Unter 600 € brutto gibt es keinen Kinderzuschlag (§ 6a Abs. 1 Nr. 2 BKGG). Gleicher Haushalt wie F116, 1 € weniger.",
    "eingaben": {
     "vermoegen": 0,
@@ -1136,7 +1155,9 @@
    "grenzfall": "Mindesteinkommen Kinderzuschlag 600 € (Alleinerziehende) (knapp darüber)",
    "grenze": "Mindesteinkommen Kinderzuschlag 600 € (Alleinerziehende)",
    "seite": "ueber",
-   "beschreibung": "Wie F115 mit genau 600 € brutto / 480 € netto. KiZ-Lotse der Familienkasse: Aussicht auf Kinderzuschlag. „Mindestens 600 €“ ist mit 600 € erreicht.",
+   "grenzwert": 600,
+   "pruefFeld": "eingaben.brutto",
+   "beschreibung": "Wie F115 mit genau 600 € brutto / 480 € netto. KiZ-Lotse der Familienkasse: Aussicht auf Kinderzuschlag. „Mindestens 600 €“ ist mit 600 € erreicht. Der Lotse-Datensatz enthielt 270 € Unterhalt je Kind; der KiZ-Lotse berücksichtigt Einkommen der Kinder nicht (geprüft 14.11.2026), deshalb rechnet der Fall ohne Unterhalt.",
    "eingaben": {
     "vermoegen": 0,
     "bezug": {
@@ -1167,7 +1188,7 @@
      "quelle": "KiZ-Lotse der Familienkasse",
      "url": "https://web.arbeitsagentur.de/kiz/lotse/",
      "abruf": "2026-11-14",
-     "fundstelle": "Alleinerziehend, Kinder 6, 6, 1, 2, Lohn 600 €/480 €, Miete 460 €: Anspruch (großer Abgleich 14.11.2026)"
+     "fundstelle": "Datensatz des großen Abgleichs 14.11.2026 (test/amtlich-gross-kizgrenz.json): alleinerziehend, Kinder 6, 6, 1, 2, Lohn 600 € brutto / 480 € netto, Warmmiete 460 €, dazu 270 € Unterhalt je Kind (vom Lotsen nicht berücksichtigt, Vergleich daher ohne Unterhalt wie tools/amtliche-rechner/gross-auswerten.js): Anspruch"
     },
     {
      "art": "Gesetz",
@@ -1199,6 +1220,8 @@
    "grenzfall": "Mindesteinkommen Kinderzuschlag 900 € (Paare) (knapp darunter)",
    "grenze": "Mindesteinkommen Kinderzuschlag 900 € (Paare)",
    "seite": "unter",
+   "grenzwert": 900,
+   "pruefFeld": "eingaben.brutto",
    "beschreibung": "Elternpaar, ein Kind (8), nur ein Lohn 899 € brutto / 719 € netto, Warmmiete 500 €. Paare brauchen mindestens 900 € brutto (§ 6a Abs. 1 Nr. 2 BKGG).",
    "eingaben": {
     "vermoegen": 0,
@@ -1260,6 +1283,8 @@
    "grenzfall": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person (knapp darunter)",
    "grenze": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person",
    "seite": "unter",
+   "grenzwert": 70000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Merkblatt KiZ Beispiel 2.2/2 (Paar, Kind 8, Lohn 3.300 € brutto, zu berücksichtigen 2.100 €, Netto in der App 2.100 + 378 = 2.478 €, Miete 800 €): Kinderzuschlag 297 − 0,45 × (2.100 − 1.676) = 106,20 €. Freibetrag Vermögen für 3 Personen: 40.000 + 2 × 15.000 = 70.000 € (§ 6a Abs. 3 Satz 5 BKGG). Vermögen genau 70.000 €: übersteigt den Freibetrag nicht, Kinderzuschlag wie ohne Vermögen.",
    "eingaben": {
     "vermoegen": 70000,
@@ -1285,8 +1310,9 @@
     "kiz": {
      "einstufung": "wahrscheinlich",
      "betrag": 106.2,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [
@@ -1327,6 +1353,10 @@
    "grenzfall": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person (knapp darüber)",
    "grenze": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person",
    "seite": "ueber",
+   "grenzwert": 70000,
+   "pruefFeld": "eingaben.vermoegen",
+   "schritt": 200,
+   "schrittGrund": "Kinderzuschlag: Vermögen über dem Freibetrag schließt erst aus, wenn es mehr als einen Monatsbetrag ausmacht (§ 6a Abs. 3 BKGG); Abstand bewusst über einem Monatsbetrag",
    "beschreibung": "Merkblatt KiZ Beispiel 2.2/2 (Paar, Kind 8, Lohn 3.300 € brutto, zu berücksichtigen 2.100 €, Netto in der App 2.100 + 378 = 2.478 €, Miete 800 €): Kinderzuschlag 297 − 0,45 × (2.100 − 1.676) = 106,20 €. Freibetrag Vermögen für 3 Personen: 40.000 + 2 × 15.000 = 70.000 € (§ 6a Abs. 3 Satz 5 BKGG). Vermögen 70.200 €: 200 € übersteigen, das ist mehr als der Kinderzuschlag eines Monats (106,20 €) – kein Anspruch, bis das Vermögen verbraucht ist.",
    "eingaben": {
     "vermoegen": 70200,
@@ -1487,16 +1517,17 @@
     "kiz": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 594,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     },
     "wohngeld": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 727,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     },
     "but": {
      "einstufung": "nicht unwahrscheinlich"
@@ -1731,8 +1762,9 @@
     "kiz": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 162.45,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     },
     "uvg": {
      "einstufung": "wahrscheinlich",
@@ -1911,8 +1943,9 @@
     "kiz": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 26.6,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [
@@ -2048,6 +2081,8 @@
    "grenzfall": "UVG ab 12: Einkommen des Elternteils 600 € (knapp darunter)",
    "grenze": "UVG ab 12: Einkommen des Elternteils 600 €",
    "seite": "unter",
+   "grenzwert": 600,
+   "pruefFeld": "eingaben.einkommen.0.b",
    "beschreibung": "Alleinerziehend, Kind 15, kein Unterhalt, Lohn 599 € brutto, Warmmiete 600 €. Ab 12 Jahren Unterhaltsvorschuss nur, wenn das Kind kein Grundsicherungsgeld braucht oder der Elternteil mindestens 600 € brutto hat (§ 1 Abs. 1a UhVorschG). Mit 599 € und dieser Miete bleibt das Kind auf Grundsicherungsgeld angewiesen.",
    "eingaben": {
     "vermoegen": 0,
@@ -2107,6 +2142,8 @@
    "grenzfall": "UVG ab 12: Einkommen des Elternteils 600 € (knapp darüber)",
    "grenze": "UVG ab 12: Einkommen des Elternteils 600 €",
    "seite": "ueber",
+   "grenzwert": 600,
+   "pruefFeld": "eingaben.einkommen.0.b",
    "beschreibung": "Wie F131 mit genau 600 € brutto: Voraussetzung nach § 1 Abs. 1a Nr. 2 UhVorschG erfüllt. Unterhaltsvorschuss 12 bis 17: 653 − 259 = 394 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -2187,6 +2224,8 @@
    "grenzfall": "Altersgrenze 18 (UVG) (knapp darüber)",
    "grenze": "Altersgrenze 18 (UVG)",
    "seite": "ueber",
+   "grenzArt": "Auswahl",
+   "pruefFeld": "eingaben.young",
    "beschreibung": "Alleinerziehend, ein Kind von 19 Jahren in Ausbildung (18–24), der andere Elternteil zahlt nichts, Lohn 1.500 €. Unterhaltsvorschuss nur bis zum 18. Geburtstag (§ 1 Abs. 1a UhVorschG). Kindergeld weiter (§ 32 Abs. 4 Satz 1 Nr. 2 EStG), 259 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -2269,6 +2308,8 @@
    "grenzfall": "Altersgrenze 18 (UVG) (knapp darunter)",
    "grenze": "Altersgrenze 18 (UVG)",
    "seite": "unter",
+   "grenzArt": "Auswahl",
+   "pruefFeld": "eingaben.kids14",
    "beschreibung": "Gegenstück zu F133: Kind 16 (unter 18), kein Unterhalt, Elternteil verdient 1.500 € (über 600 €): Unterhaltsvorschuss 394 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -2477,6 +2518,8 @@
    "grenzfall": "Unterhalt in Höhe des UVG (299 €) (knapp darüber)",
    "grenze": "Unterhalt in Höhe des UVG (299 €)",
    "seite": "ueber",
+   "grenzwert": 299,
+   "pruefFeld": "eingaben.unterhalt",
    "beschreibung": "Alleinerziehend, Kind 8, der Vater zahlt regelmäßig 299 € Unterhalt. Unterhaltsvorschuss wäre 299 €; der Unterhalt erreicht ihn genau (§ 1 Abs. 1 Nr. 3 Buchst. a UhVorschG): kein Anspruch.",
    "eingaben": {
     "vermoegen": 0,
@@ -2545,6 +2588,8 @@
    "grenzfall": "Unterhalt in Höhe des UVG (299 €) (knapp darunter)",
    "grenze": "Unterhalt in Höhe des UVG (299 €)",
    "seite": "unter",
+   "grenzwert": 299,
+   "pruefFeld": "eingaben.unterhalt",
    "beschreibung": "Wie F137, aber der Vater zahlt 298 €: weniger als der Unterhaltsvorschuss. Anspruch auf 299 − 298 = 1 € (§ 2 Abs. 3 Nr. 1 UhVorschG).",
    "eingaben": {
     "vermoegen": 0,
@@ -2991,6 +3036,8 @@
    "grenzfall": "Altersgrenze 6 (Schulbedarf) (knapp darunter)",
    "grenze": "Altersgrenze 6 (Schulbedarf)",
    "seite": "unter",
+   "grenzArt": "Auswahl",
+   "pruefFeld": "eingaben.kidsU6",
    "beschreibung": "Alleinerziehend mit Kinderzuschlag, ein Kind von 3 Jahren. Bildung und Teilhabe (§ 6b BKGG): Teilhabe 15 € im Monat; Schulbedarf noch nicht; kein Hort (kein Schulkind).",
    "eingaben": {
     "vermoegen": 0,
@@ -3067,6 +3114,11 @@
    "grenzfall": "Mindestbetrag Elterngeld 300 € (knapp darunter)",
    "grenze": "Mindestbetrag Elterngeld 300 €",
    "seite": "unter",
+   "grenzwert": 300,
+   "pruefWert": 297.5,
+   "pruefRechnung": "Elterngeld 100 % × (400 − 102,50) = 297,50 € (§ 2 Abs. 1, 2, § 2c BEEG)",
+   "schritt": 20,
+   "schrittGrund": "Netto vor der Geburt in 20-€-Schritten (400/420 €): Elterngeld ändert sich dabei um 20 €",
    "beschreibung": "Netto vor der Geburt 400 € (Minijob). 400 − 102,50 = 297,50 €; Satz 100 % (§ 2 Abs. 2: +0,1 Punkte je 2 € unter 1.000 €, höchstens 100 %) → 297,50 €, also Mindestbetrag 300 € (§ 2 Abs. 4). 14 Monate (12 + 2, § 4 Abs. 4 BEEG).",
    "eingaben": {
     "vermoegen": 0,
@@ -3145,6 +3197,11 @@
    "grenzfall": "Mindestbetrag Elterngeld 300 € (knapp darüber)",
    "grenze": "Mindestbetrag Elterngeld 300 €",
    "seite": "ueber",
+   "grenzwert": 300,
+   "pruefWert": 317.5,
+   "pruefRechnung": "Elterngeld 100 % × (420 − 102,50) = 317,50 €",
+   "schritt": 20,
+   "schrittGrund": "Netto vor der Geburt in 20-€-Schritten (400/420 €): Elterngeld ändert sich dabei um 20 €",
    "beschreibung": "Netto vor der Geburt 420 €: 420 − 102,50 = 317,50 € × 100 % = 317,50 € – über dem Mindestbetrag.",
    "eingaben": {
     "vermoegen": 0,
@@ -3211,6 +3268,11 @@
    "grenzfall": "Elterngeld-Satz: Grenze 1.000 € (§ 2 Abs. 2 Satz 1 BEEG) (knapp darunter)",
    "grenze": "Elterngeld-Satz: Grenze 1.000 € (§ 2 Abs. 2 Satz 1 BEEG)",
    "seite": "unter",
+   "grenzwert": 1000,
+   "pruefWert": 998,
+   "pruefRechnung": "Elterngeld-Netto 1.100,50 − 102,50 = 998 €",
+   "schritt": 2,
+   "schrittGrund": "§ 2 Abs. 2 BEEG: Satz ändert sich je 2 € um 0,1 Prozentpunkte",
    "beschreibung": "Netto 1.100,50 €: − 102,50 € = 998 €, 2 € unter 1.000 € → 67,1 % → 669,66 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -3277,6 +3339,9 @@
    "grenzfall": "Elterngeld-Satz: Grenze 1.000 € (§ 2 Abs. 2 Satz 1 BEEG) (knapp darüber)",
    "grenze": "Elterngeld-Satz: Grenze 1.000 € (§ 2 Abs. 2 Satz 1 BEEG)",
    "seite": "ueber",
+   "grenzwert": 1000,
+   "pruefWert": 1000,
+   "pruefRechnung": "Elterngeld-Netto 1.102,50 − 102,50 = 1.000 €",
    "beschreibung": "Netto 1.102,50 €: − 102,50 € = 1.000 € → 67 % → 670 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -3343,6 +3408,9 @@
    "grenzfall": "Elterngeld-Satz: Grenze 1.200 € (§ 2 Abs. 2 Satz 2 BEEG) (knapp darunter)",
    "grenze": "Elterngeld-Satz: Grenze 1.200 € (§ 2 Abs. 2 Satz 2 BEEG)",
    "seite": "unter",
+   "grenzwert": 1200,
+   "pruefWert": 1200,
+   "pruefRechnung": "Elterngeld-Netto 1.302,50 − 102,50 = 1.200 €",
    "beschreibung": "Netto 1.302,50 €: − 102,50 € = 1.200 € → 67 % → 804 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -3409,6 +3477,11 @@
    "grenzfall": "Elterngeld-Satz: Grenze 1.200 € (§ 2 Abs. 2 Satz 2 BEEG) (knapp darüber)",
    "grenze": "Elterngeld-Satz: Grenze 1.200 € (§ 2 Abs. 2 Satz 2 BEEG)",
    "seite": "ueber",
+   "grenzwert": 1200,
+   "pruefWert": 1202,
+   "pruefRechnung": "Elterngeld-Netto 1.304,50 − 102,50 = 1.202 €",
+   "schritt": 2,
+   "schrittGrund": "§ 2 Abs. 2 BEEG: Satz ändert sich je 2 € um 0,1 Prozentpunkte",
    "beschreibung": "Netto 1.304,50 €: − 102,50 € = 1.202 €, 2 € über 1.200 € → 66,9 % → 804,14 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -3539,6 +3612,11 @@
    "grenzfall": "Höchstbetrag Elterngeld 1.800 € (knapp darüber)",
    "grenze": "Höchstbetrag Elterngeld 1.800 €",
    "seite": "ueber",
+   "grenzwert": 1800,
+   "pruefWert": 2533.38,
+   "pruefRechnung": "65 % × (4.000 − 102,50) = 2.533,38 € vor dem Deckel",
+   "knapp": false,
+   "knappGrund": "Prüft den Deckel auf 1.800 € (§ 2 Abs. 1 Satz 2 BEEG) mit hohem Einkommen",
    "beschreibung": "Netto vor der Geburt 4.000 €: 65 % von rund 3.900 € = über 2.500 €, gedeckelt auf den Höchstbetrag 1.800 € (§ 2 Abs. 1 Satz 2 BEEG).",
    "eingaben": {
     "vermoegen": 0,
@@ -3605,6 +3683,11 @@
    "grenzfall": "Teilzeit: Einkommen vor der Geburt höchstens 2.770 € (knapp darüber)",
    "grenze": "Teilzeit: Einkommen vor der Geburt höchstens 2.770 €",
    "seite": "ueber",
+   "grenzwert": 2770,
+   "pruefWert": 3897.5,
+   "pruefRechnung": "Einkommen vor der Geburt 4.000 − 102,50 = 3.897,50 €, gedeckelt auf 2.770 € (§ 2 Abs. 3 BEEG)",
+   "knapp": false,
+   "knappGrund": "Prüft den Deckel 2.770 € bei Teilzeit mit hohem Einkommen vorher",
    "beschreibung": "Netto vor der Geburt 4.000 €, nach der Geburt Teilzeit 1.400 € netto. § 2 Abs. 3 BEEG: 65 % × (2.770 − (1.400 − 102,50)) = 65 % × 1.472,50 = 957,13 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -4043,6 +4126,10 @@
    "grenzfall": "Einkommensgrenze Elterngeld 175.000 € (knapp darunter)",
    "grenze": "Einkommensgrenze Elterngeld 175.000 €",
    "seite": "unter",
+   "grenzwert": 14583.33,
+   "pruefFeld": "eingaben.brutto",
+   "knapp": false,
+   "knappGrund": "Lohn 168.000 € im Jahr: zu versteuerndes Einkommen sicher unter 175.000 € (= 14.583,33 € im Monat), ohne Steuerrechnung kein knapper Fall möglich",
    "beschreibung": "Alleinstehend, Lohn 14.000 € brutto im Monat (168.000 € im Jahr), Netto 8.000 €. Das zu versteuernde Einkommen liegt sicher unter 175.000 € (§ 1 Abs. 8 BEEG): Elterngeld, Höchstbetrag 1.800 €.",
    "eingaben": {
     "vermoegen": 0,
@@ -4109,6 +4196,10 @@
    "grenzfall": "Einkommensgrenze Elterngeld 175.000 € (knapp darüber)",
    "grenze": "Einkommensgrenze Elterngeld 175.000 €",
    "seite": "ueber",
+   "grenzwert": 14583.33,
+   "pruefFeld": "eingaben.brutto",
+   "knapp": false,
+   "knappGrund": "Lohn 300.000 € im Jahr: auch nach allen Abzügen sicher über 175.000 €",
    "beschreibung": "Alleinstehend, Lohn 25.000 € brutto im Monat (300.000 € im Jahr). Auch nach Werbungskosten und Vorsorgeaufwendungen liegt das zu versteuernde Einkommen weit über 175.000 € (§ 1 Abs. 8 BEEG): kein Elterngeld.",
    "eingaben": {
     "vermoegen": 0,
@@ -4407,6 +4498,8 @@
    "grenzfall": "WBS Bayern Einkommensgrenze (Art. 4 BayWoBindG) (knapp darunter)",
    "grenze": "WBS Bayern Einkommensgrenze (Art. 4 BayWoBindG)",
    "seite": "unter",
+   "grenzwert": 2400,
+   "pruefFeld": "eingaben.brutto",
    "beschreibung": "Bayern, eine Erwachsene, ein Kind: Grenze 27.500 € (2 Personen) + 1.300 € (Kind) = 28.800 € im Jahr (Art. 4 Abs. 1 BayWoBindG). Lohn 2.400 € × 12 = 28.800 € brutto – nicht darüber, und das maßgebliche Gesamteinkommen ist nie höher als das Brutto: wahrscheinlich.",
    "eingaben": {
     "vermoegen": 0,
@@ -4462,6 +4555,8 @@
    "grenzfall": "WBS Bayern Einkommensgrenze (Art. 4 BayWoBindG) (knapp darüber)",
    "grenze": "WBS Bayern Einkommensgrenze (Art. 4 BayWoBindG)",
    "seite": "ueber",
+   "grenzwert": 2400,
+   "pruefFeld": "eingaben.brutto",
    "beschreibung": "Wie F190 mit 2.401 € (28.812 € im Jahr): brutto über der Grenze, nach den pauschalen Abzügen (Art. 6 BayWoFG, höchstens 30 %) aber darunter. Mindestens „möglich“.",
    "eingaben": {
     "vermoegen": 0,
@@ -4575,6 +4670,11 @@
    "grenzfall": "WBS Bayern Höchstbetrag 28.300 € (Art. 11 BayWoFG) (knapp darunter)",
    "grenze": "WBS Bayern Höchstbetrag 28.300 € (Art. 11 BayWoFG)",
    "seite": "unter",
+   "grenzwert": 28300,
+   "pruefWert": 28119,
+   "pruefRechnung": "(41.400 − 1.230) × 0,7 = 28.119 € (Art. 6 BayWoFG, höchstens 30 % Abzug)",
+   "schritt": 250,
+   "schrittGrund": "Lohn in 50-€-Schritten im Monat: nach Abzügen 420 € im Jahr je Schritt; 181 € unter dem Höchstbetrag",
    "beschreibung": "Bayern, alleinstehend, Lohn 3.450 € (41.400 € im Jahr). Nach Arbeitnehmer-Pauschbetrag und höchstens 30 % Abzug: (41.400 − 1.230) × 0,7 = 28.119 € – unter dem Höchstbetrag 28.300 € (Art. 11 Abs. 1 BayWoFG), den eine Gemeinde festsetzen darf (Art. 4 Abs. 3 BayWoBindG). Wohnberechtigt nur dort, wo die Gemeinde die Grenze angehoben hat: „möglich“.",
    "eingaben": {
     "vermoegen": 0,
@@ -4634,6 +4734,11 @@
    "grenzfall": "WBS Bayern Höchstbetrag 28.300 € (Art. 11 BayWoFG) (knapp darüber)",
    "grenze": "WBS Bayern Höchstbetrag 28.300 € (Art. 11 BayWoFG)",
    "seite": "ueber",
+   "grenzwert": 28300,
+   "pruefWert": 28539,
+   "pruefRechnung": "(42.000 − 1.230) × 0,7 = 28.539 €",
+   "schritt": 250,
+   "schrittGrund": "Lohn in 50-€-Schritten im Monat: nach Abzügen 420 € im Jahr je Schritt; 239 € über dem Höchstbetrag",
    "beschreibung": "Wie F193 mit 3.500 € (42.000 € im Jahr): (42.000 − 1.230) × 0,7 = 28.539 € – auch mit den größten Abzügen über 28.300 €: unwahrscheinlich.",
    "eingaben": {
     "vermoegen": 0,
@@ -4693,6 +4798,11 @@
    "grenzfall": "WBS NRW 23.540 € (1 Person) (knapp darunter)",
    "grenze": "WBS NRW 23.540 € (1 Person)",
    "seite": "unter",
+   "grenzwert": 23540,
+   "pruefWert": 23532,
+   "pruefRechnung": "1.961 € × 12 = 23.532 € brutto im Jahr",
+   "schritt": 12,
+   "schrittGrund": "Monatslohn in ganzen Euro: 12 € im Jahr je Euro",
    "beschreibung": "NRW, alleinstehend, Lohn 1.961 € (23.532 € im Jahr) – brutto unter der Landesgrenze 23.540 € (Einkommenserlass NRW Nr. 1.3).",
    "eingaben": {
     "vermoegen": 0,
@@ -4745,6 +4855,11 @@
    "grenzfall": "WBS NRW Einkommensgruppe B (+40 %) (knapp darüber)",
    "grenze": "WBS NRW Einkommensgruppe B (+40 %)",
    "seite": "ueber",
+   "grenzwert": 32956,
+   "pruefWert": 35539,
+   "pruefRechnung": "(52.000 − 1.230) × 0,7 = 35.539 € gegen 23.540 × 1,4 = 32.956 €",
+   "knapp": false,
+   "knappGrund": "Prüft „auch mit größten Abzügen über Gruppe B“ mit deutlichem Abstand",
    "beschreibung": "NRW, alleinstehend, Lohn 4.333,33 € (52.000 € im Jahr). Nach höchstens 30 % Abzug (52.000 − 1.230) × 0,7 = 35.539 € – über der Grenze der Einkommensgruppe B (23.540 € × 1,4 = 32.956 €): unwahrscheinlich.",
    "eingaben": {
     "vermoegen": 0,
@@ -4832,8 +4947,8 @@
      "betrag": 497,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -4910,8 +5025,8 @@
      "betrag": 352,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -4988,8 +5103,8 @@
      "betrag": 268,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -5066,8 +5181,8 @@
      "betrag": 103,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -5117,6 +5232,11 @@
    "grenzfall": "Plausibilität Einnahmen mit Wohngeld 80 % (Nr. 15.01 WoGVwV) (knapp darüber)",
    "grenze": "Plausibilität Einnahmen mit Wohngeld 80 % (Nr. 15.01 WoGVwV)",
    "seite": "ueber",
+   "grenzwert": 810.4,
+   "pruefWert": 1013,
+   "pruefRechnung": "Rente 701 € + Wohngeld 312 € = 1.013 € gegen 80 % von 1.013 € = 810,40 €",
+   "knapp": false,
+   "knappGrund": "Plausibilität: Einnahmen nur mit Wohngeld über 80 %; der Fall prüft die Seite, nicht die Kante",
    "beschreibung": "Rentnerin allein, Rente 800 € brutto / 701 € netto, Warmmiete 450 €, Mietenstufe III. Wohngeld nach § 19 WoGG: Y = (9.600 − 102) × 0,8 / 12 = 633,20 € → 312 €. SGB-XII-Bedarf 563 + 450 = 1.013 €, 80 % = 810,40 €. Rente allein 701 € liegt darunter, mit Wohngeld 1.013 € darüber: plausibel, Wohngeld wahrscheinlich.",
    "eingaben": {
     "vermoegen": 0,
@@ -5141,8 +5261,8 @@
      "betrag": 312,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -5192,6 +5312,11 @@
    "grenzfall": "Plausibilität Einnahmen mit Wohngeld 80 % (Nr. 15.01 WoGVwV) (knapp darunter)",
    "grenze": "Plausibilität Einnahmen mit Wohngeld 80 % (Nr. 15.01 WoGVwV)",
    "seite": "unter",
+   "grenzwert": 810.4,
+   "pruefWert": 659,
+   "pruefRechnung": "Rente 263 € + Wohngeld (Y = 396 €, Mindestwert) rund 396 € = 659 € unter 810,40 €",
+   "knapp": false,
+   "knappGrund": "Plausibilität: auch mit Wohngeld klar unter 80 %",
    "beschreibung": "Rentnerin allein, Rente 300 € brutto / 263 € netto, Warmmiete 450 €. Auch mit dem Wohngeld (Y auf den Mindestwert 396 € angehoben, Anlage 3) erreichen die Einnahmen keine 810,40 € (80 % von 1.013 €): Die Wohngeldstelle verlangt Nachweise, wovon sie lebt; meist ist Grundsicherung der Weg.",
    "eingaben": {
     "vermoegen": 0,
@@ -5280,8 +5405,9 @@
     "kiz": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 196.2,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [
@@ -5353,8 +5479,9 @@
     "kiz": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 106.2,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [
@@ -5427,8 +5554,9 @@
     "kiz": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 169.65,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [
@@ -5476,6 +5604,8 @@
    "grenzfall": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person (knapp darunter)",
    "grenze": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person",
    "seite": "unter",
+   "grenzwert": 100000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Merkblatt KiZ Beispiel 2.2/1 (F08: Paar, drei Kinder, Kinderzuschlag 736 €) mit genau 100.000 € Vermögen. Freibetrag 40.000 + 4 × 15.000 = 100.000 € (§ 6a Abs. 3 Satz 5 BKGG): nichts darüber, Kinderzuschlag unverändert.",
    "eingaben": {
     "vermoegen": 100000,
@@ -5508,8 +5638,9 @@
     "kiz": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 736,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [
@@ -5550,6 +5681,10 @@
    "grenzfall": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person (knapp darüber)",
    "grenze": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person",
    "seite": "ueber",
+   "grenzwert": 100000,
+   "pruefFeld": "eingaben.vermoegen",
+   "schritt": 1000,
+   "schrittGrund": "Kinderzuschlag: Vermögen über dem Freibetrag schließt erst aus, wenn es mehr als einen Monatsbetrag ausmacht (§ 6a Abs. 3 BKGG); Abstand bewusst über einem Monatsbetrag",
    "beschreibung": "Wie F188 mit 101.000 € Vermögen: 1.000 € über dem Freibetrag – mehr als ein Monatsbetrag (736 €): kein Kinderzuschlag, bis das Vermögen verbraucht ist.",
    "eingaben": {
     "vermoegen": 101000,
@@ -5621,6 +5756,8 @@
    "grenzfall": "Vermögen Wohngeld 60.000 € (Nr. 21.37 WoGVwV) (knapp darunter)",
    "grenze": "Vermögen Wohngeld 60.000 € (Nr. 21.37 WoGVwV)",
    "seite": "unter",
+   "grenzwert": 60000,
+   "pruefFeld": "eingaben.vermoegen",
    "beschreibung": "Wie F102 (alleinstehend, Lohn 1.300 €, Miete 560 €, Mietenstufe III, 314 €). Kein Wohngeld bei erheblichem Vermögen (§ 21 Nr. 3 WoGG); erheblich ist es in der Regel über 60.000 € für eine Person (Nr. 21.37 WoGVwV). Vermögen genau 60.000 €: nicht darüber.",
    "eingaben": {
     "vermoegen": 60000,
@@ -5643,8 +5780,8 @@
      "betrag": 314,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -5694,6 +5831,10 @@
    "grenzfall": "Vermögen Wohngeld 60.000 € (Nr. 21.37 WoGVwV) (knapp darüber)",
    "grenze": "Vermögen Wohngeld 60.000 € (Nr. 21.37 WoGVwV)",
    "seite": "ueber",
+   "grenzwert": 60000,
+   "pruefFeld": "eingaben.vermoegen",
+   "schritt": 500,
+   "schrittGrund": "Nr. 21.37 WoGVwV: erheblich ist Vermögen über 60.000 €; 500 € darüber als kleiner, sicher „erheblicher“ Abstand",
    "beschreibung": "Wie F102 (alleinstehend, Lohn 1.300 €, Miete 560 €, Mietenstufe III, 314 €). Kein Wohngeld bei erheblichem Vermögen (§ 21 Nr. 3 WoGG); erheblich ist es in der Regel über 60.000 € für eine Person (Nr. 21.37 WoGVwV). Vermögen 60.500 €: über der Regelgrenze, kein Wohngeld.",
    "eingaben": {
     "vermoegen": 60500,

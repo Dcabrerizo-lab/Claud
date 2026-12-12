@@ -29,8 +29,8 @@
      "betrag": 241,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -85,8 +85,8 @@
      "betrag": 518,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -197,8 +197,8 @@
      "betrag": 791,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -253,8 +253,8 @@
      "betrag": 227,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -310,8 +310,8 @@
      "betrag": 19,
      "vergleich": "obere",
      "rundung": 10,
-     "toleranz": 10,
-     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €."
     }
    },
    "beleg": [
@@ -434,8 +434,9 @@
     "kiz": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 736,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     },
     "but": {
      "einstufung": "wahrscheinlich",
@@ -529,8 +530,9 @@
     "kiz": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 106,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [
@@ -824,8 +826,9 @@
      "einstufung": "wahrscheinlich",
      "bedarf": 1063,
      "betrag": 1063,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     },
     "wohngeld": {
      "einstufung": "nicht wahrscheinlich"
@@ -900,8 +903,9 @@
      "einstufung": "nicht unwahrscheinlich",
      "bedarf": 1163,
      "betrag": 361,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [
@@ -973,8 +977,9 @@
     "kiz": {
      "einstufung": "nicht unwahrscheinlich",
      "betrag": 594,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     },
     "ggeld": {
      "einstufung": "nicht wahrscheinlich",
@@ -1193,8 +1198,9 @@
      "einstufung": "wahrscheinlich",
      "bedarf": 1823,
      "betrag": 1361.68,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     },
     "kiz": {
      "einstufung": "unwahrscheinlich"
@@ -1396,8 +1402,9 @@
      "einstufung": "wahrscheinlich",
      "bedarf": 1039,
      "betrag": 348.12,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [
@@ -1467,8 +1474,9 @@
      "einstufung": "nicht unwahrscheinlich",
      "bedarf": 1013,
      "betrag": 313,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [
@@ -1903,12 +1911,8 @@
     }
    ],
    "fassungen": {
-    "start": [
-     "pflege"
-    ],
-    "voll": [
-     "pflege"
-    ],
+    "start": [],
+    "voll": [],
     "pflege": [
      "pflege"
     ]
@@ -2067,8 +2071,9 @@
      "einstufung": "nicht unwahrscheinlich",
      "bedarf": 1163,
      "betrag": 561,
-     "toleranz": 10,
-     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet. Verglichen wird genau mit dem auf 10 € gerundeten Sollwert (Toleranz 0, verschärft 12.12.2026); nur wenn der Sollwert näher als 1 € an einer Rundungskante (…5 €) liegt, bleiben 10 €.",
+     "rundung": 10
     }
    },
    "beleg": [

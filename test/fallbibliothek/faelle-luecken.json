@@ -1,0 +1,1314 @@
+{
+ "hinweis": "Fallbibliothek: Lücken aus der Mutationsmessung (F400–F599, 12.12.2026). Jahreswechsel (Rechentag je Fall), neue Prüfarten (mitText, „schon vorhanden“), Anspruchsdauer Arbeitslosengeld (§ 147 SGB III) und Fälle aus gespeicherten Ergebnissen der amtlichen Rechner (Wohngeldrechner BMWSB, KiZ-Lotse), ausgewählt, weil sie eine sonst überlebende Mutation fangen. Sollwerte nur aus den Belegen, nie aus der App.",
+ "faelle": [
+  {
+   "id": "F400",
+   "kategorie": "Jahreswechsel",
+   "titel": "Januar 2027: Kinderkrankentage 20/50, Höchstbetrag nach BBG 2026",
+   "beschreibung": "Alleinerziehend, Kind krank, Lohn 2.500 €, Kindergeld wird schon bezogen. Rechentag Mitte Januar 2027: ab 2027 je Kind längstens 20 Arbeitstage, insgesamt höchstens 50 (§ 45 Abs. 2 SGB V; die 30/70 Tage galten nur 2026, Abs. 2a). Höchstbetrag 70 % der Beitragsbemessungsgrenze/30: solange die SV-Rechengrößen 2027 nicht verkündet sind (Schalter svrg2027), gilt die BBG 2026: 5.812,50 € × 70 % / 30 = 135,63 €. Kindergeld „schon vorhanden“.",
+   "rechentag": 2027.05,
+   "schalter": {
+    "svrg2027": false
+   },
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1800,
+      "p": 1
+     }
+    ],
+    "kindKrank": true,
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kkg": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "kkg.ae",
+       "feld": "tage",
+       "soll": 20
+      },
+      {
+       "text": "kkg.ae",
+       "feld": "max",
+       "soll": 50
+      },
+      {
+       "text": "kkg.ae",
+       "feld": "hoechst",
+       "soll": 135.63,
+       "toleranz": 0.01
+      }
+     ]
+    },
+    "kindergeld": {
+     "einstufung": "schon vorhanden"
+    }
+   },
+   "beleg": [
+    {
+     "fundstelle": "Abs. 2: je Kind längstens 10, alleinerziehend 20 Arbeitstage, insgesamt höchstens 25 bzw. 50; Abs. 2a: im Kalenderjahr 2026 15/30 und 35/70; Abs. 2 Satz 3: höchstens 70 % der Beitragsbemessungsgrenze (§ 223 Abs. 3)",
+     "art": "Gesetz",
+     "quelle": "§ 45 SGB V",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__45.html",
+     "abruf": "2026-12-12"
+    },
+    {
+     "art": "amtliche Information",
+     "quelle": "Bundesgesundheitsministerium, Begriffe A–Z „Beitragsbemessungsgrenze“",
+     "url": "https://www.bundesgesundheitsministerium.de/service/begriffe-von-a-z/b/beitragsbemessungsgrenze.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Beitragsbemessungsgrenze der Krankenversicherung 2026: 69.750 € im Jahr, 5.812,50 € im Monat; Werte 2027 dort nicht genannt"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kkg",
+     "kindergeld"
+    ],
+    "voll": [
+     "kkg",
+     "kindergeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F401",
+   "kategorie": "Jahreswechsel",
+   "titel": "Dezember 2026: noch 30/70 Kinderkrankentage",
+   "beschreibung": "Wie F400, Rechentag Mitte Dezember 2026: 2026 gelten je Kind 30 Arbeitstage für Alleinerziehende, insgesamt 70 (§ 45 Abs. 2a SGB V). Die Werte ab 1.1.2027 (20/50) dürfen 2026 noch nicht erscheinen.",
+   "rechentag": 2026.95,
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1800,
+      "p": 1
+     }
+    ],
+    "kindKrank": true,
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kkg": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "kkg.ae",
+       "feld": "tage",
+       "soll": 30
+      },
+      {
+       "text": "kkg.ae",
+       "feld": "max",
+       "soll": 70
+      },
+      {
+       "text": "kkg.ae",
+       "feld": "hoechst",
+       "soll": 135.63,
+       "toleranz": 0.01
+      }
+     ]
+    },
+    "kindergeld": {
+     "einstufung": "schon vorhanden"
+    }
+   },
+   "beleg": [
+    {
+     "fundstelle": "Abs. 2a: im Kalenderjahr 2026 je Kind längstens 15, alleinerziehend 30 Arbeitstage, insgesamt höchstens 35 bzw. 70; Abs. 2 Satz 3: höchstens 70 % der Beitragsbemessungsgrenze",
+     "art": "Gesetz",
+     "quelle": "§ 45 SGB V",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__45.html",
+     "abruf": "2026-12-12"
+    },
+    {
+     "art": "amtliche Information",
+     "quelle": "Bundesgesundheitsministerium, Begriffe A–Z „Beitragsbemessungsgrenze“",
+     "url": "https://www.bundesgesundheitsministerium.de/service/begriffe-von-a-z/b/beitragsbemessungsgrenze.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Beitragsbemessungsgrenze der Krankenversicherung 2026: 69.750 € im Jahr, 5.812,50 € im Monat; Werte 2027 dort nicht genannt"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kkg",
+     "kindergeld"
+    ],
+    "voll": [
+     "kkg",
+     "kindergeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F402",
+   "kategorie": "Jahreswechsel",
+   "titel": "Januar 2027: vorher 620 € ist ein Minijob (Grenze 633 €)",
+   "grenzfall": true,
+   "grenze": "Minijob-Grenze 2027 (633 €)",
+   "seite": "unter",
+   "grenzwert": 633,
+   "pruefFeld": "eingaben.lohnVorher",
+   "schritt": 20,
+   "schrittGrund": "Gegenstück zu F403 mit demselben Lohn: zeigt die Umstellung 603 → 633 € am Jahreswechsel",
+   "beschreibung": "Arbeitslos, 34 Jahre, 12 Monate gearbeitet mit 620 € im Monat. Rechentag Mitte Januar 2027: Minijob-Grenze 633 € (Deutsche Rentenversicherung), 620 € war also geringfügig und arbeitslosenversicherungsfrei (§ 27 Abs. 2 SGB III): kein sicherer Anspruch, „möglich“, Hinweis auf den Minijob mit 633 €.",
+   "rechentag": 2027.05,
+   "schalter": {
+    "svrg2027": false
+   },
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1992,
+    "arbeitSit": "arbeitslos",
+    "algZeit": true,
+    "algMonate": 12,
+    "lohnVorher": 620,
+    "bezug": {}
+   },
+   "erwartet": {
+    "alg1": {
+     "einstufung": "möglich",
+     "mitText": [
+      "alg1.minijob"
+     ],
+     "werte": [
+      {
+       "text": "alg1.minijob",
+       "feld": "mini",
+       "soll": 633
+      }
+     ],
+     "ohneText": [
+      "alg1.dauer"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliche Information",
+     "quelle": "Deutsche Rentenversicherung, Meldung „Minijob-Verdienstgrenze steigt 2027“ (9.12.2026)",
+     "url": "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/261209_minijob_grenze_erhoeht",
+     "abruf": "2026-12-12",
+     "fundstelle": "„Ab Januar 2027 dürfen Minijobber 633 Euro pro Monat verdienen“ (bisher 603 €), wegen des Mindestlohns von 14,60 € je Stunde"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 27 SGB III",
+     "url": "https://www.gesetze-im-internet.de/sgb_3/__27.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: versicherungsfrei in einer geringfügigen Beschäftigung (§ 8 SGB IV) – daraus kein Anspruch auf Arbeitslosengeld"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "alg1"
+    ],
+    "voll": [
+     "alg1"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F403",
+   "kategorie": "Jahreswechsel",
+   "titel": "Dezember 2026: vorher 620 € ist versicherungspflichtig (Grenze 603 €)",
+   "grenzfall": true,
+   "grenze": "Minijob-Grenze 2026 (603 €)",
+   "seite": "über",
+   "grenzwert": 603,
+   "pruefFeld": "eingaben.lohnVorher",
+   "schritt": 20,
+   "schrittGrund": "Gegenstück zu F402 mit demselben Lohn: 2026 liegt 620 € über der Grenze 603 €",
+   "beschreibung": "Wie F402, Rechentag Mitte Dezember 2026: Minijob-Grenze 2026 noch 603 € (Deutsche Rentenversicherung: „bisher 603 €“), 620 € war versicherungspflichtig; 12 Monate → Anspruch 6 Monate (§ 147 Abs. 2 SGB III): „wahrscheinlich“. Die Grenze 633 € darf 2026 noch nicht gelten.",
+   "rechentag": 2026.95,
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1992,
+    "arbeitSit": "arbeitslos",
+    "algZeit": true,
+    "algMonate": 12,
+    "lohnVorher": 620,
+    "bezug": {}
+   },
+   "erwartet": {
+    "alg1": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "alg1.dauer",
+       "feld": "m",
+       "soll": 6
+      }
+     ],
+     "ohneText": [
+      "alg1.minijob"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliche Information",
+     "quelle": "Deutsche Rentenversicherung, Meldung „Minijob-Verdienstgrenze steigt 2027“ (9.12.2026)",
+     "url": "https://www.deutsche-rentenversicherung.de/DRV/DE/Ueber-uns-und-Presse/Presse/Meldungen/2026/261209_minijob_grenze_erhoeht",
+     "abruf": "2026-12-12",
+     "fundstelle": "„Ab Januar 2027 dürfen Minijobber 633 Euro pro Monat verdienen“ (bisher 603 €), wegen des Mindestlohns von 14,60 € je Stunde"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 147 SGB III",
+     "url": "https://www.gesetze-im-internet.de/sgb_3/__147.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: nach 12 Monaten Versicherungspflicht 6 Monate Anspruch"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "alg1"
+    ],
+    "voll": [
+     "alg1"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F404",
+   "kategorie": "Jahreswechsel",
+   "titel": "Januar 2027: Kindergeld bleibt 259 € (Erhöhung nicht verkündet)",
+   "beschreibung": "Paar, ein Kind (8), Lohn 3.000 €, Kindergeld noch nicht beantragt. Rechentag Mitte Januar 2027: Die Erhöhung auf 267 € steht nur im Entwurf des Einkommensteuerreformgesetzes 2027 (nicht verkündet, Schalter estr2027). Es gilt § 66 Abs. 1 EStG: 259 €.",
+   "rechentag": 2027.05,
+   "schalter": {
+    "estr2027": false
+   },
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 3000,
+      "n": 2100,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {}
+   },
+   "erwartet": {
+    "kindergeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "kindergeld.ja",
+       "feld": "kg",
+       "soll": 259
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 66 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__66.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: „Das Kindergeld beträgt monatlich für jedes Kind 259 Euro.“ (Erhöhung auf 267 € nur im nicht verkündeten Entwurf des Einkommensteuerreformgesetzes 2027)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kindergeld"
+    ],
+    "voll": [
+     "kindergeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F405",
+   "kategorie": "Arbeit/Ausbildung",
+   "titel": "Arbeitslosengeld: 16 Monate versichert, Jahrgang 1985 → 8 Monate",
+   "beschreibung": "Allein, arbeitslos, vorher 2.500 € brutto, 16 Monate versicherungspflichtig in den letzten 5 Jahren (41 Jahre). Anspruchsdauer nach § 147 Abs. 2 SGB III: 8 Monate.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "arbeitSit": "arbeitslos",
+    "algZeit": true,
+    "algMonate": 16,
+    "lohnVorher": 2500,
+    "bezug": {}
+   },
+   "erwartet": {
+    "alg1": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "alg1.dauer",
+       "feld": "m",
+       "soll": 8
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 147 SGB III",
+     "url": "https://www.gesetze-im-internet.de/sgb_3/__147.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: nach mindestens 12/16/20/24 Monaten Versicherungspflicht 6/8/10/12 Monate; 30 Monate und 50 Jahre: 15; 36 Monate und 55 Jahre: 18; 48 Monate und 58 Jahre: 24 Monate"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "alg1"
+    ],
+    "voll": [
+     "alg1"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F406",
+   "kategorie": "Arbeit/Ausbildung",
+   "titel": "Arbeitslosengeld: 20 Monate versichert, Jahrgang 1985 → 10 Monate",
+   "beschreibung": "Allein, arbeitslos, vorher 2.500 € brutto, 20 Monate versicherungspflichtig in den letzten 5 Jahren (41 Jahre). Anspruchsdauer nach § 147 Abs. 2 SGB III: 10 Monate.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "arbeitSit": "arbeitslos",
+    "algZeit": true,
+    "algMonate": 20,
+    "lohnVorher": 2500,
+    "bezug": {}
+   },
+   "erwartet": {
+    "alg1": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "alg1.dauer",
+       "feld": "m",
+       "soll": 10
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 147 SGB III",
+     "url": "https://www.gesetze-im-internet.de/sgb_3/__147.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: nach mindestens 12/16/20/24 Monaten Versicherungspflicht 6/8/10/12 Monate; 30 Monate und 50 Jahre: 15; 36 Monate und 55 Jahre: 18; 48 Monate und 58 Jahre: 24 Monate"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "alg1"
+    ],
+    "voll": [
+     "alg1"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F407",
+   "kategorie": "Arbeit/Ausbildung",
+   "titel": "Arbeitslosengeld: 24 Monate versichert, Jahrgang 1985 → 12 Monate",
+   "beschreibung": "Allein, arbeitslos, vorher 2.500 € brutto, 24 Monate versicherungspflichtig in den letzten 5 Jahren (41 Jahre). Anspruchsdauer nach § 147 Abs. 2 SGB III: 12 Monate.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "arbeitSit": "arbeitslos",
+    "algZeit": true,
+    "algMonate": 24,
+    "lohnVorher": 2500,
+    "bezug": {}
+   },
+   "erwartet": {
+    "alg1": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "alg1.dauer",
+       "feld": "m",
+       "soll": 12
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 147 SGB III",
+     "url": "https://www.gesetze-im-internet.de/sgb_3/__147.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: nach mindestens 12/16/20/24 Monaten Versicherungspflicht 6/8/10/12 Monate; 30 Monate und 50 Jahre: 15; 36 Monate und 55 Jahre: 18; 48 Monate und 58 Jahre: 24 Monate"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "alg1"
+    ],
+    "voll": [
+     "alg1"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F408",
+   "kategorie": "Arbeit/Ausbildung",
+   "titel": "Arbeitslosengeld: 36 Monate versichert, Jahrgang 1970 → 18 Monate",
+   "beschreibung": "Allein, arbeitslos, vorher 2.500 € brutto, 36 Monate versicherungspflichtig in den letzten 5 Jahren (Jahrgang 1970: im November 2026 56 Jahre, 55 sicher vollendet). Anspruchsdauer nach § 147 Abs. 2 SGB III: 18 Monate.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1970,
+    "arbeitSit": "arbeitslos",
+    "algZeit": true,
+    "algMonate": 36,
+    "lohnVorher": 2500,
+    "bezug": {}
+   },
+   "erwartet": {
+    "alg1": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "alg1.dauer",
+       "feld": "m",
+       "soll": 18
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 147 SGB III",
+     "url": "https://www.gesetze-im-internet.de/sgb_3/__147.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: nach mindestens 12/16/20/24 Monaten Versicherungspflicht 6/8/10/12 Monate; 30 Monate und 50 Jahre: 15; 36 Monate und 55 Jahre: 18; 48 Monate und 58 Jahre: 24 Monate"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "alg1"
+    ],
+    "voll": [
+     "alg1"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F409",
+   "kategorie": "Arbeit/Ausbildung",
+   "titel": "Arbeitslosengeld: 36 Monate versichert, Jahrgang 1972 → 15 Monate",
+   "beschreibung": "Allein, arbeitslos, vorher 2.500 € brutto, 36 Monate versicherungspflichtig in den letzten 5 Jahren (Jahrgang 1972: höchstens 54 Jahre, unter 55; mit 30 Monaten und über 50: 15 Monate). Anspruchsdauer nach § 147 Abs. 2 SGB III: 15 Monate.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1972,
+    "arbeitSit": "arbeitslos",
+    "algZeit": true,
+    "algMonate": 36,
+    "lohnVorher": 2500,
+    "bezug": {}
+   },
+   "erwartet": {
+    "alg1": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "alg1.dauer",
+       "feld": "m",
+       "soll": 15
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 147 SGB III",
+     "url": "https://www.gesetze-im-internet.de/sgb_3/__147.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: nach mindestens 12/16/20/24 Monaten Versicherungspflicht 6/8/10/12 Monate; 30 Monate und 50 Jahre: 15; 36 Monate und 55 Jahre: 18; 48 Monate und 58 Jahre: 24 Monate"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "alg1"
+    ],
+    "voll": [
+     "alg1"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F410",
+   "kategorie": "Wohngeld",
+   "titel": "Wohngeld mit Einkommen der Kinder (amtlich Nr. 208)",
+   "beschreibung": "Wohngeldrechner des Bundes, Differenztest Nr. 208: 2 Erw., 1 Ki., 0 jung, St. 2, rente 1980 + rente 1370, Minijob Kind 430, GdB 100, +1 SB, Grundrente, kalt 770, Heiz-Komp., klein. Amtlich 68 € im Monat (ein verdienendes Kind: untere Schätzung der App).",
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "young": 0,
+    "kidsU6": 0,
+    "kids14": 0,
+    "art1": "rente",
+    "art2": "rente",
+    "brutto": 3350,
+    "brutto2": 1370,
+    "netto": 9000,
+    "miete": 940.2,
+    "heizkosten": "",
+    "mietstufe": "2",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {},
+    "kindEink": 430,
+    "unterhalt": 0,
+    "uzBetrag": 0,
+    "uzTitel": false,
+    "uzAn": "k1",
+    "gdb": "100",
+    "bhWeitere": 1,
+    "grundrente33": true
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "rundung": 10,
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet; verglichen wird genau mit dem auf 10 € gerundeten amtlichen Ergebnis (bei einem Ergebnis näher als 1 € an …5 € bleiben 10 €).",
+     "betragVon": 68
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-21",
+     "fundstelle": "Ergebnis 68 € (Differenztest Nr. 208, gespeichert in test/amtlich-wohngeld-kinderlohn.json)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F411",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Kinderzuschlag alleinerziehend, Kinder 4/15 (KiZ-Lotse: Anspruch)",
+   "beschreibung": "Alleinerziehend, Kinder 4, 15 Jahre; Lohn 4210 € brutto / 2947 € netto, Warmmiete 840 €. KiZ-Lotse der Familienkasse: Aussicht auf Kinderzuschlag.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 2,
+    "kidsU6": 1,
+    "kids14": 1,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto": 4210,
+    "brutto2": 0,
+    "netto": 2947,
+    "unterhalt": "",
+    "miete": 840,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "KiZ-Lotse der Familienkasse",
+     "url": "https://web.arbeitsagentur.de/kiz/lotse/",
+     "abruf": "2026-11-14",
+     "fundstelle": "Anspruch für die Eingaben der Kurzbeschreibung (großer Abgleich, gespeichert in test/amtlich-gross-kiz2.json, Eintrag 659; Unterhalt der Kinder im Datensatz vom Lotsen nicht berücksichtigt, Vergleich ohne Unterhalt)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F412",
+   "kategorie": "Wohngeld",
+   "titel": "Wohngeld mit Einkommen der Kinder (amtlich Nr. 26)",
+   "beschreibung": "Wohngeldrechner des Bundes, Differenztest Nr. 26: 1 Erw., 2 Ki., 0 jung, St. 5, lohn 2270, Minijob Kind 150+140, kalt 740, Heiz-Komp., hoch. Amtlich 529 € im Monat (alle Kinder verdienen: obere Schätzung der App).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 2,
+    "young": 0,
+    "kidsU6": 0,
+    "kids14": 0,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto": 2270,
+    "brutto2": 0,
+    "netto": 9000,
+    "miete": 910.2,
+    "heizkosten": "",
+    "mietstufe": "5",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "kindEink": 290,
+    "unterhalt": "",
+    "uzBetrag": 0,
+    "uzTitel": false,
+    "uzAn": "k1",
+    "gdb": "",
+    "bhWeitere": 0,
+    "grundrente33": false
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "rundung": 10,
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet; verglichen wird genau mit dem auf 10 € gerundeten amtlichen Ergebnis (bei einem Ergebnis näher als 1 € an …5 € bleiben 10 €).",
+     "betrag": 529,
+     "vergleich": "obere"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-21",
+     "fundstelle": "Ergebnis 529 € (Differenztest Nr. 26, gespeichert in test/amtlich-wohngeld-kinderlohn.json)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F413",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Kinderzuschlag Paar, Kinder 10/2 (KiZ-Lotse: Anspruch)",
+   "beschreibung": "Elternpaar, Kinder 10, 2 Jahre; Lohn 3710 € brutto / 2597 € netto, Partner 1590 € / 1113 €, Warmmiete 920 €. KiZ-Lotse der Familienkasse: Aussicht auf Kinderzuschlag.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "kidsU6": 1,
+    "kids14": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto": 5300,
+    "brutto2": 1590,
+    "netto": 3710,
+    "unterhalt": "",
+    "miete": 920,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "KiZ-Lotse der Familienkasse",
+     "url": "https://web.arbeitsagentur.de/kiz/lotse/",
+     "abruf": "2026-11-14",
+     "fundstelle": "Anspruch für die Eingaben der Kurzbeschreibung (großer Abgleich, gespeichert in test/amtlich-gross-kiz2.json, Eintrag 792)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F414",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Kinderzuschlag alleinerziehend, Kinder 14 (KiZ-Lotse: Anspruch)",
+   "beschreibung": "Alleinerziehend, Kinder 14 Jahre; Lohn 4300 € brutto / 3010 € netto, Warmmiete 1760 €. KiZ-Lotse der Familienkasse: Aussicht auf Kinderzuschlag.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 0,
+    "kids14": 1,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto": 4300,
+    "brutto2": 0,
+    "netto": 3010,
+    "unterhalt": "",
+    "miete": 1760,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "KiZ-Lotse der Familienkasse",
+     "url": "https://web.arbeitsagentur.de/kiz/lotse/",
+     "abruf": "2026-11-14",
+     "fundstelle": "Anspruch für die Eingaben der Kurzbeschreibung (großer Abgleich, gespeichert in test/amtlich-gross-kizgrenz.json, Eintrag 126; Unterhalt der Kinder im Datensatz vom Lotsen nicht berücksichtigt, Vergleich ohne Unterhalt)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F415",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Kinderzuschlag alleinerziehend, Kinder 5/7/14/14 (KiZ-Lotse: Anspruch)",
+   "beschreibung": "Alleinerziehend, Kinder 5, 7, 14, 14 Jahre; Lohn 5870 € brutto / 4109 € netto, Warmmiete 570 €. KiZ-Lotse der Familienkasse: Aussicht auf Kinderzuschlag.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 4,
+    "kidsU6": 1,
+    "kids14": 2,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto": 5870,
+    "brutto2": 0,
+    "netto": 4109,
+    "unterhalt": "",
+    "miete": 570,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "KiZ-Lotse der Familienkasse",
+     "url": "https://web.arbeitsagentur.de/kiz/lotse/",
+     "abruf": "2026-11-14",
+     "fundstelle": "Anspruch für die Eingaben der Kurzbeschreibung (großer Abgleich, gespeichert in test/amtlich-gross-kizgrenz.json, Eintrag 252)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F416",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Kinderzuschlag Paar, Kinder 15/14/7/0 (KiZ-Lotse: Anspruch)",
+   "beschreibung": "Elternpaar, Kinder 15, 14, 7, 0 Jahre; Lohn 5330 € brutto / 3731 € netto, Partner 2310 € / 1617 €, Warmmiete 1720 €. KiZ-Lotse der Familienkasse: Aussicht auf Kinderzuschlag.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 4,
+    "kidsU6": 1,
+    "kids14": 2,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto": 7640,
+    "brutto2": 2310,
+    "netto": 5348,
+    "unterhalt": "",
+    "miete": 1720,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "KiZ-Lotse der Familienkasse",
+     "url": "https://web.arbeitsagentur.de/kiz/lotse/",
+     "abruf": "2026-11-14",
+     "fundstelle": "Anspruch für die Eingaben der Kurzbeschreibung (großer Abgleich, gespeichert in test/amtlich-gross-kizgrenz.json, Eintrag 406)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F417",
+   "kategorie": "Wohngeld",
+   "titel": "Wohngeld mit Einkommen der Kinder (amtlich Nr. 149)",
+   "beschreibung": "Wohngeldrechner des Bundes, Differenztest Nr. 149: 1 Erw., 1 Ki., 0 jung, St. 7, lohn 1420, Minijob Kind 410, kalt 1020, Heiz 80, hoch. Amtlich 650 € im Monat (alle Kinder verdienen: obere Schätzung der App).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "young": 0,
+    "kidsU6": 0,
+    "kids14": 0,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto": 1420,
+    "brutto2": 0,
+    "netto": 9000,
+    "miete": 1100,
+    "heizkosten": 80,
+    "mietstufe": "7",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "kindEink": 410,
+    "unterhalt": "",
+    "uzBetrag": 0,
+    "uzTitel": false,
+    "uzAn": "k1",
+    "gdb": "",
+    "bhWeitere": 0,
+    "grundrente33": false
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "rundung": 10,
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet; verglichen wird genau mit dem auf 10 € gerundeten amtlichen Ergebnis (bei einem Ergebnis näher als 1 € an …5 € bleiben 10 €).",
+     "betrag": 650,
+     "vergleich": "obere"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-21",
+     "fundstelle": "Ergebnis 650 € (Differenztest Nr. 149, gespeichert in test/amtlich-wohngeld-kinderlohn.json)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F418",
+   "kategorie": "Wohngeld",
+   "titel": "Wohngeld mit Einkommen der Kinder (amtlich Nr. 96)",
+   "beschreibung": "Wohngeldrechner des Bundes, Differenztest Nr. 96: 1 Erw., 1 Ki., 0 jung, St. 1, lohn 690, Minijob Kind 110, UH Kind 440, kalt 1230, Heiz 70, hoch. Amtlich 487 € im Monat (alle Kinder verdienen: obere Schätzung der App).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "young": 0,
+    "kidsU6": 0,
+    "kids14": 0,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto": 690,
+    "brutto2": 0,
+    "netto": 9000,
+    "miete": 1300,
+    "heizkosten": 70,
+    "mietstufe": "1",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "kindEink": 110,
+    "unterhalt": 440,
+    "uzBetrag": 0,
+    "uzTitel": false,
+    "uzAn": "k1",
+    "gdb": "",
+    "bhWeitere": 0,
+    "grundrente33": false
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "rundung": 10,
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet; verglichen wird genau mit dem auf 10 € gerundeten amtlichen Ergebnis (bei einem Ergebnis näher als 1 € an …5 € bleiben 10 €).",
+     "betrag": 487,
+     "vergleich": "obere"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-21",
+     "fundstelle": "Ergebnis 487 € (Differenztest Nr. 96, Lauf 2612, gespeichert in test/amtlich-wohngeld-kinderlohn.json)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F419",
+   "kategorie": "Wohngeld",
+   "titel": "Wohngeld 1 Erw., 4 Kinder, Mietenstufe 2 (amtlich 291 €)",
+   "beschreibung": "Alleinstehend, 4 Kinder; Lohn brutto 4380 €, Warmmiete 880 €, Mietenstufe 2. Amtlicher Wohngeldrechner: 291 € im Monat.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 4,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto": 4380,
+    "brutto2": 0,
+    "netto": 9000,
+    "miete": 880,
+    "mietstufe": "2",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "rundung": 10,
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet; verglichen wird genau mit dem auf 10 € gerundeten amtlichen Ergebnis (bei einem Ergebnis näher als 1 € an …5 € bleiben 10 €).",
+     "betrag": 291,
+     "vergleich": "obere"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Ergebnis 291 € für die Eingaben der Kurzbeschreibung (großer Abgleich, gespeichert in test/amtlich-gross-wg2.json, Eintrag 1586). Eingabe im Rechner: Bruttokaltmiete = Warmmiete minus Heizkosten bzw. Heizkostenkomponente, Werbungskosten-Pauschbetrag, Pauschalabzug Lohn 30 %, Rente 20 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F420",
+   "kategorie": "Wohngeld",
+   "titel": "Wohngeld 2 Erw., 0 Kinder, Mietenstufe 7 (amtlich 224 €)",
+   "beschreibung": "Paar; Rente brutto 1580 € und 700 €, Warmmiete 1340 €, Mietenstufe 7. Amtlicher Wohngeldrechner: 224 € im Monat.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "rente",
+    "art2": "rente",
+    "brutto": 2280,
+    "brutto2": 700,
+    "netto": 9000,
+    "miete": 1340,
+    "mietstufe": "7",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "rundung": 10,
+     "toleranz": 0,
+     "toleranzGrund": "Die App zeigt Beträge auf 10 € gerundet; verglichen wird genau mit dem auf 10 € gerundeten amtlichen Ergebnis (bei einem Ergebnis näher als 1 € an …5 € bleiben 10 €).",
+     "betrag": 224,
+     "vergleich": "obere"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Ergebnis 224 € für die Eingaben der Kurzbeschreibung (großer Abgleich, gespeichert in test/amtlich-gross-wohngeld.json, Eintrag 1731). Eingabe im Rechner: Bruttokaltmiete = Warmmiete minus Heizkosten bzw. Heizkostenkomponente, Werbungskosten-Pauschbetrag, Pauschalabzug Lohn 30 %, Rente 20 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  }
+ ]
+}

@@ -17,6 +17,7 @@ const M = A.leseMindest();
 const zahl = (x) => typeof x === 'number' && x >= 0;
 check('[fb-abdeckung] Mindestwerte vollständig (mutation, grenzen, karten je Fassung)',
   zahl(M.mutation.altQuoteMin) && M.mutation.altQuoteMin <= 100 && zahl(M.mutation.eigenQuoteMin) && M.mutation.eigenQuoteMin <= 100 &&
+  (M.mutation.altEchtMin == null || (zahl(M.mutation.altEchtMin) && M.mutation.altEchtMin <= 100)) && (M.mutation.eigenEchtMin == null || (zahl(M.mutation.eigenEchtMin) && M.mutation.eigenEchtMin <= 100)) &&
   zahl(M.grenzen.mitFall) && zahl(M.grenzen.beideSeiten) && ['start', 'voll', 'pflege'].every((f) => zahl(M.karten[f])), M);
 
 const f = A.messeFaelle();
@@ -53,6 +54,27 @@ const rb = eigen.find((m) => m.name === 'R.regelbedarf.alleinstehend: 563 → 56
 check('[fb-abdeckung] eigene Fehler treffen genau die Zahl der Tabelle (Regelbedarf 563)', !!rb && src.slice(rb.start, rb.ende) === '563', rb && src.slice(rb.start, rb.ende));
 const vg = eigen.filter((m) => m.art === 'Vergleich');
 check('[fb-abdeckung] eigene Fehler drehen nur Vergleichszeichen', vg.every((m) => /^(<|<=|>|>=)$/.test(src.slice(m.start, m.ende))));
+// Gleichwertige Mutationen (test/fallbibliothek/mutation-gleichwertig.json): jeder Eintrag passt zu einer aktuellen Mutation, hat eine erlaubte
+// Art und einen Grund; „Schalter aus“ nur, solange der Schalter in src/rules.js noch aus ist (sonst Eintrag entfernen und Fall anlegen)
+{
+  const G = A.leseGleich();
+  const R = require('../src/rules.js');
+  const namen = new Set(eigen.map((m) => 'eigen|' + m.name).concat(alt.map((m) => 'alt|' + m.name)));
+  const doppelt = eigen.filter((m, i) => eigen.findIndex((x) => x.name === m.name) !== i).map((m) => m.name);
+  check('[fb-abdeckung] mutation-gleichwertig.json gelesen (Einträge vorhanden)', G.length > 0, G.length);
+  const veraltet = G.filter((e) => !namen.has(e.quelle + '|' + e.mutation));
+  check('[fb-abdeckung] gleichwertige Mutationen passen zu aktuellen Mutationen (sonst Eintrag entfernen oder anpassen)', veraltet.length === 0, veraltet.slice(0, 5).map((e) => e.mutation).join('; '));
+  check('[fb-abdeckung] gleichwertige Mutationen eindeutig benannt (kein Name doppelt)', !G.some((e) => doppelt.includes(e.mutation)) && new Set(G.map((e) => e.quelle + '|' + e.mutation)).size === G.length);
+  const schlecht = G.filter((e) => !A.GLEICH_ARTEN[e.art] || !(typeof e.grund === 'string' && e.grund.length > 20));
+  check('[fb-abdeckung] gleichwertige Mutationen mit erlaubter Art und Grund', schlecht.length === 0, schlecht.slice(0, 3));
+  const an = G.filter((e) => e.solange && !(R.RULES[e.solange] && R.RULES[e.solange].verkuendet === false));
+  check('[fb-abdeckung] „Schalter aus“: Schalter noch nicht verkündet (sonst Einträge entfernen und Fälle mit den verkündeten Werten anlegen)', an.length === 0, an.slice(0, 3).map((e) => e.solange + ': ' + e.mutation));
+  check('[fb-abdeckung] „Schalter aus“ nennt den Schalter (solange)', G.filter((e) => e.art === 'Schalter aus').every((e) => !!e.solange));
+}
+if (M.grenzen.beideSeitenKnapp != null) {
+  check('[fb-abdeckung] Grenzen mit knappen Fällen auf beiden Seiten nicht weniger als ' + M.grenzen.beideSeitenKnapp, g.beideSeitenKnapp >= M.grenzen.beideSeitenKnapp, g.beideSeitenKnapp);
+  if (g.beideSeitenKnapp > M.grenzen.beideSeitenKnapp) hoeher.push('grenzen.beideSeitenKnapp ' + g.beideSeitenKnapp);
+}
 const s1 = A.stichprobe(eigen, 50, 7), s2 = A.stichprobe(eigen, 50, 7);
 check('[fb-abdeckung] Stichprobe mit festem Seed wiederholbar', s1.length === 50 && s1.every((m, i) => m === s2[i]));
 

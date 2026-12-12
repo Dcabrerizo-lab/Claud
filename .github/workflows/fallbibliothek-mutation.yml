@@ -11,7 +11,7 @@ on:
     inputs:
       anzahl:
         description: 'Zahl der eigenen Fehler (Stichprobe, 0 = alle)'
-        default: '1500'
+        default: '0'
   schedule:
     - cron: '17 3 * * 0'   # sonntags, nach den schweren Tests
   push:
@@ -29,7 +29,7 @@ jobs:
   messung:
     name: Mutationsmessung Fallbibliothek
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -37,7 +37,7 @@ jobs:
       - run: npm ci
       - name: Fallbibliothek gegen eingebaute Fehler
         env:
-          FB_MUT_ANZAHL: ${{ inputs.anzahl || '1500' }}
+          FB_MUT_ANZAHL: ${{ inputs.anzahl || '0' }}
         run: |
           set -o pipefail
           node tools/fallbibliothek-abdeckung.js | tee messung.log
