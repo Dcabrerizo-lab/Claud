@@ -25,6 +25,21 @@ Fest verankert (Wunsch des Nutzers 05.12.2026), für SoLo und SoLo Pflege & Rent
 | Ergebnis | `claude/verkaufsreife-<app>-<datum>.md` im Projekt; rote Funde vor dem Bau beheben; neue Fehlerarten als dauerhaften Test verankern |
 | Bisher | SoLo Start-Version 02.12.2026; SoLo Pflege & Rente 05.12.2026 |
 
+## Prüfbibliothek Inhalte (Stufe 1, kostenlos auf GitHub, seit 12.12.2026)
+
+Was Prüf-Agenten bei jeder Verkaufsreife von Hand angesehen haben, läuft automatisch mit `npm test` (Liste `test/listen/regeln.txt`), für alle drei Fassungen.
+
+| Datei | Prüft |
+|---|---|
+| `test/pruefbibliothek/inhalte-sprachen.js` | Zahlen/Platzhalter je Sprache, Glossar (`inhalte-glossar.json`), Anrede, Schreibrichtung |
+| `test/pruefbibliothek/inhalte-store.js` | Pflege-Store ohne ausgeblendete Bereiche, Zeitangaben, Stand-Angaben, Versionsnummern |
+| `test/pruefbibliothek/inhalte-recht.js` | Impressum, Anbieter-Name, Anrede, Datenschutz ↔ Code (`inhalte-datenschutz.json`), Nutzungsbedingungen |
+| `test/pruefbibliothek/inhalte-quellen.js` | Quelle + Datum je Wert in R, Rechtsstand in Store/Website |
+| `test/pruefbibliothek/inhalte-technik.js` | Bauwächter Demo-Schlüssel, „Alles löschen“ + alter Stand, CSV-Formelschutz, Fremdverbindungen, Startgröße Start |
+| `test/pruefbibliothek/inhalte-brief.js` | Briefdatum-Schreibweisen, Briefe ohne Bescheid |
+
+Ampel: bekannter Fund (`test/pruefbibliothek/inhalte-bekannte-funde.json`, mit Fundstelle) = GELB, Test grün. Neuer Fund = ROT. Behoben, aber Eintrag noch da = ROT (Eintrag löschen). Befund abarbeiten: in `src/`/`docs/` beheben, Eintrag aus der Liste löschen. Alle Funde auf einmal: `PB_ALLE=1 node test/pruefbibliothek/inhalte-<teil>.js`.
+
 ## Pflege-Gegenrechnung
 
 Stand 03.12.2026. Prüft, ob die App den Pflegegrad und die Pflegebeträge genau so rechnet wie das Gesetz.

@@ -1,0 +1,153 @@
+{
+ "_hinweis": "Bekannte Funde der Prüfbibliothek Inhalte (test/pruefbibliothek/inhalte-*.js). Ein Fund, der hier steht, wird GELB gemeldet (Test bleibt grün). Neuer Fund = ROT. Steht ein Fund hier, tritt aber nicht mehr auf = ROT (behoben: Eintrag löschen). „liste“ = genau diese Stellen (Text vor dem ersten Doppelpunkt der Fundzeile); eine neue Stelle ist ROT. Behoben wird in src/ bzw. docs/ von einer Sitzung mit Auftrag, nicht im Prüfzweig.",
+ "funde": [
+  {
+   "id": "glossar-fr-opposition",
+   "test": "pb-sprachen",
+   "ids": [
+    "glossar-fr-opposition-widerspruch-voll",
+    "glossar-fr-opposition-widerspruch-start",
+    "glossar-fr-opposition-widerspruch-pflege"
+   ],
+   "liste": [
+    "pl.t",
+    "pb.frist",
+    "pb.wid.t"
+   ],
+   "fundstelle": "src/lang/zusatz/fr.json (pl.t, pb.frist, pb.wid.t), src/lang/sie/fr.json (pb.frist, pb.wid.t): „opposition“ für den Widerspruch gegen einen Bescheid, richtig „recours“",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "bau-demo",
+   "test": "pb-technik",
+   "fundstelle": "tools/paket-bauen.sh: kein Abbruch bei \"demo\": true in erweiterungen/lizenz-schluessel.json, kein Schalter für Testbauten (Vertriebsreife 12.12.2026, Fix in PR #334 erwartet)",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "loeschen-rest",
+   "test": "pb-technik",
+   "ids": [
+    "loeschen-voll",
+    "loeschen-start",
+    "loeschen-pflege"
+   ],
+   "liste": [
+    "lotse.ack",
+    "lotse.autoGefragt",
+    "lotse.beratung",
+    "lotse.checkWeg",
+    "lotse.deNetz",
+    "lotse.einfachSprache",
+    "lotse.fotosErlaubt",
+    "lotse.fristHinweis",
+    "lotse.fristPush",
+    "lotse.fristPushTage",
+    "lotse.fristen",
+    "lotse.lang",
+    "lotse.profi",
+    "lotse.thema",
+    "lotse.vorgaenge",
+    "lotse.zweisprachig"
+   ],
+   "fundstelle": "src/app.js angabenLoeschen(true) / src/vorgaenge.js allesLoeschen(): diese Schlüssel bleiben nach „Alles löschen“ (Einstellungen, Hinweis-Merker, Lizenz lotse.profi, lotse.vorgaenge mit Einstellung). Gewollte Einstellungen mit Grund in BLEIBT (inhalte-technik.js) eintragen, den Rest mitlöschen (Vertriebsreife 12.12.2026)",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "r-quelle-datum",
+   "test": "pb-quellen",
+   "liste": [
+    "regelbedarf",
+    "kindergeld",
+    "grundsicherung",
+    "wege",
+    "but",
+    "minijob",
+    "svrg2027",
+    "famvers",
+    "pfaendung",
+    "alg",
+    "krank",
+    "versPauschale",
+    "elterngeldFrei",
+    "wfbm",
+    "offen",
+    "mehr",
+    "pflegePausch",
+    "srente",
+    "hzp",
+    "pflegeHmZuzahl",
+    "sgb2Eigentum",
+    "blh",
+    "lpg",
+    "mutter",
+    "kkg",
+    "famgeld",
+    "wbsBund",
+    "wbsStufen",
+    "wgWerbung",
+    "wgAbzug",
+    "grundrente",
+    "vorsorge",
+    "rag",
+    "uzWG",
+    "autoPruefen",
+    "pflege"
+   ],
+   "fundstelle": "src/rules.js, Objekt R: bei diesen Werten fehlt im Kommentar davor eine Quelle oder ein Datum (Abruf/Stand). Belege stehen teils in docs/QUELLEN.md und docs/quellen/*.md, nicht am Wert. Beim Nachtragen den Namen aus der Liste streichen.",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "versionen",
+   "test": "pb-store",
+   "liste": [
+    "docs/APPLE-REVIEW-ANTWORT.md",
+    "docs/TESTPHASE.md"
+   ],
+   "fundstelle": "docs/APPLE-REVIEW-ANTWORT.md Z. 3 (Start-Version 1.11.1, Build 155) und docs/TESTPHASE.md Z. 3 (1.11.0, Build 154) gegen CLAUDE.md/STATUS.md (zuletzt gebaut 1.10.0/153, nächster 154). CLAUDE.md/STATUS.md nur auf Wunsch Davids ändern (Vertriebsreife 12.12.2026: Versionsnummern widersprüchlich)",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "name",
+   "test": "pb-recht",
+   "liste": [
+    "src/template.html",
+    "src/variante/pflege.html",
+    "docs/entwuerfe/nutzungsbedingungen-pflege.html",
+    "datenschutz.html",
+    "datenschutz-pflege.html",
+    "nutzungsbedingungen.html",
+    "site/datenschutz.html",
+    "site/datenschutz-pflege.html",
+    "site/nutzungsbedingungen.html",
+    "docs/datenschutz.html",
+    "docs/datenschutz-pflege.html",
+    "docs/nutzungsbedingungen.html",
+    "docs/STORE.md",
+    "docs/STORE-PFLEGE.md"
+   ],
+   "fundstelle": "Anbieter „David Cabrerizo“ statt „David Cabrerizo y Polo“ (Impressum #anbieterName in src/template.html und src/variante/pflege.html, Datenschutz, Nutzungsbedingungen, Store); © in der App schon mit „y Polo“. test/test-anbieter.js prüft noch die Kurzform: beim Beheben mit anpassen (Entscheidung David, Vertriebsreife 12.12.2026 „Impressum-Name“)",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "datenschutz-pflege",
+   "test": "pb-recht",
+   "liste": [
+    "csv",
+    "lizenz"
+   ],
+   "fundstelle": "Gebaute Datei SoLo Pflege & Rente enthält CSV-Ausgabe (src/schulden.js/haushalt.js: text/csv) und Profi-Lizenz (erweiterungen/profi.js: lotse.profi); datenschutz-pflege(-ios).html nennt beides nicht. Entweder in der Variante nicht erreichbar machen/ausbauen oder Datenschutzerklärung ergänzen (Vertriebsreife 12.12.2026: Lizenzfeld in Pflege, Datenschutzerklärung unvollständig)",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "datum",
+   "test": "pb-brief",
+   "liste": [
+    "Wochentag",
+    "Monat abgekürzt „1. Dez. 2026“",
+    "Monat abgekürzt ohne Punkt „01. Dez 2026“"
+   ],
+   "fundstelle": "erweiterungen/brief-lesen.js datumNorm()/lies(): Briefdatum mit Wochentag („Dienstag, 1. Dezember 2026“) und abgekürztem Monat („1. Dez. 2026“, „01. Dez 2026“) wird nicht erkannt (datum = null; Nutzer muss es selbst eintragen)",
+   "seit": "2026-12-12"
+  }
+ ]
+}
