@@ -443,6 +443,27 @@
    "warumManuell": "Rechtsprüfung: Inhalt einer Quelle lesen und gegen die App halten kann kein Test. Nur Fable, nur für Regeln/Beträge/Grenzen/Fristen/Rechtsaussagen."
   },
   {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Auftrag David 12.12.2026 (Prüfbibliothek Inhalte)",
+   "id": "rr-pb-quellen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Jeder Regelwert in R (src/rules.js) hat am Wert Quelle und Datum; Rechtsstand in Store und Website wie R.stand (fehlende Belege: bekannte Liste, GELB)",
+   "test": [
+    "test/pruefbibliothek/inhalte-quellen.js"
+   ]
+  },
+  {
    "id": "rr-gesetze-waechter",
    "bereich": "Rechnen/Recht",
    "pruefung": "Hat sich der Wortlaut einer zitierten Vorschrift geändert? (Issue „pruefung-gesetze“)",
@@ -719,6 +740,28 @@
    "stufe": 1
   },
   {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Vertriebsreife 12.12.2026 (Fund 1, Recht ROT); PR #334",
+   "id": "rr-vr-pflege-widerspruch",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Pflege-Widerspruch ohne Profi-Lizenz nur fristwahrend (ohne Begründung, Punkte, Ziel-Pflegegrad), Höherstufung als reiner Antrag; mit gültiger Lizenz im Beratungsmodus Begründung",
+   "test": [
+    "test/test-vertriebsreife-app.js#vr-pflege-privat",
+    "test/test-vertriebsreife-app.js#vr-pflege-profi"
+   ]
+  },
+  {
    "id": "rr-verbaende",
    "bereich": "Rechnen/Recht",
    "pruefung": "Funde der Wohlfahrts- und Sozialverbände bleiben behoben",
@@ -824,6 +867,26 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Auftrag David 12.12.2026; Verkaufsreife SoLo Start 02.12.2026",
+   "id": "bf-pb-brief",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Brief lesen: weitere Schreibweisen des Briefdatums (Wochentag, abgekürzter Monat, zweistelliges Jahr); Briefe ohne Entscheidung sind kein Bescheid (keine Widerspruchsfrist)",
+   "test": [
+    "test/pruefbibliothek/inhalte-brief.js"
+   ]
   },
   {
    "id": "bf-brief-app",
@@ -1513,6 +1576,28 @@
    "stufe": 1
   },
   {
+   "art": "automatisch",
+   "risiko": "mittel",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Vertriebsreife 12.12.2026 (Funde 2, 3); PR #334",
+   "id": "be-vr-app",
+   "bereich": "Bedienung",
+   "pruefung": "Start-Version: Hinweis auf gespeicherte Angaben ausgeblendeter Bereiche (Behalten/Löschen); FAQ „Sind meine Daten sicher?“ mit Satz zum Handywechsel in allen Sprachen",
+   "test": [
+    "test/test-vertriebsreife-app.js#vr-umfang-daten",
+    "test/test-vertriebsreife-app.js#vr-faq-handy"
+   ]
+  },
+  {
    "id": "be-60plus",
    "bereich": "Bedienung",
    "pruefung": "Pflege & Rente für Menschen über 60: Tippziele mindestens 48 px, große Schrift deutlich größer, kurze Seiten",
@@ -1605,13 +1690,16 @@
    "art": "automatisch",
    "risiko": "mittel",
    "test": [
-    "test/a11y.js"
+    "test/a11y.js",
+    "test/a11y-pflege.js"
    ],
    "fassungen": [
-    "voll"
+    "start",
+    "voll",
+    "pflege"
    ],
    "turnus": "jede Änderung",
-   "hinweis": "a11y läuft in CI nur für die Vollversion (Vertriebsreife 12.12.2026); Start und Pflege: Eintrag be-pb-oberflaeche",
+   "hinweis": "a11y.js prüft Voll und Start (dist/solo-start.html), a11y-pflege.js die Pflege-Fassung (alle in e2e:basis, CI baut Start und Pflege vorher, PR #334)",
    "wer": [
     "github"
    ],
@@ -2262,19 +2350,18 @@
   {
    "id": "sp-pb-inhalte",
    "bereich": "Sprachen",
-   "pruefung": "Prüfbibliothek Inhalte: Zahlen je Fassung und Sprache, verbotene Fehlübersetzungen (Glossar), Anrede je Fassung, Schreibrichtung",
+   "pruefung": "Prüfbibliothek Inhalte Sprachen: Zahlen je Fassung und Sprache, verbotene Fehlübersetzungen (Glossar), Anrede je Fassung, Schreibrichtung",
    "herkunft": "Auftrag David 12.12.2026; Verkaufsreife SoLo Start 02.12.2026 (Fachwörter, Du/Sie-Reste)",
    "art": "automatisch",
    "risiko": "mittel",
    "test": [
-    "test/pruefbibliothek/inhalte-*.js"
+    "test/pruefbibliothek/inhalte-sprachen.js"
    ],
    "fassungen": [
     "start",
     "voll",
     "pflege"
    ],
-   "status": "im Bau",
    "turnus": "jede Änderung",
    "wer": [
     "github"
@@ -2625,6 +2712,29 @@
    "stufe": 1
   },
   {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Auftrag David 12.12.2026 (Prüfbibliothek Inhalte)",
+   "id": "ts-pb-technik",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Je Fassung: CSV-Ausgaben mit Formelschutz, keine automatisch geladenen Fremdquellen und Netz nur zu den zwei geprüften Quellen, Startgröße der Start-Version",
+   "test": [
+    "test/pruefbibliothek/inhalte-technik.js#pb-csv",
+    "test/pruefbibliothek/inhalte-technik.js#pb-netz",
+    "test/pruefbibliothek/inhalte-technik.js#pb-startgroesse"
+   ]
+  },
+  {
    "id": "ts-ohne-vorlesen",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Vorlesen bleibt entfernt (kein Knopf, kein Plugin, keine Gerätestimme)",
@@ -2850,10 +2960,14 @@
    "id": "ts-daten-funde",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Daten-Rundreise: unlesbare gespeicherte Werte gehen nicht still verloren; unverschlüsselte .solo nur mit Warnung; nach „Alles löschen“ keine Schlüsselreste",
-   "herkunft": "Vertriebsreife 12.12.2026",
-   "art": "teilweise",
+   "herkunft": "Vertriebsreife 12.12.2026; PR #334",
+   "art": "automatisch",
    "risiko": "hoch",
    "test": [
+    "test/test-vertriebsreife-app.js#vr-geraet-unlesbar",
+    "test/test-vertriebsreife-app.js#vr-solo-offen",
+    "test/test-vertriebsreife-app.js#vr-alles-push",
+    "test/pruefbibliothek/inhalte-technik.js#pb-loeschen",
     "workflow:freigabe.yml#pruefen"
    ],
    "fassungen": [
@@ -2861,13 +2975,11 @@
     "voll",
     "pflege"
    ],
-   "turnus": "vor jeder Version",
+   "turnus": "jede Änderung, vor jeder Version",
    "wer": [
-    "github",
-    "opus"
+    "github"
    ],
-   "stufe": 2,
-   "warumManuell": "Freigabe 15 prüft Verschlüsselung und Löschen; die Funde der Vertriebsreife 12.12.2026 (stiller Datenverlust, Warnung .solo, Schlüsselreste) brauchen eigene Tests (mit PR #334 prüfen, sonst Lücke schließen)."
+   "stufe": 1
   },
   {
    "id": "st-texte",
@@ -2889,6 +3001,27 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "art": "automatisch",
+   "risiko": "mittel",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Auftrag David 12.12.2026 (Prüfbibliothek Inhalte)",
+   "id": "st-pb-store",
+   "bereich": "Store",
+   "pruefung": "Store-Texte Pflege ohne Zusagen für ausgeblendete Bereiche, Zeitangaben wie in der App, Stand-Angaben nicht in der Zukunft, Versionsnummern widerspruchsfrei",
+   "test": [
+    "test/pruefbibliothek/inhalte-store.js"
+   ]
   },
   {
    "id": "st-pflege",
@@ -3100,11 +3233,15 @@
    "id": "rv-lizenz",
    "bereich": "Rechtstexte/Vertrieb",
    "pruefung": "Profi-Lizenz: Schlüssel prüfen, kein Demo-Schlüssel im Bau, nicht über die Uhr umgehbar, kein Lizenzfeld in Pflege",
-   "herkunft": "npm run test:erweiterungen; Vertriebsreife 12.12.2026",
-   "art": "teilweise",
+   "herkunft": "npm run test:erweiterungen; Vertriebsreife 12.12.2026; PR #334",
+   "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/erweiterungen/test-lizenz.js"
+    "test/erweiterungen/test-lizenz.js",
+    "test/test-vertriebsreife-app.js#vr-lizenz-uhr",
+    "test/test-vertriebsreife-app.js#vr-lizenz-nr",
+    "test/test-vertriebsreife-app.js#vr-pflege-lizenz",
+    "test/pruefbibliothek/inhalte-technik.js#pb-bauwaechter"
    ],
    "fassungen": [
     "voll",
@@ -3112,11 +3249,30 @@
    ],
    "turnus": "jede Änderung",
    "wer": [
-    "github",
-    "opus"
+    "github"
    ],
-   "stufe": 2,
-   "warumManuell": "Schlüsselprüfung läuft; Funde der Vertriebsreife 12.12.2026 (Demo-Schlüssel, Uhr, Pflege) brauchen eigene Tests (mit PR #334 prüfen, sonst Lücke schließen)."
+   "stufe": 1
+  },
+  {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Auftrag David 12.12.2026; Vertriebsreife 12.12.2026",
+   "id": "rv-pb-recht",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Rechtstexte je Fassung: Impressum vollständig, Anbietername und Anschrift überall gleich, Anrede, jede Datenverarbeitung des Codes in der Datenschutzerklärung, Nutzungsbedingungen passen zur App",
+   "test": [
+    "test/pruefbibliothek/inhalte-recht.js"
+   ]
   },
   {
    "id": "rv-rdg",
