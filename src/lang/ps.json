@@ -660,6 +660,7 @@
   "t.ausweis.laeuft": "ستاسو غوښتنلیک دمخه روان دی. که رسمي پرېکړه (Bescheid) سمه نه وي، کولای شئ په یوه میاشت کې Widerspruch (اعتراض) ورکړئ.",
   "t.emrente.unklar": "څوک چې له ډېر وخت راهیسې ناروغ وي، باید وګوري چې ایا Erwerbsminderungsrente ممکنه ده. دا Rentenversicherung ګوري، ډېری وخت له Reha (بیا رغونې) وروسته. که Krankengeld ژر پای ته رسېږي، په Rentenversicherung یا ټولنیزه مشوره (Sozialberatung) کې مشوره مرسته کوي.",
   "t.gsa.grenz": "ایا د تقاعد عمر ته رسېدلي یاست که نه، د زېږېدو په میاشت پورې اړه لري. تر هغه دمخه Jobcenter مسؤل دی.",
+  "t.rag.grenz": "دا چې د تقاعد قانوني عمر ته رسېدلی یاست که نه، د زېږون په میاشت پورې اړه لري.",
   "t.bafoeg.betrieb": "په شرکت کې د مسلکي زده کړې لپاره BAföG نشته، بلکې Berufsausbildungsbeihilfe شته.",
   "t.bab.kind": "Berufsausbildungsbeihilfe ماشوم پخپله له Agentur für Arbeit څخه غواړي. معمولاً یوازې هغه وخت ورکول کېږي چې له مور او پلار سره نه اوسېږي.",
   "t.but.inhaltKlein": "په دې کې شامل دي: په میاشت کې {teil} د سپورت، موسیقۍ یا کلتور لپاره، په Kita کې د غرمې ډوډۍ او سیلونه.",

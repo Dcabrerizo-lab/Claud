@@ -660,6 +660,7 @@
   "t.ausweis.laeuft": "Cererea ta este deja în lucru. Dacă decizia nu este corectă, poți face contestație (Widerspruch) în termen de o lună.",
   "t.emrente.unklar": "Cine este bolnav de mult timp ar trebui să verifice dacă se poate acorda o Erwerbsminderungsrente. Verifică Rentenversicherung, adesea după o recuperare. Dacă Krankengeld se termină curând, ajută consilierea la Rentenversicherung sau la un serviciu social.",
   "t.gsa.grenz": "Dacă s-a atins vârsta de pensionare depinde de luna nașterii. Până atunci este competent Jobcenter.",
+  "t.rag.grenz": "Dacă s-a atins vârsta standard de pensionare depinde de luna nașterii.",
   "t.bafoeg.betrieb": "Pentru ucenicia la o firmă nu există BAföG, ci Berufsausbildungsbeihilfe.",
   "t.bab.kind": "Berufsausbildungsbeihilfe o cere copilul însuși la Agentur für Arbeit. De obicei doar dacă nu locuiește cu părinții.",
   "t.but.inhaltKlein": "Include {teil} pe lună pentru sport, muzică sau cultură, masa de prânz și excursii la Kita.",

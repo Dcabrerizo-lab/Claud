@@ -1319,7 +1319,6 @@
      "bedarf": 2283
     }
    },
-   "bekannterFehler": "Die App zieht vom Einkommen eines Kindes in Ausbildung nur die Minijob-Grenze (603 €) ab, nicht zusätzlich 30 % des Bruttos zwischen 520 und 1.000 € (§ 11b Abs. 3 Satz 2 Nr. 2, Satz 4 SGB II); hier 114 € zu viel Einkommen, Grundsicherungsgeld rund 1.930 statt 2.046 €. Die App fragt nur den ausgezahlten Betrag des Kindes.",
    "beleg": [
     {
      "art": "Gesetz",

@@ -665,5 +665,12 @@
   "t.ggeld.asyl": "Sie sind im Asylverfahren, haben eine Duldung oder müssen ausreisen? Dann gibt es kein Grundsicherungsgeld und keine Grundsicherung. Sie bekommen stattdessen Leistungen nach dem Asylbewerberleistungsgesetz.",
   "t.ggeld.mehrBeh": "Ihr Kind hat eine Behinderung und ist mindestens 15 Jahre alt? Dann kann ein Mehrbedarf dazukommen. Bei Hilfe für Schule oder Ausbildung sind es 35 %. Bei Merkzeichen G sind es 17 %. Sagen Sie das beim Antrag.",
   "t.ggeld.vorgezogen": "Sie bekommen Altersrente? Auch vor der Regelaltersgrenze? Dann gibt es kein Grundsicherungsgeld (§ 7 Abs. 4 SGB II). Dann ist das Sozialamt zuständig (Hilfe zum Lebensunterhalt). Das gilt nicht für Witwenrente, Waisenrente oder Rente wegen teilweiser Erwerbsminderung.",
-  "bp.pv.t": "Bei einer privaten Pflegeversicherung gibt es keinen Widerspruch mit Frist aus dem Gesetz. Sie können der Versicherung Ihre Einwände schreiben. Sie können ein neues Gutachten verlangen. Steht im Brief eine Frist für Einwände? Dann halten Sie sie ein. Sie können auch beim Sozialgericht klagen."
+  "bp.pv.t": "Bei einer privaten Pflegeversicherung gibt es keinen Widerspruch mit Frist aus dem Gesetz. Sie können der Versicherung Ihre Einwände schreiben. Sie können ein neues Gutachten verlangen. Steht im Brief eine Frist für Einwände? Dann halten Sie sie ein. Sie können auch beim Sozialgericht klagen.",
+  "t.zuk.alg": "Sobald Sie Arbeitslosengeld bekommen (geschätzt etwa {a} im Monat), zählt es hier als Einkommen.",
+  "t.zuk.kg": "Sobald Sie Krankengeld bekommen (geschätzt etwa {a} im Monat), zählt es hier als Einkommen.",
+  "t.zuk.eg": "Sobald Sie Elterngeld bekommen (geschätzt etwa {a} im Monat), zählt es hier als Einkommen. Beim Wohngeld bleiben 300 € frei. Bei ElterngeldPlus 150 €. Bei Grundsicherungsgeld und Kinderzuschlag bleibt nur frei, was Sie vor der Geburt verdient haben. Höchstens 300 €, bei ElterngeldPlus 150 €.",
+  "t.zuk.nein": "Danach haben Sie wahrscheinlich kein Recht mehr darauf.",
+  "t.zuk.ohneLohn": "Die App rechnet dann ohne Ihren bisherigen Lohn.",
+  "z.zuk.alg": "Beantragen Sie zuerst Arbeitslosengeld. Es geht dem Grundsicherungsgeld vor. Beim Grundsicherungsgeld, Wohngeld und Kinderzuschlag zählt es als Einkommen. Die Karten zeigen, was sich dann ändert.",
+  "z.zuk.eg": "Beantragen Sie Elterngeld nach der Geburt rechtzeitig. Es zählt als Einkommen. Beim Wohngeld zählt nur der Teil über 300 €. Bei ElterngeldPlus der Teil über 150 €. Bei Grundsicherungsgeld und Kinderzuschlag bleibt nur frei, was Sie vor der Geburt verdient haben. Höchstens 300 €, bei ElterngeldPlus 150 €. Die Karten zeigen, was sich dann ändert."
 }

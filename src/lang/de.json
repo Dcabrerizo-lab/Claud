@@ -660,6 +660,7 @@
   "t.ausweis.laeuft": "Dein Antrag läuft schon. Passt der Bescheid nicht, kannst du innerhalb eines Monats Widerspruch einlegen.",
   "t.emrente.unklar": "Wer lange krank ist, sollte prüfen lassen, ob eine Erwerbsminderungsrente in Frage kommt. Das prüft die Rentenversicherung, oft nach einer Reha. Läuft das Krankengeld bald aus, hilft eine Beratung bei der Rentenversicherung oder einer Sozialberatung.",
   "t.gsa.grenz": "Ob das Rentenalter schon erreicht ist, hängt vom Geburtsmonat ab. Vorher ist das Jobcenter zuständig.",
+  "t.rag.grenz": "Ob die Regelaltersgrenze schon erreicht ist, hängt vom Geburtsmonat ab.",
   "t.bafoeg.betrieb": "Für eine Ausbildung im Betrieb gibt es kein BAföG, sondern Berufsausbildungsbeihilfe.",
   "t.bab.kind": "Berufsausbildungsbeihilfe beantragt das Kind selbst bei der Agentur für Arbeit. Meist gibt es sie nur, wenn es nicht bei den Eltern wohnt.",
   "t.but.inhaltKlein": "Dazu gehören {teil} im Monat für Sport, Musik oder Kultur, Mittagessen und Ausflüge in der Kita.",

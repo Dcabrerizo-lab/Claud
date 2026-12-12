@@ -3295,8 +3295,7 @@
     "wer": null,
     "wann": null,
     "status": "offen"
-   },
-   "bekannterFehler": "App sagt „wahrscheinlich“, obwohl die meisten 1960 Geborenen die Regelaltersgrenze am Rechentag erreicht haben (alterGrenz wird bei emrente nicht beachtet; Grundsicherung im Alter sagt hier richtig „möglich“)"
+   }
   },
   {
    "id": "F338",
@@ -6428,8 +6427,7 @@
     "wer": null,
     "wann": null,
     "status": "offen"
-   },
-   "bekannterFehler": "App sagt „wahrscheinlich“ (24 Monate), obwohl die meisten 1960 Geborenen die Regelaltersgrenze am Rechentag erreicht haben (§ 136 Abs. 2 SGB III; alg10 prüft nur h.alter, nicht alterGrenz)"
+   }
   },
   {
    "id": "F378",

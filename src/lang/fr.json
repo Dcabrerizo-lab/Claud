@@ -660,6 +660,7 @@
   "t.ausweis.laeuft": "Ta demande est déjà en cours. Si la décision (Bescheid) ne convient pas, tu peux former un recours (Widerspruch) dans un délai d'un mois.",
   "t.emrente.unklar": "Si tu es malade depuis longtemps, fais vérifier si une pension d'invalidité (Erwerbsminderungsrente) entre en ligne de compte. C'est l'assurance retraite (Rentenversicherung) qui le vérifie, souvent après une rééducation (Reha). Si tes indemnités maladie (Krankengeld) s'arrêtent bientôt, un conseil auprès de l'assurance retraite ou d'un service de conseil social t'aidera.",
   "t.gsa.grenz": "Le fait d'avoir atteint l'âge de la retraite dépend du mois de naissance. Avant, c'est le Jobcenter qui est compétent.",
+  "t.rag.grenz": "Le fait d'avoir déjà atteint l'âge légal de la retraite dépend du mois de naissance.",
   "t.bafoeg.betrieb": "Pour une formation en entreprise, il n'y a pas de BAföG, mais l'aide à la formation professionnelle (Berufsausbildungsbeihilfe).",
   "t.bab.kind": "C'est l'enfant lui-même qui demande l'aide à la formation professionnelle (Berufsausbildungsbeihilfe) à l'Agentur für Arbeit. Elle n'est généralement versée que s'il n'habite pas chez ses parents.",
   "t.but.inhaltKlein": "Elles comprennent {teil} par mois pour le sport, la musique ou la culture, le repas de midi et les sorties à la crèche (Kita).",
