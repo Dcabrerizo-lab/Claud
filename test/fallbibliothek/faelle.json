@@ -672,7 +672,7 @@
    "kategorie": "Kinderzuschlag",
    "titel": "Grenzfall: Vermögen 1.500 € über dem Freibetrag",
    "grenzfall": "Vermögen knapp über der Grenze (§ 6a Abs. 3 BKGG)",
-   "beschreibung": "Beispiel „Mia“ der DA-KiZ: alleinerziehend, ein Kind (ab 14), Lohn 1.500 € brutto / 1.200 € netto, Unterhalt 400 €, Warmmiete 600 €, Vermögen 56.500 € (Freibetrag 55.000 €). Ohne Vermögen 117 € Kinderzuschlag, mit diesem Vermögen keiner, weil der Überschuss (1.500 €) höher ist als der Monatsbetrag.",
+   "beschreibung": "Nach dem Beispiel „Mia“ der DA-KiZ abgewandelt (Lohn, Unterhalt und Miete hier frei gewählt): alleinerziehend, ein Kind (ab 14), Lohn 1.500 € brutto / 1.200 € netto, Unterhalt 400 €, Warmmiete 600 €, Vermögen 56.500 €. Freibetrag für 2 Personen 55.000 € (40.000 € + 15.000 €, § 6a Abs. 3 Satz 5 BKGG). Der Überschuss von 1.500 € ist höher als der mögliche Monatsbetrag, daher kein Kinderzuschlag.",
    "eingaben": {
     "adults": 1,
     "kids": 1,
@@ -703,11 +703,25 @@
    },
    "beleg": [
     {
-     "art": "amtliches Rechenbeispiel",
+     "art": "Gesetz",
+     "quelle": "§ 6a Abs. 3 Satz 5 BKGG (Vermögensfreibetrag 40.000 € für die berechtigte Person + 15.000 € je weiteres Mitglied, abweichend von § 12 Abs. 2 SGB II)",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "§ 6a Abs. 3 Satz 5"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand 7/2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 2.3/3.2: Freibetrag 2 Personen 55.000 €"
+    },
+    {
+     "art": "amtliches Rechenbeispiel (Vorlage, abgewandelt)",
      "quelle": "Familienkasse, Durchführungsanweisung Kinderzuschlag (DA-KiZ), Stand 20.02.2026",
      "url": "https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf",
      "abruf": "2026-11-21",
-     "fundstelle": "C.2.2.2, Beispiel Mia: Freibetrag 55.000 €; übersteigendes Vermögen mindert den Kinderzuschlag"
+     "fundstelle": "C.2.2.2.3, Beispiel Mia: übersteigendes Vermögen wird angerechnet und schließt KiZ aus, wenn es den Monatsbetrag übersteigt"
     }
    ],
    "fassungen": {
