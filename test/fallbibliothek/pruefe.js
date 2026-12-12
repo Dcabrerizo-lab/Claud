@@ -18,7 +18,15 @@ const Pflege = require(path.join(ROOT, 'erweiterungen', 'pflege.js'));
 const { UMFAENGE } = require(path.join(ROOT, 'scripts', 'build.js'));
 
 const DATEI = path.join(__dirname, 'faelle.json');
-const daten = () => JSON.parse(fs.readFileSync(DATEI, 'utf8'));
+// Fälle: faelle.json (Grunddatei mit heute/Toleranzen) plus alle faelle-*.json (je Bereich, gleiche Form { faelle: [...] }).
+const daten = () => {
+  const d = JSON.parse(fs.readFileSync(DATEI, 'utf8'));
+  fs.readdirSync(__dirname).filter((f) => /^faelle-[a-z0-9-]+\.json$/.test(f)).sort().forEach((f) => {
+    const z = JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
+    (z.faelle || []).forEach((x) => { x.datei = f; d.faelle.push(x); });
+  });
+  return d;
+};
 
 // Einstufung der App (level) in Worten wie in der App
 const WORT = { ja: 'wahrscheinlich', vielleicht: 'möglich', nein: 'unwahrscheinlich', na: 'schon vorhanden' };
@@ -31,7 +39,12 @@ const FASSUNGEN = ['start', 'voll', 'pflege'];
 const NAME = { start: 'Start-Version', voll: 'Vollversion', pflege: 'SoLo Pflege & Rente' };
 const LEISTUNG = {
   wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag', but: 'Bildung und Teilhabe', ggeld: 'Grundsicherungsgeld', uvg: 'Unterhaltsvorschuss',
-  gsa: 'Grundsicherung im Alter', pflege: 'Pflegegeld', lpg: 'Landespflegegeld', asylblg: 'Asylbewerberleistungen', pflegegrad: 'Pflegegrad'
+  gsa: 'Grundsicherung im Alter', pflege: 'Pflegegeld', lpg: 'Landespflegegeld', asylblg: 'Asylbewerberleistungen', pflegegrad: 'Pflegegrad',
+  kindergeld: 'Kindergeld', wbs: 'Wohnberechtigungsschein', rundfunk: 'Rundfunkbeitrag-Befreiung', hlu: 'Hilfe zum Lebensunterhalt', bafoeg: 'BAföG',
+  alg1: 'Arbeitslosengeld', krankengeld: 'Krankengeld', elterngeld: 'Elterngeld', mutter: 'Mutterschaftsgeld', kkg: 'Kinderkrankengeld',
+  hzp: 'Hilfe zur Pflege', kgBeh: 'Kindergeld für erwachsene Kinder mit Behinderung', emrente: 'Erwerbsminderungsrente', srente: 'Schwerbehinderten-Altersrente',
+  eingl: 'Eingliederungshilfe', pausch: 'Behinderten-Pauschbetrag', ausweis: 'Schwerbehindertenausweis', blindengeld: 'Blindengeld', blh: 'Blindenhilfe',
+  pflegeplus: 'Pflege: weitere Leistungen', arbeit: 'Hilfen zur Arbeit', zuzahl: 'Zuzahlungsbefreiung', bab: 'Berufsausbildungsbeihilfe'
 };
 
 // Karten der Pflege-Variante aus src/app.js lesen (eine Quelle mit der App; ändert sich die Liste, ändern sich die Erwartungen je Fassung)

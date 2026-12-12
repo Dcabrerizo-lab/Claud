@@ -660,6 +660,7 @@
   "t.ausweis.laeuft": "طلبك قيد المعالجة. إذا كان القرار غير صحيح يمكنك الاعتراض (Widerspruch) خلال شهر.",
   "t.emrente.unklar": "من كان مريضًا لفترة طويلة فليتحقق مما إذا كان معاش Erwerbsminderungsrente ممكنًا. تفحص ذلك Rentenversicherung، غالبًا بعد إعادة تأهيل. إذا كان Krankengeld سينتهي قريبًا فإن الاستشارة لدى Rentenversicherung أو لدى خدمة استشارات اجتماعية تساعد.",
   "t.gsa.grenz": "بلوغ سن التقاعد يتوقف على شهر الميلاد. قبل ذلك يكون Jobcenter هو المختص.",
+  "t.rag.grenz": "بلوغ سن التقاعد النظامي يتوقف على شهر الميلاد.",
   "t.bafoeg.betrieb": "لا يوجد BAföG للتدريب المهني في شركة، بل Berufsausbildungsbeihilfe.",
   "t.bab.kind": "يقدّم الطفل طلب Berufsausbildungsbeihilfe بنفسه لدى Agentur für Arbeit. وغالبًا لا تُمنح إلا إذا كان لا يسكن مع والديه.",
   "t.but.inhaltKlein": "يشمل ذلك {teil} شهريًا للرياضة أو الموسيقى أو الثقافة، ووجبات الغداء والرحلات في Kita.",

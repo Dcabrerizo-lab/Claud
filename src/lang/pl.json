@@ -660,6 +660,7 @@
   "t.ausweis.laeuft": "Twój wniosek jest już rozpatrywany. Jeśli decyzja się nie zgadza, możesz w ciągu miesiąca złożyć sprzeciw (Widerspruch).",
   "t.emrente.unklar": "Kto długo choruje, powinien sprawdzić, czy przysługuje Erwerbsminderungsrente. Sprawdza to Rentenversicherung, często po rehabilitacji. Jeśli Krankengeld wkrótce się kończy, pomoże porada w Rentenversicherung lub w poradni socjalnej.",
   "t.gsa.grenz": "To, czy osiągnięto wiek emerytalny, zależy od miesiąca urodzenia. Wcześniej właściwe jest Jobcenter.",
+  "t.rag.grenz": "To, czy osiągnięto ustawowy wiek emerytalny, zależy od miesiąca urodzenia.",
   "t.bafoeg.betrieb": "Na naukę zawodu w zakładzie nie ma BAföG, jest Berufsausbildungsbeihilfe.",
   "t.bab.kind": "Berufsausbildungsbeihilfe dziecko składa samo w Agentur für Arbeit. Zwykle tylko wtedy, gdy nie mieszka z rodzicami.",
   "t.but.inhaltKlein": "Obejmuje to {teil} miesięcznie na sport, muzykę lub kulturę, obiady i wycieczki w Kita.",

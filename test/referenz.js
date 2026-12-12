@@ -138,7 +138,20 @@ function haushalt(e) {
   let mehrAEoffen = 0;
   if (e.uvgWechsel && erwachsene === 1 && kinder > 0) { mehrAEoffen = mehrAE / 2; mehrAE /= 2; }
   const em = e.emStd === 'unter3' || !!e.wfbm || !!e.erwerbsgemindert || e.art1 === 'wfbm' || e.art2 === 'wfbm' || (Array.isArray(e.einkommen) && e.einkommen.some((x) => x.art === 'wfbm'));
-  return { e, unterhaltFehlt, erwachsene, kinder, jung, u6, k14, mitte, personen, brutto, brutto2, netto, p, rente, grenz, gruppe, gruppeAlt, azubi, jahre, em,
+  // Lohn genau eines Kindes ab 14 bzw. jungen Erwachsenen beim Grundsicherungsgeld (§ 11b Abs. 2b, Abs. 3 Satz 2 Nr. 2, 3, Satz 4 SGB II):
+  // Minijob-Grenze plus 30 % des Bruttos von 520 bis 1.000 € und 10 % bis 1.200 €. Brutto unbekannt: unten = ausgezahlter Betrag, oben = Brutto
+  // aus dem Netto mit eigener SV-Rechnung (KV 7,3 % + 1,45 %, PV 1,8 %, RV 9,3 %, AV 1,3 %; Übergangsbereich bis 2.000 €, nicht in betrieblicher
+  // Ausbildung, § 20 Abs. 2a letzter Satz SGB IV); ohne Lohnsteuer (ab etwa 1.200 € Brutto ist der Freibetrag ohnehin voll). Seit 12.12.2026 (Fallbibliothek F218).
+  const miniK = minijobAm(heute);
+  const freiK = (b) => miniK + 0.3 * Math.max(0, Math.min(b, 1000) - 520) + 0.1 * Math.max(0, Math.min(b, 1200) - 1000);
+  const bruttoK = (n) => { let lo = n, hi = 3 * n + 500; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2, be = e.ausbildung !== 'kindBetrieb' && m <= 2000 ? 2000 / (2000 - miniK) * (m - miniK) : m; if (m - be * 0.2115 < n) lo = m; else hi = m; } return hi; };
+  // Abs. 2b nur in Schule, Studium oder Ausbildung: sicher bei jungen Erwachsenen (Frage „18 bis 24 in Ausbildung oder Studium“) oder mit der
+  // Antwort Kind in Schule/Studium bzw. betrieblicher Ausbildung; sonst unten der normale Freibetrag (100 €, dann 20 %, 30 %, 10 %), oben Abs. 2b
+  const normalK = (b) => Math.min(b, 100) + 0.2 * Math.max(0, Math.min(b, 520) - 100) + 0.3 * Math.max(0, Math.min(b, 1000) - 520) + 0.1 * Math.max(0, Math.min(b, 1200) - 1000);
+  const einK = k14 + jung === 1 && kindEink > 0, sicher2b = jung > 0 || e.ausbildung === 'kind' || e.ausbildung === 'kindBetrieb';
+  const kindFreiLo = !einK ? miniK : !sicher2b ? normalK(kindEink) : kindEink > miniK ? freiK(kindEink) : miniK;
+  const kindFreiHi = einK && kindEink > miniK ? freiK(bruttoK(kindEink)) : miniK;
+  return { e, unterhaltFehlt, erwachsene, kinder, jung, u6, k14, mitte, personen, brutto, brutto2, netto, p, rente, grenz, gruppe, gruppeAlt, azubi, jahre, em, kindFreiLo, kindFreiHi,
     mini: minijobAm(heute), regelEltern, regel: regelEltern + regelKinder, regelKinder, mehrAEoffen, miete: zahl(e.miete), vermoegen: zahl(e.vermoegen), unterhalt, waisen, azubiAnr, kindEink, uvg, uvgOffen, uvgOffenGG, mehrAE, uz, uzFest, uzDeckel,
     bezug: e.bezug || {}, kids: kinder + jung };
 }
@@ -183,11 +196,11 @@ function elternEinkommenSGB2(h, azubi, egHoch) {
 // Einkommen der Kinder, das ihren Bedarf deckt (Überschuss mindert nicht den Bedarf der Eltern). § 11 Abs. 1 Satz 5 SGB II: zuerst das eigene
 // Einkommen des Kindes; Kindergeld nur, soweit noch Bedarf bleibt, der Rest zählt beim Elternteil (minus 30 €, wenn bei ihm noch keine
 // Pauschale abgeht). Rückgabe ohne Kindergeld (das zählt der Aufrufer voll). alt: frühere Reihenfolge (untere Grenze bei mehreren Kindern).
-function kinderEinkommen(h, extra, alt, ohnePauschale) {
-  const e = h.unterhalt + h.waisen + h.uvg + (extra || 0) + Math.max(0, h.kindEink - h.mini);
+function kinderEinkommen(h, extra, alt, ohnePauschale, frei) {
+  const e = h.unterhalt + h.waisen + h.uvg + (extra || 0) + Math.max(0, h.kindEink - (frei == null ? h.mini : frei));
   if (!e) return 0;
   const bedarf = Math.max(0, h.regelKinder + h.miete * h.kids / h.personen);
-  if (alt) return Math.min(kinderEinkommen(h, extra), Math.max(0, bedarf - h.kids * KG));
+  if (alt) return Math.min(kinderEinkommen(h, extra, false, false, frei), Math.max(0, bedarf - h.kids * KG));
   const anr = Math.min(e, bedarf);
   const rest = Math.min(h.kids * KG, Math.max(0, h.kids * KG - (bedarf - anr)));
   const pauschaleSchon = h.p.some((x, i) => (x.art !== 'lohn' && x.art !== 'ohne' && x.brutto > 0) || (i === 0 && x.art === 'lohn' && x.brutto >= 30));
@@ -290,21 +303,23 @@ function grundsicherungsgeld(h) {
   const bm = behMehrSGB2(h), ms = mehrSonst(h);
   const bedarf = regel + h.miete + h.mehrAE + bm.sicher + ms.sicher;
   const hR = u25 ? { ...h, regel } : h;
-  const eink = elternEinkommenSGB2(h) + h.kids * KG + kinderEinkommen(hR);
+  const fLo = h.kindFreiLo, fHi = h.kindFreiHi;
+  const eink = elternEinkommenSGB2(h) + h.kids * KG + kinderEinkommen(hR, 0, false, false, fLo);
   const luecke = bedarf - eink;
+  const lueckeHi = luecke + kinderEinkommen(hR, 0, false, false, fLo) - kinderEinkommen(hR, 0, false, false, fHi);
   // Befund G2: möglicher, nicht sicherer UVG (Einkommen des Kindes bis zu seinem Bedarf) -> „wahrscheinlich“ nur, wenn die Lücke bleibt
-  const offen = kinderEinkommen(hR, h.uvgOffenGG) - kinderEinkommen(hR);
+  const offen = kinderEinkommen(hR, h.uvgOffenGG, false, false, fLo) - kinderEinkommen(hR, 0, false, false, fLo);
   // Gegen ein falsches „nein“: Kinder ohne Altersangabe vielleicht 14 bis 17 (471 statt 390 €), Unterhalt bei mehreren Kindern, Freibetrag § 11b Abs. 2b
   const altersAngabe = !!h.e.kidsAlter || (h.kinder > 0 && h.u6 === h.kinder);
   const pAlter = altersAngabe ? 0 : h.mitte * (RB[4] - RB[5]);
-  const pUnt = h.kids > 1 ? kinderEinkommen(hR) - kinderEinkommen(hR, 0, true) : 0;
+  const pUnt = h.kids > 1 ? kinderEinkommen(hR, 0, false, false, fLo) - kinderEinkommen(hR, 0, true, false, fLo) : 0;
   const p2b = h.azubi === 'evtl' && h.p[0].art === 'lohn' ? elternEinkommenSGB2(h, false) - elternEinkommenSGB2(h, true) : 0;
   // Offen: Elterngeld-Freibetrag (Basis oder Plus unbekannt), voller Mehrbedarf im Wechselmodell
   const egOffen = elternEinkommenSGB2(h) - elternEinkommenSGB2(h, undefined, true);
   // Mehrbedarf Alleinerziehende: 36 % möglich bei Kindern ohne genaues Alter, voller Mehrbedarf im Wechselmodell (wie Kinderzuschlag;
   // Raster 01.12.2026: vorher nur der Wechselmodell-Teil, die Referenz sagte „nein“, wo ein 6-jähriges Kind den Anspruch tragen kann)
   const aeOffen = aeHochRef(h) - h.mehrAE;
-  let level = luecke >= 50 ? (luecke - offen >= 50 ? 'ja' : 'vielleicht') : luecke > -(100 + bm.moeglich + ms.moeglich + pAlter + pUnt + p2b + egOffen + aeOffen) ? 'vielleicht' : 'nein';
+  let level = luecke >= 50 ? (luecke - offen >= 50 ? 'ja' : 'vielleicht') : luecke > -(100 + bm.moeglich + ms.moeglich + pAlter + pUnt + p2b + egOffen + aeOffen + (lueckeHi - luecke)) ? 'vielleicht' : 'nein';
   // Wechselmodell: Bedarf des Kindes nur anteilig -> höchstens „möglich“, Betrag nur als obere Grenze
   if (h.e.uvgWechsel && h.kinder > 0 && level === 'ja') level = 'vielleicht';
   // höchstens „möglich“: bei den Eltern (§ 9 Abs. 2, 5 SGB II), BAB geht vor (§ 12a), volljähriges Kind in Schule/Studium (§ 7 Abs. 5, 6),
@@ -321,10 +336,10 @@ function grundsicherungsgeld(h) {
   if (kindNurEMRef(h) && level === 'nein' && h.kindEink > 0) { const r = grundsicherungsgeld(haushalt({ ...h.e, kindEink: '' })); if (r.level === 'ja' || r.level === 'vielleicht') return { level: 'vielleicht' }; }
   // Angezeigter Betrag mit 25 € Sofortzuschlag je Kind (§ 72 SGB II, Fassung ab 1.7.2026, Abruf 24.11.2026); kein Bedarf, nur zusätzlich
   // Sofortzuschlag nicht, wenn die Kinder ihren Bedarf (Regelbedarf + Kopfteil Miete) schon mit eigenem Einkommen ohne Kindergeld decken
-  const kindEigen = h.unterhalt + h.waisen + h.uvg + Math.max(0, h.kindEink - h.mini);
-  const sofort = h.kids > 0 && kindEigen >= h.regelKinder + h.miete * h.kids / h.personen ? 0 : 25 * h.kids;
+  const sofortMit = (f) => (h.kids > 0 && h.unterhalt + h.waisen + h.uvg + Math.max(0, h.kindEink - f) >= h.regelKinder + h.miete * h.kids / h.personen ? 0 : 25 * h.kids);
   // Seit 26.11.2026 (Fable-Nachprüfung Nr. 2, 8): jede Rente zählt (auch neben Lohn), und auch bei Paaren (Person mit Altersrente -> Sozialamt)
-  return { level: level === 'ja' && !h.rente && renteAb60(h) ? 'vielleicht' : level, bedarf, luecke: luecke + sofort };
+  // lueckeHi: obere Grenze mit dem Freibetrag aus dem geschätzten Brutto des Kindes (Spanne, seit 12.12.2026)
+  return { level: level === 'ja' && !h.rente && renteAb60(h) ? 'vielleicht' : level, bedarf, luecke: luecke + sofortMit(fLo), lueckeHi: lueckeHi + sofortMit(fHi) };
 }
 
 // ---------- Wohngeld (WoGG) ----------
@@ -826,7 +841,8 @@ function arbeitslosengeld0(e) {
   const tag30 = Math.round(lohn * 12 / 365 * 100) / 100 * 30;
   const le = (k) => Math.max(0, 0.8 * tag30 - lstK(tag30, e, k));
   const spanne = lohn > 0 ? [Math.floor(le(5) * satz / 100 / 10) * 10, Math.ceil(le(3) * satz / 100 / 10) * 10] : null;
-  return { level: 'ja', satz, dauer, spanne };
+  // Jahrgang auf der Regelaltersgrenze (je nach Geburtsmonat schon erreicht): höchstens „möglich“ (§ 136 Abs. 2 SGB III; seit 12.12.2026)
+  return { level: h.grenz ? 'vielleicht' : 'ja', satz, dauer, spanne };
 }
 
 // ---------- Krankengeld (§§ 47, 48 SGB V) ----------

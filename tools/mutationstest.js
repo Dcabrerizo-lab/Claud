@@ -150,6 +150,9 @@ const M = [
   ['Werkstatt: Erwerbsminderungsrente schon nach 19 Jahren (mit „weniger als 3 Stunden“)', '    if (h.wfbm) return h.wfbmJahre >= 20 ?', '    if (h.wfbm) return h.wfbmJahre >= 19 ?']
 ];
 
+// Für tools/fallbibliothek-abdeckung.js: nur die Liste M bereitstellen (require), ohne den Lauf zu starten. Direkter Aufruf unverändert.
+if (require.main !== module) { module.exports = { M }; return; }
+
 // SHARD=k/n (CI-Matrix): nur jede n-te Mutation (Nummer modulo n); ohne SHARD alle
 const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.SHARD || '1/1');
 if (!SHARD || +SHARD[1] < 1 || +SHARD[1] > +SHARD[2]) { console.log('SHARD ungültig: ' + process.env.SHARD); process.exit(1); }

@@ -1,0 +1,5928 @@
+{
+ "hinweis": "Fallbibliothek Bereich Familie und Wohnen (F100–F199): Wohngeld, Kinderzuschlag, Bildung und Teilhabe, Kindergeld, Unterhaltsvorschuss, Elterngeld/Mutterschaftsgeld, Wohnberechtigungsschein. Sollwerte aus Gesetz, amtlichen Merkblättern und amtlichen Rechnern (Wohngeld: Nachrechnung nach § 19 WoGG, am amtlichen Rechner geeicht), nie aus der App. Grenzpaare: Felder grenze/seite.",
+ "faelle": [
+  {
+   "id": "F100",
+   "kategorie": "Wohngeld",
+   "titel": "Grenzpaar 10-€-Grenze: amtlich genau 10 € (darüber)",
+   "grenzfall": "Mindestbetrag 10 € (§ 21 Nr. 1 WoGG) (knapp darüber)",
+   "grenze": "Mindestbetrag 10 € (§ 21 Nr. 1 WoGG)",
+   "seite": "ueber",
+   "beschreibung": "Nachrechnung § 19 WoGG: 3 Personen, Mietenstufe VII, Miete 1.020 € (unter dem Höchstbetrag 975 € + 29,60 € + 170,20 €), Y = (Brutto × 12 − 1.230 €) × 0,7 / 12 = 2.644,25 € → 10 €. Amtlicher Wohngeldrechner: 10 €. Ab 10 € wird Wohngeld gezahlt.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 2,
+    "kids": 1,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "7",
+    "gebJahr": 1985,
+    "brutto": 3880,
+    "miete": 1020
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 10,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Haushalt 2 Erwachsene + 1 Kind, Lohn 3.880 €, Warmmiete 1.020 €, Mietenstufe VII: 10 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 Nr. 1 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "kein Wohngeld, wenn es weniger als 10 € im Monat betragen würde"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage 1 zu § 12 Abs. 1 WoGG (Höchstbeträge für Miete)",
+     "url": "https://www.gesetze-im-internet.de/wogg/anlage_1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Höchstbeträge nach Haushaltsgröße und Mietenstufe I bis VII"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F101",
+   "kategorie": "Wohngeld",
+   "titel": "Grenzpaar 10-€-Grenze: 5 € mehr Lohn, unter 10 € (darunter)",
+   "grenzfall": "Mindestbetrag 10 € (§ 21 Nr. 1 WoGG) (knapp darunter)",
+   "grenze": "Mindestbetrag 10 € (§ 21 Nr. 1 WoGG)",
+   "seite": "unter",
+   "beschreibung": "Nachrechnung § 19 WoGG: 3 Personen, Mietenstufe VII, Miete 1.020 € (unter dem Höchstbetrag 975 € + 29,60 € + 170,20 €), Y = (Brutto × 12 − 1.230 €) × 0,7 / 12 = 2.647,75 € → unter 10 € (ungerundet 9,x €), also kein Wohngeld (§ 21 Nr. 1 WoGG). Gleicher Haushalt wie F100 mit 3.885 € Lohn.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 2,
+    "kids": 1,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "7",
+    "gebJahr": 1985,
+    "brutto": 3885,
+    "miete": 1020
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht wahrscheinlich",
+     "betrag": 0,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "betragOptional": true,
+     "toleranzGrund": "Amtlich unter 10 € (§ 21 Nr. 1 WoGG: kein Wohngeld). Die App darf „unwahrscheinlich“ oder „möglich“ ohne Betrag sagen; zeigt sie einen Betrag, höchstens 10 €."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 Nr. 1 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "kein Wohngeld, wenn es weniger als 10 € im Monat betragen würde"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage 1 zu § 12 Abs. 1 WoGG (Höchstbeträge für Miete)",
+     "url": "https://www.gesetze-im-internet.de/wogg/anlage_1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Höchstbeträge nach Haushaltsgröße und Mietenstufe I bis VII"
+    },
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Großer Abgleich 14.11.2026: die Nachrechnung nach §§ 12, 14–19 WoGG (oben) ergibt bei allen 7.000 abgefragten Haushalten das amtliche Ergebnis auf 1 € genau"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F102",
+   "kategorie": "Wohngeld",
+   "titel": "Grenzpaar Höchstbetrag Miete: Miete 560 € (darunter)",
+   "grenzfall": "Höchstbetrag Miete (Anlage 1 WoGG) (knapp darunter)",
+   "grenze": "Höchstbetrag Miete (Anlage 1 WoGG)",
+   "seite": "unter",
+   "beschreibung": "Alleinstehend, Lohn 1.300 € brutto, Mietenstufe III. Höchstbetrag für die Warmmiete 456 € (Anlage 1) + 19,20 € Klimakomponente + 110,40 € Heizkostenentlastung = 585,60 €. Y = (15.600 − 1.230) × 0,7 / 12 = 838,25 €. Miete 560 € zählt ganz: 314 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "brutto": 1300,
+    "miete": 560
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 314,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage 1 zu § 12 Abs. 1 WoGG (Höchstbeträge für Miete)",
+     "url": "https://www.gesetze-im-internet.de/wogg/anlage_1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Höchstbeträge nach Haushaltsgröße und Mietenstufe I bis VII"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 Abs. 6 und 7 WoGG (Heizkostenentlastung, Klimakomponente)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "1 Person 110,40 € und 19,20 €; 3 Personen 170,20 € und 29,60 €; 4 Personen 197,80 € und 34,40 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 WoGG (pauschale Abzüge je 10 % für Steuern, Kranken- und Rentenversicherung) mit § 14 WoGG und § 9a EStG (Arbeitnehmer-Pauschbetrag 1.230 €)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Lohn 30 %, Rente 20 % (Steuer/Kranken- und Pflegeversicherung)"
+    },
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Großer Abgleich 14.11.2026: die Nachrechnung nach §§ 12, 14–19 WoGG (oben) ergibt bei allen 7.000 abgefragten Haushalten das amtliche Ergebnis auf 1 € genau"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F103",
+   "kategorie": "Wohngeld",
+   "titel": "Grenzpaar Höchstbetrag Miete: Miete 800 € (darüber)",
+   "grenzfall": "Höchstbetrag Miete (Anlage 1 WoGG) (knapp darüber)",
+   "grenze": "Höchstbetrag Miete (Anlage 1 WoGG)",
+   "seite": "ueber",
+   "beschreibung": "Alleinstehend, Lohn 1.300 € brutto, Mietenstufe III. Höchstbetrag für die Warmmiete 456 € (Anlage 1) + 19,20 € Klimakomponente + 110,40 € Heizkostenentlastung = 585,60 €. Y = (15.600 − 1.230) × 0,7 / 12 = 838,25 €. Von 800 € zählen nur 585,60 €: 331 € (wie bei jeder Miete ab 585,60 €).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "brutto": 1300,
+    "miete": 800
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 331,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage 1 zu § 12 Abs. 1 WoGG (Höchstbeträge für Miete)",
+     "url": "https://www.gesetze-im-internet.de/wogg/anlage_1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Höchstbeträge nach Haushaltsgröße und Mietenstufe I bis VII"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 Abs. 6 und 7 WoGG (Heizkostenentlastung, Klimakomponente)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "1 Person 110,40 € und 19,20 €; 3 Personen 170,20 € und 29,60 €; 4 Personen 197,80 € und 34,40 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 WoGG (pauschale Abzüge je 10 % für Steuern, Kranken- und Rentenversicherung) mit § 14 WoGG und § 9a EStG (Arbeitnehmer-Pauschbetrag 1.230 €)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Lohn 30 %, Rente 20 % (Steuer/Kranken- und Pflegeversicherung)"
+    },
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Großer Abgleich 14.11.2026: die Nachrechnung nach §§ 12, 14–19 WoGG (oben) ergibt bei allen 7.000 abgefragten Haushalten das amtliche Ergebnis auf 1 € genau"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F104",
+   "kategorie": "Wohngeld",
+   "titel": "Mietenstufe I: Höchstbetrag 361 €",
+   "grenzfall": "Mietenstufe (Anlage 1 WoGG) (knapp darunter)",
+   "grenze": "Mietenstufe (Anlage 1 WoGG)",
+   "seite": "unter",
+   "beschreibung": "Wie F103, Miete 700 €, aber Mietenstufe I: zählt 361 + 19,20 + 110,40 = 490,60 € → 266 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "1",
+    "gebJahr": 1985,
+    "brutto": 1300,
+    "miete": 700
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 266,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage 1 zu § 12 Abs. 1 WoGG (Höchstbeträge für Miete)",
+     "url": "https://www.gesetze-im-internet.de/wogg/anlage_1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Höchstbeträge nach Haushaltsgröße und Mietenstufe I bis VII"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 Abs. 6 und 7 WoGG (Heizkostenentlastung, Klimakomponente)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "1 Person 110,40 € und 19,20 €; 3 Personen 170,20 € und 29,60 €; 4 Personen 197,80 € und 34,40 €"
+    },
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Großer Abgleich 14.11.2026: die Nachrechnung nach §§ 12, 14–19 WoGG (oben) ergibt bei allen 7.000 abgefragten Haushalten das amtliche Ergebnis auf 1 € genau"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F105",
+   "kategorie": "Wohngeld",
+   "titel": "Mietenstufe II: Höchstbetrag 408 €",
+   "grenzfall": "Mietenstufe (Anlage 1 WoGG) (knapp darüber)",
+   "grenze": "Mietenstufe (Anlage 1 WoGG)",
+   "seite": "ueber",
+   "beschreibung": "Wie F104 in Mietenstufe II: zählt 408 + 19,20 + 110,40 = 537,60 € → 298 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "2",
+    "gebJahr": 1985,
+    "brutto": 1300,
+    "miete": 700
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 298,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage 1 zu § 12 Abs. 1 WoGG (Höchstbeträge für Miete)",
+     "url": "https://www.gesetze-im-internet.de/wogg/anlage_1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Höchstbeträge nach Haushaltsgröße und Mietenstufe I bis VII"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 Abs. 6 und 7 WoGG (Heizkostenentlastung, Klimakomponente)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "1 Person 110,40 € und 19,20 €; 3 Personen 170,20 € und 29,60 €; 4 Personen 197,80 € und 34,40 €"
+    },
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Großer Abgleich 14.11.2026: die Nachrechnung nach §§ 12, 14–19 WoGG (oben) ergibt bei allen 7.000 abgefragten Haushalten das amtliche Ergebnis auf 1 € genau"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F106",
+   "kategorie": "Wohngeld",
+   "titel": "Rentnerin allein, Mietenstufe III: Wohngeld wahrscheinlich",
+   "beschreibung": "Rente 1.390 € brutto, Warmmiete 530 €, Mietenstufe III. Amtlicher Wohngeldrechner: 178 €. Die Rente (netto rund 1.230 €) liegt über dem Bedarf der Grundsicherung (563 € + 530 €), Wohngeld ist also der richtige Weg.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "rente",
+    "art2": "rente",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "3",
+    "gebJahr": 1955,
+    "brutto": 1390,
+    "miete": 530
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 178,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "1 Person, Rente 1.390 €, Warmmiete 530 €, Mietenstufe III: 178 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F107",
+   "kategorie": "Wohngeld",
+   "titel": "Alleinerziehend mit Basiselterngeld 1.500 €",
+   "beschreibung": "Alleinerziehend, Baby (unter 14 Monaten), Basiselterngeld 1.500 €, Warmmiete 700 €, Mietenstufe III. Elterngeld bleibt bis 300 € frei (§ 10 Abs. 1 BEEG); keine Steuern und Beiträge (kein Abzug nach § 16 WoGG); Freibetrag Alleinerziehende 1.320 € im Jahr. Y = 1.200 − 110 = 1.090 € → 413 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 1,
+    "kidsAlter": true,
+    "baby": "da",
+    "egKinder": 1,
+    "egArt1": "basis",
+    "einkommen": [
+     {
+      "art": "eg",
+      "b": 1500,
+      "n": 1500,
+      "p": 1
+     }
+    ],
+    "miete": 700,
+    "mietstufe": "3",
+    "gebJahr": 1992
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 413,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 10 Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__10.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Elterngeld bleibt bis 300 € im Monat als Einkommen unberücksichtigt"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 17 Nr. 3 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__17.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "1.320 € im Jahr für Alleinerziehende mit Kind unter 18 und Kindergeld"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 WoGG (pauschale Abzüge je 10 % für Steuern, Kranken- und Rentenversicherung) mit § 14 WoGG und § 9a EStG (Arbeitnehmer-Pauschbetrag 1.230 €)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Lohn 30 %, Rente 20 % (Steuer/Kranken- und Pflegeversicherung)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F108",
+   "kategorie": "Wohngeld",
+   "titel": "Unterhalt an zwei Kinder ohne Titel: höchstens 3.000 € je Kind",
+   "beschreibung": "Alleinstehend, Lohn 2.000 €, Warmmiete 600 €, Mietenstufe III, zahlt 700 € Unterhalt an zwei Kinder außerhalb des Haushalts, ohne Titel. Abzug höchstens 2 × 3.000 € = 6.000 € im Jahr (§ 18 Nr. 4 WoGG). Y = (24.000 − 1.230) × 0,7 / 12 − 500 = 828,25 € → 336 € (ohne Unterhalt 100 €).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "brutto": 2000,
+    "miete": 600,
+    "uzBetrag": 700,
+    "uzAn": "k2"
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 336,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 18 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__18.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Unterhalt: mit Titel bis zum festgelegten Betrag, sonst bis zu 3.000 € im Jahr je Kind außerhalb des Haushalts (Nr. 4)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 WoGG (pauschale Abzüge je 10 % für Steuern, Kranken- und Rentenversicherung) mit § 14 WoGG und § 9a EStG (Arbeitnehmer-Pauschbetrag 1.230 €)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Lohn 30 %, Rente 20 % (Steuer/Kranken- und Pflegeversicherung)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F143",
+   "kategorie": "Wohngeld",
+   "titel": "Unterhalt an den früheren Ehepartner ohne Titel: höchstens 6.000 €",
+   "beschreibung": "Wie F108, aber die 700 € Unterhalt gehen ohne Titel an die geschiedene Ehefrau: Abzug höchstens 6.000 € im Jahr (§ 18 Nr. 3 WoGG), also 500 € im Monat. Y = 828,25 € → 336 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "brutto": 2000,
+    "miete": 600,
+    "uzBetrag": 700,
+    "uzAn": "ex"
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 336,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 18 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__18.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 3: bis zu 6.000 € im Jahr für einen früheren oder dauernd getrennt lebenden Ehegatten"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 WoGG (pauschale Abzüge je 10 % für Steuern, Kranken- und Rentenversicherung) mit § 14 WoGG und § 9a EStG (Arbeitnehmer-Pauschbetrag 1.230 €)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Lohn 30 %, Rente 20 % (Steuer/Kranken- und Pflegeversicherung)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F109",
+   "kategorie": "Wohngeld",
+   "titel": "Unterhalt an zwei Kinder mit Titel: ganzer Betrag",
+   "beschreibung": "Wie F108, aber der Unterhalt von 700 € ist tituliert (Jugendamtsurkunde): Abzug bis zum festgelegten Betrag, 8.400 € im Jahr (§ 18 WoGG). Y = 628,25 € → 423 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "brutto": 2000,
+    "miete": 600,
+    "uzBetrag": 700,
+    "uzAn": "k2",
+    "uzTitel": true
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 423,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 18 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__18.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Unterhalt: mit Titel bis zum festgelegten Betrag, sonst bis zu 3.000 € im Jahr je Kind außerhalb des Haushalts (Nr. 4)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 WoGG (pauschale Abzüge je 10 % für Steuern, Kranken- und Rentenversicherung) mit § 14 WoGG und § 9a EStG (Arbeitnehmer-Pauschbetrag 1.230 €)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Lohn 30 %, Rente 20 % (Steuer/Kranken- und Pflegeversicherung)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F110",
+   "kategorie": "Wohngeld",
+   "titel": "Familie im Asylverfahren mit Asylbewerberleistungen",
+   "beschreibung": "Alleinerziehend mit Aufenthaltsgestattung, ein Kind (8), bezieht Asylbewerberleistungen, Warmmiete 500 €. Kein Wohngeld (§ 7 Abs. 1 Satz 1 Nr. 8 WoGG), kein Kinderzuschlag (kein Kindergeld, § 62 Abs. 2 EStG; Mindesteinkommen fehlt), Kindergeld höchstens möglich, Bildung und Teilhabe über das AsylbLG (§ 3 Abs. 4 AsylbLG), kein Wohnberechtigungsschein (§ 27 Abs. 2 WoFG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 1,
+    "kidsAlter": true,
+    "aufenthalt": "asyl",
+    "einkommen": [
+     {
+      "art": "asylblg",
+      "b": 0,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1990
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "kindergeld": {
+     "einstufung": "nicht wahrscheinlich"
+    },
+    "but": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "but.inhalt",
+       "feld": "schul",
+       "soll": 195
+      },
+      {
+       "text": "but.inhalt",
+       "feld": "teil",
+       "soll": 15
+      }
+     ]
+    },
+    "wbs": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 Abs. 1 Satz 1 Nr. 8 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "kein Wohngeld bei Grundleistungen nach dem AsylbLG"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 62 Abs. 2 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__62.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ausländer ohne Freizügigkeit nur mit bestimmten Aufenthaltstiteln; Aufenthaltsgestattung und Duldung in der Regel nicht"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 2 (Mindesteinkommen 900 €/600 €), Abs. 1a (erweiterter Zugang), Abs. 2 (Höchstbetrag), Abs. 3 (Einkommen des Kindes 45 %, Vermögen 40.000 € + 15.000 € je weitere Person), Abs. 5, 6 (Minderung 45 %, anderes Einkommen voll)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 3 Abs. 4 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__3.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bildung und Teilhabe auch mit Asylbewerberleistungen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 27 Abs. 2 WoFG",
+     "url": "https://www.gesetze-im-internet.de/wofg/__27.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Wohnberechtigungsschein nur, wer rechtlich und tatsächlich in der Lage ist, auf längere Dauer einen Wohnsitz zu begründen"
+    },
+    {
+     "art": "amtliche Übersicht",
+     "quelle": "Bundesfamilienministerium, Einlegeblatt „Leistungen für Alleinerziehende 2026“",
+     "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Unterhaltsvorschuss 227/299/394 €; Kindergeld 259 €; Bildung und Teilhabe: Schulbedarf 130 € + 65 €, Teilhabe 15 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld",
+     "kiz",
+     "kindergeld",
+     "but",
+     "wbs"
+    ],
+    "voll": [
+     "wohngeld",
+     "kiz",
+     "kindergeld",
+     "but",
+     "wbs"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F111",
+   "kategorie": "Wohngeld",
+   "titel": "Aufenthaltsgestattung mit Lohn, ohne Asylbewerberleistungen",
+   "beschreibung": "Wie F102 (Lohn 1.300 €, Miete 560 €, Mietenstufe III), aber mit Aufenthaltsgestattung und ohne Asylbewerberleistungen: wohngeldberechtigt (§ 3 Abs. 5 Satz 1 Nr. 4 WoGG), 314 €. Wohnberechtigungsschein unwahrscheinlich (§ 27 Abs. 2 WoFG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "brutto": 1300,
+    "miete": 560,
+    "aufenthalt": "asyl"
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 314,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    },
+    "wbs": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 3 Abs. 5 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__3.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 4: wohngeldberechtigt auch mit Aufenthaltsgestattung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 Abs. 1 Satz 1 Nr. 8 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "kein Wohngeld bei Grundleistungen nach dem AsylbLG"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 27 Abs. 2 WoFG",
+     "url": "https://www.gesetze-im-internet.de/wofg/__27.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Wohnberechtigungsschein nur, wer rechtlich und tatsächlich in der Lage ist, auf längere Dauer einen Wohnsitz zu begründen"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld",
+     "wbs"
+    ],
+    "voll": [
+     "wohngeld",
+     "wbs"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F115",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Grenzpaar Mindesteinkommen Alleinerziehende: 599 € (darunter)",
+   "grenzfall": "Mindesteinkommen Kinderzuschlag 600 € (Alleinerziehende) (knapp darunter)",
+   "grenze": "Mindesteinkommen Kinderzuschlag 600 € (Alleinerziehende)",
+   "seite": "unter",
+   "beschreibung": "Alleinerziehend, vier Kinder (6, 6, 1, 2), Warmmiete 460 €, Lohn 599 € brutto / 479 € netto. Unter 600 € brutto gibt es keinen Kinderzuschlag (§ 6a Abs. 1 Nr. 2 BKGG). Gleicher Haushalt wie F116, 1 € weniger.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 4,
+    "kidsU6": 2,
+    "kids14": 0,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto2": 0,
+    "unterhalt": "",
+    "miete": 460,
+    "mietstufe": "3",
+    "gebJahr": 1988,
+    "brutto": 599,
+    "netto": 479
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 2: mindestens 600 € bei Alleinerziehenden"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1.2: Alleinerziehende mindestens 600 € brutto"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F116",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Grenzpaar Mindesteinkommen Alleinerziehende: genau 600 € (erreicht)",
+   "grenzfall": "Mindesteinkommen Kinderzuschlag 600 € (Alleinerziehende) (knapp darüber)",
+   "grenze": "Mindesteinkommen Kinderzuschlag 600 € (Alleinerziehende)",
+   "seite": "ueber",
+   "beschreibung": "Wie F115 mit genau 600 € brutto / 480 € netto. KiZ-Lotse der Familienkasse: Aussicht auf Kinderzuschlag. „Mindestens 600 €“ ist mit 600 € erreicht.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 4,
+    "kidsU6": 2,
+    "kids14": 0,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto2": 0,
+    "unterhalt": "",
+    "miete": 460,
+    "mietstufe": "3",
+    "gebJahr": 1988,
+    "brutto": 600,
+    "netto": 480
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "KiZ-Lotse der Familienkasse",
+     "url": "https://web.arbeitsagentur.de/kiz/lotse/",
+     "abruf": "2026-11-14",
+     "fundstelle": "Alleinerziehend, Kinder 6, 6, 1, 2, Lohn 600 €/480 €, Miete 460 €: Anspruch (großer Abgleich 14.11.2026)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 2: mindestens 600 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F117",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Grenze Mindesteinkommen Paar: 899 € (darunter)",
+   "grenzfall": "Mindesteinkommen Kinderzuschlag 900 € (Paare) (knapp darunter)",
+   "grenze": "Mindesteinkommen Kinderzuschlag 900 € (Paare)",
+   "seite": "unter",
+   "beschreibung": "Elternpaar, ein Kind (8), nur ein Lohn 899 € brutto / 719 € netto, Warmmiete 500 €. Paare brauchen mindestens 900 € brutto (§ 6a Abs. 1 Nr. 2 BKGG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto": 899,
+    "brutto2": 0,
+    "netto": 719,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1988
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 2: mindestens 900 € bei Elternpaaren"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1.2: Paare mindestens 900 € brutto"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F118",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Grenzpaar Vermögen: genau 70.000 € bei 3 Personen (nicht darüber)",
+   "grenzfall": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person (knapp darunter)",
+   "grenze": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person",
+   "seite": "unter",
+   "beschreibung": "Merkblatt KiZ Beispiel 2.2/2 (Paar, Kind 8, Lohn 3.300 € brutto, zu berücksichtigen 2.100 €, Netto in der App 2.100 + 378 = 2.478 €, Miete 800 €): Kinderzuschlag 297 − 0,45 × (2.100 − 1.676) = 106,20 €. Freibetrag Vermögen für 3 Personen: 40.000 + 2 × 15.000 = 70.000 € (§ 6a Abs. 3 Satz 5 BKGG). Vermögen genau 70.000 €: übersteigt den Freibetrag nicht, Kinderzuschlag wie ohne Vermögen.",
+   "eingaben": {
+    "vermoegen": 70000,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 3300,
+      "n": 2478,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 106.2,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 5: 40.000 € + 15.000 € je weitere Person"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 2.2 Beispiel 2 (106 €); Nr. 2.3/3.2: 3 Personen 70.000 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F119",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Grenzpaar Vermögen: 200 € über dem Freibetrag (mehr als ein Monatsbetrag)",
+   "grenzfall": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person (knapp darüber)",
+   "grenze": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person",
+   "seite": "ueber",
+   "beschreibung": "Merkblatt KiZ Beispiel 2.2/2 (Paar, Kind 8, Lohn 3.300 € brutto, zu berücksichtigen 2.100 €, Netto in der App 2.100 + 378 = 2.478 €, Miete 800 €): Kinderzuschlag 297 − 0,45 × (2.100 − 1.676) = 106,20 €. Freibetrag Vermögen für 3 Personen: 40.000 + 2 × 15.000 = 70.000 € (§ 6a Abs. 3 Satz 5 BKGG). Vermögen 70.200 €: 200 € übersteigen, das ist mehr als der Kinderzuschlag eines Monats (106,20 €) – kein Anspruch, bis das Vermögen verbraucht ist.",
+   "eingaben": {
+    "vermoegen": 70200,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 3300,
+      "n": 2478,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 5 bis 7"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 2.3: Vermögen über einem Monatsbetrag schließt den Anspruch aus"
+    },
+    {
+     "art": "amtliche Weisung",
+     "quelle": "Familienkasse, Durchführungsanweisung Kinderzuschlag (DA-KiZ), Stand 20.02.2026",
+     "url": "https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "C.2.2.2"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F120",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Vermögen 50 € über dem Freibetrag (weniger als ein Monatsbetrag)",
+   "grenzfall": "Vermögen knapp über dem Freibetrag, Überschuss kleiner als ein Monatsbetrag",
+   "beschreibung": "Merkblatt KiZ Beispiel 2.2/2 (Paar, Kind 8, Lohn 3.300 € brutto, zu berücksichtigen 2.100 €, Netto in der App 2.100 + 378 = 2.478 €, Miete 800 €): Kinderzuschlag 297 − 0,45 × (2.100 − 1.676) = 106,20 €. Freibetrag Vermögen für 3 Personen: 40.000 + 2 × 15.000 = 70.000 € (§ 6a Abs. 3 Satz 5 BKGG). Vermögen 70.050 €: Die 50 € mindern nur den ersten Monat (106,20 − 50 €), danach voller Kinderzuschlag (Merkblatt Nr. 2.3).",
+   "eingaben": {
+    "vermoegen": 70050,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 3300,
+      "n": 2478,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "hoechstens": 106.2,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 5 bis 7"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 2.3: Vermögen unter einem Monatsbetrag mindert nur diesen Monat"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F121",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Merkblatt 1.4: erweiterter Zugang, Kinderzuschlag und Wohngeld zusammen",
+   "grenzfall": "Kinderzuschlag nur zusammen mit Wohngeld (erweiterter Zugang)",
+   "beschreibung": "Merkblatt KiZ Nr. 1.4: Paar, Kinder 11 und 16, Warmmiete 900 €, Lohn 1.800 € brutto, zu berücksichtigen 1.030 € (Netto in der App 1.030 + 378 = 1.408 €). Kinderzuschlag 2 × 297 = 594 € (Einkommen unter dem Elternbedarf 1.012 + 0,71 × 900 = 1.651 €). Wohngeld nach § 19 WoGG (4 Personen, Mietenstufe III, Y = (21.600 − 1.230) × 0,7 / 12 = 1.188,25 €): 727 €. Mit Kinderzuschlag und Wohngeld ist der Bedarf von 2.773 € gedeckt; Bildung und Teilhabe folgt aus dem Kinderzuschlag.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 2,
+    "kids14": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1800,
+      "n": 1408,
+      "p": 1
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 594,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    },
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 727,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    },
+    "but": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1.4 Beispiel: 1.030 € + 518 € + Wohngeld + 594 € deckt den Bedarf"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1a: erweiterter Zugang"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6b BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Bildung und Teilhabe für Kinder, für die Kinderzuschlag oder Wohngeld gezahlt wird"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 Abs. 6 und 7 WoGG (Heizkostenentlastung, Klimakomponente)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "1 Person 110,40 € und 19,20 €; 3 Personen 170,20 € und 29,60 €; 4 Personen 197,80 € und 34,40 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz",
+     "wohngeld",
+     "but"
+    ],
+    "voll": [
+     "kiz",
+     "wohngeld",
+     "but"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F122",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Altersrentner allein mit Kind unter 15: kein Kinderzuschlag",
+   "beschreibung": "Alleinerziehender Altersrentner (geboren 1955, Rente 1.600 € brutto / 1.400 € netto), ein Kind von 10 Jahren, Warmmiete 700 €. Mit Altersrente gehört er nicht zum SGB II (§ 7 Abs. 4 SGB II), das Kind unter 15 auch nicht: Der Kinderzuschlag kann keine Hilfebedürftigkeit nach dem SGB II vermeiden (§ 6a Abs. 1 Nr. 3 BKGG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kids14": 0,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 1600,
+      "n": 1400,
+      "p": 1
+     }
+    ],
+    "miete": 700,
+    "mietstufe": "3",
+    "gebJahr": 1955
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 Abs. 1 und 4 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 4: keine Leistungen bei Bezug einer Altersrente; Kinder unter 15 nur in der Bedarfsgemeinschaft einer erwerbsfähigen Person"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 3"
+    },
+    {
+     "art": "amtliche Weisung",
+     "quelle": "Familienkasse, Durchführungsanweisung Kinderzuschlag (DA-KiZ), Stand 20.02.2026",
+     "url": "https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "D.2: Altersrentner allein mit Kindern unter 15 – kein Kinderzuschlag"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F123",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Alleinerziehend, Kind 6 bis 13: Kinderzuschlag hängt am Alter (6 oder älter)",
+   "grenzfall": "Altersgrenze 7 Jahre beim Mehrbedarf für Alleinerziehende",
+   "beschreibung": "Alleinerziehend, ein Kind von 6 bis 13 Jahren, Lohn 2.700 € brutto, zu berücksichtigen 1.820 € (Netto in der App 1.820 + 378 = 2.198 €), Warmmiete 600 €. Ist das Kind 6, gilt der Mehrbedarf 36 % (§ 21 Abs. 3 Nr. 1 SGB II): Elternbedarf 563 + 202,68 + 0,77 × 600 = 1.227,68 € → 30,46 €. Ist es 7 bis 13 (12 %): 0 €. Die App fragt nur „unter 6“: „möglich“.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 0,
+    "kids14": 0,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2700,
+      "n": 2198,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 Abs. 3 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Mehrbedarf Alleinerziehende: 36 % mit einem Kind unter 7, sonst 12 % je Kind"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 5, 6"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 2.2 Tabelle: Alleinerziehende 1 Kind 77 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F124",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Unterhaltsvorschuss mindert den Kinderzuschlag zu 45 %",
+   "beschreibung": "Alleinerziehend, Kind 8, kein Unterhalt, Unterhaltsvorschuss 299 €; Lohn 1.500 € brutto / 1.200 € netto (zu berücksichtigen 822 €), Warmmiete 600 €. Unterhaltsvorschuss ist Einkommen des Kindes: 297 − 0,45 × 299 = 162,45 € (Merkblatt Nr. 2.1). Das Elterneinkommen liegt unter dem Elternbedarf.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1200,
+      "p": 1
+     }
+    ],
+    "unterhaltFehlt": true,
+    "unterhalt": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1988
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 162.45,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    },
+    "uvg": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "uvg.ja",
+       "feld": "b",
+       "soll": 299
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 2.1: Unterhalt und Unterhaltsvorschuss mindern zu 45 %"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 3"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1, 2: Mindestunterhalt minus Kindergeld; Abs. 3: Unterhalt und Waisenbezüge werden angerechnet; Abs. 4: Ausbildungsvergütung minus 1/12 Arbeitnehmer-Pauschbetrag (102,50 €) und 100 €, zur Hälfte"
+    },
+    {
+     "art": "amtliche Übersicht",
+     "quelle": "Bundesfamilienministerium, Einlegeblatt „Leistungen für Alleinerziehende 2026“",
+     "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Unterhaltsvorschuss 227/299/394 €; Kindergeld 259 €; Bildung und Teilhabe: Schulbedarf 130 € + 65 €, Teilhabe 15 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz",
+     "uvg"
+    ],
+    "voll": [
+     "kiz",
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F125",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Familie im Asylverfahren mit Lohn: kein Kinderzuschlag",
+   "beschreibung": "Elternpaar mit Aufenthaltsgestattung, Kinder 11 und 16, Lohn 2.700 € brutto (wie Merkblatt 1.3 Beispiel 1), Warmmiete 900 €. Ohne Kindergeldanspruch (§ 62 Abs. 2 EStG) kein Kinderzuschlag (§ 6a Abs. 1 Nr. 1 BKGG). Kindergeld höchstens möglich, Bildung und Teilhabe höchstens möglich (Wohngeld nach § 3 Abs. 5 WoGG möglich).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 2,
+    "kids": 2,
+    "kids14": 1,
+    "kidsAlter": true,
+    "aufenthalt": "asyl",
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2700,
+      "n": 1978,
+      "p": 1
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "kindergeld": {
+     "einstufung": "möglich"
+    },
+    "but": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1: Kindergeldanspruch nötig"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 62 Abs. 2 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__62.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ausländer ohne Freizügigkeit nur mit bestimmten Aufenthaltstiteln; Aufenthaltsgestattung und Duldung in der Regel nicht"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 3 Abs. 5 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__3.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 4: wohngeldberechtigt auch mit Aufenthaltsgestattung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 3 Abs. 4 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__3.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bildung und Teilhabe auch mit Asylbewerberleistungen"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz",
+     "kindergeld",
+     "but"
+    ],
+    "voll": [
+     "kiz",
+     "kindergeld",
+     "but"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F126",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Arbeitslosengeld über dem Elternbedarf mindert voll, Lohn zu 45 %",
+   "beschreibung": "Paar, Kind 8, Warmmiete 800 €. Person 1 Arbeitslosengeld 1.800 € (minus 30 € Versicherungspauschale = 1.770 €), Person 2 Lohn 600 € (zu berücksichtigen 600 − 208 = 392 €). Elternbedarf 1.012 + 0,83 × 800 = 1.676 €. Das andere Einkommen allein übersteigt den Bedarf um 94 € (voll), der Lohn mindert zu 45 % (§ 6a Abs. 6 BKGG): 297 − 94 − 176,40 = 26,60 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "alg",
+      "b": 1800,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 600,
+      "n": 600,
+      "p": 2
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 26.6,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 6: Erwerbseinkommen 45 %, anderes Einkommen voll; übersteigt das andere Einkommen allein den Bedarf, zählt der Rest voll"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b Abs. 2 und 3 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "100 € Grundabsetzbetrag, 20 % von 100–520 €, 30 % von 520–1.000 €, 10 % bis 1.200 € (mit Kind 1.500 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6 Abs. 1 Nr. 1 Grundsicherungsgeld-Verordnung (früher Bürgergeld-V)",
+     "url": "https://www.gesetze-im-internet.de/algiiv_2008/__6.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "30 € Versicherungspauschale"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F130",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Kind 8, kein Unterhalt: Unterhaltsvorschuss 299 €",
+   "beschreibung": "Alleinerziehend, Kind 8, der andere Elternteil zahlt nichts. Unterhaltsvorschuss für 6- bis 11-Jährige: Mindestunterhalt 558 € − Kindergeld 259 € = 299 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 0,
+    "kids14": 0,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1150,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1988,
+    "unterhaltFehlt": true
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "uvg.ja",
+       "feld": "a",
+       "soll": 227
+      },
+      {
+       "text": "uvg.ja",
+       "feld": "b",
+       "soll": 299
+      },
+      {
+       "text": "uvg.ja",
+       "feld": "c",
+       "soll": 394
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1–3 (bis 12, nicht verheiratet, kein oder zu wenig Unterhalt), Abs. 1a (12 bis 17: kein Grundsicherungsgeld des Kindes oder mindestens 600 € Einkommen des Elternteils), Abs. 3"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1, 2: Mindestunterhalt minus Kindergeld; Abs. 3: Unterhalt und Waisenbezüge werden angerechnet; Abs. 4: Ausbildungsvergütung minus 1/12 Arbeitnehmer-Pauschbetrag (102,50 €) und 100 €, zur Hälfte"
+    },
+    {
+     "art": "amtliche Übersicht",
+     "quelle": "Bundesfamilienministerium, Einlegeblatt „Leistungen für Alleinerziehende 2026“",
+     "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Unterhaltsvorschuss 227/299/394 €; Kindergeld 259 €; Bildung und Teilhabe: Schulbedarf 130 € + 65 €, Teilhabe 15 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F131",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Grenzpaar UVG ab 12: Elternteil verdient 599 € (darunter)",
+   "grenzfall": "UVG ab 12: Einkommen des Elternteils 600 € (knapp darunter)",
+   "grenze": "UVG ab 12: Einkommen des Elternteils 600 €",
+   "seite": "unter",
+   "beschreibung": "Alleinerziehend, Kind 15, kein Unterhalt, Lohn 599 € brutto, Warmmiete 600 €. Ab 12 Jahren Unterhaltsvorschuss nur, wenn das Kind kein Grundsicherungsgeld braucht oder der Elternteil mindestens 600 € brutto hat (§ 1 Abs. 1a UhVorschG). Mit 599 € und dieser Miete bleibt das Kind auf Grundsicherungsgeld angewiesen.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kids14": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 599,
+      "n": 479,
+      "p": 1
+     }
+    ],
+    "unterhaltFehlt": true,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "nicht wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1a Nr. 1 und 2: mindestens 600 € (ohne Kindergeld)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F132",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Grenzpaar UVG ab 12: Elternteil verdient genau 600 € (erreicht)",
+   "grenzfall": "UVG ab 12: Einkommen des Elternteils 600 € (knapp darüber)",
+   "grenze": "UVG ab 12: Einkommen des Elternteils 600 €",
+   "seite": "ueber",
+   "beschreibung": "Wie F131 mit genau 600 € brutto: Voraussetzung nach § 1 Abs. 1a Nr. 2 UhVorschG erfüllt. Unterhaltsvorschuss 12 bis 17: 653 − 259 = 394 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kids14": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 600,
+      "n": 480,
+      "p": 1
+     }
+    ],
+    "unterhaltFehlt": true,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "uvg.ja",
+       "feld": "c",
+       "soll": 394
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1a Nr. 2: mindestens 600 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1, 2: Mindestunterhalt minus Kindergeld; Abs. 3: Unterhalt und Waisenbezüge werden angerechnet; Abs. 4: Ausbildungsvergütung minus 1/12 Arbeitnehmer-Pauschbetrag (102,50 €) und 100 €, zur Hälfte"
+    },
+    {
+     "art": "amtliche Übersicht",
+     "quelle": "Bundesfamilienministerium, Einlegeblatt „Leistungen für Alleinerziehende 2026“",
+     "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Unterhaltsvorschuss 227/299/394 €; Kindergeld 259 €; Bildung und Teilhabe: Schulbedarf 130 € + 65 €, Teilhabe 15 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F133",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Altersgrenze 18: Kind 19 in Ausbildung – kein UVG, aber Kindergeld",
+   "grenzfall": "Altersgrenze 18 (UVG) (knapp darüber)",
+   "grenze": "Altersgrenze 18 (UVG)",
+   "seite": "ueber",
+   "beschreibung": "Alleinerziehend, ein Kind von 19 Jahren in Ausbildung (18–24), der andere Elternteil zahlt nichts, Lohn 1.500 €. Unterhaltsvorschuss nur bis zum 18. Geburtstag (§ 1 Abs. 1a UhVorschG). Kindergeld weiter (§ 32 Abs. 4 Satz 1 Nr. 2 EStG), 259 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "young": 1,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1150,
+      "p": 1
+     }
+    ],
+    "unterhaltFehlt": true,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1980
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "kindergeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "kindergeld.ja",
+       "feld": "kg",
+       "soll": 259
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1a: längstens bis zur Vollendung des 18. Lebensjahres"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 32 Abs. 4 Satz 1 Nr. 2 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__32.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kinder von 18 bis 24 in Schul- oder Berufsausbildung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 66 Abs. 1 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__66.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kindergeld 259 € im Monat je Kind"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg",
+     "kindergeld"
+    ],
+    "voll": [
+     "uvg",
+     "kindergeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F134",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Altersgrenze 18: Kind 16 – UVG 394 €",
+   "grenzfall": "Altersgrenze 18 (UVG) (knapp darunter)",
+   "grenze": "Altersgrenze 18 (UVG)",
+   "seite": "unter",
+   "beschreibung": "Gegenstück zu F133: Kind 16 (unter 18), kein Unterhalt, Elternteil verdient 1.500 € (über 600 €): Unterhaltsvorschuss 394 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kids14": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1150,
+      "p": 1
+     }
+    ],
+    "unterhaltFehlt": true,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1980
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "uvg.ja",
+       "feld": "c",
+       "soll": 394
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1–3 (bis 12, nicht verheiratet, kein oder zu wenig Unterhalt), Abs. 1a (12 bis 17: kein Grundsicherungsgeld des Kindes oder mindestens 600 € Einkommen des Elternteils), Abs. 3"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1, 2: Mindestunterhalt minus Kindergeld; Abs. 3: Unterhalt und Waisenbezüge werden angerechnet; Abs. 4: Ausbildungsvergütung minus 1/12 Arbeitnehmer-Pauschbetrag (102,50 €) und 100 €, zur Hälfte"
+    },
+    {
+     "art": "amtliche Übersicht",
+     "quelle": "Bundesfamilienministerium, Einlegeblatt „Leistungen für Alleinerziehende 2026“",
+     "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Unterhaltsvorschuss 227/299/394 €; Kindergeld 259 €; Bildung und Teilhabe: Schulbedarf 130 € + 65 €, Teilhabe 15 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F135",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Halbwaisenrente 150 € wird angerechnet",
+   "beschreibung": "Alleinerziehend, Kind 8, der andere Elternteil ist gestorben, Halbwaisenrente 150 €. Unterhaltsvorschuss 299 − 150 = 149 € (§ 2 Abs. 3 Nr. 2 UhVorschG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 0,
+    "kids14": 0,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1150,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1988,
+    "unterhaltFehlt": true,
+    "waisen": 150
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "nicht unwahrscheinlich",
+     "werte": [
+      {
+       "text": "uvg.teilW",
+       "feld": "u",
+       "soll": 150
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Nr. 2: Waisenbezüge werden angerechnet"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 3 Buchst. b"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F136",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Neu verheiratet: kein Unterhaltsvorschuss",
+   "beschreibung": "Mutter hat wieder geheiratet und lebt mit dem Ehemann und ihrem Kind (8) zusammen; der Vater zahlt keinen Unterhalt. Kein Unterhaltsvorschuss (§ 1 Abs. 1 Nr. 2 UhVorschG: nur ledig, verwitwet, geschieden oder dauernd getrennt).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "uvgPartner": "ehe",
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1800,
+      "p": 1
+     }
+    ],
+    "unterhaltFehlt": true,
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1988
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 2"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F137",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Grenzpaar Unterhalt: genau 299 € gezahlt (in Höhe des UVG)",
+   "grenzfall": "Unterhalt in Höhe des UVG (299 €) (knapp darüber)",
+   "grenze": "Unterhalt in Höhe des UVG (299 €)",
+   "seite": "ueber",
+   "beschreibung": "Alleinerziehend, Kind 8, der Vater zahlt regelmäßig 299 € Unterhalt. Unterhaltsvorschuss wäre 299 €; der Unterhalt erreicht ihn genau (§ 1 Abs. 1 Nr. 3 Buchst. a UhVorschG): kein Anspruch.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 0,
+    "kids14": 0,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1150,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1988,
+    "unterhalt": 299,
+    "unterhaltFehlt": true
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 3 Buchst. a: nicht oder nicht regelmäßig mindestens in Höhe der Unterhaltsleistung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1, 2: Mindestunterhalt minus Kindergeld; Abs. 3: Unterhalt und Waisenbezüge werden angerechnet; Abs. 4: Ausbildungsvergütung minus 1/12 Arbeitnehmer-Pauschbetrag (102,50 €) und 100 €, zur Hälfte"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F138",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Grenzpaar Unterhalt: 298 € gezahlt (1 € zu wenig)",
+   "grenzfall": "Unterhalt in Höhe des UVG (299 €) (knapp darunter)",
+   "grenze": "Unterhalt in Höhe des UVG (299 €)",
+   "seite": "unter",
+   "beschreibung": "Wie F137, aber der Vater zahlt 298 €: weniger als der Unterhaltsvorschuss. Anspruch auf 299 − 298 = 1 € (§ 2 Abs. 3 Nr. 1 UhVorschG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 0,
+    "kids14": 0,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1150,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1988,
+    "unterhalt": 298,
+    "unterhaltFehlt": true
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "nicht unwahrscheinlich",
+     "werte": [
+      {
+       "text": "uvg.teil",
+       "feld": "u",
+       "soll": 298
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 3 Buchst. a"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Nr. 1: Unterhalt wird angerechnet"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F139",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Kind 16 in betrieblicher Ausbildung: Vergütung zur Hälfte angerechnet",
+   "beschreibung": "Alleinerziehend, Kind 16 in betrieblicher Ausbildung, Ausbildungsvergütung 700 € ausgezahlt, kein Unterhalt, Lohn 1.500 €. Anrechnung (Vergütung − 102,50 € − 100 €) / 2: bei 700 € 248,75 €, selbst bei 990 € brutto 393,75 € – unter 394 €, es bleibt ein Unterhaltsvorschuss (§ 2 Abs. 4 UhVorschG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kids14": 1,
+    "kidsAlter": true,
+    "ausbildung": "kindBetrieb",
+    "kindEink": 700,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1150,
+      "p": 1
+     }
+    ],
+    "unterhaltFehlt": true,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1980
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 4: 1/12 Arbeitnehmer-Pauschbetrag und 100 € ab, zur Hälfte"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F140",
+   "kategorie": "Kindergeld",
+   "titel": "Kind unter 6 in Nordrhein-Westfalen: Kindergeld 259 €, kein Familiengeld-Hinweis",
+   "beschreibung": "Paar in NRW, ein Kind (2), Kindergeld noch nicht beantragt, Lohn 3.000 €. Kindergeld 259 € (§ 66 Abs. 1 EStG). Bayerisches Familiengeld gibt es nur in Bayern (Art. 9a BayFamGG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 2,
+    "kids": 1,
+    "kidsU6": 1,
+    "kidsAlter": true,
+    "bundesland": "NW",
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 3000,
+      "n": 2100,
+      "p": 1
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "gebJahr": 1990
+   },
+   "erwartet": {
+    "kindergeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "kindergeld.ja",
+       "feld": "kg",
+       "soll": 259
+      }
+     ],
+     "ohneText": [
+      "kindergeld.familiengeld"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 66 Abs. 1 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__66.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kindergeld 259 € im Monat je Kind"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 9a BayFamGG",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayFamGG-9a",
+     "abruf": "2026-12-12",
+     "fundstelle": "Familiengeld (Landesrecht Bayern) nur noch für Kinder, die vor dem 1.1.2025 geboren sind"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kindergeld"
+    ],
+    "voll": [
+     "kindergeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F141",
+   "kategorie": "Kindergeld",
+   "titel": "Ohne Kind kein Kindergeld",
+   "beschreibung": "Alleinstehend ohne Kind, Lohn 2.000 €: kein Kindergeld (§§ 62, 63 EStG), keine Bildung und Teilhabe (§ 6b BKGG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 1400,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "brutto": 2000,
+    "miete": 600
+   },
+   "erwartet": {
+    "kindergeld": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "but": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 63 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__63.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kinder im Sinne des § 32 Abs. 1 EStG"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6b BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: nur für Kinder"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kindergeld",
+     "but"
+    ],
+    "voll": [
+     "kindergeld",
+     "but"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F142",
+   "kategorie": "Kindergeld",
+   "titel": "Familie im Asylverfahren: Kindergeld höchstens möglich, UVG offen",
+   "beschreibung": "Alleinerziehend mit Aufenthaltsgestattung, Kind 8, Lohn 1.500 €, kein Unterhalt. Kindergeld nur mit bestimmten Titeln (§ 62 Abs. 2 EStG), Unterhaltsvorschuss nur unter § 1 Abs. 2a UhVorschG, kein Kinderzuschlag, Bildung und Teilhabe nur über AsylbLG oder Wohngeld: höchstens „möglich“.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 0,
+    "kids14": 0,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1150,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1988,
+    "aufenthalt": "asyl",
+    "unterhaltFehlt": true
+   },
+   "erwartet": {
+    "kindergeld": {
+     "einstufung": "möglich"
+    },
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "uvg": {
+     "einstufung": "nicht wahrscheinlich"
+    },
+    "but": {
+     "einstufung": "möglich"
+    },
+    "wbs": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 62 Abs. 2 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__62.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ausländer ohne Freizügigkeit nur mit bestimmten Aufenthaltstiteln; Aufenthaltsgestattung und Duldung in der Regel nicht"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 Abs. 2a UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ausländer nur mit bestimmten Titeln"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 3 Abs. 4 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__3.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bildung und Teilhabe auch mit Asylbewerberleistungen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 27 Abs. 2 WoFG",
+     "url": "https://www.gesetze-im-internet.de/wofg/__27.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Wohnberechtigungsschein nur, wer rechtlich und tatsächlich in der Lage ist, auf längere Dauer einen Wohnsitz zu begründen"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kindergeld",
+     "kiz",
+     "uvg",
+     "but",
+     "wbs"
+    ],
+    "voll": [
+     "kindergeld",
+     "kiz",
+     "uvg",
+     "but",
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F150",
+   "kategorie": "Bildung und Teilhabe",
+   "titel": "Wohngeld läuft, Schulkind: Bildung und Teilhabe",
+   "beschreibung": "Paar mit Wohngeld, ein Kind von 9 Jahren. Bildung und Teilhabe nach § 6b BKGG: Schulbedarf 130 € + 65 € = 195 €, Teilhabe 15 € im Monat. Kein Kita-Kind (kein Kita-Hinweis).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true,
+     "wohngeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2400,
+      "n": 1750,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "but": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "but.inhalt",
+       "feld": "schul",
+       "soll": 195
+      },
+      {
+       "text": "but.inhalt",
+       "feld": "teil",
+       "soll": 15
+      }
+     ],
+     "ohneText": [
+      "but.kita"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6b BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Bildung und Teilhabe für Kinder, für die Kinderzuschlag oder Wohngeld gezahlt wird"
+    },
+    {
+     "art": "amtliche Übersicht",
+     "quelle": "Bundesfamilienministerium, Einlegeblatt „Leistungen für Alleinerziehende 2026“",
+     "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Unterhaltsvorschuss 227/299/394 €; Kindergeld 259 €; Bildung und Teilhabe: Schulbedarf 130 € + 65 €, Teilhabe 15 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "but"
+    ],
+    "voll": [
+     "but"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F151",
+   "kategorie": "Bildung und Teilhabe",
+   "titel": "Kinderzuschlag läuft, nur Kinder unter 6: Teilhabe 15 €, kein Hort-Hinweis",
+   "grenzfall": "Altersgrenze 6 (Schulbedarf) (knapp darunter)",
+   "grenze": "Altersgrenze 6 (Schulbedarf)",
+   "seite": "unter",
+   "beschreibung": "Alleinerziehend mit Kinderzuschlag, ein Kind von 3 Jahren. Bildung und Teilhabe (§ 6b BKGG): Teilhabe 15 € im Monat; Schulbedarf noch nicht; kein Hort (kein Schulkind).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true,
+     "kiz": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1600,
+      "n": 1250,
+      "p": 1
+     }
+    ],
+    "miete": 650,
+    "mietstufe": "3",
+    "gebJahr": 1990
+   },
+   "erwartet": {
+    "but": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "but.inhaltKlein",
+       "feld": "teil",
+       "soll": 15
+      }
+     ],
+     "ohneText": [
+      "but.hort"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6b BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Bildung und Teilhabe für Kinder, für die Kinderzuschlag oder Wohngeld gezahlt wird"
+    },
+    {
+     "art": "amtliche Übersicht",
+     "quelle": "Bundesfamilienministerium, Einlegeblatt „Leistungen für Alleinerziehende 2026“",
+     "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Unterhaltsvorschuss 227/299/394 €; Kindergeld 259 €; Bildung und Teilhabe: Schulbedarf 130 € + 65 €, Teilhabe 15 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "but"
+    ],
+    "voll": [
+     "but"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F160",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Grenzpaar Mindestbetrag: Netto 400 € → 300 €",
+   "grenzfall": "Mindestbetrag Elterngeld 300 € (knapp darunter)",
+   "grenze": "Mindestbetrag Elterngeld 300 €",
+   "seite": "unter",
+   "beschreibung": "Netto vor der Geburt 400 € (Minijob). 400 − 102,50 = 297,50 €; Satz 100 % (§ 2 Abs. 2: +0,1 Punkte je 2 € unter 1.000 €, höchstens 100 %) → 297,50 €, also Mindestbetrag 300 € (§ 2 Abs. 4). 14 Monate (12 + 2, § 4 Abs. 4 BEEG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 400,
+    "art1": "lohn",
+    "brutto": 400,
+    "netto": 400,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 300,
+       "toleranz": 0.5
+      },
+      {
+       "text": "eg.ja",
+       "feld": "monate",
+       "soll": 14
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4 Abs. 4 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__4.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "12 Monatsbeträge, mit Partnermonaten 14"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F161",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Grenzpaar Mindestbetrag: Netto 420 € → 317,50 €",
+   "grenzfall": "Mindestbetrag Elterngeld 300 € (knapp darüber)",
+   "grenze": "Mindestbetrag Elterngeld 300 €",
+   "seite": "ueber",
+   "beschreibung": "Netto vor der Geburt 420 €: 420 − 102,50 = 317,50 € × 100 % = 317,50 € – über dem Mindestbetrag.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 420,
+    "art1": "lohn",
+    "brutto": 420,
+    "netto": 420,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 317.5,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F162",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Grenzpaar 1.000 €: Elterngeld-Netto 998 € (Satz 67,1 %)",
+   "grenzfall": "Elterngeld-Satz: Grenze 1.000 € (§ 2 Abs. 2 Satz 1 BEEG) (knapp darunter)",
+   "grenze": "Elterngeld-Satz: Grenze 1.000 € (§ 2 Abs. 2 Satz 1 BEEG)",
+   "seite": "unter",
+   "beschreibung": "Netto 1.100,50 €: − 102,50 € = 998 €, 2 € unter 1.000 € → 67,1 % → 669,66 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 1100.5,
+    "art1": "lohn",
+    "brutto": 600,
+    "netto": 600,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 669.66,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F163",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Grenzpaar 1.000 €: Elterngeld-Netto genau 1.000 € (67 %)",
+   "grenzfall": "Elterngeld-Satz: Grenze 1.000 € (§ 2 Abs. 2 Satz 1 BEEG) (knapp darüber)",
+   "grenze": "Elterngeld-Satz: Grenze 1.000 € (§ 2 Abs. 2 Satz 1 BEEG)",
+   "seite": "ueber",
+   "beschreibung": "Netto 1.102,50 €: − 102,50 € = 1.000 € → 67 % → 670 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 1102.5,
+    "art1": "lohn",
+    "brutto": 600,
+    "netto": 600,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 670,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F164",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Grenzpaar 1.200 €: Elterngeld-Netto genau 1.200 € (67 %)",
+   "grenzfall": "Elterngeld-Satz: Grenze 1.200 € (§ 2 Abs. 2 Satz 2 BEEG) (knapp darunter)",
+   "grenze": "Elterngeld-Satz: Grenze 1.200 € (§ 2 Abs. 2 Satz 2 BEEG)",
+   "seite": "unter",
+   "beschreibung": "Netto 1.302,50 €: − 102,50 € = 1.200 € → 67 % → 804 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 1302.5,
+    "art1": "lohn",
+    "brutto": 600,
+    "netto": 600,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 804,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F165",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Grenzpaar 1.200 €: Elterngeld-Netto 1.202 € (66,9 %)",
+   "grenzfall": "Elterngeld-Satz: Grenze 1.200 € (§ 2 Abs. 2 Satz 2 BEEG) (knapp darüber)",
+   "grenze": "Elterngeld-Satz: Grenze 1.200 € (§ 2 Abs. 2 Satz 2 BEEG)",
+   "seite": "ueber",
+   "beschreibung": "Netto 1.304,50 €: − 102,50 € = 1.202 €, 2 € über 1.200 € → 66,9 % → 804,14 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 1304.5,
+    "art1": "lohn",
+    "brutto": 600,
+    "netto": 600,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 804.14,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F166",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Untergrenze 65 %: Elterngeld-Netto 1.300 €",
+   "grenzfall": "Untergrenze 65 % beim Elterngeld-Satz",
+   "beschreibung": "Netto 1.402,50 €: − 102,50 € = 1.300 €; 50 Schritte zu 2 € über 1.200 € wären 62 %, der Satz sinkt aber höchstens auf 65 % (§ 2 Abs. 2 Satz 2) → 845 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 1402.5,
+    "art1": "lohn",
+    "brutto": 600,
+    "netto": 600,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 845,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F167",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Höchstbetrag 1.800 €: Netto 4.000 €",
+   "grenzfall": "Höchstbetrag Elterngeld 1.800 € (knapp darüber)",
+   "grenze": "Höchstbetrag Elterngeld 1.800 €",
+   "seite": "ueber",
+   "beschreibung": "Netto vor der Geburt 4.000 €: 65 % von rund 3.900 € = über 2.500 €, gedeckelt auf den Höchstbetrag 1.800 € (§ 2 Abs. 1 Satz 2 BEEG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 4000,
+    "art1": "lohn",
+    "brutto": 6000,
+    "netto": 4000,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 1800,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F168",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Teilzeit nach der Geburt: Einkommen davor höchstens 2.770 €",
+   "grenzfall": "Teilzeit: Einkommen vor der Geburt höchstens 2.770 € (knapp darüber)",
+   "grenze": "Teilzeit: Einkommen vor der Geburt höchstens 2.770 €",
+   "seite": "ueber",
+   "beschreibung": "Netto vor der Geburt 4.000 €, nach der Geburt Teilzeit 1.400 € netto. § 2 Abs. 3 BEEG: 65 % × (2.770 − (1.400 − 102,50)) = 65 % × 1.472,50 = 957,13 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 4000,
+    "art1": "lohn",
+    "brutto": 6000,
+    "netto": 4000,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995,
+    "egNach": 1400
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 957.13,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F169",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Zwillinge: Mehrlingszuschlag 300 € (ElterngeldPlus 150 €)",
+   "beschreibung": "Netto 1.102,50 € (Elterngeld-Netto 1.000 €), Zwillinge: 670 + 300 = 970 € (§ 2a Abs. 4); ElterngeldPlus 335 + 150 = 485 € (§ 4a Abs. 2: halber Zuschlag).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 1102.5,
+    "art1": "lohn",
+    "brutto": 600,
+    "netto": 600,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995,
+    "egKinder": 2
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 970,
+       "toleranz": 0.5
+      },
+      {
+       "text": "eg.ja",
+       "feld": "plus",
+       "soll": 485,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2a BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Geschwisterbonus 10 %, mindestens 75 €; Abs. 4: Mehrlingszuschlag 300 € je weiteres Kind"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4a Abs. 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__4a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "ElterngeldPlus höchstens die Hälfte des Basiselterngelds ohne Einkommen; Mindestbetrag, Geschwisterbonus-Mindestbetrag und Mehrlingszuschlag halbiert"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F170",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Geschwisterbonus: mindestens 75 € (ElterngeldPlus 37,50 €)",
+   "beschreibung": "Netto 1.102,50 €, zwei weitere Kinder unter 6 im Haushalt (mit dem Baby drei Kinder unter 6): Bonus 10 % von 670 € = 67 €, mindestens 75 € → 745 €; ElterngeldPlus 335 + 37,50 = 372,50 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 2,
+    "baby": "bald",
+    "egVor": 1102.5,
+    "art1": "lohn",
+    "brutto": 600,
+    "netto": 600,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995,
+    "kidsU6": 2,
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 745,
+       "toleranz": 0.5
+      },
+      {
+       "text": "eg.ja",
+       "feld": "plus",
+       "soll": 372.5,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2a BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Geschwisterbonus 10 %, mindestens 75 €; Abs. 4: Mehrlingszuschlag 300 € je weiteres Kind"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4a Abs. 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__4a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "ElterngeldPlus höchstens die Hälfte des Basiselterngelds ohne Einkommen; Mindestbetrag, Geschwisterbonus-Mindestbetrag und Mehrlingszuschlag halbiert"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F171",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "ElterngeldPlus mit Teilzeit: höchstens die Hälfte",
+   "beschreibung": "Netto vorher 1.102,50 € (1.000 €), nachher 500 € (397,50 €). Basiselterngeld 67 % × 602,50 = 403,68 €; ElterngeldPlus ebenso gerechnet, aber höchstens die Hälfte von 670 € = 335 € (§ 4a Abs. 2 Satz 2).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 1102.5,
+    "art1": "lohn",
+    "brutto": 600,
+    "netto": 600,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995,
+    "egNach": 500
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 403.68,
+       "toleranz": 0.5
+      },
+      {
+       "text": "eg.ja",
+       "feld": "plus",
+       "soll": 335,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2c Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2c.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abzug eines Zwölftels des Arbeitnehmer-Pauschbetrags (1.230 € / 12 = 102,50 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4a Abs. 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__4a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "ElterngeldPlus höchstens die Hälfte des Basiselterngelds ohne Einkommen; Mindestbetrag, Geschwisterbonus-Mindestbetrag und Mehrlingszuschlag halbiert"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F172",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Baby kommt, Netto unbekannt: Elterngeld 300 bis 1.800 €",
+   "beschreibung": "Schwanger, Netto vor der Geburt nicht angegeben: Elterngeld ist sicher dem Grunde nach möglich, die Höhe liegt zwischen 300 € und 1.800 € (§ 2 Abs. 1, 4 BEEG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "art1": "lohn",
+    "brutto": 2000,
+    "netto": 1450,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "eg.ohneBetrag",
+       "feld": "min",
+       "soll": 300
+      },
+      {
+       "text": "eg.ohneBetrag",
+       "feld": "max",
+       "soll": 1800
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F173",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Kein Baby: kein Elterngeld, kein Mutterschaftsgeld",
+   "beschreibung": "Paar mit Kind 8, kein Baby unterwegs: kein Elterngeld (§ 1 BEEG), kein Mutterschaftsgeld (§ 24i SGB V).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 3000,
+      "n": 2100,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "mutter": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 Abs. 1 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Elterngeld für Eltern, die ihr Kind selbst betreuen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 24i SGB V",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__24i.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Mitglieder mit Anspruch auf Krankengeld oder Arbeitsentgelt; Abs. 2: höchstens 13 € je Kalendertag"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld",
+     "mutter"
+    ],
+    "voll": [
+     "elterngeld",
+     "mutter"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F174",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Grenzpaar Einkommensgrenze 175.000 €: Lohn 168.000 € im Jahr (darunter)",
+   "grenzfall": "Einkommensgrenze Elterngeld 175.000 € (knapp darunter)",
+   "grenze": "Einkommensgrenze Elterngeld 175.000 €",
+   "seite": "unter",
+   "beschreibung": "Alleinstehend, Lohn 14.000 € brutto im Monat (168.000 € im Jahr), Netto 8.000 €. Das zu versteuernde Einkommen liegt sicher unter 175.000 € (§ 1 Abs. 8 BEEG): Elterngeld, Höchstbetrag 1.800 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 8000,
+    "art1": "lohn",
+    "brutto": 14000,
+    "netto": 8000,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "eg.ja",
+       "feld": "basis",
+       "soll": 1800,
+       "toleranz": 0.5
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 Abs. 8 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "kein Elterngeld bei zu versteuerndem Einkommen über 175.000 € im Jahr vor der Geburt"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 67 %, höchstens 1.800 €; Abs. 2: +0,1 Prozentpunkte je 2 € unter 1.000 € (bis 100 %), −0,1 je 2 € über 1.200 € (bis 65 %); Abs. 3: Teilzeit, vor der Geburt höchstens 2.770 €; Abs. 4: mindestens 300 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F175",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Grenzpaar Einkommensgrenze 175.000 €: Lohn 300.000 € im Jahr (darüber)",
+   "grenzfall": "Einkommensgrenze Elterngeld 175.000 € (knapp darüber)",
+   "grenze": "Einkommensgrenze Elterngeld 175.000 €",
+   "seite": "ueber",
+   "beschreibung": "Alleinstehend, Lohn 25.000 € brutto im Monat (300.000 € im Jahr). Auch nach Werbungskosten und Vorsorgeaufwendungen liegt das zu versteuernde Einkommen weit über 175.000 € (§ 1 Abs. 8 BEEG): kein Elterngeld.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "egVor": 13000,
+    "art1": "lohn",
+    "brutto": 25000,
+    "netto": 13000,
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "elterngeld": {
+     "einstufung": "nicht wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 Abs. 8 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "kein Elterngeld bei zu versteuerndem Einkommen über 175.000 € im Jahr vor der Geburt"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "elterngeld"
+    ],
+    "voll": [
+     "elterngeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F180",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Angestellte Schwangere: Mutterschaftsgeld 13 € am Tag",
+   "beschreibung": "Alleinstehend, schwanger, Angestellte mit 2.500 € brutto, gesetzlich versichert: Mutterschaftsgeld der Krankenkasse höchstens 13 € je Kalendertag (§ 24i Abs. 2 SGB V), den Rest zahlt der Arbeitgeber.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1700,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "mutter": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "mu.lohn",
+       "feld": "tag",
+       "soll": 13
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 24i SGB V",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__24i.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Mitglieder mit Anspruch auf Krankengeld oder Arbeitsentgelt; Abs. 2: höchstens 13 € je Kalendertag"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 20 MuSchG",
+     "url": "https://www.gesetze-im-internet.de/muschg_2018/__20.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Zuschuss des Arbeitgebers"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "mutter"
+    ],
+    "voll": [
+     "mutter"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F181",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Schwanger ohne Arbeit und ohne Arbeitslosengeld: kein Mutterschaftsgeld",
+   "beschreibung": "Alleinstehend, schwanger, ohne Einkommen: kein Mutterschaftsgeld (§ 24i Abs. 1 SGB V: nur mit Arbeitsentgelt oder Krankengeldanspruch).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "mutter": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 24i SGB V",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__24i.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Mitglieder mit Anspruch auf Krankengeld oder Arbeitsentgelt; Abs. 2: höchstens 13 € je Kalendertag"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 MuSchG",
+     "url": "https://www.gesetze-im-internet.de/muschg_2018/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: nicht gesetzlich Versicherte höchstens 210 € vom Bundesamt für Soziale Sicherung"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "mutter"
+    ],
+    "voll": [
+     "mutter"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F182",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Minijob: Bundesamt für Soziale Sicherung höchstens 210 €",
+   "beschreibung": "Alleinstehend, schwanger, Minijob 450 €, familien- bzw. nicht selbst gesetzlich versichert: höchstens 210 € einmalig vom Bundesamt für Soziale Sicherung (§ 19 Abs. 2 MuSchG).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "baby": "bald",
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 450,
+      "n": 450,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "gebJahr": 1998
+   },
+   "erwartet": {
+    "mutter": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "mu.minijob",
+       "feld": "bas",
+       "soll": 210
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 MuSchG",
+     "url": "https://www.gesetze-im-internet.de/muschg_2018/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: nicht gesetzlich Versicherte höchstens 210 € vom Bundesamt für Soziale Sicherung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 24i SGB V",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__24i.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Mitglieder mit Anspruch auf Krankengeld oder Arbeitsentgelt; Abs. 2: höchstens 13 € je Kalendertag"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "mutter"
+    ],
+    "voll": [
+     "mutter"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F183",
+   "kategorie": "Elterngeld/Mutterschaft",
+   "titel": "Baby schon da: Mutterschaftsgeld nur noch in der Schutzfrist",
+   "beschreibung": "Alleinerziehend, Baby ist schon da (unter 14 Monaten), Angestellte. Mutterschaftsgeld nur bis 8 (12) Wochen nach der Geburt (§ 3 Abs. 2 MuSchG): „möglich“.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 1,
+    "baby": "da",
+    "egKinder": 1,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1700,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1995
+   },
+   "erwartet": {
+    "mutter": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 3 Abs. 2 MuSchG",
+     "url": "https://www.gesetze-im-internet.de/muschg_2018/__3.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Schutzfrist 8 Wochen nach der Entbindung, bei Früh- oder Mehrlingsgeburten 12 Wochen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 24i SGB V",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__24i.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Mitglieder mit Anspruch auf Krankengeld oder Arbeitsentgelt; Abs. 2: höchstens 13 € je Kalendertag"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "mutter"
+    ],
+    "voll": [
+     "mutter"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F190",
+   "kategorie": "Wohnberechtigung",
+   "titel": "Bayern, Alleinerziehend mit 1 Kind: genau an der Grenze 28.800 €",
+   "grenzfall": "WBS Bayern Einkommensgrenze (Art. 4 BayWoBindG) (knapp darunter)",
+   "grenze": "WBS Bayern Einkommensgrenze (Art. 4 BayWoBindG)",
+   "seite": "unter",
+   "beschreibung": "Bayern, eine Erwachsene, ein Kind: Grenze 27.500 € (2 Personen) + 1.300 € (Kind) = 28.800 € im Jahr (Art. 4 Abs. 1 BayWoBindG). Lohn 2.400 € × 12 = 28.800 € brutto – nicht darüber, und das maßgebliche Gesamteinkommen ist nie höher als das Brutto: wahrscheinlich.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "BY",
+    "kidsAlter": true,
+    "brutto": 2400,
+    "netto": 1750
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 4 Abs. 1 BayWoBindG",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayWoBindG-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "17.500 € (1 Person), 27.500 € (2 Personen), + 5.000 € je weitere Person, + 1.300 € je Kind; Schwangerschaft zählt wie ein Kind; Abs. 3: höchstens Höchstbeträge nach Art. 11 Abs. 1 BayWoFG"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F191",
+   "kategorie": "Wohnberechtigung",
+   "titel": "Bayern, Alleinerziehend mit 1 Kind: 12 € über der Grenze (brutto)",
+   "grenzfall": "WBS Bayern Einkommensgrenze (Art. 4 BayWoBindG) (knapp darüber)",
+   "grenze": "WBS Bayern Einkommensgrenze (Art. 4 BayWoBindG)",
+   "seite": "ueber",
+   "beschreibung": "Wie F190 mit 2.401 € (28.812 € im Jahr): brutto über der Grenze, nach den pauschalen Abzügen (Art. 6 BayWoFG, höchstens 30 %) aber darunter. Mindestens „möglich“.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "BY",
+    "kidsAlter": true,
+    "brutto": 2401,
+    "netto": 1750
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 4 Abs. 1 BayWoBindG",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayWoBindG-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "17.500 € (1 Person), 27.500 € (2 Personen), + 5.000 € je weitere Person, + 1.300 € je Kind; Schwangerschaft zählt wie ein Kind; Abs. 3: höchstens Höchstbeträge nach Art. 11 Abs. 1 BayWoFG"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 11 Abs. 1 BayWoFG (Höchstbeträge) und Art. 6 BayWoFG (pauschale Abzüge höchstens 30 %)",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayWoFG-11",
+     "abruf": "2026-12-12",
+     "fundstelle": "Höchstbetrag 28.300 € für einen Einpersonenhaushalt"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F192",
+   "kategorie": "Wohnberechtigung",
+   "titel": "Bayern, schwanger: das erwartete Kind zählt mit",
+   "grenzfall": "Schwangerschaft zählt wie ein Kind (WBS Bayern)",
+   "beschreibung": "Bayern, alleinstehend und schwanger, Lohn 1.560 € (18.720 € im Jahr). Grenze 17.500 € + 1.300 € für das erwartete Kind = 18.800 € (Art. 4 Abs. 1 Satz 4 BayWoBindG): brutto darunter, wahrscheinlich.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "BY",
+    "brutto": 1560,
+    "netto": 1150,
+    "schwanger": true
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 4 Abs. 1 BayWoBindG",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayWoBindG-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "17.500 € (1 Person), 27.500 € (2 Personen), + 5.000 € je weitere Person, + 1.300 € je Kind; Schwangerschaft zählt wie ein Kind; Abs. 3: höchstens Höchstbeträge nach Art. 11 Abs. 1 BayWoFG"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F193",
+   "kategorie": "Wohnberechtigung",
+   "titel": "Bayern, alleinstehend 41.400 € im Jahr: noch unter dem Höchstbetrag",
+   "grenzfall": "WBS Bayern Höchstbetrag 28.300 € (Art. 11 BayWoFG) (knapp darunter)",
+   "grenze": "WBS Bayern Höchstbetrag 28.300 € (Art. 11 BayWoFG)",
+   "seite": "unter",
+   "beschreibung": "Bayern, alleinstehend, Lohn 3.450 € (41.400 € im Jahr). Nach Arbeitnehmer-Pauschbetrag und höchstens 30 % Abzug: (41.400 − 1.230) × 0,7 = 28.119 € – unter dem Höchstbetrag 28.300 € (Art. 11 Abs. 1 BayWoFG), den eine Gemeinde festsetzen darf (Art. 4 Abs. 3 BayWoBindG). Wohnberechtigt nur dort, wo die Gemeinde die Grenze angehoben hat: „möglich“.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "BY",
+    "brutto": 3450,
+    "netto": 2300
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 11 Abs. 1 BayWoFG (Höchstbeträge) und Art. 6 BayWoFG (pauschale Abzüge höchstens 30 %)",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayWoFG-11",
+     "abruf": "2026-12-12",
+     "fundstelle": "Höchstbetrag 28.300 € für einen Einpersonenhaushalt"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 4 Abs. 1 BayWoBindG",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayWoBindG-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "17.500 € (1 Person), 27.500 € (2 Personen), + 5.000 € je weitere Person, + 1.300 € je Kind; Schwangerschaft zählt wie ein Kind; Abs. 3: höchstens Höchstbeträge nach Art. 11 Abs. 1 BayWoFG"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F194",
+   "kategorie": "Wohnberechtigung",
+   "titel": "Bayern, alleinstehend 42.000 € im Jahr: über dem Höchstbetrag",
+   "grenzfall": "WBS Bayern Höchstbetrag 28.300 € (Art. 11 BayWoFG) (knapp darüber)",
+   "grenze": "WBS Bayern Höchstbetrag 28.300 € (Art. 11 BayWoFG)",
+   "seite": "ueber",
+   "beschreibung": "Wie F193 mit 3.500 € (42.000 € im Jahr): (42.000 − 1.230) × 0,7 = 28.539 € – auch mit den größten Abzügen über 28.300 €: unwahrscheinlich.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "BY",
+    "brutto": 3500,
+    "netto": 2330
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 11 Abs. 1 BayWoFG (Höchstbeträge) und Art. 6 BayWoFG (pauschale Abzüge höchstens 30 %)",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayWoFG-11",
+     "abruf": "2026-12-12",
+     "fundstelle": "Höchstbetrag 28.300 € für einen Einpersonenhaushalt"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 4 Abs. 1 BayWoBindG",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayWoBindG-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "17.500 € (1 Person), 27.500 € (2 Personen), + 5.000 € je weitere Person, + 1.300 € je Kind; Schwangerschaft zählt wie ein Kind; Abs. 3: höchstens Höchstbeträge nach Art. 11 Abs. 1 BayWoFG"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F195",
+   "kategorie": "Wohnberechtigung",
+   "titel": "Nordrhein-Westfalen, alleinstehend 23.532 € im Jahr: unter der Grenze",
+   "grenzfall": "WBS NRW 23.540 € (1 Person) (knapp darunter)",
+   "grenze": "WBS NRW 23.540 € (1 Person)",
+   "seite": "unter",
+   "beschreibung": "NRW, alleinstehend, Lohn 1.961 € (23.532 € im Jahr) – brutto unter der Landesgrenze 23.540 € (Einkommenserlass NRW Nr. 1.3).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "NW",
+    "brutto": 1961,
+    "netto": 1400
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verwaltungsvorschrift",
+     "quelle": "Ministerialblatt NRW 2026 Nr. 82 (Einkommenserlass Wohnen, Änderung vom 23.03.2026)",
+     "url": "https://recht.nrw.de/system/files/pdf/announcement/2026/03/31/2865ea/mb-nrw-2026-nr-82.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1.3: 23.540 € für einen Einpersonenhaushalt; Gruppe B: +40 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F196",
+   "kategorie": "Wohnberechtigung",
+   "titel": "Nordrhein-Westfalen, alleinstehend 52.000 € im Jahr: auch über Gruppe B",
+   "grenzfall": "WBS NRW Einkommensgruppe B (+40 %) (knapp darüber)",
+   "grenze": "WBS NRW Einkommensgruppe B (+40 %)",
+   "seite": "ueber",
+   "beschreibung": "NRW, alleinstehend, Lohn 4.333,33 € (52.000 € im Jahr). Nach höchstens 30 % Abzug (52.000 − 1.230) × 0,7 = 35.539 € – über der Grenze der Einkommensgruppe B (23.540 € × 1,4 = 32.956 €): unwahrscheinlich.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "NW",
+    "brutto": 4333.33,
+    "netto": 2800
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verwaltungsvorschrift",
+     "quelle": "Ministerialblatt NRW 2026 Nr. 82 (Einkommenserlass Wohnen, Änderung vom 23.03.2026)",
+     "url": "https://recht.nrw.de/system/files/pdf/announcement/2026/03/31/2865ea/mb-nrw-2026-nr-82.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1.3: 23.540 € für einen Einpersonenhaushalt; Gruppe B: +40 %"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 20 bis § 24 WoFG (Gesamteinkommen, pauschale Abzüge höchstens 30 %)",
+     "url": "https://www.gesetze-im-internet.de/wofg/__24.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "pauschaler Abzug je 10 % für Steuern, Kranken- und Rentenversicherung"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F112",
+   "kategorie": "Wohngeld",
+   "titel": "Zwillinge: Elterngeld-Freibetrag 2 × 300 €",
+   "beschreibung": "Alleinerziehend mit Zwillingen (Baby ist da), Basiselterngeld 2.000 € (mit Mehrlingszuschlag), Warmmiete 800 €, Mietenstufe III. Bei Mehrlingen vervielfacht sich der Freibetrag mit der Zahl der Kinder (§ 10 Abs. 4 BEEG): 600 € frei. Y = 2.000 − 600 − 110 (Alleinerziehende) = 1.290 € → 497 € (mit nur 300 € frei wären es 386 €).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 2,
+    "kidsU6": 2,
+    "kidsAlter": true,
+    "baby": "da",
+    "egKinder": 2,
+    "egArt1": "basis",
+    "einkommen": [
+     {
+      "art": "eg",
+      "b": 2000,
+      "n": 2000,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1992
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 497,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 10 Abs. 1 und 4 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__10.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "300 € frei, bei Mehrlingsgeburten vervielfacht mit der Zahl der geborenen Kinder"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 17 Nr. 3 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__17.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "1.320 € im Jahr für Alleinerziehende mit Kind unter 18 und Kindergeld"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F113",
+   "kategorie": "Wohngeld",
+   "titel": "Kind mit Minijob 200 €: Freibetrag für Kinder (§ 17 Nr. 4 WoGG)",
+   "beschreibung": "Paar, Kind 16 mit Minijob 200 € im Monat, Lohn der Eltern 2.500 € brutto, Warmmiete 800 €, Mietenstufe III. Einkommen des Kindes: 2.400 € − 1.230 € Arbeitnehmer-Pauschbetrag = 1.170 €, davon bis 1.200 € frei (§ 17 Nr. 4 WoGG) → zählt nicht. Y = (30.000 − 1.230) × 0,7 / 12 = 1.678,25 € → 352 € (ohne Freibetrag 325 €).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kids14": 1,
+    "kidsAlter": true,
+    "ausbildung": "kind",
+    "kindEink": 200,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1800,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1980
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 352,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 17 Nr. 3 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__17.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 4: Erwerbseinkommen eines Kindes unter 25 bis 1.200 € im Jahr frei"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 WoGG (pauschale Abzüge je 10 % für Steuern, Kranken- und Rentenversicherung) mit § 14 WoGG und § 9a EStG (Arbeitnehmer-Pauschbetrag 1.230 €)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Lohn 30 %, Rente 20 % (Steuer/Kranken- und Pflegeversicherung)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F114",
+   "kategorie": "Wohngeld",
+   "titel": "Zwei Minijobs/Jobs einer Person: Arbeitnehmer-Pauschbetrag nur einmal",
+   "beschreibung": "Alleinstehend mit zwei Jobs (1.000 € und 500 € brutto), Warmmiete 600 €, Mietenstufe III. Der Arbeitnehmer-Pauschbetrag (§ 9a Nr. 1 EStG, 1.230 €) gilt je Person einmal: Y = (18.000 − 1.230) × 0,7 / 12 = 978,25 € → 268 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1000,
+      "n": 780,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 500,
+      "n": 500,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 268,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a Satz 1 Nr. 1 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Arbeitnehmer-Pauschbetrag 1.230 € (je Steuerpflichtigem)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 WoGG (pauschale Abzüge je 10 % für Steuern, Kranken- und Rentenversicherung) mit § 14 WoGG und § 9a EStG (Arbeitnehmer-Pauschbetrag 1.230 €)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Lohn 30 %, Rente 20 % (Steuer/Kranken- und Pflegeversicherung)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F127",
+   "kategorie": "Wohngeld",
+   "titel": "Lohn und Witwenrente einer Person: 30 % Abzug auf beides",
+   "beschreibung": "Alleinstehend, 45 Jahre, Lohn 1.500 € und Witwenrente 500 € brutto, Warmmiete 600 €, Mietenstufe III. Die Person zahlt Steuern, Kranken- und Rentenversicherung: § 16 Abs. 1 WoGG zieht 30 % von ihrem ganzen Einkommen ab. Y = ((18.000 − 1.230) + (6.000 − 102)) × 0,7 / 12 = 1.322,30 € → 103 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1100,
+      "p": 1
+     },
+     {
+      "art": "rente",
+      "b": 500,
+      "n": 445,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1980
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 103,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 WoGG (pauschale Abzüge je 10 % für Steuern, Kranken- und Rentenversicherung) mit § 14 WoGG und § 9a EStG (Arbeitnehmer-Pauschbetrag 1.230 €)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Lohn 30 %, Rente 20 % (Steuer/Kranken- und Pflegeversicherung)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a Satz 1 Nr. 3 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Pauschbetrag 102 € für Renten"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F128",
+   "kategorie": "Wohngeld",
+   "titel": "Grenzpaar Plausibilität: Rente 800 € reicht nur mit dem Wohngeld",
+   "grenzfall": "Plausibilität Einnahmen mit Wohngeld 80 % (Nr. 15.01 WoGVwV) (knapp darüber)",
+   "grenze": "Plausibilität Einnahmen mit Wohngeld 80 % (Nr. 15.01 WoGVwV)",
+   "seite": "ueber",
+   "beschreibung": "Rentnerin allein, Rente 800 € brutto / 701 € netto, Warmmiete 450 €, Mietenstufe III. Wohngeld nach § 19 WoGG: Y = (9.600 − 102) × 0,8 / 12 = 633,20 € → 312 €. SGB-XII-Bedarf 563 + 450 = 1.013 €, 80 % = 810,40 €. Rente allein 701 € liegt darunter, mit Wohngeld 1.013 € darüber: plausibel, Wohngeld wahrscheinlich.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 800,
+      "n": 701,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "gebJahr": 1955
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 312,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verwaltungsvorschrift",
+     "quelle": "Allgemeine Verwaltungsvorschrift zum WoGG (WoGVwV) vom 28.06.2017",
+     "url": "https://www.verwaltungsvorschriften-im-internet.de/bsvwvbund_28062017_SWII4.htm",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 15.01 Abs. 1: glaubhaft, wenn die Einnahmen zuzüglich des zu leistenden Wohngeldes 80 % des Bedarfs nach dem SGB XII erreichen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 WoGG (pauschale Abzüge je 10 % für Steuern, Kranken- und Rentenversicherung) mit § 14 WoGG und § 9a EStG (Arbeitnehmer-Pauschbetrag 1.230 €)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Lohn 30 %, Rente 20 % (Steuer/Kranken- und Pflegeversicherung)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F129",
+   "kategorie": "Wohngeld",
+   "titel": "Grenzpaar Plausibilität: Rente 300 € reicht auch mit Wohngeld nicht",
+   "grenzfall": "Plausibilität Einnahmen mit Wohngeld 80 % (Nr. 15.01 WoGVwV) (knapp darunter)",
+   "grenze": "Plausibilität Einnahmen mit Wohngeld 80 % (Nr. 15.01 WoGVwV)",
+   "seite": "unter",
+   "beschreibung": "Rentnerin allein, Rente 300 € brutto / 263 € netto, Warmmiete 450 €. Auch mit dem Wohngeld (Y auf den Mindestwert 396 € angehoben, Anlage 3) erreichen die Einnahmen keine 810,40 € (80 % von 1.013 €): Die Wohngeldstelle verlangt Nachweise, wovon sie lebt; meist ist Grundsicherung der Weg.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 300,
+      "n": 263,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "gebJahr": 1955
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verwaltungsvorschrift",
+     "quelle": "Allgemeine Verwaltungsvorschrift zum WoGG (WoGVwV) vom 28.06.2017",
+     "url": "https://www.verwaltungsvorschriften-im-internet.de/bsvwvbund_28062017_SWII4.htm",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 15.01 Abs. 1: glaubhaft, wenn die Einnahmen zuzüglich des zu leistenden Wohngeldes 80 % des Bedarfs nach dem SGB XII erreichen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F185",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Titulierter Unterhalt an ein Kind außerhalb mindert das Elterneinkommen",
+   "beschreibung": "Wie Merkblatt-Beispiel 2.2/2 (F09), der Vater zahlt zusätzlich 200 € Unterhalt laut Jugendamtsurkunde an ein Kind aus erster Ehe. Abzug nach § 11b Abs. 1 Nr. 7 SGB II: zu berücksichtigen 2.100 − 200 = 1.900 €. Kinderzuschlag 297 − 0,45 × (1.900 − 1.676) = 196,20 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 3300,
+      "n": 2478,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "uzBetrag": 200,
+    "uzAn": "k1",
+    "uzTitel": true
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 196.2,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b Abs. 1 Satz 1 Nr. 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "abzusetzen: Aufwendungen zur Erfüllung gesetzlicher Unterhaltspflichten bis zu dem in einem Unterhaltstitel oder einer notariell beurkundeten Unterhaltsvereinbarung festgelegten Betrag"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 2.2 Beispiel 2"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 2 (Mindesteinkommen 900 €/600 €), Abs. 1a (erweiterter Zugang), Abs. 2 (Höchstbetrag), Abs. 3 (Einkommen des Kindes 45 %, Vermögen 40.000 € + 15.000 € je weitere Person), Abs. 5, 6 (Minderung 45 %, anderes Einkommen voll)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F186",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Unterhalt ohne Titel mindert das Elterneinkommen nicht",
+   "beschreibung": "Wie F185, aber ohne Titel: kein Abzug (§ 11b Abs. 1 Nr. 7 SGB II verlangt Titel oder notarielle Vereinbarung). Kinderzuschlag wie im Merkblatt 106,20 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 3300,
+      "n": 2478,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "uzBetrag": 200,
+    "uzAn": "k1"
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 106.2,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b Abs. 1 Satz 1 Nr. 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "abzusetzen: Aufwendungen zur Erfüllung gesetzlicher Unterhaltspflichten bis zu dem in einem Unterhaltstitel oder einer notariell beurkundeten Unterhaltsvereinbarung festgelegten Betrag"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 2.2 Beispiel 2 (106 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F187",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Basiselterngeld der Mutter: 300 € frei beim Kinderzuschlag",
+   "beschreibung": "Paar mit Baby (unter 14 Monaten), Vater Lohn 2.500 € brutto / 1.850 € netto (zu berücksichtigen 1.472 €), Mutter Basiselterngeld 900 € (Netto vor der Geburt 1.500 €), Warmmiete 900 €. Elterngeld bis 300 € frei, weil vor der Geburt Einkommen da war (§ 10 Abs. 5 BEEG), dazu 30 € Versicherungspauschale: 570 € zählen. Elternbedarf 1.012 + 0,83 × 900 = 1.759 €. 297 − 0,45 × (1.472 + 570 − 1.759) = 169,65 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsU6": 1,
+    "kidsAlter": true,
+    "baby": "da",
+    "egKinder": 1,
+    "egVor": 1500,
+    "egArt2": "basis",
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1850,
+      "p": 1
+     },
+     {
+      "art": "eg",
+      "b": 900,
+      "p": 2
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "gebJahr": 1990
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 169.65,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 10 Abs. 5 BEEG",
+     "url": "https://www.gesetze-im-internet.de/beeg/__10.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "beim Kinderzuschlag bis 300 € frei, soweit vor der Geburt Einkommen erzielt wurde"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 2 (Mindesteinkommen 900 €/600 €), Abs. 1a (erweiterter Zugang), Abs. 2 (Höchstbetrag), Abs. 3 (Einkommen des Kindes 45 %, Vermögen 40.000 € + 15.000 € je weitere Person), Abs. 5, 6 (Minderung 45 %, anderes Einkommen voll)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b Abs. 2 und 3 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "100 € Grundabsetzbetrag, 20 % von 100–520 €, 30 % von 520–1.000 €, 10 % bis 1.200 € (mit Kind 1.500 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F188",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Grenzpaar Vermögen 5 Personen: genau 100.000 € (nicht darüber)",
+   "grenzfall": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person (knapp darunter)",
+   "grenze": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person",
+   "seite": "unter",
+   "beschreibung": "Merkblatt KiZ Beispiel 2.2/1 (F08: Paar, drei Kinder, Kinderzuschlag 736 €) mit genau 100.000 € Vermögen. Freibetrag 40.000 + 4 × 15.000 = 100.000 € (§ 6a Abs. 3 Satz 5 BKGG): nichts darüber, Kinderzuschlag unverändert.",
+   "eingaben": {
+    "vermoegen": 100000,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 3,
+    "kidsAlter": true,
+    "kinder12": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1963,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 750,
+      "n": 583,
+      "p": 2
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 736,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 5: 40.000 € + 15.000 € je weitere Person"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 2.2 Beispiel 1 (736 €); Nr. 2.3: je weiteres Kind 15.000 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F189",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Grenzpaar Vermögen 5 Personen: 1.000 € über dem Freibetrag",
+   "grenzfall": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person (knapp darüber)",
+   "grenze": "Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person",
+   "seite": "ueber",
+   "beschreibung": "Wie F188 mit 101.000 € Vermögen: 1.000 € über dem Freibetrag – mehr als ein Monatsbetrag (736 €): kein Kinderzuschlag, bis das Vermögen verbraucht ist.",
+   "eingaben": {
+    "vermoegen": 101000,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 3,
+    "kidsAlter": true,
+    "kinder12": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1963,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 750,
+      "n": 583,
+      "p": 2
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "gebJahr": 1985
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 5 bis 7"
+    },
+    {
+     "art": "amtliches Merkblatt",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 2.3"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F145",
+   "kategorie": "Wohngeld",
+   "titel": "Grenzpaar Vermögen Wohngeld: genau 60.000 € (nicht darüber)",
+   "grenzfall": "Vermögen Wohngeld 60.000 € (Nr. 21.37 WoGVwV) (knapp darunter)",
+   "grenze": "Vermögen Wohngeld 60.000 € (Nr. 21.37 WoGVwV)",
+   "seite": "unter",
+   "beschreibung": "Wie F102 (alleinstehend, Lohn 1.300 €, Miete 560 €, Mietenstufe III, 314 €). Kein Wohngeld bei erheblichem Vermögen (§ 21 Nr. 3 WoGG); erheblich ist es in der Regel über 60.000 € für eine Person (Nr. 21.37 WoGVwV). Vermögen genau 60.000 €: nicht darüber.",
+   "eingaben": {
+    "vermoegen": 60000,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "brutto": 1300,
+    "miete": 560
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 314,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verwaltungsvorschrift",
+     "quelle": "Allgemeine Verwaltungsvorschrift zum WoGG (WoGVwV) vom 28.06.2017",
+     "url": "https://www.verwaltungsvorschriften-im-internet.de/bsvwvbund_28062017_SWII4.htm",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 21.37 Abs. 1: erhebliches Vermögen in der Regel über 60.000 € für das erste und 30.000 € für jedes weitere Haushaltsmitglied"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 Nr. 3 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "kein Wohngeld, soweit die Inanspruchnahme missbräuchlich wäre, insbesondere wegen erheblichen Vermögens"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 19 WoGG mit Anlage 2 (Werte a, b, c) und Anlage 3 (Mindestwerte, Rundung)",
+     "url": "https://www.gesetze-im-internet.de/wogg/__19.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Formel 1,15 · (M − (a + b·M + c·Y) · Y), Rundung auf volle Euro (Anlage 3 Nr. 3)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F146",
+   "kategorie": "Wohngeld",
+   "titel": "Grenzpaar Vermögen Wohngeld: 60.500 € (darüber)",
+   "grenzfall": "Vermögen Wohngeld 60.000 € (Nr. 21.37 WoGVwV) (knapp darüber)",
+   "grenze": "Vermögen Wohngeld 60.000 € (Nr. 21.37 WoGVwV)",
+   "seite": "ueber",
+   "beschreibung": "Wie F102 (alleinstehend, Lohn 1.300 €, Miete 560 €, Mietenstufe III, 314 €). Kein Wohngeld bei erheblichem Vermögen (§ 21 Nr. 3 WoGG); erheblich ist es in der Regel über 60.000 € für eine Person (Nr. 21.37 WoGVwV). Vermögen 60.500 €: über der Regelgrenze, kein Wohngeld.",
+   "eingaben": {
+    "vermoegen": 60500,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "brutto": 1300,
+    "miete": 560
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verwaltungsvorschrift",
+     "quelle": "Allgemeine Verwaltungsvorschrift zum WoGG (WoGVwV) vom 28.06.2017",
+     "url": "https://www.verwaltungsvorschriften-im-internet.de/bsvwvbund_28062017_SWII4.htm",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 21.37 Abs. 1: erhebliches Vermögen in der Regel über 60.000 € für das erste und 30.000 € für jedes weitere Haushaltsmitglied"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 Nr. 3 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "erhebliches Vermögen"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F147",
+   "kategorie": "Wohngeld",
+   "titel": "Vermögen nicht angegeben: Wohngeld nur möglich",
+   "beschreibung": "Wie F102, aber ohne Angabe zum Vermögen. Ob erhebliches Vermögen vorliegt (§ 21 Nr. 3 WoGG, Nr. 21.37 WoGVwV), ist offen: „möglich“.",
+   "eingaben": {
+    "vermoegen": "",
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "netto": 9000,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "brutto": 1300,
+    "miete": 560
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verwaltungsvorschrift",
+     "quelle": "Allgemeine Verwaltungsvorschrift zum WoGG (WoGVwV) vom 28.06.2017",
+     "url": "https://www.verwaltungsvorschriften-im-internet.de/bsvwvbund_28062017_SWII4.htm",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 21.37 Abs. 1: erhebliches Vermögen in der Regel über 60.000 € für das erste und 30.000 € für jedes weitere Haushaltsmitglied"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F144",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Neuer Partner ohne Trauschein: Unterhaltsvorschuss bleibt",
+   "beschreibung": "Mutter lebt mit neuem Partner (nicht verheiratet) und ihrem Kind (8); der Vater zahlt nichts. Sie bleibt „ledig“ im Sinn von § 1 Abs. 1 Nr. 2 UhVorschG: Unterhaltsvorschuss 299 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "uvgPartner": "neu",
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1800,
+      "p": 1
+     }
+    ],
+    "unterhaltFehlt": true,
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1988
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "uvg.ja",
+       "feld": "b",
+       "soll": 299
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 2: ledig, verwitwet, geschieden oder dauernd getrennt"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1, 2: Mindestunterhalt minus Kindergeld; Abs. 3: Unterhalt und Waisenbezüge werden angerechnet; Abs. 4: Ausbildungsvergütung minus 1/12 Arbeitnehmer-Pauschbetrag (102,50 €) und 100 €, zur Hälfte"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F148",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Zweite erwachsene Person unbekannt: Unterhaltsvorschuss nur möglich",
+   "beschreibung": "Zwei Erwachsene, ein Kind (8), der andere Elternteil zahlt nichts; ob die zweite Person der neue Ehemann, ein Partner ohne Trauschein oder der andere Elternteil ist, ist nicht angegeben. Davon hängt der Anspruch ab (§ 1 Abs. 1 Nr. 2, Abs. 3 UhVorschG): „möglich“.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1800,
+      "p": 1
+     }
+    ],
+    "unterhaltFehlt": true,
+    "miete": 800,
+    "mietstufe": "3",
+    "gebJahr": 1988
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1–3 (bis 12, nicht verheiratet, kein oder zu wenig Unterhalt), Abs. 1a (12 bis 17: kein Grundsicherungsgeld des Kindes oder mindestens 600 € Einkommen des Elternteils), Abs. 3"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg"
+    ],
+    "voll": [
+     "uvg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  }
+ ]
+}

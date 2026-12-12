@@ -660,6 +660,7 @@
   "t.ausweis.laeuft": "درخواست شما در جریان است. اگر تصمیم رسمی (Bescheid) درست نباشد، می‌توانید در مدت یک ماه اعتراض رسمی (Widerspruch) کنید.",
   "t.emrente.unklar": "کسی که مدت طولانی مریض است، باید بررسی کند که آیا Erwerbsminderungsrente مطرح است. این را Rentenversicherung بررسی می‌کند، اکثراً بعد از یک دوره توانبخشی (Reha). اگر Krankengeld به زودی ختم می‌شود، مشوره در Rentenversicherung یا یک مرکز مشوره اجتماعی کمک می‌کند.",
   "t.gsa.grenz": "این‌که به سن تقاعد رسیده‌اید یا نه، به ماه تولد بستگی دارد. پیش از آن Jobcenter مسئول است.",
+  "t.rag.grenz": "این‌که به سن تقاعد قانونی رسیده‌اید یا نه، به ماه تولد بستگی دارد.",
   "t.bafoeg.betrieb": "برای آموزش مسلکی در شرکت BAföG داده نمی‌شود، بلکه Berufsausbildungsbeihilfe.",
   "t.bab.kind": "Berufsausbildungsbeihilfe را خود طفل در Agentur für Arbeit درخواست می‌کند. معمولاً فقط زمانی داده می‌شود که طفل با والدین زندگی نکند.",
   "t.but.inhaltKlein": "شامل این‌ها است: {teil} در ماه برای ورزش، موسیقی یا فرهنگ، غذای چاشت و گردش‌ها در کودکستان (Kita).",

@@ -1,0 +1,6424 @@
+{
+ "hinweis": "Fallbibliothek Bereich Grundsicherungsgeld, Hilfe zum Lebensunterhalt, Grundsicherung im Alter, Vermögen, Aufenthalt, Selbstständige, Unterhalt, Abhängigkeiten, Jahreswechsel (F200–F299). Sollwerte von Hand nach Gesetz gerechnet (Rechenweg in der Beschreibung), nie aus der App. Grenzpaare: Feld grenze/seite.",
+ "faelle": [
+  {
+   "id": "F200",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Paar ohne Kinder ohne Einkommen (Stufe 2)",
+   "beschreibung": "Paar, 41 Jahre, kein Einkommen, Warmmiete 650 €. Bedarf 2 × 506 € + 650 € = 1.662 €; Grundsicherungsgeld 1.662 €. Keine Hilfe zum Lebensunterhalt und keine Grundsicherung im Alter (erwerbsfähig, § 21 SGB XII), keine Asylbewerberleistungen.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 650,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1662,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1662
+    },
+    "gsa": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "hlu": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "asylblg": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 20 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__20.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1a, 2, 4: Regelbedarf nach den Regelbedarfsstufen; Partner je Stufe 2; unter 25 im Haushalt der Eltern ohne eigenes Kind Stufe 3 (Abs. 2 Satz 2 Nr. 1)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 22 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__22.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Bedarfe für Unterkunft und Heizung in tatsächlicher Höhe, soweit angemessen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Wer nach dem SGB II leistungsberechtigt ist, erhält keine Hilfe zum Lebensunterhalt"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld",
+     "gsa",
+     "hlu",
+     "asylblg"
+    ],
+    "voll": [
+     "ggeld",
+     "gsa",
+     "hlu",
+     "asylblg"
+    ],
+    "pflege": [
+     "gsa",
+     "hlu"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F201",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Alleinerziehend, Kind 3 Jahre (Stufe 6, Mehrbedarf 36 %)",
+   "beschreibung": "Allein mit Kind (3 Jahre), kein Einkommen, kein Unterhalt angegeben, Kindergeld 259 €, Warmmiete 650 €. Bedarf 563 + 357 + 36 % von 563 (202,68) + 650 = 1.772,68 €. Kindergeld ist Einkommen des Kindes (Bedarf des Kindes 357 + 325 = 682 €). Lücke 1.513,68 €, dazu Sofortzuschlag 25 € = 1.538,68 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "einkommen": [],
+    "miete": 650,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kidsU6": 1,
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1538.68,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1773
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3: Mehrbedarf Alleinerziehende 36 % bei einem Kind unter 7, sonst 12 % je Kind, höchstens 60 % der Stufe 1"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 23 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__23.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1: Regelbedarf für Kinder nach Alter (Stufe 4/5/6)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F202",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Paar mit Kind 15 Jahre (Stufe 4)",
+   "beschreibung": "Paar, Kind 15 Jahre, kein Einkommen, Kindergeld 259 €, Warmmiete 800 €. Bedarf 2 × 506 + 471 + 800 = 2.283 €. Lücke 2.283 − 259 = 2.024 €, mit Sofortzuschlag 25 € = 2.049 €.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "einkommen": [],
+    "miete": 800,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kids14": 1,
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 2049,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 2283
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 23 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__23.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1: Regelbedarf für Kinder nach Alter (Stufe 4/5/6)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F203",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Paar mit Kind 10 Jahre (Stufe 5)",
+   "beschreibung": "Paar, Kind 10 Jahre, kein Einkommen, Kindergeld 259 €, Warmmiete 800 €. Bedarf 2 × 506 + 390 + 800 = 2.202 €. Lücke 2.202 − 259 = 1.943 €, mit Sofortzuschlag 25 € = 1.968 €.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "einkommen": [],
+    "miete": 800,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1968,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 2202
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 23 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__23.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1: Regelbedarf für Kinder nach Alter (Stufe 4/5/6)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F204",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Grenzfall U25: 24 Jahre bei den Eltern (Stufe 3)",
+   "grenzfall": "Altersgrenze 25 Jahre bei den Eltern",
+   "grenze": "U25 (§ 7 Abs. 3 Nr. 4, § 20 Abs. 2 Satz 2 Nr. 1 SGB II)",
+   "seite": "unter",
+   "beschreibung": "Eine Person, Jahrgang 2002 (im November 2026 sicher 23 oder 24 Jahre), wohnt bei den Eltern, Anteil Warmmiete 300 €, kein Einkommen. Unter 25 gehört sie zur Bedarfsgemeinschaft der Eltern, Regelbedarfsstufe 3: Bedarf 451 + 300 = 751 €. Einkommen der Eltern unbekannt: höchstens „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 300,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 2002,
+    "bezug": {},
+    "wohnform": "eltern"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "möglich",
+     "bedarf": 751
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 20 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__20.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1a, 2, 4: Regelbedarf nach den Regelbedarfsstufen; Partner je Stufe 2; unter 25 im Haushalt der Eltern ohne eigenes Kind Stufe 3 (Abs. 2 Satz 2 Nr. 1)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F205",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Grenzfall U25: 26 Jahre bei den Eltern (Stufe 1)",
+   "grenzfall": "Altersgrenze 25 Jahre bei den Eltern",
+   "grenze": "U25 (§ 7 Abs. 3 Nr. 4, § 20 Abs. 2 Satz 2 Nr. 1 SGB II)",
+   "seite": "ueber",
+   "beschreibung": "Eine Person, Jahrgang 2000 (im November 2026 sicher 25 oder 26 Jahre), wohnt bei den Eltern, Anteil Warmmiete 300 €, kein Einkommen. Ab 25 eigene Bedarfsgemeinschaft, Regelbedarfsstufe 1: Bedarf 563 + 300 = 863 €. Vermutung der Unterstützung durch Verwandte (§ 9 Abs. 5 SGB II): „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 300,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 2000,
+    "bezug": {},
+    "wohnform": "eltern"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "möglich",
+     "bedarf": 863
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 20 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__20.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1a, 2, 4: Regelbedarf nach den Regelbedarfsstufen; Partner je Stufe 2; unter 25 im Haushalt der Eltern ohne eigenes Kind Stufe 3 (Abs. 2 Satz 2 Nr. 1)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__9.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: hilfebedürftig, wer seinen Bedarf nicht aus zu berücksichtigendem Einkommen oder Vermögen decken kann"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F206",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Freibetrag § 11b: Lohn 500 € brutto",
+   "grenzfall": "Freibetragsstufe 520 € (§ 11b Abs. 3 SGB II)",
+   "grenze": "§ 11b Abs. 3 SGB II: 520 €",
+   "seite": "unter",
+   "beschreibung": "Allein, 41 Jahre, Lohn 500 € brutto / 500 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 180,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 320,00 €, Grundsicherungsgeld 743,00 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 500,
+      "n": 500,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 743,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F207",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Freibetrag § 11b: Lohn 540 € brutto",
+   "grenzfall": "Freibetragsstufe 520 € (§ 11b Abs. 3 SGB II)",
+   "grenze": "§ 11b Abs. 3 SGB II: 520 €",
+   "seite": "ueber",
+   "beschreibung": "Allein, 41 Jahre, Lohn 540 € brutto / 540 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 190,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 350,00 €, Grundsicherungsgeld 713,00 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 540,
+      "n": 540,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 713,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F208",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Freibetrag § 11b: Lohn 980 € brutto",
+   "grenzfall": "Freibetragsstufe 1000 € (§ 11b Abs. 3 SGB II)",
+   "grenze": "§ 11b Abs. 3 SGB II: 1000 €",
+   "seite": "unter",
+   "beschreibung": "Allein, 41 Jahre, Lohn 980 € brutto / 784 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 322,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 462,00 €, Grundsicherungsgeld 601,00 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 980,
+      "n": 784,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 601,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F209",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Freibetrag § 11b: Lohn 1020 € brutto",
+   "grenzfall": "Freibetragsstufe 1000 € (§ 11b Abs. 3 SGB II)",
+   "grenze": "§ 11b Abs. 3 SGB II: 1000 €",
+   "seite": "ueber",
+   "beschreibung": "Allein, 41 Jahre, Lohn 1020 € brutto / 815 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 330,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 485,00 €, Grundsicherungsgeld 578,00 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1020,
+      "n": 815,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 578,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F210",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Freibetrag § 11b: Lohn 1180 € brutto",
+   "grenzfall": "Freibetragsstufe 1200 € (§ 11b Abs. 3 SGB II)",
+   "grenze": "§ 11b Abs. 3 SGB II: 1200 €",
+   "seite": "unter",
+   "beschreibung": "Allein, 41 Jahre, Lohn 1180 € brutto / 920 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 346,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 574,00 €, Grundsicherungsgeld 489,00 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1180,
+      "n": 920,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 489,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F211",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Freibetrag § 11b: Lohn 1220 € brutto",
+   "grenzfall": "Freibetragsstufe 1200 € (§ 11b Abs. 3 SGB II)",
+   "grenze": "§ 11b Abs. 3 SGB II: 1200 €",
+   "seite": "ueber",
+   "beschreibung": "Allein, 41 Jahre, Lohn 1220 € brutto / 950 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 348,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 602,00 €, Grundsicherungsgeld 461,00 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1220,
+      "n": 950,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 461,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F212",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Freibetrag § 11b: Lohn 1500 € brutto ohne Kind (Deckel 1.200 €)",
+   "beschreibung": "Allein, 41 Jahre, Lohn 1500 € brutto / 1130 € netto, Warmmiete 500 €. Bedarf 563 + 500 = 1.063 €. Freibetrag 348,00 € (100 € + 20 % bis 520 € + 30 % bis 1.000 € + 10 % bis 1.200 €). Anrechenbar 782,00 €, Grundsicherungsgeld 281,00 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1130,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 281,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F213",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Freibetrag § 11b mit Kind: Lohn 1480 € brutto",
+   "grenzfall": "Freibetragsstufe 1.500 € mit Kind (§ 11b Abs. 3 Satz 3 SGB II)",
+   "grenze": "§ 11b Abs. 3 Satz 3 SGB II: 1.500 €",
+   "seite": "unter",
+   "beschreibung": "Paar, Kind 15 Jahre, Lohn 1480 € brutto / 1160 € netto, Kindergeld 259 €, Warmmiete 750 €. Bedarf 2 × 506 + 471 + 750 = 2.233 €. Mit minderjährigem Kind 10 % bis 1.500 €: Freibetrag 376,00 €. Lücke 2.233 − 784,00 € − 259 = 1.190,00 €, mit Sofortzuschlag 25 € = 1.215,00 €. Wohngeld und Kinderzuschlag decken diese Lücke nicht (§ 12a SGB II greift nicht).",
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1480,
+      "n": 1160,
+      "p": 1
+     }
+    ],
+    "miete": 750,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kids14": 1,
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1215,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 2233
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F214",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Freibetrag § 11b mit Kind: Lohn 1520 € brutto",
+   "grenzfall": "Freibetragsstufe 1.500 € mit Kind (§ 11b Abs. 3 Satz 3 SGB II)",
+   "grenze": "§ 11b Abs. 3 Satz 3 SGB II: 1.500 €",
+   "seite": "ueber",
+   "beschreibung": "Paar, Kind 15 Jahre, Lohn 1520 € brutto / 1185 € netto, Kindergeld 259 €, Warmmiete 750 €. Bedarf 2 × 506 + 471 + 750 = 2.233 €. Mit minderjährigem Kind 10 % bis 1.500 €: Freibetrag 378,00 €. Lücke 2.233 − 807,00 € − 259 = 1.167,00 €, mit Sofortzuschlag 25 € = 1.192,00 €. Wohngeld und Kinderzuschlag decken diese Lücke nicht (§ 12a SGB II greift nicht).",
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1520,
+      "n": 1185,
+      "p": 1
+     }
+    ],
+    "miete": 750,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kids14": 1,
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1192,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 2233
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F215",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Grenzfall Bedarf: bereinigtes Einkommen 30 € unter dem Bedarf",
+   "grenzfall": "Hilfebedürftigkeit: Einkommen am Bedarf (§ 9 SGB II)",
+   "grenze": "§ 9 Abs. 1 SGB II: Bedarf 1.063 €",
+   "seite": "unter",
+   "beschreibung": "Allein, 41 Jahre, Lohn 1.800 € brutto / 1.381 € netto, Warmmiete 500 €. Freibetrag 348 € (Deckel 1.200 €), anrechenbar 1.033 €, Bedarf 1.063 €: Anspruch 30 € (§ 9 SGB II). Kleiner Betrag, Wohngeld kann vorgehen: nicht „unwahrscheinlich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1800,
+      "n": 1381,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__9.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: hilfebedürftig, wer seinen Bedarf nicht aus zu berücksichtigendem Einkommen oder Vermögen decken kann"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 2 Nr. 2: Wohngeld und Kinderzuschlag gehen vor, wenn dadurch die Hilfebedürftigkeit vermieden wird"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F216",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Grenzfall Bedarf: bereinigtes Einkommen 30 € über dem Bedarf",
+   "grenzfall": "Hilfebedürftigkeit: Einkommen am Bedarf (§ 9 SGB II)",
+   "grenze": "§ 9 Abs. 1 SGB II: Bedarf 1.063 €",
+   "seite": "ueber",
+   "beschreibung": "Allein, 41 Jahre, Lohn 1.800 € brutto / 1.441 € netto, Warmmiete 500 €. Freibetrag 348 €, anrechenbar 1.093 € > Bedarf 1.063 €: nach dieser Rechnung kein Anspruch, so knapp aber nicht „wahrscheinlich“ (Mehrbedarfe, Schwankungen).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1800,
+      "n": 1441,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "nicht wahrscheinlich",
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__9.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: hilfebedürftig, wer seinen Bedarf nicht aus zu berücksichtigendem Einkommen oder Vermögen decken kann"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F217",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Einkommen 200 € über dem Bedarf: unwahrscheinlich",
+   "beschreibung": "Allein, 41 Jahre, Lohn 1.800 € brutto / 1.611 € netto, Warmmiete 500 €. Anrechenbar 1.611 − 348 = 1.263 €, Bedarf 1.063 €: 200 € darüber, kein Grundsicherungsgeld. Auch keine Rundfunk-Befreiung über Sozialleistungen.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1800,
+      "n": 1611,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "unwahrscheinlich",
+     "bedarf": 1063
+    },
+    "rundfunk": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__9.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: hilfebedürftig, wer seinen Bedarf nicht aus zu berücksichtigendem Einkommen oder Vermögen decken kann"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4 Rundfunkbeitragsstaatsvertrag",
+     "url": "https://www.gesetze-bayern.de/Content/Document/RBeitrStV-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 3, 4: befreit auf Antrag mit Bescheid über Hilfe zum Lebensunterhalt, Grundsicherung im Alter, Grundsicherungsgeld (SGB II) oder Leistungen nach dem AsylbLG; Abs. 7: Nachweis durch Bescheid"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld",
+     "rundfunk"
+    ],
+    "voll": [
+     "ggeld",
+     "rundfunk"
+    ],
+    "pflege": [
+     "rundfunk"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F218",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Kind 16 in betrieblicher Ausbildung: Freibetrag § 11b Abs. 2b",
+   "beschreibung": "Paar ohne Einkommen, Kind 16 Jahre in betrieblicher Ausbildung (Vergütung 900 € brutto / 720 € ausgezahlt), Kindergeld 259 €, Warmmiete 800 €. Bedarf 2 × 506 + 471 + 800 = 2.283 €. Freibetrag des Kindes: 603 € (Minijob-Grenze statt 100 €) + 30 % von 520 bis 900 € (114 €) = 717 €, anrechenbar 720 − 717 = 3 €. Kindesbedarf 471 + 266,67 € > 259 + 3 €. Lücke 2.283 − 262 = 2.021 €, mit Sofortzuschlag 25 € = 2.046 €.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "einkommen": [],
+    "miete": 800,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kids14": 1,
+    "kidsAlter": true,
+    "ausbildung": "kindBetrieb",
+    "kindEink": 720
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 2046,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 2283
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b Abs. 2b und Abs. 3 Satz 4 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2b: unter 25 in förderungsfähiger Ausbildung statt 100 € der Betrag nach § 8 Abs. 1a SGB IV; Abs. 3 Satz 4: in den Fällen des Abs. 2b ist Satz 2 Nr. 1 (20 %-Stufe) nicht anzuwenden, 30 % von 520 bis 1.000 € bleiben"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 8 SGB IV",
+     "url": "https://www.gesetze-im-internet.de/sgb_4/__8.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1a: Geringfügigkeitsgrenze (2026: 603 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F299",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Kind 16 mit Minijob, nicht in Schule oder Ausbildung: normaler Freibetrag (nicht § 11b Abs. 2b)",
+   "beschreibung": "Paar ohne Einkommen, Kind 16 Jahre, geht nicht mehr zur Schule und ist nicht in Ausbildung, Minijob 400 € (brutto = ausgezahlt), Kindergeld 259 €, Warmmiete 800 €. Bedarf 2 × 506 + 471 + 800 = 2.283 €. § 11b Abs. 2b gilt nur in Schule, Studium, Ausbildung oder Freiwilligendienst: hier der normale Freibetrag 100 € + 20 % von 100 bis 400 € (60 €) = 160 €, anrechenbar 240 €. Kindesbedarf 471 + 266,67 € > 240 + 259 €. Lücke 2.283 − 499 = 1.784 €, mit Sofortzuschlag 25 € = 1.809 €. Die App fragt nicht, ob ein Kind von 14 bis 17 zur Schule geht (Antwort „Ausbildung“ leer): Spanne von normalem Freibetrag bis Abs. 2b.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "einkommen": [],
+    "miete": 800,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kids14": 1,
+    "kidsAlter": true,
+    "kindEink": 400
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1809,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 2283
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b Abs. 2, 2b und 3 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 Satz 1: Grundfreibetrag 100 €; Abs. 2b: nur für Leistungsberechtigte unter 25 in Schule, Hochschule, Ausbildung oder Freiwilligendienst statt 100 € der Betrag nach § 8 Abs. 1a SGB IV; Abs. 3 Satz 2 Nr. 1: 20 % von 100 bis 520 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F220",
+   "kategorie": "Vermögen",
+   "titel": "Vermögen 5.000 €, sicher unter 30 Jahre",
+   "grenzfall": "Vermögensfreibetrag 5.000 € (sicher unter 30 Jahre)",
+   "grenze": "§ 12 Abs. 2 SGB II: 5000 €",
+   "seite": "unter",
+   "beschreibung": "Allein, Jahrgang 1998 (sicher unter 30 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 5.000 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 5.000 €: Vermögen nicht über dem Freibetrag, Grundsicherungsgeld 1.063 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 5000,
+    "gebJahr": 1998,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1063,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 65a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__65a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Für Bewilligungszeiträume, die vor dem 1. Juli 2026 begonnen haben, gilt § 12 in der bis 30. Juni 2026 geltenden Fassung weiter (hier: Neuantrag, also neues Recht)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F221",
+   "kategorie": "Vermögen",
+   "titel": "Vermögen 5.001 €, sicher unter 30 Jahre",
+   "grenzfall": "Vermögensfreibetrag 5.000 € (sicher unter 30 Jahre)",
+   "grenze": "§ 12 Abs. 2 SGB II: 5000 €",
+   "seite": "ueber",
+   "beschreibung": "Allein, Jahrgang 1998 (sicher unter 30 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 5.001 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 5.000 €: Vermögen 1 € über dem Freibetrag, erst verbrauchen.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 5001,
+    "gebJahr": 1998,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 65a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__65a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Für Bewilligungszeiträume, die vor dem 1. Juli 2026 begonnen haben, gilt § 12 in der bis 30. Juni 2026 geltenden Fassung weiter (hier: Neuantrag, also neues Recht)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F222",
+   "kategorie": "Vermögen",
+   "titel": "Vermögen 10.000 €, 31 oder 32 Jahre",
+   "grenzfall": "Vermögensfreibetrag 10.000 € (31 oder 32 Jahre)",
+   "grenze": "§ 12 Abs. 2 SGB II: 10000 €",
+   "seite": "unter",
+   "beschreibung": "Allein, Jahrgang 1994 (31 oder 32 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 10.000 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 10.000 €: Vermögen nicht über dem Freibetrag, Grundsicherungsgeld 1.063 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 10000,
+    "gebJahr": 1994,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1063,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 65a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__65a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Für Bewilligungszeiträume, die vor dem 1. Juli 2026 begonnen haben, gilt § 12 in der bis 30. Juni 2026 geltenden Fassung weiter (hier: Neuantrag, also neues Recht)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F223",
+   "kategorie": "Vermögen",
+   "titel": "Vermögen 10.001 €, 31 oder 32 Jahre",
+   "grenzfall": "Vermögensfreibetrag 10.000 € (31 oder 32 Jahre)",
+   "grenze": "§ 12 Abs. 2 SGB II: 10000 €",
+   "seite": "ueber",
+   "beschreibung": "Allein, Jahrgang 1994 (31 oder 32 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 10.001 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 10.000 €: Vermögen 1 € über dem Freibetrag, erst verbrauchen.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 10001,
+    "gebJahr": 1994,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 65a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__65a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Für Bewilligungszeiträume, die vor dem 1. Juli 2026 begonnen haben, gilt § 12 in der bis 30. Juni 2026 geltenden Fassung weiter (hier: Neuantrag, also neues Recht)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F224",
+   "kategorie": "Vermögen",
+   "titel": "Vermögen 12.500 €, 42 oder 43 Jahre",
+   "grenzfall": "Vermögensfreibetrag 12.500 € (42 oder 43 Jahre)",
+   "grenze": "§ 12 Abs. 2 SGB II: 12500 €",
+   "seite": "unter",
+   "beschreibung": "Allein, Jahrgang 1983 (42 oder 43 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 12.500 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 12.500 €: Vermögen nicht über dem Freibetrag, Grundsicherungsgeld 1.063 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 12500,
+    "gebJahr": 1983,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1063,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 65a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__65a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Für Bewilligungszeiträume, die vor dem 1. Juli 2026 begonnen haben, gilt § 12 in der bis 30. Juni 2026 geltenden Fassung weiter (hier: Neuantrag, also neues Recht)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F225",
+   "kategorie": "Vermögen",
+   "titel": "Vermögen 12.501 €, 42 oder 43 Jahre",
+   "grenzfall": "Vermögensfreibetrag 12.500 € (42 oder 43 Jahre)",
+   "grenze": "§ 12 Abs. 2 SGB II: 12500 €",
+   "seite": "ueber",
+   "beschreibung": "Allein, Jahrgang 1983 (42 oder 43 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 12.501 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 12.500 €: Vermögen 1 € über dem Freibetrag, erst verbrauchen.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 12501,
+    "gebJahr": 1983,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 65a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__65a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Für Bewilligungszeiträume, die vor dem 1. Juli 2026 begonnen haben, gilt § 12 in der bis 30. Juni 2026 geltenden Fassung weiter (hier: Neuantrag, also neues Recht)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F226",
+   "kategorie": "Vermögen",
+   "titel": "Vermögen 20.000 €, 55 oder 56 Jahre",
+   "grenzfall": "Vermögensfreibetrag 20.000 € (55 oder 56 Jahre)",
+   "grenze": "§ 12 Abs. 2 SGB II: 20000 €",
+   "seite": "unter",
+   "beschreibung": "Allein, Jahrgang 1970 (55 oder 56 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 20.000 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 20.000 €: Vermögen nicht über dem Freibetrag, Grundsicherungsgeld 1.063 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 20000,
+    "gebJahr": 1970,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1063,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 65a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__65a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Für Bewilligungszeiträume, die vor dem 1. Juli 2026 begonnen haben, gilt § 12 in der bis 30. Juni 2026 geltenden Fassung weiter (hier: Neuantrag, also neues Recht)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F227",
+   "kategorie": "Vermögen",
+   "titel": "Vermögen 20.001 €, 55 oder 56 Jahre",
+   "grenzfall": "Vermögensfreibetrag 20.000 € (55 oder 56 Jahre)",
+   "grenze": "§ 12 Abs. 2 SGB II: 20000 €",
+   "seite": "ueber",
+   "beschreibung": "Allein, Jahrgang 1970 (55 oder 56 Jahre), kein Einkommen, Warmmiete 500 €, Vermögen 20.001 €, Neuantrag nach dem 1.7.2026 (neues Recht, § 65a SGB II greift nicht). Freibetrag 20.000 €: Vermögen 1 € über dem Freibetrag, erst verbrauchen.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 20001,
+    "gebJahr": 1970,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 65a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__65a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Für Bewilligungszeiträume, die vor dem 1. Juli 2026 begonnen haben, gilt § 12 in der bis 30. Juni 2026 geltenden Fassung weiter (hier: Neuantrag, also neues Recht)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F228",
+   "kategorie": "Vermögen",
+   "titel": "Alleinerziehend mit Kind: Vermögen 15.000 €",
+   "grenzfall": "Vermögensfreibetrag mit Kind 15.000 €",
+   "grenze": "§ 12 Abs. 2 SGB II: 10.000 + 5.000 €",
+   "seite": "unter",
+   "beschreibung": "Allein, 36 Jahre, Kind 10 Jahre, kein Einkommen, Kindergeld 259 €, Warmmiete 650 €, Vermögen 15.000 €. Freibeträge 10.000 € + 5.000 € (Kind) = 15.000 €, übertragbar: nichts zu berücksichtigen. Bedarf 563 + 390 + 12 % (67,56) + 650 = 1.670,56 €; Lücke 1.411,56 € + Sofortzuschlag 25 € = 1.436,56 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "einkommen": [],
+    "miete": 650,
+    "mietstufe": "3",
+    "vermoegen": 15000,
+    "gebJahr": 1990,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1436.56,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1671
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3: Mehrbedarf Alleinerziehende 36 % bei einem Kind unter 7, sonst 12 % je Kind, höchstens 60 % der Stufe 1"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F229",
+   "kategorie": "Vermögen",
+   "titel": "Alleinerziehend mit Kind: Vermögen 15.001 €",
+   "grenzfall": "Vermögensfreibetrag mit Kind 15.000 €",
+   "grenze": "§ 12 Abs. 2 SGB II: 10.000 + 5.000 €",
+   "seite": "ueber",
+   "beschreibung": "Wie F228, Vermögen 15.001 €: 1 € über den zusammengerechneten Freibeträgen (10.000 + 5.000 €). Erst verbrauchen: unwahrscheinlich.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "einkommen": [],
+    "miete": 650,
+    "mietstufe": "3",
+    "vermoegen": 15001,
+    "gebJahr": 1990,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F230",
+   "kategorie": "Vermögen",
+   "titel": "Grenzjahr 30: Vermögen 7.000 €, Geburtsmonat entscheidet",
+   "grenzfall": "Vermögensfreibetrag im Jahr des 30. Geburtstags",
+   "grenze": "§ 12 Abs. 2 Satz 2 SGB II: 5.000 / 10.000 €",
+   "seite": "unter",
+   "beschreibung": "Allein, Jahrgang 1996: im November 2026 29 oder 30 Jahre. Freibetrag 5.000 € (noch 29) oder 10.000 € (ab Beginn des Geburtsmonats mit 30, § 12 Abs. 2 Satz 2 SGB II). Vermögen 7.000 €: je nach Geburtsmonat, also „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 7000,
+    "gebJahr": 1996,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "möglich",
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F231",
+   "kategorie": "Vermögen",
+   "titel": "Paar, ältere Person 59: Vermögen 25.000 €",
+   "grenzfall": "Vermögensfreibetrag Paar (jüngere Person unbekannt)",
+   "grenze": "§ 12 Abs. 2 SGB II: mindestens 20.000 + 5.000 €",
+   "seite": "unter",
+   "beschreibung": "Paar, ältere Person Jahrgang 1967 (59), Alter der zweiten Person unbekannt, kein Einkommen, Warmmiete 600 €, Vermögen 25.000 €. Kleinste mögliche Summe der Freibeträge 20.000 + 5.000 € = 25.000 €: in jedem Fall frei. Bedarf 2 × 506 + 600 = 1.612 €.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 25000,
+    "gebJahr": 1967,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1612,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1612
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F232",
+   "kategorie": "Vermögen",
+   "titel": "Paar, ältere Person 59: Vermögen 25.001 €",
+   "grenzfall": "Vermögensfreibetrag Paar (jüngere Person unbekannt)",
+   "grenze": "§ 12 Abs. 2 SGB II: mindestens 20.000 + 5.000 €",
+   "seite": "ueber",
+   "beschreibung": "Wie F231, Vermögen 25.001 €. Ist die zweite Person unter 30, liegt das Vermögen 1 € über den Freibeträgen; ist sie älter, nicht. Alter unbekannt: „möglich“.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 25001,
+    "gebJahr": 1967,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "möglich",
+     "bedarf": 1612
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F233",
+   "kategorie": "Vermögen",
+   "titel": "Paar, ältere Person 59: Vermögen 40.001 €",
+   "grenzfall": "Höchste mögliche Freibeträge Paar",
+   "grenze": "§ 12 Abs. 2 SGB II: höchstens 2 × 20.000 €",
+   "seite": "ueber",
+   "beschreibung": "Wie F231, Vermögen 40.001 €: auch wenn beide 50 oder älter sind (2 × 20.000 €), 1 € über den Freibeträgen. Unwahrscheinlich.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 40001,
+    "gebJahr": 1967,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F234",
+   "kategorie": "Vermögen",
+   "titel": "Selbst bewohntes Eigentum: Größe unbekannt",
+   "beschreibung": "Allein, 41 Jahre, kein Einkommen, wohnt im eigenen Haus, Wohnkosten 500 €. Geschützt nur bis 140 m² (Wohnung 130 m², § 12 Abs. 1 Satz 2 Nr. 5 SGB II); die Wohnfläche fragt die App nicht: höchstens „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "wohnart": "eigentum"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F240",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Grenzfall Regelaltersgrenze: Jahrgang 1959 (erreicht)",
+   "grenzfall": "Regelaltersgrenze nach Geburtsjahr",
+   "grenze": "§ 41 Abs. 2 SGB XII: Jahrgang 1959 66 J. 2 M.",
+   "seite": "ueber",
+   "beschreibung": "Allein, Jahrgang 1959 (Regelaltersgrenze 66 Jahre 2 Monate, spätestens Februar 2026 erreicht), Rente 700 € brutto / 623 € netto, Warmmiete 450 €. Bedarf 563 + 450 = 1.013 €; Grundsicherung 1.013 − 623 = 390 €. Kein Grundsicherungsgeld, keine Hilfe zum Lebensunterhalt (Viertes Kapitel geht vor).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 700,
+      "n": 623,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1959,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 390,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1013
+    },
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "hlu": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 41 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__41.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Altersgrenze nach Geburtsjahr (1959: 66 Jahre und 2 Monate, 1960: 66 Jahre und 4 Monate, 1961: 66 Jahre und 6 Monate); Abs. 3: dauerhaft voll erwerbsgemindert ab 18"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 235 SGB VI",
+     "url": "https://www.gesetze-im-internet.de/sgb_6/__235.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Anhebung der Regelaltersgrenze, Jahrgang 1959 um 14, 1960 um 16, 1961 um 18 Monate"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 42 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__42.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bedarfe: Regelbedarf, Mehrbedarfe, Unterkunft und Heizung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "ggeld",
+     "hlu"
+    ],
+    "voll": [
+     "gsa",
+     "ggeld",
+     "hlu"
+    ],
+    "pflege": [
+     "gsa",
+     "hlu"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F241",
+   "kategorie": "Hilfe zum Lebensunterhalt",
+   "titel": "Grenzfall Regelaltersgrenze: Jahrgang 1961 mit vorgezogener Altersrente",
+   "grenzfall": "Regelaltersgrenze nach Geburtsjahr",
+   "grenze": "§ 41 Abs. 2 SGB XII: Jahrgang 1961 66 J. 6 M.",
+   "seite": "unter",
+   "beschreibung": "Allein, Jahrgang 1961 (Regelaltersgrenze 66 Jahre 6 Monate, frühestens Juli 2027), Altersrente 700 € brutto / 623 € netto, Warmmiete 450 €. Keine Grundsicherung im Alter; Altersrente schließt Grundsicherungsgeld aus (§ 7 Abs. 4 SGB II): Hilfe zum Lebensunterhalt 1.013 − 623 = 390 € (keine Versicherungspauschale im SGB XII). Ob die Rente eine Altersrente ist, fragt die App nicht: „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 700,
+      "n": 623,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1961,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "hlu": {
+     "einstufung": "möglich",
+     "betrag": 390,
+     "rundung": 10,
+     "toleranz": 0
+    },
+    "ggeld": {
+     "einstufung": "nicht wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 41 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__41.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Altersgrenze nach Geburtsjahr (1959: 66 Jahre und 2 Monate, 1960: 66 Jahre und 4 Monate, 1961: 66 Jahre und 6 Monate); Abs. 3: dauerhaft voll erwerbsgemindert ab 18"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 235 SGB VI",
+     "url": "https://www.gesetze-im-internet.de/sgb_6/__235.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Anhebung der Regelaltersgrenze, Jahrgang 1959 um 14, 1960 um 16, 1961 um 18 Monate"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 27 und § 19 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__27.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Hilfe zum Lebensunterhalt für Personen, die ihren Lebensunterhalt nicht decken und nicht nach dem SGB II oder dem Vierten Kapitel leistungsberechtigt sind (§ 19 Abs. 1, § 21 SGB XII)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 1: 30 % des Einkommens aus Tätigkeit frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €); Abs. 4: zusätzliche Altersvorsorge 100 € + 30 % des Rests, höchstens 281,50 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "hlu",
+     "ggeld"
+    ],
+    "voll": [
+     "gsa",
+     "hlu",
+     "ggeld"
+    ],
+    "pflege": [
+     "gsa",
+     "hlu"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F242",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Grenzfall Regelaltersgrenze: Jahrgang 1960 (Monat entscheidet)",
+   "grenzfall": "Regelaltersgrenze nach Geburtsjahr",
+   "grenze": "§ 41 Abs. 2 SGB XII: Jahrgang 1960 66 J. 4 M.",
+   "seite": "unter",
+   "beschreibung": "Allein, Jahrgang 1960 (66 Jahre 4 Monate: geboren Januar bis Juli 1960 erreicht bis November 2026, später geboren erst 2027), Rente 700 € brutto / 623 € netto, Warmmiete 450 €. Betrag 390 €, Stufe „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 700,
+      "n": 623,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1960,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "möglich",
+     "betrag": 390,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1013
+    },
+    "hlu": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 41 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__41.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Altersgrenze nach Geburtsjahr (1959: 66 Jahre und 2 Monate, 1960: 66 Jahre und 4 Monate, 1961: 66 Jahre und 6 Monate); Abs. 3: dauerhaft voll erwerbsgemindert ab 18"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 235 SGB VI",
+     "url": "https://www.gesetze-im-internet.de/sgb_6/__235.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Anhebung der Regelaltersgrenze, Jahrgang 1959 um 14, 1960 um 16, 1961 um 18 Monate"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "hlu"
+    ],
+    "voll": [
+     "gsa",
+     "hlu"
+    ],
+    "pflege": [
+     "gsa",
+     "hlu"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F243",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Grundrentenfreibetrag: Rente 600 € brutto",
+   "beschreibung": "Allein, 71 Jahre, gesetzliche Rente 600 € brutto / 535 € netto, 33 Jahre Grundrentenzeiten, Warmmiete 450 €. Freibetrag 100 + 30 % von 500 = 250 € (aus der Bruttorente). Einkommen 535 − 250 = 285 €; Grundsicherung 1.013 − 285 = 728 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 600,
+      "n": 535,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {},
+    "grundrente33": true
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 728,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1013
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82a SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: mit 33 Jahren Grundrentenzeiten 100 € + 30 % der darüber liegenden gesetzlichen Rente frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 42 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__42.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bedarfe: Regelbedarf, Mehrbedarfe, Unterkunft und Heizung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F244",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Ohne Grundrentenzeiten: Rente 600 € brutto",
+   "beschreibung": "Wie F243, aber ohne 33 Jahre Grundrentenzeiten: kein Freibetrag. Grundsicherung 1.013 − 535 = 478 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 600,
+      "n": 535,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 478,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1013
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82a SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: mit 33 Jahren Grundrentenzeiten 100 € + 30 % der darüber liegenden gesetzlichen Rente frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 42 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__42.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bedarfe: Regelbedarf, Mehrbedarfe, Unterkunft und Heizung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F245",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Grenzfall Grundrentenfreibetrag unter dem Deckel (690 €)",
+   "grenzfall": "Deckel Grundrentenfreibetrag 281,50 €",
+   "grenze": "§ 82a Abs. 1 SGB XII: 50 % RBS 1",
+   "seite": "unter",
+   "beschreibung": "Allein, 71 Jahre, gesetzliche Rente 690 € brutto / 614 € netto, 33 Jahre Grundrentenzeiten, Warmmiete 450 €. Freibetrag 100 + 30 % von 590 = 277 € (unter dem Deckel 281,50 €, erreicht bei 705 € brutto). Grundsicherung 1.013 − (614 − 277) = 676 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 690,
+      "n": 614,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {},
+    "grundrente33": true
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 676,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1013
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82a SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: mit 33 Jahren Grundrentenzeiten 100 € + 30 % der darüber liegenden gesetzlichen Rente frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F246",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Grenzfall Grundrentenfreibetrag über dem Deckel (1.200 €)",
+   "grenzfall": "Deckel Grundrentenfreibetrag 281,50 €",
+   "grenze": "§ 82a Abs. 1 SGB XII: 50 % RBS 1",
+   "seite": "ueber",
+   "beschreibung": "Allein, 71 Jahre, gesetzliche Rente 1.200 € brutto / 1.070 € netto, 33 Jahre Grundrentenzeiten, Warmmiete 500 €. 100 + 30 % von 1.100 = 430 €, gedeckelt auf 281,50 €. Grundsicherung 1.063 − (1.070 − 281,50) = 274,50 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 1200,
+      "n": 1070,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {},
+    "grundrente33": true
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 274.5,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82a SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: mit 33 Jahren Grundrentenzeiten 100 € + 30 % der darüber liegenden gesetzlichen Rente frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F247",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Rentnerin mit zwei Minijobs: Freibetrag je Person",
+   "beschreibung": "Allein, 71 Jahre, Rente 300 € brutto / 267 € netto, zwei Minijobs je 500 €, Warmmiete 500 €. Freibetrag für Tätigkeit 30 % von 1.000 € = 300 €, höchstens 281,50 € (je Person, nicht je Job). Einkommen 267 + 1.000 − 281,50 = 985,50 €; Grundsicherung 1.063 − 985,50 = 77,50 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 300,
+      "n": 267,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 500,
+      "n": 500,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 500,
+      "n": 500,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 77.5,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 1: 30 % des Einkommens aus Tätigkeit frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €); Abs. 4: zusätzliche Altersvorsorge 100 € + 30 % des Rests, höchstens 281,50 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F248",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Betriebsrente: Freibetrag zusätzliche Altersvorsorge",
+   "beschreibung": "Allein, 71 Jahre, Renten zusammen 800 € (nach Kranken- und Pflegeversicherung), davon 200 € Betriebsrente, Warmmiete 450 €. Freibetrag § 82 Abs. 4: 100 + 30 % von 100 = 130 €. Einkommen 670 €; Grundsicherung 1.013 − 670 = 343 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 800,
+      "n": 800,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {},
+    "zusatzRente": 200
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 343,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1013
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 1: 30 % des Einkommens aus Tätigkeit frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €); Abs. 4: zusätzliche Altersvorsorge 100 € + 30 % des Rests, höchstens 281,50 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F249",
+   "kategorie": "Vermögen",
+   "titel": "Grundsicherung im Alter: Vermögen 10.000 €",
+   "grenzfall": "Schonbetrag SGB XII 10.000 €",
+   "grenze": "§ 1 DV § 90 Abs. 2 Nr. 9 SGB XII: 10.000 €",
+   "seite": "unter",
+   "beschreibung": "Allein, 71 Jahre, Rente 700 € brutto / 623 € netto, Warmmiete 450 €, Vermögen 10.000 €: nicht über dem Schonbetrag von 10.000 €. Grundsicherung 390 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 700,
+      "n": 623,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 10000,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 390,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1013
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 Verordnung zur Durchführung des § 90 Abs. 2 Nr. 9 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/bshg_88abs2dv_1988/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1: 10.000 € für jede volljährige Person, 500 € für jede überwiegend unterhaltene Person"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F250",
+   "kategorie": "Vermögen",
+   "titel": "Grundsicherung im Alter: Vermögen 10.001 €",
+   "grenzfall": "Schonbetrag SGB XII 10.000 €",
+   "grenze": "§ 1 DV § 90 Abs. 2 Nr. 9 SGB XII: 10.000 €",
+   "seite": "ueber",
+   "beschreibung": "Wie F249, Vermögen 10.001 €: 1 € über dem Schonbetrag. Erst verbrauchen; auch keine Rundfunk-Befreiung über Sozialleistungen.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 700,
+      "n": 623,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 10001,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "rundfunk": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 Verordnung zur Durchführung des § 90 Abs. 2 Nr. 9 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/bshg_88abs2dv_1988/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1: 10.000 € für jede volljährige Person, 500 € für jede überwiegend unterhaltene Person"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4 Rundfunkbeitragsstaatsvertrag",
+     "url": "https://www.gesetze-bayern.de/Content/Document/RBeitrStV-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 3, 4: befreit auf Antrag mit Bescheid über Hilfe zum Lebensunterhalt, Grundsicherung im Alter, Grundsicherungsgeld (SGB II) oder Leistungen nach dem AsylbLG; Abs. 7: Nachweis durch Bescheid"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "rundfunk"
+    ],
+    "voll": [
+     "gsa",
+     "rundfunk"
+    ],
+    "pflege": [
+     "gsa",
+     "rundfunk"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F251",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Rentnerpaar (Stufe 2)",
+   "beschreibung": "Paar, beide über der Regelaltersgrenze (Jahrgang 1955), Renten 600 € brutto / 534 € netto und 400 € / 356 €, Warmmiete 600 €. Bedarf 2 × 506 + 600 = 1.612 €; Grundsicherung 1.612 − 890 = 722 €. Altersrentner-Paar: kein Grundsicherungsgeld.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 600,
+      "n": 534,
+      "p": 1
+     },
+     {
+      "art": "rente",
+      "b": 400,
+      "n": 356,
+      "p": 2
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 722,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1612
+    },
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 42 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__42.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bedarfe: Regelbedarf, Mehrbedarfe, Unterkunft und Heizung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "ggeld"
+    ],
+    "voll": [
+     "gsa",
+     "ggeld"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F252",
+   "kategorie": "Vermögen",
+   "titel": "Rentnerpaar: Vermögen 20.001 €",
+   "grenzfall": "Schonbetrag SGB XII Paar 20.000 €",
+   "grenze": "§ 1 DV § 90 Abs. 2 Nr. 9 SGB XII: 2 × 10.000 €",
+   "seite": "ueber",
+   "beschreibung": "Paar wie F251 mit Vermögen 20.001 €: Schonbetrag 2 × 10.000 € überschritten. Unwahrscheinlich.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 600,
+      "n": 534,
+      "p": 1
+     },
+     {
+      "art": "rente",
+      "b": 400,
+      "n": 356,
+      "p": 2
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 20001,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 Verordnung zur Durchführung des § 90 Abs. 2 Nr. 9 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/bshg_88abs2dv_1988/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1: 10.000 € für jede volljährige Person, 500 € für jede überwiegend unterhaltene Person"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F253",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Dauerhaft voll erwerbsgemindert, 45 Jahre",
+   "beschreibung": "Allein, 45 Jahre, dauerhaft voll erwerbsgemindert (unter 3 Stunden täglich, auf Dauer), kein Einkommen, Warmmiete 500 €. Grundsicherung bei Erwerbsminderung (§ 41 Abs. 3 SGB XII): 563 + 500 = 1.063 €. Kein Grundsicherungsgeld (nicht erwerbsfähig).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1981,
+    "bezug": {},
+    "emStd": "unter3",
+    "emDauer": "ja"
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1063,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    },
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 41 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__41.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Altersgrenze nach Geburtsjahr (1959: 66 Jahre und 2 Monate, 1960: 66 Jahre und 4 Monate, 1961: 66 Jahre und 6 Monate); Abs. 3: dauerhaft voll erwerbsgemindert ab 18"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "ggeld"
+    ],
+    "voll": [
+     "gsa",
+     "ggeld"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F254",
+   "kategorie": "Hilfe zum Lebensunterhalt",
+   "titel": "Befristet voll erwerbsgemindert, 45 Jahre",
+   "beschreibung": "Allein, 45 Jahre, voll erwerbsgemindert auf Zeit, kein Einkommen, Warmmiete 500 €. Keine Grundsicherung (nicht dauerhaft, § 41 Abs. 3 SGB XII), kein Grundsicherungsgeld (nicht erwerbsfähig, § 8 SGB II): Hilfe zum Lebensunterhalt 563 + 500 = 1.063 €. Die Art der Rente kennt die App nicht genau: „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1981,
+    "bezug": {},
+    "emStd": "unter3",
+    "emDauer": "nein"
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "hlu": {
+     "einstufung": "möglich",
+     "betrag": 1063,
+     "rundung": 10,
+     "toleranz": 0
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 41 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__41.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Altersgrenze nach Geburtsjahr (1959: 66 Jahre und 2 Monate, 1960: 66 Jahre und 4 Monate, 1961: 66 Jahre und 6 Monate); Abs. 3: dauerhaft voll erwerbsgemindert ab 18"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 27 und § 19 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__27.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Hilfe zum Lebensunterhalt für Personen, die ihren Lebensunterhalt nicht decken und nicht nach dem SGB II oder dem Vierten Kapitel leistungsberechtigt sind (§ 19 Abs. 1, § 21 SGB XII)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "hlu"
+    ],
+    "voll": [
+     "gsa",
+     "hlu"
+    ],
+    "pflege": [
+     "gsa",
+     "hlu"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F255",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Rente deutlich über dem Bedarf",
+   "beschreibung": "Allein, 71 Jahre, Rente 1.350 € brutto / 1.200 € netto, Warmmiete 450 €. Bedarf 1.013 €, Einkommen 187 € darüber: keine Grundsicherung, keine Rundfunk-Befreiung über Sozialleistungen.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 1350,
+      "n": 1200,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "unwahrscheinlich",
+     "bedarf": 1013
+    },
+    "rundfunk": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 42 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__42.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bedarfe: Regelbedarf, Mehrbedarfe, Unterkunft und Heizung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4 Rundfunkbeitragsstaatsvertrag",
+     "url": "https://www.gesetze-bayern.de/Content/Document/RBeitrStV-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 3, 4: befreit auf Antrag mit Bescheid über Hilfe zum Lebensunterhalt, Grundsicherung im Alter, Grundsicherungsgeld (SGB II) oder Leistungen nach dem AsylbLG; Abs. 7: Nachweis durch Bescheid"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "rundfunk"
+    ],
+    "voll": [
+     "gsa",
+     "rundfunk"
+    ],
+    "pflege": [
+     "gsa",
+     "rundfunk"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F256",
+   "kategorie": "Hilfe zum Lebensunterhalt",
+   "titel": "Rentnerin mit Kind 10 Jahre: Hilfe zum Lebensunterhalt für das Kind",
+   "beschreibung": "Allein, 71 Jahre, Rente 700 € brutto / 623 € netto, Kind 10 Jahre, Kindergeld 259 €, Warmmiete 600 €. Das Kind ist nicht erwerbsfähig, kein Jobcenter: Hilfe zum Lebensunterhalt für das Kind (§ 27 SGB XII), Grundsicherung für die Mutter. Bedarf 563 + 390 + 12 % (67,56) + 600 = 1.620,56 €; zusammen 1.620,56 − 623 − 259 = 738,56 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 700,
+      "n": 623,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 738.56,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1621
+    },
+    "hlu": {
+     "einstufung": "wahrscheinlich"
+    },
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 27 und § 19 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__27.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Hilfe zum Lebensunterhalt für Personen, die ihren Lebensunterhalt nicht decken und nicht nach dem SGB II oder dem Vierten Kapitel leistungsberechtigt sind (§ 19 Abs. 1, § 21 SGB XII)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Wer nach dem SGB II leistungsberechtigt ist, erhält keine Hilfe zum Lebensunterhalt"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3: Mehrbedarf Alleinerziehende 36 % bei einem Kind unter 7, sonst 12 % je Kind, höchstens 60 % der Stufe 1"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "hlu",
+     "ggeld"
+    ],
+    "voll": [
+     "gsa",
+     "hlu",
+     "ggeld"
+    ],
+    "pflege": [
+     "gsa",
+     "hlu"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F260",
+   "kategorie": "Aufenthalt",
+   "titel": "Asylverfahren ohne Einkommen",
+   "beschreibung": "Allein, 41 Jahre, Aufenthaltsgestattung, kein Einkommen, kein Vermögen, Miete 500 €. Leistungen nach dem AsylbLG (§ 1 Abs. 1 Nr. 1); kein Grundsicherungsgeld (§ 7 Abs. 1 Satz 2 Nr. 3 SGB II), keine Sozialhilfe (§ 23 Abs. 2 SGB XII). Rundfunk-Befreiung erst mit Bescheid: „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "asyl"
+   },
+   "erwartet": {
+    "asylblg": {
+     "einstufung": "wahrscheinlich"
+    },
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "gsa": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "hlu": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "rundfunk": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 4, 5: leistungsberechtigt mit Aufenthaltsgestattung, Duldung oder vollziehbarer Ausreisepflicht; Nr. 3: bestimmte humanitäre Aufenthaltserlaubnisse (§ 23 Abs. 1, § 25 Abs. 4 Satz 1, § 25 Abs. 5)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 23 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__23.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Leistungsberechtigte nach § 1 AsylbLG erhalten keine Sozialhilfe; Abs. 3: Ausschluss von Ausländern ohne Aufenthaltsrecht oder nur zur Arbeitsuche, Rückausnahme nach 5 Jahren"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4 Rundfunkbeitragsstaatsvertrag",
+     "url": "https://www.gesetze-bayern.de/Content/Document/RBeitrStV-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 3, 4: befreit auf Antrag mit Bescheid über Hilfe zum Lebensunterhalt, Grundsicherung im Alter, Grundsicherungsgeld (SGB II) oder Leistungen nach dem AsylbLG; Abs. 7: Nachweis durch Bescheid"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "asylblg",
+     "ggeld",
+     "gsa",
+     "hlu",
+     "rundfunk"
+    ],
+    "voll": [
+     "asylblg",
+     "ggeld",
+     "gsa",
+     "hlu",
+     "rundfunk"
+    ],
+    "pflege": [
+     "gsa",
+     "hlu",
+     "rundfunk"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F261",
+   "kategorie": "Aufenthalt",
+   "titel": "Grenzfall Asyl: Vermögen 200 €",
+   "grenzfall": "Vermögensfreibetrag AsylbLG 200 €",
+   "grenze": "§ 7 Abs. 5 AsylbLG: 200 € je Person",
+   "seite": "unter",
+   "beschreibung": "Wie F260 mit 200 € Vermögen: Freibetrag 200 € je Person (§ 7 Abs. 5 AsylbLG), nichts aufzubrauchen.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 200,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "asyl"
+   },
+   "erwartet": {
+    "asylblg": {
+     "einstufung": "wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Einkommen und Vermögen vorher aufbrauchen; Abs. 3: 25 % des Erwerbseinkommens frei, höchstens 50 % der Bedarfsstufe; Abs. 5: Vermögensfreibetrag 200 € je Person"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "asylblg"
+    ],
+    "voll": [
+     "asylblg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F262",
+   "kategorie": "Aufenthalt",
+   "titel": "Grenzfall Asyl: Vermögen 201 €",
+   "grenzfall": "Vermögensfreibetrag AsylbLG 200 €",
+   "grenze": "§ 7 Abs. 5 AsylbLG: 200 € je Person",
+   "seite": "ueber",
+   "beschreibung": "Wie F260 mit 201 € Vermögen: 1 € über dem Freibetrag, vorher aufzubrauchen (§ 7 Abs. 1 AsylbLG). Danach Anspruch: „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 201,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "asyl"
+   },
+   "erwartet": {
+    "asylblg": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Einkommen und Vermögen vorher aufbrauchen; Abs. 3: 25 % des Erwerbseinkommens frei, höchstens 50 % der Bedarfsstufe; Abs. 5: Vermögensfreibetrag 200 € je Person"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "asylblg"
+    ],
+    "voll": [
+     "asylblg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F263",
+   "kategorie": "Aufenthalt",
+   "titel": "Asyl mit Lohn 2.000 € brutto",
+   "beschreibung": "Allein, Aufenthaltsgestattung, Lohn 2.000 € brutto / 1.450 € netto, Miete 500 €. Frei 25 %, höchstens 50 % der Bedarfsstufe (höchstens 281,50 €): anrechenbar mindestens 1.168,50 € > Bedarf höchstens 563 + 500 = 1.063 €. Unwahrscheinlich.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2000,
+      "n": 1450,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "asyl"
+   },
+   "erwartet": {
+    "asylblg": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Einkommen und Vermögen vorher aufbrauchen; Abs. 3: 25 % des Erwerbseinkommens frei, höchstens 50 % der Bedarfsstufe; Abs. 5: Vermögensfreibetrag 200 € je Person"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "asylblg"
+    ],
+    "voll": [
+     "asylblg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F264",
+   "kategorie": "Aufenthalt",
+   "titel": "Asyl mit kleinem Lohn 600 €",
+   "beschreibung": "Allein, Aufenthaltsgestattung, Lohn 600 €, Miete 500 €. Anrechenbar 600 − 150 (25 %) = 450 € < Bedarf: Anspruch, Höhe nach § 3a oder § 2 AsylbLG offen: „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 600,
+      "n": 600,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "asyl"
+   },
+   "erwartet": {
+    "asylblg": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Einkommen und Vermögen vorher aufbrauchen; Abs. 3: 25 % des Erwerbseinkommens frei, höchstens 50 % der Bedarfsstufe; Abs. 5: Vermögensfreibetrag 200 € je Person"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "asylblg"
+    ],
+    "voll": [
+     "asylblg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F265",
+   "kategorie": "Aufenthalt",
+   "titel": "Asylbewerberleistungen laufen: Rundfunk-Befreiung",
+   "beschreibung": "Allein, Duldung, bezieht Asylbewerberleistungen. Befreiung vom Rundfunkbeitrag nach § 4 Abs. 1 Nr. 4 RBeitrStV mit dem Bescheid: wahrscheinlich. Kein Grundsicherungsgeld.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "asylblg",
+      "b": 0,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "asyl"
+   },
+   "erwartet": {
+    "rundfunk": {
+     "einstufung": "wahrscheinlich"
+    },
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4 Rundfunkbeitragsstaatsvertrag",
+     "url": "https://www.gesetze-bayern.de/Content/Document/RBeitrStV-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 3, 4: befreit auf Antrag mit Bescheid über Hilfe zum Lebensunterhalt, Grundsicherung im Alter, Grundsicherungsgeld (SGB II) oder Leistungen nach dem AsylbLG; Abs. 7: Nachweis durch Bescheid"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 4, 5: leistungsberechtigt mit Aufenthaltsgestattung, Duldung oder vollziehbarer Ausreisepflicht; Nr. 3: bestimmte humanitäre Aufenthaltserlaubnisse (§ 23 Abs. 1, § 25 Abs. 4 Satz 1, § 25 Abs. 5)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "rundfunk",
+     "ggeld"
+    ],
+    "voll": [
+     "rundfunk",
+     "ggeld"
+    ],
+    "pflege": [
+     "rundfunk"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F266",
+   "kategorie": "Aufenthalt",
+   "titel": "Ausreisepflichtig ohne Duldung",
+   "beschreibung": "Allein, vollziehbar ausreisepflichtig ohne Duldung, kein Einkommen. Grundsätzlich AsylbLG (§ 1 Abs. 1 Nr. 5), aber Einschränkungen möglich (§ 1 Abs. 4, § 1a): „möglich“. Kein Grundsicherungsgeld.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "ausreise"
+   },
+   "erwartet": {
+    "asylblg": {
+     "einstufung": "möglich"
+    },
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 4, 5: leistungsberechtigt mit Aufenthaltsgestattung, Duldung oder vollziehbarer Ausreisepflicht; Nr. 3: bestimmte humanitäre Aufenthaltserlaubnisse (§ 23 Abs. 1, § 25 Abs. 4 Satz 1, § 25 Abs. 5)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "asylblg",
+     "ggeld"
+    ],
+    "voll": [
+     "asylblg",
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F267",
+   "kategorie": "Aufenthalt",
+   "titel": "Asylverfahren im Rentenalter",
+   "beschreibung": "Allein, 76 Jahre, Aufenthaltsgestattung, kein Einkommen, Miete 500 €. Keine Grundsicherung im Alter (§ 23 Abs. 2 SGB XII), sondern Asylbewerberleistungen.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1950,
+    "bezug": {},
+    "aufenthalt": "asyl"
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "asylblg": {
+     "einstufung": "wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 23 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__23.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Leistungsberechtigte nach § 1 AsylbLG erhalten keine Sozialhilfe; Abs. 3: Ausschluss von Ausländern ohne Aufenthaltsrecht oder nur zur Arbeitsuche, Rückausnahme nach 5 Jahren"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 4, 5: leistungsberechtigt mit Aufenthaltsgestattung, Duldung oder vollziehbarer Ausreisepflicht; Nr. 3: bestimmte humanitäre Aufenthaltserlaubnisse (§ 23 Abs. 1, § 25 Abs. 4 Satz 1, § 25 Abs. 5)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "asylblg"
+    ],
+    "voll": [
+     "gsa",
+     "asylblg"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F268",
+   "kategorie": "Aufenthalt",
+   "titel": "Humanitärer Aufenthalt im Rentenalter",
+   "beschreibung": "Allein, 76 Jahre, humanitäre Aufenthaltserlaubnis (Paragraf unbekannt), kein Einkommen, Miete 450 €. Mit § 23 Abs. 1, § 25 Abs. 4 Satz 1 oder Abs. 5 gilt das AsylbLG (§ 1 Abs. 1 Nr. 3), sonst Grundsicherung im Alter (Bedarf 1.013 €): beide „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1950,
+    "bezug": {},
+    "aufenthalt": "human"
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "möglich",
+     "bedarf": 1013
+    },
+    "asylblg": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 4, 5: leistungsberechtigt mit Aufenthaltsgestattung, Duldung oder vollziehbarer Ausreisepflicht; Nr. 3: bestimmte humanitäre Aufenthaltserlaubnisse (§ 23 Abs. 1, § 25 Abs. 4 Satz 1, § 25 Abs. 5)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 23 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__23.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Leistungsberechtigte nach § 1 AsylbLG erhalten keine Sozialhilfe; Abs. 3: Ausschluss von Ausländern ohne Aufenthaltsrecht oder nur zur Arbeitsuche, Rückausnahme nach 5 Jahren"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 41 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__41.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Altersgrenze nach Geburtsjahr (1959: 66 Jahre und 2 Monate, 1960: 66 Jahre und 4 Monate, 1961: 66 Jahre und 6 Monate); Abs. 3: dauerhaft voll erwerbsgemindert ab 18"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "asylblg"
+    ],
+    "voll": [
+     "gsa",
+     "asylblg"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F269",
+   "kategorie": "Aufenthalt",
+   "titel": "Grenzfall EU-Bürger ohne Arbeit, unter 5 Jahren",
+   "grenzfall": "5 Jahre gewöhnlicher Aufenthalt (EU-Bürger)",
+   "grenze": "§ 7 Abs. 1 Satz 4 SGB II: 5 Jahre",
+   "seite": "unter",
+   "beschreibung": "Allein, EU-Staatsangehörigkeit, unter 5 Jahren in Deutschland, keine Arbeit (auch früher nicht), kein Einkommen. Aufenthaltsrecht höchstens zur Arbeitsuche: kein Grundsicherungsgeld (§ 7 Abs. 1 Satz 2 Nr. 2 SGB II). Keine Rundfunk-Befreiung über Sozialleistungen.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "eu",
+    "euArbeit": "nein",
+    "euJahre": "unter5"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "rundfunk": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 FreizügG/EU",
+     "url": "https://www.gesetze-im-internet.de/freiz_gg_eu_2004/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 Nr. 1, 2: freizügigkeitsberechtigt als Arbeitnehmer oder Selbstständiger; Abs. 3: Erhalt des Status nur bei unfreiwilliger Arbeitslosigkeit u. a."
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4 Rundfunkbeitragsstaatsvertrag",
+     "url": "https://www.gesetze-bayern.de/Content/Document/RBeitrStV-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 3, 4: befreit auf Antrag mit Bescheid über Hilfe zum Lebensunterhalt, Grundsicherung im Alter, Grundsicherungsgeld (SGB II) oder Leistungen nach dem AsylbLG; Abs. 7: Nachweis durch Bescheid"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld",
+     "rundfunk"
+    ],
+    "voll": [
+     "ggeld",
+     "rundfunk"
+    ],
+    "pflege": [
+     "rundfunk"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F270",
+   "kategorie": "Aufenthalt",
+   "titel": "Grenzfall EU-Bürger ohne Arbeit, 5 Jahre und länger",
+   "grenzfall": "5 Jahre gewöhnlicher Aufenthalt (EU-Bürger)",
+   "grenze": "§ 7 Abs. 1 Satz 4 SGB II: 5 Jahre",
+   "seite": "ueber",
+   "beschreibung": "Wie F269, aber seit 5 Jahren oder länger gewöhnlicher Aufenthalt in Deutschland: Rückausnahme § 7 Abs. 1 Satz 4 SGB II. Grundsicherungsgeld 563 + 500 = 1.063 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "eu",
+    "euArbeit": "nein",
+    "euJahre": "ab5"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1063,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F271",
+   "kategorie": "Aufenthalt",
+   "titel": "EU-Bürger mit Arbeit (Aufstocker)",
+   "beschreibung": "Allein, EU-Staatsangehörigkeit, unter 5 Jahren, arbeitet: Lohn 600 €, Miete 500 €. Arbeitnehmer (§ 2 Abs. 2 Nr. 1 FreizügG/EU), kein Ausschluss. Freibetrag 100 + 84 + 24 = 208 €; Grundsicherungsgeld 1.063 − 392 = 671 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 600,
+      "n": 600,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "eu",
+    "euArbeit": "ja",
+    "euJahre": "unter5"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 671,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 FreizügG/EU",
+     "url": "https://www.gesetze-im-internet.de/freiz_gg_eu_2004/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 Nr. 1, 2: freizügigkeitsberechtigt als Arbeitnehmer oder Selbstständiger; Abs. 3: Erhalt des Status nur bei unfreiwilliger Arbeitslosigkeit u. a."
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F272",
+   "kategorie": "Aufenthalt",
+   "titel": "EU-Bürger hat früher gearbeitet, jetzt ohne Arbeit",
+   "beschreibung": "Allein, EU-Staatsangehörigkeit, unter 5 Jahren, hat in Deutschland gearbeitet, jetzt arbeitslos. Arbeitnehmerstatus bleibt nur bei unfreiwilliger Arbeitslosigkeit (§ 2 Abs. 3 FreizügG/EU): „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "eu",
+    "euArbeit": "ja",
+    "euJahre": "unter5"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "möglich",
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 FreizügG/EU",
+     "url": "https://www.gesetze-im-internet.de/freiz_gg_eu_2004/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 Nr. 1, 2: freizügigkeitsberechtigt als Arbeitnehmer oder Selbstständiger; Abs. 3: Erhalt des Status nur bei unfreiwilliger Arbeitslosigkeit u. a."
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F273",
+   "kategorie": "Aufenthalt",
+   "titel": "EU-Bürger im Rentenalter ohne Arbeit, unter 5 Jahren",
+   "beschreibung": "Allein, 76 Jahre, EU-Staatsangehörigkeit, unter 5 Jahren in Deutschland, keine Arbeit. Ausschluss nach § 23 Abs. 3 SGB XII: keine Grundsicherung im Alter.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1950,
+    "bezug": {},
+    "aufenthalt": "eu",
+    "euArbeit": "nein",
+    "euJahre": "unter5"
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 23 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__23.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Leistungsberechtigte nach § 1 AsylbLG erhalten keine Sozialhilfe; Abs. 3: Ausschluss von Ausländern ohne Aufenthaltsrecht oder nur zur Arbeitsuche, Rückausnahme nach 5 Jahren"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F275",
+   "kategorie": "Selbstständige",
+   "titel": "Selbstständig, Gewinn 400 € (EU-Bürger)",
+   "beschreibung": "Allein, EU-Staatsangehörigkeit, unter 5 Jahren, selbstständig mit 400 € Gewinn im Monat, Miete 500 €. Selbstständige sind freizügigkeitsberechtigt (§ 2 Abs. 2 Nr. 2 FreizügG/EU). Freibetrag wie bei Lohn: 100 + 60 = 160 €; Grundsicherungsgeld 1.063 − 240 = 823 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "selbst",
+      "b": 400,
+      "n": 400,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "eu",
+    "euArbeit": "nein",
+    "euJahre": "unter5"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 823,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 FreizügG/EU",
+     "url": "https://www.gesetze-im-internet.de/freiz_gg_eu_2004/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 Nr. 1, 2: freizügigkeitsberechtigt als Arbeitnehmer oder Selbstständiger; Abs. 3: Erhalt des Status nur bei unfreiwilliger Arbeitslosigkeit u. a."
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F276",
+   "kategorie": "Selbstständige",
+   "titel": "Selbstständig ohne Gewinn",
+   "beschreibung": "Allein, 41 Jahre, selbstständig, zurzeit kein Gewinn, Miete 500 €. Grundsicherungsgeld 563 + 500 = 1.063 € (vorläufig, § 41a SGB II).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "selbst",
+      "b": 0,
+      "n": 0,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1063,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__9.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: hilfebedürftig, wer seinen Bedarf nicht aus zu berücksichtigendem Einkommen oder Vermögen decken kann"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F277",
+   "kategorie": "Selbstständige",
+   "titel": "Selbstständig mit 2.500 € Gewinn",
+   "beschreibung": "Allein, 41 Jahre, Gewinn 2.500 € im Monat, Miete 500 €. Freibetrag höchstens 348 €; anrechenbar 2.152 € weit über dem Bedarf von 1.063 €: unwahrscheinlich.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "selbst",
+      "b": 2500,
+      "n": 2500,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__9.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: hilfebedürftig, wer seinen Bedarf nicht aus zu berücksichtigendem Einkommen oder Vermögen decken kann"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F280",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Gezahlter Unterhalt mit Titel wird abgezogen",
+   "beschreibung": "Allein, 41 Jahre, Lohn 1.200 € brutto / 900 € netto, zahlt laut Jugendamtsurkunde 300 € Unterhalt für ein Kind, Miete 500 €. Freibetrag 348 €; Unterhalt mit Titel abzusetzen (§ 11b Abs. 1 Satz 1 Nr. 7). Anrechenbar 900 − 348 − 300 = 252 €; Grundsicherungsgeld 1.063 − 252 = 811 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1200,
+      "n": 900,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "uzBetrag": 300,
+    "uzTitel": true,
+    "uzAn": "k1"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 811,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 7: Aufwendungen zur Erfüllung gesetzlicher Unterhaltspflichten bis zu dem in einem Unterhaltstitel oder einer notariell beurkundeten Unterhaltsvereinbarung festgelegten Betrag"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F281",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Gezahlter Unterhalt ohne Titel wird nicht abgezogen",
+   "beschreibung": "Wie F280, aber ohne Titel oder notarielle Vereinbarung: kein Abzug nach § 11b Abs. 1 Satz 1 Nr. 7. Anrechenbar 900 − 348 = 552 €; Grundsicherungsgeld 1.063 − 552 = 511 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1200,
+      "n": 900,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "uzBetrag": 300,
+    "uzAn": "k1"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 511,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 7: Aufwendungen zur Erfüllung gesetzlicher Unterhaltspflichten bis zu dem in einem Unterhaltstitel oder einer notariell beurkundeten Unterhaltsvereinbarung festgelegten Betrag"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F282",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Eigener Trennungsunterhalt als Einkommen",
+   "beschreibung": "Allein, 41 Jahre, bekommt 400 € Trennungsunterhalt, sonst kein Einkommen, Miete 500 €. Unterhalt ist Einkommen (§ 11 SGB II), ohne Freibetrag für Arbeit, minus Versicherungspauschale 30 €: 370 €. Grundsicherungsgeld 1.063 − 370 = 693 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "unt",
+      "b": 400,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 693,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6 Bürgergeld-Verordnung (Grundsicherungsgeld-Verordnung)",
+     "url": "https://www.gesetze-im-internet.de/alg_ii-v_2008/__6.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1: Pauschale 30 € für private Versicherungen vom Einkommen Volljähriger"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F283",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Kindesunterhalt über dem Bedarf des Kindes",
+   "beschreibung": "Allein, Kind 3 Jahre bekommt 800 € Unterhalt, Mutter ohne Einkommen, Kindergeld 259 €, Warmmiete 650 €. Bedarf des Kindes 357 + 325 = 682 €: Unterhalt zählt nur bis 682 € (Überschuss bleibt beim Kind). Kindergeld braucht das Kind nicht mehr: Einkommen der Mutter, minus 30 € Pauschale = 229 €. Bedarf 1.772,68 €; Grundsicherungsgeld 1.772,68 € − 682 − 229 = 861,68 € (kein Sofortzuschlag: Bedarf des Kindes gedeckt).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "einkommen": [],
+    "miete": 650,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kidsU6": 1,
+    "kidsAlter": true,
+    "unterhalt": 800
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 861.68,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1773
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6 Bürgergeld-Verordnung (Grundsicherungsgeld-Verordnung)",
+     "url": "https://www.gesetze-im-internet.de/alg_ii-v_2008/__6.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1: Pauschale 30 € für private Versicherungen vom Einkommen Volljähriger"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3: Mehrbedarf Alleinerziehende 36 % bei einem Kind unter 7, sonst 12 % je Kind, höchstens 60 % der Stufe 1"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F285",
+   "kategorie": "Abhängigkeiten",
+   "titel": "Grundsicherung im Alter bleibt neben möglichem Wohngeld",
+   "beschreibung": "Allein, 71 Jahre, Rente 1.000 € brutto / 890 € netto, Warmmiete 600 €. Grundsicherung 563 + 600 − 890 = 273 €. Auch wenn Wohngeld möglich wäre: kein Vorrang wie § 12a SGB II, nicht bezogenes Wohngeld ist kein Einkommen (BSG B 8 SO 2/20 R). Karte bleibt „wahrscheinlich“ mit 273 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 1000,
+      "n": 890,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 273,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1163
+    },
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Rechtsprechung",
+     "quelle": "BSG, Urteil vom 23.03.2021, B 8 SO 2/20 R",
+     "url": "https://www.bsg.bund.de/SharedDocs/Entscheidungen/DE/2021/2021_03_23_B_08_SO_02_20_R.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Grundsicherung im Alter darf nicht mit Verweis auf mögliches Wohngeld abgelehnt werden; nicht bezogenes Wohngeld ist kein Einkommen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 42 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__42.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bedarfe: Regelbedarf, Mehrbedarfe, Unterkunft und Heizung"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "wohngeld"
+    ],
+    "voll": [
+     "gsa",
+     "wohngeld"
+    ],
+    "pflege": [
+     "gsa",
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F286",
+   "kategorie": "Abhängigkeiten",
+   "titel": "Wohngeld läuft: Grundsicherungsgeld nur „möglich“",
+   "beschreibung": "Allein, 41 Jahre, kein Einkommen, Warmmiete 500 €, bekommt schon Wohngeld. Wohngeld und Grundsicherungsgeld schließen sich aus (§ 7 Abs. 1 WoGG); der Wechsel kann sich lohnen, der Betrag hängt vom Wohngeld ab: „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "wohngeld": true
+    }
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und 5: kein Wohngeld bei Bezug von Grundsicherungsgeld bzw. Grundsicherung im Alter"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 2 Nr. 2: Wohngeld und Kinderzuschlag gehen vor, wenn dadurch die Hilfebedürftigkeit vermieden wird"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F287",
+   "kategorie": "Abhängigkeiten",
+   "titel": "Grundsicherungsgeld läuft: Rundfunk befreit, kein Wohngeld",
+   "beschreibung": "Allein, 41 Jahre, bekommt Grundsicherungsgeld. Rundfunk-Befreiung mit dem Bescheid (§ 4 Abs. 1 Nr. 3 RBeitrStV): wahrscheinlich. Wohngeld ausgeschlossen (§ 7 Abs. 1 Satz 1 Nr. 1 WoGG).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "grundsicherungsgeld": true
+    }
+   },
+   "erwartet": {
+    "rundfunk": {
+     "einstufung": "wahrscheinlich"
+    },
+    "wohngeld": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "hlu": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4 Rundfunkbeitragsstaatsvertrag",
+     "url": "https://www.gesetze-bayern.de/Content/Document/RBeitrStV-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 3, 4: befreit auf Antrag mit Bescheid über Hilfe zum Lebensunterhalt, Grundsicherung im Alter, Grundsicherungsgeld (SGB II) oder Leistungen nach dem AsylbLG; Abs. 7: Nachweis durch Bescheid"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und 5: kein Wohngeld bei Bezug von Grundsicherungsgeld bzw. Grundsicherung im Alter"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Wer nach dem SGB II leistungsberechtigt ist, erhält keine Hilfe zum Lebensunterhalt"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "rundfunk",
+     "wohngeld",
+     "hlu"
+    ],
+    "voll": [
+     "rundfunk",
+     "wohngeld",
+     "hlu"
+    ],
+    "pflege": [
+     "rundfunk",
+     "wohngeld",
+     "hlu"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F288",
+   "kategorie": "Abhängigkeiten",
+   "titel": "Kinderzuschlag läuft, Lücke kleiner als Kinderzuschlag und Wohngeld",
+   "beschreibung": "Paar, Kinder 15 und 10, Lohn 2.000 € brutto / 1.500 € netto, Kindergeld 2 × 259 €, Warmmiete 900 €, Kinderzuschlag läuft. Bedarf 2 × 506 + 471 + 390 + 900 = 2.773 €. Freibetrag 378 €, Lücke 2.773 − 1.122 − 518 = 1.133 €. Der laufende Kinderzuschlag (bis 2 × 297 €) zählt als Einkommen der Kinder; mit Wohngeld kann der Bedarf gedeckt sein (§ 6a Abs. 1 Nr. 3 BKGG, § 12a SGB II): „möglich“.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2000,
+      "n": 1500,
+      "p": 1
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true,
+     "kiz": true
+    },
+    "kids14": 1,
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "möglich",
+     "bedarf": 2773
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 3: Kinderzuschlag nur, wenn mit ihm (und Wohngeld) Hilfebedürftigkeit vermieden wird; Abs. 2: Höchstbetrag 297 € je Kind; Abs. 7: Bewilligung für sechs Monate"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 2 Nr. 2: Wohngeld und Kinderzuschlag gehen vor, wenn dadurch die Hilfebedürftigkeit vermieden wird"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F289",
+   "kategorie": "Abhängigkeiten",
+   "titel": "Kinderzuschlag läuft, Lücke deutlich größer",
+   "beschreibung": "Paar, Kinder 15 und 10, Lohn 1.300 € brutto / 1.058 € netto, Kindergeld 2 × 259 €, Warmmiete 900 €, Kinderzuschlag läuft. Freibetrag 330 €; Lücke 2.773 − 728 − 518 = 1.527 € (mit Sofortzuschlag 1.577 €). Auch nach Abzug des höchsten Kinderzuschlags (594 €) und Wohngeld bleibt Bedarf: wahrscheinlich.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1300,
+      "n": 1058,
+      "p": 1
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true,
+     "kiz": true
+    },
+    "kids14": 1,
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "bedarf": 2773
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 3: Kinderzuschlag nur, wenn mit ihm (und Wohngeld) Hilfebedürftigkeit vermieden wird; Abs. 2: Höchstbetrag 297 € je Kind; Abs. 7: Bewilligung für sechs Monate"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 2 Nr. 2: Wohngeld und Kinderzuschlag gehen vor, wenn dadurch die Hilfebedürftigkeit vermieden wird"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F290",
+   "kategorie": "Abhängigkeiten",
+   "titel": "Alleinstehend ohne Einkommen: Rundfunk folgt dem Grundsicherungsgeld",
+   "beschreibung": "Allein, 41 Jahre, kein Einkommen, Warmmiete 500 €: Grundsicherungsgeld wahrscheinlich (1.063 €). Die Rundfunk-Befreiung gibt es erst mit dem Bescheid: „möglich“. Keine Asylbewerberleistungen, keine Hilfe zum Lebensunterhalt.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1063,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    },
+    "rundfunk": {
+     "einstufung": "möglich"
+    },
+    "asylblg": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "hlu": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "gsa": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 4 Rundfunkbeitragsstaatsvertrag",
+     "url": "https://www.gesetze-bayern.de/Content/Document/RBeitrStV-4",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1, 3, 4: befreit auf Antrag mit Bescheid über Hilfe zum Lebensunterhalt, Grundsicherung im Alter, Grundsicherungsgeld (SGB II) oder Leistungen nach dem AsylbLG; Abs. 7: Nachweis durch Bescheid"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Wer nach dem SGB II leistungsberechtigt ist, erhält keine Hilfe zum Lebensunterhalt"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld",
+     "rundfunk",
+     "asylblg",
+     "hlu",
+     "gsa"
+    ],
+    "voll": [
+     "ggeld",
+     "rundfunk",
+     "asylblg",
+     "hlu",
+     "gsa"
+    ],
+    "pflege": [
+     "rundfunk",
+     "hlu",
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F295",
+   "kategorie": "Jahreswechsel",
+   "titel": "2026: Kindergeld 259 € im Grundsicherungsgeld (Paar, 3 Kinder)",
+   "beschreibung": "Paar, Kinder 3, 10 und 15 Jahre, kein Einkommen, Warmmiete 950 €, Rechentag November 2026. Bedarf 1.012 + 357 + 390 + 471 + 950 = 3.180 €. Kindergeld 2026: 3 × 259 € (267 € nur nach Verkündung, nicht 2026). Lücke 2.403 € + 3 × 25 € Sofortzuschlag = 2.478 €.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 3,
+    "einkommen": [],
+    "miete": 950,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kidsU6": 1,
+    "kids14": 1,
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 2478,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 3180
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 66 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__66.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Kindergeld 259 € je Kind (ab 2026); der Entwurf 267 € für 2027 ist nicht verkündet"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F296",
+   "kategorie": "Jahreswechsel",
+   "titel": "Jahr des 50. Geburtstags: Vermögen 15.000 €",
+   "grenzfall": "Vermögensfreibetrag im Jahr des 50. Geburtstags",
+   "grenze": "§ 12 Abs. 2 Satz 2 SGB II: 12.500 / 20.000 €",
+   "seite": "unter",
+   "beschreibung": "Allein, Jahrgang 1976 (im November 2026 49 oder 50), Vermögen 15.000 €, kein Einkommen. Freibetrag 12.500 € (noch 49) oder 20.000 € (ab dem Monat des 50. Geburtstags, § 12 Abs. 2 Satz 2 SGB II): „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 15000,
+    "gebJahr": 1976,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "möglich",
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F297",
+   "kategorie": "Jahreswechsel",
+   "titel": "Jahr des 30. Geburtstags: Vermögen 10.001 €",
+   "grenzfall": "Vermögensfreibetrag im Jahr des 30. Geburtstags",
+   "grenze": "§ 12 Abs. 2 Satz 2 SGB II: 5.000 / 10.000 €",
+   "seite": "ueber",
+   "beschreibung": "Allein, Jahrgang 1996 (29 oder 30), Vermögen 10.001 €: über beiden möglichen Freibeträgen (5.000 / 10.000 €). Unwahrscheinlich.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 10001,
+    "gebJahr": 1996,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12 SGB II (Fassung ab 1.7.2026)",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Freibetrag je Person bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 31. Lebensjahr 10.000 €, ab dem 41. 12.500 €, ab dem 51. 20.000 €; „Der erhöhte Freibetrag gilt ab Beginn des Monats, in dem die jeweilige Altersgrenze ... erreicht wird“; nicht ausgeschöpfte Freibeträge übertragbar"
+    },
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Vermögensfreibeträge 5.000/10.000/12.500/20.000 € nach Alter, je Person, übertragbar"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F298",
+   "kategorie": "Jahreswechsel",
+   "titel": "2026: Regelaltersgrenze Jahrgang 1959 erreicht (Rentnerpaar)",
+   "beschreibung": "Paar ohne Kinder, ältere Person Jahrgang 1959 (Regelaltersgrenze 66 J. 2 M., erreicht 2025/2026), beide nur Rente: 600 € brutto / 534 € netto und 400 € / 356 €, Warmmiete 600 €. Altersrentner-Paar: Grundsicherung 1.612 − 890 = 722 €, kein Grundsicherungsgeld.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 600,
+      "n": 534,
+      "p": 1
+     },
+     {
+      "art": "rente",
+      "b": 400,
+      "n": 356,
+      "p": 2
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1959,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 722,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1612
+    },
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 41 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__41.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Altersgrenze nach Geburtsjahr (1959: 66 Jahre und 2 Monate, 1960: 66 Jahre und 4 Monate, 1961: 66 Jahre und 6 Monate); Abs. 3: dauerhaft voll erwerbsgemindert ab 18"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 235 SGB VI",
+     "url": "https://www.gesetze-im-internet.de/sgb_6/__235.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: Anhebung der Regelaltersgrenze, Jahrgang 1959 um 14, 1960 um 16, 1961 um 18 Monate"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa",
+     "ggeld"
+    ],
+    "voll": [
+     "gsa",
+     "ggeld"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F219",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Lohn 300 € und Unterhalt 400 €: keine zweite Versicherungspauschale",
+   "beschreibung": "Allein, 41 Jahre, Lohn 300 €, Trennungsunterhalt 400 €, Miete 500 €. Der Grundabsetzbetrag 100 € (§ 11b Abs. 2) enthält die Versicherungspauschale; neben Lohn über 100 € keine weitere Pauschale. Freibetrag 100 + 40 = 140 €; anrechenbar 160 + 400 = 560 €; Grundsicherungsgeld 1.063 − 560 = 503 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 300,
+      "n": 300,
+      "p": 1
+     },
+     {
+      "art": "unt",
+      "b": 400,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 503,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6 Bürgergeld-Verordnung (Grundsicherungsgeld-Verordnung)",
+     "url": "https://www.gesetze-im-internet.de/alg_ii-v_2008/__6.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1: Pauschale 30 € für private Versicherungen vom Einkommen Volljähriger"
+    },
+    {
+     "art": "Fachliche Weisung",
+     "quelle": "Bundesagentur für Arbeit, Fachliche Weisungen §§ 11–11b SGB II",
+     "url": "https://www.arbeitsagentur.de/datei/fw-p11-11b-sgb-ii-stand-01072023_ba044381.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Rz. 11.155: Grundabsetzbetrag nur vom Erwerbseinkommen; nicht gedeckte Absetzbeträge nach § 11b Abs. 1 Nr. 3 und 4 (Versicherungen) vom anderen Einkommen; Beispiel 40 € Lohn, 150 € Unterhalt, Rest 25 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F235",
+   "kategorie": "Vermögen",
+   "titel": "Grundsicherung im Alter mit Auto im Wert von 20.000 €",
+   "beschreibung": "Allein, 71 Jahre, Rente 700 € brutto / 623 € netto, Miete 450 €, sonst kein Vermögen, Auto 20.000 € wert, ohne Merkzeichen. Ein Auto ist im SGB XII nicht allgemein geschützt (§ 90 Abs. 2 SGB XII), Wert über dem Schonbetrag von 10.000 €: Grundsicherung nur bei Härte (§ 90 Abs. 3). Nicht „wahrscheinlich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 700,
+      "n": 623,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {},
+    "autoWert": 20000
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "nicht wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 90 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__90.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: gesamtes verwertbares Vermögen; Abs. 2: abschließende Liste geschützter Werte (ein Auto ist nicht genannt); Abs. 3: Härte"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 Verordnung zur Durchführung des § 90 Abs. 2 Nr. 9 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/bshg_88abs2dv_1988/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1: 10.000 € für jede volljährige Person, 500 € für jede überwiegend unterhaltene Person"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F236",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Paar, beide mit Lohn 600 €: Freibetrag je Person",
+   "beschreibung": "Paar, 41 Jahre, beide arbeiten (je 600 €), Warmmiete 600 €. Freibetrag je Person 100 + 84 + 24 = 208 €, zusammen 416 €. Anrechenbar 1.200 − 416 = 784 €; Bedarf 2 × 506 + 600 = 1.612 €; Grundsicherungsgeld 828 €.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 600,
+      "n": 600,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 600,
+      "n": 600,
+      "p": 2
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 828,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1612
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F237",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Lohn 10 € und Unterhalt 400 €: Rest der Versicherungspauschale",
+   "beschreibung": "Allein, 41 Jahre, Minijob 10 €, Trennungsunterhalt 400 €, Miete 500 €. Der Grundabsetzbetrag deckt nur 10 € der Pauschale; die übrigen 20 € gehen vom Unterhalt ab (Fachliche Weisungen Rz. 11.155, Beispiel 40 € Lohn / 150 € Unterhalt). Anrechenbar 380 €; Grundsicherungsgeld 1.063 − 380 = 683 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 10,
+      "n": 10,
+      "p": 1
+     },
+     {
+      "art": "unt",
+      "b": 400,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 683,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Fachliche Weisung",
+     "quelle": "Bundesagentur für Arbeit, Fachliche Weisungen §§ 11–11b SGB II",
+     "url": "https://www.arbeitsagentur.de/datei/fw-p11-11b-sgb-ii-stand-01072023_ba044381.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Rz. 11.155: Grundabsetzbetrag nur vom Erwerbseinkommen; nicht gedeckte Absetzbeträge nach § 11b Abs. 1 Nr. 3 und 4 (Versicherungen) vom anderen Einkommen; Beispiel 40 € Lohn, 150 € Unterhalt, Rest 25 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6 Bürgergeld-Verordnung (Grundsicherungsgeld-Verordnung)",
+     "url": "https://www.gesetze-im-internet.de/alg_ii-v_2008/__6.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1: Pauschale 30 € für private Versicherungen vom Einkommen Volljähriger"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F238",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Paar: Versicherungspauschale höchstens bis zum eigenen Einkommen",
+   "beschreibung": "Paar, 41 Jahre: Person 1 bekommt 20 € Unterhalt, Person 2 Lohn 600 €, Warmmiete 600 €. Pauschale 30 € nur bis zur Höhe des Einkommens von Person 1 (20 €); der Rest mindert nicht den Lohn des Partners. Anrechenbar 0 + (600 − 208) = 392 €; Grundsicherungsgeld 1.612 − 392 = 1.220 €.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "unt",
+      "b": 20,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 600,
+      "n": 600,
+      "p": 2
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1220,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1612
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6 Bürgergeld-Verordnung (Grundsicherungsgeld-Verordnung)",
+     "url": "https://www.gesetze-im-internet.de/alg_ii-v_2008/__6.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 1: Pauschale 30 € für private Versicherungen vom Einkommen Volljähriger"
+    },
+    {
+     "art": "Fachliche Weisung",
+     "quelle": "Bundesagentur für Arbeit, Fachliche Weisungen §§ 11–11b SGB II",
+     "url": "https://www.arbeitsagentur.de/datei/fw-p11-11b-sgb-ii-stand-01072023_ba044381.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Rz. 11.155: Grundabsetzbetrag nur vom Erwerbseinkommen; nicht gedeckte Absetzbeträge nach § 11b Abs. 1 Nr. 3 und 4 (Versicherungen) vom anderen Einkommen; Beispiel 40 € Lohn, 150 € Unterhalt, Rest 25 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F257",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Grundrentenfreibetrag nur auf die gesetzliche Rente, Betriebsrente eigener Freibetrag",
+   "beschreibung": "Allein, 71 Jahre, gesetzliche Rente 600 € brutto / 535 € netto mit 33 Jahren Grundrentenzeiten, Betriebsrente 200 €, Miete 450 €. Grundrentenfreibetrag aus 600 €: 100 + 150 = 250 €; Freibetrag Betriebsrente (§ 82 Abs. 4): 100 + 30 = 130 €. Einkommen 735 − 250 − 130 = 355 €; Grundsicherung 1.013 − 355 = 658 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 800,
+      "n": 735,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {},
+    "zusatzRente": 200,
+    "grundrente33": true
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 658,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1013
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82a SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: mit 33 Jahren Grundrentenzeiten 100 € + 30 % der darüber liegenden gesetzlichen Rente frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 1: 30 % des Einkommens aus Tätigkeit frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €); Abs. 4: zusätzliche Altersvorsorge 100 € + 30 % des Rests, höchstens 281,50 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F258",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Kleine Riester-Rente 50 €: Freibetrag höchstens die Rente selbst",
+   "beschreibung": "Allein, 71 Jahre, Renten zusammen 750 € (nach Kranken- und Pflegeversicherung), davon 50 € Riester-Rente, Miete 450 €. Freibetrag § 82 Abs. 4: 100 €, aber nicht mehr als die Riester-Rente (50 €). Einkommen 700 €; Grundsicherung 1.013 − 700 = 313 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 750,
+      "n": 750,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {},
+    "zusatzRente": 50
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 313,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1013
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 1: 30 % des Einkommens aus Tätigkeit frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €); Abs. 4: zusätzliche Altersvorsorge 100 € + 30 % des Rests, höchstens 281,50 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F259",
+   "kategorie": "Hilfe zum Lebensunterhalt",
+   "titel": "Rentnerin mit Kind: Unterhalt deckt den Bedarf des Kindes",
+   "beschreibung": "Wie F256, das Kind bekommt aber 600 € Unterhalt. Bedarf des Kindes 390 + 300 = 690 €: gedeckt durch Unterhalt und 90 € Kindergeld; der Rest des Kindergelds (169 €) ist Einkommen der Mutter (§ 82 Abs. 1 Satz 4 SGB XII). Für das Kind keine Hilfe zum Lebensunterhalt. Grundsicherung der Mutter 563 + 67,56 + 300 − 623 − 169 = 138,56 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 700,
+      "n": 623,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kidsAlter": true,
+    "unterhalt": 600
+   },
+   "erwartet": {
+    "hlu": {
+     "einstufung": "nicht wahrscheinlich"
+    },
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 138.56,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 1621
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 27 und § 19 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__27.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Hilfe zum Lebensunterhalt für Personen, die ihren Lebensunterhalt nicht decken und nicht nach dem SGB II oder dem Vierten Kapitel leistungsberechtigt sind (§ 19 Abs. 1, § 21 SGB XII)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3 Satz 1: 30 % des Einkommens aus Tätigkeit frei, höchstens 50 % der Regelbedarfsstufe 1 (281,50 €); Abs. 4: zusätzliche Altersvorsorge 100 € + 30 % des Rests, höchstens 281,50 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3: Mehrbedarf Alleinerziehende 36 % bei einem Kind unter 7, sonst 12 % je Kind, höchstens 60 % der Stufe 1"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "hlu",
+     "gsa"
+    ],
+    "voll": [
+     "hlu",
+     "gsa"
+    ],
+    "pflege": [
+     "hlu",
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F278",
+   "kategorie": "Selbstständige",
+   "titel": "EU-Bürger, selbstständig in der Anlaufphase ohne Gewinn",
+   "beschreibung": "Allein, EU-Staatsangehörigkeit, unter 5 Jahren, selbstständig tätig, zurzeit noch kein Gewinn, Miete 500 €. Als Selbstständiger freizügigkeitsberechtigt (§ 2 Abs. 2 Nr. 2 FreizügG/EU), kein Ausschluss nach § 7 Abs. 1 Satz 2 Nr. 2 SGB II. Ob die Tätigkeit tatsächlich ausgeübt wird, prüft das Jobcenter: nicht „unwahrscheinlich“, Bedarf 1.063 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "selbst",
+      "b": 0,
+      "n": 0,
+      "p": 1
+     }
+    ],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {},
+    "aufenthalt": "eu",
+    "euArbeit": "nein",
+    "euJahre": "unter5"
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "bedarf": 1063
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 FreizügG/EU",
+     "url": "https://www.gesetze-im-internet.de/freiz_gg_eu_2004/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 Nr. 1, 2: freizügigkeitsberechtigt als Arbeitnehmer oder Selbstständiger; Abs. 3: Erhalt des Status nur bei unfreiwilliger Arbeitslosigkeit u. a."
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 1 Nr. 1 und § 7a: Altersgrenze; Abs. 1 Satz 2 Nr. 2 und 3: Ausschluss von EU-Bürgern ohne Aufenthaltsrecht oder nur zur Arbeitsuche und von Leistungsberechtigten nach § 1 AsylbLG; Satz 4: Rückausnahme nach 5 Jahren gewöhnlichem Aufenthalt; Abs. 4: Ausschluss bei Altersrente"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F279",
+   "kategorie": "Abhängigkeiten",
+   "titel": "Vorrang: Kinderzuschlag und Wohngeld decken den Bedarf, kein Betrag Grundsicherungsgeld",
+   "grenzfall": "Vorrang Wohngeld und Kinderzuschlag",
+   "grenze": "§ 12a SGB II: Bedarf durch vorrangige Leistungen gedeckt",
+   "seite": "ueber",
+   "beschreibung": "Merkblatt Kinderzuschlag 1.3, Beispiel 1 (wie F16): Ehepaar, Kinder 11 und 16, Warmmiete 900 €, Lohn 2.700 € brutto (zu berücksichtigen 1.600 €). Bedarf 2.773 €; Lücke ohne vorrangige Leistungen 2.773 − 1.600 − 518 = 655 €. Wohngeld 450 € + Kinderzuschlag 594 € decken sie: Grundsicherungsgeld geht nach (§ 12a SGB II). Die Karte darf dann keinen Betrag nennen (sonst rechnen Laien ihn zu Wohngeld und Kinderzuschlag dazu).",
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2700,
+      "n": 1978,
+      "p": 1
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kids14": 1,
+    "kidsAlter": true
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "nicht wahrscheinlich",
+     "bedarf": 2773,
+     "ohneText": [
+      "schaetz.eins",
+      "schaetz.spanne",
+      "schaetz.bis",
+      "schaetz.mind"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abschnitt 1.3, Beispiel 1: Bedarf 2.773 €, Wohngeld 450 €, Kinderzuschlag 594 €, Gesamteinkommen 3.162 € deckt den Bedarf"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 12a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__12a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 2 Nr. 2: Wohngeld und Kinderzuschlag gehen vor, wenn dadurch die Hilfebedürftigkeit vermieden wird"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: 100 € Grundabsetzbetrag; Abs. 3: 20 % von 100 bis 520 €, 30 % von 520 bis 1.000 €, 10 % von 1.000 bis 1.200 € (1.500 € mit minderjährigem Kind)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  }
+ ]
+}

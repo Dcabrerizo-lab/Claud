@@ -1,0 +1,13 @@
+{
+ "hinweis": "Mindestwerte der Fallbibliothek (tools/fallbibliothek-abdeckung.js, test/test-fallbibliothek-abdeckung.js). Stand 12.12.2026: 305 Fälle (Start 30 Fälle: Mutationstest 6,2 %, eigene 4,2 %). Nur nach oben anpassen, nie senken. Mutationsquoten in Prozent (eigene Fehler: Stichprobe 1500, Seed 20261212).",
+ "mutation": { "altQuoteMin": 69.5, "eigenQuoteMin": 22.7 },
+ "grenzen": {
+  "mitFall": 86,
+  "beideSeiten": 59
+ },
+ "karten": {
+  "start": 81,
+  "voll": 81,
+  "pflege": 41
+ }
+}

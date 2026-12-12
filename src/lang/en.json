@@ -660,6 +660,7 @@
   "t.ausweis.laeuft": "Your application is already in progress. If the decision is wrong, you can object within one month.",
   "t.emrente.unklar": "If you have been sick for a long time, have it checked whether a Erwerbsminderungsrente is possible. The Rentenversicherung checks this, often after rehab. If your Krankengeld ends soon, advice from the Rentenversicherung or a social counselling service helps.",
   "t.gsa.grenz": "Whether retirement age has been reached depends on the month of birth. Before that the Jobcenter is responsible.",
+  "t.rag.grenz": "Whether the standard retirement age has already been reached depends on the month of birth.",
   "t.bafoeg.betrieb": "There is no BAföG for in-company training, but Berufsausbildungsbeihilfe.",
   "t.bab.kind": "The child applies for Berufsausbildungsbeihilfe at the Agentur für Arbeit. It is usually only paid if the child does not live with the parents.",
   "t.but.inhaltKlein": "This includes {teil} per month for sport, music or culture, lunch and outings at the Kita.",

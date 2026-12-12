@@ -84,6 +84,9 @@ const zukZahl = {}; // Haushalte mit künftiger vorrangiger Leistung (Arbeitslos
 // RASTER_BEISPIELE=datei.json: bis zu 200 Beispiele je Abweichungsart in die Datei schreiben (zur fachlichen Klärung)
 const alle = {};
 const melde = (art, e, info) => { fehler[art] = fehler[art] || { anzahl: 0, beispiel: null }; fehler[art].anzahl++; if (!fehler[art].beispiel) fehler[art].beispiel = { e, info }; if (process.env.RASTER_BEISPIELE) { alle[art] = alle[art] || []; if (alle[art].length < 200) alle[art].push({ e: JSON.parse(JSON.stringify(e)), info }); } };
+// Grundsicherungsgeld: ein Betrag oder (Lohn eines Kindes, Brutto unbekannt; seit 12.12.2026) eine Spanne, als Text „a“ oder „a–b“
+const betragGg = (r, eins, spanne) => { const x = r.tx.find((t) => t[0] === eins || t[0] === spanne); return x ? (x[0] === eins ? String(x[1].a.eur) : x[1].a.eur + '–' + x[1].b.eur) : null; };
+const sollGg = (g) => { const lo = r10c(g.luecke), hi = r10c(g.lueckeHi == null ? g.luecke : g.lueckeHi); return hi > lo ? lo + '–' + hi : String(lo); };
 const zahlAus = (r, key, feld) => { const x = r.tx.find((t) => t[0] === key); return x && x[1] && x[1][feld] ? x[1][feld].eur : null; };
 
 function pruefe(e) {
@@ -106,8 +109,8 @@ function pruefe(e) {
   const wB = Ref.wohngeld(h), wgLo = (wB.level === 'ja' || wB.level === 'vielleicht') && wB.betrag && wB.betrag[0] >= 10 ? wB.betrag[0] : 0;
   gg.level = Ref.kappe(e, 'ggeld', gg.level, gg0.luecke, wgLo);
   if (e2) {
-    const g2 = Ref.grundsicherungsgeld(h2), s2 = zahlAus(r.ggeld, 'zuk.betragEins', 'a');
-    if (gg0.level !== 'na' && !(gg0.level === 'nein' && g2.level === 'nein') && g2.level === 'ja' && s2 !== r10c(g2.luecke)) melde('Grundsicherungsgeld: Betrag nach der neuen Leistung', e, { app: s2, ref: g2.luecke });
+    const g2 = Ref.grundsicherungsgeld(h2), s2 = betragGg(r.ggeld, 'zuk.betragEins', 'zuk.betragSpanne');
+    if (gg0.level !== 'na' && !(gg0.level === 'nein' && g2.level === 'nein') && g2.level === 'ja' && s2 !== sollGg(g2)) melde('Grundsicherungsgeld: Betrag nach der neuen Leistung', e, { app: s2, ref: sollGg(g2) });
   }
   if (r.ggeld.level !== gg.level) melde('Grundsicherungsgeld: Einstufung', e, { app: r.ggeld.level, ref: gg.level, ref2: gg });
   else if (gg.bedarf != null) {
@@ -115,8 +118,8 @@ function pruefe(e) {
     const tB = r.ggeld.tx.find((t) => /^bedarf/.test(t[0]) && t[1] && t[1].bedarf);
     const bApp = tB ? tB[1].bedarf.eur : null;
     if (bApp !== Math.round(gg.bedarf)) melde('Grundsicherungsgeld: Bedarf', e, { app: bApp, ref: Math.round(gg.bedarf) });
-    const s = zahlAus(r.ggeld, 'schaetz.eins', 'a');
-    if (gg0.level === 'ja' && s !== r10c(gg.luecke)) melde('Grundsicherungsgeld: geschätzter Betrag', e, { app: s, ref: gg.luecke });
+    const s = betragGg(r.ggeld, 'schaetz.eins', 'schaetz.spanne');
+    if (gg0.level === 'ja' && s !== sollGg(gg)) melde('Grundsicherungsgeld: geschätzter Betrag', e, { app: s, ref: sollGg(gg) });
   }
   // Wohngeld
   const w0 = Ref.wohngeld(h);
