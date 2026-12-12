@@ -1,0 +1,2164 @@
+{
+ "stand": "2026-12-12",
+ "rechentag": 2026.9,
+ "hinweis": "Fallbibliothek (Fahrplan 1e). Sollwerte stammen nur aus den Belegen (amtliche Rechner, amtliche Rechenbeispiele, Gesetzestext), nie aus der App. Liste für die Freigabe: docs/FALLBIBLIOTHEK.md (node tools/fallbibliothek-liste.js). Neuer Fehler gefunden → neuer Fall.",
+ "faelle": [
+  {
+   "id": "F01",
+   "kategorie": "Wohngeld",
+   "titel": "Rentnerpaar, Mietenstufe V",
+   "beschreibung": "Paar; Rente brutto 740 € und 880 €, Warmmiete 550 €, Mietenstufe V. Amtlicher Wohngeldrechner: 241 € im Monat.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "rente",
+    "art2": "rente",
+    "brutto": 1620,
+    "brutto2": 880,
+    "netto": 9000,
+    "miete": 550,
+    "mietstufe": "5",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 241,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Ergebnis 241 € für die Eingaben der Kurzbeschreibung (gespeichert in test/amtlich-wohngeld.json). Eingabe im Rechner: Bruttokaltmiete = Warmmiete minus Heizkostenkomponente, Werbungskosten-Pauschbetrag, Pauschalabzug Lohn 30 %, Rente 20 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F02",
+   "kategorie": "Wohngeld",
+   "titel": "Alleinstehend mit kleinem Lohn, Mietenstufe V",
+   "beschreibung": "Allein; Lohn brutto 970 €, Warmmiete 850 €, Mietenstufe V. Amtlicher Wohngeldrechner: 518 € im Monat.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto": 970,
+    "brutto2": 0,
+    "netto": 9000,
+    "miete": 850,
+    "mietstufe": "5",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 518,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Ergebnis 518 € für die Eingaben der Kurzbeschreibung (gespeichert in test/amtlich-wohngeld.json). Eingabe im Rechner: Bruttokaltmiete = Warmmiete minus Heizkostenkomponente, Werbungskosten-Pauschbetrag, Pauschalabzug Lohn 30 %, Rente 20 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F03",
+   "kategorie": "Wohngeld",
+   "titel": "Alleinerziehend, 1 Kind, Mietenstufe VI",
+   "beschreibung": "Allein, 1 Kind; Lohn brutto 1040 €, Warmmiete 1020 €, Mietenstufe VI. Amtlicher Wohngeldrechner: 755 € im Monat.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto": 1040,
+    "brutto2": 0,
+    "netto": 9000,
+    "miete": 1020,
+    "mietstufe": "6",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 755,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Ergebnis 755 € für die Eingaben der Kurzbeschreibung (gespeichert in test/amtlich-wohngeld.json). Eingabe im Rechner: Bruttokaltmiete = Warmmiete minus Heizkostenkomponente, Werbungskosten-Pauschbetrag, Pauschalabzug Lohn 30 %, Rente 20 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F04",
+   "kategorie": "Wohngeld",
+   "titel": "Paar, 3 Kinder, zwei Löhne, Mietenstufe VI",
+   "beschreibung": "Paar, 3 Kinder; Lohn brutto 2220 € und 860 €, Warmmiete 1230 €, Mietenstufe VI. Amtlicher Wohngeldrechner: 791 € im Monat.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 3,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto": 3080,
+    "brutto2": 860,
+    "netto": 9000,
+    "miete": 1230,
+    "mietstufe": "6",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 791,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Ergebnis 791 € für die Eingaben der Kurzbeschreibung (gespeichert in test/amtlich-wohngeld.json). Eingabe im Rechner: Bruttokaltmiete = Warmmiete minus Heizkostenkomponente, Werbungskosten-Pauschbetrag, Pauschalabzug Lohn 30 %, Rente 20 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F05",
+   "kategorie": "Wohngeld",
+   "titel": "Rentnerin allein, Mietenstufe IV",
+   "beschreibung": "Allein; Rente brutto 1330 €, Warmmiete 580 €, Mietenstufe IV. Amtlicher Wohngeldrechner: 227 € im Monat.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "kidsU6": 0,
+    "art1": "rente",
+    "art2": "rente",
+    "brutto": 1330,
+    "brutto2": 0,
+    "netto": 9000,
+    "miete": 580,
+    "mietstufe": "4",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 227,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Ergebnis 227 € für die Eingaben der Kurzbeschreibung (gespeichert in test/amtlich-gross-wohngeld.json). Eingabe im Rechner: Bruttokaltmiete = Warmmiete minus Heizkostenkomponente, Werbungskosten-Pauschbetrag, Pauschalabzug Lohn 30 %, Rente 20 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F06",
+   "kategorie": "Wohngeld",
+   "titel": "Grenzfall: knapp über der 10-€-Grenze (19 €)",
+   "grenzfall": "knapp über der Mindestgrenze von 10 € (§ 21 Nr. 1 WoGG)",
+   "beschreibung": "Allein, 1 Kind; Lohn brutto 3140 €, Warmmiete 1260 €, Mietenstufe III. Amtlicher Wohngeldrechner: 19 € im Monat.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto": 3140,
+    "brutto2": 0,
+    "netto": 9000,
+    "miete": 1260,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 19,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "toleranzGrund": "Wie test/test-amtlich.js: Die App zeigt eine Spanne; die obere Grenze (voller Pauschalabzug wie im amtlichen Rechner) muss dem auf 10 € gerundeten amtlichen Betrag auf 10 € entsprechen."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Ergebnis 19 € für die Eingaben der Kurzbeschreibung (gespeichert in test/amtlich-gross-wohngeld.json). Eingabe im Rechner: Bruttokaltmiete = Warmmiete minus Heizkostenkomponente, Werbungskosten-Pauschbetrag, Pauschalabzug Lohn 30 %, Rente 20 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F07",
+   "kategorie": "Wohngeld",
+   "titel": "Grenzfall: Einkommen knapp zu hoch (amtlich 0 €)",
+   "grenzfall": "knapp über der Einkommensgrenze",
+   "beschreibung": "Paar, 2 Kinder; Lohn brutto 4990 €, Warmmiete 920 €, Mietenstufe V. Amtlicher Wohngeldrechner: 0 € im Monat.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "kidsU6": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto": 4990,
+    "brutto2": 0,
+    "netto": 9000,
+    "miete": 920,
+    "mietstufe": "5",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht wahrscheinlich",
+     "betrag": 0,
+     "vergleich": "obere",
+     "rundung": 10,
+     "toleranz": 10,
+     "betragOptional": true,
+     "toleranzGrund": "Amtlich unter 10 € (§ 21 Nr. 1 WoGG: kein Wohngeld). Die App darf „unwahrscheinlich“ oder „möglich“ ohne Betrag sagen; zeigt sie einen Betrag, höchstens 10 € über 0 €."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "Wohngeldrechner des Bundesbauministeriums (BMWSB)",
+     "url": "https://www.bmwsb.bund.de/DE/wohnen/wohngeld/wohngeldrechner/wohngeldrechner-2025_node.html",
+     "abruf": "2026-11-14",
+     "fundstelle": "Ergebnis 0 € für die Eingaben der Kurzbeschreibung (gespeichert in test/amtlich-gross-wggrenz.json). Eingabe im Rechner: Bruttokaltmiete = Warmmiete minus Heizkostenkomponente, Werbungskosten-Pauschbetrag, Pauschalabzug Lohn 30 %, Rente 20 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F08",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Merkblatt KiZ, Beispiel 2.2/1: Paar, 3 Kinder, zwei Löhne",
+   "beschreibung": "Ehepaar, Kinder 8, 10, 12 Jahre, Warmmiete 900 €. Vater 2.500 € brutto (zu berücksichtigen 1.585 €), Mutter 750 € brutto (330 €). Netto in der App = zu berücksichtigendes Einkommen + Freibetrag nach § 11b SGB II (378 € bzw. 253 €): 1.963 € und 583 €. Merkblatt: Kinderzuschlag 736 €. Mit Kinderzuschlag gibt es auch Bildung und Teilhabe (Schulbedarf 130 € + 65 €).",
+   "eingaben": {
+    "adults": 2,
+    "kids": 3,
+    "kidsAlter": true,
+    "kinder12": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2500,
+      "n": 1963,
+      "p": 1
+     },
+     {
+      "art": "lohn",
+      "b": 750,
+      "n": 583,
+      "p": 2
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 736,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    },
+    "but": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "but.inhalt",
+       "feld": "schul",
+       "soll": 195
+      },
+      {
+       "text": "but.inhalt",
+       "feld": "teil",
+       "soll": 15
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abschnitt 2.2, Beispiel 1: 3 × 297 € − 155,25 € = gerundet 736 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 und 3: 100 € Grundabsetzbetrag, 20 % von 100–520 €, 30 % von 520–1.000 €, 10 % bis 1.200 € (mit minderjährigem Kind bis 1.500 €)"
+    },
+    {
+     "art": "amtliche Übersicht",
+     "quelle": "Bundesfamilienministerium, Einlegeblatt „Leistungen für Alleinerziehende 2026“",
+     "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bildung und Teilhabe: Schulbedarf 130 € (1. Halbjahr) + 65 € (2. Halbjahr); Teilhabe 15 €/Monat"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6b BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Bildung und Teilhabe bei Bezug von Kinderzuschlag"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz",
+     "but"
+    ],
+    "voll": [
+     "kiz",
+     "but"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F09",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Merkblatt KiZ, Beispiel 2.2/2: Paar, 1 Kind, ein Lohn",
+   "beschreibung": "Ehepaar, Kind 8 Jahre, Warmmiete 800 €. Vater 3.300 € brutto (zu berücksichtigen 2.100 €, Netto in der App 2.100 € + 378 € Freibetrag = 2.478 €), Mutter ohne Einkommen. Merkblatt: Kinderzuschlag 106 €.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 3300,
+      "n": 2478,
+      "p": 1
+     }
+    ],
+    "miete": 800,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 106,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abschnitt 2.2, Beispiel 2: 297 € − 190,80 € = gerundet 106 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 und 3: 100 € Grundabsetzbetrag, 20 % von 100–520 €, 30 % von 520–1.000 €, 10 % bis 1.200 € (mit minderjährigem Kind bis 1.500 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F10",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Grenzfall: Mindesteinkommen nicht erreicht (KiZ-Lotse „nein“)",
+   "grenzfall": "unter der Mindesteinkommensgrenze (§ 6a Abs. 1 Nr. 2 BKGG)",
+   "beschreibung": "Paar, Kind 3 Jahre, Lohn 670 € brutto / 536 € netto, Partner ohne Einkommen, Warmmiete 1.030 €. KiZ-Lotse: kein Anspruch, weil das Einkommen die Mindesteinkommensgrenze nicht erreicht.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "kidsU6": 1,
+    "kids14": 0,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto": 670,
+    "netto": 536,
+    "miete": 1030,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "KiZ-Lotse der Familienkasse",
+     "url": "https://web.arbeitsagentur.de/kiz/lotse",
+     "abruf": "2026-11-14",
+     "fundstelle": "Datensatz test/amtlich-kiz.json, Fall 1: „Leider haben Sie keinen Anspruch auf Kinderzuschlag, weil ihr Einkommen die Mindesteinkommensgrenze nicht erreicht.“"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F11",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Paar, 2 Kinder, mittleres Einkommen (KiZ-Lotse „ja“)",
+   "beschreibung": "Paar, Kinder 7 und 12 Jahre, Lohn 3.610 € brutto / 2.527 € netto, Partner ohne Einkommen, Warmmiete 1.260 €. KiZ-Lotse: Antrag hätte voraussichtlich Aussicht auf Erfolg.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "kidsU6": 0,
+    "kids14": 0,
+    "art1": "lohn",
+    "art2": "ohne",
+    "brutto": 3610,
+    "netto": 2527,
+    "miete": 1260,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtlicher Rechner",
+     "quelle": "KiZ-Lotse der Familienkasse",
+     "url": "https://web.arbeitsagentur.de/kiz/lotse",
+     "abruf": "2026-11-14",
+     "fundstelle": "Datensatz test/amtlich-kiz.json, Fall 3: „Ihr Antrag auf Kinderzuschlag hätte voraussichtlich Aussicht auf Erfolg!“"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F12",
+   "kategorie": "Kinderzuschlag",
+   "titel": "Grenzfall: Vermögen 1.500 € über dem Freibetrag",
+   "grenzfall": "Vermögen knapp über der Grenze (§ 6a Abs. 3 BKGG)",
+   "beschreibung": "Beispiel „Mia“ der DA-KiZ: alleinerziehend, ein Kind (ab 14), Lohn 1.500 € brutto / 1.200 € netto, Unterhalt 400 €, Warmmiete 600 €, Vermögen 56.500 € (Freibetrag 55.000 €). Ohne Vermögen 117 € Kinderzuschlag, mit diesem Vermögen keiner, weil der Überschuss (1.500 €) höher ist als der Monatsbetrag.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "kids14": 1,
+    "kidsAlter": true,
+    "kinder12": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1200,
+      "p": 1
+     }
+    ],
+    "unterhalt": 400,
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 56500,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Familienkasse, Durchführungsanweisung Kinderzuschlag (DA-KiZ), Stand 20.02.2026",
+     "url": "https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf",
+     "abruf": "2026-11-21",
+     "fundstelle": "C.2.2.2, Beispiel Mia: Freibetrag 55.000 €; übersteigendes Vermögen mindert den Kinderzuschlag"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F13",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Kinderzuschlag mit 300 € Unterhalt für das Kind",
+   "beschreibung": "Alleinerziehend, Kind 8 Jahre, Lohn 1.500 € brutto / 1.200 € netto, Unterhalt 300 €, Warmmiete 600 €. Unterhalt zählt zu 45 % (135 €): Kinderzuschlag höchstens 297 € − 135 € = 162 €. Unterhaltsvorschuss gibt es nicht, weil Unterhalt gezahlt wird.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1500,
+      "n": 1200,
+      "p": 1
+     }
+    ],
+    "unterhalt": 300,
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1988,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "hoechstens": 162,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abschnitt 2.1: Unterhalt 300 €, davon 45 % = 135 € angerechnet, Kinderzuschlag höchstens 162 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a Abs. 3 BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Einkommen des Kindes mindert den Kinderzuschlag zu 45 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz"
+    ],
+    "voll": [
+     "kiz"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F14",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Alleinstehend ohne Einkommen",
+   "beschreibung": "Eine Person, 41 Jahre, kein Einkommen, kein Vermögen, Warmmiete 500 €. Bedarf = Regelbedarf 563 € + Miete 500 € = 1.063 €. Wohngeld ist nicht sinnvoll (ohne Einkommen kann es die Hilfebedürftigkeit nicht beseitigen).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "bedarf": 1063,
+     "betrag": 1063,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    },
+    "wohngeld": {
+     "einstufung": "nicht wahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 22 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__22.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Unterkunft und Heizung in tatsächlicher Höhe, soweit angemessen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 WoGG",
+     "url": "https://www.gesetze-im-internet.de/wogg/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: kein Wohngeld bei Bezug von Leistungen nach dem SGB II"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld",
+     "wohngeld"
+    ],
+    "voll": [
+     "ggeld",
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F15",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Alleinstehend mit Lohn (Aufstocker)",
+   "beschreibung": "Eine Person, Lohn 1.450 € brutto / 1.150 € netto, Warmmiete 600 €. Freibetrag 348 € (Beispiel der Fachlichen Weisungen), anrechenbar 802 €. Bedarf 563 € + 600 € = 1.163 €, Anspruch 1.163 € − 802 € = 361 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1450,
+      "n": 1150,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "bedarf": 1163,
+     "betrag": 361,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Fachliche Weisungen §§ 11–11b SGB II",
+     "url": "https://www.arbeitsagentur.de/datei/fw-p11-11b-sgb-ii-stand-01072023_ba044381.pdf",
+     "abruf": "2026-11-21",
+     "fundstelle": "Rz. 11.161: 1.450 € brutto, 1.150 € netto, Freibetrag 348 €, zu berücksichtigen 802 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 und 3: 100 € Grundabsetzbetrag, 20 % von 100–520 €, 30 % von 520–1.000 €, 10 % bis 1.200 € (mit minderjährigem Kind bis 1.500 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F16",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Grenzfall Vorrang: Kinderzuschlag und Wohngeld statt Grundsicherungsgeld",
+   "grenzfall": "Vorrang Kinderzuschlag/Wohngeld vor Grundsicherungsgeld",
+   "beschreibung": "Merkblatt KiZ 1.3, Beispiel 1: Ehepaar, Kinder 11 und 16 Jahre, Warmmiete 900 €, Lohn 2.700 € brutto (zu berücksichtigen 1.600 €, Netto in der App 1.600 € + 378 € = 1.978 €). Bedarf 2.773 €. Mit Kindergeld, Wohngeld und 594 € Kinderzuschlag ist der Bedarf gedeckt: Kinderzuschlag statt Grundsicherungsgeld.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "kids14": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2700,
+      "n": 1978,
+      "p": 1
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht unwahrscheinlich",
+     "betrag": 594,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    },
+    "ggeld": {
+     "einstufung": "nicht wahrscheinlich",
+     "bedarf": 2773
+    },
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abschnitt 1.3, Beispiel 1: Bedarf 2.773 €, Wohngeld 450 €, Kinderzuschlag 594 €, Gesamteinkommen 3.162 € deckt den Bedarf"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 und 3: 100 € Grundabsetzbetrag, 20 % von 100–520 €, 30 % von 520–1.000 €, 10 % bis 1.200 € (mit minderjährigem Kind bis 1.500 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz",
+     "ggeld",
+     "wohngeld"
+    ],
+    "voll": [
+     "kiz",
+     "ggeld",
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F17",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Grenzfall Vorrang: Einkommen zu niedrig für Kinderzuschlag",
+   "grenzfall": "Kinderzuschlag reicht nicht, Grundsicherungsgeld",
+   "beschreibung": "Merkblatt KiZ 1.3, Beispiel 2: dieselbe Familie mit 1.300 € brutto (zu berücksichtigen 700 €, Netto in der App 700 € + 358 € = 1.058 €). Auch mit Kinderzuschlag und Wohngeld fehlen Geld zum Bedarf von 2.773 €: Grundsicherungsgeld beim Jobcenter.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "kids14": 1,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 1300,
+      "n": 1058,
+      "p": 1
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "kiz": {
+     "einstufung": "nicht wahrscheinlich"
+    },
+    "ggeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "bedarf": 2773
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Familienkasse, Merkblatt Kinderzuschlag, Stand Juli 2026",
+     "url": "https://www.arbeitsagentur.de/datei/kiz2-merkblattkinderzuschlag_ba015395.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abschnitt 1.3, Beispiel 2: mit Kinderzuschlag 2.612 €, reicht nicht für 2.773 €; Leistungen nach SGB II beim Jobcenter"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 und 3: 100 € Grundabsetzbetrag, 20 % von 100–520 €, 30 % von 520–1.000 €, 10 % bis 1.200 € (mit minderjährigem Kind bis 1.500 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "kiz",
+     "ggeld"
+    ],
+    "voll": [
+     "kiz",
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F18",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Grenzfall Vermögen: Paar mit 30.000 € Erspartem",
+   "grenzfall": "Vermögen an der Freibetragsgrenze",
+   "beschreibung": "Merkblatt SGB II 9.5: Paar (32 und 59 Jahre), zusammen 30.000 € Vermögen, Freibeträge 10.000 € + 20.000 €. Kein zu berücksichtigendes Vermögen. Kein Einkommen, Warmmiete 600 €, Bedarf 2 × 506 € + 600 € = 1.612 €. Die App fragt nur ein Geburtsjahr (59 Jahre).",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 30000,
+    "gebJahr": 1967,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "bedarf": 1612
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliches Rechenbeispiel",
+     "quelle": "Bundesagentur für Arbeit, Merkblatt Grundsicherung für Arbeitsuchende (2026)",
+     "url": "https://www.arbeitsagentur.de/datei/merkblatt-sgb2_ba043375.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kapitel 9.5: Freibeträge 5.000/10.000/12.500/20.000 € nach Alter, übertragbar; Beispiel Paar 32 und 59 Jahre: kein zu berücksichtigendes Vermögen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F19",
+   "kategorie": "Unterhalt/UVG",
+   "titel": "Alleinerziehend ohne Unterhalt: Unterhaltsvorschuss und Grundsicherungsgeld",
+   "beschreibung": "Alleinerziehend, Kind 4 Jahre, kein Einkommen, der andere Elternteil zahlt keinen Unterhalt, Warmmiete 700 €. Unterhaltsvorschuss 227 €. Bedarf 563 + 357 + 202,68 (Mehrbedarf 36 %) + 700 = 1.822,68 €; abzüglich Kindergeld 259 € und Unterhaltsvorschuss 227 €, plus Sofortzuschlag 25 € = 1.361,68 €. Kinderzuschlag nicht (unter 600 € Mindesteinkommen). Bildung und Teilhabe über das Grundsicherungsgeld.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 1,
+    "kidsU6": 1,
+    "kidsAlter": true,
+    "einkommen": [],
+    "unterhaltFehlt": true,
+    "unterhalt": 0,
+    "miete": 700,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1990,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "uvg": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "uvg.ja",
+       "feld": "a",
+       "soll": 227
+      }
+     ]
+    },
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "bedarf": 1823,
+     "betrag": 1361.68,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    },
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "but": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "but.inhaltKlein",
+       "feld": "teil",
+       "soll": 15
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "amtliche Übersicht",
+     "quelle": "Bundesfamilienministerium, Einlegeblatt „Leistungen für Alleinerziehende 2026“",
+     "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Unterhaltsvorschuss 0–5 Jahre 227 €; Mehrbedarf Alleinerziehende 202,68 € bei einem Kind unter 7; Regelbedarf 563 € und 357 €; Kindersofortzuschlag 25 €; Kindergeld 259 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 2 UhVorschG",
+     "url": "https://www.gesetze-im-internet.de/uhvorschg/__2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Mindestunterhalt abzüglich Kindergeld für ein erstes Kind"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 21 Abs. 3 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__21.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "36 % bei einem Kind unter 7 Jahren"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Sofortzuschlag 25 € je Kind"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 2: Mindesteinkommen 600 € (Alleinerziehende)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 66 EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__66.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Kindergeld 259 € je Kind"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "uvg",
+     "ggeld",
+     "kiz",
+     "but"
+    ],
+    "voll": [
+     "uvg",
+     "ggeld",
+     "kiz",
+     "but"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F20",
+   "kategorie": "Bildung und Teilhabe",
+   "titel": "Familie mit hohem Einkommen: keine Bildung und Teilhabe",
+   "beschreibung": "Paar, Kinder 8 und 10 Jahre, Lohn 6.000 € brutto / 4.000 € netto, Warmmiete 1.100 €. Weder Grundsicherungsgeld noch Kinderzuschlag noch Wohngeld, deshalb auch keine Leistungen für Bildung und Teilhabe.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "kidsAlter": true,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 6000,
+      "n": 4000,
+      "p": 1
+     }
+    ],
+    "miete": 1100,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    }
+   },
+   "erwartet": {
+    "but": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "kiz": {
+     "einstufung": "unwahrscheinlich"
+    },
+    "ggeld": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 28 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__28.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bildung und Teilhabe neben dem Regelbedarf (nur bei Grundsicherungsgeld)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6b BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: nur bei Kinderzuschlag oder Wohngeld"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 6a BKGG",
+     "url": "https://www.gesetze-im-internet.de/bkgg_1996/__6a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 5: Einkommen über dem Bedarf der Eltern mindert den Kinderzuschlag zu 45 %"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "but",
+     "kiz",
+     "ggeld"
+    ],
+    "voll": [
+     "but",
+     "kiz",
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F21",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Rentner mit Merkzeichen G",
+   "beschreibung": "Eine Person, 70 Jahre, Rente 690,59 € (netto), Warmmiete 380 €, Schwerbehindertenausweis mit Merkzeichen G. Bedarf 563 € + 17 % (95,71 €) + 380 € = 1.038,71 €; Grundsicherung 1.038,71 € − 690,59 € = 348,12 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 690.59,
+      "n": 690.59,
+      "p": 1
+     }
+    ],
+    "miete": 380,
+    "mietstufe": "5",
+    "vermoegen": 0,
+    "gebJahr": 1956,
+    "mzG": true,
+    "gdb": "50",
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "wahrscheinlich",
+     "bedarf": 1039,
+     "betrag": 348.12,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 30 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__30.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Mehrbedarf 17 % der Regelbedarfsstufe bei Merkzeichen G"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 42 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__42.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bedarfe: Regelbedarf, Mehrbedarfe, Unterkunft und Heizung"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F22",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Rentnerin mit kleiner Rente",
+   "beschreibung": "Eine Person, 71 Jahre, Rente 700 € (netto), Warmmiete 450 €. Bedarf 563 € + 450 € = 1.013 €; Grundsicherung 313 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 700,
+      "n": 700,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "nicht unwahrscheinlich",
+     "bedarf": 1013,
+     "betrag": 313,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 42 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__42.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Bedarfe: Regelbedarf und Unterkunft"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Rente zählt als Einkommen"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F23",
+   "kategorie": "Grundsicherung im Alter",
+   "titel": "Grenzfall: Rente knapp über dem Bedarf",
+   "grenzfall": "Einkommen knapp über dem Bedarf; Grundrentenfreibetrag möglich",
+   "beschreibung": "Eine Person, 71 Jahre, Rente 1.100 € (netto), Warmmiete 450 €. Bedarf 1.013 € liegt unter der Rente: ohne weitere Angaben keine Grundsicherung. Nur mit 33 Jahren Grundrentenzeiten bleibt ein Freibetrag (bis 281,50 €) frei, dann wäre es möglich.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 1100,
+      "n": 1100,
+      "p": 1
+     }
+    ],
+    "miete": 450,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1955,
+    "bezug": {}
+   },
+   "erwartet": {
+    "gsa": {
+     "einstufung": "nicht wahrscheinlich",
+     "bedarf": 1013
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 82 SGB XII",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/__82.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 4: Freibetrag für Grundrentenzeiten (100 € + 30 %, höchstens 50 % der Regelbedarfsstufe 1 = 281,50 €)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "gsa"
+    ],
+    "voll": [
+     "gsa"
+    ],
+    "pflege": [
+     "gsa"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F24",
+   "kategorie": "Pflege",
+   "titel": "Pflegegrad 2 zu Hause, Bayern",
+   "beschreibung": "Eine Person, 76 Jahre, Pflegegrad 2, wird zu Hause gepflegt, wohnt in Bayern. Pflegegeld 347 €, Pflegesachleistung bis 796 €, Entlastungsbetrag 131 €, Landespflegegeld 500 € im Jahr.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 1500,
+      "n": 1330,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1950,
+    "pflegegrad": "2",
+    "bundesland": "BY",
+    "bezug": {}
+   },
+   "erwartet": {
+    "pflege": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "pflege.pg2",
+       "feld": "geld",
+       "soll": 347
+      },
+      {
+       "text": "pflege.pg2",
+       "feld": "ent",
+       "soll": 131
+      },
+      {
+       "text": "pflege.sach",
+       "feld": "sach",
+       "soll": 796
+      }
+     ]
+    },
+    "lpg": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "lpg.ja",
+       "feld": "betrag",
+       "soll": 500
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 37 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__37.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Pflegegeld Pflegegrad 2: 347 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 36 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__36.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3: Pflegesachleistung Pflegegrad 2 bis 796 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 45b SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__45b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Entlastungsbetrag bis 131 € monatlich"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 2 BayLPflGG",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayLPflGG-2",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 ab Pflegegrad 2; Abs. 4: 500 € je Pflegegeldjahr (Text gilt ab 01.01.2026)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "pflege",
+     "lpg"
+    ],
+    "voll": [
+     "pflege",
+     "lpg"
+    ],
+    "pflege": [
+     "pflege",
+     "lpg"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F25",
+   "kategorie": "Pflege",
+   "titel": "Pflegegrad 5 zu Hause, Paar",
+   "beschreibung": "Paar, eine Person mit Pflegegrad 5, zu Hause gepflegt. Pflegegeld 990 €, Pflegesachleistung bis 2.299 €, Entlastungsbetrag 131 €.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 1500,
+      "n": 1330,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1950,
+    "pflegegrad": "5",
+    "bezug": {}
+   },
+   "erwartet": {
+    "pflege": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "pflege.pg2",
+       "feld": "geld",
+       "soll": 990
+      },
+      {
+       "text": "pflege.pg2",
+       "feld": "ent",
+       "soll": 131
+      },
+      {
+       "text": "pflege.sach",
+       "feld": "sach",
+       "soll": 2299
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 37 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__37.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Pflegegeld Pflegegrad 5: 990 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 36 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__36.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3: Pflegesachleistung Pflegegrad 5 bis 2.299 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 45b SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__45b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Entlastungsbetrag bis 131 € monatlich"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "pflege"
+    ],
+    "voll": [
+     "pflege"
+    ],
+    "pflege": [
+     "pflege"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F26",
+   "kategorie": "Pflege",
+   "titel": "Grenzfall: Pflegegrad 1 (kein Pflegegeld)",
+   "grenzfall": "Pflegegrad 1: nur Leistungen nach § 28a SGB XI",
+   "beschreibung": "Eine Person, Pflegegrad 1, zu Hause, Bayern. Kein Pflegegeld, aber Entlastungsbetrag 131 €. Kein Landespflegegeld (erst ab Pflegegrad 2).",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 1500,
+      "n": 1330,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1950,
+    "pflegegrad": "1",
+    "bundesland": "BY",
+    "bezug": {}
+   },
+   "erwartet": {
+    "pflege": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "pflege.pg1",
+       "feld": "ent",
+       "soll": 131
+      }
+     ],
+     "ohneText": [
+      "pflege.pg2"
+     ]
+    },
+    "lpg": {
+     "einstufung": "unwahrscheinlich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 28a SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__28a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Leistungen bei Pflegegrad 1 (kein Pflegegeld nach § 37)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 45b SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__45b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Entlastungsbetrag bis 131 € monatlich"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Art. 2 BayLPflGG",
+     "url": "https://www.gesetze-bayern.de/Content/Document/BayLPflGG-2",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 2: mindestens Pflegegrad 2"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "pflege",
+     "lpg"
+    ],
+    "voll": [
+     "pflege",
+     "lpg"
+    ],
+    "pflege": [
+     "pflege",
+     "lpg"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F27",
+   "kategorie": "Pflege",
+   "titel": "Pflegegrad 4 im Pflegeheim",
+   "beschreibung": "Eine Person, 86 Jahre, Pflegegrad 4, lebt dauerhaft im Pflegeheim. Kein Pflegegeld (nur bei häuslicher Pflege); die Pflegekasse zahlt 1.855 € im Monat an das Heim.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 1500,
+      "n": 1330,
+      "p": 1
+     }
+    ],
+    "miete": 0,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1940,
+    "pflegegrad": "4",
+    "pflegeOrt": "heim",
+    "bezug": {}
+   },
+   "erwartet": {
+    "pflege": {
+     "einstufung": "unwahrscheinlich",
+     "werte": [
+      {
+       "text": "pflege.heim",
+       "feld": "betrag",
+       "soll": 1855
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 43 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__43.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2: vollstationäre Pflege Pflegegrad 4: 1.855 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 37 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__37.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Pflegegeld nur anstelle häuslicher Pflegehilfe"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "pflege"
+    ],
+    "voll": [
+     "pflege"
+    ],
+    "pflege": [
+     "pflege"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F28",
+   "kategorie": "Pflege",
+   "titel": "Pflegegrad aus der Einschätzung: 57,5 Punkte = Pflegegrad 3",
+   "beschreibung": "Erwachsene Person (70 Jahre). Selbstversorgung: Kriterien 4.1 bis 4.7 jeweils „unselbständig“ (7 × 3 = 21 Einzelpunkte → 30 gewichtete Punkte). Mobilität: 1.1 und 1.2 „unselbständig“ (6 → 7,5). Täglich zeit- und technikintensive Maßnahme 5.12 (60 → 6 Einzelpunkte → 20). Zusammen 57,5 Punkte = Pflegegrad 3. Damit Pflegegeld 599 €, Pflegesachleistung bis 1.497 €.",
+   "pflegeGutachten": {
+    "alterJahre": "70",
+    "alterMonate": "",
+    "stufen": {
+     "1.1": 3,
+     "1.2": 3,
+     "4.1": 3,
+     "4.2": 3,
+     "4.3": 3,
+     "4.4": 3,
+     "4.5": 3,
+     "4.6": 3,
+     "4.7": 3
+    },
+    "m5": {
+     "5.12": {
+      "taeglich": true
+     }
+    }
+   },
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "rente",
+      "b": 1500,
+      "n": 1330,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1956,
+    "pflegegrad": "3",
+    "bezug": {}
+   },
+   "erwartet": {
+    "pflegegrad": {
+     "pflegegrad": 3,
+     "punkte": 57.5
+    },
+    "pflege": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "pflege.pg2",
+       "feld": "geld",
+       "soll": 599
+      },
+      {
+       "text": "pflege.sach",
+       "feld": "sach",
+       "soll": 1497
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 15 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__15.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3: ab 47,5 bis unter 70 Gesamtpunkten Pflegegrad 3"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage 1 zu § 15 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/anlage_1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "1.1, 1.2, 4.1–4.7: unselbständig = 3 Punkte; 5.12 täglich = 60, ab 60 = 6 Einzelpunkte"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage 2 zu § 15 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/anlage_2.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Modul 1: 6–9 → 7,5; Modul 4: 19–36 → 30; Modul 5: 6–15 → 20"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 37 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__37.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Pflegegeld Pflegegrad 3: 599 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 36 SGB XI",
+     "url": "https://www.gesetze-im-internet.de/sgb_11/__36.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 3: Pflegesachleistung Pflegegrad 3 bis 1.497 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "pflegegrad",
+     "pflege"
+    ],
+    "voll": [
+     "pflegegrad",
+     "pflege"
+    ],
+    "pflege": [
+     "pflegegrad",
+     "pflege"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F29",
+   "kategorie": "Selbstständige",
+   "titel": "Selbstständig mit kleinem Gewinn",
+   "beschreibung": "Eine Person, selbstständig, Gewinn 900 € im Monat (Einnahmen minus Betriebsausgaben), Warmmiete 600 €. Freibetrag 100 + 84 + 114 = 298 €, anrechenbar 602 €. Bedarf 1.163 €, Grundsicherungsgeld 561 €. Weil das Einkommen schwankt, entscheidet das Jobcenter meist vorläufig.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [
+     {
+      "art": "selbst",
+      "b": 900,
+      "n": 900,
+      "p": 1
+     }
+    ],
+    "miete": 600,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1980,
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "bedarf": 1163,
+     "betrag": 561,
+     "toleranz": 10,
+     "toleranzGrund": "Die App nennt Beträge auf 10 € gerundet; dazu kleine Unterschiede aus Zwischenrundungen. 10 € wie beim Wohngeld-Abgleich."
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 und 3: 100 € Grundabsetzbetrag, 20 % von 100–520 €, 30 % von 520–1.000 €, 10 % bis 1.200 € (mit minderjährigem Kind bis 1.500 €)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 41a SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__41a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Vorläufige Entscheidung bei schwankendem Einkommen"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 3 Alg II-V (Bürgergeld-Verordnung)",
+     "url": "https://www.gesetze-im-internet.de/alg_ii-v_2008/__3.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Einkommen aus selbständiger Arbeit: Betriebseinnahmen minus Betriebsausgaben"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F30",
+   "kategorie": "Aufenthalt",
+   "titel": "Grenzfall: humanitärer Aufenthalt (welche Stelle zahlt?)",
+   "grenzfall": "humanitärer Aufenthaltstitel: Grundsicherungsgeld oder Asylbewerberleistungen je nach Titel",
+   "beschreibung": "Eine Person, 36 Jahre, Aufenthaltserlaubnis aus humanitären Gründen, kein Einkommen, Warmmiete 500 €. Ob Grundsicherungsgeld (Jobcenter) oder Asylbewerberleistungen (Sozialamt) zustehen, hängt vom genauen Titel ab (z. B. § 25 Abs. 5 AufenthG: Asylbewerberleistungen nur in den ersten 18 Monaten). Beides ist daher nur „möglich“.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1990,
+    "aufenthalt": "human",
+    "bezug": {}
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "möglich"
+    },
+    "asylblg": {
+     "einstufung": "möglich"
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 1 AsylbLG",
+     "url": "https://www.gesetze-im-internet.de/asylblg/__1.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Nr. 3: Aufenthaltserlaubnis nach § 23 Abs. 1 (Krieg), § 25 Abs. 4 Satz 1, § 25 Abs. 5 (nur bis 18 Monate nach Aussetzung der Abschiebung)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 7 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__7.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 2 Nr. 3: keine Leistungen für Leistungsberechtigte nach § 1 AsylbLG"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld",
+     "asylblg"
+    ],
+    "voll": [
+     "ggeld",
+     "asylblg"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  }
+ ]
+}
