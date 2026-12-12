@@ -32,28 +32,6 @@
    "seit": "2026-12-12"
   },
   {
-   "id": "pflege-tippziel-kopf-44",
-   "test": "pb-seiten",
-   "fassungen": [
-    "pflege"
-   ],
-   "art": "tippziel",
-   "muster": "button#(suLupe|hilfeStart)\\b",
-   "fundstelle": "Kopfzeile Pflege: Knöpfe „Suchen“ (#suLupe, 51 Seiten) und „Hilfe“ (#hilfeStart) nur 44 px breit, Pflege verlangt 48 px (Verkaufsreife Pflege 05.12.2026: Tippziele 44 statt 48). src/template.html .su-lupe-knopf / .hilfe-knopf. Mittel",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "pflege-tippziel-bmg-telefon",
-   "test": "pb-seiten",
-   "fassungen": [
-    "pflege"
-   ],
-   "art": "tippziel",
-   "muster": "030 340 60 66-02",
-   "fundstelle": "Hilfe-Fenster Pflege: Telefonlink Bürgertelefon BMG nur 40 px hoch (src/senioren.js BMG_TEL, Link im Hilfe-Fenster). Gering",
-   "seit": "2026-12-12"
-  },
-  {
    "id": "pflege-fachwort-gdb-em-briefe",
    "test": "pb-seiten",
    "fassungen": [
@@ -108,17 +86,6 @@
    "art": "suche",
    "muster": "^Vorgänge: .* ohne Suche",
    "fundstelle": "Mein Ordner › Gespeicherte Vorgänge/Einträge: 50 Einträge ohne Suche/Filter (Entwurfs-Prüfliste Nr. 2; Beratungsmodus mit vielen Klienten). Mittel",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "listen-pflege-tippziel-suche",
-   "test": "pb-listen",
-   "fassungen": [
-    "pflege"
-   ],
-   "art": "tippziel",
-   "muster": "button#suLupe\\b",
-   "fundstelle": "wie pflege-tippziel-kopf-44 (Knopf „Suchen“ 44 statt 48 px)",
    "seit": "2026-12-12"
   },
   {
