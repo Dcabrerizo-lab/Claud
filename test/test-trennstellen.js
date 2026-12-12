@@ -25,7 +25,10 @@ Object.entries(SOLL).forEach(([w, soll]) => check(w + ' → ' + soll, T.trennen(
 const NIE = [['Lohnsteuer', 'Lohnst·euer'], ['Einkommensteuer', 'Einkommens·teuer'], ['Alleinerziehende', 'Alleiner·ziehende'], ['Übernachtungen', 'Übern·achtungen'],
   ['Zusammenleben', 'Zus·ammen'], ['Umstandskleidung', 'Ums·tands'], ['Arbeitsamt', 'Arbeit·samt'], ['Versorgungsamt', 'Versorgung·samt'], ['Früherkennung', 'Früher·kennung'],
   ['Texterkennung', 'Texter·kennung'], ['Studierendenwerk', 'Studier·enden'], ['allgemeinbildende', 'bild·ende'], ['Kompressionsstrümpfe', 'Kompress·ions'],
-  ['Pfändungstabelle', 'tab·elle'], ['unterschrieben', 'schri·eben'], ['Instandhaltung', 'Ins·tand'], ['Berufsausbildung', 'Beruf·saus'], ['Sachstandsanfrage', 'Sachs·tands']];
+  ['Pfändungstabelle', 'tab·elle'], ['unterschrieben', 'schri·eben'], ['Instandhaltung', 'Ins·tand'], ['Berufsausbildung', 'Beruf·saus'], ['Sachstandsanfrage', 'Sachs·tands'],
+  // Opus-Prüfung PR #343: „Verb“ und „Bean“ (über Fugen-n aus „Bea“) sind keine Wortteile
+  ['Verbraucher', 'Verb·raucher'], ['Verbraucherzentrale', 'Verb·raucher'], ['Verbraucherzentralen', 'Verb·raucher'], ['Verbraucherschützer', 'Verb·raucher'],
+  ['Stromverbrauch', 'verb·rauch'], ['Beantragen', 'Bean·tragen'], ['beantragen', 'bean·tragen'], ['beanstanden', 'bean·standen'], ['Krankentransport', 'Kran·kentransport']];
 NIE.forEach(([w, falsch]) => { const r = T.trennen(w, '·'); check(w + ' nie „' + falsch + '“', !r.includes(falsch), r); });
 
 // Mindestens 3 Buchstaben vor und nach jeder Stelle; Wörter unter MIN bleiben unverändert

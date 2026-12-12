@@ -21,7 +21,7 @@ const FUGEN = ['s', 'es', 'n', 'en'];
 // Vorsilben: nur am Wortanfang bzw. Teilanfang, Rest mindestens 6 Buchstaben und selbst ein bekanntes Wort (Ver·sicherung, Be·hinderung)
 const VOR = ['ver', 'zer', 'ent', 'emp', 'be', 'er', 'ge', 'un', 'miss'];
 // Wortteile, die keine eigenen Wörter sind, obwohl das Wörterbuch sie kennt (Partizip-Endungen: „beilieg|enden“, „schwank|endes“)
-const NIE = new Set(['ion', 'ions', 'ionen', 'ität', 'ismus', 'ens', 'ern', 'ung', 'ungen', 'lich', 'keit', 'heit', 'euer', 'ach', 'bean']);
+const NIE = new Set(['ion', 'ions', 'ionen', 'ität', 'ismus', 'ens', 'ern', 'ung', 'ungen', 'lich', 'keit', 'heit', 'euer', 'ach', 'bean', 'verb']);
 // Endungen, die auch Wörter sind (Ende): nur nach einem Hauptwort (Jahres|ende), nicht nach einem Verbstamm (beilieg|enden)
 const ENDUNG = new Set(['ende', 'enden', 'endes', 'ender', 'endem']);
 // Wortteile aus drei Buchstaben am Wortanfang: Hauptwort oder eine dieser Partikeln (nicht „Zus|ammen“, „Ums|tand“, „Ins|tand“)
@@ -61,6 +61,7 @@ function bekannt(w) {
 // Teil links einer Fuge: bekannt, mit Fugen-s/-n/-es/-en, oder ohne End-e (Schul|buch)
 function teilLinks(t) {
   if (t.length < 3) return false;
+  if (NIE.has(t.toLowerCase())) return false; // auch nicht über Fugen-n (Bea|n → „Bean|tragen“) oder End-e
   if (bekannt(t) || bekannt(t + 'e')) return true;
   return FUGEN.some((f) => t.toLowerCase().endsWith(f) && t.length - f.length >= 3 && bekannt(t.slice(0, t.length - f.length)));
 }
@@ -93,19 +94,21 @@ function zerlegungen(w) {
 // Trennstellen eines Wortes (Positionen, nach denen getrennt werden darf)
 function stellen(w) {
   if (w.length < MIN || !/^[A-Za-zÄÖÜäöüß]+$/.test(w)) return [];
-  const alle = new Set(), roh = new Set();
-  // Jede Fuge einzeln: glaubhaft → Trennstelle; jede Fuge (auch unglaubhafte) zählt für die Zweideutigkeit (Arbeit|samt neben Arbeits|amt: beide weg)
-  zerlegungen(w).forEach((z) => z.forEach((p, n) => {
-    roh.add(p);
+  const alle = new Set(), roh = new Set(), zl = zerlegungen(w);
+  // Jede Fuge (auch unglaubhafte) zählt für die Zweideutigkeit (Arbeit|samt neben Arbeits|amt: beide weg)
+  zl.forEach((z) => z.forEach((p) => roh.add(p)));
+  // Vorsilbe am Wortanfang (zählt bei der Zweideutigkeit mit: liegt eine Fuge höchstens 2 Buchstaben daneben, fallen beide weg; „Verb“ steht in NIE, darum „Ver|braucher“)
+  const k = w.toLowerCase(), vor = [];
+  VOR.forEach((v) => { if (k.startsWith(v) && w.length - v.length >= 6 && !VOKAL.test(w.slice(v.length)) && (bekannt(w.slice(v.length)) || zerlegungen(gross(w.slice(v.length))).length)) vor.push(v.length); });
+  const rohListe = [...new Set([...roh].concat(vor))];
+  const zweideutig = (p) => rohListe.some((q) => q !== p && Math.abs(q - p) <= 2);
+  // Glaubhafte Fuge → Trennstelle, aber nur aus einer Zerlegung ohne zweideutige Fuge (sonst ist die ganze Zerlegung fraglich:
+  // „Kran|kent|rans|port“ neben „Kranken|transport“ → keine Stelle „Kran|“). Bei Zweifel keine Trennstelle.
+  zl.filter((z) => !z.some(zweideutig)).forEach((z) => z.forEach((p, n) => {
     if (fugeOk(w.slice(n ? z[n - 1] : 0, p), w.slice(p, n + 1 < z.length ? z[n + 1] : w.length), n === 0, w)) alle.add(p);
   }));
-  // Vorsilbe am Wortanfang (zählt bei der Zweideutigkeit mit: „Ver|braucher“ oder „Verb|raucher“ → keine Stelle)
-  const k = w.toLowerCase();
-  VOR.forEach((v) => { if (k.startsWith(v) && w.length - v.length >= 6 && !VOKAL.test(w.slice(v.length)) && (bekannt(w.slice(v.length)) || zerlegungen(gross(w.slice(v.length))).length)) alle.add(v.length); });
-  // Zweideutige Fugen (zwei mögliche Stellen höchstens 2 Buchstaben auseinander): beide weg
-  const liste = [...alle].sort((a, b) => a - b);
-  const rohListe = [...new Set(liste.concat([...roh]))];
-  let ok = liste.filter((p) => !rohListe.some((q) => q !== p && Math.abs(q - p) <= 2));
+  vor.forEach((p) => alle.add(p));
+  let ok = [...alle].filter((p) => !zweideutig(p)).sort((a, b) => a - b);
   // Vorsilbe in einem Teil (Arbeits·un·fähigkeit, Früh·er·kennung): je Teil ab 8 Buchstaben einmal prüfen
   const grenzen = [0].concat(ok, [w.length]);
   const dazu = [];

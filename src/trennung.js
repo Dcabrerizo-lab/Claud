@@ -59,14 +59,14 @@
     ziele.forEach(function (n) { if (n.isConnected) lauf(n); });
     if (obs) obs.takeRecords(); // eigene Änderungen nicht noch einmal ansehen
   }
-  // Wann an: in jedem Browser und in der App. Aus in JSDOM (Oberflächentests ohne Layout, dort bricht nichts um) und in automatisierten
-  // Browsern (navigator.webdriver, z. B. Playwright-Funktionstests, die Texte vergleichen: innerText/textContent enthalten U+00AD).
-  // Tests der Darstellung schalten es ein: window.SOLO_TRENNUNG = true per addInitScript (Prüfbibliothek, tools/bildvergleich.js,
-  // test/e2e-klein.js, tools/freigabe/design.js, test/test-trennung-browser.js).
+  // Wann an: in jedem Browser und in der App. In JSDOM und automatisierten Browsern (navigator.webdriver, z. B. Playwright-Funktionstests,
+  // die Texte vergleichen: innerText/textContent enthalten U+00AD) nur mit window.SOLO_TRENNUNG = true (addInitScript bzw. beforeParse):
+  // Prüfbibliothek, tools/bildvergleich.js, test/e2e-klein.js, tools/freigabe/design.js, test/test-trennung-browser.js,
+  // test/test-fallbibliothek-oberflaeche.js --trennung (vergleicht Texte ohne U+00AD).
   function aktiv() {
     if (typeof navigator === 'undefined') return false;
-    if (/jsdom/i.test(navigator.userAgent || '')) return false;
-    return !navigator.webdriver || window.SOLO_TRENNUNG === true;
+    if (/jsdom/i.test(navigator.userAgent || '') || navigator.webdriver) return window.SOLO_TRENNUNG === true;
+    return true;
   }
   function init(root) {
     root = root || document.body;

@@ -28,6 +28,8 @@ const S = require('../tools/sie-schluessel.js');
 
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const NUR = arg('--nur') ? arg('--nur').split(',') : null;
+// --trennung: Durchlauf mit weichen Trennstellen an (src/trennung.js, in JSDOM sonst aus); Texte werden ohne U+00AD verglichen (sauber)
+const TRENNUNG = process.argv.includes('--trennung');
 const FASSUNGEN = arg('--fassung') ? [arg('--fassung')] : P.FASSUNGEN;
 const BAU = { start: { umfang: 'start' }, voll: { umfang: 'voll' }, pflege: { variante: 'pflege' } };
 
@@ -110,7 +112,7 @@ function zuApp(e) {
 const NUR_PFLEGE = ['pflegeOrt', 'emDauer', 'paarAlter'];
 
 // ---------- Text der Anzeige ----------
-const sauber = (x) => String(x || '').replace(/[  ]/g, ' ').replace(/[⁦-⁩‎‏]/g, '').replace(/\s+/g, ' ').trim();
+const sauber = (x) => String(x || '').replace(/\u00ad/g, '').replace(/[  ]/g, ' ').replace(/[⁦-⁩‎‏]/g, '').replace(/\s+/g, ' ').trim();
 // Beträge im Text: „1.234 €“, „242,70 €“ (Fmt.euro, de)
 const BETRAG_RE = /(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?) ?€/g;
 const zahlen = (txt) => [...sauber(txt).matchAll(BETRAG_RE)].map((m) => Number(m[1].replace(/\./g, '').replace(',', '.')));
@@ -163,6 +165,7 @@ async function lade(fassung) {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.org/#leistungen',
     beforeParse(w) {
       w.__SOLO_TEST__ = true;
+      if (TRENNUNG) w.SOLO_TRENNUNG = true;
       w.addEventListener('error', (e) => errors.push(String(e.error && e.error.stack || e.message)));
       w.HTMLElement.prototype.scrollIntoView = function () {};
       w.scrollTo = function () {}; w.print = function () {};
@@ -349,7 +352,10 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
     check(fassung + ': Gegenprobe „undefined“, „NaN“, „{a}“ erkannt, normaler Satz nicht', KAPUTT.test('ca. undefined €') && KAPUTT.test('NaN €') && KAPUTT.test('ca. {a} im Monat') && !KAPUTT.test('ca. 240 € bis 340 € im Monat'));
     check(fassung + ': Gegenprobe Beträge gelesen', gleich(zahlen('ca. 1.240 € bis 2.340,50 € im Monat'), [1240, 2340.5]));
     const zus = {};
-    for (const f of faelle) zus[f.id] = fallPruefen(a, fassung, f, D.rechentag, roh, false);
+    let mitTrenn = 0;
+    for (const f of faelle) { zus[f.id] = fallPruefen(a, fassung, f, D.rechentag, roh, false); if (a.d.getElementById('cards').textContent.includes('\u00ad')) mitTrenn++; }
+    if (TRENNUNG) check('[fb-oberflaeche] ' + fassung + ': Trennung an – weiche Trennstellen in Kartentiteln (Texte trotzdem gleich geprüft)', mitTrenn > 0, mitTrenn);
+    else check(fassung + ': ohne --trennung keine weichen Trennstellen (JSDOM)', mitTrenn === 0, mitTrenn);
     // Gegenprobe am echten Bild: ein verfälschter Betrag in der Kopfzeile und eine fehlende Karte fallen auf
     {
       const f = faelle.find((x) => Object.keys(x.erwartet).some((id) => id !== 'pflegegrad' && x.erwartet[id].betrag != null && (x.fassungen[fassung] || []).includes(id)));
