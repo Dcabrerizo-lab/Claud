@@ -85,8 +85,13 @@ async function sitzung(browser, f, opt) {
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon|net::ERR_FILE_NOT_FOUND|ERR_FAILED|ERR_BLOCKED_BY_CLIENT/.test(m.text())) fehler.push('Konsole: ' + m.text().slice(0, 200)); });
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
   const url = 'file://' + appDatei(f);
+  const leer = path.join(require('os').tmpdir(), 'pb-leer.html');
+  if (!fs.existsSync(leer)) fs.writeFileSync(leer, '<!DOCTYPE html><title>leer</title>');
   await page.goto(url);
-  return { ctx, page, f, opt, basis, url, netz, fehler, schrift: opt.schrift200 ? 'html { font-size: 200% !important; } html.big { font-size: 200% !important; }' : '' };
+  // Erster Start legt den Geräteschlüssel an (IndexedDB, src/geraet.js) und verschlüsselt den Speicher: abwarten, sonst verliert der
+  // nächste Ladevorgang gesetzte Angaben (Werkzeug-Effekt beim Anlegen des Schlüssels, in frischen Fenstern geprüft: kein App-Fehler)
+  await page.waitForTimeout(1500);
+  return { ctx, page, f, opt, basis, url, leer: 'file://' + leer, netz, fehler, schrift: opt.schrift200 ? 'html { font-size: 200% !important; } html.big { font-size: 200% !important; }' : '' };
 }
 
 // Element eines Klickwegs finden: id, sonst Textschlüssel (data-t, sprachunabhängig), sonst Text; nr = wievieltes gleiches Element
@@ -124,23 +129,34 @@ async function klick(s, d) {
 
 // Seite öffnen: Speicher leeren, Grundzustand + Angaben der Seite setzen, App neu laden, Klickweg nachklicken.
 // Rückgabe: { ok, lage } bzw. { ok: false, grund }
-async function geheZu(s, seite) {
+async function geheZu(s, seite, versuch) {
   const { page } = s;
+  // Erst auf eine leere Seite desselben Ursprungs (file://) wechseln: die App speichert beim Verlassen noch ihren Stand; danach erst den
+  // Speicher leeren und setzen (sonst überschreibt die alte App-Seite die frischen Angaben, z. B. lotse.vorgaenge)
+  await page.goto(s.leer);
   await page.evaluate(([basis, extra]) => {
     try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* ohne Speicher */ }
     Object.keys(basis).forEach((k) => localStorage.setItem(k, basis[k]));
     Object.keys(extra || {}).forEach((k) => localStorage.setItem(k, extra[k]));
     localStorage.setItem('pb.gesetzt', '1');
-  }, [s.basis, seite.speicher || {}]).catch(() => {});
-  // Adresse (Ansicht) ohne Laden setzen, dann neu laden: frisches Dokument mit dem eben gesetzten Speicher
-  await page.evaluate((h) => history.replaceState(null, '', location.pathname + (h ? '#' + h : '')), seite.hash || '').catch(() => {});
-  await page.reload({ waitUntil: 'load' }).catch(() => page.goto(s.url + (seite.hash ? '#' + seite.hash : '')));
+  }, [s.basis, seite.speicher || {}]);
+  await page.goto(s.url + (seite.hash ? '#' + seite.hash : ''));
   if (s.schrift) await page.addStyleTag({ content: s.schrift });
   await page.waitForFunction(() => document.getElementById('appnav') && document.fonts.status === 'loaded', null, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(120);
   await page.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.getClientRects().length) b.click(); }).catch(() => {});
+  // Gesetzte Angaben noch da? Beim Umschlüsseln von Klartext (so setzt das Werkzeug den Speicher) gehen bei vorhandenem Geräteschlüssel
+  // gelegentlich Einträge verloren (nur in diesem Prüfaufbau: Klartext neben fertigem Schlüssel; echte Updates prüft Freigabe-Prüfung 14).
+  // Dann bis zu 4-mal neu ansetzen.
+  const keys = Object.keys(seite.speicher || {});
+  if (keys.length) {
+    await page.waitForTimeout(500);
+    const weg = await page.evaluate((ks) => ks.filter((k) => !localStorage.getItem(k)), keys).catch(() => []);
+    if (weg.length) { if ((versuch || 0) < 4) { await page.waitForTimeout(300); return geheZu(s, seite, (versuch || 0) + 1); } return { ok: false, grund: 'gesetzte Angaben nach dem Laden verschwunden: ' + weg.join(', ') }; }
+  }
   for (const d of seite.weg || []) if (!(await klick(s, d))) return { ok: false, grund: 'Klickweg bricht ab bei ' + (d.id ? '#' + d.id + ' ' : '') + d.tag + ' „' + d.text + '“' };
-  for (const sel of seite.klick || []) if (!(await klick(s, { sel }))) return { ok: false, grund: 'Element fehlt: ' + sel };
+  // klick: CSS-Selektoren nacheinander („a, b“ = erstes vorhandene; „?sel“ = nur wenn vorhanden)
+  for (const k of seite.klick || []) { const opt = k[0] === '?', sel = opt ? k.slice(1) : k; await page.waitForSelector(sel, { state: 'visible', timeout: opt ? 1500 : 2500 }).catch(() => {}); if (!(await klick(s, { sel })) && !opt) return { ok: false, grund: 'Element fehlt: ' + sel }; }
   await page.waitForTimeout(150);
   const lage = await page.evaluate(() => window.__fvLage()).catch(() => null);
   if (seite.quelle === 'karte' && lage && lage.key !== seite.seite) return { ok: false, grund: 'landet auf „' + lage.key + '“ statt „' + seite.seite + '“' };

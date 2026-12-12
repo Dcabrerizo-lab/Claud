@@ -2519,6 +2519,1357 @@
      }
     ]
    }
+  ],
+  "pflege": [
+   {
+    "seite": "start",
+    "weg": []
+   },
+   {
+    "seite": "Blatt suFenster",
+    "weg": [
+     {
+      "id": "suLupeStart",
+      "tag": "button",
+      "text": "Suchen",
+      "tk": "su.suchen",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "Blatt hilfeFenster",
+    "weg": [
+     {
+      "id": "hilfeStart",
+      "tag": "button",
+      "text": "Hilfe",
+      "tk": "hilfe.knopf",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/selbst",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/angeh",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ordner",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Ordner",
+      "tk": "nav.ordner",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/was",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-check",
+      "tag": "button",
+      "text": "Was steht mir zu? In wenigen Minuten prüfen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/pflegegrad",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/angHilfe",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "varSprechenMehr",
+      "tag": "button",
+      "text": "",
+      "tk": "sux.sprechen.mehr",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/hilfen",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     },
+     {
+      "id": "sen-angeh-hilfen",
+      "tag": "button",
+      "text": "Hilfen für pflegende Angehörige Auszeit, Arbeit, R",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "leistungen",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     },
+     {
+      "id": "sen-angeh-check",
+      "tag": "button",
+      "text": "Hilfen für Ihren Angehörigen Grundsicherung, Wohng",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "ordner/fristen",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Ordner",
+      "tk": "nav.ordner",
+      "nr": 0
+     },
+     {
+      "id": "orFristNeu",
+      "tag": "button",
+      "text": "Frist eintragen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/sicher",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Ordner",
+      "tk": "nav.ordner",
+      "nr": 0
+     },
+     {
+      "id": "vgZuSicher",
+      "tag": "button",
+      "text": "PIN-Sperre und automatisch löschen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/anzeige",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Anzeige und Sprache Deutsch ›",
+      "tk": "set.anzeige.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/erinnern",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Erinnerungen An ›",
+      "tk": "set.erinnern.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/about",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Über die App Version 1.0.0 · Impressum, Datenschut",
+      "tk": "set.about.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "einst/fach",
+    "weg": [
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Für Fachkräfte Beratungsmodus: Aus ›",
+      "tk": "set.fach.h",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/grp0",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-check",
+      "tag": "button",
+      "text": "Was steht mir zu? In wenigen Minuten prüfen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Pflege Pflegegeld, Hilfe zur Pflege",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/grp1",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-check",
+      "tag": "button",
+      "text": "Was steht mir zu? In wenigen Minuten prüfen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Geld zum Leben Grundsicherung, Wohngeld, Rente",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/grp2",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-check",
+      "tag": "button",
+      "text": "Was steht mir zu? In wenigen Minuten prüfen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Ausweis und Steuer Schwerbehindertenausweis, Steue",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/grp3",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-check",
+      "tag": "button",
+      "text": "Was steht mir zu? In wenigen Minuten prüfen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Kosten sparen Rundfunkbeitrag, Zuzahlungen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflege/q0",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-schaetzen",
+      "tag": "button",
+      "text": "Pflegegrad einschätzen In etwa 10 bis 15 Minuten",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/antrag",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-antrag",
+      "tag": "button",
+      "text": "Pflegegrad beantragen In 5 Schritten",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/sa",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-sa",
+      "tag": "button",
+      "text": "Sozialamt Grundsicherung im Alter, Sozialhilfe ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/wg",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-wg",
+      "tag": "button",
+      "text": "Wohngeldstelle Wohngeld ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/pk",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-pk",
+      "tag": "button",
+      "text": "Pflegekasse Pflegegrad, Gutachten, Höherstufung ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/rv",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-rv",
+      "tag": "button",
+      "text": "Deutsche Rentenversicherung Rentenbescheid, Erwerb",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/va",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-va",
+      "tag": "button",
+      "text": "Versorgungsamt Grad der Behinderung, Schwerbehinde",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/kk",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-kk",
+      "tag": "button",
+      "text": "Krankenkasse Zuzahlung, Hilfsmittel, Ablehnung ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/vm",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-vm",
+      "tag": "button",
+      "text": "Vermieter Nebenkostenabrechnung ›",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/ab",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/angEntl",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     },
+     {
+      "id": "sen-angeh-hilfen",
+      "tag": "button",
+      "text": "Hilfen für pflegende Angehörige Auszeit, Arbeit, R",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Entlastung im Alltag Vertretung, Tagespflege, Hilf",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/angArbeit",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     },
+     {
+      "id": "sen-angeh-hilfen",
+      "tag": "button",
+      "text": "Hilfen für pflegende Angehörige Auszeit, Arbeit, R",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Arbeit und Pflege Freistellung im Notfall, Pflegez",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sen/angSchutz",
+    "weg": [
+     {
+      "id": "goAngeh",
+      "tag": "button",
+      "text": "Ich pflege einen Angehörigen Entlastung, Auszeit, ",
+      "tk": "sv.angeh",
+      "nr": 0
+     },
+     {
+      "id": "sen-angeh-hilfen",
+      "tag": "button",
+      "text": "Hilfen für pflegende Angehörige Auszeit, Arbeit, R",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Ihre Absicherung Rente, Unfall- und Arbeitslosenve",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste1",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "1",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste2",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "2",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste3",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "3",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste4",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "4",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste5",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "5",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/liste0",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Noch keiner",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/an",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-an",
+      "tag": "button",
+      "text": "Brief mit Frist oder Mahnung Frist finden, Mahnbes",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "briefe/af",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-af",
+      "tag": "button",
+      "text": "Antragsformular ausfüllen Felder erklären lassen",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg1",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "1",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg2",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "2",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg3",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "3",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg4",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "4",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg5",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "5",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pflegestart/pg0",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-pflege",
+      "tag": "button",
+      "text": "Pflegegrad Einschätzen, beantragen, Leistungen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "sen-pflegegrad-pflege",
+      "tag": "button",
+      "text": "Was zahlt die Pflegekasse? Geld und Hilfen je Pfle",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Noch keiner",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "← Zurück",
+      "tk": "nav.zurueck",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pfaendung/0",
+    "weg": [
+     {
+      "id": "goSelbst",
+      "tag": "button",
+      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
+      "tk": "sv.selbst",
+      "nr": 0
+     },
+     {
+      "id": "sen-selbst-brief",
+      "tag": "button",
+      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-ab",
+      "tag": "button",
+      "text": "Anderer Brief oder Formular Frist finden, Formular",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "brief-an",
+      "tag": "button",
+      "text": "Brief mit Frist oder Mahnung Frist finden, Mahnbes",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "an-pfaendung",
+      "tag": "button",
+      "text": "Pfändung: Was muss mir bleiben? (Rechner)",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   }
   ]
  }
 }

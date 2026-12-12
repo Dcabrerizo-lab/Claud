@@ -72,7 +72,8 @@ const WORT_AUSNAHMEN = P.lies(path.join(__dirname, 'oberflaeche-fachwoerter.json
       if (!r.ok) { sm.fund(f, wo, { art: 'karte', text: 'Seite nicht erreichbar (' + r.grund + ') – Karte veraltet? node test/pruefbibliothek/oberflaeche-seiten.js --karte-neu ' + f }); continue; }
       n++;
       const opt = { tipp: F.tipp, anrede: F.anrede, sprache: 'de', fach: FACH, startseite: !seite.weg.length && !(seite.klick || []).length };
-      const e = await s.page.evaluate(P.pruefeSeite, opt);
+      await s.page.evaluate((src) => { window.__pbPruefe = new Function('return (' + src + ')')(); }, P.pruefeSeite.toString());
+      const e = await s.page.evaluate((o) => window.__pbPruefe(o), opt);
       // Anrede Pflege: volle Prüfung mit Imperativen aus tools/sie-schluessel.js (im Browser nur Pronomen)
       if (F.anrede === 'sie') {
         const texte = await s.page.evaluate(() => { const L = window.__fvLage(); let w = document.body; if (L.blatt) { const b = L.blatt[0] === '.' ? document.querySelector(L.blatt) : document.getElementById(L.blatt); if (b) w = b; } return (w.innerText || '').split('\n').map((x) => x.trim()).filter(Boolean); });
@@ -91,6 +92,21 @@ const WORT_AUSNAHMEN = P.lies(path.join(__dirname, 'oberflaeche-fachwoerter.json
       }
       e.design.radius.forEach((x) => sm.hinweis(f, wo, 'design', 'Rundung nicht aus --r-*: ' + x));
       e.design.schrift.forEach((x) => sm.hinweis(f, wo, 'design', 'Schriftgröße nicht aus --fs-*: ' + x));
+      // Selbsttest auf der ersten Seite: eingebaute Fehler müssen gemeldet werden (sonst prüft der Test nichts)
+      if (n === 1) {
+        const st = await s.page.evaluate(([opt, du]) => {
+          const L = window.__fvLage(); let w = document.body; if (L.blatt) { const b = L.blatt[0] === '.' ? document.querySelector(L.blatt) : document.getElementById(L.blatt); if (b) w = b; }
+          const box = document.createElement('div'); box.id = 'pb-selbsttest';
+          box.innerHTML = '<div style="cursor:pointer">PB Zeiger</div><button type="button" style="height:20px;min-height:0;width:20px;min-width:0;padding:0">x</button><span>pb.test.schluessel</span><span>Betrag: NaN €</span><p>' + (du ? 'Hier kannst du das ändern.' : 'Bitte geben Sie das hier ein.') + '</p><p>Die Mietenstufe zählt.</p>';
+          w.prepend(box);
+          return window.__pbPruefe(Object.assign({}, opt, { fach: [{ wort: 'Mietenstufe', muster: 'Mietenstufe' }] })).funde.map((b) => b.art);
+        }, [opt, F.anrede === 'sie']).catch((x) => ['Fehler ' + x.message]);
+        const soll = ['tastatur', 'tippziel', 'schluessel', 'kaputt', 'fachwort'].concat(F.anrede === 'du' ? ['anrede'] : []);
+        const fehlt = soll.filter((a) => !st.includes(a));
+        if (fehlt.length) sm.fund(f, wo, { art: 'selbsttest', text: 'Selbsttest: eingebaute Fehler nicht erkannt: ' + fehlt.join(', ') });
+        if (F.anrede === 'sie' && !S.hatDu('Hier kannst du das ändern.')) sm.fund(f, wo, { art: 'selbsttest', text: 'Selbsttest: hatDu erkennt Du nicht' });
+        sm.lauf(F.name + ': Selbsttest ' + (fehlt.length ? 'FEHLGESCHLAGEN' : 'bestanden') + ' (eingebaute Fehler: ' + soll.join(', ') + ')');
+      }
       if (s.fehler.length) { [...new Set(s.fehler)].forEach((x) => sm.fund(f, wo, { art: 'fehler', text: x })); s.fehler.length = 0; }
     }
     [...new Set(s.netz)].forEach((u) => sm.fund(f, '-', { art: 'netz', text: 'Anfrage ins Netz: ' + u }));
