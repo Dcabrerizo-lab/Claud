@@ -3245,7 +3245,7 @@
    "titel": "Erwerbsminderungsrente: Jahrgang 1960 – Regelaltersgrenze je nach Geburtsmonat",
    "grenzfall": "Regelaltersgrenze § 235 SGB VI (Jahrgang auf der Grenze)",
    "grenze": "rag",
-   "seite": "grenze",
+   "seite": "auf",
    "beschreibung": "Allein, geboren 1960, unter 3 Stunden, Wartezeit erfüllt. Regelaltersgrenze 66 J. 4 M.: wer bis Juli 1960 geboren ist, hat sie am Rechentag (Ende November 2026) schon erreicht – dann keine EM-Rente. Ohne Geburtsmonat höchstens möglich.",
    "eingaben": {
     "adults": 1,
@@ -6379,7 +6379,7 @@
    "titel": "Arbeitslosengeld: Jahrgang 1960 – Regelaltersgrenze je nach Geburtsmonat",
    "grenzfall": "Regelaltersgrenze (Jahrgang auf der Grenze)",
    "grenze": "alg-rag",
-   "seite": "grenze",
+   "seite": "auf",
    "beschreibung": "Allein, geboren 1960 (Regelaltersgrenze 66 J. 4 M.; bis Juli 1960 Geborene haben sie Ende November 2026 erreicht). Ohne Geburtsmonat höchstens möglich.",
    "eingaben": {
     "adults": 1,
