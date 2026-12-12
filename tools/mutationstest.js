@@ -65,6 +65,9 @@ const M = [
   ['Elterngeld: Pauschbetrag 1.000 € (Schnellrechner) statt 1.230 € (§ 2c Abs. 1 Satz 4 BEEG)', 'eg: { pausch: 1230 / 12, bonus', 'eg: { pausch: 1000 / 12, bonus'],
   ['Elterngeld: Pauschbetrag beim Netto nach der Geburt fehlt (§ 2 Abs. 1 Satz 3 BEEG)', 'Math.max(0, o.nach - E.pausch)', 'o.nach'],
   // Abgleich Musterbescheide 21.11.2026: Befund 1 (Plausibilitätsprüfung Nr. 15.01 WoGVwV mit Wohngeld) und Befund 2 (Vermögen Paar je Person, § 12 Abs. 2 SGB II)
+  // 10-€-Grenze (12.12.2026): „wahrscheinlich“ schon ab 9,50 € ungerundet (amtlicher Rechner zeigt dort teils 0 €)
+  ['Wohngeld: „wahrscheinlich“ ab 9,50 € statt 10 € ungerundet', "    let level = yPess <= yMaxJa ? 'ja' : 'vielleicht';", "    let level = yPess <= yMaxHi ? 'ja' : 'vielleicht';"],
+  ['Wohngeld: Schätzung „etwa 10 €“ schon ab 9,50 € ungerundet', 'return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, M) : 0; };', 'return w >= WG_MIN_ROH ? wgUeber12(h.persons, w, M) : 0; };'],
   ['Wohngeld: Mindesteinkommen ohne das Wohngeld selbst (Befund 1)', "- (h.uzBetrag || 0) + wgVorsichtig(h, yPess);", "- (h.uzBetrag || 0);"],
   ['Grundsicherungsgeld: Paar-Vermögen mit Freibetrag der ältesten Person für beide (Befund 2)', "const r2 = vMin && h.vermoegen > vMin ? hoechstensMoeglich(r, h.adults === 2 ? 'ggeld.vermAlter' : 'ggeld.vermAlterEins') : r;", 'const r2 = r;'],
   ['Kinderzuschlag: Hilfebedürftigkeit mit vollem Netto statt bereinigtem Einkommen', '    const mitKiz = elternEinkSGB2(h) + h.children * kindergeldFuer(h.heute)', '    const mitKiz = h.netto + 0 * h.children * kindergeldFuer(h.heute)'],

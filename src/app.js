@@ -411,8 +411,14 @@
     src(); altBlock();
   }
 
+  // Angaben, die nur SoLo Pflege & Rente fragt (Zusatzfragen VAR_ZUSATZ ohne Formularfeld): SoLo rechnet nicht mit Angaben, die SoLo nicht
+  // abfragt und nicht zeigt (z. B. aus einer Weitergabe von der Pflege-App). Ihre Texte (t.pflege.heim, t.hzp.heimKasse …) stehen nur in
+  // src/lang/sen-fragen; bis 12.12.2026 zeigte SoLo mit pflegeOrt "heim" rohe Schlüssel (gefunden mit test/test-fallbibliothek-oberflaeche.js).
+  var NUR_VARIANTE = ['pflegeOrt', 'emDauer', 'paarAlter'];
+  function ohneVarAngaben(s) { if (!VAR_PFLEGE && s) NUR_VARIANTE.forEach(function (k) { delete s[k]; }); return s; }
   // ----- Folgefragen: nur zeigen, wenn sie passen; ausgeblendete Werte zurücksetzen, damit sie nicht mitrechnen -----
   function folgefragen() {
+    ohneVarAngaben(state);
     var reset = function (keys) { keys.forEach(function (k) { if (typeof state[k] === 'boolean') { state[k] = false; $(k).checked = false; } else { state[k] = ''; $(k).value = ''; } }); };
     if (VAR_PFLEGE && state.bhPerson === 'minder' && !(state.kids > 0)) reset(['bhPerson']); // Pflege-Variante: „Kind unter 18“ nur mit Kindern unter 18
     if (!state.bhPerson) reset(['gdb', 'blind', 'wfbm', 'bhSelbst']);
@@ -3420,7 +3426,7 @@
       frageAus: function (id) { return VAR_PFLEGE && VAR_FRAGEN_AUS.indexOf(id) >= 0; },
       fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, angabenKurz: VAR_PFLEGE, kurzLabel: VAR_PFLEGE ? varKurzLabel : null, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt, „Ihre Angaben“ kurz
       nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); sfAllesZeigen(); },
-      kurz: !VAR_PFLEGE, bewerte: function (s) { return Rules.evaluate(s); }, // kurzer Kern mit Sammelfrage und „Genauer rechnen“ (nur SoLo)
+      kurz: !VAR_PFLEGE, bewerte: function (s) { return Rules.evaluate(VAR_PFLEGE ? s : ohneVarAngaben(Object.assign({}, s))); }, // kurzer Kern mit Sammelfrage und „Genauer rechnen“ (nur SoLo)
       verzoegerung: window.__SOLO_TEST__ ? 0 : 250
     }, $('schritte'));
     Store.get('lotse.checkWeg', function (v) { Schritte.wegLaden(v || (VAR_PFLEGE && !beratung ? 'schritt' : v), beratung); }); // Pflege-Variante: Frage für Frage als Standard
@@ -6384,7 +6390,7 @@
       var d = JSON.parse(v);
       if (!d || !d.s) return;
       var b = blankState(), leer = blankState();
-      state = Object.assign(b, migriereEinkommen(migriereFragen(d.s))); state.bezug = d.s.bezug || {};
+      state = ohneVarAngaben(Object.assign(b, migriereEinkommen(migriereFragen(d.s)))); state.bezug = d.s.bezug || {};
       if (!/^\d{4}$/.test(String(state.gebJahr))) state.gebJahr = ''; // nur so, wie das Feld es speichert (4 Ziffern); Manipuliertes verwerfen
       if (d.p) person = Object.assign(person, d.p);
       // Nur echte Angaben zählen: ein leer gespeicherter Stand (App zweimal geöffnet, nichts eingegeben) bleibt „nicht begonnen“

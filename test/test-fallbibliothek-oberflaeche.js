@@ -33,32 +33,11 @@ const BAU = { start: { umfang: 'start' }, voll: { umfang: 'voll' }, pflege: { va
 
 // Bekannte Fehler der Anzeige: Schlüssel „Fall|Fassung|Prüfung“ (Prüfung wie in der Meldung, z. B. „betrag:kiz“), Fall „*“ = jeder Fall.
 // Wert = was falsch ist. Hier nur eintragen, wenn der Fehler gemeldet ist (Bericht/Issue) und nicht im selben PR behoben wird.
-const PFLEGEORT_SOLO = 'Rohe Schlüssel t.pflege.heim, t.pflegeplus.heim, t.hzp.heimKasse(Antrag) in SoLo, wenn der gespeicherte Stand pflegeOrt "heim" ' +
-  'enthält (Frage gibt es nur in SoLo Pflege & Rente, die Texte nur in src/lang/sen-fragen, das nur die Pflege-App lädt; src/rules.js rechnet ' +
-  'pflegeHeim trotzdem, folgefragen in src/app.js setzt pflegeOrt nur in der Pflege-App zurück). Gefunden 12.12.2026 mit diesem Test';
-const BEKANNT = {
-  '*|start|fremdzustand:rohschluessel': PFLEGEORT_SOLO,
-  '*|voll|fremdzustand:rohschluessel': PFLEGEORT_SOLO,
-  '*|start|einfach:fremdzustand:rohschluessel': PFLEGEORT_SOLO,
-  '*|voll|einfach:fremdzustand:rohschluessel': PFLEGEORT_SOLO
-};
+const BEKANNT = {};
 
 // Bekannte Du-Texte in SoLo Pflege & Rente (Sie-Form): Muster des sichtbaren Textes und Fundstelle (Schlüssel, Datei). Andere Du-Texte bleiben rot.
-const BEKANNT_DU = [
-  { muster: /(Sozialamt|Elterngeldstelle) deines Kreises oder deiner Stadt|das Sozialamt deines Kreises oder deiner Stadt sagt dir/,
-    wo: 'Zuständige Stelle aus Rules.zustLand (Länder außer BY ohne eigenen Eintrag): src/rules.js ZUST_LAND hzp._ und blh._ „Sozialamt deines Kreises oder deiner Stadt“ ' +
-      '(ebenso Du-Form: ausweis._, blindengeld._, elterngeld._, wbs._) – fester deutscher Text im Code ohne Sie-Fassung; erscheint in der Kopfzeile der Karte (zeile2 in src/app.js) und in „Zuständig“ (zustKurz)' },
-  { muster: /^Sobald du (Arbeitslosengeld|Krankengeld) bekommst/,
-    wo: 'Einfache Sprache: t.zuk.alg und t.zuk.kg in src/lang/einfach/b.json (Du-Form); src/lang/sie/einfach.json hat dafür keine Sie-Fassung' },
-  { muster: /^Danach hast du wahrscheinlich kein Recht mehr darauf/,
-    wo: 'Einfache Sprache: t.zuk.nein in src/lang/einfach/g.json (Du-Form); keine Sie-Fassung in src/lang/sie/einfach.json' },
-  { muster: /^Beantrage zuerst Arbeitslosengeld/,
-    wo: 'Einfache Sprache: z.zuk.alg in src/lang/einfach/c.json (Du-Form); keine Sie-Fassung in src/lang/sie/einfach.json' },
-  { muster: /^Sobald das Elterngeld gezahlt wird|^Elterngeld nach der Geburt rechtzeitig beantragen|bleibt nur so viel frei, wie du vor der Geburt/,
-    wo: 'Hinweis künftiges Elterngeld: t.zuk.eg und z.zuk.eg in src/lang/de.json („wie du vor der Geburt …“); keine Sie-Fassung in src/lang/sie/de.json' },
-  { muster: /^Sobald du Elterngeld bekommst|^Beantrage Elterngeld nach der Geburt|^Die App rechnet dann ohne deinen bisherigen Lohn/,
-    wo: 'Einfache Sprache: t.zuk.eg (src/lang/einfach/b.json), z.zuk.eg (c.json), t.zuk.ohneLohn (g.json) in Du-Form; keine Sie-Fassung in src/lang/sie/einfach.json' }
-];
+// Behoben 12.12.2026: Zuständige Stelle aus Rules.zustLand ohne Anrede; Sie-Fassungen für t.zuk.*, z.zuk.* (Hinweise für die Zukunft).
+const BEKANNT_DU = [];
 const duGesehen = new Map(); // Muster -> Fälle
 
 let n = 0, rot = 0;

@@ -673,7 +673,9 @@ ck('[sb-gl] Merkzeichen Gl: Hinweis Gehörlosengeld und Freifahrt-Hinweis, auch 
 const kg620 = (heute) => L({ arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 620, heute }, 'krankengeld');
 ck('[minijob-2027] 620 € Lohn: 2026 versicherungspflichtig (Krankengeld), ab 2027 Minijob (kein Krankengeld)', kg620(2026.95) === 'ja' && kg620(2027.05) === 'nein');
 const az = (heute, kindEink) => A({ young: 1, art1: 'lohn', brutto: 1800, netto: 1400, miete: 600, vermoegen: 0, kindEink, heute }, 'ggeld');
-ck('[minijob-2027] Ausbildungsvergütung 620 €: 2026 zählen 17 €, ab 2027 ganz frei', az(2026.95, 620) !== az(2026.95, 0) && az(2027.05, 620) === az(2027.05, 0));
+// Seit 12.12.2026 (Fallbibliothek F218) zusätzlich 30 % von 520 bis 1.000 € (§ 11b Abs. 3 SGB II): 620 € sind schon 2026 ganz frei
+// (603 + 30 % von 100 = 633 €). Darum 650 €: 2026 frei 603 + 39 = 642 € (8 € zählen), ab 2027 633 + 39 = 672 € (ganz frei).
+ck('[minijob-2027] Ausbildungsvergütung 650 €: 2026 zählen 8 €, ab 2027 ganz frei', az(2026.95, 650) !== az(2026.95, 0) && az(2027.05, 650) === az(2027.05, 0));
 
 // ---------- Mutterschaftsgeld, Kinderkrankengeld, Kita ----------
 const mu = (o) => res({ baby: 'bald', miete: 500, vermoegen: 0, ...o }).m.mutter;

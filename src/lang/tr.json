@@ -660,6 +660,7 @@
   "t.ausweis.laeuft": "Başvurun zaten işlemde. Karar doğru değilse bir ay içinde itiraz (Widerspruch) edebilirsin.",
   "t.emrente.unklar": "Uzun süredir hasta olan, Erwerbsminderungsrente alıp alamayacağını kontrol ettirmelidir. Bunu Rentenversicherung, çoğu zaman bir rehabilitasyondan sonra inceler. Krankengeld yakında bitiyorsa Rentenversicherung'da veya bir sosyal danışma merkezinde danışmanlık yardımcı olur.",
   "t.gsa.grenz": "Emeklilik yaşına ulaşılıp ulaşılmadığı doğum ayına bağlıdır. Ondan önce Jobcenter yetkilidir.",
+  "t.rag.grenz": "Yasal emeklilik yaşına ulaşılıp ulaşılmadığı doğum ayına bağlıdır.",
   "t.bafoeg.betrieb": "İşletmede meslek eğitimi için BAföG yoktur, bunun yerine Berufsausbildungsbeihilfe vardır.",
   "t.bab.kind": "Berufsausbildungsbeihilfe'yi çocuk kendisi Agentur für Arbeit'a başvurarak alır. Genellikle yalnızca ebeveynleriyle yaşamıyorsa verilir.",
   "t.but.inhaltKlein": "Buna ayda {teil} spor, müzik veya kültür, Kita'da öğle yemeği ve geziler dahildir.",

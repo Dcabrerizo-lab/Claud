@@ -420,7 +420,7 @@ console.log('Hinweis, nicht verwendete Schlüssel:', unused.length ? unused.join
   const EF = require('../src/lang/einfach/c.json'), R2 = require('../src/rules.js');
   check('[rf-frist] Rundfunk: rückwirkend höchstens 3 Jahre, keine Zwei-Monats-Frist (Standard und Einfache Sprache)', /3 Jahre/.test(I18N.de['s.rundfunk.tip']) && !/zwei Monaten/.test(I18N.de['s.rundfunk.tip']) && /3 Jahre/.test(EF['s.rundfunk.tip']) && !/zwei Monaten/.test(EF['s.rundfunk.tip']));
   // Eingliederungshilfe: Träger ist das LAS, den Antrag nimmt das Sozialamt vor Ort an (las.sachsen-anhalt.de/themen/hilfe-fuer-menschen-mit-behinderung, abgerufen 21.11.2026)
-  check('[zust-land] Sachsen-Anhalt: Eingliederungshilfe beim Sozialamt vor Ort (Träger LAS)', /^Sozialamt deines Landkreises oder deiner kreisfreien Stadt \(Träger: Landesamt/.test(R2.zustLand('eingl', 'ST')));
+  check('[zust-land] Sachsen-Anhalt: Eingliederungshilfe beim Sozialamt vor Ort (Träger LAS)', /^Sozialamt des Landkreises oder der kreisfreien Stadt \(Träger: Landesamt/.test(R2.zustLand('eingl', 'ST')));
   check('[weg] Antragsmappe: Weg-Wahl statt Zeile „beantragen kannst du trotzdem beides“; neue Sätze in allen 13 Sprachen übersetzt', !('f.pickWege' in I18N.de) && ['f.weg.frage', 'f.weg.offen', 'weg.nichtZaehlen', 'f.weg.unklar', 'weg.wahl', 'weg.dringend'].every((k) => Object.keys(I18N).every((l) => typeof I18N[l][k] === 'string' && (l === 'de' || I18N[l][k] !== I18N.de[k]))));
   check('[zust-land] Sachsen-Anhalt: LAS für Ausweis, Blindengeld, Eingliederungshilfe; keine Sozialagentur mehr', ['ausweis', 'blindengeld', 'eingl'].every((id) => /Landesamt für Soziales, Jugend und Gesundheit Sachsen-Anhalt/.test(R2.zustLand(id, 'ST'))) && !/Sozialagentur|Landesverwaltungsamt/.test(JSON.stringify(R2.ZUST_LAND)));
 }
@@ -473,6 +473,34 @@ console.log('Hinweis, nicht verwendete Schlüssel:', unused.length ? unused.join
     if (w.rente && (!['wahl', 'bUeblich'].includes(w.lage) || get(r, 'gsa').hl === 'vorrang' || keys(r, 'gsa').includes('weg.unklar'))) bad.rente = JSON.stringify(o);
   }
   check('[wege] Zufallshaushalte (4.000): Lage und Einstufungen passen zusammen (nie alle Wege „wahrscheinlich“ mit Vorrang)', Object.keys(bad).length === 0, JSON.stringify(bad));
+}
+
+// [rag-grenz] Regelaltersgrenze je nach Geburtsmonat (Jahrgang 1960 am Rechentag 2026.9, § 235 Abs. 2 SGB VI): Erwerbsminderungsrente
+// (§ 43 SGB VI) und Arbeitslosengeld (§ 136 Abs. 2 SGB III) höchstens „möglich“ mit Hinweis, wie die Grundsicherung im Alter (Fallbibliothek F337, F377)
+{
+  const ev = (o) => Rules.evaluate(Object.assign({ adults: 1, kids: 0, miete: 500, vermoegen: 0, bezug: {}, heute: 2026.9 }, o)).results;
+  const em = (j) => ev({ gebJahr: j, emStd: 'unter3', em5: true }).find((r) => r.id === 'emrente');
+  const alg = (j) => ev({ gebJahr: j, arbeitSit: 'arbeitslos', algZeit: true, algMonate: 48, lohnVorher: 2500 }).find((r) => r.id === 'alg1');
+  const k = (r) => r.tx.map((x) => x[0]);
+  check('[rag-grenz] Jahrgang 1960: Erwerbsminderungsrente und Arbeitslosengeld „möglich“ mit Hinweis Regelaltersgrenze/Geburtsmonat; 1961 unverändert „wahrscheinlich“, 1958 „nein“',
+    em(1960).level === 'vielleicht' && k(em(1960)).includes('rag.grenz') && k(em(1960)).includes('emrente.alter') &&
+    alg(1960).level === 'vielleicht' && k(alg(1960)).includes('rag.grenz') && k(alg(1960)).includes('alg1.alter') &&
+    em(1961).level === 'ja' && alg(1961).level === 'ja' && em(1958).level === 'nein' && alg(1958).level === 'nein' &&
+    !!I18N.de['t.rag.grenz'], JSON.stringify([em(1960).level, alg(1960).level, em(1961).level, alg(1961).level]));
+}
+// [gg-kindlohn] Lohn eines Kindes beim Grundsicherungsgeld: Freibetrag § 11b Abs. 2b und Abs. 3 SGB II hängt am Brutto, die App kennt nur den
+// ausgezahlten Betrag: Spanne von „Brutto = ausgezahlt“ (sicher) bis „Brutto geschätzt“ statt eines zu niedrigen festen Betrags (Fallbibliothek F218)
+{
+  const r = Rules.evaluate({ adults: 2, kids: 1, kids14: 1, kidsAlter: true, einkommen: [], ausbildung: 'kindBetrieb', kindEink: 720, miete: 800, mietstufe: '3', vermoegen: 0, gebJahr: 1985, bezug: { kindergeld: true }, heute: 2026.9 }).results.find((x) => x.id === 'ggeld');
+  const s = r.tx.find((x) => x[0] === 'schaetz.spanne');
+  const r0 = Rules.evaluate({ adults: 2, kids: 1, kids14: 1, kidsAlter: true, einkommen: [], ausbildung: 'kindBetrieb', kindEink: 500, miete: 800, mietstufe: '3', vermoegen: 0, gebJahr: 1985, bezug: { kindergeld: true }, heute: 2026.9 }).results.find((x) => x.id === 'ggeld');
+  check('[gg-kindlohn] Kind in Ausbildung, 720 € ausgezahlt (900 € brutto): Grundsicherungsgeld als Spanne 1.990–2.050 € (amtlich 2.046 €); unter der Minijob-Grenze ein Betrag',
+    r.level === 'ja' && !!s && /^1.990\s€$/.test(s[1].a) && /^2.050\s€$/.test(s[1].b) && r0.tx.some((x) => x[0] === 'schaetz.eins'), JSON.stringify(r.tx));
+  // Abs. 2b nur in Schule, Studium oder Ausbildung: Kind 16 mit Minijob 400 €, Ausbildung nicht angegeben -> unten normaler Freibetrag 160 €
+  // (1.810 €), oben Abs. 2b (2.050 €); mit „Kind in Schule/Studium“ fest 2.050 € (Fallbibliothek F299)
+  const m = (ausbildung) => Rules.evaluate({ adults: 2, kids: 1, kids14: 1, kidsAlter: true, einkommen: [], ausbildung, kindEink: 400, miete: 800, mietstufe: '3', vermoegen: 0, gebJahr: 1985, bezug: { kindergeld: true }, heute: 2026.9 }).results.find((x) => x.id === 'ggeld').tx.find((x) => /^schaetz\./.test(x[0]));
+  check('[gg-kindlohn] Kind 16 mit Minijob 400 €: ohne Angabe Schule/Ausbildung Spanne 1.810–2.050 € (normaler Freibetrag § 11b Abs. 2, 3 bis Abs. 2b), mit „Schule“ 2.050 €',
+    m('')[0] === 'schaetz.spanne' && /^1.810\s€$/.test(m('')[1].a) && /^2.050\s€$/.test(m('')[1].b) && m('kind')[0] === 'schaetz.eins' && /^2.050\s€$/.test(m('kind')[1].a), JSON.stringify([m(''), m('kind')]));
 }
 
 console.log(fails ? '\n' + fails + ' FEHLER' : '\nAlle Tests bestanden');

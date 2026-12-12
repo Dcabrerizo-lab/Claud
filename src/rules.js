@@ -458,10 +458,16 @@ const Rules = (function () {
   // https://www.gesetze-im-internet.de/wogg/anlage_3.html; beides Abruf 21.11.2026). Abgleich: Einkommensgrenzen der Stadt München 2025
   // (Stufe VII, 1-6 Personen: 1.619 / 2.181 / 2.717 / 3.671 / 4.200 / 4.717 €) treffen genau.
   const WG_MIN_ROH = 9.5;
-  function wgYmax(n, M) {
+  // Sicher erst ab 10 € ungerundet: Der amtliche Wohngeldrechner (BMWSB) zeigt bei ungerundet 9,50 bis 9,99 € (SoLo-Rechnung) mal 0 €, mal 10 €
+  // (Großer Abgleich, test/amtlich-gross-wggrenz.json, Commit 2c7dbf6 vom 12.12.2026; Einzelheiten in erweiterungen/bescheid-wg.js, betrag()).
+  // Deshalb dort höchstens „möglich“ (Text wohngeld.vielleicht: Grenzbereich), keine Schätzung „etwa 10 €“ und in wgVorsichtig 0 €.
+  // Die Tabelle der Einkommensgrenzen (limits) und die obere Grenze hi bleiben bei 9,50 € (Gesetz, Münchner Werte); die untere angezeigte
+  // Grenze lo („wahrscheinlich bis“) folgt der Einstufung (10 €).
+  const WG_SICHER_ROH = 10;
+  function wgYmax(n, M, minRoh) {
     const [a, b, c] = WGF[wgIdx(n)];
     const p = a + b * M;
-    return (-p + Math.sqrt(p * p + 4 * c * (M - WG_MIN_ROH / 1.15))) / (2 * c);
+    return (-p + Math.sqrt(p * p + 4 * c * (M - (minRoh || WG_MIN_ROH) / 1.15))) / (2 * c);
   }
   // § 19 Abs. 3 WoGG (https://www.gesetze-im-internet.de/wogg/__19.html, Abruf 21.11.2026): Bei mehr als 12 Haushaltsmitgliedern erhöht sich
   // das für 12 berechnete (gerundete) Wohngeld je weiteres Mitglied um 65 €, höchstens bis zur zu berücksichtigenden Miete.
@@ -612,7 +618,8 @@ const Rules = (function () {
     let pvSatz = o.sachsen ? P.pvSachsen : P.pv;
     pvSatz = o.kinderlos ? pvSatz + P.pvKinderlos : pvSatz - Math.min(4, Math.max(0, o.pva | 0)) * P.pvAbschlag;
     // Übergangsbereich: reduzierte beitragspflichtige Einnahme für den Arbeitnehmeranteil (§ 20 Abs. 2a Satz 6 SGB IV)
-    const be = brutto <= P.uebergang ? P.uebergang / (P.uebergang - P.minijob) * (brutto - P.minijob) : brutto;
+    // o.ohneUebergang: Auszubildende (§ 20 Abs. 2a letzter Satz SGB IV: der Übergangsbereich gilt nicht für zur Berufsausbildung Beschäftigte)
+    const be = brutto <= P.uebergang && !o.ohneUebergang ? P.uebergang / (P.uebergang - P.minijob) * (brutto - P.minijob) : brutto;
     const rvav = Math.min(be, P.bbgRV) * (P.rvAn + P.avAn), kvpv = Math.min(be, P.bbgKV) * (kvSatz + pvSatz);
     return Math.round((rvav + kvpv) * 100) / 100;
   }
@@ -1062,8 +1069,9 @@ const Rules = (function () {
   // Bis 24.11.2026 zählte der Unterhalt nur bis zum Bedarf nach Abzug des Kindergelds: Lücke bis 259 € je Kind zu hoch.
   // ohnePauschale: Grundsicherung im Alter (SGB XII) kennt keine Pauschale; abgezogen werden nur tatsächliche Beiträge (§ 82 Abs. 2 Satz 1 Nr. 3
   // SGB XII, https://www.buzer.de/82_SGB_XII.htm, Abruf 25.11.2026; Gegenprüfung PR #194, Befund 6)
-  function unterhaltAnrechenbar(h, ohnePauschale) {
-    const eink = (h.kindZahl || 0) + Math.max(0, (h.kindEink || 0) - h.minijob);
+  // frei: Freibetrag vom eigenen Einkommen der Kinder (Standard die Minijob-Grenze; beim Grundsicherungsgeld kindFreiSGB2)
+  function unterhaltAnrechenbar(h, ohnePauschale, frei) {
+    const eink = (h.kindZahl || 0) + Math.max(0, (h.kindEink || 0) - (frei == null ? h.minijob : frei));
     if (!eink) return 0;
     const kinderBedarf = Math.max(0, (h.regel - h.regelElt) + h.miete * h.children / h.persons);
     const anr = Math.min(eink, kinderBedarf);
@@ -1073,11 +1081,31 @@ const Rules = (function () {
   }
   // Alte Rechnung (Unterhalt nur bis zum Bedarf nach Kindergeld): bei mehreren Kindern ist offen, wessen Unterhalt es ist. Der Überschuss
   // eines Kindes zählt nicht für ein Geschwister. Für „eher nicht“ rechnet SoLo deshalb auch mit dieser kleineren Anrechnung.
-  function unterhaltAnrechenbarMin(h) {
-    const eink = (h.kindZahl || 0) + Math.max(0, (h.kindEink || 0) - h.minijob);
+  function unterhaltAnrechenbarMin(h, frei) {
+    const eink = (h.kindZahl || 0) + Math.max(0, (h.kindEink || 0) - (frei == null ? h.minijob : frei));
     if (!eink) return 0;
     const kinderBedarf = (h.regel - h.regelElt) + h.miete * h.children / h.persons;
-    return Math.min(unterhaltAnrechenbar(h), Math.max(0, kinderBedarf - h.children * kindergeldFuer(h.heute)));
+    return Math.min(unterhaltAnrechenbar(h, false, frei), Math.max(0, kinderBedarf - h.children * kindergeldFuer(h.heute)));
+  }
+  // Freibetrag vom Lohn eines Kindes beim Grundsicherungsgeld (Fallbibliothek F218, 12.12.2026; bis dahin nur die Minijob-Grenze 603 €):
+  // § 11b Abs. 2b SGB II (unter 25 in Schule oder Ausbildung: Minijob-Grenze statt 100 €) und Abs. 3 Satz 2 Nr. 2, 3 und Satz 4 (30 % des
+  // Bruttos von 520 bis 1.000 €, 10 % bis 1.200 €; https://www.gesetze-im-internet.de/sgb_2/__11b.html, Abruf 12.12.2026). Die Stufen
+  // hängen am Brutto; die App fragt nur, was ankommt (kindEink). Nur wenn genau ein Kind ab 14 bzw. junger Erwachsener verdienen kann
+  // (wie keEins beim Kinderzuschlag). hoch = false: Brutto = ausgezahlter Betrag (sicher zu niedrig, also Freibetrag sicher nicht zu hoch);
+  // hoch = true: Brutto aus dem Netto geschätzt (Steuerklasse I; in betrieblicher Ausbildung volle Sozialabgaben ohne Übergangsbereich,
+  // § 20 Abs. 2a letzter Satz SGB IV, https://www.gesetze-im-internet.de/sgb_4/__20.html, Abruf 12.12.2026). Die Karte zeigt die Spanne beider Rechnungen.
+  // Abs. 2b gilt nur unter 25 in Schule, Studium, Ausbildung oder Freiwilligendienst. Sicher bei jungen Erwachsenen (Frage „18 bis 24 in
+  // Ausbildung oder Studium“) und bei der Antwort „ein Kind in Schule/Studium“ bzw. „in betrieblicher Ausbildung“. Sonst (Kind 14 bis 17 ohne
+  // diese Antwort) kann es auch ein Job ohne Schule sein: untere Grenze mit dem normalen Freibetrag (100 €, 20 % / 30 % / 10 %, § 11b Abs. 2
+  // Satz 1, Abs. 3 SGB II), obere mit Abs. 2b (Prüfung 12.12.2026; Fallbibliothek F299).
+  function kindFreiSGB2(h, hoch) {
+    const ke = h.kindEink || 0;
+    if ((h.kids14 || 0) + (h.young || 0) !== 1 || !ke) return h.minijob;
+    const in2b = (h.young || 0) > 0 || h.ausbildung === 'kind' || h.ausbildung === 'kindBetrieb';
+    if (!in2b && !hoch) return sgb2Freibetrag(ke, false);
+    if (ke <= h.minijob) return h.minijob;
+    const brutto = hoch ? bruttoAusNetto(ke, { stkl: 1, heute: h.heute, ohneUebergang: h.ausbildung === 'kindBetrieb' }) : ke;
+    return Math.max(h.minijob, sgb2Freibetrag2b(brutto, false, h.minijob));
   }
   // Weitere Mehrbedarfe (SGB II und SGB XII gleich): Schwangerschaft 17 % ab der 13. Woche (§ 21 Abs. 2 / § 30 Abs. 2),
   // dezentrale Warmwasserbereitung (§ 21 Abs. 7 / § 30 Abs. 7). Kostenaufwändige Ernährung (§ 21 Abs. 5 / § 30 Abs. 5) hängt von der
@@ -1276,8 +1304,9 @@ const Rules = (function () {
     const stufen = h.stufe ? [h.stufe, h.stufe] : [1, 7];
     // Höchstes Einkommen Y (nach Pauschalabzug und Freibeträgen) mit der tatsächlichen Miete (Formel § 19 WoGG):
     // vorsichtig für "wahrscheinlich" mit 90 % der Bruttokaltmiete, für "möglich" mit 100 %
-    const yMaxLo = wgYmax(h.persons, wgMiete(stufen[0], h.persons, h.miete, h.heizkosten ? 1 : 0.9, h.heizkosten));
     const yMaxHi = wgYmax(h.persons, wgMiete(stufen[1], h.persons, h.miete, 1, h.heizkosten));
+    // „wahrscheinlich“ nur, wenn auch ungerundet mindestens 10 € herauskommen (WG_SICHER_ROH, 10-€-Grenze; bis 12.12.2026 9,50 €)
+    const yMaxJa = wgYmax(h.persons, wgMiete(stufen[0], h.persons, h.miete, h.heizkosten ? 1 : 0.9, h.heizkosten), WG_SICHER_ROH);
     // Pauschalabzug je Person und Einkommensart (§ 16 WoGG): Lohn 10-30 %, Rente und Krankengeld 10-20 %, ALG I und Elterngeld 0 %
     const pers = h.pers || [['lohn', h.brutto]];
     let sumB = 0, yA = 0, yB = 0;
@@ -1317,7 +1346,7 @@ const Rules = (function () {
     });
     const wA = sumB > 0 ? yA / sumB : 0.9, wB = sumB > 0 ? yB / sumB : 0.7;
     // Anzeige als Grenze für das Brutto (bzw. den ausgezahlten Betrag bei ALG I und Elterngeld), Werbungskosten wieder dazu
-    const lo = yMaxLo / wA + wkSum, hi = yMaxHi / wB + wkSum;
+    const lo = yMaxJa / wA + wkSum, hi = yMaxHi / wB + wkSum; // lo: Grenze für „wahrscheinlich“ (10 € ungerundet), hi: für „möglich“ (9,50 €)
 
     let freib = 0;
     // § 17 Nr. 1 WoGG: 1.800 €/Jahr je schwerbehindertem Haushaltsmitglied mit GdB 100, oder GdB unter 100 (ab 50) bei Pflegebedürftigkeit
@@ -1354,7 +1383,7 @@ const Rules = (function () {
     // https://www.gesetze-im-internet.de/wogg/__14.html, Abruf 21.11.2026), deshalb in der vorsichtigen Schätzung (yPess) mit.
     const yPess = Math.max(0, yA + extra + (h.uvgOffen || 0) + kindPess - (h.uzWGpess || 0)), yOpt = Math.max(0, yB + extra + kindOpt - (h.uzWGopt || 0));
 
-    return { yMaxLo, yMaxHi, lo, hi, yPess, yOpt };
+    return { yMaxJa, yMaxHi, lo, hi, yPess, yOpt };
   }
   // Vorsichtige Schätzung des Wohngelds im Monat (0, wenn eher keins): Einkommen mit kleinem Pauschalabzug (yPess), ohne bekannte
   // Mietenstufe mit Stufe I (kleinster Höchstbetrag). Für die Plausibilitätsprüfung (Nr. 15.01 WoGVwV) und den Kinderzuschlag (§ 6a Abs. 1
@@ -1366,7 +1395,7 @@ const Rules = (function () {
     const yP = y != null ? y : wgEinkommen(h).yPess;
     const M = wgMiete(h.stufe || 1, h.persons, h.miete, 1, h.heizkosten);
     const w = wgBetrag(h.persons, M, yP);
-    return w >= WG_MIN_ROH ? wgUeber12(h.persons, w, M) : 0;
+    return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, M) : 0;
   }
   function wohngeld0(h) {
     const id = 'wohngeld';
@@ -1385,7 +1414,7 @@ const Rules = (function () {
     }
     if (h.miete <= 0) return mk(id, 'nein', 'vorausFehlt', [['wohngeld.keineMiete']]);
 
-    const { yMaxLo, yMaxHi, lo, hi, yPess, yOpt } = wgEinkommen(h);
+    const { yMaxJa, yMaxHi, lo, hi, yPess, yOpt } = wgEinkommen(h);
 
     const grenze = h.stufe
       ? ['wohngeld.grenzeStufe', { n: h.persons, stufe: roman(h.stufe), lo: eur(lo), hi: eur(hi) }]
@@ -1394,7 +1423,7 @@ const Rules = (function () {
 
     if (yOpt > yMaxHi) return mk(id, 'nein', 'einkoHoch', [['wohngeld.hoch'], grenze].concat(unb));
 
-    let level = yPess <= yMaxLo ? 'ja' : 'vielleicht';
+    let level = yPess <= yMaxJa ? 'ja' : 'vielleicht';
     let hl = level;
     let tx = [[level === 'ja' ? 'wohngeld.ja' : 'wohngeld.vielleicht'], grenze].concat(unb);
     // Grobe Höhe (nur mit bekannter Mietenstufe): Formel § 19 WoGG mit dem Einkommen bei kleinem und großem Abzug
@@ -1402,7 +1431,7 @@ const Rules = (function () {
     let sch = null;
     if (h.stufe) {
       const M = wgMiete(h.stufe, h.persons, h.miete, 1, h.heizkosten);
-      const roh = (y) => { const w = wgBetrag(h.persons, M, y); return w >= WG_MIN_ROH ? wgUeber12(h.persons, w, M) : 0; };
+      const roh = (y) => { const w = wgBetrag(h.persons, M, y); return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, M) : 0; };
       const a = Math.max(0, r10(roh(yPess))), b = Math.max(0, r10(roh(yOpt)));
       if (b >= 10) sch = a >= 10 && a < b ? ['schaetz.spanne', { a: eur(a), b: eur(b) }] : a >= 10 ? ['schaetz.eins', { a: eur(a) }] : ['schaetz.bis', { b: eur(b) }];
       if (sch) tx.push(sch);
@@ -1754,10 +1783,13 @@ const Rules = (function () {
   };
   function ggeldRechnung0(h) {
     const id = 'ggeld';
-    const einkommen = elternEinkSGB2(h) + h.children * kindergeldFuer(h.heute) + unterhaltAnrechenbar(h);
+    const freiLo = kindFreiSGB2(h, false), freiHi = kindFreiSGB2(h, true);
+    const einkommen = elternEinkSGB2(h) + h.children * kindergeldFuer(h.heute) + unterhaltAnrechenbar(h, false, freiLo);
     const mb = mehrBehSGB2(h), ma = mehrAllg(h, false);
     const bedarf = h.regel + h.miete + (h.mehrAE || 0) + mb.fest + ma.fest;
     const luecke = bedarf - einkommen;
+    // Lohn eines Kindes: Freibetrag nach dem geschätzten Brutto (obere Grenze der Spanne, kindFreiSGB2)
+    const lueckeHi = luecke + unterhaltAnrechenbar(h, false, freiLo) - unterhaltAnrechenbar(h, false, freiHi);
     mb.offen += ma.offen;
     const behTx = (mb.fest ? [['mehr.teilhabe', { betrag: eur(mb.fest) }]] : []).concat(mb.offen - ma.offen ? [['ggeld.mehrBeh']] : [],
       ma.tx, h.schwanger ? [['mehr.erstausstattung'], ['mehr.stiftung']] : [],
@@ -1766,19 +1798,21 @@ const Rules = (function () {
     // § 23 Nr. 1 SGB II; Befund B-04); bei mehreren Kindern ist offen, wessen Unterhalt es ist (B-03); Alter unbekannt in Ausbildung:
     // Freibetrag nach § 11b Abs. 2b SGB II möglich (B-01).
     const pufferAlter = h.kidsAlter ? 0 : Math.max(0, h.kids - h.kidsU6 - h.kids14) * (R.regelbedarf.kind14 - R.regelbedarf.kind);
-    const pufferUnt = h.children > 1 ? Math.max(0, unterhaltAnrechenbar(h) - unterhaltAnrechenbarMin(h)) : 0;
+    const pufferUnt = h.children > 1 ? Math.max(0, unterhaltAnrechenbar(h, false, freiLo) - unterhaltAnrechenbarMin(h, freiLo)) : 0;
     const puffer2b = h.azubi2b === 'evtl' && h.erwerb ? Math.max(0, elternEinkSGB2(h) - elternEinkSGB2({ ...h, azubi2b: 'ja' })) : 0;
+    const pufferKind = Math.max(0, lueckeHi - luecke);
     let r;
     // Sofortzuschlag (§ 72 SGB II) je Kind bzw. jungem Erwachsenen im Haushalt: nur im angezeigten Betrag (Vollprüfung familie B4)
     // Nicht für Kinder, die ihren Bedarf mit eigenem Einkommen (Unterhalt, Unterhaltsvorschuss, Lohn) schon ohne Kindergeld decken: Sie haben
     // keinen Anspruch, und er scheitert nicht nur am Kindergeld (§ 72 Abs. 1 SGB II; Gegenprüfung 25.11.2026, Nr. 4). Die App kennt nur die
     // Summe aller Kinder: deckt sie den Bedarf aller Kinder, kein Sofortzuschlag (vorsichtige Seite).
-    const kindEigen = (h.kindZahl || 0) + Math.max(0, (h.kindEink || 0) - h.minijob);
-    const kindDeckt = h.children > 0 && kindEigen >= (h.regel - h.regelElt) + h.miete * h.children / h.persons;
-    const sofort = kindDeckt ? 0 : h.children * R.sofortzuschlag;
+    const kindDecktMit = (frei) => h.children > 0 && (h.kindZahl || 0) + Math.max(0, (h.kindEink || 0) - frei) >= (h.regel - h.regelElt) + h.miete * h.children / h.persons;
+    const sofort = kindDecktMit(freiLo) ? 0 : h.children * R.sofortzuschlag;
+    const sofortHi = kindDecktMit(freiHi) ? 0 : h.children * R.sofortzuschlag;
     const sofortTx = sofort > 0 ? [['ggeld.sofort', { sz: eur(R.sofortzuschlag) }]] : [];
-    if (luecke >= R.grundsicherung.sicherAb) r = mk(id, 'ja', 'ja', bedarfTx('ja', bedarf).concat([['schaetz.eins', { a: eur(r10(luecke + sofort)) }]], sofortTx, behTx));
-    else if (luecke > -(R.grundsicherung.knappPuffer + mb.offen + (h.mehrAEhoch || 0) - (h.mehrAE || 0) + (h.egFreiOffen || 0) + pufferAlter + pufferUnt + puffer2b)) r = mk(id, 'vielleicht', 'vielleicht', bedarfTx('vielleicht', bedarf).concat(behTx));
+    const bLo = r10(luecke + sofort), bHi = r10(lueckeHi + sofortHi);
+    if (luecke >= R.grundsicherung.sicherAb) r = mk(id, 'ja', 'ja', bedarfTx('ja', bedarf).concat([bHi > bLo ? ['schaetz.spanne', { a: eur(bLo), b: eur(bHi) }] : ['schaetz.eins', { a: eur(bLo) }]], sofortTx, behTx));
+    else if (luecke > -(R.grundsicherung.knappPuffer + mb.offen + (h.mehrAEhoch || 0) - (h.mehrAE || 0) + (h.egFreiOffen || 0) + pufferAlter + pufferUnt + puffer2b + pufferKind)) r = mk(id, 'vielleicht', 'vielleicht', bedarfTx('vielleicht', bedarf).concat(behTx));
     else return mk(id, 'nein', 'einkoHoch', bedarfTx('nein', bedarf));
     // Vorrangige Leistungen (§ 12a Satz 1 und Satz 2 Nr. 2 SGB II): Reichen Wohngeld und Kinderzuschlag zusammen mit dem Einkommen für den
     // Bedarf, gehen sie vor; dann gibt es kein Grundsicherungsgeld (https://www.gesetze-im-internet.de/sgb_2/__12a.html, Abruf 21.11.2026;
@@ -2467,9 +2501,17 @@ const Rules = (function () {
       // Rente wegen teilweiser Erwerbsminderung kann die (volle) Erwerbsminderungsrente zusätzlich zustehen (§ 43 Abs. 1, 2 SGB VI,
       // gesetze-im-internet.de/sgb_6/__43.html, Abruf 02.12.2026). „Du bekommst es schon“ wäre dann eine falsche feste Aussage:
       // auch allein nur „möglich“, der Hinweis steht vorn (bis dahin allein „schon vorhanden“).
-      return mk(id, 'vielleicht', 'vielleicht', [['emrente.laeuft']].concat(r.tx));
+      return grenzEm(h, mk(id, 'vielleicht', 'vielleicht', [['emrente.laeuft']].concat(r.tx)));
     }
-    return r;
+    return grenzEm(h, r);
+  }
+  // Regelaltersgrenze je nach Geburtsmonat (h.alterGrenz, wie bei der Grundsicherung im Alter): Die Rente wegen Erwerbsminderung gibt es nur
+  // bis zum Erreichen der Regelaltersgrenze (§ 43 Abs. 1 und 2 SGB VI, https://www.gesetze-im-internet.de/sgb_6/__43.html; Jahrgänge
+  // § 235 Abs. 2 SGB VI, https://www.gesetze-im-internet.de/sgb_6/__235.html, Abruf 12.12.2026). Den Geburtsmonat fragt die App nicht:
+  // höchstens „möglich“ mit Hinweis. Bis 12.12.2026 „wahrscheinlich“ (Fallbibliothek F337).
+  function grenzEm(h, r) {
+    if (!h.alterGrenz || (r.level !== 'ja' && r.level !== 'vielleicht')) return r;
+    return mk(r.id, 'vielleicht', 'vielleicht', r.tx.concat([['emrente.alter'], ['rag.grenz']]));
   }
   function emrenteJung(h, id) {
     // Werkstatt: gilt als voll erwerbsgemindert; Rente nach 20 Jahren Wartezeit (§ 43 Abs. 6 SGB VI), sonst wie üblich
@@ -2503,7 +2545,15 @@ const Rules = (function () {
   // Abs. 5 Nr. 1 SGB III, https://www.gesetze-im-internet.de/sgb_3/__138.html, Abruf 20.11.2026): im Asylverfahren oder mit Duldung
   // hängt das an der Arbeitserlaubnis -> höchstens „möglich“ mit Hinweis
   function alg1(h) {
-    return asylHoechstens(h, algRente(h, alg10(h)), 'alg1.asyl');
+    return asylHoechstens(h, algRente(h, algGrenz(h, alg10(h))), 'alg1.asyl');
+  }
+  // Regelaltersgrenze je nach Geburtsmonat (h.alterGrenz): kein Arbeitslosengeld ab dem Monat nach Erreichen der Regelaltersgrenze
+  // (§ 136 Abs. 2 SGB III, https://www.gesetze-im-internet.de/sgb_3/__136.html; Jahrgänge § 235 Abs. 2 SGB VI,
+  // https://www.gesetze-im-internet.de/sgb_6/__235.html, Abruf 12.12.2026). Den Geburtsmonat fragt die App nicht: höchstens „möglich“
+  // mit Hinweis (wie die Grundsicherung im Alter). Bis 12.12.2026 „wahrscheinlich“ mit Dauer und Betrag (Fallbibliothek F377).
+  function algGrenz(h, r) {
+    if (!h.alterGrenz || (r.level !== 'ja' && r.level !== 'vielleicht')) return r;
+    return mk(r.id, 'vielleicht', 'vielleicht', r.tx.filter((x) => x[0] !== 'alg1.alter').concat([['alg1.alter'], ['rag.grenz']]));
   }
   // Rente als Einkommen jeder erwachsenen Person (dann bekommt sie auch die arbeitslose Person): Bei einer Altersrente oder einer Rente wegen
   // voller Erwerbsminderung ruht das Arbeitslosengeld (§ 156 Abs. 1 Satz 1 Nr. 3, 4 SGB III, gesetze-im-internet.de/sgb_3/__156.html,
@@ -3367,9 +3417,11 @@ const Rules = (function () {
   // ---------------------------------------------------------------
   const BL_NAME = { BW: 'Baden-Württemberg', BY: 'Bayern', BE: 'Berlin', BB: 'Brandenburg', HB: 'Bremen', HH: 'Hamburg', HE: 'Hessen', MV: 'Mecklenburg-Vorpommern',
     NI: 'Niedersachsen', NW: 'Nordrhein-Westfalen', RP: 'Rheinland-Pfalz', SL: 'Saarland', SN: 'Sachsen', ST: 'Sachsen-Anhalt', SH: 'Schleswig-Holstein', TH: 'Thüringen' };
+  // Ohne Anrede (Name der Art der Stelle): Die Texte erscheinen auf Deutsch in allen Sprachen und in beiden Fassungen – SoLo duzt, SoLo Pflege
+  // & Rente siezt. Bis 12.12.2026 „deines Kreises oder deiner Stadt“ (Du-Form auch in der Pflege-App; gefunden mit test/test-fallbibliothek-oberflaeche.js).
   const ZUST_LAND = {
     ausweis: {
-      _: 'Versorgungsamt deines Bundeslandes',
+      _: 'Versorgungsamt des Bundeslandes',
       BW: 'Landratsamt bzw. Stadtkreis (Versorgungsamt)', BE: 'Landesamt für Gesundheit und Soziales (LAGeSo)', BB: 'Landesamt für Soziales und Versorgung (LASV)',
       HB: 'Amt für Versorgung und Integration Bremen', HH: 'Versorgungsamt Hamburg', HE: 'Hessisches Amt für Versorgung und Soziales',
       MV: 'Landesamt für Gesundheit und Soziales (LAGuS)', NI: 'Niedersächsisches Landesamt für Soziales, Jugend und Familie', NW: 'Kreis bzw. kreisfreie Stadt (Versorgungsamt)',
@@ -3377,24 +3429,24 @@ const Rules = (function () {
       ST: 'Landesamt für Soziales, Jugend und Gesundheit Sachsen-Anhalt (LAS)', SH: 'Landesamt für soziale Dienste'
     },
     blindengeld: {
-      _: 'Stelle für das Landesblindengeld (das Sozialamt deines Kreises oder deiner Stadt sagt dir, wer zuständig ist)',
+      _: 'Stelle für das Landesblindengeld (das Sozialamt des Kreises oder der Stadt nennt die zuständige Stelle)',
       BE: 'Landesamt für Gesundheit und Soziales (LAGeSo)', HE: 'Landeswohlfahrtsverband Hessen', NW: 'Landschaftsverband Rheinland bzw. Westfalen-Lippe',
       ST: 'Landesamt für Soziales, Jugend und Gesundheit Sachsen-Anhalt (LAS)', BW: 'Landratsamt bzw. Stadtkreis'
     },
     elterngeld: {
-      _: 'Elterngeldstelle deines Kreises oder deiner Stadt',
+      _: 'Elterngeldstelle des Kreises oder der Stadt',
       BW: 'L-Bank (Elterngeldstelle)', BE: 'Elterngeldstelle des Bezirksamts', HH: 'Elterngeldstelle des Bezirksamts', HE: 'Hessisches Amt für Versorgung und Soziales',
       MV: 'Landesamt für Gesundheit und Soziales (LAGuS)', SL: 'Landesamt für Soziales', SH: 'Landesamt für soziale Dienste'
     },
     eingl: {
       _: 'Träger der Eingliederungshilfe (meist der Landkreis oder die kreisfreie Stadt; bei seelischer Behinderung von Kindern das Jugendamt)',
       HE: 'Landeswohlfahrtsverband Hessen (Erwachsene), Kreis oder Stadt (Kinder)', NW: 'Landschaftsverband Rheinland bzw. Westfalen-Lippe (Erwachsene), Kreis oder Stadt (Kinder)',
-      SL: 'Landesamt für Soziales', ST: 'Sozialamt deines Landkreises oder deiner kreisfreien Stadt (Träger: Landesamt für Soziales, Jugend und Gesundheit Sachsen-Anhalt, LAS)', BE: 'Bezirksamt (Teilhabefachdienst)'
+      SL: 'Landesamt für Soziales', ST: 'Sozialamt des Landkreises oder der kreisfreien Stadt (Träger: Landesamt für Soziales, Jugend und Gesundheit Sachsen-Anhalt, LAS)', BE: 'Bezirksamt (Teilhabefachdienst)'
     },
     arbeit: { _: 'Träger der Eingliederungshilfe (meist der Landkreis oder die kreisfreie Stadt)', HE: 'Landeswohlfahrtsverband Hessen', NW: 'Landschaftsverband Rheinland bzw. Westfalen-Lippe' },
-    hzp: { _: 'Sozialamt deines Kreises oder deiner Stadt' },
-    blh: { _: 'Sozialamt deines Kreises oder deiner Stadt' },
-    wbs: { _: 'Wohnungsamt deiner Stadt oder Gemeinde' }
+    hzp: { _: 'Sozialamt des Kreises oder der Stadt' },
+    blh: { _: 'Sozialamt des Kreises oder der Stadt' },
+    wbs: { _: 'Wohnungsamt der Stadt oder Gemeinde' }
   };
   const zustLand = (id, land) => (land && land !== 'BY' && ZUST_LAND[id] ? (ZUST_LAND[id][land] || ZUST_LAND[id]._) : null);
 

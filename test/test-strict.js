@@ -90,11 +90,12 @@ G('GSA: Bezug → na', { alter: true, bezug: { sozialamt: true } }, 'gsa', 'na')
 // Wohngeld Stufe III, 1 Person, Höchstmiete: Grenzen 1779 / 2258 € brutto (mit Werbungskosten-Pauschbetrag 102,50 €, § 14 WoGG / § 9a EStG).
 // Grenze = Einkommen, bei dem das ungerundete Wohngeld 9,50 € erreicht (unter 10 € kein Wohngeld, § 21 Nr. 1 WoGG; Rundung Anlage 3 Nr. 3).
 // Bis 21.11.2026 1800 / 2285 € (Wohngeld 0,11 €, also gar keins).
+// Seit 12.12.2026 „wahrscheinlich“ erst ab 10 € ungerundet (amtlicher Rechner zeigt bei 9,50–9,99 € teils 0 €, test-wohngeld-grenz10.js): Grenze 1778 €.
 G('WG: 1600 brutto → ja', { brutto: 1600, netto: 1300 }, 'wohngeld', 'ja');
 G('WG: 1900 brutto → vielleicht', { brutto: 1900, netto: 1500 }, 'wohngeld', 'vielleicht');
 G('WG: 2300 brutto → nein', { brutto: 2300, netto: 1700 }, 'wohngeld', 'nein');
-G('WG: Grenze 1779 (Stufe III, 1 Person, Höchstmiete) → ja', { brutto: 1779, netto: 1300, miete: 700 }, 'wohngeld', 'ja');
-G('WG: 1780 → vielleicht', { brutto: 1780, netto: 1300, miete: 700 }, 'wohngeld', 'vielleicht');
+G('WG: Grenze 1778 (Stufe III, 1 Person, Höchstmiete) → ja', { brutto: 1778, netto: 1300, miete: 700 }, 'wohngeld', 'ja');
+G('WG: 1779 (ungerundet 9,50–9,99 €) → vielleicht', { brutto: 1779, netto: 1300, miete: 700 }, 'wohngeld', 'vielleicht');
 G('WG: Obergrenze 2258 → vielleicht', { brutto: 2258, netto: 1700, miete: 700 }, 'wohngeld', 'vielleicht');
 G('WG: 2259 → nein', { brutto: 2259, netto: 1700, miete: 700 }, 'wohngeld', 'nein');
 G('WG: Behinderung 1800: 1800−187,5 = 1612,5 → ja', { brutto: 1800, netto: 1400, behinderung: true }, 'wohngeld', 'ja');

@@ -4727,6 +4727,10 @@
   "erwartet": {
    "kiz": {
     "status": "ja",
+    "auchOk": [
+     "vielleicht"
+    ],
+    "auchOkGrund": "12.12.2026 (Fallbibliothek F218): Das Grundsicherungsgeld rechnet jetzt auch mit dem Freibetrag 30 % von 520 bis 1.000 € (§ 11b Abs. 3 SGB II) auf den Lohn des Kindes; Brutto unbekannt -> Spanne 250–290 €, Kinderzuschlag + Wohngeld (210–280 €) reichen dann nicht sicher (§ 6a Abs. 1 Nr. 4 BKGG, Wege „unklar“). Betrag unverändert.",
     "betrag": 215,
     "toleranz": 30
    },

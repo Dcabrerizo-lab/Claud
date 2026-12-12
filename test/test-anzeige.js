@@ -209,6 +209,18 @@ for (let i = 0; i < N; i++) {
     KAPUTT.forEach((re) => { const m = alles.match(re); if (m) melde('Kaputte Anzeige: ' + re, { ...fall, fund: alles.slice(Math.max(0, m.index - 60), m.index + 60) }); });
   }
 }
+// [var-angaben] SoLo rechnet nicht mit Angaben, die nur SoLo Pflege & Rente fragt (pflegeOrt, emDauer, paarAlter; z. B. aus einer Weitergabe von
+// der Pflege-App): Sie werden beim Laden und vor jeder Rechnung entfernt (ohneVarAngaben in src/app.js). Bis 12.12.2026 zeigten Karten mit
+// pflegeOrt "heim" rohe Schlüssel (t.pflege.heim, t.hzp.heimKasse …), deren Texte nur die Pflege-App lädt (gefunden mit test/test-fallbibliothek-oberflaeche.js).
+{
+  w.__solo.lang('de');
+  w.__solo.set({ adults: 2, kids: 0, gebJahr: 1950, pflegegrad: '3', pflegeOrt: 'heim', emStd: 'unter3', emDauer: 'ja', paarAlter: 'ja', miete: 600, vermoegen: 0, bezug: {} });
+  const st = w.__solo.state(), h = w.__solo.eval().h;
+  if (['pflegeOrt', 'emDauer', 'paarAlter'].some((k) => k in st) || h.pflegeHeim || h.paarAlter || h.emDauer) melde('[var-angaben] SoLo übernimmt Angaben, die nur die Pflege-App fragt', { pflegeOrt: st.pflegeOrt, emDauer: st.emDauer, paarAlter: st.paarAlter, pflegeHeim: h.pflegeHeim });
+  const txt = d.getElementById('ergebnis').textContent;
+  const roh = txt.match(/\bt\.(pflege|pflegeplus|hzp)\.heim\w*/);
+  if (roh) melde('[var-angaben] Rohschlüssel nach Angaben aus der Pflege-App', roh[0]);
+}
 if (errors.length) melde('Skriptfehler', errors.slice(0, 3).join(' | '));
 
 // Betragsformat je Sprache (Stichproben): Tausender, Cent, Eurozeichen

@@ -673,12 +673,6 @@
   },
   {
    "quelle": "eigen",
-   "mutation": "svMonat: <= → < in „const be = brutto <= P.uebergang ? P.uebergang / (P.uebergang - P.minijob) * (brutto - P.minijob) : brutto;“",
-   "art": "Gleichstand ohne Wirkung",
-   "grund": "Gleichstand in 26 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
-  },
-  {
-   "quelle": "eigen",
    "mutation": "schaetzNetto: > → >= in „if (!(b > 0)) return a;“",
    "art": "Gleichstand ohne Wirkung",
    "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
@@ -855,7 +849,7 @@
    "quelle": "eigen",
    "mutation": "sgb2Freibetrag: > → >= in „if (b > 100) f += 0.2 * (Math.min(b, 520) - 100);“",
    "art": "Gleichstand ohne Wirkung",
-   "grund": "Gleichstand in 27 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+   "grund": "Gleichstand in 32 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
   },
   {
    "quelle": "eigen",
@@ -873,7 +867,7 @@
    "quelle": "eigen",
    "mutation": "sgb2Freibetrag2b: > → >= in „if (b > 1000) f += 0.1 * (Math.min(b, cap) - 1000);“",
    "art": "Gleichstand ohne Wirkung",
-   "grund": "Gleichstand in 9 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
+   "grund": "Gleichstand in 19 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
   },
   {
    "quelle": "eigen",
@@ -962,18 +956,6 @@
   {
    "quelle": "eigen",
    "mutation": "ggeldRechnung: > → >= in „const r3 = kindNurEM(h) && r2.level === 'nein' && r2.hl === 'einkoHoch' && (h.kindEink || 0) > 0“",
-   "art": "Gleichstand ohne Wirkung",
-   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "ggeldRechnung0: > → >= in „const pufferUnt = h.children > 1 ? Math.max(0, unterhaltAnrechenbar(h) - unterhaltAnrechenbarMin(h)) : 0;“",
-   "art": "Gleichstand ohne Wirkung",
-   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "ggeldRechnung0: > → >= in „const kindDeckt = h.children > 0 && kindEigen >= (h.regel - h.regelElt) + h.miete * h.children / h.persons;“",
    "art": "Gleichstand ohne Wirkung",
    "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
   },
