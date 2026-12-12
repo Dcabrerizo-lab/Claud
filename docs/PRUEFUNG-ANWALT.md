@@ -18,18 +18,20 @@ Bitte je Frage: **Risiko gering / mittel / hoch** und **empfohlene Änderung** (
 | B7 | Haftung bei falscher Einschätzung, Frist oder Anschrift | mittel |
 | B8 | Aktualisierungszusage und Hinweis „Regeln teilweise veraltet“ ab 1.1. bis zum Update | gering |
 | B9 | **Künftig:** Haftung für **vorausgefüllte Felder** beim Übertragen von Angaben in amtliche PDF und bei **festen Ausfüllhilfen** | für Update danach |
-| **C10** | **Verkäufer:** zwei Verkäufer (Google: David, Apple: Natascha) oder einer? Rechteeinräumung (Muster in `docs/DAVID-START-CHECKLISTE.md`, Abschnitt 5) | **Start hängt davon ab** |
+| **C10** | **Verkäufer:** zwei Verkäufer (Google: David, Apple: Natascha) oder einer? Reicht die Rechteeinräumung für Apple 5.2.1 (Natascha vertreibt Code von David)? Rechteeinräumung (Muster in `docs/DAVID-START-CHECKLISTE.md`, Abschnitt 5) | **Start hängt davon ab** |
 | C11 | Händler-Angaben (DSA): Pflicht im Nebenerwerb? Postfach/Geschäftsanschrift zulässig? Verhältnis zum Impressum | mittel |
 | C12 | Apple 5.1.1(ix) (sensible Daten): Risiko für Einzelverkäufer | mittel |
-| C13 | Vertrieb der Profi-Lizenz an Beratungsstellen (Apple 3.1.1 / 3.1.3(c), Google-Zahlungsregeln, B2B-Vertrag). Stand 10.12.: auf dem iPhone kein Link „Profi-Lizenz anfragen“, Apple-Notizen Abschnitt 8 | **vor Verkauf der ersten Lizenz** |
+| C13 | Vertrieb der Profi-Lizenz an Beratungsstellen (Apple 3.1.1 / 3.1.3(c), Google Play Billing, B2B-Vertrag): Lizenzdatei per Rechnung zulässig, oder nur über Apple Business Manager / Managed Google Play / Web-App? Stand 10.12.: auf dem iPhone kein Link „Profi-Lizenz anfragen“, Apple-Notizen Abschnitt 8 | **vor Verkauf der ersten Lizenz** |
 | **D14** | **Marke:** „SoLo“, „Sozialleistungslotse“, Kollision mit **LeistungsLotse GmbH, Berlin** | **Start hängt davon ab** |
-| E15 | Datenschutzerklärungen (Android/Web, iOS), Impressum § 5 DDG | gering |
+| E15 | Datenschutzerklärungen (Android/Web, iOS), Impressum § 5 DDG; ergänzt 12.12.: Begründung nach Art. 9 DSGVO, Verantwortlicher bei iOS, Nennung des E-Mail-Anbieters, „Fehler melden“, Wirtschafts-ID/USt-IdNr. | mittel (vor dem Start) |
 | E16 | Anschriften aus amtlichen Verzeichnissen: reicht „Bitte vor dem Absenden prüfen“? | gering |
 | E17 | Urheberrecht: (a) Schutz für mit KI-Unterstützung erzeugten Code (§ 2 Abs. 2 UrhG) – was kann David einräumen und lizenzieren? (b) Rohkopien fremder Behördenseiten im öffentlichen Repo (`content/quellen/roh/`) – zulässig oder entfernen/privat ablegen? | mittel |
 | E18 | **Dokument-Scanner** (Update, PR #311): Android nutzt den Scanner der Google-Play-Dienste (ML Kit), iPhone VisionKit; Bild bleibt auf dem Gerät. Hinweis in Datenschutz und Store ausreichend? | vor dem Update |
+| C20 | **Lizenzvertrag für Beratungsstellen** (Profi-Lizenz): Preis, Laufzeit, Zahl der Plätze, Haftung, Kündigung, Updates, Rechnung – Mustervertrag nötig (ergänzt 12.12.2026) | **vor Verkauf der ersten Lizenz** |
+| E21 | **Datenschutz-Blatt für Beratungsstellen** (`docs/DATENSCHUTZ-BERATUNGSSTELLEN.md`, Entwurf 12.12.2026): Aussagen zu Verantwortlichkeit, keine Auftragsverarbeitung, § 203 StGB richtig? | vor Verkauf der ersten Lizenz |
 | E19 | **Profi-Lizenz in der Datenschutzerklärung** (seit 10.12.): Lizenzdatei mit Name der Beratungsstelle, Plätzen, Laufzeit auf dem Gerät, offline geprüft – Text ausreichend? | gering |
 
-### Zweite App „SoLo Pflege & Rente“: zusätzliche Fragen P1–P8 (ergänzt am 05.12.2026)
+### Zweite App „SoLo Pflege & Rente“: zusätzliche Fragen P1–P9 (ergänzt am 05.12.2026, P9 am 12.12.2026)
 
 Aus demselben Code entsteht eine zweite, eigene App für Menschen in Rente, Menschen mit Erwerbsminderung und pflegende Angehörige (`docs/VARIANTE-PFLEGE.md`).
 Alle Fragen oben gelten auch für sie. Dazu kommen diese Fragen (Einzelheiten in Abschnitt 3, Teil P):
@@ -44,6 +46,7 @@ Alle Fragen oben gelten auch für sie. Dazu kommen diese Fragen (Einzelheiten in
 | P6 | **Gutachten und Angaben Dritter:** Angehörige geben das Gutachten und Gesundheitsangaben der gepflegten Person ein. Ist das reine Privatnutzung (Art. 2 Abs. 2 lit. c DSGVO), oder braucht es weitere Hinweise? In der Web-Version innerhalb von Claude gibt es „Mit Claude auswerten“: Einwilligung der gepflegten Person nötig? | mittel |
 | P7 | **Zweite App = zweites Angebot:** Eigene Nutzungsbedingungen, Datenschutzerklärung und Impressum je App nötig (so jetzt angelegt), oder reicht ein gemeinsames Dokument mit Abschnitt? Gleiche Verkäuferfrage (C10) und Marke (D14: „SoLo Pflege & Rente“)? | hoch |
 | P8 | **Rente:** Hinweise zu Witwen- und Witwerrente, Erwerbsminderung und Grundsicherung im Alter sind allgemeine Informationen. Bleibt das außerhalb des RDG (A3), auch wenn die App „wahrscheinlich“ mit Betrag zeigt? | mittel |
+| P9 | **Nutzungsbedingungen der Pflege-App veröffentlichen:** Entwurf `docs/entwuerfe/nutzungsbedingungen-pflege.html` ist nicht veröffentlicht und in der App nicht verlinkt. Darf die App ohne eigene Nutzungsbedingungen in den Store, oder erst nach Prüfung und Veröffentlichung (wie B6)? (ergänzt 12.12.2026) | **Start Pflege-App hängt davon ab** |
 
 ## 1. Was die App ist (Start-Version)
 - Offline-App für Android und iPhone (dazu eine Web-Datei), für Laien. Keine Server, keine Konten; Angaben bleiben verschlüsselt auf dem Gerät.
@@ -154,6 +157,9 @@ Fragen: Händler auch im Nebenerwerb mit geringen Umsätzen (ja, vermutlich)? Po
 **C13. Vertrieb der Profi-Lizenz an Organisationen:** Apple 3.1.1 verlangt In-App-Kauf für freigeschaltete Funktionen; Ausnahme 3.1.3(c) „Enterprise
 Services“. Google Play hat ähnliche Zahlungsregeln. Trägt die Ausnahme für eine Lizenzdatei, die Beratungsstellen per Rechnung kaufen?
 Vertragsgestaltung (B2B-Lizenzvertrag, keine Auftragsverarbeitung, weil keine Daten beim Anbieter)?
+Ergänzt 12.12.2026 (Verkaufsreife-Prüfung, Bereich Recht): Wenn die Ausnahme nicht trägt, welcher Weg ist zulässig und praktikabel? (a) Apple: Verteilung als „Custom App“ über **Apple Business Manager** an die Organisation (Kauf über Apple, Volumenlizenz), (b) Google: **Managed Google Play** (private App bzw. Verteilung an Organisationen) oder Kauf über **Google Play Billing**, (c) Profi-Funktionen nur in der **Web-App** (außerhalb der Stores) und in den Store-Apps ganz ohne Freischaltung, (d) In-App-Kauf (Apple/Google) als Abo oder Einmalkauf je Gerät. Folgen für Preis, Provision, Umsatzsteuer und Rechnung an Träger?
+
+**C20. Lizenzvertrag für Beratungsstellen** (ergänzt 12.12.2026): Für die Profi-Lizenz gibt es noch keinen Vertrag. Zu regeln wären u. a. Preis und Zahlungsweise, Laufzeit und Verlängerung, Zahl der Plätze (Geräte/Personen) und was bei Überschreitung gilt, Umfang der Nutzung (nur eigene Beratung), Updates und Rechtsstand (§ 327f BGB auch im B2B?), Haftung und Haftungsbegrenzung (Orientierung, keine Rechtsberatung, RDG-Grenze aus A1), Kündigung und was mit der Lizenzdatei danach passiert, Gerichtsstand. Frage: Muster erstellen oder an welchem Muster orientieren? Datenschutz-Teil siehe E21 (keine Auftragsverarbeitung).
 
 **D. Marke**
 
@@ -167,9 +173,17 @@ sinnvolle Klassen (9, 35, 42, 45). (d) Eine Registerrecherche (DPMA, TMview, EUI
 
 **E15.** `datenschutz.html` / `datenschutz-ios.html` (inkl. Hosting GitHub Pages, ML Kit auf Android mit abgeschaltetem Diagnoseversand,
 lokale Mitteilungen) und Impressum nach § 5 DDG (Name vollständig? iOS-Impressum mit Anbieterin Natascha). Beleg zu ML Kit: `docs/PLAY-DATENSICHERHEIT.md`.
+Ergänzt 12.12.2026 (Verkaufsreife-Prüfung; die Texte wurden dazu **nicht** inhaltlich umgeschrieben, nur sachlich ergänzt):
+- **Art. 9 DSGVO:** Die Erklärungen nennen für Gesundheitsangaben „deine ausdrückliche Handlung, sie selbst einzugeben (Art. 9 Abs. 2 lit. a DSGVO)“. Trägt das als ausdrückliche Einwilligung? Oder ist Art. 9 gar nicht einschlägig, weil der Anbieter die Daten nie erhält (Verarbeitung nur auf dem Gerät, ggf. Haushaltsausnahme Art. 2 Abs. 2 lit. c)? Welcher Wortlaut?
+- **Verantwortlicher bei iOS:** In der iOS-Erklärung ist die Verkäuferin (Natascha Cabrerizo y Polo) Verantwortliche, entwickelt und gepflegt wird die App von David. Richtig so, gemeinsame Verantwortung (Art. 26) oder David als Verantwortlicher?
+- **E-Mail-Anbieter:** Kontakt, „Rückmeldung per E-Mail“ und „Fehler melden“ laufen über die Kontaktadresse bei einem E-Mail-Anbieter (GMX). Muss der Anbieter als Empfänger/Auftragsverarbeiter genannt werden?
+- **„Fehler melden“** (Absatz seit 12.12.2026, beschreibt nur, was die App tut): Er verweist für Zweck, Rechtsgrundlage und Löschfrist auf den Absatz „Rückmeldung per E-Mail“ (Art. 6 Abs. 1 lit. a und f, höchstens 12 Monate). Passt das, oder eigene Angaben?
+- **Impressum:** Voller Name jetzt wie in LICENSE („David Cabrerizo y Polo“; in der App selbst noch „David Cabrerizo“, wird angeglichen). Wirtschafts-Identifikationsnummer bzw. USt-IdNr. (§ 5 Abs. 1 Nr. 6 DDG) nötig, sobald vorhanden? Platzhalter als Kommentar im Impressum.
 
 **E16.** Anschriften: PVOG-Suchdienst (öffentlich), BayernPortal, Impressen der Behörden; je Anschrift Quelle und Datum; unsichere Fälle nur Art der Stelle.
 Reicht „Bitte vor dem Absenden prüfen“?
+
+**E21. Datenschutz-Blatt für Beratungsstellen** (`docs/DATENSCHUTZ-BERATUNGSSTELLEN.md`, Entwurf 12.12.2026): Für Datenschutzbeauftragte der Träger. Aussagen: Verarbeitung nur auf dem Gerät, keine Übertragung an den Anbieter, Verantwortung bei der Beratungsstelle, keine Auftragsverarbeitung durch den Anbieter, technische und organisatorische Maßnahmen, Hinweise zur Schweigepflicht (§ 203 StGB). Fragen: Sind diese Einordnungen richtig? Braucht es trotzdem eine Vereinbarung (z. B. für Support-Fälle, in denen eine Beratungsstelle Daten schickt)?
 
 **E17.** Urheberrecht. (a) Der Code ist mit KI-Unterstützung entstanden. Ob und wieweit er urheberrechtlich geschützt ist (persönliche geistige Schöpfung, § 2 Abs. 2 UrhG), ist offen; das betrifft die Rechteeinräumung an Natascha/Apple (C10), die LICENSE „Alle Rechte vorbehalten“ und den Verkauf. (b) Im öffentlichen Repo liegen Rohkopien amtlicher Webseiten als Quellenbelege (`content/quellen/roh/`). Amtliche Werke nach § 5 UrhG sind teils gemeinfrei, Behördenseiten insgesamt aber nicht zwingend. Fragen: zulässig, nur Auszüge, oder aus dem öffentlichen Repo entfernen? Lizenzhinweis „Alle Rechte vorbehalten“ am 03.12.2026 eingefügt (LICENSE, README, App) – Wortlaut bitte prüfen.
 
@@ -250,6 +264,7 @@ Am einfachsten als PDF ausdrucken (Browser → Drucken → „Als PDF speichern�
 | `docs/DAVID-START-CHECKLISTE.md` (Abschnitte 4 und 5) | Händler-Angaben, Verkäuferoptionen, Mustertext Rechteeinräumung | C10, C11 |
 | `docs/APPLE-REVIEW-ANTWORT.md` | Angaben gegenüber Apple | C12 |
 | `docs/PLAY-DATENSICHERHEIT.md` | Beleg zu ML Kit und Angaben gegenüber Google | E15 |
+| `docs/DATENSCHUTZ-BERATUNGSSTELLEN.md` (Entwurf) | Datenschutz-Blatt für Träger von Beratungsstellen | E21, C20 |
 | `docs/VARIANTE-PFLEGE.md`, `docs/ZWECKBESTIMMUNG-PFLEGE.md`, `docs/STORE-PFLEGE.md` | zweite App: Überblick, Zweckbestimmung, Store-Texte | P1–P8, A5 |
 | `docs/datenschutz-pflege.html`, `docs/datenschutz-pflege-ios.html`, `docs/entwuerfe/nutzungsbedingungen-pflege.html` (Entwurf, nicht veröffentlicht) | zweite App: Datenschutz, Impressum, Nutzungsbedingungen | P6, P7, B6 |
 | Bildschirmfotos: Ergebnis, Bescheid-Prüfung (Privat), fristwahrender Widerspruch, Pflege-Widerspruch | Ansicht der Texte, wie Nutzer sie sehen | A1, A2 |

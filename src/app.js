@@ -30,8 +30,9 @@
   window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; skriptFehler('Promise: ' + (r && r.message ? r.message : String(r)), '', 0, 0); });
   // Was zu einem Bereich gehört: Ansichten (auch Adressen #…), Startkachel, Suchziele (src/suche.js), Teile der Löschliste
   var BEREICH_TEILE = {
-    geld: { ansichten: ['sparen', 'haushalt', 'schulden', 'pfaendung'], kachel: 'goGeld', suche: /^(geld|g-.+)$/, loeschen: ['clear.teil.haushalt', 'sl.ordner'] },
-    ausziehen: { ansichten: ['ausziehen'], kachel: 'goAusziehen', suche: /^(ausziehen|a-.+)$/, loeschen: ['az.h'] }
+    geld: { ansichten: ['sparen', 'haushalt', 'schulden', 'pfaendung'], kachel: 'goGeld', suche: /^(geld|g-.+)$/, loeschen: ['clear.teil.haushalt', 'sl.ordner'],
+      daten: ['lotse.haushalt', 'lotse.schulden', 'lotse.pfaendung', 'lotse.beratung-haken', 'lotse.haushalt.defekt', 'lotse.schulden.defekt'] },
+    ausziehen: { ansichten: ['ausziehen'], kachel: 'goAusziehen', suche: /^(ausziehen|a-.+)$/, loeschen: ['az.h'], daten: ['lotse.ausziehen', 'lotse.ausziehen.defekt'] }
   };
   function bereichTeil(art, x) { return BEREICHE_AUS.some(function (b) { var v = BEREICH_TEILE[b] && BEREICH_TEILE[b][art]; return !!v && (v instanceof RegExp ? v.test(x) : v.indexOf(x) >= 0); }); }
   function ansichtAus(a) { return bereichTeil('ansichten', a); }
@@ -197,7 +198,15 @@
   // nicht exportierbar in IndexedDB. Ohne sichere Ablage wie bisher (geraetStatus 'klar'); vorhandene Klartext-Werte werden beim Start umgestellt.
   var geraetStatus = 'klar';
   var StoreRoh = typeof Geraet === 'undefined' ? StoreBasis : Geraet.huelle(StoreBasis, NATIVE ? Geraet.nativQuelle(plug('SoloSchluessel')) : Geraet.webQuelle(),
-    { bereit: function (st) { geraetStatus = st; if (tresor && $('setSicher')) vgRender(); } });
+    { bereit: function (st) { geraetStatus = st; if (tresor && $('setSicher')) vgRender(); geraetUnlesbar(); } });
+  // Nicht mehr lesbare Werte wurden beim Start entfernt (src/geraet.js, z. B. Speicher teilweise gelöscht): einmal verständlich melden statt still
+  // (Vertriebsreife-Prüfung 12.12.2026, Fund 4). Gleicher Platz wie „automatisch gelöscht“ (vgHinweis).
+  function geraetUnlesbar() {
+    var i = StoreRoh && StoreRoh.info ? StoreRoh.info() : null;
+    if (!i || !(i.entfernt > 0)) return;
+    var go = function () { vgHinweis(t('sich.geraet.unlesbar'), 'unlesbar'); var f = $('vgFehler'); if (f) f.setAttribute('data-t', 'sich.geraet.unlesbar'); }; // data-t: folgt dem Sprachwechsel
+    if ($('inhalt')) go(); else setTimeout(go, 0);
+  }
   if (StoreRoh !== StoreBasis) geraetStatus = 'laedt';
   // Angaben eines Vorgangs (lotse.state, lotse.einfach, lotse.pflegecheck, lotse.pfaendung) gehen über den Tresor (src/vorgaenge.js)
   var tresor = null;
@@ -207,7 +216,7 @@
         geloescht: function (n, am) { vgHinweis(t('vg.auto.gemeldet', { datum: Fmt.datum(new Date(am), lang), n: String(n) })); },
         sprung: function (ja) { if (window.confirm(t('vg.auto.sprung'))) ja(); },
         lesefehler: vgLesefehler });
-      if (tresor.gesperrt()) vgSperreZeigen(); else vgRender();
+      if (tresor.gesperrt()) vgSperreZeigen(); else { vgRender(); setTimeout(umfangDatenHinweis, 0); } // Start-Version: Hinweis auf Daten ausgeblendeter Bereiche
     }
     return tresor;
   }
@@ -1162,7 +1171,7 @@
       var a = tresor.aktiv();
       loeschFragen($('sfLeiste'), b, loeschEinsTitel(a), loeschWas(), function () { vgLoeschen(a.id, null); }, true);
     });
-    // Anbieter im Impressum: iPhone-App über das Apple-Konto von Natascha Cabrerizo y Polo, Android und Web: David Cabrerizo
+    // Anbieter im Impressum: iPhone-App über das Apple-Konto von Natascha Cabrerizo y Polo, Android und Web: David Cabrerizo y Polo
     if (NATIVE && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') { $('anbieterName').textContent = 'Natascha Cabrerizo y Polo'; const rh = $('rechteHinweis'); if (rh) rh.remove(); document.documentElement.classList.add('ios'); }
     $('legalBtn').addEventListener('click', function () { openLegal($('legalBtn')); });
     $('legalBtn2').addEventListener('click', function () { openLegal($('legalBtn2')); });
@@ -4249,7 +4258,7 @@
     if ($('vgFehler')) return;
     var f = vgEl('div', 'notice warn vg-fehler'); f.id = 'vgFehler'; f.setAttribute('role', 'alert'); f.hidden = true; $('inhalt').insertBefore(f, $('inhalt').firstChild);
   }
-  function vgSpeicherFehler() { vgGeruest(); var f = $('vgFehler'); f.textContent = t('vg.fehler.speicher'); f.hidden = false; f.setAttribute('data-art', 'speicher'); }
+  function vgSpeicherFehler() { vgGeruest(); var f = $('vgFehler'); f.removeAttribute('data-t'); f.textContent = t('vg.fehler.speicher'); f.hidden = false; f.setAttribute('data-art', 'speicher'); }
   // Angaben gerade nicht lesbar (iOS vor dem ersten Entsperren u. Ä.): Hinweis zeigen, nichts speichern, in Abständen und beim
   // Zurückkehren in die App erneut lesen. Nach erfolgreichem Lesen verschwindet der Hinweis (vgBereit).
   var vgLeseNochmal = null, vgLeseTimer = null;
@@ -4260,7 +4269,7 @@
   }
   function vgLeseWieder() { var n = vgLeseNochmal; if (!n) return; vgLeseNochmal = null; clearTimeout(vgLeseTimer); n(); }
   // Meldung nach automatischem Löschen (oben im Inhalt, gleiche Stelle wie die Speicher-Meldung)
-  function vgHinweis(txt, art) { var go = function () { vgGeruest(); var f = $('vgFehler'); f.textContent = txt; f.hidden = false; f.setAttribute('data-art', art || ''); }; if ($('inhalt')) go(); else setTimeout(go, 0); }
+  function vgHinweis(txt, art) { var go = function () { vgGeruest(); var f = $('vgFehler'); f.removeAttribute('data-t'); f.textContent = txt; f.hidden = false; f.setAttribute('data-art', art || ''); }; if ($('inhalt')) go(); else setTimeout(go, 0); }
   // Neu laden (Sperren); in Tests ersetzbar
   function vgNeuStart() { if (window.__soloNeuStart) window.__soloNeuStart(); else { try { location.reload(); } catch (e) {} } }
   function vgSperrenJetzt() { flush(); tresor.fertig().then(vgNeuStart); }
@@ -4383,9 +4392,54 @@
     clearTimeout(saveTimer); saveTimer = null;
     if (alle) tresor.allesLoeschen(); else Vorgaenge.DATEN.forEach(function (k) { Store.remove(k); });
     if (alle) StoreRoh.remove('lotse.fristTag'); // Merker der Fristen (nur ein Datum); die Einstellung lotse.fristHinweis bleibt wie die PIN
+    // Enddaten gesperrter Vorgänge für die Erinnerungen (lotse.fristPushTage) gehören zu den gelöschten Vorgängen (Vertriebsreife-Prüfung 12.12.2026,
+    // Fund 8). Ist die Erinnerung an, schreibt src/fristen.js den Merker beim nächsten Planen neu – nur noch mit den Daten, die es noch gibt.
+    if (alle) StoreRoh.remove('lotse.fristPushTage');
     vgNeuLaden();
   }
-  function vgBereit() { clearTimeout(vgLeseTimer); vgLeseNochmal = null; var vf = $('vgFehler'); if (vf && (vf.textContent === t('vg.lesefehler') || vf.getAttribute('data-art') === 'lesefehler')) vf.hidden = true; /* data-art: auch wenn die Startsprache erst danach geladen wurde */ var s = $('vgSperre'); if (s && !s.hidden) { s.hidden = true; $('app').removeAttribute('aria-hidden'); $('app').inert = false; var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } vgRender(); }
+  // Start-Version (Vertriebsreife-Prüfung 12.12.2026, Fund 2): Bestandskunden mit gespeicherten Angaben aus ausgeblendeten Bereichen (Haushaltsbuch,
+  // Schulden-Liste, Pfändung, „Ich ziehe aus“, Daten aus BEREICH_TEILE[…].daten) bekommen EINMAL einen ruhigen Hinweis über der Ansicht: Die Angaben
+  // bleiben gespeichert; „Behalten“ oder „Löschen“ (mit Rückfrage, nur diese Daten, in allen offenen Vorgängen). Danach nie wieder (lotse.umfangHinweis).
+  // Die Vorgänge-Liste braucht keinen Hinweis: Sie erscheint in der Start-Version, sobald es mehr als einen Vorgang gibt (vgSicht).
+  var umfDatenGeprueft = false;
+  function umfangDatenSchluessel() { return BEREICHE_AUS.reduce(function (a, b) { return a.concat((BEREICH_TEILE[b] && BEREICH_TEILE[b].daten) || []); }, []); }
+  function umfangDatenDa() {
+    return umfangDatenSchluessel().some(function (k) {
+      return tresor.ueberall(k).some(function (x) {
+        var v = x.wert; if (v == null || v === '' || v === '{}' || v === '[]' || v === 'null') return false;
+        if (k === 'lotse.pfaendung') { try { var o = JSON.parse(v); return !!(o && (o.art || o.netto)); } catch (e) { return false; } } // wird immer gespeichert: nur echte Angaben zählen
+        return true;
+      });
+    });
+  }
+  function umfangDatenHinweis() {
+    if (umfDatenGeprueft || !BEREICHE_AUS.length || !tresor || !tresor.bereit()) return;
+    umfDatenGeprueft = true;
+    if (!umfangDatenDa()) return;
+    StoreRoh.get('lotse.umfangHinweis', function (v) {
+      if (v === '1' || $('umfDaten') || !$('inhalt')) return;
+      var box = document.createElement('div'); box.id = 'umfDaten'; box.className = 'notice info umf-daten'; box.setAttribute('role', 'status');
+      var p = document.createElement('p'); p.setAttribute('data-t', 'umf.daten.t'); p.textContent = t('umf.daten.t'); box.appendChild(p);
+      var btns = document.createElement('div'); btns.className = 'btns';
+      var knopf = function (id, key, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = cls; b.setAttribute('data-t', key); b.textContent = t(key); b.addEventListener('click', fn); btns.appendChild(b); return b; };
+      var fertig = function () { StoreRoh.set('lotse.umfangHinweis', '1'); };
+      knopf('umfDatenBehalten', 'umf.daten.behalten', 'btn', function () { fertig(); box.remove(); var h = document.querySelector('.ansicht:not([hidden]) h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } });
+      knopf('umfDatenLoeschen', 'umf.daten.loeschen', 'btn ghost', function () {
+        if (!window.confirm(t('umf.daten.frage'))) return; // Abbrechen: Hinweis bleibt, nichts gespeichert
+        flush(); tresor.entfernenUeberall(umfangDatenSchluessel()); fertig();
+        // Zustände im Arbeitsspeicher der Bereiche leeren, sonst schriebe der nächste flush() bzw. das Modul sie zurück (Zweitprüfung PR #334, ROT)
+        pf = pfLeer(); ['Haushalt', 'Ausziehen', 'Schulden', 'Geld'].forEach(function (m) { if (window[m] && window[m].neuLaden) window[m].neuLaden(); });
+        flush();
+        // Gesperrte Vorgänge (eigene PIN) bleiben unangetastet: das ehrlich sagen
+        var zu = tresor.liste().some(function (v) { return v.gesperrt && !v.offen; });
+        p.setAttribute('data-t', zu ? 'umf.daten.wegGesperrt' : 'umf.daten.weg'); p.textContent = t(zu ? 'umf.daten.wegGesperrt' : 'umf.daten.weg'); btns.textContent = '';
+        knopf('umfDatenOk', 'first.ok', 'btn', function () { box.remove(); }).focus();
+      });
+      box.appendChild(btns);
+      $('inhalt').insertBefore(box, $('inhalt').firstChild);
+    });
+  }
+  function vgBereit() { clearTimeout(vgLeseTimer); vgLeseNochmal = null; var vf = $('vgFehler'); if (vf && (vf.textContent === t('vg.lesefehler') || vf.getAttribute('data-art') === 'lesefehler')) vf.hidden = true; /* data-art: auch wenn die Startsprache erst danach geladen wurde */ var s = $('vgSperre'); if (s && !s.hidden) { s.hidden = true; $('app').removeAttribute('aria-hidden'); $('app').inert = false; var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } vgRender(); umfangDatenHinweis(); }
   // Vorgänge (Profile) nur in „Mein Ordner“ (Muster: Netflix-Profilauswahl, Google-Kontowechsel): eine klare Liste mit
   // Initialen-Kreis, der geöffnete Vorgang markiert, Wechseln mit einem Tipp, „+ Neuen Vorgang anlegen“ als letzte Zeile,
   // Umbenennen/Kopie/Löschen erst nach „Bearbeiten“. Gespeichert wird automatisch in den geöffneten Vorgang.
@@ -5978,6 +6032,9 @@
     // Einstellungen: „Für Fachkräfte“ ans Ende (Senioren-Prüfung Punkt 19: nicht aus Versehen einschalten)
     var fach = document.querySelector('#einstListe [data-seite="fach"]');
     if (fach && fach.closest('li')) { var li = fach.closest('li'); li.parentNode.appendChild(li); }
+    // Profi-Lizenz: Einlesen gibt es in SoLo Pflege & Rente nicht (Vertriebsreife-Prüfung 12.12.2026, Fund 6; Bescheid-Auswertung mit Begründung
+    // ist dort bewusst nicht vorgesehen). Das Feld bleibt im Dokument (erweiterungen/profi.js baut es), ist aber nie sichtbar.
+    if ($('profiLizenz')) { $('profiLizenz').hidden = true; $('profiLizenz').classList.add('var-aus'); }
     // Lupe auf der Startseite mit Wort „Suchen“ (Symbole beschriften, Punkt 21)
     if ($('suLupeStart') && !$('suLupeStart').querySelector('.var-lupe-t')) { var lt = document.createElement('span'); lt.className = 'var-lupe-t'; lt.setAttribute('data-t', 'su.suchen'); lt.textContent = t('su.suchen'); $('suLupeStart').appendChild(lt); }
     // Telefonnummern zum Antippen (tel:-Links), auch in später gezeichneten Seiten

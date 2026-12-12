@@ -41,6 +41,7 @@ var Klient = (function () {
     var tA = function (k, p) { return ctx.inSprache(s.l, s.ein, function () { return t(k, p); }); };
     var tD = function (k, p) { return zwei ? ctx.inSprache('de', false, function () { return t(k, p); }) : null; };
     var paar = function (art, a, d) { return { art: art, k: a, de: zwei && d !== a ? d : null }; };
+    var liz = window.SoloProfi && window.SoloProfi.nummer ? window.SoloProfi.nummer() : '';
     var lab = function (art, key, wertA, wertD, p) { return paar(art, tA(key, p) + ': ' + wertA, zwei ? tD(key, p) + ': ' + wertD : null); };
     var abschnitte = [];
     var hil = A.hilfen.map(function (x, i) { return { a: x, d: D ? D.hilfen[i] : null }; }).filter(function (z) { return gewaehlt('h', z.a.id); });
@@ -80,7 +81,8 @@ var Klient = (function () {
     return {
       l: s.l, rtl: ctx.rtl(s.l), zwei: zwei,
       titel: paar('h', tA('kb.d.titel'), tD('kb.d.titel')),
-      kopf: paar('p', tA('eb.datum', { d: ctx.datum(new Date(), s.l) }), tD('eb.datum', { d: ctx.datum(new Date(), 'de') })),
+      // Kopf: Datum, im Beratungsmodus mit gültiger Profi-Lizenz dazu die Lizenznummer (Vertriebsreife-Prüfung 12.12.2026, Fund 7; erweiterungen/profi.js)
+      kopf: paar('p', tA('eb.datum', { d: ctx.datum(new Date(), s.l) }) + (liz ? ' · ' + tA('kb.d.lizenz', { nr: liz }) : ''), tD('eb.datum', { d: ctx.datum(new Date(), 'de') }) + (liz && zwei ? ' · ' + tD('kb.d.lizenz', { nr: liz }) : '')),
       abschnitte: abschnitte
     };
   }

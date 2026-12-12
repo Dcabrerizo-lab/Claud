@@ -1,6 +1,7 @@
 {
   "sich.geraet.h": "Waxaa loo kaydiyay si sir ah",
   "sich.geraet.an": "Had iyo jeer shid: dhammaan xogta qalabkan waxaa lagu kaydiyaa oo keliya qaab sir ah.",
+  "sich.geraet.unlesbar": "Qayb ka mid ah xogta la kaydiyay mar dambe laguma furi karin qalabkan, waana laga saaray. Tani waxay dhici kartaa marka kaydka biraawsarka ama qalabka qayb ahaan la tirtiray. Fadlan hubi xogtaada oo mar kale geli waxa maqan.",
   "sich.geraet.aus": "Browser-kan suurtagal maaha. Haddii PIN la isticmaalo, xogta weli waa la sir-gelinayaa.",
   "sich.geraet.t.app": "Dhammaan xogta la kaydiyay waa sir qalabkan, xitaa PIN la'aan. Furaha waxaa lagu hayaa kaydka furayaasha ee la ilaaliyo ee taleefanka (Android Keystore ama iOS Keychain) mana ka baxo qalabka weligiis. PIN-ku waa ilaalin dheeraad ah.",
   "sich.geraet.t.web": "Dhammaan xogta la kaydiyay waa sir browser-kan, xitaa PIN la'aan. Furuhu browser-ka ayuu ku jiraa; website-yadu ma akhrin karaan. Laakiin qof kasta oo isticmaali kara browser-kan wuu furi karaa xogta: PIN-ka oo keliya ayaa taas ka ilaaliya. Haddii xogta website-ka la tirtiro, xogtuna way tirtirmaysaa.",

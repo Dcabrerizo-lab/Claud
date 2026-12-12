@@ -246,6 +246,7 @@
   "kw.imp.pinT": "Zawartość jest chroniona PIN-em. PIN podała poradnia.",
   "kw.imp.t": "Poradnia przekazała plik SoLo lub kod QR? Proszę go otworzyć tutaj. Powstanie nowa sprawa, inne dane zostaną bez zmian.",
   "kw.imp.vorschau": "Zawartość",
+  "kw.imp.offen": "Uwaga: ten plik nie jest zaszyfrowany. Prosimy otwierać go tylko wtedy, gdy pochodzi bezpośrednio z poradni.",
   "kw.intro": "Klient otwiera zawartość w swojej aplikacji SoLo w „Mój folder”. Tam zostaje zapisana jako nowa sprawa.",
   "kw.modus": "Co przekazać?",
   "kw.modus.vorgang.t": "Klient dostaje wszystko, co jest zapisane w tej sprawie: dane, budżet domowy, terminy, listę dokumentów i wpisy w formularzach. Może dalej z tym pracować w swojej aplikacji SoLo.",
@@ -618,7 +619,7 @@
   "bp.abgeben.beratung": "Co dalej: listę i decyzję najlepiej zabrać do poradni. Tam można sprawdzić, co oznaczają różnice. Trzeba pilnować terminu na sprzeciw.",
   "hilfe.faq.kosten.a": "Nie. Urzędy nie pobierają opłat za wnioski o świadczenia socjalne (§ 64 SGB X). Kosztować mogą tylko dokumenty, które zdobywa Pan/Pani gdzie indziej, na przykład zaświadczenie.",
   "hilfe.faq.behoerde.a": "Nie. SoLo nie jest aplikacją urzędu i nie należy do żadnej instytucji. SoLo daje pierwszą orientację, a nie poradę prawną. Wniosek składa Pan/Pani samodzielnie w urzędzie, a urząd podejmuje decyzję.",
-  "hilfe.faq.daten.a": "Pana/Pani dane zostają na tym urządzeniu i są zapisane w formie zaszyfrowanej. SoLo nie ma konta ani serwera i niczego nie wysyła. Urządzenie opuszcza tylko to, co Pan/Pani sam(a) udostępni, wyśle lub wydrukuje. PIN dodatkowo chroni dane ({pfad}).",
+  "hilfe.faq.daten.a": "Pana/Pani dane zostają na tym urządzeniu i są zapisane w formie zaszyfrowanej. SoLo nie ma konta ani serwera i niczego nie wysyła. Urządzenie opuszcza tylko to, co Pan/Pani sam(a) udostępni, wyśle lub wydrukuje. PIN dodatkowo chroni dane ({pfad}). Nie ma kopii zapasowej w chmurze. Na nowym telefonie trzeba wpisać dane od nowa. Jeśli poradnia przekazała Panu/Pani plik SoLo, można go ponownie otworzyć na nowym telefonie.",
   "hilfe.faq.moeglich.a": "„{ja}”: według Pana/Pani danych pomoc dobrze pasuje. „{vielleicht}”: zależy to od rzeczy, których SoLo nie może dokładnie sprawdzić. Mimo to złożenie wniosku może się opłacać. SoLo nigdy niczego nie obiecuje na pewno – decyzję zawsze podejmuje urząd.",
   "hilfe.faq.aktuell.a": "Kwoty i limity pochodzą z ustaw i urzędowych tabel. Datę widać w {pfad}. Gdy zmienia się ustawa, pojawia się aktualizacja. Jeśli dane są zbyt stare, SoLo pokazuje ostrzeżenie.",
   "hilfe.faq.falsch.a": "Proszę najpierw sprawdzić swoje dane i w razie potrzeby je zmienić. W razie wątpliwości proszę mimo to złożyć wniosek: urząd sprawdza Pana/Pani prawdziwą sytuację. Jeśli decyzja urzędu różni się od SoLo, prosimy zgłosić to przez „{fehler}” poniżej. Bezpłatną pomoc oferują poradnie socjalne.",
@@ -633,5 +634,6 @@
   "bp.pv.t": "W prywatnym ubezpieczeniu pielęgnacyjnym nie ma sprzeciwu (Widerspruch) z ustawowym terminem. Można napisać do ubezpieczyciela swoje zastrzeżenia i zażądać nowej oceny. Jeśli w piśmie podano termin na zastrzeżenia, warto go dotrzymać. Skarga do Sozialgericht jest możliwa.",
   "t.zuk.eg": "Gdy zacznie być wypłacany zasiłek rodzicielski (Elterngeld) (szacunkowo około {a} miesięcznie), liczy się on tu jako dochód. Przy Wohngeld wolne pozostaje 300 € (ElterngeldPlus 150 €). Przy Grundsicherungsgeld i Kinderzuschlag wolne pozostaje tylko tyle, ile Pan/Pani zarabiał(a) przed porodem, najwyżej 300 € (ElterngeldPlus 150 €).",
   "z.zuk.alg": "Proszę najpierw złożyć wniosek o Arbeitslosengeld: ma pierwszeństwo przed Grundsicherungsgeld i liczy się jako dochód przy Grundsicherungsgeld, Wohngeld i Kinderzuschlag. Karty pokazują, co się wtedy zmieni.",
-  "z.zuk.eg": "Proszę złożyć wniosek o Elterngeld w porę po porodzie. Liczy się jako dochód: przy Wohngeld część powyżej 300 € (ElterngeldPlus powyżej 150 €). Przy Grundsicherungsgeld i Kinderzuschlag wolne pozostaje tylko tyle, ile Pan/Pani zarabiał(a) przed porodem, najwyżej 300 € (ElterngeldPlus 150 €). Karty pokazują, co się wtedy zmieni."
+  "z.zuk.eg": "Proszę złożyć wniosek o Elterngeld w porę po porodzie. Liczy się jako dochód: przy Wohngeld część powyżej 300 € (ElterngeldPlus powyżej 150 €). Przy Grundsicherungsgeld i Kinderzuschlag wolne pozostaje tylko tyle, ile Pan/Pani zarabiał(a) przed porodem, najwyżej 300 € (ElterngeldPlus 150 €). Karty pokazują, co się wtedy zmieni.",
+  "sich.geraet.unlesbar": "Części zapisanych danych nie dało się już otworzyć na tym urządzeniu, dlatego zostały usunięte. Może się tak zdarzyć, gdy pamięć przeglądarki lub urządzenia została częściowo wyczyszczona. Prosimy sprawdzić dane i wpisać brakujące na nowo."
 }

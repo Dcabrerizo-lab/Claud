@@ -862,7 +862,7 @@ Brief prüfen → Jobcenter, Sozialamt oder „Anderer Brief oder Formular“ (B
 | Texte nach Fable-Prüfung 03.12.2026: Nebenkosten-Check Kabel-TV: Kabelanschluss, Grundgebühren und Gebühren für die Kabelweitersendung seit 1.7.2024 nicht mehr umlagefähig; Betriebsstrom der Gemeinschafts-Antenne/Verteilanlage (Antenne auch Prüfung) bleibt, nur bei Anlagen vor 1.12.2021 (§ 2 Nr. 15 und Satz 2 BetrKV, § 230 Abs. 4 TKG, gesetze-im-internet.de, abgerufen 03.12.2026). Bescheid-Check Kinderzuschlag: Einkommen = Durchschnitt der sechs Monate vor Beginn des Bewilligungszeitraums, der meist mit dem Antragsmonat beginnt (§ 6a Abs. 7 und 8 BKGG, abgerufen 03.12.2026); Deutsch, Einfache Sprache, Sie-Fassung | ✓ | `erw-rechtstexte` |
 | SoLo Pflege & Rente ohne Paschtu und Somali (`VARIANTEN.pflege.sprachenAus` in `scripts/build.js`): nicht in der Sprachwahl, keine Sprachdaten im Paket; gespeicherte Wahl → Deutsch mit Hinweis in Sie-Form. SoLo behält 13 Sprachen | ✓ | `gr-sprachen` |
 | SoLo Pflege & Rente: „Mit Claude auswerten“ bleibt aus, auch wenn die Web-Version in Claude läuft (keine Übermittlung von Unterlagen in die USA); die Sätze dazu im Datenschutz-Hinweis sind ausgeblendet. SoLo unverändert | ✓ | `gr-claude` |
-| SoLo Pflege & Rente ohne Profi-Lizenz: Widerspruch gegen den Pflegebescheid nur fristwahrend („Die Begründung reiche ich nach.“), ohne Begründung, Punkte und Ziel-Pflegegrad; dazu die Liste „Das sollte eine Beratung prüfen“ (§ 2 Abs. 1 RDG; § 84 Abs. 1 SGG). SoLo unverändert | ✓ | `gr-widerspruch` |
+| SoLo Pflege & Rente ohne Profi-Lizenz: Widerspruch gegen den Pflegebescheid nur fristwahrend („Die Begründung reiche ich nach.“), ohne Begründung, Punkte und Ziel-Pflegegrad; dazu die Liste „Das sollte eine Beratung prüfen“ (§ 2 Abs. 1 RDG; § 84 Abs. 1 SGG). Seit 12.12.2026 auch in SoLo (Start, Voll), siehe Prüfvermerk Vertriebsreife App | ✓ | `gr-widerspruch` |
 | SoLo Pflege & Rente ohne Profi-Lizenz: Antrag auf Höherstufung als reiner Antrag auf neue Begutachtung, ohne Liste der Veränderungen und ohne errechneten Pflegegrad | ✓ | `gr-hoeherstufung` |
 
 ## Automatische Prüfungen (docs/PRUEFUNGEN.md, 03.12.2026)
@@ -996,3 +996,21 @@ Ersetzt die Entscheidung „Pflege-App mit Vorlesen“ (24.11.2026) und „Vorle
 | Altes Vorlesetempo (`lotse.vorlesenTempo`) wird wie alle Werte verschlüsselt; nur die Sprache bleibt Klartext | ✓ | `geraet` (test/test-sicherheit-dom.js, test/test-geraet.js) |
 | Datenschutzerklärungen (SoLo und Pflege, Android/Web und iOS; Hauptordner, `site/`, `docs/`): Absatz „Vorlesen“ und Vorlesetempo gestrichen, Stand 8. Dezember 2026 | ✓ | `recht-pflege` (test/test-variante-recht.js) |
 | Store-Texte (Start 13 Sprachen, volle Fassung 13 Sprachen, Pflege 11 Sprachen): kein Vorlesen in Beschreibung, Neuigkeiten, Schlüsselwörtern, Werbetext, Apple-Notizen | ✓ | `store-pflege` (test/test-variante-recht.js; SoLo: test/test-store-start.js, test/test-store-sprachen.js) |
+
+## Prüfvermerk (12.12.2026) – Vertriebsreife-Prüfung App, Funde 1–9
+
+Betrifft SoLo Start (`UMFANG=start`), SoLo Voll (`UMFANG=voll`) und SoLo Pflege & Rente (`VARIANTE=pflege`, Sie-Form). Test: test/test-vertriebsreife-app.js (alle drei Fassungen).
+
+| Regel | Status | Test |
+|---|---|---|
+| Pflege-Widerspruch ohne Profi-Lizenz in allen Fassungen nur fristwahrend („Die Begründung reiche ich nach.“), ohne Begründung, Punkte, Module und Ziel-Pflegegrad; Höherstufung als reiner Antrag; Liste „Das sollte eine Beratung prüfen“ mit dem Namen der jeweiligen App (Entscheidung David 02.12.2026; § 2 Abs. 1 RDG) | ✓ | `vr-pflege-privat` |
+| Beratungsmodus mit gültiger Profi-Lizenz (Start, Voll): Pflege-Widerspruch mit Begründung wie bisher | ✓ | `vr-pflege-profi` |
+| Start-Version: gespeicherte Angaben aus ausgeblendeten Bereichen (Geld und Schulden, Ich ziehe aus) → einmaliger Hinweis mit „Behalten“ / „Löschen“ (Rückfrage, nur diese Daten, alle offenen Vorgänge); 13 Sprachen und Einfache Sprache; Voll und Pflege ohne Hinweis | ✓ | `vr-umfang-daten` |
+| FAQ „Sind meine Daten sicher?“: keine Cloud-Sicherung, bei neuem Handy neu eingeben, SoLo-Datei der Beratung wieder öffnen; alle Sprachen, Einfache Sprache, Sie-Form | ✓ | `vr-faq-handy` |
+| Nicht mehr entschlüsselbare Werte (neuer Geräteschlüssel) werden entfernt und einmal verständlich gemeldet (`info().entfernt`) | ✓ | `vr-geraet-unlesbar` |
+| Alte SoLo-Datei ohne Verschlüsselung: Warnhinweis „Nur öffnen, wenn du die Datei direkt von deiner Beratung hast.“ (Pflege: Sie-Form); Datei mit Weitergabe-Code ohne Warnung | ✓ | `vr-solo-offen` |
+| SoLo Pflege & Rente: kein Feld „Profi-Lizenz“ (Beratungsmodus mit Lizenz dort bewusst nicht vorgesehen) | ✓ | `vr-pflege-lizenz` |
+| Profi-Lizenz: Geräteuhr mehr als einen Tag zurückgestellt (Regel `uhrSprung` aus src/vorgaenge.js) → Lizenz gilt nicht, Hinweis in „Für Fachkräfte“; keine Plätze-Prüfung (Entscheidung David) | ✓ | `vr-lizenz-uhr` |
+| Blatt für den Klienten (Beratungsmodus mit Lizenz): Lizenznummer im Kopf | ✓ | `vr-lizenz-nr` |
+| „Alles auf diesem Gerät löschen“ entfernt auch die Enddaten der Erinnerungen (`lotse.fristPushTage`) | ✓ | `vr-alles-push` |
+| CSV des Haushaltsbuchs: Formel-Schutz auch nach führenden Leerzeichen (wie Schulden-Liste) | ✓ | `vr-csv-formel` |

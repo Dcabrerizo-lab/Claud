@@ -97,7 +97,7 @@ const nbS = R('site/nutzungsbedingungen.html'), nbD = R('docs/nutzungsbedingunge
 check('Nutzungsbedingungen: docs/ gleich site/', nbS === nbD);
 check('Nutzungsbedingungen: im Repo als Entwurf gekennzeichnet (Kommentar + PRUEFUNG-ANWALT.md)', /<!--[\s\S]*ENTWURF – vor Veröffentlichung anwaltlich prüfen[\s\S]*-->/.test(nbS) && /nutzungsbedingungen\.html/.test(R('docs/PRUEFUNG-ANWALT.md')));
 check('Nutzungsbedingungen: § 327f BGB, Jahreswechsel, gesetzliche Mängelrechte, keine Rechtsberatung', /§ 327f BGB/.test(nbS) && /Jahreswechsel/.test(nbS) && /§§ 327 ff\. BGB/.test(nbS) && /keine Rechtsberatung/.test(nbS));
-check('Nutzungsbedingungen: Anbieter wie im Impressum (beide Plattformen)', /David Cabrerizo, Haagstraße 33, 90542 Eckental/.test(nbS) && /Natascha Cabrerizo y Polo, Haagstraße 33, 90542 Eckental/.test(nbS));
+check('Nutzungsbedingungen: Anbieter wie im Impressum (beide Plattformen)', /David Cabrerizo y Polo, Haagstraße 33, 90542 Eckental/.test(nbS) && /Natascha Cabrerizo y Polo, Haagstraße 33, 90542 Eckental/.test(nbS));
 check('Startseite verlinkt das iOS-Impressum', /datenschutz-ios\.html#impressum/.test(R('site/index.html')));
 check('Datenschutz: Hosting GitHub Pages genannt', ['datenschutz.html', 'datenschutz-ios.html'].every((f) => /GitHub Pages/.test(R('site/' + f))));
 // iOS-Datenschutz-Manifest im Projekt, Android: keine Sicherung und keine Übertragung von Gerät zu Gerät

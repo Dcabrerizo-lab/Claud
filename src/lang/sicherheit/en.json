@@ -1,6 +1,7 @@
 {
   "sich.geraet.h": "Stored encrypted",
   "sich.geraet.an": "Always on: all entries are stored on this device only in encrypted form.",
+  "sich.geraet.unlesbar": "Some saved entries could no longer be opened on this device and were removed. This can happen when the browser or device storage was partly cleared. Please check your entries and enter anything missing again.",
   "sich.geraet.aus": "Not possible in this browser. With a PIN, the entries are still encrypted.",
   "sich.geraet.t.app": "All saved entries are encrypted on this device, even without a PIN. The key is kept in the phone's protected key store (Android Keystore or iOS Keychain) and never leaves the device. The PIN adds extra protection.",
   "sich.geraet.t.web": "All saved entries are encrypted in this browser, even without a PIN. The key stays in the browser; websites cannot read it. But anyone who can use this browser can open the entries: only the PIN protects against that. If the website data is deleted, the entries are gone too.",

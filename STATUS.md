@@ -1,6 +1,6 @@
 # STATUS – SoLo (Sozialleistungslotse)
 
-Stand: 22.11.2026. Letzte gebaute Version: **1.10.0, VersionCode/Build 153** (Bau am 22.11.2026 von David freigegeben, vom gemergten Stand auf `main` nach grünen schweren Tests: Android-AAB und Test-APK lokal signiert (Signatur C8:E4:5D:61), Upload in die Play Console macht David; iOS Build 153 per Workflow zu TestFlight; Browser-Datei). Build 152 (1.10.0) war fehlerhaft und wurde nicht veröffentlicht. Davor: 1.9.0 / 151 (21.11.2026). **Nächster VersionCode: 154.**
+Stand: 22.11.2026. Letzte gebaute Version: **1.10.0, VersionCode/Build 153** (Bau am 22.11.2026 von David freigegeben, vom gemergten Stand auf `main` nach grünen schweren Tests: Android-AAB und Test-APK lokal signiert (Signatur C8:E4:5D:61), Upload in die Play Console macht David; iOS Build 153 per Workflow zu TestFlight; Browser-Datei). Build 152 (1.10.0) war fehlerhaft und wurde nicht veröffentlicht. Davor: 1.9.0 / 151 (21.11.2026). **Nächster VersionCode: 156 (SoLo) bzw. 10002 (SoLo Pflege & Rente), nach Davids Veröffentlichung; zuletzt gebaut am 08.12.2026: 1.11.1 / 155 und Pflege 1.0.0 / 10001.**
 Übergabe für neue Sitzungen: zuerst diese Datei, dann `CLAUDE.md` (verbindliche Arbeitsregeln).
 Ausführlicher Verlauf (Erledigtes, alte Pläne): `docs/VERLAUF.md`, Abschnitt „Entwicklungsverlauf“.
 

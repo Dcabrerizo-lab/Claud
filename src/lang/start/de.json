@@ -13,5 +13,11 @@
   "kw.imp.neu": "Wird als neuer Vorgang unter „Fristen & Anträge“ gespeichert. Nichts wird überschrieben.",
   "briefe.formular": "Antragsformular",
   "briefe.formular.t": "Antrag vorbereiten, amtliches Formular finden",
-  "briefe.ab.t": "Frist finden, Mahnung, Inkasso oder Antragsformular"
+  "briefe.ab.t": "Frist finden, Mahnung, Inkasso oder Antragsformular",
+  "umf.daten.t": "„Geld und Schulden“ und „Ich ziehe aus“ sind in dieser Version ausgeblendet. Deine Angaben dazu (zum Beispiel Haushaltsbuch oder Schulden-Liste) bleiben auf diesem Gerät gespeichert und sind wieder da, wenn die Bereiche mit einem Update dazukommen. Du kannst sie behalten oder löschen.",
+  "umf.daten.behalten": "Behalten",
+  "umf.daten.loeschen": "Löschen",
+  "umf.daten.frage": "Deine Angaben zu „Geld und Schulden“ und „Ich ziehe aus“ auf diesem Gerät löschen? Gelöscht wird in allen Vorgängen, die gerade offen sind. Das lässt sich nicht rückgängig machen.",
+  "umf.daten.weg": "Die Angaben sind gelöscht.",
+  "umf.daten.wegGesperrt": "Die Angaben in den offenen Vorgängen sind gelöscht. Vorgänge mit eigener PIN sind nicht betroffen, dort bleiben sie gespeichert."
 }

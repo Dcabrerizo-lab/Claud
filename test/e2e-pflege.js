@@ -138,9 +138,13 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.selectOption('#pf-1\\.2', '2'); await warte(() => !document.querySelector('#pf-wid-liste .pw[data-id="1.2"]'));
   ok('Karte ohne Abweichung und ohne Text verschwindet', (await p.locator('#pf-wid-liste .pw[data-id="1.2"]').count()) === 0 && (await p.locator('#pf-wid-liste .pw[data-id="1.1"]').count()) === 1);
   ok('Beschreibung bleibt beim Neurechnen erhalten', /nachts nicht allein/.test(await p.inputValue('#pf-wid-liste .pw[data-id="1.1"] textarea')));
+  // Ohne Profi-Lizenz (Vertriebsreife-Prüfung 12.12.2026, Recht ROT): reiner Antrag, die Abweichungen stehen in der Liste für die Beratung
   await p.click('#pf-wid-mach');
   const schreiben = await p.inputValue('#pf-wid-text');
-  ok('Schreiben enthält die Abweichung mit der Beschreibung aus dem Alltag', /1\.1 .*„selbständig“, heute „überwiegend unselbständig“\. Sie kommt nachts nicht allein hoch/.test(schreiben), schreiben.slice(0, 600));
+  ok('Antrag ohne Begründung (Privatansicht)', /Antrag auf Höherstufung/.test(schreiben) && !/nachts nicht allein/.test(schreiben), schreiben.slice(0, 600));
+  await p.click('#pf-ber-mach');
+  const liste1 = await p.inputValue('#pf-ber-text');
+  ok('Liste für die Beratung enthält die Abweichung mit der Beschreibung aus dem Alltag', /1\.1 .*„selbständig“, heute „überwiegend unselbständig“\.\s+Im Alltag: Sie kommt nachts nicht allein hoch/.test(liste1), liste1.slice(0, 600));
   // Jede Bewertung wird verglichen: auch Inkontinenz, Sonde, jede Maßnahme in Bereich 5 und 5.16
   await p.evaluate(() => window.PruefpaketPflege.eigene({ stufen: { '1.1': 2, '4.13': 1 }, m5: { '5.1': { tag: 3 }, '5.13': { monat: 3 }, '5.16': 2 }, inkontinenz: { harn: true, stuhl: false }, alterJahre: '84' }));
   await sichtbar('#pf-m5-leer');
@@ -150,9 +154,9 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Vergleich umfasst Inkontinenz, Sonde, Medikamente, Arztbesuche und Diät', ['ink-harn', '4.13', '5.1', '5.13', '5.16'].every((x) => karten.includes(x)), karten);
   ok('Medikamente: Gutachten 1-mal, eigene Einschätzung 3-mal am Tag', /Im Gutachten: 1-mal am Tag/.test(await p.textContent('#pf-wid-liste [data-id="5.1"]')) && /3-mal am Tag/.test(await p.textContent('#pf-wid-liste [data-id="5.1"]')));
   await p.fill('#pf-wid-liste [data-id="5.1"] textarea', 'Dreimal täglich Tabletten richten.');
-  await p.click('#pf-wid-mach');
-  const s2 = await p.inputValue('#pf-wid-text');
-  ok('Schreiben enthält Bereich 5 und Inkontinenz mit Beschreibung', /5\.1 Medikamente richten und geben: .*1-mal am Tag, .*3-mal am Tag\. Dreimal täglich Tabletten richten\./.test(s2) && /Harninkontinenz/.test(s2), s2.slice(0, 900));
+  await p.click('#pf-ber-mach');
+  const s2 = await p.inputValue('#pf-ber-text');
+  ok('Liste für die Beratung enthält Bereich 5 und Inkontinenz mit Beschreibung', /Medikamente richten und geben: .*1-mal am Tag, .*3-mal am Tag\.\s+Im Alltag: Dreimal täglich Tabletten richten\./.test(s2) && /Harninkontinenz/.test(s2), s2.slice(0, 900));
   // Säugling: Frage 4.K
   // Neu laden auf der Leistungsseite. Nicht „location.hash = …“ und gleich reload(): Der Hash-Wechsel aus „Brief prüfen“ ist eine Ebene
   // höher, die Navigation geht dafür asynchron im Verlauf zurück (history.go, src/navigation.js). Lädt der Test währenddessen neu,

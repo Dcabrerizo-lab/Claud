@@ -13,5 +13,11 @@
   "kw.imp.neu": "It is saved as a new case under “Deadlines & applications”. Nothing is overwritten.",
   "briefe.formular": "Application form",
   "briefe.formular.t": "Prepare the application, find the official form",
-  "briefe.ab.t": "Find a deadline, reminder, debt collection or application form"
+  "briefe.ab.t": "Find a deadline, reminder, debt collection or application form",
+  "umf.daten.t": "“Money and debts” and “I'm moving out” are hidden in this version. Your entries there (for example spending diary or debt list) stay saved on this device and will be back when an update adds these sections. You can keep them or delete them.",
+  "umf.daten.behalten": "Keep",
+  "umf.daten.loeschen": "Delete",
+  "umf.daten.frage": "Delete your entries for “Money and debts” and “I'm moving out” on this device? They are deleted in all cases that are currently open. This cannot be undone.",
+  "umf.daten.weg": "The entries have been deleted.",
+  "umf.daten.wegGesperrt": "The entries in the open cases have been deleted. Cases with their own PIN are not affected; the entries stay saved there."
 }

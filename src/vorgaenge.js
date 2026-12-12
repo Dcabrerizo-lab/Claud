@@ -48,6 +48,16 @@ const Vorgaenge = (function () {
   function neueId() { return Array.prototype.map.call(zufall(6), function (b) { return (b + 256).toString(16).slice(1); }).join(''); }
   function kopieVon(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
 
+  // Sprung der Geräteuhr seit dem letzten bekannten Zeitpunkt (ms): 'vor' (mehr als ein Jahr weiter), 'zurueck' (mehr als einen Tag zurück) oder ''.
+  // Genutzt beim automatischen Löschen (nur 'vor', dann erst nachfragen) und für die Profi-Lizenz (erweiterungen/profi.js: 'zurueck' = Uhr
+  // zurückgestellt, Lizenz gilt nicht; Vertriebsreife-Prüfung 12.12.2026, Fund 7). Ein Tag Spielraum: Zeitzonen, Sommerzeit, kleine Korrekturen.
+  function uhrSprung(zuletzt, jetzt) {
+    if (!zuletzt || !jetzt) return '';
+    if (jetzt - zuletzt > 365 * TAG) return 'vor';
+    if (zuletzt - jetzt > TAG) return 'zurueck';
+    return '';
+  }
+
   function neu(name, daten, jetzt) { return { id: neueId(), name: nameSauber(name), erstellt: jetzt, geaendert: jetzt, daten: daten || {} }; }
   function leer(jetzt) { var v = neu('', {}, jetzt); return { aktiv: v.id, liste: [v] }; }
   function nameSauber(s) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX); }
@@ -196,9 +206,9 @@ const Vorgaenge = (function () {
     function wert(k) { var d = aktiv(c).daten; return d && d[k] != null ? d[k] : null; }
     // beimStart: beim Öffnen bzw. Entsperren. Dann wird gemeldet, was gelöscht wurde (opt.geloescht), und bei einem
     // Sprung der Geräteuhr um mehr als ein Jahr seit dem letzten Öffnen erst nachgefragt (opt.sprung), statt sofort zu löschen.
-    function uhrSprung() { return !!(meta && meta.zuletzt && jetzt() - meta.zuletzt > 365 * TAG); }
+    function uhrVor() { return !!meta && uhrSprung(meta.zuletzt, jetzt()) === 'vor'; }
     function abgelaufenePruefen(beimStart) {
-      if (beimStart && meta.tage > 0 && uhrSprung() && opt.sprung) {
+      if (beimStart && meta.tage > 0 && uhrVor() && opt.sprung) {
         opt.sprung(function () { meta.zuletzt = jetzt(); abgelaufenePruefen(true); speichern(); });
         return 0;
       }
@@ -229,7 +239,7 @@ const Vorgaenge = (function () {
         meta = parse(v) || { v: 1, tage: 0 };
         if (meta.pin) {
           // Alles abgelaufen: ohne PIN löschen (das Ablaufdatum steht unverschlüsselt, die Angaben nicht)
-          if (meta.tage > 0 && meta.bis && jetzt() >= meta.bis && !uhrSprung()) { allesLoeschen(); return; }
+          if (meta.tage > 0 && meta.bis && jetzt() >= meta.bis && !uhrVor()) { allesLoeschen(); return; }
           klarDatenEntfernen(); // Reste aus der Zeit vor der PIN
           if (opt.gesperrt) opt.gesperrt();
           return;
@@ -429,6 +439,15 @@ const Vorgaenge = (function () {
         speichern(); return true;
       },
       remove: function (k) { api.set(k, null); },
+      // Schlüssel in ALLEN offenen Vorgängen entfernen (gesperrte bleiben unangetastet), z. B. Daten ausgeblendeter Bereiche der Start-Version
+      // auf Wunsch löschen (src/app.js umfangDatenHinweis). Ergebnis: Anzahl entfernter Werte
+      entfernenUeberall: function (ks) {
+        if (!bereit || sperrtGerade) return 0;
+        var n = 0;
+        c.liste.forEach(function (v) { if (gesp(v) || !v.daten) return; ks.forEach(function (k) { if (DATEN.indexOf(k) >= 0 && v.daten[k] != null) { delete v.daten[k]; n++; } }); });
+        if (n) { if (klarAktiv()) ks.forEach(function (k) { if (DATEN.indexOf(k) >= 0) roh.remove(k); }); speichern(); }
+        return n;
+      },
       bereit: function () { return bereit; },
       pinAn: function () { return !!(meta && meta.pin); },
       gesperrt: function () { return !!(meta && meta.pin) && !bereit; },
@@ -515,7 +534,7 @@ const Vorgaenge = (function () {
 
   // Vorgaenge.oeffneGesperrt(id, pin) -> Promise<{ id, name, daten }>: siehe oeffneGesperrt im Tresor
   function oeffneGesperrtAussen(id, pin) { return zuletzt ? zuletzt.oeffneGesperrt(id, pin) : Promise.reject(new Error('kein Tresor')); }
-  return { tresor: tresor, oeffneGesperrt: oeffneGesperrtAussen, DATEN: DATEN, SCHLUESSEL: SCHLUESSEL, neu: neu, leer: leer, kopie: kopie, loeschen: loeschen, wertSetzen: wertSetzen, ablauf: ablauf, aufraeumen: aufraeumen,
+  return { tresor: tresor, oeffneGesperrt: oeffneGesperrtAussen, uhrSprung: uhrSprung, DATEN: DATEN, SCHLUESSEL: SCHLUESSEL, neu: neu, leer: leer, kopie: kopie, loeschen: loeschen, wertSetzen: wertSetzen, ablauf: ablauf, aufraeumen: aufraeumen,
     wartezeit: wartezeit, nameSauber: nameSauber, schluessel: schluessel, verschluesseln: verschluesseln, entschluesseln: entschluesseln,
     webCrypto: webCrypto, ITER: ITER, NAME_MAX: NAME_MAX, PIN_RE: PIN_RE, VPIN_RE: VPIN_RE, PIN_NEU_MIN: PIN_NEU_MIN, pinEinfach: pinEinfach, pinNeuPruefen: pinNeuPruefen, TAGE: [0, 30, 90] };
 })();

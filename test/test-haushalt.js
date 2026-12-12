@@ -71,6 +71,10 @@ Z.forEach(([txt, soll], i) => {
 const c = H.csv([{ id: 'x', d: '2026-11-02', c: 1234, k: 'essen', n: '=SUMME(A1); "x"' }], ['Datum', 'Kategorie', 'Betrag', 'Notiz', 'jeden Monat'], (k) => k, '2026-11', '2026-11');
 check('CSV', c === 'Datum;Kategorie;Betrag;Notiz;jeden Monat\r\n2026-11-02;essen;12,34;"\'=SUMME(A1); ""x""";\r\n', c);
 
+// Vertriebsreife-Prüfung 12.12.2026, Fund 9: Formel-Schutz wie in der Schulden-Liste auch nach führenden Leerzeichen
+{ const c2 = H.csv([{ id: 'y', d: '2026-11-03', c: 100, k: 'essen', n: '  =1+1' }, { id: 'z', d: '2026-11-04', c: 100, k: 'essen', n: ' @SUM' }, { id: 'w', d: '2026-11-05', c: 100, k: 'essen', n: 'Brot - Milch' }], ['Datum', 'Kategorie', 'Betrag', 'Notiz', 'jeden Monat'], (k) => k, '2026-11', '2026-11');
+  check('[vr-csv-formel] Haushaltsbuch-CSV: „  =1+1“ und „ @SUM“ mit Apostroph entschärft, normaler Text unverändert', c2.includes(";'  =1+1;") && c2.includes(";' @SUM;") && c2.includes(';Brot - Milch;'), c2); }
+
 // Übernahme Check -> Plan (vorausfüllen, eine Datenquelle)
 const s1 = { adults: 1, ek1Art: 'lohn', ek1Brutto: 2500, ek1Netto: 1800, miete: 750, unterhalt: '', kids: 2, bezug: {} };
 const g = H.ausCheck(s1, 259);

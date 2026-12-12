@@ -13,5 +13,11 @@
   "kw.imp.neu": "Waxaa loo kaydinayaa kiis cusub «Muddooyinka iyo codsiyada». Waxba lagama beddelo.",
   "briefe.formular": "Foomka codsiga",
   "briefe.formular.t": "Diyaari codsiga, hel foomka rasmiga ah",
-  "briefe.ab.t": "Hel wakhtiga, xasuusin, ururinta deynta ama foomka codsiga"
+  "briefe.ab.t": "Hel wakhtiga, xasuusin, ururinta deynta ama foomka codsiga",
+  "umf.daten.t": "“Lacag iyo deyn” iyo “Waan ka guuraya guriga” waa ku qarsoon yihiin noocan. Xogtaada qaybahaas (tusaale ahaan buugga kharashka ama liiska deymaha) waxay ku kaydsan tahay qalabkan, waxayna soo laabanaysaa marka cusboonaysiin ay ku darto qaybahaas. Waad hayn kartaa ama tirtiri kartaa.",
+  "umf.daten.behalten": "Hay",
+  "umf.daten.loeschen": "Tirtir",
+  "umf.daten.frage": "Ma tirtirtaa xogtaada “Lacag iyo deyn” iyo “Waan ka guuraya guriga” ee qalabkan? Waxaa laga tirtirayaa dhammaan kiisaska hadda furan. Lama celin karo.",
+  "umf.daten.weg": "Xogta waa la tirtiray.",
+  "umf.daten.wegGesperrt": "Xogta kiisaska furan waa la tirtiray. Kiisaska leh PIN gaar ah wax iskama beddelin, xogtuna halkaas ayay ku kaydsan tahay."
 }

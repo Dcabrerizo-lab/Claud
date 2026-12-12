@@ -157,7 +157,8 @@ var Haushalt = (function () {
   }
 
   // ---------- CSV (Semikolon, für Tabellenprogramme mit deutscher Einstellung) ----------
-  function csvFeld(s) { s = String(s == null ? '' : s); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  // Schutz vor Formeln wie in src/schulden.js: auch nach führenden Leerzeichen (Vertriebsreife-Prüfung 12.12.2026, Fund 9)
+  function csvFeld(s) { s = String(s == null ? '' : s); if (/^\s*[=+\-@]|^[\t\r]/.test(s)) s = "'" + s; return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
   function csv(buch, kopf, katName, vonYm, bisYm) {
     var zeilen = [kopf.map(csvFeld).join(';')], ym = vonYm;
     for (var n = 0; ym <= bisYm && n < 600; n++, ym = monatPlus(ym, 1)) {

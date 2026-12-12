@@ -11,7 +11,7 @@
   "hilfe.faq.behoerde.f": "SoLo resmî bir kurum mu?",
   "hilfe.faq.behoerde.a": "Hayır. SoLo resmî bir kurumun uygulaması değildir ve hiçbir daireye bağlı değildir. SoLo ilk bir yol gösterir, hukuki danışmanlık değildir. Başvuruyu kurumda kendin yaparsın ve kararı kurum verir.",
   "hilfe.faq.daten.f": "Verilerim güvende mi?",
-  "hilfe.faq.daten.a": "Bilgilerin bu cihazda kalır ve şifreli olarak saklanır. SoLo’nun hesabı ve sunucusu yoktur, hiçbir şey göndermez. Sadece kendin paylaştığın, gönderdiğin veya yazdırdığın şeyler cihazdan çıkar. Bir PIN ile bilgilerini ek olarak korursun ({pfad}).",
+  "hilfe.faq.daten.a": "Bilgilerin bu cihazda kalır ve şifreli olarak saklanır. SoLo’nun hesabı ve sunucusu yoktur, hiçbir şey göndermez. Sadece kendin paylaştığın, gönderdiğin veya yazdırdığın şeyler cihazdan çıkar. Bir PIN ile bilgilerini ek olarak korursun ({pfad}). Bulutta yedekleme yoktur. Yeni bir telefonda bilgilerini yeniden girmen gerekir. Bir danışma merkezi sana bir SoLo dosyası verdiyse, onu yeni telefonda yeniden açabilirsin.",
   "hilfe.faq.moeglich.f": "„{ja}“ ve „{vielleicht}“ ne demek?",
   "hilfe.faq.moeglich.a": "„{ja}“: Verdiğin bilgilere göre yardım iyi uyuyor. „{vielleicht}“: SoLo’nun tam kontrol edemediği şeylere bağlı. Yine de başvurmaya değebilir. SoLo hiçbir zaman kesin söz vermez – kararı her zaman kurum verir.",
   "hilfe.faq.aktuell.f": "Rakamlar ne kadar güncel?",
