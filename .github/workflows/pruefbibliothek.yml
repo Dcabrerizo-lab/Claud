@@ -146,4 +146,6 @@ jobs:
           fi
       - name: Gesamtergebnis
         if: steps.b.outputs.rot == 'ja'
-        run: echo "::error::Prüfbibliothek: mindestens eine Prüfung rot (Bericht in der Zusammenfassung)"; exit 1
+        run: |
+          echo "::error::Prüfbibliothek – mindestens eine Prüfung rot (Bericht in der Zusammenfassung)"
+          exit 1
