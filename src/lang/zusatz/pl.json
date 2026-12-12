@@ -223,5 +223,8 @@
   "bp.esb.hilfe": "Skargę składa się do Finanzgericht na piśmie. Można ją też spisać tam w sekretariacie sądu (Geschäftsstelle) (§ 64 FGO). SoLo nie tworzy sprzeciwu do tego pisma.",
   "bp.erkl.kgEsb": "To prawdopodobnie decyzja w sprawie sprzeciwu (Einspruchsentscheidung) Familienkasse dotycząca Kindergeld. Nowy sprzeciw (Einspruch) nie jest możliwy (§ 348 AO). Możliwa jest tylko skarga (Klage) do Finanzgericht, w ciągu jednego miesiąca od doręczenia (§ 47 FGO). Szczegóły podano na końcu pisma. SoLo nie przelicza decyzji o Kindergeld.",
   "bp.pv.t": "W prywatnym ubezpieczeniu pielęgnacyjnym nie ma sprzeciwu (Widerspruch) z ustawowym terminem. Możesz napisać do ubezpieczyciela swoje zastrzeżenia i zażądać nowej oceny. Jeśli w piśmie podano termin na zastrzeżenia, dotrzymaj go. Skarga do Sozialgericht jest możliwa.",
-  "bp.rb.fehlt": "SoLo nie znalazło w tej decyzji Rechtsbehelfsbelehrung (pouczenia o środkach odwoławczych). Jeśli go brakuje, termin wynosi zwykle jeden rok (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Bezpieczniej jest działać w ciągu jednego miesiąca."
+  "bp.rb.fehlt": "SoLo nie znalazło w tej decyzji Rechtsbehelfsbelehrung (pouczenia o środkach odwoławczych). Jeśli go brakuje, termin wynosi zwykle jeden rok (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Bezpieczniej jest działać w ciągu jednego miesiąca.",
+  "pb.oder": "{a} lub {b}",
+  "pb.wg.rechnung": "Ogólne wyliczenie: {wert} dodatku mieszkaniowego (Wohngeld) miesięcznie",
+  "pb.wg.grenz": "Tuż przy granicy 10 €: ustawa zaokrągla dodatek mieszkaniowy (Wohngeld) do pełnych euro, poniżej 10 € dodatku nie ma (Anlage 3 Nr. 3 i § 21 Nr. 1 WoGG). Oficjalny kalkulator dodatku mieszkaniowego pokazuje w takich przypadkach raz 0 €, raz 10 €. W decyzji może być jedno i drugie."
 }

@@ -223,5 +223,8 @@
   "bp.esb.hilfe": "Dava Finanzgericht'e yazılı olarak gönderilir. Orada mahkeme kaleminde (Geschäftsstelle) tutanağa da geçirilebilir (§ 64 FGO). SoLo bu mektup için itiraz yazısı oluşturmaz.",
   "bp.erkl.kgEsb": "Bu muhtemelen Familienkasse'nin Kindergeld hakkındaki bir itiraz kararıdır (Einspruchsentscheidung). Buna karşı yeni bir itiraz (Einspruch) mümkün değildir (§ 348 AO). Yalnızca Finanzgericht'te dava (Klage) açmak mümkündür, tebliğden itibaren bir ay içinde (§ 47 FGO). Ayrıntılar mektubun sonunda yazar. SoLo Kindergeld kararlarını yeniden hesaplamaz.",
   "bp.pv.t": "Özel bakım sigortasında yasal süreli itiraz (Widerspruch) yoktur. Sigorta şirketine itirazlarını yazabilir ve yeni bir değerlendirme isteyebilirsin. Mektupta itiraz için bir süre yazıyorsa ona uy. Sozialgericht'te dava açmak mümkündür.",
-  "bp.rb.fehlt": "SoLo bu kararda Rechtsbehelfsbelehrung (itiraz yolları bilgisi) bulamadı. Bu bilgi yoksa süre çoğunlukla bir yıldır (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Bir ay içinde harekete geçmek daha güvenlidir."
+  "bp.rb.fehlt": "SoLo bu kararda Rechtsbehelfsbelehrung (itiraz yolları bilgisi) bulamadı. Bu bilgi yoksa süre çoğunlukla bir yıldır (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Bir ay içinde harekete geçmek daha güvenlidir.",
+  "pb.oder": "{a} veya {b}",
+  "pb.wg.rechnung": "Genel hesap: aylık {wert} konut yardımı (Wohngeld)",
+  "pb.wg.grenz": "10 € sınırına çok yakın: Yasa konut yardımını (Wohngeld) tam avroya yuvarlar, 10 €'nun altında yardım yoktur (Anlage 3 Nr. 3 ve § 21 Nr. 1 WoGG). Resmî konut yardımı hesaplayıcısı bu durumlarda bazen 0 €, bazen 10 € gösterir. Kararda ikisi de yazabilir."
 }

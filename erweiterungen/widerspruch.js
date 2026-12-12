@@ -138,7 +138,7 @@ const Widerspruch = (function () {
   function beratungsliste(b) {
     const was = { pflege: 'Pflegegrad', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag', gsa: 'Grundsicherung im Alter und bei Erwerbsminderung', sgb2: 'Grundsicherungsgeld (Jobcenter)' }[b.art] || 'Bescheid';
     const wert = (x) => (x == null ? 'nicht eingetragen' : b.eur(x));
-    const zeile = (p, i) => `${i + 1}. ${p.name}: im Bescheid ${wert(p.bescheid)}, allgemeine Rechnung ${wert(p.erwartet)}${p.recht ? ` (${p.recht})` : ''}`;
+    const zeile = (p, i) => `${i + 1}. ${p.name}: im Bescheid ${wert(p.bescheid)}, allgemeine Rechnung ${p.erwartetAlt != null ? wert(p.erwartet) + ' oder ' + wert(p.erwartetAlt) : wert(p.erwartet)}${p.recht ? ` (${p.recht})` : ''}`;
     const z = ['Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung', '', `Bescheid: ${was}, vom ${de(b.bescheidDatum)}`, `Erstellt mit SoLo am ${de(b.heute)}`, ''];
     if ((b.posten || []).length) { z.push('An diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:', ''); b.posten.forEach((p, i) => z.push(zeile(p, i))); }
     else z.push('SoLo hat keine Abweichung von der allgemeinen Rechnung gefunden.');
