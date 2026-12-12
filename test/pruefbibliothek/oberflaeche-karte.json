@@ -2518,6 +2518,159 @@
       "nr": 0
      }
     ]
+   },
+   {
+    "seite": "sparen/planen-energie-tarif-strom",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Geld planen Haushaltsplan, Abschlag und Spart",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Energie-Check: Abschlag und Tarif Nachzahlung früh",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Tarife vergleichen Ist ein anderer Tarif günstiger",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-energie-abschlag-gas",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Es ist dringend Konto gepfändet, Sperre, Mahnbesch",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Strom- oder Gassperre droht",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Abschlag prüfen",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "gs-e-abschlag-gas-k",
+      "tag": "button",
+      "text": "Gas (Heizung)",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "pfaendung/konto3",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Was bleibt mir? Pfändung vom Lohn oder Konto ausre",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Freibetrag auf dem P-Konto ausrechnen Die Bank spe",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "0",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "0",
+      "tk": "",
+      "nr": 0
+     }
+    ]
+   },
+   {
+    "seite": "sparen/planen-energie-tarif-gas",
+    "weg": [
+     {
+      "id": "goGeld",
+      "tag": "button",
+      "text": "Geld und Schulden Schulden, Pfändung, Haushaltspla",
+      "tk": "home.geld",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Mein Geld planen Haushaltsplan, Abschlag und Spart",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Energie-Check: Abschlag und Tarif Nachzahlung früh",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "",
+      "tag": "button",
+      "text": "Tarife vergleichen Ist ein anderer Tarif günstiger",
+      "tk": "",
+      "nr": 0
+     },
+     {
+      "id": "gs-e-tarif-gas-k",
+      "tag": "button",
+      "text": "Gas (Heizung)",
+      "tk": "",
+      "nr": 0
+     }
+    ]
    }
   ],
   "pflege": [
@@ -3871,5 +4024,7 @@
     ]
    }
   ]
- }
+ },
+ "_hinweis": "Seitenkarte der Prüfbibliothek Oberfläche: Klickweg zu jeder erreichbaren Seite je Fassung, aus tools/freigabe/klick-abdeckung.js (Feld karte). Neu erzeugen: node test/pruefbibliothek/oberflaeche-seiten.js --karte-neu [start,voll,pflege]. Nicht von Hand ändern.",
+ "stand": "2026-12-12"
 }

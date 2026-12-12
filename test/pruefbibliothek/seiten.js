@@ -378,7 +378,7 @@ function sammler(marke, titel) {
   const gruppen = new Map(), hinweise = new Map(), gelaufen = new Set(), laeufe = [];
   const passt = (b, f, art, text) => b.art === art && (b.fassungen === '*' || b.fassungen.includes(f)) && new RegExp(b.muster, 'u').test(text);
   return {
-    gelaufen: (f) => gelaufen.add(f),
+    gelaufen: (f) => { if (!process.env.PB_SEITEN && !process.env.PB_MAX) gelaufen.add(f); }, // Teilläufe prüfen „behoben“ nicht
     lauf: (x) => laeufe.push(x),
     fund(f, seite, b) {
       const k = f + '|' + b.art + '|' + b.text;
