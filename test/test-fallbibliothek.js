@@ -60,6 +60,7 @@ for (const f of F) {
     check(w(id + ': Toleranz über 0 € nur mit Begründung'), !(s.toleranz > 0) || (typeof s.toleranzGrund === 'string' && s.toleranzGrund.length > 20));
     check(w(id + ': Bedarf-Toleranz über 0 € nur mit Begründung'), !(s.bedarfToleranz > 0) || (typeof s.bedarfToleranzGrund === 'string' && s.bedarfToleranzGrund.length > 20));
     check(w(id + ': mitText/ohneText sind Listen von Textschlüsseln'), ['mitText', 'ohneText'].every((k) => s[k] === undefined || (Array.isArray(s[k]) && s[k].every((t) => typeof t === 'string' && /^[a-zA-Z]\w*\.[\w.]+$/.test(t)))));
+    check(w(id + ': werte.nr ist eine ganze Zahl ab 1'), (s.werte || []).every((x) => x.nr === undefined || (Number.isInteger(x.nr) && x.nr >= 1)), (s.werte || []).map((x) => x.nr));
     check(w(id + ': spanne mit von ≤ bis'), !s.spanne || (typeof s.spanne.von === 'number' && typeof s.spanne.bis === 'number' && s.spanne.von <= s.spanne.bis), s.spanne);
   }
   // Beleg von außen: Quelle, https-URL, Abrufdatum (nicht nach dem Stand), Fundstelle; nie die App selbst
