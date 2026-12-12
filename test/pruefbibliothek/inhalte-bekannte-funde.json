@@ -51,6 +51,92 @@
    ],
    "fundstelle": "src/app.js angabenLoeschen(true) / src/vorgaenge.js allesLoeschen(): diese Schlüssel bleiben nach „Alles löschen“ (Einstellungen, Hinweis-Merker, Lizenz lotse.profi, lotse.vorgaenge mit Einstellung). Gewollte Einstellungen mit Grund in BLEIBT (inhalte-technik.js) eintragen, den Rest mitlöschen (Vertriebsreife 12.12.2026)",
    "seit": "2026-12-12"
+  },
+  {
+   "id": "r-quelle-datum",
+   "test": "pb-quellen",
+   "liste": [
+    "regelbedarf",
+    "kindergeld",
+    "grundsicherung",
+    "wege",
+    "but",
+    "minijob",
+    "svrg2027",
+    "famvers",
+    "pfaendung",
+    "alg",
+    "krank",
+    "versPauschale",
+    "elterngeldFrei",
+    "wfbm",
+    "offen",
+    "mehr",
+    "pflegePausch",
+    "srente",
+    "hzp",
+    "pflegeHmZuzahl",
+    "sgb2Eigentum",
+    "blh",
+    "lpg",
+    "mutter",
+    "kkg",
+    "famgeld",
+    "wbsBund",
+    "wbsStufen",
+    "wgWerbung",
+    "wgAbzug",
+    "grundrente",
+    "vorsorge",
+    "rag",
+    "uzWG",
+    "autoPruefen",
+    "pflege"
+   ],
+   "fundstelle": "src/rules.js, Objekt R: bei diesen Werten fehlt im Kommentar davor eine Quelle oder ein Datum (Abruf/Stand). Belege stehen teils in docs/QUELLEN.md und docs/quellen/*.md, nicht am Wert. Beim Nachtragen den Namen aus der Liste streichen.",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "versionen",
+   "test": "pb-store",
+   "liste": [
+    "docs/APPLE-REVIEW-ANTWORT.md",
+    "docs/TESTPHASE.md"
+   ],
+   "fundstelle": "docs/APPLE-REVIEW-ANTWORT.md Z. 3 (Start-Version 1.11.1, Build 155) und docs/TESTPHASE.md Z. 3 (1.11.0, Build 154) gegen CLAUDE.md/STATUS.md (zuletzt gebaut 1.10.0/153, nächster 154). CLAUDE.md/STATUS.md nur auf Wunsch Davids ändern (Vertriebsreife 12.12.2026: Versionsnummern widersprüchlich)",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "name",
+   "test": "pb-recht",
+   "liste": [
+    "src/template.html",
+    "src/variante/pflege.html",
+    "docs/entwuerfe/nutzungsbedingungen-pflege.html",
+    "datenschutz.html",
+    "datenschutz-pflege.html",
+    "nutzungsbedingungen.html",
+    "site/datenschutz.html",
+    "site/datenschutz-pflege.html",
+    "site/nutzungsbedingungen.html",
+    "docs/datenschutz.html",
+    "docs/datenschutz-pflege.html",
+    "docs/nutzungsbedingungen.html",
+    "docs/STORE.md",
+    "docs/STORE-PFLEGE.md"
+   ],
+   "fundstelle": "Anbieter „David Cabrerizo“ statt „David Cabrerizo y Polo“ (Impressum #anbieterName in src/template.html und src/variante/pflege.html, Datenschutz, Nutzungsbedingungen, Store); © in der App schon mit „y Polo“. test/test-anbieter.js prüft noch die Kurzform: beim Beheben mit anpassen (Entscheidung David, Vertriebsreife 12.12.2026 „Impressum-Name“)",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "datenschutz-pflege",
+   "test": "pb-recht",
+   "liste": [
+    "csv",
+    "lizenz"
+   ],
+   "fundstelle": "Gebaute Datei SoLo Pflege & Rente enthält CSV-Ausgabe (src/schulden.js/haushalt.js: text/csv) und Profi-Lizenz (erweiterungen/profi.js: lotse.profi); datenschutz-pflege(-ios).html nennt beides nicht. Entweder in der Variante nicht erreichbar machen/ausbauen oder Datenschutzerklärung ergänzen (Vertriebsreife 12.12.2026: Lizenzfeld in Pflege, Datenschutzerklärung unvollständig)",
+   "seit": "2026-12-12"
   }
  ]
 }

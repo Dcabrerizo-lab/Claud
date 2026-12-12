@@ -1,0 +1,22 @@
+{
+  "_hinweis": "Datenverarbeitungen im Code ↔ Aussage in der Datenschutzerklärung (test/pruefbibliothek/inhalte-recht.js). code = regulärer Ausdruck über die gebaute Web-Datei der Fassung (scripts/build.js render); text = regulärer Ausdruck über die Datenschutzerklärung (ohne HTML). Kommt der Code in einer Fassung vor, muss jede Datenschutzerklärung dieser Fassung die Aussage enthalten. nicht = Datenschutzerklärungen, für die es nicht gilt (z. B. ML Kit nur Android: nicht ios). Neue Verarbeitung im Code: Eintrag anhängen.",
+  "eintraege": [
+    { "id": "speicher", "verarbeitung": "Angaben auf dem Gerät speichern", "code": "localStorage", "text": "auf (deinem|Ihrem|dem) Gerät" },
+    { "id": "verschluesselung", "verarbeitung": "Verschlüsselung (PIN, Vorgänge, SoLo-Datei)", "code": "crypto\\.subtle", "text": "verschlüssel" },
+    { "id": "texterkennung", "verarbeitung": "Texterkennung von Fotos und Briefen", "code": "Tesseract|TextRecognition", "text": "Texterkennung" },
+    { "id": "foto", "verarbeitung": "Foto oder Bild auswählen", "code": "accept=\"image|capture=", "text": "Foto|Kamera" },
+    { "id": "cdn", "verarbeitung": "Nachladen von cdnjs/jsDelivr (Web)", "code": "cdnjs\\.cloudflare\\.com|cdn\\.jsdelivr\\.net", "text": "cdnjs|jsDelivr" },
+    { "id": "mlkit", "verarbeitung": "Google ML Kit (Android)", "code": "ML ?Kit", "text": "ML Kit", "nicht": "ios" },
+    { "id": "erinnerung", "verarbeitung": "Erinnerungen/Benachrichtigungen an Fristen", "code": "LocalNotifications|fristPush", "text": "Benachrichtigung|Erinnerung" },
+    { "id": "teilen", "verarbeitung": "Teilen über das System", "code": "navigator\\.share|Share\\.share", "text": "[Tt]eil(en|st|t)\\b" },
+    { "id": "zwischenablage", "verarbeitung": "Zwischenablage", "code": "clipboard", "text": "Zwischenablage" },
+    { "id": "suche", "verarbeitung": "Suchlink (DuckDuckGo)", "code": "duckduckgo", "text": "DuckDuckGo" },
+    { "id": "pdf", "verarbeitung": "PDF lesen und erzeugen", "code": "getDocument\\(|pdf-lib|PDFDocument", "text": "PDF" },
+    { "id": "qr", "verarbeitung": "QR-Code", "code": "qrcode", "text": "QR" },
+    { "id": "csv", "verarbeitung": "CSV-Ausgabe (Haushaltsplan, Schulden)", "code": "text/csv", "text": "CSV|Tabelle" },
+    { "id": "drucken", "verarbeitung": "Drucken", "code": "window\\.print\\(|\\bprint\\(\\)", "text": "[Dd]ruck" },
+    { "id": "lizenz", "verarbeitung": "Profi-Lizenz (Datei, auf dem Gerät gespeichert)", "code": "lotse\\.profi", "text": "Lizenz" },
+    { "id": "mail", "verarbeitung": "E-Mail-Entwurf (Rückmeldung, Fehler melden)", "code": "mailto:", "text": "E-Mail-Programm|E-Mail-Entwurf|Rückmeldung" },
+    { "id": "solodatei", "verarbeitung": "SoLo-Datei (.solo) speichern/öffnen", "code": "\\.solo['\"]", "text": "SoLo-Datei|\\.solo" }
+  ]
+}
