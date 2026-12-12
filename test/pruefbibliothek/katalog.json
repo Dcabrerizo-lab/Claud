@@ -1,0 +1,3202 @@
+{
+ "hinweis": "Prüfbibliothek (Auftrag David 12.12.2026): jede wiederkehrende Prüfung genau einmal. Anleitung docs/PRUEFBIBLIOTHEK.md, Test test/test-pruefbibliothek-katalog.js, Bericht tools/pruefbibliothek.js.",
+ "stand": "2026-12-12",
+ "eintraege": [
+  {
+   "id": "rr-raster",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Die App rechnet bei sehr vielen Zufallshaushalten dasselbe wie eine unabhängige Zweitrechnung (sonntags 3 Millionen Haushalte)",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); schwer.yml",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-raster.js",
+    "workflow:schwer.yml#raster"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-eigenschaften",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Logik-Regeln gelten immer (z. B. mehr Einkommen gibt nie mehr Leistung, keine Widersprüche), auch mit Werten 2027",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); schwer.yml",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-eigenschaften.js",
+    "workflow:schwer.yml#eigenschaften"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-abhaengigkeiten",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Jede Angabe wirkt genau auf die Ergebnisse, auf die sie nach dem Gesetz wirken muss",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-abhaengigkeiten.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-handrechnungen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Von Hand durchgerechnete Musterfälle und 20 Beratungsfälle stimmen",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-strict.js",
+    "test/test-faelle.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-fallbibliothek",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fallbibliothek: feste Fälle mit Beleg von außen (amtlicher Rechner, Rechenbeispiel, Gesetz) in allen drei Fassungen",
+   "herkunft": "docs/PRUEFUNGEN.md „Fallbibliothek“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fallbibliothek.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-fallbibliothek-anzeige",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fallbibliothek durch die echte Oberfläche: angezeigte Einstufung und Beträge = Sollwert, auch in Einfacher Sprache",
+   "herkunft": "docs/PRUEFUNGEN.md „Fallbibliothek“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fallbibliothek-oberflaeche.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-fallbibliothek-abdeckung",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Die Fallbibliothek wird nicht schwächer (Grenzen mit Fällen auf beiden Seiten, Mindestwerte)",
+   "herkunft": "docs/PRUEFUNGEN.md „Fallbibliothek“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fallbibliothek-abdeckung.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-mutation",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Eingebaute Rechenfehler werden von den Tests gefunden (Mutationstest)",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); schwer.yml",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-mutationen.js",
+    "workflow:schwer.yml#mutation"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-mutationsquote",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Mutationsquote der Fallbibliothek messen: wo findet die Prüfung eingebaute Fehler nicht? (Messwert für neue Prüfarbeit)",
+   "herkunft": "docs/PRUEFUNGEN.md „Fallbibliothek“; Prüfpyramide 12.12.2026",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "workflow:fallbibliothek-mutation.yml#messung"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "sonntags",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Messung läuft automatisch. Überlebende Fehler in neue Fälle mit Beleg von außen umsetzen macht Claude, aber nur dort, wo die Quote schwach ist."
+  },
+  {
+   "id": "rr-amtlich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Ergebnisse stimmen mit gespeicherten Ergebnissen der amtlichen Rechner überein (Wohngeld, Kinderzuschlag u. a.)",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-amtlich.js",
+    "test/test-amtlich-wohngeld.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-amtlich-live",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Die amtlichen Rechner rechnen heute noch so wie gespeichert",
+   "herkunft": "amtliche-rechner.yml",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "workflow:amtliche-rechner.yml#pruefen"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "monatlich (3.) und 2. Januar",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-gross-abgleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Großer Abgleich mit den amtlichen Rechnern (3.000 Wohngeld-Haushalte, 300 Familien Kinderzuschlag, Grenz- und Sonderfälle, Elterngeld)",
+   "herkunft": "CLAUDE.md Verkaufsreife (Vorgabe 12.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "workflow:gross-abgleich.yml#auswerten",
+    "workflow:gross-schwer.yml#auswerten",
+    "workflow:gross-elterngeld.yml#auswerten"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "vor jeder Version und nach jeder Werte-Umstellung (Claude startet)",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-amtlich-differenz",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Gezielte Vergleiche mit amtlichen Rechnern (Kinderzuschlag, Wohngeld, BAföG/Elterngeld) nach Änderungen an diesen Leistungen",
+   "herkunft": "amtlich-*.yml",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "workflow:amtlich-kiz.yml#vergleich",
+    "workflow:amtlich-wohngeld.yml#abfragen",
+    "workflow:amtlich-bafoeg-eg.yml#auswerten"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "bei Bedarf (Claude startet)",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-rechenbeispiele",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Amtliche Rechenbeispiele der Bundesagentur und veröffentlichte Musterbescheide",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ba-beispiele.js",
+    "test/test-musterbescheide.js",
+    "test/test-musterbescheide-2.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-grenzen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Grenzwerte auf den Euro genau (1 € darunter, genau, 1 € darüber), Wohngeld-Grenzen unabhängig nachgerechnet, 10-€-Grenze, Höchstbetrag der Miete",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-grenzen.js",
+    "test/test.js",
+    "test/test-wohngeld-grenz10.js",
+    "test/test-mietgrenze.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-rechtsmatrix",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Rechtsmatrix: feste Fälle je Haushaltsform und Leistung mit Soll-Einstufung, Betrag und Paragraf (Grundsicherung, Familie, Pflege, Schulden, Mehrarbeit)",
+   "herkunft": "Prüfprompt Vollprüfung Schritt 2",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechtsmatrix-grusi.js",
+    "test/test-rechtsmatrix-familie.js",
+    "test/test-rechtsmatrix-pflege.js",
+    "test/test-rechtsmatrix-schulden.js",
+    "test/test-rechtsmatrix-mehrarbeit.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-konstellationen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Ist die Konstellations-Matrix vollständig (Haushalt × Leistung, Vorrang/Nachrang, Anrechnung)? Neue Zellen ergänzen",
+   "herkunft": "Prüfprompt Vollprüfung Schritt 2",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 3,
+   "wer": [
+    "fable"
+   ],
+   "turnus": "vor jeder Version (nur Neues seit der letzten Prüfung)",
+   "warumManuell": "Ob eine Konstellation fehlt, kann kein Test sagen. Rechtsprüfung (Fable), danach wird jede neue Zelle ein Fall der Rechtsmatrix bzw. Fallbibliothek."
+  },
+  {
+   "id": "rr-pruefliste",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Prüfliste vom Gesetz her: jede Karte hat einen Abschnitt, jede Regel einen Test, keine offene Lücke",
+   "herkunft": "docs/PRUEFLISTE.md",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pruefliste.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github",
+    "fable"
+   ],
+   "stufe": 3,
+   "warumManuell": "Der Test prüft nur den Aufbau. Ob die Liste das Gesetz vollständig abbildet, prüft die Rechtsprüfung (Fable) vor jeder Version; vor der Veröffentlichung einmal eine Fachperson."
+  },
+  {
+   "id": "rr-feste-zahlen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Jeder Euro-Betrag in den Texten passt zur Rechenregel",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-feste-zahlen.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-quellen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Jede Zahl, Grenze, Frist und Rechtsaussage hat eine amtliche Quelle mit Datum und gilt heute (Künftiges erst ab Datum)",
+   "herkunft": "Prüfprompt Vollprüfung Schritt 1; CLAUDE.md",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 3,
+   "wer": [
+    "fable"
+   ],
+   "turnus": "vor jeder Version und bei Gesetzesänderung (nur Geändertes)",
+   "warumManuell": "Rechtsprüfung: Inhalt einer Quelle lesen und gegen die App halten kann kein Test. Nur Fable, nur für Regeln/Beträge/Grenzen/Fristen/Rechtsaussagen."
+  },
+  {
+   "id": "rr-gesetze-waechter",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Hat sich der Wortlaut einer zitierten Vorschrift geändert? (Issue „pruefung-gesetze“)",
+   "herkunft": "docs/PRUEFUNGEN.md „Gesetzes-Wächter“",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "test/test-gesetze-waechter.js",
+    "workflow:gesetze-waechter.yml#pruefen"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "montags",
+   "label": "pruefung-gesetze",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Rund 220 Normen (gesetze-im-internet.de) sind von GitHub aus nicht erreichbar: einmal pro Woche lokal in einer Sitzung (node tools/gesetze-waechter.js --pruefen). Ein Befund löst die Rechtsprüfung (Fable) der geänderten Regeln aus."
+  },
+  {
+   "id": "rr-jahreswechsel",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Jahreswechsel: Werte 2026 bis 31.12., ab 1.1.2027 die neuen Werte bzw. ein Hinweis; nichts aus 2027 schon 2026",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-jahreswechsel.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-werte-neu",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Neue Werte und Gesetzespakete (z. B. Werte 2027): geänderte Regeln, Beträge und Fristen mit amtlicher Quelle",
+   "herkunft": "CLAUDE.md (Freigabe 12.12.2026); docs/WERTE-2027.md",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 3,
+   "wer": [
+    "fable"
+   ],
+   "turnus": "je Gesetzespaket",
+   "warumManuell": "Rechtsprüfung der geänderten Regeln durch Fable, eng begrenzt; danach Fallbibliothek mit neuen Belegen 2027 und großer Abgleich mit den amtlichen Rechnern."
+  },
+  {
+   "id": "rr-pr-regel",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Neue oder geänderte Regel im Pull Request: Begründung und Quelle stimmen (Prüfauftrag nur mit Diff und betroffenen Regeln/Fällen)",
+   "herkunft": "Prüfpyramide 12.12.2026",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "opus"
+   ],
+   "turnus": "je PR mit Regel- oder Textänderung (Risiko hoch/mittel)",
+   "warumManuell": "Ob eine Begründung trägt, kann ein Test nicht beurteilen. Opus-Prüfer verlässt sich auf grüne CI und wiederholt keine Tests."
+  },
+  {
+   "id": "rr-netto",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Netto aus Brutto (Lohnsteuer, Sozialversicherung) und Pfändungsfreigrenzen",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-netto.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-ersparnis",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Ersparnisse, geschützte Altersvorsorge und Zinsen werden richtig angerechnet",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ersparnis.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-beh",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Karten zu Behinderung, Rente, Ausbildung und Wohnen",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-beh.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-eingaben",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Ungewöhnliche Betragseingaben (Komma, Punkt, Text, leer) werden richtig gelesen oder sauber abgewiesen",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-eingaben.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-einfach-gleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Einfache und ausführliche Version rechnen gleich",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-einfach-gleich.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-paar",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Paare: zweites Einkommen und Altersgrenze der ältesten Person",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-paar-einkommen.js",
+    "test/test-alter-paar.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-einkommen-app",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlendes Netto wird je Person und Einkommensart geschätzt",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-einkommen-app.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-sonderfaelle",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Sonderfälle: Asyl/Duldung, erwachsenes Kind in einer Werkstatt",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aufenthalt.js",
+    "test/test-kind-werkstatt.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-vr-funde",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Rechenfunde der Verkaufsreife 02.12.2026 bleiben behoben (Angabe „Nichts“, leere Miete → „Angaben fehlen“, ALG-I-Spanne, unpassende Karten)",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-verkaufsreife-regeln.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-verbaende",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Funde der Wohlfahrts- und Sozialverbände bleiben behoben",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-verbaende.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-geld",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Geld und Schulden: Krisen-Check, Schulden-Liste, Haushaltsplan und -buch, Energie-Abschlag",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-geld.js",
+    "test/test-schulden.js",
+    "test/test-haushalt.js",
+    "test/test-haushalt-geld.js",
+    "test/test-energie.js"
+   ],
+   "fassungen": [
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rr-ausziehen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Ich ziehe aus“: Inhalte, Quellen, alle Sprachen ohne Rohschlüssel",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-ausziehen.js"
+   ],
+   "fassungen": [
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-rechtsbehelf",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Richtiger Rechtsbehelf (Widerspruch, Einspruch, Klage) und Frist je Briefart und Stelle, auch ohne Rechtsbehelfsbelehrung",
+   "herkunft": "docs/PRUEFUNGEN.md Block B; Verkaufsreife Pflege 05.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechtsbehelf-matrix.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-brief-lesen",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Brief einlesen: Absender, Datum in allen Schreibweisen, Briefart, Werte (auch echte Musterbescheide)",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026 (Briefdatum-Formate)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/erweiterungen/test-brief-lesen.js",
+    "test/erweiterungen/test-brief-briefe.js",
+    "test/erweiterungen/test-muster-bescheide.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-brief-app",
+   "bereich": "Brief/Fristen",
+   "pruefung": "„Ich habe einen Brief bekommen“: Briefe ohne Bescheid (Mitwirkung, Anhörung, Einladung) nicht als Bescheid, Frist erst nach Bestätigung, rote Funde Pflege",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026; Verkaufsreife Pflege 05.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-brief-sg.js",
+    "test/test-brief-rot.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-bescheid-checks",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Bescheid-Checks (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag, Nebenkosten, Senkung der Wohnkosten)",
+   "herkunft": "npm run test:erweiterungen; Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/erweiterungen/test-bescheid.js",
+    "test/erweiterungen/test-gsa.js",
+    "test/erweiterungen/test-wohngeld.js",
+    "test/erweiterungen/test-kiz.js",
+    "test/erweiterungen/test-nebenkosten.js",
+    "test/erweiterungen/test-kostensenkung.js",
+    "test/test-kostensenkung-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-pdf-foto",
+   "bereich": "Brief/Fristen",
+   "pruefung": "PDF und Fotos: digitales PDF wird gelesen, Fotos werden für die Texterkennung vorbereitet, Musterfotos bleiben lesbar",
+   "herkunft": "docs/PRUEFUNGEN.md „Fototest“",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/e2e-pdf.js",
+    "test/test-bildlage.js",
+    "test/test-fotos-ocr.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-fototest",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Echte Handyfotos von Musterbriefen mit der Texterkennung des Handys (ML Kit) im Android-Emulator",
+   "herkunft": "docs/PRUEFUNGEN.md „Fototest“",
+   "art": "teilweise",
+   "risiko": "mittel",
+   "test": [
+    "workflow:schwer.yml#android-fotos"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "sonntags",
+   "wer": [
+    "github",
+    "david"
+   ],
+   "stufe": 5,
+   "warumManuell": "Emulator mit Musterfotos läuft automatisch; ob die Kamera auf echten Geräten mit echtem Licht liest, zeigt nur die Geräteprüfung (FREIGABE-CHECKLISTE Punkt 16)."
+  },
+  {
+   "id": "bf-fristen",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fristen rechnen (Bekanntgabe-Fiktion, Wochenende, Feiertage, 1 Jahr ohne Belehrung) und in „Mein Ordner“ anzeigen",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fristen.js",
+    "test/test-fristen-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-antraege",
+   "bereich": "Brief/Fristen",
+   "pruefung": "„Meine Anträge“ und Erinnerung auf dem Handy",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-antraege.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-brief-einfach",
+   "bereich": "Brief/Fristen",
+   "pruefung": "„Brief prüfen“ in Einfacher Sprache vollständig und gleichbedeutend",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-brief-einfach.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-rechtstexte-pruefungen",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Rechtstexte der Prüfungen (Nebenkosten, Bescheid-Check) nach der Rechtsprüfung",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-erw-rechtstexte.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-briefarten-neu",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Neue Briefarten und Stellen: wird jede in der Matrix richtig eingeordnet? (neue Musterbriefe wählen)",
+   "herkunft": "CLAUDE.md Verkaufsreife („jedes Mal Neues prüfen“)",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 3,
+   "wer": [
+    "fable"
+   ],
+   "turnus": "vor jeder Version (nur Neues)",
+   "warumManuell": "Welche Briefe in der Wirklichkeit vorkommen, weiß kein Test. Rechtsfrage (Rechtsbehelf, Frist) → Fable; jeder Fund wird ein Musterbrief in test/erweiterungen/muster/feste/."
+  },
+  {
+   "id": "pf-referenz",
+   "bereich": "Pflege",
+   "pruefung": "Pflegegrad und Pflegebeträge wie im Gesetz (unabhängige Gegenrechnung, sonntags 2 Millionen Fälle)",
+   "herkunft": "docs/PRUEFUNGEN.md „Pflege-Gegenrechnung“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pflege-referenz.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "pf-gutachten",
+   "bereich": "Pflege",
+   "pruefung": "Pflegegutachten-Check und Gutachten-Import: alle 6 Bereiche, nie eine stille Punktzahl",
+   "herkunft": "npm run test:erweiterungen; Block B",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/erweiterungen/test-pflege.js",
+    "test/test-gutachten-vollstaendig.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "pf-einschaetzung",
+   "bereich": "Pflege",
+   "pruefung": "Geführte Pflegegrad-Einschätzung: Fragen, Ablauf, Einfache Sprache",
+   "herkunft": "npm run test:erweiterungen; Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/erweiterungen/test-pflege-fragen.js",
+    "test/test-pflege-einfach.js",
+    "test/test-pflege-einfach-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "pf-unterstuetzung",
+   "bereich": "Pflege",
+   "pruefung": "„Welche Unterstützung gibt es?“: Leistungen je Pflegegrad mit festen Beträgen und Quelle",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pflege-unterst.js",
+    "test/test-pflege-start.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "pf-variante-rechnen",
+   "bereich": "Pflege",
+   "pruefung": "Pflege & Rente: Funde Rechnen/Recht der Verkaufsreife 05.12.2026 bleiben behoben (Heim, Erwerbsminderung, Paaralter, Jobcenter, Widerspruch ohne Profi-Lizenz)",
+   "herkunft": "Verkaufsreife Pflege 05.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-variante-gruen.js",
+    "test/test-verkaufsreife-d.js"
+   ],
+   "fassungen": [
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "pf-senioren",
+   "bereich": "Pflege",
+   "pruefung": "Seiten für Rente & Pflege (Antrag, Angehörige, selbst einschätzen)",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-senioren.js"
+   ],
+   "fassungen": [
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "pf-variante-app",
+   "bereich": "Pflege",
+   "pruefung": "SoLo Pflege & Rente baut richtig: kurzer Fragepfad, eigene Kacheln, Kinderfrage im Browser",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); npm run e2e:basis",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-variante-pflege.js",
+    "test/test-variante-pfad.js",
+    "test/e2e-variante-kinder.js"
+   ],
+   "fassungen": [
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "pf-browser",
+   "bereich": "Pflege",
+   "pruefung": "Pflegegrad selbst einschätzen im echten Browser (Ablauf, Ergebnis, Übernahme in den Fragebogen)",
+   "herkunft": "npm run e2e:basis",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/e2e-pflege.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "pf-richtlinien",
+   "bereich": "Pflege",
+   "pruefung": "Hilfetexte der Einschätzung gegen die geltenden Begutachtungs-Richtlinien (offene Punkte: ärztlich angeordnet, Alterstabellen Kinder)",
+   "herkunft": "docs/PRUEFUNGEN.md Prüfvermerk 03.12.2026",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 3,
+   "wer": [
+    "fable"
+   ],
+   "turnus": "bei neuer Fassung der Richtlinien und vor jeder Version",
+   "warumManuell": "Richtlinientext lesen und gegen die Hilfetexte halten ist Rechtsprüfung (Fable). Offene Punkte aus dem Prüfvermerk 03.12.2026 sind noch nicht umgesetzt."
+  },
+  {
+   "id": "pf-zweckbestimmung",
+   "bereich": "Pflege",
+   "pruefung": "Pflege & Rente bleibt Orientierungshilfe, kein Medizinprodukt (Zweckbestimmung, keine Diagnose-Aussagen)",
+   "herkunft": "Verkaufsreife Pflege 05.12.2026 (MDR)",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "pflege"
+   ],
+   "stufe": 3,
+   "wer": [
+    "fable"
+   ],
+   "turnus": "vor jeder Version",
+   "warumManuell": "Rechtliche Einordnung (MDR) nach docs/ZWECKBESTIMMUNG-PFLEGE.md; Urteilsfrage über neue Texte und Funktionen."
+  },
+  {
+   "id": "be-dom",
+   "bereich": "Bedienung",
+   "pruefung": "Grundtest der Oberfläche: Seiten, Knöpfe, Speichern, Laden, Beispiele",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/dom-test.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-anzeige",
+   "bereich": "Bedienung",
+   "pruefung": "Anzeige = Rechnung: Zufallshaushalte laufen durch die echte Oberfläche, in allen 13 Sprachen",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-anzeige.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-wege",
+   "bereich": "Bedienung",
+   "pruefung": "Alle Wege zum Ergebnis rechnen gleich (Schritt für Schritt, Kurz-Check, Formular, Elterngeld-Frage)",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-schritte.js",
+    "test/test-kurzcheck.js",
+    "test/test-elterngeld-art-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-navigation",
+   "bereich": "Bedienung",
+   "pruefung": "Navigation: einheitlich, Zurück führt eine Ebene hoch, keine Sackgasse; Suche auf der Startseite",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-navigation.js",
+    "test/test-suche.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-ergebnis",
+   "bereich": "Bedienung",
+   "pruefung": "Ergebnisseite: erst das, was jetzt zählt; Infotexte erst Handlung, dann Erklärung; Bausteine einheitlich",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-ergebnis-dom.js",
+    "test/test-infotexte-dom.js",
+    "test/test-bausteine-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-start-umfang",
+   "bereich": "Bedienung",
+   "pruefung": "Start-Version zeigt nur die freigegebenen Bereiche (Leistungen, Brief, Pflege, Mein Ordner), nichts Halbfertiges",
+   "herkunft": "docs/UMFANG-START.md; Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-umfang-start-dom.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-ordner",
+   "bereich": "Bedienung",
+   "pruefung": "„Mein Ordner“: Vorgänge anlegen, wechseln, löschen; beim Wechsel bleibt nichts vom vorigen sichtbar",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-vorgaenge-app.js",
+    "test/test-vorgang-wechsel-dom.js",
+    "test/test-vorgang-pin-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-altstaende",
+   "bereich": "Bedienung",
+   "pruefung": "Alte Speicherstände werden nach einem Update richtig geladen",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-altstaende.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-geld-oberflaeche",
+   "bereich": "Bedienung",
+   "pruefung": "Geld und Schulden, Haushalt, Energie, Ausziehen in der echten Oberfläche",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-haushalt-dom.js",
+    "test/test-haushalt-geld-dom.js",
+    "test/test-schulden-dom.js",
+    "test/test-rate-dom.js",
+    "test/test-energie-dom.js",
+    "test/test-ausziehen-dom.js",
+    "test/test-mietgrenze-dom.js"
+   ],
+   "fassungen": [
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-beratung",
+   "bereich": "Bedienung",
+   "pruefung": "Beratungsmodus: Ergebnisblatt, Antragsmappe, Klient zusammenstellen, Gesprächsansicht, Profi-Ansicht",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-beratung.js",
+    "test/test-klient-dom.js",
+    "test/test-gespraech-dom.js",
+    "test/test-profi-dom.js"
+   ],
+   "fassungen": [
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-funktionen",
+   "bereich": "Bedienung",
+   "pruefung": "„Lohnt sich mehr Arbeit?“ und Beratungsstellen per PLZ in der Oberfläche",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-funktionen-dom.js"
+   ],
+   "fassungen": [
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-frisch",
+   "bereich": "Bedienung",
+   "pruefung": "Korrekturen der Prüfung „mit frischen Augen“ bleiben",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-frisch-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-vr-oberflaeche",
+   "bereich": "Bedienung",
+   "pruefung": "Oberflächen-Funde der Verkaufsreife 02.12.2026 bleiben behoben (Hilfe mit FAQ und Kontakt, Fachwörter erklärt, gleiche Zeitangaben, Hinweis „keine Behörde“)",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-oberflaeche-vr.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-60plus",
+   "bereich": "Bedienung",
+   "pruefung": "Pflege & Rente für Menschen über 60: Tippziele mindestens 48 px, große Schrift deutlich größer, kurze Seiten",
+   "herkunft": "Verkaufsreife Pflege 05.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-gruen-bedienung.js"
+   ],
+   "fassungen": [
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-browser",
+   "bereich": "Bedienung",
+   "pruefung": "Klicktests im echten Browser: Fälle, Einfache Version, Briefe, fester Rundgang durch jeden Bereich",
+   "herkunft": "npm run e2e:basis",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/e2e-beh.js",
+    "test/e2e-einfach.js",
+    "test/e2e-briefe.js",
+    "test/e2e-rundgang.js",
+    "test/erweiterungen/e2e-vorschau.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-zufall",
+   "bereich": "Bedienung",
+   "pruefung": "Zufalls-Klicktest: tausendfach zufällig bedienen, keine Fehler (sonntags 2.000 Schritte in Chromium und weiteren Browsern)",
+   "herkunft": "npm run e2e:zufall; schwer.yml",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/e2e-zufall.js",
+    "workflow:schwer.yml#browser"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-klein",
+   "bereich": "Bedienung",
+   "pruefung": "Kleine Handys (320 px) und große Schrift (200 %) in allen 13 Sprachen: nichts abgeschnitten",
+   "herkunft": "npm run e2e:basis",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/e2e-klein.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-barrierefrei",
+   "bereich": "Bedienung",
+   "pruefung": "Barrierefreiheit (axe, WCAG 2.2 AA, Tippflächen) auf den Hauptseiten",
+   "herkunft": "npm run e2e:basis; Vertriebsreife 12.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/a11y.js"
+   ],
+   "fassungen": [
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "hinweis": "a11y läuft in CI nur für die Vollversion (Vertriebsreife 12.12.2026); Start und Pflege: Eintrag be-pb-oberflaeche",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-pb-oberflaeche",
+   "bereich": "Bedienung",
+   "pruefung": "Prüfbibliothek Oberfläche: was Prüf-Agenten bisher von Hand angesehen haben, als Test (alle drei Fassungen)",
+   "herkunft": "Auftrag David 12.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/pruefbibliothek/oberflaeche-*.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "status": "im Bau",
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-390",
+   "bereich": "Bedienung",
+   "pruefung": "Pull Request mit Oberflächenänderung: beide Apps bei 390 px in Deutsch und Arabisch, kurze Klick-Runde",
+   "herkunft": "ci.yml (B1, 05.12.2026)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "workflow:ci.yml#oberflaeche-390"
+   ],
+   "fassungen": [
+    "voll",
+    "pflege"
+   ],
+   "turnus": "je PR mit Oberflächenänderung",
+   "nurPR": true,
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-bildvergleich",
+   "bereich": "Bedienung",
+   "pruefung": "Bildvergleich: 13 Sprachen, 360/412 px, kein Überlauf, nichts abgeschnitten, nichts überlappt, Schreibrichtung (Issue „pruefung-bild“)",
+   "herkunft": "docs/PRUEFUNGEN.md „Bildvergleich“",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "workflow:bildvergleich.yml#bild"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "mittwochs",
+   "label": "pruefung-bild",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-freigabe-klick",
+   "bereich": "Bedienung",
+   "pruefung": "Freigabe 10: jeder Knopf auf jeder Seite einmal gedrückt, keine Sackgasse, Zurück geht",
+   "herkunft": "docs/FREIGABE-CHECKLISTE.md Punkt 10",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "workflow:freigabe.yml#klick"
+   ],
+   "fassungen": [
+    "voll",
+    "pflege"
+   ],
+   "turnus": "vor jeder Version (Claude startet)",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-freigabe-pruefen",
+   "bereich": "Bedienung",
+   "pruefung": "Freigabe 11–15: schmale Handys, gleiches Aussehen, Rechtschreibung, Update behält Daten, Daten verschlüsselt und gelöscht",
+   "herkunft": "docs/FREIGABE-CHECKLISTE.md Punkte 11–15",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "workflow:freigabe.yml#pruefen"
+   ],
+   "fassungen": [
+    "voll",
+    "pflege"
+   ],
+   "turnus": "vor jeder Version (Claude startet)",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-kontrast",
+   "bereich": "Bedienung",
+   "pruefung": "Farbkontraste ausreichend (hell und dunkel)",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "tools/kontrast-pruefen.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-geraete",
+   "bereich": "Bedienung",
+   "pruefung": "Echte Geräte: kleines/großes/altes Android, iPhone, Tablet – Start ohne Internet, große Schrift, dunkles Design, Zurück-Taste, Kamera, Erinnerung, PIN, Update",
+   "herkunft": "docs/FREIGABE-CHECKLISTE.md Punkt 16",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 5,
+   "wer": [
+    "david"
+   ],
+   "turnus": "vor jeder Version",
+   "warumManuell": "Echte Geräte mit Systemeinstellungen, Kamera und Mitteilungen gibt es auf GitHub nicht. Emulator- und Browsertests decken nur einen Teil ab."
+  },
+  {
+   "id": "be-nutzertest",
+   "bereich": "Bedienung",
+   "pruefung": "Test mit 3–5 echten Menschen aus der Zielgruppe (zögern, falsch tippen, unklare Wörter)",
+   "herkunft": "docs/NUTZERTEST.md; docs/FREIGABE-CHECKLISTE.md Punkt 17",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 5,
+   "wer": [
+    "david"
+   ],
+   "turnus": "vor jeder Version (bei großen Änderungen)",
+   "warumManuell": "Ob Menschen ohne Bürokratiewissen zurechtkommen, zeigen nur echte Menschen."
+  },
+  {
+   "id": "be-verstaendlichkeit",
+   "bereich": "Bedienung",
+   "pruefung": "Verständlichkeit und Ton neuer Seiten und Texte (für Laien, erst das Wichtige, Details zum Aufklappen)",
+   "herkunft": "CLAUDE.md Grundsätze; Prüfpyramide 12.12.2026",
+   "art": "manuell",
+   "risiko": "niedrig",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 4,
+   "wer": [
+    "opus"
+   ],
+   "turnus": "vor jeder Version (nur Neues seit der letzten Prüfung)",
+   "warumManuell": "Urteilsfrage. Lesbarkeit misst test/test-lesbarkeit.js; ob es verständlich ist, prüft Opus nur vor einer Version."
+  },
+  {
+   "id": "be-entwurf-wer-haelt",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 1: Wer hält das Gerät? Fachkraft, Klient, jemand schaut mit – was sieht jeder?",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 1",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-mengen",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 2: Mengen 0 – 1 – 50: erster Start, genau ein Eintrag, sehr viele Einträge",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 2",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-zuordnung",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 3: Weiß jede Aktion, zu welchem Fall/Vorgang sie gehört?",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 3",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-pflege-aufwand",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 4: Wer pflegt das? Muss jemand etwas von Hand ausfüllen, was die App vorschlagen könnte?",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 4",
+   "art": "manuell",
+   "risiko": "niedrig",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-liegengelassen",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 5: Gerät offen, App im Hintergrund, Neustart: sperrt die App, bleibt nichts sichtbar?",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 5",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-verwechslung",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 6: Verwechslung: gleiche Namen, ähnliche Kürzel, zwei Fristen am selben Tag",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 6",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-alltag",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 7: Alltag statt Gesetz: was tut der Nutzer täglich, auch ohne gesetzliche Frist?",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 7",
+   "art": "manuell",
+   "risiko": "niedrig",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-versteckt",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 8: Liegt Häufiges oben und mit einem Tipp erreichbar, Seltenes aufklappbar?",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 8",
+   "art": "manuell",
+   "risiko": "niedrig",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-handy-pc",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 9: Handy und PC: 390 px und 1280 px, Tastatur, Querformat",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 9",
+   "art": "manuell",
+   "risiko": "niedrig",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-datenschutz",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 10: Datenschutz: welche Angaben einer Person sieht eine andere? Was bleibt nach „Neu“/„Löschen“?",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 10",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-zurueck",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 11: Zurück und Abbrechen ohne Verlust von Angaben",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 11",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-laien-sprachen",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 12: Laien und Sprachen: ohne Bürokratiewissen verständlich, Arabisch (rechts nach links), lange Wörter, Sie-Form",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 12",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-unsicher",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 13: Fehler und Unsicherheit: was zeigt die App, wenn etwas nicht erkannt wird? Nie eine falsche Zusage",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 13",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-halbfertig",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 14: Halbfertiges: zeigt der Entwurf Dinge, die es noch nicht gibt? Weglassen statt ausgrauen",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 14",
+   "art": "manuell",
+   "risiko": "niedrig",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "sp-zahlen",
+   "bereich": "Sprachen",
+   "pruefung": "Jede Zahl, jeder Betrag und Paragraf steht in allen Sprachen genau wie im Deutschen",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-sprachen-zahlen.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "sp-vollstaendig",
+   "bereich": "Sprachen",
+   "pruefung": "Jede wählbare Sprache hat je App alle Texte (keine deutschen Reste, keine Rohschlüssel)",
+   "herkunft": "Block B; Verkaufsreife SoLo Start 02.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-sprachen-je-app.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "sp-einfach",
+   "bereich": "Sprachen",
+   "pruefung": "Einfache Sprache ist vollständig",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-einfach-vollstaendig.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "sp-lesbarkeit",
+   "bereich": "Sprachen",
+   "pruefung": "Lesbarkeit: kurze Sätze, wenige Nebensätze (Einfache Sprache strenger); alte Verstöße werden nur weniger",
+   "herkunft": "docs/PRUEFUNGEN.md „Lesbarkeit“",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-lesbarkeit.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "sp-sie",
+   "bereich": "Sprachen",
+   "pruefung": "Pflege & Rente spricht überall mit „Sie“ (Texte und laufende App, auch Brief prüfen)",
+   "herkunft": "Verkaufsreife Pflege 05.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-sie-ebene.js",
+    "test/test-sie-dom.js"
+   ],
+   "fassungen": [
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "sp-rechtsmatrix-texte",
+   "bereich": "Sprachen",
+   "pruefung": "Texte und Sprachen: Prüfregeln für Kernaussagen in allen 13 Sprachen",
+   "herkunft": "Prüfprompt Vollprüfung Schritt 3",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechtsmatrix-texte.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "sp-denetz",
+   "bereich": "Sprachen",
+   "pruefung": "Sicherheitsnetz: bei wichtigen Texten (Fristen, Warnungen) steht in Fremdsprachen der deutsche Text darunter",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-denetz-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "sp-sprachpakete",
+   "bereich": "Sprachen",
+   "pruefung": "Sprachpakete für Muttersprachler erzeugen und Rückläufer einlesen",
+   "herkunft": "docs/PRUEFUNGEN.md „Prüfpakete Sprachen“",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-sprachpakete.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "sp-pb-inhalte",
+   "bereich": "Sprachen",
+   "pruefung": "Prüfbibliothek Inhalte: Zahlen je Fassung und Sprache, verbotene Fehlübersetzungen (Glossar), Anrede je Fassung, Schreibrichtung",
+   "herkunft": "Auftrag David 12.12.2026; Verkaufsreife SoLo Start 02.12.2026 (Fachwörter, Du/Sie-Reste)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/pruefbibliothek/inhalte-*.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "status": "im Bau",
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "sp-muttersprachler",
+   "bereich": "Sprachen",
+   "pruefung": "Muttersprachliche Prüfung der Übersetzungen (Fachwörter, Ton, Anrede) – Hinweis „nicht geprüft“ erst danach entfernen",
+   "herkunft": "docs/SPRACHPRUEFUNG.md; Verkaufsreife SoLo Start 02.12.2026; Verkaufsreife Pflege 05.12.2026",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 5,
+   "wer": [
+    "david"
+   ],
+   "turnus": "je Sprache einmal, dann bei großen Textänderungen",
+   "warumManuell": "Ob eine Übersetzung natürlich und fachlich richtig ist, können nur Muttersprachler beurteilen (Sprachpakete verschicken)."
+  },
+  {
+   "id": "sp-neue-texte",
+   "bereich": "Sprachen",
+   "pruefung": "Neue Übersetzungen seit der letzten Prüfung: Kernaussage gleich wie Deutsch, richtige Fachwörter",
+   "herkunft": "Prüfprompt Vollprüfung Schritt 3",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 4,
+   "wer": [
+    "opus"
+   ],
+   "turnus": "vor jeder Version (nur Neues)",
+   "warumManuell": "Zahlen und Vollständigkeit prüfen Tests; ob der Sinn stimmt, ist eine Urteilsfrage (Opus, Stichprobe der neuen Texte)."
+  },
+  {
+   "id": "ts-lint",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Code-Prüfung (Lint): keine nicht deklarierten Namen, keine unbenutzten Variablen",
+   "herkunft": "ci.yml",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "workflow:ci.yml#regeln"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-xss",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Eingaben werden nie als HTML oder Skript ausgeführt; Datenschutz in der Oberfläche",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-sicherheit.js",
+    "test/test-sicherheit-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-verschluesselung",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Verschlüsselung (AES-GCM), Geräteschlüssel, PIN mit Wartezeit, einzelne Vorgänge sperren",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-krypto.js",
+    "test/test-geraet.js",
+    "test/test-vorgaenge.js",
+    "test/test-vorgang-pin.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-weitergabe",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe an den Klienten (SoLo-Datei, QR): verschlüsselt, bösartige Dateien richten nichts an",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe.js",
+    "test/test-weitergabe-dom.js",
+    "test/test-weitergabe-boese.js"
+   ],
+   "fassungen": [
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-reste",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Keine Reste vom Teilen (Dateien, Seitenbilder) nach dem Neustart",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-cache-reste.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-offline-browser",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Web-Datei: keine Netzaufrufe, Sicherheits-Kopfzeilen, nichts verlässt das Gerät (Browser)",
+   "herkunft": "npm run e2e:basis",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/e2e-sicherheit.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-app-test",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Store-Apps im Browser mit nachgeahmten Handy-Teilen: offline, CSP, PDF, Scan, Speichern, Startzeit",
+   "herkunft": "npm run test:app",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/app-test.js",
+    "test/app-test-pflege.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-nativ",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Native Teile: keine Diagnosedaten an Google (Datatransport), Einstellungen der Pflege-App passen",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-datatransport.js",
+    "test/test-variante-nativ.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-android",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Android-Apps bauen (SoLo und Pflege-Test-App): Signatur, Paket, Name, Symbol, keine Diagnosedaten",
+   "herkunft": "ci.yml",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "workflow:ci.yml#android",
+    "workflow:ci.yml#android-pflege"
+   ],
+   "fassungen": [
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-android-start",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Android-App der Start-Version bauen und prüfen",
+   "herkunft": "test-app-start.yml",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "workflow:test-app-start.yml#apk"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "bei Änderung am Workflow, von Hand",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-emulator",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Android-Emulator: App installieren, bedienen, Update über die alte Version, Netzmitschnitt (die App sendet nichts; Issue „pruefung-netz“)",
+   "herkunft": "docs/PRUEFUNGEN.md „Netzmitschnitt“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "workflow:schwer.yml#android-geraete"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "sonntags",
+   "label": "pruefung-netz",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-ios",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "iOS-App baut im Simulator",
+   "herkunft": "schwer.yml; ios-build-check.yml",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "workflow:schwer.yml#ios",
+    "workflow:ios-build-check.yml#kompilieren"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-abhaengigkeiten",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Bekannte Sicherheitslücken in ausgelieferten Bibliotheken (npm, Android, iOS; Issue „pruefung-sicherheit“)",
+   "herkunft": "docs/PRUEFUNGEN.md „Sicherheit der Abhängigkeiten“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "workflow:sicherheit-abhaengigkeiten.yml#scan"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "montags",
+   "label": "pruefung-sicherheit",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-startgroesse",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Startgröße unter 3 MB (ab 98 % gelbe Warnung); große Daten erst bei Bedarf entpackt",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-plz-block-dom.js",
+    "test/test-behoerden-pvog-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-ohne-vorlesen",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Vorlesen bleibt entfernt (kein Knopf, kein Plugin, keine Gerätestimme)",
+   "herkunft": "Block B; Version 1.11.1",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-ohne-vorlesen.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-testlisten",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Testlisten vollständig, zusammengeführte Dateien ohne Doppel, Shell-Skripte ohne verschluckte Fehler",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-doku-zusammenfuehrung.js",
+    "test/test-shell-pipefail.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-katalog",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Prüfbibliothek: Katalog vollständig (jede laufende Testdatei hat genau einen Eintrag), jeder Verweis zeigt auf einen laufenden Test",
+   "herkunft": "Auftrag David 12.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-pruefbibliothek-katalog.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-fassungen",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Alle drei Fassungen bauen (Start, Voll, Pflege & Rente) und wöchentlicher Bericht der Prüfbibliothek",
+   "herkunft": "pruefbibliothek.yml",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "workflow:pruefbibliothek.yml#fassungen"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-anschriften",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Zuständige Stellen und Anschriften: Bayern und bundesweit vollständig, keine Hinweissätze als Adresse, Korrekturen veralteter Anschriften",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-behoerden.js",
+    "test/test-behoerden-pvog.js",
+    "test/test-anschrift-hinweise.js",
+    "test/test-anschrift-korrekturen.js",
+    "test/test-plz.js",
+    "test/test-beratung-plz.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-pvog",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Zuständige Stellen monatlich aus dem Portalverbund neu abrufen (Issue „pruefung-pvog“)",
+   "herkunft": "behoerden-pvog.yml",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "workflow:behoerden-pvog.yml#abrufen"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "monatlich (3.)",
+   "label": "pruefung-pvog",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Abruf und Tests laufen automatisch; den Pull Request mit den neuen Daten legt eine Sitzung an und sieht Stichproben an."
+  },
+  {
+   "id": "ts-links",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Links auf amtliche Seiten und Formulare erreichbar (Issue „pruefung-links“)",
+   "herkunft": "docs/PRUEFUNGEN.md „Link-Prüfung“",
+   "art": "teilweise",
+   "risiko": "mittel",
+   "test": [
+    "test/test-link-pruefung.js",
+    "test/test-link-korrekturen.js",
+    "workflow:link-pruefung.yml#pruefen"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "montags",
+   "label": "pruefung-links",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Viele Behördenserver sperren GitHub („nicht prüfbar“): Stichproben im Browser; neue amtliche Seite suchen macht Claude."
+  },
+  {
+   "id": "ts-formulare",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Amtliche Formulare: SoLo liefert keine Vordrucke mit und füllt nichts aus",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-formulare.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-main-schutz",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "main ist geschützt (nur PRs mit grünem Pflicht-Check)",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026",
+   "art": "luecke",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "claude"
+   ],
+   "turnus": "einmal, dann bei Änderung der Einstellungen",
+   "warumManuell": "Einstellung im Repository, kein Test vorhanden. Möglich: wöchentlich per GitHub-API abfragen (braucht Rechte, die der Workflow-Schlüssel nicht hat)."
+  },
+  {
+   "id": "ts-startzeit-geraet",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Startzeit auf einem schwachen Gerät",
+   "herkunft": "Vertriebsreife 12.12.2026",
+   "art": "luecke",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 5,
+   "wer": [
+    "david"
+   ],
+   "turnus": "vor jeder Version",
+   "warumManuell": "app-test.js misst die Startzeit nur im Browser des Servers; ein schwaches Gerät gibt es nur bei David (Punkt 16)."
+  },
+  {
+   "id": "ts-daten-funde",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Daten-Rundreise: unlesbare gespeicherte Werte gehen nicht still verloren; unverschlüsselte .solo nur mit Warnung; nach „Alles löschen“ keine Schlüsselreste",
+   "herkunft": "Vertriebsreife 12.12.2026",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "workflow:freigabe.yml#pruefen"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "vor jeder Version",
+   "wer": [
+    "github",
+    "opus"
+   ],
+   "stufe": 2,
+   "warumManuell": "Freigabe 15 prüft Verschlüsselung und Löschen; die Funde der Vertriebsreife 12.12.2026 (stiller Datenverlust, Warnung .solo, Schlüsselreste) brauchen eigene Tests (mit PR #334 prüfen, sonst Lücke schließen)."
+  },
+  {
+   "id": "st-texte",
+   "bereich": "Store",
+   "pruefung": "Store-Texte: alle Sprachen, Längengrenzen, keine Versprechen für ausgeblendete Teile, gleiche Angaben wie in der App",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-store-sprachen.js",
+    "test/test-store-start.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "st-pflege",
+   "bereich": "Store",
+   "pruefung": "Store-Unterlagen Pflege & Rente",
+   "herkunft": "Verkaufsreife Pflege 05.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-variante-recht.js#store-pflege"
+   ],
+   "fassungen": [
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "st-apple",
+   "bereich": "Store",
+   "pruefung": "Apple-Prüfnotizen führen nur zu sichtbaren Bereichen; Profi-Lizenz richtig beschrieben",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026; Opus-Verkaufsreife 07.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-apple-notizen.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "st-vorpruefung",
+   "bereich": "Store",
+   "pruefung": "Store-Vorprüfung: Versionsnummer/VersionCode, Neuigkeiten, Datenschutz-Angaben, Altersfreigabe, Kontakt, Pre-Launch-Bericht, Signatur C8:E4:5D:61",
+   "herkunft": "docs/FREIGABE-CHECKLISTE.md Punkt 18",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 5,
+   "wer": [
+    "david",
+    "claude"
+   ],
+   "turnus": "vor jeder Version",
+   "warumManuell": "Angaben in Play Console und App Store Connect sieht kein Test; Signatur und Versionscode prüft Claude beim Bau."
+  },
+  {
+   "id": "st-bilder",
+   "bereich": "Store",
+   "pruefung": "Store-Bildschirmfotos zeigen die aktuelle Version",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026; Vertriebsreife 12.12.2026",
+   "art": "luecke",
+   "risiko": "niedrig",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 5,
+   "wer": [
+    "david"
+   ],
+   "turnus": "vor jeder Version",
+   "warumManuell": "Store-Bilder liegen nicht im Repo (Vertriebsreife 12.12.2026), darum kein Vergleich möglich. Möglich: Bilder ins Repo und mit tools/bildvergleich.js vergleichen."
+  },
+  {
+   "id": "st-apple-43",
+   "bereich": "Store",
+   "pruefung": "Apple-Regeln: zwei ähnliche Apps (4.3), Datenschutz 5.1.1, Kauf der Lizenz (3.1.1 / Play Billing)",
+   "herkunft": "Verkaufsreife Pflege 05.12.2026; Vertriebsreife 12.12.2026",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 4,
+   "wer": [
+    "opus"
+   ],
+   "turnus": "vor jeder Version",
+   "warumManuell": "Auslegung der Store-Regeln ist eine Urteilsfrage; Ergebnis im Verkaufsreife-Bericht."
+  },
+  {
+   "id": "st-play-daten",
+   "bereich": "Store",
+   "pruefung": "Play-Angaben zur Datensicherheit stimmen mit dem Verhalten der App überein",
+   "herkunft": "docs/PLAY-DATENSICHERHEIT.md; Vertriebsreife 12.12.2026",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "workflow:schwer.yml#android-geraete"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "sonntags",
+   "wer": [
+    "github",
+    "david"
+   ],
+   "stufe": 5,
+   "warumManuell": "Netzmitschnitt belegt das Verhalten nur im Emulator; das Formular in der Play Console füllt David aus."
+  },
+  {
+   "id": "rv-anbieter",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Anbieter je Plattform, Impressum und Datenschutz-Links stimmen",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-anbieter.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rv-seiten-online",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Verlinkte Seiten (Datenschutz, Nutzungsbedingungen, Hilfe) sind online",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-seiten-online.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rv-pflege",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Rechtstexte der Pflege-App (Datenschutz, Nutzungsbedingungen, Impressum, Sie-Form)",
+   "herkunft": "Verkaufsreife Pflege 05.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-variante-recht.js#recht-pflege"
+   ],
+   "fassungen": [
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rv-texte-inhalt",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Datenschutzerklärung, Nutzungsbedingungen und Impressum vollständig, aktuell und ohne Widerspruch zur App (Art. 9 DSGVO, § 327f BGB Update-Zusage)",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026; Vertriebsreife 12.12.2026",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 3,
+   "wer": [
+    "fable",
+    "david"
+   ],
+   "turnus": "vor jeder Version und bei neuer Funktion mit Daten",
+   "warumManuell": "Rechtsaussagen in Rechtstexten → Rechtsprüfung (Fable); die endgültige Fassung prüft der Anwalt (docs/PRUEFUNG-ANWALT.md)."
+  },
+  {
+   "id": "rv-lizenz",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Profi-Lizenz: Schlüssel prüfen, kein Demo-Schlüssel im Bau, nicht über die Uhr umgehbar, kein Lizenzfeld in Pflege",
+   "herkunft": "npm run test:erweiterungen; Vertriebsreife 12.12.2026",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "test/erweiterungen/test-lizenz.js"
+   ],
+   "fassungen": [
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github",
+    "opus"
+   ],
+   "stufe": 2,
+   "warumManuell": "Schlüsselprüfung läuft; Funde der Vertriebsreife 12.12.2026 (Demo-Schlüssel, Uhr, Pflege) brauchen eigene Tests (mit PR #334 prüfen, sonst Lücke schließen)."
+  },
+  {
+   "id": "rv-rdg",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Keine Rechtsberatung ohne Profi-Lizenz (§ 2 RDG): neue Texte und Funktionen bleiben Orientierung",
+   "herkunft": "Entscheidung David 02.12.2026",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 3,
+   "wer": [
+    "fable"
+   ],
+   "turnus": "vor jeder Version (nur Neues)",
+   "warumManuell": "Die Trennung Privat-/Profiansicht prüft ein Test (be-beratung, test-profi-dom.js); ob neue Texte die Grenze zur Rechtsberatung überschreiten, ist Rechtsprüfung."
+  },
+  {
+   "id": "rv-vertrag",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Lizenzvertrag, Verkäuferfrage, Datenschutz-Infoblatt für Träger, Support-Kontakt auf der Website",
+   "herkunft": "Vertriebsreife 12.12.2026",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 5,
+   "wer": [
+    "david"
+   ],
+   "turnus": "einmal vor dem Verkauf, dann bei Änderung",
+   "warumManuell": "Verträge und Geschäftsangaben entscheidet David (mit Anwalt)."
+  },
+  {
+   "id": "rv-store-zusagen",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Keine übertreibenden Zusagen und keine veralteten Stand-Angaben in Store, Website und App",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026; Vertriebsreife 12.12.2026",
+   "art": "manuell",
+   "risiko": "mittel",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 4,
+   "wer": [
+    "opus"
+   ],
+   "turnus": "vor jeder Version (nur Neues)",
+   "warumManuell": "Urteilsfrage über Wirkung und Markt (Opus vor einer Version). Feste Angaben (Zeiten, Sprachen, Bereiche) prüfen st-texte und be-vr-oberflaeche."
+  },
+  {
+   "id": "rv-markt",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Markt und Wettbewerb: passt das Angebot (Preis, Zielgruppe, Konkurrenz)?",
+   "herkunft": "Verkaufsreife (Bereich Recht/Markt)",
+   "art": "manuell",
+   "risiko": "niedrig",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 4,
+   "wer": [
+    "opus"
+   ],
+   "turnus": "vor jeder Version",
+   "warumManuell": "Urteilsfrage, kein Test möglich."
+  }
+ ]
+}

@@ -1,0 +1,149 @@
+name: Prüfbibliothek
+
+# Wochenlauf der Prüfbibliothek (Auftrag David 12.12.2026, Anleitung docs/PRUEFBIBLIOTHEK.md, Katalog test/pruefbibliothek/katalog.json).
+# Stufe 1 der Prüfpyramide: alle automatischen Prüfungen, kostet kein Claude-Guthaben. Nichts doppelt:
+#  - CI (ci.yml) wird nur neu aufgerufen, wenn der letzte vollständige CI-Lauf auf main nicht grün, älter als 7 Tage oder für anderen Code war
+#    (tools/pruefbibliothek.js --ci-stand); sonst zählt dessen Ergebnis.
+#  - schwer.yml (sonntags 02:37), fallbibliothek-mutation.yml (sonntags 03:17), Bildvergleich, Gesetzes-Wächter, Link- und Sicherheitsprüfung
+#    laufen nach eigenem Plan; der Bericht liest ihren letzten Lauf auf main (veraltet = gelb) und offene Issues mit Label pruefung-*.
+# Ergebnis: Laien-Bericht (Ampel je Bereich, rote Prüfungen) als Zusammenfassung und Artefakt; bei Rot ein Issue mit Label pruefung-bibliothek
+# (angelegt bzw. aktualisiert, ohne Befund geschlossen), das tools/sitzung-start.sh zu Beginn jeder Sitzung zeigt.
+# Vor jeder Reife-/Verkaufsreife-Prüfung von Hand starten (CLAUDE.md, Pflicht-Schritt 1): Actions → Prüfbibliothek → Run workflow, ci_erzwingen = true.
+on:
+  schedule:
+    - cron: '43 5 * * 0'   # sonntags 05:43 UTC: nach schwer.yml (02:37) und fallbibliothek-mutation.yml (03:17), damit deren Ergebnisse frisch sind
+  workflow_dispatch:
+    inputs:
+      ci_erzwingen:
+        description: 'CI auf jeden Fall neu laufen lassen (vor einer Reifeprüfung)'
+        type: boolean
+        default: false
+  # Probelauf auf Arbeitszweigen, wenn sich die Prüfbibliothek selbst ändert (nur Bauen + Bericht, kein CI-Aufruf, kein Issue)
+  push:
+    branches-ignore: ['main']
+    paths: ['.github/workflows/pruefbibliothek.yml', 'tools/pruefbibliothek.js']
+
+concurrency:
+  group: pruefbibliothek-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  stand:
+    name: Muss CI neu laufen?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      ci: ${{ steps.s.outputs.ci }}
+      grund: ${{ steps.s.outputs.grund }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - id: s
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          ERZWINGEN: ${{ inputs.ci_erzwingen }}
+        run: |
+          if [ "$EVENT" = push ]; then echo "ci=false" >> "$GITHUB_OUTPUT"; echo "grund=Probelauf auf dem Arbeitszweig" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$ERZWINGEN" = true ]; then echo "ci=true" >> "$GITHUB_OUTPUT"; echo "grund=von Hand erzwungen" >> "$GITHUB_OUTPUT"; exit 0; fi
+          node tools/pruefbibliothek.js --ci-stand
+
+  ci:
+    name: CI
+    needs: stand
+    if: needs.stand.outputs.ci == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  fassungen:
+    name: Drei Fassungen bauen, Katalog prüfen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Vollversion, Start-Version, SoLo Pflege & Rente bauen
+        run: |
+          node scripts/build.js
+          UMFANG=start node scripts/build.js
+          VARIANTE=pflege node scripts/build.js
+          ls -l dist/*.html
+      - name: Katalog prüfen
+        run: node test/test-pruefbibliothek-katalog.js
+
+  bericht:
+    name: Bericht
+    needs: [stand, ci, fassungen]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Bericht erstellen (Ampel je Bereich)
+        id: b
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CI_GRUND: ${{ needs.stand.outputs.grund }}
+        run: |
+          set +e
+          node tools/pruefbibliothek.js --bericht --md "$RUNNER_TEMP/bericht.md" --json "$RUNNER_TEMP/bericht.json"; rc=$?
+          node tools/pruefbibliothek.js --rest > "$RUNNER_TEMP/rest-pruefauftrag.md"
+          cat "$RUNNER_TEMP/bericht.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "rot=$([ $rc = 1 ] && echo ja || echo nein)" >> "$GITHUB_OUTPUT"
+          [ $rc -le 1 ] || exit $rc
+      - name: Bericht als Artefakt
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: pruefbibliothek-bericht
+          path: |
+            ${{ runner.temp }}/bericht.md
+            ${{ runner.temp }}/bericht.json
+            ${{ runner.temp }}/rest-pruefauftrag.md
+          retention-days: 90
+      - name: Issue anlegen, aktualisieren oder schließen
+        if: github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          ROT: ${{ steps.b.outputs.rot }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          label=pruefung-bibliothek
+          nr=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          if [ "$ROT" != ja ]; then
+            [ -n "$nr" ] && gh issue close "$nr" --comment "Wochenlauf am $(date -u +%d.%m.%Y) ohne rote Prüfung. $LAUF"
+            echo "Keine rote Prüfung."; exit 0
+          fi
+          gh label create "$label" --color B60205 --description "Prüfbibliothek: rote Prüfung im Wochenlauf" 2>/dev/null || true
+          { head -c 60000 "$RUNNER_TEMP/bericht.md"; echo; echo; echo "Lauf: $LAUF"; } > "$RUNNER_TEMP/issue.md"
+          titel="Prüfbibliothek: rote Prüfungen ($(date -u +%d.%m.%Y))"
+          if [ -n "$nr" ]; then
+            gh issue edit "$nr" --title "$titel" --body-file "$RUNNER_TEMP/issue.md"
+            gh issue comment "$nr" --body "Neuer Lauf am $(date -u +%d.%m.%Y): Bericht aktualisiert (siehe Beschreibung). $LAUF"
+          else
+            gh issue create --title "$titel" --label "$label" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+      - name: Gesamtergebnis
+        if: steps.b.outputs.rot == 'ja'
+        run: echo "::error::Prüfbibliothek: mindestens eine Prüfung rot (Bericht in der Zusammenfassung)"; exit 1
