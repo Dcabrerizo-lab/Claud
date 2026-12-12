@@ -12,10 +12,13 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+  # Wochenlauf der Prüfbibliothek (pruefbibliothek.yml) ruft CI auf, statt die Tests zu kopieren (nichts doppelt)
+  workflow_call:
 
 concurrency:
-  # Knopfdruck-Läufe (z. B. für iOS) werden nicht von späteren Pushes abgebrochen
-  group: ci-${{ github.ref }}-${{ github.event_name }}
+  # Knopfdruck-Läufe (z. B. für iOS) werden nicht von späteren Pushes abgebrochen.
+  # github.workflow: bei Aufruf aus pruefbibliothek.yml eigener Name, damit sich CI und Wochenlauf nicht gegenseitig abbrechen
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions:
@@ -445,7 +448,8 @@ jobs:
     needs: test
     # Mac-Rechner sind bei GitHub knapp: iOS nur für main, Pull Requests, Version-Tags und auf Knopfdruck (Actions → CI → Run workflow)
     # iOS (Mac-Rechner) nur für Releases und auf Knopfdruck
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    # github.workflow == 'CI': nicht, wenn der Wochenlauf der Prüfbibliothek CI aufruft (dort ist event_name dessen Ereignis)
+    if: (github.event_name == 'workflow_dispatch' && github.workflow == 'CI') || startsWith(github.ref, 'refs/tags/v')
     # Intel-Mac: die arm64-Mac-Runner waren mehrfach ausgelastet (Job nach 15 Minuten nicht zugeteilt)
     runs-on: macos-15-intel
     timeout-minutes: 40
