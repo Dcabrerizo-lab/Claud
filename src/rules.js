@@ -612,7 +612,7 @@ const Rules = (function () {
     let pvSatz = o.sachsen ? P.pvSachsen : P.pv;
     pvSatz = o.kinderlos ? pvSatz + P.pvKinderlos : pvSatz - Math.min(4, Math.max(0, o.pva | 0)) * P.pvAbschlag;
     // Übergangsbereich: reduzierte beitragspflichtige Einnahme für den Arbeitnehmeranteil (§ 20 Abs. 2a Satz 6 SGB IV)
-    // o.ohneUebergang: Auszubildende (§ 20 Abs. 2 SGB IV: der Übergangsbereich gilt nicht für zur Berufsausbildung Beschäftigte)
+    // o.ohneUebergang: Auszubildende (§ 20 Abs. 2a letzter Satz SGB IV: der Übergangsbereich gilt nicht für zur Berufsausbildung Beschäftigte)
     const be = brutto <= P.uebergang && !o.ohneUebergang ? P.uebergang / (P.uebergang - P.minijob) * (brutto - P.minijob) : brutto;
     const rvav = Math.min(be, P.bbgRV) * (P.rvAn + P.avAn), kvpv = Math.min(be, P.bbgKV) * (kvSatz + pvSatz);
     return Math.round((rvav + kvpv) * 100) / 100;
@@ -1087,10 +1087,17 @@ const Rules = (function () {
   // hängen am Brutto; die App fragt nur, was ankommt (kindEink). Nur wenn genau ein Kind ab 14 bzw. junger Erwachsener verdienen kann
   // (wie keEins beim Kinderzuschlag). hoch = false: Brutto = ausgezahlter Betrag (sicher zu niedrig, also Freibetrag sicher nicht zu hoch);
   // hoch = true: Brutto aus dem Netto geschätzt (Steuerklasse I; in betrieblicher Ausbildung volle Sozialabgaben ohne Übergangsbereich,
-  // § 20 Abs. 2 SGB IV, https://www.gesetze-im-internet.de/sgb_4/__20.html, Abruf 12.12.2026). Die Karte zeigt die Spanne beider Rechnungen.
+  // § 20 Abs. 2a letzter Satz SGB IV, https://www.gesetze-im-internet.de/sgb_4/__20.html, Abruf 12.12.2026). Die Karte zeigt die Spanne beider Rechnungen.
+  // Abs. 2b gilt nur unter 25 in Schule, Studium, Ausbildung oder Freiwilligendienst. Sicher bei jungen Erwachsenen (Frage „18 bis 24 in
+  // Ausbildung oder Studium“) und bei der Antwort „ein Kind in Schule/Studium“ bzw. „in betrieblicher Ausbildung“. Sonst (Kind 14 bis 17 ohne
+  // diese Antwort) kann es auch ein Job ohne Schule sein: untere Grenze mit dem normalen Freibetrag (100 €, 20 % / 30 % / 10 %, § 11b Abs. 2
+  // Satz 1, Abs. 3 SGB II), obere mit Abs. 2b (Prüfung 12.12.2026; Fallbibliothek F299).
   function kindFreiSGB2(h, hoch) {
     const ke = h.kindEink || 0;
-    if ((h.kids14 || 0) + (h.young || 0) !== 1 || ke <= h.minijob) return h.minijob;
+    if ((h.kids14 || 0) + (h.young || 0) !== 1 || !ke) return h.minijob;
+    const in2b = (h.young || 0) > 0 || h.ausbildung === 'kind' || h.ausbildung === 'kindBetrieb';
+    if (!in2b && !hoch) return sgb2Freibetrag(ke, false);
+    if (ke <= h.minijob) return h.minijob;
     const brutto = hoch ? bruttoAusNetto(ke, { stkl: 1, heute: h.heute, ohneUebergang: h.ausbildung === 'kindBetrieb' }) : ke;
     return Math.max(h.minijob, sgb2Freibetrag2b(brutto, false, h.minijob));
   }

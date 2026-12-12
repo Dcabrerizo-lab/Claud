@@ -1372,6 +1372,80 @@
    }
   },
   {
+   "id": "F299",
+   "kategorie": "Grundsicherungsgeld",
+   "titel": "Kind 16 mit Minijob, nicht in Schule oder Ausbildung: normaler Freibetrag (nicht § 11b Abs. 2b)",
+   "beschreibung": "Paar ohne Einkommen, Kind 16 Jahre, geht nicht mehr zur Schule und ist nicht in Ausbildung, Minijob 400 € (brutto = ausgezahlt), Kindergeld 259 €, Warmmiete 800 €. Bedarf 2 × 506 + 471 + 800 = 2.283 €. § 11b Abs. 2b gilt nur in Schule, Studium, Ausbildung oder Freiwilligendienst: hier der normale Freibetrag 100 € + 20 % von 100 bis 400 € (60 €) = 160 €, anrechenbar 240 €. Kindesbedarf 471 + 266,67 € > 240 + 259 €. Lücke 2.283 − 499 = 1.784 €, mit Sofortzuschlag 25 € = 1.809 €. Die App fragt nicht, ob ein Kind von 14 bis 17 zur Schule geht (Antwort „Ausbildung“ leer): Spanne von normalem Freibetrag bis Abs. 2b.",
+   "eingaben": {
+    "adults": 2,
+    "kids": 1,
+    "einkommen": [],
+    "miete": 800,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1985,
+    "bezug": {
+     "kindergeld": true
+    },
+    "kids14": 1,
+    "kidsAlter": true,
+    "kindEink": 400
+   },
+   "erwartet": {
+    "ggeld": {
+     "einstufung": "wahrscheinlich",
+     "betrag": 1809,
+     "rundung": 10,
+     "toleranz": 0,
+     "bedarf": 2283
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "Anlage zu § 28 SGB XII (Regelbedarfsstufen)",
+     "url": "https://www.gesetze-im-internet.de/sgb_12/anlage.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Ab 1.1.2026: Stufe 1 563 €, Stufe 2 506 €, Stufe 3 451 €, Stufe 4 471 €, Stufe 5 390 €, Stufe 6 357 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11b Abs. 2, 2b und 3 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11b.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 2 Satz 1: Grundfreibetrag 100 €; Abs. 2b: nur für Leistungsberechtigte unter 25 in Schule, Hochschule, Ausbildung oder Freiwilligendienst statt 100 € der Betrag nach § 8 Abs. 1a SGB IV; Abs. 3 Satz 2 Nr. 1: 20 % von 100 bis 520 €"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 11 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__11.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1 Satz 4 und 5: Kindergeld ist Einkommen des Kindes, soweit es für seinen Bedarf gebraucht wird; der Rest ist Einkommen des Elternteils"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 72 SGB II",
+     "url": "https://www.gesetze-im-internet.de/sgb_2/__72.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Sofortzuschlag 25 € monatlich für Kinder mit Regelbedarfsstufe 3 bis 6"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "ggeld"
+    ],
+    "voll": [
+     "ggeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
    "id": "F220",
    "kategorie": "Vermögen",
    "titel": "Vermögen 5.000 €, sicher unter 30 Jahre",

@@ -496,6 +496,11 @@ console.log('Hinweis, nicht verwendete Schlüssel:', unused.length ? unused.join
   const r0 = Rules.evaluate({ adults: 2, kids: 1, kids14: 1, kidsAlter: true, einkommen: [], ausbildung: 'kindBetrieb', kindEink: 500, miete: 800, mietstufe: '3', vermoegen: 0, gebJahr: 1985, bezug: { kindergeld: true }, heute: 2026.9 }).results.find((x) => x.id === 'ggeld');
   check('[gg-kindlohn] Kind in Ausbildung, 720 € ausgezahlt (900 € brutto): Grundsicherungsgeld als Spanne 1.990–2.050 € (amtlich 2.046 €); unter der Minijob-Grenze ein Betrag',
     r.level === 'ja' && !!s && /^1.990\s€$/.test(s[1].a) && /^2.050\s€$/.test(s[1].b) && r0.tx.some((x) => x[0] === 'schaetz.eins'), JSON.stringify(r.tx));
+  // Abs. 2b nur in Schule, Studium oder Ausbildung: Kind 16 mit Minijob 400 €, Ausbildung nicht angegeben -> unten normaler Freibetrag 160 €
+  // (1.810 €), oben Abs. 2b (2.050 €); mit „Kind in Schule/Studium“ fest 2.050 € (Fallbibliothek F299)
+  const m = (ausbildung) => Rules.evaluate({ adults: 2, kids: 1, kids14: 1, kidsAlter: true, einkommen: [], ausbildung, kindEink: 400, miete: 800, mietstufe: '3', vermoegen: 0, gebJahr: 1985, bezug: { kindergeld: true }, heute: 2026.9 }).results.find((x) => x.id === 'ggeld').tx.find((x) => /^schaetz\./.test(x[0]));
+  check('[gg-kindlohn] Kind 16 mit Minijob 400 €: ohne Angabe Schule/Ausbildung Spanne 1.810–2.050 € (normaler Freibetrag § 11b Abs. 2, 3 bis Abs. 2b), mit „Schule“ 2.050 €',
+    m('')[0] === 'schaetz.spanne' && /^1.810\s€$/.test(m('')[1].a) && /^2.050\s€$/.test(m('')[1].b) && m('kind')[0] === 'schaetz.eins' && /^2.050\s€$/.test(m('kind')[1].a), JSON.stringify([m(''), m('kind')]));
 }
 
 console.log(fails ? '\n' + fails + ' FEHLER' : '\nAlle Tests bestanden');

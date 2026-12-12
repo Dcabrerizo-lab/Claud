@@ -141,12 +141,16 @@ function haushalt(e) {
   // Lohn genau eines Kindes ab 14 bzw. jungen Erwachsenen beim Grundsicherungsgeld (§ 11b Abs. 2b, Abs. 3 Satz 2 Nr. 2, 3, Satz 4 SGB II):
   // Minijob-Grenze plus 30 % des Bruttos von 520 bis 1.000 € und 10 % bis 1.200 €. Brutto unbekannt: unten = ausgezahlter Betrag, oben = Brutto
   // aus dem Netto mit eigener SV-Rechnung (KV 7,3 % + 1,45 %, PV 1,8 %, RV 9,3 %, AV 1,3 %; Übergangsbereich bis 2.000 €, nicht in betrieblicher
-  // Ausbildung, § 20 Abs. 2 SGB IV); ohne Lohnsteuer (ab etwa 1.200 € Brutto ist der Freibetrag ohnehin voll). Seit 12.12.2026 (Fallbibliothek F218).
+  // Ausbildung, § 20 Abs. 2a letzter Satz SGB IV); ohne Lohnsteuer (ab etwa 1.200 € Brutto ist der Freibetrag ohnehin voll). Seit 12.12.2026 (Fallbibliothek F218).
   const miniK = minijobAm(heute);
   const freiK = (b) => miniK + 0.3 * Math.max(0, Math.min(b, 1000) - 520) + 0.1 * Math.max(0, Math.min(b, 1200) - 1000);
   const bruttoK = (n) => { let lo = n, hi = 3 * n + 500; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2, be = e.ausbildung !== 'kindBetrieb' && m <= 2000 ? 2000 / (2000 - miniK) * (m - miniK) : m; if (m - be * 0.2115 < n) lo = m; else hi = m; } return hi; };
-  const einVerdienerK = k14 + jung === 1 && kindEink > miniK;
-  const kindFreiLo = einVerdienerK ? freiK(kindEink) : miniK, kindFreiHi = einVerdienerK ? freiK(bruttoK(kindEink)) : miniK;
+  // Abs. 2b nur in Schule, Studium oder Ausbildung: sicher bei jungen Erwachsenen (Frage „18 bis 24 in Ausbildung oder Studium“) oder mit der
+  // Antwort Kind in Schule/Studium bzw. betrieblicher Ausbildung; sonst unten der normale Freibetrag (100 €, dann 20 %, 30 %, 10 %), oben Abs. 2b
+  const normalK = (b) => Math.min(b, 100) + 0.2 * Math.max(0, Math.min(b, 520) - 100) + 0.3 * Math.max(0, Math.min(b, 1000) - 520) + 0.1 * Math.max(0, Math.min(b, 1200) - 1000);
+  const einK = k14 + jung === 1 && kindEink > 0, sicher2b = jung > 0 || e.ausbildung === 'kind' || e.ausbildung === 'kindBetrieb';
+  const kindFreiLo = !einK ? miniK : !sicher2b ? normalK(kindEink) : kindEink > miniK ? freiK(kindEink) : miniK;
+  const kindFreiHi = einK && kindEink > miniK ? freiK(bruttoK(kindEink)) : miniK;
   return { e, unterhaltFehlt, erwachsene, kinder, jung, u6, k14, mitte, personen, brutto, brutto2, netto, p, rente, grenz, gruppe, gruppeAlt, azubi, jahre, em, kindFreiLo, kindFreiHi,
     mini: minijobAm(heute), regelEltern, regel: regelEltern + regelKinder, regelKinder, mehrAEoffen, miete: zahl(e.miete), vermoegen: zahl(e.vermoegen), unterhalt, waisen, azubiAnr, kindEink, uvg, uvgOffen, uvgOffenGG, mehrAE, uz, uzFest, uzDeckel,
     bezug: e.bezug || {}, kids: kinder + jung };
