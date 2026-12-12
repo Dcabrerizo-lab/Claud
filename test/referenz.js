@@ -139,25 +139,35 @@ function haushalt(e) {
   if (e.uvgWechsel && erwachsene === 1 && kinder > 0) { mehrAEoffen = mehrAE / 2; mehrAE /= 2; }
   const em = e.emStd === 'unter3' || !!e.wfbm || !!e.erwerbsgemindert || e.art1 === 'wfbm' || e.art2 === 'wfbm' || (Array.isArray(e.einkommen) && e.einkommen.some((x) => x.art === 'wfbm'));
   // Lohn genau eines Kindes ab 14 bzw. jungen Erwachsenen beim Grundsicherungsgeld (§ 11b Abs. 2b, Abs. 3 Satz 2 Nr. 2, 3, Satz 4 SGB II):
-  // Minijob-Grenze plus 30 % des Bruttos von 520 bis 1.000 € und 10 % bis 1.200 €. Brutto unbekannt: unten = ausgezahlter Betrag, oben = Brutto
+  // Minijob-Grenze plus 30 % des Bruttos von 520 bis 1.000 € und 10 % bis 1.200 bzw. 1.500 € (capLo/capHi). Brutto unbekannt: unten = ausgezahlter Betrag, oben = Brutto
   // aus dem Netto mit eigener SV-Rechnung (KV 7,3 % + 1,45 %, PV 1,8 %, RV 9,3 %, AV 1,3 %; Übergangsbereich bis 2.000 €, nicht in betrieblicher
-  // Ausbildung, § 20 Abs. 2a letzter Satz SGB IV); ohne Lohnsteuer (ab etwa 1.200 € Brutto ist der Freibetrag ohnehin voll). Seit 12.12.2026 (Fallbibliothek F218).
+  // Ausbildung, § 20 Abs. 2a letzter Satz SGB IV); Lohnsteuer siehe lstK. Seit 12.12.2026 (Fallbibliothek F218).
   const miniK = minijobAm(heute);
-  const freiK = (b) => miniK + 0.3 * Math.max(0, Math.min(b, 1000) - 520) + 0.1 * Math.max(0, Math.min(b, 1200) - 1000);
+  // Obergrenze der 10-%-Stufe (§ 11b Abs. 3 Satz 3 SGB II): 1.500 € statt 1.200 €, wenn in der Bedarfsgemeinschaft ein minderjähriges Kind lebt;
+  // BA Fachliche Weisungen §§ 11–11b Rz. 11.158 („gilt stets, wenn in der BG ein minderjähriges Kind (auch Stiefkind) vorhanden ist“),
+  // Rz. 11.159 (ein Tag im Monat reicht); https://www.gesetze-im-internet.de/sgb_2/__11b.html, Abruf 12.12.2026 (Fable-Rechtsprüfung PR #341).
+  // Verdienendes Kind 18–24 mit minderjährigem Geschwister: 1.500 € sicher. Verdienendes Kind 14–17 ohne weiteres minderjähriges Kind: es ist
+  // selbst das minderjährige Kind der BG, der Wortlaut ist aber unklar -> unten 1.200 €, oben 1.500 €. Kein minderjähriges Kind: 1.200 €.
+  const andereMinder = kinder - (k14 + jung === 1 && k14 === 1 ? 1 : 0);
+  const capLo = andereMinder > 0 ? 1500 : 1200, capHi = andereMinder > 0 || k14 > 0 ? 1500 : 1200;
+  const freiK = (b, cap) => miniK + 0.3 * Math.max(0, Math.min(b, 1000) - 520) + 0.1 * Math.max(0, Math.min(b, cap) - 1000);
   // Brutto in Euro und Cent wie auf einer Lohnabrechnung: das kleinste Brutto, dessen Netto (Beiträge auf den Cent gerundet) mindestens den
   // ausgezahlten Betrag ergibt (seit 12.12.2026; vorher das genaue Brutto ohne Cent-Rundung, z. B. 1.039,9493 € statt 1.039,95 € zu 820 € netto –
   // ein Brutto mit Zehntel-Cent gibt es nicht; Rastertest 3 Mio., zwei Haushalte mit Lücke 894,995 €)
-  const nettoK = (m) => { const be = e.ausbildung !== 'kindBetrieb' && m <= 2000 ? 2000 / (2000 - miniK) * (m - miniK) : m; return m - Math.round((be * 0.106 + be * (0.073 + 0.0145 + 0.018)) * 100) / 100; };
+  // Lohnsteuer (Steuerklasse I) aus der geprüften Lohnsteuer der App (Ausnahme von der Unabhängigkeit wie egHaushalt/lohnIII): seit der Grenze
+  // 1.500 € zählt das Brutto bis 1.500 €, dort fällt schon Lohnsteuer an (vorher bis 1.200 € ohne Steuer gerechnet)
+  const lstK = (m) => { const t = require('../src/rules.js').nettoLohn(m, { stkl: 1, heute, ohneUebergang: e.ausbildung === 'kindBetrieb' }); return t.lst + t.soli + t.kist; };
+  const nettoK = (m) => { const be = e.ausbildung !== 'kindBetrieb' && m <= 2000 ? 2000 / (2000 - miniK) * (m - miniK) : m; return Math.round((m - Math.round((be * 0.106 + be * (0.073 + 0.0145 + 0.018)) * 100) / 100 - lstK(m)) * 100) / 100; }; // Netto auf den Cent
   const bruttoK = (n) => {
     let lo = n, hi = 3 * n + 500; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (nettoK(m) < n) lo = m; else hi = m; }
     let c = Math.round(hi * 100); while (nettoK((c - 1) / 100) >= n) c--; while (nettoK(c / 100) < n) c++; return c / 100;
   };
   // Abs. 2b nur in Schule, Studium oder Ausbildung: sicher bei jungen Erwachsenen (Frage „18 bis 24 in Ausbildung oder Studium“) oder mit der
   // Antwort Kind in Schule/Studium bzw. betrieblicher Ausbildung; sonst unten der normale Freibetrag (100 €, dann 20 %, 30 %, 10 %), oben Abs. 2b
-  const normalK = (b) => Math.min(b, 100) + 0.2 * Math.max(0, Math.min(b, 520) - 100) + 0.3 * Math.max(0, Math.min(b, 1000) - 520) + 0.1 * Math.max(0, Math.min(b, 1200) - 1000);
+  const normalK = (b, cap) => Math.min(b, 100) + 0.2 * Math.max(0, Math.min(b, 520) - 100) + 0.3 * Math.max(0, Math.min(b, 1000) - 520) + 0.1 * Math.max(0, Math.min(b, cap) - 1000);
   const einK = k14 + jung === 1 && kindEink > 0, sicher2b = jung > 0 || e.ausbildung === 'kind' || e.ausbildung === 'kindBetrieb';
-  const kindFreiLo = !einK ? miniK : !sicher2b ? normalK(kindEink) : kindEink > miniK ? freiK(kindEink) : miniK;
-  const kindFreiHi = einK && kindEink > miniK ? freiK(bruttoK(kindEink)) : miniK;
+  const kindFreiLo = !einK ? miniK : !sicher2b ? normalK(kindEink, capLo) : kindEink > miniK ? freiK(kindEink, capLo) : miniK;
+  const kindFreiHi = einK && kindEink > miniK ? freiK(bruttoK(kindEink), capHi) : miniK;
   return { e, unterhaltFehlt, erwachsene, kinder, jung, u6, k14, mitte, personen, brutto, brutto2, netto, p, rente, grenz, gruppe, gruppeAlt, azubi, jahre, em, kindFreiLo, kindFreiHi,
     mini: minijobAm(heute), regelEltern, regel: regelEltern + regelKinder, regelKinder, mehrAEoffen, miete: zahl(e.miete), vermoegen: zahl(e.vermoegen), unterhalt, waisen, azubiAnr, kindEink, uvg, uvgOffen, uvgOffenGG, mehrAE, uz, uzFest, uzDeckel,
     bezug: e.bezug || {}, kids: kinder + jung };

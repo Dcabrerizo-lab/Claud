@@ -1135,14 +1135,26 @@ const Rules = (function () {
   // Ausbildung oder Studium“) und bei der Antwort „ein Kind in Schule/Studium“ bzw. „in betrieblicher Ausbildung“. Sonst (Kind 14 bis 17 ohne
   // diese Antwort) kann es auch ein Job ohne Schule sein: untere Grenze mit dem normalen Freibetrag (100 €, 20 % / 30 % / 10 %, § 11b Abs. 2
   // Satz 1, Abs. 3 SGB II), obere mit Abs. 2b (Prüfung 12.12.2026; Fallbibliothek F299).
+  // Obergrenze der 10-%-Stufe (§ 11b Abs. 3 Satz 3 SGB II): 1.500 € statt 1.200 €, wenn in der Bedarfsgemeinschaft ein minderjähriges Kind
+  // lebt (BA Fachliche Weisungen §§ 11–11b Rz. 11.158: „gilt stets, wenn in der BG ein minderjähriges Kind (auch Stiefkind) vorhanden ist“,
+  // Rz. 11.159: ein Tag im Monat reicht; https://www.arbeitsagentur.de/datei/fw-p11-11b-sgb-ii-stand-01072023_ba044381.pdf, Stand 24.10.2024,
+  // und https://www.gesetze-im-internet.de/sgb_2/__11b.html, Abruf 12.12.2026; Fable-Rechtsprüfung PR #341, bis dahin immer 1.200 €).
+  // Verdienendes Kind 18–24 mit minderjährigem Geschwister: sicher 1.500 €. Verdienendes Kind 14–17 ohne weiteres minderjähriges Kind: es ist
+  // selbst das minderjährige Kind der BG, der Wortlaut ist unklar -> untere Grenze 1.200 €, obere 1.500 € (vorsichtig). Sonst 1.200 €.
+  // Kinderzuschlag (keEins) bleibt bei 1.200 € (DA-KiZ C.2.2.1), offen.
+  function kindDeckel1500(h, hoch) {
+    const earnerMinder = (h.kids14 || 0) === 1 && !(h.young || 0);
+    const andere = (h.kids || 0) - (earnerMinder ? 1 : 0);
+    return andere > 0 || (hoch && earnerMinder);
+  }
   function kindFreiSGB2(h, hoch) {
     const ke = h.kindEink || 0;
     if ((h.kids14 || 0) + (h.young || 0) !== 1 || !ke) return h.minijob;
     const in2b = (h.young || 0) > 0 || h.ausbildung === 'kind' || h.ausbildung === 'kindBetrieb';
-    if (!in2b && !hoch) return sgb2Freibetrag(ke, false);
+    if (!in2b && !hoch) return sgb2Freibetrag(ke, kindDeckel1500(h, false));
     if (ke <= h.minijob) return h.minijob;
     const brutto = hoch ? bruttoAusNetto(ke, { stkl: 1, heute: h.heute, ohneUebergang: h.ausbildung === 'kindBetrieb', genau: true }) : ke;
-    return Math.max(h.minijob, sgb2Freibetrag2b(brutto, false, h.minijob));
+    return Math.max(h.minijob, sgb2Freibetrag2b(brutto, kindDeckel1500(h, hoch), h.minijob));
   }
   // Weitere Mehrbedarfe (SGB II und SGB XII gleich): Schwangerschaft 17 % ab der 13. Woche (§ 21 Abs. 2 / § 30 Abs. 2),
   // dezentrale Warmwasserbereitung (§ 21 Abs. 7 / § 30 Abs. 7). Kostenaufwändige Ernährung (§ 21 Abs. 5 / § 30 Abs. 5) hängt von der
