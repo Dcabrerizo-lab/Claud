@@ -121,11 +121,9 @@
   var edited = false;
   var $ = function (id) { return document.getElementById(id); };
 
-  // Kartentitel (hyphens: manual): sehr lange deutsche Wörter bekommen weiche Trennstellen (&shy;), damit sie bei 320 px oder großer Schrift
-  // mit Trennstrich statt mitten im Wort umbrechen (Prüfbibliothek Oberfläche 12.12.2026, Fund schwer-320-schwerbehindertenausweis).
-  // Titel stehen in allen Sprachen auf Deutsch (lang="de"). Unsichtbar, solange das Wort in die Zeile passt.
-  var WEICH = [['Schwerbehindertenausweis', 'Schwer\u00adbehin\u00adderten\u00adaus\u00adweis']];
-  function weichTrennen(s) { return WEICH.reduce(function (a, w) { return a.split(w[0]).join(w[1]); }, s); }
+  // Kartentitel: lange deutsche Wörter mit weichen Trennstellen (zentral in src/trennung.js; dort auch alle anderen Überschriften per Beobachter).
+  // Hier schon beim Zusammensetzen, damit der Titel ohne Nachzeichnen gleich richtig umbricht.
+  function weichTrennen(s) { return window.Trennung && window.Trennung.aktiv() ? window.Trennung.weich(s) : s; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   // ----- Übersetzung -----
@@ -2583,7 +2581,8 @@
     });
   }
   function schreibenAusgeben(ta, titel, art, msg) {
-    var name = titel + '.pdf', text = ta.value;
+    titel = String(titel).replace(/\u00ad/g, ''); // weiche Trennstellen aus Überschriften (src/trennung.js) nicht ins PDF
+    var name = titel + '.pdf', text = String(ta.value).replace(/\u00ad/g, '');
     msg.textContent = t('f.pdfWorking');
     if (art === 'teilen') {
       var fs = plug('Filesystem'), sh = plug('Share');
@@ -3391,6 +3390,7 @@
   bind();
   writeForm();
   if (window.DeNetz) DeNetz.init({ lang: function () { return lang; }, de: tDe, t: t, wurzel: function () { return $('app'); } });
+  if (window.Trennung) window.Trennung.init(document.body); // weiche Trennstellen in deutschen Überschriften (src/trennung.js)
   // „So rechnet der Check“ (Über die App): statt einer langen Tabelle (≈ 1.900 Wörter in einem Stück) je Leistung ein Aufklapper
   // (UX-Audit A, Aufgabe 10). Inhalt unverändert aus der Vorlage (fester Text, keine Eingaben).
   (function () {

@@ -63,6 +63,7 @@ const pruefen = () => {
     for (const lang of SPRACHEN) {
       if (!SHARD.nimm(++fall)) continue;
       const ctx = await b.newContext({ viewport: { width: 320, height: 640 }, locale: 'de-DE', deviceScaleFactor: 1 });
+      await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js)
       await ctx.addInitScript(([lang, hh, gross]) => {
         try {
           localStorage.setItem('lotse-lang', lang); localStorage.setItem('lotse.ack', '1');
@@ -109,6 +110,7 @@ const pruefen = () => {
   for (const [name, hh] of Object.entries(FAELLE)) {
     if (!SHARD.nimm(++fall)) continue;
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', deviceScaleFactor: 1 });
+    await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js)
     await ctx.addInitScript((hh) => { try { localStorage.setItem('lotse-lang', 'de'); localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.state', JSON.stringify({ s: hh, p: {}, e: true })); } catch (e) {} }, hh);
     const p = await ctx.newPage(); await p.addInitScript(SF_ALLES);
     const err = []; p.on('pageerror', (e) => err.push(e.message));

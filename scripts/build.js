@@ -330,6 +330,16 @@ function briefSieJs(vari) {
 
 // Alltagswörter und alte Namen für die Suche: src/lang/suche/woerter/<Sprache>.json ({ Ziel-ID: [Wörter] }), in src/suche.js eingesetzt
 // Umfang ohne „Geld und Schulden“ (UMFANG=start): Wörter zu Inkasso und Mahnbescheid führen zu „Anderer Brief“ (dort stehen beide Briefarten erklärt)
+// Weiche Trennstellen für deutsche Überschriften (src/trennung.js, Marke /*TRENNSTELLEN*/''): Tabelle aus allen deutschen Texten dieser
+// Fassung (Grundtexte, Einfache Sprache, Vorlage, Prüfpaket), berechnet von tools/trennstellen.js (Wörterbuch dictionary-de)
+function trennungJs(vari, extra) {
+  const js = read('trennung.js');
+  if (!js.includes("/*TRENNSTELLEN*/''")) throw new Error("Marke /*TRENNSTELLEN*/'' fehlt in src/trennung.js");
+  const de = sprachObjekte(vari).de;
+  const texte = [de, einfachSource(de, vari), read('template.html'), vari.teile ? read(path.join('variante', vari.teile)) : ''].concat((vari.skripte || []).filter((f) => fs.existsSync(path.join(SRC, f))).map((f) => read(f)), extra || []);
+  const t = require(path.join(ROOT, 'tools', 'trennstellen.js')).tabelle(texte);
+  return js.replace("/*TRENNSTELLEN*/''", () => JSON.stringify(t));
+}
 function sucheJs(vari) {
   const dir = path.join(SRC, 'lang', 'suche', 'woerter'), w = {};
   LANGS.forEach((l) => { const f = path.join(dir, l + '.json'); if (fs.existsSync(f)) w[l] = JSON.parse(fs.readFileSync(f, 'utf8')); });
@@ -407,7 +417,7 @@ function render(opts = {}) {
   // Weitergabe an den Klienten (src/weitergabe.js) mit QR-Code-Erzeugung (src/vendor/qrcode.js: qrcode-generator 2.0.4, MIT, Kazuhiko Arase), offline gebündelt
   parts.weitergabe = read('weitergabe.js'); parts.qrcode = read(path.join('vendor', 'qrcode.js'));
   // Gemeinsame Verschlüsselung (src/krypto.js) für Weitergabe und Vorgänge: steht vor beiden, im selben Skript wie die Weitergabe
-  parts.app = read('bildlage.js') + parts.app; // Fotos für die Texterkennung im Browser vorbereiten (src/bildlage.js, von ocr() in src/app.js genutzt)
+  parts.app = trennungJs(vari, [pp.js, briefEinfachJs()]) + read('bildlage.js') + parts.app; // Trennstellen (src/trennung.js) vor der App; Fotos für die Texterkennung im Browser vorbereiten (src/bildlage.js, von ocr() in src/app.js genutzt)
   parts.weitergabe = read('krypto.js') + read('geraet.js') + parts.weitergabe; // Geräteschlüssel (src/geraet.js): Speicher in src/app.js verschlüsselt
   vari.ohne.forEach((m) => { if (!(m in parts)) throw new Error('Variante: unbekanntes Modul ' + m); parts[m] = ''; });
   // Block „Variante Pflege“ in src/app.js nur in dieser Variante (Startgröße der Grundfassung); ohne ihn bleibt varFilter als Durchreiche

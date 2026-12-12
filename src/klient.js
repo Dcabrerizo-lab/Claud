@@ -645,7 +645,7 @@ Klient.fotosAufraeumen = (function () {
       if (passt(o, opt.ohne)) return;
       if (o.tagName === 'SUMMARY') { // Überschrift aufklappbarer Behälter bleibt erstes Kind: Deutsch klein dahinter
         var s = spalte(el('span', 'zs-sum-de', d.textContent.replace(/\s+/g, ' ').trim()), 'de', false);
-        if (s.textContent && s.textContent !== o.textContent.replace(/\s+/g, ' ').trim()) o.appendChild(s);
+        if (s.textContent && s.textContent.replace(/\u00ad/g, '') !== o.textContent.replace(/\s+/g, ' ').trim().replace(/\u00ad/g, '')) o.appendChild(s); // ohne weiche Trennstellen (src/trennung.js) vergleichen
         return;
       }
       if (passt(o, opt.auf) && o.tagName === d.tagName) { o.classList.add('zs-behaelter'); verzahnen(o, d, opt); return; }
