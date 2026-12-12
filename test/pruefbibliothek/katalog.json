@@ -1708,19 +1708,81 @@
   {
    "id": "be-pb-oberflaeche",
    "bereich": "Bedienung",
-   "pruefung": "Prüfbibliothek Oberfläche: was Prüf-Agenten bisher von Hand angesehen haben, als Test (alle drei Fassungen)",
-   "herkunft": "Auftrag David 12.12.2026",
+   "pruefung": "Prüfbibliothek Oberfläche – Seiten: jede Seite der Seitenkarte in Start, Voll und Pflege (Deutsch, 390 px) ohne axe-Verstoß, Überlauf, verdeckte Inhalte; Tippziele 44 px (Pflege 48 px), Tastatur und Fokus, Weg zurück, keine Rohschlüssel, richtige Anrede, Fachwörter mit Erklärung, Wortzahl",
+   "herkunft": "Auftrag David 12.12.2026 (bisher Handprüfung der Prüf-Agenten)",
    "art": "automatisch",
    "risiko": "mittel",
    "test": [
-    "test/pruefbibliothek/oberflaeche-*.js"
+    "test/pruefbibliothek/oberflaeche-seiten.js#pb-seiten"
    ],
    "fassungen": [
     "start",
     "voll",
     "pflege"
    ],
-   "status": "im Bau",
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-pb-listen",
+   "bereich": "Bedienung",
+   "pruefung": "Prüfbibliothek Oberfläche – Listen: Fristen, Meine Anträge und Vorgänge mit 0 und 50 Einträgen (kein leerer Kasten, Einträge sichtbar, Suche bei vielen Einträgen)",
+   "herkunft": "Auftrag David 12.12.2026; Entwurfs-Prüfliste Nr. 2 (Mengen 0–1–50)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/pruefbibliothek/oberflaeche-listen.js#pb-listen"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-pb-schwer",
+   "bereich": "Bedienung",
+   "pruefung": "Prüfbibliothek Oberfläche – schwer: jede Seite in 320 px, Systemschrift 200 %, Arabisch (Schreibrichtung), Einfacher Sprache, Pflege auch Persisch in Sie-Form",
+   "herkunft": "Auftrag David 12.12.2026; Verkaufsreife Pflege 05.12.2026 (große Schrift)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/pruefbibliothek/oberflaeche-schwer.js#pb-schwer"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "sonntags, vor jeder Version",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "sp-pb-zeitangaben",
+   "bereich": "Sprachen",
+   "pruefung": "Minutenangaben der Store-Texte in jeder Store-Sprache stehen so auch in der App dieser Fassung (Deutsch prüft pb-zeit)",
+   "herkunft": "Auftrag David 12.12.2026; Verkaufsreife (Zeitangaben App und Store widersprüchlich)",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/pruefbibliothek/oberflaeche-zeitangaben.js#pb-zeit-sprachen"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
    "turnus": "jede Änderung",
    "wer": [
     "github"

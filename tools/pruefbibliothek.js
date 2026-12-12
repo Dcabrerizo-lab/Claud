@@ -30,7 +30,13 @@ const WER = ['github', 'claude', 'opus', 'fable', 'david'];
 const PFLICHT = ['id', 'bereich', 'pruefung', 'herkunft', 'art', 'risiko', 'test', 'fassungen', 'wer', 'stufe', 'turnus'];
 const ERLAUBT = new Set([...PFLICHT, 'warumManuell', 'status', 'label', 'hinweis', 'nurPR']);
 // Wo laufen die Testlisten und npm-Skripte in ci.yml? (Job und Anfang des Schrittnamens; der Katalog-Test prüft, dass das stimmt)
-const LISTE_LAUF = { regeln: { job: 'regeln', schritt: 'Regeltests', befehl: 'tools/tests.js regeln' }, oberflaeche: { job: 'oberflaeche', schritt: 'Oberflächentests', befehl: 'tools/tests.js oberflaeche' } };
+// Gruppe „browser“: Prüfbibliothek Oberfläche (oberflaeche-seiten/-listen.js) läuft im ci.yml-Job „browser“ (Playwright), der schwere Teil
+// (oberflaeche-schwer.js) im Browser-Job von schwer.yml (sonntags/von Hand). Feld wf: Workflow, sonst ci.yml.
+const LISTE_LAUF = { regeln: { job: 'regeln', schritt: 'Regeltests', befehl: 'tools/tests.js regeln' }, oberflaeche: { job: 'oberflaeche', schritt: 'Oberflächentests', befehl: 'tools/tests.js oberflaeche' },
+  'oberflaeche-browser': { job: 'browser', schritt: 'Test test:pb-oberflaeche', befehl: 'skript: test:pb-oberflaeche', npm: 'test:pb-oberflaeche', gruppe: 'browser' },
+  'oberflaeche-schwer': { wf: 'schwer.yml', job: 'pb-oberflaeche', schritt: 'Jede Seite in 320 px', befehl: 'tools/tests.js oberflaeche-schwer', gruppe: 'browser' } };
+// Gruppe einer Testdatei (für Bericht und Katalog): Browsertests der Prüfbibliothek Oberfläche brauchen Playwright
+const gruppe = (datei) => (/^test\/pruefbibliothek\/oberflaeche-(seiten|listen|schwer)\.js$/.test(datei.split(path.sep).join('/')) ? 'browser' : 'node');
 const NPM_LAUF = { 'test:erweiterungen': { job: 'regeln', schritt: 'Erweiterungen', befehl: 'npm run test:erweiterungen' },
   'e2e:basis': { job: 'browser', schritt: 'Test e2e:basis', befehl: 'skript: e2e:basis' }, 'e2e:zufall': { job: 'browser', schritt: 'Test e2e:zufall', befehl: 'skript: e2e:zufall' },
   'test:app': { job: 'browser', schritt: 'Test test:app', befehl: 'skript: test:app' } };
@@ -81,7 +87,7 @@ function laeufe() {
     const m = ZEILE.exec(z.trim()); if (!m) return;
     const datei = path.normalize(m[2]);
     if (/^scripts\//.test(datei)) return; // Bauschritt, keine Prüfung
-    const l = karte.get(datei) || []; if (!l.some((x) => x.quelle === quelle)) l.push({ quelle, wf: 'ci.yml', ...lauf });
+    const l = karte.get(datei) || []; if (!l.some((x) => x.quelle === quelle)) l.push({ quelle, wf: 'ci.yml', ...lauf, gruppe: gruppe(datei) });
     karte.set(datei, l);
   };
   for (const [name, lauf] of Object.entries(LISTE_LAUF)) {
@@ -98,12 +104,14 @@ function pruefe(kat = ladeKatalog()) {
   const jobs = Object.fromEntries(Object.entries(wf).map(([f, t]) => [f, jobsVon(t)]));
   const F = (id, t) => fehler.push(id + ': ' + t);
   // Zuordnung Testliste/npm-Skript → ci.yml-Job stimmt noch?
-  const ci = jobs['ci.yml'] || {};
   for (const l of [...Object.values(LISTE_LAUF), ...Object.values(NPM_LAUF)]) {
-    const j = ci[l.job];
-    if (!j) { fehler.push('ci.yml: Job „' + l.job + '“ fehlt (tools/pruefbibliothek.js LISTE_LAUF/NPM_LAUF anpassen)'); continue; }
-    if (!j.text.includes(l.befehl)) fehler.push('ci.yml Job „' + l.job + '“ ruft „' + l.befehl + '“ nicht mehr auf (LISTE_LAUF/NPM_LAUF anpassen)');
+    const w = l.wf || 'ci.yml', j = (jobs[w] || {})[l.job];
+    if (!j) { fehler.push(w + ': Job „' + l.job + '“ fehlt (tools/pruefbibliothek.js LISTE_LAUF/NPM_LAUF anpassen)'); continue; }
+    if (!j.text.includes(l.befehl)) fehler.push(w + ' Job „' + l.job + '“ ruft „' + l.befehl + '“ nicht mehr auf (LISTE_LAUF/NPM_LAUF anpassen)');
   }
+  const sk = require(path.join(ROOT, 'package.json')).scripts;
+  for (const [n, l] of Object.entries(LISTE_LAUF)) if (l.npm && !(sk[l.npm] || '').includes('tools/tests.js ' + n)) fehler.push('package.json: Skript „' + l.npm + '“ ruft die Liste ' + n + ' nicht auf (LISTE_LAUF anpassen)');
+  for (const [d, l] of laeufe()) if (gruppe(d) === 'browser' && l.some((x) => !LISTE_LAUF[path.basename(x.quelle, '.txt')] || LISTE_LAUF[path.basename(x.quelle, '.txt')].gruppe !== 'browser')) fehler.push(d + ': Browsertest (Gruppe „browser“) steht in einer Liste ohne Browser');
   if (!Array.isArray(kat.eintraege)) return { fehler: ['katalog.json: Feld „eintraege“ fehlt'], warnungen, imBau: 0, abgedeckt: new Set() };
   const ids = new Set(), ganz = new Map(), teile = new Map(); let imBau = 0;
   const muster = [];
@@ -270,7 +278,7 @@ async function bewerte(kat, offline) {
     const l = lauf.get(v.datei); if (!l) return { s: 'rot', w: 'läuft nirgends' };
     const erg = [];
     for (const x of l) {
-      const r = await jobErgebnis('ci.yml', x.job, x.schritt);
+      const r = await jobErgebnis(x.wf || 'ci.yml', x.job, x.schritt);
       if (r.s === 'rot' && x.quelle.startsWith('test/listen/') && g) { // genauer: welche Zeilen der Liste waren rot?
         const name = path.basename(x.quelle, '.txt'); const zr = { rot: new Set(), gruen: new Set() };
         for (const j of r.jobs || []) {
@@ -383,5 +391,5 @@ async function main() {
   console.log('Aufruf: node tools/pruefbibliothek.js --pruefen | --zaehlen | --rest [--seit <commit>] | --ci-stand | --bericht [--md f] [--json f] [--offline]');
   return 2;
 }
-module.exports = { KATALOG, BEREICHE, ARTEN, RISIKEN, FASSUNGEN, WER, ladeKatalog, verweis, laeufe, jobsVon, workflowTexte, pruefe, zaehlen, roteZeilen, rest };
+module.exports = { KATALOG, BEREICHE, ARTEN, RISIKEN, FASSUNGEN, WER, ladeKatalog, verweis, laeufe, gruppe, jobsVon, workflowTexte, pruefe, zaehlen, roteZeilen, rest };
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(1); });

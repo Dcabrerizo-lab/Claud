@@ -33,6 +33,13 @@ ck('[pb-katalog] manuell ohne Begründung wird erkannt', kopie((E) => { delete E
 ck('[pb-katalog] unbekannter Bereich und Art werden erkannt', kopie((E) => { E[ia].bereich = 'Sonstiges'; E[im].art = 'egal'; }).filter((f) => /unbekannt/.test(f)).length >= 2);
 ck('[pb-katalog] Muster ohne „im Bau“ wird erkannt', kopie((E) => { E[ia].test = ['test/test-*.js']; }).some((f) => /nur mit status „im Bau“/.test(f)));
 
+// Gruppe „browser“: Playwright-Tests der Prüfbibliothek Oberfläche laufen nur in Jobs mit Browser
+const lf = PB.laeufe();
+['seiten', 'listen', 'schwer'].forEach((t) => { const d = path.normalize('test/pruefbibliothek/oberflaeche-' + t + '.js');
+  ck('[pb-katalog] oberflaeche-' + t + '.js ist Gruppe „browser“ und läuft in einem Browser-Job', PB.gruppe(d) === 'browser' && (lf.get(d) || []).length > 0 && lf.get(d).every((x) => x.gruppe === 'browser' && /browser|pb-oberflaeche/.test(x.job)), lf.get(d)); });
+ck('[pb-katalog] oberflaeche-zeitangaben.js ohne Browser (Gruppe node)', PB.gruppe(path.normalize('test/pruefbibliothek/oberflaeche-zeitangaben.js')) === 'node');
+ck('[pb-katalog] kein Eintrag „im Bau“ bei der Prüfbibliothek Oberfläche', !kat.eintraege.some((e) => e.status === 'im Bau' && e.test.some((t) => /oberflaeche-/.test(t))));
+
 // Inhalt: alle Bereiche, alle Arten, Prüfpyramide
 const E = kat.eintraege;
 PB.BEREICHE.forEach((b) => ck('[pb-katalog] Bereich „' + b + '“ hat Einträge', E.some((e) => e.bereich === b)));
