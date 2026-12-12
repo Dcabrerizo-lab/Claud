@@ -4396,7 +4396,7 @@
   function angabenLoeschen(alle) {
     clearTimeout(saveTimer); saveTimer = null;
     if (alle) tresor.allesLoeschen(); else Vorgaenge.DATEN.forEach(function (k) { Store.remove(k); });
-    // „Alles auf diesem Gerät löschen“ hält, was es sagt (l.alleWas: „Sprache, Anzeige und Automatisch löschen bleiben“; Prüfbibliothek
+    // „Alles auf diesem Gerät löschen“ hält, was es sagt (l.alleWas: „Sprache, Anzeige und Automatisch löschen bleiben“, l.alleWasProfi außer Pflege: Lizenz weg; Prüfbibliothek
     // test/pruefbibliothek/inhalte-technik.js [pb-loeschen], Liste BLEIBT): außer diesen Einstellungen geht jeder lotse-Schlüssel – Merker,
     // Hinweise, Erinnerungen samt Enddaten (lotse.fristPushTage, Vertriebsreife 12.12.2026 Fund 8), Bildschirmfoto-Erlaubnis und Profi-Lizenz.
     if (alle) {
@@ -4643,7 +4643,7 @@
       li.appendChild(b); ll.appendChild(li);
     };
     lz('clear2', loeschEinsTitel(a), t('l.einsKurz'), function () { vgLoeschen(a.id, $('loeschMsg')); }, loeschWas());
-    lz('vgAlle', t('l.alle'), t('l.alleWas'), function () { angabenLoeschen(true); vgFormAuf = false; vgBearb = false; $('loeschMsg').textContent = t('l.okAlle'); var h = $('h-sicher'); if (h) h.focus(); });
+    lz('vgAlle', t('l.alle'), t('l.alleWas') + (VAR_PFLEGE ? '' : ' ' + t('l.alleWasProfi')), function () { angabenLoeschen(true); vgFormAuf = false; vgBearb = false; $('loeschMsg').textContent = t('l.okAlle'); var h = $('h-sicher'); if (h) h.focus(); });
     if (alt && $(alt) && alt !== 'vgMsg' && alt !== 'vgMsgS') { try { $(alt).focus({ preventScroll: true }); } catch (e) {} }
     else if (!$('es-sicher').hidden && (!document.activeElement || document.activeElement === document.body)) { var hs = $('h-sicher'); hs.tabIndex = -1; hs.focus({ preventScroll: true }); } // Knopf neu gezeichnet: Fokus auf die Überschrift
   }
@@ -4939,7 +4939,8 @@
     var d = vgEl('details', 'vg-vergessen'); d.appendChild(vgEl('summary', null, t('vg.sperre.vergessen')));
     d.appendChild(vgEl('p', null, t('vg.sperre.vergessen.t')));
     var wb = vgEl('button', 'btn ghost', t('vg.sperre.loeschen')); wb.type = 'button';
-    wb.addEventListener('click', function () { if (!window.confirm(t('vg.alleFrage'))) return; tresor.allesLoeschen(); vgNeuLaden(); });
+    // PIN vergessen: dasselbe Löschen wie „Alles auf diesem Gerät löschen“ (auch Fristen, Merker, Profi-Lizenz; Opus-Prüfung PR #337)
+    wb.addEventListener('click', function () { if (!window.confirm(t('vg.alleFrage'))) return; angabenLoeschen(true); });
     d.appendChild(wb); box.appendChild(d);
     s.appendChild(box);
     var rest = tresor ? tresor.sperrRest() : 0; if (rest > 0) warte(rest);

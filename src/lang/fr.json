@@ -445,6 +445,7 @@
   "l.einsKurz": "Toutes les données, les délais, la liste des dettes et les coches – seulement de ce dossier. Les autres dossiers restent.",
   "l.alle": "Tout supprimer sur cet appareil",
   "l.alleWas": "Sera supprimé : tous les dossiers avec toutes les données et le code PIN. La langue, l’affichage et « Suppression automatique » restent.",
+  "l.alleWasProfi": "La licence pour professionnels est aussi supprimée (recharger le fichier de licence).",
   "l.endgueltig": "Impossible d’annuler.",
   "l.kurzZurueck": "Ensuite, tu peux annuler pendant environ 10 secondes.",
   "l.zurueck": "Restauré.",

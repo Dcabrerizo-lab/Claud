@@ -22,6 +22,7 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Einstellungen, die „Alles löschen“ mit Absicht stehen lässt (Grund aus src/app.js angabenLoeschen). Neue Einträge nur mit Entscheidung.
 // Die App sagt dazu (l.alleWas): „Weg sind: alle Vorgänge mit allen Angaben und die PIN. Sprache, Anzeige und ‚Automatisch löschen‘ bleiben.“
+// Start/Voll zusätzlich (l.alleWasProfi): „Auch die Lizenz für Fachkräfte ist weg (Lizenzdatei neu einlesen).“
 const BLEIBT = {
   'lotse-lang': 'Sprache der Oberfläche (keine Angabe zur Person)',
   'lotse.lang': 'Sprache der Oberfläche (keine Angabe zur Person)',
@@ -65,15 +66,16 @@ const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f
     const alt = { s: { adults: 1, kids: 0, ek1Art: 'lohn', ek1Brutto: 2100, ek1Netto: 1600, miete: 640, mietstufe: '3', vermoegen: 500, bezug: {} }, p: { name: 'Erika Muster' }, e: true };
     const mem = { 'lotse.state': JSON.stringify(alt), 'lotse.ack': '1', 'lotse-lang': 'de' };
     const errors = [];
-    const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
+    const oeffne = (m) => new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
       runScripts: 'dangerously', pretendToBeVisual: true,
       beforeParse(w) {
         w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {}; w.confirm = () => true; w.alert = () => {};
         Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
-        Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; }, clear: () => { for (const k of Object.keys(mem)) delete mem[k]; }, key: (i) => Object.keys(mem)[i] || null, get length() { return Object.keys(mem).length; } }, configurable: true });
+        Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; }, clear: () => { for (const k of Object.keys(m)) delete m[k]; }, key: (i) => Object.keys(m)[i] || null, get length() { return Object.keys(m).length; } }, configurable: true });
         w.addEventListener('error', (e) => errors.push(e.message));
       }
     });
+    const dom = oeffne(mem);
     const d = dom.window.document;
     await warte(150);
     const miete = d.getElementById('miete');
@@ -85,18 +87,49 @@ const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f
     for (const k of KEYS) if (!(k in mem) && !/\.$/.test(k)) mem[k] = k === 'lotse-lang' ? 'de' : '1';
     const btn = d.getElementById('vgAlle');
     if (!btn) { pruefe('loeschen-' + app.id, `[pb-loeschen] ${app.name}: Knopf „Alles löschen“ (#vgAlle) vorhanden`, ['#vgAlle fehlt']); continue; }
-    btn.click(); const ja = d.getElementById('loeschJa'); if (ja) ja.click();
+    btn.click();
+    // Die Zeile „Alles löschen“ nennt die Profi-Lizenz, die mitgelöscht wird (Opus-Prüfung PR #337); Pflege hat keine Lizenz
+    { const txt = btn.textContent, mitLizenz = /Lizenz für Fachkräfte/.test(txt);
+      pruefe('loeschen-lizenz-' + app.id, `[pb-loeschen] ${app.name}: Zeile „Alles löschen“ ${app.variante === 'pflege' ? 'ohne' : 'nennt die'} Lizenz für Fachkräfte`, mitLizenz === (app.variante !== 'pflege') ? [] : ['l.alleWasProfi ' + (mitLizenz ? 'erscheint in Pflege' : 'fehlt')]); }
+    const ja = d.getElementById('loeschJa'); if (ja) ja.click();
     await warte(120);
-    const rest = Object.keys(mem).filter((k) => /^lotse[.-]/.test(k) && !(k in BLEIBT)).sort();
-    // lotse.vorgaenge darf nur die Einstellung „Automatisch löschen“ und den neuen, leeren Vorgang enthalten (ohne Namen, ohne Daten)
-    if ('lotse.vorgaenge' in mem) {
-      let o = null; try { o = JSON.parse(mem['lotse.vorgaenge']); } catch (e) {}
-      const leer = (v) => v && !v.name && !v.sperre && (v.daten == null || Object.keys(v.daten).length === 0);
-      const ok = o && Object.keys(o).every((x) => ['v', 'tage', 'zuletzt', 'klar'].includes(x)) && (!o.klar || (Array.isArray(o.klar.liste) && o.klar.liste.length <= 1 && o.klar.liste.every(leer)));
-      if (!ok) rest.push('lotse.vorgaenge (mehr als „Automatisch löschen“ und ein leerer Vorgang)');
-    }
-    pruefe('loeschen-' + app.id, `[pb-loeschen] ${app.name}: „Alles löschen“ entfernt jeden der ${KEYS.size} lotse-Schlüssel aus dem Code (außer: ${Object.keys(BLEIBT).join(', ')})`, rest.map((k) => k + ': bleibt nach „Alles löschen“'));
+    const restVon = (m) => {
+      const rest = Object.keys(m).filter((k) => /^lotse[.-]/.test(k) && !(k in BLEIBT)).sort();
+      // lotse.vorgaenge darf nur die Einstellung „Automatisch löschen“ und den neuen, leeren Vorgang enthalten (ohne Namen, ohne Daten)
+      if ('lotse.vorgaenge' in m) {
+        let o = null; try { o = JSON.parse(m['lotse.vorgaenge']); } catch (e) {}
+        const leer = (v) => v && !v.name && !v.sperre && (v.daten == null || Object.keys(v.daten).length === 0);
+        const ok = o && Object.keys(o).every((x) => ['v', 'tage', 'zuletzt', 'klar'].includes(x)) && (!o.klar || (Array.isArray(o.klar.liste) && o.klar.liste.length <= 1 && o.klar.liste.every(leer)));
+        if (!ok) rest.push('lotse.vorgaenge (mehr als „Automatisch löschen“ und ein leerer Vorgang)');
+      }
+      return rest;
+    };
+    pruefe('loeschen-' + app.id, `[pb-loeschen] ${app.name}: „Alles löschen“ entfernt jeden der ${KEYS.size} lotse-Schlüssel aus dem Code (außer: ${Object.keys(BLEIBT).join(', ')})`, restVon(mem).map((k) => k + ': bleibt nach „Alles löschen“'));
     dom.window.close();
+    // PIN vergessen (Sperrbildschirm › „Alles löschen und neu beginnen“, .vg-vergessen) löscht genauso viel wie „Alles löschen“
+    // (Opus-Prüfung PR #337: vorher nur die Vorgänge, Fristen, Merker und Profi-Lizenz blieben)
+    {
+      const m2 = { 'lotse.state': JSON.stringify(alt), 'lotse.ack': '1', 'lotse-lang': 'de' }, f = [];
+      const d1 = oeffne(m2); await warte(150);
+      const sw = d1.window.document.getElementById('vgPinSchalter');
+      if (sw) {
+        sw.click();
+        const doc = d1.window.document, p1 = doc.getElementById('vgPin1'), p2 = doc.getElementById('vgPin2');
+        if (p1 && p2) { p1.value = '258013'; p2.value = '258013'; doc.getElementById('vgPinForm').dispatchEvent(new d1.window.Event('submit', { bubbles: true, cancelable: true })); }
+        for (let i = 0; i < 100 && !/"pin"/.test(m2['lotse.vorgaenge'] || ''); i++) await warte(50);
+      }
+      d1.window.close();
+      if (!/"pin"/.test(m2['lotse.vorgaenge'] || '')) f.push('PIN ließ sich im Test nicht festlegen (#vgPinSchalter, #vgPin1/2)');
+      else {
+        for (const k of KEYS) if (!(k in m2) && !/\.$/.test(k)) m2[k] = k === 'lotse-lang' ? 'de' : '1';
+        const d2 = oeffne(m2); await warte(150);
+        const wb = d2.window.document.querySelector('#vgSperre .vg-vergessen button');
+        if (!wb) f.push('Sperrbildschirm ohne Knopf in .vg-vergessen');
+        else { wb.click(); await warte(150); restVon(m2).forEach((k) => f.push(k + ': bleibt nach „PIN vergessen – alles löschen“')); }
+        d2.window.close();
+      }
+      pruefe('pin-vergessen-' + app.id, `[pb-loeschen] ${app.name}: „PIN vergessen – alles löschen“ entfernt dieselben Schlüssel wie „Alles löschen“`, f);
+    }
   }
 
   // 3. CSV-Formelschutz

@@ -1,5 +1,5 @@
 {
- "_hinweis": "Bekannte Funde der Prüfbibliothek Oberfläche (test/pruefbibliothek/oberflaeche-*.js). Steht ein Fund hier, ist er GELB (Test bleibt grün). Neuer Fund = ROT. Steht ein Fund hier, tritt aber in einem Lauf über die genannten Fassungen nicht mehr auf = ROT (behoben: Eintrag löschen). Felder: id, test (Marke), fassungen (Liste oder \"*\"), art, muster (regulärer Ausdruck auf den Fundtext), fundstelle, seit. Behoben wird in src/ von einer Sitzung mit Auftrag, nicht im Prüfzweig.",
+ "_hinweis": "Bekannte Funde der Prüfbibliothek Oberfläche (test/pruefbibliothek/oberflaeche-*.js). Steht ein Fund hier, ist er GELB (Test bleibt grün). Neuer Fund = ROT. Steht ein Fund hier, tritt aber in einem Lauf über die genannten Fassungen nicht mehr auf = ROT (behoben: Eintrag löschen). Felder: id, test (Marke), fassungen (Liste oder \"*\"), art, muster (regulärer Ausdruck auf den Fundtext), seiten (optional: Fund nur auf genau diesen Seiten bekannt, weitere Seite = ROT), fundstelle, seit. Behoben wird in src/ von einer Sitzung mit Auftrag, nicht im Prüfzweig.",
  "funde": [
   {
    "id": "pflege-wortzahl",
@@ -9,8 +9,16 @@
    ],
    "art": "wortzahl",
    "muster": "über 250 Wörter",
-   "fundstelle": "Pflege: Seiten über 250 Wörter (streng für 60+): Leistungs-Check, Pflegegrad-Listen 2–5 u. a. (Verkaufsreife Pflege 05.12.2026: zu lange Seiten). Mittel",
-   "seit": "2026-12-12"
+   "fundstelle": "Pflege: Seiten über 250 Wörter (streng für 60+): Leistungs-Check, Pflegegrad-Listen 2–5, Ergebnis mit Haushalt (Verkaufsreife Pflege 05.12.2026: zu lange Seiten). Nur diese 6 Seiten (Feld seiten); jede weitere zu lange Seite ist ROT. Mittel",
+   "seit": "2026-12-12",
+   "seiten": [
+    "leistungen",
+    "pflegestart/liste2",
+    "pflegestart/liste3",
+    "pflegestart/liste4",
+    "pflegestart/liste5",
+    "+ Ergebnis mit Haushalt"
+   ]
   },
   {
    "id": "listen-suche-antraege",

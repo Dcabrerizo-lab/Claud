@@ -445,6 +445,7 @@
   "l.einsKurz": "All details, deadlines, debt list and ticks – only for this case. Other cases stay.",
   "l.alle": "Delete everything on this device",
   "l.alleWas": "This deletes: all cases with all details and the PIN. Language, display and “Delete automatically” stay.",
+  "l.alleWasProfi": "The licence for professionals is also deleted (load the licence file again).",
   "l.endgueltig": "This cannot be undone.",
   "l.kurzZurueck": "Afterwards you can undo it for about 10 seconds.",
   "l.zurueck": "Restored.",

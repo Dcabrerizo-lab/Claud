@@ -29,6 +29,7 @@
   "vg.neu.t": "Der neue Vorgang ist leer. Deine alten Angaben bleiben gespeichert.",
   "l.einsWas": "Das ist dann weg: {teile}. Nur in diesem Vorgang. Andere Vorgänge bleiben.",
   "l.alleWas": "Das ist dann weg: alle Vorgänge mit allen Angaben und die PIN. Sprache und Anzeige bleiben. Auch „Automatisch löschen“ bleibt.",
+ "l.alleWasProfi": "Auch die Lizenz für Fachkräfte ist dann weg. Die Lizenzdatei muss man dann neu einlesen.",
   "l.endgueltig": "Du kannst das nicht zurückholen.",
   "l.kurzZurueck": "Danach kannst du es noch kurz zurückholen. Etwa 10 Sekunden lang.",
   "vg.auto.unter": "Vorgänge löschen, die du länger nicht geändert hast",

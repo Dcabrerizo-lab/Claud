@@ -445,6 +445,7 @@
   "l.einsKurz": "Wszystkie dane, terminy, lista długów i zaznaczenia – tylko tej sprawy. Inne sprawy zostają.",
   "l.alle": "Usuń wszystko na tym urządzeniu",
   "l.alleWas": "Zostanie usunięte: wszystkie sprawy ze wszystkimi danymi i PIN. Język, wygląd i „Automatyczne usuwanie” zostają.",
+  "l.alleWasProfi": "Licencja dla specjalistów też zostanie usunięta (wczytać plik licencji ponownie).",
   "l.endgueltig": "Tego nie można cofnąć.",
   "l.kurzZurueck": "Potem możesz to cofnąć przez około 10 sekund.",
   "l.zurueck": "Przywrócono.",

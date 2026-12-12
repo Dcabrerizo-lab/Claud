@@ -161,15 +161,17 @@ function pruefen(opt) {
         // gilt hyphens: auto als erlaubt, alles andere (overflow-wrap/word-break) nicht.
         if (tops.length > 1) {
           const hy = getComputedStyle(n.parentElement).hyphens;
-          // Wörter mit Bindestrich oder Schrägstrich dürfen dort umbrechen: prüfen, ob der Umbruch genau danach liegt
-          const teile = wort.split(/(?<=[-‐‑/])/);
-          // Weiches Trennzeichen (&shy;, U+00AD): Chrome trennt dort mit sichtbarem Trennstrich (hyphens: manual/auto). Die Lage einzelner
-          // Zeichen um eine weiche Trennstelle meldet Chrome über Range-Rechtecke falsch (Bildschirmfoto 12.12.2026: richtig getrennt, Messung
-          // „mitten im Wort“), darum gilt ein Wort mit weichen Trennstellen als sauber getrennt.
-          let erlaubt = wort.includes('\u00ad') && hy !== 'none';
-          if (!erlaubt && teile.length > 1) {
+          // Wörter mit Bindestrich, Schrägstrich oder weichem Trennzeichen (&shy;, U+00AD; Chrome zeichnet dort beim Umbruch einen Trennstrich)
+          // dürfen nur dort umbrechen: jedes Teilstück muss ganz in einer Zeile stehen (Umbruch genau an einer Trennstelle). Gemessen wird je
+          // Teilstück.
+          const teile = wort.split(/(?<=[-‐‑/\u00ad])/);
+          let erlaubt = false;
+          if (teile.length > 1) {
             let pos = m.index; erlaubt = true;
-            for (const t of teile) { const r2 = document.createRange(); r2.setStart(n, pos); r2.setEnd(n, pos + t.length); pos += t.length; if (new Set([...r2.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top / 4))).size > 1) erlaubt = false; }
+            // Nach einer weichen Trennstelle meldet Chrome den gezeichneten Trennstrich als Rechteck des nächsten Zeichens (noch in der alten
+            // Zeile): dort ab dem zweiten Zeichen messen (Bildschirmfoto 12.12.2026: „Schwerbehin- / dertenausweis“).
+            let nachWeich = false;
+            for (const t of teile) { const r2 = document.createRange(); const ab = nachWeich && t.length > 1 ? 1 : 0; r2.setStart(n, pos + ab); r2.setEnd(n, pos + t.replace(/\u00ad$/, '').length); pos += t.length; nachWeich = /\u00ad$/.test(t); if (new Set([...r2.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top / 4))).size > 1) erlaubt = false; }
           }
           if (!erlaubt && hy !== 'auto') out.push({ art: 'wortumbruch', text: 'Umbruch mitten im Wort „' + wort + '“ in ' + name(h) });
         }

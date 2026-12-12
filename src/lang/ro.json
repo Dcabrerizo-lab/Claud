@@ -445,6 +445,7 @@
   "l.einsKurz": "Toate datele, termenele, lista de datorii și bifele – doar ale acestui dosar. Celelalte dosare rămân.",
   "l.alle": "Șterge tot de pe acest dispozitiv",
   "l.alleWas": "Se șterg: toate dosarele cu toate datele și PIN-ul. Limba, afișarea și „Ștergere automată” rămân.",
+  "l.alleWasProfi": "Se șterge și licența pentru specialiști (fișierul de licență trebuie încărcat din nou).",
   "l.endgueltig": "Acest lucru nu poate fi anulat.",
   "l.kurzZurueck": "După aceea poți anula timp de aproximativ 10 secunde.",
   "l.zurueck": "Restabilit.",

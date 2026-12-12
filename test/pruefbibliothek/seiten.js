@@ -388,12 +388,14 @@ async function bild(s) {
 
 // ---------- Sammler mit Ampel ----------
 // Funde werden je (Fassung, Art, Text) über alle Seiten zusammengefasst. Bekannte Funde: oberflaeche-bekannte-funde.json
-//   { id, test, fassungen: [..] | "*", art, muster (RegExp auf den Fundtext), fundstelle, seit }
+//   { id, test, fassungen: [..] | "*", art, muster (RegExp auf den Fundtext), seiten (optional: nur diese Seiten), fundstelle, seit }
 function sammler(marke, titel) {
   const alle = fs.existsSync(FUNDE_DATEI) ? lies(FUNDE_DATEI).funde : [];
   const BEKANNT = alle.filter((b) => b.test === marke);
   const gruppen = new Map(), hinweise = new Map(), gelaufen = new Set(), laeufe = [];
-  const passt = (b, f, art, text) => b.art === art && (b.fassungen === '*' || b.fassungen.includes(f)) && new RegExp(b.muster, 'u').test(text);
+  // Feld seiten (optional): Fund ist nur bekannt, solange er ausschließlich auf diesen Seiten auftritt (neue Seite mit demselben Fund = ROT)
+  const passt = (b, f, art, text, seiten) => b.art === art && (b.fassungen === '*' || b.fassungen.includes(f)) && new RegExp(b.muster, 'u').test(text) &&
+    (!Array.isArray(b.seiten) || (seiten || []).every((x) => b.seiten.includes(x.replace(/^[\w-]+ › /, ''))));
   return {
     gelaufen: (f) => { if (!process.env.PB_SEITEN && !process.env.PB_MAX) gelaufen.add(f); }, // Teilläufe prüfen „behoben“ nicht
     lauf: (x) => laeufe.push(x),
@@ -412,7 +414,7 @@ function sammler(marke, titel) {
     ende() {
       const liste = [...gruppen.values()];
       const rot = [], gelb = [], benutzt = new Set();
-      liste.forEach((g) => { const b = BEKANNT.find((x) => passt(x, g.f, g.art, g.text)); if (b) { benutzt.add(b.id); gelb.push(Object.assign({ bekannt: b }, g)); } else rot.push(g); });
+      liste.forEach((g) => { const b = BEKANNT.find((x) => passt(x, g.f, g.art, g.text, g.seiten)); if (b) { benutzt.add(b.id); gelb.push(Object.assign({ bekannt: b }, g)); } else rot.push(g); });
       const behoben = BEKANNT.filter((b) => !benutzt.has(b.id) && (b.fassungen === '*' ? gelaufen.size === 3 : b.fassungen.every((f) => gelaufen.has(f))));
       const zeile = (g) => '[' + g.f + '] ' + g.art + ': ' + g.text + '  (' + g.seiten.length + ' Seite(n): ' + g.seiten.slice(0, 4).join(' · ') + (g.seiten.length > 4 ? ' …' : '') + ')';
       let md = '## ' + titel + '\n\n' + laeufe.map((l) => '- ' + l).join('\n') + '\n\n';

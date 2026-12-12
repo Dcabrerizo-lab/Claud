@@ -445,6 +445,7 @@
   "l.einsKurz": "Tüm bilgiler, süreler, borç listesi ve işaretler – sadece bu dosyanın. Diğer dosyalar kalır.",
   "l.alle": "Bu cihazdaki her şeyi sil",
   "l.alleWas": "Silinenler: tüm bilgileriyle tüm dosyalar ve PIN. Dil, görünüm ve „Otomatik silme“ kalır.",
+  "l.alleWasProfi": "Uzmanlar için lisans da silinir (lisans dosyası yeniden yüklenmeli).",
   "l.endgueltig": "Bu geri alınamaz.",
   "l.kurzZurueck": "Sonra yaklaşık 10 saniye boyunca geri alabilirsin.",
   "l.zurueck": "Geri getirildi.",

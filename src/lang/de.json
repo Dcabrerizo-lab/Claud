@@ -445,6 +445,7 @@
   "l.einsKurz": "Alle Angaben, Fristen, Schulden-Liste und Haken – nur von diesem Vorgang. Andere Vorgänge bleiben.",
   "l.alle": "Alles auf diesem Gerät löschen",
   "l.alleWas": "Weg sind: alle Vorgänge mit allen Angaben und die PIN. Sprache, Anzeige und „Automatisch löschen“ bleiben.",
+  "l.alleWasProfi": "Auch die Lizenz für Fachkräfte ist weg (Lizenzdatei neu einlesen).",
   "l.endgueltig": "Das lässt sich nicht rückgängig machen.",
   "l.kurzZurueck": "Danach kannst du es etwa 10 Sekunden lang rückgängig machen.",
   "l.zurueck": "Wiederhergestellt.",
