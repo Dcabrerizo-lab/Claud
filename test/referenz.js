@@ -144,7 +144,14 @@ function haushalt(e) {
   // Ausbildung, § 20 Abs. 2a letzter Satz SGB IV); ohne Lohnsteuer (ab etwa 1.200 € Brutto ist der Freibetrag ohnehin voll). Seit 12.12.2026 (Fallbibliothek F218).
   const miniK = minijobAm(heute);
   const freiK = (b) => miniK + 0.3 * Math.max(0, Math.min(b, 1000) - 520) + 0.1 * Math.max(0, Math.min(b, 1200) - 1000);
-  const bruttoK = (n) => { let lo = n, hi = 3 * n + 500; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2, be = e.ausbildung !== 'kindBetrieb' && m <= 2000 ? 2000 / (2000 - miniK) * (m - miniK) : m; if (m - be * 0.2115 < n) lo = m; else hi = m; } return hi; };
+  // Brutto in Euro und Cent wie auf einer Lohnabrechnung: das kleinste Brutto, dessen Netto (Beiträge auf den Cent gerundet) mindestens den
+  // ausgezahlten Betrag ergibt (seit 12.12.2026; vorher das genaue Brutto ohne Cent-Rundung, z. B. 1.039,9493 € statt 1.039,95 € zu 820 € netto –
+  // ein Brutto mit Zehntel-Cent gibt es nicht; Rastertest 3 Mio., zwei Haushalte mit Lücke 894,995 €)
+  const nettoK = (m) => { const be = e.ausbildung !== 'kindBetrieb' && m <= 2000 ? 2000 / (2000 - miniK) * (m - miniK) : m; return m - Math.round((be * 0.106 + be * (0.073 + 0.0145 + 0.018)) * 100) / 100; };
+  const bruttoK = (n) => {
+    let lo = n, hi = 3 * n + 500; for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2; if (nettoK(m) < n) lo = m; else hi = m; }
+    let c = Math.round(hi * 100); while (nettoK((c - 1) / 100) >= n) c--; while (nettoK(c / 100) < n) c++; return c / 100;
+  };
   // Abs. 2b nur in Schule, Studium oder Ausbildung: sicher bei jungen Erwachsenen (Frage „18 bis 24 in Ausbildung oder Studium“) oder mit der
   // Antwort Kind in Schule/Studium bzw. betrieblicher Ausbildung; sonst unten der normale Freibetrag (100 €, dann 20 %, 30 %, 10 %), oben Abs. 2b
   const normalK = (b) => Math.min(b, 100) + 0.2 * Math.max(0, Math.min(b, 520) - 100) + 0.3 * Math.max(0, Math.min(b, 1000) - 520) + 0.1 * Math.max(0, Math.min(b, 1200) - 1000);

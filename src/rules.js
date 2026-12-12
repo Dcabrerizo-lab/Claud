@@ -686,12 +686,18 @@ const Rules = (function () {
     const P = lohnParam((o && o.heute) || 2026);
     if (netto <= P.minijob) return netto;
     let lo = netto, hi = netto * 2.5 + 500;
-    // o.genau: auf den Cent statt auf den Euro (Freibetrag vom Lohn eines Kindes, kindFreiSGB2). Auf den Euro gerundet lag das Brutto bis
-    // 0,50 € neben dem Wert, der das Netto ergibt (790 € netto -> 871 € brutto, aber 871 € brutto -> 789,85 € netto); der Freibetrag
-    // (§ 11b Abs. 3 SGB II: 30 % bzw. 10 % des Bruttos) wich dadurch bis 0,15 € ab und kippte die Rundung auf 10 € (Rastertest 12.12.2026).
-    const eps = o && o.genau ? 0.001 : 0.5;
-    for (let i = 0; i < 60 && hi - lo > eps; i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo = m; else hi = m; }
-    return o && o.genau ? Math.round(hi * 100) / 100 : Math.round(hi);
+    // o.genau: das kleinste Brutto in Euro und Cent, dessen Netto (Beiträge auf den Cent) mindestens den ausgezahlten Betrag ergibt – so wie
+    // eine Lohnabrechnung (Freibetrag vom Lohn eines Kindes, kindFreiSGB2). Auf den Euro gerundet lag das Brutto bis 0,50 € neben dem Wert,
+    // der das Netto ergibt (790 € netto -> 871 € brutto, aber 871 € brutto -> 789,85 € netto); der Freibetrag (§ 11b Abs. 3 SGB II: 30 % bzw.
+    // 10 % des Bruttos) wich dadurch bis 0,15 € ab und kippte die Rundung auf 10 € (Rastertest 12.12.2026, Fallbibliothek F900/F901).
+    const genau = !!(o && o.genau);
+    for (let i = 0; i < 60 && hi - lo > (genau ? 0.001 : 0.5); i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo = m; else hi = m; }
+    if (!genau) return Math.round(hi);
+    const c2 = (x) => Math.round(x * 100) / 100;
+    let c = c2(hi);
+    while (c - 0.01 > netto && nettoLohn(c2(c - 0.01), o).netto >= netto) c = c2(c - 0.01);
+    while (nettoLohn(c, o).netto < netto) c = c2(c + 0.01);
+    return c;
   }
   // Annahmen, wenn nur das Brutto bekannt ist: Steuerklasse aus dem Haushalt (allein I, allein mit Kind II,
   // Paar mit zwei Einkommen IV, Paar mit einem Einkommen III), ohne Kirchensteuer; Pflege: kinderlos ohne Kinder im Haushalt.

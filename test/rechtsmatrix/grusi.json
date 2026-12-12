@@ -5691,7 +5691,7 @@
  },
  {
   "id": "RASTER-GG-01",
-  "beschreibung": "Allein, Elterngeld 720 €, Kind unter 6 und junger Erwachsener in betrieblicher Ausbildung (ausgezahlt 860 €): obere Grenze mit Brutto 860 / 0,7885 = 1.090,68 € -> Freibetrag 603 + 144 + 9,07 = 756,07 €, Lücke 684,98 € -> 680 € (App zeigte 690 € mit Brutto 1.091 €). Ursache: Die App schätzte das Brutto des Kindes aus dem Netto nur auf den Euro (bruttoAusNetto, Genauigkeit 0,50 €); der Freibetrag (30 % bzw. 10 % des Bruttos) lag dadurch bis 0,15 € neben dem Wert zum tatsächlichen Netto. Seit 12.12.2026 auf den Cent (genau: true in kindFreiSGB2).",
+  "beschreibung": "Allein, Elterngeld 720 €, Kind unter 6 und junger Erwachsener in betrieblicher Ausbildung (ausgezahlt 860 €): obere Grenze mit Brutto 860 / 0,7885 = 1.090,68 € -> Freibetrag 603 + 144 + 9,07 = 756,07 €, Lücke 684,98 € -> 680 € (App zeigte 690 € mit Brutto 1.091 €). Ursache: Die App schätzte das Brutto des Kindes aus dem Netto nur auf den Euro (bruttoAusNetto, Genauigkeit 0,50 €); der Freibetrag (30 % bzw. 10 % des Bruttos) lag dadurch bis 0,15 € neben dem Wert zum tatsächlichen Netto. Seit 12.12.2026 das kleinste Brutto in Euro und Cent, dessen Netto (Beiträge auf den Cent) den ausgezahlten Betrag ergibt, wie eine Lohnabrechnung (genau: true in kindFreiSGB2; Referenz gleich definiert).",
   "quelle": "§ 11b Abs. 1 Nr. 1, 2, Abs. 2b, Abs. 3 Satz 2 und 4 SGB II (https://www.gesetze-im-internet.de/sgb_2/__11b.html), § 20 Abs. 2a SGB IV (https://www.gesetze-im-internet.de/sgb_4/__20.html), Abruf 12.12.2026; Rastertest 3 Mio. Haushalte (Workflow „Schwere Tests (Regeln)“, Lauf 48996142328, main 9e977b5)",
   "h": {
    "adults": 1,
@@ -5771,7 +5771,7 @@
  },
  {
   "id": "RASTER-GG-02",
-  "beschreibung": "Haushalt nach der neuen Leistung (Elterngeld 300 €), allein mit 3 Kindern, Kind 14 bis 17 verdient 790 € (Ausbildung nicht angegeben, Übergangsbereich): obere Grenze Brutto 871,21 € -> Freibetrag 708,36 €, Lücke 785,04 € -> 790 € (App zeigte 780 € mit Brutto 871 €, das nur 789,85 € netto ergibt). Abweichungsart „Betrag nach der neuen Leistung“. Ursache: Die App schätzte das Brutto des Kindes aus dem Netto nur auf den Euro (bruttoAusNetto, Genauigkeit 0,50 €); der Freibetrag (30 % bzw. 10 % des Bruttos) lag dadurch bis 0,15 € neben dem Wert zum tatsächlichen Netto. Seit 12.12.2026 auf den Cent (genau: true in kindFreiSGB2).",
+  "beschreibung": "Haushalt nach der neuen Leistung (Elterngeld 300 €), allein mit 3 Kindern, Kind 14 bis 17 verdient 790 € (Ausbildung nicht angegeben, Übergangsbereich): obere Grenze Brutto 871,21 € -> Freibetrag 708,36 €, Lücke 785,04 € -> 790 € (App zeigte 780 € mit Brutto 871 €, das nur 789,85 € netto ergibt). Abweichungsart „Betrag nach der neuen Leistung“. Ursache: Die App schätzte das Brutto des Kindes aus dem Netto nur auf den Euro (bruttoAusNetto, Genauigkeit 0,50 €); der Freibetrag (30 % bzw. 10 % des Bruttos) lag dadurch bis 0,15 € neben dem Wert zum tatsächlichen Netto. Seit 12.12.2026 das kleinste Brutto in Euro und Cent, dessen Netto (Beiträge auf den Cent) den ausgezahlten Betrag ergibt, wie eine Lohnabrechnung (genau: true in kindFreiSGB2; Referenz gleich definiert).",
   "quelle": "§ 11b Abs. 1 Nr. 1, 2, Abs. 2b, Abs. 3 Satz 2 und 4 SGB II (https://www.gesetze-im-internet.de/sgb_2/__11b.html), § 20 Abs. 2a SGB IV (https://www.gesetze-im-internet.de/sgb_4/__20.html), Abruf 12.12.2026; Rastertest 3 Mio. Haushalte (Workflow „Schwere Tests (Regeln)“, Lauf 48996142328, main 9e977b5)",
   "h": {
    "adults": 1,
@@ -5854,7 +5854,7 @@
  },
  {
   "id": "RASTER-GG-03",
-  "beschreibung": "Allein, Krankengeld 1.260 €, 4 Kinder, Kind in betrieblicher Ausbildung verdient 730 €: Lücke −727,76 €, Puffer 100 + 162 (Alter) + 407 (Unterhalt) + 58,74 (Spanne des Kinder-Freibetrags, Brutto 925,81 €) = 727,74 € -> „eher nicht“. Mit Brutto 926 € war der Puffer 727,80 € und die App sagte „möglich“. Abweichungsart „Einstufung“. Ursache: Die App schätzte das Brutto des Kindes aus dem Netto nur auf den Euro (bruttoAusNetto, Genauigkeit 0,50 €); der Freibetrag (30 % bzw. 10 % des Bruttos) lag dadurch bis 0,15 € neben dem Wert zum tatsächlichen Netto. Seit 12.12.2026 auf den Cent (genau: true in kindFreiSGB2).",
+  "beschreibung": "Allein, Krankengeld 1.260 €, 4 Kinder, Kind in betrieblicher Ausbildung verdient 730 €: Lücke −727,76 €, Puffer 100 + 162 (Alter) + 407 (Unterhalt) + 58,74 (Spanne des Kinder-Freibetrags, Brutto 925,81 €) = 727,74 € -> „eher nicht“. Mit Brutto 926 € war der Puffer 727,80 € und die App sagte „möglich“. Abweichungsart „Einstufung“. Ursache: Die App schätzte das Brutto des Kindes aus dem Netto nur auf den Euro (bruttoAusNetto, Genauigkeit 0,50 €); der Freibetrag (30 % bzw. 10 % des Bruttos) lag dadurch bis 0,15 € neben dem Wert zum tatsächlichen Netto. Seit 12.12.2026 das kleinste Brutto in Euro und Cent, dessen Netto (Beiträge auf den Cent) den ausgezahlten Betrag ergibt, wie eine Lohnabrechnung (genau: true in kindFreiSGB2; Referenz gleich definiert).",
   "quelle": "§ 11b Abs. 1 Nr. 1, 2, Abs. 2b, Abs. 3 Satz 2 und 4 SGB II (https://www.gesetze-im-internet.de/sgb_2/__11b.html), § 20 Abs. 2a SGB IV (https://www.gesetze-im-internet.de/sgb_4/__20.html), Abruf 12.12.2026; Rastertest 3 Mio. Haushalte (Workflow „Schwere Tests (Regeln)“, Lauf 48996142328, main 9e977b5)",
   "h": {
    "adults": 1,
@@ -5925,6 +5925,86 @@
   "erwartet": {
    "ggeld": {
     "status": "nein"
+   }
+  }
+ },
+ {
+  "id": "RASTER-GG-04",
+  "beschreibung": "Allein mit Lohn 1.500 €, junger Erwachsener in betrieblicher Ausbildung verdient 820 €: Brutto in Euro und Cent 1.039,95 € (Beiträge 219,95 €, Netto genau 820 €), Freibetrag 603 + 144 + 3,995 = 750,995 €, Lücke 894,995 € -> 894,99/895,00 € -> 900 € (kaufmännisch auf Cent, dann auf 10 €). Die Referenz rechnete mit dem Brutto 1.039,9493 € (ohne Cent-Rundung, Lücke 894,9949 € -> 890 €); ein Brutto mit Bruchteilen eines Cents gibt es auf keiner Lohnabrechnung, Referenz angeglichen. Rastertest 3 Mio. nach der ersten Korrektur (12.12.2026).",
+  "quelle": "§ 11b Abs. 1 Nr. 1, 2, Abs. 2b, Abs. 3 Satz 2 und 4 SGB II (https://www.gesetze-im-internet.de/sgb_2/__11b.html), § 20 Abs. 2a SGB IV (https://www.gesetze-im-internet.de/sgb_4/__20.html), Abruf 12.12.2026; Rastertest 3 Mio. Haushalte (Workflow „Schwere Tests (Regeln)“, Lauf 48996142328, main 9e977b5)",
+  "h": {
+   "adults": 1,
+   "kids": 0,
+   "kidsU6": 0,
+   "kids14": 0,
+   "young": 1,
+   "art1": "lohn",
+   "art2": "",
+   "brutto": 1500,
+   "brutto2": "",
+   "netto": 1104,
+   "miete": 940,
+   "heizkosten": 60,
+   "mietstufe": "2",
+   "vermoegen": 5000,
+   "unterhalt": "",
+   "unterhaltFehlt": false,
+   "uzBetrag": "",
+   "uzAn": "",
+   "uzTitel": true,
+   "kinder12": false,
+   "kindEink": 820,
+   "gebJahr": 1961,
+   "heute": 2026.8333333333333,
+   "ausbildung": "kindBetrieb",
+   "babBetrieb": false,
+   "babWohnt": false,
+   "emStd": "",
+   "wfbm": false,
+   "gdb": "80",
+   "bhPerson": "",
+   "teilhabe": false,
+   "mzG": false,
+   "bhWeitere": 0,
+   "schwanger": false,
+   "warmwasser": false,
+   "ernaehrung": true,
+   "grundrente33": false,
+   "zusatzRente": "",
+   "pflegegrad": "",
+   "arbeitSit": "",
+   "algZeit": false,
+   "algMonate": 30,
+   "baby": "",
+   "egVor": 2500,
+   "krankWochen": "",
+   "lohnVorher": 9000,
+   "wohnart": "",
+   "hhAndere": "",
+   "autoWert": "",
+   "autoBraucht": true,
+   "aufenthalt": "",
+   "euArbeit": "nein",
+   "euJahre": "",
+   "bezug": {
+    "grundsicherungsgeld": false,
+    "sozialamt": false,
+    "wohngeld": false,
+    "kiz": false,
+    "kindergeld": true
+   },
+   "uvgPartner": "",
+   "uvgWechsel": false,
+   "waisen": "",
+   "ohneWege": true
+  },
+  "erwartet": {
+   "ggeld": {
+    "status": "ja",
+    "spanne": [
+     840,
+     900
+    ]
    }
   }
  }
