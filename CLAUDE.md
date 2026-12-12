@@ -36,7 +36,7 @@
   - **Prüftiefe nach Risiko** (Feld `risiko` im Katalog): hoch (Beträge, Recht, Datenschutz) = volle Pyramide; mittel = Tests + Opus je PR; **niedrig (Text, Optik) = nur Tests, kein Agent.**
   - **Mutationsquote als Messwert:** neue Prüfarbeit nur dort, wo die Quote schwach ist (`fallbibliothek-mutation.yml`). **Jeder Fund wird Test + Katalogeintrag.**
   - **Wöchentliche geplante Prüf-Sitzung** (montags): liest Wochenbericht und offene `pruefung-*`-Issues, arbeitet sie ab; ohne Funde endet sie sofort.
-- **Entwurfs-Prüfliste (Wunsch des Nutzers 11.12.2026):** Jeden neuen Entwurf und jede Oberflächen-Änderung vor dem Vorlegen und Bauen gegen `docs/ENTWURF-PRUEFLISTE.md` prüfen (14 Blickwinkel, z. B. wer hält das Gerät, Mengen 0–1–50, Datenschutz), Ergebnis kurz im PR/in der Antwort nennen; Zweitprüfung durch eine andere Instanz. Auch Teil jeder Verkaufsreife-Prüfung.
+- **Entwurfs-Prüfliste (Wunsch des Nutzers 11.12.2026):** Jeden neuen Entwurf und jede Oberflächen-Änderung vor dem Vorlegen und Bauen gegen `docs/ENTWURF-PRUEFLISTE.md` prüfen (14 Blickwinkel, z. B. wer hält das Gerät, Mengen 0–1–50, Datenschutz), Ergebnis kurz im PR/in der Antwort nennen; Zweitprüfung durch eine andere Instanz nur bei Risiko mittel/hoch (Bedienablauf, Daten, Recht) – reine Optik/Text deckt die Prüfbibliothek ab (Vorrang Prüfpyramide, David 12.12.2026). Auch Teil jeder Verkaufsreife-Prüfung.
 - Abläufe, die Befunde als Issue melden, legen keine PRs an (GitHub erlaubt das Abläufen hier nicht). Liegt ein Ergebnis auf einem Zweig, legt die Sitzung den PR an.
 
 ## Builds und Store
