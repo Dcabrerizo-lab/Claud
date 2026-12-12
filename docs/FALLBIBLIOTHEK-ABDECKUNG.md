@@ -1,6 +1,6 @@
 # Fallbibliothek – wie viele Fehler findet sie?
 
-> Erzeugt von `node tools/fallbibliothek-abdeckung.js` – nicht von Hand ändern. Fälle: 30 (Stand 2026-12-12).
+> Erzeugt von `node tools/fallbibliothek-abdeckung.js` – nicht von Hand ändern. Fälle: 305 (Stand 2026-12-12).
 
 **Kurz erklärt:** Wir bauen absichtlich kleine Fehler in die Rechenregeln ein (eine Zahl um 1 verändert, „kleiner“ statt „kleiner oder gleich“ …) und schauen, ob die Fallbibliothek es merkt. Jeder Fehler, den sie nicht merkt („überlebt“), zeigt eine Lücke: Dafür fehlt ein Fall. Dazu zählen wir, welche Grenzen von beiden Seiten geprüft sind und welche Leistungskarte mit welcher Einstufung in welcher Fassung vorkommt.
 
@@ -8,25 +8,25 @@
 
 | Messung | Heute | Mindestwert | |
 |---|---|---|---|
-| Eingebaute Fehler aus dem Mutationstest (`tools/mutationstest.js`, nur `src/rules.js`) gefangen | 8 von 128 = **6,3 %** | 6,2 % | ok |
-| Automatisch erzeugte Fehler (Werte ±1/×1,1, Vergleiche gedreht) gefangen | 63 von 1500 = **4,2 %** | 4,2 % | ok |
-| Grenzen mit mindestens einem Fall | 0 | 0 | |
-| Grenzen mit Fällen auf beiden Seiten | 0 | 0 | |
-| Karte × Einstufung abgedeckt: Start-Version | 19 von 96 = 19,8 % | 19 | |
-| Karte × Einstufung abgedeckt: Vollversion | 19 von 96 = 19,8 % | 19 | |
-| Karte × Einstufung abgedeckt: SoLo Pflege & Rente | 9 von 48 = 18,8 % | 9 | |
+| Eingebaute Fehler aus dem Mutationstest (`tools/mutationstest.js`, nur `src/rules.js`) gefangen | 89 von 128 = **69,5 %** | 6,2 % | ok |
+| Automatisch erzeugte Fehler (Werte ±1/×1,1, Vergleiche gedreht) gefangen | 341 von 1500 = **22,7 %** | 4,2 % | ok |
+| Grenzen mit mindestens einem Fall | 86 | 0 | |
+| Grenzen mit Fällen auf beiden Seiten | 59 | 0 | |
+| Karte × Einstufung abgedeckt: Start-Version | 81 von 96 = 84,4 % | 19 | |
+| Karte × Einstufung abgedeckt: Vollversion | 81 von 96 = 84,4 % | 19 | |
+| Karte × Einstufung abgedeckt: SoLo Pflege & Rente | 41 von 48 = 85,4 % | 9 | |
 
 Regel: **Jede überlebende Mutation wird ein Fall** (mit Beleg von außen, siehe `docs/PRUEFUNGEN.md`, Abschnitt „Fallbibliothek“). Mindestwerte stehen in `test/fallbibliothek/abdeckung-mindest.json` und werden nur erhöht.
 
 ## a) Eingebaute Fehler
 
-Lauf: 1500 von 1812 möglichen eigenen Fehlern (1381 Wert-Änderungen, 431 Vergleiche; Stichprobe Seed 20261212, `FB_MUT_ANZAHL=1500`), Dauer 196 s.
+Lauf: 1500 von 1812 möglichen eigenen Fehlern (1381 Wert-Änderungen, 431 Vergleiche; Stichprobe Seed 20261212, `FB_MUT_ANZAHL=1500`), Dauer 492 s.
 
 | Art der eigenen Fehler | gefangen | geprüft | Quote |
 |---|---|---|---|
-| Wert ±1 | 24 | 605 | 4 % |
-| Wert ×1,1 | 26 | 536 | 4,9 % |
-| Vergleich | 13 | 359 | 3,6 % |
+| Wert ±1 | 156 | 605 | 25,8 % |
+| Wert ×1,1 | 133 | 536 | 24,8 % |
+| Vergleich | 52 | 359 | 14,5 % |
 
 „Wert ±1“ fällt oft nur auf, wenn ein Fall genau auf der Grenze liegt; bei Beträgen mit Toleranz (z. B. ± 10 €) bleibt er unbemerkt. „Wert ×1,1“ zeigt, ob ein Wert überhaupt von einem Fall berührt wird.
 Nicht jede überlebende Mutation ist eine echte Lücke: Manche Werte nutzt die App nur in Texten oder erst ab 2027, manche Vergleiche ändern das Ergebnis nie (z. B. `x > 0` bei ganzen Beträgen über 0). Solche Zeilen beim Abarbeiten kurz begründen.
@@ -35,130 +35,118 @@ Nicht jede überlebende Mutation ist eine echte Lücke: Manche Werte nutzt die A
 
 | Bereich (Tabelle R bzw. Funktion) | überlebt | geprüft |
 |---|---|---|
-| wbsLand | 163 | 163 |
+| wbsLand | 162 | 163 |
 | landBlind | 77 | 77 |
-| lohn | 70 | 70 |
-| alg | 57 | 57 |
-| kiz | 55 | 61 |
+| lohn | 69 | 70 |
 | wbsStufen | 55 | 55 |
-| bafoeg | 50 | 50 |
-| wbs | 45 | 45 |
-| beh | 43 | 43 |
-| derive | 41 | 46 |
-| eg | 40 | 40 |
-| rag | 34 | 34 |
-| kkg | 26 | 26 |
-| wgAbzug | 20 | 21 |
+| kiz | 49 | 61 |
+| bafoeg | 43 | 50 |
+| wbs | 41 | 45 |
+| derive | 37 | 46 |
+| alg | 28 | 57 |
+| rag | 28 | 34 |
+| wgAbzug | 18 | 21 |
 | wgAbzugAuszahlung | 18 | 18 |
-| mehr | 16 | 19 |
+| mehr | 15 | 19 |
+| beh | 14 | 43 |
 | estr2027 | 14 | 14 |
 | kizRechnung0 | 14 | 17 |
-| pflegePausch | 14 | 14 |
-| grundsicherungAlter | 13 | 13 |
-| uvg | 13 | 16 |
-| wohngeld | 13 | 13 |
-| emHinzu | 12 | 12 |
-| krank | 12 | 12 |
-| sgb2 | 12 | 12 |
+| kkg | 13 | 26 |
 | steuer | 12 | 12 |
+| wohngeld | 12 | 13 |
+| eg | 11 | 40 |
 | essenTag | 11 | 11 |
-| ggeldRechnung | 11 | 11 |
-| grundsicherung | 10 | 10 |
+| grundsicherungAlter | 10 | 13 |
+| krank | 10 | 12 |
 | pfaendung | 10 | 10 |
 | sgb2Eigentum | 10 | 10 |
 | wbsBund | 10 | 10 |
-| alg10 | 9 | 9 |
 | famgeld | 9 | 9 |
-| mutter | 9 | 9 |
-| pflegeTages | 9 | 9 |
-| uvgKarte | 9 | 11 |
+| ggeldRechnung | 9 | 11 |
 | wgHoechst | 9 | 9 |
 | ggeldRechnung0 | 8 | 8 |
-| pflegeHeim | 8 | 11 |
+| grundsicherung | 8 | 10 |
 | pflegeHeimZuschlag | 8 | 8 |
-| regelbedarf | 8 | 14 |
+| uvgKarte | 8 | 11 |
 | zukunft | 8 | 8 |
 | evaluateKern | 7 | 7 |
-| grundrente | 7 | 7 |
-| hilfeLebensunterhalt | 7 | 7 |
-| krankengeld | 7 | 7 |
 | lerzg | 7 | 7 |
 | lohnsteuerMonat | 7 | 7 |
 | wfbm | 7 | 7 |
-| wohngeld0 | 7 | 7 |
+| alg10 | 6 | 9 |
 | kap | 6 | 6 |
+| krankengeld | 6 | 7 |
 | offen | 6 | 6 |
-| pauschbetrag | 6 | 6 |
+| uvg | 6 | 16 |
 | witwenrente | 6 | 6 |
-| asylbewerber0 | 5 | 5 |
-| bafoeg0 | 5 | 5 |
-| blindengeld0 | 5 | 5 |
+| wohngeld0 | 6 | 7 |
 | blindenhilfe | 5 | 5 |
-| famvers | 5 | 5 |
-| gr | 5 | 5 |
-| pflege43a | 5 | 5 |
 | pflegeHmZuzahl | 5 | 5 |
-| schwerbRente | 5 | 5 |
-| uzWG | 5 | 5 |
-| vorsorge | 5 | 5 |
+| regelbedarf | 5 | 14 |
 | wegeLage | 5 | 5 |
 | wgEinkommen | 5 | 5 |
 | wgWerbung | 5 | 5 |
-| asylblg | 4 | 4 |
-| bildungTeilhabe | 4 | 4 |
-| blhBetrag | 4 | 4 |
+| bafoeg0 | 4 | 5 |
+| blindengeld0 | 4 | 5 |
 | bruttoAusNetto | 4 | 4 |
 | elterngeld0 | 4 | 4 |
 | evaluate | 4 | 4 |
-| gsaArbeit | 4 | 4 |
-| kizRechnung | 4 | 4 |
-| srente | 4 | 4 |
-| ausweis0 | 3 | 3 |
+| hilfeLebensunterhalt | 4 | 7 |
+| mutter | 4 | 9 |
+| schwerbRente | 4 | 5 |
+| asylbewerber0 | 3 | 5 |
 | bafSchaetz | 3 | 3 |
 | besondere | 3 | 3 |
 | bruttoAusNettoRente | 3 | 3 |
 | egFrei | 3 | 3 |
-| elterngeldFrei | 3 | 3 |
-| entlastungsbudget | 3 | 3 |
-| hzp | 3 | 3 |
-| kindergeld | 3 | 4 |
-| minijob | 3 | 3 |
+| famvers | 3 | 5 |
+| kizRechnung | 3 | 4 |
 | minijob2027 | 3 | 3 |
 | nettosJe | 3 | 3 |
-| pflege | 3 | 14 |
+| pauschbetrag | 3 | 6 |
+| pflege43a | 3 | 5 |
+| pflegeHeim | 3 | 11 |
 | pflegeHm | 3 | 3 |
-| pflegeSach | 3 | 11 |
+| pflegePausch | 3 | 14 |
 | schaetzNetto | 3 | 3 |
 | schonUnterhalten | 3 | 3 |
 | sgb2Freibetrag | 3 | 3 |
-| sofortzuschlag | 3 | 3 |
 | st56 | 3 | 3 |
 | tarif | 3 | 3 |
-| unterhaltAnrechenbar | 3 | 3 |
-| versPauschale | 3 | 3 |
+| uzWG | 3 | 5 |
+| vorsorge | 3 | 5 |
 | wege | 3 | 3 |
 | wgKindFrei | 3 | 3 |
+| asylblg | 2 | 4 |
 | autoPruefen | 2 | 2 |
 | bafEink | 2 | 2 |
 | bafUnsicher | 2 | 2 |
 | barbetragQuote | 2 | 2 |
-| blh | 2 | 2 |
+| bildungTeilhabe | 2 | 4 |
+| blhBetrag | 2 | 4 |
 | egNettoAmtlich | 2 | 2 |
 | elterngeldBerechnen | 2 | 2 |
-| emrenteJung | 2 | 2 |
+| elterngeldFrei | 2 | 3 |
+| gr | 2 | 5 |
+| grundrente | 2 | 7 |
 | je | 2 | 2 |
+| kindergeld | 2 | 4 |
 | nettoSpanne | 2 | 2 |
 | pflegeFuer | 2 | 2 |
-| pflegeplus | 2 | 2 |
 | pflegeUnterst | 2 | 2 |
+| sgb2 | 2 | 12 |
 | sgb2Freibetrag2b | 2 | 2 |
+| srente | 2 | 4 |
 | stufenTx | 2 | 2 |
+| unterhaltAnrechenbar | 2 | 3 |
 | vermBald | 2 | 2 |
 | vermGrenzen | 2 | 2 |
+| versPauschale | 2 | 3 |
 | wgUeber12 | 2 | 2 |
 | wgVorsichtig | 2 | 2 |
 | altersrenteMoeglich | 1 | 1 |
 | anteilig | 1 | 1 |
+| ausweis0 | 1 | 3 |
 | bafAnrElternSpanne | 1 | 1 |
 | bafBedarf | 1 | 1 |
 | bafEink21 | 1 | 1 |
@@ -167,12 +155,13 @@ Nicht jede überlebende Mutation ist eine echte Lücke: Manche Werte nutzt die A
 | bafSchaetzIch | 1 | 1 |
 | bafZahl | 1 | 1 |
 | elterngeld | 1 | 1 |
+| emrenteJung | 1 | 2 |
 | erwerbsminderungsrente | 1 | 1 |
 | est27 | 1 | 1 |
 | euAusschluss | 1 | 1 |
 | ggeldUvgOffen | 1 | 1 |
+| gsaArbeit | 1 | 4 |
 | gsaEinkommen | 1 | 1 |
-| hatBeh | 1 | 1 |
 | haushaltsFreibetrag | 1 | 2 |
 | hilfeZurPflege | 1 | 1 |
 | jahresSteuer | 1 | 1 |
@@ -186,36 +175,40 @@ Nicht jede überlebende Mutation ist eine echte Lücke: Manche Werte nutzt die A
 | num | 1 | 1 |
 | ohneVor | 1 | 1 |
 | pfaendFreibetrag | 1 | 1 |
+| pflegeplus | 1 | 2 |
 | pkonto | 1 | 1 |
 | roh | 1 | 1 |
+| sofortzuschlag | 1 | 3 |
 | sv27 | 1 | 1 |
 | svMonat | 1 | 1 |
 | uvgFormel | 1 | 1 |
 | uzHinweise | 1 | 1 |
 | vPauschAndere | 1 | 1 |
-| wbsGrenze | 1 | 1 |
 | wbsWerbung | 1 | 1 |
 | wegA | 1 | 1 |
 | wgCap | 1 | 1 |
 | wgHeiz | 1 | 1 |
 | wgMiete | 1 | 2 |
 | zuzahlung | 1 | 1 |
+| blh | 0 | 2 |
 | but | 0 | 6 |
+| emHinzu | 0 | 12 |
+| entlastungsbudget | 0 | 3 |
+| hatBeh | 0 | 1 |
+| hzp | 0 | 3 |
 | landespflegegeld | 0 | 1 |
 | lpg | 0 | 2 |
+| minijob | 0 | 3 |
+| pflege | 0 | 14 |
+| pflegeSach | 0 | 11 |
+| pflegeTages | 0 | 9 |
+| wbsGrenze | 0 | 1 |
 
 ### Überlebende Fehler aus dem Mutationstest
 
 | Zeile `src/rules.js` | Fehler |
 |---|---|
 | 3486 | Miete: Angemessenheitsgrenze 20 % statt 10 % |
-| 1180 | EU: Ausschluss auch nach 5 Jahren |
-| 3510 | Auto: teures Auto im SGB XII ohne Rückstufung auf möglich |
-| 3500 | Eigentum: Grundsicherungsgeld ohne Einschränkung |
-| 2047 | Hilfe zum Lebensunterhalt: Kinder „wahrscheinlich“ ohne Prüfung des Kindeseinkommens |
-| 2025 | Hilfe zum Lebensunterhalt: Altersrente vor der Regelaltersgrenze nicht erkannt |
-| 1689 | Grenze: Schonvermögen schon genau auf der Grenze verbraucht |
-| 1498 | Grenze: Mindesteinkommen Kinderzuschlag genau auf der Grenze nicht erreicht |
 | 772 | Wohngeld: ausgezahlte Beträge der ausführlichen Version wie Brutto behandelt |
 | 3478 | 2027: antragsloses Kindergeld schon vor dem Inkrafttreten |
 | 521 | 2027: SV-Rechengrößen ohne Verkündung |
@@ -224,110 +217,36 @@ Nicht jede überlebende Mutation ist eine echte Lücke: Manche Werte nutzt die A
 | 3676 | Künftige Leistung: keine zweite Rechnung |
 | 3439 | Künftige Leistung: Elterngeld auch bei Paaren |
 | 3443 | Künftige Leistung: Lohn bleibt zusätzlich |
-| 926 | Unterhalt: Abzug SGB II auch ohne Titel |
-| 1123 | Unterhalt: kein Abzug SGB II |
-| 335 | Unterhalt: Wohngeld-Höchstbetrag je Kind 300 € |
 | 823 | Unterhalt: Wohngeld ohne Titel schon vorsichtig abgezogen |
-| 2625 | Elterngeld: Untergrenze 65 % fehlt |
-| 2624 | Elterngeld: 0,1 Punkte je 4 statt 2 € |
-| 2631 | Elterngeld: Mindestbetrag 300 € fehlt |
-| 2629 | Elterngeld: Teilzeit-Deckel 2.770 € fehlt |
-| 2636 | Elterngeld: Mehrlingszuschlag fehlt |
-| 2634 | Elterngeld: ElterngeldPlus ohne Obergrenze (§ 4a Abs. 2 Satz 2) |
-| 2630 | Elterngeld: Mindestbeträge beim ElterngeldPlus nicht halbiert |
-| 2676 | Elterngeld: 12 statt 14 Monate |
 | 2379 | BAföG: Vermögensfreibetrag je Partner und Kind fehlt (§ 29 Abs. 1 Nr. 2, 3) |
 | 2380 | BAföG: Kinderbetreuungszuschlag fehlt (§ 14b) |
 | 2192 | BAföG: Mindestbetrag 10 € nicht beachtet (§ 51 Abs. 4) |
 | 2192 | BAföG: Mindestbetrag ohne Rundung (§ 51 Abs. 3) |
 | 2304 | BAföG: Elterneinkommen über dem Freibetrag voll statt zu 50 % angerechnet (Befund 10) |
-| 3023 | Blindengeld Bayern: Pflegegrad 4 und 5 mit dem eigenen Pflegegeld (Befund 12) |
-| 1996 | Grundsicherung im Alter: Grundrenten-Freibetrag aus der Netto-Rente (Befund 14) |
-| 195 | Hilfe zur Pflege: Grenze 1,5 statt 2 Regelsätze |
-| 195 | Hilfe zur Pflege: Familienzuschlag 80 % |
-| 2810 | Blindenhilfe auch bei Sehbehinderung |
-| 215 | Blindenhilfe: 60 % statt 40 % |
 | 2817 | Blindenhilfe: Asyl ohne Hinweis |
-| 1638 | Asyl: Grundsicherungsgeld nicht ausgeschlossen |
-| 1639 | EU-Bürger: Grundsicherungsgeld nicht ausgeschlossen |
 | 23 | KiZ: Wohnanteil Paar 2 Kinder 71,4 statt 71 % |
-| 1473 | KiZ: Rentner allein mit Kindern unter 15 nicht ausgeschlossen (DA-KiZ D.2) |
 | 1546 | KiZ: Kind evtl. 6 Jahre nicht beachtet |
 | 296 | WBS: Berlin WBS 180 falsch (1,6 statt 1,8) |
 | 3227 | WBS: erreichte Stufe nach Abzügen statt nach Brutto |
-| 2621 | Elterngeld: Pauschbetrag § 2c BEEG fehlt |
-| 193 | Elterngeld: Pauschbetrag 1.000 € (Schnellrechner) statt 1.230 € (§ 2c Abs. 1 Satz 4 BEEG) |
-| 2629 | Elterngeld: Pauschbetrag beim Netto nach der Geburt fehlt (§ 2 Abs. 1 Satz 3 BEEG) |
-| 1414 | Wohngeld: Mindesteinkommen ohne das Wohngeld selbst (Befund 1) |
-| 1728 | Grundsicherungsgeld: Paar-Vermögen mit Freibetrag der ältesten Person für beide (Befund 2) |
-| 1576 | Kinderzuschlag: Hilfebedürftigkeit mit vollem Netto statt bereinigtem Einkommen |
-| 2073 | Asyl: Grundsicherung im Alter nicht ausgeschlossen |
-| 1269 | Asyl: Wohngeld trotz Asylbewerberleistungen |
-| 3204 | Asyl: Wohnberechtigungsschein nicht „unwahrscheinlich“ |
-| 1879 | Asyl: Bildung und Teilhabe pauschal nein |
 | 2188 | Asyl: BAföG ohne Deckel |
-| 1467 | Asyl: Kinderzuschlag nicht ausgeschlossen |
-| 3111 | Asyl: Rundfunk-Befreiung fehlt |
-| 1232 | Asyl: Kindergeld sicher statt möglich |
-| 2797 | Landespflegegeld auch außerhalb Bayerns |
-| 1237 | Familiengeld-Hinweis auch außerhalb Bayerns |
-| 2998 | Landesblindengeld außerhalb Bayerns wieder „schon vorhanden“ |
 | 973 | Minijob-Grenze 2027 nicht umgestellt |
 | 2790 | Kinderkrankentage 2027 nicht umgestellt |
-| 245 | Mutterschaftsgeld 14 statt 13 € je Tag |
-| 2772 | Mutterschaftsgeld auch ohne Arbeit |
 | 229 | Landesblindengeld Hessen 800 statt 818,65 € |
-| 239 | Blindenhilfe 900 statt 951,92 € |
-| 286 | WBS NRW Grenze 25.000 statt 23.540 € |
 | 3237 | WBS: falsches „nein“ ohne Reserve |
-| 1853 | Kita-Hinweis auch ohne kleine Kinder |
-| 1853 | Hort-Hinweis auch ohne Schulkind |
-| 120 | ALG I: Sperrzeit 8 statt 12 Wochen |
-| 120 | ALG I: Nebeneinkommen 100 statt 165 € |
 | 1238 | Kindergeld: Hinweis 21/25 fehlt |
 | 1309 | Wohngeld: Elterngeld 300 € zählt doch |
-| 810 | Wohngeld: Elterngeld-Freibetrag bei Mehrlingen nicht vervielfacht (§ 10 Abs. 4 BEEG) |
 | 780 | Grundsicherungsgeld: Mehrlingszuschlag gilt als Einkommen vor der Geburt (§ 10 Abs. 5 BEEG) |
-| 308 | Wohngeld: Freibetrag Kindereinkommen fehlt |
 | 1345 | Wohngeld: Lohn der Kinder ohne Arbeitnehmer-Pauschbetrag (§ 14 Abs. 1 WoGG, § 9a EStG) |
 | 1349 | Wohngeld: vorsichtige Schätzung mit Pauschbetrag auch über der Minijob-Grenze (Auszahlung statt Brutto) |
 | 1346 | Wohngeld: Freibetrag § 17 Nr. 4 WoGG nur einmal statt je Kind |
 | 1351 | Wohngeld: Freibetrag der Kinder mindert den Unterhalt desselben Kindes nicht (amtlicher Rechner, Lauf 2612 Nr. 96) |
 | 1351 | Wohngeld: Freibetrag der Kinder mindert auch das Einkommen der Eltern (ohne Deckel beim Kinder-Einkommen) |
 | 1351 | Wohngeld: Freibetrag § 17 Nr. 4 WoGG höher als die eigenen Einnahmen des Kindes |
-| 1996 | Grundsicherung: Grundrentenfreibetrag ohne Deckel |
-| 1996 | Grundsicherung: Freibetrag für Betriebs-, Riester- oder private Rente fehlt |
-| 1996 | Grundsicherung: Grundrentenfreibetrag auch auf die Betriebsrente |
-| 1168 | Kinderzuschlag: anderes Elterneinkommen nur zu 45 % |
-| 3123 | Rundfunk: Befreiung bei Blindenhilfe, Hilfe zur Pflege, BAföG fehlt |
-| 947 | Grundsicherungsgeld: Versicherungspauschale neben Lohn |
-| 947 | Grundsicherungsgeld: Versicherungspauschale über dem anderen Einkommen |
-| 947 | Grundsicherungsgeld: kein Rest der Versicherungspauschale bei Lohn unter 30 € |
 | 1166 | Kinderzuschlag: Versicherungspauschale des Werkstatt-Beschäftigten mindert das Arbeitslosengeld des Partners |
 | 3439 | Künftige Leistung: Krankengeld ohne Betrag verhindert die Rechnung mit Elterngeld |
-| 1300 | Wohngeld: Werbungskosten-Pauschbetrag je Einkommen statt je Person |
-| 1305 | Wohngeld: § 16-Abzug für „möglich“ je Einkommen statt je Person |
-| 1979 | Grundsicherung im Alter: Freibetrag für Arbeit je Einkommen statt je Person |
 | 2521 | Arbeitslosengeld: als zweites Einkommen nicht als „beziehst du schon“ erkannt |
-| 1957 | Grundsicherung: Freibetrag größer als die Rente |
-| 934 | Grundsicherungsgeld: Elterngeld 300 € nicht frei |
-| 1069 | Grundsicherungsgeld: Unterhalt ohne Deckel |
-| 3023 | Blindengeld: Pflegegrad 2 mit 33 % |
-| 3144 | Zuzahlung: chronisch schon ab GdB 50 |
-| 2976 | Ausweis: Gleichstellung erst ab 40 |
-| 1936 | UVG: Grenze ab 12 Jahren fehlt |
-| 1929 | UVG: Waisenrente nicht angerechnet |
-| 1914 | UVG: Heirat mit neuem Partner schließt nicht aus |
-| 840 | UVG: Einkommen des Kindes ohne Halbierung |
 | 98 | Lohn: KV-Arbeitnehmeranteil ermäßigt 7,0 % statt 7,3 % |
 | 101 | Rente: Pflege 1,8 % (Arbeitnehmeranteil) statt 3,6 % allein |
-| 3604 | Wohngeld läuft: Grundsicherung, Grundsicherungsgeld, Hilfe zum Lebensunterhalt bleiben „wahrscheinlich“ (wgBezugAnwenden) |
-| 3689 | Wohngeld läuft: kein Hinweis „nur statt Wohngeld“ (wgBezugAnwenden fehlt) |
-| 3628 | Kinderzuschlag läuft: Grundsicherungsgeld bleibt „wahrscheinlich“ (kizBezugAnwenden) |
-| 3626 | Kinderzuschlag läuft: Höchstbetrag des Kinderzuschlags nicht abgezogen |
-| 3626 | Kinderzuschlag läuft: Wohngeld-Schätzung nicht abgezogen |
-| 2476 | Werkstatt: Erwerbsminderungsrente erst nach 21 statt 20 Jahren (ohne Angabe zur Arbeitszeit) |
-| 2486 | Werkstatt: Erwerbsminderungsrente schon nach 19 Jahren (mit „weniger als 3 Stunden“) |
 
 Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr (nicht zuständig, src/app.js); Formulare: Anlage KDU fehlt bei Miete (nicht zuständig, src/formulare.js); Formulare: Vorname und Nachname vertauscht (nicht zuständig, src/formulare.js).
 
@@ -335,28 +254,18 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 
 | Zeile `src/rules.js` | Art | Fehler |
 |---|---|---|
-| 14 | Wert ±1 | R.regelbedarf.alleinstehend: 563 → 564 |
 | 14 | Wert ±1 | R.regelbedarf.kind0: 357 → 358 |
 | 14 | Wert ±1 | R.regelbedarf.kind0: 357 → 356 |
 | 14 | Wert ±1 | R.regelbedarf.kind14: 471 → 472 |
-| 14 | Wert ±1 | R.regelbedarf.kind14: 471 → 470 |
 | 14 | Wert ±1 | R.regelbedarf.jungErwachsener: 451 → 452 |
 | 14 | Wert ±1 | R.regelbedarf.jungErwachsener: 451 → 450 |
-| 14 | Wert ×1,1 | R.regelbedarf.jungErwachsener: 451 → 496 |
-| 15 | Wert ±1 | R.kindergeld: 259 → 258 |
 | 18 | Wert ±1 | R.kiz.restSicher: 100 → 99 |
 | 18 | Wert ±1 | R.kiz.vermZwei: 55000 → 54999 |
 | 18 | Wert ±1 | R.kiz.vermDrei: 70000 → 70001 |
-| 18 | Wert ±1 | R.kiz.vermDrei: 70000 → 69999 |
-| 18 | Wert ×1,1 | R.kiz.vermDrei: 70000 → 77000 |
 | 18 | Wert ±1 | R.kiz.vermJeWeiteres: 15000 → 15001 |
 | 18 | Wert ±1 | R.kiz.vermJeWeiteres: 15000 → 14999 |
-| 18 | Wert ×1,1 | R.kiz.vermJeWeiteres: 15000 → 16500 |
 | 18 | Wert ±1 | R.kiz.max: 297 → 298 |
 | 18 | Wert ±1 | R.kiz.max: 297 → 296 |
-| 18 | Wert ±1 | R.kiz.minAlleinerziehend: 600 → 601 |
-| 18 | Wert ±1 | R.kiz.minAlleinerziehend: 600 → 599 |
-| 18 | Wert ×1,1 | R.kiz.minAlleinerziehend: 600 → 660 |
 | 18 | Wert ±1 | R.kiz.minPaar: 900 → 901 |
 | 18 | Wert ×1,1 | R.kiz.minPaar: 900 → 990 |
 | 18 | Wert ±1 | R.kiz.ampelGruenAb: 60 → 61 |
@@ -400,7 +309,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 23 | Wert ×1,1 | R.kiz.wohnPaar[10]: 0.33 → 0.363 |
 | 23 | Wert ×1,1 | R.kiz.wohnPaar[10]: 0.33 → 0.3 |
 | 26 | Wert ±1 | R.wohngeld.vermoegenErste: 60000 → 60001 |
-| 26 | Wert ±1 | R.wohngeld.vermoegenErste: 60000 → 59999 |
 | 27 | Wert ±1 | R.wohngeld.vermoegenJeWeitere: 30000 → 29999 |
 | 27 | Wert ×1,1 | R.wohngeld.vermoegenJeWeitere: 30000 → 33000 |
 | 35 | Wert ×1,1 | R.wohngeld.mindestAnteil: 0.8 → 0.88 |
@@ -412,8 +320,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 37 | Wert ×1,1 | R.wohngeld.freibetragAlleinerzMonat: 110 → 121 |
 | 38 | Wert ×1,1 | R.wohngeld.abzugMittel: 0.8 → 0.88 |
 | 38 | Wert ×1,1 | R.wohngeld.abzugMittel: 0.8 → 0.727273 |
-| 40 | Wert ±1 | R.grundsicherung.schonAllein: 10000 → 10001 |
-| 40 | Wert ×1,1 | R.grundsicherung.schonAllein: 10000 → 11000 |
 | 40 | Wert ±1 | R.grundsicherung.schonPaar: 20000 → 20001 |
 | 40 | Wert ±1 | R.grundsicherung.schonPaar: 20000 → 19999 |
 | 40 | Wert ×1,1 | R.grundsicherung.schonPaar: 20000 → 22000 |
@@ -423,26 +329,11 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 40 | Wert ±1 | R.grundsicherung.sicherAb: 50 → 49 |
 | 40 | Wert ×1,1 | R.grundsicherung.sicherAb: 50 → 55 |
 | 44 | Wert ±1 | R.sofortzuschlag: 25 → 26 |
-| 44 | Wert ±1 | R.sofortzuschlag: 25 → 24 |
-| 44 | Wert ×1,1 | R.sofortzuschlag: 25 → 28 |
 | 48 | Wert ±1 | R.wege.puffer: 50 → 51 |
 | 48 | Wert ±1 | R.wege.puffer: 50 → 49 |
 | 48 | Wert ×1,1 | R.wege.puffer: 50 → 55 |
 | 51 | Wert ±1 | R.sgb2.schon.: 10000 → 10001 |
 | 51 | Wert ±1 | R.sgb2.schon.: 10000 → 9999 |
-| 51 | Wert ±1 | R.sgb2.schon.<30: 5000 → 5001 |
-| 51 | Wert ±1 | R.sgb2.schon.<30: 5000 → 4999 |
-| 51 | Wert ×1,1 | R.sgb2.schon.<30: 5000 → 5500 |
-| 51 | Wert ±1 | R.sgb2.schon.30-39: 10000 → 10001 |
-| 51 | Wert ±1 | R.sgb2.schon.30-39: 10000 → 9999 |
-| 51 | Wert ×1,1 | R.sgb2.schon.30-39: 10000 → 11000 |
-| 51 | Wert ±1 | R.sgb2.schon.40-49: 12500 → 12501 |
-| 51 | Wert ×1,1 | R.sgb2.schon.40-49: 12500 → 13750 |
-| 51 | Wert ±1 | R.sgb2.schon.50+: 20000 → 19999 |
-| 51 | Wert ×1,1 | R.sgb2.schon.50+: 20000 → 22000 |
-| 54 | Wert ±1 | R.minijob: 603 → 604 |
-| 54 | Wert ±1 | R.minijob: 603 → 602 |
-| 54 | Wert ×1,1 | R.minijob: 603 → 663 |
 | 56 | Wert ±1 | R.minijob2027: 633 → 634 |
 | 56 | Wert ±1 | R.minijob2027: 633 → 632 |
 | 56 | Wert ×1,1 | R.minijob2027: 633 → 696 |
@@ -461,7 +352,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 70 | Wert ±1 | R.estr2027.handwerkMax: 900 → 899 |
 | 70 | Wert ×1,1 | R.estr2027.handwerkMax: 900 → 990 |
 | 96 | Wert ±1 | R.lohn.pap2026.gfb: 12348 → 12347 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.gfb: 12348 → 13583 |
 | 96 | Wert ±1 | R.lohn.pap2026.z2: 17800 → 17801 |
 | 96 | Wert ±1 | R.lohn.pap2026.z2: 17800 → 17799 |
 | 96 | Wert ×1,1 | R.lohn.pap2026.a2: 914.51 → 1005.961 |
@@ -536,8 +426,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 111 | Wert ±1 | R.kap.freiWGJahr: 100 → 101 |
 | 111 | Wert ±1 | R.kap.freiWGJahr: 100 → 99 |
 | 111 | Wert ×1,1 | R.kap.freiWGJahr: 100 → 110 |
-| 115 | Wert ±1 | R.famvers.bezug2026: 3955 → 3954 |
-| 115 | Wert ×1,1 | R.famvers.bezug2026: 3955 → 4351 |
 | 115 | Wert ±1 | R.famvers.bezug2027: 4130 → 4131 |
 | 115 | Wert ±1 | R.famvers.bezug2027: 4130 → 4129 |
 | 115 | Wert ×1,1 | R.famvers.bezug2027: 4130 → 4543 |
@@ -548,15 +436,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 116 | Wert ×1,1 | R.pfaendung.weitere: 332.83 → 366.113 |
 | 116 | Wert ×1,1 | R.pfaendung.weitere: 332.83 → 302.572727 |
 | 116 | Wert ×1,1 | R.pfaendung.hoechst: 4866.3 → 5352.93 |
-| 120 | Wert ±1 | R.alg.nebenFrei: 165 → 166 |
-| 120 | Wert ±1 | R.alg.nebenFrei: 165 → 164 |
-| 120 | Wert ×1,1 | R.alg.nebenFrei: 165 → 182 |
-| 120 | Wert ±1 | R.alg.sperrWochen: 12 → 13 |
-| 120 | Wert ±1 | R.alg.sperrWochen: 12 → 11 |
-| 120 | Wert ×1,1 | R.alg.sperrWochen: 12 → 13 |
-| 120 | Wert ×1,1 | R.alg.satz: 0.6 → 0.66 |
-| 120 | Wert ×1,1 | R.alg.satz: 0.6 → 0.545455 |
-| 120 | Wert ×1,1 | R.alg.satzKind: 0.67 → 0.609091 |
 | 120 | Wert ±1 | R.alg.bbg: 8450 → 8451 |
 | 120 | Wert ±1 | R.alg.bbg: 8450 → 8449 |
 | 120 | Wert ±1 | R.alg.bbg2027: 8850 → 8851 |
@@ -569,28 +448,12 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 120 | Wert ×1,1 | R.alg.nettoKlein: 0.8 → 0.727273 |
 | 120 | Wert ±1 | R.alg.kleinBis: 2000 → 1999 |
 | 120 | Wert ×1,1 | R.alg.svPausch: 0.2 → 0.22 |
-| 120 | Wert ×1,1 | R.alg.svPausch: 0.2 → 0.181818 |
 | 120 | Wert ±1 | R.alg.dauer[0][0]: 48 → 47 |
 | 120 | Wert ±1 | R.alg.dauer[0][1]: 58 → 59 |
-| 120 | Wert ±1 | R.alg.dauer[0][1]: 58 → 57 |
-| 120 | Wert ×1,1 | R.alg.dauer[0][1]: 58 → 64 |
-| 120 | Wert ±1 | R.alg.dauer[0][2]: 24 → 25 |
-| 120 | Wert ±1 | R.alg.dauer[0][2]: 24 → 23 |
-| 120 | Wert ×1,1 | R.alg.dauer[0][2]: 24 → 26 |
 | 120 | Wert ±1 | R.alg.dauer[1][1]: 55 → 54 |
-| 120 | Wert ×1,1 | R.alg.dauer[1][1]: 55 → 61 |
-| 120 | Wert ±1 | R.alg.dauer[1][2]: 18 → 19 |
-| 120 | Wert ±1 | R.alg.dauer[1][2]: 18 → 17 |
-| 120 | Wert ×1,1 | R.alg.dauer[1][2]: 18 → 20 |
-| 120 | Wert ±1 | R.alg.dauer[2][0]: 30 → 31 |
-| 120 | Wert ×1,1 | R.alg.dauer[2][0]: 30 → 33 |
-| 120 | Wert ±1 | R.alg.dauer[2][2]: 15 → 14 |
-| 120 | Wert ×1,1 | R.alg.dauer[2][2]: 15 → 17 |
 | 120 | Wert ±1 | R.alg.dauer[3][0]: 24 → 23 |
 | 120 | Wert ×1,1 | R.alg.dauer[3][0]: 24 → 26 |
 | 120 | Wert ±1 | R.alg.dauer[3][1]: 0 → 1 |
-| 120 | Wert ±1 | R.alg.dauer[3][2]: 12 → 13 |
-| 120 | Wert ×1,1 | R.alg.dauer[3][2]: 12 → 13 |
 | 120 | Wert ±1 | R.alg.dauer[4][0]: 20 → 19 |
 | 120 | Wert ×1,1 | R.alg.dauer[4][0]: 20 → 22 |
 | 120 | Wert ±1 | R.alg.dauer[4][1]: 0 → 1 |
@@ -599,13 +462,8 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 120 | Wert ±1 | R.alg.dauer[5][0]: 16 → 15 |
 | 120 | Wert ±1 | R.alg.dauer[5][1]: 0 → 1 |
 | 120 | Wert ±1 | R.alg.dauer[5][2]: 8 → 9 |
-| 120 | Wert ±1 | R.alg.dauer[6][0]: 12 → 13 |
 | 120 | Wert ±1 | R.alg.dauer[6][0]: 12 → 11 |
-| 120 | Wert ×1,1 | R.alg.dauer[6][0]: 12 → 13 |
 | 120 | Wert ±1 | R.alg.dauer[6][1]: 0 → 1 |
-| 120 | Wert ±1 | R.alg.dauer[6][2]: 6 → 7 |
-| 120 | Wert ±1 | R.alg.dauer[6][2]: 6 → 5 |
-| 124 | Wert ×1,1 | R.krank.satz: 0.7 → 0.77 |
 | 124 | Wert ×1,1 | R.krank.satz: 0.7 → 0.636364 |
 | 124 | Wert ×1,1 | R.krank.nettoMax: 0.9 → 0.99 |
 | 124 | Wert ×1,1 | R.krank.nettoMax: 0.9 → 0.818182 |
@@ -614,19 +472,14 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 124 | Wert ±1 | R.krank.bbg2027: 6375 → 6376 |
 | 124 | Wert ±1 | R.krank.bbg2027: 6375 → 6374 |
 | 124 | Wert ×1,1 | R.krank.bbg2027: 6375 → 7013 |
-| 124 | Wert ×1,1 | R.krank.abzug: 0.125 → 0.113636 |
 | 124 | Wert ±1 | R.krank.wochen: 78 → 79 |
 | 124 | Wert ±1 | R.krank.wochen: 78 → 77 |
 | 126 | Wert ±1 | R.versPauschale: 30 → 31 |
 | 126 | Wert ±1 | R.versPauschale: 30 → 29 |
-| 126 | Wert ×1,1 | R.versPauschale: 30 → 33 |
-| 128 | Wert ±1 | R.asylblg.vermFrei: 200 → 201 |
-| 128 | Wert ±1 | R.asylblg.vermFrei: 200 → 199 |
 | 128 | Wert ×1,1 | R.asylblg.lohnFrei: 0.25 → 0.275 |
 | 128 | Wert ×1,1 | R.asylblg.lohnFrei: 0.25 → 0.227273 |
 | 130 | Wert ±1 | R.elterngeldFrei: 300 → 301 |
 | 130 | Wert ±1 | R.elterngeldFrei: 300 → 299 |
-| 130 | Wert ×1,1 | R.elterngeldFrei: 300 → 330 |
 | 135 | Wert ±1 | R.wfbm.afoeg: 52 → 51 |
 | 135 | Wert ×1,1 | R.wfbm.afoeg: 52 → 57 |
 | 135 | Wert ±1 | R.wfbm.achtel: 1 → 2 |
@@ -635,9 +488,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 135 | Wert ×1,1 | R.wfbm.rest: 0.5 → 0.55 |
 | 135 | Wert ×1,1 | R.wfbm.rest: 0.5 → 0.454545 |
 | 135 | Wert ×1,1 | R.gsaArbeit.quote: 0.3 → 0.33 |
-| 135 | Wert ×1,1 | R.gsaArbeit.quote: 0.3 → 0.272727 |
-| 135 | Wert ×1,1 | R.gsaArbeit.max: 0.5 → 0.55 |
-| 135 | Wert ×1,1 | R.gsaArbeit.max: 0.5 → 0.454545 |
 | 138 | Wert ±1 | R.offen.essen: 90 → 91 |
 | 138 | Wert ±1 | R.offen.essen: 90 → 89 |
 | 138 | Wert ×1,1 | R.offen.essen: 90 → 99 |
@@ -655,7 +505,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 144 | Wert ±1 | R.essenTag.2027: 30 → 31 |
 | 144 | Wert ±1 | R.essenTag.2027: 30 → 29 |
 | 144 | Wert ×1,1 | R.essenTag.2027: 30 → 33 |
-| 146 | Wert ×1,1 | R.mehr.aeJeKind: 0.12 → 0.132 |
 | 146 | Wert ×1,1 | R.mehr.aeMax: 0.6 → 0.66 |
 | 146 | Wert ×1,1 | R.mehr.aeMax: 0.6 → 0.545455 |
 | 146 | Wert ×1,1 | R.mehr.teilhabe: 0.35 → 0.385 |
@@ -671,27 +520,7 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 148 | Wert ×1,1 | R.mehr.ww.kind: 0.012 → 0.010909 |
 | 148 | Wert ×1,1 | R.mehr.ww.kind0: 0.008 → 0.0088 |
 | 148 | Wert ×1,1 | R.mehr.ww.kind0: 0.008 → 0.007273 |
-| 151 | Wert ±1 | R.pflegeSach.4: 1859 → 1860 |
-| 151 | Wert ±1 | R.pflegeSach.4: 1859 → 1858 |
-| 151 | Wert ×1,1 | R.pflegeSach.4: 1859 → 2045 |
-| 151 | Wert ±1 | R.pflegeTages.2: 721 → 722 |
-| 151 | Wert ±1 | R.pflegeTages.2: 721 → 720 |
-| 151 | Wert ×1,1 | R.pflegeTages.2: 721 → 793 |
-| 151 | Wert ±1 | R.pflegeTages.3: 1357 → 1358 |
-| 151 | Wert ±1 | R.pflegeTages.3: 1357 → 1356 |
-| 151 | Wert ×1,1 | R.pflegeTages.3: 1357 → 1493 |
-| 151 | Wert ±1 | R.pflegeTages.4: 1685 → 1686 |
-| 151 | Wert ±1 | R.pflegeTages.4: 1685 → 1684 |
-| 151 | Wert ±1 | R.pflegeTages.5: 2085 → 2086 |
-| 151 | Wert ±1 | R.entlastungsbudget: 3539 → 3540 |
-| 151 | Wert ±1 | R.entlastungsbudget: 3539 → 3538 |
-| 151 | Wert ×1,1 | R.entlastungsbudget: 3539 → 3893 |
-| 156 | Wert ±1 | R.pflegeHeim.1: 131 → 132 |
-| 156 | Wert ±1 | R.pflegeHeim.1: 131 → 130 |
 | 156 | Wert ×1,1 | R.pflegeHeim.2: 805 → 886 |
-| 156 | Wert ±1 | R.pflegeHeim.3: 1319 → 1320 |
-| 156 | Wert ±1 | R.pflegeHeim.3: 1319 → 1318 |
-| 156 | Wert ×1,1 | R.pflegeHeim.3: 1319 → 1451 |
 | 156 | Wert ±1 | R.pflegeHeim.5: 2096 → 2097 |
 | 156 | Wert ±1 | R.pflegeHeim.5: 2096 → 2095 |
 | 156 | Wert ±1 | R.pflegeHeimZuschlag[0]: 15 → 16 |
@@ -705,19 +534,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 156 | Wert ±1 | R.pflege43a.quote: 15 → 16 |
 | 156 | Wert ±1 | R.pflege43a.quote: 15 → 14 |
 | 156 | Wert ×1,1 | R.pflege43a.quote: 15 → 17 |
-| 156 | Wert ±1 | R.pflege43a.max: 278 → 279 |
-| 156 | Wert ±1 | R.pflege43a.max: 278 → 277 |
-| 160 | Wert ±1 | R.pflegePausch.2: 600 → 601 |
-| 160 | Wert ±1 | R.pflegePausch.2: 600 → 599 |
-| 160 | Wert ×1,1 | R.pflegePausch.2: 600 → 660 |
-| 160 | Wert ±1 | R.pflegePausch.3: 1100 → 1101 |
-| 160 | Wert ±1 | R.pflegePausch.3: 1100 → 1099 |
-| 160 | Wert ×1,1 | R.pflegePausch.3: 1100 → 1210 |
-| 160 | Wert ±1 | R.pflegePausch.4: 1800 → 1801 |
-| 160 | Wert ±1 | R.pflegePausch.4: 1800 → 1799 |
-| 160 | Wert ×1,1 | R.pflegePausch.4: 1800 → 1980 |
-| 160 | Wert ±1 | R.pflegePausch.5: 1800 → 1799 |
-| 160 | Wert ×1,1 | R.pflegePausch.5: 1800 → 1980 |
 | 160 | Wert ±1 | R.pflegePausch.H: 1800 → 1801 |
 | 160 | Wert ±1 | R.pflegePausch.H: 1800 → 1799 |
 | 160 | Wert ×1,1 | R.pflegePausch.H: 1800 → 1980 |
@@ -739,53 +555,19 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 164 | Wert ±1 | R.steuer.anPausch: 1230 → 1231 |
 | 164 | Wert ±1 | R.steuer.anPausch: 1230 → 1229 |
 | 164 | Wert ×1,1 | R.steuer.anPausch: 1230 → 1353 |
-| 167 | Wert ±1 | R.srente.frei: 65 → 64 |
-| 167 | Wert ±1 | R.srente.frueher: 3 → 4 |
 | 167 | Wert ×1,1 | R.srente.bis1951: 63 → 69 |
 | 167 | Wert ×1,1 | R.srente.abschlag: 10.8 → 11.88 |
-| 193 | Wert ±1 | R.eg.pausch: 1230 → 1231 |
-| 193 | Wert ±1 | R.eg.pausch: 1230 → 1229 |
-| 193 | Wert ×1,1 | R.eg.pausch: 1230 → 1353 |
-| 193 | Wert ±1 | R.eg.pausch: 12 → 13 |
-| 193 | Wert ±1 | R.eg.pausch: 12 → 11 |
-| 193 | Wert ×1,1 | R.eg.pausch: 12 → 13 |
 | 193 | Wert ×1,1 | R.eg.bonus: 0.1 → 0.11 |
 | 193 | Wert ×1,1 | R.eg.bonus: 0.1 → 0.090909 |
-| 193 | Wert ±1 | R.eg.bonusMin: 75 → 76 |
-| 193 | Wert ±1 | R.eg.bonusMin: 75 → 74 |
-| 193 | Wert ×1,1 | R.eg.bonusMin: 75 → 83 |
-| 193 | Wert ±1 | R.eg.min: 300 → 301 |
-| 193 | Wert ±1 | R.eg.min: 300 → 299 |
-| 193 | Wert ×1,1 | R.eg.min: 300 → 330 |
-| 193 | Wert ±1 | R.eg.max: 1800 → 1799 |
-| 193 | Wert ×1,1 | R.eg.max: 1800 → 1980 |
-| 193 | Wert ×1,1 | R.eg.satz: 0.67 → 0.737 |
-| 193 | Wert ×1,1 | R.eg.satz: 0.67 → 0.609091 |
-| 193 | Wert ×1,1 | R.eg.satzHoch: 0.65 → 0.715 |
-| 193 | Wert ×1,1 | R.eg.satzHoch: 0.65 → 0.590909 |
 | 193 | Wert ±1 | R.eg.grenzeUnten: 1000 → 1001 |
-| 193 | Wert ×1,1 | R.eg.grenzeUnten: 1000 → 1100 |
-| 193 | Wert ±1 | R.eg.grenzeOben: 1200 → 1201 |
 | 193 | Wert ±1 | R.eg.grenzeOben: 1200 → 1199 |
-| 193 | Wert ×1,1 | R.eg.grenzeOben: 1200 → 1320 |
-| 193 | Wert ±1 | R.eg.partner: 2 → 3 |
-| 193 | Wert ±1 | R.eg.partner: 2 → 1 |
 | 193 | Wert ±1 | R.eg.einkommenGrenze: 175000 → 175001 |
 | 193 | Wert ±1 | R.eg.einkommenGrenze: 175000 → 174999 |
 | 193 | Wert ×1,1 | R.eg.einkommenGrenze: 175000 → 192500 |
-| 193 | Wert ±1 | R.eg.deckel: 2770 → 2771 |
-| 193 | Wert ±1 | R.eg.deckel: 2770 → 2769 |
-| 193 | Wert ×1,1 | R.eg.deckel: 2770 → 3047 |
-| 193 | Wert ±1 | R.eg.mehrling: 300 → 301 |
-| 193 | Wert ±1 | R.eg.mehrling: 300 → 299 |
-| 193 | Wert ×1,1 | R.eg.mehrling: 300 → 330 |
 | 193 | Wert ×1,1 | R.eg.svPausch: 0.09 → 0.099 |
 | 193 | Wert ×1,1 | R.eg.svPausch: 0.09 → 0.081818 |
 | 193 | Wert ×1,1 | R.eg.svPausch: 0.10 → 0.11 |
 | 193 | Wert ×1,1 | R.eg.svPausch: 0.02 → 0.022 |
-| 195 | Wert ±1 | R.hzp.grund: 2 → 3 |
-| 195 | Wert ±1 | R.hzp.grund: 2 → 1 |
-| 195 | Wert ×1,1 | R.hzp.familie: 0.7 → 0.636364 |
 | 198 | Wert ×1,1 | R.barbetragQuote: 0.27 → 0.297 |
 | 198 | Wert ×1,1 | R.barbetragQuote: 0.27 → 0.245455 |
 | 201 | Wert ±1 | R.pflegeHmZuzahl.quote: 10 → 11 |
@@ -803,26 +585,12 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 204 | Wert ±1 | R.sgb2Eigentum.personen: 4 → 3 |
 | 204 | Wert ±1 | R.sgb2Eigentum.je: 20 → 19 |
 | 204 | Wert ×1,1 | R.sgb2Eigentum.je: 20 → 22 |
-| 208 | Wert ±1 | R.emHinzu.voll: 14 → 15 |
-| 208 | Wert ±1 | R.emHinzu.voll: 14 → 13 |
-| 208 | Wert ×1,1 | R.emHinzu.voll: 14 → 15 |
-| 208 | Wert ±1 | R.emHinzu.voll: 3 → 4 |
-| 208 | Wert ±1 | R.emHinzu.voll: 8 → 9 |
-| 208 | Wert ±1 | R.emHinzu.teilMin: 14 → 15 |
-| 208 | Wert ±1 | R.emHinzu.teilMin: 14 → 13 |
-| 208 | Wert ×1,1 | R.emHinzu.teilMin: 14 → 15 |
-| 208 | Wert ±1 | R.emHinzu.teilMin: 6 → 7 |
-| 208 | Wert ±1 | R.emHinzu.teilMin: 6 → 5 |
-| 208 | Wert ±1 | R.emHinzu.teilMin: 8 → 9 |
-| 208 | Wert ±1 | R.emHinzu.teilMin: 8 → 7 |
 | 212 | Wert ×1,1 | R.witwenrente.frei: 1122.53 → 1234.783 |
 | 212 | Wert ×1,1 | R.witwenrente.frei: 1122.53 → 1020.481818 |
 | 212 | Wert ×1,1 | R.witwenrente.kind: 238.11 → 261.921 |
 | 212 | Wert ±1 | R.witwenrente.quote: 40 → 41 |
 | 212 | Wert ±1 | R.witwenrente.quote: 40 → 39 |
 | 212 | Wert ×1,1 | R.witwenrente.quote: 40 → 44 |
-| 215 | Wert ×1,1 | R.blh.einsatzUeber: 0.4 → 0.44 |
-| 215 | Wert ×1,1 | R.blh.einsatzUeber: 0.4 → 0.363636 |
 | 229 | Wert ±1 | R.landBlind.von: 350 → 351 |
 | 229 | Wert ±1 | R.landBlind.von: 350 → 349 |
 | 229 | Wert ×1,1 | R.landBlind.von: 350 → 385 |
@@ -900,30 +668,12 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 236 | Wert ×1,1 | R.landBlind.nw.ab60: 473 → 520 |
 | 236 | Wert ±1 | R.landBlind.nw.alter: 60 → 59 |
 | 236 | Wert ×1,1 | R.landBlind.nw.alter: 60 → 66 |
-| 239 | Wert ×1,1 | R.blhBetrag.erw: 951.92 → 1047.112 |
-| 239 | Wert ×1,1 | R.blhBetrag.erw: 951.92 → 865.381818 |
 | 239 | Wert ×1,1 | R.blhBetrag.kind: 476.78 → 524.458 |
 | 239 | Wert ×1,1 | R.blhBetrag.kind: 476.78 → 433.436364 |
-| 245 | Wert ±1 | R.mutter.tag: 13 → 14 |
-| 245 | Wert ×1,1 | R.mutter.tag: 13 → 14 |
-| 245 | Wert ±1 | R.mutter.bas: 210 → 211 |
-| 245 | Wert ±1 | R.mutter.bas: 210 → 209 |
-| 245 | Wert ×1,1 | R.mutter.bas: 210 → 231 |
 | 245 | Wert ±1 | R.mutter.vor: 6 → 7 |
 | 245 | Wert ±1 | R.mutter.vor: 6 → 5 |
 | 245 | Wert ±1 | R.mutter.nach: 8 → 9 |
 | 245 | Wert ±1 | R.mutter.nach: 8 → 7 |
-| 249 | Wert ±1 | R.kkg.2026.tage: 15 → 16 |
-| 249 | Wert ×1,1 | R.kkg.2026.tage: 15 → 17 |
-| 249 | Wert ±1 | R.kkg.2026.ae: 30 → 31 |
-| 249 | Wert ±1 | R.kkg.2026.ae: 30 → 29 |
-| 249 | Wert ×1,1 | R.kkg.2026.ae: 30 → 33 |
-| 249 | Wert ±1 | R.kkg.2026.max: 35 → 36 |
-| 249 | Wert ±1 | R.kkg.2026.max: 35 → 34 |
-| 249 | Wert ×1,1 | R.kkg.2026.max: 35 → 39 |
-| 249 | Wert ±1 | R.kkg.2026.maxAe: 70 → 71 |
-| 249 | Wert ±1 | R.kkg.2026.maxAe: 70 → 69 |
-| 249 | Wert ×1,1 | R.kkg.2026.maxAe: 70 → 77 |
 | 249 | Wert ±1 | R.kkg.2027.tage: 10 → 9 |
 | 249 | Wert ±1 | R.kkg.2027.ae: 20 → 21 |
 | 249 | Wert ×1,1 | R.kkg.2027.ae: 20 → 22 |
@@ -936,8 +686,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 249 | Wert ±1 | R.kkg.satz: 90 → 91 |
 | 249 | Wert ±1 | R.kkg.satz: 90 → 89 |
 | 249 | Wert ×1,1 | R.kkg.satz: 90 → 99 |
-| 249 | Wert ×1,1 | R.kkg.hoechst: 135.63 → 149.193 |
-| 249 | Wert ×1,1 | R.kkg.hoechst: 135.63 → 123.3 |
 | 249 | Wert ×1,1 | R.kkg.hoechst2027: 148.75 → 135.227273 |
 | 252 | Wert ±1 | R.famgeld.betrag: 250 → 251 |
 | 252 | Wert ±1 | R.famgeld.betrag: 250 → 249 |
@@ -1059,7 +807,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 285 | Wert ±1 | R.wbsLand.NI.hoch: 0 → 1 |
 | 286 | Wert ±1 | R.wbsLand.NW.ein: 23540 → 23541 |
 | 286 | Wert ±1 | R.wbsLand.NW.ein: 23540 → 23539 |
-| 286 | Wert ×1,1 | R.wbsLand.NW.ein: 23540 → 25894 |
 | 286 | Wert ±1 | R.wbsLand.NW.zwei: 28350 → 28351 |
 | 286 | Wert ±1 | R.wbsLand.NW.zwei: 28350 → 28349 |
 | 286 | Wert ×1,1 | R.wbsLand.NW.zwei: 28350 → 31185 |
@@ -1201,8 +948,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 314 | Wert ×1,1 | R.wgAbzug.kg[1]: 0.2 → 0.22 |
 | 314 | Wert ×1,1 | R.wgAbzug.kg[1]: 0.2 → 0.181818 |
 | 314 | Wert ±1 | R.wgAbzug.alg[1]: 0 → 1 |
-| 314 | Wert ±1 | R.wgAbzug.eg[0]: 0 → 1 |
-| 314 | Wert ±1 | R.wgAbzug.eg[1]: 0 → 1 |
 | 314 | Wert ±1 | R.wgAbzug.wfbm[0]: 0 → 1 |
 | 314 | Wert ×1,1 | R.wgAbzug.wfbm[1]: 0.1 → 0.11 |
 | 314 | Wert ×1,1 | R.wgAbzug.wfbm[1]: 0.1 → 0.090909 |
@@ -1230,14 +975,7 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 320 | Wert ±1 | R.wgAbzugAuszahlung.ohne[1]: 0 → 1 |
 | 322 | Wert ±1 | R.grundrente.sockel: 100 → 101 |
 | 322 | Wert ±1 | R.grundrente.sockel: 100 → 99 |
-| 322 | Wert ×1,1 | R.grundrente.sockel: 100 → 110 |
-| 322 | Wert ×1,1 | R.grundrente.quote: 0.3 → 0.33 |
-| 322 | Wert ×1,1 | R.grundrente.quote: 0.3 → 0.272727 |
-| 322 | Wert ×1,1 | R.grundrente.max: 0.5 → 0.55 |
-| 322 | Wert ×1,1 | R.grundrente.max: 0.5 → 0.454545 |
 | 325 | Wert ±1 | R.vorsorge.sockel: 100 → 99 |
-| 325 | Wert ×1,1 | R.vorsorge.sockel: 100 → 110 |
-| 325 | Wert ×1,1 | R.vorsorge.quote: 0.3 → 0.33 |
 | 325 | Wert ×1,1 | R.vorsorge.quote: 0.3 → 0.272727 |
 | 325 | Wert ×1,1 | R.vorsorge.max: 0.5 → 0.454545 |
 | 327 | Wert ±1 | R.rag.1947: 1 → 2 |
@@ -1266,21 +1004,8 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 327 | Wert ×1,1 | R.rag.1958: 12 → 13 |
 | 327 | Wert ±1 | R.rag.1959: 14 → 15 |
 | 327 | Wert ×1,1 | R.rag.1959: 14 → 15 |
-| 327 | Wert ±1 | R.rag.1961: 18 → 19 |
-| 327 | Wert ±1 | R.rag.1961: 18 → 17 |
-| 327 | Wert ×1,1 | R.rag.1961: 18 → 20 |
 | 327 | Wert ±1 | R.rag.1962: 20 → 21 |
 | 327 | Wert ±1 | R.rag.1962: 20 → 19 |
-| 327 | Wert ±1 | R.rag.1963: 22 → 23 |
-| 327 | Wert ±1 | R.rag.1963: 22 → 21 |
-| 327 | Wert ×1,1 | R.rag.1963: 22 → 24 |
-| 332 | Wert ±1 | R.uvg.bis11: 299 → 300 |
-| 332 | Wert ±1 | R.uvg.bis11: 299 → 298 |
-| 332 | Wert ×1,1 | R.uvg.bis11: 299 → 329 |
-| 332 | Wert ±1 | R.uvg.bis17: 394 → 395 |
-| 332 | Wert ×1,1 | R.uvg.bis17: 394 → 433 |
-| 332 | Wert ±1 | R.uvg.min12: 600 → 601 |
-| 332 | Wert ×1,1 | R.uvg.min12: 600 → 660 |
 | 332 | Wert ×1,1 | R.uvg.wk: 102.5 → 112.75 |
 | 332 | Wert ×1,1 | R.uvg.wk: 102.5 → 93.181818 |
 | 332 | Wert ±1 | R.uvg.azubi: 100 → 101 |
@@ -1289,9 +1014,7 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 332 | Wert ×1,1 | R.uvg.haelfte: 0.5 → 0.55 |
 | 335 | Wert ±1 | R.uzWG.kind: 250 → 251 |
 | 335 | Wert ±1 | R.uzWG.kind: 250 → 249 |
-| 335 | Wert ×1,1 | R.uzWG.kind: 250 → 275 |
 | 335 | Wert ±1 | R.uzWG.ex: 500 → 499 |
-| 335 | Wert ×1,1 | R.uzWG.ex: 500 → 550 |
 | 338 | Wert ±1 | R.autoPruefen: 15000 → 15001 |
 | 338 | Wert ×1,1 | R.autoPruefen: 15000 → 16500 |
 | 361 | Wert ±1 | R.bafoeg.freiAllein: 1690 → 1689 |
@@ -1305,11 +1028,7 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 361 | Wert ×1,1 | R.bafoeg.anrechFreiKind: 0.05 → 0.055 |
 | 361 | Wert ×1,1 | R.bafoeg.anrechFreiKind: 0.05 → 0.045455 |
 | 361 | Wert ×1,1 | R.bafoeg.bedarfMax: 1088 → 1197 |
-| 361 | Wert ±1 | R.bafoeg.bwzMonate: 12 → 13 |
-| 361 | Wert ±1 | R.bafoeg.bwzMonate: 12 → 11 |
-| 361 | Wert ×1,1 | R.bafoeg.bwzMonate: 12 → 13 |
 | 361 | Wert ±1 | R.bafoeg.vermBis29: 15000 → 15001 |
-| 361 | Wert ×1,1 | R.bafoeg.vermBis29: 15000 → 16500 |
 | 361 | Wert ±1 | R.bafoeg.vermAb30: 45000 → 45001 |
 | 361 | Wert ±1 | R.bafoeg.vermAb30: 45000 → 44999 |
 | 361 | Wert ×1,1 | R.bafoeg.vermAb30: 45000 → 49500 |
@@ -1322,15 +1041,12 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 361 | Wert ×1,1 | R.bafoeg.minZahlung: 10 → 11 |
 | 362 | Wert ±1 | R.bafoeg.grund: 475 → 476 |
 | 362 | Wert ±1 | R.bafoeg.grund: 475 → 474 |
-| 362 | Wert ×1,1 | R.bafoeg.grund: 475 → 523 |
 | 362 | Wert ±1 | R.bafoeg.wohnEltern: 59 → 60 |
 | 362 | Wert ±1 | R.bafoeg.wohnEltern: 59 → 58 |
 | 362 | Wert ×1,1 | R.bafoeg.wohnEltern: 59 → 65 |
 | 362 | Wert ±1 | R.bafoeg.wohnAus: 380 → 381 |
 | 362 | Wert ±1 | R.bafoeg.wohnAus: 380 → 379 |
-| 362 | Wert ×1,1 | R.bafoeg.wohnAus: 380 → 418 |
 | 362 | Wert ±1 | R.bafoeg.kvStud: 137 → 138 |
-| 362 | Wert ×1,1 | R.bafoeg.kvStud: 137 → 151 |
 | 362 | Wert ±1 | R.bafoeg.kvAb30: 233 → 234 |
 | 362 | Wert ±1 | R.bafoeg.kvAb30: 233 → 232 |
 | 362 | Wert ×1,1 | R.bafoeg.kvAb30: 233 → 256 |
@@ -1344,43 +1060,11 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 362 | Wert ±1 | R.bafoeg.freiEigenPartner: 850 → 851 |
 | 362 | Wert ±1 | R.bafoeg.freiEigenPartner: 850 → 849 |
 | 362 | Wert ×1,1 | R.bafoeg.freiEigenPartner: 850 → 935 |
-| 363 | Wert ±1 | R.pflege.geld.4: 800 → 801 |
-| 363 | Wert ±1 | R.pflege.geld.4: 800 → 799 |
-| 363 | Wert ×1,1 | R.pflege.geld.4: 800 → 880 |
 | 375 | Wert ±1 | R.pflegeUnterst.wohngruppe: 224 → 225 |
 | 375 | Wert ±1 | R.pflegeUnterst.wohngruppe: 224 → 223 |
-| 379 | Wert ×1,1 | R.beh.pausch.20: 384 → 422 |
-| 379 | Wert ±1 | R.beh.pausch.30: 620 → 621 |
-| 379 | Wert ±1 | R.beh.pausch.30: 620 → 619 |
-| 379 | Wert ×1,1 | R.beh.pausch.30: 620 → 682 |
-| 379 | Wert ±1 | R.beh.pausch.40: 860 → 861 |
-| 379 | Wert ±1 | R.beh.pausch.40: 860 → 859 |
-| 379 | Wert ×1,1 | R.beh.pausch.40: 860 → 946 |
-| 379 | Wert ±1 | R.beh.pausch.50: 1140 → 1141 |
-| 379 | Wert ±1 | R.beh.pausch.50: 1140 → 1139 |
-| 379 | Wert ×1,1 | R.beh.pausch.50: 1140 → 1254 |
-| 379 | Wert ±1 | R.beh.pausch.60: 1440 → 1441 |
-| 379 | Wert ±1 | R.beh.pausch.60: 1440 → 1439 |
-| 379 | Wert ±1 | R.beh.pausch.70: 1780 → 1781 |
-| 379 | Wert ×1,1 | R.beh.pausch.70: 1780 → 1958 |
-| 379 | Wert ±1 | R.beh.pausch.80: 2120 → 2121 |
-| 379 | Wert ±1 | R.beh.pausch.80: 2120 → 2119 |
-| 379 | Wert ×1,1 | R.beh.pausch.80: 2120 → 2332 |
-| 379 | Wert ±1 | R.beh.pausch.90: 2460 → 2459 |
-| 379 | Wert ×1,1 | R.beh.pausch.90: 2460 → 2706 |
-| 379 | Wert ±1 | R.beh.pausch.100: 2840 → 2841 |
-| 379 | Wert ±1 | R.beh.pausch.100: 2840 → 2839 |
-| 379 | Wert ×1,1 | R.beh.pausch.100: 2840 → 3124 |
-| 379 | Wert ±1 | R.beh.pausch.H: 7400 → 7401 |
-| 379 | Wert ±1 | R.beh.pausch.H: 7400 → 7399 |
 | 380 | Wert ±1 | R.beh.grundfreibetrag: 12348 → 12349 |
 | 380 | Wert ±1 | R.beh.grundfreibetrag: 12348 → 12347 |
 | 380 | Wert ×1,1 | R.beh.grundfreibetrag: 12348 → 13583 |
-| 381 | Wert ±1 | R.beh.blind.blind: 809 → 810 |
-| 381 | Wert ±1 | R.beh.blind.blind: 809 → 808 |
-| 381 | Wert ×1,1 | R.beh.blind.blind: 809 → 890 |
-| 381 | Wert ×1,1 | R.beh.blind.hoch: 242.7 → 266.97 |
-| 381 | Wert ×1,1 | R.beh.blind.hoch: 242.7 → 220.636364 |
 | 381 | Wert ×1,1 | R.beh.blind.kuerzBlind: 159.62 → 175.582 |
 | 381 | Wert ×1,1 | R.beh.blind.kuerzHoch: 159.62 → 175.582 |
 | 382 | Wert ×1,1 | R.beh.verbrauch: 42 → 46 |
@@ -1395,7 +1079,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 387 | Wert ±1 | R.wbs.ein: 17500 → 17501 |
 | 387 | Wert ×1,1 | R.wbs.ein: 17500 → 19250 |
 | 387 | Wert ±1 | R.wbs.zwei: 27500 → 27501 |
-| 387 | Wert ±1 | R.wbs.zwei: 27500 → 27499 |
 | 387 | Wert ×1,1 | R.wbs.zwei: 27500 → 30250 |
 | 387 | Wert ±1 | R.wbs.weitere: 5000 → 5001 |
 | 387 | Wert ±1 | R.wbs.weitere: 5000 → 4999 |
@@ -1403,7 +1086,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 387 | Wert ±1 | R.wbs.kind: 1300 → 1301 |
 | 387 | Wert ±1 | R.wbs.maxEin: 28300 → 28301 |
 | 387 | Wert ±1 | R.wbs.maxEin: 28300 → 28299 |
-| 387 | Wert ×1,1 | R.wbs.maxEin: 28300 → 31130 |
 | 387 | Wert ±1 | R.wbs.maxZwei: 43200 → 43201 |
 | 387 | Wert ±1 | R.wbs.maxZwei: 43200 → 43199 |
 | 387 | Wert ±1 | R.wbs.maxWeitere: 10700 → 10701 |
@@ -1412,8 +1094,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 387 | Wert ±1 | R.wbs.maxKind: 3200 → 3201 |
 | 387 | Wert ±1 | R.wbs.maxKind: 3200 → 3199 |
 | 387 | Wert ×1,1 | R.wbs.maxKind: 3200 → 3520 |
-| 387 | Wert ×1,1 | R.wbs.maxAbzug: 0.3 → 0.33 |
-| 387 | Wert ×1,1 | R.wbs.maxAbzug: 0.3 → 0.272727 |
 | 390 | Wert ±1 | R.wbs.schwerbFreiHoch: 4500 → 4501 |
 | 390 | Wert ×1,1 | R.wbs.schwerbFreiHoch: 4500 → 4950 |
 | 390 | Wert ±1 | R.wbs.schwerbFreiPflege: 2100 → 2101 |
@@ -1487,7 +1167,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 819 | Vergleich | derive: >= → > in „const uzAn = ['k1', 'k2', 'k3', 'ex', 'exk'].indexOf(inp.uzAn) >= 0 ? inp.uzAn : '';“ |
 | 825 | Vergleich | derive: > → >= in „const kindEink = kids + young > 0 ? num(inp.kindEink) : 0;“ |
 | 828 | Vergleich | derive: > → >= in „const waisen = kids + young > 0 ? num(inp.waisen) : 0;“ |
-| 831 | Vergleich | derive: >= → > in „const uvgPartner = adults === 2 && ['neu', 'ehe', 'eltern'].indexOf(inp.uvgPartner) >= 0 ? inp.uvgPartner : ''“ |
 | 833 | Vergleich | derive: > → >= in „const uvgWechsel = kids > 0 && !!inp.uvgWechsel;“ |
 | 863 | Vergleich | derive: > → >= in „const unterhaltDirekt = adults === 1 && kids > 0 && !blank(inp.unterhalt) && unterhalt < uvgHoch;“ |
 | 863 | Vergleich | derive: < → <= in „const unterhaltDirekt = adults === 1 && kids > 0 && !blank(inp.unterhalt) && unterhalt < uvgHoch;“ |
@@ -1498,21 +1177,17 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 894 | Vergleich | derive: >= → > in „if (kidsU6 >= 1 \|\| (unter16 >= 2 && unter16 <= 3)) p = Math.max(p, R.mehr.ae36);“ |
 | 894 | Vergleich | derive: <= → < in „if (kidsU6 >= 1 \|\| (unter16 >= 2 && unter16 <= 3)) p = Math.max(p, R.mehr.ae36);“ |
 | 899 | Vergleich | derive: >= → > in „if (kidsU6 === 0 && (kids - kids14 >= 1 \|\| kids >= 2) && p < R.mehr.ae36) mehrAEhoch = Math.min(R.mehr.ae36, R“ |
-| 899 | Vergleich | derive: >= → > in „if (kidsU6 === 0 && (kids - kids14 >= 1 \|\| kids >= 2) && p < R.mehr.ae36) mehrAEhoch = Math.min(R.mehr.ae36, R“ |
 | 899 | Vergleich | derive: < → <= in „if (kidsU6 === 0 && (kids - kids14 >= 1 \|\| kids >= 2) && p < R.mehr.ae36) mehrAEhoch = Math.min(R.mehr.ae36, R“ |
 | 914 | Vergleich | derive: >= → > in „if (jahr >= 1900 && jahr <= 2010) {“ |
 | 914 | Vergleich | derive: <= → < in „if (jahr >= 1900 && jahr <= 2010) {“ |
 | 915 | Vergleich | derive: >= → > in „const ragJahre = jahr < 1947 ? 65 : jahr >= 1964 ? 67 : 65 + R.rag[jahr] / 12;“ |
 | 918 | Vergleich | derive: <= → < in „alterGrenz = !alter && jahr + ragJahre <= heute;“ |
 | 920 | Vergleich | gr: < → <= in „const gr = (a) => (a < 30 ? '<30' : a < 40 ? '30-39' : a < 50 ? '40-49' : '50+'); // vollendete Lebensjahre“ |
-| 920 | Vergleich | gr: < → <= in „const gr = (a) => (a < 30 ? '<30' : a < 40 ? '30-39' : a < 50 ? '40-49' : '50+'); // vollendete Lebensjahre“ |
-| 920 | Vergleich | gr: < → <= in „const gr = (a) => (a < 30 ? '<30' : a < 40 ? '30-39' : a < 50 ? '40-49' : '50+'); // vollendete Lebensjahre“ |
 | 947 | Vergleich | derive: > → >= in „return a + Math.min(anders, lohn > 0 ? Math.max(0, R.versPauschale - lohn) : R.versPauschale);“ |
 | 949 | Vergleich | derive: > → >= in „: sumIf((a, b) => a !== 'lohn' && a !== 'ohne' && b > 0 ? Math.min(b, R.versPauschale) : 0),“ |
 | 967 | Vergleich | derive: > → >= in „mieteGegeben: !blank(inp.miete) && num(inp.miete) > 0,“ |
 | 969 | Vergleich | derive: > → >= in „heizkosten: num(inp.heizkosten) > 0 && num(inp.heizkosten) < num(inp.miete) ? num(inp.heizkosten) : 0,“ |
 | 969 | Vergleich | derive: < → <= in „heizkosten: num(inp.heizkosten) > 0 && num(inp.heizkosten) < num(inp.miete) ? num(inp.heizkosten) : 0,“ |
-| 971 | Vergleich | derive: >= → > in „algZeit: !!inp.algZeit, algMonate: [12, 16, 20, 24, 30, 36, 48].indexOf(Number(inp.algMonate)) >= 0 ? Number(i“ |
 | 974 | Vergleich | derive: >= → > in „lohnVorher: num(inp.lohnVorher), alterJahre: jahr >= 1900 && jahr <= 2010 ? heute - jahr - 0.5 : 0,“ |
 | 974 | Vergleich | derive: <= → < in „lohnVorher: num(inp.lohnVorher), alterJahre: jahr >= 1900 && jahr <= 2010 ? heute - jahr - 0.5 : 0,“ |
 | 995 | Vergleich | derive: > → >= in „kidsAlter: !!inp.kidsAlter \|\| (kids > 0 && kidsU6 === kids),“ |
@@ -1521,14 +1196,12 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 1003 | Vergleich | derive: <= → < in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
 | 1003 | Vergleich | derive: < → <= in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
 | 1008 | Vergleich | derive: >= → > in „bhPerson: ['minder', 'erwVor25', 'erwNach25'].indexOf(inp.bhPerson) >= 0 ? inp.bhPerson : '',“ |
-| 1022 | Vergleich | derive: >= → > in „pflegeHeim: inp.pflegeOrt === 'heim' && pg >= 1,“ |
 | 1024 | Vergleich | derive: >= → > in „paarAlter: adults === 2 && ['ja', 'nein', 'weiss'].indexOf(inp.paarAlter) >= 0 ? inp.paarAlter : '',“ |
 | 1038 | Vergleich | sgb2Freibetrag: > → >= in „if (b > 100) f += 0.2 * (Math.min(b, 520) - 100);“ |
 | 1039 | Vergleich | sgb2Freibetrag: > → >= in „if (b > 520) f += 0.3 * (Math.min(b, 1000) - 520);“ |
 | 1040 | Vergleich | sgb2Freibetrag: > → >= in „if (b > 1000) f += 0.1 * (Math.min(b, cap) - 1000);“ |
 | 1049 | Vergleich | sgb2Freibetrag2b: > → >= in „if (b > 520) f += 0.3 * (Math.min(b, 1000) - 520);“ |
 | 1050 | Vergleich | sgb2Freibetrag2b: > → >= in „if (b > 1000) f += 0.1 * (Math.min(b, cap) - 1000);“ |
-| 1071 | Vergleich | unterhaltAnrechenbar: > → >= in „const pauschaleSchon = (h.vPausch \|\| 0) > 0 \|\| (h.erwerb && h.brutto - (h.brutto2 \|\| 0) >= R.versPauschale);“ |
 | 1071 | Vergleich | unterhaltAnrechenbar: >= → > in „const pauschaleSchon = (h.vPausch \|\| 0) > 0 \|\| (h.erwerb && h.brutto - (h.brutto2 \|\| 0) >= R.versPauschale);“ |
 | 1072 | Vergleich | unterhaltAnrechenbar: > → >= in „return Math.max(0, anr - (kgUeber > 0 && !pauschaleSchon && !ohnePauschale ? Math.min(kgUeber, R.versPauschale“ |
 | 1137 | Vergleich | anteilig: > → >= in „const anteilig = () => pers.map((x) => (sumB > 0 ? h.netto * x[1] / sumB : h.netto / pers.length));“ |
@@ -1552,7 +1225,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 1349 | Vergleich | wgEinkommen: > → >= in „const kindAbzugPess = (h.kindEink \|\| 0) > h.minijob ? R.wgKindFrei : kindAbzug;“ |
 | 1365 | Vergleich | wgVorsichtig: > → >= in „if (h.vermoegen > R.wohngeld.vermoegenErste + R.wohngeld.vermoegenJeWeitere * (h.persons - 1)) return 0;“ |
 | 1369 | Vergleich | wgVorsichtig: >= → > in „return w >= WG_MIN_ROH ? wgUeber12(h.persons, w, M) : 0;“ |
-| 1380 | Vergleich | wohngeld0: > → >= in „if (h.vermoegen > vermLimit) return mk(id, 'nein', 'vermHoch', [['wohngeld.verm', { n: h.persons, limit: eur(v“ |
 | 1386 | Vergleich | wohngeld0: <= → < in „if (h.miete <= 0) return mk(id, 'nein', 'vorausFehlt', [['wohngeld.keineMiete']]);“ |
 | 1395 | Vergleich | wohngeld0: > → >= in „if (yOpt > yMaxHi) return mk(id, 'nein', 'einkoHoch', [['wohngeld.hoch'], grenze].concat(unb));“ |
 | 1397 | Vergleich | wohngeld0: <= → < in „let level = yPess <= yMaxLo ? 'ja' : 'vielleicht';“ |
@@ -1564,7 +1236,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 1487 | Vergleich | kizRechnung: <= → < in „const vermGrenze = h.persons <= 2 ? R.kiz.vermZwei : R.kiz.vermDrei + R.kiz.vermJeWeiteres * (h.persons - 3);“ |
 | 1496 | Vergleich | kizRechnung: < → <= in „if (vermUeber > 0 && minBrutto < minEink) return vermNein();“ |
 | 1497 | Vergleich | kizRechnung: < → <= in „if (minBrutto < minEink && h.selbst) return mk(id, 'vielleicht', 'vielleicht', [['kiz.minEinkSelbst', { min: e“ |
-| 1498 | Vergleich | kizRechnung: < → <= in „if (minBrutto < minEink) return mk(id, 'nein', 'minEink', [['kiz.minEink', { min: eur(minEink) }]]);“ |
 | 1511 | Vergleich | kizRechnung0: > → >= in „const pe = (h.pers \|\| []).filter((x) => x[1] > 0);“ |
 | 1512 | Vergleich | kizRechnung0: > → >= in „const rentnerAllein = h.adults === 1 && h.alter && pe.length > 0 && pe.every((x) => x[0] === 'rente');“ |
 | 1530 | Vergleich | kizRechnung0: > → >= in „const keEins = (h.kids14 \|\| 0) + (h.young \|\| 0) === 1 && (h.kindEink \|\| 0) > h.minijob“ |
@@ -1583,13 +1254,11 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 1655 | Vergleich | ggeldRechnung: > → >= in „const nurRente = (h.pers \|\| []).length > 0 && h.pers.every((x) => x[0] === 'rente' \|\| !(x[1] > 0)) && h.art1 =“ |
 | 1655 | Vergleich | ggeldRechnung: > → >= in „const nurRente = (h.pers \|\| []).length > 0 && h.pers.every((x) => x[0] === 'rente' \|\| !(x[1] > 0)) && h.art1 =“ |
 | 1677 | Vergleich | ggeldRechnung: > → >= in „if (h.adults === 2 \|\| h.children > 0) return mk(id, 'vielleicht', 'vielleicht', [['ggeld.ausbildungFamilie'], “ |
-| 1689 | Vergleich | ggeldRechnung: > → >= in „if (h.vermoegen > schon) return mk(id, 'nein', 'vermHoch', [['ggeld.verm', { schon: eur(schon) }]].concat(verm“ |
 | 1700 | Vergleich | ggeldRechnung: < → <= in „const u25 = eltern && h.adults === 1 && h.children === 0 && h.alterJahre && h.alterJahre < 25;“ |
 | 1707 | Vergleich | ggeldRechnung: > → >= in „const u25Ausn = eltern && h.adults === 1 && h.alterJahre && h.alterJahre < 25 && (h.schwanger \|\| h.baby === 'b“ |
 | 1720 | Vergleich | ggeldRechnung: > → >= in „if (h.ausbildung === 'kind' && h.young > 0) r = hm(r, 'ggeld.kindStudium');“ |
 | 1726 | Vergleich | ggeldRechnung: > → >= in „if ((h.kids > 0 \|\| h.young > 0) && (r.level === 'ja' \|\| r.level === 'vielleicht')) r = mk(r.id, r.level, r.hl,“ |
 | 1726 | Vergleich | ggeldRechnung: > → >= in „if ((h.kids > 0 \|\| h.young > 0) && (r.level === 'ja' \|\| r.level === 'vielleicht')) r = mk(r.id, r.level, r.hl,“ |
-| 1728 | Vergleich | ggeldRechnung: > → >= in „const r2 = vMin && h.vermoegen > vMin ? hoechstensMoeglich(r, h.adults === 2 ? 'ggeld.vermAlter' : 'ggeld.verm“ |
 | 1736 | Vergleich | ggeldRechnung: > → >= in „const r3 = kindNurEM(h) && r2.level === 'nein' && r2.hl === 'einkoHoch' && (h.kindEink \|\| 0) > 0“ |
 | 1748 | Vergleich | kindOhneKiz: > → >= in „const kindOhneKiz = (h) => sozialamtKind(h) \|\| (kindNurEM(h) && h.bhPerson === 'erwVor25' && h.young > 0);“ |
 | 1764 | Vergleich | ggeldRechnung0: > → >= in „h.kids > 0 && h.land && h.land !== 'BY' ? [['ggeld.schulbuch']] : [], h.miete > 0 ? [['kdu.angemessen']] : [])“ |
@@ -1607,8 +1276,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 1827 | Vergleich | wegeLage: >= → > in „else if (a.kzReicht && h.children > 0 && -d <= R.kiz.erweitert + P && haushaltsFreibetrag(h) >= R.kiz.erweiter“ |
 | 1832 | Vergleich | wegeLage: > → >= in „const key = a.kzOffen ? (a.wg > 0 \|\| a.wgOffen ? 'ggeld.vorrang' : 'ggeld.vorrangKiz') : 'ggeld.vorrangWg';“ |
 | 1849 | Vergleich | bildungTeilhabe: > → >= in „const nurJung = h.kids === 0 && h.young > 0;“ |
-| 1853 | Vergleich | bildungTeilhabe: > → >= in „let betreuung = (h.kidsU6 > 0 ? [['but.kita']] : []).concat(h.kids > h.kidsU6 ? [['but.hort']] : []);“ |
-| 1853 | Vergleich | bildungTeilhabe: > → >= in „let betreuung = (h.kidsU6 > 0 ? [['but.kita']] : []).concat(h.kids > h.kidsU6 ? [['but.hort']] : []);“ |
 | 1855 | Vergleich | bildungTeilhabe: > → >= in „: h.young === 0 && h.kids > 0 && h.kidsU6 === h.kids ? ['but.inhaltKlein', { teil: eur(R.but.teilhabeMonat) }]“ |
 | 1909 | Vergleich | uvgKarte: > → >= in „if (!(h.waisen > 0)) return mk(id, 'nein', 'vorausFehlt', [['uvg.unterhalt']]);“ |
 | 1924 | Vergleich | uvgKarte: > → >= in „const kindTx = h.kindEink > 0 && h.kids14 > 0 ? [['uvg.kindEink', { wk: eur(R.uvg.wk), az: eur(R.uvg.azubi) }]“ |
@@ -1617,17 +1284,12 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 1931 | Vergleich | uvgKarte: > → >= in „if (h.uvgKindAnr > 0 && anr + h.uvgKindAnr >= hoch) return mk(id, 'nein', 'vorausFehlt', [['uvg.kindEinkGenug'“ |
 | 1931 | Vergleich | uvgKarte: >= → > in „if (h.uvgKindAnr > 0 && anr + h.uvgKindAnr >= hoch) return mk(id, 'nein', 'vorausFehlt', [['uvg.kindEinkGenug'“ |
 | 1937 | Vergleich | uvgKarte: > → >= in „const teil = anr > 0 ? [h.waisen > 0 ? ['uvg.teilW', { u: eur(anr) }] : ['uvg.teil', { u: eur(anr) }]] : [];“ |
-| 1937 | Vergleich | uvgKarte: > → >= in „const teil = anr > 0 ? [h.waisen > 0 ? ['uvg.teilW', { u: eur(anr) }] : ['uvg.teil', { u: eur(anr) }]] : [];“ |
 | 1944 | Vergleich | uvgKarte: > → >= in „if (h.uvgKindAnr > 0 \|\| (kindTx.length && h.kids === 1 && h.kindEink > R.uvg.wk)) return mk(id, 'vielleicht', “ |
 | 1968 | Vergleich | gsaEinkommen: > → >= in „const nettos = pers.map((x) => (h.liste ? x[2] : sumB > 0 ? h.netto * x[1] / sumB : h.netto / pers.length));“ |
 | 2029 | Vergleich | hilfeLebensunterhalt: > → >= in „const rente2 = h.liste ? (h.pers \|\| []).some((x) => x[5] === 2 && x[0] === 'rente' && x[1] > 0) : h.art2 === '“ |
-| 2032 | Vergleich | hilfeLebensunterhalt: > → >= in „const kinder = (h.adults === 1 \|\| (h.adults === 2 && h.alter)) && h.kids > 0 && gsaOk && !kindNurEM(h);“ |
 | 2047 | Vergleich | hilfeLebensunterhalt: < → <= in „kindEigen < R.regelbedarf.kind0 + h.miete / h.persons - R.grundsicherung.sicherAb;“ |
 | 2055 | Vergleich | hilfeLebensunterhalt: < → <= in „if (base.level === 'nein' \|\| base.level === 'na') return mk(id, base.level, base.hl, base.tx.filter((t) => HLU“ |
-| 2063 | Vergleich | hilfeLebensunterhalt: > → >= in „if (h.kids14 > 0 \|\| h.young > 0) return ohneBetrag('hlu.kind15');“ |
-| 2063 | Vergleich | hilfeLebensunterhalt: > → >= in „if (h.kids14 > 0 \|\| h.young > 0) return ohneBetrag('hlu.kind15');“ |
 | 2066 | Vergleich | hilfeLebensunterhalt: < → <= in „const r = mk(id, 'vielleicht', 'vielleicht', [[lage]].concat(base.tx.filter((t) => HLU_WEG.indexOf(t[0]) < 0),“ |
-| 2100 | Vergleich | grundsicherungAlter: > → >= in „if (vermSGB12(h) > schon) return mk(id, 'nein', 'vermHoch', [['gsa.verm', { schon: eur(schon) }]].concat(vermB“ |
 | 2128 | Vergleich | grundsicherungAlter: > → >= in „const hatRente = (h.pers \|\| []).some((x) => x[0] === 'rente' && x[1] > 0);“ |
 | 2138 | Vergleich | grundsicherungAlter: > → >= in „!eigen && h.miete > 0 ? [['kdu.angemessen']] : []);“ |
 | 2152 | Vergleich | grundsicherungAlter: >= → > in „if (luecke >= R.grundsicherung.sicherAb) {“ |
@@ -1637,8 +1299,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 2155 | Vergleich | grundsicherungAlter: >= → > in „const sicher = ja && lueckeN >= R.grundsicherung.sicherAb;“ |
 | 2156 | Vergleich | grundsicherungAlter: >= → > in „r = mk(id, sicher ? 'ja' : 'vielleicht', sicher ? 'ja' : 'vielleicht', bedarfTx(lueckeN >= R.grundsicherung.si“ |
 | 2157 | Vergleich | grundsicherungAlter: > → >= in „} else if (luecke > -(R.grundsicherung.knappPuffer + offen + pvOffen + (eigen \|\| h.kidsAlter ? 0 : Math.max(0,“ |
-| 2164 | Vergleich | grundsicherungAlter: > → >= in „if (!eigen && h.adults === 2 && ((h.erwerb2 && h.brutto2 > 0) \|\| h.art2 === 'alg' \|\| h.young > 0 \|\| h.kids14 >“ |
-| 2164 | Vergleich | grundsicherungAlter: > → >= in „if (!eigen && h.adults === 2 && ((h.erwerb2 && h.brutto2 > 0) \|\| h.art2 === 'alg' \|\| h.young > 0 \|\| h.kids14 >“ |
 | 2164 | Vergleich | grundsicherungAlter: > → >= in „if (!eigen && h.adults === 2 && ((h.erwerb2 && h.brutto2 > 0) \|\| h.art2 === 'alg' \|\| h.young > 0 \|\| h.kids14 >“ |
 | 2201 | Vergleich | bafZahl: >= → > in „const bafZahl = (bedarf, anr) => { const x = Math.round(bedarf - anr); return x >= BAF.minZahlung ? x : 0; };“ |
 | 2204 | Vergleich | bafBedarf: >= → > in „const famMoeglich = !ich \|\| h.adults === 2 \|\| !(h.alterJahre >= 25);“ |
@@ -1655,25 +1315,18 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 2365 | Vergleich | bafoeg0: <= → < in „if (kleinste <= bafoegNullGrenze(R.bafoeg.bedarfMax)) {“ |
 | 2385 | Vergleich | bafoeg0: > → >= in „if (vermUeber / R.bafoeg.bwzMonate > bafoegNullGrenze(bedarfIch)) return mk(id, 'nein', 'vermHoch', [['bafoeg.“ |
 | 2389 | Vergleich | bafoeg0: > → >= in „if (vermUeber > 0) return mk(id, 'vielleicht', 'vielleicht', [['bafoeg.vermTeil', { verm: eur(vermGrenze), mon“ |
-| 2390 | Vergleich | bafoeg0: > → >= in „if (vermUeberMax > 0) return mk(id, 'vielleicht', 'vielleicht', [['bafoeg.vermEvtl', { verm: eur(vermBasis), m“ |
-| 2430 | Vergleich | hatBeh: > → >= in „const hatBeh = (h) => !!(h.bhPerson \|\| gdbEff(h) \|\| h.gdbAntrag \|\| h.erwerbsgemindert \|\| h.pflegegrad > 0 \|\| h“ |
 | 2464 | Vergleich | erwerbsminderungsrente: > → >= in „const hatRente = (h.pers \|\| []).some((x) => x[0] === 'rente' && x[1] > 0);“ |
-| 2476 | Vergleich | emrenteJung: >= → > in „if (!h.emStd && h.wfbm) return h.wfbmJahre >= 20 ? mk(id, 'ja', 'ja', [['emrente.wfbm20']]) : mk(id, 'vielleic“ |
 | 2486 | Vergleich | emrenteJung: >= → > in „if (h.wfbm) return h.wfbmJahre >= 20 ? mk(id, 'ja', 'ja', [[art], ['emrente.wfbm20'], emHinzuTx(h)]) : mk(id, “ |
 | 2500 | Vergleich | nettoSpanne: <= → < in „const nettoSpanne = (b, nettoIII) => [R.alg.netto[0], Math.max(b <= R.alg.kleinBis ? R.alg.nettoKlein : R.alg.“ |
 | 2500 | Vergleich | nettoSpanne: > → >= in „const nettoSpanne = (b, nettoIII) => [R.alg.netto[0], Math.max(b <= R.alg.kleinBis ? R.alg.nettoKlein : R.alg.“ |
 | 2521 | Vergleich | alg10: > → >= in „if (h.art1 === 'alg' \|\| (h.adults === 2 && h.art2 === 'alg') \|\| (h.pers \|\| []).some((x) => x[0] === 'alg' && x“ |
-| 2539 | Vergleich | alg10: > → >= in „if (h.lohnVorher > 0 && h.lohnVorher <= h.minijob) return mk(id, 'vielleicht', 'vielleicht', [['alg1.minijob',“ |
-| 2539 | Vergleich | alg10: <= → < in „if (h.lohnVorher > 0 && h.lohnVorher <= h.minijob) return mk(id, 'vielleicht', 'vielleicht', [['alg1.minijob',“ |
 | 2546 | Vergleich | alg10: > → >= in „const algAlterOffen = h.adults === 2 && R.alg.dauer.some((r) => r[1] > 0 && h.algMonate >= r[0]);“ |
 | 2546 | Vergleich | alg10: >= → > in „const algAlterOffen = h.adults === 2 && R.alg.dauer.some((r) => r[1] > 0 && h.algMonate >= r[0]);“ |
-| 2548 | Vergleich | alg10: >= → > in „const row = R.alg.dauer.find((r) => h.algMonate >= r[0] && h.alterJahre >= r[1]);“ |
 | 2548 | Vergleich | alg10: >= → > in „const row = R.alg.dauer.find((r) => h.algMonate >= r[0] && h.alterJahre >= r[1]);“ |
 | 2551 | Vergleich | alg10: > → >= in „if (h.lohnVorher > 0) {“ |
 | 2572 | Vergleich | alg10: >= → > in „tx.push(lo >= hi ? ['schaetz.eins', { a: eur(hi) }] : ['schaetz.spanne', { a: eur(lo), b: eur(hi) }]);“ |
 | 2587 | Vergleich | krankengeld: > → >= in „if (h.art1 === 'kg' \|\| (h.adults === 2 && h.art2 === 'kg') \|\| (h.pers \|\| []).some((x) => x[0] === 'kg' && x[1]“ |
 | 2593 | Vergleich | krankengeld: > → >= in „if (h.lohnVorher > 0 && h.lohnVorher <= h.minijob) return mk(id, 'nein', 'vorausFehlt', [['krank.minijob', { m“ |
-| 2593 | Vergleich | krankengeld: <= → < in „if (h.lohnVorher > 0 && h.lohnVorher <= h.minijob) return mk(id, 'nein', 'vorausFehlt', [['krank.minijob', { m“ |
 | 2599 | Vergleich | krankengeld: > → >= in „const rente = (h.pers \|\| []).some((x, i) => x[0] === 'rente' && x[1] > 0 && (h.liste ? x[5] : i + 1) === 1);“ |
 | 2600 | Vergleich | krankengeld: >= → > in „if (rente) tx.unshift([h.heute >= 2027 ? 'krank.rente27' : 'krank.rente']);“ |
 | 2601 | Vergleich | krankengeld: >= → > in „if (h.heute >= 2027) tx.push(['krank.ende27']);“ |
@@ -1697,38 +1350,26 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 2844 | Vergleich | blindenhilfe: >= → > in „if (h.pflegegrad >= 2) tx.push(['blh.pflege']);“ |
 | 2872 | Vergleich | asylbewerber0: > → >= in „const lohnNetto = h.erwerb \|\| h.erwerb2 ? (h.pers \|\| []).reduce((a, x) => a + (x[0] === 'lohn' ? (h.liste ? x[“ |
 | 2880 | Vergleich | asylbewerber0: < → <= in „if (lueckeHoch < -R.grundsicherung.knappPuffer) return mk(id, 'nein', 'einkoHoch', tx);“ |
-| 2882 | Vergleich | asylbewerber0: > → >= in „if (vermUeber > 0 \|\| h.netto > 0 \|\| luecke < R.grundsicherung.sicherAb) return mk(id, 'vielleicht', 'vielleich“ |
-| 2882 | Vergleich | asylbewerber0: > → >= in „if (vermUeber > 0 \|\| h.netto > 0 \|\| luecke < R.grundsicherung.sicherAb) return mk(id, 'vielleicht', 'vielleich“ |
 | 2882 | Vergleich | asylbewerber0: < → <= in „if (vermUeber > 0 \|\| h.netto > 0 \|\| luecke < R.grundsicherung.sicherAb) return mk(id, 'vielleicht', 'vielleich“ |
-| 2891 | Vergleich | schwerbRente: >= → > in „if (!(gdbNum(h) >= 50) && !h.gdbAntrag) return keinBeh(id);“ |
 | 2898 | Vergleich | schwerbRente: >= → > in „if (!(j >= 1900 && j <= 2010) \|\| h.adults === 2) return mk(id, 'vielleicht', 'vielleicht', [['srente.allg', { “ |
 | 2898 | Vergleich | schwerbRente: <= → < in „if (!(j >= 1900 && j <= 2010) \|\| h.adults === 2) return mk(id, 'vielleicht', 'vielleicht', [['srente.allg', { “ |
 | 2899 | Vergleich | schwerbRente: <= → < in „const frei = j <= 1951 ? R.srente.bis1951 : j >= 1964 ? R.srente.frei : R.srente.frei - 2 + R.rag[j] / 12;“ |
 | 2899 | Vergleich | schwerbRente: >= → > in „const frei = j <= 1951 ? R.srente.bis1951 : j >= 1964 ? R.srente.frei : R.srente.frei - 2 + R.rag[j] / 12;“ |
-| 2936 | Vergleich | pauschbetrag: >= → > in „const hilflos = g === 'H' \|\| h.blind === 'blind' \|\| h.pflegegrad >= 4;“ |
-| 2946 | Vergleich | pauschbetrag: >= → > in „else if (gdbNum(h) >= 80 \|\| (gdbNum(h) >= 70 && h.mzG)) tx.push(['pausch.fahrt', { betrag: eur(900) }]);“ |
-| 2946 | Vergleich | pauschbetrag: >= → > in „else if (gdbNum(h) >= 80 \|\| (gdbNum(h) >= 70 && h.mzG)) tx.push(['pausch.fahrt', { betrag: eur(900) }]);“ |
 | 2947 | Vergleich | pauschbetrag: < → <= in „if (h.alter \|\| h.netto * 12 < gfbFuer(h.heute)) tx.push(['pausch.steuer']);“ |
 | 2948 | Vergleich | pauschbetrag: < → <= in „if (g === 'H' && h.pflegegrad < 2) tx.push(['pflege.pauschbetrag', { betrag: eur(R.pflegePausch.H) }]);“ |
 | 2950 | Vergleich | pauschbetrag: >= → > in „return !g && h.blind === 'blind' && !(h.pflegegrad >= 4) ? mk(id, 'vielleicht', 'vielleicht', tx) : mk(id, 'ja“ |
-| 2964 | Vergleich | ausweis0: >= → > in „if (gdbEff(h) && g >= 50) {“ |
 | 2975 | Vergleich | ausweis0: >= → > in „if (gdbEff(h) && g >= 30 && h.alter && h.adults === 1) return mk(id, 'nein', 'vorausFehlt', [['ausweis.niedrig“ |
-| 2976 | Vergleich | ausweis0: >= → > in „if (gdbEff(h) && g >= 30) return mk(id, 'vielleicht', 'vielleicht', [['ausweis.gleich']]);“ |
 | 3002 | Vergleich | blindengeld0: > → >= in „const nwAlter = h.land === 'NW' && h.bhPerson !== 'minder' && h.bhPerson !== 'erwVor25' && h.adults === 1 && h“ |
 | 3003 | Vergleich | blindengeld0: >= → > in „const fest = h.bhPerson === 'minder' ? LB.kind[h.land] : nwAlter ? (nwAlter >= LB.nw.alter ? LB.nw.ab60 : R.bl“ |
 | 3007 | Vergleich | blindengeld0: >= → > in „return mk(id, 'ja', 'ja', [t1].concat(h.pflegegrad >= 2 ? [['blindengeld.pflegeLand']] : []));“ |
 | 3015 | Vergleich | blindengeld0: >= → > in „return mk(id, 'ja', 'ja', [['blindengeld.landJa', { von: eur(R.landBlind.von), bis: eur(R.landBlind.bis) }], b“ |
-| 3021 | Vergleich | blindengeld0: >= → > in „if (h.pflegegrad >= 2) {“ |
 | 3036 | Vergleich | je: <= → < in „const je = (b, ab) => { const o = {}; for (let g = 1; g <= 5; g++) o[g] = g >= ab ? (typeof b === 'object' ? b“ |
 | 3036 | Vergleich | je: >= → > in „const je = (b, ab) => { const o = {}; for (let g = 1; g <= 5; g++) o[g] = g >= ab ? (typeof b === 'object' ? b“ |
 | 3059 | Vergleich | pflegeFuer: >= → > in „pg = [1, 2, 3, 4, 5].indexOf(Number(pg)) >= 0 ? Number(pg) : 0;“ |
 | 3060 | Vergleich | pflegeFuer: > → >= in „return pflegeLeistungen().filter((l) => pg >= l.ab && (pg > 0 \|\| l.ab === 0))“ |
-| 3081 | Vergleich | pflegeplus: >= → > in „if (h.pflegegrad >= 2) tx.push(['pflegeplus.budget', { betrag: eur(R.entlastungsbudget) }]);“ |
 | 3083 | Vergleich | pflegeplus: >= → > in „if (h.wohnform === 'heim' && h.pflegegrad >= 2) return mk(id, 'vielleicht', 'vielleicht', [['pflege.wohnform',“ |
 | 3147 | Vergleich | zuzahlung: >= → > in „if (gdbEff(h) === 'H' \|\| h.mzAG \|\| h.blind === 'blind' \|\| h.pflegegrad >= 3) tx.push(['zuzahl.fahrt']);“ |
 | 3178 | Vergleich | wbsWerbung: > → >= in „if (x[4] \|\| !(x[0] === 'lohn' \|\| x[0] === 'wfbm') \|\| !(x[1] > 0)) return;“ |
-| 3191 | Vergleich | wbsGrenze: <= → < in „const basis = h.persons <= 1 ? ein : zwei + (h.persons - 2) * weitere;“ |
-| 3213 | Vergleich | gr: <= → < in „let g = (h.persons <= 1 ? w.ein : w.zwei + (h.persons - 2) * w.weitere) + h.children * w.kind;“ |
 | 3214 | Vergleich | gr: <= → < in „if (w.plus1 && h.persons <= 1) g += w.plus1; else if (w.plus2 && h.persons === 2) g += w.plus2;“ |
 | 3227 | Vergleich | stufenTx: <= → < in „const du = ST.find((x) => jahr <= gS(x[1])), vl = ST.find((x) => nachAbzug <= gS(x[1]));“ |
 | 3227 | Vergleich | stufenTx: <= → < in „const du = ST.find((x) => jahr <= gS(x[1])), vl = ST.find((x) => nachAbzug <= gS(x[1]));“ |
@@ -1777,9 +1418,96 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 
 Je Fall die Felder `"grenze"` (kurzer Name, z. B. „KiZ Mindesteinkommen Paar“) und `"seite"` (`unter`, `auf` oder `über`); mehrere Grenzen: `"grenzen": [{ "grenze": …, "seite": … }]`. Eine Grenze ist erst gut geprüft, wenn es Fälle auf beiden Seiten gibt (am besten genau darauf und knapp daneben).
 
-Noch kein Fall mit Feld „grenze“.
+| Grenze | darunter | genau darauf | darüber | beide Seiten |
+|---|---|---|---|---|
+| Altersgrenze 18 (UVG) | F134 | – | F133 | ja |
+| Altersgrenze 6 (Schulbedarf) | F151 | – | – | **nein**, fehlt: genau darauf, darüber |
+| Einkommensgrenze Elterngeld 175.000 € | F174 | – | F175 | ja |
+| Elterngeld-Satz: Grenze 1.000 € (§ 2 Abs. 2 Satz 1 BEEG) | F162 | – | F163 | ja |
+| Elterngeld-Satz: Grenze 1.200 € (§ 2 Abs. 2 Satz 2 BEEG) | F164 | – | F165 | ja |
+| Höchstbetrag Elterngeld 1.800 € | – | – | F167 | **nein**, fehlt: darunter, genau darauf |
+| Höchstbetrag Miete (Anlage 1 WoGG) | F102 | – | F103 | ja |
+| Mietenstufe (Anlage 1 WoGG) | F104 | – | F105 | ja |
+| Mindestbetrag 10 € (§ 21 Nr. 1 WoGG) | F101 | – | F100 | ja |
+| Mindestbetrag Elterngeld 300 € | F160 | – | F161 | ja |
+| Mindesteinkommen Kinderzuschlag 600 € (Alleinerziehende) | F115 | – | F116 | ja |
+| Mindesteinkommen Kinderzuschlag 900 € (Paare) | F117 | – | – | **nein**, fehlt: genau darauf, darüber |
+| Plausibilität Einnahmen mit Wohngeld 80 % (Nr. 15.01 WoGVwV) | F129 | – | F128 | ja |
+| Teilzeit: Einkommen vor der Geburt höchstens 2.770 € | – | – | F168 | **nein**, fehlt: darunter, genau darauf |
+| U25 (§ 7 Abs. 3 Nr. 4, § 20 Abs. 2 Satz 2 Nr. 1 SGB II) | F204 | – | F205 | ja |
+| UVG ab 12: Einkommen des Elternteils 600 € | F131 | – | F132 | ja |
+| Unterhalt in Höhe des UVG (299 €) | F138 | – | F137 | ja |
+| Vermögen Wohngeld 60.000 € (Nr. 21.37 WoGVwV) | F145 | – | F146 | ja |
+| Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person | F118, F188 | – | F119, F189 | ja |
+| WBS Bayern Einkommensgrenze (Art. 4 BayWoBindG) | F190 | – | F191 | ja |
+| WBS Bayern Höchstbetrag 28.300 € (Art. 11 BayWoFG) | F193 | – | F194 | ja |
+| WBS NRW 23.540 € (1 Person) | F195 | – | – | **nein**, fehlt: genau darauf, darüber |
+| WBS NRW Einkommensgruppe B (+40 %) | – | – | F196 | **nein**, fehlt: darunter, genau darauf |
+| alg-50 | F372 | – | F373 | ja |
+| alg-58 | F374 | – | F375 | ja |
+| alg-anwartschaft | F369 | – | F368 | ja |
+| alg-rag | F378 | F377 | F376 | ja |
+| bafoeg-45 | F392 | – | F393 | ja |
+| bafoeg-alter30 | – | – | F391 | **nein**, fehlt: darunter, genau darauf |
+| bafoeg-vermoegen | F389 | – | F390 | ja |
+| blind | F360 | – | – | **nein**, fehlt: genau darauf, darüber |
+| chron-pg3 | F397 | – | – | **nein**, fehlt: genau darauf, darüber |
+| em-3std | F332 | – | F333 | ja |
+| em-6std | – | – | F334 | **nein**, fehlt: darunter, genau darauf |
+| em-wfbm20 | F340 | – | F339 | ja |
+| em-wfbm20-std | F341 | – | – | **nein**, fehlt: genau darauf, darüber |
+| fahrt-900 | F350 | – | F351 | ja |
+| gdb-30-gleichstellung | F346 | – | F347 | ja |
+| gdb-50 | F345 | – | F348 | ja |
+| gdb-60-chroniker | – | – | F349 | **nein**, fehlt: darunter, genau darauf |
+| hzp-einkommen | F326 | – | F327 | ja |
+| hzp-vermoegen | F328 | – | F329 | ja |
+| hzp-vermoegen-paar | F330 | – | F331 | ja |
+| kg-6wochen | F381 | – | F382 | ja |
+| kg-78 | – | – | F385 | **nein**, fehlt: darunter, genau darauf |
+| kgbeh-25 | F364 | – | F365 | ja |
+| m4-36 | F310 | – | – | **nein**, fehlt: genau darauf, darüber |
+| minijob-alg | F379 | – | F380 | ja |
+| minijob-kg | F386 | – | – | **nein**, fehlt: genau darauf, darüber |
+| pg-12,5 | F300 | – | F301 | ja |
+| pg-27 | F302 | – | F303 | ja |
+| pg-47,5 | F304 | – | F305 | ja |
+| pg-70 | F306 | – | F307 | ja |
+| pg-90 | F308 | – | F309 | ja |
+| pg-faktor | – | – | F314 | **nein**, fehlt: darunter, genau darauf |
+| pg-inkontinenz | F315 | – | F316 | ja |
+| pg-kind18 | – | – | F312 | **nein**, fehlt: darunter, genau darauf |
+| pg-m5-haeufigkeit | F319 | – | F320 | ja |
+| pg-mobilitaet | F317 | – | – | **nein**, fehlt: genau darauf, darüber |
+| pg-sonde | – | – | F318 | **nein**, fehlt: darunter, genau darauf |
+| pg5-sonder | – | – | F311 | **nein**, fehlt: darunter, genau darauf |
+| rag | F338 | F337 | F336 | ja |
+| srente-jahrgang | F343 | – | F342 | ja |
+| § 1 DV § 90 Abs. 2 Nr. 9 SGB XII: 10.000 € | F249 | – | F250 | ja |
+| § 1 DV § 90 Abs. 2 Nr. 9 SGB XII: 2 × 10.000 € | – | – | F252 | **nein**, fehlt: darunter, genau darauf |
+| § 11b Abs. 3 SGB II: 1000 € | F208 | – | F209 | ja |
+| § 11b Abs. 3 SGB II: 1200 € | F210 | – | F211 | ja |
+| § 11b Abs. 3 SGB II: 520 € | F206 | – | F207 | ja |
+| § 11b Abs. 3 Satz 3 SGB II: 1.500 € | F213 | – | F214 | ja |
+| § 12 Abs. 2 SGB II: 10.000 + 5.000 € | F228 | – | F229 | ja |
+| § 12 Abs. 2 SGB II: 10000 € | F222 | – | F223 | ja |
+| § 12 Abs. 2 SGB II: 12500 € | F224 | – | F225 | ja |
+| § 12 Abs. 2 SGB II: 20000 € | F226 | – | F227 | ja |
+| § 12 Abs. 2 SGB II: 5000 € | F220 | – | F221 | ja |
+| § 12 Abs. 2 SGB II: höchstens 2 × 20.000 € | – | – | F233 | **nein**, fehlt: darunter, genau darauf |
+| § 12 Abs. 2 SGB II: mindestens 20.000 + 5.000 € | F231 | – | F232 | ja |
+| § 12 Abs. 2 Satz 2 SGB II: 12.500 / 20.000 € | F296 | – | – | **nein**, fehlt: genau darauf, darüber |
+| § 12 Abs. 2 Satz 2 SGB II: 5.000 / 10.000 € | F230 | – | F297 | ja |
+| § 12a SGB II: Bedarf durch vorrangige Leistungen gedeckt | – | – | F279 | **nein**, fehlt: darunter, genau darauf |
+| § 41 Abs. 2 SGB XII: Jahrgang 1959 66 J. 2 M. | – | – | F240 | **nein**, fehlt: darunter, genau darauf |
+| § 41 Abs. 2 SGB XII: Jahrgang 1960 66 J. 4 M. | F242 | – | – | **nein**, fehlt: genau darauf, darüber |
+| § 41 Abs. 2 SGB XII: Jahrgang 1961 66 J. 6 M. | F241 | – | – | **nein**, fehlt: genau darauf, darüber |
+| § 7 Abs. 1 Satz 4 SGB II: 5 Jahre | F269 | – | F270 | ja |
+| § 7 Abs. 5 AsylbLG: 200 € je Person | F261 | – | F262 | ja |
+| § 82a Abs. 1 SGB XII: 50 % RBS 1 | F245 | – | F246 | ja |
+| § 9 Abs. 1 SGB II: Bedarf 1.063 € | F215 | – | F216 | ja |
 
-Grenzfälle ohne Feld „grenze“ (nur Freitext „grenzfall“): F06, F07, F10, F12, F16, F17, F18, F23, F26, F30.
+Grenzfälle ohne Feld „grenze“ (nur Freitext „grenzfall“): F06, F07, F10, F12, F16, F17, F18, F23, F26, F30, F120, F121, F123, F166, F192.
 
 ## c) Leistungskarten × Einstufung × Fassung
 
@@ -1788,38 +1516,38 @@ Start-Version und Vollversion zeigen dieselben Karten (siehe `test/fallbibliothe
 
 | Karte | S wahrsc. | S möglic. | S unwahr. | V wahrsc. | V möglic. | V unwahr. | P wahrsc. | P möglic. | P unwahr. |
 |---|---|---|---|---|---|---|---|---|---|
-| Wohngeld (wohngeld) | F01, F02, F03, F04, F05, F16 | F06, F14 | F07 | F01, F02, F03, F04, F05, F16 | F06, F14 | F07 | F01, F02, F03, F04, F05, F16 | F06, F14 | F07 |
-| Grundsicherungsgeld (ggeld) | F14, F15, F17, F19, F29 | F16, F18, F30 | F20 | F14, F15, F17, F19, F29 | F16, F18, F30 | F20 | – | – | – |
-| Rundfunkbeitrag-Befreiung (rundfunk) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| Wohnberechtigungsschein (wbs) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
-| Kindergeld (kindergeld) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
-| Kinderzuschlag (kiz) | F08, F09, F11 | F13, F16, F17 | F10, F12, F19, F20 | F08, F09, F11 | F13, F16, F17 | F10, F12, F19, F20 | – | – | – |
-| Bildung und Teilhabe (but) | F08, F19 | **Lücke** | F20 | F08, F19 | **Lücke** | F20 | – | – | – |
-| Unterhaltsvorschuss (uvg) | F19 | **Lücke** | **Lücke** | F19 | **Lücke** | **Lücke** | – | – | – |
-| Grundsicherung im Alter (gsa) | F21, F22 | F23 | **Lücke** | F21, F22 | F23 | **Lücke** | F21, F22 | F23 | **Lücke** |
-| Hilfe zum Lebensunterhalt (hlu) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| BAföG (bafoeg) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
-| Pflegegeld (pflege) | F24, F25, F26, F28 | **Lücke** | F27 | F24, F25, F26, F28 | **Lücke** | F27 | F24, F25, F26, F28 | **Lücke** | F27 |
-| Arbeitslosengeld (alg1) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
-| Krankengeld (krankengeld) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
-| Elterngeld (elterngeld) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
-| Mutterschaftsgeld (mutter) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
-| Kinderkrankengeld (kkg) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
-| Hilfe zur Pflege (hzp) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| Landespflegegeld (lpg) | F24 | **Lücke** | F26 | F24 | **Lücke** | F26 | F24 | **Lücke** | F26 |
-| Asylbewerberleistungen (asylblg) | **Lücke** | F30 | **Lücke** | **Lücke** | F30 | **Lücke** | – | – | – |
-| Kindergeld für erwachsene Kinder mit Behinderung (kgBeh) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| Erwerbsminderungsrente (emrente) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| Schwerbehinderten-Altersrente (srente) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| Eingliederungshilfe (eingl) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
-| Behinderten-Pauschbetrag (pausch) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| Schwerbehindertenausweis (ausweis) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| Blindengeld (blindengeld) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| Blindenhilfe (blh) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| Pflege: weitere Leistungen (pflegeplus) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
+| Wohngeld (wohngeld) | F01, F02, F03, F04, F05, F16, F102, F103, F104, F105, F106, F107, F109, F111, F112, F113, F128, F145, F285 | F06, F14, F100, F108, F143, F121, F114, F127, F129, F147 | F07, F101, F110, F146, F287 | F01, F02, F03, F04, F05, F16, F102, F103, F104, F105, F106, F107, F109, F111, F112, F113, F128, F145, F285 | F06, F14, F100, F108, F143, F121, F114, F127, F129, F147 | F07, F101, F110, F146, F287 | F01, F02, F03, F04, F05, F16, F102, F103, F104, F105, F106, F107, F109, F111, F112, F113, F128, F145, F285 | F06, F14, F100, F108, F143, F121, F114, F127, F129, F147 | F07, F101, F110, F146, F287 |
+| Grundsicherungsgeld (ggeld) | F14, F15, F17, F19, F29, F200, F201, F202, F203, F206, F207, F208, F209, F210, F211, F212, F213, F214, F220, F222, F224, F226, F228, F231, F270, F271, F275, F276, F280, F281, F282, F283, F289, F290, F295, F219, F236, F237, F238, F278 | F16, F18, F30, F204, F205, F215, F216, F230, F232, F234, F241, F272, F286, F288, F296, F279 | F20, F217, F221, F223, F225, F227, F229, F233, F240, F251, F253, F256, F260, F265, F266, F269, F277, F297, F298 | F14, F15, F17, F19, F29, F200, F201, F202, F203, F206, F207, F208, F209, F210, F211, F212, F213, F214, F220, F222, F224, F226, F228, F231, F270, F271, F275, F276, F280, F281, F282, F283, F289, F290, F295, F219, F236, F237, F238, F278 | F16, F18, F30, F204, F205, F215, F216, F230, F232, F234, F241, F272, F286, F288, F296, F279 | F20, F217, F221, F223, F225, F227, F229, F233, F240, F251, F253, F256, F260, F265, F266, F269, F277, F297, F298 | – | – | – |
+| Rundfunkbeitrag-Befreiung (rundfunk) | F265, F287, F396 | F260, F290, F352, F399 | F217, F250, F255, F269, F398 | F265, F287, F396 | F260, F290, F352, F399 | F217, F250, F255, F269, F398 | F265, F287, F396 | F260, F290, F352, F399 | F217, F250, F255, F269, F398 |
+| Wohnberechtigungsschein (wbs) | F190, F192, F195 | F191, F193 | F110, F111, F142, F194, F196 | F190, F192, F195 | F191, F193 | F110, F111, F142, F194, F196 | – | – | – |
+| Kindergeld (kindergeld) | F133, F140 | F110, F125, F142 | F141 | F133, F140 | F110, F125, F142 | F141 | – | – | – |
+| Kinderzuschlag (kiz) | F08, F09, F11, F118, F185, F186, F187, F188 | F13, F16, F17, F116, F120, F121, F123, F124, F126 | F10, F12, F19, F20, F110, F115, F117, F119, F122, F125, F142, F189 | F08, F09, F11, F118, F185, F186, F187, F188 | F13, F16, F17, F116, F120, F121, F123, F124, F126 | F10, F12, F19, F20, F110, F115, F117, F119, F122, F125, F142, F189 | – | – | – |
+| Bildung und Teilhabe (but) | F08, F19, F110, F121, F150, F151 | F125, F142 | F20, F141 | F08, F19, F110, F121, F150, F151 | F125, F142 | F20, F141 | – | – | – |
+| Unterhaltsvorschuss (uvg) | F19, F124, F130, F132, F134, F144 | F131, F135, F138, F139, F142, F148 | F133, F136, F137 | F19, F124, F130, F132, F134, F144 | F131, F135, F138, F139, F142, F148 | F133, F136, F137 | – | – | – |
+| Grundsicherung im Alter (gsa) | F21, F22, F240, F243, F244, F245, F246, F247, F248, F249, F251, F253, F256, F285, F298, F257, F258, F259 | F23, F242, F268, F235 | F200, F241, F250, F252, F254, F255, F260, F267, F273, F290 | F21, F22, F240, F243, F244, F245, F246, F247, F248, F249, F251, F253, F256, F285, F298, F257, F258, F259 | F23, F242, F268, F235 | F200, F241, F250, F252, F254, F255, F260, F267, F273, F290 | F21, F22, F240, F243, F244, F245, F246, F247, F248, F249, F251, F253, F256, F285, F298, F257, F258, F259 | F23, F242, F268, F235 | F200, F241, F250, F252, F254, F255, F260, F267, F273, F290 |
+| Hilfe zum Lebensunterhalt (hlu) | F256 | F241, F242, F254, F259 | F200, F240, F260, F287, F290 | F256 | F241, F242, F254, F259 | F200, F240, F260, F287, F290 | F256 | F241, F242, F254, F259 | F200, F240, F260, F287, F290 |
+| BAföG (bafoeg) | **Lücke** | F389, F391, F392, F393 | F390, F394 | **Lücke** | F389, F391, F392, F393 | F390, F394 | – | – | – |
+| Pflegegeld (pflege) | F24, F25, F26, F28, F301, F303, F305, F307, F309, F325 | F323, F324 | F27, F300, F321, F322 | F24, F25, F26, F28, F301, F303, F305, F307, F309, F325 | F323, F324 | F27, F300, F321, F322 | F24, F25, F26, F28, F301, F303, F305, F307, F309, F325 | F323, F324 | F27, F300, F321, F322 |
+| Arbeitslosengeld (alg1) | F368, F370, F371, F372, F373, F374, F375, F378, F380 | F369, F379, F385 | F376 | F368, F370, F371, F372, F373, F374, F375, F378, F380 | F369, F379, F385 | F376 | – | – | – |
+| Krankengeld (krankengeld) | F382, F383, F384 | F381 | F385, F386 | F382, F383, F384 | F381 | F385, F386 | – | – | – |
+| Elterngeld (elterngeld) | F160, F161, F162, F163, F164, F165, F166, F167, F168, F169, F170, F171, F174 | F172, F175 | F173 | F160, F161, F162, F163, F164, F165, F166, F167, F168, F169, F170, F171, F174 | F172, F175 | F173 | – | – | – |
+| Mutterschaftsgeld (mutter) | F180, F182 | F183 | F173, F181 | F180, F182 | F183 | F173, F181 | – | – | – |
+| Kinderkrankengeld (kkg) | **Lücke** | F387, F388 | **Lücke** | **Lücke** | F387, F388 | **Lücke** | – | – | – |
+| Hilfe zur Pflege (hzp) | **Lücke** | F321, F326, F327, F328, F330, F399 | F300, F329, F331 | **Lücke** | F321, F326, F327, F328, F330, F399 | F300, F329, F331 | **Lücke** | F321, F326, F327, F328, F330, F399 | F300, F329, F331 |
+| Landespflegegeld (lpg) | F24, F303 | F321, F323 | F26, F300, F301, F325 | F24, F303 | F321, F323 | F26, F300, F301, F325 | F24, F303 | F321, F323 | F26, F300, F301, F325 |
+| Asylbewerberleistungen (asylblg) | F260, F261, F267 | F30, F262, F264, F266, F268 | F200, F263, F290 | F260, F261, F267 | F30, F262, F264, F266, F268 | F200, F263, F290 | – | – | – |
+| Kindergeld für erwachsene Kinder mit Behinderung (kgBeh) | F364 | **Lücke** | F365, F366 | F364 | **Lücke** | F365, F366 | F364 | **Lücke** | F365, F366 |
+| Erwerbsminderungsrente (emrente) | F332, F333, F338, F339 | F335, F340, F341, F385 | F334, F336 | F332, F333, F338, F339 | F335, F340, F341, F385 | F334, F336 | F332, F333, F338, F339 | F335, F340, F341, F385 | F334, F336 |
+| Schwerbehinderten-Altersrente (srente) | **Lücke** | F342, F343, F344, F348 | F336, F345 | **Lücke** | F342, F343, F344, F348 | F336, F345 | **Lücke** | F342, F343, F344, F348 | F336, F345 |
+| Eingliederungshilfe (eingl) | **Lücke** | F348, F364 | F367 | **Lücke** | F348, F364 | F367 | – | – | – |
+| Behinderten-Pauschbetrag (pausch) | F307, F345, F346, F347, F348, F349, F350, F351, F352, F353, F354, F355, F356, F357, F358 | **Lücke** | F367 | F307, F345, F346, F347, F348, F349, F350, F351, F352, F353, F354, F355, F356, F357, F358 | **Lücke** | F367 | F307, F345, F346, F347, F348, F349, F350, F351, F352, F353, F354, F355, F356, F357, F358 | **Lücke** | F367 |
+| Schwerbehindertenausweis (ausweis) | F348, F349, F355 | F345, F347 | F346, F357 | F348, F349, F355 | F345, F347 | F346, F357 | F348, F349, F355 | F345, F347 | F346, F357 |
+| Blindengeld (blindengeld) | F358, F360, F361, F362, F363 | F359 | **Lücke** | F358, F360, F361, F362, F363 | F359 | **Lücke** | F358, F360, F361, F362, F363 | F359 | **Lücke** |
+| Blindenhilfe (blh) | **Lücke** | F358, F361, F362, F363 | F360 | **Lücke** | F358, F361, F362, F363 | F360 | **Lücke** | F358, F361, F362, F363 | F360 |
+| Pflege: weitere Leistungen (pflegeplus) | F301, F303 | F323 | F300, F321, F322 | F301, F303 | F323 | F300, F321, F322 | F301, F303 | F323 | F300, F321, F322 |
 | Hilfen zur Arbeit (arbeit) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
-| Zuzahlungsbefreiung (zuzahl) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** |
-| Berufsausbildungsbeihilfe (bab) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
+| Zuzahlungsbefreiung (zuzahl) | **Lücke** | F348, F396, F397 | F398 | **Lücke** | F348, F396, F397 | F398 | **Lücke** | F348, F396, F397 | F398 |
+| Berufsausbildungsbeihilfe (bab) | **Lücke** | F394 | F395 | **Lücke** | F394 | F395 | – | – | – |
 
 S = Start-Version, V = Vollversion, P = SoLo Pflege & Rente; wahrsc. = wahrscheinlich, möglic. = möglich, unwahr. = unwahrscheinlich.
 

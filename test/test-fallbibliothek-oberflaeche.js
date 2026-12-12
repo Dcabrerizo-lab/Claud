@@ -53,7 +53,11 @@ const BEKANNT_DU = [
   { muster: /^Danach hast du wahrscheinlich kein Recht mehr darauf/,
     wo: 'Einfache Sprache: t.zuk.nein in src/lang/einfach/g.json (Du-Form); keine Sie-Fassung in src/lang/sie/einfach.json' },
   { muster: /^Beantrage zuerst Arbeitslosengeld/,
-    wo: 'Einfache Sprache: z.zuk.alg in src/lang/einfach/c.json (Du-Form); keine Sie-Fassung in src/lang/sie/einfach.json' }
+    wo: 'Einfache Sprache: z.zuk.alg in src/lang/einfach/c.json (Du-Form); keine Sie-Fassung in src/lang/sie/einfach.json' },
+  { muster: /^Sobald das Elterngeld gezahlt wird|^Elterngeld nach der Geburt rechtzeitig beantragen|bleibt nur so viel frei, wie du vor der Geburt/,
+    wo: 'Hinweis künftiges Elterngeld: t.zuk.eg und z.zuk.eg in src/lang/de.json („wie du vor der Geburt …“); keine Sie-Fassung in src/lang/sie/de.json' },
+  { muster: /^Sobald du Elterngeld bekommst|^Beantrage Elterngeld nach der Geburt|^Die App rechnet dann ohne deinen bisherigen Lohn/,
+    wo: 'Einfache Sprache: t.zuk.eg (src/lang/einfach/b.json), z.zuk.eg (c.json), t.zuk.ohneLohn (g.json) in Du-Form; keine Sie-Fassung in src/lang/sie/einfach.json' }
 ];
 const duGesehen = new Map(); // Muster -> Fälle
 
