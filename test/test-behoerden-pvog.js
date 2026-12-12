@@ -71,6 +71,9 @@ if (GV) {
   check('[beh-pvog] WBS Hansestadt Herford: nicht der Kreis Herford (Amtshausstraße 3)', keinKreishaus('wbs', '057580012012', /Amtshausstr/), (bd('wbs', '057580012012') || {}).name);
   check('[beh-pvog] WBS Löhne: nicht der Kreis Herford (Amtshausstraße 3)', keinKreishaus('wbs', '057580024024', /Amtshausstr/), (bd('wbs', '057580024024') || {}).name);
   check('[beh-pvog] Unterhaltsvorschuss Siegburg: nicht das Kreisjugendamt (Kaiser-Wilhelm-Platz 1)', keinKreishaus('uvg', '053820060060', /Kaiser-Wilhelm-Platz/), (bd('uvg', '053820060060') || {}).name);
+  // Herne Blindenhilfe/Hilfe zur Pflege: Portalverbund und Seiten der Stadt widersprechen sich (Shamrockring/Langekampstraße vs. Hauptstraße 241)
+  check('[beh-pvog] Herne Blindenhilfe: keine widersprüchliche Abteilungsanschrift', keinKreishaus('blh', '059160000000', /Shamrock/), (bd('blh', '059160000000') || {}).name);
+  check('[beh-pvog] Herne Hilfe zur Pflege: keine widersprüchliche Abteilungsanschrift', keinKreishaus('hzp', '059160000000', /Langekamp/), (bd('hzp', '059160000000') || {}).name);
   const en = bd('wbs', '057580008008');
   check('[beh-pvog] WBS Enger: Kreis Herford laut WBS-Seite des Kreises (Gegenprobe, Ausschluss nicht zu breit)', !!en && /Amtshausstr/.test((en.anschrift || []).join('|')), en && [en.name, en.anschrift]);
 }

@@ -172,7 +172,11 @@ const AUSSCHLUSS = {
   // Siegburg, Unterhaltsvorschuss: Portalverbund (12.12.2026) nennt „Jugendamt“, Kaiser-Wilhelm-Platz 1 (Kreishaus, Jugendamt
   // Rhein-Sieg-Kreis). Siegburg hat ein eigenes Jugendamt (Kontaktliste Jugendämter 2025 des Rhein-Sieg-Kreises, rhein-sieg-kreis.de,
   // Abruf 12.12.2026: „Jugendamt Siegburg“, Am Turm 32) → keine Angabe (Art der Stelle).
-  '053820060060': ['uvg']
+  '053820060060': ['uvg'],
+  // Herne, Blindenhilfe und Hilfe zur Pflege: Portalverbund (12.12.2026) nennt Shamrockring 1 bzw. Langekampstraße 36, die Seiten der
+  // Stadt (Flyer 06/2024, Serviceportal herne.de) nennen Hauptstraße 241; herne.de am 12.12.2026 nicht erreichbar (503) → zwei amtliche
+  // Angaben widersprechen sich, keine Abteilungsanschrift (kreisfreie Stadt: App nennt die Stadt).
+  '059160000000': ['blh', 'hzp']
 };
 const wert = {}; // ARS -> {Leistung: Index}
 Object.keys(GV.gemeinden).forEach((ars) => {

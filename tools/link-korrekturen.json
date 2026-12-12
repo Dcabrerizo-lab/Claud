@@ -678,6 +678,12 @@
    "neu": "https://www.donau-ries.de/",
    "grund": "alte Adresse leitet dorthin weiter (Link-Prüfung 7.12.2026), Ziel geprüft",
    "geprueft": "10.12.2026"
+  },
+  {
+   "alt": "https://www.mhkbd.nrw/system/files/media/document/file/antrag-auf-lastenzuschuss-barrierefrei-stand-03.05.23_3.pdf",
+   "neu": null,
+   "grund": "Portalverbund verlinkt bei „Fachbereich 50 - Soziales (Tecklenburg)“ ein Antragsformular Lastenzuschuss des Landesministeriums statt einer Seite der Stelle; Link entfernt, Name und Anschrift bleiben",
+   "geprueft": "12.12.2026"
   }
  ]
 }
