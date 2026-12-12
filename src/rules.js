@@ -278,7 +278,7 @@ const Rules = (function () {
     //      23.100 €; hamburg.de, BSW „Sozialwohnungen“: 1. Förderweg 19.200 / 28.800 €, „je weitere Person rund 8.100 €“ (= 6.560 + 1.600,
     //      weitere Person als Kind). Bis 12.12.2026 stand hier kind: 800 (Bundeswert 500 × 1,6; Fallbibliothek F628/F629).
     //  SL: § 9 Abs. 2 Nr. 1 WoFG SL (Saarländisches Wohnraumförderungsgesetz) 19.600 / 30.000 €, + 7.900 € je weitere Person, + 1.400 € je Kind
-    //      laut SIKB-Merkblättern Stand 06/2026 (https://www.sikb.de/sites/default/files/SIKB/Merkbl%C3%A4tter/Mietwohnungsbau_Kredit_2026_06.pdf
+    //      laut Förderbank SIKB 06/2026 (nicht aus dem Gesetzestext): SIKB-Merkblätter Stand 06/2026 (https://www.sikb.de/sites/default/files/SIKB/Merkbl%C3%A4tter/Mietwohnungsbau_Kredit_2026_06.pdf
     //      und .../Besondere_Wohnformen_Zuschuss_2026_06.pdf, Abruf 12.12.2026; ältere Merkblätter 04/2025 und 08/2024: 19.500 / 29.900 / 7.800 / 1.300 €).
     //      Nur mittelbar belegt: Den Wortlaut des WoFG SL bzw. die Bekanntmachung der fortgeschriebenen Grenzen konnten wir nicht abrufen;
     //      die Förderbank des Landes gibt die Werte wieder. Höhere Stufen nicht belegt -> hoch: 0 (nie „eher nicht“).
@@ -293,7 +293,7 @@ const Rules = (function () {
     //      Grenze 23.640 / 35.460 / 8.077 / 985 € (https://revosax.sachsen.de/vorschrift_gesamt/21430/49103.html, Abruf 12.12.2026); höchste
     //      Stufe = zweite Grenze (hoch, seit 12.12.2026; vorher hoch: 0)
     //  ST: Bundeswerte (§ 9 WoFG), je nach Landesprogramm +20 %
-    //  TH: § 10 ThürWoFG 14.400 / 21.600 / 5.000 / 1.000 €; Richtlinie bis +40 %. Prüfung 12.12.2026: Thüringer Formular ThürBau III b
+    //  TH: § 10 ThürWoFG 14.400 / 21.600 / 5.000 / 1.000 €; Richtlinie bis +40 % laut Stadt Jena (Merkblatt WBS 06/2025, nicht aus Landesrecht belegt). Prüfung 12.12.2026: Thüringer Formular ThürBau III b
     //      (Fassung 2018) nennt +20 % nur für ThürModR-Mietwohnungen/ISSP Programmjahre 2018–2020; Stadt Jena, Merkblatt WBS (06/2025,
     //      https://service.jena.de/system/files/2025-06/Merkblatt.pdf) wendet 20.160 / 30.240 / 7.000 / 1.400 € an (= +40 %). Die App behält
     //      +40 % als höchste Stufe: das ist die vorsichtige Seite, weil „hoch“ nur die Schwelle für „eher nicht“ setzt (mit +20 % käme
