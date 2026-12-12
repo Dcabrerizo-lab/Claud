@@ -1965,13 +1965,6 @@
      "fundstelle": "Nr. 3.4: Einkommensgrenzen des § 8 Abs. 2 HmbWoFG plus 60 v.H.; Nr. 15.3.2: Stufen über 60 v.H. (1. FW), 100 v.H. (2. FW), 140 v.H."
     }
    ],
-   "bekannterFehler": {
-    "leistung": "wbs",
-    "beschreibung": "Hamburg: App rechnet je Kind 800 € statt 1.600 € (§ 8 Abs. 2 HmbWoFG: 1.000 € je Kind, im 1. Förderweg + 60 %); Grenze Paar mit 1 Kind 36.160 € statt 36.960 € -> „möglich“ statt „wahrscheinlich“",
-    "ist": {
-     "einstufung": "möglich"
-    }
-   },
    "fassungen": {
     "start": [
      "wbs"
@@ -2051,13 +2044,6 @@
      "fundstelle": "Nr. 3.4: Einkommensgrenzen des § 8 Abs. 2 HmbWoFG plus 60 v.H.; Nr. 15.3.2: Stufen über 60 v.H. (1. FW), 100 v.H. (2. FW), 140 v.H."
     }
    ],
-   "bekannterFehler": {
-    "leistung": "wbs",
-    "beschreibung": "Hamburg: App rechnet je Kind 800 € statt 1.600 € (§ 8 Abs. 2 HmbWoFG: 1.000 € je Kind, im 1. Förderweg + 60 %); Grenze Paar mit 1 Kind 36.160 € statt 36.960 €",
-    "ist": {
-     "einstufung": "möglich"
-    }
-   },
    "fassungen": {
     "start": [
      "wbs"
@@ -6031,7 +6017,7 @@
    "grenzwert": 12000,
    "pruefWert": 12000,
    "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 1000 × 12 = 12000 €",
-   "beschreibung": "Saarland, 1 Person, Lohn 1.000 € brutto im Monat = 12.000 € im Jahr. Bundesgrenze § 9 Abs. 2 WoFG 12.000 €; das Saarland hat höhere eigene Grenzen (§ 9 Abs. 2 Nr. 1 SWoFG: 19.500 / 29.900 €, + 7.800 € je weitere Person, + 1.300 € je Kind = 19.500 €). Auf der Bundesgrenze: wahrscheinlich, die App nennt die Bundesgrenze 12.000 €.",
+   "beschreibung": "Saarland, 1 Person, Lohn 1.000 € brutto im Monat = 12.000 € im Jahr. Bundesgrenze § 9 Abs. 2 WoFG 12.000 €; das Saarland hat höhere eigene Grenzen (§ 9 Abs. 2 Nr. 1 SWoFG: 19.500 / 29.900 €, + 7.800 € je weitere Person, + 1.300 € je Kind = 19.500 €). Auf der Bundesgrenze und unter der Landesgrenze: wahrscheinlich, die App nennt die Landesgrenze 19.500 € (bis 12.12.2026 nannte sie die Bundesgrenze 12.000 €).",
    "eingaben": {
     "vermoegen": 0,
     "bezug": {},
@@ -6052,9 +6038,9 @@
      "einstufung": "wahrscheinlich",
      "werte": [
       {
-       "text": "wbs.landJa",
+       "text": "wbs.landGrenze",
        "feld": "grenze",
-       "soll": 12000
+       "soll": 19500
       }
      ]
     }
@@ -6151,13 +6137,6 @@
      "fundstelle": "Einpersonenhaushalt 12.000 €, Zweipersonenhaushalt 18.000 €, zuzüglich je weitere Person 4.100 €; je Kind (§ 32 Abs. 1–5 EStG) weitere 500 €"
     }
    ],
-   "bekannterFehler": {
-    "leistung": "wbs",
-    "beschreibung": "Saarland: App kennt die Landesgrenzen (§ 9 Abs. 2 Nr. 1 SWoFG, 19.500 / 29.900 / 7.800 / 1.300 €) nicht und nutzt die Bundeswerte; zwischen Bundes- und Landesgrenze „möglich“ statt „wahrscheinlich“",
-    "ist": {
-     "einstufung": "möglich"
-    }
-   },
    "fassungen": {
     "start": [
      "wbs"
@@ -6183,7 +6162,7 @@
    "grenzwert": 18000,
    "pruefWert": 18000,
    "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 1500 × 12 = 18000 €",
-   "beschreibung": "Saarland, Paar, Lohn 1.500 € brutto im Monat = 18.000 € im Jahr. Bundesgrenze § 9 Abs. 2 WoFG 18.000 €; das Saarland hat höhere eigene Grenzen (§ 9 Abs. 2 Nr. 1 SWoFG: 19.500 / 29.900 €, + 7.800 € je weitere Person, + 1.300 € je Kind = 29.900 €). Auf der Bundesgrenze: wahrscheinlich, die App nennt die Bundesgrenze 18.000 €.",
+   "beschreibung": "Saarland, Paar, Lohn 1.500 € brutto im Monat = 18.000 € im Jahr. Bundesgrenze § 9 Abs. 2 WoFG 18.000 €; das Saarland hat höhere eigene Grenzen (§ 9 Abs. 2 Nr. 1 SWoFG: 19.500 / 29.900 €, + 7.800 € je weitere Person, + 1.300 € je Kind = 29.900 €). Auf der Bundesgrenze und unter der Landesgrenze: wahrscheinlich, die App nennt die Landesgrenze 29.900 € (bis 12.12.2026 nannte sie die Bundesgrenze 18.000 €).",
    "eingaben": {
     "vermoegen": 0,
     "bezug": {},
@@ -6204,9 +6183,9 @@
      "einstufung": "wahrscheinlich",
      "werte": [
       {
-       "text": "wbs.landJa",
+       "text": "wbs.landGrenze",
        "feld": "grenze",
-       "soll": 18000
+       "soll": 29900
       }
      ]
     }
@@ -6303,13 +6282,6 @@
      "fundstelle": "Einpersonenhaushalt 12.000 €, Zweipersonenhaushalt 18.000 €, zuzüglich je weitere Person 4.100 €; je Kind (§ 32 Abs. 1–5 EStG) weitere 500 €"
     }
    ],
-   "bekannterFehler": {
-    "leistung": "wbs",
-    "beschreibung": "Saarland: App kennt die Landesgrenzen (§ 9 Abs. 2 Nr. 1 SWoFG, 19.500 / 29.900 / 7.800 / 1.300 €) nicht und nutzt die Bundeswerte; zwischen Bundes- und Landesgrenze „möglich“ statt „wahrscheinlich“",
-    "ist": {
-     "einstufung": "möglich"
-    }
-   },
    "fassungen": {
     "start": [
      "wbs"
@@ -6335,7 +6307,7 @@
    "grenzwert": 22600,
    "pruefWert": 22600,
    "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 1883.3333333333333 × 12 = 22600 €",
-   "beschreibung": "Saarland, Paar mit 1 Kind, Lohn 1.883,33 € brutto im Monat = 22.600 € im Jahr. Bundesgrenze § 9 Abs. 2 WoFG 22.600 €; das Saarland hat höhere eigene Grenzen (§ 9 Abs. 2 Nr. 1 SWoFG: 19.500 / 29.900 €, + 7.800 € je weitere Person, + 1.300 € je Kind = 39.000 €). Auf der Bundesgrenze: wahrscheinlich, die App nennt die Bundesgrenze 22.600 €.",
+   "beschreibung": "Saarland, Paar mit 1 Kind, Lohn 1.883,33 € brutto im Monat = 22.600 € im Jahr. Bundesgrenze § 9 Abs. 2 WoFG 22.600 €; das Saarland hat höhere eigene Grenzen (§ 9 Abs. 2 Nr. 1 SWoFG: 19.500 / 29.900 €, + 7.800 € je weitere Person, + 1.300 € je Kind = 39.000 €). Auf der Bundesgrenze und unter der Landesgrenze: wahrscheinlich, die App nennt die Landesgrenze 39.000 € (bis 12.12.2026 nannte sie die Bundesgrenze 22.600 €).",
    "eingaben": {
     "vermoegen": 0,
     "bezug": {
@@ -6359,9 +6331,9 @@
      "einstufung": "wahrscheinlich",
      "werte": [
       {
-       "text": "wbs.landJa",
+       "text": "wbs.landGrenze",
        "feld": "grenze",
-       "soll": 22600
+       "soll": 39000
       }
      ]
     }
@@ -6461,13 +6433,6 @@
      "fundstelle": "Einpersonenhaushalt 12.000 €, Zweipersonenhaushalt 18.000 €, zuzüglich je weitere Person 4.100 €; je Kind (§ 32 Abs. 1–5 EStG) weitere 500 €"
     }
    ],
-   "bekannterFehler": {
-    "leistung": "wbs",
-    "beschreibung": "Saarland: App kennt die Landesgrenzen (§ 9 Abs. 2 Nr. 1 SWoFG, 19.500 / 29.900 / 7.800 / 1.300 €) nicht und nutzt die Bundeswerte; zwischen Bundes- und Landesgrenze „möglich“ statt „wahrscheinlich“",
-    "ist": {
-     "einstufung": "möglich"
-    }
-   },
    "fassungen": {
     "start": [
      "wbs"
@@ -6537,13 +6502,6 @@
      "fundstelle": "Einpersonenhaushalt 12.000 €, Zweipersonenhaushalt 18.000 €, zuzüglich je weitere Person 4.100 €; je Kind (§ 32 Abs. 1–5 EStG) weitere 500 €"
     }
    ],
-   "bekannterFehler": {
-    "leistung": "wbs",
-    "beschreibung": "Saarland: App nutzt die Bundeswerte (12.000 €) statt der Landesgrenze 19.500 € (§ 9 Abs. 2 Nr. 1 SWoFG) -> „möglich“ statt „wahrscheinlich“",
-    "ist": {
-     "einstufung": "möglich"
-    }
-   },
    "fassungen": {
     "start": [
      "wbs"
@@ -7238,13 +7196,6 @@
      "fundstelle": "Nr. 3.4: Einkommensgrenzen des § 8 Abs. 2 HmbWoFG plus 60 v.H.; Nr. 15.3.2: Stufen über 60 v.H. (1. FW), 100 v.H. (2. FW), 140 v.H."
     }
    ],
-   "bekannterFehler": {
-    "leistung": "wbs",
-    "beschreibung": "Hamburg: Stufengrenze 3. Förderweg rechnet 19.200 × (2,4 / 1,6) = 28.799,999… € (Rundungsfehler der Kommazahl); bei genau 28.800 € Brutto fehlt der Hinweis „erfüllst du wahrscheinlich die Stufe 3. Förderweg“",
-    "ist": {
-     "einstufung": "möglich"
-    }
-   },
    "fassungen": {
     "start": [
      "wbs"

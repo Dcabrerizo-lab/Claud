@@ -259,12 +259,20 @@ const Rules = (function () {
     wbsBund: { ein: 12000, zwei: 18000, weitere: 4100, kind: 500 },
     // Landesgrenzen für den WBS (Jahres-Gesamteinkommen; geprüft 11/2026 an amtlichen Quellen, siehe docs/WBS-GRENZEN.md).
     // hoch: höchste Stufe (Faktor) für eingeschränkte/erhöhte Scheine; rund: Grenze auf volle 100 € aufrunden; plus1/plus2: Zuschlag
-    // für Ein- und Zweipersonenhaushalte (Schleswig-Holstein). Ohne Eintrag (Saarland): Bundeswerte als sichere Untergrenze.
+    // für Ein- und Zweipersonenhaushalte (Schleswig-Holstein). Ohne Eintrag: Bundeswerte als sichere Untergrenze (seit 12.12.2026 hat jedes Land einen Eintrag).
     //  BW: Erlass MLW 1.12.2025, Bezugsgröße 71.000 € - 15 % = 60.350 € für 1-2 Personen, +9.000 € ab der 3. Person
     //  BE: Bundeswerte +40 % (WBS 140); erhöhte Stufen WBS 180 und WBS 220 (berlin.de)
     //  BB: § 22 BbgWoFG, Bekanntmachung MIL 6.6.2023 (Amtsblatt 28/2023), ab 1.1.2024; Kind +2.000 € (§ 22 Abs. 4)
     //  HB: Bundeswerte +10 % (uneingeschränkter Schein), eingeschränkt bis +60 % (Senatorin für Bau, Erläuterungen zum Antrag)
-    //  HH: § 8 HmbWoFG (wie Bund) +60 % im 1. Förderweg, bis +140 % im 3. Förderweg (hamburg.de)
+    //  HH: § 8 Abs. 2 HmbWoFG 12.000 / 18.000 €, + 4.100 € je weitere Person, + 1.000 € je Kind (nicht 500 € wie im Bund); +60 % im
+    //      1. Förderweg = 19.200 / 28.800 / 6.560 / 1.600 €, 2. Förderweg +100 %, 3. Förderweg +140 %. Quellen (Abruf 12.12.2026):
+    //      IFB Hamburg, Einkommensvoraussetzungen (Stand 01.07.2022, https://ifbhh.de/api/services/document/754): Basiswert 2 Erw. + 1 Ki.
+    //      23.100 €; hamburg.de, BSW „Sozialwohnungen“: 1. Förderweg 19.200 / 28.800 €, „je weitere Person rund 8.100 €“ (= 6.560 + 1.600,
+    //      weitere Person als Kind). Bis 12.12.2026 stand hier kind: 800 (Bundeswert 500 × 1,6; Fallbibliothek F628/F629).
+    //  SL: § 9 Abs. 2 Nr. 1 SWoFG 19.500 / 29.900 €, + 7.800 € je weitere Person, + 1.300 € je Kind (SIKB, Merkblatt Mietwohnungsbau
+    //      Stand 04/2025, https://sikb.de/sites/default/files/SIKB/Merkbl%C3%A4tter/20250430_K_Mietwohnungsbau.pdf, und Merkblatt 24 WRF
+    //      Stand 08/2024, Abruf 12.12.2026). Höhere Stufen nicht amtlich belegt -> hoch: 0 (nie „unwahrscheinlich“ über die Landesgrenze).
+    //      Bis 12.12.2026 ohne Eintrag (Bundeswerte; Fallbibliothek F691/F693/F695/F696).
     //  HE: § 5 HWoFG, ab 1.1.2026 (Hessisches Wirtschaftsministerium)
     //  MV: Einkommensgrenzenverordnung MV, 1. Förderweg (2. Förderweg 27.000 € allein), laut Hansestadt Rostock 7/2026
     //  NI: § 3 Abs. 2 NWoFG ab 1.3.2025 (Kind +3.750 €)
@@ -279,13 +287,14 @@ const Rules = (function () {
       BE: { ein: 16800, zwei: 25200, weitere: 5740, kind: 700, hoch: 2.2 / 1.4, stand: '2026' },
       BB: { ein: 18500, zwei: 26000, weitere: 5800, kind: 2000, hoch: 0, stand: '1.1.2024' },
       HB: { ein: 13200, zwei: 19800, weitere: 4510, kind: 550, hoch: 1.6 / 1.1, stand: '2026' },
-      HH: { ein: 19200, zwei: 28800, weitere: 6560, kind: 800, hoch: 2.4 / 1.6, stand: '2026' },
+      HH: { ein: 19200, zwei: 28800, weitere: 6560, kind: 1600, hoch: 2.4 / 1.6, stand: '2026' },
       HE: { ein: 20146, zwei: 30565, weitere: 6948, kind: 924, hoch: 0, stand: '1.1.2026' },
       MV: { ein: 25800, zwei: 38700, weitere: 8800, kind: 1500, hoch: 27000 / 25800, stand: '7/2026' },
       NI: { ein: 21250, zwei: 28750, weitere: 3750, kind: 3750, hoch: 0, stand: '1.3.2025' },
       NW: { ein: 23540, zwei: 28350, weitere: 6530, kind: 860, hoch: 1.4, stand: '1.1.2025' },
       RP: { ein: 19998.91, zwei: 28665.10, weitere: 6666.31, kind: 1333.25, rund: 100, hoch: 1.6, stand: '1.1.2026' },
       SH: { ein: 19945.94, zwei: 29918.91, weitere: 6925.68, kind: 831.08, rund: 100, plus1: 3000, plus2: 2000, hoch: 1.4, stand: '1.1.2025' },
+      SL: { ein: 19500, zwei: 29900, weitere: 7800, kind: 1300, hoch: 0, stand: '04/2025' },
       SN: { ein: 20520, zwei: 30780, weitere: 7011, kind: 855, hoch: 0, stand: '1.1.2026' },
       ST: { ein: 12000, zwei: 18000, weitere: 4100, kind: 500, hoch: 1.2, stand: '2026' },
       TH: { ein: 14400, zwei: 21600, weitere: 5000, kind: 1000, hoch: 1.4, stand: '2026' },
@@ -3262,14 +3271,16 @@ const Rules = (function () {
       const gr = (w) => {
         let g = (h.persons <= 1 ? w.ein : w.zwei + (h.persons - 2) * w.weitere) + h.children * w.kind;
         if (w.plus1 && h.persons <= 1) g += w.plus1; else if (w.plus2 && h.persons === 2) g += w.plus2;
-        return w.rund ? Math.ceil(Math.round(g * 100) / 100 / w.rund) * w.rund : g;
+        g = Math.round(g * 100) / 100;
+        return w.rund ? Math.ceil(g / w.rund) * w.rund : g;
       };
       const L = R.wbsLand[h.land];
       if (L) {
         const grenze = gr(L), land = BL_NAME[h.land];
         // Stufen: jede mit ihrer Grenze; welche erfüllt das Brutto (sicher), welche vielleicht nach den Abzügen des Amts
         const ST = R.wbsStufen[h.land] || [];
-        const gS = (f) => (typeof f === 'number' ? grenze * f : gr(Object.assign({}, L, f, { rund: 0, plus1: 0, plus2: 0 })));
+        // Auf Cent runden: 19.200 × (2,4 / 1,6) ergibt sonst 28.799,999… und genau 28.800 € fiele heraus (Fallbibliothek F706, 12.12.2026)
+        const gS = (f) => (typeof f === 'number' ? Math.round(grenze * f * 100) / 100 : gr(Object.assign({}, L, f, { rund: 0, plus1: 0, plus2: 0 })));
         const stufenTx = (sicher) => {
           if (!ST.length) return [];
           const liste = ST.map((x) => ['wbs.stufe', { name: x[0], grenze: eur(r10(gS(x[1]))) }]);
