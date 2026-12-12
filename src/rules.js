@@ -686,8 +686,12 @@ const Rules = (function () {
     const P = lohnParam((o && o.heute) || 2026);
     if (netto <= P.minijob) return netto;
     let lo = netto, hi = netto * 2.5 + 500;
-    for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo = m; else hi = m; }
-    return Math.round(hi);
+    // o.genau: auf den Cent statt auf den Euro (Freibetrag vom Lohn eines Kindes, kindFreiSGB2). Auf den Euro gerundet lag das Brutto bis
+    // 0,50 € neben dem Wert, der das Netto ergibt (790 € netto -> 871 € brutto, aber 871 € brutto -> 789,85 € netto); der Freibetrag
+    // (§ 11b Abs. 3 SGB II: 30 % bzw. 10 % des Bruttos) wich dadurch bis 0,15 € ab und kippte die Rundung auf 10 € (Rastertest 12.12.2026).
+    const eps = o && o.genau ? 0.001 : 0.5;
+    for (let i = 0; i < 60 && hi - lo > eps; i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo = m; else hi = m; }
+    return o && o.genau ? Math.round(hi * 100) / 100 : Math.round(hi);
   }
   // Annahmen, wenn nur das Brutto bekannt ist: Steuerklasse aus dem Haushalt (allein I, allein mit Kind II,
   // Paar mit zwei Einkommen IV, Paar mit einem Einkommen III), ohne Kirchensteuer; Pflege: kinderlos ohne Kinder im Haushalt.
@@ -1131,7 +1135,7 @@ const Rules = (function () {
     const in2b = (h.young || 0) > 0 || h.ausbildung === 'kind' || h.ausbildung === 'kindBetrieb';
     if (!in2b && !hoch) return sgb2Freibetrag(ke, false);
     if (ke <= h.minijob) return h.minijob;
-    const brutto = hoch ? bruttoAusNetto(ke, { stkl: 1, heute: h.heute, ohneUebergang: h.ausbildung === 'kindBetrieb' }) : ke;
+    const brutto = hoch ? bruttoAusNetto(ke, { stkl: 1, heute: h.heute, ohneUebergang: h.ausbildung === 'kindBetrieb', genau: true }) : ke;
     return Math.max(h.minijob, sgb2Freibetrag2b(brutto, false, h.minijob));
   }
   // Weitere Mehrbedarfe (SGB II und SGB XII gleich): Schwangerschaft 17 % ab der 13. Woche (§ 21 Abs. 2 / § 30 Abs. 2),
