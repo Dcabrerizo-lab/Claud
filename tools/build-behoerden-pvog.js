@@ -162,7 +162,21 @@ function waehle(liste, landCode, leistung) {
 const AUSSCHLUSS = {
   // Rostock Wohngeld: Portalverbund „Rigaer Str. 10“, Faltblatt der Stadt (07.02.2023, mieter.wiro.de) „Hans-Fallada-Str. 1“; über
   // rostock.de nicht klärbar (01.12.2026) → nur die Stadt (Impressum-Anschrift), keine Abteilungsanschrift.
-  '130030000000': ['wohngeld']
+  '130030000000': ['wohngeld'],
+  // Kreis Herford, Wohnberechtigungsschein: Portalverbund (Abruf 12.12.2026) nennt für alle Gemeinden außer Bünde den „Stabsbereich
+  // Sozialplanung und fachliche Steuerung“ des Kreises. Die WBS-Seite des Kreises (kreis-herford.de, Wohnort-Auswahl, Abruf 12.12.2026)
+  // nennt den Kreis nur für Enger, Hiddenhausen, Kirchlengern, Rödinghausen, Spenge, Vlotho; Hansestadt Herford: Serviceportal der Stadt;
+  // Löhne: Stadt Löhne – Sozialamt, Oeynhausener Straße 41 → für Herford und Löhne keine Kreisanschrift (Art der Stelle).
+  '057580012012': ['wbs'],
+  '057580024024': ['wbs'],
+  // Siegburg, Unterhaltsvorschuss: Portalverbund (12.12.2026) nennt „Jugendamt“, Kaiser-Wilhelm-Platz 1 (Kreishaus, Jugendamt
+  // Rhein-Sieg-Kreis). Siegburg hat ein eigenes Jugendamt (Kontaktliste Jugendämter 2025 des Rhein-Sieg-Kreises, rhein-sieg-kreis.de,
+  // Abruf 12.12.2026: „Jugendamt Siegburg“, Am Turm 32) → keine Angabe (Art der Stelle).
+  '053820060060': ['uvg'],
+  // Herne, Blindenhilfe und Hilfe zur Pflege: Portalverbund (12.12.2026) nennt Shamrockring 1 bzw. Langekampstraße 36, die Seiten der
+  // Stadt (Flyer 06/2024, Serviceportal herne.de) nennen Hauptstraße 241; herne.de am 12.12.2026 nicht erreichbar (503) → zwei amtliche
+  // Angaben widersprechen sich, keine Abteilungsanschrift (kreisfreie Stadt: App nennt die Stadt).
+  '059160000000': ['blh', 'hzp']
 };
 const wert = {}; // ARS -> {Leistung: Index}
 Object.keys(GV.gemeinden).forEach((ars) => {

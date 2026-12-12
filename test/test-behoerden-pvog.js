@@ -65,6 +65,17 @@ if (GV) {
   check('[beh-pvog] Grundsicherung im Alter Stadt Göttingen (Sonderstatus): nicht der Landkreis', nichtKreis('gsa', '031590016016') && nichtKreis('hlu', '031590016016'), (bd('gsa', '031590016016') || {}).name);
   const ro = bd('wohngeld', '130030000000');
   check('[beh-pvog] Rostock Wohngeld: keine Abteilungsanschrift aus dem Portalverbund, nur die Stadt', !ro || (ro.quelleArt !== 'pvog' && !/Rigaer|Fallada/.test((ro.anschrift || []).join())), ro && [ro.name, ro.anschrift]);
+  // Stichprobe PVOG-Abruf 12.12.2026: Kreis Herford WBS nur für Enger, Hiddenhausen, Kirchlengern, Rödinghausen, Spenge, Vlotho (WBS-Seite
+  // des Kreises); Herford und Löhne eigene Stelle. Siegburg hat ein eigenes Jugendamt (Kontaktliste Rhein-Sieg-Kreis 2025).
+  const keinKreishaus = (id, ars, re) => { const r = bd(id, ars); return !r || !re.test((r.anschrift || []).join('|')); };
+  check('[beh-pvog] WBS Hansestadt Herford: nicht der Kreis Herford (Amtshausstraße 3)', keinKreishaus('wbs', '057580012012', /Amtshausstr/), (bd('wbs', '057580012012') || {}).name);
+  check('[beh-pvog] WBS Löhne: nicht der Kreis Herford (Amtshausstraße 3)', keinKreishaus('wbs', '057580024024', /Amtshausstr/), (bd('wbs', '057580024024') || {}).name);
+  check('[beh-pvog] Unterhaltsvorschuss Siegburg: nicht das Kreisjugendamt (Kaiser-Wilhelm-Platz 1)', keinKreishaus('uvg', '053820060060', /Kaiser-Wilhelm-Platz/), (bd('uvg', '053820060060') || {}).name);
+  // Herne Blindenhilfe/Hilfe zur Pflege: Portalverbund und Seiten der Stadt widersprechen sich (Shamrockring/Langekampstraße vs. Hauptstraße 241)
+  check('[beh-pvog] Herne Blindenhilfe: keine widersprüchliche Abteilungsanschrift', keinKreishaus('blh', '059160000000', /Shamrock/), (bd('blh', '059160000000') || {}).name);
+  check('[beh-pvog] Herne Hilfe zur Pflege: keine widersprüchliche Abteilungsanschrift', keinKreishaus('hzp', '059160000000', /Langekamp/), (bd('hzp', '059160000000') || {}).name);
+  const en = bd('wbs', '057580008008');
+  check('[beh-pvog] WBS Enger: Kreis Herford laut WBS-Seite des Kreises (Gegenprobe, Ausschluss nicht zu breit)', !!en && /Amtshausstr/.test((en.anschrift || []).join('|')), en && [en.name, en.anschrift]);
 }
 // Größe: Download je Gerät bleibt klein (Daten roh höchstens 1,5 MB)
 check('[beh-pvog] Datensatz höchstens 1,5 MB', fs.statSync(C('behoerden-pvog.json')).size <= 1.5 * 1024 * 1024, fs.statSync(C('behoerden-pvog.json')).size);
