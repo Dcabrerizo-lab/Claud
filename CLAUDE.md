@@ -8,6 +8,8 @@
 - Nie einen unsicheren Empfänger einsetzen. Dann nur die Art der Stelle nennen.
 - App-Nutzer sind Laien ohne Bürokratiewissen: erst das, was jetzt zählt, Details zum Aufklappen.
 
+- **Alle drei Fassungen gleich mitziehen (Vorgabe des Nutzers 12.12.2026):** Jede Änderung, die alle betrifft, wird im selben PR für die **Start-Version** (`UMFANG=start`), die **Vollversion** (`UMFANG=voll`) und **SoLo Pflege & Rente** (`VARIANTE=pflege`, Sie-Form) umgesetzt und getestet – nicht nacheinander. Nur wenn eine Funktion in einer Fassung bewusst fehlt (z. B. Beratungsmodus nicht in Pflege), dort weglassen und im PR-Text begründen.
+
 ## Git
 - Eigenen Branch von `main` anlegen. Kein Force-Push. Kein Push auf `main`.
 - PRs automatisch anlegen und nach grünen Tests mergen (Genehmigung des Nutzers, 20.11.2026). main wird geschützt (nur PRs mit grünem Pflicht-Check), dann Auto-Merge nutzen.
