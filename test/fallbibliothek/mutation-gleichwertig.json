@@ -1048,6 +1048,36 @@
    "mutation": "2027: Familienversicherungs-Grenze ohne Schalter",
    "art": "außerhalb evaluate",
    "grund": "famversGrenze() wird nur von src/app.js („Ich ziehe aus“) aufgerufen, nicht von evaluate"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.wbsLand.SH.plus1: 3000 → 3001",
+   "art": "gelesen ohne Wirkung",
+   "grund": "Zuschlag nur für Einpersonenhaushalte (persons <= 1): Grenze 19.945,94 + 3.000 = 22.945,94 €, danach auf volle 100 € aufgerundet (rund: 100) = 23.000 €. Mit 2.999 bzw. 3.001 € ergibt sich 22.944,94 bzw. 22.946,94 € -> ebenfalls 23.000 €; die Stufen rechnen mit der gerundeten Grenze. Kein Haushalt kann die Rundungsschwelle erreichen (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.wbsLand.SH.plus1: 3000 → 2999",
+   "art": "gelesen ohne Wirkung",
+   "grund": "Zuschlag nur für Einpersonenhaushalte (persons <= 1): Grenze 19.945,94 + 3.000 = 22.945,94 €, danach auf volle 100 € aufgerundet (rund: 100) = 23.000 €. Mit 2.999 bzw. 3.001 € ergibt sich 22.944,94 bzw. 22.946,94 € -> ebenfalls 23.000 €; die Stufen rechnen mit der gerundeten Grenze. Kein Haushalt kann die Rundungsschwelle erreichen (nachgerechnet 12.12.2026)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.wbsLand.SH.plus2: 2000 → 2001",
+   "art": "gelesen ohne Wirkung",
+   "grund": "Zuschlag nur für Zweipersonenhaushalte (persons === 2): 2 Erwachsene 29.918,91 + 2.000 = 31.918,91 € -> 32.000 €; 1 Erwachsener + 1 Kind bzw. Paar mit Schwangerschaft 32.749,99 € -> 32.800 €; 1 Erwachsener + 1 Kind + Schwangerschaft 33.581,07 € -> 33.600 € (Aufrundung auf volle 100 €). ±1 € erreicht nie eine andere Hunderterstufe (nachgerechnet 12.12.2026; Werte bestätigt durch SH-Anlage 1 Einkommensgrenzen 2026: 32.000 / 32.800 €)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "R.wbsLand.SH.plus2: 2000 → 1999",
+   "art": "gelesen ohne Wirkung",
+   "grund": "Zuschlag nur für Zweipersonenhaushalte (persons === 2): 2 Erwachsene 29.918,91 + 2.000 = 31.918,91 € -> 32.000 €; 1 Erwachsener + 1 Kind bzw. Paar mit Schwangerschaft 32.749,99 € -> 32.800 €; 1 Erwachsener + 1 Kind + Schwangerschaft 33.581,07 € -> 33.600 € (Aufrundung auf volle 100 €). ±1 € erreicht nie eine andere Hunderterstufe (nachgerechnet 12.12.2026; Werte bestätigt durch SH-Anlage 1 Einkommensgrenzen 2026: 32.000 / 32.800 €)"
+  },
+  {
+   "quelle": "eigen",
+   "mutation": "kindFreiSGB2: <= → < in „if (ke <= h.minijob) return h.minijob;“",
+   "art": "Gleichstand ohne Wirkung",
+   "grund": "Nur bei kindEink genau gleich der Minijob-Grenze anders: dann gibt die gedrehte Fassung Math.max(minijob, sgb2Freibetrag2b(brutto ≥ ke)) ≥ ke zurück statt minijob = ke. Der Freibetrag wird nur in max(0, kindEink − frei) benutzt (unterhaltAnrechenbar, unterhaltAnrechenbarMin, kindDecktMit); beide Fassungen ergeben 0 € anrechenbares Kindeinkommen, das Ergebnis von evaluate bleibt gleich (nachgerechnet 12.12.2026)"
   }
  ]
 }

@@ -1,6 +1,6 @@
 # Fallbibliothek – wie viele Fehler findet sie?
 
-> Erzeugt von `node tools/fallbibliothek-abdeckung.js` – nicht von Hand ändern. Fälle: 485 (Stand 2026-12-12).
+> Erzeugt von `node tools/fallbibliothek-abdeckung.js` – nicht von Hand ändern. Fälle: 507 (Stand 2026-12-12).
 
 **Kurz erklärt:** Wir bauen absichtlich kleine Fehler in die Rechenregeln ein (eine Zahl um 1 verändert, „kleiner“ statt „kleiner oder gleich“ …) und schauen, ob die Fallbibliothek es merkt. Jeder Fehler, den sie nicht merkt („überlebt“), zeigt eine Lücke: Dafür fehlt ein Fall. Dazu zählen wir, welche Grenzen von beiden Seiten geprüft sind und welche Leistungskarte mit welcher Einstufung in welcher Fassung vorkommt.
 
@@ -8,13 +8,13 @@
 
 | Messung | Heute | Mindestwert | |
 |---|---|---|---|
-| Eingebaute Fehler aus dem Mutationstest (`tools/mutationstest.js`, nur `src/rules.js`) gefangen, alle | 99 von 130 = 76,2 % | 76,1 % | ok |
-| … davon **echte** (ohne gleichwertige) | 99 von 129 = **76,7 %** | 76,7 % (Ziel 90 %) | ok |
-| Automatisch erzeugte Fehler (Werte ±1/×1,1, Vergleiche gedreht) gefangen, alle | 788 von 1828 = 43,1 % | 43 % | ok |
-| … davon **echte** (ohne gleichwertige) | 788 von 1660 = **47,5 %** | 47,4 % (Ziel 70 %) | ok |
-| Grenzen mit mindestens einem Fall | 145 | 145 | |
-| Grenzen mit Fällen auf beiden Seiten | 116 | 116 | |
-| Grenzen mit knappen Fällen auf beiden Seiten (Eingabewert höchstens einen Schritt vom Grenzwert, test/fallbibliothek/pruefe.js grenzPruefung) | 111 | 111 | |
+| Eingebaute Fehler aus dem Mutationstest (`tools/mutationstest.js`, nur `src/rules.js`) gefangen, alle | 100 von 130 = 76,9 % | 76,9 % | ok |
+| … davon **echte** (ohne gleichwertige) | 100 von 129 = **77,5 %** | 77,5 % (Ziel 90 %) | ok |
+| Automatisch erzeugte Fehler (Werte ±1/×1,1, Vergleiche gedreht) gefangen, alle | 854 von 1851 = 46,1 % | 46,1 % | ok |
+| … davon **echte** (ohne gleichwertige) | 854 von 1678 = **50,9 %** | 50,8 % (Ziel 70 %) | ok |
+| Grenzen mit mindestens einem Fall | 150 | 150 | |
+| Grenzen mit Fällen auf beiden Seiten | 121 | 121 | |
+| Grenzen mit knappen Fällen auf beiden Seiten (Eingabewert höchstens einen Schritt vom Grenzwert, test/fallbibliothek/pruefe.js grenzPruefung) | 116 | 116 | |
 | Karte × Einstufung abgedeckt: Start-Version | 81 von 96 = 84,4 % | 81 | |
 | Karte × Einstufung abgedeckt: Vollversion | 81 von 96 = 84,4 % | 81 | |
 | Karte × Einstufung abgedeckt: SoLo Pflege & Rente | 41 von 48 = 85,4 % | 41 | |
@@ -23,12 +23,12 @@ Regel: **Jede überlebende Mutation wird ein Fall** (mit Beleg von außen, siehe
 
 ## a) Eingebaute Fehler
 
-Lauf: 1828 von 1828 möglichen eigenen Fehlern (1394 Wert-Änderungen, 434 Vergleiche; Stichprobe Seed 20261212, `FB_MUT_ANZAHL=0`), Dauer 1404 s.
+Lauf: 1851 von 1851 möglichen eigenen Fehlern (1417 Wert-Änderungen, 434 Vergleiche; Stichprobe Seed 20261212, `FB_MUT_ANZAHL=0`), Dauer 1350 s.
 
 | Art der eigenen Fehler | gefangen | geprüft | Quote |
 |---|---|---|---|
-| Wert ±1 | 382 | 747 | 51,1 % |
-| Wert ×1,1 | 331 | 647 | 51,2 % |
+| Wert ±1 | 417 | 760 | 54,9 % |
+| Wert ×1,1 | 362 | 657 | 55,1 % |
 | Vergleich | 75 | 434 | 17,3 % |
 
 „Wert ±1“ fällt oft nur auf, wenn ein Fall genau auf der Grenze liegt; bei Beträgen mit Toleranz (z. B. ± 10 €) bleibt er unbemerkt. „Wert ×1,1“ zeigt, ob ein Wert überhaupt von einem Fall berührt wird.
@@ -36,14 +36,15 @@ Nicht jede überlebende Mutation ist eine echte Lücke: Manche Werte nutzt die A
 
 ### Gleichwertige Mutationen (herausgerechnet)
 
-Aus `test/fallbibliothek/mutation-gleichwertig.json`: 169 Mutationen ohne Wirkung auf die Rechnung, die die Fallbibliothek prüft. Sie zählen in der Quote „echter“ Fehler nicht mit.
+Aus `test/fallbibliothek/mutation-gleichwertig.json`: 174 Mutationen ohne Wirkung auf die Rechnung, die die Fallbibliothek prüft. Sie zählen in der Quote „echter“ Fehler nicht mit.
 
 | Art | Anzahl | Bedeutung |
 |---|---|---|
 | Schalter aus | 34 | Wert/Zweig gilt erst nach Verkündung (Schalter R.<name>.verkuendet in src/rules.js steht auf false); Eintrag wird ungültig, sobald der Schalter umgestellt ist |
 | außerhalb evaluate | 14 | Wert oder Funktion wird von Rules.evaluate nie benutzt (nur von anderen Rechnern der App, z. B. Pfändung, Familienversicherung im Bereich „Ich ziehe aus“); die Fallbibliothek prüft nur evaluate |
 | Vergangenheit | 25 | Wert betrifft nur Jahrgänge/Zeiträume, die vor dem frühesten Rechentag (Dezember 2026) abgeschlossen sind; Ergebnis für jeden Rechentag ab 2026,9 gleich |
-| Gleichstand ohne Wirkung | 64 | Vergleich < ↔ <= bzw. > ↔ >= ändert nur bei Gleichstand etwas; Gleichstand tritt in den Eingaben aller Tests auf, das ganze Ergebnis von evaluate bleibt dabei gleich (nachgerechnet) |
+| Gleichstand ohne Wirkung | 65 | Vergleich < ↔ <= bzw. > ↔ >= ändert nur bei Gleichstand etwas; Gleichstand tritt in den Eingaben aller Tests auf, das ganze Ergebnis von evaluate bleibt dabei gleich (nachgerechnet) |
+| gelesen ohne Wirkung | 4 | Wert wird gelesen, die Änderung ändert aber in keiner Eingabe aller Tests das Ergebnis von evaluate (z. B. nur Zwischenwert, der danach gedeckelt oder gerundet wird) |
 | nie gelesen | 32 | Wert wird bei keiner Eingabe aller Tests (rund 150.000 Aufrufe von evaluate) gelesen und hat keinen Aufruf aus evaluate (toter Wert) |
 
 ### Überlebende je Bereich (eigene Fehler)
@@ -55,11 +56,9 @@ Ohne gleichwertige Mutationen.
 | lohn | 74 | 75 |
 | bafoeg | 56 | 63 |
 | kiz | 46 | 73 |
-| wbsStufen | 38 | 62 |
 | wbs | 37 | 54 |
 | alg | 27 | 77 |
 | derive | 22 | 34 |
-| wbsLand | 22 | 216 |
 | wgAbzugAuszahlung | 20 | 20 |
 | beh | 18 | 53 |
 | mehr | 16 | 22 |
@@ -78,6 +77,7 @@ Ohne gleichwertige Mutationen.
 | famgeld | 9 | 9 |
 | kkg | 9 | 29 |
 | offen | 9 | 9 |
+| wbsLand | 9 | 217 |
 | wfbm | 9 | 9 |
 | wgHoechst | 9 | 9 |
 | evaluateKern | 8 | 8 |
@@ -109,6 +109,7 @@ Ohne gleichwertige Mutationen.
 | kizRechnung | 4 | 7 |
 | schwerbRente | 4 | 5 |
 | tarif | 4 | 4 |
+| wbsStufen | 4 | 80 |
 | wgWerbung | 4 | 6 |
 | autoPruefen | 3 | 3 |
 | bafSchaetz | 3 | 3 |
@@ -172,7 +173,6 @@ Ohne gleichwertige Mutationen.
 | hat | 1 | 1 |
 | hilfeZurPflege | 1 | 3 |
 | kartenHinweise | 1 | 1 |
-| kindFreiSGB2 | 1 | 2 |
 | kindOhneKiz | 1 | 1 |
 | kizBezugAnwenden | 1 | 1 |
 | lohnAnnahmen | 1 | 1 |
@@ -202,6 +202,7 @@ Ohne gleichwertige Mutationen.
 | hatBeh | 0 | 1 |
 | haushaltsFreibetrag | 0 | 1 |
 | hzp | 0 | 4 |
+| kindFreiSGB2 | 0 | 1 |
 | landespflegegeld | 0 | 2 |
 | lpg | 0 | 3 |
 | minijob | 0 | 3 |
@@ -216,36 +217,35 @@ Ohne gleichwertige Mutationen.
 
 | Zeile `src/rules.js` | Fehler |
 |---|---|
-| 3549 | Miete: Angemessenheitsgrenze 20 % statt 10 % |
-| 788 | Wohngeld: ausgezahlte Beträge der ausführlichen Version wie Brutto behandelt |
-| 3541 | 2027: antragsloses Kindergeld schon vor dem Inkrafttreten |
-| 3739 | Künftige Leistung: keine zweite Rechnung |
-| 3502 | Künftige Leistung: Elterngeld auch bei Paaren |
-| 3506 | Künftige Leistung: Lohn bleibt zusätzlich |
-| 839 | Unterhalt: Wohngeld ohne Titel schon vorsichtig abgezogen |
-| 2422 | BAföG: Vermögensfreibetrag je Partner und Kind fehlt (§ 29 Abs. 1 Nr. 2, 3) |
-| 2423 | BAföG: Kinderbetreuungszuschlag fehlt (§ 14b) |
-| 2235 | BAföG: Mindestbetrag 10 € nicht beachtet (§ 51 Abs. 4) |
-| 2235 | BAföG: Mindestbetrag ohne Rundung (§ 51 Abs. 3) |
-| 2347 | BAföG: Elterneinkommen über dem Freibetrag voll statt zu 50 % angerechnet (Befund 10) |
-| 2876 | Blindenhilfe: Asyl ohne Hinweis |
-| 23 | KiZ: Wohnanteil Paar 2 Kinder 71,4 statt 71 % |
-| 1584 | KiZ: Kind evtl. 6 Jahre nicht beachtet |
-| 305 | WBS: Berlin WBS 180 falsch (1,6 statt 1,8) |
-| 1435 | Wohngeld: „wahrscheinlich“ ab 9,50 € statt 10 € ungerundet |
-| 1443 | Wohngeld: Schätzung „etwa 10 €“ schon ab 9,50 € ungerundet |
-| 2231 | Asyl: BAföG ohne Deckel |
-| 3298 | WBS: falsches „nein“ ohne Reserve |
-| 1275 | Kindergeld: Hinweis 21/25 fehlt |
-| 1347 | Wohngeld: Elterngeld 300 € zählt doch |
-| 796 | Grundsicherungsgeld: Mehrlingszuschlag gilt als Einkommen vor der Geburt (§ 10 Abs. 5 BEEG) |
-| 1387 | Wohngeld: vorsichtige Schätzung mit Pauschbetrag auch über der Minijob-Grenze (Auszahlung statt Brutto) |
-| 1389 | Wohngeld: Freibetrag § 17 Nr. 4 WoGG höher als die eigenen Einnahmen des Kindes |
-| 1203 | Kinderzuschlag: Versicherungspauschale des Werkstatt-Beschäftigten mindert das Arbeitslosengeld des Partners |
-| 3502 | Künftige Leistung: Krankengeld ohne Betrag verhindert die Rechnung mit Elterngeld |
-| 2580 | Arbeitslosengeld: als zweites Einkommen nicht als „beziehst du schon“ erkannt |
-| 98 | Lohn: KV-Arbeitnehmeranteil ermäßigt 7,0 % statt 7,3 % |
-| 101 | Rente: Pflege 1,8 % (Arbeitnehmeranteil) statt 3,6 % allein |
+| 3567 | Miete: Angemessenheitsgrenze 20 % statt 10 % |
+| 806 | Wohngeld: ausgezahlte Beträge der ausführlichen Version wie Brutto behandelt |
+| 3559 | 2027: antragsloses Kindergeld schon vor dem Inkrafttreten |
+| 3757 | Künftige Leistung: keine zweite Rechnung |
+| 3520 | Künftige Leistung: Elterngeld auch bei Paaren |
+| 3524 | Künftige Leistung: Lohn bleibt zusätzlich |
+| 857 | Unterhalt: Wohngeld ohne Titel schon vorsichtig abgezogen |
+| 2440 | BAföG: Vermögensfreibetrag je Partner und Kind fehlt (§ 29 Abs. 1 Nr. 2, 3) |
+| 2441 | BAföG: Kinderbetreuungszuschlag fehlt (§ 14b) |
+| 2253 | BAföG: Mindestbetrag 10 € nicht beachtet (§ 51 Abs. 4) |
+| 2253 | BAföG: Mindestbetrag ohne Rundung (§ 51 Abs. 3) |
+| 2365 | BAföG: Elterneinkommen über dem Freibetrag voll statt zu 50 % angerechnet (Befund 10) |
+| 2894 | Blindenhilfe: Asyl ohne Hinweis |
+| 25 | KiZ: Wohnanteil Paar 2 Kinder 71,4 statt 71 % |
+| 1602 | KiZ: Kind evtl. 6 Jahre nicht beachtet |
+| 1453 | Wohngeld: „wahrscheinlich“ ab 9,50 € statt 10 € ungerundet |
+| 1461 | Wohngeld: Schätzung „etwa 10 €“ schon ab 9,50 € ungerundet |
+| 2249 | Asyl: BAföG ohne Deckel |
+| 3316 | WBS: falsches „nein“ ohne Reserve |
+| 1293 | Kindergeld: Hinweis 21/25 fehlt |
+| 1365 | Wohngeld: Elterngeld 300 € zählt doch |
+| 814 | Grundsicherungsgeld: Mehrlingszuschlag gilt als Einkommen vor der Geburt (§ 10 Abs. 5 BEEG) |
+| 1405 | Wohngeld: vorsichtige Schätzung mit Pauschbetrag auch über der Minijob-Grenze (Auszahlung statt Brutto) |
+| 1407 | Wohngeld: Freibetrag § 17 Nr. 4 WoGG höher als die eigenen Einnahmen des Kindes |
+| 1221 | Kinderzuschlag: Versicherungspauschale des Werkstatt-Beschäftigten mindert das Arbeitslosengeld des Partners |
+| 3520 | Künftige Leistung: Krankengeld ohne Betrag verhindert die Rechnung mit Elterngeld |
+| 2598 | Arbeitslosengeld: als zweites Einkommen nicht als „beziehst du schon“ erkannt |
+| 103 | Lohn: KV-Arbeitnehmeranteil ermäßigt 7,0 % statt 7,3 % |
+| 106 | Rente: Pflege 1,8 % (Arbeitnehmeranteil) statt 3,6 % allein |
 
 Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr (nicht zuständig, src/app.js); Formulare: Anlage KDU fehlt bei Miete (nicht zuständig, src/formulare.js); Formulare: Vorname und Nachname vertauscht (nicht zuständig, src/formulare.js).
 
@@ -253,878 +253,830 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 
 | Zeile `src/rules.js` | Art | Fehler |
 |---|---|---|
-| 18 | Wert ±1 | R.kiz.restSicher: 100 → 101 |
-| 18 | Wert ±1 | R.kiz.restSicher: 100 → 99 |
-| 18 | Wert ×1,1 | R.kiz.restSicher: 100 → 110 |
-| 18 | Wert ±1 | R.kiz.minPaar: 900 → 901 |
-| 18 | Wert ×1,1 | R.kiz.minPaar: 900 → 990 |
-| 18 | Wert ±1 | R.kiz.ampelGruenAb: 60 → 61 |
-| 18 | Wert ±1 | R.kiz.ampelGruenAb: 60 → 59 |
-| 18 | Wert ×1,1 | R.kiz.ampelGruenAb: 60 → 66 |
-| 22 | Wert ±1 | R.kiz.erweitert: 100 → 101 |
-| 22 | Wert ±1 | R.kiz.erweitert: 100 → 99 |
-| 22 | Wert ×1,1 | R.kiz.erweitert: 100 → 110 |
-| 23 | Wert ±1 | R.kiz.wohnAllein[0]: 1 → 2 |
-| 23 | Wert ±1 | R.kiz.wohnAllein[0]: 1 → 0 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[1]: 0.77 → 0.847 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[2]: 0.63 → 0.693 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[3]: 0.53 → 0.583 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[3]: 0.53 → 0.481818 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[4]: 0.46 → 0.506 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[5]: 0.40 → 0.44 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[5]: 0.40 → 0.363636 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[6]: 0.36 → 0.396 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[6]: 0.36 → 0.327273 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[7]: 0.33 → 0.363 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[7]: 0.33 → 0.3 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[8]: 0.30 → 0.33 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[8]: 0.30 → 0.272727 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[9]: 0.27 → 0.297 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[9]: 0.27 → 0.245455 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[10]: 0.25 → 0.275 |
-| 23 | Wert ×1,1 | R.kiz.wohnAllein[10]: 0.25 → 0.227273 |
-| 23 | Wert ±1 | R.kiz.wohnPaar[0]: 1 → 2 |
-| 23 | Wert ±1 | R.kiz.wohnPaar[0]: 1 → 0 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[2]: 0.71 → 0.781 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[4]: 0.55 → 0.605 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[5]: 0.50 → 0.55 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[5]: 0.50 → 0.454545 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[6]: 0.45 → 0.495 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[6]: 0.45 → 0.409091 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[7]: 0.41 → 0.451 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[7]: 0.41 → 0.372727 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[8]: 0.38 → 0.418 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[8]: 0.38 → 0.345455 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[9]: 0.35 → 0.385 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[9]: 0.35 → 0.318182 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[10]: 0.33 → 0.363 |
-| 23 | Wert ×1,1 | R.kiz.wohnPaar[10]: 0.33 → 0.3 |
-| 26 | Wert ±1 | R.wohngeld.vermoegenErste: 60000 → 60001 |
-| 27 | Wert ±1 | R.wohngeld.vermoegenJeWeitere: 30000 → 30001 |
-| 27 | Wert ±1 | R.wohngeld.vermoegenJeWeitere: 30000 → 29999 |
-| 27 | Wert ×1,1 | R.wohngeld.vermoegenJeWeitere: 30000 → 33000 |
-| 35 | Wert ×1,1 | R.wohngeld.mindestAnteil: 0.8 → 0.88 |
-| 35 | Wert ×1,1 | R.wohngeld.mindestAnteil: 0.8 → 0.727273 |
-| 36 | Wert ±1 | R.wohngeld.freibetragBehinderungMonat: 150 → 151 |
-| 36 | Wert ±1 | R.wohngeld.freibetragBehinderungMonat: 150 → 149 |
-| 37 | Wert ±1 | R.wohngeld.freibetragAlleinerzMonat: 110 → 111 |
-| 37 | Wert ±1 | R.wohngeld.freibetragAlleinerzMonat: 110 → 109 |
-| 40 | Wert ±1 | R.grundsicherung.knappPuffer: 100 → 101 |
-| 40 | Wert ±1 | R.grundsicherung.knappPuffer: 100 → 99 |
-| 40 | Wert ±1 | R.grundsicherung.sicherAb: 50 → 51 |
-| 40 | Wert ±1 | R.grundsicherung.sicherAb: 50 → 49 |
-| 40 | Wert ×1,1 | R.grundsicherung.sicherAb: 50 → 55 |
-| 44 | Wert ±1 | R.sofortzuschlag: 25 → 26 |
-| 48 | Wert ±1 | R.wege.puffer: 50 → 51 |
-| 48 | Wert ±1 | R.wege.puffer: 50 → 49 |
-| 48 | Wert ×1,1 | R.wege.puffer: 50 → 55 |
-| 51 | Wert ±1 | R.sgb2.schon.: 10000 → 10001 |
-| 51 | Wert ±1 | R.sgb2.schon.: 10000 → 9999 |
-| 51 | Wert ×1,1 | R.sgb2.schon.: 10000 → 11000 |
-| 96 | Wert ±1 | R.lohn.pap2026.gfb: 12348 → 12349 |
-| 96 | Wert ±1 | R.lohn.pap2026.gfb: 12348 → 12347 |
-| 96 | Wert ±1 | R.lohn.pap2026.z2: 17800 → 17801 |
-| 96 | Wert ±1 | R.lohn.pap2026.z2: 17800 → 17799 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.z2: 17800 → 19580 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.a2: 914.51 → 1005.961 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.a2: 914.51 → 831.372727 |
-| 96 | Wert ±1 | R.lohn.pap2026.z3: 69879 → 69880 |
-| 96 | Wert ±1 | R.lohn.pap2026.z3: 69879 → 69878 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.z3: 69879 → 76867 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.a3: 173.1 → 190.41 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.a3: 173.1 → 157.363636 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.c3: 1034.87 → 1138.357 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.c3: 1034.87 → 940.790909 |
-| 96 | Wert ±1 | R.lohn.pap2026.z4: 277826 → 277827 |
-| 96 | Wert ±1 | R.lohn.pap2026.z4: 277826 → 277825 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.z4: 277826 → 305609 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.c4: 11135.63 → 12249.193 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.c4: 11135.63 → 10123.3 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.c5: 19470.38 → 21417.418 |
-| 96 | Wert ×1,1 | R.lohn.pap2026.c5: 19470.38 → 17700.345455 |
-| 97 | Wert ±1 | R.lohn.pap2026.w1: 14071 → 14072 |
-| 97 | Wert ±1 | R.lohn.pap2026.w1: 14071 → 14070 |
-| 97 | Wert ×1,1 | R.lohn.pap2026.w1: 14071 → 15478 |
-| 97 | Wert ±1 | R.lohn.pap2026.w2: 34939 → 34940 |
-| 97 | Wert ±1 | R.lohn.pap2026.w2: 34939 → 34938 |
-| 97 | Wert ×1,1 | R.lohn.pap2026.w2: 34939 → 38433 |
-| 97 | Wert ±1 | R.lohn.pap2026.w3: 222260 → 222261 |
-| 97 | Wert ±1 | R.lohn.pap2026.w3: 222260 → 222259 |
-| 97 | Wert ×1,1 | R.lohn.pap2026.w3: 222260 → 244486 |
-| 97 | Wert ±1 | R.lohn.pap2026.kfb: 9756 → 9757 |
-| 97 | Wert ±1 | R.lohn.pap2026.kfb: 9756 → 9755 |
-| 97 | Wert ×1,1 | R.lohn.pap2026.kfb: 9756 → 10732 |
-| 97 | Wert ±1 | R.lohn.pap2026.solzFrei: 20350 → 20351 |
-| 97 | Wert ±1 | R.lohn.pap2026.solzFrei: 20350 → 20349 |
-| 97 | Wert ×1,1 | R.lohn.pap2026.solzFrei: 20350 → 22385 |
-| 97 | Wert ±1 | R.lohn.pap2026.papBbgRV: 101400 → 101401 |
-| 97 | Wert ±1 | R.lohn.pap2026.papBbgRV: 101400 → 101399 |
-| 97 | Wert ×1,1 | R.lohn.pap2026.papBbgRV: 101400 → 111540 |
-| 97 | Wert ±1 | R.lohn.pap2026.papBbgKV: 69750 → 69751 |
-| 97 | Wert ±1 | R.lohn.pap2026.papBbgKV: 69750 → 69749 |
-| 97 | Wert ×1,1 | R.lohn.pap2026.papBbgKV: 69750 → 76725 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.rvAn: 0.093 → 0.1023 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.rvAn: 0.093 → 0.084545 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.avAn: 0.013 → 0.0143 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.avAn: 0.013 → 0.011818 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.kvBasis: 0.07 → 0.077 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.kvBasis: 0.07 → 0.063636 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.kvAn: 0.073 → 0.0803 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.kvAn: 0.073 → 0.066364 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.pv: 0.018 → 0.0198 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.pv: 0.018 → 0.016364 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.pvSachsen: 0.023 → 0.0253 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.pvSachsen: 0.023 → 0.020909 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.pvKinderlos: 0.006 → 0.0066 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.pvKinderlos: 0.006 → 0.005455 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.pvAbschlag: 0.0025 → 0.00275 |
-| 98 | Wert ×1,1 | R.lohn.pap2026.pvAbschlag: 0.0025 → 0.002273 |
-| 99 | Wert ±1 | R.lohn.bbg2026.rv: 8450 → 8451 |
-| 99 | Wert ±1 | R.lohn.bbg2026.rv: 8450 → 8449 |
-| 99 | Wert ×1,1 | R.lohn.bbg2026.rv: 8450 → 9295 |
-| 99 | Wert ×1,1 | R.lohn.bbg2026.kv: 5812.5 → 6393.75 |
-| 99 | Wert ×1,1 | R.lohn.bbg2026.kv: 5812.5 → 5284.090909 |
-| 100 | Wert ×1,1 | R.lohn.kvz2026: 2.9 → 3.19 |
-| 100 | Wert ×1,1 | R.lohn.kvz2026: 2.9 → 2.636364 |
-| 100 | Wert ×1,1 | R.lohn.kvz2027: 2.9 → 3.19 |
-| 100 | Wert ×1,1 | R.lohn.kvz2027: 2.9 → 2.636364 |
-| 100 | Wert ±1 | R.lohn.uebergangBis: 2000 → 2001 |
-| 100 | Wert ±1 | R.lohn.uebergangBis: 2000 → 1999 |
-| 100 | Wert ×1,1 | R.lohn.uebergangBis: 2000 → 2200 |
-| 101 | Wert ×1,1 | R.lohn.rente.kvHalb: 0.073 → 0.0803 |
-| 101 | Wert ×1,1 | R.lohn.rente.kvHalb: 0.073 → 0.066364 |
-| 101 | Wert ×1,1 | R.lohn.rente.pv: 0.036 → 0.0396 |
-| 101 | Wert ×1,1 | R.lohn.rente.pv: 0.036 → 0.032727 |
-| 111 | Wert ±1 | R.kap.freiSGB2Jahr: 100 → 101 |
-| 111 | Wert ±1 | R.kap.freiSGB2Jahr: 100 → 99 |
-| 111 | Wert ×1,1 | R.kap.freiSGB2Jahr: 100 → 110 |
-| 111 | Wert ±1 | R.kap.freiWGJahr: 100 → 101 |
-| 111 | Wert ±1 | R.kap.freiWGJahr: 100 → 99 |
-| 111 | Wert ×1,1 | R.kap.freiWGJahr: 100 → 110 |
-| 120 | Wert ±1 | R.alg.bbg: 8450 → 8451 |
-| 120 | Wert ±1 | R.alg.bbg: 8450 → 8449 |
-| 120 | Wert ×1,1 | R.alg.bbg: 8450 → 9295 |
-| 120 | Wert ×1,1 | R.alg.netto[0]: 0.6 → 0.66 |
-| 120 | Wert ×1,1 | R.alg.netto[0]: 0.6 → 0.545455 |
-| 120 | Wert ×1,1 | R.alg.netto[1]: 0.72 → 0.792 |
-| 120 | Wert ×1,1 | R.alg.netto[1]: 0.72 → 0.654545 |
-| 120 | Wert ×1,1 | R.alg.nettoKlein: 0.8 → 0.88 |
-| 120 | Wert ×1,1 | R.alg.nettoKlein: 0.8 → 0.727273 |
-| 120 | Wert ±1 | R.alg.kleinBis: 2000 → 2001 |
-| 120 | Wert ±1 | R.alg.kleinBis: 2000 → 1999 |
-| 120 | Wert ×1,1 | R.alg.kleinBis: 2000 → 2200 |
-| 120 | Wert ×1,1 | R.alg.svPausch: 0.2 → 0.22 |
-| 120 | Wert ±1 | R.alg.dauer[0][0]: 48 → 47 |
-| 120 | Wert ±1 | R.alg.dauer[0][1]: 58 → 59 |
-| 120 | Wert ±1 | R.alg.dauer[1][0]: 36 → 35 |
-| 120 | Wert ±1 | R.alg.dauer[1][1]: 55 → 56 |
-| 120 | Wert ±1 | R.alg.dauer[2][0]: 30 → 29 |
-| 120 | Wert ±1 | R.alg.dauer[2][1]: 50 → 51 |
-| 120 | Wert ±1 | R.alg.dauer[3][0]: 24 → 23 |
-| 120 | Wert ±1 | R.alg.dauer[3][1]: 0 → 1 |
-| 120 | Wert ±1 | R.alg.dauer[4][0]: 20 → 19 |
-| 120 | Wert ±1 | R.alg.dauer[4][1]: 0 → 1 |
-| 120 | Wert ±1 | R.alg.dauer[5][0]: 16 → 15 |
-| 120 | Wert ±1 | R.alg.dauer[5][1]: 0 → 1 |
-| 120 | Wert ±1 | R.alg.dauer[6][0]: 12 → 11 |
-| 120 | Wert ±1 | R.alg.dauer[6][1]: 0 → 1 |
-| 124 | Wert ×1,1 | R.krank.satz: 0.7 → 0.636364 |
-| 124 | Wert ×1,1 | R.krank.nettoMax: 0.9 → 0.99 |
-| 124 | Wert ×1,1 | R.krank.nettoMax: 0.9 → 0.818182 |
-| 124 | Wert ×1,1 | R.krank.bbg: 5812.5 → 6393.75 |
-| 124 | Wert ×1,1 | R.krank.bbg: 5812.5 → 5284.090909 |
-| 124 | Wert ×1,1 | R.krank.abzug: 0.125 → 0.1375 |
-| 126 | Wert ±1 | R.versPauschale: 30 → 31 |
-| 126 | Wert ±1 | R.versPauschale: 30 → 29 |
-| 128 | Wert ×1,1 | R.asylblg.lohnFrei: 0.25 → 0.275 |
-| 128 | Wert ×1,1 | R.asylblg.lohnFrei: 0.25 → 0.227273 |
-| 130 | Wert ±1 | R.elterngeldFrei: 300 → 301 |
-| 130 | Wert ±1 | R.elterngeldFrei: 300 → 299 |
-| 135 | Wert ±1 | R.wfbm.afoeg: 52 → 53 |
-| 135 | Wert ±1 | R.wfbm.afoeg: 52 → 51 |
-| 135 | Wert ×1,1 | R.wfbm.afoeg: 52 → 57 |
-| 135 | Wert ±1 | R.wfbm.achtel: 1 → 2 |
-| 135 | Wert ±1 | R.wfbm.achtel: 1 → 0 |
-| 135 | Wert ±1 | R.wfbm.achtel: 8 → 9 |
-| 135 | Wert ±1 | R.wfbm.achtel: 8 → 7 |
-| 135 | Wert ×1,1 | R.wfbm.rest: 0.5 → 0.55 |
-| 135 | Wert ×1,1 | R.wfbm.rest: 0.5 → 0.454545 |
-| 135 | Wert ×1,1 | R.gsaArbeit.quote: 0.3 → 0.33 |
-| 138 | Wert ±1 | R.offen.essen: 90 → 91 |
-| 138 | Wert ±1 | R.offen.essen: 90 → 89 |
-| 138 | Wert ×1,1 | R.offen.essen: 90 → 99 |
-| 138 | Wert ±1 | R.offen.elternKdu: 300 → 301 |
-| 138 | Wert ±1 | R.offen.elternKdu: 300 → 299 |
-| 138 | Wert ×1,1 | R.offen.elternKdu: 300 → 330 |
-| 138 | Wert ±1 | R.offen.heimKdu: 700 → 701 |
-| 138 | Wert ±1 | R.offen.heimKdu: 700 → 699 |
-| 138 | Wert ×1,1 | R.offen.heimKdu: 700 → 770 |
-| 144 | Wert ±1 | R.essenTag.2026: 137 → 138 |
-| 144 | Wert ±1 | R.essenTag.2026: 137 → 136 |
-| 144 | Wert ×1,1 | R.essenTag.2026: 137 → 151 |
-| 144 | Wert ±1 | R.essenTag.2026: 30 → 31 |
-| 144 | Wert ±1 | R.essenTag.2026: 30 → 29 |
-| 144 | Wert ×1,1 | R.essenTag.2026: 30 → 33 |
-| 144 | Wert ±1 | R.essenTag.2027: 141 → 142 |
-| 144 | Wert ±1 | R.essenTag.2027: 141 → 140 |
-| 144 | Wert ×1,1 | R.essenTag.2027: 141 → 155 |
-| 144 | Wert ±1 | R.essenTag.2027: 30 → 31 |
-| 144 | Wert ±1 | R.essenTag.2027: 30 → 29 |
-| 144 | Wert ×1,1 | R.essenTag.2027: 30 → 33 |
-| 146 | Wert ×1,1 | R.mehr.aeMax: 0.6 → 0.66 |
-| 146 | Wert ×1,1 | R.mehr.aeMax: 0.6 → 0.545455 |
-| 146 | Wert ×1,1 | R.mehr.teilhabe: 0.35 → 0.385 |
-| 146 | Wert ×1,1 | R.mehr.teilhabe: 0.35 → 0.318182 |
-| 146 | Wert ×1,1 | R.mehr.schwanger: 0.17 → 0.187 |
-| 146 | Wert ×1,1 | R.mehr.schwanger: 0.17 → 0.154545 |
-| 146 | Wert ×1,1 | R.mehr.ernaehrung: 0.2 → 0.22 |
-| 146 | Wert ×1,1 | R.mehr.ernaehrung: 0.2 → 0.181818 |
-| 148 | Wert ×1,1 | R.mehr.ww.erw: 0.023 → 0.0253 |
-| 148 | Wert ×1,1 | R.mehr.ww.erw: 0.023 → 0.020909 |
-| 148 | Wert ×1,1 | R.mehr.ww.kind14: 0.014 → 0.0154 |
-| 148 | Wert ×1,1 | R.mehr.ww.kind14: 0.014 → 0.012727 |
-| 148 | Wert ×1,1 | R.mehr.ww.kind: 0.012 → 0.0132 |
-| 148 | Wert ×1,1 | R.mehr.ww.kind: 0.012 → 0.010909 |
-| 148 | Wert ×1,1 | R.mehr.ww.kind0: 0.008 → 0.0088 |
-| 148 | Wert ×1,1 | R.mehr.ww.kind0: 0.008 → 0.007273 |
-| 156 | Wert ±1 | R.pflegeHeim.2: 805 → 806 |
-| 156 | Wert ±1 | R.pflegeHeim.2: 805 → 804 |
-| 156 | Wert ×1,1 | R.pflegeHeim.2: 805 → 886 |
-| 156 | Wert ±1 | R.pflegeHeim.5: 2096 → 2097 |
-| 156 | Wert ±1 | R.pflegeHeim.5: 2096 → 2095 |
-| 156 | Wert ×1,1 | R.pflegeHeim.5: 2096 → 2306 |
-| 156 | Wert ±1 | R.pflegeHeimZuschlag[0]: 15 → 16 |
-| 156 | Wert ±1 | R.pflegeHeimZuschlag[0]: 15 → 14 |
-| 156 | Wert ×1,1 | R.pflegeHeimZuschlag[0]: 15 → 17 |
-| 156 | Wert ±1 | R.pflegeHeimZuschlag[1]: 30 → 31 |
-| 156 | Wert ±1 | R.pflegeHeimZuschlag[1]: 30 → 29 |
-| 156 | Wert ×1,1 | R.pflegeHeimZuschlag[1]: 30 → 33 |
-| 156 | Wert ±1 | R.pflegeHeimZuschlag[2]: 50 → 51 |
-| 156 | Wert ±1 | R.pflegeHeimZuschlag[2]: 50 → 49 |
-| 156 | Wert ×1,1 | R.pflegeHeimZuschlag[2]: 50 → 55 |
-| 156 | Wert ±1 | R.pflegeHeimZuschlag[3]: 75 → 76 |
-| 156 | Wert ±1 | R.pflegeHeimZuschlag[3]: 75 → 74 |
-| 156 | Wert ×1,1 | R.pflegeHeimZuschlag[3]: 75 → 83 |
-| 156 | Wert ±1 | R.pflege43a.quote: 15 → 16 |
-| 156 | Wert ±1 | R.pflege43a.quote: 15 → 14 |
-| 156 | Wert ×1,1 | R.pflege43a.quote: 15 → 17 |
-| 160 | Wert ±1 | R.pflegePausch.H: 1800 → 1801 |
-| 160 | Wert ±1 | R.pflegePausch.H: 1800 → 1799 |
-| 160 | Wert ×1,1 | R.pflegePausch.H: 1800 → 1980 |
-| 164 | Wert ±1 | R.schonUnterhalten: 500 → 501 |
-| 164 | Wert ±1 | R.schonUnterhalten: 500 → 499 |
-| 164 | Wert ×1,1 | R.schonUnterhalten: 500 → 550 |
-| 167 | Wert ×1,1 | R.srente.abschlag: 10.8 → 11.88 |
-| 167 | Wert ×1,1 | R.srente.abschlag: 10.8 → 9.818182 |
-| 193 | Wert ×1,1 | R.eg.bonus: 0.1 → 0.11 |
-| 193 | Wert ×1,1 | R.eg.bonus: 0.1 → 0.090909 |
-| 193 | Wert ±1 | R.eg.grenzeUnten: 1000 → 1001 |
-| 193 | Wert ±1 | R.eg.grenzeOben: 1200 → 1199 |
-| 193 | Wert ±1 | R.eg.einkommenGrenze: 175000 → 175001 |
-| 193 | Wert ±1 | R.eg.einkommenGrenze: 175000 → 174999 |
-| 193 | Wert ×1,1 | R.eg.einkommenGrenze: 175000 → 192500 |
-| 193 | Wert ×1,1 | R.eg.svPausch: 0.09 → 0.099 |
-| 193 | Wert ×1,1 | R.eg.svPausch: 0.09 → 0.081818 |
-| 193 | Wert ×1,1 | R.eg.svPausch: 0.10 → 0.11 |
-| 193 | Wert ×1,1 | R.eg.svPausch: 0.10 → 0.090909 |
-| 193 | Wert ×1,1 | R.eg.svPausch: 0.02 → 0.022 |
-| 193 | Wert ×1,1 | R.eg.svPausch: 0.02 → 0.018182 |
-| 198 | Wert ×1,1 | R.barbetragQuote: 0.27 → 0.297 |
-| 198 | Wert ×1,1 | R.barbetragQuote: 0.27 → 0.245455 |
-| 201 | Wert ±1 | R.pflegeHmZuzahl.quote: 10 → 11 |
-| 201 | Wert ±1 | R.pflegeHmZuzahl.quote: 10 → 9 |
-| 201 | Wert ×1,1 | R.pflegeHmZuzahl.quote: 10 → 11 |
-| 201 | Wert ±1 | R.pflegeHmZuzahl.max: 25 → 26 |
-| 201 | Wert ±1 | R.pflegeHmZuzahl.max: 25 → 24 |
-| 201 | Wert ×1,1 | R.pflegeHmZuzahl.max: 25 → 28 |
-| 204 | Wert ±1 | R.sgb2Eigentum.haus: 140 → 141 |
-| 204 | Wert ±1 | R.sgb2Eigentum.haus: 140 → 139 |
-| 204 | Wert ×1,1 | R.sgb2Eigentum.haus: 140 → 154 |
-| 204 | Wert ±1 | R.sgb2Eigentum.wohnung: 130 → 131 |
-| 204 | Wert ±1 | R.sgb2Eigentum.wohnung: 130 → 129 |
-| 204 | Wert ×1,1 | R.sgb2Eigentum.wohnung: 130 → 143 |
-| 204 | Wert ±1 | R.sgb2Eigentum.personen: 4 → 5 |
-| 204 | Wert ±1 | R.sgb2Eigentum.personen: 4 → 3 |
-| 204 | Wert ±1 | R.sgb2Eigentum.je: 20 → 21 |
-| 204 | Wert ±1 | R.sgb2Eigentum.je: 20 → 19 |
-| 204 | Wert ×1,1 | R.sgb2Eigentum.je: 20 → 22 |
-| 236 | Wert ±1 | R.landBlind.nw.alter: 60 → 61 |
-| 236 | Wert ±1 | R.landBlind.nw.alter: 60 → 59 |
-| 245 | Wert ±1 | R.mutter.vor: 6 → 7 |
-| 245 | Wert ±1 | R.mutter.vor: 6 → 5 |
-| 245 | Wert ±1 | R.mutter.nach: 8 → 9 |
-| 245 | Wert ±1 | R.mutter.nach: 8 → 7 |
-| 245 | Wert ±1 | R.mutter.nachLang: 12 → 13 |
-| 245 | Wert ±1 | R.mutter.nachLang: 12 → 11 |
-| 245 | Wert ×1,1 | R.mutter.nachLang: 12 → 13 |
-| 249 | Wert ±1 | R.kkg.2027.tage: 10 → 11 |
-| 249 | Wert ±1 | R.kkg.2027.tage: 10 → 9 |
-| 249 | Wert ×1,1 | R.kkg.2027.tage: 10 → 11 |
-| 249 | Wert ±1 | R.kkg.2027.max: 25 → 26 |
-| 249 | Wert ±1 | R.kkg.2027.max: 25 → 24 |
-| 249 | Wert ×1,1 | R.kkg.2027.max: 25 → 28 |
-| 249 | Wert ±1 | R.kkg.satz: 90 → 91 |
-| 249 | Wert ±1 | R.kkg.satz: 90 → 89 |
-| 249 | Wert ×1,1 | R.kkg.satz: 90 → 99 |
-| 252 | Wert ±1 | R.famgeld.betrag: 250 → 251 |
-| 252 | Wert ±1 | R.famgeld.betrag: 250 → 249 |
-| 252 | Wert ×1,1 | R.famgeld.betrag: 250 → 275 |
-| 252 | Wert ±1 | R.famgeld.ab3: 300 → 301 |
-| 252 | Wert ±1 | R.famgeld.ab3: 300 → 299 |
-| 252 | Wert ×1,1 | R.famgeld.ab3: 300 → 330 |
-| 252 | Wert ±1 | R.famgeld.krippe: 100 → 101 |
-| 252 | Wert ±1 | R.famgeld.krippe: 100 → 99 |
-| 252 | Wert ×1,1 | R.famgeld.krippe: 100 → 110 |
-| 257 | Wert ±1 | R.lerzg.k1: 150 → 151 |
-| 257 | Wert ±1 | R.lerzg.k1: 150 → 149 |
-| 257 | Wert ×1,1 | R.lerzg.k1: 150 → 165 |
-| 257 | Wert ±1 | R.lerzg.k2: 200 → 201 |
-| 257 | Wert ±1 | R.lerzg.k2: 200 → 199 |
-| 257 | Wert ×1,1 | R.lerzg.k2: 200 → 220 |
-| 257 | Wert ±1 | R.lerzg.k3: 300 → 301 |
-| 257 | Wert ±1 | R.lerzg.k3: 300 → 299 |
-| 257 | Wert ×1,1 | R.lerzg.k3: 300 → 330 |
-| 259 | Wert ±1 | R.wbsBund.ein: 12000 → 12001 |
-| 259 | Wert ±1 | R.wbsBund.ein: 12000 → 11999 |
-| 259 | Wert ×1,1 | R.wbsBund.ein: 12000 → 13200 |
-| 259 | Wert ±1 | R.wbsBund.zwei: 18000 → 18001 |
-| 259 | Wert ±1 | R.wbsBund.zwei: 18000 → 17999 |
-| 259 | Wert ×1,1 | R.wbsBund.zwei: 18000 → 19800 |
-| 259 | Wert ±1 | R.wbsBund.weitere: 4100 → 4101 |
-| 259 | Wert ±1 | R.wbsBund.weitere: 4100 → 4099 |
-| 259 | Wert ×1,1 | R.wbsBund.weitere: 4100 → 4510 |
-| 259 | Wert ±1 | R.wbsBund.kind: 500 → 501 |
-| 259 | Wert ±1 | R.wbsBund.kind: 500 → 499 |
-| 259 | Wert ×1,1 | R.wbsBund.kind: 500 → 550 |
-| 286 | Wert ±1 | R.wbsLand.BW.hoch: 0 → 1 |
-| 288 | Wert ±1 | R.wbsLand.BB.hoch: 0 → 1 |
-| 291 | Wert ±1 | R.wbsLand.HE.hoch: 0 → 1 |
-| 292 | Wert ±1 | R.wbsLand.MV.hoch: 27000 → 27001 |
-| 292 | Wert ±1 | R.wbsLand.MV.hoch: 27000 → 26999 |
-| 292 | Wert ±1 | R.wbsLand.MV.hoch: 25800 → 25801 |
-| 292 | Wert ±1 | R.wbsLand.MV.hoch: 25800 → 25799 |
-| 293 | Wert ±1 | R.wbsLand.NI.hoch: 0 → 1 |
-| 294 | Wert ×1,1 | R.wbsLand.NW.hoch: 1.4 → 1.272727 |
-| 295 | Wert ×1,1 | R.wbsLand.RP.hoch: 1.6 → 1.76 |
-| 295 | Wert ×1,1 | R.wbsLand.RP.hoch: 1.6 → 1.454545 |
-| 296 | Wert ×1,1 | R.wbsLand.SH.kind: 831.08 → 755.527273 |
-| 296 | Wert ±1 | R.wbsLand.SH.plus1: 3000 → 3001 |
-| 296 | Wert ±1 | R.wbsLand.SH.plus1: 3000 → 2999 |
-| 296 | Wert ±1 | R.wbsLand.SH.plus2: 2000 → 2001 |
-| 296 | Wert ±1 | R.wbsLand.SH.plus2: 2000 → 1999 |
-| 297 | Wert ±1 | R.wbsLand.SL.hoch: 0 → 1 |
-| 298 | Wert ±1 | R.wbsLand.SN.hoch: 0 → 1 |
-| 299 | Wert ×1,1 | R.wbsLand.ST.hoch: 1.2 → 1.32 |
-| 299 | Wert ×1,1 | R.wbsLand.ST.hoch: 1.2 → 1.090909 |
-| 300 | Wert ×1,1 | R.wbsLand.TH.hoch: 1.4 → 1.54 |
-| 300 | Wert ×1,1 | R.wbsLand.TH.hoch: 1.4 → 1.272727 |
-| 305 | Wert ×1,1 | R.wbsStufen.BE[1][1]: 1.8 → 1.98 |
-| 305 | Wert ×1,1 | R.wbsStufen.BE[1][1]: 1.8 → 1.636364 |
-| 305 | Wert ×1,1 | R.wbsStufen.BE[1][1]: 1.4 → 1.54 |
-| 305 | Wert ×1,1 | R.wbsStufen.BE[1][1]: 1.4 → 1.272727 |
-| 307 | Wert ±1 | R.wbsStufen.HH[1][1]: 2 → 1 |
-| 307 | Wert ×1,1 | R.wbsStufen.HH[1][1]: 1.6 → 1.76 |
-| 307 | Wert ×1,1 | R.wbsStufen.HH[1][1]: 1.6 → 1.454545 |
-| 308 | Wert ±1 | R.wbsStufen.MV[1][1].zwei: 40500 → 40501 |
-| 308 | Wert ±1 | R.wbsStufen.MV[1][1].zwei: 40500 → 40499 |
-| 308 | Wert ×1,1 | R.wbsStufen.MV[1][1].zwei: 40500 → 44550 |
-| 308 | Wert ±1 | R.wbsStufen.MV[1][1].weitere: 9200 → 9201 |
-| 308 | Wert ±1 | R.wbsStufen.MV[1][1].weitere: 9200 → 9199 |
-| 308 | Wert ×1,1 | R.wbsStufen.MV[1][1].weitere: 9200 → 10120 |
-| 308 | Wert ±1 | R.wbsStufen.MV[1][1].kind: 1500 → 1501 |
-| 308 | Wert ±1 | R.wbsStufen.MV[1][1].kind: 1500 → 1499 |
-| 308 | Wert ×1,1 | R.wbsStufen.MV[1][1].kind: 1500 → 1650 |
-| 309 | Wert ±1 | R.wbsStufen.NW[0][1]: 1 → 2 |
-| 309 | Wert ±1 | R.wbsStufen.NW[0][1]: 1 → 0 |
-| 309 | Wert ×1,1 | R.wbsStufen.NW[1][1]: 1.4 → 1.54 |
-| 309 | Wert ×1,1 | R.wbsStufen.NW[1][1]: 1.4 → 1.272727 |
-| 310 | Wert ±1 | R.wbsStufen.RP[0][1]: 1 → 2 |
-| 310 | Wert ±1 | R.wbsStufen.RP[0][1]: 1 → 0 |
-| 310 | Wert ×1,1 | R.wbsStufen.RP[1][1]: 1.6 → 1.76 |
-| 310 | Wert ×1,1 | R.wbsStufen.RP[1][1]: 1.6 → 1.454545 |
-| 311 | Wert ±1 | R.wbsStufen.SH[0][1]: 1 → 2 |
-| 311 | Wert ±1 | R.wbsStufen.SH[0][1]: 1 → 0 |
-| 311 | Wert ×1,1 | R.wbsStufen.SH[1][1]: 1.2 → 1.32 |
-| 311 | Wert ×1,1 | R.wbsStufen.SH[1][1]: 1.2 → 1.090909 |
-| 311 | Wert ×1,1 | R.wbsStufen.SH[2][1]: 1.4 → 1.54 |
-| 311 | Wert ×1,1 | R.wbsStufen.SH[2][1]: 1.4 → 1.272727 |
-| 312 | Wert ±1 | R.wbsStufen.ST[0][1]: 1 → 2 |
-| 312 | Wert ±1 | R.wbsStufen.ST[0][1]: 1 → 0 |
-| 312 | Wert ×1,1 | R.wbsStufen.ST[1][1]: 1.2 → 1.32 |
-| 312 | Wert ×1,1 | R.wbsStufen.ST[1][1]: 1.2 → 1.090909 |
-| 313 | Wert ±1 | R.wbsStufen.TH[0][1]: 1 → 2 |
-| 313 | Wert ±1 | R.wbsStufen.TH[0][1]: 1 → 0 |
-| 313 | Wert ×1,1 | R.wbsStufen.TH[1][1]: 1.4 → 1.54 |
-| 313 | Wert ×1,1 | R.wbsStufen.TH[1][1]: 1.4 → 1.272727 |
-| 317 | Wert ±1 | R.wgKindFrei: 100 → 101 |
-| 317 | Wert ±1 | R.wgKindFrei: 100 → 99 |
-| 319 | Wert ±1 | R.wgWerbung.lohn: 1230 → 1231 |
-| 319 | Wert ±1 | R.wgWerbung.lohn: 1230 → 1229 |
-| 319 | Wert ±1 | R.wgWerbung.rente: 102 → 103 |
-| 319 | Wert ±1 | R.wgWerbung.rente: 102 → 101 |
-| 323 | Wert ×1,1 | R.wgAbzug.lohn[0]: 0.1 → 0.11 |
-| 323 | Wert ×1,1 | R.wgAbzug.lohn[0]: 0.1 → 0.090909 |
-| 323 | Wert ×1,1 | R.wgAbzug.kg[0]: 0.1 → 0.11 |
-| 323 | Wert ×1,1 | R.wgAbzug.kg[0]: 0.1 → 0.090909 |
-| 323 | Wert ×1,1 | R.wgAbzug.kg[1]: 0.2 → 0.22 |
-| 323 | Wert ×1,1 | R.wgAbzug.kg[1]: 0.2 → 0.181818 |
-| 323 | Wert ±1 | R.wgAbzug.alg[0]: 0 → 1 |
-| 323 | Wert ±1 | R.wgAbzug.alg[1]: 0 → 1 |
-| 323 | Wert ±1 | R.wgAbzug.wfbm[0]: 0 → 1 |
-| 323 | Wert ×1,1 | R.wgAbzug.wfbm[1]: 0.1 → 0.11 |
-| 323 | Wert ×1,1 | R.wgAbzug.wfbm[1]: 0.1 → 0.090909 |
-| 323 | Wert ±1 | R.wgAbzug.unt[0]: 0 → 1 |
-| 323 | Wert ×1,1 | R.wgAbzug.unt[1]: 0.2 → 0.22 |
-| 323 | Wert ×1,1 | R.wgAbzug.unt[1]: 0.2 → 0.181818 |
-| 323 | Wert ±1 | R.wgAbzug.ohne[0]: 0 → 1 |
-| 323 | Wert ±1 | R.wgAbzug.ohne[1]: 0 → 1 |
-| 329 | Wert ±1 | R.wgAbzugAuszahlung.lohn[0]: 0 → 1 |
-| 329 | Wert ×1,1 | R.wgAbzugAuszahlung.lohn[1]: 0.12 → 0.132 |
-| 329 | Wert ×1,1 | R.wgAbzugAuszahlung.lohn[1]: 0.12 → 0.109091 |
-| 329 | Wert ×1,1 | R.wgAbzugAuszahlung.rente[1]: 0.09 → 0.099 |
-| 329 | Wert ×1,1 | R.wgAbzugAuszahlung.rente[1]: 0.09 → 0.081818 |
-| 329 | Wert ±1 | R.wgAbzugAuszahlung.kg[0]: 0 → 1 |
-| 329 | Wert ×1,1 | R.wgAbzugAuszahlung.kg[1]: 0.06 → 0.066 |
-| 329 | Wert ×1,1 | R.wgAbzugAuszahlung.kg[1]: 0.06 → 0.054545 |
-| 329 | Wert ±1 | R.wgAbzugAuszahlung.alg[0]: 0 → 1 |
-| 329 | Wert ±1 | R.wgAbzugAuszahlung.alg[1]: 0 → 1 |
-| 329 | Wert ±1 | R.wgAbzugAuszahlung.eg[0]: 0 → 1 |
-| 329 | Wert ±1 | R.wgAbzugAuszahlung.eg[1]: 0 → 1 |
-| 329 | Wert ±1 | R.wgAbzugAuszahlung.wfbm[0]: 0 → 1 |
-| 329 | Wert ×1,1 | R.wgAbzugAuszahlung.wfbm[1]: 0.05 → 0.055 |
-| 329 | Wert ×1,1 | R.wgAbzugAuszahlung.wfbm[1]: 0.05 → 0.045455 |
-| 329 | Wert ±1 | R.wgAbzugAuszahlung.unt[0]: 0 → 1 |
-| 329 | Wert ×1,1 | R.wgAbzugAuszahlung.unt[1]: 0.2 → 0.22 |
-| 329 | Wert ×1,1 | R.wgAbzugAuszahlung.unt[1]: 0.2 → 0.181818 |
-| 329 | Wert ±1 | R.wgAbzugAuszahlung.ohne[0]: 0 → 1 |
-| 329 | Wert ±1 | R.wgAbzugAuszahlung.ohne[1]: 0 → 1 |
-| 331 | Wert ±1 | R.grundrente.sockel: 100 → 101 |
-| 331 | Wert ±1 | R.grundrente.sockel: 100 → 99 |
-| 334 | Wert ±1 | R.vorsorge.sockel: 100 → 101 |
-| 334 | Wert ±1 | R.vorsorge.sockel: 100 → 99 |
-| 334 | Wert ×1,1 | R.vorsorge.quote: 0.3 → 0.272727 |
-| 334 | Wert ×1,1 | R.vorsorge.max: 0.5 → 0.55 |
-| 334 | Wert ×1,1 | R.vorsorge.max: 0.5 → 0.454545 |
-| 336 | Wert ±1 | R.rag.1956: 10 → 11 |
-| 336 | Wert ×1,1 | R.rag.1956: 10 → 11 |
-| 336 | Wert ±1 | R.rag.1957: 11 → 12 |
-| 336 | Wert ×1,1 | R.rag.1957: 11 → 12 |
-| 336 | Wert ±1 | R.rag.1958: 12 → 13 |
-| 336 | Wert ×1,1 | R.rag.1958: 12 → 13 |
-| 336 | Wert ±1 | R.rag.1959: 14 → 15 |
-| 336 | Wert ×1,1 | R.rag.1959: 14 → 15 |
-| 336 | Wert ±1 | R.rag.1960: 16 → 17 |
-| 336 | Wert ±1 | R.rag.1960: 16 → 15 |
-| 336 | Wert ×1,1 | R.rag.1960: 16 → 18 |
-| 336 | Wert ±1 | R.rag.1962: 20 → 21 |
-| 336 | Wert ±1 | R.rag.1962: 20 → 19 |
-| 336 | Wert ×1,1 | R.rag.1962: 20 → 22 |
-| 341 | Wert ×1,1 | R.uvg.wk: 102.5 → 112.75 |
-| 341 | Wert ×1,1 | R.uvg.wk: 102.5 → 93.181818 |
-| 341 | Wert ±1 | R.uvg.azubi: 100 → 101 |
-| 341 | Wert ±1 | R.uvg.azubi: 100 → 99 |
-| 341 | Wert ×1,1 | R.uvg.azubi: 100 → 110 |
-| 341 | Wert ×1,1 | R.uvg.haelfte: 0.5 → 0.55 |
-| 341 | Wert ×1,1 | R.uvg.haelfte: 0.5 → 0.454545 |
-| 344 | Wert ±1 | R.uzWG.kind: 250 → 251 |
-| 344 | Wert ±1 | R.uzWG.ex: 500 → 501 |
-| 344 | Wert ±1 | R.uzWG.ex: 500 → 499 |
-| 347 | Wert ±1 | R.autoPruefen: 15000 → 15001 |
-| 347 | Wert ±1 | R.autoPruefen: 15000 → 14999 |
-| 347 | Wert ×1,1 | R.autoPruefen: 15000 → 16500 |
-| 370 | Wert ±1 | R.bafoeg.freiAllein: 1690 → 1691 |
-| 370 | Wert ±1 | R.bafoeg.freiAllein: 1690 → 1689 |
-| 370 | Wert ×1,1 | R.bafoeg.freiAllein: 1690 → 1859 |
-| 370 | Wert ±1 | R.bafoeg.freiPaar: 2540 → 2541 |
-| 370 | Wert ±1 | R.bafoeg.freiPaar: 2540 → 2539 |
-| 370 | Wert ×1,1 | R.bafoeg.freiPaar: 2540 → 2794 |
-| 370 | Wert ±1 | R.bafoeg.jeKind: 770 → 771 |
-| 370 | Wert ±1 | R.bafoeg.jeKind: 770 → 769 |
-| 370 | Wert ×1,1 | R.bafoeg.jeKind: 770 → 847 |
-| 370 | Wert ×1,1 | R.bafoeg.anrechFrei: 0.5 → 0.55 |
-| 370 | Wert ×1,1 | R.bafoeg.anrechFrei: 0.5 → 0.454545 |
-| 370 | Wert ×1,1 | R.bafoeg.anrechFreiKind: 0.05 → 0.055 |
-| 370 | Wert ×1,1 | R.bafoeg.anrechFreiKind: 0.05 → 0.045455 |
-| 370 | Wert ±1 | R.bafoeg.bedarfMax: 1088 → 1089 |
-| 370 | Wert ±1 | R.bafoeg.bedarfMax: 1088 → 1087 |
-| 370 | Wert ×1,1 | R.bafoeg.bedarfMax: 1088 → 1197 |
-| 370 | Wert ±1 | R.bafoeg.vermBis29: 15000 → 15001 |
-| 370 | Wert ±1 | R.bafoeg.vermBis29: 15000 → 14999 |
-| 370 | Wert ±1 | R.bafoeg.vermAb30: 45000 → 45001 |
-| 370 | Wert ±1 | R.bafoeg.vermAb30: 45000 → 44999 |
-| 370 | Wert ×1,1 | R.bafoeg.vermAb30: 45000 → 49500 |
-| 370 | Wert ±1 | R.bafoeg.vermJePerson: 2300 → 2301 |
-| 370 | Wert ±1 | R.bafoeg.vermJePerson: 2300 → 2299 |
-| 370 | Wert ×1,1 | R.bafoeg.vermJePerson: 2300 → 2530 |
-| 370 | Wert ±1 | R.bafoeg.kindZuschlag: 160 → 161 |
-| 370 | Wert ±1 | R.bafoeg.kindZuschlag: 160 → 159 |
-| 370 | Wert ×1,1 | R.bafoeg.kindZuschlag: 160 → 176 |
-| 370 | Wert ±1 | R.bafoeg.minZahlung: 10 → 11 |
-| 370 | Wert ±1 | R.bafoeg.minZahlung: 10 → 9 |
-| 370 | Wert ×1,1 | R.bafoeg.minZahlung: 10 → 11 |
-| 371 | Wert ±1 | R.bafoeg.grund: 475 → 476 |
-| 371 | Wert ±1 | R.bafoeg.grund: 475 → 474 |
-| 371 | Wert ±1 | R.bafoeg.wohnEltern: 59 → 60 |
-| 371 | Wert ±1 | R.bafoeg.wohnEltern: 59 → 58 |
-| 371 | Wert ×1,1 | R.bafoeg.wohnEltern: 59 → 65 |
-| 371 | Wert ±1 | R.bafoeg.wohnAus: 380 → 381 |
-| 371 | Wert ±1 | R.bafoeg.wohnAus: 380 → 379 |
-| 371 | Wert ±1 | R.bafoeg.kvStud: 137 → 138 |
-| 371 | Wert ±1 | R.bafoeg.kvStud: 137 → 136 |
-| 371 | Wert ±1 | R.bafoeg.kvAb30: 233 → 234 |
-| 371 | Wert ±1 | R.bafoeg.kvAb30: 233 → 232 |
-| 371 | Wert ×1,1 | R.bafoeg.kvAb30: 233 → 256 |
-| 371 | Wert ±1 | R.bafoeg.wkJahr: 1230 → 1231 |
-| 371 | Wert ±1 | R.bafoeg.wkJahr: 1230 → 1229 |
-| 371 | Wert ×1,1 | R.bafoeg.wkJahr: 1230 → 1353 |
-| 371 | Wert ×1,1 | R.bafoeg.pausch: 0.223 → 0.2453 |
-| 371 | Wert ×1,1 | R.bafoeg.pausch: 0.223 → 0.202727 |
-| 371 | Wert ±1 | R.bafoeg.pauschMaxJahr: 17200 → 17201 |
-| 371 | Wert ±1 | R.bafoeg.pauschMaxJahr: 17200 → 17199 |
-| 371 | Wert ×1,1 | R.bafoeg.pauschMaxJahr: 17200 → 18920 |
-| 371 | Wert ±1 | R.bafoeg.freiEigen: 389 → 390 |
-| 371 | Wert ±1 | R.bafoeg.freiEigen: 389 → 388 |
-| 371 | Wert ×1,1 | R.bafoeg.freiEigen: 389 → 428 |
-| 371 | Wert ±1 | R.bafoeg.freiEigenPartner: 850 → 851 |
-| 371 | Wert ±1 | R.bafoeg.freiEigenPartner: 850 → 849 |
-| 371 | Wert ×1,1 | R.bafoeg.freiEigenPartner: 850 → 935 |
-| 384 | Wert ±1 | R.pflegeUnterst.wohngruppe: 224 → 225 |
-| 384 | Wert ±1 | R.pflegeUnterst.wohngruppe: 224 → 223 |
-| 384 | Wert ×1,1 | R.pflegeUnterst.wohngruppe: 224 → 246 |
-| 389 | Wert ±1 | R.beh.grundfreibetrag: 12348 → 12349 |
-| 389 | Wert ±1 | R.beh.grundfreibetrag: 12348 → 12347 |
-| 389 | Wert ×1,1 | R.beh.grundfreibetrag: 12348 → 13583 |
-| 390 | Wert ×1,1 | R.beh.blind.kuerzBlind: 159.62 → 175.582 |
-| 390 | Wert ×1,1 | R.beh.blind.kuerzBlind: 159.62 → 145.109091 |
-| 390 | Wert ×1,1 | R.beh.blind.kuerzHoch: 159.62 → 175.582 |
-| 390 | Wert ×1,1 | R.beh.blind.kuerzHoch: 159.62 → 145.109091 |
-| 391 | Wert ±1 | R.beh.verbrauch: 42 → 43 |
-| 391 | Wert ±1 | R.beh.verbrauch: 42 → 41 |
-| 391 | Wert ×1,1 | R.beh.verbrauch: 42 → 46 |
-| 391 | Wert ±1 | R.beh.wohnumfeld: 4180 → 4181 |
-| 391 | Wert ±1 | R.beh.wohnumfeld: 4180 → 4179 |
-| 391 | Wert ×1,1 | R.beh.wohnumfeld: 4180 → 4598 |
-| 392 | Wert ±1 | R.beh.budgetProzent: 75 → 76 |
-| 392 | Wert ±1 | R.beh.budgetProzent: 75 → 74 |
-| 392 | Wert ×1,1 | R.beh.budgetProzent: 75 → 83 |
-| 392 | Wert ±1 | R.beh.zusatzurlaub: 5 → 6 |
-| 392 | Wert ±1 | R.beh.zusatzurlaub: 5 → 4 |
-| 396 | Wert ±1 | R.wbs.maxEin: 28300 → 28301 |
-| 396 | Wert ±1 | R.wbs.maxEin: 28300 → 28299 |
-| 396 | Wert ±1 | R.wbs.maxZwei: 43200 → 43201 |
-| 396 | Wert ±1 | R.wbs.maxZwei: 43200 → 43199 |
-| 396 | Wert ×1,1 | R.wbs.maxZwei: 43200 → 47520 |
-| 396 | Wert ±1 | R.wbs.maxWeitere: 10700 → 10701 |
-| 396 | Wert ±1 | R.wbs.maxWeitere: 10700 → 10699 |
-| 396 | Wert ×1,1 | R.wbs.maxWeitere: 10700 → 11770 |
-| 396 | Wert ±1 | R.wbs.maxKind: 3200 → 3201 |
-| 396 | Wert ±1 | R.wbs.maxKind: 3200 → 3199 |
-| 396 | Wert ×1,1 | R.wbs.maxKind: 3200 → 3520 |
-| 399 | Wert ±1 | R.wbs.schwerbFreiHoch: 4500 → 4501 |
-| 399 | Wert ±1 | R.wbs.schwerbFreiHoch: 4500 → 4499 |
-| 399 | Wert ×1,1 | R.wbs.schwerbFreiHoch: 4500 → 4950 |
-| 399 | Wert ±1 | R.wbs.schwerbFreiPflege: 2100 → 2101 |
-| 399 | Wert ±1 | R.wbs.schwerbFreiPflege: 2100 → 2099 |
-| 399 | Wert ×1,1 | R.wbs.schwerbFreiPflege: 2100 → 2310 |
-| 407 | Wert ±1 | R.wbs.byFreiGdb: 4000 → 4001 |
-| 407 | Wert ±1 | R.wbs.byFreiGdb: 4000 → 3999 |
-| 407 | Wert ×1,1 | R.wbs.byFreiGdb: 4000 → 4400 |
-| 407 | Wert ±1 | R.wbs.byUntPerson: 4000 → 4001 |
-| 407 | Wert ±1 | R.wbs.byUntPerson: 4000 → 3999 |
-| 407 | Wert ×1,1 | R.wbs.byUntPerson: 4000 → 4400 |
-| 407 | Wert ±1 | R.wbs.byUntEx: 6000 → 6001 |
-| 407 | Wert ±1 | R.wbs.byUntEx: 6000 → 5999 |
-| 407 | Wert ×1,1 | R.wbs.byUntEx: 6000 → 6600 |
-| 444 | Vergleich | wgHoechst: >= → > in „let st = (Array.isArray(o.stufen) ? o.stufen : []).map(Number).filter((x) => Number.isInteger(x) && x >= 1 && “ |
-| 444 | Vergleich | wgHoechst: <= → < in „let st = (Array.isArray(o.stufen) ? o.stufen : []).map(Number).filter((x) => Number.isInteger(x) && x >= 1 && “ |
-| 447 | Vergleich | wgHoechst: <= → < in „const klima = n <= 5 ? KLIMA[n - 1] : KLIMA[4] + (n - 5) * KLIMA_WEITER;“ |
-| 448 | Vergleich | wgHoechst: > → >= in „const warm = Number(o.warm) > 0 ? Number(o.warm) : 0;“ |
-| 449 | Vergleich | wgHoechst: > → >= in „const heiz = Number(o.heiz) > 0 && Number(o.heiz) < warm ? Number(o.heiz) : 0; // wie derive(): nur gültig, we“ |
-| 449 | Vergleich | wgHoechst: < → <= in „const heiz = Number(o.heiz) > 0 && Number(o.heiz) < warm ? Number(o.heiz) : 0; // wie derive(): nur gültig, we“ |
-| 452 | Vergleich | wgHoechst: > → >= in „let vergleich = kalt > bis ? 'drueber' : kalt <= von ? 'drunter' : 'moeglich';“ |
-| 452 | Vergleich | wgHoechst: <= → < in „let vergleich = kalt > bis ? 'drueber' : kalt <= von ? 'drunter' : 'moeglich';“ |
-| 453 | Vergleich | wgHoechst: <= → < in „if (sv === sb && geschaetzt && Math.abs(kalt - von) <= 0.1 * von) vergleich = 'nah'; // ±10 % um die Grenze (G“ |
-| 487 | Vergleich | wgUeber12: > → >= in „return k > 0 && wg > 0 ? Math.min(wg + WG_MEHR_UEBER12 * k, M) : wg;“ |
-| 487 | Vergleich | wgUeber12: > → >= in „return k > 0 && wg > 0 ? Math.min(wg + WG_MEHR_UEBER12 * k, M) : wg;“ |
-| 495 | Vergleich | wgMiete: > → >= in „if (!(warm > 0)) return cap + heiz;“ |
-| 496 | Vergleich | wgMiete: < → <= in „const kalt = Math.max(0, warm - (heizIst > 0 && heizIst < warm ? heizIst : heiz));“ |
-| 505 | Vergleich | ?: <= → < in „for (let st = 1; st <= 7; st++) { WG[st] = []; for (let n = 1; n <= 12; n++) WG[st].push(limits(st, n)); }“ |
-| 505 | Vergleich | ?: <= → < in „for (let st = 1; st <= 7; st++) { WG[st] = []; for (let n = 1; n <= 12; n++) WG[st].push(limits(st, n)); }“ |
-| 536 | Vergleich | sv27: >= → > in „const sv27 = (heute) => heute >= 2027 && R.svrg2027.verkuendet === true;“ |
-| 538 | Vergleich | est27: >= → > in „const est27 = (heute) => Number(heute) >= 2027 && R.estr2027.verkuendet === true;“ |
-| 549 | Vergleich | lohnParam: >= → > in „const L = R.lohn, j27 = heute >= 2027, s27 = sv27(heute);“ |
-| 556 | Vergleich | tarif: < → <= in „if (X < P.gfb + 1) st = 0;“ |
-| 557 | Vergleich | tarif: < → <= in „else if (X < P.z2) { const y = ab6((X - P.gfb) / 10000); st = ab0((y * P.a2 + 1400) * y); }“ |
-| 558 | Vergleich | tarif: < → <= in „else if (X < P.z3) { const y = ab6((X - (P.z2 - 1)) / 10000); st = ab0((y * P.a3 + 2397) * y + P.c3); }“ |
-| 559 | Vergleich | tarif: < → <= in „else if (X < P.z4) st = ab0(X * 0.42 - P.c4);“ |
-| 569 | Vergleich | st56: > → >= in „if (ZZX > P.w2) {“ |
-| 571 | Vergleich | st56: > → >= in „if (ZZX > P.w3) { st = ab0(st + (P.w3 - P.w2) * 0.42); st = ab0(st + (ZZX - P.w3) * 0.45); }“ |
-| 576 | Vergleich | st56: > → >= in „if (ZZX > P.w1) { const vergl = st; const hoch = ab0(up(P.w1) + (ZZX - P.w1) * 0.42); st = Math.min(hoch, verg“ |
-| 598 | Vergleich | lohnsteuerMonat: < → <= in „if (stkl < 6 && ZRE4J > 0) anp = ZRE4J < 1230 ? auf0(ZRE4J) : 1230;“ |
-| 598 | Vergleich | lohnsteuerMonat: > → >= in „if (stkl < 6 && ZRE4J > 0) anp = ZRE4J < 1230 ? auf0(ZRE4J) : 1230;“ |
-| 598 | Vergleich | lohnsteuerMonat: < → <= in „if (stkl < 6 && ZRE4J > 0) anp = ZRE4J < 1230 ? auf0(ZRE4J) : 1230;“ |
-| 599 | Vergleich | lohnsteuerMonat: < → <= in „const sap = stkl < 6 ? 36 : 0, efa = stkl === 2 ? 4260 : 0, kztab = stkl === 3 ? 2 : 1;“ |
-| 603 | Vergleich | jahresSteuer: < → <= in „if (zve < 1) zve = 0;“ |
-| 605 | Vergleich | jahresSteuer: < → <= in „return stkl < 5 ? tarif(X, P) * kztab : st56(X, P);“ |
-| 615 | Vergleich | lohnsteuerMonat: > → >= in „if (jbmg > frei) {“ |
-| 631 | Vergleich | svMonat: <= → < in „const be = brutto <= P.uebergang && !o.ohneUebergang ? P.uebergang / (P.uebergang - P.minijob) * (brutto - P.m“ |
-| 641 | Vergleich | nettoLohn: <= → < in „const t = brutto <= P.minijob ? { lst: 0, soli: 0, kist: 0 } : lohnsteuerMonat(brutto, o);“ |
-| 659 | Vergleich | bruttoAusNettoRente: > → >= in „o = Object.assign({}, o, { kinderlos: !((o && o.kinder) > 0) });“ |
-| 661 | Vergleich | bruttoAusNettoRente: < → <= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoRente(m, o) < netto) lo = m;“ |
-| 661 | Vergleich | bruttoAusNettoRente: > → >= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoRente(m, o) < netto) lo = m;“ |
-| 661 | Vergleich | bruttoAusNettoRente: < → <= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoRente(m, o) < netto) lo = m;“ |
-| 669 | Vergleich | bruttoAusNetto: <= → < in „if (netto <= P.minijob) return netto;“ |
-| 671 | Vergleich | bruttoAusNetto: < → <= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo“ |
-| 671 | Vergleich | bruttoAusNetto: > → >= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo“ |
-| 671 | Vergleich | bruttoAusNetto: < → <= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo“ |
-| 681 | Vergleich | lohnAnnahmen: > → >= in „const stkl = h.adults === 2 ? (h.zweiVerdiener ? 4 : (wer === 2 ? 5 : 3)) : kinder > 0 && !h.hhAndere ? 2 : 1;“ |
-| 690 | Vergleich | schaetzNetto: > → >= in „const zwei = adults === 2 && teile.every((x) => x[0] === 'lohn' && x[1] > 0);“ |
-| 696 | Vergleich | schaetzNetto: >= → > in „const st = [1, 2, 3, 4, 5, 6].indexOf(Number(inp['stkl' + (i + 1)])) >= 0 ? Number(inp['stkl' + (i + 1)]) : o.“ |
-| 811 | Vergleich | egFrei: > → >= in „if (!(b > 0)) return { sgbLo: 0, sgbHi: 0, wgLo: 0, wgHi: 0 };“ |
-| 814 | Vergleich | egFrei: < → <= in „const plusSicher = art ? art === 'plus' : b < egOhneArbeit, basisSicher = art ? art === 'basis' : b > egPlusMa“ |
-| 818 | Vergleich | ohneVor: <= → < in „const ohneVor = (plus) => b <= (plus ? thrBasis / 2 : thrBasis);“ |
-| 879 | Vergleich | derive: < → <= in „const unterhaltDirekt = adults === 1 && kids > 0 && !blank(inp.unterhalt) && unterhalt < uvgHoch;“ |
-| 888 | Vergleich | uvgFormel: > → >= in „const mitte12 = !!inp.kinder12 && kids14 === 0 && mitte > 0 ? 1 : 0;“ |
-| 891 | Vergleich | derive: < → <= in „const ab12raus = kinder12 && bruttoEigen < R.uvg.min12;“ |
-| 895 | Vergleich | derive: > → >= in „if (uvgGrund && !inp.unterhaltFehlt && unterhalt > 0) {“ |
-| 901 | Vergleich | derive: > → >= in „} else if (uvgGrund && adults === 2 && (uvgPartner === '' \|\| (uvgPartner === 'eltern' && kids > 1))) {“ |
-| 910 | Vergleich | derive: >= → > in „if (kidsU6 >= 1 \|\| (unter16 >= 2 && unter16 <= 3)) p = Math.max(p, R.mehr.ae36);“ |
-| 915 | Vergleich | derive: >= → > in „if (kidsU6 === 0 && (kids - kids14 >= 1 \|\| kids >= 2) && p < R.mehr.ae36) mehrAEhoch = Math.min(R.mehr.ae36, R“ |
-| 930 | Vergleich | derive: >= → > in „if (jahr >= 1900 && jahr <= 2010) {“ |
-| 930 | Vergleich | derive: <= → < in „if (jahr >= 1900 && jahr <= 2010) {“ |
-| 931 | Vergleich | derive: < → <= in „const ragJahre = jahr < 1947 ? 65 : jahr >= 1964 ? 67 : 65 + R.rag[jahr] / 12;“ |
-| 933 | Vergleich | derive: <= → < in „alter = jahr + 1 + ragJahre <= heute;“ |
-| 934 | Vergleich | derive: <= → < in „alterGrenz = !alter && jahr + ragJahre <= heute;“ |
-| 936 | Vergleich | gr: < → <= in „const gr = (a) => (a < 30 ? '<30' : a < 40 ? '30-39' : a < 50 ? '40-49' : '50+'); // vollendete Lebensjahre“ |
-| 983 | Vergleich | derive: > → >= in „mieteGegeben: !blank(inp.miete) && num(inp.miete) > 0,“ |
-| 985 | Vergleich | derive: < → <= in „heizkosten: num(inp.heizkosten) > 0 && num(inp.heizkosten) < num(inp.miete) ? num(inp.heizkosten) : 0,“ |
-| 989 | Vergleich | derive: >= → > in „minijob: heute >= 2027 ? R.minijob2027 : R.minijob, heute,“ |
-| 990 | Vergleich | derive: >= → > in „lohnVorher: num(inp.lohnVorher), alterJahre: jahr >= 1900 && jahr <= 2010 ? heute - jahr - 0.5 : 0,“ |
-| 990 | Vergleich | derive: <= → < in „lohnVorher: num(inp.lohnVorher), alterJahre: jahr >= 1900 && jahr <= 2010 ? heute - jahr - 0.5 : 0,“ |
-| 1014 | Vergleich | derive: >= → > in „ausbildung: ['kind', 'kindBetrieb', 'ich'].indexOf(inp.ausbildung) >= 0 ? inp.ausbildung : '',“ |
-| 1019 | Vergleich | derive: >= → > in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
-| 1019 | Vergleich | derive: <= → < in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
-| 1019 | Vergleich | derive: < → <= in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
-| 1039 | Vergleich | derive: >= → > in „emDauer: ['ja', 'nein', 'weiss'].indexOf(inp.emDauer) >= 0 ? inp.emDauer : '',“ |
-| 1040 | Vergleich | derive: >= → > in „paarAlter: adults === 2 && ['ja', 'nein', 'weiss'].indexOf(inp.paarAlter) >= 0 ? inp.paarAlter : '',“ |
-| 1065 | Vergleich | sgb2Freibetrag2b: > → >= in „if (b > 520) f += 0.3 * (Math.min(b, 1000) - 520);“ |
-| 1088 | Vergleich | unterhaltAnrechenbar: >= → > in „const pauschaleSchon = (h.vPausch \|\| 0) > 0 \|\| (h.erwerb && h.brutto - (h.brutto2 \|\| 0) >= R.versPauschale);“ |
-| 1115 | Vergleich | kindFreiSGB2: <= → < in „if (ke <= h.minijob) return h.minijob;“ |
-| 1143 | Vergleich | regelBhPerson: > → >= in „if (h.bhPerson === 'erwVor25' && h.young > 0) return R.regelbedarf.jungErwachsener;“ |
-| 1174 | Vergleich | anteilig: > → >= in „const anteilig = () => pers.map((x) => (sumB > 0 ? h.netto * x[1] / sumB : h.netto / pers.length));“ |
-| 1176 | Vergleich | nettosJe: < → <= in „if (pers.length !== 2 \|\| iL < 0 \|\| LOHNART[pers[1 - iL][0]] \|\| !(pers[1 - iL][1] > 0)) return anteilig();“ |
-| 1193 | Vergleich | vPauschAndere: > → >= in „if (!(anders > 0) \|\| !(nichtArbeit > 0)) return a;“ |
-| 1193 | Vergleich | vPauschAndere: > → >= in „if (!(anders > 0) \|\| !(nichtArbeit > 0)) return a;“ |
-| 1213 | Vergleich | vermBald: > → >= in „const vermBald = (verm, grenze) => (verm > grenze && verm <= grenze * 1.1 ? [['verm.bald', { g: eur(grenze) }]“ |
-| 1213 | Vergleich | vermBald: <= → < in „const vermBald = (verm, grenze) => (verm > grenze && verm <= grenze * 1.1 ? [['verm.bald', { g: eur(grenze) }]“ |
-| 1217 | Vergleich | euAusschluss: > → >= in „const euAusschluss = (h) => h.eu && !h.euJahre5 && !h.euArbeit && !h.selbst && !(h.erwerb && h.brutto > 0);“ |
-| 1253 | Vergleich | bafoegAlter: < → <= in „const bafoegAlter = (h) => (h.alterJahre ? h.alterJahre < 45 : (h.gruppe === '' \|\| h.gruppe === '<30' \|\| h.gru“ |
-| 1274 | Vergleich | kindergeld: > → >= in „const bay = (!h.land \|\| h.land === 'BY') && h.kidsU6 > (h.babyDa \|\| 0) && h.heute < 2028;“ |
-| 1274 | Vergleich | kindergeld: < → <= in „const bay = (!h.land \|\| h.land === 'BY') && h.kidsU6 > (h.babyDa \|\| 0) && h.heute < 2028;“ |
-| 1287 | Vergleich | lerzg: > → >= in „if (!(h.kidsU6 > 0) \|\| h.land !== 'SN') return [];“ |
-| 1356 | Vergleich | wgEinkommen: > → >= in „const wA = sumB > 0 ? yA / sumB : 0.9, wB = sumB > 0 ? yB / sumB : 0.7;“ |
-| 1356 | Vergleich | wgEinkommen: > → >= in „const wA = sumB > 0 ? yA / sumB : 0.9, wB = sumB > 0 ? yB / sumB : 0.7;“ |
-| 1363 | Vergleich | wgEinkommen: >= → > in „if (gdbNum(h) === 100 \|\| (gdbNum(h) >= 50 && h.pflegegrad > 0)) freib += R.wohngeld.freibetragBehinderungMonat“ |
-| 1363 | Vergleich | wgEinkommen: > → >= in „if (gdbNum(h) === 100 \|\| (gdbNum(h) >= 50 && h.pflegegrad > 0)) freib += R.wohngeld.freibetragBehinderungMonat“ |
-| 1387 | Vergleich | wgEinkommen: > → >= in „const kindAbzugPess = (h.kindEink \|\| 0) > h.minijob ? R.wgKindFrei : kindAbzug;“ |
-| 1402 | Vergleich | wgVorsichtig: > → >= in „if (h.ausreise \|\| h.asylBezug \|\| h.bezug.grundsicherungsgeld \|\| h.bezug.sozialamt \|\| h.wohnform \|\| !(h.miete >“ |
-| 1403 | Vergleich | wgVorsichtig: > → >= in „if (h.vermoegen > R.wohngeld.vermoegenErste + R.wohngeld.vermoegenJeWeitere * (h.persons - 1)) return 0;“ |
-| 1407 | Vergleich | wgVorsichtig: >= → > in „return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, M) : 0;“ |
-| 1424 | Vergleich | wohngeld0: <= → < in „if (h.miete <= 0) return mk(id, 'nein', 'vorausFehlt', [['wohngeld.keineMiete']]);“ |
-| 1433 | Vergleich | wohngeld0: > → >= in „if (yOpt > yMaxHi) return mk(id, 'nein', 'einkoHoch', [['wohngeld.hoch'], grenze].concat(unb));“ |
-| 1435 | Vergleich | wohngeld0: <= → < in „let level = yPess <= yMaxJa ? 'ja' : 'vielleicht';“ |
-| 1443 | Vergleich | roh: >= → > in „const roh = (y) => { const w = wgBetrag(h.persons, M, y); return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, “ |
-| 1445 | Vergleich | wohngeld0: < → <= in „if (b >= 10) sch = a >= 10 && a < b ? ['schaetz.spanne', { a: eur(a), b: eur(b) }] : a >= 10 ? ['schaetz.eins'“ |
-| 1445 | Vergleich | wohngeld0: >= → > in „if (b >= 10) sch = a >= 10 && a < b ? ['schaetz.spanne', { a: eur(a), b: eur(b) }] : a >= 10 ? ['schaetz.eins'“ |
-| 1454 | Vergleich | wohngeld0: > → >= in „if (h.miete > 0 && mittel < mindest) {“ |
-| 1454 | Vergleich | wohngeld0: < → <= in „if (h.miete > 0 && mittel < mindest) {“ |
-| 1464 | Vergleich | wohngeld0: > → >= in „tx = [[h.vermoegen > schonGS ? 'wohngeld.zuNiedrigVerm' : 'wohngeld.zuNiedrig'], grenze].concat(sch ? [sch] : “ |
-| 1479 | Vergleich | altersrenteMoeglich: > → >= in „if (!(h.pers \|\| []).some((x) => x[0] === 'rente' && x[1] > 0)) return false;“ |
-| 1480 | Vergleich | altersrenteMoeglich: >= → > in „if (h.alterJahre) return h.alterJahre >= 60;“ |
-| 1532 | Vergleich | kizRechnung: > → >= in „const mitUnt = (h.pers \|\| []).some((x) => x[0] === 'unt' && x[1] > 0) ? h.unterhalt \|\| 0 : 0;“ |
-| 1534 | Vergleich | kizRechnung: > → >= in „if (vermUeber > 0 && minBrutto < minEink) return vermNein();“ |
-| 1535 | Vergleich | kizRechnung: < → <= in „if (minBrutto < minEink && h.selbst) return mk(id, 'vielleicht', 'vielleicht', [['kiz.minEinkSelbst', { min: e“ |
-| 1539 | Vergleich | kizRechnung: > → >= in „if (!(r.est > vermUeber)) return vermNein();“ |
-| 1550 | Vergleich | kizRechnung0: > → >= in „const rentnerAllein = h.adults === 1 && h.alter && pe.length > 0 && pe.every((x) => x[0] === 'rente');“ |
-| 1568 | Vergleich | kizRechnung0: > → >= in „const keEins = (h.kids14 \|\| 0) + (h.young \|\| 0) === 1 && (h.kindEink \|\| 0) > h.minijob“ |
-| 1594 | Vergleich | kizRechnung0: > → >= in „if (kz > 0 && estMit(bemHoch, kzKnapp + keAnr) > 0) return mk(id, 'vielleicht', 'vielleicht', [['kiz.knappKind“ |
-| 1594 | Vergleich | kizRechnung0: > → >= in „if (kz > 0 && estMit(bemHoch, kzKnapp + keAnr) > 0) return mk(id, 'vielleicht', 'vielleicht', [['kiz.knappKind“ |
-| 1599 | Vergleich | kizRechnung0: > → >= in „if (ke > h.minijob) {“ |
-| 1602 | Vergleich | kizRechnung0: > → >= in „if (estMit(bemHoch, kzKnapp + Math.max(0, ke - nErw * (h.minijob + frei))) > 0) return mk(id, 'vielleicht', 'v“ |
-| 1605 | Vergleich | kizRechnung0: > → >= in „if (kz > 0 && estMit(bemHoch, keAnr) > 0) return mk(id, 'nein', 'einkoHoch', [['kiz.zuHoch'], ['kiz.kindEinkNe“ |
-| 1605 | Vergleich | kizRechnung0: > → >= in „if (kz > 0 && estMit(bemHoch, keAnr) > 0) return mk(id, 'nein', 'einkoHoch', [['kiz.zuHoch'], ['kiz.kindEinkNe“ |
-| 1616 | Vergleich | kizRechnung0: < → <= in „if (mitKiz + wgVorsichtig(h) + erweitert < gesamtBedarf) return mkE('vielleicht', 'einkoNiedrig', [['kiz.zuNie“ |
-| 1619 | Vergleich | kizRechnung0: > → >= in „const sch = hi > lo ? ['schaetz.spanne', { a: eur(lo), b: eur(hi) }] : ['schaetz.eins', { a: eur(lo) }];“ |
-| 1620 | Vergleich | kizRechnung0: < → <= in „if (mitKiz < gesamtBedarf) return mkE('vielleicht', 'vielleicht', [['kiz.mitWg', { max: eur(R.kiz.max) }], sch“ |
-| 1625 | Vergleich | kizRechnung0: >= → > in „if (est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('ja', 'ja', [['kiz.ja', { max: eur(R.k“ |
-| 1625 | Vergleich | kizRechnung0: >= → > in „if (est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('ja', 'ja', [['kiz.ja', { max: eur(R.k“ |
-| 1693 | Vergleich | ggeldRechnung: > → >= in „const nurRente = (h.pers \|\| []).length > 0 && h.pers.every((x) => x[0] === 'rente' \|\| !(x[1] > 0)) && h.art1 =“ |
-| 1693 | Vergleich | ggeldRechnung: > → >= in „const nurRente = (h.pers \|\| []).length > 0 && h.pers.every((x) => x[0] === 'rente' \|\| !(x[1] > 0)) && h.art1 =“ |
-| 1715 | Vergleich | ggeldRechnung: > → >= in „if (h.adults === 2 \|\| h.children > 0) return mk(id, 'vielleicht', 'vielleicht', [['ggeld.ausbildungFamilie'], “ |
-| 1738 | Vergleich | ggeldRechnung: < → <= in „const u25 = eltern && h.adults === 1 && h.children === 0 && h.alterJahre && h.alterJahre < 25;“ |
-| 1745 | Vergleich | ggeldRechnung: < → <= in „const u25Ausn = eltern && h.adults === 1 && h.alterJahre && h.alterJahre < 25 && (h.schwanger \|\| h.baby === 'b“ |
-| 1745 | Vergleich | ggeldRechnung: > → >= in „const u25Ausn = eltern && h.adults === 1 && h.alterJahre && h.alterJahre < 25 && (h.schwanger \|\| h.baby === 'b“ |
-| 1758 | Vergleich | ggeldRechnung: > → >= in „if (h.ausbildung === 'kind' && h.young > 0) r = hm(r, 'ggeld.kindStudium');“ |
-| 1759 | Vergleich | ggeldRechnung: > → >= in „if (h.eu && !h.euJahre5 && h.euArbeit && !h.selbst && !(h.erwerb && h.brutto > 0)) {“ |
-| 1764 | Vergleich | ggeldRechnung: > → >= in „if ((h.kids > 0 \|\| h.young > 0) && (r.level === 'ja' \|\| r.level === 'vielleicht')) r = mk(r.id, r.level, r.hl,“ |
-| 1764 | Vergleich | ggeldRechnung: > → >= in „if ((h.kids > 0 \|\| h.young > 0) && (r.level === 'ja' \|\| r.level === 'vielleicht')) r = mk(r.id, r.level, r.hl,“ |
-| 1786 | Vergleich | kindOhneKiz: > → >= in „const kindOhneKiz = (h) => sozialamtKind(h) \|\| (kindNurEM(h) && h.bhPerson === 'erwVor25' && h.young > 0);“ |
-| 1805 | Vergleich | ggeldRechnung0: > → >= in „h.kids > 0 && h.land && h.land !== 'BY' ? [['ggeld.schulbuch']] : [], h.miete > 0 ? [['kdu.angemessen']] : [])“ |
-| 1805 | Vergleich | ggeldRechnung0: > → >= in „h.kids > 0 && h.land && h.land !== 'BY' ? [['ggeld.schulbuch']] : [], h.miete > 0 ? [['kdu.angemessen']] : [])“ |
-| 1810 | Vergleich | ggeldRechnung0: > → >= in „const pufferUnt = h.children > 1 ? Math.max(0, unterhaltAnrechenbar(h, false, freiLo) - unterhaltAnrechenbarMi“ |
-| 1818 | Vergleich | kindDecktMit: > → >= in „const kindDecktMit = (frei) => h.children > 0 && (h.kindZahl \|\| 0) + Math.max(0, (h.kindEink \|\| 0) - frei) >= “ |
-| 1818 | Vergleich | kindDecktMit: >= → > in „const kindDecktMit = (frei) => h.children > 0 && (h.kindZahl \|\| 0) + Math.max(0, (h.kindEink \|\| 0) - frei) >= “ |
-| 1821 | Vergleich | ggeldRechnung0: > → >= in „const sofortTx = sofort > 0 ? [['ggeld.sofort', { sz: eur(R.sofortzuschlag) }]] : [];“ |
-| 1823 | Vergleich | ggeldRechnung0: >= → > in „if (luecke >= R.grundsicherung.sicherAb) r = mk(id, 'ja', 'ja', bedarfTx('ja', bedarf).concat([bHi > bLo ? ['s“ |
-| 1823 | Vergleich | ggeldRechnung0: > → >= in „if (luecke >= R.grundsicherung.sicherAb) r = mk(id, 'ja', 'ja', bedarfTx('ja', bedarf).concat([bHi > bLo ? ['s“ |
-| 1824 | Vergleich | ggeldRechnung0: > → >= in „else if (luecke > -(R.grundsicherung.knappPuffer + mb.offen + (h.mehrAEhoch \|\| 0) - (h.mehrAE \|\| 0) + (h.egFre“ |
-| 1865 | Vergleich | wegeLage: <= → < in „if (rente) return Object.defineProperty(r, 'lage', { value: d <= -P ? 'bUeblich' : 'wahl', configurable: true “ |
-| 1867 | Vergleich | wegeLage: >= → > in „if (d >= P) lage = 'aVor';“ |
-| 1868 | Vergleich | wegeLage: > → >= in „else if (d > -P) lage = 'unklar';“ |
-| 1870 | Vergleich | wegeLage: > → >= in „else if (a.kzReicht && h.children > 0 && -d <= R.kiz.erweitert + P && haushaltsFreibetrag(h) >= R.kiz.erweiter“ |
-| 1870 | Vergleich | wegeLage: <= → < in „else if (a.kzReicht && h.children > 0 && -d <= R.kiz.erweitert + P && haushaltsFreibetrag(h) >= R.kiz.erweiter“ |
-| 1870 | Vergleich | wegeLage: >= → > in „else if (a.kzReicht && h.children > 0 && -d <= R.kiz.erweitert + P && haushaltsFreibetrag(h) >= R.kiz.erweiter“ |
-| 1875 | Vergleich | wegeLage: > → >= in „const key = a.kzOffen ? (a.wg > 0 \|\| a.wgOffen ? 'ggeld.vorrang' : 'ggeld.vorrangKiz') : 'ggeld.vorrangWg';“ |
-| 1892 | Vergleich | bildungTeilhabe: > → >= in „const nurJung = h.kids === 0 && h.young > 0;“ |
-| 1898 | Vergleich | bildungTeilhabe: > → >= in „: h.young === 0 && h.kids > 0 && h.kidsU6 === h.kids ? ['but.inhaltKlein', { teil: eur(R.but.teilhabeMonat) }]“ |
-| 1948 | Vergleich | uvgKarte: > → >= in „if (h.kids === 0) return mk(id, 'nein', 'keinKind', [[h.young > 0 ? 'uvg.volljaehrig' : 'uvg.keinKind']]);“ |
-| 1952 | Vergleich | uvgKarte: > → >= in „if (!(h.waisen > 0)) return mk(id, 'nein', 'vorausFehlt', [['uvg.unterhalt']]);“ |
-| 1967 | Vergleich | uvgKarte: > → >= in „const kindTx = h.kindEink > 0 && h.kids14 > 0 ? [['uvg.kindEink', { wk: eur(R.uvg.wk), az: eur(R.uvg.azubi) }]“ |
-| 1967 | Vergleich | uvgKarte: > → >= in „const kindTx = h.kindEink > 0 && h.kids14 > 0 ? [['uvg.kindEink', { wk: eur(R.uvg.wk), az: eur(R.uvg.azubi) }]“ |
-| 1973 | Vergleich | uvgKarte: > → >= in „if (h.kids === 1 && anr >= hoch) return mk(id, 'nein', 'vorausFehlt', [h.waisen > 0 ? ['uvg.genugW', { u: eur(“ |
-| 1974 | Vergleich | uvgKarte: >= → > in „if (h.uvgKindAnr > 0 && anr + h.uvgKindAnr >= hoch) return mk(id, 'nein', 'vorausFehlt', [['uvg.kindEinkGenug'“ |
-| 1980 | Vergleich | uvgKarte: > → >= in „const teil = anr > 0 ? [h.waisen > 0 ? ['uvg.teilW', { u: eur(anr) }] : ['uvg.teil', { u: eur(anr) }]] : [];“ |
-| 1987 | Vergleich | uvgKarte: > → >= in „if (h.uvgKindAnr > 0 \|\| (kindTx.length && h.kids === 1 && h.kindEink > R.uvg.wk)) return mk(id, 'vielleicht', “ |
-| 2011 | Vergleich | gsaEinkommen: > → >= in „const nettos = pers.map((x) => (h.liste ? x[2] : sumB > 0 ? h.netto * x[1] / sumB : h.netto / pers.length));“ |
-| 2072 | Vergleich | hilfeLebensunterhalt: > → >= in „const rente2 = h.liste ? (h.pers \|\| []).some((x) => x[5] === 2 && x[0] === 'rente' && x[1] > 0) : h.art2 === '“ |
-| 2090 | Vergleich | hilfeLebensunterhalt: < → <= in „kindEigen < R.regelbedarf.kind0 + h.miete / h.persons - R.grundsicherung.sicherAb;“ |
-| 2098 | Vergleich | hilfeLebensunterhalt: < → <= in „if (base.level === 'nein' \|\| base.level === 'na') return mk(id, base.level, base.hl, base.tx.filter((t) => HLU“ |
-| 2100 | Vergleich | hilfeLebensunterhalt: > → >= in „const extra = (ohneG ? [['hlu.keinG']] : []).concat(h.kids > 0 ? [['hlu.kinder']] : [], h.hhAndere === 'wg' ? “ |
-| 2101 | Vergleich | ohneBetrag: < → <= in „const ohneBetrag = (key) => mk(id, 'vielleicht', 'vielleicht', [[lage]].concat(key ? [[key]] : [], base.tx.fil“ |
-| 2109 | Vergleich | hilfeLebensunterhalt: < → <= in „const r = mk(id, 'vielleicht', 'vielleicht', [[lage]].concat(base.tx.filter((t) => HLU_WEG.indexOf(t[0]) < 0),“ |
-| 2171 | Vergleich | grundsicherungAlter: > → >= in „const hatRente = (h.pers \|\| []).some((x) => x[0] === 'rente' && x[1] > 0);“ |
-| 2181 | Vergleich | grundsicherungAlter: > → >= in „!eigen && h.miete > 0 ? [['kdu.angemessen']] : []);“ |
-| 2195 | Vergleich | grundsicherungAlter: >= → > in „if (luecke >= R.grundsicherung.sicherAb) {“ |
-| 2197 | Vergleich | grundsicherungAlter: >= → > in „const sch = offen ? ['schaetz.mind', { a: eur(lo) }] : hi - lo >= 10 && lo >= 10 ? ['schaetz.spanne', { a: eur“ |
-| 2197 | Vergleich | grundsicherungAlter: >= → > in „const sch = offen ? ['schaetz.mind', { a: eur(lo) }] : hi - lo >= 10 && lo >= 10 ? ['schaetz.spanne', { a: eur“ |
-| 2197 | Vergleich | grundsicherungAlter: >= → > in „const sch = offen ? ['schaetz.mind', { a: eur(lo) }] : hi - lo >= 10 && lo >= 10 ? ['schaetz.spanne', { a: eur“ |
-| 2198 | Vergleich | grundsicherungAlter: >= → > in „const sicher = ja && lueckeN >= R.grundsicherung.sicherAb;“ |
-| 2199 | Vergleich | grundsicherungAlter: >= → > in „r = mk(id, sicher ? 'ja' : 'vielleicht', sicher ? 'ja' : 'vielleicht', bedarfTx(lueckeN >= R.grundsicherung.si“ |
-| 2200 | Vergleich | grundsicherungAlter: > → >= in „} else if (luecke > -(R.grundsicherung.knappPuffer + offen + pvOffen + (eigen \|\| h.kidsAlter ? 0 : Math.max(0,“ |
-| 2207 | Vergleich | grundsicherungAlter: > → >= in „if (!eigen && h.adults === 2 && ((h.erwerb2 && h.brutto2 > 0) \|\| h.art2 === 'alg' \|\| h.young > 0 \|\| h.kids14 >“ |
-| 2244 | Vergleich | bafZahl: >= → > in „const bafZahl = (bedarf, anr) => { const x = Math.round(bedarf - anr); return x >= BAF.minZahlung ? x : 0; };“ |
-| 2247 | Vergleich | bafBedarf: >= → > in „const famMoeglich = !ich \|\| h.adults === 2 \|\| !(h.alterJahre >= 25);“ |
-| 2258 | Vergleich | bafPers: > → >= in „return h.pers.map((x, i) => ({ art: x[0], b: x[1], n: h.brutto > 0 ? h.netto * x[1] / h.brutto : (i === 0 ? h.“ |
-| 2282 | Vergleich | bafEink: >= → > in „if (L.indexOf(x) >= 0 \|\| x.art === 'ohne') return;“ |
-| 2338 | Vergleich | bafSchaetz: < → <= in „if (max < BAF.minZahlung) return null;“ |
-| 2339 | Vergleich | bafSchaetz: < → <= in „if (min < BAF.minZahlung) return ['schaetz.bis', { b: eur(b) }];“ |
-| 2340 | Vergleich | bafSchaetz: >= → > in „return a >= b ? ['schaetz.eins', { a: eur(a) }] : ['schaetz.spanne', { a: eur(a), b: eur(b) }];“ |
-| 2354 | Vergleich | bafAnrElternSpanne: <= → < in „for (let k = 0; k <= ns; k++) {“ |
-| 2381 | Vergleich | bafSchaetzIch: >= → > in „const beginnAb30 = h.gruppe === '40-49' \|\| (ab30 && h.alterJahre >= 37);“ |
-| 2400 | Vergleich | bafoeg0: <= → < in „if (e21.ja <= fb) return mk(id, 'ja', 'ja', [['bafoeg.kindJa', p]].concat(bafSchaetzKind(h)));“ |
-| 2408 | Vergleich | bafoeg0: <= → < in „if (kleinste <= bafoegNullGrenze(R.bafoeg.bedarfMax)) {“ |
-| 2428 | Vergleich | bafoeg0: > → >= in „if (vermUeber / R.bafoeg.bwzMonate > bafoegNullGrenze(bedarfIch)) return mk(id, 'nein', 'vermHoch', [['bafoeg.“ |
-| 2432 | Vergleich | bafoeg0: > → >= in „if (vermUeber > 0) return mk(id, 'vielleicht', 'vielleicht', [['bafoeg.vermTeil', { verm: eur(vermGrenze), mon“ |
-| 2507 | Vergleich | erwerbsminderungsrente: > → >= in „const hatRente = (h.pers \|\| []).some((x) => x[0] === 'rente' && x[1] > 0);“ |
-| 2537 | Vergleich | emrenteJung: >= → > in „if (h.wfbm) return h.wfbmJahre >= 20 ? mk(id, 'ja', 'ja', [[art], ['emrente.wfbm20'], emHinzuTx(h)]) : mk(id, “ |
-| 2551 | Vergleich | nettoSpanne: > → >= in „const nettoSpanne = (b, nettoIII) => [R.alg.netto[0], Math.max(b <= R.alg.kleinBis ? R.alg.nettoKlein : R.alg.“ |
-| 2573 | Vergleich | hat: > → >= in „const pers = h.pers \|\| [], hat = (p) => pers.some((x, i) => x[0] === 'rente' && x[1] > 0 && (h.liste ? x[5] ==“ |
-| 2580 | Vergleich | alg10: > → >= in „if (h.art1 === 'alg' \|\| (h.adults === 2 && h.art2 === 'alg') \|\| (h.pers \|\| []).some((x) => x[0] === 'alg' && x“ |
-| 2605 | Vergleich | alg10: > → >= in „const algAlterOffen = h.adults === 2 && R.alg.dauer.some((r) => r[1] > 0 && h.algMonate >= r[0]);“ |
-| 2605 | Vergleich | alg10: >= → > in „const algAlterOffen = h.adults === 2 && R.alg.dauer.some((r) => r[1] > 0 && h.algMonate >= r[0]);“ |
-| 2607 | Vergleich | alg10: >= → > in „const row = R.alg.dauer.find((r) => h.algMonate >= r[0] && h.alterJahre >= r[1]);“ |
-| 2610 | Vergleich | alg10: > → >= in „if (h.lohnVorher > 0) {“ |
-| 2631 | Vergleich | alg10: >= → > in „tx.push(lo >= hi ? ['schaetz.eins', { a: eur(hi) }] : ['schaetz.spanne', { a: eur(lo), b: eur(hi) }]);“ |
-| 2646 | Vergleich | krankengeld: > → >= in „if (h.art1 === 'kg' \|\| (h.adults === 2 && h.art2 === 'kg') \|\| (h.pers \|\| []).some((x) => x[0] === 'kg' && x[1]“ |
-| 2652 | Vergleich | krankengeld: > → >= in „if (h.lohnVorher > 0 && h.lohnVorher <= h.minijob) return mk(id, 'nein', 'vorausFehlt', [['krank.minijob', { m“ |
-| 2658 | Vergleich | krankengeld: > → >= in „const rente = (h.pers \|\| []).some((x, i) => x[0] === 'rente' && x[1] > 0 && (h.liste ? x[5] : i + 1) === 1);“ |
-| 2659 | Vergleich | krankengeld: >= → > in „if (rente) tx.unshift([h.heute >= 2027 ? 'krank.rente27' : 'krank.rente']);“ |
-| 2660 | Vergleich | krankengeld: >= → > in „if (h.heute >= 2027) tx.push(['krank.ende27']);“ |
-| 2661 | Vergleich | krankengeld: > → >= in „if (h.lohnVorher > 0) {“ |
-| 2683 | Vergleich | elterngeldBerechnen: < → <= in „if (n < E.grenzeUnten) q = Math.min(1, E.satz + Math.floor((E.grenzeUnten - n) / 2) * 0.001);“ |
-| 2684 | Vergleich | elterngeldBerechnen: > → >= in „else if (n > E.grenzeOben) q = Math.max(E.satzHoch, E.satz - Math.floor((n - E.grenzeOben) / 2) * 0.001);“ |
-| 2688 | Vergleich | elterngeldBerechnen: > → >= in „let kern = o.nach > 0 ? Math.min(E.max, q * Math.max(0, Math.min(n, E.deckel) - Math.max(0, o.nach - E.pausch)“ |
-| 2713 | Vergleich | egNettoAmtlich: <= → < in „if (brutto <= P.uebergang) return netto;“ |
-| 2719 | Vergleich | elterngeld: > → >= in „if ((h.pers \|\| []).some((x) => x[0] === 'eg' && x[1] > 0)) return mk(id, 'na', 'na', [['eg.na']]);“ |
-| 2730 | Vergleich | elterngeld: > → >= in „if (!(jahrArbeit > R.eg.einkommenGrenze) \|\| (r.level !== 'ja' && r.level !== 'vielleicht')) return r;“ |
-| 2740 | Vergleich | elterngeld0: > → >= in „if (kinder > 1) tx.push(['eg.mehrlingeOhne', mehr]);“ |
-| 2747 | Vergleich | elterngeld0: > → >= in „const vor = egNettoAmtlich(h, h.egVor, false), nach = h.egNach > 0 ? egNettoAmtlich(h, h.egNach, true) : h.egN“ |
-| 2753 | Vergleich | elterngeld0: > → >= in „if (h.egNach > 0) {“ |
-| 2755 | Vergleich | elterngeld0: <= → < in „tx.push([kern <= R.eg.min ? 'eg.teilzeitMin' : 'eg.teilzeit', { nach: eur(h.egNach), deckel: eur(R.eg.deckel),“ |
-| 2759 | Vergleich | elterngeld0: > → >= in „if (kinder > 1) tx.push([kinder >= 3 ? 'eg.mehrlingeDrei' : 'eg.mehrlinge', mehr]);“ |
-| 2759 | Vergleich | elterngeld0: >= → > in „if (kinder > 1) tx.push([kinder >= 3 ? 'eg.mehrlingeDrei' : 'eg.mehrlinge', mehr]);“ |
-| 2760 | Vergleich | elterngeld0: >= → > in „if (geschw >= 2) tx.push(['eg.geschwister', { min: eur(R.eg.bonusMin) }]);“ |
-| 2783 | Vergleich | hilfeZurPflege: < → <= in „if (h.pflegegrad < 1 && !h.pflegeAntrag) return mk(id, 'nein', 'vorausFehlt', [['hzp.keine']]);“ |
-| 2824 | Vergleich | mutterschaftsgeld: > → >= in „const lohn = pers.filter((x) => x[0] === 'lohn' && x[1] > 0 && !x[4]), selbst = pers.some((x) => x[0] === 'loh“ |
-| 2824 | Vergleich | mutterschaftsgeld: > → >= in „const lohn = pers.filter((x) => x[0] === 'lohn' && x[1] > 0 && !x[4]), selbst = pers.some((x) => x[0] === 'loh“ |
-| 2825 | Vergleich | mutterschaftsgeld: > → >= in „const alg = pers.some((x) => x[0] === 'alg' && x[1] > 0), kg = pers.some((x) => x[0] === 'kg' && x[1] > 0);“ |
-| 2825 | Vergleich | mutterschaftsgeld: > → >= in „const alg = pers.some((x) => x[0] === 'alg' && x[1] > 0), kg = pers.some((x) => x[0] === 'kg' && x[1] > 0);“ |
-| 2834 | Vergleich | mutterschaftsgeld: <= → < in „if (lohn.some((x) => x[1] <= h.minijob)) tx.push(['mu.minijob', p]);“ |
-| 2846 | Vergleich | kinderkrankengeld: > → >= in „if (!pers.some((x) => x[0] === 'lohn' && x[1] > h.minijob)) return mk(id, 'nein', 'vorausFehlt', [['kkg.ohne']“ |
-| 2849 | Vergleich | kinderkrankengeld: >= → > in „const T = h.heute >= 2027 ? R.kkg[2027] : R.kkg[2026];“ |
-| 2877 | Vergleich | blindenhilfe: > → >= in „if (vermSGB12(h) > R.grundsicherung.schonAllein * h.adults + 500 * h.children) return mk(id, 'nein', 'vermHoch“ |
-| 2879 | Vergleich | blindenhilfe: <= → < in „const tx = [h.netto <= grenze ? ['blh.unter', { grenze: eur(grenze) }] : ['blh.ueber', { grenze: eur(grenze), “ |
-| 2885 | Vergleich | blindenhilfe: >= → > in „const nw60 = h.land === 'NW' && h.bhPerson !== 'erwVor25' && h.adults === 1 && h.alterJahre >= R.landBlind.nw.“ |
-| 2939 | Vergleich | asylbewerber0: < → <= in „if (lueckeHoch < -R.grundsicherung.knappPuffer) return mk(id, 'nein', 'einkoHoch', tx);“ |
-| 2941 | Vergleich | asylbewerber0: < → <= in „if (vermUeber > 0 \|\| h.netto > 0 \|\| luecke < R.grundsicherung.sicherAb) return mk(id, 'vielleicht', 'vielleich“ |
-| 2957 | Vergleich | schwerbRente: >= → > in „if (!(j >= 1900 && j <= 2010) \|\| h.adults === 2) return mk(id, 'vielleicht', 'vielleicht', [['srente.allg', { “ |
-| 2957 | Vergleich | schwerbRente: <= → < in „if (!(j >= 1900 && j <= 2010) \|\| h.adults === 2) return mk(id, 'vielleicht', 'vielleicht', [['srente.allg', { “ |
-| 2958 | Vergleich | schwerbRente: <= → < in „const frei = j <= 1951 ? R.srente.bis1951 : j >= 1964 ? R.srente.frei : R.srente.frei - 2 + R.rag[j] / 12;“ |
-| 2958 | Vergleich | schwerbRente: >= → > in „const frei = j <= 1951 ? R.srente.bis1951 : j >= 1964 ? R.srente.frei : R.srente.frei - 2 + R.rag[j] / 12;“ |
-| 3006 | Vergleich | pauschbetrag: < → <= in „if (h.alter \|\| h.netto * 12 < gfbFuer(h.heute)) tx.push(['pausch.steuer']);“ |
-| 3007 | Vergleich | pauschbetrag: < → <= in „if (g === 'H' && h.pflegegrad < 2) tx.push(['pflege.pauschbetrag', { betrag: eur(R.pflegePausch.H) }]);“ |
-| 3009 | Vergleich | pauschbetrag: >= → > in „return !g && h.blind === 'blind' && !(h.pflegegrad >= 4) ? mk(id, 'vielleicht', 'vielleicht', tx) : mk(id, 'ja“ |
-| 3034 | Vergleich | ausweis0: >= → > in „if (gdbEff(h) && g >= 30 && h.alter && h.adults === 1) return mk(id, 'nein', 'vorausFehlt', [['ausweis.niedrig“ |
-| 3062 | Vergleich | blindengeld0: >= → > in „const fest = h.bhPerson === 'minder' ? LB.kind[h.land] : nwAlter ? (nwAlter >= LB.nw.alter ? LB.nw.ab60 : R.bl“ |
-| 3074 | Vergleich | blindengeld0: >= → > in „return mk(id, 'ja', 'ja', [['blindengeld.landJa', { von: eur(R.landBlind.von), bis: eur(R.landBlind.bis) }], b“ |
-| 3095 | Vergleich | je: <= → < in „const je = (b, ab) => { const o = {}; for (let g = 1; g <= 5; g++) o[g] = g >= ab ? (typeof b === 'object' ? b“ |
-| 3095 | Vergleich | je: >= → > in „const je = (b, ab) => { const o = {}; for (let g = 1; g <= 5; g++) o[g] = g >= ab ? (typeof b === 'object' ? b“ |
-| 3118 | Vergleich | pflegeFuer: >= → > in „pg = [1, 2, 3, 4, 5].indexOf(Number(pg)) >= 0 ? Number(pg) : 0;“ |
-| 3119 | Vergleich | pflegeFuer: >= → > in „return pflegeLeistungen().filter((l) => pg >= l.ab && (pg > 0 \|\| l.ab === 0))“ |
-| 3119 | Vergleich | pflegeFuer: > → >= in „return pflegeLeistungen().filter((l) => pg >= l.ab && (pg > 0 \|\| l.ab === 0))“ |
-| 3142 | Vergleich | pflegeplus: >= → > in „if (h.wohnform === 'heim' && h.pflegegrad >= 2) return mk(id, 'vielleicht', 'vielleicht', [['pflege.wohnform',“ |
-| 3203 | Vergleich | zuzahlung: >= → > in „if (gdbNum(h) >= 60 \|\| h.pflegegrad >= 3) tx.push(['zuzahl.chron']);“ |
-| 3203 | Vergleich | zuzahlung: >= → > in „if (gdbNum(h) >= 60 \|\| h.pflegegrad >= 3) tx.push(['zuzahl.chron']);“ |
-| 3206 | Vergleich | zuzahlung: >= → > in „if (gdbEff(h) === 'H' \|\| h.mzAG \|\| h.blind === 'blind' \|\| h.pflegegrad >= 3) tx.push(['zuzahl.fahrt']);“ |
-| 3288 | Vergleich | stufenTx: <= → < in „const du = ST.find((x) => jahr <= gS(x[1])), vl = ST.find((x) => nachAbzug <= gS(x[1]));“ |
-| 3291 | Vergleich | wbs: > → >= in „const gdS = gdbNum(h), pgS = h.pflegegrad > 0;“ |
-| 3292 | Vergleich | wbs: >= → > in „const freiS = (gdS === 100 \|\| (gdS >= 80 && pgS) ? R.wbs.schwerbFreiHoch : gdS >= 50 && pgS ? R.wbs.schwerbFre“ |
-| 3292 | Vergleich | wbs: >= → > in „const freiS = (gdS === 100 \|\| (gdS >= 80 && pgS) ? R.wbs.schwerbFreiHoch : gdS >= 50 && pgS ? R.wbs.schwerbFre“ |
-| 3296 | Vergleich | wbs: > → >= in „const gdL = gdbNum(h), pgL = h.pflegegrad > 0;“ |
-| 3297 | Vergleich | wbs: >= → > in „const freiL = (gdL === 100 \|\| (gdL >= 80 && pgL) ? R.wbs.schwerbFreiHoch : gdL >= 50 && pgL ? R.wbs.schwerbFre“ |
-| 3297 | Vergleich | wbs: >= → > in „const freiL = (gdL === 100 \|\| (gdL >= 80 && pgL) ? R.wbs.schwerbFreiHoch : gdL >= 50 && pgL ? R.wbs.schwerbFre“ |
-| 3298 | Vergleich | wbs: > → >= in „if (L.hoch && (jahr - wkW) * (1 - R.wbs.maxAbzug) - freiL > grenze * L.hoch * 1.05) return mk(id, 'nein', 'ein“ |
-| 3302 | Vergleich | wbs: <= → < in „return jahr <= bund ? mk(id, 'ja', 'ja', [['wbs.landJa', { grenze: eur(bund) }], ['wbs.landStelle']]) : mk(id,“ |
-| 3314 | Vergleich | wbs: >= → > in „const frei = (gd >= 50 ? R.wbs.byFreiGdb : 0) + (h.bhWeitere \|\| 0) * R.wbs.byFreiGdb + (h.uzTitel ? uzJahr : M“ |
-| 3319 | Vergleich | wbs: <= → < in „if (netto <= grenze) return mk(id, 'vielleicht', 'vielleicht', [['wbs.rand', { grenze: eur(grenze) }], ['wbs.a“ |
-| 3320 | Vergleich | wbs: <= → < in „if (netto <= max) return mk(id, 'vielleicht', 'vielleicht', [['wbs.gebiet', { grenze: eur(grenze), max: eur(ma“ |
-| 3476 | Vergleich | uzHinweise: > → >= in „if (!(h.uzBetrag > 0)) return;“ |
-| 3501 | Vergleich | zukunft: > → >= in „if (!(betrag > 0) && (krg.level === 'ja' \|\| krg.level === 'vielleicht') && (h.krankWochen === 'unter6' \|\| h.kr“ |
-| 3501 | Vergleich | zukunft: > → >= in „if (!(betrag > 0) && (krg.level === 'ja' \|\| krg.level === 'vielleicht') && (h.krankWochen === 'unter6' \|\| h.kr“ |
-| 3502 | Vergleich | zukunft: > → >= in „if (!(betrag > 0) && eg.level === 'ja' && h.baby === 'bald' && h.adults === 1 && h.egVor != null && !(h.egNach“ |
-| 3502 | Vergleich | zukunft: > → >= in „if (!(betrag > 0) && eg.level === 'ja' && h.baby === 'bald' && h.adults === 1 && h.egVor != null && !(h.egNach“ |
-| 3503 | Vergleich | zukunft: > → >= in „if (!quelle \|\| !(betrag > 0)) return null;“ |
-| 3507 | Vergleich | zukunft: > → >= in „return { h: derive(inp2), quelle, betrag, ohneLohn: h.art1 === 'lohn' && b1 > 0 };“ |
-| 3541 | Vergleich | kartenHinweise: >= → > in „else if (r.id === 'kindergeld' && h.heute >= 2027 && (r.level === 'ja' \|\| r.level === 'vielleicht' \|\| r.level “ |
-| 3571 | Vergleich | besondere: > → >= in „if (h.autoWert > R.autoPruefen && !h.autoBraucht && (id === 'ggeld' \|\| id === 'kiz')) { kappe(r); zu(r, 'auto.“ |
-| 3573 | Vergleich | besondere: > → >= in „if (h.autoWert > R.autoPruefen && !h.autoBraucht && !h.mzG && !h.mzAG && (id === 'gsa' \|\| id === 'hlu' \|\| id =“ |
-| 3588 | Vergleich | besondere: > → >= in „if (id === 'ggeld' && ((h.adults === 1 && h.children > 0) \|\| h.uzBetrag > 0)) zu(r, 'ggeld.umgang');“ |
-| 3588 | Vergleich | besondere: > → >= in „if (id === 'ggeld' && ((h.adults === 1 && h.children > 0) \|\| h.uzBetrag > 0)) zu(r, 'ggeld.umgang');“ |
-| 3598 | Vergleich | bafUnsicher: < → <= in „if (i < 0) return tx;“ |
-| 3602 | Vergleich | bafUnsicher: < → <= in „const neu = ps && ps[1].a.eur < b.eur ? ['schaetz.spanne', { a: ps[1].a, b }] : ps ? tx[i] : ['schaetz.bis', {“ |
-| 3609 | Vergleich | evaluate: > → >= in „if (!(lv > 0 \|\| av > 0)) return out;“ |
-| 3609 | Vergleich | evaluate: > → >= in „if (!(lv > 0 \|\| av > 0)) return out;“ |
-| 3611 | Vergleich | evaluate: > → >= in „const p2 = lv > 0 ? evaluateKern(Object.assign({}, inp, ohne, { vermoegen: vm + lv })) : null;“ |
-| 3612 | Vergleich | evaluate: > → >= in „const p3 = av > 0 ? evaluateKern(Object.assign({}, inp, ohne, { vermoegen: vm + lv + av })) : null;“ |
-| 3691 | Vergleich | kizBezugAnwenden: > → >= in „if (gg.level === 'ja' && (!(rest > R.kiz.restSicher) \|\| vorrang)) { gg.level = 'vielleicht'; if (gg.hl === 'ja“ |
-| 3735 | Vergleich | evaluateKern: > → >= in „const hK = kdu15 && h.miete > kdu15 ? Object.assign({}, h, { miete: kdu15 }) : h;“ |
-| 3741 | Vergleich | evaluateKern: > → >= in „if (kdu && h.miete > kdu) { const ggK = grundsicherungsgeld(Object.assign({}, h, { miete: kdu })); lagen.push(“ |
-| 3745 | Vergleich | evaluateKern: > → >= in „if (kdu && h.miete > kdu) {“ |
-| 3761 | Vergleich | evaluateKern: >= → > in „pflegeplus(h), budgetArbeit(h), rundfunk(h, gg, gsa, { hzp, blh, baf, bab: babK, hlu }), zuzahlung(h), babK, w“ |
-| 3779 | Vergleich | evaluateKern: >= → > in „const i = r.tx.findIndex((t) => HLU_VERWEIS.indexOf(t[0]) >= 0);“ |
-| 3780 | Vergleich | evaluateKern: >= → > in „if (i >= 0) r.tx = r.tx.slice(0, i + 1).concat([['hlu.siehe']], r.tx.slice(i + 1));“ |
-| 3788 | Vergleich | evaluateKern: >= → > in „if (zk) { const i = zus.findIndex((z) => ['z.grenzen', 'z.verfahren', 'z.stichtag'].indexOf(z[0]) >= 0); zus.s“ |
-| 3788 | Vergleich | evaluateKern: < → <= in „if (zk) { const i = zus.findIndex((z) => ['z.grenzen', 'z.verfahren', 'z.stichtag'].indexOf(z[0]) >= 0); zus.s“ |
+| 20 | Wert ±1 | R.kiz.restSicher: 100 → 101 |
+| 20 | Wert ±1 | R.kiz.restSicher: 100 → 99 |
+| 20 | Wert ×1,1 | R.kiz.restSicher: 100 → 110 |
+| 20 | Wert ±1 | R.kiz.minPaar: 900 → 901 |
+| 20 | Wert ×1,1 | R.kiz.minPaar: 900 → 990 |
+| 20 | Wert ±1 | R.kiz.ampelGruenAb: 60 → 61 |
+| 20 | Wert ±1 | R.kiz.ampelGruenAb: 60 → 59 |
+| 20 | Wert ×1,1 | R.kiz.ampelGruenAb: 60 → 66 |
+| 24 | Wert ±1 | R.kiz.erweitert: 100 → 101 |
+| 24 | Wert ±1 | R.kiz.erweitert: 100 → 99 |
+| 24 | Wert ×1,1 | R.kiz.erweitert: 100 → 110 |
+| 25 | Wert ±1 | R.kiz.wohnAllein[0]: 1 → 2 |
+| 25 | Wert ±1 | R.kiz.wohnAllein[0]: 1 → 0 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[1]: 0.77 → 0.847 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[2]: 0.63 → 0.693 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[3]: 0.53 → 0.583 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[3]: 0.53 → 0.481818 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[4]: 0.46 → 0.506 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[5]: 0.40 → 0.44 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[5]: 0.40 → 0.363636 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[6]: 0.36 → 0.396 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[6]: 0.36 → 0.327273 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[7]: 0.33 → 0.363 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[7]: 0.33 → 0.3 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[8]: 0.30 → 0.33 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[8]: 0.30 → 0.272727 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[9]: 0.27 → 0.297 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[9]: 0.27 → 0.245455 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[10]: 0.25 → 0.275 |
+| 25 | Wert ×1,1 | R.kiz.wohnAllein[10]: 0.25 → 0.227273 |
+| 25 | Wert ±1 | R.kiz.wohnPaar[0]: 1 → 2 |
+| 25 | Wert ±1 | R.kiz.wohnPaar[0]: 1 → 0 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[2]: 0.71 → 0.781 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[4]: 0.55 → 0.605 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[5]: 0.50 → 0.55 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[5]: 0.50 → 0.454545 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[6]: 0.45 → 0.495 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[6]: 0.45 → 0.409091 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[7]: 0.41 → 0.451 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[7]: 0.41 → 0.372727 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[8]: 0.38 → 0.418 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[8]: 0.38 → 0.345455 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[9]: 0.35 → 0.385 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[9]: 0.35 → 0.318182 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[10]: 0.33 → 0.363 |
+| 25 | Wert ×1,1 | R.kiz.wohnPaar[10]: 0.33 → 0.3 |
+| 28 | Wert ±1 | R.wohngeld.vermoegenErste: 60000 → 60001 |
+| 29 | Wert ±1 | R.wohngeld.vermoegenJeWeitere: 30000 → 30001 |
+| 29 | Wert ±1 | R.wohngeld.vermoegenJeWeitere: 30000 → 29999 |
+| 29 | Wert ×1,1 | R.wohngeld.vermoegenJeWeitere: 30000 → 33000 |
+| 37 | Wert ×1,1 | R.wohngeld.mindestAnteil: 0.8 → 0.88 |
+| 37 | Wert ×1,1 | R.wohngeld.mindestAnteil: 0.8 → 0.727273 |
+| 38 | Wert ±1 | R.wohngeld.freibetragBehinderungMonat: 150 → 151 |
+| 38 | Wert ±1 | R.wohngeld.freibetragBehinderungMonat: 150 → 149 |
+| 39 | Wert ±1 | R.wohngeld.freibetragAlleinerzMonat: 110 → 111 |
+| 39 | Wert ±1 | R.wohngeld.freibetragAlleinerzMonat: 110 → 109 |
+| 42 | Wert ±1 | R.grundsicherung.knappPuffer: 100 → 101 |
+| 42 | Wert ±1 | R.grundsicherung.knappPuffer: 100 → 99 |
+| 42 | Wert ±1 | R.grundsicherung.sicherAb: 50 → 51 |
+| 42 | Wert ±1 | R.grundsicherung.sicherAb: 50 → 49 |
+| 42 | Wert ×1,1 | R.grundsicherung.sicherAb: 50 → 55 |
+| 46 | Wert ±1 | R.sofortzuschlag: 25 → 26 |
+| 50 | Wert ±1 | R.wege.puffer: 50 → 51 |
+| 50 | Wert ±1 | R.wege.puffer: 50 → 49 |
+| 50 | Wert ×1,1 | R.wege.puffer: 50 → 55 |
+| 53 | Wert ±1 | R.sgb2.schon.: 10000 → 10001 |
+| 53 | Wert ±1 | R.sgb2.schon.: 10000 → 9999 |
+| 53 | Wert ×1,1 | R.sgb2.schon.: 10000 → 11000 |
+| 101 | Wert ±1 | R.lohn.pap2026.gfb: 12348 → 12349 |
+| 101 | Wert ±1 | R.lohn.pap2026.gfb: 12348 → 12347 |
+| 101 | Wert ±1 | R.lohn.pap2026.z2: 17800 → 17801 |
+| 101 | Wert ±1 | R.lohn.pap2026.z2: 17800 → 17799 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.z2: 17800 → 19580 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.a2: 914.51 → 1005.961 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.a2: 914.51 → 831.372727 |
+| 101 | Wert ±1 | R.lohn.pap2026.z3: 69879 → 69880 |
+| 101 | Wert ±1 | R.lohn.pap2026.z3: 69879 → 69878 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.z3: 69879 → 76867 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.a3: 173.1 → 190.41 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.a3: 173.1 → 157.363636 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.c3: 1034.87 → 1138.357 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.c3: 1034.87 → 940.790909 |
+| 101 | Wert ±1 | R.lohn.pap2026.z4: 277826 → 277827 |
+| 101 | Wert ±1 | R.lohn.pap2026.z4: 277826 → 277825 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.z4: 277826 → 305609 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.c4: 11135.63 → 12249.193 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.c4: 11135.63 → 10123.3 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.c5: 19470.38 → 21417.418 |
+| 101 | Wert ×1,1 | R.lohn.pap2026.c5: 19470.38 → 17700.345455 |
+| 102 | Wert ±1 | R.lohn.pap2026.w1: 14071 → 14072 |
+| 102 | Wert ±1 | R.lohn.pap2026.w1: 14071 → 14070 |
+| 102 | Wert ×1,1 | R.lohn.pap2026.w1: 14071 → 15478 |
+| 102 | Wert ±1 | R.lohn.pap2026.w2: 34939 → 34940 |
+| 102 | Wert ±1 | R.lohn.pap2026.w2: 34939 → 34938 |
+| 102 | Wert ×1,1 | R.lohn.pap2026.w2: 34939 → 38433 |
+| 102 | Wert ±1 | R.lohn.pap2026.w3: 222260 → 222261 |
+| 102 | Wert ±1 | R.lohn.pap2026.w3: 222260 → 222259 |
+| 102 | Wert ×1,1 | R.lohn.pap2026.w3: 222260 → 244486 |
+| 102 | Wert ±1 | R.lohn.pap2026.kfb: 9756 → 9757 |
+| 102 | Wert ±1 | R.lohn.pap2026.kfb: 9756 → 9755 |
+| 102 | Wert ×1,1 | R.lohn.pap2026.kfb: 9756 → 10732 |
+| 102 | Wert ±1 | R.lohn.pap2026.solzFrei: 20350 → 20351 |
+| 102 | Wert ±1 | R.lohn.pap2026.solzFrei: 20350 → 20349 |
+| 102 | Wert ×1,1 | R.lohn.pap2026.solzFrei: 20350 → 22385 |
+| 102 | Wert ±1 | R.lohn.pap2026.papBbgRV: 101400 → 101401 |
+| 102 | Wert ±1 | R.lohn.pap2026.papBbgRV: 101400 → 101399 |
+| 102 | Wert ×1,1 | R.lohn.pap2026.papBbgRV: 101400 → 111540 |
+| 102 | Wert ±1 | R.lohn.pap2026.papBbgKV: 69750 → 69751 |
+| 102 | Wert ±1 | R.lohn.pap2026.papBbgKV: 69750 → 69749 |
+| 102 | Wert ×1,1 | R.lohn.pap2026.papBbgKV: 69750 → 76725 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.rvAn: 0.093 → 0.1023 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.rvAn: 0.093 → 0.084545 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.avAn: 0.013 → 0.0143 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.avAn: 0.013 → 0.011818 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.kvBasis: 0.07 → 0.077 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.kvBasis: 0.07 → 0.063636 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.kvAn: 0.073 → 0.0803 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.kvAn: 0.073 → 0.066364 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.pv: 0.018 → 0.0198 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.pv: 0.018 → 0.016364 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.pvSachsen: 0.023 → 0.0253 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.pvSachsen: 0.023 → 0.020909 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.pvKinderlos: 0.006 → 0.0066 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.pvKinderlos: 0.006 → 0.005455 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.pvAbschlag: 0.0025 → 0.00275 |
+| 103 | Wert ×1,1 | R.lohn.pap2026.pvAbschlag: 0.0025 → 0.002273 |
+| 104 | Wert ±1 | R.lohn.bbg2026.rv: 8450 → 8451 |
+| 104 | Wert ±1 | R.lohn.bbg2026.rv: 8450 → 8449 |
+| 104 | Wert ×1,1 | R.lohn.bbg2026.rv: 8450 → 9295 |
+| 104 | Wert ×1,1 | R.lohn.bbg2026.kv: 5812.5 → 6393.75 |
+| 104 | Wert ×1,1 | R.lohn.bbg2026.kv: 5812.5 → 5284.090909 |
+| 105 | Wert ×1,1 | R.lohn.kvz2026: 2.9 → 3.19 |
+| 105 | Wert ×1,1 | R.lohn.kvz2026: 2.9 → 2.636364 |
+| 105 | Wert ×1,1 | R.lohn.kvz2027: 2.9 → 3.19 |
+| 105 | Wert ×1,1 | R.lohn.kvz2027: 2.9 → 2.636364 |
+| 105 | Wert ±1 | R.lohn.uebergangBis: 2000 → 2001 |
+| 105 | Wert ±1 | R.lohn.uebergangBis: 2000 → 1999 |
+| 105 | Wert ×1,1 | R.lohn.uebergangBis: 2000 → 2200 |
+| 106 | Wert ×1,1 | R.lohn.rente.kvHalb: 0.073 → 0.0803 |
+| 106 | Wert ×1,1 | R.lohn.rente.kvHalb: 0.073 → 0.066364 |
+| 106 | Wert ×1,1 | R.lohn.rente.pv: 0.036 → 0.0396 |
+| 106 | Wert ×1,1 | R.lohn.rente.pv: 0.036 → 0.032727 |
+| 116 | Wert ±1 | R.kap.freiSGB2Jahr: 100 → 101 |
+| 116 | Wert ±1 | R.kap.freiSGB2Jahr: 100 → 99 |
+| 116 | Wert ×1,1 | R.kap.freiSGB2Jahr: 100 → 110 |
+| 116 | Wert ±1 | R.kap.freiWGJahr: 100 → 101 |
+| 116 | Wert ±1 | R.kap.freiWGJahr: 100 → 99 |
+| 116 | Wert ×1,1 | R.kap.freiWGJahr: 100 → 110 |
+| 127 | Wert ±1 | R.alg.bbg: 8450 → 8451 |
+| 127 | Wert ±1 | R.alg.bbg: 8450 → 8449 |
+| 127 | Wert ×1,1 | R.alg.bbg: 8450 → 9295 |
+| 127 | Wert ×1,1 | R.alg.netto[0]: 0.6 → 0.66 |
+| 127 | Wert ×1,1 | R.alg.netto[0]: 0.6 → 0.545455 |
+| 127 | Wert ×1,1 | R.alg.netto[1]: 0.72 → 0.792 |
+| 127 | Wert ×1,1 | R.alg.netto[1]: 0.72 → 0.654545 |
+| 127 | Wert ×1,1 | R.alg.nettoKlein: 0.8 → 0.88 |
+| 127 | Wert ×1,1 | R.alg.nettoKlein: 0.8 → 0.727273 |
+| 127 | Wert ±1 | R.alg.kleinBis: 2000 → 2001 |
+| 127 | Wert ±1 | R.alg.kleinBis: 2000 → 1999 |
+| 127 | Wert ×1,1 | R.alg.kleinBis: 2000 → 2200 |
+| 127 | Wert ×1,1 | R.alg.svPausch: 0.2 → 0.22 |
+| 127 | Wert ±1 | R.alg.dauer[0][0]: 48 → 47 |
+| 127 | Wert ±1 | R.alg.dauer[0][1]: 58 → 59 |
+| 127 | Wert ±1 | R.alg.dauer[1][0]: 36 → 35 |
+| 127 | Wert ±1 | R.alg.dauer[1][1]: 55 → 56 |
+| 127 | Wert ±1 | R.alg.dauer[2][0]: 30 → 29 |
+| 127 | Wert ±1 | R.alg.dauer[2][1]: 50 → 51 |
+| 127 | Wert ±1 | R.alg.dauer[3][0]: 24 → 23 |
+| 127 | Wert ±1 | R.alg.dauer[3][1]: 0 → 1 |
+| 127 | Wert ±1 | R.alg.dauer[4][0]: 20 → 19 |
+| 127 | Wert ±1 | R.alg.dauer[4][1]: 0 → 1 |
+| 127 | Wert ±1 | R.alg.dauer[5][0]: 16 → 15 |
+| 127 | Wert ±1 | R.alg.dauer[5][1]: 0 → 1 |
+| 127 | Wert ±1 | R.alg.dauer[6][0]: 12 → 11 |
+| 127 | Wert ±1 | R.alg.dauer[6][1]: 0 → 1 |
+| 131 | Wert ×1,1 | R.krank.satz: 0.7 → 0.636364 |
+| 131 | Wert ×1,1 | R.krank.nettoMax: 0.9 → 0.99 |
+| 131 | Wert ×1,1 | R.krank.nettoMax: 0.9 → 0.818182 |
+| 131 | Wert ×1,1 | R.krank.bbg: 5812.5 → 6393.75 |
+| 131 | Wert ×1,1 | R.krank.bbg: 5812.5 → 5284.090909 |
+| 131 | Wert ×1,1 | R.krank.abzug: 0.125 → 0.1375 |
+| 133 | Wert ±1 | R.versPauschale: 30 → 31 |
+| 133 | Wert ±1 | R.versPauschale: 30 → 29 |
+| 135 | Wert ×1,1 | R.asylblg.lohnFrei: 0.25 → 0.275 |
+| 135 | Wert ×1,1 | R.asylblg.lohnFrei: 0.25 → 0.227273 |
+| 137 | Wert ±1 | R.elterngeldFrei: 300 → 301 |
+| 137 | Wert ±1 | R.elterngeldFrei: 300 → 299 |
+| 142 | Wert ±1 | R.wfbm.afoeg: 52 → 53 |
+| 142 | Wert ±1 | R.wfbm.afoeg: 52 → 51 |
+| 142 | Wert ×1,1 | R.wfbm.afoeg: 52 → 57 |
+| 142 | Wert ±1 | R.wfbm.achtel: 1 → 2 |
+| 142 | Wert ±1 | R.wfbm.achtel: 1 → 0 |
+| 142 | Wert ±1 | R.wfbm.achtel: 8 → 9 |
+| 142 | Wert ±1 | R.wfbm.achtel: 8 → 7 |
+| 142 | Wert ×1,1 | R.wfbm.rest: 0.5 → 0.55 |
+| 142 | Wert ×1,1 | R.wfbm.rest: 0.5 → 0.454545 |
+| 142 | Wert ×1,1 | R.gsaArbeit.quote: 0.3 → 0.33 |
+| 145 | Wert ±1 | R.offen.essen: 90 → 91 |
+| 145 | Wert ±1 | R.offen.essen: 90 → 89 |
+| 145 | Wert ×1,1 | R.offen.essen: 90 → 99 |
+| 145 | Wert ±1 | R.offen.elternKdu: 300 → 301 |
+| 145 | Wert ±1 | R.offen.elternKdu: 300 → 299 |
+| 145 | Wert ×1,1 | R.offen.elternKdu: 300 → 330 |
+| 145 | Wert ±1 | R.offen.heimKdu: 700 → 701 |
+| 145 | Wert ±1 | R.offen.heimKdu: 700 → 699 |
+| 145 | Wert ×1,1 | R.offen.heimKdu: 700 → 770 |
+| 151 | Wert ±1 | R.essenTag.2026: 137 → 138 |
+| 151 | Wert ±1 | R.essenTag.2026: 137 → 136 |
+| 151 | Wert ×1,1 | R.essenTag.2026: 137 → 151 |
+| 151 | Wert ±1 | R.essenTag.2026: 30 → 31 |
+| 151 | Wert ±1 | R.essenTag.2026: 30 → 29 |
+| 151 | Wert ×1,1 | R.essenTag.2026: 30 → 33 |
+| 151 | Wert ±1 | R.essenTag.2027: 141 → 142 |
+| 151 | Wert ±1 | R.essenTag.2027: 141 → 140 |
+| 151 | Wert ×1,1 | R.essenTag.2027: 141 → 155 |
+| 151 | Wert ±1 | R.essenTag.2027: 30 → 31 |
+| 151 | Wert ±1 | R.essenTag.2027: 30 → 29 |
+| 151 | Wert ×1,1 | R.essenTag.2027: 30 → 33 |
+| 153 | Wert ×1,1 | R.mehr.aeMax: 0.6 → 0.66 |
+| 153 | Wert ×1,1 | R.mehr.aeMax: 0.6 → 0.545455 |
+| 153 | Wert ×1,1 | R.mehr.teilhabe: 0.35 → 0.385 |
+| 153 | Wert ×1,1 | R.mehr.teilhabe: 0.35 → 0.318182 |
+| 153 | Wert ×1,1 | R.mehr.schwanger: 0.17 → 0.187 |
+| 153 | Wert ×1,1 | R.mehr.schwanger: 0.17 → 0.154545 |
+| 153 | Wert ×1,1 | R.mehr.ernaehrung: 0.2 → 0.22 |
+| 153 | Wert ×1,1 | R.mehr.ernaehrung: 0.2 → 0.181818 |
+| 155 | Wert ×1,1 | R.mehr.ww.erw: 0.023 → 0.0253 |
+| 155 | Wert ×1,1 | R.mehr.ww.erw: 0.023 → 0.020909 |
+| 155 | Wert ×1,1 | R.mehr.ww.kind14: 0.014 → 0.0154 |
+| 155 | Wert ×1,1 | R.mehr.ww.kind14: 0.014 → 0.012727 |
+| 155 | Wert ×1,1 | R.mehr.ww.kind: 0.012 → 0.0132 |
+| 155 | Wert ×1,1 | R.mehr.ww.kind: 0.012 → 0.010909 |
+| 155 | Wert ×1,1 | R.mehr.ww.kind0: 0.008 → 0.0088 |
+| 155 | Wert ×1,1 | R.mehr.ww.kind0: 0.008 → 0.007273 |
+| 163 | Wert ±1 | R.pflegeHeim.2: 805 → 806 |
+| 163 | Wert ±1 | R.pflegeHeim.2: 805 → 804 |
+| 163 | Wert ×1,1 | R.pflegeHeim.2: 805 → 886 |
+| 163 | Wert ±1 | R.pflegeHeim.5: 2096 → 2097 |
+| 163 | Wert ±1 | R.pflegeHeim.5: 2096 → 2095 |
+| 163 | Wert ×1,1 | R.pflegeHeim.5: 2096 → 2306 |
+| 163 | Wert ±1 | R.pflegeHeimZuschlag[0]: 15 → 16 |
+| 163 | Wert ±1 | R.pflegeHeimZuschlag[0]: 15 → 14 |
+| 163 | Wert ×1,1 | R.pflegeHeimZuschlag[0]: 15 → 17 |
+| 163 | Wert ±1 | R.pflegeHeimZuschlag[1]: 30 → 31 |
+| 163 | Wert ±1 | R.pflegeHeimZuschlag[1]: 30 → 29 |
+| 163 | Wert ×1,1 | R.pflegeHeimZuschlag[1]: 30 → 33 |
+| 163 | Wert ±1 | R.pflegeHeimZuschlag[2]: 50 → 51 |
+| 163 | Wert ±1 | R.pflegeHeimZuschlag[2]: 50 → 49 |
+| 163 | Wert ×1,1 | R.pflegeHeimZuschlag[2]: 50 → 55 |
+| 163 | Wert ±1 | R.pflegeHeimZuschlag[3]: 75 → 76 |
+| 163 | Wert ±1 | R.pflegeHeimZuschlag[3]: 75 → 74 |
+| 163 | Wert ×1,1 | R.pflegeHeimZuschlag[3]: 75 → 83 |
+| 163 | Wert ±1 | R.pflege43a.quote: 15 → 16 |
+| 163 | Wert ±1 | R.pflege43a.quote: 15 → 14 |
+| 163 | Wert ×1,1 | R.pflege43a.quote: 15 → 17 |
+| 167 | Wert ±1 | R.pflegePausch.H: 1800 → 1801 |
+| 167 | Wert ±1 | R.pflegePausch.H: 1800 → 1799 |
+| 167 | Wert ×1,1 | R.pflegePausch.H: 1800 → 1980 |
+| 171 | Wert ±1 | R.schonUnterhalten: 500 → 501 |
+| 171 | Wert ±1 | R.schonUnterhalten: 500 → 499 |
+| 171 | Wert ×1,1 | R.schonUnterhalten: 500 → 550 |
+| 174 | Wert ×1,1 | R.srente.abschlag: 10.8 → 11.88 |
+| 174 | Wert ×1,1 | R.srente.abschlag: 10.8 → 9.818182 |
+| 200 | Wert ×1,1 | R.eg.bonus: 0.1 → 0.11 |
+| 200 | Wert ×1,1 | R.eg.bonus: 0.1 → 0.090909 |
+| 200 | Wert ±1 | R.eg.grenzeUnten: 1000 → 1001 |
+| 200 | Wert ±1 | R.eg.grenzeOben: 1200 → 1199 |
+| 200 | Wert ±1 | R.eg.einkommenGrenze: 175000 → 175001 |
+| 200 | Wert ±1 | R.eg.einkommenGrenze: 175000 → 174999 |
+| 200 | Wert ×1,1 | R.eg.einkommenGrenze: 175000 → 192500 |
+| 200 | Wert ×1,1 | R.eg.svPausch: 0.09 → 0.099 |
+| 200 | Wert ×1,1 | R.eg.svPausch: 0.09 → 0.081818 |
+| 200 | Wert ×1,1 | R.eg.svPausch: 0.10 → 0.11 |
+| 200 | Wert ×1,1 | R.eg.svPausch: 0.10 → 0.090909 |
+| 200 | Wert ×1,1 | R.eg.svPausch: 0.02 → 0.022 |
+| 200 | Wert ×1,1 | R.eg.svPausch: 0.02 → 0.018182 |
+| 205 | Wert ×1,1 | R.barbetragQuote: 0.27 → 0.297 |
+| 205 | Wert ×1,1 | R.barbetragQuote: 0.27 → 0.245455 |
+| 208 | Wert ±1 | R.pflegeHmZuzahl.quote: 10 → 11 |
+| 208 | Wert ±1 | R.pflegeHmZuzahl.quote: 10 → 9 |
+| 208 | Wert ×1,1 | R.pflegeHmZuzahl.quote: 10 → 11 |
+| 208 | Wert ±1 | R.pflegeHmZuzahl.max: 25 → 26 |
+| 208 | Wert ±1 | R.pflegeHmZuzahl.max: 25 → 24 |
+| 208 | Wert ×1,1 | R.pflegeHmZuzahl.max: 25 → 28 |
+| 211 | Wert ±1 | R.sgb2Eigentum.haus: 140 → 141 |
+| 211 | Wert ±1 | R.sgb2Eigentum.haus: 140 → 139 |
+| 211 | Wert ×1,1 | R.sgb2Eigentum.haus: 140 → 154 |
+| 211 | Wert ±1 | R.sgb2Eigentum.wohnung: 130 → 131 |
+| 211 | Wert ±1 | R.sgb2Eigentum.wohnung: 130 → 129 |
+| 211 | Wert ×1,1 | R.sgb2Eigentum.wohnung: 130 → 143 |
+| 211 | Wert ±1 | R.sgb2Eigentum.personen: 4 → 5 |
+| 211 | Wert ±1 | R.sgb2Eigentum.personen: 4 → 3 |
+| 211 | Wert ±1 | R.sgb2Eigentum.je: 20 → 21 |
+| 211 | Wert ±1 | R.sgb2Eigentum.je: 20 → 19 |
+| 211 | Wert ×1,1 | R.sgb2Eigentum.je: 20 → 22 |
+| 243 | Wert ±1 | R.landBlind.nw.alter: 60 → 61 |
+| 243 | Wert ±1 | R.landBlind.nw.alter: 60 → 59 |
+| 252 | Wert ±1 | R.mutter.vor: 6 → 7 |
+| 252 | Wert ±1 | R.mutter.vor: 6 → 5 |
+| 252 | Wert ±1 | R.mutter.nach: 8 → 9 |
+| 252 | Wert ±1 | R.mutter.nach: 8 → 7 |
+| 252 | Wert ±1 | R.mutter.nachLang: 12 → 13 |
+| 252 | Wert ±1 | R.mutter.nachLang: 12 → 11 |
+| 252 | Wert ×1,1 | R.mutter.nachLang: 12 → 13 |
+| 256 | Wert ±1 | R.kkg.2027.tage: 10 → 11 |
+| 256 | Wert ±1 | R.kkg.2027.tage: 10 → 9 |
+| 256 | Wert ×1,1 | R.kkg.2027.tage: 10 → 11 |
+| 256 | Wert ±1 | R.kkg.2027.max: 25 → 26 |
+| 256 | Wert ±1 | R.kkg.2027.max: 25 → 24 |
+| 256 | Wert ×1,1 | R.kkg.2027.max: 25 → 28 |
+| 256 | Wert ±1 | R.kkg.satz: 90 → 91 |
+| 256 | Wert ±1 | R.kkg.satz: 90 → 89 |
+| 256 | Wert ×1,1 | R.kkg.satz: 90 → 99 |
+| 259 | Wert ±1 | R.famgeld.betrag: 250 → 251 |
+| 259 | Wert ±1 | R.famgeld.betrag: 250 → 249 |
+| 259 | Wert ×1,1 | R.famgeld.betrag: 250 → 275 |
+| 259 | Wert ±1 | R.famgeld.ab3: 300 → 301 |
+| 259 | Wert ±1 | R.famgeld.ab3: 300 → 299 |
+| 259 | Wert ×1,1 | R.famgeld.ab3: 300 → 330 |
+| 259 | Wert ±1 | R.famgeld.krippe: 100 → 101 |
+| 259 | Wert ±1 | R.famgeld.krippe: 100 → 99 |
+| 259 | Wert ×1,1 | R.famgeld.krippe: 100 → 110 |
+| 264 | Wert ±1 | R.lerzg.k1: 150 → 151 |
+| 264 | Wert ±1 | R.lerzg.k1: 150 → 149 |
+| 264 | Wert ×1,1 | R.lerzg.k1: 150 → 165 |
+| 264 | Wert ±1 | R.lerzg.k2: 200 → 201 |
+| 264 | Wert ±1 | R.lerzg.k2: 200 → 199 |
+| 264 | Wert ×1,1 | R.lerzg.k2: 200 → 220 |
+| 264 | Wert ±1 | R.lerzg.k3: 300 → 301 |
+| 264 | Wert ±1 | R.lerzg.k3: 300 → 299 |
+| 264 | Wert ×1,1 | R.lerzg.k3: 300 → 330 |
+| 266 | Wert ±1 | R.wbsBund.ein: 12000 → 12001 |
+| 266 | Wert ±1 | R.wbsBund.ein: 12000 → 11999 |
+| 266 | Wert ×1,1 | R.wbsBund.ein: 12000 → 13200 |
+| 266 | Wert ±1 | R.wbsBund.zwei: 18000 → 18001 |
+| 266 | Wert ±1 | R.wbsBund.zwei: 18000 → 17999 |
+| 266 | Wert ×1,1 | R.wbsBund.zwei: 18000 → 19800 |
+| 266 | Wert ±1 | R.wbsBund.weitere: 4100 → 4101 |
+| 266 | Wert ±1 | R.wbsBund.weitere: 4100 → 4099 |
+| 266 | Wert ×1,1 | R.wbsBund.weitere: 4100 → 4510 |
+| 266 | Wert ±1 | R.wbsBund.kind: 500 → 501 |
+| 266 | Wert ±1 | R.wbsBund.kind: 500 → 499 |
+| 266 | Wert ×1,1 | R.wbsBund.kind: 500 → 550 |
+| 302 | Wert ±1 | R.wbsLand.BW.hoch: 0 → 1 |
+| 304 | Wert ±1 | R.wbsLand.BB.hoch: 0 → 1 |
+| 307 | Wert ±1 | R.wbsLand.HE.hoch: 0 → 1 |
+| 309 | Wert ±1 | R.wbsLand.NI.hoch: 0 → 1 |
+| 311 | Wert ×1,1 | R.wbsLand.RP.hoch: 1.6 → 1.76 |
+| 311 | Wert ×1,1 | R.wbsLand.RP.hoch: 1.6 → 1.454545 |
+| 313 | Wert ±1 | R.wbsLand.SL.hoch: 0 → 1 |
+| 315 | Wert ×1,1 | R.wbsLand.ST.hoch: 1.2 → 1.32 |
+| 315 | Wert ×1,1 | R.wbsLand.ST.hoch: 1.2 → 1.090909 |
+| 326 | Wert ×1,1 | R.wbsStufen.RP[1][1]: 1.6 → 1.76 |
+| 326 | Wert ×1,1 | R.wbsStufen.RP[1][1]: 1.6 → 1.454545 |
+| 329 | Wert ×1,1 | R.wbsStufen.ST[1][1]: 1.2 → 1.32 |
+| 329 | Wert ×1,1 | R.wbsStufen.ST[1][1]: 1.2 → 1.090909 |
+| 334 | Wert ±1 | R.wgKindFrei: 100 → 101 |
+| 334 | Wert ±1 | R.wgKindFrei: 100 → 99 |
+| 336 | Wert ±1 | R.wgWerbung.lohn: 1230 → 1231 |
+| 336 | Wert ±1 | R.wgWerbung.lohn: 1230 → 1229 |
+| 336 | Wert ±1 | R.wgWerbung.rente: 102 → 103 |
+| 336 | Wert ±1 | R.wgWerbung.rente: 102 → 101 |
+| 340 | Wert ×1,1 | R.wgAbzug.lohn[0]: 0.1 → 0.11 |
+| 340 | Wert ×1,1 | R.wgAbzug.lohn[0]: 0.1 → 0.090909 |
+| 340 | Wert ×1,1 | R.wgAbzug.kg[0]: 0.1 → 0.11 |
+| 340 | Wert ×1,1 | R.wgAbzug.kg[0]: 0.1 → 0.090909 |
+| 340 | Wert ×1,1 | R.wgAbzug.kg[1]: 0.2 → 0.22 |
+| 340 | Wert ×1,1 | R.wgAbzug.kg[1]: 0.2 → 0.181818 |
+| 340 | Wert ±1 | R.wgAbzug.alg[0]: 0 → 1 |
+| 340 | Wert ±1 | R.wgAbzug.alg[1]: 0 → 1 |
+| 340 | Wert ±1 | R.wgAbzug.wfbm[0]: 0 → 1 |
+| 340 | Wert ×1,1 | R.wgAbzug.wfbm[1]: 0.1 → 0.11 |
+| 340 | Wert ×1,1 | R.wgAbzug.wfbm[1]: 0.1 → 0.090909 |
+| 340 | Wert ±1 | R.wgAbzug.unt[0]: 0 → 1 |
+| 340 | Wert ×1,1 | R.wgAbzug.unt[1]: 0.2 → 0.22 |
+| 340 | Wert ×1,1 | R.wgAbzug.unt[1]: 0.2 → 0.181818 |
+| 340 | Wert ±1 | R.wgAbzug.ohne[0]: 0 → 1 |
+| 340 | Wert ±1 | R.wgAbzug.ohne[1]: 0 → 1 |
+| 346 | Wert ±1 | R.wgAbzugAuszahlung.lohn[0]: 0 → 1 |
+| 346 | Wert ×1,1 | R.wgAbzugAuszahlung.lohn[1]: 0.12 → 0.132 |
+| 346 | Wert ×1,1 | R.wgAbzugAuszahlung.lohn[1]: 0.12 → 0.109091 |
+| 346 | Wert ×1,1 | R.wgAbzugAuszahlung.rente[1]: 0.09 → 0.099 |
+| 346 | Wert ×1,1 | R.wgAbzugAuszahlung.rente[1]: 0.09 → 0.081818 |
+| 346 | Wert ±1 | R.wgAbzugAuszahlung.kg[0]: 0 → 1 |
+| 346 | Wert ×1,1 | R.wgAbzugAuszahlung.kg[1]: 0.06 → 0.066 |
+| 346 | Wert ×1,1 | R.wgAbzugAuszahlung.kg[1]: 0.06 → 0.054545 |
+| 346 | Wert ±1 | R.wgAbzugAuszahlung.alg[0]: 0 → 1 |
+| 346 | Wert ±1 | R.wgAbzugAuszahlung.alg[1]: 0 → 1 |
+| 346 | Wert ±1 | R.wgAbzugAuszahlung.eg[0]: 0 → 1 |
+| 346 | Wert ±1 | R.wgAbzugAuszahlung.eg[1]: 0 → 1 |
+| 346 | Wert ±1 | R.wgAbzugAuszahlung.wfbm[0]: 0 → 1 |
+| 346 | Wert ×1,1 | R.wgAbzugAuszahlung.wfbm[1]: 0.05 → 0.055 |
+| 346 | Wert ×1,1 | R.wgAbzugAuszahlung.wfbm[1]: 0.05 → 0.045455 |
+| 346 | Wert ±1 | R.wgAbzugAuszahlung.unt[0]: 0 → 1 |
+| 346 | Wert ×1,1 | R.wgAbzugAuszahlung.unt[1]: 0.2 → 0.22 |
+| 346 | Wert ×1,1 | R.wgAbzugAuszahlung.unt[1]: 0.2 → 0.181818 |
+| 346 | Wert ±1 | R.wgAbzugAuszahlung.ohne[0]: 0 → 1 |
+| 346 | Wert ±1 | R.wgAbzugAuszahlung.ohne[1]: 0 → 1 |
+| 348 | Wert ±1 | R.grundrente.sockel: 100 → 101 |
+| 348 | Wert ±1 | R.grundrente.sockel: 100 → 99 |
+| 351 | Wert ±1 | R.vorsorge.sockel: 100 → 101 |
+| 351 | Wert ±1 | R.vorsorge.sockel: 100 → 99 |
+| 351 | Wert ×1,1 | R.vorsorge.quote: 0.3 → 0.272727 |
+| 351 | Wert ×1,1 | R.vorsorge.max: 0.5 → 0.55 |
+| 351 | Wert ×1,1 | R.vorsorge.max: 0.5 → 0.454545 |
+| 353 | Wert ±1 | R.rag.1956: 10 → 11 |
+| 353 | Wert ×1,1 | R.rag.1956: 10 → 11 |
+| 353 | Wert ±1 | R.rag.1957: 11 → 12 |
+| 353 | Wert ×1,1 | R.rag.1957: 11 → 12 |
+| 353 | Wert ±1 | R.rag.1958: 12 → 13 |
+| 353 | Wert ×1,1 | R.rag.1958: 12 → 13 |
+| 353 | Wert ±1 | R.rag.1959: 14 → 15 |
+| 353 | Wert ×1,1 | R.rag.1959: 14 → 15 |
+| 353 | Wert ±1 | R.rag.1960: 16 → 17 |
+| 353 | Wert ±1 | R.rag.1960: 16 → 15 |
+| 353 | Wert ×1,1 | R.rag.1960: 16 → 18 |
+| 353 | Wert ±1 | R.rag.1962: 20 → 21 |
+| 353 | Wert ±1 | R.rag.1962: 20 → 19 |
+| 353 | Wert ×1,1 | R.rag.1962: 20 → 22 |
+| 358 | Wert ×1,1 | R.uvg.wk: 102.5 → 112.75 |
+| 358 | Wert ×1,1 | R.uvg.wk: 102.5 → 93.181818 |
+| 358 | Wert ±1 | R.uvg.azubi: 100 → 101 |
+| 358 | Wert ±1 | R.uvg.azubi: 100 → 99 |
+| 358 | Wert ×1,1 | R.uvg.azubi: 100 → 110 |
+| 358 | Wert ×1,1 | R.uvg.haelfte: 0.5 → 0.55 |
+| 358 | Wert ×1,1 | R.uvg.haelfte: 0.5 → 0.454545 |
+| 361 | Wert ±1 | R.uzWG.kind: 250 → 251 |
+| 361 | Wert ±1 | R.uzWG.ex: 500 → 501 |
+| 361 | Wert ±1 | R.uzWG.ex: 500 → 499 |
+| 364 | Wert ±1 | R.autoPruefen: 15000 → 15001 |
+| 364 | Wert ±1 | R.autoPruefen: 15000 → 14999 |
+| 364 | Wert ×1,1 | R.autoPruefen: 15000 → 16500 |
+| 387 | Wert ±1 | R.bafoeg.freiAllein: 1690 → 1691 |
+| 387 | Wert ±1 | R.bafoeg.freiAllein: 1690 → 1689 |
+| 387 | Wert ×1,1 | R.bafoeg.freiAllein: 1690 → 1859 |
+| 387 | Wert ±1 | R.bafoeg.freiPaar: 2540 → 2541 |
+| 387 | Wert ±1 | R.bafoeg.freiPaar: 2540 → 2539 |
+| 387 | Wert ×1,1 | R.bafoeg.freiPaar: 2540 → 2794 |
+| 387 | Wert ±1 | R.bafoeg.jeKind: 770 → 771 |
+| 387 | Wert ±1 | R.bafoeg.jeKind: 770 → 769 |
+| 387 | Wert ×1,1 | R.bafoeg.jeKind: 770 → 847 |
+| 387 | Wert ×1,1 | R.bafoeg.anrechFrei: 0.5 → 0.55 |
+| 387 | Wert ×1,1 | R.bafoeg.anrechFrei: 0.5 → 0.454545 |
+| 387 | Wert ×1,1 | R.bafoeg.anrechFreiKind: 0.05 → 0.055 |
+| 387 | Wert ×1,1 | R.bafoeg.anrechFreiKind: 0.05 → 0.045455 |
+| 387 | Wert ±1 | R.bafoeg.bedarfMax: 1088 → 1089 |
+| 387 | Wert ±1 | R.bafoeg.bedarfMax: 1088 → 1087 |
+| 387 | Wert ×1,1 | R.bafoeg.bedarfMax: 1088 → 1197 |
+| 387 | Wert ±1 | R.bafoeg.vermBis29: 15000 → 15001 |
+| 387 | Wert ±1 | R.bafoeg.vermBis29: 15000 → 14999 |
+| 387 | Wert ±1 | R.bafoeg.vermAb30: 45000 → 45001 |
+| 387 | Wert ±1 | R.bafoeg.vermAb30: 45000 → 44999 |
+| 387 | Wert ×1,1 | R.bafoeg.vermAb30: 45000 → 49500 |
+| 387 | Wert ±1 | R.bafoeg.vermJePerson: 2300 → 2301 |
+| 387 | Wert ±1 | R.bafoeg.vermJePerson: 2300 → 2299 |
+| 387 | Wert ×1,1 | R.bafoeg.vermJePerson: 2300 → 2530 |
+| 387 | Wert ±1 | R.bafoeg.kindZuschlag: 160 → 161 |
+| 387 | Wert ±1 | R.bafoeg.kindZuschlag: 160 → 159 |
+| 387 | Wert ×1,1 | R.bafoeg.kindZuschlag: 160 → 176 |
+| 387 | Wert ±1 | R.bafoeg.minZahlung: 10 → 11 |
+| 387 | Wert ±1 | R.bafoeg.minZahlung: 10 → 9 |
+| 387 | Wert ×1,1 | R.bafoeg.minZahlung: 10 → 11 |
+| 388 | Wert ±1 | R.bafoeg.grund: 475 → 476 |
+| 388 | Wert ±1 | R.bafoeg.grund: 475 → 474 |
+| 388 | Wert ±1 | R.bafoeg.wohnEltern: 59 → 60 |
+| 388 | Wert ±1 | R.bafoeg.wohnEltern: 59 → 58 |
+| 388 | Wert ×1,1 | R.bafoeg.wohnEltern: 59 → 65 |
+| 388 | Wert ±1 | R.bafoeg.wohnAus: 380 → 381 |
+| 388 | Wert ±1 | R.bafoeg.wohnAus: 380 → 379 |
+| 388 | Wert ±1 | R.bafoeg.kvStud: 137 → 138 |
+| 388 | Wert ±1 | R.bafoeg.kvStud: 137 → 136 |
+| 388 | Wert ±1 | R.bafoeg.kvAb30: 233 → 234 |
+| 388 | Wert ±1 | R.bafoeg.kvAb30: 233 → 232 |
+| 388 | Wert ×1,1 | R.bafoeg.kvAb30: 233 → 256 |
+| 388 | Wert ±1 | R.bafoeg.wkJahr: 1230 → 1231 |
+| 388 | Wert ±1 | R.bafoeg.wkJahr: 1230 → 1229 |
+| 388 | Wert ×1,1 | R.bafoeg.wkJahr: 1230 → 1353 |
+| 388 | Wert ×1,1 | R.bafoeg.pausch: 0.223 → 0.2453 |
+| 388 | Wert ×1,1 | R.bafoeg.pausch: 0.223 → 0.202727 |
+| 388 | Wert ±1 | R.bafoeg.pauschMaxJahr: 17200 → 17201 |
+| 388 | Wert ±1 | R.bafoeg.pauschMaxJahr: 17200 → 17199 |
+| 388 | Wert ×1,1 | R.bafoeg.pauschMaxJahr: 17200 → 18920 |
+| 388 | Wert ±1 | R.bafoeg.freiEigen: 389 → 390 |
+| 388 | Wert ±1 | R.bafoeg.freiEigen: 389 → 388 |
+| 388 | Wert ×1,1 | R.bafoeg.freiEigen: 389 → 428 |
+| 388 | Wert ±1 | R.bafoeg.freiEigenPartner: 850 → 851 |
+| 388 | Wert ±1 | R.bafoeg.freiEigenPartner: 850 → 849 |
+| 388 | Wert ×1,1 | R.bafoeg.freiEigenPartner: 850 → 935 |
+| 402 | Wert ±1 | R.pflegeUnterst.wohngruppe: 224 → 225 |
+| 402 | Wert ±1 | R.pflegeUnterst.wohngruppe: 224 → 223 |
+| 402 | Wert ×1,1 | R.pflegeUnterst.wohngruppe: 224 → 246 |
+| 407 | Wert ±1 | R.beh.grundfreibetrag: 12348 → 12349 |
+| 407 | Wert ±1 | R.beh.grundfreibetrag: 12348 → 12347 |
+| 407 | Wert ×1,1 | R.beh.grundfreibetrag: 12348 → 13583 |
+| 408 | Wert ×1,1 | R.beh.blind.kuerzBlind: 159.62 → 175.582 |
+| 408 | Wert ×1,1 | R.beh.blind.kuerzBlind: 159.62 → 145.109091 |
+| 408 | Wert ×1,1 | R.beh.blind.kuerzHoch: 159.62 → 175.582 |
+| 408 | Wert ×1,1 | R.beh.blind.kuerzHoch: 159.62 → 145.109091 |
+| 409 | Wert ±1 | R.beh.verbrauch: 42 → 43 |
+| 409 | Wert ±1 | R.beh.verbrauch: 42 → 41 |
+| 409 | Wert ×1,1 | R.beh.verbrauch: 42 → 46 |
+| 409 | Wert ±1 | R.beh.wohnumfeld: 4180 → 4181 |
+| 409 | Wert ±1 | R.beh.wohnumfeld: 4180 → 4179 |
+| 409 | Wert ×1,1 | R.beh.wohnumfeld: 4180 → 4598 |
+| 410 | Wert ±1 | R.beh.budgetProzent: 75 → 76 |
+| 410 | Wert ±1 | R.beh.budgetProzent: 75 → 74 |
+| 410 | Wert ×1,1 | R.beh.budgetProzent: 75 → 83 |
+| 410 | Wert ±1 | R.beh.zusatzurlaub: 5 → 6 |
+| 410 | Wert ±1 | R.beh.zusatzurlaub: 5 → 4 |
+| 414 | Wert ±1 | R.wbs.maxEin: 28300 → 28301 |
+| 414 | Wert ±1 | R.wbs.maxEin: 28300 → 28299 |
+| 414 | Wert ±1 | R.wbs.maxZwei: 43200 → 43201 |
+| 414 | Wert ±1 | R.wbs.maxZwei: 43200 → 43199 |
+| 414 | Wert ×1,1 | R.wbs.maxZwei: 43200 → 47520 |
+| 414 | Wert ±1 | R.wbs.maxWeitere: 10700 → 10701 |
+| 414 | Wert ±1 | R.wbs.maxWeitere: 10700 → 10699 |
+| 414 | Wert ×1,1 | R.wbs.maxWeitere: 10700 → 11770 |
+| 414 | Wert ±1 | R.wbs.maxKind: 3200 → 3201 |
+| 414 | Wert ±1 | R.wbs.maxKind: 3200 → 3199 |
+| 414 | Wert ×1,1 | R.wbs.maxKind: 3200 → 3520 |
+| 417 | Wert ±1 | R.wbs.schwerbFreiHoch: 4500 → 4501 |
+| 417 | Wert ±1 | R.wbs.schwerbFreiHoch: 4500 → 4499 |
+| 417 | Wert ×1,1 | R.wbs.schwerbFreiHoch: 4500 → 4950 |
+| 417 | Wert ±1 | R.wbs.schwerbFreiPflege: 2100 → 2101 |
+| 417 | Wert ±1 | R.wbs.schwerbFreiPflege: 2100 → 2099 |
+| 417 | Wert ×1,1 | R.wbs.schwerbFreiPflege: 2100 → 2310 |
+| 425 | Wert ±1 | R.wbs.byFreiGdb: 4000 → 4001 |
+| 425 | Wert ±1 | R.wbs.byFreiGdb: 4000 → 3999 |
+| 425 | Wert ×1,1 | R.wbs.byFreiGdb: 4000 → 4400 |
+| 425 | Wert ±1 | R.wbs.byUntPerson: 4000 → 4001 |
+| 425 | Wert ±1 | R.wbs.byUntPerson: 4000 → 3999 |
+| 425 | Wert ×1,1 | R.wbs.byUntPerson: 4000 → 4400 |
+| 425 | Wert ±1 | R.wbs.byUntEx: 6000 → 6001 |
+| 425 | Wert ±1 | R.wbs.byUntEx: 6000 → 5999 |
+| 425 | Wert ×1,1 | R.wbs.byUntEx: 6000 → 6600 |
+| 462 | Vergleich | wgHoechst: >= → > in „let st = (Array.isArray(o.stufen) ? o.stufen : []).map(Number).filter((x) => Number.isInteger(x) && x >= 1 && “ |
+| 462 | Vergleich | wgHoechst: <= → < in „let st = (Array.isArray(o.stufen) ? o.stufen : []).map(Number).filter((x) => Number.isInteger(x) && x >= 1 && “ |
+| 465 | Vergleich | wgHoechst: <= → < in „const klima = n <= 5 ? KLIMA[n - 1] : KLIMA[4] + (n - 5) * KLIMA_WEITER;“ |
+| 466 | Vergleich | wgHoechst: > → >= in „const warm = Number(o.warm) > 0 ? Number(o.warm) : 0;“ |
+| 467 | Vergleich | wgHoechst: > → >= in „const heiz = Number(o.heiz) > 0 && Number(o.heiz) < warm ? Number(o.heiz) : 0; // wie derive(): nur gültig, we“ |
+| 467 | Vergleich | wgHoechst: < → <= in „const heiz = Number(o.heiz) > 0 && Number(o.heiz) < warm ? Number(o.heiz) : 0; // wie derive(): nur gültig, we“ |
+| 470 | Vergleich | wgHoechst: > → >= in „let vergleich = kalt > bis ? 'drueber' : kalt <= von ? 'drunter' : 'moeglich';“ |
+| 470 | Vergleich | wgHoechst: <= → < in „let vergleich = kalt > bis ? 'drueber' : kalt <= von ? 'drunter' : 'moeglich';“ |
+| 471 | Vergleich | wgHoechst: <= → < in „if (sv === sb && geschaetzt && Math.abs(kalt - von) <= 0.1 * von) vergleich = 'nah'; // ±10 % um die Grenze (G“ |
+| 505 | Vergleich | wgUeber12: > → >= in „return k > 0 && wg > 0 ? Math.min(wg + WG_MEHR_UEBER12 * k, M) : wg;“ |
+| 505 | Vergleich | wgUeber12: > → >= in „return k > 0 && wg > 0 ? Math.min(wg + WG_MEHR_UEBER12 * k, M) : wg;“ |
+| 513 | Vergleich | wgMiete: > → >= in „if (!(warm > 0)) return cap + heiz;“ |
+| 514 | Vergleich | wgMiete: < → <= in „const kalt = Math.max(0, warm - (heizIst > 0 && heizIst < warm ? heizIst : heiz));“ |
+| 523 | Vergleich | ?: <= → < in „for (let st = 1; st <= 7; st++) { WG[st] = []; for (let n = 1; n <= 12; n++) WG[st].push(limits(st, n)); }“ |
+| 523 | Vergleich | ?: <= → < in „for (let st = 1; st <= 7; st++) { WG[st] = []; for (let n = 1; n <= 12; n++) WG[st].push(limits(st, n)); }“ |
+| 554 | Vergleich | sv27: >= → > in „const sv27 = (heute) => heute >= 2027 && R.svrg2027.verkuendet === true;“ |
+| 556 | Vergleich | est27: >= → > in „const est27 = (heute) => Number(heute) >= 2027 && R.estr2027.verkuendet === true;“ |
+| 567 | Vergleich | lohnParam: >= → > in „const L = R.lohn, j27 = heute >= 2027, s27 = sv27(heute);“ |
+| 574 | Vergleich | tarif: < → <= in „if (X < P.gfb + 1) st = 0;“ |
+| 575 | Vergleich | tarif: < → <= in „else if (X < P.z2) { const y = ab6((X - P.gfb) / 10000); st = ab0((y * P.a2 + 1400) * y); }“ |
+| 576 | Vergleich | tarif: < → <= in „else if (X < P.z3) { const y = ab6((X - (P.z2 - 1)) / 10000); st = ab0((y * P.a3 + 2397) * y + P.c3); }“ |
+| 577 | Vergleich | tarif: < → <= in „else if (X < P.z4) st = ab0(X * 0.42 - P.c4);“ |
+| 587 | Vergleich | st56: > → >= in „if (ZZX > P.w2) {“ |
+| 589 | Vergleich | st56: > → >= in „if (ZZX > P.w3) { st = ab0(st + (P.w3 - P.w2) * 0.42); st = ab0(st + (ZZX - P.w3) * 0.45); }“ |
+| 594 | Vergleich | st56: > → >= in „if (ZZX > P.w1) { const vergl = st; const hoch = ab0(up(P.w1) + (ZZX - P.w1) * 0.42); st = Math.min(hoch, verg“ |
+| 616 | Vergleich | lohnsteuerMonat: < → <= in „if (stkl < 6 && ZRE4J > 0) anp = ZRE4J < 1230 ? auf0(ZRE4J) : 1230;“ |
+| 616 | Vergleich | lohnsteuerMonat: > → >= in „if (stkl < 6 && ZRE4J > 0) anp = ZRE4J < 1230 ? auf0(ZRE4J) : 1230;“ |
+| 616 | Vergleich | lohnsteuerMonat: < → <= in „if (stkl < 6 && ZRE4J > 0) anp = ZRE4J < 1230 ? auf0(ZRE4J) : 1230;“ |
+| 617 | Vergleich | lohnsteuerMonat: < → <= in „const sap = stkl < 6 ? 36 : 0, efa = stkl === 2 ? 4260 : 0, kztab = stkl === 3 ? 2 : 1;“ |
+| 621 | Vergleich | jahresSteuer: < → <= in „if (zve < 1) zve = 0;“ |
+| 623 | Vergleich | jahresSteuer: < → <= in „return stkl < 5 ? tarif(X, P) * kztab : st56(X, P);“ |
+| 633 | Vergleich | lohnsteuerMonat: > → >= in „if (jbmg > frei) {“ |
+| 649 | Vergleich | svMonat: <= → < in „const be = brutto <= P.uebergang && !o.ohneUebergang ? P.uebergang / (P.uebergang - P.minijob) * (brutto - P.m“ |
+| 659 | Vergleich | nettoLohn: <= → < in „const t = brutto <= P.minijob ? { lst: 0, soli: 0, kist: 0 } : lohnsteuerMonat(brutto, o);“ |
+| 677 | Vergleich | bruttoAusNettoRente: > → >= in „o = Object.assign({}, o, { kinderlos: !((o && o.kinder) > 0) });“ |
+| 679 | Vergleich | bruttoAusNettoRente: < → <= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoRente(m, o) < netto) lo = m;“ |
+| 679 | Vergleich | bruttoAusNettoRente: > → >= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoRente(m, o) < netto) lo = m;“ |
+| 679 | Vergleich | bruttoAusNettoRente: < → <= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoRente(m, o) < netto) lo = m;“ |
+| 687 | Vergleich | bruttoAusNetto: <= → < in „if (netto <= P.minijob) return netto;“ |
+| 689 | Vergleich | bruttoAusNetto: < → <= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo“ |
+| 689 | Vergleich | bruttoAusNetto: > → >= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo“ |
+| 689 | Vergleich | bruttoAusNetto: < → <= in „for (let i = 0; i < 40 && hi - lo > 0.5; i++) { const m = (lo + hi) / 2; if (nettoLohn(m, o).netto < netto) lo“ |
+| 699 | Vergleich | lohnAnnahmen: > → >= in „const stkl = h.adults === 2 ? (h.zweiVerdiener ? 4 : (wer === 2 ? 5 : 3)) : kinder > 0 && !h.hhAndere ? 2 : 1;“ |
+| 708 | Vergleich | schaetzNetto: > → >= in „const zwei = adults === 2 && teile.every((x) => x[0] === 'lohn' && x[1] > 0);“ |
+| 714 | Vergleich | schaetzNetto: >= → > in „const st = [1, 2, 3, 4, 5, 6].indexOf(Number(inp['stkl' + (i + 1)])) >= 0 ? Number(inp['stkl' + (i + 1)]) : o.“ |
+| 829 | Vergleich | egFrei: > → >= in „if (!(b > 0)) return { sgbLo: 0, sgbHi: 0, wgLo: 0, wgHi: 0 };“ |
+| 832 | Vergleich | egFrei: < → <= in „const plusSicher = art ? art === 'plus' : b < egOhneArbeit, basisSicher = art ? art === 'basis' : b > egPlusMa“ |
+| 836 | Vergleich | ohneVor: <= → < in „const ohneVor = (plus) => b <= (plus ? thrBasis / 2 : thrBasis);“ |
+| 897 | Vergleich | derive: < → <= in „const unterhaltDirekt = adults === 1 && kids > 0 && !blank(inp.unterhalt) && unterhalt < uvgHoch;“ |
+| 906 | Vergleich | uvgFormel: > → >= in „const mitte12 = !!inp.kinder12 && kids14 === 0 && mitte > 0 ? 1 : 0;“ |
+| 909 | Vergleich | derive: < → <= in „const ab12raus = kinder12 && bruttoEigen < R.uvg.min12;“ |
+| 913 | Vergleich | derive: > → >= in „if (uvgGrund && !inp.unterhaltFehlt && unterhalt > 0) {“ |
+| 919 | Vergleich | derive: > → >= in „} else if (uvgGrund && adults === 2 && (uvgPartner === '' \|\| (uvgPartner === 'eltern' && kids > 1))) {“ |
+| 928 | Vergleich | derive: >= → > in „if (kidsU6 >= 1 \|\| (unter16 >= 2 && unter16 <= 3)) p = Math.max(p, R.mehr.ae36);“ |
+| 933 | Vergleich | derive: >= → > in „if (kidsU6 === 0 && (kids - kids14 >= 1 \|\| kids >= 2) && p < R.mehr.ae36) mehrAEhoch = Math.min(R.mehr.ae36, R“ |
+| 948 | Vergleich | derive: >= → > in „if (jahr >= 1900 && jahr <= 2010) {“ |
+| 948 | Vergleich | derive: <= → < in „if (jahr >= 1900 && jahr <= 2010) {“ |
+| 949 | Vergleich | derive: < → <= in „const ragJahre = jahr < 1947 ? 65 : jahr >= 1964 ? 67 : 65 + R.rag[jahr] / 12;“ |
+| 951 | Vergleich | derive: <= → < in „alter = jahr + 1 + ragJahre <= heute;“ |
+| 952 | Vergleich | derive: <= → < in „alterGrenz = !alter && jahr + ragJahre <= heute;“ |
+| 954 | Vergleich | gr: < → <= in „const gr = (a) => (a < 30 ? '<30' : a < 40 ? '30-39' : a < 50 ? '40-49' : '50+'); // vollendete Lebensjahre“ |
+| 1001 | Vergleich | derive: > → >= in „mieteGegeben: !blank(inp.miete) && num(inp.miete) > 0,“ |
+| 1003 | Vergleich | derive: < → <= in „heizkosten: num(inp.heizkosten) > 0 && num(inp.heizkosten) < num(inp.miete) ? num(inp.heizkosten) : 0,“ |
+| 1007 | Vergleich | derive: >= → > in „minijob: heute >= 2027 ? R.minijob2027 : R.minijob, heute,“ |
+| 1008 | Vergleich | derive: >= → > in „lohnVorher: num(inp.lohnVorher), alterJahre: jahr >= 1900 && jahr <= 2010 ? heute - jahr - 0.5 : 0,“ |
+| 1008 | Vergleich | derive: <= → < in „lohnVorher: num(inp.lohnVorher), alterJahre: jahr >= 1900 && jahr <= 2010 ? heute - jahr - 0.5 : 0,“ |
+| 1032 | Vergleich | derive: >= → > in „ausbildung: ['kind', 'kindBetrieb', 'ich'].indexOf(inp.ausbildung) >= 0 ? inp.ausbildung : '',“ |
+| 1037 | Vergleich | derive: >= → > in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
+| 1037 | Vergleich | derive: <= → < in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
+| 1037 | Vergleich | derive: < → <= in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
+| 1057 | Vergleich | derive: >= → > in „emDauer: ['ja', 'nein', 'weiss'].indexOf(inp.emDauer) >= 0 ? inp.emDauer : '',“ |
+| 1058 | Vergleich | derive: >= → > in „paarAlter: adults === 2 && ['ja', 'nein', 'weiss'].indexOf(inp.paarAlter) >= 0 ? inp.paarAlter : '',“ |
+| 1083 | Vergleich | sgb2Freibetrag2b: > → >= in „if (b > 520) f += 0.3 * (Math.min(b, 1000) - 520);“ |
+| 1106 | Vergleich | unterhaltAnrechenbar: >= → > in „const pauschaleSchon = (h.vPausch \|\| 0) > 0 \|\| (h.erwerb && h.brutto - (h.brutto2 \|\| 0) >= R.versPauschale);“ |
+| 1161 | Vergleich | regelBhPerson: > → >= in „if (h.bhPerson === 'erwVor25' && h.young > 0) return R.regelbedarf.jungErwachsener;“ |
+| 1192 | Vergleich | anteilig: > → >= in „const anteilig = () => pers.map((x) => (sumB > 0 ? h.netto * x[1] / sumB : h.netto / pers.length));“ |
+| 1194 | Vergleich | nettosJe: < → <= in „if (pers.length !== 2 \|\| iL < 0 \|\| LOHNART[pers[1 - iL][0]] \|\| !(pers[1 - iL][1] > 0)) return anteilig();“ |
+| 1211 | Vergleich | vPauschAndere: > → >= in „if (!(anders > 0) \|\| !(nichtArbeit > 0)) return a;“ |
+| 1211 | Vergleich | vPauschAndere: > → >= in „if (!(anders > 0) \|\| !(nichtArbeit > 0)) return a;“ |
+| 1231 | Vergleich | vermBald: > → >= in „const vermBald = (verm, grenze) => (verm > grenze && verm <= grenze * 1.1 ? [['verm.bald', { g: eur(grenze) }]“ |
+| 1231 | Vergleich | vermBald: <= → < in „const vermBald = (verm, grenze) => (verm > grenze && verm <= grenze * 1.1 ? [['verm.bald', { g: eur(grenze) }]“ |
+| 1235 | Vergleich | euAusschluss: > → >= in „const euAusschluss = (h) => h.eu && !h.euJahre5 && !h.euArbeit && !h.selbst && !(h.erwerb && h.brutto > 0);“ |
+| 1271 | Vergleich | bafoegAlter: < → <= in „const bafoegAlter = (h) => (h.alterJahre ? h.alterJahre < 45 : (h.gruppe === '' \|\| h.gruppe === '<30' \|\| h.gru“ |
+| 1292 | Vergleich | kindergeld: > → >= in „const bay = (!h.land \|\| h.land === 'BY') && h.kidsU6 > (h.babyDa \|\| 0) && h.heute < 2028;“ |
+| 1292 | Vergleich | kindergeld: < → <= in „const bay = (!h.land \|\| h.land === 'BY') && h.kidsU6 > (h.babyDa \|\| 0) && h.heute < 2028;“ |
+| 1305 | Vergleich | lerzg: > → >= in „if (!(h.kidsU6 > 0) \|\| h.land !== 'SN') return [];“ |
+| 1374 | Vergleich | wgEinkommen: > → >= in „const wA = sumB > 0 ? yA / sumB : 0.9, wB = sumB > 0 ? yB / sumB : 0.7;“ |
+| 1374 | Vergleich | wgEinkommen: > → >= in „const wA = sumB > 0 ? yA / sumB : 0.9, wB = sumB > 0 ? yB / sumB : 0.7;“ |
+| 1381 | Vergleich | wgEinkommen: >= → > in „if (gdbNum(h) === 100 \|\| (gdbNum(h) >= 50 && h.pflegegrad > 0)) freib += R.wohngeld.freibetragBehinderungMonat“ |
+| 1381 | Vergleich | wgEinkommen: > → >= in „if (gdbNum(h) === 100 \|\| (gdbNum(h) >= 50 && h.pflegegrad > 0)) freib += R.wohngeld.freibetragBehinderungMonat“ |
+| 1405 | Vergleich | wgEinkommen: > → >= in „const kindAbzugPess = (h.kindEink \|\| 0) > h.minijob ? R.wgKindFrei : kindAbzug;“ |
+| 1420 | Vergleich | wgVorsichtig: > → >= in „if (h.ausreise \|\| h.asylBezug \|\| h.bezug.grundsicherungsgeld \|\| h.bezug.sozialamt \|\| h.wohnform \|\| !(h.miete >“ |
+| 1421 | Vergleich | wgVorsichtig: > → >= in „if (h.vermoegen > R.wohngeld.vermoegenErste + R.wohngeld.vermoegenJeWeitere * (h.persons - 1)) return 0;“ |
+| 1425 | Vergleich | wgVorsichtig: >= → > in „return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, M) : 0;“ |
+| 1442 | Vergleich | wohngeld0: <= → < in „if (h.miete <= 0) return mk(id, 'nein', 'vorausFehlt', [['wohngeld.keineMiete']]);“ |
+| 1451 | Vergleich | wohngeld0: > → >= in „if (yOpt > yMaxHi) return mk(id, 'nein', 'einkoHoch', [['wohngeld.hoch'], grenze].concat(unb));“ |
+| 1453 | Vergleich | wohngeld0: <= → < in „let level = yPess <= yMaxJa ? 'ja' : 'vielleicht';“ |
+| 1461 | Vergleich | roh: >= → > in „const roh = (y) => { const w = wgBetrag(h.persons, M, y); return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, “ |
+| 1463 | Vergleich | wohngeld0: < → <= in „if (b >= 10) sch = a >= 10 && a < b ? ['schaetz.spanne', { a: eur(a), b: eur(b) }] : a >= 10 ? ['schaetz.eins'“ |
+| 1463 | Vergleich | wohngeld0: >= → > in „if (b >= 10) sch = a >= 10 && a < b ? ['schaetz.spanne', { a: eur(a), b: eur(b) }] : a >= 10 ? ['schaetz.eins'“ |
+| 1472 | Vergleich | wohngeld0: > → >= in „if (h.miete > 0 && mittel < mindest) {“ |
+| 1472 | Vergleich | wohngeld0: < → <= in „if (h.miete > 0 && mittel < mindest) {“ |
+| 1482 | Vergleich | wohngeld0: > → >= in „tx = [[h.vermoegen > schonGS ? 'wohngeld.zuNiedrigVerm' : 'wohngeld.zuNiedrig'], grenze].concat(sch ? [sch] : “ |
+| 1497 | Vergleich | altersrenteMoeglich: > → >= in „if (!(h.pers \|\| []).some((x) => x[0] === 'rente' && x[1] > 0)) return false;“ |
+| 1498 | Vergleich | altersrenteMoeglich: >= → > in „if (h.alterJahre) return h.alterJahre >= 60;“ |
+| 1550 | Vergleich | kizRechnung: > → >= in „const mitUnt = (h.pers \|\| []).some((x) => x[0] === 'unt' && x[1] > 0) ? h.unterhalt \|\| 0 : 0;“ |
+| 1552 | Vergleich | kizRechnung: > → >= in „if (vermUeber > 0 && minBrutto < minEink) return vermNein();“ |
+| 1553 | Vergleich | kizRechnung: < → <= in „if (minBrutto < minEink && h.selbst) return mk(id, 'vielleicht', 'vielleicht', [['kiz.minEinkSelbst', { min: e“ |
+| 1557 | Vergleich | kizRechnung: > → >= in „if (!(r.est > vermUeber)) return vermNein();“ |
+| 1568 | Vergleich | kizRechnung0: > → >= in „const rentnerAllein = h.adults === 1 && h.alter && pe.length > 0 && pe.every((x) => x[0] === 'rente');“ |
+| 1586 | Vergleich | kizRechnung0: > → >= in „const keEins = (h.kids14 \|\| 0) + (h.young \|\| 0) === 1 && (h.kindEink \|\| 0) > h.minijob“ |
+| 1612 | Vergleich | kizRechnung0: > → >= in „if (kz > 0 && estMit(bemHoch, kzKnapp + keAnr) > 0) return mk(id, 'vielleicht', 'vielleicht', [['kiz.knappKind“ |
+| 1612 | Vergleich | kizRechnung0: > → >= in „if (kz > 0 && estMit(bemHoch, kzKnapp + keAnr) > 0) return mk(id, 'vielleicht', 'vielleicht', [['kiz.knappKind“ |
+| 1617 | Vergleich | kizRechnung0: > → >= in „if (ke > h.minijob) {“ |
+| 1620 | Vergleich | kizRechnung0: > → >= in „if (estMit(bemHoch, kzKnapp + Math.max(0, ke - nErw * (h.minijob + frei))) > 0) return mk(id, 'vielleicht', 'v“ |
+| 1623 | Vergleich | kizRechnung0: > → >= in „if (kz > 0 && estMit(bemHoch, keAnr) > 0) return mk(id, 'nein', 'einkoHoch', [['kiz.zuHoch'], ['kiz.kindEinkNe“ |
+| 1623 | Vergleich | kizRechnung0: > → >= in „if (kz > 0 && estMit(bemHoch, keAnr) > 0) return mk(id, 'nein', 'einkoHoch', [['kiz.zuHoch'], ['kiz.kindEinkNe“ |
+| 1634 | Vergleich | kizRechnung0: < → <= in „if (mitKiz + wgVorsichtig(h) + erweitert < gesamtBedarf) return mkE('vielleicht', 'einkoNiedrig', [['kiz.zuNie“ |
+| 1637 | Vergleich | kizRechnung0: > → >= in „const sch = hi > lo ? ['schaetz.spanne', { a: eur(lo), b: eur(hi) }] : ['schaetz.eins', { a: eur(lo) }];“ |
+| 1638 | Vergleich | kizRechnung0: < → <= in „if (mitKiz < gesamtBedarf) return mkE('vielleicht', 'vielleicht', [['kiz.mitWg', { max: eur(R.kiz.max) }], sch“ |
+| 1643 | Vergleich | kizRechnung0: >= → > in „if (est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('ja', 'ja', [['kiz.ja', { max: eur(R.k“ |
+| 1643 | Vergleich | kizRechnung0: >= → > in „if (est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('ja', 'ja', [['kiz.ja', { max: eur(R.k“ |
+| 1711 | Vergleich | ggeldRechnung: > → >= in „const nurRente = (h.pers \|\| []).length > 0 && h.pers.every((x) => x[0] === 'rente' \|\| !(x[1] > 0)) && h.art1 =“ |
+| 1711 | Vergleich | ggeldRechnung: > → >= in „const nurRente = (h.pers \|\| []).length > 0 && h.pers.every((x) => x[0] === 'rente' \|\| !(x[1] > 0)) && h.art1 =“ |
+| 1733 | Vergleich | ggeldRechnung: > → >= in „if (h.adults === 2 \|\| h.children > 0) return mk(id, 'vielleicht', 'vielleicht', [['ggeld.ausbildungFamilie'], “ |
+| 1756 | Vergleich | ggeldRechnung: < → <= in „const u25 = eltern && h.adults === 1 && h.children === 0 && h.alterJahre && h.alterJahre < 25;“ |
+| 1763 | Vergleich | ggeldRechnung: < → <= in „const u25Ausn = eltern && h.adults === 1 && h.alterJahre && h.alterJahre < 25 && (h.schwanger \|\| h.baby === 'b“ |
+| 1763 | Vergleich | ggeldRechnung: > → >= in „const u25Ausn = eltern && h.adults === 1 && h.alterJahre && h.alterJahre < 25 && (h.schwanger \|\| h.baby === 'b“ |
+| 1776 | Vergleich | ggeldRechnung: > → >= in „if (h.ausbildung === 'kind' && h.young > 0) r = hm(r, 'ggeld.kindStudium');“ |
+| 1777 | Vergleich | ggeldRechnung: > → >= in „if (h.eu && !h.euJahre5 && h.euArbeit && !h.selbst && !(h.erwerb && h.brutto > 0)) {“ |
+| 1782 | Vergleich | ggeldRechnung: > → >= in „if ((h.kids > 0 \|\| h.young > 0) && (r.level === 'ja' \|\| r.level === 'vielleicht')) r = mk(r.id, r.level, r.hl,“ |
+| 1782 | Vergleich | ggeldRechnung: > → >= in „if ((h.kids > 0 \|\| h.young > 0) && (r.level === 'ja' \|\| r.level === 'vielleicht')) r = mk(r.id, r.level, r.hl,“ |
+| 1804 | Vergleich | kindOhneKiz: > → >= in „const kindOhneKiz = (h) => sozialamtKind(h) \|\| (kindNurEM(h) && h.bhPerson === 'erwVor25' && h.young > 0);“ |
+| 1823 | Vergleich | ggeldRechnung0: > → >= in „h.kids > 0 && h.land && h.land !== 'BY' ? [['ggeld.schulbuch']] : [], h.miete > 0 ? [['kdu.angemessen']] : [])“ |
+| 1823 | Vergleich | ggeldRechnung0: > → >= in „h.kids > 0 && h.land && h.land !== 'BY' ? [['ggeld.schulbuch']] : [], h.miete > 0 ? [['kdu.angemessen']] : [])“ |
+| 1828 | Vergleich | ggeldRechnung0: > → >= in „const pufferUnt = h.children > 1 ? Math.max(0, unterhaltAnrechenbar(h, false, freiLo) - unterhaltAnrechenbarMi“ |
+| 1836 | Vergleich | kindDecktMit: > → >= in „const kindDecktMit = (frei) => h.children > 0 && (h.kindZahl \|\| 0) + Math.max(0, (h.kindEink \|\| 0) - frei) >= “ |
+| 1836 | Vergleich | kindDecktMit: >= → > in „const kindDecktMit = (frei) => h.children > 0 && (h.kindZahl \|\| 0) + Math.max(0, (h.kindEink \|\| 0) - frei) >= “ |
+| 1839 | Vergleich | ggeldRechnung0: > → >= in „const sofortTx = sofort > 0 ? [['ggeld.sofort', { sz: eur(R.sofortzuschlag) }]] : [];“ |
+| 1841 | Vergleich | ggeldRechnung0: >= → > in „if (luecke >= R.grundsicherung.sicherAb) r = mk(id, 'ja', 'ja', bedarfTx('ja', bedarf).concat([bHi > bLo ? ['s“ |
+| 1841 | Vergleich | ggeldRechnung0: > → >= in „if (luecke >= R.grundsicherung.sicherAb) r = mk(id, 'ja', 'ja', bedarfTx('ja', bedarf).concat([bHi > bLo ? ['s“ |
+| 1842 | Vergleich | ggeldRechnung0: > → >= in „else if (luecke > -(R.grundsicherung.knappPuffer + mb.offen + (h.mehrAEhoch \|\| 0) - (h.mehrAE \|\| 0) + (h.egFre“ |
+| 1883 | Vergleich | wegeLage: <= → < in „if (rente) return Object.defineProperty(r, 'lage', { value: d <= -P ? 'bUeblich' : 'wahl', configurable: true “ |
+| 1885 | Vergleich | wegeLage: >= → > in „if (d >= P) lage = 'aVor';“ |
+| 1886 | Vergleich | wegeLage: > → >= in „else if (d > -P) lage = 'unklar';“ |
+| 1888 | Vergleich | wegeLage: > → >= in „else if (a.kzReicht && h.children > 0 && -d <= R.kiz.erweitert + P && haushaltsFreibetrag(h) >= R.kiz.erweiter“ |
+| 1888 | Vergleich | wegeLage: <= → < in „else if (a.kzReicht && h.children > 0 && -d <= R.kiz.erweitert + P && haushaltsFreibetrag(h) >= R.kiz.erweiter“ |
+| 1888 | Vergleich | wegeLage: >= → > in „else if (a.kzReicht && h.children > 0 && -d <= R.kiz.erweitert + P && haushaltsFreibetrag(h) >= R.kiz.erweiter“ |
+| 1893 | Vergleich | wegeLage: > → >= in „const key = a.kzOffen ? (a.wg > 0 \|\| a.wgOffen ? 'ggeld.vorrang' : 'ggeld.vorrangKiz') : 'ggeld.vorrangWg';“ |
+| 1910 | Vergleich | bildungTeilhabe: > → >= in „const nurJung = h.kids === 0 && h.young > 0;“ |
+| 1916 | Vergleich | bildungTeilhabe: > → >= in „: h.young === 0 && h.kids > 0 && h.kidsU6 === h.kids ? ['but.inhaltKlein', { teil: eur(R.but.teilhabeMonat) }]“ |
+| 1966 | Vergleich | uvgKarte: > → >= in „if (h.kids === 0) return mk(id, 'nein', 'keinKind', [[h.young > 0 ? 'uvg.volljaehrig' : 'uvg.keinKind']]);“ |
+| 1970 | Vergleich | uvgKarte: > → >= in „if (!(h.waisen > 0)) return mk(id, 'nein', 'vorausFehlt', [['uvg.unterhalt']]);“ |
+| 1985 | Vergleich | uvgKarte: > → >= in „const kindTx = h.kindEink > 0 && h.kids14 > 0 ? [['uvg.kindEink', { wk: eur(R.uvg.wk), az: eur(R.uvg.azubi) }]“ |
+| 1985 | Vergleich | uvgKarte: > → >= in „const kindTx = h.kindEink > 0 && h.kids14 > 0 ? [['uvg.kindEink', { wk: eur(R.uvg.wk), az: eur(R.uvg.azubi) }]“ |
+| 1991 | Vergleich | uvgKarte: > → >= in „if (h.kids === 1 && anr >= hoch) return mk(id, 'nein', 'vorausFehlt', [h.waisen > 0 ? ['uvg.genugW', { u: eur(“ |
+| 1992 | Vergleich | uvgKarte: >= → > in „if (h.uvgKindAnr > 0 && anr + h.uvgKindAnr >= hoch) return mk(id, 'nein', 'vorausFehlt', [['uvg.kindEinkGenug'“ |
+| 1998 | Vergleich | uvgKarte: > → >= in „const teil = anr > 0 ? [h.waisen > 0 ? ['uvg.teilW', { u: eur(anr) }] : ['uvg.teil', { u: eur(anr) }]] : [];“ |
+| 2005 | Vergleich | uvgKarte: > → >= in „if (h.uvgKindAnr > 0 \|\| (kindTx.length && h.kids === 1 && h.kindEink > R.uvg.wk)) return mk(id, 'vielleicht', “ |
+| 2029 | Vergleich | gsaEinkommen: > → >= in „const nettos = pers.map((x) => (h.liste ? x[2] : sumB > 0 ? h.netto * x[1] / sumB : h.netto / pers.length));“ |
+| 2090 | Vergleich | hilfeLebensunterhalt: > → >= in „const rente2 = h.liste ? (h.pers \|\| []).some((x) => x[5] === 2 && x[0] === 'rente' && x[1] > 0) : h.art2 === '“ |
+| 2108 | Vergleich | hilfeLebensunterhalt: < → <= in „kindEigen < R.regelbedarf.kind0 + h.miete / h.persons - R.grundsicherung.sicherAb;“ |
+| 2116 | Vergleich | hilfeLebensunterhalt: < → <= in „if (base.level === 'nein' \|\| base.level === 'na') return mk(id, base.level, base.hl, base.tx.filter((t) => HLU“ |
+| 2118 | Vergleich | hilfeLebensunterhalt: > → >= in „const extra = (ohneG ? [['hlu.keinG']] : []).concat(h.kids > 0 ? [['hlu.kinder']] : [], h.hhAndere === 'wg' ? “ |
+| 2119 | Vergleich | ohneBetrag: < → <= in „const ohneBetrag = (key) => mk(id, 'vielleicht', 'vielleicht', [[lage]].concat(key ? [[key]] : [], base.tx.fil“ |
+| 2127 | Vergleich | hilfeLebensunterhalt: < → <= in „const r = mk(id, 'vielleicht', 'vielleicht', [[lage]].concat(base.tx.filter((t) => HLU_WEG.indexOf(t[0]) < 0),“ |
+| 2189 | Vergleich | grundsicherungAlter: > → >= in „const hatRente = (h.pers \|\| []).some((x) => x[0] === 'rente' && x[1] > 0);“ |
+| 2199 | Vergleich | grundsicherungAlter: > → >= in „!eigen && h.miete > 0 ? [['kdu.angemessen']] : []);“ |
+| 2213 | Vergleich | grundsicherungAlter: >= → > in „if (luecke >= R.grundsicherung.sicherAb) {“ |
+| 2215 | Vergleich | grundsicherungAlter: >= → > in „const sch = offen ? ['schaetz.mind', { a: eur(lo) }] : hi - lo >= 10 && lo >= 10 ? ['schaetz.spanne', { a: eur“ |
+| 2215 | Vergleich | grundsicherungAlter: >= → > in „const sch = offen ? ['schaetz.mind', { a: eur(lo) }] : hi - lo >= 10 && lo >= 10 ? ['schaetz.spanne', { a: eur“ |
+| 2215 | Vergleich | grundsicherungAlter: >= → > in „const sch = offen ? ['schaetz.mind', { a: eur(lo) }] : hi - lo >= 10 && lo >= 10 ? ['schaetz.spanne', { a: eur“ |
+| 2216 | Vergleich | grundsicherungAlter: >= → > in „const sicher = ja && lueckeN >= R.grundsicherung.sicherAb;“ |
+| 2217 | Vergleich | grundsicherungAlter: >= → > in „r = mk(id, sicher ? 'ja' : 'vielleicht', sicher ? 'ja' : 'vielleicht', bedarfTx(lueckeN >= R.grundsicherung.si“ |
+| 2218 | Vergleich | grundsicherungAlter: > → >= in „} else if (luecke > -(R.grundsicherung.knappPuffer + offen + pvOffen + (eigen \|\| h.kidsAlter ? 0 : Math.max(0,“ |
+| 2225 | Vergleich | grundsicherungAlter: > → >= in „if (!eigen && h.adults === 2 && ((h.erwerb2 && h.brutto2 > 0) \|\| h.art2 === 'alg' \|\| h.young > 0 \|\| h.kids14 >“ |
+| 2262 | Vergleich | bafZahl: >= → > in „const bafZahl = (bedarf, anr) => { const x = Math.round(bedarf - anr); return x >= BAF.minZahlung ? x : 0; };“ |
+| 2265 | Vergleich | bafBedarf: >= → > in „const famMoeglich = !ich \|\| h.adults === 2 \|\| !(h.alterJahre >= 25);“ |
+| 2276 | Vergleich | bafPers: > → >= in „return h.pers.map((x, i) => ({ art: x[0], b: x[1], n: h.brutto > 0 ? h.netto * x[1] / h.brutto : (i === 0 ? h.“ |
+| 2300 | Vergleich | bafEink: >= → > in „if (L.indexOf(x) >= 0 \|\| x.art === 'ohne') return;“ |
+| 2356 | Vergleich | bafSchaetz: < → <= in „if (max < BAF.minZahlung) return null;“ |
+| 2357 | Vergleich | bafSchaetz: < → <= in „if (min < BAF.minZahlung) return ['schaetz.bis', { b: eur(b) }];“ |
+| 2358 | Vergleich | bafSchaetz: >= → > in „return a >= b ? ['schaetz.eins', { a: eur(a) }] : ['schaetz.spanne', { a: eur(a), b: eur(b) }];“ |
+| 2372 | Vergleich | bafAnrElternSpanne: <= → < in „for (let k = 0; k <= ns; k++) {“ |
+| 2399 | Vergleich | bafSchaetzIch: >= → > in „const beginnAb30 = h.gruppe === '40-49' \|\| (ab30 && h.alterJahre >= 37);“ |
+| 2418 | Vergleich | bafoeg0: <= → < in „if (e21.ja <= fb) return mk(id, 'ja', 'ja', [['bafoeg.kindJa', p]].concat(bafSchaetzKind(h)));“ |
+| 2426 | Vergleich | bafoeg0: <= → < in „if (kleinste <= bafoegNullGrenze(R.bafoeg.bedarfMax)) {“ |
+| 2446 | Vergleich | bafoeg0: > → >= in „if (vermUeber / R.bafoeg.bwzMonate > bafoegNullGrenze(bedarfIch)) return mk(id, 'nein', 'vermHoch', [['bafoeg.“ |
+| 2450 | Vergleich | bafoeg0: > → >= in „if (vermUeber > 0) return mk(id, 'vielleicht', 'vielleicht', [['bafoeg.vermTeil', { verm: eur(vermGrenze), mon“ |
+| 2525 | Vergleich | erwerbsminderungsrente: > → >= in „const hatRente = (h.pers \|\| []).some((x) => x[0] === 'rente' && x[1] > 0);“ |
+| 2555 | Vergleich | emrenteJung: >= → > in „if (h.wfbm) return h.wfbmJahre >= 20 ? mk(id, 'ja', 'ja', [[art], ['emrente.wfbm20'], emHinzuTx(h)]) : mk(id, “ |
+| 2569 | Vergleich | nettoSpanne: > → >= in „const nettoSpanne = (b, nettoIII) => [R.alg.netto[0], Math.max(b <= R.alg.kleinBis ? R.alg.nettoKlein : R.alg.“ |
+| 2591 | Vergleich | hat: > → >= in „const pers = h.pers \|\| [], hat = (p) => pers.some((x, i) => x[0] === 'rente' && x[1] > 0 && (h.liste ? x[5] ==“ |
+| 2598 | Vergleich | alg10: > → >= in „if (h.art1 === 'alg' \|\| (h.adults === 2 && h.art2 === 'alg') \|\| (h.pers \|\| []).some((x) => x[0] === 'alg' && x“ |
+| 2623 | Vergleich | alg10: > → >= in „const algAlterOffen = h.adults === 2 && R.alg.dauer.some((r) => r[1] > 0 && h.algMonate >= r[0]);“ |
+| 2623 | Vergleich | alg10: >= → > in „const algAlterOffen = h.adults === 2 && R.alg.dauer.some((r) => r[1] > 0 && h.algMonate >= r[0]);“ |
+| 2625 | Vergleich | alg10: >= → > in „const row = R.alg.dauer.find((r) => h.algMonate >= r[0] && h.alterJahre >= r[1]);“ |
+| 2628 | Vergleich | alg10: > → >= in „if (h.lohnVorher > 0) {“ |
+| 2649 | Vergleich | alg10: >= → > in „tx.push(lo >= hi ? ['schaetz.eins', { a: eur(hi) }] : ['schaetz.spanne', { a: eur(lo), b: eur(hi) }]);“ |
+| 2664 | Vergleich | krankengeld: > → >= in „if (h.art1 === 'kg' \|\| (h.adults === 2 && h.art2 === 'kg') \|\| (h.pers \|\| []).some((x) => x[0] === 'kg' && x[1]“ |
+| 2670 | Vergleich | krankengeld: > → >= in „if (h.lohnVorher > 0 && h.lohnVorher <= h.minijob) return mk(id, 'nein', 'vorausFehlt', [['krank.minijob', { m“ |
+| 2676 | Vergleich | krankengeld: > → >= in „const rente = (h.pers \|\| []).some((x, i) => x[0] === 'rente' && x[1] > 0 && (h.liste ? x[5] : i + 1) === 1);“ |
+| 2677 | Vergleich | krankengeld: >= → > in „if (rente) tx.unshift([h.heute >= 2027 ? 'krank.rente27' : 'krank.rente']);“ |
+| 2678 | Vergleich | krankengeld: >= → > in „if (h.heute >= 2027) tx.push(['krank.ende27']);“ |
+| 2679 | Vergleich | krankengeld: > → >= in „if (h.lohnVorher > 0) {“ |
+| 2701 | Vergleich | elterngeldBerechnen: < → <= in „if (n < E.grenzeUnten) q = Math.min(1, E.satz + Math.floor((E.grenzeUnten - n) / 2) * 0.001);“ |
+| 2702 | Vergleich | elterngeldBerechnen: > → >= in „else if (n > E.grenzeOben) q = Math.max(E.satzHoch, E.satz - Math.floor((n - E.grenzeOben) / 2) * 0.001);“ |
+| 2706 | Vergleich | elterngeldBerechnen: > → >= in „let kern = o.nach > 0 ? Math.min(E.max, q * Math.max(0, Math.min(n, E.deckel) - Math.max(0, o.nach - E.pausch)“ |
+| 2731 | Vergleich | egNettoAmtlich: <= → < in „if (brutto <= P.uebergang) return netto;“ |
+| 2737 | Vergleich | elterngeld: > → >= in „if ((h.pers \|\| []).some((x) => x[0] === 'eg' && x[1] > 0)) return mk(id, 'na', 'na', [['eg.na']]);“ |
+| 2748 | Vergleich | elterngeld: > → >= in „if (!(jahrArbeit > R.eg.einkommenGrenze) \|\| (r.level !== 'ja' && r.level !== 'vielleicht')) return r;“ |
+| 2758 | Vergleich | elterngeld0: > → >= in „if (kinder > 1) tx.push(['eg.mehrlingeOhne', mehr]);“ |
+| 2765 | Vergleich | elterngeld0: > → >= in „const vor = egNettoAmtlich(h, h.egVor, false), nach = h.egNach > 0 ? egNettoAmtlich(h, h.egNach, true) : h.egN“ |
+| 2771 | Vergleich | elterngeld0: > → >= in „if (h.egNach > 0) {“ |
+| 2773 | Vergleich | elterngeld0: <= → < in „tx.push([kern <= R.eg.min ? 'eg.teilzeitMin' : 'eg.teilzeit', { nach: eur(h.egNach), deckel: eur(R.eg.deckel),“ |
+| 2777 | Vergleich | elterngeld0: > → >= in „if (kinder > 1) tx.push([kinder >= 3 ? 'eg.mehrlingeDrei' : 'eg.mehrlinge', mehr]);“ |
+| 2777 | Vergleich | elterngeld0: >= → > in „if (kinder > 1) tx.push([kinder >= 3 ? 'eg.mehrlingeDrei' : 'eg.mehrlinge', mehr]);“ |
+| 2778 | Vergleich | elterngeld0: >= → > in „if (geschw >= 2) tx.push(['eg.geschwister', { min: eur(R.eg.bonusMin) }]);“ |
+| 2801 | Vergleich | hilfeZurPflege: < → <= in „if (h.pflegegrad < 1 && !h.pflegeAntrag) return mk(id, 'nein', 'vorausFehlt', [['hzp.keine']]);“ |
+| 2842 | Vergleich | mutterschaftsgeld: > → >= in „const lohn = pers.filter((x) => x[0] === 'lohn' && x[1] > 0 && !x[4]), selbst = pers.some((x) => x[0] === 'loh“ |
+| 2842 | Vergleich | mutterschaftsgeld: > → >= in „const lohn = pers.filter((x) => x[0] === 'lohn' && x[1] > 0 && !x[4]), selbst = pers.some((x) => x[0] === 'loh“ |
+| 2843 | Vergleich | mutterschaftsgeld: > → >= in „const alg = pers.some((x) => x[0] === 'alg' && x[1] > 0), kg = pers.some((x) => x[0] === 'kg' && x[1] > 0);“ |
+| 2843 | Vergleich | mutterschaftsgeld: > → >= in „const alg = pers.some((x) => x[0] === 'alg' && x[1] > 0), kg = pers.some((x) => x[0] === 'kg' && x[1] > 0);“ |
+| 2852 | Vergleich | mutterschaftsgeld: <= → < in „if (lohn.some((x) => x[1] <= h.minijob)) tx.push(['mu.minijob', p]);“ |
+| 2864 | Vergleich | kinderkrankengeld: > → >= in „if (!pers.some((x) => x[0] === 'lohn' && x[1] > h.minijob)) return mk(id, 'nein', 'vorausFehlt', [['kkg.ohne']“ |
+| 2867 | Vergleich | kinderkrankengeld: >= → > in „const T = h.heute >= 2027 ? R.kkg[2027] : R.kkg[2026];“ |
+| 2895 | Vergleich | blindenhilfe: > → >= in „if (vermSGB12(h) > R.grundsicherung.schonAllein * h.adults + 500 * h.children) return mk(id, 'nein', 'vermHoch“ |
+| 2897 | Vergleich | blindenhilfe: <= → < in „const tx = [h.netto <= grenze ? ['blh.unter', { grenze: eur(grenze) }] : ['blh.ueber', { grenze: eur(grenze), “ |
+| 2903 | Vergleich | blindenhilfe: >= → > in „const nw60 = h.land === 'NW' && h.bhPerson !== 'erwVor25' && h.adults === 1 && h.alterJahre >= R.landBlind.nw.“ |
+| 2957 | Vergleich | asylbewerber0: < → <= in „if (lueckeHoch < -R.grundsicherung.knappPuffer) return mk(id, 'nein', 'einkoHoch', tx);“ |
+| 2959 | Vergleich | asylbewerber0: < → <= in „if (vermUeber > 0 \|\| h.netto > 0 \|\| luecke < R.grundsicherung.sicherAb) return mk(id, 'vielleicht', 'vielleich“ |
+| 2975 | Vergleich | schwerbRente: >= → > in „if (!(j >= 1900 && j <= 2010) \|\| h.adults === 2) return mk(id, 'vielleicht', 'vielleicht', [['srente.allg', { “ |
+| 2975 | Vergleich | schwerbRente: <= → < in „if (!(j >= 1900 && j <= 2010) \|\| h.adults === 2) return mk(id, 'vielleicht', 'vielleicht', [['srente.allg', { “ |
+| 2976 | Vergleich | schwerbRente: <= → < in „const frei = j <= 1951 ? R.srente.bis1951 : j >= 1964 ? R.srente.frei : R.srente.frei - 2 + R.rag[j] / 12;“ |
+| 2976 | Vergleich | schwerbRente: >= → > in „const frei = j <= 1951 ? R.srente.bis1951 : j >= 1964 ? R.srente.frei : R.srente.frei - 2 + R.rag[j] / 12;“ |
+| 3024 | Vergleich | pauschbetrag: < → <= in „if (h.alter \|\| h.netto * 12 < gfbFuer(h.heute)) tx.push(['pausch.steuer']);“ |
+| 3025 | Vergleich | pauschbetrag: < → <= in „if (g === 'H' && h.pflegegrad < 2) tx.push(['pflege.pauschbetrag', { betrag: eur(R.pflegePausch.H) }]);“ |
+| 3027 | Vergleich | pauschbetrag: >= → > in „return !g && h.blind === 'blind' && !(h.pflegegrad >= 4) ? mk(id, 'vielleicht', 'vielleicht', tx) : mk(id, 'ja“ |
+| 3052 | Vergleich | ausweis0: >= → > in „if (gdbEff(h) && g >= 30 && h.alter && h.adults === 1) return mk(id, 'nein', 'vorausFehlt', [['ausweis.niedrig“ |
+| 3080 | Vergleich | blindengeld0: >= → > in „const fest = h.bhPerson === 'minder' ? LB.kind[h.land] : nwAlter ? (nwAlter >= LB.nw.alter ? LB.nw.ab60 : R.bl“ |
+| 3092 | Vergleich | blindengeld0: >= → > in „return mk(id, 'ja', 'ja', [['blindengeld.landJa', { von: eur(R.landBlind.von), bis: eur(R.landBlind.bis) }], b“ |
+| 3113 | Vergleich | je: <= → < in „const je = (b, ab) => { const o = {}; for (let g = 1; g <= 5; g++) o[g] = g >= ab ? (typeof b === 'object' ? b“ |
+| 3113 | Vergleich | je: >= → > in „const je = (b, ab) => { const o = {}; for (let g = 1; g <= 5; g++) o[g] = g >= ab ? (typeof b === 'object' ? b“ |
+| 3136 | Vergleich | pflegeFuer: >= → > in „pg = [1, 2, 3, 4, 5].indexOf(Number(pg)) >= 0 ? Number(pg) : 0;“ |
+| 3137 | Vergleich | pflegeFuer: >= → > in „return pflegeLeistungen().filter((l) => pg >= l.ab && (pg > 0 \|\| l.ab === 0))“ |
+| 3137 | Vergleich | pflegeFuer: > → >= in „return pflegeLeistungen().filter((l) => pg >= l.ab && (pg > 0 \|\| l.ab === 0))“ |
+| 3160 | Vergleich | pflegeplus: >= → > in „if (h.wohnform === 'heim' && h.pflegegrad >= 2) return mk(id, 'vielleicht', 'vielleicht', [['pflege.wohnform',“ |
+| 3221 | Vergleich | zuzahlung: >= → > in „if (gdbNum(h) >= 60 \|\| h.pflegegrad >= 3) tx.push(['zuzahl.chron']);“ |
+| 3221 | Vergleich | zuzahlung: >= → > in „if (gdbNum(h) >= 60 \|\| h.pflegegrad >= 3) tx.push(['zuzahl.chron']);“ |
+| 3224 | Vergleich | zuzahlung: >= → > in „if (gdbEff(h) === 'H' \|\| h.mzAG \|\| h.blind === 'blind' \|\| h.pflegegrad >= 3) tx.push(['zuzahl.fahrt']);“ |
+| 3306 | Vergleich | stufenTx: <= → < in „const du = ST.find((x) => jahr <= gS(x[1])), vl = ST.find((x) => nachAbzug <= gS(x[1]));“ |
+| 3309 | Vergleich | wbs: > → >= in „const gdS = gdbNum(h), pgS = h.pflegegrad > 0;“ |
+| 3310 | Vergleich | wbs: >= → > in „const freiS = (gdS === 100 \|\| (gdS >= 80 && pgS) ? R.wbs.schwerbFreiHoch : gdS >= 50 && pgS ? R.wbs.schwerbFre“ |
+| 3310 | Vergleich | wbs: >= → > in „const freiS = (gdS === 100 \|\| (gdS >= 80 && pgS) ? R.wbs.schwerbFreiHoch : gdS >= 50 && pgS ? R.wbs.schwerbFre“ |
+| 3314 | Vergleich | wbs: > → >= in „const gdL = gdbNum(h), pgL = h.pflegegrad > 0;“ |
+| 3315 | Vergleich | wbs: >= → > in „const freiL = (gdL === 100 \|\| (gdL >= 80 && pgL) ? R.wbs.schwerbFreiHoch : gdL >= 50 && pgL ? R.wbs.schwerbFre“ |
+| 3315 | Vergleich | wbs: >= → > in „const freiL = (gdL === 100 \|\| (gdL >= 80 && pgL) ? R.wbs.schwerbFreiHoch : gdL >= 50 && pgL ? R.wbs.schwerbFre“ |
+| 3316 | Vergleich | wbs: > → >= in „if (L.hoch && (jahr - wkW) * (1 - R.wbs.maxAbzug) - freiL > grenze * L.hoch * 1.05) return mk(id, 'nein', 'ein“ |
+| 3320 | Vergleich | wbs: <= → < in „return jahr <= bund ? mk(id, 'ja', 'ja', [['wbs.landJa', { grenze: eur(bund) }], ['wbs.landStelle']]) : mk(id,“ |
+| 3332 | Vergleich | wbs: >= → > in „const frei = (gd >= 50 ? R.wbs.byFreiGdb : 0) + (h.bhWeitere \|\| 0) * R.wbs.byFreiGdb + (h.uzTitel ? uzJahr : M“ |
+| 3337 | Vergleich | wbs: <= → < in „if (netto <= grenze) return mk(id, 'vielleicht', 'vielleicht', [['wbs.rand', { grenze: eur(grenze) }], ['wbs.a“ |
+| 3338 | Vergleich | wbs: <= → < in „if (netto <= max) return mk(id, 'vielleicht', 'vielleicht', [['wbs.gebiet', { grenze: eur(grenze), max: eur(ma“ |
+| 3494 | Vergleich | uzHinweise: > → >= in „if (!(h.uzBetrag > 0)) return;“ |
+| 3519 | Vergleich | zukunft: > → >= in „if (!(betrag > 0) && (krg.level === 'ja' \|\| krg.level === 'vielleicht') && (h.krankWochen === 'unter6' \|\| h.kr“ |
+| 3519 | Vergleich | zukunft: > → >= in „if (!(betrag > 0) && (krg.level === 'ja' \|\| krg.level === 'vielleicht') && (h.krankWochen === 'unter6' \|\| h.kr“ |
+| 3520 | Vergleich | zukunft: > → >= in „if (!(betrag > 0) && eg.level === 'ja' && h.baby === 'bald' && h.adults === 1 && h.egVor != null && !(h.egNach“ |
+| 3520 | Vergleich | zukunft: > → >= in „if (!(betrag > 0) && eg.level === 'ja' && h.baby === 'bald' && h.adults === 1 && h.egVor != null && !(h.egNach“ |
+| 3521 | Vergleich | zukunft: > → >= in „if (!quelle \|\| !(betrag > 0)) return null;“ |
+| 3525 | Vergleich | zukunft: > → >= in „return { h: derive(inp2), quelle, betrag, ohneLohn: h.art1 === 'lohn' && b1 > 0 };“ |
+| 3559 | Vergleich | kartenHinweise: >= → > in „else if (r.id === 'kindergeld' && h.heute >= 2027 && (r.level === 'ja' \|\| r.level === 'vielleicht' \|\| r.level “ |
+| 3589 | Vergleich | besondere: > → >= in „if (h.autoWert > R.autoPruefen && !h.autoBraucht && (id === 'ggeld' \|\| id === 'kiz')) { kappe(r); zu(r, 'auto.“ |
+| 3591 | Vergleich | besondere: > → >= in „if (h.autoWert > R.autoPruefen && !h.autoBraucht && !h.mzG && !h.mzAG && (id === 'gsa' \|\| id === 'hlu' \|\| id =“ |
+| 3606 | Vergleich | besondere: > → >= in „if (id === 'ggeld' && ((h.adults === 1 && h.children > 0) \|\| h.uzBetrag > 0)) zu(r, 'ggeld.umgang');“ |
+| 3606 | Vergleich | besondere: > → >= in „if (id === 'ggeld' && ((h.adults === 1 && h.children > 0) \|\| h.uzBetrag > 0)) zu(r, 'ggeld.umgang');“ |
+| 3616 | Vergleich | bafUnsicher: < → <= in „if (i < 0) return tx;“ |
+| 3620 | Vergleich | bafUnsicher: < → <= in „const neu = ps && ps[1].a.eur < b.eur ? ['schaetz.spanne', { a: ps[1].a, b }] : ps ? tx[i] : ['schaetz.bis', {“ |
+| 3627 | Vergleich | evaluate: > → >= in „if (!(lv > 0 \|\| av > 0)) return out;“ |
+| 3627 | Vergleich | evaluate: > → >= in „if (!(lv > 0 \|\| av > 0)) return out;“ |
+| 3629 | Vergleich | evaluate: > → >= in „const p2 = lv > 0 ? evaluateKern(Object.assign({}, inp, ohne, { vermoegen: vm + lv })) : null;“ |
+| 3630 | Vergleich | evaluate: > → >= in „const p3 = av > 0 ? evaluateKern(Object.assign({}, inp, ohne, { vermoegen: vm + lv + av })) : null;“ |
+| 3709 | Vergleich | kizBezugAnwenden: > → >= in „if (gg.level === 'ja' && (!(rest > R.kiz.restSicher) \|\| vorrang)) { gg.level = 'vielleicht'; if (gg.hl === 'ja“ |
+| 3753 | Vergleich | evaluateKern: > → >= in „const hK = kdu15 && h.miete > kdu15 ? Object.assign({}, h, { miete: kdu15 }) : h;“ |
+| 3759 | Vergleich | evaluateKern: > → >= in „if (kdu && h.miete > kdu) { const ggK = grundsicherungsgeld(Object.assign({}, h, { miete: kdu })); lagen.push(“ |
+| 3763 | Vergleich | evaluateKern: > → >= in „if (kdu && h.miete > kdu) {“ |
+| 3779 | Vergleich | evaluateKern: >= → > in „pflegeplus(h), budgetArbeit(h), rundfunk(h, gg, gsa, { hzp, blh, baf, bab: babK, hlu }), zuzahlung(h), babK, w“ |
+| 3797 | Vergleich | evaluateKern: >= → > in „const i = r.tx.findIndex((t) => HLU_VERWEIS.indexOf(t[0]) >= 0);“ |
+| 3798 | Vergleich | evaluateKern: >= → > in „if (i >= 0) r.tx = r.tx.slice(0, i + 1).concat([['hlu.siehe']], r.tx.slice(i + 1));“ |
+| 3806 | Vergleich | evaluateKern: >= → > in „if (zk) { const i = zus.findIndex((z) => ['z.grenzen', 'z.verfahren', 'z.stichtag'].indexOf(z[0]) >= 0); zus.s“ |
+| 3806 | Vergleich | evaluateKern: < → <= in „if (zk) { const i = zus.findIndex((z) => ['z.grenzen', 'z.verfahren', 'z.stichtag'].indexOf(z[0]) >= 0); zus.s“ |
 
 ## b) Grenzen
 
@@ -1183,6 +1135,8 @@ Je Fall die Felder `"grenze"` (kurzer Name, z. B. „KiZ Mindesteinkommen Paar�
 | WBS Hessen Einkommensgrenze 1 Person | F630 | – | F631 | ja |
 | WBS Hessen Einkommensgrenze Paar | F632 | – | F633 | ja |
 | WBS Hessen Einkommensgrenze Paar mit 1 Kind | F634 | – | F635 | ja |
+| WBS Mecklenburg-Vorpommern 2. Förderweg Paar | – | F807 | F808 | ja |
+| WBS Mecklenburg-Vorpommern 2. Förderweg Paar mit 3 Kindern | – | F809 | F810 | ja |
 | WBS Mecklenburg-Vorpommern Einkommensgrenze 1 Person | F636 | – | F637 | ja |
 | WBS Mecklenburg-Vorpommern Einkommensgrenze Paar | F638 | – | F639 | ja |
 | WBS Mecklenburg-Vorpommern Einkommensgrenze Paar mit 1 Kind | F640 | – | F641 | ja |
@@ -1198,13 +1152,16 @@ Je Fall die Felder `"grenze"` (kurzer Name, z. B. „KiZ Mindesteinkommen Paar�
 | WBS Rheinland-Pfalz Einkommensgrenze 1 Person | F654 | – | F655 | ja |
 | WBS Rheinland-Pfalz Einkommensgrenze Paar | F656 | – | F657 | ja |
 | WBS Rheinland-Pfalz Einkommensgrenze Paar mit 1 Kind | F658 | – | F659 | ja |
-| WBS Saarland Bundesgrenze § 9 WoFG 1 Person | – | F690 | F691 | ja |
-| WBS Saarland Bundesgrenze § 9 WoFG Paar | – | F692 | F693 | ja |
-| WBS Saarland Bundesgrenze § 9 WoFG Paar mit 1 Kind | – | F694 | F695 | ja |
-| WBS Saarland Landesgrenze § 9 SWoFG 1 Person | – | F696 | F697 | ja |
+| WBS Saarland Landesgrenze § 9 Abs. 2 Nr. 1 WoFG SL 1 Person | F690 | – | F691 | ja |
+| WBS Saarland Landesgrenze § 9 Abs. 2 Nr. 1 WoFG SL Paar | – | F692 | F693 | ja |
+| WBS Saarland Landesgrenze § 9 Abs. 2 Nr. 1 WoFG SL Paar mit 1 Kind | – | F694 | F695 | ja |
+| WBS Saarland Landesgrenze § 9 Abs. 2 Nr. 1 WoFG SL Paar mit 2 Kindern | – | F696 | F697 | ja |
 | WBS Sachsen Einkommensgrenze 1 Person | F660 | – | F661 | ja |
 | WBS Sachsen Einkommensgrenze Paar | F662 | – | F663 | ja |
 | WBS Sachsen Einkommensgrenze Paar mit 1 Kind | F664 | – | F665 | ja |
+| WBS Sachsen zweite Einkommensgrenze 1 Erwachsener + 2 Kinder | – | F804 | F805 | ja |
+| WBS Sachsen zweite Einkommensgrenze 1 Person | – | F800 | F801 | ja |
+| WBS Sachsen zweite Einkommensgrenze Paar | – | F802 | F803 | ja |
 | WBS Sachsen-Anhalt Einkommensgrenze 1 Person | F666 | – | F667 | ja |
 | WBS Sachsen-Anhalt Einkommensgrenze Paar | F668 | – | F669 | ja |
 | WBS Sachsen-Anhalt Einkommensgrenze Paar mit 1 Kind | F670 | – | F671 | ja |
@@ -1290,7 +1247,7 @@ Start-Version und Vollversion zeigen dieselben Karten (siehe `test/fallbibliothe
 | Wohngeld (wohngeld) | F01, F02, F03, F04, F05, F16, F102, F103, F104, F105, F106, F107, F109, F111, F112, F113, F128, F145, F285, F410, F412, F417, F418, F420 | F06, F14, F100, F108, F143, F121, F114, F127, F129, F147, F419 | F07, F101, F110, F146, F287 | F01, F02, F03, F04, F05, F16, F102, F103, F104, F105, F106, F107, F109, F111, F112, F113, F128, F145, F285, F410, F412, F417, F418, F420 | F06, F14, F100, F108, F143, F121, F114, F127, F129, F147, F419 | F07, F101, F110, F146, F287 | F01, F02, F03, F04, F05, F16, F102, F103, F104, F105, F106, F107, F109, F111, F112, F113, F128, F145, F285, F410, F412, F417, F418, F420 | F06, F14, F100, F108, F143, F121, F114, F127, F129, F147, F419 | F07, F101, F110, F146, F287 |
 | Grundsicherungsgeld (ggeld) | F14, F15, F17, F19, F29, F200, F201, F202, F203, F206, F207, F208, F209, F210, F211, F212, F213, F214, F218, F299, F220, F222, F224, F226, F228, F231, F270, F271, F275, F276, F280, F281, F282, F283, F289, F290, F295, F219, F236, F237, F238, F278 | F16, F18, F30, F204, F205, F215, F216, F230, F232, F234, F241, F272, F286, F288, F296, F279 | F20, F217, F221, F223, F225, F227, F229, F233, F240, F251, F256, F260, F265, F266, F269, F277, F297, F298 | F14, F15, F17, F19, F29, F200, F201, F202, F203, F206, F207, F208, F209, F210, F211, F212, F213, F214, F218, F299, F220, F222, F224, F226, F228, F231, F270, F271, F275, F276, F280, F281, F282, F283, F289, F290, F295, F219, F236, F237, F238, F278 | F16, F18, F30, F204, F205, F215, F216, F230, F232, F234, F241, F272, F286, F288, F296, F279 | F20, F217, F221, F223, F225, F227, F229, F233, F240, F251, F256, F260, F265, F266, F269, F277, F297, F298 | – | – | – |
 | Rundfunkbeitrag-Befreiung (rundfunk) | F265, F287, F396 | F260, F290, F352, F399 | F217, F250, F255, F269, F398 | F265, F287, F396 | F260, F290, F352, F399 | F217, F250, F255, F269, F398 | F265, F287, F396 | F260, F290, F352, F399 | F217, F250, F255, F269, F398 |
-| Wohnberechtigungsschein (wbs) | F190, F192, F195, F600, F602, F604, F606, F608, F610, F612, F614, F616, F618, F620, F622, F624, F626, F628, F630, F632, F634, F636, F638, F640, F642, F644, F646, F648, F650, F652, F654, F656, F658, F660, F662, F664, F666, F668, F670, F672, F674, F676, F678, F680, F682, F684, F686, F688, F690, F691, F692, F693, F694, F695, F696 | F191, F193, F601, F603, F605, F607, F609, F611, F613, F615, F617, F619, F621, F623, F625, F627, F629, F631, F633, F635, F637, F639, F641, F643, F645, F647, F649, F651, F653, F655, F657, F659, F661, F663, F665, F667, F669, F671, F673, F675, F677, F679, F681, F683, F685, F687, F689, F697, F698, F699, F700, F702, F703, F704, F706, F707, F708, F710, F711, F712, F714 | F110, F111, F142, F194, F196, F701, F705, F709, F713, F715 | F190, F192, F195, F600, F602, F604, F606, F608, F610, F612, F614, F616, F618, F620, F622, F624, F626, F628, F630, F632, F634, F636, F638, F640, F642, F644, F646, F648, F650, F652, F654, F656, F658, F660, F662, F664, F666, F668, F670, F672, F674, F676, F678, F680, F682, F684, F686, F688, F690, F691, F692, F693, F694, F695, F696 | F191, F193, F601, F603, F605, F607, F609, F611, F613, F615, F617, F619, F621, F623, F625, F627, F629, F631, F633, F635, F637, F639, F641, F643, F645, F647, F649, F651, F653, F655, F657, F659, F661, F663, F665, F667, F669, F671, F673, F675, F677, F679, F681, F683, F685, F687, F689, F697, F698, F699, F700, F702, F703, F704, F706, F707, F708, F710, F711, F712, F714 | F110, F111, F142, F194, F196, F701, F705, F709, F713, F715 | – | – | – |
+| Wohnberechtigungsschein (wbs) | F190, F192, F195, F600, F602, F604, F606, F608, F610, F612, F614, F616, F618, F620, F622, F624, F626, F628, F630, F632, F634, F636, F638, F640, F642, F644, F646, F648, F650, F652, F654, F656, F658, F660, F662, F664, F666, F668, F670, F672, F674, F676, F678, F680, F682, F684, F686, F688, F690, F692, F694, F696, F817, F820, F821 | F191, F193, F601, F603, F605, F607, F609, F611, F613, F615, F617, F619, F621, F623, F625, F627, F629, F631, F633, F635, F637, F639, F641, F643, F645, F647, F649, F651, F653, F655, F657, F659, F661, F663, F665, F667, F669, F671, F673, F675, F677, F679, F681, F683, F685, F687, F689, F691, F693, F695, F697, F698, F699, F700, F702, F703, F704, F706, F707, F708, F710, F711, F712, F714, F800, F801, F802, F803, F804, F805, F807, F808, F809, F810, F812, F813, F814, F816, F818 | F110, F111, F142, F194, F196, F701, F705, F709, F713, F715, F806, F811, F815, F819 | F190, F192, F195, F600, F602, F604, F606, F608, F610, F612, F614, F616, F618, F620, F622, F624, F626, F628, F630, F632, F634, F636, F638, F640, F642, F644, F646, F648, F650, F652, F654, F656, F658, F660, F662, F664, F666, F668, F670, F672, F674, F676, F678, F680, F682, F684, F686, F688, F690, F692, F694, F696, F817, F820, F821 | F191, F193, F601, F603, F605, F607, F609, F611, F613, F615, F617, F619, F621, F623, F625, F627, F629, F631, F633, F635, F637, F639, F641, F643, F645, F647, F649, F651, F653, F655, F657, F659, F661, F663, F665, F667, F669, F671, F673, F675, F677, F679, F681, F683, F685, F687, F689, F691, F693, F695, F697, F698, F699, F700, F702, F703, F704, F706, F707, F708, F710, F711, F712, F714, F800, F801, F802, F803, F804, F805, F807, F808, F809, F810, F812, F813, F814, F816, F818 | F110, F111, F142, F194, F196, F701, F705, F709, F713, F715, F806, F811, F815, F819 | – | – | – |
 | Kindergeld (kindergeld) | F133, F140, F404 | F110, F125, F142 | F141 | F133, F140, F404 | F110, F125, F142 | F141 | – | – | – |
 | Kinderzuschlag (kiz) | F08, F09, F11, F118, F185, F186, F187, F188, F754 | F13, F16, F17, F116, F120, F121, F123, F124, F126, F750, F751, F752, F753, F755, F756, F757, F411, F413, F414, F415, F416 | F10, F12, F19, F20, F110, F115, F117, F119, F122, F125, F142, F189 | F08, F09, F11, F118, F185, F186, F187, F188, F754 | F13, F16, F17, F116, F120, F121, F123, F124, F126, F750, F751, F752, F753, F755, F756, F757, F411, F413, F414, F415, F416 | F10, F12, F19, F20, F110, F115, F117, F119, F122, F125, F142, F189 | – | – | – |
 | Bildung und Teilhabe (but) | F08, F19, F110, F121, F150, F151 | F125, F142 | F20, F141 | F08, F19, F110, F121, F150, F151 | F125, F142 | F20, F141 | – | – | – |

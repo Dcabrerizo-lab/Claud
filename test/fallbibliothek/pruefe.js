@@ -86,8 +86,10 @@ function betragApp(r) {
 }
 const eur = (x) => (Math.round(x * 100) / 100).toLocaleString('de-DE', { maximumFractionDigits: 2 }) + ' €';
 const betragText = (s) => !s ? '' : s.art === 'spanne' ? eur(s.a).replace(' €', '') + '–' + eur(s.b) : s.art === 'bis' ? 'bis ' + eur(s.b) : s.art === 'mind' ? 'mindestens ' + eur(s.a) : 'etwa ' + eur(s.a);
-const txWert = (r, text, feld) => {
-  const t = r.tx.find((x) => x[0] === text);
+// nr: n-tes Vorkommen des Textschlüssels (1 = erstes, Standard), z. B. die zweite WBS-Stufe (wbs.stufe, nr 2; seit 12.12.2026)
+const txEintrag = (r, text, nr) => r.tx.filter((x) => x[0] === text)[(nr || 1) - 1];
+const txWert = (r, text, feld, nr) => {
+  const t = txEintrag(r, text, nr);
   if (!t || !t[1] || t[1][feld] == null) return null;
   const v = t[1][feld];
   return typeof v === 'object' ? v.eur : v;
@@ -137,15 +139,15 @@ function vergleiche(r, soll) {
     if (b == null || Math.abs(b - soll.bedarf) > bt) gruende.push('Bedarf ' + (b == null ? 'fehlt' : eur(b)) + ', erwartet ' + eur(soll.bedarf) + (bt ? ' ± ' + eur(bt) : ' genau'));
   }
   for (const w of soll.werte || []) {
-    const v = txWert(r, w.text, w.feld);
-    if (v == null || Math.abs(v - w.soll) > (w.toleranz || 0)) gruende.push(w.text + '.' + w.feld + ' ' + (v == null ? 'fehlt' : eur(v)) + ', erwartet ' + eur(w.soll));
+    const v = txWert(r, w.text, w.feld, w.nr);
+    if (v == null || Math.abs(v - w.soll) > (w.toleranz || 0)) gruende.push(w.text + (w.nr ? '[' + w.nr + ']' : '') + '.' + w.feld + ' ' + (v == null ? 'fehlt' : eur(v)) + ', erwartet ' + eur(w.soll));
   }
   for (const t of soll.ohneText || []) if (r.tx.some((x) => x[0] === t)) gruende.push('Text ' + t + ' darf nicht erscheinen');
   // Gegenstück: dieser Hinweis (Textschlüssel der Karte, z. B. "kiz.ae7") muss erscheinen
   for (const t of soll.mitText || []) if (!r.tx.some((x) => x[0] === t)) gruende.push('Text ' + t + ' fehlt');
   const teile = [WORT[r.level] || r.level];
   if (s) teile.push(betragText(s));
-  for (const w of soll.werte || []) { const v = txWert(r, w.text, w.feld); if (v != null) teile.push(eur(v)); }
+  for (const w of soll.werte || []) { const v = txWert(r, w.text, w.feld, w.nr); if (v != null) teile.push(eur(v)); }
   if (soll.bedarf != null && bedarfApp(r) != null) teile.push('Bedarf ' + eur(bedarfApp(r)));
   return { ok: gruende.length === 0, gruende, app: teile.join(', '), ist: { level: r.level, betrag: s ? (s.b != null ? s.b : s.a) : null } };
 }
@@ -272,4 +274,4 @@ function grenzPruefung(f, rechentagStandard) {
   return probleme;
 }
 
-module.exports = { pruefeAlle, daten, DATEI, ERLAUBT, FASSUNGEN, NAME, LEISTUNG, WORT, sichtbar, VK, UMFAENGE, ROOT, NUR_PFLEGE, nurPflegeAngaben, grenzAngaben, grenzPruefung, pfadWert, rechentagVon, R: R0, bfText, bekanntPasst };
+module.exports = { pruefeAlle, daten, DATEI, ERLAUBT, FASSUNGEN, NAME, LEISTUNG, WORT, sichtbar, VK, UMFAENGE, ROOT, NUR_PFLEGE, nurPflegeAngaben, grenzAngaben, grenzPruefung, pfadWert, rechentagVon, R: R0, bfText, bekanntPasst, txEintrag };

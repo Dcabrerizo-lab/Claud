@@ -1,0 +1,1664 @@
+{
+ "hinweis": "Fallbibliothek Neucode (F800–F899): Fälle für Regelcode, der am 12.12.2026 ohne eigene Fälle hinzukam (WBS-Landeswerte und -Stufen HH/SL/SN/BE/MV/NW/SH/TH/RP/ST, Rundung). Angelegt nach der Mutationsmessung vom 12.12.2026 (eigene Quote 42,6 % < 43,1 %): jeder Fall fängt überlebende Mutationen. Sollwerte nur aus Landesrecht, amtlichen Merkblättern und Landesseiten (Abruf 12.12.2026), nie aus src/. Stufen-Grenzen prüft werte mit nr (n-te Stufe, test/fallbibliothek/pruefe.js).",
+ "faelle": [
+  {
+   "id": "F800",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Sachsen, 1 Person: Brutto genau auf der zweiten Einkommensgrenze 23.640 €",
+   "grenzfall": "WBS Sachsen zweite Einkommensgrenze 1 Person (genau darauf)",
+   "grenze": "WBS Sachsen zweite Einkommensgrenze 1 Person",
+   "seite": "auf",
+   "grenzwert": 23640,
+   "pruefWert": 23640,
+   "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 1970 × 12 = 23640 €",
+   "beschreibung": "Sachsen: § 1 SächsEinkGrenzVO erste Grenze 20.520 / 30.780 / 7.011 / 855 €, § 2 zweite Grenze 23.640 / 35.460 / 8.077 / 985 € (je weitere Person, je Kind). Allein, Lohn 1.970 € brutto im Monat = 23.640 € im Jahr: über der ersten Grenze (möglich), genau auf der zweiten Grenze (§ 2: 23.640 €). Das Brutto ist nie kleiner als das Gesamteinkommen, also erfüllt es die zweite Grenze sicher: Hinweis „mit deinem Bruttoeinkommen erfüllst du wahrscheinlich …“. Stufen: 20.520 € und 23.640 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "SN",
+    "brutto": 1970,
+    "netto": 1379
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 20520
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 23640
+      }
+     ],
+     "mitText": [
+      "wbs.stufeDu"
+     ],
+     "ohneText": [
+      "wbs.stufeVielleicht"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verordnung",
+     "quelle": "§ 1 Sächsische Einkommensgrenzen-Verordnung vom 2.12.2025 (SächsGVBl. S. 445), in Kraft 1.1.2026",
+     "url": "https://www.revosax.sachsen.de/vorschrift/21430-Saechsische-Einkommensgrenzen-Verordnung",
+     "abruf": "2026-12-12",
+     "fundstelle": "Erste Einkommensgrenze: Ein-Personen-Haushalt 20 520 Euro, Zwei-Personen-Haushalt 30 780 Euro, je weitere Person 7 011 Euro, je Kind weitere 855 Euro (Zweite Einkommensgrenze § 2: 23 640 / 35 460 / 8 077 / 985)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F801",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Sachsen, 1 Person: Brutto 12 Cent über der zweiten Einkommensgrenze 23.640 €",
+   "grenzfall": "WBS Sachsen zweite Einkommensgrenze 1 Person (knapp darüber)",
+   "grenze": "WBS Sachsen zweite Einkommensgrenze 1 Person",
+   "seite": "über",
+   "grenzwert": 23640,
+   "pruefWert": 23640.12,
+   "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 1970.01 × 12 = 23640.12 €",
+   "beschreibung": "Sachsen: § 1 SächsEinkGrenzVO erste Grenze 20.520 / 30.780 / 7.011 / 855 €, § 2 zweite Grenze 23.640 / 35.460 / 8.077 / 985 € (je weitere Person, je Kind). Allein, Lohn 1.970,01 € brutto im Monat = 23.640,12 € im Jahr: über der zweiten Grenze 23.640 €. Das Brutto erfüllt keine Stufe sicher (kein „wahrscheinlich“-Hinweis zur Stufe); nach den Abzügen des Amts (Arbeitnehmer-Pauschbetrag, höchstens 30 %) kann die erste Grenze reichen: Hinweis „vielleicht“.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "SN",
+    "brutto": 1970.01,
+    "netto": 1379
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "mitText": [
+      "wbs.stufeVielleicht"
+     ],
+     "ohneText": [
+      "wbs.stufeDu"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verordnung",
+     "quelle": "§ 1 Sächsische Einkommensgrenzen-Verordnung vom 2.12.2025 (SächsGVBl. S. 445), in Kraft 1.1.2026",
+     "url": "https://www.revosax.sachsen.de/vorschrift/21430-Saechsische-Einkommensgrenzen-Verordnung",
+     "abruf": "2026-12-12",
+     "fundstelle": "Erste Einkommensgrenze: Ein-Personen-Haushalt 20 520 Euro, Zwei-Personen-Haushalt 30 780 Euro, je weitere Person 7 011 Euro, je Kind weitere 855 Euro (Zweite Einkommensgrenze § 2: 23 640 / 35 460 / 8 077 / 985)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 1 Buchst. a: Arbeitnehmer-Pauschbetrag 1.230 Euro"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 Abs. 1 WoFG (entsprechend Landesrecht)",
+     "url": "https://www.gesetze-im-internet.de/wofg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "pauschal je 10 % Abzug für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung und zur Rentenversicherung, zusammen höchstens 30 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F802",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Sachsen, Paar: Brutto genau auf der zweiten Einkommensgrenze 35.460 €",
+   "grenzfall": "WBS Sachsen zweite Einkommensgrenze Paar (genau darauf)",
+   "grenze": "WBS Sachsen zweite Einkommensgrenze Paar",
+   "seite": "auf",
+   "grenzwert": 35460,
+   "pruefWert": 35460,
+   "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 2955 × 12 = 35460 €",
+   "beschreibung": "Sachsen: § 1 SächsEinkGrenzVO erste Grenze 20.520 / 30.780 / 7.011 / 855 €, § 2 zweite Grenze 23.640 / 35.460 / 8.077 / 985 € (je weitere Person, je Kind). Paar ohne Kinder, ein Lohn 2.955 € brutto im Monat = 35.460 € im Jahr: über der ersten Grenze 30.780 €, genau auf der zweiten Grenze 35.460 €: Stufen-Hinweis „wahrscheinlich“. Stufen: 30.780 € und 35.460 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 2,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "SN",
+    "brutto": 2955,
+    "netto": 2068
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 30780
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 35460
+      }
+     ],
+     "mitText": [
+      "wbs.stufeDu"
+     ],
+     "ohneText": [
+      "wbs.stufeVielleicht"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verordnung",
+     "quelle": "§ 1 Sächsische Einkommensgrenzen-Verordnung vom 2.12.2025 (SächsGVBl. S. 445), in Kraft 1.1.2026",
+     "url": "https://www.revosax.sachsen.de/vorschrift/21430-Saechsische-Einkommensgrenzen-Verordnung",
+     "abruf": "2026-12-12",
+     "fundstelle": "Erste Einkommensgrenze: Ein-Personen-Haushalt 20 520 Euro, Zwei-Personen-Haushalt 30 780 Euro, je weitere Person 7 011 Euro, je Kind weitere 855 Euro (Zweite Einkommensgrenze § 2: 23 640 / 35 460 / 8 077 / 985)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F803",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Sachsen, Paar: Brutto 12 Cent über der zweiten Einkommensgrenze 35.460 €",
+   "grenzfall": "WBS Sachsen zweite Einkommensgrenze Paar (knapp darüber)",
+   "grenze": "WBS Sachsen zweite Einkommensgrenze Paar",
+   "seite": "über",
+   "grenzwert": 35460,
+   "pruefWert": 35460.12,
+   "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 2955.01 × 12 = 35460.12 €",
+   "beschreibung": "Sachsen: § 1 SächsEinkGrenzVO erste Grenze 20.520 / 30.780 / 7.011 / 855 €, § 2 zweite Grenze 23.640 / 35.460 / 8.077 / 985 € (je weitere Person, je Kind). Paar, Lohn 2.955,01 € im Monat = 35.460,12 € im Jahr: über der zweiten Grenze. Kein sicherer Stufen-Hinweis; nach den Abzügen kann die erste Grenze reichen.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 2,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "SN",
+    "brutto": 2955.01,
+    "netto": 2069
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "mitText": [
+      "wbs.stufeVielleicht"
+     ],
+     "ohneText": [
+      "wbs.stufeDu"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verordnung",
+     "quelle": "§ 1 Sächsische Einkommensgrenzen-Verordnung vom 2.12.2025 (SächsGVBl. S. 445), in Kraft 1.1.2026",
+     "url": "https://www.revosax.sachsen.de/vorschrift/21430-Saechsische-Einkommensgrenzen-Verordnung",
+     "abruf": "2026-12-12",
+     "fundstelle": "Erste Einkommensgrenze: Ein-Personen-Haushalt 20 520 Euro, Zwei-Personen-Haushalt 30 780 Euro, je weitere Person 7 011 Euro, je Kind weitere 855 Euro (Zweite Einkommensgrenze § 2: 23 640 / 35 460 / 8 077 / 985)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 1 Buchst. a: Arbeitnehmer-Pauschbetrag 1.230 Euro"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 Abs. 1 WoFG (entsprechend Landesrecht)",
+     "url": "https://www.gesetze-im-internet.de/wofg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "pauschal je 10 % Abzug für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung und zur Rentenversicherung, zusammen höchstens 30 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F804",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Sachsen, allein mit 2 Kindern: Brutto genau auf der zweiten Einkommensgrenze 45.507 €",
+   "grenzfall": "WBS Sachsen zweite Einkommensgrenze 1 Erwachsener + 2 Kinder (genau darauf)",
+   "grenze": "WBS Sachsen zweite Einkommensgrenze 1 Erwachsener + 2 Kinder",
+   "seite": "auf",
+   "grenzwert": 45507,
+   "pruefWert": 45507.0,
+   "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 3792.25 × 12 = 45507.0 €",
+   "beschreibung": "Sachsen: § 1 SächsEinkGrenzVO erste Grenze 20.520 / 30.780 / 7.011 / 855 €, § 2 zweite Grenze 23.640 / 35.460 / 8.077 / 985 € (je weitere Person, je Kind). 1 Erwachsener + 2 Kinder (3 Personen): erste Grenze 30.780 + 7.011 + 2 × 855 = 39.501 €, zweite Grenze 35.460 + 8.077 + 2 × 985 = 45.507 €. Lohn 3.792,25 € im Monat = 45.507 € im Jahr: genau auf der zweiten Grenze, Stufen-Hinweis „wahrscheinlich“. Die App zeigt die Stufengrenzen auf 10 € gerundet: 39.500 € und 45.510 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 2,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "SN",
+    "kidsAlter": true,
+    "brutto": 3792.25,
+    "netto": 2655
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 39500
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 45510
+      }
+     ],
+     "mitText": [
+      "wbs.stufeDu"
+     ],
+     "ohneText": [
+      "wbs.stufeVielleicht"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verordnung",
+     "quelle": "§ 1 Sächsische Einkommensgrenzen-Verordnung vom 2.12.2025 (SächsGVBl. S. 445), in Kraft 1.1.2026",
+     "url": "https://www.revosax.sachsen.de/vorschrift/21430-Saechsische-Einkommensgrenzen-Verordnung",
+     "abruf": "2026-12-12",
+     "fundstelle": "Erste Einkommensgrenze: Ein-Personen-Haushalt 20 520 Euro, Zwei-Personen-Haushalt 30 780 Euro, je weitere Person 7 011 Euro, je Kind weitere 855 Euro (Zweite Einkommensgrenze § 2: 23 640 / 35 460 / 8 077 / 985)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F805",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Sachsen, allein mit 2 Kindern: Brutto 12 Cent über der zweiten Einkommensgrenze 45.507 €",
+   "grenzfall": "WBS Sachsen zweite Einkommensgrenze 1 Erwachsener + 2 Kinder (knapp darüber)",
+   "grenze": "WBS Sachsen zweite Einkommensgrenze 1 Erwachsener + 2 Kinder",
+   "seite": "über",
+   "grenzwert": 45507,
+   "pruefWert": 45507.12,
+   "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 3792.26 × 12 = 45507.12 €",
+   "beschreibung": "Sachsen: § 1 SächsEinkGrenzVO erste Grenze 20.520 / 30.780 / 7.011 / 855 €, § 2 zweite Grenze 23.640 / 35.460 / 8.077 / 985 € (je weitere Person, je Kind). 1 Erwachsener + 2 Kinder: zweite Grenze 35.460 + 8.077 + 2 × 985 = 45.507 €. Lohn 3.792,26 € im Monat = 45.507,12 € im Jahr: darüber, kein sicherer Stufen-Hinweis; nach den Abzügen kann die erste Grenze (39.501 €) reichen.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 2,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "SN",
+    "kidsAlter": true,
+    "brutto": 3792.26,
+    "netto": 2655
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "mitText": [
+      "wbs.stufeVielleicht"
+     ],
+     "ohneText": [
+      "wbs.stufeDu"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verordnung",
+     "quelle": "§ 1 Sächsische Einkommensgrenzen-Verordnung vom 2.12.2025 (SächsGVBl. S. 445), in Kraft 1.1.2026",
+     "url": "https://www.revosax.sachsen.de/vorschrift/21430-Saechsische-Einkommensgrenzen-Verordnung",
+     "abruf": "2026-12-12",
+     "fundstelle": "Erste Einkommensgrenze: Ein-Personen-Haushalt 20 520 Euro, Zwei-Personen-Haushalt 30 780 Euro, je weitere Person 7 011 Euro, je Kind weitere 855 Euro (Zweite Einkommensgrenze § 2: 23 640 / 35 460 / 8 077 / 985)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 1 Buchst. a: Arbeitnehmer-Pauschbetrag 1.230 Euro"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 Abs. 1 WoFG (entsprechend Landesrecht)",
+     "url": "https://www.gesetze-im-internet.de/wofg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "pauschal je 10 % Abzug für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung und zur Rentenversicherung, zusammen höchstens 30 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F806",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Sachsen, 1 Person 42.000 € brutto: auch über der zweiten Einkommensgrenze",
+   "beschreibung": "Sachsen: § 1 SächsEinkGrenzVO erste Grenze 20.520 / 30.780 / 7.011 / 855 €, § 2 zweite Grenze 23.640 / 35.460 / 8.077 / 985 € (je weitere Person, je Kind). Allein, Lohn 3.500 € im Monat = 42.000 € im Jahr. Auch nach Arbeitnehmer-Pauschbetrag (1.230 €) und höchstens 30 % Abzug bleiben (42.000 − 1.230) × 0,7 = 28.539 € > 23.640 € (zweite und höchste Grenze, § 2 SächsEinkGrenzVO): unwahrscheinlich; die App nennt die höchste Grenze 23.640 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "SN",
+    "brutto": 3500,
+    "netto": 2450
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "unwahrscheinlich",
+     "werte": [
+      {
+       "text": "wbs.landHoch",
+       "feld": "grenze",
+       "soll": 23640
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Verordnung",
+     "quelle": "§ 1 Sächsische Einkommensgrenzen-Verordnung vom 2.12.2025 (SächsGVBl. S. 445), in Kraft 1.1.2026",
+     "url": "https://www.revosax.sachsen.de/vorschrift/21430-Saechsische-Einkommensgrenzen-Verordnung",
+     "abruf": "2026-12-12",
+     "fundstelle": "Erste Einkommensgrenze: Ein-Personen-Haushalt 20 520 Euro, Zwei-Personen-Haushalt 30 780 Euro, je weitere Person 7 011 Euro, je Kind weitere 855 Euro (Zweite Einkommensgrenze § 2: 23 640 / 35 460 / 8 077 / 985)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 1 Buchst. a: Arbeitnehmer-Pauschbetrag 1.230 Euro"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 Abs. 1 WoFG (entsprechend Landesrecht)",
+     "url": "https://www.gesetze-im-internet.de/wofg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "pauschal je 10 % Abzug für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung und zur Rentenversicherung, zusammen höchstens 30 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F807",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Mecklenburg-Vorpommern, Paar: Brutto genau auf der Grenze des 2. Förderwegs 40.500 €",
+   "grenzfall": "WBS Mecklenburg-Vorpommern 2. Förderweg Paar (genau darauf)",
+   "grenze": "WBS Mecklenburg-Vorpommern 2. Förderweg Paar",
+   "seite": "auf",
+   "grenzwert": 40500,
+   "pruefWert": 40500,
+   "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 3375 × 12 = 40500 €",
+   "beschreibung": "Mecklenburg-Vorpommern (Hansestadt Rostock, Infoblatt 07/2026): 1. Förderweg 25.800 / 38.700 / je weitere Person 8.800 / je Kind 1.500 €; 2. Förderweg 27.000 / 40.500 / 9.200 / 1.500 €. Paar, Lohn 3.375 € im Monat = 40.500 € im Jahr: über dem 1. Förderweg 38.700 € (möglich), genau auf dem 2. Förderweg 40.500 €: Stufen-Hinweis „wahrscheinlich“. Stufen 38.700 € und 40.500 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 2,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "MV",
+    "brutto": 3375,
+    "netto": 2362
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 38700
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 40500
+      }
+     ],
+     "mitText": [
+      "wbs.stufeDu"
+     ],
+     "ohneText": [
+      "wbs.stufeVielleicht"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliches Merkblatt",
+     "quelle": "Hanse- und Universitätsstadt Rostock, Informationsblatt zum Wohnberechtigungsschein (Stand 09.07.2026; § 9 Abs. 2 WoFG i. V. m. Einkommensgrenzenverordnung M-V)",
+     "url": "https://rathaus.rostock.de/media/rostock_01.a.4984.de/datei/Informationsblatt%20zum%20Wohnberechtigungsschein.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "1. Förderweg: 25.800 / 38.700 / je weitere Person 8.800 / Kind unter 18 1.500 EUR; 2. Förderweg: 27.000 / 40.500 / 9.200 / 1.500 EUR"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F808",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Mecklenburg-Vorpommern, Paar: Brutto 12 Cent über dem 2. Förderweg 40.500 €",
+   "grenzfall": "WBS Mecklenburg-Vorpommern 2. Förderweg Paar (knapp darüber)",
+   "grenze": "WBS Mecklenburg-Vorpommern 2. Förderweg Paar",
+   "seite": "über",
+   "grenzwert": 40500,
+   "pruefWert": 40500.12,
+   "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 3375.01 × 12 = 40500.12 €",
+   "beschreibung": "Mecklenburg-Vorpommern (Hansestadt Rostock, Infoblatt 07/2026): 1. Förderweg 25.800 / 38.700 / je weitere Person 8.800 / je Kind 1.500 €; 2. Förderweg 27.000 / 40.500 / 9.200 / 1.500 €. Paar, Lohn 3.375,01 € im Monat = 40.500,12 € im Jahr: über dem 2. Förderweg, kein sicherer Stufen-Hinweis; nach den Abzügen kann der 1. Förderweg reichen.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 2,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "MV",
+    "brutto": 3375.01,
+    "netto": 2363
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "mitText": [
+      "wbs.stufeVielleicht"
+     ],
+     "ohneText": [
+      "wbs.stufeDu"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliches Merkblatt",
+     "quelle": "Hanse- und Universitätsstadt Rostock, Informationsblatt zum Wohnberechtigungsschein (Stand 09.07.2026; § 9 Abs. 2 WoFG i. V. m. Einkommensgrenzenverordnung M-V)",
+     "url": "https://rathaus.rostock.de/media/rostock_01.a.4984.de/datei/Informationsblatt%20zum%20Wohnberechtigungsschein.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "1. Förderweg: 25.800 / 38.700 / je weitere Person 8.800 / Kind unter 18 1.500 EUR; 2. Förderweg: 27.000 / 40.500 / 9.200 / 1.500 EUR"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 1 Buchst. a: Arbeitnehmer-Pauschbetrag 1.230 Euro"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 Abs. 1 WoFG (entsprechend Landesrecht)",
+     "url": "https://www.gesetze-im-internet.de/wofg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "pauschal je 10 % Abzug für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung und zur Rentenversicherung, zusammen höchstens 30 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F809",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Mecklenburg-Vorpommern, Paar mit 3 Kindern: Brutto genau auf dem 2. Förderweg 72.600 €",
+   "grenzfall": "WBS Mecklenburg-Vorpommern 2. Förderweg Paar mit 3 Kindern (genau darauf)",
+   "grenze": "WBS Mecklenburg-Vorpommern 2. Förderweg Paar mit 3 Kindern",
+   "seite": "auf",
+   "grenzwert": 72600,
+   "pruefWert": 72600,
+   "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 6050 × 12 = 72600 €",
+   "beschreibung": "Mecklenburg-Vorpommern (Hansestadt Rostock, Infoblatt 07/2026): 1. Förderweg 25.800 / 38.700 / je weitere Person 8.800 / je Kind 1.500 €; 2. Förderweg 27.000 / 40.500 / 9.200 / 1.500 €. 2 Erwachsene + 3 Kinder (5 Personen): 1. Förderweg 38.700 + 3 × 8.800 + 3 × 1.500 = 69.600 €, 2. Förderweg 40.500 + 3 × 9.200 + 3 × 1.500 = 72.600 €. Lohn 6.050 € im Monat = 72.600 € im Jahr: genau auf dem 2. Förderweg, Stufen-Hinweis „wahrscheinlich“.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 3,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "MV",
+    "kidsAlter": true,
+    "brutto": 6050,
+    "netto": 4235
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 69600
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 72600
+      }
+     ],
+     "mitText": [
+      "wbs.stufeDu"
+     ],
+     "ohneText": [
+      "wbs.stufeVielleicht"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliches Merkblatt",
+     "quelle": "Hanse- und Universitätsstadt Rostock, Informationsblatt zum Wohnberechtigungsschein (Stand 09.07.2026; § 9 Abs. 2 WoFG i. V. m. Einkommensgrenzenverordnung M-V)",
+     "url": "https://rathaus.rostock.de/media/rostock_01.a.4984.de/datei/Informationsblatt%20zum%20Wohnberechtigungsschein.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "1. Förderweg: 25.800 / 38.700 / je weitere Person 8.800 / Kind unter 18 1.500 EUR; 2. Förderweg: 27.000 / 40.500 / 9.200 / 1.500 EUR"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F810",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Mecklenburg-Vorpommern, Paar mit 3 Kindern: Brutto 12 Cent über dem 2. Förderweg 72.600 €",
+   "grenzfall": "WBS Mecklenburg-Vorpommern 2. Förderweg Paar mit 3 Kindern (knapp darüber)",
+   "grenze": "WBS Mecklenburg-Vorpommern 2. Förderweg Paar mit 3 Kindern",
+   "seite": "über",
+   "grenzwert": 72600,
+   "pruefWert": 72600.12,
+   "pruefRechnung": "Jahresbrutto = eingaben.brutto × 12 = 6050.01 × 12 = 72600.12 €",
+   "beschreibung": "Mecklenburg-Vorpommern (Hansestadt Rostock, Infoblatt 07/2026): 1. Förderweg 25.800 / 38.700 / je weitere Person 8.800 / je Kind 1.500 €; 2. Förderweg 27.000 / 40.500 / 9.200 / 1.500 €. 2 Erwachsene + 3 Kinder: 2. Förderweg 72.600 €. Lohn 6.050,01 € im Monat = 72.600,12 € im Jahr: darüber, kein sicherer Stufen-Hinweis.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 2,
+    "kids": 3,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "MV",
+    "kidsAlter": true,
+    "brutto": 6050.01,
+    "netto": 4235
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "mitText": [
+      "wbs.stufeVielleicht"
+     ],
+     "ohneText": [
+      "wbs.stufeDu"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliches Merkblatt",
+     "quelle": "Hanse- und Universitätsstadt Rostock, Informationsblatt zum Wohnberechtigungsschein (Stand 09.07.2026; § 9 Abs. 2 WoFG i. V. m. Einkommensgrenzenverordnung M-V)",
+     "url": "https://rathaus.rostock.de/media/rostock_01.a.4984.de/datei/Informationsblatt%20zum%20Wohnberechtigungsschein.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "1. Förderweg: 25.800 / 38.700 / je weitere Person 8.800 / Kind unter 18 1.500 EUR; 2. Förderweg: 27.000 / 40.500 / 9.200 / 1.500 EUR"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 1 Buchst. a: Arbeitnehmer-Pauschbetrag 1.230 Euro"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 Abs. 1 WoFG (entsprechend Landesrecht)",
+     "url": "https://www.gesetze-im-internet.de/wofg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "pauschal je 10 % Abzug für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung und zur Rentenversicherung, zusammen höchstens 30 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F811",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Mecklenburg-Vorpommern, 1 Person 48.000 € brutto: auch über dem 2. Förderweg",
+   "beschreibung": "Mecklenburg-Vorpommern (Hansestadt Rostock, Infoblatt 07/2026): 1. Förderweg 25.800 / 38.700 / je weitere Person 8.800 / je Kind 1.500 €; 2. Förderweg 27.000 / 40.500 / 9.200 / 1.500 €. Allein, Lohn 4.000 € im Monat = 48.000 € im Jahr; nach Pauschbetrag und höchstens 30 %: (48.000 − 1.230) × 0,7 = 32.739 € > 27.000 € (2. Förderweg): unwahrscheinlich; die App nennt die höchste Grenze 27.000 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "MV",
+    "brutto": 4000,
+    "netto": 2800
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "unwahrscheinlich",
+     "werte": [
+      {
+       "text": "wbs.landHoch",
+       "feld": "grenze",
+       "soll": 27000
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliches Merkblatt",
+     "quelle": "Hanse- und Universitätsstadt Rostock, Informationsblatt zum Wohnberechtigungsschein (Stand 09.07.2026; § 9 Abs. 2 WoFG i. V. m. Einkommensgrenzenverordnung M-V)",
+     "url": "https://rathaus.rostock.de/media/rostock_01.a.4984.de/datei/Informationsblatt%20zum%20Wohnberechtigungsschein.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "1. Förderweg: 25.800 / 38.700 / je weitere Person 8.800 / Kind unter 18 1.500 EUR; 2. Förderweg: 27.000 / 40.500 / 9.200 / 1.500 EUR"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 1 Buchst. a: Arbeitnehmer-Pauschbetrag 1.230 Euro"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 Abs. 1 WoFG (entsprechend Landesrecht)",
+     "url": "https://www.gesetze-im-internet.de/wofg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "pauschal je 10 % Abzug für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung und zur Rentenversicherung, zusammen höchstens 30 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F812",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Berlin, 1 Person 18.000 €: alle vier Stufen WBS 140 / 160 / 180 / 220",
+   "beschreibung": "Berlin (Berliner Mietratgeber): WBS 140 16.800 €, WBS 160 19.200 €, WBS 180 21.600 €, WBS 220 26.400 € für 1 Person. Allein, Lohn 1.500 € im Monat = 18.000 € im Jahr: über WBS 140 (möglich). Die App nennt alle vier Stufen mit ihren Grenzen.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "BE",
+    "brutto": 1500,
+    "netto": 1050
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 16800
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 19200
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 3,
+       "soll": 21600
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 4,
+       "soll": 26400
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliche Landesseite",
+     "quelle": "Senatsverwaltung für Stadtentwicklung, Bauen und Wohnen Berlin, Berliner Mietratgeber: Wohnberechtigungsschein",
+     "url": "https://www.berlin.de/sen/wohnen/wissen-fuer-mieter/berliner-mietratgeber/wohnberechtigungsschein/",
+     "abruf": "2026-12-12",
+     "fundstelle": "WBS 140 (§ 9 Abs. 2 WoFG + 40 %): 16.800 € / 25.200 € / je weitere Person 5.740 € / je Kind 700 €; WBS 160: 19.200 / 28.800 / 6.560 / 800; WBS 180: 21.600 / 32.400 / 7.380 / 900; WBS 220 (+120 %): 26.400 / 39.600 / 9.020 / 1.100"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F813",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Hamburg, 1 Person 20.400 €: Stufen 1. / 2. / 3. Förderweg",
+   "beschreibung": "Hamburg: § 8 Abs. 2 HmbWoFG 12.000 € für 1 Person; 1. Förderweg +60 % = 19.200 €, 2. Förderweg +100 % = 24.000 €, 3. Förderweg +140 % = 28.800 € (Fachanweisung Nr. 15.3.2). Allein, Lohn 1.700 € im Monat = 20.400 € im Jahr: über dem 1. Förderweg (möglich), die App nennt die drei Stufen.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "HH",
+    "brutto": 1700,
+    "netto": 1190
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 19200
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 24000
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 3,
+       "soll": 28800
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliches Merkblatt",
+     "quelle": "Hamburgische Investitions- und Förderbank (IFB Hamburg), Einkommensvoraussetzungen bei einkommensabhängiger Förderung (Stand 01.07.2022)",
+     "url": "https://ifbhh.de/api/services/document/754",
+     "abruf": "2026-12-12",
+     "fundstelle": "§ 8 Abs. 2 HmbWoFG: „Die Einkommensgrenze nach Satz 1 erhöht sich für jedes zum Haushalt gehörende Kind … um weitere 1000 Euro.“ Tabelle Basiswert: 1 Erw. + 1 Ki. 19.000, 2 Erw. + 1 Ki. 23.100, 2 Erw. + 2 Ki. 28.200"
+    },
+    {
+     "art": "Amtliche Landesseite",
+     "quelle": "hamburg.de, Behörde für Stadtentwicklung und Wohnen: Sozialwohnungen",
+     "url": "https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/themen/wohnen/wohnfoerderung/sozialwohnungen-377576",
+     "abruf": "2026-12-12",
+     "fundstelle": "1. Förderweg: Alleinstehende 19.200 €, 2 Personen 28.800 € netto im Jahr, je weitere Person (mit Kind) rund 8.100 € (= 6.560 + 1.600); 3. Förderweg: Alleinstehende 28.800 €"
+    },
+    {
+     "art": "Fachanweisung",
+     "quelle": "BSW Hamburg, Fachanweisung Wohnraumförderung/Wohnraumbindung",
+     "url": "https://www.hamburg.de/resource/blob/159146/abfe7dd6b7ff1790af0e800beb1d2332/fachanweisung-wohnraumfoerderung-wohnraumbindung-data.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 3.4: Einkommensgrenzen des § 8 Abs. 2 HmbWoFG plus 60 v.H.; Nr. 15.3.2: Stufen über 60 v.H. (1. FW), 100 v.H. (2. FW), 140 v.H."
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F814",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Nordrhein-Westfalen, 1 Person 24.000 €: Einkommensgruppen A und B",
+   "beschreibung": "NRW (Einkommenserlass Wohnen): Gruppe A 23.540 € für 1 Person, Gruppe B +40 % = 32.956 €. Allein, Lohn 2.000 € im Monat = 24.000 € im Jahr: über Gruppe A (möglich). Stufen 23.540 € und 32.956 € (App rundet die Stufen auf 10 €: 32.960 €).",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "NW",
+    "brutto": 2000,
+    "netto": 1400
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 23540
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 32960
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Erlass",
+     "quelle": "Einkommenserlass Wohnen NRW (MB.NRW. 2025 S. 943)",
+     "url": "https://recht.nrw.de/system/files/pdf/state-law-ministerial-gazette/2025/10/17/943c91/2025-10-01-eewo-nrw-einkommenserlass-wohnen-nordrh.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1 ab 1.1.2025: 1-Personenhaushalt 23 540 Euro, 2-Personenhaushalt 28 350 Euro, zuzüglich je weitere Person 6 530 Euro; je Kind weitere 860 Euro"
+    },
+    {
+     "art": "Erlass",
+     "quelle": "Änderung Einkommenserlass, MB.NRW. 2026 Nr. 82",
+     "url": "https://recht.nrw.de/system/files/pdf/announcement/2026/03/31/2865ea/mb-nrw-2026-nr-82.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1.3: beträgt aktuell 23 540 / 28 350 / 6 530 Euro (unverändert)"
+    },
+    {
+     "art": "Verwaltungsvorschrift",
+     "quelle": "Ministerialblatt NRW 2026 Nr. 82 (Einkommenserlass Wohnen, Änderung vom 23.03.2026)",
+     "url": "https://recht.nrw.de/system/files/pdf/announcement/2026/03/31/2865ea/mb-nrw-2026-nr-82.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1.3: 23.540 € für einen Einpersonenhaushalt; Gruppe B: +40 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F815",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Nordrhein-Westfalen, 1 Person 54.000 €: über Einkommensgruppe B 32.956 €",
+   "beschreibung": "NRW: Gruppe B = 23.540 € × 1,4 = 32.956 €. Allein, Lohn 4.500 € im Monat = 54.000 € im Jahr; nach Pauschbetrag und höchstens 30 %: (54.000 − 1.230) × 0,7 = 36.939 € > 32.956 €: unwahrscheinlich; die App nennt die höchste Grenze 32.956 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "NW",
+    "brutto": 4500,
+    "netto": 3150
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "unwahrscheinlich",
+     "werte": [
+      {
+       "text": "wbs.landHoch",
+       "feld": "grenze",
+       "soll": 32956
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Erlass",
+     "quelle": "Einkommenserlass Wohnen NRW (MB.NRW. 2025 S. 943)",
+     "url": "https://recht.nrw.de/system/files/pdf/state-law-ministerial-gazette/2025/10/17/943c91/2025-10-01-eewo-nrw-einkommenserlass-wohnen-nordrh.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1 ab 1.1.2025: 1-Personenhaushalt 23 540 Euro, 2-Personenhaushalt 28 350 Euro, zuzüglich je weitere Person 6 530 Euro; je Kind weitere 860 Euro"
+    },
+    {
+     "art": "Erlass",
+     "quelle": "Änderung Einkommenserlass, MB.NRW. 2026 Nr. 82",
+     "url": "https://recht.nrw.de/system/files/pdf/announcement/2026/03/31/2865ea/mb-nrw-2026-nr-82.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1.3: beträgt aktuell 23 540 / 28 350 / 6 530 Euro (unverändert)"
+    },
+    {
+     "art": "Verwaltungsvorschrift",
+     "quelle": "Ministerialblatt NRW 2026 Nr. 82 (Einkommenserlass Wohnen, Änderung vom 23.03.2026)",
+     "url": "https://recht.nrw.de/system/files/pdf/announcement/2026/03/31/2865ea/mb-nrw-2026-nr-82.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nr. 1.3: 23.540 € für einen Einpersonenhaushalt; Gruppe B: +40 %"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 1 Buchst. a: Arbeitnehmer-Pauschbetrag 1.230 Euro"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 Abs. 1 WoFG (entsprechend Landesrecht)",
+     "url": "https://www.gesetze-im-internet.de/wofg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "pauschal je 10 % Abzug für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung und zur Rentenversicherung, zusammen höchstens 30 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F816",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Schleswig-Holstein, 1 Person 24.000 €: 1. / 2. / 3. Förderweg",
+   "beschreibung": "Schleswig-Holstein, Einkommensgrenzen 2026: 1 Person 23.000 €, +20 % = 27.600 €, +40 % = 32.200 €. Allein, Lohn 2.000 € im Monat = 24.000 € im Jahr: über dem 1. Förderweg (möglich); Stufen 23.000 / 27.600 / 32.200 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "SH",
+    "brutto": 2000,
+    "netto": 1400
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 23000
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 27600
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 3,
+       "soll": 32200
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliche Landesseite",
+     "quelle": "Schleswig-Holstein, Anlage 1 Einkommensgrenzen 2026 (ab 6. Januar 2026)",
+     "url": "https://transparenz.schleswig-holstein.de/dataset/cc6f7aed-dd80-444d-94b4-468fe9d64ece/resource/8e11315d-a9a5-4e59-9ffb-fb55ed29d57b/download/anl.-1_einkommensgrenzen_2026.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Tabelle Einkommensgrenze / +20 % / +40 %: 1 Person 23.000 / 27.600 / 32.200; 2 Erwachsene 32.000 / 38.400 / 44.800; 1 Erwachsener + 1 Kind 32.800 / 39.360 / 45.920; 2 Erwachsene + 2 Kinder 45.500 / 54.600 / 63.700 EUR"
+    },
+    {
+     "art": "Erlass",
+     "quelle": "Schleswig-Holstein, Anlage zum Dynamisierungserlass 2025 (Einkommensgrenzen ab 1.1.2025)",
+     "url": "https://transparenz.schleswig-holstein.de/dataset/f5e2b805-a3e7-4fe5-8b2e-5280bd1fbd18/resource/ba4468c3-3264-494b-ac86-e4860294c759/download/anlage-zum-dynamisierungserlass-2025.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "1. Förderweg: 1 Person 23.000 € (19.945,94), 2 Erwachsene 32.000 € (29.918,91), 2 Erwachsene + 1 Kind 37.700 € (37.675,67); 2./3. Förderweg bis 20 % bzw. 40 % darüber"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F817",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Schleswig-Holstein, allein mit 1 Kind 32.400 €: Grenze 32.800 €",
+   "beschreibung": "Schleswig-Holstein, Einkommensgrenzen 2026: 1 Erwachsener + 1 Kind 32.800 € (+20 % 39.360 €, +40 % 45.920 €). Lohn 2.700 € im Monat = 32.400 € im Jahr: nicht über 32.800 €, wahrscheinlich; Landesgrenze 32.800 €, Stufen 32.800 / 39.360 / 45.920 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {
+     "kindergeld": true
+    },
+    "adults": 1,
+    "kids": 1,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "SH",
+    "kidsAlter": true,
+    "brutto": 2700,
+    "netto": 1890
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "wbs.landGrenze",
+       "feld": "grenze",
+       "soll": 32800
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 32800
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 39360
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 3,
+       "soll": 45920
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliche Landesseite",
+     "quelle": "Schleswig-Holstein, Anlage 1 Einkommensgrenzen 2026 (ab 6. Januar 2026)",
+     "url": "https://transparenz.schleswig-holstein.de/dataset/cc6f7aed-dd80-444d-94b4-468fe9d64ece/resource/8e11315d-a9a5-4e59-9ffb-fb55ed29d57b/download/anl.-1_einkommensgrenzen_2026.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Tabelle Einkommensgrenze / +20 % / +40 %: 1 Person 23.000 / 27.600 / 32.200; 2 Erwachsene 32.000 / 38.400 / 44.800; 1 Erwachsener + 1 Kind 32.800 / 39.360 / 45.920; 2 Erwachsene + 2 Kinder 45.500 / 54.600 / 63.700 EUR"
+    },
+    {
+     "art": "Erlass",
+     "quelle": "Schleswig-Holstein, Anlage zum Dynamisierungserlass 2025 (Einkommensgrenzen ab 1.1.2025)",
+     "url": "https://transparenz.schleswig-holstein.de/dataset/f5e2b805-a3e7-4fe5-8b2e-5280bd1fbd18/resource/ba4468c3-3264-494b-ac86-e4860294c759/download/anlage-zum-dynamisierungserlass-2025.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "1. Förderweg: 1 Person 23.000 € (19.945,94), 2 Erwachsene 32.000 € (29.918,91), 2 Erwachsene + 1 Kind 37.700 € (37.675,67); 2./3. Förderweg bis 20 % bzw. 40 % darüber"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F818",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Thüringen, 1 Person 15.600 €: allgemeine Grenze und Förderrichtlinie",
+   "beschreibung": "Thüringen: § 10 ThürWoFG 14.400 € für 1 Person; Stadt Jena wendet 20.160 € an (= +40 %). Allein, Lohn 1.300 € im Monat = 15.600 € im Jahr: über 14.400 € (möglich); Stufen 14.400 € und 20.160 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "TH",
+    "brutto": 1300,
+    "netto": 910
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "möglich",
+     "werte": [
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 14400
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 2,
+       "soll": 20160
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliches Formular",
+     "quelle": "Thüringer Formularservice, Erläuterungen zur Einkommenserklärung (§ 10 ThürWoFG)",
+     "url": "https://thformular.thueringen.de/thueform/cfs/eject/pdf/101.pdf?MANDANTID=18&FORMUID=THUERBAU-008-TH-FL",
+     "abruf": "2026-12-12",
+     "fundstelle": "Einkommensgrenzen nach § 10 ThürWoFG: 1 Person 14.400 €, 2 Personen 21.600 €, jede weitere Person 5.000 €, je Kind zusätzlich 1.000 €"
+    },
+    {
+     "art": "Amtliches Merkblatt",
+     "quelle": "Stadt Jena, Merkblatt Wohnberechtigungsschein (Stand 06/2025; Einkommensgrenzen nach dem Thüringer Wohnraumfördergesetz)",
+     "url": "https://service.jena.de/system/files/2025-06/Merkblatt.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Einkommensgrenzen (netto): 1 Person 20.160,00 € im Jahr, 2 Personen 30.240,00 €, jede weitere Person 7.000,00 €; „Für jedes Kind (im Haushalt) erhöht sich die jährliche Einkommensgrenze um 1.400,00 €.“ (= § 10 ThürWoFG 14.400 / 21.600 / 5.000 / 1.000 € + 40 %)"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F819",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Thüringen, 1 Person 36.000 €: auch über 20.160 €",
+   "beschreibung": "Thüringen: höchste Grenze 20.160 € für 1 Person (Stadt Jena, = § 10 ThürWoFG + 40 %). Allein, Lohn 3.000 € im Monat = 36.000 € im Jahr; nach Pauschbetrag und höchstens 30 %: (36.000 − 1.230) × 0,7 = 24.339 € > 20.160 €: unwahrscheinlich; die App nennt die höchste Grenze 20.160 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "TH",
+    "brutto": 3000,
+    "netto": 2100
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "unwahrscheinlich",
+     "werte": [
+      {
+       "text": "wbs.landHoch",
+       "feld": "grenze",
+       "soll": 20160
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Amtliches Formular",
+     "quelle": "Thüringer Formularservice, Erläuterungen zur Einkommenserklärung (§ 10 ThürWoFG)",
+     "url": "https://thformular.thueringen.de/thueform/cfs/eject/pdf/101.pdf?MANDANTID=18&FORMUID=THUERBAU-008-TH-FL",
+     "abruf": "2026-12-12",
+     "fundstelle": "Einkommensgrenzen nach § 10 ThürWoFG: 1 Person 14.400 €, 2 Personen 21.600 €, jede weitere Person 5.000 €, je Kind zusätzlich 1.000 €"
+    },
+    {
+     "art": "Amtliches Merkblatt",
+     "quelle": "Stadt Jena, Merkblatt Wohnberechtigungsschein (Stand 06/2025; Einkommensgrenzen nach dem Thüringer Wohnraumfördergesetz)",
+     "url": "https://service.jena.de/system/files/2025-06/Merkblatt.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Einkommensgrenzen (netto): 1 Person 20.160,00 € im Jahr, 2 Personen 30.240,00 €, jede weitere Person 7.000,00 €; „Für jedes Kind (im Haushalt) erhöht sich die jährliche Einkommensgrenze um 1.400,00 €.“ (= § 10 ThürWoFG 14.400 / 21.600 / 5.000 / 1.000 € + 40 %)"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9a EStG",
+     "url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Satz 1 Nr. 1 Buchst. a: Arbeitnehmer-Pauschbetrag 1.230 Euro"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 16 Abs. 1 WoFG (entsprechend Landesrecht)",
+     "url": "https://www.gesetze-im-internet.de/wofg/__16.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "pauschal je 10 % Abzug für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung und zur Rentenversicherung, zusammen höchstens 30 %"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F820",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Rheinland-Pfalz, 1 Person 18.000 €: erste Stufe = allgemeine Grenze 20.000 €",
+   "beschreibung": "Rheinland-Pfalz (Bekanntmachung FM 12.12.2025): 1 Person 19.998,91 €, aufgerundet auf volle 100 € = 20.000 €. Allein, Lohn 1.500 € im Monat = 18.000 € im Jahr: wahrscheinlich; die erste Stufe (allgemeine Grenze) ist 20.000 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "RP",
+    "brutto": 1500,
+    "netto": 1050
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "wbs.landGrenze",
+       "feld": "grenze",
+       "soll": 20000
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 20000
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Bekanntmachung",
+     "quelle": "Ministerium der Finanzen Rheinland-Pfalz, Bekanntmachung vom 12.12.2025 zu § 13 LWoFG (Einkommensgrenze ab 2026)",
+     "url": "https://mkbwk.rlp.de/fileadmin/07/Bilder/Themen/Bauen_und_Wohnen/Wohnraumfoerderung/Landeswohnraumfoerderungsgesetz/Einkommensgrenze_ab_2026.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "ab 1.1.2026: 1 Person 19.998,91 Euro, 2 Personen 28.665,10 Euro, je weitere Person 6.666,31 Euro, je Kind 1.333,25 Euro; der errechnete Betrag ist auf volle 100 Euro aufzurunden"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F821",
+   "kategorie": "Wohnberechtigung",
+   "titel": "WBS Sachsen-Anhalt, 1 Person 10.800 €: erste Stufe = allgemeine Grenze 12.000 €",
+   "beschreibung": "Sachsen-Anhalt: § 9 Abs. 2 WoFG 12.000 € für 1 Person (Merkblatt Halle). Allein, Lohn 900 € im Monat = 10.800 € im Jahr: wahrscheinlich; die erste Stufe (allgemeine Grenze) ist 12.000 €.",
+   "eingaben": {
+    "vermoegen": 0,
+    "bezug": {},
+    "adults": 1,
+    "kids": 0,
+    "art1": "lohn",
+    "art2": "lohn",
+    "brutto2": 0,
+    "miete": 600,
+    "mietstufe": "3",
+    "gebJahr": 1985,
+    "bundesland": "ST",
+    "brutto": 900,
+    "netto": 630
+   },
+   "erwartet": {
+    "wbs": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "wbs.landGrenze",
+       "feld": "grenze",
+       "soll": 12000
+      },
+      {
+       "text": "wbs.stufe",
+       "feld": "grenze",
+       "nr": 1,
+       "soll": 12000
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 9 Abs. 2 WoFG",
+     "url": "https://www.gesetze-im-internet.de/wofg/__9.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Einpersonenhaushalt 12.000 €, Zweipersonenhaushalt 18.000 €, zuzüglich je weitere Person 4.100 €; je Kind (§ 32 Abs. 1–5 EStG) weitere 500 €"
+    },
+    {
+     "art": "Amtliches Merkblatt",
+     "quelle": "Stadt Halle (Saale), Merkblatt Einkommensgrenzen für Wohnberechtigung",
+     "url": "https://konservatorium.halle.de/Publications/777/merkblatt_-_einkommensgrenzen_f_r_wohnberechtigung.pdf",
+     "abruf": "2026-12-12",
+     "fundstelle": "Nettojahreseinkommen nach § 9 WoFG, Grundbetrag: 1 Person 12.000 €, 2 Personen 18.000 €, 3 Personen (Paar + 1 Kind) 22.600 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wbs"
+    ],
+    "voll": [
+     "wbs"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  }
+ ]
+}

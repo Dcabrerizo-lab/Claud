@@ -296,7 +296,7 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
     const s = f.erwartet[id];
     // Wert wie t() in src/app.js ihn zeigt: { eur } als Betrag (Fmt.euro), sonst Zahl (ganze Zahl wie sie ist, sonst Fmt.zahl: „10,8“),
     // z. B. Monate, Tage, Wochen, Prozent, Jahre
-    const werte = (s.werte || []).map((x) => { const t = res[id].tx.find((y) => y[0] === x.text); return [x.text + '.' + x.feld, t && t[1] ? t[1][x.feld] : null]; });
+    const werte = (s.werte || []).map((x) => { const t = P.txEintrag(res[id], x.text, x.nr); return [x.text + (x.nr ? '[' + x.nr + ']' : '') + '.' + x.feld, t && t[1] ? t[1][x.feld] : null]; });
     if (s.bedarf != null) { const t = res[id].tx.find((x) => x[1] && x[1].bedarf && typeof x[1].bedarf.eur === 'number'); werte.push(['bedarf', t ? t[1].bedarf : null]); }
     for (const [name, v] of werte) {
       const istEuro = v && typeof v === 'object' && typeof v.eur === 'number';
