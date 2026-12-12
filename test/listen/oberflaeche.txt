@@ -56,3 +56,4 @@ node test/test-gutachten-vollstaendig.js
 node test/test-sie-dom.js
 node test/test-gespraech-dom.js
 node test/test-ohne-vorlesen.js
+node test/test-fallbibliothek-oberflaeche.js

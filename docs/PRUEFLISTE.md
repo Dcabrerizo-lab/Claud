@@ -801,6 +801,7 @@ Brief prüfen → Jobcenter, Sozialamt oder „Anderer Brief oder Formular“ (B
 |---|---|---|
 | Jede Karte zeigt Einstufung, Überschrift, Text und jeden Betrag genau wie berechnet, in allen 13 Sprachen; Zählung und Hinweise passen; Speichern und Laden ändert nichts; nirgends NaN, undefined, Platzhalter, negative Beträge oder Rohschlüssel | ✓ | `anzeige-rechnung` |
 | Einfache und ausführliche Version rechnen für dieselbe Person gleich | ✓ | `einfach-gleich` |
+| Fallbibliothek durch die Oberfläche (alle `test/fallbibliothek/faelle*.json`, Start-Version, Vollversion, SoLo Pflege & Rente, je normal und in Einfacher Sprache): Karte sichtbar/unsichtbar wie in "fassungen", Plakette und Betrag der Karte wie berechnet und im Sollwert-Bereich, Werte des Sollwerts sichtbar, keine Rohschlüssel, kein undefined/NaN, Pflege-App ohne Du; bekannte Anzeige-Fehler gelb | ✓ | `fb-oberflaeche` |
 | SoLo Pflege & Rente: sichtbare Hinweise `z.ggVsWg`, `z.ggBezug`, `t.ggeld.gemischt` und `t.weg.wgBezug` in Sie-Form (de, Einfach, fr, pl, ro, ru, tr, uk); `tools/sie-schluessel.js` führt sie als erreichbar | ✓ | `vr-rechnen-3` |
 | Leistungs-Check „Schritt für Schritt“: jede Formular-Angabe hat eine Frage, nur nötige Folgefragen, „← Zurück“ eine Frage zurück, Übersicht mit „ändern“, gleiches Ergebnis wie „Alles auf einer Seite“ | ✓ | `schritte` |
 | Einfache Sprache vollständig: jeder deutsche Text hat eine einfache Fassung (oder „=“, wenn der Standardtext schon einfach ist), ohne neue Zahlen oder Platzhalter | ✓ | `einfach-vollstaendig` |

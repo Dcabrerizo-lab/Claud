@@ -500,6 +500,7 @@ Stand 12.12.2026 (Fahrplan 1e). Zentrale Sammlung fester Referenzfälle, deren S
 | Fälle (zurzeit 30: Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Bildung und Teilhabe, Grundsicherung im Alter, Pflege mit Pflegegrad und Beträgen, Unterhalt/UVG, Selbstständige, humanitärer Aufenthalt; 10 Grenzfälle) | `test/fallbibliothek/faelle.json` |
 | Je Fall | Beschreibung, Eingaben wie in der App (Objekt für `src/rules.js` evaluate, bei Pflegegrad zusätzlich das Gutachten für `erweiterungen/pflege.js`), Sollwert je Leistung (Einstufung, Betrag, Bedarf, Einzelbeträge) mit begründeter Toleranz, Beleg (amtlicher Rechner, amtliches Rechenbeispiel oder Gesetz mit URL und Abrufdatum), Fassungen, Freigabe `{wer, wann, status}` |
 | Test (ohne Internet, unter 1 s, bei jedem `npm test`) | `test/test-fallbibliothek.js` über `test/listen/regeln.txt`; rechnet jeden Fall in Start-Version, Vollversion und SoLo Pflege & Rente (dort nur die Karten aus `VAR_KARTEN`) |
+| Test durch die Oberfläche (ohne Internet, etwa 20 s, Liste `test/listen/oberflaeche.txt`) | `test/test-fallbibliothek-oberflaeche.js`: jeder Fall in der gebauten App (JSDOM) in allen drei Fassungen, normal und in Einfacher Sprache – Karte sichtbar je Fassung, Plakette, Betrag, Sollwert mit den angezeigten Zahlen, Rohschlüssel, undefined/NaN, Sie-Form; bekannte Anzeige-Fehler in `BEKANNT` (gelb) |
 | Freigabeliste für David | `docs/FALLBIBLIOTHEK.md`, erzeugt mit `node tools/fallbibliothek-liste.js` (der Test meldet, wenn sie veraltet ist) |
 
 **Regeln**
