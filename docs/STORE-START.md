@@ -64,7 +64,7 @@ Welche Hilfen stehen mir zu?
 Du siehst, was wahrscheinlich, möglich oder unwahrscheinlich ist, mit ungefährem Betrag, den nächsten Schritten und den nötigen Unterlagen. Zum Beispiel: Wohngeld, Kinderzuschlag, Kindergeld, Elterngeld, Mutterschaftsgeld, Grundsicherungsgeld (früher Bürgergeld), Arbeitslosengeld I, Krankengeld, Bildung und Teilhabe, Unterhaltsvorschuss, Grundsicherung im Alter und bei Erwerbsminderung, Hilfe zum Lebensunterhalt, BAföG, Berufsausbildungsbeihilfe, Pflegegeld, Hilfe zur Pflege, Leistungen bei Behinderung, Landesleistungen (z. B. Landespflegegeld in Bayern, Landesblindengeld), Wohnberechtigungsschein, Befreiung vom Rundfunkbeitrag und von Zuzahlungen. Dazu: Lohnt sich mehr Arbeit? Und Hinweise auf kostenlose Beratungsstellen.
 
 Wo muss ich hin?
-Gib deine Postleitzahl ein: Für viele Leistungen nennt SoLo die zuständige Stelle mit Anschrift – in ganz Deutschland, ohne Internet, aus amtlichen Verzeichnissen. Wo die Stelle nicht sicher feststeht, nennt SoLo die Art der Stelle. So schreibst du nicht an die falsche Adresse.
+Gib deine Postleitzahl ein: Für viele Leistungen nennt SoLo die zuständige Stelle mit Anschrift – in ganz Deutschland, ohne Internet, aus amtlichen Verzeichnissen. Wo die Stelle nicht sicher feststeht, nennt SoLo die Art der Stelle.
 
 Antrag vorbereiten
 SoLo schreibt dir formlose Anträge auf Deutsch. Damit sicherst du bei vielen Leistungen den Startmonat. Dazu die Antragsmappe mit Checkliste der Unterlagen, als PDF zum Drucken oder Teilen.
@@ -90,7 +90,7 @@ Wichtig: SoLo ist eine Orientierung, keine Rechtsberatung. Über deinen Anspruch
 
 Quellen: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ist keine App einer Behörde.
 ```
-(3.211 Zeichen)
+(3.165 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 

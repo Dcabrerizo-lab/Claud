@@ -39,7 +39,7 @@ Quellen (abgerufen am 01.12.2026): Play-Console-Hilfe „Use of the Accessibilit
 
 | Prüfung | Datei | Läuft |
 |---|---|---|
-| axe-core, WCAG 2.2 AA + Best Practice, Hell und Dunkel, Tippflächen ≥ 44 px | `test/a11y.js` | CI (e2e) |
+| axe-core, WCAG 2.2 AA + Best Practice, Hell und Dunkel, Tippflächen ≥ 44 px – Vollversion, Start-Version (`dist/solo-start.html`) und SoLo Pflege & Rente | `test/a11y.js`, `test/a11y-pflege.js` (gemeinsam: `test/a11y-pruefen.js`) | CI (e2e:basis) |
 | 320 px, 13 Sprachen, „Große Schrift“, 200 % Systemschrift, RTL | `test/e2e-klein.js` | schwere Tests |
 | Farbpalette Kontrast | `tools/kontrast-pruefen.js` | jeder Lauf |
 | Kein Vorlesen mehr (kein Knopf, kein Plugin, keine Texte; SoLo voll, Start, Pflege & Rente) | `test/test-ohne-vorlesen.js` | jeder Lauf |

@@ -41,7 +41,7 @@ Which benefits can I get?
 You see what is likely, possible or unlikely, with an approximate amount, the next steps and the documents you need. For example: housing benefit (Wohngeld), child supplement (Kinderzuschlag), child benefit (Kindergeld), parental allowance (Elterngeld), basic income support (Grundsicherungsgeld, formerly Bürgergeld), unemployment benefit, education and participation, advance maintenance payments, basic income in old age, BAföG, care allowance, help with care, benefits for people with disabilities, state benefits (e.g. care allowance in Bavaria, allowance for blind people), the housing entitlement certificate (WBS) and exemption from the broadcasting fee. Also: Does more work pay off? And pointers to free advice centres.
 
 Where do I go?
-Enter your postcode: for many benefits SoLo names the office in charge with its address – across Germany, without internet, from official directories. Where the office is not certain, SoLo names the type of office. So you do not write to the wrong address.
+Enter your postcode: for many benefits SoLo names the office in charge with its address – across Germany, without internet, from official directories. Where the office is not certain, SoLo names the type of office.
 
 Prepare an application
 SoLo writes informal applications in German. For many benefits this secures the month you start from. Plus an application folder with a checklist of documents, as a PDF to print or share.
@@ -67,7 +67,7 @@ Important: SoLo gives guidance, not legal advice. The office in charge always de
 
 Sources: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo is not a government app.
 ```
-(3.190 Zeichen)
+(3.148 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -128,7 +128,7 @@ Hangi yardımları alabilirim?
 Neyin muhtemel, mümkün veya düşük ihtimalli olduğunu; yaklaşık tutarı, sonraki adımları ve gereken belgeleri görürsün. Örneğin: konut yardımı (Wohngeld), çocuk ek ödeneği (Kinderzuschlag), çocuk parası (Kindergeld), ebeveyn parası (Elterngeld), temel güvence parası (Grundsicherungsgeld, eski adıyla Bürgergeld), işsizlik parası, eğitim ve katılım, nafaka avansı, yaşlılıkta temel güvence, BAföG, bakım parası, bakım yardımı, engellilere yönelik yardımlar, eyalet yardımları (ör. Bavyera'da eyalet bakım parası, görme engelliler parası), konut hak belgesi (WBS) ve yayın ücretinden muafiyet. Ayrıca: Daha fazla çalışmak kazandırır mı? Ve ücretsiz danışma yerleri için ipuçları.
 
 Nereye gitmeliyim?
-Posta kodunu gir: SoLo birçok yardım için yetkili kurumu adresiyle verir – tüm Almanya'da, internetsiz, resmi kayıtlardan. Kurum kesin değilse SoLo kurumun türünü söyler. Böylece yanlış adrese yazmazsın.
+Posta kodunu gir: SoLo birçok yardım için yetkili kurumu adresiyle verir – tüm Almanya'da, internetsiz, resmi kayıtlardan. Kurum kesin değilse SoLo kurumun türünü söyler.
 
 Başvuruyu hazırla
 SoLo Almanca serbest biçimli başvurular yazar. Birçok yardımda böylece başlangıç ayını güvenceye alırsın. Ayrıca belge kontrol listeli başvuru dosyası, yazdırmak veya paylaşmak için PDF olarak.
@@ -154,7 +154,7 @@ Hukuki durum 2026. Kurallar her yıl yılbaşında kontrol edilir ve uygulama g�
 
 Kaynaklar: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo bir devlet kurumunun uygulaması değildir.
 ```
-(3.043 Zeichen)
+(3.010 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -215,7 +215,7 @@ SoLo – المساعدات في ألمانيا
 ترى ما هو مرجّح أو ممكن أو غير مرجّح، مع مبلغ تقريبي والخطوات التالية والمستندات اللازمة. مثلًا: بدل السكن (Wohngeld)، علاوة الأطفال (Kinderzuschlag)، إعانة الأطفال (Kindergeld)، إعانة الوالدين (Elterngeld)، مال الضمان الأساسي (Grundsicherungsgeld، سابقًا Bürgergeld)، إعانة البطالة، التعليم والمشاركة، سلفة النفقة، الضمان الأساسي في الشيخوخة، BAföG، إعانة الرعاية، المساعدة في الرعاية، مساعدات ذوي الإعاقة، مساعدات الولايات (مثل إعانة الرعاية في بافاريا وإعانة المكفوفين)، شهادة استحقاق السكن (WBS) والإعفاء من رسوم البث. وأيضًا: هل يستحق العمل أكثر؟ وإشارات إلى مراكز استشارة مجانية.
 
 إلى أين أذهب؟
-أدخل رمزك البريدي: لكثير من المساعدات يذكر SoLo الجهة المختصة مع عنوانها – في كل ألمانيا، دون إنترنت، من سجلات رسمية. وإذا لم تكن الجهة مؤكدة، يذكر SoLo نوع الجهة. هكذا لا تكتب إلى عنوان خاطئ.
+أدخل رمزك البريدي: لكثير من المساعدات يذكر SoLo الجهة المختصة مع عنوانها – في كل ألمانيا، دون إنترنت، من سجلات رسمية. وإذا لم تكن الجهة مؤكدة، يذكر SoLo نوع الجهة.
 
 تحضير الطلب
 يكتب SoLo طلبات غير رسمية بالألمانية. بذلك تضمن في كثير من المساعدات شهر البداية. ومعها ملف الطلب مع قائمة المستندات، بصيغة PDF للطباعة أو المشاركة.
@@ -241,7 +241,7 @@ SoLo – المساعدات في ألمانيا
 
 المصادر: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ليس تطبيقًا لجهة حكومية.
 ```
-(2.713 Zeichen)
+(2.684 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -302,7 +302,7 @@ SoLo – соцвыплаты в Германии
 Ты видишь, что вероятно, возможно или маловероятно, с примерной суммой, следующими шагами и нужными документами. Например: жилищное пособие (Wohngeld), детская надбавка (Kinderzuschlag), детское пособие (Kindergeld), родительское пособие (Elterngeld), базовое обеспечение (Grundsicherungsgeld, раньше Bürgergeld), пособие по безработице, образование и участие, аванс алиментов, базовое обеспечение в старости, BAföG, пособие по уходу, помощь по уходу, выплаты при инвалидности, выплаты земель (например, пособие по уходу в Баварии, пособие для слепых), справка на социальное жильё (WBS) и освобождение от взноса за радио и ТВ. А также: выгодно ли работать больше? И подсказки о бесплатных консультациях.
 
 Куда обращаться?
-Введи почтовый индекс: для многих выплат SoLo называет ответственное ведомство с адресом – по всей Германии, без интернета, из официальных справочников. Если ведомство точно не известно, SoLo называет его тип. Так ты не напишешь не по адресу.
+Введи почтовый индекс: для многих выплат SoLo называет ответственное ведомство с адресом – по всей Германии, без интернета, из официальных справочников. Если ведомство точно не известно, SoLo называет его тип.
 
 Подготовить заявление
 SoLo пишет неформальные заявления на немецком. Так для многих выплат ты сохраняешь месяц начала. А также папка заявления со списком документов, в PDF для печати или отправки.
@@ -328,7 +328,7 @@ SoLo пишет неформальные заявления на немецко�
 
 Источники: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не приложение государственного органа.
 ```
-(3.187 Zeichen)
+(3.154 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -389,7 +389,7 @@ SoLo – соцвиплати в Німеччині
 Ти бачиш, що ймовірно, можливо чи малоймовірно, з орієнтовною сумою, наступними кроками й потрібними документами. Наприклад: житлова допомога (Wohngeld), дитяча надбавка (Kinderzuschlag), дитяча допомога (Kindergeld), батьківська допомога (Elterngeld), базове забезпечення (Grundsicherungsgeld, раніше Bürgergeld), допомога з безробіття, освіта й участь, аванс аліментів, базове забезпечення в старості, BAföG, допомога на догляд, допомога з догляду, виплати при інвалідності, виплати земель (наприклад, допомога на догляд у Баварії, допомога для незрячих), довідка на соціальне житло (WBS) і звільнення від внеску за радіо й ТБ. А також: чи вигідно працювати більше? І підказки про безкоштовні консультації.
 
 Куди звертатися?
-Введи поштовий індекс: для багатьох виплат SoLo називає відповідальну установу з адресою – по всій Німеччині, без інтернету, з офіційних довідників. Якщо установа точно не відома, SoLo називає її тип. Так ти не напишеш не за адресою.
+Введи поштовий індекс: для багатьох виплат SoLo називає відповідальну установу з адресою – по всій Німеччині, без інтернету, з офіційних довідників. Якщо установа точно не відома, SoLo називає її тип.
 
 Підготувати заяву
 SoLo пише неформальні заяви німецькою. Так для багатьох виплат ти зберігаєш місяць початку. А також папка заяви зі списком документів, у PDF для друку чи надсилання.
@@ -415,7 +415,7 @@ SoLo пише неформальні заяви німецькою. Так дл�
 
 Джерела: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo — не застосунок державного органу.
 ```
-(3.122 Zeichen)
+(3.089 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -476,7 +476,7 @@ Jakie świadczenia mi przysługują?
 Widzisz, co jest prawdopodobne, możliwe lub mało prawdopodobne, z orientacyjną kwotą, kolejnymi krokami i potrzebnymi dokumentami. Na przykład: dodatek mieszkaniowy (Wohngeld), dodatek na dziecko (Kinderzuschlag), zasiłek na dziecko (Kindergeld), zasiłek rodzicielski (Elterngeld), zabezpieczenie podstawowe (Grundsicherungsgeld, dawniej Bürgergeld), zasiłek dla bezrobotnych, edukacja i uczestnictwo, zaliczka alimentacyjna, zabezpieczenie na starość, BAföG, zasiłek pielęgnacyjny, pomoc w opiece, świadczenia dla osób z niepełnosprawnością, świadczenia krajów związkowych (np. zasiłek pielęgnacyjny w Bawarii, zasiłek dla niewidomych), zaświadczenie o prawie do mieszkania socjalnego (WBS) i zwolnienie z opłaty abonamentowej. Do tego: Czy więcej pracy się opłaca? I wskazówki do bezpłatnych poradni.
 
 Dokąd się zwrócić?
-Wpisz kod pocztowy: przy wielu świadczeniach SoLo podaje właściwy urząd z adresem – w całych Niemczech, bez internetu, z urzędowych rejestrów. Gdy urząd nie jest pewny, SoLo podaje rodzaj urzędu. Dzięki temu nie piszesz pod zły adres.
+Wpisz kod pocztowy: przy wielu świadczeniach SoLo podaje właściwy urząd z adresem – w całych Niemczech, bez internetu, z urzędowych rejestrów. Gdy urząd nie jest pewny, SoLo podaje rodzaj urzędu.
 
 Przygotuj wniosek
 SoLo pisze nieformalne wnioski po niemiecku. Przy wielu świadczeniach zabezpieczasz w ten sposób miesiąc początkowy. Do tego teczka wniosku z listą dokumentów, jako PDF do druku lub udostępnienia.
@@ -502,7 +502,7 @@ Ważne: SoLo daje orientację, nie poradę prawną. O twoim prawie zawsze decydu
 
 Źródła: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nie jest aplikacją urzędu.
 ```
-(3.270 Zeichen)
+(3.231 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -563,7 +563,7 @@ Ce ajutoare mi se cuvin?
 Vezi ce este probabil, posibil sau puțin probabil, cu o sumă aproximativă, pașii următori și actele necesare. De exemplu: ajutorul pentru locuință (Wohngeld), suplimentul pentru copii (Kinderzuschlag), alocația pentru copii (Kindergeld), indemnizația parentală (Elterngeld), venitul minim garantat (Grundsicherungsgeld, fost Bürgergeld), ajutorul de șomaj, educație și participare, avansul de pensie alimentară, venitul minim la bătrânețe, BAföG, indemnizația de îngrijire, ajutorul pentru îngrijire, prestații pentru persoane cu dizabilități, prestații ale landurilor (de ex. indemnizația de îngrijire în Bavaria, indemnizația pentru nevăzători), certificatul pentru locuință socială (WBS) și scutirea de taxa radio-TV. În plus: Merită să lucrezi mai mult? Și indicații spre centre de consiliere gratuite.
 
 Unde trebuie să merg?
-Introdu codul poștal: pentru multe prestații, SoLo îți arată autoritatea competentă cu adresă – în toată Germania, fără internet, din registre oficiale. Când autoritatea nu este sigură, SoLo îți spune tipul autorității. Așa nu scrii la o adresă greșită.
+Introdu codul poștal: pentru multe prestații, SoLo îți arată autoritatea competentă cu adresă – în toată Germania, fără internet, din registre oficiale. Când autoritatea nu este sigură, SoLo îți spune tipul autorității.
 
 Pregătește cererea
 SoLo îți scrie cereri informale în germană. Astfel, la multe prestații îți asiguri luna de început. Plus dosarul cererii cu lista actelor, ca PDF de tipărit sau de trimis.
@@ -589,7 +589,7 @@ Important: SoLo îți oferă o orientare, nu consultanță juridică. Despre dre
 
 Surse: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo nu este o aplicație a unei autorități.
 ```
-(3.408 Zeichen)
+(3.374 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -650,7 +650,7 @@ Vérifie 32 aides, trouve le service compétent par code postal. Hors ligne.
 Tu vois ce qui est probable, possible ou peu probable, avec un montant approximatif, les prochaines étapes et les documents nécessaires. Par exemple : aide au logement (Wohngeld), complément pour enfants (Kinderzuschlag), allocations familiales (Kindergeld), allocation parentale (Elterngeld), revenu minimum (Grundsicherungsgeld, anciennement Bürgergeld), allocation chômage, éducation et participation, avance sur pension alimentaire, minimum vieillesse, BAföG, allocation de soins, aide aux soins, aides liées au handicap, aides des Länder (p. ex. allocation de soins en Bavière, allocation pour aveugles), certificat de logement social (WBS) et exonération de la redevance audiovisuelle. En plus : travailler plus, est-ce rentable ? Et des pistes vers des services de conseil gratuits.
 
 Où m’adresser ?
-Saisis ton code postal : pour de nombreuses aides, SoLo indique le service compétent avec son adresse – dans toute l’Allemagne, sans internet, à partir de répertoires officiels. Si le service n’est pas certain, SoLo indique le type de service. Ainsi, tu n’écris pas à la mauvaise adresse.
+Saisis ton code postal : pour de nombreuses aides, SoLo indique le service compétent avec son adresse – dans toute l’Allemagne, sans internet, à partir de répertoires officiels. Si le service n’est pas certain, SoLo indique le type de service.
 
 Préparer une demande
 SoLo rédige des demandes informelles en allemand. Pour de nombreuses aides, tu garantis ainsi le mois de départ. Avec le dossier de demande et la liste des justificatifs, en PDF à imprimer ou à partager.
@@ -676,7 +676,7 @@ Important : SoLo donne une orientation, pas un conseil juridique. C’est toujou
 
 Sources : gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo n’est pas une application d’une administration.
 ```
-(3.569 Zeichen)
+(3.524 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -739,7 +739,7 @@ SoLo – کمک‌های اجتماعی آلمان
 می‌بینید چه چیزی محتمل، ممکن یا نامحتمل است، همراه با مبلغ تقریبی، گام‌های بعدی و مدارک لازم. برای نمونه: کمک‌هزینه مسکن (Wohngeld)، مکمل کودک (Kinderzuschlag)، پول کودک (Kindergeld)، کمک‌هزینه والدین (Elterngeld)، پول تأمین پایه (Grundsicherungsgeld، پیش‌تر Bürgergeld)، پول بیکاری، آموزش و مشارکت، پیش‌پرداخت نفقه، تأمین پایه در سالمندی، BAföG، کمک‌هزینه مراقبت، کمک برای مراقبت، کمک‌های ویژه افراد دارای معلولیت، کمک‌های ایالتی (مثلاً کمک‌هزینه مراقبت در بایرن، کمک‌هزینه نابینایان)، گواهی حق مسکن اجتماعی (WBS) و معافیت از هزینه رادیو و تلویزیون. همچنین: آیا کار بیشتر به‌صرفه است؟ و راهنمایی به مراکز مشاوره رایگان.
 
 به کجا مراجعه کنم؟
-کد پستی خود را وارد کنید: برای بسیاری از کمک‌ها SoLo اداره مسئول را با نشانی آن می‌گوید – در کل آلمان، بدون اینترنت، از فهرست‌های رسمی. اگر اداره به‌طور قطعی مشخص نباشد، SoLo نوع اداره را می‌گوید. به این ترتیب به نشانی اشتباه نامه نمی‌نویسید.
+کد پستی خود را وارد کنید: برای بسیاری از کمک‌ها SoLo اداره مسئول را با نشانی آن می‌گوید – در کل آلمان، بدون اینترنت، از فهرست‌های رسمی. اگر اداره به‌طور قطعی مشخص نباشد، SoLo نوع اداره را می‌گوید.
 
 آماده‌کردن درخواست
 SoLo درخواست‌های غیررسمی به زبان آلمانی برای شما می‌نویسد. با این کار در بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. همراه با پرونده درخواست و فهرست مدارک، به‌صورت PDF برای چاپ یا اشتراک‌گذاری.
@@ -765,7 +765,7 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(3.022 Zeichen)
+(2.976 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -828,7 +828,7 @@ SoLo – کمک‌های اجتماعی آلمان
 می‌بینید چه چیزی محتمل، ممکن یا نامحتمل است، همراه با مبلغ تقریبی، گام‌های بعدی و مدارک لازم. برای نمونه: کمک‌هزینه مسکن (Wohngeld)، مکمل طفل (Kinderzuschlag)، پول طفل (Kindergeld)، کمک‌هزینه والدین (Elterngeld)، پول تأمین پایه (Grundsicherungsgeld، پیش‌تر Bürgergeld)، پول بیکاری، آموزش و مشارکت، پیش‌پرداخت نفقه، تأمین پایه در سالمندی، BAföG، کمک‌هزینه مراقبت، کمک برای مراقبت، کمک‌های ویژه افراد دارای معلولیت، کمک‌های ایالتی (مثلاً کمک‌هزینه مراقبت در بایرن، کمک‌هزینه نابینایان)، گواهی حق مسکن اجتماعی (WBS) و معافیت از هزینه رادیو و تلویزیون. همچنین: آیا کار بیشتر به‌صرفه است؟ و راهنمایی به مراکز مشاوره رایگان.
 
 به کجا مراجعه کنم؟
-کد پستی خود را وارد کنید: برای بسیاری از کمک‌ها SoLo اداره مسئول را با نشانی آن می‌گوید – در کل آلمان، بدون اینترنت، از فهرست‌های رسمی. اگر اداره به‌طور قطعی مشخص نباشد، SoLo نوع اداره را می‌گوید. به این ترتیب به نشانی اشتباه نامه نمی‌نویسید.
+کد پستی خود را وارد کنید: برای بسیاری از کمک‌ها SoLo اداره مسئول را با نشانی آن می‌گوید – در کل آلمان، بدون اینترنت، از فهرست‌های رسمی. اگر اداره به‌طور قطعی مشخص نباشد، SoLo نوع اداره را می‌گوید.
 
 آماده‌کردن درخواست
 SoLo درخواست‌های غیررسمی به زبان آلمانی برای شما می‌نویسد. با این کار در بسیاری از کمک‌ها ماه شروع را حفظ می‌کنید. همراه با پرونده درخواست و فهرست مدارک، به‌صورت PDF برای چاپ یا اشتراک‌گذاری.
@@ -854,7 +854,7 @@ SoLo درخواست‌های غیررسمی به زبان آلمانی برای 
 
 منابع: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo برنامه یک اداره دولتی نیست.
 ```
-(3.016 Zeichen)
+(2.970 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -917,7 +917,7 @@ SoLo – په آلمان کې مرستې
 تاسو وینئ چې څه احتمالي، ممکن یا لږ احتمالي دي، له اټکلي اندازې، راتلونکو ګامونو او اړینو اسنادو سره. د بېلګې په توګه: د کور مرسته (Wohngeld)، د ماشوم اضافي مرسته (Kinderzuschlag)، د ماشوم پیسې (Kindergeld)، د والدینو پیسې (Elterngeld)، د بنسټیز تامین پیسې (Grundsicherungsgeld، پخوا Bürgergeld)، د بې‌کارۍ پیسې، زده کړه او ګډون، د نفقې مخکې ورکړه، په زړښت کې بنسټیز تامین، BAföG، د پاملرنې پیسې، د پاملرنې مرسته، د معلولیت لرونکو کسانو مرستې، د ایالتونو مرستې (لکه په بایرن کې د پاملرنې پیسې، د ړندو کسانو پیسې)، د ټولنیز کور د حق سند (WBS) او د راډیو او تلویزیون له فیس څخه معافیت. همدارنګه: ایا ډېر کار ګټه لري؟ او د وړیا مشورې مرکزونو ته لارښوونې.
 
 چېرته ورشم؟
-خپل پوستي کوډ ولیکئ: د ډېرو مرستو لپاره SoLo مسؤله اداره له پتې سره ښيي – په ټول آلمان کې، له انټرنېټ پرته، له رسمي لیستونو څخه. که اداره ډاډمنه نه وي، SoLo یوازې د ادارې ډول ښيي. په دې توګه غلطې پتې ته لیک نه لیږئ.
+خپل پوستي کوډ ولیکئ: د ډېرو مرستو لپاره SoLo مسؤله اداره له پتې سره ښيي – په ټول آلمان کې، له انټرنېټ پرته، له رسمي لیستونو څخه. که اداره ډاډمنه نه وي، SoLo یوازې د ادارې ډول ښيي.
 
 غوښتنلیک چمتو کړئ
 SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. په دې سره د ډېرو مرستو لپاره د پیل میاشت خوندي کوئ. همدارنګه د غوښتنلیک دوسیه د اسنادو له لیست سره، د PDF په بڼه د چاپ یا شریکولو لپاره.
@@ -943,7 +943,7 @@ SoLo په آلماني ژبه غیر رسمي غوښتنلیکونه لیکي. �
 
 سرچینې: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo د کومې دولتي ادارې اپلیکیشن نه دی.
 ```
-(2.891 Zeichen)
+(2.855 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 
@@ -1006,7 +1006,7 @@ Caawimooyinkee ayaan xaq u leeyahay?
 Waxaad arkaysaa waxa u badan, suurtagalka ah ama aan u badnayn, iyo qiyaasta lacagta, tallaabooyinka xiga iyo dukumentiyada loo baahan yahay. Tusaale: kaalmada guriga (Wohngeld), kaalmada dheeraadka ah ee carruurta (Kinderzuschlag), lacagta carruurta (Kindergeld), lacagta waalidka (Elterngeld), lacagta taageerada aasaasiga ah (Grundsicherungsgeld, hore Bürgergeld), lacagta shaqo la'aanta, waxbarasho iyo ka qaybgal, masruufka ilmaha oo horay loo bixiyo, taageerada aasaasiga ah ee gabowga, BAföG, lacagta daryeelka, kaalmada daryeelka, gargaarka dadka naafada ah, gargaarka gobollada (tusaale lacagta daryeelka ee Bavaria, lacagta dadka indhaha la'), shahaadada xaqa guriga bulshada (WBS) iyo ka dhaafidda khidmadda raadiyaha iyo TV-ga. Sidoo kale: Ma faa'iido leedahay shaqo badan? Iyo tilmaamo ku saabsan xarumaha talo-bixinta bilaashka ah.
 
 Xaggee baan aadaa?
-Geli koodka boostada: gargaar badan, SoLo wuxuu kuu sheegaa xafiiska mas'uulka ah iyo cinwaankiisa – Jarmalka oo dhan, internet la'aan, liisaska rasmiga ah. Haddii xafiisku aanu hubaal ahayn, SoLo wuxuu sheegaa nooca xafiiska. Sidaas cinwaan khaldan uma qorayso.
+Geli koodka boostada: gargaar badan, SoLo wuxuu kuu sheegaa xafiiska mas'uulka ah iyo cinwaankiisa – Jarmalka oo dhan, internet la'aan, liisaska rasmiga ah. Haddii xafiisku aanu hubaal ahayn, SoLo wuxuu sheegaa nooca xafiiska.
 
 Diyaari codsiga
 SoLo wuxuu qoraa codsiyo aan rasmi ahayn oo Jarmal ah. Sidaas ayaad gargaarro badan ugu sugaysaa bisha bilowga. Sidoo kale galka codsiga oo leh liiska dukumentiyada, PDF ahaan si loo daabaco ama loo wadaago.
@@ -1032,7 +1032,7 @@ Muhiim: SoLo waa hage, ma aha talo sharci. Xafiiska mas'uulka ah ayaa had iyo je
 
 Ilaha: gesetze-im-internet.de, arbeitsagentur.de, familienportal.de, bmas.de, deutsche-rentenversicherung.de. SoLo ma aha app hay'ad dowladeed.
 ```
-(3.547 Zeichen)
+(3.511 Zeichen)
 
 ### Neuigkeiten / Neu in dieser Version (max. 500)
 

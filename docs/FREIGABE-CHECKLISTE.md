@@ -62,7 +62,8 @@ Notieren: Wo hat die Person gezögert, falsch getippt oder gefragt? Welche Wört
 
 | Prüfen | SoLo | Pflege & Rente |
 |---|---|---|
-| Versionsnummer und VersionCode richtig (SoLo: nächster Code laut CLAUDE.md; Pflege: ab 10001) | ☐ | ☐ |
+| Versionsnummer und VersionCode richtig (SoLo: nächster Code laut CLAUDE.md, derzeit 156; Pflege: nächster Code laut CLAUDE.md, derzeit 10002) | ☐ | ☐ |
+| **Stand-Angaben vor Bau prüfen:** Stimmen „Rechtsstand 2026“ bzw. Stand-Monate noch mit dem Stand der Regeln und Werte in der App überein (Stand der Zahlen in der App, z. B. Siegel „Stand“ im Ergebnis)? Stellen: Store-Texte (`docs/STORE-START.md`, `docs/STORE-START-SPRACHEN.md`, `docs/STORE-PFLEGE.md`, `docs/STORE.md`), Website (`docs/index.html`, `docs/pflege.html`, Kommentar „Prüfpunkt“), App-Doku (`docs/APPLE-REVIEW-ANTWORT.md`, `docs/PLAY-DATENSICHERHEIT.md`). Ab Werte 2027 überall anpassen; kein Stand versprechen, den die gebaute App nicht hat. | ☐ | ☐ |
 | Store-Texte aktuell (docs/STORE-START.md bzw. docs/STORE-PFLEGE.md), „Neuigkeiten“ geschrieben | ☐ | ☐ |
 | Bildschirmfotos zeigen die aktuelle Version | ☐ | ☐ |
 | Datenschutzerklärung online und gleich wie in der App | ☐ | ☐ |

@@ -1,18 +1,18 @@
 # Google Play: Formular „Datensicherheit“ – Beleg und Anleitung
 
-Stand: 03.12.2026. Gilt für die App ab **Build 154** (Start-Version 1.11.0). Kurzfassung steht auch in `docs/STORE.md`, Abschnitt „Google Play: Datensicherheit“.
+Stand: 03.12.2026. Gilt für die App ab **Build 155** (Start-Version 1.11.1, gebaut 08.12.2026; nächster Build 156). Kurzfassung steht auch in `docs/STORE.md`, Abschnitt „Google Play: Datensicherheit“.
 Diese Datei ist die ausführliche Unterlage: Was verarbeitet die Texterkennung (Google ML Kit)? Was kreuzt David an? Wie prüft David selbst am Handy nach?
 
 ## 1. Das Wichtigste in einem Satz
 
-SoLo ist ab Build 154 so gebaut, dass es **keine Daten** an David oder an Google sendet (gemessen bisher nur im Emulator, siehe Kasten unten). Im Formular gilt dann: **„Erhebt Daten: Nein. Teilt Daten: Nein.“** –
+SoLo ist ab Build 155 so gebaut, dass es **keine Daten** an David oder an Google sendet (gemessen bisher nur im Emulator, siehe Kasten unten). Im Formular gilt dann: **„Erhebt Daten: Nein. Teilt Daten: Nein.“** –
 aber erst umstellen, wenn **kein** Track mehr einen Build 153 oder älter anbietet (siehe Abschnitt 4).
 
 > **Stand 03.12.2026:** Der automatische Netzmitschnitt (Abschnitt 7) hatte eine Verbindung der App gefunden: Die eingebaute
 > WebView fragte bei Formularen `content-autofill.googleapis.com` ab (Issue #256). Abhilfe in der App (WebView-Netzsperre, Abschnitt 7);
-> Mitschnitt danach **grün** (Lauf 47182100355, Testlauf auf Branch `claude/pr-netz`). Gilt, sobald diese Änderung in main und im Build 154 ist.
-> **Gemessen ist nur:** Emulator (Android 15), Test-Version der App (Debug), WebView 124. Die Store-Version (Build 154) auf einem echten Handy ist **noch nicht gemessen**.
-> Darum vor dem Umstellen des Formulars einmal den Handtest aus Abschnitt 5 mit Build 154 machen.
+> Mitschnitt danach **grün** (Lauf 47182100355, Testlauf auf Branch `claude/pr-netz`). Die Änderung ist in main und damit im Build 155 (gebaut 08.12.2026 vom Stand auf main).
+> **Gemessen ist nur:** Emulator (Android 15), Test-Version der App (Debug), WebView 124. Die Store-Version (Build 155) auf einem echten Handy ist **noch nicht gemessen**.
+> Darum vor dem Umstellen des Formulars einmal den Handtest aus Abschnitt 5 mit Build 155 (oder neuer) machen.
 
 ## 2. Was ML Kit laut Google verarbeitet
 
@@ -43,14 +43,14 @@ Google sagt auf der Seite **nicht**, wie man das Melden abschaltet, und gibt **k
 
 **Automatischer Beleg:** Netzmitschnitt der echten App im Emulator bei jedem Lauf der schweren Tests (Abschnitt 7).
 Er ist der laufende Beleg, ersetzt den Handtest am echten Handy (Abschnitt 5) aber **nicht ganz**: Store-Version, echtes Handy und neuere WebView misst er nicht (Grenze in Abschnitt 7).
-Den Handtest darum einmal mit Build 154 machen, bevor das Formular umgestellt wird.
+Den Handtest darum einmal mit Build 155 (oder neuer) machen, bevor das Formular umgestellt wird.
 Stand 03.12.2026: **grün** nach Abhilfe gegen die Autofill-Abfrage der WebView (Lauf 47182100355, Abschnitt 7).
 
 ## 4. Was David im Formular „Datensicherheit“ ankreuzt
 
 Play Console → SoLo → **Richtlinien und Programme** → **App-Inhalte** → **Datensicherheit** → „Starten“ bzw. „Bearbeiten“.
 
-| Frage im Formular | Antwort ab Build 154 | Begründung |
+| Frage im Formular | Antwort ab Build 155 | Begründung |
 |---|---|---|
 | Erhebt oder teilt deine App erforderliche Nutzerdatentypen? | **Nein** | Kein Datum verlässt das Gerät durch SoLo. Was Nutzer selbst teilen (PDF, SoLo-Datei, QR-Code über den Teilen-Dialog), gilt nach der Play-Hilfe nicht als Erhebung. Quelle: Play Console-Hilfe „Provide information for Google Play's Data safety section“, support.google.com/googleplay/android-developer/answer/10787469 (abgerufen 21.11.2026). |
 | (Folgefragen zu Datentypen) | entfallen | – |
@@ -59,9 +59,9 @@ Play Console → SoLo → **Richtlinien und Programme** → **App-Inhalte** → 
 
 **Wann umstellen?** Solange in irgendeinem Track (intern, geschlossen, offen, Produktion) noch Build **153 oder älter** angeboten wird, gilt die alte
 Angabe weiter: „Erhebt: Ja. Teilt: Nein.“ → „App-Informationen und Leistung: Diagnose“ und „Geräte- oder andere IDs“, Zweck „Analyse“.
-Erst wenn **alle** Tracks Build 154 oder neuer haben, auf „Nein“ umstellen und speichern.
+Erst wenn **alle** Tracks Build 155 oder neuer haben, auf „Nein“ umstellen und speichern.
 
-**Vorher:** den Netzmitschnitt am Handy (Abschnitt 5) einmal mit Build 154 machen, dann umstellen. Grund: Der automatische Mitschnitt (Abschnitt 7) misst nur den Emulator und die Test-Version.
+**Vorher:** den Netzmitschnitt am Handy (Abschnitt 5) einmal mit Build 155 (oder neuer) machen, dann umstellen. Grund: Der automatische Mitschnitt (Abschnitt 7) misst nur den Emulator und die Test-Version.
 David ist für die Angabe allein verantwortlich; sie muss jederzeit stimmen (Play Console-Hilfe, answer/10787469, abgerufen 03.12.2026).
 
 ## 5. Netzmitschnitt am Handy (für David, ohne Technikwissen)
@@ -71,7 +71,7 @@ Werkzeug: die kostenlose App **PCAPdroid** (Google Play, quelloffen). Sie brauch
 
 | Schritt | Was du tust | Was du siehst |
 |---|---|---|
-| 1 | SoLo (Build 154 oder neuer, z. B. aus dem internen Test) installieren und einmal öffnen. | – |
+| 1 | SoLo (Build 155 oder neuer, z. B. aus dem internen Test) installieren und einmal öffnen. | – |
 | 2 | Im Play Store **PCAPdroid** installieren und öffnen. | Startbildschirm mit großem „Start“-Knopf |
 | 3 | Oben bei „Ziel-Apps“ bzw. „Target apps“ **SoLo** auswählen (nur diese App aufzeichnen). | SoLo steht als Ziel da |
 | 4 | **Start** tippen. Android fragt nach einer „VPN-Verbindung“: **OK**. (Es ist kein echtes VPN; die Daten bleiben auf dem Handy.) | Schlüssel-Symbol oben in der Leiste |
