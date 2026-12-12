@@ -1,0 +1,25 @@
+{
+  "_hinweis": "Prüfbibliothek Oberfläche: Fachwörter, die auf einer Seite nicht ohne Erklärung stehen dürfen (test/pruefbibliothek/oberflaeche-seiten.js, Prüfung „fachwort“). Erklärt gilt ein Wort, wenn auf derselben Seite (a) ein Satz es erklärt („Mietenstufe: …“, „Mietenstufe (…)“, „… ist/heißt/bedeutet …“), (b) es in einem Aufklapper steht oder (c) im selben Block ein Info-/Erklär-Knopf steht („?“, „Was heißt das?“, „Mehr dazu“, „nachschlagen“). Neue Wörter einfach anhängen: wort (Anzeige), muster (regulärer Ausdruck, Unicode), grund (woher). wortzahlAusnahmen: Seiten ohne Wortzahl-Budget (Teil des Seitennamens + Grund).",
+  "woerter": [
+    { "wort": "Mietenstufe", "muster": "Mietenstufe", "grund": "Verkaufsreife SoLo Start 02.12.2026, Oberfläche" },
+    { "wort": "Bedarfsgemeinschaft", "muster": "Bedarfsgemeinschaft", "grund": "Auftrag Prüfbibliothek 12.12.2026" },
+    { "wort": "Regelbedarf", "muster": "Regelbedarf|Regelsatz", "grund": "Auftrag Prüfbibliothek 12.12.2026" },
+    { "wort": "Mehrbedarf", "muster": "Mehrbedarf", "grund": "Amtswort" },
+    { "wort": "Kosten der Unterkunft", "muster": "Kosten der Unterkunft|\\bKdU\\b", "grund": "Amtswort" },
+    { "wort": "Bewilligungszeitraum", "muster": "Bewilligungszeitraum", "grund": "Amtswort" },
+    { "wort": "Rechtsbehelfsbelehrung", "muster": "Rechtsbehelfsbelehrung", "grund": "Amtswort" },
+    { "wort": "Vorrangprüfung", "muster": "Vorrangprüfung|vorrangige Leistung", "grund": "Amtswort" },
+    { "wort": "Freibetrag", "muster": "Freibetrag|Freibeträge", "grund": "Amtswort" },
+    { "wort": "Entlastungsbetrag", "muster": "Entlastungsbetrag", "grund": "Pflege-Amtswort" },
+    { "wort": "Verhinderungspflege", "muster": "Verhinderungspflege", "grund": "Pflege-Amtswort" },
+    { "wort": "Pflegesachleistung", "muster": "Pflegesachleistung|Sachleistung", "grund": "Pflege-Amtswort" },
+    { "wort": "Grad der Behinderung", "muster": "Grad der Behinderung|\\bGdB\\b", "grund": "Amtswort" },
+    { "wort": "Erwerbsminderung", "muster": "Erwerbsminderung", "grund": "Amtswort" },
+    { "wort": "Widerspruchsbescheid", "muster": "Widerspruchsbescheid", "grund": "Amtswort" }
+  ],
+  "wortzahlAusnahmen": [
+    { "seite": "einst/about", "grund": "Über die App: Impressum, Datenschutz, Lizenzen (Rechtstexte)" },
+    { "seite": "Blatt hilfeFenster", "grund": "Hilfe mit häufigen Fragen zum Nachschlagen" },
+    { "seite": "+ Antragsmappe", "grund": "Antragsmappe zum Drucken/Teilen, Inhalt aufgeklappt" }
+  ]
+}

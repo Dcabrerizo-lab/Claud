@@ -1,0 +1,4 @@
+{
+  "_hinweis": "Bekannte Funde der Prüfbibliothek Oberfläche (test/pruefbibliothek/oberflaeche-*.js). Steht ein Fund hier, ist er GELB (Test bleibt grün). Neuer Fund = ROT. Steht ein Fund hier, tritt aber in einem Lauf über die genannten Fassungen nicht mehr auf = ROT (behoben: Eintrag löschen). Felder: id, test (Marke), fassungen (Liste oder \"*\"), art, muster (regulärer Ausdruck auf den Fundtext), fundstelle, seit. Behoben wird in src/ von einer Sitzung mit Auftrag, nicht im Prüfzweig.",
+  "funde": []
+}

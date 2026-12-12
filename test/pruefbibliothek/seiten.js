@@ -1,0 +1,403 @@
+// Prüfbibliothek Oberfläche (Auftrag David 12.12.2026, Prüfpyramide Stufe 1): gemeinsames Hilfsmodul der Seiten-Prüfungen
+// test/pruefbibliothek/oberflaeche-*.js. Enthält
+//  - FASSUNGEN: Start-Version (UMFANG=start, Du), Vollversion (Du), SoLo Pflege & Rente (VARIANTE=pflege, Sie, Tippziele 48 px)
+//  - die Seitenkarte (oberflaeche-karte.json): Klickweg zu jeder erreichbaren Seite je Fassung. Sie stammt aus der Klick-Vollabdeckung
+//    (tools/freigabe/klick-abdeckung.js, Freigabe-Prüfung 10, Feld „karte“) und wird mit
+//      node test/pruefbibliothek/oberflaeche-seiten.js --karte-neu [start,voll,pflege]   (läuft je Fassung 10–15 min)
+//    erneuert. Zusätzlich Zusatzseiten mit gespeicherten Angaben (Ergebnis mit Haushalt, Antragsmappe, Einfache Version), die die
+//    Klickrunde aus leerem Speicher nicht erreicht. Seite nicht mehr erreichbar → Befund „Karte veraltet“ (Karte neu erzeugen).
+//  - Sitzung: Browser-Fenster mit festem Zustand (Sprache, Einfache Sprache, Schriftgröße, Breite), Seite über den Klickweg öffnen
+//  - Prüfungen in der Seite (im Browser ausgeführt): siehe pruefeSeite()
+//  - Sammler mit Ampel und bekannten Funden (oberflaeche-bekannte-funde.json): bekannter Fund = GELB, neuer Fund = ROT, bekannter Fund,
+//    der nicht mehr auftritt = ROT („behoben – Eintrag löschen“). Warnlisten (Wortzahl in Start/Voll, Design) sind nur Hinweise.
+// Echte App-Fehler werden hier NICHT behoben (Prüfzweig); behoben wird in src/ von einer Sitzung mit Auftrag.
+/* global window, document, getComputedStyle, localStorage, sessionStorage, history, navigator, location, CSS, NodeFilter */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { chromium } = require('playwright');
+const KLICK = require('../../tools/freigabe/klick-abdeckung.js');
+const BILD = require('../../tools/bildvergleich.js');
+
+const WURZEL = path.join(__dirname, '..', '..');
+const KARTE_DATEI = path.join(__dirname, 'oberflaeche-karte.json');
+const FUNDE_DATEI = path.join(__dirname, 'oberflaeche-bekannte-funde.json');
+
+const FASSUNGEN = {
+  start: { id: 'start', name: 'SoLo Start-Version', datei: 'solo-start.html', bau: 'UMFANG=start node scripts/build.js', anrede: 'du', tipp: 44, woerter: 400, wortStreng: false },
+  voll: { id: 'voll', name: 'SoLo (Vollversion)', datei: 'sozialleistungslotse.html', bau: 'node scripts/build.js', anrede: 'du', tipp: 44, woerter: 400, wortStreng: false },
+  pflege: { id: 'pflege', name: 'SoLo Pflege & Rente', datei: 'solo-pflege.html', bau: 'VARIANTE=pflege node scripts/build.js', anrede: 'sie', tipp: 48, woerter: 250, wortStreng: true }
+};
+const RTL = ['ar', 'fa', 'fa-AF', 'ps'];
+// Haushalt für Zusatzseiten (wie tools/bildvergleich.js, tools/freigabe/design.js)
+const HH = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: '2400', ek1Netto: '1750', ek2Art: 'rente', ek2Brutto: '700', ek2Netto: '640', miete: '850', plz: '90402', vermoegen: '2000', gebJahr: '1962', pflegegrad: '2', bezug: {} };
+const MIT_HH = { 'lotse.state': JSON.stringify({ s: HH, p: {}, e: true }) };
+// Zusatzseiten (nicht aus leerem Speicher erreichbar): hash = Ansicht, speicher = gespeicherte Angaben, klick = CSS-Selektoren nacheinander
+const ZUSATZ = [
+  { seite: '+ Ergebnis mit Haushalt', hash: 'leistungen', speicher: MIT_HH },
+  { seite: '+ Antragsmappe', hash: 'leistungen', klick: ['#p1', '#mappeMake'] },
+  { seite: '+ Meine Anträge mit Haushalt', hash: 'ordner', speicher: Object.assign({ 'lotse.antraege': '{"v":1,"a":{"wohngeld":{"s":"vor"}}}' }, MIT_HH), klick: ['#or-antraege'], nur: ['start', 'voll'] },
+  { seite: '+ Einfache Version', hash: 'start', klick: ['#einfachBtn'], nur: ['start', 'voll'] }
+];
+
+const lies = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const karte = () => (fs.existsSync(KARTE_DATEI) ? lies(KARTE_DATEI) : { fassungen: {} });
+// Seitenliste einer Fassung: Karte + Zusatzseiten. Filter über PB_SEITEN (Teil des Seitennamens, Komma-Liste) für lokale Läufe.
+function seiten(f) {
+  const k = karte().fassungen[f] || [];
+  let s = k.map((x) => Object.assign({ quelle: 'karte' }, x)).concat(ZUSATZ.filter((z) => !z.nur || z.nur.includes(f)).map((z) => Object.assign({ quelle: 'zusatz', weg: [] }, z)));
+  if (process.env.PB_SEITEN) { const w = process.env.PB_SEITEN.split(','); s = s.filter((x) => w.some((y) => x.seite.includes(y))); }
+  if (process.env.PB_MAX) s = s.slice(0, Number(process.env.PB_MAX));
+  return s;
+}
+const fassungenAusArgs = (argv) => {
+  const a = argv.find((x) => /^(start|voll|pflege)(,(start|voll|pflege))*$/.test(x));
+  return a ? a.split(',') : ['start', 'voll', 'pflege'];
+};
+const appDatei = (f) => path.join(WURZEL, 'dist', FASSUNGEN[f].datei);
+function pruefeDist(fs_) {
+  const fehlt = fs_.filter((f) => !fs.existsSync(appDatei(f)));
+  if (fehlt.length) { console.log('FEHLER: gebaute App fehlt: ' + fehlt.map((f) => 'dist/' + FASSUNGEN[f].datei + ' (' + FASSUNGEN[f].bau + ')').join(', ')); process.exit(2); }
+}
+
+// ---------- Browser ----------
+const starte = () => chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});
+
+// Sitzung: ein Browser-Fenster je Fassung und Einstellung. opt: { breite, hoehe, sprache, einfach, schrift200, gross }
+async function sitzung(browser, f, opt) {
+  opt = Object.assign({ breite: 390, hoehe: 800, sprache: 'de' }, opt || {});
+  const ctx = await browser.newContext({ viewport: { width: opt.breite, height: opt.hoehe }, locale: 'de-DE', timezoneId: 'Europe/Berlin', reducedMotion: 'reduce', bypassCSP: true, hasTouch: true });
+  const netz = [], fehler = [];
+  await ctx.route((u) => !/^(file|data|blob|about):/.test(u.protocol || String(u)), (r) => { netz.push(r.request().url().slice(0, 120)); r.abort().catch(() => {}); });
+  const basis = { 'lotse-lang': opt.sprache, 'lotse.lang': opt.sprache, 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'CapacitorStorage.lotse.checkWeg': 'alles' };
+  if (opt.einfach) basis['lotse.einfachSprache'] = '1';
+  await ctx.addInitScript(([lage, basis]) => {
+    window.__fvLage = new Function('return (' + lage + ')()');
+    // Grundzustand nur, wenn der Speicher leer ist (vor jeder Seite leert geheZu den Speicher und setzt ihn neu)
+    try { if (!localStorage.getItem('pb.gesetzt')) { Object.keys(basis).forEach((k) => localStorage.setItem(k, basis[k])); localStorage.setItem('pb.gesetzt', '1'); } } catch (e) { /* about:blank */ }
+    window.__fvZurueck = null;
+    window.Capacitor = { Plugins: { App: { addListener: (n, fn) => { if (n === 'backButton') window.__fvZurueck = fn; return { remove() {} }; }, exitApp: () => {} } } };
+    window.print = () => {}; window.open = () => null;
+    try { navigator.share = () => Promise.resolve(); navigator.canShare = () => true; } catch (e) { /* schreibgeschützt */ }
+  }, [KLICK.lage.toString(), basis]);
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => fehler.push('Skriptfehler: ' + e.message.slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error' && !/favicon|net::ERR_FILE_NOT_FOUND|ERR_FAILED|ERR_BLOCKED_BY_CLIENT/.test(m.text())) fehler.push('Konsole: ' + m.text().slice(0, 200)); });
+  page.on('dialog', (d) => d.dismiss().catch(() => {}));
+  const url = 'file://' + appDatei(f);
+  await page.goto(url);
+  return { ctx, page, f, opt, basis, url, netz, fehler, schrift: opt.schrift200 ? 'html { font-size: 200% !important; } html.big { font-size: 200% !important; }' : '' };
+}
+
+// Element eines Klickwegs finden: id, sonst Textschlüssel (data-t, sprachunabhängig), sonst Text; nr = wievieltes gleiches Element
+function findeSchritt(d) {
+  const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
+  document.querySelectorAll('[data-pb]').forEach((e) => e.removeAttribute('data-pb'));
+  let el = null;
+  if (d.sel) el = document.querySelector(d.sel);
+  if (!el && d.id) { el = document.getElementById(d.id); if (!sichtbar(el)) el = null; }
+  if (!el) {
+    const L = window.__fvLage();
+    let wurzel = document;
+    if (L.blatt) { const b = L.blatt[0] === '.' ? document.querySelector(L.blatt) : document.getElementById(L.blatt); if (b) wurzel = b; }
+    const SEL = 'button, a[href], summary, [role=button], [role=tab], [role=switch], [role=link], input[type=checkbox], input[type=radio]';
+    const alle = [...wurzel.querySelectorAll(SEL)].filter(sichtbar).filter((e) => !(e.matches('input') && e.closest('label') && e.closest('label').matches(SEL)) && e.tagName.toLowerCase() === d.tag);
+    const txt = (e) => ((e.getAttribute('aria-label') || e.innerText || e.value || e.title || '').trim().replace(/\s+/g, ' ').slice(0, 50)) || (e.tagName === 'INPUT' ? (e.closest('label') ? e.closest('label').innerText.trim().replace(/\s+/g, ' ').slice(0, 50) : e.name + '=' + e.value) : '');
+    const tk = (e) => e.getAttribute('data-t') || (e.querySelector('[data-t]') ? e.querySelector('[data-t]').getAttribute('data-t') : '');
+    let treffer = alle.filter((e) => txt(e) === d.text);
+    if (!treffer.length && d.tk) treffer = alle.filter((e) => tk(e) === d.tk);
+    el = treffer[Math.min(d.nr || 0, treffer.length - 1)] || null;
+  }
+  if (!el) return false;
+  el.setAttribute('data-pb', '1');
+  return true;
+}
+
+async function klick(s, d) {
+  if (!(await s.page.evaluate(findeSchritt, d))) return false;
+  const loc = s.page.locator('[data-pb="1"]').first();
+  await loc.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {});
+  try { await loc.click({ timeout: 1500 }); } catch (e) { try { await loc.evaluate((e) => e.click()); } catch (e2) { return false; } }
+  await s.page.waitForTimeout(160);
+  return true;
+}
+
+// Seite öffnen: Speicher leeren, Grundzustand + Angaben der Seite setzen, App neu laden, Klickweg nachklicken.
+// Rückgabe: { ok, lage } bzw. { ok: false, grund }
+async function geheZu(s, seite) {
+  const { page } = s;
+  await page.evaluate(([basis, extra]) => {
+    try { localStorage.clear(); sessionStorage.clear(); } catch (e) { /* ohne Speicher */ }
+    Object.keys(basis).forEach((k) => localStorage.setItem(k, basis[k]));
+    Object.keys(extra || {}).forEach((k) => localStorage.setItem(k, extra[k]));
+    localStorage.setItem('pb.gesetzt', '1');
+  }, [s.basis, seite.speicher || {}]).catch(() => {});
+  // Adresse (Ansicht) ohne Laden setzen, dann neu laden: frisches Dokument mit dem eben gesetzten Speicher
+  await page.evaluate((h) => history.replaceState(null, '', location.pathname + (h ? '#' + h : '')), seite.hash || '').catch(() => {});
+  await page.reload({ waitUntil: 'load' }).catch(() => page.goto(s.url + (seite.hash ? '#' + seite.hash : '')));
+  if (s.schrift) await page.addStyleTag({ content: s.schrift });
+  await page.waitForFunction(() => document.getElementById('appnav') && document.fonts.status === 'loaded', null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(120);
+  await page.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.getClientRects().length) b.click(); }).catch(() => {});
+  for (const d of seite.weg || []) if (!(await klick(s, d))) return { ok: false, grund: 'Klickweg bricht ab bei ' + (d.id ? '#' + d.id + ' ' : '') + d.tag + ' „' + d.text + '“' };
+  for (const sel of seite.klick || []) if (!(await klick(s, { sel }))) return { ok: false, grund: 'Element fehlt: ' + sel };
+  await page.waitForTimeout(150);
+  const lage = await page.evaluate(() => window.__fvLage()).catch(() => null);
+  if (seite.quelle === 'karte' && lage && lage.key !== seite.seite) return { ok: false, grund: 'landet auf „' + lage.key + '“ statt „' + seite.seite + '“' };
+  return { ok: true, lage };
+}
+
+// ---------- Prüfungen in der Seite ----------
+// opt: { tipp (Mindestgröße Tippziel px), anrede ('du'|'sie'), sprache, fach (Fachwortliste), startseite (bool), DU (Quelltext RegExp), wortSel }
+// Rückgabe: { funde: [{art, text}], hinweise: [{art, text}], woerter, design: {radius: [], schrift: []} }
+function pruefeSeite(opt) {
+  const funde = [], hinweise = [];
+  const L = window.__fvLage();
+  let wurzel = document.body;
+  if (L.blatt) { const b = L.blatt[0] === '.' ? document.querySelector(L.blatt) : document.getElementById(L.blatt); if (b) wurzel = b; }
+  const versteckt = (e) => {
+    for (let x = e; x && x !== document.documentElement; x = x.parentElement) {
+      const c = getComputedStyle(x);
+      if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return true;
+      if ((c.clip && c.clip !== 'auto' && c.position === 'absolute') || c.clipPath === 'inset(50%)') return true;
+    }
+    return !!e.closest('[hidden], [inert], dialog:not([open]), .vh, .sr-only, .visually-hidden');
+  };
+  const sichtbar = (e) => { const r = e.getBoundingClientRect(); return r.width > 0.5 && r.height > 0.5 && (!e.checkVisibility || e.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) && !versteckt(e); };
+  const name = (e) => { const t = (e.getAttribute && (e.getAttribute('aria-label') || '') || e.innerText || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40); return e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '') + (t ? ' „' + t + '“' : ''); };
+  const BED = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=switch], [role=link], [role=checkbox], [role=radio]';
+  const bed = [...wurzel.querySelectorAll(BED)].filter(sichtbar);
+  if (wurzel !== document.body) document.querySelectorAll('#appnav ' + BED.split(', ').join(', #appnav ')).forEach((e) => { if (sichtbar(e) && !bed.includes(e)) bed.push(e); });
+
+  // 1. Sichtbare Texte (Textknoten, Beschriftungen) auf rohe Schlüssel und kaputte Werte
+  const texte = [];
+  const walker = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const s = n.data.replace(/\s+/g, ' ').trim();
+    if (!s || !n.parentElement || n.parentElement.closest('script, style, textarea, pre, code, .mappe-text') || !sichtbar(n.parentElement)) continue;
+    texte.push({ s, el: n.parentElement });
+  }
+  bed.forEach((e) => ['aria-label', 'placeholder', 'title'].forEach((a) => { const v = e.getAttribute(a); if (v && v.trim()) texte.push({ s: v.trim(), el: e, attr: a }); }));
+  const SCHL = /^[a-z][a-zA-Z0-9]*(?:\.[\w-]+){1,5}$/;
+  const KAPUTT = /\bundefined\b|\bNaN\b|\bInfinity\b|\[object Object\]|\{[a-zA-Z]\w*\}|(?:^|[^\wäöü-])null(?:\s*(?:€|Euro|%)|$)|€\s*null\b/;
+  texte.forEach((x) => {
+    if (SCHL.test(x.s) && !/^(www\.|[\w-]+\.(de|com|org|html|pdf|solo|json|txt)$)/.test(x.s)) funde.push({ art: 'schluessel', text: 'roher Textschlüssel „' + x.s + '“' + (x.attr ? ' (' + x.attr + ')' : '') });
+    const m = x.s.match(KAPUTT);
+    if (m) funde.push({ art: 'kaputt', text: 'kaputte Anzeige „' + m[0].trim() + '“: …' + x.s.slice(Math.max(0, m.index - 30), m.index + 30) + '…' });
+  });
+
+  // 2. Tippziele: Höhe und Breite mindestens opt.tipp px (Apple 44 pt, Material 48 dp; Pflege 60+: 48). Häkchen zählen mit ihrer Beschriftung,
+  //    Links im Fließtext (inline) und Druckseiten ausgenommen (wie test/a11y.js)
+  bed.forEach((el) => {
+    const cs = getComputedStyle(el), rc = el.getBoundingClientRect();
+    if (el.type === 'checkbox' || el.type === 'radio') { const l = el.closest('label') || (el.id && document.querySelector('label[for="' + CSS.escape(el.id) + '"]')); if (l && l.getBoundingClientRect().height >= opt.tipp - 0.5) return; if (el.closest('.seg')) return; }
+    if (el.tagName === 'A' && cs.display === 'inline') return;
+    if (el.closest('#mappeBody')) return;
+    const h = Math.round(rc.height), w = Math.round(rc.width);
+    if (rc.height < opt.tipp - 0.5 || rc.width < opt.tipp - 0.5) funde.push({ art: 'tippziel', text: 'Tippziel kleiner als ' + opt.tipp + ' px: ' + name(el) + ' (' + w + '×' + h + ' px)' });
+  });
+
+  // 3. Tastatur: Klickbares muss mit der Tabulatortaste erreichbar sein (fokussierbar, kein tabindex > 0)
+  const fokussierbar = (e) => e.tabIndex >= 0 && !e.disabled;
+  bed.forEach((e) => { if (e.getAttribute('tabindex') && +e.getAttribute('tabindex') > 0) funde.push({ art: 'tastatur', text: 'tabindex > 0 (verändert die Reihenfolge): ' + name(e) }); if (!fokussierbar(e) && !e.matches('input[type=hidden]') && !e.closest('label') && e.getAttribute('aria-disabled') !== 'true') funde.push({ art: 'tastatur', text: 'nicht mit der Tastatur erreichbar (tabindex -1): ' + name(e) }); });
+  [...wurzel.querySelectorAll('div, span, li, p, img, svg, td, h2, h3, h4, section, article')].forEach((e) => {
+    if (getComputedStyle(e).cursor !== 'pointer' || !sichtbar(e)) return;
+    if (e.closest(BED + ', label') || e.querySelector(BED) || fokussierbar(e)) return;
+    if (e.parentElement && getComputedStyle(e.parentElement).cursor === 'pointer' && !e.parentElement.closest(BED)) return; // nur das äußerste melden
+    funde.push({ art: 'tastatur', text: 'sieht klickbar aus (Zeiger), ist aber kein Knopf und nicht mit der Tastatur erreichbar: ' + name(e) });
+  });
+
+  // 4. Weg hinaus: jede Unterseite hat „Zurück“/Schließen oder die Leiste unten (wie Freigabe-Prüfung 10, hier für jede Seite jeder Fassung)
+  if (!opt.startseite) {
+    const aus = bed.some((e) => e.matches('[data-nav-zurueck], .pa-zur, .us-zurueck') || !!e.closest('#appnav') || /^(←|‹|zurück|schließen|fertig|abbrechen|ok|verstanden|✕|×)/i.test((e.getAttribute('aria-label') || e.innerText || '').trim()) || /close|zu$|Zu$|schliessen|zurueck|Zurueck/i.test(e.id || ''));
+    if (!aus) funde.push({ art: 'sackgasse', text: 'kein Weg hinaus (kein „← Zurück“, kein Schließen, keine Leiste unten)' });
+  }
+
+  // 5. Anrede: Pflege siezt (kein Du), Start/Voll duzen (kein Sie mitten im Satz). Nur Deutsch und Einfache Sprache (Fremdsprachen: schwere Prüfung).
+  const DU = opt.DU ? new RegExp(opt.DU[0], opt.DU[1]) : null;
+  const ZITAT = '.brief-text, .bp-zitat, blockquote, q, .zitat, textarea, pre, .muster, .ms-text, .mappe-text, #mappeBody, [lang]:not(html)';
+  if (opt.sprache === 'de') texte.forEach((x) => {
+    if (x.el.closest(ZITAT)) return;
+    if (opt.anrede === 'sie' && DU && DU.test(x.s)) funde.push({ art: 'anrede', text: 'Du-Anrede in der Sie-App: „' + x.s.slice(0, 90) + '“' });
+    if (opt.anrede === 'du') {
+      const m = x.s.match(/(?:[a-zäöüß,;]\s+)(Sie|Ihnen|Ihre[mnrs]?|Ihr)\b(?!\s*\()/);
+      if (m) funde.push({ art: 'anrede', text: 'Sie-Anrede in der Du-App: „' + x.s.slice(Math.max(0, m.index - 40), m.index + 50) + '“' });
+    }
+  });
+
+  // 6. Wortzahl der Seite (sichtbarer Text ohne Leiste unten und Kopfzeile)
+  const woerter = texte.filter((x) => !x.attr && !x.el.closest('#appnav, header, .kopf')).reduce((n, x) => n + x.s.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length, 0);
+
+  // 7. Fachwörter ohne erreichbare Erklärung: Erklärung im selben Satz (Klammer, Doppelpunkt, „heißt/bedeutet/ist …“), in einem Aufklapper,
+  //    über einen Info-/Erklär-Knopf im selben Block oder als Begriffserklärung irgendwo auf der Seite
+  const fach = [];
+  (opt.fach || []).forEach((w) => {
+    const re = new RegExp(w.muster, 'u');
+    const stellen = texte.filter((x) => !x.attr && re.test(x.s));
+    if (!stellen.length) return;
+    const ganz = (wurzel.innerText || '');
+    const def = new RegExp('(' + w.muster + ')[^.!?\\n]{0,12}(\\(|:|–|—| ist | sind | heißt | heißen | bedeutet | bedeuten | nennt man | richtet sich | ist die | ist der | ist das )', 'u');
+    const defVor = new RegExp('(heißt|nennt man|bezeichnet man|spricht man von)[^.!?\\n]{0,40}(' + w.muster + ')', 'u');
+    if (def.test(ganz) || defVor.test(ganz)) return;
+    const erklaert = stellen.some((x) => {
+      if (x.el.closest('details, summary, dfn, abbr[title], dt, dd')) return true;
+      const block = x.el.closest('label, fieldset, li, .card, .karte, .feld, .row, .frage, p, section') || x.el.parentElement;
+      return !!(block && [...block.querySelectorAll('details, summary, button, a, [aria-describedby]')].some((b) => b !== x.el && /\?|erkl|was (ist|heißt|bedeutet)|mehr dazu|nachschlagen|info|ⓘ|ℹ/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.innerText || '') + ' ' + (b.className || ''))));
+    });
+    if (!erklaert) fach.push(w.wort);
+  });
+  fach.forEach((w) => funde.push({ art: 'fachwort', text: 'Fachwort ohne erreichbare Erklärung: ' + w }));
+
+  // 8. Design-Einheitlichkeit aus den CSS-Variablen in :root (--r-* Rundungen, --fs-* Schriftstufen): Werte außerhalb sind Hinweise
+  const probe = document.createElement('div'); document.body.appendChild(probe);
+  const wert = (v, eig) => { probe.style[eig] = 'var(' + v + ')'; const x = parseFloat(getComputedStyle(probe)[eig]); probe.style[eig] = ''; return x; };
+  const vars = new Set();
+  for (const sh of document.styleSheets) { let r; try { r = sh.cssRules; } catch (e) { continue; } for (const ru of r) if (ru.selectorText && /:root/.test(ru.selectorText)) for (const p of ru.style) if (/^--(r|fs)-/.test(p)) vars.add(p); }
+  const radien = [...vars].filter((v) => v.startsWith('--r-')).map((v) => wert(v, 'borderTopLeftRadius')).filter((x) => !isNaN(x));
+  const stufen = [...vars].filter((v) => v.startsWith('--fs-')).map((v) => wert(v, 'fontSize')).filter((x) => !isNaN(x));
+  probe.remove();
+  const basisFs = parseFloat(getComputedStyle(document.body).fontSize);
+  const design = { radius: [], schrift: [] };
+  bed.filter((e) => e.matches('button, a.btn, summary, [role=button]') && !e.closest('#mappeBody')).forEach((e) => {
+    const c = getComputedStyle(e), r = parseFloat(c.borderTopLeftRadius), h = e.getBoundingClientRect().height;
+    if (r > 0.5 && radien.length && !radien.some((x) => Math.abs(x - r) <= 0.6) && r < h / 2 - 1) design.radius.push(e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : '') + ' ' + Math.round(r * 10) / 10 + ' px');
+  });
+  [...wurzel.querySelectorAll('h1, h2, h3, h4, button, .btn')].filter(sichtbar).forEach((e) => {
+    const fs_ = parseFloat(getComputedStyle(e).fontSize);
+    if (stufen.length && ![...stufen, basisFs].some((x) => Math.abs(x - fs_) <= 0.6)) design.schrift.push(e.tagName.toLowerCase() + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '') + ' ' + Math.round(fs_ * 10) / 10 + ' px');
+  });
+
+  // 9. Feste Elemente überdecken keinen Inhalt: Leisten oben (ganz oben gescrollt), Leisten unten (ganz unten gescrollt), schwebende Kästen
+  //    (Hinweise, Meldungen) in beiden Lagen. Das offene Blatt selbst zählt nicht (es deckt die Seite gewollt ab).
+  const fest = [...document.querySelectorAll('body *')].filter((e) => { const p = getComputedStyle(e).position; return (p === 'fixed' || p === 'sticky') && sichtbar(e); })
+    .filter((e) => { const r = e.getBoundingClientRect(); return !(r.width >= window.innerWidth * 0.8 && r.height >= window.innerHeight * 0.6) && !e.contains(wurzel); });
+  const aussen = fest.filter((e) => !fest.some((x) => x !== e && x.contains(e)));
+  const inhalt = [...wurzel.querySelectorAll('*')].filter((e) => !aussen.some((f) => f.contains(e)) && (e.matches(BED) || [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) && sichtbar(e));
+  const scroller = (() => { if (wurzel !== document.body) { const k = [wurzel, ...wurzel.querySelectorAll('*')].find((e) => e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(e).overflowY)); if (k) return k; } return document.scrollingElement || document.documentElement; })();
+  const lagePruefen = (wo) => {
+    aussen.forEach((f) => {
+      const fr = f.getBoundingClientRect(), pos = getComputedStyle(f).position;
+      // Leiste = fast volle Breite: obere Hälfte → Leiste oben, untere Hälfte → Leiste unten (auch über der Navigation gestapelt)
+      const leiste = fr.width >= window.innerWidth * 0.9;
+      const oben = fr.top <= 2 || (leiste && fr.bottom < window.innerHeight / 2), unten = fr.bottom >= window.innerHeight - 2 || (leiste && fr.top > window.innerHeight / 2);
+      if (pos === 'sticky' && !(wo === 'oben' && oben) && !(wo === 'unten' && unten)) return;
+      if (oben && wo !== 'oben') return; if (unten && wo !== 'unten') return;
+      inhalt.forEach((e) => {
+        if (f.contains(e) || e.contains(f)) return;
+        const r = e.getBoundingClientRect();
+        const y = Math.min(r.bottom, fr.bottom) - Math.max(r.top, fr.top), x = Math.min(r.right, fr.right) - Math.max(r.left, fr.left);
+        if (y > 2 && x > 2) funde.push({ art: 'verdeckt', text: 'festes Element ' + name(f).split(' ')[0] + ' verdeckt ' + name(e) + ' (' + wo + ' gescrollt, ' + Math.round(y) + ' px)' });
+      });
+    });
+  };
+  document.documentElement.style.scrollBehavior = 'auto';
+  scroller.scrollTop = 0; lagePruefen('oben');
+  scroller.scrollTop = scroller.scrollHeight; lagePruefen('unten');
+  scroller.scrollTop = 0;
+
+  const seen = new Set();
+  const ein = (a) => a.filter((b) => (seen.has(b.art + b.text) ? false : seen.add(b.art + b.text)));
+  return { funde: ein(funde), hinweise: ein(hinweise), woerter, design };
+}
+
+// Fokus sichtbar: Tabulatortaste n-mal drücken; jedes fokussierte Element muss sich vom nicht fokussierten Zustand unterscheiden
+// (Umriss, Schatten, Rand, Hintergrund oder Unterstreichung).
+async function fokusPruefen(s, n) {
+  const out = [];
+  await s.page.evaluate(() => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); window.scrollTo(0, 0); });
+  for (let i = 0; i < n; i++) {
+    await s.page.keyboard.press('Tab');
+    const r = await s.page.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || e === document.body || e === document.documentElement) return null;
+      const rc = e.getBoundingClientRect(); if (rc.width < 1 || rc.height < 1) return { name: e.tagName + (e.id ? '#' + e.id : ''), unsichtbar: true };
+      const bild = () => { const c = getComputedStyle(e); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.boxShadow, c.borderColor, c.backgroundColor, c.textDecorationLine, c.color].join('|'); };
+      const mit = bild(); e.blur(); const ohne = bild(); e.focus({ focusVisible: true });
+      return { name: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' „' + (e.getAttribute('aria-label') || e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '“', gleich: mit === ohne };
+    });
+    if (!r) continue;
+    if (r.gleich) out.push({ art: 'fokus', text: 'Fokus nicht sichtbar: ' + r.name });
+  }
+  return out;
+}
+
+// axe-core (WCAG 2.2 AA + Best Practice, wie test/a11y.js)
+const AXE = require.resolve('axe-core/axe.min.js');
+async function axe(s) {
+  await s.page.addScriptTag({ path: AXE });
+  return s.page.evaluate(async () => {
+    const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } });
+    return res.violations.map((v) => ({ art: 'axe', text: 'axe ' + v.id + ' (' + v.impact + '): ' + v.nodes.slice(0, 2).map((x) => x.target.join(' ')).join(' ; ') }));
+  });
+}
+
+// Prüfungen aus tools/bildvergleich.js (Überlauf, abgeschnitten, Wortumbruch, Überlappung, Schreibrichtung), oben und unten gescrollt
+async function bild(s) {
+  const opt = { rtl: RTL.includes(s.opt.sprache), unten: false };
+  // Offenes Blatt: Bedienelemente darunter, die das Blatt ganz verdeckt (Mitte liegt unter dem Blatt), für die Prüfung ausblenden.
+  // Liegt ein Element dagegen ÜBER dem Blatt (z. B. Leiste unten über dem Inhalt des Blatts), bleibt es und wird gemeldet.
+  await s.page.evaluate(() => {
+    const L = window.__fvLage(); if (!L.blatt) return;
+    const b = L.blatt[0] === '.' ? document.querySelector(L.blatt) : document.getElementById(L.blatt); if (!b) return;
+    document.querySelectorAll('button, a[href], input, select, textarea, summary, [role=button], [role=tab], [role=switch]').forEach((e) => {
+      if (b.contains(e)) return;
+      const r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const x = document.elementFromPoint(Math.min(window.innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(window.innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+      if (x && b.contains(x)) e.setAttribute('data-pb-unter', e.style.visibility || '-'), e.style.visibility = 'hidden';
+    });
+  });
+  const oben = await s.page.evaluate(BILD.pruefen, opt);
+  await s.page.evaluate(() => { const x = document.scrollingElement || document.documentElement; x.scrollTop = x.scrollHeight; });
+  const unten = (await s.page.evaluate(BILD.pruefen, Object.assign({}, opt, { unten: true }))).filter((b) => b.text.startsWith('unter der festen'));
+  await s.page.evaluate(() => { window.scrollTo(0, 0); document.querySelectorAll('[data-pb-unter]').forEach((e) => { const v = e.getAttribute('data-pb-unter'); e.style.visibility = v === '-' ? '' : v; e.removeAttribute('data-pb-unter'); }); });
+  return oben.concat(unten).map((b) => ({ art: b.art === 'hinweis' ? 'hinweis' : b.art, text: b.text }));
+}
+
+// ---------- Sammler mit Ampel ----------
+// Funde werden je (Fassung, Art, Text) über alle Seiten zusammengefasst. Bekannte Funde: oberflaeche-bekannte-funde.json
+//   { id, test, fassungen: [..] | "*", art, muster (RegExp auf den Fundtext), fundstelle, seit }
+function sammler(marke, titel) {
+  const alle = fs.existsSync(FUNDE_DATEI) ? lies(FUNDE_DATEI).funde : [];
+  const BEKANNT = alle.filter((b) => b.test === marke);
+  const gruppen = new Map(), hinweise = new Map(), gelaufen = new Set(), laeufe = [];
+  const passt = (b, f, art, text) => b.art === art && (b.fassungen === '*' || b.fassungen.includes(f)) && new RegExp(b.muster, 'u').test(text);
+  return {
+    gelaufen: (f) => gelaufen.add(f),
+    lauf: (x) => laeufe.push(x),
+    fund(f, seite, b) {
+      const k = f + '|' + b.art + '|' + b.text;
+      const g = gruppen.get(k) || { f, art: b.art, text: b.text, seiten: [] };
+      if (!g.seiten.includes(seite)) g.seiten.push(seite);
+      gruppen.set(k, g);
+    },
+    hinweis(f, seite, art, text) {
+      const k = f + '|' + art + '|' + text;
+      const g = hinweise.get(k) || { f, art, text, seiten: [] };
+      if (!g.seiten.includes(seite)) g.seiten.push(seite);
+      hinweise.set(k, g);
+    },
+    ende() {
+      const liste = [...gruppen.values()];
+      const rot = [], gelb = [], benutzt = new Set();
+      liste.forEach((g) => { const b = BEKANNT.find((x) => passt(x, g.f, g.art, g.text)); if (b) { benutzt.add(b.id); gelb.push(Object.assign({ bekannt: b }, g)); } else rot.push(g); });
+      const behoben = BEKANNT.filter((b) => !benutzt.has(b.id) && (b.fassungen === '*' ? gelaufen.size === 3 : b.fassungen.every((f) => gelaufen.has(f))));
+      const zeile = (g) => '[' + g.f + '] ' + g.art + ': ' + g.text + '  (' + g.seiten.length + ' Seite(n): ' + g.seiten.slice(0, 4).join(' · ') + (g.seiten.length > 4 ? ' …' : '') + ')';
+      let md = '## ' + titel + '\n\n' + laeufe.map((l) => '- ' + l).join('\n') + '\n\n';
+      md += `**Ampel: ${rot.length || behoben.length ? 'ROT' : gelb.length ? 'GELB' : 'GRÜN'}** · rot ${rot.length} · behoben (Eintrag löschen) ${behoben.length} · gelb (bekannt) ${gelb.length} · Hinweise ${hinweise.size}\n\n`;
+      if (rot.length) md += '### ROT – neue Funde\n\n' + rot.map((g) => '- ' + zeile(g)).join('\n') + '\n\n';
+      if (behoben.length) md += '### ROT – bekannter Fund tritt nicht mehr auf (in oberflaeche-bekannte-funde.json löschen)\n\n' + behoben.map((b) => '- ' + b.id + ': ' + b.fundstelle).join('\n') + '\n\n';
+      if (gelb.length) {
+        const je = new Map(); gelb.forEach((g) => { const a = je.get(g.bekannt.id) || { b: g.bekannt, n: 0, bsp: [] }; a.n++; if (a.bsp.length < 2) a.bsp.push(zeile(g)); je.set(g.bekannt.id, a); });
+        md += '### GELB – bekannte Funde\n\n' + [...je.values()].map((a) => '- ' + a.b.id + ' (' + a.n + 'x): ' + a.b.fundstelle + '\n  - ' + a.bsp.join('\n  - ')).join('\n') + '\n\n';
+      }
+      if (hinweise.size) md += '### Hinweise (Warnliste, kein Befund)\n\n' + [...hinweise.values()].slice(0, 80).map((g) => '- ' + zeile(g)).join('\n') + (hinweise.size > 80 ? '\n- … und ' + (hinweise.size - 80) + ' weitere' : '') + '\n\n';
+      console.log(md);
+      if (process.env.GITHUB_STEP_SUMMARY) try { fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n'); } catch (e) { /* ohne Zusammenfassung */ }
+      const aus = process.env.PB_AUS; if (aus) { fs.mkdirSync(aus, { recursive: true }); fs.writeFileSync(path.join(aus, marke + '.json'), JSON.stringify({ rot, behoben, gelb, hinweise: [...hinweise.values()] }, null, 1)); }
+      return rot.length || behoben.length ? 1 : 0;
+    }
+  };
+}
+
+const zeit = (t0) => Math.round((Date.now() - t0) / 1000) + ' s';
+module.exports = { FASSUNGEN, RTL, HH, MIT_HH, ZUSATZ, KARTE_DATEI, FUNDE_DATEI, karte, seiten, fassungenAusArgs, appDatei, pruefeDist, starte, sitzung, geheZu, klick, findeSchritt, pruefeSeite, fokusPruefen, axe, bild, sammler, zeit, lies, WURZEL };

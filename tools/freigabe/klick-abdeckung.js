@@ -29,7 +29,7 @@ const TIEFE = Number(arg('tiefe', 6));
 const MAX_SEITEN = Number(arg('seiten', 400));
 const BREITE = Number(arg('breite', 390));
 const KURZ = DATEI.includes('pflege') ? 'pflege' : 'solo';
-if (!fs.existsSync(APP.slice(7))) { console.error('Fehlt: dist/' + DATEI); process.exit(2); }
+if (require.main === module && !fs.existsSync(APP.slice(7))) { console.error('Fehlt: dist/' + DATEI); process.exit(2); }
 
 // ---------- im Browser ----------
 // Wurzel der Bedienung: offenes Blatt (fest positioniert, deckt den größten Teil des Bildschirms) oder die ganze Seite
@@ -68,7 +68,9 @@ function elemente() {
     const datei = !!(e.closest('label') && e.closest('label').querySelector('input[type=file]')) || (e.getAttribute('for') && document.getElementById(e.getAttribute('for')) && document.getElementById(e.getAttribute('for')).type === 'file');
     // global: Knopf außerhalb der Ansicht (Leiste unten, Kopf mit Suche/Hilfe) – auf jeder Seite derselbe, wird nur einmal geklickt
     const global = !L.blatt && !e.closest('.ansicht');
-    return { id: idEindeutig ? e.id : '', tag, text: t, nr: zaehl[k] - 1, global, extern: extern || datei, href: extern ? href.slice(0, 80) : '', ausgang: e.matches('[data-nav-zurueck], .pa-zur') || !!e.closest('#appnav') || /^(←|zurück|schließen|fertig|abbrechen|ok|verstanden|weiter|schließen ✕|✕|×)/i.test(t) || /close|zu$|Zu$|schliessen/i.test(e.id || '') };
+    // tk: Textschlüssel (data-t) des Knopfs, damit die Prüfbibliothek denselben Knopf auch in anderen Sprachen findet
+    const tk = e.getAttribute('data-t') || (e.querySelector('[data-t]') ? e.querySelector('[data-t]').getAttribute('data-t') : '');
+    return { id: idEindeutig ? e.id : '', tag, text: t, tk, nr: zaehl[k] - 1, global, extern: extern || datei, href: extern ? href.slice(0, 80) : '', ausgang: e.matches('[data-nav-zurueck], .pa-zur') || !!e.closest('#appnav') || /^(←|zurück|schließen|fertig|abbrechen|ok|verstanden|weiter|schließen ✕|✕|×)/i.test(t) || /close|zu$|Zu$|schliessen/i.test(e.id || '') };
   });
 }
 function finde(d) {
@@ -96,8 +98,11 @@ function zustand() {
   return { breite: document.documentElement.scrollWidth - window.innerWidth, kaputt: m ? text.slice(Math.max(0, m.index - 40), m.index + 40).replace(/\s+/g, ' ') : '', url: location.href };
 }
 
+// Die Funktionen oben nutzt auch die Prüfbibliothek (test/pruefbibliothek/seiten.js, Seiten-Crawler); der Ablauf läuft nur beim direkten Aufruf.
+module.exports = { lage, elemente, finde, zustand };
+
 // ---------- Ablauf ----------
-(async () => {
+if (require.main === module) (async () => {
   const t0 = Date.now();
   const browser = await chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});
   const befunde = [], hinweise = [], netz = [];
@@ -255,7 +260,9 @@ function zustand() {
   fs.mkdirSync(AUS, { recursive: true });
   const abdeckung = reihe.map((s) => ({ seite: s.key, weg: s.weg.map(beschreib), knoepfe: s.els.map((d, j) => ({ knopf: beschreib(d), ergebnis: s.erg.get(j) || 'offen' })) }));
   fs.writeFileSync(path.join(AUS, 'klick-' + KURZ + '.md'), md);
-  fs.writeFileSync(path.join(AUS, 'klick-' + KURZ + '.json'), JSON.stringify({ ampel, app: NAME, befunde: liste, hinweise, abdeckung }, null, 1));
+  // karte: Klickweg je Seite (Seitenkarte für test/pruefbibliothek/oberflaeche-seiten.js --karte-neu)
+  const karte = reihe.filter((s) => !s.unerreichbar).map((s) => ({ seite: s.key, tiefe: s.tiefe, weg: s.weg.map((d) => ({ id: d.id, tag: d.tag, text: d.text, tk: d.tk, nr: d.nr })) }));
+  fs.writeFileSync(path.join(AUS, 'klick-' + KURZ + '.json'), JSON.stringify({ ampel, app: NAME, befunde: liste, hinweise, abdeckung, karte }, null, 1));
   // vollständige Abdeckungsliste (jeder Knopf mit Ergebnis) als Text
   fs.writeFileSync(path.join(AUS, 'klick-' + KURZ + '-abdeckung.txt'), abdeckung.map((s) => '== ' + s.seite + (s.weg.length ? '  (Weg: ' + s.weg.join(' › ') + ')' : '') + '\n' + s.knoepfe.map((k) => '  ' + k.knopf + '  ->  ' + k.ergebnis).join('\n')).join('\n\n') + '\n');
   console.log(md.split('\n').slice(0, 70).join('\n'));
