@@ -44,16 +44,6 @@
    ],
    "fundstelle": "src/rules.js, Objekt R: bei diesen Werten fehlt im Kommentar davor eine Quelle oder ein Datum (Abruf/Stand). Belege stehen teils in docs/QUELLEN.md und docs/quellen/*.md, nicht am Wert. Beim Nachtragen den Namen aus der Liste streichen.",
    "seit": "2026-12-12"
-  },
-  {
-   "id": "datenschutz-pflege",
-   "test": "pb-recht",
-   "liste": [
-    "csv",
-    "lizenz"
-   ],
-   "fundstelle": "Gebaute Datei SoLo Pflege & Rente enthält CSV-Ausgabe (src/schulden.js/haushalt.js: text/csv) und Profi-Lizenz (erweiterungen/profi.js: lotse.profi); datenschutz-pflege(-ios).html nennt beides nicht. Entweder in der Variante nicht erreichbar machen/ausbauen oder Datenschutzerklärung ergänzen (Vertriebsreife 12.12.2026: Lizenzfeld in Pflege, Datenschutzerklärung unvollständig)",
-   "seit": "2026-12-12"
   }
  ]
 }

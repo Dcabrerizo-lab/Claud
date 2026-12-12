@@ -1032,7 +1032,7 @@ Bekannte Funde stehen in `test/pruefbibliothek/inhalte-bekannte-funde.json` (GEL
 | Impressum je Fassung vollständig (Name, Anschrift, E-Mail) | ✓ | `pb-impressum` |
 | Anbieter-Name „David Cabrerizo y Polo“ und Anschrift überall gleich | ✓ | `pb-name` |
 | Rechtstexte von SoLo duzen | ✓ | `pb-anrede-recht` |
-| Datenschutzerklärung nennt jede Datenverarbeitung des Codes (`inhalte-datenschutz.json`) | ◐ | `pb-datenschutz` |
+| Datenschutzerklärung nennt jede Datenverarbeitung des Codes (`inhalte-datenschutz.json`; im Paket, aber nicht erreichbar – CSV und Profi-Lizenz in Pflege – nur mit Beleg) | ✓ | `pb-datenschutz` |
 | Nutzungsbedingungen: Zahl der Leistungen wie in der App, kein Konto/Server | ✓ | `pb-nutzung` |
 | Jeder Wert in R (src/rules.js) mit Quelle und Datum; Rechtsstand in Store/Website = R.stand | ◐ | `pb-quellen` |
 | Paketbau bricht bei Demo-Lizenzschlüssel ab (Trockenlauf geprüft; bewusster Testbau nur mit `TESTBAU=1`) | ✓ | `pb-bauwaechter` |

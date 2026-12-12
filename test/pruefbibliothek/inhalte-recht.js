@@ -6,7 +6,8 @@
 //  2. [pb-name] Name des Anbieters überall gleich und vollständig „David Cabrerizo y Polo“ (Impressum, Datenschutz, Nutzungsbedingungen, Store)
 //     und Anschrift/E-Mail in allen Rechtstexten gleich
 //  3. [pb-anrede-recht] Rechtstexte von SoLo (Datenschutz, Nutzungsbedingungen, Impressum in der App) duzen; Pflege siezt (dort test-variante-recht.js)
-//  4. [pb-datenschutz] jede Datenverarbeitung im Code der Fassung steht in ihren Datenschutzerklärungen (test/pruefbibliothek/inhalte-datenschutz.json)
+//  4. [pb-datenschutz] jede Datenverarbeitung im Code der Fassung steht in ihren Datenschutzerklärungen (test/pruefbibliothek/inhalte-datenschutz.json);
+//     Code, der in einer Fassung im Paket, aber nicht erreichbar ist (nichtFassung), nur mit Beleg
 //  5. [pb-nutzung] Nutzungsbedingungen: Zahl der Leistungen wie in der App (test/karten.js); „kein Konto, kein Server“ passt zu den Netzprüfungen
 // Aufruf: node test/pruefbibliothek/inhalte-recht.js
 'use strict';
@@ -73,6 +74,9 @@ for (const app of G.APPS) {
       for (const e of E) {
         if (e.nicht && d.includes(e.nicht)) continue;
         if (!new RegExp(e.code).test(html[app.id])) continue;
+        // Im Paket, aber in dieser Fassung nicht erreichbar: Ausnahme nur mit Beleg im Code bzw. Test
+        const nf = e.nichtFassung && e.nichtFassung[app.id];
+        if (nf) { if (!new RegExp(nf.beleg).test(G.lies(nf.datei))) f.push(`${e.id}: Ausnahme für ${app.id} nicht mehr belegt (${nf.datei}: /${nf.beleg}/) – ${nf.grund}`); continue; }
         if (!new RegExp(e.text).test(t)) f.push(`${e.id}: ${d} nennt „${e.verarbeitung}“ nicht (Code: /${e.code}/)`);
       }
     }

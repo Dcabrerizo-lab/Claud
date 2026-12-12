@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Datenverarbeitungen im Code ↔ Aussage in der Datenschutzerklärung (test/pruefbibliothek/inhalte-recht.js). code = regulärer Ausdruck über die gebaute Web-Datei der Fassung (scripts/build.js render); text = regulärer Ausdruck über die Datenschutzerklärung (ohne HTML). Kommt der Code in einer Fassung vor, muss jede Datenschutzerklärung dieser Fassung die Aussage enthalten. nicht = Datenschutzerklärungen, für die es nicht gilt (z. B. ML Kit nur Android: nicht ios). Neue Verarbeitung im Code: Eintrag anhängen.",
+  "_hinweis": "Datenverarbeitungen im Code ↔ Aussage in der Datenschutzerklärung (test/pruefbibliothek/inhalte-recht.js). code = regulärer Ausdruck über die gebaute Web-Datei der Fassung (scripts/build.js render); text = regulärer Ausdruck über die Datenschutzerklärung (ohne HTML). Kommt der Code in einer Fassung vor, muss jede Datenschutzerklärung dieser Fassung die Aussage enthalten. nicht = Datenschutzerklärungen, für die es nicht gilt (z. B. ML Kit nur Android: nicht ios). nichtFassung = Fassung, in der der Code zwar im Paket, aber nicht erreichbar ist: mit Grund und Beleg (regulärer Ausdruck, der in datei stehen muss; fehlt er, ist die Ausnahme rot). Neue Verarbeitung im Code: Eintrag anhängen.",
   "eintraege": [
     { "id": "speicher", "verarbeitung": "Angaben auf dem Gerät speichern", "code": "localStorage", "text": "auf (deinem|Ihrem|dem) Gerät" },
     { "id": "verschluesselung", "verarbeitung": "Verschlüsselung (PIN, Vorgänge, SoLo-Datei)", "code": "crypto\\.subtle", "text": "verschlüssel" },
@@ -13,9 +13,11 @@
     { "id": "suche", "verarbeitung": "Suchlink (DuckDuckGo)", "code": "duckduckgo", "text": "DuckDuckGo" },
     { "id": "pdf", "verarbeitung": "PDF lesen und erzeugen", "code": "getDocument\\(|pdf-lib|PDFDocument", "text": "PDF" },
     { "id": "qr", "verarbeitung": "QR-Code", "code": "qrcode", "text": "QR" },
-    { "id": "csv", "verarbeitung": "CSV-Ausgabe (Haushaltsplan, Schulden)", "code": "text/csv", "text": "CSV|Tabelle" },
+    { "id": "csv", "verarbeitung": "CSV-Ausgabe (Haushaltsplan, Schulden)", "code": "text/csv", "text": "CSV|Tabelle",
+      "nichtFassung": { "pflege": { "grund": "In SoLo Pflege & Rente nicht erreichbar: Haushaltsplan nicht im Paket (scripts/build.js ohne: haushalt), Kachel „Geld“ ausgeblendet, Suche nur „Beratungsstelle finden“ (varZiel), Schulden-Liste wird beim Import nicht übernommen", "datei": "src/app.js", "beleg": "if \\(id === 'geld' \\|\\| /\\^g-/\\.test\\(id\\)\\) return id === 'g-finden';" } } },
     { "id": "drucken", "verarbeitung": "Drucken", "code": "window\\.print\\(|\\bprint\\(\\)", "text": "[Dd]ruck" },
-    { "id": "lizenz", "verarbeitung": "Profi-Lizenz (Datei, auf dem Gerät gespeichert)", "code": "lotse\\.profi", "text": "Lizenz" },
+    { "id": "lizenz", "verarbeitung": "Profi-Lizenz (Datei, auf dem Gerät gespeichert)", "code": "lotse\\.profi", "text": "Lizenz",
+      "nichtFassung": { "pflege": { "grund": "In SoLo Pflege & Rente kein Feld „Profi-Lizenz“ (PR #334, Test test/test-vertriebsreife-app.js [vr-pflege-lizenz])", "datei": "test/test-vertriebsreife-app.js", "beleg": "\\[vr-pflege-lizenz\\] Feld „Profi-Lizenz“ ausgeblendet" } } },
     { "id": "mail", "verarbeitung": "E-Mail-Entwurf (Rückmeldung, Fehler melden)", "code": "mailto:", "text": "E-Mail-Programm|E-Mail-Entwurf|Rückmeldung" },
     { "id": "solodatei", "verarbeitung": "SoLo-Datei (.solo) speichern/öffnen", "code": "\\.solo['\"]", "text": "SoLo-Datei|\\.solo" }
   ]
