@@ -1,10 +1,15 @@
 {
- "hinweis": "Mindestwerte der Fallbibliothek (tools/fallbibliothek-abdeckung.js, test/test-fallbibliothek-abdeckung.js). Stand 12.12.2026: 327 Fälle, alle Mutationen (FB_MUT_ANZAHL=0). Mutationstest 97/130 (echt 97/129 = 75,2 %), eigene 458/1815 (echt 458/1647 = 27,8 %); Ziel echt 90 % bzw. 70 %. Nur nach oben anpassen, nie senken. Echt = ohne test/fallbibliothek/mutation-gleichwertig.json.",
- "mutation": { "altQuoteMin": 74.6, "eigenQuoteMin": 25.2, "altEchtMin": 75.2, "eigenEchtMin": 27.8 },
+ "hinweis": "Mindestwerte der Fallbibliothek (tools/fallbibliothek-abdeckung.js, test/test-fallbibliothek-abdeckung.js). Stand 12.12.2026: 485 Fälle (davon 158 Länder-Fälle F600–F757), alle Mutationen (FB_MUT_ANZAHL=0). Mutationstest 99/130 (echt 99/129 = 76,7 %), eigene 781/1815 (echt 781/1647 = 47,4 %); Ziel echt 90 % bzw. 70 %. Nur nach oben anpassen, nie senken. Echt = ohne test/fallbibliothek/mutation-gleichwertig.json.",
+ "mutation": {
+  "altQuoteMin": 76.1,
+  "eigenQuoteMin": 43,
+  "altEchtMin": 76.7,
+  "eigenEchtMin": 47.4
+ },
  "grenzen": {
-  "mitFall": 88,
-  "beideSeiten": 59,
-  "beideSeitenKnapp": 54
+  "mitFall": 145,
+  "beideSeiten": 116,
+  "beideSeitenKnapp": 111
  },
  "karten": {
   "start": 81,
