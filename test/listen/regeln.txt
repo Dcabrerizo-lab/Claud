@@ -78,6 +78,7 @@ node test/test-bildlage.js
 node test/test-sprachen-je-app.js
 node test/test-apple-notizen.js
 node test/test-link-korrekturen.js
+node test/test-anschrift-korrekturen.js
 node test/test-seiten-online.js
 node test/test-shell-pipefail.js
 node test/test-fallbibliothek.js

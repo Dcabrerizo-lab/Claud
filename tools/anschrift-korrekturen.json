@@ -1,0 +1,21 @@
+{
+ "hinweis": "Korrekturen veralteter Anschriften aus dem Portalverbund (PVOG). Angewendet in tools/build-behoerden-pvog.js, damit sie einen Neuabruf überleben. Nur ersetzen, wenn die Stelle selbst (eigene Website, Impressum) oder die zuständige Dachbehörde die neue Anschrift nennt. stelle = Teil des Namens im PVOG, alt = Anschrift wie im PVOG (Haus- oder Postanschrift), neu = belegte Anschrift. Test: test/test-anschrift-korrekturen.js.",
+ "korrekturen": [
+  {
+   "stelle": "Jobcenter Leipzig",
+   "alt": ["Georg-Schumann-Straße 357", "04159 Leipzig"],
+   "neu": ["Georg-Schumann-Straße 150", "04159 Leipzig"],
+   "quelle": "https://jobcenter-leipzig.de/impressum",
+   "grund": "PVOG nennt Hausnummer 357; Impressum des Jobcenters nennt Georg-Schumann-Straße 150 (Besuchereingang Nr. 171–175, Axis Passage). Postanschrift Postfach 10 08 31, 04008 Leipzig bleibt (Kontaktseite jobcenter-leipzig.de/kontakt).",
+   "geprueft": "12.12.2026"
+  },
+  {
+   "stelle": "Gemeinde Holzkirch",
+   "alt": ["Breitinger Straße 4", "89183 Holzkirch"],
+   "neu": ["Hauptstraße 8", "89183 Holzkirch"],
+   "quelle": "https://www.holzkirch.de/impressum",
+   "grund": "PVOG nennt Breitinger Straße 4; Kontaktseite und Impressum der Gemeinde nennen Hauptstraße 8, 89183 Holzkirch (zweimal geprüft, 10.12. und 12.12.2026).",
+   "geprueft": "12.12.2026"
+  }
+ ]
+}
