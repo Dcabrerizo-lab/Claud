@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// Prüfbibliothek Oberfläche – Zeitangaben App und Store gleich (Auftrag David 12.12.2026; Fund der Verkaufsreife SoLo Start 02.12.2026:
-// „Zeitangaben App vs. Store widersprüchlich“). Marke [pb-zeitangaben]. Ohne Browser, unter 2 s.
+// Prüfbibliothek Oberfläche – Zeitangaben App und Store gleich, in jeder Store-Sprache (Auftrag David 12.12.2026; Fund der Verkaufsreife SoLo Start 02.12.2026:
+// „Zeitangaben App vs. Store widersprüchlich“). Marke [pb-zeit-sprachen]. Ohne Browser, unter 2 s.
 // Je Fassung und Sprache: Jede Minutenangabe in den Store-Texten (docs/STORE*.md, Abschnitt je Sprache „## … (`xx`)“) muss als
 // Minutenangabe auch in den Texten stehen, die diese Fassung in dieser Sprache ausliefert (scripts/build.js i18nSource), z. B.
 // „in etwa 5 Minuten“ (Store) ↔ „Etwa 5 Minuten“ (home.hero.meta). Spannen („10 bis 15 Minuten“) zählen als ein Wert „10-15“.
-// Ergänzt test/test-store-start.js (prüft nur, dass „5“ in der Start-Beschreibung steht).
+// Deutsch prüft schon [pb-zeit] (test/pruefbibliothek/inhalte-store.js, Store und Website); hier nur die übrigen Store-Sprachen.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -30,7 +30,7 @@ function minuten(text, lang) {
 }
 
 let n = 0, f = 0;
-const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER [pb-zeitangaben] ' + name + (info ? ' – ' + info : '')); } };
+const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER [pb-zeit-sprachen] ' + name + (info ? ' – ' + info : '')); } };
 const appCache = {};
 function appMinuten(fassung, lang) {
   const k = fassung + '|' + lang;
@@ -56,6 +56,7 @@ for (const s of STORE) {
   if (!kopf.length) teile.push({ lang: 'de', text: roh });
   else kopf.forEach((k, i) => teile.push({ lang: k[1], text: roh.slice(k.index, i + 1 < kopf.length ? kopf[i + 1].index : roh.length) }));
   for (const t of teile) {
+    if (t.lang === 'de') continue; // Deutsch: [pb-zeit] in inhalte-store.js
     const text = t.text.split('\n').filter((z) => !/^\s*\|/.test(z) && !/^\s*>/.test(z)).join('\n');
     const store = [...new Set(minuten(text, t.lang))];
     for (const x of store) {

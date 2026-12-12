@@ -996,3 +996,21 @@ Ersetzt die Entscheidung „Pflege-App mit Vorlesen“ (24.11.2026) und „Vorle
 | Altes Vorlesetempo (`lotse.vorlesenTempo`) wird wie alle Werte verschlüsselt; nur die Sprache bleibt Klartext | ✓ | `geraet` (test/test-sicherheit-dom.js, test/test-geraet.js) |
 | Datenschutzerklärungen (SoLo und Pflege, Android/Web und iOS; Hauptordner, `site/`, `docs/`): Absatz „Vorlesen“ und Vorlesetempo gestrichen, Stand 8. Dezember 2026 | ✓ | `recht-pflege` (test/test-variante-recht.js) |
 | Store-Texte (Start 13 Sprachen, volle Fassung 13 Sprachen, Pflege 11 Sprachen): kein Vorlesen in Beschreibung, Neuigkeiten, Schlüsselwörtern, Werbetext, Apple-Notizen | ✓ | `store-pflege` (test/test-variante-recht.js; SoLo: test/test-store-start.js, test/test-store-sprachen.js) |
+
+## Prüfbibliothek Oberfläche (12.12.2026, Stufe 1 der Prüfpyramide: `test/pruefbibliothek/oberflaeche-*.js`, alle drei Fassungen)
+
+Jede Seite der Seitenkarte (`test/pruefbibliothek/oberflaeche-karte.json`, aus der Klick-Vollabdeckung: Start 38, Voll 79, Pflege 53 Seiten, dazu Zusatzseiten mit Angaben). Bekannte Funde stehen in `test/pruefbibliothek/oberflaeche-bekannte-funde.json` (GELB, Test grün); ein neuer Fund ist ROT, ein behobener Fund ohne gelöschten Eintrag ebenfalls. Anleitung: docs/PRUEFUNGEN.md, Abschnitt „Prüfbibliothek Oberfläche“.
+
+| Regel | Status | Test |
+|---|---|---|
+| Jede Seite (Deutsch, 390 px): axe-core WCAG 2.2 AA ohne Verstoß; kein Überlauf, nichts abgeschnitten, keine überlappenden Bedienelemente; feste Leisten und schwebende Hinweise verdecken keinen Inhalt (oben und ganz unten gescrollt) | ✓ | `pb-seiten` |
+| Jede Seite: Tippziele mindestens 44 × 44 px, SoLo Pflege & Rente 48 × 48 px | ✓ | `pb-seiten` |
+| Jede Seite: alles Klickbare mit der Tastatur erreichbar, kein tabindex > 0, Fokus sichtbar | ✓ | `pb-seiten` |
+| Jede Unterseite hat einen Weg hinaus (Zurück, Schließen, Leiste unten); Klickweg der Karte führt noch auf die Seite | ✓ | `pb-seiten` |
+| Keine rohen Textschlüssel, kein undefined/NaN/null/{platzhalter}, keine Skript-/Konsolenfehler, keine Netzanfrage | ✓ | `pb-seiten` |
+| Anrede: Pflege ohne Du (`tools/sie-schluessel.js`), Start/Voll ohne Sie-Anrede | ✓ | `pb-seiten` |
+| Fachwörter nur mit erreichbarer Erklärung (Liste `oberflaeche-fachwoerter.json`, erweiterbar) | ◐ (bekannte Funde gelb) | `pb-seiten` |
+| Wortzahl je Seite: Pflege höchstens 250 Wörter (streng), Start/Voll 400 (Warnliste); Rundungen und Schriftgrößen aus den CSS-Variablen (Warnliste) | ◐ (Pflege: bekannte Funde gelb) | `pb-seiten` |
+| Listen Fristen, Meine Anträge, Vorgänge mit 0 und 50 Einträgen: kein leerer Kasten, Einträge sichtbar, Suche ab vielen Einträgen, alle Seiten-Prüfungen | ◐ (Suche fehlt: gelb) | `pb-listen` |
+| Jede Seite in 320 px, Systemschrift 200 %, Arabisch (RTL, Schreibrichtung), Einfacher Sprache; Pflege auch Persisch in Sie-Form (schwere Liste, sonntags) | ✓ | `pb-schwer` |
+| Minutenangaben der Store-Texte in jeder Store-Sprache stehen so auch in der App dieser Fassung (Deutsch: `pb-zeit`) | ✓ | `pb-zeit-sprachen` |

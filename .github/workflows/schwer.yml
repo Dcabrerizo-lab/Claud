@@ -173,6 +173,42 @@ jobs:
         env: { ZUFALL_SEED: '${{ github.run_number }}' }
         run: node test/e2e-zufall.js 2000
 
+  # Prüfbibliothek Oberfläche, schwerer Teil (Auftrag David 12.12.2026): jede Seite aller drei Fassungen in 320 px, Systemschrift 200 %,
+  # Arabisch (RTL), Einfacher Sprache und (Pflege) Persisch mit Sie-Form. Liste test/listen/oberflaeche-schwer.txt, ein Teil je Fassung.
+  pb-oberflaeche:
+    name: Prüfbibliothek Oberfläche schwer Teil ${{ matrix.teil }}/3
+    if: ${{ !inputs.nur_logik && !inputs.nur_fotos && !inputs.nur_netz && inputs.variante != 'pflege' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Playwright-Version für den Browser-Zwischenspeicher
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - name: Browser installieren (bis zu 3 Versuche, je höchstens 10 Minuten, wartet auf apt)
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Systempakete für den Browser (bei Treffer im Zwischenspeicher)
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Alle drei Fassungen bauen
+        run: node scripts/build.js && UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js
+      - name: Jede Seite in 320 px, 200 % Schrift, Arabisch, Einfacher Sprache (Teil ${{ matrix.teil }}/3)
+        run: node tools/tests.js oberflaeche-schwer --teil ${{ matrix.teil }}/3
+
   android-geraete:
     name: Android-Emulator API ${{ matrix.api }}${{ inputs.variante == 'pflege' && ' (SoLo Pflege)' || '' }}
     if: ${{ !inputs.nur_logik && !inputs.nur_fotos }}

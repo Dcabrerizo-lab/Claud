@@ -1,0 +1,5 @@
+# Prüfbibliothek Oberfläche, schwerer Teil: jede Seite in 320 px, 200 % Schrift, Arabisch (RTL), Einfacher Sprache, Pflege auch Persisch (Sie).
+# Je Zeile etwa 6–12 Minuten. Läuft in .github/workflows/schwer.yml (Job „Prüfbibliothek Oberfläche schwer“, 3 Teile, sonntags und von Hand).
+node test/pruefbibliothek/oberflaeche-schwer.js start
+node test/pruefbibliothek/oberflaeche-schwer.js voll
+node test/pruefbibliothek/oberflaeche-schwer.js pflege
