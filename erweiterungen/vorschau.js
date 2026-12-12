@@ -814,7 +814,7 @@ Ergebnis: Pflegegrad 2`;
   // Bescheid liegt zwischen der Rechnung mit 30 % vom Brutto und der mit 30 % vom Netto (BescheidGSA, tKey bp.sa.zwischen, Fable-Nachprüfung Nr. 6)
   const ZWISCHEN_DE = 'Im Bescheid ist {diff} mehr Einkommen im Monat angerechnet als bei einem Freibetrag von 30 % vom Bruttolohn. Zur Rechnung mit 30 % vom Netto passt es auch nicht. Wie das Sozialamt gerechnet hat, ist nicht klar. Frag beim Sozialamt nach oder lege vorsorglich innerhalb der Frist Widerspruch ein.';
   // Erwarteter Betrag als Text. An der 10-€-Grenze beim Wohngeld (erwartetAlt, bescheid-wg.js) sind zwei Beträge möglich: „0,00 € oder 10,00 €“.
-  const eurE = (p) => (p.erwartetAlt != null ? eur(p.erwartet) + ' oder ' + eur(p.erwartetAlt) : eur(p.erwartet));
+  const eurE = (p) => (p.erwartetAlt != null ? tA('pb.oder', '{a} oder {b}', { a: eur(p.erwartet), b: eur(p.erwartetAlt) }) : eur(p.erwartet));
   function abweichungsKarten(box, r, label) {
     const grundVon = (p) => (p.tKey ? tA(p.tKey, p.tKey === 'bp.sa.zwischen' ? ZWISCHEN_DE : NETTO_FREI_DE, p.tP) : p.grund) || ((r.gruende || []).find((g) => g.key === p.key) || {}).grund || '';
     const ab = r.posten.filter((p) => p.wirkung === 'zuWenig' || p.wirkung === 'pruefen');
@@ -1031,11 +1031,11 @@ Ergebnis: Pflegegrad 2`;
     box.append(h('h2', { text: 'Ergebnis' }));
     // 10-€-Grenze (ungerundet 9,50 bis 9,99 €): SoLo zeigt beide möglichen Beträge, nicht 0 € (Fable-Rechtsprüfung 12.12.2026).
     // Anlage 3 Nr. 3 WoGG rundet kaufmännisch, § 21 Nr. 1 WoGG: unter 10 € kein Wohngeld; der amtliche Rechner zeigt hier mal 0 €, mal 10 €.
-    const rr = r.rechnung, wgText = rr.grenz10 ? `${eur(rr.wohngeld)} oder ${eur(rr.wohngeldGrenz)}` : eur(rr.wohngeld);
-    const grenzSatz = () => h('p', { class: 'small', text: 'Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen.' });
+    const rr = r.rechnung, wgText = eurE({ erwartet: rr.wohngeld, erwartetAlt: rr.wohngeldGrenz });
+    const grenzSatz = () => h('p', { class: 'small', 'data-t': 'pb.wg.grenz', text: tA('pb.wg.grenz', 'Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen.') });
     if (!profi() && r.posten.length) {
       privatErgebnis(box, r, 'wg');
-      if (rr.grenz10) box.append(h('p', { class: 'small', text: `Nach SoLo: ${wgText} Wohngeld im Monat` }), grenzSatz());
+      if (rr.grenz10) box.append(h('p', { class: 'small', 'data-t': 'pb.wg.rechnung', text: tA('pb.wg.rechnung', 'Allgemeine Rechnung: {wert} Wohngeld im Monat', { wert: eurE({ erwartet: rr.wohngeld, erwartetAlt: rr.wohngeldGrenz }) }) }), grenzSatz());
       box.append(h('p', { class: 'small muted', text: r.grenzen })); return;
     }
     box.append(

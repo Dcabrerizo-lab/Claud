@@ -140,6 +140,11 @@ const tagIso = (t) => new Date(Date.now() + t * 864e5).toISOString().slice(0, 10
       check('[wg-grenz10] Privat ohne Bescheidbetrag: Band „Nach SoLo: 0,00 € oder 10,00 €“, Begründung mit Fundstelle', /Nach SoLo: 0,00 € oder 10,00 € Wohngeld im Monat/.test(t) && /Anlage 3 Nr\. 3 und § 21 Nr\. 1 WoGG/.test(t) && /mal 0 €, mal 10 €/.test(t) && !/Wohngeld 0,00 €\./.test(t), t.slice(0, 500));
       const t2 = wgGrenz(50);
       check('[wg-grenz10] Privat mit abweichendem Bescheid: Liste „Allgemeine Rechnung: 0,00 € oder 10,00 €“ und Begründung', /Allgemeine Rechnung: 0,00 € oder 10,00 €/.test(t2) && /Anlage 3 Nr\. 3/.test(t2) && !VERBOTEN.de.test(t2), t2.slice(0, 600));
+      for (const l of ['en', 'ar', 'uk']) {
+        w.__solo.lang(l); const t3 = wgGrenz(50);
+        check('[wg-grenz10] Privat ' + l + ': Grenz-Hinweis, Zeile und „oder“ übersetzt', t3.includes(I18N[l]['pb.wg.grenz']) && t3.includes(I18N[l]['pb.oder'].replace('{a}', '0,00 €').replace('{b}', '10,00 €')) && !/Knapp an der| oder 10/.test(t3), t3.slice(0, 500));
+      }
+      w.__solo.lang('de'); wgGrenz(50);
       klick(w, $('wg-ber-mach'));
       check('[wg-grenz10] Liste für die Beratung nennt beide Beträge', /allgemeine Rechnung 0,00 € oder 10,00 €/.test($('wg-ber-text').value), $('wg-ber-text').value.slice(0, 600)); }
     // Nebenkosten: keine „Fehler“-Pillen, Schreiben nur Belegeinsicht

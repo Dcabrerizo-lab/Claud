@@ -368,8 +368,6 @@
   "Abweichung gefunden, bitte prüfen": "=",
   "Nach SoLo: {1} Wohngeld im Monat": "=",
   "Nach SoLo: Miete {1} (Höchstbetrag {2} plus Heizkostenkomponente {3}), Einkommen {4}, Wohngeld {5}.": "Nach SoLo: Miete {1} (höchstens {2} und {3} für die Heizung), Einkommen {4}, Wohngeld {5}.",
-  "{1} oder {2}": "=",
-  "Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen.": "Knapp an der Grenze von 10 €: Das Wohngeld wird auf ganze Euro gerundet. Unter 10 € gibt es kein Wohngeld (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der Wohngeld-Rechner vom Amt zeigt hier manchmal 0 € und manchmal 10 €. Beides kann im Bescheid stehen.",
   "Vergleich Wohngeld": "=",
   "Kind {1}: Alter": "=",
   "Kind {1}: Unterhalt oder Unterhaltsvorschuss im Monat": "=",

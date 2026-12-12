@@ -239,7 +239,9 @@ const Rules = (function () {
     //      S1000030000242380/de/pdf, freigegeben 29.06.2024, Abruf 12.12.2026): 517,61 € / unter 18 258,81 € (Stand 2024); mit den Rentenanpassungen
     //      2025 und 2026 ergeben sich die 559,73 € / 279,87 € von DBSV/betanet (Abweichung höchstens 1 Cent).
     //  ST: FIM-Leistung Sachsen-Anhalt „Blindengeld beantragen“ (https://fimportal.de/api/v0/xzufi-services/L100008/7292076/de/pdf, freigegeben
-    //      30.05.2025, Abruf 12.12.2026): bis 460,44 € / unter 18 bis 319,76 € ab 1.7.2025; angepasst zum 1.7.2026 = 479,96 € / 333,32 € (DBSV/betanet).
+    //      30.05.2025, Abruf 12.12.2026): bis 460,44 € / unter 18 bis 319,76 € ab 1.7.2025. Für 1.7.2026 nennen DBSV/betanet 479,96 € / 333,32 €;
+    //      eine bloße Hochrechnung 460,44 € × Faktor 1,0424 ergäbe gerundet 479,97 € (1 Cent mehr; Rundungsweise des Landes unbekannt). Kein amtlicher
+    //      Beleg für 2026 gefunden, daher bleibt 479,96 € (Fachseiten, Vorgabe David 26.11.2026); Abweichung höchstens 1 Cent.
     //  HH, SL, SH: KEIN amtlicher Beleg des Betrags gefunden (hamburg.de „Blindengeld beantragen“ nennt nur das HmbBlinGG, Stand 11.12.2026;
     //      Landesrechtsportale SL/HH nicht abrufbar). SH: Landesseite 300 € (Stand 01.03.2024, veraltet); Landtag SH Drs. 20/2782 (11.12.2024):
     //      +25 € beschlossen; Plenarprotokoll 20/121 (18.06.2026): „zum 1. April dieses Jahres … erneut erhöht“ (ohne Betrag). Die 350 € sind damit

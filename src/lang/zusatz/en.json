@@ -223,5 +223,8 @@
   "bp.esb.hilfe": "The Klage is sent in writing to the Finanzgericht. It can also be written down there at the court office (Geschäftsstelle) (§ 64 FGO). SoLo does not create an objection for this letter.",
   "bp.erkl.kgEsb": "This is probably a decision on an objection (Einspruchsentscheidung) by the Familienkasse about Kindergeld. A new objection (Einspruch) is not possible (§ 348 AO). The only option is a court action (Klage) at the Finanzgericht, within one month of notification (§ 47 FGO). The exact rules are at the end of the letter. SoLo does not recalculate Kindergeld decisions.",
   "bp.pv.t": "With a private long-term care insurance there is no objection (Widerspruch) with a legal deadline. You can write your objections to the insurance company and ask for a new assessment. If the letter states a deadline for objections, keep to it. A court action at the Sozialgericht is possible.",
-  "bp.rb.fehlt": "SoLo found no Rechtsbehelfsbelehrung (information on legal remedies) in this decision. If it is missing, there is usually one year (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). It is safer to act within one month."
+  "bp.rb.fehlt": "SoLo found no Rechtsbehelfsbelehrung (information on legal remedies) in this decision. If it is missing, there is usually one year (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). It is safer to act within one month.",
+  "pb.oder": "{a} or {b}",
+  "pb.wg.rechnung": "General calculation: {wert} housing benefit (Wohngeld) per month",
+  "pb.wg.grenz": "Close to the 10 € limit: The law rounds housing benefit (Wohngeld) to whole euros, and below 10 € there is none (Anlage 3 Nr. 3 and § 21 Nr. 1 WoGG). In such cases the official housing benefit calculator sometimes shows 0 €, sometimes 10 €. Either can be in the decision."
 }

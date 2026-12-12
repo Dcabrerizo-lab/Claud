@@ -139,6 +139,9 @@ Ergänzt 12.12.2026 (Fable-Rechtsprüfung): Nr. 2 sagt „SoLo prüft keinen Ein
 Rechtsdienstleistungsgesetzes“. Der Entwurf begrenzt diese Aussagen und „begründet keinen Widerspruch“ jetzt auf die Nutzung **ohne Profi-Lizenz (Privatansicht)**
 und verweist für die Profi-Lizenz auf eigene Bedingungen (C20). Ist der Satz „keine Rechtsdienstleistung“ in Nutzungsbedingungen sinnvoll (Selbsteinordnung ohne
 rechtliche Wirkung, Risiko einer irreführenden Aussage), oder besser streichen bzw. durch eine Beschreibung ersetzen, was die App tut und was nicht?
+Achtung Umkehrschluss: „Ohne Profi-Lizenz keine Rechtsdienstleistung“ legt nahe, die Profi-Fassung sei eine Rechtsdienstleistung des Anbieters
+(siehe A1 d, g). Welche Formulierung vermeidet das? **Vermerk:** Diese Fassung der Nutzungsbedingungen (mit Verweis auf eigene Profi-Bedingungen) erst
+veröffentlichen, wenn der Mustervertrag für die Profi-Lizenz (C20) vorliegt; bis dahin bleibt der Text Entwurf.
 
 **B7. Haftung** bei falscher Einschätzung, falscher Frist oder falscher Anschrift (Vermögensschaden, z. B. versäumter Widerspruch): Reicht die Haftungsklausel in B6?
 

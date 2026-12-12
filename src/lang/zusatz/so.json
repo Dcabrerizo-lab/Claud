@@ -223,5 +223,8 @@
   "bp.esb.hilfe": "Dacwadda waxaa qoraal ahaan loo diraa Finanzgericht. Sidoo kale halkaas xafiiska maxkamadda (Geschäftsstelle) ayaa loo qori karaa (§ 64 FGO). SoLo warqaddan uma sameyso diidmo.",
   "bp.erkl.kgEsb": "Tani waxay u badan tahay go'aan ku saabsan diidmo (Einspruchsentscheidung) oo ka timid Familienkasse oo ku saabsan Kindergeld. Diidmo (Einspruch) cusub lagama keeni karo (§ 348 AO). Waxa keliya ee suurtagal ah waa dacwad (Klage) Finanzgericht, hal bil gudaheed ogeysiinta kadib (§ 47 FGO). Faahfaahinta waxay ku qoran tahay dhammaadka warqadda. SoLo dib uma xisaabiyo go'aannada Kindergeld.",
   "bp.pv.t": "Caymiska daryeelka ee gaarka loo leeyahay ma laha racfaan (Widerspruch) leh muddo sharci ah. Waxaad shirkadda caymiska u qori kartaa diidmadaada oo aad codsan kartaa qiimeyn cusub. Haddii warqadda ay ku qoran tahay muddo diidmo, ilaali. Dacwad Sozialgericht waa suurtagal.",
-  "bp.rb.fehlt": "SoLo kuma helin go’aankan Rechtsbehelfsbelehrung (sharaxaadda siyaabaha racfaanka). Haddii ay maqan tahay, muddadu badanaa waa hal sano (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Waxaa ammaan badan in aad wax qabato muddo hal bil ah gudaheed."
+  "bp.rb.fehlt": "SoLo kuma helin go’aankan Rechtsbehelfsbelehrung (sharaxaadda siyaabaha racfaanka). Haddii ay maqan tahay, muddadu badanaa waa hal sano (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Waxaa ammaan badan in aad wax qabato muddo hal bil ah gudaheed.",
+  "pb.oder": "{a} ama {b}",
+  "pb.wg.rechnung": "Xisaabta guud: {wert} kaalmada guriga (Wohngeld) bishii",
+  "pb.wg.grenz": "Aad ugu dhow xadka 10 €: Sharcigu wuxuu kaalmada guriga (Wohngeld) u soo koobaa euro buuxa, ka hooseeya 10 € lama bixiyo (Anlage 3 Nr. 3 iyo § 21 Nr. 1 WoGG). Xisaabiyaha rasmiga ah wuxuu mararka qaarkood muujiyaa 0 €, mararka kalena 10 €. Labaduba waxay ku qornaan karaan go'aanka."
 }
