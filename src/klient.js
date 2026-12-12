@@ -157,7 +157,7 @@ var Klient = (function () {
     var seite = $('kbSeite');
     var kopf = '<!doctype html><html lang="' + spracheTeile(sprache).l + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SoLo</title>' +
       '<style>body{font-family:system-ui,sans-serif;max-width:60em;margin:1em auto;padding:0 1em;color:#000;background:#fff}.kb-paar{display:grid;grid-template-columns:1fr 1fr;gap:1em}.kb-de{color:#333}pre{white-space:pre-wrap;font:inherit}h3{margin-top:1.4em}.small{font-size:.9em}</style></head><body>';
-    return kopf + (seite ? new XMLSerializer().serializeToString(seite) : '') + '</body></html>'; // Inhalt wurde nur mit textContent gebaut (keine fremden Tags)
+    return kopf + (seite ? new XMLSerializer().serializeToString(seite).replace(/\u00ad|&shy;|&#173;/g, '') : '') + '</body></html>'; // Inhalt wurde nur mit textContent gebaut (keine fremden Tags); ohne weiche Trennstellen (src/trennung.js)
   }
 
   // ---------- Drucken und Teilen ----------
@@ -645,7 +645,7 @@ Klient.fotosAufraeumen = (function () {
       if (passt(o, opt.ohne)) return;
       if (o.tagName === 'SUMMARY') { // Überschrift aufklappbarer Behälter bleibt erstes Kind: Deutsch klein dahinter
         var s = spalte(el('span', 'zs-sum-de', d.textContent.replace(/\s+/g, ' ').trim()), 'de', false);
-        if (s.textContent && s.textContent !== o.textContent.replace(/\s+/g, ' ').trim()) o.appendChild(s);
+        if (s.textContent && s.textContent.replace(/\u00ad/g, '') !== o.textContent.replace(/\s+/g, ' ').trim().replace(/\u00ad/g, '')) o.appendChild(s); // ohne weiche Trennstellen (src/trennung.js) vergleichen
         return;
       }
       if (passt(o, opt.auf) && o.tagName === d.tagName) { o.classList.add('zs-behaelter'); verzahnen(o, d, opt); return; }

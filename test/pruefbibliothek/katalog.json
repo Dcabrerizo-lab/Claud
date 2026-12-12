@@ -1769,6 +1769,28 @@
    "stufe": 1
   },
   {
+   "id": "be-trennstellen",
+   "bereich": "Bedienung",
+   "pruefung": "Lange deutsche Wörter in Überschriften, Kartentiteln und Aufklappern brechen nur mit Trennstrich um (weiche Trennstellen an Wortfugen, nie zweideutig oder falsch); tools/bildvergleich.js unterscheidet Trennung mit Strich (&shy;, hyphens: auto) von Notumbruch ohne Strich",
+   "herkunft": "Prüfbibliothek Oberfläche schwer 12.12.2026 (de-320: Wohnberechtigungsschein, Grundsicherungsgeld, Vollstreckungsbescheid)",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-trennstellen.js",
+    "test/test-trennung-browser.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "sp-pb-zeitangaben",
    "bereich": "Sprachen",
    "pruefung": "Minutenangaben der Store-Texte in jeder Store-Sprache stehen so auch in der App dieser Fassung (Deutsch prüft pb-zeit)",

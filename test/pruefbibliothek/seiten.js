@@ -71,6 +71,7 @@ async function sitzung(browser, f, opt) {
   await ctx.route((u) => !/^(file|data|blob|about):/.test(u.protocol || String(u)), (r) => { netz.push(r.request().url().slice(0, 120)); r.abort().catch(() => {}); });
   const basis = { 'lotse-lang': opt.sprache, 'lotse.lang': opt.sprache, 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'CapacitorStorage.lotse.checkWeg': 'alles' };
   if (opt.einfach) basis['lotse.einfachSprache'] = '1';
+  await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js)
   await ctx.addInitScript(([lage, basis]) => {
     window.__fvLage = new Function('return (' + lage + ')()');
     // Speicher für die nächste Seite (geheZu): im selben Dokument vor dem App-Code setzen, übergeben über window.name. Setzt man ihn auf
@@ -119,7 +120,7 @@ function findeSchritt(d) {
     if (L.blatt) { const b = L.blatt[0] === '.' ? document.querySelector(L.blatt) : document.getElementById(L.blatt); if (b) wurzel = b; }
     const SEL = 'button, a[href], summary, [role=button], [role=tab], [role=switch], [role=link], input[type=checkbox], input[type=radio]';
     const alle = [...wurzel.querySelectorAll(SEL)].filter(sichtbar).filter((e) => !(e.matches('input') && e.closest('label') && e.closest('label').matches(SEL)) && e.tagName.toLowerCase() === d.tag);
-    const txt = (e) => ((e.getAttribute('aria-label') || e.innerText || e.value || e.title || '').trim().replace(/\s+/g, ' ').slice(0, 50)) || (e.tagName === 'INPUT' ? (e.closest('label') ? e.closest('label').innerText.trim().replace(/\s+/g, ' ').slice(0, 50) : e.name + '=' + e.value) : '');
+    const txt = (e) => ((e.getAttribute('aria-label') || e.innerText || e.value || e.title || '').replace(/\u00ad/g, '').trim().replace(/\s+/g, ' ').slice(0, 50)) || (e.tagName === 'INPUT' ? (e.closest('label') ? e.closest('label').innerText.replace(/\u00ad/g, '').trim().replace(/\s+/g, ' ').slice(0, 50) : e.name + '=' + e.value) : '');
     const tk = (e) => e.getAttribute('data-t') || (e.querySelector('[data-t]') ? e.querySelector('[data-t]').getAttribute('data-t') : '');
     let treffer = alle.filter((e) => txt(e) === d.text);
     if (!treffer.length && d.tk) treffer = alle.filter((e) => tk(e) === d.tk);
@@ -211,7 +212,7 @@ function pruefeSeite(opt) {
     return !!e.closest('[hidden], [inert], dialog:not([open]), .vh, .sr-only, .visually-hidden');
   };
   const sichtbar = (e) => { const r = e.getBoundingClientRect(); return r.width > 0.5 && r.height > 0.5 && (!e.checkVisibility || e.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) && !versteckt(e); };
-  const name = (e) => { const t = (e.getAttribute && (e.getAttribute('aria-label') || '') || e.innerText || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40); return e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '') + (t ? ' „' + t + '“' : ''); };
+  const name = (e) => { const t = (e.getAttribute && (e.getAttribute('aria-label') || '') || e.innerText || e.textContent || '').replace(/\u00ad/g, '').trim().replace(/\s+/g, ' ').slice(0, 40); return e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '') + (t ? ' „' + t + '“' : ''); };
   const BED = 'button, a[href], input:not([type=hidden]), select, textarea, summary, [role=button], [role=tab], [role=switch], [role=link], [role=checkbox], [role=radio]';
   const bed = [...wurzel.querySelectorAll(BED)].filter(sichtbar);
   if (wurzel !== document.body) document.querySelectorAll('#appnav ' + BED.split(', ').join(', #appnav ')).forEach((e) => { if (sichtbar(e) && !bed.includes(e)) bed.push(e); });
@@ -282,14 +283,14 @@ function pruefeSeite(opt) {
     const re = new RegExp(w.muster, 'u');
     const stellen = texte.filter((x) => !x.attr && re.test(x.s));
     if (!stellen.length) return;
-    const ganz = (wurzel.innerText || '');
+    const ganz = (wurzel.innerText || '').replace(/\u00ad/g, ''); // ohne weiche Trennstellen (src/trennung.js)
     const def = new RegExp('(' + w.muster + ')[^.!?\\n]{0,12}(\\(|:|–|—| ist | sind | heißt | heißen | bedeutet | bedeuten | nennt man | richtet sich | ist die | ist der | ist das )', 'u');
     const defVor = new RegExp('(heißt|nennt man|bezeichnet man|spricht man von)[^.!?\\n]{0,40}(' + w.muster + ')', 'u');
     if (def.test(ganz) || defVor.test(ganz)) return;
     const erklaert = stellen.some((x) => {
       if (x.el.closest('details, summary, dfn, abbr[title], dt, dd')) return true;
       const block = x.el.closest('label, fieldset, li, .card, .karte, .feld, .row, .frage, p, section') || x.el.parentElement;
-      return !!(block && [...block.querySelectorAll('details, summary, button, a, [aria-describedby]')].some((b) => b !== x.el && /\?|erkl|was (ist|heißt|bedeutet)|mehr dazu|nachschlagen|info|ⓘ|ℹ/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.innerText || '') + ' ' + (b.className || ''))));
+      return !!(block && [...block.querySelectorAll('details, summary, button, a, [aria-describedby]')].some((b) => b !== x.el && /\?|erkl|was (ist|heißt|bedeutet)|mehr dazu|nachschlagen|info|ⓘ|ℹ/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.innerText || '').replace(/\u00ad/g, '') + ' ' + (b.className || ''))));
     });
     if (!erklaert) fach.push(w.wort);
   });
@@ -360,7 +361,7 @@ async function fokusPruefen(s, n) {
       const rc = e.getBoundingClientRect(); if (rc.width < 1 || rc.height < 1) return { name: e.tagName + (e.id ? '#' + e.id : ''), unsichtbar: true };
       const bild = () => { const c = getComputedStyle(e); return [c.outlineStyle, c.outlineWidth, c.outlineColor, c.boxShadow, c.borderColor, c.backgroundColor, c.textDecorationLine, c.color].join('|'); };
       const mit = bild(); e.blur(); const ohne = bild(); e.focus({ focusVisible: true });
-      return { name: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' „' + (e.getAttribute('aria-label') || e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '“', gleich: mit === ohne };
+      return { name: e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + ' „' + (e.getAttribute('aria-label') || e.innerText || '').replace(/\u00ad/g, '').trim().replace(/\s+/g, ' ').slice(0, 30) + '“', gleich: mit === ohne };
     });
     if (!r) continue;
     if (r.gleich) out.push({ art: 'fokus', text: 'Fokus nicht sichtbar: ' + r.name });
