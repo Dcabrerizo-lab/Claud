@@ -131,6 +131,35 @@
    "muster": "button#suLupe\\b",
    "fundstelle": "wie pflege-tippziel-kopf-44 (Knopf „Suchen“ 44 statt 48 px)",
    "seit": "2026-12-12"
+  },
+  {
+   "id": "schwer-axe-landmark-briefe",
+   "test": "pb-schwer",
+   "fassungen": "*",
+   "art": "axe",
+   "muster": "axe landmark-unique .*#v-briefe",
+   "fundstelle": "wie axe-landmark-briefe (Arabisch, Einfache Sprache)",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "schwer-pflege-du-pfaendung-einfach",
+   "test": "pb-schwer",
+   "fassungen": [
+    "pflege"
+   ],
+   "art": "anrede",
+   "muster": "^\\[einfach\\] Du-Anrede in der Sie-App: „(Pfändung: Was bleibt dir|Auch Rente oder Arbeitslosengeld)",
+   "fundstelle": "wie pflege-du-pfaendung, in Einfacher Sprache (src/lang/einfach/*: pf.*, keine Sie-Fassung)",
+   "seit": "2026-12-12"
+  },
+  {
+   "id": "schwer-200-briefe-af",
+   "test": "pb-schwer",
+   "fassungen": "*",
+   "art": "ueberlauf",
+   "muster": "^\\[de-200\\] Seite scrollt seitlich",
+   "fundstelle": "Systemschrift 200 %: Briefe › Anderer Brief oder Formular › Formular erklären (briefe/af) scrollt seitlich um 23 px (Start, Pflege; Voll siehe Lauf). Mittel (große Schrift, 60+)",
+   "seit": "2026-12-12"
   }
  ]
 }
