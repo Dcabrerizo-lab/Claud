@@ -11,7 +11,7 @@
   "hilfe.faq.behoerde.f": "Is SoLo a public authority?",
   "hilfe.faq.behoerde.a": "No. SoLo is not an app of a public authority and does not belong to any office. SoLo gives first guidance, not legal advice. You make the application yourself at the office, and the office decides.",
   "hilfe.faq.daten.f": "Is my data safe?",
-  "hilfe.faq.daten.a": "Your information stays on this device and is stored encrypted. SoLo has no account and no server and sends nothing. Only what you share, send or print yourself leaves the device. A PIN adds extra protection ({pfad}).",
+  "hilfe.faq.daten.a": "Your information stays on this device and is stored encrypted. SoLo has no account and no server and sends nothing. Only what you share, send or print yourself leaves the device. A PIN adds extra protection ({pfad}). There is no cloud backup. On a new phone you need to enter your information again. If an advice centre gave you a SoLo file, you can open it again on the new phone.",
   "hilfe.faq.moeglich.f": "What do “{ja}” and “{vielleicht}” mean?",
   "hilfe.faq.moeglich.a": "“{ja}”: based on your answers, the benefit fits well. “{vielleicht}”: it depends on things SoLo cannot check exactly. An application can still be worth it. SoLo never promises anything – the office always decides.",
   "hilfe.faq.aktuell.f": "How up to date are the figures?",

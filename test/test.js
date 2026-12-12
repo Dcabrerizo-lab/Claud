@@ -410,7 +410,8 @@ const ui = new Set();
 for (const m of tpl.matchAll(/data-t(?:-aria)?="([\w.]+)"/g)) ui.add(m[1]);
 for (const m of tpl.matchAll(/\bt\('([\w.]+)'/g)) ui.add(m[1]);
 for (const m of tpl.matchAll(/key: '([\w.]+)'/g)) ui.add(m[1]);
-const uiMissing = [...ui].filter((k) => !k.endsWith('.') && !(k in I18N.de)); // Präfixe wie 't.' werden zur Laufzeit ergänzt und oben über die Logik geprüft
+// umf.*: nur Start-Version (src/lang/start/, src/app.js umfangDatenHinweis), geprüft in test/test-vertriebsreife-app.js und test/test-sprachen-je-app.js
+const uiMissing = [...ui].filter((k) => !k.endsWith('.') && !(k in I18N.de) && !/^umf\./.test(k)); // Präfixe wie 't.' werden zur Laufzeit ergänzt und oben über die Logik geprüft
 check('Alle Schlüssel der Oberfläche (' + ui.size + ') existieren', uiMissing.length === 0, uiMissing.join(','));
 const unused = deKeys.filter((k) => !used.has(k) && !ui.has(k) && !k.startsWith('meta.') && !/^(pflege\.n|stufe\.n|gruppe\.\d|ausb\.|adults\.|n\.|lvl\.|c\.)/.test(k));
 console.log('Hinweis, nicht verwendete Schlüssel:', unused.length ? unused.join(', ') : 'keine');

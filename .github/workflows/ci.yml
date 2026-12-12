@@ -149,7 +149,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - teil: Browser – Fälle, einfach, klein, Briefe, Pflege, PDF, Barrierefreiheit
+          - teil: Browser – Fälle, einfach, klein, Briefe, Pflege, PDF, Barrierefreiheit (voll, Start, Pflege)
             skript: e2e:basis
             web: true
             shard: ''
@@ -203,6 +203,10 @@ jobs:
       - name: Web-Version bauen
         if: matrix.web
         run: npm run build:web
+      # Barrierefreiheit auch für die Start-Version (dist/solo-start.html) und SoLo Pflege & Rente (dist/solo-pflege.html), siehe e2e:basis
+      - name: Start-Version und Pflege-Fassung bauen (Barrierefreiheit)
+        if: matrix.skript == 'e2e:basis'
+        run: npm run build:web:start && npm run build:web:pflege
       # Wackelschutz: bei Fehlschlag genau einmal wiederholen, mit Warnung im Log, in der Zusammenfassung und als Hinweis
       # am Pull Request. Ein echter Fehler (Startwerte fest) scheitert auch im zweiten Versuch. Lokal gibt es keine Wiederholung.
       - name: Test ${{ matrix.skript }} (bei Fehlschlag einmal wiederholt)

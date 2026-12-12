@@ -252,6 +252,7 @@
   "kw.imp.pinT": "İçerik bir PIN ile korunuyor. PIN'i size danışmanınız söyledi.",
   "kw.imp.t": "Danışmanlık merkezinizden bir SoLo dosyası veya QR kodu mu aldınız? Burada açın. Yeni bir dosya oluşturulur, diğer bilgileriniz olduğu gibi kalır.",
   "kw.imp.vorschau": "Alacaklarınız",
+  "kw.imp.offen": "Dikkat: Bu dosya şifreli değil. Sadece dosyayı doğrudan danışmanınızdan aldıysanız açın.",
   "kw.intro": "Danışanınız içeriği kendi SoLo uygulamasında “Klasörüm” altında açar. Orada yeni bir dosya olarak kaydedilir.",
   "kw.modus": "Ne aktarıyorsunuz?",
   "kw.modus.vorgang.t": "Danışanınız bu dosyada kayıtlı her şeyi alır: bilgiler, hane bütçesi, süreler, belge listesi ve form girişleri. Kendi SoLo uygulamasında bunlarla çalışmaya devam edebilir.",
@@ -630,7 +631,7 @@
   "bp.abgeben.beratung": "Sonraki adımlar: listeyi ve kararı danışma merkezine götürün. Orada farkların ne anlama geldiği incelenebilir. İtiraz süresine dikkat edin.",
   "hilfe.faq.kosten.a": "Hayır. Kurumlar sosyal yardım başvuruları için ücret almaz (§ 64 SGB X). Sadece başka yerden alacağınız belgeler, örneğin resmî bir belge, para tutabilir.",
   "hilfe.faq.behoerde.a": "Hayır. SoLo resmî bir kurumun uygulaması değildir ve hiçbir daireye bağlı değildir. SoLo ilk bir yol gösterir, hukuki danışmanlık değildir. Başvuruyu kurumda kendiniz yaparsınız ve kararı kurum verir.",
-  "hilfe.faq.daten.a": "Bilgileriniz bu cihazda kalır ve şifreli olarak saklanır. SoLo’nun hesabı ve sunucusu yoktur, hiçbir şey göndermez. Sadece kendinizin paylaştığı, gönderdiği veya yazdırdığı şeyler cihazdan çıkar. Bir PIN ile bilgilerinizi ek olarak korursunuz ({pfad}).",
+  "hilfe.faq.daten.a": "Bilgileriniz bu cihazda kalır ve şifreli olarak saklanır. SoLo’nun hesabı ve sunucusu yoktur, hiçbir şey göndermez. Sadece kendinizin paylaştığı, gönderdiği veya yazdırdığı şeyler cihazdan çıkar. Bir PIN ile bilgilerinizi ek olarak korursunuz ({pfad}). Bulutta yedekleme yoktur. Yeni bir telefonda bilgilerinizi yeniden girmeniz gerekir. Bir danışma merkezi size bir SoLo dosyası verdiyse, onu yeni telefonda yeniden açabilirsiniz.",
   "hilfe.faq.moeglich.a": "„{ja}“: Verdiğiniz bilgilere göre yardım iyi uyuyor. „{vielleicht}“: SoLo’nun tam kontrol edemediği şeylere bağlı. Yine de başvurmaya değebilir. SoLo hiçbir zaman kesin söz vermez – kararı her zaman kurum verir.",
   "hilfe.faq.aktuell.a": "Tutarlar ve sınırlar yasalardan ve resmî tablolardan gelir. Tarihi {pfad} bölümünde görürsünüz. Bir yasa değişince güncelleme gelir. Bilgiler çok eskiyse SoLo bir uyarı gösterir.",
   "hilfe.faq.falsch.a": "Önce bilgilerinizi kontrol edin, gerekirse değiştirin. Emin değilseniz yine de başvurun: Kurum sizin gerçek durumunuzu inceler. Kurumun kararı SoLo’dan farklıysa lütfen aşağıdaki „{fehler}“ ile bildirin. Ücretsiz yardımı sosyal danışma merkezlerinde bulabilirsiniz.",
@@ -647,5 +648,6 @@
   "t.zuk.eg": "Ebeveyn parası (Elterngeld) ödenmeye başlayınca (tahminen ayda yaklaşık {a}), burada gelir sayılır. Wohngeld'de 300 € muaf kalır (ElterngeldPlus 150 €). Grundsicherungsgeld ve Kinderzuschlag'da sadece doğumdan önce kazandığınız kadarı, en fazla 300 € (ElterngeldPlus 150 €) muaf kalır.",
   "t.zuk.ohneLohn": "Uygulama o zaman önceki maaşınız olmadan hesaplar.",
   "z.zuk.alg": "Önce Arbeitslosengeld için başvurun: Grundsicherungsgeld’den önce gelir ve Grundsicherungsgeld, Wohngeld ve Kinderzuschlag’da gelir sayılır. Kartlar o zaman neyin değişeceğini gösterir.",
-  "z.zuk.eg": "Doğumdan sonra Elterngeld için zamanında başvurun. Gelir sayılır: Wohngeld'de 300 € üzerindeki kısım (ElterngeldPlus'ta 150 € üzeri). Grundsicherungsgeld ve Kinderzuschlag'da sadece doğumdan önce kazandığınız kadarı, en fazla 300 € (ElterngeldPlus 150 €) muaf kalır. Kartlar o zaman neyin değişeceğini gösterir."
+  "z.zuk.eg": "Doğumdan sonra Elterngeld için zamanında başvurun. Gelir sayılır: Wohngeld'de 300 € üzerindeki kısım (ElterngeldPlus'ta 150 € üzeri). Grundsicherungsgeld ve Kinderzuschlag'da sadece doğumdan önce kazandığınız kadarı, en fazla 300 € (ElterngeldPlus 150 €) muaf kalır. Kartlar o zaman neyin değişeceğini gösterir.",
+  "sich.geraet.unlesbar": "Kayıtlı bilgilerinizin bir kısmı bu cihazda artık açılamadı ve kaldırıldı. Bu, tarayıcının veya cihazın belleği kısmen silindiğinde olabilir. Lütfen bilgilerinizi kontrol edin ve eksikleri yeniden girin."
 }

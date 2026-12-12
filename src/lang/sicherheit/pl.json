@@ -1,6 +1,7 @@
 {
   "sich.geraet.h": "Zapisane w formie zaszyfrowanej",
   "sich.geraet.an": "Zawsze włączone: wszystkie dane są na tym urządzeniu przechowywane tylko w formie zaszyfrowanej.",
+  "sich.geraet.unlesbar": "Części zapisanych danych nie dało się już otworzyć na tym urządzeniu, dlatego zostały usunięte. Może się tak zdarzyć, gdy pamięć przeglądarki lub urządzenia została częściowo wyczyszczona. Sprawdź swoje dane i wpisz brakujące na nowo.",
   "sich.geraet.aus": "W tej przeglądarce nie jest to możliwe. Z kodem PIN dane i tak są szyfrowane.",
   "sich.geraet.t.app": "Wszystkie zapisane dane są na tym urządzeniu zaszyfrowane, także bez kodu PIN. Klucz znajduje się w chronionym magazynie kluczy telefonu (Android Keystore lub pęk kluczy iOS) i nigdy nie opuszcza urządzenia. Kod PIN to dodatkowa ochrona.",
   "sich.geraet.t.web": "Wszystkie zapisane dane są w tej przeglądarce zaszyfrowane, także bez kodu PIN. Klucz zostaje w przeglądarce; strony internetowe nie mogą go odczytać. Ale każdy, kto może korzystać z tej przeglądarki, może otworzyć dane: chroni przed tym tylko kod PIN. Po usunięciu danych strony znikają też dane.",

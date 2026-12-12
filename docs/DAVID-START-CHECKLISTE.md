@@ -16,7 +16,7 @@ Alle Links sind amtliche Seiten oder Hilfeseiten der Stores, mit Abrufdatum.
 | 6 | GitHub: `main` schützen und Auto-Merge einschalten | sofort | 10 Min. | ☐ |
 | 7 | GitHub: Repo öffentlich lassen, mit LICENSE, oder privat? | vor dem Start | 5 Min. | ☐ |
 | 8 | Anwaltsprüfung (Nutzungsbedingungen, Brief-Funktion, Marke) | vor dem Store-Upload | 2–4 Std. Anwalt | ☐ |
-| 9 | Play: Datensicherheit umstellen, Netzmitschnitt | nach Build 154 | 20 Min. | ☐ |
+| 9 | Play: Datensicherheit umstellen, Netzmitschnitt | nach Build 155 | 20 Min. | ☐ |
 
 ---
 

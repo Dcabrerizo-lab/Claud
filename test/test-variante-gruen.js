@@ -215,11 +215,12 @@ const paar = { adults: 2, gebJahr: 1956, einkommen: [{ art: 'rente', b: 1000, n:
   check('SoLo: gespeichertes Paschtu bleibt, kein Hinweis', S.store['lotse-lang'] === 'ps' && !(S.$('sprachFehler') && S.$('sprachFehler').getAttribute('data-sprache-aus')));
   check('SoLo: 13 Sprachen im Paket', ['ps', 'so', 'fa-AF', 'ar', 'en'].every((l) => S.w.eval('typeof I18N[' + JSON.stringify(l) + ']') === 'object'));
   check('SoLo: „Mit Claude auswerten“ erscheint weiter, wenn die Seite in Claude läuft', !!S.$('sc-claudeBox') && S.$('sc-claudeBox').hidden === false);
-  check('SoLo: Prüfpaket kennt die Variante „solo“, kein Knopf „Liste für die Beratung“ beim Pflegegutachten', S.w.SoloMehr.variante === 'solo' && S.$('pf-ber-mach').hidden === true);
+  check('SoLo: Prüfpaket kennt die Variante „solo“', S.w.SoloMehr.variante === 'solo');
   await oeffnePk(S);
   S.$('pf-art-w').checked = true; S.$('pf-art-w').dispatchEvent(new S.w.Event('change', { bubbles: true }));
   S.$('pf-wid-mach').click(); await warte(20);
-  check('SoLo: Pflege-Widerspruch wie bisher mit Begründungsteil', /Begründung: Folgende Kriterien sind im Gutachten zu niedrig bewertet:/.test(S.$('pf-wid-text').value) && /erneute Begutachtung/.test(S.$('pf-wid-text').value), S.$('pf-wid-text').value.slice(0, 600));
+  // Seit der Vertriebsreife-Prüfung 12.12.2026 (Recht ROT): auch SoLo ohne Profi-Lizenz nur fristwahrend (test/test-vertriebsreife-app.js)
+  check('SoLo ohne Profi-Lizenz: Pflege-Widerspruch fristwahrend wie in der Pflege-App, Knopf „Liste für die Beratung“', /Die Begründung reiche ich nach\./.test(S.$('pf-wid-text').value) && !/Begründung:/.test(S.$('pf-wid-text').value) && S.$('pf-ber-mach').hidden === false, S.$('pf-wid-text').value.slice(0, 600));
   S.w.close();
   fs.existsSync(ROOT); // (keine Dateien geschrieben)
   console.log(fails ? fails + ' von ' + n + ' Prüfungen fehlgeschlagen' : 'Variante Pflege, „alles auf grün“ (Fragen, Karten, Sprachen, Schreiben): alle ' + n + ' Prüfungen bestanden');

@@ -13,5 +13,11 @@
   "kw.imp.neu": "“Süreler ve başvurular” bölümüne yeni dosya olarak kaydedilir. Hiçbir şeyin üzerine yazılmaz.",
   "briefe.formular": "Başvuru formu",
   "briefe.formular.t": "Başvuruyu hazırla, resmi formu bul",
-  "briefe.ab.t": "Süre bul, ihtar, tahsilat veya başvuru formu"
+  "briefe.ab.t": "Süre bul, ihtar, tahsilat veya başvuru formu",
+  "umf.daten.t": "“Para ve borçlar” ve “Evden ayrılıyorum” bu sürümde gizli. Bu bölümlerdeki bilgilerin (örneğin harcama defteri veya borç listesi) bu cihazda kayıtlı kalır ve bir güncellemeyle bu bölümler eklendiğinde yeniden görünür. Onları saklayabilir veya silebilirsin.",
+  "umf.daten.behalten": "Sakla",
+  "umf.daten.loeschen": "Sil",
+  "umf.daten.frage": "Bu cihazdaki “Para ve borçlar” ve “Evden ayrılıyorum” bilgilerin silinsin mi? Şu anda açık olan tüm dosyalarda silinir. Bu geri alınamaz.",
+  "umf.daten.weg": "Bilgiler silindi.",
+  "umf.daten.wegGesperrt": "Açık dosyalardaki bilgiler silindi. Kendi PIN'i olan dosyalar etkilenmez, bilgiler orada kayıtlı kalır."
 }

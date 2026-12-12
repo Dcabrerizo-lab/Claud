@@ -32,7 +32,7 @@ const pflegeApp = render({ variante: 'pflege', native: true }), soloApp = render
 const legalVon = (html) => { const a = html.indexOf('<section id="legal"'); return html.slice(a, html.indexOf('</section>', a)); };
 const lp = legalVon(pflege.html), ls = legalVon(solo.html);
 const kopfP = lp.slice(0, lp.indexOf('<h3>Lizenzen</h3>')), hinwP = lp.slice(lp.indexOf('<h3>Hinweis</h3>'));
-check('[recht-pflege] Impressum der Variante: Name „SoLo Pflege & Rente“, Anschrift, Platzhalter für den Anbieter', /<strong>Anbieter:<\/strong> <span id="anbieterName">David Cabrerizo<\/span> \(SoLo Pflege &amp; Rente\)<br>Haagstraße 33<br>90542 Eckental/.test(kopfP));
+check('[recht-pflege] Impressum der Variante: Name „SoLo Pflege & Rente“, Anschrift, Platzhalter für den Anbieter', /<strong>Anbieter:<\/strong> <span id="anbieterName">David Cabrerizo y Polo<\/span> \(SoLo Pflege &amp; Rente\)<br>Haagstraße 33<br>90542 Eckental/.test(kopfP));
 check('[recht-pflege] Variante: kein SoLo-Impressum, keine Du-Form in Impressum, Kurzfassung und Hinweis', !/Sozialleistungslotse\)/.test(lp) && !DU.test(text(kopfP)) && !DU.test(text(hinwP)), (text(kopfP + hinwP).match(DU) || [])[0]);
 check('[recht-pflege] Variante: Datenschutz-Link auf datenschutz-pflege.html, kein Link auf Nutzungsbedingungen in #legal', /id="legalDsLink" href="https:\/\/dcabrerizo-lab\.github\.io\/Claud\/datenschutz-pflege\.html"/.test(kopfP) && !/nutzungsbedingungen/.test(lp));
 check('[recht-pflege] Variante: Kurzfassung ohne Vorlesen (entfernt 08.12.2026), nennt Angehörige und Gutachten', !/Vorlesen|vorlesen/.test(kopfP) && /Angaben über Angehörige/.test(kopfP) && /Pflegegutachten einlesen/.test(kopfP));
@@ -63,7 +63,7 @@ function app(gebaut, plattform) {
 }
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
-  for (const [pl, datei, wer] of [[null, 'datenschutz-pflege.html', 'David Cabrerizo'], ['android', 'datenschutz-pflege.html', 'David Cabrerizo'], ['ios', 'datenschutz-pflege-ios.html', 'Natascha Cabrerizo y Polo']]) {
+  for (const [pl, datei, wer] of [[null, 'datenschutz-pflege.html', 'David Cabrerizo y Polo'], ['android', 'datenschutz-pflege.html', 'David Cabrerizo y Polo'], ['ios', 'datenschutz-pflege-ios.html', 'Natascha Cabrerizo y Polo']]) {
     const a = app(pl ? pflegeApp : pflege, pl); await warte(pl ? 400 : 150);
     const $ = (id) => a.d.getElementById(id), name = pl || 'web';
     check('[recht-pflege] ' + name + ': Anbieter im Impressum ' + wer, $('anbieterName').textContent === wer, $('anbieterName').textContent);
@@ -82,15 +82,15 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms));
   // ---------- 2. Datenschutzerklärungen der Variante ----------
   for (const d of ['', 'site/', 'docs/']) {
     const a = R(d + 'datenschutz-pflege.html'), i = R(d + 'datenschutz-pflege-ios.html');
-    check('[recht-pflege] ' + d + 'datenschutz-pflege.html: Verantwortlich David Cabrerizo, nicht Natascha', /<h2>Verantwortlich<\/h2>\s*<p>David Cabrerizo<br>/.test(a) && !/Natascha/.test(a));
+    check('[recht-pflege] ' + d + 'datenschutz-pflege.html: Verantwortlich David Cabrerizo y Polo, nicht Natascha', /<h2>Verantwortlich<\/h2>\s*<p>David Cabrerizo y Polo<br>/.test(a) && !/Natascha/.test(a));
     check('[recht-pflege] ' + d + 'datenschutz-pflege-ios.html: Verantwortlich Natascha Cabrerizo y Polo, nicht David', /<h2>Verantwortlich<\/h2>\s*<p>Natascha Cabrerizo y Polo<br>/.test(i) && !/David/.test(i));
-    check(d + 'beide Fassungen sonst gleich (nur Name und Geltungsbereich verschieden)', a.replace(/David Cabrerizo/g, 'X').replace(/<p class="stand">.*<\/p>/, '') === i.replace(/Natascha Cabrerizo y Polo/g, 'X').replace(/<p class="stand">.*<\/p>/, ''));
+    check(d + 'beide Fassungen sonst gleich (nur Name und Geltungsbereich verschieden)', a.replace(/David Cabrerizo y Polo/g, 'X').replace(/<p class="stand">.*<\/p>/, '') === i.replace(/Natascha Cabrerizo y Polo/g, 'X').replace(/<p class="stand">.*<\/p>/, ''));
     check(d + 'gleich wie im Hauptordner', a === R('datenschutz-pflege.html') && i === R('datenschutz-pflege-ios.html'));
   }
   for (const f of ['datenschutz-pflege.html', 'datenschutz-pflege-ios.html']) {
     const x = R(f), de = text(x.slice(0, x.indexOf('<h2 lang="en">')));
     check('[recht-pflege] ' + f + ': Name der App, Sie-Form, kein „SoLo – Sozialleistungslotse“', /<title>Datenschutz – SoLo Pflege &amp; Rente<\/title>/.test(x) && /App „SoLo Pflege &amp; Rente“/.test(x) && !DU.test(de) && !/Sozialleistungslotse/.test(x), (de.match(DU) || [])[0]);
-    check('[recht-pflege] ' + f + ': kein Vorlesen mehr (entfernt 08.12.2026), Stand 8. Dezember 2026', !/Vorlesen|Vorlesetempo|Sprachausgabe|Read-aloud|read-aloud/.test(x) && /Stand: 8\. Dezember 2026/.test(x));
+    check('[recht-pflege] ' + f + ': kein Vorlesen mehr (entfernt 08.12.2026), Stand 12. Dezember 2026', !/Vorlesen|Vorlesetempo|Sprachausgabe|Read-aloud|read-aloud/.test(x) && /Stand: 12\. Dezember 2026/.test(x));
     check('[recht-pflege] ' + f + ': Pflegegutachten – Gesundheitsdaten Dritter, nur auf dem Gerät, nicht gesendet', /<strong>Pflegegutachten einlesen<\/strong>/.test(x) && /Gesundheitsdaten, oft die eines anderen Menschen/.test(x) && /nur auf Ihrem Gerät/.test(x) && /sendet es nicht/.test(x) && /nur ein, wenn er einverstanden ist oder Sie ihn rechtlich vertreten/.test(x) && /<strong>Angaben über einen anderen Menschen<\/strong>/.test(x));
     check('[recht-pflege] ' + f + ': Schriftdaten der Google Play-Dienste wie in SoLo (#276), ohne „einmalig“', /etwa 3 bis 4 MB/.test(x) && /Schriftdaten, vor allem eine Emoji-Schrift/.test(x) && /Die Google Play-Dienste auf Ihrem Gerät laden sie für die Anzeige von einem Server von Google \(fonts\.gstatic\.com\)/.test(x) && /Die App selbst sendet nichts\./.test(x) && !/einmalig/.test(x));
     check('[recht-pflege] ' + f + ': nur Funktionen der Variante (kein Haushaltsbuch, keine Schulden-Liste, kein „Ich ziehe aus“)', !/Haushaltsbuch|Haushaltsplan|Schulden-Liste|Ich ziehe aus|Pfändung/.test(x));
@@ -100,7 +100,7 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // ---------- 3. Nutzungsbedingungen: nur Entwurf ----------
   const nb = R('docs/entwuerfe/nutzungsbedingungen-pflege.html');
-  check('[recht-pflege] Nutzungsbedingungen der Variante: Entwurf gekennzeichnet, Sie-Form, Name, beide Anbieter', /<!--[\s\S]*ENTWURF – vor Veröffentlichung anwaltlich prüfen[\s\S]*-->/.test(nb) && /<strong>Entwurf, nicht veröffentlicht\.<\/strong>/.test(nb) && /noindex/.test(nb) && !DU.test(text(nb)) && /SoLo Pflege &amp; Rente/.test(nb) && /David Cabrerizo, Haagstraße 33/.test(nb) && /Natascha Cabrerizo y Polo, Haagstraße 33/.test(nb), (text(nb).match(DU) || [])[0]);
+  check('[recht-pflege] Nutzungsbedingungen der Variante: Entwurf gekennzeichnet, Sie-Form, Name, beide Anbieter', /<!--[\s\S]*ENTWURF – vor Veröffentlichung anwaltlich prüfen[\s\S]*-->/.test(nb) && /<strong>Entwurf, nicht veröffentlicht\.<\/strong>/.test(nb) && /noindex/.test(nb) && !DU.test(text(nb)) && /SoLo Pflege &amp; Rente/.test(nb) && /David Cabrerizo y Polo, Haagstraße 33/.test(nb) && /Natascha Cabrerizo y Polo, Haagstraße 33/.test(nb), (text(nb).match(DU) || [])[0]);
   check('[recht-pflege] Nutzungsbedingungen der Variante: § 327f BGB, Mängelrechte, keine Rechtsberatung, kein medizinischer Zweck, Widerspruch ohne Begründung', /§ 327f BGB/.test(nb) && /§§ 327 ff\. BGB/.test(nb) && /keine Rechtsdienstleistung/.test(nb) && /dient keinem medizinischen Zweck/.test(nb) && /Die App begründet keinen Widerspruch/.test(nb));
   check('[recht-pflege] Nutzungsbedingungen der Variante nicht veröffentlicht (nicht in site/, nicht im Hauptordner von docs/) und nirgends verlinkt', !da('site/nutzungsbedingungen-pflege.html') && !da('docs/nutzungsbedingungen-pflege.html') && !da('nutzungsbedingungen-pflege.html') &&
     !/nutzungsbedingungen-pflege/.test(pflege.html) && ['site/pflege.html', 'docs/pflege.html', 'site/index.html', 'docs/index.html', 'datenschutz-pflege.html', 'datenschutz-pflege-ios.html'].every((f) => !/nutzungsbedingungen/.test(R(f).replace(/Datenschutzerklärung, Nutzungsbedingungen\)/, ''))));

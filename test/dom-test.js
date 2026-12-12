@@ -364,7 +364,7 @@ check('[drucken] Ein Knopf „Drucken oder teilen“ im Schritt „Abschicken“
     d.getElementById('mappeMake').click();
   }
 }
-check('Web-Version: Anbieter im Impressum David Cabrerizo', d.getElementById('anbieterName').textContent === 'David Cabrerizo');
+check('Web-Version: Anbieter im Impressum David Cabrerizo y Polo', d.getElementById('anbieterName').textContent === 'David Cabrerizo y Polo');
 check('Druck: feste Briefränder (DIN 5008) per @page, unabhängig vom Browser', /@page\s*\{[^}]*size:\s*A4[^}]*margin:\s*20mm 20mm 20mm 25mm/.test(d.documentElement.innerHTML));
 // Rückmeldung „Ergebnis passt nicht“: E-Mail-Entwurf mit Version und Einstufungen, ohne Angaben aus dem Fragebogen
 {

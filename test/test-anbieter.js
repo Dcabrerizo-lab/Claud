@@ -1,12 +1,12 @@
-// Anbieter je Plattform: Android und Web David Cabrerizo, Apple (iPhone) Natascha Cabrerizo y Polo.
+// Anbieter je Plattform: Android und Web David Cabrerizo y Polo (voller Name wie in LICENSE), Apple (iPhone) Natascha Cabrerizo y Polo.
 // Prüft beide Datenschutzerklärungen (Hauptordner, site/, docs/ für GitHub Pages) und die Store-Texte.
 const fs = require('fs'), path = require('path'); const R = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 let n = 0, fails = 0; const ck = (name, c) => { n++; if (!c) { fails++; console.log('FAIL [anbieter] ' + name); } };
 for (const d of ['', 'site/', 'docs/']) {
   const a = R(d + 'datenschutz.html'), i = R(d + 'datenschutz-ios.html');
-  ck(d + 'datenschutz.html: Verantwortlich David Cabrerizo, nicht Natascha', /<h2>Verantwortlich<\/h2>\s*<p>David Cabrerizo<br>/.test(a) && !/Natascha/.test(a));
+  ck(d + 'datenschutz.html: Verantwortlich David Cabrerizo y Polo, nicht Natascha', /<h2>Verantwortlich<\/h2>\s*<p>David Cabrerizo y Polo<br>/.test(a) && !/Natascha/.test(a));
   ck(d + 'datenschutz-ios.html: Verantwortlich Natascha Cabrerizo y Polo, nicht David', /<h2>Verantwortlich<\/h2>\s*<p>Natascha Cabrerizo y Polo<br>/.test(i) && !/David/.test(i));
-  ck(d + 'beide Fassungen sonst gleich (nur Name und Geltungsbereich verschieden)', a.replace(/David Cabrerizo/g, 'X').replace(/<p class="stand">.*<\/p>/, '') === i.replace(/Natascha Cabrerizo y Polo/g, 'X').replace(/<p class="stand">.*<\/p>/, ''));
+  ck(d + 'beide Fassungen sonst gleich (nur Name und Geltungsbereich verschieden)', a.replace(/David Cabrerizo y Polo/g, 'X').replace(/<p class="stand">.*<\/p>/, '') === i.replace(/Natascha Cabrerizo y Polo/g, 'X').replace(/<p class="stand">.*<\/p>/, ''));
 }
 for (const f of ['datenschutz.html', 'site/datenschutz.html', 'docs/datenschutz.html', 'datenschutz-ios.html', 'site/datenschutz-ios.html', 'docs/datenschutz-ios.html']) {
   const x = R(f);
@@ -14,8 +14,8 @@ for (const f of ['datenschutz.html', 'site/datenschutz.html', 'docs/datenschutz.
   ck(f + ': Knopfnamen wie in der App: „Angaben löschen“ löscht den geöffneten Vorgang, „Alles auf diesem Gerät löschen“ alle Vorgänge und die PIN, Löschen beim nächsten Öffnen', /„Angaben löschen“ \(oben im Leistungs-Check, ebenso in den Einstellungen unter „Sicherheit und Daten“\) löscht den geöffneten Vorgang/.test(x) && /„Alles auf diesem Gerät löschen“ in den Einstellungen unter „Sicherheit und Daten“ löscht alle Vorgänge und die PIN/.test(x) && !/Alle Angaben löschen|Alle Vorgänge löschen/.test(x) && /beim nächsten Öffnen der App/.test(x));
   // Unabhängige Prüfung 21.11.2026: nichts versprechen, was nicht gilt
   ck(f + ': iOS-Sicherung ohne Garantie (nur Hinweis an iOS), Rückfall genannt', /Hinweis an iOS/.test(x) && /Apple garantiert nicht/.test(x) && !/von der iCloud- und der Finder-Sicherung ausgenommen ist/.test(x) && !/are not included in cloud backups/.test(x));
-  // Seit Dezember 2026: Versand abgeschaltet (Datatransport ohne Backend, test/test-datatransport.js, tools/apk-pruefen.sh); Netzmessung auf dem Gerät noch offen
-  ck(f + ': ML Kit mit Quelle und Abrufdatum, Versand abgeschaltet, Netzmessung offen', /developers\.google\.com\/ml-kit\/android-data-disclosure/.test(x) && /abgerufen am 21\.11\.2026/.test(x) && /dieser Versand in SoLo abgeschaltet/.test(x) && /Messung des Netzverkehrs auf einem Testgerät steht noch aus/.test(x));
+  // Seit Dezember 2026: Versand abgeschaltet (Datatransport ohne Backend, test/test-datatransport.js, tools/apk-pruefen.sh); Emulator-Mitschnitt ohne Befund, Messung am echten Gerät noch offen
+  ck(f + ': ML Kit mit Quelle und Abrufdatum, Versand abgeschaltet, Netzmessung offen', /developers\.google\.com\/ml-kit\/android-data-disclosure/.test(x) && /abgerufen am 21\.11\.2026/.test(x) && /dieser Versand in SoLo abgeschaltet/.test(x) && /Netzmitschnitt im Emulator/.test(x) && /Messung mit der Store-Version auf einem echten Gerät steht noch aus/.test(x));
   ck(f + ': Verschlüsselung aller Angaben (auch ohne PIN) und Weitergabe-Code genannt', /alle Angaben immer verschlüsselt/.test(x) && /Android-Keystore/.test(x) && /Weitergabe-Code aus 12/.test(x));
   ck(f + ': Suchlink (DuckDuckGo mit Ort) und Dateien nach dem Deinstallieren genannt', /DuckDuckGo/.test(x) && /bleiben dort, bis du sie selbst löschst/.test(x) && !/werden alle Daten gelöscht/.test(x));
   ck(f + ': alte iOS-Sicherungen können die Angaben noch enthalten', /Sicherungen, die du mit einer älteren Version der App angelegt hast, können deine Angaben noch enthalten/.test(x));

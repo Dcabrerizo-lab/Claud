@@ -243,6 +243,7 @@
   "kw.imp.pinT": "Conținutul este protejat cu PIN. PIN-ul vi l-a spus consilierul.",
   "kw.imp.t": "Ați primit de la centrul de consiliere un fișier SoLo sau un cod QR? Deschideți-l aici. Se creează un dosar nou, celelalte date rămân neschimbate.",
   "kw.imp.vorschau": "Ce primiți",
+  "kw.imp.offen": "Atenție: acest fișier nu este criptat. Deschideți-l doar dacă l-ați primit direct de la consilierea dumneavoastră.",
   "kw.intro": "Clientul dumneavoastră deschide conținutul în aplicația SoLo, la „Dosarul meu”. Acolo se salvează ca dosar nou.",
   "kw.modus": "Ce transmiteți?",
   "kw.modus.vorgang.t": "Clientul dumneavoastră primește tot ce este salvat în acest dosar: date, bugetul gospodăriei, termene, lista de acte și datele din formulare. Poate lucra mai departe cu ele în aplicația SoLo.",
@@ -646,7 +647,7 @@
   "bp.abgeben.beratung": "Pașii următori: luați lista și decizia la centrul de consiliere. Acolo se poate verifica ce înseamnă diferențele. Fiți atent la termenul pentru contestație.",
   "hilfe.faq.kosten.a": "Nu. Autoritățile nu iau taxe pentru cererile de prestații sociale (§ 64 SGB X). Pot costa bani doar documentele pe care le obțineți din altă parte, de exemplu un certificat.",
   "hilfe.faq.behoerde.a": "Nu. SoLo nu este o aplicație a unei autorități și nu aparține niciunei instituții. SoLo oferă o primă orientare, nu consultanță juridică. Cererea o depuneți dumneavoastră la autoritate, iar autoritatea decide.",
-  "hilfe.faq.daten.a": "Datele dumneavoastră rămân pe acest dispozitiv și sunt salvate criptat. SoLo nu are cont și nici server și nu trimite nimic. Părăsește dispozitivul doar ce distribuiți, trimiteți sau tipăriți dumneavoastră. Cu un PIN vă protejați datele în plus ({pfad}).",
+  "hilfe.faq.daten.a": "Datele dumneavoastră rămân pe acest dispozitiv și sunt salvate criptat. SoLo nu are cont și nici server și nu trimite nimic. Părăsește dispozitivul doar ce distribuiți, trimiteți sau tipăriți dumneavoastră. Cu un PIN vă protejați datele în plus ({pfad}). Nu există o copie de siguranță în cloud. Pe un telefon nou trebuie să introduceți datele din nou. Dacă un centru de consiliere v-a dat un fișier SoLo, îl puteți deschide din nou pe telefonul nou.",
   "hilfe.faq.moeglich.a": "„{ja}”: după datele dumneavoastră, ajutorul se potrivește bine. „{vielleicht}”: depinde de lucruri pe care SoLo nu le poate verifica exact. O cerere poate merita totuși. SoLo nu promite niciodată nimic sigur – decide întotdeauna autoritatea.",
   "hilfe.faq.aktuell.a": "Sumele și limitele provin din legi și tabele oficiale. Data o vedeți în {pfad}. Când se schimbă o lege, vine o actualizare. Dacă datele sunt prea vechi, SoLo afișează un avertisment.",
   "hilfe.faq.falsch.f": "Ce faceți dacă rezultatul nu e corect?",
@@ -663,5 +664,6 @@
   "bp.pv.t": "La o asigurare privată de îngrijire nu există contestație (Widerspruch) cu termen legal. Puteți scrie companiei de asigurări obiecțiile dumneavoastră și puteți cere o nouă evaluare. Dacă în scrisoare este un termen pentru obiecții, respectați-l. Acțiunea la Sozialgericht este posibilă.",
   "t.zuk.eg": "De îndată ce se plătește indemnizația pentru părinți (Elterngeld) (estimat circa {a} pe lună), contează aici ca venit. La Wohngeld rămân libere 300 € (ElterngeldPlus 150 €). La Grundsicherungsgeld și Kinderzuschlag rămâne liber doar cât ați câștigat înainte de naștere, cel mult 300 € (ElterngeldPlus 150 €).",
   "z.zuk.alg": "Cereți mai întâi Arbeitslosengeld: are prioritate față de Grundsicherungsgeld și contează ca venit la Grundsicherungsgeld, Wohngeld și Kinderzuschlag. Cardurile arată ce se schimbă atunci.",
-  "z.zuk.eg": "Cereți la timp Elterngeld după naștere. Contează ca venit: la Wohngeld partea de peste 300 € (ElterngeldPlus peste 150 €). La Grundsicherungsgeld și Kinderzuschlag rămâne liber doar cât ați câștigat înainte de naștere, cel mult 300 € (ElterngeldPlus 150 €). Cardurile arată ce se schimbă atunci."
+  "z.zuk.eg": "Cereți la timp Elterngeld după naștere. Contează ca venit: la Wohngeld partea de peste 300 € (ElterngeldPlus peste 150 €). La Grundsicherungsgeld și Kinderzuschlag rămâne liber doar cât ați câștigat înainte de naștere, cel mult 300 € (ElterngeldPlus 150 €). Cardurile arată ce se schimbă atunci.",
+  "sich.geraet.unlesbar": "O parte din datele salvate nu a mai putut fi deschisă pe acest dispozitiv și a fost ștearsă. Se poate întâmpla când memoria browserului sau a dispozitivului a fost ștearsă parțial. Vă rugăm să vă verificați datele și să introduceți din nou ce lipsește."
 }

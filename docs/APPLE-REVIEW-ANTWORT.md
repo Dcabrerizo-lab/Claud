@@ -4,7 +4,7 @@ Stand: 10.12.2026, **Start-Version 1.11.1** (`UMFANG=start`, Build 155; neu: Abs
 und die Testschritte zu „Geld und Schulden“ (in der Start-Version ausgeblendet). Volle Fassung: Abschnitt „Hinweise für die App-Prüfung“ in `docs/STORE.md`.
 
 Den Text zwischen den Linien in App Store Connect einfügen: App → Version → „App-Review-Informationen“ → Feld „Notizen“ (höchstens 4.000 Zeichen; dieser Text hat etwa 3.991).
-Vor dem Einreichen: Build-Nummer im Abschnitt 1 prüfen und das Bildschirmvideo neu aufnehmen (Startseite mit drei Kacheln, kein „Geld und Schulden“).
+Versionen: gebaut am 08.12.2026 ist **1.11.1 / Build 155** (diese Notizen); der nächste Build ist **156** (erst nach Davids Veröffentlichung von 155). Wird 156 eingereicht, Version und Build in Abschnitt 1 und in den Schritten unten anpassen. Vor dem Einreichen: Build-Nummer im Abschnitt 1 prüfen und das Bildschirmvideo neu aufnehmen (Startseite mit drei Kacheln, kein „Geld und Schulden“).
 
 ---
 
