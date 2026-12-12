@@ -309,7 +309,9 @@ const BriefLesen = (function () {
     const D = '(\\d{1,2}\\.\\d{1,2}\\.20\\d{2})';
     // Texterkennung (tesseract, ML Kit) setzt oft Satzzeichen zwischen Stichwort und Datum: „Datum ‚08.02.2023“, „Datum. 08.02.2023“, „Datum: _08.02.2023“
     const LZ = '[\\s:.,;_|\'"‚‘’„“”`´-]*';
-    const muster = [new RegExp('(?:^|[^\\wäöüß])(?:Datum|Bescheiddatum)' + LZ + D, 'i'), new RegExp('\\bBescheid(?:es)?[\\s‚,\'"„“]*vom' + LZ + D, 'i')];
+    // Wochentag vor dem Datum („Dienstag, 1. Dez. 2026“, „Di., 01.12.2026“; Prüfbibliothek [pb-brief-datum] 12.12.2026)
+    const WT = '(?:(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Mo|Di|Mi|Do|Fr|Sa|So)\\.?,?\\s+)?';
+    const muster = [new RegExp('(?:^|[^\\wäöüß])(?:Datum|Bescheiddatum)' + LZ + WT + D, 'i'), new RegExp('\\bBescheid(?:es)?[\\s‚,\'"„“]*vom' + LZ + D, 'i')];
     const gut = (x) => { const d = x.match(DATUM); return d && gueltig(d) ? iso(d) : null; };
     // „mein Bescheid vom 12.03.2026 wird geändert“: Verweis auf einen früheren Bescheid, nicht das Datum dieses Briefs (Prüfung Schulden
     // 24.11.2026) – sonst wäre die Widerspruchsfrist scheinbar längst vorbei. Dann zählt der Briefkopf.
@@ -330,7 +332,7 @@ const BriefLesen = (function () {
         if (m && gut(m[1])) return gut(m[1]);
       }
     }
-    const kopf = new RegExp('^(?:[A-ZÄÖÜ][\\wäöüß .()/-]{1,40},\\s*(?:(?:den|am)\\s+)?)?' + LZ + D + '$');
+    const kopf = new RegExp('^(?:[A-ZÄÖÜ][\\wäöüß .()/-]{1,40},\\s*(?:(?:den|am)\\s+)?)?' + WT + LZ + D + '$');
     // Datum allein in der Zeile, aber die Zeile davor ist „Ihr Antrag vom“, „geboren am“ o. Ä. (Texterkennung bricht dort um): kein Briefdatum
     const davor = (i) => i > 0 && /(?:\bvom|\bam|\bbis|Antrag\w*|geboren|Geburts\w*|Zeitraum)\s*:?$/i.test(z[i - 1]);
     for (let i = 0; i < Math.min(z.length, 15); i++) { const zl = z[i]; if (/bis|Zeitraum|geboren|Geburt/i.test(zl) || davor(i)) continue; const m = zl.match(kopf); if (m && gut(m[1])) return gut(m[1]); }
@@ -657,11 +659,12 @@ const BriefLesen = (function () {
   // abBrief: Die Zeile sagt, dass die Frist ab dem Datum des Schreibens läuft (dann nie ab dem Tag des Erhalts rechnen).
   const FRIST_WORT = /(?:^|[^A-Za-zÄÖÜäöüß])(?:äußer|Äußer|Stellung|einreich|einzureich|reichen Sie|vorleg|vorzuleg|legen Sie|Unterlagen|nachreich|nachzureich|Frist|Widerspruch|Gelegenheit|mitteil|mitzuteil|Nachweis|Rückmeldung|senden Sie|schicken Sie|zukommen|übersenden)/i;
   const FRIST_ANFANG = /(?:bis zum|bis spätestens(?: zum)?|spätestens bis zum?|spätestens am|bis einschließlich|innerhalb von|innerhalb eines|innerhalb einer|binnen|bis)\s*$/i;
-  // Datum mit Monatsnamen („15. Dezember 2026“) nur zum Suchen in „15.12.2026“ umschreiben; angezeigt wird die Zeile wie im Brief
-  const MONATE = ['januar', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
+  // Datum mit Monatsnamen („15. Dezember 2026“, abgekürzt „15. Dez. 2026“, „15. Dez 2026“, Prüfbibliothek [pb-brief-datum] 12.12.2026) nur zum
+  // Suchen in „15.12.2026“ umschreiben; angezeigt wird die Zeile wie im Brief
+  const MONATE = ['jan', 'feb', 'mär', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
+  const MONAT_RE = /\b(\d{1,2})\.\s*(Januar|Februar|März|Maerz|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jan|Feb|Mär|Mrz|Maer|Apr|Jun|Jul|Aug|Sept|Sep|Okt|Nov|Dez)(?:\.\s*|\s+)(20\d{2})\b/gi;
   function mitZahlMonat(z) {
-    return String(z).replace(/\b(\d{1,2})\.\s*(Januar|Februar|März|Maerz|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\s+(20\d{2})\b/gi,
-      (x, d, m, y) => d + '.' + (MONATE.indexOf(m.toLowerCase().replace('maerz', 'märz')) + 1) + '.' + y);
+    return String(z).replace(MONAT_RE, (x, d, m, y) => d + '.' + (MONATE.indexOf(m.toLowerCase().replace(/^(maer|mrz)/, 'mär').slice(0, 3)) + 1) + '.' + y);
   }
   // „bis 15.12.2026“ ohne „zum“ nur als Frist, wenn ein Frist-Wort in der Zeile steht und das „bis“ keinen Zeitraum abschließt
   // („01.01.2026 bis 30.06.2026“, „Leistungen bis 30.06.2027“ ohne Frist-Wort).

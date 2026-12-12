@@ -84,3 +84,10 @@ node test/test-shell-pipefail.js
 node test/test-fallbibliothek.js
 node test/test-fallbibliothek-abdeckung.js
 node test/test-wohngeld-grenz10.js
+node test/test-pruefbibliothek-katalog.js
+node test/pruefbibliothek/inhalte-sprachen.js
+node test/pruefbibliothek/inhalte-technik.js
+node test/pruefbibliothek/inhalte-quellen.js
+node test/pruefbibliothek/inhalte-store.js
+node test/pruefbibliothek/inhalte-recht.js
+node test/pruefbibliothek/inhalte-brief.js

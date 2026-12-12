@@ -42,7 +42,7 @@ const OHNE_BILDER = hat('ohne-bilder');
 // Kantenglättung allein darunter). Pixel gilt als geändert ab Farbabstand 32 (von 255) in einem Kanal.
 const HINWEIS_AB = 0.01;
 
-if (!fs.existsSync(APP.slice(7))) { console.error('Fehlt: dist/' + DATEI + ' (vorher: UMFANG=start node scripts/build.js)'); process.exit(2); }
+if (require.main === module && !fs.existsSync(APP.slice(7))) { console.error('Fehlt: dist/' + DATEI + ' (vorher: UMFANG=start node scripts/build.js)'); process.exit(2); }
 
 // ---------- Schriften ----------
 function schriftenCss() {
@@ -161,12 +161,28 @@ function pruefen(opt) {
         // gilt hyphens: auto als erlaubt, alles andere (overflow-wrap/word-break) nicht.
         if (tops.length > 1) {
           const hy = getComputedStyle(n.parentElement).hyphens;
-          // Wörter mit Bindestrich oder Schrägstrich dürfen dort umbrechen: prüfen, ob der Umbruch genau danach liegt
-          const teile = wort.split(/(?<=[-‐‑/])/);
+          // Wörter mit Bindestrich, Schrägstrich oder weichem Trennzeichen (&shy;, U+00AD; Chrome zeichnet dort beim Umbruch einen Trennstrich)
+          // dürfen nur dort umbrechen: jedes Teilstück muss ganz in einer Zeile stehen (Umbruch genau an einer Trennstelle). Gemessen wird je
+          // Teilstück.
+          const teile = wort.split(/(?<=[-‐‑/\u00ad])/);
           let erlaubt = false;
           if (teile.length > 1) {
             let pos = m.index; erlaubt = true;
-            for (const t of teile) { const r2 = document.createRange(); r2.setStart(n, pos); r2.setEnd(n, pos + t.length); pos += t.length; if (new Set([...r2.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top / 4))).size > 1) erlaubt = false; }
+            // Nach einer weichen Trennstelle meldet Chrome den gezeichneten Trennstrich als Rechteck des nächsten Zeichens (noch in der alten
+            // Zeile): dort ab dem zweiten Zeichen messen (Bildschirmfoto 12.12.2026: „Schwerbehin- / dertenausweis“).
+            let nachWeich = false;
+            for (const t of teile) { const r2 = document.createRange(); const ab = nachWeich && t.length > 1 ? 1 : 0; r2.setStart(n, pos + ab); r2.setEnd(n, pos + t.replace(/\u00ad$/, '').length); pos += t.length; nachWeich = /\u00ad$/.test(t); if (new Set([...r2.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top / 4))).size > 1) erlaubt = false; }
+          }
+          // Nutzereingabe ([data-eingabe], z. B. Name einer Frist) mit überlangem Einzelwort (breiter als die ganze Zeile): Notumbruch ist
+          // richtig. Gemessen mit der Schrift des Elements gegen die Innenbreite der Überschrift; Wörter, die in eine Zeile passen würden, und
+          // App-Texte bleiben rot (dort hilft &shy;).
+          if (!erlaubt && n.parentElement.closest('[data-eingabe]')) {
+            const cs = getComputedStyle(n.parentElement), blk = h, bcs = getComputedStyle(blk);
+            const innen = blk.clientWidth - parseFloat(bcs.paddingLeft || 0) - parseFloat(bcs.paddingRight || 0);
+            const cv = (window.__bvCanvas = window.__bvCanvas || document.createElement('canvas')).getContext('2d');
+            cv.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+            const breit = cv.measureText(wort.replace(/\u00ad/g, '')).width + (parseFloat(cs.letterSpacing) || 0) * wort.length;
+            if (innen > 0 && breit > innen) erlaubt = true;
           }
           if (!erlaubt && hy !== 'auto') out.push({ art: 'wortumbruch', text: 'Umbruch mitten im Wort „' + wort + '“ in ' + name(h) });
         }
@@ -283,7 +299,10 @@ async function pixelDiff(page, a, b) {
   }, ['data:image/png;base64,' + fs.readFileSync(a).toString('base64'), 'data:image/png;base64,' + fs.readFileSync(b).toString('base64')]);
 }
 
-(async () => {
+// pruefen() und schriftenCss() nutzt auch die Prüfbibliothek (test/pruefbibliothek/seiten.js); der Ablauf läuft nur beim direkten Aufruf.
+module.exports = { pruefen, schriftenCss };
+
+if (require.main === module) (async () => {
   const schrift = schriftenCss();
   fs.mkdirSync(path.join(AUS, 'bilder'), { recursive: true });
   const browser = await chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});

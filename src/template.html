@@ -316,6 +316,9 @@
   #legal[hidden] { display: none; }
   #legal h3 { margin-top: 12px; }
   #legal p, #legal li { line-height: 1.5; }
+  /* Kontakt-Link der Profi-Lizenz (Einstellungen › Für Fachkräfte): eigenes Tippziel ≥ 44 px (axe target-size, Prüfbibliothek 12.12.2026); Pflege 48 px über .var-pflege */
+  #plKontakt { display: inline-flex; align-items: center; min-height: 44px; }
+  .var-pflege #plKontakt { min-height: 48px; }
   .linkbtn { background: none; border: 0; padding: 12px 0; min-height: 44px; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; text-align: start; }
   select { appearance: auto; }
 
@@ -1633,6 +1636,11 @@
   /* Unterseiten: Zurück-Zeile mindestens so hoch wie die Werkzeuge, die Überschrift darunter braucht keinen Platzhalter */
   .app:not([data-ansicht="start"]) #inhalt .nav-kopf { min-height: calc(var(--wzh, 52px) - 8px); }
   .app:not([data-ansicht="start"]) #inhalt .ansicht .nav-kopf:not([hidden]) ~ .ans-h::before { content: none; }
+  /* Systemschrift 200 % (Prüfbibliothek Oberfläche 12.12.2026, Fund schwer-200-briefe-af): „Antragsformular“ war breiter als die Seite (23 px
+     seitlich scrollen). Große Schrift: Überschrift etwas kleiner (bleibt die größte Schrift der Seite); ohne Platzhalter daneben (Unterseite mit
+     Zurück-Zeile) darf ein Wort, das trotzdem nicht passt, als Notlösung umbrechen. */
+  html.schrift-gross .app #inhalt .ansicht .ans-h:not(.gruss) { font-size: 1.3em; }
+  .app:not([data-ansicht="start"]) #inhalt .ansicht .nav-kopf:not([hidden]) ~ .ans-h { overflow-wrap: break-word; }
   .app:not([data-ansicht="start"]) #inhalt .notices > :first-child:not([hidden]) { margin-inline-end: var(--wz, 156px); }
   /* Erststart-Hinweis auf Unterseiten in voller Breite unter Lupe und Hilfe (Bedienungsprüfung 05.12.2026, Fund 1: neben den Werkzeugen
      blieb nur ein Streifen von 107–204 px, ein Wort pro Zeile) */
@@ -1822,7 +1830,7 @@
         <p class="pp-hinweis small no-denetz nur-de-hinweis" id="ppNurDe" data-t="briefe.nurDe" hidden></p>
 <!--PRUEFPAKET-->
         <!-- Gemeinsame Kachel „Anderer Brief oder Formular“: erst einlesen (die App erkennt Formular oder Brief), darunter die Wahl von Hand -->
-        <section class="pp-teil" id="abWahl" aria-labelledby="h-briefe" hidden>
+        <section class="pp-teil" id="abWahl" hidden><!-- ohne eigenen Namen: kein zweiter Bereich „Anderer Brief“ neben #v-briefe (axe landmark-unique, Prüfbibliothek 12.12.2026) -->
           <div class="card">
             <p data-t="briefe.ab.lead"></p>
             <p class="ab-oder" data-t="briefe.ab.wahl"></p>
@@ -1830,7 +1838,7 @@
           </div>
         </section>
         <!-- Start-Version (Entscheidung David 02.12.2026): statt „Formular erklären lassen“ eine kurze Karte zum Antragsformular -->
-        <section class="pp-teil" id="afStart" aria-labelledby="h-briefe" hidden>
+        <section class="pp-teil" id="afStart" hidden>
           <div class="card">
             <p class="af-start-h"><b data-t="af.start.h"></b></p>
             <p data-t="af.start.t"></p>

@@ -22,6 +22,7 @@
     "test:betroffen": "node tools/test-betroffen.js",
     "test:e2e": "npm run build:web && npm run build:web:start && npm run build:web:pflege && node test/e2e-beh.js && node test/e2e-einfach.js && node test/e2e-klein.js && node test/e2e-briefe.js && node test/e2e-pflege.js && node test/e2e-variante-kinder.js && node test/e2e-pdf.js && node test/e2e-rundgang.js && node test/e2e-zufall.js 400 && node test/a11y.js && node test/a11y.js dist/solo-start.html && node test/a11y-pflege.js && node test/e2e-sicherheit.js",
     "test:app": "node scripts/build-app.js && node test/app-test.js && node test/app-test-pflege.js",
+    "test:pb-oberflaeche": "node scripts/build.js && UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js && node tools/tests.js oberflaeche-browser -j 2",
     "test:mutation": "npm run build:web && node tools/mutationstest.js",
     "e2e:basis": "node test/e2e-beh.js && node test/e2e-einfach.js && node test/e2e-klein.js && node test/e2e-briefe.js && node test/e2e-pflege.js && node test/e2e-pdf.js && node test/e2e-rundgang.js && node test/e2e-variante-kinder.js && node test/a11y.js && node test/a11y.js dist/solo-start.html && node test/a11y-pflege.js && node test/e2e-sicherheit.js",
     "e2e:zufall": "node test/e2e-zufall.js 400",

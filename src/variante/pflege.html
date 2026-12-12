@@ -160,6 +160,13 @@
   .var-pflege .app summary { min-height: 48px !important; }
   .var-pflege .app :is(#elPdf, #elPaste, .linkbtn, .karte-fuss .btn) { min-height: 48px !important; }
   .var-pflege #inhalt :is(a[href^="tel:"], .behoerde a, .bst a) { min-height: 48px; }
+  /* Kopfzeile „Suchen“ und „Hilfe“ (in SoLo 44 px breit) und Telefonlink Bürgertelefon im Hilfe-Fenster (40 px hoch): 48 px
+     (Prüfbibliothek Oberfläche 12.12.2026, Funde pflege-tippziel-kopf-44, pflege-tippziel-bmg-telefon; Start/Voll bleiben bei 44 px) */
+  .var-pflege .su-lupe-knopf, .var-pflege .hilfe-knopf { min-width: 48px; min-height: 48px; }
+  /* Brief bekommen: Unterzeilen der Absender ganz zeigen statt mit „…“ abschneiden (wie bei großer Schrift). Sie erklären Fachwörter wie
+     „Grad der Behinderung“ und „Erwerbsminderungsrente“ (Prüfbibliothek 12.12.2026, Fund pflege-fachwort-gdb-em-briefe) */
+  .var-pflege .brief-liste .zeile-st { white-space: normal; }
+  .var-pflege #hilfeSb a[href^="tel:"] { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 4px; }
   /* 200 % Textgröße: Telefon-Knöpfe brechen um statt über den Rand zu ragen (Fund 12) */
   .var-pflege a.sen-tel-knopf, .var-pflege a.var-tel { min-width: 0; max-width: 100%; }
   .var-pflege :is(.sen-tel-txt, .var-tel > span) { min-width: 0; overflow-wrap: anywhere; }

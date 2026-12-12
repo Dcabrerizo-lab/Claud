@@ -85,8 +85,8 @@
 
   "sen.selbst.h": "ما الذي يحق لي؟",
   "sen.selbst.lead": "هذه هي المساعدات التي يحصل عليها الأشخاص المتقاعدون أو من فقدوا القدرة على العمل كليًا (volle Erwerbsminderung) في أغلب الأحيان. يُظهر فحص الاستحقاقات ما يناسبك.",
-  "sen.selbst.pflege": "Pflegegeld وخدمة الرعاية المنزلية والتخفيف، إذا كنت تحتاج إلى مساعدة في الحياة اليومية",
-  "sen.selbst.gsa": "إذا لم يكفِ المعاش: الضمان الأساسي في الشيخوخة وعند نقص القدرة على العمل (Grundsicherung im Alter und bei Erwerbsminderung)",
+  "sen.selbst.pflege": "Pflegegeld وخدمة الرعاية المنزلية، إذا كنت تحتاج إلى مساعدة في الحياة اليومية. Entlastungsbetrag: تدفع Pflegekasse ثمن مساعدة معترف بها في الحياة اليومية، مثلًا في أعمال المنزل",
+  "sen.selbst.gsa": "إذا لم يكفِ المعاش: الضمان الأساسي في الشيخوخة وعند نقص القدرة على العمل (Grundsicherung im Alter und bei Erwerbsminderung). Erwerbsminderung: بسبب مرض أو إعاقة لا تستطيع العمل إلا قليلًا جدًا وبشكل دائم",
   "sen.selbst.wohngeld": "دعم الإيجار (Wohngeld)، إذا كان المعاش أعلى بقليل من Grundsicherung",
   "sen.selbst.hzp": "إذا كانت الرعاية تكلف أكثر مما تدفعه Pflegekasse",
   "sen.selbst.ausweis": "بطاقة الإعاقة الشديدة (Schwerbehindertenausweis): مزايا تعويضية، مثل التنقل المجاني أو تسهيلات الوقوف",

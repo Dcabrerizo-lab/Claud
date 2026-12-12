@@ -674,5 +674,20 @@
   "z.zuk.alg": "Beantragen Sie zuerst Arbeitslosengeld. Es geht dem Grundsicherungsgeld vor. Beim Grundsicherungsgeld, Wohngeld und Kinderzuschlag zählt es als Einkommen. Die Karten zeigen, was sich dann ändert.",
   "z.zuk.eg": "Beantragen Sie Elterngeld nach der Geburt rechtzeitig. Es zählt als Einkommen. Beim Wohngeld zählt nur der Teil über 300 €. Bei ElterngeldPlus der Teil über 150 €. Bei Grundsicherungsgeld und Kinderzuschlag bleibt nur frei, was Sie vor der Geburt verdient haben. Höchstens 300 €, bei ElterngeldPlus 150 €. Die Karten zeigen, was sich dann ändert.",
   "sich.geraet.unlesbar": "Ein Teil von Ihren Angaben war kaputt. SoLo konnte ihn nicht mehr öffnen. Deshalb ist er jetzt weg. Bitte schauen Sie nach: Fehlt etwas? Dann tragen Sie es neu ein.",
-  "kw.imp.offen": "Achtung: Diese Datei ist nicht geschützt. Öffnen Sie sie nur, wenn Sie sie direkt von Ihrer Beratung haben."
+  "kw.imp.offen": "Achtung: Diese Datei ist nicht geschützt. Öffnen Sie sie nur, wenn Sie sie direkt von Ihrer Beratung haben.",
+  "pf.erg.lohn": "Von {n} darf man Ihnen höchstens {p} wegnehmen (pfänden).",
+  "pf.erg.nichts": "Von {n} darf man Ihnen nichts wegnehmen (pfänden).",
+  "pf.kiz.hint": "Sie bekommen keinen Kinderzuschlag? Dann lassen Sie das Feld leer. Der Kinderzuschlag ist auf dem P-Konto extra geschützt.",
+  "pf.lohn.t": "Auch Rente oder Arbeitslosengeld. Der Arbeitgeber oder die Kasse zahlt einen Teil an den Gläubiger. Gläubiger heißt: dem Sie Geld schulden.",
+  "pf.netto.fehlt": "Bitte schreiben Sie einen Betrag hinein.",
+  "pf.netto.hint": "Gemeint ist das Geld, das nach Steuern und Beiträgen übrig bleibt. Also Lohn, Rente, Krankengeld oder Arbeitslosengeld. Zählen Sie nicht mit: Kindergeld, Kinderzuschlag, Wohngeld, Grundsicherungsgeld, Sozialhilfe, Grundsicherung im Alter und Pflegegeld. Dieses Geld darf man meistens nicht pfänden.",
+  "pf.netto.q": "Wie viel Geld kommt im Monat bei Ihnen an?",
+  "pf.pers.hint": "Zum Beispiel Kinder oder Ehepartner. Auch wenn sie bei Ihnen wohnen. Sie wissen es nicht? Dann wählen Sie 0.",
+  "pf.tipp.bescheinigung": "Den Betrag über dem Grundfreibetrag schützt die Bank nur mit einer Bescheinigung. Die Bescheinigung bekommen Sie zum Beispiel von der Familienkasse oder vom Jobcenter. Auch der Arbeitgeber oder eine Schuldnerberatung kann sie ausstellen (§ 903 ZPO). Mit einer Bescheinigung ist noch mehr geschützt. Zum Beispiel: Kinderzuschlag, Pflegegeld, Blindengeld und einmalige Hilfen vom Amt. Auch Grundsicherungsgeld über dem Grundfreibetrag ist dann geschützt. Und Grundsicherungsgeld für Ihren Partner oder für Ihre Kinder, die mit Ihnen zusammen Geld bekommen. Das gilt auch, wenn Sie ihnen keinen Unterhalt zahlen müssen (§ 902 ZPO).",
+  "pf.tipp.mehr": "Reicht das Geld trotzdem nicht zum Leben? Dann können Sie beim Vollstreckungsgericht einen höheren Freibetrag beantragen (§ 850f ZPO).",
+  "pf.tipp.sozial": "Bekommen Sie Sozialleistungen nachgezahlt, zum Beispiel vom Jobcenter? Auch dieses Geld kann mit einer Bescheinigung geschützt sein (§ 904 ZPO).",
+  "pf.tipp.uebertrag": "Bleibt im Monat geschütztes Geld übrig? Dann nehmen Sie es in die nächsten 3 Monate mit (§ 899 ZPO).",
+  "pf.tipp.umwandeln": "Sie haben noch kein P-Konto? Dann lassen Sie Ihr Girokonto in ein P-Konto ändern. Die Bank muss das spätestens ab dem 4. Geschäftstag nach Ihrem Antrag machen (§ 850k ZPO). Machen Sie das innerhalb von einem Monat, nachdem die Pfändung bei der Bank angekommen ist. Dann ist auch das Geld geschützt, das schon gesperrt ist (§ 899 Abs. 1 ZPO).",
+  "pf.tipp.unterhalt": "Wird gepfändet, weil Sie Unterhalt schulden? Dann sind die Freibeträge niedriger (§ 850d ZPO). Dann gilt diese Rechnung nicht.",
+  "pf.tipp.unterhaltspflichten": "Schauen Sie auf Ihre Lohnabrechnung: Zählt der Arbeitgeber alle Menschen mit, denen Sie Unterhalt zahlen? Fehlt jemand? Dann sagen Sie es dem Arbeitgeber. Dann bleibt Ihnen mehr Geld (§ 850c ZPO)."
 }

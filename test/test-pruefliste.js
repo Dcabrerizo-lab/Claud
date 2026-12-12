@@ -15,6 +15,9 @@ const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x
 const md = fs.readFileSync(path.join(__dirname, '..', 'docs', 'PRUEFLISTE.md'), 'utf8');
 const testDir = __dirname;
 const testCode = fs.readdirSync(testDir).filter((f) => /\.js$/.test(f) && f !== 'test-pruefliste.js').map((f) => fs.readFileSync(path.join(testDir, f), 'utf8')).join('\n');
+// Prüfbibliothek (test/pruefbibliothek/*.js, 12.12.2026): Marken dort zählen auch
+const pbDir = path.join(testDir, 'pruefbibliothek');
+const pbCode = fs.existsSync(pbDir) ? fs.readdirSync(pbDir).filter((f) => /\.js$/.test(f)).map((f) => fs.readFileSync(path.join(pbDir, f), 'utf8')).join('\n') : '';
 
 // 1. Karten: Liste = Engine = Prüfliste
 const engine = R.evaluate({ adults: 1, kids: 0, young: 0, bezug: {} }).results.map((r) => r.id);
@@ -43,7 +46,7 @@ zeilen.forEach((l) => {
   if (/○/.test(status) && !/[✓◐]/.test(status)) ck('○ nur mit Begründung: ' + regel, /○\s*\(.{10,}\)/.test(status), status);
   tags.forEach((t) => marken.add(t));
 });
-marken.forEach((t) => ck('Zur Marke [' + t + '] gibt es einen Test', testCode.includes('[' + t + ']')));
+marken.forEach((t) => ck('Zur Marke [' + t + '] gibt es einen Test', testCode.includes('[' + t + ']') || pbCode.includes('[' + t + ']')));
 
 // 4. Marken in den Tests, die die Prüfliste nicht kennt
 const inTests = new Set([...testCode.matchAll(/\b(?:ck|check|ok|console\.log)\(\s*'((?:\[[a-zA-Z0-9-]+\]\s*)+)/g)].flatMap((m) => m[1].match(/[a-zA-Z0-9-]+/g)));

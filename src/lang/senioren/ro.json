@@ -85,8 +85,8 @@
 
   "sen.selbst.h": "Ce mi se cuvine?",
   "sen.selbst.lead": "Acestea sunt ajutoarele pe care le primesc cel mai des persoanele pensionate sau cu pierdere totală a capacității de muncă (volle Erwerbsminderung). Verificarea prestațiilor arată ce vi se potrivește.",
-  "sen.selbst.pflege": "Pflegegeld, serviciu de îngrijire și sprijin, dacă aveți nevoie de ajutor în viața de zi cu zi",
-  "sen.selbst.gsa": "Dacă pensia nu ajunge: asigurarea de bază la bătrânețe și la capacitate de muncă redusă (Grundsicherung im Alter und bei Erwerbsminderung)",
+  "sen.selbst.pflege": "Pflegegeld și serviciu de îngrijire, dacă aveți nevoie de ajutor în viața de zi cu zi. Entlastungsbetrag: Pflegekasse plătește ajutor recunoscut în viața de zi cu zi, de exemplu în gospodărie",
+  "sen.selbst.gsa": "Dacă pensia nu ajunge: asigurarea de bază la bătrânețe și la capacitate de muncă redusă (Grundsicherung im Alter und bei Erwerbsminderung). Erwerbsminderung: din cauza unei boli sau dizabilități puteți lucra pe termen lung doar foarte puțin",
   "sen.selbst.wohngeld": "Ajutor pentru chirie (Wohngeld), dacă pensia este puțin peste Grundsicherung",
   "sen.selbst.hzp": "Dacă îngrijirea costă mai mult decât plătește Pflegekasse",
   "sen.selbst.ausweis": "Legitimația de persoană cu dizabilitate gravă (Schwerbehindertenausweis): compensări, de exemplu transport gratuit sau facilități de parcare",

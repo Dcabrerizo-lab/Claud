@@ -33,6 +33,12 @@ UMFANG="${UMFANG:-start}"
 case "$UMFANG" in start) WEB=dist/solo-start.html;; voll) WEB=dist/sozialleistungslotse.html;; *) echo "UNBEKANNTER UMFANG: $UMFANG (start oder voll)"; exit 1;; esac
 [ "$VARIANTE" = pflege ] && WEB=dist/solo-pflege.html
 if [ "$VARIANTE" = solo ]; then echo "== SoLo $VN, Versionsnummer $VC, Umfang $UMFANG =="; else echo "== SoLo Pflege & Rente $VN, Versionsnummer $VC =="; fi
+# Bauwächter (Vertriebsreife 12.12.2026): Mit dem Demo-Lizenzschlüssel (erweiterungen/lizenz-schluessel.json "demo": true) gälte in der App jede
+# Lizenz, die mit dem öffentlich bekannten Demo-Schlüssel signiert ist. Darum Abbruch – außer bei bewussten Testbauten mit TESTBAU=1.
+if node -e 'process.exit(require("./erweiterungen/lizenz-schluessel.json").demo === true ? 0 : 1)' 2>/dev/null; then
+  if [ "${TESTBAU:-}" = 1 ]; then echo "WARNUNG: Demo-Lizenzschlüssel (TESTBAU=1) – dieses Paket NICHT veröffentlichen"
+  else echo "DEMO-LIZENZSCHLÜSSEL in erweiterungen/lizenz-schluessel.json – vor dem Bau mit tools/lizenz-schluessel.js einen eigenen Schlüssel erzeugen (bewusster Testbau: TESTBAU=1)"; exit 1; fi
+fi
 if [ "${TROCKEN:-}" = 1 ]; then
   echo "TROCKENLAUF (kein Bau, kein Schlüssel, nichts wird geändert)"
   echo "  Web-Datei:        $WEB"

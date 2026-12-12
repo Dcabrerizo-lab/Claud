@@ -339,7 +339,7 @@
   "pfl.pu.einl2": "Das meiste sind Budgets: Die Pflegekasse bezahlt damit Hilfe, meistens gegen Rechnung.",
   "pfl.pu.einl2.h": "Was kommt aufs Konto?",
   "pfl.pu.einl2.m0": "Aufs Konto kommen nur das Pflegegeld und, wer in einer ambulant betreuten Wohngruppe lebt, der Wohngruppenzuschlag. Wer die Budgets nicht nutzt, verschenkt Hilfe.",
-  "pfl.pu.einl1": "Bei Pflegegrad 1 gibt es noch kein Pflegegeld und keinen Pflegedienst als Sachleistung.",
+  "pfl.pu.einl1": "Bei Pflegegrad 1 gibt es noch kein Pflegegeld und keinen Pflegedienst als Sachleistung (die Pflegekasse bezahlt den Pflegedienst direkt).",
   "pfl.pu.einl1.h": "Was gibt es stattdessen?",
   "pfl.pu.einl1.m0": "Es gibt aber Budgets und Zuschüsse. Die Pflegekasse bezahlt damit Hilfe, meistens gegen Rechnung.",
   "pfl.pu.einl0": "Geld und Budgets der Pflegekasse gibt es erst mit einem Pflegegrad; diese Hilfen gibt es schon vorher.",

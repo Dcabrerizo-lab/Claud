@@ -168,5 +168,10 @@ ok('SoLo behält die Du-Fassung', Object.keys(sieDe).every((k) => SOLO.de[k] !==
   F.setEinfach(false); F.setSprache(null);
 }
 
+// Pfändungsrechner ist in der Variante erreichbar (Briefe › Anderer Brief › Brief mit Frist oder Mahnung; Prüfbibliothek Oberfläche 12.12.2026):
+// pf.* darf nicht als unerreichbar gelten, Überschrift in Sie-Form (Deutsch und Einfache Sprache)
+ok('Pfändungsrechner (pf.*) gilt in der Variante als erreichbar', S.erreichbar('pf.h') && S.erreichbar('pf.tipp.umwandeln') && !S.UNERREICHBAR.includes('pf'));
+ok('Pfändung: Überschrift in Sie-Form', lies('de')['pf.h'] === 'Pfändung: Was bleibt Ihnen?' && !S.hatDu(lies('de')['pf.h']));
+
 console.log(`Sie-Ebene: ${n - f}/${n} Prüfungen ok`);
 if (f) process.exit(1);

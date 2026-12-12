@@ -1,6 +1,6 @@
 # Automatische Prüfungen
 
-> **Seit 12.12.2026: Fable pausiert** (Vorgabe des Nutzers). Wo unten „Fable“ steht, prüft Opus (Agent `pruefer`, andere Instanz als der Autor), bis der Nutzer Fable wieder freigibt. **Ausnahme:** neue Rechtsregeln und Werte (Werte 2027, Gesetzesänderungen) prüft Fable einmal je Gesetzespaket, nur die geänderten Regeln mit ihren amtlichen Quellen.
+> **Prüfpyramide nach Risiko (verbindlich seit 12.12.2026, ersetzt „Fable pausiert“ vom 12.12.2026 und „Fable sparsam“ vom 06.12.2026):** (1) GitHub: Tests, Fall- und Prüfbibliothek, amtliche Rechner bei jeder Änderung; (2) je PR ein Opus-Prüfer nur für die Änderung (Diff + betroffene Regeln/Fälle, keine Testwiederholung); (3) Fable nur für die Rechtsprüfung (Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen) bei Gesetzesänderung und einmal vor jeder Version; (4) Urteilsfragen Opus nur vor einer Version mit Rest-Prüfauftrag; (5) Geräte, Nutzer, Muttersprachler: David. Risiko niedrig = nur Tests. Wo unten „Fable“ für andere Prüfungen steht, gilt Opus. Einzelheiten, Katalog aller Prüfungen und Wochenlauf: Abschnitt „Prüfbibliothek“ und `docs/PRUEFBIBLIOTHEK.md`.
 
 Übersicht der wiederkehrenden Prüfungen. Je Prüfung ein eigener Abschnitt (mehrere Sitzungen ergänzen diese Datei; nur den eigenen Abschnitt ändern). Ergebnisse zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung.
 
@@ -8,14 +8,37 @@
 
 Fest verankert (Wunsch des Nutzers 05.12.2026), für SoLo und SoLo Pflege & Rente, vor jedem Bau einer neuen Version.
 
+**Pflicht-Reihenfolge (Vorgabe des Nutzers 12.12.2026, „immer“, auch für Reife- und Vertriebsreife-Prüfungen):**
+
+1. Stufe 1 komplett: `pruefbibliothek.yml` von Hand (`ci_erzwingen` an; alle drei Fassungen), großer Abgleich amtliche Rechner (`gross-abgleich.yml`, `gross-schwer.yml`), schwere Tests (`schwer.yml`), Freigabe-Prüfung (`freigabe.yml`).
+2. Stufe 3: Fable-Rechtsprüfung (Rest-Prüfauftrag Stufe 3: Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen).
+3. Alle roten Funde beheben (jeder Fund Test + Katalogeintrag); Stufe 1 wieder grün.
+4. Erst dann die Reifeprüfung (Stufe 4): Opus nur für Urteilsfragen und Neues seit der letzten Prüfung (`node tools/pruefbibliothek.js --rest --seit <Commit>`).
+5. Davids Teil: `docs/FREIGABE-CHECKLISTE.md` Schritte 2–4.
+
 | Punkt | Inhalt |
 |---|---|
-| Bereiche | Rechnen (Fable-Abschlussprüfung), Brief/Pflege (Fable-Abschlussprüfung), Bedienung, Sprachen, Technik/Store, Recht/Markt; Ampel 🟢/🟡/🔴 je Bereich |
+| Bereiche | Rechnen und Brief/Pflege (Rechtsteil: Fable, Stufe 3; Rest Opus), Bedienung, Sprachen, Technik/Store, Recht/Markt (Opus, Stufe 4); Ampel 🟢/🟡/🔴 je Bereich |
 | Neues prüfen | Jedes Mal Dinge und Details, die bis dahin noch nicht getestet wurden: frühere Berichte (Projekt-Doku `claude/verkaufsreife-*.md`) lesen, dann neue Haushalte, Briefe, Wege, Geräte, Texte und Grenzfälle wählen |
 | Abgleich amtliche Rechner | **Pflicht vor jeder Version und nach jeder Werte-Umstellung** (Vorgabe des Nutzers 12.12.2026): `gross-abgleich.yml` (3.000 Wohngeld-Haushalte gegen den Wohngeldrechner, 300 Familien gegen den KiZ-Lotsen) und `gross-schwer.yml` (Grenz- und Sonderfälle) auf main starten; Ergebnis in den Verkaufsreife-Bericht. Läuft auf GitHub, kostet kein Claude-Guthaben. Nach Werten 2027 erst, wenn die amtlichen Rechner umgestellt sind |
 | Bedienung | Bereich „Bedienung“ prüft alle Bildschirme zusätzlich gegen die Entwurfs-Prüfliste `docs/ENTWURF-PRUEFLISTE.md` (14 Blickwinkel, seit 11.12.2026); neue Entwürfe werden schon vor dem Bauen damit geprüft |
 | Ergebnis | `claude/verkaufsreife-<app>-<datum>.md` im Projekt; rote Funde vor dem Bau beheben; neue Fehlerarten als dauerhaften Test verankern |
 | Bisher | SoLo Start-Version 02.12.2026; SoLo Pflege & Rente 05.12.2026 |
+
+## Prüfbibliothek Inhalte (Stufe 1, kostenlos auf GitHub, seit 12.12.2026)
+
+Was Prüf-Agenten bei jeder Verkaufsreife von Hand angesehen haben, läuft automatisch mit `npm test` (Liste `test/listen/regeln.txt`), für alle drei Fassungen.
+
+| Datei | Prüft |
+|---|---|
+| `test/pruefbibliothek/inhalte-sprachen.js` | Zahlen/Platzhalter je Sprache, Glossar (`inhalte-glossar.json`), Anrede, Schreibrichtung |
+| `test/pruefbibliothek/inhalte-store.js` | Pflege-Store ohne ausgeblendete Bereiche, Zeitangaben, Stand-Angaben, Versionsnummern |
+| `test/pruefbibliothek/inhalte-recht.js` | Impressum, Anbieter-Name, Anrede, Datenschutz ↔ Code (`inhalte-datenschutz.json`), Nutzungsbedingungen |
+| `test/pruefbibliothek/inhalte-quellen.js` | Quelle + Datum je Wert in R, Rechtsstand in Store/Website |
+| `test/pruefbibliothek/inhalte-technik.js` | Bauwächter Demo-Schlüssel, „Alles löschen“ + alter Stand, CSV-Formelschutz, Fremdverbindungen, Startgröße Start |
+| `test/pruefbibliothek/inhalte-brief.js` | Briefdatum-Schreibweisen, Briefe ohne Bescheid |
+
+Ampel: bekannter Fund (`test/pruefbibliothek/inhalte-bekannte-funde.json`, mit Fundstelle) = GELB, Test grün. Neuer Fund = ROT. Behoben, aber Eintrag noch da = ROT (Eintrag löschen). Befund abarbeiten: in `src/`/`docs/` beheben, Eintrag aus der Liste löschen. Alle Funde auf einmal: `PB_ALLE=1 node test/pruefbibliothek/inhalte-<teil>.js`.
 
 ## Pflege-Gegenrechnung
 
@@ -560,3 +583,36 @@ Laufen bei jedem PR in der normalen CI (Listen `test/listen/oberflaeche.txt` bzw
 | Private Pflegeversicherung: „Widerspruch bis …“, „Frist merken“, § 44 SGB X | Kein Verwaltungsakt: kein Widerspruch mit gesetzlicher Frist, Einwände an das Versicherungsunternehmen, Leistungsklage beim Sozialgericht; Brief wird der Pflege-Seite zugeordnet, Zustand `pfPrivatBrief` | § 54 Abs. 5, § 51 Abs. 1 Nr. 2 SGG; BSG 22.02.2024, B 3 P 8/22 R (bsg.bund.de); Test `[d-ppv]` |
 | Kinderzuschlag läuft: Grundsicherungsgeld pauschal „möglich“; Nachprüfung: Wohngeld nicht berücksichtigt (1.300 € netto, 2 Kinder: „wahrscheinlich 870 €“, obwohl Wohngeld und KiZ decken) | Höchst-Kinderzuschlag × Kinder und, wenn Wohngeld nicht schon läuft, die untere Wohngeld-Schätzung abziehen; bleibt mehr als 100 €, „wahrscheinlich“; „möglich“ auch, wenn die Rechnung ohne KiZ-Bezug „Vorrang“ ergibt; Text: Antrag bald stellen | § 6a Abs. 1 Nr. 3, Abs. 2, 7 BKGG; § 37 Abs. 2 SGB II; Referenz und Raster gleichgezogen |
 | Jobcenter-Hinweis auch bei (vorgezogener) Altersrente | Satz: dann Sozialamt zuständig | § 7 Abs. 4 SGB II |
+
+## Prüfbibliothek
+
+Stand 12.12.2026 (Auftrag David). Anleitung für Laien: `docs/PRUEFBIBLIOTHEK.md`.
+
+| Was | Wo |
+|---|---|
+| Katalog aller wiederkehrenden Prüfungen (Bereich, Art automatisch/teilweise/manuell/Lücke, Risiko, Fassungen, Stufe der Prüfpyramide) | `test/pruefbibliothek/katalog.json` |
+| Wächter (jede laufende Testdatei genau einmal im Katalog, Verweise zeigen auf laufende Tests/Jobs, Schema) | `test/test-pruefbibliothek-katalog.js` (Liste `regeln`, Marke `pb-katalog`) |
+| Wochenlauf | `.github/workflows/pruefbibliothek.yml`: sonntags 05:43 UTC (nach `schwer.yml` und `fallbibliothek-mutation.yml`) und von Hand; baut alle drei Fassungen, ruft `ci.yml` nur, wenn dessen letzter vollständiger Lauf auf main nicht grün, älter als 7 Tage oder für anderen Code war; liest die letzten Läufe der anderen Prüf-Workflows und offene `pruefung-*`-Issues |
+| Ergebnis | Bericht (Ampel je Bereich, rote Prüfungen) in der Zusammenfassung und im Artefakt `pruefbibliothek-bericht` (mit `rest-pruefauftrag.md`); bei Rot Issue mit Label `pruefung-bibliothek` (ohne Rot geschlossen) |
+| Werkzeug | `tools/pruefbibliothek.js` (`--pruefen`, `--zaehlen`, `--rest [--seit <Commit>]`, `--bericht`) |
+
+**Befund abarbeiten:** Im Issue bzw. Bericht unter „Rote Prüfungen“ steht je Katalogeintrag der rote Test (bei Testlisten die Zeile) oder Job mit Link. Beheben wie bei der jeweiligen Prüfung oben; gelb „veraltet“ heißt: der Workflow lief zu lange nicht auf main (von Hand starten).
+
+## Prüfbibliothek Oberfläche
+
+Auftrag David 12.12.2026 (Prüfpyramide Stufe 1: automatische, kostenlose Prüfungen auf GitHub). Bereich Bedienung, alle drei Fassungen: Start-Version (`UMFANG=start`, Du), Vollversion (Du), SoLo Pflege & Rente (`VARIANTE=pflege`, Sie, 60+). Ergänzt die vorhandenen Prüfungen, statt sie zu wiederholen: `test/a11y.js` (axe nur Vollversion, 20 Ansichten), `tools/bildvergleich.js` (Hauptseiten voll/pflege), `test/e2e-klein.js` (320 px/200 % nur Leistungs-Check), Klick-Vollabdeckung (Freigabe 10, Knöpfe/Zurück), `test/test-sie-dom.js` (Hauptseiten Pflege).
+
+| Teil | Datei | Liste / Lauf | Prüft | Dauer |
+|---|---|---|---|---|
+| Seiten-Crawler `[pb-seiten]` | `test/pruefbibliothek/oberflaeche-seiten.js` | `test/listen/oberflaeche-browser.txt`, CI-Job „Tests b (Prüfbibliothek Oberfläche …)“ bei jedem Code-PR (`npm run test:pb-oberflaeche`) | jede Seite der Seitenkarte + Zusatzseiten (Ergebnis mit Haushalt, Antragsmappe, Einfache Version), Deutsch, 390 px: axe, Überlauf/abgeschnitten/Überlappung, feste Elemente verdecken nichts, Tippziele 44 (Pflege 48) px, Tastatur und sichtbarer Fokus, Weg hinaus, rohe Schlüssel/undefined/NaN/null/{a}, Skript-/Konsolenfehler, Netz, Anrede, Fachwörter, Wortzahl (Pflege streng), Design aus CSS-Variablen (Warnliste). Selbsttest mit eingebauten Fehlern auf der ersten Seite | Start 1,5 min, Voll 3 min, Pflege 2 min |
+| Listen `[pb-listen]` | `oberflaeche-listen.js` | wie oben | Fristen, Meine Anträge, Vorgänge mit 0 und 50 Einträgen (lange Titel): kein leerer Kasten, Einträge sichtbar, Suche ab vielen Einträgen, Seiten-Prüfungen | 1 min |
+| Schwer `[pb-schwer]` | `oberflaeche-schwer.js` | `test/listen/oberflaeche-schwer.txt`, `schwer.yml` Job „Prüfbibliothek Oberfläche schwer“ (sonntags, von Hand) | jede Seite in 320 px, Systemschrift 200 %, Arabisch (RTL), Einfacher Sprache, Pflege auch Persisch (Sie) | je Fassung 6–12 min |
+| Zeitangaben `[pb-zeit-sprachen]` | `oberflaeche-zeitangaben.js` | `test/listen/oberflaeche.txt` | Minutenangaben der Store-Texte je Sprache und Fassung = App (Deutsch: `[pb-zeit]`) | < 1 s |
+
+**Seitenkarte** (`test/pruefbibliothek/oberflaeche-karte.json`): Klickweg zu jeder Seite, erzeugt aus der Klick-Vollabdeckung (`tools/freigabe/klick-abdeckung.js` schreibt seit 12.12.2026 das Feld `karte`). Meldet der Crawler „Seite nicht erreichbar – Karte veraltet?“, Karte neu erzeugen: `node test/pruefbibliothek/oberflaeche-seiten.js --karte-neu [start,voll,pflege]` (startet die Klick-Vollabdeckung, je Fassung 10–15 min) oder aus den Artefakten der Freigabe-Prüfung: `--karte-neu --aus-klick <ordner>` (Unterordner `start/`, `voll/`, `pflege/` mit `klick-*.json`). Neue Seiten in der App kommen erst mit der neuen Karte in die Prüfung: nach größeren Oberflächen-Änderungen Karte erneuern.
+
+**Ampel und bekannte Funde** (`test/pruefbibliothek/oberflaeche-bekannte-funde.json`): bekannter Fund = GELB (Test grün), neuer Fund = ROT, bekannter Fund, der nicht mehr auftritt = ROT („behoben – Eintrag löschen“). Funde werden je Fassung, Art und Text über alle Seiten zusammengefasst; Bericht in der Konsole und in der Zusammenfassung des Laufs. Echte App-Fehler behebt eine Sitzung mit Auftrag in `src/`, nicht der Prüfzweig. Fachwörter: `oberflaeche-fachwoerter.json` (Liste erweiterbar, dort auch Seiten ohne Wortzahl-Budget).
+
+**Lokal:** alle drei Fassungen bauen (`node scripts/build.js`, `UMFANG=start node scripts/build.js`, `VARIANTE=pflege node scripts/build.js`), dann z. B. `node test/pruefbibliothek/oberflaeche-seiten.js pflege`. Teilläufe: `PB_SEITEN=briefe,einst` (Teil des Seitennamens), `PB_MAX=5`, schwer `PB_EINSTELLUNGEN=ar`.
+
+**Erster Lauf (12.12.2026):** siehe bekannte Funde. Wichtigster: SoLo Pflege & Rente erreicht über Briefe › Anderer Brief › Brief mit Frist oder Mahnung › „Pfändung: Was muss mir bleiben?“ den Pfändungsrechner mit Du-Überschrift „Pfändung: Was bleibt dir?“ (`pf.h`; `tools/sie-schluessel.js` führt `pf.*` als unerreichbar).

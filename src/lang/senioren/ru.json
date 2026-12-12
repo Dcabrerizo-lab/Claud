@@ -85,8 +85,8 @@
 
   "sen.selbst.h": "Что мне положено?",
   "sen.selbst.lead": "Эту помощь чаще всего получают люди на пенсии или с полной потерей трудоспособности (volle Erwerbsminderung). Проверка выплат покажет, что подходит вам.",
-  "sen.selbst.pflege": "Pflegegeld, служба ухода и разгрузка, если вам нужна помощь в быту",
-  "sen.selbst.gsa": "Если пенсии не хватает: базовое обеспечение в старости и при потере трудоспособности (Grundsicherung im Alter und bei Erwerbsminderung)",
+  "sen.selbst.pflege": "Pflegegeld и служба ухода, если вам нужна помощь в быту. Entlastungsbetrag: Pflegekasse оплачивает признанную помощь в быту, например по хозяйству",
+  "sen.selbst.gsa": "Если пенсии не хватает: базовое обеспечение в старости и при потере трудоспособности (Grundsicherung im Alter und bei Erwerbsminderung). Erwerbsminderung: из-за болезни или инвалидности вы надолго можете работать лишь очень мало",
   "sen.selbst.wohngeld": "Пособие на жильё (Wohngeld), если пенсия чуть выше Grundsicherung",
   "sen.selbst.hzp": "Если уход стоит больше, чем платит Pflegekasse",
   "sen.selbst.ausweis": "Удостоверение о тяжёлой инвалидности (Schwerbehindertenausweis): компенсации, например бесплатный проезд или льготы при парковке",

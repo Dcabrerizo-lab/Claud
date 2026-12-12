@@ -339,7 +339,7 @@
   "pfl.pu.einl2": "Çoğu bütçedir: Bakım sigortası kasası (Pflegekasse) bunlarla yardımın ücretini öder, çoğunlukla fatura karşılığında.",
   "pfl.pu.einl2.h": "Hesaba ne yatar?",
   "pfl.pu.einl2.m0": "Hesaba sadece Pflegegeld ve bakım destekli bir ortak evde (ambulant betreute Wohngruppe) yaşayanlar için Wohngruppenzuschlag yatar. Bütçeleri kullanmayan yardımdan mahrum kalır.",
-  "pfl.pu.einl1": "Bakım derecesi (Pflegegrad) 1'de henüz Pflegegeld ve ayni yardım olarak bakım servisi yok.",
+  "pfl.pu.einl1": "Bakım derecesi (Pflegegrad) 1'de henüz Pflegegeld ve ayni yardım olarak bakım servisi yok (Sachleistung: Pflegekasse bakım servisine doğrudan öder).",
   "pfl.pu.einl1.h": "Onun yerine ne var?",
   "pfl.pu.einl1.m0": "Ama bütçeler ve destekler var. Pflegekasse bunlarla yardımın ücretini öder, çoğunlukla fatura karşılığında.",
   "pfl.pu.einl0": "Bakım sigortası kasasının (Pflegekasse) parası ve bütçeleri ancak bir bakım derecesiyle (Pflegegrad) gelir; bu yardımlar daha önce de var.",

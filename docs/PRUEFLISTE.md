@@ -875,6 +875,7 @@ Brief prüfen → Jobcenter, Sozialamt oder „Anderer Brief oder Formular“ (B
 | Pflege-Gegenrechnung: jeder Pflegegrad und jede Altersgruppe kommt in den Zufallsfällen vor | ✓ | `Abdeckung` |
 | Fallbibliothek: Abdeckung sinkt nicht (Grenzen mit Fällen auf beiden Seiten, Leistungskarte × Einstufung je Fassung gegen `test/fallbibliothek/abdeckung-mindest.json`); Mutationsmessung findet ihre Fehler | ✓ | `fb-abdeckung` |
 | Fallbibliothek, Prüfarten (12.12.2026): Hinweis muss erscheinen (`mitText`), untere Grenze der Spanne (`betragVon`, `spanne`), Einstufung „schon vorhanden“, Rechentag je Fall mit Verkündungs-Schaltern (Jahreswechsel 2026/2027), Grenzfälle mit `grenzwert` und `pruefFeld` knapp an der Grenze, Bedarf genau, enger `bekannterFehler` (nur die genannte Abweichung gelb) | ✓ | `fb-pruefarten` |
+| Prüfbibliothek (12.12.2026): Katalog `test/pruefbibliothek/katalog.json` vollständig – jede laufende Testdatei steht in genau einem Eintrag, jeder automatische Eintrag zeigt auf einen laufenden Test oder Workflow-Job, Schema (Bereich, Art, Risiko, Fassungen, Stufe der Prüfpyramide), Fable nur Stufe 3; Wochenlauf `pruefbibliothek.yml` baut alle drei Fassungen und nutzt ci.yml wieder | ✓ | `pb-katalog` |
 
 ## Prüfvermerk (03.12.2026) – unabhängige Prüfung PR #271 (Verbands-Funde, Marken `vb-*`)
 
@@ -1014,3 +1015,47 @@ Betrifft SoLo Start (`UMFANG=start`), SoLo Voll (`UMFANG=voll`) und SoLo Pflege 
 | Blatt für den Klienten (Beratungsmodus mit Lizenz): Lizenznummer im Kopf | ✓ | `vr-lizenz-nr` |
 | „Alles auf diesem Gerät löschen“ entfernt auch die Enddaten der Erinnerungen (`lotse.fristPushTage`) | ✓ | `vr-alles-push` |
 | CSV des Haushaltsbuchs: Formel-Schutz auch nach führenden Leerzeichen (wie Schulden-Liste) | ✓ | `vr-csv-formel` |
+## Prüfbibliothek Inhalte (12.12.2026, Stufe 1 der Prüfpyramide: `test/pruefbibliothek/inhalte-*.js`, alle drei Fassungen)
+
+Bekannte Funde stehen in `test/pruefbibliothek/inhalte-bekannte-funde.json` (GELB, Test grün); ein neuer Fund ist ROT, ein behobener Fund ohne gelöschten Eintrag ebenfalls.
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Sprachen je Fassung: dieselben Zahlen, Beträge, Paragrafen, Daten und Platzhalter wie das Deutsch der Fassung; Einfache Sprache ohne neue Zahlen/Platzhalter | ✓ | `pb-sprachen-zahlen` |
+| Glossar verbotener Fehlübersetzungen (`inhalte-glossar.json`, erweiterbar: Somali „nafaqo“, Türkisch „Olası“, Französisch „opposition“, „Bürgergeld“) | ✓ | `pb-glossar` |
+| Anrede je Sprache: SoLo duzt (Deutsch, Einfache Sprache, ro, fr, ru, uk, pl), fa/fa-AF/ps höflich, Pflege siezt | ✓ | `pb-anrede` |
+| Schreibrichtung rtl genau für ar, fa, fa-AF, ps in jeder Fassung | ✓ | `pb-rtl` |
+| Store SoLo Pflege & Rente verspricht keine ausgeblendeten Bereiche | ✓ | `pb-store-pflege` |
+| Zeitangaben in Store und Website wie in der App | ✓ | `pb-zeit` |
+| Stand-Angaben nicht in der Zukunft (älter als 12 Monate: Warnung) | ✓ | `pb-stand` |
+| Versionsnummern in CLAUDE.md, STATUS.md, docs/*.md, package.json widerspruchsfrei | ✓ | `pb-version` |
+| Impressum je Fassung vollständig (Name, Anschrift, E-Mail) | ✓ | `pb-impressum` |
+| Anbieter-Name „David Cabrerizo y Polo“ und Anschrift überall gleich | ✓ | `pb-name` |
+| Rechtstexte von SoLo duzen | ✓ | `pb-anrede-recht` |
+| Datenschutzerklärung nennt jede Datenverarbeitung des Codes (`inhalte-datenschutz.json`; im Paket, aber nicht erreichbar – CSV und Profi-Lizenz in Pflege – nur mit Beleg) | ✓ | `pb-datenschutz` |
+| Nutzungsbedingungen: Zahl der Leistungen wie in der App, kein Konto/Server | ✓ | `pb-nutzung` |
+| Jeder Wert in R (src/rules.js) mit Quelle und Datum; Rechtsstand in Store/Website = R.stand | ◐ | `pb-quellen` |
+| Paketbau bricht bei Demo-Lizenzschlüssel ab (Trockenlauf geprüft; bewusster Testbau nur mit `TESTBAU=1`) | ✓ | `pb-bauwaechter` |
+| „Alles löschen“ entfernt jeden lotse-Schlüssel aus dem Code außer Sprache, Anzeige und „Automatisch löschen“ (Liste BLEIBT mit Grund, wie l.alleWas); Profi-Lizenz und Erinnerungen werden mitgelöscht; alter Stand wird übernommen (alle drei Fassungen) | ✓ | `pb-loeschen` |
+| CSV-Ausgaben mit Formelschutz | ✓ | `pb-csv` |
+| Keine Fremdverbindungen in allen drei Fassungen | ✓ | `pb-netz` |
+| Startgröße der Start-Version unter 3 MB | ✓ | `pb-startgroesse` |
+| Briefdatum in weiteren Schreibweisen (Wochentag, Monat abgekürzt „Dez.“/„Dez“/„Sept.“/„Mrz“, ohne führende Null, zweistelliges Jahr); abgekürzter Monat auch in Fristen | ✓ | `pb-brief-datum` |
+| Briefe ohne Entscheidung (Anhörung, Mitwirkung, Einladung, Erinnerung) sind kein Bescheid | ✓ | `pb-brief-art` |
+## Prüfbibliothek Oberfläche (12.12.2026, Stufe 1 der Prüfpyramide: `test/pruefbibliothek/oberflaeche-*.js`, alle drei Fassungen)
+
+Jede Seite der Seitenkarte (`test/pruefbibliothek/oberflaeche-karte.json`, aus der Klick-Vollabdeckung: Start 38, Voll 79, Pflege 53 Seiten, dazu Zusatzseiten mit Angaben). Bekannte Funde stehen in `test/pruefbibliothek/oberflaeche-bekannte-funde.json` (GELB, Test grün); ein neuer Fund ist ROT, ein behobener Fund ohne gelöschten Eintrag ebenfalls. Anleitung: docs/PRUEFUNGEN.md, Abschnitt „Prüfbibliothek Oberfläche“.
+
+| Regel | Status | Test |
+|---|---|---|
+| Jede Seite (Deutsch, 390 px): axe-core WCAG 2.2 AA ohne Verstoß; kein Überlauf, nichts abgeschnitten, keine überlappenden Bedienelemente; feste Leisten und schwebende Hinweise verdecken keinen Inhalt (oben und ganz unten gescrollt) | ✓ | `pb-seiten` |
+| Jede Seite: Tippziele mindestens 44 × 44 px, SoLo Pflege & Rente 48 × 48 px | ✓ | `pb-seiten` |
+| Jede Seite: alles Klickbare mit der Tastatur erreichbar, kein tabindex > 0, Fokus sichtbar | ✓ | `pb-seiten` |
+| Jede Unterseite hat einen Weg hinaus (Zurück, Schließen, Leiste unten); Klickweg der Karte führt noch auf die Seite | ✓ | `pb-seiten` |
+| Keine rohen Textschlüssel, kein undefined/NaN/null/{platzhalter}, keine Skript-/Konsolenfehler, keine Netzanfrage | ✓ | `pb-seiten` |
+| Anrede: Pflege ohne Du (`tools/sie-schluessel.js`), Start/Voll ohne Sie-Anrede | ✓ | `pb-seiten` |
+| Fachwörter nur mit erreichbarer Erklärung (Liste `oberflaeche-fachwoerter.json`, erweiterbar) | ✓ | `pb-seiten` |
+| Wortzahl je Seite: Pflege höchstens 250 Wörter (streng), Start/Voll 400 (Warnliste); Rundungen und Schriftgrößen aus den CSS-Variablen (Warnliste) | ◐ (Pflege: bekannte Funde gelb) | `pb-seiten` |
+| Listen Fristen, Meine Anträge, Vorgänge mit 0 und 50 Einträgen: kein leerer Kasten, Einträge sichtbar, Suche ab vielen Einträgen, alle Seiten-Prüfungen | ◐ (Suche fehlt: gelb) | `pb-listen` |
+| Jede Seite in 320 px, Systemschrift 200 %, Arabisch (RTL, Schreibrichtung), Einfacher Sprache; Pflege auch Persisch in Sie-Form (schwere Liste, sonntags) | ✓ | `pb-schwer` |
+| Minutenangaben der Store-Texte in jeder Store-Sprache stehen so auch in der App dieser Fassung (Deutsch: `pb-zeit`) | ✓ | `pb-zeit-sprachen` |

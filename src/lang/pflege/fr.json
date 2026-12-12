@@ -339,7 +339,7 @@
   "pfl.pu.einl2": "L'essentiel, ce sont des budgets : la caisse d'assurance dépendance (Pflegekasse) paie l'aide avec, le plus souvent sur facture.",
   "pfl.pu.einl2.h": "Qu'est-ce qui est versé sur le compte ?",
   "pfl.pu.einl2.m0": "Seuls le Pflegegeld et, pour qui vit dans un groupe d'habitation accompagné en ambulatoire, le Wohngruppenzuschlag sont versés sur le compte. Qui n'utilise pas les budgets perd de l'aide.",
-  "pfl.pu.einl1": "Avec le degré de dépendance (Pflegegrad) 1, il n'y a pas encore de Pflegegeld ni de service de soins en prestation en nature.",
+  "pfl.pu.einl1": "Avec le degré de dépendance (Pflegegrad) 1, il n'y a pas encore de Pflegegeld ni de service de soins en prestation en nature (Sachleistung : la Pflegekasse paie directement le service de soins).",
   "pfl.pu.einl1.h": "Qu'y a-t-il à la place ?",
   "pfl.pu.einl1.m0": "Mais il y a des budgets et des subventions. La Pflegekasse paie l'aide avec, le plus souvent sur facture.",
   "pfl.pu.einl0": "L'argent et les budgets de la caisse d'assurance dépendance (Pflegekasse) ne viennent qu'avec un degré de dépendance (Pflegegrad) ; ces aides existent déjà avant.",

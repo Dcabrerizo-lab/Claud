@@ -1,0 +1,41 @@
+{
+ "_hinweis": "Bekannte Funde der Prüfbibliothek Inhalte (test/pruefbibliothek/inhalte-*.js). Ein Fund, der hier steht, wird GELB gemeldet (Test bleibt grün). Neuer Fund = ROT. Steht ein Fund hier, tritt aber nicht mehr auf = ROT (behoben: Eintrag löschen). „liste“ = genau diese Stellen (Text vor dem ersten Doppelpunkt der Fundzeile); eine neue Stelle ist ROT. Behoben wird in src/ bzw. docs/ von einer Sitzung mit Auftrag, nicht im Prüfzweig.",
+ "funde": [
+  {
+   "id": "r-quelle-datum",
+   "test": "pb-quellen",
+   "liste": [
+    "grundsicherung",
+    "wege",
+    "alg",
+    "krank",
+    "versPauschale",
+    "elterngeldFrei",
+    "wfbm",
+    "offen",
+    "mehr",
+    "pflegePausch",
+    "srente",
+    "hzp",
+    "pflegeHmZuzahl",
+    "sgb2Eigentum",
+    "blh",
+    "lpg",
+    "mutter",
+    "kkg",
+    "famgeld",
+    "wbsBund",
+    "wbsStufen",
+    "wgWerbung",
+    "wgAbzug",
+    "grundrente",
+    "vorsorge",
+    "rag",
+    "uzWG",
+    "autoPruefen"
+   ],
+   "fundstelle": "src/rules.js, Objekt R: bei diesen Werten fehlt im Kommentar davor eine Quelle oder ein Datum (Abruf/Stand). Für sie belegt das Repo (docs/QUELLEN.md, docs/quellen/*.md, docs/WERTE-2027.md, docs/PRUEFLISTE.md) den ganzen Wert nicht mit Datum – nur mit amtlicher Quelle nachtragen, nichts erfinden (12.12.2026: 8 Werte nachgetragen). Teils App-Annahmen ohne Rechtsquelle (wege, offen, grundsicherung.knappPuffer, autoPruefen): dort Produktentscheidung mit Datum nennen. Beim Nachtragen den Namen aus der Liste streichen.",
+   "seit": "2026-12-12"
+  }
+ ]
+}

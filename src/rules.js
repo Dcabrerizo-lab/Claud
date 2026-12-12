@@ -11,7 +11,9 @@ const Rules = (function () {
     // Ab diesem Tag können sich Beträge geändert haben (Regelsätze, Kindergeld, Wohngeld jeweils zum 1. Januar): Die App zeigt dann einen Hinweis
     pruefenAb: '2027-01-01',
     // RBSFV 2026, Anlage zu § 28 SGB XII: Stufe 1 563, Stufe 2 506, Stufe 3 451, Stufe 4 (14-17) 471, Stufe 5 (6-13) 390, Stufe 6 (0-5) 357
+    // Belegt: docs/quellen/grundsicherung.md Nr. 1a (Stand 05.11.2026); 2027 unverändert laut docs/WERTE-2027.md (Stand 03.12.2026)
     regelbedarf: { alleinstehend: 563, partner: 506, kind0: 357, kind: 390, kind14: 471, jungErwachsener: 451 },
+    // Kindergeld je Kind (§ 66 Abs. 1 EStG): belegt docs/quellen/kindergeld-behinderung.md Nr. 1 (Stand 05.11.2026); 2027 nach geltendem Recht unverändert, docs/WERTE-2027.md (Stand 03.12.2026)
     kindergeld: 259,
     // Wohnkostenanteil der Eltern (§ 6a Abs. 5 BKGG): Tabelle der Familienkasse nach dem Existenzminimumbericht
     // (DA-KiZ C.3.1.2, Stand 20.02.2026), Index = Zahl der Kinder 1-10; ab 10 Kindern gilt der Wert für 10
@@ -49,12 +51,15 @@ const Rules = (function () {
     // § 12 Abs. 2 SGB II (neue Grundsicherung ab 1.7.2026): bis zur Vollendung des 30. Lebensjahres 5.000 €, ab dem 30. Geburtstag 10.000 €,
     // ab dem 40. 12.500 €, ab dem 50. 20.000 € je Person
     sgb2: { schon: { '': 10000, '<30': 5000, '30-39': 10000, '40-49': 12500, '50+': 20000 } },
+    // Bildung und Teilhabe: Schulbedarf 195 € (130 + 65), Teilhabe 15 € im Monat (§ 34 Abs. 3a SGB XII); 2027 unverändert, nächste Fortschreibung 1.7.2028 (docs/WERTE-2027.md, Stand 03.12.2026)
     but: { schulbedarf: 195, teilhabeMonat: 15 },
     // Minijob-Grenze 2026 (§ 8 Abs. 1a SGB IV): Erwerbseinkommen von Schülern und Azubis unter 25 bleibt bis dahin frei (§ 11b Abs. 2b SGB II)
+    // Geprüft: Fünfte Mindestlohnanpassungsverordnung, BGBl. 2025 I Nr. 268, abgerufen 03.12.2026 (docs/WERTE-2027.md)
     minijob: 603,
     // Ab 1.1.2027: 633 € (Mindestlohn 14,60 €, Mindestlohnanpassungsverordnung; § 8 Abs. 1a SGB IV). Die App schaltet am Stichtag selbst um.
     minijob2027: 633,
     // Schalter für alle Werte der SV-Rechengrößenverordnung 2027 (Beitragsgrenzen, Bezugsgröße, Krankengeld-Höchstbetrag), siehe unten bei lohn
+    // Stand der Verkündung: BGBl. 2026 I bis Nr. 364, abgerufen 03.12.2026 – noch nicht verkündet (docs/WERTE-2027.md, Zeile SV-Rechengrößen)
     svrg2027: { verkuendet: false, stand: '01.12.2026' },
     // Schalter Einkommensteuerreformgesetz 2027 (Regierungsentwurf BT-Drs. 21/8235 vom 28.9.2026, Art. 1/2: § 66 Abs. 1 EStG „267 Euro“,
     // § 32a Abs. 1 Nr. 1 „bis 12 564 Euro (Grundfreibetrag)“, Kinderfreibetrag insgesamt 10 056 €; dserver.bundestag.de, abgerufen 3.12.2026).
@@ -112,7 +117,9 @@ const Rules = (function () {
     // Familienversicherung (§ 10 SGB V): Gesamteinkommen bis 1/7 der monatlichen Bezugsgröße (2026: 3.955 € -> 565 €, SVBezGrV 2026;
     // 2027: 4.130 € -> 590 € nach der SV-Rechengrößenverordnung 2027, erst nach Verkündung, siehe svrg2027), bei Minijob bis zur Minijob-Grenze. Kinder bis 18, ohne Arbeit bis 23,
     // in Schule, Ausbildung oder Studium bis 25, mit Behinderung ohne Altersgrenze.
+    // Bezugsgröße 2026 und 2027 geprüft: docs/WERTE-2027.md, Zeile SV-Rechengrößen (abgerufen 03.12.2026)
     famvers: { bezug2026: 3955, bezug2027: 4130 },
+    // Pfändungsfreigrenzen 1.7.2026 bis 30.6.2027: Pfändungsfreigrenzenbekanntmachung 2026, BGBl. 2026 I Nr. 80; belegt docs/quellen/geld-schulden.md (abgerufen 20.11.2026)
     pfaendung: { grund: 1587.4, erste: 597.42, weitere: 332.83, hoechst: 4866.3, gueltigBis: '2027-06-30' },
     // Arbeitslosengeld I (SGB III): 60 %, mit Kind 67 % des pauschalierten Nettos (§ 149); Beitragsbemessungsgrenze 2026: 8.450 € im Monat;
     // Netto grob 60-72 % des Bruttos, oben mindestens Brutto minus 20 % Sozialversicherungspauschale und Lohnsteuer Steuerklasse III (§ 153 SGB III); Dauer § 147 Abs. 2: [Monate versichert in 5 Jahren, Mindestalter, Monate Anspruch]
@@ -379,6 +386,7 @@ const Rules = (function () {
     // vom Rest 50 % frei (§ 25 Abs. 4).
     bafoeg: { freiAllein: 1690, freiPaar: 2540, jeKind: 770, anrechFrei: 0.5, anrechFreiKind: 0.05, bedarfMax: 1088, bwzMonate: 12, vermBis29: 15000, vermAb30: 45000, vermJePerson: 2300, kindZuschlag: 160, minZahlung: 10,
       grund: 475, wohnEltern: 59, wohnAus: 380, kvStud: 137, kvAb30: 233, wkJahr: 1230, pausch: 0.223, pauschMaxJahr: 17200, freiEigen: 389, freiEigenPartner: 850 },
+    // Pflegegeld § 37 SGB XI (PG 2–5) und Entlastungsbetrag § 45b SGB XI 2026: BMG-Übersicht Leistungsbeträge 2026 (Stand 04.11.2025), belegt docs/quellen/kindergeld-behinderung.md Nr. 6a und 6b (Stand 05.11.2026)
     pflege: { geld: { 2: 347, 3: 599, 4: 800, 5: 990 }, entlastung: 131 },
     // Pflege-Startkachel „Welche Unterstützung gibt es?“. Beträge oben (pflege, pflegeSach, pflegeTages, entlastungsbudget, beh.verbrauch,
     // beh.wohnumfeld). Quelle: BMG, Online-Ratgeber Pflege „Verhinderungspflege“, „Pflege zu Hause“, „Weitere Leistungen und Angebote zur
