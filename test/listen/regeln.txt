@@ -83,3 +83,4 @@ node test/test-seiten-online.js
 node test/test-shell-pipefail.js
 node test/test-fallbibliothek.js
 node test/test-fallbibliothek-abdeckung.js
+node test/test-wohngeld-grenz10.js

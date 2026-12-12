@@ -458,10 +458,16 @@ const Rules = (function () {
   // https://www.gesetze-im-internet.de/wogg/anlage_3.html; beides Abruf 21.11.2026). Abgleich: Einkommensgrenzen der Stadt München 2025
   // (Stufe VII, 1-6 Personen: 1.619 / 2.181 / 2.717 / 3.671 / 4.200 / 4.717 €) treffen genau.
   const WG_MIN_ROH = 9.5;
-  function wgYmax(n, M) {
+  // Sicher erst ab 10 € ungerundet: Der amtliche Wohngeldrechner (BMWSB) zeigt bei ungerundet 9,50 bis 9,99 € (SoLo-Rechnung) mal 0 €, mal 10 €
+  // (Großer Abgleich, test/amtlich-gross-wggrenz.json, Commit 2c7dbf6 vom 12.12.2026; Einzelheiten in erweiterungen/bescheid-wg.js, betrag()).
+  // Deshalb dort höchstens „möglich“ (Text wohngeld.vielleicht: Grenzbereich), keine Schätzung „etwa 10 €“ und in wgVorsichtig 0 €.
+  // Die Tabelle der Einkommensgrenzen (limits) und die obere Grenze hi bleiben bei 9,50 € (Gesetz, Münchner Werte); die untere angezeigte
+  // Grenze lo („wahrscheinlich bis“) folgt der Einstufung (10 €).
+  const WG_SICHER_ROH = 10;
+  function wgYmax(n, M, minRoh) {
     const [a, b, c] = WGF[wgIdx(n)];
     const p = a + b * M;
-    return (-p + Math.sqrt(p * p + 4 * c * (M - WG_MIN_ROH / 1.15))) / (2 * c);
+    return (-p + Math.sqrt(p * p + 4 * c * (M - (minRoh || WG_MIN_ROH) / 1.15))) / (2 * c);
   }
   // § 19 Abs. 3 WoGG (https://www.gesetze-im-internet.de/wogg/__19.html, Abruf 21.11.2026): Bei mehr als 12 Haushaltsmitgliedern erhöht sich
   // das für 12 berechnete (gerundete) Wohngeld je weiteres Mitglied um 65 €, höchstens bis zur zu berücksichtigenden Miete.
@@ -1298,8 +1304,9 @@ const Rules = (function () {
     const stufen = h.stufe ? [h.stufe, h.stufe] : [1, 7];
     // Höchstes Einkommen Y (nach Pauschalabzug und Freibeträgen) mit der tatsächlichen Miete (Formel § 19 WoGG):
     // vorsichtig für "wahrscheinlich" mit 90 % der Bruttokaltmiete, für "möglich" mit 100 %
-    const yMaxLo = wgYmax(h.persons, wgMiete(stufen[0], h.persons, h.miete, h.heizkosten ? 1 : 0.9, h.heizkosten));
     const yMaxHi = wgYmax(h.persons, wgMiete(stufen[1], h.persons, h.miete, 1, h.heizkosten));
+    // „wahrscheinlich“ nur, wenn auch ungerundet mindestens 10 € herauskommen (WG_SICHER_ROH, 10-€-Grenze; bis 12.12.2026 9,50 €)
+    const yMaxJa = wgYmax(h.persons, wgMiete(stufen[0], h.persons, h.miete, h.heizkosten ? 1 : 0.9, h.heizkosten), WG_SICHER_ROH);
     // Pauschalabzug je Person und Einkommensart (§ 16 WoGG): Lohn 10-30 %, Rente und Krankengeld 10-20 %, ALG I und Elterngeld 0 %
     const pers = h.pers || [['lohn', h.brutto]];
     let sumB = 0, yA = 0, yB = 0;
@@ -1339,7 +1346,7 @@ const Rules = (function () {
     });
     const wA = sumB > 0 ? yA / sumB : 0.9, wB = sumB > 0 ? yB / sumB : 0.7;
     // Anzeige als Grenze für das Brutto (bzw. den ausgezahlten Betrag bei ALG I und Elterngeld), Werbungskosten wieder dazu
-    const lo = yMaxLo / wA + wkSum, hi = yMaxHi / wB + wkSum;
+    const lo = yMaxJa / wA + wkSum, hi = yMaxHi / wB + wkSum; // lo: Grenze für „wahrscheinlich“ (10 € ungerundet), hi: für „möglich“ (9,50 €)
 
     let freib = 0;
     // § 17 Nr. 1 WoGG: 1.800 €/Jahr je schwerbehindertem Haushaltsmitglied mit GdB 100, oder GdB unter 100 (ab 50) bei Pflegebedürftigkeit
@@ -1376,7 +1383,7 @@ const Rules = (function () {
     // https://www.gesetze-im-internet.de/wogg/__14.html, Abruf 21.11.2026), deshalb in der vorsichtigen Schätzung (yPess) mit.
     const yPess = Math.max(0, yA + extra + (h.uvgOffen || 0) + kindPess - (h.uzWGpess || 0)), yOpt = Math.max(0, yB + extra + kindOpt - (h.uzWGopt || 0));
 
-    return { yMaxLo, yMaxHi, lo, hi, yPess, yOpt };
+    return { yMaxJa, yMaxHi, lo, hi, yPess, yOpt };
   }
   // Vorsichtige Schätzung des Wohngelds im Monat (0, wenn eher keins): Einkommen mit kleinem Pauschalabzug (yPess), ohne bekannte
   // Mietenstufe mit Stufe I (kleinster Höchstbetrag). Für die Plausibilitätsprüfung (Nr. 15.01 WoGVwV) und den Kinderzuschlag (§ 6a Abs. 1
@@ -1388,7 +1395,7 @@ const Rules = (function () {
     const yP = y != null ? y : wgEinkommen(h).yPess;
     const M = wgMiete(h.stufe || 1, h.persons, h.miete, 1, h.heizkosten);
     const w = wgBetrag(h.persons, M, yP);
-    return w >= WG_MIN_ROH ? wgUeber12(h.persons, w, M) : 0;
+    return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, M) : 0;
   }
   function wohngeld0(h) {
     const id = 'wohngeld';
@@ -1407,7 +1414,7 @@ const Rules = (function () {
     }
     if (h.miete <= 0) return mk(id, 'nein', 'vorausFehlt', [['wohngeld.keineMiete']]);
 
-    const { yMaxLo, yMaxHi, lo, hi, yPess, yOpt } = wgEinkommen(h);
+    const { yMaxJa, yMaxHi, lo, hi, yPess, yOpt } = wgEinkommen(h);
 
     const grenze = h.stufe
       ? ['wohngeld.grenzeStufe', { n: h.persons, stufe: roman(h.stufe), lo: eur(lo), hi: eur(hi) }]
@@ -1416,7 +1423,7 @@ const Rules = (function () {
 
     if (yOpt > yMaxHi) return mk(id, 'nein', 'einkoHoch', [['wohngeld.hoch'], grenze].concat(unb));
 
-    let level = yPess <= yMaxLo ? 'ja' : 'vielleicht';
+    let level = yPess <= yMaxJa ? 'ja' : 'vielleicht';
     let hl = level;
     let tx = [[level === 'ja' ? 'wohngeld.ja' : 'wohngeld.vielleicht'], grenze].concat(unb);
     // Grobe Höhe (nur mit bekannter Mietenstufe): Formel § 19 WoGG mit dem Einkommen bei kleinem und großem Abzug
@@ -1424,7 +1431,7 @@ const Rules = (function () {
     let sch = null;
     if (h.stufe) {
       const M = wgMiete(h.stufe, h.persons, h.miete, 1, h.heizkosten);
-      const roh = (y) => { const w = wgBetrag(h.persons, M, y); return w >= WG_MIN_ROH ? wgUeber12(h.persons, w, M) : 0; };
+      const roh = (y) => { const w = wgBetrag(h.persons, M, y); return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, M) : 0; };
       const a = Math.max(0, r10(roh(yPess))), b = Math.max(0, r10(roh(yOpt)));
       if (b >= 10) sch = a >= 10 && a < b ? ['schaetz.spanne', { a: eur(a), b: eur(b) }] : a >= 10 ? ['schaetz.eins', { a: eur(a) }] : ['schaetz.bis', { b: eur(b) }];
       if (sch) tx.push(sch);

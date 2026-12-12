@@ -364,8 +364,11 @@ const werbung = (x) => Math.min(x.brutto, x.selbst ? 0 : x.art === 'lohn' || x.a
 const WG_MIN = 9.5;
 // § 19 Abs. 3 WoGG: über 12 Personen je weiteres Mitglied 65 € mehr, höchstens bis zur Miete
 const ueber12 = (n, w, M) => (n > 12 && w > 0 ? Math.min(w + 65 * (Math.floor(n) - 12), M) : w);
-const wgRoh = (n, M, Y) => { const w = wg(n, M, Y); return w >= WG_MIN ? ueber12(n, w, M) : 0; };
-function yGrenze(n, M) { let lo = 0, hi = 30000; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (wg(n, M, m) >= WG_MIN) lo = m; else hi = m; } return lo; }
+// Sicher erst ab 10 € ungerundet: amtlicher Wohngeldrechner zeigt bei 9,50–9,99 € mal 0 €, mal 10 € (test/amtlich-gross-wggrenz.json, 12.12.2026).
+// Für „wahrscheinlich“, Schätzbeträge und das vorsichtige Wohngeld deshalb 10 €; für „möglich“ / „nein“ weiter 9,50 €.
+const WG_SICHER = 10;
+const wgRoh = (n, M, Y) => { const w = wg(n, M, Y); return w >= WG_SICHER ? ueber12(n, w, M) : 0; };
+function yGrenze(n, M, min) { let lo = 0, hi = 30000; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (wg(n, M, m) >= (min || WG_MIN)) lo = m; else hi = m; } return lo; }
 // Bruttokaltmiete = Warmmiete minus angegebene Heizkosten (sonst Heizkostenkomponente als Näherung), höchstens Höchstbetrag; dazu die Heizkostenkomponente
 const mieteWG = (st, n, warm, faktor, hk) => Math.min(faktor * Math.max(0, warm - (hk > 0 && hk < warm ? hk : heiz(n))), hoechst(st, n)) + heiz(n);
 const ABZUG = { lohn: [0.1, 0.3], rente: [0.1, 0.2], kg: [0.1, 0.2], alg: [0, 0], eg: [0, 0], wfbm: [0, 0.1], ohne: [0, 0] };
@@ -387,7 +390,7 @@ function wohngeld(h) {
   const st = [1, 2, 3, 4, 5, 6, 7].indexOf(Number(e.mietstufe)) >= 0 ? Number(e.mietstufe) : null;
   const n = Math.min(h.personen, 12);
   const hk = zahl(e.heizkosten);
-  const yMaxLo = yGrenze(n, mieteWG(st || 1, n, h.miete, hk > 0 && hk < h.miete ? 1 : 0.9, hk)), yMaxHi = yGrenze(n, mieteWG(st || 7, n, h.miete, 1, hk));
+  const yMaxLo = yGrenze(n, mieteWG(st || 1, n, h.miete, hk > 0 && hk < h.miete ? 1 : 0.9, hk), WG_SICHER), yMaxHi = yGrenze(n, mieteWG(st || 7, n, h.miete, 1, hk));
   // § 17 WoGG: Freibeträge (Behinderung: GdB 100 oder GdB >= 50 mit Pflegegrad; Alleinerziehende 110 € im Monat)
   const gdb = e.gdb === 'H' ? 100 : Number(e.gdb) || (e.behinderung ? 100 : 0);
   const pg = ['1', '2', '3', '4', '5'].indexOf(String(e.pflegegrad)) >= 0;

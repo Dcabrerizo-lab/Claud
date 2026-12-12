@@ -1,7 +1,8 @@
 // Bescheid-Check Wohngeld – Erweiterung, nicht Teil der App 1.2.0
 // Vergleicht den Wohngeldbescheid (zu berücksichtigende Miete, Gesamteinkommen, Wohngeld im Monat) mit der Rechnung nach dem WoGG.
 // Nutzt die Formel und Tabellen der App (src/rules.js: wgBetrag, wgCap, wgHeiz). Gegen den amtlichen Wohngeldrechner geprüft:
-// in allen Vergleichsfällen höchstens 1 € Unterschied (Rundung des amtlichen Rechners), deshalb gilt bis 1 € als „passt“.
+// in allen Vergleichsfällen höchstens 1 € Unterschied (Rundung des amtlichen Rechners), deshalb gilt bis 1 € als „passt“. Ausnahme 10-€-Grenze
+// (ungerundet 9,50 bis 9,99 €): dort 0 € oder 10 €, siehe betrag().
 // Rechtsgrundlagen: §§ 11, 12 (Höchstbeträge, Heizkosten- und Klimakomponente), 14–17 (Einkommen, Pauschalabzug, Freibeträge),
 // 19 (Formel), 21 Nr. 1 WoGG (unter 10 € kein Wohngeld).
 // § 17a WoGG (https://www.gesetze-im-internet.de/wogg/__17a.html, Abruf 21.11.2026): Freibetrag bei mindestens 33 Jahren Grundrentenzeiten,
@@ -71,15 +72,31 @@ const BescheidWG = (function () {
     frei += Math.max(0, Math.round(z(f.schwerbehindert))) * R.wohngeld.freibetragBehinderungMonat; // § 17 Nr. 1 WoGG
     frei += grFrei; // § 17a WoGG
     eink = Math.max(0, eink - frei);
-    const roh = Rules.wgBetrag(n, miete, eink);
-    let wg = Math.max(0, Math.round(roh));
-    if (wg < 10) wg = 0; // § 21 Nr. 1 WoGG
-    wg = Rules.wgUeber12(n, wg, miete); // § 19 Abs. 3 WoGG
-    return { personen: n, stufe: st, hoechstbetrag: c2(hoechst), heizkomponente: c2(heiz), miete: c2(miete), mieteGekappt: kalt > hoechst, einkommen: c2(eink), freibetraege: c2(frei), teile, wohngeld: wg, egOffen };
+    const b = betrag(n, miete, eink, Rules);
+    return { personen: n, stufe: st, hoechstbetrag: c2(hoechst), heizkomponente: c2(heiz), miete: c2(miete), mieteGekappt: kalt > hoechst, einkommen: c2(eink), freibetraege: c2(frei), teile, wohngeld: b.wohngeld, grenz10: b.grenz10, egOffen };
+  }
+  // 10-€-Grenze. Gesetz: Anlage 3 Nr. 3 WoGG rundet das Wohngeld kaufmännisch auf volle Euro (https://www.gesetze-im-internet.de/wogg/anlage_3.html),
+  // § 21 Nr. 1 WoGG: kein Wohngeld, „wenn das Wohngeld weniger als 10 Euro monatlich betragen würde“ (https://www.gesetze-im-internet.de/wogg/__21.html;
+  // beides Abruf 12.12.2026). Nach dem Wortlaut zahlt also schon ein ungerundeter Betrag ab 9,50 € 10 €.
+  // Befund amtlicher Wohngeldrechner (BMWSB, Großer Abgleich, test/amtlich-gross-wggrenz.json, Commit 2c7dbf6 vom 12.12.2026, 1.000 Fälle
+  // an der Grenze): Liegt die SoLo-Rechnung ungerundet bei 9,50 bis 9,99 €, zeigt der amtliche Rechner mal 0 € (15 Fälle, 9,50–9,89 €),
+  // mal 10 € (9 Fälle, 9,76–9,997 €); unter 9,50 € immer 0 €, ab 10,00 € immer 10 €. Grund: Der amtliche Rechner liegt in allen 6.900 Fällen
+  // um 0 bis etwa 0,4 € unter der SoLo-Rechnung (Ursache unbekannt, deshalb TOL = 1 €). Die Formel des amtlichen Rechners für die
+  // Grenze lässt sich daraus nicht sicher ablesen. Deshalb: ungerundet unter 10 € rechnet der Check vorsichtig mit 0 € (wie der amtliche
+  // Rechner in den meisten Fällen, nie eine falsche Zusage „zu wenig“), von 9,50 bis 9,99 € gilt ein Bescheid über 10 € aber ebenso als
+  // passend (grenz10). Vorher (bis 12.12.2026): erst gerundet, dann geprüft (9,50 € ergab 10 €).
+  const WG_GRENZ_UNTEN = 9.5, WG_MIN = 10;
+  function betrag(n, M, Y, Rules) {
+    const roh = Rules.wgBetrag(n, M, Y);
+    const wg = roh < WG_MIN ? 0 : Math.round(roh);
+    return { wohngeld: Rules.wgUeber12(n, wg, M), grenz10: roh >= WG_GRENZ_UNTEN && roh < WG_MIN }; // § 19 Abs. 3 WoGG (wgUeber12)
+  }
+  // Passt ein Bescheidbetrag zur Rechnung? An der 10-€-Grenze (grenz10) sind 0 € und 10 € (über 12 Personen: 10 € plus Mehrbetrag) möglich.
+  function passtBetrag(soll, grenz10, n, M, ist, Rules) {
+    return Math.abs(soll - ist) <= TOL || (grenz10 && Math.abs(Rules.wgUeber12(n, WG_MIN, M) - ist) <= TOL);
   }
   function ausBescheid(n, M, Y, Rules) {
-    let w = Math.max(0, Math.round(Rules.wgBetrag(n, z(M), z(Y))));
-    return Rules.wgUeber12(n, w < 10 ? 0 : w, z(M));
+    return betrag(n, z(M), z(Y), Rules).wohngeld;
   }
 
   // e = { ...f, bescheid: { miete, einkommen, wohngeld } } (Beträge im Monat)
@@ -104,15 +121,15 @@ const BescheidWG = (function () {
         grund: w === 'zuWenig' ? `Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge (${eur(r.freibetraege)}) ergeben sich ${eur(r.einkommen)} im Monat. Im Bescheid sind ${eur(z(b.einkommen))} angesetzt.` : null });
     }
     if (!leer(b.wohngeld) && !leer(b.miete) && !leer(b.einkommen)) {
-      const nach = ausBescheid(r.personen, b.miete, b.einkommen, Rules);
+      const nb = betrag(r.personen, z(b.miete), z(b.einkommen), Rules), nach = nb.wohngeld;
       const diff = c2(nach - z(b.wohngeld));
-      const w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
+      const w = passtBetrag(nach, nb.grenz10, r.personen, z(b.miete), z(b.wohngeld), Rules) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'formel', name: 'Rechnung mit den Zahlen des Bescheids', erwartet: nach, bescheid: z(b.wohngeld), diff, wirkung: w, recht: '§ 19 WoGG',
         grund: w === 'zuWenig' ? `Schon mit der Miete und dem Einkommen aus dem Bescheid ergibt die Formel ${eur(nach)} Wohngeld, bewilligt sind ${eur(z(b.wohngeld))}. Das deutet auf einen Rechenfehler.` : null });
     }
     if (!leer(b.wohngeld)) {
       const diff = c2(r.wohngeld - z(b.wohngeld));
-      posten.push({ key: 'wohngeld', name: 'Wohngeld im Monat', erwartet: r.wohngeld, bescheid: z(b.wohngeld), diff, wirkung: Math.abs(diff) <= TOL || passtHoch('wohngeld', z(b.wohngeld)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel', recht: '§ 19 WoGG', grund: null });
+      posten.push({ key: 'wohngeld', name: 'Wohngeld im Monat', erwartet: r.wohngeld, bescheid: z(b.wohngeld), diff, wirkung: passtBetrag(r.wohngeld, r.grenz10, r.personen, r.miete, z(b.wohngeld), Rules) || passtHoch('wohngeld', z(b.wohngeld)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel', recht: '§ 19 WoGG', grund: null });
     }
     const gesamt = posten.find((p) => p.key === 'wohngeld');
     return { rechnung: r, posten, gruende: posten.filter((p) => p.grund), zuWenigImMonat: gesamt && gesamt.wirkung === 'zuWenig' ? gesamt.diff : 0,
@@ -120,6 +137,6 @@ const BescheidWG = (function () {
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
-  return { rechne, pruefe, ausBescheid, abzugAus };
+  return { rechne, pruefe, ausBescheid, abzugAus, GRENZ_UNTEN: WG_GRENZ_UNTEN };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidWG;
