@@ -1007,7 +1007,7 @@ Betrifft SoLo Start (`UMFANG=start`), SoLo Voll (`UMFANG=voll`) und SoLo Pflege 
 | Pflege-Widerspruch ohne Profi-Lizenz in allen Fassungen nur fristwahrend („Die Begründung reiche ich nach.“), ohne Begründung, Punkte, Module und Ziel-Pflegegrad; Höherstufung als reiner Antrag; Liste „Das sollte eine Beratung prüfen“ mit dem Namen der jeweiligen App (Entscheidung David 02.12.2026; § 2 Abs. 1 RDG) | ✓ | `vr-pflege-privat` |
 | Beratungsmodus mit gültiger Profi-Lizenz (Start, Voll): Pflege-Widerspruch mit Begründung wie bisher | ✓ | `vr-pflege-profi` |
 | Start-Version: gespeicherte Angaben aus ausgeblendeten Bereichen (Geld und Schulden, Ich ziehe aus) → einmaliger Hinweis mit „Behalten“ / „Löschen“ (Rückfrage, nur diese Daten, alle offenen Vorgänge); 13 Sprachen und Einfache Sprache; Voll und Pflege ohne Hinweis | ✓ | `vr-umfang-daten` |
-| FAQ „Sind meine Daten sicher?“: keine Cloud-Sicherung, bei neuem Handy neu eingeben, SoLo-Datei der Beratung wieder öffnen; alle Sprachen, Einfache Sprache, Sie-Form | ✓ | `vr-faq-handy` |
+| FAQ „Sind meine Daten sicher?“: keine Sicherung im Internet (Wort „Cloud“ vermieden, 12.12.2026), bei neuem Handy neu eingeben, SoLo-Datei der Beratung wieder öffnen; alle Sprachen, Einfache Sprache, Sie-Form | ✓ | `vr-faq-handy` |
 | Nicht mehr entschlüsselbare Werte (neuer Geräteschlüssel) werden entfernt und einmal verständlich gemeldet (`info().entfernt`) | ✓ | `vr-geraet-unlesbar` |
 | Alte SoLo-Datei ohne Verschlüsselung: Warnhinweis „Nur öffnen, wenn du die Datei direkt von deiner Beratung hast.“ (Pflege: Sie-Form); Datei mit Weitergabe-Code ohne Warnung | ✓ | `vr-solo-offen` |
 | SoLo Pflege & Rente: kein Feld „Profi-Lizenz“ (Beratungsmodus mit Lizenz dort bewusst nicht vorgesehen) | ✓ | `vr-pflege-lizenz` |

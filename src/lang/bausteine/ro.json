@@ -11,7 +11,7 @@
   "hilfe.faq.behoerde.f": "Este SoLo o autoritate?",
   "hilfe.faq.behoerde.a": "Nu. SoLo nu este o aplicație a unei autorități și nu aparține niciunei instituții. SoLo oferă o primă orientare, nu consultanță juridică. Cererea o depui tu la autoritate, iar autoritatea decide.",
   "hilfe.faq.daten.f": "Sunt datele mele în siguranță?",
-  "hilfe.faq.daten.a": "Datele tale rămân pe acest dispozitiv și sunt salvate criptat. SoLo nu are cont și nici server și nu trimite nimic. Părăsește dispozitivul doar ce distribui, trimiți sau tipărești tu. Cu un PIN îți protejezi datele în plus ({pfad}). Nu există o copie de siguranță în cloud. Pe un telefon nou trebuie să introduci datele din nou. Dacă un centru de consiliere ți-a dat un fișier SoLo, îl poți deschide din nou pe telefonul nou.",
+  "hilfe.faq.daten.a": "Datele tale rămân pe acest dispozitiv și sunt salvate criptat. SoLo nu are cont și nici server și nu trimite nimic. Părăsește dispozitivul doar ce distribui, trimiți sau tipărești tu. Cu un PIN îți protejezi datele în plus ({pfad}). Nu există o copie de siguranță pe internet. Pe un telefon nou trebuie să introduci datele din nou. Dacă un centru de consiliere ți-a dat un fișier SoLo, îl poți deschide din nou pe telefonul nou.",
   "hilfe.faq.moeglich.f": "Ce înseamnă „{ja}” și „{vielleicht}”?",
   "hilfe.faq.moeglich.a": "„{ja}”: după datele tale, ajutorul se potrivește bine. „{vielleicht}”: depinde de lucruri pe care SoLo nu le poate verifica exact. O cerere poate merita totuși. SoLo nu promite niciodată nimic sigur – decide întotdeauna autoritatea.",
   "hilfe.faq.aktuell.f": "Cât de actuale sunt cifrele?",
