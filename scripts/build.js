@@ -33,7 +33,7 @@ const VARIANTEN = {
     // Teile, die es in SoLo Pflege nicht gibt (Startgröße unter 3 MB): Module und ihre Texte; src/app.js prüft window.Ausziehen/window.Haushalt
     ohne: ['ausziehen', 'haushalt', 'antraege'],
     // Eigene Versionsnummer (Auftrag David 05.12.2026, docs/VARIANTE-PFLEGE.md „Version“): Start mit 1.0.0 statt der SoLo-Nummer aus package.json.
-    // versionCodeAb: eigener Bereich für Play-Store-Bundles der Variante (ab 10001); SoLo zählt weiter darunter (nächster SoLo-Code 154).
+    // versionCodeAb: eigener Bereich für Play-Store-Bundles der Variante (ab 10001); SoLo zählt weiter darunter (nächster SoLo-Code: CLAUDE.md, derzeit 156).
     // App-Paket: build-app.js schreibt beides in variante.json, build.gradle übernimmt versionName und prüft den Bereich beim signierten Bau.
     version: '1.0.0', versionCodeAb: 10001
   }

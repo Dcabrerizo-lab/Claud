@@ -15,7 +15,7 @@ Eigene App für Menschen in Rente, dauerhaft Erwerbsgeminderte und pflegende Ang
 | Startbild (Splash) | Petrol-Logo | Pflege-Symbol auf hellem bzw. dunklem Grund (`tools/mksplash-pflege.js`) |
 | Mitteilungsfarbe (Android) | Petrol `#0f6b5c` | Pflege-Blau `#3d67a3` |
 | iOS-Target / Schema | `App` | `App Pflege` |
-| Version | `package.json` (1.11.0), versionCode bis 9999 (nächster 154) | 1.0.0, versionCode ab 10001 |
+| Version | `package.json` (1.11.1), versionCode bis 9999 (nächster 156, siehe CLAUDE.md) | 1.0.0, versionCode ab 10001 (gebaut 10001, nächster 10002) |
 | Dateityp `.solo` | Besitzer (exportiert) | liest `.solo` mit (importiert, Rang „Alternate“) |
 
 Name, Kurzname und App-ID stehen in `VARIANTEN` in `scripts/build.js`. Die nativen Dateien (unten) wiederholen sie;
@@ -71,7 +71,7 @@ cd app/ios/App && xcodebuild -project App.xcodeproj -scheme "App Pflege" -config
 - Die Variante startet mit **1.0.0** (`VARIANTEN.pflege.version` in `scripts/build.js`), angezeigt in den Einstellungen und im E-Mail-Entwurf
   „Fehler melden“. Android übernimmt sie aus `variante.json` als versionName, iOS aus `pflege.xcconfig` (`MARKETING_VERSION`, Test prüft Gleichheit).
 - **versionCode-Bereich der Variante: ab 10001** (`versionCodeAb`). Erste Store-Version: 1.0.0 / 10001, danach 10002 … SoLo zählt getrennt weiter
-  (nächster SoLo-Code 154); die Pflege-App bekommt nie eine SoLo-Nummer. `build.gradle` bricht einen signierten Bau der Variante mit kleinerem
+  (nächster SoLo-Code 156, siehe CLAUDE.md); die Pflege-App bekommt nie eine SoLo-Nummer. `build.gradle` bricht einen signierten Bau der Variante mit kleinerem
   versionCode ab, `tools/paket-bauen.sh` ebenso schon vor dem Bau. Test-Apps aus der CI: 10000 + Laufnummer.
 - iOS: Build-Nummer (`CURRENT_PROJECT_VERSION`) bei TestFlight frei wählbar; empfohlen dieselbe Zahl wie der Android-versionCode.
 
