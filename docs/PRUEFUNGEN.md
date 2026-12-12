@@ -491,6 +491,24 @@ Offen (niedrig): (1) Ankündigung einer telefonischen Begutachtung („ruft Sie 
 | (3) 4.5.16 wird nie gelesen; bei passender Stufe nach Anlage 2 fragte die App nicht nach, 5.16 stand als „selbständig“ da | Kann 5.16 bei gleicher Stufe 1 bis 3 Punkte haben (Summe 2, 4 oder ab 6): Feld markiert, Hinweis „nicht gelesen, Pflegegrad bleibt“, nicht in der Liste „im Gutachten niedriger“; die Nachfrage zu Bereich 5 nennt 5.16 | Anlage 1 und 2 zu § 15 SGB XI; Test `[d-4516]`, Muster G2 |
 | Einspruchsentscheidung der Familienkasse wie Kindergeld-Bescheid behandelt („Einspruch bis …“) | `unterart` 'esb': „Klage bis …“ beim Finanzgericht, ein Monat; kein Einspruch | § 348 Nr. 1 AO; §§ 44, 47 Abs. 1, 64 Abs. 1 FGO; Abruf 05.12.2026 |
 | „null“ als Wort unter „Noch kein Ergebnis“ (beide Apps) | `pfLeer` filtert leere Teile | – |
+## Fallbibliothek
+
+Stand 12.12.2026 (Fahrplan 1e). Zentrale Sammlung fester Referenzfälle, deren Sollwert **von außen** belegt ist – nie aus der App abgeleitet.
+
+| Was | Wo |
+|---|---|
+| Fälle (zurzeit 30: Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Bildung und Teilhabe, Grundsicherung im Alter, Pflege mit Pflegegrad und Beträgen, Unterhalt/UVG, Selbstständige, humanitärer Aufenthalt; 10 Grenzfälle) | `test/fallbibliothek/faelle.json` |
+| Je Fall | Beschreibung, Eingaben wie in der App (Objekt für `src/rules.js` evaluate, bei Pflegegrad zusätzlich das Gutachten für `erweiterungen/pflege.js`), Sollwert je Leistung (Einstufung, Betrag, Bedarf, Einzelbeträge) mit begründeter Toleranz, Beleg (amtlicher Rechner, amtliches Rechenbeispiel oder Gesetz mit URL und Abrufdatum), Fassungen, Freigabe `{wer, wann, status}` |
+| Test (ohne Internet, unter 1 s, bei jedem `npm test`) | `test/test-fallbibliothek.js` über `test/listen/regeln.txt`; rechnet jeden Fall in Start-Version, Vollversion und SoLo Pflege & Rente (dort nur die Karten aus `VAR_KARTEN`) |
+| Freigabeliste für David | `docs/FALLBIBLIOTHEK.md`, erzeugt mit `node tools/fallbibliothek-liste.js` (der Test meldet, wenn sie veraltet ist) |
+
+**Regeln**
+- Passt ein Fall nicht: zuerst Beleg und Eingabe prüfen. Nie den Sollwert an die App anpassen. Ist die App falsch, den Fall mit `"bekannterFehler": "<Beschreibung>"` markieren (Test meldet ihn sichtbar, bleibt grün) und den Fehler beheben; danach die Markierung entfernen (sonst wird der Test rot).
+- **Jeder gefundene Rechenfehler wird ein neuer Fall** (nächste freie Id, Beleg von außen, Freigabe „offen“).
+- Freigabe: Alle Fälle stehen auf „offen“, bis David sie in `docs/FALLBIBLIOTHEK.md` ankreuzt; dann `freigabe` in `faelle.json` eintragen und die Liste neu erzeugen.
+- **Werte 2027:** Bei der Umstellung auf die Werte 2027 alle Fälle neu rechnen (Rechentag in `faelle.json` auf 2027.x), jeden Sollwert mit neuem Beleg 2027 erneuern (amtliche Rechner neu abfragen, Gesetzestexte neu abrufen) und jede Änderung gezielt prüfen; Fälle 2026 nicht stillschweigend überschreiben, sondern als Fälle 2027 neu belegen.
+- Sollwerte der Wohngeld- und KiZ-Fälle stammen aus dem Abgleich mit den amtlichen Rechnern (14.11.2026, `test/amtlich-*.json`); Toleranz Wohngeld wie `test/test-amtlich.js`.
+
 ## Freigabe-Prüfung vor jedem Release
 
 Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: Actions → „Freigabe-Prüfung“ → Run workflow, Eingabe `app` = solo, pflege oder beide; Probelauf bei Pull Requests, die die Prüfung selbst ändern). Werkzeuge: `tools/freigabe/`. Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte im Artefakt `freigabe-<app>-klick` / `freigabe-<app>-berichte`, Bilder in `freigabe-<app>-bilder` (Referenz für den nächsten Lauf). Danach die Handprüfung `docs/FREIGABE-CHECKLISTE.md` (Punkte 16–18).
