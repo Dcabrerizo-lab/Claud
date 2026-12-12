@@ -582,5 +582,16 @@
   "bp.pv.t": "Bei einer privaten Pflegeversicherung gibt es keinen Widerspruch mit gesetzlicher Frist. Sie können dem Versicherungsunternehmen Ihre Einwände schreiben und ein neues Gutachten verlangen. Steht im Brief eine Frist für Einwände, halten Sie sie ein. Klage beim Sozialgericht ist möglich.",
   "t.zuk.eg": "Sobald das Elterngeld gezahlt wird (geschätzt etwa {a} im Monat), zählt es hier als Einkommen. Beim Wohngeld bleiben 300 € frei (ElterngeldPlus 150 €). Beim Grundsicherungsgeld und Kinderzuschlag bleibt nur so viel frei, wie Sie vor der Geburt verdient haben, höchstens 300 € (ElterngeldPlus 150 €).",
   "z.zuk.eg": "Elterngeld nach der Geburt rechtzeitig beantragen. Es zählt als Einkommen: beim Wohngeld der Teil über 300 € (ElterngeldPlus über 150 €). Beim Grundsicherungsgeld und Kinderzuschlag bleibt nur so viel frei, wie Sie vor der Geburt verdient haben, höchstens 300 € (ElterngeldPlus 150 €). Die Karten zeigen, was sich dann ändert.",
-  "sich.geraet.unlesbar": "Ein Teil der gespeicherten Angaben ließ sich auf diesem Gerät nicht mehr öffnen und wurde entfernt. Das kann passieren, wenn der Speicher des Browsers oder des Geräts teilweise gelöscht wurde. Bitte prüfen Sie Ihre Angaben und tragen Sie Fehlendes neu ein."
+  "sich.geraet.unlesbar": "Ein Teil der gespeicherten Angaben ließ sich auf diesem Gerät nicht mehr öffnen und wurde entfernt. Das kann passieren, wenn der Speicher des Browsers oder des Geräts teilweise gelöscht wurde. Bitte prüfen Sie Ihre Angaben und tragen Sie Fehlendes neu ein.",
+  "pf.h": "Pfändung: Was bleibt Ihnen?",
+  "pf.pers.q": "Wie vielen Menschen zahlen Sie Unterhalt?",
+  "pf.pers.hint": "Zum Beispiel Kinder oder Ehepartner, auch wenn sie bei Ihnen wohnen. Wenn Sie es nicht wissen: 0 wählen.",
+  "pf.netto.q": "Wie viel bekommen Sie im Monat ausgezahlt?",
+  "pf.jetzt.h": "Das tun Sie jetzt",
+  "pf.erg.bleibt": "Ihnen bleiben {b} im Monat.",
+  "pf.k.unterhalt": "Für Menschen, denen Sie Unterhalt zahlen",
+  "pf.tipp.bescheinigung": "Den Betrag über dem Grundfreibetrag schützt die Bank nur mit einer Bescheinigung. Ausstellen dürfen sie zum Beispiel die Familienkasse, das Jobcenter, der Arbeitgeber oder eine Schuldnerberatung (§ 903 ZPO). Mit Bescheinigung wird auch geschützt: Kinderzuschlag, Pflegegeld, Blindengeld, einmalige Sozialleistungen, Grundsicherungsgeld über dem Grundfreibetrag und Grundsicherungsgeld, das Sie für Partner oder Kinder in Ihrer Bedarfsgemeinschaft bekommen, auch ohne Unterhaltspflicht (§ 902 ZPO).",
+  "pf.tipp.umwandeln": "Noch kein P-Konto? Lassen Sie Ihr Girokonto in ein P-Konto umwandeln. Die Bank muss das spätestens ab dem 4. Geschäftstag nach Ihrem Antrag tun (§ 850k ZPO). Tun Sie das innerhalb eines Monats, nachdem die Pfändung bei der Bank angekommen ist. Dann ist auch das schon gesperrte Guthaben geschützt (§ 899 Abs. 1 ZPO).",
+  "pf.tipp.unterhaltspflichten": "Prüfen Sie auf der Lohnabrechnung, ob der Arbeitgeber alle Menschen berücksichtigt, denen Sie Unterhalt zahlen. Fehlt jemand, sagen Sie es dem Arbeitgeber; dann bleibt Ihnen mehr (§ 850c ZPO).",
+  "pf.tipp.mehr": "Reicht das Geld trotzdem nicht zum Leben, können Sie beim Vollstreckungsgericht einen höheren Freibetrag beantragen (§ 850f ZPO)."
 }

@@ -20,9 +20,11 @@ const KARTEN_AUS = KARTEN.filter((k) => !VAR_KARTEN.includes(k));
 // Fragen und Felder, die die Variante ausblendet (VAR_FRAGEN_AUS, VAR_FELDER_AUS in src/app.js): Schlüssel mit gleichem ersten Segment
 const liste = (name) => JSON.parse(appJs.match(new RegExp('var ' + name + ' = (\\[[^\\]]*\\])'))[1].replace(/'/g, '"').replace(/\s+/g, ' '));
 const FRAGEN_AUS = [...new Set(liste('VAR_FRAGEN_AUS').concat(liste('VAR_FELDER_AUS')))];
-// Namensräume, die in der Variante nicht erreichbar sind: Haushaltsplan, Schulden-Liste, Pfändung, „Geld und Schulden“ (Krisen-Check,
+// Pfändungsrechner (pf.*) ist erreichbar: Briefe › Anderer Brief › Brief mit Frist oder Mahnung › „Pfändung: Was muss mir bleiben?“
+// (Prüfbibliothek Oberfläche 12.12.2026, Fund pflege-du-pfaendung). Sie-Fassungen in src/lang/sie/*.
+// Namensräume, die in der Variante nicht erreichbar sind: Haushaltsplan, Schulden-Liste, „Geld und Schulden“ (Krisen-Check,
 // Musterschreiben, Raten, Sparen im Alltag, Tarife, Inkasso-Prüfung), „Ich ziehe aus“
-const UNERREICHBAR = ['hb', 'sl', 'pf', 'gs', 'kc', 'ms', 'ra', 'sp', 'tv', 'ip', 'az'];
+const UNERREICHBAR = ['hb', 'sl', 'gs', 'kc', 'ms', 'ra', 'sp', 'tv', 'ip', 'az'];
 // „Lohnt sich mehr Arbeit?“ (ma.*) und Beratungsstellen per PLZ (bst.*): in der Variante ausgeblendet (VAR_PFLEGE in src/app.js)
 UNERREICHBAR.push('ma', 'bst');
 // Karte „Antragsformular“ der Start-Version (af.start.*): gibt es nur in SoLo (UMFANG=start), nicht in der Pflege-Variante

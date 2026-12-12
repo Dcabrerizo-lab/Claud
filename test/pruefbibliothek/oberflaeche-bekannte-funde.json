@@ -87,17 +87,6 @@
    "seit": "2026-12-12"
   },
   {
-   "id": "pflege-du-pfaendung",
-   "test": "pb-seiten",
-   "fassungen": [
-    "pflege"
-   ],
-   "art": "anrede",
-   "muster": "Was bleibt dir\\?",
-   "fundstelle": "ROT-würdig: Pflege › Brief bekommen › Anderer Brief › Brief mit Frist oder Mahnung › „Pfändung: Was muss mir bleiben?“ öffnet den Pfändungsrechner mit Du-Überschrift „Pfändung: Was bleibt dir?“ (src/lang/de.json pf.h, keine Sie-Fassung in src/lang/sie/de.json). tools/sie-schluessel.js führt pf.* als unerreichbar – ist aber erreichbar. Hoch (Du in der Sie-App)",
-   "seit": "2026-12-12"
-  },
-  {
    "id": "listen-suche-antraege",
    "test": "pb-listen",
    "fassungen": [
@@ -139,17 +128,6 @@
    "art": "axe",
    "muster": "axe landmark-unique .*#v-briefe",
    "fundstelle": "wie axe-landmark-briefe (Arabisch, Einfache Sprache)",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "schwer-pflege-du-pfaendung-einfach",
-   "test": "pb-schwer",
-   "fassungen": [
-    "pflege"
-   ],
-   "art": "anrede",
-   "muster": "^\\[einfach\\] Du-Anrede in der Sie-App: „(Pfändung: Was bleibt dir|Auch Rente oder Arbeitslosengeld)",
-   "fundstelle": "wie pflege-du-pfaendung, in Einfacher Sprache (src/lang/einfach/*: pf.*, keine Sie-Fassung)",
    "seit": "2026-12-12"
   },
   {
