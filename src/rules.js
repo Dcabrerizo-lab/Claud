@@ -942,7 +942,7 @@ const Rules = (function () {
     const heute = inp.heute ? Number(inp.heute) : (new Date().getFullYear() + new Date().getMonth() / 12);
     let alter = !!inp.alter, alterGrenz = false, gruppe = ({ '<31': '<30', '31-40': '30-39', '41-50': '40-49', '51+': '50+' })[inp.alterGruppe] || (R.sgb2.schon.hasOwnProperty(inp.alterGruppe || '') ? (inp.alterGruppe || '') : '');
     // gruppeAlt: Wird die Person in diesem Jahr 30, 40 oder 50, hängt der Vermögensfreibetrag vom Geburtsmonat ab. Der höhere Betrag gilt
-    // ab Beginn des Monats, in dem sie das Alter erreicht (§ 12 Abs. 2 Satz 2 SGB II, https://www.buzer.de/12_SGB_II.htm, Abruf 24.11.2026).
+    // ab Beginn des Monats, in dem sie das Alter erreicht (§ 12 Abs. 2 Satz 2 SGB II, https://www.gesetze-im-internet.de/sgb_2/__12.html, Abruf 12.12.2026).
     // Dann ist die andere mögliche Altersgruppe gruppeAlt (Vollprüfung 24.11.2026, Befunde B-09 / Fable 13).
     let gruppeAlt = '';
     if (jahr >= 1900 && jahr <= 2010) {
@@ -1074,7 +1074,7 @@ const Rules = (function () {
     if (b > 1000) f += 0.1 * (Math.min(b, cap) - 1000);
     return f;
   }
-  // § 11b Abs. 2b und Abs. 3 Satz 4 SGB II (https://www.buzer.de/11b_SGB_II.htm, Abruf 24.11.2026): unter 25 in Schule, Studium,
+  // § 11b Abs. 2b und Abs. 3 Satz 4 SGB II (https://www.gesetze-im-internet.de/sgb_2/__11b.html, Abruf 12.12.2026): unter 25 in Schule, Studium,
   // Ausbildung oder Freiwilligendienst statt 100 € die Minijob-Grenze (§ 8 Abs. 1a SGB IV) frei; die Stufe 20 % (100 bis 520 €) entfällt,
   // 30 % von 520 bis 1.000 € und 10 % bis 1.200 / 1.500 € bleiben (Vollprüfung 24.11.2026, Befunde B-01 / Fable 15).
   function sgb2Freibetrag2b(b, mitKindern, minijob) {
@@ -1090,12 +1090,12 @@ const Rules = (function () {
   // (§ 11 Abs. 1 SGB II, § 82 SGB XII). Einkommen der Kinder: Unterhalt, Unterhaltsvorschuss und eigenes Einkommen
   // (Ausbildungsvergütung bis zur Minijob-Grenze frei).
   // Reihenfolge (Vollprüfung 24.11.2026, Befunde B-03 / Fable 4): Unterhalt zählt zuerst beim Kind; das Kindergeld nur, soweit das Kind es
-  // noch braucht. Der Rest des Kindergelds ist Einkommen des Elternteils (§ 11 Abs. 1 Satz 5 SGB II, https://www.buzer.de/11_SGB_II.htm,
-  // Abruf 24.11.2026), davon geht die Versicherungspauschale von 30 € ab, wenn sie bei dieser Person noch nicht abgezogen ist
+  // noch braucht. Der Rest des Kindergelds ist Einkommen des Elternteils (§ 11 Abs. 1 Satz 5 SGB II, https://www.gesetze-im-internet.de/sgb_2/__11.html,
+  // Abruf 12.12.2026), davon geht die Versicherungspauschale von 30 € ab, wenn sie bei dieser Person noch nicht abgezogen ist
   // (§ 6 Abs. 1 Nr. 1 Grundsicherungsgeld-Verordnung). Das Kindergeld zählt der Aufrufer voll; zurück kommt der Unterhaltsteil.
   // Bis 24.11.2026 zählte der Unterhalt nur bis zum Bedarf nach Abzug des Kindergelds: Lücke bis 259 € je Kind zu hoch.
   // ohnePauschale: Grundsicherung im Alter (SGB XII) kennt keine Pauschale; abgezogen werden nur tatsächliche Beiträge (§ 82 Abs. 2 Satz 1 Nr. 3
-  // SGB XII, https://www.buzer.de/82_SGB_XII.htm, Abruf 25.11.2026; Gegenprüfung PR #194, Befund 6)
+  // SGB XII, https://www.gesetze-im-internet.de/sgb_12/__82.html, Abruf 12.12.2026; Gegenprüfung PR #194, Befund 6)
   // frei: Freibetrag vom eigenen Einkommen der Kinder (Standard die Minijob-Grenze; beim Grundsicherungsgeld kindFreiSGB2)
   function unterhaltAnrechenbar(h, ohnePauschale, frei) {
     const eink = (h.kindZahl || 0) + Math.max(0, (h.kindEink || 0) - (frei == null ? h.minijob : frei));
