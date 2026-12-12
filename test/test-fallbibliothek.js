@@ -21,7 +21,8 @@ const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL 
 const D = P.daten();
 const F = D.faelle;
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
-const KATEGORIEN = ['Grundsicherungsgeld', 'Wohngeld', 'Kinderzuschlag', 'Bildung und Teilhabe', 'Grundsicherung im Alter', 'Pflege', 'Unterhalt/UVG', 'Selbstständige', 'Aufenthalt'];
+const KATEGORIEN = ['Grundsicherungsgeld', 'Wohngeld', 'Kinderzuschlag', 'Bildung und Teilhabe', 'Grundsicherung im Alter', 'Pflege', 'Unterhalt/UVG', 'Selbstständige', 'Aufenthalt',
+  'Kindergeld', 'Elterngeld/Mutterschaft', 'Hilfe zum Lebensunterhalt', 'Rente/Erwerbsminderung', 'Behinderung', 'Arbeit/Ausbildung', 'Wohnberechtigung', 'Abhängigkeiten', 'Vermögen', 'Jahreswechsel'];
 
 // ---------- 1. Schema ----------
 check('mindestens 30 Fälle', F.length >= 30, F.length);
