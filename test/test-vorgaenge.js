@@ -269,6 +269,10 @@ const holen = (t, k) => { let r; t.get(k, (v) => { r = v; }); return r; };
     ck('[lesefehler] normaler Speicher unverändert', t2.bereit() && holen(t2, 'lotse.state') === 'z');
   }
 
+  // Vertriebsreife-Prüfung 12.12.2026, Fund 7: Uhrsprung als reine Regel (auch für die Profi-Lizenz, erweiterungen/profi.js)
+  { const T0 = Date.UTC(2027, 0, 10), TG = 864e5;
+    ck('[vr-lizenz-uhr] uhrSprung: mehr als einen Tag zurück = „zurueck“, ein Jahr vor = „vor“, sonst leer', V.uhrSprung(T0, T0 - 2 * TG) === 'zurueck' && V.uhrSprung(T0, T0 - TG / 2) === '' && V.uhrSprung(T0, T0 + 366 * TG) === 'vor' && V.uhrSprung(T0, T0 + 30 * TG) === '' && V.uhrSprung(0, T0) === ''); }
+
   console.log(fails ? `\n${fails} von ${n} Prüfungen fehlgeschlagen` : `Vorgänge-Test bestanden: ${n} Prüfungen`);
   process.exit(fails ? 1 : 0);
 })();

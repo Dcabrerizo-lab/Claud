@@ -22,6 +22,7 @@
   "pl.signatur": "Licența este deteriorată sau a fost modificată.",
   "pl.nochNicht": "Licența este valabilă abia de la {ab}.",
   "pl.abgelaufen": "Licența a expirat la {bis}.",
+  "pl.uhr": "Data sau ora dispozitivului a fost dată înapoi. Licența profesională este din nou valabilă când data și ora sunt corecte.",
   "pl.demo": "Aceasta este o licență demo. Funcționează doar în previzualizare, nu în aplicație.",
   "pl.beratungAus": "Evaluarea completă apare când modul consiliere este pornit.",
   "pl.entfernt": "Licența a fost eliminată.",

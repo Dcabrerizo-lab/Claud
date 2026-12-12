@@ -71,6 +71,10 @@ const holen = (h, k) => new Promise((res, rej) => h.get(k, res, () => rej(new Er
   const h3 = G.huelle(speicher(Object.fromEntries(s1.m)), () => schluessel().then((key) => ({ key, neu: true })));
   await bereit(h3);
   ck('Neuer Schlüssel: alte Werte gelten als leer, unlesbar gezählt', (await holen(h3, 'lotse.state')) === null && h3.info().unlesbar >= 2, h3.info());
+  // Vertriebsreife-Prüfung 12.12.2026, Fund 4: entfernte Werte gezählt (die App meldet sie einmal, src/app.js geraetUnlesbar); mit altem Schlüssel nichts entfernt
+  ck('[vr-geraet-unlesbar] Neuer Schlüssel: entfernte Werte gezählt (info().entfernt), danach weg', h3.info().entfernt === h3.info().unlesbar && h3.info().entfernt >= 2, h3.info());
+  { const s6 = speicher(Object.fromEntries(s1.m)); const h6 = G.huelle(s6, () => schluessel().then((key) => ({ key, neu: false }))); await bereit(h6);
+    ck('[vr-geraet-unlesbar] Fremder, nicht neuer Schlüssel: nichts entfernt, nichts gemeldet', h6.info().entfernt === 0 && h6.info().unlesbar >= 2 && s6.m.has('lotse.state'), h6.info()); }
 
   // 6. Schlüssel gerade nicht lesbar (iPhone gesperrt, Keystore nicht bereit): nichts lesen, nichts überschreiben, später erneut
   let gibt = false;

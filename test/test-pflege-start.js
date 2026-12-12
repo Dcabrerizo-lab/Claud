@@ -133,7 +133,8 @@ setTimeout(() => {
   if (d.getElementById('pf-datum')) { d.getElementById('pf-datum').value = new Date(Date.now() - 5 * 864e5).toISOString().slice(0, 10); d.getElementById('pf-datum').dispatchEvent(new w.Event('input', { bubbles: true })); }
   d.getElementById('pf-wid-mach').click();
   const wtx = d.getElementById('pf-wid-text').value;
-  check('[pflege-vergleich] Widerspruch nennt abweichende Module mit Punkten', /Widerspruch gegen den Bescheid über die Feststellung des Pflegegrades/.test(wtx) && /Zusammengefasst nach Modulen/.test(wtx) && /- Modul 1 \(Mobilität\): [\d,]+ \/ [\d,]+/.test(wtx), wtx.slice(0, 1500));
+  // Ohne Profi-Lizenz (Vertriebsreife-Prüfung 12.12.2026, Recht ROT): fristwahrend, keine Module/Punkte; mit Lizenz: test/test-vertriebsreife-app.js
+  check('[pflege-vergleich] Widerspruch ohne Profi-Lizenz fristwahrend, ohne Module und Punkte', /Widerspruch gegen den Bescheid über die Feststellung des Pflegegrades/.test(wtx) && /Die Begründung reiche ich nach\./.test(wtx) && !/Zusammengefasst nach Modulen|Modul 1/.test(wtx), wtx.slice(0, 1500));
   check('[pflege-vergleich] Frist steht beim Widerspruch (ein Monat, § 84 SGG)', /Widerspruch bis \d{2}\.\d{2}\.20\d\d/.test(d.getElementById('pf-frist').textContent), d.getElementById('pf-frist').textContent);
   d.getElementById('briefZurueck').click();
   check('[pflege-ergebnis] Aus dem Brief zurück zur Ergebnisseite', ansicht() === 'pflege' && /^Wahrscheinlich/.test(titel()));

@@ -95,7 +95,7 @@ const Geraet = (function () {
   function huelle(basis, quelle, opt) {
     opt = opt || {};
     if (!quelle) return basis;
-    var key = null, status = 'laedt', cache = {}, warte = [], kette = Promise.resolve(), laeuft = false, umgestellt = 0, unlesbar = 0;
+    var key = null, status = 'laedt', cache = {}, warte = [], kette = Promise.resolve(), laeuft = false, umgestellt = 0, unlesbar = 0, entfernt = 0;
     function fertig(s) {
       status = s; laeuft = false;
       var w = warte; warte = [];
@@ -120,7 +120,7 @@ const Geraet = (function () {
                 // Nicht zu entschlüsseln (Schlüssel neu: z. B. Website-Daten teilweise gelöscht). Mit neuem Schlüssel ist der Wert für immer
                 // unlesbar und wird entfernt; sonst bleibt er unangetastet liegen (wird erst beim nächsten Speichern ersetzt).
                 unlesbar++;
-                if (q.neu) basis.remove(n);
+                if (q.neu) { basis.remove(n); entfernt++; }
               });
             });
           }));
@@ -157,7 +157,9 @@ const Geraet = (function () {
       // „an“, „klar“, „fehler“ oder „laedt“; nochmal(): nach einem Lesefehler erneut versuchen (App wieder im Vordergrund)
       status: function () { return status; },
       nochmal: function () { if (status === 'fehler') laden(); },
-      info: function () { return { umgestellt: umgestellt, unlesbar: unlesbar }; },
+      // entfernt: beim Start entfernte, nicht mehr lesbare Werte. Die App meldet das einmal (src/app.js geraetUnlesbar); beim nächsten Start
+      // sind sie weg, die Meldung kommt also nicht wieder (Vertriebsreife-Prüfung 12.12.2026, Fund 4)
+      info: function () { return { umgestellt: umgestellt, unlesbar: unlesbar, entfernt: entfernt }; },
       fertig: function () { return kette; }
     };
     laden();

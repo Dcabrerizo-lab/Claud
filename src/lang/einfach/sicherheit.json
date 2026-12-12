@@ -1,6 +1,7 @@
 {
   "sich.geraet.h": "Sicher gespeichert",
   "sich.geraet.an": "Immer an: Alles ist auf diesem Gerät verschlüsselt. Wer das Gerät benutzen kann, kann die App trotzdem öffnen. Davor schützt die PIN.",
+  "sich.geraet.unlesbar": "Ein Teil von deinen Angaben war kaputt. SoLo konnte ihn nicht mehr öffnen. Deshalb ist er jetzt weg. Bitte schau nach: Fehlt etwas? Dann trag es neu ein.",
   "sich.geraet.aus": "Das geht in diesem Browser nicht. Mit einer PIN ist es trotzdem verschlüsselt.",
   "sich.geraet.t.app": "Alles, was SoLo speichert, ist verschlüsselt. Auch ohne PIN. Den Schlüssel bewahrt das Handy sicher auf. Er bleibt immer auf dem Handy. Die PIN schützt noch mehr.",
   "sich.geraet.t.web": "Alles, was SoLo speichert, ist verschlüsselt. Auch ohne PIN. Den Schlüssel bewahrt der Browser auf. Internet-Seiten können ihn nicht lesen. Wer diesen Browser benutzen kann, kann die Angaben aber öffnen. Davor schützt die PIN. Wer die Website-Daten löscht, löscht auch die Angaben.",

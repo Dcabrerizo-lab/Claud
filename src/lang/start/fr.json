@@ -13,5 +13,10 @@
   "kw.imp.neu": "Enregistré comme nouveau dossier dans « Délais et demandes ». Rien n’est écrasé.",
   "briefe.formular": "Formulaire de demande",
   "briefe.formular.t": "Préparer la demande, trouver le formulaire officiel",
-  "briefe.ab.t": "Trouver un délai, relance, recouvrement ou formulaire de demande"
+  "briefe.ab.t": "Trouver un délai, relance, recouvrement ou formulaire de demande",
+  "umf.daten.t": "« Argent et dettes » et « Je déménage » sont masqués dans cette version. Tes données (par exemple le carnet de dépenses ou la liste des dettes) restent enregistrées sur cet appareil. Tu peux les garder ou les supprimer.",
+  "umf.daten.behalten": "Garder",
+  "umf.daten.loeschen": "Supprimer",
+  "umf.daten.frage": "Supprimer tes données « Argent et dettes » et « Je déménage » sur cet appareil ? Impossible d’annuler.",
+  "umf.daten.weg": "Les données sont supprimées."
 }

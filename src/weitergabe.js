@@ -421,6 +421,9 @@ var Weitergabe = (function () {
     var b = box(), o = inhalt;
     b.appendChild(el('h3', null, tt('kw.imp.vorschau')));
     b.appendChild(el('p', 'small', tt(o.typ === 'vorgang' ? 'kw.imp.typ.vorgang' : 'kw.imp.typ.auswahl')));
+    // Alte Datei ohne Verschlüsselung (vor dem Weitergabe-Code): Inhalt war unterwegs lesbar und könnte verändert sein. Warnung vor dem
+    // Übernehmen (Vertriebsreife-Prüfung 12.12.2026, Fund 5). Übernommen werden trotzdem nur geprüfte Datenfelder (pruefen).
+    if (code && geheimArt(code) === null) { var wn = el('p', 'warn kw-offen', tt('kw.imp.offen')); wn.id = 'kwImpOffen'; wn.setAttribute('role', 'note'); b.appendChild(wn); }
     var f = el('fieldset', 'kb-gruppe'); f.id = 'kwImpTeile'; f.appendChild(el('legend', null, tt('kw.imp.haken')));
     teileVon(o).forEach(function (x) {
       var lab = el('label', 'check'), cb = el('input');

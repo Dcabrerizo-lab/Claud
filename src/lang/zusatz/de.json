@@ -22,6 +22,7 @@
   "pl.signatur": "Die Lizenz ist beschädigt oder verändert worden.",
   "pl.nochNicht": "Die Lizenz gilt erst ab {ab}.",
   "pl.abgelaufen": "Die Lizenz ist am {bis} abgelaufen.",
+  "pl.uhr": "Datum oder Uhrzeit des Geräts wurden zurückgestellt. Die Profi-Lizenz gilt erst wieder, wenn Datum und Uhrzeit stimmen.",
   "pl.demo": "Das ist eine Demo-Lizenz. Sie gilt nur in der Vorschau, nicht in der App.",
   "pl.beratungAus": "Die vollständige Auswertung erscheint, wenn der Beratungsmodus an ist.",
   "pl.entfernt": "Die Lizenz ist entfernt.",

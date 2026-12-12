@@ -9,6 +9,15 @@ const Profi = (function () {
   let schluessel = /*PROFISCHLUESSEL*/null;
   let demoErlaubt = false;
   const SPEICHER = 'lotse.profi';
+  // Spätester gesehener Zeitpunkt (ms), gegen das Zurückstellen der Geräteuhr: Eine abgelaufene Lizenz gilt nicht wieder, nur weil das Datum
+  // zurückgestellt wird (Vertriebsreife-Prüfung 12.12.2026, Fund 7). Nur eine Zahl, kein Inhalt; bleibt beim Entfernen der Lizenz.
+  const ZEIT = 'lotse.profiZeit';
+  const TAG = 86400000;
+  let zuletzt = 0;
+  // Gleiche Regel wie beim automatischen Löschen (src/vorgaenge.js uhrSprung): mehr als einen Tag zurück = zurückgestellt
+  const sprung = (a, b) => (typeof Vorgaenge !== 'undefined' && Vorgaenge.uhrSprung ? Vorgaenge.uhrSprung(a, b) : (a && b && a - b > TAG ? 'zurueck' : ''));
+  function uhrZurueck() { return sprung(zuletzt, Date.now()) === 'zurueck'; }
+  function zeitMerken() { const j = Date.now(); if (j > zuletzt + 3600000) { zuletzt = j; speicher().set(ZEIT, String(j)); } } // höchstens stündlich schreiben
   let stand = { gueltig: false, grund: 'keine' };
   let roh = null;
   const hoerer = [];
@@ -30,6 +39,7 @@ const Profi = (function () {
     'pl.signatur': 'Die Lizenz ist beschädigt oder verändert worden.',
     'pl.nochNicht': 'Die Lizenz gilt erst ab {ab}.',
     'pl.abgelaufen': 'Die Lizenz ist am {bis} abgelaufen.',
+    'pl.uhr': 'Datum oder Uhrzeit des Geräts wurden zurückgestellt. Die Profi-Lizenz gilt erst wieder, wenn Datum und Uhrzeit stimmen.',
     'pl.demo': 'Das ist eine Demo-Lizenz. Sie gilt nur in der Vorschau, nicht in der App.',
     'pl.beratungAus': 'Die vollständige Auswertung erscheint, wenn der Beratungsmodus an ist.',
     'pl.entfernt': 'Die Lizenz ist entfernt.',
@@ -67,19 +77,32 @@ const Profi = (function () {
   // Neu einlesen. speichern: nur gültige Lizenzen ablegen. Ergebnis: Status
   async function einlesen(text, speichern) {
     const r = await pruefe(text, jwk(), heute(), demoErlaubt);
-    if (r.gueltig) { roh = ausCode(text); stand = r; if (speichern !== false) speicher().set(SPEICHER, roh); }
+    if (r.gueltig) { roh = ausCode(text); stand = r; if (speichern !== false) speicher().set(SPEICHER, roh); if (!uhrZurueck()) zeitMerken(); }
     else if (speichern === false) { stand = r; roh = null; } // gespeicherte Lizenz ungültig (abgelaufen, Schlüssel gewechselt): Privatansicht
     melde();
     return r;
   }
   function entfernen() { roh = null; stand = { gueltig: false, grund: 'keine' }; speicher().remove(SPEICHER); melde(); }
-  function laden() { speicher().get(SPEICHER, (v) => { if (v) einlesen(v, false); }); }
+  function laden() {
+    speicher().get(ZEIT, (z) => {
+      const n = Number(z); if (n > zuletzt) zuletzt = n;
+      speicher().get(SPEICHER, (v) => { if (v) einlesen(v, false); });
+    });
+  }
   // Volle Auswertung: gültige Lizenz (am heutigen Tag) und Beratungsmodus an
-  function aktiv() { return !!(stand.gueltig && stand.bis && heute() <= stand.bis && heute() >= stand.ab && beratungAn()); }
+  // Uhr zurückgestellt (uhrZurueck): nie aktiv. Sonst merken, wie spät es ist (nur wenn eine Lizenz gilt).
+  function aktiv() {
+    if (!(stand.gueltig && stand.bis && heute() <= stand.bis && heute() >= stand.ab) || uhrZurueck()) return false;
+    zeitMerken();
+    return beratungAn();
+  }
+  // Lizenznummer für Ausdrucke des Beratungsmodus (src/klient.js): nur, wenn die Lizenz gerade gilt
+  function nummer() { return aktiv() && stand.id ? String(stand.id) : ''; }
   function status() { return Object.assign({}, stand); }
   function optionen(o) { if (o && o.schluessel) schluessel = o.schluessel; if (o && 'demo' in o) demoErlaubt = !!o.demo; }
   function beiAenderung(fn) { hoerer.push(fn); }
   function statusText(r) {
+    if (r.gueltig && uhrZurueck()) return tx('pl.uhr');
     if (r.gueltig) return tx('pl.ok', { stelle: r.stelle, bis: de(r.bis) }) + (r.baldAblauf ? ' ' + tx('pl.bald', { n: String(r.tageRest) }) : '');
     if (r.grund === 'nochNicht') return tx('pl.nochNicht', { ab: de(r.ab) });
     if (r.grund === 'abgelaufen') return tx('pl.abgelaufen', { bis: de(r.bis) });
@@ -137,7 +160,7 @@ const Profi = (function () {
     laden();
   }
 
-  const api = { pruefe, einlesen, entfernen, aktiv, status, optionen, beiAenderung, statusText, kontaktLink, ausCode, init, tx, beratungAn };
+  const api = { pruefe, einlesen, entfernen, aktiv, nummer, uhrZurueck, status, optionen, beiAenderung, statusText, kontaktLink, ausCode, init, tx, beratungAn };
   if (typeof window !== 'undefined') window.SoloProfi = api;
   return api;
 })();

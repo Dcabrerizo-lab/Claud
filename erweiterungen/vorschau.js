@@ -19,8 +19,9 @@
   // SoLo Pflege & Rente ohne Profi-Lizenz (Entscheidung David 05.12.2026, Verkaufsreife-Prüfung Pflege, Recht R2; § 2 Abs. 1 RDG): Der Widerspruch
   // gegen den Pflegebescheid entsteht nur fristwahrend ohne Begründung, der Antrag auf Höherstufung als reiner Antrag ohne Begründung und ohne
   // Ziel-Pflegegrad. Die Abweichungen zum Gutachten stehen neutral in einer Liste „Das sollte eine Beratung prüfen“ (wie die Privatansicht der
-  // Bescheid-Prüfungen oben). SoLo bleibt unverändert.
-  const pfPrivat = () => !!(window.SoloMehr && window.SoloMehr.variante === 'pflege') && !profi();
+  // Bescheid-Prüfungen oben). Seit der Vertriebsreife-Prüfung 12.12.2026 (Recht ROT, Entscheidung David 02.12.2026: Privatnutzer bekommen keine
+  // Widerspruchsbegründung) gilt das in ALLEN Fassungen (Start, Voll, Pflege): Begründung und Ziel-Pflegegrad nur im Beratungsmodus mit Profi-Lizenz.
+  const pfPrivat = () => !profi();
   const pfVariante = () => !!(window.SoloMehr && window.SoloMehr.variante === 'pflege');
   const pfAufnehmen = () => (pfPrivat() ? 'In die Liste für die Beratung aufnehmen' : 'In das Schreiben aufnehmen');
   if (typeof Profi !== 'undefined' && typeof LIZENZ_SCHLUESSEL !== 'undefined') Profi.optionen({ schluessel: LIZENZ_SCHLUESSEL, demo: true }); // nur die Vorschau erlaubt die Demo-Lizenz
@@ -612,7 +613,7 @@
     $('pf-ab-h').textContent = hoch ? 'Wo es schlimmer geworden ist' : 'Wo du es anders einschätzt als das Gutachten';
     const privat = pfPrivat();
     $('pf-art-text').textContent = privat
-      ? (hoch ? 'Beschreiben Sie bei jeder Bewertung, was sich seit der letzten Begutachtung verändert hat und seit wann. Das steht nicht im Antrag, sondern in der Liste für die Beratung.' : 'Beschreiben Sie bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Das steht nicht im Widerspruch, sondern in der Liste für die Beratung.')
+      ? (hoch ? 'Beschreibe bei jeder Bewertung, was sich seit der letzten Begutachtung verändert hat und seit wann. Das steht nicht im Antrag, sondern in der Liste für die Beratung.' : 'Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Das steht nicht im Widerspruch, sondern in der Liste für die Beratung.') // Sie-Form: src/lang/sie/brief/brief.json
       : hoch ? 'Beschreibe bei jeder Bewertung, was sich seit der letzten Begutachtung verändert hat und seit wann. Nur was stimmt, gehört hinein.' : 'Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Nur was stimmt, gehört hinein.';
     if ($('pf-ber-mach')) $('pf-ber-mach').hidden = !privat;
     if (!privat) berWeg('pf');
@@ -669,7 +670,7 @@
       const k = P.kriterium(z.dataset.id), sk = P.SKALA[k.s].stufen, sel = z.querySelectorAll('select'), gu = g.stufen[k.id];
       return { name: `${k.id} ${k.name}`, gutachten: gu == null ? null : `„${sk[gu]}“`, eigen: `„${sk[+sel[sel.length - 1].value]}“`, alltag };
     });
-    ta.value = Widerspruch.beratungslistePflege({ hoeher: hoch, datum: $('pf-datum').value, heute: heute(), pg: r.bescheid ? r.bescheid.pg : null, posten });
+    ta.value = Widerspruch.beratungslistePflege({ app: pfVariante() ? 'pflege' : 'solo', hoeher: hoch, datum: $('pf-datum').value, heute: heute(), pg: r.bescheid ? r.bescheid.pg : null, posten });
     $('pf-ber').hidden = false; ta.hidden = false; $('pf-ber-copy').hidden = false;
     ta.scrollIntoView({ block: 'center' });
   }

@@ -11,7 +11,7 @@
   "hilfe.faq.behoerde.f": "SoLo est-il une administration ?",
   "hilfe.faq.behoerde.a": "Non. SoLo n’est pas une application d’une administration et n’appartient à aucun service public. SoLo donne une première orientation, pas un conseil juridique. Tu fais la demande toi-même auprès de l’administration, et c’est elle qui décide.",
   "hilfe.faq.daten.f": "Mes données sont-elles en sécurité ?",
-  "hilfe.faq.daten.a": "Tes données restent sur cet appareil et sont enregistrées de façon chiffrée. SoLo n’a ni compte ni serveur et n’envoie rien. Seul ce que tu partages, envoies ou imprimes toi-même quitte l’appareil. Un code PIN protège tes données en plus ({pfad}).",
+  "hilfe.faq.daten.a": "Tes données restent sur cet appareil et sont enregistrées de façon chiffrée. SoLo n’a ni compte ni serveur et n’envoie rien. Seul ce que tu partages, envoies ou imprimes toi-même quitte l’appareil. Un code PIN protège tes données en plus ({pfad}). Il n’y a pas de sauvegarde dans le cloud. Sur un nouveau téléphone, il faut saisir à nouveau tes données. Si un centre de conseil t’a donné un fichier SoLo, tu peux le rouvrir sur le nouveau téléphone.",
   "hilfe.faq.moeglich.f": "Que veulent dire « {ja} » et « {vielleicht} » ?",
   "hilfe.faq.moeglich.a": "« {ja} » : d’après tes réponses, l’aide correspond bien. « {vielleicht} » : cela dépend de choses que SoLo ne peut pas vérifier exactement. Une demande peut quand même valoir la peine. SoLo ne promet jamais rien de sûr – c’est toujours l’administration qui décide.",
   "hilfe.faq.aktuell.f": "Les chiffres sont-ils à jour ?",

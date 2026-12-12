@@ -22,6 +22,7 @@
   "pl.signatur": "The licence is damaged or has been changed.",
   "pl.nochNicht": "The licence is only valid from {ab}.",
   "pl.abgelaufen": "The licence expired on {bis}.",
+  "pl.uhr": "The date or time on this device has been set back. The professional licence is valid again once the date and time are correct.",
   "pl.demo": "This is a demo licence. It only works in the preview, not in the app.",
   "pl.beratungAus": "The full evaluation appears when advice mode is on.",
   "pl.entfernt": "The licence has been removed.",

@@ -30,7 +30,7 @@ const Widerspruch = (function () {
     if (w.hilfsweise44 && !w.ueberpruefung) z.push('Sollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.');
     z.push('');
     // Ohne geprüfte Begründung (Angaben unvollständig oder kein Grund gefunden): fristwahrender Widerspruch, Begründung folgt – nie eine halbe Zahlen-Begründung
-    // Pflege: fristwahrend nur in SoLo Pflege & Rente ohne Profi-Lizenz (vorschau.js pfPrivat, Entscheidung David 05.12.2026)
+    // Pflege: fristwahrend ohne Profi-Lizenz (vorschau.js pfPrivat, Entscheidung David 05.12.2026; seit 12.12.2026 in allen Fassungen)
     const ohne = (w.art !== 'pflege' || !!w.fristwahrend) && !(w.punkte || []).length;
     // fristwahrend (Privatansicht ohne Profi-Lizenz, Entscheidung David 02.12.2026): abstrakte Vorlage ohne jede Begründung
     if (ohne && w.fristwahrend) {
@@ -148,15 +148,15 @@ const Widerspruch = (function () {
     return z.join('\n');
   }
 
-  // Liste „Das sollte eine Beratung prüfen“ zum Pflegegutachten (SoLo Pflege & Rente ohne Profi-Lizenz, Entscheidung David 05.12.2026):
+  // Liste „Das sollte eine Beratung prüfen“ zum Pflegegutachten (ohne Profi-Lizenz, Entscheidung David 05.12.2026; seit 12.12.2026 in allen Fassungen):
   // Gutachten und eigene Angabe je Bewertung nebeneinander, dazu die eigene Beschreibung. Keine Punkte, kein Ziel-Pflegegrad, keine Aussage,
   // ob das Gutachten falsch ist. Deutsch, weil sie für die Beratungsstelle ist.
-  // b = { hoeher: bool, datum (Bescheid bzw. letzte Begutachtung), heute, pg (festgestellter Pflegegrad oder null), posten: [{ name, gutachten, eigen, alltag }] }
+  // b = { app ('solo' oder 'pflege' = Standard, für „Erstellt mit …“), hoeher: bool, datum (Bescheid bzw. letzte Begutachtung), heute, pg (festgestellter Pflegegrad oder null), posten: [{ name, gutachten, eigen, alltag }] }
   function beratungslistePflege(b) {
     const z = ['Das sollte eine Beratung prüfen: ' + (b.hoeher ? 'Antrag auf Höherstufung des Pflegegrades' : 'Widerspruch gegen den Pflegebescheid'), ''];
     z.push(b.hoeher ? `Letzte Begutachtung: ${de(b.datum)}` : `Bescheid der Pflegekasse vom ${de(b.datum)}`);
     if (b.pg != null && b.pg !== '') z.push(`Festgestellt: Pflegegrad ${b.pg}`);
-    z.push(`Erstellt mit SoLo Pflege & Rente am ${de(b.heute)}`, '');
+    z.push(`Erstellt mit ${b.app === 'solo' ? 'SoLo' : 'SoLo Pflege & Rente'} am ${de(b.heute)}`, '');
     if ((b.posten || []).length) {
       z.push(b.hoeher ? 'Hier hat sich nach meinen Angaben etwas verändert:' : 'Hier weicht meine Einschätzung vom Gutachten ab:', '');
       b.posten.forEach((p, i) => {

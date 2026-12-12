@@ -32,7 +32,7 @@ const pflegeApp = render({ variante: 'pflege', native: true }), soloApp = render
 const legalVon = (html) => { const a = html.indexOf('<section id="legal"'); return html.slice(a, html.indexOf('</section>', a)); };
 const lp = legalVon(pflege.html), ls = legalVon(solo.html);
 const kopfP = lp.slice(0, lp.indexOf('<h3>Lizenzen</h3>')), hinwP = lp.slice(lp.indexOf('<h3>Hinweis</h3>'));
-check('[recht-pflege] Impressum der Variante: Name „SoLo Pflege & Rente“, Anschrift, Platzhalter für den Anbieter', /<strong>Anbieter:<\/strong> <span id="anbieterName">David Cabrerizo<\/span> \(SoLo Pflege &amp; Rente\)<br>Haagstraße 33<br>90542 Eckental/.test(kopfP));
+check('[recht-pflege] Impressum der Variante: Name „SoLo Pflege & Rente“, Anschrift, Platzhalter für den Anbieter', /<strong>Anbieter:<\/strong> <span id="anbieterName">David Cabrerizo y Polo<\/span> \(SoLo Pflege &amp; Rente\)<br>Haagstraße 33<br>90542 Eckental/.test(kopfP));
 check('[recht-pflege] Variante: kein SoLo-Impressum, keine Du-Form in Impressum, Kurzfassung und Hinweis', !/Sozialleistungslotse\)/.test(lp) && !DU.test(text(kopfP)) && !DU.test(text(hinwP)), (text(kopfP + hinwP).match(DU) || [])[0]);
 check('[recht-pflege] Variante: Datenschutz-Link auf datenschutz-pflege.html, kein Link auf Nutzungsbedingungen in #legal', /id="legalDsLink" href="https:\/\/dcabrerizo-lab\.github\.io\/Claud\/datenschutz-pflege\.html"/.test(kopfP) && !/nutzungsbedingungen/.test(lp));
 check('[recht-pflege] Variante: Kurzfassung ohne Vorlesen (entfernt 08.12.2026), nennt Angehörige und Gutachten', !/Vorlesen|vorlesen/.test(kopfP) && /Angaben über Angehörige/.test(kopfP) && /Pflegegutachten einlesen/.test(kopfP));
@@ -63,7 +63,7 @@ function app(gebaut, plattform) {
 }
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
-  for (const [pl, datei, wer] of [[null, 'datenschutz-pflege.html', 'David Cabrerizo'], ['android', 'datenschutz-pflege.html', 'David Cabrerizo'], ['ios', 'datenschutz-pflege-ios.html', 'Natascha Cabrerizo y Polo']]) {
+  for (const [pl, datei, wer] of [[null, 'datenschutz-pflege.html', 'David Cabrerizo y Polo'], ['android', 'datenschutz-pflege.html', 'David Cabrerizo y Polo'], ['ios', 'datenschutz-pflege-ios.html', 'Natascha Cabrerizo y Polo']]) {
     const a = app(pl ? pflegeApp : pflege, pl); await warte(pl ? 400 : 150);
     const $ = (id) => a.d.getElementById(id), name = pl || 'web';
     check('[recht-pflege] ' + name + ': Anbieter im Impressum ' + wer, $('anbieterName').textContent === wer, $('anbieterName').textContent);

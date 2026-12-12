@@ -20,6 +20,8 @@ const AUSNAHMEN = {
   alle: {
     'kc.q': 'Präfix: kc.q1 … (Krisen-Check, src/geld.js)', 'sb.w': 'Präfix: sb.w1 … (Schuldnerberatung)', 'sf.wer': 'Präfix: sf.wer1/sf.wer2 (src/schritte.js)'
   },
+  // Hinweis auf Daten ausgeblendeter Bereiche (src/app.js umfangDatenHinweis): nur mit BEREICHE_AUS, also nur in der Start-Version (Texte src/lang/start/)
+  ohneStart: { 'umf.daten.t': 'nur Start-Version (src/lang/start/)', 'umf.daten.frage': 'nur Start-Version', 'umf.daten.weg': 'nur Start-Version' },
   solo: { 'sux.mehr': 'nur im Pflege-Zweig (VAR_PFLEGE) von src/app.js', 'sux.ueb.aendern': 'nur im Pflege-Zweig (VAR_PFLEGE) von src/schritte.js' },
   pflege: {
     'az.kachel': 'Kachel „Ich ziehe aus“ in der Pflege-App ausgeblendet (var-aus), Modul nicht eingebaut', 'az.kachel.t': 'wie az.kachel',
@@ -61,7 +63,7 @@ for (const [name, vari] of [['SoLo', build.variante('solo', 'voll')], ['SoLo Sta
   for (const m of html.matchAll(/\b(?:tL?|tA|elT\([^,()]+,)\s*\(?\s*'([a-z][\w-]*(?:\.[\w-]+)+)'/g)) ks.add(m[1]);
   for (const m of html.matchAll(/data-t="([a-z][\w-]*(?:\.[\w-]+)+)"/g)) ks.add(m[1]);
   ok(T('Schlüssel im Code gefunden'), ks.size > 1000, ks.size);
-  const ausn = Object.assign({}, AUSNAHMEN.alle, vari.id === 'pflege' ? AUSNAHMEN.pflege : AUSNAHMEN.solo);
+  const ausn = Object.assign({}, AUSNAHMEN.alle, vari.id === 'pflege' ? AUSNAHMEN.pflege : AUSNAHMEN.solo, vari.umfang.id === 'start' ? {} : AUSNAHMEN.ohneStart);
   const fehlt = [...ks].filter((k) => !(k in de) && !k.endsWith('.') && !(k in ausn));
   ok(T('jeder im Code genannte Schlüssel hat einen Text'), fehlt.length === 0, fehlt);
   const veraltet = Object.keys(ausn).filter((k) => k in de || !ks.has(k));

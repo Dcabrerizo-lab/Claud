@@ -22,6 +22,7 @@
   "pl.signatur": "Licencja jest uszkodzona lub została zmieniona.",
   "pl.nochNicht": "Licencja jest ważna dopiero od {ab}.",
   "pl.abgelaufen": "Licencja wygasła {bis}.",
+  "pl.uhr": "Data lub godzina urządzenia została cofnięta. Licencja profesjonalna znów obowiązuje, gdy data i godzina są prawidłowe.",
   "pl.demo": "To licencja demonstracyjna. Działa tylko w podglądzie, nie w aplikacji.",
   "pl.beratungAus": "Pełna ocena pojawi się, gdy tryb doradztwa jest włączony.",
   "pl.entfernt": "Licencja została usunięta.",

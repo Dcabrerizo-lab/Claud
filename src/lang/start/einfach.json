@@ -12,5 +12,10 @@
   "kw.imp.neu": "Das wird als neuer Vorgang bei „Fristen und Anträge“ gespeichert. Nichts wird gelöscht.",
   "briefe.formular": "Antragsformular",
   "briefe.formular.t": "Antrag vorbereiten, Formular vom Amt finden",
-  "briefe.ab.t": "Frist finden, Mahnung, Inkasso oder Antragsformular"
+  "briefe.ab.t": "Frist finden, Mahnung, Inkasso oder Antragsformular",
+  "umf.daten.t": "Manche Teile gibt es in dieser Version nicht: „Geld und Schulden“ und „Ich ziehe aus“. Deine Angaben dazu sind noch auf diesem Gerät gespeichert. Du kannst sie behalten. Oder du kannst sie löschen.",
+  "umf.daten.behalten": "=",
+  "umf.daten.loeschen": "=",
+  "umf.daten.frage": "Deine Angaben zu „Geld und Schulden“ und „Ich ziehe aus“ löschen? Dann sind sie für immer weg.",
+  "umf.daten.weg": "="
 }

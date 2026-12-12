@@ -209,6 +209,7 @@
   "kw.imp.pinT": "Der Inhalt ist mit einer PIN geschützt. Die PIN hat Ihnen Ihre Beratung gesagt.",
   "kw.imp.t": "Hat Ihnen Ihre Beratungsstelle eine Datei aus der App SoLo oder einen QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Eintrag, Ihre anderen Angaben bleiben, wie sie sind.",
   "kw.imp.vorschau": "Das bekommen Sie",
+  "kw.imp.offen": "Achtung: Diese Datei ist nicht verschlüsselt. Nur öffnen, wenn Sie die Datei direkt von Ihrer Beratung haben.",
   "kw.intro": "Ihr Klient öffnet den Inhalt in seiner SoLo-App unter „Mein Ordner“. Dort wird er als neuer Vorgang gespeichert.",
   "kw.modus": "Was geben Sie weiter?",
   "kw.modus.vorgang.t": "Ihr Klient bekommt alles, was in diesem Vorgang gespeichert ist: Angaben, Haushalt, Fristen, Laufzettel und Formular-Eingaben. Er kann in seiner SoLo-App damit weiterarbeiten.",
@@ -567,7 +568,7 @@
   "bp.abgeben.beratung": "So geht es weiter: Nehmen Sie die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achten Sie auf die Frist für den Widerspruch.",
   "hilfe.faq.kosten.a": "Nein. Für Anträge auf Sozialleistungen nehmen die Ämter keine Gebühren (§ 64 SGB X). Geld kosten können nur Unterlagen, die Sie sich woanders besorgen, zum Beispiel eine Urkunde.",
   "hilfe.faq.behoerde.a": "Nein. SoLo ist keine App einer Behörde und gehört zu keinem Amt. SoLo gibt eine erste Orientierung, keine Rechtsberatung. Den Antrag stellen Sie selbst beim Amt, und das Amt entscheidet.",
-  "hilfe.faq.daten.a": "Ihre Angaben bleiben auf diesem Gerät und werden verschlüsselt gespeichert. SoLo hat kein Konto und keinen Server und sendet nichts. Nur was Sie selbst teilen, verschicken oder drucken, verlässt das Gerät. Mit einer PIN schützen Sie die Angaben zusätzlich ({pfad}).",
+  "hilfe.faq.daten.a": "Ihre Angaben bleiben auf diesem Gerät und werden verschlüsselt gespeichert. SoLo hat kein Konto und keinen Server und sendet nichts. Nur was Sie selbst teilen, verschicken oder drucken, verlässt das Gerät. Mit einer PIN schützen Sie die Angaben zusätzlich ({pfad}). Eine Sicherung in einer Cloud gibt es nicht. Bei einem neuen Handy müssen Sie die Angaben neu eingeben. Hat Ihnen eine Beratungsstelle eine Datei aus der App SoLo gegeben, können Sie sie auf dem neuen Handy wieder öffnen.",
   "hilfe.faq.moeglich.a": "„{ja}“: Nach Ihren Angaben passt die Hilfe gut. „{vielleicht}“: Es hängt von Dingen ab, die SoLo nicht genau prüfen kann. Ein Antrag kann sich trotzdem lohnen. SoLo sagt nichts sicher zu – die Entscheidung trifft immer das Amt.",
   "hilfe.faq.aktuell.a": "Beträge und Grenzen stammen aus Gesetzen und amtlichen Tabellen. Den Stand sehen Sie unter {pfad}. Ändert sich ein Gesetz, kommt ein Update. Ist der Stand zu alt, zeigt SoLo einen Hinweis.",
   "hilfe.faq.falsch.a": "Prüfen Sie zuerst Ihre Angaben und ändern Sie sie, wenn nötig. Sind Sie unsicher, stellen Sie den Antrag trotzdem: Das Amt prüft Ihren echten Fall. Weicht Ihr Bescheid von SoLo ab, melden Sie es bitte über „{fehler}“ unten. Kostenlose Hilfe gibt es bei Sozialberatungsstellen.",
@@ -580,5 +581,6 @@
   "t.ggeld.mehrBeh": "Für ein Kind mit Behinderung ab 15 Jahren kann ein Mehrbedarf dazukommen (35 % bei Hilfe für Schule oder Ausbildung, 17 % bei Merkzeichen G). Sagen Sie das beim Antrag.",
   "bp.pv.t": "Bei einer privaten Pflegeversicherung gibt es keinen Widerspruch mit gesetzlicher Frist. Sie können dem Versicherungsunternehmen Ihre Einwände schreiben und ein neues Gutachten verlangen. Steht im Brief eine Frist für Einwände, halten Sie sie ein. Klage beim Sozialgericht ist möglich.",
   "t.zuk.eg": "Sobald das Elterngeld gezahlt wird (geschätzt etwa {a} im Monat), zählt es hier als Einkommen. Beim Wohngeld bleiben 300 € frei (ElterngeldPlus 150 €). Beim Grundsicherungsgeld und Kinderzuschlag bleibt nur so viel frei, wie Sie vor der Geburt verdient haben, höchstens 300 € (ElterngeldPlus 150 €).",
-  "z.zuk.eg": "Elterngeld nach der Geburt rechtzeitig beantragen. Es zählt als Einkommen: beim Wohngeld der Teil über 300 € (ElterngeldPlus über 150 €). Beim Grundsicherungsgeld und Kinderzuschlag bleibt nur so viel frei, wie Sie vor der Geburt verdient haben, höchstens 300 € (ElterngeldPlus 150 €). Die Karten zeigen, was sich dann ändert."
+  "z.zuk.eg": "Elterngeld nach der Geburt rechtzeitig beantragen. Es zählt als Einkommen: beim Wohngeld der Teil über 300 € (ElterngeldPlus über 150 €). Beim Grundsicherungsgeld und Kinderzuschlag bleibt nur so viel frei, wie Sie vor der Geburt verdient haben, höchstens 300 € (ElterngeldPlus 150 €). Die Karten zeigen, was sich dann ändert.",
+  "sich.geraet.unlesbar": "Ein Teil der gespeicherten Angaben ließ sich auf diesem Gerät nicht mehr öffnen und wurde entfernt. Das kann passieren, wenn der Speicher des Browsers oder des Geräts teilweise gelöscht wurde. Bitte prüfen Sie Ihre Angaben und tragen Sie Fehlendes neu ein."
 }

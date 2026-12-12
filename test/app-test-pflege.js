@@ -1,7 +1,7 @@
 // Test der Store-App „SoLo Pflege & Rente“ (VARIANTE=pflege, docs/VARIANTE-PFLEGE.md) im Browser, mit nachgeahmten Capacitor-Plugins.
 // Baut den App-Inhalt der Variante selbst in einen eigenen Ordner (APP_WWW, app/www bleibt unberührt) und prüft:
 //  - Start offline: keine Anfragen nach außen, keine CSP-Verstöße, keine Skriptfehler, Name und Version der Variante (1.0.0)
-//  - Impressum: über Einstellungen erreichbar, Anbieter je Plattform (Android/Web David Cabrerizo, iPhone Natascha Cabrerizo y Polo),
+//  - Impressum: über Einstellungen erreichbar, Anbieter je Plattform (Android/Web David Cabrerizo y Polo, iPhone Natascha Cabrerizo y Polo),
 //    Anschrift und E-Mail; der Link öffnet im Systembrowser (Plugin Browser)
 //  - Datenschutz: Link in Einstellungen und Impressum zeigt auf eine vorhandene Seite (iPhone: eigene Erklärung „…-ios.html“)
 //  - Sie-Form: sichtbare Texte von Startseite, „Ich brauche selbst Hilfe“, Einstellungen und Hilfe (Häufige Fragen, „Fehler melden“)
@@ -112,7 +112,7 @@ const MOCK = () => {
     await warte(() => !document.getElementById('legal').hidden);
     ok(P + 'Impressum geöffnet', await p.evaluate(() => !document.getElementById('legal').hidden));
     const legal = await p.textContent('#legal');
-    const anbieter = plattform === 'ios' ? 'Natascha Cabrerizo y Polo' : 'David Cabrerizo';
+    const anbieter = plattform === 'ios' ? 'Natascha Cabrerizo y Polo' : 'David Cabrerizo y Polo';
     ok(P + 'Impressum: Anbieter ' + anbieter, (await p.textContent('#anbieterName')).trim() === anbieter, await p.textContent('#anbieterName'));
     ok(P + 'Impressum: Anschrift und E-Mail', /Haagstraße 33/.test(legal) && /90542 Eckental/.test(legal) && /E-Mail:/.test(legal));
     const legalDs = await p.getAttribute('#legalDsLink', 'href');

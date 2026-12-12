@@ -19,6 +19,7 @@
   "pl.signatur": "Die Lizenz ist kaputt oder wurde verändert.",
   "pl.nochNicht": "=",
   "pl.abgelaufen": "=",
+  "pl.uhr": "Am Gerät ist ein falsches Datum eingestellt (zu früh). Die Profi-Lizenz gilt erst wieder, wenn Datum und Uhrzeit stimmen.",
   "pl.demo": "Das ist eine Lizenz zum Ausprobieren. Sie gilt nur in der Vorschau. In der App gilt sie nicht.",
   "pl.beratungAus": "Die ganze Auswertung siehst du, wenn der Beratungsmodus an ist.",
   "pl.entfernt": "=",
