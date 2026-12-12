@@ -160,6 +160,17 @@
    "muster": "^\\[de-200\\] Seite scrollt seitlich",
    "fundstelle": "Systemschrift 200 %: Briefe › Anderer Brief oder Formular › Formular erklären (briefe/af) scrollt seitlich um 23 px (Start, Pflege; Voll siehe Lauf). Mittel (große Schrift, 60+)",
    "seit": "2026-12-12"
+  },
+  {
+   "id": "schwer-320-schwerbehindertenausweis",
+   "test": "pb-schwer",
+   "fassungen": [
+    "voll"
+   ],
+   "art": "wortumbruch",
+   "muster": "^\\[de-320\\] Umbruch mitten im Wort „Schwerbehindertenausweis“",
+   "fundstelle": "Vollversion, 320 px: Kartentitel „Schwerbehindertenausweis und Nachteilsausgleiche“ bricht mitten im Wort um (Ergebnis mit Haushalt; Titel ohne hyphens:auto bzw. weiches Trennzeichen). Gering",
+   "seit": "2026-12-12"
   }
  ]
 }

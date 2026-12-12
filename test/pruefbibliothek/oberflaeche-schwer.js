@@ -40,7 +40,7 @@ const EINSTELLUNGEN = [
       const axeGesehen = new Set();
       for (const seite of liste) {
         const wo = E.id + ' › ' + seite.seite;
-        const r = await P.geheZu(s, seite).catch((e) => ({ ok: false, grund: 'Werkzeugfehler: ' + String(e.message || e).split('\n')[0] }));
+        const r = await P.geheZuUmweg(s, seite).catch((e) => ({ ok: false, grund: 'Werkzeugfehler: ' + String(e.message || e).split('\n')[0] }));
         if (!r.ok) { sm.hinweis(f, wo, 'karte', 'Seite in dieser Einstellung nicht erreichbar (' + r.grund + ')'); continue; }
         n++;
         await s.page.evaluate((src) => { window.__pbPruefe = new Function('return (' + src + ')')(); }, P.pruefeSeite.toString());
@@ -51,6 +51,8 @@ const EINSTELLUNGEN = [
         if (E.sieFa) texte.filter((x) => S.DU_FA.test(x) || S.hatDu(x)).forEach((x) => sm.fund(f, wo, { art: 'anrede', text: '[fa] Du-Form in der Sie-App: „' + x.slice(0, 90) + '“' }));
         (await P.bild(s)).forEach((b) => {
           if (b.art === 'hinweis') return;
+          // Umweg über Deutsch (Sprache erst auf der Seite umgestellt): Schreibrichtung nicht bewerten, nur Hinweis
+          if (r.umweg && b.art === 'richtung') { sm.hinweis(f, wo, 'richtung', '[' + E.id + '] nach Sprachwechsel auf der Seite: ' + b.text); return; }
           if (b.art === 'wortumbruch' && !E.wortumbruch) { sm.hinweis(f, wo, 'wortumbruch', '[' + E.id + '] ' + b.text); return; }
           sm.fund(f, wo, { art: b.art, text: '[' + E.id + '] ' + b.text });
         });

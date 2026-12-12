@@ -129,6 +129,23 @@ async function klick(s, d) {
 
 // Seite öffnen: Speicher leeren, Grundzustand + Angaben der Seite setzen, App neu laden, Klickweg nachklicken.
 // Rückgabe: { ok, lage } bzw. { ok: false, grund }
+// Fremdsprache: Klickwege der Karte sind deutsch beschriftet. Findet geheZu ein Element nicht (kein id, kein data-t), geht
+// geheZuUmweg den Weg auf Deutsch und stellt danach die Sprache in der Seite um (wie die Sprachwahl in den Einstellungen).
+async function geheZuUmweg(s, seite) {
+  const r = await geheZu(s, seite);
+  if (r.ok || s.opt.sprache === 'de' || !/Klickweg bricht ab/.test(r.grund || '')) return r;
+  const alt = s.basis;
+  s.basis = Object.assign({}, alt, { 'lotse-lang': 'de', 'lotse.lang': 'de' });
+  const r2 = await geheZu(s, seite).finally(() => { s.basis = alt; });
+  if (!r2.ok) return r;
+  await s.page.evaluate((l) => { const x = document.getElementById('lang'); x.value = l; x.dispatchEvent(new Event('change', { bubbles: true })); }, s.opt.sprache);
+  await s.page.waitForTimeout(400);
+  const lage = await s.page.evaluate(() => window.__fvLage()).catch(() => null);
+  const istSprache = await s.page.evaluate(() => document.documentElement.lang).catch(() => '');
+  if (!lage || (seite.quelle === 'karte' && lage.key !== seite.seite) || !String(istSprache).startsWith(s.opt.sprache.slice(0, 2))) return { ok: false, grund: r.grund + '; Umweg über Deutsch landet auf „' + (lage && lage.key) + '“ (' + istSprache + ')' };
+  return { ok: true, lage, umweg: true };
+}
+
 async function geheZu(s, seite, versuch) {
   const { page } = s;
   // Erst auf eine leere Seite desselben Ursprungs (file://) wechseln: die App speichert beim Verlassen noch ihren Stand; danach erst den
@@ -416,4 +433,4 @@ function sammler(marke, titel) {
 }
 
 const zeit = (t0) => Math.round((Date.now() - t0) / 1000) + ' s';
-module.exports = { FASSUNGEN, RTL, HH, MIT_HH, ZUSATZ, KARTE_DATEI, FUNDE_DATEI, karte, seiten, fassungenAusArgs, appDatei, pruefeDist, starte, sitzung, geheZu, klick, findeSchritt, pruefeSeite, fokusPruefen, axe, bild, sammler, zeit, lies, WURZEL };
+module.exports = { FASSUNGEN, RTL, HH, MIT_HH, ZUSATZ, KARTE_DATEI, FUNDE_DATEI, karte, seiten, fassungenAusArgs, appDatei, pruefeDist, starte, sitzung, geheZu, geheZuUmweg, klick, findeSchritt, pruefeSeite, fokusPruefen, axe, bild, sammler, zeit, lies, WURZEL };
