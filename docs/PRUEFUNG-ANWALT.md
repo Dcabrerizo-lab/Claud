@@ -9,12 +9,12 @@ Bitte je Frage: **Risiko gering / mittel / hoch** und **empfohlene Änderung** (
 
 | Nr. | Frage | Vorrang |
 |---|---|---|
-| **A1** | RDG: Reicht die Aufteilung **Privat / Profi** bei der Bescheid-Prüfung (Privat: nur neutrale Abweichungen + fristwahrender Widerspruch ohne Begründung; Profi: volle Auswertung nur für Beratungsstellen mit Lizenz)? Teilfragen a–e | **Start hängt davon ab** |
-| A2 | **Pflege-Widerspruch und Höherstufungsantrag** mit Begründung aus eigenen Angaben der Nutzer (auch in der Privatansicht) – Grenzfall § 2 Abs. 1 RDG? | hoch |
+| **A1** | RDG: Reicht die Aufteilung **Privat / Profi** bei der Bescheid-Prüfung (Privat: nur neutrale Abweichungen + fristwahrender Widerspruch ohne Begründung; Profi: volle Auswertung nur für Beratungsstellen mit Lizenz)? Teilfragen a–g (f: neutrale Abweichungsliste schon „Prüfung des Einzelfalls“, § 2 Abs. 1 RDG? g: muss die Profi-Lizenz die Befugnis der Stelle nach §§ 6, 8 Abs. 1 Nr. 5 RDG abfragen?) | **Start hängt davon ab** |
+| A2 | **Pflege-Widerspruch und Höherstufungsantrag:** seit 12.12.2026 in der Privatansicht (alle Fassungen) nur fristwahrend ohne Begründung bzw. reiner Antrag ohne Ziel-Pflegegrad; Begründung aus eigenen Angaben nur mit Profi-Lizenz. Darf die Privatansicht die Begründung wieder anbieten (Grenzfall § 2 Abs. 1 RDG)? | hoch |
 | A3 | Leistungs-Einschätzung („wahrscheinlich“, Betrag) und formlose Anträge – weiter unbedenklich (Smartlaw)? | mittel |
 | A4 | Brief-Erkennung und berechnete Fristen: reicht der Hinweis „mit dem Brief vergleichen“? | mittel |
 | A5 | Werbeaussagen im Store (13 Sprachen): zulässig? | mittel |
-| **B6** | **Nutzungsbedingungen-Entwurf** (`docs/nutzungsbedingungen.html`): wirksam und ausreichend? Aktualisierungszusage nach § 327f BGB? | **Start hängt davon ab** |
+| **B6** | **Nutzungsbedingungen-Entwurf** (`docs/nutzungsbedingungen.html`): wirksam und ausreichend? Aktualisierungszusage nach § 327f BGB? Satz „keine Rechtsdienstleistung“ sinnvoll? | **Start hängt davon ab** |
 | B7 | Haftung bei falscher Einschätzung, Frist oder Anschrift | mittel |
 | B8 | Aktualisierungszusage und Hinweis „Regeln teilweise veraltet“ ab 1.1. bis zum Update | gering |
 | B9 | **Künftig:** Haftung für **vorausgefüllte Felder** beim Übertragen von Angaben in amtliche PDF und bei **festen Ausfüllhilfen** | für Update danach |
@@ -23,7 +23,7 @@ Bitte je Frage: **Risiko gering / mittel / hoch** und **empfohlene Änderung** (
 | C12 | Apple 5.1.1(ix) (sensible Daten): Risiko für Einzelverkäufer | mittel |
 | C13 | Vertrieb der Profi-Lizenz an Beratungsstellen (Apple 3.1.1 / 3.1.3(c), Google Play Billing, B2B-Vertrag): Lizenzdatei per Rechnung zulässig, oder nur über Apple Business Manager / Managed Google Play / Web-App? Stand 10.12.: auf dem iPhone kein Link „Profi-Lizenz anfragen“, Apple-Notizen Abschnitt 8 | **vor Verkauf der ersten Lizenz** |
 | **D14** | **Marke:** „SoLo“, „Sozialleistungslotse“, Kollision mit **LeistungsLotse GmbH, Berlin** | **Start hängt davon ab** |
-| E15 | Datenschutzerklärungen (Android/Web, iOS), Impressum § 5 DDG; ergänzt 12.12.: Begründung nach Art. 9 DSGVO, Verantwortlicher bei iOS, Nennung des E-Mail-Anbieters, „Fehler melden“, Wirtschafts-ID/USt-IdNr. | mittel (vor dem Start) |
+| E15 | Datenschutzerklärungen (Android/Web, iOS), Impressum § 5 DDG; ergänzt 12.12.: Begründung nach Art. 9 DSGVO (trägt „ausdrückliche Handlung“ als Einwilligung nach Art. 9 Abs. 2 lit. a?), Verantwortlicher bei iOS, Nennung des E-Mail-Anbieters, „Fehler melden“, Wirtschafts-ID/USt-IdNr. | mittel (vor dem Start) |
 | E16 | Anschriften aus amtlichen Verzeichnissen: reicht „Bitte vor dem Absenden prüfen“? | gering |
 | E17 | Urheberrecht: (a) Schutz für mit KI-Unterstützung erzeugten Code (§ 2 Abs. 2 UrhG) – was kann David einräumen und lizenzieren? (b) Rohkopien fremder Behördenseiten im öffentlichen Repo (`content/quellen/roh/`) – zulässig oder entfernen/privat ablegen? | mittel |
 | E18 | **Dokument-Scanner** (Update, PR #311): Android nutzt den Scanner der Google-Play-Dienste (ML Kit), iPhone VisionKit; Bild bleibt auf dem Gerät. Hinweis in Datenschutz und Store ausreichend? | vor dem Update |
@@ -97,15 +97,23 @@ fristwahrende Widerspruch ohne Begründung als abstrakte Vorlage zulässig (Name
 nach § 8 RDG (Wohlfahrtsverbände, Verbraucherzentralen, Behörden): Erbringt der Anbieter selbst eine Rechtsdienstleistung, wenn er die Software
 lizenziert? Braucht es eine Beschränkung des Kundenkreises (Nachweis § 8 RDG) oder Vorgaben zur Anleitung durch eine juristisch qualifizierte Person
 (§ 8 Abs. 2 i. V. m. § 7 Abs. 2 RDG)? **(e)** Reicht die technische Sperre (Lizenzdatei, nur im Beratungsmodus), oder muss die Profi-Funktion ganz aus der Store-App?
+Ergänzt 12.12.2026 (Fable-Rechtsprüfung): **(f)** Ist die neutrale Abweichungsliste der Privatansicht (konkreter Bescheid, konkrete Posten mit Beträgen) schon eine
+„rechtliche Prüfung des Einzelfalls“ im Sinne von § 2 Abs. 1 RDG, obwohl sie nicht bewertet? **(g)** Muss die Profi-Lizenz die Befugnis der Stelle abfragen oder
+nachweisen lassen (unentgeltlich nach § 6 RDG, Stelle nach § 8 Abs. 1 Nr. 5 RDG – z. B. Wohlfahrtsverband), bevor sie ausgestellt wird? Text der Lizenz und des Lizenzvertrags (C20) entsprechend?
 
 **A2. Pflege: Widerspruch gegen das Pflegegutachten und Antrag auf Höherstufung (Grenzfall).**
-Beide bleiben in der Privatansicht **mit Begründung** (Entscheidung nach Prüfung 02.12.2026, `docs/ERWEITERUNGEN-PLAN.md`). Die Begründung besteht nur aus
+**Stand seit 12.12.2026 (Vertriebsreife-Prüfung, gilt in allen Fassungen: Start, Voll, Pflege):** In der Privatansicht (ohne Profi-Lizenz) entsteht der Widerspruch
+gegen den Pflegebescheid nur **fristwahrend ohne Begründung** („Die Begründung reiche ich nach.“), der Höherstufungsantrag als reiner Antrag **ohne Begründung und ohne
+Ziel-Pflegegrad**. Die Abweichungen zum Gutachten stehen neutral in einer Liste „Das sollte eine Beratung prüfen“. Begründung und Ziel-Pflegegrad gibt es nur im
+Beratungsmodus mit gültiger Profi-Lizenz (`erweiterungen/vorschau.js` pfPrivat, `erweiterungen/widerspruch.js`). Die folgende Beschreibung (bis 11.12.2026) betrifft
+damit nur noch die Profi-Fassung bzw. die Frage, ob die Privatansicht die Begründung wieder anbieten darf.
+Bis 11.12.2026 blieben beide in der Privatansicht **mit Begründung** (Entscheidung nach Prüfung 02.12.2026, `docs/ERWEITERUNGEN-PLAN.md`). Die Begründung besteht nur aus
 **eigenen Angaben** der Person (eigene Einstufung je Kriterium, eigener Alltagstext); SoLo zählt Punkte nach der gesetzlichen Tabelle (§ 15 SGB XI,
 Anlagen 1 und 2) und prüft weder das Gutachten noch die Angaben rechtlich. Der Höherstufungsantrag ist ein gewöhnlicher Leistungsantrag (§ 33 Abs. 1 SGB XI).
 Wortlaut entschärft: „Wo du es anders einschätzt als das Gutachten“; „Nach deinen Angaben ergäbe die Punkte-Rechnung Pflegegrad X. Ob das so ist,
 entscheidet die Pflegekasse nach einer neuen Begutachtung.“
 **Restrisiko:** Die Liste wird aus dem Vergleich mit dem Gutachten vorbelegt, und das Schreiben nennt einen Ziel-Pflegegrad.
-Frage: Reicht das, oder soll der Pflege-Widerspruch in der Privatansicht wie bei A1 fristwahrend ohne Begründung werden?
+Frage (angepasst 12.12.2026): Darf die Privatansicht die Begründung aus eigenen Angaben (mit Ziel-Pflegegrad) wieder anbieten, oder bleibt es bei „fristwahrend ohne Begründung“?
 Dateien: `erweiterungen/pflege.js`, `erweiterungen/pflege-fragen.js`, `erweiterungen/pflege-import.js`, Texte `src/lang/pflege/de.json`.
 
 **A3. Leistungs-Einschätzung und formlose Anträge:** weiter unbedenklich im Sinne von Smartlaw (allgemeine Regeln, kein Einzelfall-Urteil)?
@@ -127,6 +135,10 @@ https://www.gesetze-im-internet.de/bgb/__327f.html), gesetzliche Mängelrechte (
 Beratungsstellen, Verhältnis zur Apple-EULA, Verbraucherschlichtung (§ 36 VSBG), Rechtswahl.
 Fragen: Wirksam und ausreichend? Wer ist bei Store-Käufen Vertragspartner für Gewährleistung und Updates (Store oder Anbieter)? Ist „so lange, wie du es
 nach Art und Zweck der App erwarten kannst“ bestimmt genug, oder besser ein fester Zeitraum? Fehlt etwas (z. B. Widerrufsrecht bei digitalen Inhalten – regeln das die Stores)?
+Ergänzt 12.12.2026 (Fable-Rechtsprüfung): Nr. 2 sagt „SoLo prüft keinen Einzelfall rechtlich und ist keine Rechtsdienstleistung im Sinne des
+Rechtsdienstleistungsgesetzes“. Der Entwurf begrenzt diese Aussagen und „begründet keinen Widerspruch“ jetzt auf die Nutzung **ohne Profi-Lizenz (Privatansicht)**
+und verweist für die Profi-Lizenz auf eigene Bedingungen (C20). Ist der Satz „keine Rechtsdienstleistung“ in Nutzungsbedingungen sinnvoll (Selbsteinordnung ohne
+rechtliche Wirkung, Risiko einer irreführenden Aussage), oder besser streichen bzw. durch eine Beschreibung ersetzen, was die App tut und was nicht?
 
 **B7. Haftung** bei falscher Einschätzung, falscher Frist oder falscher Anschrift (Vermögensschaden, z. B. versäumter Widerspruch): Reicht die Haftungsklausel in B6?
 
@@ -174,7 +186,7 @@ sinnvolle Klassen (9, 35, 42, 45). (d) Eine Registerrecherche (DPMA, TMview, EUI
 **E15.** `datenschutz.html` / `datenschutz-ios.html` (inkl. Hosting GitHub Pages, ML Kit auf Android mit abgeschaltetem Diagnoseversand,
 lokale Mitteilungen) und Impressum nach § 5 DDG (Name vollständig? iOS-Impressum mit Anbieterin Natascha). Beleg zu ML Kit: `docs/PLAY-DATENSICHERHEIT.md`.
 Ergänzt 12.12.2026 (Verkaufsreife-Prüfung; die Texte wurden dazu **nicht** inhaltlich umgeschrieben, nur sachlich ergänzt):
-- **Art. 9 DSGVO:** Die Erklärungen nennen für Gesundheitsangaben „deine ausdrückliche Handlung, sie selbst einzugeben (Art. 9 Abs. 2 lit. a DSGVO)“. Trägt das als ausdrückliche Einwilligung? Oder ist Art. 9 gar nicht einschlägig, weil der Anbieter die Daten nie erhält (Verarbeitung nur auf dem Gerät, ggf. Haushaltsausnahme Art. 2 Abs. 2 lit. c)? Welcher Wortlaut?
+- **Art. 9 DSGVO:** Die Erklärungen nennen für Gesundheitsangaben „deine ausdrückliche Handlung, sie selbst einzugeben (Art. 9 Abs. 2 lit. a DSGVO)“. Trägt das als ausdrückliche Einwilligung? Oder ist Art. 9 gar nicht einschlägig, weil der Anbieter die Daten nie erhält (Verarbeitung nur auf dem Gerät, ggf. Haushaltsausnahme Art. 2 Abs. 2 lit. c)? Welcher Wortlaut? (Frage auch aus der Fable-Rechtsprüfung 12.12.2026: Reicht eine „ausdrückliche Handlung“ für die Ausdrücklichkeit nach Art. 9 Abs. 2 lit. a DSGVO, oder braucht es eine eigene Einwilligungserklärung?)
 - **Verantwortlicher bei iOS:** In der iOS-Erklärung ist die Verkäuferin (Natascha Cabrerizo y Polo) Verantwortliche, entwickelt und gepflegt wird die App von David. Richtig so, gemeinsame Verantwortung (Art. 26) oder David als Verantwortlicher?
 - **E-Mail-Anbieter:** Kontakt, „Rückmeldung per E-Mail“ und „Fehler melden“ laufen über die Kontaktadresse bei einem E-Mail-Anbieter (GMX). Muss der Anbieter als Empfänger/Auftragsverarbeiter genannt werden?
 - **„Fehler melden“** (Absatz seit 12.12.2026, beschreibt nur, was die App tut): Er verweist für Zweck, Rechtsgrundlage und Löschfrist auf den Absatz „Rückmeldung per E-Mail“ (Art. 6 Abs. 1 lit. a und f, höchstens 12 Monate). Passt das, oder eigene Angaben?
@@ -198,7 +210,7 @@ Was bis zur Prüfung schon vorsichtig eingestellt ist (Entscheidungen vom 05.12.
 
 | Punkt | Stand |
 |---|---|
-| Widerspruch in der Pflege-App | bis zur Anwaltsprüfung nur **fristwahrend ohne Begründung**, dazu eine Liste für die Beratung (wie SoLo Privatansicht, A1). Wird in einem eigenen Arbeitszweig umgesetzt; die Store-Texte bewerben keine Begründung. |
+| Widerspruch in der Pflege-App | bis zur Anwaltsprüfung nur **fristwahrend ohne Begründung**, dazu eine Liste für die Beratung (wie SoLo Privatansicht, A1). Umgesetzt, seit 12.12.2026 in allen Fassungen (auch Start und Voll, siehe A2); die Store-Texte bewerben keine Begründung. |
 | Zweckbestimmung | schriftlich in `docs/ZWECKBESTIMMUNG-PFLEGE.md`; Store-Texte, Seite zur App und Hinweis in der App ohne medizinische Versprechen |
 | Datenschutzerklärung, Impressum | eigene Fassungen in Sie-Form: `docs/datenschutz-pflege.html` (Android/Web, David), `docs/datenschutz-pflege-ios.html` (iOS, Natascha); neu darin: Pflegegutachten (Absatz zum Vorlesen am 08.12.2026 gestrichen, Funktion entfernt) und Angaben über Angehörige, Schriftdaten der Google Play-Dienste |
 | Nutzungsbedingungen | **Entwurf, nicht veröffentlicht, in der App nicht verlinkt:** `docs/entwuerfe/nutzungsbedingungen-pflege.html` (Entscheidung David: erst nach der Anwaltsprüfung) |
