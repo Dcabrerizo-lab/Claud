@@ -107,10 +107,12 @@ zaehler > "$OUT/iptables-vorher.txt"
 adb shell dumpsys netstats --poll >/dev/null 2>&1
 adb shell dumpsys netstats detail 2>/dev/null | tr -d '\r' > "$OUT/netstats-vorher.txt"
 
-# 2. Sockets der App-UID mitschreiben (Feld 8 = UID in /proc/net/*)
+# 2. Sockets der App-UID mitschreiben (Feld 8 = UID in /proc/net/*). Jede Zeile trägt die Art (tcp, tcp6, udp, udp6) aus der Datei:
+#    Ein UDP-Socket mit Ziel, aber ohne gesendetes Paket (connect() ohne send()) ist etwas anderes als eine TCP-Verbindung
+#    (Prüfung der IPv6-Erreichbarkeit der WebView, tools/netz-auswertung.js „IPV6_PROBE“).
 ( while [ ! -f "$OUT/.stopp" ]; do
     T=$(date +%s.%N)
-    adb shell "cat /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6" 2>/dev/null | tr -d '\r' | awk -v u="$APPUID" -v t="$T" '$8==u { print t, $0 }'
+    adb shell 'for f in tcp tcp6 udp udp6; do echo "## $f"; cat /proc/net/$f; done' 2>/dev/null | tr -d '\r' | awk -v u="$APPUID" -v t="$T" '/^## / { a = $2; next } $8==u { print t, a, $0 }'
     sleep 0.3
   done >> "$OUT/sockets.txt" ) &
 SOCKPID=$!
