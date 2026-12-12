@@ -104,6 +104,7 @@ function sammeln(AUSNAHMEN) {
   const fehler = [];
   for (const schema of ['light', 'dark']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, locale: 'de-DE', colorScheme: schema, reducedMotion: 'reduce' });
+    await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js)
     await ctx.addInitScript(() => { try { localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } catch (e) { /* ohne Speicher */ } });
     const page = await ctx.newPage();
     for (const s of SEITEN) {

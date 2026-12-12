@@ -156,22 +156,31 @@ function pruefen(opt) {
         const rects = [...rg.getClientRects()].filter((r) => r.width > 0.5);
         if (!rects.length) continue;
         const tops = [...new Set(rects.map((r) => Math.round(r.top / 4)))];
-        // Ein Wort über zwei Zeilen = Umbruch im Wort. Erlaubt nur mit Trennstrich am Zeilenende (hyphens: auto zeichnet ihn, ist aber
-        // nicht im Text): Chrome trennt nur mit Wörterbuch und setzt dann sichtbar „-“; das Werkzeug kann den Strich nicht sehen, darum
-        // gilt hyphens: auto als erlaubt, alles andere (overflow-wrap/word-break) nicht.
+        // Ein Wort über zwei Zeilen = Umbruch im Wort. Erlaubt nur, wo der Browser einen Trennstrich zeichnet (weiches Trennzeichen &shy;
+        // oder hyphens: auto mit Wörterbuch) oder nach einem Bindestrich/Schrägstrich im Text. Der gezeichnete Strich steht nicht im Text,
+        // Chrome meldet ihn aber als Rechteck des Zeichens an der Trennstelle noch in der alten Zeile (Messung 12.12.2026: „Grundsiche-“ /
+        // „rungsgeld“ – das „r“ hat je ein Rechteck in beiden Zeilen, beim Notumbruch ohne Strich nicht). Darum wird je Zeichen gemessen:
+        // Jeder Zeilenwechsel im Wort braucht ein Zeichen mit Rechtecken in beiden Zeilen (Strich gezeichnet) oder ein „-“/„/“ davor.
+        // hyphens: auto allein gilt nicht mehr als erlaubt: ohne Wörterbuch bricht der Browser dort ohne Strich (Notumbruch).
         if (tops.length > 1) {
-          const hy = getComputedStyle(n.parentElement).hyphens;
-          // Wörter mit Bindestrich, Schrägstrich oder weichem Trennzeichen (&shy;, U+00AD; Chrome zeichnet dort beim Umbruch einen Trennstrich)
-          // dürfen nur dort umbrechen: jedes Teilstück muss ganz in einer Zeile stehen (Umbruch genau an einer Trennstelle). Gemessen wird je
-          // Teilstück.
-          const teile = wort.split(/(?<=[-‐‑/\u00ad])/);
-          let erlaubt = false;
-          if (teile.length > 1) {
-            let pos = m.index; erlaubt = true;
-            // Nach einer weichen Trennstelle meldet Chrome den gezeichneten Trennstrich als Rechteck des nächsten Zeichens (noch in der alten
-            // Zeile): dort ab dem zweiten Zeichen messen (Bildschirmfoto 12.12.2026: „Schwerbehin- / dertenausweis“).
-            let nachWeich = false;
-            for (const t of teile) { const r2 = document.createRange(); const ab = nachWeich && t.length > 1 ? 1 : 0; r2.setStart(n, pos + ab); r2.setEnd(n, pos + t.replace(/\u00ad$/, '').length); pos += t.length; nachWeich = /\u00ad$/.test(t); if (new Set([...r2.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top / 4))).size > 1) erlaubt = false; }
+          const zz = [];
+          for (let i = 0; i < wort.length; i++) {
+            const r1 = document.createRange(); r1.setStart(n, m.index + i); r1.setEnd(n, m.index + i + 1);
+            zz.push(new Set([...r1.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top / 4))));
+          }
+          // Zeilen-Schlüssel, die nur durch Rundung um 1 abweichen, sind dieselbe Zeile
+          const roh = [...new Set(zz.flatMap((x) => [...x]))].sort((a, b) => a - b), zu = new Map();
+          roh.forEach((k, i) => zu.set(k, i && k - roh[i - 1] <= 1 ? zu.get(roh[i - 1]) : k));
+          zz.forEach((x, i) => { zz[i] = new Set([...x].map((k) => zu.get(k))); });
+          const zeilenW = [...new Set(zu.values())].sort((a, b) => a - b);
+          let erlaubt = zeilenW.length > 1;
+          for (let k = 0; k + 1 < zeilenW.length && erlaubt; k++) {
+            const a = zeilenW[k], b2 = zeilenW[k + 1];
+            const strich = zz.some((x) => x.has(a) && x.has(b2));
+            const erstes = zz.findIndex((x) => x.has(b2) && !x.has(a));
+            let vor = erstes - 1; while (vor >= 0 && /\u00ad/.test(wort[vor])) vor--;
+            const explizit = erstes > 0 && vor >= 0 && /[-‐‑/]/.test(wort[vor]) && zz[vor].has(a);
+            if (!strich && !explizit) erlaubt = false;
           }
           // Nutzereingabe ([data-eingabe], z. B. Name einer Frist) mit überlangem Einzelwort (breiter als die ganze Zeile): Notumbruch ist
           // richtig. Gemessen mit der Schrift des Elements gegen die Innenbreite der Überschrift; Wörter, die in eine Zeile passen würden, und
@@ -184,7 +193,7 @@ function pruefen(opt) {
             const breit = cv.measureText(wort.replace(/\u00ad/g, '')).width + (parseFloat(cs.letterSpacing) || 0) * wort.length;
             if (innen > 0 && breit > innen) erlaubt = true;
           }
-          if (!erlaubt && hy !== 'auto') out.push({ art: 'wortumbruch', text: 'Umbruch mitten im Wort „' + wort + '“ in ' + name(h) });
+          if (!erlaubt) out.push({ art: 'wortumbruch', text: 'Umbruch mitten im Wort „' + wort.replace(/\u00ad/g, '') + '“ ohne Trennstrich in ' + name(h) });
         }
         const top = Math.round(rects[0].top / 4);
         let z = zeilen.find((x) => x.top === top); if (!z) { z = { top, woerter: [] }; zeilen.push(z); }
@@ -312,6 +321,7 @@ if (require.main === module) (async () => {
   for (const lang of SPRACHEN) {
     for (const breite of BREITEN) {
       const ctx = await browser.newContext({ viewport: { width: breite, height: HOEHE }, deviceScaleFactor: 1, locale: 'de-DE', hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+      await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js)
       await ctx.addInitScript(([lang]) => {
         try {
           if (sessionStorage.getItem('bv.init')) return; // nur beim ersten Laden setzen (Seite wird je Ansicht neu geladen, Zustand je Ansicht unten)

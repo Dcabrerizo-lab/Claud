@@ -91,3 +91,4 @@ node test/pruefbibliothek/inhalte-quellen.js
 node test/pruefbibliothek/inhalte-store.js
 node test/pruefbibliothek/inhalte-recht.js
 node test/pruefbibliothek/inhalte-brief.js
+node test/test-trennstellen.js

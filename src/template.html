@@ -1019,7 +1019,7 @@
   .aufgabe > details > summary { display: flex; gap: 10px; align-items: center; min-height: 56px; padding: 10px 16px; cursor: pointer; list-style: none; font-weight: 700; }
   .aufgabe > details > summary::-webkit-details-marker { display: none; }
   .aufgabe > details > summary::before { content: counter(auf); flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: .9em; }
-  .auf-titel { flex: 1; min-width: 0; hyphens: none; overflow-wrap: anywhere; }
+  .auf-titel { flex: 1; min-width: 0; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; }
   .auf-status { flex: 0 1 auto; min-width: 0; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); max-width: 40%; text-align: end; overflow-wrap: anywhere; }
   .auf-status.ok { color: var(--ok); font-weight: 700; }
   .auf-status.fehlt { color: var(--bad); font-weight: 700; }
@@ -1040,7 +1040,7 @@
   .pick-spaeter { margin-top: 4px; }
   .ant-zeile { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 6px; }
   .ant-zeile:first-child { border-top: 0; padding-top: 0; }
-  .ant-zeile h4 { margin: 0; font-size: var(--fs-m); hyphens: none; overflow-wrap: anywhere; }
+  .ant-zeile h4 { margin: 0; font-size: var(--fs-m); hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; }
   .ant-zeile p { margin: 0; }
   .ant-zeile .form-link { margin: 0; }
   .ant-an.fehlt { color: var(--bad); }
@@ -1480,8 +1480,9 @@
   .hint, .small, .legende, .info, .card .desc, .card .zust, .recht, .msg, .notice, .warn, .mietgrenze, .eb-hinweis, .foot, .es-wo,
   .pp .small, .pp .muted, .sc-erkl > summary, .el-ks-ws { font-size: var(--fs-s); }
   .stand, .sc-tag, .pa-amt, .zeile-st, .presets-label, .pi-kopf, .pi thead th { font-size: var(--fs-xs); }
-  /* Keine automatische Worttrennung in Überschriften, Plaketten, Knöpfen und Kacheln (nur weiche Trennzeichen im Text) */
-  h1, h2, h3, h4, legend, summary, .pill, .btn, .linkbtn, .chip, .zeile-txt b, .hero-los, .frist-wann { hyphens: none; -webkit-hyphens: none; }
+  /* Keine automatische Worttrennung in Überschriften, Plaketten, Knöpfen und Kacheln, nur an weichen Trennzeichen (&shy;, src/trennung.js):
+     manual statt none, denn none schaltet auch die weichen Trennzeichen ab (Prüfbibliothek 12.12.2026, 320 px) */
+  h1, h2, h3, h4, legend, summary, .pill, .btn, .linkbtn, .chip, .zeile-txt b, .hero-los, .frist-wann { hyphens: manual; -webkit-hyphens: manual; }
   h1, h2, h3, h4, legend { overflow-wrap: break-word; }
   /* Arabische Schrift (ar, fa, ps): höhere Zeilen in Überschriften */
   [dir="rtl"] :is(h1, h2, h3, h4, legend, .sk-txt b, .uk-karte b) { line-height: 1.45; }
