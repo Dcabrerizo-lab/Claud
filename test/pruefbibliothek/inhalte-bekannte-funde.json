@@ -54,17 +54,6 @@
    ],
    "fundstelle": "Gebaute Datei SoLo Pflege & Rente enthält CSV-Ausgabe (src/schulden.js/haushalt.js: text/csv) und Profi-Lizenz (erweiterungen/profi.js: lotse.profi); datenschutz-pflege(-ios).html nennt beides nicht. Entweder in der Variante nicht erreichbar machen/ausbauen oder Datenschutzerklärung ergänzen (Vertriebsreife 12.12.2026: Lizenzfeld in Pflege, Datenschutzerklärung unvollständig)",
    "seit": "2026-12-12"
-  },
-  {
-   "id": "datum",
-   "test": "pb-brief",
-   "liste": [
-    "Wochentag",
-    "Monat abgekürzt „1. Dez. 2026“",
-    "Monat abgekürzt ohne Punkt „01. Dez 2026“"
-   ],
-   "fundstelle": "erweiterungen/brief-lesen.js datumNorm()/lies(): Briefdatum mit Wochentag („Dienstag, 1. Dezember 2026“) und abgekürztem Monat („1. Dez. 2026“, „01. Dez 2026“) wird nicht erkannt (datum = null; Nutzer muss es selbst eintragen)",
-   "seit": "2026-12-12"
   }
  ]
 }

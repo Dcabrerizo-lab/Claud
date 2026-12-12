@@ -18,10 +18,22 @@ const D = [
   ['„den …“', 'Erlangen, den 01.12.2026'],
   ['Monat abgekürzt „1. Dez. 2026“', 'Datum: 1. Dez. 2026'],
   ['Monat abgekürzt ohne Punkt „01. Dez 2026“', 'Datum: 01. Dez 2026'],
-  ['Großbuchstaben „1. DEZEMBER 2026“', 'Erlangen, 1. DEZEMBER 2026']
+  ['Großbuchstaben „1. DEZEMBER 2026“', 'Erlangen, 1. DEZEMBER 2026'],
+  ['Wochentag und Monat abgekürzt', 'Dienstag, 1. Dez. 2026'],
+  ['Wochentag abgekürzt nach „Datum:“', 'Datum: Di., 01.12.2026'],
+  ['Ort, Wochentag, zweistelliges Jahr', 'Erlangen, Di, 01.12.26'],
+  ['„Sept.“-Form (anderer Monat)', 'Datum: 1. Sept. 2026', '2026-09-01'],
+  ['„Mrz“-Form (anderer Monat)', 'Datum: 1. Mrz 2026', '2026-03-01']
 ];
 const fD = [];
-for (const [name, zeile] of D) { const r = L.lies(kopf(zeile) + 'Bescheid\nSehr geehrte Frau Muster,', 'jc').datum; if (r !== '2026-12-01') fD.push(`${name}: „${zeile}“ → ${r}`); }
+for (const [name, zeile, soll = '2026-12-01'] of D) { const r = L.lies(kopf(zeile) + 'Bescheid\nSehr geehrte Frau Muster,', 'jc').datum; if (r !== soll) fD.push(`${name}: „${zeile}“ → ${r}`); }
+// Abgekürzter Monat auch in Fristen („bis zum 15. Dez. 2026“), und kein Wochentag macht aus einem Zeitraum ein Briefdatum
+{
+  const f = L.frist(kopf('Datum: 01.12.2026') + 'Bitte reichen Sie die Unterlagen bis zum 15. Dez. 2026 ein.');
+  if (!f || (f.frist || f) !== '15.12.2026') fD.push('Frist „bis zum 15. Dez. 2026“ → ' + JSON.stringify(f));
+  const z = L.lies(kopf('Bewilligungszeitraum: Montag, 01.12.2026 bis 31.05.2027') + 'Bescheid\nSehr geehrte Frau Muster,', 'jc').datum;
+  if (z) fD.push('Zeitraum mit Wochentag als Briefdatum gelesen → ' + z);
+}
 pruefe('datum', `[pb-brief-datum] Briefdatum in ${D.length} weiteren Schreibweisen erkannt (1. Dezember 2026)`, fD);
 
 const A = [

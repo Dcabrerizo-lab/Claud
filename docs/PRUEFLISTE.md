@@ -1040,5 +1040,5 @@ Bekannte Funde stehen in `test/pruefbibliothek/inhalte-bekannte-funde.json` (GEL
 | CSV-Ausgaben mit Formelschutz | ✓ | `pb-csv` |
 | Keine Fremdverbindungen in allen drei Fassungen | ✓ | `pb-netz` |
 | Startgröße der Start-Version unter 3 MB | ✓ | `pb-startgroesse` |
-| Briefdatum in weiteren Schreibweisen (Wochentag, Monat abgekürzt, ohne führende Null) | ◐ | `pb-brief-datum` |
+| Briefdatum in weiteren Schreibweisen (Wochentag, Monat abgekürzt „Dez.“/„Dez“/„Sept.“/„Mrz“, ohne führende Null, zweistelliges Jahr); abgekürzter Monat auch in Fristen | ✓ | `pb-brief-datum` |
 | Briefe ohne Entscheidung (Anhörung, Mitwirkung, Einladung, Erinnerung) sind kein Bescheid | ✓ | `pb-brief-art` |
