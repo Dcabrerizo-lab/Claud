@@ -18,7 +18,7 @@
 // nicht rot. Passt so ein Punkt wieder, ist der Test rot (Eintrag entfernen). Fälle mit "bekannterFehler" in der Fallbibliothek (Fehler der
 // Rechnung, nicht der Anzeige) melden ihre Sollwert-Abweichung ebenfalls nur.
 // Nicht geprüft: Sollwert „pflegegrad“ (Pflege-Einschätzung, keine Karte der Ergebnisliste; Rechnung in test/test-fallbibliothek.js).
-// Läuft ohne Internet, etwa 20–60 s. Aufruf: node test/test-fallbibliothek-oberflaeche.js [--nur F01,F02] [--fassung voll]
+// Läuft ohne Internet, etwa 1,5 min bei 200 Fällen. Aufruf: node test/test-fallbibliothek-oberflaeche.js [--nur F01,F02] [--fassung voll]
 'use strict';
 const { JSDOM } = require('jsdom');
 const { render } = require('../scripts/build.js');
@@ -42,6 +42,20 @@ const BEKANNT = {
   '*|start|einfach:fremdzustand:rohschluessel': PFLEGEORT_SOLO,
   '*|voll|einfach:fremdzustand:rohschluessel': PFLEGEORT_SOLO
 };
+
+// Bekannte Du-Texte in SoLo Pflege & Rente (Sie-Form): Muster des sichtbaren Textes und Fundstelle (Schlüssel, Datei). Andere Du-Texte bleiben rot.
+const BEKANNT_DU = [
+  { muster: /(Sozialamt|Elterngeldstelle) deines Kreises oder deiner Stadt|das Sozialamt deines Kreises oder deiner Stadt sagt dir/,
+    wo: 'Zuständige Stelle aus Rules.zustLand (Länder außer BY ohne eigenen Eintrag): src/rules.js ZUST_LAND hzp._ und blh._ „Sozialamt deines Kreises oder deiner Stadt“ ' +
+      '(ebenso Du-Form: ausweis._, blindengeld._, elterngeld._, wbs._) – fester deutscher Text im Code ohne Sie-Fassung; erscheint in der Kopfzeile der Karte (zeile2 in src/app.js) und in „Zuständig“ (zustKurz)' },
+  { muster: /^Sobald du (Arbeitslosengeld|Krankengeld) bekommst/,
+    wo: 'Einfache Sprache: t.zuk.alg und t.zuk.kg in src/lang/einfach/b.json (Du-Form); src/lang/sie/einfach.json hat dafür keine Sie-Fassung' },
+  { muster: /^Danach hast du wahrscheinlich kein Recht mehr darauf/,
+    wo: 'Einfache Sprache: t.zuk.nein in src/lang/einfach/g.json (Du-Form); keine Sie-Fassung in src/lang/sie/einfach.json' },
+  { muster: /^Beantrage zuerst Arbeitslosengeld/,
+    wo: 'Einfache Sprache: z.zuk.alg in src/lang/einfach/c.json (Du-Form); keine Sie-Fassung in src/lang/sie/einfach.json' }
+];
+const duGesehen = new Map(); // Muster -> Fälle
 
 let n = 0, rot = 0;
 const gelb = [], hinweise = [];
@@ -78,11 +92,15 @@ function zuApp(e) {
     const h = liste[0];
     s['ek' + i + 'Art'] = h.art;
     if (MIT_NETTO.includes(h.art)) { s['ek' + i + 'Brutto'] = h.b; s['ek' + i + 'Netto'] = h.n == null ? '' : h.n; } else s['ek' + i + 'Netto'] = h.b == null ? '' : h.b;
+    // Weitere Einkommen gleicher Art (z. B. zwei Minijobs) tippt man zusammen ins Feld „zweites Einkommen“ (es hat nur einen Betrag)
+    const rest = [];
+    liste.slice(1).forEach((x) => { const g = rest.find((y) => y.art === x.art); if (g) g.b = (Number(g.b) || 0) + (Number(x.b) || 0); else rest.push({ art: x.art, b: x.b }); });
+    liste = [h].concat(rest);
     if (liste[1]) {
       if (!EK_ZWEIT.includes(liste[1].art)) grenzen.push('zweites Einkommen „' + liste[1].art + '“ hat kein Feld in der App');
       s['ek' + i + 'bArt'] = liste[1].art; s['ek' + i + 'bBetrag'] = liste[1].b;
     }
-    if (liste.length > 2) grenzen.push('mehr als zwei Einkommen je Person (die App hat zwei Felder)');
+    if (liste.length > 2) grenzen.push('mehr als zwei Arten von Einkommen je Person (die App hat zwei Felder)');
   };
   if (Array.isArray(e.einkommen)) {
     if (e.einkommen.some((x) => x.p && x.p !== 1 && x.p !== 2)) grenzen.push('Einkommen einer dritten Person');
@@ -114,6 +132,8 @@ const sauber = (x) => String(x || '').replace(/[  ]/g, ' ').replace(/[⁦-⁩
 const BETRAG_RE = /(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?) ?€/g;
 const zahlen = (txt) => [...sauber(txt).matchAll(BETRAG_RE)].map((m) => Number(m[1].replace(/\./g, '').replace(',', '.')));
 const euro = (v) => { const c = Math.round(v * 100) % 100 !== 0; return v.toLocaleString('de-DE', { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: c ? 2 : 0 }) + ' €'; };
+const zahlDe = (v) => Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100).replace('.', ',');
+const zahlImText = (txt, v) => new RegExp('(^|[^\\d.,])' + zahlDe(v).replace(/[.,]/g, '[.,]') + '(?![\\d]|[.,]\\d)').test(txt);
 const KAPUTT = /\bundefined\b|\bNaN\b|\bnull\b|\bInfinity\b|\[object \w+\]|\{[a-zA-Z]\w*\}/;
 // Blöcke mit Text (verschachtelte doppelt, das schadet nicht): auch zugeklappte Teile („Mehr dazu“, „Wahrscheinlich nicht passend“)
 const BLOCK = 'h2, h3, h4, p, li, summary, button, a, .head2, .pill, .desc, .weg-betrag, td, th, label';
@@ -290,11 +310,15 @@ function fallPruefen(a, fassung, f, rechentag, roh, einfach) {
     // Werte und Bedarf des Sollwerts stehen sichtbar in der Karte (unter „Mehr dazu“)
     const text = textVon(karten[id]);
     const s = f.erwartet[id];
-    const werte = (s.werte || []).map((x) => { const t = res[id].tx.find((y) => y[0] === x.text); const v = t && t[1] && t[1][x.feld]; return [x.text + '.' + x.feld, v && typeof v === 'object' ? v.eur : v]; });
-    if (s.bedarf != null) { const t = res[id].tx.find((x) => x[1] && x[1].bedarf && typeof x[1].bedarf.eur === 'number'); werte.push(['bedarf', t ? t[1].bedarf.eur : null]); }
+    // Wert wie t() in src/app.js ihn zeigt: { eur } als Betrag (Fmt.euro), sonst Zahl (ganze Zahl wie sie ist, sonst Fmt.zahl: „10,8“),
+    // z. B. Monate, Tage, Wochen, Prozent, Jahre
+    const werte = (s.werte || []).map((x) => { const t = res[id].tx.find((y) => y[0] === x.text); return [x.text + '.' + x.feld, t && t[1] ? t[1][x.feld] : null]; });
+    if (s.bedarf != null) { const t = res[id].tx.find((x) => x[1] && x[1].bedarf && typeof x[1].bedarf.eur === 'number'); werte.push(['bedarf', t ? t[1].bedarf : null]); }
     for (const [name, v] of werte) {
-      if (typeof v !== 'number') continue; // fehlt in der Rechnung: meldet der Sollwert-Vergleich
-      pruefe(f.id, fassung, T + 'wert-sichtbar:' + id + ':' + name, text.includes(euro(v)), euro(v) + ' steht nicht in der Karte', nichtEingebbar);
+      const istEuro = v && typeof v === 'object' && typeof v.eur === 'number';
+      if (!istEuro && typeof v !== 'number') continue; // fehlt in der Rechnung: meldet der Sollwert-Vergleich
+      const da = istEuro ? text.includes(euro(v.eur)) : zahlImText(text, v);
+      pruefe(f.id, fassung, T + 'wert-sichtbar:' + id + ':' + name, da, (istEuro ? euro(v.eur) : zahlDe(v)) + ' steht nicht in der Karte', nichtEingebbar);
     }
   }
   // 4. Ganzes Ergebnis: keine Rohschlüssel, nichts Kaputtes; Pflege: Sie-Form
@@ -307,7 +331,12 @@ function fallPruefen(a, fassung, f, rechentag, roh, einfach) {
     // kürzeste Blöcke mit Du zuerst (der Satz selbst, nicht die ganze Karte)
     // nur Sätze und kleine Blöcke: die Erkennung von Imperativen am Satzanfang (hatImperativ) ist für zusammengeklebte Karten nicht gedacht
     const klein = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards'), d.getElementById('together')], true);
-    const du = [...new Set(klein.filter((x) => S.hatDu(x)))].sort((x, y) => x.length - y.length);
+    const duAlle = [...new Set(klein.filter((x) => S.hatDu(x)))].sort((x, y) => x.length - y.length);
+    // bekannte Du-Texte gelb (Fundstelle oben in BEKANNT_DU); ein Block ist bekannt, wenn er einen bekannten Satz enthält und sonst kein Du
+    const bekanntIn = (x) => BEKANNT_DU.find((b) => b.muster.test(x) || x.split(/(?<=[.!?])\s+/).some((satz) => b.muster.test(satz)));
+    const ohneBekannte = (x) => x.split(/(?<=[.!?])\s+/).filter((satz) => !BEKANNT_DU.some((b) => b.muster.test(satz))).join(' ').replace(new RegExp(BEKANNT_DU.map((b) => b.muster.source).join('|'), 'g'), '');
+    const du = duAlle.filter((x) => !bekanntIn(x) || S.hatDu(ohneBekannte(x)));
+    duAlle.forEach((x) => { const b = bekanntIn(x); if (b) { const l = duGesehen.get(b) || new Set(); l.add(f.id + (einfach ? ' (Einfach)' : '')); duGesehen.set(b, l); } });
     pruefe(f.id, fassung, T + 'du', du.length === 0, 'Du-Anrede: ' + du.slice(0, 2).map((x) => '„' + x.slice(0, 200) + '“').join(' | '));
   }
   pruefe(f.id, fassung, T + 'ergebnis-da', Object.keys(karten).length > 0, 'keine Karte gezeichnet');
@@ -382,6 +411,10 @@ function fallPruefen(a, fassung, f, rechentag, roh, einfach) {
   for (const k of Object.keys(BEKANNT)) {
     if (!FASSUNGEN.includes(k.split('|')[1]) || bekanntGesehen.has(k)) continue;
     if (bekanntGeprueft.has(k)) { n++; rot++; console.log('FAIL [fb-oberflaeche] bekannter Fehler ' + k + ' tritt nicht mehr auf – Eintrag in BEKANNT entfernen'); } else if (!NUR) { n++; rot++; console.log('FAIL [fb-oberflaeche] BEKANNT-Eintrag ' + k + ' passt zu keiner Prüfung (Fall/Fassung/Prüfung umbenannt?)'); }
+  }
+  for (const b of BEKANNT_DU) {
+    if (duGesehen.has(b)) gelb.push('Du-Anrede in SoLo Pflege & Rente „' + b.muster.source.slice(0, 60) + '“ – ' + b.wo + ' – Fälle: ' + [...duGesehen.get(b)].join(', '));
+    else if (!NUR && FASSUNGEN.includes('pflege')) { n++; rot++; console.log('FAIL [fb-oberflaeche] bekannter Du-Text „' + b.muster.source + '“ kommt nicht mehr vor – Eintrag in BEKANNT_DU entfernen'); }
   }
   if (hinweise.length) { console.log('\nHinweise (nicht rot):'); [...new Set(hinweise)].forEach((x) => console.log('  - ' + x)); }
   if (gelb.length) { console.log('\nBekannte Fehler (gelb, nicht rot):'); gelb.forEach((x) => console.log('  - ' + x)); }
