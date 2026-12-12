@@ -1,0 +1,55 @@
+name: Fallbibliothek Mutationsmessung
+
+# Wie viele absichtlich eingebaute Fehler findet die Fallbibliothek (test/test-fallbibliothek.js) allein?
+# tools/fallbibliothek-abdeckung.js: Fehler aus tools/mutationstest.js plus automatisch erzeugte (Werte der Tabelle R ±1/×1,1,
+# Vergleiche < ↔ <=, > ↔ >=; Stichprobe FB_MUT_ANZAHL mit festem Seed), Grenzen-Inventar und Karten-Abdeckung.
+# Ergebnis: docs/FALLBIBLIOTHEK-ABDECKUNG.md als Artefakt, Überlebende im Log. Rot, wenn eine Quote unter den Mindestwert in
+# test/fallbibliothek/abdeckung-mindest.json fällt. Nicht in der PR-CI (Läufer sind knapp): von Hand, sonntags und bei Push auf main
+# mit Änderung an den Fällen oder an src/rules.js. Dauer etwa 3 bis 6 Minuten. Übersicht: docs/PRUEFUNGEN.md, Abschnitt „Fallbibliothek“.
+on:
+  workflow_dispatch:
+    inputs:
+      anzahl:
+        description: 'Zahl der eigenen Fehler (Stichprobe, 0 = alle)'
+        default: '1500'
+  schedule:
+    - cron: '17 3 * * 0'   # sonntags, nach den schweren Tests
+  push:
+    branches: [main]
+    paths: ['test/fallbibliothek/**', 'src/rules.js', 'tools/fallbibliothek-abdeckung.js', 'tools/mutationstest.js', '.github/workflows/fallbibliothek-mutation.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fallbibliothek-mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  messung:
+    name: Mutationsmessung Fallbibliothek
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Fallbibliothek gegen eingebaute Fehler
+        env:
+          FB_MUT_ANZAHL: ${{ inputs.anzahl || '1500' }}
+        run: |
+          set -o pipefail
+          node tools/fallbibliothek-abdeckung.js | tee messung.log
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          if [ -f docs/FALLBIBLIOTHEK-ABDECKUNG.md ]; then sed -n '1,/^## a)/p' docs/FALLBIBLIOTHEK-ABDECKUNG.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: fallbibliothek-abdeckung
+          path: |
+            docs/FALLBIBLIOTHEK-ABDECKUNG.md
+            messung.log
+          if-no-files-found: ignore

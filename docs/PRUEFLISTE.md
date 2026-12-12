@@ -867,6 +867,7 @@ Brief prüfen → Jobcenter, Sozialamt oder „Anderer Brief oder Formular“ (B
 | Pflege-Gegenrechnung: feste Grenzfälle der unabhängigen Referenz (§ 15 SGB XI mit Anlagen 1 und 2) stimmen mit der App überein | ✓ | `fest` |
 | Pflege-Gegenrechnung: Beträge je Pflegegrad (§§ 36, 37, 41, 42a, 45b, 40 SGB XI, Stand 2026) in App und Referenz gleich | ✓ | `Betrag` |
 | Pflege-Gegenrechnung: jeder Pflegegrad und jede Altersgruppe kommt in den Zufallsfällen vor | ✓ | `Abdeckung` |
+| Fallbibliothek: Abdeckung sinkt nicht (Grenzen mit Fällen auf beiden Seiten, Leistungskarte × Einstufung je Fassung gegen `test/fallbibliothek/abdeckung-mindest.json`); Mutationsmessung findet ihre Fehler | ✓ | `fb-abdeckung` |
 
 ## Prüfvermerk (03.12.2026) – unabhängige Prüfung PR #271 (Verbands-Funde, Marken `vb-*`)
 
