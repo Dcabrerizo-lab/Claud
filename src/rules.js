@@ -232,6 +232,18 @@ const Rules = (function () {
     // BB 443,03 € (§ 3 Abs. 1 LTeilhGG: 425 € + Rentenanpassung 1.7.2026; unter 18: 221,51 €), HB 559,73 € (unter 18: 279,87 €),
     // HH 724,99 € (alle Alter), SL 460 € seit 1/2026 (unter 18: 327 €; auch down-syndrom.org 29.1.2026), ST 479,96 € (unter 18: 333,32 €),
     // TH 472 € seit 1.7.2023 (alle Alter; ThürSinnbGG, 8. Änderungsgesetz; amtlich bestätigt durch FIM-Leistungsbeschreibung Thüringen).
+    // Amtliche Fundstellen (Suche 12.12.2026, Fable-Rechtsprüfung F716–F749):
+    //  BB: § 3 Abs. 1 LTeilhGG (https://bravors.brandenburg.de/gesetze/lteilhgg, Abruf 12.12.2026): 425 € / unter 18 212,50 €, jährlich zum 1.7.
+    //      wie der aktuelle Rentenwert angepasst, erstmals 1.7.2026 -> 443,03 € / 221,51 € (Faktor 1,0424; Betrag selbst nur DBSV/betanet).
+    //  HB: FIM-Leistung Bremen „Landespflegegeld für blinde und schwerstbehinderte Menschen“ (https://fimportal.de/api/v0/xzufi-services/S100003/
+    //      S1000030000242380/de/pdf, freigegeben 29.06.2024, Abruf 12.12.2026): 517,61 € / unter 18 258,81 € (Stand 2024); mit den Rentenanpassungen
+    //      2025 und 2026 ergeben sich die 559,73 € / 279,87 € von DBSV/betanet (Abweichung höchstens 1 Cent).
+    //  ST: FIM-Leistung Sachsen-Anhalt „Blindengeld beantragen“ (https://fimportal.de/api/v0/xzufi-services/L100008/7292076/de/pdf, freigegeben
+    //      30.05.2025, Abruf 12.12.2026): bis 460,44 € / unter 18 bis 319,76 € ab 1.7.2025; angepasst zum 1.7.2026 = 479,96 € / 333,32 € (DBSV/betanet).
+    //  HH, SL, SH: KEIN amtlicher Beleg des Betrags gefunden (hamburg.de „Blindengeld beantragen“ nennt nur das HmbBlinGG, Stand 11.12.2026;
+    //      Landesrechtsportale SL/HH nicht abrufbar). SH: Landesseite 300 € (Stand 01.03.2024, veraltet); Landtag SH Drs. 20/2782 (11.12.2024):
+    //      +25 € beschlossen; Plenarprotokoll 20/121 (18.06.2026): „zum 1. April dieses Jahres … erneut erhöht“ (ohne Betrag). Die 350 € sind damit
+    //      plausibel (300 + 25 + 25), amtlich aber nicht belegt. Beträge bleiben nach Vorgabe David 26.11.2026 (zwei Fachseiten); Entscheidung offen.
     // Nur NW ohne festen Betrag (altersabhängig: unter 60 Höhe der Blindenhilfe, ab 60 473 €) -> Spanne.
     landBlind: { von: 350, bis: 952, land: { BW: 410, BE: 761.54, BB: 443.03, HB: 559.73, HH: 724.99, HE: 818.65, MV: 430, NI: 450, RP: 410, SL: 460, SN: 380, ST: 479.96, SH: 350, TH: 472 },
       // Kinder unter 18 (bhPerson „minder“), Nachprüfung Fable Nr. 7, 27.11.2026: DBSV-Länderseiten Stand 1.7.2026 und betanet Stand 28.7.2026
