@@ -99,6 +99,8 @@ for t in iptables ip6tables; do
   if adb shell "$t -w -I OUTPUT 1 ! -o lo -m owner --uid-owner $APPUID" >/dev/null 2>&1; then IPT=$((IPT + 1)); fi
 done
 adb shell "iptables -w -I OUTPUT 1 ! -o lo -m owner --uid-owner 0" >/dev/null 2>&1 || true
+# IPv6-Kontrollregel für root: bestätigt, dass auch die ip6tables-Regeln zählen (Voraussetzung der Ausnahme IPV6_PROBE in tools/netz-auswertung.js)
+adb shell "ip6tables -w -I OUTPUT 1 ! -o lo -m owner --uid-owner 0" >/dev/null 2>&1 || true
 log "iptables_regeln=$IPT"
 zaehler() { for t in iptables ip6tables; do echo "## $t"; adb shell "$t -w -L OUTPUT -v -n -x" 2>&1 | tr -d '\r'; done; }
 zaehler > "$OUT/iptables-vorher.txt"
@@ -153,6 +155,15 @@ for versuch in 1 2 3; do
   k=$(kontrolle_pakete); log "kontroll_ping_versuch_$versuch=$k"
   [ "${k:-0}" -gt 0 ] && break
   sleep 5
+done
+# IPv6-Kontrolle (root): Ping an den IPv6-Router des Emulators (fec0::2) bzw. an alle Router der Mobilfunk-Schnittstelle (Multicast ff02::2,
+# verlässt das Gerät nicht über das Internet). Zählt die ip6tables-Kontrollregel nichts, gilt die Ausnahme IPV6_PROBE nicht (Befund bleibt).
+kontrolle6_pakete() { adb shell "ip6tables -w -L OUTPUT -v -n -x" 2>/dev/null | tr -d '\r' | awk '/owner UID match 0( |$)/ { s += $1 } END { print s + 0 }'; }
+for versuch in 1 2; do
+  adb shell "ping6 -c 2 -W 2 fec0::2" >/dev/null 2>&1 || adb shell "ping6 -c 2 -W 2 -I eth0 ff02::2" >/dev/null 2>&1 || true
+  k6=$(kontrolle6_pakete); log "kontroll_ping6_versuch_$versuch=$k6"
+  [ "${k6:-0}" -gt 0 ] && break
+  sleep 3
 done
 zaehler > "$OUT/iptables-nachher.txt"
 adb shell dumpsys netstats --poll >/dev/null 2>&1
