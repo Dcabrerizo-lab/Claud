@@ -73,6 +73,16 @@ async function sitzung(browser, f, opt) {
   if (opt.einfach) basis['lotse.einfachSprache'] = '1';
   await ctx.addInitScript(([lage, basis]) => {
     window.__fvLage = new Function('return (' + lage + ')()');
+    // Speicher für die nächste Seite (geheZu): im selben Dokument vor dem App-Code setzen, übergeben über window.name. Setzt man ihn auf
+    // einer anderen Seite (eigener Renderer), sieht die App unter Last manchmal noch den alten Stand (localStorage wird zwischen Prozessen
+    // verzögert abgeglichen; CI 12.12.2026: „Vorgänge: keiner der 50 Einträge sichtbar“, lokal nachgestellt: beim App-Start stand noch der
+    // verschlüsselte leere Stand der vorigen Seite da). Werkzeug-Effekt, kein App-Fehler.
+    try {
+      if (String(window.name).startsWith('PBSET:')) {
+        const o = JSON.parse(window.name.slice(6)); window.name = '';
+        localStorage.clear(); sessionStorage.clear(); Object.keys(o).forEach((k) => localStorage.setItem(k, o[k]));
+      }
+    } catch (e) { /* about:blank */ }
     // Grundzustand nur, wenn der Speicher leer ist (vor jeder Seite leert geheZu den Speicher und setzt ihn neu)
     try { if (!localStorage.getItem('pb.gesetzt')) { Object.keys(basis).forEach((k) => localStorage.setItem(k, basis[k])); localStorage.setItem('pb.gesetzt', '1'); } } catch (e) { /* about:blank */ }
     window.__fvZurueck = null;
@@ -81,6 +91,8 @@ async function sitzung(browser, f, opt) {
     try { navigator.share = () => Promise.resolve(); navigator.canShare = () => true; } catch (e) { /* schreibgeschützt */ }
   }, [KLICK.lage.toString(), basis]);
   const page = await ctx.newPage();
+  // PB_CPU=n: Rechenleistung wie auf einem langsamen CI-Rechner drosseln (Chrome-Faktor n), um Zeitfehler lokal nachzustellen
+  if (Number(process.env.PB_CPU) > 1) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.PB_CPU) });
   page.on('pageerror', (e) => fehler.push('Skriptfehler: ' + e.message.slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon|net::ERR_FILE_NOT_FOUND|ERR_FAILED|ERR_BLOCKED_BY_CLIENT/.test(m.text())) fehler.push('Konsole: ' + m.text().slice(0, 200)); });
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
@@ -156,6 +168,8 @@ async function geheZu(s, seite, versuch) {
     Object.keys(basis).forEach((k) => localStorage.setItem(k, basis[k]));
     Object.keys(extra || {}).forEach((k) => localStorage.setItem(k, extra[k]));
     localStorage.setItem('pb.gesetzt', '1');
+    // dasselbe noch einmal im Dokument der App vor ihrem Code (Init-Skript in sitzung, über window.name)
+    window.name = 'PBSET:' + JSON.stringify(Object.assign({}, basis, extra || {}, { 'pb.gesetzt': '1' }));
   }, [s.basis, seite.speicher || {}]);
   await page.goto(s.url + (seite.hash ? '#' + seite.hash : ''));
   if (s.schrift) await page.addStyleTag({ content: s.schrift });
