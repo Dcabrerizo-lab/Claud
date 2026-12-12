@@ -2,58 +2,6 @@
  "_hinweis": "Bekannte Funde der Prüfbibliothek Oberfläche (test/pruefbibliothek/oberflaeche-*.js). Steht ein Fund hier, ist er GELB (Test bleibt grün). Neuer Fund = ROT. Steht ein Fund hier, tritt aber in einem Lauf über die genannten Fassungen nicht mehr auf = ROT (behoben: Eintrag löschen). Felder: id, test (Marke), fassungen (Liste oder \"*\"), art, muster (regulärer Ausdruck auf den Fundtext), fundstelle, seit. Behoben wird in src/ von einer Sitzung mit Auftrag, nicht im Prüfzweig.",
  "funde": [
   {
-   "id": "axe-landmark-briefe",
-   "test": "pb-seiten",
-   "fassungen": "*",
-   "art": "axe",
-   "muster": "^axe landmark-unique .*#v-briefe",
-   "fundstelle": "Briefe › „Anderer Brief oder Formular“: zwei Bereiche (Landmarks) mit gleichem Namen; src/template.html Z. 1793 section#v-briefe (aria-labelledby h-briefe) und die Unterseite mit derselben Beschriftung. Mittel (Screenreader: zwei gleich benannte Bereiche)",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "fachwort-pflegesachleistung",
-   "test": "pb-seiten",
-   "fassungen": "*",
-   "art": "fachwort",
-   "muster": "Pflegesachleistung$",
-   "fundstelle": "Pflege › Welche Unterstützung gibt es? › Pflegegrad 1: „Sachleistung“ ohne Erklärung auf der Seite (src/lang/de.json bzw. pflege/de.json, Liste Pflegegrad 1). Gering",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "fachwort-freibetrag-pfaendung",
-   "test": "pb-seiten",
-   "fassungen": [
-    "voll",
-    "pflege"
-   ],
-   "art": "fachwort",
-   "muster": "Freibetrag$",
-   "fundstelle": "Pfändungsrechner, erste Seite (pfaendung/0): „Freibetrag“ ohne Erklärung (src/lang/de.json pf.*). Gering",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "pflege-fachwort-gdb-em-briefe",
-   "test": "pb-seiten",
-   "fassungen": [
-    "pflege"
-   ],
-   "art": "fachwort",
-   "muster": "(Grad der Behinderung|Erwerbsminderung)$",
-   "fundstelle": "Pflege › Brief bekommen: Unterzeilen der Absender „Grad der Behinderung, Schwerbehindertenausweis“, „Rentenbescheid, Erwerbsminderungsrente“ ohne Erklärung; Erwerbsminderung auch in „Was steht mir zu?“ › Geld zum Leben (sen/grp1). Gering",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "pflege-fachwort-entlastungsbetrag",
-   "test": "pb-seiten",
-   "fassungen": [
-    "pflege"
-   ],
-   "art": "fachwort",
-   "muster": "Entlastungsbetrag$",
-   "fundstelle": "Pflege › Was steht mir zu? › Pflege (sen/grp0): „Entlastungsbetrag“ ohne Erklärung. Gering",
-   "seit": "2026-12-12"
-  },
-  {
    "id": "pflege-wortzahl",
    "test": "pb-seiten",
    "fassungen": [
@@ -86,35 +34,6 @@
    "art": "suche",
    "muster": "^Vorgänge: .* ohne Suche",
    "fundstelle": "Mein Ordner › Gespeicherte Vorgänge/Einträge: 50 Einträge ohne Suche/Filter (Entwurfs-Prüfliste Nr. 2; Beratungsmodus mit vielen Klienten). Mittel",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "schwer-axe-landmark-briefe",
-   "test": "pb-schwer",
-   "fassungen": "*",
-   "art": "axe",
-   "muster": "axe landmark-unique .*#v-briefe",
-   "fundstelle": "wie axe-landmark-briefe (Arabisch, Einfache Sprache)",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "schwer-200-briefe-af",
-   "test": "pb-schwer",
-   "fassungen": "*",
-   "art": "ueberlauf",
-   "muster": "^\\[de-200\\] Seite scrollt seitlich",
-   "fundstelle": "Systemschrift 200 %: Briefe › Anderer Brief oder Formular › Formular erklären (briefe/af) scrollt seitlich um 23 px (Start, Pflege; Voll siehe Lauf). Mittel (große Schrift, 60+)",
-   "seit": "2026-12-12"
-  },
-  {
-   "id": "schwer-320-schwerbehindertenausweis",
-   "test": "pb-schwer",
-   "fassungen": [
-    "voll"
-   ],
-   "art": "wortumbruch",
-   "muster": "^\\[de-320\\] Umbruch mitten im Wort „Schwerbehindertenausweis“",
-   "fundstelle": "Vollversion, 320 px: Kartentitel „Schwerbehindertenausweis und Nachteilsausgleiche“ bricht mitten im Wort um (Ergebnis mit Haushalt; Titel ohne hyphens:auto bzw. weiches Trennzeichen). Gering",
    "seit": "2026-12-12"
   }
  ]

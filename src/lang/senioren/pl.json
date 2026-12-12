@@ -85,8 +85,8 @@
 
   "sen.selbst.h": "Co mi przysługuje?",
   "sen.selbst.lead": "Tę pomoc najczęściej otrzymują osoby na emeryturze lub z pełną niezdolnością do pracy (volle Erwerbsminderung). Sprawdzenie świadczeń pokaże, co pasuje w danej sytuacji.",
-  "sen.selbst.pflege": "Pflegegeld, serwis opiekuńczy i odciążenie przy potrzebie pomocy w codziennym życiu",
-  "sen.selbst.gsa": "Gdy emerytura nie wystarcza: zabezpieczenie podstawowe w starości i przy niezdolności do pracy (Grundsicherung im Alter und bei Erwerbsminderung)",
+  "sen.selbst.pflege": "Pflegegeld i serwis opiekuńczy przy potrzebie pomocy w codziennym życiu. Entlastungsbetrag: pieniądze z Pflegekasse na uznaną pomoc w codziennym życiu, np. w gospodarstwie domowym",
+  "sen.selbst.gsa": "Gdy emerytura nie wystarcza: zabezpieczenie podstawowe w starości i przy niezdolności do pracy (Grundsicherung im Alter und bei Erwerbsminderung). Erwerbsminderung: z powodu choroby lub niepełnosprawności może Pan/Pani na stałe pracować tylko bardzo mało",
   "sen.selbst.wohngeld": "Dodatek mieszkaniowy (Wohngeld), gdy emerytura jest niewiele wyższa niż Grundsicherung",
   "sen.selbst.hzp": "Gdy opieka kosztuje więcej, niż płaci Pflegekasse",
   "sen.selbst.ausweis": "Legitymacja osoby ze znaczną niepełnosprawnością (Schwerbehindertenausweis): ulgi, na przykład bezpłatne przejazdy lub ułatwienia w parkowaniu",

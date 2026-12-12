@@ -16,7 +16,7 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
   // Erst bedienen, wenn die App ihren (verschlüsselten) Speicher geladen hat: sonst setzt das Laden das Beispiel unten wieder zurück
   // (Firefox in den Schweren Tests: „GdB-Frage erst sichtbar …“ fehlgeschlagen, beim Neustart grün)
   await warteAppBereit(p);
-  const card = (name) => p.evaluate((nm) => { const c = [...document.querySelectorAll('#cards .card')].find((x) => x.querySelector('h3').textContent === nm); return c ? { pill: c.querySelector('.pill').className.replace('pill ', ''), text: [...c.querySelectorAll('.body .head2, .body .kern, .body .punkte > li')].map((x) => x.textContent).join(' ').replace(/\u00a0/g, ' '), zust: c.querySelector('.zust').textContent } : null; }, name);
+  const card = (name) => p.evaluate((nm) => { const c = [...document.querySelectorAll('#cards .card')].find((x) => x.querySelector('h3').textContent.replace(/\u00ad/g, '') === nm); return c ? { pill: c.querySelector('.pill').className.replace('pill ', ''), text: [...c.querySelectorAll('.body .head2, .body .kern, .body .punkte > li')].map((x) => x.textContent).join(' ').replace(/\u00a0/g, ' '), zust: c.querySelector('.zust').textContent } : null; }, name);
   const sel = (id, v) => p.selectOption('#' + id, v);
   const geb = async (v) => { await p.fill('#gebJahr', v); await p.press('#gebJahr', 'Tab'); }; // Tab: „change“ rechnet sofort neu (statt 250 ms auf die verzögerte Neuberechnung zu warten)
   const fillNum = async (id, v) => { await p.fill('#' + id, v); await p.press('#' + id, 'Tab'); };

@@ -121,6 +121,11 @@
   var edited = false;
   var $ = function (id) { return document.getElementById(id); };
 
+  // Kartentitel (hyphens: manual): sehr lange deutsche Wörter bekommen weiche Trennstellen (&shy;), damit sie bei 320 px oder großer Schrift
+  // mit Trennstrich statt mitten im Wort umbrechen (Prüfbibliothek Oberfläche 12.12.2026, Fund schwer-320-schwerbehindertenausweis).
+  // Titel stehen in allen Sprachen auf Deutsch (lang="de"). Unsichtbar, solange das Wort in die Zeile passt.
+  var WEICH = [['Schwerbehindertenausweis', 'Schwer\u00adbehin\u00adderten\u00adaus\u00adweis']];
+  function weichTrennen(s) { return WEICH.reduce(function (a, w) { return a.split(w[0]).join(w[1]); }, s); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   // ----- Übersetzung -----
@@ -1442,7 +1447,7 @@
     var hinw = (kartenHinweise[r.id] || []).map(function (z) { return '<p class="karte-hinweis"><span aria-hidden="true">ⓘ </span>' + esc(tL(z[0], z[1])) + '</p>'; }).join('');
     var mehr = (rest.length ? '<ul class="punkte">' + rest.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') + genauerHtml(r) + hinw + rechtHtml(r) + zustHtml(r);
     return '<article class="card auf' + (dim ? ' dim' : '') + '" data-id="' + r.id + '" id="c-' + r.id + '"><details class="karte"><summary>' +
-      '<header><div><h3' + (lang === 'de' ? '' : ' lang="de"') + '>' + esc(r.name) + '</h3>' + (desc ? '<div class="desc">' + esc(desc) + '</div>' : '') + '</div>' +
+      '<header><div><h3' + (lang === 'de' ? '' : ' lang="de"') + '>' + weichTrennen(esc(r.name)) + '</h3>' + (desc ? '<div class="desc">' + esc(desc) + '</div>' : '') + '</div>' +
       '<span class="pill ' + r.level + '"><span aria-hidden="true">' + MARK[r.level] + '</span>' + esc(t('lvl.' + r.level)) + '</span></header>' +
       '<p class="head2">' + esc(beratung ? zeile2(r) : Fmt.ohnePara(zeile2(r))) + '</p><span class="karte-mehr" aria-hidden="true" data-mehr="' + esc(t('karte.mehr')) + '" data-weniger="' + esc(t('karte.weniger')) + '"></span></summary>' +
       '<div class="body"><div class="txt"><p class="kern">' + esc(teile[0] || '') + '</p>' + wgStufeHtml(r) + '</div>' +

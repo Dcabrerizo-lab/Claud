@@ -1054,7 +1054,7 @@ Jede Seite der Seitenkarte (`test/pruefbibliothek/oberflaeche-karte.json`, aus d
 | Jede Unterseite hat einen Weg hinaus (Zurück, Schließen, Leiste unten); Klickweg der Karte führt noch auf die Seite | ✓ | `pb-seiten` |
 | Keine rohen Textschlüssel, kein undefined/NaN/null/{platzhalter}, keine Skript-/Konsolenfehler, keine Netzanfrage | ✓ | `pb-seiten` |
 | Anrede: Pflege ohne Du (`tools/sie-schluessel.js`), Start/Voll ohne Sie-Anrede | ✓ | `pb-seiten` |
-| Fachwörter nur mit erreichbarer Erklärung (Liste `oberflaeche-fachwoerter.json`, erweiterbar) | ◐ (bekannte Funde gelb) | `pb-seiten` |
+| Fachwörter nur mit erreichbarer Erklärung (Liste `oberflaeche-fachwoerter.json`, erweiterbar) | ✓ | `pb-seiten` |
 | Wortzahl je Seite: Pflege höchstens 250 Wörter (streng), Start/Voll 400 (Warnliste); Rundungen und Schriftgrößen aus den CSS-Variablen (Warnliste) | ◐ (Pflege: bekannte Funde gelb) | `pb-seiten` |
 | Listen Fristen, Meine Anträge, Vorgänge mit 0 und 50 Einträgen: kein leerer Kasten, Einträge sichtbar, Suche ab vielen Einträgen, alle Seiten-Prüfungen | ◐ (Suche fehlt: gelb) | `pb-listen` |
 | Jede Seite in 320 px, Systemschrift 200 %, Arabisch (RTL, Schreibrichtung), Einfacher Sprache; Pflege auch Persisch in Sie-Form (schwere Liste, sonntags) | ✓ | `pb-schwer` |

@@ -163,8 +163,11 @@ function pruefen(opt) {
           const hy = getComputedStyle(n.parentElement).hyphens;
           // Wörter mit Bindestrich oder Schrägstrich dürfen dort umbrechen: prüfen, ob der Umbruch genau danach liegt
           const teile = wort.split(/(?<=[-‐‑/])/);
-          let erlaubt = false;
-          if (teile.length > 1) {
+          // Weiches Trennzeichen (&shy;, U+00AD): Chrome trennt dort mit sichtbarem Trennstrich (hyphens: manual/auto). Die Lage einzelner
+          // Zeichen um eine weiche Trennstelle meldet Chrome über Range-Rechtecke falsch (Bildschirmfoto 12.12.2026: richtig getrennt, Messung
+          // „mitten im Wort“), darum gilt ein Wort mit weichen Trennstellen als sauber getrennt.
+          let erlaubt = wort.includes('\u00ad') && hy !== 'none';
+          if (!erlaubt && teile.length > 1) {
             let pos = m.index; erlaubt = true;
             for (const t of teile) { const r2 = document.createRange(); r2.setStart(n, pos); r2.setEnd(n, pos + t.length); pos += t.length; if (new Set([...r2.getClientRects()].filter((r) => r.width > 0.5).map((r) => Math.round(r.top / 4))).size > 1) erlaubt = false; }
           }

@@ -339,7 +339,7 @@
   "pfl.pu.einl2": "Most of it is budgets: the care insurance fund (Pflegekasse) uses them to pay for help, usually against an invoice.",
   "pfl.pu.einl2.h": "What is paid into the account?",
   "pfl.pu.einl2.m0": "Only Pflegegeld and, for people living in an outpatient-supported shared flat, the Wohngruppenzuschlag are paid into the account. Anyone who does not use the budgets gives away help.",
-  "pfl.pu.einl1": "With care level (Pflegegrad) 1 there is no Pflegegeld yet and no care service as a benefit in kind.",
+  "pfl.pu.einl1": "With care level (Pflegegrad) 1 there is no Pflegegeld yet and no care service as a benefit in kind (Sachleistung: the Pflegekasse pays the care service directly).",
   "pfl.pu.einl1.h": "What is there instead?",
   "pfl.pu.einl1.m0": "But there are budgets and subsidies. The Pflegekasse uses them to pay for help, usually against an invoice.",
   "pfl.pu.einl0": "Money and budgets from the care insurance fund (Pflegekasse) only come with a care level (Pflegegrad); this help is available before that.",

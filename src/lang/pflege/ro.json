@@ -339,7 +339,7 @@
   "pfl.pu.einl2": "Cele mai multe sunt bugete: casa de asigurări de îngrijire (Pflegekasse) plătește cu ele ajutorul, de obicei pe bază de factură.",
   "pfl.pu.einl2.h": "Ce vine în cont?",
   "pfl.pu.einl2.m0": "În cont vin doar Pflegegeld și, pentru cine locuiește într-un grup de locuit cu asistență ambulatorie, Wohngruppenzuschlag. Cine nu folosește bugetele pierde ajutor.",
-  "pfl.pu.einl1": "La gradul de îngrijire (Pflegegrad) 1 nu există încă Pflegegeld și nici serviciu de îngrijire ca prestație în natură.",
+  "pfl.pu.einl1": "La gradul de îngrijire (Pflegegrad) 1 nu există încă Pflegegeld și nici serviciu de îngrijire ca prestație în natură (Sachleistung: Pflegekasse plătește direct serviciul de îngrijire).",
   "pfl.pu.einl1.h": "Ce există în schimb?",
   "pfl.pu.einl1.m0": "Există însă bugete și subvenții. Pflegekasse plătește cu ele ajutorul, de obicei pe bază de factură.",
   "pfl.pu.einl0": "Banii și bugetele casei de asigurări de îngrijire (Pflegekasse) vin doar cu un grad de îngrijire (Pflegegrad); aceste ajutoare există deja înainte.",

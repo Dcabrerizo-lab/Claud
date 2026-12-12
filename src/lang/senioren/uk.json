@@ -85,8 +85,8 @@
 
   "sen.selbst.h": "Що мені належить?",
   "sen.selbst.lead": "Цю допомогу найчастіше отримують люди на пенсії або з повною втратою працездатності (volle Erwerbsminderung). Перевірка виплат покаже, що підходить вам.",
-  "sen.selbst.pflege": "Pflegegeld, служба догляду і розвантаження, якщо вам потрібна допомога в побуті",
-  "sen.selbst.gsa": "Якщо пенсії не вистачає: базове забезпечення в старості та при втраті працездатності (Grundsicherung im Alter und bei Erwerbsminderung)",
+  "sen.selbst.pflege": "Pflegegeld і служба догляду, якщо вам потрібна допомога в побуті. Entlastungsbetrag: гроші Pflegekasse на визнану допомогу в побуті, наприклад по господарству",
+  "sen.selbst.gsa": "Якщо пенсії не вистачає: базове забезпечення в старості та при втраті працездатності (Grundsicherung im Alter und bei Erwerbsminderung). Erwerbsminderung: через хворобу або інвалідність ви надовго можете працювати лише дуже мало",
   "sen.selbst.wohngeld": "Допомога на житло (Wohngeld), якщо пенсія трохи вища за Grundsicherung",
   "sen.selbst.hzp": "Якщо догляд коштує більше, ніж платить Pflegekasse",
   "sen.selbst.ausweis": "Посвідчення особи з тяжкою інвалідністю (Schwerbehindertenausweis): компенсації, наприклад безкоштовний проїзд або пільги для паркування",

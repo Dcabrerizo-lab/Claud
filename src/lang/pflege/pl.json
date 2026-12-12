@@ -339,7 +339,7 @@
   "pfl.pu.einl2": "Większość to budżety: kasa ubezpieczenia pielęgnacyjnego (Pflegekasse) płaci nimi za pomoc, zwykle na podstawie rachunku.",
   "pfl.pu.einl2.h": "Co wpływa na konto?",
   "pfl.pu.einl2.m0": "Na konto wpływa tylko Pflegegeld oraz – dla osób mieszkających w ambulatoryjnie wspieranej grupie mieszkaniowej – Wohngruppenzuschlag. Kto nie korzysta z budżetów, traci pomoc.",
-  "pfl.pu.einl1": "Przy stopniu opieki (Pflegegrad) 1 nie ma jeszcze Pflegegeld ani serwisu opiekuńczego jako świadczenia rzeczowego.",
+  "pfl.pu.einl1": "Przy stopniu opieki (Pflegegrad) 1 nie ma jeszcze Pflegegeld ani serwisu opiekuńczego jako świadczenia rzeczowego (Sachleistung: Pflegekasse płaci bezpośrednio serwisowi opiekuńczemu).",
   "pfl.pu.einl1.h": "Co jest zamiast tego?",
   "pfl.pu.einl1.m0": "Są jednak budżety i dopłaty. Pflegekasse płaci nimi za pomoc, zwykle na podstawie rachunku.",
   "pfl.pu.einl0": "Pieniądze i budżety kasy ubezpieczenia pielęgnacyjnego (Pflegekasse) są dopiero ze stopniem opieki (Pflegegrad); ta pomoc jest dostępna już wcześniej.",
