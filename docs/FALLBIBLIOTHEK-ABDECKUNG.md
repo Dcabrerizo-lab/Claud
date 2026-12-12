@@ -1,6 +1,6 @@
 # Fallbibliothek – wie viele Fehler findet sie?
 
-> Erzeugt von `node tools/fallbibliothek-abdeckung.js` – nicht von Hand ändern. Fälle: 327 (Stand 2026-12-12).
+> Erzeugt von `node tools/fallbibliothek-abdeckung.js` – nicht von Hand ändern. Fälle: 485 (Stand 2026-12-12).
 
 **Kurz erklärt:** Wir bauen absichtlich kleine Fehler in die Rechenregeln ein (eine Zahl um 1 verändert, „kleiner“ statt „kleiner oder gleich“ …) und schauen, ob die Fallbibliothek es merkt. Jeder Fehler, den sie nicht merkt („überlebt“), zeigt eine Lücke: Dafür fehlt ein Fall. Dazu zählen wir, welche Grenzen von beiden Seiten geprüft sind und welche Leistungskarte mit welcher Einstufung in welcher Fassung vorkommt.
 
@@ -8,13 +8,13 @@
 
 | Messung | Heute | Mindestwert | |
 |---|---|---|---|
-| Eingebaute Fehler aus dem Mutationstest (`tools/mutationstest.js`, nur `src/rules.js`) gefangen, alle | 97 von 130 = 74,6 % | 74,6 % | ok |
-| … davon **echte** (ohne gleichwertige) | 97 von 129 = **75,2 %** | 75,2 % (Ziel 90 %) | ok |
-| Automatisch erzeugte Fehler (Werte ±1/×1,1, Vergleiche gedreht) gefangen, alle | 458 von 1815 = 25,2 % | 25,2 % | ok |
-| … davon **echte** (ohne gleichwertige) | 458 von 1647 = **27,8 %** | 27,8 % (Ziel 70 %) | ok |
-| Grenzen mit mindestens einem Fall | 88 | 88 | |
-| Grenzen mit Fällen auf beiden Seiten | 59 | 59 | |
-| Grenzen mit knappen Fällen auf beiden Seiten (Eingabewert höchstens einen Schritt vom Grenzwert, test/fallbibliothek/pruefe.js grenzPruefung) | 54 | 54 | |
+| Eingebaute Fehler aus dem Mutationstest (`tools/mutationstest.js`, nur `src/rules.js`) gefangen, alle | 99 von 130 = 76,2 % | 74,6 % | ok |
+| … davon **echte** (ohne gleichwertige) | 99 von 129 = **76,7 %** | 75,2 % (Ziel 90 %) | ok |
+| Automatisch erzeugte Fehler (Werte ±1/×1,1, Vergleiche gedreht) gefangen, alle | 781 von 1815 = 43 % | 25,2 % | ok |
+| … davon **echte** (ohne gleichwertige) | 781 von 1647 = **47,4 %** | 27,8 % (Ziel 70 %) | ok |
+| Grenzen mit mindestens einem Fall | 145 | 88 | |
+| Grenzen mit Fällen auf beiden Seiten | 116 | 59 | |
+| Grenzen mit knappen Fällen auf beiden Seiten (Eingabewert höchstens einen Schritt vom Grenzwert, test/fallbibliothek/pruefe.js grenzPruefung) | 111 | 54 | |
 | Karte × Einstufung abgedeckt: Start-Version | 81 von 96 = 84,4 % | 81 | |
 | Karte × Einstufung abgedeckt: Vollversion | 81 von 96 = 84,4 % | 81 | |
 | Karte × Einstufung abgedeckt: SoLo Pflege & Rente | 41 von 48 = 85,4 % | 41 | |
@@ -23,13 +23,13 @@ Regel: **Jede überlebende Mutation wird ein Fall** (mit Beleg von außen, siehe
 
 ## a) Eingebaute Fehler
 
-Lauf: 1815 von 1815 möglichen eigenen Fehlern (1381 Wert-Änderungen, 434 Vergleiche; Stichprobe Seed 20261212, `FB_MUT_ANZAHL=0`), Dauer 769 s.
+Lauf: 1815 von 1815 möglichen eigenen Fehlern (1381 Wert-Änderungen, 434 Vergleiche; Stichprobe Seed 20261212, `FB_MUT_ANZAHL=0`), Dauer 1022 s.
 
 | Art der eigenen Fehler | gefangen | geprüft | Quote |
 |---|---|---|---|
-| Wert ±1 | 213 | 738 | 28,9 % |
-| Wert ×1,1 | 178 | 643 | 27,7 % |
-| Vergleich | 67 | 434 | 15,4 % |
+| Wert ±1 | 378 | 738 | 51,2 % |
+| Wert ×1,1 | 327 | 643 | 50,9 % |
+| Vergleich | 76 | 434 | 17,5 % |
 
 „Wert ±1“ fällt oft nur auf, wenn ein Fall genau auf der Grenze liegt; bei Beträgen mit Toleranz (z. B. ± 10 €) bleibt er unbemerkt. „Wert ×1,1“ zeigt, ob ein Wert überhaupt von einem Fall berührt wird.
 Nicht jede überlebende Mutation ist eine echte Lücke: Manche Werte nutzt die App nur in Texten oder erst ab 2027, manche Vergleiche ändern das Ergebnis nie (z. B. `x > 0` bei ganzen Beträgen über 0). Solche Zeilen beim Abarbeiten kurz begründen.
@@ -52,15 +52,14 @@ Ohne gleichwertige Mutationen.
 
 | Bereich (Tabelle R bzw. Funktion) | überlebt | geprüft |
 |---|---|---|
-| wbsLand | 201 | 203 |
-| landBlind | 91 | 91 |
 | lohn | 74 | 75 |
-| wbsStufen | 62 | 62 |
 | bafoeg | 56 | 63 |
-| kiz | 51 | 73 |
-| wbs | 48 | 54 |
+| kiz | 46 | 73 |
+| wbsStufen | 40 | 62 |
+| wbs | 36 | 54 |
 | alg | 27 | 77 |
-| derive | 23 | 34 |
+| wbsLand | 27 | 203 |
+| derive | 22 | 34 |
 | wgAbzugAuszahlung | 20 | 20 |
 | beh | 18 | 53 |
 | mehr | 16 | 22 |
@@ -70,7 +69,6 @@ Ohne gleichwertige Mutationen.
 | kizRechnung0 | 13 | 16 |
 | essenTag | 12 | 12 |
 | pflegeHeimZuschlag | 12 | 12 |
-| wbsBund | 12 | 12 |
 | sgb2Eigentum | 11 | 11 |
 | ggeldRechnung | 10 | 12 |
 | grundsicherungAlter | 10 | 13 |
@@ -96,10 +94,8 @@ Ohne gleichwertige Mutationen.
 | pflegeHeim | 6 | 15 |
 | pflegeHmZuzahl | 6 | 6 |
 | zukunft | 6 | 6 |
-| blindenhilfe | 5 | 6 |
 | grundsicherung | 5 | 9 |
 | hilfeLebensunterhalt | 5 | 8 |
-| kizRechnung | 5 | 7 |
 | lohnsteuerMonat | 5 | 5 |
 | mutterschaftsgeld | 5 | 5 |
 | vorsorge | 5 | 7 |
@@ -109,12 +105,13 @@ Ohne gleichwertige Mutationen.
 | bruttoAusNetto | 4 | 4 |
 | bruttoAusNettoRente | 4 | 4 |
 | evaluate | 4 | 4 |
+| kizRechnung | 4 | 7 |
 | schwerbRente | 4 | 5 |
 | tarif | 4 | 4 |
 | wgWerbung | 4 | 6 |
 | autoPruefen | 3 | 3 |
 | bafSchaetz | 3 | 3 |
-| blindengeld0 | 3 | 4 |
+| blindenhilfe | 3 | 6 |
 | elterngeldBerechnen | 3 | 3 |
 | pauschbetrag | 3 | 6 |
 | pflege43a | 3 | 6 |
@@ -135,20 +132,19 @@ Ohne gleichwertige Mutationen.
 | bafUnsicher | 2 | 2 |
 | barbetragQuote | 2 | 2 |
 | bildungTeilhabe | 2 | 4 |
-| blhBetrag | 2 | 4 |
+| blindengeld0 | 2 | 4 |
 | egFrei | 2 | 2 |
 | elterngeld | 2 | 2 |
 | elterngeldFrei | 2 | 3 |
-| gr | 2 | 5 |
 | grundrente | 2 | 7 |
 | jahresSteuer | 2 | 2 |
 | je | 2 | 2 |
 | kindDecktMit | 2 | 2 |
 | kindergeld | 2 | 5 |
 | kinderkrankengeld | 2 | 2 |
+| landBlind | 2 | 91 |
 | schaetzNetto | 2 | 2 |
 | srente | 2 | 7 |
-| stufenTx | 2 | 2 |
 | vermBald | 2 | 2 |
 | versPauschale | 2 | 3 |
 | vPauschAndere | 2 | 2 |
@@ -169,6 +165,7 @@ Ohne gleichwertige Mutationen.
 | erwerbsminderungsrente | 1 | 1 |
 | est27 | 1 | 1 |
 | euAusschluss | 1 | 1 |
+| gr | 1 | 5 |
 | gsaArbeit | 1 | 4 |
 | gsaEinkommen | 1 | 1 |
 | hat | 1 | 1 |
@@ -189,12 +186,14 @@ Ohne gleichwertige Mutationen.
 | roh | 1 | 1 |
 | sgb2Freibetrag2b | 1 | 1 |
 | sofortzuschlag | 1 | 3 |
+| stufenTx | 1 | 2 |
 | sv27 | 1 | 1 |
 | svMonat | 1 | 1 |
 | unterhaltAnrechenbar | 1 | 2 |
 | uvgFormel | 1 | 1 |
 | uzHinweise | 1 | 1 |
 | blh | 0 | 2 |
+| blhBetrag | 0 | 4 |
 | but | 0 | 6 |
 | emHinzu | 0 | 14 |
 | entlastungsbudget | 0 | 3 |
@@ -210,6 +209,7 @@ Ohne gleichwertige Mutationen.
 | pflegeSach | 0 | 12 |
 | pflegeTages | 0 | 12 |
 | regelbedarf | 0 | 18 |
+| wbsBund | 0 | 12 |
 | wbsGrenze | 0 | 1 |
 
 ### Überlebende Fehler aus dem Mutationstest
@@ -232,11 +232,9 @@ Ohne gleichwertige Mutationen.
 | 23 | KiZ: Wohnanteil Paar 2 Kinder 71,4 statt 71 % |
 | 1575 | KiZ: Kind evtl. 6 Jahre nicht beachtet |
 | 296 | WBS: Berlin WBS 180 falsch (1,6 statt 1,8) |
-| 3277 | WBS: erreichte Stufe nach Abzügen statt nach Brutto |
 | 1426 | Wohngeld: „wahrscheinlich“ ab 9,50 € statt 10 € ungerundet |
 | 1434 | Wohngeld: Schätzung „etwa 10 €“ schon ab 9,50 € ungerundet |
 | 2222 | Asyl: BAföG ohne Deckel |
-| 229 | Landesblindengeld Hessen 800 statt 818,65 € |
 | 3287 | WBS: falsches „nein“ ohne Reserve |
 | 1266 | Kindergeld: Hinweis 21/25 fehlt |
 | 1338 | Wohngeld: Elterngeld 300 € zählt doch |
@@ -258,11 +256,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 18 | Wert ±1 | R.kiz.restSicher: 100 → 101 |
 | 18 | Wert ±1 | R.kiz.restSicher: 100 → 99 |
 | 18 | Wert ×1,1 | R.kiz.restSicher: 100 → 110 |
-| 18 | Wert ±1 | R.kiz.vermZwei: 55000 → 55001 |
-| 18 | Wert ±1 | R.kiz.vermZwei: 55000 → 54999 |
-| 18 | Wert ±1 | R.kiz.vermDrei: 70000 → 70001 |
-| 18 | Wert ±1 | R.kiz.vermJeWeiteres: 15000 → 15001 |
-| 18 | Wert ±1 | R.kiz.vermJeWeiteres: 15000 → 14999 |
 | 18 | Wert ±1 | R.kiz.minPaar: 900 → 901 |
 | 18 | Wert ×1,1 | R.kiz.minPaar: 900 → 990 |
 | 18 | Wert ±1 | R.kiz.ampelGruenAb: 60 → 61 |
@@ -555,99 +548,8 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 204 | Wert ±1 | R.sgb2Eigentum.je: 20 → 21 |
 | 204 | Wert ±1 | R.sgb2Eigentum.je: 20 → 19 |
 | 204 | Wert ×1,1 | R.sgb2Eigentum.je: 20 → 22 |
-| 229 | Wert ±1 | R.landBlind.von: 350 → 351 |
-| 229 | Wert ±1 | R.landBlind.von: 350 → 349 |
-| 229 | Wert ×1,1 | R.landBlind.von: 350 → 385 |
-| 229 | Wert ±1 | R.landBlind.bis: 952 → 953 |
-| 229 | Wert ±1 | R.landBlind.bis: 952 → 951 |
-| 229 | Wert ×1,1 | R.landBlind.bis: 952 → 1047 |
-| 229 | Wert ±1 | R.landBlind.land.BW: 410 → 411 |
-| 229 | Wert ±1 | R.landBlind.land.BW: 410 → 409 |
-| 229 | Wert ×1,1 | R.landBlind.land.BW: 410 → 451 |
-| 229 | Wert ×1,1 | R.landBlind.land.BE: 761.54 → 837.694 |
-| 229 | Wert ×1,1 | R.landBlind.land.BE: 761.54 → 692.309091 |
-| 229 | Wert ×1,1 | R.landBlind.land.BB: 443.03 → 487.333 |
-| 229 | Wert ×1,1 | R.landBlind.land.BB: 443.03 → 402.754545 |
-| 229 | Wert ×1,1 | R.landBlind.land.HB: 559.73 → 615.703 |
-| 229 | Wert ×1,1 | R.landBlind.land.HB: 559.73 → 508.845455 |
-| 229 | Wert ×1,1 | R.landBlind.land.HH: 724.99 → 797.489 |
-| 229 | Wert ×1,1 | R.landBlind.land.HH: 724.99 → 659.081818 |
-| 229 | Wert ×1,1 | R.landBlind.land.HE: 818.65 → 900.515 |
-| 229 | Wert ×1,1 | R.landBlind.land.HE: 818.65 → 744.227273 |
-| 229 | Wert ±1 | R.landBlind.land.MV: 430 → 431 |
-| 229 | Wert ±1 | R.landBlind.land.MV: 430 → 429 |
-| 229 | Wert ×1,1 | R.landBlind.land.MV: 430 → 473 |
-| 229 | Wert ±1 | R.landBlind.land.NI: 450 → 451 |
-| 229 | Wert ±1 | R.landBlind.land.NI: 450 → 449 |
-| 229 | Wert ×1,1 | R.landBlind.land.NI: 450 → 495 |
-| 229 | Wert ±1 | R.landBlind.land.RP: 410 → 411 |
-| 229 | Wert ±1 | R.landBlind.land.RP: 410 → 409 |
-| 229 | Wert ×1,1 | R.landBlind.land.RP: 410 → 451 |
-| 229 | Wert ±1 | R.landBlind.land.SL: 460 → 461 |
-| 229 | Wert ±1 | R.landBlind.land.SL: 460 → 459 |
-| 229 | Wert ×1,1 | R.landBlind.land.SL: 460 → 506 |
-| 229 | Wert ±1 | R.landBlind.land.SN: 380 → 381 |
-| 229 | Wert ±1 | R.landBlind.land.SN: 380 → 379 |
-| 229 | Wert ×1,1 | R.landBlind.land.SN: 380 → 418 |
-| 229 | Wert ×1,1 | R.landBlind.land.ST: 479.96 → 527.956 |
-| 229 | Wert ×1,1 | R.landBlind.land.ST: 479.96 → 436.327273 |
-| 229 | Wert ±1 | R.landBlind.land.SH: 350 → 351 |
-| 229 | Wert ±1 | R.landBlind.land.SH: 350 → 349 |
-| 229 | Wert ×1,1 | R.landBlind.land.SH: 350 → 385 |
-| 229 | Wert ±1 | R.landBlind.land.TH: 472 → 473 |
-| 229 | Wert ±1 | R.landBlind.land.TH: 472 → 471 |
-| 229 | Wert ×1,1 | R.landBlind.land.TH: 472 → 519 |
-| 233 | Wert ±1 | R.landBlind.kind.BW: 205 → 206 |
-| 233 | Wert ±1 | R.landBlind.kind.BW: 205 → 204 |
-| 233 | Wert ×1,1 | R.landBlind.kind.BW: 205 → 226 |
-| 233 | Wert ×1,1 | R.landBlind.kind.BE: 761.54 → 837.694 |
-| 233 | Wert ×1,1 | R.landBlind.kind.BE: 761.54 → 692.309091 |
-| 233 | Wert ×1,1 | R.landBlind.kind.BB: 221.51 → 243.661 |
-| 233 | Wert ×1,1 | R.landBlind.kind.BB: 221.51 → 201.372727 |
-| 233 | Wert ×1,1 | R.landBlind.kind.HB: 279.87 → 307.857 |
-| 233 | Wert ×1,1 | R.landBlind.kind.HB: 279.87 → 254.427273 |
-| 233 | Wert ×1,1 | R.landBlind.kind.HH: 724.99 → 797.489 |
-| 233 | Wert ×1,1 | R.landBlind.kind.HH: 724.99 → 659.081818 |
-| 233 | Wert ×1,1 | R.landBlind.kind.HE: 476.78 → 524.458 |
-| 233 | Wert ×1,1 | R.landBlind.kind.HE: 476.78 → 433.436364 |
-| 233 | Wert ×1,1 | R.landBlind.kind.MV: 273.05 → 300.355 |
-| 233 | Wert ×1,1 | R.landBlind.kind.MV: 273.05 → 248.227273 |
-| 233 | Wert ±1 | R.landBlind.kind.NI: 450 → 451 |
-| 233 | Wert ±1 | R.landBlind.kind.NI: 450 → 449 |
-| 233 | Wert ×1,1 | R.landBlind.kind.NI: 450 → 495 |
-| 233 | Wert ×1,1 | R.landBlind.kind.NW: 476.78 → 524.458 |
-| 233 | Wert ×1,1 | R.landBlind.kind.NW: 476.78 → 433.436364 |
-| 233 | Wert ±1 | R.landBlind.kind.RP: 205 → 206 |
-| 233 | Wert ±1 | R.landBlind.kind.RP: 205 → 204 |
-| 233 | Wert ×1,1 | R.landBlind.kind.RP: 205 → 226 |
-| 233 | Wert ±1 | R.landBlind.kind.SL: 327 → 328 |
-| 233 | Wert ±1 | R.landBlind.kind.SL: 327 → 326 |
-| 233 | Wert ×1,1 | R.landBlind.kind.SL: 327 → 360 |
-| 233 | Wert ×1,1 | R.landBlind.kind.ST: 333.32 → 366.652 |
-| 233 | Wert ×1,1 | R.landBlind.kind.ST: 333.32 → 303.018182 |
-| 233 | Wert ±1 | R.landBlind.kind.SH: 250 → 251 |
-| 233 | Wert ±1 | R.landBlind.kind.SH: 250 → 249 |
-| 233 | Wert ×1,1 | R.landBlind.kind.SH: 250 → 275 |
-| 233 | Wert ±1 | R.landBlind.kind.TH: 472 → 473 |
-| 233 | Wert ±1 | R.landBlind.kind.TH: 472 → 471 |
-| 233 | Wert ×1,1 | R.landBlind.kind.TH: 472 → 519 |
-| 234 | Wert ±1 | R.landBlind.kindSN.unter: 285 → 286 |
-| 234 | Wert ±1 | R.landBlind.kindSN.unter: 285 → 284 |
-| 234 | Wert ×1,1 | R.landBlind.kindSN.unter: 285 → 314 |
-| 234 | Wert ±1 | R.landBlind.kindSN.ab: 380 → 381 |
-| 234 | Wert ±1 | R.landBlind.kindSN.ab: 380 → 379 |
-| 234 | Wert ×1,1 | R.landBlind.kindSN.ab: 380 → 418 |
-| 234 | Wert ±1 | R.landBlind.kindSN.alter: 14 → 15 |
-| 234 | Wert ±1 | R.landBlind.kindSN.alter: 14 → 13 |
-| 234 | Wert ×1,1 | R.landBlind.kindSN.alter: 14 → 15 |
-| 236 | Wert ±1 | R.landBlind.nw.ab60: 473 → 474 |
-| 236 | Wert ±1 | R.landBlind.nw.ab60: 473 → 472 |
-| 236 | Wert ×1,1 | R.landBlind.nw.ab60: 473 → 520 |
 | 236 | Wert ±1 | R.landBlind.nw.alter: 60 → 61 |
 | 236 | Wert ±1 | R.landBlind.nw.alter: 60 → 59 |
-| 236 | Wert ×1,1 | R.landBlind.nw.alter: 60 → 66 |
-| 239 | Wert ×1,1 | R.blhBetrag.kind: 476.78 → 524.458 |
-| 239 | Wert ×1,1 | R.blhBetrag.kind: 476.78 → 433.436364 |
 | 245 | Wert ±1 | R.mutter.vor: 6 → 7 |
 | 245 | Wert ±1 | R.mutter.vor: 6 → 5 |
 | 245 | Wert ±1 | R.mutter.nach: 8 → 9 |
@@ -682,250 +584,42 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 257 | Wert ±1 | R.lerzg.k3: 300 → 301 |
 | 257 | Wert ±1 | R.lerzg.k3: 300 → 299 |
 | 257 | Wert ×1,1 | R.lerzg.k3: 300 → 330 |
-| 259 | Wert ±1 | R.wbsBund.ein: 12000 → 12001 |
-| 259 | Wert ±1 | R.wbsBund.ein: 12000 → 11999 |
-| 259 | Wert ×1,1 | R.wbsBund.ein: 12000 → 13200 |
-| 259 | Wert ±1 | R.wbsBund.zwei: 18000 → 18001 |
-| 259 | Wert ±1 | R.wbsBund.zwei: 18000 → 17999 |
-| 259 | Wert ×1,1 | R.wbsBund.zwei: 18000 → 19800 |
-| 259 | Wert ±1 | R.wbsBund.weitere: 4100 → 4101 |
-| 259 | Wert ±1 | R.wbsBund.weitere: 4100 → 4099 |
-| 259 | Wert ×1,1 | R.wbsBund.weitere: 4100 → 4510 |
-| 259 | Wert ±1 | R.wbsBund.kind: 500 → 501 |
-| 259 | Wert ±1 | R.wbsBund.kind: 500 → 499 |
-| 259 | Wert ×1,1 | R.wbsBund.kind: 500 → 550 |
-| 278 | Wert ±1 | R.wbsLand.BW.ein: 60350 → 60351 |
-| 278 | Wert ±1 | R.wbsLand.BW.ein: 60350 → 60349 |
-| 278 | Wert ×1,1 | R.wbsLand.BW.ein: 60350 → 66385 |
-| 278 | Wert ±1 | R.wbsLand.BW.zwei: 60350 → 60351 |
-| 278 | Wert ±1 | R.wbsLand.BW.zwei: 60350 → 60349 |
-| 278 | Wert ×1,1 | R.wbsLand.BW.zwei: 60350 → 66385 |
-| 278 | Wert ±1 | R.wbsLand.BW.weitere: 9000 → 9001 |
-| 278 | Wert ±1 | R.wbsLand.BW.weitere: 9000 → 8999 |
-| 278 | Wert ×1,1 | R.wbsLand.BW.weitere: 9000 → 9900 |
-| 278 | Wert ±1 | R.wbsLand.BW.kind: 0 → 1 |
 | 278 | Wert ±1 | R.wbsLand.BW.hoch: 0 → 1 |
-| 279 | Wert ±1 | R.wbsLand.BE.ein: 16800 → 16801 |
-| 279 | Wert ±1 | R.wbsLand.BE.ein: 16800 → 16799 |
-| 279 | Wert ×1,1 | R.wbsLand.BE.ein: 16800 → 18480 |
-| 279 | Wert ±1 | R.wbsLand.BE.zwei: 25200 → 25201 |
-| 279 | Wert ±1 | R.wbsLand.BE.zwei: 25200 → 25199 |
-| 279 | Wert ×1,1 | R.wbsLand.BE.zwei: 25200 → 27720 |
-| 279 | Wert ±1 | R.wbsLand.BE.weitere: 5740 → 5741 |
-| 279 | Wert ±1 | R.wbsLand.BE.weitere: 5740 → 5739 |
-| 279 | Wert ×1,1 | R.wbsLand.BE.weitere: 5740 → 6314 |
-| 279 | Wert ±1 | R.wbsLand.BE.kind: 700 → 701 |
-| 279 | Wert ±1 | R.wbsLand.BE.kind: 700 → 699 |
-| 279 | Wert ×1,1 | R.wbsLand.BE.kind: 700 → 770 |
-| 279 | Wert ×1,1 | R.wbsLand.BE.hoch: 2.2 → 2.42 |
-| 279 | Wert ×1,1 | R.wbsLand.BE.hoch: 2.2 → 2 |
-| 279 | Wert ×1,1 | R.wbsLand.BE.hoch: 1.4 → 1.54 |
-| 279 | Wert ×1,1 | R.wbsLand.BE.hoch: 1.4 → 1.272727 |
-| 280 | Wert ±1 | R.wbsLand.BB.ein: 18500 → 18501 |
-| 280 | Wert ±1 | R.wbsLand.BB.ein: 18500 → 18499 |
-| 280 | Wert ×1,1 | R.wbsLand.BB.ein: 18500 → 20350 |
-| 280 | Wert ±1 | R.wbsLand.BB.zwei: 26000 → 26001 |
-| 280 | Wert ±1 | R.wbsLand.BB.zwei: 26000 → 25999 |
-| 280 | Wert ×1,1 | R.wbsLand.BB.zwei: 26000 → 28600 |
-| 280 | Wert ±1 | R.wbsLand.BB.weitere: 5800 → 5801 |
-| 280 | Wert ±1 | R.wbsLand.BB.weitere: 5800 → 5799 |
-| 280 | Wert ×1,1 | R.wbsLand.BB.weitere: 5800 → 6380 |
-| 280 | Wert ±1 | R.wbsLand.BB.kind: 2000 → 2001 |
-| 280 | Wert ±1 | R.wbsLand.BB.kind: 2000 → 1999 |
-| 280 | Wert ×1,1 | R.wbsLand.BB.kind: 2000 → 2200 |
 | 280 | Wert ±1 | R.wbsLand.BB.hoch: 0 → 1 |
-| 281 | Wert ±1 | R.wbsLand.HB.ein: 13200 → 13201 |
-| 281 | Wert ±1 | R.wbsLand.HB.ein: 13200 → 13199 |
-| 281 | Wert ×1,1 | R.wbsLand.HB.ein: 13200 → 14520 |
-| 281 | Wert ±1 | R.wbsLand.HB.zwei: 19800 → 19801 |
-| 281 | Wert ±1 | R.wbsLand.HB.zwei: 19800 → 19799 |
-| 281 | Wert ×1,1 | R.wbsLand.HB.zwei: 19800 → 21780 |
-| 281 | Wert ±1 | R.wbsLand.HB.weitere: 4510 → 4511 |
-| 281 | Wert ±1 | R.wbsLand.HB.weitere: 4510 → 4509 |
-| 281 | Wert ×1,1 | R.wbsLand.HB.weitere: 4510 → 4961 |
-| 281 | Wert ±1 | R.wbsLand.HB.kind: 550 → 551 |
-| 281 | Wert ±1 | R.wbsLand.HB.kind: 550 → 549 |
-| 281 | Wert ×1,1 | R.wbsLand.HB.kind: 550 → 605 |
-| 281 | Wert ×1,1 | R.wbsLand.HB.hoch: 1.6 → 1.76 |
-| 281 | Wert ×1,1 | R.wbsLand.HB.hoch: 1.6 → 1.454545 |
-| 281 | Wert ×1,1 | R.wbsLand.HB.hoch: 1.1 → 1.21 |
-| 281 | Wert ×1,1 | R.wbsLand.HB.hoch: 1.1 → 1 |
-| 282 | Wert ±1 | R.wbsLand.HH.ein: 19200 → 19201 |
-| 282 | Wert ±1 | R.wbsLand.HH.ein: 19200 → 19199 |
-| 282 | Wert ×1,1 | R.wbsLand.HH.ein: 19200 → 21120 |
-| 282 | Wert ±1 | R.wbsLand.HH.zwei: 28800 → 28801 |
-| 282 | Wert ±1 | R.wbsLand.HH.zwei: 28800 → 28799 |
-| 282 | Wert ×1,1 | R.wbsLand.HH.zwei: 28800 → 31680 |
 | 282 | Wert ±1 | R.wbsLand.HH.weitere: 6560 → 6561 |
 | 282 | Wert ±1 | R.wbsLand.HH.weitere: 6560 → 6559 |
 | 282 | Wert ×1,1 | R.wbsLand.HH.weitere: 6560 → 7216 |
 | 282 | Wert ±1 | R.wbsLand.HH.kind: 800 → 801 |
 | 282 | Wert ±1 | R.wbsLand.HH.kind: 800 → 799 |
 | 282 | Wert ×1,1 | R.wbsLand.HH.kind: 800 → 880 |
-| 282 | Wert ×1,1 | R.wbsLand.HH.hoch: 2.4 → 2.64 |
-| 282 | Wert ×1,1 | R.wbsLand.HH.hoch: 2.4 → 2.181818 |
-| 282 | Wert ×1,1 | R.wbsLand.HH.hoch: 1.6 → 1.76 |
-| 282 | Wert ×1,1 | R.wbsLand.HH.hoch: 1.6 → 1.454545 |
-| 283 | Wert ±1 | R.wbsLand.HE.ein: 20146 → 20147 |
-| 283 | Wert ±1 | R.wbsLand.HE.ein: 20146 → 20145 |
-| 283 | Wert ×1,1 | R.wbsLand.HE.ein: 20146 → 22161 |
-| 283 | Wert ±1 | R.wbsLand.HE.zwei: 30565 → 30566 |
-| 283 | Wert ±1 | R.wbsLand.HE.zwei: 30565 → 30564 |
-| 283 | Wert ×1,1 | R.wbsLand.HE.zwei: 30565 → 33622 |
-| 283 | Wert ±1 | R.wbsLand.HE.weitere: 6948 → 6949 |
-| 283 | Wert ±1 | R.wbsLand.HE.weitere: 6948 → 6947 |
-| 283 | Wert ×1,1 | R.wbsLand.HE.weitere: 6948 → 7643 |
-| 283 | Wert ±1 | R.wbsLand.HE.kind: 924 → 925 |
-| 283 | Wert ±1 | R.wbsLand.HE.kind: 924 → 923 |
-| 283 | Wert ×1,1 | R.wbsLand.HE.kind: 924 → 1016 |
 | 283 | Wert ±1 | R.wbsLand.HE.hoch: 0 → 1 |
-| 284 | Wert ±1 | R.wbsLand.MV.ein: 25800 → 25801 |
-| 284 | Wert ±1 | R.wbsLand.MV.ein: 25800 → 25799 |
-| 284 | Wert ×1,1 | R.wbsLand.MV.ein: 25800 → 28380 |
-| 284 | Wert ±1 | R.wbsLand.MV.zwei: 38700 → 38701 |
-| 284 | Wert ±1 | R.wbsLand.MV.zwei: 38700 → 38699 |
-| 284 | Wert ×1,1 | R.wbsLand.MV.zwei: 38700 → 42570 |
-| 284 | Wert ±1 | R.wbsLand.MV.weitere: 8800 → 8801 |
-| 284 | Wert ±1 | R.wbsLand.MV.weitere: 8800 → 8799 |
-| 284 | Wert ×1,1 | R.wbsLand.MV.weitere: 8800 → 9680 |
-| 284 | Wert ±1 | R.wbsLand.MV.kind: 1500 → 1501 |
-| 284 | Wert ±1 | R.wbsLand.MV.kind: 1500 → 1499 |
-| 284 | Wert ×1,1 | R.wbsLand.MV.kind: 1500 → 1650 |
 | 284 | Wert ±1 | R.wbsLand.MV.hoch: 27000 → 27001 |
 | 284 | Wert ±1 | R.wbsLand.MV.hoch: 27000 → 26999 |
-| 284 | Wert ×1,1 | R.wbsLand.MV.hoch: 27000 → 29700 |
 | 284 | Wert ±1 | R.wbsLand.MV.hoch: 25800 → 25801 |
 | 284 | Wert ±1 | R.wbsLand.MV.hoch: 25800 → 25799 |
-| 284 | Wert ×1,1 | R.wbsLand.MV.hoch: 25800 → 28380 |
-| 285 | Wert ±1 | R.wbsLand.NI.ein: 21250 → 21251 |
-| 285 | Wert ±1 | R.wbsLand.NI.ein: 21250 → 21249 |
-| 285 | Wert ×1,1 | R.wbsLand.NI.ein: 21250 → 23375 |
-| 285 | Wert ±1 | R.wbsLand.NI.zwei: 28750 → 28751 |
-| 285 | Wert ±1 | R.wbsLand.NI.zwei: 28750 → 28749 |
-| 285 | Wert ×1,1 | R.wbsLand.NI.zwei: 28750 → 31625 |
-| 285 | Wert ±1 | R.wbsLand.NI.weitere: 3750 → 3751 |
-| 285 | Wert ±1 | R.wbsLand.NI.weitere: 3750 → 3749 |
-| 285 | Wert ×1,1 | R.wbsLand.NI.weitere: 3750 → 4125 |
-| 285 | Wert ±1 | R.wbsLand.NI.kind: 3750 → 3751 |
-| 285 | Wert ±1 | R.wbsLand.NI.kind: 3750 → 3749 |
-| 285 | Wert ×1,1 | R.wbsLand.NI.kind: 3750 → 4125 |
 | 285 | Wert ±1 | R.wbsLand.NI.hoch: 0 → 1 |
-| 286 | Wert ±1 | R.wbsLand.NW.ein: 23540 → 23541 |
-| 286 | Wert ±1 | R.wbsLand.NW.ein: 23540 → 23539 |
-| 286 | Wert ±1 | R.wbsLand.NW.zwei: 28350 → 28351 |
-| 286 | Wert ±1 | R.wbsLand.NW.zwei: 28350 → 28349 |
-| 286 | Wert ×1,1 | R.wbsLand.NW.zwei: 28350 → 31185 |
-| 286 | Wert ±1 | R.wbsLand.NW.weitere: 6530 → 6531 |
-| 286 | Wert ±1 | R.wbsLand.NW.weitere: 6530 → 6529 |
-| 286 | Wert ×1,1 | R.wbsLand.NW.weitere: 6530 → 7183 |
-| 286 | Wert ±1 | R.wbsLand.NW.kind: 860 → 861 |
-| 286 | Wert ±1 | R.wbsLand.NW.kind: 860 → 859 |
-| 286 | Wert ×1,1 | R.wbsLand.NW.kind: 860 → 946 |
 | 286 | Wert ×1,1 | R.wbsLand.NW.hoch: 1.4 → 1.272727 |
-| 287 | Wert ×1,1 | R.wbsLand.RP.ein: 19998.91 → 21998.801 |
-| 287 | Wert ×1,1 | R.wbsLand.RP.ein: 19998.91 → 18180.827273 |
-| 287 | Wert ×1,1 | R.wbsLand.RP.zwei: 28665.10 → 31531.61 |
-| 287 | Wert ×1,1 | R.wbsLand.RP.zwei: 28665.10 → 26059.181818 |
-| 287 | Wert ×1,1 | R.wbsLand.RP.weitere: 6666.31 → 7332.941 |
-| 287 | Wert ×1,1 | R.wbsLand.RP.weitere: 6666.31 → 6060.281818 |
-| 287 | Wert ×1,1 | R.wbsLand.RP.kind: 1333.25 → 1466.575 |
-| 287 | Wert ×1,1 | R.wbsLand.RP.kind: 1333.25 → 1212.045455 |
-| 287 | Wert ±1 | R.wbsLand.RP.rund: 100 → 101 |
-| 287 | Wert ±1 | R.wbsLand.RP.rund: 100 → 99 |
-| 287 | Wert ×1,1 | R.wbsLand.RP.rund: 100 → 110 |
 | 287 | Wert ×1,1 | R.wbsLand.RP.hoch: 1.6 → 1.76 |
 | 287 | Wert ×1,1 | R.wbsLand.RP.hoch: 1.6 → 1.454545 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.ein: 19945.94 → 21940.534 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.ein: 19945.94 → 18132.672727 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.zwei: 29918.91 → 32910.801 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.zwei: 29918.91 → 27199.009091 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.weitere: 6925.68 → 7618.248 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.weitere: 6925.68 → 6296.072727 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.kind: 831.08 → 914.188 |
 | 288 | Wert ×1,1 | R.wbsLand.SH.kind: 831.08 → 755.527273 |
-| 288 | Wert ±1 | R.wbsLand.SH.rund: 100 → 101 |
-| 288 | Wert ±1 | R.wbsLand.SH.rund: 100 → 99 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.rund: 100 → 110 |
 | 288 | Wert ±1 | R.wbsLand.SH.plus1: 3000 → 3001 |
 | 288 | Wert ±1 | R.wbsLand.SH.plus1: 3000 → 2999 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.plus1: 3000 → 3300 |
 | 288 | Wert ±1 | R.wbsLand.SH.plus2: 2000 → 2001 |
 | 288 | Wert ±1 | R.wbsLand.SH.plus2: 2000 → 1999 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.plus2: 2000 → 2200 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.hoch: 1.4 → 1.54 |
-| 288 | Wert ×1,1 | R.wbsLand.SH.hoch: 1.4 → 1.272727 |
-| 289 | Wert ±1 | R.wbsLand.SN.ein: 20520 → 20521 |
-| 289 | Wert ±1 | R.wbsLand.SN.ein: 20520 → 20519 |
-| 289 | Wert ×1,1 | R.wbsLand.SN.ein: 20520 → 22572 |
-| 289 | Wert ±1 | R.wbsLand.SN.zwei: 30780 → 30781 |
-| 289 | Wert ±1 | R.wbsLand.SN.zwei: 30780 → 30779 |
-| 289 | Wert ×1,1 | R.wbsLand.SN.zwei: 30780 → 33858 |
-| 289 | Wert ±1 | R.wbsLand.SN.weitere: 7011 → 7012 |
-| 289 | Wert ±1 | R.wbsLand.SN.weitere: 7011 → 7010 |
-| 289 | Wert ×1,1 | R.wbsLand.SN.weitere: 7011 → 7712 |
-| 289 | Wert ±1 | R.wbsLand.SN.kind: 855 → 856 |
-| 289 | Wert ±1 | R.wbsLand.SN.kind: 855 → 854 |
-| 289 | Wert ×1,1 | R.wbsLand.SN.kind: 855 → 941 |
 | 289 | Wert ±1 | R.wbsLand.SN.hoch: 0 → 1 |
-| 290 | Wert ±1 | R.wbsLand.ST.ein: 12000 → 12001 |
-| 290 | Wert ±1 | R.wbsLand.ST.ein: 12000 → 11999 |
-| 290 | Wert ×1,1 | R.wbsLand.ST.ein: 12000 → 13200 |
-| 290 | Wert ±1 | R.wbsLand.ST.zwei: 18000 → 18001 |
-| 290 | Wert ±1 | R.wbsLand.ST.zwei: 18000 → 17999 |
-| 290 | Wert ×1,1 | R.wbsLand.ST.zwei: 18000 → 19800 |
-| 290 | Wert ±1 | R.wbsLand.ST.weitere: 4100 → 4101 |
-| 290 | Wert ±1 | R.wbsLand.ST.weitere: 4100 → 4099 |
-| 290 | Wert ×1,1 | R.wbsLand.ST.weitere: 4100 → 4510 |
-| 290 | Wert ±1 | R.wbsLand.ST.kind: 500 → 501 |
-| 290 | Wert ±1 | R.wbsLand.ST.kind: 500 → 499 |
-| 290 | Wert ×1,1 | R.wbsLand.ST.kind: 500 → 550 |
 | 290 | Wert ×1,1 | R.wbsLand.ST.hoch: 1.2 → 1.32 |
 | 290 | Wert ×1,1 | R.wbsLand.ST.hoch: 1.2 → 1.090909 |
-| 291 | Wert ±1 | R.wbsLand.TH.ein: 14400 → 14401 |
-| 291 | Wert ±1 | R.wbsLand.TH.ein: 14400 → 14399 |
-| 291 | Wert ×1,1 | R.wbsLand.TH.ein: 14400 → 15840 |
-| 291 | Wert ±1 | R.wbsLand.TH.zwei: 21600 → 21601 |
-| 291 | Wert ±1 | R.wbsLand.TH.zwei: 21600 → 21599 |
-| 291 | Wert ×1,1 | R.wbsLand.TH.zwei: 21600 → 23760 |
-| 291 | Wert ±1 | R.wbsLand.TH.weitere: 5000 → 5001 |
-| 291 | Wert ±1 | R.wbsLand.TH.weitere: 5000 → 4999 |
-| 291 | Wert ×1,1 | R.wbsLand.TH.weitere: 5000 → 5500 |
-| 291 | Wert ±1 | R.wbsLand.TH.kind: 1000 → 1001 |
-| 291 | Wert ±1 | R.wbsLand.TH.kind: 1000 → 999 |
-| 291 | Wert ×1,1 | R.wbsLand.TH.kind: 1000 → 1100 |
 | 291 | Wert ×1,1 | R.wbsLand.TH.hoch: 1.4 → 1.54 |
 | 291 | Wert ×1,1 | R.wbsLand.TH.hoch: 1.4 → 1.272727 |
-| 296 | Wert ±1 | R.wbsStufen.BE[0][1]: 1 → 2 |
-| 296 | Wert ±1 | R.wbsStufen.BE[0][1]: 1 → 0 |
 | 296 | Wert ×1,1 | R.wbsStufen.BE[1][1]: 1.8 → 1.98 |
 | 296 | Wert ×1,1 | R.wbsStufen.BE[1][1]: 1.8 → 1.636364 |
 | 296 | Wert ×1,1 | R.wbsStufen.BE[1][1]: 1.4 → 1.54 |
 | 296 | Wert ×1,1 | R.wbsStufen.BE[1][1]: 1.4 → 1.272727 |
-| 296 | Wert ×1,1 | R.wbsStufen.BE[2][1]: 2.2 → 2.42 |
-| 296 | Wert ×1,1 | R.wbsStufen.BE[2][1]: 2.2 → 2 |
-| 296 | Wert ×1,1 | R.wbsStufen.BE[2][1]: 1.4 → 1.54 |
-| 296 | Wert ×1,1 | R.wbsStufen.BE[2][1]: 1.4 → 1.272727 |
-| 297 | Wert ±1 | R.wbsStufen.HB[0][1]: 1 → 2 |
-| 297 | Wert ±1 | R.wbsStufen.HB[0][1]: 1 → 0 |
-| 297 | Wert ×1,1 | R.wbsStufen.HB[1][1]: 1.6 → 1.76 |
-| 297 | Wert ×1,1 | R.wbsStufen.HB[1][1]: 1.6 → 1.454545 |
-| 297 | Wert ×1,1 | R.wbsStufen.HB[1][1]: 1.1 → 1.21 |
-| 297 | Wert ×1,1 | R.wbsStufen.HB[1][1]: 1.1 → 1 |
-| 298 | Wert ±1 | R.wbsStufen.HH[0][1]: 1 → 2 |
-| 298 | Wert ±1 | R.wbsStufen.HH[0][1]: 1 → 0 |
-| 298 | Wert ±1 | R.wbsStufen.HH[1][1]: 2 → 3 |
 | 298 | Wert ±1 | R.wbsStufen.HH[1][1]: 2 → 1 |
 | 298 | Wert ×1,1 | R.wbsStufen.HH[1][1]: 1.6 → 1.76 |
 | 298 | Wert ×1,1 | R.wbsStufen.HH[1][1]: 1.6 → 1.454545 |
-| 298 | Wert ×1,1 | R.wbsStufen.HH[2][1]: 2.4 → 2.64 |
 | 298 | Wert ×1,1 | R.wbsStufen.HH[2][1]: 2.4 → 2.181818 |
 | 298 | Wert ×1,1 | R.wbsStufen.HH[2][1]: 1.6 → 1.76 |
-| 298 | Wert ×1,1 | R.wbsStufen.HH[2][1]: 1.6 → 1.454545 |
-| 299 | Wert ±1 | R.wbsStufen.MV[0][1]: 1 → 2 |
-| 299 | Wert ±1 | R.wbsStufen.MV[0][1]: 1 → 0 |
-| 299 | Wert ±1 | R.wbsStufen.MV[1][1].ein: 27000 → 27001 |
-| 299 | Wert ±1 | R.wbsStufen.MV[1][1].ein: 27000 → 26999 |
-| 299 | Wert ×1,1 | R.wbsStufen.MV[1][1].ein: 27000 → 29700 |
 | 299 | Wert ±1 | R.wbsStufen.MV[1][1].zwei: 40500 → 40501 |
 | 299 | Wert ±1 | R.wbsStufen.MV[1][1].zwei: 40500 → 40499 |
 | 299 | Wert ×1,1 | R.wbsStufen.MV[1][1].zwei: 40500 → 44550 |
@@ -1110,16 +804,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 383 | Wert ×1,1 | R.beh.budgetProzent: 75 → 83 |
 | 383 | Wert ±1 | R.beh.zusatzurlaub: 5 → 6 |
 | 383 | Wert ±1 | R.beh.zusatzurlaub: 5 → 4 |
-| 387 | Wert ±1 | R.wbs.ein: 17500 → 17501 |
-| 387 | Wert ±1 | R.wbs.ein: 17500 → 17499 |
-| 387 | Wert ×1,1 | R.wbs.ein: 17500 → 19250 |
-| 387 | Wert ±1 | R.wbs.zwei: 27500 → 27501 |
-| 387 | Wert ×1,1 | R.wbs.zwei: 27500 → 30250 |
-| 387 | Wert ±1 | R.wbs.weitere: 5000 → 5001 |
-| 387 | Wert ±1 | R.wbs.weitere: 5000 → 4999 |
-| 387 | Wert ×1,1 | R.wbs.weitere: 5000 → 5500 |
-| 387 | Wert ±1 | R.wbs.kind: 1300 → 1301 |
-| 387 | Wert ×1,1 | R.wbs.kind: 1300 → 1430 |
 | 387 | Wert ±1 | R.wbs.maxEin: 28300 → 28301 |
 | 387 | Wert ±1 | R.wbs.maxEin: 28300 → 28299 |
 | 387 | Wert ±1 | R.wbs.maxZwei: 43200 → 43201 |
@@ -1216,7 +900,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 1010 | Vergleich | derive: >= → > in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
 | 1010 | Vergleich | derive: <= → < in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
 | 1010 | Vergleich | derive: < → <= in „azubi2b: inp.ausbildung === 'ich' ? (jahr >= 1900 && jahr <= 2010 ? (heute - jahr - 0.5 < 25 ? 'ja' : '') : (g“ |
-| 1015 | Vergleich | derive: >= → > in „bhPerson: ['minder', 'erwVor25', 'erwNach25'].indexOf(inp.bhPerson) >= 0 ? inp.bhPerson : '',“ |
 | 1030 | Vergleich | derive: >= → > in „emDauer: ['ja', 'nein', 'weiss'].indexOf(inp.emDauer) >= 0 ? inp.emDauer : '',“ |
 | 1031 | Vergleich | derive: >= → > in „paarAlter: adults === 2 && ['ja', 'nein', 'weiss'].indexOf(inp.paarAlter) >= 0 ? inp.paarAlter : '',“ |
 | 1056 | Vergleich | sgb2Freibetrag2b: > → >= in „if (b > 520) f += 0.3 * (Math.min(b, 1000) - 520);“ |
@@ -1255,7 +938,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 1471 | Vergleich | altersrenteMoeglich: >= → > in „if (h.alterJahre) return h.alterJahre >= 60;“ |
 | 1523 | Vergleich | kizRechnung: > → >= in „const mitUnt = (h.pers \|\| []).some((x) => x[0] === 'unt' && x[1] > 0) ? h.unterhalt \|\| 0 : 0;“ |
 | 1525 | Vergleich | kizRechnung: > → >= in „if (vermUeber > 0 && minBrutto < minEink) return vermNein();“ |
-| 1525 | Vergleich | kizRechnung: < → <= in „if (vermUeber > 0 && minBrutto < minEink) return vermNein();“ |
 | 1526 | Vergleich | kizRechnung: < → <= in „if (minBrutto < minEink && h.selbst) return mk(id, 'vielleicht', 'vielleicht', [['kiz.minEinkSelbst', { min: e“ |
 | 1530 | Vergleich | kizRechnung: > → >= in „if (!(r.est > vermUeber)) return vermNein();“ |
 | 1541 | Vergleich | kizRechnung0: > → >= in „const rentnerAllein = h.adults === 1 && h.alter && pe.length > 0 && pe.every((x) => x[0] === 'rente');“ |
@@ -1378,8 +1060,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 2868 | Vergleich | blindenhilfe: > → >= in „if (vermSGB12(h) > R.grundsicherung.schonAllein * h.adults + 500 * h.children) return mk(id, 'nein', 'vermHoch“ |
 | 2870 | Vergleich | blindenhilfe: <= → < in „const tx = [h.netto <= grenze ? ['blh.unter', { grenze: eur(grenze) }] : ['blh.ueber', { grenze: eur(grenze), “ |
 | 2876 | Vergleich | blindenhilfe: >= → > in „const nw60 = h.land === 'NW' && h.bhPerson !== 'erwVor25' && h.adults === 1 && h.alterJahre >= R.landBlind.nw.“ |
-| 2883 | Vergleich | blindenhilfe: >= → > in „if (landB && h.bhPerson !== 'minder' && !(h.pflegegrad >= 2 && h.land !== 'BY')) {“ |
-| 2894 | Vergleich | blindenhilfe: >= → > in „if (h.pflegegrad >= 2) tx.push(['blh.pflege']);“ |
 | 2930 | Vergleich | asylbewerber0: < → <= in „if (lueckeHoch < -R.grundsicherung.knappPuffer) return mk(id, 'nein', 'einkoHoch', tx);“ |
 | 2932 | Vergleich | asylbewerber0: < → <= in „if (vermUeber > 0 \|\| h.netto > 0 \|\| luecke < R.grundsicherung.sicherAb) return mk(id, 'vielleicht', 'vielleich“ |
 | 2948 | Vergleich | schwerbRente: >= → > in „if (!(j >= 1900 && j <= 2010) \|\| h.adults === 2) return mk(id, 'vielleicht', 'vielleicht', [['srente.allg', { “ |
@@ -1391,7 +1071,6 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 3000 | Vergleich | pauschbetrag: >= → > in „return !g && h.blind === 'blind' && !(h.pflegegrad >= 4) ? mk(id, 'vielleicht', 'vielleicht', tx) : mk(id, 'ja“ |
 | 3025 | Vergleich | ausweis0: >= → > in „if (gdbEff(h) && g >= 30 && h.alter && h.adults === 1) return mk(id, 'nein', 'vorausFehlt', [['ausweis.niedrig“ |
 | 3053 | Vergleich | blindengeld0: >= → > in „const fest = h.bhPerson === 'minder' ? LB.kind[h.land] : nwAlter ? (nwAlter >= LB.nw.alter ? LB.nw.ab60 : R.bl“ |
-| 3057 | Vergleich | blindengeld0: >= → > in „return mk(id, 'ja', 'ja', [t1].concat(h.pflegegrad >= 2 ? [['blindengeld.pflegeLand']] : []));“ |
 | 3065 | Vergleich | blindengeld0: >= → > in „return mk(id, 'ja', 'ja', [['blindengeld.landJa', { von: eur(R.landBlind.von), bis: eur(R.landBlind.bis) }], b“ |
 | 3086 | Vergleich | je: <= → < in „const je = (b, ab) => { const o = {}; for (let g = 1; g <= 5; g++) o[g] = g >= ab ? (typeof b === 'object' ? b“ |
 | 3086 | Vergleich | je: >= → > in „const je = (b, ab) => { const o = {}; for (let g = 1; g <= 5; g++) o[g] = g >= ab ? (typeof b === 'object' ? b“ |
@@ -1402,18 +1081,14 @@ Nicht gezählt: 2027: „Ich ziehe aus“ Familienversicherung nach Kalenderjahr
 | 3194 | Vergleich | zuzahlung: >= → > in „if (gdbNum(h) >= 60 \|\| h.pflegegrad >= 3) tx.push(['zuzahl.chron']);“ |
 | 3194 | Vergleich | zuzahlung: >= → > in „if (gdbNum(h) >= 60 \|\| h.pflegegrad >= 3) tx.push(['zuzahl.chron']);“ |
 | 3197 | Vergleich | zuzahlung: >= → > in „if (gdbEff(h) === 'H' \|\| h.mzAG \|\| h.blind === 'blind' \|\| h.pflegegrad >= 3) tx.push(['zuzahl.fahrt']);“ |
-| 3264 | Vergleich | gr: <= → < in „if (w.plus1 && h.persons <= 1) g += w.plus1; else if (w.plus2 && h.persons === 2) g += w.plus2;“ |
-| 3277 | Vergleich | stufenTx: <= → < in „const du = ST.find((x) => jahr <= gS(x[1])), vl = ST.find((x) => nachAbzug <= gS(x[1]));“ |
 | 3277 | Vergleich | stufenTx: <= → < in „const du = ST.find((x) => jahr <= gS(x[1])), vl = ST.find((x) => nachAbzug <= gS(x[1]));“ |
 | 3280 | Vergleich | wbs: > → >= in „const gdS = gdbNum(h), pgS = h.pflegegrad > 0;“ |
 | 3281 | Vergleich | wbs: >= → > in „const freiS = (gdS === 100 \|\| (gdS >= 80 && pgS) ? R.wbs.schwerbFreiHoch : gdS >= 50 && pgS ? R.wbs.schwerbFre“ |
 | 3281 | Vergleich | wbs: >= → > in „const freiS = (gdS === 100 \|\| (gdS >= 80 && pgS) ? R.wbs.schwerbFreiHoch : gdS >= 50 && pgS ? R.wbs.schwerbFre“ |
-| 3282 | Vergleich | wbs: <= → < in „if (jahr <= grenze) return mk(id, 'ja', 'ja', [['wbs.landGrenze', { land, grenze: eur(grenze), stand: L.stand “ |
 | 3285 | Vergleich | wbs: > → >= in „const gdL = gdbNum(h), pgL = h.pflegegrad > 0;“ |
 | 3286 | Vergleich | wbs: >= → > in „const freiL = (gdL === 100 \|\| (gdL >= 80 && pgL) ? R.wbs.schwerbFreiHoch : gdL >= 50 && pgL ? R.wbs.schwerbFre“ |
 | 3286 | Vergleich | wbs: >= → > in „const freiL = (gdL === 100 \|\| (gdL >= 80 && pgL) ? R.wbs.schwerbFreiHoch : gdL >= 50 && pgL ? R.wbs.schwerbFre“ |
 | 3287 | Vergleich | wbs: > → >= in „if (L.hoch && (jahr - wkW) * (1 - R.wbs.maxAbzug) - freiL > grenze * L.hoch * 1.05) return mk(id, 'nein', 'ein“ |
-| 3291 | Vergleich | wbs: <= → < in „return jahr <= bund ? mk(id, 'ja', 'ja', [['wbs.landJa', { grenze: eur(bund) }], ['wbs.landStelle']]) : mk(id,“ |
 | 3303 | Vergleich | wbs: >= → > in „const frei = (gd >= 50 ? R.wbs.byFreiGdb : 0) + (h.bhWeitere \|\| 0) * R.wbs.byFreiGdb + (h.uzTitel ? uzJahr : M“ |
 | 3308 | Vergleich | wbs: <= → < in „if (netto <= grenze) return mk(id, 'vielleicht', 'vielleicht', [['wbs.rand', { grenze: eur(grenze) }], ['wbs.a“ |
 | 3309 | Vergleich | wbs: <= → < in „if (netto <= max) return mk(id, 'vielleicht', 'vielleicht', [['wbs.gebiet', { grenze: eur(grenze), max: eur(ma“ |
@@ -1458,6 +1133,10 @@ Je Fall die Felder `"grenze"` (kurzer Name, z. B. „KiZ Mindesteinkommen Paar�
 | Elterngeld-Satz: Grenze 1.200 € (§ 2 Abs. 2 Satz 2 BEEG) | F164 | – | F165 | ja |
 | Höchstbetrag Elterngeld 1.800 € | – | – | F167 | **nein**, fehlt: darunter, genau darauf |
 | Höchstbetrag Miete (Anlage 1 WoGG) | F102 | – | F103 | ja |
+| KiZ Vermögensfreibetrag 2 Personen | – | F750 | F751 | ja |
+| KiZ Vermögensfreibetrag 3 Personen | – | F752 | F753 | ja |
+| KiZ Vermögensfreibetrag 4 Personen | – | F754 | F755 | ja |
+| KiZ Vermögensfreibetrag 5 Personen | – | F756 | F757 | ja |
 | Mietenstufe (Anlage 1 WoGG) | F104 | – | F105 | ja |
 | Mindestbetrag 10 € (§ 21 Nr. 1 WoGG) | F101 | – | F100 | ja |
 | Mindestbetrag Elterngeld 300 € | F160 | – | F161 | ja |
@@ -1472,10 +1151,63 @@ Je Fall die Felder `"grenze"` (kurzer Name, z. B. „KiZ Mindesteinkommen Paar�
 | Unterhalt in Höhe des UVG (299 €) | F138 | – | F137 | ja |
 | Vermögen Wohngeld 60.000 € (Nr. 21.37 WoGVwV) | F145 | – | F146 | ja |
 | Vermögensfreibetrag KiZ 40.000 € + 15.000 € je Person | F118, F188 | – | F119, F189 | ja |
+| WBS Baden-Württemberg Einkommensgrenze 1 Person | F600 | – | F601 | ja |
+| WBS Baden-Württemberg Einkommensgrenze Paar | F602 | – | F603 | ja |
+| WBS Baden-Württemberg Einkommensgrenze Paar mit 1 Kind | F604 | – | F605 | ja |
 | WBS Bayern Einkommensgrenze (Art. 4 BayWoBindG) | F190 | – | F191 | ja |
+| WBS Bayern Einkommensgrenze 1 Person | F684 | – | F685 | ja |
+| WBS Bayern Einkommensgrenze Paar | F686 | – | F687 | ja |
+| WBS Bayern Einkommensgrenze Paar mit 1 Kind | F688 | – | F689 | ja |
 | WBS Bayern Höchstbetrag 28.300 € (Art. 11 BayWoFG) | F193 | – | F194 | ja |
+| WBS Berlin Einkommensgrenze 1 Person | F606 | – | F607 | ja |
+| WBS Berlin Einkommensgrenze Paar | F608 | – | F609 | ja |
+| WBS Berlin Einkommensgrenze Paar mit 1 Kind | F610 | – | F611 | ja |
+| WBS Berlin höchste Stufe WBS 220 1 Person | F698 | – | F699 | ja |
+| WBS Brandenburg Einkommensgrenze 1 Person | F612 | – | F613 | ja |
+| WBS Brandenburg Einkommensgrenze Paar | F614 | – | F615 | ja |
+| WBS Brandenburg Einkommensgrenze Paar mit 1 Kind | F616 | – | F617 | ja |
+| WBS Bremen Einkommensgrenze 1 Person | F618 | – | F619 | ja |
+| WBS Bremen Einkommensgrenze Paar | F620 | – | F621 | ja |
+| WBS Bremen Einkommensgrenze Paar mit 1 Kind | F622 | – | F623 | ja |
+| WBS Bremen höchste Stufe eingeschränkter WBS 1 Person | F702 | – | F703 | ja |
+| WBS Hamburg Einkommensgrenze 1 Person | F624 | – | F625 | ja |
+| WBS Hamburg Einkommensgrenze Paar | F626 | – | F627 | ja |
+| WBS Hamburg Einkommensgrenze Paar mit 1 Kind | F628 | – | F629 | ja |
+| WBS Hamburg höchste Stufe 3. Förderweg 1 Person | F706 | – | F707 | ja |
+| WBS Hessen Einkommensgrenze 1 Person | F630 | – | F631 | ja |
+| WBS Hessen Einkommensgrenze Paar | F632 | – | F633 | ja |
+| WBS Hessen Einkommensgrenze Paar mit 1 Kind | F634 | – | F635 | ja |
+| WBS Mecklenburg-Vorpommern Einkommensgrenze 1 Person | F636 | – | F637 | ja |
+| WBS Mecklenburg-Vorpommern Einkommensgrenze Paar | F638 | – | F639 | ja |
+| WBS Mecklenburg-Vorpommern Einkommensgrenze Paar mit 1 Kind | F640 | – | F641 | ja |
+| WBS Mecklenburg-Vorpommern höchste Stufe 2. Förderweg 1 Person | F710 | – | F711 | ja |
 | WBS NRW 23.540 € (1 Person) | F195 | – | – | **nein**, fehlt: genau darauf, darüber |
 | WBS NRW Einkommensgruppe B (+40 %) | – | – | F196 | **nein**, fehlt: darunter, genau darauf |
+| WBS Niedersachsen Einkommensgrenze 1 Person | F642 | – | F643 | ja |
+| WBS Niedersachsen Einkommensgrenze Paar | F644 | – | F645 | ja |
+| WBS Niedersachsen Einkommensgrenze Paar mit 1 Kind | F646 | – | F647 | ja |
+| WBS Nordrhein-Westfalen Einkommensgrenze 1 Person | F648 | – | F649 | ja |
+| WBS Nordrhein-Westfalen Einkommensgrenze Paar | F650 | – | F651 | ja |
+| WBS Nordrhein-Westfalen Einkommensgrenze Paar mit 1 Kind | F652 | – | F653 | ja |
+| WBS Rheinland-Pfalz Einkommensgrenze 1 Person | F654 | – | F655 | ja |
+| WBS Rheinland-Pfalz Einkommensgrenze Paar | F656 | – | F657 | ja |
+| WBS Rheinland-Pfalz Einkommensgrenze Paar mit 1 Kind | F658 | – | F659 | ja |
+| WBS Saarland Bundesgrenze § 9 WoFG 1 Person | – | F690 | F691 | ja |
+| WBS Saarland Bundesgrenze § 9 WoFG Paar | – | F692 | F693 | ja |
+| WBS Saarland Bundesgrenze § 9 WoFG Paar mit 1 Kind | – | F694 | F695 | ja |
+| WBS Saarland Landesgrenze § 9 SWoFG 1 Person | – | F696 | F697 | ja |
+| WBS Sachsen Einkommensgrenze 1 Person | F660 | – | F661 | ja |
+| WBS Sachsen Einkommensgrenze Paar | F662 | – | F663 | ja |
+| WBS Sachsen Einkommensgrenze Paar mit 1 Kind | F664 | – | F665 | ja |
+| WBS Sachsen-Anhalt Einkommensgrenze 1 Person | F666 | – | F667 | ja |
+| WBS Sachsen-Anhalt Einkommensgrenze Paar | F668 | – | F669 | ja |
+| WBS Sachsen-Anhalt Einkommensgrenze Paar mit 1 Kind | F670 | – | F671 | ja |
+| WBS Schleswig-Holstein Einkommensgrenze 1 Person | F672 | – | F673 | ja |
+| WBS Schleswig-Holstein Einkommensgrenze Paar | F674 | – | F675 | ja |
+| WBS Schleswig-Holstein Einkommensgrenze Paar mit 1 Kind | F676 | – | F677 | ja |
+| WBS Thüringen Einkommensgrenze 1 Person | F678 | – | F679 | ja |
+| WBS Thüringen Einkommensgrenze Paar | F680 | – | F681 | ja |
+| WBS Thüringen Einkommensgrenze Paar mit 1 Kind | F682 | – | F683 | ja |
 | alg-50 | F372 | – | F373 | ja |
 | alg-58 | F374 | – | F375 | ja |
 | alg-anwartschaft | F369 | – | F368 | ja |
@@ -1552,9 +1284,9 @@ Start-Version und Vollversion zeigen dieselben Karten (siehe `test/fallbibliothe
 | Wohngeld (wohngeld) | F01, F02, F03, F04, F05, F16, F102, F103, F104, F105, F106, F107, F109, F111, F112, F113, F128, F145, F285, F410, F412, F417, F418, F420 | F06, F14, F100, F108, F143, F121, F114, F127, F129, F147, F419 | F07, F101, F110, F146, F287 | F01, F02, F03, F04, F05, F16, F102, F103, F104, F105, F106, F107, F109, F111, F112, F113, F128, F145, F285, F410, F412, F417, F418, F420 | F06, F14, F100, F108, F143, F121, F114, F127, F129, F147, F419 | F07, F101, F110, F146, F287 | F01, F02, F03, F04, F05, F16, F102, F103, F104, F105, F106, F107, F109, F111, F112, F113, F128, F145, F285, F410, F412, F417, F418, F420 | F06, F14, F100, F108, F143, F121, F114, F127, F129, F147, F419 | F07, F101, F110, F146, F287 |
 | Grundsicherungsgeld (ggeld) | F14, F15, F17, F19, F29, F200, F201, F202, F203, F206, F207, F208, F209, F210, F211, F212, F213, F214, F218, F299, F220, F222, F224, F226, F228, F231, F270, F271, F275, F276, F280, F281, F282, F283, F289, F290, F295, F219, F236, F237, F238, F278 | F16, F18, F30, F204, F205, F215, F216, F230, F232, F234, F241, F272, F286, F288, F296, F279 | F20, F217, F221, F223, F225, F227, F229, F233, F240, F251, F256, F260, F265, F266, F269, F277, F297, F298 | F14, F15, F17, F19, F29, F200, F201, F202, F203, F206, F207, F208, F209, F210, F211, F212, F213, F214, F218, F299, F220, F222, F224, F226, F228, F231, F270, F271, F275, F276, F280, F281, F282, F283, F289, F290, F295, F219, F236, F237, F238, F278 | F16, F18, F30, F204, F205, F215, F216, F230, F232, F234, F241, F272, F286, F288, F296, F279 | F20, F217, F221, F223, F225, F227, F229, F233, F240, F251, F256, F260, F265, F266, F269, F277, F297, F298 | – | – | – |
 | Rundfunkbeitrag-Befreiung (rundfunk) | F265, F287, F396 | F260, F290, F352, F399 | F217, F250, F255, F269, F398 | F265, F287, F396 | F260, F290, F352, F399 | F217, F250, F255, F269, F398 | F265, F287, F396 | F260, F290, F352, F399 | F217, F250, F255, F269, F398 |
-| Wohnberechtigungsschein (wbs) | F190, F192, F195 | F191, F193 | F110, F111, F142, F194, F196 | F190, F192, F195 | F191, F193 | F110, F111, F142, F194, F196 | – | – | – |
+| Wohnberechtigungsschein (wbs) | F190, F192, F195, F600, F602, F604, F606, F608, F610, F612, F614, F616, F618, F620, F622, F624, F626, F630, F632, F634, F636, F638, F640, F642, F644, F646, F648, F650, F652, F654, F656, F658, F660, F662, F664, F666, F668, F670, F672, F674, F676, F678, F680, F682, F684, F686, F688, F690, F692, F694 | F191, F193, F601, F603, F605, F607, F609, F611, F613, F615, F617, F619, F621, F623, F625, F627, F631, F633, F635, F637, F639, F641, F643, F645, F647, F649, F651, F653, F655, F657, F659, F661, F663, F665, F667, F669, F671, F673, F675, F677, F679, F681, F683, F685, F687, F689, F697, F698, F699, F700, F702, F703, F704, F707, F708, F710, F711, F712, F714 | F110, F111, F142, F194, F196, F701, F705, F709, F713, F715 | F190, F192, F195, F600, F602, F604, F606, F608, F610, F612, F614, F616, F618, F620, F622, F624, F626, F630, F632, F634, F636, F638, F640, F642, F644, F646, F648, F650, F652, F654, F656, F658, F660, F662, F664, F666, F668, F670, F672, F674, F676, F678, F680, F682, F684, F686, F688, F690, F692, F694 | F191, F193, F601, F603, F605, F607, F609, F611, F613, F615, F617, F619, F621, F623, F625, F627, F631, F633, F635, F637, F639, F641, F643, F645, F647, F649, F651, F653, F655, F657, F659, F661, F663, F665, F667, F669, F671, F673, F675, F677, F679, F681, F683, F685, F687, F689, F697, F698, F699, F700, F702, F703, F704, F707, F708, F710, F711, F712, F714 | F110, F111, F142, F194, F196, F701, F705, F709, F713, F715 | – | – | – |
 | Kindergeld (kindergeld) | F133, F140, F404 | F110, F125, F142 | F141 | F133, F140, F404 | F110, F125, F142 | F141 | – | – | – |
-| Kinderzuschlag (kiz) | F08, F09, F11, F118, F185, F186, F187, F188 | F13, F16, F17, F116, F120, F121, F123, F124, F126, F411, F413, F414, F415, F416 | F10, F12, F19, F20, F110, F115, F117, F119, F122, F125, F142, F189 | F08, F09, F11, F118, F185, F186, F187, F188 | F13, F16, F17, F116, F120, F121, F123, F124, F126, F411, F413, F414, F415, F416 | F10, F12, F19, F20, F110, F115, F117, F119, F122, F125, F142, F189 | – | – | – |
+| Kinderzuschlag (kiz) | F08, F09, F11, F118, F185, F186, F187, F188, F754 | F13, F16, F17, F116, F120, F121, F123, F124, F126, F750, F751, F752, F753, F755, F756, F757, F411, F413, F414, F415, F416 | F10, F12, F19, F20, F110, F115, F117, F119, F122, F125, F142, F189 | F08, F09, F11, F118, F185, F186, F187, F188, F754 | F13, F16, F17, F116, F120, F121, F123, F124, F126, F750, F751, F752, F753, F755, F756, F757, F411, F413, F414, F415, F416 | F10, F12, F19, F20, F110, F115, F117, F119, F122, F125, F142, F189 | – | – | – |
 | Bildung und Teilhabe (but) | F08, F19, F110, F121, F150, F151 | F125, F142 | F20, F141 | F08, F19, F110, F121, F150, F151 | F125, F142 | F20, F141 | – | – | – |
 | Unterhaltsvorschuss (uvg) | F19, F124, F130, F132, F134, F144 | F131, F135, F138, F139, F142, F148 | F133, F136, F137 | F19, F124, F130, F132, F134, F144 | F131, F135, F138, F139, F142, F148 | F133, F136, F137 | – | – | – |
 | Grundsicherung im Alter (gsa) | F21, F22, F240, F243, F244, F245, F246, F247, F248, F249, F251, F256, F285, F298, F257, F258, F259 | F23, F242, F268, F235 | F200, F241, F250, F252, F255, F260, F267, F273, F290 | F21, F22, F240, F243, F244, F245, F246, F247, F248, F249, F251, F256, F285, F298, F257, F258, F259 | F23, F242, F268, F235 | F200, F241, F250, F252, F255, F260, F267, F273, F290 | F21, F22, F240, F243, F244, F245, F246, F247, F248, F249, F251, F253, F256, F285, F298, F257, F258, F259 | F23, F242, F268, F235 | F200, F241, F250, F252, F254, F255, F260, F267, F273, F290 |
@@ -1575,8 +1307,8 @@ Start-Version und Vollversion zeigen dieselben Karten (siehe `test/fallbibliothe
 | Eingliederungshilfe (eingl) | **Lücke** | F348, F364 | F367 | **Lücke** | F348, F364 | F367 | – | – | – |
 | Behinderten-Pauschbetrag (pausch) | F307, F345, F346, F347, F348, F349, F350, F351, F352, F353, F354, F355, F356, F357, F358 | **Lücke** | F367 | F307, F345, F346, F347, F348, F349, F350, F351, F352, F353, F354, F355, F356, F357, F358 | **Lücke** | F367 | F307, F345, F346, F347, F348, F349, F350, F351, F352, F353, F354, F355, F356, F357, F358 | **Lücke** | F367 |
 | Schwerbehindertenausweis (ausweis) | F348, F349, F355 | F345, F347 | F346, F357 | F348, F349, F355 | F345, F347 | F346, F357 | F348, F349, F355 | F345, F347 | F346, F357 |
-| Blindengeld (blindengeld) | F358, F360, F361, F362, F363 | F359 | **Lücke** | F358, F360, F361, F362, F363 | F359 | **Lücke** | F358, F360, F361, F362, F363 | F359 | **Lücke** |
-| Blindenhilfe (blh) | **Lücke** | F358, F361, F362, F363 | F360 | **Lücke** | F358, F361, F362, F363 | F360 | **Lücke** | F358, F361, F362, F363 | F360 |
+| Blindengeld (blindengeld) | F716, F717, F718, F719, F720, F721, F722, F723, F724, F725, F726, F727, F728, F729, F730, F731, F732, F733, F734, F735, F736, F737, F738, F739, F740, F741, F742, F743, F744, F745, F746, F747, F748, F749, F358, F360, F361, F362, F363 | F359 | **Lücke** | F716, F717, F718, F719, F720, F721, F722, F723, F724, F725, F726, F727, F728, F729, F730, F731, F732, F733, F734, F735, F736, F737, F738, F739, F740, F741, F742, F743, F744, F745, F746, F747, F748, F749, F358, F360, F361, F362, F363 | F359 | **Lücke** | F716, F717, F718, F719, F720, F721, F722, F723, F724, F725, F726, F727, F728, F729, F730, F731, F732, F733, F734, F735, F736, F737, F738, F739, F740, F741, F742, F743, F744, F745, F746, F747, F748, F749, F358, F360, F361, F362, F363 | F359 | **Lücke** |
+| Blindenhilfe (blh) | **Lücke** | F716, F717, F718, F719, F720, F721, F722, F723, F724, F725, F726, F727, F728, F729, F730, F731, F733, F734, F735, F736, F737, F738, F739, F740, F741, F742, F743, F744, F745, F746, F747, F748, F749, F358, F361, F362, F363 | F360 | **Lücke** | F716, F717, F718, F719, F720, F721, F722, F723, F724, F725, F726, F727, F728, F729, F730, F731, F733, F734, F735, F736, F737, F738, F739, F740, F741, F742, F743, F744, F745, F746, F747, F748, F749, F358, F361, F362, F363 | F360 | **Lücke** | F716, F717, F718, F719, F720, F721, F722, F723, F724, F725, F726, F727, F728, F729, F730, F731, F733, F734, F735, F736, F737, F738, F739, F740, F741, F742, F743, F744, F745, F746, F747, F748, F749, F358, F361, F362, F363 | F360 |
 | Pflege: weitere Leistungen (pflegeplus) | F301, F303 | F323 | F300 | F301, F303 | F323 | F300 | F301, F303 | F323 | F300, F321, F322 |
 | Hilfen zur Arbeit (arbeit) | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | **Lücke** | – | – | – |
 | Zuzahlungsbefreiung (zuzahl) | **Lücke** | F348, F396, F397 | F398 | **Lücke** | F348, F396, F397 | F398 | **Lücke** | F348, F396, F397 | F398 |
