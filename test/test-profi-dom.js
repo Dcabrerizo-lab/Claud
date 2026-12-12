@@ -125,6 +125,23 @@ const tagIso = (t) => new Date(Date.now() + t * 864e5).toISOString().slice(0, 10
       check('Privat ' + p + ': Widerspruch ohne Begründung', /Die Begründung reiche ich nach\./.test($(p + '-wid-text').value) && !/Begründung:|Insbesondere|nachzuzahlen|rechtswidrig/.test($(p + '-wid-text').value), $(p + '-wid-text').value.slice(0, 300));
       check('Privat ' + p + ': Hinweis zum Schreiben ohne Bewertung', !VERBOTEN.de.test($(p + '-frist').textContent), $(p + '-frist').textContent);
     }
+    // Wohngeld an der 10-€-Grenze (ungerundet 9,70 €): Ergebnis „0,00 € oder 10,00 €“ mit Begründung, nie nur 0 € (Fable-Rechtsprüfung 12.12.2026)
+    const wgGrenz = (bescheidWg) => {
+      kachel('wg'); klick(w, $('wg-beispiel'));
+      const RU = require('../src/rules.js'), M = RU.wgCap(3, 1) + RU.wgHeiz(1);
+      let lo = 0, hi = 5000; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (RU.wgBetrag(1, M, m) > 9.7) lo = m; else hi = m; }
+      $('wg-n').value = 1; $('wg-stufe').value = 3; $('wg-kalt').value = 2000;
+      const tr = $('wg-mitglieder').children[0]; tr.querySelectorAll('select')[0].value = 'ohne'; tr.querySelectorAll('input')[0].value = 0; tr.querySelectorAll('input')[1].value = Math.round(lo * 100) / 100;
+      $('wg-b-miete').value = ''; $('wg-b-eink').value = ''; $('wg-b-wg').value = bescheidWg == null ? '' : bescheidWg;
+      $('wg-form').dispatchEvent(new w.Event('input', { bubbles: true }));
+      return $('wg-erg').textContent;
+    };
+    { const t = wgGrenz(null);
+      check('[wg-grenz10] Privat ohne Bescheidbetrag: Band „Nach SoLo: 0,00 € oder 10,00 €“, Begründung mit Fundstelle', /Nach SoLo: 0,00 € oder 10,00 € Wohngeld im Monat/.test(t) && /Anlage 3 Nr\. 3 und § 21 Nr\. 1 WoGG/.test(t) && /mal 0 €, mal 10 €/.test(t) && !/Wohngeld 0,00 €\./.test(t), t.slice(0, 500));
+      const t2 = wgGrenz(50);
+      check('[wg-grenz10] Privat mit abweichendem Bescheid: Liste „Allgemeine Rechnung: 0,00 € oder 10,00 €“ und Begründung', /Allgemeine Rechnung: 0,00 € oder 10,00 €/.test(t2) && /Anlage 3 Nr\. 3/.test(t2) && !VERBOTEN.de.test(t2), t2.slice(0, 600));
+      klick(w, $('wg-ber-mach'));
+      check('[wg-grenz10] Liste für die Beratung nennt beide Beträge', /allgemeine Rechnung 0,00 € oder 10,00 €/.test($('wg-ber-text').value), $('wg-ber-text').value.slice(0, 600)); }
     // Nebenkosten: keine „Fehler“-Pillen, Schreiben nur Belegeinsicht
     kachel('vm'); klick(w, $('nk-beispiel'));
     check('Privat Nebenkosten: keine „Fehler“, kein „strittig“, prüfen lassen', !/Fehler|strittig/.test($('nk-erg').textContent) && /prüfen lassen/.test($('nk-erg').textContent), $('nk-erg').textContent.slice(0, 300));
@@ -161,6 +178,10 @@ const tagIso = (t) => new Date(Date.now() + t * 864e5).toISOString().slice(0, 10
     check('Profi: Moduswechsel entfernt das fristwahrende Schreiben der Privatansicht', $('bs-wid-text').hidden);
     klick(w, $('bs-wid-mach'));
     check('Profi: Widerspruch mit Begründung', /Begründung: Die Leistungen sind zu niedrig festgesetzt\. Insbesondere/.test($('bs-wid-text').value), $('bs-wid-text').value.slice(0, 500));
+    { const t = wgGrenz(null);
+      check('[wg-grenz10] Profi ohne Bescheidbetrag: Band „0,00 € oder 10,00 €“ mit Begründung', /Nach SoLo: 0,00 € oder 10,00 € Wohngeld im Monat/.test(t) && /Anlage 3 Nr\. 3 und § 21 Nr\. 1 WoGG/.test(t), t.slice(0, 400));
+      const t2 = wgGrenz(0);
+      check('[wg-grenz10] Profi, Bescheid 0 €: passt, keine Zusage „zu wenig“, Betrag „0,00 € oder 10,00 €“ in der Tabelle', /Keine Abweichung/.test(t2) && !/zu wenig/.test(t2) && /0,00 € oder 10,00 €/.test(t2), t2.slice(0, 500)); }
     kachel('vm'); klick(w, $('nk-beispiel'));
     check('Profi Nebenkosten: Einwände mit Gründen wie bisher', $('nk-ew-mach').textContent !== I18N.de['pb.nk.ew.btn'] && /Fehler/.test($('nk-erg').textContent));
     // Beratungsmodus aus → Privatansicht, Lizenz bleibt

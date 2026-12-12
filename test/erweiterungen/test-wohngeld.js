@@ -76,6 +76,12 @@ ok('Freibetrag Schwerbehinderung je Person', W.rechne({ personen: 2, stufe: 3, b
   ok('[wg-grenz10] ungerundet 9,49 €: 0 €, kein Grenzfall', g949.wohngeld === 0 && !g949.grenz10, g949);
   const p0 = W.pruefe(Object.assign({}, fall(9.7), { bescheid: { wohngeld: 0 } }), Rules), p10 = W.pruefe(Object.assign({}, fall(9.7), { bescheid: { wohngeld: 10 } }), Rules);
   ok('[wg-grenz10] Grenzfall: Bescheid über 0 € und über 10 € passen, keine Zusage „zu wenig“', p0.posten[0].wirkung === 'passt' && p10.posten[0].wirkung === 'passt' && p0.zuWenigImMonat === 0 && p10.zuWenigImMonat === 0, [p0.posten, p10.posten]);
+  ok('[wg-grenz10] Grenzfall: zweiter möglicher Betrag 10 € (wohngeldGrenz), sonst keiner', g97.wohngeldGrenz === 10 && g104.wohngeldGrenz == null && g949.wohngeldGrenz == null, [g97.wohngeldGrenz, g104.wohngeldGrenz]);
+  const p50 = W.pruefe(Object.assign({}, fall(9.7), { bescheid: { wohngeld: 50 } }), Rules);
+  ok('[wg-grenz10] Posten Wohngeld trägt beide Beträge (0 € und 10 €)', p50.posten[0].erwartet === 0 && p50.posten[0].erwartetAlt === 10 && p10.posten[0].erwartetAlt === 10, p50.posten);
+  const WS = require('../../erweiterungen/widerspruch.js');
+  const liste = WS.beratungsliste({ art: 'wohngeld', bescheidDatum: '2026-12-01', heute: '2026-12-12', posten: p50.posten, alle: p50.posten, eur: (x) => x.toFixed(2).replace('.', ',') + ' €' });
+  ok('[wg-grenz10] Liste für die Beratung: „allgemeine Rechnung 0,00 € oder 10,00 €“', /allgemeine Rechnung 0,00 € oder 10,00 €/.test(liste), liste);
   const y97 = g97.einkommen, m97 = g97.miete;
   ok('[wg-grenz10] ausBescheid ebenso: 9,70 € → 0 €', W.ausBescheid(1, m97, y97, Rules) === 0, W.ausBescheid(1, m97, y97, Rules));
 }

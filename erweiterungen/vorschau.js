@@ -813,19 +813,21 @@ Ergebnis: Pflegegrad 2`;
   const NETTO_FREI_DE = 'Das Sozialamt hat den Freibetrag für deinen Lohn offenbar vom Netto berechnet. Viele Sozialämter rechnen 30 % vom Brutto (zum Beispiel Hamburg und Bremen in ihren Verwaltungsanweisungen). Dann wären es {diff} mehr Grundsicherung im Monat. Das Gesetz sagt es nicht eindeutig (§ 82 Abs. 3 SGB XII). Frag beim Sozialamt nach oder lege vorsorglich innerhalb der Frist Widerspruch ein.';
   // Bescheid liegt zwischen der Rechnung mit 30 % vom Brutto und der mit 30 % vom Netto (BescheidGSA, tKey bp.sa.zwischen, Fable-Nachprüfung Nr. 6)
   const ZWISCHEN_DE = 'Im Bescheid ist {diff} mehr Einkommen im Monat angerechnet als bei einem Freibetrag von 30 % vom Bruttolohn. Zur Rechnung mit 30 % vom Netto passt es auch nicht. Wie das Sozialamt gerechnet hat, ist nicht klar. Frag beim Sozialamt nach oder lege vorsorglich innerhalb der Frist Widerspruch ein.';
+  // Erwarteter Betrag als Text. An der 10-€-Grenze beim Wohngeld (erwartetAlt, bescheid-wg.js) sind zwei Beträge möglich: „0,00 € oder 10,00 €“.
+  const eurE = (p) => (p.erwartetAlt != null ? eur(p.erwartet) + ' oder ' + eur(p.erwartetAlt) : eur(p.erwartet));
   function abweichungsKarten(box, r, label) {
     const grundVon = (p) => (p.tKey ? tA(p.tKey, p.tKey === 'bp.sa.zwischen' ? ZWISCHEN_DE : NETTO_FREI_DE, p.tP) : p.grund) || ((r.gruende || []).find((g) => g.key === p.key) || {}).grund || '';
     const ab = r.posten.filter((p) => p.wirkung === 'zuWenig' || p.wirkung === 'pruefen');
     for (const p of ab) {
       box.append(h('div', { class: 'opt abw' },
         h('div', { class: 'abw-kopf' }, h('strong', { text: p.name }), h('span', { class: 'pill ' + p.wirkung, text: WIRK[p.wirkung] })),
-        h('p', {}, `Im Bescheid: ${p.bescheid == null ? 'nicht eingetragen' : eur(p.bescheid)} · Nach SoLo: ${eur(p.erwartet)}`),
+        h('p', {}, `Im Bescheid: ${p.bescheid == null ? 'nicht eingetragen' : eur(p.bescheid)} · Nach SoLo: ${eurE(p)}`),
         grundVon(p) ? h('p', { class: 'small', text: grundVon(p) }) : null,
         p.recht ? h('p', { class: 'small muted', text: p.recht }) : null));
     }
     const ok = r.posten.filter((p) => p.wirkung === 'passt' || p.wirkung === 'zuViel').map((p) => p.name);
     if (ok.length) box.append(h('p', { class: 'small', text: (ab.length ? 'Passt: ' : 'Alles passt: ') + ok.join(', ') + '.' }));
-    const tb = h('tbody', {}, r.posten.map((p) => h('tr', {}, h('td', {}, p.name, p.recht ? h('span', { class: 'amt small muted', text: ' ' + p.recht }) : null), h('td', { class: 'z', text: eur(p.erwartet) }), h('td', { class: 'z', text: p.bescheid == null ? '–' : eur(p.bescheid) }), h('td', {}, h('span', { class: 'pill ' + p.wirkung, text: WIRK[p.wirkung] })))));
+    const tb = h('tbody', {}, r.posten.map((p) => h('tr', {}, h('td', {}, p.name, p.recht ? h('span', { class: 'amt small muted', text: ' ' + p.recht }) : null), h('td', { class: 'z', text: eurE(p) }), h('td', { class: 'z', text: p.bescheid == null ? '–' : eur(p.bescheid) }), h('td', {}, h('span', { class: 'pill ' + p.wirkung, text: WIRK[p.wirkung] })))));
     box.append(h('details', {}, h('summary', { text: 'Alle Posten im Vergleich' }), h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': label }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Posten' }), h('th', { class: 'z', text: 'nach SoLo' }), h('th', { class: 'z', text: 'im Bescheid' }), h('th', { text: 'Bewertung' }))), tb))));
   }
   // ---------------- Privatansicht (ohne Profi-Lizenz) ----------------
@@ -836,7 +838,7 @@ Ergebnis: Pflegegrad 2`;
   function berWeg(p) { const b = $(p + '-ber'); if (!b || b.hidden) return; b.hidden = true; $(p + '-ber-text').hidden = true; $(p + '-ber-text').value = ''; $(p + '-ber-copy').hidden = true; $(p + '-ber-msg').textContent = ''; }
   function berListe(p, r, ab) {
     const ta = $(p + '-ber-text'); if (!ta) return;
-    const form = (x) => ({ name: x.name, bescheid: x.bescheid, erwartet: x.erwartet, recht: x.recht });
+    const form = (x) => ({ name: x.name, bescheid: x.bescheid, erwartet: x.erwartet, erwartetAlt: x.erwartetAlt, recht: x.recht });
     ta.value = Widerspruch.beratungsliste({ art: BER_ART[p], bescheidDatum: $(p + '-datum') ? $(p + '-datum').value : '', heute: heute(), posten: ab.map(form), alle: r.posten.map(form), grenzen: r.grenzen, eur });
     $(p + '-ber').hidden = false; ta.hidden = false; $(p + '-ber-copy').hidden = false;
     ta.scrollIntoView({ block: 'center' });
@@ -859,7 +861,7 @@ Ergebnis: Pflegegrad 2`;
       box.append(h('p', { class: 'pb-h' }, h('strong', { text: tA('pb.h', 'An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen.') })),
         h('ul', { class: 'pb-liste' }, ab.map((x) => h('li', {}, h('strong', { text: x.name }), h('br'),
           tA('pb.bescheid', 'Im Bescheid: {wert}', { wert: x.bescheid == null ? tA('pb.nicht', 'nicht eingetragen') : eur(x.bescheid) }), ' · ',
-          tA('pb.rechnung', 'Allgemeine Rechnung: {wert}', { wert: eur(x.erwartet) }),
+          tA('pb.rechnung', 'Allgemeine Rechnung: {wert}', { wert: eurE(x) }),
           beratungAn() && x.recht ? h('span', { class: 'amt small muted', text: ' ' + x.recht }) : null))));
     } else box.append(h('p', { class: 'pb-h', text: tA('pb.keine', 'Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle.') }));
     box.append(h('div', { class: 'btns' },
@@ -1027,10 +1029,19 @@ Ergebnis: Pflegegrad 2`;
     if (fehltNoch(box, fehltWG(e))) return;
     const r = BescheidWG.pruefe(e, Rules);
     box.append(h('h2', { text: 'Ergebnis' }));
-    if (!profi() && r.posten.length) { privatErgebnis(box, r, 'wg'); box.append(h('p', { class: 'small muted', text: r.grenzen })); return; }
+    // 10-€-Grenze (ungerundet 9,50 bis 9,99 €): SoLo zeigt beide möglichen Beträge, nicht 0 € (Fable-Rechtsprüfung 12.12.2026).
+    // Anlage 3 Nr. 3 WoGG rundet kaufmännisch, § 21 Nr. 1 WoGG: unter 10 € kein Wohngeld; der amtliche Rechner zeigt hier mal 0 €, mal 10 €.
+    const rr = r.rechnung, wgText = rr.grenz10 ? `${eur(rr.wohngeld)} oder ${eur(rr.wohngeldGrenz)}` : eur(rr.wohngeld);
+    const grenzSatz = () => h('p', { class: 'small', text: 'Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen.' });
+    if (!profi() && r.posten.length) {
+      privatErgebnis(box, r, 'wg');
+      if (rr.grenz10) box.append(h('p', { class: 'small', text: `Nach SoLo: ${wgText} Wohngeld im Monat` }), grenzSatz());
+      box.append(h('p', { class: 'small muted', text: r.grenzen })); return;
+    }
     box.append(
-      h('p', {}, h('span', { class: 'big', text: r.posten.length ? (r.zuWenigImMonat > 0 ? `Vermutlich ${eur(r.zuWenigImMonat)} Wohngeld im Monat zu wenig` : r.gruende.length ? 'Abweichung gefunden, bitte prüfen' : 'Keine Abweichung zu deinen Lasten gefunden') : `Nach SoLo: ${eur(r.rechnung.wohngeld)} Wohngeld im Monat` })),
-      h('p', { class: 'small', text: `Nach SoLo: Miete ${eur(r.rechnung.miete)} (Höchstbetrag ${eur(r.rechnung.hoechstbetrag)} plus Heizkostenkomponente ${eur(r.rechnung.heizkomponente)}), Einkommen ${eur(r.rechnung.einkommen)}, Wohngeld ${eur(r.rechnung.wohngeld)}.${r.rechnung.grenz10 ? ' Knapp an der 10-€-Grenze: Die Wohngeldstelle kann 0 € oder 10 € errechnen.' : ''}` }));
+      h('p', {}, h('span', { class: 'big', text: r.posten.length ? (r.zuWenigImMonat > 0 ? `Vermutlich ${eur(r.zuWenigImMonat)} Wohngeld im Monat zu wenig` : r.gruende.length ? 'Abweichung gefunden, bitte prüfen' : 'Keine Abweichung zu deinen Lasten gefunden') : `Nach SoLo: ${wgText} Wohngeld im Monat` })),
+      h('p', { class: 'small', text: `Nach SoLo: Miete ${eur(rr.miete)} (Höchstbetrag ${eur(rr.hoechstbetrag)} plus Heizkostenkomponente ${eur(rr.heizkomponente)}), Einkommen ${eur(rr.einkommen)}, Wohngeld ${wgText}.` }),
+      ...(rr.grenz10 ? [grenzSatz()] : []));
     if (r.posten.length) abweichungsKarten(box, r, 'Vergleich Wohngeld');
     box.append(h('p', { class: 'small muted', text: r.grenzen }));
   }
