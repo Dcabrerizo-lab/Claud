@@ -1,0 +1,9 @@
+{
+  "_hinweis": "Bekannte Funde der Prüfbibliothek Inhalte (test/pruefbibliothek/inhalte-*.js). Ein Fund, der hier steht, wird GELB gemeldet (Test bleibt grün). Neuer Fund = ROT. Steht ein Fund hier, tritt aber nicht mehr auf = ROT (behoben: Eintrag löschen). „liste“ = genau diese Stellen (Text vor dem ersten Doppelpunkt der Fundzeile); eine neue Stelle ist ROT. Behoben wird in src/ bzw. docs/ von einer Sitzung mit Auftrag, nicht im Prüfzweig.",
+  "funde": [
+    { "id": "glossar-fr-opposition", "test": "pb-sprachen", "ids": ["glossar-fr-opposition-widerspruch-voll", "glossar-fr-opposition-widerspruch-start", "glossar-fr-opposition-widerspruch-pflege"],
+      "liste": ["pl.t", "pb.frist", "pb.wid.t"],
+      "fundstelle": "src/lang/zusatz/fr.json (pl.t, pb.frist, pb.wid.t), src/lang/sie/fr.json (pb.frist, pb.wid.t): „opposition“ für den Widerspruch gegen einen Bescheid, richtig „recours“",
+      "seit": "2026-12-12" }
+  ]
+}

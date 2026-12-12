@@ -1,0 +1,37 @@
+{
+  "_hinweis": "Glossar verbotener Fehlübersetzungen (Prüfbibliothek Inhalte, test/pruefbibliothek/inhalte-sprachen.js). Neue Einträge einfach anhängen. Felder: sprache (Code), verboten (regulärer Ausdruck, Groß/klein egal), deutschMuss (optional: nur prüfen, wenn der deutsche Text das enthält), deutschNicht (optional: nicht prüfen, wenn der deutsche Text das enthält), schluesselNicht (optional: Textschlüssel, die nicht gelten, z. B. Mahnverfahren), richtig (was stattdessen gilt), grund (Fundstelle der früheren Prüfung). Geprüft werden alle sichtbaren Texte jeder Fassung (nicht die Suchwortlisten src/lang/suche/woerter: dort dürfen auch Umgangswörter stehen).",
+  "eintraege": [
+    {
+      "id": "so-nafaqo",
+      "sprache": "so",
+      "verboten": "\\bnafaqo",
+      "richtig": "masruuf (Unterhalt); nafaqo heißt Ernährung",
+      "grund": "Verkaufsreife SoLo Start 02.12.2026, Sprachen"
+    },
+    {
+      "id": "tr-olasi-moeglich",
+      "sprache": "tr",
+      "verboten": "^\\s*Olası\\b",
+      "deutschMuss": "^\\s*(Anspruch )?möglich",
+      "richtig": "Mümkün (Stufe „möglich“)",
+      "grund": "Verkaufsreife SoLo Start 02.12.2026: Türkisch „Olası“ für die Stufe „möglich“"
+    },
+    {
+      "id": "fr-opposition-widerspruch",
+      "sprache": "fr",
+      "verboten": "\\bopposition\\b",
+      "deutschMuss": "Widerspruch|[Ww]idersprich",
+      "deutschNicht": "Mahnbescheid|Vollstreckungsbescheid|Einspruch|ZPO|Forderung|Gericht|Gläubiger|Inkasso",
+      "richtig": "recours (Widerspruch gegen einen Bescheid); opposition nur für Mahn-/Vollstreckungsbescheid (ZPO)",
+      "grund": "Verkaufsreife SoLo Start 02.12.2026: Französisch „opposition“ für Widerspruch",
+      "schluesselNicht": "mahn|\\.mb\\b|\\.vb\\b|^sl\\.|^fri\\.art\\.(mb|vb)|schulden"
+    },
+    {
+      "id": "de-buergergeld-neu",
+      "sprache": "de",
+      "verboten": "(?<!früher |bis Juni 2026: |hieß es |hieß )Bürgergeld",
+      "richtig": "Grundsicherungsgeld (seit 1.7.2026; Bürgergeld nur als früherer Name)",
+      "grund": "Verkaufsreife 02.12.2026 / Store-Prüfung: Grundsicherungsgeld korrekt benennen"
+    }
+  ]
+}
