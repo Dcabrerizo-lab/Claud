@@ -1,6 +1,6 @@
 # Automatische Prüfungen
 
-> **Seit 12.12.2026: Fable pausiert** (Vorgabe des Nutzers). Wo unten „Fable“ steht, prüft Opus (Agent `pruefer`, andere Instanz als der Autor), bis der Nutzer Fable wieder freigibt.
+> **Seit 12.12.2026: Fable pausiert** (Vorgabe des Nutzers). Wo unten „Fable“ steht, prüft Opus (Agent `pruefer`, andere Instanz als der Autor), bis der Nutzer Fable wieder freigibt. **Ausnahme:** neue Rechtsregeln und Werte (Werte 2027, Gesetzesänderungen) prüft Fable einmal je Gesetzespaket, nur die geänderten Regeln mit ihren amtlichen Quellen.
 
 Übersicht der wiederkehrenden Prüfungen. Je Prüfung ein eigener Abschnitt (mehrere Sitzungen ergänzen diese Datei; nur den eigenen Abschnitt ändern). Ergebnisse zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung.
 
