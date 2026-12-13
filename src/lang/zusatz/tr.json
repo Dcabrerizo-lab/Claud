@@ -234,7 +234,7 @@
   "pb.eigen.t": "Kendi bilgin ile karardaki tutar farklı. Belgelerini danışma merkezine götür, örneğin kira sözleşmesini ve ısınma gideri hesabını.",
   "ordner.unter": "Süreler, başvurular ve belgeler",
   "rs.an": "Danışanlar için görünümü göster",
-  "rs.an.t": "Uzmanlar için olan her şeyi gizler, örneğin cihaz danışana verilmeden önce. Geri dönmek için ayarların altındaki “Danışmanlık görünümüne dön”.",
+  "rs.an.t": "Uzmanlar için olan her şeyi gizler ve yalnızca açık dosyayı gösterir – örneğin cihaz danışan kişiye verilmeden önce. Cihazda birden fazla dosya varsa PIN gerekir; geri dönüş yalnızca PIN ile olur. Tek dosya varsa PIN olmadan da geri dönülür (ayarların altında „Danışmanlık görünümüne dön“).",
   "rs.zurueck": "Danışmanlık görünümüne dön",
   "rs.pin": "Geri dönmek için PIN girin",
   "rs.pinFalsch": "PIN doğru değil.",
@@ -242,6 +242,10 @@
   "hilfe.fach.1": "Lisansı yükle: Ayarlar → “Uygulama hakkında” → “Uzmanlar için: lisansı yükle”. Ardından danışmanlık modu ile “Uzmanlar için” görünür.",
   "hilfe.fach.2": "Aktarma: Sonucun altında “Danışan için hazırla”, sonra aktarım kodlu QR kodu veya SoLo dosyası. Danışanlardan: “Klasörüm” → “Danışanlardan gelen”; her zaman yeni bir dosya oluşur.",
   "hilfe.fach.3": "Veri koruma sayfası: Danışan sayfasında kısa bir veri koruma notu vardır. İsimleri yalnızca kişi kabul ederse yazın.",
-  "hilfe.fach.4": "Danışanlar için görünüm: Cihazı vermeden önce “Danışanlar için görünümü göster”e dokunun. Geri dönüş “Danışmanlık görünümüne dön” ile, PIN varsa PIN ile.",
-  "hilfe.fach.5": "Dosyalar: Her danışan için ayrı bir dosya açın (“Klasörüm” → “Yeni dosya ekle”). Açık dosya üstte gösterilir."
+  "hilfe.fach.4": "Danışan görünümü: Cihazı vermeden önce „Danışan görünümünü göster“e dokunun. Cihazda birden fazla dosya varsa uygulama önce PIN ister; geri dönüş („Danışmanlık görünümüne dön“) yalnızca PIN ile olur. Tek dosyada PIN gerekmez.",
+  "hilfe.fach.5": "Dosyalar: Her danışan için ayrı bir dosya açın (“Klasörüm” → “Yeni dosya ekle”). Açık dosya üstte gösterilir.",
+  "rs.pinPflicht": "Bu cihazda birden fazla dosya var. Kimse diğer dosyaları görmesin diye önce bir PIN belirlenmeli – ardından danışan görünümü hemen açılır.",
+  "rs.ohnePin": "Geri dönüş yalnızca danışma merkezinin PIN'i ile olur. Bu cihazda birden fazla dosya var ama PIN belirlenmemiş – bu yüzden geri dönüş kilitli. Lütfen cihazı danışma merkezine geri verin.",
+  "rs.sperreHinweis": "Bu cihaz danışma merkezine aittir. Lütfen danışma merkezine geri verin.",
+  "hilfe.fach.6": "PIN unutuldu: Danışan görünümünde „PIN'i unuttum“ yoktur. PIN olmadan tek yol, cihazın sistem ayarlarında uygulamanın verilerini silmektir (Uygulamalar → SoLo → Depolama). O zaman tüm dosyalar silinir; şifreli oldukları için geri getirilemez."
 }

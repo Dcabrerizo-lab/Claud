@@ -153,7 +153,7 @@
   "pb.eigen.t": "Deine Angabe und der Betrag im Bescheid sind nicht gleich. Nimm deine Unterlagen mit zur Beratung. Zum Beispiel: Mietvertrag und Heizkosten-Abrechnung.",
   "ordner.unter": "=",
   "rs.an": "=",
-  "rs.an.t": "Das blendet alles für Fachkräfte aus. Zum Beispiel, bevor das Gerät an die ratsuchende Person geht. Zurück geht es unten in den Einstellungen mit „Zurück zur Beratungsansicht“.",
+  "rs.an.t": "Das blendet alles für Fachkräfte aus. Man sieht nur den offenen Vorgang. Zum Beispiel, bevor das Gerät an die ratsuchende Person geht. Gibt es mehrere Vorgänge, braucht man eine PIN. Zurück geht es dann nur mit der PIN. Bei nur einem Vorgang geht es auch ohne PIN zurück. Das geht unten in den Einstellungen.",
   "rs.zurueck": "=",
   "rs.pin": "=",
   "rs.pinFalsch": "=",
@@ -161,6 +161,10 @@
   "hilfe.fach.1": "=",
   "hilfe.fach.2": "=",
   "hilfe.fach.3": "=",
-  "hilfe.fach.4": "=",
-  "hilfe.fach.5": "="
+  "hilfe.fach.4": "Ansicht für Ratsuchende: Vor dem Weitergeben vom Gerät „Ansicht für Ratsuchende zeigen“ tippen. Gibt es mehrere Vorgänge, will die App zuerst eine PIN. Zurück geht es dann nur mit der PIN. Bei nur einem Vorgang geht es ohne PIN.",
+  "hilfe.fach.5": "=",
+  "rs.pinPflicht": "Auf diesem Gerät gibt es mehrere Vorgänge. Niemand soll die anderen Vorgänge sehen. Darum zuerst eine PIN festlegen. Danach ist die Ansicht für Ratsuchende gleich an.",
+  "rs.ohnePin": "Zurück geht es nur mit der PIN von der Beratungsstelle. Auf diesem Gerät gibt es mehrere Vorgänge, aber keine PIN. Darum geht es nicht zurück. Bitte das Gerät an die Beratungsstelle zurückgeben.",
+  "rs.sperreHinweis": "Dieses Gerät gehört der Beratungsstelle. Bitte das Gerät an die Beratungsstelle zurückgeben.",
+  "hilfe.fach.6": "PIN vergessen: In der Ansicht für Ratsuchende gibt es kein „PIN vergessen“. Ohne PIN hilft nur eins. Man löscht die Daten von der App in den Einstellungen vom Gerät. Das steht unter Apps → SoLo → Speicher. Dann sind alle Vorgänge weg. Man kann sie nicht zurückholen, weil sie verschlüsselt sind."
 }

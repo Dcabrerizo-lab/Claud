@@ -234,7 +234,7 @@
   "pb.eigen.t": "Twoja własna kwota i kwota w decyzji są różne. Weź dokumenty do poradni, na przykład umowę najmu i rozliczenie ogrzewania.",
   "ordner.unter": "Terminy, wnioski i dokumenty",
   "rs.an": "Pokaż widok dla klientów",
-  "rs.an.t": "Ukrywa wszystko, co jest przeznaczone dla specjalistów, np. zanim urządzenie trafi do klienta. Powrót: „Powrót do widoku doradztwa” na dole ustawień.",
+  "rs.an.t": "Ukrywa wszystko, co jest przeznaczone dla specjalistów, i pokazuje tylko otwartą sprawę – na przykład przed przekazaniem urządzenia osobie szukającej porady. Jeśli na urządzeniu jest kilka spraw, potrzebny jest PIN; powrót jest wtedy możliwy tylko z PIN-em. Przy jednej sprawie powrót działa także bez PIN-u („Powrót do widoku doradztwa” na dole ustawień).",
   "rs.zurueck": "Powrót do widoku doradztwa",
   "rs.pin": "Wpisz PIN, aby wrócić",
   "rs.pinFalsch": "PIN jest nieprawidłowy.",
@@ -242,6 +242,10 @@
   "hilfe.fach.1": "Wczytanie licencji: Ustawienia → „O aplikacji” → „Dla specjalistów: wczytaj licencję”. Potem pojawi się „Dla specjalistów” z trybem doradztwa.",
   "hilfe.fach.2": "Przekazanie: pod wynikiem „Przygotuj dla klienta”, potem kod QR lub plik SoLo z kodem przekazania. Od klientów: „Mój folder” → „Otrzymane od klientów”; zawsze powstaje nowa sprawa.",
   "hilfe.fach.3": "Arkusz o ochronie danych: arkusz dla klienta zawiera krótką informację o ochronie danych. Nazwiska wpisywać tylko za zgodą osoby.",
-  "hilfe.fach.4": "Widok dla klientów: przed przekazaniem urządzenia dotknąć „Pokaż widok dla klientów”. Powrót przez „Powrót do widoku doradztwa”, z PIN-em, jeśli jest ustawiony.",
-  "hilfe.fach.5": "Sprawy: dla każdej osoby zakładać osobną sprawę („Mój folder” → „Dodaj nową sprawę”). Otwarta sprawa jest widoczna u góry."
+  "hilfe.fach.4": "Widok dla osób szukających porady: przed przekazaniem urządzenia dotknąć „Pokaż widok dla osób szukających porady”. Jeśli na urządzeniu jest kilka spraw, aplikacja najpierw wymaga PIN-u; powrót („Powrót do widoku doradztwa”) jest wtedy możliwy tylko z PIN-em. Przy jednej sprawie PIN nie jest potrzebny.",
+  "hilfe.fach.5": "Sprawy: dla każdej osoby zakładać osobną sprawę („Mój folder” → „Dodaj nową sprawę”). Otwarta sprawa jest widoczna u góry.",
+  "rs.pinPflicht": "Na tym urządzeniu jest kilka spraw. Aby nikt nie zobaczył innych spraw, najpierw trzeba ustawić PIN – zaraz potem widok dla osób szukających porady zostanie włączony.",
+  "rs.ohnePin": "Powrót jest możliwy tylko z PIN-em poradni. Na tym urządzeniu jest kilka spraw, ale nie ustawiono PIN-u – dlatego powrót jest zablokowany. Proszę oddać urządzenie poradni.",
+  "rs.sperreHinweis": "To urządzenie należy do poradni. Proszę oddać je poradni.",
+  "hilfe.fach.6": "Zapomniany PIN: w widoku dla osób szukających porady nie ma opcji „Nie pamiętam PIN-u”. Bez PIN-u pozostaje tylko usunięcie danych aplikacji w ustawieniach systemowych urządzenia (Aplikacje → SoLo → Pamięć). Wtedy wszystkie sprawy znikają; nie da się ich odzyskać, bo są zaszyfrowane."
 }
