@@ -46,10 +46,19 @@ setTimeout(() => {
   box().querySelector('.wahl[data-pg="3"]').click();
   const t3 = box().textContent;
   check('Pflegegrad 3: Überschrift', /Das gibt es bei Pflegegrad 3/.test(t3));
-  check('Pflegegrad 3: sechs wichtigste Leistungen offen', offen().join() === 'geld,dienst,kombi,entl,verh,tages', offen());
-  check('[rot-d] Pflegegrad 3: erst „Wer pflegt?“ (Pflegegeld, Pflegedienst, gemischt), dann „Zusätzlich (kein Geld aufs Konto …)“', [...d.querySelectorAll('#pu-wer > .pu-l')].map((x) => x.id).join() === 'pu-l-geld,pu-l-dienst,pu-l-kombi' && /^Zusätzlich \(kein Geld aufs Konto/.test(d.querySelector('#pu-zusatz .pu-gruppe-h').textContent) && [...d.querySelectorAll('#pu-zusatz > .pu-l')].length === 3);
+  // Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 5: Vertretung und Tagespflege unter „Weitere Leistungen“, nicht mehr offen
+  check('[reife-pu-kurz] Pflegegrad 3: vier wichtigste Leistungen offen, Vertretung und Tagespflege unter „Weitere“', offen().join() === 'geld,dienst,kombi,entl' && weitere().includes('verh') && weitere().includes('tages'), [offen(), weitere()]);
+  check('[rot-d] Pflegegrad 3: erst „Wer pflegt?“ (Pflegegeld, Pflegedienst, gemischt), dann „Zusätzlich (kein Geld aufs Konto …)“', [...d.querySelectorAll('#pu-wer > .pu-l')].map((x) => x.id).join() === 'pu-l-geld,pu-l-dienst,pu-l-kombi' && /^Zusätzlich \(kein Geld aufs Konto/.test(d.querySelector('#pu-zusatz .pu-gruppe-h').textContent) && [...d.querySelectorAll('#pu-zusatz > .pu-l')].length === 1);
+  check('[reife-pu-kurz] Kein doppeltes „Budget: Die Pflegekasse bezahlt“ über „Kein Geld aufs Konto“ (Pflegedienst, Entlastungsbetrag, Vertretung)', ['dienst', 'entl', 'verh'].every((id) => !d.querySelector('#pu-l-' + id + ' .pu-art') && /Kein Geld aufs Konto/.test(d.getElementById('pu-l-' + id).textContent)) && !!d.querySelector('#pu-l-tages .pu-art'));
+  {
+    // Sichtbarer Text zugeklappt (offene <details> nur mit ihrer Zeile): höchstens 250 Wörter (vorher 295)
+    const sicht = (n, out) => { if (n.nodeType === 3) { out.push(n.nodeValue); return; } if (n.nodeType !== 1 || n.hidden || /^(SCRIPT|STYLE)$/.test(n.tagName)) return; if (n.tagName === 'DETAILS' && !n.open) { const s = n.querySelector(':scope > summary'); if (s) sicht(s, out); return; } for (const c of n.childNodes) sicht(c, out); };
+    const out = []; sicht(d.getElementById('v-pflegestart'), out);
+    const woerter = out.join(' ').split(/\s+/).filter((x) => /[\wäöüß€]/i.test(x)).length;
+    check('[reife-pu-kurz] Pflegegrad 3 zugeklappt höchstens 250 Wörter', woerter <= 250, woerter);
+  }
   check('[rot-d] Kombination: 6 Monate Bindung sichtbar; Pflicht-Beratung sichtbar unter Pflegegeld', /An die Aufteilung bist du 6 Monate gebunden/.test(d.querySelector('#pu-l-kombi .pu-wichtig').textContent) && /kann die Pflegekasse das Pflegegeld kürzen/.test(d.querySelector('#pu-l-geld .pu-wichtig').textContent));
-  check('Pflegegrad 3: Rest unter „Weitere“, zugeklappt', weitere().length === 9 && d.getElementById('pu-weitere').open === false && /Weitere Leistungen \(9\)/.test(t3)); // 9 seit 24.11.2026: Pflege im Heim
+  check('Pflegegrad 3: Rest unter „Weitere“, zugeklappt', weitere().length === 11 && d.getElementById('pu-weitere').open === false && /Weitere Leistungen \(11\)/.test(t3)); // 9 seit 24.11.2026: Pflege im Heim; 11 seit 13.12.2026 (Vertretung, Tagespflege)
   check('Pflegegrad 3: Pflegegeld 599 € pro Monat', /599 €\s*pro Monat/.test(d.getElementById('pu-l-geld').textContent));
   check('Pflegegrad 3: Pflegedienst bis 1.497 € pro Monat', /bis 1\.497 €\s*pro Monat/.test(d.getElementById('pu-l-dienst').textContent));
   check('[pu-ansicht] Jahresbudget als „pro Jahr“ (3.539 €) markiert', /bis 3\.539 €\s*pro Jahr/.test(d.getElementById('pu-l-verh').textContent) && !!d.querySelector('#pu-l-verh .pu-jahr'));

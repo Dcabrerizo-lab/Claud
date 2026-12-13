@@ -3437,6 +3437,27 @@
    ],
    "turnus": "vor jeder Version",
    "warumManuell": "Urteilsfrage, kein Test möglich."
+  },
+  {
+   "id": "pf-reife-1213",
+   "bereich": "Pflege",
+   "pruefung": "Vertriebsreife Pflege 13.12.2026: Widerspruch durch Angehörige mit Vollmacht, privat Versicherte ohne Scan, Rundfunk-Zeile ohne Wohngeld-Hoffnung, Erststart-Hinweis kompakt, Pflegegrad-Übersicht und Briefkacheln kurz",
+   "herkunft": "Vertriebsreife-Prüfung Pflege 13.12.2026, Funde 1–5",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-reife-pflege-1213.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

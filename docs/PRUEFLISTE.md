@@ -1061,3 +1061,16 @@ Jede Seite der Seitenkarte (`test/pruefbibliothek/oberflaeche-karte.json`, aus d
 | Jede Seite in 320 px, Systemschrift 200 %, Arabisch (RTL, Schreibrichtung), Einfacher Sprache; Pflege auch Persisch in Sie-Form (schwere Liste, sonntags) | ✓ | `pb-schwer` |
 | Lange deutsche Wörter in Überschriften/Kartentiteln/Aufklappern brechen nur mit Trennstrich um: weiche Trennstellen an Wortfugen aus dem Wörterbuch (`tools/trennstellen.js` → `src/trennung.js`), keine zweideutigen oder bekannten Fehlzerlegungen; Bildvergleich erkennt Trennung mit Strich (&shy;, hyphens: auto) und meldet Notumbrüche ohne Strich (alle drei Fassungen) | ✓ | `trennstellen`, `trennung-browser` |
 | Minutenangaben der Store-Texte in jeder Store-Sprache stehen so auch in der App dieser Fassung (Deutsch: `pb-zeit`) | ✓ | `pb-zeit-sprachen` |
+
+## Prüfvermerk (13.12.2026) – Vertriebsreife-Prüfung Pflege (Persona Seniorin 72, Tochter 48), Funde 1–5
+
+Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form). Tests: test/test-reife-pflege-1213.js (alle drei Fassungen), test/test-pflege-start.js.
+
+| Regel | Status | Test |
+|---|---|---|
+| Pflege-Widerspruch/Höherstufung: Auswahl „Wer schreibt?“ (selbst / für die gepflegte Person mit Vollmacht oder Betreuung), Feld „Gepflegte Person (Name, Geburtsdatum)“; bei Vertretung im Brief „Versicherte Person“, „im Namen und mit Vollmacht von …“, Anlage Kopie der Vollmacht bzw. des Betreuerausweises, Hinweis „Kopie … beilegen“ (§ 13 Abs. 1 SGB X, gesetze-im-internet.de/sgb_10/__13.html, Abruf 13.12.2026; § 290 FamFG); ohne Namen Lücke zum Ausfüllen | ✓ | `reife-vollmacht` |
+| Privat pflegeversichert auch ohne Scan wählbar: wie beim erkannten Brief (Hinweis bp.pv.t, kein Widerspruch an eine Pflegekasse, Feld „Versicherungsunternehmen“), Höherstufung bleibt; Pflegegrad beantragen Schritt 5 nennt Versicherungsunternehmen und Medicproof (§ 23 Abs. 6 Nr. 1 SGB XI, Abruf 13.12.2026; § 51 Abs. 1 Nr. 2 SGG; BSG 22.02.2024, B 3 P 8/22 R) | ✓ | `reife-privat` |
+| Rundfunkbeitrag „möglich“: eigene Zeile h.rfMoeglich („befreiende Leistung wie Grundsicherung … Wohngeld allein befreit nicht“), nie h.butMoeglich; § 4 Abs. 1 Nr. 1–10 RBeitrStV nennt Wohngeld nicht (gesetze-bayern.de Dokument RBeitrStV-4, Abruf 13.12.2026, gespeicherte Fassung 22.10.2026); 13 Sprachen, Einfache Sprache ohne Anrede | ✓ | `reife-rundfunk` |
+| Erststart-Hinweis: Startseite ganz, auf Unterseiten nach dem ersten Wechsel nur eine Zeile (first.kurz, ohne Anrede) mit „Verstanden“ | ✓ | `reife-hinweis` |
+| „Das gibt es bei Pflegegrad X“ zugeklappt höchstens 250 Wörter: Vertretung und Tagespflege unter „Weitere Leistungen“, kein doppeltes „Budget: Die Pflegekasse bezahlt“ über „Kein Geld aufs Konto“; Beträge unverändert | ✓ | `reife-pu-kurz` |
+| Pflege-App, Briefkacheln Rentenversicherung und Versorgungsamt: kurze Unterzeile ohne „ZBFS“, Erklärung auf der Folgeseite (sux.briefe.rv.erkl, sux.briefe.va.erkl) | ✓ | `reife-kachel` |
