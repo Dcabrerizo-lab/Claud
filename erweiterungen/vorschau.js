@@ -402,6 +402,9 @@
     moduleBereit(); pfWidKompakt();
     const g = lesePflege(), r = P.rechne(g), box = $('pf-erg');
     $('pf-monate-box').hidden = !(g.alterJahre !== '' && +g.alterJahre < 2);
+    // Alter in Monaten insgesamt: Anzeige „= 1 Jahr und 8 Monate“ bzw. Hinweis bei Widerspruch (Fehlerart „Alter widersprüchlich/mehrdeutig“, 13.12.2026)
+    { const al = P.alterAus(g), m = g.alterMonate === '' ? null : Math.round(+g.alterMonate), mt = $('pf-monate-text');
+      if (mt) { mt.classList.toggle('pp-fehlt-hinweis', al.offen === 'widerspruch'); mt.textContent = al.offen === 'widerspruch' ? P.ALTER_OFFEN.widerspruch : al.offen === 'unklar' ? P.ALTER_OFFEN.unklar : m != null && m >= 0 && m <= 23 && $('pf-monate-box').hidden === false ? `= ${Math.floor(m / 12)} ${Math.floor(m / 12) === 1 ? 'Jahr' : 'Jahre'} und ${m % 12} ${m % 12 === 1 ? 'Monat' : 'Monate'}` : ''; } }
     const war5K = $('pf-zeile-5K').hidden;
     $('pf-zeile-5K').hidden = !r.kind;
     if (war5K && r.kind && $('pf-bereich-5')) $('pf-bereich-5').open = true; // neue Frage (Kind unter 18 Monaten): Bereich 5 aufklappen, damit man sie sieht
@@ -416,8 +419,9 @@
     // Nicht gelesene Bewertungen und ein ungeprüfter Bereich 5 sperren das Ergebnis: nie mit einer stillen Lücke rechnen (Fund 2)
     if (pfOffen(box, g, r, luecken)) { zeigeErklaerung(g, r); if ($('pf-ab-info')) $('pf-ab-info').replaceChildren(h('p', { text: PF_WARTE })); return; }
     box.append(h('h2', { text: 'Ergebnis: das sagt das Gutachten' }),
-      h('p', {}, h('span', { class: 'big', text: r.pg ? `Pflegegrad ${r.pg}` : 'Kein Pflegegrad' }), h('span', { class: 'muted', text: ` · ${zahl(r.gesamt)} von 100 Punkten` })),
+      h('p', {}, h('span', { class: 'big', text: r.alterOffen && r.alterOffen.pgBis18 !== r.alterOffen.pgAb18 ? `${r.pg ? `Pflegegrad ${r.pg}` : 'Kein Pflegegrad'} oder Pflegegrad ${r.alterOffen.pgBis18} (möglich)` : r.pg ? `Pflegegrad ${r.pg}` : 'Kein Pflegegrad' }), h('span', { class: 'muted', text: ` · ${zahl(r.gesamt)} von 100 Punkten` })),
       leiste(r.gesamt));
+    if (r.alterOffen && r.alterOffen.pgBis18 !== r.alterOffen.pgAb18) box.append(h('p', { class: 'warn pf-alter-offen', role: 'note', text: `${P.ALTER_OFFEN[r.alterOffen.grund]} Bei einem Kind bis 18 Monate wäre ${r.alterOffen.pgBis18 ? 'Pflegegrad ' + r.alterOffen.pgBis18 : 'kein Pflegegrad'} möglich, bei einem älteren Kind ${r.alterOffen.pgAb18 ? 'Pflegegrad ' + r.alterOffen.pgAb18 : 'kein Pflegegrad'}.` }));
     const gg = pfGesamtHinweis(r); if (gg) box.append(gg);
     // Großer Abstand zwischen Pflegegrad im Bescheid und der Rechnung (zwei Stufen oder mehr): eher ein Eingabe- oder Lesefehler (Fund C)
     if (r.bescheid && Math.abs(r.bescheid.pg - r.pg) >= 2) box.append(h('p', { class: 'warn pf-abstand', role: 'note', text: `Im Bescheid steht Pflegegrad ${r.bescheid.pg}, die eingetragenen Bewertungen ergeben ${r.pg ? 'Pflegegrad ' + r.pg : 'keinen Pflegegrad'}. So ein großer Unterschied kommt meist von einer falsch oder nicht eingetragenen Bewertung. Bitte jede Bewertung mit dem Gutachten vergleichen.` }));
@@ -1210,13 +1214,13 @@ Ergebnis: Pflegegrad 2`;
     const egZeigen = () => { const eg = art.value === 'eg'; abz.hidden = eg; egBox.hidden = !eg; };
     art.addEventListener('change', egZeigen); egZeigen();
     // bruttoFehlt: aus dem Check nur der ausgezahlte Betrag (Prüfung wartet auf das Brutto); abzugOffen: Pauschalabzug 0 oder 10 % (Minijob, Befreiung unbekannt)
-    const tr = h('tr', { 'data-brutto-fehlt': w.bruttoFehlt ? '1' : null, 'data-abzug-offen': w.abzugOffen ? '1' : null, 'data-ausbezahlt': w.bruttoFehlt && w.ausbezahlt ? String(w.ausbezahlt) : null }, h('td', {}, art),
+    const tr = h('tr', { 'data-brutto-fehlt': w.bruttoFehlt ? '1' : null, 'data-abzug-offen': w.abzugOffen ? '1' : null, 'data-minijob': w.minijob ? '1' : null, 'data-ausbezahlt': w.bruttoFehlt && w.ausbezahlt ? String(w.ausbezahlt) : null }, h('td', {}, art),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `wm-b-${n}`, 'aria-label': `Einkommen ${n}: brutto im Monat`, value: w.brutto || '' })),
       h('td', {}, abz, egBox),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `wm-u-${n}`, 'aria-label': `Einkommen ${n}: Unterhalt im Monat`, value: w.unterhalt || '' })),
       h('td', {}, h('button', { type: 'button', class: 'btn', 'aria-label': `Einkommen ${n} entfernen`, onclick: () => { tr.remove(); zeigeWG(); } }, '×')));
     abz.addEventListener('change', () => { delete tr.dataset.abzugOffen; }); // selbst gewählt: gilt als geprüft
-    art.addEventListener('change', () => { delete tr.dataset.abzugOffen; });
+    art.addEventListener('change', () => { delete tr.dataset.abzugOffen; delete tr.dataset.minijob; });
     $('wg-mitglieder').append(tr);
   }
   function leseWG() {
@@ -1224,6 +1228,7 @@ Ergebnis: Pflegegrad 2`;
       const s = tr.querySelectorAll('select'), i = tr.querySelectorAll('input'), m = { art: s[0].value, abzug: +s[1].value, brutto: +i[0].value || 0, unterhalt: +i[1].value || 0 };
       if (m.art === 'eg') { const a = s[2].value; if (a) m.egPlus = a === 'plus'; m.egKinder = +s[3].value || 1; }
       if (tr.dataset.abzugOffen) m.abzugOffen = true;
+      if (tr.dataset.minijob && m.art === 'lohn') m.minijob = true;
       if (tr.dataset.bruttoFehlt && !(m.brutto > 0)) m.bruttoFehlt = { art: m.art, ausbezahlt: +tr.dataset.ausbezahlt || 0 };
       return m;
     });
@@ -1699,7 +1704,7 @@ Ergebnis: Pflegegrad 2`;
           else if (a === 'rente') wgZeile({ art: 'rente', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
           else if (a === 'kg') wgZeile({ art: 'kg', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
           else if (a === 'wfbm') wgZeile({ art: 'lohn', brutto: b || '', abzug: 0, bruttoFehlt: ohneB, ausbezahlt: n });
-          else if (b > 0 && b <= mj) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true });
+          else if (b > 0 && b <= mj) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, minijob: true }); // ohne Werbungskosten-Pauschale (§ 14 Abs. 1 Satz 3 WoGG)
           else wgZeile({ art: 'lohn', brutto: b || '', abzug: 30, bruttoFehlt: ohneB, ausbezahlt: n });
         };
         if (!$('wg-mitglieder').children.length) erw.forEach((p) => {

@@ -143,7 +143,7 @@
       <fieldset><legend>Wer wird gepflegt?</legend>
         <div class="grid2">
           <div><label for="pf-alter">Alter der gepflegten Person (Jahre)</label><input type="number" id="pf-alter" min="0" max="120" step="1" inputmode="numeric" aria-describedby="pf-alter-hilfe"></div>
-          <div id="pf-monate-box" hidden><label for="pf-monate">Alter in Monaten (bei Kindern unter 2 Jahren)</label><input type="number" id="pf-monate" min="0" max="23" step="1" inputmode="numeric"></div>
+          <div id="pf-monate-box" hidden><label for="pf-monate">Alter in Monaten insgesamt (bei Kindern unter 2 Jahren, zum Beispiel 1 Jahr und 8 Monate = 20)</label><input type="number" id="pf-monate" min="0" max="23" step="1" inputmode="numeric" aria-describedby="pf-monate-text"><p class="small" id="pf-monate-text" aria-live="polite"></p></div>
         </div>
         <p class="small muted" id="pf-alter-hilfe">Das Alter ist wichtig: Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter, und bis 18 Monate gelten Sonderregeln.</p>
       </fieldset>
@@ -406,7 +406,7 @@
         <div class="btns"><button type="button" class="btn" id="wg-plus">Einkommen hinzufügen</button></div>
         <p class="small muted">Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen.</p>
         <p class="small pp-fehlt-hinweis" id="wg-kg-hinweis" hidden>Krankengeld: Pauschalabzug 10 % (nur Rentenversicherung; Krankengeld ist steuerfrei, die Krankenversicherung beitragsfrei). Bitte mit dem Bescheid vergleichen.</p>
-        <p class="small pp-fehlt-hinweis" id="wg-mini-hinweis" hidden>Minijob: Ob du eigene Rentenbeiträge zahlst, weiß SoLo nicht. SoLo rechnet mit 0 % und sieht 10 % ebenfalls als passend an.</p>
+        <p class="small pp-fehlt-hinweis" id="wg-mini-hinweis" hidden>Minijob: Ob du eigene Rentenbeiträge zahlst, weiß SoLo nicht. SoLo rechnet mit 0 % und sieht 10 % ebenfalls als passend an. Eine Pauschale für Werbungskosten zieht SoLo beim Minijob nicht ab; die Wohngeldstelle zieht nur nachgewiesene Kosten ab (zum Beispiel Fahrten zur Arbeit).</p>
       </fieldset>
       <fieldset><legend>Das steht in deinem Bescheid (Monat)</legend>
         <div class="grid2">
