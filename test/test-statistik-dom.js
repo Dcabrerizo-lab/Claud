@@ -1,5 +1,5 @@
-// [statistik-dom] Anonyme Statistik für Beratungsstellen in der ausgelieferten Fassung (SoLo Start, dist/solo-start.html), Entscheidung David 13.12.2026:
-// 1. Ohne Lizenz: Schalter #stAnBtn und #stBereich unsichtbar, kein Text „Anonyme Statistik“ sichtbar, es wird nichts gezählt.
+// [statistik-dom] Statistik ohne Namen (Monatssummen) für Beratungsstellen in der ausgelieferten Fassung (SoLo Start, dist/solo-start.html), Entscheidung David 13.12.2026:
+// 1. Ohne Lizenz: Schalter #stAnBtn und #stBereich unsichtbar, kein Text „Statistik ohne Namen (Monatssummen)“ sichtbar, es wird nichts gezählt.
 // 2. Mit Lizenz im Beratungsmodus: Schalter sichtbar, Standard aus (zählt nicht); eingeschaltet als Prozesskette in der echten App:
 //    Vorgang anlegen → Check → Abschluss → Briefart → Antragsmappe drucken → Widerspruch → Weitergabe per QR (aus) und per Datei (ein).
 //    Löschen eines Vorgangs ändert die Zähler nicht. Übersicht (#stTabelle), CSV (#stCsv), Druck (#stDruck, #stBlatt), Datei für die Leitung (#stDatei),
@@ -59,7 +59,7 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
 (async () => {
   const T = await testLizenzen();
   const ROH = fs.readFileSync(path.join(DIST, 'solo-start.html'), 'utf8'), html = T.html(ROH);
-  check('Paket enthält das Modul (Statistik.zaehle) und die Texte', ROH.includes('solo-statistik') && ROH.includes('Anonyme Statistik'));
+  check('Paket enthält das Modul (Statistik.zaehle) und die Texte', ROH.includes('solo-statistik') && ROH.includes('Statistik ohne Namen (Monatssummen)'));
 
   // ---------- 1. Ohne Lizenz ----------
   {
@@ -68,7 +68,7 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     await fach(A);
     check('ohne Lizenz: keine Skriptfehler', A.errors.length === 0, A.errors);
     check('ohne Lizenz: Schalter und Übersicht unsichtbar', !sichtbar(A.$('stAnBtn')) && !sichtbar(A.$('stBereich')) && !sichtbar(A.$('stCsv')));
-    check('ohne Lizenz: kein Text „Anonyme Statistik“ sichtbar', !/Anonyme Statistik|Statistik ansehen/.test(sichtbarText(A)));
+    check('ohne Lizenz: kein Text „Statistik ohne Namen (Monatssummen)“ sichtbar', !/Statistik ohne Namen|Statistik ansehen/.test(sichtbarText(A)));
     A.w.__solo.vgAnlegen('Erika Mustermann'); A.w.__solo.set(FALL); A.w.__solo.brief('jc'); verstecken(A); await warte(30);
     check('ohne Lizenz: nichts gezählt, nichts gespeichert', A.w.__solo.statRoh() === null && !JSON.stringify(A.mem).includes('beratung|'));
     A.w.Statistik.zaehle('beratung', 'neu');
@@ -132,7 +132,7 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     check('Vorgang löschen ändert die Zähler nicht', JSON.stringify(A.w.__solo.statRoh().m) === vorher && !A.w.__solo.vgListe().some((v) => v.name === 'Vorher'));
     // Übersicht und Export
     await fach(A); A.$('stBereich').open = true; fire(A, A.$('stBereich'), 'toggle'); await warte(20);
-    check('Übersicht: Tabelle mit Beratungen, unter-3-Regel sichtbar', /Beratungen/.test(A.$('stTabelle').textContent) && /unter 3/.test(A.$('stTabelle').textContent));
+    check('Übersicht: Tabelle mit Beratungen, kleine Werte nicht genau (unter 3 / mindestens)', /Beratungen/.test(A.$('stTabelle').textContent) && /unter 3|mindestens/.test(A.$('stTabelle').textContent));
     check('Übersicht: Jahreswahl #stJahr steht auf dem laufenden Jahr', A.$('stJahr').value === String(new Date().getFullYear()));
     A.klick(A.$('stCsv')); const csv = A.w.Statistik.letzteAusgabe();
     check('CSV: Name, BOM, Kopfzeile', /^SoLo-Statistik-\d{4}\.csv$/.test(csv.name) && csv.text.charCodeAt(0) === 0xfeff && csv.text.includes('Monat;Kategorie;Merkmal;Wert'));
@@ -147,7 +147,7 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     dateien(A, A.$('stEinDatei'), [[S.datei(anderes), 'b.json'], [leit.text, 'eigen.json'], ['{kaputt', 'kaputt.json'], [datei, 'x.solo'], [S.datei(anderes), 'b2.json']]);
     await bis(() => !A.$('stZusammen').hidden);
     const meld = A.$('stMsg').textContent;
-    check('Einlesen: anderes Gerät zusammengezählt (1 + 2 = 3)', !A.$('stZusammen').hidden && /Beratungen/.test(A.$('stTabelle').textContent) && sichtbar(A.$('stNurGeraet')) && /\b3\b/.test(A.$('stTabelle').textContent), A.$('stTabelle').textContent);
+    check('Einlesen: anderes Gerät zusammengezählt (1 + 2 = 3)', !A.$('stZusammen').hidden && /Beratungen/.test(A.$('stTabelle').textContent) && sichtbar(A.$('stNurGeraet')) && [...A.$('stTabelle').querySelectorAll('tr')].some((tr) => tr.cells.length === 2 && tr.cells[0].textContent === 'Neuer Vorgang angelegt' && tr.cells[1].textContent === '3'), A.$('stTabelle').textContent);
     check('Einlesen: eigene, kaputte, fremde und doppelte Datei abgelehnt (mit Meldung)', /eigen\.json/.test(meld) && /kaputt\.json/.test(meld) && /x\.solo/.test(meld) && /b2\.json/.test(meld), meld);
     check('Einlesen ändert die eigenen Zähler nicht', zahl(A, 'beratung|neu') === 1);
     A.klick(A.$('stNurGeraet')); await warte(10);
@@ -156,6 +156,13 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     // Zurücksetzen
     A.klick(A.$('stReset')); await warte(20);
     check('Zurücksetzen: Zähler leer, Schalter bleibt an, Meldung', summeAlle(A) === 0 && A.w.__solo.statRoh().an === true && A.$('stMsg').textContent.length > 0);
+    // Prüfer-Fund 6 (13.12.2026): Ausschalten zählt den laufenden Check noch (Abschluss vor dem Umschalten) [stat-aus-abschluss]
+    A.w.__solo.vgAnlegen('Vor dem Ausschalten'); A.w.__solo.set(FALL); await warte(10);
+    const lauf = A.w.__solo.eval().results.filter((r) => (r.level === 'ja' || r.level === 'vielleicht') && r.hl !== 'angabeFehlt').map((r) => r.id);
+    await fach(A); A.klick(A.$('stAnBtn')); await warte(20);
+    check('[stat-aus-abschluss] Ausschalten: laufender Check noch gezählt, danach aus', lauf.length > 0 && lauf.every((id) => zahl(A, 'leistung|' + id) === 1) && A.w.__solo.statRoh().an === false, A.w.__solo.statRoh());
+    A.w.__solo.set(Object.assign({}, FALL, { kids: 0 })); verstecken(A); A.w.__solo.vgAnlegen('Danach'); await warte(10);
+    check('[stat-aus-abschluss] ausgeschaltet: danach nichts mehr gezählt', zahl(A, 'beratung|neu') === 1);
     check('mit Lizenz: keine Skriptfehler am Ende', A.errors.length === 0, A.errors);
   }
 
@@ -176,7 +183,7 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     await fach(A); A.klick(A.$('stAnBtn')); await warte(20);
     A.klick(A.$('rsAnBtn')); await warte(50);
     await fach(A);
-    check('Ansicht für Ratsuchende: Schalter und Übersicht unsichtbar', !sichtbar(A.$('stAnBtn')) && !sichtbar(A.$('stBereich')) && !/Anonyme Statistik/.test(sichtbarText(A)));
+    check('Ansicht für Ratsuchende: Schalter und Übersicht unsichtbar', !sichtbar(A.$('stAnBtn')) && !sichtbar(A.$('stBereich')) && !/Statistik ohne Namen/.test(sichtbarText(A)));
     A.w.__solo.set(FALL); A.w.__solo.brief('jc'); verstecken(A); A.w.Statistik.zaehle('beratung', 'neu'); await warte(20);
     check('Ansicht für Ratsuchende: nichts gezählt (Statistik bleibt an, aber leer)', A.w.__solo.statRoh() && A.w.__solo.statRoh().an === true && summeAlle(A) === 0, A.w.__solo.statRoh());
     check('Ansicht für Ratsuchende: keine Skriptfehler', A.errors.length === 0, A.errors);

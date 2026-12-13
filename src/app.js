@@ -250,7 +250,7 @@
     ['oeffnen', 'umbenennen'].forEach(function (k) { nein(k, false); });
     ['neu', 'kopie'].forEach(function (k) { nein(k, null); });
     nein('loeschen', false); nein('allesLoeschen', function () { return Promise.resolve(false); }); nein('entfernenUeberall', 0);
-    nein('stat', null); nein('statSetzen', false); // Anonyme Statistik (src/statistik.js): in der Ansicht für Ratsuchende weder sichtbar noch gezählt [statistik-dom]
+    nein('stat', null); nein('statSetzen', false); // Statistik ohne Namen (Monatssummen) (src/statistik.js): in der Ansicht für Ratsuchende weder sichtbar noch gezählt [statistik-dom]
     ['pinSetzen', 'pinAus', 'gSperren'].forEach(function (k) { nein(k, function () { return Promise.resolve(false); }); });
     ['gOeffnen', 'gAufheben'].forEach(function (k) { nein(k, function () { return Promise.resolve({ ok: false }); }); });
     nein('oeffneGesperrt', function () { return Promise.reject(new Error('rsAnsicht')); });
@@ -3701,7 +3701,7 @@
     },
     nav: function () { return { ebene: navEbene(), ansicht: aktAnsicht }; }, // Navigation (test/test-navigation.js)
     unterseite: function (a, seite) { if (aktAnsicht !== a) zeigeAnsicht(a, false); usZeigen(a, seite, true); },
-    // Anonyme Statistik (test/test-statistik-dom.js): gespeicherte Zähler ohne den Schutz der Ansicht für Ratsuchende, Briefart öffnen,
+    // Statistik ohne Namen (Monatssummen) (test/test-statistik-dom.js): gespeicherte Zähler ohne den Schutz der Ansicht für Ratsuchende, Briefart öffnen,
     // Widersprüche merken, Vorgang anlegen und öffnen
     statRoh: function () { return tresorRoh && tresorRoh.stat && tresor.bereit() ? tresorRoh.stat.call(tresor) : null; },
     brief: function (art) { briefOeffnen(art); },
@@ -6236,7 +6236,7 @@
       .then(function () { return fs.deleteFile({ path: name, directory: 'CACHE' }).catch(function () {}); })
       .catch(function () { msg.textContent = t('f.pdfFail'); });
   }
-  // ----- Anonyme Statistik für Beratungsstellen (src/statistik.js, Entscheidung David 13.12.2026) -----
+  // ----- Statistik ohne Namen (Monatssummen) für Beratungsstellen (src/statistik.js, Entscheidung David 13.12.2026) -----
   // Zählt nur im Beratungsmodus mit gültiger Profi-Lizenz (fachFrei: nie in der Ansicht für Ratsuchende), bei offenem Speicher und nur, wenn
   // die Stelle den Schalter unter „Für Fachkräfte“ eingeschaltet hat. SoLo Pflege & Rente: nie. Tests [statistik], [statistik-dom].
   function statDarf() { return !VAR_PFLEGE && !!beratung && fachFrei() && !!(tresor && tresor.bereit && tresor.bereit()); }

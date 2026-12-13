@@ -261,7 +261,7 @@ var Klient = (function () {
     if (!pin) pin = W().codeVorschlag();
     return W().packen(i, pin);
   }
-  // Anonyme Statistik (src/statistik.js): Weitergabe an Ratsuchende, je Vorgang und Weg einmal je Sitzung (zählt nur, wenn eingeschaltet)
+  // Statistik ohne Namen (Monatssummen) (src/statistik.js): Weitergabe an Ratsuchende, je Vorgang und Weg einmal je Sitzung (zählt nur, wenn eingeschaltet)
   function statZaehlen(code) { try { if (typeof Statistik !== 'undefined') Statistik.zaehle('weitergabe', code, { einmal: true }); } catch (e) {} }
   function qrZeigen() {
     var box = $('kwQr'); if (!box) return Promise.resolve(false);

@@ -1201,7 +1201,7 @@ Betrifft SoLo Start (ausgeliefert); gemeinsamer Code, Voll und Pflege laufen mit
 | Sperrliste `erweiterungen/lizenz-sperrliste.json` (nur Lizenznummern, keine Namen) wirkt mit jedem Update: gesperrte Lizenz beim Einlesen abgelehnt (nichts gespeichert) und beim Start unwirksam (kein Beratungsmodus, keine Zeile „Für Fachkräfte“); Meldung „Diese Lizenz ist nicht mehr gültig …“ ohne erfundene Adresse | ✓ | `lizenz-verw-sperre` |
 | Erinnerung „Ihre Lizenz läuft am {datum} ab.“ im Band des Beratungsmodus ab 30 Tagen vor Ablauf (nicht bei 31 Tagen, nicht ohne oder nach Ablauf der Lizenz); unter „Für Fachkräfte“ Status „Läuft in n Tagen ab“ (Tage vom heutigen Datum aus); 13 Sprachen und Einfache Sprache | ✓ | `lizenz-verw-erinnerung` |
 
-## Prüfvermerk (13.12.2026) – Anonyme Statistik für Beratungsstellen (Konzept 2a, Marken `statistik`, `statistik-dom`)
+## Prüfvermerk (13.12.2026) – Statistik ohne Namen (Monatssummen) für Beratungsstellen (Konzept 2a, Marken `statistik`, `statistik-dom`)
 
 | Regel | Stand | Testmarke |
 |---|---|---|
@@ -1225,3 +1225,6 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Kontoauszug, Rücklastschrift/Storno: weder Rückbuchung noch zurückgebuchte Zahlung zählen (Richtung nur aus dem Vorzeichen), Hinweis „zurückgebucht“; nur zurückgebucht → „unklar“ ohne Haken | ✓ | `kette-kontoauszug-rueck`, `kto-rueck` |
 | Kontoauszug, falsche und zweideutige Buchungen: Steuererstattung kein Lohn, „Agentur für Arbeit“ unklar ohne Haken, Rückzahlung (Ausgang) zählt nicht, Nachzahlung kein Monatsbetrag; Nebenkosten-Abschlag = Miete, Nebenkosten-Nachzahlung einmalig | ✓ | `kette-kontoauszug-falsch`, `kto-nk` |
 | Kontoauszug, Art. 9 DSGVO: Buchungen zu Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben nie angezeigt und nie gespeichert; eindeutiges Einkommen (Gehalt vom Klinikum) nur Betrag und Datum; Krankengeld nie mit Text; Straßennamen blenden nichts aus; allgemeiner Hinweis ohne Einzelheiten | ✓ | `kette-kontoauszug-art9`, `kto-art9` |
+| Prüfer-Fund 6 (13.12.2026): Beim Ausschalten wird der laufende Check vorher noch gezählt, danach nichts mehr | ✓ | `stat-aus-abschluss` |
+| Prüfer-Fund 7 (13.12.2026): Leistung zählt je Vorgang und Monat einmal, auch bei ja → nein → ja über Vorgangswechsel und Neustart; Merker nur als Prüfsumme (Gerätekennung + Vorgangs-ID + Code), nur laufender Monat, nie im Export | ✓ | `stat-merker` |
+| Fable-Hinweis (13.12.2026): Jahressummen mit einem „unter 3“-Monat nur als „mindestens …“ (keine Rückrechnung, Zufallsgegenprobe); keine Kategorie- oder Gesamtsummen; Wortlaut „Statistik ohne Namen (Monatssummen)“, Gerätekennung „kein Bezug zu Ratsuchenden“, Hinweis Beschäftigtendaten/Mitbestimmung | ✓ | `stat-rueckrechnung` |

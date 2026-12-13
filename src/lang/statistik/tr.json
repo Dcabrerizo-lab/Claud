@@ -1,5 +1,5 @@
 {
- "st.schalter": "Anonim istatistik",
+ "st.schalter": "İsimsiz istatistik (aylık toplamlar)",
  "st.schalter.t": "Danışma merkezinin yıllık özeti için ayda yalnızca sayıları sayar: danışmalar, kontrol edilen yardımlar, diller, mektup türleri, başvurular, itirazlar ve aktarımlar. Asla isim, doğum tarihi, tutar, posta kodu veya metin saymaz. Sayılar bu cihazda şifreli kalır. Varsayılan: kapalı.",
  "st.h": "İstatistiği görüntüle ve dışa aktar",
  "st.jahr": "Yıl",
