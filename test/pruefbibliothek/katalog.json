@@ -4912,8 +4912,8 @@
   {
    "id": "dw-stil4",
    "bereich": "Bedienung",
-   "pruefung": "Testdesign „Stil 4 – weich und übersichtlich“ (nur zuschaltbar, Standard bleibt das bisherige Aussehen): Schalter Einstellungen → Über die App und ?design=weich/aus (gespeichert, gilt nach Neustart); „Check starten“ öffnet den Check, Zahnrad die Einstellungen, Kacheln Brief/Pflege/Antrag die bestehenden Ziele, Suche in der Leiste; Frist-Kachel nur mit offener Frist; ohne Lizenz nichts für Berater, im Beratungsmodus bleibt die Berater-Startseite; Texte in 13 Sprachen + Einfache Sprache, Arabisch RTL; Kontraste WCAG AA",
-   "herkunft": "Auftrag David 13.12.2026 (Testdesign Stil 4)",
+   "pruefung": "Testdesign „Stil 4 – weich und übersichtlich“ (nur zuschaltbar, Standard bleibt das bisherige Aussehen): Schalter Einstellungen → Über die App und ?design=weich/aus (gespeichert, gilt nach Neustart); „Check starten“ öffnet den Check, Zahnrad die Einstellungen, Kacheln Brief/Pflege die bestehenden Ziele, „Antrag ausfüllen“ ohne Ergebnis die Ausfüllhilfe, mit Ergebnis die Antragsmappe; Zahnrad auf jeder Seite neben „Hilfe“ mit Rückweg zur selben Stelle ohne Datenverlust, ohne Umgehung von PIN-Sperre und Ansicht für Ratsuchende, Suche in der Leiste; Frist-Kachel nur mit offener Frist; ohne Lizenz nichts für Berater, im Beratungsmodus bleibt die Berater-Startseite; Texte in 13 Sprachen + Einfache Sprache, Arabisch RTL; Kontraste WCAG AA",
+   "herkunft": "Auftrag David 13.12.2026 (Testdesign Stil 4; Zahnrad auf allen Seiten und „Antrag ausfüllen“ ohne Ergebnis: Wünsche David 13.12.2026)",
    "art": "automatisch",
    "risiko": "niedrig",
    "test": [

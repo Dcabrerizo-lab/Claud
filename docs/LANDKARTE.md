@@ -10,9 +10,9 @@ Pflicht (Qualitätstor, Schwelle 100 %) nur für die ausgelieferte Fassung: **St
 
 | Fassung | ausgeliefert | Funktionen | davon mit Test | Abdeckung Funktionen | Abläufe | davon mit Test am Stück | Abdeckung Abläufe |
 |---|---|---|---|---|---|---|---|
-| Start-Version | ja (Pflicht) | 512 | 512 | **100 %** | 27 | 27 | **100 %** |
-| Vollversion | nicht ausgeliefert | 551 | 542 | 98.4 % | 28 | 22 | 78.6 % |
-| SoLo Pflege & Rente | nicht ausgeliefert | 497 | 496 | 99.8 % | 17 | 11 | 64.7 % |
+| Start-Version | ja (Pflicht) | 514 | 514 | **100 %** | 27 | 27 | **100 %** |
+| Vollversion | nicht ausgeliefert | 553 | 544 | 98.4 % | 28 | 22 | 78.6 % |
+| SoLo Pflege & Rente | nicht ausgeliefert | 499 | 498 | 99.8 % | 17 | 11 | 64.7 % |
 
 Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pflege & Rente: dieselben und die ausgeblendeten Startkacheln) zählen dort nicht.
 
@@ -23,7 +23,7 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Ansicht | 14 | 14 | 100 % |
 | Unterseite | 7 | 7 | 100 % |
 | Startkachel | 7 | 7 | 100 % |
-| Bedienelement | 373 | 371 | 99.5 % |
+| Bedienelement | 375 | 373 | 99.5 % |
 | Bedienelement (dynamisch) | 104 | 94 | 90.4 % |
 | Briefart | 12 | 12 | 100 % |
 | Leistung (Karte) | 32 | 32 | 100 % |
@@ -36,14 +36,14 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Allgemein (src/app.js) | 100 % (32/32) | 100 % (32/32) | 97.1 % (34/35) |
 | Beratung und Weitergabe | 100 % (27/27) | 100 % (27/27) | 100 % (27/27) |
 | Brief prüfen | 100 % (217/217) | 100 % (217/217) | 100 % (220/220) |
-| Einstellungen | 100 % (40/40) | 100 % (40/40) | 100 % (40/40) |
+| Einstellungen | 100 % (41/41) | 100 % (41/41) | 100 % (41/41) |
 | Geld und Schulden | – | 73.5 % (25/34) | – |
 | Ich ziehe aus | – | 100 % (3/3) | – |
 | Leistungs-Check | 100 % (119/119) | 100 % (119/119) | 100 % (103/103) |
 | Mein Ordner | 100 % (16/16) | 100 % (16/16) | 100 % (13/13) |
 | Pflege | 100 % (4/4) | 100 % (4/4) | 100 % (4/4) |
 | Pflege & Rente (Einstieg) | – | – | 100 % (1/1) |
-| Rahmen (Kopf, Leiste, Blätter) | 100 % (44/44) | 100 % (44/44) | 100 % (43/43) |
+| Rahmen (Kopf, Leiste, Blätter) | 100 % (45/45) | 100 % (45/45) | 100 % (44/44) |
 | Start | 100 % (12/12) | 100 % (14/14) | 100 % (10/10) |
 | Suche | 100 % (1/1) | 100 % (1/1) | 100 % (1/1) |
 

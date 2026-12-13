@@ -1971,12 +1971,9 @@
     html.design-weich:not(.ber-an) .appnav .dw-marke { display: flex; align-items: center; gap: 10px; margin-inline-end: 16px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--ink); }
     .dw-marke svg { width: 36px; height: 36px; border-radius: 11px; }
     html.design-weich:not(.ber-an) .appnav .nav-suche { display: flex; }
-    html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"] { margin-inline-start: auto; width: 48px; padding: 0; justify-content: center; }
-    html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"] svg { display: none; }
-    html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"]::after { content: ""; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--sym-zahnrad) center / contain no-repeat; mask: var(--sym-zahnrad) center / contain no-repeat; }
-    html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+    /* Einstellungen am PC wie am Handy nur über das Zahnrad oben rechts neben „Hilfe“ (Wunsch David 13.12.2026: überall an derselben Stelle) */
+    html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"] { display: none; }
     html.design-weich:not(.ber-an) .app[data-ansicht="start"] > .shell, html.design-weich:not(.ber-an) .app[data-ansicht="start"] > .appnav { max-width: 1000px; }
-    .dw-kopf .dw-zahnrad { display: none; }
     .dw-kopf { margin-top: 20px; }
     .dw-haupt { grid-template-columns: 1fr auto; column-gap: 24px; align-items: center; padding: 28px 32px; }
     .dw-haupt-h { font-size: var(--fs-xxl); }
@@ -1985,6 +1982,17 @@
     .dw-raster { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 16px; }
     .dw-frist { order: 9; }
   }
+  /* Zahnrad auf jeder Seite oben rechts neben „Hilfe“ (#werkzeuge; Startseite: #dwStart), auch über Antragsmappe und Ausfüllhilfe (.app.pm);
+     die Lupe dort entfällt, Suchen steht in der Leiste */
+  .werkzeuge .dw-zahnrad-w, #dwEinstZurueckZeile[hidden] { display: none; }
+  .werkzeuge .dw-zahnrad-w { width: 44px; height: 44px; }
+  html.design-weich:not(.ber-an) .app:not([data-ansicht="start"]) .werkzeuge .dw-zahnrad-w { display: grid; }
+  html.design-weich:not(.ber-an) .werkzeuge .su-lupe-knopf { display: none !important; }
+  html.design-weich:not(.ber-an) .app.pm .werkzeuge { display: flex !important; gap: var(--sp-2); position: absolute; top: 0; inset-inline-end: 0; z-index: 2; }
+  html.design-weich:not(.ber-an) .app.pm .werkzeuge > .hilfe-knopf { display: inline-flex !important; }
+  html.design-weich:not(.ber-an) .app.pm .werkzeuge > .dw-zahnrad-w { display: grid !important; }
+  html.design-weich:not(.ber-an) .werkzeuge .hilfe-knopf { border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; }
+  @media print { .werkzeuge { display: none !important; } }
   html.schrift-gross .dw-haupt { grid-template-columns: 1fr; }
   html.schrift-gross .dw-los { grid-column: auto; grid-row: auto; }
 /*VAR-STIL*/
@@ -2011,6 +2019,8 @@
     <div class="werkzeuge" id="werkzeuge">
       <button type="button" class="su-lupe-knopf" id="suLupe" data-t-aria="su.suchen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <button type="button" class="hilfe-knopf" id="hilfeKnopf"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
+      <!-- Testdesign „Stil 4“ (src/design.js): Zahnrad neben Hilfe auf jeder Seite, auch in Antragsmappe und Ausfüllhilfe; nur mit html.design-weich -->
+      <button type="button" class="dw-zahnrad dw-zahnrad-w" id="dwZahnradW" data-t-aria="nav.einst"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <!-- Erststart: einmal für jeden Einstieg (gleich welche Kachel), bis „Verstanden“. Nach dem ersten Wechsel der Ansicht auf Unterseiten
          nur noch eine Zeile (Klasse first-kurz, src/app.js firstKurz; Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 4) -->
@@ -2669,6 +2679,8 @@
     <!-- Einstellungen: kurze Liste von Zeilen; jede öffnet eine Unterseite mit „← Zurück“ -->
     <section id="v-einst" class="ansicht" aria-labelledby="h-einst" hidden>
       <div id="einstListe">
+        <!-- Testdesign „Stil 4“ (src/design.js): über das Zahnrad geöffnet → zurück genau zur vorigen Seite (gleiche Stelle, gleiche Eingaben) -->
+        <div class="pa-zeile nav-kopf" id="dwEinstZurueckZeile" hidden><button type="button" class="linkbtn pa-zur" id="dwEinstZurueck"><span class="nav-pfeil" aria-hidden="true">←</span> <span data-t="nav.zurueck"></span></button></div>
         <h2 id="h-einst" class="ans-h" data-t="nav.einst"></h2>
         <ul class="zeilen">
           <li><button type="button" class="zeile" data-seite="anzeige"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg></span><span class="zeile-txt"><b data-t="set.anzeige.h"></b><span class="zeile-st" id="stAnzeige"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>

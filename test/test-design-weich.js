@@ -4,6 +4,9 @@
 //   „Check starten“ öffnet den Check, Zahnrad öffnet die Einstellungen, Kacheln Brief/Pflege/Antrag öffnen die bestehenden Ziele, Suche in der Leiste
 //   öffnet das Such-Fenster. Frist-Kachel nur mit offener Frist (und öffnet die Fristen). Ohne Lizenz nichts für Berater; mit Lizenz im
 //   Beratungsmodus bleibt die Berater-Startseite (Stil-Regel html.ber-an blendet #dwStart aus). Alle Texte dw.* in 13 Sprachen + Einfache Sprache.
+// [design-weich-zahnrad] Zahnrad auf jeder Seite oben rechts neben „Hilfe“ (auch Antragsmappe, Ausfüllhilfe, Unterseiten): öffnet die Einstellungen,
+//   „← Zurück“ führt zur selben Stelle mit denselben Eingaben; PIN-Sperre und Ansicht für Ratsuchende werden nicht umgangen.
+// [design-weich-antrag] „Antrag ausfüllen“: ohne Check-Ergebnis Auswahl der Ausfüllhilfe, mit Ergebnis die Antragsmappe.
 // [design-weich-kontrast] Farbpaare des Testdesigns erfüllen WCAG AA (Text mind. 4,5 : 1).
 'use strict';
 const { JSDOM } = require('jsdom');
@@ -112,8 +115,10 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     A.klick(A.$('dwPflege')); await warte(30);
     check('[design-weich] „Pflege einschätzen“ öffnet Pflege', /^pflege/.test(ansicht(A) || ''), ansicht(A));
     nav(A, 'start'); await warte(30);
-    A.klick(A.$('dwAntrag')); await bis(() => ansicht(A) === 'leistungen', 3000); await warte(300);
-    check('[design-weich] „Antrag ausfüllen“ ohne Check-Ergebnis: öffnet den Check (Antragsmappe entsteht aus dem Ergebnis), keine leere Mappe', ansicht(A) === 'leistungen' && A.$('mappe').hidden === true, ansicht(A));
+    A.klick(A.$('dwAntrag')); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); await warte(50);
+    check('[design-weich-antrag] „Antrag ausfüllen“ ohne Check-Ergebnis: Auswahl der Ausfüllhilfe (5 Anträge), keine leere Mappe, kein stummer Sprung zum Check', !!A.$('afh') && !A.$('afh').hidden && A.d.querySelectorAll('[data-afh-wahl]').length === 5 && A.$('mappe').hidden === true && ansicht(A) === 'start', ansicht(A));
+    A.klick(A.$('afhClose')); await warte(50);
+    check('[design-weich-antrag] Zurück aus der Ausfüllhilfe: wieder die Startseite', A.$('afh').hidden && ansicht(A) === 'start' && !A.$('app').classList.contains('pm'));
     nav(A, 'start'); await warte(30);
     A.klick(A.$('navSuche')); await warte(30);
     check('[design-weich] Suche in der Leiste öffnet das Such-Fenster', A.$('suFenster').hidden === false);
@@ -132,8 +137,68 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     const HH = { adults: 1, kids: 1, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: '1600', ek1Netto: '1250', miete: '750', plz: '90402', vermoegen: '500', bezug: {} };
     const A = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse-design': 'weich', 'lotse.state': JSON.stringify({ s: HH, p: {}, e: true }), 'lotse.checkWeg': 'alles' }); await bereit(A); await warte(200);
     A.klick(A.$('dwAntrag')); await bis(() => A.$('mappe').hidden === false, 4000);
-    check('[design-weich] „Antrag ausfüllen“ mit Check-Ergebnis: Antragsmappe öffnet', A.$('mappe').hidden === false, ansicht(A));
+    check('[design-weich-antrag] „Antrag ausfüllen“ mit Check-Ergebnis: Antragsmappe öffnet (wie bisher)', A.$('mappe').hidden === false, ansicht(A));
     check('[design-weich] keine Skriptfehler (Antragsmappe)', !A.errors.length, A.errors);
+    A.w.close();
+  }
+  // ---------- [design-weich-zahnrad] Zahnrad auf jeder Seite, Rückweg ohne Datenverlust ----------
+  {
+    const HH = { adults: 1, kids: 1, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: '1600', ek1Netto: '1250', miete: '750', plz: '90402', vermoegen: '500', bezug: {} };
+    const A = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse-design': 'weich', 'lotse.state': JSON.stringify({ s: HH, p: {}, e: true }), 'lotse.checkWeg': 'alles' }); await bereit(A); await warte(200);
+    const Z = A.$('dwZahnradW');
+    check('[design-weich-zahnrad] Zahnrad steht in den Werkzeugen oben rechts neben „Hilfe“ (gleiche Stelle auf allen Seiten außer Start), Startseite hat ihr eigenes daneben', !!Z && Z.parentNode === A.$('werkzeuge') && Z.previousElementSibling === A.$('hilfeKnopf') && A.$('dwZahnrad').previousElementSibling === A.$('dwHilfe'));
+    check('[design-weich-zahnrad] Stil: Zahnrad nur im Testdesign, auf allen Seiten und über Antragsmappe/Ausfüllhilfe; Leistenknopf Einstellungen im Testdesign aus (Handy und PC)',
+      /\.werkzeuge \.dw-zahnrad-w, #dwEinstZurueckZeile\[hidden\] \{ display: none; \}/.test(tpl) && /html\.design-weich:not\(\.ber-an\) \.app:not\(\[data-ansicht="start"\]\) \.werkzeuge \.dw-zahnrad-w \{ display: grid; \}/.test(tpl) &&
+      /html\.design-weich:not\(\.ber-an\) \.app\.pm \.werkzeuge > \.dw-zahnrad-w \{ display: grid !important; \}/.test(tpl) && (tpl.match(/html\.design-weich:not\(\.ber-an\) \.appnav \[data-ansicht="einst"\] \{ display: none; \}/g) || []).length === 2);
+    const zustand = () => ({ a: ansicht(A), us: [...A.d.querySelectorAll('#v-' + ansicht(A) + ' .unterseite:not([hidden])')].map((u) => u.getAttribute('data-seite')).join(), mappe: !A.$('mappe').hidden, afh: !!A.$('afh') && !A.$('afh').hidden, h: [...A.d.querySelectorAll('#v-' + ansicht(A) + ' h2, #v-' + ansicht(A) + ' h3, #afh h2, #mappe h2')].filter((h) => !h.closest('[hidden]')).map((h) => h.textContent.trim()).slice(0, 3).join(' | ') });
+    async function rundreise(name, vorbereiten) {
+      await vorbereiten(); await warte(150);
+      const vorher = zustand(), miete = A.$('miete').value;
+      A.klick(A.$(vorher.a === 'start' && !vorher.afh && !vorher.mappe ? 'dwZahnrad' : 'dwZahnradW')); await warte(80);
+      const inEinst = ansicht(A) === 'einst' && !A.$('dwEinstZurueckZeile').hidden;
+      A.klick(A.$('dwEinstZurueck')); await bis(() => JSON.stringify(zustand()) === JSON.stringify(vorher), 3000); await warte(50);
+      const nachher = zustand();
+      check('[design-weich-zahnrad] ' + name + ': Zahnrad öffnet die Einstellungen, „Zurück“ führt zur selben Stelle mit denselben Eingaben', inEinst && JSON.stringify(nachher) === JSON.stringify(vorher) && A.$('miete').value === miete, { inEinst, vorher, nachher });
+    }
+    const zuStart = async () => { if (A.$('afh') && !A.$('afh').hidden) A.klick(A.$('afhClose')); if (!A.$('mappe').hidden) A.klick(A.$('mappeClose')); await warte(30); nav(A, 'start'); await warte(50); };
+    await rundreise('Startseite', async () => { await zuStart(); });
+    await rundreise('Check mit Eingabe', async () => { await zuStart(); A.klick(A.$('dwCheck')); await warte(80); const m = A.$('miete'); m.value = '777'; m.dispatchEvent(new A.w.Event('input', { bubbles: true })); m.dispatchEvent(new A.w.Event('change', { bubbles: true })); });
+    await rundreise('Brief prüfen → Jobcenter', async () => { await zuStart(); A.klick(A.$('dwBrief')); await warte(80); A.klick(A.$('brief-jc')); });
+    await rundreise('Pflege', async () => { await zuStart(); A.klick(A.$('dwPflege')); });
+    await rundreise('Mein Ordner', async () => { await zuStart(); nav(A, 'ordner'); });
+    await rundreise('Mein Ordner → Fristen', async () => { await zuStart(); nav(A, 'ordner'); await warte(50); A.klick(A.$('or-fristliste')); });
+    await rundreise('Mein Ordner → Meine Anträge', async () => { await zuStart(); nav(A, 'ordner'); await warte(50); A.klick(A.$('or-antraege')); });
+    await rundreise('Antragsmappe', async () => { await zuStart(); A.klick(A.$('dwAntrag')); await bis(() => !A.$('mappe').hidden, 3000); });
+    await rundreise('Ausfüllhilfe Auswahl', async () => { await zuStart(); A.w.Ausfuellhilfe.oeffnen(null); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); });
+    await rundreise('Ausfüllhilfe Wohngeld über der Antragsmappe', async () => { await zuStart(); A.klick(A.$('dwAntrag')); await bis(() => !A.$('mappe').hidden, 3000); A.w.Ausfuellhilfe.oeffnen('wohngeld'); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); });
+    // nach der Ausfüllhilfe über der Mappe: Zurück aus dem Blatt führt wieder in die Mappe
+    A.klick(A.$('afhClose')); await warte(50);
+    check('[design-weich-zahnrad] nach dem Rückweg: Ausfüllhilfe schließen führt wieder in die Antragsmappe', !A.$('mappe').hidden);
+    A.klick(A.$('mappeClose')); await warte(30);
+    // Einstellungen anders verlassen (Leiste): Rückweg verfällt
+    nav(A, 'ordner'); await warte(30); A.klick(A.$('dwZahnradW')); await warte(50); nav(A, 'start'); await warte(50); nav(A, 'einst'); await warte(30);
+    check('[design-weich-zahnrad] Einstellungen über die Leiste/anders verlassen: kein alter Rückweg', A.$('dwEinstZurueckZeile').hidden);
+    // PIN-Sperre: App dahinter inert → Zahnrad öffnet nichts
+    nav(A, 'ordner'); await warte(30); A.$('app').inert = true; A.klick(A.$('dwZahnradW')); await warte(50);
+    check('[design-weich-zahnrad] PIN-Sperre (App inert): Zahnrad öffnet nichts', ansicht(A) === 'ordner'); A.$('app').inert = false;
+    check('[design-weich-zahnrad] keine Skriptfehler (Zahnrad)', !A.errors.length, A.errors);
+    A.w.close();
+  }
+  // ---------- [design-weich-zahnrad] Ansicht für Ratsuchende: Zahnrad zeigt nur, was dort erlaubt ist ----------
+  {
+    const T = await testLizenzen();
+    const A = starte(T.html(ROH), { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': T.gueltig, 'lotse-design': 'weich', 'lotse.rsAnsicht': '1' });
+    await bis(() => A.w.SoloProfi && A.w.SoloProfi.geladen(), 8000); await warte(300);
+    nav(A, 'ordner'); await warte(50);
+    A.klick(A.$('dwZahnradW')); await warte(80);
+    const vis = (id) => { const e = A.$(id); return !!e && !e.closest('[hidden]') && !e.hidden; };
+    check('[design-weich-zahnrad] Ansicht für Ratsuchende: Zahnrad öffnet die Einstellungen ohne Berater-Teile (kein Regler, keine Lizenz-Verwaltung, kein Beratungsmodus)', ansicht(A) === 'einst' && !A.d.documentElement.classList.contains('ber-an') && !vis('beratungBtn') && !vis('plEntfernen') && !vis('rsAnBtn'), ansicht(A));
+    A.w.__solo.unterseite('einst', 'sicher'); await warte(50);
+    check('[design-weich-zahnrad] Ansicht für Ratsuchende: unter „Sicherheit und Daten“ weiter keine PIN-Änderung und kein „Alles löschen“ (wie ohne Testdesign)', !vis('vgPin1') && !vis('vgPinSchalter') && !/Alles auf diesem Gerät löschen/.test([...A.$('es-sicher').querySelectorAll('button')].filter((b) => !b.closest('[hidden]')).map((b) => b.textContent).join(' ')));
+    A.klick(A.d.querySelector('#es-sicher [data-nav-zurueck]')); await warte(50);
+    A.klick(A.$('dwEinstZurueck')); await bis(() => ansicht(A) === 'ordner', 3000);
+    check('[design-weich-zahnrad] Ansicht für Ratsuchende: Zurück führt wieder nach „Mein Ordner“, Ansicht bleibt an', ansicht(A) === 'ordner' && A.mem['lotse.rsAnsicht'] === '1');
+    check('[design-weich-zahnrad] keine Skriptfehler (Ratsuchende)', !A.errors.length, A.errors);
     A.w.close();
   }
   // ---------- Frist-Kachel nur mit Frist ----------

@@ -12,8 +12,8 @@
    "ausgeliefert": true,
    "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 512,
-    "getestet": 512,
+    "gesamt": 514,
+    "getestet": 514,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 2
@@ -45,8 +45,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 40,
-     "getestet": 40,
+     "gesamt": 41,
+     "getestet": 41,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -55,8 +55,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 44,
-     "getestet": 44,
+     "gesamt": 45,
+     "getestet": 45,
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
@@ -81,8 +81,8 @@
    "ausgeliefert": false,
    "quelle": "dist/sozialleistungslotse.html",
    "funktionen": {
-    "gesamt": 551,
-    "getestet": 542,
+    "gesamt": 553,
+    "getestet": 544,
     "prozent": 98.4,
     "ausgeblendet": 0,
     "ausnahmen": 2
@@ -114,8 +114,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 40,
-     "getestet": 40,
+     "gesamt": 41,
+     "getestet": 41,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -134,8 +134,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 44,
-     "getestet": 44,
+     "gesamt": 45,
+     "getestet": 45,
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
@@ -160,8 +160,8 @@
    "ausgeliefert": false,
    "quelle": "dist/solo-pflege.html",
    "funktionen": {
-    "gesamt": 497,
-    "getestet": 496,
+    "gesamt": 499,
+    "getestet": 498,
     "prozent": 99.8,
     "ausgeblendet": 34,
     "ausnahmen": 2
@@ -193,8 +193,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 40,
-     "getestet": 40,
+     "gesamt": 41,
+     "getestet": 41,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -203,8 +203,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 43,
-     "getestet": 43,
+     "gesamt": 44,
+     "getestet": 44,
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
@@ -244,8 +244,8 @@
    "getestet": 7
   },
   "Bedienelement": {
-   "gesamt": 373,
-   "getestet": 371
+   "gesamt": 375,
+   "getestet": 373
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 104,
@@ -1695,7 +1695,23 @@
    "getestet": true,
    "tests": [
     "test/test-bausteine-dom.js",
+    "test/test-design-weich.js",
     "test/test-sie-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:dwZahnradW",
+   "art": "Bedienelement",
+   "bereich": "Rahmen (Kopf, Leiste, Blätter)",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-design-weich.js"
    ]
   },
   {
@@ -6613,6 +6629,21 @@
    ]
   },
   {
+   "schluessel": "id:dwEinstZurueck",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-design-weich.js"
+   ]
+  },
+  {
    "schluessel": "id:rsZurueck",
    "art": "Bedienelement",
    "bereich": "Einstellungen",
@@ -7053,6 +7084,7 @@
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
+    "test/test-design-weich.js",
     "test/test-statistik-dom.js"
    ]
   },
@@ -8034,9 +8066,9 @@
    "tests": [
     "test/pruefbibliothek/inhalte-technik.js",
     "test/test-ansicht-rs-leck.js",
+    "test/test-design-weich.js",
     "test/test-kette-ordner.js",
-    "test/test-sicherheit.js",
-    "test/test-umfang-start-dom.js"
+    "test/test-sicherheit.js"
    ]
   },
   {
