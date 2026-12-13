@@ -94,6 +94,19 @@ Auftrag David: „Wie kann man sicher sein, dass wirklich alle Fehler gefunden w
 
 Grenze: Die Landkarte misst, ob ein Test eine Funktion **anspricht**, nicht ob er sie richtig prüft. Das misst die Mutationsquote (Qualitätstor Punkt 3).
 
+## Qualitätstor Optik und Technik: WebKit/Firefox, Layout-Wächter, ältere Android-Handys (13.12.2026)
+
+Qualitätstor Punkte 7, 8 und 13 (CLAUDE.md). Alle drei laufen kostenlos auf GitHub, **nicht** im Pflicht-Check (neu); bei Rot auf main bzw. sonntags ein Issue.
+
+| Punkt | Test (Marke) | Workflow / Liste | Prüft | Issue |
+|---|---|---|---|---|
+| 7 | `test/test-browser-engines.js` (`[engines]`) | `browser-engines.yml` (Matrix webkit, firefox), `test/listen/browser-engines.txt` | jede Seite der Seitenkarte aller drei Fassungen + Haupt-Abläufe am Stück (Check, Ergebnis, Antragsmappe, Brief „Text einfügen“, Frist, Mein Ordner, Weitergabe senden/empfangen, Beratungsmodus) + e2e-rundgang/-briefe/-pflege/-variante-kinder mit `BROWSER=…` | `pruefung-engines` |
+| 8 | `test/test-layout-waechter.js` (`[layout]`) | `layout-waechter.yml` (6 Teile), `test/listen/layout.txt` | jede Seite × 360/768/1280 px × Schrift 100/200 % × Deutsch/Arabisch: Überlappung (Knöpfe und Text), abgeschnitten/auslaufender Text, Tippziele, seitliches Scrollen, verdeckt, Schrift unter `--fs-xs`; Zwischenstufen und Abstände Warnliste. Ergänzt `pb-seiten` (390 px) und `pb-schwer` (320 px, 390 px 200 %/Arabisch) | `pruefung-layout` |
+| 13 | `tools/emulator-alt.js` + `.sh` (`[android-alt]`) | `android-alt.yml` (API 24 und 28 × Start- und Pflege-App, 720×1280, 2 GB; sonntags, von Hand vor jeder Version) | Start, Check mit Beispiel, Ergebnis, Mein Ordner, Weitergabe als Datei; Absturz, „reagiert nicht“, Speichermangel, JS-Fehler (WebView-Debugging per CDP, geht auch mit alten WebViews), seitliches Scrollen; Fotos je Schritt | `pruefung-android-alt` |
+
+Lokal: Fassungen bauen, dann `BROWSER=webkit node test/test-browser-engines.js --teil seiten` bzw. `LW_EINSTELLUNGEN=h360 PB_MAX=10 node test/test-layout-waechter.js pflege`. Browser: `npx playwright install webkit firefox`.
+Auch die Seiten-Prüfungen der Prüfbibliothek (`seiten.js`) und `e2e-pflege`, `e2e-briefe`, `e2e-variante-kinder` laufen jetzt mit `BROWSER=webkit|firefox`.
+
 ## Rest-Prüfauftrag für Prüf-Agenten
 
 Alles, was nicht vollautomatisch ist (Arten teilweise, manuell, Lücke), erzeugt das Werkzeug als Prüfauftrag – geordnet nach Stufe, mit dem
