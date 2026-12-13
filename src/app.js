@@ -3452,12 +3452,12 @@
   // ----- Ansicht für Ratsuchende (Entscheidung David 13.12.2026): Beratungsmodus und alles für Berater nur mit gültiger Profi-Lizenz -----
   // Ohne Lizenz: keine Zeile „Für Fachkräfte“, kein Regler, keine Suchtreffer dazu; „Über die App“ hat nur den kleinen Link „Lizenz einlesen“,
   // der die Unterseite mit dem Einlesen öffnet. Lizenz entfernt, abgelaufen oder Uhr zurückgestellt: Beratungsmodus aus (gespeichert).
-  // SoLo Pflege & Rente: Lizenz schaltet nur den Beratungsmodus frei; die volle Bescheid-Auswertung bleibt dort aus (Fund 6, 12.12.2026,
-  // erweiterungen/profi.js aktiv). Test: test/test-ansicht-ratsuchende.js [ansicht-rs].
+  // SoLo Pflege & Rente: kein Beratungsmodus, keine Lizenz (Entscheidung David 13.12.2026; profi.js frei() dort immer falsch).
+  // Test: test/test-ansicht-ratsuchende.js [ansicht-rs].
   // Knopf „Ansicht für Ratsuchende zeigen“ (rsAnsicht, gespeichert in lotse.rsAnsicht): mit Lizenz sieht die App aus wie ohne Lizenz; der
   // Beratungsmodus bleibt gemerkt. Einziger Unterschied: unten in den Einstellungen „Zurück zur Beratungsansicht“ (mit PIN, wenn eine gesetzt ist);
   // der Link „Lizenz einlesen“ fehlt dafür (sonst ließe sich die Lizenz sehen oder entfernen). Test [ansicht-rs-knopf].
-  function lizenzFrei() { return !!(window.SoloProfi && window.SoloProfi.frei && window.SoloProfi.frei()); }
+  function lizenzFrei() { return !VAR_PFLEGE && !!(window.SoloProfi && window.SoloProfi.frei && window.SoloProfi.frei()); }
   function fachFrei() { return !rsAnsicht && lizenzFrei(); }
   function fachPruefen() {
     var geladen = !!(window.SoloProfi && window.SoloProfi.geladen && window.SoloProfi.geladen());
@@ -3465,7 +3465,7 @@
     var frei = fachFrei();
     var z = document.querySelector('#einstListe [data-seite="fach"]'); if (z && z.closest('li')) z.closest('li').hidden = !frei;
     if ($('setFach')) $('setFach').hidden = !frei;
-    if ($('fachLizenzZeile')) $('fachLizenzZeile').hidden = frei || rsAnsicht;
+    if ($('fachLizenzZeile')) $('fachLizenzZeile').hidden = frei || rsAnsicht || VAR_PFLEGE;
     if ($('rsZurueckZeile')) { $('rsZurueckZeile').hidden = !rsAnsicht; if (!rsAnsicht) rsPinZu(); }
     if (frei && beratungGemerkt) { beratungGemerkt = false; if (!beratung) beratungSetzen(true, false); }
     else if (!frei && beratung) { if (rsAnsicht) { beratungGemerkt = true; beratungSetzen(false, false); } else beratungSetzen(false, true); }
@@ -6214,8 +6214,10 @@
     // Einstellungen: „Für Fachkräfte“ ans Ende (Senioren-Prüfung Punkt 19: nicht aus Versehen einschalten)
     var fach = document.querySelector('#einstListe [data-seite="fach"]');
     if (fach && fach.closest('li')) { var li = fach.closest('li'); li.parentNode.appendChild(li); }
-    // Profi-Lizenz in SoLo Pflege & Rente (seit 13.12.2026): nur für den Beratungsmodus; die Bescheid-Auswertung mit Begründung bleibt dort
-    // bewusst aus (Vertriebsreife-Prüfung 12.12.2026, Fund 6; erweiterungen/profi.js aktiv() ist in Pflege immer falsch).
+    // SoLo Pflege & Rente hat keinen Beratungsmodus und nimmt keine Profi-Lizenz an (Entscheidung David 13.12.2026; Fund 6, 12.12.2026):
+    // Feld und Link zum Einlesen nie sichtbar, erweiterungen/profi.js frei()/aktiv() immer falsch. Test [ansicht-rs] „Berater-Inhalte in Pflege“.
+    if ($('profiLizenz')) { $('profiLizenz').hidden = true; $('profiLizenz').classList.add('var-aus'); }
+    if ($('fachLizenzZeile')) $('fachLizenzZeile').classList.add('var-aus');
     // Lupe auf der Startseite mit Wort „Suchen“ (Symbole beschriften, Punkt 21)
     if ($('suLupeStart') && !$('suLupeStart').querySelector('.var-lupe-t')) { var lt = document.createElement('span'); lt.className = 'var-lupe-t'; lt.setAttribute('data-t', 'su.suchen'); lt.textContent = t('su.suchen'); $('suLupeStart').appendChild(lt); }
     // Telefonnummern zum Antippen (tel:-Links), auch in später gezeichneten Seiten

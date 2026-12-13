@@ -3965,7 +3965,7 @@
    "herkunft": "Entscheidung David 13.12.2026 (Ansicht für Ratsuchende)",
    "id": "ui-ansicht-ratsuchende",
    "bereich": "Bedienung",
-   "pruefung": "Ohne gültige Profi-Lizenz nichts für Berater sichtbar oder erreichbar (Regler, Zeile „Für Fachkräfte“, Suche, Adresse, Tastatur, Ordner-Hinweise), gespeicherter Beratungsmodus aus; kleiner Link „Lizenz einlesen“ in „Über die App“; mit Lizenz Zeile und Regler, entfernen/abgelaufen/fremd → aus; kein Anfrage-Link; „Mein Ordner“ in allen Fassungen, ein Vorgang ohne Liste; Sprache nur in den Einstellungen und über die Suche",
+   "pruefung": "Ohne gültige Profi-Lizenz nichts für Berater sichtbar oder erreichbar (Regler, Zeile „Für Fachkräfte“, Suche, Adresse, Tastatur, Ordner-Hinweise), gespeicherter Beratungsmodus aus; kleiner Link „Lizenz einlesen“ in „Über die App“; mit Lizenz Zeile und Regler, entfernen/abgelaufen/fremd → aus; kein Anfrage-Link; „Mein Ordner“ in allen Fassungen, ein Vorgang ohne Liste; Sprache nur in den Einstellungen und über die Suche; SoLo Pflege & Rente ohne Beratungsmodus: auch mit gespeicherter oder eingelesener Lizenz nichts für Berater (Fehlerart „Berater-Inhalte in Pflege“)",
    "test": [
     "test/test-ansicht-ratsuchende.js#ansicht-rs"
    ]
@@ -3974,8 +3974,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "fassungen": [
-    "start",
-    "pflege"
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [

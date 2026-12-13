@@ -102,12 +102,12 @@ const oeffnePk = async (a) => { a.$('goBriefe').click(); await warte(10); a.$('b
 
     // ---------- Fund 6 und 7: Profi-Lizenz ----------
     if (sie) {
-      // Seit 13.12.2026 (Entscheidung David, Ansicht für Ratsuchende): Die Lizenz schaltet in Pflege nur den Beratungsmodus frei; die volle
-      // Bescheid-Auswertung bleibt aus (Fund 6: SoloProfi.aktiv() ist in Pflege immer falsch, test/test-ansicht-ratsuchende.js [ansicht-rs])
+      // Entscheidung David 13.12.2026: SoLo Pflege & Rente hat keinen Beratungsmodus und nimmt keine Profi-Lizenz an, auch keine gespeicherte
       const lp = T.html(html);
-      const a = app(lp, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': T.gueltig }); await warte(60);
-      await bis(() => a.w.SoloBeratung.an());
-      ok(N('[vr-pflege-lizenz] Gültige Lizenz in Pflege: Beratungsmodus ja, volle Bescheid-Auswertung nein (Profi.aktiv falsch)'), a.w.SoloBeratung.an() && a.w.SoloProfi.frei() && !a.w.SoloProfi.aktiv() && a.w.SoloProfi.nummer() === '');
+      const a = app(lp, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': T.gueltig }); await warte(150);
+      a.d.querySelector('#appnav [data-ansicht="einst"]').click(); await warte(10);
+      const pl = a.$('profiLizenz'), fl = a.$('fachLizenzZeile');
+      ok(N('[vr-pflege-lizenz] Keine Profi-Lizenz in Pflege: kein Feld, kein Link, gespeicherte Lizenz wirkt nicht, kein Beratungsmodus'), !!pl && pl.hidden && pl.classList.contains('var-aus') && !!fl && (fl.hidden || fl.classList.contains('var-aus')) && !a.w.SoloProfi.frei() && !a.w.SoloProfi.aktiv() && !a.w.SoloBeratung.an());
       a.w.close();
     } else {
       const lhtml = T.html(html);

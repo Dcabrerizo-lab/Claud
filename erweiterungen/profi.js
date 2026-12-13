@@ -29,7 +29,6 @@ const Profi = (function () {
   const DE = {
     'pl.h': 'Profi-Lizenz',
     'pl.t': 'Für Beratungsstellen: Mit der Profi-Lizenz zeigt SoLo im Beratungsmodus die vollständige Bescheid-Auswertung mit Bewertung und Begründung für den Widerspruch.',
-    'pl.t.pflege': 'Für Beratungsstellen: Die Profi-Lizenz schaltet den Beratungsmodus frei (Rechtsgrundlagen und Paragrafen).',
     'pl.datei': 'Lizenzdatei wählen',
     'pl.code': 'Oder Lizenz-Code einfügen',
     'pl.einlesen': 'Lizenz einlesen',
@@ -82,6 +81,7 @@ const Profi = (function () {
 
   // Neu einlesen. speichern: nur gültige Lizenzen ablegen. Ergebnis: Status
   async function einlesen(text, speichern) {
+    if (pflege()) { melde(); return { gueltig: false, grund: 'keine' }; } // SoLo Pflege & Rente nimmt keine Lizenz an (13.12.2026)
     const r = await pruefe(text, jwk(), heute(), demoErlaubt);
     // Neu eingelesen (speichern !== false): Zeitmerker neu setzen, damit ein versehentlich vorgestelltes Datum die Lizenz nach der Korrektur nicht
     // dauerhaft sperrt (Zweitprüfung PR #334, GELB 2). Gespeicherte Lizenz beim Start (speichern === false): Merker bleibt.
@@ -105,11 +105,12 @@ const Profi = (function () {
   function geladen() { return geladenJa; }
   // Lizenz gilt heute (Zeitraum, Uhr nicht zurückgestellt), unabhängig vom Beratungsmodus. Nur dann gibt es in der App den Beratungsmodus,
   // die Zeile „Für Fachkräfte“ und alle Inhalte für Berater (Entscheidung David 13.12.2026, src/app.js fachFrei).
-  function frei() { return !!(stand.gueltig && stand.bis && heute() <= stand.bis && heute() >= stand.ab) && !uhrZurueck(); }
+  function frei() { if (pflege()) return false; // SoLo Pflege & Rente: kein Beratungsmodus (Entscheidung David 13.12.2026)
+    return !!(stand.gueltig && stand.bis && heute() <= stand.bis && heute() >= stand.ab) && !uhrZurueck(); }
   // Volle Auswertung: gültige Lizenz (am heutigen Tag) und Beratungsmodus an
   // Uhr zurückgestellt (uhrZurueck): nie aktiv. Sonst merken, wie spät es ist (nur wenn eine Lizenz gilt).
   function aktiv() {
-    if (pflege()) return false; // SoLo Pflege & Rente: Lizenz nur für den Beratungsmodus, keine volle Bescheid-Auswertung (Fund 6, 12.12.2026)
+    if (pflege()) return false; // SoLo Pflege & Rente: kein Beratungsmodus, keine Profi-Lizenz (Entscheidung David 13.12.2026; Fund 6, 12.12.2026)
     if (!(stand.gueltig && stand.bis && heute() <= stand.bis && heute() >= stand.ab) || uhrZurueck()) return false;
     zeitMerken();
     return beratungAn();
@@ -137,7 +138,7 @@ const Profi = (function () {
     const ein = el('button', { type: 'button', class: 'btn', id: 'plEinlesen', 'data-t': 'pl.einlesen' }, tx('pl.einlesen'));
     const weg = el('button', { type: 'button', class: 'btn ghost', id: 'plEntfernen', 'data-t': 'pl.entfernen' }, tx('pl.entfernen'));
     const btns = el('div', { class: 'btns' }); btns.append(ein, weg);
-    box.append(el('h3', { 'data-t': 'pl.h' }, tx('pl.h')), el('p', { class: 'small muted', 'data-t': pflege() ? 'pl.t.pflege' : 'pl.t' }, tx(pflege() ? 'pl.t.pflege' : 'pl.t')), st,
+    box.append(el('h3', { 'data-t': 'pl.h' }, tx('pl.h')), el('p', { class: 'small muted', 'data-t': 'pl.t' }, tx('pl.t')), st,
       el('label', { for: 'plDatei', 'data-t': 'pl.datei' }, tx('pl.datei')), datei,
       el('label', { for: 'plCode', 'data-t': 'pl.code' }, tx('pl.code')), code, btns);
     let meldung = null; // letzte Rückmeldung nach dem Einlesen (Fehlertext), bis sich etwas ändert
