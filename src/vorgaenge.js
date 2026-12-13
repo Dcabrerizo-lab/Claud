@@ -151,6 +151,7 @@ const Vorgaenge = (function () {
       var pin = meta.pin, tage = meta.tage || 0, bis = spaetestens(c, tage);
       return verschluesseln(key, fuerSpeicher(c)).then(function (e) {
         var m = { v: 1, tage: tage, zuletzt: meta.zuletzt || 0, pin: { salt: pin.salt, iter: pin.iter, iv: e.iv, ct: e.ct }, bis: bis };
+        if (meta.fehl) { m.fehl = meta.fehl; m.sperreBis = meta.sperreBis || 0; } // Fehlversuche von pinPruefen (Rückweg) bleiben gespeichert
         if (!meta.pin) return true; // PIN inzwischen ausgeschaltet: der nächste Schreibvorgang speichert unverschlüsselt
         meta = m; return setzen(SCHLUESSEL, JSON.stringify(m));
       }, function () { fehler(); return false; });
@@ -505,9 +506,25 @@ const Vorgaenge = (function () {
         abgelaufenePruefen(); speichern(); return meta.tage;
       },
       sperrtGerade: function () { return sperrtGerade; },
+      // PIN prüfen, ohne zu entsperren (z. B. Rückweg aus der Ansicht für Ratsuchende): derselbe Fehlversuchszähler und dieselbe Wartezeit wie
+      // beim Entsperren, auch über einen Neustart (meta.fehl/sperreBis; Prüfer-Fund 13.12.2026, Test [pin-pruefen-zaehler]). Während der Wartezeit: false.
       pinPruefen: function (pin) {
         var p = meta && meta.pin; if (!p || !p.ct || !PIN_RE.test(String(pin))) return Promise.resolve(false);
-        return kette.then(function () { p = meta.pin; return schluessel(String(pin), unb64(p.salt), p.iter); }).then(function (k) { return entschluesseln(k, p.iv, p.ct).then(function () { return true; }); }).catch(function () { return false; });
+        var v = kette.then(function () {
+          if (sperrRest() > 0) return false;
+          p = meta.pin;
+          return schluessel(String(pin), unb64(p.salt), p.iter).then(function (k) { return entschluesseln(k, p.iv, p.ct); }).then(function () {
+            if (meta.fehl || meta.sperreBis) { meta.fehl = 0; meta.sperreBis = 0; fehlMem = 0; sperreMono = 0; speichern(); }
+            return true;
+          }, function () {
+            fehlMem = Math.max(fehlMem, meta.fehl || 0) + 1; meta.fehl = fehlMem;
+            var w = wartezeit(meta.fehl); meta.sperreBis = w ? jetzt() + w : 0; sperreMono = w ? mono() + w : 0;
+            if (bereit) speichern(); else setzen(SCHLUESSEL, JSON.stringify(meta));
+            return false;
+          });
+        });
+        kette = v.then(function () { return true; }, function () { return true; });
+        return v.catch(function () { return false; });
       },
       // Für „Rückgängig“ nach dem Löschen eines Vorgangs: Abbild aller Vorgänge (mit Daten) und Zurückholen
       sicherung: function () { return bereit ? kopieVon(c) : null; },

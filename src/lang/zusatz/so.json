@@ -236,7 +236,7 @@
   "pb.eigen.t": "Xogtaada iyo lacagta ku qoran go'aanka way kala duwan yihiin. Dukumentiyadaada u qaado la-talinta, tusaale ahaan heshiiska kirada iyo biilka kuleylka.",
   "ordner.unter": "Waqtiyada, codsiyada iyo dukumentiyada",
   "rs.an": "Tus muuqaalka macaamiisha",
-  "rs.an.t": "Wuxuu qariyaa wax kasta oo loogu talagalay xirfadlayaasha, tusaale ahaan ka hor inta aan qalabka la siin macmiilka. Ku noqo “Ku noqo muuqaalka la-talinta” hoosta dejinta.",
+  "rs.an.t": "Waxay qarisaa wax kasta oo loogu talagalay xirfadlayaasha, waxayna muujisaa kaliya kiiska furan – tusaale ahaan ka hor inta aan qalabka la siin qofka talo raadinaya. Haddii qalabka ay ku jiraan kiisas badan, PIN ayaa loo baahan yahay; dib u noqoshada waxay suurtagal tahay oo kaliya PIN-ka. Hal kiis oo kaliya, dib waa loo noqon karaa PIN la'aan („Ku noqo muuqaalka la-talinta“ hoose ee dejinta).",
   "rs.zurueck": "Ku noqo muuqaalka la-talinta",
   "rs.pin": "Geli PIN-ka si aad u noqoto",
   "rs.pinFalsch": "PIN-ku sax ma aha.",
@@ -244,6 +244,10 @@
   "hilfe.fach.1": "Geli ruqsadda: Dejinta → “Ku saabsan app-ka” → “Xirfadlayaasha: geli ruqsadda”. Kadib waxaa soo baxaya “Xirfadlayaasha” oo leh habka la-talinta.",
   "hilfe.fach.2": "Gudbin: natiijada hoosteeda “U diyaari macmiilka”, kadib koodhka QR ama fayl SoLo oo leh koodhka gudbinta. Macaamiisha: “Galkayga” → “Laga helay macaamiisha”; mar walba kiis cusub ayaa la sameeyaa.",
   "hilfe.fach.3": "Warqadda ilaalinta xogta: warqadda macmiilka waxay leedahay qoraal gaaban oo ku saabsan ilaalinta xogta. Magacyada ha la qoro oo keliya haddii qofku oggol yahay.",
-  "hilfe.fach.4": "Muuqaalka macaamiisha: ka hor inta aan qalabka la dhiibin taabo “Tus muuqaalka macaamiisha”. Ku noqo “Ku noqo muuqaalka la-talinta”, PIN haddii la dejiyay.",
-  "hilfe.fach.5": "Kiisaska: qof kasta kiis gaar ah u samee (“Galkayga” → “Ku dar kiis cusub”). Kiiska furan ayaa korka ku qoran."
+  "hilfe.fach.4": "Muuqaalka talo raadiyayaasha: ka hor intaadan qalabka bixin, taabo „Muuji muuqaalka talo raadiyayaasha“. Haddii qalabka ay ku jiraan kiisas badan, app-ku marka hore wuxuu weydiiyaa PIN; dib u noqoshada („Ku noqo muuqaalka la-talinta“) waxay suurtagal tahay oo kaliya PIN-ka. Hal kiis PIN looma baahna.",
+  "hilfe.fach.5": "Kiisaska: qof kasta kiis gaar ah u samee (“Galkayga” → “Ku dar kiis cusub”). Kiiska furan ayaa korka ku qoran.",
+  "rs.pinPflicht": "Qalabkan waxaa ku jira kiisas badan. Si qofna u arkin kiisaska kale, marka hore PIN ha la dejiyo – kadib muuqaalka talo raadiyayaasha isla markiiba wuu shidmayaa.",
+  "rs.ohnePin": "Dib u noqoshadu waxay suurtagal tahay oo kaliya PIN-ka xarunta la-talinta. Qalabkan waxaa ku jira kiisas badan laakiin PIN lama dejin – sidaa darteed dib u noqoshadu waa xiran tahay. Fadlan qalabka ku celi xarunta la-talinta.",
+  "rs.sperreHinweis": "Qalabkan wuxuu leeyahay xarunta la-talinta. Fadlan ku celi xarunta la-talinta.",
+  "hilfe.fach.6": "PIN la ilaaway: muuqaalka talo raadiyayaasha kuma jiro „PIN-ka waan ilaaway“. PIN la'aan, waxa kaliya ee suurtagal ah waa in xogta app-ka laga tirtiro dejinta nidaamka qalabka (Apps → SoLo → Kaydinta). Markaas kiisaska oo dhan way baaba'ayaan; dib looma soo celin karo maadaama ay sir ku jiraan."
 }

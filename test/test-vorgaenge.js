@@ -156,11 +156,25 @@ const holen = (t, k) => { let r; t.get(k, (v) => { r = v; }); return r; };
     ck('[vorgaenge] uhr: nach „Ja“ abgelaufene Vorgänge gelöscht', t2.liste().length === 1 && t2.aktiv().name === '' && holen(t2, 'lotse.state') === null);
   }
 
+  // [pin-pruefen-zaehler] 5 falsche PINs über pinPruefen: Wartezeit, auch die richtige PIN wird solange abgelehnt; nach Neustart sperrt der Sperrbildschirm
+  {
+    const s = speicher({}), t = oeffne(s);
+    t.set('lotse.state', 'x'); await t.pinSetzen('135790');
+    for (let i = 0; i < 5; i++) await t.pinPruefen('00000' + i);
+    await t.fertig();
+    ck('[pin-pruefen-zaehler] nach 5 Fehlversuchen Wartezeit, richtige PIN abgelehnt', t.sperrRest() > 0 && (await t.pinPruefen('135790')) === false, t.sperrRest());
+    const t2 = oeffne(s);
+    const r = await t2.entsperren('135790');
+    ck('[pin-pruefen-zaehler] Neustart: Entsperren verlangt dieselbe Wartezeit', r && r.ok === false && r.warten > 0, r);
+  }
   // PIN prüfen (für „PIN ändern“ und „ausschalten“); Fehler beim Anzeigen zählt nicht als falsche PIN
   {
     const s = speicher({}), t = oeffne(s);
     t.set('lotse.state', 'x'); await t.pinSetzen('135790');
     ck('[vorgaenge] pinPruefen: richtige PIN ja, falsche nein', (await t.pinPruefen('135790')) === true && (await t.pinPruefen('000000')) === false);
+    // [pin-pruefen-zaehler] falsche PIN zählt wie beim Entsperren; richtige PIN setzt den Zähler zurück (gespeichert)
+    ck('[pin-pruefen-zaehler] Fehlversuch gespeichert (fehl 1)', await (async () => { await t.fertig(); return JSON.parse(s.mem['lotse.vorgaenge']).fehl === 1; })(), s.mem['lotse.vorgaenge'] && JSON.parse(s.mem['lotse.vorgaenge']).fehl);
+    ck('[pin-pruefen-zaehler] richtige PIN setzt den Zähler zurück', (await t.pinPruefen('135790')) === true && await (async () => { await t.fertig(); return !JSON.parse(s.mem['lotse.vorgaenge']).fehl; })());
     const t2 = oeffne(s, { bereit: () => { throw new Error('Anzeige'); } });
     let fehler = null; const r = await t2.entsperren('135790').catch((e) => { fehler = e; });
     ck('[vorgaenge] entsperren: Fehler beim Anzeigen ist kein Fehlversuch', fehler && /Anzeige/.test(fehler.message) && t2.bereit() && !JSON.parse(s.mem['lotse.vorgaenge']).fehl, r);

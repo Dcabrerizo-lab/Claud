@@ -236,7 +236,7 @@
   "pb.eigen.t": "Suma indicată de tine și suma din decizie sunt diferite. Ia documentele cu tine la consiliere, de exemplu contractul de închiriere și decontul pentru încălzire.",
   "ordner.unter": "Termene, cereri și documente",
   "rs.an": "Arată vederea pentru clienți",
-  "rs.an.t": "Ascunde tot ce este destinat specialiștilor, de exemplu înainte ca dispozitivul să ajungă la client. Înapoi prin „Înapoi la vederea de consiliere” jos în setări.",
+  "rs.an.t": "Ascunde tot ce este destinat specialiștilor și arată doar dosarul deschis – de exemplu, înainte ca dispozitivul să ajungă la persoana care cere sfat. Dacă pe dispozitiv sunt mai multe dosare, este nevoie de un PIN; întoarcerea este posibilă doar cu PIN-ul. Cu un singur dosar, întoarcerea merge și fără PIN („Înapoi la vizualizarea de consiliere” jos în setări).",
   "rs.zurueck": "Înapoi la vederea de consiliere",
   "rs.pin": "Introduceți PIN-ul pentru a reveni",
   "rs.pinFalsch": "PIN-ul nu este corect.",
@@ -244,6 +244,10 @@
   "hilfe.fach.1": "Încărcarea licenței: Setări → „Despre aplicație” → „Pentru specialiști: încarcă licența”. Apoi apare „Pentru specialiști” cu modul consiliere.",
   "hilfe.fach.2": "Transmitere: sub rezultat „Pregătește pentru client”, apoi cod QR sau fișier SoLo cu cod de transmitere. De la clienți: „Dosarul meu” → „Primit de la clienți”; se creează mereu un dosar nou.",
   "hilfe.fach.3": "Fișa de protecție a datelor: fișa pentru client conține o scurtă notă despre protecția datelor. Numele se trec doar cu acordul persoanei.",
-  "hilfe.fach.4": "Vederea pentru clienți: înainte de a preda dispozitivul, atingeți „Arată vederea pentru clienți”. Înapoi prin „Înapoi la vederea de consiliere”, cu PIN dacă este setat.",
-  "hilfe.fach.5": "Dosare: pentru fiecare persoană un dosar separat („Dosarul meu” → „Adaugă un dosar nou”). Dosarul deschis apare sus."
+  "hilfe.fach.4": "Vizualizarea pentru persoanele care cer sfat: înainte de a preda dispozitivul, atingeți „Arată vizualizarea pentru persoanele care cer sfat”. Dacă pe dispozitiv sunt mai multe dosare, aplicația cere mai întâi un PIN; întoarcerea („Înapoi la vizualizarea de consiliere”) este posibilă doar cu PIN-ul. Cu un singur dosar nu e nevoie de PIN.",
+  "hilfe.fach.5": "Dosare: pentru fiecare persoană un dosar separat („Dosarul meu” → „Adaugă un dosar nou”). Dosarul deschis apare sus.",
+  "rs.pinPflicht": "Pe acest dispozitiv sunt mai multe dosare. Ca nimeni să nu vadă celelalte dosare, mai întâi trebuie stabilit un PIN – imediat după aceea vizualizarea pentru persoanele care cer sfat este pornită.",
+  "rs.ohnePin": "Întoarcerea este posibilă doar cu PIN-ul centrului de consiliere. Pe acest dispozitiv sunt mai multe dosare, dar nu este setat niciun PIN – de aceea întoarcerea este blocată. Vă rugăm să returnați dispozitivul centrului de consiliere.",
+  "rs.sperreHinweis": "Acest dispozitiv aparține centrului de consiliere. Vă rugăm să îl returnați centrului.",
+  "hilfe.fach.6": "PIN uitat: în vizualizarea pentru persoanele care cer sfat nu există „Am uitat PIN-ul”. Fără PIN, singura soluție este ștergerea datelor aplicației din setările de sistem ale dispozitivului (Aplicații → SoLo → Stocare). Atunci toate dosarele dispar; nu pot fi recuperate, deoarece sunt criptate."
 }

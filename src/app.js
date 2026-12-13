@@ -3544,6 +3544,7 @@
     if (c && rsAnsicht) { c.hidden = true; c.setAttribute('data-rs', '1'); }
     else if (c && c.hasAttribute('data-rs')) { c.removeAttribute('data-rs'); c.hidden = !!(window.Schritte && (!Schritte.weg() || Schritte.kurz())) && !started; }
     var vv = $('vgVergessen'); if (vv) vv.hidden = !!rsAnsicht;
+    var vr = $('vgSperreRs'); if (vr) vr.hidden = !rsAnsicht;
     var ki = $('kwImport'); if (ki) { if (rsAnsicht) { ki.hidden = true; ki.setAttribute('data-rs', '1'); } else if (ki.hasAttribute('data-rs')) { ki.removeAttribute('data-rs'); ki.hidden = false; } }
     document.documentElement.classList.toggle('rs-ansicht', !!rsAnsicht);
   }
@@ -3553,19 +3554,57 @@
     if (window.FristenOrdner && FristenOrdner.neu) FristenOrdner.neu(); // Ordner
   }
   function rsPinZu() { var f = $('rsPinForm'); if (f) { f.hidden = true; $('rsPin').value = ''; $('rsPinMsg').textContent = ''; } }
-  if ($('rsAnBtn')) $('rsAnBtn').addEventListener('click', function () { rsSetzen(true); });
-  if ($('rsAnBand')) $('rsAnBand').addEventListener('click', function () { rsSetzen(true); });
+  // PIN-Pflicht (Entscheidung David 13.12.2026: „Der Ratsuchende darf auf keinen Fall die anderen Fälle sehen.“): Liegen mehrere Vorgänge auf dem
+  // Gerät, geht die Ansicht für Ratsuchende nur mit PIN an – sonst führt der Knopf zuerst zum PIN-Festlegen (Einstellungen → Sicherheit und Daten),
+  // danach ist die Ansicht sofort an (rsNachPin). Der Rückweg geht bei mehreren Vorgängen nie ohne PIN (auch wenn ein Vorgang während der Ansicht
+  // dazukäme). Bei genau einem Vorgang gibt es keine fremden Daten: ohne PIN möglich (Text rs.an.t sagt das ehrlich). Test [ansicht-rs-pin].
+  var rsNachPin = false;
+  function vgAnzahlGeraet() { return tresor && tresor.bereit && tresor.bereit() && tresorRoh ? tresorRoh.liste.call(tresor).length : 0; }
+  function rsEinschalten() {
+    if (!lizenzFrei()) return;
+    if (vgAnzahlGeraet() > 1 && !tresor.pinAn()) {
+      rsNachPin = Date.now();
+      zeigeAnsicht('einst', false); usZeigen('einst', 'sicher', true);
+      var sw = $('vgPinSchalter'), of = $('vgPinForm');
+      if (sw && !(of && of.getAttribute('data-art') === 'neu')) sw.click();
+      vgMsg(t('rs.pinPflicht'));
+      return;
+    }
+    rsSetzen(true);
+  }
+  if ($('rsAnBtn')) $('rsAnBtn').addEventListener('click', rsEinschalten);
+  if ($('rsAnBand')) $('rsAnBand').addEventListener('click', rsEinschalten);
+  function rsZurueckMsg(text) {
+    var m = $('rsZurueckMsg');
+    if (!m) { m = document.createElement('p'); m.id = 'rsZurueckMsg'; m.className = 'msg'; m.setAttribute('role', 'status'); $('rsZurueck').insertAdjacentElement('afterend', m); }
+    m.textContent = text || ''; m.hidden = !text;
+  }
   if ($('rsZurueck')) $('rsZurueck').addEventListener('click', function () {
-    if (!(tresor && tresor.bereit && tresor.bereit() && tresor.pinAn())) { rsSetzen(false); return; }
+    if (tresor && tresor.gesperrt && tresor.gesperrt()) return; // gesperrt: erst entsperren (Sperrbildschirm)
+    if (!(tresor && tresor.bereit && tresor.bereit() && tresor.pinAn())) {
+      if (vgAnzahlGeraet() > 1) { rsZurueckMsg(t('rs.ohnePin')); return; } // nie ohne PIN, wenn fremde Vorgänge da sind
+      rsSetzen(false); return;
+    }
+    rsZurueckMsg('');
     var f = $('rsPinForm'); f.hidden = !f.hidden; if (!f.hidden) $('rsPin').focus();
   });
+  // Rückweg mit PIN: derselbe Fehlversuchszähler und dieselbe Wartezeit wie beim Entsperren (tresor.pinPruefen, auch über Neustart) [pin-pruefen-zaehler]
+  function rsWarten() {
+    var rest = tresor && tresor.sperrRest ? tresor.sperrRest() : 0; if (!(rest > 0)) return false;
+    $('rsPinOk').disabled = true; $('rsPinMsg').textContent = t('vg.sperre.warten', { s: String(Math.ceil(rest / 1000)) });
+    setTimeout(function () { $('rsPinOk').disabled = false; $('rsPinMsg').textContent = ''; }, rest);
+    return true;
+  }
   if ($('rsPinForm')) $('rsPinForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    if ($('rsPinOk').disabled || rsWarten()) return;
     var p = $('rsPin').value; $('rsPinOk').disabled = true;
     tresor.pinPruefen(p).then(function (ok) {
       $('rsPinOk').disabled = false;
       if (ok) { rsPinZu(); rsSetzen(false); return; }
-      $('rsPin').value = ''; $('rsPinMsg').textContent = t('rs.pinFalsch'); $('rsPin').focus();
+      $('rsPin').value = '';
+      if (!rsWarten()) $('rsPinMsg').textContent = t('rs.pinFalsch');
+      $('rsPin').focus();
     });
   });
   document.addEventListener('soloprofi', fachPruefen); // erweiterungen/profi.js meldet jede Änderung der Lizenz (auch „gespeicherte Lizenz geprüft“)
@@ -4927,7 +4966,10 @@
       (p0 === null ? Promise.resolve(true) : tresor.pinPruefen(p0)).then(function (richtig) {
         if (!richtig) { b.disabled = false; m.textContent = t('vg.pin.altFalsch'); $('vgPin0').value = ''; $('vgPin0').focus(); return; }
         if (nurAus) return tresor.pinAus().then(function () { vgRender(); vgMsg(t('vg.pin.ausOk')); var h = $('h-sicher'); if (h) h.focus(); });
-        return tresor.pinSetzen(p1).then(function (ok) { vgRender(); vgMsg(t(ok ? 'vg.pin.ok' : 'vg.fehler.speicher')); var h = $('h-sicher'); if (h) h.focus(); });
+        return tresor.pinSetzen(p1).then(function (ok) {
+          var rsJa = ok && rsNachPin && Date.now() - rsNachPin < 600000; rsNachPin = false; // nur, wenn gerade über den Knopf gekommen (höchstens 10 Minuten)
+          if (rsJa) { rsSetzen(true); return; } // PIN-Pflicht vor der Ansicht für Ratsuchende erfüllt: Ansicht sofort an
+          vgRender(); vgMsg(t(ok ? 'vg.pin.ok' : 'vg.fehler.speicher')); var h = $('h-sicher'); if (h) h.focus(); });
       });
     });
     ausloeser.parentNode.parentNode.insertBefore(f, ausloeser.parentNode.nextSibling);
@@ -5110,6 +5152,8 @@
     });
     // Ansicht für Ratsuchende: kein „PIN vergessen → Alles löschen“ (würde Lizenz und Ansicht löschen; Prüfer-Fund 13.12.2026). rsAusblenden hält
     // das auch, wenn die Ansicht erst nach dem Sperrbildschirm gelesen wird. Test [ansicht-rs-sicher].
+    // statt „PIN vergessen“: Hinweis, dass das Gerät der Beratungsstelle gehört (Prüfer-Fund 13.12.2026, Test [ansicht-rs-sicher])
+    var rh = vgEl('p', 'vg-sperre-rs', t('rs.sperreHinweis')); rh.id = 'vgSperreRs'; rh.hidden = !rsAnsicht; box.appendChild(rh);
     var d = vgEl('details', 'vg-vergessen'); d.id = 'vgVergessen'; d.hidden = !!rsAnsicht; d.appendChild(vgEl('summary', null, t('vg.sperre.vergessen')));
     d.appendChild(vgEl('p', null, t('vg.sperre.vergessen.t')));
     var wb = vgEl('button', 'btn ghost', t('vg.sperre.loeschen')); wb.type = 'button';

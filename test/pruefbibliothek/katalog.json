@@ -4176,7 +4176,7 @@
   {
    "id": "ds-ansicht-rs-sicher",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Ansicht für Ratsuchende: keine PIN setzen/ändern/ausschalten, kein automatisches oder sonstiges Löschen, kein Empfang; „Jetzt sperren“ bleibt; Rückfrage „Alles löschen“ nennt eine gespeicherte Lizenz (auch abgelaufen); Sperrbildschirm ohne „PIN vergessen → Alles löschen“, kein Erinnerungs-Schalter, „Öffnen mit“ meldet kurz statt still zu verwerfen (zweite Prüfrunde 13.12.2026)",
+   "pruefung": "Ansicht für Ratsuchende: keine PIN setzen/ändern/ausschalten, kein automatisches oder sonstiges Löschen, kein Empfang; „Jetzt sperren“ bleibt; Rückfrage „Alles löschen“ nennt eine gespeicherte Lizenz (auch abgelaufen); Sperrbildschirm ohne „PIN vergessen → Alles löschen“, kein Erinnerungs-Schalter, „Öffnen mit“ meldet kurz statt still zu verwerfen (zweite Prüfrunde 13.12.2026); Sperrbildschirm-Hinweis „Gerät gehört der Beratungsstelle“, Hilfe für Fachkräfte zu „PIN vergessen“",
    "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4423,6 +4423,44 @@
     "test/test-lizenz-verwaltung.js#lizenz-verw",
     "test/test-lizenz-verwaltung.js#lizenz-verw-sperre",
     "test/test-lizenz-verwaltung.js#lizenz-verw-erinnerung"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-ansicht-rs-pin",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "PIN-Pflicht bei mehreren Vorgängen: Ansicht für Ratsuchende nur mit PIN (Knopf führt zum PIN-Festlegen, danach an); Rückweg nie ohne PIN auf allen Wegen; ein Vorgang ohne PIN; ehrliche Erklärung",
+   "herkunft": "Dritte Prüfrunde 13.12.2026; Entscheidung David 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ansicht-rs-leck.js#ansicht-rs-pin"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-pin-pruefen-zaehler",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Rückweg-PIN: Fehlversuchszähler und Wartezeit wie beim Entsperren, auch über Neustart; Sperrbildschirm in der Ansicht mit Rückgabe-Hinweis",
+   "herkunft": "Dritte Prüfrunde 13.12.2026; Entscheidung David 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ansicht-rs-leck.js#pin-pruefen-zaehler"
    ],
    "fassungen": [
     "start"

@@ -236,7 +236,7 @@
   "pb.eigen.t": "Your own figure and the amount in the decision are different. Take your documents to the advice centre, for example your tenancy agreement and heating bill.",
   "ordner.unter": "Deadlines, applications and documents",
   "rs.an": "Show the view for clients",
-  "rs.an.t": "Hides everything meant for professionals, for example before handing the device to the client. Return via “Back to the advice view” at the bottom of the settings.",
+  "rs.an.t": "Hides everything meant for professionals and shows only the open case – for example before the device is handed to the person seeking advice. If there are several cases on the device, a PIN is required; going back is then only possible with the PIN. With only one case, going back works without a PIN (“Back to the advisor view” at the bottom of the settings).",
   "rs.zurueck": "Back to the advice view",
   "rs.pin": "Enter the PIN to return",
   "rs.pinFalsch": "The PIN is not correct.",
@@ -244,6 +244,10 @@
   "hilfe.fach.1": "Load licence: Settings → “About the app” → “For professionals: load licence”. Then “For professionals” with advice mode appears.",
   "hilfe.fach.2": "Passing on: below the result, “Prepare for client”, then QR code or SoLo file with transfer code. From clients: “My folder” → “Received from clients”; a new case is always created.",
   "hilfe.fach.3": "Data protection sheet: the sheet for clients contains a short data protection note. Only enter names if the person agrees.",
-  "hilfe.fach.4": "View for clients: before handing over the device, tap “Show the view for clients”. Return via “Back to the advice view”, with the PIN if one is set.",
-  "hilfe.fach.5": "Cases: create a separate case for each client (“My folder” → “Add a new case”). The open case is shown at the top."
+  "hilfe.fach.4": "View for advice seekers: tap “Show view for advice seekers” before handing over the device. If there are several cases on the device, the app first asks for a PIN; going back (“Back to the advisor view”) is then only possible with the PIN. With only one case, no PIN is needed.",
+  "hilfe.fach.5": "Cases: create a separate case for each client (“My folder” → “Add a new case”). The open case is shown at the top.",
+  "rs.pinPflicht": "There are several cases on this device. So that nobody sees the other cases, set a PIN first – the view for advice seekers is switched on right afterwards.",
+  "rs.ohnePin": "Going back is only possible with the advice centre’s PIN. There are several cases on this device but no PIN is set – so the way back is locked. Please return the device to the advice centre.",
+  "rs.sperreHinweis": "This device belongs to the advice centre. Please return it to the advice centre.",
+  "hilfe.fach.6": "Forgotten PIN: there is no “Forgot PIN” in the view for advice seekers. Without the PIN, the only option is to delete the app’s data in the device’s system settings (Apps → SoLo → Storage). All cases are then gone; they cannot be restored because they are encrypted."
 }
