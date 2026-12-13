@@ -21,7 +21,7 @@ Brief-Startseite blendet das Design kleine Hinweise aus (wie den Datenschutz-Sat
 
 | Teil | Datei |
 |---|---|
-| Schalter | `scripts/build.js`: `dokumentScanner` im Umfang (fehlt = an; `false` = aus, dann Kamera wie bisher, Text nicht im Paket). Pflege & Rente nutzt `UMFAENGE.voll`. |
+| Schalter | `scripts/build.js`: `dokumentScanner` (fehlt = an; `false` = aus, dann Kamera wie bisher, Hinweis verborgen). **Stand 13.12.2026: SoLo (Start, Store-Fassung) an** (Entscheidung David), SoLo Pflege & Rente aus (`VARIANTEN.pflege.dokumentScanner = false`, nicht ausgeliefert). Datenschutz-Absatz in `datenschutz-pflege*.html` dazu verborgen. Test: `test/test-scanner-schalter.js`. |
 | Anschluss in JavaScript | `src/app.js`: `fotoText()` → Plugin `DokumentScanner.scannen({ seiten: 20 })` → je Seite `TextRecognition.recognize` → Dateien löschen. Code `NICHT_VERFUEGBAR` → `kameraText()` (bisheriger Weg). |
 | Android | `app/android/app/src/main/java/de/sozialleistungslotse/app/DokumentScannerPlugin.java`, Bibliothek `com.google.android.gms:play-services-mlkit-document-scanner:16.0.0` |
 | iOS | Klasse `DokumentScannerPlugin` in `app/ios/App/App/TextRecognitionPlugin.swift` (Apple VisionKit, `VNDocumentCameraViewController`) |
@@ -73,4 +73,11 @@ Die Kamera im Emulator zeigt nur eine Testszene, ein echtes Blatt lässt sich do
 | 7 | Netzmitschnitt mit PCAPdroid (`docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 5) beim Scannen | Keine Zeile für SoLo. Zeilen für „Google Play-Dienste“ notieren (gehören nicht zu SoLo, aber für Frage E18 wichtig) |
 | 8 | Altes Android ohne Play-Dienste oder Huawei (falls vorhanden) | Normale Kamera wie bisher |
 | 9 | iPhone: „Brief fotografieren“, 2 Seiten, abbrechen, Flugmodus | VisionKit-Scanner, beide Seiten gelesen, ohne Internet |
-| 10 | SoLo Pflege & Rente: dasselbe kurz | gleiches Verhalten |
+| 10 | entfällt (SoLo Pflege & Rente wird nicht ausgeliefert, Scanner dort aus) | – |
+
+## SoLo Pflege & Rente (nicht ausgeliefert, Scanner aus)
+
+Wird der Scanner dort später eingeschaltet (`VARIANTEN.pflege.dokumentScanner` streichen, `hidden` am Absatz in `datenschutz-pflege*.html` entfernen,
+`test/test-scanner-schalter.js` anpassen), braucht `el.seiten` wieder Sie-Fassungen in `src/lang/sie/` (pl, ro, tr; die übrigen Sprachen sind
+schon neutral). Texte aus dem Scanner-Zweig (Commit d33602af4): pl „Kilka stron? Proszę sfotografować wszystkie strony po kolei.“,
+ro „Mai multe pagini? Fotografiați toate paginile, una după alta.“, tr „Birden fazla sayfa mı? Tüm sayfaların fotoğrafını sırayla çekin.“

@@ -5,14 +5,13 @@
 //  - Abbruch im Scanner → keine Fehlermeldung, keine Kamera, Knopf wieder frei
 //  - Texterkennung scheitert bei Seite 2 → trotzdem alle Bilder gelöscht, Fehlermeldung
 //  - ohne Plugin DokumentScanner (alte App-Hülle) → Kamera
-//  - Hinweis „mehrere Seiten“ nur in der App; Schalter dokumentScanner: false → Code aus, Text nicht im Paket
+//  - Hinweis „mehrere Seiten“ nur in der App. Läuft auf dem vollen und dem Start-Paket (npm run test:app); Schalter: test/test-scanner-schalter.js
 // Aufruf: node test/app-test-scanner.js (Teil von npm run test:app)
 'use strict';
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const B = require('../scripts/build.js');
 
 const WWW = path.join(__dirname, '..', 'app', 'www');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.json': 'application/json' };
@@ -115,16 +114,7 @@ const MOCK = () => {
   ok('Keine Skriptfehler', errs.length === 0, errs);
   await b.close(); server.close();
 
-  // 6. Schalter in scripts/build.js
-  ok('Schalter: in voll und start an (fehlt = an)', B.UMFAENGE.voll.dokumentScanner !== false && B.UMFAENGE.start.dokumentScanner !== false);
-  const an = B.render({ umfang: 'voll' });
-  ok('Schalter an: Code an, Hinweistext im Paket', /var DOKUMENT_SCANNER =\s+true/.test(an.html) && /Mehrere Seiten\? Alle Seiten nacheinander fotografieren/.test(an.html + an.i18n));
-  const vorher = B.UMFAENGE.voll.dokumentScanner;
-  B.UMFAENGE.voll.dokumentScanner = false;
-  try {
-    const aus = B.render({ umfang: 'voll' });
-    ok('Schalter aus: Code aus, Hinweistext nicht im Paket', /var DOKUMENT_SCANNER =\s+false/.test(aus.html) && !/Mehrere Seiten\? Alle Seiten nacheinander fotografieren/.test(aus.html + aus.i18n));
-  } finally { if (vorher === undefined) delete B.UMFAENGE.voll.dokumentScanner; else B.UMFAENGE.voll.dokumentScanner = vorher; }
+  // 6. Schalter, Paketinhalt und Datenschutz-Absätze: test/test-scanner-schalter.js (ohne Browser, läuft mit npm test)
 
   console.log(f ? `\n[dokument-scanner] ${f} von ${n} Prüfungen FEHLGESCHLAGEN` : `\n[dokument-scanner] alle ${n} Prüfungen bestanden`);
   process.exit(f ? 1 : 0);

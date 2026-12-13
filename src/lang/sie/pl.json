@@ -675,6 +675,5 @@
   "kw.imp.ds.rs": "Ochrona danych: od teraz za te dane odpowiada Pana/Pani placówka. Proszę powiedzieć tej osobie, jak się z nimi obchodzicie.",
   "pb.eigen": "Pana/Pani kwota: {wert}",
   "pb.eigen.t": "Podana kwota i kwota w decyzji są różne. Proszę zabrać dokumenty do poradni, na przykład umowę najmu i rozliczenie ogrzewania.",
-  "fri.eigen.vergangen": "Ten dzień już minął. Proszę sprawdzić datę.",
-  "el.seiten": "Kilka stron? Proszę sfotografować wszystkie strony po kolei."
+  "fri.eigen.vergangen": "Ten dzień już minął. Proszę sprawdzić datę."
 }

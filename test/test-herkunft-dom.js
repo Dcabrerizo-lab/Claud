@@ -1,13 +1,16 @@
 // „Brief prüfen“: Herkunft der eingelesenen Werte und „Bitte prüfen“ (Auftrag Fotoerkennung 07.12.2026, erweiterungen/vorschau.js herkunftZeigen).
 // Nach dem Einlesen steht unter jedem Feld die Zeile aus dem Brief, aus der SoLo den Wert gelesen hat. Unsichere oder nicht gelesene Felder
 // tragen einen gelben Knopf „Bitte prüfen“ (Zeichen und Text, nicht nur Farbe, 48 px); antippen zeigt die Zeile aus dem Brief, „Wert ändern“
-// setzt den Cursor ins Feld. Eigene Eingabe oder „Werte stimmen“ nimmt die Hinweise weg. Sprachen (ppx.559–562), Einfache Sprache, Sie-Form.
+// setzt den Cursor ins Feld. Eigene Eingabe oder „Werte stimmen“ nimmt die Hinweise weg. Einfache Sprache, Sie-Form, nichts vom vorigen Brief.
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const DE = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'erweiterungen', 'de.json'), 'utf8'));
-const EN = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'erweiterungen', 'en.json'), 'utf8'));
+// Sammelstand (13.12.2026): „Brief prüfen“ ist nur deutsch (Übersetzungen src/lang/erweiterungen kommen erst mit dem nächsten Update);
+// die festen Texte stehen in erweiterungen/vorschau.js, ihre Einfache Sprache in src/lang/einfach/brief/brief.json.
+const DE = { 'ppx.559': 'Im Brief gelesen:', 'ppx.560': 'Nicht sicher gelesen. Diese Zeile steht im Brief:', 'ppx.561': 'Nicht sicher gelesen. Bitte im Brief nachsehen und den Wert selbst eintragen.', 'ppx.562': 'Wert ändern', 'ppx.331': 'Bitte prüfen' };
+const VS = fs.readFileSync(path.join(ROOT, 'erweiterungen', 'vorschau.js'), 'utf8');
+const EINF = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'einfach', 'brief', 'brief.json'), 'utf8')).texte;
 let n = 0, f = 0;
 const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, info !== undefined ? JSON.stringify(info).slice(0, 400) : ''); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -72,21 +75,24 @@ async function lauf(html, variante) {
   w.PruefpaketLesen.fuelle('sa', r, null, { foto: true, unsicher: [] }); await warte(20);
   klick(w, $('ga-erk-ok')); await warte(20);
   ok(variante + ': nach „Werte stimmen“ keine Herkunft und kein „Bitte prüfen“ mehr', !d.querySelector('#p-gsa .pp-hk, #p-gsa .pp-hk-knopf, #p-gsa .pp-hk-box, #p-gsa .pp-pruefen'));
-  // 5. Sprache: Englisch übersetzt die festen Texte, die Zeile aus dem Brief bleibt deutsch
-  el.value = '';
+  // 5. Nichts vom vorigen Brief: neuer Brief derselben Art ohne diese Werte → keine alte Herkunft, kein altes „Bitte prüfen“
+  klick(w, $('ga-erk-ok')); await warte(20);
   w.PruefpaketLesen.fuelle('sa', r, null, { foto: true, unsicher: [] }); await warte(20);
-  w.__solo.lang('en'); await warte(120);
-  ok(variante + ': Englisch: „Read from the letter“, Zeile bleibt deutsch', !!$('ga-b-kdu-hk') && $('ga-b-kdu-hk').textContent.includes(EN['ppx.559']) && $('ga-b-kdu-hk').textContent.includes('Kosten der Unterkunft und Heizung 520,00'), $('ga-b-kdu-hk') && $('ga-b-kdu-hk').textContent);
-  ok(variante + ': Englisch: Knopf übersetzt', !!$('ga-b-regel-hk') && $('ga-b-regel-hk').textContent.includes(EN['ppx.331']), $('ga-b-regel-hk') && $('ga-b-regel-hk').textContent);
-  w.__solo.lang('de'); await warte(80);
+  const r3 = L.lies('Stadt Musterstadt\nDatum 02.12.2026\nBescheid über Grundsicherung im Alter\nGrundmiete 400,00', 'sa', { foto: true });
+  w.PruefpaketLesen.fuelle('sa', r3, null, { foto: true, unsicher: [] }); await warte(20);
+  const alt = [...d.querySelectorAll('#p-gsa .pp-hk, #p-gsa .pp-hk-box')].map((x) => x.textContent).join(' | ');
+  ok('[foto-herkunft] ' + variante + ': nach dem nächsten Brief keine Zeilen des vorigen Briefs', !/520,00|742,18|5G3,00/.test(alt), alt);
   ok(variante + ': keine Skriptfehler', errors.length === 0, errors);
   return { w, d };
 }
 
 (async () => {
-  const solo = fs.readFileSync(path.join(ROOT, 'dist', 'sozialleistungslotse.html'), 'utf8');
+  const solo = fs.readFileSync(path.join(ROOT, 'dist', 'solo-start.html'), 'utf8'); // ausgelieferte Fassung (Start)
+  for (const v of Object.values(DE)) ok('Text „' + v + '“ steht in vorschau.js', VS.includes("'" + v + "'"));
+  for (const k of ['ppx.559', 'ppx.560', 'ppx.561', 'ppx.562']) ok('Einfache Sprache für „' + DE[k] + '“', DE[k] in EINF);
   ok('Stile: Knopf mindestens 48 px hoch, gelb und mit Rand', /\.pp-hk-knopf\s*\{[^}]*min-height:\s*48px[^}]*border:\s*2px solid var\(--warn\)/.test(solo));
-  await lauf(solo, 'SoLo');
+  await lauf(solo, 'SoLo Start');
+  await lauf(fs.readFileSync(path.join(ROOT, 'dist', 'sozialleistungslotse.html'), 'utf8'), 'SoLo voll');
   const { render } = require('../scripts/build.js');
   const { d } = await lauf(render({ variante: 'pflege' }).html, 'Pflege & Rente');
   const t = [...d.querySelectorAll('#p-gsa .pp-hk, #p-gsa .pp-hk-knopf, #p-gsa .pp-hk-box')].map((x) => x.textContent).join(' ');

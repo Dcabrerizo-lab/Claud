@@ -400,21 +400,26 @@ const BriefLesen = (function () {
       const fenster = z.slice(i + 1, i + 9);
       for (let j = 0; j < fenster.length; j++) {
         const zl = fenster[j];
-        if (/bis|Zeitraum|geboren|Geburt|Antrag|\bvom\b/i.test(zl)) break;
+        if (/bis|Zeitraum|geboren|Geburt|Antrag|\bvom\b|\bab\b|Beginn|für die Zeit|gültig/i.test(zl)) break; // Beginn/Zeitraum der Leistung: kein Briefdatum
         const m = zl.match(new RegExp((j < 5 ? '(?:^|\\s)' : '^' + LZ) + D + '$'));
-        if (m && gut(m[1])) return gut(m[1]);
+        if (m && gut(m[1]) && gut(m[1]) <= new Date().toISOString().slice(0, 10)) return gut(m[1]);
       }
       // ML Kit nach Lage: Das Datum steht eine Zeile höher als „Datum“ (Spalte leicht versetzt; Fototest M15: „Max Beispiel 01.12.2026“ / „Datum“).
       // Nur ein Datum am Ende der Zeile davor, nicht nach „vom/bis/am“, kein Zeitraum, Antrag oder Geburtsdatum, nicht in der Zukunft.
-      if (i > 0 && !/bis|Zeitraum|geboren|Geburt|Antrag|\bvom\b|\bam\b/i.test(z[i - 1])) {
+      if (i > 0 && !/bis|Zeitraum|geboren|Geburt|Antrag|\bvom\b|\bam\b|\bab\b|Beginn|für die Zeit|gültig/i.test(z[i - 1])) {
         const m = z[i - 1].match(new RegExp('(?:^|\\s)' + D + '$'));
         if (m && gut(m[1]) && gut(m[1]) <= new Date().toISOString().slice(0, 10)) return gut(m[1]);
       }
     }
     const kopf = new RegExp('^(?:[A-ZÄÖÜ][\\wäöüß .()/-]{1,40},\\s*(?:(?:den|am)\\s+)?)?' + WT + LZ + D + '$');
     // Datum allein in der Zeile, aber die Zeile davor ist „Ihr Antrag vom“, „geboren am“ o. Ä. (Texterkennung bricht dort um): kein Briefdatum
-    const davor = (i) => i > 0 && /(?:\bvom|\bam|\bbis|Antrag\w*|geboren|Geburts\w*|Zeitraum)\s*:?$/i.test(z[i - 1]);
-    for (let i = 0; i < Math.min(z.length, 15); i++) { const zl = z[i]; if (/bis|Zeitraum|geboren|Geburt/i.test(zl) || davor(i)) continue; const m = zl.match(kopf); if (m && gut(m[1])) return gut(m[1]); }
+    // Auch Beginn/Zeitraum der Leistung („Leistungen ab“, „Bewilligung für die Zeit“, „Beginn:“, „Zeitraum vom … bis“, „gültig ab“; Prüfrunde 3,
+    // 13.12.2026: sonst wurde der Leistungsbeginn zum Briefdatum, Widerspruchsfrist falsch). Fehlerart „falsches Briefdatum (Zeitraum-/Beginn-Datum)“,
+    // Test test/test-briefdatum-zeitraum.js.
+    const davor = (i) => i > 0 && /(?:\bvom|\bam|\bbis|\bab|Antrag\w*|geboren|Geburts\w*|Zeitraum|Beginn\w*|für die Zeit|Zeit\s+vom|gültig|Stand)\s*:?$/i.test(z[i - 1]);
+    // Ein Brief trägt kein späteres Datum als heute: Zukunftsdaten im Kopf sind Beginn oder Ende einer Leistung (wie oben beim Datum vor „Seite 1“)
+    const heute = new Date().toISOString().slice(0, 10);
+    for (let i = 0; i < Math.min(z.length, 15); i++) { const zl = z[i]; if (/bis|Zeitraum|geboren|Geburt|\bab\b|Beginn|für die Zeit|gültig|Stand\b/i.test(zl) || davor(i)) continue; const m = zl.match(kopf); if (m && gut(m[1]) && gut(m[1]) <= heute) return gut(m[1]); }
     // Kopf der Folgeseiten („Jobcenter Musterstadt · BG-Nummer … · Bescheid vom 01.12.2026 · Seite 2 von 3“), wenn Seite 1 kein Datum liefert
     // (Texterkennung verstümmelt den Infoblock, Fototest 03.12.2026). Nur eine Kopfzeile (mit Seitenangabe, Nummer/Zeichen oder Trennzeichen),
     // kein Verweis; nur wenn alle solchen Kopfzeilen dasselbe Datum nennen (eindeutig).
