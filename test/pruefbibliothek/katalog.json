@@ -3542,6 +3542,132 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette",
+   "bereich": "Pflege",
+   "pruefung": "Ganzer Pflege-Ablauf am Stück in drei Rollen (privat, Profi, pflegender Angehöriger): Einschätzung, Gutachten einlesen, Vergleich, Widerspruch, Frist, Ausgabe; Gegenprobe ohne Abweichung",
+   "herkunft": "Prozesstest Pflege 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-ink",
+   "bereich": "Pflege",
+   "pruefung": "Kein erfundener Widerspruchsgrund: 4.4.11/4.4.12 im Gutachten bewertet → Inkontinenz-Haken gesetzt, nie „im Gutachten nicht angegeben“; nicht gelesene Felder setzen keinen Haken",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 1 (ROT)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-ink"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-kopf",
+   "bereich": "Pflege",
+   "pruefung": "Bescheiddatum, Pflegekasse und Versichertennummer aus dem Brief im Schreiben (statt „vom …“, „[Stelle, Anschrift]“)",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 2",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-kopf"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-leer",
+   "bereich": "Pflege",
+   "pruefung": "Profi-Widerspruch Pflege nie mit leerer Begründungsliste; dann fristwahrend",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 3",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-leer"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-summe",
+   "bereich": "Pflege",
+   "pruefung": "Modul-Punkte im Schreiben als Rechnung aus den Einzelbewertungen bezeichnet; abweichende Gesamtpunktzahl des Gutachtens genannt",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 4",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-summe"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-alt",
+   "bereich": "Pflege",
+   "pruefung": "Alte, nicht mehr gefragte Antworten der Einschätzung (Inkontinenz Nein, Kind unter 18 Monaten) erzeugen keine Abweichung",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 5",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-alt"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

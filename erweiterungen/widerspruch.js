@@ -43,7 +43,10 @@ const Widerspruch = (function () {
     z.push('');
     // Ohne geprüfte Begründung (Angaben unvollständig oder kein Grund gefunden): fristwahrender Widerspruch, Begründung folgt – nie eine halbe Zahlen-Begründung
     // Pflege: fristwahrend ohne Profi-Lizenz (vorschau.js pfPrivat, Entscheidung David 05.12.2026; seit 12.12.2026 in allen Fassungen)
-    const ohne = (w.art !== 'pflege' || !!w.fristwahrend) && !(w.punkte || []).length;
+    // Pflege mit Profi-Lizenz, aber ohne einen einzigen Punkt: nie „Folgende Kriterien …:“ mit leerer Liste, sondern fristwahrend (Prozesstest 13.12.2026, Fund 3)
+    const punkteLeer = !(w.punkte || []).filter((p) => String(p || '').trim()).length;
+    if (w.art === 'pflege' && punkteLeer) w = Object.assign({}, w, { fristwahrend: true, punkte: [], pflege: null });
+    const ohne = (w.art !== 'pflege' || !!w.fristwahrend) && punkteLeer;
     // fristwahrend (Privatansicht ohne Profi-Lizenz, Entscheidung David 02.12.2026): abstrakte Vorlage ohne jede Begründung
     if (ohne && w.fristwahrend) {
       z.push('Die Begründung reiche ich nach.');
@@ -60,9 +63,16 @@ const Widerspruch = (function () {
     (w.punkte || []).forEach((p, i) => { z.push(`${i + 1}. ${p}`); z.push(''); });
     // Abweichung je Modul (aus dem Vergleich eigene Einschätzung ↔ Gutachten): gewichtete Punkte nach Anlage 2 zu § 15 SGB XI
     if (w.art === 'pflege' && w.pflege && Array.isArray(w.pflege.module) && w.pflege.module.length) {
-      z.push('Zusammengefasst nach Modulen (gewichtete Punkte nach § 15 SGB XI in Verbindung mit Anlage 2, im Gutachten / nach meiner Einschätzung):');
+      // „berechnet aus den Bewertungen im Gutachten“: Die Zahl links ist SoLos Rechnung mit den Einzelbewertungen, nicht die Zahl, die im Gutachten
+      // steht (Prozesstest 13.12.2026: Gutachten nannte 2,50 für Modul 1, das Schreiben „im Gutachten 5“)
+      z.push('Zusammengefasst nach Modulen (gewichtete Punkte nach § 15 SGB XI in Verbindung mit Anlage 2, berechnet aus den Einzelbewertungen im Gutachten / nach meiner Einschätzung):');
       w.pflege.module.forEach((m) => z.push(`- Modul ${m.modul} (${m.name}): ${m.gutachten} / ${m.eigen}`));
       if (w.pflege.gesamt) z.push(`Gesamtpunkte: ${w.pflege.gesamt.gutachten} / ${w.pflege.gesamt.eigen}`);
+      z.push('');
+    }
+    // Im Gutachten selbst steht eine andere Gesamtpunktzahl, als sich aus seinen Einzelbewertungen ergibt (nur, wenn sie gelesen wurde)
+    if (w.art === 'pflege' && !ohne && w.pflege && w.pflege.gesamtGutachten && w.pflege.gesamtBerechnet) {
+      z.push(`Im Gutachten ist eine Gesamtpunktzahl von ${w.pflege.gesamtGutachten} angegeben. Aus den Einzelbewertungen des Gutachtens ergeben sich nach Anlage 2 zu § 15 SGB XI ${w.pflege.gesamtBerechnet} Punkte. Ich bitte, die Berechnung zu prüfen.`);
       z.push('');
     }
     if (w.art === 'pflege' && !(ohne && w.fristwahrend)) {

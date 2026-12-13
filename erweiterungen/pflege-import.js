@@ -249,6 +249,12 @@ const PflegeImport = (function () {
     for (const k of Pflege.KRITERIEN) rest = rest.replace(new RegExp(muster(k.name), 'g'), ' ');
     const inkontinenz = { harn: /harn\w*\s*:?\s*(?:ist\s*)?(?:uberwiegend|vollstandig)\s*inkontinent|(?:uberwiegend|vollstandig)\s*harninkontinent|(?:uberwiegend|vollstandig)\s*inkontinent[^.]{0,30}\bharn|\burostoma\b[^.]{0,20}\b(?:vorhanden|angelegt)|dauerkatheter[^.]{0,20}\b(?:vorhanden|liegt|angelegt)/.test(rest),
       stuhl: /stuhl\w*\s*:?\s*(?:ist\s*)?(?:uberwiegend|vollstandig)\s*inkontinent|(?:uberwiegend|vollstandig)\s*stuhlinkontinent|(?:uberwiegend|vollstandig)\s*inkontinent[^.]{0,30}\bstuhl|\b(?:colo|ileo)?stoma\b[^.]{0,20}\b(?:vorhanden|angelegt)/.test(rest) };
+    // Bewertet das Gutachten 4.4.11 bzw. 4.4.12 mit Hilfebedarf (Kreuz gelesen, Stufe über „selbständig“), hat der Gutachter Hilfe bei den
+    // Folgen einer Inkontinenz bzw. bei Katheter/Stoma festgestellt; die Punkte zählen nur dann (Anlage 1 zu § 15 SGB XI, Modul 4, Ziffern 4.11/4.12,
+    // pflege.js). Sonst stünde im Widerspruch „im Gutachten nicht angegeben“, obwohl das Gutachten es bewertet (Prozesstest 13.12.2026, Fund 1).
+    // „selbständig“ allein ist keine Feststellung (Kriteriennamen allein auch nicht); nicht gelesene Felder setzen den Haken nie.
+    if (stufen['4.11'] > 0) inkontinenz.harn = true;
+    if (stufen['4.12'] > 0) inkontinenz.stuhl = true;
     // Pflegegrad: nicht aus einer leeren Ankreuzzeile („☐ Pflegegrad 3 …“)
     const pg = /(?<!(?:[☐□▢◻]|\[\s*\])\s*)pflegegrad\s*:?\s*([1-5])\b/.exec(t);
     const angaben = angabenAus(t);

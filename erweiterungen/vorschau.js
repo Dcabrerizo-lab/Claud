@@ -454,15 +454,19 @@
   const M5_NAME = Object.fromEntries(P.M5A.concat(P.M5B, P.M5C).map((x) => [x[0], x]));
   // Jede Bewertung des Gutachtens mit der eigenen Einschätzung vergleichen: Kriterien (nach Punkten), Inkontinenz, jede Maßnahme in Bereich 5, 5.16.
   // ab: Gutachten niedriger als die eigene Einschätzung. fehlt: Kriterium mit eigener Bewertung, im Gutachten noch nicht eingetragen (zählt nicht als Abweichung).
-  function abweichungen(g, kind) {
+  function abweichungen(g, kind, saeug) {
     const ab = [], fehlt = [];
     if (!eigen) return { ab, fehlt };
     const es = eigen.stufen || {}, em = eigen.m5 || {}, ei = eigen.inkontinenz || {};
-    for (const art of ['harn', 'stuhl']) if (ei[art] && !(g.inkontinenz && g.inkontinenz[art]))
+    // Nie ein Grund aus einem Feld, das im Gutachten bewertet ist: Steht 4.11/4.12 eingetragen, ist die Inkontinenz „angegeben“ (Prozesstest 13.12.2026, Fund 1)
+    const inkId = { harn: '4.11', stuhl: '4.12' };
+    for (const art of ['harn', 'stuhl']) if (ei[art] && !(g.inkontinenz && g.inkontinenz[art]) && g.stufen[inkId[art]] == null)
       ab.push({ typ: 'ink', id: 'ink-' + art, titel: art === 'harn' ? 'Harninkontinenz (oder Katheter, Urostoma)' : 'Stuhlinkontinenz (oder Stoma)', ist: 'nicht angegeben', soll: 'überwiegend oder vollständig inkontinent' });
     for (const k of P.KRITERIEN) {
       const e = es[k.id], gu = g.stufen[k.id];
       if (e == null) continue;
+      if (k.ink && !ei[k.ink]) continue; // eigene Antwort: keine Inkontinenz → 4.11/4.12 zählen dort nicht, kein Grund
+      if (saeug && k.m !== 3) continue; // Kinder bis 18 Monate: nur Bereich 3 (und 5) zählt (pflege.js, § 15 Abs. 7 SGB XI)
       if (gu == null) { if (punkteVon(k, e) > 0) fehlt.push(k); continue; }
       if (punkteVon(k, e) > punkteVon(k, gu)) ab.push({ typ: 'stufe', id: k.id, k, e, gu });
     }
@@ -521,7 +525,7 @@
       info.append(h('div', { class: 'opt' }, h('p', { text: 'Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist.' }),
         start ? h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-eigen-start', onclick: () => start() }, 'Pflegegrad selbst einschätzen')) : null));
     } else {
-      const re = P.rechne(eigen), { ab, fehlt } = abweichungen(g, r.kind);
+      const re = P.rechne(eigen), { ab, fehlt } = abweichungen(g, r.kind, r.saeugling);
       const satz = [`Deine Einschätzung: ${re.pg ? 'Pflegegrad ' + re.pg : 'kein Pflegegrad'} (${zahl(re.gesamt)} Punkte).`];
       if (eingetragen) satz.push(`Gutachten: ${r.pg ? 'Pflegegrad ' + r.pg : 'kein Pflegegrad'} (${zahl(r.gesamt)} Punkte).`);
       satz.push(!eingetragen ? 'Trage oben die Bewertungen aus dem Gutachten ein oder scanne es, dann erscheinen die Abweichungen hier.' : ab.length ? `Bei ${ab.length} ${ab.length === 1 ? 'Frage' : 'Fragen'} ist das Gutachten niedriger als deine Einschätzung.` : 'Bei keiner Frage ist das Gutachten niedriger als deine Einschätzung.');
@@ -629,6 +633,11 @@
     for (const e of document.querySelectorAll('#pf-wid-liste .pw-mit-t')) e.textContent = pfAufnehmen();
     $('pf-datum-label').textContent = hoch ? 'Datum der letzten Begutachtung' : 'Datum des Bescheids';
   }
+  // Gesamtpunkte, die im Gutachten stehen (gelesen), weichen von der Rechnung mit den eingetragenen Einzelbewertungen ab: für das Profi-Schreiben
+  function pfGesamtAnders(r) {
+    if (!pfImport || pfImport.gesamt == null || Math.abs(pfImport.gesamt - r.gesamt) < 0.005) return {};
+    return { gesamtGutachten: zahl(pfImport.gesamt), gesamtBerechnet: zahl(Math.round(r.gesamt * 100) / 100) };
+  }
   function machePflegeWiderspruch(opt) {
     if (erkOffen.pf) { $('pf-frist').textContent = erkWarte(); return; }
     const g = lesePflege(), r = P.rechne(g), hoch = pfArt() === 'hoeher';
@@ -652,7 +661,7 @@
         : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), punkte: [], fristwahrend: true }, widArt('pf', $('pf-datum').value, opt))))
       : hoch
       ? Widerspruch.hoeherstufung({ absender, vertreten, stelle, zeichen: $('pf-vnr').value.trim(), heute: heute(), pgJetzt: ist, seit: $('pf-datum').value, punkte: Widerspruch.punkteHoeher(auswahl, P).concat(zusatz), arzt: true })
-      : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: ziel > ist ? ziel : null }, mod || {}), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
+      : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: ziel > ist ? ziel : null }, mod || {}, pfGesamtAnders(r)), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
     $('pf-wid-text').value = t; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
     let info = hoch ? 'Keine Frist. Mehr Geld gibt es ab dem Monat, in dem der Antrag bei der Pflegekasse eingeht. Deshalb bald abschicken.' : $('pf-datum').value ? fristText($('pf-datum').value, 'pf') : 'Tipp: Datum des Bescheids eintragen, dann zeigt SoLo die Frist.';
     if (privat) {
@@ -661,7 +670,7 @@
         : d && fristVorbei('pf', d) ? fristText(d, 'pf') + ' ' + tA('pb.ue.t', 'Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll.')
           : pbWid() + ' ' + info;
     } else if ((auswahl.length || textKarten.length) && ziel > ist) info = `Nach deinen Angaben ergäbe die Punkte-Rechnung Pflegegrad ${ziel}. Ob das so ist, entscheidet die Pflegekasse nach einer neuen Begutachtung. ` + info;
-    if (!privat && !auswahl.length && !textKarten.length) info = 'Noch keine Bewertung mit höherer Stufe gewählt. ' + info;
+    if (!privat && !auswahl.length && !textKarten.length) info = 'Noch keine Bewertung mit höherer Stufe gewählt. ' + (hoch ? '' : pbWid() + ' ') + info; // Widerspruch dann fristwahrend (Widerspruch.text, Fund 3)
     if (!hoch && pfPrivatBrief) info = tA('bp.pv.t', PV_TEXT); // private Pflegeversicherung: kein „fristwahrend“, keine Frist
     else if (vertreten) info += ' ' + PF_VOLLMACHT; // Vollmacht bzw. Betreuerausweis in Kopie beilegen (§ 13 Abs. 1 Satz 3 SGB X)
     $('pf-frist').classList.toggle('frist', !hoch && !!$('pf-datum').value && !pfPrivatBrief); // Frist-Muster nur bei echter Frist
@@ -1335,6 +1344,16 @@ Ergebnis: Pflegegrad 2`;
         h('ul', {}, T[1].map((x) => h('li', { text: x }))), h('p', { class: 'small', text: privat ? PK_PRIVAT : tel ? PK_TELEFON[2] : PK_TERMIN[2] })));
     },
     gelesen: () => (pfImport ? pfImport.gefunden.length + (pfImport.m5Gefunden || []).length : null),
+    // Kopf des Schreibens aus dem gelesenen Brief (BriefLesen.lies, art 'pk'): Datum des Bescheids, Pflegekasse, Versichertennummer – wie bei den
+    // anderen Bescheiden (PruefpaketLesen.fuelle). Gelb markiert (bitte prüfen); leere Werte bleiben leer, nie raten (Prozesstest 13.12.2026, Fund 2).
+    kopf(r) {
+      const f = (r && r.felder) || {};
+      const setze = (id, v) => { const el = $(id); if (!el || v == null || v === '') return; el.value = v; el.classList.add('pp-erkannt'); };
+      for (const id of ['pf-kasse', 'pf-vnr', 'pf-datum']) { const el = $(id); if (el && el.classList.contains('pp-erkannt')) { el.value = ''; el.classList.remove('pp-erkannt'); } } // Rest eines früheren Briefs
+      setze('pf-kasse', f['pf-kasse']); setze('pf-vnr', f['pf-vnr']);
+      if (r && isoGut(r.datum)) setze('pf-datum', r.datum);
+      pfVorbei();
+    },
     setze(g, art) {
       erkFertig('pf', false); // Antworten der eigenen Einschätzung, nicht aus dem Brief
       pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = pfVersPrivat(); // kein Brief: Auswahl gesetzlich/privat gilt
@@ -1844,11 +1863,14 @@ Ergebnis: Pflegegrad 2`;
     if (opt.datum) feld.value = opt.datum;
     const aus = h('div', { 'aria-live': 'polite' });
     let ok = !opt.datum;
+    // Pflegekasse: Datum oben und Datum im Schreiben (pf-datum) gleich halten (Prozesstest 13.12.2026, Fund 2)
+    const syncPf = () => { const z = opt.stelle === 'pk' && $('pf-datum'); if (!z || z.value === feld.value) return; z.value = feld.value; if (ok) z.classList.remove('pp-erkannt'); pfVorbei(); };
     const zeigen = () => {
       aus.replaceChildren();
       const d = feld.value;
+      syncPf();
       if (!isoGut(d)) { aus.append(h('p', { class: 'small muted', text: tA('bp.mf.leer', 'Trag das Datum des Bescheids ein. Dann zeigt SoLo, bis wann die Frist läuft.') })); return; }
-      if (!ok) { aus.append(datumFrage(d, () => { ok = true; feld.classList.remove('pp-erkannt'); zeigen(); const z = aus.querySelector('.frist-wann'); if (z) { z.setAttribute('tabindex', '-1'); z.focus(); } })); return; }
+      if (!ok) { aus.append(datumFrage(d, () => { ok = true; feld.classList.remove('pp-erkannt'); if (opt.stelle === 'pk' && $('pf-datum') && $('pf-datum').value === d) $('pf-datum').classList.remove('pp-erkannt'); zeigen(); const z = aus.querySelector('.frist-wann'); if (z) { z.setAttribute('tabindex', '-1'); z.focus(); } })); return; }
       if (d > heute()) { aus.append(h('p', { class: 'warn', role: 'note', text: tA('bp.datum.zukunft', 'Dieses Datum liegt in der Zukunft. Bitte vergleiche es mit dem Brief und trag das richtige Datum ein.') })); return; }
       const f = Fristen.widerspruch({ datum: d });
       if (f.fristende < heute()) { aus.append(h('p', { class: 'warn', role: 'note', text: tA('bp.mf.vorbei', 'Nach dieser Rechnung ist die Frist am {datum} abgelaufen. Kam der Brief später an oder fehlt die Rechtsbehelfsbelehrung, kann es noch gehen. Frag schnell eine Beratungsstelle.', { datum: de(f.fristende) }) })); return; }
