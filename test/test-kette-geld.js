@@ -2,7 +2,7 @@
 // Gebaute App (dist, JSDOM), nur Bedienung: Krisen-Check (mit Gegenprobe „alles Nein“), Schulden-Liste (langer Name in fremder Schrift,
 // Betrag mit Tausenderpunkt, Einzahl/Mehrzahl der Zählung), Raten anbieten aus der Liste übernehmen, Musterschreiben, Pfändungsschutz Lohn und
 // P-Konto, Haushaltsplan, „Ich ziehe aus“, Vorgangswechsel (nichts vom vorigen sichtbar), Sprachwechsel mitten im Formular, „← Zurück“ in
-// Schrittfolgen, Suche (Lupe) in allen Fassungen. Start-Version: Geld und Ausziehen unerreichbar (Kachel, Adresse, Suche), Daten bleiben.
+// Schrittfolgen, Suche (Lupe) in allen Fassungen. Start-Version und Pflege: Geld und Ausziehen nicht im Paket (Kachel, Adresse, Suche; David 13.12.2026).
 // Aufruf: node test/test-kette-geld.js
 'use strict';
 const K = require('./kette-hilfe.js');
@@ -154,10 +154,11 @@ async function startFassung(memVoll) {
     s.w.location.hash = h; await K.warte(60);
     ck('Start: Adresse ' + h + ' führt nicht in den ausgeblendeten Bereich', !['v-schulden', 'v-sparen', 'v-pfaendung', 'v-haushalt', 'v-ausziehen'].includes(akt(s).id), akt(s).id);
   }
-  ck('Start: Hinweis auf gespeicherte Daten ausgeblendeter Bereiche', !!s.$('umfDaten'));
-  if (s.$('umfDatenBehalten')) s.$('umfDatenBehalten').click();
+  // Kein Hinweis „Behalten/Löschen“ mehr (David 13.12.2026: in Start wurde dort nie etwas gespeichert); Module nicht im Paket
+  ck('Start: kein Hinweis auf Daten ausgeblendeter Bereiche (umf.daten entfällt)', !s.$('umfDaten'));
+  ck('Start: Module Geld, Schulden, Haushalt, Ausziehen nicht geladen', !s.w.Geld && !s.w.Schulden && !s.w.Haushalt && !s.w.Ausziehen);
   await K.warte(50);
-  ck('Start: „Behalten“ – Schulden-Daten bleiben gespeichert', /شركة|AZ-77/.test(JSON.stringify(mem)));
+  ck('Start: fremde Schulden-Daten bleiben unangetastet gespeichert', /شركة|AZ-77/.test(JSON.stringify(mem)));
   K.nav(s, 'start'); await K.warte(20);
   s.$('suLupeStart').click();
   for (const w of ['Schulden', 'Pfändung', 'Haushaltsplan', 'Umzug']) {
@@ -186,11 +187,9 @@ async function pflege() {
   ck('Pflege: Suche „Pflegegrad“ findet etwas', s.d.querySelectorAll('#suTreffer .su-zeile').length > 0);
   K.tippe(s, 'suFeld', 'Schulden');
   const z = [...s.d.querySelectorAll('#suTreffer .su-zeile')].map((x) => x.getAttribute('data-ziel'));
-  ck('Pflege: Suche „Schulden“ führt nur zu „Beratungsstelle finden“', z.every((x) => !/^(g-|geld|schulden|pfaendung|ausziehen)/.test(x || '') || x === 'g-finden'), z);
-  const gf = s.d.querySelector('#suTreffer .su-zeile[data-ziel="g-finden"]');
-  if (gf) { gf.click(); await K.warte(60); }
-  const duI = /\b(du|dein\w*|dich|dir)\b|(?:^|[.?!]\s)(Sag|Frag|Gib|Such|Bekommst)\b/;
-  ck('(rot) Pflege: „Beratungsstelle finden“ (über die Suche) in Sie-Form', !gf || !duI.test(K.sichtbar(akt(s))), (K.sichtbar(akt(s)).match(duI) || [])[0]);
+  // Seit 13.12.2026 (David: Geld und Schulden „komplett raus“) auch kein „Beratungsstelle finden“ mehr (Test test-ohne-geld.js)
+  ck('Pflege: Suche „Schulden“ ohne Treffer im Geld-Bereich (auch nicht „Beratungsstelle finden“)', z.every((x) => !/^(g-|geld|schulden|pfaendung|ausziehen)/.test(x || '')), z);
+  ck('Pflege: Module Geld und Schulden nicht geladen', !s.w.Geld && !s.w.Schulden);
   const du = /\b(du|dein\w*|dich|dir)\b/i;
   ck('Pflege: Suchfenster in Sie-Form', !du.test(K.sichtbar(s.$('suFenster'))), (K.sichtbar(s.$('suFenster')).match(du) || [])[0]);
   ck('Pflege: keine Skriptfehler', s.errors.length === 0, s.errors.join(' | '));

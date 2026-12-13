@@ -94,7 +94,7 @@ const bis = async (f) => { for (let i = 0; i < 250 && !f(); i++) await warte(20)
   for (let g = 0; g < 4; g++) {
     $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="sen-grp:' + g + '"]').click(); await ruhig();
     [...$('senInhalt').querySelectorAll('.sen-inhalt button.weg[data-karte]')].forEach((b) => inThemen.push(b.getAttribute('data-karte')));
-    if (g === 1) check('Thema „Geld zum Leben“: Schuldnerberatung', !!$('sen-sb') && /meine-schulden\.de/.test($('sen-sb').href));
+    if (g === 1) check('Thema „Geld zum Leben“: kein Hinweis auf Schuldnerberatung (Entscheidung David 13.12.2026)', !$('sen-sb') && !/meine-schulden\.de/.test($('senInhalt').innerHTML));
     d.querySelector('#v-sen [data-nav-zurueck]').click(); await ruhig();
   }
   check('Themen: alle 12 Leistungen erreichbar (gsa, wohngeld, pflege …)', inThemen.length === 12 && ['pflege', 'gsa', 'wohngeld', 'ausweis', 'rundfunk', 'zuzahl'].every((k) => inThemen.includes(k)), inThemen);

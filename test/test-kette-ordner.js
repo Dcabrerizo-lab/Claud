@@ -336,8 +336,9 @@ async function einstellungen(fassung) {
   const s = K.seite(mem, { fassung, breite: fassung === 'pflege' ? 390 : 1280 });
   await K.warte(60);
   K.nav(s, 'einst'); await K.warte(30);
-  const seiten = [...s.d.querySelectorAll('#einstListe .zeile[data-seite]')].map((z) => z.getAttribute('data-seite'));
-  // „Für Fachkräfte“ künftig nur mit Profi-Lizenz (paralleler Umbau, claude/ansicht-ratsuchende): hier nicht verlangt
+  const seiten = [...s.d.querySelectorAll('#einstListe li:not([hidden]) > .zeile[data-seite]')].map((z) => z.getAttribute('data-seite')); // ohne Lizenz ist „Für Fachkräfte“ ausgeblendet ([ansicht-rs])
+  // „Für Fachkräfte“ nur mit Profi-Lizenz (claude/ansicht-ratsuchende, test/test-ansicht-ratsuchende.js): ohne Lizenz nicht in der Liste
+  ck('Einstellungen ohne Lizenz: keine Zeile „Für Fachkräfte“' + F, !seiten.includes('fach'), seiten);
   ck('Einstellungen: Unterseiten Anzeige, Erinnerungen, Sicherheit, Über' + F, ['anzeige', 'erinnern', 'sicher', 'about'].every((x) => seiten.includes(x)), seiten);
   for (const x of seiten) {
     s.d.querySelector('#einstListe .zeile[data-seite="' + x + '"]').click(); await K.warte(30);

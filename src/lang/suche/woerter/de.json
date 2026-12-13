@@ -86,7 +86,7 @@
   "e-sicher": ["PIN", "Passwort", "Sperre", "Daten löschen", "Sicherheit"],
   "e-fach": ["Beratungsmodus", "Fachkraft", "Sozialarbeiter", "Berater"],
   "e-about": ["Version", "Impressum", "Datenschutz", "Kontakt"],
-  "ordner": ["Ordner", "gespeichert", "Vorgänge", "Klienten"],
+  "ordner": ["Ordner", "gespeichert", "Vorgänge", "Meine Anträge", "Anträge", "Unterlagen"],
   "o-fristen": ["Fristen", "Termine", "Frist"],
   "o-ergebnis": ["Ergebnis", "letztes Ergebnis"],
   "p-gutachten": ["Gutachten", "Pflegegutachten prüfen", "MD", "Widerspruch Pflegegrad", "Gutachten vergleichen"],

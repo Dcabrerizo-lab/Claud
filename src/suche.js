@@ -36,10 +36,15 @@ var Suche = (function () {
     ['ausziehen', 'A', 'az.kachel'], ['a-vorher', 'A', 'az.vorher.h'], ['a-tage', 'A', 'az.tage.h'], ['a-geld', 'A', 'az.geld.h'], ['a-vers', 'A', 'az.vers.h'],
     ['a-achtung', 'A', 'az.achtung.h'], ['a-hilfen', 'A', 'az.hilfen.h'],
     ['mappe', 'M', 'ordner.mappe'],
-    ['einst', 'E', 'nav.einst'], ['e-anzeige', 'E', 'set.anzeige.h'], ['e-erinnern', 'E', 'set.erinnern.h'], ['e-sicher', 'E', 'set.sicher.h'],
+    ['einst', 'E', 'nav.einst'], ['e-sprache', 'E', 'lang.label'], ['e-anzeige', 'E', 'set.anzeige.h'], ['e-erinnern', 'E', 'set.erinnern.h'], ['e-sicher', 'E', 'set.sicher.h'],
     ['e-fach', 'E', 'set.fach.h'], ['e-about', 'E', 'set.about.h'],
     ['ordner', 'O', 'nav.ordner'], ['o-fristen', 'O', 'fri.h'], ['o-ergebnis', 'O', 'ordner.ergebnis'], ['o-import', 'O', 'kw.imp.h']
   ]);
+
+  // Sprache wechseln (Entscheidung David 13.12.2026: nur noch unter Einstellungen → Anzeige, kein Knopf oben): Wort „Sprache“ und alle
+  // Sprachnamen in allen 13 Sprachen führen in jeder App-Sprache zum Sprachfeld (lang.label und meta.name aus src/lang/<Sprache>.json).
+  var SPRACH_WOERTER = ['Sprache', 'Sprache ändern', 'Language', 'اللغة', 'لغة', 'زبان', 'Langue', 'Język', 'ژبه', 'Limba', 'Limbă', 'Язык', 'Luuqadda', 'Luqad', 'Dil', 'Мова',
+    'Deutsch', 'English', 'العربية', 'فارسی', 'دری', 'Français', 'Polski', 'پښتو', 'Română', 'Русский', 'Soomaali', 'Türkçe', 'Українська'];
 
   // ---------- Vergleich ----------
   // Kleinbuchstaben, Umlaute als ae/oe/ue, ß als ss, Akzente weg (é = e, ё = е), arabische Varianten vereinheitlicht (ي/ى = ی, ك = ک, ة = ه),
@@ -114,6 +119,7 @@ var Suche = (function () {
       (eigene[id] || []).forEach(function (w) { dazu(w, 0.96); });
       (nah[id] || []).forEach(function (w) { dazu(w, 0.9); });
       if (o.lang !== 'de') (de[id] || []).forEach(function (w) { dazu(w, 0.86); }); // deutsche Amtswörter kennen viele auch in anderen Sprachen
+      if (id === 'e-sprache') SPRACH_WOERTER.forEach(function (w) { dazu(w, 0.97); });
       return { id: id, bereich: z[1], titel: titel, rang: i, terme: terme };
     });
   }

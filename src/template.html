@@ -224,10 +224,6 @@
   .top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
   .top .lead { max-width: 60ch; color: var(--muted); margin-top: 8px; }
   /* Sprachwahl oben auf der Startseite (Weltkugel und Name der Sprache in ihrer eigenen Schrift) */
-  .sprach-knopf { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-inline-start: auto; padding-block: 2px; padding-inline: 12px 4px; border: 2px solid var(--accent); border-radius: 999px; background: var(--surface); color: var(--accent); }
-  .sprach-knopf svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-  .top .sprach-knopf select, .top .sprach-knopf select:focus { box-shadow: none; outline-offset: 2px; }
-  .top .sprach-knopf select { width: auto; max-width: min(18em, calc(100vw - 170px)); min-height: 40px; border: 0; padding-block: 0; padding-inline: 2px 6px; background: transparent; color: var(--ink); font: inherit; font-weight: 700; border: 0 !important; }
   .loesch-frage { scroll-margin-block: 96px; }
   .pa .z { white-space: nowrap; }
   .chip {
@@ -316,9 +312,9 @@
   #legal[hidden] { display: none; }
   #legal h3 { margin-top: 12px; }
   #legal p, #legal li { line-height: 1.5; }
-  /* Kontakt-Link der Profi-Lizenz (Einstellungen › Für Fachkräfte): eigenes Tippziel ≥ 44 px (axe target-size, Prüfbibliothek 12.12.2026); Pflege 48 px über .var-pflege */
-  #plKontakt { display: inline-flex; align-items: center; min-height: 44px; }
-  .var-pflege #plKontakt { min-height: 48px; }
+  /* „Für Fachkräfte: Lizenz einlesen“ ganz unten in „Über die App“: klein, aber eigenes Tippziel ≥ 44 px (axe target-size) */
+  #fachLizenzBtn { display: inline-flex; align-items: center; min-height: 44px; }
+  #fachLizenzZeile { margin-top: 24px; }
   .linkbtn { background: none; border: 0; padding: 12px 0; min-height: 44px; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; text-align: start; }
   select { appearance: auto; }
 
@@ -933,6 +929,19 @@
   .ordner-einstieg { max-width: 60ch; margin: 0 0 8px; }
   #ordnerUnten { max-width: 60ch; margin-top: 24px; }
   #ordnerUnten:empty { display: none; }
+  .vg-plus.linkbtn { border: 0; min-height: 44px; display: inline-flex; align-items: center; text-align: start; } /* Ratsuchende, ein Vorgang: kleiner Link */
+  /* Band „Beratungsmodus · Stelle“: im Fluss (verdeckt nichts), links neben den Werkzeugen, hoher Kontrast in Hell und Dunkel */
+  .ber-band { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; max-width: calc(100% - 120px); box-sizing: border-box; margin: 0 0 var(--sp-2, 8px); padding: 2px 12px; border-radius: 10px; background: var(--ink); color: var(--surface); font-size: .9em; font-weight: 600; }
+  .ber-band[hidden] { display: none; }
+  .ber-band-t { overflow-wrap: anywhere; min-width: 0; }
+  .ber-band .linkbtn { color: inherit; min-height: 44px; font-weight: 600; text-decoration: underline; }
+  .var-pflege .ber-band .linkbtn, .var-pflege #fachLizenzBtn { min-height: 48px; }
+  @media print { .ber-band { display: none !important; } }
+  .rs-zurueck-zeile { list-style: none; padding: var(--sp-2, 8px) 0; }
+  .rs-zurueck-zeile[hidden], .rs-pin-form[hidden] { display: none; }
+  .rs-pin-form { display: grid; gap: 8px; margin-top: 8px; max-width: 22em; }
+  .vg-plus-klein { list-style: none; margin-top: var(--sp-3, 16px); }
+  .or-unter { margin-top: -4px; }
   .vg-unten { margin: 0; }
   .vg-unten .vg-liste { margin: 0; }
   .vg-unten .msg:empty { min-height: 0; margin: 0; }
@@ -1267,7 +1276,6 @@
      Sonst nur sichtbar versteckt: h1 bleibt für Screenreader. */
   .app:not([data-ansicht="start"]) .top { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
   /* Sprachwahl oben nur auf der Startseite (sonst in den Einstellungen): auf allen anderen Seiten, auch „Deine Angaben“, nicht unsichtbar per Tastatur oder Bildschirmleser erreichbar */
-  .app:not([data-ansicht="start"]) .top .sprach-knopf { display: none; }
   .gruss { font-size: 1.7em; font-weight: 900; margin: 4px 0 6px; }
   /* Suche auf der Startseite (src/suche.js): dezent, über den Kacheln; Treffer als Zeilen, Symbol in der Bereichsfarbe */
   .su-suche { max-width: 640px; margin: 0; }
@@ -1293,9 +1301,7 @@
   .su-lupe-knopf svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .app[data-ansicht="start"] #inhalt > .su-lupe-knopf, .app:not([data-ansicht="start"]) .top .su-lupe-knopf { display: none; }
   .top .su-lupe-knopf { position: static; align-self: flex-start; flex: none; }
-  .top .sprach-knopf + .su-lupe-knopf { margin-inline-start: -12px; }
   /* Große Schrift: Sprachwahl und Lupe bleiben in einer Zeile (UX-Audit A, Aufgabe 8); die Sprachliste lässt Platz für die Lupe */
-  .top .sprach-knopf { max-width: calc(100% - 56px); }
   .app:not([data-ansicht="start"]) #inhalt .pa-zeile { padding-inline-end: 52px; }
   .su-fenster { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--bg); padding: max(16px, env(safe-area-inset-top)) 16px 24px; }
   .su-fenster > * { max-width: 640px; margin-inline: auto; }
@@ -1331,14 +1337,8 @@
   .start-raster > .sk:last-child:nth-child(even) { grid-column: 1 / -1; min-height: 0; }
   /* Tablet: bei 640 px passen 3 Spalten, dann stünde „Ich ziehe aus“ allein und schmal in der zweiten Reihe -> 2 Spalten wie am Handy (2 × 2) */
   @media (min-width: 768px) { .start-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  /* Start-Version (UMFANG=start, Auftrag David 02.12.2026): „Ich habe einen Brief bekommen“ volle Breite direkt unter dem Check, so prominent wie
-     eine Hauptkachel; „Pflege“ darunter als schmale Zeile. Reihenfolge setzt src/app.js (VAR_START). */
-  .umfang-start .start-raster > .sk { grid-column: 1 / -1; }
-  .umfang-start .start-raster > #goBriefe { min-height: 132px; padding: 20px 22px; border-radius: 28px; }
-  .umfang-start .start-raster > #goBriefe .sk-txt b { font-size: 1.375rem; }
-  .umfang-start .start-raster > #goPflege { min-height: 0; flex-direction: row; align-items: center; }
-  html.umfang-start.schrift-gross .app .start-raster > #goBriefe { min-height: 0; padding: var(--sp-4); }
-  html.umfang-start.schrift-gross .app .start-raster > #goBriefe .sk-txt b { font-size: 1.25rem; }
+  /* Start-Version: Reihenfolge und Raster wie in der Vollversion (Check, darunter Pflege und Brief nebeneinander; Entscheidung David 13.12.2026,
+     vorher Brief volle Breite vor Pflege). Keine eigenen Regeln mehr für .umfang-start im Startraster. */
   .sk-briefe { --c: var(--c-briefe); } .sk-geld { --c: var(--c-sparen); } .sk-pflege { --c: var(--c-pflege); } .sk-ausziehen { --c: var(--c-ausziehen); }
   .sk-sym { flex: none; width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; background: color-mix(in srgb, var(--on-c) 20%, transparent); color: var(--on-c); }
   .sk-sym svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
@@ -1669,7 +1669,6 @@
     border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--accent); font: inherit; font-size: var(--fs-s); font-weight: 700; line-height: 1.1; cursor: pointer; }
   .hilfe-knopf svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .top .hilfe-knopf { align-self: flex-start; margin-inline-start: -12px; }
-  .top .sprach-knopf { max-width: calc(100% - 170px); }
   .app:not([data-ansicht="start"]) .top .hilfe-knopf { display: none; }
   @media (hover: hover) { .hilfe-knopf:hover, .su-lupe-knopf:hover { border-color: var(--accent); } }
   .hilfe-fenster { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--bg); padding: max(16px, env(safe-area-inset-top)) 16px 32px; }
@@ -1691,19 +1690,14 @@
   html.schrift-gross .top .lead, html.schrift-gross .top h1 .sub { display: none; }
   html.schrift-gross .top h1 { font-size: 1.25rem; gap: var(--sp-2); }
   html.schrift-gross .top h1 .logo { width: 36px; height: 36px; border-radius: 10px; }
-  html.schrift-gross .top .sprach-knopf { max-width: calc(100% - 112px); }
   html.schrift-gross .hilfe-knopf { width: 44px; padding: 0; }
   /* sehr schmale Bildschirme (320 px): Hilfe nur als Symbol (Name bleibt für Bildschirmleser), sonst bleibt neben den Werkzeugen kaum Platz für Hinweise */
   @media (max-width: 359px) { .hilfe-knopf { width: 44px; padding: 0; } .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; } }
-  /* Kopfzeile Start: Sprache, Lupe und Hilfe gleich dick umrandet und bündig in einer Reihe (Rückmeldung David, 02.12.2026) */
+  /* Kopfzeile Start: Lupe und Hilfe gleich dick umrandet und bündig in einer Reihe (Rückmeldung David, 02.12.2026) */
   .top .su-lupe-knopf, .top .hilfe-knopf { border: 2px solid var(--accent); }
   .top { column-gap: 8px; }
-  .top .sprach-knopf + .su-lupe-knopf, .top .hilfe-knopf { margin-inline-start: 0; }
-  @media (max-width: 719px) { .top .kopf-titel { flex: 1 1 100%; } .top .sprach-knopf { margin-inline-start: 0; flex: 1 1 0; min-width: 0; } .top .sprach-knopf select { width: 100%; max-width: none; min-width: 0; text-overflow: ellipsis; } }
-  .top .sprach-knopf { overflow: hidden; } /* Auswahlfeld darf den Rand nicht überdecken (Rand rechts sonst dünner) */
-  .top .sprach-knopf:has(select:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-  @media (min-width: 720px) { .top .kopf-titel { flex: 1 1 320px; min-width: 0; } .top .sprach-knopf select { max-width: 12em; } }
-  @media (max-width: 359px) { .top .sprach-knopf > svg { display: none; } }
+  @media (max-width: 719px) { .top .kopf-titel { flex: 1 1 100%; } }
+  @media (min-width: 720px) { .top .kopf-titel { flex: 1 1 320px; min-width: 0; } }
   @media (max-width: 479px) { .top .hilfe-knopf { width: 44px; padding: 0; } .top .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; } }
   html.schrift-gross .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
   html.schrift-gross #v-start .gruss { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; }
@@ -1782,7 +1776,6 @@
         <h1><svg class="logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="30" fill="#0f6b5c"/><path d="M30 26h40a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H50L36 82V70h-6a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="#fffaf3"/><path d="M37 48l9 9 18-18" fill="none" stroke="#ff7a59" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="titel">SoLo <span class="sub">Sozial&shy;leistungs&shy;lotse</span></span></h1>
         <p class="lead" data-t="lead"></p>
       </div>
-      <label class="sprach-knopf"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span class="vh" data-t="lang.top"></span><select id="langTop"></select></label>
       <button type="button" class="su-lupe-knopf" id="suLupeStart" data-t-aria="su.suchen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <!-- Hilfe an fester Stelle (WCAG 3.2.6): oben rechts, auf der Startseite in der Kopfzeile, sonst neben der Lupe (src/bausteine.js) -->
       <button type="button" class="hilfe-knopf" id="hilfeStart"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
@@ -1795,6 +1788,8 @@
       <button type="button" class="su-lupe-knopf" id="suLupe" data-t-aria="su.suchen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <button type="button" class="hilfe-knopf" id="hilfeKnopf"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
     </div>
+    <!-- Band „Beratungsmodus · Stelle aus der Lizenz“: nur im Beratungsmodus mit gültiger Lizenz, nie in der Ansicht für Ratsuchende (src/app.js bandZeigen) -->
+    <div class="ber-band" id="beratungBand" role="status" hidden><span class="ber-band-t" id="beratungBandT"></span><button type="button" class="linkbtn ber-band-rs" id="rsAnBand" data-t="rs.an"></button></div>
     <!-- Erststart: einmal für jeden Einstieg (gleich welche Kachel), bis „Verstanden“. Nach dem ersten Wechsel der Ansicht auf Unterseiten
          nur noch eine Zeile (Klasse first-kurz, src/app.js firstKurz; Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 4) -->
     <div class="notice info first" id="firstNotice" role="note" hidden>
@@ -2381,6 +2376,8 @@
     <section id="v-ordner" class="ansicht" aria-labelledby="h-ordner" hidden>
       <div id="ordnerHaupt">
         <h2 id="h-ordner" class="ans-h" data-t="nav.ordner"></h2>
+        <!-- Untertitel: was drin ist (Entscheidung David 13.12.2026, alle Fassungen heißen „Mein Ordner“) -->
+        <p class="small muted or-unter" id="ordnerUnter" data-t="ordner.unter"></p>
         <!-- Aufbau (30.11.2026): 1. „Als Nächstes“ (nächste offene Frist, nur wenn es eine gibt) – 2. Vorgänge (nur bei mehreren hier oben,
              wie eine Profilauswahl; bei einem Vorgang unten in #ordnerUnten) – 3. „Gespeichert“: Inhalte des geöffneten Vorgangs, leere Bereiche
              ausgeblendet – 4. „Frist eintragen“ – 5. unten: weiterer Vorgang, Von der Beratung bekommen, PIN-Sperre. Füllen: vgRender/ordnerRender (app.js) -->
@@ -2407,7 +2404,6 @@
           <p class="msg" id="kwImpMsg" role="status"></p>
           <div id="kwImpBox" hidden></div>
         </details>
-        <p class="vg-sicher" id="vgSicherP"></p>
       </div>
       <!-- Fristen (src/fristen.js): Unterseite von „Mein Ordner“, kein eigener Bereich. Namen v-fristen/startFristen nicht wieder benutzen (1.3.0) -->
       <div id="ordnerFristen" class="unterseite" data-seite="fristen" hidden>
@@ -2433,7 +2429,9 @@
           <li><button type="button" class="zeile" data-seite="anzeige"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg></span><span class="zeile-txt"><b data-t="set.anzeige.h"></b><span class="zeile-st" id="stAnzeige"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
           <li><button type="button" class="zeile" data-seite="erinnern"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span class="zeile-txt"><b data-t="set.erinnern.h"></b><span class="zeile-st" id="stErinnern"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
           <li><button type="button" class="zeile" data-seite="sicher"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="zeile-txt"><b data-t="set.sicher.h"></b><span class="zeile-st" id="stSicher"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
-          <li><button type="button" class="zeile" data-seite="fach"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2M4 12h16"/></svg></span><span class="zeile-txt"><b data-t="set.fach.h"></b><span class="zeile-st" id="stFach"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
+          <li hidden><button type="button" class="zeile" data-seite="fach"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2M4 12h16"/></svg></span><span class="zeile-txt"><b data-t="set.fach.h"></b><span class="zeile-st" id="stFach"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
+          <li hidden id="rsZurueckZeile" class="rs-zurueck-zeile"><button type="button" class="btn rs-zurueck" id="rsZurueck" data-t="rs.zurueck"></button>
+            <form class="rs-pin-form" id="rsPinForm" novalidate hidden><label for="rsPin" data-t="rs.pin"></label><input type="password" id="rsPin" inputmode="numeric" autocomplete="off" maxlength="12"><button type="submit" class="btn" id="rsPinOk" data-t="rs.zurueck"></button><p class="msg" id="rsPinMsg" role="status"></p></form></li>
           <li><button type="button" class="zeile" data-seite="about"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="zeile-txt"><b data-t="set.about.h"></b><span class="zeile-st" id="stAbout"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
         </ul>
       </div>
@@ -2480,7 +2478,7 @@
       <div class="unterseite" id="es-fach" data-seite="fach" hidden>
         <!--ZURUECK cls=us-zurueck-->
         <h2 class="ans-h" data-t="set.fach.h"></h2>
-        <div class="set-gruppe" id="setFach">
+        <div class="set-gruppe" id="setFach" hidden>
           <p><button type="button" class="schalter" id="beratungBtn" role="switch" aria-checked="false" aria-describedby="beratungT"><span class="schalter-t" data-t="set.beratung.label"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="beratungT" data-t="set.beratung.t"></p>
           <p><button type="button" class="schalter" id="sfAllesBtn" role="switch" aria-checked="false" aria-describedby="sfAllesT"><span class="schalter-t" data-t="sf.set.alles"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
@@ -2488,6 +2486,9 @@
           <!-- Gesprächsansicht (zweisprachig): nur mit Profi-Lizenz im Beratungsmodus (src/app.js zsSchalter, src/klient.js Gespraech) -->
           <p><button type="button" class="schalter" id="zsBtn" role="switch" aria-checked="false" aria-disabled="true" aria-describedby="zsT"><span class="schalter-t" data-t="kb.gs.schalter"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="zsT"></p>
+          <!-- Ansicht für Ratsuchende (Entscheidung David 13.12.2026): blendet alles für Berater aus, Rückweg unten in den Einstellungen -->
+          <p><button type="button" class="btn ghost" id="rsAnBtn" data-t="rs.an"></button></p>
+          <p class="small muted" data-t="rs.an.t"></p>
         </div>
         <!-- Profi-Lizenz für Beratungsstellen (erweiterungen/profi.js baut den Inhalt): volle Bescheid-Auswertung nur im Beratungsmodus mit Lizenz -->
         <div class="set-gruppe" id="profiLizenz"></div>
@@ -2561,6 +2562,9 @@
           <p data-t="foot.1"></p>
           <p hidden><button type="button" class="linkbtn" id="legalBtn" data-t="legal.open"></button></p>
         </div>
+        <!-- Klein und ganz unten (Entscheidung David 13.12.2026): nur das Einlesen der Profi-Lizenz; ohne gültige Lizenz kein Beratungsmodus.
+             Mit Lizenz ausgeblendet (dann Zeile „Für Fachkräfte“), in SoLo Pflege & Rente nie (src/app.js fachPruefen) -->
+        <p class="small fach-lizenz" id="fachLizenzZeile"><button type="button" class="linkbtn" id="fachLizenzBtn" data-t="pl.einlesenLink"></button></p>
       </div>
     </section>
 
@@ -2742,6 +2746,17 @@
       <ul class="hilfe-liste">
         <li id="hilfeSb" data-t="pf.tipp.beratung.kurz"></li>
         <li data-t="pu.tipp.beratung.kurz"></li>
+      </ul>
+    </section>
+    <!-- Hilfe für Fachkräfte: nur mit gültiger Lizenz im Beratungsmodus (src/app.js bandZeigen), sonst nicht im Dokument sichtbar -->
+    <section class="hilfe-teil" id="hilfeBerTeil" aria-labelledby="hilfeFachH" hidden>
+      <h3 id="hilfeFachH" data-t="hilfe.fach.h"></h3>
+      <ul class="hilfe-liste">
+        <li data-t="hilfe.fach.1"></li>
+        <li data-t="hilfe.fach.2"></li>
+        <li data-t="hilfe.fach.3"></li>
+        <li data-t="hilfe.fach.4"></li>
+        <li data-t="hilfe.fach.5"></li>
       </ul>
     </section>
     <section class="hilfe-teil" aria-labelledby="hilfeAppH">

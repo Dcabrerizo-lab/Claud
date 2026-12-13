@@ -83,7 +83,7 @@ const tagIso = (t) => new Date(Date.now() + t * 864e5).toISOString().slice(0, 10
   try {
     w.__solo.lang('de');
     check('Einstellungen > Für Fachkräfte: Profi-Lizenz einlesen (Datei, Code, Knopf), keine Kaufabwicklung', !!$('profiLizenz') && !!$('plDatei') && !!$('plCode') && !!$('plEinlesen') && $('plEntfernen').hidden && !/kaufen|€/i.test($('profiLizenz').textContent), $('profiLizenz') && $('profiLizenz').textContent);
-    check('Ohne Lizenz: Status „Keine Profi-Lizenz eingelesen“, Kontakt per E-Mail', $('plStatus').textContent === I18N.de['pl.keine'] && /^mailto:/.test($('plKontakt') && $('plKontakt').getAttribute('href')), $('plStatus').textContent);
+    check('Ohne Lizenz: Status „Keine Profi-Lizenz eingelesen“, kein Anfrage-Link (Entscheidung David 13.12.2026)', $('plStatus').textContent === I18N.de['pl.keine'] && !$('plKontakt') && !d.querySelector('#profiLizenz a'), $('plStatus').textContent);
 
     // ---------- 1. Privatansicht: Grundsicherungsgeld ----------
     kachel('jc');
@@ -170,15 +170,16 @@ const tagIso = (t) => new Date(Date.now() + t * 864e5).toISOString().slice(0, 10
     // Pflege: SoLo bewertet das Gutachten nicht selbst (Überschrift der Liste)
     check('Pflege: Liste heißt „Wo du es anders einschätzt als das Gutachten“', !$('pf-ab-h') || /anders einschätzt/.test($('pf-ab-h').textContent), $('pf-ab-h') && $('pf-ab-h').textContent);
 
-    // ---------- Beratungsmodus ohne Lizenz: Hinweis auf die Profi-Lizenz ----------
+    // ---------- Ohne Lizenz gibt es keinen Beratungsmodus (Entscheidung David 13.12.2026, [ansicht-rs]) ----------
     klick(w, $('beratungBtn')); await warte(10);
     kachel('jc'); klick(w, $('bs-beispiel'));
-    check('Beratungsmodus ohne Lizenz: Privatansicht mit Hinweis auf die Profi-Lizenz und Kontakt', bsPrivat() && $('bs-erg').textContent.includes(I18N.de['pb.profi']) && /^mailto:/.test($('bs-erg').querySelector('.pb-profi a').getAttribute('href')));
+    check('Ohne Lizenz: Regler bleibt wirkungslos, Privatansicht ohne Werbung für die Profi-Lizenz', w.SoloBeratung.an() === false && bsPrivat() && !$('bs-erg').querySelector('.pb-profi'));
 
     // ---------- 2. Profiansicht mit gültiger Testlizenz (als Code eingefügt) ----------
     $('plCode').value = alsCode(T.gueltig); klick(w, $('plEinlesen'));
     check('Gültige Lizenz: Status nennt Lizenznehmer und Laufzeit', await bis(() => /Test-Beratungsstelle/.test($('plStatus').textContent) && /31\.12\.2099/.test($('plStatus').textContent)), $('plStatus').textContent);
     check('Gültige Lizenz: gespeichert, Knopf „entfernen“', !!A.mem['lotse.profi'] && !$('plEntfernen').hidden);
+    klick(w, $('beratungBtn')); await warte(10); // mit Lizenz: Beratungsmodus einschalten
     check('Profi: volle Auswertung mit Bewertung', await bis(() => /zu deinen Lasten/.test($('bs-erg').textContent) && /Vermutlich .* zu wenig/.test($('bs-erg').textContent)), $('bs-erg').textContent.slice(0, 300));
     check('Profi: Moduswechsel entfernt das fristwahrende Schreiben der Privatansicht', $('bs-wid-text').hidden);
     klick(w, $('bs-wid-mach'));

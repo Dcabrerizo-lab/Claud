@@ -1,23 +1,7 @@
 {
   "l.einsKurz": "Dhammaan xogta, muddooyinka iyo calaamadaha – kaliya kiiskan. Kiisaska kale way hadhayaan.",
   "clear.teil.mehr": "qiimaynta daryeelka iyo calaamadaha liisaska",
-  "nav.ordner": "Muddooyinka iyo codsiyada",
-  "el.ks.frist.ok": "Muddada waa la kaydiyay. Waxaad ka heli doontaa „Muddooyinka iyo codsiyada“.",
-  "el.ks.frist.da": "Muddadan horay ayaa loo kaydiyay. Waxaad ka heli doontaa “Muddooyinka iyo codsiyada”.",
-  "fri.merken.t": "Muddadu waxay galaysaa „Muddooyinka iyo codsiyada“.",
-  "fri.gemerkt": "Waxaa lagu kaydiyay „Muddooyinka iyo codsiyada“: {titel}, ilaa {datum}.",
-  "fri.schonDa": "Muddadan horay ayay ugu jirtay „Muddooyinka iyo codsiyada“.",
-  "fri.push.mehr": "Wax badan SoLo gudihiisa „Muddooyinka iyo codsiyada“.",
-  "kw.intro": "Macmiilkaagu wuxuu ku furayaa nuxurka app-kiisa SoLo, qaybta «Muddooyinka iyo codsiyada». Halkaas waxaa loogu kaydiyaa kiis cusub.",
-  "kw.qr.hilfe": "Macmiilkaaga: fur SoLo → «Muddooyinka iyo codsiyada» → «Laga helay latalinta» → «Iska sawir koodhka QR».",
-  "kw.imp.neu": "Waxaa loo kaydinayaa kiis cusub «Muddooyinka iyo codsiyada». Waxba lagama beddelo.",
   "briefe.formular": "Foomka codsiga",
   "briefe.formular.t": "Diyaari codsiga, hel foomka rasmiga ah",
-  "briefe.ab.t": "Hel wakhtiga, xasuusin, ururinta deynta ama foomka codsiga",
-  "umf.daten.t": "“Lacag iyo deyn” iyo “Waan ka guuraya guriga” waa ku qarsoon yihiin noocan. Xogtaada qaybahaas (tusaale ahaan buugga kharashka ama liiska deymaha) waxay ku kaydsan tahay qalabkan, waxayna soo laabanaysaa marka cusboonaysiin ay ku darto qaybahaas. Waad hayn kartaa ama tirtiri kartaa.",
-  "umf.daten.behalten": "Hay",
-  "umf.daten.loeschen": "Tirtir",
-  "umf.daten.frage": "Ma tirtirtaa xogtaada “Lacag iyo deyn” iyo “Waan ka guuraya guriga” ee qalabkan? Waxaa laga tirtirayaa dhammaan kiisaska hadda furan. Lama celin karo.",
-  "umf.daten.weg": "Xogta waa la tirtiray.",
-  "umf.daten.wegGesperrt": "Xogta kiisaska furan waa la tirtiray. Kiisaska leh PIN gaar ah wax iskama beddelin, xogtuna halkaas ayay ku kaydsan tahay."
+  "briefe.ab.t": "Hel wakhtiga, xasuusin, ururinta deynta ama foomka codsiga"
 }

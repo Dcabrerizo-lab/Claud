@@ -61,7 +61,7 @@ function starte(html) {
   };
   const bestaetige = (p) => { const u = $(p + '-erk-unten'); if (u && !u.hidden) klick($(p + '-erk-ok')); };
   // Unter Last (Mutationstest, 2 Kerne) ist die Lizenz-Zeile nach 30 ms noch nicht immer gebaut: erst warten, dann einlesen (sonst Abbruch statt Prüfung)
-  const profiAn = async (lic) => { await bis(() => $('beratungBtn'), 8000); klick($('beratungBtn')); await bis(() => $('plCode'), 8000); $('plCode').value = lic; klick($('plEinlesen')); return bis(() => /Test-Beratungsstelle/.test(txt('plStatus'))); };
+  const profiAn = async (lic) => { await bis(() => $('plCode'), 8000); $('plCode').value = lic; klick($('plEinlesen')); const ok = await bis(() => /Test-Beratungsstelle/.test(txt('plStatus'))); await bis(() => w.SoloProfi.frei()); await bis(() => $('beratungBtn'), 8000); klick($('beratungBtn')); return ok; }; // Beratungsmodus erst mit gültiger Lizenz (13.12.2026)
   return { w, d, $, klick, setze, txt, lies, bestaetige, profiAn, errors, mem, aus };
 }
 

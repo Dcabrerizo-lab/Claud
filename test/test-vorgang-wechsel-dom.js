@@ -6,7 +6,8 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const { webcrypto } = require('crypto');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+let html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const { testLizenzen } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const BRIEF = fs.readFileSync(path.join(__dirname, 'erweiterungen', 'muster', 'jc-buergergeld-nuernberg.txt'), 'utf8');
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : x); } };
@@ -34,6 +35,8 @@ const anlegen = (s, name) => { ordner(s); s.d.getElementById('vgPlus').click(); 
 const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte button.vg-zeile[data-vg-name="' + name + '"]').click(); };
 
 (async () => {
+  const TL = await testLizenzen(); html = TL.html(html);
+  const beratungAn = async (x) => { for (let i = 0; i < 150 && !x.w.SoloBeratung.an(); i++) await new Promise((r) => setTimeout(r, 20)); };
   // ---------- S4: Vorgang A mit Brief und Scan, Wechsel zu B ----------
   const mem = { 'lotse.ack': '1', 'lotse-lang': 'de' };
   const s = seite(mem), { d } = s, $ = (id) => d.getElementById(id);
@@ -73,8 +76,9 @@ const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte butto
 
   // ---------- S4, unabhängige Prüfung 21.11.2026: weitere Reste (Name in den Schreiben, Empfänger der Mappe, Ergebnisblatt, Pflege-Einschätzung) ----------
   {
-    const mem3 = { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1' };
+    const mem3 = { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': TL.gueltig };
     const u = seite(mem3), e = (id) => u.d.getElementById(id), tippe = (el, v) => { el.value = v; el.dispatchEvent(new u.w.Event('input', { bubbles: true })); };
+    await beratungAn(u);
     await warte(50);
     e('p1').click(); await warte(20); // Beispiel (Testhilfe) im ersten, namenlosen Vorgang
     tippe(e('p-name'), 'Anton Vorher'); tippe(e('p-strasse'), 'Altgasse 7'); tippe(e('p-ort'), '91056 Erlangen');
@@ -195,8 +199,9 @@ const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte butto
 
   // ---------- [T-reife-vg-kopf] Profi-Ansicht: geöffneter Vorgang oben, nur bei mehreren Vorgängen (Vertriebsreife-Prüfung 13.12.2026) ----------
   {
-    const mem4 = { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1' };
+    const mem4 = { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': TL.gueltig };
     const v = seite(mem4), g = (id) => v.d.getElementById(id);
+    await beratungAn(v);
     const kopf = () => { const k = g('vgAktiv'); return k && !k.hidden ? k.textContent : ''; };
     await warte(50);
     ck('[T-reife-vg-kopf] ein Vorgang: kein Hinweis oben', kopf() === '');

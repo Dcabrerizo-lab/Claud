@@ -1,15 +1,23 @@
 # Start-Version (UMFANG=start)
 
 Stand: 02.12.2026 (Entscheidung David): Zum Markteintritt im Store erscheint SoLo schlanker. Gleicher Code, ein Schalter beim Bauen.
+**13.12.2026 (Entscheidung David):** Ausgeliefert werden nur noch SoLo (= `UMFANG=start`) und SoLo Pflege & Rente. Die Vollversion wird nicht mehr
+ausgeliefert; ihr Code bleibt im Repo (Builds mit `UMFANG=voll` für die bestehenden Tests). „Geld und Schulden“ und „Ich ziehe aus“ sind in Start und
+Pflege **komplett raus** („Da wurde noch nichts gespeichert“): Module und Texte nicht im Paket, kein Hinweis „Behalten/Löschen“.
 
 | Fassung | Bereiche | Bauen |
 |---|---|---|
-| **start** (Store ab 1.11.0) | „Welche Hilfen stehen mir zu?“ (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen), „Ich habe einen Brief bekommen“, „Pflege“, „Fristen & Anträge“ (= „Mein Ordner“ der vollen Fassung, nur Fristen mit Erinnerung und Meine Anträge mit Antragsmappe) | `npm run build:web:start` → `dist/solo-start.html` · `npm run build:app:start` (App) |
-| **voll** (Standard) | alle, zusätzlich „Geld und Schulden“ und „Ich ziehe aus“ | `npm run build:web` → `dist/sozialleistungslotse.html` · `npm run build:app` |
+| **start** (Store ab 1.11.0) | „Welche Hilfen stehen mir zu?“ (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen), „Ich habe einen Brief bekommen“, „Pflege“, „Mein Ordner“ (wie in der vollen Fassung: Fristen mit Erinnerung, Meine Anträge mit Antragsmappe, Mein letztes Ergebnis, Pflege-Einschätzung) | `npm run build:web:start` → `dist/solo-start.html` · `npm run build:app:start` (App) |
+| **voll** (Standard des Builds, seit 13.12.2026 nicht mehr ausgeliefert) | alle, zusätzlich „Geld und Schulden“ und „Ich ziehe aus“ | `npm run build:web` → `dist/sozialleistungslotse.html` · `npm run build:app` |
 
-SoLo Pflege & Rente (`VARIANTE=pflege`) ist davon nicht betroffen: dort gilt `UMFANG` nicht.
+SoLo Pflege & Rente (`VARIANTE=pflege`) nutzt `UMFANG` nicht, blendet aber dieselben Bereiche aus (`VARIANTEN.pflege.aus` und `.ohne` in
+`scripts/build.js`, David 13.12.2026; siehe `docs/VARIANTE-PFLEGE.md`).
 
-## Was in der Start-Version ausgeblendet ist
+## Was in der Start-Version fehlt bzw. ausgeblendet ist
+
+Nicht im Paket (`UMFAENGE.start.ohne` in `scripts/build.js`, David 13.12.2026): Module `src/geld.js`, `src/schulden.js`, `src/haushalt.js`,
+`src/ausziehen.js` mit ihren Textordnern (`src/lang/schulden/`, `src/lang/haushalt/`, `src/lang/ausziehen/`, Einfache Sprache). `src/app.js` prüft
+`window.Geld` usw. Teile, deren Code in `src/app.js` selbst steht (Sparen, Pfändungsrechner, Startkachel, Suchziele), blendet `aus` aus:
 
 | Bereich | Ansichten (Adressen) | ausgeblendet an diesen Stellen |
 |---|---|---|
@@ -20,9 +28,10 @@ SoLo Pflege & Rente (`VARIANTE=pflege`) ist davon nicht betroffen: dort gilt `UM
 - Adressen und alte gespeicherte Ansichten in diese Bereiche öffnen die Startseite.
 - Suche: Wörter zu Inkasso und Mahnbescheid führen zu „Anderer Brief“ (dort sind beide Briefarten erklärt).
 - Texte, die anders lauten (13 Sprachen + Einfache Sprache): `src/lang/start/` (Löschen ohne „Schulden-Liste“ und „Pfändungsrechner“).
-- **Gespeicherte Daten bleiben erhalten** (Schulden-Liste, Haushaltsplan, Pfändung, Haken „Ich ziehe aus“): Sie werden nicht gezeigt, aber auch nicht
-  gelöscht. Weitergabe (SoLo-Datei/QR), Kopieren und Löschen von Vorgängen arbeiten wie bisher mit allen Daten. Nach einer Freischaltung sind sie wieder da.
-- Der Code der Bereiche bleibt in der Datei (keine Größenersparnis, dafür Freischaltung ohne Umbau).
+- Kein Hinweis „Behalten/Löschen“ mehr (bis 13.12.2026; in Start wurde in diesen Bereichen nie etwas gespeichert). Fremde Daten (z. B. per Weitergabe
+  aus einer Vollversion) werden nicht gezeigt und nicht gelöscht; die Vorschau der Weitergabe sagt, dass sie in dieser Fassung nicht sichtbar sind.
+  „Alle Angaben löschen“ entfernt weiterhin alle Angaben.
+- Wieder einbauen: Bereich aus `aus` und die Module aus `ohne` streichen, neu bauen (siehe „Später freischalten“).
 
 ## Sprachen (Entscheidung David 02.12.2026, ausdrücklich als Ausnahme)
 
@@ -42,14 +51,14 @@ eintragen = nicht in der Sprachwahl, keine Sprachdaten im Paket, gespeicherte Wa
 die Sprache aus `SPRACHEN_UNGEPRUEFT` streichen (Hinweis verschwindet). Entwürfe und offene Begriffe: `docs/entwuerfe/sprachen/so-fa-AF-entwurf-2026-12-02.md`.
 Test: `test/test-umfang-start-dom.js` (Sprachwahl, Hinweis, Pflege übersetzt, Paketinhalt, Mechanismus mit vorübergehend ausgeblendeter Sprache, SoLo Pflege & Rente unverändert).
 
-## Startseite und „Fristen & Anträge“ (Entscheidung David 02.12.2026)
+## Startseite und „Mein Ordner“ (Entscheidung David 02.12.2026; Name seit 13.12.2026 in allen Fassungen „Mein Ordner“)
 
 | Was | Start-Version | Wo |
 |---|---|---|
-| Startkacheln | „Welche Hilfen stehen mir zu?“, darunter „Ich habe einen Brief bekommen“ (volle Breite, groß), darunter „Pflege“ (schmale Zeile) | `src/app.js` (VAR_START, Reihenfolge), CSS `.umfang-start .start-raster` in `src/template.html` |
-| Name von „Mein Ordner“ | „Fristen & Anträge“ (Reiter, Überschrift, Suche, Meldungen „gemerkt in …“, Weitergabe-Hinweise), 13 Sprachen + Einfache Sprache („Fristen und Anträge“). Reiter bricht bei großer Schrift zweizeilig um statt abzuschneiden | `src/lang/start/*.json` (`nav.ordner` und 9 Texte) |
-| Zeilen in „Fristen & Anträge“ | immer genau „Fristen“ und „Meine Anträge“ (auch leer); darüber „Als Nächstes“ (nächste Frist bzw. nächster Antragsschritt), darunter „Frist eintragen“ | `UMFAENGE.start.ordner = ['fristen', 'antraege']` in `scripts/build.js`, `src/app.js` ORDNER_TEILE |
-| ausgeblendet | Zeilen „Mein letztes Ergebnis“, „Pflege-Einschätzung“ (Ergebnis und Pflege erreicht man über die Startkacheln), Liste der Vorgänge mit „Weiteren Vorgang anlegen“, Überschrift „Gespeichert“, Suchziel „Mein letztes Ergebnis“ | wie oben |
+| Startkacheln | wie in der Vollversion: „Welche Hilfen stehen mir zu?“, darunter „Pflege“ und „Ich habe einen Brief bekommen“ nebeneinander (David 13.12.2026; vorher Brief groß vor Pflege) | Reihenfolge der Vorlage `src/template.html`, keine eigenen Start-Regeln im Startraster |
+| Name von „Mein Ordner“ | seit 13.12.2026 wie in Voll und Pflege „Mein Ordner“ mit Untertitel (Entscheidung David; vorher „Fristen & Anträge“). Reiter bricht bei großer Schrift zweizeilig um statt abzuschneiden | `src/lang/start/*.json` (`nav.ordner` und 9 Texte) |
+| Zeilen in „Mein Ordner“ | immer „Fristen“ und „Meine Anträge“ (auch leer); dazu „Mein letztes Ergebnis“ (nach dem Check, führt zu den Ergebnissen, auch über die Suche) und „Pflege-Einschätzung“ (nach einer Einschätzung, führt zur Pflege-Seite; beide David 13.12.2026); darüber „Als Nächstes“, darunter „Frist eintragen“ | `UMFAENGE.start.ordner = ['fristen', 'antraege', 'ergebnis', 'pflege']` in `scripts/build.js`, `src/app.js` ORDNER_TEILE |
+| ausgeblendet | Liste der Vorgänge mit „Weiteren Vorgang anlegen“, Überschrift „Gespeichert“ | wie oben |
 | bleibt sichtbar (technisch nötig) | „Von der Beratung bekommen“ und das Blatt von der Beratung (Weitergabe per QR/SoLo-Datei; die App öffnet SoLo-Dateien dort), Link „PIN-Sperre und automatisch löschen“. Die Vorgänge-Liste erscheint im Beratungsmodus und sobald es mehr als einen Vorgang gibt (z. B. nach einer Weitergabe), sonst könnte man nicht wechseln oder einzelne Vorgänge löschen | `vgSicht()` in `src/app.js` |
 
 Freischalten einer Ordner-Zeile: den Teil in `UMFAENGE.start.ordner` ergänzen (bekannte Teile: `ORDNER_TEILE_ALLE` in `scripts/build.js`). Den alten
@@ -92,7 +101,8 @@ Dann neu bauen. In der App liest `src/app.js` die Liste als `BEREICHE_AUS`; was 
 
 ## Tests
 
-- `test/test-umfang-start-dom.js` (in `test/listen/oberflaeche.txt`, läuft in der CI): baut beide Fassungen im Speicher und prüft 3 Kacheln + Leiste,
+- `test/test-ohne-geld.js` (Marke `ohne-geld`): Start und Pflege ohne Geld/Ausziehen (Paket, alle Seiten, Suche in 4 Sprachen, Adressen), Vollversion unverändert.
+- `test/test-umfang-start-dom.js` (in `test/listen/oberflaeche.txt`, läuft in der CI): baut beide Fassungen im Speicher und prüft 3 Kacheln + Leiste (Reihenfolge: Marke `start-reihenfolge`, Ordner-Zeilen: `start-ordner`),
   Suche ohne Treffer in den Bereichen, keine sichtbaren Wege (Start, Ergebnis, alle Briefe, Pflege, Ordner, Hilfe, Einstellungen), Adressen,
   Daten bleiben, 13 Sprachen ohne leere Texte, volle Fassung unverändert, Formular-Hilfe aus (Karte „Antragsformular“, `#scan` → Brief-Startseite).
 - CI baut zusätzlich `dist/solo-start.html` (Schritt „Start-Version bauen“).

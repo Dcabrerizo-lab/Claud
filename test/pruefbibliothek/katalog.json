@@ -3864,7 +3864,7 @@
   {
    "id": "kt-geld",
    "bereich": "Bedienung",
-   "pruefung": "Prozesskette Geld und Schulden: Krisen-Check mit Zurück je Frage und Gegenprobe „alles Nein“, Schulden-Liste (fremde Schrift, Tausenderpunkt, Zählung ohne Grammatikfehler), Raten aus der Liste, Musterschreiben, Pfändung Lohn mit Zurück, Haushaltsplan, Ausziehen, Vorgangswechsel ohne Reste, Sprachwechsel im Formular, Suche; Start: Bereiche unerreichbar (Kachel, Adresse, Suche), Daten bleiben; Pflege: „Beratungsstelle finden“ über die Suche in Sie-Form",
+   "pruefung": "Prozesskette Geld und Schulden: Krisen-Check mit Zurück je Frage und Gegenprobe „alles Nein“, Schulden-Liste (fremde Schrift, Tausenderpunkt, Zählung ohne Grammatikfehler), Raten aus der Liste, Musterschreiben, Pfändung Lohn mit Zurück, Haushaltsplan, Ausziehen, Vorgangswechsel ohne Reste, Sprachwechsel im Formular, Suche; Start und Pflege: Bereiche nicht im Paket (Kachel, Adresse, Suche, kein Hinweis „Behalten/Löschen“; David 13.12.2026)",
    "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: Zurück im Krisen-Check verließ den Check, „1 offene Forderungen“, Du-Form in Pflege über die Suche)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -3968,6 +3968,67 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Entscheidung David 13.12.2026 (Ansicht für Ratsuchende)",
+   "id": "ui-ansicht-ratsuchende",
+   "bereich": "Bedienung",
+   "pruefung": "Ohne gültige Profi-Lizenz nichts für Berater sichtbar oder erreichbar (Regler, Zeile „Für Fachkräfte“, Suche, Adresse, Tastatur, Ordner-Hinweise), gespeicherter Beratungsmodus aus; kleiner Link „Lizenz einlesen“ in „Über die App“; mit Lizenz Zeile und Regler, entfernen/abgelaufen/fremd → aus; kein Anfrage-Link; „Mein Ordner“ in allen Fassungen, ein Vorgang ohne Liste; Sprache nur in den Einstellungen und über die Suche; SoLo Pflege & Rente ohne Beratungsmodus: auch mit gespeicherter oder eingelesener Lizenz nichts für Berater (Fehlerart „Berater-Inhalte in Pflege“)",
+   "test": [
+    "test/test-ansicht-ratsuchende.js#ansicht-rs"
+   ]
+  },
+  {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Entscheidung David 13.12.2026 (Ansicht für Ratsuchende, Ergänzung)",
+   "id": "ui-ansicht-rs-knopf",
+   "bereich": "Bedienung",
+   "pruefung": "Knopf „Ansicht für Ratsuchende zeigen“: nichts für Berater sichtbar, keine Namen anderer Vorgänge, bleibt nach Neustart; Rückweg „Zurück zur Beratungsansicht“ mit PIN (falsche PIN bleibt); Band „Beratungsmodus · Stelle“ und Hilfe für Fachkräfte nur im Beratungsmodus mit Lizenz",
+   "test": [
+    "test/test-ansicht-ratsuchende.js#ansicht-rs-knopf"
+   ]
+  },
+  {
+   "id": "be-ohne-geld",
+   "bereich": "Bedienung",
+   "pruefung": "„Geld und Schulden“ und „Ich ziehe aus“ komplett raus aus Start und SoLo Pflege & Rente: Module und Texte nicht im Paket, keine Kachel/Link/Knopf auf allen Seiten (Start, Ergebnis, jede Brief-Kachel, Pflege-Seiten senRender, Mein Ordner auch mit alten Daten, Einstellungen, Hilfe), Suche (de, ar, tr, uk, Alltagswörter) ohne Treffer, Inkasso/Mahnbescheid → „Anderer Brief“, Adressen → Startseite, Löschliste ohne die Bereiche, kein Hinweis „Behalten/Löschen“; Vollversion unverändert",
+   "herkunft": "Entscheidung David 13.12.2026 („Komplett raus. Da wurde noch nichts gespeichert.“); Fund: Pflege-Suche „Schulden“ führte zu „Beratungsstelle finden“, Pfändungsrechner über „Anderer Brief“ erreichbar",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-ohne-geld.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

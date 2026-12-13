@@ -17,19 +17,21 @@ const ph = (s) => (String(s).match(/\{\w+(?::[\d.]+)?\}/g) || []).sort().join();
 
 // Schlüssel, die im Code nur als Teil zusammengesetzter Schlüssel vorkommen oder nur in einer anderen App erreichbar sind
 const AUSNAHMEN = {
-  alle: {
-    'kc.q': 'Präfix: kc.q1 … (Krisen-Check, src/geld.js)', 'sb.w': 'Präfix: sb.w1 … (Schuldnerberatung)', 'sf.wer': 'Präfix: sf.wer1/sf.wer2 (src/schritte.js)'
-  },
-  // Hinweis auf Daten ausgeblendeter Bereiche (src/app.js umfangDatenHinweis): nur mit BEREICHE_AUS, also nur in der Start-Version (Texte src/lang/start/)
-  ohneStart: { 'umf.daten.t': 'nur Start-Version (src/lang/start/)', 'umf.daten.frage': 'nur Start-Version' },
+  alle: { 'sf.wer': 'Präfix: sf.wer1/sf.wer2 (src/schritte.js)' },
+  // nur mit Modul geld (Vollversion; Start und Pflege bauen es seit 13.12.2026 nicht ein)
+  mitGeld: { 'kc.q': 'Präfix: kc.q1 … (Krisen-Check, src/geld.js)', 'sb.w': 'Präfix: sb.w1 … (Schuldnerberatung)' },
   solo: { 'sux.mehr': 'nur im Pflege-Zweig (VAR_PFLEGE) von src/app.js', 'sux.ueb.aendern': 'nur im Pflege-Zweig (VAR_PFLEGE) von src/schritte.js' },
   pflege: {
-    'az.kachel': 'Kachel „Ich ziehe aus“ in der Pflege-App ausgeblendet (var-aus), Modul nicht eingebaut', 'az.kachel.t': 'wie az.kachel',
-    'az.h': 'nur mit window.Ausziehen (in der Pflege-App nicht eingebaut)', 'ant.ordner': 'nur mit window.Antraege (in der Pflege-App nicht eingebaut)',
+    'ant.ordner': 'nur mit window.Antraege (in der Pflege-App nicht eingebaut)',
     'ant.leer': 'nur mit window.Antraege', 'f.onlineLink': 'Antragsmappe (antraegeHtml), in der Pflege-App leer (ohne Modul antraege)'
   }
 };
 
+// Texte weggelassener Module (scripts/build.js VARIANTEN.ohne / UMFAENGE.ohne; Start und Pflege seit 13.12.2026 ohne Geld, Schulden, Haushalt,
+// Ausziehen): src/app.js nennt sie noch in Teilen, die BEREICHE_AUS ausblendet (Sparen, Pfändungsrechner, Ordner-Zeilen, Kachel). Diese Schlüssel
+// dürfen fehlen – nur die Schlüssel der Textordner dieser Module, nicht beliebige.
+const path = require('path'), fs = require('fs');
+const ohneTexte = (vari) => new Set(['schulden', 'haushalt', 'ausziehen'].filter((m) => vari.ohne.includes(m)).flatMap((m) => Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', m, 'de.json'), 'utf8')))));
 const entpacke = (block) => { const [art, laenge, b64] = JSON.parse(block); if (art !== 'deflate-raw') throw new Error('Format ' + art); const roh = zlib.inflateRawSync(Buffer.from(b64, 'base64')); if (roh.length !== laenge) throw new Error('Länge'); return JSON.parse(roh.toString('utf8')); };
 
 for (const [name, vari] of [['SoLo', build.variante('solo', 'voll')], ['SoLo Start', build.variante('solo', 'start')], ['SoLo Pflege & Rente', build.variante('pflege')]]) {
@@ -63,8 +65,10 @@ for (const [name, vari] of [['SoLo', build.variante('solo', 'voll')], ['SoLo Sta
   for (const m of html.matchAll(/\b(?:tL?|tA|elT\([^,()]+,)\s*\(?\s*'([a-z][\w-]*(?:\.[\w-]+)+)'/g)) ks.add(m[1]);
   for (const m of html.matchAll(/data-t="([a-z][\w-]*(?:\.[\w-]+)+)"/g)) ks.add(m[1]);
   ok(T('Schlüssel im Code gefunden'), ks.size > 1000, ks.size);
-  const ausn = Object.assign({}, AUSNAHMEN.alle, vari.id === 'pflege' ? AUSNAHMEN.pflege : AUSNAHMEN.solo, vari.umfang.id === 'start' ? {} : AUSNAHMEN.ohneStart);
-  const fehlt = [...ks].filter((k) => !(k in de) && !k.endsWith('.') && !(k in ausn));
+  const ausn = Object.assign({}, AUSNAHMEN.alle, vari.id === 'pflege' ? AUSNAHMEN.pflege : AUSNAHMEN.solo, !vari.ohne.includes('geld') ? AUSNAHMEN.mitGeld : {});
+  const weg = ohneTexte(vari);
+  const fehlt = [...ks].filter((k) => !(k in de) && !k.endsWith('.') && !(k in ausn) && !weg.has(k));
+  if (vari.ohne.includes('geld')) ok(T('weggelassene Module: ihre Texte sind nicht im Paket'), [...weg].filter((k) => !/^sb\.finden\.link(\.t)?$/.test(k)).every((k) => !(k in de)), [...weg].filter((k) => k in de && !/^sb\.finden\.link/.test(k)).slice(0, 5));
   ok(T('jeder im Code genannte Schlüssel hat einen Text'), fehlt.length === 0, fehlt);
   const veraltet = Object.keys(ausn).filter((k) => k in de || !ks.has(k));
   ok(T('Ausnahmen noch nötig (sonst aus der Liste streichen)'), veraltet.length === 0, veraltet);
