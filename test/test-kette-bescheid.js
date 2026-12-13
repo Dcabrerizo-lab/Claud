@@ -12,9 +12,11 @@
 // Lücken aus dem Mutationstest Abläufe (13.12.2026, tools/mutation-ablaeufe.js), je Fehlerart geprüft:
 //  KB-ZAHL Zeile „Zahlbetrag nach SoLo …, im Bescheid …“ genau dann, wenn der Bescheid einen Zahlbetrag nennt (Grundsicherungsgeld und Grundsicherung
 //          im Alter); Bescheid-Wert richtig übernommen, in der Gegenprobe SoLo-Wert = Bescheid-Wert; ohne Zahlbetrag keine Zeile und kein Skriptfehler.
+//  KB-AE   Profi-Widerspruch beantragt Akteneinsicht (§ 25 SGB X) genau dann, wenn ein Grund die Unterkunftskosten betrifft; privat nie (Start).
+//  KB-ANTRAG Antragssatz passt zur Art: Widerspruch „aufheben bzw. ändern“, Überprüfung „zurücknehmen, soweit rechtswidrig“, nie „erneute Begutachtung“ (Start).
 //  KB-RB   Art des Schreibens nach der Frist: Frist läuft → reiner Widerspruch (kein „hilfsweise“); Frist vorbei → Widerspruch mit „hilfsweise
 //          Überprüfung nach § 44 SGB X“ (Betreff und Satz); Knopf „Überprüfung beantragen“ → Überprüfungsantrag ohne hilfsweise-Satz; später
-//          eingetragener Zugang → Frist läuft wieder, kein „hilfsweise“. Grundsicherungsgeld und Grundsicherung im Alter, privat und Profi.
+//          eingetragener Zugang → Frist läuft wieder, kein „hilfsweise“. Grundsicherungsgeld und Grundsicherung im Alter, privat und Profi (Start).
 // Aufruf: node test/test-kette-bescheid.js   Testmarke [kette-bescheid]
 'use strict';
 const { JSDOM } = require('jsdom');
@@ -162,9 +164,14 @@ async function jcLauf(html, fassung, rolle, lic) {
     check(`[kb4] ${tag}: keine Prüffragen im Widerspruch`, !/\?|Bitte prüfen/.test(wt), wt.match(/[^\n]*(\?|Bitte prüfen)[^\n]*/));
     if (rolle === 'privat') {
       check(`${tag}: Privat: fristwahrender Widerspruch ohne Begründung`, wt.includes('Die Begründung reiche ich nach.') && !/Begründung:/.test(wt) && !/richtiger Höhe/.test(wt));
+      if (fassung === 'Start') check(`[kb-ae] ${tag}: Privat: kein Antrag auf Akteneinsicht im fristwahrenden Widerspruch`, !/Akteneinsicht/.test(wt), wt.slice(-500));
       check(`${tag}: Privat: Frist-Hinweis mit Datum`, /Widerspruch bis \d\d\.\d\d\.\d{4}/.test(txt('bs-frist')), txt('bs-frist'));
     } else if (f.profi.length) {
       check(`${tag}: Profi: Begründung mit Zahlen`, /Begründung: Die Leistungen sind zu niedrig festgesetzt/.test(wt) && f.begr.test(wt), wt.slice(300, 1400));
+      if (fassung === 'Start') { // KB-AE: Akteneinsicht (§ 25 SGB X) genau dann, wenn ein Grund die Unterkunftskosten betrifft (Lücke Mutationstest 13.12.2026)
+        const kdu = f.profi.some(([key]) => key === 'kdu');
+        check(`[kb-ae] ${tag}: Profi: Antrag auf Akteneinsicht ${kdu ? 'bei Grund Unterkunft und Heizung' : 'fehlt ohne Grund zur Unterkunft'}`, kdu === wt.includes('Zugleich beantrage ich Akteneinsicht (§ 25 SGB X)'), wt.slice(-700));
+      }
       check(`[kb4] ${tag}: Profi: Prüffragen nur unter dem Schreiben`, !!f.fragen === !!$('bs-wid-fragen') && (!f.fragen || /Angemessenheitsgrenze/.test(txt('bs-wid-fragen'))), txt('bs-wid-fragen'));
     } else {
       check(`${tag}: Profi Gegenprobe: kein erfundener Grund`, !/Begründung:/.test(wt) && /keinen Grund gefunden/.test(txt('bs-frist')) && !$('bs-wid-fragen'), txt('bs-frist'));
@@ -304,11 +311,15 @@ async function rbLauf(html, fassung, rolle, lic) {
     const ok = A.d.querySelector('#' + p + '-erg .pp-datum-ok, .pp-datum-ok'); if (ok) A.klick(ok);
     t = schreib('-wid-mach');
     check(`[kb-rb] ${tag}: Frist vorbei → Widerspruch mit „${HW_BETREFF}“ im Betreff und dem hilfsweise-Satz (genau einmal)`, t.includes(HW_BETREFF) && t.split(HW_SATZ).length === 2 && /Widerspruch gegen den oben genannten Bescheid ein/.test(t), t.slice(0, 900));
+    // KB-ANTRAG: Antragssatz passt zur Art (Lücke Mutationstest 13.12.2026, widerspruch.js): Profi-Widerspruch „aufzuheben bzw. zu ändern … nachzuzahlen“,
+    // nie „erneute Begutachtung“ (nur Pflege); privat fristwahrend ohne Antrag in richtiger Höhe
+    check(`[kb-antrag] ${tag}: Antragssatz ${rolle === 'profi' ? '„aufzuheben bzw. zu ändern … nachzuzahlen“' : 'fehlt (fristwahrend)'}, keine „erneute Begutachtung“`, (rolle === 'profi') === t.includes('Ich beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.') && !/Begutachtung|zurückzunehmen/.test(t), t.slice(-900));
     const ue = A.$(p + '-ue-mach');
     check(`[kb-rb] ${tag}: Frist vorbei → Knopf „Überprüfung beantragen“`, !!ue);
     // 3. Überprüfungsantrag: kein Widerspruch, kein hilfsweise-Satz
     if (ue) {
       t = schreib('-ue-mach');
+      check(`[kb-antrag] ${tag}: Überprüfungsantrag: ${rolle === 'profi' ? '„zurückzunehmen, soweit er rechtswidrig“' : 'kein Antragssatz (fristwahrend)'}, kein „aufzuheben“, keine Begutachtung`, (rolle === 'profi') === t.includes('Ich beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist') && !/aufzuheben bzw\. zu ändern|Begutachtung/.test(t), t.slice(-900));
       check(`[kb-rb] ${tag}: Überprüfungsantrag → „zu überprüfen (§ 44 SGB X)“, kein Widerspruch, kein hilfsweise-Satz`, /den Bescheid vom \d\d\.\d\d\.\d{4} zu überprüfen \(§ 44 SGB X\)/.test(t) && !t.includes(HW_SATZ) && !/hilfsweise/.test(t) && !/lege ich[^\n]* Widerspruch/.test(t), t.slice(0, 900));
     }
     // 4. Brief kam später an (Zugang vor 5 Tagen): Frist läuft wieder → reiner Widerspruch
@@ -358,8 +369,8 @@ async function pflegeLauf(html, rolle, lic) {
   }
   await pflegeLauf(PFLEGE, 'privat');
   await pflegeLauf(T.html(PFLEGE), 'profi', T.gueltig);
-  // KB-RB in den ausgelieferten Fassungen Start und Pflege, privat und mit Profi-Lizenz
-  for (const [fassung, html] of [['Start', START], ['Pflege', PFLEGE]]) { await rbLauf(html, fassung, 'privat'); await rbLauf(T.html(html), fassung, 'profi', T.gueltig); }
+  // KB-RB in der ausgelieferten Fassung Start (Entscheidung David 13.12.2026: nur Start wird ausgeliefert), privat und mit Profi-Lizenz
+  for (const [fassung, html] of [['Start', START]]) { await rbLauf(html, fassung, 'privat'); await rbLauf(T.html(html), fassung, 'profi', T.gueltig); }
   // Pflegeantrag: „Bescheid da“ → Knopf „Bescheid prüfen“ öffnet die Pflege-Prüfung mit dem Datum (Lücke zwischen Bescheid- und Pflege-Kette, 13.12.2026)
   for (const [fassung, html] of [['Voll', VOLL], ['Start', START]]) {
     const A = starte(html); await warte(30);

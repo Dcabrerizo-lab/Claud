@@ -9,7 +9,7 @@
 // [kette-pflege-summe] Modul-Punkte „berechnet aus den Einzelbewertungen“, abweichende Gesamtpunktzahl des Gutachtens genannt;
 // [kette-pflege-alt] keine alten (nicht mehr gefragten) Antworten als Abweichung.
 // Lücke aus dem Mutationstest Abläufe (13.12.2026): [kette-pflege-rest] Kopf eines neuen Briefs ohne Pflegekasse/Versichertennummer/Datum: Reste des
-// vorigen Briefs (gelb, noch nicht bestätigt) verschwinden, selbst eingetragene Werte bleiben und stehen im Schreiben (Start und Pflege).
+// vorigen Briefs (gelb, noch nicht bestätigt) verschwinden, selbst eingetragene Werte bleiben und stehen im Schreiben (Start).
 // Aufruf: node test/test-kette-pflege.js
 'use strict';
 const { JSDOM } = require('jsdom');
@@ -244,8 +244,8 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
       G.$('pf-wid-mach').click();
       check(`[kette-pflege-ink] ${name}: Gegenprobe: Schreiben ohne Grund (fristwahrend), kein „nicht angegeben“`, /Die Begründung reiche ich nach\./.test(G.$('pf-wid-text').value) && !/nicht angegeben|Folgende Kriterien/.test(G.$('pf-wid-text').value), G.$('pf-wid-text').value);
     }
-    // ================= [kette-pflege-rest] Kopf aus einem früheren Brief (nur ausgelieferte Fassungen Start und Pflege) =================
-    if (name === 'start' || name === 'pflege') {
+    // ================= [kette-pflege-rest] Kopf aus einem früheren Brief (nur die ausgelieferte Fassung Start, Entscheidung David 13.12.2026) =================
+    if (name === 'start') {
       const R = app(datei); await warte(200);
       if (sie) { R.$('goAngeh').click(); await warte(30); }
       R.$('goPflege').click(); await warte(30);
@@ -297,6 +297,7 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
       const tp = B.$('pf-wid-text').value;
       const punkte = (tp.match(/^\d+\. /gm) || []).length;
       check(`[kette-pflege] ${name} Profi: Begründung mit 8 Kriterien, Ziel Pflegegrad 3, Akteneinsicht, Kopf vollständig`, punkte === 8 && /Folgende Kriterien sind im Gutachten zu niedrig bewertet:\n\n1\. /.test(tp) && /Ich beantrage die Feststellung von Pflegegrad 3/.test(tp) && /Akteneinsicht/.test(tp) && tp.includes('vom ' + deVor(8)) && tp.includes('X999999999'), tp);
+      if (name === 'start') check(`[kette-pflege-antrag] ${name} Profi: Pflege-Widerspruch beantragt erneute Begutachtung, nicht „in richtiger Höhe nachzuzahlen“ (Lücke Mutationstest 13.12.2026)`, tp.includes('Ich bitte um eine erneute Begutachtung') && !/nachzuzahlen|zurückzunehmen/.test(tp), tp.slice(-700));
       check(`[kette-pflege-ink] ${name} Profi: kein erfundener Grund (Harninkontinenz „nicht angegeben“)`, !/nicht angegeben|Harninkontinenz \(oder/.test(tp), tp);
       if (process.env.DBG) console.log('TP', tp.slice(-900));
       check(`[kette-pflege-summe] ${name} Profi: Modul-Punkte „berechnet aus den Einzelbewertungen“, Gesamtpunktzahl 38,75 vs. 45 genannt`, /berechnet aus den Einzelbewertungen im Gutachten/.test(tp) && /Modul 1 \(Mobilität\): 5 \/ 7,5/.test(tp) && /Gesamtpunktzahl von 38,75 angegeben\. Aus den Einzelbewertungen des Gutachtens ergeben sich nach Anlage 2 zu § 15 SGB XI 45 Punkte/.test(tp), tp);
