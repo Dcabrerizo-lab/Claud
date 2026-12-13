@@ -3706,8 +3706,12 @@ const Rules = (function () {
     else if (offen(gsa) && offen(wg)) { rente = true; b = gsa; a = [wg]; lage = lageAus(lagenR); if (lage !== 'bUeblich') lage = 'wahl'; } // Rente: nie „unklar“/„aVor“ (wegeLage)
     else return null;
     if (lage === 'unklar') a.concat([b]).forEach((r) => { kappe(r); if (r.hl !== 'vorrang') zu(r, 'weg.unklar'); });
-    if (lage === 'bUeblich') { kappe(wg); zu(wg, rente ? 'wohngeld.verzichtGsa' : offen(kz) ? 'wohngeld.verzichtKiz' : 'wohngeld.verzicht'); }
-    return { lage, rente, a: a.map((r) => r.id), b: [b.id], aBetrag: wegSpanne(a), bBetrag: b.hl === 'vorrang' ? null : wegSpanne([b]) };
+    // em: Grundsicherung wegen Erwerbsminderung (Regelaltersgrenze nicht erreicht, auch nicht je nach Geburtsmonat): Bezeichnung
+    // „Grundsicherung bei Erwerbsminderung“ statt „im Alter“ (4. Kapitel SGB XII, § 41 Abs. 2 und 3; Vertriebsreife-Prüfung 13.12.2026)
+    const em = rente && !h.alter && !h.alterGrenz;
+    if (lage === 'bUeblich') { kappe(wg); zu(wg, rente ? (em ? 'wohngeld.verzichtGsaEm' : 'wohngeld.verzichtGsa') : offen(kz) ? 'wohngeld.verzichtKiz' : 'wohngeld.verzicht'); }
+    const w = { lage, rente, a: a.map((r) => r.id), b: [b.id], aBetrag: wegSpanne(a), bBetrag: b.hl === 'vorrang' ? null : wegSpanne([b]) };
+    return em ? Object.defineProperty(w, 'em', { value: true }) : w; // nicht aufzählbar: Fallbibliothek und Schnappschüsse bleiben gleich
   }
   // Wohngeld läuft schon (Karte Wohngeld „schon vorhanden“, wegeAnwenden greift dann nicht): Grundsicherungsgeld, Grundsicherung im Alter
   // und Hilfe zum Lebensunterhalt gibt es nur statt Wohngeld, nie dazu (§ 7 Abs. 1 Satz 1 Nr. 1, 5, 6 WoGG; Ausschluss ab dem Antragsmonat,

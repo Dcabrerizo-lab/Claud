@@ -226,5 +226,9 @@
   "bp.rb.fehlt": "In diesem Bescheid hat SoLo keine Rechtsbehelfsbelehrung gefunden. Fehlt die Belehrung, gilt meist ein Jahr (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Sicherer ist es, innerhalb eines Monats zu handeln.",
   "pb.oder": "{a} oder {b}",
   "pb.wg.rechnung": "Allgemeine Rechnung: {wert} Wohngeld im Monat",
-  "pb.wg.grenz": "Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen."
+  "pb.wg.grenz": "Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen.",
+  "bp.rf.h": "Aufhebung oder Rückforderung",
+  "bp.rf.betrag": "Das Amt fordert zurück: {betrag}",
+  "bp.rf.betragFehlt": "Fordert das Amt Geld zurück, steht der Betrag im Bescheid, meist bei „Erstattungsbetrag“ oder „zu erstatten“.",
+  "bp.rf.rechner": "Bewilligte Beträge nachrechnen"
 }

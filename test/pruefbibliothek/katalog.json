@@ -313,7 +313,7 @@
    "id": "rr-grenzen",
    "bereich": "Rechnen/Recht",
    "pruefung": "Grenzwerte auf den Euro genau (1 € darunter, genau, 1 € darüber), Wohngeld-Grenzen unabhängig nachgerechnet, 10-€-Grenze, Höchstbetrag der Miete",
-   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); Vertriebsreife SoLo 13.12.2026 (T-reife-gsa-em)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
@@ -892,7 +892,7 @@
    "id": "bf-brief-app",
    "bereich": "Brief/Fristen",
    "pruefung": "„Ich habe einen Brief bekommen“: Briefe ohne Bescheid (Mitwirkung, Anhörung, Einladung) nicht als Bescheid, Frist erst nach Bestätigung, rote Funde Pflege",
-   "herkunft": "Verkaufsreife SoLo Start 02.12.2026; Verkaufsreife Pflege 05.12.2026",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026; Verkaufsreife Pflege 05.12.2026; Vertriebsreife SoLo 13.12.2026 (T-reife-rueckforderung)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
@@ -1340,7 +1340,7 @@
    "id": "be-wege",
    "bereich": "Bedienung",
    "pruefung": "Alle Wege zum Ergebnis rechnen gleich (Schritt für Schritt, Kurz-Check, Formular, Elterngeld-Frage)",
-   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); Vertriebsreife SoLo 13.12.2026 (T-reife-paar-ek)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
@@ -1385,7 +1385,7 @@
    "id": "be-ergebnis",
    "bereich": "Bedienung",
    "pruefung": "Ergebnisseite: erst das, was jetzt zählt; Infotexte erst Handlung, dann Erklärung; Bausteine einheitlich",
-   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); Vertriebsreife SoLo 13.12.2026 (T-reife-verzicht-eink, T-reife-siegel, T-reife-gsa-em)",
    "art": "automatisch",
    "risiko": "niedrig",
    "test": [
@@ -1427,7 +1427,7 @@
    "id": "be-ordner",
    "bereich": "Bedienung",
    "pruefung": "„Mein Ordner“: Vorgänge anlegen, wechseln, löschen; beim Wechsel bleibt nichts vom vorigen sichtbar",
-   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); Vertriebsreife SoLo 13.12.2026 (T-reife-vg-kopf)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
@@ -3069,7 +3069,7 @@
    "id": "st-texte",
    "bereich": "Store",
    "pruefung": "Store-Texte: alle Sprachen, Längengrenzen, keine Versprechen für ausgeblendete Teile, gleiche Angaben wie in der App",
-   "herkunft": "Verkaufsreife SoLo Start 02.12.2026",
+   "herkunft": "Verkaufsreife SoLo Start 02.12.2026; Vertriebsreife SoLo 13.12.2026 (T-reife-website)",
    "art": "automatisch",
    "risiko": "mittel",
    "test": [

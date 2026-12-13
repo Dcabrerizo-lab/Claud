@@ -4,7 +4,7 @@
   "erg.f.vermoegen": "Сбережения",
   "erg.f.miete": "Аренда",
   "erg.angeben": "Указать сейчас",
-  "erg.siegel": "Проверено",
+  "erg.siegel": "Источник и дата",
   "erg.siegel.stand": "Данные по состоянию на: {stand}",
   "erg.siegel.quelle": "Источник: {q}",
   "erg.abgl.wohngeld": "Сверено с официальным калькулятором жилищного пособия (Wohngeldrechner, BMWSB) {datum}.",

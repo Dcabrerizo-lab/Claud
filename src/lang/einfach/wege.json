@@ -12,6 +12,7 @@
   "weg.b": "=",
   "weg.rA": "=",
   "weg.rB": "=",
+  "weg.rBem": "=",
   "weg.oder": "=",
   "weg.pill": "Wahrscheinlich dein Weg",
   "weg.zusammen": "=",
@@ -36,5 +37,6 @@
   "t.wohngeld.verzicht": "Wohngeld reicht für dich wahrscheinlich nicht. Dann bekommst du meist Grundsicherungsgeld. Du kannst auch Wohngeld nehmen. Dann bekommst du aber meist weniger Geld.",
   "t.wohngeld.verzichtKiz": "Wohngeld und Kinderzuschlag reichen für euch wahrscheinlich nicht. Dann bekommt ihr meist Grundsicherungsgeld. Ihr könnt auch Wohngeld nehmen. Dann bekommt ihr aber meist weniger Geld.",
   "t.wohngeld.verzichtGsa": "Mit Wohngeld reicht dein Geld wahrscheinlich nicht. Dann bekommst du meist Grundsicherung im Alter. Du kannst auch Wohngeld nehmen. Dann bekommst du aber meist weniger Geld.",
+  "t.wohngeld.verzichtGsaEm": "Mit Wohngeld reicht dein Geld wahrscheinlich nicht. Dann bekommst du meist Grundsicherung bei Erwerbsminderung. Du kannst auch Wohngeld nehmen. Dann bekommst du aber meist weniger Geld.",
   "t.weg.kizBezug": "Du bekommst schon Kinderzuschlag. Grundsicherungsgeld gibt es, wenn das Geld trotzdem nicht reicht. Dann zählt der Kinderzuschlag als Geld der Kinder. Die App rechnet hier ohne Kinderzuschlag. Stell den Antrag trotzdem bald. Grundsicherungsgeld gibt es erst ab dem Monat vom Antrag (§ 37 Abs. 2 SGB II)."
 }

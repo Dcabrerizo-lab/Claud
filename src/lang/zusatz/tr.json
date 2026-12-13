@@ -226,5 +226,9 @@
   "bp.rb.fehlt": "SoLo bu kararda Rechtsbehelfsbelehrung (itiraz yolları bilgisi) bulamadı. Bu bilgi yoksa süre çoğunlukla bir yıldır (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Bir ay içinde harekete geçmek daha güvenlidir.",
   "pb.oder": "{a} veya {b}",
   "pb.wg.rechnung": "Genel hesap: aylık {wert} konut yardımı (Wohngeld)",
-  "pb.wg.grenz": "10 € sınırına çok yakın: Yasa konut yardımını (Wohngeld) tam avroya yuvarlar, 10 €'nun altında yardım yoktur (Anlage 3 Nr. 3 ve § 21 Nr. 1 WoGG). Resmî konut yardımı hesaplayıcısı bu durumlarda bazen 0 €, bazen 10 € gösterir. Kararda ikisi de yazabilir."
+  "pb.wg.grenz": "10 € sınırına çok yakın: Yasa konut yardımını (Wohngeld) tam avroya yuvarlar, 10 €'nun altında yardım yoktur (Anlage 3 Nr. 3 ve § 21 Nr. 1 WoGG). Resmî konut yardımı hesaplayıcısı bu durumlarda bazen 0 €, bazen 10 € gösterir. Kararda ikisi de yazabilir.",
+  "bp.rf.h": "İptal veya geri ödeme talebi",
+  "bp.rf.betrag": "Kurum geri ödeme istiyor: {betrag}",
+  "bp.rf.betragFehlt": "Kurum para geri istiyorsa, tutar kararda yazar; genellikle „Erstattungsbetrag“ veya „zu erstatten“ başlığında.",
+  "bp.rf.rechner": "Onaylanan tutarları yeniden hesapla"
 }

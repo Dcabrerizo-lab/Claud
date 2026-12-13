@@ -531,7 +531,8 @@ const BriefLesen = (function () {
       // Aufhebungs- und Erstattungsbescheid: Die Tabelle nennt zu erstattende Beträge je Monat („Regelbedarf 415,00“), nicht den bewilligten
       // Bedarf. Keine Werte für das Nachrechnen der Bewilligung (Fototest 03.12.2026); der Gesamtbetrag der Erstattung nur als Hinweis.
       for (const id of Object.keys(out.felder)) if (/^bs-b-|^bs-heiz$/.test(id)) delete out.felder[id];
-      const er = nach(zz, [/Erstattungsbetrag|zu erstattende[rn]? (?:Gesamt)?betrag|(?:insgesamt|Gesamtbetrag)[^\n]{0,20}zu erstatten|Erstattungsforderung/i]);
+      // auch im Satz: „Die … Leistungen in Höhe von 1.240,00 Euro sind von Ihnen zu erstatten“ (Muster 20; Vertriebsreife-Prüfung 13.12.2026)
+      const er = nach(zz, [/Erstattungsbetrag|zu erstattende[rn]? (?:Gesamt)?betrag|(?:insgesamt|Gesamtbetrag)[^\n]{0,20}zu erstatten|Erstattungsforderung/i, /in Höhe von(?=[^\n]{0,60}\b(?:zu erstatten|zurückzuzahlen|zurückzuerstatten)\b)/i]);
       if (er != null && er > 0) out.erstattung = er;
     } else if (out.art === 'jc' || out.art === 'sa') bestaetigt = tabellePruefen(out, zz, zeile, vorn, text, naechste, cent, !!opt.foto);
     // Foto (opt.foto, src/app.js): Die Texterkennung trennt Bezeichnungen und Beträge in Blöcke und Spalten (ML Kit, Fototest 03.12.2026:

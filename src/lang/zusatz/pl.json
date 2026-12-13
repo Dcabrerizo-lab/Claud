@@ -226,5 +226,9 @@
   "bp.rb.fehlt": "SoLo nie znalazło w tej decyzji Rechtsbehelfsbelehrung (pouczenia o środkach odwoławczych). Jeśli go brakuje, termin wynosi zwykle jeden rok (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Bezpieczniej jest działać w ciągu jednego miesiąca.",
   "pb.oder": "{a} lub {b}",
   "pb.wg.rechnung": "Ogólne wyliczenie: {wert} dodatku mieszkaniowego (Wohngeld) miesięcznie",
-  "pb.wg.grenz": "Tuż przy granicy 10 €: ustawa zaokrągla dodatek mieszkaniowy (Wohngeld) do pełnych euro, poniżej 10 € dodatku nie ma (Anlage 3 Nr. 3 i § 21 Nr. 1 WoGG). Oficjalny kalkulator dodatku mieszkaniowego pokazuje w takich przypadkach raz 0 €, raz 10 €. W decyzji może być jedno i drugie."
+  "pb.wg.grenz": "Tuż przy granicy 10 €: ustawa zaokrągla dodatek mieszkaniowy (Wohngeld) do pełnych euro, poniżej 10 € dodatku nie ma (Anlage 3 Nr. 3 i § 21 Nr. 1 WoGG). Oficjalny kalkulator dodatku mieszkaniowego pokazuje w takich przypadkach raz 0 €, raz 10 €. W decyzji może być jedno i drugie.",
+  "bp.rf.h": "Uchylenie lub żądanie zwrotu",
+  "bp.rf.betrag": "Urząd żąda zwrotu: {betrag}",
+  "bp.rf.betragFehlt": "Jeśli urząd żąda zwrotu pieniędzy, kwota jest w decyzji, zwykle przy „Erstattungsbetrag“ lub „zu erstatten“.",
+  "bp.rf.rechner": "Przelicz przyznane kwoty"
 }

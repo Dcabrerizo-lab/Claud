@@ -156,6 +156,28 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
   else check('Fall BAföG „bis ca.“ (Testfall noch gültig)', false, (k6 ? k6.textContent.slice(0, 200) : 'keine Karte') + ' | ' + s6);
   check('Keine Skriptfehler (Kopfsatz/Nächster Schritt)', errors.length === 0, errors.join(' | '));
 
+  // ---------- 5. Vertriebsreife-Prüfung 13.12.2026 ----------
+  // [T-reife-gsa-em] Unter der Regelaltersgrenze mit voller Erwerbsminderung: „Grundsicherung bei Erwerbsminderung“, nicht „im Alter“
+  ({ w, d, errors } = fall4('em', { adults: 1, kids: 0, gebJahr: 1975, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 700, miete: 450, heizkosten: 60, mietstufe: '3', vermoegen: 1000, erwerbsgemindert: true, emStd: 'unter3', emDauer: 'ja' }));
+  await warte(40);
+  { const o = w.__solo.eval(), oben = (d.getElementById('resSatz') || {}).textContent + ' ' + ((d.getElementById('naechst') || {}).textContent || '') + ' ' + [...d.querySelectorAll('.weg-kopf h4, .wege h3')].map((x) => x.textContent).join(' ');
+    if (o.wege && o.wege.rente) check('[T-reife-gsa-em] unter 65 mit Erwerbsminderung: Kopf und Wege sagen „Grundsicherung bei Erwerbsminderung“', /Grundsicherung bei Erwerbsminderung/.test(oben) && !/Grundsicherung im Alter(?! und)/.test(oben), oben);
+    else check('[T-reife-gsa-em] Testfall noch gültig (zwei Wege Wohngeld oder Grundsicherung)', false, JSON.stringify(o.wege)); }
+  ({ w, d, errors } = fall4('rentnerAllein', { adults: 1, kids: 0, gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 700, miete: 450, heizkosten: 60, mietstufe: '3', vermoegen: 1000 }));
+  await warte(40);
+  { const oben = (d.getElementById('resSatz') || {}).textContent + ' ' + [...d.querySelectorAll('.weg-kopf h4, .wege h3')].map((x) => x.textContent).join(' ');
+    check('[T-reife-gsa-em] Rentnerin über der Regelaltersgrenze: weiter „Grundsicherung im Alter“', /Grundsicherung im Alter/.test(oben) && !/bei Erwerbsminderung/.test(oben), oben); }
+  // [T-reife-siegel] Siegel auf den Karten: „Quelle und Stand“ statt „Geprüft“ (klang wie „dein Anspruch ist geprüft“), alle Sprachen
+  { const ALT = ['Geprüft', 'Checked', 'Vérifié', 'Kontrol edildi', 'تم التحقق', 'بررسی‌شده', 'کتل شوی', 'La hubiyay', 'Verificat', 'Sprawdzone', 'Проверено', 'Перевірено'];
+    const ord = __dirname + '/../src/lang/ergebnis/', werte = fs.readdirSync(ord).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(fs.readFileSync(ord + f, 'utf8'))['erg.siegel']]);
+    check('[T-reife-siegel] Siegel heißt „Quelle und Stand“, in keiner Sprache „Geprüft“', L['erg.siegel'] === 'Quelle und Stand' && werte.length === 13 && werte.every(([, v]) => v && ALT.indexOf(v) < 0), werte.map((x) => x.join('=')).join(' ')); }
+  // [T-reife-verzicht-eink] „Wohngeld reicht zusammen mit deinem Einkommen …“: kein „Rente“ (auch Menschen ohne Rente sehen den Satz), alle Sprachen und Sie-Fassung
+  { const RENTE = /Rente|pension|retraite|emerytur|pensi[ae]|пенси|emekli|معاش|تقاعد|بازنشستگی|hawlgab/i, funde = [];
+    const lauf = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { const f = dir + '/' + e.name; if (e.isDirectory()) lauf(f); else if (f.endsWith('.json')) { const j = JSON.parse(fs.readFileSync(f, 'utf8')); ['t.wohngeld.verzichtGsa', 't.wohngeld.verzichtGsaEm'].forEach((k) => { if (typeof j[k] === 'string' && RENTE.test(j[k])) funde.push(f.replace(/.*src\/lang\//, '') + ':' + k); }); } });
+    lauf(__dirname + '/../src/lang');
+    check('[T-reife-verzicht-eink] Verzicht-Hinweis Wohngeld/Grundsicherung nennt „Einkommen“, nicht „Rente“ (alle Sprachen, Sie-Fassung)', funde.length === 0, funde.join(' ')); }
+  check('Keine Skriptfehler (Vertriebsreife)', errors.length === 0, errors.join(' | '));
+
   console.log(fails ? fails + ' FEHLER' : 'Ergebnisseite: alle Prüfungen ok');
   process.exit(fails ? 1 : 0);
 })();

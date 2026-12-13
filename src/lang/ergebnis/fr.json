@@ -4,7 +4,7 @@
   "erg.f.vermoegen": "Épargne",
   "erg.f.miete": "Loyer",
   "erg.angeben": "Indiquer maintenant",
-  "erg.siegel": "Vérifié",
+  "erg.siegel": "Source et date",
   "erg.siegel.stand": "Chiffres à jour au : {stand}",
   "erg.siegel.quelle": "Source : {q}",
   "erg.abgl.wohngeld": "Comparé avec le calculateur officiel de l'aide au logement (Wohngeldrechner, BMWSB) le {datum}.",

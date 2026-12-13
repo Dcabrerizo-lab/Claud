@@ -34,7 +34,7 @@ const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist', 
     await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'ar'); await pruefe('Arabisch'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'de');
     await p.click('#mappeMake'); await pruefe('Antragsmappe'); await p.click('#mappeClose');
     await p.click('#appnav [data-ansicht=ordner]'); await pruefe('Mein Ordner');
-    if (await p.isVisible('#vgPlus')) { await p.click('#vgPlus'); await pruefe('Mein Ordner: + Weiteren Vorgang anlegen'); } // Start-Version: Vorgänge-Liste erst bei mehreren Vorgängen/Beratungsmodus
+    if (await p.isVisible('#vgPlus')) { await p.click('#vgPlus'); await pruefe('Mein Ordner: + Neuen Vorgang anlegen'); } // Start-Version: Vorgänge-Liste erst bei mehreren Vorgängen/Beratungsmodus
     else { await p.click('#or-fristliste'); await pruefe('Fristen & Anträge: Fristen'); await p.click('#ordnerFristen .us-zurueck'); await p.click('#or-antraege'); await pruefe('Fristen & Anträge: Meine Anträge'); await p.click('#ordnerAntraege .us-zurueck'); }
     await p.click('#appnav [data-ansicht=einst]'); await pruefe('Einstellungen');
     for (const z of ['anzeige', 'sicher', 'fach', 'about']) { await p.click('#einstListe .zeile[data-seite=' + z + ']'); await pruefe('Einstellungen: ' + z); await p.click('#es-' + z + ' .us-zurueck'); }

@@ -1625,6 +1625,10 @@
   .werkzeuge, .app[data-ansicht="start"] .werkzeuge > * { display: none; }
   .app:not([data-ansicht="start"]) .werkzeuge { display: flex; gap: var(--sp-2); position: absolute; top: 0; inset-inline-end: 0; z-index: 2; }
   .werkzeuge .su-lupe-knopf { position: static; }
+  /* Profi-Ansicht: geöffneter Vorgang oben (vgKopf in src/app.js); Platz rechts für Lupe und Hilfe */
+  .vg-aktiv { display: flex; align-items: center; gap: 8px; max-width: calc(100% - 120px); margin: 0 0 var(--sp-2); font-size: .9em; color: var(--muted); }
+  .vg-aktiv[hidden] { display: none; } .vg-aktiv .vg-kreis { width: 28px; height: 28px; font-size: .8em; }
+  .vg-aktiv-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .app:not([data-ansicht="start"]) #inhalt :is(.pa-zeile, .nav-kopf), .app:not([data-ansicht="start"]) #inhalt .ansicht .ans-h,
   .app:not([data-ansicht="start"]) #inhalt :is(#paNurDe, .unterseite > h2:first-child, .unterseite > .us-kopf) { padding-inline-end: var(--wz, 156px); }
   #paNurDe { margin-inline-end: 0; }

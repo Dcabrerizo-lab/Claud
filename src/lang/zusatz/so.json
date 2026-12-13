@@ -226,5 +226,9 @@
   "bp.rb.fehlt": "SoLo kuma helin go’aankan Rechtsbehelfsbelehrung (sharaxaadda siyaabaha racfaanka). Haddii ay maqan tahay, muddadu badanaa waa hal sano (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Waxaa ammaan badan in aad wax qabato muddo hal bil ah gudaheed.",
   "pb.oder": "{a} ama {b}",
   "pb.wg.rechnung": "Xisaabta guud: {wert} kaalmada guriga (Wohngeld) bishii",
-  "pb.wg.grenz": "Aad ugu dhow xadka 10 €: Sharcigu wuxuu kaalmada guriga (Wohngeld) u soo koobaa euro buuxa, ka hooseeya 10 € lama bixiyo (Anlage 3 Nr. 3 iyo § 21 Nr. 1 WoGG). Xisaabiyaha rasmiga ah wuxuu mararka qaarkood muujiyaa 0 €, mararka kalena 10 €. Labaduba waxay ku qornaan karaan go'aanka."
+  "pb.wg.grenz": "Aad ugu dhow xadka 10 €: Sharcigu wuxuu kaalmada guriga (Wohngeld) u soo koobaa euro buuxa, ka hooseeya 10 € lama bixiyo (Anlage 3 Nr. 3 iyo § 21 Nr. 1 WoGG). Xisaabiyaha rasmiga ah wuxuu mararka qaarkood muujiyaa 0 €, mararka kalena 10 €. Labaduba waxay ku qornaan karaan go'aanka.",
+  "bp.rf.h": "Joojin ama dalab lacag celin",
+  "bp.rf.betrag": "Xafiisku wuxuu dalbanayaa lacag celin: {betrag}",
+  "bp.rf.betragFehlt": "Haddii xafiisku lacag dib u rabo, qaddarku wuxuu ku qoran yahay go'aanka, badanaa hoosta „Erstattungsbetrag“ ama „zu erstatten“.",
+  "bp.rf.rechner": "Dib u xisaabi lacagaha la oggolaaday"
 }
