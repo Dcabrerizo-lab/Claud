@@ -116,7 +116,7 @@ for (const e of fs.readdirSync(ROOT)) {
 }
 const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln)\.js$/.test(f)).sort()
   // langsame zuerst starten (laufen parallel)
-  .sort((a, b) => ['test-zufallsreisen.js', 'test-weitergabe-rueckweg.js', 'test-grundregeln.js'].indexOf(b) - ['test-zufallsreisen.js', 'test-weitergabe-rueckweg.js', 'test-grundregeln.js'].indexOf(a));
+  .sort((a, b) => { const L = ['test-zufallsreisen.js', 'test-weitergabe-rueckweg.js', 'test-grundregeln.js', 'test-kette-pflege.js']; const x = (t) => (L.indexOf(t) < 0 ? 99 : L.indexOf(t)); return x(a) - x(b); });
 const bauen = () => { for (const env of [{}, { UMFANG: 'start' }, { VARIANTE: 'pflege' }]) execSync('node scripts/build.js', { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, env) }); };
 function testLauf(t) {
   return new Promise((res) => {
