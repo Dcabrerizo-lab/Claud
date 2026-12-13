@@ -47,5 +47,5 @@
   "ant.n.nachfragen": "Uzun süredir cevap yok: {name}",
   "f.onlineLink": "Online başvuruyu aç",
   "ant.bescheid": "Kararı kontrol et",
-  "ant.wid.vorbei": "Bu hesaplamaya göre karara (Bescheid) itiraz etme süresi {datum} tarihinden beri dolmuş durumda. Mektup daha geç geldiyse veya itiraz yolları bilgisi (Rechtsbehelfsbelehrung) eksikse süre hâlâ devam ediyor olabilir. Bir danışma merkezi bunu kontrol edebilir – kararın hâlâ değiştirilip değiştirilemeyeceğini de."
+  "ant.wid.vorbei": "Bu hesaplamaya göre karara (Bescheid) itiraz etmek için son gün {datum} idi. Mektup daha geç geldiyse veya itiraz yolları bilgisi (Rechtsbehelfsbelehrung) eksikse süre hâlâ devam ediyor olabilir. Bir danışma merkezi bunu kontrol edebilir – kararın hâlâ değiştirilip değiştirilemeyeceğini de."
 }

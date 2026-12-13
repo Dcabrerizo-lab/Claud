@@ -138,7 +138,7 @@ async function beantworte(A, protokoll) {
       ok(T('Abgeschickt vor 60 Tagen gespeichert, Wartezeit genannt'), /Abgeschickt am/.test(A.txt('ant-ggeld')) && /60 Tagen/.test(A.txt('ant-ggeld')), A.txt('ant-ggeld').slice(0, 300));
       await stand('bescheid', tagIn(-90));
       const alt = A.txt('ant-ggeld');
-      ok(T('F3: Bescheid mit abgelaufener Frist: „nach dieser Rechnung … vorbei“, Frist kann bei späterem Zugang noch laufen (Fable 13.12.2026), kein „musst du dich bis … wehren“, kein „Frist merken“'), /Nach dieser Rechnung ist die Frist, um dich gegen den Bescheid zu wehren, seit dem [\d.]+ vorbei/.test(alt) && /kann sie noch laufen/.test(alt) && !/abgelaufen \(ausgerechnet\)/.test(alt) && !/musst du dich bis/.test(alt) && !d.querySelector('#ant-ggeld .fri-merken-btn'), alt.slice(0, 400));
+      ok(T('F3: Bescheid mit abgelaufener Frist: „nach dieser Rechnung … vorbei“, Frist kann bei späterem Zugang noch laufen (Fable 13.12.2026), kein „musst du dich bis … wehren“, kein „Frist merken“'), /Nach dieser Rechnung war der [\d.]+ der letzte Tag, um dich gegen den Bescheid zu wehren/.test(alt) && /kann sie noch laufen/.test(alt) && !/abgelaufen \(ausgerechnet\)/.test(alt) && !/musst du dich bis/.test(alt) && !d.querySelector('#ant-ggeld .fri-merken-btn'), alt.slice(0, 400));
       await stand('bescheid', tagIn(-1));
       const neu = A.txt('ant-ggeld');
       ok(T('Gegenprobe: Bescheid von gestern: „wehren bis …“ und „Frist merken“'), /musst du dich bis/.test(neu) && !!d.querySelector('#ant-ggeld .fri-merken-btn'), neu.slice(0, 300));

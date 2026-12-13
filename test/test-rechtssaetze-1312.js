@@ -32,7 +32,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
 {
   const dir = path.join(ROOT, 'src', 'lang', 'antraege');
   const de = JSON.parse(fs.readFileSync(path.join(dir, 'de.json'), 'utf8'))['ant.wid.vorbei'];
-  ok('[recht-frist-vorbei] Deutsch: „Nach dieser Rechnung“, späterer Zugang, Rechtsbehelfsbelehrung, Beratungsstelle', /^Nach dieser Rechnung ist die Frist, um dich gegen den Bescheid zu wehren, seit dem \{datum\} vorbei\./.test(de) && /Kam der Brief später an oder fehlt die Rechtsbehelfsbelehrung, kann sie noch laufen\./.test(de) && /Beratungsstelle/.test(de), de);
+  ok('[recht-frist-vorbei] Deutsch: „Nach dieser Rechnung“, späterer Zugang, Rechtsbehelfsbelehrung, Beratungsstelle', /^Nach dieser Rechnung war der \{datum\} der letzte Tag, um dich gegen den Bescheid zu wehren\./.test(de) && /Kam der Brief später an oder fehlt die Rechtsbehelfsbelehrung, kann sie noch laufen\./.test(de) && /Beratungsstelle/.test(de), de);
   for (const d of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     const t = JSON.parse(fs.readFileSync(path.join(dir, d), 'utf8'))['ant.wid.vorbei'] || '';
     ok(`[recht-frist-vorbei] ${d}: Datum, Fachbegriff Rechtsbehelfsbelehrung, kein „(ausgerechnet)“-Rest`, t.includes('{datum}') && t.includes('Rechtsbehelfsbelehrung') && !/\((ausgerechnet|calculated|calculé|wyliczone|calculat|рассчитано|розраховано|hesaplanmış|محسوبة|محاسبه‌شده|حساب شوې|la xisaabiyay)\)/.test(t), t);
