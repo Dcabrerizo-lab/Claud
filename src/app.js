@@ -4646,6 +4646,8 @@
     if ($('ergBlatt') && !$('ergBlatt').hidden) ebSchliessen();
     if ($('mappe') && !$('mappe').hidden) closeMappe();
     if ($('app').classList.contains('legal-an')) { $('legal').hidden = true; $('app').classList.remove('pm', 'legal-an'); }
+    if (window.Schulden && Schulden.blattOffen && Schulden.blattOffen()) Schulden.zurueck(); // Druckblatt Schulden (nur Vollversion, gemeinsamer Code)
+    if (window.Faelle && Faelle.zuruecksetzen) Faelle.zuruecksetzen(); // Berater-Startseite: Suche, Formular „Neuer Fall“ (getippter Name), Meldung vergessen
   }
   function pfLeer() { return { art: '', schritt: 0, netto: '', pers: null, kg: null, kiz: '' }; }
   function pfLaden(v) {

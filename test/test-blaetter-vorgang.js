@@ -110,7 +110,28 @@ const AUSLOESER = {
   {
     const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
     const f = (src.match(/function blaetterZu\(\) \{[\s\S]*?\n {2}\}/) || [''])[0];
-    ['Kontoauszug.zuruecksetzen', 'Ausfuellhilfe.zuruecksetzen', 'Suche.schliessen', 'hilfeSchliessen', 'Klient.schliessen', 'ebSchliessen', 'closeMappe', 'legal'].forEach((x) => check('blaetterZu schließt ' + x, f.includes(x)));
+    ['Kontoauszug.zuruecksetzen', 'Ausfuellhilfe.zuruecksetzen', 'Suche.schliessen', 'hilfeSchliessen', 'Klient.schliessen', 'ebSchliessen', 'closeMappe', 'legal', 'Schulden.zurueck', 'Faelle.zuruecksetzen'].forEach((x) => check('blaetterZu schließt ' + x, f.includes(x)));
+    // Alle Blätter der App finden: jede Stelle, die #app auf „Blatt offen“ (Klasse pm) stellt. Jede bekannte Stelle braucht ihr Gegenstück
+    // in blaetterZu(); eine neue Stelle (neues Blatt) macht den Test rot, bis sie hier und in blaetterZu() eingetragen ist.
+    const BEKANNT = { // Datei → [Anzahl Stellen, Gegenstück in blaetterZu]
+      'src/app.js': [3, ['closeMappe', 'ebSchliessen', 'legal-an']], // Antragsmappe, Ergebnisblatt, Impressum/Datenschutz
+      'src/kontoauszug.js': [1, ['Kontoauszug.zuruecksetzen']],
+      'src/ausfuellhilfe.js': [1, ['Ausfuellhilfe.zuruecksetzen']],
+      'src/schulden.js': [1, ['Schulden.zurueck']]
+    };
+    const ROOT = path.join(__dirname, '..');
+    const dateien = ['src', 'erweiterungen'].flatMap((o) => fs.readdirSync(path.join(ROOT, o)).filter((x) => x.endsWith('.js')).map((x) => o + '/' + x));
+    dateien.forEach((rel) => {
+      const anz = (fs.readFileSync(path.join(ROOT, rel), 'utf8').match(/classList\.add\(\s*'pm'/g) || []).length;
+      if (!anz) return;
+      const b = BEKANNT[rel];
+      check('Blatt in ' + rel + ' ist in blaetterZu() bekannt (neues Blatt? in blaetterZu und BEKANNT eintragen)', !!b && anz <= b[0], { anz, bekannt: b && b[0] });
+      if (b) b[1].forEach((x) => check('blaetterZu kennt das Blatt aus ' + rel + ' (' + x + ')', f.includes(x)));
+    });
+    // Überlagerungen ohne Klasse pm: Suche, Hilfe, Klient (Beratung), Berater-Startseite (Formular „Neuer Fall“, Suche)
+    [['src/suche.js', 'Suche.schliessen'], ['src/bausteine.js', 'hilfeSchliessen'], ['src/faelle.js', 'Faelle.zuruecksetzen']].forEach(([d, x]) => {
+      if (fs.existsSync(path.join(ROOT, d))) check('blaetterZu kennt die Überlagerung aus ' + d, f.includes(x));
+    });
     check('Sperre schließt die Blätter', /function vgSperrenJetzt\(\) \{[^}]*blaetterZu\(\)/.test(src));
     check('Ansicht für Ratsuchende schließt die Blätter', /function rsSetzen\(an\) \{[\s\S]{0,400}blaetterZu\(\)/.test(src));
     check('Vorgangswechsel/neu/löschen (einleseResteLeeren) schließt die Blätter', /function einleseResteLeeren\(\) \{\s*blaetterZu\(\)/.test(src));
