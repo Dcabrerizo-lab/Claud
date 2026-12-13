@@ -704,5 +704,8 @@
   "kw.imp.ds.rs": "Protecția datelor: de acum serviciul dumneavoastră răspunde de aceste date. Spuneți persoanei cum lucrați cu ele.",
   "pb.eigen": "Datele dumneavoastră: {wert}",
   "pb.eigen.t": "Suma indicată de dumneavoastră și suma din decizie sunt diferite. Luați documentele cu dumneavoastră la consiliere, de exemplu contractul de închiriere și decontul pentru încălzire.",
-  "fri.eigen.vergangen": "Această zi a trecut deja. Verificați data."
+  "fri.eigen.vergangen": "Această zi a trecut deja. Verificați data.",
+  "pfl.ui.alter.widerspruch": "Anii și lunile nu se potrivesc. Vă rugăm să introduceți vârsta totală în luni (de exemplu 1 an și 8 luni = 20 de luni).",
+  "pfl.ui.erg.alterOffen": "Vârsta nu este clară. La un copil de până la 18 luni ar fi posibil gradul de îngrijire (Pflegegrad) {bis}, la un copil mai mare gradul de îngrijire (Pflegegrad) {ab}. Vă rugăm să introduceți vârsta totală în luni.",
+  "pfl.ui.erg.alterOffen0": "Vârsta nu este clară. La un copil de până la 18 luni ar fi posibil gradul de îngrijire (Pflegegrad) {bis}, la un copil mai mare încă niciun grad de îngrijire (Pflegegrad). Vă rugăm să introduceți vârsta totală în luni."
 }
