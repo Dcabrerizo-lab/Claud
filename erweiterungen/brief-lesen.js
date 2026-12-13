@@ -496,6 +496,16 @@ const BriefLesen = (function () {
   // Regelbedarfe der Eltern (Kinderzuschlag): allein Stufe 1, Paar 2 × Stufe 2 (Werte aus src/rules.js: erste Stufe, zweite Stufe)
   const require0 = (rb) => [rb[0], 2 * rb[1]];
   const rund2 = (x) => Math.round(x * 100) / 100;
+  // Abgeleitete Werte (Opus-Prüfung 13.12.2026, Fehlerart „abgeleiteter Wert ohne Markierung“): Ein Wert, den SoLo aus zwei gelesenen Beträgen
+  // ausrechnet (Einkommen ohne Kindergeld, Miete ohne Heizung), steht so nicht im Brief. Er ist immer „Bitte prüfen“ (vorschau.js), seine Herkunft
+  // zeigt die Rechnung mit den gelesenen Beträgen. abl() trägt Wert, Rechnung und Markierung zusammen ein.
+  const eur = (v) => { const [g, c] = rund2(v).toFixed(2).split('.'); return g.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + c; };
+  function abl(out, id, a, op, b, na, nb) {
+    const w = rund2(op === '+' ? a + b : a - b);
+    out.felder[id] = w; out.hk[id] = na + ' ' + eur(a) + ' ' + (op === '+' ? '+' : '−') + ' ' + nb + ' ' + eur(b) + ' = ' + eur(w);
+    if (out.abgeleitet.indexOf(id) < 0) out.abgeleitet.push(id);
+    return w;
+  }
   // Berechnungstabelle (Jobcenter, Sozialamt) auf Plausibilität prüfen (Fototest 03.12.2026: Texterkennung verrutscht Werte um eine Zeile,
   // „Regelsatz 380“ statt 563, „Unterkunft 1.083“ = Gesamtbedarf). Prüfungen, soweit die Werte da sind (Spielraum 1 Cent je Summand):
   //  1. Grundmiete + Nebenkosten + Heizkosten = Kosten der Unterkunft und Heizung
@@ -614,12 +624,12 @@ const BriefLesen = (function () {
         // Jobcenter: „zu berücksichtigendes Gesamteinkommen“ enthält das Kindergeld; ohne gelesenes Kindergeld (Zeile vorhanden) bleibt das Feld leer
         if (k === 'ein' && jc && out.felder['bs-b-eink'] == null) {
           const kgDa = z0.some(kgZeile);
-          if (!kgDa) out.felder['bs-b-eink'] = w; else if (out.felder['bs-b-kg'] != null && !naechste['bs-b-kg'] && w - out.felder['bs-b-kg'] >= 0) out.felder['bs-b-eink'] = rund2(w - out.felder['bs-b-kg']);
+          if (!kgDa) out.felder['bs-b-eink'] = w; else if (out.felder['bs-b-kg'] != null && !naechste['bs-b-kg'] && w - out.felder['bs-b-kg'] >= 0) abl(out, 'bs-b-eink', w, '-', out.felder['bs-b-kg'], 'Gesamteinkommen', 'Kindergeld');
           if (out.felder['bs-b-eink'] != null) { const u = out.unsicher.indexOf('bs-b-eink'); if (u >= 0) out.unsicher.splice(u, 1); }
         }
         const id = { regel: ID.regel, kdu: ID.kdu, zahl: ID.zahl, heiz: ID.heiz, ein: jc ? 'bs-b-eink' : ID.eink }[k];
         const cj = opts[k].find((c) => c.w === w);
-        if (id && out.felder[id] != null && cj) out.hk[id] = z0[lz[k]] + ' · ' + z0[cj.j]; // Herkunft: Bezeichnung und Betragszeile
+        if (id && out.felder[id] != null && cj && out.abgeleitet.indexOf(id) < 0) out.hk[id] = z0[lz[k]] + ' · ' + z0[cj.j]; // Herkunft: Bezeichnung und Betragszeile
         if (id && id !== 'bs-b-eink') { zeile[id] = lz[k]; const u = out.unsicher.indexOf(id); if (u >= 0) out.unsicher.splice(u, 1); }
       }
     }
@@ -656,8 +666,9 @@ const BriefLesen = (function () {
     // Foto: Fehlt „Nebenkosten“, kann auch nur das Wort verlesen sein („Nebnkosten“) oder die Zeile fehlen (Generator-Testsatz 07.12.2026: Miete
     // = Grundmiete allein, zu niedrig). Dann gilt „ohne Nebenkosten“ nur, wenn Grundmiete + Heizkosten = Unterkunft aufgeht.
     const ohneNk = !/Nebenkosten|Betriebskosten/i.test(text) && (!foto || (wert.gm != null && wert.heiz != null && wert.kdu != null && gleich(wert.gm + wert.heiz, wert.kdu, 2)));
-    if (wert.gm != null && (wert.nk != null || ohneNk)) out.felder[ID.miete] = Math.round((wert.gm + (wert.nk || 0)) * 100) / 100;
-    else if (wert.kdu != null && wert.heiz != null && gut.has('kdu') && wert.heiz < wert.kdu) out.felder[ID.miete] = Math.round((wert.kdu - wert.heiz) * 100) / 100;
+    if (wert.gm != null && wert.nk != null) abl(out, ID.miete, wert.gm, '+', wert.nk, 'Grundmiete', 'Nebenkosten');
+    else if (wert.gm != null && ohneNk) out.felder[ID.miete] = wert.gm; // steht so im Brief (keine Nebenkosten), kein abgeleiteter Wert
+    else if (wert.kdu != null && wert.heiz != null && gut.has('kdu') && wert.heiz < wert.kdu) abl(out, ID.miete, wert.kdu, '-', wert.heiz, 'Unterkunft und Heizung', 'Heizkosten');
     else if (wert.gm != null || schlecht.has('gm') || schlecht.has('nk')) out.unsicher.push(ID.miete);
     // bestätigte Felder (für lies1 mit opt.foto)
     return new Set([...gut].map((k) => (k === 'ein' ? (jc ? null : ID.eink) : ID[k])).filter(Boolean));
@@ -777,7 +788,7 @@ const BriefLesen = (function () {
     opt = opt || {};
     const z = zeilen(text);
     const e = art ? { art, titel: ARTEN[art] ? ARTEN[art].titel : '', sicher: 99 } : erkenne(text);
-    const out = Object.assign({}, e, { datum: bescheidDatum(z), felder: {}, posten: [], unsicher: [], text: String(text || ''), hk: {} });
+    const out = Object.assign({}, e, { datum: bescheidDatum(z), felder: {}, posten: [], unsicher: [], abgeleitet: [], text: String(text || ''), hk: {} });
     const f = FELDER[out.art] || {}, zz = zusammen(z);
     const vorn = richtung(zz), cent = mitCent(text), zeile = {}, naechste = {}, spalten = opt.foto ? spaltenZahl(zz) : 0, kopfVorn = !!opt.foto && kopfGesamtVorn(zz), mehrPersonen = !!opt.foto && mehrPersonenTab(zz, spalten, kopfVorn);
     let bestaetigt = new Set();
@@ -790,7 +801,7 @@ const BriefLesen = (function () {
       // BA-Berechnungsbogen: „zu berücksichtigendes Gesamteinkommen“ enthält das Kindergeld (Zeile „Kindergeld“ unter „sonstiges Einkommen“);
       // die Prüfung führt Kindergeld getrennt, deshalb hier ohne Kindergeld
       const gz = zz.find((l) => /zu berücksichtigende[sn]? Gesamteinkommen/i.test(l) && betraege(l).length);
-      if (gz && gesamt(zeilenBetraege(gz), vorn) === out.felder['bs-b-eink']) out.felder['bs-b-eink'] = Math.round((out.felder['bs-b-eink'] - out.felder['bs-b-kg']) * 100) / 100;
+      if (gz && gesamt(zeilenBetraege(gz), vorn) === out.felder['bs-b-eink']) abl(out, 'bs-b-eink', out.felder['bs-b-eink'], '-', out.felder['bs-b-kg'], 'Gesamteinkommen', 'Kindergeld');
       // Einkommen kann nicht negativ sein (ML Kit, Fototest 03.12.2026: −259 aus vertauschten Zeilen)
       if (out.felder['bs-b-eink'] < 0) { delete out.felder['bs-b-eink']; out.unsicher.push('bs-b-eink'); }
     }
@@ -834,7 +845,7 @@ const BriefLesen = (function () {
       const gmI = nachI(zz, [/monatliche Gesamtmiete|Gesamtmiete/i]), hzI = nachI(zz, [/Kosten des Betriebs der zentralen Heizung|Heizkosten/i], { ohne: [/Komponente/i] });
       // Foto: beide Beträge müssen in der Zeile ihres Stichworts stehen
       const gm = gmI && !(opt.foto && gmI.n) ? gmI.w : null, hz = hzI && !(opt.foto && hzI.n) ? hzI.w : null;
-      if (gm != null && hz != null && hz < gm) out.felder['wg-kalt'] = Math.round((gm - hz) * 100) / 100;
+      if (gm != null && hz != null && hz < gm) abl(out, 'wg-kalt', gm, '-', hz, 'Gesamtmiete', 'Heizkosten');
     }
     if (out.art === 'jc' && unterart(text) === 'aufhebung' && !/Berechnungsbogen/i.test(text)) {
       // Aufhebungs- und Erstattungsbescheid: Die Tabelle nennt zu erstattende Beträge je Monat („Regelbedarf 415,00“), nicht den bewilligten
@@ -951,6 +962,7 @@ const BriefLesen = (function () {
       if (out.posten.length) { out.posten = []; if (out.unsicher.indexOf('nk-posten') < 0) out.unsicher.push('nk-posten'); }
       out.verdreht = true;
     }
+    out.abgeleitet = out.abgeleitet.filter((id) => out.felder[id] != null); // nur Felder, die am Ende noch einen Wert haben
     out.herkunft = herkunft(out, z, zz, zeile, f);
     delete out.hk;
     return out;

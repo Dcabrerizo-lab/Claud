@@ -1,5 +1,5 @@
 {
- "st.schalter": "Anonymous statistics",
+ "st.schalter": "Statistics without names (monthly totals)",
  "st.schalter.t": "Counts only numbers per month for the counselling service's annual overview: consultations, checked benefits, languages, letter types, applications, objections and transfers. Never names, dates of birth, amounts, postcodes or text. The numbers stay encrypted on this device. Default: off.",
  "st.h": "View and export statistics",
  "st.jahr": "Year",

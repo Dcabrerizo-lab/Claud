@@ -50,5 +50,40 @@ for (const [datei, soll, anrede] of SEITEN) {
   ok(`${datei}: nennt Play-Dienste-Download und iPhone ohne Internet`, /Play-Dienste/.test(li) && /VisionKit/.test(li) && /ohne Internet/.test(li));
 }
 
+// Fable-Rechtsprüfung 13.12.2026 (gelb): „Kurz gesagt“ nennt die Ausnahme Scanner/Play-Dienste (nur Android-Fassung; iOS nutzt VisionKit, sendet
+// nichts), Schlusssatz „Deine Angaben verlassen …“, Google als eigener Verantwortlicher mit Firma; alle Kopien (Hauptordner, site/, docs/) gleich
+for (const [datei, kurz] of [['datenschutz.html', true], ['datenschutz-ios.html', false]]) {
+  const kop = ['', 'site', 'docs'].map((o) => path.join(ROOT, o, datei)).filter((p) => fs.existsSync(p)).map((p) => fs.readFileSync(p, 'utf8'));
+  ok(`[ds-scanner] ${datei}: alle ${kop.length} Kopien identisch`, kop.length >= 2 && kop.every((t) => t === kop[0]));
+  const t = kop[0].replace(/\s+/g, ' ');
+  const kg = (t.match(/Kurz gesagt:<\/strong>(.*?)<\/p>/) || [])[1] || '';
+  ok(`[ds-scanner] ${datei}: „Kurz gesagt“ ${kurz ? 'nennt' : 'ohne'} Ausnahme Dokument-Scanner/Play-Dienste`, /Ausnahme: Der Dokument-Scanner auf Android gehört zu den Google Play-Diensten/.test(kg) === kurz, kg);
+  ok(`[ds-scanner] ${datei}: Schlusssatz „Deine Angaben verlassen dein Gerät nur …“`, t.includes('Deine Angaben verlassen dein Gerät nur, wenn du sie selbst weitergibst oder teilst.') && !t.includes('Die Daten verlassen dein Gerät'));
+  const li = (t.match(/<li[^>]*data-freischaltung="dokumentScanner"[^>]*>.*?<\/li>/) || [])[0] || '';
+  ok(`[ds-scanner] ${datei}: Scanner-Absatz nennt Google als Verantwortlichen (Google Ireland Limited, mit Quelle)`, /Google selbst verantwortlich/.test(li) && /Google Ireland Limited/.test(li) && /policies\.google\.com\/privacy, abgerufen am 13\.12\.2026/.test(li));
+}
+
+// Native Teile (Code-Prüfung ohne Android-SDK/Xcode; gebaut wird in schwer.yml): Scan-Bilder bleiben nie liegen (Opus-Prüfung 13.12.2026)
+{
+  const java = fs.readFileSync(path.join(ROOT, 'app/android/app/src/main/java/de/sozialleistungslotse/app/DokumentScannerPlugin.java'), 'utf8');
+  const methode = (name) => { const i = java.indexOf(name); if (i < 0) return ''; const a = java.indexOf('{', i); let t = 1, j = a + 1; while (t && j < java.length) { if (java[j] === '{') t++; else if (java[j] === '}') t--; j++; } return java.slice(a, j); };
+  ok('[scanner-aufraeumen] Android: beim Laden (App-Start) Scan-Ordner leeren', /allesLeeren\(\)/.test(methode('public void load()')));
+  ok('[scanner-aufraeumen] Android: vor jedem Scan leeren', /allesLeeren\(\)/.test(methode('public void scannen(')));
+  ok('[scanner-aufraeumen] Android: Abbruch leert', /RESULT_CANCELED\) \{ allesLeeren\(\)/.test(java));
+  ok('[scanner-aufraeumen] Android: Methode aufraeumen für die App', /@PluginMethod\s+public void aufraeumen\(PluginCall call\) \{\s+allesLeeren\(\);/.test(java));
+  ok('[scanner-aufraeumen] Android: leert eigenen Ordner und Scanner-Ordner', /leeren\(ordner\(\)\)/.test(java) && /mlkit_docscan_ui_client/.test(java));
+  const erg = methode('private void ergebnis(');
+  ok('[scanner-aufraeumen] Android: Seiten in den eigenen Ordner übernommen, nie die Scanner-Adresse weitergegeben', /uebernehmen\(u,/.test(erg) && !/seiten\.put\(u\.toString\(\)\)/.test(erg));
+  ok('[scanner-aufraeumen] Android: Original nach dem Übernehmen gelöscht', /renameTo\(ziel\)/.test(java) && /getContentResolver\(\)\.delete\(u/.test(java));
+  const tr = fs.readFileSync(path.join(ROOT, 'app/android/app/src/main/java/de/sozialleistungslotse/app/TextRecognitionPlugin.java'), 'utf8');
+  ok('[foto-lage] Android-Texterkennung gibt Zeilen mit vier Eckpunkten zurück (stuecke: { t, p[8] }), nur wenn alle Zeilen Eckpunkte haben',
+    /s\.put\("t", line\.getText\(\)\)/.test(tr) && /for \(int k = 0; k < 4; k\+\+\) \{ pa\.put\(p\[k\]\.x\); pa\.put\(p\[k\]\.y\); \}/.test(tr) && /stueckeJs\.length\(\) == zeilen\.size\(\)[^;]*result\.put\("stuecke", stueckeJs\)/.test(tr) && /result\.put\("lines", lines\)/.test(tr));
+  const swift = fs.readFileSync(path.join(ROOT, 'app/ios/App/App/TextRecognitionPlugin.swift'), 'utf8');
+  ok('[scanner-aufraeumen] iOS: beim Laden und mit aufraeumen den Scan-Ordner löschen', /override public func load\(\) \{\s+try\? FileManager\.default\.removeItem\(at: ordner\)/.test(swift) && /CAPPluginMethod\(name: "aufraeumen"/.test(swift) && /@objc func aufraeumen/.test(swift));
+  const app = fs.readFileSync(path.join(ROOT, 'src', 'app.js'), 'utf8');
+  const i = app.indexOf('function fotoText()'), ft = app.slice(i, app.indexOf('function kameraText()', i));
+  ok('[scanner-aufraeumen] App: nach dem Lesen jede Seite löschen und aufraeumen, auch bei Fehlern', /deleteFile\(\{ path: p \}\)/.test(ft) && /sc\.aufraeumen\(\)/.test(ft) && /function \(e\) \{ weg\(\); throw e; \}/.test(ft));
+}
+
 console.log(f ? `[scanner-schalter] ${f} von ${n} Prüfungen FEHLGESCHLAGEN` : `[scanner-schalter] alle ${n} Prüfungen bestanden`);
 process.exit(f ? 1 : 0);
