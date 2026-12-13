@@ -6339,16 +6339,13 @@
     } else if (senSeite === 'geld') {
       frage('sv.geld.frage');
       liste([['check', 'sv.k.geldcheck', 'sv.k.geldcheck.t', check], ['brief', 'home.brief', 'home.brief.t', function () { $('goBriefe').click(); }]]);
-      var sh = document.createElement('p'); sh.className = 'pf-frage'; sh.textContent = t('sv.schulden'); box.appendChild(sh);
-      linkKarte(box, 'sen-sb', SB_SUCHE_URL, t('sb.finden.link'), t('sb.finden.link.t'));
     } else {
       // Inhalte aus src/senioren.js; fehlen sie noch, ein Platzhalter
       var innen = document.createElement('div'); innen.className = 'sen-inhalt'; box.appendChild(innen);
       var ok = false;
       if (window.SENIOREN && typeof window.SENIOREN.render === 'function') { try { ok = window.SENIOREN.render(SEN_INHALT[senSeite], innen, senCtx()) !== false; } catch (e) { innen.innerHTML = ''; } }
       if (!ok) { var ph = document.createElement('p'); ph.className = 'sen-platzhalter'; ph.textContent = t('sv.bald'); innen.appendChild(ph); }
-      // „Geld zum Leben“: Weg zur kostenlosen Schuldnerberatung (früher Seite „Geld im Alter“)
-      if (senSeite === 'grp1') { var sh2 = document.createElement('p'); sh2.className = 'pf-frage'; sh2.textContent = t('sv.schulden'); box.appendChild(sh2); linkKarte(box, 'sen-sb', SB_SUCHE_URL, t('sb.finden.link'), t('sb.finden.link.t')); }
+      // Kein Hinweis auf Schuldnerberatung in SoLo Pflege & Rente (Entscheidung David 13.12.2026: Schulden-Themen komplett raus)
     }
     // Ausdrucken gut sichtbar (Browser: Druckdialog; App: wie die anderen Texte als PDF drucken oder teilen)
     var dz = document.createElement('p'); dz.className = 'btns sen-druck no-print';

@@ -158,8 +158,8 @@ function einfachSource(de, vari) {
 // Pflege-Texte (src/lang/pflege), die nur SoLo ausliefert, nicht SoLo Pflege & Rente (dort bis zur muttersprachlichen Prüfung Deutsch mit Hinweis)
 const PFLEGE_NUR_SOLO = ['so', 'ps'];
 // Texte von Modulen, die eine Fassung nicht einbaut (VARIANTEN.ohne, UMFAENGE.ohne): Haushaltsplan-Texte nutzt auch „Geld“ (nur weg, wenn beide fehlen);
-// aus der Schulden-Liste bleibt nur der Link zum externen Verzeichnis der Schuldnerberatungen (Pflege-Seite „Geld zum Leben“, src/app.js senRender)
-const SCHULDEN_BLEIBT = ['sb.finden.link', 'sb.finden.link.t'];
+// aus der Schulden-Liste bleibt nichts (Entscheidung David 13.12.2026: auch kein Hinweis auf Schuldnerberatung in der Pflege-App)
+const SCHULDEN_BLEIBT = [];
 function ohneHaushaltTexte(vari) { return !!(vari && vari.ohne.includes('haushalt') && vari.ohne.includes('geld')); }
 function sprachObjekte(vari) {
   const all = {};

@@ -38,11 +38,11 @@ for (const [name, r] of Object.entries(FASSUNGEN)) {
   const I = i18n(r), E = i18n(r, 'I18N_EINFACH');
   check(name + ': BEREICHE_AUS im Paket', /var BEREICHE_AUS = \["geld","ausziehen"\];/.test(r.html));
   check(name + ': Module Geld, Schulden, Haushalt, Ausziehen nicht im Paket', MODULE.every((m) => !new RegExp('var ' + m + ' = \\(function').test(r.html)), MODULE.filter((m) => new RegExp('var ' + m + ' = \\(function').test(r.html)));
-  const reste = Object.keys(I.de).filter((k) => /^(sl|hb|az|kc|ip|ms|ra|tv)\./.test(k) || (/^sb\./.test(k) && !/^sb\.finden\.link(\.t)?$/.test(k)));
+  const reste = Object.keys(I.de).filter((k) => /^(sl|hb|az|kc|ip|ms|ra|tv)\./.test(k) || /^sb\./.test(k));
   check(name + ': Texte von Schulden-Liste, Haushaltsplan, Ich ziehe aus, Krisen-Check, Musterschreiben nicht im Paket', reste.length === 0, reste.slice(0, 10));
   check(name + ': Einfache Sprache ohne diese Texte', !Object.keys(E).some((k) => /^(sl|hb|az)\./.test(k)));
   check(name + ': kein Hinweis „Behalten/Löschen“ (umf.daten)', !/umfangDatenHinweis|umf\.daten/.test(r.html) && !Object.keys(I.de).some((k) => /^umf\./.test(k)));
-  check(name + ': Link-Text zur externen Stellensuche bleibt (Pflege-Seite „Geld zum Leben“)', typeof I.de['sb.finden.link'] === 'string' && typeof I.de['sb.finden.link.t'] === 'string');
+  check(name + ': kein Text zur Schuldnerberatung im Paket', !('sb.finden.link' in I.de) && !('sv.schulden' in I.de));
 }
 check('Voll: Module und Texte weiterhin im Paket', MODULE.every((m) => new RegExp('var ' + m + ' = \\(function').test(voll.html)) && ['sl.h', 'hb.h', 'az.h', 'kc.h'].every((k) => k in I18N_VOLL.de) && /var BEREICHE_AUS = +\[\];/.test(voll.html));
 
@@ -155,9 +155,8 @@ async function fassung(name, html) {
       const box = a.$('v-sen');
       if (box) box.querySelectorAll('details').forEach((x) => { x.open = true; });
       check('pflege: Seite „' + s + '“ ohne Wege in Geld/Ausziehen', a.ansicht() === 'sen' && wege(a.d, box).length === 0, [a.ansicht(), wege(a.d, box)]);
-      // Schuldnerberatung nur als Info mit Link zum externen Verzeichnis, kein Weg in den Geld-Bereich
-      const sb = a.$('sen-sb');
-      if (sb && sichtbar(sb)) check('pflege: Seite „' + s + '“: Schuldnerberatung nur als externer Link', /^https:\/\/www\.meine-schulden\.de\//.test(sb.getAttribute('href') || (sb.querySelector('a') && sb.querySelector('a').getAttribute('href')) || ''), sb.outerHTML.slice(0, 200));
+      // Kein Hinweis auf Schuldnerberatung (Entscheidung David 13.12.2026)
+      check('pflege: Seite „' + s + '“: kein Hinweis auf Schuldnerberatung', !a.$('sen-sb') && !/meine-schulden\.de|Schuldnerberatung/i.test(box ? box.innerHTML : ''), box ? box.innerHTML.match(/.{0,60}(meine-schulden|Schuldnerberatung).{0,60}/i) : null);
     }
   }
   // Mein Ordner: keine Zeilen der Bereiche, auch mit alten Daten
