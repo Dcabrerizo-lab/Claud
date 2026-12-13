@@ -17,7 +17,7 @@
   "Deine Einschätzung in SoLo: kein Pflegegrad": "=",
   "Trage darunter die Werte aus dem Gutachten ein, Bereich für Bereich. SoLo zeigt dann jede Bewertung, die im Gutachten niedriger ist.": "Trag darunter die Werte aus dem Gutachten ein. Mach es Bereich für Bereich. Dann zeigt SoLo jede Bewertung, die im Gutachten niedriger ist.",
   "Alter der gepflegten Person (Jahre)": "=",
-  "Alter in Monaten (bei Kindern unter 2 Jahren)": "=",
+  "Alter in Monaten insgesamt (bei Kindern unter 2 Jahren, zum Beispiel 1 Jahr und 8 Monate = 20)": "Alter in Monaten, alles zusammen. Nur bei Kindern unter 2 Jahren. Zum Beispiel: 1 Jahr und 8 Monate sind 20.",
   "Das Alter ist wichtig: Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter, und bis 18 Monate gelten Sonderregeln.": "Das Alter ist wichtig. Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter. Bis 18 Monate gelten besondere Regeln.",
   "Das steht in deinem Gutachten und Bescheid": "=",
   "Pflegegrad laut Bescheid": "=",
@@ -586,7 +586,7 @@
   "{1}: Im Check steht ein zweites Einkommen ({2}, {3} ausgezahlt). Bitte den Bruttobetrag eintragen bzw. dazuzählen": "{1}: Im Check steht noch ein Einkommen ({2}, {3} ausgezahlt). Bitte den Brutto-Betrag eintragen oder dazuzählen",
   "Lohn brutto von Person {1}": "=",
   "Lohn brutto Elternteil {1}": "=",
-  "Minijob: Ob du eigene Rentenbeiträge zahlst, weiß SoLo nicht. SoLo rechnet mit 0 % und sieht 10 % ebenfalls als passend an.": "Minijob: SoLo weiß nicht, ob du eigene Rentenbeiträge zahlst. SoLo rechnet mit 0 %. 10 % passt auch.",
+  "Minijob: Ob du eigene Rentenbeiträge zahlst, weiß SoLo nicht. SoLo rechnet mit 0 % und sieht 10 % ebenfalls als passend an. Eine Pauschale für Werbungskosten zieht SoLo beim Minijob nicht ab; die Wohngeldstelle zieht nur nachgewiesene Kosten ab (zum Beispiel Fahrten zur Arbeit).": "Minijob: SoLo weiß nicht, ob du eigene Rentenbeiträge zahlst. SoLo rechnet mit 0 %. 10 % passt auch. Beim Minijob zieht SoLo keine Pauschale für Werbungskosten ab. Die Wohngeldstelle zieht nur Kosten ab, die du nachweist. Zum Beispiel Fahrten zur Arbeit.",
   "Elterngeld: Hast du vor der Geburt gearbeitet, bleiben bis zu {1} € frei (ElterngeldPlus {2} €).": "Elterngeld: Hast du vor der Geburt gearbeitet? Dann bleiben bis zu {1} € frei. Bei ElterngeldPlus sind es {2} €.",
   "{1} Ob das zutrifft, weiß SoLo nicht sicher. Beim Einkommen ist deshalb ein Unterschied von bis zu {2} im Monat möglich. Bitte im Bescheid nachsehen oder bei einer Beratungsstelle prüfen lassen.": "{1} SoLo weiß nicht sicher, ob das bei dir so ist. Beim Einkommen kann es deshalb bis zu {2} im Monat Unterschied geben. Bitte im Bescheid nachsehen. Oder eine Beratungsstelle fragen.",
   "Im Bescheid steht Pflegegrad {1}, die eingetragenen Bewertungen ergeben {2}. So ein großer Unterschied kommt meist von einer falsch oder nicht eingetragenen Bewertung. Bitte jede Bewertung mit dem Gutachten vergleichen.": "Im Bescheid steht Pflegegrad {1}. Die eingetragenen Bewertungen ergeben {2}. Das ist ein großer Unterschied. Meist fehlt eine Bewertung oder sie ist falsch eingetragen. Bitte jede Bewertung mit dem Gutachten vergleichen.",
@@ -598,6 +598,12 @@
   "Im Brief gelesen:": "Das hat SoLo im Brief gelesen:",
   "Nicht sicher gelesen. Diese Zeile steht im Brief:": "SoLo konnte das nicht sicher lesen. Das steht im Brief:",
   "Nicht sicher gelesen. Bitte im Brief nachsehen und den Wert selbst eintragen.": "SoLo konnte das nicht sicher lesen. Bitte im Brief nachsehen. Dann den Wert selbst eintragen.",
-  "Wert ändern": "="
+  "Wert ändern": "=",
+  "= {1} {2} und {3} {4}": "=",
+  "Jahr": "=",
+  "Jahre": "=",
+  "Monate": "=",
+  "{1} oder Pflegegrad {2} (möglich)": "=",
+  "{1} Bei einem Kind bis 18 Monate wäre {2} möglich, bei einem älteren Kind {3}.": "{1} Ist das Kind höchstens 18 Monate alt? Dann wäre {2} möglich. Ist es älter? Dann {3}."
  }
 }

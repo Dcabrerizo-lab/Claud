@@ -4711,6 +4711,49 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-alter-mehrdeutig",
+   "bereich": "Pflege",
+   "pruefung": "Fehlerart „Alter widersprüchlich/mehrdeutig“: Rechnung, Pflege-Einschätzung und Gutachten-Eingabe; offen → beide Pflegegrade „möglich“; Altersgruppen im Check widerspruchsfrei",
+   "herkunft": "Opus-Prüfung / Fable-Fund 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pflege-alter.js#pflege-alter",
+    "test/test-pflege-alter.js#pflege-alter-ui",
+    "test/test-pflege-alter.js#alter-check"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-wg-minijob-werbung",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld: keine Werbungskosten-Pauschale bei pauschal besteuertem Minijob (§ 14 Abs. 1 Satz 3 WoGG), Nachrechnung und Gegenprobe",
+   "herkunft": "Opus-Prüfung / Fable-Fund 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechtssaetze-1312.js#recht-wg-minijob-werbung"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

@@ -50,7 +50,7 @@ for (const brutto of [900, 1100, 1300, 1500]) {
   ext.push(['Wohngeld Rente ' + brutto + ' €: Schätzung aus Auszahlung (' + schaetz(nurA) + ') ≤ aus Brutto (' + schaetz(mitB) + ')', schaetz(nurA) <= schaetz(mitB)]);
 }
 // Säugling: Module 1, 2, 6 zählen nicht; 4.K bringt 20 Einzelpunkte
-const s = Pflege.rechne({ alterJahre: 0, alterMonate: 12, stufen: { '1.4': 3, '1.5': 3, '2.1': 3, '2.2': 3, '6.1': 3, '6.2': 3, '6.3': 3 } });
+const s = Pflege.rechne({ alterJahre: 1, alterMonate: 12, stufen: { '1.4': 3, '1.5': 3, '2.1': 3, '2.2': 3, '6.1': 3, '6.2': 3, '6.3': 3 } });
 ext.push(['Kind 12 Monate: Module 1, 2, 6 zählen nicht (0 Punkte)', s.gesamt === 0 && s.pg === 0]);
 const e = Pflege.rechne({ alterJahre: 20, stufen: { '1.4': 3, '1.5': 3, '6.1': 3, '6.2': 3, '6.3': 3 } });
 ext.push(['Erwachsene: Module 1 und 6 zählen weiter', e.gesamt > 0]);

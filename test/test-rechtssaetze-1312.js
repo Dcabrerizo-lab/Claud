@@ -28,6 +28,18 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   const g = (r.posten.find((p) => p.key === 'kalt') || {}).grund || '';
   ok('[recht-wg-9] Grund Kaltmiete: kalte Nebenkosten, ohne Heizung und Warmwasser (§ 9 WoGG)', /einschließlich der kalten Nebenkosten, ohne Kosten für Heizung und Warmwasser, beträgt 600,00 € \(§ 9 WoGG\)\./.test(g), g);
 }
+// [recht-wg-minijob-werbung] Fehlerart „Werbungskosten-Pauschale bei pauschal besteuertem Lohn“ (§ 14 Abs. 1 Satz 3 WoGG, WoGVwV Nr. 14.108 Abs. 3;
+// Fable-Fund 13.12.2026): Minijob ohne Pauschale; 1 Person, Stufe III, Minijob 556 € + Rente 500 € → 556 + (500 − 8,50) × 0,9 = 998,35 €
+{
+  const mit = (eink) => W.pruefe({ personen: 1, stufe: 3, bruttokalt: 500, mitglieder: [{ art: 'lohn', brutto: 556, abzug: 0, abzugOffen: true, minijob: true }, { art: 'rente', brutto: 500, abzug: 10 }], bescheid: { einkommen: eink } }, Rules);
+  const p = (r) => (r.posten.find((x) => x.key === 'einkommen') || {}).wirkung;
+  const r0 = mit(998.35);
+  ok('[recht-wg-minijob-werbung] Minijob ohne Werbungskosten-Pauschale: Rechnung 998,35 €, Bescheid 998,35 € passt', r0.rechnung.einkommen === 998.35 && p(r0) === 'passt', [r0.rechnung.einkommen, p(r0)]);
+  ok('[recht-wg-minijob-werbung] individuell versteuerter Minijob mit Pauschale (895,85 €) gilt ebenfalls als passend', p(mit(895.85)) === 'passt', p(mit(895.85)));
+  ok('[recht-wg-minijob-werbung] Gegenprobe: Bescheid über der höchsten Rechnung (1.100 €) bleibt „zu wenig“', p(mit(1100)) === 'zuWenig', p(mit(1100)));
+  const lohn = W.pruefe({ personen: 1, stufe: 3, bruttokalt: 500, mitglieder: [{ art: 'lohn', brutto: 2000, abzug: 30 }], bescheid: {} }, Rules).rechnung.einkommen;
+  ok('[recht-wg-minijob-werbung] Gegenprobe: normaler Lohn behält die Pauschale (2.000 € − 102,50 €) × 0,7 = 1.328,25 €', lohn === 1328.25, lohn);
+}
 // Frist vorbei: alle Sprachen
 {
   const dir = path.join(ROOT, 'src', 'lang', 'antraege');
