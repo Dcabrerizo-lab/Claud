@@ -5924,9 +5924,9 @@
       pdf: function (seiten, titel, name, msg, art, rtlHinweis) { pdfAusgeben(seiten, titel, name, msg, art, rtlHinweis); },
       blatt: function (an) { $('app').classList.toggle('pm', !!an); if (an) { try { window.scrollTo(0, 0); } catch (e) {} } },
       // Weitergabe (src/weitergabe.js): gespeicherte Eingaben des geöffneten Vorgangs (nur lesen) und Datei über das Teilen-Menü der App
-      vorgangDaten: function () {
+      vorgangDaten: function (nurLesen) { // nurLesen: zum Anzeigen (Mein Ordner), nichts schreiben; vor dem Weitergeben erst speichern
         var o = {}; if (!tresor || !tresor.bereit()) return o;
-        flush(); var a = tresor.aktiv(); if (!a) return o;
+        if (!nurLesen) flush(); var a = tresor.aktiv(); if (!a) return o;
         Vorgaenge.DATEN.forEach(function (k) { tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
         return o;
       },

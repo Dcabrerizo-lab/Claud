@@ -337,12 +337,26 @@ var Weitergabe = (function () {
       var j = jsonOder(v);
       if (id === 'fristliste' && !(j && Array.isArray(j.e) && j.e.length)) return;
       if (id === 'antraege' && !(j && istObj(j.a) && Object.keys(j.a).length)) return;
+      // Werden immer gespeichert, auch leer: nur echte Angaben zählen (sonst stünde „Pfändungsschutz“ bei jedem Vorgang)
+      if (id === 'pfaendung' && !(j && (j.art || j.netto))) return;
+      if (id === 'einfach' && !(j && istObj(j.es) && Object.keys(j.es).some(function (n) { var x = j.es[n]; return x !== '' && x != null && x !== false && !(istObj(x) && !Object.keys(x).length); }))) return;
+      if (id === 'state' && !stateBefuellt(j)) return;
       var probe = {}; probe[k] = id === 'state' ? ohneP(v) : v;
       var x = { id: id, ok: !!pruefen({ s: 1, typ: 'vorgang', daten: probe }) };
       if (id === 'fristliste') x.n = j.e.length;
       out.push(x);
     });
     return out;
+  }
+  var STATE_GRUND = { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0 };
+  function stateBefuellt(j) {
+    if (!istObj(j) || !istObj(j.s)) return false;
+    return Object.keys(j.s).some(function (k) {
+      var v = j.s[k];
+      if (k === 'bezug') return istObj(v) && Object.keys(v).some(function (b) { return v[b] === true; });
+      if (Object.prototype.hasOwnProperty.call(STATE_GRUND, k)) return v != null && v !== '' && Number(v) !== STATE_GRUND[k];
+      return v !== '' && v != null && v !== false;
+    });
   }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
   // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)

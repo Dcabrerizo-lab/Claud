@@ -456,7 +456,7 @@ var Klient = (function () {
   // Immer verschlüsselt mit Weitergabe-Code (neu bei jedem Aufklappen, nur im Speicher). Kein Server. Teile abwählbar (Name und Anschrift einzeln).
   var rs = { pin: '', wahl: {}, vg: null, lauf: 0, uhr: null };
   function rsAktiv() { var vg = ctx.vorgaenge(), a = vg.filter(function (v) { return v.aktiv; })[0]; return a || null; }
-  function rsDaten() { return ctx.vorgangDaten ? ctx.vorgangDaten() || {} : {}; }
+  function rsDaten(nurLesen) { return ctx.vorgangDaten ? ctx.vorgangDaten(nurLesen) || {} : {}; }
   function rsHeute() { var h = new Date(); return h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + ('0' + h.getDate()).slice(-2); }
   function rsInhalt() {
     var a = rsAktiv();
@@ -466,7 +466,7 @@ var Klient = (function () {
   function rsQrWeg() { var q = $('kwAusQr'); if (q) { q.textContent = ''; q.hidden = true; } }
   function rsZeichnen() {
     var det = $('kwAus'), box = $('kwAusBox'); if (!det || !box || !ctx || !W()) return;
-    var daten = rsDaten(), teile = W().vorgangTeile(daten), a = rsAktiv();
+    var daten = rsDaten(true), teile = W().vorgangTeile(daten), a = rsAktiv(); // nur lesen: Anzeigen darf nichts speichern
     // Nur außerhalb des Beratungsmodus und nur, wenn im geöffneten Vorgang etwas gespeichert ist (sonst weglassen statt ausgrauen)
     det.hidden = !!ctx.beratung() || !teile.some(function (x) { return x.ok; }) || !!(a && a.gesperrt);
     var vgId0 = a ? a.id : null;

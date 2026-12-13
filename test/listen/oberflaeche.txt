@@ -9,6 +9,7 @@ node test/test-altstaende.js
 node test/test-vorgaenge-app.js
 node test/test-weitergabe-dom.js
 node test/test-weitergabe-boese.js
+node test/test-weitergabe-rueckweg.js
 node test/test-beratung.js
 node test/test-pflege-start.js
 node test/test-haushalt-dom.js

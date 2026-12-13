@@ -1,6 +1,6 @@
 # SoLo in Beratungsstellen – Datenschutz-Informationen für Träger und Datenschutzbeauftragte
 
-> **Entwurf – Prüfung durch Anwalt (E15/E21, `docs/PRUEFUNG-ANWALT.md`) ausstehend.** Stand: 12.12.2026, SoLo 1.11.1.
+> **Entwurf – Prüfung durch Anwalt (E15/E21/E22, `docs/PRUEFUNG-ANWALT.md`) ausstehend.** Stand: 12.12.2026, SoLo 1.11.1.
 > Rechtliche Einordnungen in diesem Blatt sind Einschätzungen des Anbieters, keine Rechtsberatung. Bitte vor der Weitergabe an Träger nicht verändern, ohne dass die Prüfung vorliegt.
 
 Dieses Blatt richtet sich an Träger, die SoLo (Android, iPhone/iPad, Web) in der Sozialberatung einsetzen wollen, auch mit Profi-Lizenz. Es beschreibt, was die App technisch tut. Belege stehen jeweils in Klammern (Quelltext im Repo).
@@ -31,6 +31,7 @@ Dieses Blatt richtet sich an Träger, die SoLo (Android, iPhone/iPad, Web) in de
 | Sperre und Bildschirm | Bei eingeschalteter PIN-Sperre keine Vorschau in der Übersicht der offenen Apps; auf Android zusätzlich keine Bildschirmfotos (abschaltbar). Das iPhone erlaubt Apps keine Sperre von Bildschirmfotos. | Datenschutzerklärung, `SoloSchutzPlugin` |
 | Keine Cloud-Sicherung | Android: Sicherung der App aus. iPhone: Ablage mit Kennzeichnung „nicht sichern“ (Hinweis an iOS, keine Garantie von Apple). | Datenschutzerklärung |
 | Löschen | „Angaben löschen“ (geöffneter Vorgang), „Alles auf diesem Gerät löschen“ (alle Vorgänge und PIN), auf Wunsch automatisches Löschen nach 30 oder 90 Tagen ohne Änderung. | Datenschutzerklärung, „Speicherdauer und Löschen“ |
+| Weitergabe von Ratsuchenden | „An meine Beratungsstelle geben“ (ab 13.12.2026): Ratsuchende geben ihren Vorgang (nur Eingabewerte; Name/Anschrift einzeln abwählbar) als QR-Code oder SoLo-Datei, **immer verschlüsselt** mit demselben Weitergabe-Code-Verfahren. Mitgeschickt wird die Sprache, in der die App benutzt wurde (nur Hinweis). Beim Empfang prüft die App den Inhalt streng (nur bekannte Felder, feste Größen), legt **immer einen neuen Vorgang** an und zeigt, an welchen Stellen Text in einer anderen Sprache steht (nie der Text selbst im Hinweis). | `src/weitergabe.js`, `src/klient.js` |
 | Weitergabe an Klienten | „Für Klient zusammenstellen“: QR-Code oder SoLo-Datei, **immer verschlüsselt** (AES-GCM-256) mit einem zufälligen Weitergabe-Code aus 12 Zeichen (rund 60 Bit Zufall, PBKDF2 mit 600 000 Durchläufen). Kein Server; der Inhalt steckt ganz im Code bzw. in der Datei. | `src/weitergabe.js` |
 
 ## 4. Was die Beratungsstelle selbst regeln sollte
@@ -39,6 +40,8 @@ Dieses Blatt richtet sich an Träger, die SoLo (Android, iPhone/iPad, Web) in de
 - **Weitergabe-Code:** den Code **mündlich** oder auf einem anderen Weg als die Datei weitergeben, nie zusammen mit der Datei. Eine SoLo-Datei, die per Messenger oder E-Mail verschickt wird, liegt auch dort und beim Anbieter dieses Dienstes. Ein QR-Code auf dem Bildschirm kann abfotografiert werden.
 - **Ausdrucke, PDF und CSV** (Antragsmappe, Blätter für Klienten) sind **unverschlüsselt**, sobald sie gespeichert, gedruckt oder geteilt werden. Für sie gelten die Regeln der Stelle für Papier und Dateien.
 - **Verzeichnis von Verarbeitungstätigkeiten, Information der Klienten (Art. 13 DSGVO), ggf. Einwilligung** – liegen bei der Beratungsstelle.
+
+- **Empfang von Ratsuchenden** (Anwaltsprüfung E22 offen): Mit der Übernahme eines Vorgangs, den Ratsuchende selbst weitergeben, wird die Stelle für diese Angaben verantwortlich. Empfang nur auf Dienstgeräten in der App (nicht auf privaten Handys, nicht in der Web-Version und nicht in der Web-Version innerhalb von Claude). Die Ratsuchenden informieren, wie die Stelle mit den Angaben umgeht (Art. 13 DSGVO; die Daten werden bei ihnen erhoben). Gesundheitsangaben (Pflegegrad, Behinderung) sind besondere Kategorien (Art. 9 DSGVO) – die Rechtsgrundlage regelt die Stelle. Übernommene Vorgänge gehören ins Löschkonzept der Stelle (SoLo: automatisch löschen nach 30/90 Tagen möglich). SoLo-Dateien sind fremde Dateien: nur von bekannten Personen öffnen; die App prüft sie, ersetzt aber keine Vorsicht.
 
 ## 5. Schweigepflicht (§ 203 StGB)
 

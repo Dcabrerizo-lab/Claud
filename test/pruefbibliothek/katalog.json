@@ -2603,6 +2603,27 @@
    "stufe": 1
   },
   {
+   "id": "ts-weitergabe-rueckweg",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe Ratsuchende → Beratungsstelle: Arabisch angelegt → Deutsch identische Ergebnisse, Hinweis auf fremde Schrift, großer Vorgang (QR zu groß → Teile abwählen/Datei, beide Richtungen), fremde Inhalte im neuen Weg",
+   "herkunft": "Entwurf 2-W1/2-W2, David 13.12.2026; Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-rueckweg.js"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "ts-reste",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Keine Reste vom Teilen (Dateien, Seitenbilder) nach dem Neustart",
