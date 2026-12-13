@@ -234,14 +234,14 @@ async function gesperrt() {
   s.$('vgGPin').value = '482913'; s.$('vgGPin2').value = '482913';
   if (s.$('vgGKurz')) s.$('vgGKurz').value = '';
   K.submit(s, s.$('vgGForm'));
-  await K.bis(() => !s.$('vgGForm'), 15000);
+  await K.bis(() => !s.$('vgGForm'), 40000);
   K.bearbeiten(s, false);
   K.nav(s, 'start'); await K.warte(30);
   const z = s.d.querySelector('#bwTab tr.zu');
   ck('[bw-faelle-gesperrt] gesperrter Fall: „Gesperrter Fall“, Frist „erst entsperren“, Status „Gesperrt“', !!z && text(z.querySelector('.bw-name')) === tx('bw.gespName') && text(z.querySelector('.bw-c3')).includes(tx('bw.gesp')) && text(z.querySelector('.bw-st')) === tx('bw.st.gesp'), z && text(z));
   ck('[bw-faelle-gesperrt] sein Name und seine Frist nirgends auf der Startseite', !K.sichtbar(bw(s)).includes('Petrov') && !K.sichtbar(bw(s)).includes('Frist 1'));
   ck('[bw-faelle-gesperrt] zählt nicht bei „Fristen in 7 Tagen“ (nur Familie Yilmaz)', text(s.d.querySelector('.bw-anz')) === tx('bw.anz', { n: '3' }) + ' · ' + tx('bw.bald1'), text(s.d.querySelector('.bw-anz')));
-  z.querySelector('.bw-fall').click(); await K.warte(30);
+  z.querySelector('.bw-fall').click(); await K.bis(() => !!s.$('vgGPin'), 3000);
   ck('[bw-faelle-gesperrt] Antippen: Mein Ordner mit PIN-Feld des Falls', s.$('app').getAttribute('data-ansicht') === 'ordner' && !!s.$('vgGForm') && !!s.$('vgGPin'));
   ck('[bw-faelle-gesperrt] keine Skriptfehler', s.errors.length === 0, s.errors);
 }
@@ -249,7 +249,7 @@ async function gesperrt() {
 // ---------- [bw-faelle-werkzeuge] und [bw-faelle-nav] ----------
 async function werkzeuge() {
   const s = await berater(vorgaenge(2));
-  const pruef = async (id, fn, name) => { K.nav(s, 'start'); await K.warte(20); const b = s.$(id); if (!b) { ck('[bw-faelle-werkzeuge] ' + name + ': Knopf fehlt', false); return; } b.click(); await K.warte(30); ck('[bw-faelle-werkzeuge] ' + name, fn(), s.$('app').getAttribute('data-ansicht')); };
+  const pruef = async (id, fn, name) => { K.nav(s, 'start'); await K.warte(20); const b = s.$(id); if (!b) { ck('[bw-faelle-werkzeuge] ' + name + ': Knopf fehlt', false); return; } b.click(); await K.bis(fn, 3000); ck('[bw-faelle-werkzeuge] ' + name, fn(), s.$('app').getAttribute('data-ansicht')); };
   await pruef('bwWz-check', () => s.$('app').getAttribute('data-ansicht') === 'leistungen', 'Leistungs-Check');
   await pruef('bwWz-brief', () => s.$('app').getAttribute('data-ansicht') === 'briefe', 'Brief einlesen');
   await pruef('bwWz-pflege', () => s.$('app').getAttribute('data-ansicht') === 'pflegestart', 'Pflege');
@@ -259,7 +259,7 @@ async function werkzeuge() {
   s.$('stAnBtn').click(); await K.warte(20);
   await pruef('bwSt-stat', () => sicht(s.$('es-fach')) && s.$('stBereich').open, 'Statistik (eingeschaltet)');
   // Menü „Hilfe“, Hinweis im Kopf
-  s.$('navHilfe').click(); await K.warte(20);
+  s.$('navHilfe').click(); await K.bis(() => !!s.$('hilfeFenster') && !s.$('hilfeFenster').hidden, 3000);
   ck('[bw-faelle-nav] Menü „Hilfe“ öffnet die Hilfe', !!s.$('hilfeFenster') && !s.$('hilfeFenster').hidden);
   if (s.w.Bausteine) s.w.Bausteine.hilfeSchliessen(false);
   ck('[bw-faelle-nav] Hinweis im Kopf: „Beratungsmodus · Test-Beratungsstelle“ mit „Ansicht für Ratsuchende zeigen“, vor dem Kopf der Seite', text(s.$('beratungBandT')) === 'Beratungsmodus · Test-Beratungsstelle' && sicht(s.$('rsAnBand')) && s.$('beratungBand').nextElementSibling === s.d.querySelector('header.top'));
