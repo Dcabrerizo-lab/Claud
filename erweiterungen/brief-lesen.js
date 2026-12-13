@@ -532,7 +532,10 @@ const BriefLesen = (function () {
       // Bedarf. Keine Werte für das Nachrechnen der Bewilligung (Fototest 03.12.2026); der Gesamtbetrag der Erstattung nur als Hinweis.
       for (const id of Object.keys(out.felder)) if (/^bs-b-|^bs-heiz$/.test(id)) delete out.felder[id];
       // auch im Satz: „Die … Leistungen in Höhe von 1.240,00 Euro sind von Ihnen zu erstatten“ (Muster 20; Vertriebsreife-Prüfung 13.12.2026)
-      const er = nach(zz, [/Erstattungsbetrag|zu erstattende[rn]? (?:Gesamt)?betrag|(?:insgesamt|Gesamtbetrag)[^\n]{0,20}zu erstatten|Erstattungsforderung/i, /in Höhe von(?=[^\n]{0,60}\b(?:zu erstatten|zurückzuzahlen|zurückzuerstatten)\b)/i]);
+      // Vorrang für die ausdrücklichen Stichwörter (opt.vor): Steht davor ein Monatsbetrag im Satz („Für August … in Höhe von 415,00 Euro zu
+      // erstatten“), zählt der Gesamtbetrag. „nicht zu erstatten“ / „nicht zurückzuzahlen“ ist keine Rückforderung (Zweitprüfung 13.12.2026).
+      const erStich = [/Erstattungsbetrag|zu erstattende[rn]? (?:Gesamt)?betrag|(?:insgesamt|Gesamtbetrag)[^\n]{0,20}zu erstatten|Erstattungsforderung/i];
+      const er = nach(zz, [/in Höhe von(?=[^\n]{0,60}\b(?:zu erstatten|zurückzuzahlen|zurückzuerstatten)\b)/i], { vor: erStich, ohne: [/\b(?:nicht|kein(?:e|en)?)\b[^\n]{0,20}\b(?:zu erstatten|zurückzuzahlen|zurückzuerstatten|Erstattung)/i] });
       if (er != null && er > 0) out.erstattung = er;
     } else if (out.art === 'jc' || out.art === 'sa') bestaetigt = tabellePruefen(out, zz, zeile, vorn, text, naechste, cent, !!opt.foto);
     // Foto (opt.foto, src/app.js): Die Texterkennung trennt Bezeichnungen und Beträge in Blöcke und Spalten (ML Kit, Fototest 03.12.2026:
