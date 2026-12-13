@@ -125,10 +125,10 @@
   // Plausibilität bei Texterkennung aus einem Foto: welche erkannten Werte unsicher sind.
   // Spannen sind keine Rechtsgrenzen, nur grobe Grenzen für Monatsbeträge, außerhalb derer ein Lesefehler wahrscheinlich ist.
   const SPANNE = { 'bs-b-regel': [100, 8000], 'bs-b-ae': [0, 2000], 'bs-b-schw': [0, 1500], 'bs-b-ww': [0, 500], 'bs-b-kdu': [0, 6000], 'bs-b-eink': [0, 15000], 'bs-b-kg': [0, 4000], 'bs-b-zahl': [0, 15000],
-    'bs-miete': [30, 6000], 'bs-heiz': [0, 1500], 'ga-b-regel': [100, 3000], 'ga-b-g': [0, 500], 'ga-b-ww': [0, 200], 'ga-b-kdu': [0, 4000], 'ga-b-eink': [0, 8000], 'ga-b-zahl': [0, 8000], 'ga-miete': [30, 4000], 'ga-heiz': [0, 1000],
+    'bs-miete': [30, 6000], 'bs-heiz': [0, 1500], 'bs-b-miete': [0, 6000], 'bs-b-heiz': [0, 1500], 'ga-b-miete': [0, 4000], 'ga-b-heiz': [0, 1000], 'wg-b-kalt': [30, 6000], 'kz-b-wohn': [30, 6000], 'ga-b-regel': [100, 3000], 'ga-b-g': [0, 500], 'ga-b-ww': [0, 200], 'ga-b-kdu': [0, 4000], 'ga-b-eink': [0, 8000], 'ga-b-zahl': [0, 8000], 'ga-miete': [30, 4000], 'ga-heiz': [0, 1000],
     'wg-b-miete': [30, 4000], 'wg-b-eink': [0, 15000], 'wg-b-wg': [1, 3000], 'wg-kalt': [30, 6000], 'wg-n': [1, 20], 'kz-b-bedarf': [100, 8000], 'kz-b-eink': [0, 15000], 'kz-b-kiz': [1, 4000], 'kz-wohn': [30, 6000],
     'nk-voraus': [0, 30000], 'nk-heiz': [0, 15000], 'nk-wfl': [5, 500], 'nk-gfl': [5, 200000] };
-  const DATUM_FELD = { jc: 'bs-datum', sa: 'ga-datum', wg: 'wg-datum', fk: 'kz-datum' };
+  const DATUM_FELD = { jc: 'bs-datum', sa: 'ga-datum', wg: 'wg-datum', fk: 'kz-datum', pk: 'pf-datum' };
   const isoGut = (s) => { if (!/^\d{4}-\d\d-\d\d$/.test(String(s || ''))) return false; const d = new Date(s + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
   function unsichereFelder(art, r, quelle, jetzt) {
     const aus = new Set(), f = Object.assign({}, (r && r.felder) || {});
@@ -805,10 +805,27 @@ Ergebnis: Pflegegrad 2`;
   // ---------------- Bescheid Grundsicherungsgeld ----------------
   let pz = 0;
   // werte.hh: Zeile aus dem Leistungs-Check (zählt als Person, auch wenn das Alter noch fehlt); werte.gruppe: Altersgruppe als Hinweis im leeren Feld
-  const GRUPPE = { u6: '0–5', '6bis13': '6–13', '14plus': '14–24' };
+  const GRUPPE = { u6: '0–5', '6bis13': '6–13', '14plus': '14–17' }; // Check: „unter 6“, „14 bis 17“ (src/lang/de.json kids6/kids14)
+  // Kinder mit Altersgruppe aus dem Check, aber ohne genaues Alter (Prozesstest 13.12.2026: nicht neu abfragen): SoLo rechnet mit jedem Alter,
+  // bei dem sich innerhalb der Gruppe etwas ändern kann (Grenzen 7 und 16 beim Mehrbedarf für Alleinerziehende, sonst 6, 14, 18).
+  // Kommt bei allen dasselbe heraus, reicht die Gruppe; sonst fragt SoLo nach dem genauen Alter. Kein geratenes Alter im Feld.
+  const GR_KAND = { u6: [3], '6bis13': [6, 7], '14plus': [14, 16] };
+  const ALTER_GENAU = 'genaues Alter der Kinder, von denen nur die Altersgruppe bekannt ist (davon hängt hier ein Betrag ab)';
+  const fpVon = (r) => JSON.stringify([(r.posten || []).map((p) => [p.key, p.erwartet, p.erwartetAlt, p.wirkung, p.grund]), r.zahlbetrag || null, r.hinweise || null, r.erwartet ? r.erwartet.zahlbetrag : null, r.rechnung ? r.rechnung.kiz : null]);
+  function gruppenAlter(e, kinderVon, fp) {
+    const kinder = kinderVon(e);
+    const offen = kinder.map((k, i) => (k.alter === '' && GR_KAND[k.gruppe] ? i : -1)).filter((i) => i >= 0);
+    if (!offen.length) return { e, n: 0, unklar: false };
+    let kombis = [[]];
+    for (const i of offen) { kombis = kombis.flatMap((k) => GR_KAND[kinder[i].gruppe].map((a) => k.concat([a]))); if (kombis.length > 64) return { e, n: offen.length, unklar: true }; }
+    const mit = (alt) => { const k2 = JSON.parse(JSON.stringify(e)); const kk = kinderVon(k2); offen.forEach((i, j) => { kk[i].alter = alt[j]; }); return k2; };
+    let ref = null;
+    for (const a of kombis) { const x = fp(mit(a)); if (ref === null) ref = x; else if (x !== ref) return { e, n: offen.length, unklar: true }; }
+    return { e: mit(kombis[0]), n: offen.length, unklar: false };
+  }
   function personZeile(rolle, werte) {
     pz++; const n = pz; werte = werte || {};
-    const tr = h('tr', { 'data-rolle': rolle, 'data-hh': werte.hh ? '1' : null },
+    const tr = h('tr', { 'data-rolle': rolle, 'data-hh': werte.hh ? '1' : null, 'data-gruppe': rolle === 'kind' && GR_KAND[werte.gruppe] ? werte.gruppe : null },
       h('td', { text: rolle === 'erw' ? 'Erwachsen' : 'Kind' }),
       h('td', {}, h('input', { type: 'number', min: '0', max: '99', id: `bp-alter-${n}`, 'aria-label': `Person ${n}: Alter`, value: werte.alter != null ? werte.alter : '', placeholder: GRUPPE[werte.gruppe] || null })),
       ...['brutto', 'netto', 'sonstiges'].map((f) => h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `bp-${f}-${n}`, 'aria-label': `Person ${n}: ${f === 'sonstiges' ? 'anderes Einkommen (z. B. Unterhalt, Rente)' : 'Lohn ' + f}`, value: werte[f] || '' }))),
@@ -821,10 +838,17 @@ Ergebnis: Pflegegrad 2`;
   // Partner bzw. Kind mitgerechnet (z. B. Regelbedarfe für zwei statt für eine Person). Fehlendes Alter bleibt leer (kein geratener Wert).
   const zeileLeer = (tr) => !tr.dataset.hh && [...tr.querySelectorAll('input')].every((el) => (el.type === 'checkbox' ? !el.checked : el.value === ''));
   function leseBescheid() {
-    const personen = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return { rolle: tr.dataset.rolle, alter: i[0].value === '' ? '' : +i[0].value, brutto: +i[1].value || 0, netto: +i[2].value || 0, sonstiges: +i[3].value || 0, schwanger: i[4].checked }; });
+    const personen = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return { rolle: tr.dataset.rolle, alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', brutto: +i[1].value || 0, netto: +i[2].value || 0, sonstiges: +i[3].value || 0, schwanger: i[4].checked }; });
     const leereZeilen = personen.length ? [...$('bs-personen').children].filter(zeileLeer).length : 0;
     return { personen, leereZeilen, warmwasserDezentral: $('bs-ww').checked, miete: { tatsaechlich: wert('bs-miete'), heizung: wert('bs-heiz') },
-      bescheid: { regel: wert('bs-b-regel'), mehrAE: wert('bs-b-ae'), mehrSchwanger: wert('bs-b-schw'), mehrWW: wert('bs-b-ww'), kdu: wert('bs-b-kdu'), einkommen: wert('bs-b-eink'), kindergeld: wert('bs-b-kg'), zahlbetrag: wert('bs-b-zahl') } };
+      bescheid: { regel: wert('bs-b-regel'), mehrAE: wert('bs-b-ae'), mehrSchwanger: wert('bs-b-schw'), mehrWW: wert('bs-b-ww'), kdu: wert('bs-b-kdu'), unterkunft: wert('bs-b-miete'), heizung: wert('bs-b-heiz'), einkommen: wert('bs-b-eink'), kindergeld: wert('bs-b-kg'), zahlbetrag: wert('bs-b-zahl') } };
+  }
+  // Angaben für Ergebnis und Widerspruch: fehlt (Liste) und e mit dem Alter aus der Altersgruppe, wenn sie für die Rechnung reicht
+  function bescheidStand() {
+    const roh = leseBescheid(), f = fehltSGB2(roh);
+    if (f.length) return { e: roh, fehlt: f, n: 0 };
+    const g = gruppenAlter(roh, (x) => x.personen.filter((p) => p.rolle !== 'erw'), (x) => fpVon(BescheidSGB2.pruefe(x, Rules)));
+    return g.unklar ? { e: roh, fehlt: [ALTER_GENAU], n: 0 } : { e: g.e, fehlt: [], n: g.n };
   }
   const WIRK = { passt: 'passt', zuWenig: 'zu deinen Lasten', zuViel: 'zu deinen Gunsten', pruefen: 'bitte prüfen', fehlt: 'nicht eingetragen' };
   // Ergebnis als Karten: je Abweichung eine Karte (Bescheid, nach SoLo, Grund, Paragraf); was passt, steht in einer Zeile;
@@ -835,19 +859,34 @@ Ergebnis: Pflegegrad 2`;
   const ZWISCHEN_DE = 'Im Bescheid ist {diff} mehr Einkommen im Monat angerechnet als bei einem Freibetrag von 30 % vom Bruttolohn. Zur Rechnung mit 30 % vom Netto passt es auch nicht. Wie das Sozialamt gerechnet hat, ist nicht klar. Frag beim Sozialamt nach oder lege vorsorglich innerhalb der Frist Widerspruch ein.';
   // Erwarteter Betrag als Text. An der 10-€-Grenze beim Wohngeld (erwartetAlt, bescheid-wg.js) sind zwei Beträge möglich: „0,00 € oder 10,00 €“.
   const eurE = (p) => (p.erwartetAlt != null ? tA('pb.oder', '{a} oder {b}', { a: eur(p.erwartet), b: eur(p.erwartetAlt) }) : eur(p.erwartet));
+  // Prüffragen an die Beratung (Profi-Ansicht): als Hinweis, nie im Schreiben an das Amt (Prozesstest 13.12.2026)
+  const FRAGEN_KOPF = 'Für die Beratung prüfen (steht nicht im Widerspruch):';
+  function fragenBox(fragen, id) {
+    if (!fragen || !fragen.length) return null;
+    return h('div', { class: 'note pp-fragen', id: id || null }, h('strong', { text: FRAGEN_KOPF }), h('ul', {}, fragen.map((f) => h('li', { text: f }))));
+  }
+  // Nach „Widerspruch erstellen“ (Profi): die Prüffragen der Gründe, die im Schreiben stehen, unter dem Text
+  function widFragen(p, r, punkte) {
+    const alt = $(p + '-wid-fragen'); if (alt) alt.remove();
+    if (!profi() || !punkte || !punkte.length) return;
+    const fr = [...new Set((r.gruende || []).flatMap((g) => g.fragen || []))];
+    const box = fragenBox(fr, p + '-wid-fragen'); if (!box) return;
+    $(p + '-wid-copy').closest('.btns').insertAdjacentElement('afterend', box);
+  }
   function abweichungsKarten(box, r, label) {
     const grundVon = (p) => (p.tKey ? tA(p.tKey, p.tKey === 'bp.sa.zwischen' ? ZWISCHEN_DE : NETTO_FREI_DE, p.tP) : p.grund) || ((r.gruende || []).find((g) => g.key === p.key) || {}).grund || '';
     const ab = r.posten.filter((p) => p.wirkung === 'zuWenig' || p.wirkung === 'pruefen');
     for (const p of ab) {
       box.append(h('div', { class: 'opt abw' },
         h('div', { class: 'abw-kopf' }, h('strong', { text: p.name }), h('span', { class: 'pill ' + p.wirkung, text: WIRK[p.wirkung] })),
-        h('p', {}, `Im Bescheid: ${p.bescheid == null ? 'nicht eingetragen' : eur(p.bescheid)} · Nach SoLo: ${eurE(p)}`),
+        h('p', {}, p.eigen ? `Im Bescheid: ${p.bescheid == null ? 'nicht eingetragen' : eur(p.bescheid)} · Deine Angabe: ${eur(p.erwartet)}` : `Im Bescheid: ${p.bescheid == null ? 'nicht eingetragen' : eur(p.bescheid)} · Nach SoLo: ${eurE(p)}`),
         grundVon(p) ? h('p', { class: 'small', text: grundVon(p) }) : null,
-        p.recht ? h('p', { class: 'small muted', text: p.recht }) : null));
+        p.recht ? h('p', { class: 'small muted', text: p.recht }) : null,
+        fragenBox(p.fragen)));
     }
     const ok = r.posten.filter((p) => p.wirkung === 'passt' || p.wirkung === 'zuViel').map((p) => p.name);
     if (ok.length) box.append(h('p', { class: 'small', text: (ab.length ? 'Passt: ' : 'Alles passt: ') + ok.join(', ') + '.' }));
-    const tb = h('tbody', {}, r.posten.map((p) => h('tr', {}, h('td', {}, p.name, p.recht ? h('span', { class: 'amt small muted', text: ' ' + p.recht }) : null), h('td', { class: 'z', text: eurE(p) }), h('td', { class: 'z', text: p.bescheid == null ? '–' : eur(p.bescheid) }), h('td', {}, h('span', { class: 'pill ' + p.wirkung, text: WIRK[p.wirkung] })))));
+    const tb = h('tbody', {}, r.posten.map((p) => h('tr', {}, h('td', {}, p.name, p.recht ? h('span', { class: 'amt small muted', text: ' ' + p.recht }) : null), h('td', { class: 'z', text: p.eigen ? eur(p.erwartet) + ' (deine Angabe)' : eurE(p) }), h('td', { class: 'z', text: p.bescheid == null ? '–' : eur(p.bescheid) }), h('td', {}, h('span', { class: 'pill ' + p.wirkung, text: WIRK[p.wirkung] })))));
     box.append(h('details', {}, h('summary', { text: 'Alle Posten im Vergleich' }), h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': label }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Posten' }), h('th', { class: 'z', text: 'nach SoLo' }), h('th', { class: 'z', text: 'im Bescheid' }), h('th', { text: 'Bewertung' }))), tb))));
   }
   // ---------------- Privatansicht (ohne Profi-Lizenz) ----------------
@@ -858,7 +897,7 @@ Ergebnis: Pflegegrad 2`;
   function berWeg(p) { const b = $(p + '-ber'); if (!b || b.hidden) return; b.hidden = true; $(p + '-ber-text').hidden = true; $(p + '-ber-text').value = ''; $(p + '-ber-copy').hidden = true; $(p + '-ber-msg').textContent = ''; }
   function berListe(p, r, ab) {
     const ta = $(p + '-ber-text'); if (!ta) return;
-    const form = (x) => ({ name: x.name, bescheid: x.bescheid, erwartet: x.erwartet, erwartetAlt: x.erwartetAlt, recht: x.recht });
+    const form = (x) => ({ name: x.name, bescheid: x.bescheid, erwartet: x.erwartet, erwartetAlt: x.erwartetAlt, recht: x.recht, eigen: !!x.eigen });
     ta.value = Widerspruch.beratungsliste({ art: BER_ART[p], bescheidDatum: $(p + '-datum') ? $(p + '-datum').value : '', heute: heute(), posten: ab.map(form), alle: r.posten.map(form), grenzen: r.grenzen, eur });
     $(p + '-ber').hidden = false; ta.hidden = false; $(p + '-ber-copy').hidden = false;
     ta.scrollIntoView({ block: 'center' });
@@ -881,8 +920,10 @@ Ergebnis: Pflegegrad 2`;
       box.append(h('p', { class: 'pb-h' }, h('strong', { text: tA('pb.h', 'An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen.') })),
         h('ul', { class: 'pb-liste' }, ab.map((x) => h('li', {}, h('strong', { text: x.name }), h('br'),
           tA('pb.bescheid', 'Im Bescheid: {wert}', { wert: x.bescheid == null ? tA('pb.nicht', 'nicht eingetragen') : eur(x.bescheid) }), ' · ',
-          tA('pb.rechnung', 'Allgemeine Rechnung: {wert}', { wert: eurE(x) }),
+          x.eigen ? tA('pb.eigen', 'Deine Angabe: {wert}', { wert: eur(x.erwartet) }) : tA('pb.rechnung', 'Allgemeine Rechnung: {wert}', { wert: eurE(x) }),
           beratungAn() && x.recht ? h('span', { class: 'amt small muted', text: ' ' + x.recht }) : null))));
+      // Eigene Angabe und Bescheid verschieden (Miete, Heizung, Wohnkosten): neutraler Hinweis, keine Bewertung
+      if (ab.some((x) => x.eigen)) box.append(h('p', { class: 'note pb-eigen', 'data-t': 'pb.eigen.t', text: tA('pb.eigen.t', 'Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.') }));
     } else box.append(h('p', { class: 'pb-h', text: tA('pb.keine', 'Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle.') }));
     box.append(h('div', { class: 'btns' },
       ab.length ? h('button', { type: 'button', class: 'btn primary', id: p + '-ber-mach', text: tA('pb.ber.btn', 'Liste für die Beratung'), onclick: () => berListe(p, r, ab) }) : null,
@@ -908,9 +949,9 @@ Ergebnis: Pflegegrad 2`;
     if (!e.personen.length) f.push('Personen der Bedarfsgemeinschaft');
     // Leere Zeile: zählt nicht mit, kann aber ein Partner ohne Einkommen sein – darum erst ausfüllen (Alter) oder mit × entfernen
     if (e.leereZeilen) f.push('Angaben in der leeren Personenzeile (z. B. das Alter eintragen oder die Zeile mit × entfernen)');
-    if (kinder.some((p) => p.alter === '')) f.push('Alter jedes Kindes');
+    if (kinder.some((p) => p.alter === '' && !GR_KAND[p.gruppe])) f.push('Alter jedes Kindes');
     if (!kinder.length && (b.kindergeld > 0 || b.mehrAE > 0)) f.push('Kinder (im Bescheid stehen Kindergeld oder Mehrbedarf für Alleinerziehende)');
-    if (da(b.kdu) || da(b.zahlbetrag)) {
+    if (da(b.kdu) || da(b.zahlbetrag) || da(b.unterkunft) || da(b.heizung)) {
       if (!da(e.miete.tatsaechlich)) f.push('Miete');
       if (!da(e.miete.heizung)) f.push('Heizkosten (0, wenn keine)');
     }
@@ -920,10 +961,11 @@ Ergebnis: Pflegegrad 2`;
   }
   function zeigeBescheid() {
     const box = $('bs-erg'); box.replaceChildren();
-    if (erkOffen.bs) erkFehlt('bs', fehltSGB2(leseBescheid())); if (erkSperre('bs', box)) return;
-    const e = leseBescheid();
+    const st = bescheidStand(); $('bs-alter-info').hidden = !st.n;
+    if (erkOffen.bs) erkFehlt('bs', st.fehlt); if (erkSperre('bs', box)) return;
+    const e = st.e;
     if (!e.personen.length) { box.append(h('p', { text: 'Bitte zuerst die Personen eintragen.' })); return; }
-    if (fehltNoch(box, fehltSGB2(e))) return;
+    if (fehltNoch(box, st.fehlt)) return;
     const r = BescheidSGB2.pruefe(e, Rules);
     box.append(h('h2', { text: 'Ergebnis' }));
     r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t })));
@@ -954,11 +996,11 @@ Ergebnis: Pflegegrad 2`;
   const pbWid = () => tA('pb.wid.t', 'Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach.');
   function macheBescheidWiderspruch(opt) {
     if (erkOffen.bs) { $('bs-frist').textContent = erkWarte(); return; }
-    const e = leseBescheid(), fehlt = fehltSGB2(e);
+    const st = bescheidStand(), e = st.e, fehlt = st.fehlt;
     const r = BescheidSGB2.pruefe(e, Rules), punkte = widPunkte(r, fehlt);
     const t = Widerspruch.text(Object.assign({ art: 'sgb2', absender: { name: $('bs-name').value.trim(), strasse: $('bs-anschrift').value.trim(), ort: $('bs-ort').value.trim() }, stelle: { name: $('bs-jc').value.trim() }, bescheidDatum: $('bs-datum').value, zeichen: $('bs-bg').value.trim(), heute: heute(), punkte, akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('bs', $('bs-datum').value, opt)));
     $('bs-wid-text').value = t; $('bs-wid-text').hidden = false; $('bs-wid-copy').hidden = false;
-    widHinweis('bs', r, fehlt, $('bs-datum').value);
+    widHinweis('bs', r, fehlt, $('bs-datum').value); widFragen('bs', r, punkte);
     merkKnopf('bs', widEintrag('jc', $('bs-datum').value));
     if (opt && opt.ue === true) $('bs-wid-text').scrollIntoView({ block: 'center' });
   }
@@ -968,11 +1010,11 @@ Ergebnis: Pflegegrad 2`;
     const zwei = $('ga-zahl').value === '2';
     const person = (i) => ({ renteNetto: +$('ga-rente' + i).value || 0, renteBrutto: +$('ga-brutto' + i).value || 0, zusatzRente: +$('ga-zus' + i).value || 0, lohnNetto: +$('ga-lohn' + i).value || 0, lohnBrutto: +$('ga-lohnb' + i).value || 0, sonstiges: +$('ga-sonst' + i).value || 0, versicherungen: +$('ga-vers' + i).value || 0, grundrente33: $('ga-gr' + i).checked, mzG: $('ga-g' + i).checked });
     return { personen: zwei ? [person(1), person(2)] : [person(1)], warmwasserDezentral: $('ga-ww').checked, miete: { tatsaechlich: wert('ga-miete'), heizung: wert('ga-heiz') },
-      bescheid: { regel: wert('ga-b-regel'), mehrG: wert('ga-b-g'), mehrWW: wert('ga-b-ww'), kdu: wert('ga-b-kdu'), einkommen: wert('ga-b-eink'), zahlbetrag: wert('ga-b-zahl') } };
+      bescheid: { regel: wert('ga-b-regel'), mehrG: wert('ga-b-g'), mehrWW: wert('ga-b-ww'), kdu: wert('ga-b-kdu'), unterkunft: wert('ga-b-miete'), heizung: wert('ga-b-heiz'), einkommen: wert('ga-b-eink'), zahlbetrag: wert('ga-b-zahl') } };
   }
   function fehltGSA(e) {
     const b = e.bescheid, f = [];
-    if (da(b.kdu) || da(b.zahlbetrag)) { if (!da(e.miete.tatsaechlich)) f.push('Miete'); if (!da(e.miete.heizung)) f.push('Heizkosten (0, wenn keine)'); }
+    if (da(b.kdu) || da(b.zahlbetrag) || da(b.unterkunft) || da(b.heizung)) { if (!da(e.miete.tatsaechlich)) f.push('Miete'); if (!da(e.miete.heizung)) f.push('Heizkosten (0, wenn keine)'); }
     if (b.einkommen > 0 && !e.personen.some((p) => p.renteNetto || p.zusatzRente || p.lohnNetto || p.sonstiges)) f.push('Rente oder anderes Einkommen (im Bescheid wird Einkommen angerechnet)');
     return f;
   }
@@ -995,10 +1037,10 @@ Ergebnis: Pflegegrad 2`;
   }
   function macheGSAWiderspruch(opt) {
     if (erkOffen.ga) { $('ga-frist').textContent = erkWarte(); return; }
-    const e = leseGSA(), fehlt = fehltGSA(e), r = BescheidGSA.pruefe(e, Rules);
-    const t = Widerspruch.text(Object.assign({ art: 'gsa', absender: { name: $('ga-name').value.trim(), strasse: $('ga-anschrift').value.trim(), ort: $('ga-ort').value.trim() }, stelle: { name: $('ga-stelle').value.trim() }, bescheidDatum: $('ga-datum').value, zeichen: $('ga-az').value.trim(), heute: heute(), punkte: widPunkte(r, fehlt), akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('ga', $('ga-datum').value, opt)));
+    const e = leseGSA(), fehlt = fehltGSA(e), r = BescheidGSA.pruefe(e, Rules), punkte = widPunkte(r, fehlt);
+    const t = Widerspruch.text(Object.assign({ art: 'gsa', absender: { name: $('ga-name').value.trim(), strasse: $('ga-anschrift').value.trim(), ort: $('ga-ort').value.trim() }, stelle: { name: $('ga-stelle').value.trim() }, bescheidDatum: $('ga-datum').value, zeichen: $('ga-az').value.trim(), heute: heute(), punkte, akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('ga', $('ga-datum').value, opt)));
     $('ga-wid-text').value = t; $('ga-wid-text').hidden = false; $('ga-wid-copy').hidden = false;
-    widHinweis('ga', r, fehlt, $('ga-datum').value);
+    widHinweis('ga', r, fehlt, $('ga-datum').value); widFragen('ga', r, punkte);
     merkKnopf('ga', widEintrag('sa', $('ga-datum').value));
     if (opt && opt.ue === true) $('ga-wid-text').scrollIntoView({ block: 'center' });
   }
@@ -1034,11 +1076,11 @@ Ergebnis: Pflegegrad 2`;
       return m;
     });
     return { personen: +$('wg-n').value || 1, stufe: +$('wg-stufe').value, bruttokalt: +$('wg-kalt').value || 0, schwerbehindert: +$('wg-sb').value || 0, alleinerziehend: $('wg-ae').checked, mitglieder,
-      bescheid: { miete: wert('wg-b-miete'), einkommen: wert('wg-b-eink'), wohngeld: wert('wg-b-wg') } };
+      bescheid: { miete: wert('wg-b-miete'), einkommen: wert('wg-b-eink'), wohngeld: wert('wg-b-wg'), bruttokalt: wert('wg-b-kalt') } };
   }
   function fehltWG(e) {
     const b = e.bescheid, f = [];
-    if ((da(b.miete) || da(b.wohngeld)) && $('wg-kalt').value === '') f.push('Miete ohne Heizung');
+    if ((da(b.miete) || da(b.wohngeld) || da(b.bruttokalt)) && $('wg-kalt').value === '') f.push('Miete ohne Heizung');
     if (b.einkommen > 0 && !e.mitglieder.some((m) => m.brutto || m.unterhalt)) f.push('Einkommen im Haushalt (im Bescheid steht ein Gesamteinkommen)');
     return f;
   }
@@ -1068,10 +1110,10 @@ Ergebnis: Pflegegrad 2`;
   const WG_KLAGE = 'Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids.';
   function macheWGWiderspruch(opt) {
     if (erkOffen.wg) { $('wg-frist').textContent = erkWarte(); return; }
-    const e = leseWG(), fehlt = fehltWG(e), r = BescheidWG.pruefe(e, Rules);
-    const t = Widerspruch.text(Object.assign({ art: 'wohngeld', absender: { name: $('wg-name').value.trim(), strasse: $('wg-anschrift').value.trim(), ort: $('wg-ort').value.trim() }, stelle: { name: $('wg-stelle').value.trim() }, bescheidDatum: $('wg-datum').value, zeichen: $('wg-az').value.trim(), heute: heute(), punkte: widPunkte(r, fehlt), fristwahrend: !profi() }, widArt('wg', $('wg-datum').value, opt)));
+    const e = leseWG(), fehlt = fehltWG(e), r = BescheidWG.pruefe(e, Rules), punkte = widPunkte(r, fehlt);
+    const t = Widerspruch.text(Object.assign({ art: 'wohngeld', absender: { name: $('wg-name').value.trim(), strasse: $('wg-anschrift').value.trim(), ort: $('wg-ort').value.trim() }, stelle: { name: $('wg-stelle').value.trim() }, bescheidDatum: $('wg-datum').value, zeichen: $('wg-az').value.trim(), heute: heute(), punkte, fristwahrend: !profi() }, widArt('wg', $('wg-datum').value, opt)));
     $('wg-wid-text').value = t; $('wg-wid-text').hidden = false; $('wg-wid-copy').hidden = false;
-    widHinweis('wg', r, fehlt, $('wg-datum').value, ' ' + tA('fri.wid.wg', WG_KLAGE));
+    widHinweis('wg', r, fehlt, $('wg-datum').value, ' ' + tA('fri.wid.wg', WG_KLAGE)); widFragen('wg', r, punkte);
     merkKnopf('wg', widEintrag('wg', $('wg-datum').value));
     if (opt && opt.ue === true) $('wg-wid-text').scrollIntoView({ block: 'center' });
   }
@@ -1080,8 +1122,8 @@ Ergebnis: Pflegegrad 2`;
   let kz = 0;
   function kzKind(w) {
     kz++; const n = kz; w = w || {};
-    const tr = h('tr', {},
-      h('td', {}, h('input', { type: 'number', min: '0', max: '24', step: '1', inputmode: 'numeric', id: `kk-a-${n}`, 'aria-label': `Kind ${n}: Alter`, value: w.alter != null ? w.alter : '' })),
+    const tr = h('tr', { 'data-gruppe': GR_KAND[w.gruppe] ? w.gruppe : null },
+      h('td', {}, h('input', { type: 'number', min: '0', max: '24', step: '1', inputmode: 'numeric', id: `kk-a-${n}`, 'aria-label': `Kind ${n}: Alter`, value: w.alter != null ? w.alter : '', placeholder: GRUPPE[w.gruppe] || null })),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `kk-u-${n}`, 'aria-label': `Kind ${n}: Unterhalt oder Unterhaltsvorschuss im Monat`, value: w.unterhalt || '' })),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `kk-e-${n}`, 'aria-label': `Kind ${n}: eigenes Einkommen im Monat`, value: w.eigenes || '' })),
       h('td', {}, h('button', { type: 'button', class: 'btn', 'aria-label': `Kind ${n} entfernen`, onclick: () => { tr.remove(); zeigeKiZ(); } }, '×')));
@@ -1091,24 +1133,32 @@ Ergebnis: Pflegegrad 2`;
     const zwei = $('kz-zahl').value === '2';
     const eltern = [{ brutto: +$('kz-b1').value || 0, netto: +$('kz-n1').value || 0 }];
     if (zwei) eltern.push({ brutto: +$('kz-b2').value || 0, netto: +$('kz-n2').value || 0 });
-    const kinder = [...$('kz-kinder').children].map((tr) => { const i = tr.querySelectorAll('input'); return { alter: i[0].value === '' ? 5 : +i[0].value, unterhalt: +i[1].value || 0, eigenes: +i[2].value || 0 }; });
-    return { eltern, kinder, wohnkosten: +$('kz-wohn').value || 0, datum: isoGut($('kz-datum').value) ? $('kz-datum').value : '', bescheid: { bedarf: wert('kz-b-bedarf'), einkommen: wert('kz-b-eink'), kiz: wert('kz-b-kiz') } };
+    // Alter leer bleibt leer (kein geratenes Alter); mit Altersgruppe aus dem Check rechnet kizStand, wenn die Gruppe reicht
+    const kinder = [...$('kz-kinder').children].map((tr) => { const i = tr.querySelectorAll('input'); return { alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', unterhalt: +i[1].value || 0, eigenes: +i[2].value || 0 }; });
+    return { eltern, kinder, wohnkosten: +$('kz-wohn').value || 0, datum: isoGut($('kz-datum').value) ? $('kz-datum').value : '', bescheid: { bedarf: wert('kz-b-bedarf'), einkommen: wert('kz-b-eink'), kiz: wert('kz-b-kiz'), wohnkosten: wert('kz-b-wohn') } };
+  }
+  function kizStand() {
+    const roh = leseKiZ(), f = fehltKiZ(roh);
+    if (f.length) return { e: roh, fehlt: f, n: 0 };
+    const g = gruppenAlter(roh, (x) => x.kinder, (x) => fpVon(BescheidKiZ.pruefe(x, Rules)));
+    return g.unklar ? { e: roh, fehlt: [ALTER_GENAU], n: 0 } : { e: g.e, fehlt: [], n: g.n };
   }
   function fehltKiZ(e) {
     const b = e.bescheid, f = [];
     if (!e.kinder.length) f.push('Kinder');
-    if ([...$('kz-kinder').children].some((tr) => tr.querySelector('input').value === '')) f.push('Alter jedes Kindes');
-    if ((da(b.bedarf) || da(b.kiz)) && $('kz-wohn').value === '') f.push('Miete mit Heizung');
+    if (e.kinder.some((k) => k.alter === '' && !GR_KAND[k.gruppe])) f.push('Alter jedes Kindes');
+    if ((da(b.bedarf) || da(b.kiz) || da(b.wohnkosten)) && $('kz-wohn').value === '') f.push('Miete mit Heizung');
     if (b.einkommen > 0 && !e.eltern.some((x) => x.brutto || x.netto)) f.push('Lohn der Eltern (im Bescheid wird Einkommen angerechnet)');
     return f;
   }
   function zeigeKiZ() {
     for (const el of document.querySelectorAll('.kz-zwei')) el.hidden = $('kz-zahl').value !== '2';
     const box = $('kz-erg'); box.replaceChildren();
-    if (erkOffen.kz) erkFehlt('kz', fehltKiZ(leseKiZ())); if (erkSperre('kz', box)) return;
-    const e = leseKiZ();
+    const st = kizStand(); $('kz-alter-info').hidden = !st.n;
+    if (erkOffen.kz) erkFehlt('kz', st.fehlt); if (erkSperre('kz', box)) return;
+    const e = st.e;
     if (!e.kinder.length) { box.append(h('p', { text: 'Bitte zuerst die Kinder eintragen.' })); return; }
-    if (fehltNoch(box, fehltKiZ(e))) return;
+    if (fehltNoch(box, st.fehlt)) return;
     const r = BescheidKiZ.pruefe(e, Rules), q = r.rechnung;
     box.append(h('h2', { text: 'Ergebnis' }));
     if (!profi() && r.posten.length) { r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t }))); privatErgebnis(box, r, 'kz'); box.append(h('p', { class: 'small muted', text: r.grenzen })); return; }
@@ -1121,10 +1171,10 @@ Ergebnis: Pflegegrad 2`;
   }
   function macheKiZWiderspruch(opt) {
     if (erkOffen.kz) { $('kz-frist').textContent = erkWarte(); return; }
-    const e = leseKiZ(), fehlt = fehltKiZ(e), r = BescheidKiZ.pruefe(e, Rules);
-    const t = Widerspruch.text(Object.assign({ art: 'kiz', absender: { name: $('kz-name').value.trim(), strasse: $('kz-anschrift').value.trim(), ort: $('kz-ort').value.trim() }, stelle: { name: 'Familienkasse der Bundesagentur für Arbeit' }, bescheidDatum: $('kz-datum').value, zeichen: $('kz-kgnr').value.trim(), heute: heute(), punkte: widPunkte(r, fehlt), fristwahrend: !profi() }, widArt('kz', $('kz-datum').value, opt)));
+    const st = kizStand(), e = st.e, fehlt = st.fehlt, r = BescheidKiZ.pruefe(e, Rules), punkte = widPunkte(r, fehlt);
+    const t = Widerspruch.text(Object.assign({ art: 'kiz', absender: { name: $('kz-name').value.trim(), strasse: $('kz-anschrift').value.trim(), ort: $('kz-ort').value.trim() }, stelle: { name: 'Familienkasse der Bundesagentur für Arbeit' }, bescheidDatum: $('kz-datum').value, zeichen: $('kz-kgnr').value.trim(), heute: heute(), punkte, fristwahrend: !profi() }, widArt('kz', $('kz-datum').value, opt)));
     $('kz-wid-text').value = t; $('kz-wid-text').hidden = false; $('kz-wid-copy').hidden = false;
-    widHinweis('kz', r, fehlt, $('kz-datum').value);
+    widHinweis('kz', r, fehlt, $('kz-datum').value); widFragen('kz', r, punkte);
     merkKnopf('kz', widEintrag('fk', $('kz-datum').value));
     if (opt && opt.ue === true) $('kz-wid-text').scrollIntoView({ block: 'center' });
   }
@@ -1383,31 +1433,50 @@ Ergebnis: Pflegegrad 2`;
     }
     p.hidden = false;
   }
+  // Kennungen aus dem Brieflesen (eigene Felder) → Feld „im Bescheid“ (erweiterungen/vorschau.html)
+  const AUS_BESCHEID = { 'bs-miete': 'bs-b-miete', 'bs-heiz': 'bs-b-heiz', 'ga-miete': 'ga-b-miete', 'ga-heiz': 'ga-b-heiz', 'wg-kalt': 'wg-b-kalt', 'kz-wohn': 'kz-b-wohn' };
   // Für die App: erkannte Werte eines eingelesenen Briefs eintragen (erweiterungen/brief-lesen.js) und gelb markieren.
   // hh = Haushalt aus „Leistungen“: { erwachsene: [{ alter, brutto, netto }], kinder: [alter], miete, heiz, stufe, alleinerziehend }
   // Personen werden nur eingetragen, wenn dort noch nichts steht. Ergebnis: Zahl der übernommenen Werte aus dem Brief.
   window.PruefpaketLesen = {
     // quelle (optional): { foto: true bei Texterkennung aus einem Foto, unsicher: [Wörter, die die Erkennung als unsicher meldet] }
     fuelle(art, r, hh, quelle) {
+      // Eigene Angaben (Miete, Heizung, Wohnkosten) nie aus dem Bescheid füllen (Prozesstest 13.12.2026): Was erweiterungen/brief-lesen.js
+      // unter den Kennungen der eigenen Felder liefert, ist der Betrag des Bescheids und kommt in das Bescheid-Feld daneben.
+      if (r && r.felder) {
+        const um = (id) => AUS_BESCHEID[id] || id;
+        r = Object.assign({}, r, { felder: Object.fromEntries(Object.entries(r.felder).map(([id, v]) => [um(id), v])), unsicher: (r.unsicher || []).map(um) });
+      }
       for (const q of Object.keys(ERK)) erkFertig(q, q !== { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art]);
       let n = 0;
-      const setze = (id, v) => { const el = $(id); if (!el || v == null || v === '') return; el.value = v; el.classList.add('pp-erkannt'); n++; };
+      const setze = (id, v) => { const el = $(id); if (!el || v == null || v === '') return; el.value = v; el.classList.add('pp-erkannt'); el.dataset.ausBrief = '1'; n++; };
+      // Neuer Brief: Werte eines früher eingelesenen Briefs (gleiche Prüfung) weg, damit nichts Altes stehen bleibt (z. B. Mehrbedarf, den der
+      // neue Bescheid nicht mehr nennt). Eigene Eingaben ohne Brief bleiben (Prozesstest 13.12.2026).
+      const sek = { jc: 'p-bescheid', sa: 'p-gsa', wg: 'p-wg', fk: 'p-kiz' }[art];
+      if (r && sek && $(sek)) for (const el of $(sek).querySelectorAll('input[data-aus-brief]')) { el.value = ''; delete el.dataset.ausBrief; el.classList.remove('pp-erkannt', 'pp-unsicher'); }
       const leer = (id) => !$(id) || $(id).value === '';
       const fuellen = (id, v) => { if (leer(id) && v != null && v !== '' && v !== 0) $(id).value = v; };
       hh = hh || { erwachsene: [], kinder: [] };
       const erw = hh.erwachsene || [], kin = hh.kinder || [];
       // Nur leere Zeilen (z. B. die erste, leere Person) dürfen durch den Haushalt ersetzt werden
       const nurLeer = (tbody) => [...$(tbody).querySelectorAll('input[type="number"]')].every((el) => el.value === '');
+      // Erwerbseinkommen (Lohn, Werkstatt, selbstständig); ohne Art (ältere Aufrufe) wie bisher als Lohn
+      const erwerb = (p) => !p.art || p.art === 'lohn' || p.art === 'wfbm' || p.art === 'selbst';
       const kAlter = (k) => (k && typeof k === 'object' ? k.alter : k); // Kinder: { alter, gruppe } (Alter nur, wenn wirklich bekannt)
       if (art === 'jc' && erw.length && nurLeer('bs-personen')) {
         $('bs-personen').replaceChildren();
-        erw.forEach((p) => personZeile('erw', { alter: p.alter, brutto: p.brutto, netto: p.netto, hh: true }));
+        erw.forEach((p) => personZeile('erw', Object.assign({ alter: p.alter, hh: true }, erwerb(p) ? { brutto: p.brutto, netto: p.netto } : { sonstiges: p.netto })));
         kin.forEach((k) => personZeile('kind', { alter: kAlter(k), gruppe: k && k.gruppe, hh: true }));
         fuellen('bs-miete', hh.miete); fuellen('bs-heiz', hh.heiz); // miete: ohne Heizung (nur, wenn im Check Heizkosten stehen)
       }
       if (art === 'sa') {
         if (erw.length === 2) $('ga-zahl').value = '2';
         fuellen('ga-miete', hh.miete); fuellen('ga-heiz', hh.heiz);
+        // Einkommen aus dem Check (sonst neu einzugeben): Rente, Lohn, sonst „anderes Einkommen“ mit dem ausgezahlten Betrag
+        erw.slice(0, 2).forEach((p, i) => {
+          const k = i + 1;
+          if (p.art === 'rente') { fuellen('ga-rente' + k, p.netto); fuellen('ga-brutto' + k, p.brutto); } else if (erwerb(p)) { fuellen('ga-lohn' + k, p.netto); fuellen('ga-lohnb' + k, p.brutto); } else if (p.art && p.art !== 'ohne') fuellen('ga-sonst' + k, p.netto);
+        });
       }
       if (art === 'wg') {
         fuellen('wg-n', erw.length + kin.length || ''); fuellen('wg-kalt', hh.miete);
@@ -1415,14 +1484,22 @@ Ergebnis: Pflegegrad 2`;
         if (hh.alleinerziehend) $('wg-ae').checked = true;
         if (nurLeer('wg-mitglieder')) $('wg-mitglieder').replaceChildren();
         // Elterngeld aus dem Check: ausgezahlter Betrag, Basiselterngeld/ElterngeldPlus und Kinder dieser Geburt (p.eg); sonst wie bisher Lohn mit Brutto
-        if (!$('wg-mitglieder').children.length) erw.forEach((p) => { if (p.eg && p.eg.betrag) wgZeile({ art: 'eg', brutto: p.eg.betrag, egPlus: p.eg.plus, egKinder: p.eg.kinder }); else if (p.brutto) wgZeile({ art: 'lohn', brutto: p.brutto }); });
+        // Art aus dem Check (Rente nicht als Lohn mit 30 % Abzug); Pauschalabzug wie im Bescheid prüfen (Hinweis unter der Tabelle)
+        if (!$('wg-mitglieder').children.length) erw.forEach((p) => {
+          if (p.eg && p.eg.betrag) wgZeile({ art: 'eg', brutto: p.eg.betrag, egPlus: p.eg.plus, egKinder: p.eg.kinder });
+          else if (p.art === 'rente' && p.brutto) wgZeile({ art: 'rente', brutto: p.brutto, abzug: 10 });
+          else if (p.art === 'alg' && (p.brutto || p.netto)) wgZeile({ art: 'alg', brutto: p.brutto || p.netto, abzug: 0 });
+          else if (p.art === 'unt' && p.netto) wgZeile({ art: 'ohne', unterhalt: p.netto });
+          else if (p.brutto && (erwerb(p) || !p.art)) wgZeile({ art: 'lohn', brutto: p.brutto, abzug: p.art === 'wfbm' ? 10 : 30 });
+        });
       }
       if (art === 'fk') {
         if (erw.length === 2) $('kz-zahl').value = '2';
-        if (erw[0]) { fuellen('kz-b1', erw[0].brutto); fuellen('kz-n1', erw[0].netto); }
-        if (erw[1]) { fuellen('kz-b2', erw[1].brutto); fuellen('kz-n2', erw[1].netto); }
+        // Felder heißen „Lohn“: nur Erwerbseinkommen übernehmen (Rente, Arbeitslosengeld usw. nicht als Lohn)
+        if (erw[0] && erwerb(erw[0])) { fuellen('kz-b1', erw[0].brutto); fuellen('kz-n1', erw[0].netto); }
+        if (erw[1] && erwerb(erw[1])) { fuellen('kz-b2', erw[1].brutto); fuellen('kz-n2', erw[1].netto); }
         if (kin.length && nurLeer('kz-kinder')) $('kz-kinder').replaceChildren();
-        if (!$('kz-kinder').children.length) kin.forEach((k) => kzKind({ alter: kAlter(k) }));
+        if (!$('kz-kinder').children.length) kin.forEach((k) => kzKind({ alter: kAlter(k), gruppe: k && k.gruppe }));
         fuellen('kz-wohn', hh.warm); // Wohnkosten mit Heizung = Warmmiete aus dem Check
       }
       for (const [id, v] of Object.entries((r && r.felder) || {})) setze(id, v);
@@ -1442,6 +1519,13 @@ Ergebnis: Pflegegrad 2`;
       const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
       ({ jc: zeigeBescheid, sa: zeigeGSA, wg: zeigeWG, fk: zeigeKiZ, vm: zeigeNK }[art] || (() => {}))();
       return n;
+    },
+    // Aus „Meine Anträge“ (src/antraege.js, Knopf „Bescheid prüfen“): Datum des Bescheids, das der Nutzer dort eingetragen hat, nur in ein leeres Feld
+    datum(art, datum) {
+      const id = DATUM_FELD[art]; if (!id || !$(id) || !isoGut(datum) || $(id).value) return false;
+      $(id).value = datum; $(id).dispatchEvent(new Event('input', { bubbles: true }));
+      const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', pk: 'pf' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
+      return true;
     }
   };
 
@@ -1773,6 +1857,7 @@ Ergebnis: Pflegegrad 2`;
       }
       for (const ta of sec.querySelectorAll('textarea')) { ta.value = ''; if (ta.readOnly) ta.hidden = true; }
       for (const el of sec.querySelectorAll('.pp-erkannt')) el.classList.remove('pp-erkannt');
+      for (const el of sec.querySelectorAll('[data-aus-brief]')) delete el.dataset.ausBrief;
       for (const el of sec.querySelectorAll('.pp-fehlt')) el.classList.remove('pp-fehlt');
       for (const el of sec.querySelectorAll('.pp-fehlt-hinweis')) el.hidden = true;
       for (const el of sec.querySelectorAll('[role="status"]')) el.textContent = '';
@@ -1783,6 +1868,7 @@ Ergebnis: Pflegegrad 2`;
     for (const id of ['pf-msg', 'nk-info']) if ($(id)) $(id).textContent = '';
     for (const id of ['an-erg', 'pf-wid-liste', 'pf-vorbei', 'pf-gegen']) if ($(id)) $(id).replaceChildren();
     for (const id of ['pf-module']) if ($(id)) for (const el of $(id).querySelectorAll('input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
+    for (const id of ['bs-wid-fragen', 'ga-wid-fragen', 'wg-wid-fragen', 'kz-wid-fragen']) if ($(id)) $(id).remove();
     $('bs-personen').replaceChildren(); personZeile('erw');
     $('wg-mitglieder').replaceChildren(); wgZeile();
     $('kz-kinder').replaceChildren();

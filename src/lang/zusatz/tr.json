@@ -230,5 +230,7 @@
   "bp.rf.h": "İptal veya geri ödeme talebi",
   "bp.rf.betrag": "Kurum geri ödeme istiyor: {betrag}",
   "bp.rf.betragFehlt": "Kurum para geri istiyorsa, tutar kararda yazar; genellikle „Erstattungsbetrag“ veya „zu erstatten“ başlığında.",
-  "bp.rf.rechner": "Onaylanan tutarları yeniden hesapla"
+  "bp.rf.rechner": "Onaylanan tutarları yeniden hesapla",
+  "pb.eigen": "Senin bilgin: {wert}",
+  "pb.eigen.t": "Kendi bilgin ile karardaki tutar farklı. Belgelerini danışma merkezine götür, örneğin kira sözleşmesini ve ısınma gideri hesabını."
 }

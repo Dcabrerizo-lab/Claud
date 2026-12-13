@@ -4,7 +4,7 @@
   "sl.leer": "Hier steht noch nichts.",
   "sl.neu": "Neue Schuld aufschreiben",
   "sl.sum.gesamt": "So viel Schulden hast du: etwa {b}",
-  "sl.sum.n": "{n} Schulden sind noch offen",
+  "sl.sum.n": "Noch offene Schulden: {n}",
   "sl.sum.raten": "So viel zahlst du jeden Monat ab: {b}",
   "sl.sum.ohneBetrag": "Bei {n} Schulden fehlt der Betrag. Darum stimmt die Summe noch nicht.",
   "sl.sum.check": "Kontrolle: Alles zusammen ist {b2}.",

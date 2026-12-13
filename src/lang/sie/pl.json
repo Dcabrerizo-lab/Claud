@@ -673,5 +673,13 @@
   "kw.aus.link": "Wszystko wypełnione? Proszę przekazać swoje dane do poradni.",
   "kw.imp.t.rs": "Osoba szukająca porady przekazała Panu/Pani swoje dane jako plik SoLo lub kod QR? Proszę otworzyć tutaj. Powstaje nowy wpis, nic nie zostaje nadpisane.",
   "kw.imp.sprache": "Wypełnione w języku: {sprache}. Wszystko jest pokazane w języku Pana/Pani aplikacji.",
-  "kw.imp.ds.rs": "Ochrona danych: od teraz za te dane odpowiada Pana/Pani placówka. Proszę powiedzieć tej osobie, jak się z nimi obchodzicie."
+  "kw.imp.ds.rs": "Ochrona danych: od teraz za te dane odpowiada Pana/Pani placówka. Proszę powiedzieć tej osobie, jak się z nimi obchodzicie.",
+  "sl.hilfe.1": "Wyszukiwanie po kodzie pocztowym: meine-schulden.de → „Hilfe finden” (Bundesarbeitsgemeinschaft Schuldnerberatung – Federalne Zrzeszenie Poradni Dłużników, BAG-SB). Można tam wybrać promień i filtrować według „kostenfrei” (bezpłatnie), zaświadczeń do konta P lub porady upadłościowej.",
+  "sl.hilfe.2": "Czy otrzymuje Pan/Pani Grundsicherungsgeld (dawniej Bürgergeld)? Jobcenter może skierować Pana/Panią do poradni dłużników (Schuldnerberatung) lub za nią zapłacić, jeśli pomoże to znaleźć lub utrzymać pracę (nie ma do tego gwarantowanego prawa). Proszę zapytać swoją osobę kontaktową.",
+  "sl.hilfe.3": "Czy otrzymuje Pan/Pani pomoc społeczną lub zabezpieczenie na starość (Grundsicherung im Alter)? Jeśli potrzebna jest poradnia dłużników (Schuldnerberatung), Sozialamt musi o niej poinformować i pomóc z niej skorzystać. Sozialamt powinien pokryć odpowiednie koszty, jeśli trudnej sytuacji nie da się inaczej przezwyciężyć. W innych przypadkach może je pokryć.",
+  "sl.hilfe.4": "Uznane poradnie prowadzą organizacje dobroczynne (na przykład Caritas, Diakonie, AWO), Verbraucherzentrale (centra konsumenckie) oraz miasta lub powiaty. Zwykle są bezpłatne. Proszę uważać na firmy, które chcą pieniędzy z góry lub nowego kredytu.",
+  "sl.hilfe.5": "Czy to pilne (eksmisja, odcięcie prądu lub gazu, areszt, zablokowane konto)? Proszę powiedzieć o tym od razu przy pierwszym telefonie. Wtedy poradnia może pomóc jeszcze przed właściwą poradą.",
+  "pb.eigen": "Pana/Pani kwota: {wert}",
+  "pb.eigen.t": "Podana kwota i kwota w decyzji są różne. Proszę zabrać dokumenty do poradni, na przykład umowę najmu i rozliczenie ogrzewania.",
+  "fri.eigen.vergangen": "Ten dzień już minął. Proszę sprawdzić datę."
 }

@@ -4,7 +4,7 @@
   "sl.leer": "No debts entered yet.",
   "sl.neu": "Add a debt",
   "sl.sum.gesamt": "Total debts: about {b}",
-  "sl.sum.n": "{n} open claims",
+  "sl.sum.n": "Open claims: {n}",
   "sl.sum.raten": "Monthly instalments in total: {b}",
   "sl.sum.ohneBetrag": "The amount is missing for {n} claims. The total is therefore too low.",
   "sl.sum.check": "Check: groups together {b1} = total {b2}",

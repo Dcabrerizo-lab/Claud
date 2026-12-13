@@ -1094,7 +1094,21 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form). Tests: test/t
 | Erststart-Hinweis: Startseite ganz, auf Unterseiten nach dem ersten Wechsel nur eine Zeile (first.kurz, ohne Anrede) mit „Verstanden“ | ✓ | `reife-hinweis` |
 | „Das gibt es bei Pflegegrad X“ zugeklappt höchstens 250 Wörter: Vertretung und Tagespflege unter „Weitere Leistungen“, kein doppeltes „Budget: Die Pflegekasse bezahlt“ über „Kein Geld aufs Konto“; Beträge unverändert | ✓ | `reife-pu-kurz` |
 | Pflege-App, Briefkacheln Rentenversicherung und Versorgungsamt: kurze Unterzeile ohne „ZBFS“, Erklärung auf der Folgeseite (sux.briefe.rv.erkl, sux.briefe.va.erkl) | ✓ | `reife-kachel` |
+| Prozesskette Mein Ordner: „Alles löschen“ beendet ein offenes „Rückgängig“ (sonst kamen alle Vorgänge zurück, ohne PIN unverschlüsselt); gleicher Name beim Anlegen/Umbenennen/Kopieren bekommt „(2)“; Tab im Namen wird Leerzeichen; Wechsel, PIN, Einzelsperre, automatisch löschen, Einstellungen mit Zurück | ✓ | `kette-ordner` |
+| Prozesskette Profi: gespeicherte abgelaufene Lizenz lässt sich entfernen; Fehlermeldung beim Einlesen nennt die weiter gültige Lizenz; Blatt „Für Klient zusammenstellen“ schließt bei jeder Sperre | ✓ | `kette-profi` |
+| Prozesskette Geld: „← Zurück“/Android-Zurück im Krisen-Check eine Frage zurück; Zählung „Offene Forderungen: n“ (de, en, fr, pl, ro, Einfache Sprache); Pflege: „Beratungsstelle finden“ (sl.hilfe.*) in Sie-Form (de, Einfach, fr, pl, ro, ru, tr, uk); „So rechnet SoLo“: „Selbst gezahlter Unterhalt“ statt Du-Form | ✓ | `kette-geld` |
 
+## Prüfvermerk (13.12.2026) – Prozessketten Leistungs-Check und Brief bekommen (Marken `kette-check`, `kette-brief`)
+
+Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form; „Meine Anträge“ gibt es dort nicht). Tests: test/test-kette-check.js, test/test-kette-brief.js (Bedienung am Stück, JSDOM).
+
+| Regel | Status | Test |
+|---|---|---|
+| Frist aus „Brief bekommen“ speichert die bestätigte Stelle: zwei Anhörungen verschiedener Stellen mit demselben Tag bleiben beide (vorher Dublette, zweite Frist verloren), Titel „Termin bei Jobcenter“ statt „Termin bei Stelle“ | ✓ | `kette-brief` |
+| Eigene Frist mit einem Tag in der Vergangenheit wird mit Fehler am Feld abgelehnt (Tippfehler im Jahr), heute ist erlaubt | ✓ | `kette-brief` |
+| Meine Anträge, Bescheid mit abgelaufener Widerspruchsfrist: „Frist abgelaufen (ausgerechnet)“ mit Rat zur Beratung, kein „musst du dich bis … wehren“, kein „Frist merken“ | ✓ | `kette-check` |
+| Kette Check: Frage für Frage, Zurück ohne Verlust, PLZ mit zwei Orten → zuständige Stelle zum gewählten Ort, Wechsel „Alles auf einer Seite“ ohne Verlust, Antragsmappe, Stand setzen (Zukunft abgelehnt), Frist merken → Fristen-Seite, Arabisch, Angaben löschen | ✓ | `kette-check` |
+| Kette Brief: Mitwirkung (ab Briefdatum „Ungefähr“), Anhörung (fester Tag), Termin, ohne Datum („Datum fehlt“), Dauer endet am Feiertag → nächster Werktag, Mahnbescheid, Inkasso, Rente, Formular, Betriebskosten, Kostensenkung, Erledigt/Entfernen/Rückgängig, Erinnerung beim Öffnen, Später, Arabisch | ✓ | `kette-brief` |
 ## Prüfvermerk (13.12.2026) – Prozesstest Pflege am Stück (Einschätzung → Gutachten → Widerspruch), Funde 1–5
 
 Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form). Test: test/test-kette-pflege.js (alle drei Fassungen, drei Rollen: privat, Beraterin mit Profi-Testlizenz, pflegender Angehöriger), Muster test/erweiterungen/muster/feste/pk-bescheid-gutachten-kette.txt.
@@ -1107,3 +1121,17 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form). Test: test/te
 | Profi-Widerspruch nie mit leerer Liste „Folgende Kriterien …:“; ohne gewählten Punkt fristwahrend mit Hinweis „noch keine Begründung“ | ✓ | `kette-pflege-leer` |
 | Modul-Punkte im Schreiben „berechnet aus den Einzelbewertungen im Gutachten“; steht im Gutachten eine andere Gesamtpunktzahl (gelesen), nennt das Profi-Schreiben beide und bittet um Prüfung (Anlage 2 zu § 15 SGB XI) | ✓ | `kette-pflege-summe` |
 | Nicht mehr gefragte Antworten der Einschätzung (Inkontinenz später „Nein“, Alter unter 18 Monate) zählen nicht als Abweichung zum Gutachten | ✓ | `kette-pflege-alt` |
+## Prüfvermerk (13.12.2026) – Prozesstest „Leistungs-Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch“
+
+Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; Rollen privat und Beratung mit Profi-Lizenz. Test: test/test-kette-bescheid.js (Testbescheide test/kette-bescheid/briefe.js).
+
+| Regel | Status | Test |
+|---|---|---|
+| Eigene Angaben (Miete, Heizung, Kaltmiete, Wohnkosten) nie aus dem Bescheid füllen; Bescheid-Betrag im eigenen Feld daneben (bs-b-miete, bs-b-heiz, ga-b-miete, ga-b-heiz, wg-b-kalt, kz-b-wohn); Abweichung benannt („Im Bescheid · Deine Angabe“), privat neutraler Hinweis zur Beratung | ✓ | `kette-bescheid` `kb1` |
+| „Meine Anträge“, Stand „Bescheid da“: Knopf „Bescheid prüfen“ öffnet die Prüfung der Stelle (Jobcenter, Wohngeldstelle, Familienkasse, Sozialamt, Pflegekasse) mit dem Datum des Bescheids | ✓ | `kb2`, `kb2-pflege` |
+| Alter der Kinder: Altersgruppe aus dem Check (0–5, 6–13, 14–17) reicht, wenn jedes Alter der Gruppe dasselbe Ergebnis gibt; sonst Frage nach dem genauen Alter (z. B. ein Kind 6–13 bei Alleinerziehenden, § 21 Abs. 3 SGB II: 36 % nur unter 7) | ✓ | `kb3` |
+| Prüffragen an die Beratung (Kostensenkungsaufforderung, Angemessenheit, Unterlagen) nur als Hinweis „Für die Beratung prüfen“, nie im Widerspruch | ✓ | `kb4` |
+| Neu eingelesener Brief: Bescheid-Werte des vorigen Briefs werden geleert (kein alter Mehrbedarf, kein altes Aktenzeichen) | ✓ | `kb5` |
+| Empfänger aus einem Briefkopf mit Anschrift in Kommas vollständig übernommen (nicht nur „Stadt Nürnberg“) | ✓ | `kb6` |
+| Einkommensart aus dem Check: Rente/Arbeitslosengeld nicht als Lohn mit Erwerbstätigenfreibetrag (§ 11b Abs. 3 SGB II); Grundsicherung im Alter übernimmt die Rente | ✓ | `kb7` |
+

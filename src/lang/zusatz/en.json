@@ -230,5 +230,7 @@
   "bp.rf.h": "Cancellation or repayment demand",
   "bp.rf.betrag": "The office is asking for repayment: {betrag}",
   "bp.rf.betragFehlt": "If the office wants money back, the amount is in the decision, usually under „Erstattungsbetrag“ or „zu erstatten“.",
-  "bp.rf.rechner": "Recalculate the approved amounts"
+  "bp.rf.rechner": "Recalculate the approved amounts",
+  "pb.eigen": "Your figure: {wert}",
+  "pb.eigen.t": "Your own figure and the amount in the decision are different. Take your documents to the advice centre, for example your tenancy agreement and heating bill."
 }

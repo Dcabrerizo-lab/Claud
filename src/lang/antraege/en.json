@@ -45,5 +45,7 @@
   "ant.mappe": "To the application folder",
   "ant.n.abschicken": "Send application: {name}",
   "ant.n.nachfragen": "No answer for a long time: {name}",
-  "f.onlineLink": "Open online application"
+  "f.onlineLink": "Open online application",
+  "ant.bescheid": "Check the decision",
+  "ant.wid.vorbei": "The deadline for an objection ended on {datum} (calculated). An advice centre can check whether the decision can still be changed."
 }

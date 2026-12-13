@@ -697,5 +697,13 @@
   "kw.aus.link": "Vous avez tout rempli ? Transmettez vos données à votre service de conseil.",
   "kw.imp.t.rs": "Une personne qui demande conseil vous a donné ses données en fichier SoLo ou en code QR ? Ouvrez-le ici. Une nouvelle entrée est créée, rien n’est écrasé.",
   "kw.imp.sprache": "Rempli en {sprache}. Tout est affiché dans la langue de votre appli.",
-  "kw.imp.ds.rs": "Protection des données : désormais votre service est responsable de ces données. Dites à la personne comment vous les traitez."
+  "kw.imp.ds.rs": "Protection des données : désormais votre service est responsable de ces données. Dites à la personne comment vous les traitez.",
+  "sl.hilfe.1": "Recherche par code postal : meine-schulden.de → « Hilfe finden » (Fédération des services de conseil en surendettement, BAG-SB). Vous pouvez y choisir un rayon et filtrer par « kostenfrei » (gratuit), attestations P-Konto ou conseil en insolvabilité.",
+  "sl.hilfe.2": "Vous recevez le Grundsicherungsgeld (anciennement Bürgergeld) ? Le Jobcenter peut vous orienter vers un conseil en surendettement ou le payer s’il vous aide à trouver ou garder un travail (pas de droit fixe). Demandez à votre interlocuteur.",
+  "sl.hilfe.3": "Vous recevez l’aide sociale (Sozialhilfe) ou le minimum vieillesse (Grundsicherung im Alter) ? Si un conseil en surendettement est nécessaire, le Sozialamt doit vous l’indiquer et vous aider. Il doit prendre en charge les frais raisonnables si la détresse ne peut pas être surmontée autrement. Dans les autres cas, il peut les prendre en charge.",
+  "sl.hilfe.4": "Des services reconnus existent auprès des associations caritatives (par exemple Caritas, Diakonie, AWO), des centres de consommateurs et des villes ou arrondissements. Ils sont en général gratuits. Méfiez-vous des entreprises qui veulent de l’argent à l’avance ou un nouveau crédit.",
+  "sl.hilfe.5": "C’est urgent (expulsion, coupure d’électricité ou de gaz, détention, compte bloqué) ? Dites-le dès le premier appel. Le service peut alors aider avant même le vrai conseil.",
+  "pb.eigen": "Votre montant : {wert}",
+  "pb.eigen.t": "Votre propre montant et celui de la décision sont différents. Apportez vos documents au centre de conseil, par exemple votre bail et votre décompte de chauffage.",
+  "fri.eigen.vergangen": "Ce jour est déjà passé. Vérifiez la date."
 }
