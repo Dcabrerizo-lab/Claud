@@ -243,6 +243,22 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Aufenthalt: Antwort „ausreisepflichtig ohne Duldung“ angeboten', P.$('schritte').textContent.includes(L['sf.a.ausreise']));
   P.w.Schritte.laden({ pos: 'ek1Art', ja: [] });
   check('Ausreisepflichtig: Antwort „Asylbewerberleistungen“ wie bei Asyl', P.$('schritte').textContent.includes(L['sf.a.asylblg']));
+  // Reifeprüfung 13.12.2026: allein lebend ohne Kinder – keine Antworten „ein Kind …“ bei Behinderung und Ausbildung
+  { const st = P.solo().state(), alt = { adults: st.adults, kids: st.kids, kidsU6: st.kidsU6, kids14: st.kids14, young: st.young, hhAndere: st.hhAndere };
+    Object.assign(st, { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, hhAndere: '' });
+    P.w.Schritte.laden({ pos: 'bhPerson', ja: [], k: ['beh'] });
+    const tb = P.$('schritte').textContent;
+    check('Ohne Kinder: Behinderung ohne „ein Kind unter 18 / ab 18“', P.w.Schritte.pos() === 'bhPerson' && !tb.includes(L['bh.person.minder']) && !tb.includes(L['bh.person.erwVor25']) && tb.includes(L['bh.person.erwNach25']), P.w.Schritte.pos());
+    P.w.Schritte.laden({ pos: 'ausbildung', ja: [], k: ['ausb'] });
+    const ta = P.$('schritte').textContent;
+    check('Ohne Kinder: Ausbildung ohne „ein Kind: …“', P.w.Schritte.pos() === 'ausbildung' && !ta.includes(L['ausb.kind']) && !ta.includes(L['ausb.kindBetrieb']) && ta.includes(L['ausb.ich']), P.w.Schritte.pos());
+    Object.assign(st, { kids: 1 });
+    P.w.Schritte.laden({ pos: 'bhPerson', ja: [], k: ['beh'] });
+    check('Mit Kind: Antwort „ein Kind unter 18“ wieder da', P.$('schritte').textContent.includes(L['bh.person.minder']));
+    Object.assign(st, { kids: 0 });
+    P.w.Schritte.laden({ pos: 'ausbildung', ja: [], k: ['ausb', 'mehrPers'] });
+    check('Haken „weitere Erwachsene“: Antworten „ein Kind: …“ bei Ausbildung bleiben', P.$('schritte').textContent.includes(L['ausb.kind']));
+    Object.assign(st, alt); }
 
   // ---------- 5b. Elterngeld: Basiselterngeld oder ElterngeldPlus (je Person, nur mit Elterngeld; Auftrag David 25.11.2026) ----------
   // Im kurzen Kern erst bei „Genauer rechnen“ (gespeicherter Stand t: 1); zweites Einkommen nur mit Haken (k: zweitEk)

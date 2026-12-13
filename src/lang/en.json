@@ -1716,7 +1716,7 @@
   "eo.tipp": "Tip: Have both checked and ask which route is better for you.",
   "t.wohngeld.verzicht": "Wohngeld alone is probably not enough for your household. Then Grundsicherungsgeld is the usual route. You may take Wohngeld instead, but you will usually get less money.",
   "t.wohngeld.verzichtKiz": "Wohngeld and Kinderzuschlag are probably not enough for your household. Then Grundsicherungsgeld is the usual route. You may take Wohngeld instead, but you will usually get less money.",
-  "t.wohngeld.verzichtGsa": "Together with your pension, Wohngeld is probably not enough. Then Grundsicherung im Alter is the usual route. You may take Wohngeld instead, but you will usually get less money.",
+  "t.wohngeld.verzichtGsa": "Together with your income, Wohngeld is probably not enough. Then Grundsicherung im Alter is the usual route. You may take Wohngeld instead, but you will usually get less money.",
   "f.auf.angaben": "Your details for the letters",
   "f.abs.hinweis": "Enter once – it is used for all letters in the app. Your details stay on your device. Without details, the printout has gaps to fill in by hand.",
   "f.abs.mehr": "Date of birth and phone (optional)",

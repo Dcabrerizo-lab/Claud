@@ -88,7 +88,8 @@ var Schritte = (function () {
     { id: 'euJahre', b: 'haus', art: 'wahl', q: 'sf.q.euJahre', wenn: function (s) { return s.aufenthalt === 'eu'; }, opts: [['unter5', 'eu.jahre.unter5'], ['ab5', 'eu.jahre.ab5']] },
 
     { id: 'pflegegrad', b: 'gesund', art: 'wahl', q: 'sf.q.pflege', klein: true, opts: [['', 'pflege.0'], ['antrag', 'pflege.antrag'], ['1', nr(1)], ['2', nr(2)], ['3', nr(3)], ['4', nr(4)], ['5', nr(5)]] },
-    { id: 'bhPerson', b: 'gesund', art: 'wahl', q: 'sf.q.bhPerson', h: 'sf.h.bhPerson', opts: [['', 'bh.person.0'], ['minder', 'bh.person.minder'], ['erwVor25', 'bh.person.erwVor25'], ['erwNach25', 'bh.person.erwNach25']] },
+    { id: 'bhPerson', b: 'gesund', art: 'wahl', q: 'sf.q.bhPerson', h: 'sf.h.bhPerson', // Kind-Antworten nur, wenn es im Haushalt Kinder gibt (Reifeprüfung 13.12.2026: allein lebende Person ohne Kinder sah „Ja, ein Kind unter 18“)
+      opts: function (s) { return [['', 'bh.person.0']].concat(s.kids > 0 ? [['minder', 'bh.person.minder']] : [], mitGrossKind(s) ? [['erwVor25', 'bh.person.erwVor25']] : [], [['erwNach25', 'bh.person.erwNach25']]); } },
     { id: 'gdb', b: 'gesund', art: 'wahl', q: 'sf.q.gdb', h: 'sf.h.gdb', klein: true, wenn: function (s) { return !!s.bhPerson; },
       opts: [['', 'bh.gdb.0']].concat([20, 30, 40, 50, 60, 70, 80, 90, 100].map(function (g) { return [String(g), function () { return t('bh.gdb.n', { n: g }); }]; }), [['H', 'bh.gdb.H'], ['antrag', 'bh.gdb.antrag']]) },
     { id: 'blind', b: 'gesund', art: 'wahl', q: 'sf.q.blind', wenn: function (s) { return !!s.bhPerson; }, opts: [['', 'bh.blind.0'], ['blind', 'bh.blind.blind'], ['hoch', 'bh.blind.hoch']] },
@@ -106,7 +107,7 @@ var Schritte = (function () {
     { id: 'krankWochen', b: 'arbeit', art: 'wahl', q: 'sf.q.krankWochen', wenn: function (s) { return s.arbeitSit === 'krank'; }, opts: [['unter6', 'krankW.unter6'], ['laeuft', 'krankW.laeuft'], ['ende', 'krankW.ende']] },
     { id: 'lohnVorher', b: 'arbeit', art: 'zahl', euro: true, skip: 'sf.weissNicht', q: 'sf.q.lohnVorher', h: 'sf.h.lohnVorher', wenn: function (s) { return !!s.arbeitSit; } },
 
-    { id: 'ausbildung', b: 'ausb', art: 'wahl', q: 'sf.q.ausbildung', h: 'sf.h.ausbildung', opts: [['', 'ausb.0'], ['kind', 'ausb.kind'], ['kindBetrieb', 'ausb.kindBetrieb'], ['ich', 'ausb.ich']] },
+    { id: 'ausbildung', b: 'ausb', art: 'wahl', q: 'sf.q.ausbildung', h: 'sf.h.ausbildung', opts: function (s) { return [['', 'ausb.0']].concat(s.kids > 0 || mitGrossKind(s) ? [['kind', 'ausb.kind'], ['kindBetrieb', 'ausb.kindBetrieb']] : [], [['ich', 'ausb.ich']]); } },
     { id: 'babMehr', b: 'ausb', art: 'mehr', q: 'sf.q.babMehr', h: 'sf.h.babMehr', wenn: function (s) { return s.ausbildung === 'ich'; }, felder: [['babBetrieb', 'cb.babBetrieb'], ['babWohnt', 'cb.babWohnt']] },
 
     { id: 'wohnart', b: 'wohnen', art: 'wahl', q: 'sf.q.wohnart', opts: [['', 'wohnart.miete'], ['eigentum', 'wohnart.eigen']] },
@@ -174,6 +175,8 @@ var Schritte = (function () {
   };
   function merk(k, s) { return !!km[k] || MERK[k](s); }
   function mitKind(s) { return s.kids > 0; }
+  // Kinder ab 18 im Haushalt: gezählt (18 bis 24 in Ausbildung) oder Haken „Weitere Erwachsene wohnen bei dir“ (Unterscheidung kommt erst später); außerhalb des kurzen Kerns wie bisher alle Antworten
+  function mitGrossKind(s) { return !kurz || s.young > 0 || !!s.hhAndere || !!km.mehrPers; }
   var LAGE = { id: 'kurzLage', b: 'haus', art: 'mehr', q: 'sf.q.lage', h: 'sf.h.lage',
     felder: [['baby', 'sf.k.baby'], ['unterhaltFehlt', 'cb.unterhalt', mitKind], ['kindKrank', 'cb.kindKrank', mitKind], ['kindGeld', 'sf.k.kindGeld', mitKind],
       ['mehrPers', 'sf.k.mehrPers'], ['pflege', 'sf.k.pflege'], ['beh', 'sf.k.beh'], ['em', 'sf.k.em'], ['ernaehrung', 'sf.k.ernaehrung'], ['arbeit', 'sf.k.arbeit'],
