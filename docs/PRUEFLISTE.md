@@ -1212,3 +1212,16 @@ Betrifft SoLo Start (ausgeliefert); gemeinsamer Code, Voll und Pflege laufen mit
 | Mehrere Geräte: „Datei für die Leitung“ (genaue Summen) einlesen und zusammenzählen; kaputte, fremde (auch SoLo-Weitergabe), eigene und doppelte Dateien abgelehnt | ✓ | `statistik`, `statistik-dom` |
 | Speicher im Tresor (mit PIN verschlüsselt, sonst Geräteschlüssel), unabhängig von Vorgängen: Löschen eines Vorgangs und Rückgängig ändern nichts; „Zurücksetzen“ und „Alles löschen“ löschen die Statistik | ✓ | `statistik`, `statistik-dom` |
 | Datenschutzerklärung (alle Kopien) und `docs/DATENSCHUTZ-BERATUNGSSTELLEN.md` beschreiben die Statistik; Anwaltsfrage in `docs/PRUEFUNG-ANWALT.md`. Nicht anwaltlich geprüft | ◐ | `statistik` |
+## Ausfüllhilfe, Werte vom Kontoauszug, installierbare Web-App in SoLo Start (13.12.2026, Entscheidung David; übernommen aus `claude/naechstes-update`)
+
+Betrifft SoLo Start (ausgeliefert); SoLo Pflege & Rente ohne diese Funktionen. Für Ratsuchende ohne Lizenz sichtbar, ohne Berater-Inhalte. „PDF direkt ausfüllen“ nicht übernommen.
+Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-kontoauszug.js, test/test-pwa.js, test/e2e-pwa.js. Quellen der Ausfüllhilfe: docs/AUSFUELLHILFE.md (je Frage amtliche Quelle mit Abrufdatum).
+
+| Regel | Status | Test |
+|---|---|---|
+| Ausfüllhilfe: Kette Check → Antragsmappe → „Antragsformular ausfüllen“ → zurück zur Mappe; geänderte Miete erscheint neu, ohne Miete im Check wird kein Wert erfunden, Angaben bleiben erhalten; ohne Lizenz ohne Berater-Inhalte | ✓ | `kette-ausfuellhilfe` |
+| Kontoauszug, Gegenprobe ohne Fehler: Werte mit Herkunft („Vom Kontoauszug: Buchungen am …“), nichts vorab angehakt, kein Hinweis erfunden, Ergebnis gleich wie bei selbst eingetragenen Werten, nichts gespeichert | ✓ | `kette-kontoauszug`, `kto-herkunft` |
+| Kontoauszug, zwei Mieten (z. B. Miete und Nebenkosten getrennt): Hinweis an beiden, zusammengezählt nur Angehaktes | ✓ | `kette-kontoauszug-zwei`, `kto-zwei` |
+| Kontoauszug, Rücklastschrift/Storno: weder Rückbuchung noch zurückgebuchte Zahlung zählen (Richtung nur aus dem Vorzeichen), Hinweis „zurückgebucht“; nur zurückgebucht → „unklar“ ohne Haken | ✓ | `kette-kontoauszug-rueck`, `kto-rueck` |
+| Kontoauszug, falsche und zweideutige Buchungen: Steuererstattung kein Lohn, „Agentur für Arbeit“ unklar ohne Haken, Rückzahlung (Ausgang) zählt nicht, Nachzahlung kein Monatsbetrag; Nebenkosten-Abschlag = Miete, Nebenkosten-Nachzahlung einmalig | ✓ | `kette-kontoauszug-falsch`, `kto-nk` |
+| Kontoauszug, Art. 9 DSGVO: Buchungen zu Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben nie angezeigt und nie gespeichert; eindeutiges Einkommen (Gehalt vom Klinikum) nur Betrag und Datum; Krankengeld nie mit Text; Straßennamen blenden nichts aus; allgemeiner Hinweis ohne Einzelheiten | ✓ | `kette-kontoauszug-art9`, `kto-art9` |

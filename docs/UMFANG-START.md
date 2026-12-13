@@ -13,6 +13,13 @@ Pflege **komplett raus** („Da wurde noch nichts gespeichert“): Module und Te
 SoLo Pflege & Rente (`VARIANTE=pflege`) nutzt `UMFANG` nicht, blendet aber dieselben Bereiche aus (`VARIANTEN.pflege.aus` und `.ohne` in
 `scripts/build.js`, David 13.12.2026; siehe `docs/VARIANTE-PFLEGE.md`).
 
+## In der Start-Version an (13.12.2026, Entscheidung David)
+
+- **Ausfüllhilfe für die 5 häufigsten Anträge** (`docs/AUSFUELLHILFE.md`): Knopf in der Antragsmappe und in `#afStart` („Antragsformular ausfüllen“).
+- **Werte vom Kontoauszug übernehmen** (`docs/KONTOAUSZUG.md`): Knopf im Einkommens-Teil des Leistungs-Checks.
+- **Installierbare Web-App** (`docs/PWA.md`): gebaut aus SoLo Start, nicht veröffentlicht.
+- Alle drei für Ratsuchende ohne Lizenz sichtbar, ohne Berater-Inhalte. Schalter `UMFAENGE[..].ausfuellhilfe` / `.kontoauszug` in `scripts/build.js` (fehlt = an).
+
 ## Was in der Start-Version fehlt bzw. ausgeblendet ist
 
 Nicht im Paket (`UMFAENGE.start.ohne` in `scripts/build.js`, David 13.12.2026): Module `src/geld.js`, `src/schulden.js`, `src/haushalt.js`,
