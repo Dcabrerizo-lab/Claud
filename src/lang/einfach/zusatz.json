@@ -152,5 +152,16 @@
   "bp.rf.rechner": "Beträge nachrechnen",
   "pb.eigen": "=",
   "pb.eigen.t": "Deine Angabe und der Betrag im Bescheid sind nicht gleich. Nimm deine Unterlagen mit zur Beratung. Zum Beispiel: Mietvertrag und Heizkosten-Abrechnung.",
-  "ordner.unter": "="
+  "ordner.unter": "=",
+  "rs.an": "=",
+  "rs.an.t": "=",
+  "rs.zurueck": "=",
+  "rs.pin": "=",
+  "rs.pinFalsch": "=",
+  "hilfe.fach.h": "=",
+  "hilfe.fach.1": "=",
+  "hilfe.fach.2": "=",
+  "hilfe.fach.3": "=",
+  "hilfe.fach.4": "=",
+  "hilfe.fach.5": "="
 }

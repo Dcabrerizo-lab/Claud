@@ -3969,6 +3969,26 @@
    "test": [
     "test/test-ansicht-ratsuchende.js#ansicht-rs"
    ]
+  },
+  {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Entscheidung David 13.12.2026 (Ansicht für Ratsuchende, Ergänzung)",
+   "id": "ui-ansicht-rs-knopf",
+   "bereich": "Bedienung",
+   "pruefung": "Knopf „Ansicht für Ratsuchende zeigen“: nichts für Berater sichtbar, keine Namen anderer Vorgänge, bleibt nach Neustart; Rückweg „Zurück zur Beratungsansicht“ mit PIN (falsche PIN bleibt); Band „Beratungsmodus · Stelle“ und Hilfe für Fachkräfte nur im Beratungsmodus mit Lizenz",
+   "test": [
+    "test/test-ansicht-ratsuchende.js#ansicht-rs-knopf"
+   ]
   }
  ]
 }

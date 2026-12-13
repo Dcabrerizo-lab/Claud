@@ -233,5 +233,16 @@
   "bp.rf.rechner": "Recalculer les montants accordés",
   "pb.eigen": "Ton montant : {wert}",
   "pb.eigen.t": "Ton propre montant et celui de la décision sont différents. Apporte tes documents au centre de conseil, par exemple ton bail et ton décompte de chauffage.",
-  "ordner.unter": "Délais, demandes et documents"
+  "ordner.unter": "Délais, demandes et documents",
+  "rs.an": "Afficher la vue pour les personnes conseillées",
+  "rs.an.t": "Masque tout ce qui est destiné aux professionnels, par exemple avant de remettre l’appareil à la personne conseillée. Retour via « Retour à la vue conseil » en bas des réglages.",
+  "rs.zurueck": "Retour à la vue conseil",
+  "rs.pin": "Saisir le PIN pour revenir",
+  "rs.pinFalsch": "Le PIN n’est pas correct.",
+  "hilfe.fach.h": "Aide pour les professionnels",
+  "hilfe.fach.1": "Charger la licence : Réglages → « À propos de l’appli » → « Pour les professionnels : charger la licence ». Ensuite « Pour les professionnels » apparaît avec le mode conseil.",
+  "hilfe.fach.2": "Transmission : sous le résultat « Préparer pour le client », puis QR code ou fichier SoLo avec code de transmission. Des personnes conseillées : « Mon dossier » → « Reçu des personnes conseillées » ; un nouveau dossier est toujours créé.",
+  "hilfe.fach.3": "Fiche protection des données : la fiche pour le client contient une courte note sur la protection des données. N’inscrire des noms qu’avec l’accord de la personne.",
+  "hilfe.fach.4": "Vue pour les personnes conseillées : avant de remettre l’appareil, toucher « Afficher la vue pour les personnes conseillées ». Retour via « Retour à la vue conseil », avec le PIN s’il y en a un.",
+  "hilfe.fach.5": "Dossiers : créer un dossier séparé pour chaque personne (« Mon dossier » → « Ajouter un nouveau dossier »). Le dossier ouvert est indiqué en haut."
 }

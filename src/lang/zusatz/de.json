@@ -233,5 +233,16 @@
   "bp.rf.rechner": "Bewilligte Beträge nachrechnen",
   "pb.eigen": "Deine Angabe: {wert}",
   "pb.eigen.t": "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.",
-  "ordner.unter": "Fristen, Anträge und Unterlagen"
+  "ordner.unter": "Fristen, Anträge und Unterlagen",
+  "rs.an": "Ansicht für Ratsuchende zeigen",
+  "rs.an.t": "Blendet alles aus, was für Fachkräfte gedacht ist, zum Beispiel bevor das Gerät an die ratsuchende Person geht. Zurück über „Zurück zur Beratungsansicht“ unten in den Einstellungen.",
+  "rs.zurueck": "Zurück zur Beratungsansicht",
+  "rs.pin": "PIN eingeben, um zurückzukehren",
+  "rs.pinFalsch": "Die PIN stimmt nicht.",
+  "hilfe.fach.h": "Hilfe für Fachkräfte",
+  "hilfe.fach.1": "Lizenz einlesen: Einstellungen → „Über die App“ → „Für Fachkräfte: Lizenz einlesen“. Danach gibt es „Für Fachkräfte“ mit dem Beratungsmodus.",
+  "hilfe.fach.2": "Weitergabe: Unter dem Ergebnis „Für Klient zusammenstellen“, dann QR-Code oder SoLo-Datei mit Weitergabe-Code. Von Ratsuchenden: „Mein Ordner“ → „Von Ratsuchenden bekommen“; es entsteht immer ein neuer Vorgang.",
+  "hilfe.fach.3": "Datenschutz-Blatt: Das Blatt für Klienten enthält einen kurzen Datenschutz-Hinweis. Namen nur eintragen, wenn die Person einverstanden ist.",
+  "hilfe.fach.4": "Ansicht für Ratsuchende: Vor dem Weitergeben des Geräts „Ansicht für Ratsuchende zeigen“ tippen. Zurück über „Zurück zur Beratungsansicht“, mit PIN, wenn eine gesetzt ist.",
+  "hilfe.fach.5": "Vorgänge: Für jede ratsuchende Person einen eigenen Vorgang anlegen („Mein Ordner“ → „Neuen Vorgang anlegen“). Oben steht, welcher Vorgang offen ist."
 }

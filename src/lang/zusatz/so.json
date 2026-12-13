@@ -233,5 +233,16 @@
   "bp.rf.rechner": "Dib u xisaabi lacagaha la oggolaaday",
   "pb.eigen": "Xogtaada: {wert}",
   "pb.eigen.t": "Xogtaada iyo lacagta ku qoran go'aanka way kala duwan yihiin. Dukumentiyadaada u qaado la-talinta, tusaale ahaan heshiiska kirada iyo biilka kuleylka.",
-  "ordner.unter": "Waqtiyada, codsiyada iyo dukumentiyada"
+  "ordner.unter": "Waqtiyada, codsiyada iyo dukumentiyada",
+  "rs.an": "Tus muuqaalka macaamiisha",
+  "rs.an.t": "Wuxuu qariyaa wax kasta oo loogu talagalay xirfadlayaasha, tusaale ahaan ka hor inta aan qalabka la siin macmiilka. Ku noqo “Ku noqo muuqaalka la-talinta” hoosta dejinta.",
+  "rs.zurueck": "Ku noqo muuqaalka la-talinta",
+  "rs.pin": "Geli PIN-ka si aad u noqoto",
+  "rs.pinFalsch": "PIN-ku sax ma aha.",
+  "hilfe.fach.h": "Caawimaad xirfadlayaasha",
+  "hilfe.fach.1": "Geli ruqsadda: Dejinta → “Ku saabsan app-ka” → “Xirfadlayaasha: geli ruqsadda”. Kadib waxaa soo baxaya “Xirfadlayaasha” oo leh habka la-talinta.",
+  "hilfe.fach.2": "Gudbin: natiijada hoosteeda “U diyaari macmiilka”, kadib koodhka QR ama fayl SoLo oo leh koodhka gudbinta. Macaamiisha: “Galkayga” → “Laga helay macaamiisha”; mar walba kiis cusub ayaa la sameeyaa.",
+  "hilfe.fach.3": "Warqadda ilaalinta xogta: warqadda macmiilka waxay leedahay qoraal gaaban oo ku saabsan ilaalinta xogta. Magacyada ha la qoro oo keliya haddii qofku oggol yahay.",
+  "hilfe.fach.4": "Muuqaalka macaamiisha: ka hor inta aan qalabka la dhiibin taabo “Tus muuqaalka macaamiisha”. Ku noqo “Ku noqo muuqaalka la-talinta”, PIN haddii la dejiyay.",
+  "hilfe.fach.5": "Kiisaska: qof kasta kiis gaar ah u samee (“Galkayga” → “Ku dar kiis cusub”). Kiiska furan ayaa korka ku qoran."
 }

@@ -930,6 +930,16 @@
   #ordnerUnten { max-width: 60ch; margin-top: 24px; }
   #ordnerUnten:empty { display: none; }
   .vg-plus.linkbtn { border: 0; min-height: 44px; display: inline-flex; align-items: center; text-align: start; } /* Ratsuchende, ein Vorgang: kleiner Link */
+  /* Band „Beratungsmodus · Stelle“: im Fluss (verdeckt nichts), links neben den Werkzeugen, hoher Kontrast in Hell und Dunkel */
+  .ber-band { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; max-width: calc(100% - 120px); box-sizing: border-box; margin: 0 0 var(--sp-2, 8px); padding: 2px 12px; border-radius: 10px; background: var(--ink); color: var(--surface); font-size: .9em; font-weight: 600; }
+  .ber-band[hidden] { display: none; }
+  .ber-band-t { overflow-wrap: anywhere; min-width: 0; }
+  .ber-band .linkbtn { color: inherit; min-height: 44px; font-weight: 600; text-decoration: underline; }
+  .var-pflege .ber-band .linkbtn, .var-pflege #fachLizenzBtn { min-height: 48px; }
+  @media print { .ber-band { display: none !important; } }
+  .rs-zurueck-zeile { list-style: none; padding: var(--sp-2, 8px) 0; }
+  .rs-zurueck-zeile[hidden], .rs-pin-form[hidden] { display: none; }
+  .rs-pin-form { display: grid; gap: 8px; margin-top: 8px; max-width: 22em; }
   .vg-plus-klein { list-style: none; margin-top: var(--sp-3, 16px); }
   .or-unter { margin-top: -4px; }
   .vg-unten { margin: 0; }
@@ -1784,6 +1794,8 @@
       <button type="button" class="su-lupe-knopf" id="suLupe" data-t-aria="su.suchen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <button type="button" class="hilfe-knopf" id="hilfeKnopf"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
     </div>
+    <!-- Band „Beratungsmodus · Stelle aus der Lizenz“: nur im Beratungsmodus mit gültiger Lizenz, nie in der Ansicht für Ratsuchende (src/app.js bandZeigen) -->
+    <div class="ber-band" id="beratungBand" role="status" hidden><span class="ber-band-t" id="beratungBandT"></span><button type="button" class="linkbtn ber-band-rs" id="rsAnBand" data-t="rs.an"></button></div>
     <!-- Erststart: einmal für jeden Einstieg (gleich welche Kachel), bis „Verstanden“. Nach dem ersten Wechsel der Ansicht auf Unterseiten
          nur noch eine Zeile (Klasse first-kurz, src/app.js firstKurz; Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 4) -->
     <div class="notice info first" id="firstNotice" role="note" hidden>
@@ -2424,6 +2436,8 @@
           <li><button type="button" class="zeile" data-seite="erinnern"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span class="zeile-txt"><b data-t="set.erinnern.h"></b><span class="zeile-st" id="stErinnern"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
           <li><button type="button" class="zeile" data-seite="sicher"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span class="zeile-txt"><b data-t="set.sicher.h"></b><span class="zeile-st" id="stSicher"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
           <li hidden><button type="button" class="zeile" data-seite="fach"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5h6v2M4 12h16"/></svg></span><span class="zeile-txt"><b data-t="set.fach.h"></b><span class="zeile-st" id="stFach"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
+          <li hidden id="rsZurueckZeile" class="rs-zurueck-zeile"><button type="button" class="btn rs-zurueck" id="rsZurueck" data-t="rs.zurueck"></button>
+            <form class="rs-pin-form" id="rsPinForm" novalidate hidden><label for="rsPin" data-t="rs.pin"></label><input type="password" id="rsPin" inputmode="numeric" autocomplete="off" maxlength="12"><button type="submit" class="btn" id="rsPinOk" data-t="rs.zurueck"></button><p class="msg" id="rsPinMsg" role="status"></p></form></li>
           <li><button type="button" class="zeile" data-seite="about"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="zeile-txt"><b data-t="set.about.h"></b><span class="zeile-st" id="stAbout"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
         </ul>
       </div>
@@ -2478,6 +2492,9 @@
           <!-- Gesprächsansicht (zweisprachig): nur mit Profi-Lizenz im Beratungsmodus (src/app.js zsSchalter, src/klient.js Gespraech) -->
           <p><button type="button" class="schalter" id="zsBtn" role="switch" aria-checked="false" aria-disabled="true" aria-describedby="zsT"><span class="schalter-t" data-t="kb.gs.schalter"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="zsT"></p>
+          <!-- Ansicht für Ratsuchende (Entscheidung David 13.12.2026): blendet alles für Berater aus, Rückweg unten in den Einstellungen -->
+          <p><button type="button" class="btn ghost" id="rsAnBtn" data-t="rs.an"></button></p>
+          <p class="small muted" data-t="rs.an.t"></p>
         </div>
         <!-- Profi-Lizenz für Beratungsstellen (erweiterungen/profi.js baut den Inhalt): volle Bescheid-Auswertung nur im Beratungsmodus mit Lizenz -->
         <div class="set-gruppe" id="profiLizenz"></div>
@@ -2735,6 +2752,17 @@
       <ul class="hilfe-liste">
         <li id="hilfeSb" data-t="pf.tipp.beratung.kurz"></li>
         <li data-t="pu.tipp.beratung.kurz"></li>
+      </ul>
+    </section>
+    <!-- Hilfe für Fachkräfte: nur mit gültiger Lizenz im Beratungsmodus (src/app.js bandZeigen), sonst nicht im Dokument sichtbar -->
+    <section class="hilfe-teil" id="hilfeBerTeil" aria-labelledby="hilfeFachH" hidden>
+      <h3 id="hilfeFachH" data-t="hilfe.fach.h"></h3>
+      <ul class="hilfe-liste">
+        <li data-t="hilfe.fach.1"></li>
+        <li data-t="hilfe.fach.2"></li>
+        <li data-t="hilfe.fach.3"></li>
+        <li data-t="hilfe.fach.4"></li>
+        <li data-t="hilfe.fach.5"></li>
       </ul>
     </section>
     <section class="hilfe-teil" aria-labelledby="hilfeAppH">

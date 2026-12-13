@@ -233,5 +233,16 @@
   "bp.rf.rechner": "Przelicz przyznane kwoty",
   "pb.eigen": "Twoja kwota: {wert}",
   "pb.eigen.t": "Twoja własna kwota i kwota w decyzji są różne. Weź dokumenty do poradni, na przykład umowę najmu i rozliczenie ogrzewania.",
-  "ordner.unter": "Terminy, wnioski i dokumenty"
+  "ordner.unter": "Terminy, wnioski i dokumenty",
+  "rs.an": "Pokaż widok dla klientów",
+  "rs.an.t": "Ukrywa wszystko, co jest przeznaczone dla specjalistów, np. zanim urządzenie trafi do klienta. Powrót: „Powrót do widoku doradztwa” na dole ustawień.",
+  "rs.zurueck": "Powrót do widoku doradztwa",
+  "rs.pin": "Wpisz PIN, aby wrócić",
+  "rs.pinFalsch": "PIN jest nieprawidłowy.",
+  "hilfe.fach.h": "Pomoc dla specjalistów",
+  "hilfe.fach.1": "Wczytanie licencji: Ustawienia → „O aplikacji” → „Dla specjalistów: wczytaj licencję”. Potem pojawi się „Dla specjalistów” z trybem doradztwa.",
+  "hilfe.fach.2": "Przekazanie: pod wynikiem „Przygotuj dla klienta”, potem kod QR lub plik SoLo z kodem przekazania. Od klientów: „Mój folder” → „Otrzymane od klientów”; zawsze powstaje nowa sprawa.",
+  "hilfe.fach.3": "Arkusz o ochronie danych: arkusz dla klienta zawiera krótką informację o ochronie danych. Nazwiska wpisywać tylko za zgodą osoby.",
+  "hilfe.fach.4": "Widok dla klientów: przed przekazaniem urządzenia dotknąć „Pokaż widok dla klientów”. Powrót przez „Powrót do widoku doradztwa”, z PIN-em, jeśli jest ustawiony.",
+  "hilfe.fach.5": "Sprawy: dla każdej osoby zakładać osobną sprawę („Mój folder” → „Dodaj nową sprawę”). Otwarta sprawa jest widoczna u góry."
 }

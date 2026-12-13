@@ -233,5 +233,16 @@
   "bp.rf.rechner": "Recalculează sumele aprobate",
   "pb.eigen": "Datele tale: {wert}",
   "pb.eigen.t": "Suma indicată de tine și suma din decizie sunt diferite. Ia documentele cu tine la consiliere, de exemplu contractul de închiriere și decontul pentru încălzire.",
-  "ordner.unter": "Termene, cereri și documente"
+  "ordner.unter": "Termene, cereri și documente",
+  "rs.an": "Arată vederea pentru clienți",
+  "rs.an.t": "Ascunde tot ce este destinat specialiștilor, de exemplu înainte ca dispozitivul să ajungă la client. Înapoi prin „Înapoi la vederea de consiliere” jos în setări.",
+  "rs.zurueck": "Înapoi la vederea de consiliere",
+  "rs.pin": "Introduceți PIN-ul pentru a reveni",
+  "rs.pinFalsch": "PIN-ul nu este corect.",
+  "hilfe.fach.h": "Ajutor pentru specialiști",
+  "hilfe.fach.1": "Încărcarea licenței: Setări → „Despre aplicație” → „Pentru specialiști: încarcă licența”. Apoi apare „Pentru specialiști” cu modul consiliere.",
+  "hilfe.fach.2": "Transmitere: sub rezultat „Pregătește pentru client”, apoi cod QR sau fișier SoLo cu cod de transmitere. De la clienți: „Dosarul meu” → „Primit de la clienți”; se creează mereu un dosar nou.",
+  "hilfe.fach.3": "Fișa de protecție a datelor: fișa pentru client conține o scurtă notă despre protecția datelor. Numele se trec doar cu acordul persoanei.",
+  "hilfe.fach.4": "Vederea pentru clienți: înainte de a preda dispozitivul, atingeți „Arată vederea pentru clienți”. Înapoi prin „Înapoi la vederea de consiliere”, cu PIN dacă este setat.",
+  "hilfe.fach.5": "Dosare: pentru fiecare persoană un dosar separat („Dosarul meu” → „Adaugă un dosar nou”). Dosarul deschis apare sus."
 }

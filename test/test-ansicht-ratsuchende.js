@@ -9,6 +9,9 @@
 // - Mein Ordner: Hinweis „Von Ratsuchenden bekommen“ und Kasten-Titel „Von Ratsuchenden bekommen“ nur im Beratungsmodus; kein Link
 //   „PIN-Sperre und automatisch löschen“ mehr im Ordner (Einstellungen → Sicherheit bleibt erreichbar).
 // - Sprache: kein Sprachknopf außerhalb der Einstellungen; Suche „Sprache“ (auch „dil“, „язык“) führt direkt zum Sprachfeld.
+// [ansicht-rs-knopf] Mit Lizenz im Beratungsmodus: Band „Beratungsmodus · Stelle“ und Hilfe für Fachkräfte; Knopf „Ansicht für Ratsuchende
+//   zeigen“ → nichts aus BERATER_IDS sichtbar (außer „Zurück zur Beratungsansicht“), keine Namen anderer Vorgänge, kein Lizenz-Link; bleibt nach
+//   Neustart; Rückweg ohne PIN sofort, mit PIN nur mit richtiger PIN (falsche PIN: bleibt in der Ansicht für Ratsuchende).
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
@@ -20,9 +23,10 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0));
 async function bis(fn, ms) { const ende = Date.now() + (ms || 3000); while (Date.now() < ende) { if (fn()) return true; await warte(20); } return !!fn(); }
 
 // Alle Elemente, die nur für Berater gedacht sind (ohne gültige Lizenz nie sichtbar). Der Test prüft jede ID dieser Liste.
-const BERATER_IDS = ['beratungBtn', 'beratungT', 'sfAllesBtn', 'sfAllesT', 'zsBtn', 'zsT', 'setFach', 'stFach', 'kbOpen', 'klientBlatt', 'vgAktiv', 'kwHerkunft', 'ergBlatt'];
+const BERATER_IDS = ['beratungBtn', 'beratungT', 'sfAllesBtn', 'sfAllesT', 'zsBtn', 'zsT', 'setFach', 'stFach', 'kbOpen', 'klientBlatt', 'vgAktiv', 'kwHerkunft', 'ergBlatt',
+  'beratungBand', 'rsAnBand', 'rsAnBtn', 'hilfeBerTeil', 'rsZurueckZeile', 'rsPinForm'];
 const FASSUNGEN = [
-  { id: 'voll', datei: 'sozialleistungslotse.html', lizenz: true },
+  // Vollversion wird seit 13.12.2026 nicht mehr ausgeliefert (Entscheidung David): neue Tests nur für Start und Pflege
   { id: 'start', datei: 'solo-start.html', lizenz: true },
   { id: 'pflege', datei: 'solo-pflege.html', lizenz: true }
 ];
@@ -52,6 +56,12 @@ function suche(A, text) {
 }
 function beraterSichtbar(A) { return BERATER_IDS.filter((id) => sichtbar(A.$(id))); }
 const fachZeile = (A) => A.d.querySelector('#einstListe [data-seite="fach"]');
+// sichtbarer Text (Textknoten außerhalb verborgener Bereiche)
+function sichtbarText(A, wurzel) {
+  const w = A.d.createTreeWalker(wurzel || A.d.body, 4), r = [];
+  for (let n = w.nextNode(); n; n = w.nextNode()) { const el = n.parentElement; if (el && sichtbar(el) && !el.closest('script, style')) r.push(n.nodeValue); }
+  return r.join(' ');
+}
 
 (async () => {
   const T = await testLizenzen();
@@ -164,6 +174,60 @@ const fachZeile = (A) => A.d.querySelector('#einstListe [data-seite="fach"]');
       check(N + 'Lizenz entfernt: Zeile weg, Modus aus (gespeichert), Link wieder da', !sichtbar(fachZeile(A)) && A.w.SoloBeratung.an() === false && A.mem['lotse.beratung'] === '0' && beraterSichtbar(A).length === 0, { m: A.mem['lotse.beratung'], b: beraterSichtbar(A) });
       check(N + 'Lizenz entfernt: Suche ohne „Für Fachkräfte“', !suche(A, 'Beratungsmodus').includes('e-fach'));
       check(N + 'mit Lizenz: keine Skriptfehler', A.errors.length === 0, A.errors);
+    }
+    // ---------- [ansicht-rs-knopf] Ansicht für Ratsuchende, Band, Hilfe für Fachkräfte ----------
+    {
+      const mem = { 'lotse.beratung': '1', 'lotse.profi': T.gueltig };
+      const A = starte(html, mem);
+      await geladen(A); await bis(() => A.w.SoloBeratung.an());
+      const K = '[ansicht-rs-knopf] ' + N;
+      check(K + 'Band „Beratungsmodus · Test-Beratungsstelle“ sichtbar, im Fluss (nicht fest)', sichtbar(A.$('beratungBand')) && A.$('beratungBandT').textContent === 'Beratungsmodus · Test-Beratungsstelle' && !/fixed|sticky/.test(A.w.getComputedStyle(A.$('beratungBand')).position), A.$('beratungBandT').textContent);
+      check(K + 'Hilfe für Fachkräfte im Beratungsmodus vorhanden', !A.$('hilfeBerTeil').hidden && A.$('hilfeBerTeil').querySelectorAll('li').length === 5);
+      // zwei Vorgänge (Namen anderer Fälle dürfen in der Ansicht für Ratsuchende nicht erscheinen)
+      A.w.__solo.unterseite('ordner', ''); await warte(20);
+      for (const nm of ['Klient Alpha', 'Klient Beta']) {
+        A.klick(A.$('vgPlus')); await warte(10);
+        A.$('vgNameNeu').value = nm; A.$('vgNeuForm').dispatchEvent(new A.w.Event('submit', { cancelable: true }));
+        await bis(() => A.d.getElementById('setHaushalte').textContent.includes(nm));
+      }
+      check(K + 'Beratungsmodus: Vorgänge mit Namen sichtbar (Vorbedingung)', /Klient Alpha/.test(A.$('setHaushalte').textContent));
+      A.w.__solo.unterseite('einst', 'fach'); await warte(10);
+      A.klick(A.$('rsAnBtn')); await warte(200);
+      const nachher = () => beraterSichtbar(A).filter((id) => id !== 'rsZurueckZeile');
+      check(K + 'Ansicht an: kein Berater-Element sichtbar, Modus aus (gemerkt), Band und Hilfe weg', nachher().length === 0 && A.w.SoloBeratung.an() === false && A.mem['lotse.beratung'] === '1' && A.mem['lotse.rsAnsicht'] === '1', nachher());
+      A.w.__solo.unterseite('ordner', ''); await warte(20);
+      { const tx = sichtbarText(A, A.$('app')); const i = tx.search(/Klient Alpha/); check(K + 'Ansicht an: keine Namen anderer Vorgänge sichtbar', i < 0, tx.slice(Math.max(0, i - 80), i + 40)); }
+      A.w.__solo.unterseite('einst', ''); await warte(10);
+      check(K + 'Ansicht an: keine Zeile „Für Fachkräfte“, kein Lizenz-Link, aber „Zurück zur Beratungsansicht“', !sichtbar(fachZeile(A)) && !sichtbar(A.$('fachLizenzBtn')) && sichtbar(A.$('rsZurueck')) && A.$('rsZurueck').textContent === 'Zurück zur Beratungsansicht');
+      check(K + 'Ansicht an: Suche ohne „Für Fachkräfte“', !suche(A, 'Beratungsmodus').includes('e-fach'));
+      // Neustart: bleibt in der Ansicht für Ratsuchende
+      const B = starte(html, A.mem);
+      await geladen(B); await warte(50);
+      check(K + 'nach Neustart: Ansicht für Ratsuchende bleibt', B.w.SoloBeratung.an() === false && beraterSichtbar(B).filter((id) => id !== 'rsZurueckZeile').length === 0 && !B.$('rsZurueckZeile').hidden);
+      // Rückweg ohne PIN
+      B.w.__solo.unterseite('einst', ''); await warte(10);
+      B.klick(B.$('rsZurueck')); await warte(30);
+      check(K + 'Rückweg ohne PIN: Beratungsmodus wieder an, Band wieder da', B.w.SoloBeratung.an() === true && sichtbar(B.$('beratungBand')) && B.mem['lotse.rsAnsicht'] === '0' && B.$('rsZurueckZeile').hidden);
+      // Mit PIN: über die Oberfläche setzen (Einstellungen → Sicherheit und Daten)
+      B.w.__solo.unterseite('einst', 'sicher'); await warte(10);
+      if (B.$('vgPinSchalter')) {
+        B.klick(B.$('vgPinSchalter')); await warte(10);
+        B.$('vgPin1').value = '482915'; B.$('vgPin2').value = '482915';
+        B.$('vgPin1').closest('form').dispatchEvent(new B.w.Event('submit', { cancelable: true }));
+        await bis(() => B.w.document.getElementById('vgPinSchalter') && B.w.document.getElementById('vgPinSchalter').getAttribute('aria-checked') === 'true', 15000);
+        B.w.__solo.unterseite('einst', 'fach'); await warte(10);
+        B.klick(B.$('rsAnBtn')); await warte(200); // Wechsel zur Startseite (Verlauf) abwarten
+        B.w.__solo.unterseite('einst', ''); await warte(30);
+        B.klick(B.$('rsZurueck')); await warte(10);
+        check(K + 'mit PIN: Rückweg fragt die PIN ab', sichtbar(B.$('rsPinForm')) && B.w.SoloBeratung.an() === false, [B.$('rsZurueck').closest('[hidden]') && (B.$('rsZurueck').closest('[hidden]').id || B.$('rsZurueck').closest('[hidden]').className), B.$('app').getAttribute('data-ansicht'), sichtbarText(B).slice(0, 200)]);
+        B.$('rsPin').value = '111111'; B.$('rsPinForm').dispatchEvent(new B.w.Event('submit', { cancelable: true }));
+        await bis(() => B.$('rsPinMsg').textContent.length > 0, 15000);
+        check(K + 'falsche PIN: bleibt in der Ansicht für Ratsuchende', B.w.SoloBeratung.an() === false && B.$('rsPinMsg').textContent === 'Die PIN stimmt nicht.' && beraterSichtbar(B).filter((id) => !['rsZurueckZeile', 'rsPinForm'].includes(id)).length === 0);
+        B.$('rsPin').value = '482915'; B.$('rsPinForm').dispatchEvent(new B.w.Event('submit', { cancelable: true }));
+        await bis(() => B.w.SoloBeratung.an(), 15000);
+        check(K + 'richtige PIN: zurück im Beratungsmodus', B.w.SoloBeratung.an() === true && B.$('rsZurueckZeile').hidden);
+      } else check(K + 'PIN-Schalter vorhanden', false);
+      check(K + 'keine Skriptfehler', A.errors.length === 0 && B.errors.length === 0, A.errors.concat(B.errors));
     }
     // Gespeicherte gültige Lizenz und Beratungsmodus: nach der Prüfung wieder an
     {
