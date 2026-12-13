@@ -47,5 +47,5 @@
   "ant.n.nachfragen": "Pas de réponse depuis longtemps : {name}",
   "f.onlineLink": "Ouvrir la demande en ligne",
   "ant.bescheid": "Vérifier la décision",
-  "ant.wid.vorbei": "Selon ce calcul, le dernier jour pour contester la décision (Bescheid) était le {datum}. Si la lettre est arrivée plus tard ou si l’indication des voies de recours (Rechtsbehelfsbelehrung) manque, le délai peut encore courir. Un service de conseil peut le vérifier – et aussi si la décision peut encore être modifiée."
+  "ant.wid.vorbei": "Selon ce calcul, le dernier jour pour contester la décision (Bescheid) était le {datum}. Si la lettre est arrivée plus tard ou si la décision n’indique pas comment la contester (Rechtsbehelfsbelehrung), le délai peut encore courir. Un service de conseil peut le vérifier – et aussi si la décision peut encore être modifiée."
 }

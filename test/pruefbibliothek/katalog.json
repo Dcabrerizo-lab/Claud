@@ -4346,6 +4346,88 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-elterngeld-frei",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Elterngeld-Freibetrag“ (§ 10 Abs. 5 BEEG) in Grundsicherungsgeld, Grundsicherung im Alter, Kinderzuschlag; offen → nur „möglich“; Wohngeld eigene Regel; zwei Beträge einer Person zusammen",
+   "herkunft": "Fable-Nachprüfung / dritte Prüfrunde 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-elterngeld"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-leeres-feld",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „leeres Feld als 0“ in allen Bescheid-Prüfungen: keine erfundene Abweichung „Im Bescheid: 0,00 €“, Gegenprobe ohne Bescheidwerte",
+   "herkunft": "Fable-Nachprüfung / dritte Prüfrunde 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-leer"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-stille-luecke",
+   "bereich": "Pflege",
+   "pruefung": "Fehlerart „Rechnen mit stiller Lücke“ beim Einlesen und bei Handeingabe: kein Ergebnis, keine Modultabelle, keine Gründe, fristwahrend",
+   "herkunft": "Fable-Nachprüfung / dritte Prüfrunde 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-stille-luecke"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-datenschutz-technik",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Datenschutz-Satz gegen den Code: Android-Sicherung aus, iOS-Backup-Ausschluss, keine Netzaufrufe ohne eigene Aktion",
+   "herkunft": "Fable-Nachprüfung / dritte Prüfrunde 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechtssaetze-1312.js#recht-datenschutz-technik",
+    "test/test-kette-einkommen.js#recht-datenschutz-netz"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

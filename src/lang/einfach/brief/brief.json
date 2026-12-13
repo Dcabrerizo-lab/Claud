@@ -132,7 +132,7 @@
   "Pauschalabzug bzw. Art des Elterngelds": "Abzug oder Art vom Elterngeld",
   "Unterhalt": "=",
   "Einkommen hinzufügen": "=",
-  "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob meist 0 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen.": "Pauschalabzug: Für Steuern, für Kranken- und Pflegeversicherung und für Rentenversicherung werden je 10 % abgezogen. Beim Lohn sind es meist 30 %, bei der Rente meist 10 oder 20 %. Beim Minijob meist 0 %. Lohn ohne Lohnsteuer: 20 %. Werkstatt für behinderte Menschen: meist 0 %. Denn die Werkstatt zahlt die Beiträge. Bitte mit dem Bescheid vergleichen.",
+  "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen.": "Pauschalabzug: Für Steuern, für Kranken- und Pflegeversicherung und für Rentenversicherung werden je 10 % abgezogen. Beim Lohn sind es meist 30 %, bei der Rente meist 10 oder 20 %. Minijob ohne eigene Rentenbeiträge: 0 %. Minijob mit eigenen Rentenbeiträgen: 10 %. Lohn ohne Lohnsteuer: 20 %. Werkstatt für behinderte Menschen: meist 0 %. Denn die Werkstatt zahlt die Beiträge. Bitte mit dem Bescheid vergleichen.",
   "Zu berücksichtigende Miete": "Miete, die das Amt zählt",
   "Gesamteinkommen": "Gesamteinkommen (alles Einkommen zusammen)",
   "Wohngeld": "=",
@@ -573,7 +573,7 @@
   "davon Heizkosten anerkannt": "davon Heizkosten, vom Amt anerkannt",
   "Miete ohne Heizung (Bruttokaltmiete) im Bescheid": "Miete ohne Heizung im Bescheid",
   "Wohnkosten im Bescheid": "=",
-  "Krankengeld: Bitte den Pauschalabzug mit dem Bescheid vergleichen (meist 10 % oder 20 %). SoLo rechnet mit 10 % und sieht 20 % ebenfalls als passend an.": "Krankengeld: Bitte den Abzug mit dem Bescheid vergleichen. Meist sind es 10 % oder 20 %. SoLo rechnet mit 10 %. 20 % passt auch.",
+  "Krankengeld: Pauschalabzug 10 % (nur Rentenversicherung; Krankengeld ist steuerfrei, die Krankenversicherung beitragsfrei). Bitte mit dem Bescheid vergleichen.": "Krankengeld: Abzug 10 %. Das ist für die Rentenversicherung. Auf Krankengeld zahlt man keine Steuern und keine Krankenversicherung. Bitte mit dem Bescheid vergleichen.",
   "Anderes Einkommen Elternteil 1 (z. B. Rente, Arbeitslosengeld, Krankengeld, Elterngeld, Unterhalt)": "Anderes Geld von Elternteil 1 (zum Beispiel Rente, Arbeitslosengeld, Krankengeld, Elterngeld, Unterhalt)",
   "Anderes Einkommen Elternteil 2": "Anderes Geld von Elternteil 2",
   "Einkommen aus selbstständiger Arbeit": "Geld aus eigener Firma (selbstständig)",
@@ -585,6 +585,15 @@
   "(ausgezahlt {1})": "(ausgezahlt: {1})",
   "{1}: Im Check steht ein zweites Einkommen ({2}, {3} ausgezahlt). Bitte den Bruttobetrag eintragen bzw. dazuzählen": "{1}: Im Check steht noch ein Einkommen ({2}, {3} ausgezahlt). Bitte den Brutto-Betrag eintragen oder dazuzählen",
   "Lohn brutto von Person {1}": "=",
-  "Lohn brutto Elternteil {1}": "="
+  "Lohn brutto Elternteil {1}": "=",
+  "Minijob: Ob du eigene Rentenbeiträge zahlst, weiß SoLo nicht. SoLo rechnet mit 0 % und sieht 10 % ebenfalls als passend an.": "Minijob: SoLo weiß nicht, ob du eigene Rentenbeiträge zahlst. SoLo rechnet mit 0 %. 10 % passt auch.",
+  "Elterngeld: Hast du vor der Geburt gearbeitet, bleiben bis zu {1} € frei (ElterngeldPlus {2} €).": "Elterngeld: Hast du vor der Geburt gearbeitet? Dann bleiben bis zu {1} € frei. Bei ElterngeldPlus sind es {2} €.",
+  "{1} Ob das zutrifft, weiß SoLo nicht sicher. Beim Einkommen ist deshalb ein Unterschied von bis zu {2} im Monat möglich. Bitte im Bescheid nachsehen oder bei einer Beratungsstelle prüfen lassen.": "{1} SoLo weiß nicht sicher, ob das bei dir so ist. Beim Einkommen kann es deshalb bis zu {2} im Monat Unterschied geben. Bitte im Bescheid nachsehen. Oder eine Beratungsstelle fragen.",
+  "Im Bescheid steht Pflegegrad {1}, die eingetragenen Bewertungen ergeben {2}. So ein großer Unterschied kommt meist von einer falsch oder nicht eingetragenen Bewertung. Bitte jede Bewertung mit dem Gutachten vergleichen.": "Im Bescheid steht Pflegegrad {1}. Die eingetragenen Bewertungen ergeben {2}. Das ist ein großer Unterschied. Meist fehlt eine Bewertung oder sie ist falsch eingetragen. Bitte jede Bewertung mit dem Gutachten vergleichen.",
+  "keinen Pflegegrad": "=",
+  "Noch nicht eingetragene Bewertungen: {1}. Bitte vollständig aus dem Gutachten eintragen:": "Diese Bewertungen fehlen noch: {1}. Bitte alle aus dem Gutachten eintragen:",
+  "Bitte vollständig eintragen: Die Bewertungen aus dem Gutachten sind noch nicht vollständig.": "Bitte alles eintragen: Es fehlen noch Bewertungen aus dem Gutachten.",
+  "Lohn netto von Person {1}": "=",
+  "Lohn netto Elternteil {1}": "="
  }
 }

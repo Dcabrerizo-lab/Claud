@@ -5588,10 +5588,14 @@
     // Elterngeld je Person (Bescheid-Check Wohngeld): ausgezahlter Betrag, Basiselterngeld (plus false) / ElterngeldPlus (true) / unbekannt (null),
     // Kinder dieser Geburt (nur bei „Baby ist da“, wie in den Regeln)
     var egVon = function (i) {
-      var betrag = state['ek' + i + 'Art'] === 'eg' ? zahlOderLeer(state['ek' + i + 'Netto']) : state['ek' + i + 'bArt'] === 'eg' ? zahlOderLeer(state['ek' + i + 'bBetrag']) : '';
+      // Zwei Elterngeld-Beträge derselben Person (erstes und zweites Einkommen): zusammen (dritte Prüfrunde 13.12.2026, Fund D; vorher nur einer)
+      var b1 = state['ek' + i + 'Art'] === 'eg' ? zahlOderLeer(state['ek' + i + 'Netto']) : '', b2 = state['ek' + i + 'bArt'] === 'eg' ? zahlOderLeer(state['ek' + i + 'bBetrag']) : '';
+      var betrag = b1 === '' && b2 === '' ? '' : Math.round(((b1 || 0) + (b2 || 0)) * 100) / 100;
       if (betrag === '') return null;
       var a = state['egArt' + i];
-      return { betrag: betrag, plus: a === 'plus' ? true : a === 'basis' ? false : null, kinder: state.baby === 'da' ? Math.min(3, Math.max(1, Number(state.egKinder) || 1)) : 1 };
+      // vor: Netto vor der Geburt aus dem Check (egVor), für den Freibetrag nach § 10 Abs. 5 BEEG (Grundsicherungsgeld, Sozialhilfe, Kinderzuschlag);
+      // fehlt es, ist offen, ob vorher gearbeitet wurde (Fable-Nachprüfung 13.12.2026)
+      return { betrag: betrag, plus: a === 'plus' ? true : a === 'basis' ? false : null, kinder: state.baby === 'da' ? Math.min(3, Math.max(1, Number(state.egKinder) || 1)) : 1, vor: zahlOderLeer(state.egVor) };
     };
     // art: Art des Einkommens aus dem Check (lohn, rente, alg, …), damit die Bescheid-Prüfung Rente nicht als Lohn rechnet (Prozesstest 13.12.2026)
     // zweit: zweites Einkommen derselben Person (ausgezahlter Betrag), damit es in keiner Bescheid-Prüfung still fehlt (Fable-Rechtsprüfung 13.12.2026)

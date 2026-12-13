@@ -43,6 +43,75 @@
   const offenListe = (teil) => checkOffen[teil].filter((o) => o.el.isConnected && o.el.value === o.wert).map((o) => o.text);
   const ART_NAME = { lohn: 'Lohn', selbst: 'Einkommen aus selbstständiger Arbeit', wfbm: 'Lohn aus der Werkstatt für behinderte Menschen', rente: 'Rente', alg: 'Arbeitslosengeld', kg: 'Krankengeld', eg: 'Elterngeld', unt: 'Unterhalt' };
   const eurZ = (x) => BescheidSGB2.eur(+x);
+  // Elterngeld-Freibetrag nach § 10 Abs. 5 Satz 2 und 3 BEEG (Grundsicherungsgeld, Sozialhilfe/Grundsicherung im Alter, Kinderzuschlag):
+  // bis 300 € frei, soweit vor der Geburt Erwerbseinkommen war (höchstens dieses Einkommen), bei ElterngeldPlus die Hälfte
+  // (https://www.gesetze-im-internet.de/beeg/__10.html, abgerufen 13.12.2026; Fable-Nachprüfung 13.12.2026, Fehlerart „Elterngeld-Freibetrag“).
+  // Gleiche Logik wie derive egFrei in src/rules.js: Ohne Netto vor der Geburt (eg.vor) und mit einem Elterngeld, das auch ohne Arbeit
+  // entstehen kann (bis zum Mindestbetrag, ggf. mit Geschwisterbonus und Mehrlingszuschlag), ist offen, ob ein Freibetrag zusteht:
+  // Spanne lo (vorsichtig, 0 €) bis hi. Wohngeld hat eine eigene Regel (§ 14 Abs. 2 Nr. 6 WoGG mit § 10 Abs. 1, 3, 4 BEEG, ohne
+  // Bedingung „vor der Geburt gearbeitet“), siehe erweiterungen/bescheid-wg.js egFrei.
+  function egSpanne(eg, bonusMoegl) {
+    const R = Rules.RULES, F = R.elterngeldFrei, b = +(eg && eg.betrag) || 0;
+    if (!(b > 0)) return null;
+    const k = Math.min(3, Math.max(1, +eg.kinder || 1)), vor = eg.vor === '' || eg.vor == null ? null : +eg.vor;
+    const plusMax = (R.eg.max / 2) * (1 + R.eg.bonus) + (R.eg.mehrling / 2) * (k - 1);
+    const plusSicher = eg.plus === true || (eg.plus == null && b < F + R.eg.mehrling * (k - 1)), basisSicher = eg.plus === false || (eg.plus == null && b > plusMax);
+    const thr = R.eg.min + (bonusMoegl ? R.eg.bonusMin : 0) + R.eg.mehrling * (k - 1);
+    const cap = vor == null ? Infinity : Math.max(0, vor - R.eg.pausch);
+    const arten = plusSicher ? [true] : basisSicher ? [false] : [true, false];
+    const mitArbeit = (plus) => Math.min(cap, F) / (plus ? 2 : 1);
+    const lo = Math.min(...arten.map((pl) => (vor == null && b <= (pl ? thr / 2 : thr) ? 0 : mitArbeit(pl))));
+    const hi = Math.max(...arten.map(mitArbeit));
+    return { betrag: b, lo: Math.min(lo, b), hi: Math.min(hi, b), vorFehlt: vor == null };
+  }
+  function egMarke(el, sp) {
+    delete el.dataset.egBetrag; delete el.dataset.egLo; delete el.dataset.egHi; delete el.dataset.egVorFehlt;
+    if (!sp) return;
+    el.dataset.egBetrag = sp.betrag; el.dataset.egLo = sp.lo; el.dataset.egHi = sp.hi; if (sp.vorFehlt) el.dataset.egVorFehlt = '1';
+  }
+  // Elterngeld-Anteil eines Felds „anderes Einkommen“ (aus dem Check markiert): höchstens der Wert im Feld (eigene Änderung zählt)
+  const egAus = (ds, sonst) => (ds && +ds.egBetrag > 0 ? { anteil: Math.min(+ds.egBetrag, sonst), lo: +ds.egLo || 0, hi: +ds.egHi || 0, vorFehlt: ds.egVorFehlt === '1' } : null);
+  const EG_HINWEIS = () => `Elterngeld: Hast du vor der Geburt gearbeitet, bleiben bis zu ${Rules.RULES.elterngeldFrei} € frei (ElterngeldPlus ${Rules.RULES.elterngeldFrei / 2} €).`;
+  function egHinweisFeld(teil, anker, zeigen) {
+    let p = $(teil + '-eg-hinweis');
+    if (!p && zeigen && anker) { p = h('p', { class: 'small pp-fehlt-hinweis', id: teil + '-eg-hinweis' }); anker.insertAdjacentElement('afterend', p); }
+    if (p) { p.textContent = EG_HINWEIS(); p.hidden = !zeigen; }
+  }
+  // Prüfung mit Elterngeld-Freibetrag: einmal mit dem kleinsten (lo), einmal mit dem größten möglichen Freibetrag (hi) rechnen. Eine Abweichung gilt
+  // nur, wenn sie in beiden Rechnungen in dieselbe Richtung zeigt (dann der kleinere Betrag); liegt der Bescheid dazwischen oder passt zu einer,
+  // ist das Ergebnis „passt“ mit dem Hinweis, dass ein Unterschied möglich ist. Nie ein sicheres „zu wenig“/„zu viel“ aus einem offenen Freibetrag.
+  const WIRK_ZUVIEL = Object.keys({ zuViel: 1 })[0];
+  function mitEgFrei(pruefe, e, personen) {
+    const liste = personen(e), mitEg = liste.filter((p) => p && p.eg && p.eg.anteil > 0);
+    if (!mitEg.length) return pruefe(e);
+    const variante = (welche) => {
+      const k = JSON.parse(JSON.stringify(e));
+      personen(k).forEach((p) => { if (p && p.eg && p.eg.anteil > 0) p.sonstiges = Math.max(0, (+p.sonstiges || 0) - Math.min(p.eg.anteil, p.eg[welche])); });
+      return pruefe(k);
+    };
+    const rLo = variante('lo'), offen = mitEg.some((p) => Math.min(p.eg.anteil, p.eg.hi) - Math.min(p.eg.anteil, p.eg.lo) > 0.005);
+    if (!offen) return rLo;
+    const rHi = variante('hi');
+    const posten = rLo.posten.map((a) => {
+      const b = rHi.posten.find((x) => x.key === a.key);
+      if (!b || a.wirkung === b.wirkung && a.wirkung !== 'zuWenig' && a.wirkung !== 'zuViel') return a;
+      if (a.wirkung === 'passt') return a;
+      if (b.wirkung === 'passt') return b;
+      const abw = (x) => x.wirkung === 'zuWenig' || x.wirkung === WIRK_ZUVIEL;
+      if (abw(a) && a.wirkung === b.wirkung) return Math.abs(a.diff) <= Math.abs(b.diff) ? a : b;
+      if (abw(a) && abw(b)) return Object.assign({}, a, { wirkung: 'passt', grund: null, egSpanne: true }); // Bescheid liegt dazwischen
+      return a;
+    });
+    const r = Object.assign({}, rLo, { posten, gruende: posten.filter((p) => p.wirkung === 'zuWenig' || p.wirkung === 'pruefen'),
+      zuWenigImMonat: Math.min(rLo.zuWenigImMonat || 0, rHi.zuWenigImMonat || 0) });
+    if (rLo.zahlbetrag && rHi.zahlbetrag) r.zahlbetrag = Math.abs(rHi.zahlbetrag.diff) < Math.abs(rLo.zahlbetrag.diff) ? rHi.zahlbetrag : rLo.zahlbetrag;
+    const spanne = mitEg.reduce((s, p) => s + Math.min(p.eg.anteil, p.eg.hi) - Math.min(p.eg.anteil, p.eg.lo), 0);
+    r.hinweise = (rLo.hinweise || []).concat(`${EG_HINWEIS()} Ob das zutrifft, weiß SoLo nicht sicher. Beim Einkommen ist deshalb ein Unterschied von bis zu ${eurZ(spanne)} im Monat möglich. Bitte im Bescheid nachsehen oder bei einer Beratungsstelle prüfen lassen.`);
+    return r;
+  }
+  const pruefeSGB2 = (e) => mitEgFrei((x) => BescheidSGB2.pruefe(x, Rules), e, (x) => x.personen);
+  const pruefeGSA = (e) => mitEgFrei((x) => BescheidGSA.pruefe(x, Rules), e, (x) => x.personen);
+  const pruefeKiZ = (e) => mitEgFrei((x) => BescheidKiZ.pruefe(x, Rules), e, (x) => x.eltern);
   const heute = () => new Date().toISOString().slice(0, 10);
   const de = (s) => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
 
@@ -292,7 +361,7 @@
     if (war5K && r.kind && $('pf-bereich-5')) $('pf-bereich-5').open = true; // neue Frage (Kind unter 18 Monaten): Bereich 5 aufklappen, damit man sie sieht
     pfZaehlen(); zeigeEigenOben();
     box.replaceChildren();
-    const luecken = pfLuecken(r);
+    const luecken = pfLuecken(r, g);
     for (const k of P.KRITERIEN) $('pf-' + k.id).classList.toggle('pp-fehlt', luecken.some((x) => x.id === k.id));
     if (erkSperre('pf', box)) { pfOffen(box, g, r, luecken); zeigeErklaerung(g, r); if ($('pf-ab-info')) $('pf-ab-info').replaceChildren(h('p', { 'data-t': 'bp.erk.warte', text: erkWarte() })); return; }
     // Ohne eine einzige eingetragene Bewertung gibt es kein Ergebnis (Verkaufsprüfung Pflege 05.12.2026, Fund 3: Terminankündigung und
@@ -304,6 +373,8 @@
       h('p', {}, h('span', { class: 'big', text: r.pg ? `Pflegegrad ${r.pg}` : 'Kein Pflegegrad' }), h('span', { class: 'muted', text: ` · ${zahl(r.gesamt)} von 100 Punkten` })),
       leiste(r.gesamt));
     const gg = pfGesamtHinweis(r); if (gg) box.append(gg);
+    // Großer Abstand zwischen Pflegegrad im Bescheid und der Rechnung (zwei Stufen oder mehr): eher ein Eingabe- oder Lesefehler (Fund C)
+    if (r.bescheid && Math.abs(r.bescheid.pg - r.pg) >= 2) box.append(h('p', { class: 'warn pf-abstand', role: 'note', text: `Im Bescheid steht Pflegegrad ${r.bescheid.pg}, die eingetragenen Bewertungen ergeben ${r.pg ? 'Pflegegrad ' + r.pg : 'keinen Pflegegrad'}. So ein großer Unterschied kommt meist von einer falsch oder nicht eingetragenen Bewertung. Bitte jede Bewertung mit dem Gutachten vergleichen.` }));
     if (pf16Offen) box.append(h('p', { class: 'note pf-16-offen', role: 'note', text: '5.16 (Diät oder ärztliche Anweisungen einhalten) hat SoLo im Gutachten nicht gelesen. Am Pflegegrad ändert das nichts: Die Punkte für Bereich 5 passen. Für den Vergleich mit der eigenen Einschätzung die Bewertung bitte selbst eintragen.' }));
     vergleichTabelle(g, r, box);
     for (const satz of P.zusammenfassung(g, r, Rules)) box.append(h('p', { text: satz }));
@@ -351,9 +422,18 @@
   const m5Feld = (el) => (el.type === 'checkbox' ? el.checked : el.value !== '');
   const pfEingetragen = (g) => Object.keys(g.stufen).length > 0 || [...document.querySelectorAll('#pf-module .freq:not(.kopf) input')].some(m5Feld) || +g.m5['5.16'] > 0 || g.inkontinenz.harn || g.inkontinenz.stuhl;
   // Bewertungen, die das Einlesen nicht gefunden hat und die noch leer sind. Kinder bis 18 Monate: nur Bereich 3 zählt (erweiterungen/pflege.js).
-  function pfLuecken(r) {
-    if (!pfImport || !(pfImport.gefunden.length || (pfImport.m5Gefunden || []).length || (pfImport.m5Unklar || []).length)) return []; // auch wenn nur Bereich 5 gelesen wurde (nur diese Seite fotografiert): kein Ergebnis mit 48 leeren Bewertungen
-    return P.KRITERIEN.filter((k) => pfImport.fehlend.includes(k.id) && $('pf-' + k.id).value === '' && !(r.saeugling && k.m !== 3));
+  // Handeingabe (kein gelesener Brief): Sobald etwas eingetragen ist, fehlt jede zählende Bewertung, die noch leer ist; 4.11/4.12 nur mit dem
+  // passenden Haken (zählen sonst nicht). Fehlerart „Rechnen mit stiller Lücke“ (dritte Prüfrunde 13.12.2026, Fund C: vorher sperrte die Lücke nur
+  // nach dem Einlesen; von Hand teilweise eingetragen ergab „0 von 100 Punkten“, Modultabelle 0 / 7,5 und erfundene Gründe).
+  function pfLuecken(r, g) {
+    const gelesen = pfImport && (pfImport.gefunden.length || (pfImport.m5Gefunden || []).length || (pfImport.m5Unklar || []).length);
+    g = g || lesePflege();
+    const zaehlt = (k) => !(r.saeugling && k.m !== 3) && !(k.ink && !(g.inkontinenz && g.inkontinenz[k.ink]));
+    // Gelesen: nicht gelesene Bewertungen (auch 4.11/4.12) und gelesene, die danach geleert wurden; auch wenn nur Bereich 5 gelesen wurde
+    // (nur diese Seite fotografiert): kein Ergebnis mit 48 leeren Bewertungen
+    if (gelesen) return P.KRITERIEN.filter((k) => $('pf-' + k.id).value === '' && !(r.saeugling && k.m !== 3) && (pfImport.fehlend.includes(k.id) || zaehlt(k)));
+    if (!pfEingetragen(g)) return [];
+    return P.KRITERIEN.filter((k) => $('pf-' + k.id).value === '' && zaehlt(k));
   }
   // Passen die Punkte, die das Gutachten selbst für Modul 5 nennt, zu den gelesenen Häufigkeiten? Nur dann gilt Bereich 5 ohne Nachfrage als gelesen.
   function m5Geprueft(im) {
@@ -371,7 +451,7 @@
       const jeBereich = [1, 2, 3, 4, 6].map((m) => [m, luecken.filter((k) => k.m === m)]).filter((x) => x[1].length);
       box.append(h('div', { class: 'warn pf-luecke', role: 'note' },
         h('h2', { text: 'Es fehlen noch Bewertungen' }),
-        h('p', { text: `Nicht gelesene Bewertungen: ${luecken.length}. Bitte aus dem Gutachten eintragen:` }),
+        h('p', { text: pfImport ? `Nicht gelesene Bewertungen: ${luecken.length}. Bitte aus dem Gutachten eintragen:` : `Noch nicht eingetragene Bewertungen: ${luecken.length}. Bitte vollständig aus dem Gutachten eintragen:` }),
         h('ul', {}, jeBereich.map(([m, ks]) => h('li', {}, h('strong', { text: `Bereich ${m}: ${P.MODUL[m].kurz}` }), ks.length > 6 ? h('span', { text: ` · ${ks.length} Bewertungen` }) : h('ul', {}, ks.map((k) => h('li', { text: `${k.id} ${k.leicht || k.name}` })))))),
         h('p', { text: 'Erst danach zeigt SoLo ein Ergebnis. Mit leeren Bewertungen wären die Punkte zu niedrig.' })));
     }
@@ -643,7 +723,7 @@
   // Gesamtpunkte, die im Gutachten stehen (gelesen), weichen von der Rechnung mit den eingetragenen Einzelbewertungen ab: für das Profi-Schreiben
   // Nur wenn alle Einzelbewertungen eingetragen und bestätigt sind (Fable-Rechtsprüfung 13.12.2026, Fehlerart „erfundener Grund“): keine gelb
   // markierten (ungeprüften) Werte, keine Lücke des Einlesens, Bereich 5 geprüft, jede zählende Bewertung ausgefüllt (Kinder bis 18 Monate: nur
-  // Bereich 3, Anlage 1 zu § 15 SGB XI und § 15 Abs. 7 SGB XI, https://www.gesetze-im-internet.de/sgb_11/__15.html, abgerufen 13.12.2026).
+  // Bereich 3; die Ausnahme steht in den Begutachtungs-Richtlinien, Punktgrenzen § 15 Abs. 7 SGB XI, https://www.gesetze-im-internet.de/sgb_11/__15.html, abgerufen 13.12.2026).
   function pfAlleBestaetigt(r) {
     if (erkOffen.pf || !pfM5Ok || pf16Offen || pfLuecken(r).length) return false;
     return P.KRITERIEN.every((k) => (r.saeugling && k.m !== 3) || ($('pf-' + k.id) && $('pf-' + k.id).value !== ''));
@@ -656,7 +736,9 @@
   function machePflegeWiderspruch(opt) {
     if (erkOffen.pf) { $('pf-frist').textContent = erkWarte(); return; }
     const g = lesePflege(), r = P.rechne(g), hoch = pfArt() === 'hoeher';
-    const gewaehlt = [...$('pf-wid-liste').children].filter((z) => z.querySelector('.pw-mit').checked && z.dataset.id);
+    // Gutachten unvollständig (Lücke beim Einlesen oder von Hand, Bereich 5 ungeprüft): keine Begründung aus Punkten, nur fristwahrend (Fund C)
+    const unvollstaendig = !hoch && pfEingetragen(g) && (pfLuecken(r, g).length > 0 || (pfImport && !pfM5Ok));
+    const gewaehlt = unvollstaendig ? [] : [...$('pf-wid-liste').children].filter((z) => z.querySelector('.pw-mit').checked && z.dataset.id);
     const textKarten = gewaehlt.filter((z) => z.dataset.typ);
     const auswahl = gewaehlt.filter((z) => !z.dataset.typ).map((z) => { const id = z.dataset.id, sel = z.querySelectorAll('select'); return { id, stufeIst: +(g.stufen[id] || 0), stufeSoll: +sel[sel.length - 1].value, alltag: z.querySelector('textarea').value }; }).filter((x) => x.stufeSoll > x.stufeIst);
     const neu = Object.assign({}, g, { stufen: Object.assign({}, g.stufen), m5: Object.assign({}, g.m5), inkontinenz: Object.assign({}, g.inkontinenz) }); auswahl.forEach((x) => { neu.stufen[x.id] = x.stufeSoll; });
@@ -669,14 +751,14 @@
     const ziel = P.rechne(neu).pg, ist = r.bescheid ? r.bescheid.pg : r.pg, privat = pfPrivat();
     const absender = { name: $('pf-name').value.trim(), strasse: $('pf-anschrift').value.trim(), ort: $('pf-ort').value.trim() }, stelle = { name: $('pf-kasse').value.trim() };
     const vertreten = pfVertretung() ? { person: $('pf-gepflegt').value.trim() } : null; // Brief „im Namen von …“, Anlage Vollmacht
-    const mod = !hoch && eigen && Object.keys(g.stufen).length ? modulAbweichung(g, r) : null;
+    const mod = !hoch && !unvollstaendig && eigen && Object.keys(g.stufen).length ? modulAbweichung(g, r) : null;
     // Privatansicht der Pflege-Variante (pfPrivat): Widerspruch nur fristwahrend, Höherstufung als reiner Antrag; keine Punkte, kein Ziel-Pflegegrad
     const t = privat
       ? (hoch ? Widerspruch.hoeherstufung({ absender, vertreten, stelle, zeichen: $('pf-vnr').value.trim(), heute: heute(), pgJetzt: ist, seit: $('pf-datum').value, nurAntrag: true })
         : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), punkte: [], fristwahrend: true }, widArt('pf', $('pf-datum').value, opt))))
       : hoch
       ? Widerspruch.hoeherstufung({ absender, vertreten, stelle, zeichen: $('pf-vnr').value.trim(), heute: heute(), pgJetzt: ist, seit: $('pf-datum').value, punkte: Widerspruch.punkteHoeher(auswahl, P).concat(zusatz), arzt: true })
-      : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: ziel > ist ? ziel : null }, mod || {}, pfGesamtAnders(r)), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
+      : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: !unvollstaendig && ziel > ist ? ziel : null }, mod || {}, pfGesamtAnders(r)), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
     $('pf-wid-text').value = t; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
     let info = hoch ? 'Keine Frist. Mehr Geld gibt es ab dem Monat, in dem der Antrag bei der Pflegekasse eingeht. Deshalb bald abschicken.' : $('pf-datum').value ? fristText($('pf-datum').value, 'pf') : 'Tipp: Datum des Bescheids eintragen, dann zeigt SoLo die Frist.';
     if (privat) {
@@ -685,7 +767,8 @@
         : d && fristVorbei('pf', d) ? fristText(d, 'pf') + ' ' + tA('pb.ue.t', 'Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll.')
           : pbWid() + ' ' + info;
     } else if ((auswahl.length || textKarten.length) && ziel > ist) info = `Nach deinen Angaben ergäbe die Punkte-Rechnung Pflegegrad ${ziel}. Ob das so ist, entscheidet die Pflegekasse nach einer neuen Begutachtung. ` + info;
-    if (!privat && !auswahl.length && !textKarten.length) info = 'Noch keine Bewertung mit höherer Stufe gewählt. ' + (hoch ? '' : pbWid() + ' ') + info; // Widerspruch dann fristwahrend (Widerspruch.text, Fund 3)
+    if (unvollstaendig && !privat) info = 'Bitte vollständig eintragen: Die Bewertungen aus dem Gutachten sind noch nicht vollständig. ' + pbWid() + ' ' + info;
+    else if (!privat && !auswahl.length && !textKarten.length) info = 'Noch keine Bewertung mit höherer Stufe gewählt. ' + (hoch ? '' : pbWid() + ' ') + info; // Widerspruch dann fristwahrend (Widerspruch.text, Fund 3)
     if (!hoch && pfPrivatBrief) info = tA('bp.pv.t', PV_TEXT); // private Pflegeversicherung: kein „fristwahrend“, keine Frist
     else if (vertreten) info += ' ' + PF_VOLLMACHT; // Vollmacht bzw. Betreuerausweis in Kopie beilegen (§ 13 Abs. 1 Satz 3 SGB X)
     $('pf-frist').classList.toggle('frist', !hoch && !!$('pf-datum').value && !pfPrivatBrief); // Frist-Muster nur bei echter Frist
@@ -853,7 +936,7 @@ Ergebnis: Pflegegrad 2`;
   // Partner bzw. Kind mitgerechnet (z. B. Regelbedarfe für zwei statt für eine Person). Fehlendes Alter bleibt leer (kein geratener Wert).
   const zeileLeer = (tr) => !tr.dataset.hh && [...tr.querySelectorAll('input')].every((el) => (el.type === 'checkbox' ? !el.checked : el.value === ''));
   function leseBescheid() {
-    const personen = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return { rolle: tr.dataset.rolle, alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', brutto: +i[1].value || 0, netto: +i[2].value || 0, sonstiges: +i[3].value || 0, schwanger: i[4].checked }; });
+    const personen = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return { rolle: tr.dataset.rolle, alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', brutto: +i[1].value || 0, netto: +i[2].value || 0, sonstiges: +i[3].value || 0, schwanger: i[4].checked, eg: egAus(tr.dataset, +i[3].value || 0) }; });
     const leereZeilen = personen.length ? [...$('bs-personen').children].filter(zeileLeer).length : 0;
     return { personen, leereZeilen, warmwasserDezentral: $('bs-ww').checked, miete: { tatsaechlich: wert('bs-miete'), heizung: wert('bs-heiz') },
       bescheid: { regel: wert('bs-b-regel'), mehrAE: wert('bs-b-ae'), mehrSchwanger: wert('bs-b-schw'), mehrWW: wert('bs-b-ww'), kdu: wert('bs-b-kdu'), unterkunft: wert('bs-b-miete'), heizung: wert('bs-b-heiz'), einkommen: wert('bs-b-eink'), kindergeld: wert('bs-b-kg'), zahlbetrag: wert('bs-b-zahl') } };
@@ -862,7 +945,7 @@ Ergebnis: Pflegegrad 2`;
   function bescheidStand() {
     const roh = leseBescheid(), f = fehltSGB2(roh);
     if (f.length) return { e: roh, fehlt: f, n: 0 };
-    const g = gruppenAlter(roh, (x) => x.personen.filter((p) => p.rolle !== 'erw'), (x) => fpVon(BescheidSGB2.pruefe(x, Rules)));
+    const g = gruppenAlter(roh, (x) => x.personen.filter((p) => p.rolle !== 'erw'), (x) => fpVon(pruefeSGB2(x)));
     return g.unklar ? { e: roh, fehlt: [ALTER_GENAU], n: 0 } : { e: g.e, fehlt: [], n: g.n };
   }
   const WIRK = { passt: 'passt', zuWenig: 'zu deinen Lasten', zuViel: 'zu deinen Gunsten', pruefen: 'bitte prüfen', fehlt: 'nicht eingetragen' };
@@ -981,7 +1064,7 @@ Ergebnis: Pflegegrad 2`;
     const e = st.e;
     if (!e.personen.length) { box.append(h('p', { text: 'Bitte zuerst die Personen eintragen.' })); return; }
     if (fehltNoch(box, st.fehlt)) return;
-    const r = BescheidSGB2.pruefe(e, Rules);
+    const r = pruefeSGB2(e);
     box.append(h('h2', { text: 'Ergebnis' }));
     r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t })));
     if (!profi()) { privatErgebnis(box, r, 'bs'); box.append(h('p', { class: 'small muted', text: r.grenzen })); return; }
@@ -1012,7 +1095,7 @@ Ergebnis: Pflegegrad 2`;
   function macheBescheidWiderspruch(opt) {
     if (erkOffen.bs) { $('bs-frist').textContent = erkWarte(); return; }
     const st = bescheidStand(), e = st.e, fehlt = st.fehlt;
-    const r = BescheidSGB2.pruefe(e, Rules), punkte = widPunkte(r, fehlt);
+    const r = pruefeSGB2(e), punkte = widPunkte(r, fehlt);
     const t = Widerspruch.text(Object.assign({ art: 'sgb2', absender: { name: $('bs-name').value.trim(), strasse: $('bs-anschrift').value.trim(), ort: $('bs-ort').value.trim() }, stelle: { name: $('bs-jc').value.trim() }, bescheidDatum: $('bs-datum').value, zeichen: $('bs-bg').value.trim(), heute: heute(), punkte, akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('bs', $('bs-datum').value, opt)));
     $('bs-wid-text').value = t; $('bs-wid-text').hidden = false; $('bs-wid-copy').hidden = false;
     widHinweis('bs', r, fehlt, $('bs-datum').value); widFragen('bs', r, punkte);
@@ -1023,7 +1106,7 @@ Ergebnis: Pflegegrad 2`;
   // ---------------- Bescheid Grundsicherung im Alter ----------------
   function leseGSA() {
     const zwei = $('ga-zahl').value === '2';
-    const person = (i) => ({ renteNetto: +$('ga-rente' + i).value || 0, renteBrutto: +$('ga-brutto' + i).value || 0, zusatzRente: +$('ga-zus' + i).value || 0, lohnNetto: +$('ga-lohn' + i).value || 0, lohnBrutto: +$('ga-lohnb' + i).value || 0, sonstiges: +$('ga-sonst' + i).value || 0, versicherungen: +$('ga-vers' + i).value || 0, grundrente33: $('ga-gr' + i).checked, mzG: $('ga-g' + i).checked });
+    const person = (i) => ({ renteNetto: +$('ga-rente' + i).value || 0, renteBrutto: +$('ga-brutto' + i).value || 0, zusatzRente: +$('ga-zus' + i).value || 0, lohnNetto: +$('ga-lohn' + i).value || 0, lohnBrutto: +$('ga-lohnb' + i).value || 0, sonstiges: +$('ga-sonst' + i).value || 0, eg: egAus($('ga-sonst' + i).dataset, +$('ga-sonst' + i).value || 0), versicherungen: +$('ga-vers' + i).value || 0, grundrente33: $('ga-gr' + i).checked, mzG: $('ga-g' + i).checked });
     return { personen: zwei ? [person(1), person(2)] : [person(1)], warmwasserDezentral: $('ga-ww').checked, miete: { tatsaechlich: wert('ga-miete'), heizung: wert('ga-heiz') },
       bescheid: { regel: wert('ga-b-regel'), mehrG: wert('ga-b-g'), mehrWW: wert('ga-b-ww'), kdu: wert('ga-b-kdu'), unterkunft: wert('ga-b-miete'), heizung: wert('ga-b-heiz'), einkommen: wert('ga-b-eink'), zahlbetrag: wert('ga-b-zahl') } };
   }
@@ -1032,6 +1115,7 @@ Ergebnis: Pflegegrad 2`;
     if (da(b.kdu) || da(b.zahlbetrag) || da(b.unterkunft) || da(b.heizung)) { if (!da(e.miete.tatsaechlich)) f.push('Miete'); if (!da(e.miete.heizung)) f.push('Heizkosten (0, wenn keine)'); }
     if (b.einkommen > 0 && !e.personen.some((p) => p.renteNetto || p.zusatzRente || p.lohnNetto || p.sonstiges)) f.push('Rente oder anderes Einkommen (im Bescheid wird Einkommen angerechnet)');
     f.push(...offenListe('ga'));
+    if (!Object.values(b).some(da)) f.push('Beträge aus dem Bescheid'); // ohne Bescheidwerte kein Vergleich (Fund B, dritte Prüfrunde 13.12.2026)
     return f;
   }
   function zeigeGSA() {
@@ -1040,8 +1124,9 @@ Ergebnis: Pflegegrad 2`;
     if (erkOffen.ga) erkFehlt('ga', fehltGSA(leseGSA())); if (erkSperre('ga', box)) return;
     const e = leseGSA();
     if (fehltNoch(box, fehltGSA(e))) return;
-    const r = BescheidGSA.pruefe(e, Rules);
+    const r = pruefeGSA(e);
     box.append(h('h2', { text: 'Ergebnis' }));
+    (r.hinweise || []).forEach((t) => box.append(h('p', { class: 'note', text: t })));
     if (!profi() && r.posten.length) { privatErgebnis(box, r, 'ga'); box.append(h('p', { class: 'small muted', text: r.grenzen })); return; }
     box.append(
       h('p', {}, h('span', { class: 'big', text: r.posten.length ? (r.zuWenigImMonat > 0 ? `Vermutlich ${eur(r.zuWenigImMonat)} im Monat zu wenig` : r.gruende.length ? 'Bitte prüfen' : 'Keine Abweichung zu deinen Lasten gefunden') : `Nach SoLo: ${eur(r.erwartet.zahlbetrag)} Grundsicherung im Monat` })),
@@ -1053,7 +1138,7 @@ Ergebnis: Pflegegrad 2`;
   }
   function macheGSAWiderspruch(opt) {
     if (erkOffen.ga) { $('ga-frist').textContent = erkWarte(); return; }
-    const e = leseGSA(), fehlt = fehltGSA(e), r = BescheidGSA.pruefe(e, Rules), punkte = widPunkte(r, fehlt);
+    const e = leseGSA(), fehlt = fehltGSA(e), r = pruefeGSA(e), punkte = widPunkte(r, fehlt);
     const t = Widerspruch.text(Object.assign({ art: 'gsa', absender: { name: $('ga-name').value.trim(), strasse: $('ga-anschrift').value.trim(), ort: $('ga-ort').value.trim() }, stelle: { name: $('ga-stelle').value.trim() }, bescheidDatum: $('ga-datum').value, zeichen: $('ga-az').value.trim(), heute: heute(), punkte, akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('ga', $('ga-datum').value, opt)));
     $('ga-wid-text').value = t; $('ga-wid-text').hidden = false; $('ga-wid-copy').hidden = false;
     widHinweis('ga', r, fehlt, $('ga-datum').value); widFragen('ga', r, punkte);
@@ -1078,7 +1163,7 @@ Ergebnis: Pflegegrad 2`;
     const egBox = h('div', { class: 'wm-eg' }, egArt, egK);
     const egZeigen = () => { const eg = art.value === 'eg'; abz.hidden = eg; egBox.hidden = !eg; };
     art.addEventListener('change', egZeigen); egZeigen();
-    // bruttoFehlt: aus dem Check nur der ausgezahlte Betrag (Prüfung wartet auf das Brutto); abzugOffen: Pauschalabzug nicht eindeutig (Krankengeld)
+    // bruttoFehlt: aus dem Check nur der ausgezahlte Betrag (Prüfung wartet auf das Brutto); abzugOffen: Pauschalabzug 0 oder 10 % (Minijob, Befreiung unbekannt)
     const tr = h('tr', { 'data-brutto-fehlt': w.bruttoFehlt ? '1' : null, 'data-abzug-offen': w.abzugOffen ? '1' : null, 'data-ausbezahlt': w.bruttoFehlt && w.ausbezahlt ? String(w.ausbezahlt) : null }, h('td', {}, art),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `wm-b-${n}`, 'aria-label': `Einkommen ${n}: brutto im Monat`, value: w.brutto || '' })),
       h('td', {}, abz, egBox),
@@ -1109,7 +1194,7 @@ Ergebnis: Pflegegrad 2`;
   }
   function zeigeWG() {
     const box = $('wg-erg'); box.replaceChildren();
-    if ($('wg-kg-hinweis')) $('wg-kg-hinweis').hidden = !leseWG().mitglieder.some((m) => m.abzugOffen);
+    { const ms = leseWG().mitglieder; if ($('wg-kg-hinweis')) $('wg-kg-hinweis').hidden = !ms.some((m) => m.art === 'kg'); if ($('wg-mini-hinweis')) $('wg-mini-hinweis').hidden = !ms.some((m) => m.abzugOffen); }
     if (erkOffen.wg) erkFehlt('wg', fehltWG(leseWG())); if (erkSperre('wg', box)) return;
     const e = leseWG();
     if (fehltNoch(box, fehltWG(e))) return;
@@ -1155,8 +1240,8 @@ Ergebnis: Pflegegrad 2`;
   }
   function leseKiZ() {
     const zwei = $('kz-zahl').value === '2';
-    const eltern = [{ brutto: +$('kz-b1').value || 0, netto: +$('kz-n1').value || 0, sonstiges: +$('kz-s1').value || 0 }];
-    if (zwei) eltern.push({ brutto: +$('kz-b2').value || 0, netto: +$('kz-n2').value || 0, sonstiges: +$('kz-s2').value || 0 });
+    const eltern = [{ brutto: +$('kz-b1').value || 0, netto: +$('kz-n1').value || 0, sonstiges: +$('kz-s1').value || 0, eg: egAus($('kz-s1').dataset, +$('kz-s1').value || 0) }];
+    if (zwei) eltern.push({ brutto: +$('kz-b2').value || 0, netto: +$('kz-n2').value || 0, sonstiges: +$('kz-s2').value || 0, eg: egAus($('kz-s2').dataset, +$('kz-s2').value || 0) });
     // Alter leer bleibt leer (kein geratenes Alter); mit Altersgruppe aus dem Check rechnet kizStand, wenn die Gruppe reicht
     const kinder = [...$('kz-kinder').children].map((tr) => { const i = tr.querySelectorAll('input'); return { alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', unterhalt: +i[1].value || 0, eigenes: +i[2].value || 0 }; });
     return { eltern, kinder, wohnkosten: +$('kz-wohn').value || 0, datum: isoGut($('kz-datum').value) ? $('kz-datum').value : '', bescheid: { bedarf: wert('kz-b-bedarf'), einkommen: wert('kz-b-eink'), kiz: wert('kz-b-kiz'), wohnkosten: wert('kz-b-wohn') } };
@@ -1164,7 +1249,7 @@ Ergebnis: Pflegegrad 2`;
   function kizStand() {
     const roh = leseKiZ(), f = fehltKiZ(roh);
     if (f.length) return { e: roh, fehlt: f, n: 0 };
-    const g = gruppenAlter(roh, (x) => x.kinder, (x) => fpVon(BescheidKiZ.pruefe(x, Rules)));
+    const g = gruppenAlter(roh, (x) => x.kinder, (x) => fpVon(pruefeKiZ(x)));
     return g.unklar ? { e: roh, fehlt: [ALTER_GENAU], n: 0 } : { e: g.e, fehlt: [], n: g.n };
   }
   function fehltKiZ(e) {
@@ -1184,7 +1269,7 @@ Ergebnis: Pflegegrad 2`;
     const e = st.e;
     if (!e.kinder.length) { box.append(h('p', { text: 'Bitte zuerst die Kinder eintragen.' })); return; }
     if (fehltNoch(box, st.fehlt)) return;
-    const r = BescheidKiZ.pruefe(e, Rules), q = r.rechnung;
+    const r = pruefeKiZ(e), q = r.rechnung;
     box.append(h('h2', { text: 'Ergebnis' }));
     if (!profi() && r.posten.length) { r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t }))); privatErgebnis(box, r, 'kz'); box.append(h('p', { class: 'small muted', text: r.grenzen })); return; }
     box.append(
@@ -1196,7 +1281,7 @@ Ergebnis: Pflegegrad 2`;
   }
   function macheKiZWiderspruch(opt) {
     if (erkOffen.kz) { $('kz-frist').textContent = erkWarte(); return; }
-    const st = kizStand(), e = st.e, fehlt = st.fehlt, r = BescheidKiZ.pruefe(e, Rules), punkte = widPunkte(r, fehlt);
+    const st = kizStand(), e = st.e, fehlt = st.fehlt, r = pruefeKiZ(e), punkte = widPunkte(r, fehlt);
     const t = Widerspruch.text(Object.assign({ art: 'kiz', absender: { name: $('kz-name').value.trim(), strasse: $('kz-anschrift').value.trim(), ort: $('kz-ort').value.trim() }, stelle: { name: 'Familienkasse der Bundesagentur für Arbeit' }, bescheidDatum: $('kz-datum').value, zeichen: $('kz-kgnr').value.trim(), heute: heute(), punkte, fristwahrend: !profi() }, widArt('kz', $('kz-datum').value, opt)));
     $('kz-wid-text').value = t; $('kz-wid-text').hidden = false; $('kz-wid-copy').hidden = false;
     widHinweis('kz', r, fehlt, $('kz-datum').value); widFragen('kz', r, punkte);
@@ -1501,6 +1586,11 @@ Ergebnis: Pflegegrad 2`;
       const r2 = (x) => Math.round(x * 100) / 100;
       const zw = (p) => (p.zweit && p.zweit.art && !kein(p.zweit.art) && num(p.zweit.betrag) > 0 ? p.zweit : null);
       const zwErw = (p) => !!zw(p) && erwerb({ art: zw(p).art });
+      const bonusMoegl = kin.filter((k) => k && k.gruppe === 'u6').length > 1; // Geschwisterbonus möglich (wie derive: weitere Kinder unter 6)
+      const egSp = (p) => (p.eg && p.eg.betrag ? egSpanne(p.eg, bonusMoegl) : null);
+      // Zweites Erwerbseinkommen: Summe direkt setzen, wenn das Feld leer ist oder nur den Wert aus dem Check hat (dritte Prüfrunde 13.12.2026,
+      // Fund A: fuellen() füllt nur leere Felder, der zweite Lohn fehlte sonst still); sonst bleibt der Hinweis offen.
+      const setzeSumme = (id, erst, summe) => { const el = $(id); if (el.value === String(summe)) return true; if (el.value === '' || el.value === String(erst)) { el.value = summe; return true; } return false; };
       const zwText = (p, wo) => `${wo}: Im Check steht ein zweites Einkommen (${ART_NAME[zw(p).art] || zw(p).art}, ${eurZ(zw(p).betrag)} ausgezahlt). Bitte den Bruttobetrag eintragen bzw. dazuzählen`;
       if (art === 'jc' && erw.length && nurLeer('bs-personen')) {
         $('bs-personen').replaceChildren(); checkOffen.bs = [];
@@ -1510,9 +1600,11 @@ Ergebnis: Pflegegrad 2`;
           if (anderes > 0) w.sonstiges = r2(anderes);
           if (zwErw(p)) w.netto = r2(num(erwerb(p) ? p.netto : 0) + num(zw(p).betrag));
           personZeile('erw', w);
+          egMarke($('bs-personen').lastElementChild, egSp(p));
           if (zwErw(p)) checkOffen.bs.push(offenEintrag($('bs-personen').lastElementChild.querySelectorAll('input')[1], zwText(p, `Lohn brutto von Person ${i + 1}`)));
         });
         kin.forEach((k) => personZeile('kind', { alter: kAlter(k), gruppe: k && k.gruppe, hh: true }));
+        egHinweisFeld('bs', $('bs-personen').closest('.tablewrap'), erw.some((p) => { const sp = egSp(p); return sp && sp.vorFehlt; }));
         fuellen('bs-miete', hh.miete); fuellen('bs-heiz', hh.heiz); // miete: ohne Heizung (nur, wenn im Check Heizkosten stehen)
       }
       if (art === 'sa') {
@@ -1525,11 +1617,14 @@ Ergebnis: Pflegegrad 2`;
           if (p.art === 'rente') { fuellen('ga-rente' + k, p.netto); fuellen('ga-brutto' + k, p.brutto); } else if (erwerb(p)) { fuellen('ga-lohn' + k, p.netto); fuellen('ga-lohnb' + k, p.brutto); }
           const sonst = (p.art && p.art !== 'rente' && !erwerb(p) && !kein(p.art) ? num(p.netto) : 0) + (zw(p) && !zwErw(p) ? num(zw(p).betrag) : 0);
           if (sonst > 0) fuellen('ga-sonst' + k, r2(sonst));
+          egMarke($('ga-sonst' + k), egSp(p));
           if (zwErw(p)) {
-            fuellen('ga-lohn' + k, r2(num(erwerb(p) ? p.netto : 0) + num(zw(p).betrag)));
+            const erst = erwerb(p) ? num(p.netto) : 0, summe = r2(erst + num(zw(p).betrag));
+            if (!setzeSumme('ga-lohn' + k, erst || '', summe)) checkOffen.ga.push(offenEintrag($('ga-lohn' + k), zwText(p, `Lohn netto von Person ${k}`)));
             if ($('ga-lohnb' + k).value !== '') checkOffen.ga.push(offenEintrag($('ga-lohnb' + k), zwText(p, `Lohn brutto von Person ${k}`)));
           }
         });
+        egHinweisFeld('ga', $('ga-sonst1').parentElement, erw.slice(0, 2).some((p) => { const sp = egSp(p); return sp && sp.vorFehlt; }));
       }
       if (art === 'wg') {
         fuellen('wg-n', erw.length + kin.length || ''); fuellen('wg-kalt', hh.miete);
@@ -1540,9 +1635,11 @@ Ergebnis: Pflegegrad 2`;
         // Art aus dem Check (Rente nicht als Lohn mit 30 % Abzug); Pauschalabzug wie im Bescheid prüfen (Hinweis unter der Tabelle)
         // Pauschalabzug § 16 WoGG (https://www.gesetze-im-internet.de/wogg/__16.html, abgerufen 13.12.2026) vorbelegt (Fable-Rechtsprüfung 13.12.2026):
         //  - Werkstatt für behinderte Menschen: 0 %, weil der Werkstattträger die Beiträge im Regelfall allein trägt (WoGVwV Nr. 16.12 Abs. 3).
-        //  - Lohn bis zur Minijob-Grenze (§ 8 Abs. 1a SGB IV, Wert aus src/rules.js): 0 % (meist keine eigenen Pflichtbeiträge, Pauschsteuer).
-        //  - Krankengeld: steuerfrei, Beiträge zur Renten- und Pflegeversicherung trägt der Bezieher anteilig. Ob 10 % oder 20 %, ist nicht eindeutig
-        //    belegt: vorbelegt 10 % (höheres Einkommen, nie ein falsches „zu wenig“), 20 % gilt ebenfalls als passend (abzugOffen), Hinweis „bitte prüfen“.
+        //  - Lohn bis zur Minijob-Grenze (§ 8 Abs. 1a SGB IV, Wert aus src/rules.js): 0 % ohne eigene Rentenbeiträge (von der Rentenversicherungspflicht
+        //    befreit, § 6 Abs. 1b SGB VI), 10 % mit eigenen Rentenbeiträgen. Der Check kennt die Befreiung nicht: vorbelegt 0 % (höchstes Einkommen,
+        //    nie ein falsches „zu wenig“), ein Bescheid mit 10 % gilt ebenfalls als passend (abzugOffen), Hinweis (Fable-Nachprüfung 13.12.2026).
+        //  - Krankengeld: 10 % (nur Rentenversicherung; steuerfrei, in der Krankenversicherung beitragsfrei), WoGVwV Nr. 16.12 Abs. 6
+        //    (Fable-Nachprüfung 13.12.2026; bis dahin zusätzlich 20 % als passend).
         //  - Brutto fehlt im Check (Rente, Krankengeld, Lohn nur mit ausgezahltem Betrag): Zeile ohne Betrag, Prüfung wartet auf den Bruttobetrag.
         // Bis 13.12.2026: Werkstatt 10 %, Lohn immer 30 %, Krankengeld und zweites Einkommen fehlten still.
         const RR = Rules.RULES, mj = new Date().getFullYear() >= 2027 && RR.minijob2027 ? RR.minijob2027 : RR.minijob;
@@ -1552,9 +1649,10 @@ Ergebnis: Pflegegrad 2`;
           if (a === 'alg') wgZeile({ art: 'alg', brutto: b || n, abzug: 0 });
           else if (a === 'unt') wgZeile({ art: 'ohne', unterhalt: n || b });
           else if (a === 'rente') wgZeile({ art: 'rente', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
-          else if (a === 'kg') wgZeile({ art: 'kg', brutto: b || '', abzug: 10, abzugOffen: true, bruttoFehlt: ohneB, ausbezahlt: n });
+          else if (a === 'kg') wgZeile({ art: 'kg', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
           else if (a === 'wfbm') wgZeile({ art: 'lohn', brutto: b || '', abzug: 0, bruttoFehlt: ohneB, ausbezahlt: n });
-          else wgZeile({ art: 'lohn', brutto: b || '', abzug: b > 0 && b <= mj ? 0 : 30, bruttoFehlt: ohneB, ausbezahlt: n });
+          else if (b > 0 && b <= mj) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true });
+          else wgZeile({ art: 'lohn', brutto: b || '', abzug: 30, bruttoFehlt: ohneB, ausbezahlt: n });
         };
         if (!$('wg-mitglieder').children.length) erw.forEach((p) => {
           if (p.eg && p.eg.betrag) wgZeile({ art: 'eg', brutto: p.eg.betrag, egPlus: p.eg.plus, egKinder: p.eg.kinder });
@@ -1572,11 +1670,14 @@ Ergebnis: Pflegegrad 2`;
           if (erwerb(p)) { fuellen('kz-b' + k, p.brutto); fuellen('kz-n' + k, p.netto); }
           const sonst = (!erwerb(p) && !kein(p.art) ? num(p.netto) : 0) + (zw(p) && !zwErw(p) ? num(zw(p).betrag) : 0);
           if (sonst > 0) fuellen('kz-s' + k, r2(sonst));
+          egMarke($('kz-s' + k), egSp(p));
           if (zwErw(p)) {
-            fuellen('kz-n' + k, r2(num(erwerb(p) ? p.netto : 0) + num(zw(p).betrag)));
+            const erst = erwerb(p) ? num(p.netto) : 0, summe = r2(erst + num(zw(p).betrag));
+            if (!setzeSumme('kz-n' + k, erst || '', summe)) checkOffen.kz.push(offenEintrag($('kz-n' + k), zwText(p, `Lohn netto Elternteil ${k}`)));
             checkOffen.kz.push(offenEintrag($('kz-b' + k), zwText(p, `Lohn brutto Elternteil ${k}`)));
           }
         });
+        egHinweisFeld('kz', $('kz-s1').parentElement, erw.slice(0, 2).some((p) => { const sp = egSp(p); return sp && sp.vorFehlt; }));
         if (kin.length && nurLeer('kz-kinder')) $('kz-kinder').replaceChildren();
         if (!$('kz-kinder').children.length) kin.forEach((k) => kzKind({ alter: kAlter(k), gruppe: k && k.gruppe }));
         fuellen('kz-wohn', hh.warm); // Wohnkosten mit Heizung = Warmmiete aus dem Check
