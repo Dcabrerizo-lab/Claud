@@ -27,6 +27,8 @@
   "pl.demo": "To licencja demonstracyjna. Działa tylko w podglądzie, nie w aplikacji.",
   "pl.beratungAus": "Pełna ocena pojawi się, gdy tryb doradztwa jest włączony.",
   "pl.entfernt": "Licencja została usunięta.",
+  "pl.gesperrt": "Ta licencja nie jest już ważna. Prosimy zwrócić się do instytucji, od której otrzymano licencję.",
+  "pl.erinnerung": "Licencja wygasa {datum}.",
   "bp.jc.h": "Sprawdź decyzję o Grundsicherungsgeld",
   "bp.scan.p": "Zeskanuj decyzję (Bescheid). SoLo przeliczy i pokaże różnice.",
   "bp.was": "Co dokładnie sprawdza SoLo?",

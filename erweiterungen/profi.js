@@ -8,6 +8,10 @@
 const Profi = (function () {
   'use strict';
   let schluessel = /*PROFISCHLUESSEL*/null;
+  // Gesperrte Lizenznummern (erweiterungen/lizenz-sperrliste.json, tools/lizenz.js sperren; Weg A, Entscheidung David 13.12.2026).
+  // scripts/build.js setzt die Liste beim Bauen ein: Sie wirkt mit jedem Update, beim Einlesen und für eine gespeicherte Lizenz beim Start.
+  // Erst nach gültiger Signatur geprüft (nur echte Lizenzen tragen eine Nummer). Test [lizenz-verw-sperre].
+  let gesperrt = /*SPERRLISTE*/[];
   let demoErlaubt = false;
   const SPEICHER = 'lotse.profi';
   // Spätester gesehener Zeitpunkt (ms), gegen das Zurückstellen der Geräteuhr: Eine abgelaufene Lizenz gilt nicht wieder, nur weil das Datum
@@ -43,7 +47,10 @@ const Profi = (function () {
     'pl.uhr': 'Das Datum des Geräts liegt vor dem Tag, an dem SoLo zuletzt benutzt wurde. Bitte Datum und Uhrzeit prüfen. War das Datum vorher versehentlich zu weit vorgestellt, die Lizenz einfach neu einlesen.',
     'pl.demo': 'Das ist eine Demo-Lizenz. Sie gilt nur in der Vorschau, nicht in der App.',
     'pl.beratungAus': 'Die vollständige Auswertung erscheint, wenn der Beratungsmodus an ist.',
-    'pl.entfernt': 'Die Lizenz ist entfernt.'
+    'pl.entfernt': 'Die Lizenz ist entfernt.',
+    // Keine Kontaktadresse erfinden (Auftrag 13.12.2026): auf die Stelle verweisen, von der die Lizenz stammt
+    'pl.gesperrt': 'Diese Lizenz ist nicht mehr gültig. Bitte wenden Sie sich an die Stelle, von der Sie die Lizenz bekommen haben.',
+    'pl.erinnerung': 'Ihre Lizenz läuft am {datum} ab.'
   };
   const tx = (k, p) => {
     const x = typeof window !== 'undefined' && window.SoloMehr && window.SoloMehr.t ? window.SoloMehr.t(k, p) : null;
@@ -57,7 +64,7 @@ const Profi = (function () {
     try { if (typeof document !== 'undefined' && typeof CustomEvent === 'function') document.dispatchEvent(new CustomEvent('soloprofi')); } catch (e) { /* ohne Ereignis */ }
   };
 
-  // Lizenz-Code: die JSON-Datei selbst oder dieselbe als Base64url (tools/lizenz-erstellen.js gibt beides aus)
+  // Lizenz-Code: die JSON-Datei selbst oder dieselbe als Base64url (tools/lizenz.js gibt beides aus)
   function ausCode(text) {
     const t = (text && typeof text === 'object' ? JSON.stringify(text) : String(text || '')).trim();
     if (!t || t[0] === '{') return t;
@@ -70,6 +77,8 @@ const Profi = (function () {
     if (!jwk) return { gueltig: false, grund: 'signatur' };
     const r = await Lizenz.pruefe(t, jwk, tag || heute());
     if (r.gueltig && r.demo && !demo) return Object.assign({}, r, { gueltig: false, grund: 'demo' });
+    // Gesperrt: nach der Signatur (format/signatur haben keine Nummer), gilt auch für abgelaufene oder noch nicht gültige Lizenzen
+    if (r.grund !== 'format' && r.grund !== 'signatur' && r.id != null && gesperrt.indexOf(String(r.id)) >= 0) return Object.assign({}, r, { gueltig: false, grund: 'gesperrt', baldAblauf: false });
     return r;
   }
   const speicher = () => (typeof window !== 'undefined' && window.SoloMehr && window.SoloMehr.speicher) || {
@@ -116,13 +125,23 @@ const Profi = (function () {
     return beratungAn();
   }
   // Lizenznummer für Ausdrucke des Beratungsmodus (src/klient.js): nur, wenn die Lizenz gerade gilt
+  // Tage bis zum letzten gültigen Tag, immer vom heutigen Datum aus (nicht vom Tag des Einlesens)
+  const tageRest = (bis) => Math.round((Date.parse(bis) - Date.parse(heute())) / TAG);
+  // Erinnerung 30 Tage vor Ablauf (Weg A 13.12.2026): nur, solange die Lizenz gilt (frei), sonst leer. Die App zeigt sie im Band
+  // „Beratungsmodus“ (src/app.js bandZeigen); unter „Für Fachkräfte“ steht schon pl.bald im Status. Test [lizenz-verw-erinnerung].
+  function erinnerung() {
+    if (!frei()) return '';
+    const n = tageRest(stand.bis);
+    return n >= 0 && n <= 30 ? tx('pl.erinnerung', { datum: de(stand.bis) }) : '';
+  }
   function nummer() { return aktiv() && stand.id ? String(stand.id) : ''; }
   function status() { return Object.assign({}, stand); }
-  function optionen(o) { if (o && o.schluessel) schluessel = o.schluessel; if (o && 'demo' in o) demoErlaubt = !!o.demo; }
+  function optionen(o) { if (o && o.schluessel) schluessel = o.schluessel; if (o && Array.isArray(o.sperrliste)) gesperrt = o.sperrliste.map(String); if (o && 'demo' in o) demoErlaubt = !!o.demo; }
   function beiAenderung(fn) { hoerer.push(fn); }
   function statusText(r) {
     if (r.gueltig && uhrZurueck()) return tx('pl.uhr');
-    if (r.gueltig) return tx('pl.ok', { stelle: r.stelle, bis: de(r.bis) }) + (r.baldAblauf ? ' ' + tx('pl.bald', { n: String(r.tageRest) }) : '');
+    if (r.gueltig) { const n = tageRest(r.bis); return tx('pl.ok', { stelle: r.stelle, bis: de(r.bis) }) + (n >= 0 && n <= 30 ? ' ' + tx('pl.bald', { n: String(n) }) : ''); }
+    if (r.grund === 'gesperrt') return tx('pl.gesperrt');
     if (r.grund === 'nochNicht') return tx('pl.nochNicht', { ab: de(r.ab) });
     if (r.grund === 'abgelaufen') return tx('pl.abgelaufen', { bis: de(r.bis) });
     return tx({ format: 'pl.format', signatur: 'pl.signatur', demo: 'pl.demo' }[r.grund] || 'pl.keine');
@@ -171,7 +190,7 @@ const Profi = (function () {
     laden();
   }
 
-  const api = { pruefe, einlesen, entfernen, aktiv, nummer, uhrZurueck, status, optionen, beiAenderung, statusText, ausCode, frei, geladen, init, tx, beratungAn };
+  const api = { pruefe, einlesen, entfernen, aktiv, nummer, erinnerung, uhrZurueck, status, optionen, beiAenderung, statusText, ausCode, frei, geladen, init, tx, beratungAn };
   if (typeof window !== 'undefined') window.SoloProfi = api;
   return api;
 })();

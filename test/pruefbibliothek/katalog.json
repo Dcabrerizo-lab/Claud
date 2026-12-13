@@ -4348,6 +4348,27 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "rv-lizenz-verwaltung",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Lizenzverwaltung Weg A: tools/lizenz.js stellt aus (Nummer automatisch), verlängert (gleiche Nummer), sperrt; Liste als CSV außerhalb des Repos mit „liste“ und „bald“ (30 Tage); ohne Schlüssel klare Meldung; privater Schlüssel nie in Ausgabe/Datei, Schlüssel/Liste/Lizenzdateien nie im Projektordner. Sperrliste (nur Nummern) wirkt mit jedem Update: App lehnt gesperrte Lizenz beim Einlesen und beim Start ab. Erinnerung „Ihre Lizenz läuft am … ab.“ im Band ab 30 Tagen vor Ablauf.",
+   "herkunft": "Entscheidung David 13.12.2026 (Lizenzverwaltung Weg A)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-lizenz-verwaltung.js#lizenz-verw",
+    "test/test-lizenz-verwaltung.js#lizenz-verw-sperre",
+    "test/test-lizenz-verwaltung.js#lizenz-verw-erinnerung"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ds-ansicht-rs-pin",
    "bereich": "Technik/Sicherheit",
    "pruefung": "PIN-Pflicht bei mehreren Vorgängen: Ansicht für Ratsuchende nur mit PIN (Knopf führt zum PIN-Festlegen, danach an); Rückweg nie ohne PIN auf allen Wegen; ein Vorgang ohne PIN; ehrliche Erklärung",

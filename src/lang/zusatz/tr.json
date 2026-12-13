@@ -27,6 +27,8 @@
   "pl.demo": "Bu bir deneme lisansı. Yalnızca önizlemede geçerlidir, uygulamada geçerli değildir.",
   "pl.beratungAus": "Tam değerlendirme, danışma modu açıkken görünür.",
   "pl.entfernt": "Lisans kaldırıldı.",
+  "pl.gesperrt": "Bu lisans artık geçerli değil. Lütfen lisansı aldığınız kuruma başvurun.",
+  "pl.erinnerung": "Lisansınızın süresi {datum} tarihinde doluyor.",
   "bp.jc.h": "Grundsicherungsgeld kararını kontrol et",
   "bp.scan.p": "Kararı (Bescheid) tara. SoLo yeniden hesaplar ve farkları gösterir.",
   "bp.was": "SoLo tam olarak neyi kontrol ediyor?",

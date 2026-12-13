@@ -15,3 +15,8 @@ test/listen/.betroffen.txt
 .pvog-cache/
 bildvergleich-aus/
 freigabe-aus/
+
+# Lizenzverwaltung (tools/lizenz.js): privater Schlüssel, Lizenzdateien und Liste nie ins Repository
+*.jwk
+SoLo-Lizenz-*.json
+lizenzen.csv
