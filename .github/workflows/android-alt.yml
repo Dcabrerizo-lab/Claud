@@ -1,0 +1,88 @@
+name: Ältere Android-Handys
+
+# Qualitätstor Punkt 13 (Auftrag David 13.12.2026): die echte Debug-APK im Emulator wie auf einem älteren, günstigen Handy –
+# kleinste unterstützte Android-Version (minSdkVersion 24 = Android 7.0, app/android/variables.gradle) und eine mittlere (API 28 = Android 9),
+# kleiner Bildschirm (720×1280, Gerät „Galaxy Nexus“), 2 GB Arbeitsspeicher. Ablauf: Start → Leistungs-Check mit Beispiel → Ergebnis →
+# Mein Ordner → „An meine Beratungsstelle geben“ → Code → Datei teilen (tools/emulator-alt.sh, tools/emulator-alt.js; Marke [android-alt]).
+# Prüft Abstürze, „App reagiert nicht“, Speichermangel und JavaScript-Fehler (Logcat und WebView), seitliches Scrollen und kaputte Anzeigen;
+# Bildschirmfotos je Schritt als Artefakt. Ergänzt schwer.yml (API 26/30/35 auf großem Bildschirm, Update-Test, Netzmitschnitt).
+# Läuft auf Knopfdruck (vor jeder Version, wie schwer.yml), sonntags und wenn sich diese Datei oder die Skripte ändern – nicht bei jedem PR.
+# Befund: Issue mit Label „pruefung-android-alt“ (nur bei Läufen auf main bzw. Zeitplan).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 4 * * 0'   # sonntags 04:07 UTC (nach schwer.yml, vor dem Wochenlauf der Prüfbibliothek 05:43)
+  push:
+    paths: ['.github/workflows/android-alt.yml', 'tools/emulator-alt.js', 'tools/emulator-alt.sh']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-alt-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android-alt:
+    name: Älteres Android API ${{ matrix.api }} ${{ matrix.app }} (720×1280, 2 GB)
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      issues: write   # nur für die Meldung beim Befund (Label pruefung-android-alt)
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [24, 28]
+        # start = Store-Fassung SoLo (ab 1.11.0, docs/UMFANG-START.md), pflege = SoLo Pflege & Rente; die Vollversion ist dieselbe App-Technik
+        app: [start, pflege]
+    env:
+      APP_PKG: ${{ matrix.app == 'pflege' && 'com.Sozialleistungslotse.pflege.test' || 'com.Sozialleistungslotse.test' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm ci
+        working-directory: app
+      - name: App-Inhalt bauen (${{ matrix.app }})
+        run: if [ "${{ matrix.app }}" = pflege ]; then VARIANTE=pflege npm run build:app; else npm run build:app:start; fi
+      - name: Debug-APK bauen
+        working-directory: app/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: KVM für den Emulator freischalten
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Kleines Handy mit wenig Speicher – installieren, starten, Hauptabläufe, Weitergabe, Logcat
+        id: lauf
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: Galaxy Nexus
+          ram-size: 2048M
+          disk-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash tools/emulator-alt.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-alt-api-${{ matrix.api }}-${{ matrix.app }}
+          path: |
+            android-alt-*.png
+            android-alt-*-logcat.txt
+          if-no-files-found: ignore
+      - name: Befund melden (Issue mit Label pruefung-android-alt; vorhandenes offenes Issue wird ergänzt)
+        if: failure() && (github.event_name == 'schedule' || github.ref == 'refs/heads/main')
+        env: { GH_TOKEN: '${{ github.token }}', LAUF: '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}' }
+        run: |
+          gh label create pruefung-android-alt --color B60205 --description "Ältere Android-Handys: Absturz oder Fehler im Emulator" 2>/dev/null || true
+          T="Älteres Android API ${{ matrix.api }}, ${{ matrix.app }} (720×1280, 2 GB): Lauf rot ($LAUF). Bildschirmfotos und Logcat im Artefakt android-alt-api-${{ matrix.api }}-${{ matrix.app }}. Abarbeiten: docs/PRUEFUNGEN.md, „Ältere Android-Handys“."
+          NR=$(gh issue list --label pruefung-android-alt --state open --json number -q '.[0].number')
+          if [ -n "$NR" ]; then gh issue comment "$NR" --body "$T"; else gh issue create --title "Ältere Android-Handys: Fehler im Emulator" --label pruefung-android-alt --body "$T"; fi

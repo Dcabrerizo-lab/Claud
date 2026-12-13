@@ -1,0 +1,73 @@
+name: Browser-Technik WebKit und Firefox
+
+# Qualitätstor Punkt 7 (Auftrag David 13.12.2026): alle Seiten und Haupt-Abläufe aller drei Fassungen zusätzlich in WebKit (Technik der
+# iPhone-App, WKWebView) und Firefox – test/test-browser-engines.js über die Liste test/listen/browser-engines.txt (Marke [engines]):
+# jede Seite der Seitenkarte; Check → Ergebnis → Antragsmappe → Brief „Text einfügen“ → Frist → Mein Ordner → Weitergabe senden/empfangen
+# → Beratungsmodus; dazu e2e-rundgang, e2e-briefe, e2e-pflege, e2e-variante-kinder mit BROWSER=…
+# NICHT im Pflicht-Check (neu): bei Pull Requests als eigener, sichtbarer Check (rot = ansehen), auf main/sonntags bei Rot ein Issue
+# mit Label „pruefung-engines“. Chromium prüft ci.yml.
+on:
+  pull_request:
+    paths: ['src/**', 'erweiterungen/**', 'scripts/**', 'content/**', 'test/pruefbibliothek/**', 'test/e2e-*.js', 'package-lock.json', 'test/test-browser-engines.js', 'test/listen/browser-engines.txt', '.github/workflows/browser-engines.yml']
+  push:
+    branches: ['main']
+    paths: ['src/**', 'erweiterungen/**', 'scripts/**', 'content/**', 'test/pruefbibliothek/**', 'test/e2e-*.js', 'package-lock.json', 'test/test-browser-engines.js', 'test/listen/browser-engines.txt', '.github/workflows/browser-engines.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 0'   # sonntags 03:17 UTC, vor dem Wochenlauf der Prüfbibliothek (05:43)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engines-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engines:
+    name: Browser-Technik ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write   # nur für die Meldung beim Befund (Label pruefung-engines)
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, firefox]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Playwright-Version für den Browser-Zwischenspeicher
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-${{ matrix.browser }}
+      - name: Browser installieren (bis zu 3 Versuche, je höchstens 10 Minuten, wartet auf apt)
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps ${{ matrix.browser }} && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Systempakete für den Browser (bei Treffer im Zwischenspeicher)
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps ${{ matrix.browser }} && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Alle drei Fassungen bauen
+        run: node scripts/build.js && UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js
+      - name: Seiten und Abläufe in ${{ matrix.browser }} (beide Teile parallel)
+        run: node tools/tests.js browser-engines -j 2
+      - name: Befund melden (Issue mit Label pruefung-engines; vorhandenes offenes Issue wird ergänzt)
+        if: failure() && (github.event_name == 'schedule' || github.ref == 'refs/heads/main')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create pruefung-engines --color B60205 --description "WebKit/Firefox: Seite oder Ablauf rot" 2>/dev/null || true
+          T="Browser-Technik ${{ matrix.browser }}: Lauf rot ($LAUF, Branch ${GITHUB_REF_NAME}). Abarbeiten: docs/PRUEFUNGEN.md, „Browser-Technik WebKit und Firefox“."
+          NR=$(gh issue list --label pruefung-engines --state open --json number -q '.[0].number')
+          if [ -n "$NR" ]; then gh issue comment "$NR" --body "$T"; else gh issue create --title "Browser-Technik: Fund in WebKit oder Firefox" --label pruefung-engines --body "$T"; fi

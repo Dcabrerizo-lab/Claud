@@ -46,5 +46,6 @@
   "ant.n.abschicken": "Trimite cererea: {name}",
   "ant.n.nachfragen": "Fără răspuns de mult timp: {name}",
   "f.onlineLink": "Deschide cererea online",
-  "ant.bescheid": "Verifică decizia"
+  "ant.bescheid": "Verifică decizia",
+  "ant.wid.vorbei": "Termenul pentru contestație a expirat pe {datum} (calculat). Un centru de consiliere poate verifica dacă decizia mai poate fi schimbată."
 }

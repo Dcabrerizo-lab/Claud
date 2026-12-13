@@ -4,7 +4,7 @@
   "sl.leer": "Nie wpisano jeszcze żadnych długów.",
   "sl.neu": "Wpisz dług",
   "sl.sum.gesamt": "Długi razem: około {b}",
-  "sl.sum.n": "{n} otwartych należności",
+  "sl.sum.n": "Otwarte należności: {n}",
   "sl.sum.raten": "Raty miesięcznie razem: {b}",
   "sl.sum.ohneBetrag": "Przy {n} należnościach brakuje kwoty. Suma jest więc za niska.",
   "sl.sum.check": "Kontrola: grupy razem {b1} = suma {b2}",

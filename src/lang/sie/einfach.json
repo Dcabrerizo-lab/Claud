@@ -695,6 +695,11 @@
   "kw.aus.de": "Die Beratungsstelle sieht alles auf Deutsch. Was Sie selbst geschrieben haben, bleibt so. Zum Beispiel Namen oder Notizen.",
   "kw.aus.ds": "Nur wer den Code von Ihnen bekommt, kann Ihre Angaben lesen. Dann ist die Beratungsstelle für Ihre Angaben verantwortlich. Geben Sie Angaben über eine andere Person nur weiter, wenn sie einverstanden ist. SoLo schickt uns nichts.",
   "kw.aus.wie": "QR-Code: Sie sind bei der Beratung. Sie scannt den Code von Ihrem Handy. SoLo-Datei: Sie schicken sie vorher, zum Beispiel per E-Mail. Die Datei ist verschlüsselt. Ohne Code kann sie niemand lesen.",
+  "sl.hilfe.1": "Suchen Sie im Internet: meine-schulden.de. Geben Sie Ihre Post-Leitzahl ein. Dann sehen Sie Beratungs-Stellen in Ihrer Nähe.",
+  "sl.hilfe.2": "Bekommen Sie Geld vom Jobcenter? Dann fragen Sie dort nach Schuldner-Beratung. Das Jobcenter kann sie bezahlen.",
+  "sl.hilfe.3": "Bekommen Sie Geld vom Sozial-Amt? Dann fragen Sie dort nach Schuldner-Beratung.",
+  "sl.hilfe.5": "Ist es dringend? Sagen Sie das sofort am Telefon.",
   "pb.eigen": "Ihre Angabe: {wert}",
-  "pb.eigen.t": "Ihre Angabe und der Betrag im Bescheid sind nicht gleich. Nehmen Sie Ihre Unterlagen mit zur Beratung. Zum Beispiel: Mietvertrag und Heizkosten-Abrechnung."
+  "pb.eigen.t": "Ihre Angabe und der Betrag im Bescheid sind nicht gleich. Nehmen Sie Ihre Unterlagen mit zur Beratung. Zum Beispiel: Mietvertrag und Heizkosten-Abrechnung.",
+  "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Schauen Sie das Datum noch einmal an."
 }

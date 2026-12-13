@@ -1,0 +1,78 @@
+name: Layout-Wächter
+
+# Qualitätstor Punkt 8 (Auftrag David 13.12.2026): jede Seite aller drei Fassungen auf Handy (360 px), Tablet (768 px) und PC (1280 px),
+# Schrift 100 % und 200 %, Deutsch und Arabisch (von rechts nach links) – test/test-layout-waechter.js über test/listen/layout.txt
+# (Marke [layout]): keine Überlappung (Bedienelemente und Text), kein abgeschnittener oder auslaufender Text, Tippziele ≥ 44 px (Pflege 48),
+# kein seitliches Scrollen, nichts unter festen Leisten, Schrift nicht kleiner als die Stufenliste (--fs-*). 390 px prüft ci.yml
+# (Prüfbibliothek Oberfläche), 320 px / 390 px mit 200 % / Arabisch schwer.yml (pb-oberflaeche). Sechs Teile (je Fassung Handy und groß).
+# Nicht im Pflicht-Check: bei Pull Requests mit Oberflächenänderung als sichtbarer Check, auf main/sonntags bei Rot ein Issue „pruefung-layout“.
+on:
+  pull_request:
+    paths: ['src/template.html', 'src/*.css', 'src/app.js', 'src/lang/**', 'erweiterungen/**', 'test/test-layout-waechter.js', 'test/listen/layout.txt', 'test/pruefbibliothek/seiten.js', 'test/pruefbibliothek/oberflaeche-karte.json', 'test/pruefbibliothek/oberflaeche-bekannte-funde.json', '.github/workflows/layout-waechter.yml']
+  push:
+    branches: ['main']
+    paths: ['src/template.html', 'src/*.css', 'src/app.js', 'src/lang/**', 'erweiterungen/**', 'test/test-layout-waechter.js', 'test/listen/layout.txt', '.github/workflows/layout-waechter.yml']
+  workflow_dispatch:
+  schedule:
+    - cron: '47 3 * * 0'   # sonntags 03:47 UTC, vor dem Wochenlauf der Prüfbibliothek (05:43)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: layout-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  layout:
+    name: Layout-Wächter Teil ${{ matrix.teil }}/6
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write   # nur für die Meldung beim Befund (Label pruefung-layout)
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Playwright-Version für den Browser-Zwischenspeicher
+        id: pw
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        id: pwcache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}-chromium
+      - name: Browser installieren (bis zu 3 Versuche, je höchstens 10 Minuten, wartet auf apt)
+        if: steps.pwcache.outputs.cache-hit != 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Systempakete für den Browser (bei Treffer im Zwischenspeicher)
+        if: steps.pwcache.outputs.cache-hit == 'true'
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Alle drei Fassungen bauen
+        run: node scripts/build.js && UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js
+      - name: Jede Seite × Breite × Schrift × Sprache (Teil ${{ matrix.teil }}/6)
+        env: { PB_AUS: layout-ergebnis }
+        run: node tools/tests.js layout --teil ${{ matrix.teil }}/6
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: layout-ergebnis-${{ matrix.teil }}
+          path: layout-ergebnis
+          if-no-files-found: ignore
+      - name: Befund melden (Issue mit Label pruefung-layout; vorhandenes offenes Issue wird ergänzt)
+        if: failure() && (github.event_name == 'schedule' || github.ref == 'refs/heads/main')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create pruefung-layout --color B60205 --description "Layout-Wächter: Überlappung, abgeschnitten, Tippziel, Überlauf" 2>/dev/null || true
+          T="Layout-Wächter Teil ${{ matrix.teil }}/6: Lauf rot ($LAUF, Branch ${GITHUB_REF_NAME}). Funde in der Zusammenfassung des Laufs und im Artefakt layout-ergebnis-${{ matrix.teil }}. Abarbeiten: docs/PRUEFUNGEN.md, „Layout-Wächter“."
+          NR=$(gh issue list --label pruefung-layout --state open --json number -q '.[0].number')
+          if [ -n "$NR" ]; then gh issue comment "$NR" --body "$T"; else gh issue create --title "Layout-Wächter: neuer Fund" --label pruefung-layout --body "$T"; fi

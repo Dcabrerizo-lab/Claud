@@ -143,9 +143,12 @@ const Profi = (function () {
     let meldung = null; // letzte Rückmeldung nach dem Einlesen (Fehlertext), bis sich etwas ändert
     const zeige = () => {
       const r = status();
-      st.textContent = meldung || statusText(r);
+      // Fehlermeldung nach dem Einlesen; gilt eine gespeicherte Lizenz weiter, das dazusagen (Prüfkette Profi 13.12.2026)
+      st.textContent = meldung ? meldung + (r.gueltig ? ' ' + statusText(r) : '') : statusText(r);
       if (r.gueltig && !beratungAn()) st.textContent += ' ' + tx('pl.beratungAus');
-      weg.hidden = !r.gueltig;
+      // Entfernen auch für eine gespeicherte, inzwischen ungültige Lizenz (abgelaufen, anderer Schlüssel): stand.grund ≠ 'keine' gibt es nur
+      // aus dem Speicher, eine beim Einlesen abgelehnte Lizenz ändert den Stand nicht (Prüfkette Profi 13.12.2026)
+      weg.hidden = !r.gueltig && r.grund === 'keine';
     };
     const lies = async (text) => { meldung = null; const r = await einlesen(text, true); if (!r.gueltig) meldung = statusText(r); else code.value = ''; zeige(); };
     ein.addEventListener('click', () => lies(code.value));

@@ -4,7 +4,7 @@
   "sl.leer": "Noch keine Schulden eingetragen.",
   "sl.neu": "Schuld eintragen",
   "sl.sum.gesamt": "Schulden zusammen: etwa {b}",
-  "sl.sum.n": "{n} offene Forderungen",
+  "sl.sum.n": "Offene Forderungen: {n}",
   "sl.sum.raten": "Raten im Monat zusammen: {b}",
   "sl.sum.ohneBetrag": "Bei {n} Forderungen fehlt der Betrag. Die Summe ist deshalb zu klein.",
   "sl.sum.check": "Kontrolle: Gruppen zusammen {b1} = Gesamtsumme {b2}",

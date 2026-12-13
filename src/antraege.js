@@ -201,7 +201,7 @@ var Antraege = (function () {
       var post = LAND_VWVFG.indexOf(id) >= 0 ? 3 : undefined;
       var r = fo.widerspruch(basis, null, null, post);
       if (r && r.bis) {
-        var wb = el('p', 'ant-wid' + (r.bis >= h ? '' : ' muted'), t('ant.wid.bis', { datum: datumText(r.bis) })); art.appendChild(wb);
+        var wb = el('p', 'ant-wid' + (r.bis >= h ? '' : ' muted'), t(r.bis >= h ? 'ant.wid.bis' : 'ant.wid.vorbei', { datum: datumText(r.bis) })); art.appendChild(wb);
         if (r.bis >= h && fo.knopf) art.appendChild(fo.knopf(function () { return { art: 'wid', stelle: STELLE[id] || 'andere', basis: post ? { datum: basis, post: 3 } : { datum: basis }, quelle: 'antrag' }; }));
       }
     }

@@ -944,6 +944,8 @@
     lang = c;
     try { localStorage.setItem('lotse-lang', c); } catch (e) {}
     Store.set('lotse.lang', c);
+    // Meldungen der Vorgänge (z. B. „Die PIN-Sperre ist an …“) stehen in der alten Sprache: nicht in die neue mitnehmen (Zufallsreisen 13.12.2026, voll 20269132)
+    ['vgMsg', 'vgMsgS'].forEach(function (id) { var m = $(id); if (m) m.textContent = ''; });
     var teilweise = !!nutzer && typeof window.requestIdleCallback === 'function';
     applyLang(teilweise);
     if (ohneFokus) return;
@@ -4443,6 +4445,7 @@
   // (Name bleibt), alle=true löscht alle Vorgänge, die PIN und die Einstellung „automatisch löschen“ bleibt.
   function angabenLoeschen(alle) {
     clearTimeout(saveTimer); saveTimer = null;
+    if (undoFn) undoWeg(); // „Rückgängig“ eines vorher gelöschten Vorgangs holte sonst alles zurück, ohne PIN unverschlüsselt (Prüfkette Ordner 13.12.2026)
     if (alle) tresor.allesLoeschen(); else Vorgaenge.DATEN.forEach(function (k) { Store.remove(k); });
     // „Alles auf diesem Gerät löschen“ hält, was es sagt (l.alleWas: „Sprache, Anzeige und Automatisch löschen bleiben“, l.alleWasProfi außer Pflege: Lizenz weg; Prüfbibliothek
     // test/pruefbibliothek/inhalte-technik.js [pb-loeschen], Liste BLEIBT): außer diesen Einstellungen geht jeder lotse-Schlüssel – Merker,
@@ -4504,8 +4507,20 @@
   // Mit nur einem Vorgang: keine Liste, nur „+ Weiteren Vorgang anlegen“. PIN und automatisch löschen: Einstellungen → Sicherheit und Daten.
   var vgBearb = false, vgFormAuf = false;
   function vgKuerzel(v) { var n = v && v.name ? v.name : ''; var w = n.replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean); return w.length ? (w[0].charAt(0) + (w[1] ? w[1].charAt(0) : '')).toUpperCase() : '?'; }
+  // Gleicher Name wie ein anderer Vorgang: Zusatz „(2)“, „(3)“ …, damit nichts in den falschen Fall eingetragen wird (Prüfkette Ordner 13.12.2026).
+  // Gesperrte, nicht geöffnete Vorgänge zählen mit ihrem sichtbaren Kurznamen (der echte Name ist ohne PIN nicht bekannt).
+  function vgEindeutig(n, ausser) {
+    var belegt = tresor.liste().filter(function (v) { return v.id !== ausser && v.name; }).map(function (v) { return v.name.toLocaleLowerCase(); });
+    if (belegt.indexOf(n.toLocaleLowerCase()) < 0) return n;
+    for (var i = 2; i < 1000; i++) {
+      var z = ' (' + i + ')', x = Vorgaenge.nameSauber(n.slice(0, Vorgaenge.NAME_MAX - z.length) + z);
+      if (belegt.indexOf(x.toLocaleLowerCase()) < 0) return x;
+    }
+    return n;
+  }
   function vgAnlegen(feld) {
     var n = Vorgaenge.nameSauber(feld.value);
+    if (n) n = vgEindeutig(n, null);
     if (!n) { Bausteine.feldFehler(feld, t('vg.nameFehlt')); return; } // Fehler am Feld (GOV.UK)
     flush();
     var a = tresor.aktiv();
@@ -4591,12 +4606,12 @@
           var i = vgEl('input'); i.id = 'vgUmb-' + v.id; i.type = 'text'; i.maxLength = Vorgaenge.NAME_MAX; i.value = v.name; i.setAttribute('autocomplete', 'off');
           var ok = vgEl('button', 'btn', t('vg.umbenennen')); ok.type = 'submit';
           neuN.appendChild(l); neuN.appendChild(i); neuN.appendChild(ok);
-          neuN.addEventListener('submit', function (e) { e.preventDefault(); if (tresor.umbenennen(v.id, i.value)) { vgRender(); vgMsg(t('vg.gespeichert', { name: Vorgaenge.nameSauber(i.value) })); } else { Bausteine.feldFehler(i, t('vg.nameFehlt')); } });
+          neuN.addEventListener('submit', function (e) { e.preventDefault(); var nn = Vorgaenge.nameSauber(i.value); if (nn) nn = vgEindeutig(nn, v.id); if (tresor.umbenennen(v.id, nn)) { vgRender(); vgMsg(t('vg.gespeichert', { name: nn })); } else { Bausteine.feldFehler(i, t('vg.nameFehlt')); } });
           li.appendChild(neuN); i.focus();
         });
         knopf('vg.kopie', function () {
           flush();
-          if (tresor.kopie(v.id, vgKopieName(vgName(v)))) { vgNeuLaden(); vgMsg(t('vg.geoeffnet', { name: vgName(tresor.aktiv()) })); var h = $('vgH'); if (h) h.focus(); }
+          if (tresor.kopie(v.id, vgEindeutig(vgKopieName(vgName(v)), null))) { vgNeuLaden(); vgMsg(t('vg.geoeffnet', { name: vgName(tresor.aktiv()) })); var h = $('vgH'); if (h) h.focus(); }
         });
         if (Vorgaenge.webCrypto()) { var sk = knopf('vgp.sperren', function () { vgGForm(li, sk, v, 'sperren'); }); sk.setAttribute('aria-expanded', 'false'); }
         var lk = knopf('vg.loeschen', function () {
@@ -4652,6 +4667,7 @@
       var n = neuT > 0 ? tresor.liste().filter(function (v) { return jetzt >= Vorgaenge.ablauf(v, neuT); }).length : 0;
       if (n && !window.confirm(t('vg.auto.frage', { n: String(n) }))) { sel.value = String(tresor.tage()); return; }
       flush(); var vorher = tresor.aktiv().id;
+      if (n && undoFn) undoWeg(); // „Rückgängig“ holte sonst die eben automatisch gelöschten Vorgänge zurück
       tresor.tage(neuT);
       // Geöffneter Vorgang gelöscht: alte Angaben nicht in den nächsten Vorgang schreiben, sondern dessen Angaben laden
       if (tresor.aktiv().id !== vorher) { clearTimeout(saveTimer); saveTimer = null; vgNeuLaden(); }
@@ -4779,6 +4795,7 @@
         tresor.gSperren(v.id, pin, kurz.value).then(function (ok) {
           p1.value = ''; p2.value = '';
           if (!ok) { b.disabled = false; m.textContent = t('vg.fehler.speicher'); return; }
+          if (window.Klient && Klient.offen()) Klient.schliessen(); // offenes Blatt kennt Name und Angaben des eben gesperrten Vorgangs (Prüfkette Profi 13.12.2026)
           if (tresor.aktiv().id !== vorher) { clearTimeout(saveTimer); saveTimer = null; vgNeuLaden(); } else vgRender(); // der geöffnete wurde gesperrt: ein anderer ist jetzt offen
           vgMsg(t('vgp.ok')); var h = $('vgH'); if (h) h.focus();
         });
@@ -5643,7 +5660,7 @@
       var fr = art === 'kg' ? null : BriefLesen.frist(text, art);
       if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t(art === 'termin' && BriefLesen.terminMitZeile && BriefLesen.terminMitZeile(text) ? 'el.termin' : 'el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
       else if (art !== 'kg') { var kq = document.createElement('p'); kq.className = 'note'; kq.textContent = t('el.keineFrist'); d.appendChild(kq); }
-      var fk = fr && window.FristenOrdner ? FristenOrdner.briefKnopf(text, art) : null; if (fk) d.appendChild(fk); // nur auf Knopfdruck merken
+      var fk = fr && window.FristenOrdner ? FristenOrdner.briefKnopf(text, art, abs) : null; if (fk) d.appendChild(fk); // nur auf Knopfdruck merken
       if (art === 'kg' && window.PruefpaketFrist) window.PruefpaketFrist.monat(d, { datum: BriefLesen.lies(text, null).datum, stelle: 'fk', text: text, einspruch: true });
       $('elErg').appendChild(d);
     }

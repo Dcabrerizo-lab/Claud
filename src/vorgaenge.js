@@ -61,7 +61,7 @@ const Vorgaenge = (function () {
 
   function neu(name, daten, jetzt) { return { id: neueId(), name: nameSauber(name), erstellt: jetzt, geaendert: jetzt, daten: daten || {} }; }
   function leer(jetzt) { var v = neu('', {}, jetzt); return { aktiv: v.id, liste: [v] }; }
-  function nameSauber(s) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX); }
+  function nameSauber(s) { return String(s == null ? '' : s).replace(/[\t\n\r\f\v]/g, ' ').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX); }
   function finde(c, id) { return c.liste.filter(function (v) { return v.id === id; })[0] || null; }
   function aktiv(c) { return finde(c, c.aktiv) || c.liste[0]; }
   function gesp(v) { return !!(v && v.sperre && typeof v.sperre.ct === 'string'); }

@@ -1,0 +1,8 @@
+# Layout-Wächter (Qualitätstor Punkt 8, Auftrag David 13.12.2026): jede Seite × Breite × Schrift × Sprache, je Fassung in zwei Teilen (Handy, groß).
+# Läuft in .github/workflows/layout-waechter.yml (Job „layout“, 6 Teile: node tools/tests.js layout --teil k/6). Nicht im Pflicht-Check.
+LW_EINSTELLUNGEN=h360,h360-200,h360-ar,h390-ar-200 node test/test-layout-waechter.js start
+LW_EINSTELLUNGEN=t768,t768-ar-200,pc1280,pc1280-200 node test/test-layout-waechter.js start
+LW_EINSTELLUNGEN=h360,h360-200,h360-ar,h390-ar-200 node test/test-layout-waechter.js voll
+LW_EINSTELLUNGEN=t768,t768-ar-200,pc1280,pc1280-200 node test/test-layout-waechter.js voll
+LW_EINSTELLUNGEN=h360,h360-200,h360-ar,h390-ar-200 node test/test-layout-waechter.js pflege
+LW_EINSTELLUNGEN=t768,t768-ar-200,pc1280,pc1280-200 node test/test-layout-waechter.js pflege

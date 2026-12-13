@@ -694,6 +694,12 @@
   "kw.imp.ok.fremd": "Başka bir dilde metin içeriyor. Uyarı kaydın üstünde de duruyor.",
   "kw.ft.name": "Kaydın adı",
   "kw.imp.typ.rs": "Bir danışanın doldurduğu bilgiler ({datum} tarihinde).",
+  "sl.hilfe.1": "Posta koduna göre arayın: meine-schulden.de → „Hilfe finden” (Bundesarbeitsgemeinschaft Schuldnerberatung, BAG-SB). Orada bir çevre seçip „kostenfrei” (ücretsiz), P hesabı belgeleri veya iflas danışmanlığına göre filtreleyebilirsiniz.",
+  "sl.hilfe.2": "Grundsicherungsgeld (eski adıyla Bürgergeld) alıyor musunuz? Jobcenter, iş bulmanıza veya işinizi korumanıza yardımcı olacaksa size borç danışmanlığı (Schuldnerberatung) ayarlayabilir veya ücretini ödeyebilir (kesin hak yok). İrtibat kişinize sorun.",
+  "sl.hilfe.3": "Sosyal yardım veya yaşlılık temel güvencesi (Grundsicherung im Alter) alıyor musunuz? Borç danışmanlığı (Schuldnerberatung) gerekliyse Sozialamt (sosyal yardım dairesi) size bunu bildirmek ve bu konuda destek olmak zorundadır. Zor durum başka türlü aşılamıyorsa uygun masrafları kural olarak karşılaması gerekir. Diğer durumlarda karşılayabilir.",
+  "sl.hilfe.4": "Tanınmış merkezler hayır kurumlarında (örneğin Caritas, Diakonie, AWO), tüketici merkezlerinde (Verbraucherzentrale) ve belediyelerde veya ilçelerde bulunur. Genellikle ücretsizdir. Peşin para veya yeni kredi isteyen firmalara dikkat edin.",
+  "sl.hilfe.5": "Acil mi (tahliye, elektrik veya gaz kesintisi, hapis, bloke hesap)? Bunu ilk aramada hemen söyleyin. O zaman merkez asıl danışmanlıktan önce de yardım edebilir.",
   "pb.eigen": "Sizin bilginiz: {wert}",
-  "pb.eigen.t": "Kendi bilginiz ile karardaki tutar farklı. Belgelerinizi danışma merkezine götürün, örneğin kira sözleşmesini ve ısınma gideri hesabını."
+  "pb.eigen.t": "Kendi bilginiz ile karardaki tutar farklı. Belgelerinizi danışma merkezine götürün, örneğin kira sözleşmesini ve ısınma gideri hesabını.",
+  "fri.eigen.vergangen": "Bu gün geçti. Lütfen tarihi kontrol edin."
 }
