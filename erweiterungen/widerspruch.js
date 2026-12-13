@@ -4,6 +4,17 @@
 const Widerspruch = (function () {
   'use strict';
   const de = (s) => { if (!s) return '…'; const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
+  // Schreiben für die gepflegte Person (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 1): w.vertreten = { person: 'Name, geb. …' }.
+  // Bevollmächtigte handeln im Namen der Person; die Vollmacht ist auf Verlangen schriftlich nachzuweisen (§ 13 Abs. 1 SGB X,
+  // gesetze-im-internet.de/sgb_10/__13.html, Abruf 13.12.2026). Betreuer weisen sich mit dem Betreuerausweis aus (§ 290 FamFG). Deshalb liegt
+  // eine Kopie bei. Nur Pflege (vorschau.js machePflegeWiderspruch).
+  const VERTR_LUECKE = '[Name und Geburtsdatum der gepflegten Person]';
+  const vertrPerson = (w) => (w.vertreten ? String(w.vertreten.person || '').trim() || VERTR_LUECKE : '');
+  // „im Namen von“ (nicht „mit Vollmacht“): passt für Bevollmächtigte und für Betreuer, die gesetzliche Vertreter sind (§ 1823 BGB; Zweitprüfung 13.12.2026)
+  const imNamen = (w) => (w.vertreten ? ` im Namen von ${vertrPerson(w)}` : '');
+  function vertrKopf(z, w) { if (w.vertreten) z.push(`Versicherte Person: ${vertrPerson(w)}`); }
+  function vertrAnlage(z, w) { if (w.vertreten) { z.push('Anlage: Kopie der Vollmacht bzw. des Betreuerausweises (Bestellungsurkunde)'); z.push(''); } }
+  function vertrUnterschrift(z, w, name) { z.push(name || '[Unterschrift]'); if (w.vertreten) z.push(`für ${vertrPerson(w)}`); }
 
   // w = { art: 'sgb2'|'pflege', absender: {name, strasse, ort}, stelle: {name, strasse, ort}, bescheidDatum, zeichen, punkte: [string], heute,
   //       pflege: {pgBescheid, pgZiel, module?: [{modul, name, gutachten, eigen}], gesamt?: {gutachten, eigen}}, unterlagenNachreichen: bool, akteneinsicht: bool }
@@ -21,12 +32,13 @@ const Widerspruch = (function () {
     // ueberpruefung = Antrag auf Überprüfung statt Widerspruch; hilfsweise44 = Widerspruch, hilfsweise Überprüfung (üblich, schadet nicht)
     if (w.ueberpruefung) z.push(`Antrag auf Überprüfung nach § 44 SGB X: ${was} vom ${de(w.bescheidDatum)}`);
     else z.push(`Widerspruch gegen den ${was} vom ${de(w.bescheidDatum)}${w.hilfsweise44 ? ', hilfsweise Antrag auf Überprüfung nach § 44 SGB X' : ''}`);
+    vertrKopf(z, w);
     if (w.zeichen) z.push(({ pflege: 'Versichertennummer', wohngeld: 'Wohngeldnummer / Aktenzeichen', kiz: 'Kindergeldnummer', gsa: 'Aktenzeichen' }[w.art] || 'Nummer der Bedarfsgemeinschaft / Aktenzeichen') + ': ' + w.zeichen);
     z.push('');
     z.push('Sehr geehrte Damen und Herren,');
     z.push('');
-    if (w.ueberpruefung) z.push(`ich beantrage, den Bescheid vom ${de(w.bescheidDatum)} zu überprüfen (§ 44 SGB X).`);
-    else z.push(`hiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.`);
+    if (w.ueberpruefung) z.push(`ich beantrage${imNamen(w)}, den Bescheid vom ${de(w.bescheidDatum)} zu überprüfen (§ 44 SGB X).`);
+    else z.push(`hiermit lege ich${imNamen(w)} Widerspruch gegen den oben genannten Bescheid ein.`);
     if (w.hilfsweise44 && !w.ueberpruefung) z.push('Sollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.');
     z.push('');
     // Ohne geprüfte Begründung (Angaben unvollständig oder kein Grund gefunden): fristwahrender Widerspruch, Begründung folgt – nie eine halbe Zahlen-Begründung
@@ -65,11 +77,12 @@ const Widerspruch = (function () {
     if (w.unterlagenNachreichen && !ohne) { z.push('Eine ausführliche Begründung und weitere Unterlagen reiche ich nach.'); z.push(''); }
     z.push(w.ueberpruefung ? 'Bitte bestätigen Sie mir den Eingang dieses Antrags.' : 'Bitte bestätigen Sie mir den Eingang dieses Widerspruchs.');
     z.push('');
+    vertrAnlage(z, w);
     z.push('Mit freundlichen Grüßen');
     z.push('');
     z.push('');
     z.push('________________________________');
-    z.push(a.name || '[Unterschrift]');
+    vertrUnterschrift(z, w, a.name);
     return z.join('\n');
   }
 
@@ -87,15 +100,16 @@ const Widerspruch = (function () {
     z.push(`${a.ort ? a.ort.replace(/^\d{5}\s*/, '') + ', ' : ''}${de(w.heute)}`);
     z.push('');
     z.push('Antrag auf Höherstufung des Pflegegrades');
+    vertrKopf(z, w);
     if (w.zeichen) z.push(`Versichertennummer: ${w.zeichen}`);
     z.push('');
     z.push('Sehr geehrte Damen und Herren,');
     z.push('');
     if (w.nurAntrag) {
-      z.push(`ich beantrage die Höherstufung des Pflegegrades und dafür eine erneute Begutachtung.${w.seit ? ` Die letzte Begutachtung war am ${de(w.seit)}.` : ''} Der Hilfebedarf ist seitdem gestiegen.`);
+      z.push(`ich beantrage${imNamen(w)} die Höherstufung des Pflegegrades und dafür eine erneute Begutachtung.${w.seit ? ` Die letzte Begutachtung war am ${de(w.seit)}.` : ''} Der Hilfebedarf ist seitdem gestiegen.`);
       z.push('');
     } else {
-      z.push(`derzeit ist Pflegegrad ${w.pgJetzt != null && w.pgJetzt !== '' ? w.pgJetzt : '…'} festgestellt${w.seit ? ` (Begutachtung vom ${de(w.seit)})` : ''}. Seitdem hat sich der Gesundheitszustand deutlich verschlechtert, der Hilfebedarf ist gestiegen. Ich beantrage deshalb die erneute Begutachtung und die Feststellung eines höheren Pflegegrades.`);
+      z.push(`derzeit ist Pflegegrad ${w.pgJetzt != null && w.pgJetzt !== '' ? w.pgJetzt : '…'} festgestellt${w.seit ? ` (Begutachtung vom ${de(w.seit)})` : ''}. Seitdem hat sich der Gesundheitszustand deutlich verschlechtert, der Hilfebedarf ist gestiegen. Ich beantrage deshalb${imNamen(w)} die erneute Begutachtung und die Feststellung eines höheren Pflegegrades.`);
       z.push('');
       z.push('Folgendes hat sich verändert:');
       z.push('');
@@ -104,11 +118,12 @@ const Widerspruch = (function () {
     if (w.arzt && !w.nurAntrag) { z.push('Ärztliche Unterlagen zu den Veränderungen füge ich bei bzw. reiche ich nach.'); z.push(''); }
     z.push('Ich bitte um eine Begutachtung im häuslichen Umfeld und in Anwesenheit der Pflegeperson. Bitte bestätigen Sie mir den Eingang dieses Antrags.');
     z.push('');
+    vertrAnlage(z, w);
     z.push('Mit freundlichen Grüßen');
     z.push('');
     z.push('');
     z.push('________________________________');
-    z.push(a.name || '[Unterschrift]');
+    vertrUnterschrift(z, w, a.name);
     return z.join('\n');
   }
   // Punkte für den Höherstufungsantrag: was sich verändert hat (gleiche Auswahl wie beim Widerspruch, andere Formulierung)

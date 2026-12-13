@@ -131,7 +131,10 @@ var SENIOREN = (function () {
     li(schritt(2, 'sux.antrag.k2', 'sen.antrag.s2.kurz', tage, [el('p', null, t('sen.antrag.s2', tage))]));
     li(schritt(3, 'sux.antrag.k3', 'sen.antrag.s3.kurz', null, [el('p', null, t('sen.antrag.s3')), lh, ul, teil('sen.antrag.s4')]));
     li(schritt(4, 'sux.antrag.k4', 'sen.antrag.s5.kurz', bescheid, [el('p', null, t('sen.antrag.s5', bescheid))]));
-    li(schritt(5, 'sux.antrag.k5', 'sen.antrag.s6.kurz', null, [el('p', null, t('sen.antrag.s6')), teil('sen.antrag.s7')]));
+    // Privat Versicherte (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 2): Antrag und Einwände beim Versicherungsunternehmen, Gutachten meist
+    // Medicproof mit denselben Maßstäben (§ 23 Abs. 6 Nr. 1 SGB XI, gesetze-im-internet.de/sgb_11/__23.html, Abruf 13.12.2026); kein Widerspruch
+    // mit gesetzlicher Frist, Leistungsklage beim Sozialgericht (§ 51 Abs. 1 Nr. 2 SGG; BSG 22.02.2024, B 3 P 8/22 R; wie PV_TEXT in vorschau.js)
+    li(schritt(5, 'sux.antrag.k5', 'sen.antrag.s6.kurz', null, [el('p', null, t('sen.antrag.s6')), el('p', 'small sen-privat', t('sen.antrag.s6.privat')), teil('sen.antrag.s7')]));
     box.appendChild(ol);
     box.appendChild(navKnopf('pflege-einschaetzen', t('sen.antrag.einschaetzen'), box, opt));
     box.appendChild(quellen());

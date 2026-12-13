@@ -80,7 +80,7 @@ const M = [
   ['Asyl: Bildung und Teilhabe pauschal nein', "if (h.asyl) return mk(id, 'vielleicht', 'butMoeglich', [['but.asyl'], inhalt]", "if (h.asyl) return mk(id, 'nein', 'butMoeglich', [['but.asyl'], inhalt]"],
   ['Asyl: BAföG ohne Deckel', "const r = asylHoechstens(h, bafoeg0(h), 'bafoeg.asyl');", 'const r = bafoeg0(h);'],
   ['Asyl: Kinderzuschlag nicht ausgeschlossen', "if (h.asyl) return mk(id, 'nein', 'ausschluss', [['kiz.asyl']]);", ''],
-  ['Asyl: Rundfunk-Befreiung fehlt', "if (h.asyl) return mk(id, 'vielleicht', 'butMoeglich', [['rundfunk.asyl']]);", ''],
+  ['Asyl: Rundfunk-Befreiung fehlt', "if (h.asyl) return mk(id, 'vielleicht', 'rfMoeglich', [['rundfunk.asyl']]);", ''],
   ['Asyl: Kindergeld sicher statt möglich', "if (h.asyl) return mk(id, 'vielleicht', 'vielleicht', [['kindergeld.asyl']]);", ''],
   ['Landespflegegeld: noch 1.000 € statt 500 €', "lpg: { betrag: 500, stand: '2026' }", "lpg: { betrag: 1000, stand: '2026' }"],
   ['Landespflegegeld auch außerhalb Bayerns', "if (h.land && h.land !== 'BY') return mk(id, 'nein', 'land', [['lpg.land']]);", ''],

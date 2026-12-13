@@ -154,6 +154,11 @@
     <div class="card" id="pf-erkl"></div>
     <div class="card" id="pf-wid">
       <h2>Widerspruch oder Höherstufung</h2>
+      <!-- Gesetzlich oder privat (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 2): privat gilt dasselbe wie beim erkannten Brief (pfPrivatBrief) -->
+      <fieldset id="pf-vers"><legend>Wie ist die gepflegte Person pflegeversichert?</legend>
+        <label class="check"><input type="radio" name="pf-vers" id="pf-vers-g" value="gesetzlich" checked> <span>Gesetzlich (Pflegekasse bei der Krankenkasse)</span></label>
+        <label class="check"><input type="radio" name="pf-vers" id="pf-vers-p" value="privat"> <span>Privat (privates Versicherungsunternehmen, Gutachten meist von Medicproof)</span></label>
+      </fieldset>
       <fieldset><legend>Was passt?</legend>
         <label class="check"><input type="radio" name="pf-art" id="pf-art-w" value="widerspruch" checked> <span><strong>Widerspruch:</strong> Das Gutachten war schon damals falsch. Frist: ein Monat nach dem Bescheid.</span></label>
         <label class="check"><input type="radio" name="pf-art" id="pf-art-h" value="hoeher"> <span><strong>Höherstufung:</strong> Damals stimmte es, aber seitdem ist es schlimmer geworden. Jederzeit möglich, mehr Geld ab dem Monat des Antrags.</span></label>
@@ -164,11 +169,17 @@
       <div id="pf-wid-liste"></div>
       <div class="btns"><button type="button" class="btn" id="pf-wid-plus">Weitere Bewertung selbst hinzufügen</button></div>
       <h3>Deine Angaben für das Schreiben</h3>
+      <!-- Wer schreibt? (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 1): Angehörige schreiben mit Vollmacht oder als Betreuer; der Brief nennt dann die gepflegte Person -->
+      <fieldset id="pf-wer"><legend>Wer schreibt?</legend>
+        <label class="check"><input type="radio" name="pf-wer" id="pf-wer-s" value="selbst" checked> <span>Ich schreibe selbst (ich bin die gepflegte Person)</span></label>
+        <label class="check"><input type="radio" name="pf-wer" id="pf-wer-v" value="vertretung"> <span>Ich schreibe für die gepflegte Person (Vollmacht oder Betreuung)</span></label>
+      </fieldset>
       <div class="grid2">
-        <div><label for="pf-name">Dein Name (oder der der gepflegten Person)</label><input type="text" id="pf-name" autocomplete="name"></div>
+        <div id="pf-gepflegt-box" hidden><label for="pf-gepflegt">Gepflegte Person (Name, Geburtsdatum)</label><input type="text" id="pf-gepflegt" placeholder="z. B. Erika Muster, geb. 01.02.1950"></div>
+        <div><label for="pf-name" id="pf-name-label">Dein Name</label><input type="text" id="pf-name" autocomplete="name"></div>
         <div><label for="pf-anschrift">Straße und Hausnummer</label><input type="text" id="pf-anschrift"></div>
         <div><label for="pf-ort">PLZ und Ort</label><input type="text" id="pf-ort"></div>
-        <div><label for="pf-kasse">Pflegekasse</label><input type="text" id="pf-kasse"></div>
+        <div><label for="pf-kasse" id="pf-kasse-label">Pflegekasse</label><input type="text" id="pf-kasse"></div>
         <div><label for="pf-vnr">Versichertennummer</label><input type="text" id="pf-vnr"></div>
         <div><label for="pf-datum" id="pf-datum-label">Datum des Bescheids</label><input type="date" id="pf-datum"></div>
       </div>

@@ -60,3 +60,4 @@ node test/test-fallbibliothek-oberflaeche.js
 node test/test-vertriebsreife-app.js
 node test/pruefbibliothek/oberflaeche-zeitangaben.js
 node test/test-fallbibliothek-oberflaeche.js --trennung
+node test/test-reife-pflege-1213.js

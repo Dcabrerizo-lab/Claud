@@ -3215,6 +3215,10 @@ const Rules = (function () {
   }
   // Antragszeit (Text s.rundfunk.tip): Die Befreiung beginnt mit dem Ersten des Monats, in dem der Nachweis gilt, rückwirkend höchstens drei Jahre vor dem
   // Ersten des Antragsmonats (§ 4 Abs. 4 Satz 1 und 2 RBeitrStV, gesetze-bayern.de Dokument RBeitrStV-4, abgerufen 21.11.2026) – keine Zwei-Monats-Frist.
+  // Überschrift „möglich“ beim Rundfunkbeitrag (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 3): eigene Zeile h.rfMoeglich statt h.butMoeglich
+  // („wenn eine andere Leistung bewilligt wird“ ließ hoffen, dass Wohngeld befreit). Befreien nur die Leistungen nach § 4 Abs. 1 Nr. 1–10
+  // RBeitrStV (u. a. Grundsicherung, Hilfe zum Lebensunterhalt, Asylbewerberleistungen, BAföG/BAB nicht bei den Eltern, Hilfe zur Pflege,
+  // Blindenhilfe); Wohngeld steht nicht darin (gesetze-bayern.de Dokument RBeitrStV-4, Abruf 13.12.2026, gespeicherte Fassung 22.10.2026).
   function rundfunk0(h, gg, gsa, w) {
     const id = 'rundfunk';
     if (h.bezug.grundsicherungsgeld || sozialamtEigen(h)) return mk(id, 'ja', 'ja', [['rundfunk.bezug']]);
@@ -3222,19 +3226,19 @@ const Rules = (function () {
     // § 4 Abs. 1 Nr. 4 RBeitrStV: Empfänger von Leistungen nach dem Asylbewerberleistungsgesetz (https://bravors.brandenburg.de/vertraege/rbstv/5,
     // Abruf 20.11.2026; gleicher Staatsvertrag in allen Ländern). Mit Bezug (h.asylBezug) „bekommst du“, sonst „möglich“
     if (h.asylBezug) return mk(id, 'ja', 'ja', [['rundfunk.asyl']]);
-    if (h.asyl) return mk(id, 'vielleicht', 'butMoeglich', [['rundfunk.asyl']]);
-    if (gg.level === 'ja' || gsa.level === 'ja') return mk(id, 'vielleicht', 'butMoeglich', [['rundfunk.folgt']]);
+    if (h.asyl) return mk(id, 'vielleicht', 'rfMoeglich', [['rundfunk.asyl']]);
+    if (gg.level === 'ja' || gsa.level === 'ja') return mk(id, 'vielleicht', 'rfMoeglich', [['rundfunk.folgt']]);
     // § 4 Abs. 1 Nr. 1 RBeitrStV: Hilfe zum Lebensunterhalt (3. Kapitel SGB XII) befreit (gesetze-bayern.de Dokument RBeitrStV-4, Abruf 25.11.2026)
-    if (w.hlu && (w.hlu.level === 'ja' || w.hlu.level === 'vielleicht')) return mk(id, 'vielleicht', 'butMoeglich', [['rundfunk.hlu']]);
+    if (w.hlu && (w.hlu.level === 'ja' || w.hlu.level === 'vielleicht')) return mk(id, 'vielleicht', 'rfMoeglich', [['rundfunk.hlu']]);
     // In Ausbildung allein: Grundsicherungsgeld nur „möglich“ (Schüler-BAföG, § 7 Abs. 6 Nr. 2 SGB II); die Befreiung folgt dann aus dem
     // BAföG (§ 4 Abs. 1 Nr. 5 Buchst. a RBeitrStV), nicht aus dem Härtefall
-    if (gg.level === 'vielleicht' && gg.tx[0] && gg.tx[0][0] === 'ggeld.ausbildung' && w.baf && (w.baf.level === 'ja' || w.baf.level === 'vielleicht')) return mk(id, 'vielleicht', 'butMoeglich', [['rundfunk.weitere']].concat(h.mzRF ? [['rundfunk.rf']] : []));
-    if (gg.level === 'vielleicht' || gsa.level === 'vielleicht') return mk(id, 'vielleicht', 'butMoeglich', [['rundfunk.haerte']]);
+    if (gg.level === 'vielleicht' && gg.tx[0] && gg.tx[0][0] === 'ggeld.ausbildung' && w.baf && (w.baf.level === 'ja' || w.baf.level === 'vielleicht')) return mk(id, 'vielleicht', 'rfMoeglich', [['rundfunk.weitere']].concat(h.mzRF ? [['rundfunk.rf']] : []));
+    if (gg.level === 'vielleicht' || gsa.level === 'vielleicht') return mk(id, 'vielleicht', 'rfMoeglich', [['rundfunk.haerte']]);
     // § 4 Abs. 1 RBeitrStV, weitere Befreiungsgründe: Hilfe zur Pflege (SGB XII), Blindenhilfe (§ 72 SGB XII), BAföG nicht bei den Eltern
     const okW = (r) => r && (r.level === 'ja' || r.level === 'vielleicht');
     // Berufsausbildungsbeihilfe, nicht bei den Eltern (§ 4 Abs. 1 Nr. 5 Buchst. b RBeitrStV, gesetze-bayern.de Dokument RBeitrStV-4,
     // Abruf 24.11.2026; Befund B-12): die BAB-Karte ist nur „möglich“, wenn die Person nicht bei den Eltern wohnt
-    if (okW(w.hzp) || okW(w.blh) || ((okW(w.baf) || okW(w.bab)) && h.ausbildung === 'ich' && h.wohnform !== 'eltern')) return mk(id, 'vielleicht', 'butMoeglich', [['rundfunk.weitere']].concat(h.mzRF ? [['rundfunk.rf']] : []));
+    if (okW(w.hzp) || okW(w.blh) || ((okW(w.baf) || okW(w.bab)) && h.ausbildung === 'ich' && h.wohnform !== 'eltern')) return mk(id, 'vielleicht', 'rfMoeglich', [['rundfunk.weitere']].concat(h.mzRF ? [['rundfunk.rf']] : []));
     if (h.mzRF) return mk(id, 'vielleicht', 'vielleicht', [['rundfunk.rf']]);
     return mk(id, 'nein', 'vorausFehlt', [['rundfunk.nein']]);
   }

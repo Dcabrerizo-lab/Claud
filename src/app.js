@@ -4210,6 +4210,7 @@
     if (ANSICHTEN.indexOf(a) < 0) a = 'start';
     if (a === 'pflege' && !$('pflegeAssist').children.length) a = 'leistungen'; // Einschätzung nur über ihren Knopf öffnen
     var vorA = aktAnsicht, vorT = navBereit ? navEbene().tiefe : 0;
+    firstKurz(a, vorA);
     paRueckPruefen(a); // Rückweg zur Pflege-Ergebnisseite nur auf der Unterseite selbst
     if ($('app').classList.contains('legal-an')) { $('legal').hidden = true; $('app').classList.remove('pm', 'legal-an'); } // Leiste unten aus dem Impressum heraus
     aktAnsicht = a;
@@ -4239,6 +4240,15 @@
     bereicheText();
     if (a === 'leistungen' && window.Schritte && !esModus) { Schritte.zeigen(fokus); fokus = false; } // Auswahl des Weges oder Frage für Frage; setzt den Fokus selbst
     if (fokus) { window.scrollTo(0, 0); var h = $('v-' + a).querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }
+  }
+  // Erststart-Hinweis (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 4): Er stand bis „Verstanden“ auf jeder Unterseite in voller Länge oben,
+  // bei 150 % Schrift ein ganzer Bildschirm. Jetzt: auf der Startseite und beim ersten Einstieg ganz, nach dem ersten Wechsel der Ansicht auf
+  // Unterseiten nur eine Zeile (first.kurz) mit „Verstanden“. Ganzer Text bleibt unter „Hilfe“ (hilfe.app.h). Nichts wird gespeichert.
+  var firstGesehen = false;
+  function firstKurz(a, vorA) {
+    var n = $('firstNotice'); if (!n) return;
+    if (!firstGesehen && !n.hidden && vorA && a !== vorA && getComputedStyle(n).display !== 'none') firstGesehen = true; // war sichtbar, jetzt Wechsel
+    n.classList.toggle('first-kurz', firstGesehen && a !== 'start');
   }
   function bereicheText() {
     if (!$('v-start') || !BRIEFE) return; // applyLang läuft schon vor dieser Stelle
@@ -5200,12 +5210,16 @@
   // Unterstützung: erst den Pflegegrad fragen, dann nur zeigen, was dort gilt (Rules.pflegeFuer). Beträge aus den Rechenregeln.
   // Die Erklärtexte gibt es wie den Pflege-Assistenten zurzeit nur auf Deutsch.
   var pu = { schritt: 'wahl', pg: null };
-  var PU_TOP = { 0: ['beratung', 'kurs'], 1: ['entl', 'hilfs', 'umbau', 'beratung'], 2: ['geld', 'dienst', 'kombi', 'entl', 'verh', 'tages'] };
+  // Vertriebsreife-Prüfung Pflege 13.12.2026 (Fund 5, Seite zugeklappt 295 Wörter): Vertretung (verh) und Tagespflege (tages) stehen ab
+  // Pflegegrad 2 unter „Weitere Leistungen“ (aufklappbar), nicht mehr offen. Beträge unverändert.
+  var PU_TOP = { 0: ['beratung', 'kurs'], 1: ['entl', 'hilfs', 'umbau', 'beratung'], 2: ['geld', 'dienst', 'kombi', 'entl'] };
+  // Karten, deren erster Satz schon „Kein Geld aufs Konto: …“ sagt: keine zweite Zeile „Budget: Die Pflegekasse bezahlt“ darüber (Fund 5)
+  var PU_OHNE_ART = { dienst: 1, entl: 1, verh: 1, heim: 1 };
   // Ab Pflegegrad 2 (UX-Audit D #4, Rechtsprüfung 21.11.2026 Frage 3): erst die Wahl „Wer pflegt?“ (Pflegegeld, Pflegedienst, gemischt),
   // dann was zusätzlich geht (kein Geld aufs Konto). Beträge aus den Regeln, „bis“ bei Budgets.
   var PU_GRUPPEN = [
     { id: 'pu-wer', titel: 'pfl.pu.wer.h', teile: [['geld', 'pfl.pu.wer.geld'], ['dienst', 'pfl.pu.wer.dienst'], ['kombi', 'pfl.pu.wer.kombi']] },
-    { id: 'pu-zusatz', titel: 'pfl.pu.zusatz.h', teile: [['entl'], ['verh'], ['tages']] }
+    { id: 'pu-zusatz', titel: 'pfl.pu.zusatz.h', teile: [['entl']] }
   ];
 
   // Texte der Übersicht: src/lang/pflege/<Sprache>.json (Schlüssel „pfl.pu.<id>.t|x|m0…|w“), Beträge im Beispiel aus den Rechenregeln
@@ -5296,7 +5310,7 @@
           b.appendChild(el('span', t('pfl.pu.einheit.' + l.einheit), 'pu-einheit'));
           d.appendChild(b);
         }
-        d.appendChild(el('p', t('pfl.pu.art.' + l.art), 'pu-art small'));
+        if (!(l.art === 'budget' && PU_OHNE_ART[l.id])) d.appendChild(el('p', t('pfl.pu.art.' + l.art), 'pu-art small'));
         d.appendChild(el('p', z[1]));
         if (z[3]) d.appendChild(el('p', z[3], 'pu-wichtig'));
         var m = el('details'), ms = m.appendChild(el('summary', t('pfl.pu.mehr')));
@@ -5356,6 +5370,14 @@
     if (briefArt !== (teil ? art : null)) { $('elMsg').textContent = ''; $('elErg').textContent = ''; }
     if (!teil) scanBilderSetzen([]);
     briefArt = teil ? art : null; briefKopf();
+    // Pflege-Variante, Kacheln Rentenversicherung und Versorgungsamt: die Erklärung steht nicht mehr in der Kachel, sondern hier oben
+    // (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 5). Nur Schlüssel, die es gibt (sux.briefe.rv.erkl, sux.briefe.va.erkl).
+    var ae = $('briefArtErkl'); if (ae) ae.remove();
+    if (teil && VAR_PFLEGE && (art === 'rv' || art === 'va')) {
+      ae = document.createElement('p'); ae.id = 'briefArtErkl'; ae.className = 'hint brief-art-erkl'; elT(ae, 'sux.briefe.' + art + '.erkl');
+      var ak = $(teil).querySelector('.card') || $(teil), ah = ak.querySelector('h2'); // in die erste Karte (pp-zu zeigt nur sie), unter die Überschrift
+      if (ah && ah.parentNode === ak) ak.insertBefore(ae, ah.nextSibling); else ak.insertBefore(ae, ak.firstChild);
+    }
     $('app').classList.toggle('brief-offen', !!teil); // in einer Kachel Logo und Sprachwahl ausblenden, damit die Wahl oben steht
     // Erst entscheiden (scannen, einfügen oder selbst eingeben), dann erscheint das Formular der Prüfung
     if (!teil) abVon = false;
