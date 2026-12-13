@@ -38,7 +38,7 @@ var Antraege = (function () {
   var LAND_VWVFG = ['wbs', 'rundfunk'];
   var STELLE = { ggeld: 'jc', wohngeld: 'wg', kiz: 'fk', pflege: 'pk', pflegeplus: 'pk', gsa: 'sa', hlu: 'sa' };
   // Leistungen mit Bescheid-Prüfung unter „Brief prüfen“ (erweiterungen/vorschau.js): Antrag → Teil der Prüfung
-  var PRUEF = { ggeld: 'jc', wohngeld: 'wg', kiz: 'fk', gsa: 'sa' };
+  var PRUEF = { ggeld: 'jc', wohngeld: 'wg', kiz: 'fk', gsa: 'sa', pflege: 'pk' }; // pflege: Pflegebescheid mit Gutachten (Lücke aus dem Prozesstest 13.12.2026)
 
   function gueltigerTag(s) { if (!RE_TAG.test(String(s || ''))) return false; var a = s.split('-').map(Number), d = new Date(Date.UTC(a[0], a[1] - 1, a[2])); return d.toISOString().slice(0, 10) === s; }
   function tagOderNull(s) { return gueltigerTag(s) ? s : null; }

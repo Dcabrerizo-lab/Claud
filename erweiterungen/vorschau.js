@@ -128,7 +128,7 @@
     'bs-miete': [30, 6000], 'bs-heiz': [0, 1500], 'bs-b-miete': [0, 6000], 'bs-b-heiz': [0, 1500], 'ga-b-miete': [0, 4000], 'ga-b-heiz': [0, 1000], 'wg-b-kalt': [30, 6000], 'kz-b-wohn': [30, 6000], 'ga-b-regel': [100, 3000], 'ga-b-g': [0, 500], 'ga-b-ww': [0, 200], 'ga-b-kdu': [0, 4000], 'ga-b-eink': [0, 8000], 'ga-b-zahl': [0, 8000], 'ga-miete': [30, 4000], 'ga-heiz': [0, 1000],
     'wg-b-miete': [30, 4000], 'wg-b-eink': [0, 15000], 'wg-b-wg': [1, 3000], 'wg-kalt': [30, 6000], 'wg-n': [1, 20], 'kz-b-bedarf': [100, 8000], 'kz-b-eink': [0, 15000], 'kz-b-kiz': [1, 4000], 'kz-wohn': [30, 6000],
     'nk-voraus': [0, 30000], 'nk-heiz': [0, 15000], 'nk-wfl': [5, 500], 'nk-gfl': [5, 200000] };
-  const DATUM_FELD = { jc: 'bs-datum', sa: 'ga-datum', wg: 'wg-datum', fk: 'kz-datum' };
+  const DATUM_FELD = { jc: 'bs-datum', sa: 'ga-datum', wg: 'wg-datum', fk: 'kz-datum', pk: 'pf-datum' };
   const isoGut = (s) => { if (!/^\d{4}-\d\d-\d\d$/.test(String(s || ''))) return false; const d = new Date(s + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
   function unsichereFelder(art, r, quelle, jetzt) {
     const aus = new Set(), f = Object.assign({}, (r && r.felder) || {});
@@ -1524,7 +1524,7 @@ Ergebnis: Pflegegrad 2`;
     datum(art, datum) {
       const id = DATUM_FELD[art]; if (!id || !$(id) || !isoGut(datum) || $(id).value) return false;
       $(id).value = datum; $(id).dispatchEvent(new Event('input', { bubbles: true }));
-      const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
+      const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', pk: 'pf' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
       return true;
     }
   };

@@ -1112,7 +1112,7 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherun
 | Regel | Status | Test |
 |---|---|---|
 | Eigene Angaben (Miete, Heizung, Kaltmiete, Wohnkosten) nie aus dem Bescheid füllen; Bescheid-Betrag im eigenen Feld daneben (bs-b-miete, bs-b-heiz, ga-b-miete, ga-b-heiz, wg-b-kalt, kz-b-wohn); Abweichung benannt („Im Bescheid · Deine Angabe“), privat neutraler Hinweis zur Beratung | ✓ | `kette-bescheid` `kb1` |
-| „Meine Anträge“, Stand „Bescheid da“: Knopf „Bescheid prüfen“ öffnet die Prüfung der Stelle (Jobcenter, Wohngeldstelle, Familienkasse, Sozialamt) mit dem Datum des Bescheids | ✓ | `kb2` |
+| „Meine Anträge“, Stand „Bescheid da“: Knopf „Bescheid prüfen“ öffnet die Prüfung der Stelle (Jobcenter, Wohngeldstelle, Familienkasse, Sozialamt, Pflegekasse) mit dem Datum des Bescheids | ✓ | `kb2`, `kb2-pflege` |
 | Alter der Kinder: Altersgruppe aus dem Check (0–5, 6–13, 14–17) reicht, wenn jedes Alter der Gruppe dasselbe Ergebnis gibt; sonst Frage nach dem genauen Alter (z. B. ein Kind 6–13 bei Alleinerziehenden, § 21 Abs. 3 SGB II: 36 % nur unter 7) | ✓ | `kb3` |
 | Prüffragen an die Beratung (Kostensenkungsaufforderung, Angemessenheit, Unterlagen) nur als Hinweis „Für die Beratung prüfen“, nie im Widerspruch | ✓ | `kb4` |
 | Neu eingelesener Brief: Bescheid-Werte des vorigen Briefs werden geleert (kein alter Mehrbedarf, kein altes Aktenzeichen) | ✓ | `kb5` |

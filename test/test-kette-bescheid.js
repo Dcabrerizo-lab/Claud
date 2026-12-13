@@ -280,6 +280,30 @@ async function pflegeLauf(html, rolle, lic) {
   }
   await pflegeLauf(PFLEGE, 'privat');
   await pflegeLauf(T.html(PFLEGE), 'profi', T.gueltig);
+  // Pflegeantrag: „Bescheid da“ → Knopf „Bescheid prüfen“ öffnet die Pflege-Prüfung mit dem Datum (Lücke zwischen Bescheid- und Pflege-Kette, 13.12.2026)
+  for (const [fassung, html] of [['Voll', VOLL], ['Start', START]]) {
+    const A = starte(html); await warte(30);
+    const { $, d, klick, setze, txt } = A;
+    A.w.__solo.set({ adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 1000, miete: 500, heizkosten: 60, mietstufe: '3', vermoegen: 1000, gebJahr: 1948, pflegegrad: 'antrag', plz: '90419' });
+    klick(d.querySelector('#appnav [data-ansicht="start"]')); klick($('goLeistungen'));
+    const knopf = d.querySelector('[data-antrag="pflege"]');
+    check(`[kb2-pflege] ${fassung}: Antragsmappe Pflege vorhanden`, !!knopf);
+    if (knopf) {
+      klick(knopf); klick($('mappeClose'));
+      klick(d.querySelector('#appnav [data-ansicht="ordner"]')); klick($('or-antraege'));
+      const art = $('ant-pflege');
+      check(`[kb2-pflege] ${fassung}: Pflegeantrag in „Meine Anträge“`, !!art);
+      if (art) {
+        klick(art.querySelector('.ant-aendern-btn'));
+        const r = $('antS-pflege-bescheid'); if (r) { r.checked = true; r.dispatchEvent(new A.w.Event('change', { bubbles: true })); }
+        setze('antDatum-pflege', B.DATUM.iso); klick(art.querySelector('form button[type="submit"]'));
+        const bp = $('ant-pflege').querySelector('.ant-bescheid');
+        check(`[kb2-pflege] ${fassung}: Knopf „Bescheid prüfen“ beim Pflegeantrag`, !!bp, txt('ant-pflege'));
+        if (bp) { klick(bp); check(`[kb2-pflege] ${fassung}: öffnet die Pflege-Prüfung mit dem Datum`, !$('p-pflege').hidden && $('pf-datum').value === B.DATUM.iso, [$('p-pflege').hidden, $('pf-datum').value]); }
+      }
+    }
+    check(`[kb2-pflege] ${fassung}: keine Skriptfehler`, A.errors.length === 0, A.errors);
+  }
   // Lizenzprüfung bleibt: eine fremd signierte Lizenz gibt keine Profi-Ansicht
   {
     const A = starte(T.html(VOLL)); await warte(30);
