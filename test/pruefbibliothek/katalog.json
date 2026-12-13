@@ -3737,7 +3737,7 @@
   {
    "id": "be-landkarte",
    "bereich": "Bedienung",
-   "pruefung": "Landkarte aller Funktionen und Abläufe: jede Ansicht, jeder Knopf, jede Briefart, jede Leistung und jede Nutzerreise (Rollen privat/Berater/Weitergabe, alle drei Fassungen) hat einen Test; Abdeckung in Prozent im Wochenbericht (Ziel 100 %, Qualitätstor Punkt 1)",
+   "pruefung": "Landkarte aller Funktionen und Abläufe: jede Ansicht, jeder Knopf, jede Briefart, jede Leistung und jede Nutzerreise (Rollen privat/Berater/Weitergabe) der ausgelieferten Fassung SoLo Start hat einen Test, Pflicht 100 % (Qualitätstor Punkt 1); Voll und Pflege & Rente nur gemeldet (nicht ausgeliefert); Ausnahmen nur begründet (höchstens 3 %), Testdateien mit Fassungs-Schalter zählen für Start nur mit Start-Lauf",
    "herkunft": "Vorgabe David 13.12.2026 („Wie kann man sicher sein, dass wirklich alle Fehler gefunden werden?“), CLAUDE.md Qualitätstor; tools/landkarte.js, docs/ABLAEUFE.md, docs/LANDKARTE.md",
    "art": "automatisch",
    "risiko": "hoch",
@@ -3754,7 +3754,7 @@
     "github"
    ],
    "stufe": 1,
-   "hinweis": "Abdeckung wird zurzeit nur gemeldet (SCHWELLE in tools/landkarte.js = 0); für das Qualitätstor auf 100 stellen."
+   "hinweis": "SCHWELLE 100 für AUSGELIEFERT = start (Entscheidung David 13.12.2026). Funde beim Umstellen: Geld-Teile in src/app.js (spRender, pfRender) zählten fälschlich als Start-Funktion (jetzt Bereich nach erzeugender Funktion); Ablauf-Einträge „(start)“ auf Dateien, die nur für Voll liefen, zählten (jetzt START_SCHALTER-Prüfung)."
   },
   {
    "id": "br-kette-bescheid",
@@ -4029,6 +4029,65 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-kette-start",
+   "bereich": "Bedienung",
+   "pruefung": "Prozessketten der Start-Version am Stück, mit eingebauten Fehlern und Gegenprobe: Brief als Foto (Texterkennung lädt nicht, unscharfes Foto, lesbares Foto → Werte prüfen → erst nach Bestätigung rechnen), Einfache Sprache und Kurzer Check (Teilen, Kopieren, Kopieren scheitert → Text zum Markieren, Antragsmappe), Meine Anträge → Untätigkeit (Wohngeld 3 Monate, Verwaltungsgericht; vorher keine Warnung) → Sachstandsanfrage, Alles löschen (Nein/Ja/Neuladen), Weitergabe-Code ändern (alter QR-Code und alter Code ungültig), Frist merken mit Datumsfeldern, Berater „Alles auf einer Seite“ (Mietstufe ändern, bekommt schon Wohngeld/Kinderzuschlag, Netto-Helfer Person 2, Zum Ergebnis, Empfänger ändern/zurück, Hell/Dunkel)",
+   "herkunft": "Qualitätstor Punkt 1 und 2 (David 13.12.2026), Landkarte Start zu 100 %; CLAUDE.md „Prozessketten statt nur Bausteine“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-start.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-brief-felder",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Jedes Eingabefeld der Bescheid-Prüfungen (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag, Nebenkosten) einzeln geändert: Vergleichstabelle bzw. Befunde und Schreiben der App = Rechenmodule in Node (Fehlerart „Feld ohne Wirkung oder falsch verdrahtet“); Absender oben im Schreiben, Text kopieren = Schreiben, Liste für die Beratung (privat), Stellungnahme Kostensenkung mit eigener Bearbeitung kopieren; Gegenprobe Bescheid passt → kein Grund",
+   "herkunft": "Qualitätstor Punkt 1 (David 13.12.2026): 58 Felder in „Brief prüfen“ ohne Test in der Landkarte",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-brief-felder.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-start-ablaeufe",
+   "bereich": "Bedienung",
+   "pruefung": "Ablauf-Tests laufen zusätzlich für die Start-Version (Zeilen „node test/… start“ in test/listen/oberflaeche.txt, SOLO_DATEI/UMFANG=start in package.json): Pflege-Startkachel, Suche (Geld-Ziele in Start nicht erreichbar, Gegenprobe [suche-start]), Für Klient zusammenstellen, Gesprächsansicht, Weitergabe an Ratsuchende, Sicherheit, Fristen, kleine Handys (320 px, 200 %), Store-App ohne Netz ([app-start]: Foto vom Brief, Karte Antragsformular statt Formular-Scan), Mein Ordner als Berater und PIN privat ([kette-ordner-start]). Hier verankert die neuen Teile: Pflege-Kette mit Haken Stuhlinkontinenz (4.12 zählt nur mit Haken, kein erfundener Grund) und PIN-Rückweg über den Knopf (gesperrt während der Prüfung)",
+   "herkunft": "Qualitätstor Punkt 1 und 2 (David 13.12.2026): Abläufe der Start-Version vorher 5 von 21 mit Test am Stück",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-stuhl",
+    "test/test-ansicht-ratsuchende.js#rs-pin-knopf"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung",
+   "hinweis": "Die Start-Läufe der übrigen Dateien stehen in deren eigenen Einträgen (eine Datei genau einmal); tools/landkarte.js prüft, dass sie für Start wirklich laufen (START_SCHALTER)."
   },
   {
    "id": "ds-ansicht-rs-leck",

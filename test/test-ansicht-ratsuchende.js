@@ -230,10 +230,13 @@ function sichtbarText(A, wurzel) {
         B.w.__solo.unterseite('einst', ''); await warte(30);
         B.klick(B.$('rsZurueck')); await warte(10);
         check(K + 'mit PIN: Rückweg fragt die PIN ab', sichtbar(B.$('rsPinForm')) && B.w.SoloBeratung.an() === false, [B.$('rsZurueck').closest('[hidden]') && (B.$('rsZurueck').closest('[hidden]').id || B.$('rsZurueck').closest('[hidden]').className), B.$('app').getAttribute('data-ansicht'), sichtbarText(B).slice(0, 200)]);
-        B.$('rsPin').value = '111111'; B.$('rsPinForm').dispatchEvent(new B.w.Event('submit', { cancelable: true }));
+        // Bedienung wie am Gerät: Knopf „Zurück zur Beratungsansicht“ (rsPinOk) tippen; während der Prüfung gesperrt (kein doppeltes Absenden)
+        B.$('rsPin').value = '111111'; B.klick(B.$('rsPinOk'));
+        check(K + '[rs-pin-knopf] Knopf während der PIN-Prüfung gesperrt', B.$('rsPinOk').disabled === true);
         await bis(() => B.$('rsPinMsg').textContent.length > 0, 15000);
+        check(K + '[rs-pin-knopf] nach falscher PIN: Knopf wieder bedienbar', B.$('rsPinOk').disabled === false);
         check(K + 'falsche PIN: bleibt in der Ansicht für Ratsuchende', B.w.SoloBeratung.an() === false && B.$('rsPinMsg').textContent === 'Die PIN stimmt nicht.' && beraterSichtbar(B).filter((id) => !['rsZurueckZeile', 'rsPinForm'].includes(id)).length === 0);
-        B.$('rsPin').value = '482915'; B.$('rsPinForm').dispatchEvent(new B.w.Event('submit', { cancelable: true }));
+        B.$('rsPin').value = '482915'; B.klick(B.$('rsPinOk'));
         await bis(() => B.w.SoloBeratung.an(), 15000);
         check(K + 'richtige PIN: zurück im Beratungsmodus', B.w.SoloBeratung.an() === true && B.$('rsZurueckZeile').hidden);
       } else check(K + 'PIN-Schalter vorhanden', false);

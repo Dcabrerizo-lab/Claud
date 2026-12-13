@@ -2,7 +2,10 @@
 //  - Werkzeug läuft für alle drei Fassungen, Landkarte nicht leer (Ansichten, Startkacheln, Bedienelemente, Briefarten, Karten, Erweiterungen)
 //  - docs/ABLAEUFE.md: jede Zeile mit Nr, Schritten, Rollen und Fassungen, Spalte „Test“ verständlich; der Prüfer erkennt Fehler
 //  - Bericht (Markdown + JSON) wird erzeugt (in ein Temp-Verzeichnis, das Repo bleibt unverändert)
-//  - Abdeckung: wird nur gemeldet; rot erst unter LK.SCHWELLE (tools/landkarte.js, zurzeit 0, für das Qualitätstor auf 100 stellen)
+//  - Abdeckung: Pflicht (LK.SCHWELLE = 100, Qualitätstor Punkt 1) nur für die ausgelieferte Fassung (LK.AUSGELIEFERT = Start, „Eine App“,
+//    David 13.12.2026); Voll und Pflege & Rente werden berechnet und als „nicht ausgeliefert“ gemeldet
+//  - Ausnahmen: jede mit Grund, Schlüssel vorhanden, nicht schon getestet (sonst überflüssig), zusammen höchstens LK.AUSNAHMEN_MAX %
+//  - Fassungs-Schalter: Testdatei mit „start“-Argument (FASSUNG_START) zählt für Start nur, wenn sie wirklich mit „start“ läuft
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -49,18 +52,48 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'landkarte-'));
 const md = LK.markdown(r), js = LK.jsonAus(r);
 fs.writeFileSync(path.join(tmp, 'LANDKARTE.md'), md);
 ck('Bericht: Kurz-Tabelle, Bereiche, Lücken, Abläufe, Liste ohne Test', ['## Kurz', '## Je Bereich und Fassung', '## Die größten Lücken', '## Abläufe', '## Funktionen ohne Test'].every((h) => md.includes(h)));
-ck('JSON: Fassungen, Abläufe, Funktionen', js.fassungen.voll && js.ablaeufe.length === r.ablaeufe.length && js.funktionen.length === F.length);
+ck('JSON: Fassungen, Abläufe, Funktionen, Ausnahmen mit Grund, ausgelieferte Fassung', js.fassungen.voll && js.ablaeufe.length === r.ablaeufe.length && js.funktionen.length === F.length &&
+  Array.isArray(js.ausnahmen) && js.ausnahmen.every((a) => a.schluessel && a.grund) && JSON.stringify(js.ausgeliefert) === JSON.stringify(LK.AUSGELIEFERT));
+ck('Bericht: Fassungen als „ausgeliefert“ / „nicht ausgeliefert“ gekennzeichnet, Abschnitt Ausnahmen', md.includes('ja (Pflicht)') && md.includes('nicht ausgeliefert') && md.includes('## Ausnahmen'));
 const k = LK.kurzwerte(r);
 ck('Kurzwerte für den Wochenbericht', typeof k.funktionen === 'number' && typeof k.ablaeufe === 'number');
 ck('Ampel: 100 grün, unter Schwelle rot, sonst gelb', LK.ampel(100, 100) === 'gruen' && LK.ampel(99, 100) === 'rot' && LK.ampel(50, 0) === 'gelb');
 fs.rmSync(tmp, { recursive: true, force: true });
 
-// Schwelle (zurzeit nur melden)
-LK.FASSUNG_IDS.forEach((fa) => {
+// Ausgelieferte Fassung: nur Start (Entscheidung David 13.12.2026); Voll und Pflege nicht ausgeliefert, aber weiter berechnet
+ck('ausgeliefert ist genau die Start-Version', JSON.stringify(LK.AUSGELIEFERT) === '["start"]' && r.fassungen.start.ausgeliefert === true && r.fassungen.voll.ausgeliefert === false && r.fassungen.pflege.ausgeliefert === false);
+ck('Kurzwerte (Wochenbericht) nur aus der ausgelieferten Fassung', k.funktionen === r.fassungen.start.funktionen.prozent && k.ablaeufe === r.fassungen.start.ablaeufe.prozent, k);
+
+// Ausnahmen: begründet, vorhanden, nicht überflüssig, wenige
+const pflichtGesamt = LK.AUSGELIEFERT.reduce((n, fa) => n + r.fassungen[fa].funktionen.gesamt + r.fassungen[fa].funktionen.ausnahmen, 0);
+r.ausnahmen.forEach((a) => {
+  ck('Ausnahme ' + a.schluessel + ': Grund mit mindestens 40 Zeichen', typeof a.grund === 'string' && a.grund.trim().length >= 40, a.grund);
+  ck('Ausnahme ' + a.schluessel + ': gibt es in der Landkarte (keine veraltete Ausnahme)', a.gefunden, a);
+  ck('Ausnahme ' + a.schluessel + ': nicht überflüssig (hat noch keinen Test; sonst Ausnahme streichen)', !a.getestet, a);
+});
+const anteil = 100 * r.ausnahmen.filter((a) => a.fassungen.some((fa) => LK.AUSGELIEFERT.includes(fa))).length / Math.max(1, pflichtGesamt);
+ck('Ausnahmen höchstens ' + LK.AUSNAHMEN_MAX + ' % der Pflicht-Funktionen', anteil <= LK.AUSNAHMEN_MAX, anteil.toFixed(2) + ' %');
+ck('Ausnahmen zählen nicht mit (weder gesamt noch getestet)', F.filter((f) => f.ausnahme && f.fassungen.includes('start')).length === r.fassungen.start.funktionen.ausnahmen);
+
+// Fassungs-Schalter: Datei mit FASSUNG_START zählt für Start nur, wenn sie mit „start“ läuft
+const SL = LK.startLaeufe();
+ck('Start-Läufe gefunden (Testliste mit „start“, SOLO_DATEI=… in npm-Skripten)', SL.has('test/test-suche.js') && SL.has('test/e2e-klein.js') && SL.has('test/app-test.js'), [...SL]);
+{
+  const K0 = { texte: new Map([['test/a.js', 'const FASSUNG_START = 1; // [marke-a]'], ['test/b.js', 'ohne Schalter']]), dateien: ['test/a.js', 'test/b.js'] };
+  const abl0 = LK.ladeAblaeufe('| Nr | Ablauf | Schritte | Rollen | Fassungen | Test |\n|---|---|---|---|---|---|\n| A01 | Probe | a → b | privat | start, voll | test/a.js |\n| A02 | Probe | a → b | privat | start | test/b.js |\n');
+  const ohne = LK.ablaufAbdeckung(abl0, K0, new Set()), mit = LK.ablaufAbdeckung(abl0, K0, new Set(['test/a.js']));
+  ck('Fassungs-Schalter: ohne Start-Lauf für Start nicht abgedeckt (Voll schon), mit Start-Lauf abgedeckt; Datei ohne Schalter zählt', !ohne[0].abgedeckt.start && ohne[0].abgedeckt.voll && mit[0].abgedeckt.start && ohne[1].abgedeckt.start, [ohne[0].abgedeckt, mit[0].abgedeckt, ohne[1].abgedeckt]);
+}
+ck('A27 Store-App ohne Netz: auch für Start (Store-App ist SoLo Start)', r.ablaeufe.some((a) => a.id === 'A27' && a.fassungen.includes('start') && a.abgedeckt.start));
+ck('Bereich nach Funktion: Geld-Teile in src/app.js (spRender, pfRender) in Start ausgeblendet', !hat('id:gs-klient-wechseln', 'start') && hat('id:gs-klient-wechseln', 'voll') && !hat('id:pfKiz', 'start'));
+
+// Schwelle: Pflicht nur für die ausgelieferte Fassung
+ck('Schwelle für das Qualitätstor: 100 %', LK.SCHWELLE === 100);
+LK.AUSGELIEFERT.forEach((fa) => {
   const x = r.fassungen[fa];
-  ck(fa + ': Abdeckung Funktionen mindestens ' + LK.SCHWELLE + ' %', x.funktionen.prozent >= LK.SCHWELLE, x.funktionen.prozent);
-  ck(fa + ': Abdeckung Abläufe mindestens ' + LK.SCHWELLE + ' %', x.ablaeufe.prozent >= LK.SCHWELLE, x.ablaeufe.prozent);
+  ck(fa + ': Abdeckung Funktionen mindestens ' + LK.SCHWELLE + ' %', x.funktionen.prozent >= LK.SCHWELLE, F.filter((f) => f.fassungen.includes(fa) && !f.getestet && !f.ausnahme).map((f) => f.schluessel));
+  ck(fa + ': Abdeckung Abläufe mindestens ' + LK.SCHWELLE + ' %', x.ablaeufe.prozent >= LK.SCHWELLE, r.ablaeufe.filter((a) => a.fassungen.includes(fa) && !a.abgedeckt[fa]).map((a) => a.id));
 });
 const meld = LK.FASSUNG_IDS.map((fa) => r.fassungen[fa].name + ' ' + r.fassungen[fa].funktionen.prozent + ' % / ' + r.fassungen[fa].ablaeufe.prozent + ' %').join(', ');
-console.log(fails ? '\n' + fails + ' von ' + n + ' FEHLGESCHLAGEN' : '[landkarte] in Ordnung (' + n + ' Prüfungen). Abdeckung Funktionen / Abläufe: ' + meld + ' (Schwelle ' + LK.SCHWELLE + ' %, Ziel 100 %)');
+console.log(fails ? '\n' + fails + ' von ' + n + ' FEHLGESCHLAGEN' : '[landkarte] in Ordnung (' + n + ' Prüfungen). Abdeckung Funktionen / Abläufe: ' + meld + ' (Pflicht ' + LK.SCHWELLE + ' % für ' + LK.AUSGELIEFERT.join(', ') + '; ' + r.ausnahmen.length + ' Ausnahmen)');
 process.exit(fails ? 1 : 0);

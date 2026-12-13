@@ -20,7 +20,9 @@
 //         node tools/landkarte.js --md f --json f  in andere Dateien schreiben (Test)
 //         node tools/landkarte.js --json-aus       Ergebnis als JSON auf die Konsole
 // Rückgabe 0 (die Abdeckung meldet nur). SCHWELLE unten: darunter wird test/test-landkarte.js rot und der Wochenbericht zeigt 🔴.
-// Zurzeit 0 (nur melden); für das Qualitätstor auf 100 stellen.
+// Pflicht (Qualitätstor) nur für die ausgelieferte Fassung (AUSGELIEFERT, „Eine App“, David 13.12.2026: nur SoLo Start). Voll und Pflege & Rente
+// werden weiter berechnet und im Bericht als „nicht ausgeliefert“ gezeigt, zählen aber nicht für Schwelle und Ampel.
+// AUSNAHMEN: Funktionen ohne eigenen Nutzerablauf (z. B. reine Technik), je mit Grund; höchstens AUSNAHMEN_MAX % der Pflicht-Funktionen.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -30,8 +32,20 @@ const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/');
 const lies = (f) => fs.readFileSync(path.isAbsolute(f) ? f : path.join(ROOT, f), 'utf8');
 const da = (f) => fs.existsSync(path.isAbsolute(f) ? f : path.join(ROOT, f));
 
-// Schwelle in Prozent für Funktionen und Abläufe (je Fassung). Qualitätstor Punkt 1: später 100.
-const SCHWELLE = 0;
+// Schwelle in Prozent für Funktionen und Abläufe der ausgelieferten Fassungen (Qualitätstor Punkt 1: 100 %).
+const SCHWELLE = 100;
+// Ausgelieferte Fassungen (Pflicht für Schwelle, Ampel und Qualitätstor). Entscheidung David 13.12.2026: nur noch SoLo (UMFANG=start).
+const AUSGELIEFERT = ['start'];
+// Begründete Ausnahmen (Schlüssel wie in der Landkarte). Nur, was keinen eigenen Nutzerablauf hat; alles andere bekommt einen Test.
+// test/test-landkarte.js prüft: Schlüssel gibt es, Grund steht da, Anteil höchstens AUSNAHMEN_MAX %, keine überflüssige Ausnahme (schon getestet).
+const AUSNAHMEN = {
+  'id:an-text': 'Nur auf der eigenständigen Vorschau-Seite (erweiterungen/vorschau.html) bedienbar: In der App blendet src/app.js den Kasten #an-eingabe beim Start immer aus, das Einlesen oben in „Brief prüfen“ liest den Brief (getestet: [ks-foto], [kette-brief]).',
+  'id:an-lesen': 'Gehört zu #an-eingabe (siehe an-text): in der App immer ausgeblendet, kein Nutzerablauf; die Fristsuche im Brief läuft über das Einlesen oben (getestet: [kette-brief], [ks-frist]).'
+};
+const AUSNAHMEN_MAX = 3;
+// Dynamische Bedienelemente in src/app.js: Bereich nach der Funktion, die sie erzeugt (src/app.js enthält auch Teile von „Geld und Schulden“:
+// Sparen/Energie und Pfändungsrechner; in der Start-Version ausgeblendet, BEREICHE_AUS). Ohne Eintrag: „Allgemein (src/app.js)“.
+const APP_FUNKTION_BEREICH = { spRender: 'Geld und Schulden', pfRender: 'Geld und Schulden' };
 
 const FASSUNGEN = {
   start: { name: 'Start-Version', datei: 'solo-start.html', opts: { umfang: 'start' } },
@@ -119,6 +133,9 @@ function dynamisch() {
   const aus = [];
   for (const d of dateien) {
     const t = lies(d);
+    // Umgebende Funktion (zweite Einrückungsebene wie in src/app.js: „  function name(“) für APP_FUNKTION_BEREICH
+    const fkt = [...t.matchAll(/\n {2}function (\w+)\s*\(/g)].map((x) => [x.index, x[1]]);
+    const funktionVon = (i) => { let n = null; for (const [p, f] of fkt) { if (p > i) break; n = f; } return n; };
     for (const m of t.matchAll(/\b([A-Za-z_$][\w$]*)\.id\s*=\s*(['"])([A-Za-z][\w-]*)\2(\s*\+)?/g)) {
       const v = m[1], id = m[3], praefix = !!m[4];
       if (!praefix && /[-_]$/.test(id)) continue;
@@ -133,13 +150,13 @@ function dynamisch() {
         else if (/knopf|Knopf|btn|button/.test(z)) tag = 'button';
       }
       if (!tag || !BEDIENBAR.has(tag)) continue;
-      aus.push({ id: praefix ? id + '*' : id, praefix, tag, datei: d });
+      aus.push({ id: praefix ? id + '*' : id, praefix, tag, datei: d, funktion: funktionVon(m.index) });
     }
     for (const m of t.matchAll(/<(button|input|select|textarea|a|details|summary)\b[^>]{0,300}?\bid=\\?["']([A-Za-z][\w-]*)\\?["'](\s*\+)?/g)) {
       if (/[-_]$/.test(m[2])) continue; // Präfix ('…id="x-' + i): nächste Regel
-      aus.push({ id: m[2], praefix: false, tag: m[1], datei: d });
+      aus.push({ id: m[2], praefix: false, tag: m[1], datei: d, funktion: funktionVon(m.index) });
     }
-    for (const m of t.matchAll(/<(button|input|select|textarea|a|details|summary)\b[^>]{0,300}?\bid=\\?["']([A-Za-z][\w-]*[-_])["']\s*\+/g)) aus.push({ id: m[2] + '*', praefix: true, tag: m[1], datei: d });
+    for (const m of t.matchAll(/<(button|input|select|textarea|a|details|summary)\b[^>]{0,300}?\bid=\\?["']([A-Za-z][\w-]*[-_])["']\s*\+/g)) aus.push({ id: m[2] + '*', praefix: true, tag: m[1], datei: d, funktion: funktionVon(m.index) });
   }
   const gesehen = new Set();
   return aus.filter((x) => (gesehen.has(x.id) ? false : (gesehen.add(x.id), true)));
@@ -191,7 +208,7 @@ function funktionen(builds, q) {
       const lit = d.praefix ? d.id.slice(0, -1) : d.id;
       if (karte.has('id:' + lit) && karte.get('id:' + lit).quelle === 'Markup') continue;
       if (!html.includes("'" + lit + "'") && !html.includes('"' + lit + '"') && !html.includes('\\"' + lit)) continue;
-      const ber = d.datei.startsWith('erweiterungen/') ? BEREICH_ERW : DATEI_BEREICH[d.datei] || 'Allgemein (' + d.datei + ')';
+      const ber = d.datei.startsWith('erweiterungen/') ? BEREICH_ERW : (d.datei === 'src/app.js' && APP_FUNKTION_BEREICH[d.funktion]) || DATEI_BEREICH[d.datei] || 'Allgemein (' + d.datei + ')';
       add({ schluessel: 'id:' + d.id, art: 'Bedienelement (dynamisch)', id: d.id, praefix: d.praefix, tag: d.tag, bereich: ber, quelle: d.datei }, fa, ausB.includes(ber));
     }
     // Briefarten
@@ -279,6 +296,20 @@ function treffer(f, K) {
   return [...s].sort();
 }
 
+// Testdateien mit Fassungs-Schalter (Argument „start“ → FASSUNG_START, oder Umgebung SOLO_DATEI): Für die Start-Version zählt so eine Datei
+// nur, wenn sie irgendwo wirklich für Start läuft (Zeile in test/listen/*.txt, npm-Skript oder Workflow mit „start“ bzw. SOLO_DATEI=…start…).
+const START_SCHALTER = /FASSUNG_START|SOLO_DATEI/;
+function startLaeufe() {
+  const aus = new Set(), zeile = /^((?:[A-Z_][A-Z0-9_]*=\S+\s+)*)node\s+(\S+)((?:\s+[^\s&|;]+)*)/;
+  const add = (z) => { const m = zeile.exec(String(z).trim()); if (m && (/(^|\s)start(\s|$)/.test(m[3]) || /SOLO_DATEI=\S*start/.test(m[1]))) aus.add(m[2].replace(/^\.\//, '')); };
+  const listen = path.join(ROOT, 'test', 'listen');
+  for (const f of fs.readdirSync(listen)) if (f.endsWith('.txt')) lies(path.join(listen, f)).split('\n').forEach(add);
+  for (const v of Object.values(require(path.join(ROOT, 'package.json')).scripts)) String(v).split('&&').forEach(add);
+  const wfd = path.join(ROOT, '.github', 'workflows');
+  for (const f of fs.readdirSync(wfd)) for (const z of lies(path.join(wfd, f)).split('\n')) z.replace(/^\s*(-\s*)?(run:\s*)?/, '').split('&&').forEach(add);
+  return aus;
+}
+
 // ---------- Abläufe (docs/ABLAEUFE.md) ----------
 const ROLLEN = ['privat', 'berater', 'weitergabe'];
 function ladeAblaeufe(text = lies('docs/ABLAEUFE.md')) {
@@ -315,15 +346,18 @@ function pruefeAblaeufe(abl) {
   }
   return fehler;
 }
-function ablaufAbdeckung(abl, K) {
+function ablaufAbdeckung(abl, K, startLauf) {
+  startLauf = startLauf || new Set();
   return abl.map((a) => {
     const je = {};
     const gefunden = a.tests.map((t) => {
       let datei = null;
       if (/^\[/.test(t.ziel)) { for (const [d, txt] of K.texte) if (txt.includes(t.ziel)) { datei = d; break; } } else if (K.dateien.includes(t.ziel)) datei = t.ziel;
-      return Object.assign({}, t, { datei });
+      // Datei mit Fassungs-Schalter: für Start nur, wenn sie auch mit „start“ läuft
+      const ohneStart = !!datei && START_SCHALTER.test(K.texte.get(datei) || '') && !startLauf.has(datei);
+      return Object.assign({}, t, { datei }, ohneStart ? { ohneStart: true } : {});
     });
-    for (const f of a.fassungen) je[f] = gefunden.some((t) => t.datei && (!t.fassungen || t.fassungen.includes(f)));
+    for (const f of a.fassungen) je[f] = gefunden.some((t) => t.datei && (!t.fassungen || t.fassungen.includes(f)) && !(f === 'start' && t.ohneStart));
     return Object.assign({}, a, { tests: gefunden, abgedeckt: je });
   });
 }
@@ -336,27 +370,29 @@ function erstelle() {
   const F = funktionen(builds, q);
   const dateien = laufendeTests();
   const K = korpus(dateien);
-  for (const f of F) { f.tests = treffer(f, K); f.getestet = f.tests.length > 0; }
-  const abl = ablaufAbdeckung(ladeAblaeufe(), K);
+  for (const f of F) { f.tests = treffer(f, K); f.getestet = f.tests.length > 0; if (AUSNAHMEN[f.schluessel]) f.ausnahme = AUSNAHMEN[f.schluessel]; }
+  const abl = ablaufAbdeckung(ladeAblaeufe(), K, startLaeufe());
   const fassungen = {};
   for (const fa of FASSUNG_IDS) {
-    const l = F.filter((f) => f.fassungen.includes(fa)), g = l.filter((f) => f.getestet).length;
+    const l = F.filter((f) => f.fassungen.includes(fa) && !f.ausnahme), g = l.filter((f) => f.getestet).length;
     const bereiche = {};
     for (const f of l) { const b = bereiche[f.bereich] || (bereiche[f.bereich] = { gesamt: 0, getestet: 0 }); b.gesamt++; if (f.getestet) b.getestet++; }
     for (const b of Object.values(bereiche)) b.prozent = proz(b.getestet, b.gesamt);
     const al = abl.filter((a) => a.fassungen.includes(fa)), ag = al.filter((a) => a.abgedeckt[fa]).length;
-    fassungen[fa] = { name: FASSUNGEN[fa].name, quelle: builds[fa].quelle,
-      funktionen: { gesamt: l.length, getestet: g, prozent: proz(g, l.length), ausgeblendet: F.filter((f) => f.ausgeblendet.includes(fa) && !f.fassungen.includes(fa)).length },
+    fassungen[fa] = { name: FASSUNGEN[fa].name, ausgeliefert: AUSGELIEFERT.includes(fa), quelle: builds[fa].quelle,
+      funktionen: { gesamt: l.length, getestet: g, prozent: proz(g, l.length), ausgeblendet: F.filter((f) => f.ausgeblendet.includes(fa) && !f.fassungen.includes(fa)).length,
+        ausnahmen: F.filter((f) => f.ausnahme && f.fassungen.includes(fa)).length },
       ablaeufe: { gesamt: al.length, abgedeckt: ag, prozent: proz(ag, al.length) }, bereiche };
   }
   const arten = {};
   for (const f of F) { const a = arten[f.art] || (arten[f.art] = { gesamt: 0, getestet: 0 }); a.gesamt++; if (f.getestet) a.getestet++; }
-  return { stand: new Date().toISOString().slice(0, 10), testdateien: dateien.length, fassungen, arten, funktionen: F, ablaeufe: abl, ablaufFehler: pruefeAblaeufe(abl) };
+  const ausnahmen = Object.entries(AUSNAHMEN).map(([schluessel, grund]) => { const f = F.find((x) => x.schluessel === schluessel); return { schluessel, grund, gefunden: !!f, getestet: !!(f && f.getestet), fassungen: f ? f.fassungen : [] }; });
+  return { stand: new Date().toISOString().slice(0, 10), testdateien: dateien.length, ausgeliefert: AUSGELIEFERT.slice(), fassungen, arten, funktionen: F, ablaeufe: abl, ausnahmen, ablaufFehler: pruefeAblaeufe(abl) };
 }
 // Größte Lücken: Bereiche mit den meisten ungetesteten Funktionen (über alle Fassungen)
 function luecken(r, n = 10) {
   const g = {};
-  for (const f of r.funktionen) if (!f.getestet && f.fassungen.length) (g[f.bereich] = g[f.bereich] || []).push(f);
+  for (const f of r.funktionen) if (!f.getestet && !f.ausnahme && f.fassungen.some((fa) => AUSGELIEFERT.includes(fa))) (g[f.bereich] = g[f.bereich] || []).push(f);
   return Object.entries(g).sort((a, b) => b[1].length - a[1].length).slice(0, n).map(([b, l]) => ({ bereich: b, anzahl: l.length, beispiele: l.slice(0, 6).map((f) => f.id) }));
 }
 
@@ -367,8 +403,10 @@ function markdown(r) {
     'Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel ' +
     'in einer Testdatei steht, die wirklich läuft (' + r.testdateien + ' Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion ' +
     'gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).', '');
-  z.push('## Kurz', '', '| Fassung | Funktionen | davon mit Test | Abdeckung Funktionen | Abläufe | davon mit Test am Stück | Abdeckung Abläufe |', '|---|---|---|---|---|---|---|');
-  for (const f of FA) { const x = r.fassungen[f]; z.push('| ' + x.name + ' | ' + x.funktionen.gesamt + ' | ' + x.funktionen.getestet + ' | **' + x.funktionen.prozent + ' %** | ' + x.ablaeufe.gesamt + ' | ' + x.ablaeufe.abgedeckt + ' | **' + x.ablaeufe.prozent + ' %** |'); }
+  z.push('## Kurz', '', 'Pflicht (Qualitätstor, Schwelle ' + SCHWELLE + ' %) nur für die ausgelieferte Fassung: **' + AUSGELIEFERT.map((f) => r.fassungen[f].name).join(', ') + '** (Entscheidung David 13.12.2026). ' +
+    'Die anderen Fassungen werden nicht mehr ausgeliefert; ihre Werte stehen nur zur Information da (gemeinsamer Code).', '',
+    '| Fassung | ausgeliefert | Funktionen | davon mit Test | Abdeckung Funktionen | Abläufe | davon mit Test am Stück | Abdeckung Abläufe |', '|---|---|---|---|---|---|---|---|');
+  for (const f of FA) { const x = r.fassungen[f], b = x.ausgeliefert ? '**' : ''; z.push('| ' + x.name + ' | ' + (x.ausgeliefert ? 'ja (Pflicht)' : 'nicht ausgeliefert') + ' | ' + x.funktionen.gesamt + ' | ' + x.funktionen.getestet + ' | ' + b + x.funktionen.prozent + ' %' + b + ' | ' + x.ablaeufe.gesamt + ' | ' + x.ablaeufe.abgedeckt + ' | ' + b + x.ablaeufe.prozent + ' %' + b + ' |'); }
   z.push('', 'Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pflege & Rente: dieselben und die ausgeblendeten Startkacheln) zählen dort nicht.', '');
   z.push('## Nach Art', '', '| Art | Anzahl (alle Fassungen) | mit Test | Abdeckung |', '|---|---|---|---|');
   for (const [a, x] of Object.entries(r.arten)) z.push('| ' + a + ' | ' + x.gesamt + ' | ' + x.getestet + ' | ' + proz(x.getestet, x.gesamt) + ' % |');
@@ -377,13 +415,15 @@ function markdown(r) {
   for (const b of bereiche) z.push('| ' + b + ' | ' + FA.map((f) => { const x = r.fassungen[f].bereiche[b]; return x ? x.prozent + ' % (' + x.getestet + '/' + x.gesamt + ')' : '–'; }).join(' | ') + ' |');
   z.push('', '## Die größten Lücken', '', '| Bereich | ungetestet | Beispiele |', '|---|---|---|');
   for (const l of luecken(r)) z.push('| ' + l.bereich + ' | ' + l.anzahl + ' | ' + l.beispiele.map((x) => '`' + x + '`').join(', ') + ' |');
+  z.push('', '## Ausnahmen', '', r.ausnahmen.length ? 'Funktionen ohne eigenen Nutzerablauf, begründet in `tools/landkarte.js` (AUSNAHMEN, höchstens ' + AUSNAHMEN_MAX + ' %). Sie zählen nicht mit.' : 'Keine.', '');
+  if (r.ausnahmen.length) { z.push('| Funktion | Grund |', '|---|---|'); for (const a of r.ausnahmen) z.push('| `' + a.schluessel + '` | ' + a.grund + ' |'); }
   z.push('', '## Abläufe', '', '| Nr | Ablauf | Rollen | ' + FA.map((f) => r.fassungen[f].name).join(' | ') + ' | Test |', '|---|---|---|' + FA.map(() => '---|').join('') + '---|');
   for (const a of r.ablaeufe) z.push('| ' + a.id + ' | ' + a.ablauf + ' | ' + a.rollen.join(', ') + ' | ' + FA.map((f) => (!a.fassungen.includes(f) ? '–' : a.abgedeckt[f] ? '✅' : '❌')).join(' | ') + ' | ' +
-    (a.tests.length ? a.tests.map((t) => '`' + t.ziel + '`' + (t.fassungen ? ' (' + t.fassungen.join(', ') + ')' : '') + (t.datei ? '' : ' – nicht gefunden')).join('; ') : 'fehlt') + ' |');
+    (a.tests.length ? a.tests.map((t) => '`' + t.ziel + '`' + (t.fassungen ? ' (' + t.fassungen.join(', ') + ')' : '') + (t.datei ? (t.ohneStart ? ' – läuft nicht für Start' : '') : ' – nicht gefunden')).join('; ') : 'fehlt') + ' |');
   if (r.ablaufFehler.length) z.push('', '**Fehler in docs/ABLAEUFE.md:**', '', ...r.ablaufFehler.map((x) => '- ' + x));
-  z.push('', '## Funktionen ohne Test', '', 'Je Bereich; in Klammern die Fassungen, in denen die Funktion vorkommt. Abarbeiten: Test schreiben, der die Funktion gezielt bedient und das Ergebnis prüft ' +
+  z.push('', '## Funktionen ohne Test', '', 'Je Bereich; dahinter die Fassungen, in denen die Funktion vorkommt (Pflicht nur, wenn „' + AUSGELIEFERT.join(', ') + '“ dabei ist). Abarbeiten: Test schreiben, der die Funktion gezielt bedient und das Ergebnis prüft ' +
     '(nicht nur die id nennen), dann `node tools/landkarte.js --schreiben`.', '');
-  const ohne = r.funktionen.filter((f) => !f.getestet && f.fassungen.length);
+  const ohne = r.funktionen.filter((f) => !f.getestet && !f.ausnahme && f.fassungen.length);
   const nachB = {};
   for (const f of ohne) (nachB[f.bereich] = nachB[f.bereich] || []).push(f);
   for (const b of Object.keys(nachB).sort()) {
@@ -394,14 +434,15 @@ function markdown(r) {
   return z.join('\n') + '\n';
 }
 function jsonAus(r) {
-  return { hinweis: 'Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.', stand: r.stand, testdateien: r.testdateien, fassungen: r.fassungen, arten: r.arten,
+  return { hinweis: 'Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.', stand: r.stand, testdateien: r.testdateien, ausgeliefert: r.ausgeliefert, schwelle: SCHWELLE, fassungen: r.fassungen, arten: r.arten,
+    ausnahmen: r.ausnahmen.map((a) => ({ schluessel: a.schluessel, grund: a.grund })),
     luecken: luecken(r),
-    ablaeufe: r.ablaeufe.map((a) => ({ id: a.id, ablauf: a.ablauf, rollen: a.rollen, fassungen: a.fassungen, abgedeckt: a.abgedeckt, tests: a.tests.map((t) => ({ ziel: t.ziel, fassungen: t.fassungen, datei: t.datei })) })),
-    funktionen: r.funktionen.map((f) => ({ schluessel: f.schluessel, art: f.art, bereich: f.bereich, fassungen: f.fassungen, ausgeblendet: f.ausgeblendet, getestet: f.getestet, tests: f.tests.slice(0, 5) })) };
+    ablaeufe: r.ablaeufe.map((a) => ({ id: a.id, ablauf: a.ablauf, rollen: a.rollen, fassungen: a.fassungen, abgedeckt: a.abgedeckt, tests: a.tests.map((t) => Object.assign({ ziel: t.ziel, fassungen: t.fassungen, datei: t.datei }, t.ohneStart ? { ohneStart: true } : {})) })),
+    funktionen: r.funktionen.map((f) => Object.assign({ schluessel: f.schluessel, art: f.art, bereich: f.bereich, fassungen: f.fassungen, ausgeblendet: f.ausgeblendet, getestet: f.getestet, tests: f.tests.slice(0, 5) }, f.ausnahme ? { ausnahme: f.ausnahme } : {})) };
 }
-// Kurzwerte für den Bericht der Prüfbibliothek (Ampel): niedrigster Wert über die Fassungen
+// Kurzwerte für den Bericht der Prüfbibliothek (Ampel): niedrigster Wert über die ausgelieferten Fassungen (je: alle, zur Information)
 function kurzwerte(r) {
-  const fu = Math.min(...FASSUNG_IDS.map((f) => r.fassungen[f].funktionen.prozent)), ab = Math.min(...FASSUNG_IDS.map((f) => r.fassungen[f].ablaeufe.prozent));
+  const fu = Math.min(...AUSGELIEFERT.map((f) => r.fassungen[f].funktionen.prozent)), ab = Math.min(...AUSGELIEFERT.map((f) => r.fassungen[f].ablaeufe.prozent));
   return { funktionen: fu, ablaeufe: ab, je: Object.fromEntries(FASSUNG_IDS.map((f) => [f, { funktionen: r.fassungen[f].funktionen.prozent, ablaeufe: r.fassungen[f].ablaeufe.prozent }])) };
 }
 
@@ -416,12 +457,12 @@ function main() {
   if (md) fs.writeFileSync(md, markdown(r));
   if (js) fs.writeFileSync(js, JSON.stringify(jsonAus(r), null, 1) + '\n');
   if (a.includes('--json-aus')) { process.stdout.write(JSON.stringify(jsonAus(r), null, 1) + '\n'); return 0; }
-  for (const f of FASSUNG_IDS) { const x = r.fassungen[f]; console.log(x.name + ': Funktionen ' + x.funktionen.prozent + ' % (' + x.funktionen.getestet + '/' + x.funktionen.gesamt + '), Abläufe ' + x.ablaeufe.prozent + ' % (' + x.ablaeufe.abgedeckt + '/' + x.ablaeufe.gesamt + ')'); }
+  for (const f of FASSUNG_IDS) { const x = r.fassungen[f]; console.log(x.name + (x.ausgeliefert ? ' (ausgeliefert, Pflicht)' : ' (nicht ausgeliefert)') + ': Funktionen ' + x.funktionen.prozent + ' % (' + x.funktionen.getestet + '/' + x.funktionen.gesamt + '), Abläufe ' + x.ablaeufe.prozent + ' % (' + x.ablaeufe.abgedeckt + '/' + x.ablaeufe.gesamt + ')'); }
   console.log('Größte Lücken: ' + luecken(r, 5).map((l) => l.bereich + ' ' + l.anzahl).join(', '));
   if (r.ablaufFehler.length) console.log('FEHLER in docs/ABLAEUFE.md:\n- ' + r.ablaufFehler.join('\n- '));
   if (md) console.log('geschrieben: ' + rel(md)); if (js) console.log('geschrieben: ' + rel(js));
   return r.ablaufFehler.length ? 1 : 0;
 }
 
-module.exports = { SCHWELLE, ampel, erstelle, markdown, jsonAus, kurzwerte, luecken, ladeAblaeufe, pruefeAblaeufe, laufendeTests, dynamisch, FASSUNG_IDS, ROLLEN };
+module.exports = { SCHWELLE, AUSGELIEFERT, AUSNAHMEN, AUSNAHMEN_MAX, ampel, erstelle, markdown, jsonAus, kurzwerte, luecken, ladeAblaeufe, pruefeAblaeufe, ablaufAbdeckung, startLaeufe, laufendeTests, dynamisch, FASSUNG_IDS, ROLLEN };
 if (require.main === module) process.exit(main());

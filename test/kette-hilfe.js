@@ -8,10 +8,11 @@ const { webcrypto } = require('crypto');
 const DATEI = { voll: 'sozialleistungslotse.html', start: 'solo-start.html', pflege: 'solo-pflege.html' };
 const cache = {};
 function roh(fassung) { const f = DATEI[fassung || 'voll']; return cache[f] || (cache[f] = fs.readFileSync(path.join(__dirname, '..', 'dist', f), 'utf8')); }
-// opt: fassung (voll|start|pflege), breite (390|1280), lang (Gerätesprache), html (eigenes HTML, z. B. mit Testlizenz), confirm, uhr (ms Versatz)
+// opt: fassung (voll|start|pflege), breite (390|1280), lang (Gerätesprache), html (eigenes HTML, z. B. mit Testlizenz), confirm, uhr (ms Versatz),
+//      clip ('ok' = Zwischenablage nimmt den Text an, aus.clip; 'fehler' = Kopieren scheitert; sonst keine Zwischenablage), ohneTeilen (kein navigator.share)
 function seite(mem, opt) {
   opt = opt || {};
-  const errors = [], aus = { druck: 0, geteilt: null, neuStart: 0 };
+  const errors = [], aus = { druck: 0, geteilt: null, neuStart: 0, clip: null };
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + (opt.html || roh(opt.fassung)) + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/',
     beforeParse(w) {
@@ -29,8 +30,9 @@ function seite(mem, opt) {
       Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
       w.TextEncoder = globalThis.TextEncoder; w.TextDecoder = globalThis.TextDecoder;
       w.CompressionStream = globalThis.CompressionStream; w.DecompressionStream = globalThis.DecompressionStream;
-      w.navigator.share = (o) => { aus.geteilt = o; return Promise.resolve(); };
-      w.navigator.canShare = () => true;
+      if (!opt.ohneTeilen) { w.navigator.share = (o) => { aus.geteilt = o; return Promise.resolve(); }; w.navigator.canShare = () => true; }
+      if (opt.clip) Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: (t) => (opt.clip === 'ok' ? (aus.clip = String(t), Promise.resolve()) : Promise.reject(new Error('verweigert'))) }, configurable: true });
+      if (opt.clip === 'fehler') w.document.execCommand = () => false; // auch der alte Weg scheitert
       Object.defineProperty(w.navigator, 'languages', { value: [opt.lang || 'de-DE'], configurable: true });
       Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });
       if (opt.uhr) { const D = w.Date, echt = D.now.bind(D); D.now = () => echt() + opt.uhr(); }

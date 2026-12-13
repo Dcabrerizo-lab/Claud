@@ -3,6 +3,9 @@
 // - DOM (dist, JSDOM): Feld mit Beschriftung, Treffer als Zeilen mit Bereich, Trefferzahl in aria-live, Tastatur, kein Treffer,
 //   Treffer öffnet die Seite, „Zurück“ führt zur Startseite mit Suche, RTL, nichts wird gespeichert
 'use strict';
+// Fassung: ohne Argument die Vollversion, mit Argument „start“ die ausgelieferte Start-Version (test/listen/oberflaeche.txt: „… start“, Landkarte A-Abläufe)
+const FASSUNG_START = process.argv.includes('start');
+const FASSUNG_DATEI = FASSUNG_START ? 'solo-start.html' : 'sozialleistungslotse.html';
 const fs = require('fs'), path = require('path');
 const { JSDOM } = require('jsdom');
 const ROOT = path.join(__dirname, '..');
@@ -84,7 +87,7 @@ Suche.ZIELE.forEach((z) => LANGS.forEach((l) => { const t = titel(l)(z); check(l
 Object.values(Suche.BEREICHE).forEach((b) => LANGS.forEach((l) => check(l + ': Bereich ' + b[0], I18N[l][b[0]])));
 
 // ---------- DOM ----------
-const dist = fs.readFileSync(path.join(ROOT, 'dist', 'sozialleistungslotse.html'), 'utf8');
+const dist = fs.readFileSync(path.join(ROOT, 'dist', FASSUNG_DATEI), 'utf8');
 function starte(sprache) {
   const errors = [], mem = {}, cap = { listener: {} };
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + dist + '</body></html>', {
@@ -144,8 +147,15 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
     ['Haushaltsplan', 'g-haushalt', 'haushalt'], ['Nebenkostenabrechnung', 'b-vm', 'briefe'], ['Jobcenter', 'b-jc', 'briefe'], ['Pflegestufe', 'p-schaetzen', 'pflege'],
     ['Welche Unterstützung', 'p-hilfe', 'pflegestart'], ['Kaution', 'a-vorher', 'ausziehen'], ['PIN', 'e-sicher', 'einst'], ['Fristen', 'o-fristen', 'ordner'],
     ['Lohnpfändung', 'g-lohn', 'pfaendung'], ['Schuldenliste', 'g-liste', 'schulden'], ['Klassenfahrt', 'l-but', 'leistungen'], ['Antragsmappe', 'mappe', 'leistungen'], ['Pflegegutachten prüfen', 'p-gutachten', 'briefe']];
+  // Start-Version: „Geld und Schulden“ und „Ich ziehe aus“ sind nicht im Paket (David 13.12.2026). Gegenprobe: kein Treffer führt dorthin.
+  const AUS_START = ['sparen', 'haushalt', 'ausziehen', 'pfaendung', 'schulden'];
   for (const [q, id, ansicht] of ziele) {
     tippe(w, d, q);
+    if (FASSUNG_START && AUS_START.includes(ansicht)) {
+      const zs = [...box.querySelectorAll('button[data-ziel]')].map((b) => b.getAttribute('data-ziel'));
+      check('[suche-start] Start: „' + q + '“ führt nicht in einen ausgeblendeten Bereich (' + id + ')', !zs.some((x) => /^(g-|a-|geld|schulden|haushalt|pfaendung|ausziehen)/.test(x)), zs);
+      continue;
+    }
     const z = box.querySelector('button[data-ziel="' + id + '"]');
     check('DOM: „' + q + '“ zeigt ' + id, !!z, [...box.querySelectorAll('button')].map((b) => b.getAttribute('data-ziel')));
     if (!z) continue;
@@ -163,17 +173,22 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   feld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await warte(30);
   check('DOM: Esc schließt das Fenster auf der Startseite, Fokus auf die Lupe', fen.hidden && d.activeElement === lupeS);
   // Danach öffnet die Startkachel „Geld und Schulden“ wieder die Übersicht (kein alter Unterstand)
-  d.getElementById('goGeld').click(); await warte(60);
-  check('DOM: Startkachel Geld danach auf der obersten Ebene', w.__solo.nav().ebene.pfad === 'sparen', w.__solo.nav().ebene.pfad);
-  await zurueck(d);
+  if (FASSUNG_START) check('[suche-start] Start: keine Startkachel Geld', !d.getElementById('goGeld') || d.getElementById('goGeld').hidden || !!d.getElementById('goGeld').closest('[hidden]'));
+  else {
+    d.getElementById('goGeld').click(); await warte(60);
+    check('DOM: Startkachel Geld danach auf der obersten Ebene', w.__solo.nav().ebene.pfad === 'sparen', w.__solo.nav().ebene.pfad);
+    await zurueck(d);
+  }
   // Lupe auf allen anderen Seiten: Such-Fenster mit demselben Feld
   const lupe = d.getElementById('suLupe');
   check('Lupe: auf der Startseite nur eine Lupe (die in der Kopfzeile)', w.__solo.nav().ansicht === 'start' && !sichtbar(lupe) && sichtbar(lupeS));
   check('Lupe: aria-label „Suchen“', lupe.getAttribute('aria-label') === 'Suchen' && fen.getAttribute('role') === 'dialog' && fen.getAttribute('aria-modal') === 'true');
-  d.getElementById('goGeld').click(); await warte(60);
-  d.querySelector('#spInhalt .gs-inkasso').click(); await warte(60);
+  if (FASSUNG_START) { d.querySelector('#appnav button[data-ansicht="einst"]').click(); await warte(60); d.querySelector('#einstListe .zeile[data-seite="anzeige"]').click(); await warte(60); } else {
+    d.getElementById('goGeld').click(); await warte(60);
+    d.querySelector('#spInhalt .gs-inkasso').click(); await warte(60);
+  }
   const vorher = w.__solo.nav().ebene.pfad;
-  check('Lupe: sichtbar auf Unterseite', sichtbar(lupe) && vorher === 'sparen/inkasso', vorher);
+  check('Lupe: sichtbar auf Unterseite', sichtbar(lupe) && vorher === (FASSUNG_START ? 'einst/anzeige' : 'sparen/inkasso'), vorher);
   lupe.focus(); lupe.click(); await warte(30);
   check('Lupe: Fenster offen, Fokus im Feld, Feld im Fenster', !fen.hidden && d.activeElement === feld && fen.contains(feld) && d.getElementById('inhalt').inert);
   feld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await warte(30);
@@ -198,8 +213,9 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   d.querySelector('#einstListe .zeile[data-seite="sicher"]').click(); await warte(60);
   check('Lupe: in Einstellungen → Sicherheit sichtbar', sichtbar(lupe) && w.__solo.nav().ebene.pfad === 'einst/sicher');
   lupe.click(); await warte(30); tippe(w, d, 'Mahnbescheid');
-  fen.querySelector('button[data-ziel="g-mahn"]').click(); await warte(100);
-  check('Lupe: aus Einstellungen zum Mahnbescheid', w.__solo.nav().ebene.pfad.indexOf('sparen/dringend') === 0, w.__solo.nav().ebene.pfad);
+  // Start: Mahnbescheid führt zu „Brief prüfen“ (Brief mit Frist oder Mahnung), nicht in den ausgeblendeten Bereich
+  fen.querySelector('button[data-ziel="' + (FASSUNG_START ? 'b-an' : 'g-mahn') + '"]').click(); await warte(100);
+  check('Lupe: aus Einstellungen zum Mahnbescheid', w.__solo.nav().ebene.pfad.indexOf(FASSUNG_START ? 'briefe' : 'sparen/dringend') === 0, w.__solo.nav().ebene.pfad);
   await zurueck(d);
   check('Lupe: danach Zurück → Start', w.__solo.nav().ansicht === 'start');
   d.getElementById('suZu').click(); await warte(30);

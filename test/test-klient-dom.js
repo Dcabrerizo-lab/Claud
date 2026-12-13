@@ -2,10 +2,13 @@
 // Teilen (navigator.share mit Datei bzw. Download), Drucken, gesperrter Vorgang über die PIN-Schnittstelle (Attrappe), XSS.
 // Teil 1 mit der fertigen Web-Version (dist) in JSDOM, Teil 2 mit dem Modul und einer Attrappe für die App. Aufruf: node test/test-klient-dom.js
 'use strict';
+// Fassung: ohne Argument die Vollversion, mit Argument „start“ die ausgelieferte Start-Version (test/listen/oberflaeche.txt: „… start“, Landkarte A-Abläufe)
+const FASSUNG_START = process.argv.includes('start');
+const FASSUNG_DATEI = FASSUNG_START ? 'solo-start.html' : 'sozialleistungslotse.html';
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const I18N = require('../dist/i18n.js');
-const ROH = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const ROH = fs.readFileSync(__dirname + '/../dist/' + FASSUNG_DATEI, 'utf8');
 const { testLizenzen, lizenzEinlesen, webcrypto } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x || ''); } else console.log('ok  ', n); };
