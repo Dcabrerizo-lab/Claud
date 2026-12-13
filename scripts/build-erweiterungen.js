@@ -19,7 +19,8 @@ function render() {
     if (!html.includes(marke)) throw new Error('Platzhalter fehlt: ' + k);
     html = html.replace(marke, () => v + '\n');
   }
-  html = html.replace('/*PROFISCHLUESSEL*/null', () => json('lizenz-schluessel.json')).replace('/*SCHLUESSEL*/null', () => json('lizenz-schluessel.json')).replace('/*DEMOLIZENZ*/null', () => json('demo-lizenz.json'));
+  html = html.replace('/*PROFISCHLUESSEL*/null', () => json('lizenz-schluessel.json')).replace('/*SCHLUESSEL*/null', () => json('lizenz-schluessel.json')).replace('/*DEMOLIZENZ*/null', () => json('demo-lizenz.json'))
+    .replace('/*SPERRLISTE*/[]', () => JSON.stringify(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'erweiterungen', 'lizenz-sperrliste.json'), 'utf8')).gesperrt.map(String)));
   const rest = html.match(/\/\*(RULES|PFLEGE|IMPORT|BESCHEID|BESCHEIDGSA|BESCHEIDWG|BESCHEIDKIZ|FRISTEN|WIDERSPRUCH|LIZENZ|PROFI|NEBENKOSTEN|VORSCHAU|SCHLUESSEL|PROFISCHLUESSEL|DEMOLIZENZ)\*\//);
   if (rest) throw new Error('Platzhalter nicht ersetzt: ' + rest[0]);
   // Titel und Stile gehören in den Kopf

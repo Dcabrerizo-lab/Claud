@@ -341,7 +341,9 @@ function pruefpaket() {
   const pflegeEinfach = 'const PFLEGE_EINFACH = ' + (fs.existsSync(pe) ? JSON.stringify(JSON.parse(fs.readFileSync(pe, 'utf8'))) : 'null') + ';\n';
   const js = pflegeEinfach + ['pflege.js', 'pflege-fragen.js', 'pflege-assistent.js', 'brief-lesen.js', 'kostensenkung.js', 'pflege-import.js', 'bescheid-sgb2.js', 'bescheid-gsa.js', 'bescheid-wg.js', 'bescheid-kiz.js', 'fristen.js', 'widerspruch.js', 'nebenkosten.js', 'lizenz.js', 'profi.js', 'vorschau.js'].map(ERW).join('\n')
     // Profi-Lizenz (Entscheidung David 02.12.2026): nur der ÖFFENTLICHE Schlüssel kommt in die App
-    .replace('/*PROFISCHLUESSEL*/null', () => JSON.stringify(JSON.parse(ERW('lizenz-schluessel.json'))));
+    .replace('/*PROFISCHLUESSEL*/null', () => JSON.stringify(JSON.parse(ERW('lizenz-schluessel.json'))))
+    // Gesperrte Lizenznummern (tools/lizenz.js sperren, Weg A 13.12.2026): wirken mit jedem Update
+    .replace('/*SPERRLISTE*/[]', () => JSON.stringify(JSON.parse(ERW('lizenz-sperrliste.json')).gesperrt.map(String)));
   return { teile, css: ppStile(stil[1]), js };
 }
 

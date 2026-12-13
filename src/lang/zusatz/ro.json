@@ -27,6 +27,8 @@
   "pl.demo": "Aceasta este o licență demo. Funcționează doar în previzualizare, nu în aplicație.",
   "pl.beratungAus": "Evaluarea completă apare când modul consiliere este pornit.",
   "pl.entfernt": "Licența a fost eliminată.",
+  "pl.gesperrt": "Această licență nu mai este valabilă. Vă rugăm să vă adresați instituției de la care ați primit licența.",
+  "pl.erinnerung": "Licența dumneavoastră expiră la {datum}.",
   "bp.jc.h": "Verifică decizia privind Grundsicherungsgeld",
   "bp.scan.p": "Scanează decizia (Bescheid). SoLo recalculează și arată diferențele.",
   "bp.was": "Ce verifică SoLo exact?",

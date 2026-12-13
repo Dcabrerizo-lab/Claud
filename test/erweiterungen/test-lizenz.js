@@ -52,14 +52,15 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   const privPfad = path.join(tmp, 'privat.jwk'); fs.writeFileSync(privPfad, '{}');
   const r2 = cp.spawnSync('node', ['tools/lizenz-schluessel.js', privPfad], { cwd: ROOT, encoding: 'utf8' });
   ok('Werkzeug überschreibt keinen vorhandenen Schlüssel', r2.status === 1 && fs.readFileSync(privPfad, 'utf8') === '{}');
-  // Ausstellen mit eigenem Schlüsselpaar in einer Kopie des öffentlichen Schlüssels (Original bleibt unverändert)
-  const vorher = fs.readFileSync(path.join(ROOT, 'erweiterungen/lizenz-schluessel.json'), 'utf8');
+  // Ausstellen mit eigenem Schlüsselpaar (tools/lizenz.js): öffentlicher Schlüssel als eigene Datei im Temp-Ordner, das Repository bleibt unverändert
   fs.writeFileSync(privPfad, JSON.stringify(priv));
-  fs.writeFileSync(path.join(ROOT, 'erweiterungen/lizenz-schluessel.json'), JSON.stringify({ demo: false, jwk: pub }));
-  const r3 = cp.spawnSync('node', [path.join(ROOT, 'tools/lizenz-erstellen.js'), '--stelle', 'Test-Stelle', '--plaetze', '2', '--bis', '2030-12-31', '--id', 'T-1', '--schluessel', privPfad], { cwd: tmp, encoding: 'utf8' });
-  fs.writeFileSync(path.join(ROOT, 'erweiterungen/lizenz-schluessel.json'), vorher);
-  ok('Lizenz ausgestellt', r3.status === 0 && fs.existsSync(path.join(tmp, 'SoLo-Lizenz-T-1.json')), r3.stderr);
-  if (r3.status === 0) ok('ausgestellte Lizenz gültig', (await L.pruefe(fs.readFileSync(path.join(tmp, 'SoLo-Lizenz-T-1.json'), 'utf8'), pub, '2029-01-01')).gueltig === true);
+  const pubPfad = path.join(tmp, 'oeffentlich.json'); fs.writeFileSync(pubPfad, JSON.stringify({ demo: false, jwk: pub }));
+  const sperrPfad = path.join(tmp, 'sperre.json'); fs.writeFileSync(sperrPfad, JSON.stringify({ gesperrt: [] }));
+  const r3 = cp.spawnSync('node', [path.join(ROOT, 'tools/lizenz.js'), 'ausstellen', '--stelle', 'Test-Stelle', '--plaetze', '2', '--bis', '2030-12-31', '--schluessel', privPfad,
+    '--oeffentlich', pubPfad, '--liste', path.join(tmp, 'l.csv'), '--ziel', tmp, '--sperrliste', sperrPfad], { cwd: tmp, encoding: 'utf8' });
+  const ausgestellt = fs.readdirSync(tmp).filter((x) => /^SoLo-Lizenz-L-\d{4}-0001-bis-2030-12-31\.json$/.test(x));
+  ok('Lizenz ausgestellt', r3.status === 0 && ausgestellt.length === 1, r3.stderr);
+  if (r3.status === 0) ok('ausgestellte Lizenz gültig', (await L.pruefe(fs.readFileSync(path.join(tmp, ausgestellt[0]), 'utf8'), pub, '2029-01-01')).gueltig === true);
   fs.rmSync(tmp, { recursive: true, force: true });
 
   // Profi-Ansicht in der App (erweiterungen/profi.js): Demo-Lizenz nur in der Vorschau, Code (Base64url) wie Datei, Ablauf → keine Profiansicht

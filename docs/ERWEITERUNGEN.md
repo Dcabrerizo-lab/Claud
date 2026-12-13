@@ -67,7 +67,7 @@ Aus rechtlichen Gründen (§ 2 Abs. 1 RDG: Prüfung des Einzelfalls; Beratungsst
 
 - Der Schalter „Beratungsmodus“ (Paragrafen zeigen) bleibt frei. Nur die volle Auswertung hängt an der Lizenz.
 - Beratungsmodus ohne Lizenz: Hinweis auf die Profi-Lizenz mit Kontakt (E-Mail). **Keine Kaufabwicklung** (Apple 3.1.1/3.1.3(c) offen; Vertrieb klärt David).
-- Einlesen: Einstellungen > Für Fachkräfte > Profi-Lizenz: Lizenzdatei wählen oder Code einfügen (`tools/lizenz-erstellen.js` gibt beides aus). Anzeige: Lizenznehmer und „gültig bis“, Knopf „Lizenz entfernen“. Gespeichert unter `lotse.profi` (nur gültige Lizenzen).
+- Einlesen: Einstellungen > Für Fachkräfte > Profi-Lizenz: Lizenzdatei wählen oder Code einfügen (`tools/lizenz.js` gibt beides aus). Anzeige: Lizenznehmer und „gültig bis“, Knopf „Lizenz entfernen“. Gespeichert unter `lotse.profi` (nur gültige Lizenzen).
 - Abgelaufen, noch nicht gültig, falsch signiert oder Demo-Lizenz → Privatansicht. **Demo-Lizenzen gelten nur in der Vorschau**, nie in der App (die Demo-Lizenz liegt öffentlich im Repository).
 - Wechsel der Ansicht (Lizenz eingelesen/entfernt, Beratungsmodus geschaltet): Ergebnisse werden neu gezeichnet, fertige Schreiben der anderen Ansicht entfernt.
 - Texte: `pb.*` (Privatansicht) und `pl.*` (Einstellungen) in `src/lang/zusatz/` (13 Sprachen) und `src/lang/einfach/zusatz.json`. Schreiben an Ämter und Vermieter bleiben förmlich Deutsch.
@@ -87,7 +87,7 @@ Aus rechtlichen Gründen (§ 2 Abs. 1 RDG: Prüfung des Einzelfalls; Beratungsst
    - Er darf **nie** ins Repository, in eine E-Mail oder in einen Chat. Bitte auf einem USB-Stick sichern.
    - Das Werkzeug weigert sich, den Schlüssel im Projektordner abzulegen oder einen vorhandenen zu überschreiben.
 2. Die neue Datei `erweiterungen/lizenz-schluessel.json` (öffentlicher Teil) committen.
-3. Lizenz ausstellen: `node tools/lizenz-erstellen.js --stelle "Name der Stelle" --plaetze 10 --bis 2027-12-31`.
+3. Lizenz ausstellen: `node tools/lizenz.js ausstellen --stelle "Name der Stelle" --plaetze 10 --bis 2027-12-31` (Verlängern, Sperren, Liste: `docs/LIZENZ-VERWALTUNG.md`).
 
 ## Tests
 

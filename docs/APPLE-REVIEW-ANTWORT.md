@@ -53,7 +53,7 @@ Settings → About → "Lizenz einlesen": counselling organisations can load a s
 | Quellen, Verkäufer ≠ Rechteinhaber (5.2.1) | Abschnitt 7; schriftliche Rechteeinräumung David → Natascha fehlt noch (`docs/PRUEFUNG-ANWALT.md`) |
 | 2.3.3 Bildschirmfotos | neu mit `tools/store-bilder.js` (Start-Version, ohne „Geld und Schulden“) |
 | 3.1.1 In-App-Käufe | keine; Preis einmalig (Entscheidung offen, `docs/STORE.md`) |
-| 3.1.3(c) Profi-Lizenz für Beratungsstellen | Abschnitt 8; kein Anfrage-Link in der App (seit 13.12.2026 auf keiner Plattform); Beratungsmodus und Zeile „Für Fachkräfte“ nur mit gültiger Lizenz (`src/app.js` fachFrei). Prüf-Lizenz für Apple: mit `tools/lizenz-erstellen.js` erzeugen (kurze Laufzeit, Stelle „Apple App Review“), nur auf Anfrage über App Review schicken; Privatschlüssel nie ins Repo |
+| 3.1.3(c) Profi-Lizenz für Beratungsstellen | Abschnitt 8; kein Anfrage-Link in der App (seit 13.12.2026 auf keiner Plattform); Beratungsmodus und Zeile „Für Fachkräfte“ nur mit gültiger Lizenz (`src/app.js` fachFrei). Prüf-Lizenz für Apple: mit `tools/lizenz.js ausstellen` erzeugen (kurze Laufzeit, Stelle „Apple App Review“), nur auf Anfrage über App Review schicken; Privatschlüssel nie ins Repo |
 
 ## Schritt für Schritt (App Store Connect am PC, Konto von Natascha)
 

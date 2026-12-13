@@ -1,0 +1,4 @@
+{
+ "hinweis": "Gesperrte Profi-Lizenzen: NUR Lizenznummern, keine Namen. Eintragen mit node tools/lizenz.js sperren --nummer … (docs/LIZENZ-VERWALTUNG.md). Wirkt mit dem nächsten App-Update.",
+ "gesperrt": []
+}
