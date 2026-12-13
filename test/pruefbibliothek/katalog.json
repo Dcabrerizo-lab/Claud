@@ -1006,6 +1006,27 @@
    "stufe": 1
   },
   {
+   "id": "bf-fristen-sprachneutral",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fristen, deren Text die App erzeugt (Kostensenkung), sprachneutral als Textschlüssel (tk/nk, feste Erlaubt-Liste) speichern und erst beim Anzeigen beschriften; alte übersetzte Einträge beim Laden umstellen; Weitergabe an Beratungsstelle mit anderer App-Sprache (Zweitprüfung 13.12.2026)",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fristen-sprachneutral.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "bf-antraege",
    "bereich": "Brief/Fristen",
    "pruefung": "„Meine Anträge“ und Erinnerung auf dem Handy",
