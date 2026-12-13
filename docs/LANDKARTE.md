@@ -2,7 +2,7 @@
 
 Automatisch erzeugt von `node tools/landkarte.js --schreiben` (Stand 2026-12-13). Nicht von Hand ändern. Abläufe von Hand in `docs/ABLAEUFE.md`.
 
-Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (283 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
+Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (287 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
 
 ## Kurz
 
@@ -10,9 +10,9 @@ Pflicht (Qualitätstor, Schwelle 100 %) nur für die ausgelieferte Fassung: **St
 
 | Fassung | ausgeliefert | Funktionen | davon mit Test | Abdeckung Funktionen | Abläufe | davon mit Test am Stück | Abdeckung Abläufe |
 |---|---|---|---|---|---|---|---|
-| Start-Version | ja (Pflicht) | 481 | 481 | **100 %** | 25 | 25 | **100 %** |
-| Vollversion | nicht ausgeliefert | 520 | 511 | 98.3 % | 27 | 21 | 77.8 % |
-| SoLo Pflege & Rente | nicht ausgeliefert | 466 | 465 | 99.8 % | 17 | 11 | 64.7 % |
+| Start-Version | ja (Pflicht) | 503 | 503 | **100 %** | 27 | 27 | **100 %** |
+| Vollversion | nicht ausgeliefert | 542 | 533 | 98.3 % | 28 | 22 | 78.6 % |
+| SoLo Pflege & Rente | nicht ausgeliefert | 488 | 487 | 99.8 % | 17 | 11 | 64.7 % |
 
 Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pflege & Rente: dieselben und die ausgeblendeten Startkacheln) zählen dort nicht.
 
@@ -23,8 +23,8 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Ansicht | 14 | 14 | 100 % |
 | Unterseite | 7 | 7 | 100 % |
 | Startkachel | 7 | 7 | 100 % |
-| Bedienelement | 352 | 350 | 99.4 % |
-| Bedienelement (dynamisch) | 94 | 84 | 89.4 % |
+| Bedienelement | 364 | 362 | 99.5 % |
+| Bedienelement (dynamisch) | 104 | 94 | 90.4 % |
 | Briefart | 12 | 12 | 100 % |
 | Leistung (Karte) | 32 | 32 | 100 % |
 | Brief-Erweiterung | 13 | 13 | 100 % |
@@ -34,16 +34,16 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Bereich | Start-Version | Vollversion | SoLo Pflege & Rente |
 |---|---|---|---|
 | Allgemein (src/app.js) | 100 % (32/32) | 100 % (32/32) | 97.1 % (34/35) |
-| Beratung und Weitergabe | 100 % (17/17) | 100 % (17/17) | 100 % (17/17) |
+| Beratung und Weitergabe | 100 % (27/27) | 100 % (27/27) | 100 % (27/27) |
 | Brief prüfen | 100 % (217/217) | 100 % (217/217) | 100 % (220/220) |
-| Einstellungen | 100 % (28/28) | 100 % (28/28) | 100 % (28/28) |
+| Einstellungen | 100 % (39/39) | 100 % (39/39) | 100 % (39/39) |
 | Geld und Schulden | – | 73.5 % (25/34) | – |
 | Ich ziehe aus | – | 100 % (3/3) | – |
 | Leistungs-Check | 100 % (119/119) | 100 % (119/119) | 100 % (103/103) |
 | Mein Ordner | 100 % (16/16) | 100 % (16/16) | 100 % (13/13) |
 | Pflege | 100 % (4/4) | 100 % (4/4) | 100 % (4/4) |
 | Pflege & Rente (Einstieg) | – | – | 100 % (1/1) |
-| Rahmen (Kopf, Leiste, Blätter) | 100 % (42/42) | 100 % (42/42) | 100 % (41/41) |
+| Rahmen (Kopf, Leiste, Blätter) | 100 % (43/43) | 100 % (43/43) | 100 % (42/42) |
 | Start | 100 % (5/5) | 100 % (7/7) | 100 % (3/3) |
 | Suche | 100 % (1/1) | 100 % (1/1) | 100 % (1/1) |
 
@@ -92,9 +92,11 @@ Funktionen ohne eigenen Nutzerablauf, begründet in `tools/landkarte.js` (AUSNAH
 | A25 | Meine Anträge und Untätigkeit | privat | ✅ | ❌ | – | `[ks-antraege]` (start) |
 | A26 | Start-Version: nur vier Bereiche | privat | ✅ | – | – | `test/test-umfang-start-dom.js` (start) |
 | A27 | Store-App ohne Netz | privat | ✅ | ✅ | ✅ | `test/app-test.js` (voll, start); `test/app-test-pflege.js` (pflege) |
-| A28 | Werte vom Kontoauszug übernehmen | privat | ✅ | ❌ | – | `[kette-kontoauszug]` (start) |
-| A29 | Ausfüllhilfe zum Antrag | privat | ✅ | ❌ | – | `[kette-ausfuellhilfe]` (start) |
-| A30 | Web-App am PC oder Tablet ohne Netz | privat | ✅ | – | – | `test/e2e-pwa.js` (start) |
+| A28 | Statistik ohne Namen (Monatssummen) der Beratungsstelle | berater, weitergabe | ✅ | – | – | `[statistik-dom]` (start) |
+| A29 | Werte vom Kontoauszug übernehmen | privat | ✅ | ❌ | – | `[kette-kontoauszug]` (start) |
+| A30 | Ausfüllhilfe zum Antrag | privat | ✅ | ❌ | – | `[kette-ausfuellhilfe]` (start) |
+| A31 | Web-App am PC oder Tablet ohne Netz | privat | ✅ | – | – | `test/e2e-pwa.js` (start) |
+| A32 | Berater-Startseite „Fälle“ (Arbeitsplatz) | berater, weitergabe | ✅ | ✅ | – | `[bw-faelle]` |
 
 ## Funktionen ohne Test
 
