@@ -82,6 +82,16 @@ async function lauf(html, variante) {
   w.PruefpaketLesen.fuelle('sa', r3, null, { foto: true, unsicher: [] }); await warte(20);
   const alt = [...d.querySelectorAll('#p-gsa .pp-hk, #p-gsa .pp-hk-box')].map((x) => x.textContent).join(' | ');
   ok('[foto-herkunft] ' + variante + ': nach dem nächsten Brief keine Zeilen des vorigen Briefs', !/520,00|742,18|5G3,00/.test(alt), alt);
+  // 6. Abgeleiteter Wert (Fehlerart „abgeleiteter Wert ohne Markierung“): Miete ohne Heizung = Grundmiete + Nebenkosten, aus eingefügtem Text
+  // (kein Foto) → trotzdem gelb mit „Bitte prüfen“, die Box zeigt die Rechnung
+  klick(w, $('ga-erk-ok')); await warte(20);
+  const r4 = L.lies(BRIEF.replace('Regelsatz (Regelbedarfsstufe 1) 5G3,00', 'Regelsatz (Regelbedarfsstufe 1) 563,00'), 'sa', {});
+  w.PruefpaketLesen.fuelle('sa', r4, null, { foto: false, unsicher: [] }); await warte(20);
+  const mi = $('ga-b-miete'), mk = $('ga-b-miete-hk'), mb = $('ga-b-miete-hkz'); // Bescheid-Feld (AUS_BESCHEID), eigenes Feld bleibt leer
+  ok('[abgeleitet] ' + variante + ': abgeleitete Miete auch ohne Foto mit „Bitte prüfen“', !!mi && mi.value === '455' && mi.classList.contains('pp-pruefen') && !!mk && mk.tagName === 'BUTTON', mi && [mi.value, mi.className, mk && mk.outerHTML]);
+  ok('[abgeleitet] ' + variante + ': Box zeigt die Rechnung', !!mb && /Grundmiete 380,00 \+ Nebenkosten 75,00 = 455,00/.test(mb.textContent), mb && mb.textContent);
+  ok('[abgeleitet] ' + variante + ': eigenes Feld Miete bleibt leer, ohne Herkunft', $('ga-miete').value === '' && !$('ga-miete-hk'));
+  ok(variante + ': direkt gelesener Wert aus Text bleibt ohne „Bitte prüfen“', !$('ga-b-regel').classList.contains('pp-pruefen') && !!$('ga-b-regel-hk') && $('ga-b-regel-hk').tagName === 'P');
   ok(variante + ': keine Skriptfehler', errors.length === 0, errors);
   return { w, d };
 }

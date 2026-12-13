@@ -1,4 +1,4 @@
-// Anonyme Statistik für Beratungsstellen (Entscheidung David 13.12.2026, Konzept 2a). Läuft in der App und in Node (Tests).
+// Statistik ohne Namen (Monatssummen) für Beratungsstellen (früher „Anonyme Statistik“) (Entscheidung David 13.12.2026, Konzept 2a). Läuft in der App und in Node (Tests).
 // - Nur im Beratungsmodus mit gültiger Profi-Lizenz und erst, wenn die Stelle sie unter „Für Fachkräfte“ einschaltet (Standard: aus).
 //   Ohne Lizenz und in der Ansicht für Ratsuchende: unsichtbar und es wird nichts gezählt (src/app.js statDarf, Tests [statistik-dom]).
 // - Gespeichert werden NUR Monatssummen: { v: 1, an, g, m: { 'JJJJ-MM': { 'kategorie|code': Anzahl } } }. Kein Ereignisprotokoll, keine Uhrzeit,
@@ -66,12 +66,26 @@ var Statistik = (function () {
     }
     return out;
   }
+  // Merker „schon gezählt“ für Leistungen (Prüfer-Fund 7, 13.12.2026): je Monat eine Liste kurzer Prüfsummen (FNV-1a, 8 Hex) aus
+  // Gerätekennung + zufälliger Vorgangs-ID + Leistungscode. Kein Klartext, kein Name; nur der laufende Monat wird behalten (verfällt mit
+  // dem Monat), höchstens MAX_MERK Einträge. Geht nie in die Datei für die Leitung oder den Export. Regel: je Vorgang und Monat einmal.
+  var MAX_MERK = 2000, RE_MERK = /^[0-9a-f]{8}$/;
+  function merkerOk(z) {
+    if (z == null) return undefined;
+    if (!istObj(z) || Object.keys(z).length > 1) return null;
+    var out = {};
+    for (var mo in z) { if (!eigen(z, mo)) continue; var l = z[mo]; if (!RE_MONAT.test(mo) || !Array.isArray(l) || l.length > MAX_MERK || !l.every(function (x) { return typeof x === 'string' && RE_MERK.test(x); })) return null; out[mo] = l.slice(); }
+    return out;
+  }
+  function merkHash(g, vgId, code) { var t = String(g) + '|' + String(vgId) + '|' + String(code), h = 0x811c9dc5; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h + 0x100000000).toString(16).slice(-8); }
   function gueltig(d) {
-    if (!istObj(d) || !Object.keys(d).every(function (k) { return ['v', 'an', 'g', 'm'].indexOf(k) >= 0; }) || d.v !== 1) return null;
+    if (!istObj(d) || !Object.keys(d).every(function (k) { return ['v', 'an', 'g', 'm', 'z'].indexOf(k) >= 0; }) || d.v !== 1) return null;
     if (d.an != null && typeof d.an !== 'boolean') return null;
     if (d.g != null && !(typeof d.g === 'string' && RE_G.test(d.g))) return null;
     var m = monateOk(d.m == null ? {} : d.m); if (!m) return null;
-    return { v: 1, an: !!d.an, g: d.g || zufallG(), m: m };
+    var z = merkerOk(d.z); if (z === null) return null;
+    var out = { v: 1, an: !!d.an, g: d.g || zufallG(), m: m }; if (z) out.z = z;
+    return out;
   }
   // Zähler direkt erhöhen (keine Einzelereignisse): neue Kopie
   function zaehlen(d, kat, code, mo) {
@@ -89,6 +103,16 @@ var Statistik = (function () {
     return out;
   }
   function jahre(m) { var j = {}; Object.keys(m || {}).forEach(function (mo) { j[mo.slice(0, 4)] = 1; }); return Object.keys(j).sort().reverse(); }
+  // Jahressumme ohne Rückrechnung (Fable-Hinweis 13.12.2026): Steht in einem Monat „unter 3“, ließe sich dieser Wert aus einer genauen
+  // Jahressumme und den übrigen Monaten zurückrechnen. Dann steht die Summe nur als Untergrenze da: „mindestens“ (bekannte Monate + 1 je
+  // unterdrücktem Monat) – diese Zahl ergibt sich ohnehin aus den sichtbaren Werten, verrät also nichts. Andere Summen (je Kategorie, über
+  // alles) gibt es in Übersicht, CSV und Jahresübersicht nicht. Test [stat-rueckrechnung].
+  function jahrAnzeige(r) {
+    var klein = r.monate.filter(function (x) { return x > 0 && x < 3; }).length;
+    if (!klein) return anzeige(r.jahr); // auch bei kleiner Summe nur die Untergrenze: sonst verriete „unter 3“ gegenüber „mindestens …“ die Werte
+    var bekannt = r.monate.reduce(function (a, x) { return x >= 3 ? a + x : a; }, 0);
+    return 'mindestens ' + (bekannt + klein);
+  }
   function anzeige(n) { return n > 0 && n < 3 ? 'unter 3' : String(n); }
   // Zeilen eines Jahres: [{ kat, code, name, monate: [12 Zahlen], jahr }] in fester Reihenfolge (Kategorie, dann Name)
   function tabelle(m, jahr) {
@@ -109,7 +133,7 @@ var Statistik = (function () {
     var z = ['Monat;Kategorie;Merkmal;Wert'];
     tabelle(m, jahr).forEach(function (r) {
       r.monate.forEach(function (n, i) { if (n) z.push([jahr + '-' + zwei(i + 1), KAT_DE[r.kat], r.name, anzeige(n)].map(csvFeld).join(';')); });
-      z.push([jahr + ' gesamt', KAT_DE[r.kat], r.name, anzeige(r.jahr)].map(csvFeld).join(';'));
+      z.push([jahr + ' gesamt', KAT_DE[r.kat], r.name, jahrAnzeige(r)].map(csvFeld).join(';'));
     });
     return '﻿' + z.join('\r\n') + '\r\n';
   }
@@ -131,13 +155,13 @@ var Statistik = (function () {
   var MONATE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
   // Jahresübersicht als PDF-Seiten (Format von pdfAusgeben in src/app.js: [{ blocks: [{ t, text }] }])
   function pdfSeiten(m, jahr, geraete) {
-    var b = [{ t: 'h', text: 'SoLo – Anonyme Statistik, Jahresübersicht ' + jahr }, { t: 'small', text: hinweisDe(geraete) }];
+    var b = [{ t: 'h', text: 'SoLo – Statistik ohne Namen (Monatssummen), Jahresübersicht ' + jahr }, { t: 'small', text: hinweisDe(geraete) }];
     var rows = tabelle(m, jahr), kat = null;
     if (!rows.length) b.push({ t: 'p', text: 'Für ' + jahr + ' ist nichts gezählt.' });
     rows.forEach(function (r) {
       if (r.kat !== kat) { kat = r.kat; b.push({ t: 'h', text: KAT_DE[kat] }); }
       var mo = r.monate.map(function (n, i) { return n ? MONATE[i] + ' ' + anzeige(n) : ''; }).filter(Boolean).join(', ');
-      b.push({ t: 'li', text: r.name + ': ' + anzeige(r.jahr) + ' im Jahr (' + mo + ')' });
+      b.push({ t: 'li', text: r.name + ': ' + jahrAnzeige(r) + ' im Jahr (' + mo + ')' });
     });
     return [{ blocks: b }];
   }
@@ -148,7 +172,7 @@ var Statistik = (function () {
   function druckBlatt(doc, m, jahr, geraete) {
     var el = function (tag, txt) { var e = doc.createElement(tag); if (txt != null) e.textContent = txt; return e; };
     var w = el('div'); w.id = 'stBlatt'; w.setAttribute('lang', 'de');
-    w.appendChild(el('h1', 'SoLo – Anonyme Statistik, Jahresübersicht ' + jahr));
+    w.appendChild(el('h1', 'SoLo – Statistik ohne Namen (Monatssummen), Jahresübersicht ' + jahr));
     w.appendChild(el('p', hinweisDe(geraete)));
     var rows = tabelle(m, jahr), kat = null, tb = null;
     if (!rows.length) w.appendChild(el('p', 'Für ' + jahr + ' ist nichts gezählt.'));
@@ -158,7 +182,7 @@ var Statistik = (function () {
         var t = el('table'), kopf = el('tr'); kopf.appendChild(el('th', 'Merkmal')); MONATE.forEach(function (x) { kopf.appendChild(el('th', x)); }); kopf.appendChild(el('th', 'Jahr'));
         var th = el('thead'); th.appendChild(kopf); t.appendChild(th); tb = el('tbody'); t.appendChild(tb); w.appendChild(t);
       }
-      var tr = el('tr'); tr.appendChild(el('th', r.name)); r.monate.forEach(function (n) { tr.appendChild(el('td', n ? anzeige(n) : '–')); }); tr.appendChild(el('td', anzeige(r.jahr)));
+      var tr = el('tr'); tr.appendChild(el('th', r.name)); r.monate.forEach(function (n) { tr.appendChild(el('td', n ? anzeige(n) : '–')); }); tr.appendChild(el('td', jahrAnzeige(r)));
       tb.appendChild(tr);
     });
     return w;
@@ -181,7 +205,7 @@ var Statistik = (function () {
   }
   // Ergebnis des Leistungs-Checks (bei jedem Neuzeichnen): gezählt wird erst beim Abschluss (anderer Vorgang, App im Hintergrund, Statistik
   // ansehen), und nur Leistungen, deren Ergebnis dann „wahrscheinlich“ oder „möglich“ ist – nicht „möglich, weil Angaben fehlen“. So zählen
-  // Zwischenstände beim Tippen nicht. Je Vorgang und Sitzung zählt jede Leistung höchstens einmal. Ergebnisse, die ein Vorgang beim ersten
+  // Zwischenstände beim Tippen nicht. Jede Leistung zählt höchstens einmal je Vorgang und Monat (Merker z, auch über Vorgangswechsel und Neustart). Ergebnisse, die ein Vorgang beim ersten
   // Anzeigen in der Sitzung schon hat (z. B. nach dem Neustart), gelten als schon gezählt.
   function ergebnis(results) {
     if (!aktiv()) return;
@@ -194,10 +218,20 @@ var Statistik = (function () {
     }
     sitzung.aktuell = set;
   }
+  // Leistung zählen, höchstens einmal je Vorgang und Monat (auch über Vorgangswechsel und Neustart: Merker z im Tresor)
+  function zaehleLeistung(vgId, code) {
+    if (!aktiv() || !erlaubt('leistung', code)) return false;
+    var mo = monat(ctx.jetzt ? ctx.jetzt() : new Date()), d = lesen(), h = merkHash(d.g, vgId, code);
+    var alt = d.z && d.z[mo] ? d.z[mo] : [];
+    if (alt.indexOf(h) >= 0) return false;
+    d = zaehlen(d, 'leistung', code, mo);
+    d.z = {}; d.z[mo] = alt.concat([h]).slice(-MAX_MERK); // ältere Monate fallen weg
+    return ctx.schreiben(d) !== false;
+  }
   function abschluss() {
     if (!sitzung.vg || !aktiv()) return 0;
     var n = 0;
-    sitzung.aktuell.forEach(function (x) { if (!sitzung.gezaehlt[x]) { sitzung.gezaehlt[x] = 1; if (zaehle('leistung', x)) n++; } });
+    sitzung.aktuell.forEach(function (x) { if (!sitzung.gezaehlt[x]) { sitzung.gezaehlt[x] = 1; if (zaehleLeistung(sitzung.vg, x)) n++; } });
     return n;
   }
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') abschluss(); });
@@ -232,7 +266,7 @@ var Statistik = (function () {
         var kat = null;
         rows.forEach(function (r) {
           if (r.kat !== kat) { kat = r.kat; var kr = document.createElement('tr'), kh = document.createElement('th'); kh.colSpan = 2; kh.className = 'st-kat'; kh.textContent = KAT_DE[kat]; kr.appendChild(kh); t.appendChild(kr); }
-          var tr = document.createElement('tr'), a = document.createElement('td'), z = document.createElement('td'); a.textContent = r.name; z.textContent = anzeige(r.jahr); tr.appendChild(a); tr.appendChild(z); t.appendChild(tr);
+          var tr = document.createElement('tr'), a = document.createElement('td'), z = document.createElement('td'); a.textContent = r.name; z.textContent = jahrAnzeige(r); tr.appendChild(a); tr.appendChild(z); t.appendChild(tr);
         });
         box.appendChild(t);
       }
@@ -241,9 +275,10 @@ var Statistik = (function () {
     var ng = $('stNurGeraet'); if (ng) ng.hidden = !fremdeDateien.length;
   }
   function schalten() {
-    var s = lesen() || leer(false); s.an = !s.an;
+    var s = lesen() || leer(false);
+    if (s.an) { abschluss(); s = lesen() || s; } // vor dem Ausschalten: laufenden Check noch zählen (Prüfer-Fund 6, 13.12.2026)
+    s.an = !s.an;
     if (ctx.schreiben(s) === false) { msg('st.f.technik'); return; }
-    if (!s.an) abschluss(); // nichts mehr zählen; der laufende Check wurde vorher abgeschlossen
     msg(''); zeichnen();
   }
   function dateiAus(name, text, typ) {
@@ -320,7 +355,7 @@ var Statistik = (function () {
 
   return {
     FORMAT: FORMAT, KAT: KAT, KAT_DE: KAT_DE, FEST: FEST, namen: namen, erlaubt: erlaubt, leer: leer, gueltig: gueltig, zaehlen: zaehlen, summe: summe, jahre: jahre,
-    anzeige: anzeige, tabelle: tabelle, zelle: csvFeld, csv: csv, datei: datei, ausDatei: ausDatei, pdfSeiten: pdfSeiten, druckBlatt: druckBlatt, monat: monat,
+    anzeige: anzeige, jahrAnzeige: jahrAnzeige, tabelle: tabelle, zelle: csvFeld, csv: csv, datei: datei, ausDatei: ausDatei, pdfSeiten: pdfSeiten, druckBlatt: druckBlatt, monat: monat,
     verbinden: verbinden, aktiv: aktiv, zaehle: zaehle, ergebnis: ergebnis, abschluss: abschluss,
     init: init, zeichnen: zeichnen, einlesen: einlesen, zuruecksetzen: zuruecksetzen, vergessen: vergessen, csvAus: csvAus, leitungAus: leitungAus, drucken: drucken,
     letzteAusgabe: function () { return letzteAusgabe; }
