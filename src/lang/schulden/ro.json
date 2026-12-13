@@ -4,7 +4,7 @@
   "sl.leer": "Încă nu ai trecut nicio datorie.",
   "sl.neu": "Adaugă o datorie",
   "sl.sum.gesamt": "Datorii în total: aproximativ {b}",
-  "sl.sum.n": "{n} creanțe deschise",
+  "sl.sum.n": "Creanțe deschise: {n}",
   "sl.sum.raten": "Rate lunare în total: {b}",
   "sl.sum.ohneBetrag": "La {n} creanțe lipsește suma. De aceea totalul este prea mic.",
   "sl.sum.check": "Control: grupele împreună {b1} = total {b2}",

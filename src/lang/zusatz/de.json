@@ -230,5 +230,7 @@
   "bp.rf.h": "Aufhebung oder Rückforderung",
   "bp.rf.betrag": "Das Amt fordert zurück: {betrag}",
   "bp.rf.betragFehlt": "Fordert das Amt Geld zurück, steht der Betrag im Bescheid, meist bei „Erstattungsbetrag“ oder „zu erstatten“.",
-  "bp.rf.rechner": "Bewilligte Beträge nachrechnen"
+  "bp.rf.rechner": "Bewilligte Beträge nachrechnen",
+  "pb.eigen": "Deine Angabe: {wert}",
+  "pb.eigen.t": "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
 }

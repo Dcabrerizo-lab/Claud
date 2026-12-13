@@ -224,10 +224,12 @@
       <fieldset><legend>Personen</legend>
         <details class="mehr"><summary>Wer gehört dazu?</summary><p>Einzutragen sind alle Personen der Bedarfsgemeinschaft: du, dein Ehe- oder Lebenspartner und eure unverheirateten Kinder unter 25 im Haushalt (§ 7 Abs. 3 SGB II).</p></details>
         <div class="tablewrap" tabindex="0" role="region" aria-label="Personen der Bedarfsgemeinschaft"><table><thead><tr><th>Person</th><th>Alter</th><th>Lohn brutto</th><th>Lohn netto</th><th>anderes Einkommen</th><th>schwanger</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="bs-personen"></tbody></table></div>
+        <p class="small muted" id="bs-alter-info" hidden>Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung.</p>
         <div class="btns"><button type="button" class="btn" id="bs-erw">Erwachsene Person hinzufügen</button><button type="button" class="btn" id="bs-kind">Kind hinzufügen</button></div>
         <label class="check"><input type="checkbox" id="bs-ww"> Warmwasser wird in der Wohnung erzeugt (Durchlauferhitzer, Boiler)</label>
       </fieldset>
       <fieldset><legend>Miete im Monat</legend>
+        <p class="small muted pp-eigen-hinweis">Trag hier ein, was du wirklich zahlst (Mietvertrag, Abrechnung). Die Beträge aus dem Bescheid gehören weiter unten hin.</p>
         <div class="grid2">
           <div><label for="bs-miete">Miete mit Nebenkosten (ohne Heizung)</label><input type="number" id="bs-miete" min="0" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-heiz">Heizkosten</label><input type="number" id="bs-heiz" min="0" step="0.01" inputmode="decimal"></div>
@@ -240,6 +242,8 @@
           <div><label for="bs-b-schw">Mehrbedarf Schwangerschaft</label><input type="number" id="bs-b-schw" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-b-ww">Mehrbedarf Warmwasser</label><input type="number" id="bs-b-ww" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-b-kdu">Unterkunft und Heizung anerkannt</label><input type="number" id="bs-b-kdu" step="0.01" inputmode="decimal"></div>
+          <div><label for="bs-b-miete">davon Miete mit Nebenkosten (ohne Heizung) anerkannt</label><input type="number" id="bs-b-miete" step="0.01" inputmode="decimal"></div>
+          <div><label for="bs-b-heiz">davon Heizkosten anerkannt</label><input type="number" id="bs-b-heiz" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-b-eink">Angerechnetes Einkommen (ohne Kindergeld)</label><input type="number" id="bs-b-eink" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-b-kg">Angerechnetes Kindergeld</label><input type="number" id="bs-b-kg" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-b-zahl">Zahlbetrag</label><input type="number" id="bs-b-zahl" step="0.01" inputmode="decimal"></div>
@@ -293,6 +297,7 @@
     </div>
     <form id="ga-form" onsubmit="return false">
       <fieldset><legend>Haushalt und Miete</legend>
+        <p class="small muted pp-eigen-hinweis">Trag hier ein, was du wirklich zahlst (Mietvertrag, Abrechnung). Die Beträge aus dem Bescheid gehören weiter unten hin.</p>
         <div class="grid2">
           <div><label for="ga-zahl">Wer lebt zusammen?</label><select id="ga-zahl"><option value="1">alleinstehend</option><option value="2">Ehepaar oder Paar</option></select></div>
           <div><label for="ga-miete">Miete mit Nebenkosten (ohne Heizung)</label><input type="number" id="ga-miete" min="0" step="0.01" inputmode="decimal"></div>
@@ -332,6 +337,8 @@
           <div><label for="ga-b-g">Mehrbedarf Merkzeichen G</label><input type="number" id="ga-b-g" step="0.01" inputmode="decimal"></div>
           <div><label for="ga-b-ww">Mehrbedarf Warmwasser</label><input type="number" id="ga-b-ww" step="0.01" inputmode="decimal"></div>
           <div><label for="ga-b-kdu">Unterkunft und Heizung anerkannt</label><input type="number" id="ga-b-kdu" step="0.01" inputmode="decimal"></div>
+          <div><label for="ga-b-miete">davon Miete mit Nebenkosten (ohne Heizung) anerkannt</label><input type="number" id="ga-b-miete" step="0.01" inputmode="decimal"></div>
+          <div><label for="ga-b-heiz">davon Heizkosten anerkannt</label><input type="number" id="ga-b-heiz" step="0.01" inputmode="decimal"></div>
           <div><label for="ga-b-eink">Angerechnetes Einkommen</label><input type="number" id="ga-b-eink" step="0.01" inputmode="decimal"></div>
           <div><label for="ga-b-zahl">Zahlbetrag</label><input type="number" id="ga-b-zahl" step="0.01" inputmode="decimal"></div>
         </div>
@@ -375,6 +382,7 @@
     </div>
     <form id="wg-form" onsubmit="return false">
       <fieldset><legend>Haushalt und Miete</legend>
+        <p class="small muted pp-eigen-hinweis">Trag hier ein, was du wirklich zahlst (Mietvertrag, Abrechnung). Die Beträge aus dem Bescheid gehören weiter unten hin.</p>
         <div class="grid2">
           <div><label for="wg-n">Personen im Haushalt</label><input type="number" id="wg-n" min="1" max="20" step="1" inputmode="numeric" value="1"></div>
           <div><label for="wg-stufe">Mietenstufe (steht im Bescheid)</label><select id="wg-stufe"><option value="1">I</option><option value="2">II</option><option value="3" selected>III</option><option value="4">IV</option><option value="5">V</option><option value="6">VI</option><option value="7">VII</option></select></div>
@@ -390,6 +398,7 @@
       </fieldset>
       <fieldset><legend>Das steht in deinem Bescheid (Monat)</legend>
         <div class="grid2">
+          <div><label for="wg-b-kalt">Miete ohne Heizung (Bruttokaltmiete) im Bescheid</label><input type="number" id="wg-b-kalt" step="0.01" inputmode="decimal"></div>
           <div><label for="wg-b-miete">Zu berücksichtigende Miete</label><input type="number" id="wg-b-miete" step="0.01" inputmode="decimal"></div>
           <div><label for="wg-b-eink">Gesamteinkommen</label><input type="number" id="wg-b-eink" step="0.01" inputmode="decimal"></div>
           <div><label for="wg-b-wg">Wohngeld</label><input type="number" id="wg-b-wg" step="1" inputmode="numeric"></div>
@@ -435,6 +444,7 @@
     </div>
     <form id="kz-form" onsubmit="return false">
       <fieldset><legend>Eltern (Monat)</legend>
+        <p class="small muted pp-eigen-hinweis">Trag hier ein, was du wirklich zahlst (Mietvertrag, Abrechnung). Die Beträge aus dem Bescheid gehören weiter unten hin.</p>
         <div class="grid2">
           <div><label for="kz-zahl">Eltern im Haushalt</label><select id="kz-zahl"><option value="1">ein Elternteil (alleinerziehend)</option><option value="2" selected>zwei Eltern</option></select></div>
           <div><label for="kz-wohn">Miete mit Heizung</label><input type="number" id="kz-wohn" min="0" step="0.01" inputmode="decimal"></div>
@@ -446,10 +456,12 @@
       </fieldset>
       <fieldset><legend>Kinder</legend>
         <div class="tablewrap" tabindex="0" role="region" aria-label="Kinder"><table><thead><tr><th>Alter</th><th>Unterhalt oder Unterhaltsvorschuss</th><th>eigenes Einkommen</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="kz-kinder"></tbody></table></div>
+        <p class="small muted" id="kz-alter-info" hidden>Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung.</p>
         <div class="btns"><button type="button" class="btn" id="kz-plus">Kind hinzufügen</button></div>
       </fieldset>
       <fieldset><legend>Das steht in deinem Bescheid (Monat)</legend>
         <div class="grid2">
+          <div><label for="kz-b-wohn">Wohnkosten im Bescheid</label><input type="number" id="kz-b-wohn" step="0.01" inputmode="decimal"></div>
           <div><label for="kz-b-bedarf">Bedarf der Eltern</label><input type="number" id="kz-b-bedarf" step="0.01" inputmode="decimal"></div>
           <div><label for="kz-b-eink">Einkommen der Eltern</label><input type="number" id="kz-b-eink" step="0.01" inputmode="decimal"></div>
           <div><label for="kz-b-kiz">Kinderzuschlag aller Kinder zusammen</label><input type="number" id="kz-b-kiz" step="0.01" inputmode="decimal"></div>

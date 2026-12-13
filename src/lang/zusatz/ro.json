@@ -230,5 +230,7 @@
   "bp.rf.h": "Anulare sau cerere de rambursare",
   "bp.rf.betrag": "Autoritatea cere rambursarea: {betrag}",
   "bp.rf.betragFehlt": "Dacă autoritatea cere bani înapoi, suma este în decizie, de obicei la „Erstattungsbetrag“ sau „zu erstatten“.",
-  "bp.rf.rechner": "Recalculează sumele aprobate"
+  "bp.rf.rechner": "Recalculează sumele aprobate",
+  "pb.eigen": "Datele tale: {wert}",
+  "pb.eigen.t": "Suma indicată de tine și suma din decizie sunt diferite. Ia documentele cu tine la consiliere, de exemplu contractul de închiriere și decontul pentru încălzire."
 }

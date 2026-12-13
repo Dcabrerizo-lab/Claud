@@ -45,5 +45,7 @@
   "ant.mappe": "Do teczki wniosków",
   "ant.n.abschicken": "Wyślij wniosek: {name}",
   "ant.n.nachfragen": "Długo brak odpowiedzi: {name}",
-  "f.onlineLink": "Otwórz wniosek online"
+  "f.onlineLink": "Otwórz wniosek online",
+  "ant.bescheid": "Sprawdź decyzję",
+  "ant.wid.vorbei": "Termin na sprzeciw upłynął {datum} (wyliczone). Poradnia może sprawdzić, czy decyzję da się jeszcze zmienić."
 }

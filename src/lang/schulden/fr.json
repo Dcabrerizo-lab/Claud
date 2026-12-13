@@ -4,7 +4,7 @@
   "sl.leer": "Aucune dette inscrite pour l’instant.",
   "sl.neu": "Inscrire une dette",
   "sl.sum.gesamt": "Total des dettes : environ {b}",
-  "sl.sum.n": "{n} créances ouvertes",
+  "sl.sum.n": "Créances ouvertes : {n}",
   "sl.sum.raten": "Total des mensualités : {b}",
   "sl.sum.ohneBetrag": "Le montant manque pour {n} créances. Le total est donc trop bas.",
   "sl.sum.check": "Contrôle : groupes ensemble {b1} = total {b2}",

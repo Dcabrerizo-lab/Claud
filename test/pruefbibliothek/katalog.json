@@ -3755,6 +3755,132 @@
    ],
    "stufe": 1,
    "hinweis": "Abdeckung wird zurzeit nur gemeldet (SCHWELLE in tools/landkarte.js = 0); für das Qualitätstor auf 100 stellen."
+  },
+  {
+   "id": "br-kette-bescheid",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Ganzer Ablauf Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; privat und Profi): eigene Angaben nie aus dem Bescheid, Abweichung benannt, Knopf „Bescheid prüfen“, Kinderalter aus dem Check, Prüffragen nicht im Widerspruch, alte Briefwerte geleert, Empfänger vollständig, Rente nicht als Lohn, Gegenprobe ohne erfundenen Grund",
+   "herkunft": "Prozesstest 13.12.2026 (Funde 1–4 und weitere, kb1–kb7); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-bescheid.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-kette-check",
+   "bereich": "Bedienung",
+   "pruefung": "Prozesskette Leistungs-Check → Ergebnis → Karte → Antragsmappe → Meine Anträge → Bescheid → Frist merken → Fristen, über die Bedienung (Zurück ohne Verlust, Wegwechsel, PLZ mit zwei Orten, abgelaufene Widerspruchsfrist, Arabisch)",
+   "herkunft": "Prüfung Prozessketten 13.12.2026 (Vorgabe David: jeder Ablauf am Stück)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-check.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-kette-brief",
+   "bereich": "Bedienung",
+   "pruefung": "Prozesskette Brief bekommen → Frist merken → Fristen-Seite → Als Nächstes → Erinnerung beim Öffnen für alle Briefarten außer Bescheid-Prüfung und Pflege (eingebaute Fehler: zwei Fristen am selben Tag, ohne Datum, Feiertag, Termin vorbei, eigene Frist in der Vergangenheit)",
+   "herkunft": "Prüfung Prozessketten 13.12.2026 (Vorgabe David: jeder Ablauf am Stück)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-brief.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "kt-ordner",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Prozesskette Mein Ordner am Stück (390/1280 px, de/ar/fr, alle Fassungen): Vorgänge anlegen/umbenennen/kopieren/löschen mit Rückgängig, 0–1–50 Vorgänge, gleicher Name wird unterscheidbar (2), Tab im Namen, lange Namen in fremder Schrift, Vorgangswechsel ohne Reste, „Alles löschen“ beendet ein offenes „Rückgängig“, PIN an/aus mit Sperrbildschirm, Wartezeit nach 5 Fehlversuchen (auch nach Neuladen), einzelner Vorgang gesperrt (auch mitten in der Eingabe), automatisch löschen 30/90 Tage, Einstellungen-Unterseiten mit Zurück/Android-Zurück, große Schrift, Einfache Sprache, Erinnerung, Datenschutz-Links; Pflege ohne Du-Form",
+   "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: Rückgängig nach Alles löschen, gleiche Namen, Tab, Du-Form Pflege)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-ordner.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "kt-profi",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Prozesskette Beratungsmodus mit Testlizenz: Lizenz kaputt/fremd/Demo/abgelaufen/gültig, Fehlermeldung nennt weiter gültige Lizenz, gespeicherte abgelaufene Lizenz entfernbar, Vorgang-Kopf nur in Beratung und nie für gesperrte, Gesprächsansicht zweisprachig (ar/fr, Handy/PC, keine doppelten IDs), Blatt „Für Klient zusammenstellen“ drucken, Blatt schließt bei Vorgangswechsel und bei jeder Sperre, „Alles löschen“ entfernt die Lizenz",
+   "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: abgelaufene Lizenz nicht entfernbar, Blatt bei Sperre eines anderen Vorgangs offen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-profi.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "kt-geld",
+   "bereich": "Bedienung",
+   "pruefung": "Prozesskette Geld und Schulden: Krisen-Check mit Zurück je Frage und Gegenprobe „alles Nein“, Schulden-Liste (fremde Schrift, Tausenderpunkt, Zählung ohne Grammatikfehler), Raten aus der Liste, Musterschreiben, Pfändung Lohn mit Zurück, Haushaltsplan, Ausziehen, Vorgangswechsel ohne Reste, Sprachwechsel im Formular, Suche; Start: Bereiche unerreichbar (Kachel, Adresse, Suche), Daten bleiben; Pflege: „Beratungsstelle finden“ über die Suche in Sie-Form",
+   "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: Zurück im Krisen-Check verließ den Check, „1 offene Forderungen“, Du-Form in Pflege über die Suche)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-geld.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

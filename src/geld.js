@@ -538,9 +538,13 @@ var Geld = (function () {
   }
 
   // Ebenen innerhalb der Seiten (für Zurück und Tiefe): Schreiben nach der Wahl des Musters
-  function tiefe(fall) { return fall === 'schreiben' && st.ms.art ? 1 : 0; }
+  // Krisen-Check (Privatansicht, Frage für Frage): „← Zurück“ und Android-Zurück gehen eine Frage zurück, die Antworten bleiben
+  // (vorher verließ Zurück den Check mitten in den Fragen; Prüfkette Geld 13.12.2026). Beratungsmodus: alle Fragen auf einer Seite.
+  function kcTiefe(fall) { return fall === 'check' && !ber() ? Math.min(st.kc.i, KC.length) : 0; }
+  function tiefe(fall) { return fall === 'schreiben' && st.ms.art ? 1 : kcTiefe(fall); }
   function zurueck(fall) {
     if (fall === 'schreiben' && st.ms.art) { st.ms.art = ''; return true; }
+    if (kcTiefe(fall) > 0) { st.kc.i = kcTiefe(fall) - 1; return true; }
     return false;
   }
   function zuruecksetzen() { st.kc = { i: 0, a: {} }; st.ip = {}; }

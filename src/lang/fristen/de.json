@@ -120,5 +120,6 @@
   "fri.push.heuteMehr": "Heute enden {m} Fristen.",
   "fri.push.mehr": "Mehr in SoLo unter „Mein Ordner“.",
   "fri.push.kanal": "Fristen",
-  "fri.feld.datum.pruefen": "Datum des Briefs (aus dem Brief gelesen, bitte mit dem Brief vergleichen)"
+  "fri.feld.datum.pruefen": "Datum des Briefs (aus dem Brief gelesen, bitte mit dem Brief vergleichen)",
+  "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Bitte prüf das Datum."
 }
