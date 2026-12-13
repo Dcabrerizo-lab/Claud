@@ -135,7 +135,9 @@ setTimeout(() => {
   pa().querySelector('.pa-k-gutachten').click();
   check('[pflege-ergebnis] Gutachten vergleichen öffnet den Brief der Pflegekasse, Knopf heißt „← Zurück“', ansicht() === 'briefe' && /^← Zurück$/.test(d.getElementById('briefZurueck').textContent.trim()) && !d.getElementById('briefKachelKopf').hidden);
   check('[pflege-vergleich] Gutachten-Prüfung offen, Selbsteinschätzung übergeben (noch ohne Gutachten-Werte keine Tabelle)', !d.getElementById('p-pflege').hidden && !d.getElementById('pf-vgl') && /Deine Einschätzung: Pflegegrad/.test((d.getElementById('pf-vergleich') || {}).textContent || ''), (d.getElementById('pf-vergleich') || {}).textContent);
-  d.getElementById('pf-1.1').value = '0'; d.getElementById('pf-form2').dispatchEvent(new w.Event('input', { bubbles: true }));
+  // Gutachten vollständig von Hand (alle Bewertungen „selbständig“): unvollständig gäbe es keinen Vergleich (Fehlerart „Rechnen mit stiller Lücke“, 13.12.2026)
+  for (const el of d.querySelectorAll('select[id^="pf-"]')) if (/^pf-\d\.\d+$/.test(el.id) && el.value === '') el.value = '0';
+  d.getElementById('pf-form2').dispatchEvent(new w.Event('input', { bubbles: true }));
   const vgl = d.getElementById('pf-vgl'), vz = vgl ? [...vgl.querySelectorAll('tbody tr')] : [];
   check('[pflege-vergleich] Vergleichstabelle: 6 Bereiche und Summe, Spalten Bereich, Deine Punkte, Gutachten, Unterschied', vz.length === 7 && /Bereich.*Deine Punkte.*Gutachten.*Unterschied/.test(vgl.querySelector('thead').textContent), vgl && vgl.textContent);
   const z1 = vz[0];
@@ -181,7 +183,7 @@ setTimeout(() => {
   // Gutachten vergleichen (UX-Audit D #3): Bereiche zugeklappt mit Zähler, eigene Einschätzung oben, Alter übernommen
   const ber = [...d.querySelectorAll('#pf-module details.pf-bereich')];
   check('[rot-d] Gutachten: 6 Bereiche zugeklappt mit „x von n eingetragen“', ber.length === 6 && ber.every((x) => !x.open && /· \d+ von \d+ eingetragen$/.test(x.querySelector('summary').textContent)));
-  d.getElementById('pf-alter').value = '1'; d.getElementById('pf-monate').value = '10'; d.getElementById('pf-alter').dispatchEvent(new w.Event('input', { bubbles: true }));
+  d.getElementById('pf-alter').value = '0'; d.getElementById('pf-monate').value = '10'; d.getElementById('pf-alter').dispatchEvent(new w.Event('input', { bubbles: true }));
   check('[rot-d] Gutachten: Kind unter 18 Monaten – Bereich 5 klappt mit der neuen Frage auf', !d.getElementById('pf-zeile-5K').hidden && d.getElementById('pf-bereich-5').open);
   d.getElementById('pf-monate').value = '';
   d.getElementById('pf-alter').value = '';

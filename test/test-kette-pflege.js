@@ -52,7 +52,7 @@ check('[kette-pflege-ink] Einlesen: 4.4.11 mit Hilfebedarf bewertet → Haken Ha
   const a = Object.assign(PA.neu(), { alterJahre: '80', vor: { 1: true, 2: true, 3: true, 4: true, 5: false, 6: true }, stufen: { '4.11': 3, '4.12': 2, '1.1': 2 }, inkontinenz: { harn: false, stuhl: false } });
   const g = PA.eingabe(a, null);
   check('[kette-pflege-alt] Inkontinenz später „Nein“: 4.11/4.12 nicht mehr in der Eingabe', g.stufen['4.11'] == null && g.stufen['4.12'] == null && g.stufen['1.1'] === 2);
-  const b = Object.assign(PA.neu(), { alterJahre: '1', alterMonate: '10', vor: { 3: true, 4: true }, stufen: { '4.1': 3, '3.2': 3, '1.1': 2 }, inkontinenz: { harn: false, stuhl: false } });
+  const b = Object.assign(PA.neu(), { alterJahre: '0', alterMonate: '10', vor: { 3: true, 4: true }, stufen: { '4.1': 3, '3.2': 3, '1.1': 2 }, inkontinenz: { harn: false, stuhl: false } });
   const gb = PA.eingabe(b, null);
   check('[kette-pflege-alt] Kind unter 18 Monaten: alte Antworten aus Bereich 1/4 fallen weg, Bereich 3 bleibt', gb.stufen['4.1'] == null && gb.stufen['1.1'] == null && gb.stufen['3.2'] === 3);
 }
@@ -301,7 +301,7 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
       const K = app(datei); await warte(200);
       if (sie) { K.$('goAngeh').click(); await warte(30); }
       K.$('goPflege').click(); await warte(30); (K.$('pu-schaetzen') || K.$('pu-schaetzen-knopf')).click(); await warte(30);
-      const ek = await einschaetzen(K, { '3.2': 3, '3.10': 3 }, { alter: 1, monate: 10, ink: 0, bk: true, m5: [] });
+      const ek = await einschaetzen(K, { '3.2': 3, '3.10': 3 }, { alter: 0, monate: 10, ink: 0, bk: true, m5: [] });
       const tk = txt(K.$('pflegeAssist'));
       check(`[kette-pflege] ${name}: Kind 10 Monate: keine Fragen zu Bereich 1, 2, 6; Sonderregel Pflegegrad 5 (Grenze 70 Punkte)`, ek.schritte < 40 && /Pflegegrad 5$/.test(pgTitel(K)) && /70 Punkten/.test(tk), pgTitel(K) + ' | ' + ek.schritte);
       // Zurück ohne Verlust vom Ergebnis: „Antworten ändern“ → letzte Frage mit markierter Antwort

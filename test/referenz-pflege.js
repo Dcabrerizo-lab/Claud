@@ -176,10 +176,20 @@ function einstufen(eg) {
 //   kommt trotzdem. Sonst gehört die Frage zum Bereich 1 und zählt nur nach „Ja“ bei dessen Vorfrage.
 // - Bereich 5: nur angekreuzte Punkte („Wobei hilft jemand?“) mit ihrer Häufigkeit; 5.16 als Kategorie.
 // ---------------------------------------------------------------
+// Alter in eigener Lesart (Fehlerart „Alter widersprüchlich/mehrdeutig“, 13.12.2026): Monate = Alter in Monaten insgesamt; passen sie nicht zu
+// den Jahren oder fehlen sie bei 1 Jahr, ist das Alter offen – das Hauptergebnis ist dann das eines älteren Kindes (23 Monate), die Variante
+// „bis 18 Monate“ steht in der App nur als „möglich“. 0 Jahre ohne Monate: sicher unter 18 Monaten.
+function alterRef(jRoh, moRoh) {
+  const leer = (x) => x === '' || x == null;
+  const j = leer(jRoh) ? null : Math.floor(Number(jRoh)), mo = leer(moRoh) ? null : Math.max(0, Math.round(Number(moRoh)));
+  if (j == null && mo == null) return null;
+  if (j != null && j >= 2) return j * 12;
+  if (j == null) return mo;
+  if (mo == null) return j === 0 ? 0 : 23;
+  return Math.floor(mo / 12) === j ? mo : 23;
+}
 function ausAntworten(a) {
-  const j = a.alterJahre === '' || a.alterJahre == null ? null : Number(a.alterJahre);
-  let monate = null;
-  if (j != null) monate = j < 2 && a.alterMonate !== '' && a.alterMonate != null ? Number(a.alterMonate) : Math.round(j * 12);
+  const monate = a.alterJahre === '' || a.alterJahre == null ? null : alterRef(a.alterJahre, a.alterMonate);
   const saeugling = monate != null && monate < 18;
   const ja = (m) => !!a.vor && a.vor[m] === true;
   const kategorie = {};
@@ -200,14 +210,9 @@ function ausAntworten(a) {
 }
 
 // Gutachten in der Eingabeform von Pflege.rechne (stufen, m5 mit '5.16', inkontinenz, k4K, alterJahre/alterMonate, bedarfskonstellation)
-// in eigener Lesart: Alter wie im Gutachten (ab 2 Jahren zählen die Jahre, sonst die Monate; nur Monate angegeben -> Monate)
+// in eigener Lesart: Alter siehe alterRef
 function ausGutachten(g) {
-  const leer = (x) => x === '' || x == null;
-  const j = leer(g.alterJahre) ? null : Number(g.alterJahre), mo = leer(g.alterMonate) ? null : Number(g.alterMonate);
-  let monate = null;
-  if (j != null && j >= 2) monate = Math.round(j * 12);
-  else if (mo != null) monate = Math.max(0, Math.round(mo));
-  else if (j != null) monate = Math.round(j * 12);
+  const monate = alterRef(g.alterJahre, g.alterMonate);
   const m5 = Object.assign({}, g.m5 || {});
   const d = m5['5.16']; delete m5['5.16'];
   return { alterMonate: monate, kategorie: g.stufen || {}, harnInkontinent: !!(g.inkontinenz && g.inkontinenz.harn), stuhlInkontinent: !!(g.inkontinenz && g.inkontinenz.stuhl),
