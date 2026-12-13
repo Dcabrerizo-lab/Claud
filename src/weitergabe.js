@@ -725,6 +725,9 @@ var Weitergabe = (function () {
     if (!nat || !ui || !nativErlaubt(url, nat.ios)) return Promise.resolve(false);
     var m = adrMerk(url), alt = gemerkt().filter(function (x) { return x[0] === m; })[0];
     if (laufend[url] || (alt && (beimStart || Date.now() - alt[1] < DOPPELT_MS))) return Promise.resolve(false);
+    // Ansicht für Ratsuchende (ui.importAus): kein Empfang – aber nicht still verwerfen, sondern kurz sagen; nicht gemerkt, damit dieselbe Datei
+    // später wieder geöffnet werden kann (Prüfer-Fund 13.12.2026, Test [ansicht-rs-sicher])
+    if (ui.importAus && ui.importAus()) { try { if (ui.hinweis) ui.hinweis(tt('kw.imp.rsAus')); } catch (e) {} return Promise.resolve(false); }
     laufend[url] = true; merken(m);
     var fs = nat.fs;
     try { if (nat.zeigen) nat.zeigen(); } catch (e) {}

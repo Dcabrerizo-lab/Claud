@@ -174,5 +174,6 @@
   "kw.schreiben.wg": "Recours contre la décision sur l’aide au logement (Wohngeld)",
   "kw.schreiben.kz": "Recours contre la décision sur le supplément pour enfants (Kinderzuschlag)",
   "kw.schreiben.pf": "Recours contre la décision sur la dépendance",
-  "kw.teil.pSchreiben": "Sans nom ni adresse, les recours ne sont pas transmis non plus – ils contiennent le nom et l’adresse."
+  "kw.teil.pSchreiben": "Sans nom ni adresse, les recours ne sont pas transmis non plus – ils contiennent le nom et l’adresse.",
+  "kw.imp.rsAus": "Impossible d’ouvrir un fichier SoLo dans cet affichage. Merci de rouvrir le fichier plus tard."
 }

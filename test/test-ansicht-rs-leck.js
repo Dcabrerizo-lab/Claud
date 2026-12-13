@@ -8,6 +8,11 @@
 //   automatisches Löschen, kein „Alles löschen“, kein Löschen des Vorgangs (auch nicht „Angaben löschen“ im Check), kein Einzel-Sperren;
 //   mit PIN bleibt „Jetzt sperren“. Rückfrage von „Alles auf diesem Gerät löschen“ nennt die Lizenz, wenn eine gespeichert ist (gültig oder
 //   abgelaufen), sonst nicht.
+// [ansicht-rs-zustand] Zustandstabelle (zweite Prüfrunde 13.12.2026): Die Ansicht endet NUR über „Zurück zur Beratungsansicht“. Ereignisse:
+//   Hintergrund/Vordergrund, Sprachwechsel, Uhr −3 Tage, Lizenz entfernt, Lizenz abgelaufen (Neustart), Neustart (mit PIN-Sperrbildschirm),
+//   Empfang einer Datei („Öffnen mit“ → kurzer Hinweis, kein neuer Vorgang), Löschen-Wege. Nach jedem: Ansicht an, nichts von B im DOM,
+//   kein PIN-/Lösch-Knopf, kein Erinnerungs-Schalter, Sperrbildschirm ohne „PIN vergessen → Alles löschen“. Beim Start blitzt nichts von B
+//   auf (MutationObserver ab dem ersten Zeichnen). Rückweg mit PIN: ohne Lizenz in die Privatansicht (Beratungsmodus aus).
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
@@ -20,8 +25,8 @@ async function bis(fn, ms) { const ende = Date.now() + (ms || 4000); while (Date
 const zwei = (x) => (x < 10 ? '0' : '') + x;
 const tagIn = (k) => { const d = new Date(); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + zwei(d.getMonth() + 1) + '-' + zwei(d.getDate()); };
 
-function starte(html, mem) {
-  const errors = [];
+function starte(html, mem, beobachte, asyncSpeicher) {
+  const errors = [], gesehen = [];
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start',
     beforeParse(w) {
@@ -31,10 +36,26 @@ function starte(html, mem) {
       Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
       Object.defineProperty(w.navigator, 'languages', { value: ['de-DE'], configurable: true });
       w.addEventListener('error', (e) => errors.push(e.message));
+      // App-Speicher wie in der App (Capacitor Preferences, asynchron); lotse.rsAnsicht antwortet zuletzt (Fund 3: Aufblitzen beim Start)
+      if (asyncSpeicher) {
+        const spaet = (k, v) => new Promise((res) => setTimeout(() => res(v), k === 'lotse.rsAnsicht' ? 150 : 2));
+        w.Capacitor = { Plugins: { Preferences: {
+          get: ({ key }) => spaet(key, { value: key in mem ? mem[key] : null }),
+          set: ({ key, value }) => { mem[key] = String(value); return Promise.resolve(); },
+          remove: ({ key }) => { delete mem[key]; return Promise.resolve(); },
+          keys: () => Promise.resolve({ keys: Object.keys(mem) }) } } };
+      }
+      w.alert = (m) => { (w.__alerts = w.__alerts || []).push(String(m)); };
+      if (beobachte) {
+        new w.MutationObserver((ms) => ms.forEach((m) => {
+          const x = m.type === 'characterData' ? m.target.nodeValue : m.type === 'attributes' ? String(m.target.getAttribute(m.attributeName)) : [...m.addedNodes].map((n) => n.textContent || '').join(' ');
+          if (beobachte.test(x || '')) gesehen.push(x.slice(0, 120));
+        })).observe(w.document, { subtree: true, childList: true, characterData: true, attributes: true });
+      }
     }
   });
   const w = dom.window, d = w.document;
-  return { w, d, errors, mem, $: (id) => d.getElementById(id), klick: (el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })) };
+  return { w, d, errors, mem, gesehen, $: (id) => d.getElementById(id), klick: (el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })) };
 }
 const sichtbar = (el) => !!el && !el.closest('[hidden]') && !el.closest('.var-aus');
 const geladen = (A) => bis(() => A.w.SoloProfi && A.w.SoloProfi.geladen());
@@ -113,7 +134,12 @@ async function alleSeiten(A, fn) {
   // Neustart in der Ansicht für Ratsuchende mit neuem Tageshinweis (lotse.fristTag fehlt): Frist-Hinweis ohne B, „Ansehen“ öffnet B nicht
   {
     const m1 = Object.assign({}, A.mem); delete m1['lotse.fristTag'];
-    const R = starte(html, m1); await geladen(R); await warte(150);
+    const R = starte(html, m1, LECK); await geladen(R); await warte(150);
+    check('[ansicht-rs-zustand] Neustart: beim Start blitzt nichts von B auf (vom ersten Zeichnen an beobachtet)', R.gesehen.length === 0, R.gesehen);
+    const RA = starte(html, Object.assign({}, m1), LECK, true); await bis(() => RA.mem['lotse.rsAnsicht'] === '1' && RA.d.getElementById('setHaushalte'), 3000); await warte(400);
+    check('[ansicht-rs-zustand] Neustart mit App-Speicher (asynchron, Ansicht wird zuletzt gelesen): nichts von B blitzt auf', RA.gesehen.length === 0 && !LECK.test(domAlles(RA)), RA.gesehen);
+    check('[ansicht-rs-zustand] App-Speicher: keine Skriptfehler', RA.errors.length === 0, RA.errors);
+    RA.w.close();
     const st = R.$('friStart');
     check('[ansicht-rs-leck] Neustart in der Ansicht: Frist-Hinweis nennt B nicht (kein „Fall: …“, keine Frist von B)', !st || (!LECK.test(st.textContent) && !st.textContent.includes(B_FRIST)), st && st.textContent);
     if (st) { for (const b of [...st.querySelectorAll('button')]) { if (R.d.body.contains(b)) { R.klick(b); await warte(10); } } }
@@ -166,6 +192,98 @@ async function alleSeiten(A, fn) {
     check('[ansicht-rs-sicher] mit PIN: nur „Jetzt sperren“, kein Schalter, kein „PIN ändern“', knopfT.includes('Jetzt sperren') && !sichtbar(P.$('vgPinSchalter')) && !sichtbar(P.$('vgPinAendern')), knopfT);
     check('[ansicht-rs-sicher] mit PIN: PIN unverändert', JSON.stringify(JSON.parse(P.mem['lotse.vorgaenge']).pin) === JSON.stringify(pinVor));
     check('[ansicht-rs-sicher] mit PIN: keine Skriptfehler', P.errors.length === 0, P.errors);
+  }
+  // ---------- [ansicht-rs-sicher] Erinnerungs-Schalter (nur in der App): in der Ansicht für Ratsuchende weder sichtbar noch bedienbar ----------
+  {
+    const F = new JSDOM('<!doctype html><body><button id="friHinweisBtn"></button><button id="friPushBtn" hidden></button><p id="friPushWeb"></p><p id="friPushMsg"></p></body>', { runScripts: 'outside-only' });
+    F.window.eval(fs.readFileSync(path.join(__dirname, '..', 'src', 'fristen.js'), 'utf8'));
+    const FO = F.window.FristenOrdner, mem2 = {}, plan = [];
+    let nl = true;
+    FO.speicherOrt({ laden: (cb) => cb(null), schreiben: (t, cb) => cb(null) });
+    FO.init({ t: (k) => k, lang: () => 'de', datum: () => '', roh: { get: (k, cb) => cb(mem2[k] == null ? null : mem2[k]), set: (k, v) => { mem2[k] = v; }, remove: (k) => { delete mem2[k]; } },
+      alle: () => [], mitteilung: () => ({ checkPermissions: () => Promise.resolve({ display: 'granted' }), requestPermissions: () => Promise.resolve({ display: 'granted' }), schedule: (o) => { plan.push(o); return Promise.resolve(); }, cancel: () => Promise.resolve(), getPending: () => Promise.resolve({ notifications: [] }) }), nurLesen: () => nl });
+    await warte(30);
+    const pb = F.window.document.getElementById('friPushBtn');
+    check('[ansicht-rs-sicher] Erinnerungs-Schalter in der Ansicht für Ratsuchende ausgeblendet (App)', pb.hidden === true);
+    pb.dispatchEvent(new F.window.MouseEvent('click', { bubbles: true })); await warte(20);
+    check('[ansicht-rs-sicher] Erinnerungs-Schalter: Tippen ändert nichts', !('lotse.fristPush' in mem2), mem2);
+    nl = false; FO.sprache(); await warte(10);
+    check('[ansicht-rs-sicher] Gegenprobe: ohne die Ansicht erscheint der Schalter in der App', pb.hidden === false);
+  }
+  // ---------- [ansicht-rs-zustand] Zustandstabelle, mit PIN ----------
+  {
+    const Z = '[ansicht-rs-zustand] ', PIN = '482915';
+    const m = { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': T.gueltig };
+    const S = starte(html, m);
+    await geladen(S); await bis(() => S.w.SoloBeratung.an());
+    await vorgangAnlegen(S, 'Klient Alpha'); await vorgangAnlegen(S, B_NAME);
+    S.w.FristenOrdner.hinzu({ art: 'eigen', titel: B_FRIST, bis: tagIn(7), quelle: 'hand' }); await warte(20);
+    S.w.__solo.unterseite('ordner', ''); await warte(20);
+    S.klick(S.d.querySelector('[data-vg-name="Klient Alpha"]')); await bis(() => aktivName(S) === 'Klient Alpha');
+    S.w.__solo.unterseite('einst', 'sicher'); await warte(10);
+    S.klick(S.$('vgPinSchalter')); await warte(10);
+    S.$('vgPin1').value = PIN; S.$('vgPin2').value = PIN;
+    S.$('vgPin1').closest('form').dispatchEvent(new S.w.Event('submit', { cancelable: true }));
+    await bis(() => S.$('vgPinSchalter') && S.$('vgPinSchalter').getAttribute('aria-checked') === 'true', 15000);
+    S.w.__solo.unterseite('einst', 'fach'); await warte(10);
+    S.klick(S.$('rsAnBtn')); await warte(200);
+    const zeile = [];
+    const pruefe = async (X, ereignis) => {
+      const f = [];
+      if (X.mem['lotse.rsAnsicht'] !== '1') f.push('Ansicht aus (gespeichert ' + X.mem['lotse.rsAnsicht'] + ')');
+      if (X.w.SoloBeratung.an()) f.push('Beratungsmodus an');
+      await alleSeiten(X, (sx) => { const x = domAlles(X); if (LECK.test(x) || x.includes(B_FRIST)) f.push('B sichtbar: ' + sx); });
+      X.w.__solo.unterseite('einst', 'sicher'); await warte(20);
+      ['vgPinSchalter', 'vgPinAendern', 'vgTage', 'clear2', 'vgAlle', 'vgFotos'].forEach((id) => { if (sichtbar(X.$(id))) f.push('Knopf ' + id); });
+      if (sichtbar(X.d.querySelector('.loesch-gruppe'))) f.push('Löschen-Gruppe');
+      X.w.__solo.unterseite('einst', 'erinnern'); await warte(10);
+      if (sichtbar(X.$('friPushBtn'))) f.push('Erinnerungs-Schalter');
+      X.w.__solo.unterseite('einst', ''); await warte(10);
+      if (!sichtbar(X.$('rsZurueck'))) f.push('kein Rückweg');
+      zeile.push(ereignis + ': ' + (f.length ? f.join(', ') : 'ok'));
+      check(Z + ereignis + ': Ansicht bleibt, nichts von B, keine PIN-/Lösch-Knöpfe, kein Erinnerungs-Schalter', f.length === 0, f);
+    };
+    const entsperren = async (X) => {
+      await bis(() => X.$('vgPinEin'), 4000);
+      check(Z + 'Sperrbildschirm: kein „PIN vergessen → Alles löschen“', !!X.$('vgVergessen') && !sichtbar(X.$('vgVergessen')));
+      X.$('vgPinEin').value = PIN; X.$('vgPinEin').form.dispatchEvent(new X.w.Event('submit', { bubbles: true, cancelable: true }));
+      await bis(() => !X.$('vgSperre') || X.$('vgSperre').hidden, 15000); await warte(100);
+    };
+    await pruefe(S, 'Ansicht an');
+    Object.defineProperty(S.d, 'hidden', { value: false, configurable: true }); S.d.dispatchEvent(new S.w.Event('visibilitychange')); await warte(30);
+    await pruefe(S, 'Hintergrund/Vordergrund');
+    S.w.__solo.lang('en'); await warte(30); S.w.__solo.lang('de'); await warte(30);
+    await pruefe(S, 'Sprachwechsel');
+    const echt = S.w.Date.now; S.w.Date.now = () => echt.call(S.w.Date) - 3 * 864e5;
+    S.d.dispatchEvent(new S.w.Event('visibilitychange')); S.d.dispatchEvent(new S.w.Event('soloprofi')); await warte(30);
+    check(Z + 'Vorbedingung: Uhr −3 Tage → Lizenz gilt nicht mehr', !S.w.SoloProfi.frei());
+    await pruefe(S, 'Uhr −3 Tage');
+    S.w.Date.now = echt; S.d.dispatchEvent(new S.w.Event('visibilitychange')); await warte(20);
+    // Empfang über „Öffnen mit“ (App): kurzer Hinweis, kein neuer Vorgang
+    const vorher = vg(S) ? vg(S).liste.length : 0;
+    S.w.Weitergabe.nativInit({ app: { addListener() {} }, fs: { readFile: () => Promise.resolve({ data: 'x' }) }, ios: false, zeigen() {}, merker: null });
+    const ok = await S.w.Weitergabe.nativOeffnen('content://anbieter/datei.solo');
+    check(Z + 'Empfang: Hinweis „In dieser Ansicht lässt sich keine SoLo-Datei öffnen …“, nichts geöffnet, kein neuer Vorgang', ok === false && (S.w.__alerts || []).some((x) => /In dieser Ansicht lässt sich keine SoLo-Datei öffnen/.test(x)) && (vg(S) ? vg(S).liste.length : 0) === vorher, S.w.__alerts);
+    await pruefe(S, 'Empfang');
+    S.w.SoloProfi.entfernen(); await warte(50);
+    await pruefe(S, 'Lizenz entfernt');
+    check(Z + 'keine Skriptfehler (Sitzung)', S.errors.length === 0, S.errors);
+    // Neustart, Lizenz abgelaufen gespeichert, PIN-Sperrbildschirm
+    const m2 = Object.assign({}, S.mem, { 'lotse.profi': T.abgelaufen });
+    const R2 = starte(html, m2); await geladen(R2); await entsperren(R2);
+    await pruefe(R2, 'Neustart, Lizenz abgelaufen');
+    // Neustart ohne Lizenz → Rückweg mit PIN → Privatansicht
+    const R3 = starte(html, Object.assign({}, S.mem)); await geladen(R3); await entsperren(R3);
+    await pruefe(R3, 'Neustart ohne Lizenz');
+    R3.w.__solo.unterseite('einst', ''); await warte(10);
+    R3.klick(R3.$('rsZurueck')); await warte(20);
+    check(Z + 'Rückweg fragt die PIN', sichtbar(R3.$('rsPinForm')) && R3.mem['lotse.rsAnsicht'] === '1');
+    R3.$('rsPin').value = PIN; R3.$('rsPinForm').dispatchEvent(new R3.w.Event('submit', { cancelable: true }));
+    await bis(() => R3.mem['lotse.rsAnsicht'] === '0', 15000); await warte(50);
+    R3.w.__solo.unterseite('ordner', ''); await warte(30);
+    check(Z + 'Rückweg ohne Lizenz: Privatansicht (Beratungsmodus aus, gespeichert), B wieder da', R3.mem['lotse.rsAnsicht'] === '0' && !R3.w.SoloBeratung.an() && R3.mem['lotse.beratung'] === '0' && LECK.test(R3.$('setHaushalte').textContent), { rs: R3.mem['lotse.rsAnsicht'], b: R3.mem['lotse.beratung'] });
+    check(Z + 'keine Skriptfehler (Neustarts)', R2.errors.length === 0 && R3.errors.length === 0, R2.errors.concat(R3.errors));
+    console.log('Zustandstabelle Ansicht für Ratsuchende:\n  ' + zeile.join('\n  '));
   }
   console.log((fehler ? 'FEHLER' : 'OK') + ' [ansicht-rs-leck] Ansicht für Ratsuchende ohne fremde Vorgänge: ' + (n - fehler) + '/' + n);
   process.exit(fehler ? 1 : 0);

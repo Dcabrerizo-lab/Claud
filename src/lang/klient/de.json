@@ -174,5 +174,6 @@
   "kw.schreiben.wg": "Widerspruch gegen den Wohngeld-Bescheid",
   "kw.schreiben.kz": "Widerspruch gegen den Bescheid zum Kinderzuschlag",
   "kw.schreiben.pf": "Widerspruch gegen den Pflege-Bescheid",
-  "kw.teil.pSchreiben": "Ohne Name und Anschrift gehen auch keine Widersprüche mit – darin stehen Name und Anschrift."
+  "kw.teil.pSchreiben": "Ohne Name und Anschrift gehen auch keine Widersprüche mit – darin stehen Name und Anschrift.",
+  "kw.imp.rsAus": "In dieser Ansicht lässt sich keine SoLo-Datei öffnen. Bitte die Datei später noch einmal öffnen."
 }

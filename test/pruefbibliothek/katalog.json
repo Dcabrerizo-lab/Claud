@@ -4111,7 +4111,7 @@
   {
    "id": "ds-ansicht-rs-sicher",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Ansicht für Ratsuchende: keine PIN setzen/ändern/ausschalten, kein automatisches oder sonstiges Löschen, kein Empfang; „Jetzt sperren“ bleibt; Rückfrage „Alles löschen“ nennt eine gespeicherte Lizenz (auch abgelaufen)",
+   "pruefung": "Ansicht für Ratsuchende: keine PIN setzen/ändern/ausschalten, kein automatisches oder sonstiges Löschen, kein Empfang; „Jetzt sperren“ bleibt; Rückfrage „Alles löschen“ nennt eine gespeicherte Lizenz (auch abgelaufen); Sperrbildschirm ohne „PIN vergessen → Alles löschen“, kein Erinnerungs-Schalter, „Öffnen mit“ meldet kurz statt still zu verwerfen (zweite Prüfrunde 13.12.2026)",
    "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4193,6 +4193,25 @@
    "risiko": "mittel",
    "test": [
     "test/test-code-hinter-kommentar.js#code-hinter-kommentar"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-ansicht-rs-zustand",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Ansicht für Ratsuchende endet nur über den Rückweg mit PIN: Zustandstabelle (Hintergrund/Vordergrund, Sprachwechsel, Uhr zurück, Lizenz entfernt/abgelaufen, Neustart mit Sperrbildschirm, Empfang); kein Aufblitzen fremder Vorgänge beim Start (auch asynchroner App-Speicher); ohne Lizenz führt der Rückweg in die Privatansicht",
+   "herkunft": "Zweite Prüfrunde 13.12.2026 (Sperrschicht rsSicht)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ansicht-rs-leck.js#ansicht-rs-zustand"
    ],
    "fassungen": [
     "start"
