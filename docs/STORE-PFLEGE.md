@@ -123,7 +123,7 @@ The same seller also offers "SoLo – Sozialleistungslotse", a general benefits 
 A single combined app would force older users through content and wording made for families and young adults; that is why this audience gets its own app.
 
 4. HOW TO TEST (no login, no sample files)
-- Home → "Ich brauche selbst Hilfe" → "Welche Hilfen stehen mir zu?" → answer a few questions (e.g. born 1950, pension 900 €, rent 500 €, postcode 04109).
+- Home → "Ich brauche selbst Hilfe" → "Was steht mir zu?" → "Jetzt prüfen" → answer a few questions (e.g. born 1950, pension 900 €, rent 500 €, postcode 04109).
 - Home → "Ich pflege einen Angehörigen" → "Pflegegrad einschätzen" → answer the questions; the result says that the care insurance fund decides.
 - Tab "Mein Ordner": deadlines, optional local reminders (permission asked only after "Ja, erinnern").
 
@@ -152,7 +152,7 @@ Die Bilder liegen **nicht im Repo** (`store-bilder/` steht in `.gitignore`); `AU
 | iPhone 6,5 Zoll | 1242 × 2688 | 9 |
 | dazu | `play-symbol-512.png`, `logo-1024.png`, `play-werbegrafik-1024x500.png` | Symbol in Pflege-Blau mit Herz |
 
-Motive: Startseite mit zwei Einstiegen · „Ich brauche selbst Hilfe“ · Ergebnis „Welche Hilfen stehen mir zu?“ · Pflegegrad einschätzen (eine Frage) · Was zahlt die Pflegekasse? ·
+Motive: Startseite mit zwei Einstiegen · „Ich brauche selbst Hilfe“ · Ergebnis „Was steht mir zu?“ · Pflegegrad einschätzen (eine Frage) · Was zahlt die Pflegekasse? ·
 Hilfen für pflegende Angehörige · Brief bekommen · Daten bleiben bei Ihnen (Einstellungen → Sicherheit und Daten) · nur iOS: Arabisch.
 Musterdaten (Musterhaushalt, Muster-PLZ 04109 Leipzig), keine echten Personen, keine Wappen und Behördenlogos, kein Bild mit Widerspruchsbegründung, kein Preis.
 Vor dem Hochladen jedes Bild ansehen. Wird die Bedienung geändert (andere Arbeitszweige vom 05.12.2026), Bilder neu erzeugen.
