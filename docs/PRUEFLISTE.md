@@ -1090,3 +1090,16 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form). Tests: test/t
 | Erststart-Hinweis: Startseite ganz, auf Unterseiten nach dem ersten Wechsel nur eine Zeile (first.kurz, ohne Anrede) mit „Verstanden“ | ✓ | `reife-hinweis` |
 | „Das gibt es bei Pflegegrad X“ zugeklappt höchstens 250 Wörter: Vertretung und Tagespflege unter „Weitere Leistungen“, kein doppeltes „Budget: Die Pflegekasse bezahlt“ über „Kein Geld aufs Konto“; Beträge unverändert | ✓ | `reife-pu-kurz` |
 | Pflege-App, Briefkacheln Rentenversicherung und Versorgungsamt: kurze Unterzeile ohne „ZBFS“, Erklärung auf der Folgeseite (sux.briefe.rv.erkl, sux.briefe.va.erkl) | ✓ | `reife-kachel` |
+
+## Prüfvermerk (13.12.2026) – Prozesstest Pflege am Stück (Einschätzung → Gutachten → Widerspruch), Funde 1–5
+
+Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form). Test: test/test-kette-pflege.js (alle drei Fassungen, drei Rollen: privat, Beraterin mit Profi-Testlizenz, pflegender Angehöriger), Muster test/erweiterungen/muster/feste/pk-bescheid-gutachten-kette.txt.
+
+| Regel | Status | Test |
+|---|---|---|
+| Ganzer Ablauf: Einschätzung über alle Module (Zurück ohne Verlust, Ergebnis bleibt nach Neuladen, „Antworten ändern“), Kind unter 18 Monaten mit Sonderregel Pflegegrad 5 (70 Punkte), „Mit dem Gutachten vergleichen“, Bescheid mit Gutachten einlesen, Lücke (4.13) gesperrt, Vergleich je Modul, Widerspruch privat fristwahrend, Profi begründet, Vertretung, privat versichert, Höherstufung, Frist merken, Kopieren/Drucken/Teilen, telefonische Begutachtung, Gegenprobe ohne Abweichung | ✓ | `kette-pflege` |
+| Gutachten bewertet 4.4.11/4.4.12 (Kreuz gelesen) → Haken Harn-/Stuhlinkontinenz gesetzt; nie „im Gutachten nicht angegeben“, wenn das Kriterium eingetragen ist; nicht gelesene Zeilen setzen keinen Haken (Anlage 1 zu § 15 SGB XI, Modul 4; gesetze-im-internet.de/sgb_11/anlage_1.html, Abruf 13.12.2026) | ✓ | `kette-pflege-ink` |
+| Bescheiddatum, Pflegekasse und Versichertennummer aus dem Brief stehen im Schreiben (gelb markiert, Datum oben und unten gleich) | ✓ | `kette-pflege-kopf` |
+| Profi-Widerspruch nie mit leerer Liste „Folgende Kriterien …:“; ohne gewählten Punkt fristwahrend mit Hinweis „noch keine Begründung“ | ✓ | `kette-pflege-leer` |
+| Modul-Punkte im Schreiben „berechnet aus den Einzelbewertungen im Gutachten“; steht im Gutachten eine andere Gesamtpunktzahl (gelesen), nennt das Profi-Schreiben beide und bittet um Prüfung (Anlage 2 zu § 15 SGB XI) | ✓ | `kette-pflege-summe` |
+| Nicht mehr gefragte Antworten der Einschätzung (Inkontinenz später „Nein“, Alter unter 18 Monate) zählen nicht als Abweichung zum Gutachten | ✓ | `kette-pflege-alt` |

@@ -5565,7 +5565,7 @@
       $('elPasteBox').hidden = true; $('elPaste').setAttribute('aria-expanded', 'false');
       var r = BriefLesen.lies(roh, abs, { foto: !!(elQuelle && elQuelle.foto) }); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null; r.ohneBelehrung = BriefLesen.ohneBelehrung ? BriefLesen.ohneBelehrung(text) : false; // Hinweis Jahresfrist (erweiterungen/vorschau.js RB_FEHLT)
       if (abs === 'pk') {
-        $('pf-text').value = text; $('pf-lesen').click(); briefFormular();
+        $('pf-text').value = text; $('pf-lesen').click(); if (window.PruefpaketPflege && window.PruefpaketPflege.kopf) window.PruefpaketPflege.kopf(r); briefFormular();
         // Brief ohne Bewertungen (Ablehnung ohne Punkte, Widerspruchsbescheid): nicht „Bewertungen stehen unten“ melden (Verkaufsprüfung Pflege 05.12.2026, Fund 3)
         var pkN = window.PruefpaketPflege && window.PruefpaketPflege.gelesen ? window.PruefpaketPflege.gelesen() : null;
         elNachricht(pkN === 0 ? t('el.erkanntOhne', { titel: ppEin(r.titel) }) : t('el.erkanntPk', { titel: ppEin(r.titel) }), pkN !== 0);
