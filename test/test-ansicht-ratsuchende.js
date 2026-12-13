@@ -3,8 +3,9 @@
 // - Ohne gültige Profi-Lizenz: keine Zeile „Für Fachkräfte“, kein Regler (#beratungBtn), kein Element aus BERATER_IDS sichtbar oder per Tastatur
 //   erreichbar, auch nicht über die Suche oder die Adresse #einst; ein gespeicherter Beratungsmodus (lotse.beratung = '1') wird ausgeschaltet.
 // - „Über die App“ hat ganz unten den kleinen Link „Für Fachkräfte: Lizenz einlesen“; er öffnet die Unterseite NUR mit dem Einlesen.
-//   In Pflege schaltet die Lizenz nur den Beratungsmodus frei, die volle Bescheid-Auswertung bleibt aus (Fund 6, 12.12.2026: Profi.aktiv() falsch).
-// - Mit gültiger Lizenz (alle Fassungen): Zeile und Regler erscheinen; Lizenz entfernen → alles weg, Modus aus. Abgelaufene/fremde Lizenz → nichts.
+//   SoLo Pflege & Rente hat keinen Beratungsmodus (Entscheidung David 13.12.2026): kein Link, keine Lizenz-Annahme; auch mit gespeicherter oder
+//   eingelesener Testlizenz nichts für Berater (Fehlerart „Berater-Inhalte in Pflege“, [berater-in-pflege]).
+// - Mit gültiger Lizenz (Start): Zeile und Regler erscheinen; Lizenz entfernen → alles weg, Modus aus. Abgelaufene/fremde Lizenz → nichts.
 // - Nirgends ein Link „Profi-Lizenz anfragen“.
 // - Mein Ordner: Hinweis „Von Ratsuchenden bekommen“ und Kasten-Titel „Von Ratsuchenden bekommen“ nur im Beratungsmodus; kein Link
 //   „PIN-Sperre und automatisch löschen“ mehr im Ordner (Einstellungen → Sicherheit bleibt erreichbar).
@@ -28,7 +29,7 @@ const BERATER_IDS = ['beratungBtn', 'beratungT', 'sfAllesBtn', 'sfAllesT', 'zsBt
 const FASSUNGEN = [
   // Vollversion wird seit 13.12.2026 nicht mehr ausgeliefert (Entscheidung David): neue Tests nur für Start und Pflege
   { id: 'start', datei: 'solo-start.html', lizenz: true },
-  { id: 'pflege', datei: 'solo-pflege.html', lizenz: true }
+  { id: 'pflege', datei: 'solo-pflege.html', lizenz: false } // kein Beratungsmodus in Pflege (Entscheidung David 13.12.2026)
 ];
 
 function starte(html, mem) {
@@ -144,7 +145,17 @@ function sichtbarText(A, wurzel) {
       const A = starte(html, { 'lotse.beratung': '1', 'lotse.profi': T.gueltig });
       await geladen(A); await warte(30);
       A.w.__solo.unterseite('einst', ''); await warte(10);
-      check(N + 'Pflege mit gespeicherter Lizenz: trotzdem kein Beratungsmodus, nichts sichtbar', !sichtbar(fachZeile(A)) && beraterSichtbar(A).length === 0 && A.w.SoloBeratung.an() === false);
+      // Fehlerart „Berater-Inhalte in Pflege“: auch mit gespeicherter oder eingelesener Lizenz nichts für Berater
+      const leer = () => !sichtbar(fachZeile(A)) && beraterSichtbar(A).length === 0 && A.w.SoloBeratung.an() === false && !A.w.SoloProfi.frei() && !A.w.SoloProfi.aktiv() && !sichtbar(A.$('fachLizenzBtn')) && !sichtbar(A.$('profiLizenz'));
+      check(N + '[berater-in-pflege] gespeicherte gültige Lizenz wirkt nicht: kein Beratungsmodus, nichts sichtbar', leer(), beraterSichtbar(A));
+      const r = await A.w.SoloProfi.einlesen(T.gueltig, true); await warte(30);
+      A.w.__solo.beratung(true); await warte(20);
+      A.w.__solo.unterseite('einst', ''); await warte(10);
+      check(N + '[berater-in-pflege] Lizenz einlesen (auch direkt) wird abgelehnt, Regler/Band/Hilfe/Knopf nie sichtbar', !r.gueltig && leer(), beraterSichtbar(A));
+      A.w.__solo.unterseite('einst', 'about'); await warte(10);
+      check(N + '[berater-in-pflege] „Über die App“ ohne Link „Lizenz einlesen“', !sichtbar(A.$('fachLizenzBtn')));
+      check(N + '[berater-in-pflege] Suche „Beratungsmodus“ ohne Treffer „Für Fachkräfte“', !suche(A, 'Beratungsmodus').includes('e-fach'));
+      check(N + '[berater-in-pflege] keine Skriptfehler', A.errors.length === 0, A.errors);
       continue;
     }
     {
@@ -162,7 +173,6 @@ function sichtbarText(A, wurzel) {
       A.klick(fachZeile(A)); await warte(10);
       A.klick(A.$('beratungBtn')); await warte(20);
       check(N + 'mit Lizenz: Beratungsmodus einschaltbar und gespeichert', A.w.SoloBeratung.an() === true && A.mem['lotse.beratung'] === '1' && A.$('stFach').textContent === 'Beratungsmodus: An');
-      if (F.id === 'pflege') check(N + 'Pflege: Lizenz schaltet keine volle Bescheid-Auswertung frei (Profi.aktiv falsch)', A.w.SoloProfi.aktiv() === false && A.w.SoloProfi.frei() === true);
       A.w.__solo.unterseite('ordner', ''); await warte(20);
       const sum = A.d.querySelector('#kwImport summary');
       check(N + 'mit Lizenz im Beratungsmodus: Kasten „Von Ratsuchenden bekommen“', !sum || sum.getAttribute('data-t') === 'kw.imp.h.rs');

@@ -12,6 +12,8 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const nodeCrypto = require('crypto');
 const { testLizenzen, lizenzEinlesen } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
+// SoLo Pflege & Rente hat keinen Beratungsmodus (Entscheidung David 13.12.2026): die Beratung arbeitet dort mit SoLo (Start), Ratsuchende mit Pflege
+const berF = (f) => (f === 'pflege' ? 'start' : f);
 const W = require('../src/weitergabe.js');
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x === undefined ? '' : x); } else console.log('ok  ', n); };
@@ -91,7 +93,7 @@ function fristen(n, mitAr) {
   // ================= 1. Arabisch → Deutsch, je Fassung =================
   for (const fassung of ['voll', 'start', 'pflege']) {
     const T = (l) => I18N[fassung][l];
-    const DE = T('de');
+    // Texte: Ratsuchende T(l), Beratung DEB (bei Pflege die SoLo-Start-App)
     const R = app(fassung, { 'lotse.ack': '1', 'lotse-lang': 'ar' });
     await warte(400); await befuellen(R, { name: AR_NAME, ort: AR_ORT, fristen: fristen(2, true) });
     const stA = JSON.parse(R.store['lotse.state']);
@@ -122,8 +124,9 @@ function fristen(n, mitAr) {
     check(`[wg-rueckweg] [${fassung}] keine Skriptfehler beim Ratsuchenden`, R.errors.length === 0, R.errors);
     R.w.close();
 
-    // Beratung (Deutsch): Beratungsmodus, eigener Vorgang vorhanden
-    const B = app(fassung, { 'lotse.ack': '1', 'lotse-lang': 'de' });
+    // Beratung (Deutsch): Beratungsmodus, eigener Vorgang vorhanden (bei Pflege: Beratung mit SoLo Start)
+    const B = app(berF(fassung), { 'lotse.ack': '1', 'lotse-lang': 'de' });
+    const DEB = I18N[berF(fassung)].de; // Texte der Beratungs-App
     await warte(400); zuCheck(B); await warte(100); B.$('p1').click(); await warte(100); zuOrdner(B); await warte(200);
     const eigen = B.store['lotse.state'];
     zuCheck(B); await warte(100);
@@ -131,7 +134,7 @@ function fristen(n, mitAr) {
     zuOrdner(B); await warte(300);
     const imp = B.$('kwImport');
     check(`[wg-rueckweg] [${fassung}] Beratung: Kasten heißt „Von Ratsuchenden bekommen“, „An meine Beratungsstelle geben“ weg, kein Scan-Knopf ohne Kamera-Erkennung`,
-      imp.querySelector('summary').textContent === DE['kw.imp.h.rs'] && B.$('kwAus').hidden && B.$('kwScan').hidden, imp.querySelector('summary').textContent);
+      imp.querySelector('summary').textContent === DEB['kw.imp.h.rs'] && B.$('kwAus').hidden && B.$('kwScan').hidden, imp.querySelector('summary').textContent);
     imp.open = true;
     dateiWaehlen(B.w, B.$('kwDateiEin'), datei);
     await bis(() => B.$('kwImpPin'));
@@ -140,18 +143,18 @@ function fristen(n, mitAr) {
     B.$('kwImpPin').value = code.toLowerCase().replace(/-/g, ' '); fire(B.w, B.$('kwImpPin').form, 'submit');
     check(`[wg-rueckweg] [${fassung}] Vorschau nach richtigem Code (Klein-/Leerschreibung egal)`, await bis(() => B.$('kwImpSpeichern')), B.$('kwImpMsg').textContent);
     const box = B.$('kwImpBox').textContent;
-    check(`[wg-rueckweg] [${fassung}] Vorschau: „ausgefüllt auf Arabisch“`, B.$('kwImpFremdSprache') && B.$('kwImpFremdSprache').textContent === DE['kw.imp.sprache'].replace('{sprache}', DE['kw.sp.ar']), box);
+    check(`[wg-rueckweg] [${fassung}] Vorschau: „ausgefüllt auf Arabisch“`, B.$('kwImpFremdSprache') && B.$('kwImpFremdSprache').textContent === DEB['kw.imp.sprache'].replace('{sprache}', DEB['kw.sp.ar']), box);
     const fremdT = B.$('kwImpFremd') ? B.$('kwImpFremd').textContent : '';
     check(`[wg-rueckweg] [${fassung}] Hinweis fremde Schrift nennt Name/Anschrift und 1 Frist, zeigt aber nie den fremden Text`,
-      fremdT.includes(DE['kw.ft.p']) && fremdT.includes(DE['kw.ft.fristliste'].replace('{n}', '1')) && ![AR_NAME, AR_ORT, AR_FRIST].some((x) => box.includes(x)), fremdT);
-    check(`[wg-rueckweg] [${fassung}] Name vorgeschlagen mit Datum, Datenschutz-Satz`, B.$('kwImpName').value.startsWith(DE['kw.imp.rsName'].split('{')[0].trim()) && B.$('kwImpDs') && B.$('kwImpDs').textContent === DE['kw.imp.ds.rs'], B.$('kwImpName').value);
+      fremdT.includes(DEB['kw.ft.p']) && fremdT.includes(DEB['kw.ft.fristliste'].replace('{n}', '1')) && ![AR_NAME, AR_ORT, AR_FRIST].some((x) => box.includes(x)), fremdT);
+    check(`[wg-rueckweg] [${fassung}] Name vorgeschlagen mit Datum, Datenschutz-Satz`, B.$('kwImpName').value.startsWith(DEB['kw.imp.rsName'].split('{')[0].trim()) && B.$('kwImpDs') && B.$('kwImpDs').textContent === DEB['kw.imp.ds.rs'], B.$('kwImpName').value);
     const listeVor = vgAnzahl(B);
     B.$('kwImpSpeichern').click();
     check(`[wg-rueckweg] [${fassung}] Gespeichert als neuer Vorgang, Hinweis fremde Sprache`, await bis(() => B.$('kwImpOk')) && !!B.$('kwImpOkFremd'));
     check(`[wg-rueckweg] [${fassung}] Eigener Vorgang unverändert, Liste um einen länger`, await bis(() => vgAnzahl(B) === listeVor + 1, 3000) && JSON.stringify(JSON.parse(B.store['lotse.state']).s) === JSON.stringify(JSON.parse(eigen).s), [listeVor, vgAnzahl(B)]);
     B.$('kwImpOeffnen').click(); await warte(300);
     const hk = B.$('kwHerkunft');
-    check(`[wg-rueckweg] [${fassung}] Im neuen Vorgang: Hinweis oben (von Ratsuchenden, Arabisch, fremde Stellen)`, hk && !hk.hidden && hk.textContent.includes(DE['kw.sp.ar']) && hk.textContent.includes(DE['kw.ft.p']), hk && hk.textContent);
+    check(`[wg-rueckweg] [${fassung}] Im neuen Vorgang: Hinweis oben (von Ratsuchenden, Arabisch, fremde Stellen)`, hk && !hk.hidden && hk.textContent.includes(DEB['kw.sp.ar']) && hk.textContent.includes(DEB['kw.ft.p']), hk && hk.textContent);
     const stB = JSON.parse(B.store['lotse.state']);
     const abw = Object.keys(stA.s).filter((k) => JSON.stringify(stA.s[k]) !== JSON.stringify(stB.s[k]));
     check(`[wg-rueckweg] [${fassung}] Angaben 1:1 übernommen (alle Werte gleich, Name und Ort auch)`, !abw.length && stB.p && stB.p.name === AR_NAME, abw);
@@ -160,7 +163,8 @@ function fristen(n, mitAr) {
     check(`[wg-rueckweg] [${fassung}] Kostensenkungs-Frist sprachneutral angekommen (Schlüssel, kein Text)`, fassung === 'start' || !!ks && !ks.titel, fl.e);
     zuCheck(B); await warte(300);
     const fpB = fingerabdruck(B);
-    check(`[wg-rueckweg] [${fassung}] Ergebnis beim Empfänger (Deutsch) identisch mit dem der Ratsuchenden (Arabisch): Einstufung und Beträge`, fpB.length > 0 && JSON.stringify(fpB) === JSON.stringify(fpR), { R: fpR, B: fpB });
+    check(`[wg-rueckweg] [${fassung}] Ergebnis beim Empfänger (Deutsch) identisch mit dem der Ratsuchenden (Arabisch): Einstufung und Beträge`, fpB.length > 0 && (fassung === 'pflege' ? fpR.every((x) => fpB.includes(x)) : JSON.stringify(fpB) === JSON.stringify(fpR)), // Pflege zeigt eine Teilmenge der Karten, Beratung nutzt SoLo Start
+      { R: fpR, B: fpB });
     // Hinweis ausblenden: bleibt weg
     zuOrdner(B); await warte(200);
     B.$('kwHerkunftWeg').click(); await warte(100);
@@ -225,7 +229,7 @@ function fristen(n, mitAr) {
   for (const fassung of ['voll', 'start', 'pflege']) {
     const DE = I18N[fassung].de;
     const WID = 'Widerspruch gegen den Bescheid vom 01.12.2026\nAktenzeichen 123\nHiermit lege ich Widerspruch ein.\nDie Begründung reiche ich nach.';
-    const B = app(fassung, { 'lotse.ack': '1', 'lotse-lang': 'de' });
+    const B = app(berF(fassung), { 'lotse.ack': '1', 'lotse-lang': 'de' }); // Pflege: Beratung mit SoLo Start
     await warte(400); await befuellen(B, { name: 'Anna Muster' });
     zuCheck(B); await warte(100); await lizenzEinlesen(B.w, TL.gueltig); B.$('beratungBtn').click(); await warte(100);
     // Widerspruch erstellt (Textfeld aus „Brief prüfen“, erweiterungen/vorschau.js) → wird im Vorgang gemerkt
