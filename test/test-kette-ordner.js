@@ -12,6 +12,8 @@ const { ck, ende } = K.pruefer('kette-ordner');
 const DE = I18N.de;
 const TAG = 86400000;
 const miete = (s) => s.$('miete').value;
+// Klartext im Speicher: Miete als Feldwert suchen (nackte Ziffern kommen zufällig auch in verschlüsselten Base64-Daten und Kennungen vor)
+const mieteIm = (mem, n) => new RegExp('miete\\\\*":' + n + '(?!\\d)').test(JSON.stringify(mem));
 
 async function ablaufVoll(breite) {
   const B = ' (' + breite + ' px)';
@@ -85,7 +87,7 @@ async function ablaufVoll(breite) {
   K.nav(s, 'einst');
   s.$('vgAlle').click(); s.$('loeschJa').click();
   await K.warte(100);
-  ck('[rot] „Alles löschen“ beendet ein offenes „Rückgängig“' + B, s.$('undoBar').hidden, s.$('undoText').textContent);
+  ck('(rot) „Alles löschen“ beendet ein offenes „Rückgängig“' + B, s.$('undoBar').hidden, s.$('undoText').textContent);
   ck('„Alles löschen“: kein Vorgang, keine Angaben mehr im Speicher' + B, !/Familie|Erika/.test(JSON.stringify(mem)) && miete(s) === '' && s.$('loeschMsg').textContent === DE['l.okAlle']);
   K.nav(s, 'ordner');
   ck('nach „Alles löschen“: wieder ein leerer Vorgang ohne Liste' + B, K.zeilen(s).length === 0 && !!s.$('vgPlus'));
@@ -124,7 +126,7 @@ async function pinKette() {
   ck('PIN: leicht zu ratende Folge abgelehnt', s.$('vgPinForm').textContent.includes(DE['vg.pin.einfach']));
   s.$('vgPin1').value = '582039'; s.$('vgPin2').value = '582039'; K.submit(s, s.$('vgPinForm'));
   await K.bis(() => !s.$('vgPinForm') && /"ct"/.test(mem['lotse.vorgaenge'] || ''));
-  ck('PIN an: alles verschlüsselt, keine Klartext-Angaben', !mem['lotse.state'] && !/Klient P|512/.test(JSON.stringify(mem)));
+  ck('PIN an: alles verschlüsselt, keine Klartext-Angaben', !mem['lotse.state'] && !/Klient P/.test(JSON.stringify(mem)) && !mieteIm(mem, 512));
   // Neuladen: Sperrbildschirm deckt alles ab
   await K.warte(100);
   const s2 = K.seite(mem, { breite: 1280 });
@@ -195,9 +197,9 @@ async function einzelSperre() {
   K.submit(s, s.$('vgGForm'));
   await K.bis(() => !s.$('vgGForm'), 15000);
   ck('Sperren mitten in der Bearbeitung: anderer Vorgang offen, Miete nicht dorthin übernommen', K.offenName(s) === 'Offen' && miete(s) === '', miete(s));
-  ck('gesperrter Vorgang: nur neutraler Titel, kein Name, keine Miete im Speicher', K.zeilen(s).includes(DE['vgp.titel']) && !/Geheim|777/.test(JSON.stringify(mem)));
+  ck('gesperrter Vorgang: nur neutraler Titel, kein Name, keine Miete im Speicher', K.zeilen(s).includes(DE['vgp.titel']) && !/Geheim/.test(JSON.stringify(mem)) && !mieteIm(mem, 777));
   await K.warte(400);
-  ck('auch nach dem Speichern keine Angaben des gesperrten Vorgangs im offenen', !/777/.test(JSON.stringify(mem)));
+  ck('auch nach dem Speichern keine Angaben des gesperrten Vorgangs im offenen', !mieteIm(mem, 777));
   // Kopf bei Beratung: nie für gesperrte; Kopie geht nicht (kein Knopf)
   K.bearbeiten(s);
   const liG = K.zeile(s, DE['vgp.titel']);
@@ -223,7 +225,7 @@ async function einzelSperre() {
   // Wechsel: wieder zu, nichts sichtbar
   s2.d.querySelector('#setHaushalte button.vg-zeile[data-vg-name="Offen"]').click();
   await K.warte(200);
-  ck('Wechsel weg vom gesperrten: wieder zu, Miete weg', K.zeilen(s2).includes(DE['vgp.titel']) && miete(s2) === '' && !/777|Geheim/.test(JSON.stringify(mem)));
+  ck('Wechsel weg vom gesperrten: wieder zu, Miete weg', K.zeilen(s2).includes(DE['vgp.titel']) && miete(s2) === '' && !/Geheim/.test(JSON.stringify(mem)) && !mieteIm(mem, 777));
   // Gesperrten löschen geht ohne PIN (mit Rückfrage)
   K.bearbeiten(s2);
   K.knopf(K.zeile(s2, DE['vgp.titel']), DE['vg.loeschen']).click(); s2.$('loeschJa').click();
@@ -256,7 +258,7 @@ async function autoLoeschen() {
   ck('90 Tage: nichts gelöscht (40 Tage alt)', /"Alt"/.test(mem['lotse.vorgaenge']) && s.$('vgMsgS').textContent === DE['vg.auto.ok']);
   s.$('vgTage').value = '30'; K.fire(s, s.$('vgTage'), 'change');
   await K.warte(50);
-  ck('30 Tage: alter Vorgang gelöscht, neuer bleibt', !/"Alt"/.test(mem['lotse.vorgaenge'] || '') && !/300/.test(JSON.stringify(mem)) && s.$('vgMsgS').textContent === DE['vg.auto.weg'].replace('{n}', '1'));
+  ck('30 Tage: alter Vorgang gelöscht, neuer bleibt', !/"Alt"/.test(mem['lotse.vorgaenge'] || '') && !mieteIm(mem, 300) && s.$('vgMsgS').textContent === DE['vg.auto.weg'].replace('{n}', '1'));
   // Beim Start nach 31 Tagen: Meldung oben, geöffneter Vorgang weg
   await K.warte(400);
   const s2 = K.seite(mem, { breite: 390, uhr: () => versatz + 31 * TAG });
@@ -322,7 +324,70 @@ async function fassungen() {
   ck('Pflege: keine Skriptfehler', p.errors.length === 0, p.errors.join(' | '));
 }
 
+// Einstellungen: jede Unterseite öffnen und mit „← Zurück“ und Browser-/Android-Zurück verlassen, Anzeige-Schalter, Erinnerung, Rechtliches
+async function einstellungen(fassung) {
+  const F = ' (' + fassung + ')';
+  const mem = { 'lotse.ack': '1' };
+  const s = K.seite(mem, { fassung, breite: fassung === 'pflege' ? 390 : 1280 });
+  await K.warte(60);
+  K.nav(s, 'einst'); await K.warte(30);
+  const seiten = [...s.d.querySelectorAll('#einstListe .zeile[data-seite]')].map((z) => z.getAttribute('data-seite'));
+  // „Für Fachkräfte“ künftig nur mit Profi-Lizenz (paralleler Umbau, claude/ansicht-ratsuchende): hier nicht verlangt
+  ck('Einstellungen: Unterseiten Anzeige, Erinnerungen, Sicherheit, Über' + F, ['anzeige', 'erinnern', 'sicher', 'about'].every((x) => seiten.includes(x)), seiten);
+  for (const x of seiten) {
+    s.d.querySelector('#einstListe .zeile[data-seite="' + x + '"]').click(); await K.warte(30);
+    const u = s.d.querySelector('#v-einst .unterseite[data-seite="' + x + '"]');
+    ck('Unterseite „' + x + '“ offen, Liste weg' + F, !u.hidden && s.$('einstListe').hidden);
+    u.querySelector('[data-nav-zurueck]').click(); await K.warte(30);
+    ck('„← Zurück“ aus „' + x + '“: Liste, Fokus auf der Zeile' + F, !s.$('einstListe').hidden && s.d.activeElement && s.d.activeElement.getAttribute('data-seite') === x);
+  }
+  // Browser-/Android-Zurück (Verlauf) aus einer Unterseite
+  s.d.querySelector('#einstListe .zeile[data-seite="anzeige"]').click(); await K.warte(60);
+  s.w.history.back();
+  await K.bis(() => !s.$('einstListe').hidden, 3000);
+  ck('Android-/Browser-Zurück aus „Anzeige“: zurück zur Liste' + F, !s.$('einstListe').hidden);
+  // Große Schrift: an, bleibt nach dem Neuladen
+  s.d.querySelector('#einstListe .zeile[data-seite="anzeige"]').click(); await K.warte(30);
+  const grossVor = s.$('app').classList.contains('big');
+  s.$('bigBtn').click(); await K.warte(400);
+  ck('Große Schrift umgeschaltet' + F, s.$('app').classList.contains('big') !== grossVor && s.$('bigBtn').getAttribute('aria-checked') === String(!grossVor));
+  // Einfache Sprache (nur Deutsch)
+  const es = s.$('einfacheSpracheBtn');
+  if (es && !es.closest('[hidden]')) {
+    es.click(); await K.warte(100);
+    ck('Einfache Sprache an: Schalter an' + F, es.getAttribute('aria-checked') === 'true');
+    K.sprache(s, 'ar'); await K.warte(150);
+    ck('Sprache Arabisch: Einfache Sprache nicht wählbar oder aus, rechts nach links' + F, (es.closest('[hidden]') || es.getAttribute('aria-checked') !== 'true' || es.getAttribute('aria-disabled') === 'true') && (s.d.documentElement.dir || s.$('app').getAttribute('dir')) === 'rtl');
+    K.sprache(s, 'de'); await K.warte(150);
+  }
+  await K.warte(300);
+  const s2 = K.seite(mem, { fassung, breite: 1280 });
+  await K.warte(80);
+  ck('Neuladen: große Schrift bleibt' + F, s2.$('app').classList.contains('big') !== grossVor);
+  // Erinnerung an Fristen: Schalter, bleibt gespeichert
+  K.nav(s2, 'einst'); s2.d.querySelector('#einstListe .zeile[data-seite="erinnern"]').click(); await K.warte(30);
+  const fh = s2.$('friHinweisBtn'), fvor = fh.getAttribute('aria-checked');
+  fh.click(); await K.warte(100);
+  ck('Fristen-Erinnerung umgeschaltet' + F, fh.getAttribute('aria-checked') !== fvor);
+  // Rechtliches: Datenschutz und Nutzungsbedingungen
+  s2.$('legal') && null;
+  s2.d.querySelector('#v-einst .unterseite[data-seite="erinnern"] [data-nav-zurueck]').click(); await K.warte(30);
+  s2.d.querySelector('#einstListe .zeile[data-seite="about"]').click(); await K.warte(30);
+  const ds = s2.$('infoDatenschutz');
+  ck('Datenschutz-Link führt auf die passende Datenschutzerklärung (https)' + F, !!ds && /^https:\/\/.+\/datenschutz(-pflege)?\.html$/.test(ds.getAttribute('href')) && (fassung === 'pflege') === /pflege/.test(ds.getAttribute('href')), ds && ds.getAttribute('href'));
+  if (fassung !== 'pflege') ck('Nutzungsbedingungen-Link (https)' + F, !!s2.$('infoNutzung') && /^https:\/\/.+\/nutzungsbedingungen\.html$/.test(s2.$('infoNutzung').getAttribute('href')));
+  s2.$('legalBtn2').click(); await K.warte(30);
+  ck('Impressum/Datenschutz in der App geöffnet' + F, !s2.$('legal').hidden);
+  s2.w.history.back(); await K.bis(() => s2.$('legal').hidden, 3000);
+  ck('Zurück schließt Impressum/Datenschutz zuerst' + F, s2.$('legal').hidden && akt2(s2) === 'v-einst');
+  ck('keine Skriptfehler (Einstellungen)' + F, s.errors.length + s2.errors.length === 0, s.errors.concat(s2.errors).join(' | '));
+}
+const akt2 = (s) => (s.d.querySelector('.ansicht:not([hidden])') || {}).id;
+
 (async () => {
+  await einstellungen('voll');
+  await einstellungen('start');
+  await einstellungen('pflege');
   await ablaufVoll(390);
   await ablaufVoll(1280);
   await fuenfzig();

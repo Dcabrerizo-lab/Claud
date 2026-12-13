@@ -62,3 +62,6 @@ node test/test-vertriebsreife-app.js
 node test/pruefbibliothek/oberflaeche-zeitangaben.js
 node test/test-fallbibliothek-oberflaeche.js --trennung
 node test/test-reife-pflege-1213.js
+node test/test-kette-ordner.js
+node test/test-kette-profi.js
+node test/test-kette-geld.js

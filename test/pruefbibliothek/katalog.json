@@ -3542,6 +3542,69 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "kt-ordner",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Prozesskette Mein Ordner am Stück (390/1280 px, de/ar/fr, alle Fassungen): Vorgänge anlegen/umbenennen/kopieren/löschen mit Rückgängig, 0–1–50 Vorgänge, gleicher Name wird unterscheidbar (2), Tab im Namen, lange Namen in fremder Schrift, Vorgangswechsel ohne Reste, „Alles löschen“ beendet ein offenes „Rückgängig“, PIN an/aus mit Sperrbildschirm, Wartezeit nach 5 Fehlversuchen (auch nach Neuladen), einzelner Vorgang gesperrt (auch mitten in der Eingabe), automatisch löschen 30/90 Tage, Einstellungen-Unterseiten mit Zurück/Android-Zurück, große Schrift, Einfache Sprache, Erinnerung, Datenschutz-Links; Pflege ohne Du-Form",
+   "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: Rückgängig nach Alles löschen, gleiche Namen, Tab, Du-Form Pflege)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-ordner.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "kt-profi",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Prozesskette Beratungsmodus mit Testlizenz: Lizenz kaputt/fremd/Demo/abgelaufen/gültig, Fehlermeldung nennt weiter gültige Lizenz, gespeicherte abgelaufene Lizenz entfernbar, Vorgang-Kopf nur in Beratung und nie für gesperrte, Gesprächsansicht zweisprachig (ar/fr, Handy/PC, keine doppelten IDs), Blatt „Für Klient zusammenstellen“ drucken, Blatt schließt bei Vorgangswechsel und bei jeder Sperre, „Alles löschen“ entfernt die Lizenz",
+   "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: abgelaufene Lizenz nicht entfernbar, Blatt bei Sperre eines anderen Vorgangs offen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-profi.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "kt-geld",
+   "bereich": "Bedienung",
+   "pruefung": "Prozesskette Geld und Schulden: Krisen-Check mit Zurück je Frage und Gegenprobe „alles Nein“, Schulden-Liste (fremde Schrift, Tausenderpunkt, Zählung ohne Grammatikfehler), Raten aus der Liste, Musterschreiben, Pfändung Lohn mit Zurück, Haushaltsplan, Ausziehen, Vorgangswechsel ohne Reste, Sprachwechsel im Formular, Suche; Start: Bereiche unerreichbar (Kachel, Adresse, Suche), Daten bleiben; Pflege: „Beratungsstelle finden“ über die Suche in Sie-Form",
+   "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: Zurück im Krisen-Check verließ den Check, „1 offene Forderungen“, Du-Form in Pflege über die Suche)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-geld.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

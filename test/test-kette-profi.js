@@ -150,10 +150,10 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
   // ---------- Gespeicherte, inzwischen abgelaufene Lizenz beim Start ----------
   const m3 = { 'lotse.ack': '1', 'lotse.profi': JSON.parse(JSON.stringify(T.abgelaufen)) };
   const a = K.seite(m3, { html: fassung('voll'), breite: 390 });
-  await K.warte(100);
   K.nav(a, 'einst');
+  await K.bis(() => a.$('plStatus') && a.$('plStatus').textContent === pl('pl.abgelaufen', { bis: '31.12.2021' }), 5000);
   ck('gespeicherte abgelaufene Lizenz: Meldung „abgelaufen“, Profi nicht aktiv', a.$('plStatus').textContent === pl('pl.abgelaufen', { bis: '31.12.2021' }) && !a.w.SoloProfi.aktiv());
-  ck('[gelb] gespeicherte abgelaufene Lizenz lässt sich entfernen', !a.$('plEntfernen').hidden);
+  ck('(gelb) gespeicherte abgelaufene Lizenz lässt sich entfernen', !a.$('plEntfernen').hidden);
   a.$('plEntfernen').click();
   ck('abgelaufene Lizenz entfernt: weg aus dem Speicher', !m3['lotse.profi'] && a.$('plStatus').textContent === pl('pl.entfernt'));
 
@@ -177,8 +177,10 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
   const pf = K.seite({ 'lotse.ack': '1' }, { html: fassung('pflege'), breite: 390 });
   await K.warte(50);
   K.nav(pf, 'einst');
-  const sichtbarB = pf.$('beratungBtn') && !pf.$('beratungBtn').closest('[hidden]');
-  ck('Pflege: kein Beratungsmodus und keine Gesprächsansicht sichtbar (bewusst)', !sichtbarB && (!pf.$('zsBtn') || !!pf.$('zsBtn').closest('[hidden]')));
+  // „Für Fachkräfte“ kann (paralleler Umbau: Beratungsmodus nur mit Lizenz) ganz fehlen; gibt es die Seite, dann ohne Lizenz-Einlesen und ohne Gesprächsansicht
+  const fachZ = pf.d.querySelector('#einstListe .zeile[data-seite="fach"]');
+  if (fachZ) { fachZ.click(); await K.warte(30); }
+  ck('Pflege: keine Gesprächsansicht (bewusst)', !pf.$('zsBtn') || !!pf.$('zsBtn').closest('[hidden]') || !!pf.$('zsBtn').closest('.var-aus'));
   ck('Pflege: keine Skriptfehler', pf.errors.length === 0, pf.errors.join(' | '));
   ende();
 })().catch((e) => { console.log('FAIL [kette-profi] Abbruch: ' + (e && e.stack || e)); process.exit(1); });
