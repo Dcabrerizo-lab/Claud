@@ -697,5 +697,6 @@
   "kw.imp.ds.rs": "Protection des données : désormais votre service est responsable de ces données. Dites à la personne comment vous les traitez.",
   "pb.eigen": "Votre montant : {wert}",
   "pb.eigen.t": "Votre propre montant et celui de la décision sont différents. Apportez vos documents au centre de conseil, par exemple votre bail et votre décompte de chauffage.",
-  "fri.eigen.vergangen": "Ce jour est déjà passé. Vérifiez la date."
+  "fri.eigen.vergangen": "Ce jour est déjà passé. Vérifiez la date.",
+  "pp.hk.unsicherOhne": "Lecture incertaine. Regardez dans la lettre et saisissez la valeur vous-même."
 }
