@@ -5861,7 +5861,12 @@
     if (!sc || !rec) return kameraText();
     return sc.scannen({ seiten: 20 }).then(function (r) {
       var seiten = (r && r.seiten) || [], texte = [];
-      var weg = function () { seiten.forEach(function (p) { if (fsys) { try { fsys.deleteFile({ path: p }).catch(function () {}); } catch (e) {} } }); };
+      // Löschen: jede Seite einzeln (file://-Adresse im eigenen Ordner des Plugins) und zusätzlich den ganzen Scan-Ordner (aufraeumen; Plugin
+      // leert ihn auch beim App-Start und vor jedem Scan, falls die App vorher beendet wurde – Opus-Prüfung 13.12.2026)
+      var weg = function () {
+        seiten.forEach(function (p) { if (fsys) { try { fsys.deleteFile({ path: p }).catch(function () {}); } catch (e) {} } });
+        if (typeof sc.aufraeumen === 'function') { try { sc.aufraeumen().catch(function () {}); } catch (e) {} }
+      };
       // Seite für Seite lesen (Reihenfolge des Scans), danach alle Bilder löschen, auch bei Fehlern
       return seiten.reduce(function (kette, p) {
         return kette.then(function () { return rec.recognize({ path: p }); }).then(function (x) { texte.push(ocrText(x)); }); // wie der Kamera-Weg (Zeilen nach Lage, sobald das Plugin „stuecke“ liefert)
