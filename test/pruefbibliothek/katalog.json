@@ -2669,7 +2669,7 @@
   {
    "id": "ts-weitergabe",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Weitergabe an den Klienten (SoLo-Datei, QR): verschlüsselt, bösartige Dateien richten nichts an",
+   "pruefung": "Weitergabe an den Klienten (SoLo-Datei, QR): verschlüsselt, bösartige Dateien richten nichts an. Dazu (Mutationstest Abläufe 13.12.2026): App ohne Dateizugriff → Meldung „technisch“, kein Absturz [wg-nativ-technik].",
    "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -3759,7 +3759,7 @@
   {
    "id": "br-kette-bescheid",
    "bereich": "Brief/Fristen",
-   "pruefung": "Ganzer Ablauf Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; privat und Profi): eigene Angaben nie aus dem Bescheid, Abweichung benannt, Knopf „Bescheid prüfen“, Kinderalter aus dem Check, Prüffragen nicht im Widerspruch, alte Briefwerte geleert, Empfänger vollständig, Rente nicht als Lohn, Gegenprobe ohne erfundenen Grund",
+   "pruefung": "Ganzer Ablauf Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; privat und Profi): eigene Angaben nie aus dem Bescheid, Abweichung benannt, Knopf „Bescheid prüfen“, Kinderalter aus dem Check, Prüffragen nicht im Widerspruch, alte Briefwerte geleert, Empfänger vollständig, Rente nicht als Lohn, Gegenprobe ohne erfundenen Grund. Dazu (Mutationstest Abläufe 13.12.2026): Zeile „Zahlbetrag nach SoLo“ nur mit Zahlbetrag im Bescheid, Werte richtig [kb-zahl]; Art des Schreibens nach der Frist – Widerspruch, hilfsweise § 44 SGB X, Überprüfungsantrag, späterer Zugang [kb-rb]; Akteneinsicht nur bei Grund zur Unterkunft [kb-ae]; Antragssatz passt zur Art des Schreibens [kb-antrag].",
    "herkunft": "Prozesstest 13.12.2026 (Funde 1–4 und weitere, kb1–kb7); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -3822,7 +3822,7 @@
   {
    "id": "kt-ordner",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Prozesskette Mein Ordner am Stück (390/1280 px, de/ar/fr, alle Fassungen): Vorgänge anlegen/umbenennen/kopieren/löschen mit Rückgängig, 0–1–50 Vorgänge, gleicher Name wird unterscheidbar (2), Tab im Namen, lange Namen in fremder Schrift, Vorgangswechsel ohne Reste, „Alles löschen“ beendet ein offenes „Rückgängig“, PIN an/aus mit Sperrbildschirm, Wartezeit nach 5 Fehlversuchen (auch nach Neuladen), einzelner Vorgang gesperrt (auch mitten in der Eingabe), automatisch löschen 30/90 Tage, Einstellungen-Unterseiten mit Zurück/Android-Zurück, große Schrift, Einfache Sprache, Erinnerung, Datenschutz-Links; Pflege ohne Du-Form",
+   "pruefung": "Prozesskette Mein Ordner am Stück (390/1280 px, de/ar/fr, alle Fassungen): Vorgänge anlegen/umbenennen/kopieren/löschen mit Rückgängig, 0–1–50 Vorgänge, gleicher Name wird unterscheidbar (2), Tab im Namen, lange Namen in fremder Schrift, Vorgangswechsel ohne Reste, „Alles löschen“ beendet ein offenes „Rückgängig“, PIN an/aus mit Sperrbildschirm, Wartezeit nach 5 Fehlversuchen (auch nach Neuladen), einzelner Vorgang gesperrt (auch mitten in der Eingabe), automatisch löschen 30/90 Tage, Einstellungen-Unterseiten mit Zurück/Android-Zurück, große Schrift, Einfache Sprache, Erinnerung, Datenschutz-Links; Pflege ohne Du-Form. Dazu (Mutationstest Abläufe 13.12.2026): PIN-Fehlversuche zählen über einen Neustart weiter [kette-ordner-zaehler].",
    "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: Rückgängig nach Alles löschen, gleiche Namen, Tab, Du-Form Pflege)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -3843,7 +3843,7 @@
   {
    "id": "kt-profi",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Prozesskette Beratungsmodus mit Testlizenz: Lizenz kaputt/fremd/Demo/abgelaufen/gültig, Fehlermeldung nennt weiter gültige Lizenz, gespeicherte abgelaufene Lizenz entfernbar, Vorgang-Kopf nur in Beratung und nie für gesperrte, Gesprächsansicht zweisprachig (ar/fr, Handy/PC, keine doppelten IDs), Blatt „Für Klient zusammenstellen“ drucken, Blatt schließt bei Vorgangswechsel und bei jeder Sperre, „Alles löschen“ entfernt die Lizenz",
+   "pruefung": "Prozesskette Beratungsmodus mit Testlizenz: Lizenz kaputt/fremd/Demo/abgelaufen/gültig, Fehlermeldung nennt weiter gültige Lizenz, gespeicherte abgelaufene Lizenz entfernbar, Vorgang-Kopf nur in Beratung und nie für gesperrte, Gesprächsansicht zweisprachig (ar/fr, Handy/PC, keine doppelten IDs), Blatt „Für Klient zusammenstellen“ drucken, Blatt schließt bei Vorgangswechsel und bei jeder Sperre, „Alles löschen“ entfernt die Lizenz. Dazu (Mutationstest Abläufe 13.12.2026): Drucken/Teilen im Klient-Blatt folgen dem Inhalt (leer → aus, ganzer Vorgang → weg) [kette-profi-knoepfe]; Reihenfolge QR-Code/SoLo-Datei nach QR-Prüfung [kette-profi-qr].",
    "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: abgelaufene Lizenz nicht entfernbar, Blatt bei Sperre eines anderen Vorgangs offen)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -3948,6 +3948,26 @@
    ],
    "stufe": 1,
    "warumManuell": "Messung läuft automatisch (Issue pruefung-mutation-ablaeufe bei Quote unter 90 %). Überlebende Fehler in neue Ablauf-Tests umsetzen (oder als gleichwertig begründen) macht Claude."
+  },
+  {
+   "id": "pf-kette-rest",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Pflegebrief: Kopf eines neuen Briefs ohne Pflegekasse/Versichertennummer/Datum – ungeprüfte Reste des vorigen Briefs werden geleert, selbst eingetragene Werte bleiben und stehen im Schreiben (Start) Dazu: Pflege-Widerspruch (Profi) beantragt erneute Begutachtung, keinen Antrag „in richtiger Höhe“ [kette-pflege-antrag].",
+   "herkunft": "Mutationstest Abläufe 13.12.2026 (Überlebender vorschau.js „Rest eines früheren Briefs“); dabei Fund: Pflegekasse/Versichertennummer des vorigen Briefs blieben im Schreiben (behoben in erweiterungen/vorschau.js, Merker vor erkFertig)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-rest",
+    "test/test-kette-pflege.js#kette-pflege-antrag"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
   },
   {
    "art": "automatisch",

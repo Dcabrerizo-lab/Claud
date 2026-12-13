@@ -9,6 +9,14 @@
 //  KB5 Ein neu eingelesener Brief löscht die Bescheid-Werte des vorigen (nichts Altes bleibt stehen).
 //  KB6 Empfänger aus einem Briefkopf mit Anschrift in Kommas vollständig („Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg“).
 //  KB7 Einkommensart aus dem Check: Rente wird nicht als Lohn mit Freibetrag gerechnet (Grundsicherungsgeld) und bei der Grundsicherung im Alter übernommen.
+// Lücken aus dem Mutationstest Abläufe (13.12.2026, tools/mutation-ablaeufe.js), je Fehlerart geprüft:
+//  KB-ZAHL Zeile „Zahlbetrag nach SoLo …, im Bescheid …“ genau dann, wenn der Bescheid einen Zahlbetrag nennt (Grundsicherungsgeld und Grundsicherung
+//          im Alter); Bescheid-Wert richtig übernommen, in der Gegenprobe SoLo-Wert = Bescheid-Wert; ohne Zahlbetrag keine Zeile und kein Skriptfehler.
+//  KB-AE   Profi-Widerspruch beantragt Akteneinsicht (§ 25 SGB X) genau dann, wenn ein Grund die Unterkunftskosten betrifft; privat nie (Start).
+//  KB-ANTRAG Antragssatz passt zur Art: Widerspruch „aufheben bzw. ändern“, Überprüfung „zurücknehmen, soweit rechtswidrig“, nie „erneute Begutachtung“ (Start).
+//  KB-RB   Art des Schreibens nach der Frist: Frist läuft → reiner Widerspruch (kein „hilfsweise“); Frist vorbei → Widerspruch mit „hilfsweise
+//          Überprüfung nach § 44 SGB X“ (Betreff und Satz); Knopf „Überprüfung beantragen“ → Überprüfungsantrag ohne hilfsweise-Satz; später
+//          eingetragener Zugang → Frist läuft wieder, kein „hilfsweise“. Grundsicherungsgeld und Grundsicherung im Alter, privat und Profi (Start).
 // Aufruf: node test/test-kette-bescheid.js   Testmarke [kette-bescheid]
 'use strict';
 const { JSDOM } = require('jsdom');
@@ -21,6 +29,10 @@ const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FEHLE
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0));
 async function bis(fn, ms) { const ende = Date.now() + (ms || 3000); while (Date.now() < ende) { if (fn()) return true; await warte(20); } return !!fn(); }
 // Bewertungswörter, die in der Privatansicht nicht vorkommen dürfen (wie test/test-profi-dom.js)
+const eurDe = (x) => new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.round(x * 100) / 100) + ' €';
+// Zeile „Zahlbetrag nach SoLo X, im Bescheid Y“ im Ergebnis (oder null)
+const zahlZeile = (A, box) => { const z = [...A.$(box).querySelectorAll('p')].map((x) => x.textContent).filter((t) => /^Zahlbetrag nach SoLo /.test(t)); return z.length === 1 ? z[0] : z.length ? 'MEHRFACH' : null; };
+const zahlTeile = (t) => { const m = /^Zahlbetrag nach SoLo ([\d.]+,\d\d €)[^,]*(?:\([^)]*\))?, im Bescheid ([\d.,-]+ €)\./.exec(t || ''); return m ? { solo: m[1], bescheid: m[2] } : null; };
 const VERBOTEN = /zu deinen Lasten|zu Ihren Lasten|Fehler|falsch berechnet|zu wenig|zu niedrig|zu viel|zu hoch|Vermutlich|rechtswidrig|steht (dir|Ihnen) zu/i;
 
 function starte(html) {
@@ -48,7 +60,8 @@ function starte(html) {
     if ($('elJa')) klick($('elJa'));
   };
   const bestaetige = (p) => { const u = $(p + '-erk-unten'); if (u && !u.hidden) klick($(p + '-erk-ok')); };
-  const profiAn = async (lic) => { $('plCode').value = lic; klick($('plEinlesen')); const ok = await bis(() => /Test-Beratungsstelle/.test(txt('plStatus'))); await bis(() => w.SoloProfi.frei()); klick($('beratungBtn')); return ok; }; // Beratungsmodus erst mit gültiger Lizenz (13.12.2026)
+  // Unter Last (Mutationstest, 2 Kerne) ist die Lizenz-Zeile nach 30 ms noch nicht immer gebaut: erst warten, dann einlesen (sonst Abbruch statt Prüfung)
+  const profiAn = async (lic) => { await bis(() => $('plCode'), 8000); $('plCode').value = lic; klick($('plEinlesen')); const ok = await bis(() => /Test-Beratungsstelle/.test(txt('plStatus'))); await bis(() => w.SoloProfi.frei()); await bis(() => $('beratungBtn'), 8000); klick($('beratungBtn')); return ok; }; // Beratungsmodus erst mit gültiger Lizenz (13.12.2026)
   return { w, d, $, klick, setze, txt, lies, bestaetige, profiAn, errors, mem, aus };
 }
 
@@ -138,6 +151,10 @@ async function jcLauf(html, fassung, rolle, lic) {
       const karten = [...$('bs-erg').querySelectorAll('.abw')].map((k) => [k.querySelector('strong').textContent, k.querySelector('.pill').textContent]);
       const erwartet = f.profi.map(([key, pill]) => [{ kdu: 'Unterkunft und Heizung', einkommen: 'Angerechnetes Einkommen', regel: 'Regelbedarfe', mehrAE: 'Mehrbedarf für Alleinerziehende' }[key], pill]);
       check(`${tag}: Profi: erwartete Abweichungen`, erwartet.every((e) => karten.some((k) => k[0] === e[0] && k[1] === e[1])) && (f.profi.length || /Keine sichere Abweichung/.test(erg)), [karten, erg.slice(0, 120)]);
+      { // KB-ZAHL: Zahlbetrag aus dem Bescheid neben dem SoLo-Wert; Gegenprobe gleich
+        const zt = zahlTeile(zahlZeile(A, 'bs-erg')), bz = eurDe(v.regel + (v.ae || 0) + v.gm + v.heiz - v.eink - v.kg);
+        check(`[kb-zahl] ${tag}: Profi: Zeile „Zahlbetrag nach SoLo …, im Bescheid ${bz}“` + (f.profi.length ? '' : ', SoLo-Wert gleich'), !!zt && zt.bescheid === bz && (f.profi.length || zt.solo === bz), zahlZeile(A, 'bs-erg'));
+      }
       if (f.fragen) check(`[kb4] ${tag}: Profi: Prüffragen als Hinweis für die Beratung im Ergebnis`, !!$('bs-erg').querySelector('.pp-fragen') && /Aufforderung zur Senkung/.test($('bs-erg').querySelector('.pp-fragen').textContent));
     }
     // Widerspruch
@@ -147,9 +164,14 @@ async function jcLauf(html, fassung, rolle, lic) {
     check(`[kb4] ${tag}: keine Prüffragen im Widerspruch`, !/\?|Bitte prüfen/.test(wt), wt.match(/[^\n]*(\?|Bitte prüfen)[^\n]*/));
     if (rolle === 'privat') {
       check(`${tag}: Privat: fristwahrender Widerspruch ohne Begründung`, wt.includes('Die Begründung reiche ich nach.') && !/Begründung:/.test(wt) && !/richtiger Höhe/.test(wt));
+      if (fassung === 'Start') check(`[kb-ae] ${tag}: Privat: kein Antrag auf Akteneinsicht im fristwahrenden Widerspruch`, !/Akteneinsicht/.test(wt), wt.slice(-500));
       check(`${tag}: Privat: Frist-Hinweis mit Datum`, /Widerspruch bis \d\d\.\d\d\.\d{4}/.test(txt('bs-frist')), txt('bs-frist'));
     } else if (f.profi.length) {
       check(`${tag}: Profi: Begründung mit Zahlen`, /Begründung: Die Leistungen sind zu niedrig festgesetzt/.test(wt) && f.begr.test(wt), wt.slice(300, 1400));
+      if (fassung === 'Start') { // KB-AE: Akteneinsicht (§ 25 SGB X) genau dann, wenn ein Grund die Unterkunftskosten betrifft (Lücke Mutationstest 13.12.2026)
+        const kdu = f.profi.some(([key]) => key === 'kdu');
+        check(`[kb-ae] ${tag}: Profi: Antrag auf Akteneinsicht ${kdu ? 'bei Grund Unterkunft und Heizung' : 'fehlt ohne Grund zur Unterkunft'}`, kdu === wt.includes('Zugleich beantrage ich Akteneinsicht (§ 25 SGB X)'), wt.slice(-700));
+      }
       check(`[kb4] ${tag}: Profi: Prüffragen nur unter dem Schreiben`, !!f.fragen === !!$('bs-wid-fragen') && (!f.fragen || /Angemessenheitsgrenze/.test(txt('bs-wid-fragen'))), txt('bs-wid-fragen'));
     } else {
       check(`${tag}: Profi Gegenprobe: kein erfundener Grund`, !/Begründung:/.test(wt) && /keinen Grund gefunden/.test(txt('bs-frist')) && !$('bs-wid-fragen'), txt('bs-frist'));
@@ -162,6 +184,11 @@ async function jcLauf(html, fassung, rolle, lic) {
       check(`${tag}: Frist merken (oben bei der Frist)`, !!mk && /"wid"/.test(A.mem['lotse.fristliste'] || ''), A.mem['lotse.fristliste']);
     }
   }
+  // KB-ZAHL Gegenprobe: Zahlbetrag im Bescheid leer → keine Zeile, kein Skriptfehler (Profi; privat gibt es die Zeile nicht)
+  if (rolle === 'profi') {
+    A.setze('bs-b-zahl', ''); await warte(20);
+    check(`[kb-zahl] ${fassung}/${rolle}: ohne Zahlbetrag im Bescheid keine Zeile „Zahlbetrag nach SoLo“, kein Skriptfehler`, zahlZeile(A, 'bs-erg') === null && /Ergebnis/.test(txt('bs-erg')) && A.errors.length === 0, [zahlZeile(A, 'bs-erg'), A.errors]);
+  } else check(`[kb-zahl] ${fassung}/${rolle}: privat keine Zeile „Zahlbetrag nach SoLo“ (nur Stellen, keine Beträge)`, zahlZeile(A, 'bs-erg') === null, zahlZeile(A, 'bs-erg'));
   // KB3: genaues Alter nur, wenn die Gruppe das Ergebnis ändert (ein Kind 6–13 bei Alleinerziehenden: 6 → 36 %, 7–13 → 12 % Mehrbedarf)
   {
     const C = starte(html); await warte(30);
@@ -246,8 +273,70 @@ async function andereLauf(html, fassung, rolle, lic) {
     A.lies(B.sa({ regel: 563, gm: 520, heiz: 80, eink: 1150 })); A.bestaetige('ga');
     const ok = A.txt('ga-erg');
     check(`${tagR} Grundsicherung im Alter Gegenprobe: Unterkunft passt, kein Grund`, !/Deine Angabe/.test(ok) && !A.$('ga-erg').querySelector('.pp-fragen'), ok.slice(0, 400));
+    { // KB-ZAHL Grundsicherung im Alter (Gegenprobe): Zahlbetrag aus dem Bescheid eingetragen → Zeile mit beiden Werten (Profi), SoLo-Wert gleich;
+      // ohne Zahlbetrag keine Zeile und kein Skriptfehler; privat nie Beträge
+      A.setze('ga-b-zahl', '13'); await warte(20);
+      const zt = zahlTeile(zahlZeile(A, 'ga-erg'));
+      if (rolle === 'profi') check(`[kb-zahl] ${tagR} Grundsicherung im Alter Gegenprobe: „Zahlbetrag nach SoLo 13,00 €, im Bescheid 13,00 €“`, !!zt && zt.bescheid === '13,00 €' && zt.solo === '13,00 €', zahlZeile(A, 'ga-erg'));
+      else check(`[kb-zahl] ${tagR} Grundsicherung im Alter: privat keine Zeile „Zahlbetrag nach SoLo“`, zahlZeile(A, 'ga-erg') === null, zahlZeile(A, 'ga-erg'));
+      A.setze('ga-b-zahl', ''); await warte(20);
+      check(`[kb-zahl] ${tagR} Grundsicherung im Alter: ohne Zahlbetrag im Bescheid keine Zeile, kein Skriptfehler`, zahlZeile(A, 'ga-erg') === null && /Ergebnis/.test(A.txt('ga-erg')) && A.errors.length === 0, [zahlZeile(A, 'ga-erg'), A.errors]);
+    }
     check(`${tagR} Grundsicherung im Alter: keine Skriptfehler`, A.errors.length === 0, A.errors);
   }
+}
+
+// KB-RB: Art des Schreibens nach der Frist (widerspruch.js „hilfsweise § 44“, vorschau.js widArt/fristVorbei). Ganze Fehlerart: Frist läuft,
+// Frist vorbei (Widerspruch hilfsweise Überprüfung / Überprüfungsantrag), späterer Zugang. Grundsicherungsgeld und Grundsicherung im Alter.
+const isoVor = (tage) => new Date(Date.now() - tage * 864e5).toISOString().slice(0, 10);
+const HW_SATZ = 'Sollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.';
+const HW_BETREFF = 'hilfsweise Antrag auf Überprüfung nach § 44 SGB X';
+async function rbLauf(html, fassung, rolle, lic) {
+  const A = starte(html); await warte(30);
+  if (rolle === 'profi') await A.profiAn(lic);
+  const FAELLE = [
+    ['bs', 'Grundsicherungsgeld', JC_STATE, B.jc(Object.assign({}, JC_OK, { heiz: 50 }))],
+    ['ga', 'Grundsicherung im Alter', { adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1300, ek1Netto: 1150, brutto: 1300, netto: 1150, miete: 600, heizkosten: 80, mietstufe: '3', vermoegen: 5000, gebJahr: 1944 }, B.sa({ regel: 563, gm: 450, heiz: 60, eink: 1150 })]
+  ];
+  for (const [p, name, state, brief] of FAELLE) {
+    const tag = `${fassung}/${rolle} ${name}`;
+    A.w.__solo.set(state); A.lies(brief); A.bestaetige(p);
+    const schreib = (knopf) => { A.klick(A.$(p + knopf)); return A.$(p + '-wid-text').value; };
+    // 1. Frist läuft (Brief vor 9 Tagen): reiner Widerspruch
+    let t = schreib('-wid-mach');
+    check(`[kb-rb] ${tag}: Frist läuft → Widerspruch ohne „hilfsweise“`, /Widerspruch gegen den/.test(t) && /lege ich[^\n]* Widerspruch gegen den oben genannten Bescheid ein/.test(t) && !/hilfsweise|§ 44 SGB X/.test(t), t.slice(0, 700));
+    check(`[kb-rb] ${tag}: Frist läuft → kein Kasten „Überprüfung beantragen“`, !A.$(p + '-ue-mach'));
+    // 2. Frist vorbei (Bescheid vor 120 Tagen): Widerspruch mit hilfsweise Überprüfung (Betreff und Satz, genau einmal)
+    A.setze(p + '-datum', isoVor(120)); A.$(p + '-datum').dispatchEvent(new A.w.Event('change', { bubbles: true })); await warte(20);
+    const ok = A.d.querySelector('#' + p + '-erg .pp-datum-ok, .pp-datum-ok'); if (ok) A.klick(ok);
+    t = schreib('-wid-mach');
+    check(`[kb-rb] ${tag}: Frist vorbei → Widerspruch mit „${HW_BETREFF}“ im Betreff und dem hilfsweise-Satz (genau einmal)`, t.includes(HW_BETREFF) && t.split(HW_SATZ).length === 2 && /Widerspruch gegen den oben genannten Bescheid ein/.test(t), t.slice(0, 900));
+    // KB-ANTRAG: Antragssatz passt zur Art (Lücke Mutationstest 13.12.2026, widerspruch.js): Profi-Widerspruch „aufzuheben bzw. zu ändern … nachzuzahlen“,
+    // nie „erneute Begutachtung“ (nur Pflege); privat fristwahrend ohne Antrag in richtiger Höhe
+    check(`[kb-antrag] ${tag}: Antragssatz ${rolle === 'profi' ? '„aufzuheben bzw. zu ändern … nachzuzahlen“' : 'fehlt (fristwahrend)'}, keine „erneute Begutachtung“`, (rolle === 'profi') === t.includes('Ich beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.') && !/Begutachtung|zurückzunehmen/.test(t), t.slice(-900));
+    const ue = A.$(p + '-ue-mach');
+    check(`[kb-rb] ${tag}: Frist vorbei → Knopf „Überprüfung beantragen“`, !!ue);
+    // 3. Überprüfungsantrag: kein Widerspruch, kein hilfsweise-Satz
+    if (ue) {
+      t = schreib('-ue-mach');
+      check(`[kb-antrag] ${tag}: Überprüfungsantrag: ${rolle === 'profi' ? '„zurückzunehmen, soweit er rechtswidrig“' : 'kein Antragssatz (fristwahrend)'}, kein „aufzuheben“, keine Begutachtung`, (rolle === 'profi') === t.includes('Ich beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist') && !/aufzuheben bzw\. zu ändern|Begutachtung/.test(t), t.slice(-900));
+      check(`[kb-rb] ${tag}: Überprüfungsantrag → „zu überprüfen (§ 44 SGB X)“, kein Widerspruch, kein hilfsweise-Satz`, /den Bescheid vom \d\d\.\d\d\.\d{4} zu überprüfen \(§ 44 SGB X\)/.test(t) && !t.includes(HW_SATZ) && !/hilfsweise/.test(t) && !/lege ich[^\n]* Widerspruch/.test(t), t.slice(0, 900));
+    }
+    // 4. Brief kam später an (Zugang vor 5 Tagen): Frist läuft wieder → reiner Widerspruch
+    const zg = A.$(p + '-zugang');
+    check(`[kb-rb] ${tag}: Feld „Tag, an dem der Brief wirklich ankam“ da`, !!zg);
+    if (zg) {
+      A.setze(p + '-zugang', isoVor(5)); zg.dispatchEvent(new A.w.Event('change', { bubbles: true })); await warte(20);
+      t = schreib('-wid-mach');
+      check(`[kb-rb] ${tag}: späterer Zugang → Frist läuft, Widerspruch ohne „hilfsweise“`, /Widerspruch gegen den oben genannten Bescheid ein/.test(t) && !/hilfsweise/.test(t), t.slice(0, 700));
+      A.setze(p + '-zugang', ''); zg.dispatchEvent(new A.w.Event('change', { bubbles: true }));
+    }
+    // 5. Zurück auf ein frisches Datum: wieder reiner Widerspruch (nichts vom vorigen Schreiben bleibt)
+    A.setze(p + '-datum', isoVor(9)); A.$(p + '-datum').dispatchEvent(new A.w.Event('change', { bubbles: true })); await warte(20);
+    t = schreib('-wid-mach');
+    check(`[kb-rb] ${tag}: Datum wieder frisch → Widerspruch ohne „hilfsweise“`, !/hilfsweise/.test(t) && /Widerspruch gegen den oben genannten Bescheid ein/.test(t), t.slice(0, 700));
+  }
+  check(`[kb-rb] ${fassung}/${rolle}: keine Skriptfehler`, A.errors.length === 0, A.errors);
 }
 
 // Pflege-Fassung (Sie-Form): Grundsicherung im Alter mit gekürzter Heizung, eigene Angabe „Ihre Angabe“
@@ -280,6 +369,8 @@ async function pflegeLauf(html, rolle, lic) {
   }
   await pflegeLauf(PFLEGE, 'privat');
   await pflegeLauf(T.html(PFLEGE), 'profi', T.gueltig);
+  // KB-RB in der ausgelieferten Fassung Start (Entscheidung David 13.12.2026: nur Start wird ausgeliefert), privat und mit Profi-Lizenz
+  for (const [fassung, html] of [['Start', START]]) { await rbLauf(html, fassung, 'privat'); await rbLauf(T.html(html), fassung, 'profi', T.gueltig); }
   // Pflegeantrag: „Bescheid da“ → Knopf „Bescheid prüfen“ öffnet die Pflege-Prüfung mit dem Datum (Lücke zwischen Bescheid- und Pflege-Kette, 13.12.2026)
   for (const [fassung, html] of [['Voll', VOLL], ['Start', START]]) {
     const A = starte(html); await warte(30);
