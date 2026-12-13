@@ -120,5 +120,6 @@
   "fri.push.heuteMehr": "Astăzi expiră {m} termene.",
   "fri.push.mehr": "Mai multe în SoLo la „Dosarul meu”.",
   "fri.push.kanal": "Termene",
-  "fri.feld.datum.pruefen": "Data scrisorii (citită din scrisoare, de comparat cu scrisoarea)"
+  "fri.feld.datum.pruefen": "Data scrisorii (citită din scrisoare, de comparat cu scrisoarea)",
+  "fri.eigen.vergangen": "Această zi a trecut deja. Verifică data."
 }

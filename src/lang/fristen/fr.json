@@ -120,5 +120,6 @@
   "fri.push.heuteMehr": "{m} délais se terminent aujourd'hui.",
   "fri.push.mehr": "Plus de détails dans SoLo sous « Mon dossier ».",
   "fri.push.kanal": "Délais",
-  "fri.feld.datum.pruefen": "Date de la lettre (lue dans la lettre, à comparer avec la lettre)"
+  "fri.feld.datum.pruefen": "Date de la lettre (lue dans la lettre, à comparer avec la lettre)",
+  "fri.eigen.vergangen": "Ce jour est déjà passé. Vérifie la date."
 }

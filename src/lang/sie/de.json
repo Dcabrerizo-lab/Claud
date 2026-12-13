@@ -615,5 +615,6 @@
   "kw.imp.ds.rs": "Datenschutz: Ab jetzt ist Ihre Stelle für diese Angaben verantwortlich. Sagen Sie der Person, wie Sie damit umgehen.",
   "kw.imp.ok.fremd": "Enthält Text in einer anderen Sprache. Der Hinweis steht auch oben im Eintrag.",
   "kw.ft.name": "Name des Eintrags",
-  "kw.imp.typ.rs": "Angaben, die eine ratsuchende Person ausgefüllt hat (am {datum})."
+  "kw.imp.typ.rs": "Angaben, die eine ratsuchende Person ausgefüllt hat (am {datum}).",
+  "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Bitte prüfen Sie das Datum."
 }

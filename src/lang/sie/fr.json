@@ -697,5 +697,6 @@
   "kw.aus.link": "Vous avez tout rempli ? Transmettez vos données à votre service de conseil.",
   "kw.imp.t.rs": "Une personne qui demande conseil vous a donné ses données en fichier SoLo ou en code QR ? Ouvrez-le ici. Une nouvelle entrée est créée, rien n’est écrasé.",
   "kw.imp.sprache": "Rempli en {sprache}. Tout est affiché dans la langue de votre appli.",
-  "kw.imp.ds.rs": "Protection des données : désormais votre service est responsable de ces données. Dites à la personne comment vous les traitez."
+  "kw.imp.ds.rs": "Protection des données : désormais votre service est responsable de ces données. Dites à la personne comment vous les traitez.",
+  "fri.eigen.vergangen": "Ce jour est déjà passé. Vérifiez la date."
 }

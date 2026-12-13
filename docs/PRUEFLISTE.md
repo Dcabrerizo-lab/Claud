@@ -1090,3 +1090,15 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form). Tests: test/t
 | Erststart-Hinweis: Startseite ganz, auf Unterseiten nach dem ersten Wechsel nur eine Zeile (first.kurz, ohne Anrede) mit „Verstanden“ | ✓ | `reife-hinweis` |
 | „Das gibt es bei Pflegegrad X“ zugeklappt höchstens 250 Wörter: Vertretung und Tagespflege unter „Weitere Leistungen“, kein doppeltes „Budget: Die Pflegekasse bezahlt“ über „Kein Geld aufs Konto“; Beträge unverändert | ✓ | `reife-pu-kurz` |
 | Pflege-App, Briefkacheln Rentenversicherung und Versorgungsamt: kurze Unterzeile ohne „ZBFS“, Erklärung auf der Folgeseite (sux.briefe.rv.erkl, sux.briefe.va.erkl) | ✓ | `reife-kachel` |
+
+## Prüfvermerk (13.12.2026) – Prozessketten Leistungs-Check und Brief bekommen (Marken `kette-check`, `kette-brief`)
+
+Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form; „Meine Anträge“ gibt es dort nicht). Tests: test/test-kette-check.js, test/test-kette-brief.js (Bedienung am Stück, JSDOM).
+
+| Regel | Status | Test |
+|---|---|---|
+| Frist aus „Brief bekommen“ speichert die bestätigte Stelle: zwei Anhörungen verschiedener Stellen mit demselben Tag bleiben beide (vorher Dublette, zweite Frist verloren), Titel „Termin bei Jobcenter“ statt „Termin bei Stelle“ | ✓ | `kette-brief` |
+| Eigene Frist mit einem Tag in der Vergangenheit wird mit Fehler am Feld abgelehnt (Tippfehler im Jahr), heute ist erlaubt | ✓ | `kette-brief` |
+| Meine Anträge, Bescheid mit abgelaufener Widerspruchsfrist: „Frist abgelaufen (ausgerechnet)“ mit Rat zur Beratung, kein „musst du dich bis … wehren“, kein „Frist merken“ | ✓ | `kette-check` |
+| Kette Check: Frage für Frage, Zurück ohne Verlust, PLZ mit zwei Orten → zuständige Stelle zum gewählten Ort, Wechsel „Alles auf einer Seite“ ohne Verlust, Antragsmappe, Stand setzen (Zukunft abgelehnt), Frist merken → Fristen-Seite, Arabisch, Angaben löschen | ✓ | `kette-check` |
+| Kette Brief: Mitwirkung (ab Briefdatum „Ungefähr“), Anhörung (fester Tag), Termin, ohne Datum („Datum fehlt“), Dauer endet am Feiertag → nächster Werktag, Mahnbescheid, Inkasso, Rente, Formular, Betriebskosten, Kostensenkung, Erledigt/Entfernen/Rückgängig, Erinnerung beim Öffnen, Später, Arabisch | ✓ | `kette-brief` |

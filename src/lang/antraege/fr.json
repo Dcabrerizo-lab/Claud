@@ -45,5 +45,6 @@
   "ant.mappe": "Vers le dossier de demande",
   "ant.n.abschicken": "Envoyer la demande : {name}",
   "ant.n.nachfragen": "Pas de réponse depuis longtemps : {name}",
-  "f.onlineLink": "Ouvrir la demande en ligne"
+  "f.onlineLink": "Ouvrir la demande en ligne",
+  "ant.wid.vorbei": "Le délai pour un recours a expiré le {datum} (calculé). Un service de conseil peut vérifier si la décision peut encore être modifiée."
 }

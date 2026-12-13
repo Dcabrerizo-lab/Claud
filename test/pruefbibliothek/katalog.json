@@ -3542,6 +3542,48 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-kette-check",
+   "bereich": "Bedienung",
+   "pruefung": "Prozesskette Leistungs-Check → Ergebnis → Karte → Antragsmappe → Meine Anträge → Bescheid → Frist merken → Fristen, über die Bedienung (Zurück ohne Verlust, Wegwechsel, PLZ mit zwei Orten, abgelaufene Widerspruchsfrist, Arabisch)",
+   "herkunft": "Prüfung Prozessketten 13.12.2026 (Vorgabe David: jeder Ablauf am Stück)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-check.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-kette-brief",
+   "bereich": "Bedienung",
+   "pruefung": "Prozesskette Brief bekommen → Frist merken → Fristen-Seite → Als Nächstes → Erinnerung beim Öffnen für alle Briefarten außer Bescheid-Prüfung und Pflege (eingebaute Fehler: zwei Fristen am selben Tag, ohne Datum, Feiertag, Termin vorbei, eigene Frist in der Vergangenheit)",
+   "herkunft": "Prüfung Prozessketten 13.12.2026 (Vorgabe David: jeder Ablauf am Stück)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-brief.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
   }
  ]
 }
