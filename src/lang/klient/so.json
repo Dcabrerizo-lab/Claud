@@ -169,9 +169,9 @@
   "kw.ft.schreiben": "Racfaanno ({n})",
   "kw.schreiben.h": "Racfaanno",
   "kw.schreiben.st": "{n} la kaydiyay – arag, daabac ama wadaag",
-  "kw.schreiben.bs": "Racfaan ka dhan ah go'aanka lacagta taageerada aasaasiga ah",
-  "kw.schreiben.ga": "Racfaan ka dhan ah go'aanka taageerada aasaasiga ah ee gabowga",
-  "kw.schreiben.wg": "Racfaan ka dhan ah go'aanka gargaarka guriga",
-  "kw.schreiben.kz": "Racfaan ka dhan ah go'aanka kabka carruurta",
+  "kw.schreiben.bs": "Racfaan ka dhan ah go'aanka lacagta taageerada aasaasiga ah (Grundsicherungsgeld)",
+  "kw.schreiben.ga": "Racfaan ka dhan ah go'aanka taageerada aasaasiga ah ee gabowga (Grundsicherung im Alter)",
+  "kw.schreiben.wg": "Racfaan ka dhan ah go'aanka gargaarka guriga (Wohngeld)",
+  "kw.schreiben.kz": "Racfaan ka dhan ah go'aanka kabka carruurta (Kinderzuschlag)",
   "kw.schreiben.pf": "Racfaan ka dhan ah go'aanka daryeelka"
 }

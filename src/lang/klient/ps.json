@@ -169,9 +169,9 @@
   "kw.ft.schreiben": "اعتراضونه ({n})",
   "kw.schreiben.h": "اعتراضونه",
   "kw.schreiben.st": "{n} خوندي شوي – وګورئ، چاپ یې کړئ یا یې شریک کړئ",
-  "kw.schreiben.bs": "د اساسي تامین مرستې پر پرېکړې اعتراض",
-  "kw.schreiben.ga": "په زوړوالي کې د اساسي تامین پر پرېکړې اعتراض",
-  "kw.schreiben.wg": "د کور مرستې پر پرېکړې اعتراض",
-  "kw.schreiben.kz": "د ماشوم د اضافي مرستې پر پرېکړې اعتراض",
+  "kw.schreiben.bs": "د اساسي تامین مرستې پر پرېکړې اعتراض (Grundsicherungsgeld)",
+  "kw.schreiben.ga": "په زوړوالي کې د اساسي تامین پر پرېکړې اعتراض (Grundsicherung im Alter)",
+  "kw.schreiben.wg": "د کور مرستې پر پرېکړې اعتراض (Wohngeld)",
+  "kw.schreiben.kz": "د ماشوم د اضافي مرستې پر پرېکړې اعتراض (Kinderzuschlag)",
   "kw.schreiben.pf": "د پاملرنې پر پرېکړې اعتراض"
 }

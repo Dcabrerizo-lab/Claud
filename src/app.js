@@ -1292,9 +1292,17 @@
     $('hilfeTechnikT').textContent = t('hilfe.fehler.technik', { n: String(SKRIPTFEHLER.length) });
     $('hilfeFehlerMail').setAttribute('href', fehlerMail());
   }
+  // Technische Angaben für „Fehler melden“ (Qualitätstor Punkt 12, David 13.12.2026): Seite, Bildschirm, Modus, System – nie Eingaben oder Namen
+  function fehlerTechnik() {
+    var seite = typeof aktAnsicht === 'string' ? aktAnsicht : '?', u = document.querySelector('.ansicht:not([hidden]) .unterseite:not([hidden])[data-seite]');
+    if (u) seite += ' › ' + u.getAttribute('data-seite');
+    var sys = ''; try { var ua = String(navigator.userAgent || ''), m = /Android [\d.]+|iPhone OS [\d_]+|iPad; CPU OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+|Linux/.exec(ua); sys = m ? m[0].replace(/_/g, '.') : ''; } catch (e) {}
+    var b = ''; try { b = window.innerWidth + '×' + window.innerHeight + (window.devicePixelRatio ? ' @' + window.devicePixelRatio : ''); } catch (e) {}
+    return '\nSeite: ' + seite + '\nBildschirm: ' + b + ($('app') && $('app').classList.contains('big') ? ' (große Schrift)' : '') + '\nBeratungsmodus: ' + (beratung ? 'an' : 'aus') + (sys ? '\nSystem: ' + sys : '');
+  }
   function fehlerMail() {
     var body = 'SoLo ' + APPVERSION + (UMFANG !== 'voll' ? ' (' + UMFANG + ')' : '') + (VAR_PFLEGE ? ' (Pflege)' : '') + '\nPlattform: ' + plattform() +
-      '\nSprache: ' + lang + (lang === 'de' && einfachSprache ? ' (Einfache Sprache)' : '') + '\nDatum: ' + today() + '\n\n' + t('hilfe.fehler.vorlage') + '\n\n\n';
+      '\nSprache: ' + lang + (lang === 'de' && einfachSprache ? ' (Einfache Sprache)' : '') + '\nDatum: ' + today() + fehlerTechnik() + '\n\n' + t('hilfe.fehler.vorlage') + '\n\n\n';
     if (SKRIPTFEHLER.length && $('hilfeTechnik') && $('hilfeTechnik').checked) body += 'Technik:\n' + SKRIPTFEHLER.join('\n') + '\n';
     return 'mailto:' + KONTAKT + '?subject=' + encodeURIComponent((VAR_PFLEGE ? 'SoLo Pflege' : 'SoLo') + ': Fehler melden (' + APPVERSION + ')') + '&body=' + encodeURIComponent(body);
   }
@@ -5490,8 +5498,9 @@
       var a = state['egArt' + i];
       return { betrag: betrag, plus: a === 'plus' ? true : a === 'basis' ? false : null, kinder: state.baby === 'da' ? Math.min(3, Math.max(1, Number(state.egKinder) || 1)) : 1 };
     };
-    var erw = [{ alter: alter, brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1) }];
-    if (state.adults === 2) erw.push({ alter: '', brutto: zahlOderLeer(state.ek2Brutto), netto: zahlOderLeer(state.ek2Netto), eg: egVon(2) });
+    // art: Art des Einkommens aus dem Check (lohn, rente, alg, …), damit die Bescheid-Prüfung Rente nicht als Lohn rechnet (Prozesstest 13.12.2026)
+    var erw = [{ alter: alter, brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1), art: state.ek1Art || '' }];
+    if (state.adults === 2) erw.push({ alter: '', brutto: zahlOderLeer(state.ek2Brutto), netto: zahlOderLeer(state.ek2Netto), eg: egVon(2), art: state.ek2Art || '' });
     var kinder = [], u6 = state.kidsU6 || 0, k14 = state.kids14 || 0, rest = Math.max(0, (state.kids || 0) - u6 - k14), i;
     for (i = 0; i < u6; i++) kinder.push({ alter: '', gruppe: 'u6' });
     for (i = 0; i < rest; i++) kinder.push({ alter: '', gruppe: state.kidsAlter ? '6bis13' : '' });
@@ -5589,7 +5598,7 @@
       $('elPasteBox').hidden = true; $('elPaste').setAttribute('aria-expanded', 'false');
       var r = BriefLesen.lies(roh, abs, { foto: !!(elQuelle && elQuelle.foto) }); r.unterart = BriefLesen.unterart ? BriefLesen.unterart(text) : null; r.ohneBelehrung = BriefLesen.ohneBelehrung ? BriefLesen.ohneBelehrung(text) : false; // Hinweis Jahresfrist (erweiterungen/vorschau.js RB_FEHLT)
       if (abs === 'pk') {
-        $('pf-text').value = text; $('pf-lesen').click(); briefFormular();
+        $('pf-text').value = text; $('pf-lesen').click(); if (window.PruefpaketPflege && window.PruefpaketPflege.kopf) window.PruefpaketPflege.kopf(r); briefFormular();
         // Brief ohne Bewertungen (Ablehnung ohne Punkte, Widerspruchsbescheid): nicht „Bewertungen stehen unten“ melden (Verkaufsprüfung Pflege 05.12.2026, Fund 3)
         var pkN = window.PruefpaketPflege && window.PruefpaketPflege.gelesen ? window.PruefpaketPflege.gelesen() : null;
         elNachricht(pkN === 0 ? t('el.erkanntOhne', { titel: ppEin(r.titel) }) : t('el.erkanntPk', { titel: ppEin(r.titel) }), pkN !== 0);
@@ -5628,7 +5637,7 @@
       var fr = art === 'kg' ? null : BriefLesen.frist(text, art);
       if (fr) { var q = document.createElement('p'); q.className = 'frist frist-wann'; q.setAttribute('role', 'note'); q.textContent = t(art === 'termin' && BriefLesen.terminMitZeile && BriefLesen.terminMitZeile(text) ? 'el.termin' : 'el.frist', { frist: BriefLesen.fristLesbar ? BriefLesen.fristLesbar(fr) : fr }); $('elErg').appendChild(q); } // Frist-Muster ganz oben
       else if (art !== 'kg') { var kq = document.createElement('p'); kq.className = 'note'; kq.textContent = t('el.keineFrist'); d.appendChild(kq); }
-      var fk = fr && window.FristenOrdner ? FristenOrdner.briefKnopf(text, art) : null; if (fk) d.appendChild(fk); // nur auf Knopfdruck merken
+      var fk = fr && window.FristenOrdner ? FristenOrdner.briefKnopf(text, art, abs) : null; if (fk) d.appendChild(fk); // nur auf Knopfdruck merken
       if (art === 'kg' && window.PruefpaketFrist) window.PruefpaketFrist.monat(d, { datum: BriefLesen.lies(text, null).datum, stelle: 'fk', text: text, einspruch: true });
       $('elErg').appendChild(d);
     }
@@ -5779,7 +5788,9 @@
       empfaenger: function (id) { return ANTRAG[id] ? empfZeilen(id) : []; },
       absender: absender,
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
-      mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); }
+      mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); },
+      // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
+      bescheid: function (art, datum) { oeffneVon('briefe', false); briefOeffnen(art); if (datum && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum); }
     });
   }
   // Schulden-Liste (src/schulden.js): je Vorgang (lotse.schulden in Vorgaenge.DATEN), mit PIN verschlüsselt, kopiert und gelöscht.

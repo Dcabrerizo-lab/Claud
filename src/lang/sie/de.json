@@ -619,5 +619,8 @@
   "sl.hilfe.1": "Suche nach Postleitzahl: meine-schulden.de → „Hilfe finden“ (Bundesarbeitsgemeinschaft Schuldnerberatung, BAG-SB). Dort können Sie einen Umkreis wählen und nach „kostenfrei“, P-Konto-Bescheinigungen oder Insolvenzberatung filtern.",
   "sl.hilfe.2": "Bekommen Sie Grundsicherungsgeld (früher Bürgergeld)? Das Jobcenter kann Ihnen eine Schuldnerberatung vermitteln oder bezahlen, wenn sie Ihnen hilft, Arbeit zu finden oder zu behalten (kein fester Anspruch). Fragen Sie Ihre Ansprechperson.",
   "sl.hilfe.3": "Bekommen Sie Sozialhilfe oder Grundsicherung im Alter? Ist eine Schuldnerberatung nötig, muss das Sozialamt Sie darauf hinweisen und dabei unterstützen. Angemessene Kosten soll es übernehmen, wenn die Notlage sonst nicht zu überwinden ist. In anderen Fällen kann es sie übernehmen.",
-  "sl.hilfe.5": "Ist es dringend (Räumung, Strom- oder Gassperre, Haft, Konto gesperrt)? Sagen Sie das gleich beim ersten Anruf. Dann kann die Stelle schon vor der eigentlichen Beratung helfen."
+  "sl.hilfe.5": "Ist es dringend (Räumung, Strom- oder Gassperre, Haft, Konto gesperrt)? Sagen Sie das gleich beim ersten Anruf. Dann kann die Stelle schon vor der eigentlichen Beratung helfen.",
+  "pb.eigen": "Ihre Angabe: {wert}",
+  "pb.eigen.t": "Ihre eigene Angabe und der Betrag im Bescheid sind verschieden. Nehmen Sie Ihre Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.",
+  "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Bitte prüfen Sie das Datum."
 }

@@ -66,7 +66,10 @@ const PflegeAssistent = (function () {
     for (const [id, w] of Object.entries(a.m5 || {})) if (!a.m5Hilfe || a.m5Hilfe[id]) m5[id] = w;
     if (a.stufen['5.16'] != null) m5['5.16'] = a.stufen['5.16'];
     const stufen = {};
-    for (const [id, v] of Object.entries(a.stufen)) if (id !== '5.16' && a.vor[+id.split('.')[0]] === true && !(saeugling(a) && /^[126]\./.test(id))) stufen[id] = v;
+    // Nicht gefragte Antworten fallen weg, damit kein alter Wert als Abweichung zum Gutachten auftaucht (Prozesstest 13.12.2026):
+    // Kinder bis 18 Monate ohne Bereiche 1, 2, 4, 6 (zählen nicht, pflege.js); 4.11/4.12 nur mit der passenden Inkontinenz-Antwort
+    const inkWeg = (id) => (id === '4.11' && !a.inkontinenz.harn) || (id === '4.12' && !a.inkontinenz.stuhl);
+    for (const [id, v] of Object.entries(a.stufen)) if (id !== '5.16' && a.vor[+id.split('.')[0]] === true && !(saeugling(a) && /^[1246]\./.test(id)) && !inkWeg(id)) stufen[id] = v;
     const bk = a.bk === true && (saeugling(a) || a.vor[1] === true);
     return { stufen, m5: a.vor[5] === true ? m5 : {}, inkontinenz: a.vor[4] === true ? a.inkontinenz : { harn: false, stuhl: false }, k4K: a.vor[4] === true && a.k4K, bedarfskonstellation: bk,
       alterJahre: a.alterJahre, alterMonate: a.alterMonate, pgBescheid: pgAktuell == null ? '' : pgAktuell };

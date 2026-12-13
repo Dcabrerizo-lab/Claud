@@ -66,7 +66,7 @@ const BescheidKiZ = (function () {
     return { eltern: ad, kinder: nk, regel, mehrAE, wohnanteil: anteil, wohnEltern, bedarf, einkEltern, arbeit: c2(arbeit), anderes: c2(anderes), minderung, ueber, jeKind, summeKinder, kiz, kizBis, minijob, minijobBis: mjS.bis, mindestOk: brutto >= minEink, minEink, max: R.kiz.max };
   }
 
-  // e = { ...f, bescheid: { bedarf, einkommen, kiz } } (Monat; kiz = Kinderzuschlag aller Kinder zusammen)
+  // e = { ...f, bescheid: { bedarf, einkommen, kiz, wohnkosten } } (Monat; kiz = Kinderzuschlag aller Kinder zusammen)
   function pruefe(e, Rules) {
     const r = rechne(e, Rules), b = e.bescheid || {};
     const leer = (v) => v == null || v === '';
@@ -75,6 +75,14 @@ const BescheidKiZ = (function () {
       const diff = c2(r.bedarf - z(b.bedarf)), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'bedarf', name: 'Bedarf der Eltern', erwartet: r.bedarf, bescheid: z(b.bedarf), diff, wirkung: w, recht: '§ 6a Abs. 5 BKGG',
         grund: w === 'zuWenig' ? `Der Bedarf der Eltern besteht aus den Regelbedarfen (${eur(r.regel)})${r.mehrAE ? `, dem Mehrbedarf für Alleinerziehende (${eur(r.mehrAE)})` : ''} und dem Wohnkostenanteil der Eltern (${Math.round(r.wohnanteil * 100)} % von ${eur(z(e.wohnkosten))} = ${eur(r.wohnEltern)}). Zusammen ${eur(r.bedarf)}, im Bescheid nur ${eur(z(b.bedarf))}.` : null });
+    }
+    // Eigene Wohnkosten (Miete mit Heizung) gegen die im Bescheid angesetzten (b.wohnkosten); die eigene Angabe kommt nie aus dem Bescheid
+    // (Prozesstest 13.12.2026). Prüffragen an die Beratung in „fragen“, nicht im Grund.
+    if (!leer(b.wohnkosten) && z(e.wohnkosten) > 0) {
+      const diff = c2(z(e.wohnkosten) - z(b.wohnkosten)), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
+      posten.push({ key: 'wohn', name: 'Wohnkosten (Miete mit Heizung)', erwartet: c2(z(e.wohnkosten)), bescheid: z(b.wohnkosten), diff, wirkung: w, recht: '§ 6a Abs. 5 BKGG', eigen: true,
+        grund: w === 'pruefen' ? `Im Bescheid sind Wohnkosten von ${eur(z(b.wohnkosten))} berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen ${eur(z(e.wohnkosten))}. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).` : null,
+        fragen: w === 'pruefen' ? ['Liegen der Familienkasse Mietvertrag und Nachweis der Heizkosten vor?', 'Hat die Familienkasse die Wohnkosten auf einen angemessenen Betrag begrenzt, und ist das nachvollziehbar begründet?'] : null });
     }
     if (!leer(b.einkommen)) {
       const diff = c2(z(b.einkommen) - r.einkEltern), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';

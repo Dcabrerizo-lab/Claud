@@ -12,6 +12,7 @@ noch ein Mensch oder Prüf-Agent tun muss. Grundlage ist die **Prüfpyramide nac
 | Wochenlauf | `.github/workflows/pruefbibliothek.yml` („Prüfbibliothek“), sonntags 05:43 UTC und von Hand |
 | Werkzeug (Bericht, Rest-Prüfauftrag, Zählung) | `tools/pruefbibliothek.js` |
 | Befund | Issue mit Label `pruefung-bibliothek` (zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung) |
+| Landkarte (Funktionen und Abläufe mit Test) | `tools/landkarte.js`, Abläufe `docs/ABLAEUFE.md`, Bericht `docs/LANDKARTE.md` + `test/pruefbibliothek/landkarte.json`, Test `test/test-landkarte.js` (Marke `landkarte`) |
 
 ## Der Katalog in Zahlen (12.12.2026)
 
@@ -78,6 +79,20 @@ welcher Test oder Job rot war (bei Testlisten die genaue Zeile).
 | Automatisch auf GitHub | Macht Claude in der Sitzung | Macht David |
 |---|---|---|
 | alle Einträge „automatisch“ (Stufe 1), z. B. Rechnen gegen unabhängige Referenz und amtliche Rechner, Fallbibliothek, Fristen und Rechtsbehelfe, Pflegegrad, Sprachen (Zahlen, Vollständigkeit, Sie-Form), Sicherheit, Netzmitschnitt, Bildvergleich, Store-Texte | Befunde abarbeiten (rote Prüfungen, `pruefung-*`-Issues); Gesetzes-Wächter lokal für ~220 Normen (wöchentlich); PVOG-PR anlegen; überlebende Mutationen in Fälle umsetzen; Prüf-Agenten beauftragen (Opus je PR, Fable Recht, Opus Urteilsfragen) | echte Geräte (Punkt 16), Nutzertest mit 3–5 Personen (Punkt 17), Store-Vorprüfung (Punkt 18), Muttersprachler, Verträge/Anwalt, Freigabe der Fallbibliothek |
+
+## Landkarte: Sind wirklich alle Funktionen und Abläufe getestet? (13.12.2026)
+
+Auftrag David: „Wie kann man sicher sein, dass wirklich alle Fehler gefunden werden?“ – Qualitätstor Punkt 1 (CLAUDE.md): Landkarte zu 100 % mit Test.
+
+| Was | Wie |
+|---|---|
+| Funktionen | `tools/landkarte.js` liest die drei Builds und den Quelltext: Ansichten, Unterseiten, Startkacheln, Knöpfe/Felder mit id (auch dynamisch erzeugte aus `src/*.js`, `erweiterungen/*.js`), Briefarten, Leistungen (`test/karten.js`), Brief-Erweiterungen – je Fassung, ausgeblendete Bereiche zählen nicht |
+| getestet | id bzw. Schlüssel steht in einer Testdatei, die wirklich läuft (Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Allgemeine Klicktests (Zufall, Klick-Vollabdeckung) zählen nicht |
+| Abläufe | `docs/ABLAEUFE.md`: jede Nutzerreise mit Rollen (privat/berater/weitergabe), Fassungen und dem Test, der sie **am Stück** abdeckt (`[marke]` oder Datei; `fehlt`) |
+| Bericht | `node tools/landkarte.js --schreiben` → `docs/LANDKARTE.md` (Prozent je Fassung und Bereich, größte Lücken, Liste ohne Test); der Wochenbericht zeigt beide Prozentwerte mit Ampel (🟢 100 %, 🟡 darunter, 🔴 unter der Schwelle) |
+| Schwelle | `SCHWELLE` in `tools/landkarte.js`: zurzeit 0 (nur melden). Für das Qualitätstor auf 100 stellen – dann wird `test/test-landkarte.js` rot, sobald etwas ohne Test dazukommt |
+
+Grenze: Die Landkarte misst, ob ein Test eine Funktion **anspricht**, nicht ob er sie richtig prüft. Das misst die Mutationsquote (Qualitätstor Punkt 3).
 
 ## Rest-Prüfauftrag für Prüf-Agenten
 

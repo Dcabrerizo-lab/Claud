@@ -45,5 +45,7 @@
   "ant.mappe": "=",
   "ant.n.abschicken": "=",
   "ant.n.nachfragen": "Das Amt antwortet lange nicht: {name}",
-  "f.onlineLink": "Antrag im Internet stellen"
+  "f.onlineLink": "Antrag im Internet stellen",
+  "ant.bescheid": "=",
+  "ant.wid.vorbei": "Die Zeit für einen Widerspruch war bis {datum}. Diese Zeit ist vorbei. Eine Beratungsstelle hilft. Sie prüft, ob man den Bescheid noch ändern kann."
 }

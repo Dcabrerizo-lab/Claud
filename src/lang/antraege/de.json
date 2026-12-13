@@ -45,5 +45,7 @@
   "ant.mappe": "Zur Antragsmappe",
   "ant.n.abschicken": "Antrag abschicken: {name}",
   "ant.n.nachfragen": "Lange keine Antwort: {name}",
-  "f.onlineLink": "Online-Antrag öffnen"
+  "f.onlineLink": "Online-Antrag öffnen",
+  "ant.bescheid": "Bescheid prüfen",
+  "ant.wid.vorbei": "Die Frist für einen Widerspruch ist am {datum} abgelaufen (ausgerechnet). Eine Beratungsstelle kann prüfen, ob sich am Bescheid noch etwas ändern lässt."
 }

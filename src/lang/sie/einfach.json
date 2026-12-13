@@ -698,5 +698,8 @@
   "sl.hilfe.1": "Suchen Sie im Internet: meine-schulden.de. Geben Sie Ihre Post-Leitzahl ein. Dann sehen Sie Beratungs-Stellen in Ihrer Nähe.",
   "sl.hilfe.2": "Bekommen Sie Geld vom Jobcenter? Dann fragen Sie dort nach Schuldner-Beratung. Das Jobcenter kann sie bezahlen.",
   "sl.hilfe.3": "Bekommen Sie Geld vom Sozial-Amt? Dann fragen Sie dort nach Schuldner-Beratung.",
-  "sl.hilfe.5": "Ist es dringend? Sagen Sie das sofort am Telefon."
+  "sl.hilfe.5": "Ist es dringend? Sagen Sie das sofort am Telefon.",
+  "pb.eigen": "Ihre Angabe: {wert}",
+  "pb.eigen.t": "Ihre Angabe und der Betrag im Bescheid sind nicht gleich. Nehmen Sie Ihre Unterlagen mit zur Beratung. Zum Beispiel: Mietvertrag und Heizkosten-Abrechnung.",
+  "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Schauen Sie das Datum noch einmal an."
 }

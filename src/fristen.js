@@ -438,19 +438,20 @@ var FristenOrdner = (function () {
   // „Ab Datum dieses Schreibens“: kein Feld „bekommen am“, nur „Datum des Briefs“.
   // Dauer („innerhalb von zwei Wochen“): Das Briefdatum steht vorausgefüllt im Feld „Datum des Briefs (… bitte prüfen)“; gerechnet wird
   // nur mit dem Feld, nie still mit dem erkannten Datum (Verkaufsprüfung 03.12.2026: Frist erst nach Bestätigung des Briefdatums).
-  function briefKnopf(text, art) {
+  // stelle: bestätigter Absender aus „Brief bekommen“ ('jc', 'fk' …). Ohne Stelle sahen zwei Anhörungen verschiedener Stellen mit demselben
+  // Tag wie eine Dublette aus (zweite Frist ging verloren, Prüfung Prozessketten 13.12.2026) und der Titel hieß „Termin bei Stelle“.
+  function briefKnopf(text, art, stelle) {
     var probe = ausBrief(text, art, null);
     if (!probe) return null;
-    var b = probe.basis;
+    var b = probe.basis, st = STELLEN.indexOf(stelle) >= 0 && stelle !== 'andere' ? stelle : null;
+    var fertig = function (e) { if (e) { e.quelle = 'brief'; delete e.zeile; if (st) e.stelle = st; } return e; };
     if (b.fest) {
       return knopf(function (wert) {
-        var e = ausBrief(text, art, null, { fest: wert });
-        if (e) { e.quelle = 'brief'; delete e.zeile; } return e;
+        return fertig(ausBrief(text, art, null, { fest: wert }));
       }, { feld: 'fest', wert: b.fest, zeile: probe.zeile });
     }
     return knopf(function (wert, datum) {
-      var e = ausBrief(text, art, b.abBrief ? null : wert, { datumFest: datum });
-      if (e) { e.quelle = 'brief'; delete e.zeile; } return e;
+      return fertig(ausBrief(text, art, b.abBrief ? null : wert, { datumFest: datum }));
     }, { feld: b.abBrief ? null : 'erhalten', datumFeld: true, datumWert: b.datum, zeile: probe.zeile });
   }
 
@@ -549,6 +550,12 @@ var FristenOrdner = (function () {
         // Fehler am Feld (GOV.UK); fehlen beide Angaben: Zusammenfassung oben im Formular mit Sprunglinks (src/bausteine.js)
         if (!window.Bausteine) { m.textContent = t('fri.eigen.fehlt'); (titelSauber(i1.value) ? i2 : i1).focus(); return; }
         Bausteine.fehlerListe(f, [!titelSauber(i1.value) && { feld: i1, text: t('fri.eigen.fehlt'), link: t('fri.eigen.titel') }, !gueltigerTag(i2.value) && { feld: i2, text: t('fri.eigen.fehlt'), link: t('fri.eigen.bis') }]);
+        return;
+      }
+      // Tag in der Vergangenheit: fast immer ein Tippfehler (z. B. falsches Jahr); nicht still als „abgelaufen“ speichern (Prüfung Prozessketten 13.12.2026)
+      if (i2.value < heute()) {
+        if (!window.Bausteine) { m.textContent = t('fri.eigen.vergangen'); i2.focus(); return; }
+        Bausteine.fehlerListe(f, [{ feld: i2, text: t('fri.eigen.vergangen'), link: t('fri.eigen.bis') }]);
         return;
       }
       var r = hinzuIntern({ art: 'eigen', titel: i1.value, bis: i2.value, quelle: 'hand' });
