@@ -4836,7 +4836,7 @@
   {
    "id": "bl-blaetter-vorgang",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Offene Blätter beim Vorgangswechsel: Kontoauszug, Ausfüllhilfe, Antragsmappe, Suche, Hilfe × Vorgang wechseln, neuer Vorgang, „Mein Ordner“, Angaben löschen, alles löschen, Sperre → Blatt zu, kein Inhalt des vorigen Vorgangs, keine Meldung „Werte übernommen“; zweite Sicherung: Kontoauszug übernimmt nie in einen anderen Vorgang, Ausfüllhilfe zeichnet dort nicht neu; blaetterZu() kennt alle Blätter, läuft auch bei Sperre und Ansicht für Ratsuchende",
+   "pruefung": "Offene Blätter beim Vorgangswechsel: Kontoauszug, Ausfüllhilfe, Antragsmappe, Suche, Hilfe × Vorgang wechseln, neuer Vorgang, „Mein Ordner“, Angaben löschen, alles löschen, Sperre → Blatt zu, kein Inhalt des vorigen Vorgangs, keine Meldung „Werte übernommen“; zweite Sicherung: Kontoauszug übernimmt nie in einen anderen Vorgang, Ausfüllhilfe zeichnet dort nicht neu; blaetterZu() kennt alle Blätter (auch Schulden-Druckblatt und Berater-Startseite „Fälle“: Suche/Formular „Neuer Fall“), läuft auch bei Sperre und Ansicht für Ratsuchende; Quelltext-Suche: jede Stelle, die ein Blatt öffnet (#app Klasse pm), braucht ihr Gegenstück in blaetterZu(), sonst rot",
    "herkunft": "Opus-Prüfer 13.12.2026 (Funde 1, 2, 5; ernst)",
    "art": "automatisch",
    "risiko": "hoch",

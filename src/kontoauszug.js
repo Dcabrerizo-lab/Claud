@@ -261,6 +261,9 @@ var Kontoauszug = (function () {
     'pflegegeld', 'pflegekasse', 'pflegegrad', 'pflegeversicherung', 'krankenkasse', 'krankenversicherung', '\\baok\\b', '\\btk\\b', 'techniker',
     '\\bbarmer', '\\bdak\\b', '\\bikk\\b', '\\bbkk\\b', '\\bkkh\\b', '\\bhkk\\b', 'versorgungsamt', 'blindengeld', 'blindenhilfe', 'eingliederungshilfe',
     '\\bbeihilfe', 'gesundheitsamt', 'schwerbehindert', 'sozialstation',
+    // Arzt-Komposita (Hausarzt, Facharzt, Kinderarzt …; nicht „Schwarztee“), Praxen und weitere Gesundheitsberufe (Nachprüfung 13.12.2026)
+    '(?:^|[^w])arzt', '\\bpraxis', 'gemeinschaftspraxis', '\\bmvz\\b', 'orthopaed', '\\bhno\\b', 'hebamme', 'zahnklinik', 'kieferchirurg',
+    '\\bev\\.?-? ?luth', 'dekanat',
     // Religion und Weltanschauung
     'kirche', 'kirchgeld', 'pfarr', 'bistum', 'dioezese', 'diozese', 'moschee', 'synagoge', 'juedische gemeinde', 'islamisch', 'kollekte', 'zakat', 'ditib',
     'evangelisch', 'katholisch', '\\bevang\\b', '\\bev\\.', '\\bkath\\b', 'caritas', 'diakonie', 'diakonisch', 'neuapostol', 'zeugen jehovas', 'freikirch', 'gemeindebeitrag', 'humanistischer verband',

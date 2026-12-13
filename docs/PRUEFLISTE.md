@@ -1235,8 +1235,8 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 
 | Regel | Status | Test |
 |---|---|---|
-| Fehlerart „Offene Blätter beim Vorgangswechsel“ (ernst): jedes Blatt × jeder Auslöser schließt, nichts vom vorigen Vorgang sichtbar, Meldung „Werte übernommen“ geleert; Kontoauszug übernimmt nie in einen anderen Vorgang, Ausfüllhilfe zeichnet dort nicht neu | ✓ | `blaetter-vorgang` |
-| Art.-9-Filter ergänzt: Pflegegeld/Pflegekasse/Pflegegrad, Kranken- und Pflegekassen, Versorgungsamt, Blinden-/Eingliederungshilfe, Beihilfe, Gesundheitsamt, Caritas, Diakonie, evang./ev./kath.; Eingänge nur als Betrag mit Datum ohne Text, Ausgaben weg; Gegenprobe Straßennamen, Firmen, politische Gemeinde, Knappschaft-Rente | ✓ | `kto-art9b` |
+| Fehlerart „Offene Blätter beim Vorgangswechsel“ (ernst): jedes Blatt (auch Schulden-Druckblatt, Berater-Startseite) × jeder Auslöser schließt; Quelltext-Suche findet neue Blätter ohne Eintrag in blaetterZu(), nichts vom vorigen Vorgang sichtbar, Meldung „Werte übernommen“ geleert; Kontoauszug übernimmt nie in einen anderen Vorgang, Ausfüllhilfe zeichnet dort nicht neu | ✓ | `blaetter-vorgang` |
+| Art.-9-Filter ergänzt: Pflegegeld/Pflegekasse/Pflegegrad, Kranken- und Pflegekassen, Versorgungsamt, Blinden-/Eingliederungshilfe, Beihilfe, Gesundheitsamt, Caritas, Diakonie, evang./ev./kath./ev.-luth., Arzt-Komposita (Hausarzt, Facharzt, Kinderarzt …), Praxis, MVZ, Kieferorthopäde, HNO, Hebamme, Dekanat; Eingänge nur als Betrag mit Datum ohne Text, Ausgaben weg; Gegenprobe Straßennamen (auch Praxisweg), Firmen, politische Gemeinde, Knappschaft-Rente, Schwarztee | ✓ | `kto-art9b` |
 | „Brief prüfen“: Hinweise zu unsicher gelesenen Werten in der App-Sprache (13 Sprachen + Einfache Sprache) | ✓ | `pp-hk-sprache` |
 | Web-App: neue Fassung mit anderen Rechenwerten (Werte-Stand) wird beim nächsten Start ohne „Später“ übernommen; bei offener App deutlicher Hinweis ohne „Später“ | ✓ | `pwa-werte` |
 | Ausfüllhilfe nach Fable: Vollmacht, Unterschrift unter/ab 15, Wohngeld ab Antragsmonat, Grundsicherung im Alter Neuprüfung – Deutsch, Einfache Sprache, 12 Sprachen | ✓ | `afh-recht-1312` |

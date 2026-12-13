@@ -395,8 +395,13 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
 {
   ['Pflegegeld Juni', 'Pflegekasse Barmer', 'Pflegegrad 2', 'Pflegeversicherung', 'Techniker Krankenkasse', 'TK Erstattung', 'AOK Bayern', 'Barmer Erstattung', 'DAK-Gesundheit',
     'IKK classic', 'BKK Mobil', 'KKH', 'hkk', 'Versorgungsamt', 'Blindengeld', 'Blindenhilfe', 'Bezirk Eingliederungshilfe', 'Landesamt Beihilfe', 'Gesundheitsamt',
-    'Caritasverband', 'Diakonie Sozialstation', 'Diakonisches Werk', 'Evang. Kindergarten', 'ev. Kirchengemeinde', 'ev.-luth. Pfarramt', 'kath. Pfarrei', 'Moschee Verein', 'Synagoge'
+    'Caritasverband', 'Diakonie Sozialstation', 'Diakonisches Werk', 'Evang. Kindergarten', 'ev. Kirchengemeinde', 'ev.-luth. Pfarramt', 'kath. Pfarrei', 'Moschee Verein', 'Synagoge',
+    // Nachprüfung: Arzt-Komposita, Praxen, weitere Gesundheitsberufe, ev-luth ohne Punkt
+    'Hausarzt Müller', 'Facharzt Dr Lang', 'Kinderarzt Huber', 'Gemeinschaftspraxis Huber', 'Praxis Huber', 'MVZ Erlangen', 'Kieferorthopäde Schmidt', 'HNO Zentrum',
+    'Orthopädie Zentrum', 'Hebamme Meier', 'Ev-Luth Kita Sonnenschein', 'Dekanat Erlangen', 'Arztrechnung', 'Ärztehaus Mitte', 'Krankenhaus Martha-Maria', 'Gewerkschaft NGG', 'Verdi Beitrag', 'FDP Spende'
   ].forEach((t) => check('[kto-art9b] erkannt: ' + t, K.art9(t)));
+  check('[kto-art9b] Gegenprobe: Schwarztee (kein Arzt)', !K.art9('Teeladen Schwarztee 4,50'));
+  check('[kto-art9b] Gegenprobe: Praxisweg ist eine Straße', !K.art9('Hausverwaltung Praxisweg 3 Miete'));
   // Gegenprobe: Straßennamen, normale Firmen, politische Gemeinde, Rentenversicherung (Knappschaft zahlt Renten), Ausbildungsbeihilfe
   ['Gemeinde Eckental Gebühr', 'Stadt Erlangen Wohngeld', 'Diakoniestraße 4 Miete', 'Caritasweg 2 Hausverwaltung', 'Muster Logistik GmbH Gehalt', 'Deutsche Rentenversicherung Knappschaft-Bahn-See Rente',
     'Berufsausbildungsbeihilfe Agentur', 'Stadtwerke Erlangen Strom', 'Tkani Bäckerei', 'Evangelos Pizzeria'
