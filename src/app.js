@@ -5761,7 +5761,7 @@
       var weg = function () { seiten.forEach(function (p) { if (fsys) { try { fsys.deleteFile({ path: p }).catch(function () {}); } catch (e) {} } }); };
       // Seite für Seite lesen (Reihenfolge des Scans), danach alle Bilder löschen, auch bei Fehlern
       return seiten.reduce(function (kette, p) {
-        return kette.then(function () { return rec.recognize({ path: p }); }).then(function (x) { texte.push(((x && x.lines) || []).join('\n')); });
+        return kette.then(function () { return rec.recognize({ path: p }); }).then(function (x) { texte.push(ocrText(x)); }); // wie der Kamera-Weg (Zeilen nach Lage, sobald das Plugin „stuecke“ liefert)
       }, Promise.resolve()).then(function () { weg(); return texte.join('\n'); }, function (e) { weg(); throw e; });
     }, function (e) {
       if (e && e.code === 'NICHT_VERFUEGBAR') return kameraText();
