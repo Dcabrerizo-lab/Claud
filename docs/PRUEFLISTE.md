@@ -1154,6 +1154,10 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherun
 | Fehlerart „leeres Feld als 0“: leeres Bescheid-Feld (Einkommen, Kindergeld) erzeugt keinen Posten; Mehrbedarf leer zählt nur als 0, wenn der Regelbedarf aus dem Bescheid eingetragen ist; Grundsicherung im Alter ohne Bescheidwerte „Es fehlen noch“ | ✓ | `kette-leer` |
 | Zweites Erwerbseinkommen (Lohn, Werkstatt) wird in Grundsicherung im Alter und Kinderzuschlag zum Netto dazugezählt, nicht nur als Hinweis | ✓ | `kette-einkommen` |
 | Pflege: Fehlerart „Rechnen mit stiller Lücke“ – unvollständige Bewertungen (Einlesen und Handeingabe): kein Ergebnis, keine Modultabelle, keine Gründe (auch keine Inkontinenz-Karte), Schreiben fristwahrend mit „Bitte vollständig eintragen“; Warnung bei zwei Pflegegraden Abstand zum Bescheid | ✓ | `kette-pflege-stille-luecke` |
+| Pflege: Fehlerart „Alter widersprüchlich/mehrdeutig“ – Monate = Alter in Monaten insgesamt, müssen zu den Jahren passen (1 Jahr: 12–23); Widerspruch oder 1 Jahr ohne Monate → beide Pflegegrade nur „möglich“, keine Annahme (vorher „1 Jahr, 8 Monate“ = 8 Monate, Pflegegrad +1); Grenzfall genau 18 Monate offen für Fable | ✓ | `pflege-alter` |
+| Pflege-Einschätzung und Gutachten-Eingabe: Widerspruch beim Alter abgefangen bzw. am Feld gemeldet, Anzeige „= 1 Jahr und 8 Monate“, Ergebnis „oder … (möglich)“ | ✓ | `pflege-alter-ui` |
+| Leistungs-Check: Altersgruppen der Kinder (unter 6, ab 14) nie mehr als Kinder insgesamt | ✓ | `alter-check` |
+| Wohngeld: Fehlerart „Werbungskosten-Pauschale bei pauschal besteuertem Lohn“ – Minijob ohne Pauschale (§ 14 Abs. 1 Satz 3 WoGG, WoGVwV Nr. 14.108 Abs. 3), Variante mit Pauschale ebenfalls passend; Nachrechnung Minijob 556 € + Rente 500 € = 998,35 € | ✓ | `recht-wg-minijob-werbung` |
 | Datenschutz-Satz „Daten verlassen das Gerät nur …“ mit Ausnahme Sicherung/Umzug des Geräts; Android ohne Cloud-Sicherung und Gerät-zu-Gerät, iOS vom Backup ausgenommen; keine Netzaufrufe ohne eigene Aktion | ✓ | `recht-datenschutz-technik`, `recht-datenschutz-netz` |
 | Wohngeld: Grund zur Kaltmiete „einschließlich der kalten Nebenkosten, ohne Kosten für Heizung und Warmwasser“ (§ 9 WoGG) | ✓ | `recht-wg-9` |
 | Datenschutzerklärungen (App, iOS, Pflege; Kopien in site/ und docs/): Beratungsstelle muss selbst erklären; Daten verlassen das Gerät nur beim eigenen Weitergeben; Angaben über andere mit Einverständnis oder rechtlicher Vertretung; Pflege ohne Beratungsmodus; Stand 13.12.2026 | ✓ | `recht-datenschutz` |
@@ -1227,6 +1231,21 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Kontoauszug, Rücklastschrift/Storno: weder Rückbuchung noch zurückgebuchte Zahlung zählen (Richtung nur aus dem Vorzeichen), Hinweis „zurückgebucht“; nur zurückgebucht → „unklar“ ohne Haken | ✓ | `kette-kontoauszug-rueck`, `kto-rueck` |
 | Kontoauszug, falsche und zweideutige Buchungen: Steuererstattung kein Lohn, „Agentur für Arbeit“ unklar ohne Haken, Rückzahlung (Ausgang) zählt nicht, Nachzahlung kein Monatsbetrag; Nebenkosten-Abschlag = Miete, Nebenkosten-Nachzahlung einmalig | ✓ | `kette-kontoauszug-falsch`, `kto-nk` |
 | Kontoauszug, Art. 9 DSGVO: Buchungen zu Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben nie angezeigt und nie gespeichert; eindeutiges Einkommen (Gehalt vom Klinikum) nur Betrag und Datum; Krankengeld nie mit Text; Straßennamen blenden nichts aus; allgemeiner Hinweis ohne Einzelheiten | ✓ | `kette-kontoauszug-art9`, `kto-art9` |
+
+## Berater-Startseite „Fälle“ und PC-Menü (13.12.2026, Entwurf von David freigegeben mit Änderungen; Marken `bw-faelle-*`)
+
+Betrifft SoLo Start (ausgeliefert). Nur mit gültiger Lizenz im Beratungsmodus, nie in der Ansicht für Ratsuchende. Keine neuen Rechtssätze: Fristen und Status werden nur angezeigt (Quelle: Fristen und „Meine Anträge“ des Falls). Test: test/test-berater-faelle.js, dazu test/test-ansicht-ratsuchende.js und test/test-ansicht-rs-leck.js.
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Ohne Lizenz, ohne Beratungsmodus, in der Ansicht für Ratsuchende: Fälle-Seite leer und versteckt (nichts im DOM), normale Startseite | ✓ | `bw-faelle-sicht`, `ansicht-rs`, `ansicht-rs-leck` |
+| Mengen 0 – 1 – 50: Hinweis ohne Suche; eine Zeile „geöffnet“; 20 Zeilen + „Weitere anzeigen“; Sortierung abgelaufen → nach Datum → ohne Frist nach letzter Änderung; „Fristen in 7 Tagen“ ohne gesperrte Fälle; Status = weitester Schritt aus „Meine Anträge“, ohne Antrag „Neu“ | ✓ | `bw-faelle-0-1-50` |
+| „Neuer Fall“: leerer Name = Fehler am Feld, Hinweis „Kürzel oder Aktenzeichen genügt.“, leerer Standard-Vorgang wird benannt, gleicher Name „(2)“ | ✓ | `bw-faelle-neu` |
+| Kette: Von Ratsuchenden bekommen → neuer Fall → öffnen → Brief einlesen → Frist merken → Zeile rutscht nach oben; Meine Anträge → Status; Gegenprobe: andere Fälle unverändert | ✓ | `bw-faelle-kette` |
+| Gesperrter Fall: kein Name und keine Frist aus seinen Angaben, „erst entsperren“, „Gesperrt“; Antippen öffnet das PIN-Feld | ✓ | `bw-faelle-gesperrt` |
+| Suche (Groß/klein egal, keine Treffer, × und Esc leeren); Schalter „nur Kürzel“ (bleibt nach Neustart, „Alles löschen“ setzt zurück) | ✓ | `bw-faelle-suche`, `bw-faelle-kuerzel` |
+| Kurzzugriffe (Leistungs-Check, Brief einlesen, Pflege, Ausfüllhilfe, Statistik nur wenn an, Lizenz); Menü „Hilfe“; Hinweis „Beratungsmodus · Stelle“ hell im Kopf statt Balken | ✓ | `bw-faelle-werkzeuge`, `bw-faelle-nav` |
+| Layout: Handy Leiste unten unverändert, ab 768 px Menüzeile oben, Beratungsmodus ab 1024 px Menü links (Arabisch rechts), Startseite zentriert; kein seitliches Scrollen, Knöpfe ≥ 44 px, Schrift 200 % | ✓ | `layout` |
 | Prüfer-Fund 6 (13.12.2026): Beim Ausschalten wird der laufende Check vorher noch gezählt, danach nichts mehr | ✓ | `stat-aus-abschluss` |
 | Prüfer-Fund 7 (13.12.2026): Leistung zählt je Vorgang und Monat einmal, auch bei ja → nein → ja über Vorgangswechsel und Neustart; Merker nur als Prüfsumme (Gerätekennung + Vorgangs-ID + Code), nur laufender Monat, nie im Export | ✓ | `stat-merker` |
 | Fable-Hinweis (13.12.2026): Jahressummen mit einem „unter 3“-Monat nur als „mindestens …“ (keine Rückrechnung, Zufallsgegenprobe); keine Kategorie- oder Gesamtsummen; Wortlaut „Statistik ohne Namen (Monatssummen)“, Gerätekennung „kein Bezug zu Ratsuchenden“, Hinweis Beschäftigtendaten/Mitbestimmung | ✓ | `stat-rueckrechnung` |

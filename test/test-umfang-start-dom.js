@@ -174,8 +174,9 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
   check('Start: kein Hinweis „Behalten/Löschen“ trotz alter Daten', !$('umfDaten'));
   check('Start: Name „Mein Ordner“ im Reiter und in der Überschrift, mit Untertitel', d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === 'Mein Ordner' && $('h-ordner').textContent.trim() === 'Mein Ordner' && $('ordnerUnter').textContent.trim().length > 5, d.querySelector('#appnav button[data-ansicht="ordner"]').textContent);
   check('Start: Kacheln Geld und Ausziehen nicht im Raster (versteckt im Dokument)', !!$('goGeld') && !!$('goAusziehen') && !sichtbar($('goGeld')) && !sichtbar($('goAusziehen')) && !$('goGeld').closest('.start-raster'));
-  const nav = [...d.querySelectorAll('#appnav button')].filter(sichtbar).map((b) => b.getAttribute('data-ansicht'));
-  check('Start: Leiste Start, Mein Ordner, Einstellungen', JSON.stringify(nav) === '["start","ordner","einst"]', nav);
+  // Leiste: drei Bereiche; dazu nur der Eintrag „Hilfe“ (#navHilfe), den das CSS allein im Menü links (PC, Beratungsmodus) zeigt
+  const nav = [...d.querySelectorAll('#appnav button')].filter(sichtbar).map((b) => b.getAttribute('data-ansicht') || b.id);
+  check('Start: Leiste Start, Mein Ordner, Einstellungen (+ Hilfe nur fürs Menü links)', JSON.stringify(nav) === '["start","ordner","einst","navHilfe"]' && d.querySelectorAll('#appnav button[data-ansicht]').length === 3 && /\.appnav \.nav-hilfe \{ display: none; \}/.test(start.html), nav);
   check('Start: keine Wege auf der Startseite', wege(d, $('v-start')).length === 0, wege(d, $('v-start')));
   check('Start: kein alter Name „Fristen & Anträge“ auf Startseite und Leiste', ordnerReste(d, d.getElementById('app')).length === 0 && ordnerReste(d, d.getElementById('appnav')).length === 0, ordnerReste(d, d.body));
   const startKnoepfe = [...$('v-start').querySelectorAll('button, a')].filter((b) => sichtbar(b) && !b.closest('#firstNotice')).map((b) => b.id);

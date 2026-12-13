@@ -19,9 +19,11 @@ const PflegeAssistent = (function () {
   const eur = (x) => EUR.format(Math.round(x * 100) / 100) + '\u00a0€'; // geschütztes Leerzeichen: Betrag und € nie getrennt (Systemschrift 200 %)
 
   function neu() { return { v: 2, alterJahre: '', alterMonate: '', vor: {}, stufen: {}, m5: {}, m5Hilfe: {}, m5Wahl: {}, inkontinenz: { harn: false, stuhl: false }, ink: null, sonde: null, k4K: false, bk: null, pos: 0 }; }
-  function monate(a) { const j = a.alterJahre === '' ? null : +a.alterJahre; if (j == null) return null; return j < 2 && a.alterMonate !== '' ? +a.alterMonate : Math.round(j * 12); }
-  function istKind(a) { const m = monate(a); return m != null && m < 216; }
-  function saeugling(a) { const m = monate(a); return m != null && m < 18; }
+  // Alter wie in pflege.js alterAus: Monate = Alter in Monaten insgesamt, müssen zu den Jahren passen (Fehlerart „Alter widersprüchlich/mehrdeutig“,
+  // Opus-Prüfung 13.12.2026; vorher „1 Jahr, 8 Monate“ = 8 Monate). Offen (1 Jahr ohne Monate): alle Bereiche werden gefragt, Ergebnis „möglich“.
+  function alterVon(a) { return a.alterJahre === '' ? { monate: null, saeugling: false } : P.alterAus(a); }
+  function istKind(a) { const x = alterVon(a); return x.monate != null ? x.monate < 216 : !!x.kind; }
+  function saeugling(a) { return alterVon(a).saeugling === true; }
 
   // Punkte in Bereich 5 in der Reihenfolge von pflege.js; Frühförderung nur bei Kindern
   function m5Ids(a) { return P.M5A.concat(P.M5B, P.M5C).map((x) => x[0]).filter((id) => id !== '5.K' || istKind(a)); }
@@ -139,7 +141,7 @@ const PflegeAssistent = (function () {
         hilfe = T('dauer', 'Dauer: etwa 10 bis 15 Minuten. Aufhören geht jederzeit, die Antworten bleiben auf diesem Gerät gespeichert.');
         const inp = h('input', { id: 'pa-jahre', type: 'number', min: '0', max: '120', inputmode: 'numeric', value: a.alterJahre, 'aria-labelledby': 'pa-q' });
         const mon = h('input', { id: 'pa-monate', type: 'number', min: '0', max: '23', inputmode: 'numeric', value: a.alterMonate });
-        const monBox = h('div', { class: 'field', hidden: !(a.alterJahre !== '' && +a.alterJahre < 2) }, h('label', { for: 'pa-monate', text: T('alter.monate', 'Alter in Monaten') }), mon);
+        const monBox = h('div', { class: 'field', hidden: !(a.alterJahre !== '' && +a.alterJahre < 2) }, h('label', { for: 'pa-monate', text: T('alter.monate', 'Alter in Monaten insgesamt (zum Beispiel 1 Jahr und 8 Monate = 20)') }), mon);
         const warn = h('p', { class: 'warn', hidden: true });
         inp.addEventListener('input', () => { monBox.hidden = !(inp.value !== '' && +inp.value < 2); });
         // „So geht es“ zugeklappt unter dem Weiter-Knopf (gemeinsames Bauteil details.mehr): die erste Frage steht zuerst
@@ -154,7 +156,9 @@ const PflegeAssistent = (function () {
           h('div', { class: 'es-nav1' }, h('button', { type: 'button', class: 'es-btn es-weiter', text: T('weiter', 'Weiter ➜'), onclick: () => {
             const j = inp.value.trim();
             if (j === '' || !(+j >= 0 && +j <= 120)) { warn.hidden = false; warn.textContent = T('alter.warn', 'Bitte das Alter in Jahren eintragen.'); inp.focus(); return; }
-            a.alterJahre = String(Math.floor(+j)); a.alterMonate = +j < 2 ? mon.value : '';
+            const neuA = { alterJahre: String(Math.floor(+j)), alterMonate: +j < 2 ? mon.value : '' };
+            if (+j < 2 && P.alterAus(neuA).offen === 'widerspruch') { warn.hidden = false; warn.textContent = T('alter.widerspruch', 'Jahre und Monate passen nicht zusammen. Bitte das Alter in Monaten insgesamt eintragen (zum Beispiel 1 Jahr und 8 Monate = 20 Monate).'); mon.focus(); return; }
+            a.alterJahre = neuA.alterJahre; a.alterMonate = neuA.alterMonate;
             weiter();
           } })));
       } else if (s.art === 'vor') {
@@ -216,6 +220,9 @@ const PflegeAssistent = (function () {
         h('span', { class: 'es-prog pa-wo', text: T('erg.wo', 'Ergebnis deiner Einschätzung') })),
         h('h2', { class: 'es-q pa-grad', id: 'pa-q', tabindex: '-1', text: titel }),
         h('p', { class: 'es-h pa-hinweis', text: T('erg.hinweis', 'Das ist eine Einschätzung. Entscheiden tut die Pflegekasse.') }));
+      // Alter offen (1 Jahr ohne Monate): beide Pflegegrade nur „möglich“ (pflege.js rechne → alterOffen)
+      const ao = r.alterOffen;
+      if (ao && ao.pgBis18 !== ao.pgAb18) box.append(h('p', { class: 'es-karte pa-alter-offen', role: 'note', text: ao.pgAb18 ? T('erg.alterOffen', 'Das Alter ist nicht eindeutig. Bei einem Kind bis 18 Monate wäre Pflegegrad {bis} möglich, bei einem älteren Kind Pflegegrad {ab}. Bitte das Alter in Monaten insgesamt eintragen.', { bis: ao.pgBis18, ab: ao.pgAb18 }) : T('erg.alterOffen0', 'Das Alter ist nicht eindeutig. Bei einem Kind bis 18 Monate wäre Pflegegrad {bis} möglich, bei einem älteren Kind noch kein Pflegegrad. Bitte das Alter in Monaten insgesamt eintragen.', { bis: ao.pgBis18 }) }));
       // Besondere Bedarfskonstellation (§ 15 Abs. 4 SGB XI): Pflegegrad 5 trotz weniger Punkte – direkt unter dem Ergebnis erklären (Prüfung 2.12.2026, R4).
       // Grenze im Text: 90 Punkte, bei Kindern bis 18 Monate 70 Punkte (§ 15 Abs. 7 Nr. 4 SGB XI; BRi 6.6.1, Fassung 26.08.2026). Prüfung 3.12.2026
       if (r.besonders) box.append(h('p', { class: 'es-karte pa-besonders', text: T('erg.besonders', 'Pflegegrad 5 wegen einer Sonderregel: Die Person kann beide Arme und beide Beine nicht mehr gebrauchen (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5, auch mit weniger als {punkte} Punkten.', { punkte: r.saeugling ? 70 : 90 }) }));

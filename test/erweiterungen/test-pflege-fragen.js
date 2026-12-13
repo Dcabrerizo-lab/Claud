@@ -39,8 +39,10 @@ const s4 = A.schritte(a).filter((x) => x.m === 4).map((x) => x.id || x.art);
 ok('Bereich 4 ohne Inkontinenz: 4.11 und 4.12 nicht gefragt', s4.includes('ink') && !s4.includes('4.11') && !s4.includes('4.12'), s4);
 a.inkontinenz = { harn: true, stuhl: false };
 ok('Harninkontinenz: 4.11 gefragt, 4.12 nicht', A.schritte(a).some((x) => x.id === '4.11') && !A.schritte(a).some((x) => x.id === '4.12'));
-const baby = A.neu(); baby.alterJahre = '1'; baby.alterMonate = '10'; baby.vor[4] = true;
+const baby = A.neu(); baby.alterJahre = '0'; baby.alterMonate = '10'; baby.vor[4] = true;
 ok('Kind 10 Monate: Frage 4.K statt Bereich 4', A.schritte(baby).some((x) => x.art === 'k4K') && !A.schritte(baby).some((x) => x.id === '4.1'));
+// Fehlerart „Alter widersprüchlich“ (13.12.2026): „1 Jahr, 10 Monate“ ist kein Kind von 10 Monaten → keine Säuglingsfragen, alle Bereiche
+{ const w = A.neu(); w.alterJahre = '1'; w.alterMonate = '10'; w.vor[4] = true; ok('[pflege-alter] 1 Jahr und „10 Monate“ (widersprüchlich): keine Sonderfragen für Kinder bis 18 Monate, Bereich 4 normal', !A.schritte(w).some((x) => x.art === 'k4K') && A.schritte(w).some((x) => x.id === '4.1')); }
 const kind = A.neu(); kind.alterJahre = '6'; kind.vor[5] = true;
 ok('Kind: Frühförderung steht in der Liste', A.m5Ids(kind).includes('5.K'));
 const alt = A.neu(); alt.alterJahre = '70'; alt.vor[5] = true;

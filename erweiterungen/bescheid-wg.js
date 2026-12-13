@@ -24,8 +24,12 @@ const BescheidWG = (function () {
     return ((m.steuer ? 1 : 0) + (m.kv ? 1 : 0) + (m.rv ? 1 : 0)) * 0.1;
   }
   // Werbungskosten: tatsächliche, sonst Pauschbetrag (Lohn 1.230 €, Rente 102 € im Jahr), höchstens das Einkommen
-  function werbung(m, R) {
+  // m.minijob (pauschal besteuerter Lohn bis zur Minijob-Grenze): keine Werbungskosten-Pauschale, nur glaubhaft gemachte Aufwendungen
+  // (§ 14 Abs. 1 Satz 3 WoGG, https://www.gesetze-im-internet.de/wogg/__14.html; WoGVwV Nr. 14.108 Abs. 3; abgerufen 13.12.2026; Fable-Fund
+  // 13.12.2026: vorher 102,50 € abgezogen → richtiger Bescheid „zu wenig“). Obere Variante (hoch): individuell versteuerter Minijob mit Pauschale.
+  function werbung(m, R, hoch) {
     if (m.werbung != null && m.werbung !== '') return Math.min(z(m.werbung), z(m.brutto));
+    if (m.minijob && !hoch) return 0;
     const p = m.art === 'lohn' ? R.wgWerbung.lohn / 12 : m.art === 'rente' || m.art === 'rente33' ? R.wgWerbung.rente / 12 : 0;
     return Math.min(p, z(m.brutto));
   }
@@ -65,7 +69,7 @@ const BescheidWG = (function () {
       let anr = 0;
       if (b > 0) {
         if (m.art === 'eg') { const ef = egFrei(m, b, R); anr = Math.max(0, b - (opt && opt.egHoch ? ef.hi : ef.lo)); if (ef.hi !== ef.lo) egOffen = true; }
-        else { anr = (b - werbung(m, R)) * (1 - abzugAus(m, opt && opt.egHoch)); if (m.abzugOffen) abzugOffen = true; }
+        else { anr = (b - werbung(m, R, opt && opt.egHoch)) * (1 - abzugAus(m, opt && opt.egHoch)); if (m.abzugOffen || m.minijob) abzugOffen = true; }
       }
       anr += z(m.unterhalt); // Unterhalt ohne Pauschalabzug
       eink += anr; teile.push(c2(anr));
@@ -109,7 +113,10 @@ const BescheidWG = (function () {
     // Offener Elterngeld-Freibetrag: vorsichtig mit dem kleineren gerechnet (nie zu viel versprechen); passt der Bescheid zur Variante mit dem
     // größeren Freibetrag (ElterngeldPlus oder Basiselterngeld nicht bekannt), gilt er auch als passend
     const rHoch = r.egOffen ? rechne(e, Rules, { egHoch: true }) : r;
-    const passtHoch = (key, ib) => r.egOffen && Math.abs((key === 'einkommen' ? rHoch.einkommen : rHoch.wohngeld) - ib) <= TOL;
+    // Offene Varianten (Elterngeld-Art, Minijob: Rentenbeiträge 0/10 %, Werbungskosten ohne/mit Pauschale): passt alles zwischen der Rechnung
+    // mit dem höchsten und dem niedrigsten möglichen Einkommen (Kombinationen liegen dazwischen) – nie ein sicheres „zu wenig“ aus einer Annahme
+    const zwischen = (a, b, x) => x >= Math.min(a, b) - TOL && x <= Math.max(a, b) + TOL;
+    const passtHoch = (key, ib) => r.egOffen && (key === 'einkommen' ? zwischen(r.einkommen, rHoch.einkommen, ib) : zwischen(r.wohngeld, rHoch.wohngeld, ib));
     const posten = [];
     const leer = (v) => v == null || v === '';
     if (!leer(b.miete)) {

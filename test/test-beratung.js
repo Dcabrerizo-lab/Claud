@@ -51,9 +51,9 @@ check('Kein Paragraf in einem Sprachtext außerhalb von Klammern (sonst bliebe e
 }
 
 // ---------- Leiste unten und Einstellungen (kurze Liste, Unterseiten, Schalter) ----------
-const navB = () => [...d.querySelectorAll('#appnav button')];
+const navB = () => [...d.querySelectorAll('#appnav button[data-ansicht]')]; // dazu nur „Hilfe“ (#navHilfe), sichtbar allein im Menü links (PC, Beratungsmodus)
 const navAkt = () => (d.querySelector('#appnav button[aria-current="page"]') || {}).getAttribute?.('data-ansicht');
-check('[navigation] Leiste: drei Punkte Start | Mein Ordner | Einstellungen, beschriftet', navB().map((x) => x.getAttribute('data-ansicht')).join() === 'start,ordner,einst' && navB().map((x) => x.textContent).join('|') === 'Start|Mein Ordner|Einstellungen');
+check('[navigation] Leiste: drei Punkte Start | Mein Ordner | Einstellungen, beschriftet', navB().map((x) => x.getAttribute('data-ansicht')).join() === 'start,ordner,einst' && navB().map((x) => x.textContent).join('|') === 'Start|Mein Ordner|Einstellungen' && [...d.querySelectorAll('#appnav button')].length === 4 && d.querySelector('#appnav button:not([data-ansicht])') === d.getElementById('navHilfe'));
 d.querySelector('#appnav [data-ansicht="einst"]').click();
 const zeilenE = [...d.querySelectorAll('#einstListe .zeile')];
 check('Einstellungen ohne Profi-Lizenz: vier sichtbare Zeilen, „Für Fachkräfte“ ausgeblendet ([ansicht-rs])', zeilenE.filter((z) => !z.closest('[hidden]')).map((z) => z.getAttribute('data-seite')).join() === 'anzeige,erinnern,sicher,about');
