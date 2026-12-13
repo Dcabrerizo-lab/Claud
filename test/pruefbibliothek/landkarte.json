@@ -3234,7 +3234,7 @@
     "test/erweiterungen/test-brief-briefe.js",
     "test/erweiterungen/test-brief-lesen.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-bescheid.js"
    ]
   },
   {
@@ -6801,8 +6801,8 @@
     "test/dom-test.js",
     "test/e2e-beh.js",
     "test/test-kette-bescheid.js",
-    "test/test-sicherheit.js",
-    "test/test-vorgang-wechsel-dom.js"
+    "test/test-kette-profi.js",
+    "test/test-sicherheit.js"
    ]
   },
   {
@@ -7101,6 +7101,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-profi.js",
     "test/test-klient-dom.js"
    ]
   },
@@ -8011,6 +8012,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-profi.js",
     "test/test-weitergabe-dom.js"
    ]
   },
@@ -8043,6 +8045,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-profi.js",
     "test/test-weitergabe-dom.js",
     "test/test-weitergabe-rueckweg.js",
     "tools/freigabe/daten-test.js"
