@@ -67,7 +67,9 @@ const MIN_ZEICHEN = 20; // darunter gilt ein Foto als „kein Text“
     if (!window.__echtRec) return 'kein TextRecognition-Plugin';
     const scan = { scannen: () => { if (window.__scanFehlt) { window.__fotoWeg = 'kamera'; const e = new Error('Scanner nicht verfügbar'); e.code = 'NICHT_VERFUEGBAR'; return Promise.reject(e); } window.__fotoWeg = 'scanner'; return Promise.resolve({ seiten: [window.__fotoPfad] }); }, pruefen: () => Promise.resolve({}), __test: true };
     const cam = { getPhoto: () => Promise.resolve({ path: window.__fotoPfad, format: 'jpeg' }), __test: true };
-    const rec = { recognize: (o) => window.__echtRec.recognize(o).then((r) => { window.__fotoZeilen = (r && r.lines) || []; return r; }, (e) => { window.__fotoFehler = String((e && e.message) || e); throw e; }), __test: true };
+    // Zeilen wie die App sie nutzt (src/app.js ocrText): mit Eckpunkten („stuecke“, TextRecognitionPlugin seit 13.12.2026) über BriefLesen.zeilenNachLage
+    window.__zeilenWieApp = (r) => { window.__fotoStuecke = (r && r.stuecke) || null; return r && Array.isArray(r.stuecke) && r.stuecke.length && typeof BriefLesen !== 'undefined' && BriefLesen.zeilenNachLage ? BriefLesen.zeilenNachLage(r.stuecke) : (r && r.lines) || []; };
+    const rec = { recognize: (o) => window.__echtRec.recognize(o).then((r) => { window.__fotoZeilen = window.__zeilenWieApp(r); return r; }, (e) => { window.__fotoFehler = String((e && e.message) || e); throw e; }), __test: true };
     const setze = (name, wert) => { try { P[name] = wert; } catch (e) { /* schreibgeschützt */ } if (P[name] !== wert) { try { Object.defineProperty(P, name, { value: wert, configurable: true, writable: true }); } catch (e) { /* nicht möglich */ } } return P[name] === wert; };
     return setze('Camera', cam) && setze('TextRecognition', rec) && setze('DokumentScanner', scan) ? 'ui' : 'direkt';
   });
@@ -103,12 +105,12 @@ const MIN_ZEICHEN = 20; // darunter gilt ein Foto als „kein Text“
         for (let i = 0; i < 120; i++) { await warte(500); const s = await p.evaluate(() => ({ fertig: window.__fotoZeilen !== undefined || window.__fotoFehler !== undefined, frei: !document.getElementById('elScan').disabled })); if (s.fertig && s.frei) break; }
         await warte(500);
       } else {
-        await p.evaluate((pf) => window.__echtRec.recognize({ path: pf }).then((r) => { window.__fotoZeilen = (r && r.lines) || []; }, (x) => { window.__fotoFehler = String((x && x.message) || x); }), pfad);
+        await p.evaluate((pf) => window.__echtRec.recognize({ path: pf }).then((r) => { window.__fotoZeilen = window.__zeilenWieApp(r); }, (x) => { window.__fotoFehler = String((x && x.message) || x); }), pfad);
         await p.evaluate(() => { const t = document.getElementById('elText'); t.value = (window.__fotoZeilen || []).join('\n'); document.getElementById('elLesen').click(); });
         await warte(500);
       }
-      const r = await p.evaluate(() => ({ fotoWeg: window.__fotoWeg, zeilen: window.__fotoZeilen, fehler: window.__fotoFehler, was: (document.getElementById('elVsWas') || {}).textContent || '', msg: (document.getElementById('elMsg') || {}).textContent || '' }));
-      e.zeilen = r.zeilen || []; e.text = e.zeilen.join('\n'); e.fehler = r.fehler || (r.zeilen === undefined ? 'keine Antwort der Texterkennung' : '');
+      const r = await p.evaluate(() => ({ fotoWeg: window.__fotoWeg, zeilen: window.__fotoZeilen, stuecke: window.__fotoStuecke || null, fehler: window.__fotoFehler, was: (document.getElementById('elVsWas') || {}).textContent || '', msg: (document.getElementById('elMsg') || {}).textContent || '' }));
+      e.zeilen = r.zeilen || []; e.text = e.zeilen.join('\n'); e.stuecke = r.stuecke; // Eckpunkte für einen späteren Regressionssatz (test/fotos-mlkit-lage) e.fehler = r.fehler || (r.zeilen === undefined ? 'keine Antwort der Texterkennung' : '');
       e.appZeigt = (r.was || r.msg).trim(); e.weg = r.fotoWeg || '';
     } catch (x) { e.fehler = String(x.message || x).slice(0, 300); }
     e.ms = Date.now() - t0;

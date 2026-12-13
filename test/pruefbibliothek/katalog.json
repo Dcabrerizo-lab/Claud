@@ -983,6 +983,27 @@
    "stufe": 1
   },
   {
+   "id": "bf-abgeleitet",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fehlerart „abgeleiteter Wert ohne Markierung“: Werte, die SoLo aus zwei gelesenen Beträgen rechnet (Einkommen = Gesamteinkommen − Kindergeld, Miete ohne Heizung = Grundmiete + Nebenkosten bzw. Unterkunft − Heizkosten, Wohngeld: Gesamtmiete − Heizkosten), sind immer „Bitte prüfen“ (auch bei PDF/Text) und zeigen die Rechnung als Herkunft; über den ganzen Generator-Testsatz steht jeder Betrag im Brief oder ist als abgeleitet markiert; Herkunft und Markierung folgen der Umleitung in die Bescheid-Felder",
+   "herkunft": "Opus-Prüfung Foto/Scanner 13.12.2026, Fund 8",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-abgeleitet.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "bf-briefdatum-zeitraum",
    "bereich": "Brief/Fristen",
    "pruefung": "Fehlerart „falsches Briefdatum (Zeitraum-/Beginn-Datum)“: Datum nach „Leistungen ab“, „Bewilligung für die Zeit“, „Beginn:“, „Zeitraum vom … bis“, „gültig ab“ oder ein Datum in der Zukunft wird nie Bescheiddatum (sonst Widerspruchsfrist falsch); sechs Briefarten, Text- und Foto-Zeilenbruch, Spalten-Infoblock; Gegenprobe: echtes Briefdatum wird gefunden",
@@ -1006,8 +1027,8 @@
   {
    "id": "ts-dokument-scanner",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Dokument-Scanner vor der Texterkennung (Android ML Kit Document Scanner, iOS VisionKit): in SoLo (Start) an, in Pflege & Rente aus; Datenschutz-Absatz sichtbar genau dann, wenn der Scanner an ist (alle Kopien gleich); mehrere Seiten der Reihe nach gelesen, alle Bilder danach gelöscht (auch bei Fehlern), ohne Scanner bisherige Kamera, Abbruch ohne Fehlermeldung; Web unverändert",
-   "herkunft": "Übernahme Dokument-Scanner (PR #311), in Start an: Entscheidung David 13.12.2026; docs/DOKUMENT-SCANNER.md",
+   "pruefung": "Dokument-Scanner vor der Texterkennung (Android ML Kit Document Scanner, iOS VisionKit): in SoLo (Start) an, in Pflege & Rente aus; Datenschutz-Absatz sichtbar genau dann, wenn der Scanner an ist (alle Kopien gleich); mehrere Seiten der Reihe nach gelesen, alle Bilder danach gelöscht (auch bei Fehlern), ohne Scanner bisherige Kamera, Abbruch ohne Fehlermeldung; Web unverändert; Scan-Bilder bleiben nie liegen: Plugin verschiebt die Seiten in einen eigenen Ordner und leert ihn samt Scanner-Ordner beim App-Start, vor jedem Scan, bei Abbruch und nach dem Lesen (aufraeumen); Android-Texterkennung gibt Zeilen mit Eckpunkten zurück (Ordnung nach Lage); Datenschutzerklärung: Ausnahme Play-Dienste in „Kurz gesagt“ (Android), Google als Verantwortlicher, alle Kopien identisch",
+   "herkunft": "Übernahme Dokument-Scanner (PR #311), in Start an: Entscheidung David 13.12.2026; docs/DOKUMENT-SCANNER.md; Opus-Prüfung 13.12.2026 Fund 10, Fable-Rechtsprüfung 13.12.2026 (gelb)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
