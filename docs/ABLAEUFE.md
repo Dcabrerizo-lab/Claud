@@ -1,0 +1,48 @@
+# Abläufe (Nutzerreisen) der App
+
+Stand 13.12.2026 (Vorgabe David: „Wie kann man sicher sein, dass wirklich alle Fehler gefunden werden?“; Qualitätstor Punkt 1 und 2 in CLAUDE.md).
+Jede Zeile ist eine Nutzerreise, die **am Stück** laufen muss – nicht nur ihre einzelnen Bausteine. `tools/landkarte.js` liest diese Tabelle und
+rechnet die Abdeckung der Abläufe je Fassung in Prozent aus (Bericht `docs/LANDKARTE.md`, Wochenbericht der Prüfbibliothek).
+
+**Spalten (fest, maschinenlesbar – nicht umbenennen):**
+
+| Spalte | Inhalt |
+|---|---|
+| Nr | A01, A02 … (eindeutig) |
+| Rollen | `privat` (Ratsuchende selbst), `berater` (Beratungsstelle, Beratungsmodus/Profi-Lizenz), `weitergabe` (Daten gehen zwischen beiden hin und her) |
+| Fassungen | `start`, `voll`, `pflege` – in welchen Fassungen es den Ablauf gibt |
+| Test | Test, der den Ablauf **am Stück** abdeckt: Testmarke `[marke]` oder Datei `test/….js`; mehrere mit `;` getrennt; `(voll)` bzw. `(start, pflege)` dahinter = deckt nur diese Fassungen ab. `fehlt` = kein Ablauf-Test. |
+| Bausteine | Tests, die nur Teile prüfen (zählen nicht als Abdeckung, Ausgangspunkt für den Ablauf-Test) |
+
+Eine Ablauf-Zeile gilt je Fassung als abgedeckt, wenn eine genannte Marke bzw. Datei in einem Test steht, der wirklich läuft (Testlisten, npm-Skripte, Workflows).
+Ziel: alle Zeilen in allen Fassungen ✅ (Qualitätstor). Neuer Ablauf-Test: Marke hier eintragen, `node tools/landkarte.js --schreiben`.
+
+| Nr | Ablauf | Schritte | Rollen | Fassungen | Test | Bausteine |
+|---|---|---|---|---|---|---|
+| A01 | Leistungs-Check bis zur Antragsmappe | Start → Leistungs-Check (Schritt für Schritt oder alles auf einer Seite) → Ergebnis mit Karten → Antragsmappe | privat | start, voll, pflege | test/e2e-rundgang.js (voll); test/e2e-variante-kinder.js (pflege) | test/e2e-beh.js, test/test-ergebnis-dom.js |
+| A02 | Antrag, Bescheid, Widerspruch (privat) | Check → Ergebnis → Antragsmappe → Meine Anträge → Bescheid prüfen → Abweichung → Widerspruch | privat | start, voll, pflege | [kette-bescheid] | [ant], [profi], test/erweiterungen/test-bescheid.js |
+| A03 | Antrag, Bescheid, Widerspruch (Beratung) | Beratungsmodus → Vorgang → Check → Bescheid prüfen (Profi-Ansicht mit Bewertung) → Widerspruch mit Begründung | berater | start, voll | fehlt | [profi], [wg-grenz10] |
+| A04 | Brief, Frist, Erinnerung | Brief prüfen → Absender wählen oder einlesen → Frist erkannt → Frist merken → Mein Ordner/Fristen → Erinnerung (Hinweis, Handy-Erinnerung) → erledigt | privat | start, voll, pflege | fehlt | [fristen-dom], [push], [brief-r1] |
+| A05 | Brief einlesen (Foto/PDF) | Brief prüfen → PDF oder Foto wählen → Text gelesen → Absender erkannt → Werte übernommen → Prüfung | privat | start, voll, pflege | test/e2e-pdf.js (voll) | test/test-fotos-ocr.js, [brief-scan] |
+| A06 | Beratung gibt an Ratsuchende weiter | Beratungsmodus → Vorgang → „An Klient weitergeben“ (ganz/Teile, PIN) → QR/SoLo-Datei → Import bei Ratsuchenden → Vorschau → neuer Vorgang, Fristen-Rückfrage | berater, weitergabe | start, voll | [weitergabe-dom] (voll) | test/test-weitergabe.js, test/test-weitergabe-boese.js |
+| A07 | Ratsuchende geben an die Beratung zurück | Vorgang bei Ratsuchenden (auch andere Sprache) → „An meine Beratungsstelle geben“ → Code → Import in der Beratung → gleiche Ergebnisse und Fristen | weitergabe, berater | start, voll, pflege | [wg-rueckweg] | [wg-gross], [wg-rs-boese] |
+| A08 | Widerspruch über die Weitergabe | Ratsuchende geben Bescheid weiter → Beratung prüft und schreibt Widerspruch → Rückgabe an Ratsuchende → Frist und Schreiben im Ordner | weitergabe, berater | start, voll, pflege | [wg-widerspruch] | [wg-rueckweg] |
+| A09 | Pflegegrad bis Widerspruch | Pflegegrad einschätzen → Ergebnis → beantragen (Antragsmappe) → Gutachten prüfen → Widerspruch | privat | start, voll, pflege | [kette-pflege] | test/e2e-pflege.js, test/test-gutachten-vollstaendig.js |
+| A10 | Pflege-Einschätzung und Höherstufung | Pflegegrad einschätzen → Übernahme in den Fragebogen → Höherstufung mit vorausgefüllter Gutachten-Prüfung → später weitermachen | privat | start, voll, pflege | test/e2e-pflege.js (voll) | test/erweiterungen/test-pflege.js |
+| A11 | Pflege-Startkachel | Kachel Pflege → Pflegegrad-Frage → Übersicht (was beim Pflegegrad gilt) → Einschätzung → Zurück | privat | start, voll, pflege | [pflege-ergebnis] (voll) | test/test-pflege-einfach-dom.js |
+| A12 | Pflege & Rente: Einstieg | Start → „Für mich“ oder „Für Angehörige“ → Fragen → Ergebnis → Antragsmappe | privat | pflege | test/e2e-variante-kinder.js (pflege) | test/test-variante-pflege.js, test/test-reife-pflege-1213.js |
+| A13 | Vorgänge verwalten | Mein Ordner → Vorgang anlegen → wechseln → kopieren → mit PIN sperren → öffnen (falsche PIN) → entsperren → löschen | privat, berater | start, voll, pflege | [vorgaenge] (voll); [vorgang-pin-dom] (voll) | test/test-vorgaenge.js, test/test-vorgang-pin.js |
+| A14 | Profi-Lizenz und Gesprächsansicht | Profi-Lizenz einlesen → Profi-Ansicht (Bescheid) → Gesprächsansicht zweisprachig → Klient wechseln | berater | start, voll | fehlt | [profi], test/test-gespraech-dom.js, test/erweiterungen/test-lizenz.js |
+| A15 | Für Klient zusammenstellen | Beratungsmodus → Ergebnis → Auswahl → Blatt (zweisprachig) → Teilen/Drucken | berater | start, voll | test/test-klient-dom.js (voll) | – |
+| A16 | Geld und Schulden: Krise bis Haushalt | Geld und Schulden → Krisen-Check → Schulden-Liste → Inkasso-Brief → Ratenplan → Haushaltsplan → Blatt für die Beratung | privat | voll | fehlt | [schuldenliste], test/test-rate-dom.js, test/test-haushalt-geld-dom.js |
+| A17 | Pfändung | Geld und Schulden → Pfändung/P-Konto → Freibetrag → Bescheinigung → Mein Ordner | privat | voll | fehlt | test/test-geld.js |
+| A18 | Haushaltsbuch und Spartipps | Geld und Schulden → Haushaltsbuch → Einträge → Spartipps → Energie | privat | voll | fehlt | test/test-haushalt-dom.js, test/test-energie-dom.js |
+| A19 | Ich ziehe aus | Startkachel → Übersicht → Unterseiten → abhaken → speichern/laden → Briefvorlage | privat | voll | [az-oberflaeche] (voll) | test/test-ausziehen.js |
+| A20 | Suche | Suchfeld → Begriff (Tippfehler, Alltagswort) → Treffer → Sprung in den Bereich → Zurück | privat | start, voll, pflege | [suche] (voll) | – |
+| A21 | Sprache wechseln | Einstellungen → Sprache → App in der Sprache (auch rechts-nach-links) → Check → Ergebnis | privat | start, voll, pflege | test/test-anzeige.js (voll) | test/test-sprachen-je-app.js, test/test-sprachpakete.js |
+| A22 | Einfache Sprache | Einstellungen/Start → Einfache Sprache an → Check → Ergebnis → Antragsmappe | privat | start, voll, pflege | test/e2e-einfach.js (voll) | test/test-pflege-einfach-dom.js, test/test-einfach-gleich.js |
+| A23 | Große Schrift und kleine Handys | Einstellungen → Große Schrift → alle Seiten bedienbar (320 px, Systemschrift 200 %) | privat | start, voll, pflege | test/e2e-klein.js (voll) | test/pruefbibliothek/oberflaeche-schwer.js |
+| A24 | Daten sichern und löschen | Einstellungen → Sicherheit → PIN der App → alle Daten löschen (mit Rückfrage) → App leer | privat | start, voll, pflege | fehlt | test/test-sicherheit-dom.js |
+| A25 | Meine Anträge und Untätigkeit | Antrag gestellt → Meine Anträge → Frist Untätigkeit → Sachstandsanfrage | privat | start, voll | fehlt | [ant] |
+| A26 | Start-Version: nur vier Bereiche | Start-Version → ausgeblendete Bereiche nicht erreichbar (Kachel, Suche, Adresse) → Daten bleiben | privat | start | test/test-umfang-start-dom.js (start) | – |
+| A27 | Store-App ohne Netz | App starten (ohne Netz) → Sprache → Antragsmappe teilen/PDF → Foto-Scan → speichern | privat | voll, pflege | test/app-test.js (voll); test/app-test-pflege.js (pflege) | test/e2e-sicherheit.js |

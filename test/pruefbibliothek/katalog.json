@@ -3668,6 +3668,28 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-landkarte",
+   "bereich": "Bedienung",
+   "pruefung": "Landkarte aller Funktionen und Abläufe: jede Ansicht, jeder Knopf, jede Briefart, jede Leistung und jede Nutzerreise (Rollen privat/Berater/Weitergabe, alle drei Fassungen) hat einen Test; Abdeckung in Prozent im Wochenbericht (Ziel 100 %, Qualitätstor Punkt 1)",
+   "herkunft": "Vorgabe David 13.12.2026 („Wie kann man sicher sein, dass wirklich alle Fehler gefunden werden?“), CLAUDE.md Qualitätstor; tools/landkarte.js, docs/ABLAEUFE.md, docs/LANDKARTE.md",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-landkarte.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags (Wochenbericht)",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "hinweis": "Abdeckung wird zurzeit nur gemeldet (SCHWELLE in tools/landkarte.js = 0); für das Qualitätstor auf 100 stellen."
   }
  ]
 }
