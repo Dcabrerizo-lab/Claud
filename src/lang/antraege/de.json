@@ -45,5 +45,6 @@
   "ant.mappe": "Zur Antragsmappe",
   "ant.n.abschicken": "Antrag abschicken: {name}",
   "ant.n.nachfragen": "Lange keine Antwort: {name}",
-  "f.onlineLink": "Online-Antrag öffnen"
+  "f.onlineLink": "Online-Antrag öffnen",
+  "ant.bescheid": "Bescheid prüfen"
 }

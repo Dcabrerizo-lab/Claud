@@ -230,5 +230,7 @@
   "bp.rf.h": "Annulation ou demande de remboursement",
   "bp.rf.betrag": "L’administration demande un remboursement : {betrag}",
   "bp.rf.betragFehlt": "Si l’administration demande de l’argent, le montant figure dans la décision, souvent sous « Erstattungsbetrag » ou « zu erstatten ».",
-  "bp.rf.rechner": "Recalculer les montants accordés"
+  "bp.rf.rechner": "Recalculer les montants accordés",
+  "pb.eigen": "Ton montant : {wert}",
+  "pb.eigen.t": "Ton propre montant et celui de la décision sont différents. Apporte tes documents au centre de conseil, par exemple ton bail et ton décompte de chauffage."
 }

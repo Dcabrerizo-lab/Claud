@@ -100,7 +100,7 @@ const BescheidWG = (function () {
     return betrag(n, z(M), z(Y), Rules).wohngeld;
   }
 
-  // e = { ...f, bescheid: { miete, einkommen, wohngeld } } (Beträge im Monat)
+  // e = { ...f, bescheid: { miete, einkommen, wohngeld, bruttokalt } } (Beträge im Monat; bruttokalt = im Bescheid angesetzte Miete ohne Heizung)
   function pruefe(e, Rules) {
     const r = rechne(e, Rules), b = e.bescheid || {};
     // Offener Elterngeld-Freibetrag: vorsichtig mit dem kleineren gerechnet (nie zu viel versprechen); passt der Bescheid zur Variante mit dem
@@ -114,6 +114,15 @@ const BescheidWG = (function () {
       const w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'miete', name: 'Zu berücksichtigende Miete', erwartet: r.miete, bescheid: z(b.miete), diff, wirkung: w, recht: '§§ 11, 12 WoGG',
         grund: w === 'zuWenig' ? `Die Miete ohne Heizung (${eur(z(e.bruttokalt))}) ist bis zum Höchstbetrag für ${r.personen} ${r.personen === 1 ? 'Person' : 'Personen'} in Mietenstufe ${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][r.stufe]} (${eur(r.hoechstbetrag)}, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von ${eur(r.heizkomponente)}. Zusammen ${eur(r.miete)}, im Bescheid nur ${eur(z(b.miete))}.` : null });
+    }
+    // Eigene Miete ohne Heizung (Bruttokaltmiete) gegen die im Bescheid angesetzte (b.bruttokalt). Die eigene Angabe kommt nie aus dem
+    // Bescheid (Prozesstest 13.12.2026). Prüffragen an die Beratung in „fragen“, nicht im Grund (der Grund geht in den Widerspruch).
+    if (!leer(b.bruttokalt) && z(e.bruttokalt) > 0) {
+      const diff = c2(z(e.bruttokalt) - z(b.bruttokalt));
+      const w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
+      posten.push({ key: 'kalt', name: 'Miete ohne Heizung (Bruttokaltmiete)', erwartet: c2(z(e.bruttokalt)), bescheid: z(b.bruttokalt), diff, wirkung: w, recht: '§ 9 WoGG', eigen: true,
+        grund: w === 'pruefen' ? `Im Bescheid ist eine Miete ohne Heizkosten von ${eur(z(b.bruttokalt))} angesetzt. Die tatsächlich vereinbarte Miete einschließlich der Nebenkosten ohne Heizkosten beträgt ${eur(z(e.bruttokalt))} (§ 9 WoGG).` : null,
+        fragen: w === 'pruefen' ? ['Liegen der Wohngeldstelle der aktuelle Mietvertrag, die letzte Mieterhöhung und die Nebenkostenabrechnung vor?', 'Hat die Wohngeldstelle Teile der Miete bewusst herausgerechnet (z. B. Garage, Möblierung, Untermiete)?'] : null });
     }
     if (!leer(b.einkommen)) {
       const diff = c2(z(b.einkommen) - r.einkommen);

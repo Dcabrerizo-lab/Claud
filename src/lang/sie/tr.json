@@ -693,5 +693,7 @@
   "kw.imp.ds.rs": "Veri koruma: Artık bu bilgilerden kurumunuz sorumludur. Kişiye bunlarla nasıl çalıştığınızı söyleyin.",
   "kw.imp.ok.fremd": "Başka bir dilde metin içeriyor. Uyarı kaydın üstünde de duruyor.",
   "kw.ft.name": "Kaydın adı",
-  "kw.imp.typ.rs": "Bir danışanın doldurduğu bilgiler ({datum} tarihinde)."
+  "kw.imp.typ.rs": "Bir danışanın doldurduğu bilgiler ({datum} tarihinde).",
+  "pb.eigen": "Sizin bilginiz: {wert}",
+  "pb.eigen.t": "Kendi bilginiz ile karardaki tutar farklı. Belgelerinizi danışma merkezine götürün, örneğin kira sözleşmesini ve ısınma gideri hesabını."
 }

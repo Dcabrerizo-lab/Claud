@@ -1090,3 +1090,18 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form). Tests: test/t
 | Erststart-Hinweis: Startseite ganz, auf Unterseiten nach dem ersten Wechsel nur eine Zeile (first.kurz, ohne Anrede) mit „Verstanden“ | ✓ | `reife-hinweis` |
 | „Das gibt es bei Pflegegrad X“ zugeklappt höchstens 250 Wörter: Vertretung und Tagespflege unter „Weitere Leistungen“, kein doppeltes „Budget: Die Pflegekasse bezahlt“ über „Kein Geld aufs Konto“; Beträge unverändert | ✓ | `reife-pu-kurz` |
 | Pflege-App, Briefkacheln Rentenversicherung und Versorgungsamt: kurze Unterzeile ohne „ZBFS“, Erklärung auf der Folgeseite (sux.briefe.rv.erkl, sux.briefe.va.erkl) | ✓ | `reife-kachel` |
+
+## Prüfvermerk (13.12.2026) – Prozesstest „Leistungs-Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch“
+
+Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; Rollen privat und Beratung mit Profi-Lizenz. Test: test/test-kette-bescheid.js (Testbescheide test/kette-bescheid/briefe.js).
+
+| Regel | Status | Test |
+|---|---|---|
+| Eigene Angaben (Miete, Heizung, Kaltmiete, Wohnkosten) nie aus dem Bescheid füllen; Bescheid-Betrag im eigenen Feld daneben (bs-b-miete, bs-b-heiz, ga-b-miete, ga-b-heiz, wg-b-kalt, kz-b-wohn); Abweichung benannt („Im Bescheid · Deine Angabe“), privat neutraler Hinweis zur Beratung | ✓ | `kette-bescheid` `kb1` |
+| „Meine Anträge“, Stand „Bescheid da“: Knopf „Bescheid prüfen“ öffnet die Prüfung der Stelle (Jobcenter, Wohngeldstelle, Familienkasse, Sozialamt) mit dem Datum des Bescheids | ✓ | `kb2` |
+| Alter der Kinder: Altersgruppe aus dem Check (0–5, 6–13, 14–17) reicht, wenn jedes Alter der Gruppe dasselbe Ergebnis gibt; sonst Frage nach dem genauen Alter (z. B. ein Kind 6–13 bei Alleinerziehenden, § 21 Abs. 3 SGB II: 36 % nur unter 7) | ✓ | `kb3` |
+| Prüffragen an die Beratung (Kostensenkungsaufforderung, Angemessenheit, Unterlagen) nur als Hinweis „Für die Beratung prüfen“, nie im Widerspruch | ✓ | `kb4` |
+| Neu eingelesener Brief: Bescheid-Werte des vorigen Briefs werden geleert (kein alter Mehrbedarf, kein altes Aktenzeichen) | ✓ | `kb5` |
+| Empfänger aus einem Briefkopf mit Anschrift in Kommas vollständig übernommen (nicht nur „Stadt Nürnberg“) | ✓ | `kb6` |
+| Einkommensart aus dem Check: Rente/Arbeitslosengeld nicht als Lohn mit Erwerbstätigenfreibetrag (§ 11b Abs. 3 SGB II); Grundsicherung im Alter übernimmt die Rente | ✓ | `kb7` |
+

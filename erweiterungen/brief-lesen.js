@@ -591,10 +591,12 @@ const BriefLesen = (function () {
     return out;
   }
 
+  // Briefkopf mit Anschrift in Kommas: „…, Straße 4, 12345 Ort“ (Straße mit Hausnummer, dann Postleitzahl und Ort am Zeilenende)
+  const KOMMA_ANSCHRIFT = /,\s*[A-ZÄÖÜ][^,]{2,40}\s\d+\s?[a-z]?,\s*\d{5}\s+[A-ZÄÖÜ][\wäöüß.\- ]{1,40}$/;
   // Kennungen für das Schreiben: Stelle (Briefkopf), Aktenzeichen, Nummer der Bedarfsgemeinschaft, Kindergeldnummer, Versichertennummer
   function kennungen(z, text) {
     const k = {};
-    const istStelle = (l) => /\b(Jobcenter|Landratsamt|Sozialamt|Bezirk|Stadt |Stadtverwaltung|Gemeinde|Wohngeld|Familienkasse|Pflegekasse|Krankenkasse|AOK|BKK|IKK|Barmer|DAK|Techniker|Knappschaft|Hausverwaltung|Immobilien|Wohnungs|Verwaltung)/i.test(l) && l.length <= 80 && !/\d{2}\.\d{2}\.\d{4}/.test(l) && !/@|E-Mail|Telefon|Sachbearbeit/i.test(l) && !/^[\wÄÖÜäöüß-]*bescheid\b/i.test(l) && !/^(?:bei|der|die|das|des|dem|den|für|im|in|am|an|vom|von|zur|zum|und|mit)\s/.test(l) && !/\bUhr\b|\d{1,2}:\d{2}|www\.|\.(?:de|example)\b/i.test(l); // nicht „bei der Muster-Krankenkasse“ (Zusatz unter dem Namen) und keine Fußzeile mit Öffnungszeiten oder Internetadresse (Fototest 04.12.2026); „Wohngeldbescheid“ als Betreff ist keine Stelle (ML Kit, Fototest 03.12.2026)
+    const istStelle = (l) => /\b(Jobcenter|Landratsamt|Sozialamt|Bezirk|Stadt |Stadtverwaltung|Gemeinde|Wohngeld|Familienkasse|Pflegekasse|Krankenkasse|AOK|BKK|IKK|Barmer|DAK|Techniker|Knappschaft|Hausverwaltung|Immobilien|Wohnungs|Verwaltung)/i.test(l) && (l.length <= 80 || (l.length <= 120 && KOMMA_ANSCHRIFT.test(l))) && !/\d{2}\.\d{2}\.\d{4}/.test(l) && !/@|E-Mail|Telefon|Sachbearbeit/i.test(l) && !/^[\wÄÖÜäöüß-]*bescheid\b/i.test(l) && !/^(?:bei|der|die|das|des|dem|den|für|im|in|am|an|vom|von|zur|zum|und|mit)\s/.test(l) && !/\bUhr\b|\d{1,2}:\d{2}|www\.|\.(?:de|example)\b/i.test(l); // nicht „bei der Muster-Krankenkasse“ (Zusatz unter dem Namen) und keine Fußzeile mit Öffnungszeiten oder Internetadresse (Fototest 04.12.2026); „Wohngeldbescheid“ als Betreff ist keine Stelle (ML Kit, Fototest 03.12.2026)
     // Briefkopf: erste passende Zeile oben; pdf.js liefert den Kopf manchmal erst nach Fußzeile und Text, dann nur mit Postleitzahl
     const stelle = z.slice(0, 8).find(istStelle) || z.slice(0, 40).find((l) => istStelle(l) && /\b\d{5}\b/.test(l));
     if (stelle) {
@@ -605,7 +607,9 @@ const BriefLesen = (function () {
       // ML Kit setzt den Trennstrich direkt ans Wort („Musterstadt- Wohngeldstelle- Rathausplatz 2“, Fototest 03.12.2026)
       const teile = s.split(/\s+[·•|–—:«»-]\s+|(?<=[a-zäöüß])-\s+/);
       // Kopf der Folgeseiten („Muster-Pflegekasse · Versichertennummer … · Bescheid vom …“): am Trennpunkt abschneiden
-      if (teile.length > 1 && (/\b\d{5}\b|Postfach|nummer|Versich|Bescheid|Seite|Zeichen/i.test(teile.slice(1).join(' ')) || /\s[·•«»]\s/.test(s))) s = teile[0].trim();
+      // Ausnahme: Kopfzeile mit Anschrift in Kommas („Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg“): bleibt ganz, so steht der
+      // Empfänger im Brief (Prozesstest 13.12.2026: sonst nur „Stadt Nürnberg“ ohne Amt und Anschrift)
+      if (teile.length > 1 && !KOMMA_ANSCHRIFT.test(s) && (/\b\d{5}\b|Postfach|nummer|Versich|Bescheid|Seite|Zeichen/i.test(teile.slice(1).join(' ')) || /\s[·•«»]\s/.test(s))) s = teile[0].trim();
       // Rücksendezeile ganz ohne Trennzeichen („Jobcenter Musterstadt Amtsweg 1 99999 Musterstadt“, ML Kit): ab Straße mit Hausnummer bzw. Postleitzahl weg
       // (Anschrift mit Kommas wie „Jobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg“ bleibt ganz: so steht sie im Brief)
       if (s.indexOf(',') < 0) s = s.replace(/[\s-]+(?:[A-ZÄÖÜ][\wäöüß.]*(?:weg|straße|str\.|platz|gasse|allee|ring|damm|ufer)|Postfach)\s*\d[\s\S]*$/i, '').replace(/\s+\d{5}\s[\s\S]*$/, '').replace(/[\s·•\-–—]+$/, '');
