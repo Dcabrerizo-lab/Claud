@@ -906,12 +906,11 @@ Ergebnis: Pflegegrad 2`;
     const url = typeof Beratung !== 'undefined' && Beratung.SUCHE ? Beratung.SUCHE.soz : null; // amtlich geförderter Beratungsstellenfinder (src/beratung.js)
     return url ? h('a', { class: 'btn', id: p + '-finden', href: url, target: '_blank', rel: 'noopener', text: tA('pb.finden', 'Beratungsstelle finden') }) : null;
   }
-  // Beratungsmodus an, aber keine gültige Lizenz: Hinweis auf die Profi-Lizenz mit Kontakt (keine Kaufabwicklung)
+  // Beratungsmodus an, aber Lizenz gerade nicht aktiv (z. B. Uhr zurückgestellt): Hinweis auf die Profi-Lizenz, ohne Anfrage-Link
+  // (Entscheidung David 13.12.2026). Ohne gültige Lizenz gibt es den Beratungsmodus in der App gar nicht (src/app.js fachFrei).
   function profiHinweis(box) {
     if (!window.SoloBeratung || !window.SoloBeratung.an() || profi()) return;
-    const k = typeof Profi !== 'undefined' ? Profi.kontaktLink() : '';
-    box.append(h('p', { class: 'note pb-profi' }, tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.'), k ? ' ' : null,
-      k ? h('a', { href: k, text: tA('pb.profi.kontakt', 'Kontakt') }) : null));
+    box.append(h('p', { class: 'note pb-profi', text: tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.') }));
   }
   function privatErgebnis(box, r, p) {
     berWeg(p);

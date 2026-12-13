@@ -29,4 +29,17 @@ async function testLizenzen() {
 }
 // Lizenz als Code zum Einfügen (wie tools/lizenz-erstellen.js)
 const alsCode = (json) => L.b64u.aus(Buffer.from(json, 'utf8'));
-module.exports = { testLizenzen, alsCode, webcrypto };
+// Beratungsmodus gibt es nur mit gültiger Profi-Lizenz (Entscheidung David 13.12.2026, test/test-ansicht-ratsuchende.js [ansicht-rs]).
+// Für Oberflächen-Tests: Lizenz wie eine Fachkraft über die Oberfläche einlesen (#plCode, #plEinlesen) und warten, bis sie gilt.
+// Das gebaute HTML muss vorher mit html() vorbereitet sein; im Fenster muss window.crypto (webcrypto) gesetzt sein.
+async function lizenzEinlesen(w, lizenz) {
+  const d = w.document, warte = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (let i = 0; i < 200 && !d.getElementById('plCode'); i++) await warte(10); // erweiterungen/profi.js baut den Bereich nach dem Start
+  const c = d.getElementById('plCode'), b = d.getElementById('plEinlesen');
+  if (!c || !b) throw new Error('Lizenz-Feld fehlt (#plCode/#plEinlesen)');
+  c.value = lizenz; b.click();
+  for (let i = 0; i < 300 && !(w.SoloProfi && w.SoloProfi.frei()); i++) await warte(10);
+  if (!(w.SoloProfi && w.SoloProfi.frei())) throw new Error('Testlizenz nicht angenommen (html() vergessen?)');
+  await warte(0);
+}
+module.exports = { testLizenzen, alsCode, webcrypto, lizenzEinlesen };

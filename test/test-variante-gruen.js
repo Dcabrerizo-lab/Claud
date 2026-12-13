@@ -118,7 +118,7 @@ const paar = { adults: 2, gebJahr: 1956, einkommen: [{ art: 'rente', b: 1000, n:
   check('Variante: keine Skriptfehler beim Laden', P.errors.length === 0, P.errors);
   const V = w.__soloVariante, de0 = new Function('module', build.i18nSource(build.variante('pflege')) + ';return I18N;')({}).de;
   // 4. Sprachen
-  const wahl = [...d.querySelectorAll('#lang option')].map((e) => e.value), wahlOben = [...d.querySelectorAll('#langTop option')].map((e) => e.value);
+  const wahl = [...d.querySelectorAll('#lang option')].map((e) => e.value), wahlOben = []; // Sprachknopf oben entfällt (13.12.2026)
   check('[gr-sprachen] Sprachwahl der Variante: ohne Paschtu und Somali', wahl.length >= 11 && !wahl.includes('ps') && !wahl.includes('so') && wahl.includes('fa-AF') && wahl.includes('ar') && !wahlOben.includes('ps') && !wahlOben.includes('so'), [wahl, wahlOben]);
   check('Variante: keine Sprachdaten für Paschtu und Somali im Paket', !w.eval('typeof I18N.ps') .includes('object') && w.eval('typeof I18N.so') === 'undefined' && w.eval('typeof I18N["fa-AF"]') === 'object');
   check('Bau: SPRACHEN_AUS ["ps","so"] nur in der Variante', build.variante('pflege').umfang.sprachenAus.join() === 'ps,so' && !(build.variante('solo').umfang.sprachenAus || []).length && !(build.variante('solo', 'start').umfang.sprachenAus || []).length);

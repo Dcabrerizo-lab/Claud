@@ -11,9 +11,11 @@
   "set.sicher.loeschen": "Tirtir xogta",
   "pl.h": "Ruqsadda xirfadlaha",
   "pl.t": "Xarumaha la-talinta: ruqsadda xirfadlaha, SoLo waxay qaabka la-talinta ku muujisaa qiimaynta buuxda ee go'aanka, oo leh qiimayn iyo sababaha diidmada.",
+  "pl.t.pflege": "Xarumaha la-talinta: ruqsadda xirfadlaha ayaa furaysa habka la-talinta (saldhigga sharciga iyo qodobbada).",
   "pl.datei": "Dooro faylka ruqsadda",
   "pl.code": "Ama dhig koodhka ruqsadda",
   "pl.einlesen": "Geli ruqsadda",
+  "pl.einlesenLink": "Xirfadlayaasha: geli ruqsadda",
   "pl.entfernen": "Ka saar ruqsadda",
   "pl.keine": "Ruqsad xirfadle lama gelin.",
   "pl.ok": "Waxay u ansax tahay {stelle} ilaa {bis}.",
@@ -26,7 +28,6 @@
   "pl.demo": "Kani waa ruqsad tijaabo ah. Waxay ka shaqaysaa horudhaca oo keliya, ma aha app-ka.",
   "pl.beratungAus": "Qiimaynta buuxda waxay soo baxaysaa marka qaabka la-talintu shidan yahay.",
   "pl.entfernt": "Ruqsadda waa laga saaray.",
-  "pl.kontakt": "Codso ruqsad xirfadle",
   "bp.jc.h": "Hubi go'aanka Grundsicherungsgeld",
   "bp.scan.p": "Iskaan garee go'aanka (Bescheid). SoLo ayaa dib u xisaabinaya oo muujinaya kala duwanaanshaha.",
   "bp.was": "Maxay SoLo si sax ah u hubisaa?",
@@ -119,7 +120,6 @@
   "pb.wid.t": "Racfaankan weli sabab kuma jirto. Wuxuu ilaalinayaa muddada haddii la saxiixo oo uu xafiiska gaaro ka hor dhammaadka muddada. Sababta la diyaari xarun la-talin, hadhowna dir.",
   "pb.ue.t": "Warqaddan weli sabab kuma jirto. Sababta la diyaari xarun la-talin, hadhowna dir. Sabab la'aan xafiisku ma oga waxa uu eegayo.",
   "pb.profi": "Qiimaynta buuxda ee go'aanka waxaa lagu helaa ruqsadda xirfadlaha ee xarumaha la-talinta.",
-  "pb.profi.kontakt": "La xiriir",
   "pb.nk.h": "Meelahan xisaabtu way kaga duwan tahay xeerarka guud. Ha la hubiyo, tusaale ahaan urur kiraystayaal (badanaa khidmad xubinnimo) ama xarun la-talin.",
   "pb.nk.pill": "ha la hubiyo",
   "pb.nk.ew.btn": "Ka codso guri-ijaarka dukumentiyada",
@@ -232,5 +232,6 @@
   "bp.rf.betragFehlt": "Haddii xafiisku lacag dib u rabo, qaddarku wuxuu ku qoran yahay go'aanka, badanaa hoosta „Erstattungsbetrag“ ama „zu erstatten“.",
   "bp.rf.rechner": "Dib u xisaabi lacagaha la oggolaaday",
   "pb.eigen": "Xogtaada: {wert}",
-  "pb.eigen.t": "Xogtaada iyo lacagta ku qoran go'aanka way kala duwan yihiin. Dukumentiyadaada u qaado la-talinta, tusaale ahaan heshiiska kirada iyo biilka kuleylka."
+  "pb.eigen.t": "Xogtaada iyo lacagta ku qoran go'aanka way kala duwan yihiin. Dukumentiyadaada u qaado la-talinta, tusaale ahaan heshiiska kirada iyo biilka kuleylka.",
+  "ordner.unter": "Waqtiyada, codsiyada iyo dukumentiyada"
 }

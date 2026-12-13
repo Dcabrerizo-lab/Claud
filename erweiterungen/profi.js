@@ -3,7 +3,8 @@
 // zum Mitnehmen in eine Beratung und erstellt nur einen fristwahrenden Widerspruch ohne Begründung (§ 2 Abs. 1 RDG; vgl. BGH I ZR 113/20).
 // Prüfung offline per Signatur (erweiterungen/lizenz.js). In der App steht nur der ÖFFENTLICHE Schlüssel (scripts/build.js setzt
 // erweiterungen/lizenz-schluessel.json ein). Demo-Lizenzen (Feld demo) gelten nur in der Vorschau, nie in der App: Die Demo-Lizenz liegt
-// öffentlich im Repository. Keine Kaufabwicklung (Apple 3.1.1/3.1.3(c) offen, Vertrieb klärt David): nur ein Kontakt-Link.
+// öffentlich im Repository. Keine Kaufabwicklung und kein Anfrage-Link in der App (Entscheidung David 13.12.2026: Ratsuchende sehen nichts,
+// was für Berater gedacht ist; Vertrieb nur außerhalb der App). Ohne gültige Lizenz gibt es den Beratungsmodus nicht (src/app.js fachFrei, frei()).
 const Profi = (function () {
   'use strict';
   let schluessel = /*PROFISCHLUESSEL*/null;
@@ -28,6 +29,7 @@ const Profi = (function () {
   const DE = {
     'pl.h': 'Profi-Lizenz',
     'pl.t': 'Für Beratungsstellen: Mit der Profi-Lizenz zeigt SoLo im Beratungsmodus die vollständige Bescheid-Auswertung mit Bewertung und Begründung für den Widerspruch.',
+    'pl.t.pflege': 'Für Beratungsstellen: Die Profi-Lizenz schaltet den Beratungsmodus frei (Rechtsgrundlagen und Paragrafen).',
     'pl.datei': 'Lizenzdatei wählen',
     'pl.code': 'Oder Lizenz-Code einfügen',
     'pl.einlesen': 'Lizenz einlesen',
@@ -42,15 +44,19 @@ const Profi = (function () {
     'pl.uhr': 'Das Datum des Geräts liegt vor dem Tag, an dem SoLo zuletzt benutzt wurde. Bitte Datum und Uhrzeit prüfen. War das Datum vorher versehentlich zu weit vorgestellt, die Lizenz einfach neu einlesen.',
     'pl.demo': 'Das ist eine Demo-Lizenz. Sie gilt nur in der Vorschau, nicht in der App.',
     'pl.beratungAus': 'Die vollständige Auswertung erscheint, wenn der Beratungsmodus an ist.',
-    'pl.entfernt': 'Die Lizenz ist entfernt.',
-    'pl.kontakt': 'Profi-Lizenz anfragen'
+    'pl.entfernt': 'Die Lizenz ist entfernt.'
   };
   const tx = (k, p) => {
     const x = typeof window !== 'undefined' && window.SoloMehr && window.SoloMehr.t ? window.SoloMehr.t(k, p) : null;
     return x && x !== k ? x : String(DE[k] || k).replace(/\{(\w+)\}/g, (m, n) => (p && p[n] != null ? p[n] : m));
   };
+  const pflege = () => typeof window !== 'undefined' && !!window.SoloMehr && window.SoloMehr.variante === 'pflege';
   const beratungAn = () => (typeof window !== 'undefined' && window.SoloBeratung ? !!window.SoloBeratung.an() : true); // Vorschau: kein Schalter
-  const melde = () => hoerer.slice().forEach((f) => { try { f(); } catch (e) { /* Anzeige nicht stören */ } });
+  const melde = () => {
+    hoerer.slice().forEach((f) => { try { f(); } catch (e) { /* Anzeige nicht stören */ } });
+    // Ereignis für die App (src/app.js fachPruefen): unabhängig davon, ob sie vor oder nach diesem Skript bereit ist
+    try { if (typeof document !== 'undefined' && typeof CustomEvent === 'function') document.dispatchEvent(new CustomEvent('soloprofi')); } catch (e) { /* ohne Ereignis */ }
+  };
 
   // Lizenz-Code: die JSON-Datei selbst oder dieselbe als Base64url (tools/lizenz-erstellen.js gibt beides aus)
   function ausCode(text) {
@@ -85,15 +91,25 @@ const Profi = (function () {
     return r;
   }
   function entfernen() { roh = null; stand = { gueltig: false, grund: 'keine' }; speicher().remove(SPEICHER); melde(); }
+  // geladen(): gespeicherte Lizenz geprüft (oder keine da). Erst dann schaltet die App einen gespeicherten Beratungsmodus endgültig aus.
+  let geladenJa = false;
   function laden() {
     speicher().get(ZEIT, (z) => {
       const n = Number(z); if (n > zuletzt) zuletzt = n;
-      speicher().get(SPEICHER, (v) => { if (v) einlesen(v, false); });
+      speicher().get(SPEICHER, (v) => {
+        const fertig = () => { geladenJa = true; melde(); };
+        if (v) einlesen(v, false).then(fertig, fertig); else fertig();
+      });
     });
   }
+  function geladen() { return geladenJa; }
+  // Lizenz gilt heute (Zeitraum, Uhr nicht zurückgestellt), unabhängig vom Beratungsmodus. Nur dann gibt es in der App den Beratungsmodus,
+  // die Zeile „Für Fachkräfte“ und alle Inhalte für Berater (Entscheidung David 13.12.2026, src/app.js fachFrei).
+  function frei() { return !!(stand.gueltig && stand.bis && heute() <= stand.bis && heute() >= stand.ab) && !uhrZurueck(); }
   // Volle Auswertung: gültige Lizenz (am heutigen Tag) und Beratungsmodus an
   // Uhr zurückgestellt (uhrZurueck): nie aktiv. Sonst merken, wie spät es ist (nur wenn eine Lizenz gilt).
   function aktiv() {
+    if (pflege()) return false; // SoLo Pflege & Rente: Lizenz nur für den Beratungsmodus, keine volle Bescheid-Auswertung (Fund 6, 12.12.2026)
     if (!(stand.gueltig && stand.bis && heute() <= stand.bis && heute() >= stand.ab) || uhrZurueck()) return false;
     zeitMerken();
     return beratungAn();
@@ -110,14 +126,6 @@ const Profi = (function () {
     if (r.grund === 'abgelaufen') return tx('pl.abgelaufen', { bis: de(r.bis) });
     return tx({ format: 'pl.format', signatur: 'pl.signatur', demo: 'pl.demo' }[r.grund] || 'pl.keine');
   }
-  // Kein Kontakt-Link auf dem iPhone (Apple 3.1.3: in der App keine Aufforderung zu einem Kauf außerhalb von Apple; Lizenzen gibt es nur
-  // direkt für Beratungsstellen nach 3.1.3(c), Vertrieb außerhalb der App). Einlesen einer Lizenz bleibt auf allen Geräten möglich.
-  function kontaktLink() {
-    try { if (typeof window !== 'undefined' && window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') return ''; } catch (e) { /* weiter */ }
-    const k = typeof window !== 'undefined' && window.SoloMehr && window.SoloMehr.kontakt ? window.SoloMehr.kontakt() : '';
-    return k ? 'mailto:' + k + '?subject=' + encodeURIComponent('SoLo: Profi-Lizenz für Beratungsstellen') : '';
-  }
-
   // Einstellungen > Für Fachkräfte: Lizenz einlesen (Datei oder Code), Lizenznehmer und Laufzeit, entfernen
   function ui(box) {
     if (!box || box.dataset.fertig) return;
@@ -129,18 +137,15 @@ const Profi = (function () {
     const ein = el('button', { type: 'button', class: 'btn', id: 'plEinlesen', 'data-t': 'pl.einlesen' }, tx('pl.einlesen'));
     const weg = el('button', { type: 'button', class: 'btn ghost', id: 'plEntfernen', 'data-t': 'pl.entfernen' }, tx('pl.entfernen'));
     const btns = el('div', { class: 'btns' }); btns.append(ein, weg);
-    const kl = kontaktLink(), kontakt = el('p', { class: 'small', id: 'plKontaktZeile' });
-    if (kl) kontakt.append(el('a', { href: kl, id: 'plKontakt', 'data-t': 'pl.kontakt' }, tx('pl.kontakt')));
-    box.append(el('h3', { 'data-t': 'pl.h' }, tx('pl.h')), el('p', { class: 'small muted', 'data-t': 'pl.t' }, tx('pl.t')), st,
+    box.append(el('h3', { 'data-t': 'pl.h' }, tx('pl.h')), el('p', { class: 'small muted', 'data-t': pflege() ? 'pl.t.pflege' : 'pl.t' }, tx(pflege() ? 'pl.t.pflege' : 'pl.t')), st,
       el('label', { for: 'plDatei', 'data-t': 'pl.datei' }, tx('pl.datei')), datei,
-      el('label', { for: 'plCode', 'data-t': 'pl.code' }, tx('pl.code')), code, btns, kontakt);
+      el('label', { for: 'plCode', 'data-t': 'pl.code' }, tx('pl.code')), code, btns);
     let meldung = null; // letzte Rückmeldung nach dem Einlesen (Fehlertext), bis sich etwas ändert
     const zeige = () => {
       const r = status();
       st.textContent = meldung || statusText(r);
       if (r.gueltig && !beratungAn()) st.textContent += ' ' + tx('pl.beratungAus');
       weg.hidden = !r.gueltig;
-      kontakt.hidden = r.gueltig;
     };
     const lies = async (text) => { meldung = null; const r = await einlesen(text, true); if (!r.gueltig) meldung = statusText(r); else code.value = ''; zeige(); };
     ein.addEventListener('click', () => lies(code.value));
@@ -162,7 +167,7 @@ const Profi = (function () {
     laden();
   }
 
-  const api = { pruefe, einlesen, entfernen, aktiv, nummer, uhrZurueck, status, optionen, beiAenderung, statusText, kontaktLink, ausCode, init, tx, beratungAn };
+  const api = { pruefe, einlesen, entfernen, aktiv, nummer, uhrZurueck, status, optionen, beiAenderung, statusText, ausCode, frei, geladen, init, tx, beratungAn };
   if (typeof window !== 'undefined') window.SoloProfi = api;
   return api;
 })();

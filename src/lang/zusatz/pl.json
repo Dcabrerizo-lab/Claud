@@ -11,9 +11,11 @@
   "set.sicher.loeschen": "Usuń dane",
   "pl.h": "Licencja profesjonalna",
   "pl.t": "Dla poradni: z licencją profesjonalną SoLo w trybie doradztwa pokazuje pełną ocenę decyzji z oceną i uzasadnieniem sprzeciwu.",
+  "pl.t.pflege": "Dla poradni: licencja profesjonalna włącza tryb doradztwa (podstawy prawne i paragrafy).",
   "pl.datei": "Wybierz plik licencji",
   "pl.code": "Albo wklej kod licencji",
   "pl.einlesen": "Wczytaj licencję",
+  "pl.einlesenLink": "Dla specjalistów: wczytaj licencję",
   "pl.entfernen": "Usuń licencję",
   "pl.keine": "Nie wczytano licencji profesjonalnej.",
   "pl.ok": "Ważna dla {stelle} do {bis}.",
@@ -26,7 +28,6 @@
   "pl.demo": "To licencja demonstracyjna. Działa tylko w podglądzie, nie w aplikacji.",
   "pl.beratungAus": "Pełna ocena pojawi się, gdy tryb doradztwa jest włączony.",
   "pl.entfernt": "Licencja została usunięta.",
-  "pl.kontakt": "Zapytaj o licencję profesjonalną",
   "bp.jc.h": "Sprawdź decyzję o Grundsicherungsgeld",
   "bp.scan.p": "Zeskanuj decyzję (Bescheid). SoLo przeliczy i pokaże różnice.",
   "bp.was": "Co dokładnie sprawdza SoLo?",
@@ -119,7 +120,6 @@
   "pb.wid.t": "Ten sprzeciw nie ma jeszcze uzasadnienia. Zachowuje termin, jeśli jest podpisany i dotrze do urzędu przed końcem terminu. Przygotuj uzasadnienie z poradnią i doślij je później.",
   "pb.ue.t": "To pismo nie ma jeszcze uzasadnienia. Przygotuj je z poradnią i doślij później. Bez uzasadnienia urząd nie wie, co ma sprawdzić.",
   "pb.profi": "Pełna ocena decyzji jest dostępna z licencją profesjonalną dla poradni.",
-  "pb.profi.kontakt": "Kontakt",
   "pb.nk.h": "W tych miejscach rozliczenie różni się od ogólnych zasad. Poproś o sprawdzenie, na przykład w stowarzyszeniu lokatorów (zwykle za składkę członkowską) lub w poradni.",
   "pb.nk.pill": "do sprawdzenia",
   "pb.nk.ew.btn": "Zażądaj dokumentów od wynajmującego",
@@ -232,5 +232,6 @@
   "bp.rf.betragFehlt": "Jeśli urząd żąda zwrotu pieniędzy, kwota jest w decyzji, zwykle przy „Erstattungsbetrag“ lub „zu erstatten“.",
   "bp.rf.rechner": "Przelicz przyznane kwoty",
   "pb.eigen": "Twoja kwota: {wert}",
-  "pb.eigen.t": "Twoja własna kwota i kwota w decyzji są różne. Weź dokumenty do poradni, na przykład umowę najmu i rozliczenie ogrzewania."
+  "pb.eigen.t": "Twoja własna kwota i kwota w decyzji są różne. Weź dokumenty do poradni, na przykład umowę najmu i rozliczenie ogrzewania.",
+  "ordner.unter": "Terminy, wnioski i dokumenty"
 }

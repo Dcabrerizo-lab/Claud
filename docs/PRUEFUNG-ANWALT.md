@@ -58,7 +58,7 @@ Alle Fragen oben gelten auch für sie. Dazu kommen diese Fragen (Einzelheiten in
   allgemeinen Rechnung vergleichen. **Aufteilung Privat / Profi ist umgesetzt** (Entscheidung David 02.12.2026, Tabelle in A1).
   Startkachel: „Bescheid, Abrechnung oder Gutachten prüfen und Frist merken.“
 - **Pflege:** Leistungen je Pflegegrad, Einschätzung des Pflegegrads nach § 15 SGB XI, Pflegegutachten-Check, Höherstufungsantrag, Widerspruch (siehe A2).
-- **Fristen & Anträge:** Fristen mit lokaler Erinnerung, Stand der Anträge.
+- **Mein Ordner:** Fristen mit lokaler Erinnerung, Stand der Anträge.
 - Ausgeblendet (gleicher Code, später freischaltbar): „Geld und Schulden“ (Pfändung, Schulden-Liste, Inkasso, Haushaltsplan), „Ich ziehe aus“,
   „Formular erklären lassen“, Liste gespeicherter Vorgänge.
 - 13 Sprachen + Einfache Sprache; Übersetzungen maschinell erstellt, Somali, Paschtu und Dari ohne muttersprachliche Prüfung (Hinweis in der App „Im Zweifel gilt die deutsche Fassung“).

@@ -11,9 +11,11 @@
   "set.sicher.loeschen": "Șterge datele",
   "pl.h": "Licență profesională",
   "pl.t": "Pentru centrele de consiliere: cu licența profesională, SoLo arată în modul consiliere evaluarea completă a deciziei, cu aprecieri și motivare pentru contestație.",
+  "pl.t.pflege": "Pentru centrele de consiliere: licența profesională activează modul consiliere (temeiuri legale și paragrafe).",
   "pl.datei": "Alege fișierul de licență",
   "pl.code": "Sau lipește codul de licență",
   "pl.einlesen": "Încarcă licența",
+  "pl.einlesenLink": "Pentru specialiști: încarcă licența",
   "pl.entfernen": "Elimină licența",
   "pl.keine": "Nicio licență profesională încărcată.",
   "pl.ok": "Valabilă pentru {stelle} până la {bis}.",
@@ -26,7 +28,6 @@
   "pl.demo": "Aceasta este o licență demo. Funcționează doar în previzualizare, nu în aplicație.",
   "pl.beratungAus": "Evaluarea completă apare când modul consiliere este pornit.",
   "pl.entfernt": "Licența a fost eliminată.",
-  "pl.kontakt": "Solicită o licență profesională",
   "bp.jc.h": "Verifică decizia privind Grundsicherungsgeld",
   "bp.scan.p": "Scanează decizia (Bescheid). SoLo recalculează și arată diferențele.",
   "bp.was": "Ce verifică SoLo exact?",
@@ -119,7 +120,6 @@
   "pb.wid.t": "Această contestație nu are încă motivare. Ea păstrează termenul dacă este semnată și ajunge la instituție înainte de sfârșitul termenului. Pregătește motivarea cu un centru de consiliere și trimite-o ulterior.",
   "pb.ue.t": "Această scrisoare nu are încă motivare. Pregătește-o cu un centru de consiliere și trimite-o ulterior. Fără motivare, instituția nu știe ce trebuie să verifice.",
   "pb.profi": "Evaluarea completă a deciziei este disponibilă cu licența profesională pentru centrele de consiliere.",
-  "pb.profi.kontakt": "Contact",
   "pb.nk.h": "În aceste locuri decontul diferă de regulile generale. Cere o verificare, de exemplu la o asociație a chiriașilor (de obicei cu cotizație) sau la un centru de consiliere.",
   "pb.nk.pill": "de verificat",
   "pb.nk.ew.btn": "Cere documentele de la proprietar",
@@ -232,5 +232,6 @@
   "bp.rf.betragFehlt": "Dacă autoritatea cere bani înapoi, suma este în decizie, de obicei la „Erstattungsbetrag“ sau „zu erstatten“.",
   "bp.rf.rechner": "Recalculează sumele aprobate",
   "pb.eigen": "Datele tale: {wert}",
-  "pb.eigen.t": "Suma indicată de tine și suma din decizie sunt diferite. Ia documentele cu tine la consiliere, de exemplu contractul de închiriere și decontul pentru încălzire."
+  "pb.eigen.t": "Suma indicată de tine și suma din decizie sunt diferite. Ia documentele cu tine la consiliere, de exemplu contractul de închiriere și decontul pentru încălzire.",
+  "ordner.unter": "Termene, cereri și documente"
 }

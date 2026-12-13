@@ -1119,3 +1119,4 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherun
 | Empfänger aus einem Briefkopf mit Anschrift in Kommas vollständig übernommen (nicht nur „Stadt Nürnberg“) | ✓ | `kb6` |
 | Einkommensart aus dem Check: Rente/Arbeitslosengeld nicht als Lohn mit Erwerbstätigenfreibetrag (§ 11b Abs. 3 SGB II); Grundsicherung im Alter übernimmt die Rente | ✓ | `kb7` |
 
+| Ansicht für Ratsuchende: ohne gültige Profi-Lizenz kein Beratungsmodus, keine Zeile „Für Fachkräfte“, nichts für Berater (auch nicht über Suche, Adresse, Tastatur, Ordner); kleiner Link „Lizenz einlesen“ in „Über die App“; kein Link „Profi-Lizenz anfragen“; „Mein Ordner“ überall, ein Vorgang ohne Liste; Sprache nur in den Einstellungen (Suche „Sprache“ führt hin) – alle drei Fassungen | ✓ | `ansicht-rs` |

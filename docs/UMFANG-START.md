@@ -4,7 +4,7 @@ Stand: 02.12.2026 (Entscheidung David): Zum Markteintritt im Store erscheint SoL
 
 | Fassung | Bereiche | Bauen |
 |---|---|---|
-| **start** (Store ab 1.11.0) | „Welche Hilfen stehen mir zu?“ (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen), „Ich habe einen Brief bekommen“, „Pflege“, „Fristen & Anträge“ (= „Mein Ordner“ der vollen Fassung, nur Fristen mit Erinnerung und Meine Anträge mit Antragsmappe) | `npm run build:web:start` → `dist/solo-start.html` · `npm run build:app:start` (App) |
+| **start** (Store ab 1.11.0) | „Welche Hilfen stehen mir zu?“ (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen), „Ich habe einen Brief bekommen“, „Pflege“, „Mein Ordner“ (wie in der vollen Fassung, nur Fristen mit Erinnerung und Meine Anträge mit Antragsmappe) | `npm run build:web:start` → `dist/solo-start.html` · `npm run build:app:start` (App) |
 | **voll** (Standard) | alle, zusätzlich „Geld und Schulden“ und „Ich ziehe aus“ | `npm run build:web` → `dist/sozialleistungslotse.html` · `npm run build:app` |
 
 SoLo Pflege & Rente (`VARIANTE=pflege`) ist davon nicht betroffen: dort gilt `UMFANG` nicht.
@@ -42,13 +42,13 @@ eintragen = nicht in der Sprachwahl, keine Sprachdaten im Paket, gespeicherte Wa
 die Sprache aus `SPRACHEN_UNGEPRUEFT` streichen (Hinweis verschwindet). Entwürfe und offene Begriffe: `docs/entwuerfe/sprachen/so-fa-AF-entwurf-2026-12-02.md`.
 Test: `test/test-umfang-start-dom.js` (Sprachwahl, Hinweis, Pflege übersetzt, Paketinhalt, Mechanismus mit vorübergehend ausgeblendeter Sprache, SoLo Pflege & Rente unverändert).
 
-## Startseite und „Fristen & Anträge“ (Entscheidung David 02.12.2026)
+## Startseite und „Mein Ordner“ (Entscheidung David 02.12.2026; Name seit 13.12.2026 in allen Fassungen „Mein Ordner“)
 
 | Was | Start-Version | Wo |
 |---|---|---|
 | Startkacheln | „Welche Hilfen stehen mir zu?“, darunter „Ich habe einen Brief bekommen“ (volle Breite, groß), darunter „Pflege“ (schmale Zeile) | `src/app.js` (VAR_START, Reihenfolge), CSS `.umfang-start .start-raster` in `src/template.html` |
-| Name von „Mein Ordner“ | „Fristen & Anträge“ (Reiter, Überschrift, Suche, Meldungen „gemerkt in …“, Weitergabe-Hinweise), 13 Sprachen + Einfache Sprache („Fristen und Anträge“). Reiter bricht bei großer Schrift zweizeilig um statt abzuschneiden | `src/lang/start/*.json` (`nav.ordner` und 9 Texte) |
-| Zeilen in „Fristen & Anträge“ | immer genau „Fristen“ und „Meine Anträge“ (auch leer); darüber „Als Nächstes“ (nächste Frist bzw. nächster Antragsschritt), darunter „Frist eintragen“ | `UMFAENGE.start.ordner = ['fristen', 'antraege']` in `scripts/build.js`, `src/app.js` ORDNER_TEILE |
+| Name von „Mein Ordner“ | seit 13.12.2026 wie in Voll und Pflege „Mein Ordner“ mit Untertitel (Entscheidung David; vorher „Fristen & Anträge“). Reiter bricht bei großer Schrift zweizeilig um statt abzuschneiden | `src/lang/start/*.json` (`nav.ordner` und 9 Texte) |
+| Zeilen in „Mein Ordner“ | immer genau „Fristen“ und „Meine Anträge“ (auch leer); darüber „Als Nächstes“ (nächste Frist bzw. nächster Antragsschritt), darunter „Frist eintragen“ | `UMFAENGE.start.ordner = ['fristen', 'antraege']` in `scripts/build.js`, `src/app.js` ORDNER_TEILE |
 | ausgeblendet | Zeilen „Mein letztes Ergebnis“, „Pflege-Einschätzung“ (Ergebnis und Pflege erreicht man über die Startkacheln), Liste der Vorgänge mit „Weiteren Vorgang anlegen“, Überschrift „Gespeichert“, Suchziel „Mein letztes Ergebnis“ | wie oben |
 | bleibt sichtbar (technisch nötig) | „Von der Beratung bekommen“ und das Blatt von der Beratung (Weitergabe per QR/SoLo-Datei; die App öffnet SoLo-Dateien dort), Link „PIN-Sperre und automatisch löschen“. Die Vorgänge-Liste erscheint im Beratungsmodus und sobald es mehr als einen Vorgang gibt (z. B. nach einer Weitergabe), sonst könnte man nicht wechseln oder einzelne Vorgänge löschen | `vgSicht()` in `src/app.js` |
 

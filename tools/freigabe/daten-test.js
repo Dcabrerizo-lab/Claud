@@ -78,7 +78,8 @@ const hinweise = [];
   let datei = null, code = '';
   await A.page.goto(APP + '#leistungen'); await a.warte(800);
   await a.klick('#es-raus'); await a.warte();
-  const mitBeratung = await A.page.evaluate(() => !!document.getElementById('beratungBtn'));
+  // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026): ohne Lizenz ist der Regler ausgeblendet → Import mit einer im Test erzeugten Datei
+  const mitBeratung = await A.page.evaluate(() => { const b = document.getElementById('beratungBtn'); return !!b && !b.closest('[hidden]'); });
   if (mitBeratung) {
     await a.klick('#beratungBtn'); await a.warte(300);
     await a.klick('#kbOpen'); await a.warte(500);

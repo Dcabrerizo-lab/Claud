@@ -565,6 +565,8 @@ var Weitergabe = (function () {
     var o = { l: LANGS.indexOf(h.l) >= 0 ? h.l : null, von: h.von === 'rs' ? 'rs' : null };
     var fremd = Array.isArray(h.fremd) ? h.fremd.filter(function (x) { return istObj(x) && (TEIL_IDS.indexOf(x.id) >= 0 || x.id === 'name') && typeof x.n === 'number' && x.n > 0 && x.n < 100000; }) : [];
     if (!o.von && !fremd.length && !o.l) return false;
+    // Vorgang von Ratsuchenden: Hinweis nur im Beratungsmodus (gibt es nur mit gültiger Profi-Lizenz, Entscheidung David 13.12.2026); Daten bleiben
+    if (o.von && !(ui.beratung && ui.beratung())) return false;
     if (o.von) box.appendChild(el('p', 'kw-herkunft-h', tt('kw.herkunft.h', { datum: tagText(h.datum) })));
     fremdHinweis(box, o, fremd, 'kwHerkunftFremd');
     box.appendChild(knopf('linkbtn', tt('kw.herkunft.weg'), 'kwHerkunftWeg', function () { box.hidden = true; box.textContent = ''; if (weg) weg(); }));

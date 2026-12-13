@@ -11,9 +11,11 @@
   "set.sicher.loeschen": "Daten löschen",
   "pl.h": "Profi-Lizenz",
   "pl.t": "Für Beratungsstellen: Mit der Profi-Lizenz zeigt SoLo im Beratungsmodus die vollständige Bescheid-Auswertung mit Bewertung und Begründung für den Widerspruch.",
+  "pl.t.pflege": "Für Beratungsstellen: Die Profi-Lizenz schaltet den Beratungsmodus frei (Rechtsgrundlagen und Paragrafen).",
   "pl.datei": "Lizenzdatei wählen",
   "pl.code": "Oder Lizenz-Code einfügen",
   "pl.einlesen": "Lizenz einlesen",
+  "pl.einlesenLink": "Für Fachkräfte: Lizenz einlesen",
   "pl.entfernen": "Lizenz entfernen",
   "pl.keine": "Keine Profi-Lizenz eingelesen.",
   "pl.ok": "Gültig für {stelle} bis {bis}.",
@@ -26,7 +28,6 @@
   "pl.demo": "Das ist eine Demo-Lizenz. Sie gilt nur in der Vorschau, nicht in der App.",
   "pl.beratungAus": "Die vollständige Auswertung erscheint, wenn der Beratungsmodus an ist.",
   "pl.entfernt": "Die Lizenz ist entfernt.",
-  "pl.kontakt": "Profi-Lizenz anfragen",
   "bp.jc.h": "Bescheid Grundsicherungsgeld prüfen",
   "bp.scan.p": "Scanne den Bescheid. SoLo rechnet nach und zeigt Abweichungen.",
   "bp.was": "Was prüft SoLo genau?",
@@ -119,7 +120,6 @@
   "pb.wid.t": "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach.",
   "pb.ue.t": "Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll.",
   "pb.profi": "Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.",
-  "pb.profi.kontakt": "Kontakt",
   "pb.nk.h": "An diesen Stellen weicht die Abrechnung von den allgemeinen Regeln ab. Lass das prüfen, zum Beispiel bei einem Mieterverein (meist mit Mitgliedsbeitrag) oder einer Beratungsstelle.",
   "pb.nk.pill": "prüfen lassen",
   "pb.nk.ew.btn": "Belege beim Vermieter anfordern",
@@ -232,5 +232,6 @@
   "bp.rf.betragFehlt": "Fordert das Amt Geld zurück, steht der Betrag im Bescheid, meist bei „Erstattungsbetrag“ oder „zu erstatten“.",
   "bp.rf.rechner": "Bewilligte Beträge nachrechnen",
   "pb.eigen": "Deine Angabe: {wert}",
-  "pb.eigen.t": "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
+  "pb.eigen.t": "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.",
+  "ordner.unter": "Fristen, Anträge und Unterlagen"
 }

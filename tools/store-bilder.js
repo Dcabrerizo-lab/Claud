@@ -115,7 +115,7 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
   const b = await chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});
   const neu = async (pl) => { const c = await b.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 3, locale: 'de-DE' }); await c.addInitScript(MOCK, pl); return c.newPage(); };
   // Seit 1.9: Name und Anschrift erst in der Antragsmappe (#helper), beim Leistungs-Check zuerst die Wahl „Schritt für Schritt / Alles auf einer Seite“
-  // (#sfWegSchritt, #sfWegAlles; gemerkt in lotse.checkWeg). Fristen kommen nur per Knopf „Frist merken“ aus „Brief prüfen“ in „Fristen & Anträge“.
+  // (#sfWegSchritt, #sfWegAlles; gemerkt in lotse.checkWeg). Fristen kommen nur per Knopf „Frist merken“ aus „Brief prüfen“ in „Mein Ordner“.
   const p = await neu('android'); p.setDefaultTimeout(8000);
   const fehler = []; p.on('pageerror', (e) => fehler.push(e.message));
   const roh = async (name, fn) => { await fn(); await p.waitForTimeout(400); await p.screenshot({ path: D + 'roh-' + name + '.png' }); };
@@ -174,7 +174,7 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
   await p.click('#mappeClose');
   // Pflege: Leistungen bei Pflegegrad 3
   await roh('5-pflege', async () => { await start(); await p.click('#goPflege'); await p.click('#pu-hilfe'); await p.locator('button:visible', { hasText: /^3$/ }).first().click(); await oben(); });
-  // Fristen & Anträge (Start-Version; volle Fassung: „Mein Ordner“) → Fristen
+  // Mein Ordner (seit 13.12.2026 in allen Fassungen) → Fristen
   await roh('7-fristen', async () => { await p.click('#appnav [data-ansicht=ordner]'); await p.click('#or-fristen'); await oben(); });
   // Daten bleiben bei dir: Einstellungen → Sicherheit und Daten
   await roh('8-daten', async () => { await p.click('#appnav [data-ansicht=einst]'); await p.click('#einstListe [data-seite=sicher]'); await oben(); });
@@ -189,7 +189,7 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
     ['4-bescheid', 'Brief vom Amt?', 'Zeigt, was eine Beratung prüfen sollte, und merkt die Frist'],
     ['5-pflege', 'Was steht dir bei Pflege zu?', 'Leistungen je Pflegegrad, Pflegegrad einschätzen'],
     ['6-mappe', 'Anträge fertig zum Abschicken', 'Schritt für Schritt: Anschreiben, Formulare, Unterlagen', 'nurIos'],
-    ['7-fristen', 'Fristen im Blick', 'In „Fristen & Anträge“: was bis wann zu tun ist'],
+    ['7-fristen', 'Fristen im Blick', 'In „Mein Ordner“: was bis wann zu tun ist'],
     ['8-daten', 'Deine Daten bleiben bei dir', 'Offline. Ohne Konto. Verschlüsselt auf deinem Handy'],
     ['9-sprachen', 'In 13 Sprachen', 'Amtsbegriffe bleiben deutsch, damit du sie wiedererkennst'],
     ['10-weg', 'Eine Frage pro Seite', 'Oder alles auf einer Seite, wie es dir lieber ist', 'nurIos']]; // Play: höchstens 8 Bilder, Apple höchstens 10

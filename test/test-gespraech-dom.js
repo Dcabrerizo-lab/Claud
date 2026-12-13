@@ -82,13 +82,14 @@ function pruefeKarten(A, l, rtl) {
     check('Musterhaushalt: Karten da', A.d.querySelectorAll('#cards article.card').length > 3);
     // ---------- 1. Ohne Lizenz ----------
     check('Schalter in Einstellungen › Für Fachkräfte', !!$('zsBtn') && !!$('zsBtn').closest('#es-fach') && $('zsBtn').textContent.includes(I18N.ar['kb.gs.schalter']));
-    check('Ohne Lizenz: Schalter ausgegraut, Hinweis Profi-Lizenz mit Kontakt', $('zsBtn').getAttribute('aria-disabled') === 'true' && $('zsT').textContent.includes(I18N.ar['kb.gs.lizenz']) && /^mailto:/.test($('zsKontakt') && $('zsKontakt').getAttribute('href')), $('zsT').textContent);
+    check('Ohne Lizenz: Schalter ausgegraut, kein Anfrage-Link (13.12.2026: ganzer Bereich für Ratsuchende ausgeblendet)', $('zsBtn').getAttribute('aria-disabled') === 'true' && !$('zsKontakt') && !!$('zsBtn').closest('[hidden]'));
     A.klick($('zsBtn'));
     check('Ohne Lizenz: Klick bewirkt nichts', $('zsBtn').getAttribute('aria-checked') === 'false' && !$('cards').classList.contains('zs-an') && A.mem['lotse.zweisprachig'] === undefined);
     A.klick($('beratungBtn')); await warte(10);
     check('Beratungsmodus ohne Lizenz: weiter aus', $('zsBtn').getAttribute('aria-disabled') === 'true' && !$('cards').classList.contains('zs-an'));
     // ---------- 2. Gültige Lizenz ----------
     $('plCode').value = alsCode(T.gueltig); A.klick($('plEinlesen'));
+    await bis(() => A.w.SoloProfi.frei()); A.klick($('beratungBtn')); await warte(10); // Beratungsmodus erst mit gültiger Lizenz (13.12.2026)
     check('Gültige Lizenz: Schalter bedienbar', await bis(() => !$('zsBtn').hasAttribute('aria-disabled')), $('zsT').textContent);
     check('Gültige Lizenz, Schalter noch aus: keine geteilte Ansicht', !$('cards').classList.contains('zs-an'));
     A.klick($('zsBtn')); await warte(10);

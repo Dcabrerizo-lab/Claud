@@ -48,7 +48,7 @@ function starte(html) {
     if ($('elJa')) klick($('elJa'));
   };
   const bestaetige = (p) => { const u = $(p + '-erk-unten'); if (u && !u.hidden) klick($(p + '-erk-ok')); };
-  const profiAn = async (lic) => { klick($('beratungBtn')); $('plCode').value = lic; klick($('plEinlesen')); return bis(() => /Test-Beratungsstelle/.test(txt('plStatus'))); };
+  const profiAn = async (lic) => { $('plCode').value = lic; klick($('plEinlesen')); const ok = await bis(() => /Test-Beratungsstelle/.test(txt('plStatus'))); await bis(() => w.SoloProfi.frei()); klick($('beratungBtn')); return ok; }; // Beratungsmodus erst mit gültiger Lizenz (13.12.2026)
   return { w, d, $, klick, setze, txt, lies, bestaetige, profiAn, errors, mem, aus };
 }
 
