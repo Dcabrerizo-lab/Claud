@@ -135,9 +135,16 @@ const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f
         d2.window.close();
         const d3 = oeffne(m3); await warte(150);
         const doc3 = d3.window.document, vg3 = doc3.getElementById('vgVergessen'), wb3 = doc3.querySelector('#vgSperre .vg-vergessen button');
-        if (vg3 && !vg3.hidden) f.push('Ansicht für Ratsuchende: „PIN vergessen“ auf dem Sperrbildschirm sichtbar');
-        if (wb3) { wb3.click(); await warte(150); }
-        if (!/"pin"/.test(m3['lotse.vorgaenge'] || '') || m3['lotse.profi'] !== '1') f.push('Ansicht für Ratsuchende: „PIN vergessen“ hat Vorgänge oder Lizenz gelöscht');
+        if (app.variante === 'pflege') {
+          // SoLo Pflege & Rente hat keine Ansicht für Ratsuchende (keine Lizenz): ein gemerktes lotse.rsAnsicht = '1' (gemeinsamer Web-Speicher)
+          // wirkt nicht, „PIN vergessen“ löscht wie sonst (src/app.js Store.get('lotse.rsAnsicht'), tools/sie-schluessel.js)
+          if (!vg3 || vg3.hidden || !wb3) f.push('Pflege mit gemerktem lotse.rsAnsicht: „PIN vergessen“ fehlt (Ansicht für Ratsuchende darf dort nicht wirken)');
+          else { wb3.click(); await warte(150); if (/"pin"/.test(m3['lotse.vorgaenge'] || '')) f.push('Pflege mit gemerktem lotse.rsAnsicht: „PIN vergessen“ hat nicht gelöscht'); }
+        } else {
+          if (vg3 && !vg3.hidden) f.push('Ansicht für Ratsuchende: „PIN vergessen“ auf dem Sperrbildschirm sichtbar');
+          if (wb3) { wb3.click(); await warte(150); }
+          if (!/"pin"/.test(m3['lotse.vorgaenge'] || '') || m3['lotse.profi'] !== '1') f.push('Ansicht für Ratsuchende: „PIN vergessen“ hat Vorgänge oder Lizenz gelöscht');
+        }
         d3.window.close();
       }
       pruefe('pin-vergessen-' + app.id, `[pb-loeschen] ${app.name}: „PIN vergessen – alles löschen“ entfernt dieselben Schlüssel wie „Alles löschen“`, f);

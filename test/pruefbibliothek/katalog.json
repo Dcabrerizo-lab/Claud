@@ -891,7 +891,7 @@
   {
    "id": "bf-brief-app",
    "bereich": "Brief/Fristen",
-   "pruefung": "„Ich habe einen Brief bekommen“: Briefe ohne Bescheid (Mitwirkung, Anhörung, Einladung) nicht als Bescheid, Frist erst nach Bestätigung, rote Funde Pflege",
+   "pruefung": "„Ich habe einen Brief bekommen“: Briefe ohne Bescheid (Mitwirkung, Anhörung, Einladung) nicht als Bescheid, Frist erst nach Bestätigung, rote Funde Pflege; Beispiel-Gutachten mit Ergebnis ohne „Es fehlen noch Bewertungen“, teilweise eingetragen erst nach allen Bewertungen ein Ergebnis (Fund 13.12.2026)",
    "herkunft": "Verkaufsreife SoLo Start 02.12.2026; Verkaufsreife Pflege 05.12.2026; Vertriebsreife SoLo 13.12.2026 (T-reife-rueckforderung)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -1303,7 +1303,7 @@
   {
    "id": "pf-variante-app",
    "bereich": "Pflege",
-   "pruefung": "SoLo Pflege & Rente baut richtig: kurzer Fragepfad, eigene Kacheln, Kinderfrage im Browser",
+   "pruefung": "SoLo Pflege & Rente baut richtig: kurzer Fragepfad, eigene Kacheln, Kinderfrage im Browser; Seiten „Ich brauche selbst Hilfe“/„Ich pflege einen Angehörigen“ nach Sprachwechsel neu gezeichnet ([pflege-sprache], Fund Zufallsreise pflege 20269132, 13.12.2026)",
    "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); npm run e2e:basis",
    "art": "automatisch",
    "risiko": "mittel",

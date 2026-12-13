@@ -3504,7 +3504,8 @@
   // Gespeicherter Beratungsmodus: erst einschalten, wenn die gespeicherte Profi-Lizenz geprüft und gültig ist (fachPruefen); sonst aus
   var beratungGemerkt = false, fachFreiWar = false, rsAnsicht = false, rsBekannt = false;
   // vor lotse.beratung lesen; danach alles neu zeichnen (vorher zeigte rsSicht nur den geöffneten Vorgang)
-  Store.get('lotse.rsAnsicht', function (v) { if (rsBekannt) return; rsBekannt = true; if (v === '1') { rsAnsicht = true; fachPruefen(); } if (v === '1' || rsFrueh) setTimeout(rsNeuZeichnen, 0); });
+  // SoLo Pflege & Rente: keine Lizenz, also nie die Ansicht für Ratsuchende (auch nicht aus dem gemeinsamen Web-Speicher; tools/sie-schluessel.js)
+  Store.get('lotse.rsAnsicht', function (v) { if (rsBekannt) return; rsBekannt = true; if (VAR_PFLEGE) v = '0'; if (v === '1') { rsAnsicht = true; fachPruefen(); } if (v === '1' || rsFrueh) setTimeout(rsNeuZeichnen, 0); });
   Store.get('lotse.beratung', function (v) { if (v === '1') { beratungGemerkt = true; fachPruefen(); } });
   // ----- Ansicht für Ratsuchende (Entscheidung David 13.12.2026): Beratungsmodus und alles für Berater nur mit gültiger Profi-Lizenz -----
   // Ohne Lizenz: keine Zeile „Für Fachkräfte“, kein Regler, keine Suchtreffer dazu; „Über die App“ hat nur den kleinen Link „Lizenz einlesen“,
