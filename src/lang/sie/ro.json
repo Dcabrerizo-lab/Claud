@@ -294,7 +294,6 @@
   "pfl.ui.m5liste.hinweis": "Atingeți tot ce se potrivește. Contează doar dacă ajută altcineva pentru că persoana nu poate face singură. Apoi întrebăm cât de des doar pentru aceste puncte.",
   "pfl.ui.sogehts.3": "La final vedeți ce grad de îngrijire (Pflegegrad) este probabil.",
   "pfl.ui.sogehts.klein": "Contează doar ajutorul altor oameni. Mijloacele ajutătoare precum cadrul de mers sau ochelarii contează ca „singur”. Vă puteți opri oricând.",
-  "pl.abschlag.t": "Vă așteaptă o plată suplimentară pentru curent sau gaz?",
   "plz.alt": "Localitatea dumneavoastră poate aparține unei comune mai mari, cu altă treaptă de chirie. Dacă da, alegeți-o aici.",
   "plz.altSum": "Locuiți într-o comună mai mare din acest district?",
   "plz.ask": "De acest cod poștal țin mai multe localități. Alegeți unde locuiți.",
@@ -704,10 +703,6 @@
   "kw.imp.t.rs": "V-a dat o persoană care cere sfat datele ei ca fișier SoLo sau cod QR? Deschideți aici. Se creează o înregistrare nouă, nimic nu se suprascrie.",
   "kw.imp.sprache": "Completat în {sprache}. Totul se afișează în limba aplicației dumneavoastră.",
   "kw.imp.ds.rs": "Protecția datelor: de acum serviciul dumneavoastră răspunde de aceste date. Spuneți persoanei cum lucrați cu ele.",
-  "sl.hilfe.1": "Căutare după cod poștal: meine-schulden.de → „Hilfe finden” (Asociația federală pentru consilierea datornicilor, BAG-SB). Acolo puteți alege o rază și filtra după „kostenfrei” (gratuit), adeverințe pentru contul P sau consiliere de insolvență.",
-  "sl.hilfe.2": "Primiți Grundsicherungsgeld (fost Bürgergeld)? Jobcenter vă poate intermedia sau plăti o consiliere pentru datorii, dacă vă ajută să găsiți sau să păstrați un loc de muncă (fără drept fix). Întrebați persoana dumneavoastră de contact.",
-  "sl.hilfe.3": "Primiți asistență socială sau ajutor la bătrânețe (Grundsicherung im Alter)? Dacă e nevoie de consiliere, biroul de asistență socială (Sozialamt) trebuie să vă îndrume și să vă sprijine. Ar trebui să preia costurile rezonabile dacă situația dificilă nu poate fi depășită altfel. În alte cazuri le poate prelua.",
-  "sl.hilfe.5": "Este urgent (evacuare, oprirea curentului sau gazului, detenție, cont blocat)? Spuneți asta de la primul telefon. Atunci serviciul poate ajuta chiar înainte de consilierea propriu-zisă.",
   "pb.eigen": "Datele dumneavoastră: {wert}",
   "pb.eigen.t": "Suma indicată de dumneavoastră și suma din decizie sunt diferite. Luați documentele cu dumneavoastră la consiliere, de exemplu contractul de închiriere și decontul pentru încălzire.",
   "fri.eigen.vergangen": "Această zi a trecut deja. Verificați data."

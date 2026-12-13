@@ -67,6 +67,17 @@ cd app/ios/App && xcodebuild -project App.xcodeproj -scheme "App Pflege" -config
 
 **Symbol neu erzeugen:** `node tools/mkicon-pflege.js [vorschau.png]` (Playwright-Chromium; anderes Chromium mit `CHROME_PFAD=…`).
 
+## Ohne „Geld und Schulden“ und „Ich ziehe aus“ (Entscheidung David 13.12.2026)
+„Komplett raus. Da wurde noch nichts gespeichert.“ Gleicher Mechanismus wie die Start-Version (`docs/UMFANG-START.md`):
+- **Nicht im Paket** (`VARIANTEN.pflege.ohne` in `scripts/build.js`): `src/geld.js`, `src/schulden.js`, `src/haushalt.js`, `src/ausziehen.js` und ihre
+  Texte. Einzige Ausnahme: die zwei Texte `sb.finden.link`, `sb.finden.link.t` für den Link „Beratungsstelle in Ihrer Nähe suchen“ zum externen
+  Verzeichnis meine-schulden.de auf der Seite „Geld zum Leben“ (reine Info, kein Weg in einen Geld-Bereich der App; Satz `sv.schulden`).
+- **Ausgeblendet** (`VARIANTEN.pflege.aus` → `BEREICHE_AUS` in `src/app.js`): Teile, deren Code in `src/app.js` steht – Sparen, Pfändungsrechner
+  (vorher über „Anderer Brief“ erreichbar), Startkachel, Adressen `#sparen`, `#schulden`, `#pfaendung`, `#haushalt`, `#ausziehen` (→ Startseite),
+  Suchziele (auch „Beratungsstelle finden“, vorher über „Schulden“ erreichbar; `varZiel`). Inkasso/Mahnbescheid in der Suche → „Anderer Brief“.
+- Kein Hinweis „Behalten/Löschen“. Sie-Fassungen der Schulden-Liste (`sl.hilfe.*`, `pl.abschlag.t`) aus `src/lang/sie/` entfernt.
+- Test: `test/test-ohne-geld.js` (Marke `ohne-geld`).
+
 ## Version (Auftrag David 05.12.2026)
 - Die Variante startet mit **1.0.0** (`VARIANTEN.pflege.version` in `scripts/build.js`), angezeigt in den Einstellungen und im E-Mail-Entwurf
   „Fehler melden“. Android übernimmt sie aus `variante.json` als versionName, iOS aus `pflege.xcconfig` (`MARKETING_VERSION`, Test prüft Gleichheit).

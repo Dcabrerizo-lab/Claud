@@ -440,8 +440,8 @@ const Vorgaenge = (function () {
         speichern(); return true;
       },
       remove: function (k) { api.set(k, null); },
-      // Schlüssel in ALLEN offenen Vorgängen entfernen (gesperrte bleiben unangetastet), z. B. Daten ausgeblendeter Bereiche der Start-Version
-      // auf Wunsch löschen (src/app.js umfangDatenHinweis). Ergebnis: Anzahl entfernter Werte
+      // Schlüssel in ALLEN offenen Vorgängen entfernen (gesperrte bleiben unangetastet). Bis 13.12.2026 vom Hinweis auf Daten ausgeblendeter
+      // Bereiche der Start-Version genutzt (entfallen); bleibt als allgemeine Funktion des Speichers. Ergebnis: Anzahl entfernter Werte
       entfernenUeberall: function (ks) {
         if (!bereit || sperrtGerade) return 0;
         var n = 0;

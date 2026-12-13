@@ -149,39 +149,13 @@ const oeffnePk = async (a) => { a.$('goBriefe').click(); await warte(10); a.$('b
       const daten = { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.schulden': JSON.stringify({ v: 1, liste: [{ g: 'Bank' }] }) };
       const a = app(html, Object.assign({}, daten)); await warte(80);
       const box = a.$('umfDaten');
-      if (name === 'Start') {
-        ok(N('[vr-umfang-daten] Hinweis über der Ansicht mit „Behalten“ und „Löschen“'), !!box && box.textContent.includes(DE['umf.daten.t']) && !!a.$('umfDatenBehalten') && !!a.$('umfDatenLoeschen') && box.getAttribute('role') === 'status', box && box.textContent);
-        a.klick(a.$('umfDatenBehalten')); await warte(10);
-        ok(N('[vr-umfang-daten] „Behalten“: Hinweis weg, Daten bleiben, gemerkt'), !a.$('umfDaten') && !!a.mem['lotse.schulden'] && a.mem['lotse.umfangHinweis'] === '1');
-        const b2 = app(html, a.mem); await warte(80);
-        ok(N('[vr-umfang-daten] Nach „Behalten“ beim nächsten Start kein Hinweis'), !b2.$('umfDaten'));
-        b2.w.close();
-        // Löschen: Abbrechen der Rückfrage ändert nichts, Bestätigen löscht nur die Daten der Bereiche
-        let antwort = false;
-        const c = app(html, Object.assign({}, daten, { 'lotse.haushalt': '{"v":1,"e":[1]}', 'lotse.ausziehen': '{"v":1}', 'lotse.pfaendung': JSON.stringify({ art: 'lohn', schritt: 1, netto: '1800', pers: 1, kg: null, kiz: '' }), 'lotse.beratung-haken': '{"a":true}' }), { confirm: () => antwort }); await warte(80);
-        c.klick(c.$('umfDatenLoeschen')); await warte(10);
-        ok(N('[vr-umfang-daten] Rückfrage abgebrochen: nichts gelöscht, Hinweis bleibt'), !!c.$('umfDaten') && !!c.mem['lotse.schulden'] && !c.mem['lotse.umfangHinweis']);
-        antwort = true; c.klick(c.$('umfDatenLoeschen')); await warte(20);
-        ok(N('[vr-umfang-daten] „Löschen“: Schulden, Haushalt, Ausziehen weg, Meldung, Einstellung und Sprache bleiben'), !c.mem['lotse.schulden'] && !c.mem['lotse.haushalt'] && !c.mem['lotse.ausziehen'] && c.$('umfDaten').textContent.includes(DE['umf.daten.weg']) && c.mem['lotse-lang'] === 'de' && c.mem['lotse.umfangHinweis'] === '1', Object.keys(c.mem));
-        // Zweitprüfung PR #334 (ROT): Zustände im Arbeitsspeicher dürfen beim nächsten Speichern nichts zurückschreiben
-        c.w.dispatchEvent(new c.w.Event('pagehide')); c.d.dispatchEvent(new c.w.Event('visibilitychange')); await warte(400);
-        const pfd = (() => { try { return JSON.parse(c.mem['lotse.pfaendung'] || 'null'); } catch (e) { return 'kaputt'; } })();
-        ok(N('[vr-umfang-daten] nach „Löschen“ und Speichern (pagehide): Pfändung leer, Haushalt, Schulden, Ausziehen, Haken der Schuldnerberatung nicht zurückgeschrieben'), (!pfd || (!pfd.art && !pfd.netto)) && !c.mem['lotse.schulden'] && !c.mem['lotse.haushalt'] && !c.mem['lotse.ausziehen'] && !c.mem['lotse.beratung-haken'], [c.mem['lotse.pfaendung'], Object.keys(c.mem)]);
-        ok(N('[vr-umfang-daten] Rückfrage nennt die offenen Vorgänge; Hinweis „Behalten“ sagt, wann die Daten wieder da sind'), /offen/.test(DE['umf.daten.frage']) && /Update/.test(DE['umf.daten.t']) && /eigener PIN/.test(DE['umf.daten.wegGesperrt']));
-        ok(N('[vr-umfang-daten] nach dem Löschen Knopf „Verstanden“ mit Fokus'), !!c.$('umfDatenOk') && c.d.activeElement === c.$('umfDatenOk'));
-        c.klick(c.$('umfDatenOk')); ok(N('[vr-umfang-daten] „Verstanden“ schließt'), !c.$('umfDaten'));
-        ok(N('Fund 2: keine Skriptfehler'), a.errors.length === 0 && c.errors.length === 0, a.errors.concat(c.errors));
-        c.w.close();
-        // ohne Daten der Bereiche (nur der immer gespeicherte leere Pfändungsstand): kein Hinweis
-        const l = app(html, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.pfaendung': JSON.stringify({ art: '', schritt: 0, netto: '', pers: null, kg: null, kiz: '' }) }); await warte(80);
-        ok(N('[vr-umfang-daten] ohne Angaben der Bereiche kein Hinweis'), !l.$('umfDaten'));
-        l.w.close();
-        // Sprachen: Texte in allen 13 Sprachen und Einfacher Sprache
-        const K = ['umf.daten.t', 'umf.daten.behalten', 'umf.daten.loeschen', 'umf.daten.frage', 'umf.daten.weg', 'umf.daten.wegGesperrt'];
-        ok(N('[vr-umfang-daten] Texte in allen Sprachen und Einfacher Sprache'), LANGS.every((l2) => K.every((k) => I18N[l2] && I18N[l2][k] && I18N[l2][k] !== k)) && !!E['umf.daten.t'], LANGS.filter((l2) => !K.every((k) => I18N[l2] && I18N[l2][k])));
-      } else {
-        ok(N('[vr-umfang-daten] kein Hinweis (Bereiche sind sichtbar bzw. gibt es nicht)'), !box);
-      }
+      // Seit 13.12.2026 (David: „Komplett raus. Da wurde noch nichts gespeichert.“) gibt es den Hinweis „Behalten/Löschen“ in keiner Fassung mehr;
+      // Start und Pflege bauen die Module gar nicht ein (scripts/build.js ohne, test/test-ohne-geld.js). Fremde alte Daten bleiben unangetastet.
+      ok(N('[vr-umfang-daten] kein Hinweis „Behalten/Löschen“ (entfällt seit 13.12.2026)'), !box && !a.$('umfDatenBehalten'));
+      await warte(20);
+      ok(N('[vr-umfang-daten] alte Daten werden nicht gelöscht oder überschrieben'), /Bank/.test(a.mem['lotse.schulden'] || ''), a.mem['lotse.schulden']);
+      ok(N('[vr-umfang-daten] keine Texte umf.daten.* im Paket'), !Object.keys(I18N.de).some((k) => /^umf\.daten/.test(k)));
+      ok(N('Fund 2: keine Skriptfehler'), a.errors.length === 0, a.errors);
       a.w.close();
     }
 

@@ -10,8 +10,9 @@
   var VARIANTE = /*VARIANTE*/ 'solo';
   var VAR_PFLEGE = VARIANTE === 'pflege';
   // Umfang beim Bauen (scripts/build.js, UMFANG=start; Entscheidung David 02.12.2026): 'voll' = alle Bereiche, 'start' = schlanke Store-Fassung
-  // ohne „Geld und Schulden“ und „Ich ziehe aus“. Die Liste der ausgeblendeten Bereiche steht NUR in scripts/build.js (UMFAENGE); dort
-  // streicht man einen Bereich, um ihn per Update freizuschalten. Code und gespeicherte Daten der Bereiche bleiben, es führt nur kein Weg hin.
+  // ohne „Geld und Schulden“ und „Ich ziehe aus“; SoLo Pflege & Rente ebenso (VARIANTEN.pflege.aus, David 13.12.2026). Die Liste der ausgeblendeten
+  // Bereiche steht NUR in scripts/build.js (UMFAENGE.aus, VARIANTEN.aus). Die Module geld/schulden/haushalt/ausziehen fehlen dort ganz im Paket
+  // (UMFAENGE.ohne, VARIANTEN.ohne); BEREICHE_AUS sperrt die Teile, deren Code hier in src/app.js steht (Sparen, Pfändungsrechner, Kachel, Suche).
   var UMFANG = /*UMFANG*/ 'voll';
   var VAR_START = UMFANG === 'start';
   var BEREICHE_AUS = /*BEREICHE-AUS*/ [];
@@ -34,6 +35,8 @@
       daten: ['lotse.haushalt', 'lotse.schulden', 'lotse.pfaendung', 'lotse.beratung-haken', 'lotse.haushalt.defekt', 'lotse.schulden.defekt'] },
     ausziehen: { ansichten: ['ausziehen'], kachel: 'goAusziehen', suche: /^(ausziehen|a-.+)$/, loeschen: ['az.h'], daten: ['lotse.ausziehen', 'lotse.ausziehen.defekt'] }
   };
+  // Gespeicherte Teile ausgeblendeter Bereiche (Weitergabe-Vorschau kwTeilSichtbar: „in dieser Fassung nicht sichtbar“)
+  function umfangDatenSchluessel() { return BEREICHE_AUS.reduce(function (a, b) { return a.concat((BEREICH_TEILE[b] && BEREICH_TEILE[b].daten) || []); }, []); }
   function bereichTeil(art, x) { return BEREICHE_AUS.some(function (b) { var v = BEREICH_TEILE[b] && BEREICH_TEILE[b][art]; return !!v && (v instanceof RegExp ? v.test(x) : v.indexOf(x) >= 0); }); }
   function ansichtAus(a) { return bereichTeil('ansichten', a); }
   // Teile von „Mein Ordner“, die diese Fassung zeigt (scripts/build.js UMFAENGE.ordner; null = alle). Start: nur Fristen und „Meine Anträge“.
@@ -219,7 +222,7 @@
         geloescht: function (n, am) { vgHinweis(t('vg.auto.gemeldet', { datum: Fmt.datum(new Date(am), lang), n: String(n) })); },
         sprung: function (ja) { if (window.confirm(t('vg.auto.sprung'))) ja(); },
         lesefehler: vgLesefehler });
-      if (tresor.gesperrt()) vgSperreZeigen(); else { vgRender(); setTimeout(umfangDatenHinweis, 0); } // Start-Version: Hinweis auf Daten ausgeblendeter Bereiche
+      if (tresor.gesperrt()) vgSperreZeigen(); else vgRender();
     }
     return tresor;
   }
@@ -4438,49 +4441,9 @@
     }
     vgNeuLaden();
   }
-  // Start-Version (Vertriebsreife-Prüfung 12.12.2026, Fund 2): Bestandskunden mit gespeicherten Angaben aus ausgeblendeten Bereichen (Haushaltsbuch,
-  // Schulden-Liste, Pfändung, „Ich ziehe aus“, Daten aus BEREICH_TEILE[…].daten) bekommen EINMAL einen ruhigen Hinweis über der Ansicht: Die Angaben
-  // bleiben gespeichert; „Behalten“ oder „Löschen“ (mit Rückfrage, nur diese Daten, in allen offenen Vorgängen). Danach nie wieder (lotse.umfangHinweis).
-  // Die Vorgänge-Liste braucht keinen Hinweis: Sie erscheint in der Start-Version, sobald es mehr als einen Vorgang gibt (vgSicht).
-  var umfDatenGeprueft = false;
-  function umfangDatenSchluessel() { return BEREICHE_AUS.reduce(function (a, b) { return a.concat((BEREICH_TEILE[b] && BEREICH_TEILE[b].daten) || []); }, []); }
-  function umfangDatenDa() {
-    return umfangDatenSchluessel().some(function (k) {
-      return tresor.ueberall(k).some(function (x) {
-        var v = x.wert; if (v == null || v === '' || v === '{}' || v === '[]' || v === 'null') return false;
-        if (k === 'lotse.pfaendung') { try { var o = JSON.parse(v); return !!(o && (o.art || o.netto)); } catch (e) { return false; } } // wird immer gespeichert: nur echte Angaben zählen
-        return true;
-      });
-    });
-  }
-  function umfangDatenHinweis() {
-    if (umfDatenGeprueft || !BEREICHE_AUS.length || !tresor || !tresor.bereit()) return;
-    umfDatenGeprueft = true;
-    if (!umfangDatenDa()) return;
-    StoreRoh.get('lotse.umfangHinweis', function (v) {
-      if (v === '1' || $('umfDaten') || !$('inhalt')) return;
-      var box = document.createElement('div'); box.id = 'umfDaten'; box.className = 'notice info umf-daten'; box.setAttribute('role', 'status');
-      var p = document.createElement('p'); p.setAttribute('data-t', 'umf.daten.t'); p.textContent = t('umf.daten.t'); box.appendChild(p);
-      var btns = document.createElement('div'); btns.className = 'btns';
-      var knopf = function (id, key, cls, fn) { var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = cls; b.setAttribute('data-t', key); b.textContent = t(key); b.addEventListener('click', fn); btns.appendChild(b); return b; };
-      var fertig = function () { StoreRoh.set('lotse.umfangHinweis', '1'); };
-      knopf('umfDatenBehalten', 'umf.daten.behalten', 'btn', function () { fertig(); box.remove(); var h = document.querySelector('.ansicht:not([hidden]) h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } });
-      knopf('umfDatenLoeschen', 'umf.daten.loeschen', 'btn ghost', function () {
-        if (!window.confirm(t('umf.daten.frage'))) return; // Abbrechen: Hinweis bleibt, nichts gespeichert
-        flush(); tresor.entfernenUeberall(umfangDatenSchluessel()); fertig();
-        // Zustände im Arbeitsspeicher der Bereiche leeren, sonst schriebe der nächste flush() bzw. das Modul sie zurück (Zweitprüfung PR #334, ROT)
-        pf = pfLeer(); ['Haushalt', 'Ausziehen', 'Schulden', 'Geld'].forEach(function (m) { if (window[m] && window[m].neuLaden) window[m].neuLaden(); });
-        flush();
-        // Gesperrte Vorgänge (eigene PIN) bleiben unangetastet: das ehrlich sagen
-        var zu = tresor.liste().some(function (v) { return v.gesperrt && !v.offen; });
-        p.setAttribute('data-t', zu ? 'umf.daten.wegGesperrt' : 'umf.daten.weg'); p.textContent = t(zu ? 'umf.daten.wegGesperrt' : 'umf.daten.weg'); btns.textContent = '';
-        knopf('umfDatenOk', 'first.ok', 'btn', function () { box.remove(); }).focus();
-      });
-      box.appendChild(btns);
-      $('inhalt').insertBefore(box, $('inhalt').firstChild);
-    });
-  }
-  function vgBereit() { clearTimeout(vgLeseTimer); vgLeseNochmal = null; var vf = $('vgFehler'); if (vf && (vf.textContent === t('vg.lesefehler') || vf.getAttribute('data-art') === 'lesefehler')) vf.hidden = true; /* data-art: auch wenn die Startsprache erst danach geladen wurde */ var s = $('vgSperre'); if (s && !s.hidden) { s.hidden = true; $('app').removeAttribute('aria-hidden'); $('app').inert = false; var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } vgRender(); umfangDatenHinweis(); }
+  // Hinweis „Behalten/Löschen“ für Daten ausgeblendeter Bereiche (Start-Version, bis 13.12.2026) entfällt: In Start und SoLo Pflege & Rente wurde in
+  // „Geld und Schulden“ und „Ich ziehe aus“ nie etwas gespeichert (David 13.12.2026, „komplett raus“); die Module fehlen dort im Paket (scripts/build.js).
+  function vgBereit() { clearTimeout(vgLeseTimer); vgLeseNochmal = null; var vf = $('vgFehler'); if (vf && (vf.textContent === t('vg.lesefehler') || vf.getAttribute('data-art') === 'lesefehler')) vf.hidden = true; /* data-art: auch wenn die Startsprache erst danach geladen wurde */ var s = $('vgSperre'); if (s && !s.hidden) { s.hidden = true; $('app').removeAttribute('aria-hidden'); $('app').inert = false; var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } } vgRender(); }
   // Vorgänge (Profile) nur in „Mein Ordner“ (Muster: Netflix-Profilauswahl, Google-Kontowechsel): eine klare Liste mit
   // Initialen-Kreis, der geöffnete Vorgang markiert, Wechseln mit einem Tipp, „+ Neuen Vorgang anlegen“ als letzte Zeile,
   // Umbenennen/Kopie/Löschen erst nach „Bearbeiten“. Gespeichert wird automatisch in den geöffneten Vorgang.
@@ -4923,7 +4886,8 @@
       if (ordnerTeil('ergebnis')) zeile('ergebnis', t('ordner.ergebnis'), st, '<path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/>', function () { oeffneVon('leistungen', false); var e = $('ergebnis'); if (e) { e.scrollIntoView({ block: 'start' }); e.focus({ preventScroll: true }); } });
       var gew = erg.filter(function (r) { return picked[r.id]; }).length;
       var ast = null; if (window.Antraege) { try { ast = Antraege.stand(); } catch (e) {} }
-      if (ast) zeile('antraege', t('ant.ordner'), ast.text, '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 14l3 3 5-6"/>', function () { usZeigen('ordner', 'antraege', true); });
+      // Start: Zeile „Meine Anträge“ steht schon oben (feste Auswahl), sonst doppelt (Fund 13.12.2026)
+      if (ast && !ORDNER_TEILE) zeile('antraege', t('ant.ordner'), ast.text, '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 14l3 3 5-6"/>', function () { usZeigen('ordner', 'antraege', true); });
       else if (gew && !window.Antraege) zeile('mappe', t('ordner.mappe'), t('ordner.mappe.n', { n: gew }), '<path d="M4 7a2 2 0 0 1 2-2h3l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 13h6"/>', function () { oeffneVon('leistungen', false); $('mappeMake').click(); var hm = $('h-mappe'); if (hm) { hm.setAttribute('tabindex', '-1'); hm.focus({ preventScroll: true }); } });
     }
     if (window.Haushalt && Haushalt.rest && !ansichtAus('haushalt') && ordnerTeil('haushalt')) {
@@ -6153,9 +6117,11 @@
   function varZiel(id) {
     if (/^l-/.test(id)) return varKarten().indexOf(id.slice(2)) >= 0;
     if (id === 'b-jc' || id === 'b-fk') return false;
-    if (id === 'geld' || /^g-/.test(id)) return id === 'g-finden';
+    // „Geld und Schulden“ und „Ich ziehe aus“ gibt es in SoLo Pflege & Rente nicht (scripts/build.js VARIANTEN.pflege.aus, David 13.12.2026),
+    // auch nicht „Beratungsstelle finden“ (bis 13.12.2026 über „Schulden“ erreichbar)
+    if (id === 'geld' || /^g-/.test(id)) return false;
     if (id === 'ausziehen' || /^a-/.test(id)) return false;
-    return true;
+    return !bereichTeil('suche', id);
   }
   // Erster Start: bis 30.11.2026 wurde hier „Große Schrift“ eingeschaltet (19/22 px). Vereinfachung 30.11.2026: die Variante hat schon 18 px als
   // Grundschrift (src/variante/pflege.html); doppelt groß führte zu Silbentrennung in fast jeder Zeile. „Große Schrift“ bleibt in den Einstellungen.
@@ -6574,7 +6540,7 @@
     var a = document.createElement('a'); a.href = 'tel:' + window.SENIOREN.BMG_TEL.tel; a.setAttribute('dir', 'ltr'); a.textContent = window.SENIOREN.BMG_TEL.anzeige; li.appendChild(a);
   }
   if (window.__SOLO_TEST__) window.__soloVariante = { telNummern: varTelNummern, filter: varFilter, karten: VAR_KARTEN, kartenKinder: VAR_KARTEN_KINDER, variante: VARIANTE };
-  if (window.__SOLO_TEST__) { window.__soloVariante.fragen = varFragen; window.__soloVariante.importieren = varImport; }
+  if (window.__SOLO_TEST__) { window.__soloVariante.fragen = varFragen; window.__soloVariante.importieren = varImport; window.__soloVariante.sen = senOeffnen; window.__soloVariante.senSeiten = Object.keys(SEN_TITEL); }
   /*VAR-PFLEGE-ENDE*/
 
   // Umfang (UMFANG=start): Startkacheln ausgeblendeter Bereiche aus dem Raster nehmen. Die Knöpfe bleiben versteckt im Dokument (Klick-Handler,
@@ -6585,7 +6551,7 @@
     box.appendChild(k);
   });
   if (VAR_START) document.documentElement.classList.add('umfang-start');
-  if (VAR_START && $('goBriefe') && $('goPflege')) $('goPflege').parentNode.insertBefore($('goBriefe'), $('goPflege')); // Start: Brief direkt unter dem Check, Pflege darunter
+  // Start-Version: Kacheln in der Reihenfolge der Vollversion (Check, Pflege, Brief; Entscheidung David 13.12.2026, vorher Brief vor Pflege)
   if (VAR_PFLEGE) { varInit(); if (aktAnsicht === 'start') varAnsicht('start'); }
   Store.get('lotse.state', stateLaden);
   function stateLaden(v) {
