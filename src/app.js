@@ -906,7 +906,8 @@
     render();
     if (!$('mappe').hidden) buildMappe();
     if (!$('ergBlatt').hidden) ebBauen();
-    if (window.Klient) Klient.sichtbar(); // aus: Knopf weg, offenes Blatt zu
+    if (window.Klient) { Klient.sichtbar(); Klient.rsNeu(); } // aus: Knopf weg, offenes Blatt zu; „An meine Beratungsstelle geben“ nur außerhalb des Beratungsmodus
+    if (window.Weitergabe && Weitergabe.importModus) Weitergabe.importModus();
     if (ORDNER_TEILE && !ordnerTeil('vorgaenge') && tresor && tresor.bereit && tresor.bereit()) vgRender(); // Start: Vorgänge-Liste im Beratungsmodus zeigen
     vgKopf(); // Hinweis auf den geöffneten Vorgang nur im Beratungsmodus
     if (aktAnsicht === 'pfaendung') pfRender(false);
@@ -1647,7 +1648,7 @@
   function beratungHtml() {
     if (VAR_PFLEGE || !window.Beratung) return '';
     var ags = aktAgs();
-    return Beratung.html({ t: tL, esc: esc, ags: ags, bayern: !!ags && ags.indexOf('09') === 0, plz: /^\d{5}$/.test(String(state.plz || '')) });
+    return Beratung.html({ t: tL, esc: esc, ags: ags, bayern: !!ags && ags.indexOf('09') === 0, plz: /^\d{5}$/.test(String(state.plz || '')), rs: !beratung && !!window.Klient });
   }
   function render() {
     syncEinkommen(); folgefragen(); ekFelder(); weitereWarnungen();
@@ -4857,6 +4858,9 @@
     // Ohne offene Frist kein Kasten. Bei mehreren Vorgängen steht dabei, zu welchem Vorgang die Frist gehört.
     var fo = null; if (window.FristenOrdner) { try { fo = ordnerTeil('fristen') ? FristenOrdner.stand() : null; } catch (e) {} FristenOrdner.render(); zsFristen(); }
     if (window.Antraege) Antraege.render();
+    // Vorgang von Ratsuchenden: Hinweis oben (Sprache, Text in anderer Schrift), bis er ausgeblendet wird (2-W1)
+    if (window.Weitergabe && Weitergabe.herkunftHinweis && $('kwHerkunft')) Store.get('lotse.herkunft', function (v) { Weitergabe.herkunftHinweis($('kwHerkunft'), v, function () { Store.remove('lotse.herkunft'); }); });
+    if (window.Klient && Klient.rsNeu) Klient.rsNeu();
     // Ohne offene Frist: nächster Schritt eines Antrags (src/antraege.js: lange keine Antwort, sonst noch abschicken), Tippen öffnet „Meine Anträge“
     var an = null; if (!fo && window.Antraege && ordnerTeil('antraege')) { try { an = Antraege.naechstes(); } catch (e) {} }
     var nx = $('ordnerNaechst'); nx.innerHTML = ''; nx.hidden = !fo && !an;
@@ -5995,6 +5999,23 @@
     setTimeout(function () { if (window.SoloProfi) window.SoloProfi.beiAenderung(zsNeu); zsSchalter(); }, 0); // erweiterungen/profi.js lädt nach src/app.js
   }
   // Von der Beratung bekommen (src/weitergabe.js, für alle Nutzer): SoLo-Datei oder QR-Code → neuer Vorgang (bestehende nie überschreiben)
+  // Zeigt diese Fassung einen empfangenen Teil? (Start: Geld/Ausziehen aus, Pflege: VAR_IMPORT_AUS; Zweitprüfung 13.12.2026) – sonst sagt die Vorschau es
+  function kwTeilSichtbar(k) {
+    if (VAR_PFLEGE && VAR_IMPORT_AUS.indexOf(k) >= 0) return false;
+    if (umfangDatenSchluessel().indexOf(k) >= 0) return false;
+    if (k === 'lotse.fristliste') return ordnerTeil('fristen');
+    if (k === 'lotse.antraege') return ordnerTeil('antraege') && !VAR_PFLEGE;
+    return true;
+  }
+  // Ergebnis → „An deine Beratungsstelle geben“ (Link im Kasten Beratungsstellen): Mein Ordner öffnen, Kasten aufklappen
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('[data-kwaus]'); if (!a) return;
+    e.preventDefault();
+    if (aktAnsicht !== 'ordner') zeigeAnsicht('ordner', true);
+    var d = $('kwAus'); if (!d || d.hidden) return;
+    d.open = true; if (window.Klient) Klient.rsNeu();
+    var s = d.querySelector('summary'); if (s) { try { s.focus({ preventScroll: true }); d.scrollIntoView({ block: 'start' }); } catch (x) {} }
+  });
   if (window.Weitergabe) {
     Weitergabe.importInit({
       t: t, bereit: function () { return !!(tresor && tresor.bereit()); },
@@ -6005,6 +6026,8 @@
         return id;
       },
       oeffnen: function (id) { vgOeffnen(id); },
+      beratung: function () { return !!beratung; }, // Beratungsmodus: Kasten heißt „Von Ratsuchenden bekommen“ (2-W1)
+      teilSichtbar: kwTeilSichtbar,
       fotoWeg: function () { if (androidApp() && window.Klient) Klient.fotosAufraeumen(plug('Filesystem')); }, // Foto vom QR-Code (Android) nach dem Lesen löschen
       // Fristen wie beim Laden prüfen (src/fristen.js normiere): Unbekanntes fällt weg; „Erinnerung beim Öffnen“ gilt dann wie für eigene Fristen
       fristen: function (obj) { try { return JSON.stringify(window.FristenOrdner ? FristenOrdner.normiere(obj) : { v: 1, e: [] }); } catch (e) { return null; } }
@@ -6275,7 +6298,7 @@
   // die mit SoLo arbeitet. Angaben, die diese App nicht fragt und nicht zeigt (Arbeit, Ausbildung, Elterngeld, Schwangerschaft, Unterhaltsvorschuss:
   // VAR_FRAGEN_AUS, VAR_FELDER_AUS) würden sonst unsichtbar mitrechnen. Sie werden nicht übernommen, ebenso Haushaltsplan, „Ich ziehe aus“,
   // Pfändung und Schulden-Liste (gibt es hier nicht). Die Person bekommt einen Hinweis (sux.imp.teile). true = etwas wurde weggelassen.
-  var VAR_IMPORT_AUS = ['lotse.haushalt', 'lotse.ausziehen', 'lotse.pfaendung', 'lotse.schulden'];
+  var VAR_IMPORT_AUS = ['lotse.haushalt', 'lotse.ausziehen', 'lotse.pfaendung', 'lotse.schulden', 'lotse.antraege']; // „Meine Anträge“ gibt es in der Pflege-Variante nicht
   function varImport(daten) {
     var weg = false;
     VAR_IMPORT_AUS.forEach(function (k) { if (daten[k] != null) { delete daten[k]; weg = true; } });

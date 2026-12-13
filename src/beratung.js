@@ -58,7 +58,9 @@ var Beratung = (function () {
       return '<details class="bst"><summary>' + esc(t('bst.' + art)) + (l.length ? ' (' + l.length + ')' : '') + '</summary>' + innen + '</details>';
     };
     var soz = '<details class="bst"><summary>' + esc(t('bst.soz')) + '</summary><p class="small">' + esc(t('bst.sozText')) + '</p><p class="small">' + link(SUCHE.soz, t('bst.link')) + '</p></details>';
-    return '<h4>' + esc(t('bst.h')) + '</h4>' + kopf + ARTEN.map(teil).join('') + soz;
+    // Schon ausgefüllt? Vorgang an die Beratungsstelle geben (2-W1): Link nach „Mein Ordner“ (src/app.js, [data-kwaus]); nicht im Beratungsmodus
+    var rs = ctx.rs ? '<p class="small bst-rs"><a href="#ordner" data-kwaus="1">' + esc(t('kw.aus.link')) + '</a></p>' : '';
+    return '<h4>' + esc(t('bst.h')) + '</h4>' + kopf + ARTEN.map(teil).join('') + soz + rs;
   }
   return { init: init, available: available, liste: liste, quelle: quelle, html: html, SUCHE: SUCHE };
 })();

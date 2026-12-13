@@ -492,6 +492,8 @@
   .kw-qr svg { display: block; width: min(100%, 360px); height: auto; border-radius: var(--r-feld); }
   .kw-import { margin: 18px 0 0; border: 1px solid var(--line); border-radius: var(--r-feld); padding: 8px 12px; }
   .kw-import summary { font-weight: 700; cursor: pointer; }
+  .kw-herkunft { margin: 0 0 12px; } .kw-herkunft p { margin: 4px 0; } .kw-herkunft-h { font-weight: 700; }
+  .kw-aus-de { margin: 8px 0; } .kw-teil-gross { margin: 4px 0 8px; }
   .kw-ok { font-weight: 700; }
   .kw-feldfehler { color: var(--bad); font-weight: 700; border-inline-start: 4px solid var(--bad); padding-inline-start: 8px; margin: 4px 0; }
   #kwImpPin[aria-invalid="true"] { border-color: var(--bad); border-width: 2px; }
@@ -2380,10 +2382,18 @@
              ausgeblendet – 4. „Frist eintragen“ – 5. unten: weiterer Vorgang, Von der Beratung bekommen, PIN-Sperre. Füllen: vgRender/ordnerRender (app.js) -->
         <div id="ordnerNaechst" hidden></div>
         <div class="vg-gruppe" id="setHaushalte" hidden></div>
+        <!-- Vorgang von Ratsuchenden: Hinweis „ausgefüllt auf …“ / „enthält Text in einer anderen Sprache“ (src/weitergabe.js herkunftHinweis, lotse.herkunft) -->
+        <div class="notice kw-herkunft" id="kwHerkunft" role="note" hidden></div>
         <h3 class="or-h" id="orInhaltH" hidden></h3>
         <ul id="ordnerKarten" class="zeilen"></ul>
         <div id="ordnerUnten"></div>
-        <!-- Von der Beratung bekommen (src/weitergabe.js, für alle Nutzer): SoLo-Datei öffnen oder QR-Code scannen → neuer Vorgang -->
+        <!-- An meine Beratungsstelle geben (src/klient.js rsZeichnen, 2-W1 13.12.2026): ganzer Vorgang verschlüsselt per QR-Code oder SoLo-Datei; nur außerhalb des Beratungsmodus -->
+        <details class="kw-import kw-aus" id="kwAus" hidden>
+          <summary data-t="kw.aus.h"></summary>
+          <p class="small" data-t="kw.aus.t"></p>
+          <div id="kwAusBox"></div>
+        </details>
+        <!-- Von der Beratung bekommen / im Beratungsmodus: Von Ratsuchenden bekommen (src/weitergabe.js, für alle Nutzer): SoLo-Datei öffnen oder QR-Code scannen → neuer Vorgang -->
         <details class="kw-import" id="kwImport">
           <summary data-t="kw.imp.h"></summary>
           <p class="small" data-t="kw.imp.t"></p>

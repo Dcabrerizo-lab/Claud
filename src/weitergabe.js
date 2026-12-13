@@ -2,7 +2,9 @@
 // Kein Server: Der Inhalt steht vollständig im QR-Code bzw. in der Datei. Nichts geht automatisch irgendwohin.
 //
 // Inhalt (JSON, „s“ = Version des Inhalts):
-//   { s: 1, typ: 'vorgang', name, datum, daten: { 'lotse.state': '<JSON-Text>', … } }   ganzer Vorgang mit gespeicherten Eingaben
+//   { s: 1, typ: 'vorgang', name, datum, daten: { 'lotse.state': '<JSON-Text>', … }, von?, l? }   ganzer Vorgang mit gespeicherten Eingaben
+//      von = 'rs': kommt von Ratsuchenden („An meine Beratungsstelle geben“, 2-W1, David 13.12.2026); l = Sprache, in der ausgefüllt wurde –
+//      NUR als Hinweis für die Beratung (Entscheidung E1), die Empfänger-App stellt dadurch nichts um und rendert in ihrer eigenen Sprache.
 //   { s: 1, typ: 'auswahl', name, datum, blatt: { l, rtl, zwei, titel, kopf, abschnitte }, fristen?: { v: 1, e: [...] } }
 //      blatt = Daten des Blatts aus „Für Klient zusammenstellen“ (Textpaare, kein HTML, keine PDF); die App des Klienten zeichnet es neu.
 // Kode: 'SOLO:' + base64url( [1 (Version), Merker (1 = komprimiert, 2 = verschlüsselt, 4 = mit Weitergabe-Code), (Salz 16, IV 12,) Daten] ).
@@ -31,10 +33,14 @@ var Weitergabe = (function () {
   var MAX_CODE = 1024 * 1024; // Kode höchstens 1 MB Text
   var MAX_DATEI = 2 * 1024 * 1024; // Datei höchstens 2 MB
   var MAX_FELD = 200 * 1024; // ein gespeicherter Wert (JSON-Text) höchstens 200 KB
+  var MAX_LISTE = 2000; // Einträge je Liste in fremden Daten (vorher 500; das Haushaltsbuch hat keine feste Obergrenze)
   var QR_MAX = 25; // größte QR-Version, die noch sicher vom Bildschirm gescannt wird (Fehlerkorrektur L)
   var LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
   // Gespeicherte Eingaben eines Vorgangs, die weitergegeben werden dürfen (Teil von Vorgaenge.DATEN; ohne die Haken der Beraterin)
-  var FELDER = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden'];
+  var FELDER = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege'];
+  // lotse.antraege („Meine Anträge“) seit 13.12.2026 (Entscheidung E4). lotse.herkunft (Hinweis „von Ratsuchenden“) wird bewusst NICHT weitergegeben.
+  // Teile beim Weitergeben (Haken): je Feld einer, dazu 'p' = Name, Geburtsdatum, Anschrift, Telefon aus lotse.state (einzeln abwählbar, Datensparsamkeit)
+  var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];
   var TEILE = ['hilfen', 'unterlagen', 'fristen', 'briefe'];
   var ZEILEN = ['h', 'h3', 'p', 'li', 'small', 'pre'];
   var MAX_BILD = 30 * 1024 * 1024; // Foto mit QR-Code höchstens 30 MB
@@ -211,7 +217,7 @@ var Weitergabe = (function () {
     if (x === null || typeof x === 'boolean') return true;
     if (typeof x === 'number') return isFinite(x);
     if (typeof x === 'string') return x.length <= 5000 && steuerOk(x, true);
-    if (Array.isArray(x)) return x.length <= 500 && x.every(function (y) { return tiefOk(y, t + 1); });
+    if (Array.isArray(x)) return x.length <= MAX_LISTE && x.every(function (y) { return tiefOk(y, t + 1); }); // Haushaltsbuch: viele Buchungen (Zweitprüfung 13.12.2026); Größe begrenzt MAX_FELD
     if (typeof x !== 'object') return false;
     var k = Object.keys(x);
     return k.length <= 300 && k.every(function (n) { return schluesselOk(n) && tiefOk(x[n], t + 1); });
@@ -256,7 +262,9 @@ var Weitergabe = (function () {
       (j.schaetzung == null || (flach(j.schaetzung) && nurFelder(j.schaetzung, ['pg', 'punkte', 'datum']) && (j.schaetzung.datum == null || tagOk(j.schaetzung.datum))));
   }
   var FELD_OK = { 'lotse.state': stateOk, 'lotse.einfach': einfachOk, 'lotse.pfaendung': pfaendungOk, 'lotse.pflegecheck': pflegeOk, 'lotse.fristliste': function (j) { return fristenOk(j); },
-    'lotse.haushalt': istObj, 'lotse.haken': istObj, 'lotse.ausziehen': istObj, 'lotse.schulden': istObj };
+    'lotse.haushalt': istObj, 'lotse.haken': istObj, 'lotse.ausziehen': istObj, 'lotse.schulden': istObj, 'lotse.antraege': function (j) { return antraegeOk(j); } };
+  // „Meine Anträge“ (src/antraege.js leer/normiere): { v: 1, a: { <Leistung>: { … } } }; Einzelheiten prüft Antraege.normiere beim Laden
+  function antraegeOk(j) { return istObj(j) && nurFelder(j, ['v', 'a']) && j.v === 1 && istObj(j.a) && Object.keys(j.a).length <= 80 && Object.keys(j.a).every(function (k) { return istObj(j.a[k]); }); }
   function fristenOk(f) { return istObj(f) && nurFelder(f, ['v', 'e']) && f.v === 1 && Array.isArray(f.e) && f.e.length <= 50 && f.e.every(function (e) { return istObj(e) && tiefOk(e, 2); }); }
   function text(s, max, zeilen) {
     if (typeof s !== 'string' || s.length > max || !steuerOk(s, zeilen)) return null;
@@ -286,7 +294,7 @@ var Weitergabe = (function () {
   }
   // pruefen(o) → bereinigte Kopie (nur bekannte Felder) oder null
   function pruefen(o) {
-    if (!istObj(o) || o.s !== 1 || !nurFelder(o, ['s', 'typ', 'name', 'datum', 'daten', 'blatt', 'fristen'])) return null;
+    if (!istObj(o) || o.s !== 1 || !nurFelder(o, ['s', 'typ', 'name', 'datum', 'daten', 'blatt', 'fristen', 'von', 'l'])) return null;
     var name = o.name == null ? '' : text(o.name, 24, false); if (name == null) return null;
     if (o.datum != null && !tagOk(o.datum)) return null;
     var r = { s: 1, typ: o.typ, name: name, datum: o.datum || null };
@@ -303,13 +311,98 @@ var Weitergabe = (function () {
       }
       if (!n) return null;
       r.daten = d;
+      if (o.von != null) { if (o.von !== 'rs') return null; r.von = 'rs'; }
+      if (o.l != null) { if (LANGS.indexOf(o.l) < 0) return null; r.l = o.l; }
     } else if (o.typ === 'auswahl') {
-      if (o.daten !== undefined) return null;
+      if (o.daten !== undefined || o.von !== undefined || o.l !== undefined) return null;
       var b = blattOk(o.blatt); if (!b) return null;
       r.blatt = b;
       if (o.fristen != null) { if (!fristenOk(o.fristen)) return null; r.fristen = { v: 1, e: JSON.parse(JSON.stringify(o.fristen.e)) }; }
     } else return null;
     return r;
+  }
+
+  // ---------- Ganzer Vorgang: Teile wählen, bauen, Größe (2-W1/2-W2, 13.12.2026; genutzt von src/klient.js in beide Richtungen) ----------
+  function jsonOder(v) { if (typeof v !== 'string') return null; try { return JSON.parse(v); } catch (e) { return null; } }
+  function pLeer(p) { return !istObj(p) || !Object.keys(p).some(function (k) { return typeof p[k] === 'string' && p[k].trim(); }); }
+  // daten = gespeicherte Werte des Vorgangs (Schlüssel → JSON-Text). Ergebnis: [{ id, n (Anzahl, nur Fristen), ok (Teil allein gültig) }] in fester Reihenfolge.
+  // ok = false: der Teil allein besteht die Prüfung nicht (z. B. zu groß) – die App bietet ihn dann nicht an und sagt es.
+  function vorgangTeile(daten) {
+    daten = daten || {};
+    var out = [];
+    TEIL_IDS.forEach(function (id) {
+      if (id === 'p') { var st = jsonOder(daten['lotse.state']); if (st && !pLeer(st.p)) out.push({ id: 'p', ok: true }); return; }
+      var k = 'lotse.' + id, v = daten[k];
+      if (typeof v !== 'string' || !v || v === '{}' || v === 'null') return;
+      var j = jsonOder(v);
+      if (id === 'fristliste' && !(j && Array.isArray(j.e) && j.e.length)) return;
+      if (id === 'antraege' && !(j && istObj(j.a) && Object.keys(j.a).length)) return;
+      var probe = {}; probe[k] = id === 'state' ? ohneP(v) : v;
+      var x = { id: id, ok: !!pruefen({ s: 1, typ: 'vorgang', daten: probe }) };
+      if (id === 'fristliste') x.n = j.e.length;
+      out.push(x);
+    });
+    return out;
+  }
+  function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
+  // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)
+  function vorgangBauen(daten, wahl, meta) {
+    meta = meta || {}; wahl = wahl || {};
+    var an = function (id) { return wahl[id] !== false; };
+    var teile = vorgangTeile(daten).filter(function (x) { return x.ok && an(x.id); }).map(function (x) { return x.id; });
+    var d = {}, n = 0;
+    teile.forEach(function (id) {
+      if (id === 'p') return;
+      var k = 'lotse.' + id, v = daten[k];
+      if (id === 'state' && teile.indexOf('p') < 0) v = ohneP(v);
+      d[k] = v; n++;
+    });
+    if (!n && teile.indexOf('p') >= 0) { var st = jsonOder(daten['lotse.state']); if (st) { d['lotse.state'] = JSON.stringify({ s: {}, p: st.p }); n++; } } // nur Name und Anschrift
+    if (!n) return null;
+    var o = { s: 1, typ: 'vorgang', name: String(meta.name || '').slice(0, 24), datum: meta.datum || null, daten: d };
+    if (meta.von === 'rs') o.von = 'rs';
+    if (meta.l && LANGS.indexOf(meta.l) >= 0) o.l = meta.l;
+    return o;
+  }
+  // Passt der Inhalt verschlüsselt in einen QR-Code (Version ≤ QR_MAX)? Unverschlüsselt zur Probe gepackt + Platz für Salz, IV, Prüfsumme (≈ 60 Zeichen).
+  function qrPasst(inhalt) {
+    return packenProbe(inhalt).then(function (c) { return !!qrMatrix(c + new Array(61).join('A')); }, function () { return false; });
+  }
+  // ---------- Freitext in einer anderen Sprache (Hinweis für die Beratung) ----------
+  // Gespeicherte Codes, Zahlen und Schlüssel sind ASCII. Ein Buchstabe außerhalb der lateinischen Schrift (Arabisch, Persisch, Paschtu, Kyrillisch …)
+  // steht also immer in Text, den jemand selbst geschrieben hat. Lateinische Sprachen (Türkisch, Polnisch …) erkennt das nicht – dafür l (E1).
+  var NICHT_LATEIN = (function () { try { return new RegExp('(?!\\p{Script=Latin})(?!\\p{Script=Common})\\p{L}', 'u'); } catch (e) { return /[Ͱ-᷿Ⰰ-ⷿ぀-퟿יִ-﷿ﹰ-﻿]/; } })();
+  function fremdText(s) { return typeof s === 'string' && NICHT_LATEIN.test(s); }
+  function zaehleFremd(x, t) { // wie viele Texte in x fremde Schrift enthalten (Tiefe begrenzt)
+    if (t > 8 || x == null) return 0;
+    if (typeof x === 'string') return fremdText(x) ? 1 : 0;
+    if (Array.isArray(x)) return x.reduce(function (a, y) { return a + (zaehleFremd(y, t + 1) ? 1 : 0); }, 0); // je Listeneintrag einmal
+    if (typeof x === 'object') return Object.keys(x).reduce(function (a, k) { return a + zaehleFremd(x[k], t + 1); }, 0);
+    return 0;
+  }
+  // inhalt (geprüft, typ 'vorgang') → [{ id, n }]: Stellen mit Text in anderer Schrift (id wie TEIL_IDS, dazu 'name' = Name des Vorgangs). Nie den Text selbst.
+  function fremdStellen(inhalt) {
+    var out = [];
+    if (!inhalt || inhalt.typ !== 'vorgang') return out;
+    if (fremdText(inhalt.name)) out.push({ id: 'name', n: 1 });
+    var d = inhalt.daten || {};
+    var st = jsonOder(d['lotse.state']);
+    if (st && st.p && zaehleFremd(st.p, 0)) out.push({ id: 'p', n: 1 });
+    if (st && st.s && zaehleFremd(st.s, 0)) out.push({ id: 'state', n: zaehleFremd(st.s, 0) });
+    TEIL_IDS.forEach(function (id) {
+      if (id === 'state' || id === 'p') return;
+      var j = jsonOder(d['lotse.' + id]); if (j == null) return;
+      var liste = id === 'fristliste' && j && Array.isArray(j.e) ? j.e : j;
+      var n = zaehleFremd(liste, 0); if (n) out.push({ id: id, n: n });
+    });
+    return out;
+  }
+  // Unsichtbare Richtungszeichen (U+200E/F, U+2066–2069) aus fremden Namen und Titeln entfernen: Text könnte sonst anders aussehen, als er ist (Zweitprüfung 13.12.2026)
+  function ohneRichtung(s) { return typeof s === 'string' ? s.replace(/[‎‏⁦-⁩]/g, '') : s; }
+  function fristenOhneRichtung(f) {
+    if (!f || !Array.isArray(f.e)) return f;
+    f.e.forEach(function (e) { if (istObj(e)) ['titel', 'notiz', 'stelleName'].forEach(function (k) { if (typeof e[k] === 'string') e[k] = ohneRichtung(e[k]); }); });
+    return f;
   }
 
   // ---------- QR-Code (qrcode-generator, MIT, src/vendor/qrcode.js; offline gebündelt) ----------
@@ -344,7 +437,8 @@ var Weitergabe = (function () {
 
 
   // ---------- Öffnen beim Klienten (Mein Ordner, für alle Nutzer): Datei oder QR-Code → Vorschau → neuer Vorgang ----------
-  // ctx = { t, bereit() (Speicher offen, nicht gesperrt), importieren(name, daten) → id|null, oeffnen(id), fristen(obj) → bereinigte Liste (JSON-Text) }
+  // ctx = { t, bereit() (Speicher offen, nicht gesperrt), importieren(name, daten) → id|null, oeffnen(id), fristen(obj) → bereinigte Liste (JSON-Text),
+  //         beratung() (Beratungsmodus an: Kasten heißt „Von Ratsuchenden bekommen“), teilSichtbar(schlüssel) (zeigt diese Fassung den Teil?) }
   var ui = null, code = null, inhalt = null;
   var lauf = 0; // zählt bei jedem Schließen hoch: ein Ergebnis, das erst danach fertig wird (Entschlüsseln, Datei lesen), wird verworfen
   function $(id) { return document.getElementById(id); }
@@ -408,8 +502,11 @@ var Weitergabe = (function () {
         if (!o.daten[k]) return;
         var key = 'kw.teil.' + k.replace('lotse.', '');
         if (k === 'lotse.fristliste') { out.push({ id: k, text: tt('kw.imp.fristen'), frist: true }); return; }
+        // Teil, den diese Fassung nicht anzeigt (Start: Geld, Ausziehen; Pflege: Kinder-/Geld-Teile): wird gesagt statt verschwiegen (Zweitprüfung 13.12.2026)
+        if (ui.teilSichtbar && !ui.teilSichtbar(k)) key = { k: key, aus: true };
+        var aus = typeof key === 'object'; if (aus) key = key.k;
         if (seen[key]) { seen[key].ids.push(k); return; }
-        seen[key] = { id: k, ids: [k], text: tt(key) }; out.push(seen[key]);
+        seen[key] = { id: k, ids: [k], text: tt(key) + (aus ? ' – ' + tt('kw.imp.nichtSichtbar') : '') }; out.push(seen[key]);
       });
     } else {
       o.blatt.abschnitte.forEach(function (a, i) { out.push({ id: 'a' + i, text: a.h.k }); });
@@ -417,10 +514,50 @@ var Weitergabe = (function () {
     }
     return out;
   }
+  function tagText(iso) { if (!tagOk(iso)) return '–'; var a = iso.split('-'); return a[2] + '.' + a[1] + '.' + a[0]; }
+  function tagKurz() { var d = new Date(); return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.'; }
+  var LATEIN = ['de', 'en', 'tr', 'pl', 'ro', 'fr', 'so'];
+  // Hinweis „ausgefüllt auf …“ und „enthält Text in einer anderen Sprache: …“ (Vorschau und gespeicherter Vorgang). o: { l, von }, fremd: fremdStellen
+  function fremdHinweis(b, o, fremd, id) {
+    if (o.l && o.l !== 'de') { var sp = el('p', 'small kw-imp-sprache', tt('kw.imp.sprache', { sprache: tt('kw.sp.' + o.l) })); sp.id = id + 'Sprache'; b.appendChild(sp); }
+    var w = null;
+    if (fremd && fremd.length) {
+      w = el('p', 'warn kw-imp-fremd'); w.appendChild(el('b', null, tt('kw.imp.fremd.h') + ' '));
+      w.appendChild(document.createTextNode(fremd.map(function (x) { return tt('kw.ft.' + x.id, { n: String(x.n) }); }).join(', ') + '. ' + tt('kw.imp.fremd.t')));
+    } else if (o.l && o.l !== 'de' && LATEIN.indexOf(o.l) >= 0) w = el('p', 'warn kw-imp-fremd', tt('kw.imp.fremd.latein', { sprache: tt('kw.sp.' + o.l) }));
+    if (w) { w.id = id; w.setAttribute('role', 'note'); b.appendChild(w); }
+    return w;
+  }
+  // Hinweis oben im gespeicherten Vorgang (Mein Ordner), bis die Beraterin ihn ausblendet. roh = lotse.herkunft (JSON-Text), weg() = ausblenden
+  function herkunftHinweis(box, roh, weg) {
+    if (!box || !ui) return false;
+    box.textContent = ''; box.hidden = true;
+    var h = jsonOder(roh);
+    if (!istObj(h) || h.v !== 1) return false;
+    var o = { l: LANGS.indexOf(h.l) >= 0 ? h.l : null, von: h.von === 'rs' ? 'rs' : null };
+    var fremd = Array.isArray(h.fremd) ? h.fremd.filter(function (x) { return istObj(x) && (TEIL_IDS.indexOf(x.id) >= 0 || x.id === 'name') && typeof x.n === 'number' && x.n > 0 && x.n < 100000; }) : [];
+    if (!o.von && !fremd.length && !o.l) return false;
+    if (o.von) box.appendChild(el('p', 'kw-herkunft-h', tt('kw.herkunft.h', { datum: tagText(h.datum) })));
+    fremdHinweis(box, o, fremd, 'kwHerkunftFremd');
+    box.appendChild(knopf('linkbtn', tt('kw.herkunft.weg'), 'kwHerkunftWeg', function () { box.hidden = true; box.textContent = ''; if (weg) weg(); }));
+    box.hidden = false;
+    return true;
+  }
+  // Beschriftung des Kastens: im Beratungsmodus „Von Ratsuchenden bekommen“, sonst „Von der Beratung bekommen“ (data-t, damit der Sprachwechsel greift)
+  function importModus() {
+    if (!ui) return;
+    var be = !!(ui.beratung && ui.beratung()), d = $('kwImport'); if (!d) return;
+    var s = d.querySelector('summary'), p = d.querySelector('p.small');
+    if (s) { s.setAttribute('data-t', be ? 'kw.imp.h.rs' : 'kw.imp.h'); s.textContent = tt(s.getAttribute('data-t')); }
+    if (p) { p.setAttribute('data-t', be ? 'kw.imp.t.rs' : 'kw.imp.t'); p.textContent = tt(p.getAttribute('data-t')); }
+  }
   function vorschau() {
     var b = box(), o = inhalt;
     b.appendChild(el('h3', null, tt('kw.imp.vorschau')));
-    b.appendChild(el('p', 'small', tt(o.typ === 'vorgang' ? 'kw.imp.typ.vorgang' : 'kw.imp.typ.auswahl')));
+    var rs = o.typ === 'vorgang' && o.von === 'rs';
+    b.appendChild(el('p', 'small', rs ? tt('kw.imp.typ.rs', { datum: tagText(o.datum) }) : tt(o.typ === 'vorgang' ? 'kw.imp.typ.vorgang' : 'kw.imp.typ.auswahl')));
+    // Von Ratsuchenden (2-W1): Sprache, in der ausgefüllt wurde (nur Hinweis), und Stellen mit Text in anderer Schrift – nie der Text selbst
+    if (o.typ === 'vorgang') fremdHinweis(b, o, fremdStellen(o), 'kwImpFremd');
     // Alte Datei ohne Verschlüsselung (vor dem Weitergabe-Code): Inhalt war unterwegs lesbar und könnte verändert sein. Warnung vor dem
     // Übernehmen (Vertriebsreife-Prüfung 12.12.2026, Fund 5). Übernommen werden trotzdem nur geprüfte Datenfelder (pruefen).
     if (code && geheimArt(code) === null) { var wn = el('p', 'warn kw-offen', tt('kw.imp.offen')); wn.id = 'kwImpOffen'; wn.setAttribute('role', 'note'); b.appendChild(wn); }
@@ -432,9 +569,11 @@ var Weitergabe = (function () {
     });
     b.appendChild(f);
     var fn = el('div', 'field'), nl = el('label', null, tt('kw.imp.name')), ni = el('input');
-    ni.type = 'text'; ni.id = 'kwImpName'; ni.maxLength = 24; ni.value = o.name || ''; ni.setAttribute('autocomplete', 'off'); nl.setAttribute('for', 'kwImpName');
+    ni.type = 'text'; ni.id = 'kwImpName'; ni.maxLength = 24; ni.value = ohneRichtung(o.name || '');
+    if (rs && (!ni.value || fremdText(ni.value) || (ui.beratung && ui.beratung()))) ni.value = fremdText(o.name) || !o.name ? tt('kw.imp.rsName', { datum: tagKurz() }) : ohneRichtung(o.name); // Vorschlag mit Datum (Verwechslung) ni.setAttribute('autocomplete', 'off'); nl.setAttribute('for', 'kwImpName');
     fn.appendChild(nl); fn.appendChild(ni); b.appendChild(fn);
     b.appendChild(el('p', 'small', tt('kw.imp.neu')));
+    if (rs && ui.beratung && ui.beratung()) { var ds = el('p', 'small kw-imp-ds', tt('kw.imp.ds.rs')); ds.id = 'kwImpDs'; b.appendChild(ds); }
     var btns = el('div', 'btns');
     btns.appendChild(knopf('btn', tt('kw.imp.speichern'), 'kwImpSpeichern', speichernImport));
     btns.appendChild(knopf('btn ghost', tt('kw.imp.abbrechen'), 'kwImpAbbr', function () { boxWeg(); meldung(''); }));
@@ -454,7 +593,7 @@ var Weitergabe = (function () {
     if (!ui.bereit()) { meldung('kw.imp.f.speicher'); return null; }
     var w = gewaehlteIds(), d = {};
     if (o.typ === 'vorgang') {
-      FELDER.forEach(function (k) { if (w[k] && o.daten[k]) d[k] = k === 'lotse.fristliste' ? ui.fristen(JSON.parse(o.daten[k])) : o.daten[k]; });
+      FELDER.forEach(function (k) { if (w[k] && o.daten[k]) d[k] = k === 'lotse.fristliste' ? ui.fristen(fristenOhneRichtung(JSON.parse(o.daten[k]))) : o.daten[k]; });
     } else {
       var ab = o.blatt.abschnitte.filter(function (a, i) { return w['a' + i]; });
       if (ab.length) d['lotse.klient-blatt'] = JSON.stringify({ l: o.blatt.l, rtl: o.blatt.rtl, zwei: o.blatt.zwei, titel: o.blatt.titel, kopf: o.blatt.kopf, abschnitte: ab });
@@ -462,11 +601,15 @@ var Weitergabe = (function () {
     }
     Object.keys(d).forEach(function (k) { if (d[k] == null) delete d[k]; });
     if (!Object.keys(d).length) { meldung('kw.imp.nichts'); return null; }
-    var name = String(($('kwImpName') || {}).value || o.name || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24) || tt('kw.imp.standardName');
+    var name = ohneRichtung(String(($('kwImpName') || {}).value || o.name || '')).replace(/[\u0000-\u001f\u007f\u202a-\u202e]/g, '').trim().slice(0, 24) || tt('kw.imp.standardName');
+    // Herkunft im neuen Vorgang merken (nur Hinweis, wird nie weitergegeben): von Ratsuchenden, Sprache, Stellen mit fremder Schrift der übernommenen Teile
+    var fremd = o.typ === 'vorgang' ? fremdStellen({ typ: 'vorgang', name: name, daten: d }) : [];
+    if (o.typ === 'vorgang' && (o.von === 'rs' || fremd.length || (o.l && o.l !== 'de'))) d['lotse.herkunft'] = JSON.stringify({ v: 1, von: o.von || null, l: o.l || null, datum: o.datum || null, fremd: fremd });
     var id = ui.importieren(name, d);
     if (!id) { meldung('kw.imp.f.speicher'); return null; }
     var b = box();
     var m = el('p', 'kw-ok', tt('kw.imp.ok', { name: name })); m.id = 'kwImpOk'; m.setAttribute('role', 'status'); b.appendChild(m);
+    if (fremd.length) { var mf = el('p', 'warn', tt('kw.imp.ok.fremd')); mf.id = 'kwImpOkFremd'; b.appendChild(mf); }
     b.appendChild(knopf('btn', tt('kw.imp.oeffnen'), 'kwImpOeffnen', function () { boxWeg(); meldung(''); ui.oeffnen(id); }));
     code = null; inhalt = null; meldung('');
     return id;
@@ -503,6 +646,9 @@ var Weitergabe = (function () {
   function importInit(c) {
     ui = c;
     var sc = $('kwScan'), da = $('kwDatei'), de = $('kwDateiEin'), fo = $('kwFotoEin');
+    // QR-Code scannen nur anbieten, wo das Gerät es kann (BarcodeDetector; z. B. nicht in der iPhone-App und an vielen PCs): weglassen statt Fehlermeldung
+    if (sc) sc.hidden = !scanMoeglich();
+    importModus();
     if (sc && fo) sc.addEventListener('click', function () { if (!scanMoeglich()) { aufklappen(); meldung('kw.imp.keinScan'); return; } meldung(''); fo.value = ''; fo.click(); });
     // Nach dem Lesen das Foto löschen (Android legt es im App-Bilderordner ab und löscht es nicht; ui.fotoWeg in src/app.js)
     var fotoWeg = function () { try { if (ui && ui.fotoWeg) ui.fotoWeg(); } catch (e) {} };
@@ -592,7 +738,9 @@ var Weitergabe = (function () {
     return start0.then(inboxAufraeumen, inboxAufraeumen);
   }
 
-  return { importInit: importInit, importStart: start, importLeeren: importLeeren, ausBild: ausBild, ausDateiEin: ausDateiEin, importSpeichern: speichernImport, scanMoeglich: scanMoeglich,
+  return { importModus: importModus, herkunftHinweis: herkunftHinweis, vorgangTeile: vorgangTeile, vorgangBauen: vorgangBauen, qrPasst: qrPasst,
+    fremdStellen: fremdStellen, fremdText: fremdText, ohneRichtung: ohneRichtung, TEIL_IDS: TEIL_IDS, LANGS: LANGS, MAX_LISTE: MAX_LISTE,
+    importInit: importInit, importStart: start, importLeeren: importLeeren, ausBild: ausBild, ausDateiEin: ausDateiEin, importSpeichern: speichernImport, scanMoeglich: scanMoeglich,
     nativInit: nativInit, nativOeffnen: nativOeffnen, nativErlaubt: nativErlaubt, nativKopie: nativKopie,
     PREFIX: PREFIX, ITER: ITER, QR_MAX: QR_MAX, FELDER: FELDER, MAX_INHALT: MAX_INHALT, MAX_DATEI: MAX_DATEI,
     packen: packen, auspacken: auspacken, brauchtPin: brauchtPin, istCode: istCode, datei: datei, ausDatei: ausDatei, pruefen: pruefen,
