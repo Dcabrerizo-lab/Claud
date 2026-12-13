@@ -2669,7 +2669,7 @@
   {
    "id": "ts-weitergabe",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Weitergabe an den Klienten (SoLo-Datei, QR): verschlüsselt, bösartige Dateien richten nichts an",
+   "pruefung": "Weitergabe an den Klienten (SoLo-Datei, QR): verschlüsselt, bösartige Dateien richten nichts an. Dazu (Mutationstest Abläufe 13.12.2026): App ohne Dateizugriff → Meldung „technisch“, kein Absturz [wg-nativ-technik].",
    "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "hoch",

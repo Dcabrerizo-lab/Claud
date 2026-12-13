@@ -1144,5 +1144,6 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherun
 | Pflegebrief: Kopf eines neuen Briefs ohne Pflegekasse/Versichertennummer/Datum – ungeprüfte Reste des vorigen Briefs werden geleert (Fund 13.12.2026: blieben stehen und kamen ins Schreiben), selbst eingetragene Werte bleiben und stehen im Schreiben (Start) | ✓ | `kette-pflege-rest` |
 | Klient-Blatt: Drucken/Teilen folgen dem Inhalt – alles abgewählt → aus mit Hinweis „leer“ (druckt nichts), wieder gewählt → an; „ganzer Vorgang“ → ausgeblendet und aus; zurück → sichtbar und an (Start mit Testlizenz; Lücke Mutationstest Abläufe 13.12.2026) | ✓ | `kette-profi-knoepfe` |
 | Weitergabe: passt der Inhalt nicht in einen QR-Code, steht „SoLo-Datei“ zuerst mit Hinweis, sonst der QR-Code zuerst (beide Fälle; Start mit Testlizenz; Lücke Mutationstest Abläufe 13.12.2026) | ✓ | `kette-profi-qr` |
+| Weitergabe in der App: fehlt der Dateizugriff (kein Dateisystem oder ohne Lesen), kommt beim Öffnen einer SoLo-Datei die Meldung „technisch“ statt eines Absturzes, nichts wird geöffnet (Start; Lücke Mutationstest Abläufe 13.12.2026) | ✓ | `wg-nativ-technik` |
 | PIN-Sperre: Fehlversuche zählen über einen Neustart weiter (4 vor dem Neuladen + 1 danach = Wartezeit 30 Sekunden); vor dem 5. Versuch keine Wartezeit (Lücke Mutationstest Abläufe 13.12.2026) | ✓ | `kette-ordner-zaehler` |
 
