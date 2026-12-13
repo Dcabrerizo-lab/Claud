@@ -518,7 +518,7 @@
     const eingetragen = Object.keys(g.stufen).length > 0;
     if (!eigen) {
       const start = window.SoLoPflegeStart;
-      info.append(h('div', { class: 'opt' }, h('p', { text: 'Noch keine eigene Einschätzung. Mach sie in wenigen Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist.' }),
+      info.append(h('div', { class: 'opt' }, h('p', { text: 'Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist.' }),
         start ? h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-eigen-start', onclick: () => start() }, 'Pflegegrad selbst einschätzen')) : null));
     } else {
       const re = P.rechne(eigen), { ab, fehlt } = abweichungen(g, r.kind);
@@ -1417,7 +1417,7 @@ Ergebnis: Pflegegrad 2`;
       if (datumId && $(datumId)) delete $(datumId).dataset.ok; // neues Datum aus dem Brief: wieder bestätigen
       if (datumId && r && r.datum) setze(datumId, r.datum);
       else if (datumId && r && leer(datumId)) datumFehlt(datumId);
-      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); }
+      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); erstattungStand[up] = r && r.erstattung > 0 ? r.erstattung : null; rfAnsicht(up); }
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
       if (teil) erkMarke(teil, quelle && quelle.foto && r ? unsichereFelder(art, r, quelle) : null);
       const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
@@ -1494,19 +1494,20 @@ Ergebnis: Pflegegrad 2`;
         p === 'wg' && !wsb ? h('p', { class: 'small', text: tA('fri.wid.wg', WG_KLAGE) }) : null,
         ohneRbbStand[p] ? rbFehlt() : null));
       if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => widEintrag(stelle, feld.value)));
-      const ua = uaHinweis(p, unterartStand[p]); if (ua) aus.append(ua);
+      const ua = !$(sec).classList.contains('pp-rf') && uaHinweis(p, unterartStand[p]); if (ua) aus.append(ua); // Rückforderung: Hinweis steht oben (rfAnsicht)
       const pr = pruefHinweis(p, unterartStand[p]); if (pr) aus.append(pr);
     };
     // Einladung, Anhörung, Aufforderung zur Mitwirkung: erster Schritt und der Tag aus dem Brief (kein Nachrechnen des Bescheids)
     const zeigeArt = () => {
       const nb = art !== 'bescheid';
+      rfAnsicht(p); // Rückforderung nur bei „Bescheid“ (Überschrift und Lage des Kastens zuerst zurücksetzen bzw. setzen)
       bescheidTeil.hidden = nb; anders.hidden = !nb;
       $(sec).classList.toggle('pp-anders', nb);
       const ein = document.getElementById('einlesen'); if (ein && karte.contains(ein)) ein.hidden = nb;
       // Überschrift je Briefart; „Scanne den Bescheid …“, „Was prüft SoLo genau?“ und „Wörter im Bescheid“ nur beim Bescheid
       const kopf = karte.querySelector('h2');
-      if (kopf) { const [hk, hd] = ART_KOPF[art]; kopf.setAttribute('data-t', hk); kopf.textContent = tA(hk, hd); }
-      const scanSatz = karte.querySelector('h2 + p'); if (scanSatz) scanSatz.hidden = nb;
+      if (kopf && !$(sec).classList.contains('pp-rf')) { const [hk, hd] = ART_KOPF[art]; kopf.setAttribute('data-t', hk); kopf.textContent = tA(hk, hd); }
+      const scanSatz = karte.querySelector('h2 + p') || karte.querySelector('h2 + .pp-frist-box + p'); if (scanSatz) scanSatz.hidden = nb; // Rückforderung: Kasten steht zwischen Überschrift und Satz
       karte.querySelectorAll(':scope > details').forEach((d) => { d.hidden = nb; });
       anders.replaceChildren();
       if (!nb) return;
@@ -1591,6 +1592,46 @@ Ergebnis: Pflegegrad 2`;
   function uaHinweis(p, ua) {
     const x = ua && UA_TEXT[p + '.' + ua]; if (!x) return null;
     return h('p', { class: 'el-hinweis pp-ua', role: 'note', 'data-ua': ua, text: tA(x[0], x[1]) });
+  }
+  // Rückforderung (Aufhebungs- und Erstattungsbescheid, BriefLesen.unterart 'aufhebung'; Vertriebsreife-Prüfung 13.12.2026): Ganz oben stehen
+  // der Betrag (falls erkannt), der Hinweis zur Aufhebung (UA_TEXT, mit Rat zur Beratung) und darunter Datum und Frist (Fristlogik unverändert).
+  // Der Rechner für bewilligte Beträge ist dann aufklappbar: Die Tabelle eines solchen Bescheids nennt Erstattungen je Monat, keinen Bedarf
+  // (brief-lesen.js leert dafür die Beträge). Nicht jede Aufhebung fordert Geld zurück: ohne erkannten Betrag nur der Hinweis, wo er steht.
+  const erstattungStand = {}, rfSatz = {};
+  function rfAnsicht(p) {
+    const x = FRIST_OBEN.find((f) => f[0] === p), sec = x && $(x[1]), karte = sec && sec.querySelector('.card'), box = $(p + '-fristbox');
+    if (!karte || !box) return;
+    const artWahl = p === 'bs' ? document.querySelector('input[name="bs-briefart"]:checked') : null;
+    const an = unterartStand[p] === 'aufhebung' && (!artWahl || artWahl.value === 'bescheid');
+    const war = sec.classList.contains('pp-rf');
+    sec.classList.toggle('pp-rf', an); sec.classList.remove('pp-rf-auf');
+    for (const id of [p + '-rf', p + '-rf-rechner']) { const e = $(id); if (e) e.remove(); }
+    const kopf = karte.querySelector('h2');
+    if (!an) {
+      if (war) {
+        // Jobcenter: Überschrift der gewählten Briefart; sonst die ursprüngliche Überschrift der Prüfung
+        const [hk, hd] = artWahl ? ART_KOPF[artWahl.value] : [kopf && kopf.dataset.rfAlt, kopf && kopf.dataset.rfAltText];
+        if (kopf && hk) { kopf.setAttribute('data-t', hk); kopf.textContent = tA(hk, hd); }
+        if (rfSatz[p] && rfSatz[p].parentElement === karte) rfSatz[p].insertAdjacentElement('afterend', box);
+      }
+      return;
+    }
+    if (kopf && !kopf.dataset.rfAlt) { kopf.dataset.rfAlt = kopf.getAttribute('data-t') || ''; kopf.dataset.rfAltText = kopf.textContent; }
+    if (kopf) { kopf.setAttribute('data-t', 'bp.rf.h'); kopf.textContent = tA('bp.rf.h', 'Aufhebung oder Rückforderung'); }
+    // Frist-Kasten direkt unter die Überschrift (vor Scan-Satz und Einlesen)
+    if (!war && box.previousElementSibling !== kopf) { rfSatz[p] = box.previousElementSibling; }
+    if (kopf) kopf.insertAdjacentElement('afterend', box);
+    const betrag = erstattungStand[p];
+    const oben = h('div', { class: 'pp-rf-oben', id: p + '-rf' },
+      betrag ? h('p', { class: 'pp-rf-betrag', text: tA('bp.rf.betrag', 'Das Amt fordert zurück: {betrag}', { betrag: eur(betrag) }) })
+        : h('p', { class: 'small', 'data-t': 'bp.rf.betragFehlt', text: tA('bp.rf.betragFehlt', 'Fordert das Amt Geld zurück, steht der Betrag im Bescheid, meist bei „Erstattungsbetrag“ oder „zu erstatten“.') }),
+      uaHinweis(p, 'aufhebung'));
+    box.insertAdjacentElement('afterbegin', oben);
+    const form = $(p + '-form');
+    const knopf = h('button', { type: 'button', class: 'btn ghost', id: p + '-rf-rechner', 'aria-expanded': 'false', 'data-t': 'bp.rf.rechner', text: tA('bp.rf.rechner', 'Bewilligte Beträge nachrechnen') });
+    if (form && form.id) knopf.setAttribute('aria-controls', form.id);
+    knopf.addEventListener('click', () => { const auf = !sec.classList.contains('pp-rf-auf'); sec.classList.toggle('pp-rf-auf', auf); knopf.setAttribute('aria-expanded', String(auf)); });
+    box.append(knopf);
   }
   FRIST_OBEN.forEach((x) => fristOben(...x));
 

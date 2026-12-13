@@ -908,6 +908,7 @@
     if (!$('ergBlatt').hidden) ebBauen();
     if (window.Klient) Klient.sichtbar(); // aus: Knopf weg, offenes Blatt zu
     if (ORDNER_TEILE && !ordnerTeil('vorgaenge') && tresor && tresor.bereit && tresor.bereit()) vgRender(); // Start: Vorgänge-Liste im Beratungsmodus zeigen
+    vgKopf(); // Hinweis auf den geöffneten Vorgang nur im Beratungsmodus
     if (aktAnsicht === 'pfaendung') pfRender(false);
     if (aktAnsicht === 'sparen') spRender(false);
     if (aktAnsicht === 'ausziehen' && window.Ausziehen) Ausziehen.zeigen(); // „Ich ziehe aus“: Paragrafen nur im Beratungsmodus
@@ -1418,7 +1419,7 @@
       (ab ? '<p>' + esc(t(ab[0], { datum: ab[1] })) + '</p>' : '');
   }
   function siegelHtml(r) {
-    return '<details class="siegel" data-siegel="' + esc(r.id) + '"><summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>' + esc(t('erg.siegel')) + '</summary><div class="siegel-innen"></div></details>';
+    return '<details class="siegel" data-siegel="' + esc(r.id) + '"><summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>' + esc(t('erg.siegel')) + '</summary><div class="siegel-innen"></div></details>';
   }
   function siegelFuellen(d) {
     var box = d.querySelector('.siegel-innen'), id = d.getAttribute('data-siegel');
@@ -1514,8 +1515,15 @@
     var g = function (id) { return k.passt.filter(function (x) { return x.id === id; })[0]; };
     if (top && top.seite) r = g((top.seite === 'a' ? wege.a : wege.b)[0]);
     else if (top && top.id) r = g(top.id);
+    // Zwei gleichwertige Wege ohne Vorrang: beide nennen, statt auf eine Nebenleistung (z. B. Wohnberechtigungsschein) auszuweichen
+    // (Reifeprüfung 13.12.2026: Rentnerpaar mit Wohngeld oder Grundsicherung im Alter bekam „Als Erstes: Wohnberechtigungsschein beantragen.“)
+    if (top && top.beide) return box(esc(t('erg.next.antrag', { was: wegName(wege, 'a') + ' ' + t('weg.oder') + ' ' + wegName(wege, 'b') })), '');
     if (!r || !antragMoeglich(r)) r = k.passt.filter(function (x) { return x.level === 'ja' && antragMoeglich(x) && !(wege && !vor && wege.a.concat(wege.b).indexOf(x.id) >= 0); })[0] || null;
     if (!r) return '';
+    // Unterhaltsvorschuss zuerst oder gleichzeitig mit dem Kinderzuschlag (Hinweis z.uvgZuerst, § 6a Abs. 3 Satz 4 BKGG): der nächste Schritt
+    // darf dem Hinweis darüber nicht widersprechen (Reifeprüfung 13.12.2026)
+    var uvg = g('uvg'), mitKiz = r.id === 'kiz' || !!(top && top.seite && (top.seite === 'a' ? wege.a : wege.b).indexOf('kiz') >= 0 && r.id === (top.seite === 'a' ? wege.a : wege.b)[0]);
+    if (mitKiz && uvg && (uvg.level === 'ja' || uvg.level === 'vielleicht') && antragMoeglich(uvg)) return box(esc(t('erg.next.antrag', { was: uvg.name })) + ' ' + esc(tL(uvg.steps.wo)), '');
     var zwei = !!(top && top.seite && r.id === (top.seite === 'a' ? wege.a : wege.b)[0] && (top.seite === 'a' ? wege.a : wege.b).length > 1), was = zwei ? top.was : r.name;
     // ohne eigenen Knopf: „Antrag vorbereiten“ steht fest unten (ein Knopf mit diesem Namen genügt)
     return box(esc(t('erg.next.antrag', { was: was })) + (zwei ? '' : ' ' + esc(tL(r.steps.wo))), '');
@@ -1525,12 +1533,15 @@
   // Lage und Beträge rechnet Rules.evaluate (wegeAnwenden in src/rules.js; Regeln: docs/entwuerfe/entweder-oder.md). Namen der Wege
   // beschreibend (weg.a/weg.b, bei Rente weg.rA/weg.rB), nie „Weg 1/2“. Die Beträge zweier Wege werden nie zusammengezählt.
   function wegName(w, seite) {
-    if (w.rente) return t(seite === 'a' ? 'weg.rA' : 'weg.rB');
+    // unter der Regelaltersgrenze (Erwerbsminderung): „Grundsicherung bei Erwerbsminderung“ (Vertriebsreife-Prüfung 13.12.2026)
+    if (w.rente) return t(seite === 'a' ? 'weg.rA' : w.em ? 'weg.rBem' : 'weg.rB');
     return t(seite === 'b' ? 'weg.b' : w.a.indexOf('kiz') >= 0 && w.a.indexOf('wohngeld') >= 0 ? 'weg.a' : w.a.indexOf('kiz') >= 0 ? 'weg.aKiz' : 'weg.a0');
   }
   function wegBetrag(b) {
     if (!b) return '';
-    if (b.mind) return t('karte.betrag.mind', { a: b.lo.eur > 0 ? b.lo : b.hi });
+    // „bis“ ist eine Obergrenze, kein Mindestbetrag (Reifeprüfung 13.12.2026: Kopf sagte „mindestens ca. 1.000 €“, die BAföG-Karte „bis ca. 1.000 €“)
+    if (b.bis || (b.mind && !(b.lo.eur > 0))) return t('karte.betrag.bis', { b: b.hi });
+    if (b.mind) return t('karte.betrag.mind', { a: b.lo });
     return b.hi.eur > b.lo.eur ? t('karte.betrag.spanne', { a: b.lo, b: b.hi }) : t('karte.betrag.eins', { a: b.lo });
   }
   // Satz zur Lage: dieselben Sätze wie auf den Karten (t.ggeld.vorrang …, t.wohngeld.verzicht …), damit es nur eine Formulierung gibt
@@ -1584,7 +1595,7 @@
     var s = r.tx.filter(function (x) { return BETRAG_KEY.test(x[0]); })[0];
     if (!s) return null;
     var p = s[1];
-    return s[0] === 'schaetz.spanne' ? { lo: p.a, hi: p.b, mind: false } : s[0] === 'schaetz.eins' ? { lo: p.a, hi: p.a, mind: false } : s[0] === 'schaetz.bis' ? { lo: p.b, hi: p.b, mind: true } : { lo: p.a, hi: p.a, mind: true };
+    return s[0] === 'schaetz.spanne' ? { lo: p.a, hi: p.b, mind: false } : s[0] === 'schaetz.eins' ? { lo: p.a, hi: p.a, mind: false } : s[0] === 'schaetz.bis' ? { lo: p.b, hi: p.b, mind: false, bis: true } : { lo: p.a, hi: p.a, mind: true };
   }
   function meistTop(out) {
     var w = out.wege, inWeg = {}, kand = [];
@@ -1597,7 +1608,7 @@
       var a = w.aBetrag, bb = w.bBetrag;
       if (w.lage === 'aVor' && a) kand.push({ was: wegName(w, 'a'), b: a, seite: 'a' });
       else if (w.lage === 'bUeblich' && bb) kand.push({ was: wegName(w, 'b'), b: bb, seite: 'b' });
-      else if (a && bb) kand.push({ was: t('weg.einer', { a: wegName(w, 'a'), b: wegName(w, 'b') }), b: { lo: a.lo.eur < bb.lo.eur ? a.lo : bb.lo, hi: a.hi.eur > bb.hi.eur ? a.hi : bb.hi, mind: a.mind || bb.mind } });
+      else if (a && bb) kand.push({ beide: true, was: t('weg.einer', { a: wegName(w, 'a'), b: wegName(w, 'b') }), b: { lo: a.lo.eur < bb.lo.eur ? a.lo : bb.lo, hi: a.hi.eur > bb.hi.eur ? a.hi : bb.hi, mind: a.mind || bb.mind } });
     }
     if (!kand.length) return null;
     kand.sort(function (x, y) { return y.b.hi.eur - x.b.hi.eur; });
@@ -2314,7 +2325,7 @@
       gruppen.push({ id: id, lage: lage, optionen: optionen, alle: a.concat(b), vorwahl: lage === 'aVor' ? 'a' : lage === 'bUeblich' ? 'b' : 'offen' });
     };
     if (w && w.a && w.b) {
-      if (w.rente) gruppe('gsa', w.a, w.b, 'weg.rA', 'weg.rB', w.lage);
+      if (w.rente) gruppe('gsa', w.a, w.b, 'weg.rA', w.em ? 'weg.rBem' : 'weg.rB', w.lage);
       else gruppe('gg', w.a, w.b, w.a.indexOf('kiz') >= 0 && da.kiz ? 'weg.a' : 'weg.a0', 'weg.b', w.lage);
     } else if (z('z.ggVsWg')) gruppe('gg', ['wohngeld', 'kiz'], ['ggeld'], da.kiz ? 'weg.a' : 'weg.a0', 'weg.b', 'unklar');
     else if (z('z.gsaWg')) gruppe('gsa', ['wohngeld'], ['gsa'], 'weg.rA', 'weg.rB', 'unklar');
@@ -4476,8 +4487,23 @@
     else { tresor.neu(n); vgFormAuf = false; vgNeuLaden(); }
     vgMsg(t('vg.geoeffnet', { name: n })); var h = $('vgH'); if (h) h.focus();
   }
+  // Profi-Ansicht (Beratungsmodus) mit mehr als einem Vorgang: oben auf jeder Seite ein kleiner Hinweis auf den geöffneten Vorgang (Kürzel und
+  // Name wie in „Mein Ordner“), damit nichts in den falschen Fall eingetragen wird (Vertriebsreife-Prüfung 13.12.2026). Datenschutz: nur im
+  // Beratungsmodus, nur mit geöffnetem Speicher (gesperrte App: tresor.bereit() falsch) und nie für einen gesperrten, nicht geöffneten Vorgang.
+  function vgKopf() {
+    var main = $('inhalt'); if (!main) return;
+    var k = $('vgAktiv');
+    var a = tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv() : null;
+    var zeigen = !!(beratung && a && tresor.liste().length > 1 && !(a.gesperrt && !a.offen));
+    if (!zeigen) { if (k) { k.hidden = true; k.textContent = ''; } return; }
+    if (!k) { k = document.createElement('p'); k.id = 'vgAktiv'; k.className = 'vg-aktiv'; main.insertBefore(k, main.firstChild); }
+    k.textContent = ''; k.hidden = false;
+    k.appendChild(vgEl('span', 'vg-kreis', vgKuerzel(a))).setAttribute('aria-hidden', 'true');
+    k.appendChild(vgEl('span', 'vg-aktiv-t', t('vg.kopf', { name: vgName(a) })));
+  }
   function vgRender() {
     schutzAnwenden();
+    vgKopf();
     if (!tresor || !$('setHaushalte')) return;
     vgGeruest();
     var bereit = tresor.bereit(), liste = tresor.liste(), a = tresor.aktiv();
@@ -4488,7 +4514,7 @@
     if (!bereit) return;
     var mehrere = liste.length > 1;
     if (!mehrere) vgBearb = false;
-    // Mehrere Vorgänge: Liste oben unter „Als Nächstes“ (wie eine Profilauswahl). Ein Vorgang: nichts zu wählen, „+ Weiteren Vorgang anlegen“ steht unten
+    // Mehrere Vorgänge: Liste oben unter „Als Nächstes“ (wie eine Profilauswahl). Ein Vorgang: nichts zu wählen, „+ Neuen Vorgang anlegen“ steht unten
     var obenZiel = $('ordnerNaechst'), untenZiel = $('ordnerUnten');
     if (obenZiel && untenZiel) { if (mehrere) { if (obenZiel.nextElementSibling !== g) obenZiel.insertAdjacentElement('afterend', g); } else if (g.parentNode !== untenZiel) untenZiel.appendChild(g); }
     g.classList.toggle('vg-unten', !mehrere);
@@ -4554,11 +4580,11 @@
       }
       ul.appendChild(li);
     });
-    // „+ Neuen Vorgang anlegen“ (bei einem Vorgang: „+ Weiteren Vorgang anlegen“): öffnet ein kleines Feld für den Namen
+    // „+ Neuen Vorgang anlegen“: öffnet ein kleines Feld für den Namen
     var pl = vgEl('li', 'vg-plus-li');
     var pb = vgEl('button', 'vg-zeile vg-plus'); pb.type = 'button'; pb.id = 'vgPlus'; pb.setAttribute('aria-expanded', String(vgFormAuf));
     pb.appendChild(vgEl('span', 'vg-kreis', '+')).setAttribute('aria-hidden', 'true');
-    pb.appendChild(vgEl('span', 'vg-txt')).appendChild(vgEl('b', null, t(mehrere ? 'vg.plus' : 'vg.plusWeiter')));
+    pb.appendChild(vgEl('span', 'vg-txt')).appendChild(vgEl('b', null, t('vg.plus'))); // immer gleich benannt (Vertriebsreife-Prüfung 13.12.2026)
     pb.addEventListener('click', function () { vgFormAuf = !vgFormAuf; vgRender(); var f = vgFormAuf ? $('vgNameNeu') : $('vgPlus'); if (f) f.focus(); });
     pl.appendChild(pb);
     if (vgFormAuf) {
@@ -5415,6 +5441,8 @@
   function elNachricht(text, ok) {
     var m = $('elMsg'); m.textContent = text || ''; m.classList.toggle('el-banner', !!(ok && text));
     var p = ok && text && EL_TEIL[briefArt], ziel = p && ($(p + '-erk') && !$(p + '-erk').hidden ? $(p + '-erk') : $(p + '-form'));
+    // Rückforderung: Rechner eingeklappt, Betrag und Frist stehen oben im Frist-Kasten (erweiterungen/vorschau.js rfAnsicht)
+    if (p && $(p + '-fristbox') && $(p + '-fristbox').closest('.pp-rf')) ziel = $(p + '-fristbox');
     if (!ziel) return;
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.id = 'elZuWerten'; b.textContent = t('el.zuWerten');
     b.addEventListener('click', function () { ziel.scrollIntoView({ block: 'start' }); var f = ziel.querySelector('button, input, select'); if (f) f.focus({ preventScroll: true }); });

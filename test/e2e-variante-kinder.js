@@ -72,6 +72,8 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
     [de['sf.q.bundesland']]: async () => p.click('#schritte [data-i="0"]'),
     [de['sf.q.mietstufe']]: async () => p.click('#schritte [data-i="3"]'),
     [de['sf.q.ekArt']]: async () => waehle(de['ek.art.rente']),
+    [de['sf.q.ekArt.p1']]: async () => waehle(de['ek.art.rente']), // Paar: Person steht in der Frage (13.12.2026)
+    [de['sf.q.ekArt.p2']]: async () => waehle(de['ek.art.rente']),
     [de['sf.q.brutto.rente']]: async () => zahl(1100),
     [de['sf.q.netto']]: async () => zahl(970),
     [de['sux.q.geld']]: async () => p.click('#sfNichts'),

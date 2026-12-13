@@ -177,7 +177,7 @@ d.querySelector('#appnav [data-ansicht="ordner"]').click();
 $('or-ergebnis').click();
 check('Sprung zum Ergebnis: Leistungen offen, Leiste markiert Mein Ordner (Herkunft)', !$('v-leistungen').hidden && navAkt() === 'ordner');
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
-check('Mein Ordner: kein Feld „Alle Haushalte und Vorgänge“, ein Vorgang: nur „+ Weiteren Vorgang anlegen“', !$('or-alle') && !$('ordnerAlle') && !!$('vgH') && /Weiteren Vorgang anlegen/.test($('vgPlus').textContent) && !$('vgBearb'));
+check('Mein Ordner: kein Feld „Alle Haushalte und Vorgänge“, ein Vorgang: nur „+ Neuen Vorgang anlegen“ (einheitlich, Vertriebsreife-Prüfung 13.12.2026)', !$('or-alle') && !$('ordnerAlle') && !!$('vgH') && $('vgPlus').querySelector('b').textContent === I18N.de['vg.plus'] && !$('vgBearb'));
 $('vgZuSicher').click();
 check('„PIN-Sperre und automatisch löschen“ öffnet Einstellungen → Sicherheit und Daten', !$('v-einst').hidden && !$('es-sicher').hidden && !!$('vgTage'));
 d.querySelector('#appnav [data-ansicht="ordner"]').click();

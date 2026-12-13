@@ -1016,6 +1016,20 @@ Betrifft SoLo Start (`UMFANG=start`), SoLo Voll (`UMFANG=voll`) und SoLo Pflege 
 | Blatt für den Klienten (Beratungsmodus mit Lizenz): Lizenznummer im Kopf | ✓ | `vr-lizenz-nr` |
 | „Alles auf diesem Gerät löschen“ entfernt auch die Enddaten der Erinnerungen (`lotse.fristPushTage`) | ✓ | `vr-alles-push` |
 | CSV des Haushaltsbuchs: Formel-Schutz auch nach führenden Leerzeichen (wie Schulden-Liste) | ✓ | `vr-csv-formel` |
+## Prüfvermerk (13.12.2026) – Vertriebsreife-Prüfung SoLo Start/Voll, Funde (Marken `T-reife-*`)
+
+Betrifft SoLo Start (`UMFANG=start`), SoLo Voll (`UMFANG=voll`) und, wo der Text dort erscheint, SoLo Pflege & Rente (`VARIANTE=pflege`, Sie-Form).
+
+| Regel | Status | Test |
+|---|---|---|
+| Verzicht-Hinweis Wohngeld/Grundsicherung (`t.wohngeld.verzichtGsa`): „zusammen mit deinem Einkommen“, nie „Rente“ – auch Menschen ohne Rente sehen ihn; alle 13 Sprachen, Einfache Sprache, Sie-Fassung | ✓ | `T-reife-verzicht-eink` (test/test-ergebnis-dom.js) |
+| Rückforderungsbescheid (Aufhebung und Erstattung, `BriefLesen.unterart` = aufhebung): Überschrift „Aufhebung oder Rückforderung“, ganz oben Betrag (falls erkannt, auch „in Höhe von … zu erstatten“), Hinweis zur Aufhebung mit Rat zur Beratung, darunter Datum und Frist (Fristlogik unverändert); Rechner aufklappbar („Bewilligte Beträge nachrechnen“); anderer Bescheid oder andere Briefart: alte Ansicht | ✓ | `T-reife-rueckforderung` (test/test-brief-sg.js) |
+| Profi-Ansicht (Beratungsmodus) mit mehr als einem Vorgang: oben auf jeder Seite Kürzel und Name des geöffneten Vorgangs; nicht bei einem Vorgang, nicht in der Privatansicht, nichts auf dem Sperrbildschirm; Knopf immer „Neuen Vorgang anlegen“ | ✓ | `T-reife-vg-kopf` (test/test-vorgang-wechsel-dom.js), test/test-beratung.js |
+| Paar: Einkommensfrage nennt die Person in der Frage selbst („Was ist dein Einkommen …“ / „… deines Partners oder deiner Partnerin …“, ebenso „zweites Einkommen“); 13 Sprachen, Einfache Sprache, Sie-Fassung | ✓ | `T-reife-paar-ek` (test/test-schritte.js) |
+| Zwei Wege Wohngeld oder Grundsicherung unter der Regelaltersgrenze (Erwerbsminderung): „Grundsicherung bei Erwerbsminderung“ in Kopfsatz, Weg-Überschrift und Verzicht-Hinweis (`weg.rBem`, `t.wohngeld.verzichtGsaEm`, `wege.em` aus `h.alter`/`h.alterGrenz`); ab der Regelaltersgrenze weiter „Grundsicherung im Alter“ | ✓ | `T-reife-gsa-em` (test/test.js, test/test-ergebnis-dom.js) |
+| Siegel auf den Karten heißt „Quelle und Stand“ (nicht „Geprüft“, klang wie „dein Anspruch ist geprüft“), Symbol Blatt statt Schild mit Haken; alle 13 Sprachen | ✓ | `T-reife-siegel` (test/test-ergebnis-dom.js) |
+| Website „Was die App kann“: Brief-Check, Fristen und Anträge, Pflege; Texterkennung als neu; Zahl der Leistungen (test/karten.js) und Sprachen wie in der App; keine Übertreibung; docs/index.html = site/index.html | ✓ | `T-reife-website` (test/test-store-start.js) |
+
 ## Prüfbibliothek Inhalte (12.12.2026, Stufe 1 der Prüfpyramide: `test/pruefbibliothek/inhalte-*.js`, alle drei Fassungen)
 
 Bekannte Funde stehen in `test/pruefbibliothek/inhalte-bekannte-funde.json` (GELB, Test grün); ein neuer Fund ist ROT, ein behobener Fund ohne gelöschten Eintrag ebenfalls.

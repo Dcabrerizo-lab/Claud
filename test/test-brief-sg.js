@@ -115,11 +115,37 @@ const datumOk = async (a) => { for (let i = 0; i < 4; i++) { await warte(10); a.
     ok('App lädt ohne Skriptfehler', !a.errors.length, a.errors);
     await a.brief(Bfrisch('20'), 'jc');
     const box = a.$('bs-fristbox');
-    ok('[brief-sg] P1: Vor der Bestätigung des Briefdatums: Frage „Stimmt es?“, keine Frist, kein „Frist merken“, kein § 39-Hinweis', box && box.querySelector('.pp-datum-frage') && !box.querySelector('.frist-wann') && !box.querySelector('.fri-merken') && !box.querySelector('.pp-ua'), box && box.textContent.slice(0, 300));
+    // Seit 13.12.2026 (Vertriebsreife-Prüfung): Bei der Rückforderung steht der Hinweis § 39 SGB II mit dem Betrag schon oben (rfAnsicht), nicht unter der Frist
+    ok('[brief-sg] P1: Vor der Bestätigung des Briefdatums: Frage „Stimmt es?“, keine Frist, kein „Frist merken“, § 39-Hinweis nur oben', box && box.querySelector('.pp-datum-frage') && !box.querySelector('.frist-wann') && !box.querySelector('.fri-merken') && !box.querySelector('.pp-frist-aus .pp-ua'), box && box.textContent.slice(0, 300));
     await datumOk(a);
     ok('[brief-sg] P1: Nach der Bestätigung: „Widerspruch bis …“', /Widerspruch bis \d\d\.\d\d\.\d{4}/.test(box.textContent), box.textContent.slice(0, 200));
     const ua = box.querySelector('.pp-ua');
     ok('[brief-sg] P2: Aufhebung: Hinweis „Widerspruch hält die Aufhebung nicht auf (§ 39 SGB II)“', ua && ua.dataset.ua === 'aufhebung' && /§ 39 SGB II/.test(ua.textContent), ua && ua.textContent);
+    // [T-reife-rueckforderung] Rückforderungsbescheid: Überschrift, Betrag, Hinweis und Frist ganz oben; Rechner aufklappbar (Vertriebsreife-Prüfung 13.12.2026)
+    {
+      const sec = a.$('p-bescheid'), karte = sec.querySelector('.card'), h2 = karte.querySelector('h2'), form = a.$('bs-form'), kn = a.$('bs-rf-rechner');
+      const zu = (el) => a.w.getComputedStyle(el).display === 'none';
+      ok('[T-reife-rueckforderung] Überschrift „Aufhebung oder Rückforderung“ statt „Bescheid Grundsicherungsgeld prüfen“', h2.getAttribute('data-t') === 'bp.rf.h' && h2.textContent === Z.de['bp.rf.h'], h2.textContent);
+      ok('[T-reife-rueckforderung] Frist-Kasten direkt unter der Überschrift (vor Scan-Satz und Einlesen)', h2.nextElementSibling === box);
+      const bt = box.querySelector('.pp-rf-betrag');
+      ok('[T-reife-rueckforderung] Rückforderungsbetrag ganz oben im Kasten', bt && /1\.240,00\s€/.test(bt.textContent) && box.firstElementChild === a.$('bs-rf'), bt && bt.textContent);
+      ok('[T-reife-rueckforderung] Hinweis (Beratung) oben, genau einmal', a.$('bs-rf').querySelector('.pp-ua') && box.querySelectorAll('.pp-ua').length === 1);
+      ok('[T-reife-rueckforderung] Frist „Widerspruch bis“ im selben Kasten, Fristlogik unverändert', /Widerspruch bis \d\d\.\d\d\.\d{4}/.test(box.querySelector('.pp-frist-aus').textContent));
+      ok('[T-reife-rueckforderung] Rechner eingeklappt, Knopf „Bewilligte Beträge nachrechnen“', sec.classList.contains('pp-rf') && zu(form) && kn && kn.getAttribute('aria-expanded') === 'false' && kn.textContent === Z.de['bp.rf.rechner']);
+      a.klick(kn); await warte();
+      ok('[T-reife-rueckforderung] Knopf klappt den Rechner auf', !zu(form) && kn.getAttribute('aria-expanded') === 'true');
+      ok('[T-reife-rueckforderung] Widerspruch vorbereiten bleibt sichtbar', !!a.$('bs-wid-mach') && !zu(a.$('bs-wid-mach').closest('.card')));
+      // Art „Einladung“ gewählt: keine Rückforderungsansicht, Überschrift der Einladung; zurück zu „Bescheid“: wieder Rückforderung
+      const art = (v) => { const r = a.d.querySelector('input[name="bs-briefart"][value="' + v + '"]'); r.checked = true; r.dispatchEvent(new a.w.Event('change', { bubbles: true })); };
+      art('termin'); await warte();
+      ok('[T-reife-rueckforderung] Art „Einladung“: Überschrift der Einladung, keine Rückforderung oben', h2.getAttribute('data-t') === 'bp.art.termin.h' && !sec.classList.contains('pp-rf') && !a.$('bs-rf'), h2.textContent);
+      art('bescheid'); await warte();
+      ok('[T-reife-rueckforderung] zurück zu „Bescheid“: Rückforderung wieder oben', h2.getAttribute('data-t') === 'bp.rf.h' && sec.classList.contains('pp-rf') && h2.nextElementSibling === box && !!a.$('bs-rf'), h2.textContent);
+      // Normaler Bescheid danach: alte Ansicht zurück
+      await a.brief(Bfrisch('20').replace(/Aufhebungs- und Erstattungsbescheid\n/, 'Bescheid\n').replace(/wird für die Zeit[^\n]*\n/, 'wird bewilligt.\n').replace(/Die zu Unrecht[^\n]*\n/, '').replace(/Bitte überweisen[^\n]*\n/, ''), 'jc');
+      ok('[T-reife-rueckforderung] anderer Bescheid danach: Überschrift und Rechner wie gewohnt', !sec.classList.contains('pp-rf') && h2.getAttribute('data-t') === 'bp.jc.h' && !a.$('bs-rf') && !a.$('bs-rf-rechner') && !zu(form), [sec.className, h2.textContent]);
+    }
+    await a.brief(Bfrisch('20'), 'jc'); await datumOk(a);
     // Minderung in Einfacher Sprache
     a.klick(a.$('einfacheSpracheBtn')); await warte(150);
     await a.brief(Bfrisch('21'), 'jc'); await datumOk(a);

@@ -50,13 +50,14 @@ var Schritte = (function () {
     var A = 'ek' + i + 'Art', da = function (s) { return i === 1 || s.adults === 2; };
     var wer = function (s) { return s.adults === 2 ? t('sf.wer' + i) : ''; };
     return [
-      { id: A, b: 'geld', art: 'wahl', wer: wer, q: 'sf.q.ekArt', h: 'sf.h.ekArt', wenn: da, opts: ekArten, klein: true },
+      // Paar: die Person steht in der Frage selbst, nicht nur in der grauen Zeile (Vertriebsreife-Prüfung 13.12.2026)
+      { id: A, b: 'geld', art: 'wahl', wer: wer, q: function (s) { return s.adults !== 2 ? 'sf.q.ekArt' : i === 1 ? 'sf.q.ekArt.p1' : 'sf.q.ekArt.p2'; }, h: 'sf.h.ekArt', wenn: da, opts: ekArten, klein: true },
       { id: 'ek' + i + 'Brutto', b: 'geld', art: 'zahl', euro: true, skip: 'sf.weissNicht', wer: wer, wenn: function (s) { return da(s) && mitBrutto(s[A]); },
         q: function (s) { return 'sf.q.brutto.' + s[A]; }, h: 'sf.h.brutto', tipp: function (s) { return 'sf.tipp.brutto.' + s[A]; } }, // wo der Betrag steht, sichtbar (Prüfung 2.12.2026)
       { id: 'ek' + i + 'Netto', b: 'geld', art: 'zahl', euro: true, skip: 'sf.weissNicht', wer: wer, wenn: function (s) { return da(s) && !!s[A] && s[A] !== 'ohne'; },
         q: function (s) { var a = s[A]; return mitBrutto(a) ? (a === 'selbst' ? 'sf.q.netto.selbst' : 'sf.q.netto') : a === 'wfbm' ? 'sf.q.betrag.wfbm' : a === 'unt' ? 'sf.q.betrag.unt' : 'sf.q.betrag'; },
         h: function (s) { return mitBrutto(s[A]) && s[A] !== 'selbst' ? 'sf.h.netto' : ''; } },
-      { id: 'ek' + i + 'bArt', b: 'geld', art: 'wahl', wer: wer, q: 'sf.q.ekZweit', h: 'sf.h.ekZweit', klein: true, wenn: function (s) { return da(s) && !!s[A] && s[A] !== 'ohne' && s[A] !== 'asylblg'; },
+      { id: 'ek' + i + 'bArt', b: 'geld', art: 'wahl', wer: wer, q: function (s) { return s.adults !== 2 ? 'sf.q.ekZweit' : i === 1 ? 'sf.q.ekZweit.p1' : 'sf.q.ekZweit.p2'; }, h: 'sf.h.ekZweit', klein: true, wenn: function (s) { return da(s) && !!s[A] && s[A] !== 'ohne' && s[A] !== 'asylblg'; },
         opts: [['', 'ek.weiteres.0']].concat(EK.map(function (a) { return [a, 'ek.art.' + a]; })) },
       { id: 'ek' + i + 'bBetrag', b: 'geld', art: 'zahl', euro: true, skip: 'sf.weissNicht', wer: wer, q: 'sf.q.ekZweitBetrag', wenn: function (s) { return da(s) && !!s['ek' + i + 'bArt']; } },
       // Basiselterngeld oder ElterngeldPlus: nur, wenn die Person Elterngeld bekommt (Freibetrag § 10 BEEG, Rechnung in src/rules.js)
@@ -88,7 +89,8 @@ var Schritte = (function () {
     { id: 'euJahre', b: 'haus', art: 'wahl', q: 'sf.q.euJahre', wenn: function (s) { return s.aufenthalt === 'eu'; }, opts: [['unter5', 'eu.jahre.unter5'], ['ab5', 'eu.jahre.ab5']] },
 
     { id: 'pflegegrad', b: 'gesund', art: 'wahl', q: 'sf.q.pflege', klein: true, opts: [['', 'pflege.0'], ['antrag', 'pflege.antrag'], ['1', nr(1)], ['2', nr(2)], ['3', nr(3)], ['4', nr(4)], ['5', nr(5)]] },
-    { id: 'bhPerson', b: 'gesund', art: 'wahl', q: 'sf.q.bhPerson', h: 'sf.h.bhPerson', opts: [['', 'bh.person.0'], ['minder', 'bh.person.minder'], ['erwVor25', 'bh.person.erwVor25'], ['erwNach25', 'bh.person.erwNach25']] },
+    { id: 'bhPerson', b: 'gesund', art: 'wahl', q: 'sf.q.bhPerson', h: 'sf.h.bhPerson', // Kind-Antworten nur, wenn es im Haushalt Kinder gibt (Reifeprüfung 13.12.2026: allein lebende Person ohne Kinder sah „Ja, ein Kind unter 18“)
+      opts: function (s) { return [['', 'bh.person.0']].concat(s.kids > 0 ? [['minder', 'bh.person.minder']] : [], mitGrossKind(s) ? [['erwVor25', 'bh.person.erwVor25']] : [], [['erwNach25', 'bh.person.erwNach25']]); } },
     { id: 'gdb', b: 'gesund', art: 'wahl', q: 'sf.q.gdb', h: 'sf.h.gdb', klein: true, wenn: function (s) { return !!s.bhPerson; },
       opts: [['', 'bh.gdb.0']].concat([20, 30, 40, 50, 60, 70, 80, 90, 100].map(function (g) { return [String(g), function () { return t('bh.gdb.n', { n: g }); }]; }), [['H', 'bh.gdb.H'], ['antrag', 'bh.gdb.antrag']]) },
     { id: 'blind', b: 'gesund', art: 'wahl', q: 'sf.q.blind', wenn: function (s) { return !!s.bhPerson; }, opts: [['', 'bh.blind.0'], ['blind', 'bh.blind.blind'], ['hoch', 'bh.blind.hoch']] },
@@ -106,7 +108,7 @@ var Schritte = (function () {
     { id: 'krankWochen', b: 'arbeit', art: 'wahl', q: 'sf.q.krankWochen', wenn: function (s) { return s.arbeitSit === 'krank'; }, opts: [['unter6', 'krankW.unter6'], ['laeuft', 'krankW.laeuft'], ['ende', 'krankW.ende']] },
     { id: 'lohnVorher', b: 'arbeit', art: 'zahl', euro: true, skip: 'sf.weissNicht', q: 'sf.q.lohnVorher', h: 'sf.h.lohnVorher', wenn: function (s) { return !!s.arbeitSit; } },
 
-    { id: 'ausbildung', b: 'ausb', art: 'wahl', q: 'sf.q.ausbildung', h: 'sf.h.ausbildung', opts: [['', 'ausb.0'], ['kind', 'ausb.kind'], ['kindBetrieb', 'ausb.kindBetrieb'], ['ich', 'ausb.ich']] },
+    { id: 'ausbildung', b: 'ausb', art: 'wahl', q: 'sf.q.ausbildung', h: 'sf.h.ausbildung', opts: function (s) { return [['', 'ausb.0']].concat(s.kids > 0 || mitGrossKind(s) ? [['kind', 'ausb.kind'], ['kindBetrieb', 'ausb.kindBetrieb']] : [], [['ich', 'ausb.ich']]); } },
     { id: 'babMehr', b: 'ausb', art: 'mehr', q: 'sf.q.babMehr', h: 'sf.h.babMehr', wenn: function (s) { return s.ausbildung === 'ich'; }, felder: [['babBetrieb', 'cb.babBetrieb'], ['babWohnt', 'cb.babWohnt']] },
 
     { id: 'wohnart', b: 'wohnen', art: 'wahl', q: 'sf.q.wohnart', opts: [['', 'wohnart.miete'], ['eigentum', 'wohnart.eigen']] },
@@ -174,6 +176,8 @@ var Schritte = (function () {
   };
   function merk(k, s) { return !!km[k] || MERK[k](s); }
   function mitKind(s) { return s.kids > 0; }
+  // Kinder ab 18 im Haushalt: gezählt (18 bis 24 in Ausbildung) oder Haken „Weitere Erwachsene wohnen bei dir“ (Unterscheidung kommt erst später); außerhalb des kurzen Kerns wie bisher alle Antworten
+  function mitGrossKind(s) { return !kurz || s.young > 0 || !!s.hhAndere || !!km.mehrPers; }
   var LAGE = { id: 'kurzLage', b: 'haus', art: 'mehr', q: 'sf.q.lage', h: 'sf.h.lage',
     felder: [['baby', 'sf.k.baby'], ['unterhaltFehlt', 'cb.unterhalt', mitKind], ['kindKrank', 'cb.kindKrank', mitKind], ['kindGeld', 'sf.k.kindGeld', mitKind],
       ['mehrPers', 'sf.k.mehrPers'], ['pflege', 'sf.k.pflege'], ['beh', 'sf.k.beh'], ['em', 'sf.k.em'], ['ernaehrung', 'sf.k.ernaehrung'], ['arbeit', 'sf.k.arbeit'],

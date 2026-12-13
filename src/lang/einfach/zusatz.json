@@ -145,5 +145,9 @@
   "bp.rb.fehlt": "SoLo hat in diesem Bescheid keine Rechtsbehelfsbelehrung gefunden. Das ist der Teil am Ende, der sagt: Wie und bis wann kann man sich wehren? Fehlt dieser Teil, hat man meist 1 Jahr Zeit. So steht es im Sozialrecht (§ 66 Abs. 2 SGG). Ähnlich bei anderen Ämtern (§ 58 Abs. 2 VwGO, § 356 Abs. 2 AO). Sicherer ist es aber: innerhalb von 1 Monat handeln.",
   "pb.oder": "=",
   "pb.wg.rechnung": "=",
-  "pb.wg.grenz": "Knapp an der Grenze von 10 €: Das Wohngeld wird auf ganze Euro gerundet. Unter 10 € gibt es kein Wohngeld (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der Wohngeld-Rechner vom Amt zeigt hier manchmal 0 € und manchmal 10 €. Beides kann im Bescheid stehen."
+  "pb.wg.grenz": "Knapp an der Grenze von 10 €: Das Wohngeld wird auf ganze Euro gerundet. Unter 10 € gibt es kein Wohngeld (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der Wohngeld-Rechner vom Amt zeigt hier manchmal 0 € und manchmal 10 €. Beides kann im Bescheid stehen.",
+  "bp.rf.h": "Aufhebung oder Rückforderung",
+  "bp.rf.betrag": "Das Amt will Geld zurück: {betrag}",
+  "bp.rf.betragFehlt": "Will das Amt Geld zurück? Dann steht der Betrag im Bescheid. Meist bei „Erstattungsbetrag“ oder „zu erstatten“.",
+  "bp.rf.rechner": "Beträge nachrechnen"
 }

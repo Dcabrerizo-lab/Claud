@@ -226,5 +226,9 @@
   "bp.rb.fehlt": "SoLo nu a găsit în această decizie Rechtsbehelfsbelehrung (informarea despre căile de atac). Dacă lipsește, termenul este de obicei de un an (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Este mai sigur să acționați în termen de o lună.",
   "pb.oder": "{a} sau {b}",
   "pb.wg.rechnung": "Calcul general: {wert} ajutor pentru locuință (Wohngeld) pe lună",
-  "pb.wg.grenz": "Foarte aproape de limita de 10 €: legea rotunjește ajutorul pentru locuință (Wohngeld) la euro întregi, sub 10 € nu se acordă (Anlage 3 Nr. 3 și § 21 Nr. 1 WoGG). Calculatorul oficial arată în astfel de cazuri uneori 0 €, alteori 10 €. În decizie poate apărea oricare dintre ele."
+  "pb.wg.grenz": "Foarte aproape de limita de 10 €: legea rotunjește ajutorul pentru locuință (Wohngeld) la euro întregi, sub 10 € nu se acordă (Anlage 3 Nr. 3 și § 21 Nr. 1 WoGG). Calculatorul oficial arată în astfel de cazuri uneori 0 €, alteori 10 €. În decizie poate apărea oricare dintre ele.",
+  "bp.rf.h": "Anulare sau cerere de rambursare",
+  "bp.rf.betrag": "Autoritatea cere rambursarea: {betrag}",
+  "bp.rf.betragFehlt": "Dacă autoritatea cere bani înapoi, suma este în decizie, de obicei la „Erstattungsbetrag“ sau „zu erstatten“.",
+  "bp.rf.rechner": "Recalculează sumele aprobate"
 }
