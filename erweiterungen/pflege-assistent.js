@@ -37,8 +37,8 @@ const PflegeAssistent = (function () {
   function schritte(a) {
     const s = [{ art: 'alter' }];
     for (const m of [1, 2, 3, 4, 5, 6]) {
-      // Kinder bis 18 Monate: Bereiche 1, 2 und 6 werden nicht bewertet (Anlage 1 zu § 15 SGB XI, Begutachtungs-Richtlinien; Punktgrenzen
-      // § 15 Abs. 7 SGB XI, https://www.gesetze-im-internet.de/sgb_11/__15.html, abgerufen 13.12.2026); aus Bereich 1 zählt nur die
+      // Kinder bis 18 Monate: Bereiche 1, 2 und 6 werden nicht bewertet (diese Ausnahme steht in den Begutachtungs-Richtlinien, nicht
+      // in Anlage 1; Punktgrenzen § 15 Abs. 7 SGB XI, https://www.gesetze-im-internet.de/sgb_11/__15.html, abgerufen 13.12.2026); aus Bereich 1 zählt nur die
       // Gebrauchsunfähigkeit beider Arme und Beine (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Vollprüfung B05, 24.11.2026
       if (saeugling(a) && (m === 1 || m === 2 || m === 6)) { if (m === 1) s.push({ art: 'bk', m }); continue; }
       s.push({ art: 'vor', m });
@@ -68,7 +68,7 @@ const PflegeAssistent = (function () {
     if (a.stufen['5.16'] != null) m5['5.16'] = a.stufen['5.16'];
     const stufen = {};
     // Nicht gefragte Antworten fallen weg, damit kein alter Wert als Abweichung zum Gutachten auftaucht (Prozesstest 13.12.2026):
-    // Kinder bis 18 Monate ohne Bereiche 1, 2, 4, 6 (zählen nicht, pflege.js; Anlage 1 zu § 15 SGB XI, Begutachtungs-Richtlinien; Punktgrenzen
+    // Kinder bis 18 Monate ohne Bereiche 1, 2, 4, 6 (zählen nicht, pflege.js; die Ausnahme steht in den Begutachtungs-Richtlinien; Punktgrenzen
     // § 15 Abs. 7 SGB XI, https://www.gesetze-im-internet.de/sgb_11/__15.html, abgerufen 13.12.2026); 4.11/4.12 nur mit der passenden Inkontinenz-Antwort
     const inkWeg = (id) => (id === '4.11' && !a.inkontinenz.harn) || (id === '4.12' && !a.inkontinenz.stuhl);
     for (const [id, v] of Object.entries(a.stufen)) if (id !== '5.16' && a.vor[+id.split('.')[0]] === true && !(saeugling(a) && /^[1246]\./.test(id)) && !inkWeg(id)) stufen[id] = v;
