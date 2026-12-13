@@ -625,6 +625,7 @@ var Weitergabe = (function () {
     });
     return a;
   }
+  var quelleArt = 'datei'; // Weg der Weitergabe ('qr' = Foto vom QR-Code, 'datei' = SoLo-Datei), nur für die anonyme Statistik
   function speichernImport() {
     var o = inhalt; if (!o || !ui) return null;
     if (!ui.bereit()) { meldung('kw.imp.f.speicher'); return null; }
@@ -642,7 +643,7 @@ var Weitergabe = (function () {
     // Herkunft im neuen Vorgang merken (nur Hinweis, wird nie weitergegeben): von Ratsuchenden, Sprache, Stellen mit fremder Schrift der übernommenen Teile
     var fremd = o.typ === 'vorgang' ? fremdStellen({ typ: 'vorgang', name: name, daten: d }) : [];
     if (o.typ === 'vorgang' && (o.von === 'rs' || fremd.length || (o.l && o.l !== 'de'))) d['lotse.herkunft'] = JSON.stringify({ v: 1, von: o.von || null, l: o.l || null, datum: o.datum || null, fremd: fremd });
-    var id = ui.importieren(name, d);
+    var id = ui.importieren(name, d, { quelle: quelleArt, l: o.l || null }); // quelle/l nur für die anonyme Statistik (src/statistik.js)
     if (!id) { meldung('kw.imp.f.speicher'); return null; }
     var b = box();
     var m = el('p', 'kw-ok', tt('kw.imp.ok', { name: name })); m.id = 'kwImpOk'; m.setAttribute('role', 'status'); b.appendChild(m);
@@ -665,6 +666,7 @@ var Weitergabe = (function () {
       if (l !== lauf) return false;
       var t = (treffer || []).map(function (x) { return x && x.rawValue; }).filter(function (v) { return typeof v === 'string' && istCode(v); })[0];
       if (!t) { meldung('kw.imp.keinCode'); return false; }
+      quelleArt = 'qr';
       return start(t);
     }, function () { if (l === lauf) meldung('kw.imp.keinCode'); return false; });
   }
@@ -677,6 +679,7 @@ var Weitergabe = (function () {
     return lesen.then(function (txt) {
       if (l !== lauf) return false;
       var c; try { c = ausDatei(txt); } catch (e) { meldung(IMP_FEHLER[e.art] || 'kw.imp.f.format'); return false; }
+      quelleArt = 'datei';
       return start(c);
     }, function () { if (l === lauf) meldung('kw.imp.f.format'); return false; });
   }

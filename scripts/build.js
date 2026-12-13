@@ -201,6 +201,8 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'ergebnis', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Sicherheitsnetz für Übersetzungen (src/denetz.js): Texte src/lang/denetz/<Sprache>.json, Schlüssel „dn.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'denetz', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Anonyme Statistik für Beratungsstellen (src/statistik.js): src/lang/statistik/<Sprache>.json, Schlüssel „st.*“
+  LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'statistik', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Datenschutz und Sicherheit (Geräteschlüssel, Weitergabe-Code, Angebot „automatisch löschen“; Dezember 2026): src/lang/sicherheit/<Sprache>.json, Schlüssel „sich.*“ und „kw.code.*“, „kw.imp.code*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'sicherheit', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // „Lohnt sich mehr Arbeit?“ (src/mehrarbeit.js, ma.*) und Beratungsstellen per PLZ (src/beratung.js, bst.*): src/lang/funktionen/<Sprache>.json
@@ -451,7 +453,7 @@ function render(opts = {}) {
   // Weitergabe an den Klienten (src/weitergabe.js) mit QR-Code-Erzeugung (src/vendor/qrcode.js: qrcode-generator 2.0.4, MIT, Kazuhiko Arase), offline gebündelt
   parts.weitergabe = read('weitergabe.js'); parts.qrcode = read(path.join('vendor', 'qrcode.js'));
   // Gemeinsame Verschlüsselung (src/krypto.js) für Weitergabe und Vorgänge: steht vor beiden, im selben Skript wie die Weitergabe
-  parts.app = trennungJs(vari, [pp.js, briefEinfachJs()]) + read('bildlage.js') + parts.app; // Trennstellen (src/trennung.js) vor der App; Fotos für die Texterkennung im Browser vorbereiten (src/bildlage.js, von ocr() in src/app.js genutzt)
+  parts.app = trennungJs(vari, [pp.js, briefEinfachJs()]) + read('bildlage.js') + read('statistik.js') + parts.app; // Statistik für Beratungsstellen (src/statistik.js); Trennstellen (src/trennung.js) vor der App; Fotos für die Texterkennung im Browser vorbereiten (src/bildlage.js, von ocr() in src/app.js genutzt)
   parts.weitergabe = read('krypto.js') + read('geraet.js') + parts.weitergabe; // Geräteschlüssel (src/geraet.js): Speicher in src/app.js verschlüsselt
   vari.ohne.forEach((m) => { if (!(m in parts)) throw new Error('Variante: unbekanntes Modul ' + m); parts[m] = ''; });
   // Block „Variante Pflege“ in src/app.js nur in dieser Variante (Startgröße der Grundfassung); ohne ihn bleibt varFilter als Durchreiche

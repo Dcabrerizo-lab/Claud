@@ -1195,3 +1195,15 @@ Betrifft SoLo Start (ausgeliefert); gemeinsamer Code, Voll und Pflege laufen mit
 | Lizenzverwaltung Weg A (David 13.12.2026): `tools/lizenz.js` stellt Lizenzen aus (Nummer L-JJJJ-NNNN automatisch), verlängert (gleiche Nummer, neues Ende), listet (`liste`, `bald` = läuft in 30 Tagen ab); Liste als CSV für Excel außerhalb des Repositorys; ohne Schlüssel klare Meldung, nichts geändert; privater Schlüssel nie in Ausgabe oder Datei; Schlüssel, Liste und Lizenzdateien nie im Projektordner | ✓ | `lizenz-verw` |
 | Sperrliste `erweiterungen/lizenz-sperrliste.json` (nur Lizenznummern, keine Namen) wirkt mit jedem Update: gesperrte Lizenz beim Einlesen abgelehnt (nichts gespeichert) und beim Start unwirksam (kein Beratungsmodus, keine Zeile „Für Fachkräfte“); Meldung „Diese Lizenz ist nicht mehr gültig …“ ohne erfundene Adresse | ✓ | `lizenz-verw-sperre` |
 | Erinnerung „Ihre Lizenz läuft am {datum} ab.“ im Band des Beratungsmodus ab 30 Tagen vor Ablauf (nicht bei 31 Tagen, nicht ohne oder nach Ablauf der Lizenz); unter „Für Fachkräfte“ Status „Läuft in n Tagen ab“ (Tage vom heutigen Datum aus); 13 Sprachen und Einfache Sprache | ✓ | `lizenz-verw-erinnerung` |
+
+## Prüfvermerk (13.12.2026) – Anonyme Statistik für Beratungsstellen (Konzept 2a, Marken `statistik`, `statistik-dom`)
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Nur Monatssummen fester Codes (Kategorien Beratungen, Leistungen, Sprache, Briefart, Anträge, Widersprüche, Weitergaben); fremde Codes, Datum mit Tag, Uhrzeit, Namen, Beträge, PLZ werden nie angenommen; kein Ereignisprotokoll | ✓ | `statistik` |
+| Zählung als Prozesskette (Vorgang → Check → Antrag → Widerspruch → Weitergabe beide Richtungen → Monatswechsel); Check zählt erst beim Abschluss, nur „wahrscheinlich/möglich“ ohne fehlende Angaben, je Vorgang und Sitzung einmal | ✓ | `statistik`, `statistik-dom` |
+| Aus = zählt nicht; ohne Lizenz, ohne Beratungsmodus und in der Ansicht für Ratsuchende unsichtbar und ohne Zählung; SoLo Pflege & Rente nie | ✓ | `statistik`, `statistik-dom`, `ansicht-rs` |
+| Export: CSV (UTF-8 mit BOM, Semikolon, Monat;Kategorie;Merkmal;Wert, Formel-Injektion entschärft), Jahresübersicht (Druck/PDF), Werte unter 3 als „unter 3“; keine Testdaten-Namen, -Beträge, -PLZ im Export | ✓ | `statistik`, `statistik-dom` |
+| Mehrere Geräte: „Datei für die Leitung“ (genaue Summen) einlesen und zusammenzählen; kaputte, fremde (auch SoLo-Weitergabe), eigene und doppelte Dateien abgelehnt | ✓ | `statistik`, `statistik-dom` |
+| Speicher im Tresor (mit PIN verschlüsselt, sonst Geräteschlüssel), unabhängig von Vorgängen: Löschen eines Vorgangs und Rückgängig ändern nichts; „Zurücksetzen“ und „Alles löschen“ löschen die Statistik | ✓ | `statistik`, `statistik-dom` |
+| Datenschutzerklärung (alle Kopien) und `docs/DATENSCHUTZ-BERATUNGSSTELLEN.md` beschreiben die Statistik; Anwaltsfrage in `docs/PRUEFUNG-ANWALT.md`. Nicht anwaltlich geprüft | ◐ | `statistik` |

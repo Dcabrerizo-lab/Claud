@@ -261,6 +261,8 @@ var Klient = (function () {
     if (!pin) pin = W().codeVorschlag();
     return W().packen(i, pin);
   }
+  // Anonyme Statistik (src/statistik.js): Weitergabe an Ratsuchende, je Vorgang und Weg einmal je Sitzung (zählt nur, wenn eingeschaltet)
+  function statZaehlen(code) { try { if (typeof Statistik !== 'undefined') Statistik.zaehle('weitergabe', code, { einmal: true }); } catch (e) {} }
   function qrZeigen() {
     var box = $('kwQr'); if (!box) return Promise.resolve(false);
     box.textContent = ''; box.hidden = true;
@@ -272,6 +274,7 @@ var Klient = (function () {
       // Der Weitergabe-Code steht bewusst nicht beim QR-Code: ein Foto des QR-Codes soll den Schlüssel nicht mit enthalten
       box.appendChild(el('p', 'small kw-pinwdh', t('kw.code.hinweis')));
       box.hidden = false; kwMsg('');
+      statZaehlen('qr-aus');
       return true;
     }, function (e) { kwMsg(t(e && e.art === 'leer' ? 'kb.leer' : FEHLER[e && e.art] || 'kw.f.technik')); return false; });
   }
@@ -280,6 +283,7 @@ var Klient = (function () {
     return codeBauen().then(function (code) {
       var name = 'SoLo-' + (modus === 'vorgang' ? 'Vorgang' : 'Unterlagen') + '.solo';
       kwMsg('');
+      statZaehlen('datei-aus');
       return dateiAusgeben(name, W().datei(code), 'text/plain', $('kwMsg'));
     }, function (e) { kwMsg(t(e && e.art === 'leer' ? 'kb.leer' : FEHLER[e && e.art] || 'kw.f.technik')); return false; });
   }
@@ -653,7 +657,7 @@ Klient.cacheAufraeumen = (function () {
   // (Capacitor Filesystem, Directory.Cache = 'CACHE') und löscht sie nach dem Teilen. Wird die App dabei beendet, bleiben sie liegen.
   // Beim Start: nur Dateien direkt im App-Cache mit diesen Endungen bzw. diesem Namen löschen, keine Ordner, nichts außerhalb.
   // Dazu die CSV-Dateien aus dem Haushaltsbuch und der Schulden-Liste (src/haushalt.js, src/schulden.js): nur mit genau diesen Namen.
-  var CACHE_RESTE = /^[^/\\]+\.(?:solo|pdf)$|^solo-pdfseite-\d+\.jpg$|^(?:Haushaltsbuch|Schulden)-\d{4}-\d\d-\d\d\.csv$|^Belege-\d{4}\.csv$/i;
+  var CACHE_RESTE = /^[^/\\]+\.(?:solo|pdf)$|^solo-pdfseite-\d+\.jpg$|^(?:Haushaltsbuch|Schulden)-\d{4}-\d\d-\d\d\.csv$|^SoLo-Statistik-(?:\d{4}\.csv|Geraet-\d{4}-\d\d\.json)$|^Belege-\d{4}\.csv$/i;
   function cacheAufraeumen(fsys) {
     if (!fsys || typeof fsys.readdir !== 'function' || typeof fsys.deleteFile !== 'function') return Promise.resolve(0);
     return Promise.resolve().then(function () { return fsys.readdir({ path: '', directory: 'CACHE' }); }).then(function (r) {

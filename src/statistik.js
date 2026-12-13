@@ -1,0 +1,329 @@
+// Anonyme Statistik für Beratungsstellen (Entscheidung David 13.12.2026, Konzept 2a). Läuft in der App und in Node (Tests).
+// - Nur im Beratungsmodus mit gültiger Profi-Lizenz und erst, wenn die Stelle sie unter „Für Fachkräfte“ einschaltet (Standard: aus).
+//   Ohne Lizenz und in der Ansicht für Ratsuchende: unsichtbar und es wird nichts gezählt (src/app.js statDarf, Tests [statistik-dom]).
+// - Gespeichert werden NUR Monatssummen: { v: 1, an, g, m: { 'JJJJ-MM': { 'kategorie|code': Anzahl } } }. Kein Ereignisprotokoll, keine Uhrzeit,
+//   kein Bezug zu einem Vorgang, keine Namen, Geburtsdaten, Beträge, Postleitzahlen oder Freitexte. Codes stammen aus festen Listen (CODES);
+//   alles andere wird abgewiesen. g = zufällige Kennung des Geräts (8 Hex-Zeichen), nur damit beim Zusammenzählen dieselbe Datei nicht doppelt zählt.
+// - Speicherort: im Tresor der Vorgänge (src/vorgaenge.js stat/statSetzen), also verschlüsselt wie alle übrigen Daten, aber unabhängig von den
+//   Vorgängen (Löschen eines Vorgangs ändert die Zähler nicht; „Alles löschen“ löscht sie mit).
+// - Export auf Deutsch: CSV (UTF-8 mit BOM, Semikolon, Formel-Injektion entschärft), Jahresübersicht (Drucken/PDF) und „Datei für die Leitung“
+//   (genaue Monatssummen zum Zusammenzählen auf dem Gerät der Leitung; strenge Prüfung beim Einlesen, fremde/kaputte Dateien werden abgelehnt).
+//   In CSV und Jahresübersicht stehen Werte unter 3 als „unter 3“.
+// Tests: test/test-statistik.js [statistik], test/test-statistik-dom.js [statistik-dom]. Anleitung: docs/DATENSCHUTZ-BERATUNGSSTELLEN.md.
+var Statistik = (function () {
+  'use strict';
+  var FORMAT = 'solo-statistik';
+  var MAX_DATEI = 512 * 1024, MAX_MONATE = 240, MAX_SCHLUESSEL = 400, MAX_N = 1000000;
+  var KAT = ['beratung', 'leistung', 'sprache', 'brief', 'antrag', 'widerspruch', 'weitergabe'];
+  var KAT_DE = {
+    beratung: 'Beratungen', leistung: 'Geprüfte Leistungen mit Ergebnis „wahrscheinlich“ oder „möglich“', sprache: 'App-Sprache bei der Beratung',
+    brief: 'Brief geprüft (Briefart)', antrag: 'Erstellte Anträge', widerspruch: 'Erstellte Widersprüche', weitergabe: 'Weitergaben per QR-Code oder SoLo-Datei'
+  };
+  // Feste Codes je Kategorie mit deutschem Namen für den Export (Leistungen und Anträge: Namen aus den Regeln, src/rules.js)
+  var FEST = {
+    beratung: { neu: 'Neuer Vorgang angelegt', empfangen: 'Vorgang von Ratsuchenden empfangen' },
+    sprache: { de: 'Deutsch', en: 'Englisch', tr: 'Türkisch', ar: 'Arabisch', ru: 'Russisch', uk: 'Ukrainisch', pl: 'Polnisch', ro: 'Rumänisch', fr: 'Französisch', 'fa-AF': 'Dari', fa: 'Farsi', ps: 'Paschtu', so: 'Somali' },
+    brief: { jc: 'Jobcenter', sa: 'Sozialamt', wg: 'Wohngeldstelle', fk: 'Familienkasse', pk: 'Pflegekasse', vm: 'Vermieter', an: 'Brief mit Frist oder Mahnung', af: 'Antragsformular', rv: 'Rentenversicherung', va: 'Versorgungsamt', kk: 'Krankenkasse' },
+    widerspruch: { bs: 'Bescheid Jobcenter (Grundsicherungsgeld)', ga: 'Bescheid Sozialamt (Grundsicherung)', wg: 'Bescheid Wohngeld', kz: 'Bescheid Kinderzuschlag', pf: 'Bescheid Pflegekasse' },
+    weitergabe: { 'qr-aus': 'QR-Code an Ratsuchende gezeigt', 'datei-aus': 'SoLo-Datei an Ratsuchende gegeben', 'qr-ein': 'QR-Code von Ratsuchenden eingelesen', 'datei-ein': 'SoLo-Datei von Ratsuchenden eingelesen' }
+  };
+  var leistungen = null; // { id: Name } aus den Regeln
+  function R() { return typeof Rules !== 'undefined' ? Rules : (typeof require === 'function' ? require('./rules.js') : null); }
+  function leistungNamen() {
+    if (leistungen) return leistungen;
+    var o = {}; try { R().evaluate({ adults: 1 }).results.forEach(function (r) { if (/^[A-Za-z][A-Za-z0-9]{0,23}$/.test(r.id)) o[r.id] = String(r.name || r.id); }); } catch (e) {}
+    leistungen = o; return o;
+  }
+  function namen(kat) { return kat === 'leistung' || kat === 'antrag' ? leistungNamen() : FEST[kat] || {}; }
+  function erlaubt(kat, code) { return KAT.indexOf(kat) >= 0 && typeof code === 'string' && Object.prototype.hasOwnProperty.call(namen(kat), code); }
+  function istObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
+  function eigen(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  var RE_MONAT = /^(\d{4})-(0[1-9]|1[0-2])$/, RE_G = /^[0-9a-f]{8}$/;
+  function zwei(n) { return (n < 10 ? '0' : '') + n; }
+  function monat(d) { d = d || new Date(); return d.getFullYear() + '-' + zwei(d.getMonth() + 1); }
+  function zufallG() {
+    var b = new Uint8Array(4);
+    try { (globalThis.crypto || require('crypto').webcrypto).getRandomValues(b); } catch (e) { for (var i = 0; i < 4; i++) b[i] = Math.floor(Math.random() * 256); }
+    return Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+  }
+  function leer(an) { return { v: 1, an: !!an, g: zufallG(), m: {} }; }
+  // Monatssummen streng prüfen → bereinigte Kopie oder null (nur bekannte Kategorien und Codes, ganze Zahlen 1 … 1 000 000)
+  function monateOk(m) {
+    if (!istObj(m)) return null;
+    var ks = Object.keys(m); if (ks.length > MAX_MONATE) return null;
+    var out = {};
+    for (var i = 0; i < ks.length; i++) {
+      var mo = ks[i], z = m[mo]; if (!RE_MONAT.test(mo) || !istObj(z)) return null;
+      var sk = Object.keys(z); if (sk.length > MAX_SCHLUESSEL) return null;
+      var zo = {};
+      for (var j = 0; j < sk.length; j++) {
+        var k = sk[j], n = z[k], p = k.split('|');
+        if (p.length !== 2 || !erlaubt(p[0], p[1])) return null;
+        if (typeof n !== 'number' || n !== Math.floor(n) || n < 1 || n > MAX_N) return null;
+        zo[k] = n;
+      }
+      out[mo] = zo;
+    }
+    return out;
+  }
+  function gueltig(d) {
+    if (!istObj(d) || !Object.keys(d).every(function (k) { return ['v', 'an', 'g', 'm'].indexOf(k) >= 0; }) || d.v !== 1) return null;
+    if (d.an != null && typeof d.an !== 'boolean') return null;
+    if (d.g != null && !(typeof d.g === 'string' && RE_G.test(d.g))) return null;
+    var m = monateOk(d.m == null ? {} : d.m); if (!m) return null;
+    return { v: 1, an: !!d.an, g: d.g || zufallG(), m: m };
+  }
+  // Zähler direkt erhöhen (keine Einzelereignisse): neue Kopie
+  function zaehlen(d, kat, code, mo) {
+    var s = gueltig(d) || leer(false);
+    if (!erlaubt(kat, code) || !RE_MONAT.test(mo)) return s;
+    var z = s.m[mo] || (s.m[mo] = {}), k = kat + '|' + code;
+    if (!eigen(z, k) && Object.keys(z).length >= MAX_SCHLUESSEL) return s;
+    z[k] = Math.min(MAX_N, (z[k] || 0) + 1);
+    return s;
+  }
+  // Mehrere Monatssummen zusammenzählen (Gerät der Leitung)
+  function summe(liste) {
+    var out = {};
+    liste.forEach(function (m) { Object.keys(m || {}).forEach(function (mo) { var z = out[mo] || (out[mo] = {}); Object.keys(m[mo]).forEach(function (k) { z[k] = Math.min(MAX_N, (z[k] || 0) + m[mo][k]); }); }); });
+    return out;
+  }
+  function jahre(m) { var j = {}; Object.keys(m || {}).forEach(function (mo) { j[mo.slice(0, 4)] = 1; }); return Object.keys(j).sort().reverse(); }
+  function anzeige(n) { return n > 0 && n < 3 ? 'unter 3' : String(n); }
+  // Zeilen eines Jahres: [{ kat, code, name, monate: [12 Zahlen], jahr }] in fester Reihenfolge (Kategorie, dann Name)
+  function tabelle(m, jahr) {
+    var z = {};
+    for (var i = 1; i <= 12; i++) {
+      var mo = jahr + '-' + zwei(i), w = (m || {})[mo]; if (!w) continue;
+      Object.keys(w).forEach(function (k) { var e = z[k] || (z[k] = { monate: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }); e.monate[i - 1] += w[k]; });
+    }
+    return Object.keys(z).map(function (k) {
+      var p = k.split('|'), e = z[k];
+      return { kat: p[0], code: p[1], name: namen(p[0])[p[1]] || p[1], monate: e.monate, jahr: e.monate.reduce(function (a, b) { return a + b; }, 0) };
+    }).sort(function (a, b) { return KAT.indexOf(a.kat) - KAT.indexOf(b.kat) || a.name.localeCompare(b.name, 'de'); });
+  }
+  // CSV für Excel: UTF-8 mit BOM, Semikolon, CRLF; Spalten Monat;Kategorie;Merkmal;Wert (Wert „unter 3“ bei 1 und 2). Je Merkmal eine Zeile
+  // je Monat mit Wert und eine Zeile „JJJJ gesamt“. Zellen, die mit = + - @ Tab oder Wagenrücklauf beginnen, bekommen ein ' davor.
+  function csvFeld(s) { s = String(s == null ? '' : s); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+  function csv(m, jahr) {
+    var z = ['Monat;Kategorie;Merkmal;Wert'];
+    tabelle(m, jahr).forEach(function (r) {
+      r.monate.forEach(function (n, i) { if (n) z.push([jahr + '-' + zwei(i + 1), KAT_DE[r.kat], r.name, anzeige(n)].map(csvFeld).join(';')); });
+      z.push([jahr + ' gesamt', KAT_DE[r.kat], r.name, anzeige(r.jahr)].map(csvFeld).join(';'));
+    });
+    return '﻿' + z.join('\r\n') + '\r\n';
+  }
+  // Datei für die Leitung (genaue Summen, nur Zahlen) und strenges Einlesen
+  function datei(d, mo) {
+    var s = gueltig(d) || leer(false);
+    return JSON.stringify({ format: FORMAT, v: 1, g: s.g, stand: RE_MONAT.test(mo) ? mo : monat(), m: s.m });
+  }
+  function fehler(art) { var e = new Error(art); e.art = art; return e; }
+  function ausDatei(text) {
+    if (typeof text !== 'string') throw fehler('format');
+    if (text.length > MAX_DATEI) throw fehler('zuGross');
+    var o; try { o = JSON.parse(text.replace(/^﻿/, '').trim()); } catch (e) { throw fehler('format'); }
+    if (!istObj(o) || !Object.keys(o).every(function (k) { return ['format', 'v', 'g', 'stand', 'm'].indexOf(k) >= 0; }) || o.format !== FORMAT || o.v !== 1) throw fehler('format');
+    if (typeof o.g !== 'string' || !RE_G.test(o.g) || typeof o.stand !== 'string' || !RE_MONAT.test(o.stand)) throw fehler('kaputt');
+    var m = monateOk(o.m); if (!m) throw fehler('kaputt');
+    return { g: o.g, stand: o.stand, m: m };
+  }
+  var MONATE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+  // Jahresübersicht als PDF-Seiten (Format von pdfAusgeben in src/app.js: [{ blocks: [{ t, text }] }])
+  function pdfSeiten(m, jahr, geraete) {
+    var b = [{ t: 'h', text: 'SoLo – Anonyme Statistik, Jahresübersicht ' + jahr }, { t: 'small', text: hinweisDe(geraete) }];
+    var rows = tabelle(m, jahr), kat = null;
+    if (!rows.length) b.push({ t: 'p', text: 'Für ' + jahr + ' ist nichts gezählt.' });
+    rows.forEach(function (r) {
+      if (r.kat !== kat) { kat = r.kat; b.push({ t: 'h', text: KAT_DE[kat] }); }
+      var mo = r.monate.map(function (n, i) { return n ? MONATE[i] + ' ' + anzeige(n) : ''; }).filter(Boolean).join(', ');
+      b.push({ t: 'li', text: r.name + ': ' + anzeige(r.jahr) + ' im Jahr (' + mo + ')' });
+    });
+    return [{ blocks: b }];
+  }
+  function hinweisDe(geraete) {
+    return 'Nur Zählwerte je Monat, keine Angaben zu Personen. Werte unter 3 stehen als „unter 3“.' + (geraete > 1 ? ' Zusammengezählt aus ' + geraete + ' Geräten.' : '');
+  }
+  // Jahresübersicht als Tabelle (Drucken im Browser); nur mit textContent gebaut
+  function druckBlatt(doc, m, jahr, geraete) {
+    var el = function (tag, txt) { var e = doc.createElement(tag); if (txt != null) e.textContent = txt; return e; };
+    var w = el('div'); w.id = 'stBlatt'; w.setAttribute('lang', 'de');
+    w.appendChild(el('h1', 'SoLo – Anonyme Statistik, Jahresübersicht ' + jahr));
+    w.appendChild(el('p', hinweisDe(geraete)));
+    var rows = tabelle(m, jahr), kat = null, tb = null;
+    if (!rows.length) w.appendChild(el('p', 'Für ' + jahr + ' ist nichts gezählt.'));
+    rows.forEach(function (r) {
+      if (r.kat !== kat) {
+        kat = r.kat; w.appendChild(el('h2', KAT_DE[kat]));
+        var t = el('table'), kopf = el('tr'); kopf.appendChild(el('th', 'Merkmal')); MONATE.forEach(function (x) { kopf.appendChild(el('th', x)); }); kopf.appendChild(el('th', 'Jahr'));
+        var th = el('thead'); th.appendChild(kopf); t.appendChild(th); tb = el('tbody'); t.appendChild(tb); w.appendChild(t);
+      }
+      var tr = el('tr'); tr.appendChild(el('th', r.name)); r.monate.forEach(function (n) { tr.appendChild(el('td', n ? anzeige(n) : '–')); }); tr.appendChild(el('td', anzeige(r.jahr)));
+      tb.appendChild(tr);
+    });
+    return w;
+  }
+
+  // ---------- Zählen in der App ----------
+  // c = { darf() (Beratungsmodus mit gültiger Lizenz, Speicher offen, nicht Ansicht für Ratsuchende), lesen() → Statistik oder null,
+  //       schreiben(d) → false, wenn nicht gespeichert, vorgang() → id des geöffneten Vorgangs, jetzt() (Tests) }
+  var ctx = null, einmalSchon = {}, sitzung = { vg: null, gezaehlt: {}, aktuell: [] };
+  function verbinden(c) { ctx = c; }
+  function lesen() { try { return ctx && ctx.lesen ? gueltig(ctx.lesen()) : null; } catch (e) { return null; } }
+  function aktiv() { try { if (!(ctx && ctx.darf && ctx.darf())) return false; var s = lesen(); return !!(s && s.an); } catch (e) { return false; } }
+  function vg() { try { return ctx && ctx.vorgang ? String(ctx.vorgang() || '') : ''; } catch (e) { return ''; } }
+  // Ein Ereignis zählen. opt.einmal: je geöffnetem Vorgang, Kategorie und Code nur einmal je App-Sitzung (z. B. dieselbe Briefart mehrmals geöffnet)
+  function zaehle(kat, code, opt) {
+    if (!aktiv() || !erlaubt(kat, code)) return false;
+    if (opt && opt.einmal) { var k = (opt.vg || vg()) + '|' + kat + '|' + code; if (einmalSchon[k]) return false; einmalSchon[k] = 1; }
+    var d = zaehlen(lesen(), kat, code, monat(ctx.jetzt ? ctx.jetzt() : new Date()));
+    return ctx.schreiben(d) !== false;
+  }
+  // Ergebnis des Leistungs-Checks (bei jedem Neuzeichnen): gezählt wird erst beim Abschluss (anderer Vorgang, App im Hintergrund, Statistik
+  // ansehen), und nur Leistungen, deren Ergebnis dann „wahrscheinlich“ oder „möglich“ ist – nicht „möglich, weil Angaben fehlen“. So zählen
+  // Zwischenstände beim Tippen nicht. Je Vorgang und Sitzung zählt jede Leistung höchstens einmal. Ergebnisse, die ein Vorgang beim ersten
+  // Anzeigen in der Sitzung schon hat (z. B. nach dem Neustart), gelten als schon gezählt.
+  function ergebnis(results) {
+    if (!aktiv()) return;
+    var id = vg(), set = (results || []).filter(function (r) { return r && (r.level === 'ja' || r.level === 'vielleicht') && r.hl !== 'angabeFehlt'; }).map(function (r) { return r.id; });
+    if (sitzung.vg !== id) {
+      abschluss();
+      sitzung = { vg: id, gezaehlt: {}, aktuell: set };
+      set.forEach(function (x) { sitzung.gezaehlt[x] = 1; });
+      return;
+    }
+    sitzung.aktuell = set;
+  }
+  function abschluss() {
+    if (!sitzung.vg || !aktiv()) return 0;
+    var n = 0;
+    sitzung.aktuell.forEach(function (x) { if (!sitzung.gezaehlt[x]) { sitzung.gezaehlt[x] = 1; if (zaehle('leistung', x)) n++; } });
+    return n;
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') abschluss(); });
+
+  // ---------- Oberfläche (Einstellungen → Für Fachkräfte) ----------
+  // u = { t(k, p), native(), druckArt(), pdf(seiten, titel, name, msg, art), nativDatei(name, text, msg), frage(text) → bool }
+  var ui = null, fremdeDateien = []; // eingelesene Dateien anderer Geräte: [{ g, name, m }] (nur im Arbeitsspeicher)
+  function $(id) { return document.getElementById(id); }
+  function msg(k, p) { var m = $('stMsg'); if (m) m.textContent = k ? ui.t(k, p) : ''; }
+  function jahrWahl() { var s = $('stJahr'); return s && s.value ? s.value : String(new Date().getFullYear()); }
+  function anzeigeDaten() { var s = lesen(); var eigen = s ? s.m : {}; return fremdeDateien.length ? summe([eigen].concat(fremdeDateien.map(function (f) { return f.m; }))) : eigen; }
+  function zeichnen() {
+    if (!ui || !$('stAnBtn')) return;
+    var s = lesen(), an = !!(s && s.an), hat = !!(s && Object.keys(s.m).length) || fremdeDateien.length > 0;
+    $('stAnBtn').setAttribute('aria-checked', String(an));
+    var b = $('stBereich'); if (b) b.hidden = !(an || hat);
+    var m = anzeigeDaten(), sel = $('stJahr');
+    if (sel) {
+      var j = jahre(m), jetzt = String(new Date().getFullYear()), alt = sel.value; if (j.indexOf(jetzt) < 0) j.unshift(jetzt);
+      sel.textContent = ''; j.forEach(function (x) { var o = document.createElement('option'); o.value = o.textContent = x; sel.appendChild(o); });
+      sel.value = j.indexOf(alt) >= 0 ? alt : j[0];
+    }
+    var box = $('stTabelle');
+    if (box) {
+      box.textContent = '';
+      var rows = tabelle(m, jahrWahl());
+      if (!rows.length) { var p = document.createElement('p'); p.className = 'small muted'; p.textContent = ui.t('st.leer'); box.appendChild(p); }
+      else {
+        var t = document.createElement('table'); t.className = 'st-tab'; t.setAttribute('lang', 'de');
+        var kopf = document.createElement('tr'); [ui.t('st.sp.merkmal'), ui.t('st.sp.jahr')].forEach(function (x) { var th = document.createElement('th'); th.textContent = x; th.setAttribute('lang', document.documentElement.lang || 'de'); kopf.appendChild(th); });
+        t.appendChild(kopf);
+        var kat = null;
+        rows.forEach(function (r) {
+          if (r.kat !== kat) { kat = r.kat; var kr = document.createElement('tr'), kh = document.createElement('th'); kh.colSpan = 2; kh.className = 'st-kat'; kh.textContent = KAT_DE[kat]; kr.appendChild(kh); t.appendChild(kr); }
+          var tr = document.createElement('tr'), a = document.createElement('td'), z = document.createElement('td'); a.textContent = r.name; z.textContent = anzeige(r.jahr); tr.appendChild(a); tr.appendChild(z); t.appendChild(tr);
+        });
+        box.appendChild(t);
+      }
+    }
+    var zs = $('stZusammen'); if (zs) { zs.hidden = !fremdeDateien.length; zs.textContent = fremdeDateien.length ? ui.t('st.zusammen', { n: String(fremdeDateien.length) }) : ''; }
+    var ng = $('stNurGeraet'); if (ng) ng.hidden = !fremdeDateien.length;
+  }
+  function schalten() {
+    var s = lesen() || leer(false); s.an = !s.an;
+    if (ctx.schreiben(s) === false) { msg('st.f.technik'); return; }
+    if (!s.an) abschluss(); // nichts mehr zählen; der laufende Check wurde vorher abgeschlossen
+    msg(''); zeichnen();
+  }
+  function dateiAus(name, text, typ) {
+    var m = $('stMsg');
+    if (ui.native() && ui.nativDatei) return Promise.resolve(ui.nativDatei(name, text, m)).then(function () { return 'app'; });
+    try {
+      var url = URL.createObjectURL(new Blob([text], { type: typ }));
+      var a = document.createElement('a'); a.href = url; a.download = name; a.hidden = true;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+      msg('st.fertig', { name: name });
+    } catch (e) { msg('st.f.technik'); }
+    return Promise.resolve('download');
+  }
+  var letzteAusgabe = null; // nur für Tests: { name, text }
+  function csvAus() { abschluss(); var j = jahrWahl(), n = 'SoLo-Statistik-' + j + '.csv', x = csv(anzeigeDaten(), j); letzteAusgabe = { name: n, text: x }; return dateiAus(n, x, 'text/csv;charset=utf-8'); }
+  function leitungAus() { abschluss(); var n = 'SoLo-Statistik-Geraet-' + monat() + '.json', x = datei(lesen() || leer(false)); letzteAusgabe = { name: n, text: x }; return dateiAus(n, x, 'application/json'); }
+  function drucken() {
+    abschluss();
+    var j = jahrWahl(), m = anzeigeDaten(), g = 1 + fremdeDateien.length, art = ui.druckArt();
+    if (art !== 'web') { ui.pdf(pdfSeiten(m, j, g), 'SoLo-Statistik ' + j, 'SoLo-Statistik-' + j + '.pdf', $('stMsg'), art); return; }
+    var alt = $('stBlatt'); if (alt) alt.remove();
+    var blatt = druckBlatt(document, m, j, g); document.body.appendChild(blatt);
+    document.documentElement.classList.add('st-druck');
+    var weg = function () { document.documentElement.classList.remove('st-druck'); var b = $('stBlatt'); if (b) b.remove(); window.removeEventListener('afterprint', weg); };
+    window.addEventListener('afterprint', weg);
+    try { window.print(); } catch (e) {}
+    setTimeout(weg, 1000);
+  }
+  // Dateien anderer Geräte einlesen: jede einzeln streng prüfen; kaputte, fremde, doppelte und eigene Dateien werden abgelehnt
+  function einlesen(dateien) {
+    var eigenG = (lesen() || {}).g, fehlerListe = [];
+    return Promise.all(Array.prototype.slice.call(dateien || [], 0, 50).map(function (f) {
+      var name = String(f && f.name || '').replace(/[\u0000-\u001f\u007f‪-‮]/g, '').slice(0, 60);
+      if (!f || f.size > MAX_DATEI) { fehlerListe.push(['st.f.datei', name]); return null; }
+      var lesenP = typeof f.text === 'function' ? f.text() : new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result)); }; r.onerror = rej; r.readAsText(f); });
+      return lesenP.then(function (txt) {
+        var o; try { o = ausDatei(txt); } catch (e) { fehlerListe.push(['st.f.datei', name]); return null; }
+        if (o.g === eigenG) { fehlerListe.push(['st.f.eigen', name]); return null; }
+        if (fremdeDateien.some(function (x) { return x.g === o.g; })) { fehlerListe.push(['st.f.doppelt', name]); return null; }
+        fremdeDateien.push({ g: o.g, name: name, m: o.m }); return o;
+      }, function () { fehlerListe.push(['st.f.datei', name]); return null; });
+    })).then(function () {
+      zeichnen();
+      var m = $('stMsg'); if (m) m.textContent = fehlerListe.map(function (x) { return ui.t(x[0], { name: x[1] }); }).join(' ');
+      return fehlerListe.length;
+    });
+  }
+  function zuruecksetzen() {
+    if (!ui.frage(ui.t('st.reset.frage'))) return false;
+    var s = lesen() || leer(false), neu = { v: 1, an: s.an, g: s.g, m: {} };
+    sitzung = { vg: null, gezaehlt: {}, aktuell: [] }; einmalSchon = {};
+    if (ctx.schreiben(neu) === false) { msg('st.f.technik'); return false; }
+    zeichnen(); msg('st.reset.ok'); return true;
+  }
+  function init(u) {
+    ui = u;
+    var an = $('stAnBtn'); if (!an) return;
+    an.addEventListener('click', schalten);
+    var d = $('stBereich'); if (d) d.addEventListener('toggle', function () { if (d.open) { abschluss(); zeichnen(); } });
+    if ($('stJahr')) $('stJahr').addEventListener('change', zeichnen);
+    if ($('stCsv')) $('stCsv').addEventListener('click', csvAus);
+    if ($('stDruck')) $('stDruck').addEventListener('click', drucken);
+    if ($('stDatei')) $('stDatei').addEventListener('click', leitungAus);
+    var ein = $('stEinDatei');
+    if ($('stEinlesen') && ein) $('stEinlesen').addEventListener('click', function () { msg(''); ein.value = ''; ein.click(); });
+    if (ein) ein.addEventListener('change', function () { var f = ein.files; einlesen(f).then(function () { ein.value = ''; }); });
+    if ($('stNurGeraet')) $('stNurGeraet').addEventListener('click', function () { fremdeDateien = []; msg(''); zeichnen(); });
+    if ($('stReset')) $('stReset').addEventListener('click', zuruecksetzen);
+    zeichnen();
+  }
+  // Nach „Alles löschen“, Wechsel der Lizenz oder der Ansicht: eingelesene fremde Dateien und Sitzungsmerker vergessen
+  function vergessen() { fremdeDateien = []; einmalSchon = {}; sitzung = { vg: null, gezaehlt: {}, aktuell: [] }; if (ui) { msg(''); zeichnen(); } }
+
+  return {
+    FORMAT: FORMAT, KAT: KAT, KAT_DE: KAT_DE, FEST: FEST, namen: namen, erlaubt: erlaubt, leer: leer, gueltig: gueltig, zaehlen: zaehlen, summe: summe, jahre: jahre,
+    anzeige: anzeige, tabelle: tabelle, zelle: csvFeld, csv: csv, datei: datei, ausDatei: ausDatei, pdfSeiten: pdfSeiten, druckBlatt: druckBlatt, monat: monat,
+    verbinden: verbinden, aktiv: aktiv, zaehle: zaehle, ergebnis: ergebnis, abschluss: abschluss,
+    init: init, zeichnen: zeichnen, einlesen: einlesen, zuruecksetzen: zuruecksetzen, vergessen: vergessen, csvAus: csvAus, leitungAus: leitungAus, drucken: drucken,
+    letzteAusgabe: function () { return letzteAusgabe; }
+  };
+})();
+if (typeof module !== 'undefined') module.exports = Statistik;

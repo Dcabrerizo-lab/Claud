@@ -100,3 +100,4 @@ node test/test-grundregeln.js
 node test/test-code-hinter-kommentar.js
 node test/test-rechtssaetze-1312.js
 node test/test-brief-generator.js
+node test/test-statistik.js

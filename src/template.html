@@ -937,6 +937,18 @@
   .ber-band .linkbtn { color: inherit; min-height: 44px; font-weight: 600; text-decoration: underline; }
   .var-pflege .ber-band .linkbtn, .var-pflege #fachLizenzBtn { min-height: 48px; }
   @media print { .ber-band { display: none !important; } }
+  /* Anonyme Statistik (src/statistik.js): Tabelle in den Einstellungen, Jahresübersicht nur beim Drucken (html.st-druck, #stBlatt) */
+  .st-tab { border-collapse: collapse; width: 100%; }
+  .st-tab th, .st-tab td { text-align: start; padding: 4px 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+  .st-tab td:last-child { text-align: end; white-space: nowrap; }
+  .st-tab .st-kat { padding-top: 12px; }
+  #stBlatt { display: none; }
+  @media print {
+    html.st-druck body > *:not(#stBlatt) { display: none !important; }
+    html.st-druck #stBlatt { display: block; color: #000; background: #fff; font-size: 10pt; }
+    #stBlatt table { border-collapse: collapse; width: 100%; margin-bottom: 12pt; }
+    #stBlatt th, #stBlatt td { border: 1px solid #999; padding: 2pt 4pt; text-align: start; }
+  }
   .rs-zurueck-zeile { list-style: none; padding: var(--sp-2, 8px) 0; }
   .rs-zurueck-zeile[hidden], .rs-pin-form[hidden] { display: none; }
   .rs-pin-form { display: grid; gap: 8px; margin-top: 8px; max-width: 22em; }
@@ -2488,6 +2500,26 @@
           <!-- Gesprächsansicht (zweisprachig): nur mit Profi-Lizenz im Beratungsmodus (src/app.js zsSchalter, src/klient.js Gespraech) -->
           <p><button type="button" class="schalter" id="zsBtn" role="switch" aria-checked="false" aria-disabled="true" aria-describedby="zsT"><span class="schalter-t" data-t="kb.gs.schalter"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="zsT"></p>
+          <!-- Anonyme Statistik für die Beratungsstelle (src/statistik.js, Entscheidung David 13.12.2026): nur mit Profi-Lizenz, aus bis zum Einschalten -->
+          <p><button type="button" class="schalter" id="stAnBtn" role="switch" aria-checked="false" aria-describedby="stAnT"><span class="schalter-t" data-t="st.schalter"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
+          <p class="small muted" id="stAnT" data-t="st.schalter.t"></p>
+          <details class="mehr mehr-block" id="stBereich" hidden>
+            <summary data-t="st.h"></summary>
+            <div class="inner">
+              <p><label for="stJahr" data-t="st.jahr"></label> <select id="stJahr"></select></p>
+              <div class="scroll" id="stTabelle"></div>
+              <p class="small muted"><span data-t="st.unter3"></span> <span data-t="st.nurDe"></span></p>
+              <div class="btns"><button type="button" class="btn" id="stDruck" data-t="st.druck"></button><button type="button" class="btn ghost" id="stCsv" data-t="st.csv"></button></div>
+              <h4 data-t="st.geraete.h"></h4>
+              <p class="small" data-t="st.geraete.t"></p>
+              <div class="btns"><button type="button" class="btn ghost" id="stDatei" data-t="st.datei"></button><button type="button" class="btn ghost" id="stEinlesen" data-t="st.einlesen"></button></div>
+              <input type="file" id="stEinDatei" accept=".json,application/json,text/plain" multiple hidden>
+              <p class="small" id="stZusammen" hidden></p>
+              <p><button type="button" class="linkbtn" id="stNurGeraet" data-t="st.nurGeraet" hidden></button></p>
+              <p><button type="button" class="linkbtn" id="stReset" data-t="st.reset"></button></p>
+              <p class="small" id="stMsg" role="status" aria-live="polite"></p>
+            </div>
+          </details>
           <!-- Ansicht für Ratsuchende (Entscheidung David 13.12.2026): blendet alles für Berater aus, Rückweg unten in den Einstellungen -->
           <p><button type="button" class="btn ghost" id="rsAnBtn" data-t="rs.an"></button></p>
           <p class="small muted" data-t="rs.an.t"></p>

@@ -78,7 +78,7 @@ function texteStart() {
 }
 
 // Datei, aus der ein Text einer Sprache kommt (Ladereihenfolge wie scripts/build.js sprachObjekte(); die letzte gewinnt)
-const ORDNER = ['haushalt', 'ausziehen', 'schulden', 'fristen', 'zusatz', 'antraege', 'karten', 'schritte', 'klient', 'pflege', 'suche', 'ergebnis', 'denetz',
+const ORDNER = ['statistik', 'haushalt', 'ausziehen', 'schulden', 'fristen', 'zusatz', 'antraege', 'karten', 'schritte', 'klient', 'pflege', 'suche', 'ergebnis', 'denetz',
   'sicherheit', 'funktionen', 'bausteine', 'behoerden', 'start'];
 const DATEI_CACHE = {};
 function quelleDatei(l, k) {

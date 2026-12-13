@@ -506,6 +506,15 @@ const Vorgaenge = (function () {
         abgelaufenePruefen(); speichern(); return meta.tage;
       },
       sperrtGerade: function () { return sperrtGerade; },
+      // Anonyme Statistik der Beratungsstelle (src/statistik.js): eigener Teil des Speichers neben den Vorgängen, verschlüsselt wie diese
+      // (mit PIN im verschlüsselten Inhalt, sonst im Gerätespeicher mit Geräteschlüssel). Löschen eines Vorgangs, Kopieren, automatisches
+      // Löschen und Rückgängig ändern sie nicht; „Alles löschen“ löscht sie mit (c = leer). Test [statistik] in test/test-statistik.js.
+      stat: function () { return bereit && c && c.stat ? kopieVon(c.stat) : null; },
+      statSetzen: function (s) {
+        if (!bereit || sperrtGerade) return false;
+        if (s == null) delete c.stat; else c.stat = kopieVon(s);
+        speichern(); return true;
+      },
       // PIN prüfen, ohne zu entsperren (z. B. Rückweg aus der Ansicht für Ratsuchende): derselbe Fehlversuchszähler und dieselbe Wartezeit wie
       // beim Entsperren, auch über einen Neustart (meta.fehl/sperreBis; Prüfer-Fund 13.12.2026, Test [pin-pruefen-zaehler]). Während der Wartezeit: false.
       pinPruefen: function (pin) {
@@ -531,6 +540,7 @@ const Vorgaenge = (function () {
       zurueck: function (alt) {
         if (!bereit || !gueltig(alt)) return false;
         var vor = c; c = kopieVon(alt);
+        if (vor.stat) c.stat = vor.stat; else delete c.stat; // Statistik bleibt beim Stand von jetzt (Rückgängig holt keine alten Zähler zurück)
         // Rückgängig ändert nie eine Sperre: was jetzt gesperrt ist, bleibt gesperrt (nicht der Klartext von vorher), was inzwischen
         // entsperrt wurde, bleibt offen, und der Fehlversuchszähler wird nicht zurückgesetzt. Sonst gilt der Stand von jetzt.
         c.liste = c.liste.map(function (v) { var h = finde(vor, v.id); return h && (gesp(h) || gesp(v)) ? h : v; });

@@ -4470,6 +4470,44 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-statistik",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Anonyme Statistik für Beratungsstellen: nur Monatssummen fester Codes, nie Namen/Beträge/PLZ/Freitext/Uhrzeit; aus = zählt nicht; unter-3-Regel; CSV ohne Formel-Injektion; böse Statistik-Dateien abgelehnt; Zusammenzählen; Löschen eines Vorgangs ändert nichts, „Alles löschen“ löscht sie; mit PIN verschlüsselt",
+   "herkunft": "Entscheidung David 13.12.2026 (Konzept 2a)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-statistik.js#statistik"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-statistik-ablauf",
+   "bereich": "Bedienung",
+   "pruefung": "Statistik als Prozesskette in der App (Vorgang → Check → Briefart → Antrag → Widerspruch → Weitergabe aus/ein); ohne Lizenz und in der Ansicht für Ratsuchende unsichtbar und ohne Zählung; Export, Einlesen, Zurücksetzen, Alles löschen",
+   "herkunft": "Entscheidung David 13.12.2026 (Konzept 2a)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-statistik-dom.js#statistik-dom"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

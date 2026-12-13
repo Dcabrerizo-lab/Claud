@@ -50,3 +50,4 @@ Neuer Ablauf-Test: Marke hier eintragen, `node tools/landkarte.js --schreiben`.
 | A25 | Meine Anträge und Untätigkeit | Antrag gestellt → Meine Anträge → Frist Untätigkeit → Sachstandsanfrage | privat | start, voll | [ks-antraege] (start) | [ant] |
 | A26 | Start-Version: nur vier Bereiche | Start-Version → ausgeblendete Bereiche nicht erreichbar (Kachel, Suche, Adresse) → Daten bleiben | privat | start | test/test-umfang-start-dom.js (start) | – |
 | A27 | Store-App ohne Netz | App starten (ohne Netz) → Sprache → Antragsmappe teilen/PDF → Foto-Scan → speichern | privat | start, voll, pflege | test/app-test.js (voll, start); test/app-test-pflege.js (pflege) | test/e2e-sicherheit.js |
+| A28 | Anonyme Statistik der Beratungsstelle | Lizenz → Statistik einschalten → Vorgang → Check → Brief → Antrag → Widerspruch → Weitergabe → Jahresübersicht/CSV → Dateien anderer Geräte einlesen → zurücksetzen | berater, weitergabe | start | [statistik-dom] (start) | [statistik] |

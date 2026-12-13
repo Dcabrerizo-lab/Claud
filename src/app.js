@@ -230,7 +230,7 @@
   var tresorRoh = null, rsFrueh = false;
   function rsSicht(tz) {
     var roh = {}; tresorRoh = roh;
-    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'entfernenUeberall'].forEach(function (k) { roh[k] = tz[k]; });
+    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'entfernenUeberall', 'stat', 'statSetzen'].forEach(function (k) { roh[k] = tz[k]; });
     // Solange lotse.rsAnsicht noch nicht gelesen ist (App: Speicher antwortet asynchron, Tresor zeichnet vorher), vorsichtshalber auch nur der
     // geöffnete Vorgang: kein kurzes Aufblitzen fremder Vorgänge (Prüfer-Fund 13.12.2026). Test [ansicht-rs-zustand].
     var nurAktiv = function (l) {
@@ -245,6 +245,7 @@
     ['oeffnen', 'umbenennen'].forEach(function (k) { nein(k, false); });
     ['neu', 'kopie'].forEach(function (k) { nein(k, null); });
     nein('loeschen', false); nein('allesLoeschen', function () { return Promise.resolve(false); }); nein('entfernenUeberall', 0);
+    nein('stat', null); nein('statSetzen', false); // Anonyme Statistik (src/statistik.js): in der Ansicht für Ratsuchende weder sichtbar noch gezählt [statistik-dom]
     ['pinSetzen', 'pinAus', 'gSperren'].forEach(function (k) { nein(k, function () { return Promise.resolve(false); }); });
     ['gOeffnen', 'gAufheben'].forEach(function (k) { nein(k, function () { return Promise.resolve({ ok: false }); }); });
     nein('oeffneGesperrt', function () { return Promise.reject(new Error('rsAnsicht')); });
@@ -989,6 +990,7 @@
     ['vgMsg', 'vgMsgS'].forEach(function (id) { var m = $(id); if (m) m.textContent = ''; });
     var teilweise = !!nutzer && typeof window.requestIdleCallback === 'function';
     applyLang(teilweise);
+    if (window.Statistik) Statistik.zeichnen(); // Spaltenköpfe der Statistik in der neuen Sprache
     if (ohneFokus) return;
     var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
@@ -1197,6 +1199,7 @@
     }
     if (!NATIVE && navigator.share) $('mappeShare').hidden = false; // Web: Teilen-Dialog des Handys (z. B. an die Betreuerin per E-Mail oder Messenger)
     $('mappeShare').addEventListener('click', function () {
+      statAntraege();
       var sh = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
       var txt = $('mappeText').value;
       if (sh) sh.share({ title: t('f.mappe'), text: txt }).catch(function () {});
@@ -1204,10 +1207,11 @@
       else copyMappe();
     });
     $('mappePrint').addEventListener('click', function () {
+      statAntraege();
       if (NATIVE) { sharePdf(); return; }
       try { window.print(); } catch (e) { $('copyMsg').textContent = ''; }
     });
-    $('mappeCopy').addEventListener('click', copyMappe);
+    $('mappeCopy').addEventListener('click', function () { statAntraege(); copyMappe(); });
     // „Angaben löschen“ oben in „Deine Angaben“ (Leiste von src/schritte.js): dieselbe Rückfrage wie in Sicherheit und Daten, mit Rückgängig
     $('schritte').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('#clearLink') : null; if (!b || rsAnsicht) return; // Ansicht für Ratsuchende: kein Löschen des Vorgangs (rsAusblenden)
@@ -1711,11 +1715,13 @@
       $('cards').innerHTML = gu ? '<div class="card startcard"><p class="warn"><a href="#gebJahr">' + esc(t('warn.geb')) + '</a></p></div>' : ''; // ohne Angaben: kein Kasten „So geht's“
       $('legende').hidden = true; $('feedback').hidden = true;
       kopfErgebnis(0, 0);
+      if (window.Statistik) Statistik.ergebnis([]); // Statistik: noch kein Ergebnis in diesem Vorgang
       return;
     }
     $('legende').hidden = false;
     var out = varFilter(Rules.evaluate(state));
     lastOut = out;
+    if (window.Statistik) Statistik.ergebnis(out.results); // Statistik (nur Beratungsmodus mit Lizenz, eingeschaltet): gezählt erst beim Abschluss
     var n = { ja: 0, vielleicht: 0 };
     out.results.forEach(function (r) { if (r.level in n) n[r.level]++; });
     var parts = [];
@@ -2597,6 +2603,7 @@
   }
   // Android: Druckdialog des Systems oder Speichern im Ordner Downloads (natives Plugin PdfAusgabe)
   function pdfAusgabe(art) {
+    statAntraege();
     var pa = plug('PdfAusgabe'), msg = $('copyMsg');
     if (!pa) { msg.textContent = t('f.pdfFail'); return; }
     msg.textContent = t('f.pdfWorking');
@@ -3661,7 +3668,15 @@
       return vorn.concat(k.passt.filter(function (r) { return !inWeg[r.id]; }).map(function (r) { return r.id; }), hinten, k.neinKern.concat(k.neinSpez).map(function (r) { return r.id; }));
     },
     nav: function () { return { ebene: navEbene(), ansicht: aktAnsicht }; }, // Navigation (test/test-navigation.js)
-    unterseite: function (a, seite) { if (aktAnsicht !== a) zeigeAnsicht(a, false); usZeigen(a, seite, true); }
+    unterseite: function (a, seite) { if (aktAnsicht !== a) zeigeAnsicht(a, false); usZeigen(a, seite, true); },
+    // Anonyme Statistik (test/test-statistik-dom.js): gespeicherte Zähler ohne den Schutz der Ansicht für Ratsuchende, Briefart öffnen,
+    // Widersprüche merken, Vorgang anlegen und öffnen
+    statRoh: function () { return tresorRoh && tresorRoh.stat && tresor.bereit() ? tresorRoh.stat.call(tresor) : null; },
+    brief: function (art) { briefOeffnen(art); },
+    schreibenMerken: function () { schreibenMerken(); },
+    vgAnlegen: function (name) { var f = document.createElement('input'); f.value = name; vgAnlegen(f); },
+    vgOeffnen: function (id) { vgOeffnen(id); },
+    vgListe: function () { return tresor && tresor.bereit() ? tresor.liste() : []; }
   };
   // ----- Netto-Helfer: Steuerklasse und Kirchensteuer mit großen Knöpfen wählen, Netto nach Programmablaufplan ausrechnen -----
   function lohnOpts(i) {
@@ -4595,6 +4610,7 @@
     clearTimeout(saveTimer); saveTimer = null;
     if (undoFn) undoWeg(); // „Rückgängig“ eines vorher gelöschten Vorgangs holte sonst alles zurück, ohne PIN unverschlüsselt (Prüfkette Ordner 13.12.2026)
     if (alle) tresor.allesLoeschen(); else Vorgaenge.DATEN.forEach(function (k) { Store.remove(k); });
+    if (alle && window.Statistik) Statistik.vergessen(); // „Alles löschen“ löscht die Statistik mit (Tresor) und vergisst eingelesene Dateien
     // „Alles auf diesem Gerät löschen“ hält, was es sagt (l.alleWas: „Sprache, Anzeige und Automatisch löschen bleiben“, l.alleWasProfi außer Pflege: Lizenz weg; Prüfbibliothek
     // test/pruefbibliothek/inhalte-technik.js [pb-loeschen], Liste BLEIBT): außer diesen Einstellungen geht jeder lotse-Schlüssel – Merker,
     // Hinweise, Erinnerungen samt Enddaten (lotse.fristPushTage, Vertriebsreife 12.12.2026 Fund 8), Bildschirmfoto-Erlaubnis und Profi-Lizenz.
@@ -4635,6 +4651,7 @@
     // Ein leerer Vorgang ohne Namen (nichts eingegeben) bekommt nur den Namen, statt einen zweiten leeren anzulegen
     if (!a.name && !started && tresor.liste().length === 1) { tresor.umbenennen(a.id, n); vgFormAuf = false; vgRender(); }
     else { tresor.neu(n); vgFormAuf = false; vgNeuLaden(); }
+    statZaehle('beratung', 'neu'); statZaehle('sprache', lang); // Statistik: eine Beratung mit der App-Sprache
     vgMsg(t('vg.geoeffnet', { name: n })); var h = $('vgH'); if (h) h.focus();
   }
   // Profi-Ansicht (Beratungsmodus) mit mehr als einem Vorgang: oben auf jeder Seite ein kleiner Hinweis auf den geöffneten Vorgang (Kürzel und
@@ -4654,6 +4671,7 @@
   function vgRender() {
     schutzAnwenden();
     vgKopf();
+    if (window.Statistik) Statistik.zeichnen(); // Schalter und Übersicht der Statistik (Für Fachkräfte) nach Laden, Löschen, Entsperren
     if (!tresor || !$('setHaushalte')) return;
     vgGeruest();
     var bereit = tresor.bereit(), liste = tresor.liste(), a = tresor.aktiv();
@@ -5553,6 +5571,7 @@
     if (briefArt !== (teil ? art : null)) { $('elMsg').textContent = ''; $('elErg').textContent = ''; }
     if (!teil) scanBilderSetzen([]);
     briefArt = teil ? art : null; briefKopf();
+    if (teil && art !== 'ab') statZaehle('brief', art, { einmal: true }); // Statistik: Briefart, je Vorgang und Sitzung einmal
     // Pflege-Variante, Kacheln Rentenversicherung und Versorgungsamt: die Erklärung steht nicht mehr in der Kachel, sondern hier oben
     // (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 5). Nur Schlüssel, die es gibt (sux.briefe.rv.erkl, sux.briefe.va.erkl).
     var ae = $('briefArtErkl'); if (ae) ae.remove();
@@ -6154,15 +6173,31 @@
         Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
         return o;
       },
-      nativDatei: function (name, text, msg) {
-        var fs = plug('Filesystem'), sh = plug('Share');
-        if (!fs || !sh) { msg.textContent = t('f.pdfFail'); return Promise.resolve(); }
-        return fs.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' })
-          .then(function (r) { return sh.share({ title: name, files: [r.uri] }).then(function () {}, function () {}); })
-          .then(function () { return fs.deleteFile({ path: name, directory: 'CACHE' }).catch(function () {}); })
-          .catch(function () { msg.textContent = t('f.pdfFail'); });
-      }
+      nativDatei: nativDateiTeilen
     });
+  }
+  // Textdatei in der App über das Teilen-Menü (Filesystem + Share, Cache wird danach geleert; Reste räumt Klient.cacheAufraeumen weg)
+  function nativDateiTeilen(name, text, msg) {
+    var fs = plug('Filesystem'), sh = plug('Share');
+    if (!fs || !sh) { msg.textContent = t('f.pdfFail'); return Promise.resolve(); }
+    return fs.writeFile({ path: name, data: text, directory: 'CACHE', encoding: 'utf8' })
+      .then(function (r) { return sh.share({ title: name, files: [r.uri] }).then(function () {}, function () {}); })
+      .then(function () { return fs.deleteFile({ path: name, directory: 'CACHE' }).catch(function () {}); })
+      .catch(function () { msg.textContent = t('f.pdfFail'); });
+  }
+  // ----- Anonyme Statistik für Beratungsstellen (src/statistik.js, Entscheidung David 13.12.2026) -----
+  // Zählt nur im Beratungsmodus mit gültiger Profi-Lizenz (fachFrei: nie in der Ansicht für Ratsuchende), bei offenem Speicher und nur, wenn
+  // die Stelle den Schalter unter „Für Fachkräfte“ eingeschaltet hat. SoLo Pflege & Rente: nie. Tests [statistik], [statistik-dom].
+  function statDarf() { return !VAR_PFLEGE && !!beratung && fachFrei() && !!(tresor && tresor.bereit && tresor.bereit()); }
+  function statZaehle(kat, code, opt) { if (window.Statistik) Statistik.zaehle(kat, code, opt); }
+  function statAntraege() { pickedIds().forEach(function (r) { statZaehle('antrag', r.id, { einmal: true }); }); } // Antragsmappe ausgegeben: je Leistung einmal
+  if (window.Statistik) {
+    Statistik.verbinden({ darf: statDarf, lesen: function () { return tresor && tresor.bereit() ? tresor.stat() : null; },
+      schreiben: function (d) { return tresor ? tresor.statSetzen(d) : false; },
+      vorgang: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a ? a.id : ''; } });
+    Statistik.init({ t: t, native: function () { return NATIVE; }, nativDatei: nativDateiTeilen, frage: function (x) { return window.confirm(x); },
+      druckArt: function () { return NATIVE ? (plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen') : 'web'; },
+      pdf: function (seiten, titel, name, msg, art) { pdfAusgeben(seiten, titel, name, msg, art, false); } });
   }
   // ----- Gesprächsansicht (zweisprachig) für Beratungsstellen (Wunsch David 03.12.2026, gehört zur Profi-Lizenz) -----
   // Nur im Beratungsmodus mit gültiger Profi-Lizenz (erweiterungen/profi.js, SoloProfi.aktiv(): dieselbe Prüfung wie die volle
@@ -6241,9 +6276,12 @@
     var alt = null; Store.get('lotse.schreiben', function (v) { try { alt = v ? JSON.parse(v) : null; } catch (e) { alt = null; } });
     var e = alt && Weitergabe.schreibenOk(alt) ? alt.e.slice() : [], h = new Date(), heute = h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + ('0' + h.getDate()).slice(-2);
     neu.forEach(function (x) { e = e.filter(function (y) { return y.art !== x.art; }); e.push({ art: x.art, text: x.text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e]/g, ''), datum: heute }); });
-    var j = { v: 1, e: e };
+    var j = { v: 1, e: e }, vorher = alt && Weitergabe.schreibenOk(alt) ? alt.e.map(function (y) { return y.art; }) : [];
     if (!Weitergabe.schreibenOk(j)) return;
-    if (Store.set('lotse.schreiben', JSON.stringify(j)) !== false) schreibenLetzt = sig;
+    if (Store.set('lotse.schreiben', JSON.stringify(j)) !== false) {
+      schreibenLetzt = sig;
+      neu.forEach(function (x) { if (vorher.indexOf(x.art) < 0) statZaehle('widerspruch', x.art); }); // Statistik: neuer Widerspruch (nicht jede Änderung am Text)
+    }
   }
   function schreibenBald() { if (schreibenUhr) clearTimeout(schreibenUhr); schreibenUhr = setTimeout(schreibenMerken, 300); }
   document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('button')) schreibenBald(); }, true);
@@ -6260,12 +6298,13 @@
   if (window.Weitergabe) {
     Weitergabe.importInit({
       t: t, bereit: function () { return !!(tresor && tresor.bereit()); },
-      importieren: function (name, daten) {
+      importieren: function (name, daten, info) { // info: { quelle: 'qr' | 'datei', l } für die Statistik (src/weitergabe.js)
         if (rsAnsicht) return null; // Verteidigung in der Tiefe: kein neuer Vorgang in der Ansicht für Ratsuchende
         flush(); var weg = VAR_PFLEGE ? varImport(daten) : false; // SoLo Pflege & Rente: Teile ohne Gegenstück nicht übernehmen (varImport)
         // Start: Teile ausgeblendeter Bereiche (Haushalt, Schulden, Pfändung, Ausziehen) nie unsichtbar speichern; die Vorschau sagt „wird nicht übernommen“ [wg-unsichtbar]
         if (!VAR_PFLEGE && daten) umfangDatenSchluessel().forEach(function (k) { delete daten[k]; });
         var id = tresor.importieren(name, daten); if (id) vgRender();
+        if (id) { var sl = info && window.Statistik && Statistik.erlaubt('sprache', info.l) ? info.l : lang; statZaehle('beratung', 'empfangen'); statZaehle('weitergabe', info && info.quelle === 'qr' ? 'qr-ein' : 'datei-ein'); statZaehle('sprache', sl); }
         if (id && weg) setTimeout(varImportHinweis, 0);
         return id;
       },
