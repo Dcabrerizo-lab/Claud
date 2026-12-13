@@ -762,13 +762,15 @@ var FristenOrdner = (function () {
   }
   function pushSetzen(v) { pushAn = v; if (ctx.roh) ctx.roh.set('lotse.fristPush', v); pushSchalter(); pushPlanen(); }
   function pushSchalter() {
-    var b = $('friPushBtn'), w = $('friPushWeb'), nat = !!pushPlugin();
-    if (b) { b.hidden = !nat; b.setAttribute('aria-checked', String(pushAn === '1')); }
-    if (w) w.hidden = nat;
+    // ctx.nurLesen(): Ansicht für Ratsuchende – Erinnerungen des Beraters weder ein- noch ausschalten (Prüfer-Fund 13.12.2026, Test [ansicht-rs-sicher])
+    var b = $('friPushBtn'), w = $('friPushWeb'), nat = !!pushPlugin(), nl = nurLesen();
+    if (b) { b.hidden = !nat || nl; b.setAttribute('aria-checked', String(pushAn === '1')); }
+    if (w) w.hidden = nat || nl;
   }
+  function nurLesen() { try { return !!(ctx && ctx.nurLesen && ctx.nurLesen()); } catch (e) { return false; } }
   // Frage nach dem ersten „Frist merken“ (nur App, nur solange nie gefragt): unter der Meldung im Kasten box
   function pushFrage(box) {
-    if (!box || pushAn !== null || !pushPlugin() || document.querySelector('.fri-push-frage')) return;
+    if (!box || pushAn !== null || nurLesen() || !pushPlugin() || document.querySelector('.fri-push-frage')) return;
     var f = el('div', 'fri-push-frage'); f.setAttribute('role', 'group');
     var q = el('p', 'fri-push-q', t('fri.push.frage')); q.id = 'friPushQ' + (++knopfNr); f.setAttribute('aria-labelledby', q.id);
     f.appendChild(q); f.appendChild(el('p', 'small', t('fri.push.frage.t')));
@@ -787,6 +789,7 @@ var FristenOrdner = (function () {
 
   // ctx = { t, datum(d), lang(), roh (Gerätespeicher ohne Vorgang), alle() → [{ id, name, aktiv, fristliste }],
   //         geraetAlle() wie alle(), aber immer alle Vorgänge (nur für Erinnerungen auf dem Handy; alle() liefert in der Ansicht für Ratsuchende nur den geöffneten),
+//         nurLesen() → true in der Ansicht für Ratsuchende (kein Erinnerungs-Schalter, keine Frage danach),
 //         ablauf() → Date|null (automatisches Löschen des geöffneten Vorgangs), oeffneVorgang(id), zeigeListe(), neu() (Karte neu zeichnen) }
   function init(c) {
     ctx = c;
@@ -799,6 +802,7 @@ var FristenOrdner = (function () {
     var pb = $('friPushBtn');
     if (pb) pb.addEventListener('click', function () {
       var pm = $('friPushMsg');
+      if (nurLesen()) return;
       if (pushAn === '1') { pushSetzen('0'); if (pm) pm.textContent = ''; return; }
       pushErlauben(function (ok) { pushSetzen(ok ? '1' : '0'); if (pm) pm.textContent = ok ? '' : t('fri.push.verweigert'); });
     });

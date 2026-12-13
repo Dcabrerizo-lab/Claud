@@ -221,11 +221,18 @@
   // legt an, kopiert, löscht oder sperrt Vorgänge; PIN und automatisches Löschen bleiben unverändert (Prüfer-Fund 13.12.2026, ernst: „Fall: <Name>“
   // eines anderen Vorgangs auf der Startseite, „Ansehen“ öffnete ihn). Nur die Erinnerungen auf dem Handy planen weiter für alle Vorgänge
   // (geraetAlle, Texte ohne Namen). Test: test/test-ansicht-rs-leck.js [ansicht-rs-leck], [ansicht-rs-sicher].
-  var tresorRoh = null;
+  var tresorRoh = null, rsFrueh = false;
   function rsSicht(tz) {
     var roh = {}; tresorRoh = roh;
     ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'entfernenUeberall'].forEach(function (k) { roh[k] = tz[k]; });
-    var nurAktiv = function (l) { if (!rsAnsicht) return l; var a = tz.aktiv(); return a ? l.filter(function (v) { return v.id === a.id; }) : []; };
+    // Solange lotse.rsAnsicht noch nicht gelesen ist (App: Speicher antwortet asynchron, Tresor zeichnet vorher), vorsichtshalber auch nur der
+    // geöffnete Vorgang: kein kurzes Aufblitzen fremder Vorgänge (Prüfer-Fund 13.12.2026). Test [ansicht-rs-zustand].
+    var nurAktiv = function (l) {
+      if (rsBekannt && !rsAnsicht) return l;
+      var a = tz.aktiv(), r = a ? l.filter(function (v) { return v.id === a.id; }) : [];
+      if (!rsBekannt && r.length < l.length) rsFrueh = true; // vor dem Lesen etwas ausgeblendet: danach neu zeichnen
+      return r;
+    };
     tz.liste = function () { return nurAktiv(roh.liste.apply(tz, arguments)); };
     tz.ueberall = function (k) { return nurAktiv(roh.ueberall.call(tz, k)); };
     var nein = function (k, wert) { tz[k] = function () { return rsAnsicht ? (typeof wert === 'function' ? wert() : wert) : roh[k].apply(tz, arguments); }; };
@@ -3471,8 +3478,9 @@
   Store.get('lotse.einfachSprache', function (v) { if (v === '1') einfacheSpracheSetzen(true, false); });
   Store.get('lotse.deNetz', function (v) { if (v === '0') deNetzSetzen(false, false); });
   // Gespeicherter Beratungsmodus: erst einschalten, wenn die gespeicherte Profi-Lizenz geprüft und gültig ist (fachPruefen); sonst aus
-  var beratungGemerkt = false, fachFreiWar = false, rsAnsicht = false;
-  Store.get('lotse.rsAnsicht', function (v) { if (v === '1') { rsAnsicht = true; fachPruefen(); setTimeout(rsNeuZeichnen, 0); } }); // vor lotse.beratung lesen; schon Gezeichnetes ohne andere Vorgänge neu
+  var beratungGemerkt = false, fachFreiWar = false, rsAnsicht = false, rsBekannt = false;
+  // vor lotse.beratung lesen; danach alles neu zeichnen (vorher zeigte rsSicht nur den geöffneten Vorgang)
+  Store.get('lotse.rsAnsicht', function (v) { if (rsBekannt) return; rsBekannt = true; if (v === '1') { rsAnsicht = true; fachPruefen(); } if (v === '1' || rsFrueh) setTimeout(rsNeuZeichnen, 0); });
   Store.get('lotse.beratung', function (v) { if (v === '1') { beratungGemerkt = true; fachPruefen(); } });
   // ----- Ansicht für Ratsuchende (Entscheidung David 13.12.2026): Beratungsmodus und alles für Berater nur mit gültiger Profi-Lizenz -----
   // Ohne Lizenz: keine Zeile „Für Fachkräfte“, kein Regler, keine Suchtreffer dazu; „Über die App“ hat nur den kleinen Link „Lizenz einlesen“,
@@ -3487,8 +3495,9 @@
   // Eine Lizenz liegt im Speicher (gültig oder abgelaufen/fremd): „Alles auf diesem Gerät löschen“ löscht sie mit und muss das sagen
   function lizenzGespeichert() { var P = window.SoloProfi; if (VAR_PFLEGE || !(P && P.status)) return false; var s = P.status() || {}; return !!(s.gueltig || (s.grund && s.grund !== 'keine')); }
   function fachPruefen() {
-    var geladen = !!(window.SoloProfi && window.SoloProfi.geladen && window.SoloProfi.geladen());
-    if (rsAnsicht && geladen && !lizenzFrei()) { rsAnsicht = false; Store.set('lotse.rsAnsicht', '0'); } // Lizenz weg: nichts mehr zum Zurückkehren
+    var geladen = !!(window.SoloProfi && window.SoloProfi.geladen && window.SoloProfi.geladen());    // Die Ansicht für Ratsuchende endet NUR über „Zurück zur Beratungsansicht“ (rsZurueck, mit PIN, wenn gesetzt) – nie automatisch, auch nicht,
+    // wenn die Lizenz abläuft, entfernt wird oder die Uhr springt (Prüfer-Fund 13.12.2026, ernst: vorher waren dann fremde Vorgänge, PIN und
+    // „Alles löschen“ sofort sichtbar). Ohne gültige Lizenz führt der Rückweg in die normale Privatansicht. Test [ansicht-rs-zustand].
     var frei = fachFrei();
     var z = document.querySelector('#einstListe [data-seite="fach"]'); if (z && z.closest('li')) z.closest('li').hidden = !frei;
     if ($('setFach')) $('setFach').hidden = !frei;
@@ -3514,7 +3523,7 @@
   }
   function rsSetzen(an) {
     if (an && !lizenzFrei()) return;
-    rsAnsicht = !!an; Store.set('lotse.rsAnsicht', rsAnsicht ? '1' : '0');
+    rsBekannt = true; rsAnsicht = !!an; Store.set('lotse.rsAnsicht', rsAnsicht ? '1' : '0');
     if (rsAnsicht && beratung) { beratungGemerkt = true; beratungSetzen(false, false); }
     if (!rsAnsicht) Store.get('lotse.beratung', function (v) { if (v === '1') beratungGemerkt = true; });
     fachPruefen(); rsNeuZeichnen();
@@ -3526,12 +3535,14 @@
     var c = $('clearLink');
     if (c && rsAnsicht) { c.hidden = true; c.setAttribute('data-rs', '1'); }
     else if (c && c.hasAttribute('data-rs')) { c.removeAttribute('data-rs'); c.hidden = !!(window.Schritte && (!Schritte.weg() || Schritte.kurz())) && !started; }
+    var vv = $('vgVergessen'); if (vv) vv.hidden = !!rsAnsicht;
     var ki = $('kwImport'); if (ki) { if (rsAnsicht) { ki.hidden = true; ki.setAttribute('data-rs', '1'); } else if (ki.hasAttribute('data-rs')) { ki.removeAttribute('data-rs'); ki.hidden = false; } }
     document.documentElement.classList.toggle('rs-ansicht', !!rsAnsicht);
   }
   function rsNeuZeichnen() {
     if (tresor && tresor.bereit && tresor.bereit()) vgRender(); // Mein Ordner, Sicherheit und Daten, Löschen neu (nur der geöffnete Vorgang)
-    if (window.FristenOrdner && FristenOrdner.neu) FristenOrdner.neu(); // Fristen, Ordner und Frist-Hinweis der Startseite
+    if (window.FristenOrdner && FristenOrdner.sprache) FristenOrdner.sprache(); // Fristen, Erinnerungs-Schalter, Frist-Hinweis der Startseite
+    if (window.FristenOrdner && FristenOrdner.neu) FristenOrdner.neu(); // Ordner
   }
   function rsPinZu() { var f = $('rsPinForm'); if (f) { f.hidden = true; $('rsPin').value = ''; $('rsPinMsg').textContent = ''; } }
   if ($('rsAnBtn')) $('rsAnBtn').addEventListener('click', function () { rsSetzen(true); });
@@ -4533,6 +4544,7 @@
   // Für „Alle Angaben löschen“ (Rückfrage und Rückgängig: claude/ux-ergebnis): alle=false leert nur den geöffneten Vorgang
   // (Name bleibt), alle=true löscht alle Vorgänge, die PIN und die Einstellung „automatisch löschen“ bleibt.
   function angabenLoeschen(alle) {
+    if (rsAnsicht) return; // Verteidigung in der Tiefe: in der Ansicht für Ratsuchende löscht nichts (alle Wege dorthin sind ausgeblendet) [ansicht-rs-sicher]
     clearTimeout(saveTimer); saveTimer = null;
     if (undoFn) undoWeg(); // „Rückgängig“ eines vorher gelöschten Vorgangs holte sonst alles zurück, ohne PIN unverschlüsselt (Prüfkette Ordner 13.12.2026)
     if (alle) tresor.allesLoeschen(); else Vorgaenge.DATEN.forEach(function (k) { Store.remove(k); });
@@ -5088,7 +5100,9 @@
         i.focus();
       });
     });
-    var d = vgEl('details', 'vg-vergessen'); d.appendChild(vgEl('summary', null, t('vg.sperre.vergessen')));
+    // Ansicht für Ratsuchende: kein „PIN vergessen → Alles löschen“ (würde Lizenz und Ansicht löschen; Prüfer-Fund 13.12.2026). rsAusblenden hält
+    // das auch, wenn die Ansicht erst nach dem Sperrbildschirm gelesen wird. Test [ansicht-rs-sicher].
+    var d = vgEl('details', 'vg-vergessen'); d.id = 'vgVergessen'; d.hidden = !!rsAnsicht; d.appendChild(vgEl('summary', null, t('vg.sperre.vergessen')));
     d.appendChild(vgEl('p', null, t('vg.sperre.vergessen.t')));
     var wb = vgEl('button', 'btn ghost', t('vg.sperre.loeschen')); wb.type = 'button';
     // PIN vergessen: dasselbe Löschen wie „Alles auf diesem Gerät löschen“ (auch Fristen, Merker, Profi-Lizenz; Opus-Prüfung PR #337)
@@ -5856,7 +5870,8 @@
     FristenOrdner.init({
       t: tL, lang: function () { return lang; }, datum: function (d) { return Fmt.datum(d, lang); }, roh: StoreRoh, neu: ordnerRender,
       alle: function () { return friAlle(false); }, // Anzeige: in der Ansicht für Ratsuchende nur der geöffnete Vorgang (rsSicht)
-      geraetAlle: function () { return friAlle(true); }, // nur für die Erinnerungen auf dem Handy (Texte ohne Namen): alle Vorgänge des Geräts
+      geraetAlle: function () { return friAlle(true); },
+      nurLesen: function () { return !!rsAnsicht; }, // Ansicht für Ratsuchende: kein Erinnerungs-Schalter // nur für die Erinnerungen auf dem Handy (Texte ohne Namen): alle Vorgänge des Geräts
       mitteilung: function () { return NATIVE ? plug('LocalNotifications') : null; }, // Erinnerung auf dem Handy (nur App, freiwillig)
       ablauf: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a && a.ablauf ? new Date(a.ablauf) : null; },
       oeffneVorgang: vgOeffnen,
@@ -6174,6 +6189,7 @@
     Weitergabe.importInit({
       t: t, bereit: function () { return !!(tresor && tresor.bereit()); },
       importieren: function (name, daten) {
+        if (rsAnsicht) return null; // Verteidigung in der Tiefe: kein neuer Vorgang in der Ansicht für Ratsuchende
         flush(); var weg = VAR_PFLEGE ? varImport(daten) : false; // SoLo Pflege & Rente: Teile ohne Gegenstück nicht übernehmen (varImport)
         // Start: Teile ausgeblendeter Bereiche (Haushalt, Schulden, Pfändung, Ausziehen) nie unsichtbar speichern; die Vorschau sagt „wird nicht übernommen“ [wg-unsichtbar]
         if (!VAR_PFLEGE && daten) umfangDatenSchluessel().forEach(function (k) { delete daten[k]; });
@@ -6184,6 +6200,8 @@
       oeffnen: function (id) { vgOeffnen(id); },
       beratung: function () { return !!beratung; }, // Beratungsmodus: Kasten heißt „Von Ratsuchenden bekommen“ (2-W1)
       teilSichtbar: kwTeilSichtbar,
+      importAus: function () { return !!rsAnsicht; }, // Ansicht für Ratsuchende: kein Empfang („Öffnen mit“ meldet es kurz)
+      hinweis: function (text) { try { window.alert(text); } catch (e) {} },
       fotoWeg: function () { if (androidApp() && window.Klient) Klient.fotosAufraeumen(plug('Filesystem')); }, // Foto vom QR-Code (Android) nach dem Lesen löschen
       // Fristen wie beim Laden prüfen (src/fristen.js normiere): Unbekanntes fällt weg; „Erinnerung beim Öffnen“ gilt dann wie für eigene Fristen
       fristen: function (obj) { try { return JSON.stringify(window.FristenOrdner ? FristenOrdner.normiere(obj) : { v: 1, e: [] }); } catch (e) { return null; } }

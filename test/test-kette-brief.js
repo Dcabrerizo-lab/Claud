@@ -3,7 +3,7 @@
 // Briefarten: Mitwirkung, Anhörung, Einladung/Termin, Mahnbescheid, Inkasso, Kostensenkung, Betriebskosten, Rente, Formular (Foto-Texte aus
 // test/fotos-mlkit-lage/). Eingebaute Fehler und Gegenproben: zwei Anhörungen verschiedener Stellen am selben Tag (beide bleiben),
 // Brief ohne Datum (Datum fehlt, kein geratener Tag), Frist an Feiertag (Dauer → nächster Werktag, fester Tag bleibt), Termin in der
-// Vergangenheit, eigene Frist mit vergangenem Tag (abgelehnt), Erledigt/Später/Entfernen, Arabisch.
+// Vergangenheit, eigene Frist mit vergangenem Tag (Rückfrage: Nein → Fehler am Feld, Ja → gemerkt; [fri-vergangen-frage]), Erledigt/Später/Entfernen, Arabisch.
 // Funde der Prüfung Prozessketten 13.12.2026: [kette-brief] F1 Frist ohne Stelle (Dublette, „Termin bei Stelle“), F2 eigene Frist in der Vergangenheit.
 // Aufruf: node test/test-kette-brief.js
 'use strict';
