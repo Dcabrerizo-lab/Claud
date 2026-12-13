@@ -3843,7 +3843,7 @@
    "id": "qt-grundregeln",
    "bereich": "Rechnen/Recht",
    "pruefung": "Grundregeln über Zufallsfälle: Ergebnis (Leistung, Einstufung, Beträge) in jeder Sprache gleich; ganzer Vorgang durch die Weitergabe hin und zurück unverändert; Bescheid = eigene Rechnung ergibt nie eine Abweichung, ein gekürzter Betrag immer eine; jeder Widerspruch hat Bescheiddatum, Empfänger, Absender, Datum und nie eine leere Begründungsliste",
-   "herkunft": "Qualitätstor (CLAUDE.md, „Prozessketten statt nur Bausteine“, David 13.12.2026); Regeltests bei jeder Änderung (test/listen/regeln.txt); sonntags groß in mutation-ablaeufe.yml. Teil (c) Bescheid-Prüfung wartet auf claude/kette-bescheid (WARTET_AUF_KETTE_BESCHEID)",
+   "herkunft": "Qualitätstor (CLAUDE.md, „Prozessketten statt nur Bausteine“, David 13.12.2026); Regeltests bei jeder Änderung (test/listen/regeln.txt); sonntags groß in mutation-ablaeufe.yml. Teil (c) Bescheid-Prüfung scharf seit dem Merge von claude/kette-bescheid",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [

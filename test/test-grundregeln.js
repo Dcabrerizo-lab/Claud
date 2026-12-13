@@ -7,12 +7,13 @@
 //  (c) Bescheid-Prüfung (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter): Bescheid = eigene Rechnung → nie eine
 //      Abweichung, kein Grund für einen Widerspruch; ein Betrag gekürzt → immer eine Abweichung.
 //      Hängt von der Korrektur im Zweig claude/kette-bescheid ab (test/test-kette-bescheid.js): solange WARTET_AUF_KETTE_BESCHEID = true,
-//      meldet dieser Teil Funde nur als Warnung. NACH DEM MERGE auf false stellen.
+//      meldete dieser Teil Funde nur als Warnung (seit dem Merge: false, Funde sind rot).
 //  (d) Widerspruch (erweiterungen/widerspruch.js, alle Arten, Privat = fristwahrend ohne Begründung, Profi = mit Punkten): immer Bescheiddatum,
 //      Empfänger, Absender und Datum (oder sichtbarer Platzhalter), nie eine leere Begründungsliste und nie ein leerer Punkt.
 // Aufruf: node test/test-grundregeln.js [Anzahl je Teil, Standard 30] (GRUNDREGELN_SEED für einen anderen Startwert)
 'use strict';
-const WARTET_AUF_KETTE_BESCHEID = true;
+// Scharf seit 13.12.2026: claude/kette-bescheid ist in diesem Stand (über claude/weitergabe-rueckweg) zusammengeführt
+const WARTET_AUF_KETTE_BESCHEID = false;
 const fs = require('fs');
 const path = require('path');
 const { JSDOM, VirtualConsole } = require('jsdom');

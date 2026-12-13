@@ -104,7 +104,7 @@ Auftrag David: Qualitätstor Punkte 3 und 9 (CLAUDE.md). Alles läuft auf GitHub
 | Grundregeln | `test/test-grundregeln.js` [`grundregeln`]: Regeln, die für jeden Zufallsfall gelten (Sprache egal, Weitergabe hin und zurück, Bescheid = eigene Rechnung, Widerspruch vollständig) | jede Änderung 30 Fälle je Teil (`test/listen/regeln.txt`); sonntags 300 |
 | Mutationstest Abläufe (Punkt 3) | `tools/mutation-ablaeufe.js`: baut Fehler in `src/weitergabe.js`, `src/klient.js`, `erweiterungen/vorschau.js`, `erweiterungen/widerspruch.js`, `src/fristen.js`, `src/vorgaenge.js` (Vergleiche umkehren, Bedingungen negieren, `&&`/`\|\|`, Werte vertauschen), baut neu, lässt die Ablauf-Tests laufen (`test-kette-*`, `test-weitergabe-*`, Zufallsreisen, Grundregeln). Quote = entdeckt / geprüft, Überlebende mit Datei:Zeile | sonntags und auf Knopfdruck (`mutation-ablaeufe.yml`, 4 Teile, 64 Fehler, Startwert = Laufnummer); Issue `pruefung-mutation-ablaeufe` bei Quote unter 90 % |
 
-**Nach dem Merge von `claude/kette-bescheid`:** in `test/test-grundregeln.js` `WARTET_AUF_KETTE_BESCHEID` auf `false` stellen (Teil c wird dann rot statt Warnung).
+**Teil (c) Bescheid-Prüfung** ist scharf (`WARTET_AUF_KETTE_BESCHEID = false`, seit `claude/kette-bescheid` zusammengeführt ist): ein Fund ist rot.
 **Überlebende Mutation abarbeiten:** Ablauf-Test ergänzen, der genau diesen Fehler merkt (oder als gleichwertig begründen, z. B. reine Ausgabe in der Konsole); jeder Fund wird Test + Katalogeintrag.
 
 ## Rest-Prüfauftrag für Prüf-Agenten
