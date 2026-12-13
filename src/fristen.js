@@ -23,6 +23,9 @@
 //   Kurzform (z. B. Kostensenkung): { art, datum, titel, stelle, quelle, notiz }: datum = Tag der Frist aus dem Brief ('JJJJ-MM-TT', „Fest“).
 //     Eine unbekannte art (a–z, z. B. 'kostensenkung') wird als 'frist' mit freiem titel gespeichert; Dublettenschutz über art + datum.
 //     notiz: kurzer Text (höchstens 200 Zeichen), nur als Text angezeigt.
+//     tk / nk: Textschlüssel statt titel / notiz (Zweitprüfung 13.12.2026): Texte, die die App selbst erzeugt, werden sprachneutral
+//     gespeichert und erst beim Anzeigen in der aktuellen Sprache beschriftet (sonst sähe eine Beratungsstelle nach der Weitergabe den
+//     Titel z. B. auf Arabisch). Nur Schlüssel aus TK_ERLAUBT / NK_ERLAUBT (Schutz vor fremden Dateien), alles andere wird verworfen.
 //   eintrag = { art: 'wid'|'klage' (Klage gegen Widerspruchsbescheid)|'mit'|'anh'|'zahl'|'mb'|'vb'|'termin'|'frist'|'eigen', stelle: 'jc'|'sa'|'wg'|'fk'|'pk'|'vm'|'gericht'|'andere',
 //               titel: (nur bei 'eigen', höchstens 60 Zeichen), bis: 'JJJJ-MM-TT' (fester Tag aus dem Brief, wird nie verschoben),
 //               basis: { datum, erhalten, zugang, frist: '1M'|'2W'|'14T', abBrief: true (Frist läuft ab Briefdatum) } (zum Rechnen), quelle: 'brief'|'bescheid'|… (a–z),
@@ -36,6 +39,35 @@ var FristenOrdner = (function () {
   function wieWid(a) { return a === 'wid' || a === 'klage'; }
   var STELLEN = ['jc', 'sa', 'wg', 'fk', 'pk', 'vm', 'gericht', 'andere'];
   var WORTE = ['fest', 'gerechnet', 'ungefaehr', 'offen'];
+  // Erlaubte Textschlüssel für tk (Titel) und nk (Notiz). Neue Schlüssel hier eintragen (und in ALT_TEXTE, falls es schon
+  // gespeicherte Einträge mit übersetztem Text gibt).
+  var TK_ERLAUBT = ['el.ks.titel', 'el.ks.titelHeiz'], NK_ERLAUBT = ['el.ks.tun.belege.t'];
+  // Umstellung alter Einträge: bis 13.12.2026 speicherte die Kostensenkung (erweiterungen/kostensenkung.js) Titel und Notiz als Text in
+  // der App-Sprache. Stand der Übersetzungen am 13.12.2026 (alle 13 Sprachen, Sie-Form, Einfache Sprache; aus src/lang/**). Fester
+  // Stand mit Absicht: neue Einträge speichern nur noch Schlüssel, spätere Textänderungen betreffen die Umstellung nicht.
+  var ALT_TEXTE = {
+    'el.ks.titel': ['Aufforderung, die Wohnkosten zu senken', 'Das Amt sagt: Deine Wohnung kostet zu viel', 'Das Amt sagt: Ihre Wohnung kostet zu viel',
+      'Request to lower your housing costs', 'مطالبة بخفض تكاليف السكن', 'درخواست کاهش هزینه‌های مسکن', 'Demande de réduire tes frais de logement',
+      'Demande de réduire vos frais de logement', 'Wezwanie do obniżenia kosztów mieszkania', 'د استوګنې د لګښتونو د کمولو غوښتنه',
+      'Solicitare de a reduce costurile locuinței', 'Требование снизить расходы на жильё', 'Codsi ah in la dhimo kharashka guriga',
+      'Konut masraflarını düşürme talebi', 'Вимога знизити витрати на житло'],
+    'el.ks.titelHeiz': ['Aufforderung, die Heizkosten zu senken', 'Das Amt sagt: Deine Heizkosten sind zu hoch', 'Das Amt sagt: Ihre Heizkosten sind zu hoch',
+      'Request to lower your heating costs', 'مطالبة بخفض تكاليف التدفئة', 'درخواست کاهش هزینه‌های گرمایش', 'Demande de réduire tes frais de chauffage',
+      'Demande de réduire vos frais de chauffage', 'Wezwanie do obniżenia kosztów ogrzewania', 'د تودوخې د لګښتونو د کمولو غوښتنه',
+      'Solicitare de a reduce costurile de încălzire', 'Требование снизить расходы на отопление', 'Codsi ah in la dhimo kharashka kululaynta',
+      'Isınma masraflarını düşürme talebi', 'Вимога знизити витрати на опалення'],
+    'el.ks.tun.belege.t': ['Bemühungen belegen:', 'Schreib alles auf, was du tust.', 'Schreiben Sie alles auf, was Sie tun.', 'Document your efforts:',
+      'وثّق جهودك:', 'تلاش‌هایتان را ثبت کنید:', 'Prouver tes démarches :', 'Prouver vos démarches :', 'Udokumentuj starania:',
+      'Proszę udokumentować starania:', 'خپلې هڅې ثبت کړئ:', 'Dovedește eforturile:', 'Dovediți eforturile:', 'Подтверди свои усилия:',
+      'Подтвердите свои усилия:', 'Caddee dadaalkaaga:', 'Çabalarını belgele:', 'Çabalarınızı belgeleyin:', 'Підтвердь свої зусилля:',
+      'Підтвердьте свої зусилля:']
+  };
+  // Gespeicherter Text → Schlüssel aus der Liste, wenn er genau einer alten Übersetzung entspricht; sonst null (Text bleibt unverändert)
+  function altSchluessel(text, liste) {
+    if (!text) return null;
+    for (var i = 0; i < liste.length; i++) if ((ALT_TEXTE[liste[i]] || []).indexOf(text) >= 0) return liste[i];
+    return null;
+  }
   var MAX = 50, TITEL_MAX = 60, NOTIZ_MAX = 200, ERLEDIGT_TAGE = 30, BALD = 7, VORBEI = 14;
 
   // ---------- Rechenkern (Daten immer 'JJJJ-MM-TT', ohne Uhrzeit) ----------
@@ -175,6 +207,13 @@ var FristenOrdner = (function () {
     if (b.abBrief === true && (e.art === 'mit' || e.art === 'anh')) e.basis.abBrief = true;
     if (b.post === 3 && wieWid(e.art)) e.basis.post = 3; // Landesbehörde: vorsichtig 3 Tage (bekanntgabe)
     var notiz = textSauber(x.notiz, NOTIZ_MAX); if (notiz) e.notiz = notiz;
+    // Textschlüssel (sprachneutral) nur aus den festen Listen; ein alter Text, der genau einer Übersetzung entspricht, wird zum Schlüssel
+    if (e.art === 'frist') {
+      var tk = TK_ERLAUBT.indexOf(x.tk) >= 0 ? x.tk : altSchluessel(e.titel, TK_ERLAUBT);
+      if (tk) { e.tk = tk; e.titel = ''; }
+    }
+    var nk = NK_ERLAUBT.indexOf(x.nk) >= 0 ? x.nk : altSchluessel(e.notiz, NK_ERLAUBT);
+    if (nk) { e.nk = nk; delete e.notiz; }
     if (typeof x.schluessel === 'string' && /^[a-z0-9-]{1,40}$/.test(x.schluessel)) e.schluessel = x.schluessel;
     if (e.art === 'eigen' && !e.titel) return null;
     var r = rechne(e); e.bis = r.bis; e.wort = r.wort;
@@ -205,7 +244,7 @@ var FristenOrdner = (function () {
     if (e.schluessel) return 'k|' + e.schluessel;
     var b = e.basis || {};
     var wann = e.bis || ('o' + (b.datum || '') + '/' + (b.zugang || '') + '/' + (b.erhalten || '') + '/' + (b.frist || ''));
-    return e.art + '|' + (e.stelle || '') + '|' + (e.titel ? e.titel.toLowerCase() + '|' : '') + wann;
+    return e.art + '|' + (e.stelle || '') + '|' + (e.tk ? 'tk:' + e.tk + '|' : e.titel ? e.titel.toLowerCase() + '|' : '') + wann;
   }
   // Auswahl für den Hinweis beim Öffnen: offen, nicht „später“, endet in 0–7 Tagen oder seit 1–14 Tagen abgelaufen
   // Sortiert: früheres Ende zuerst (abgelaufen vor heute vor morgen), bei gleichem Tag „Fest“ zuerst.
@@ -255,7 +294,11 @@ var FristenOrdner = (function () {
     if (n === -1) return t('fri.rest.gestern');
     return n > 1 ? t('fri.rest.tage', { n: String(n) }) : t('fri.rest.vorbei', { n: String(-n) });
   }
+  // Text zu einem gespeicherten Textschlüssel (tk/nk) in der aktuellen Sprache; fehlt die Übersetzung (t liefert den Schlüssel), null
+  function schluesselText(k) { var s = k ? t(k) : ''; return s && s !== k ? s : null; }
+  function notizVon(e) { return (e.nk && schluesselText(e.nk)) || e.notiz || ''; }
   function titelVon(e) {
+    if (e.art === 'frist' && e.tk) { var st = schluesselText(e.tk); if (st) return st; }
     if (e.art === 'eigen' || (e.art === 'frist' && e.titel)) return e.titel;
     // Rechtsweg je Stelle: Wohngeld Verwaltungsrechtsweg (Widerspruch § 70 VwGO, je Land abgeschafft: dann Klage, § 68 Abs. 1 Satz 2, § 74 VwGO);
     // Brief ohne bekannte Stelle: Widerspruch, Einspruch (Kindergeld, § 355 AO) oder Klage. Die App legt sich dann nicht auf ein Wort fest.
@@ -437,7 +480,7 @@ var FristenOrdner = (function () {
     z.appendChild(w); z.appendChild(el('span', 'small muted fri-wort-t', ' ' + t('fri.wort.' + e.wort + '.t'))); art.appendChild(z); // Abzeichen gleich erklärt (UX-Audit B)
     if (e.art !== 'eigen') art.appendChild(el('p', 'small', t(widOffen(e) ? 'fri.wid.offen' : 'fri.art.' + e.art + '.t')));
     if (e.art === 'wid' && e.stelle === 'wg') art.appendChild(el('p', 'small', t('fri.wid.wg')));
-    if (e.notiz) art.appendChild(el('p', 'small fri-notiz', e.notiz)); // nur als Text
+    var nz = notizVon(e); if (nz) art.appendChild(el('p', 'small fri-notiz', nz)); // nur als Text
     var ab = ctx.ablauf ? ctx.ablauf() : null;
     if (ab && e.bis) { var abTag = ab.getFullYear() + '-' + zwei(ab.getMonth() + 1) + '-' + zwei(ab.getDate()); if (abTag < e.bis) art.appendChild(el('p', 'small warn', t('fri.vorgangWeg', { datum: datumText(abTag), bis: datumText(e.bis) }))); }
     if (e.art !== 'eigen') {
@@ -785,6 +828,7 @@ var FristenOrdner = (function () {
     bekanntgabe: bekanntgabe, zugangEinfach: zugangEinfach, rechne: rechne, widerspruch: widerspruch, faellig: faellig, ausBrief: ausBrief,
     dauerAusText: dauerAusText, zeigen: zeigen, spaeterTag: spaeterTag, schluessel: schluessel, normiere: normiere, eintragSauber: eintragSauber,
     ARTEN: ARTEN, STELLEN: STELLEN, WORTE: WORTE, MAX: MAX, TITEL_MAX: TITEL_MAX, pushTermine: pushTermine,
+    TK_ERLAUBT: TK_ERLAUBT, NK_ERLAUBT: NK_ERLAUBT, titelVon: titelVon, notizVon: notizVon, // sprachneutrale Texte (Tests)
     // Oberfläche
     speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, zuruecksetzen: zuruecksetzen, render: render, stand: stand, offeneTexte: offeneTexte, startHinweis: startHinweis,
     neu: function () { if (bereit()) neuZeichnen(); },

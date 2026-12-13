@@ -132,9 +132,11 @@ const KostensenkungHilfe = (function () {
         const v = inp.value;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { datumFehler(); return; }
         if (typeof window !== 'undefined' && window.Bausteine) window.Bausteine.feldOk(inp);
-        // Notiz nur ein kurzer Titel; Beginn und Länge der Frist legt das Amt fest, die App rechnet nichts aus
+        // Notiz nur ein kurzer Titel; Beginn und Länge der Frist legt das Amt fest, die App rechnet nichts aus.
+        // Titel und Notiz als Textschlüssel (tk, nk), nicht als übersetzter Text: sprachneutral gespeichert, beschriftet wird erst beim
+        // Anzeigen in der aktuellen Sprache (Weitergabe an eine Beratungsstelle mit anderer App-Sprache, Zweitprüfung 13.12.2026)
         try {
-          Promise.resolve(FO.hinzu({ art: 'kostensenkung', datum: v, titel: t(a.titel), stelle: ks.traeger, quelle: 'brief', notiz: t('el.ks.tun.belege.t') }))
+          Promise.resolve(FO.hinzu({ art: 'kostensenkung', datum: v, tk: a.titel, stelle: ks.traeger, quelle: 'brief', nk: 'el.ks.tun.belege.t' }))
             // hinzu() gibt 'neu', 'da' (schon gemerkt) oder false zurück
             .then((r) => {
               if (r === 'da') fm.textContent = t('el.ks.frist.da');

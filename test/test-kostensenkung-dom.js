@@ -120,6 +120,8 @@ setTimeout(() => {
       setTimeout(() => {
         check('[ks] Teilen/Drucken sichtbar, sobald das Schreiben da ist', !d2.querySelector('.el-ks .schreiben-aus').hidden);
         check('[ks] Frist übergeben', gemerkt.length === 1 && gemerkt[0].datum === '2027-05-31' && gemerkt[0].art === 'kostensenkung' && gemerkt[0].stelle === 'jc', gemerkt);
+        // Sprachneutral (Zweitprüfung 13.12.2026): Textschlüssel statt übersetztem Text
+        check('[ks] Frist mit Textschlüsseln statt Text', gemerkt[0] && gemerkt[0].tk === 'el.ks.titel' && gemerkt[0].nk === 'el.ks.tun.belege.t' && !('titel' in gemerkt[0]) && !('notiz' in gemerkt[0]), gemerkt);
         check('[ks] Frist gespeichert gemeldet', /Gespeichert/.test(d2.querySelector('.el-ks-frist [role=status]').textContent));
         $2('ks-frist-datum').value = ''; klick(w2, $2('ks-frist'));
         const fe = $2('ks-frist-datum-fehler'); // Fehler am Feld nach GOV.UK (src/bausteine.js): rot, über dem Feld, aria-invalid, aria-describedby
