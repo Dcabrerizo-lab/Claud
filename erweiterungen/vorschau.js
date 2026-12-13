@@ -1610,7 +1610,9 @@ Ergebnis: Pflegegrad 2`;
       // unter den Kennungen der eigenen Felder liefert, ist der Betrag des Bescheids und kommt in das Bescheid-Feld daneben.
       if (r && r.felder) {
         const um = (id) => AUS_BESCHEID[id] || id;
-        r = Object.assign({}, r, { felder: Object.fromEntries(Object.entries(r.felder).map(([id, v]) => [um(id), v])), unsicher: (r.unsicher || []).map(um) });
+        // Herkunft und abgeleitete Werte wandern mit (sonst stünde die Zeile unter dem leeren eigenen Feld, das Bescheid-Feld ohne Herkunft/Markierung)
+        r = Object.assign({}, r, { felder: Object.fromEntries(Object.entries(r.felder).map(([id, v]) => [um(id), v])), unsicher: (r.unsicher || []).map(um),
+          abgeleitet: (r.abgeleitet || []).map(um), herkunft: r.herkunft ? Object.fromEntries(Object.entries(r.herkunft).map(([id, v]) => [um(id), v])) : r.herkunft });
       }
       for (const q of Object.keys(ERK)) erkFertig(q, q !== { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art]);
       let n = 0;
@@ -1749,7 +1751,12 @@ Ergebnis: Pflegegrad 2`;
       // Herkunft je Feld (Datum unter der Feld-ID des Datums); nicht sicher gelesene leere Felder nur beim Foto
       const hkZeilen = Object.assign({}, (r && r.herkunft) || {}); if (datumId && hkZeilen.datum) hkZeilen[datumId] = hkZeilen.datum;
       const hkOffen = quelle && quelle.foto && r ? (r.unsicher || []).filter((id) => !(r.felder && r.felder[id] != null)) : [];
-      if (teil) erkMarke(teil, quelle && quelle.foto && r ? unsichereFelder(art, r, quelle) : null, { zeilen: hkZeilen, offen: hkOffen });
+      // Abgeleitete Werte (r.abgeleitet: von SoLo aus zwei gelesenen Beträgen gerechnet, Herkunft = die Rechnung) immer „Bitte prüfen“,
+      // auch bei PDF und eingefügtem Text (Fehlerart „abgeleiteter Wert ohne Markierung“, Opus-Prüfung 13.12.2026)
+      let unsich = quelle && quelle.foto && r ? unsichereFelder(art, r, quelle) : null;
+      const abg = r && r.abgeleitet ? r.abgeleitet.filter((id) => r.felder && r.felder[id] != null) : [];
+      if (abg.length) { unsich = new Set(unsich || []); abg.forEach((id) => unsich.add(id)); }
+      if (teil) erkMarke(teil, unsich, { zeilen: hkZeilen, offen: hkOffen });
       const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
       ({ jc: zeigeBescheid, sa: zeigeGSA, wg: zeigeWG, fk: zeigeKiZ, vm: zeigeNK }[art] || (() => {}))();
       return n;

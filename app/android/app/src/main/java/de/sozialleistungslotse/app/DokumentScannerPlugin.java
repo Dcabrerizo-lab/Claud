@@ -46,10 +46,75 @@ public class DokumentScannerPlugin extends Plugin {
     private ActivityResultLauncher<IntentSenderRequest> starter;
     private PluginCall offen;
 
+    /**
+     * Aufräumen (Opus-Prüfung 13.12.2026): Der Scanner legt die Seiten im Cache der App ab (Ordner der Play-Dienste-Bibliothek). Beendet sich
+     * die App, bevor src/app.js sie gelesen und gelöscht hat (Absturz, Wischen aus dem App-Wechsler), blieben sie dort liegen. Darum werden die
+     * Seiten gleich nach dem Scan in einen eigenen Ordner verschoben, und dieser Ordner sowie der Scanner-Ordner werden beim Laden des Plugins
+     * (App-Start), vor jedem Scan und nach dem Lesen (aufraeumen) geleert.
+     */
+    private static final String ORDNER = "solo-scan";
+    /** Ablage der ML-Kit-Scanner-Oberfläche im Cache der App (falls vorhanden; nur leeren, nie lesen). */
+    private static final String[] SCANNER_ORDNER = { "mlkit_docscan_ui_client" };
+
+    private java.io.File ordner() { return new java.io.File(getContext().getCacheDir(), ORDNER); }
+
+    private static void leeren(java.io.File d) {
+        java.io.File[] liste = d.listFiles();
+        if (liste == null) return;
+        for (java.io.File f : liste) {
+            if (f.isDirectory()) leeren(f);
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
+        }
+    }
+
+    private void allesLeeren() {
+        try {
+            leeren(ordner());
+            for (String n : SCANNER_ORDNER) leeren(new java.io.File(getContext().getCacheDir(), n));
+        } catch (Throwable ignored) { /* Aufräumen darf nie den Scan verhindern */ }
+    }
+
     @Override
     public void load() {
         // Muss vor dem Start der Activity registriert sein; Capacitor lädt Plugins in MainActivity.onCreate (Bridge-Aufbau).
         starter = getActivity().registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(), this::ergebnis);
+        allesLeeren(); // Reste eines abgebrochenen Laufs
+    }
+
+    /** Nach dem Lesen (src/app.js fotoText): alle Seiten löschen, zusätzlich zum Löschen jeder einzelnen Datei. */
+    @PluginMethod
+    public void aufraeumen(PluginCall call) {
+        allesLeeren();
+        call.resolve();
+    }
+
+    /** Seite in den eigenen Ordner verschieben (file://) bzw. kopieren (content://) und das Original löschen; Ergebnis: file://-Adresse oder null. */
+    private String uebernehmen(Uri u, int nr) {
+        java.io.File ziel = new java.io.File(ordner(), "seite-" + System.currentTimeMillis() + "-" + nr + ".jpg");
+        try {
+            if ("file".equals(u.getScheme()) && u.getPath() != null) {
+                java.io.File q = new java.io.File(u.getPath());
+                if (q.renameTo(ziel)) return Uri.fromFile(ziel).toString();
+            }
+            try (java.io.InputStream in = getContext().getContentResolver().openInputStream(u);
+                 java.io.OutputStream out = new java.io.FileOutputStream(ziel)) {
+                if (in == null) throw new java.io.IOException("Seite nicht lesbar"); // catch unten löscht die angelegte Datei
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            try {
+                if ("file".equals(u.getScheme()) && u.getPath() != null) //noinspection ResultOfMethodCallIgnored
+                    new java.io.File(u.getPath()).delete();
+                else getContext().getContentResolver().delete(u, null, null);
+            } catch (Throwable ignored) { /* Original liegt im Scanner-Ordner; der wird beim nächsten Leeren mit entfernt */ }
+            return Uri.fromFile(ziel).toString();
+        } catch (Throwable e) {
+            //noinspection ResultOfMethodCallIgnored
+            ziel.delete();
+            return null;
+        }
     }
 
     /** Nur für die Fehlersuche (Gerätetest, Fototest): Play-Dienste vorhanden? Lädt nichts nach und startet keinen Scanner. */
@@ -68,6 +133,7 @@ public class DokumentScannerPlugin extends Plugin {
         if (starter == null) { call.reject("Scanner nicht verfügbar", "NICHT_VERFUEGBAR"); return; }
         int status = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(getContext());
         if (status != ConnectionResult.SUCCESS) { call.reject("Google Play-Dienste fehlen (" + status + ")", "NICHT_VERFUEGBAR"); return; }
+        allesLeeren(); // vor jedem Scan: nichts vom vorigen Brief
         int seiten = Math.max(1, Math.min(MAX_SEITEN, call.getInt("seiten", MAX_SEITEN)));
         GmsDocumentScannerOptions opt = new GmsDocumentScannerOptions.Builder()
             .setGalleryImportAllowed(false)
@@ -97,14 +163,20 @@ public class DokumentScannerPlugin extends Plugin {
 
     private void ergebnis(ActivityResult res) {
         if (offen == null) return;
-        if (res.getResultCode() == Activity.RESULT_CANCELED) { fertig(null, "canceled", "ABGEBROCHEN"); return; }
+        if (res.getResultCode() == Activity.RESULT_CANCELED) { allesLeeren(); fertig(null, "canceled", "ABGEBROCHEN"); return; }
         GmsDocumentScanningResult r = res.getResultCode() == Activity.RESULT_OK ? GmsDocumentScanningResult.fromActivityResultIntent(res.getData()) : null;
         if (r == null || r.getPages() == null || r.getPages().isEmpty()) { fertig(null, "Scanner ohne Ergebnis", "NICHT_VERFUEGBAR"); return; }
         JSArray seiten = new JSArray();
+        //noinspection ResultOfMethodCallIgnored
+        ordner().mkdirs();
+        int nr = 0;
         for (GmsDocumentScanningResult.Page p : r.getPages()) {
             Uri u = p.getImageUri();
-            if (u != null) seiten.put(u.toString());
+            if (u == null) continue;
+            String eigen = uebernehmen(u, ++nr);
+            if (eigen != null) seiten.put(eigen);
         }
+        if (seiten.length() == 0) { allesLeeren(); fertig(null, "Seiten nicht übernommen", "FEHLER"); return; }
         JSObject o = new JSObject();
         o.put("seiten", seiten);
         fertig(o, null, null);

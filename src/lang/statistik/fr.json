@@ -1,5 +1,5 @@
 {
- "st.schalter": "Statistiques anonymes",
+ "st.schalter": "Statistiques sans noms (totaux mensuels)",
  "st.schalter.t": "Compte uniquement des chiffres par mois pour le bilan annuel du service de conseil : entretiens, prestations vérifiées, langues, types de courrier, demandes, recours et transmissions. Jamais de noms, dates de naissance, montants, codes postaux ni texte. Les chiffres restent chiffrés sur cet appareil. Par défaut : désactivé.",
  "st.h": "Voir et exporter les statistiques",
  "st.jahr": "Année",

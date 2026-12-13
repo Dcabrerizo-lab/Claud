@@ -83,13 +83,25 @@ public class DokumentScannerPlugin: CAPPlugin, CAPBridgedPlugin, VNDocumentCamer
     public let jsName = "DokumentScanner"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "scannen", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "pruefen", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "pruefen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "aufraeumen", returnType: CAPPluginReturnPromise)
     ]
     private var offen: CAPPluginCall?
     private var maxSeiten = 20
 
     /// Eigener Ordner im temporären Speicher; wird vor jedem Scan geleert (Reste eines abgebrochenen Laufs).
     private var ordner: URL { FileManager.default.temporaryDirectory.appendingPathComponent("solo-scan", isDirectory: true) }
+
+    /// Beim Start der App: Seiten eines Laufs, der vor dem Löschen abgebrochen ist (App beendet, Absturz), sofort wegräumen (Opus-Prüfung 13.12.2026).
+    override public func load() {
+        try? FileManager.default.removeItem(at: ordner)
+    }
+
+    /// Nach dem Lesen (src/app.js fotoText): alle Seiten des Scans löschen, zusätzlich zum Löschen jeder einzelnen Datei.
+    @objc func aufraeumen(_ call: CAPPluginCall) {
+        try? FileManager.default.removeItem(at: ordner)
+        call.resolve()
+    }
 
     @objc func pruefen(_ call: CAPPluginCall) {
         call.resolve(["verfuegbar": VNDocumentCameraViewController.isSupported])
