@@ -6,7 +6,11 @@ for (const d of ['', 'site/', 'docs/']) {
   const a = R(d + 'datenschutz.html'), i = R(d + 'datenschutz-ios.html');
   ck(d + 'datenschutz.html: Verantwortlich David Cabrerizo y Polo, nicht Natascha', /<h2>Verantwortlich<\/h2>\s*<p>David Cabrerizo y Polo<br>/.test(a) && !/Natascha/.test(a));
   ck(d + 'datenschutz-ios.html: Verantwortlich Natascha Cabrerizo y Polo, nicht David', /<h2>Verantwortlich<\/h2>\s*<p>Natascha Cabrerizo y Polo<br>/.test(i) && !/David/.test(i));
-  ck(d + 'beide Fassungen sonst gleich (nur Name und Geltungsbereich verschieden)', a.replace(/David Cabrerizo y Polo/g, 'X').replace(/<p class="stand">.*<\/p>/, '') === i.replace(/Natascha Cabrerizo y Polo/g, 'X').replace(/<p class="stand">.*<\/p>/, ''));
+  // Einzige gewollte inhaltliche Abweichung (Fable gelb, Commit 255b83c6a, 13.12.2026): der Satz zum Dokument-Scanner der Google Play-Dienste
+  // steht nur in der Android-/Web-Erklärung (iPhone: Apple VisionKit, keine Play-Dienste). Er muss dort stehen und darf in iOS nicht stehen.
+  const NUR_ANDROID = ' Ausnahme: Der Dokument-Scanner auf Android gehört zu den Google Play-Diensten; ob diese dabei Diagnosedaten an Google senden, kann SoLo nicht abschalten (siehe unten).';
+  ck(d + 'Satz zu den Play-Diensten nur in der Android-Erklärung', a.includes(NUR_ANDROID) && !i.includes('Play-Diensten; ob diese dabei'));
+  ck(d + 'beide Fassungen sonst gleich (nur Name, Geltungsbereich und Play-Dienste-Satz verschieden)', a.replace(NUR_ANDROID, '').replace(/David Cabrerizo y Polo/g, 'X').replace(/<p class="stand">.*<\/p>/, '') === i.replace(/Natascha Cabrerizo y Polo/g, 'X').replace(/<p class="stand">.*<\/p>/, ''));
 }
 for (const f of ['datenschutz.html', 'site/datenschutz.html', 'docs/datenschutz.html', 'datenschutz-ios.html', 'site/datenschutz-ios.html', 'docs/datenschutz-ios.html']) {
   const x = R(f);
