@@ -37,6 +37,8 @@ var Antraege = (function () {
   // Bescheide nach Landes-VwVfG (Landesbehörde): Widerspruchsfrist vorsichtig mit 3 Tagen Postlauf (FristenOrdner.bekanntgabe, post: 3)
   var LAND_VWVFG = ['wbs', 'rundfunk'];
   var STELLE = { ggeld: 'jc', wohngeld: 'wg', kiz: 'fk', pflege: 'pk', pflegeplus: 'pk', gsa: 'sa', hlu: 'sa' };
+  // Leistungen mit Bescheid-Prüfung unter „Brief prüfen“ (erweiterungen/vorschau.js): Antrag → Teil der Prüfung
+  var PRUEF = { ggeld: 'jc', wohngeld: 'wg', kiz: 'fk', gsa: 'sa' };
 
   function gueltigerTag(s) { if (!RE_TAG.test(String(s || ''))) return false; var a = s.split('-').map(Number), d = new Date(Date.UTC(a[0], a[1] - 1, a[2])); return d.toISOString().slice(0, 10) === s; }
   function tagOderNull(s) { return gueltigerTag(s) ? s : null; }
@@ -207,6 +209,8 @@ var Antraege = (function () {
     if (e.s === 'ab' || e.s === 'wid') art.appendChild(untaetigEl(id, e, h));
     var btns = el('div', 'btns');
     if (e.s === 'vor' && ctx.mappe) btns.appendChild(knopfEl('btn klein', t('ant.mappe'), function () { ctx.mappe(id); }));
+    // Bescheid da: direkt zur Bescheid-Prüfung („Brief prüfen“ mit der passenden Stelle, Datum des Bescheids übernommen; Prozesstest 13.12.2026)
+    if (e.s === 'bescheid' && PRUEF[id] && ctx.bescheid) { var bp = knopfEl('btn primary klein ant-bescheid', t('ant.bescheid'), function () { ctx.bescheid(PRUEF[id], e.bescheid || null); }); btns.appendChild(bp); }
     var ab = knopfEl('btn ghost klein', t('ant.aendern'), function () { formEl(art, x, ab); });
     ab.setAttribute('aria-expanded', 'false'); ab.className += ' ant-aendern-btn';
     btns.appendChild(ab);

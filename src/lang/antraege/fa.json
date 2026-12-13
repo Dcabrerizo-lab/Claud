@@ -45,5 +45,6 @@
   "ant.mappe": "به پوشه درخواست",
   "ant.n.abschicken": "درخواست را بفرستید: {name}",
   "ant.n.nachfragen": "مدت زیادی است پاسخی نیامده: {name}",
-  "f.onlineLink": "باز کردن درخواست آنلاین"
+  "f.onlineLink": "باز کردن درخواست آنلاین",
+  "ant.bescheid": "بررسی تصمیم"
 }

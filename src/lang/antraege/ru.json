@@ -45,5 +45,6 @@
   "ant.mappe": "К папке с заявлениями",
   "ant.n.abschicken": "Отправить заявление: {name}",
   "ant.n.nachfragen": "Долго нет ответа: {name}",
-  "f.onlineLink": "Открыть онлайн-заявление"
+  "f.onlineLink": "Открыть онлайн-заявление",
+  "ant.bescheid": "Проверить решение"
 }

@@ -5483,8 +5483,9 @@
       var a = state['egArt' + i];
       return { betrag: betrag, plus: a === 'plus' ? true : a === 'basis' ? false : null, kinder: state.baby === 'da' ? Math.min(3, Math.max(1, Number(state.egKinder) || 1)) : 1 };
     };
-    var erw = [{ alter: alter, brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1) }];
-    if (state.adults === 2) erw.push({ alter: '', brutto: zahlOderLeer(state.ek2Brutto), netto: zahlOderLeer(state.ek2Netto), eg: egVon(2) });
+    // art: Art des Einkommens aus dem Check (lohn, rente, alg, …), damit die Bescheid-Prüfung Rente nicht als Lohn rechnet (Prozesstest 13.12.2026)
+    var erw = [{ alter: alter, brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1), art: state.ek1Art || '' }];
+    if (state.adults === 2) erw.push({ alter: '', brutto: zahlOderLeer(state.ek2Brutto), netto: zahlOderLeer(state.ek2Netto), eg: egVon(2), art: state.ek2Art || '' });
     var kinder = [], u6 = state.kidsU6 || 0, k14 = state.kids14 || 0, rest = Math.max(0, (state.kids || 0) - u6 - k14), i;
     for (i = 0; i < u6; i++) kinder.push({ alter: '', gruppe: 'u6' });
     for (i = 0; i < rest; i++) kinder.push({ alter: '', gruppe: state.kidsAlter ? '6bis13' : '' });
@@ -5772,7 +5773,9 @@
       empfaenger: function (id) { return ANTRAG[id] ? empfZeilen(id) : []; },
       absender: absender,
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
-      mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); }
+      mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); },
+      // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
+      bescheid: function (art, datum) { oeffneVon('briefe', false); briefOeffnen(art); if (datum && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum); }
     });
   }
   // Schulden-Liste (src/schulden.js): je Vorgang (lotse.schulden in Vorgaenge.DATEN), mit PIN verschlüsselt, kopiert und gelöscht.

@@ -3690,6 +3690,27 @@
    ],
    "stufe": 1,
    "hinweis": "Abdeckung wird zurzeit nur gemeldet (SCHWELLE in tools/landkarte.js = 0); für das Qualitätstor auf 100 stellen."
+  },
+  {
+   "id": "br-kette-bescheid",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Ganzer Ablauf Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; privat und Profi): eigene Angaben nie aus dem Bescheid, Abweichung benannt, Knopf „Bescheid prüfen“, Kinderalter aus dem Check, Prüffragen nicht im Widerspruch, alte Briefwerte geleert, Empfänger vollständig, Rente nicht als Lohn, Gegenprobe ohne erfundenen Grund",
+   "herkunft": "Prozesstest 13.12.2026 (Funde 1–4 und weitere, kb1–kb7); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-bescheid.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
   }
  ]
 }
