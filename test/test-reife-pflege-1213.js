@@ -33,7 +33,7 @@ const json = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
   check('[reife-vollmacht] Selbst geschrieben: keine Vollmacht im Brief', !/Vollmacht|Versicherte Person/.test(selbst), selbst);
   check('[reife-vollmacht] Für die gepflegte Person: „im Namen von …“, versicherte Person, Anlage, Unterschrift „für …“',
     /hiermit lege ich im Namen von Erika Muster, geb\. 01\.02\.1950 Widerspruch/.test(fuer) && /^Versicherte Person: Erika Muster, geb\. 01\.02\.1950$/m.test(fuer) &&
-    /^Anlage: Kopie der Vollmacht bzw\. des Betreuerausweises$/m.test(fuer) && /Petra Muster\nfür Erika Muster/.test(fuer), fuer);
+    /^Anlage: Kopie der Vollmacht bzw\. des Betreuerausweises \(Bestellungsurkunde\)$/m.test(fuer) && /Petra Muster\nfür Erika Muster/.test(fuer), fuer);
   const leer = W.text({ ...basis, vertreten: { person: '' } });
   check('[reife-vollmacht] Ohne Namen der gepflegten Person: Lücke zum Ausfüllen, kein erfundener Name', /im Namen von \[Name und Geburtsdatum der gepflegten Person\]/.test(leer), leer);
   const ue = W.text({ ...basis, ueberpruefung: true, vertreten: { person: 'Erika Muster' } });
@@ -140,7 +140,7 @@ const anzeige = (a, el) => { for (let e = el; e && e.nodeType === 1; e = e.paren
     a.$('pf-wid-mach').click(); await warte(30);
     const brief = a.$('pf-wid-text').value, frist = a.$('pf-frist').textContent;
     check(T('[reife-vollmacht] Vertretung: Brief „im Namen von …“, Anlage Vollmacht'), /im Namen von Erika Muster, geb\. 01\.02\.1950/.test(brief) && /Anlage: Kopie der Vollmacht/.test(brief) && /Versicherte Person: Erika Muster/.test(brief), brief);
-    check(T('[reife-vollmacht] Hinweis „Kopie der Vollmacht oder des Betreuerausweises“ unter dem Schreiben'), sie ? /Legen Sie eine Kopie der Vollmacht oder des Betreuerausweises bei\./.test(frist) : /Leg eine Kopie der Vollmacht oder des Betreuerausweises bei\./.test(frist), frist);
+    check(T('[reife-vollmacht] Hinweis „Kopie der Vollmacht oder des Betreuerausweises“ unter dem Schreiben'), sie ? /Legen Sie eine Kopie der Vollmacht oder des Betreuerausweises bei\. .*nach/.test(frist) : /Leg eine Kopie der Vollmacht oder des Betreuerausweises bei\. .*nach/.test(frist), frist);
     const felder = [...a.d.querySelectorAll('#pf-wid label, #pf-wid legend')].map((x) => x.textContent).join(' | ');
     check(T('[reife-vollmacht] Kein altes Feld „(oder der der gepflegten Person)“; Sie-Form in der Pflege-App'), !/oder der der gepflegten Person/.test(felder) && (!sie || !S.hatDu(felder + ' ' + frist)), felder);
     // 2. privat ohne Scan

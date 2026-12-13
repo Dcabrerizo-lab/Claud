@@ -125,7 +125,7 @@
   "h.schonGrund": "Zaten bir temel güvence yardımı alıyorsun",
   "h.butFolgt": "Başka bir yardımdan doğar",
   "h.butMoeglich": "Başka bir yardım onaylanırsa mümkün",
-  "h.rfMoeglich": "Grundsicherung gibi muafiyet sağlayan bir yardım onaylanırsa mümkün. Yalnızca Wohngeld muafiyet sağlamaz",
+  "h.rfMoeglich": "Grundsicherung gibi muafiyet sağlayan bir yardım onaylanırsa veya gelir az farkla aştığı için reddedilirse mümkün. Yalnızca Wohngeld muafiyet sağlamaz",
   "h.minEink": "Asgari gelire ulaşılmıyor",
   "n.kindergeld": "Çocuk parası",
   "n.wohngeld": "Kira yardımı",

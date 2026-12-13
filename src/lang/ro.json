@@ -125,7 +125,7 @@
   "h.schonGrund": "Primești deja o asigurare de bază",
   "h.butFolgt": "Rezultă dintr-o altă prestație",
   "h.butMoeglich": "Posibil dacă se aprobă o altă prestație",
-  "h.rfMoeglich": "Posibil dacă se aprobă o prestație care scutește, de exemplu Grundsicherung. Doar Wohngeld nu scutește",
+  "h.rfMoeglich": "Posibil dacă se aprobă o prestație care scutește, de exemplu Grundsicherung, sau dacă este refuzată doar la limită. Doar Wohngeld nu scutește",
   "h.minEink": "Venitul minim nu este atins",
   "n.kindergeld": "Alocație pentru copii",
   "n.wohngeld": "Ajutor pentru locuință",

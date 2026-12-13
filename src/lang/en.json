@@ -125,7 +125,7 @@
   "h.schonGrund": "You already receive a basic security benefit",
   "h.butFolgt": "Follows from another benefit",
   "h.butMoeglich": "Possible if another benefit is approved",
-  "h.rfMoeglich": "Possible if a benefit that exempts you, such as Grundsicherung, is approved. Wohngeld alone does not exempt you",
+  "h.rfMoeglich": "Possible if a benefit that exempts you, such as Grundsicherung, is approved or only narrowly refused. Wohngeld alone does not exempt you",
   "h.minEink": "Minimum income not reached",
   "n.kindergeld": "Child benefit",
   "n.wohngeld": "Housing benefit",

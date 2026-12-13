@@ -13,7 +13,7 @@ const Widerspruch = (function () {
   // „im Namen von“ (nicht „mit Vollmacht“): passt für Bevollmächtigte und für Betreuer, die gesetzliche Vertreter sind (§ 1823 BGB; Zweitprüfung 13.12.2026)
   const imNamen = (w) => (w.vertreten ? ` im Namen von ${vertrPerson(w)}` : '');
   function vertrKopf(z, w) { if (w.vertreten) z.push(`Versicherte Person: ${vertrPerson(w)}`); }
-  function vertrAnlage(z, w) { if (w.vertreten) { z.push('Anlage: Kopie der Vollmacht bzw. des Betreuerausweises'); z.push(''); } }
+  function vertrAnlage(z, w) { if (w.vertreten) { z.push('Anlage: Kopie der Vollmacht bzw. des Betreuerausweises (Bestellungsurkunde)'); z.push(''); } }
   function vertrUnterschrift(z, w, name) { z.push(name || '[Unterschrift]'); if (w.vertreten) z.push(`für ${vertrPerson(w)}`); }
 
   // w = { art: 'sgb2'|'pflege', absender: {name, strasse, ort}, stelle: {name, strasse, ort}, bescheidDatum, zeichen, punkte: [string], heute,

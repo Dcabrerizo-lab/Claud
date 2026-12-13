@@ -613,7 +613,7 @@
   const pfVertretung = () => !!$('pf-wer-v') && $('pf-wer-v').checked;
   const pfVersPrivat = () => !!$('pf-vers-p') && $('pf-vers-p').checked;
   let pfVersScan = false; // „privat“ stammt aus einem gelesenen Brief, nicht aus der eigenen Wahl
-  const PF_VOLLMACHT = 'Leg eine Kopie der Vollmacht oder des Betreuerausweises bei.';
+  const PF_VOLLMACHT = 'Leg eine Kopie der Vollmacht oder des Betreuerausweises bei. Hast du die Kopie gerade nicht, schick den Brief trotzdem rechtzeitig ab und reiche sie nach.';
   function zeigePfWer() { if ($('pf-gepflegt-box')) $('pf-gepflegt-box').hidden = !pfVertretung(); }
   function zeigePfArt() {
     pfVorbei();

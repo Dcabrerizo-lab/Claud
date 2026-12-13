@@ -125,7 +125,7 @@
   "h.schonGrund": "Tu perçois déjà un minimum social (Grundsicherung)",
   "h.butFolgt": "Découle d'une autre prestation",
   "h.butMoeglich": "Possible si une autre prestation est accordée",
-  "h.rfMoeglich": "Possible si une prestation qui exonère, comme la Grundsicherung, est accordée. Le Wohngeld seul n’exonère pas",
+  "h.rfMoeglich": "Possible si une prestation qui exonère, comme la Grundsicherung, est accordée ou refusée de peu. Le Wohngeld seul n’exonère pas",
   "h.minEink": "Revenu minimum non atteint",
   "n.kindergeld": "Allocations familiales",
   "n.wohngeld": "Aide au logement",

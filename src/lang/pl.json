@@ -125,7 +125,7 @@
   "h.schonGrund": "Już otrzymujesz zabezpieczenie podstawowe (Grundsicherung)",
   "h.butFolgt": "Wynika z innego świadczenia",
   "h.butMoeglich": "Możliwe, jeśli inne świadczenie zostanie przyznane",
-  "h.rfMoeglich": "Możliwe, jeśli zostanie przyznane świadczenie zwalniające z opłaty, np. Grundsicherung. Sam Wohngeld nie zwalnia",
+  "h.rfMoeglich": "Możliwe, jeśli zostanie przyznane świadczenie zwalniające z opłaty, np. Grundsicherung, albo odmówione tylko z powodu niewielkiego przekroczenia dochodu. Sam Wohngeld nie zwalnia",
   "h.minEink": "Nie osiągnięto minimalnego dochodu",
   "n.kindergeld": "Zasiłek na dzieci",
   "n.wohngeld": "Dodatek mieszkaniowy",
