@@ -1514,8 +1514,15 @@
     var g = function (id) { return k.passt.filter(function (x) { return x.id === id; })[0]; };
     if (top && top.seite) r = g((top.seite === 'a' ? wege.a : wege.b)[0]);
     else if (top && top.id) r = g(top.id);
+    // Zwei gleichwertige Wege ohne Vorrang: beide nennen, statt auf eine Nebenleistung (z. B. Wohnberechtigungsschein) auszuweichen
+    // (Reifeprüfung 13.12.2026: Rentnerpaar mit Wohngeld oder Grundsicherung im Alter bekam „Als Erstes: Wohnberechtigungsschein beantragen.“)
+    if (top && top.beide) return box(esc(t('erg.next.antrag', { was: wegName(wege, 'a') + ' ' + t('weg.oder') + ' ' + wegName(wege, 'b') })), '');
     if (!r || !antragMoeglich(r)) r = k.passt.filter(function (x) { return x.level === 'ja' && antragMoeglich(x) && !(wege && !vor && wege.a.concat(wege.b).indexOf(x.id) >= 0); })[0] || null;
     if (!r) return '';
+    // Unterhaltsvorschuss zuerst oder gleichzeitig mit dem Kinderzuschlag (Hinweis z.uvgZuerst, § 6a Abs. 3 Satz 4 BKGG): der nächste Schritt
+    // darf dem Hinweis darüber nicht widersprechen (Reifeprüfung 13.12.2026)
+    var uvg = g('uvg'), mitKiz = r.id === 'kiz' || !!(top && top.seite && (top.seite === 'a' ? wege.a : wege.b).indexOf('kiz') >= 0 && r.id === (top.seite === 'a' ? wege.a : wege.b)[0]);
+    if (mitKiz && uvg && (uvg.level === 'ja' || uvg.level === 'vielleicht') && antragMoeglich(uvg)) return box(esc(t('erg.next.antrag', { was: uvg.name })) + ' ' + esc(tL(uvg.steps.wo)), '');
     var zwei = !!(top && top.seite && r.id === (top.seite === 'a' ? wege.a : wege.b)[0] && (top.seite === 'a' ? wege.a : wege.b).length > 1), was = zwei ? top.was : r.name;
     // ohne eigenen Knopf: „Antrag vorbereiten“ steht fest unten (ein Knopf mit diesem Namen genügt)
     return box(esc(t('erg.next.antrag', { was: was })) + (zwei ? '' : ' ' + esc(tL(r.steps.wo))), '');
@@ -1530,7 +1537,9 @@
   }
   function wegBetrag(b) {
     if (!b) return '';
-    if (b.mind) return t('karte.betrag.mind', { a: b.lo.eur > 0 ? b.lo : b.hi });
+    // „bis“ ist eine Obergrenze, kein Mindestbetrag (Reifeprüfung 13.12.2026: Kopf sagte „mindestens ca. 1.000 €“, die BAföG-Karte „bis ca. 1.000 €“)
+    if (b.bis || (b.mind && !(b.lo.eur > 0))) return t('karte.betrag.bis', { b: b.hi });
+    if (b.mind) return t('karte.betrag.mind', { a: b.lo });
     return b.hi.eur > b.lo.eur ? t('karte.betrag.spanne', { a: b.lo, b: b.hi }) : t('karte.betrag.eins', { a: b.lo });
   }
   // Satz zur Lage: dieselben Sätze wie auf den Karten (t.ggeld.vorrang …, t.wohngeld.verzicht …), damit es nur eine Formulierung gibt
@@ -1584,7 +1593,7 @@
     var s = r.tx.filter(function (x) { return BETRAG_KEY.test(x[0]); })[0];
     if (!s) return null;
     var p = s[1];
-    return s[0] === 'schaetz.spanne' ? { lo: p.a, hi: p.b, mind: false } : s[0] === 'schaetz.eins' ? { lo: p.a, hi: p.a, mind: false } : s[0] === 'schaetz.bis' ? { lo: p.b, hi: p.b, mind: true } : { lo: p.a, hi: p.a, mind: true };
+    return s[0] === 'schaetz.spanne' ? { lo: p.a, hi: p.b, mind: false } : s[0] === 'schaetz.eins' ? { lo: p.a, hi: p.a, mind: false } : s[0] === 'schaetz.bis' ? { lo: p.b, hi: p.b, mind: false, bis: true } : { lo: p.a, hi: p.a, mind: true };
   }
   function meistTop(out) {
     var w = out.wege, inWeg = {}, kand = [];
@@ -1597,7 +1606,7 @@
       var a = w.aBetrag, bb = w.bBetrag;
       if (w.lage === 'aVor' && a) kand.push({ was: wegName(w, 'a'), b: a, seite: 'a' });
       else if (w.lage === 'bUeblich' && bb) kand.push({ was: wegName(w, 'b'), b: bb, seite: 'b' });
-      else if (a && bb) kand.push({ was: t('weg.einer', { a: wegName(w, 'a'), b: wegName(w, 'b') }), b: { lo: a.lo.eur < bb.lo.eur ? a.lo : bb.lo, hi: a.hi.eur > bb.hi.eur ? a.hi : bb.hi, mind: a.mind || bb.mind } });
+      else if (a && bb) kand.push({ beide: true, was: t('weg.einer', { a: wegName(w, 'a'), b: wegName(w, 'b') }), b: { lo: a.lo.eur < bb.lo.eur ? a.lo : bb.lo, hi: a.hi.eur > bb.hi.eur ? a.hi : bb.hi, mind: a.mind || bb.mind } });
     }
     if (!kand.length) return null;
     kand.sort(function (x, y) { return y.b.hi.eur - x.b.hi.eur; });

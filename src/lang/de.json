@@ -1716,7 +1716,7 @@
   "eo.tipp": "Tipp: Lass beides prüfen und frage, welcher Weg dir mehr bringt.",
   "t.wohngeld.verzicht": "Wohngeld allein reicht für deinen Haushalt voraussichtlich nicht. Dann ist Grundsicherungsgeld der übliche Weg. Du darfst stattdessen Wohngeld nehmen, bekommst dann aber meist weniger Geld.",
   "t.wohngeld.verzichtKiz": "Wohngeld und Kinderzuschlag reichen für deinen Haushalt voraussichtlich nicht. Dann ist Grundsicherungsgeld der übliche Weg. Du darfst stattdessen Wohngeld nehmen, bekommst dann aber meist weniger Geld.",
-  "t.wohngeld.verzichtGsa": "Wohngeld reicht zusammen mit deiner Rente voraussichtlich nicht. Dann ist Grundsicherung im Alter der übliche Weg. Du darfst stattdessen Wohngeld nehmen, bekommst dann aber meist weniger Geld.",
+  "t.wohngeld.verzichtGsa": "Wohngeld reicht zusammen mit deinem Einkommen voraussichtlich nicht. Dann ist Grundsicherung im Alter der übliche Weg. Du darfst stattdessen Wohngeld nehmen, bekommst dann aber meist weniger Geld.",
   "f.auf.angaben": "Deine Angaben für die Briefe",
   "f.abs.hinweis": "Einmal eintragen, gilt für alle Briefe in der App. Die Angaben bleiben auf deinem Gerät. Ohne Angaben bleiben im Ausdruck Lücken zum Ausfüllen von Hand.",
   "f.abs.mehr": "Geburtsdatum und Telefon (freiwillig)",

@@ -134,6 +134,28 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
   check('Deutsch: kein Knopf „Auf Deutsch zeigen“', !d.querySelector('.de-zeigen'));
   check('Keine Skriptfehler (Fremdsprache)', errors.length === 0, errors.join(' | '));
 
+  // ---------- 4. Reifeprüfung 13.12.2026: Kopfsatz und „Nächster Schritt“ passen zu den Karten und Hinweisen ----------
+  const fall4 = (name, st) => { const s4 = { 'lotse.ack': '1', 'lotse.checkWeg': 'schritt', 'lotse.state': JSON.stringify({ s: st, e: true, sf: { pos: 'ergebnis', ja: [] } }) }; return app(s4); };
+  // Rentnerpaar, zwei gleichwertige Wege (Wohngeld oder Grundsicherung im Alter): kein Ausweichen auf den Wohnberechtigungsschein
+  ({ w, d, errors } = fall4('rentner', { adults: 2, kids: 0, gebJahr: 1955, ek1Art: 'rente', ek1Brutto: 780, ek1Netto: 700, ek2Art: 'rente', ek2Brutto: 780, ek2Netto: 700, zusatzRente: 0, miete: 720, heizkosten: 100, mietstufe: '5', vermoegen: 6000 }));
+  await warte(40);
+  const n4 = d.getElementById('naechst'), r4 = n4 ? n4.textContent : '';
+  check('Rentnerpaar: „Nächster Schritt“ nennt die zwei Wege, nicht den Wohnberechtigungsschein', /Wohngeld/.test(r4) && /Grundsicherung/.test(r4) && !/Wohnberechtigungsschein/.test(r4), r4);
+  check('Keine Skriptfehler (Rentnerpaar)', errors.length === 0, errors.join(' | '));
+  // Alleinerziehend, Unterhalt fehlt: Hinweis „Unterhaltsvorschuss zuerst“ und „Nächster Schritt“ widersprechen sich nicht
+  ({ w, d, errors } = fall4('uvg', { adults: 1, kids: 2, kidsU6: 1, kids14: 0, kinder12: true, unterhaltFehlt: true, gebJahr: 1990, ek1Art: 'lohn', ek1Brutto: 1500, ek1Netto: 1150, unterhalt: 0, miete: 650, heizkosten: 90, mietstufe: '4', vermoegen: 800 }));
+  await warte(40);
+  const t5 = d.body.textContent, n5 = d.getElementById('naechst') ? d.getElementById('naechst').textContent : '';
+  if (t5.includes(L['z.uvgZuerst'])) check('Unterhaltsvorschuss zuerst: „Nächster Schritt“ nennt den Unterhaltsvorschuss', /Als Erstes: Unterhaltsvorschuss/.test(n5), n5);
+  else check('Fall Unterhaltsvorschuss: Hinweis „zuerst“ erscheint (Testfall noch gültig)', false, t5.slice(0, 300));
+  // Student: BAföG-Karte „bis ca. …“ – der Kopfsatz darf daraus kein „mindestens“ machen
+  ({ w, d, errors } = fall4('student', { adults: 1, kids: 0, gebJahr: 2004, ausbildung: 'ich', babWohnt: true, ek1Art: 'lohn', ek1Brutto: 556, ek1Netto: 556, miete: 420, heizkosten: 40, mietstufe: '4', vermoegen: 1200 }));
+  await warte(40);
+  const k6 = d.getElementById('c-bafoeg'), s6 = d.getElementById('resSatz').textContent;
+  if (k6 && /bis ca\./.test(k6.textContent) && /BAföG/.test(s6)) check('BAföG „bis ca.“: Kopfsatz sagt „bis“, nicht „mindestens“', /bis ca\./.test(s6) && !/mindestens/.test(s6), s6);
+  else check('Fall BAföG „bis ca.“ (Testfall noch gültig)', false, (k6 ? k6.textContent.slice(0, 200) : 'keine Karte') + ' | ' + s6);
+  check('Keine Skriptfehler (Kopfsatz/Nächster Schritt)', errors.length === 0, errors.join(' | '));
+
   console.log(fails ? fails + ' FEHLER' : 'Ergebnisseite: alle Prüfungen ok');
   process.exit(fails ? 1 : 0);
 })();
