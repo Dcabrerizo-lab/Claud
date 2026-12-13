@@ -594,6 +594,10 @@
   "Noch nicht eingetragene Bewertungen: {1}. Bitte vollständig aus dem Gutachten eintragen:": "Diese Bewertungen fehlen noch: {1}. Bitte alle aus dem Gutachten eintragen:",
   "Bitte vollständig eintragen: Die Bewertungen aus dem Gutachten sind noch nicht vollständig.": "Bitte alles eintragen: Es fehlen noch Bewertungen aus dem Gutachten.",
   "Lohn netto von Person {1}": "=",
-  "Lohn netto Elternteil {1}": "="
+  "Lohn netto Elternteil {1}": "=",
+  "Im Brief gelesen:": "Das hat SoLo im Brief gelesen:",
+  "Nicht sicher gelesen. Diese Zeile steht im Brief:": "SoLo konnte das nicht sicher lesen. Das steht im Brief:",
+  "Nicht sicher gelesen. Bitte im Brief nachsehen und den Wert selbst eintragen.": "SoLo konnte das nicht sicher lesen. Bitte im Brief nachsehen. Dann den Wert selbst eintragen.",
+  "Wert ändern": "="
  }
 }

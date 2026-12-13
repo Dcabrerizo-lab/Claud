@@ -961,6 +961,71 @@
    "stufe": 1
   },
   {
+   "id": "bf-foto-erkennung",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Foto-Erkennung: Zeilen nach Lage (Tabellen, quer verdrehte Posten, Personenspalten), großer Brief-Generator-Testsatz mit Kennzahlen; jeder gelesene Wert zeigt seine Zeile aus dem Brief (Herkunft), unsichere oder nicht gelesene Felder gelb mit „Bitte prüfen“; nichts vom vorigen Brief bleibt stehen; Anteil falscher Werte ohne Markierung muss 0 sein",
+   "herkunft": "Übernahme Foto-Erkennung (PR #312) in den Sammelstand, Entscheidung David 13.12.2026; Prüfliste foto-lage, foto-regel, foto-herkunft, foto-pruefen",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-brief-generator.js",
+    "test/test-herkunft-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-briefdatum-zeitraum",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fehlerart „falsches Briefdatum (Zeitraum-/Beginn-Datum)“: Datum nach „Leistungen ab“, „Bewilligung für die Zeit“, „Beginn:“, „Zeitraum vom … bis“, „gültig ab“ oder ein Datum in der Zukunft wird nie Bescheiddatum (sonst Widerspruchsfrist falsch); sechs Briefarten, Text- und Foto-Zeilenbruch, Spalten-Infoblock; Gegenprobe: echtes Briefdatum wird gefunden",
+   "herkunft": "Prüfrunde 3, 13.12.2026 (Frist 11 Tage zu spät)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-briefdatum-zeitraum.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-dokument-scanner",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Dokument-Scanner vor der Texterkennung (Android ML Kit Document Scanner, iOS VisionKit): in SoLo (Start) an, in Pflege & Rente aus; Datenschutz-Absatz sichtbar genau dann, wenn der Scanner an ist (alle Kopien gleich); mehrere Seiten der Reihe nach gelesen, alle Bilder danach gelöscht (auch bei Fehlern), ohne Scanner bisherige Kamera, Abbruch ohne Fehlermeldung; Web unverändert",
+   "herkunft": "Übernahme Dokument-Scanner (PR #311), in Start an: Entscheidung David 13.12.2026; docs/DOKUMENT-SCANNER.md",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-scanner-schalter.js",
+    "test/app-test-scanner.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "bf-fototest",
    "bereich": "Brief/Fristen",
    "pruefung": "Echte Handyfotos von Musterbriefen mit der Texterkennung des Handys (ML Kit) im Android-Emulator",

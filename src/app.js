@@ -173,6 +173,12 @@
       return P[name] || null;
     } catch (e) { return null; }
   }
+  // Text aus dem Ergebnis des TextRecognition-Plugins: Liefert es die Zeilen mit Eckpunkten („stuecke“: [{ t, p: [8 Zahlen] }]), ordnet
+  // BriefLesen.zeilenNachLage Bezeichnung und Betrag nach der Lage im Foto (auch Perspektive, quer fotografiert); sonst die fertigen Zeilen.
+  function ocrText(x) {
+    try { if (x && Array.isArray(x.stuecke) && x.stuecke.length && typeof BriefLesen !== 'undefined' && BriefLesen.zeilenNachLage) { var z = BriefLesen.zeilenNachLage(x.stuecke); if (z.length) return z.join('\n'); } } catch (e) { /* weiter mit lines */ }
+    return ((x && x.lines) || []).join('\n');
+  }
   function androidApp() { try { return !!(NATIVE && window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'android'); } catch (e) { return false; } }
   var StoreBasis = {
     // fehler (nur die Vorgänge): Lesen ist fehlgeschlagen, z. B. iOS-Datei vor dem ersten Entsperren nicht lesbar (SoloSpeicherPlugin.swift
@@ -2930,7 +2936,7 @@
     var name = 'solo-pdfseite-' + Date.now() + '.jpg';
     return fsys.writeFile({ path: name, data: canvas.toDataURL('image/jpeg', 0.92).split(',')[1], directory: 'CACHE' }).then(function (r) {
       var weg = function () { return fsys.deleteFile({ path: name, directory: 'CACHE' }).catch(function () {}); };
-      return rec.recognize({ path: r.uri }).then(function (x) { weg(); return ((x && x.lines) || []).join('\n'); }, function (e) { weg(); throw e; });
+      return rec.recognize({ path: r.uri }).then(function (x) { weg(); return ocrText(x); }, function (e) { weg(); throw e; });
     });
   }
   function pdfLesen(file, fortschritt) {
@@ -3090,7 +3096,7 @@
       return vorschau.then(function (u) { scanBilderSetzen(u ? [u] : []); return rec.recognize({ path: path }); });
     }).then(function (r) {
       cleanup(); scanBusyOn(false);
-      setScanResult(scanFromText(((r && r.lines) || []).join('\n')));
+      setScanResult(scanFromText(ocrText(r)));
     }, function (e) {
       cleanup(); scanBusyOn(false);
       var m = String(e && (e.message || e) || '');
@@ -5749,8 +5755,27 @@
     if (!window.KostensenkungHilfe) return;
     window.KostensenkungHilfe.zeige($('elErg'), ks, { t: t, tL: tL, person: person, kennungen: BriefLesen.kennungen ? BriefLesen.kennungen(text) : {}, briefArt: briefArt, schreibenKnopf: schreibenKnopf, heute: new Date() });
   }
-  // Foto aufnehmen und auf dem Gerät lesen (App), Foto danach löschen; im Browser: Bild wählen und mit Tesseract lesen
+  // Dokument-Scanner vor der Texterkennung (App; docs/DOKUMENT-SCANNER.md): Android Google ML Kit Document Scanner (Play-Dienste),
+  // iOS VisionKit. Blatt erkennen, zuschneiden, entzerren, mehrere Seiten in einem Durchgang. Schalter scripts/build.js dokumentScanner.
+  // Ohne Scanner (keine Play-Dienste, Modul nicht geladen, Simulator): Code NICHT_VERFUEGBAR → bisherige Kamera (kameraText).
+  var DOKUMENT_SCANNER = /*DOKUMENT-SCANNER-AN*/ true;
   function fotoText() {
+    var sc = DOKUMENT_SCANNER ? plug('DokumentScanner') : null, rec = plug('TextRecognition'), fsys = plug('Filesystem');
+    if (!sc || !rec) return kameraText();
+    return sc.scannen({ seiten: 20 }).then(function (r) {
+      var seiten = (r && r.seiten) || [], texte = [];
+      var weg = function () { seiten.forEach(function (p) { if (fsys) { try { fsys.deleteFile({ path: p }).catch(function () {}); } catch (e) {} } }); };
+      // Seite für Seite lesen (Reihenfolge des Scans), danach alle Bilder löschen, auch bei Fehlern
+      return seiten.reduce(function (kette, p) {
+        return kette.then(function () { return rec.recognize({ path: p }); }).then(function (x) { texte.push(ocrText(x)); }); // wie der Kamera-Weg (Zeilen nach Lage, sobald das Plugin „stuecke“ liefert)
+      }, Promise.resolve()).then(function () { weg(); return texte.join('\n'); }, function (e) { weg(); throw e; });
+    }, function (e) {
+      if (e && e.code === 'NICHT_VERFUEGBAR') return kameraText();
+      throw e; // Abbruch („canceled“) → elFehler ohne Meldung
+    });
+  }
+  // Foto aufnehmen und auf dem Gerät lesen (App), Foto danach löschen; im Browser: Bild wählen und mit Tesseract lesen
+  function kameraText() {
     return new Promise(function (res, rej) {
       var cam = plug('Camera'), rec = plug('TextRecognition'), fsys = plug('Filesystem'), path = null;
       if (!cam || !rec) { rej(new Error('kein Plugin')); return; }
@@ -5758,7 +5783,7 @@
       cam.getPhoto({ source: 'CAMERA', resultType: 'uri', quality: 90, saveToGallery: false, correctOrientation: true }).then(function (ph) {
         path = ph && (ph.path || ph.webPath); if (!path) throw new Error('nopath');
         return rec.recognize({ path: path });
-      }).then(function (r) { weg(); res(((r && r.lines) || []).join('\n')); }, function (e) { weg(); rej(e); });
+      }).then(function (r) { weg(); res(ocrText(r)); }, function (e) { weg(); rej(e); });
     });
   }
   // Woher der gelesene Text stammt: Foto (Texterkennung) oder Text/PDF. Bei Fotos prüft „Brief prüfen“ zusätzlich die Plausibilität.
@@ -5795,6 +5820,7 @@
   if ($('an-pfaendung') && ansichtAus('pfaendung')) { var anP = $('an-pfaendung'), anB = anP.closest('.btns'); (anB && anB.children.length === 1 ? anB : anP).classList.add('umfang-aus'); } // Umfang: kein Weg zum Pfändungsrechner
   if ($('an-eingabe')) $('an-eingabe').hidden = true; // in der App liest das Einlesen oben den Brief
   // Antragsformular: Hinweis auf das Nachladen der Texterkennung gilt nur für die Web-Version; in der App liest das Gerät selbst
+  if ($('elSeiten')) $('elSeiten').hidden = !(NATIVE && DOKUMENT_SCANNER); // Hinweis „mehrere Seiten nacheinander“ nur mit Dokument-Scanner
   if (NATIVE && $('scLocalNote')) { $('scLocalNote').setAttribute('data-t', 'el.privat'); $('scLocalNote').textContent = t('el.privat'); }
   $('elLesen').addEventListener('click', function () { elGesammelt = ''; elQuelle = { foto: false, unsicher: [] }; textLesen($('elText').value); });
   // Start-Version: Karte „Das ist ein Antragsformular“ (#afStart): Antrag vorbereiten (Antragsmappe, sonst erst der Check) oder

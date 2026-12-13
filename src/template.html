@@ -1211,6 +1211,7 @@
   .el-hinweis { border-left: 4px solid var(--warn); padding: 8px 12px; background: var(--warn-bg); border-radius: 8px; }
   .pp .pp-erkannt { background: var(--mark-bg) !important; border-color: var(--mark-line) !important; color: var(--mark-ink) !important; } /* !important: die Feldstile des Prüfpakets sind spezifischer */
   .pp .pp-erkannt.pp-unsicher { background: var(--warn-bg) !important; border: 2px solid var(--warn) !important; color: var(--ink) !important; } /* Foto: schwer lesbar oder unplausibel */
+  .pp .pp-pruefen { background: var(--warn-bg) !important; border: 2px solid var(--warn) !important; color: var(--ink) !important; } /* Foto: nicht sicher gelesen, „Bitte prüfen“ (vorschau.js herkunftZeigen) */
   .el-erkl { background: var(--warn-bg); border-radius: 12px; padding: 10px 14px; margin-top: 8px; }
   .el-banner { background: var(--ok-bg); color: var(--ink); border-inline-start: 4px solid var(--ok); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
   .el-banner .btn { margin-top: 8px; }
@@ -1825,6 +1826,7 @@
           <button type="button" class="btn ghost" id="elPaste" aria-expanded="false" aria-controls="elPasteBox"><svg class="knopf-sym" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg><span data-t="el.paste"></span></button>
           <button type="button" class="btn ghost" id="elSelbst" hidden><svg class="knopf-sym" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg><span id="elSelbstT" data-t="el.selbst"></span></button>
         </div>
+        <p class="small muted" id="elSeiten" data-t="el.seiten" hidden></p>
         <!-- Scan als Beta (Entscheidung David 02.12.2026): Die Erkennung kann sich irren, danach immer „Stimmt das?“ -->
         <p class="el-beta small" id="elBeta"><span class="pill el-beta-pill" data-t="el.beta"></span> <span data-t="el.beta.t"></span></p>
         <!-- Jobcenter: „Werte selbst eingeben“ ist ein Fachformular; für Laien nur unter „Mehr“ (Prüfung Bedienung 02.12.2026) -->

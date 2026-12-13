@@ -255,7 +255,8 @@ for (const nr of Object.keys(SOLL).sort()) {
   }
   mllRichtig += gut.size;
 }
-ok('ML Kit nach Lage: richtig gelesene Felder mindestens 25', mllRichtig >= 25, mllRichtig);
+// 25 (03.12.2026) → 30 (07.12.2026: Betrag in der Zeile vor der Bezeichnung mit Summenprüfung, Lesefehler „Bruttokaltrmiete“, Datum über „Datum“)
+ok('ML Kit nach Lage: richtig gelesene Felder mindestens 30', mllRichtig >= 30, mllRichtig);
 summe.mlkitLage = mllRichtig;
 ok('ML Kit nach Lage: geknickte Anhörung bleibt Anhörung', L.vorschlag(lesen(path.join(MLL, 'm08'), 'f2.txt')).art === 'anh', L.vorschlag(lesen(path.join(MLL, 'm08'), 'f2.txt')));
 // Regeln aus dem Lauf

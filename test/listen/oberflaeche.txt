@@ -84,4 +84,5 @@ node test/test-gespraech-dom.js start
 node test/test-weitergabe-dom.js start
 node test/test-sicherheit-dom.js start
 node test/test-fristen-dom.js start
+node test/test-herkunft-dom.js
 node test/test-lizenz-verwaltung.js

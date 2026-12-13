@@ -61,6 +61,8 @@ node test/test-rechtsmatrix-pflege.js
 node test/test-rechtsmatrix-familie.js
 node test/test-geraet.js
 node test/test-datatransport.js
+node test/test-scanner-schalter.js
+node test/test-briefdatum-zeitraum.js
 node test/test-store-sprachen.js
 node test/test-store-start.js
 node test/test-rechtsmatrix-mehrarbeit.js
@@ -97,3 +99,4 @@ node test/test-landkarte.js
 node test/test-grundregeln.js
 node test/test-code-hinter-kommentar.js
 node test/test-rechtssaetze-1312.js
+node test/test-brief-generator.js

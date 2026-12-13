@@ -38,6 +38,8 @@ const VARIANTEN = {
     // src/app.js steht (Ansichten Sparen, Pfändungsrechner, Startkachel, Adressen #sparen/#schulden/#pfaendung/#haushalt/#ausziehen, Suchziele,
     // Ordner-Zeilen, Querverweise). Inkasso/Mahnbescheid in der Suche führen zu „Anderer Brief“ (sucheJs). Test: test/test-ohne-geld.js
     aus: ['geld', 'ausziehen'],
+    // Dokument-Scanner (docs/DOKUMENT-SCANNER.md): in SoLo Pflege & Rente aus, bis David ihn dort freigibt (in Start an, Entscheidung 13.12.2026)
+    dokumentScanner: false,
     // Eigene Versionsnummer (Auftrag David 05.12.2026, docs/VARIANTE-PFLEGE.md „Version“): Start mit 1.0.0 statt der SoLo-Nummer aus package.json.
     // versionCodeAb: eigener Bereich für Play-Store-Bundles der Variante (ab 10001); SoLo zählt weiter darunter (nächster SoLo-Code: CLAUDE.md, derzeit 156).
     // App-Paket: build-app.js schreibt beides in variante.json, build.gradle übernimmt versionName und prüft den Bereich beim signierten Bau.
@@ -74,6 +76,10 @@ const UMFAENGE = {
   start: { aus: ['geld', 'ausziehen'], ohne: OHNE_GELD, ordner: ['fristen', 'antraege', 'ergebnis', 'pflege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
 };
 const BEREICHE = ['geld', 'ausziehen'];
+// Dokument-Scanner (docs/DOKUMENT-SCANNER.md; Auftrag David 07.12.2026, in Start AN: Entscheidung David 13.12.2026): „Brief fotografieren“ öffnet in der App
+// zuerst den Dokument-Scanner (Android: Google ML Kit Document Scanner über die Play-Dienste, iOS: VisionKit), danach Texterkennung wie bisher. Web unverändert.
+// dokumentScanner: false = aus (bisherige Kamera, Hinweis- und Datenschutz-Absatz verborgen). Fehlt = an. SoLo Pflege & Rente: aus (VARIANTEN.pflege.dokumentScanner),
+// bis David es dort freigibt. test/test-scanner-schalter.js prüft Schalter, Datenschutz-Absätze und Paketinhalt.
 const ORDNER_TEILE_ALLE = ['fristen', 'antraege', 'ergebnis', 'pflege', 'vorgaenge', 'haushalt', 'schulden', 'pfaendung', 'ausziehen'];
 function umfang(u) {
   const name = u || process.env.UMFANG || 'voll';
@@ -81,6 +87,7 @@ function umfang(u) {
   const x = UMFAENGE[name];
   x.aus.forEach((b) => { if (!BEREICHE.includes(b)) throw new Error('UMFANG ' + name + ': unbekannter Bereich ' + b); });
   (x.ordner || []).forEach((o) => { if (!ORDNER_TEILE_ALLE.includes(o)) throw new Error('UMFANG ' + name + ': unbekannter Ordner-Teil ' + o); });
+  if ('dokumentScanner' in x && typeof x.dokumentScanner !== 'boolean') throw new Error('UMFANG ' + name + ': dokumentScanner muss true oder false sein');
   (x.sprachenAus || []).forEach((l) => { if (!LANGS.includes(l) || l === 'de') throw new Error('UMFANG ' + name + ': unbekannte oder unzulässige Sprache ' + l); });
   return Object.assign({ id: name }, x);
 }
@@ -88,7 +95,7 @@ function variante(v, u) {
   const name = v || process.env.VARIANTE || 'solo';
   if (!VARIANTEN[name]) throw new Error('Unbekannte VARIANTE: ' + name + ' (bekannt: ' + Object.keys(VARIANTEN).join(', ') + ')');
   const vari = Object.assign({ id: name }, VARIANTEN[name]);
-  const um = name === 'solo' ? umfang(u) : Object.assign({}, umfang('voll'), vari.sprachenAus ? { sprachenAus: vari.sprachenAus } : {}, vari.aus ? { aus: vari.aus.slice() } : {});
+  const um = name === 'solo' ? umfang(u) : Object.assign({}, umfang('voll'), vari.sprachenAus ? { sprachenAus: vari.sprachenAus } : {}, vari.aus ? { aus: vari.aus.slice() } : {}, 'dokumentScanner' in vari ? { dokumentScanner: vari.dokumentScanner } : {});
   um.aus.forEach((b) => { if (!BEREICHE.includes(b)) throw new Error('VARIANTE ' + name + ': unbekannter Bereich ' + b); });
   vari.umfang = um;
   vari.ohne = [...new Set(vari.ohne.concat(um.ohne || []))];
@@ -139,6 +146,7 @@ function einfachSource(de, vari) {
     const aktiv = (vari && vari.sprachOrdner) || [];
     const fremd = [...new Set(Object.values(VARIANTEN).flatMap((v) => v.sprachOrdner))].filter((o) => !aktiv.includes(o));
     const ohne = (vari && vari.ohne || []).filter((m) => m !== 'haushalt' || ohneHaushaltTexte(vari)).concat(fremd);
+    if (vari && vari.umfang && vari.umfang.dokumentScanner === false) ohne.push('scanner'); // einfach/scanner.json nur mit Dokument-Scanner
     // Schlüssel der Textordner weggelassener Module (src/lang/<Modul>/de.json): ohne Warnung überspringen, auch wenn sie in anderen einfach-Dateien stehen
     const ohneTexte = new Set(ohne.filter((m) => m !== 'haushalt' || ohneHaushaltTexte(vari)).flatMap((m) => { const f = path.join(SRC, 'lang', m, 'de.json'); return fs.existsSync(f) ? Object.keys(JSON.parse(fs.readFileSync(f, 'utf8'))) : []; }));
     fs.readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_') && !ohne.some((m) => f.startsWith(m))).sort().forEach((f) => {
@@ -201,6 +209,8 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'bausteine', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Zuständige Stellen bundesweit (src/behoerden.js, Portalverbund): src/lang/behoerden/<Sprache>.json, Schlüssel „beh.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'behoerden', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // Dokument-Scanner vor der Texterkennung (src/app.js DOKUMENT_SCANNER, docs/DOKUMENT-SCANNER.md): src/lang/scanner/<Sprache>.json, Schlüssel „el.seiten“
+  if (!(vari && vari.umfang && vari.umfang.dokumentScanner === false)) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'scanner', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Variante (z. B. SoLo Pflege): eigene Texte, zuletzt (überschreiben die Grundfassung)
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
   return all;
@@ -459,6 +469,8 @@ function render(opts = {}) {
   if (vari.umfang.id !== 'voll') parts.app = parts.app.replace("/*UMFANG*/ 'voll'", () => JSON.stringify(vari.umfang.id)).replace('/*BEREICHE-AUS*/ []', () => JSON.stringify(vari.umfang.aus))
     .replace('/*ORDNER-TEILE*/ null', () => (vari.umfang.ordner ? JSON.stringify(vari.umfang.ordner) : 'null'))
     .replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus || []));
+  if (!parts.app.includes('/*DOKUMENT-SCANNER-AN*/ true')) throw new Error('Marker /*DOKUMENT-SCANNER-AN*/ fehlt in src/app.js');
+  if (vari.umfang.dokumentScanner === false) parts.app = parts.app.replace('/*DOKUMENT-SCANNER-AN*/ true', 'false');
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
   if (vari.umfang.id === 'voll' && (vari.umfang.sprachenAus || []).length) parts.app = parts.app.replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus));
   // Variante mit ausgeblendeten Bereichen (SoLo Pflege & Rente: Geld und Schulden, Ich ziehe aus), Umfang „voll“

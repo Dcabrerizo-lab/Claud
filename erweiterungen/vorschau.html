@@ -55,6 +55,16 @@
   .pp-erkannt.pp-unsicher { background: var(--warn-bg); border: 2px solid var(--warn); }
   label.pp-erkannt { border-radius: 10px; padding-inline: 6px; border: 1px solid var(--mark-line, var(--warn)); }
   .pp-unsicher-t { margin: 2px 0 0; color: var(--warn); font-weight: 600; }
+  /* Herkunft der Werte aus dem Brief (vorschau.js herkunftZeigen): Zeile aus dem Brief; unsicher oder nicht gelesen: gelber Knopf „Bitte prüfen“ (48 px) */
+  .pp-hk { margin: 2px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+  .pp-hk-q { font-style: normal; color: var(--ink); overflow-wrap: anywhere; }
+  .pp-pruefen { background: var(--warn-bg); border: 2px solid var(--warn); }
+  .pp-hk-knopf { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; min-width: 48px; margin: 4px 0 0; padding: 8px 14px; border: 2px solid var(--warn); border-radius: 10px; background: var(--warn-bg); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .pp-hk-zeichen { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--warn); color: var(--warn-bg); font-weight: 700; }
+  .pp-hk-box { margin: 6px 0 0; padding: 8px 12px; border-inline-start: 4px solid var(--warn); background: var(--warn-bg); border-radius: 8px; }
+  .pp-hk-box[hidden] { display: none; }
+  .pp-hk-box p { margin: 0 0 6px; }
+  .pp-hk-box .btn { min-height: 48px; }
   .pp-erk-hinweis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; padding: 2px 0 2px 12px; border-inline-start: 4px solid var(--mark-line, var(--warn)); }
   .pp-erk-hinweis p { margin: 0; flex: 1 1 16em; }
   .pp-erk-hinweis[hidden] { display: none; }
