@@ -848,6 +848,8 @@
     .appnav button[aria-current="page"] { background: var(--accent-soft); }
     .appnav button[aria-current="page"]::before { display: none; }
     .shell { padding-bottom: 40px; }
+    /* Menü steht oben: Ergebnis-Leiste (#jump, bis 899 px) ganz unten statt 64 px darüber (sonst verdeckt sie das Ende der Seite; Layout-Wächter t768 14.12.2026) */
+    .jump { bottom: 0; }
     /* Startseite: eine zentrierte Spalte (Kopf, Menü, Kacheln gleich ausgerichtet), kein Kleben links mit Leerraum rechts */
     .app[data-ansicht="start"] > .shell, .app[data-ansicht="start"] > .appnav { max-width: 792px; }
     .app[data-ansicht="start"] .start-raster { max-width: none; }
@@ -1768,7 +1770,9 @@
   html.schrift-gross .app .sk-haupt .hero-los { min-height: 48px; }
   html.schrift-gross #firstNotice p { font-size: var(--fs-s); }
   /* Leiste unten: nur eine Textzeile (voller Name bleibt für Bildschirmleser im Text) */
-  html.schrift-gross .appnav { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* lange Namen (uk „Налаштування“) verbreitern die Spalte nicht */
+  /* Spalten nach Inhalt, freier Platz gleich verteilt: kurze Namen („Start“) geben Platz an lange ab („Einstellungen“ war bei 360 px und 200 %
+     mit breiterer Schrift abgeschnitten, Layout-Wächter 14.12.2026). Reicht der Platz nicht, schrumpfen die Spalten (min-width: 0) bis zur „…“. */
+  html.schrift-gross .appnav { grid-template-columns: repeat(3, auto); justify-content: stretch; }
   html.schrift-gross .appnav button { min-width: 0; min-height: 52px; padding: 2px; font-size: min(0.78rem, 16px); }
   html.schrift-gross .appnav button > span { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; hyphens: none; -webkit-hyphens: none; }
   /* Start-Version: „Fristen & Anträge“ im Reiter darf zweizeilig umbrechen statt abgeschnitten zu werden */
@@ -1844,6 +1848,7 @@
   .bw-such input { border: 0 !important; box-shadow: none !important; padding: 8px 0 !important; min-height: 44px !important; box-sizing: border-box; outline: 0; font: inherit; flex: 1; min-width: 0; background: transparent; color: var(--ink); -webkit-appearance: none; appearance: none; }
   .bw-such input::-webkit-search-cancel-button { display: none; }
   .bw-such:focus-within { outline: 3px solid var(--focus); outline-offset: 1px; }
+  .bw-such input:focus-visible { box-shadow: inset 0 -2px 0 var(--focus) !important; } /* Fokus auch am Feld selbst sichtbar (Prüfbibliothek fokus, 14.12.2026) */
   .bw-leeren { flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--muted); font-size: 1.4em; line-height: 1; cursor: pointer; border-radius: 8px; }
   .bw-form { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 0 0 8px; display: grid; gap: 6px; max-width: 520px; }
   .bw-form input { max-width: 100%; }

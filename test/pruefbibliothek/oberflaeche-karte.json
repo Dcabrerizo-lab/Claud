@@ -2974,32 +2974,6 @@
     ]
    },
    {
-    "seite": "einst/fach",
-    "weg": [
-     {
-      "id": "",
-      "tag": "button",
-      "text": "Einstellungen",
-      "tk": "nav.einst",
-      "nr": 0
-     },
-     {
-      "id": "",
-      "tag": "button",
-      "text": "Über die App",
-      "tk": "set.about.h",
-      "nr": 0
-     },
-     {
-      "id": "fachLizenzBtn",
-      "tag": "button",
-      "text": "Für Fachkräfte: Lizenz einlesen",
-      "tk": "pl.einlesenLink",
-      "nr": 0
-     }
-    ]
-   },
-   {
     "seite": "sen/grp0",
     "weg": [
      {
@@ -4000,46 +3974,6 @@
       "tag": "button",
       "text": "← Zurück",
       "tk": "nav.zurueck",
-      "nr": 0
-     }
-    ]
-   },
-   {
-    "seite": "pfaendung/0",
-    "weg": [
-     {
-      "id": "goSelbst",
-      "tag": "button",
-      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
-      "tk": "sv.selbst",
-      "nr": 0
-     },
-     {
-      "id": "sen-selbst-brief",
-      "tag": "button",
-      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
-      "tk": "",
-      "nr": 0
-     },
-     {
-      "id": "brief-ab",
-      "tag": "button",
-      "text": "Anderer Brief oder Formular Frist finden, Formular",
-      "tk": "",
-      "nr": 0
-     },
-     {
-      "id": "brief-an",
-      "tag": "button",
-      "text": "Brief mit Frist oder Mahnung Frist finden, Mahnbes",
-      "tk": "",
-      "nr": 0
-     },
-     {
-      "id": "an-pfaendung",
-      "tag": "button",
-      "text": "Pfändung: Was muss mir bleiben? (Rechner)",
-      "tk": "",
       "nr": 0
      }
     ]

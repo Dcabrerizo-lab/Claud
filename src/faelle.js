@@ -182,10 +182,14 @@ var Faelle = (function () {
       var c1 = el('td', 'bw-c1');
       var name = sichtName(z);
       var b = knopf('bw-fall', null, function () { ctx.oeffnen(z.v.id, z.zu); });
-      b.setAttribute('aria-label', t('bw.oeffnen', { name: name }) + (z.offen ? ' (' + t('bw.offen') + ')' : ''));
+      // Kein aria-label: Der Name des Knopfs entsteht aus dem Text („Fall öffnen:“ nur für Bildschirmleser, Name, „geöffnet“). Ein aria-label
+      // weicht vom sichtbaren Text ab (Kürzel-Kästchen, Klammern) – axe label-content-name-mismatch (Prüfbibliothek, 14.12.2026).
+      // Alle Sprachen haben {name} am Ende von bw.oeffnen.
+      b.appendChild(el('span', 'vh', t('bw.oeffnen', { name: '' }).trim() + ' '));
       var kr = el('span', 'bw-k', z.zu ? null : kuerzel(nameVon(z))); kr.setAttribute('aria-hidden', 'true'); if (z.zu) kr.appendChild(ico(ICO.schloss)); b.appendChild(kr);
       b.appendChild(el('span', 'bw-name', name));
-      if (z.offen) b.appendChild(el('span', 'bw-off', t('bw.offen')));
+      // Leerzeichen zwischen Name und „geöffnet“: sonst liest die Technik „Ionescugeöffnet“ als sichtbaren Text, der nicht im Namen des Knopfs steht (axe label-content-name-mismatch)
+      if (z.offen) { b.appendChild(document.createTextNode(' ')); b.appendChild(el('span', 'bw-off', t('bw.offen'))); }
       c1.appendChild(b); tr.appendChild(c1);
       var c2 = el('td', 'bw-c2'); c2.appendChild(el('span', 'bw-lab', t('bw.geaendert') + ' ')); c2.appendChild(document.createTextNode(geaendertText(z.v.geaendert))); tr.appendChild(c2);
       var c3 = el('td', 'bw-c3');

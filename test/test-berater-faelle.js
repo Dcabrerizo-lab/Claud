@@ -136,6 +136,11 @@ async function mengen() {
   const idx = (n) => NAMEN.indexOf(n.replace(/ \d+$/, '')) + 10 * ((+(n.match(/ (\d+)$/) || [0, 1])[1]) - 1);
   ck('[bw-faelle-0-1-50] Fälle ohne Frist am Ende, neueste Änderung zuerst', ohne[0] === 'Frau Haddad' && ohne.every((n) => FR[idx(n)] == null) && ohne.every((n, i) => i === 0 || idx(ohne[i - 1]) < idx(n)), ohne);
   ck('[bw-faelle-0-1-50] geöffneter Fall markiert (Familie Yilmaz)', text(g.d.querySelector('#bwTab tr.offen .bw-name')) === 'Familie Yilmaz');
+  // Fehlerart „Knopfname weicht vom sichtbaren Text ab“ (axe label-content-name-mismatch, Prüfbibliothek 14.12.2026): kein aria-label an den
+  // Fall-Knöpfen; der Name entsteht aus dem Text, enthält Name und „geöffnet“ getrennt durch Leerzeichen, das Kürzel ist ausgeblendet.
+  const fk = [...g.d.querySelectorAll('#bwTab tbody .bw-fall')], fo = g.d.querySelector('#bwTab tr.offen .bw-fall');
+  const nameOhneKuerzel = (b) => [...b.childNodes].filter((n) => !(n.nodeType === 1 && n.getAttribute('aria-hidden') === 'true')).map((n) => n.textContent).join('').replace(/\s+/g, ' ').trim();
+  ck('[bw-faelle-name] Fall-Knöpfe ohne aria-label, Name = „Fall öffnen: <Name>“ (+ „ geöffnet“)', fk.length > 0 && fk.every((b) => !b.hasAttribute('aria-label') && nameOhneKuerzel(b).startsWith('Fall öffnen: ' + text(b.querySelector('.bw-name')))) && nameOhneKuerzel(fo) === 'Fall öffnen: Familie Yilmaz geöffnet', nameOhneKuerzel(fo));
   // Suche
   g.$('bwSuche').focus(); K.tippe(g, 'bwSuche', 'haddad');
   ck('[bw-faelle-suche] „haddad“: nur Frau Haddad 1–5, Fokus bleibt im Feld', zeilenNamen(g).length === 5 && zeilenNamen(g).every((n) => n.startsWith('Frau Haddad')) && g.d.activeElement === g.$('bwSuche'), zeilenNamen(g));
