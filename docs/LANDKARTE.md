@@ -2,7 +2,7 @@
 
 Automatisch erzeugt von `node tools/landkarte.js --schreiben` (Stand 2026-12-13). Nicht von Hand ändern. Abläufe von Hand in `docs/ABLAEUFE.md`.
 
-Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (288 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
+Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (289 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
 
 ## Kurz
 
@@ -92,7 +92,7 @@ Funktionen ohne eigenen Nutzerablauf, begründet in `tools/landkarte.js` (AUSNAH
 | A25 | Meine Anträge und Untätigkeit | privat | ✅ | ❌ | – | `[ks-antraege]` (start) |
 | A26 | Start-Version: nur vier Bereiche | privat | ✅ | – | – | `test/test-umfang-start-dom.js` (start) |
 | A27 | Store-App ohne Netz | privat | ✅ | ✅ | ✅ | `test/app-test.js` (voll, start); `test/app-test-pflege.js` (pflege) |
-| A28 | Anonyme Statistik der Beratungsstelle | berater, weitergabe | ✅ | – | – | `[statistik-dom]` (start) |
+| A28 | Statistik ohne Namen (Monatssummen) der Beratungsstelle | berater, weitergabe | ✅ | – | – | `[statistik-dom]` (start) |
 | A29 | Werte vom Kontoauszug übernehmen | privat | ✅ | ❌ | – | `[kette-kontoauszug]` (start) |
 | A30 | Ausfüllhilfe zum Antrag | privat | ✅ | ❌ | – | `[kette-ausfuellhilfe]` (start) |
 | A31 | Web-App am PC oder Tablet ohne Netz | privat | ✅ | – | – | `test/e2e-pwa.js` (start) |

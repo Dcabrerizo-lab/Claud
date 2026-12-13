@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-13",
- "testdateien": 288,
+ "testdateien": 289,
  "ausgeliefert": [
   "start"
  ],
@@ -79,7 +79,7 @@
   "voll": {
    "name": "Vollversion",
    "ausgeliefert": false,
-   "quelle": "dist/sozialleistungslotse.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
    "funktionen": {
     "gesamt": 530,
     "getestet": 521,
@@ -158,7 +158,7 @@
   "pflege": {
    "name": "SoLo Pflege & Rente",
    "ausgeliefert": false,
-   "quelle": "dist/solo-pflege.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
    "funktionen": {
     "gesamt": 476,
     "getestet": 475,
@@ -1017,7 +1017,7 @@
   },
   {
    "id": "A28",
-   "ablauf": "Anonyme Statistik der Beratungsstelle",
+   "ablauf": "Statistik ohne Namen (Monatssummen) der Beratungsstelle",
    "rollen": [
     "berater",
     "weitergabe"
@@ -2450,10 +2450,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-abgeleitet.js",
     "test/test-brief-generator.js",
     "test/test-denetz-dom.js",
-    "test/test-frisch-dom.js",
-    "test/test-kette-bescheid.js"
+    "test/test-frisch-dom.js"
    ]
   },
   {
@@ -2469,10 +2469,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-abgeleitet.js",
     "test/test-frisch-dom.js",
     "test/test-kette-bescheid.js",
-    "test/test-kette-brief-felder.js",
-    "tools/brief-generator.js"
+    "test/test-kette-brief-felder.js"
    ]
   },
   {
@@ -2611,9 +2611,9 @@
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-abgeleitet.js",
     "test/test-brief-generator.js",
-    "test/test-kette-brief-felder.js",
-    "test/test-kette-einkommen.js"
+    "test/test-kette-brief-felder.js"
    ]
   },
   {
@@ -2630,9 +2630,9 @@
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-abgeleitet.js",
     "test/test-kette-brief-felder.js",
-    "test/test-kette-start.js",
-    "tools/brief-generator.js"
+    "test/test-kette-start.js"
    ]
   },
   {
@@ -2892,10 +2892,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-abgeleitet.js",
     "test/test-fotos-ocr.js",
+    "test/test-herkunft-dom.js",
     "test/test-kette-bescheid.js",
-    "test/test-kette-brief-felder.js",
-    "tools/brief-generator.js"
+    "test/test-kette-brief-felder.js"
    ]
   },
   {
@@ -3288,6 +3289,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-herkunft-dom.js",
     "test/test-kette-bescheid.js",
     "test/test-kette-brief-felder.js"
    ]
@@ -3584,11 +3586,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-abgeleitet.js",
     "test/test-brief-generator.js",
     "test/test-kette-bescheid.js",
     "test/test-kette-brief-felder.js",
-    "test/test-kette-einkommen.js",
-    "test/test-profi-dom.js"
+    "test/test-kette-einkommen.js"
    ]
   },
   {
