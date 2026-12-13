@@ -47,5 +47,5 @@
   "ant.n.nachfragen": "Lange keine Antwort: {name}",
   "f.onlineLink": "Online-Antrag öffnen",
   "ant.bescheid": "Bescheid prüfen",
-  "ant.wid.vorbei": "Die Frist für einen Widerspruch ist am {datum} abgelaufen (ausgerechnet). Eine Beratungsstelle kann prüfen, ob sich am Bescheid noch etwas ändern lässt."
+  "ant.wid.vorbei": "Nach dieser Rechnung ist die Frist, um dich gegen den Bescheid zu wehren, seit dem {datum} vorbei. Kam der Brief später an oder fehlt die Rechtsbehelfsbelehrung, kann sie noch laufen. Eine Beratungsstelle kann das prüfen – auch, ob sich am Bescheid noch etwas ändern lässt."
 }

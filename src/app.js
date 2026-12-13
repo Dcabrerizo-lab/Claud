@@ -5580,8 +5580,10 @@
       return { betrag: betrag, plus: a === 'plus' ? true : a === 'basis' ? false : null, kinder: state.baby === 'da' ? Math.min(3, Math.max(1, Number(state.egKinder) || 1)) : 1 };
     };
     // art: Art des Einkommens aus dem Check (lohn, rente, alg, …), damit die Bescheid-Prüfung Rente nicht als Lohn rechnet (Prozesstest 13.12.2026)
-    var erw = [{ alter: alter, brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1), art: state.ek1Art || '' }];
-    if (state.adults === 2) erw.push({ alter: '', brutto: zahlOderLeer(state.ek2Brutto), netto: zahlOderLeer(state.ek2Netto), eg: egVon(2), art: state.ek2Art || '' });
+    // zweit: zweites Einkommen derselben Person (ausgezahlter Betrag), damit es in keiner Bescheid-Prüfung still fehlt (Fable-Rechtsprüfung 13.12.2026)
+    var zweitVon = function (i) { var a = state['ek' + i + 'bArt'], b = zahlOderLeer(state['ek' + i + 'bBetrag']); return a && b !== '' ? { art: a, betrag: b } : null; };
+    var erw = [{ alter: alter, brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1), art: state.ek1Art || '', zweit: zweitVon(1) }];
+    if (state.adults === 2) erw.push({ alter: '', brutto: zahlOderLeer(state.ek2Brutto), netto: zahlOderLeer(state.ek2Netto), eg: egVon(2), art: state.ek2Art || '', zweit: zweitVon(2) });
     var kinder = [], u6 = state.kidsU6 || 0, k14 = state.kids14 || 0, rest = Math.max(0, (state.kids || 0) - u6 - k14), i;
     for (i = 0; i < u6; i++) kinder.push({ alter: '', gruppe: 'u6' });
     for (i = 0; i < rest; i++) kinder.push({ alter: '', gruppe: state.kidsAlter ? '6bis13' : '' });

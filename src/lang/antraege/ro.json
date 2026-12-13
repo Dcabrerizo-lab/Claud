@@ -47,5 +47,5 @@
   "ant.n.nachfragen": "Fără răspuns de mult timp: {name}",
   "f.onlineLink": "Deschide cererea online",
   "ant.bescheid": "Verifică decizia",
-  "ant.wid.vorbei": "Termenul pentru contestație a expirat pe {datum} (calculat). Un centru de consiliere poate verifica dacă decizia mai poate fi schimbată."
+  "ant.wid.vorbei": "Conform acestui calcul, termenul pentru a contesta decizia (Bescheid) a trecut din {datum}. Dacă scrisoarea a sosit mai târziu sau lipsește informarea privind căile de atac (Rechtsbehelfsbelehrung), termenul poate fi încă în curs. Un centru de consiliere poate verifica acest lucru – și dacă decizia mai poate fi schimbată."
 }

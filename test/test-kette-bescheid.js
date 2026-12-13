@@ -268,7 +268,7 @@ async function andereLauf(html, fassung, rolle, lic) {
     A.klick(A.$('ga-wid-mach'));
     const wt = A.$('ga-wid-text').value;
     check(`[kb4] ${tagR} Grundsicherung im Alter: keine Prüffragen im Widerspruch`, !/\?|Bitte prüfen/.test(wt), wt.match(/[^\n]*\?[^\n]*/));
-    if (rolle === 'profi') check(`${tagR} Grundsicherung im Alter: Begründung mit Teilbeträgen, Fragen darunter`, /Davon Miete mit Nebenkosten ohne Heizung: anerkannt 450,00 €, tatsächlich 520,00 €\. Davon Heizkosten: anerkannt 60,00 €, tatsächlich 80,00 €/.test(wt) && /§ 35 Abs\. 2 SGB XII/.test(A.txt('ga-wid-fragen')), wt.slice(300, 1500));
+    if (rolle === 'profi') check(`${tagR} Grundsicherung im Alter: Begründung mit Teilbeträgen, Fragen darunter`, /Davon Miete mit Nebenkosten ohne Heizung: anerkannt 450,00 €, tatsächlich 520,00 €\. Davon Heizkosten: anerkannt 60,00 €, tatsächlich 80,00 €/.test(wt) && /§ 35 Abs\. 2 und 3 SGB XII/.test(A.txt('ga-wid-fragen')), wt.slice(300, 1500));
     // Gegenprobe
     A.lies(B.sa({ regel: 563, gm: 520, heiz: 80, eink: 1150 })); A.bestaetige('ga');
     const ok = A.txt('ga-erg');

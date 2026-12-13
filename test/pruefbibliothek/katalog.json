@@ -4202,6 +4202,131 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-kette-einkommen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Einkommensart aus dem Check fehlt in der Bescheid-Prüfung“: jede Einkommensart (erstes und zweites Einkommen) kommt in Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld und Kinderzuschlag an oder ist bewusst nicht anrechenbar; ohne Brutto „Es fehlen noch“ statt still fehlend",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-einkommen"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-wg-wfbm",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld: Werkstatt-Lohn (WfbM) 0 % Pauschalabzug (§ 16 WoGG, WoGVwV Nr. 16.12 Abs. 3); korrekter Bescheid → kein „zu wenig“",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-einkommen-wfbm"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-wg-minijob",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld: Lohn bis zur Minijob-Grenze 0 % Pauschalabzug, darüber 30 %; Grenze aus src/rules.js",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-einkommen-mini"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-wg-krankengeld",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld: Krankengeld übernommen, 10 % vorbelegt, 20 % ebenfalls passend, Hinweis; ohne Brutto keine erfundene Zahl",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-einkommen-kg"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-summe-luecke",
+   "bereich": "Pflege",
+   "pruefung": "Pflege-Widerspruch: Satz zur abweichenden Gesamtpunktzahl nur bei vollständigen, bestätigten Einzelbewertungen, als eigene Rechnung mit Bitte um Erläuterung (Fehlerart erfundener Grund)",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-summe-luecke"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rt-rechtssaetze-1312",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Rechtssätze nach Fable 13.12.2026: § 35 Abs. 2 und 3 SGB XII, § 9 WoGG (kalte Nebenkosten), Frist vorbei „nach dieser Rechnung“ in allen Sprachen, Datenschutz (Weitergabe, Vertretung, Beratungsstelle erklärt selbst, Pflege ohne Beratungsmodus)",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechtssaetze-1312.js#recht-gsa-35",
+    "test/test-rechtssaetze-1312.js#recht-wg-9",
+    "test/test-rechtssaetze-1312.js#recht-frist-vorbei",
+    "test/test-rechtssaetze-1312.js#recht-datenschutz"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

@@ -17,8 +17,9 @@ const BescheidWG = (function () {
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
   // Pauschalabzug § 16 WoGG: je 10 % für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung, zur Rentenversicherung
-  function abzugAus(m) {
-    if (m.abzug != null && m.abzug !== '') return Math.max(0, Math.min(30, +m.abzug)) / 100;
+  // m.abzugOffen (Krankengeld, Fable-Rechtsprüfung 13.12.2026): ob 10 % oder 20 % gelten, ist nicht eindeutig belegt; hoch = obere Variante (+10 %)
+  function abzugAus(m, hoch) {
+    if (m.abzug != null && m.abzug !== '') return Math.max(0, Math.min(30, +m.abzug + (hoch && m.abzugOffen ? 10 : 0))) / 100;
     return ((m.steuer ? 1 : 0) + (m.kv ? 1 : 0) + (m.rv ? 1 : 0)) * 0.1;
   }
   // Werbungskosten: tatsächliche, sonst Pauschbetrag (Lohn 1.230 €, Rente 102 € im Jahr), höchstens das Einkommen
@@ -46,8 +47,9 @@ const BescheidWG = (function () {
   }
 
   // opt.egHoch: obere Variante (höherer Elterngeld-Freibetrag), wenn offen ist, ob Basiselterngeld oder ElterngeldPlus
+  // (ebenso höherer Pauschalabzug bei abzugOffen: beides ergibt ein kleineres Einkommen; egOffen steht dann für „obere Variante möglich“)
   function rechne(f, Rules, opt) {
-    let egOffen = false;
+    let egOffen = false, abzugOffen = false;
     const R = Rules.RULES, n = Math.max(1, Math.round(z(f.personen) || 1)), st = Math.max(1, Math.min(7, Math.round(z(f.stufe) || 1)));
     const hoechst = Rules.wgCap(st, n), heiz = Rules.wgHeiz(n);
     const kalt = z(f.bruttokalt);
@@ -62,7 +64,7 @@ const BescheidWG = (function () {
       let anr = 0;
       if (b > 0) {
         if (m.art === 'eg') { const ef = egFrei(m, b, R); anr = Math.max(0, b - (opt && opt.egHoch ? ef.hi : ef.lo)); if (ef.hi !== ef.lo) egOffen = true; }
-        else anr = (b - werbung(m, R)) * (1 - abzugAus(m));
+        else { anr = (b - werbung(m, R)) * (1 - abzugAus(m, opt && opt.egHoch)); if (m.abzugOffen) abzugOffen = true; }
       }
       anr += z(m.unterhalt); // Unterhalt ohne Pauschalabzug
       eink += anr; teile.push(c2(anr));
@@ -74,7 +76,7 @@ const BescheidWG = (function () {
     eink = Math.max(0, eink - frei);
     const b = betrag(n, miete, eink, Rules);
     return { personen: n, stufe: st, hoechstbetrag: c2(hoechst), heizkomponente: c2(heiz), miete: c2(miete), mieteGekappt: kalt > hoechst, einkommen: c2(eink), freibetraege: c2(frei), teile, wohngeld: b.wohngeld, grenz10: b.grenz10,
-      wohngeldGrenz: b.grenz10 ? Rules.wgUeber12(n, WG_MIN, miete) : null, egOffen }; // an der 10-€-Grenze: zweiter möglicher Betrag (10 €, über 12 Personen plus Mehrbetrag)
+      wohngeldGrenz: b.grenz10 ? Rules.wgUeber12(n, WG_MIN, miete) : null, egOffen: egOffen || abzugOffen }; // an der 10-€-Grenze: zweiter möglicher Betrag (10 €, über 12 Personen plus Mehrbetrag)
   }
   // 10-€-Grenze. Gesetz: Anlage 3 Nr. 3 WoGG rundet das Wohngeld kaufmännisch auf volle Euro (https://www.gesetze-im-internet.de/wogg/anlage_3.html),
   // § 21 Nr. 1 WoGG: kein Wohngeld, „wenn das Wohngeld weniger als 10 Euro monatlich betragen würde“ (https://www.gesetze-im-internet.de/wogg/__21.html;
@@ -115,13 +117,15 @@ const BescheidWG = (function () {
       posten.push({ key: 'miete', name: 'Zu berücksichtigende Miete', erwartet: r.miete, bescheid: z(b.miete), diff, wirkung: w, recht: '§§ 11, 12 WoGG',
         grund: w === 'zuWenig' ? `Die Miete ohne Heizung (${eur(z(e.bruttokalt))}) ist bis zum Höchstbetrag für ${r.personen} ${r.personen === 1 ? 'Person' : 'Personen'} in Mietenstufe ${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][r.stufe]} (${eur(r.hoechstbetrag)}, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von ${eur(r.heizkomponente)}. Zusammen ${eur(r.miete)}, im Bescheid nur ${eur(z(b.miete))}.` : null });
     }
+    // Miete nach § 9 Abs. 1 WoGG: Entgelt einschließlich Umlagen (kalte Nebenkosten), ohne Kosten für Heizung und Warmwasser (§ 9 Abs. 2 Nr. 5),
+    // https://www.gesetze-im-internet.de/wogg/__9.html (abgerufen 13.12.2026; Wortlaut im Grund: Fable-Rechtsprüfung 13.12.2026).
     // Eigene Miete ohne Heizung (Bruttokaltmiete) gegen die im Bescheid angesetzte (b.bruttokalt). Die eigene Angabe kommt nie aus dem
     // Bescheid (Prozesstest 13.12.2026). Prüffragen an die Beratung in „fragen“, nicht im Grund (der Grund geht in den Widerspruch).
     if (!leer(b.bruttokalt) && z(e.bruttokalt) > 0) {
       const diff = c2(z(e.bruttokalt) - z(b.bruttokalt));
       const w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
       posten.push({ key: 'kalt', name: 'Miete ohne Heizung (Bruttokaltmiete)', erwartet: c2(z(e.bruttokalt)), bescheid: z(b.bruttokalt), diff, wirkung: w, recht: '§ 9 WoGG', eigen: true,
-        grund: w === 'pruefen' ? `Im Bescheid ist eine Miete ohne Heizkosten von ${eur(z(b.bruttokalt))} angesetzt. Die tatsächlich vereinbarte Miete einschließlich der Nebenkosten ohne Heizkosten beträgt ${eur(z(e.bruttokalt))} (§ 9 WoGG).` : null,
+        grund: w === 'pruefen' ? `Im Bescheid ist eine Miete ohne Heizkosten von ${eur(z(b.bruttokalt))} angesetzt. Die tatsächlich vereinbarte Miete einschließlich der kalten Nebenkosten, ohne Kosten für Heizung und Warmwasser, beträgt ${eur(z(e.bruttokalt))} (§ 9 WoGG).` : null,
         fragen: w === 'pruefen' ? ['Liegen der Wohngeldstelle der aktuelle Mietvertrag, die letzte Mieterhöhung und die Nebenkostenabrechnung vor?', 'Hat die Wohngeldstelle Teile der Miete bewusst herausgerechnet (z. B. Garage, Möblierung, Untermiete)?'] : null });
     }
     if (!leer(b.einkommen)) {

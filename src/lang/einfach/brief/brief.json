@@ -132,7 +132,7 @@
   "Pauschalabzug bzw. Art des Elterngelds": "Abzug oder Art vom Elterngeld",
   "Unterhalt": "=",
   "Einkommen hinzufügen": "=",
-  "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %.": "Pauschalabzug: Für Steuern, für Kranken- und Pflegeversicherung und für Rentenversicherung werden je 10 % abgezogen. Beim Lohn sind es meist 30 %, bei der Rente meist 10 oder 20 %.",
+  "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob meist 0 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen.": "Pauschalabzug: Für Steuern, für Kranken- und Pflegeversicherung und für Rentenversicherung werden je 10 % abgezogen. Beim Lohn sind es meist 30 %, bei der Rente meist 10 oder 20 %. Beim Minijob meist 0 %. Lohn ohne Lohnsteuer: 20 %. Werkstatt für behinderte Menschen: meist 0 %. Denn die Werkstatt zahlt die Beiträge. Bitte mit dem Bescheid vergleichen.",
   "Zu berücksichtigende Miete": "Miete, die das Amt zählt",
   "Gesamteinkommen": "Gesamteinkommen (alles Einkommen zusammen)",
   "Wohngeld": "=",
@@ -384,7 +384,7 @@
   "Kind {1} entfernen": "=",
   "Bitte zuerst die Kinder eintragen.": "=",
   "Alter jedes Kindes": "=",
-  "Lohn der Eltern (im Bescheid wird Einkommen angerechnet)": "=",
+  "Einkommen der Eltern (im Bescheid wird Einkommen angerechnet)": "=",
   "Vermutlich {1} Kinderzuschlag im Monat zu wenig": "=",
   "Nach SoLo: {1} Kinderzuschlag im Monat": "=",
   "Nach SoLo: Bedarf der Eltern {1}, anzurechnendes Einkommen der Eltern {2}, Kinderzuschlag {3} (höchstens {4} je Kind).": "Nach SoLo: Bedarf der Eltern {1}, Einkommen der Eltern, das zählt {2}, Kinderzuschlag {3} (höchstens {4} für jedes Kind).",
@@ -572,6 +572,19 @@
   "davon Miete mit Nebenkosten (ohne Heizung) anerkannt": "davon Miete mit Nebenkosten (ohne Heizung), vom Amt anerkannt",
   "davon Heizkosten anerkannt": "davon Heizkosten, vom Amt anerkannt",
   "Miete ohne Heizung (Bruttokaltmiete) im Bescheid": "Miete ohne Heizung im Bescheid",
-  "Wohnkosten im Bescheid": "="
+  "Wohnkosten im Bescheid": "=",
+  "Krankengeld: Bitte den Pauschalabzug mit dem Bescheid vergleichen (meist 10 % oder 20 %). SoLo rechnet mit 10 % und sieht 20 % ebenfalls als passend an.": "Krankengeld: Bitte den Abzug mit dem Bescheid vergleichen. Meist sind es 10 % oder 20 %. SoLo rechnet mit 10 %. 20 % passt auch.",
+  "Anderes Einkommen Elternteil 1 (z. B. Rente, Arbeitslosengeld, Krankengeld, Elterngeld, Unterhalt)": "Anderes Geld von Elternteil 1 (zum Beispiel Rente, Arbeitslosengeld, Krankengeld, Elterngeld, Unterhalt)",
+  "Anderes Einkommen Elternteil 2": "Anderes Geld von Elternteil 2",
+  "Einkommen aus selbstständiger Arbeit": "Geld aus eigener Firma (selbstständig)",
+  "Lohn aus der Werkstatt für behinderte Menschen": "Lohn aus der Werkstatt für behinderte Menschen",
+  "Arbeitslosengeld": "=",
+  "Krankengeld": "=",
+  "Bruttobetrag für {1} aus deinem Check{2}": "Brutto-Betrag für {1} aus deinem Check{2}",
+  "Einkommen": "=",
+  "(ausgezahlt {1})": "(ausgezahlt: {1})",
+  "{1}: Im Check steht ein zweites Einkommen ({2}, {3} ausgezahlt). Bitte den Bruttobetrag eintragen bzw. dazuzählen": "{1}: Im Check steht noch ein Einkommen ({2}, {3} ausgezahlt). Bitte den Brutto-Betrag eintragen oder dazuzählen",
+  "Lohn brutto von Person {1}": "=",
+  "Lohn brutto Elternteil {1}": "="
  }
 }

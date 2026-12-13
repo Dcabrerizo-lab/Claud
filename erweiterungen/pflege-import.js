@@ -133,6 +133,8 @@ const PflegeImport = (function () {
   // (ganze Summe im gültigen Bereich, beide Angaben vorhanden). Ergebnis: [{ modul, summe, gutachten, anlage2 }]
   // Die Tabelle gilt auch für Kinder („Gewichtung der Summe der Einzelpunkte … analog der Beurteilung Erwachsener“, BRi vom 26.08.2026,
   // Kapitel 6; bei Kindern bis 18 Monate 20 Einzelpunkte für KF 4.4.0, Anlage 1 Ziffer 4.K). md-bund.de, Abruf 03.12.2026.
+  // Kinder bis 18 Monate: Anlage 1 zu § 15 SGB XI, Begutachtungs-Richtlinien; Punktgrenzen § 15 Abs. 7 SGB XI
+  // (https://www.gesetze-im-internet.de/sgb_11/__15.html, abgerufen 13.12.2026).
   // Lieber kein Hinweis als ein falscher (unabhängige Prüfung 03.12.2026):
   // 1. Der gewichtete Wert im Gutachten muss ein Wert aus der Tabelle des Moduls sein (sonst eher ein Lesefehler: „2 50“, „11“ statt „11,25“).
   // 2. Module 2 und 3 haben nur einen gemeinsamen Wert, den höheren (§ 15 Abs. 3 Satz 2 SGB XI). Manche Gutachten schreiben beim

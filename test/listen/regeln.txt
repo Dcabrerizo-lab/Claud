@@ -96,3 +96,4 @@ node test/test-trennstellen.js
 node test/test-landkarte.js
 node test/test-grundregeln.js
 node test/test-code-hinter-kommentar.js
+node test/test-rechtssaetze-1312.js

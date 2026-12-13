@@ -7,6 +7,7 @@
 // Funde Prozesstest 13.12.2026: [kette-pflege-ink] 4.11 bewertet → Haken gesetzt, kein „im Gutachten nicht angegeben“;
 // [kette-pflege-kopf] Bescheiddatum, Pflegekasse, Versichertennummer im Schreiben; [kette-pflege-leer] nie leere Begründungsliste;
 // [kette-pflege-summe] Modul-Punkte „berechnet aus den Einzelbewertungen“, abweichende Gesamtpunktzahl des Gutachtens genannt;
+// [kette-pflege-summe-luecke] Satz zur Gesamtpunktzahl nur bei vollständigen, bestätigten Einzelbewertungen (Fable 13.12.2026);
 // [kette-pflege-alt] keine alten (nicht mehr gefragten) Antworten als Abweichung.
 // Lücke aus dem Mutationstest Abläufe (13.12.2026): [kette-pflege-rest] Kopf eines neuen Briefs ohne Pflegekasse/Versichertennummer/Datum: Reste des
 // vorigen Briefs (gelb, noch nicht bestätigt) verschwinden, selbst eingetragene Werte bleiben und stehen im Schreiben (Start).
@@ -327,7 +328,18 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
       if (name === 'start') check(`[kette-pflege-antrag] ${name} Profi: Pflege-Widerspruch beantragt erneute Begutachtung, nicht „in richtiger Höhe nachzuzahlen“ (Lücke Mutationstest 13.12.2026)`, tp.includes('Ich bitte um eine erneute Begutachtung') && !/nachzuzahlen|zurückzunehmen/.test(tp), tp.slice(-700));
       check(`[kette-pflege-ink] ${name} Profi: kein erfundener Grund (Harninkontinenz „nicht angegeben“)`, !/nicht angegeben|Harninkontinenz \(oder/.test(tp), tp);
       if (process.env.DBG) console.log('TP', tp.slice(-900));
-      check(`[kette-pflege-summe] ${name} Profi: Modul-Punkte „berechnet aus den Einzelbewertungen“, Gesamtpunktzahl 38,75 vs. 45 genannt`, /berechnet aus den Einzelbewertungen im Gutachten/.test(tp) && /Modul 1 \(Mobilität\): 5 \/ 7,5/.test(tp) && /Gesamtpunktzahl von 38,75 angegeben\. Aus den Einzelbewertungen des Gutachtens ergeben sich nach Anlage 2 zu § 15 SGB XI 45 Punkte/.test(tp), tp);
+      check(`[kette-pflege-summe] ${name} Profi: Modul-Punkte „berechnet aus den Einzelbewertungen“, Gesamtpunktzahl 38,75 vs. 45 genannt`, /berechnet aus den Einzelbewertungen im Gutachten/.test(tp) && /Modul 1 \(Mobilität\): 5 \/ 7,5/.test(tp) && /Gesamtpunktzahl von 38,75 angegeben\. Rechne ich die Einzelbewertungen des Gutachtens nach den Anlagen 1 und 2 zu § 15 SGB XI zusammen, komme ich auf 45 Punkte\. Ich bitte, die Berechnung zu prüfen und mir zu erläutern\./.test(tp) && !/ergeben sich nach Anlage 2/.test(tp), tp);
+      // [kette-pflege-summe-luecke] Fable-Rechtsprüfung 13.12.2026 (Fehlerart „erfundener Grund“): Ist eine Einzelbewertung des Gutachtens leer
+      // (lückenhaft gelesen oder gelöscht), steht der Satz zur Gesamtpunktzahl nicht im Schreiben; wieder vollständig → Satz wieder da.
+      {
+        const f = B.$('pf-1.1'), alt = f.value; f.value = ''; fire(B.w, f, 'change'); await warte(30);
+        B.$('pf-wid-mach').click();
+        const tlk = B.$('pf-wid-text').value;
+        check(`[kette-pflege-summe-luecke] ${name} Profi: lückenhafte Einzelbewertungen → kein Satz zur Gesamtpunktzahl`, !/Gesamtpunktzahl von/.test(tlk) && !/komme ich auf/.test(tlk), tlk.slice(-900));
+        f.value = alt; fire(B.w, f, 'change'); await warte(30);
+        B.$('pf-wid-mach').click();
+        check(`[kette-pflege-summe-luecke] ${name} Profi: wieder vollständig → Satz zur Gesamtpunktzahl wieder da`, /komme ich auf 45 Punkte/.test(B.$('pf-wid-text').value), B.$('pf-wid-text').value.slice(-900));
+      }
       // Alle Karten abwählen → nie leere Liste, fristwahrend
       B.d.querySelectorAll('#pf-wid-liste .pw-mit').forEach((c) => { c.checked = false; fire(B.w, c, 'change'); });
       B.$('pf-wid-mach').click();

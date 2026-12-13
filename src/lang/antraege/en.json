@@ -47,5 +47,5 @@
   "ant.n.nachfragen": "No answer for a long time: {name}",
   "f.onlineLink": "Open online application",
   "ant.bescheid": "Check the decision",
-  "ant.wid.vorbei": "The deadline for an objection ended on {datum} (calculated). An advice centre can check whether the decision can still be changed."
+  "ant.wid.vorbei": "According to this calculation, the deadline to challenge the decision (Bescheid) has been over since {datum}. If the letter arrived later or the information on legal remedies (Rechtsbehelfsbelehrung) is missing, the deadline may still be running. An advice centre can check this – and also whether the decision can still be changed."
 }

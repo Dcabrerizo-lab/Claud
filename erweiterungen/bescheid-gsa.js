@@ -85,7 +85,9 @@ const BescheidGSA = (function () {
     const zahlDa = (v) => !leer(v) && Number.isFinite(+v), miete = m;
     if (zahlDa(miete.tatsaechlich) && zahlDa(b.unterkunft)) kTeile.push({ key: 'unterkunft', name: 'Miete mit Nebenkosten (ohne Heizung)', eigen: c2(+miete.tatsaechlich), bescheid: c2(+b.unterkunft) });
     if (zahlDa(miete.heizung) && zahlDa(b.heizung)) kTeile.push({ key: 'heizung', name: 'Heizkosten', eigen: c2(+miete.heizung), bescheid: c2(+b.heizung) });
-    const FRAGEN = ['Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 35 Abs. 2 SGB XII)?', 'Ist die Angemessenheitsgrenze nachvollziehbar begründet?', 'Sind die Heizkosten angemessen (z. B. nach dem Heizspiegel)?'];
+    // Kostensenkungsaufforderung: § 35 Abs. 2 und 3 SGB XII (Zitat nach der Fable-Rechtsprüfung 13.12.2026),
+    // https://www.gesetze-im-internet.de/sgb_12/__35.html (abgerufen 13.12.2026)
+    const FRAGEN = ['Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 35 Abs. 2 und 3 SGB XII)?', 'Ist die Angemessenheitsgrenze nachvollziehbar begründet?', 'Sind die Heizkosten angemessen (z. B. nach dem Heizspiegel)?'];
     let kdu = null;
     if (kduIst > 0 && !leer(b.kdu)) {
       const diff = c2(kduIst - z(b.kdu));

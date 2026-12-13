@@ -73,9 +73,12 @@ const Widerspruch = (function () {
       if (w.pflege.gesamt) z.push(`Gesamtpunkte: ${w.pflege.gesamt.gutachten} / ${w.pflege.gesamt.eigen}`);
       z.push('');
     }
-    // Im Gutachten selbst steht eine andere Gesamtpunktzahl, als sich aus seinen Einzelbewertungen ergibt (nur, wenn sie gelesen wurde)
+    // Im Gutachten selbst steht eine andere Gesamtpunktzahl, als sich aus seinen Einzelbewertungen ergibt. Nur, wenn alle Einzelbewertungen
+    // eingetragen und vom Nutzer bestätigt sind (gesamtBerechnet setzt erweiterungen/vorschau.js pfGesamtAnders nur dann), und als eigene
+    // Rechnung mit Bitte um Erläuterung, nicht als Tatsache (Fable-Rechtsprüfung 13.12.2026, Fehlerart „erfundener Grund“: Werte können lückenhaft
+    // gelesen sein). Rechtsgrundlage: § 15 Abs. 2 und 3 SGB XI mit Anlagen 1 und 2, https://www.gesetze-im-internet.de/sgb_11/__15.html (abgerufen 13.12.2026).
     if (w.art === 'pflege' && !ohne && w.pflege && w.pflege.gesamtGutachten && w.pflege.gesamtBerechnet) {
-      z.push(`Im Gutachten ist eine Gesamtpunktzahl von ${w.pflege.gesamtGutachten} angegeben. Aus den Einzelbewertungen des Gutachtens ergeben sich nach Anlage 2 zu § 15 SGB XI ${w.pflege.gesamtBerechnet} Punkte. Ich bitte, die Berechnung zu prüfen.`);
+      z.push(`Im Gutachten ist eine Gesamtpunktzahl von ${w.pflege.gesamtGutachten} angegeben. Rechne ich die Einzelbewertungen des Gutachtens nach den Anlagen 1 und 2 zu § 15 SGB XI zusammen, komme ich auf ${w.pflege.gesamtBerechnet} Punkte. Ich bitte, die Berechnung zu prüfen und mir zu erläutern.`);
       z.push('');
     }
     if (w.art === 'pflege' && !(ohne && w.fristwahrend)) {
