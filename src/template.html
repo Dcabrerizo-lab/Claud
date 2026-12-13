@@ -648,7 +648,7 @@
   .ant-e { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; background: var(--surface); }
   .ant-e p, .ant-e h3 { margin: 0; } .ant-titel { font-size: 1.05em; overflow-wrap: anywhere; }
   .ant-schritte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-  .ant-schritte li { display: grid; justify-items: center; gap: 2px; text-align: center; font-size: .82em; color: var(--muted); overflow-wrap: anywhere; position: relative; }
+  .ant-schritte li { display: grid; justify-items: center; gap: 2px; text-align: center; font-size: var(--fs-xs); color: var(--muted); overflow-wrap: anywhere; position: relative; }
   .ant-punkt { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-weight: 700; color: var(--muted); }
   .ant-schritte li.fertig .ant-punkt { background: var(--accent); border-color: var(--accent); color: var(--surface); }
   .ant-schritte li.jetzt { color: var(--ink); font-weight: 700; } .ant-schritte li.jetzt .ant-punkt { border-color: var(--accent); color: var(--accent); }
@@ -832,7 +832,7 @@
   .appnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: grid; grid-template-columns: repeat(3, 1fr);
     background: var(--surface); border-top: 1px solid var(--line);
     padding: 4px max(6px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); }
-  .appnav button { position: relative; isolation: isolate; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.78rem; font-weight: 700;
+  .appnav button { position: relative; isolation: isolate; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: var(--fs-xs); font-weight: 700;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 4px 2px; cursor: pointer; line-height: 1.15; text-align: center; }
   .appnav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
   .appnav button[aria-current="page"] { color: var(--accent); }
@@ -1560,7 +1560,7 @@
   /* Andere Sprachen als Deutsch: deutsche Amtsnamen („Grundsicherungsgeld“, „Wohngeldstelle“) haben dort kein Silbentrennungs-Wörterbuch und
      brächen mitten im Wort um. Kacheln deshalb erst ab etwa 2 × 13em nebeneinander, auf dem Handy einspaltig (Prüfung 2.12.2026, Nr. 8) */
   .app:not([lang="de"]) .uk-raster { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr)); }
-  .app:not([lang="de"]) .uk-raster > .uk-karte :is(b, h3, .sk-txt > b), .app:not([lang="de"]) .kachel b { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; }
+  .app:not([lang="de"]) .uk-raster > .uk-karte :is(b, h3, .sk-txt > b), .app:not([lang="de"]) .kachel b { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; } /* anywhere statt break-word: zählt bei der Mindestbreite mit, sonst schiebt ein langes deutsches Wort (Arabisch, 200 %) die Kachel über den Rand (Layout-Wächter 13.12.2026) */
   /* Telefonnummern und Links zu Stellen: Touch-Ziel mindestens 44 px hoch (Prüfung 2.12.2026, Nr. 8) */
   #inhalt a[href^="tel:"], #inhalt .behoerde a, #inhalt .bst a { display: inline-flex; align-items: center; min-height: 44px; }
   .sf-gruppe-h { margin: var(--sp-3) 0 0; font-size: 1em; font-weight: 700; color: var(--ink); } .es-mehr > .sf-gruppe-h:first-child { margin-top: 0; }
@@ -1682,6 +1682,7 @@
   .hilfe-liste { margin: 0; padding-inline-start: 1.2em; display: grid; gap: var(--sp-2); }
   .lizenz-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .78em; line-height: 1.4; background: var(--bg); border-radius: 8px; padding: var(--sp-3); max-height: 60vh; overflow-y: auto; }
   .info-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .var-pflege .info-link { min-height: 48px; } /* Pflege 60+: Tippziel 48 px (Layout-Wächter 13.12.2026) */
   .hilfe-faq { display: grid; gap: 0; } .hilfe-faq details.mehr { border-top: 1px solid var(--line); margin: 0; } .hilfe-faq details.mehr:first-child { border-top: 0; }
   .hilfe-faq details.mehr > summary { font-size: 1em; text-align: start; } .hilfe-faq details.mehr > p { margin: 0 0 var(--sp-3); }
 
@@ -1726,6 +1727,7 @@
   html.schrift-gross .jump #jumpBtn { flex: 0 1 auto; min-width: 0; font-size: min(1em, 18px); white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
   html.schrift-gross .jump .jump-zu { display: inline-grid; place-items: center; flex: none; width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%;
     border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  html.var-pflege.schrift-gross .jump .jump-zu { width: 48px; min-width: 48px; height: 48px; } /* Pflege 60+: 48 px (Layout-Wächter 13.12.2026) */
   .jump-zu span { width: 10px; height: 10px; border: solid currentColor; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
   .jump.zu .jump-zu span { transform: translateY(2px) rotate(-135deg); }
   html.schrift-gross .jump.zu { inset-inline-start: auto; inset-inline-end: max(12px, env(safe-area-inset-right, 0px)); background: transparent; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 0 8px; }
