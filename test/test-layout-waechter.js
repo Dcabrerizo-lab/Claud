@@ -168,13 +168,19 @@ function layoutPruefen() {
     const F = P.FASSUNGEN[f];
     for (const E of EINSTELLUNGEN) {
       const t1 = Date.now();
-      const s = await P.sitzung(browser, f, E.opt);
+      let s = await P.sitzung(browser, f, E.opt);
       const liste = P.seiten(f);
-      let n = 0;
+      let n = 0, weg = 0;
       for (const seite of liste) {
         const wo = E.id + ' › ' + seite.seite;
-        const r = await P.geheZuUmweg(s, seite).catch((e) => ({ ok: false, grund: 'Werkzeugfehler: ' + String(e.message || e).split('\n')[0] }));
-        if (!r.ok) { sm.hinweis(f, wo, 'karte', 'Seite in dieser Einstellung nicht erreichbar (' + r.grund + ')'); continue; }
+        let r = await P.geheZuUmweg(s, seite).catch((e) => ({ ok: false, grund: 'Werkzeugfehler: ' + String(e.message || e).split('\n')[0] }));
+        // Absturz des Fensters (z. B. Speicher): neues Fenster, einmal wiederholen – sonst wären alle folgenden Seiten „nicht erreichbar“
+        if (!r.ok && /crash|closed|Target/i.test(r.grund)) {
+          await s.ctx.close().catch(() => {});
+          s = await P.sitzung(browser, f, E.opt);
+          r = await P.geheZuUmweg(s, seite).catch((e) => ({ ok: false, grund: 'Werkzeugfehler: ' + String(e.message || e).split('\n')[0] }));
+        }
+        if (!r.ok) { weg++; sm.hinweis(f, wo, 'karte', 'Seite in dieser Einstellung nicht erreichbar (' + r.grund + ')'); continue; }
         n++;
         const tag = (b) => Object.assign({}, b, { text: '[' + E.id + '] ' + b.text });
         // vorhandene Prüfungen: Tippziele und verdeckt (pruefeSeite), Überlauf/abgeschnitten/Bedien-Überlappung/Richtung (bildvergleich)
@@ -208,6 +214,8 @@ function layoutPruefen() {
           sm.lauf('Selbsttest ' + (fehlt.length ? 'FEHLGESCHLAGEN (' + fehlt.join(', ') + ')' : 'bestanden') + ' (Text auf Text, Text ohne Umbruch, Schrift außerhalb der Stufen)');
         }
       }
+      // Einzelne Seiten können in einer Einstellung anders heißen (Klickweg auf Deutsch, Umweg); fehlt mehr als jede zehnte, prüft der Lauf nichts
+      if (weg > Math.max(2, liste.length / 10)) sm.fund(f, E.id, { art: 'werkzeug', text: '[' + E.id + '] ' + weg + ' von ' + liste.length + ' Seiten nicht erreichbar – Lauf prüft zu wenig (Karte veraltet oder Browser abgestürzt)' });
       [...new Set(s.netz)].forEach((u) => sm.fund(f, '-', { art: 'netz', text: 'Anfrage ins Netz: ' + u }));
       await s.ctx.close();
       const zl = F.name + ' [' + E.id + ']: ' + n + ' von ' + liste.length + ' Seiten in ' + P.zeit(t1);
