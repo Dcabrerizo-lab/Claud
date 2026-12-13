@@ -13,7 +13,7 @@
 const { JSDOM } = require('jsdom');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const { render, LANGS } = require(path.join(ROOT, 'scripts', 'build.js'));
+const { render } = require(path.join(ROOT, 'scripts', 'build.js'));
 const { testLizenzen, webcrypto } = require('./profi-testlizenz.js');
 const G = require('../src/geraet.js');
 
