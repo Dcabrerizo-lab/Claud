@@ -94,3 +94,4 @@ node test/pruefbibliothek/inhalte-recht.js
 node test/pruefbibliothek/inhalte-brief.js
 node test/test-trennstellen.js
 node test/test-landkarte.js
+node test/test-grundregeln.js

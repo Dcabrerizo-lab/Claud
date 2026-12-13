@@ -63,3 +63,4 @@ node test/pruefbibliothek/oberflaeche-zeitangaben.js
 node test/test-fallbibliothek-oberflaeche.js --trennung
 node test/test-reife-pflege-1213.js
 node test/test-kette-pflege.js
+node test/test-zufallsreisen.js

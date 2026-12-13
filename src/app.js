@@ -942,6 +942,8 @@
     lang = c;
     try { localStorage.setItem('lotse-lang', c); } catch (e) {}
     Store.set('lotse.lang', c);
+    // Meldungen der Vorgänge (z. B. „Die PIN-Sperre ist an …“) stehen in der alten Sprache: nicht in die neue mitnehmen (Zufallsreisen 13.12.2026, voll 20269132)
+    ['vgMsg', 'vgMsgS'].forEach(function (id) { var m = $(id); if (m) m.textContent = ''; });
     var teilweise = !!nutzer && typeof window.requestIdleCallback === 'function';
     applyLang(teilweise);
     if (ohneFokus) return;

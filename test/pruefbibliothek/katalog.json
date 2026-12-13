@@ -3690,6 +3690,73 @@
    ],
    "stufe": 1,
    "hinweis": "Abdeckung wird zurzeit nur gemeldet (SCHWELLE in tools/landkarte.js = 0); für das Qualitätstor auf 100 stellen."
+  },
+  {
+   "id": "qt-zufallsreisen",
+   "bereich": "Bedienung",
+   "pruefung": "Zufallsreisen mit Prüfregeln: die App wird tausendfach zufällig, aber nachstellbar bedient (Knöpfe, Felder, Sprache mitten im Ablauf inkl. Arabisch, Zurück, Vorgang anlegen/wechseln/kopieren/löschen mit Rückgängig, Beratungsmodus, App-PIN, Einfache Sprache, große Schrift, Neustart); nach jedem Schritt: keine Skriptfehler, keine Daten verloren, nichts aus einem anderen Vorgang sichtbar, keine Textschlüssel oder deutschen Reste in anderer Sprache, überall ein Weg zurück, keine leere Seite",
+   "herkunft": "Qualitätstor Punkt 9 (CLAUDE.md, David 13.12.2026); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); sonntags groß in mutation-ablaeufe.yml",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-zufallsreisen.js",
+    "workflow:mutation-ablaeufe.yml#zufallsreisen-gross"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "qt-grundregeln",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Grundregeln über Zufallsfälle: Ergebnis (Leistung, Einstufung, Beträge) in jeder Sprache gleich; ganzer Vorgang durch die Weitergabe hin und zurück unverändert; Bescheid = eigene Rechnung ergibt nie eine Abweichung, ein gekürzter Betrag immer eine; jeder Widerspruch hat Bescheiddatum, Empfänger, Absender, Datum und nie eine leere Begründungsliste",
+   "herkunft": "Qualitätstor (CLAUDE.md, „Prozessketten statt nur Bausteine“, David 13.12.2026); Regeltests bei jeder Änderung (test/listen/regeln.txt); sonntags groß in mutation-ablaeufe.yml. Teil (c) Bescheid-Prüfung wartet auf claude/kette-bescheid (WARTET_AUF_KETTE_BESCHEID)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-grundregeln.js",
+    "workflow:mutation-ablaeufe.yml#grundregeln-gross"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "qt-mutation-ablaeufe",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden (Ziel über 90 %)",
+   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "workflow:mutation-ablaeufe.yml#mutation"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
+    "pflege"
+   ],
+   "turnus": "sonntags",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Messung läuft automatisch (Issue pruefung-mutation-ablaeufe bei Quote unter 90 %). Überlebende Fehler in neue Ablauf-Tests umsetzen (oder als gleichwertig begründen) macht Claude."
   }
  ]
 }

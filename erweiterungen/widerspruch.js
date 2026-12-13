@@ -18,7 +18,10 @@ const Widerspruch = (function () {
 
   // w = { art: 'sgb2'|'pflege', absender: {name, strasse, ort}, stelle: {name, strasse, ort}, bescheidDatum, zeichen, punkte: [string], heute,
   //       pflege: {pgBescheid, pgZiel, module?: [{modul, name, gutachten, eigen}], gesamt?: {gutachten, eigen}}, unterlagenNachreichen: bool, akteneinsicht: bool }
+  // Leere Punkte (z. B. gelöschte eigene Beschreibung) nie als „1. “ ohne Text (Grundregeln 13.12.2026, test/test-grundregeln.js (d))
+  const ohneLeere = (w) => Object.assign({}, w, { punkte: (w.punkte || []).filter((p) => String(p == null ? '' : p).trim()) });
   function text(w) {
+    w = ohneLeere(w);
     const a = w.absender || {}, s = w.stelle || {};
     const z = [];
     z.push([a.name, a.strasse, a.ort].filter(Boolean).join('\n') || '[Name, Anschrift]');
@@ -101,6 +104,7 @@ const Widerspruch = (function () {
   // w = { absender, stelle, zeichen, heute, pgJetzt, seit (Datum der letzten Begutachtung), punkte: [string], arzt: bool, nurAntrag: bool }
   // nurAntrag (SoLo Pflege & Rente ohne Profi-Lizenz): reiner Antrag ohne Begründung, ohne Liste der Veränderungen
   function hoeherstufung(w) {
+    w = ohneLeere(w);
     const a = w.absender || {}, s = w.stelle || {};
     const z = [];
     z.push([a.name, a.strasse, a.ort].filter(Boolean).join('\n') || '[Name, Anschrift]');
