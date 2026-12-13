@@ -13,6 +13,8 @@
 //   SHARD=k/n    nur jeder n-te Fehler (CI-Matrix)                         MUT_PARALLEL  Tests gleichzeitig (Standard 4)
 //   MUT_MINDEST  Mindestquote in % (Standard 90; darunter Ausgang 1)        MUT_BERICHT   Markdown-Bericht in diese Datei
 //   MUT_ZEIT     Zeitlimit je Test in s (Standard 420)                     MUT_LISTE=1   nur die Fehlerliste zeigen
+//   MUT_NUR      nur die Fehler dieser Stellen, z. B. "src/klient.js:129,erweiterungen/widerspruch.js:45" (alle Fehlerarten der Zeile;
+//                Nachweis, dass ein neuer Test genau diese Überlebenden findet; ersetzt die Stichprobe)
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -104,7 +106,8 @@ function anwenden(text, f) {
 
 const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.SHARD || '1/1');
 const ALLE = fehlerListe();
-const AUSWAHL = stichprobe(ALLE).filter((_, i) => i % +SHARD[2] === +SHARD[1] - 1);
+const NUR = process.env.MUT_NUR ? new Set(process.env.MUT_NUR.split(',').map((x) => x.trim()).filter(Boolean)) : null;
+const AUSWAHL = (NUR ? ALLE.filter((f) => NUR.has(f.datei + ':' + f.zeile)) : stichprobe(ALLE)).filter((_, i) => i % +SHARD[2] === +SHARD[1] - 1);
 if (process.env.MUT_LISTE === '1') { console.log(ALLE.length + ' mögliche Fehler, Stichprobe ' + AUSWAHL.length + ':'); AUSWAHL.forEach((f) => console.log(f.datei + ':' + f.zeile + '  ' + f.art)); process.exit(0); }
 
 // ---------- Temp-Kopie, Bauen, Testen ----------

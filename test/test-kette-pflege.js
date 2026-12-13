@@ -7,7 +7,10 @@
 // Funde Prozesstest 13.12.2026: [kette-pflege-ink] 4.11 bewertet → Haken gesetzt, kein „im Gutachten nicht angegeben“;
 // [kette-pflege-kopf] Bescheiddatum, Pflegekasse, Versichertennummer im Schreiben; [kette-pflege-leer] nie leere Begründungsliste;
 // [kette-pflege-summe] Modul-Punkte „berechnet aus den Einzelbewertungen“, abweichende Gesamtpunktzahl des Gutachtens genannt;
-// [kette-pflege-alt] keine alten (nicht mehr gefragten) Antworten als Abweichung. Aufruf: node test/test-kette-pflege.js
+// [kette-pflege-alt] keine alten (nicht mehr gefragten) Antworten als Abweichung.
+// Lücke aus dem Mutationstest Abläufe (13.12.2026): [kette-pflege-rest] Kopf eines neuen Briefs ohne Pflegekasse/Versichertennummer/Datum: Reste des
+// vorigen Briefs (gelb, noch nicht bestätigt) verschwinden, selbst eingetragene Werte bleiben und stehen im Schreiben (Start und Pflege).
+// Aufruf: node test/test-kette-pflege.js
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
@@ -27,6 +30,8 @@ const BRIEF = fs.readFileSync(path.join(__dirname, 'erweiterungen', 'muster', 'f
 const TELEFON = BRIEF.replace('Anlage: Gutachten zur Feststellung der Pflegebedürftigkeit', 'Anlage: Gutachten zur Feststellung der Pflegebedürftigkeit\nDie Begutachtung wurde als telefonische Begutachtung (strukturiertes Telefoninterview) durchgeführt.');
 // Gutachten wie gelesen; eigene Einschätzung: Module 1 und 4 höher (Pflegegrad 3), Harninkontinenz wie im Gutachten (4.11 gleich bewertet)
 const GUT = PI.lies(BRIEF, P);
+// Gleicher Bescheid ohne Kopfangaben (keine Pflegekasse mit Namen, keine Versichertennummer, kein Datum)
+const OHNE_KOPF = BRIEF.replace(/^Versichertennummer .*\n/m, '').replace(/^Datum .*\n/m, '').replace(/Muster-Pflegekasse/g, 'Pflegekasse');
 const EIGEN = Object.assign({}, GUT.stufen, { '1.3': 2, '1.4': 2, '4.1': 1, '4.2': 1, '4.3': 3, '4.5': 2, '4.8': 1, '4.9': 1, '4.13': 0 });
 check('[kette-pflege-ink] Einlesen: 4.4.11 mit Hilfebedarf bewertet → Haken Harninkontinenz gesetzt; 4.4.12 „selbständig“ → kein Haken', GUT.stufen['4.11'] === 2 && GUT.inkontinenz.harn === true && GUT.stufen['4.12'] === 0 && GUT.inkontinenz.stuhl === false, JSON.stringify(GUT.inkontinenz));
 {
@@ -238,6 +243,29 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
       check(`[kette-pflege-ink] ${name}: Gegenprobe gleiche Einschätzung: keine Karte, „Bei keiner Frage …“`, karten(G).length === 0 && /Bei keiner Frage ist das Gutachten niedriger/.test(txt(G.$('pf-ab-info'))), karten(G).join() + ' | ' + txt(G.$('pf-ab-info')));
       G.$('pf-wid-mach').click();
       check(`[kette-pflege-ink] ${name}: Gegenprobe: Schreiben ohne Grund (fristwahrend), kein „nicht angegeben“`, /Die Begründung reiche ich nach\./.test(G.$('pf-wid-text').value) && !/nicht angegeben|Folgende Kriterien/.test(G.$('pf-wid-text').value), G.$('pf-wid-text').value);
+    }
+    // ================= [kette-pflege-rest] Kopf aus einem früheren Brief (nur ausgelieferte Fassungen Start und Pflege) =================
+    if (name === 'start' || name === 'pflege') {
+      const R = app(datei); await warte(200);
+      if (sie) { R.$('goAngeh').click(); await warte(30); }
+      R.$('goPflege').click(); await warte(30);
+      const kopf = () => [R.$('pf-kasse').value, R.$('pf-vnr').value, R.$('pf-datum').value].join('|');
+      await briefEinlesen(R, BRIEF);
+      check(`[kette-pflege-rest] ${name}: erster Brief: Pflegekasse, Versichertennummer, Datum eingetragen`, kopf() === ['Muster-Pflegekasse', 'X999999999', isoVor(8)].join('|'), kopf());
+      await briefEinlesen(R, OHNE_KOPF);
+      check(`[kette-pflege-rest] ${name}: neuer Brief ohne Kopfangaben: nichts vom vorigen Brief bleibt stehen (Felder leer)`, kopf() === '||', kopf());
+      for (const [id, v] of [['pf-kasse', 'AOK Testland'], ['pf-vnr', 'A123456789'], ['pf-datum', isoVor(10)]]) { R.$(id).value = v; fire(R.w, R.$(id), 'input'); fire(R.w, R.$(id), 'change'); }
+      await briefEinlesen(R, OHNE_KOPF);
+      // Datum gehört zum Brief: ein neuer Brief ohne Datum leert es immer und bittet um Eintrag (nie ein Datum eines anderen Briefs)
+      check(`[kette-pflege-rest] ${name}: selbst eingetragene Pflegekasse und Nummer bleiben beim Einlesen eines Briefs ohne diese Angaben; Datum leer`, kopf() === ['AOK Testland', 'A123456789', ''].join('|'), kopf());
+      R.$('pf-datum').value = isoVor(10); fire(R.w, R.$('pf-datum'), 'input'); fire(R.w, R.$('pf-datum'), 'change');
+      offeneStellen(R); await warte(40);
+      R.$('pf-art-w').checked = true; fire(R.w, R.$('pf-art-w'), 'change'); R.$('pf-wid-mach').click();
+      const tr = R.$('pf-wid-text').value;
+      check(`[kette-pflege-rest] ${name}: Schreiben mit der eigenen Pflegekasse und Nummer, nichts vom ersten Brief`, tr.includes('AOK Testland') && tr.includes('Versichertennummer: A123456789') && !tr.includes('X999999999') && !tr.includes('Muster-Pflegekasse'), tr.slice(0, 600));
+      await briefEinlesen(R, BRIEF);
+      check(`[kette-pflege-rest] ${name}: Brief mit Kopfangaben trägt seine Werte ein`, kopf() === ['Muster-Pflegekasse', 'X999999999', isoVor(8)].join('|'), kopf());
+      check(`[kette-pflege-rest] ${name}: keine Skriptfehler`, R.errors.length === 0, R.errors.join('; '));
     }
     // ================= Kinder unter 18 Monaten und Sonderregel Pflegegrad 5 (nur einmal in der Vollversion, Rechnung gleich in allen) =================
     if (name === 'voll' || name === 'pflege') {

@@ -1274,10 +1274,14 @@ Ergebnis: Pflegegrad 2`;
     moduleBereit();
     for (const el of document.querySelectorAll('#pf-module .freq:not(.kopf) input')) { if (el.type === 'checkbox') { el.checked = false; const l = el.closest('label'); if (l) l.classList.remove('pp-erkannt'); } else el.value = ''; el.classList.remove('pp-erkannt'); }
   }
+  const PF_KOPF = ['pf-kasse', 'pf-vnr', 'pf-datum'];
   $('pf-lesen').addEventListener('click', () => {
     const t = $('pf-text').value;
     if (!t.trim()) { $('pf-msg').textContent = 'Bitte zuerst Text einfügen.'; return; }
     const im = PflegeImport.lies(t, P);
+    // Kopf (Pflegekasse, Nummer, Datum) noch gelb = ungeprüfter Rest des vorigen Briefs: merken, bevor erkFertig die Markierung löscht,
+    // damit PruefpaketPflege.kopf ihn beim neuen Brief leert (Fund Mutationstest Abläufe 13.12.2026: der Rest blieb sonst im Schreiben stehen)
+    for (const id of PF_KOPF) { const el = $(id); if (el) { if (el.classList.contains('pp-erkannt')) el.dataset.kopfRest = '1'; else delete el.dataset.kopfRest; } }
     erkFertig('pf', false);
     pfM5Leeren();
     setzePflege(im);
@@ -1399,7 +1403,7 @@ Ergebnis: Pflegegrad 2`;
     kopf(r) {
       const f = (r && r.felder) || {};
       const setze = (id, v) => { const el = $(id); if (!el || v == null || v === '') return; el.value = v; el.classList.add('pp-erkannt'); };
-      for (const id of ['pf-kasse', 'pf-vnr', 'pf-datum']) { const el = $(id); if (el && el.classList.contains('pp-erkannt')) { el.value = ''; el.classList.remove('pp-erkannt'); } } // Rest eines früheren Briefs
+      for (const id of PF_KOPF) { const el = $(id); if (el && (el.classList.contains('pp-erkannt') || el.dataset.kopfRest)) { el.value = ''; el.classList.remove('pp-erkannt'); } } // Rest eines früheren Briefs (noch ungeprüft; Merker setzt pf-lesen bei jedem Einlesen neu)
       setze('pf-kasse', f['pf-kasse']); setze('pf-vnr', f['pf-vnr']);
       if (r && isoGut(r.datum)) setze('pf-datum', r.datum);
       pfVorbei();

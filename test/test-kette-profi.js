@@ -4,7 +4,9 @@
 // abgelaufen, Demo, gültig), entfernen, gespeicherte abgelaufene Lizenz beim Start (Fund: „Lizenz entfernen“ fehlte), Vorgang-Kopf
 // (nur Beratung, mehrere Vorgänge, nie für gesperrte), Gesprächsansicht zweisprachig (Arabisch und Französisch, Handy 390 px und PC 1280 px),
 // „Für Klient zusammenstellen“ mit Drucken, Zusammenspiel mit Vorgangswechsel und Sperre, „Alles löschen“ entfernt die Lizenz.
-// Pflege: kein Beratungsmodus (bewusst). Start: Beratungsmodus vorhanden. Aufruf: node test/test-kette-profi.js
+// Pflege: kein Beratungsmodus (bewusst). Start: Beratungsmodus vorhanden.
+// Lücke aus dem Mutationstest Abläufe (13.12.2026): [kette-profi-knoepfe] Drucken/Teilen im Klient-Blatt folgen dem Inhalt (alles abgewählt → aus
+// mit Hinweis „leer“, wieder gewählt → an; „ganzer Vorgang“ → ausgeblendet und aus; zurück → sichtbar und an). Aufruf: node test/test-kette-profi.js
 'use strict';
 const K = require('./kette-hilfe.js');
 const I18N = require('../dist/i18n.js');
@@ -173,6 +175,26 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
   beratung(st, true);
   await ergebnis(st);
   ck('Start: „Für Klient zusammenstellen“ im Beratungsmodus', !st.$('kbOpen').hidden);
+  { // [kette-profi-knoepfe] Knöpfe Drucken/Teilen an/aus je nach Inhalt des Blatts
+    st.$('kbOpen').click(); await K.warte(30);
+    const kn = () => ['kbDruck', 'kbTeilen'].map((id) => (st.$(id).hidden ? 'weg' : st.$(id).disabled ? 'aus' : 'an')).join('/');
+    const haken = () => [...st.d.querySelectorAll('#kbWahl input[data-kb]')];
+    const setze = (c, an) => { if (c.checked !== an) { c.checked = an; c.dispatchEvent(new st.w.Event('change', { bubbles: true })); } };
+    ck('[kette-profi-knoepfe] Start: Blatt mit Inhalt → Drucken und Teilen an', haken().length > 0 && kn() === 'an/an' && st.$('kbSeite').querySelectorAll('.kb-abschnitt').length > 0, kn());
+    haken().forEach((c) => setze(c, false)); await K.warte(20);
+    ck('[kette-profi-knoepfe] Start: alles abgewählt → leeres Blatt mit Hinweis, Drucken und Teilen aus', kn() === 'aus/aus' && !!st.$('kbSeite').querySelector('.kb-leer') && !st.$('kbSeite').querySelector('.kb-abschnitt'), kn());
+    const druck0 = st.aus.druck; st.$('kbDruck').click(); await K.warte(30);
+    ck('[kette-profi-knoepfe] Start: ausgeschalteter Knopf druckt nichts', st.aus.druck === druck0);
+    setze(haken()[0], true); await K.warte(20);
+    ck('[kette-profi-knoepfe] Start: ein Teil wieder gewählt → Drucken und Teilen an', kn() === 'an/an' && st.$('kbSeite').querySelectorAll('.kb-abschnitt').length === 1, kn());
+    if (st.$('kwModus-vorgang')) {
+      st.$('kwModus-vorgang').checked = true; st.$('kwModus-vorgang').dispatchEvent(new st.w.Event('change', { bubbles: true })); await K.warte(20);
+      ck('[kette-profi-knoepfe] Start: „ganzer Vorgang“ → Drucken und Teilen ausgeblendet und aus', kn() === 'weg/weg' && st.$('kbDruck').disabled && st.$('kbTeilen').disabled, kn());
+      st.$('kwModus-blatt').checked = true; st.$('kwModus-blatt').dispatchEvent(new st.w.Event('change', { bubbles: true })); await K.warte(20);
+      ck('[kette-profi-knoepfe] Start: zurück zu „ausgewählte Teile“ → Drucken und Teilen sichtbar und an', kn() === 'an/an', kn());
+    } else ck('[kette-profi-knoepfe] Start: Auswahl „ganzer Vorgang“ vorhanden', false);
+    st.$('kbClose').click();
+  }
   ck('Start: keine Skriptfehler', st.errors.length === 0, st.errors.join(' | '));
   const pf = K.seite({ 'lotse.ack': '1' }, { html: fassung('pflege'), breite: 390 });
   await K.warte(50);

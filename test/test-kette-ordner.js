@@ -4,6 +4,7 @@
 // (Fund: „Rückgängig“ eines vorher gelöschten Vorgangs holte nach „Alles löschen“ alles zurück), PIN-Sperre an/aus mit Sperrbildschirm,
 // falscher PIN und Wartezeit, einzelnen Vorgang sperren (auch mitten in der Bearbeitung), automatisch löschen 30/90 Tage, Neuladen,
 // Sprachwechsel mitten im Ablauf (Arabisch, Französisch), Handy 390 px und PC 1280 px, alle drei Fassungen.
+// [kette-ordner-zaehler] Fehlversuche der PIN zählen über einen Neustart weiter (Lücke Mutationstest Abläufe 13.12.2026).
 // Aufruf: node test/test-kette-ordner.js
 'use strict';
 const K = require('./kette-hilfe.js');
@@ -132,12 +133,16 @@ async function pinKette() {
   const s2 = K.seite(mem, { breite: 1280 });
   await K.bis(() => s2.$('vgSperre') && !s2.$('vgSperre').hidden);
   ck('Neuladen mit PIN: Sperrbildschirm, App unzugänglich, kein Name sichtbar', !s2.$('vgSperre').hidden && s2.$('app').inert === true && !K.sichtbar(s2.d.body).replace(K.sichtbar(s2.$('vgSperre')), '').includes('Klient P') && !s2.$('vgSperre').textContent.includes('Klient P'));
-  // 5 falsche Versuche → Wartezeit, auch die richtige PIN geht dann nicht
-  for (let i = 0; i < 5; i++) {
-    s2.$('vgPinEin').value = '000000'; K.submit(s2, s2.$('vgPinEin').form);
-    await K.bis(() => s2.$('vgSperreMsg').textContent !== DE['vg.bitte'], 15000);
-  }
-  ck('5 falsche PINs: Wartezeit mit Sekunden, Knopf gesperrt', /30 Sekunden/.test(s2.$('vgSperreMsg').textContent) && s2.d.querySelector('#vgSperre button[type=submit]').disabled, s2.$('vgSperreMsg').textContent);
+  // 5 falsche Versuche → Wartezeit, auch die richtige PIN geht dann nicht. [kette-ordner-zaehler] (Lücke Mutationstest Abläufe 13.12.2026):
+  // Fehlversuche zählen über einen Neustart weiter (4 vor dem Neuladen + 1 danach = Wartezeit); vor dem 5. Versuch noch keine Wartezeit.
+  const falsch = async (x) => { x.$('vgPinEin').value = '000000'; K.submit(x, x.$('vgPinEin').form); await K.bis(() => x.$('vgSperreMsg').textContent !== DE['vg.bitte'], 15000); await K.warte(100); }; // Zähler gespeichert
+  for (let i = 0; i < 4; i++) await falsch(s2);
+  ck('[kette-ordner-zaehler] 4 falsche PINs: noch keine Wartezeit, Knopf frei', !/Sekunden|Minute/.test(s2.$('vgSperreMsg').textContent) && !s2.d.querySelector('#vgSperre button[type=submit]').disabled, s2.$('vgSperreMsg').textContent);
+  const s2n = K.seite(mem, { breite: 1280 });
+  await K.bis(() => s2n.$('vgSperre') && !s2n.$('vgSperre').hidden);
+  ck('[kette-ordner-zaehler] Neuladen nach 4 Fehlversuchen: noch keine Wartezeit', !/Sekunden|Minute/.test(s2n.$('vgSperreMsg').textContent) && !s2n.d.querySelector('#vgSperre button[type=submit]').disabled, s2n.$('vgSperreMsg').textContent);
+  await falsch(s2n);
+  ck('[kette-ordner-zaehler] 5. falsche PIN nach dem Neuladen: Zähler zählt weiter → Wartezeit 30 Sekunden, Knopf gesperrt', /30 Sekunden/.test(s2n.$('vgSperreMsg').textContent) && s2n.d.querySelector('#vgSperre button[type=submit]').disabled, s2n.$('vgSperreMsg').textContent);
   // Neuladen hebt die Wartezeit nicht auf
   const s3 = K.seite(mem, { breite: 1280 });
   await K.bis(() => s3.$('vgSperre') && !s3.$('vgSperre').hidden);
@@ -180,7 +185,7 @@ async function pinKette() {
   frage = true; vergessen.click();
   await K.bis(() => s6.$('vgSperre').hidden);
   ck('PIN vergessen, „Ja“: alles weg, App offen und leer', s6.$('vgSperre').hidden && !/"ct"/.test(mem['lotse.vorgaenge'] || '') && miete(s6) === '');
-  ck('keine Skriptfehler (PIN)', [s, s2, s3, s4, s5, s6].every((x) => x.errors.length === 0), [s, s2, s3, s4, s5, s6].map((x) => x.errors.join(' | ')).join(' # '));
+  ck('keine Skriptfehler (PIN)', [s, s2, s2n, s3, s4, s5, s6].every((x) => x.errors.length === 0), [s, s2, s2n, s3, s4, s5, s6].map((x) => x.errors.join(' | ')).join(' # '));
 }
 
 async function einzelSperre() {
