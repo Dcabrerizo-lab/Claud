@@ -30,5 +30,17 @@
   "hilfe.fehler.technik": "Ku dar fariinta cilladda farsamada ({n})",
   "hilfe.fehler.technik.t": "SoLo wuxuu qalabkan ku arkay cillado farsamo. Kuma jiraan jawaabaha su’aalaha, waxaana lagu daraa oo keliya haddii aad calaamadiso sanduuqa.",
   "hilfe.fehler.vorlage": "Maxaa dhacay? Meeshee app-ka?",
-  "jump.leiste": "Xariijinta natiijada"
+  "jump.leiste": "Xariijinta natiijada",
+  "dw.hallo": "Salaan",
+  "dw.check.h": "Maxaan xaq u leeyahay?",
+  "dw.check.los": "Bilow hubinta",
+  "dw.brief": "Faham warqad",
+  "dw.brief.t": "Hubi go’aanka, qor muddada",
+  "dw.pflege": "Qiimee baahida daryeelka",
+  "dw.pflege.t": "Heerka daryeelka iyo caawimooyinka",
+  "dw.antrag": "Buuxi codsi",
+  "dw.antrag.t": "Galka codsiga oo leh caawinta buuxinta",
+  "dw.frist.h": "Muddada xigta",
+  "dw.set.label": "Tijaabi naqshadda cusub (horudhac)",
+  "dw.set.t": "Waxay beddeshaa muuqaalka oo kaliya. Waxa ku jira iyo xogtu sidooda ayay ahaanayaan."
 }

@@ -30,5 +30,17 @@
   "hilfe.fehler.technik": "Atașează mesajul tehnic de eroare ({n})",
   "hilfe.fehler.technik.t": "SoLo a observat erori tehnice pe acest dispozitiv. Ele nu conțin răspunsuri din chestionar și se atașează doar dacă bifezi căsuța.",
   "hilfe.fehler.vorlage": "Ce s-a întâmplat? Unde în aplicație?",
-  "jump.leiste": "Bara cu rezultatul"
+  "jump.leiste": "Bara cu rezultatul",
+  "dw.hallo": "Bună ziua",
+  "dw.check.h": "La ce am dreptul?",
+  "dw.check.los": "Pornește verificarea",
+  "dw.brief": "Înțelege o scrisoare",
+  "dw.brief.t": "Verificarea deciziei, notarea termenului",
+  "dw.pflege": "Evaluează nevoia de îngrijire",
+  "dw.pflege.t": "Grad de îngrijire și ajutoare",
+  "dw.antrag": "Completează o cerere",
+  "dw.antrag.t": "Dosarul de cereri cu ajutor la completare",
+  "dw.frist.h": "Următorul termen",
+  "dw.set.label": "Testarea noului design (previzualizare)",
+  "dw.set.t": "Schimbă doar aspectul. Conținutul și datele rămân la fel."
 }

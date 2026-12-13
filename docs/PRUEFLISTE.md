@@ -1257,3 +1257,12 @@ Betrifft SoLo Start (ausgeliefert). Nur mit gültiger Lizenz im Beratungsmodus, 
 | Prüfer-Fund 6 (13.12.2026): Beim Ausschalten wird der laufende Check vorher noch gezählt, danach nichts mehr | ✓ | `stat-aus-abschluss` |
 | Prüfer-Fund 7 (13.12.2026): Leistung zählt je Vorgang und Monat einmal, auch bei ja → nein → ja über Vorgangswechsel und Neustart; Merker nur als Prüfsumme (Gerätekennung + Vorgangs-ID + Code), nur laufender Monat, nie im Export | ✓ | `stat-merker` |
 | Fable-Hinweis (13.12.2026): Jahressummen mit einem „unter 3“-Monat nur als „mindestens …“ (keine Rückrechnung, Zufallsgegenprobe); keine Kategorie- oder Gesamtsummen; Wortlaut „Statistik ohne Namen (Monatssummen)“, Gerätekennung „kein Bezug zu Ratsuchenden“, Hinweis Beschäftigtendaten/Mitbestimmung | ✓ | `stat-rueckrechnung` |
+
+## Testdesign „Stil 4 – weich und übersichtlich“ (13.12.2026, Auftrag David, nur Vorschau; Marken `design-weich*`)
+
+Betrifft SoLo Start. Nur zuschaltbar (Einstellungen → Über die App → „Neues Design testen (Vorschau)“ oder `?design=weich`); Standard bleibt das bisherige Aussehen. Keine Regeln, keine Rechtssätze, keine neuen Daten (nur der Schalter `lotse-design`). Test: test/test-design-weich.js.
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Standard altes Aussehen; Schalter an/aus gespeichert, gilt nach Neustart; URL-Parameter; „Check starten“ öffnet den Check, Zahnrad die Einstellungen, Kacheln Brief/Pflege/Antrag die bestehenden Ziele (Antrag ohne Ergebnis: Check), Suche in der Leiste; Frist-Kachel nur mit offener Frist; ohne Lizenz nichts für Berater, im Beratungsmodus Berater-Startseite unverändert; Texte 13 Sprachen + Einfache Sprache, Arabisch RTL | ✓ | `design-weich` |
+| Kontraste der Pastellkacheln, des Knopfs und des warmen Grunds nach WCAG AA (mind. 4,5 : 1) | ✓ | `design-weich-kontrast` |
