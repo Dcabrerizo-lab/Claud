@@ -568,12 +568,10 @@
   "genaues Alter der Kinder, von denen nur die Altersgruppe bekannt ist (davon hängt hier ein Betrag ab)": "genaues Alter der Kinder (davon hängt hier ein Betrag ab)",
   "Für die Beratung prüfen (steht nicht im Widerspruch):": "=",
   "Im Bescheid: {1} · Deine Angabe: {2}": "=",
-  "{1} (deine Angabe)": "=",
+  "(deine Angabe)": "=",
   "davon Miete mit Nebenkosten (ohne Heizung) anerkannt": "davon Miete mit Nebenkosten (ohne Heizung), vom Amt anerkannt",
   "davon Heizkosten anerkannt": "davon Heizkosten, vom Amt anerkannt",
   "Miete ohne Heizung (Bruttokaltmiete) im Bescheid": "Miete ohne Heizung im Bescheid",
-  "Wohnkosten im Bescheid": "=",
-  "Miete ohne Heizung (Bruttokaltmiete)": "Miete ohne Heizung",
-  "Wohnkosten (Miete mit Heizung)": "="
+  "Wohnkosten im Bescheid": "="
  }
 }
