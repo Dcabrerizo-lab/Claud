@@ -8,6 +8,7 @@
 // [kette-pflege-kopf] Bescheiddatum, Pflegekasse, Versichertennummer im Schreiben; [kette-pflege-leer] nie leere Begründungsliste;
 // [kette-pflege-summe] Modul-Punkte „berechnet aus den Einzelbewertungen“, abweichende Gesamtpunktzahl des Gutachtens genannt;
 // [kette-pflege-summe-luecke] Satz zur Gesamtpunktzahl nur bei vollständigen, bestätigten Einzelbewertungen (Fable 13.12.2026);
+// [kette-pflege-stille-luecke] Fehlerart „Rechnen mit stiller Lücke“ beim Einlesen und bei Handeingabe: kein Ergebnis, keine Gründe, fristwahrend;
 // [kette-pflege-alt] keine alten (nicht mehr gefragten) Antworten als Abweichung.
 // Lücke aus dem Mutationstest Abläufe (13.12.2026): [kette-pflege-rest] Kopf eines neuen Briefs ohne Pflegekasse/Versichertennummer/Datum: Reste des
 // vorigen Briefs (gelb, noch nicht bestätigt) verschwinden, selbst eingetragene Werte bleiben und stehen im Schreiben (Start).
@@ -336,9 +337,35 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
         B.$('pf-wid-mach').click();
         const tlk = B.$('pf-wid-text').value;
         check(`[kette-pflege-summe-luecke] ${name} Profi: lückenhafte Einzelbewertungen → kein Satz zur Gesamtpunktzahl`, !/Gesamtpunktzahl von/.test(tlk) && !/komme ich auf/.test(tlk), tlk.slice(-900));
+        // [kette-pflege-stille-luecke] Fund C (dritte Prüfrunde 13.12.2026): nie mit stiller Lücke rechnen – keine Modultabelle, keine Kriterien,
+        // fristwahrend mit „Bitte vollständig eintragen“ (Einlesen)
+        check(`[kette-pflege-stille-luecke] ${name} Profi, Einlesen mit Lücke: keine Modultabelle, keine Gründe, fristwahrend, „Bitte vollständig eintragen“`, !/Zusammengefasst nach Modulen/.test(tlk) && !/Folgende Kriterien/.test(tlk) && /Die Begründung reiche ich nach\./.test(tlk) && /Bitte vollständig eintragen/.test(txt(B.$('pf-frist'))), tlk.slice(-900) + ' | ' + txt(B.$('pf-frist')));
         f.value = alt; fire(B.w, f, 'change'); await warte(30);
         B.$('pf-wid-mach').click();
         check(`[kette-pflege-summe-luecke] ${name} Profi: wieder vollständig → Satz zur Gesamtpunktzahl wieder da`, /komme ich auf 45 Punkte/.test(B.$('pf-wid-text').value), B.$('pf-wid-text').value.slice(-900));
+      }
+      // [kette-pflege-stille-luecke] Handeingabe (ohne Brief): nur drei Bewertungen eingetragen → kein Ergebnis, „Es fehlen noch Bewertungen“,
+      // keine Karten (auch keine Inkontinenz-Karte „nicht angegeben“), Schreiben fristwahrend
+      {
+        const H = app(datei, { lizenz: lic }); await warte(200);
+        H.d.querySelector('#appnav [data-ansicht="einst"]').click(); await warte(30);
+        H.$('plCode').value = lic.gueltig; H.$('plEinlesen').click();
+        await bis(() => H.w.SoloProfi.frei(), 3000); H.w.__solo.beratung(true);
+        H.d.querySelector('#appnav [data-ansicht="start"]').click(); await warte(30);
+        H.$('goPflege').click(); await warte(30); (H.$('pu-schaetzen') || H.$('pu-schaetzen-knopf')).click(); await warte(30);
+        await einschaetzen(H, EIGEN, { alter: 82, ink: 1, bk: false, m5: [] });
+        H.$('pflegeAssist').querySelector('.pa-k-gutachten').click(); await warte(60);
+        for (const [id, v] of [['1.3', '1'], ['4.1', '0'], ['4.3', '1']]) { const sl = H.$('pf-' + id); sl.value = v; fire(H.w, sl, 'change'); }
+        if (H.$('pf-pgb')) { H.$('pf-pgb').value = '2'; fire(H.w, H.$('pf-pgb'), 'change'); }
+        if (H.$('pf-datum')) { H.$('pf-datum').value = isoVor(5); fire(H.w, H.$('pf-datum'), 'input'); }
+        await warte(80);
+        const eh = txt(H.$('pf-erg'));
+        check(`[kette-pflege-stille-luecke] ${name} Profi, Handeingabe lückenhaft: kein Ergebnis „0 von 100 Punkten“, sondern „Es fehlen noch Bewertungen“`, /Es fehlen noch Bewertungen/.test(eh) && !/von 100 Punkten/.test(eh), eh.slice(0, 300));
+        check(`[kette-pflege-stille-luecke] ${name} Profi, Handeingabe lückenhaft: keine Karten (keine Inkontinenz „nicht angegeben“)`, karten(H).length === 0, karten(H).join(','));
+        H.$('pf-wid-mach').click(); await warte(30);
+        const th = H.$('pf-wid-text').value;
+        check(`[kette-pflege-stille-luecke] ${name} Profi, Handeingabe lückenhaft: Schreiben fristwahrend ohne Modultabelle und ohne „nicht angegeben“`, /Die Begründung reiche ich nach\./.test(th) && !/Zusammengefasst nach Modulen/.test(th) && !/nicht angegeben/.test(th) && /Bitte vollständig eintragen/.test(txt(H.$('pf-frist'))), th.slice(-700));
+        check(`[kette-pflege-stille-luecke] ${name} Profi, Handeingabe: keine Skriptfehler`, H.errors.length === 0, H.errors.join('; '));
       }
       // Alle Karten abwählen → nie leere Liste, fristwahrend
       B.d.querySelectorAll('#pf-wid-liste .pw-mit').forEach((c) => { c.checked = false; fire(B.w, c, 'change'); });

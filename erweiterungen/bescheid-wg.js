@@ -17,7 +17,8 @@ const BescheidWG = (function () {
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
   // Pauschalabzug § 16 WoGG: je 10 % für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung, zur Rentenversicherung
-  // m.abzugOffen (Krankengeld, Fable-Rechtsprüfung 13.12.2026): ob 10 % oder 20 % gelten, ist nicht eindeutig belegt; hoch = obere Variante (+10 %)
+  // m.abzugOffen (Minijob, Fable-Nachprüfung 13.12.2026): 0 % ohne, 10 % mit eigenen Rentenbeiträgen; die Befreiung kennt der Check nicht;
+  // hoch = obere Variante (+10 %). Bescheid zu einer der beiden Varianten passt.
   function abzugAus(m, hoch) {
     if (m.abzug != null && m.abzug !== '') return Math.max(0, Math.min(30, +m.abzug + (hoch && m.abzugOffen ? 10 : 0))) / 100;
     return ((m.steuer ? 1 : 0) + (m.kv ? 1 : 0) + (m.rv ? 1 : 0)) * 0.1;
@@ -117,7 +118,7 @@ const BescheidWG = (function () {
       posten.push({ key: 'miete', name: 'Zu berücksichtigende Miete', erwartet: r.miete, bescheid: z(b.miete), diff, wirkung: w, recht: '§§ 11, 12 WoGG',
         grund: w === 'zuWenig' ? `Die Miete ohne Heizung (${eur(z(e.bruttokalt))}) ist bis zum Höchstbetrag für ${r.personen} ${r.personen === 1 ? 'Person' : 'Personen'} in Mietenstufe ${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][r.stufe]} (${eur(r.hoechstbetrag)}, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von ${eur(r.heizkomponente)}. Zusammen ${eur(r.miete)}, im Bescheid nur ${eur(z(b.miete))}.` : null });
     }
-    // Miete nach § 9 Abs. 1 WoGG: Entgelt einschließlich Umlagen (kalte Nebenkosten), ohne Kosten für Heizung und Warmwasser (§ 9 Abs. 2 Nr. 5),
+    // Miete nach § 9 Abs. 1 WoGG: Entgelt einschließlich Umlagen (kalte Nebenkosten), ohne Kosten für Heizung und Warmwasser (§ 9 Abs. 2 Nr. 1 und 2),
     // https://www.gesetze-im-internet.de/wogg/__9.html (abgerufen 13.12.2026; Wortlaut im Grund: Fable-Rechtsprüfung 13.12.2026).
     // Eigene Miete ohne Heizung (Bruttokaltmiete) gegen die im Bescheid angesetzte (b.bruttokalt). Die eigene Angabe kommt nie aus dem
     // Bescheid (Prozesstest 13.12.2026). Prüffragen an die Beratung in „fragen“, nicht im Grund (der Grund geht in den Widerspruch).

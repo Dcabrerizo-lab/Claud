@@ -13,6 +13,9 @@
 //   Empfang einer Datei („Öffnen mit“ → kurzer Hinweis, kein neuer Vorgang), Löschen-Wege. Nach jedem: Ansicht an, nichts von B im DOM,
 //   kein PIN-/Lösch-Knopf, kein Erinnerungs-Schalter, Sperrbildschirm ohne „PIN vergessen → Alles löschen“. Beim Start blitzt nichts von B
 //   auf (MutationObserver ab dem ersten Zeichnen). Rückweg mit PIN: ohne Lizenz in die Privatansicht (Beratungsmodus aus).
+// [ansicht-rs-pin] PIN-Pflicht (Entscheidung David 13.12.2026): mehrere Vorgänge ohne PIN → „Ansicht für Ratsuchende zeigen“ führt zum PIN-Festlegen,
+//   danach Ansicht sofort an; Rückweg bei mehreren Vorgängen nie ohne PIN (Knopf, Verlauf zurück, Adresse, Unterseiten); ein Vorgang: ohne PIN.
+// [pin-pruefen-zaehler] Rückweg mit falscher PIN: derselbe Zähler und dieselbe Wartezeit wie beim Entsperren, auch nach einem Neustart.
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
@@ -100,6 +103,9 @@ async function alleSeiten(A, fn) {
   const zeileA = A.d.querySelector('[data-vg-name="Klient Alpha"]'); if (zeileA) A.klick(zeileA);
   await bis(() => aktivName(A) === 'Klient Alpha');
   const idA = vg(A).aktiv;
+  // Marke für „A ist offen“, lesbar auch nach dem PIN-Festlegen (Speicher dann verschlüsselt): Miete 111 nur in A
+  { const mi = A.$('miete'); mi.value = '111'; mi.dispatchEvent(new A.w.Event('input', { bubbles: true })); mi.dispatchEvent(new A.w.Event('change', { bubbles: true })); await warte(400); }
+  const offenA = () => A.$('miete').value === '111';
   check('[ansicht-rs-leck] Vorbedingung: zwei Vorgänge, A offen, B hat Frist und Widerspruch', vg(A).liste.length === 2 && aktivName(A) === 'Klient Alpha' && JSON.stringify(vg(A)).includes(B_FRIST) && JSON.stringify(vg(A)).includes('ZYX-4711'), vg(A) && vg(A).liste.map((v) => v.name));
   // Gegenprobe: im Beratungsmodus ist B sichtbar (Name in Mein Ordner, Frist-Hinweis nach Neustart)
   check('[ansicht-rs-leck] Gegenprobe: Beratungsmodus zeigt B in „Mein Ordner“', LECK.test(A.$('setHaushalte').textContent));
@@ -109,10 +115,18 @@ async function alleSeiten(A, fn) {
     check('[ansicht-rs-leck] Gegenprobe: Beratungsmodus, Neustart: Frist-Hinweis nennt „Fall: Klient Zyxwq“', !!G.$('friStart') && /Klient Zyxwq/.test(G.$('friStart').textContent), G.$('friStart') && G.$('friStart').textContent);
     G.w.close();
   }
-  // ---------- Ansicht für Ratsuchende einschalten ----------
+  // Altstand für die Neustart-Prüfungen: Ansicht an, zwei Vorgänge, keine PIN (so nicht mehr herstellbar, aber möglich aus älteren Fassungen)
+  const memAlt = Object.assign({}, A.mem, { 'lotse.rsAnsicht': '1' }); delete memAlt['lotse.fristTag'];
+  // ---------- [ansicht-rs-pin] Ansicht für Ratsuchende einschalten: zwei Vorgänge ohne PIN → erst PIN festlegen ----------
+  const PIN0 = '482915';
   A.w.__solo.unterseite('einst', 'fach'); await warte(10);
-  A.klick(A.$('rsAnBtn')); await warte(200);
-  check('[ansicht-rs-leck] Ansicht an (gespeichert), A bleibt offen', A.mem['lotse.rsAnsicht'] === '1' && vg(A).aktiv === idA);
+  A.klick(A.$('rsAnBtn')); await warte(100);
+  check('[ansicht-rs-pin] zwei Vorgänge ohne PIN: Ansicht noch aus, Feld „PIN festlegen“ offen mit Hinweis', A.mem['lotse.rsAnsicht'] !== '1' && !!A.$('vgPin1') && sichtbar(A.$('vgPin1')) && /mehrere Vorgänge/.test(A.$('es-sicher').textContent), A.$('es-sicher').textContent.slice(0, 300));
+  A.$('vgPin1').value = PIN0; A.$('vgPin2').value = PIN0;
+  A.$('vgPin1').closest('form').dispatchEvent(new A.w.Event('submit', { cancelable: true }));
+  await bis(() => A.mem['lotse.rsAnsicht'] === '1', 15000); await warte(200);
+  check('[ansicht-rs-pin] nach dem PIN-Festlegen ist die Ansicht sofort an', A.mem['lotse.rsAnsicht'] === '1' && /"pin"/.test(A.mem['lotse.vorgaenge'] || ''));
+  check('[ansicht-rs-leck] Ansicht an (gespeichert), A bleibt offen', A.mem['lotse.rsAnsicht'] === '1' && offenA());
   const funde = [];
   await alleSeiten(A, (s) => { const x = domAlles(A); const m = x.match(LECK); if (m || x.includes(B_FRIST)) funde.push(s + ': …' + x.slice(Math.max(0, x.search(LECK) - 60), x.search(LECK) + 40)); });
   check('[ansicht-rs-leck] alle Seiten: kein Name, keine Frist, kein Widerspruch von B im DOM (Text und Attribute)', funde.length === 0, funde);
@@ -130,10 +144,10 @@ async function alleSeiten(A, fn) {
     for (const b of kn) { if (A.d.body.contains(b) && sichtbar(b)) { A.klick(b); await warte(5); } }
     await warte(20);
   }
-  check('[ansicht-rs-leck] Knöpfe in „Mein Ordner“ und Fristen: A bleibt offen, B nie geöffnet', vg(A).aktiv === idA, aktivName(A));
+  check('[ansicht-rs-leck] Knöpfe in „Mein Ordner“ und Fristen: A bleibt offen, B nie geöffnet', offenA(), A.$('miete').value);
   // Neustart in der Ansicht für Ratsuchende mit neuem Tageshinweis (lotse.fristTag fehlt): Frist-Hinweis ohne B, „Ansehen“ öffnet B nicht
   {
-    const m1 = Object.assign({}, A.mem); delete m1['lotse.fristTag'];
+    const m1 = memAlt;
     const R = starte(html, m1, LECK); await geladen(R); await warte(150);
     check('[ansicht-rs-zustand] Neustart: beim Start blitzt nichts von B auf (vom ersten Zeichnen an beobachtet)', R.gesehen.length === 0, R.gesehen);
     const RA = starte(html, Object.assign({}, m1), LECK, true); await bis(() => RA.mem['lotse.rsAnsicht'] === '1' && RA.d.getElementById('setHaushalte'), 3000); await warte(400);
@@ -146,6 +160,15 @@ async function alleSeiten(A, fn) {
     check('[ansicht-rs-leck] Neustart: Knöpfe des Frist-Hinweises öffnen B nicht', vg(R).aktiv === idA, aktivName(R));
     const f2 = []; await alleSeiten(R, (s) => { const x = domAlles(R); if (LECK.test(x) || x.includes(B_FRIST)) f2.push(s); });
     check('[ansicht-rs-leck] Neustart: alle Seiten ohne Daten von B', f2.length === 0, f2);
+    // [ansicht-rs-pin] Altstand ohne PIN, zwei Vorgänge: kein Rückweg – weder Knopf noch Verlauf zurück noch Adresse
+    R.w.__solo.unterseite('einst', ''); await warte(10);
+    R.klick(R.$('rsZurueck')); await warte(30);
+    check('[ansicht-rs-pin] Rückweg ohne PIN bei zwei Vorgängen gesperrt, mit Erklärung', R.mem['lotse.rsAnsicht'] === '1' && !R.w.SoloBeratung.an() && !!R.$('rsZurueckMsg') && /keine PIN/.test(R.$('rsZurueckMsg').textContent), R.$('rsZurueckMsg') && R.$('rsZurueckMsg').textContent);
+    for (let i = 0; i < 3; i++) { R.w.history.back(); await warte(60); }
+    R.w.location.hash = '#einst'; await warte(60);
+    try { R.w.__solo.unterseite('einst', 'fach'); } catch (e) { /* Seite verborgen */ } await warte(20);
+    const f3 = []; await alleSeiten(R, (sx) => { const x = domAlles(R); if (LECK.test(x) || x.includes(B_FRIST)) f3.push(sx); });
+    check('[ansicht-rs-pin] Verlauf zurück, Adresse, Unterseite „Für Fachkräfte“: Ansicht bleibt, nichts von B, kein Berater-Knopf', R.mem['lotse.rsAnsicht'] === '1' && f3.length === 0 && !sichtbar(R.$('rsAnBtn')) && !sichtbar(R.$('plEntfernen')) && !sichtbar(R.$('beratungBtn')), f3);
     // ---------- [ansicht-rs-sicher] ----------
     R.w.__solo.unterseite('einst', 'sicher'); await warte(20);
     const S = '[ansicht-rs-sicher] ';
@@ -159,9 +182,16 @@ async function alleSeiten(A, fn) {
   }
   // ---------- Rückweg: B unverändert da ----------
   A.w.__solo.unterseite('einst', ''); await warte(10);
-  A.klick(A.$('rsZurueck')); await warte(50);
+  A.klick(A.$('rsZurueck')); await warte(20);
+  check('[ansicht-rs-pin] Rückweg mit PIN: fragt die PIN', sichtbar(A.$('rsPinForm')));
+  A.$('rsPin').value = PIN0; A.$('rsPinForm').dispatchEvent(new A.w.Event('submit', { cancelable: true }));
+  await bis(() => A.mem['lotse.rsAnsicht'] === '0', 15000); await warte(50);
   A.w.__solo.unterseite('ordner', ''); await warte(30);
-  check('[ansicht-rs-leck] Rückweg: Beratungsmodus, B wieder in der Liste, Frist und Widerspruch von B erhalten', A.w.SoloBeratung.an() && LECK.test(A.$('setHaushalte').textContent) && JSON.stringify(vg(A)).includes(B_FRIST) && JSON.stringify(vg(A)).includes('ZYX-4711'));
+  check('[ansicht-rs-leck] Rückweg: Beratungsmodus, B wieder in der Liste', A.w.SoloBeratung.an() && LECK.test(A.$('setHaushalte').textContent));
+  A.klick(A.d.querySelector('[data-vg-name="' + B_NAME + '"]')); await warte(100);
+  A.w.__solo.unterseite('ordner', 'fristen'); await warte(30);
+  check('[ansicht-rs-leck] Rückweg: Frist von B erhalten (B öffnen → Fristen)', A.$('ordnerFristen').textContent.includes(B_FRIST));
+  A.w.__solo.unterseite('ordner', ''); await warte(20); A.klick(A.d.querySelector('[data-vg-name="Klient Alpha"]')); await warte(100);
   // Rückfrage „Alles auf diesem Gerät löschen“ nennt die Lizenz (gültig gespeichert)
   const rueckfrage = async (X) => { X.w.__solo.unterseite('einst', 'sicher'); await warte(20); const b = X.$('vgAlle'); if (!b) return null; X.klick(b); await warte(10); const f = X.$('loeschFrage'); const t = f ? f.textContent : null; const nein = X.$('loeschNein'); if (nein) X.klick(nein); return t; };
   const t1 = await rueckfrage(A);
@@ -209,6 +239,19 @@ async function alleSeiten(A, fn) {
     check('[ansicht-rs-sicher] Erinnerungs-Schalter: Tippen ändert nichts', !('lotse.fristPush' in mem2), mem2);
     nl = false; FO.sprache(); await warte(10);
     check('[ansicht-rs-sicher] Gegenprobe: ohne die Ansicht erscheint der Schalter in der App', pb.hidden === false);
+  }
+  // ---------- [ansicht-rs-pin] Ein Vorgang (keine fremden Daten): ohne PIN an und ohne PIN zurück ----------
+  {
+    const E = starte(html, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': T.gueltig });
+    await geladen(E); await bis(() => E.w.SoloBeratung.an());
+    E.w.__solo.unterseite('einst', 'fach'); await warte(10);
+    check('[ansicht-rs-pin] Erklärung am Knopf ehrlich: PIN nötig bei mehreren Vorgängen, ohne PIN nur bei einem', /mehrere Vorgänge/.test(E.$('es-fach').textContent) && /nur einem Vorgang/.test(E.$('es-fach').textContent));
+    E.klick(E.$('rsAnBtn')); await warte(200);
+    check('[ansicht-rs-pin] ein Vorgang ohne PIN: Ansicht sofort an', E.mem['lotse.rsAnsicht'] === '1' && !/"pin"/.test(E.mem['lotse.vorgaenge'] || ''));
+    E.w.__solo.unterseite('einst', ''); await warte(10);
+    E.klick(E.$('rsZurueck')); await warte(50);
+    check('[ansicht-rs-pin] ein Vorgang ohne PIN: Rückweg ohne PIN', E.mem['lotse.rsAnsicht'] === '0' && E.w.SoloBeratung.an());
+    check('[ansicht-rs-pin] keine Skriptfehler', E.errors.length === 0, E.errors);
   }
   // ---------- [ansicht-rs-zustand] Zustandstabelle, mit PIN ----------
   {
@@ -278,6 +321,27 @@ async function alleSeiten(A, fn) {
     R3.w.__solo.unterseite('einst', ''); await warte(10);
     R3.klick(R3.$('rsZurueck')); await warte(20);
     check(Z + 'Rückweg fragt die PIN', sichtbar(R3.$('rsPinForm')) && R3.mem['lotse.rsAnsicht'] === '1');
+    // [pin-pruefen-zaehler] 5 falsche PINs: Wartezeit wie beim Entsperren, Zähler gespeichert und nach Neustart wirksam
+    for (let i = 0; i < 5; i++) {
+      R3.$('rsPinMsg').textContent = '';
+      R3.$('rsPin').value = '13579' + i; R3.$('rsPinForm').dispatchEvent(new R3.w.Event('submit', { cancelable: true }));
+      await bis(() => R3.$('rsPinMsg').textContent !== '', 15000);
+    }
+    check('[pin-pruefen-zaehler] nach 5 Fehlversuchen: Wartezeit angezeigt, Knopf gesperrt', /Sekunden|warten/i.test(R3.$('rsPinMsg').textContent) && R3.$('rsPinOk').disabled, R3.$('rsPinMsg').textContent);
+    await bis(() => /"fehl":5/.test(R3.mem['lotse.vorgaenge'] || ''), 5000);
+    check('[pin-pruefen-zaehler] Zähler im Speicher (wie beim Entsperren)', /"fehl":5/.test(R3.mem['lotse.vorgaenge'] || ''));
+    {
+      const R4 = starte(html, Object.assign({}, R3.mem)); await geladen(R4); await bis(() => R4.$('vgPinEin'), 4000);
+      R4.$('vgPinEin').value = PIN; R4.$('vgPinEin').form.dispatchEvent(new R4.w.Event('submit', { bubbles: true, cancelable: true }));
+      await bis(() => R4.$('vgSperreMsg').textContent !== '' && R4.$('vgSperreMsg').textContent !== 'Bitte warten …', 5000);
+      check('[pin-pruefen-zaehler] nach Neustart: Sperrbildschirm verlangt die Wartezeit, auch mit richtiger PIN', !sichtbar(R4.$('vgSperre')) === false && /Sekunden|warten/i.test(R4.$('vgSperreMsg').textContent), R4.$('vgSperreMsg').textContent);
+      check('[ansicht-rs-sicher] Sperrbildschirm in der Ansicht: Hinweis „Dieses Gerät gehört der Beratungsstelle“, kein „PIN vergessen“', sichtbar(R4.$('vgSperreRs')) && /gehört der Beratungsstelle/.test(R4.$('vgSperreRs').textContent) && !sichtbar(R4.$('vgVergessen')));
+      R4.w.close();
+    }
+    // Wartezeit vorbei (Uhr und Laufzeituhr vorgestellt), dann richtige PIN
+    const jetzt0 = R3.w.Date.now.bind(R3.w.Date), perf0 = R3.w.performance.now.bind(R3.w.performance);
+    R3.w.Date.now = () => jetzt0() + 31000; R3.w.performance.now = () => perf0() + 31000;
+    await warte(50); R3.$('rsPinOk').disabled = false;
     R3.$('rsPin').value = PIN; R3.$('rsPinForm').dispatchEvent(new R3.w.Event('submit', { cancelable: true }));
     await bis(() => R3.mem['lotse.rsAnsicht'] === '0', 15000); await warte(50);
     R3.w.__solo.unterseite('ordner', ''); await warte(30);

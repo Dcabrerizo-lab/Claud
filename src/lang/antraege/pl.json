@@ -47,5 +47,5 @@
   "ant.n.nachfragen": "Długo brak odpowiedzi: {name}",
   "f.onlineLink": "Otwórz wniosek online",
   "ant.bescheid": "Sprawdź decyzję",
-  "ant.wid.vorbei": "Według tego wyliczenia ostatnim dniem na odwołanie się od decyzji (Bescheid) był {datum}. Jeśli list dotarł później lub brakuje pouczenia o środkach prawnych (Rechtsbehelfsbelehrung), termin może jeszcze trwać. Poradnia może to sprawdzić – także to, czy decyzję da się jeszcze zmienić."
+  "ant.wid.vorbei": "Według tego wyliczenia ostatnim dniem na odwołanie się od decyzji (Bescheid) był {datum}. Jeśli list dotarł później lub w decyzji brakuje informacji, jak można się od niej odwołać (Rechtsbehelfsbelehrung), termin może jeszcze trwać. Poradnia może to sprawdzić – także to, czy decyzję da się jeszcze zmienić."
 }

@@ -20,7 +20,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
 {
   const r = G.pruefe({ personen: [{}], miete: { tatsaechlich: 600, heizung: 80 }, bescheid: { kdu: 560 } }, Rules);
   const fr = (r.posten.find((p) => p.key === 'kdu') || {}).fragen || [];
-  ok('[recht-gsa-35] Prüffrage Kostensenkung: § 35 Abs. 2 und 3 SGB XII', fr.some((x) => x.includes('(§ 35 Abs. 2 und 3 SGB XII)')) && !fr.some((x) => x.includes('(§ 35 Abs. 2 SGB XII)')), fr);
+  ok('[recht-gsa-35] Prüffrage Kostensenkung: § 35 Abs. 2 und 3 SGB XII', fr.some((x) => x === 'Hat das Amt vorher mitgeteilt, dass die Kosten zu hoch sind, und zur Senkung aufgefordert (§ 35 Abs. 2 und 3 SGB XII)?') && !fr.some((x) => x.includes('(§ 35 Abs. 2 SGB XII)')), fr);
 }
 // Wohngeld: eigene Kaltmiete höher als im Bescheid
 {
@@ -32,7 +32,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
 {
   const dir = path.join(ROOT, 'src', 'lang', 'antraege');
   const de = JSON.parse(fs.readFileSync(path.join(dir, 'de.json'), 'utf8'))['ant.wid.vorbei'];
-  ok('[recht-frist-vorbei] Deutsch: „Nach dieser Rechnung“, späterer Zugang, Rechtsbehelfsbelehrung, Beratungsstelle', /^Nach dieser Rechnung war der \{datum\} der letzte Tag, um dich gegen den Bescheid zu wehren\./.test(de) && /Kam der Brief später an oder fehlt die Rechtsbehelfsbelehrung, kann sie noch laufen\./.test(de) && /Beratungsstelle/.test(de), de);
+  ok('[recht-frist-vorbei] Deutsch: „Nach dieser Rechnung“, späterer Zugang, Rechtsbehelfsbelehrung, Beratungsstelle', /^Nach dieser Rechnung war der \{datum\} der letzte Tag, um dich gegen den Bescheid zu wehren\./.test(de) && /Kam der Brief später an oder fehlt im Bescheid der Hinweis, wie du dich wehren kannst \(Rechtsbehelfsbelehrung\), kann die Frist noch laufen\./.test(de) && /Beratungsstelle/.test(de), de);
   for (const d of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     const t = JSON.parse(fs.readFileSync(path.join(dir, d), 'utf8'))['ant.wid.vorbei'] || '';
     ok(`[recht-frist-vorbei] ${d}: Datum, Fachbegriff Rechtsbehelfsbelehrung, kein „(ausgerechnet)“-Rest`, t.includes('{datum}') && t.includes('Rechtsbehelfsbelehrung') && !/\((ausgerechnet|calculated|calculé|wyliczone|calculat|рассчитано|розраховано|hesaplanmış|محسوبة|محاسبه‌شده|حساب شوې|la xisaabiyay)\)/.test(t), t);
@@ -48,13 +48,29 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
       const t = fs.readFileSync(p, 'utf8').replace(/\s+/g, ' ');
       const sie = d.includes('pflege');
       const soll = sie
-        ? ['wie sie damit umgeht, muss sie Ihnen selbst erklären. Fragen Sie sie danach.', 'Die Daten verlassen Ihr Gerät nur, wenn Sie sie selbst weitergeben oder teilen. Wir erhalten sie nie.', 'nur mit ihrem Einverständnis oder wenn Sie sie rechtlich vertreten.']
-        : ['wie sie damit umgeht, muss sie dir selbst erklären. Frag sie danach.', 'Die Daten verlassen dein Gerät nur, wenn du sie selbst weitergibst oder teilst. Wir erhalten sie nie.', 'nur mit ihrem Einverständnis oder wenn du sie rechtlich vertrittst.'];
+        ? ['wie sie damit umgeht, muss sie Ihnen selbst erklären. Fragen Sie sie danach.', 'Die Daten verlassen Ihr Gerät nur, wenn Sie sie selbst weitergeben oder teilen. Ausnahme: Soweit das Betriebssystem es zulässt, kann eine Sicherung oder ein Umzug des Geräts sie mitnehmen; ohne den Geräteschlüssel bleiben sie dort unlesbar (siehe „Verschlüsselung“). Wir erhalten sie nie.', 'nur mit ihrem Einverständnis oder wenn Sie sie rechtlich vertreten.']
+        : ['wie sie damit umgeht, muss sie dir selbst erklären. Frag sie danach.', 'Die Daten verlassen dein Gerät nur, wenn du sie selbst weitergibst oder teilst. Ausnahme: Soweit das Betriebssystem es zulässt, kann eine Sicherung oder ein Umzug des Geräts sie mitnehmen; ohne den Geräteschlüssel bleiben sie dort unlesbar (siehe „Verschlüsselung“). Wir erhalten sie nie.', 'nur mit ihrem Einverständnis oder wenn du sie rechtlich vertrittst.'];
       const fehlt = soll.filter((s) => !t.includes(s));
       ok(`[recht-datenschutz] ${ort || '.'}/${d}: neue Sätze (Beratungsstelle, Weitergabe, Vertretung)`, !fehlt.length, fehlt);
       ok(`[recht-datenschutz] ${ort || '.'}/${d}: alte Sätze weg, Stand 13. Dezember 2026`, !/sagt sie (dir|Ihnen)\.|nicht verlassen, erhalten wir sie nie/.test(t) && t.includes('Stand: 13. Dezember 2026'));
       if (sie) ok(`[recht-datenschutz] ${ort || '.'}/${d}: Pflege ohne Beratungsmodus`, !/Beratungsmodus/.test(t));
     }
+  }
+}
+// [recht-datenschutz-technik] Der Satz „Daten verlassen das Gerät nur …“ stimmt mit dem Code (Fable-Nachprüfung 13.12.2026, Punkt 8):
+// Android ohne Cloud-Sicherung und ohne Übertragung von Gerät zu Gerät, iOS-Speicher vom Backup ausgenommen, Geräteschlüssel nur auf dem Gerät,
+// keine Netzaufrufe beim Start und beim Bedienen ohne eigene Aktion, „Fehler melden“ nur als E-Mail-Entwurf (Knopf).
+{
+  const A = path.join(ROOT, 'app');
+  const man = fs.readFileSync(path.join(A, 'android/app/src/main/AndroidManifest.xml'), 'utf8');
+  const der = fs.readFileSync(path.join(A, 'android/app/src/main/res/xml/data_extraction_rules.xml'), 'utf8');
+  ok('[recht-datenschutz-technik] Android: allowBackup="false" und dataExtractionRules gesetzt', /android:allowBackup="false"/.test(man) && /android:dataExtractionRules="@xml\/data_extraction_rules"/.test(man));
+  ok('[recht-datenschutz-technik] Android 12+: Cloud-Sicherung und Gerät-zu-Gerät schließen alles aus', ['cloud-backup', 'device-transfer'].every((t) => { const m = new RegExp('<' + t + '>([\\s\\S]*?)</' + t + '>').exec(der); return m && ['root', 'file', 'database', 'sharedpref', 'external'].every((d) => m[1].includes(`domain="${d}" path="."`)); }));
+  const ios = fs.readFileSync(path.join(A, 'ios/App/App/SoloSpeicherPlugin.swift'), 'utf8');
+  ok('[recht-datenschutz-technik] iOS: Speicher mit isExcludedFromBackup = true', /isExcludedFromBackup = true/.test(ios));
+  for (const d of ['datenschutz.html', 'datenschutz-pflege.html']) {
+    const t = fs.readFileSync(path.join(ROOT, d), 'utf8');
+    ok(`[recht-datenschutz-technik] ${d}: Satz nennt Sicherung/Umzug des Geräts als Ausnahme`, /Ausnahme: Soweit das Betriebssystem es zulässt, kann eine Sicherung oder ein Umzug des Geräts sie mitnehmen/.test(t));
   }
 }
 console.log(f ? `${f} von ${n} Prüfungen fehlgeschlagen` : `Alle ${n} Prüfungen bestanden`);

@@ -236,7 +236,7 @@
   "pb.eigen.t": "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.",
   "ordner.unter": "Fristen, Anträge und Unterlagen",
   "rs.an": "Ansicht für Ratsuchende zeigen",
-  "rs.an.t": "Blendet alles aus, was für Fachkräfte gedacht ist, zum Beispiel bevor das Gerät an die ratsuchende Person geht. Zurück über „Zurück zur Beratungsansicht“ unten in den Einstellungen.",
+  "rs.an.t": "Blendet alles aus, was für Fachkräfte gedacht ist, und zeigt nur den geöffneten Vorgang – zum Beispiel, bevor das Gerät an die ratsuchende Person geht. Liegen mehrere Vorgänge auf dem Gerät, ist eine PIN nötig; zurück geht es dann nur mit der PIN. Bei nur einem Vorgang geht es auch ohne PIN zurück („Zurück zur Beratungsansicht“ unten in den Einstellungen).",
   "rs.zurueck": "Zurück zur Beratungsansicht",
   "rs.pin": "PIN eingeben, um zurückzukehren",
   "rs.pinFalsch": "Die PIN stimmt nicht.",
@@ -244,6 +244,10 @@
   "hilfe.fach.1": "Lizenz einlesen: Einstellungen → „Über die App“ → „Für Fachkräfte: Lizenz einlesen“. Danach gibt es „Für Fachkräfte“ mit dem Beratungsmodus.",
   "hilfe.fach.2": "Weitergabe: Unter dem Ergebnis „Für Klient zusammenstellen“, dann QR-Code oder SoLo-Datei mit Weitergabe-Code. Von Ratsuchenden: „Mein Ordner“ → „Von Ratsuchenden bekommen“; es entsteht immer ein neuer Vorgang.",
   "hilfe.fach.3": "Datenschutz-Blatt: Das Blatt für Klienten enthält einen kurzen Datenschutz-Hinweis. Namen nur eintragen, wenn die Person einverstanden ist.",
-  "hilfe.fach.4": "Ansicht für Ratsuchende: Vor dem Weitergeben des Geräts „Ansicht für Ratsuchende zeigen“ tippen. Zurück über „Zurück zur Beratungsansicht“, mit PIN, wenn eine gesetzt ist.",
-  "hilfe.fach.5": "Vorgänge: Für jede ratsuchende Person einen eigenen Vorgang anlegen („Mein Ordner“ → „Neuen Vorgang anlegen“). Oben steht, welcher Vorgang offen ist."
+  "hilfe.fach.4": "Ansicht für Ratsuchende: Vor dem Weitergeben des Geräts „Ansicht für Ratsuchende zeigen“ tippen. Liegen mehrere Vorgänge auf dem Gerät, verlangt die App zuerst eine PIN; zurück geht es dann nur mit der PIN („Zurück zur Beratungsansicht“). Bei nur einem Vorgang geht es ohne PIN.",
+  "hilfe.fach.5": "Vorgänge: Für jede ratsuchende Person einen eigenen Vorgang anlegen („Mein Ordner“ → „Neuen Vorgang anlegen“). Oben steht, welcher Vorgang offen ist.",
+  "rs.pinPflicht": "Auf diesem Gerät liegen mehrere Vorgänge. Damit niemand die anderen Vorgänge sieht, zuerst eine PIN festlegen – danach ist die Ansicht für Ratsuchende sofort an.",
+  "rs.ohnePin": "Zurück geht es nur mit der PIN der Beratungsstelle. Auf diesem Gerät liegen mehrere Vorgänge, aber keine PIN ist gesetzt – deshalb ist der Rückweg gesperrt. Bitte das Gerät an die Beratungsstelle zurückgeben.",
+  "rs.sperreHinweis": "Dieses Gerät gehört der Beratungsstelle. Bitte an die Beratungsstelle zurückgeben.",
+  "hilfe.fach.6": "PIN vergessen: In der Ansicht für Ratsuchende gibt es kein „PIN vergessen“. Ohne PIN hilft nur, die Daten der App in den Systemeinstellungen des Geräts zu löschen (Apps → SoLo → Speicher). Dann sind alle Vorgänge weg; sie lassen sich nicht wiederherstellen, weil sie verschlüsselt sind."
 }
