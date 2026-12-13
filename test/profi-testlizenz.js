@@ -21,13 +21,21 @@ async function testLizenzen() {
   return {
     html: ersetze,
     pub: k.pub,
+    // eigene Testlizenz (z. B. andere Nummer oder Ablauf in wenigen Tagen), signiert mit demselben Testschlüssel
+    signiere: (d) => sig(d),
     gueltig: await sig({}),
     abgelaufen: await sig({ id: 'TEST-2', bis: '2021-12-31' }),
     demo: await sig({ id: 'TEST-3', demo: true }),
     fremd: await sig({ id: 'TEST-4' }, fremd.priv)
   };
 }
-// Lizenz als Code zum Einfügen (wie tools/lizenz-erstellen.js)
+// Sperrliste im gebauten HTML ersetzen (erweiterungen/profi.js, scripts/build.js setzt erweiterungen/lizenz-sperrliste.json ein) – nur im Test
+function sperre(html, nummern) {
+  const alt = html.match(/let gesperrt = (\[[^\]]*\]);/);
+  if (!alt) throw new Error('Sperrliste nicht im gebauten HTML gefunden');
+  return html.replace(alt[0], () => 'let gesperrt = ' + JSON.stringify(nummern) + ';');
+}
+// Lizenz als Code zum Einfügen (wie tools/lizenz.js)
 const alsCode = (json) => L.b64u.aus(Buffer.from(json, 'utf8'));
 // Beratungsmodus gibt es nur mit gültiger Profi-Lizenz (Entscheidung David 13.12.2026, test/test-ansicht-ratsuchende.js [ansicht-rs]).
 // Für Oberflächen-Tests: Lizenz wie eine Fachkraft über die Oberfläche einlesen (#plCode, #plEinlesen) und warten, bis sie gilt.
@@ -42,4 +50,4 @@ async function lizenzEinlesen(w, lizenz) {
   if (!(w.SoloProfi && w.SoloProfi.frei())) throw new Error('Testlizenz nicht angenommen (html() vergessen?)');
   await warte(0);
 }
-module.exports = { testLizenzen, alsCode, webcrypto, lizenzEinlesen };
+module.exports = { testLizenzen, alsCode, webcrypto, lizenzEinlesen, sperre };

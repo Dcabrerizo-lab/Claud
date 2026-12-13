@@ -3517,7 +3517,9 @@
     if (b) {
       b.hidden = !an;
       var st = an && window.SoloProfi ? String(window.SoloProfi.status().stelle || '').trim() : '';
-      if ($('beratungBandT')) $('beratungBandT').textContent = an ? t('set.beratung.label') + (st ? ' · ' + st : '') : '';
+      // Erinnerung 30 Tage vor Ablauf der Lizenz (erweiterungen/profi.js erinnerung, Test [lizenz-verw-erinnerung])
+      var er = an && window.SoloProfi && window.SoloProfi.erinnerung ? window.SoloProfi.erinnerung() : '';
+      if ($('beratungBandT')) $('beratungBandT').textContent = an ? t('set.beratung.label') + (st ? ' · ' + st : '') + (er ? ' · ' + er : '') : '';
     }
     if ($('hilfeBerTeil')) $('hilfeBerTeil').hidden = !an;
   }
