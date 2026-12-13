@@ -704,5 +704,7 @@
   "kw.imp.t.rs": "V-a dat o persoană care cere sfat datele ei ca fișier SoLo sau cod QR? Deschideți aici. Se creează o înregistrare nouă, nimic nu se suprascrie.",
   "kw.imp.sprache": "Completat în {sprache}. Totul se afișează în limba aplicației dumneavoastră.",
   "kw.imp.ds.rs": "Protecția datelor: de acum serviciul dumneavoastră răspunde de aceste date. Spuneți persoanei cum lucrați cu ele.",
+  "pb.eigen": "Datele dumneavoastră: {wert}",
+  "pb.eigen.t": "Suma indicată de dumneavoastră și suma din decizie sunt diferite. Luați documentele cu dumneavoastră la consiliere, de exemplu contractul de închiriere și decontul pentru încălzire.",
   "fri.eigen.vergangen": "Această zi a trecut deja. Verificați data."
 }

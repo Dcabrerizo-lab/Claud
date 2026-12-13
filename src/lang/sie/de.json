@@ -616,5 +616,7 @@
   "kw.imp.ok.fremd": "Enthält Text in einer anderen Sprache. Der Hinweis steht auch oben im Eintrag.",
   "kw.ft.name": "Name des Eintrags",
   "kw.imp.typ.rs": "Angaben, die eine ratsuchende Person ausgefüllt hat (am {datum}).",
+  "pb.eigen": "Ihre Angabe: {wert}",
+  "pb.eigen.t": "Ihre eigene Angabe und der Betrag im Bescheid sind verschieden. Nehmen Sie Ihre Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.",
   "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Bitte prüfen Sie das Datum."
 }

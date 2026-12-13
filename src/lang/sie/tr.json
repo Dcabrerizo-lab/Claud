@@ -694,5 +694,7 @@
   "kw.imp.ok.fremd": "Başka bir dilde metin içeriyor. Uyarı kaydın üstünde de duruyor.",
   "kw.ft.name": "Kaydın adı",
   "kw.imp.typ.rs": "Bir danışanın doldurduğu bilgiler ({datum} tarihinde).",
+  "pb.eigen": "Sizin bilginiz: {wert}",
+  "pb.eigen.t": "Kendi bilginiz ile karardaki tutar farklı. Belgelerinizi danışma merkezine götürün, örneğin kira sözleşmesini ve ısınma gideri hesabını.",
   "fri.eigen.vergangen": "Bu gün geçti. Lütfen tarihi kontrol edin."
 }

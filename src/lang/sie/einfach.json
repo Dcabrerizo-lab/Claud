@@ -695,5 +695,7 @@
   "kw.aus.de": "Die Beratungsstelle sieht alles auf Deutsch. Was Sie selbst geschrieben haben, bleibt so. Zum Beispiel Namen oder Notizen.",
   "kw.aus.ds": "Nur wer den Code von Ihnen bekommt, kann Ihre Angaben lesen. Dann ist die Beratungsstelle für Ihre Angaben verantwortlich. Geben Sie Angaben über eine andere Person nur weiter, wenn sie einverstanden ist. SoLo schickt uns nichts.",
   "kw.aus.wie": "QR-Code: Sie sind bei der Beratung. Sie scannt den Code von Ihrem Handy. SoLo-Datei: Sie schicken sie vorher, zum Beispiel per E-Mail. Die Datei ist verschlüsselt. Ohne Code kann sie niemand lesen.",
+  "pb.eigen": "Ihre Angabe: {wert}",
+  "pb.eigen.t": "Ihre Angabe und der Betrag im Bescheid sind nicht gleich. Nehmen Sie Ihre Unterlagen mit zur Beratung. Zum Beispiel: Mietvertrag und Heizkosten-Abrechnung.",
   "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Schauen Sie das Datum noch einmal an."
 }

@@ -3544,6 +3544,175 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "pf-kette",
+   "bereich": "Pflege",
+   "pruefung": "Ganzer Pflege-Ablauf am Stück in drei Rollen (privat, Profi, pflegender Angehöriger): Einschätzung, Gutachten einlesen, Vergleich, Widerspruch, Frist, Ausgabe; Gegenprobe ohne Abweichung",
+   "herkunft": "Prozesstest Pflege 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-ink",
+   "bereich": "Pflege",
+   "pruefung": "Kein erfundener Widerspruchsgrund: 4.4.11/4.4.12 im Gutachten bewertet → Inkontinenz-Haken gesetzt, nie „im Gutachten nicht angegeben“; nicht gelesene Felder setzen keinen Haken",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 1 (ROT)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-ink"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-kopf",
+   "bereich": "Pflege",
+   "pruefung": "Bescheiddatum, Pflegekasse und Versichertennummer aus dem Brief im Schreiben (statt „vom …“, „[Stelle, Anschrift]“)",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 2",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-kopf"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-leer",
+   "bereich": "Pflege",
+   "pruefung": "Profi-Widerspruch Pflege nie mit leerer Begründungsliste; dann fristwahrend",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 3",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-leer"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-summe",
+   "bereich": "Pflege",
+   "pruefung": "Modul-Punkte im Schreiben als Rechnung aus den Einzelbewertungen bezeichnet; abweichende Gesamtpunktzahl des Gutachtens genannt",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 4",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-summe"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-alt",
+   "bereich": "Pflege",
+   "pruefung": "Alte, nicht mehr gefragte Antworten der Einschätzung (Inkontinenz Nein, Kind unter 18 Monaten) erzeugen keine Abweichung",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 5",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-alt"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-landkarte",
+   "bereich": "Bedienung",
+   "pruefung": "Landkarte aller Funktionen und Abläufe: jede Ansicht, jeder Knopf, jede Briefart, jede Leistung und jede Nutzerreise (Rollen privat/Berater/Weitergabe, alle drei Fassungen) hat einen Test; Abdeckung in Prozent im Wochenbericht (Ziel 100 %, Qualitätstor Punkt 1)",
+   "herkunft": "Vorgabe David 13.12.2026 („Wie kann man sicher sein, dass wirklich alle Fehler gefunden werden?“), CLAUDE.md Qualitätstor; tools/landkarte.js, docs/ABLAEUFE.md, docs/LANDKARTE.md",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-landkarte.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags (Wochenbericht)",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "hinweis": "Abdeckung wird zurzeit nur gemeldet (SCHWELLE in tools/landkarte.js = 0); für das Qualitätstor auf 100 stellen."
+  },
+  {
+   "id": "br-kette-bescheid",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Ganzer Ablauf Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; privat und Profi): eigene Angaben nie aus dem Bescheid, Abweichung benannt, Knopf „Bescheid prüfen“, Kinderalter aus dem Check, Prüffragen nicht im Widerspruch, alte Briefwerte geleert, Empfänger vollständig, Rente nicht als Lohn, Gegenprobe ohne erfundenen Grund",
+   "herkunft": "Prozesstest 13.12.2026 (Funde 1–4 und weitere, kb1–kb7); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-bescheid.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-kette-check",
    "bereich": "Bedienung",
    "pruefung": "Prozesskette Leistungs-Check → Ergebnis → Karte → Antragsmappe → Meine Anträge → Bescheid → Frist merken → Fristen, über die Bedienung (Zurück ohne Verlust, Wegwechsel, PLZ mit zwei Orten, abgelaufene Widerspruchsfrist, Arabisch)",

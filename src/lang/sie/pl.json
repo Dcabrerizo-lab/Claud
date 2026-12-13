@@ -674,5 +674,7 @@
   "kw.imp.t.rs": "Osoba szukająca porady przekazała Panu/Pani swoje dane jako plik SoLo lub kod QR? Proszę otworzyć tutaj. Powstaje nowy wpis, nic nie zostaje nadpisane.",
   "kw.imp.sprache": "Wypełnione w języku: {sprache}. Wszystko jest pokazane w języku Pana/Pani aplikacji.",
   "kw.imp.ds.rs": "Ochrona danych: od teraz za te dane odpowiada Pana/Pani placówka. Proszę powiedzieć tej osobie, jak się z nimi obchodzicie.",
+  "pb.eigen": "Pana/Pani kwota: {wert}",
+  "pb.eigen.t": "Podana kwota i kwota w decyzji są różne. Proszę zabrać dokumenty do poradni, na przykład umowę najmu i rozliczenie ogrzewania.",
   "fri.eigen.vergangen": "Ten dzień już minął. Proszę sprawdzić datę."
 }

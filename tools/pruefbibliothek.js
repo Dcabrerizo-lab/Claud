@@ -325,6 +325,15 @@ function bericht(kat, { b, fremd }, kopf) {
     const amp = c('rot') ? 'rot' : c('gelb') ? 'gelb' : 'gruen';
     z.push('| ' + ber + ' | ' + ZEICHEN[amp] + ' | ' + c('gruen') + ' | ' + c('rot') + ' | ' + c('gelb') + ' | ' + c('neutral') + ' | ' + c('hand') + ' | ' + l.filter((x) => x.e.art === 'luecke').length + ' |');
   }
+  // Landkarte aller Funktionen und Abläufe (tools/landkarte.js, Qualitätstor Punkt 1): niedrigster Wert über die drei Fassungen, Ampel
+  let lkRot = false;
+  try {
+    const LK = require('./landkarte.js'), r = LK.erstelle(), k = LK.kurzwerte(r);
+    const af = LK.ampel(k.funktionen), aa = LK.ampel(k.ablaeufe); lkRot = af === 'rot' || aa === 'rot';
+    z.push('', '## Landkarte: Abdeckung durch Tests (Ziel 100 %)', '', '| Fassung | Funktionen | Abläufe am Stück |', '|---|---|---|');
+    for (const f of LK.FASSUNG_IDS) z.push('| ' + r.fassungen[f].name + ' | ' + ZEICHEN[LK.ampel(k.je[f].funktionen)] + ' ' + k.je[f].funktionen + ' % | ' + ZEICHEN[LK.ampel(k.je[f].ablaeufe)] + ' ' + k.je[f].ablaeufe + ' % |');
+    z.push('', 'Funktionen ' + ZEICHEN[af] + ' ' + k.funktionen + ' %, Abläufe ' + ZEICHEN[aa] + ' ' + k.ablaeufe + ' % (niedrigste Fassung; Schwelle ' + LK.SCHWELLE + ' %). Liste der Lücken: docs/LANDKARTE.md (`node tools/landkarte.js --schreiben`).');
+  } catch (e) { z.push('', '## Landkarte', '', '🟡 nicht erstellt: ' + String(e.message).split('\n')[0]); }
   const liste = (titel, l, nurRot) => {
     z.push('', '## ' + titel + (l.length ? ' (' + l.length + ')' : ''), '');
     if (!l.length) { z.push('Keine.'); return; }
@@ -338,7 +347,7 @@ function bericht(kat, { b, fremd }, kopf) {
   if (fremd.length) { z.push('', '## Weitere offene Prüf-Befunde', ''); for (const i of fremd) z.push('- #' + i.number + ' [' + i.labels.map((l) => l.name).join(', ') + '] ' + i.title); }
   z.push('', '## Was dieser Bericht nicht prüft', '', 'Einträge „teilweise“, „manuell“ und „luecke“ (✋) stehen im Rest-Prüfauftrag (`node tools/pruefbibliothek.js --rest`, ' +
     'Anleitung docs/PRUEFBIBLIOTHEK.md). Den macht ein Prüf-Agent vor jeder Version nach der Prüfpyramide, zusammen mit dem Unterschied seit der letzten Prüfung.');
-  return { md: z.join('\n') + '\n', gesamt };
+  return { md: z.join('\n') + '\n', gesamt: lkRot ? 'rot' : gesamt };
 }
 
 // Rest-Prüfauftrag für Prüf-Agenten: alles, was nicht vollautomatisch ist, nach Stufe, dazu der Unterschied seit der letzten Prüfung

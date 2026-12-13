@@ -94,6 +94,7 @@ const klick = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   w.eval("document.getElementById('miete') && (document.getElementById('miete').value = '987')");
   let m = mail();
   check('[fehler-melden] Entwurf an die Kontaktadresse, Betreff mit Version, Plattform und Sprache', /^mailto:d\.cabrerizo@gmx\.de\?subject=SoLo: Fehler melden \(\d+\.\d+\.\d+\)/.test(m) && /Plattform: web/.test(m) && /Sprache: de/.test(m), m);
+  check('[fehler-melden] Technische Angaben dabei: Seite, Bildschirm, Beratungsmodus (Qualitätstor 12)', /\nSeite: \S/.test(m) && /\nBildschirm: \d+×\d+/.test(m) && /\nBeratungsmodus: (an|aus)/.test(m), m);
   check('[fehler-melden] Keine Angaben aus dem Fragebogen, keine Technik-Zeile ohne Fehler', !/987|Miete|Technik:/.test(m) && d.getElementById('hilfeTechnikZeile').hidden, m);
   w.dispatchEvent(new w.ErrorEvent('error', { message: 'Fehler bei "Max Mustermann" in 90402', filename: 'file:///Users/name/Downloads/solo.html', lineno: 12, colno: 3 }));
   await warte(10);

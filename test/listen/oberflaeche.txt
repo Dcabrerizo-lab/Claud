@@ -64,3 +64,5 @@ node test/test-fallbibliothek-oberflaeche.js --trennung
 node test/test-reife-pflege-1213.js
 node test/test-kette-check.js
 node test/test-kette-brief.js
+node test/test-kette-pflege.js
+node test/test-kette-bescheid.js
