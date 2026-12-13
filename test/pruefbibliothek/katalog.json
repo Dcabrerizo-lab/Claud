@@ -4711,6 +4711,63 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "bl-blaetter-vorgang",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Offene Blätter beim Vorgangswechsel: Kontoauszug, Ausfüllhilfe, Antragsmappe, Suche, Hilfe × Vorgang wechseln, neuer Vorgang, „Mein Ordner“, Angaben löschen, alles löschen, Sperre → Blatt zu, kein Inhalt des vorigen Vorgangs, keine Meldung „Werte übernommen“; zweite Sicherung: Kontoauszug übernimmt nie in einen anderen Vorgang, Ausfüllhilfe zeichnet dort nicht neu; blaetterZu() kennt alle Blätter, läuft auch bei Sperre und Ansicht für Ratsuchende",
+   "herkunft": "Opus-Prüfer 13.12.2026 (Funde 1, 2, 5; ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-blaetter-vorgang.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pp-hk-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "„Brief prüfen“: Knopf „Bitte prüfen“, „Wert ändern“, „Im Brief gelesen:“ und Hinweise zu unsicher gelesenen Werten in der App-Sprache (pp.hk.*, 13 Sprachen + Einfache Sprache), kein fester deutscher Text in herkunftZeigen",
+   "herkunft": "Opus-Prüfer 13.12.2026 (Fund 9)",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-vorschau-sprache.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-recht-1312",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Rechtssätze der Ausfüllhilfe in Deutsch, Einfacher Sprache und 12 Sprachen: Vollmacht (kein „gilt als nicht gestellt“), Unterschrift unter/ab 15, Wohngeld ab Monat der Antragstellung, Grundsicherung im Alter: Neuprüfung mit aktuellen Nachweisen (kein „neuer Antrag“)",
+   "herkunft": "Fable-Prüfung Ausfüllhilfe 13.12.2026 (gelb)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ausfuellhilfe-recht.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

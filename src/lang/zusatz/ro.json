@@ -249,5 +249,10 @@
   "rs.pinPflicht": "Pe acest dispozitiv sunt mai multe dosare. Ca nimeni să nu vadă celelalte dosare, mai întâi trebuie stabilit un PIN – imediat după aceea vizualizarea pentru persoanele care cer sfat este pornită.",
   "rs.ohnePin": "Întoarcerea este posibilă doar cu PIN-ul centrului de consiliere. Pe acest dispozitiv sunt mai multe dosare, dar nu este setat niciun PIN – de aceea întoarcerea este blocată. Vă rugăm să returnați dispozitivul centrului de consiliere.",
   "rs.sperreHinweis": "Acest dispozitiv aparține centrului de consiliere. Vă rugăm să îl returnați centrului.",
-  "hilfe.fach.6": "PIN uitat: în vizualizarea pentru persoanele care cer sfat nu există „Am uitat PIN-ul”. Fără PIN, singura soluție este ștergerea datelor aplicației din setările de sistem ale dispozitivului (Aplicații → SoLo → Stocare). Atunci toate dosarele dispar; nu pot fi recuperate, deoarece sunt criptate."
+  "hilfe.fach.6": "PIN uitat: în vizualizarea pentru persoanele care cer sfat nu există „Am uitat PIN-ul”. Fără PIN, singura soluție este ștergerea datelor aplicației din setările de sistem ale dispozitivului (Aplicații → SoLo → Stocare). Atunci toate dosarele dispar; nu pot fi recuperate, deoarece sunt criptate.",
+  "pp.hk.gelesen": "Citit în scrisoare:",
+  "pp.hk.pruefen": "Te rog verifică",
+  "pp.hk.unsicher": "Nu s-a citit sigur. Acest rând apare în scrisoare:",
+  "pp.hk.unsicherOhne": "Nu s-a citit sigur. Uită-te în scrisoare și introdu singur valoarea.",
+  "pp.hk.aendern": "Schimbă valoarea"
 }

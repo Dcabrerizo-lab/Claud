@@ -257,9 +257,13 @@ var Kontoauszug = (function () {
     'physio', 'ergothera', 'logopaed', 'hoergeraet', 'hoerakustik', 'sanitaetshaus', 'optiker', 'pflegedienst', 'pflegeheim', 'tagespflege', 'dialyse', 'hospiz',
     '\\breha\\b', 'rehaklinik', '\\bsucht', 'aidshilfe', '\\bhiv\\b', 'frauenarzt', 'gynaek', 'pro familia', 'schwangerschaftsabbruch', 'medikament', 'rezeptgebuehr',
     'zuzahlung', 'heilpraktik', 'krankengeld', 'labor dr', 'blutspende',
+    // Pflege, Behinderung, Kassen und Ämter mit Gesundheitsbezug (Prüfer-Fund 13.12.2026); Knappschaft nicht (zahlt auch Renten)
+    'pflegegeld', 'pflegekasse', 'pflegegrad', 'pflegeversicherung', 'krankenkasse', 'krankenversicherung', '\\baok\\b', '\\btk\\b', 'techniker',
+    '\\bbarmer', '\\bdak\\b', '\\bikk\\b', '\\bbkk\\b', '\\bkkh\\b', '\\bhkk\\b', 'versorgungsamt', 'blindengeld', 'blindenhilfe', 'eingliederungshilfe',
+    '\\bbeihilfe', 'gesundheitsamt', 'schwerbehindert', 'sozialstation',
     // Religion und Weltanschauung
     'kirche', 'kirchgeld', 'pfarr', 'bistum', 'dioezese', 'diozese', 'moschee', 'synagoge', 'juedische gemeinde', 'islamisch', 'kollekte', 'zakat', 'ditib',
-    'evangelisch', 'katholisch', 'neuapostol', 'zeugen jehovas', 'freikirch', 'gemeindebeitrag', 'humanistischer verband',
+    'evangelisch', 'katholisch', '\\bevang\\b', '\\bev\\.', '\\bkath\\b', 'caritas', 'diakonie', 'diakonisch', 'neuapostol', 'zeugen jehovas', 'freikirch', 'gemeindebeitrag', 'humanistischer verband',
     // Gewerkschaft
     'gewerkschaft', '\\bver\\.? ?di\\b', '\\big ?metall', '\\big ?bce\\b', '\\big ?bau\\b', '\\bgew\\b', '\\bngg\\b', '\\bevg\\b', '\\bdgb\\b', '\\bdbb\\b', '\\bgdl\\b',
     '\\bgdp\\b', 'komba', 'marburger bund',
@@ -358,7 +362,10 @@ var Kontoauszug = (function () {
       if (!z) return;
       // Art. 9: nur ein eindeutig zugeordneter Eingang bleibt (ohne Text); alles andere fällt weg. Krankengeld nie mit Text.
       var geschuetzt = a9 || z.art === 'kg';
-      if (a9 && (z.art === 'unklar' || EINGANG.indexOf(z.art) < 0)) { ausgeblendet = true; return; }
+      // Art. 9: Ausgaben fallen ganz weg; ein Eingang ohne eindeutige Art (z. B. Pflegegeld, Erstattung der Krankenkasse) bleibt als „unklar“
+      // mit Betrag und Datum, ohne Buchungstext und ohne Vermutung (Prüfer-Fund 13.12.2026: „Betrag ja, Text nein“)
+      if (a9 && (b.richtung === 'aus' || AUSGANG.indexOf(z.art) >= 0 || z.ausgabe)) { ausgeblendet = true; return; }
+      if (a9) { ausgeblendet = true; if (z.art === 'unklar') z = { art: 'unklar' }; }
       var g = gruppe(z, b, geschuetzt);
       if (b.storniert) { if (rueckGruppen.indexOf(g) < 0) rueckGruppen.push(g); g.rueckBetrag = b.betrag; g.rueckDatum = b.datum; return; } // zurückgebuchte Zahlung: nicht zählen
       zaehle(g, b, z);
@@ -435,7 +442,11 @@ var Kontoauszug = (function () {
   }
 
   // ---------- Oberfläche ----------
-  var ctx = null, sek = null, ergebnis = null, ausgeblendet = false, busy = false, meldung = '', status = '';
+  var ctx = null, sek = null, ergebnis = null, ausgeblendet = false, busy = false, meldung = '', status = '', vgId = null;
+  // Vorgang, in dem das Blatt geöffnet wurde (Prüfer-Fund 13.12.2026, Fehlerart „Offene Blätter beim Vorgangswechsel“): Anzeige und
+  // Übernahme nur im selben Vorgang, sonst Blatt zu und nichts übernehmen
+  function vorgang() { try { return ctx && ctx.vorgang ? String(ctx.vorgang() || '') : ''; } catch (e) { return ''; } }
+  function fremd() { return vgId !== null && vorgang() !== vgId; }
   function einfach() { return !!(ctx && ctx.einfach && ctx.einfach()); }
   function sprache() { return ctx && ctx.lang ? ctx.lang() : 'de'; }
   // Übersetzung zum Schlüssel k (kto.*) in der App-Sprache, sonst Deutsch bzw. Einfache Sprache
@@ -467,6 +478,7 @@ var Kontoauszug = (function () {
     return sek;
   }
   function render(fokus) {
+    if (fremd()) { zuruecksetzen(); return; }
     var s = blatt(); s.textContent = '';
     var kopf = typeof Navigation !== 'undefined' && Navigation.kopf ? Navigation.kopf(document, t, { id: 'kaClose' }) : knopf('linkbtn', '← ' + t('nav.zurueck'), schliessen);
     kopf.classList.add('no-print'); s.appendChild(kopf);
@@ -613,6 +625,7 @@ var Kontoauszug = (function () {
   }
   function uebernehmen() {
     if (!ergebnis || !ctx) return;
+    if (fremd()) { zuruecksetzen(); return; } // anderer Vorgang geöffnet: nichts übernehmen
     var gew = ergebnis.filter(function (z) { return z.an && z.art !== 'unklar' && z.art !== 'strom'; }).map(function (z) { return { art: z.art, betrag: z.betrag, person: z.person }; });
     if (!gew.length) { setMeldung(ui('keinHaken')); return; }
     var r = aenderungen(gew, ctx.state());
@@ -632,7 +645,7 @@ var Kontoauszug = (function () {
   function oeffnen() {
     if (!ctx) return;
     vorher = document.activeElement;
-    ergebnis = null; ausgeblendet = false; meldung = ''; status = ''; busy = false;
+    ergebnis = null; ausgeblendet = false; meldung = ''; status = ''; busy = false; vgId = vorgang();
     statusZeigen();
     var s = blatt(), app = document.getElementById('app');
     s.hidden = false; if (app) app.classList.add('pm');
@@ -672,9 +685,18 @@ var Kontoauszug = (function () {
     nach.parentNode.insertBefore(box, nach.nextSibling);
     return box;
   }
+  // Vorgangswechsel, neuer Vorgang, Löschen, Sperre, Ansichtswechsel: Blatt zu, erkannte Zeilen und Meldung („2 Werte übernommen“) verwerfen
+  function zuruecksetzen() {
+    var war = offen();
+    if (sek) { sek.hidden = true; sek.textContent = ''; }
+    ergebnis = null; ausgeblendet = false; meldung = ''; busy = false; status = ''; vgId = null; vorher = null;
+    var app = document.getElementById('app'), m = document.getElementById('mappe');
+    if (war && app && (!m || m.hidden)) app.classList.remove('pm');
+    statusZeigen();
+  }
   function init(c) { ctx = c; }
 
-  return { init: init, oeffnen: oeffnen, schliessen: schliessen, offen: offen, sprache: neuZeichnen, einstieg: einstieg,
+  return { init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, sprache: neuZeichnen, einstieg: einstieg,
     lesen: lesen, buchungen: buchungen, zuordnen: zuordnen, maskieren: maskieren, art9: art9, betragIn: betragIn, datumIn: datumIn, aenderungen: aenderungen,
     texte: texte, UI: UI, ARTEN: ARTEN };
 })();

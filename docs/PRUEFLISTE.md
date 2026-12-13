@@ -1225,3 +1225,13 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Kontoauszug, Rücklastschrift/Storno: weder Rückbuchung noch zurückgebuchte Zahlung zählen (Richtung nur aus dem Vorzeichen), Hinweis „zurückgebucht“; nur zurückgebucht → „unklar“ ohne Haken | ✓ | `kette-kontoauszug-rueck`, `kto-rueck` |
 | Kontoauszug, falsche und zweideutige Buchungen: Steuererstattung kein Lohn, „Agentur für Arbeit“ unklar ohne Haken, Rückzahlung (Ausgang) zählt nicht, Nachzahlung kein Monatsbetrag; Nebenkosten-Abschlag = Miete, Nebenkosten-Nachzahlung einmalig | ✓ | `kette-kontoauszug-falsch`, `kto-nk` |
 | Kontoauszug, Art. 9 DSGVO: Buchungen zu Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben nie angezeigt und nie gespeichert; eindeutiges Einkommen (Gehalt vom Klinikum) nur Betrag und Datum; Krankengeld nie mit Text; Straßennamen blenden nichts aus; allgemeiner Hinweis ohne Einzelheiten | ✓ | `kette-kontoauszug-art9`, `kto-art9` |
+
+## Prüfvermerk (13.12.2026) – Prüfer-Funde zu Kontoauszug, Ausfüllhilfe, Web-App und Fable-Sätze der Ausfüllhilfe (Zweig claude/port-funde)
+
+| Regel | Status | Test |
+|---|---|---|
+| Fehlerart „Offene Blätter beim Vorgangswechsel“ (ernst): jedes Blatt × jeder Auslöser schließt, nichts vom vorigen Vorgang sichtbar, Meldung „Werte übernommen“ geleert; Kontoauszug übernimmt nie in einen anderen Vorgang, Ausfüllhilfe zeichnet dort nicht neu | ✓ | `blaetter-vorgang` |
+| Art.-9-Filter ergänzt: Pflegegeld/Pflegekasse/Pflegegrad, Kranken- und Pflegekassen, Versorgungsamt, Blinden-/Eingliederungshilfe, Beihilfe, Gesundheitsamt, Caritas, Diakonie, evang./ev./kath.; Eingänge nur als Betrag mit Datum ohne Text, Ausgaben weg; Gegenprobe Straßennamen, Firmen, politische Gemeinde, Knappschaft-Rente | ✓ | `kto-art9b` |
+| „Brief prüfen“: Hinweise zu unsicher gelesenen Werten in der App-Sprache (13 Sprachen + Einfache Sprache) | ✓ | `pp-hk-sprache` |
+| Web-App: neue Fassung mit anderen Rechenwerten (Werte-Stand) wird beim nächsten Start ohne „Später“ übernommen; bei offener App deutlicher Hinweis ohne „Später“ | ✓ | `pwa-werte` |
+| Ausfüllhilfe nach Fable: Vollmacht, Unterschrift unter/ab 15, Wohngeld ab Antragsmonat, Grundsicherung im Alter Neuprüfung – Deutsch, Einfache Sprache, 12 Sprachen | ✓ | `afh-recht-1312` |

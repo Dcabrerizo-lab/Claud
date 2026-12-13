@@ -11,6 +11,9 @@
 const CACHE = '/*CACHE*/';
 const PRAEFIX = CACHE.slice(0, CACHE.indexOf('@') + 1); // eigene Caches dieser Fassung (SoLo und SoLo Pflege & Rente getrennt)
 const DATEIEN = /*DATEIEN*/[];
+// Werte-Stand (Prüfsumme der Rechenregeln, scripts/build-pwa.js): Die Seite fragt eine wartende Fassung danach. Andere Werte (z. B. Umstellung
+// zum 1.1.) → beim nächsten Start sofort übernehmen, bei offener App deutlicher Hinweis ohne „Später“ (Prüfer-Fund 13.12.2026).
+const WERTE = '/*WERTE*/';
 const basis = () => new URL('./', self.registration.scope);
 const adresse = (f) => new URL(f, basis()).href;
 
@@ -25,7 +28,10 @@ self.addEventListener('activate', (e) => {
     .then(() => self.clients.claim()));
 });
 
-self.addEventListener('message', (e) => { if (e.data === 'neu-laden') self.skipWaiting(); });
+self.addEventListener('message', (e) => {
+  if (e.data === 'neu-laden') self.skipWaiting();
+  else if (e.data === 'werte?' && e.ports && e.ports[0]) e.ports[0].postMessage(WERTE);
+});
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;

@@ -179,9 +179,10 @@ const LEER = { adults: 1, kids: 1, kidsU6: 0, kids14: 0, young: 0, ek1Art: '', m
     const gesp = Object.values(a.mem).join('\n');
     check('[kette-kontoauszug-art9] Speicher: keine Art.-9-Angaben, kein Arbeitgeber', !/Apotheke|ver\.di|Kirche|Psycho|SPD|Partei|Klinikum|AOK|Physio/i.test(gesp));
     check('[kette-kontoauszug-art9] übernommen: Lohn 2100, Miete 700', a.w.__solo.state().ek1Netto === 2100 && a.w.__solo.state().miete === 700);
-    // nur Art.-9-Buchungen: „nichts gefunden“ mit Hinweis, keine leere Liste
-    await a.lies('05.02.2026 Gutschrift Kirchengemeinde St. Martin 50,00\n06.02.2026 Gutschrift IG Metall Streikgeld 80,00\n07.02.2026 Lastschrift Apotheke am Markt -23,50');
-    check('[kette-kontoauszug-art9] nur Art.-9-Buchungen: Meldung „nichts gefunden“ und Hinweis, nichts angezeigt', /keine passenden Beträge/.test(a.$('kaMsg').textContent) && /bewusst nicht an/.test(a.$('kaMsg').textContent) && !/Apotheke|IG Metall|Kirchengemeinde|50,00|80,00/.test(a.$('ka').textContent));
+    // nur Art.-9-Buchungen: Ausgaben weg; Eingänge ohne eindeutige Art nur als „unklar“ mit Betrag und Datum, ohne Text, Haken gesperrt
+    await a.lies('05.02.2026 Gutschrift Kirchengemeinde St. Martin 50,00\n06.02.2026 Gutschrift IG Metall Streikgeld 80,00\n07.02.2026 Lastschrift Apotheke am Markt -23,50\n08.02.2026 Gutschrift AOK Pflegegeld 347,00');
+    const nurA9 = a.alle('unklar');
+    check('[kette-kontoauszug-art9] nur Art.-9-Buchungen: kein Buchungstext, Ausgabe weg, Eingänge als „unklar“ ohne Text mit Herkunft, Haken gesperrt, Hinweis', !/Apotheke|IG Metall|Kirchengemeinde|Pflegegeld|AOK|23,50/.test(a.$('ka').textContent) && nurA9.length === 3 && nurA9.every((z) => /ausgeblendet/.test(z.textContent) && /Buchung am/.test(z.textContent) && z.querySelector('input[data-ka-an]').disabled) && /bewusst nicht an/.test(a.$('ka').textContent), nurA9.map((z) => z.textContent.slice(0, 80)));
     check('[kette-kontoauszug-art9] keine Skriptfehler', a.errors.length === 0, a.errors);
     a.w.close();
   }

@@ -180,7 +180,7 @@ var AusfuellhilfeDaten = (function () {
           fehler: ['Kontoauszüge fehlen oder haben Lücken. Auch PayPal und andere Online-Konten zählen.', 'Es fehlen Konto-Auszüge. Auch PayPal ist ein Konto.'],
           q: ['baHA', 'baVM'] },
         { id: 'unterschrift', nr: '82–85', titel: ['Datum und Unterschrift', 'Datum und Unterschrift'],
-          was: ['Mit der Unterschrift bestätigst du, dass alles stimmt. Änderungen (zum Beispiel neue Arbeit, Umzug, Einzug oder Auszug von Personen) musst du dem Jobcenter danach sofort melden. Bei Minderjährigen unterschreibt die sorgeberechtigte Person.', 'Unterschreib den Antrag. Damit sagst du: Alles stimmt. Wenn sich später etwas ändert, sag es sofort dem Amt. Zum Beispiel bei neuer Arbeit oder Umzug.'],
+          was: ['Mit der Unterschrift bestätigst du, dass alles stimmt. Änderungen (zum Beispiel neue Arbeit, Umzug, Einzug oder Auszug von Personen) musst du dem Jobcenter danach sofort melden. Bei Kindern unter 15 unterschreibt die sorgeberechtigte Person; ab 15 Jahren kann man selbst unterschreiben.', 'Unterschreib den Antrag. Damit sagst du: Alles stimmt. Wenn sich später etwas ändert, sag es sofort dem Amt. Zum Beispiel bei neuer Arbeit oder Umzug. Ist die Person unter 15 Jahre alt, unterschreibt, wer das Sorge-Recht hat. Ab 15 Jahren kann man selbst unterschreiben.'],
           q: ['baHA'] }
       ] },
       { id: 'kdu', titel: ['Anlage KDU: Wohnung und Heizung', 'Blatt KDU: Wohnung'], vordruck: 'KDU', nr: 'Nr. 5–36', wenn: 'miete', fragen: [
@@ -254,7 +254,7 @@ var AusfuellhilfeDaten = (function () {
       ERL: { name: 'Erläuterungen zum Antrag (Bayern)', stand: 'Januar 2023', q: 'byErl' }
     },
     jetzt: [
-      { t: ['Wohngeld gibt es frühestens ab dem Monat, in dem der Antrag bei der Wohngeldbehörde eingeht. Stell ihn deshalb bald.', 'Wohn-Geld gibt es erst ab dem Monat, in dem dein Antrag beim Amt ankommt. Stell den Antrag bald.'], q: ['bySeite', 'wogg25'] },
+      { t: ['Wohngeld gibt es in der Regel erst ab dem Monat, in dem du den Antrag stellst. Stell ihn deshalb bald.', 'Wohn-Geld gibt es meist erst ab dem Monat, in dem du den Antrag stellst. Stell den Antrag bald.'], q: ['bySeite', 'wogg25'] },
       { t: ['Hast du einen Nachweis vergessen, kannst du ihn nachreichen.', 'Fehlt ein Papier? Du kannst es später schicken.'], q: ['bySeite'] },
       { t: ['Wohngeld gibt es in der Regel für zwölf Monate. Danach brauchst du einen neuen Antrag.', 'Wohn-Geld gibt es meist für 12 Monate. Dann musst du einen neuen Antrag stellen.'], q: ['bySeite', 'wogg25'] }
     ],
@@ -416,7 +416,7 @@ var AusfuellhilfeDaten = (function () {
           was: ['Per Post, Telefon, Fax oder E-Mail an die Pflegekasse. Danach schickt sie dir ihr Antragsformular und einen Termin für die Pflegeberatung oder einen Beratungsgutschein.', 'Schick der Pflege-Kasse einen Brief oder eine E-Mail. Dann schickt sie dir ein Formular.'],
           q: ['pfAntrag'], felder: [{ w: 'vorname' }, { w: 'nachname' }, { w: 'geb' }, { w: 'anschrift' }] },
         { id: 'vollmacht', nr: '1', titel: ['Für jemand anderen beantragen', 'Für einen anderen Menschen'],
-          was: ['Kann die pflegebedürftige Person den Antrag nicht selbst stellen, kann eine bevollmächtigte Person oder die gesetzliche Betreuung ihn stellen. Ohne Nachweis der Vollmacht gilt der Antrag als nicht gestellt.', 'Du stellst den Antrag für einen anderen Menschen? Dann leg eine Kopie der Vollmacht bei. Sonst zählt der Antrag nicht.'],
+          was: ['Kann die pflegebedürftige Person den Antrag nicht selbst stellen, kann eine bevollmächtigte Person oder die gesetzliche Betreuung ihn stellen. Leg eine Kopie der Vollmacht bei. Fehlt sie, kann die Pflegekasse sie verlangen und bearbeitet den Antrag oft erst danach.', 'Du stellst den Antrag für einen anderen Menschen? Dann leg eine Kopie der Vollmacht bei.'],
           unterlage: ['Kopie der Vollmacht oder der Betreuungsurkunde bzw. des Betreuerausweises', 'Kopie der Vollmacht'],
           q: ['pfAntrag', 'pfCheck'] }
       ] },
@@ -454,7 +454,7 @@ var AusfuellhilfeDaten = (function () {
     vordrucke: {},
     jetzt: [
       { t: ['Grundsicherung gibt es nur auf Antrag. Er wirkt auf den Ersten des Monats zurück, in dem du ihn stellst, wenn die Voraussetzungen in diesem Monat vorliegen. Für frühere Monate gibt es nichts.', 'Grundsicherung gibt es nur, wenn du einen Antrag stellst. Das Geld gibt es ab dem 1. Tag von dem Monat. Für frühere Monate gibt es kein Geld.'], q: ['sgb12_44', 'gsDRV'] },
-      { t: ['Bewilligt wird in der Regel für zwölf Monate. Danach verlangt das Sozialamt in der Regel einen neuen Antrag mit aktuellen Nachweisen: rechtzeitig vor Ablauf kümmern.', 'Du bekommst das Geld meist für 12 Monate. Dann will das Amt meist einen neuen Antrag. Kümmere dich vorher darum.'], q: ['sgb12_44', 'gsDRV'] },
+      { t: ['Bewilligt wird in der Regel für zwölf Monate. Danach prüft das Sozialamt neu und verlangt aktuelle Nachweise: rechtzeitig vor Ablauf kümmern.', 'Du bekommst das Geld meist für 12 Monate. Dann prüft das Amt neu und will neue Nachweise. Kümmere dich vorher darum.'], q: ['sgb12_44', 'gsDRV'] },
       { t: ['Ein Antrag bei der Rentenversicherung, einem anderen Sozialleistungsträger (zum Beispiel Krankenkasse, Jobcenter) oder einer Gemeinde wird an das Sozialamt weitergeleitet und zählt ab dem Tag, an dem er dort eingegangen ist. Lass dir den Eingang bestätigen.', 'Du kannst den Antrag auch bei der Renten-Versicherung oder im Rathaus abgeben. Er zählt ab dem Tag, an dem du ihn dort abgibst. Lass dir den Tag bestätigen.'], q: ['sgb1_16', 'sgb12_46', 'gsDRV'] }
     ],
     abschnitte: [

@@ -106,3 +106,5 @@ node test/test-ausfuellhilfe-sprachen.js
 node test/test-pwa.js
 node test/test-kontoauszug.js
 node test/test-kontoauszug-sprachen.js
+node test/test-vorschau-sprache.js
+node test/test-ausfuellhilfe-recht.js

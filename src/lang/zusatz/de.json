@@ -249,5 +249,10 @@
   "rs.pinPflicht": "Auf diesem Gerät liegen mehrere Vorgänge. Damit niemand die anderen Vorgänge sieht, zuerst eine PIN festlegen – danach ist die Ansicht für Ratsuchende sofort an.",
   "rs.ohnePin": "Zurück geht es nur mit der PIN der Beratungsstelle. Auf diesem Gerät liegen mehrere Vorgänge, aber keine PIN ist gesetzt – deshalb ist der Rückweg gesperrt. Bitte das Gerät an die Beratungsstelle zurückgeben.",
   "rs.sperreHinweis": "Dieses Gerät gehört der Beratungsstelle. Bitte an die Beratungsstelle zurückgeben.",
-  "hilfe.fach.6": "PIN vergessen: In der Ansicht für Ratsuchende gibt es kein „PIN vergessen“. Ohne PIN hilft nur, die Daten der App in den Systemeinstellungen des Geräts zu löschen (Apps → SoLo → Speicher). Dann sind alle Vorgänge weg; sie lassen sich nicht wiederherstellen, weil sie verschlüsselt sind."
+  "hilfe.fach.6": "PIN vergessen: In der Ansicht für Ratsuchende gibt es kein „PIN vergessen“. Ohne PIN hilft nur, die Daten der App in den Systemeinstellungen des Geräts zu löschen (Apps → SoLo → Speicher). Dann sind alle Vorgänge weg; sie lassen sich nicht wiederherstellen, weil sie verschlüsselt sind.",
+  "pp.hk.gelesen": "Im Brief gelesen:",
+  "pp.hk.pruefen": "Bitte prüfen",
+  "pp.hk.unsicher": "Nicht sicher gelesen. Diese Zeile steht im Brief:",
+  "pp.hk.unsicherOhne": "Nicht sicher gelesen. Bitte im Brief nachsehen und den Wert selbst eintragen.",
+  "pp.hk.aendern": "Wert ändern"
 }

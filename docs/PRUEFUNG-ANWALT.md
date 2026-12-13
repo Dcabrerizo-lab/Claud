@@ -158,6 +158,7 @@ veröffentlichen, wenn der Mustervertrag für die Profi-Lizenz (C20) vorliegt; b
   die passenden Werte aus dem eigenen Check zum Abschreiben. Sie bewertet nicht, ob ein Anspruch besteht, und füllt nichts aus. Bleibt das allgemeine
   Information im Sinne von Smartlaw (BGH I ZR 113/20), oder wird die Zuordnung „dein Wert aus dem Check gehört in dieses Feld“ zur Prüfung des Einzelfalls
   (§ 2 Abs. 1 RDG)? Reicht der Hinweis, die Werte vor dem Abschicken mit eigenen Unterlagen zu vergleichen?
+- **Schwärzen in Unterlagen (Fable-Prüfung 13.12.2026, bitte bestätigen):** Die Ausfüllhilfe sagt (a) beim Grundsicherungsgeld, Anlage KDU: „Willst du das nicht, darfst du die Angaben zum Vermieter in der Kopie des Mietvertrags schwärzen.“ (`src/ausfuellhilfe-daten.js`, Frage zur Direktzahlung an den Vermieter) und (b) bei den Kindern: „Geburtsurkunde; die Angabe zur Religion darfst du in der Kopie schwärzen“. Stimmt das so (Datenminimierung, Art. 9 DSGVO; Mitwirkung nach §§ 60 ff. SGB I), oder ist eine Einschränkung nötig?
 - *Danach (nicht übernommen, Entscheidung David 13.12.2026):* SoLo überträgt Angaben aus dem Check in ein **vom Nutzer selbst geladenes** amtliches PDF (Fassungserkennung, unbekannte Fassung → nichts eintragen,
   Kontrollansicht aller Felder vor dem Speichern).
 Fragen: Haftung für falsch vorausgefüllte Felder (z. B. falsches Einkommen im Antrag → Rückforderung, Vorwurf falscher Angaben § 60 SGB I)?
@@ -203,7 +204,7 @@ Ergänzt 12.12.2026 (Verkaufsreife-Prüfung; die Texte wurden dazu **nicht** inh
 - **Werte vom Kontoauszug übernehmen und installierbare Web-App (neu 13.12.2026, SoLo Start):** Ein Kontoauszug kann besondere Kategorien nach
   Art. 9 DSGVO zeigen (Arztpraxis, Apotheke, Gewerkschaft, Kirche, Partei). SoLo liest den Auszug nur auf dem Gerät, speichert weder Auszug noch
   Buchungstexte und blendet Buchungen mit solchen Suchwörtern aus (bei eindeutig erkanntem Einkommen nur Betrag und Datum, Krankengeld nie mit Text);
-  übernommen wird nur, was die Person je Zeile ankreuzt. Fragen: Reicht das (Datenminimierung, Art. 25 DSGVO), obwohl die Suchwörter nicht jede
+  übernommen wird nur, was die Person je Zeile ankreuzt (seit 13.12.2026 auch Pflegegeld, Kranken-/Pflegekassen, Versorgungsamt, Beihilfe, Caritas/Diakonie; Eingänge nur als Betrag mit Datum). Fragen: Reicht das (Datenminimierung, Art. 25 DSGVO), obwohl die Suchwörter nicht jede
   solche Buchung erkennen? Muss der Rechtsgrundlagen-Absatz (bisher nur Gesundheitsangaben) erweitert werden? Web-App (nicht veröffentlicht): Programmdateien
   im Browser-Speicher, stündliche Versionsabfrage bei GitHub Pages (IP-Adresse) – reicht der vorbereitete, noch ausgeblendete Absatz, und passt „keine
   Server“ im Kurztext noch, wenn die Web-App von GitHub Pages kommt?

@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-13",
- "testdateien": 283,
+ "testdateien": 288,
  "ausgeliefert": [
   "start"
  ],
@@ -12,15 +12,15 @@
    "ausgeliefert": true,
    "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 481,
-    "getestet": 481,
+    "gesamt": 491,
+    "getestet": 491,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 2
    },
    "ablaeufe": {
-    "gesamt": 25,
-    "abgedeckt": 25,
+    "gesamt": 26,
+    "abgedeckt": 26,
     "prozent": 100
    },
    "bereiche": {
@@ -45,8 +45,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 28,
-     "getestet": 28,
+     "gesamt": 38,
+     "getestet": 38,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -81,8 +81,8 @@
    "ausgeliefert": false,
    "quelle": "dist/sozialleistungslotse.html",
    "funktionen": {
-    "gesamt": 520,
-    "getestet": 511,
+    "gesamt": 530,
+    "getestet": 521,
     "prozent": 98.3,
     "ausgeblendet": 0,
     "ausnahmen": 2
@@ -114,8 +114,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 28,
-     "getestet": 28,
+     "gesamt": 38,
+     "getestet": 38,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -160,8 +160,8 @@
    "ausgeliefert": false,
    "quelle": "dist/solo-pflege.html",
    "funktionen": {
-    "gesamt": 466,
-    "getestet": 465,
+    "gesamt": 476,
+    "getestet": 475,
     "prozent": 99.8,
     "ausgeblendet": 34,
     "ausnahmen": 2
@@ -193,8 +193,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 28,
-     "getestet": 28,
+     "gesamt": 38,
+     "getestet": 38,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -244,8 +244,8 @@
    "getestet": 7
   },
   "Bedienelement": {
-   "gesamt": 352,
-   "getestet": 350
+   "gesamt": 362,
+   "getestet": 360
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 94,
@@ -1017,6 +1017,29 @@
   },
   {
    "id": "A28",
+   "ablauf": "Anonyme Statistik der Beratungsstelle",
+   "rollen": [
+    "berater",
+    "weitergabe"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "abgedeckt": {
+    "start": true
+   },
+   "tests": [
+    {
+     "ziel": "[statistik-dom]",
+     "fassungen": [
+      "start"
+     ],
+     "datei": "test/test-ansicht-ratsuchende.js"
+    }
+   ]
+  },
+  {
+   "id": "A29",
    "ablauf": "Werte vom Kontoauszug übernehmen",
    "rollen": [
     "privat"
@@ -1040,7 +1063,7 @@
    ]
   },
   {
-   "id": "A29",
+   "id": "A30",
    "ablauf": "Ausfüllhilfe zum Antrag",
    "rollen": [
     "privat"
@@ -1064,7 +1087,7 @@
    ]
   },
   {
-   "id": "A30",
+   "id": "A31",
    "ablauf": "Web-App am PC oder Tablet ohne Netz",
    "rollen": [
     "privat"
@@ -6383,8 +6406,8 @@
     "test/test-ansicht-ratsuchende.js",
     "test/test-browser-engines.js",
     "test/test-kette-start.js",
-    "test/test-suche.js",
-    "test/test-umfang-start-dom.js"
+    "test/test-statistik-dom.js",
+    "test/test-suche.js"
    ]
   },
   {
@@ -6435,9 +6458,9 @@
    "tests": [
     "test/test-browser-engines.js",
     "test/test-kette-start.js",
+    "test/test-statistik-dom.js",
     "test/test-verkaufsreife-d.js",
-    "test/test-weitergabe-boese.js",
-    "test/test-weitergabe-dom.js"
+    "test/test-weitergabe-boese.js"
    ]
   },
   {
@@ -6713,6 +6736,158 @@
    ]
   },
   {
+   "schluessel": "id:stAnBtn",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-ansicht-ratsuchende.js",
+    "test/test-statistik-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:stBereich",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-ansicht-ratsuchende.js",
+    "test/test-statistik-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:stJahr",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-statistik-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:stDruck",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-statistik-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:stCsv",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-statistik-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:stDatei",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-statistik-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:stEinlesen",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-statistik-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:stEinDatei",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-statistik-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:stNurGeraet",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-statistik-dom.js"
+   ]
+  },
+  {
+   "schluessel": "id:stReset",
+   "art": "Bedienelement",
+   "bereich": "Einstellungen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-statistik-dom.js"
+   ]
+  },
+  {
    "schluessel": "id:rsAnBtn",
    "art": "Bedienelement",
    "bereich": "Einstellungen",
@@ -6725,7 +6900,8 @@
    "getestet": true,
    "tests": [
     "test/test-ansicht-ratsuchende.js",
-    "test/test-ansicht-rs-leck.js"
+    "test/test-ansicht-rs-leck.js",
+    "test/test-statistik-dom.js"
    ]
   },
   {
@@ -7076,7 +7252,8 @@
     "test/app-test.js",
     "test/dom-test.js",
     "test/e2e-zufall.js",
-    "test/test-beratung.js"
+    "test/test-beratung.js",
+    "test/test-statistik-dom.js"
    ]
   },
   {
@@ -7125,6 +7302,7 @@
     "test/dom-test.js",
     "test/e2e-zufall.js",
     "test/test-beratung.js",
+    "test/test-statistik-dom.js",
     "test/test-zufallsreisen.js"
    ]
   },
@@ -8417,9 +8595,9 @@
    "tests": [
     "test/test-browser-engines.js",
     "test/test-kette-start.js",
+    "test/test-statistik-dom.js",
     "test/test-vertriebsreife-app.js",
-    "test/test-vorgang-wechsel-dom.js",
-    "test/test-weitergabe-dom.js"
+    "test/test-vorgang-wechsel-dom.js"
    ]
   },
   {
@@ -8666,6 +8844,7 @@
     "test/test-brief-einfach.js",
     "test/test-infotexte-dom.js",
     "test/test-ohne-geld.js",
+    "test/test-statistik-dom.js",
     "test/test-umfang-start-dom.js"
    ]
   },

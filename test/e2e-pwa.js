@@ -95,6 +95,17 @@ const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.w
     const namen2 = await page.evaluate(async () => caches.keys());
     ck('alter Cache aufgeräumt', namen2.length === 1 && namen2[0] === e2.cache, namen2);
     ck('kein Hinweis nach dem Neuladen', !(await page.$('#solo-pwa-neu')));
+    // [pwa-werte] neue Fassung mit anderen Rechenwerten (z. B. Umstellung zum 1.1.): beim nächsten Start ohne „Später“ übernommen
+    const r3 = Object.assign({}, r, { html: r.html + '\n<!-- dritte Fassung -->' });
+    const e3 = bauen('start', AUS, { render: r3, werte: 'andere-werte-01' });
+    ck('[pwa-werte] dritte Fassung mit anderem Werte-Stand', e3.werte !== e2.werte);
+    await page.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); await reg.update(); });
+    await page.waitForFunction(async () => { const reg = await navigator.serviceWorker.getRegistration(); return !!reg.waiting; }, null, { timeout: 30000 });
+    const hw = await page.waitForSelector('#solo-pwa-neu[data-wichtig]', { timeout: 10000 }).catch(() => null);
+    ck('[pwa-werte] offene App: deutlicher Hinweis „Neue Rechenwerte“ ohne „Später“', !!hw && (await hw.$$('button')).length === 1 && /Rechenwerte/.test(await hw.textContent()));
+    await page.reload(); // nächster Start
+    await page.waitForFunction(() => document.documentElement.innerHTML.includes('dritte Fassung'), null, { timeout: 30000 });
+    ck('[pwa-werte] nächster Start: neue Fassung läuft ohne Klick, kein Hinweis', !(await page.$('#solo-pwa-neu')));
   } catch (x) { ck('Ablauf ohne Ausnahme', false, String(x)); }
   await browser.close();
   server.close();
