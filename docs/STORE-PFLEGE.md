@@ -102,7 +102,7 @@ Google Play Console-Hilfe, Richtlinie „Spam“, Abschnitt „Repetitive Conten
 |---|---|---|
 | Zielgruppe | alle Haushalte, vor allem Familien, Menschen mit wenig Einkommen, Zugewanderte | Menschen in Rente, Menschen mit Erwerbsminderung, pflegende Angehörige (60 und älter) |
 | Startseite | Kacheln nach Themen | zwei Einstiege: „Ich brauche selbst Hilfe“, „Ich pflege einen Angehörigen“ |
-| Inhalt | 32 Leistungen, darunter Kindergeld, Kinderzuschlag, Elterngeld, Grundsicherungsgeld, BAföG | Pflege, Rente, Behinderung, Geld im Alter; **keine** Leistungen für Kinder, Arbeit und Ausbildung. Eigene Inhalte: Pflegegrad beantragen Schritt für Schritt, Hilfen für pflegende Angehörige, Briefe von Rentenversicherung, Versorgungsamt und Krankenkasse |
+| Inhalt | 32 Leistungen, darunter Kindergeld, Kinderzuschlag, Elterngeld, Grundsicherungsgeld, BAföG; dazu ein Bereich „Pflege“ (Leistungen je Pflegegrad, Pflegegrad-Einschätzung, Hinweise für Angehörige) | Pflege, Rente, Behinderung, Geld im Alter; **keine** Leistungen für Kinder, Arbeit und Ausbildung. Eigene Seiten, die SoLo nicht hat: Pflegegrad beantragen Schritt für Schritt, Hilfen für pflegende Angehörige, Briefe von Rentenversicherung, Versorgungsamt und Krankenkasse |
 | Anrede und Gestaltung | Du, normale Schrift | Sie, größere Grundschrift, größere Tippflächen, Telefonnummern zum Antippen, eigenes Symbol in Blau |
 | Fragen | ausführlicher Fragebogen | kurzer Fragepfad, eine Frage pro Seite, ohne Fragen zu Kindern und Arbeit |
 
@@ -118,7 +118,7 @@ SoLo Pflege & Rente ("care and pension") is an orientation tool on German social
 3. RELATION TO OUR OTHER APP (GUIDELINE 4.3(a))
 The same seller also offers "SoLo – Sozialleistungslotse", a general benefits guide for all households. SoLo Pflege & Rente is not a copy with a different name. It is a separate product for a different audience:
 - Audience: people aged 60+ and family carers, instead of families and working-age households.
-- Content: only care, pension, disability and old-age income. No child, family, work or education benefits. Own content that the other app does not have: applying for a care level step by step, support for family carers, letters from the pension insurance, the pension office (Versorgungsamt) and the health insurance fund.
+- Content: only care, pension, disability and old-age income. No child, family, work or education benefits. The general app also has a short care section (benefits per care level, care-level estimate). Own pages that the general app does not have: applying for a care level step by step, a section for family carers (respite, care and work, pension for carers) and letters from the pension insurance, the pension office (Versorgungsamt) and the health insurance fund.
 - Design for older users: formal address ("Sie"), larger base font, larger touch targets, tappable phone numbers, two entry points on the home screen ("Ich brauche selbst Hilfe", "Ich pflege einen Angehörigen"), a short question path with one question per screen.
 A single combined app would force older users through content and wording made for families and young adults; that is why this audience gets its own app.
 
