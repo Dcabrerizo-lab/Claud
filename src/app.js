@@ -1292,9 +1292,17 @@
     $('hilfeTechnikT').textContent = t('hilfe.fehler.technik', { n: String(SKRIPTFEHLER.length) });
     $('hilfeFehlerMail').setAttribute('href', fehlerMail());
   }
+  // Technische Angaben für „Fehler melden“ (Qualitätstor Punkt 12, David 13.12.2026): Seite, Bildschirm, Modus, System – nie Eingaben oder Namen
+  function fehlerTechnik() {
+    var seite = typeof aktAnsicht === 'string' ? aktAnsicht : '?', u = document.querySelector('.ansicht:not([hidden]) .unterseite:not([hidden])[data-seite]');
+    if (u) seite += ' › ' + u.getAttribute('data-seite');
+    var sys = ''; try { var ua = String(navigator.userAgent || ''), m = /Android [\d.]+|iPhone OS [\d_]+|iPad; CPU OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+|Linux/.exec(ua); sys = m ? m[0].replace(/_/g, '.') : ''; } catch (e) {}
+    var b = ''; try { b = window.innerWidth + '×' + window.innerHeight + (window.devicePixelRatio ? ' @' + window.devicePixelRatio : ''); } catch (e) {}
+    return '\nSeite: ' + seite + '\nBildschirm: ' + b + ($('app') && $('app').classList.contains('big') ? ' (große Schrift)' : '') + '\nBeratungsmodus: ' + (beratung ? 'an' : 'aus') + (sys ? '\nSystem: ' + sys : '');
+  }
   function fehlerMail() {
     var body = 'SoLo ' + APPVERSION + (UMFANG !== 'voll' ? ' (' + UMFANG + ')' : '') + (VAR_PFLEGE ? ' (Pflege)' : '') + '\nPlattform: ' + plattform() +
-      '\nSprache: ' + lang + (lang === 'de' && einfachSprache ? ' (Einfache Sprache)' : '') + '\nDatum: ' + today() + '\n\n' + t('hilfe.fehler.vorlage') + '\n\n\n';
+      '\nSprache: ' + lang + (lang === 'de' && einfachSprache ? ' (Einfache Sprache)' : '') + '\nDatum: ' + today() + fehlerTechnik() + '\n\n' + t('hilfe.fehler.vorlage') + '\n\n\n';
     if (SKRIPTFEHLER.length && $('hilfeTechnik') && $('hilfeTechnik').checked) body += 'Technik:\n' + SKRIPTFEHLER.join('\n') + '\n';
     return 'mailto:' + KONTAKT + '?subject=' + encodeURIComponent((VAR_PFLEGE ? 'SoLo Pflege' : 'SoLo') + ': Fehler melden (' + APPVERSION + ')') + '&body=' + encodeURIComponent(body);
   }
