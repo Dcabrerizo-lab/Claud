@@ -1460,9 +1460,9 @@
    "seite": "unter",
    "grenzwert": 18,
    "pruefFeld": "pflegeGutachten.alterMonate",
-   "beschreibung": "Kind, 17 Monate. Modul 5: 5.12 täglich (60 → 6 → 20). Mobilität (Modul 1) zählt bei Kindern bis 18 Monate nicht (eingetragen 6 Einzelpunkte, bleiben unberücksichtigt). 20 Punkte → regulär Pflegegrad 1, nach § 15 Abs. 7 eine Stufe höher: Pflegegrad 2.",
+   "beschreibung": "Kind, 17 Monate. Modul 5: 5.12 täglich (60 → 6 → 20). Mobilität (Modul 1) zählt bei Kindern bis 18 Monate nicht (eingetragen 6 Einzelpunkte, bleiben unberücksichtigt). 20 Punkte → regulär Pflegegrad 1, nach § 15 Abs. 7 eine Stufe höher: Pflegegrad 2. Alter als 1 Jahr und 17 Monate insgesamt (seit 13.12.2026 sind Monate das Alter insgesamt; „0 Jahre, 17 Monate“ gilt als Widerspruch, test/test-pflege-alter.js).",
    "pflegeGutachten": {
-    "alterJahre": "0",
+    "alterJahre": "1",
     "alterMonate": "17",
     "stufen": {
      "1.1": 3,
