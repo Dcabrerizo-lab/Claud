@@ -3545,6 +3545,11 @@
       if ($('beratungBandT')) $('beratungBandT').textContent = an ? t('set.beratung.label') + (st ? ' · ' + st : '') + (er ? ' · ' + er : '') : '';
     }
     if ($('hilfeBerTeil')) $('hilfeBerTeil').hidden = !an;
+    // Berater-Arbeitsplatz (Startseite „Fälle“, Menü links am PC, src/faelle.js): nur mit gültiger Lizenz im Beratungsmodus, nie für Ratsuchende
+    document.documentElement.classList.toggle('ber-an', an && !VAR_PFLEGE);
+    if ($('v-start')) $('v-start').setAttribute('aria-labelledby', an && !VAR_PFLEGE ? 'bwH' : 'h-start');
+    var lu = $('suLupeStart'); if (lu) { if (an && !VAR_PFLEGE) lu.title = t('bw.lupe'); else lu.removeAttribute('title'); } // zwei Suchen auf Start: Lupe = ganze App, Feld = Fälle
+    if (window.Faelle) Faelle.zeichnen();
   }
   function rsSetzen(an) {
     if (an && !lizenzFrei()) return;
@@ -4480,6 +4485,7 @@
     n.classList.toggle('first-kurz', firstGesehen && a !== 'start');
   }
   function bereicheText() {
+    if (window.Faelle && aktAnsicht === 'start') Faelle.zeichnen(); // Berater-Startseite: nach Wechsel der Ansicht und der Sprache neu (Fristen, Status, Texte)
     if (!$('v-start') || !BRIEFE) return; // applyLang läuft schon vor dieser Stelle
     briefKopf();
     var bk = $('briefKacheln');
@@ -4669,7 +4675,8 @@
     // test/pruefbibliothek/inhalte-technik.js [pb-loeschen], Liste BLEIBT): außer diesen Einstellungen geht jeder lotse-Schlüssel – Merker,
     // Hinweise, Erinnerungen samt Enddaten (lotse.fristPushTage, Vertriebsreife 12.12.2026 Fund 8), Bildschirmfoto-Erlaubnis und Profi-Lizenz.
     if (alle) {
-      ['lotse.fristTag', 'lotse.fristen', 'lotse.ack', 'lotse.umfangHinweis', 'lotse.fotosErlaubt', 'lotse.profiZeit', 'lotse.rsAnsicht'].forEach(function (k) { StoreRoh.remove(k); });
+      ['lotse.fristTag', 'lotse.fristen', 'lotse.ack', 'lotse.umfangHinweis', 'lotse.fotosErlaubt', 'lotse.profiZeit', 'lotse.rsAnsicht', 'lotse.faelleKuerzel'].forEach(function (k) { StoreRoh.remove(k); });
+      bwKuerzel = false; bwKzZeigen();
       if (window.FristenOrdner && FristenOrdner.zuruecksetzen) FristenOrdner.zuruecksetzen(); else ['lotse.fristHinweis', 'lotse.fristPush', 'lotse.fristPushTage'].forEach(function (k) { StoreRoh.remove(k); });
       if (window.SoloProfi && window.SoloProfi.entfernen) window.SoloProfi.entfernen(); else StoreRoh.remove('lotse.profi');
       fotosErlaubt = false; schutzAnwenden();
@@ -4697,16 +4704,22 @@
     return n;
   }
   function vgAnlegen(feld) {
+    var n = vgAnlegenKern(feld); if (!n) return;
+    vgMsg(t('vg.geoeffnet', { name: n })); var h = $('vgH'); if (h) h.focus();
+  }
+  // Gemeinsam für „Mein Ordner“ und die Berater-Startseite („Neuer Fall“, src/faelle.js): Name prüfen, anlegen (den leeren Standard-Vorgang nur
+  // benennen), Statistik zählen. Ergebnis: der eindeutige Name oder '' (Fehler steht dann am Feld)
+  function vgAnlegenKern(feld) {
     var n = Vorgaenge.nameSauber(feld.value);
     if (n) n = vgEindeutig(n, null);
-    if (!n) { Bausteine.feldFehler(feld, t('vg.nameFehlt')); return; } // Fehler am Feld (GOV.UK)
+    if (!n) { Bausteine.feldFehler(feld, t('vg.nameFehlt')); return ''; } // Fehler am Feld (GOV.UK)
     flush();
     var a = tresor.aktiv();
     // Ein leerer Vorgang ohne Namen (nichts eingegeben) bekommt nur den Namen, statt einen zweiten leeren anzulegen
     if (!a.name && !started && tresor.liste().length === 1) { tresor.umbenennen(a.id, n); vgFormAuf = false; vgRender(); }
     else { tresor.neu(n); vgFormAuf = false; vgNeuLaden(); }
     statZaehle('beratung', 'neu'); statZaehle('sprache', lang); // Statistik: eine Beratung mit der App-Sprache
-    vgMsg(t('vg.geoeffnet', { name: n })); var h = $('vgH'); if (h) h.focus();
+    return n;
   }
   // Profi-Ansicht (Beratungsmodus) mit mehr als einem Vorgang: oben auf jeder Seite ein kleiner Hinweis auf den geöffneten Vorgang (Kürzel und
   // Name wie in „Mein Ordner“), damit nichts in den falschen Fall eingetragen wird (Vertriebsreife-Prüfung 13.12.2026). Datenschutz: nur im
@@ -4726,6 +4739,7 @@
     schutzAnwenden();
     vgKopf();
     if (window.Statistik) Statistik.zeichnen(); // Schalter und Übersicht der Statistik (Für Fachkräfte) nach Laden, Löschen, Entsperren
+    if (window.Faelle) Faelle.zeichnen(); // Berater-Startseite „Fälle“ nach Anlegen, Öffnen, Löschen, Sperren
     if (!tresor || !$('setHaushalte')) return;
     vgGeruest();
     var bereit = tresor.bereit(), liste = tresor.liste(), a = tresor.aktiv();
@@ -4759,7 +4773,7 @@
       var offen = v.id === a.id, zu = v.gesperrt && !v.offen, li = vgEl('li', (offen ? 'vg-offen' : '') + (v.gesperrt ? ' vg-gesperrt' : ''));
       var z = vgEl(offen ? 'div' : 'button', 'vg-zeile'); if (!offen) { z.type = 'button'; z.addEventListener('click', function () { if (zu) { vgGForm(li, z, v, 'oeffnen'); return; } vgOeffnen(v.id); var h = $('vgH'); if (h) h.focus(); }); }
       if (zu) z.setAttribute('aria-expanded', 'false');
-      z.setAttribute('data-vg-name', zu ? vgGTitel(v) : vgName(v));
+      z.setAttribute('data-vg-name', zu ? vgGTitel(v) : vgName(v)); z.setAttribute('data-vg-id', v.id); // data-vg-id: Sprung von der Berater-Startseite (gesperrter Fall)
       if (offen) z.setAttribute('aria-current', 'true');
       if (v.gesperrt) z.appendChild(vgSchloss()); else z.appendChild(vgEl('span', 'vg-kreis', vgKuerzel(v))).setAttribute('aria-hidden', 'true');
       // Gesperrt und zu: nur neutraler Titel (und ein freiwilliger Kurzname), kein Datum
@@ -4817,7 +4831,7 @@
       var f = vgEl('form', 'vg-form'); f.setAttribute('novalidate', ''); f.id = 'vgNeuForm';
       var l = vgEl('label', null, t('vg.name.label')); l.setAttribute('for', 'vgNameNeu');
       var i = vgEl('input'); i.id = 'vgNameNeu'; i.type = 'text'; i.maxLength = Vorgaenge.NAME_MAX; i.setAttribute('autocomplete', 'off'); i.setAttribute('aria-describedby', 'vgNameNeuH');
-      var hh = vgEl('p', 'small muted', t('vg.name.hint') + ' ' + t('vg.neu.t')); hh.id = 'vgNameNeuH';
+      var hh = vgEl('p', 'small muted', (beratung && fachFrei() ? t('bw.neu.hint') : t('vg.name.hint')) + ' ' + t('vg.neu.t')); hh.id = 'vgNameNeuH'; // Beratungsmodus: „Kürzel oder Aktenzeichen genügt.“ (David 13.12.2026)
       var b = vgEl('button', 'btn', t('vg.anlegen')); b.type = 'submit';
       f.appendChild(l); f.appendChild(i); f.appendChild(hh); f.appendChild(b);
       f.addEventListener('submit', function (e) { e.preventDefault(); vgAnlegen(i); });
@@ -5957,7 +5971,8 @@
     briefOeffnen(null);
     var z = $('brief-' + (art === 'an' || art === 'af' ? 'ab' : art)); if (z) z.focus();
   } // „← Zurück“ in einer Kachel (über src/navigation.js)
-  document.querySelectorAll('#appnav button').forEach(function (b) { b.addEventListener('click', function () {
+  if ($('navHilfe')) $('navHilfe').addEventListener('click', function () { if (window.Bausteine) Bausteine.hilfeOeffnen(); }); // Menü links (PC, Beratungsmodus)
+  document.querySelectorAll('#appnav button[data-ansicht]').forEach(function (b) { b.addEventListener('click', function () {
     var a = b.getAttribute('data-ansicht');
     herkunft = {};
     if (a === 'einst' || a === 'ordner') usZeigen(a, '', false); // Leiste öffnet immer die Übersicht des Bereichs
@@ -6275,6 +6290,56 @@
     Statistik.init({ t: t, native: function () { return NATIVE; }, nativDatei: nativDateiTeilen, frage: function (x) { return window.confirm(x); },
       druckArt: function () { return NATIVE ? (plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen') : 'web'; },
       pdf: function (seiten, titel, name, msg, art) { pdfAusgeben(seiten, titel, name, msg, art, false); } });
+  }
+  // ----- Berater-Startseite „Fälle“ (src/faelle.js, Entwurf 13.12.2026, freigegeben von David mit Änderungen) -----
+  // Nur mit gültiger Lizenz im Beratungsmodus und nie in der Ansicht für Ratsuchende (faelleAn). Alle Daten nur über den Tresor mit rsSicht
+  // (tresor.liste/ueberall): selbst wenn die Seite fälschlich gezeichnet würde, sähe die Ansicht für Ratsuchende nur den geöffneten Vorgang.
+  // Tests: test/test-berater-faelle.js [bw-faelle], test/test-ansicht-ratsuchende.js [ansicht-rs], test/test-ansicht-rs-leck.js [ansicht-rs-leck].
+  var bwKuerzel = false;
+  function bwKzZeigen() { var b = $('bwKzBtn'); if (b) { b.setAttribute('aria-checked', String(bwKuerzel)); schalterText(); } }
+  StoreRoh.get('lotse.faelleKuerzel', function (v) { bwKuerzel = v === '1'; bwKzZeigen(); if (window.Faelle) Faelle.zeichnen(); });
+  if ($('bwKzBtn')) $('bwKzBtn').addEventListener('click', function () { bwKuerzel = !bwKuerzel; StoreRoh.set('lotse.faelleKuerzel', bwKuerzel ? '1' : '0'); bwKzZeigen(); if (window.Faelle) Faelle.zeichnen(); });
+  function faelleAn() { return !VAR_PFLEGE && !!beratung && fachFrei() && !rsAnsicht && !!(tresor && tresor.bereit && tresor.bereit()); }
+  function bwListeDa(roh, feld) { try { var d = JSON.parse(roh); return !!(d && d[feld] && (Array.isArray(d[feld]) ? d[feld].length : Object.keys(d[feld]).length)); } catch (e) { return false; } }
+  function bwZuOrdner(fokus) { herkunft = {}; usZeigen('ordner', '', false); zeigeAnsicht('ordner', fokus); }
+  if (window.Faelle) {
+    Faelle.init({
+      t: t, an: faelleAn, heute: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
+      datum: function (d) { return Fmt.datum(d, lang); }, nameMax: function () { return Vorgaenge.NAME_MAX; }, nurKuerzel: function () { return bwKuerzel; },
+      liste: function () { return faelleAn() ? tresor.liste() : []; },
+      werte: function (k) { return faelleAn() ? tresor.ueberall(k) : []; },
+      aktivId: function () { var a = faelleAn() ? tresor.aktiv() : null; return a ? a.id : ''; },
+      fristen: function () { return window.FristenOrdner || null; }, antraege: function () { return window.Antraege || null; },
+      // Leerer Standard-Vorgang (kein Name, nichts eingegeben, keine Frist, kein Antrag) ist kein Fall
+      leer: function (v) {
+        var w = {}; ['lotse.state', 'lotse.fristliste', 'lotse.antraege'].forEach(function (k) { tresor.ueberall(k).forEach(function (x) { if (x.id === v.id) w[k] = x.wert; }); });
+        var eingabe = v.id === tresor.aktiv().id ? !!edited : (function () { try { return !!JSON.parse(w['lotse.state']).e; } catch (e) { return false; } })();
+        return !eingabe && !bwListeDa(w['lotse.fristliste'], 'e') && !bwListeDa(w['lotse.antraege'], 'a');
+      },
+      anlegen: function (feld) { return faelleAn() ? vgAnlegenKern(feld) : ''; },
+      // Zeile: Fall öffnen und zu „Mein Ordner“; gesperrter Fall: in „Mein Ordner“ das Feld für seine PIN öffnen
+      oeffnen: function (id, zu) {
+        if (!faelleAn()) return;
+        if (zu) { bwZuOrdner(false); var z = document.querySelector('#setHaushalte [data-vg-id="' + id + '"]'); if (z) { try { z.scrollIntoView({ block: 'center' }); } catch (e) {} z.click(); } return; }
+        if (tresor.aktiv().id !== id) vgOeffnen(id);
+        bwZuOrdner(true);
+      },
+      empfangen: function () { bwZuOrdner(false); var ki = $('kwImport'); if (ki) { ki.open = true; try { ki.scrollIntoView({ block: 'start' }); } catch (e) {} var ks = ki.querySelector('summary'); if (ks) ks.focus({ preventScroll: true }); } },
+      werkzeuge: function () {
+        var w = [{ id: 'check', t: 'bw.kz.check', fn: function () { herkunft = {}; oeffneVon('leistungen', true); } },
+          { id: 'brief', t: 'bw.kz.brief', fn: function () { herkunft = {}; if (briefArt) briefOeffnen(null); oeffneVon('briefe', true); } }];
+        if (BEREICHE_AUS.indexOf('pflege') < 0) w.push({ id: 'pflege', t: 'bw.kz.pflege', fn: function () { herkunft = {}; puOeffnen('wahl'); } });
+        if (AUSFUELLHILFE && FORMULAR_AUS && $('afStart') && window.Ausfuellhilfe) w.push({ id: 'afh', t: 'bw.kz.afh', fn: function () { herkunft = {}; oeffneVon('briefe', false); briefOeffnen('af'); } });
+        return w;
+      },
+      stelle: function () {
+        var fach = function (fn) { return function () { herkunft = {}; zeigeAnsicht('einst', false); usZeigen('einst', 'fach', true); if (fn) fn(); }; };
+        var w = [];
+        if (window.Statistik && Statistik.aktiv()) w.push({ id: 'stat', t: 'bw.kz.stat', fn: fach(function () { var d = $('stBereich'); if (d) { d.open = true; try { d.scrollIntoView({ block: 'start' }); } catch (e) {} var s = d.querySelector('summary'); if (s) s.focus({ preventScroll: true }); } }) });
+        w.push({ id: 'lizenz', t: 'bw.kz.lizenz', fn: fach(null) });
+        return w;
+      }
+    });
   }
   // ----- Gesprächsansicht (zweisprachig) für Beratungsstellen (Wunsch David 03.12.2026, gehört zur Profi-Lizenz) -----
   // Nur im Beratungsmodus mit gültiger Profi-Lizenz (erweiterungen/profi.js, SoloProfi.aktiv(): dieselbe Prüfung wie die volle

@@ -109,6 +109,9 @@ async function alleSeiten(A, fn) {
   check('[ansicht-rs-leck] Vorbedingung: zwei Vorgänge, A offen, B hat Frist und Widerspruch', vg(A).liste.length === 2 && aktivName(A) === 'Klient Alpha' && JSON.stringify(vg(A)).includes(B_FRIST) && JSON.stringify(vg(A)).includes('ZYX-4711'), vg(A) && vg(A).liste.map((v) => v.name));
   // Gegenprobe: im Beratungsmodus ist B sichtbar (Name in Mein Ordner, Frist-Hinweis nach Neustart)
   check('[ansicht-rs-leck] Gegenprobe: Beratungsmodus zeigt B in „Mein Ordner“', LECK.test(A.$('setHaushalte').textContent));
+  // Berater-Startseite „Fälle“ (src/faelle.js): zeigt im Beratungsmodus Namen, Fristen und Status aller Fälle – in der Ansicht für Ratsuchende nichts
+  A.klick(A.d.querySelector('#appnav [data-ansicht="start"]')); await warte(20);
+  check('[ansicht-rs-leck] Gegenprobe: Berater-Startseite „Fälle“ zeigt B mit Frist und Status', !A.$('bwStart').hidden && LECK.test(A.$('bwStart').textContent) && A.$('bwStart').textContent.includes(B_FRIST) && !!A.$('bwStart').querySelector('.bw-st'), A.$('bwStart').textContent.slice(0, 300));
   {
     const m0 = Object.assign({}, A.mem); delete m0['lotse.fristTag'];
     const G = starte(html, m0); await geladen(G); await bis(() => G.w.SoloBeratung.an()); await bis(() => !!G.$('friStart'), 2000);
@@ -127,6 +130,8 @@ async function alleSeiten(A, fn) {
   await bis(() => A.mem['lotse.rsAnsicht'] === '1', 15000); await warte(200);
   check('[ansicht-rs-pin] nach dem PIN-Festlegen ist die Ansicht sofort an', A.mem['lotse.rsAnsicht'] === '1' && /"pin"/.test(A.mem['lotse.vorgaenge'] || ''));
   check('[ansicht-rs-leck] Ansicht an (gespeichert), A bleibt offen', A.mem['lotse.rsAnsicht'] === '1' && offenA());
+  A.klick(A.d.querySelector('#appnav [data-ansicht="start"]')); await warte(20);
+  check('[ansicht-rs-leck] Startseite in der Ansicht: „Fälle“ leer und versteckt (keine Namen, Fristen, Status anderer Fälle), Kacheln da', A.$('bwStart').hidden && A.$('bwStart').childNodes.length === 0 && !A.d.documentElement.classList.contains('ber-an') && sichtbar(A.$('goLeistungen')));
   const funde = [];
   await alleSeiten(A, (s) => { const x = domAlles(A); const m = x.match(LECK); if (m || x.includes(B_FRIST)) funde.push(s + ': …' + x.slice(Math.max(0, x.search(LECK) - 60), x.search(LECK) + 40)); });
   check('[ansicht-rs-leck] alle Seiten: kein Name, keine Frist, kein Widerspruch von B im DOM (Text und Attribute)', funde.length === 0, funde);
@@ -188,6 +193,9 @@ async function alleSeiten(A, fn) {
   await bis(() => A.mem['lotse.rsAnsicht'] === '0', 15000); await warte(50);
   A.w.__solo.unterseite('ordner', ''); await warte(30);
   check('[ansicht-rs-leck] Rückweg: Beratungsmodus, B wieder in der Liste', A.w.SoloBeratung.an() && LECK.test(A.$('setHaushalte').textContent));
+  A.klick(A.d.querySelector('#appnav [data-ansicht="start"]')); await warte(20);
+  check('[ansicht-rs-leck] Rückweg: „Fälle“ zeigt B wieder mit seiner Frist (nichts verloren)', !A.$('bwStart').hidden && LECK.test(A.$('bwStart').textContent) && A.$('bwStart').textContent.includes(B_FRIST));
+  A.w.__solo.unterseite('ordner', ''); await warte(20);
   A.klick(A.d.querySelector('[data-vg-name="' + B_NAME + '"]')); await warte(100);
   A.w.__solo.unterseite('ordner', 'fristen'); await warte(30);
   check('[ansicht-rs-leck] Rückweg: Frist von B erhalten (B öffnen → Fristen)', A.$('ordnerFristen').textContent.includes(B_FRIST));

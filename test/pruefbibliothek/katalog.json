@@ -4889,6 +4889,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "bw-faelle-start",
+   "bereich": "Bedienung",
+   "pruefung": "Berater-Startseite „Fälle“ (nur Lizenz + Beratungsmodus, nie Ansicht für Ratsuchende): 0/1/50 Fälle, Sortierung nach nächster Frist, 20 Zeilen + „Weitere anzeigen“, Suche, Status aus „Meine Anträge“ (ohne Antrag „Neu“, nichts erfunden), gesperrter Fall „erst entsperren“, „nur Kürzel“; Kette „Von Ratsuchenden bekommen → neuer Fall → Brief einlesen → Frist → Zeile rutscht nach oben“; Kurzzugriffe, Menü „Hilfe“, Hinweis im Kopf; Datenschutz zusätzlich in [ansicht-rs]/[ansicht-rs-leck]",
+   "herkunft": "Entwurf Berater-Startseite 13.12.2026, freigegeben von David mit Änderungen (heller Hinweis statt Balken, PC ohne Leiste unten, zentrierte Startseite)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-berater-faelle.js#bw-faelle"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

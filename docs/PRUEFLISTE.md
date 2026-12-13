@@ -1240,6 +1240,20 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | „Brief prüfen“: Hinweise zu unsicher gelesenen Werten in der App-Sprache (13 Sprachen + Einfache Sprache) | ✓ | `pp-hk-sprache` |
 | Web-App: neue Fassung mit anderen Rechenwerten (Werte-Stand) wird beim nächsten Start ohne „Später“ übernommen; bei offener App deutlicher Hinweis ohne „Später“ | ✓ | `pwa-werte` |
 | Ausfüllhilfe nach Fable: Vollmacht, Unterschrift unter/ab 15, Wohngeld ab Antragsmonat, Grundsicherung im Alter Neuprüfung – Deutsch, Einfache Sprache, 12 Sprachen | ✓ | `afh-recht-1312` |
+## Berater-Startseite „Fälle“ und PC-Menü (13.12.2026, Entwurf von David freigegeben mit Änderungen; Marken `bw-faelle-*`)
+
+Betrifft SoLo Start (ausgeliefert). Nur mit gültiger Lizenz im Beratungsmodus, nie in der Ansicht für Ratsuchende. Keine neuen Rechtssätze: Fristen und Status werden nur angezeigt (Quelle: Fristen und „Meine Anträge“ des Falls). Test: test/test-berater-faelle.js, dazu test/test-ansicht-ratsuchende.js und test/test-ansicht-rs-leck.js.
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Ohne Lizenz, ohne Beratungsmodus, in der Ansicht für Ratsuchende: Fälle-Seite leer und versteckt (nichts im DOM), normale Startseite | ✓ | `bw-faelle-sicht`, `ansicht-rs`, `ansicht-rs-leck` |
+| Mengen 0 – 1 – 50: Hinweis ohne Suche; eine Zeile „geöffnet“; 20 Zeilen + „Weitere anzeigen“; Sortierung abgelaufen → nach Datum → ohne Frist nach letzter Änderung; „Fristen in 7 Tagen“ ohne gesperrte Fälle; Status = weitester Schritt aus „Meine Anträge“, ohne Antrag „Neu“ | ✓ | `bw-faelle-0-1-50` |
+| „Neuer Fall“: leerer Name = Fehler am Feld, Hinweis „Kürzel oder Aktenzeichen genügt.“, leerer Standard-Vorgang wird benannt, gleicher Name „(2)“ | ✓ | `bw-faelle-neu` |
+| Kette: Von Ratsuchenden bekommen → neuer Fall → öffnen → Brief einlesen → Frist merken → Zeile rutscht nach oben; Meine Anträge → Status; Gegenprobe: andere Fälle unverändert | ✓ | `bw-faelle-kette` |
+| Gesperrter Fall: kein Name und keine Frist aus seinen Angaben, „erst entsperren“, „Gesperrt“; Antippen öffnet das PIN-Feld | ✓ | `bw-faelle-gesperrt` |
+| Suche (Groß/klein egal, keine Treffer, × und Esc leeren); Schalter „nur Kürzel“ (bleibt nach Neustart, „Alles löschen“ setzt zurück) | ✓ | `bw-faelle-suche`, `bw-faelle-kuerzel` |
+| Kurzzugriffe (Leistungs-Check, Brief einlesen, Pflege, Ausfüllhilfe, Statistik nur wenn an, Lizenz); Menü „Hilfe“; Hinweis „Beratungsmodus · Stelle“ hell im Kopf statt Balken | ✓ | `bw-faelle-werkzeuge`, `bw-faelle-nav` |
+| Layout: Handy Leiste unten unverändert, ab 768 px Menüzeile oben, Beratungsmodus ab 1024 px Menü links (Arabisch rechts), Startseite zentriert; kein seitliches Scrollen, Knöpfe ≥ 44 px, Schrift 200 % | ✓ | `layout` |
 | Prüfer-Fund 6 (13.12.2026): Beim Ausschalten wird der laufende Check vorher noch gezählt, danach nichts mehr | ✓ | `stat-aus-abschluss` |
 | Prüfer-Fund 7 (13.12.2026): Leistung zählt je Vorgang und Monat einmal, auch bei ja → nein → ja über Vorgangswechsel und Neustart; Merker nur als Prüfsumme (Gerätekennung + Vorgangs-ID + Code), nur laufender Monat, nie im Export | ✓ | `stat-merker` |
 | Fable-Hinweis (13.12.2026): Jahressummen mit einem „unter 3“-Monat nur als „mindestens …“ (keine Rückrechnung, Zufallsgegenprobe); keine Kategorie- oder Gesamtsummen; Wortlaut „Statistik ohne Namen (Monatssummen)“, Gerätekennung „kein Bezug zu Ratsuchenden“, Hinweis Beschäftigtendaten/Mitbestimmung | ✓ | `stat-rueckrechnung` |
