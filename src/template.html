@@ -1675,6 +1675,8 @@
   .hilfe-fenster { position: fixed; inset: 0; z-index: 50; overflow-y: auto; background: var(--bg); padding: max(16px, env(safe-area-inset-top)) 16px 32px; }
   .hilfe-fenster > * { max-width: 640px; margin-inline: auto; }
   .hilfe-fenster .ans-h:focus { outline: none; }
+  /* Überschriften bekommen beim Wechsel der Ansicht den Fokus nur per Programm (tabindex=-1, für Screenreader): kein schwarzer Rahmen (David 13.12.2026, „Mein Ordner“) */
+  :is(h1, h2, h3, h4)[tabindex="-1"]:focus, .ans-h:focus { outline: none; }
   .hilfe-teil { background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow); padding: var(--sp-4) var(--sp-4); margin-bottom: var(--sp-4); display: grid; gap: var(--sp-2); }
   .hilfe-teil h3 { margin: 0; }
   .hilfe-liste { margin: 0; padding-inline-start: 1.2em; display: grid; gap: var(--sp-2); }
