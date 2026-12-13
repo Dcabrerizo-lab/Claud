@@ -617,5 +617,6 @@
   "kw.imp.typ.rs": "Angaben, die eine ratsuchende Person ausgefüllt hat (am {datum}).",
   "pb.eigen": "Ihre Angabe: {wert}",
   "pb.eigen.t": "Ihre eigene Angabe und der Betrag im Bescheid sind verschieden. Nehmen Sie Ihre Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.",
-  "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Bitte prüfen Sie das Datum."
+  "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Bitte prüfen Sie das Datum.",
+  "pp.hk.unsicherOhne": "Nicht sicher gelesen. Bitte sehen Sie im Brief nach und tragen Sie den Wert selbst ein."
 }

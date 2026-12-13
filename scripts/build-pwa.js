@@ -49,12 +49,24 @@ function manifest(ziel, vari) {
 }
 
 // Baut ein Ziel nach <aus>/<Ordner> und gibt die Dateiliste zurück. opts.render: fertiges render()-Ergebnis (Tests)
+// Werte-Stand: Prüfsumme der Rechenregeln (src/rules.js, Rechen-Module der Prüfpakete). Ändert er sich, übernimmt die Web-App die neue Fassung
+// beim nächsten Start sofort (src/pwa/registrierung.js). opts.werte: fester Stand (Tests).
+function werteStand() {
+  const h = crypto.createHash('sha256');
+  h.update(fs.readFileSync(path.join(ROOT, 'src', 'rules.js')));
+  const erw = path.join(ROOT, 'erweiterungen');
+  fs.readdirSync(erw).filter((f) => /^(bescheid-|pflege|nebenkosten|kostensenkung|fristen|widerspruch).*\.js$/.test(f)).sort().forEach((f) => h.update(fs.readFileSync(path.join(erw, f))));
+  return h.digest('hex').slice(0, 16);
+}
 function bauen(name, aus, opts = {}) {
   const ziel = ZIELE[name];
   if (!ziel) throw new Error('Unbekanntes PWA-Ziel: ' + name + ' (bekannt: ' + Object.keys(ZIELE).join(', ') + ')');
   const r = opts.render || render({ variante: ziel.variante, umfang: ziel.umfang });
   const vari = r.variante;
-  const reg = fs.readFileSync(path.join(PWA, 'registrierung.js'), 'utf8');
+  const werte = opts.werte || werteStand();
+  const regRoh = fs.readFileSync(path.join(PWA, 'registrierung.js'), 'utf8');
+  if (!regRoh.includes("'/*WERTE*/'")) throw new Error('Marke /*WERTE*/ fehlt in src/pwa/registrierung.js');
+  const reg = regRoh.replace("'/*WERTE*/'", () => JSON.stringify(werte));
   const { html, hashes } = ohneInline(r.html + '\n<script>\n' + reg + '</script>');
   const kopf = '<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" type="image/png" sizes="192x192" href="symbole/' + ziel.symbol + '-192.png">\n' +
     '<link rel="apple-touch-icon" href="symbole/' + ziel.symbol + '-180.png">\n<meta name="apple-mobile-web-app-title" content="' + vari.kurzname + '">\n';
@@ -68,15 +80,15 @@ function bauen(name, aus, opts = {}) {
   Object.keys(dateien).sort().forEach((f) => { h.update(f); h.update(dateien[f]); });
   const cache = 'pwa:' + ziel.id + '@' + require(path.join(ROOT, 'package.json')).version + '-' + h.digest('hex').slice(0, 12);
   const sw = fs.readFileSync(path.join(PWA, 'sw.js'), 'utf8');
-  if (!sw.includes("'/*CACHE*/'") || !sw.includes('/*DATEIEN*/[]')) throw new Error('Marken /*CACHE*/ oder /*DATEIEN*/ fehlen in src/pwa/sw.js');
-  dateien['sw.js'] = sw.replace("'/*CACHE*/'", () => JSON.stringify(cache)).replace('/*DATEIEN*/[]', () => JSON.stringify(Object.keys(dateien).sort()));
+  if (!sw.includes("'/*CACHE*/'") || !sw.includes('/*DATEIEN*/[]') || !sw.includes("'/*WERTE*/'")) throw new Error('Marken /*CACHE*/, /*DATEIEN*/ oder /*WERTE*/ fehlen in src/pwa/sw.js');
+  dateien['sw.js'] = sw.replace("'/*CACHE*/'", () => JSON.stringify(cache)).replace("'/*WERTE*/'", () => JSON.stringify(werte)).replace('/*DATEIEN*/[]', () => JSON.stringify(Object.keys(dateien).sort()));
   const ordner = path.join(aus, ziel.ordner);
   fs.rmSync(ordner, { recursive: true, force: true });
   Object.keys(dateien).forEach((f) => { fs.mkdirSync(path.dirname(path.join(ordner, f)), { recursive: true }); fs.writeFileSync(path.join(ordner, f), dateien[f]); });
-  return { ordner, cache, dateien: Object.keys(dateien).sort(), name: vari.name };
+  return { ordner, cache, werte, dateien: Object.keys(dateien).sort(), name: vari.name };
 }
 
-module.exports = { bauen, manifest, ZIELE };
+module.exports = { bauen, manifest, werteStand, ZIELE };
 if (require.main === module) {
   const namen = process.argv.slice(2);
   (namen.length ? namen : ['start']).forEach((n) => {

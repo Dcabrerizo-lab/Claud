@@ -3558,6 +3558,7 @@
     rsBekannt = true; rsAnsicht = !!an; Store.set('lotse.rsAnsicht', rsAnsicht ? '1' : '0');
     if (rsAnsicht && beratung) { beratungGemerkt = true; beratungSetzen(false, false); }
     if (!rsAnsicht) Store.get('lotse.beratung', function (v) { if (v === '1') beratungGemerkt = true; });
+    blaetterZu(); // Ansicht für Ratsuchende an/aus: nichts aus der vorigen Ansicht offen lassen
     fachPruefen(); rsNeuZeichnen();
     if (rsAnsicht) { usZeigen('einst', '', false); zeigeAnsicht('start', true); }
   }
@@ -3664,6 +3665,7 @@
   }
   if (window.Kontoauszug && KONTOAUSZUG) {
     Kontoauszug.init({
+      vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; }, // Vorgang beim Öffnen merken (offene Blätter beim Vorgangswechsel)
       t: tL, lang: function () { return lang; }, einfach: function () { return einfachSprache; }, state: function () { return state; },
       nativ: NATIVE, foto: fotoText, ocr: function (f) { return ocr(f).then(einText); }, pdf: function (f, p) { return pdfLesen(f, p).then(einText); },
       uebernehmen: function (setze, bezug) {
@@ -3715,7 +3717,9 @@
     schreibenMerken: function () { schreibenMerken(); },
     vgAnlegen: function (name) { var f = document.createElement('input'); f.value = name; vgAnlegen(f); },
     vgOeffnen: function (id) { vgOeffnen(id); },
-    vgListe: function () { return tresor && tresor.bereit() ? tresor.liste() : []; }
+    vgListe: function () { return tresor && tresor.bereit() ? tresor.liste() : []; },
+    loeschen: function (alle) { angabenLoeschen(!!alle); }, // test/test-blaetter-vorgang.js
+    sperren: function () { vgSperrenJetzt(); }
   };
   // ----- Netto-Helfer: Steuerklasse und Kirchensteuer mit großen Knöpfen wählen, Netto nach Programmablaufplan ausrechnen -----
   function lohnOpts(i) {
@@ -4448,6 +4452,7 @@
     if (a === 'start') sucheRueck = '';
     if (window.Suche && Suche.offen()) Suche.schliessen(false); // Such-Fenster zu, wenn die App die Ansicht wechselt (z. B. Leiste, Link)
     if (window.Bausteine) Bausteine.hilfeSchliessen(false);
+    if (a !== vorA) { if (window.Kontoauszug && Kontoauszug.zuruecksetzen) Kontoauszug.zuruecksetzen(); if (window.Ausfuellhilfe && Ausfuellhilfe.zuruecksetzen) Ausfuellhilfe.zuruecksetzen(); if (!$('mappe').hidden) closeMappe(); } // Blätter gehören zur Ansicht (z. B. „Mein Ordner“ aus der Ausfüllhilfe)
     if (a === 'pflegeinfo' && !herkunft.pflegeinfo) herkunft.pflegeinfo = piZurueckZu; // z. B. über die Adresse #pflegeinfo geöffnet
     if (a !== vorA && herkunft[a] === vorA) herkunftT[a] = { von: vorA, t: vorT };
     $('app').setAttribute('data-ansicht', a);
@@ -4530,7 +4535,7 @@
   function vgHinweis(txt, art) { var go = function () { vgGeruest(); var f = $('vgFehler'); f.removeAttribute('data-t'); f.textContent = txt; f.hidden = false; f.setAttribute('data-art', art || ''); }; if ($('inhalt')) go(); else setTimeout(go, 0); }
   // Neu laden (Sperren); in Tests ersetzbar
   function vgNeuStart() { if (window.__soloNeuStart) window.__soloNeuStart(); else { try { location.reload(); } catch (e) {} } }
-  function vgSperrenJetzt() { flush(); tresor.fertig().then(vgNeuStart); }
+  function vgSperrenJetzt() { flush(); blaetterZu(); tresor.fertig().then(vgNeuStart); }
   // Bildschirmfoto-Schutz: mit App-PIN Standard an (Android FLAG_SECURE, iOS Abdeckung im App-Wechsler), Einstellung „Bildschirmfotos erlauben“
   // (lotse.fotosErlaubt, nur Einstellung, kein Inhalt). Plugin SoloSchutz nur in der App (MainActivity.java / SoloSpeicherPlugin.swift).
   var fotosErlaubt = false, schutzStand = null;
@@ -4602,6 +4607,7 @@
   //   Von der Beratung bekommen: Vorschau, PIN-Abfrage und entschlüsselter Inhalt einer fremden Datei (kwImpBox)
   //   Pfändung, Pflege-Einschätzung (Antworten), Haushalt, Fristen, Schulden, Ausziehen, Geld, Schritte: setzen vgNeuLaden bzw. die Module selbst zurück
   function einleseResteLeeren() {
+    blaetterZu(); // offene Blätter (Kontoauszug, Ausfüllhilfe, Suche, Hilfe, Ergebnisblatt, Klient) gehören zum vorigen Vorgang
     scanFound = []; scanBilderSetzen([]); renderScan(); scanMsg('');
     ['sc-text', 'sc-file', 'sc-pdf', 'elText', 'elFile', 'elPdfFile'].forEach(function (id) { var e = $(id); if (e) e.value = ''; });
     [['sc-pasteBox', 'sc-pasteBtn'], ['elPasteBox', 'elPaste']].forEach(function (x) { var b = $(x[0]), k = $(x[1]); if (b) b.hidden = true; if (k) k.setAttribute('aria-expanded', 'false'); });
@@ -4628,6 +4634,22 @@
     // importLeeren verwirft auch ein Entschlüsseln, das gerade noch läuft (sonst erschiene die Vorschau erst nach dem Wechsel)
     if (window.Weitergabe && Weitergabe.importLeeren) Weitergabe.importLeeren();
     var vg = $('vgGForm'); if (vg) vg.remove(); // offene PIN-Abfrage eines Vorgangs (getippte PIN, Kurzname)
+  }
+  // Fehlerart „Offene Blätter beim Vorgangswechsel“ (Prüfer-Fund 13.12.2026: Kontoauszug-Blatt blieb offen und übernahm Werte in den
+  // anderen Vorgang; Ausfüllhilfe zeigte Werte des vorigen Vorgangs): alle Blätter über den Ansichten schließen und ihren Inhalt verwerfen.
+  // Aufrufe: Vorgangswechsel, neuer Vorgang, Löschen (einleseResteLeeren), Ansichtswechsel (nur Kontoauszug/Ausfüllhilfe), Sperre, Ansicht
+  // für Ratsuchende. Test: test/test-blaetter-vorgang.js [blaetter-vorgang]. Neues Blatt? Hier eintragen (der Test prüft die Liste BLAETTER).
+  function blaetterZu() {
+    if (window.Kontoauszug && Kontoauszug.zuruecksetzen) Kontoauszug.zuruecksetzen();
+    if (window.Ausfuellhilfe && Ausfuellhilfe.zuruecksetzen) Ausfuellhilfe.zuruecksetzen();
+    if (window.Suche && Suche.offen && Suche.offen()) Suche.schliessen(false);
+    if (window.Bausteine && Bausteine.hilfeSchliessen) Bausteine.hilfeSchliessen(false);
+    if (window.Klient && Klient.offen && Klient.offen()) Klient.schliessen();
+    if ($('ergBlatt') && !$('ergBlatt').hidden) ebSchliessen();
+    if ($('mappe') && !$('mappe').hidden) closeMappe();
+    if ($('app').classList.contains('legal-an')) { $('legal').hidden = true; $('app').classList.remove('pm', 'legal-an'); }
+    if (window.Schulden && Schulden.blattOffen && Schulden.blattOffen()) Schulden.zurueck(); // Druckblatt Schulden (nur Vollversion, gemeinsamer Code)
+    if (window.Faelle && Faelle.zuruecksetzen) Faelle.zuruecksetzen(); // Berater-Startseite: Suche, Formular „Neuer Fall“ (getippter Name), Meldung vergessen
   }
   function pfLeer() { return { art: '', schritt: 0, netto: '', pers: null, kg: null, kiz: '' }; }
   function pfLaden(v) {
@@ -6051,6 +6073,7 @@
   // Einstieg: Knopf je Antrag in der Antragsmappe (data-afh) und Knopf „Antragsformular ausfüllen“ in der Brief-Karte „Antragsformular“ (#afStart in SoLo Start).
   if (window.Ausfuellhilfe && AUSFUELLHILFE) {
     Ausfuellhilfe.init({
+      vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; }, // Vorgang beim Öffnen merken (offene Blätter beim Vorgangswechsel)
       t: tL, lang: function () { return lang; }, einfach: function () { return einfachSprache; },
       state: function () { return state; }, person: function () { return person; }, started: function () { return started; },
       passend: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return Ausfuellhilfe.fuer(r.id); }).filter(Boolean) : []; },

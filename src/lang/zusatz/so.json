@@ -249,5 +249,10 @@
   "rs.pinPflicht": "Qalabkan waxaa ku jira kiisas badan. Si qofna u arkin kiisaska kale, marka hore PIN ha la dejiyo – kadib muuqaalka talo raadiyayaasha isla markiiba wuu shidmayaa.",
   "rs.ohnePin": "Dib u noqoshadu waxay suurtagal tahay oo kaliya PIN-ka xarunta la-talinta. Qalabkan waxaa ku jira kiisas badan laakiin PIN lama dejin – sidaa darteed dib u noqoshadu waa xiran tahay. Fadlan qalabka ku celi xarunta la-talinta.",
   "rs.sperreHinweis": "Qalabkan wuxuu leeyahay xarunta la-talinta. Fadlan ku celi xarunta la-talinta.",
-  "hilfe.fach.6": "PIN la ilaaway: muuqaalka talo raadiyayaasha kuma jiro „PIN-ka waan ilaaway“. PIN la'aan, waxa kaliya ee suurtagal ah waa in xogta app-ka laga tirtiro dejinta nidaamka qalabka (Apps → SoLo → Kaydinta). Markaas kiisaska oo dhan way baaba'ayaan; dib looma soo celin karo maadaama ay sir ku jiraan."
+  "hilfe.fach.6": "PIN la ilaaway: muuqaalka talo raadiyayaasha kuma jiro „PIN-ka waan ilaaway“. PIN la'aan, waxa kaliya ee suurtagal ah waa in xogta app-ka laga tirtiro dejinta nidaamka qalabka (Apps → SoLo → Kaydinta). Markaas kiisaska oo dhan way baaba'ayaan; dib looma soo celin karo maadaama ay sir ku jiraan.",
+  "pp.hk.gelesen": "Waxa warqadda laga akhriyay:",
+  "pp.hk.pruefen": "Fadlan hubi",
+  "pp.hk.unsicher": "Si hubaal ah looma akhrin. Sadarkan ayaa warqadda ku qoran:",
+  "pp.hk.unsicherOhne": "Si hubaal ah looma akhrin. Fadlan warqadda eeg oo qiimaha adigu geli.",
+  "pp.hk.aendern": "Beddel qiimaha"
 }

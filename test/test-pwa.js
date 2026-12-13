@@ -47,7 +47,7 @@ for (const name of ['start']) {
   const scriptSrc = (csp.match(/script-src ([^;]+)/) || [])[1] || '';
   ck(name + ': CSP ohne unsafe-inline/unsafe-eval für Skripte', scriptSrc && !/unsafe-inline|'unsafe-eval'/.test(scriptSrc), scriptSrc.slice(0, 80));
   ck(name + ': CSP erlaubt Worker nur von self/blob', /worker-src 'self' blob:/.test(csp));
-  const reg = fs.readFileSync(path.join(ROOT, 'src', 'pwa', 'registrierung.js'), 'utf8');
+  const reg = fs.readFileSync(path.join(ROOT, 'src', 'pwa', 'registrierung.js'), 'utf8').replace("'/*WERTE*/'", () => JSON.stringify(e.werte));
   const regHash = "'sha256-" + crypto.createHash('sha256').update('\n' + reg, 'utf8').digest('base64') + "'";
   ck(name + ': Anmeldeskript eingebaut und per Prüfsumme erlaubt', html.includes('<script>\n' + reg + '</script>') && scriptSrc.includes(regHash));
   const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((x) => "'sha256-" + crypto.createHash('sha256').update(x[1], 'utf8').digest('base64') + "'");
@@ -110,6 +110,35 @@ ck('Inhalt SoLo Start: Ausfüllhilfe und Kontoauszug als Datenblock dabei', html
   ck('Datei (file:): nicht angemeldet', anmelden({ location: { protocol: 'file:' } }).length === 0);
   ck('http ohne sichere Verbindung: nicht angemeldet', anmelden({ location: { protocol: 'http:' }, isSecureContext: false }).length === 0);
   ck('Browser ohne Service Worker: kein Fehler', anmelden({ navigator: {} }).length === 0);
+
+  // Werte-Stand (Prüfer-Fund 13.12.2026, Fehlerart „alte Rechenwerte bleiben durch ‚Später‘“) [pwa-werte]
+  {
+    const { JSDOM } = require('jsdom');
+    const regRoh = fs.readFileSync(path.join(ROOT, 'src', 'pwa', 'registrierung.js'), 'utf8');
+    const start = async (werteWartend) => {
+      const dj = new JSDOM('<!doctype html><html lang="de"><body></body></html>'), doc = dj.window.document, msgs = [];
+      Object.defineProperty(doc, 'readyState', { value: 'complete', configurable: true });
+      class MC { constructor() { const p1 = { onmessage: null }; this.port1 = p1; this.port2 = { postMessage: (d) => setTimeout(() => p1.onmessage && p1.onmessage({ data: d }), 0) }; } }
+      const wartend = { postMessage: (m, ports) => { msgs.push(m); if (m === 'werte?' && ports) ports[0].postMessage(werteWartend); } };
+      const reg = { waiting: wartend, addEventListener() {}, update: () => Promise.resolve() };
+      const window = { location: { protocol: 'https:', reload() {} }, isSecureContext: true, addEventListener() {}, setInterval() {}, setTimeout,
+        navigator: { serviceWorker: { controller: {}, register: () => Promise.resolve(reg), addEventListener() {} } } };
+      vm.runInNewContext(regRoh.replace("'/*WERTE*/'", '"stand-a"'), { window, document: doc, MessageChannel: MC, Promise, setTimeout });
+      await new Promise((r) => setTimeout(r, 50));
+      return { msgs, box: doc.getElementById('solo-pwa-neu') };
+    };
+    const gleich = await start('stand-a');
+    ck('[pwa-werte] gleiche Rechenwerte: dezenter Hinweis mit „Später“, kein erzwungenes Neuladen', !!gleich.box && gleich.box.querySelectorAll('button').length === 2 && !gleich.msgs.includes('neu-laden'), gleich.msgs);
+    const anders = await start('stand-b');
+    ck('[pwa-werte] andere Rechenwerte beim Start: neue Fassung sofort übernommen (neu-laden), kein „Später“', anders.msgs.includes('neu-laden') && !anders.box, anders.msgs);
+    const still = await start(null);
+    ck('[pwa-werte] wartende Fassung antwortet nicht: kein erzwungenes Neuladen, Hinweis bleibt', !still.msgs.includes('neu-laden') && !!still.box);
+    ck('[pwa-werte] Hinweis-Text „Neue Rechenwerte“ in 13 Sprachen', (regRoh.match(/\['[^\]]*', '[^\]]*', '[^\]]*'\]/g) || []).length === 13);
+    const { werteStand } = require('../scripts/build-pwa.js');
+    ck('[pwa-werte] Werte-Stand ist eine Prüfsumme der Rechenregeln (16 Zeichen, stabil)', /^[0-9a-f]{16}$/.test(werteStand()) && werteStand() === werteStand());
+    const sw = fs.readFileSync(path.join(gebaut.start.ordner, 'sw.js'), 'utf8'), ix = fs.readFileSync(path.join(gebaut.start.ordner, 'index.html'), 'utf8');
+    ck('[pwa-werte] Seite und Service Worker tragen denselben Werte-Stand', sw.includes('const WERTE = "' + gebaut.start.werte + '"') && ix.includes('var WERTE_SEITE = "' + gebaut.start.werte + '"'));
+  }
 
   // Normale Web-Datei und Store-App: kein Service Worker, kein Manifest (Start-Version und Apps unverändert)
   for (const [wo, opts] of [['Web (SoLo)', {}], ['Web (Start-Version)', { umfang: 'start' }], ['App (Capacitor)', { native: true }], ['App SoLo Pflege & Rente', { native: true, variante: 'pflege' }]]) {

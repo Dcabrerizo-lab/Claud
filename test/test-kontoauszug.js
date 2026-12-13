@@ -367,7 +367,7 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   ].forEach((t) => check('[kto-art9] nicht erkannt: ' + t, !K.art9(t)));
   // Ausgaben und unklare Eingänge mit Art.-9-Bezug fallen weg; eindeutiger Eingang bleibt ohne Text
   const r = K.lesen('02.01.2026 Gutschrift Klinikum Musterstadt Gehalt 2.100,00\n05.01.2026 Lastschrift Apotheke -23,50\n06.01.2026 Gutschrift Kirchengemeinde 50,00\n10.01.2026 Gutschrift AOK Krankengeld 900,00');
-  check('[kto-art9] Gehalt vom Klinikum bleibt Lohn ohne Text, Krankengeld ohne Text, Rest weg, Hinweis', kurz(r).join() === 'lohn:2100,kg:900' && finde(r, 'lohn')[0].geschuetzt && finde(r, 'lohn')[0].text === '' && finde(r, 'kg')[0].text === '' && r.ausgeblendet === true, [kurz(r), r.ausgeblendet]);
+  check('[kto-art9] Gehalt vom Klinikum bleibt Lohn ohne Text, Krankengeld ohne Text, Eingang der Kirchengemeinde nur als „unklar“ ohne Text, Ausgabe (Apotheke) weg, Hinweis', kurz(r).join() === 'lohn:2100,kg:900,unklar:50' && finde(r, 'unklar')[0].geschuetzt && finde(r, 'unklar')[0].text === '' && !finde(r, 'unklar')[0].vermutung && finde(r, 'lohn')[0].geschuetzt && finde(r, 'lohn')[0].text === '' && finde(r, 'kg')[0].text === '' && r.ausgeblendet === true, [kurz(r), r.ausgeblendet]);
   check('[kto-art9] kein Art.-9-Wort in irgendeinem Vorschlag', !/Apotheke|Kirchengemeinde|Klinikum|AOK/.test(JSON.stringify(r)));
   const r0 = K.lesen('02.01.2026 Gutschrift Muster GmbH Gehalt 2.100,00');
   check('[kto-art9] Gegenprobe: ohne Art.-9-Buchung kein Hinweis, Text sichtbar', r0.ausgeblendet === false && !r0.vorschlaege[0].geschuetzt && /Muster GmbH/.test(r0.vorschlaege[0].text));
@@ -389,6 +389,31 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   // Nebenkosten-Abschlag als Wohnkosten, Nebenkosten-Nachzahlung nicht als Monatsbetrag
   check('[kto-nk] Nebenkosten-Abschlag = Miete', K.zuordnen('Hausverwaltung Nebenkosten Abschlag', 'aus').art === 'miete');
   check('[kto-nk] Nebenkosten-Nachzahlung = unklar (einmalig)', K.zuordnen('Hausverwaltung Nebenkostennachzahlung 2025', 'aus').art === 'unklar');
+}
+
+// ---------- Art.-9-Lücken (Opus-Prüfer 13.12.2026): Pflege, Kassen, Versorgungsamt, Beihilfe, kirchliche Träger, Abkürzungen ----------
+{
+  ['Pflegegeld Juni', 'Pflegekasse Barmer', 'Pflegegrad 2', 'Pflegeversicherung', 'Techniker Krankenkasse', 'TK Erstattung', 'AOK Bayern', 'Barmer Erstattung', 'DAK-Gesundheit',
+    'IKK classic', 'BKK Mobil', 'KKH', 'hkk', 'Versorgungsamt', 'Blindengeld', 'Blindenhilfe', 'Bezirk Eingliederungshilfe', 'Landesamt Beihilfe', 'Gesundheitsamt',
+    'Caritasverband', 'Diakonie Sozialstation', 'Diakonisches Werk', 'Evang. Kindergarten', 'ev. Kirchengemeinde', 'ev.-luth. Pfarramt', 'kath. Pfarrei', 'Moschee Verein', 'Synagoge',
+    // Nachprüfung: Arzt-Komposita, Praxen, weitere Gesundheitsberufe, ev-luth ohne Punkt
+    'Hausarzt Müller', 'Facharzt Dr Lang', 'Kinderarzt Huber', 'Gemeinschaftspraxis Huber', 'Praxis Huber', 'MVZ Erlangen', 'Kieferorthopäde Schmidt', 'HNO Zentrum',
+    'Orthopädie Zentrum', 'Hebamme Meier', 'Ev-Luth Kita Sonnenschein', 'Dekanat Erlangen', 'Arztrechnung', 'Ärztehaus Mitte', 'Krankenhaus Martha-Maria', 'Gewerkschaft NGG', 'Verdi Beitrag', 'FDP Spende'
+  ].forEach((t) => check('[kto-art9b] erkannt: ' + t, K.art9(t)));
+  check('[kto-art9b] Gegenprobe: Schwarztee (kein Arzt)', !K.art9('Teeladen Schwarztee 4,50'));
+  check('[kto-art9b] Gegenprobe: Praxisweg ist eine Straße', !K.art9('Hausverwaltung Praxisweg 3 Miete'));
+  // Gegenprobe: Straßennamen, normale Firmen, politische Gemeinde, Rentenversicherung (Knappschaft zahlt Renten), Ausbildungsbeihilfe
+  ['Gemeinde Eckental Gebühr', 'Stadt Erlangen Wohngeld', 'Diakoniestraße 4 Miete', 'Caritasweg 2 Hausverwaltung', 'Muster Logistik GmbH Gehalt', 'Deutsche Rentenversicherung Knappschaft-Bahn-See Rente',
+    'Berufsausbildungsbeihilfe Agentur', 'Stadtwerke Erlangen Strom', 'Tkani Bäckerei', 'Evangelos Pizzeria'
+  ].forEach((t) => check('[kto-art9b] nicht erkannt (Gegenprobe): ' + t, !K.art9(t)));
+  // Einnahmen ohne eindeutige Art: Betrag ja, Text nein; Ausgaben weg
+  const r = K.lesen('03.11.2026 Gutschrift AOK Bayern Pflegegeld 347,00 H\n03.11.2026 Gutschrift Techniker Krankenkasse Erstattung 55,00 H\n04.11.2026 Lastschrift Caritas Sozialstation -80,00');
+  check('[kto-art9b] Pflegegeld und Kassen-Erstattung: unklar mit Betrag, ohne Text und Vermutung; Ausgabe weg; Hinweis', kurz(r).join() === 'unklar:347,unklar:55' && r.vorschlaege.every((v) => v.geschuetzt && v.text === '' && !v.vermutung && v.daten.length === 1) && r.ausgeblendet, kurz(r));
+  check('[kto-art9b] kein Art.-9-Wort in den Vorschlägen', !/AOK|Pflege|Techniker|Krankenkasse|Caritas/.test(JSON.stringify(r)));
+  const rl = K.lesen('01.11.2026 Gutschrift Gehalt Evang. Kindergarten 1.500,00 H');
+  check('[kto-art9b] Gehalt eines kirchlichen Trägers: Lohn mit Betrag, Text ausgeblendet', kurz(rl).join() === 'lohn:1500' && rl.vorschlaege[0].geschuetzt && rl.vorschlaege[0].text === '');
+  const rr = K.lesen('01.11.2026 Gutschrift Deutsche Rentenversicherung Knappschaft-Bahn-See Rente 900,00');
+  check('[kto-art9b] Gegenprobe: Rente der Knappschaft bleibt Rente mit Text', kurz(rr).join() === 'rente:900' && !rr.vorschlaege[0].geschuetzt);
 }
 
 // ---------- Kein Speichern: Modul greift nicht auf Speicher oder Netz zu ----------

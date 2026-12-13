@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-13",
- "testdateien": 287,
+ "testdateien": 291,
  "ausgeliefert": [
   "start"
  ],
@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "dist/solo-start.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
    "funktionen": {
     "gesamt": 503,
     "getestet": 503,
@@ -79,7 +79,7 @@
   "voll": {
    "name": "Vollversion",
    "ausgeliefert": false,
-   "quelle": "dist/sozialleistungslotse.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
    "funktionen": {
     "gesamt": 542,
     "getestet": 533,
@@ -158,7 +158,7 @@
   "pflege": {
    "name": "SoLo Pflege & Rente",
    "ausgeliefert": false,
-   "quelle": "dist/solo-pflege.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
    "funktionen": {
     "gesamt": 488,
     "getestet": 487,
@@ -1978,6 +1978,7 @@
    "tests": [
     "test/e2e-pflege.js",
     "test/erweiterungen/e2e-vorschau.js",
+    "test/test-pflege-alter.js",
     "test/test-pflege-start.js"
    ]
   },
@@ -1994,6 +1995,7 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
+    "test/test-pflege-alter.js",
     "test/test-pflege-start.js"
    ]
   },
@@ -5144,6 +5146,7 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/test-pflege-alter.js",
     "test/test-variante-pfad.js",
     "test/test-variante-pflege.js",
     "tools/fragen-zaehlen.js"
@@ -8053,7 +8056,7 @@
     "test/test-kette-pflege.js",
     "test/test-navigation.js",
     "test/test-oberflaeche-vr.js",
-    "test/test-pflege-einfach-dom.js"
+    "test/test-pflege-alter.js"
    ]
   },
   {
@@ -8070,6 +8073,7 @@
    "tests": [
     "test/test-kette-pflege.js",
     "test/test-navigation.js",
+    "test/test-pflege-alter.js",
     "test/test-pflege-start.js"
    ]
   },

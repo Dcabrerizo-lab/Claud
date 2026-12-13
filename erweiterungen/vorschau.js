@@ -139,7 +139,7 @@
   // Herkunft der Werte aus dem Brief (Auftrag Fotoerkennung 07.12.2026). Unter jedem eingelesenen Feld steht die Zeile aus dem Brief, aus der SoLo
   // den Wert gelesen hat (erweiterungen/brief-lesen.js, r.herkunft). Unsichere oder nicht gelesene Felder: gelber Knopf „Bitte prüfen“ mit Zeichen
   // und Text (nicht nur Farbe), mindestens 48 px hoch. Antippen zeigt die Zeile aus dem Brief; „Wert ändern“ setzt den Cursor ins Feld.
-  // Die Zeile aus dem Brief bleibt deutsch (lang="de"), wie im Brief. Eigene Eingabe oder „Werte stimmen“ nimmt alles wieder weg.
+  // Knopf- und Hinweistexte in der App-Sprache (pp.hk.* in src/lang/zusatz, Prüfer-Fund 13.12.2026). Die Zeile aus dem Brief bleibt deutsch (lang="de"), wie im Brief. Eigene Eingabe oder „Werte stimmen“ nimmt alles wieder weg.
   function herkunftWeg(el) {
     if (!el || !el.id) return;
     for (const x of ['-hk', '-hkz']) { const e = $(el.id + x); if (e) e.remove(); }
@@ -152,17 +152,17 @@
     const briefZeile = () => h('q', { class: 'pp-hk-q', lang: 'de', text: zeile });
     if (!pruefen) {
       if (!zeile) return;
-      const p = h('p', { class: 'small pp-hk', id: el.id + '-hk' }, h('span', { text: 'Im Brief gelesen:' }), ' ', briefZeile());
+      const p = h('p', { class: 'small pp-hk', id: el.id + '-hk' }, h('span', { text: tA('pp.hk.gelesen', 'Im Brief gelesen:') }), ' ', briefZeile());
       nach(anker, p); erkBeschr(el, p.id, true); return;
     }
     el.classList.add('pp-pruefen');
     const zid = el.id + '-hkz';
     const knopf = h('button', { type: 'button', class: 'pp-hk-knopf', id: el.id + '-hk', 'aria-expanded': 'false', 'aria-controls': zid },
-      h('span', { class: 'pp-hk-zeichen', 'aria-hidden': 'true', text: '!' }), h('span', { text: 'Bitte prüfen' }));
+      h('span', { class: 'pp-hk-zeichen', 'aria-hidden': 'true', text: '!' }), h('span', { text: tA('pp.hk.pruefen', 'Bitte prüfen') }));
     const box = h('div', { class: 'pp-hk-box', id: zid, hidden: true },
-      zeile ? [h('p', { class: 'small', text: 'Nicht sicher gelesen. Diese Zeile steht im Brief:' }), h('p', { class: 'pp-hk-zeile' }, briefZeile())]
-        : h('p', { class: 'small', text: 'Nicht sicher gelesen. Bitte im Brief nachsehen und den Wert selbst eintragen.' }),
-      h('button', { type: 'button', class: 'btn', text: 'Wert ändern', onclick: () => { el.focus(); if (typeof el.select === 'function') el.select(); } }));
+      zeile ? [h('p', { class: 'small', text: tA('pp.hk.unsicher', 'Nicht sicher gelesen. Diese Zeile steht im Brief:') }), h('p', { class: 'pp-hk-zeile' }, briefZeile())]
+        : h('p', { class: 'small', text: tA('pp.hk.unsicherOhne', 'Nicht sicher gelesen. Bitte im Brief nachsehen und den Wert selbst eintragen.') }),
+      h('button', { type: 'button', class: 'btn', text: tA('pp.hk.aendern', 'Wert ändern'), onclick: () => { el.focus(); if (typeof el.select === 'function') el.select(); } }));
     knopf.addEventListener('click', () => { const auf = box.hidden; box.hidden = !auf; knopf.setAttribute('aria-expanded', String(auf)); });
     nach(anker, knopf); nach(knopf, box);
     erkBeschr(el, knopf.id, true);

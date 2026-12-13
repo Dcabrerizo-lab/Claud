@@ -249,5 +249,10 @@
   "rs.pinPflicht": "Bu cihazda birden fazla dosya var. Kimse diğer dosyaları görmesin diye önce bir PIN belirlenmeli – ardından danışan görünümü hemen açılır.",
   "rs.ohnePin": "Geri dönüş yalnızca danışma merkezinin PIN'i ile olur. Bu cihazda birden fazla dosya var ama PIN belirlenmemiş – bu yüzden geri dönüş kilitli. Lütfen cihazı danışma merkezine geri verin.",
   "rs.sperreHinweis": "Bu cihaz danışma merkezine aittir. Lütfen danışma merkezine geri verin.",
-  "hilfe.fach.6": "PIN unutuldu: Danışan görünümünde „PIN'i unuttum“ yoktur. PIN olmadan tek yol, cihazın sistem ayarlarında uygulamanın verilerini silmektir (Uygulamalar → SoLo → Depolama). O zaman tüm dosyalar silinir; şifreli oldukları için geri getirilemez."
+  "hilfe.fach.6": "PIN unutuldu: Danışan görünümünde „PIN'i unuttum“ yoktur. PIN olmadan tek yol, cihazın sistem ayarlarında uygulamanın verilerini silmektir (Uygulamalar → SoLo → Depolama). O zaman tüm dosyalar silinir; şifreli oldukları için geri getirilemez.",
+  "pp.hk.gelesen": "Mektupta okunan:",
+  "pp.hk.pruefen": "Lütfen kontrol et",
+  "pp.hk.unsicher": "Kesin okunamadı. Mektupta bu satır yazıyor:",
+  "pp.hk.unsicherOhne": "Kesin okunamadı. Lütfen mektuba bak ve değeri kendin gir.",
+  "pp.hk.aendern": "Değeri değiştir"
 }

@@ -63,6 +63,7 @@ var Ausfuellhilfe = (function () {
     oeffnen: oeffnen, einstieg: einstieg, laden: laden,
     offen: function () { return !!(echt && echt.offen()); },
     schliessen: function () { if (echt) echt.schliessen(); },
+    zuruecksetzen: function () { if (echt && echt.zuruecksetzen) echt.zuruecksetzen(); },
     sprache: function () { if (echt) echt.sprache(); },
     lader: true
   };

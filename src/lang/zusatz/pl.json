@@ -249,5 +249,10 @@
   "rs.pinPflicht": "Na tym urządzeniu jest kilka spraw. Aby nikt nie zobaczył innych spraw, najpierw trzeba ustawić PIN – zaraz potem widok dla osób szukających porady zostanie włączony.",
   "rs.ohnePin": "Powrót jest możliwy tylko z PIN-em poradni. Na tym urządzeniu jest kilka spraw, ale nie ustawiono PIN-u – dlatego powrót jest zablokowany. Proszę oddać urządzenie poradni.",
   "rs.sperreHinweis": "To urządzenie należy do poradni. Proszę oddać je poradni.",
-  "hilfe.fach.6": "Zapomniany PIN: w widoku dla osób szukających porady nie ma opcji „Nie pamiętam PIN-u”. Bez PIN-u pozostaje tylko usunięcie danych aplikacji w ustawieniach systemowych urządzenia (Aplikacje → SoLo → Pamięć). Wtedy wszystkie sprawy znikają; nie da się ich odzyskać, bo są zaszyfrowane."
+  "hilfe.fach.6": "Zapomniany PIN: w widoku dla osób szukających porady nie ma opcji „Nie pamiętam PIN-u”. Bez PIN-u pozostaje tylko usunięcie danych aplikacji w ustawieniach systemowych urządzenia (Aplikacje → SoLo → Pamięć). Wtedy wszystkie sprawy znikają; nie da się ich odzyskać, bo są zaszyfrowane.",
+  "pp.hk.gelesen": "Odczytano w piśmie:",
+  "pp.hk.pruefen": "Sprawdź",
+  "pp.hk.unsicher": "Odczytano niepewnie. Ta linijka jest w piśmie:",
+  "pp.hk.unsicherOhne": "Odczytano niepewnie. Sprawdź w piśmie i wpisz wartość sam.",
+  "pp.hk.aendern": "Zmień wartość"
 }

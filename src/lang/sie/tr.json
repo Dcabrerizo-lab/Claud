@@ -694,5 +694,7 @@
   "kw.imp.typ.rs": "Bir danışanın doldurduğu bilgiler ({datum} tarihinde).",
   "pb.eigen": "Sizin bilginiz: {wert}",
   "pb.eigen.t": "Kendi bilginiz ile karardaki tutar farklı. Belgelerinizi danışma merkezine götürün, örneğin kira sözleşmesini ve ısınma gideri hesabını.",
-  "fri.eigen.vergangen": "Bu gün geçti. Lütfen tarihi kontrol edin."
+  "fri.eigen.vergangen": "Bu gün geçti. Lütfen tarihi kontrol edin.",
+  "pp.hk.pruefen": "Lütfen kontrol edin",
+  "pp.hk.unsicherOhne": "Kesin okunamadı. Lütfen mektuba bakın ve değeri kendiniz girin."
 }

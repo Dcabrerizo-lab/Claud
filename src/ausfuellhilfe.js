@@ -90,7 +90,10 @@ var Ausfuellhilfe = (function () {
   // =====================================================================
   // Oberfläche (Blatt wie die Antragsmappe)
   // =====================================================================
-  var ctx = null, aktiv = null, mappeWar = false, sek = null;
+  var ctx = null, aktiv = null, mappeWar = false, sek = null, vgId = null;
+  // Vorgang, in dem das Blatt geöffnet wurde (Prüfer-Fund 13.12.2026, Fehlerart „Offene Blätter beim Vorgangswechsel“): gehört der
+  // geöffnete Vorgang nicht mehr dazu, schließt das Blatt, statt Werte eines anderen Vorgangs zu zeigen
+  function vorgang() { try { return ctx && ctx.vorgang ? String(ctx.vorgang() || '') : ''; } catch (e) { return ''; } }
   var UI = {
     h: ['Ausfüllhilfe', 'Hilfe beim Ausfüllen'],
     wahlT: ['SoLo erklärt das amtliche Formular Abschnitt für Abschnitt. Ausfüllen und unterschreiben musst du selbst.', 'SoLo erklärt das Formular Schritt für Schritt. Du füllst es selbst aus. Du unterschreibst selbst.'],
@@ -160,6 +163,7 @@ var Ausfuellhilfe = (function () {
     return sek;
   }
   function render(fokus) {
+    if (vgId !== null && vorgang() !== vgId) { zuruecksetzen(); return; }
     var s = blatt(); s.textContent = '';
     var kopf = typeof Navigation !== 'undefined' && Navigation.kopf ? Navigation.kopf(document, t, { id: 'afhClose' }) : knopf('linkbtn', '← ' + t('nav.zurueck'), schliessen);
     kopf.classList.add('no-print'); s.appendChild(kopf);
@@ -261,6 +265,7 @@ var Ausfuellhilfe = (function () {
     if (!ctx) return;
     aktiv = id && D.ANTRAEGE[fuer(id) || id] ? (fuer(id) || id) : null;
     var s = blatt(), m = document.getElementById('mappe'), app = document.getElementById('app');
+    vgId = vorgang();
     if (s.hidden) { mappeWar = !!(m && !m.hidden); if (m) m.hidden = true; }
     s.hidden = false; if (app) app.classList.add('pm');
     render(true);
@@ -272,6 +277,12 @@ var Ausfuellhilfe = (function () {
     var m = document.getElementById('mappe'), app = document.getElementById('app');
     if (mappeWar && m) m.hidden = false; else if (app && (!m || m.hidden)) app.classList.remove('pm');
     mappeWar = false;
+  }
+  // Vorgangswechsel, neuer Vorgang, Löschen, Sperre, Ansichtswechsel: Blatt zu, Inhalt (Werte aus dem Check) verwerfen, nicht in die Mappe zurück
+  function zuruecksetzen() {
+    mappeWar = false;
+    if (sek) { var app = document.getElementById('app'), m = document.getElementById('mappe'); if (!sek.hidden) { sek.hidden = true; if (app && (!m || m.hidden)) app.classList.remove('pm'); } sek.textContent = ''; }
+    aktiv = null; vgId = null;
   }
   function neuZeichnen() { if (offen()) render(false); }
   // Einstieg in einer Karte (Brief „Antragsformular“: #scan bzw. #afStart): Knopf „Antragsformular ausfüllen“ → Auswahl
@@ -285,7 +296,7 @@ var Ausfuellhilfe = (function () {
   }
   function init(c) { ctx = c; }
 
-  return { init: init, oeffnen: oeffnen, schliessen: schliessen, offen: offen, sprache: neuZeichnen, einstieg: einstieg, fuer: fuer,
+  return { init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, sprache: neuZeichnen, einstieg: einstieg, fuer: fuer,
     werte: werte, plan: plan, pdfFelder: pdfFelder, texte: texte, WERTE: WERTE, BEDINGUNG: BEDINGUNG, UI: UI, DATEN: D };
 })();
 if (typeof module !== 'undefined') module.exports = Ausfuellhilfe;

@@ -707,5 +707,7 @@
   "fri.eigen.vergangen": "Această zi a trecut deja. Verificați data.",
   "pfl.ui.alter.widerspruch": "Anii și lunile nu se potrivesc. Vă rugăm să introduceți vârsta totală în luni (de exemplu 1 an și 8 luni = 20 de luni).",
   "pfl.ui.erg.alterOffen": "Vârsta nu este clară. La un copil de până la 18 luni ar fi posibil gradul de îngrijire (Pflegegrad) {bis}, la un copil mai mare gradul de îngrijire (Pflegegrad) {ab}. Vă rugăm să introduceți vârsta totală în luni.",
-  "pfl.ui.erg.alterOffen0": "Vârsta nu este clară. La un copil de până la 18 luni ar fi posibil gradul de îngrijire (Pflegegrad) {bis}, la un copil mai mare încă niciun grad de îngrijire (Pflegegrad). Vă rugăm să introduceți vârsta totală în luni."
+  "pfl.ui.erg.alterOffen0": "Vârsta nu este clară. La un copil de până la 18 luni ar fi posibil gradul de îngrijire (Pflegegrad) {bis}, la un copil mai mare încă niciun grad de îngrijire (Pflegegrad). Vă rugăm să introduceți vârsta totală în luni.",
+  "pp.hk.pruefen": "Vă rugăm să verificați",
+  "pp.hk.unsicherOhne": "Nu s-a citit sigur. Uitați-vă în scrisoare și introduceți singur valoarea."
 }

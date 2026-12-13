@@ -249,5 +249,10 @@
   "rs.pinPflicht": "There are several cases on this device. So that nobody sees the other cases, set a PIN first – the view for advice seekers is switched on right afterwards.",
   "rs.ohnePin": "Going back is only possible with the advice centre’s PIN. There are several cases on this device but no PIN is set – so the way back is locked. Please return the device to the advice centre.",
   "rs.sperreHinweis": "This device belongs to the advice centre. Please return it to the advice centre.",
-  "hilfe.fach.6": "Forgotten PIN: there is no “Forgot PIN” in the view for advice seekers. Without the PIN, the only option is to delete the app’s data in the device’s system settings (Apps → SoLo → Storage). All cases are then gone; they cannot be restored because they are encrypted."
+  "hilfe.fach.6": "Forgotten PIN: there is no “Forgot PIN” in the view for advice seekers. Without the PIN, the only option is to delete the app’s data in the device’s system settings (Apps → SoLo → Storage). All cases are then gone; they cannot be restored because they are encrypted.",
+  "pp.hk.gelesen": "Read in the letter:",
+  "pp.hk.pruefen": "Please check",
+  "pp.hk.unsicher": "Not read with certainty. This line is in the letter:",
+  "pp.hk.unsicherOhne": "Not read with certainty. Please look in the letter and enter the value yourself.",
+  "pp.hk.aendern": "Change value"
 }

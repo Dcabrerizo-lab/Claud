@@ -249,5 +249,10 @@
   "rs.pinPflicht": "Plusieurs dossiers se trouvent sur cet appareil. Pour que personne ne voie les autres dossiers, il faut d’abord définir un code PIN – l’affichage pour les personnes conseillées s’active ensuite immédiatement.",
   "rs.ohnePin": "Le retour n’est possible qu’avec le code PIN du service de conseil. Plusieurs dossiers se trouvent sur cet appareil, mais aucun code n’est défini – le retour est donc bloqué. Merci de rendre l’appareil au service de conseil.",
   "rs.sperreHinweis": "Cet appareil appartient au service de conseil. Merci de le rendre au service de conseil.",
-  "hilfe.fach.6": "Code PIN oublié : l’affichage pour les personnes conseillées ne propose pas « PIN oublié ». Sans le code, la seule solution est d’effacer les données de l’application dans les réglages système de l’appareil (Applications → SoLo → Stockage). Tous les dossiers sont alors supprimés ; ils ne peuvent pas être restaurés, car ils sont chiffrés."
+  "hilfe.fach.6": "Code PIN oublié : l’affichage pour les personnes conseillées ne propose pas « PIN oublié ». Sans le code, la seule solution est d’effacer les données de l’application dans les réglages système de l’appareil (Applications → SoLo → Stockage). Tous les dossiers sont alors supprimés ; ils ne peuvent pas être restaurés, car ils sont chiffrés.",
+  "pp.hk.gelesen": "Lu dans la lettre :",
+  "pp.hk.pruefen": "À vérifier",
+  "pp.hk.unsicher": "Lecture incertaine. Cette ligne figure dans la lettre :",
+  "pp.hk.unsicherOhne": "Lecture incertaine. Regarde dans la lettre et saisis la valeur toi-même.",
+  "pp.hk.aendern": "Modifier la valeur"
 }
