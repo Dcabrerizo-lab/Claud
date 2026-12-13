@@ -10,7 +10,13 @@ const ROOT = path.join(__dirname, '..');
 // die festen Texte stehen in erweiterungen/vorschau.js, ihre Einfache Sprache in src/lang/einfach/brief/brief.json.
 const DE = { 'ppx.559': 'Im Brief gelesen:', 'ppx.560': 'Nicht sicher gelesen. Diese Zeile steht im Brief:', 'ppx.561': 'Nicht sicher gelesen. Bitte im Brief nachsehen und den Wert selbst eintragen.', 'ppx.562': 'Wert ändern', 'ppx.331': 'Bitte prüfen' };
 const VS = fs.readFileSync(path.join(ROOT, 'erweiterungen', 'vorschau.js'), 'utf8');
-const EINF = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'einfach', 'brief', 'brief.json'), 'utf8')).texte;
+// Seit 13.12.2026 (9b3065eac, Prüfer-Funde „pp.hk-Übersetzungen“) sind die vier Hinweiszeilen Sprachschlüssel pp.hk.* (tA in vorschau.js):
+// Deutsch in src/lang/zusatz/de.json, Einfache Sprache in src/lang/einfach/abgleich.json, Sie-Fassung in src/lang/sie/de.json. Die alten
+// Einträge in einfach/brief/brief.json sind entfernt (test-brief-einfach: keine Einträge für Texte, die es nicht mehr gibt).
+const lj = (...t) => JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', ...t), 'utf8'));
+const HK = { 'ppx.559': 'pp.hk.gelesen', 'ppx.560': 'pp.hk.unsicher', 'ppx.561': 'pp.hk.unsicherOhne', 'ppx.562': 'pp.hk.aendern' };
+const ZUS_DE = lj('zusatz', 'de.json'), EINF_HK = lj('einfach', 'abgleich.json'), SIE_DE = lj('sie', 'de.json');
+const sieOder = (k) => SIE_DE[HK[k]] || DE[k]; // Pflege & Rente: Sie-Ebene, sonst der deutsche Text
 let n = 0, f = 0;
 const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, info !== undefined ? JSON.stringify(info).slice(0, 400) : ''); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -70,7 +76,7 @@ async function lauf(html, variante) {
   $('ga-b-zahl').value = '';
   const r2 = L.lies('Stadt Musterstadt\nBescheid über Grundsicherung im Alter\nStadt Musterstadt', 'sa', { foto: true }); r2.unsicher.push('ga-b-zahl');
   w.PruefpaketLesen.fuelle('sa', r2, null, { foto: true, unsicher: [] }); await warte(20);
-  ok(variante + ': ohne Zeile: Hinweis, selbst im Brief nachzusehen', !!$('ga-b-zahl-hkz') && $('ga-b-zahl-hkz').textContent.includes(DE['ppx.561']), $('ga-b-zahl-hkz') && $('ga-b-zahl-hkz').textContent);
+  ok(variante + ': ohne Zeile: Hinweis, selbst im Brief nachzusehen', !!$('ga-b-zahl-hkz') && $('ga-b-zahl-hkz').textContent.includes(/Pflege/.test(variante) ? sieOder('ppx.561') : DE['ppx.561']), $('ga-b-zahl-hkz') && $('ga-b-zahl-hkz').textContent);
   // 4. „Werte stimmen“ nimmt alles weg
   w.PruefpaketLesen.fuelle('sa', r, null, { foto: true, unsicher: [] }); await warte(20);
   klick(w, $('ga-erk-ok')); await warte(20);
@@ -99,7 +105,10 @@ async function lauf(html, variante) {
 (async () => {
   const solo = fs.readFileSync(path.join(ROOT, 'dist', 'solo-start.html'), 'utf8'); // ausgelieferte Fassung (Start)
   for (const v of Object.values(DE)) ok('Text „' + v + '“ steht in vorschau.js', VS.includes("'" + v + "'"));
-  for (const k of ['ppx.559', 'ppx.560', 'ppx.561', 'ppx.562']) ok('Einfache Sprache für „' + DE[k] + '“', DE[k] in EINF);
+  for (const k of Object.keys(HK)) {
+    ok('Sprachschlüssel ' + HK[k] + ' = „' + DE[k] + '“ und Fallback in vorschau.js', ZUS_DE[HK[k]] === DE[k] && VS.includes("tA('" + HK[k] + "', '" + DE[k] + "')"));
+    ok('Einfache Sprache für „' + DE[k] + '“ (' + HK[k] + ' in einfach/abgleich.json)', typeof EINF_HK[HK[k]] === 'string' && EINF_HK[HK[k]].trim() !== '');
+  }
   ok('Stile: Knopf mindestens 48 px hoch, gelb und mit Rand', /\.pp-hk-knopf\s*\{[^}]*min-height:\s*48px[^}]*border:\s*2px solid var\(--warn\)/.test(solo));
   await lauf(solo, 'SoLo Start');
   await lauf(fs.readFileSync(path.join(ROOT, 'dist', 'sozialleistungslotse.html'), 'utf8'), 'SoLo voll');
