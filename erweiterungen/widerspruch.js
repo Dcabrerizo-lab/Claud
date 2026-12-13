@@ -10,7 +10,8 @@ const Widerspruch = (function () {
   // eine Kopie bei. Nur Pflege (vorschau.js machePflegeWiderspruch).
   const VERTR_LUECKE = '[Name und Geburtsdatum der gepflegten Person]';
   const vertrPerson = (w) => (w.vertreten ? String(w.vertreten.person || '').trim() || VERTR_LUECKE : '');
-  const imNamen = (w) => (w.vertreten ? ` im Namen und mit Vollmacht von ${vertrPerson(w)}` : '');
+  // „im Namen von“ (nicht „mit Vollmacht“): passt für Bevollmächtigte und für Betreuer, die gesetzliche Vertreter sind (§ 1823 BGB; Zweitprüfung 13.12.2026)
+  const imNamen = (w) => (w.vertreten ? ` im Namen von ${vertrPerson(w)}` : '');
   function vertrKopf(z, w) { if (w.vertreten) z.push(`Versicherte Person: ${vertrPerson(w)}`); }
   function vertrAnlage(z, w) { if (w.vertreten) { z.push('Anlage: Kopie der Vollmacht bzw. des Betreuerausweises'); z.push(''); } }
   function vertrUnterschrift(z, w, name) { z.push(name || '[Unterschrift]'); if (w.vertreten) z.push(`für ${vertrPerson(w)}`); }

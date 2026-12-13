@@ -612,6 +612,7 @@
   // auch ohne Scan. Privat gilt dasselbe wie beim erkannten Brief einer privaten Pflegeversicherung (pfPrivatBrief, PV_TEXT).
   const pfVertretung = () => !!$('pf-wer-v') && $('pf-wer-v').checked;
   const pfVersPrivat = () => !!$('pf-vers-p') && $('pf-vers-p').checked;
+  let pfVersScan = false; // „privat“ stammt aus einem gelesenen Brief, nicht aus der eigenen Wahl
   const PF_VOLLMACHT = 'Leg eine Kopie der Vollmacht oder des Betreuerausweises bei.';
   function zeigePfWer() { if ($('pf-gepflegt-box')) $('pf-gepflegt-box').hidden = !pfVertretung(); }
   function zeigePfArt() {
@@ -643,7 +644,7 @@
     const zusatz = textKarten.map((z) => { const a = z.querySelector('textarea').value.trim(); return hoch ? `${z.dataset.titel}: bei der letzten Begutachtung ${z.dataset.ist}, heute ${z.dataset.soll}. ${a || '[Bitte beschreiben, was sich verändert hat und seit wann.]'}` : `${z.dataset.titel}: im Gutachten ${z.dataset.ist}, tatsächlich ${z.dataset.soll}. ${a || '[Bitte beschreiben, wie es im Alltag wirklich ist.]'}`; });
     const ziel = P.rechne(neu).pg, ist = r.bescheid ? r.bescheid.pg : r.pg, privat = pfPrivat();
     const absender = { name: $('pf-name').value.trim(), strasse: $('pf-anschrift').value.trim(), ort: $('pf-ort').value.trim() }, stelle = { name: $('pf-kasse').value.trim() };
-    const vertreten = pfVertretung() ? { person: $('pf-gepflegt').value.trim() } : null; // Brief „im Namen und mit Vollmacht von …“, Anlage Vollmacht
+    const vertreten = pfVertretung() ? { person: $('pf-gepflegt').value.trim() } : null; // Brief „im Namen von …“, Anlage Vollmacht
     const mod = !hoch && eigen && Object.keys(g.stufen).length ? modulAbweichung(g, r) : null;
     // Privatansicht der Pflege-Variante (pfPrivat): Widerspruch nur fristwahrend, Höherstufung als reiner Antrag; keine Punkte, kein Ziel-Pflegegrad
     const t = privat
@@ -1225,7 +1226,9 @@ Ergebnis: Pflegegrad 2`;
     pf16Offen = pfM5Ok && pf16Unklar(im); $('pf-5.16').classList.toggle('pp-fehlt', pf16Offen);
     unterartStand.pf = typeof BriefLesen !== 'undefined' && BriefLesen.unterart ? BriefLesen.unterart(t) : null; // Widerspruchsbescheid: Klage statt Widerspruch
     pfPrivatBrief = typeof BriefLesen !== 'undefined' && !!BriefLesen.privatPflege && BriefLesen.privatPflege(t); // private Pflegeversicherung (Medicproof)
-    if (pfPrivatBrief) $('pf-vers-p').checked = true; else pfPrivatBrief = pfVersPrivat(); // im Brief erkannt → Auswahl „privat“; sonst gilt die Auswahl
+    // im Brief erkannt → Auswahl „privat“; sonst gilt die Auswahl. Hatte erst ein früherer Brief „privat“ gesetzt, kommt der neue Brief
+    // einer gesetzlichen Pflegekasse wieder auf „gesetzlich“ (Zweitprüfung 13.12.2026)
+    if (pfPrivatBrief) { $('pf-vers-p').checked = true; pfVersScan = true; } else { if (pfVersScan) $('pf-vers-g').checked = true; pfVersScan = false; pfPrivatBrief = pfVersPrivat(); }
     zeigePfArt();
     // Gelesene Häufigkeiten in Bereich 5 markieren und den Bereich aufklappen, solange er nicht geprüft ist
     for (const id of im.m5Gefunden || []) for (const x of ['tag', 'woche', 'monat', 'taeglich']) { const el = $(`pf-${id}-${x}`); if (el && m5Feld(el)) (el.type === 'checkbox' ? el.closest('label') || el : el).classList.add('pp-erkannt'); }
@@ -1249,13 +1252,13 @@ Ergebnis: Pflegegrad 2`;
     zeigePflege();
   });
   $('pf-beispiel').addEventListener('click', () => { $('pf-alter').value = 82; $('pf-text').value = BEISPIEL_GUTACHTEN; $('pf-lesen').click(); pfImport = null; pfM5Ok = true; pf16Offen = false; erkFertig('pf'); zeigePflege(); }); // Beispiel: kein Brief, nichts zu prüfen
-  $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; $('pf-vers-g').checked = true; $('pf-wer-s').checked = true; $('pf-gepflegt').value = ''; zeigePfWer(); erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
+  $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; pfVersScan = false; $('pf-vers-g').checked = true; $('pf-wer-s').checked = true; $('pf-gepflegt').value = ''; zeigePfWer(); erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   if ($('pf-ber-mach')) $('pf-ber-mach').addEventListener('click', pfBerListe);
   if ($('pf-ber-copy')) $('pf-ber-copy').addEventListener('click', () => kopiere($('pf-ber-text'), $('pf-ber-msg')));
   for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', zeigePfArt);
-  for (const id of ['pf-vers-g', 'pf-vers-p']) $(id).addEventListener('change', () => { pfPrivatBrief = pfVersPrivat(); zeigePfArt(); });
+  for (const id of ['pf-vers-g', 'pf-vers-p']) $(id).addEventListener('change', () => { pfVersScan = false; pfPrivatBrief = pfVersPrivat(); zeigePfArt(); });
   for (const id of ['pf-wer-s', 'pf-wer-v']) $(id).addEventListener('change', zeigePfWer);
   zugangFeld('pf', $('pf-datum'), pfVorbei);
   for (const ev of ['input', 'change']) $('pf-datum').addEventListener(ev, pfVorbei);

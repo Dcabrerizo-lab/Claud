@@ -1,7 +1,7 @@
 // Vertriebsreife-Prüfung SoLo Pflege & Rente 13.12.2026 (Persona Seniorin 72 und Tochter 48): dauerhafte Tests der Funde 1 bis 4.
 // (Fund 5, Seite „Das gibt es bei Pflegegrad X“ zu lang: test/test-pflege-start.js, Marke [reife-pu-kurz]; Briefkacheln hier unter [reife-kachel].)
 // 1. [reife-vollmacht] Widerspruch/Höherstufung durch Angehörige: Auswahl „Wer schreibt?“, Feld „Gepflegte Person (Name, Geburtsdatum)“;
-//    bei Vertretung nennt der Brief die versicherte Person, „im Namen und mit Vollmacht von …“, Anlage Vollmacht bzw. Betreuerausweis
+//    bei Vertretung nennt der Brief die versicherte Person, „im Namen von …“, Anlage Vollmacht bzw. Betreuerausweis
 //    (§ 13 Abs. 1 SGB X, gesetze-im-internet.de/sgb_10/__13.html, Abruf 13.12.2026), Hinweis „Kopie … beilegen“. SoLo (Du) und Pflege (Sie).
 // 2. [reife-privat] Privat Versicherte auch ohne Scan: Auswahl „gesetzlich oder privat“; privat wie beim erkannten Brief (Hinweis PV_TEXT,
 //    kein Widerspruch an eine Pflegekasse). Seite „Pflegegrad beantragen“, Schritt 5: Satz zu Versicherungsunternehmen und Medicproof
@@ -31,17 +31,17 @@ const json = (p) => JSON.parse(fs.readFileSync(path.join(ROOT, p), 'utf8'));
   const basis = { art: 'pflege', absender: { name: 'Petra Muster', strasse: 'Weg 1', ort: '90542 Eckental' }, stelle: { name: 'AOK Pflegekasse' }, bescheidDatum: '2026-12-01', heute: '2026-12-13', punkte: [], fristwahrend: true };
   const selbst = W.text(basis), fuer = W.text({ ...basis, vertreten: { person: 'Erika Muster, geb. 01.02.1950' } });
   check('[reife-vollmacht] Selbst geschrieben: keine Vollmacht im Brief', !/Vollmacht|Versicherte Person/.test(selbst), selbst);
-  check('[reife-vollmacht] Für die gepflegte Person: „im Namen und mit Vollmacht von …“, versicherte Person, Anlage, Unterschrift „für …“',
-    /hiermit lege ich im Namen und mit Vollmacht von Erika Muster, geb\. 01\.02\.1950 Widerspruch/.test(fuer) && /^Versicherte Person: Erika Muster, geb\. 01\.02\.1950$/m.test(fuer) &&
+  check('[reife-vollmacht] Für die gepflegte Person: „im Namen von …“, versicherte Person, Anlage, Unterschrift „für …“',
+    /hiermit lege ich im Namen von Erika Muster, geb\. 01\.02\.1950 Widerspruch/.test(fuer) && /^Versicherte Person: Erika Muster, geb\. 01\.02\.1950$/m.test(fuer) &&
     /^Anlage: Kopie der Vollmacht bzw\. des Betreuerausweises$/m.test(fuer) && /Petra Muster\nfür Erika Muster/.test(fuer), fuer);
   const leer = W.text({ ...basis, vertreten: { person: '' } });
-  check('[reife-vollmacht] Ohne Namen der gepflegten Person: Lücke zum Ausfüllen, kein erfundener Name', /im Namen und mit Vollmacht von \[Name und Geburtsdatum der gepflegten Person\]/.test(leer), leer);
+  check('[reife-vollmacht] Ohne Namen der gepflegten Person: Lücke zum Ausfüllen, kein erfundener Name', /im Namen von \[Name und Geburtsdatum der gepflegten Person\]/.test(leer), leer);
   const ue = W.text({ ...basis, ueberpruefung: true, vertreten: { person: 'Erika Muster' } });
-  check('[reife-vollmacht] Überprüfungsantrag ebenfalls im Namen der Person', /ich beantrage im Namen und mit Vollmacht von Erika Muster, den Bescheid/.test(ue), ue);
+  check('[reife-vollmacht] Überprüfungsantrag ebenfalls im Namen der Person', /ich beantrage im Namen von Erika Muster, den Bescheid/.test(ue), ue);
   const h1 = W.hoeherstufung({ absender: basis.absender, stelle: basis.stelle, heute: basis.heute, nurAntrag: true, vertreten: { person: 'Erika Muster' } });
   const h2 = W.hoeherstufung({ absender: basis.absender, stelle: basis.stelle, heute: basis.heute, pgJetzt: 2, punkte: ['x'], vertreten: { person: 'Erika Muster' } });
   check('[reife-vollmacht] Höherstufung (reiner Antrag und mit Begründung) im Namen der Person, mit Anlage',
-    /ich beantrage im Namen und mit Vollmacht von Erika Muster die Höherstufung/.test(h1) && /Ich beantrage deshalb im Namen und mit Vollmacht von Erika Muster die erneute Begutachtung/.test(h2) &&
+    /ich beantrage im Namen von Erika Muster die Höherstufung/.test(h1) && /Ich beantrage deshalb im Namen von Erika Muster die erneute Begutachtung/.test(h2) &&
     [h1, h2].every((t) => /Anlage: Kopie der Vollmacht/.test(t) && /Versicherte Person: Erika Muster/.test(t)), [h1, h2]);
 }
 
@@ -139,7 +139,7 @@ const anzeige = (a, el) => { for (let e = el; e && e.nodeType === 1; e = e.paren
     a.$('pf-gepflegt').value = 'Erika Muster, geb. 01.02.1950';
     a.$('pf-wid-mach').click(); await warte(30);
     const brief = a.$('pf-wid-text').value, frist = a.$('pf-frist').textContent;
-    check(T('[reife-vollmacht] Vertretung: Brief „im Namen und mit Vollmacht von …“, Anlage Vollmacht'), /im Namen und mit Vollmacht von Erika Muster, geb\. 01\.02\.1950/.test(brief) && /Anlage: Kopie der Vollmacht/.test(brief) && /Versicherte Person: Erika Muster/.test(brief), brief);
+    check(T('[reife-vollmacht] Vertretung: Brief „im Namen von …“, Anlage Vollmacht'), /im Namen von Erika Muster, geb\. 01\.02\.1950/.test(brief) && /Anlage: Kopie der Vollmacht/.test(brief) && /Versicherte Person: Erika Muster/.test(brief), brief);
     check(T('[reife-vollmacht] Hinweis „Kopie der Vollmacht oder des Betreuerausweises“ unter dem Schreiben'), sie ? /Legen Sie eine Kopie der Vollmacht oder des Betreuerausweises bei\./.test(frist) : /Leg eine Kopie der Vollmacht oder des Betreuerausweises bei\./.test(frist), frist);
     const felder = [...a.d.querySelectorAll('#pf-wid label, #pf-wid legend')].map((x) => x.textContent).join(' | ');
     check(T('[reife-vollmacht] Kein altes Feld „(oder der der gepflegten Person)“; Sie-Form in der Pflege-App'), !/oder der der gepflegten Person/.test(felder) && (!sie || !S.hatDu(felder + ' ' + frist)), felder);
@@ -153,6 +153,14 @@ const anzeige = (a, el) => { for (let e = el; e && e.nodeType === 1; e = e.paren
     check(T('[reife-privat] Höherstufung bleibt auch privat möglich'), !a.$('pf-wid-mach').hidden && /Antrag auf Höherstufung/.test(a.$('pf-wid-text').value));
     aendern(a, 'pf-art-w'); aendern(a, 'pf-vers-g'); await warte(20);
     check(T('[reife-privat] Zurück auf gesetzlich: Widerspruch wieder möglich, Feld „Pflegekasse“'), !a.$('pf-wid-mach').hidden && !a.d.querySelector('#pf-vorbei .pp-pv') && a.$('pf-kasse-label').textContent === (sie ? 'Pflegekasse' : 'Pflegekasse'));
+    // [reife-privat] Erst Brief einer privaten Versicherung gelesen, danach Brief einer gesetzlichen Pflegekasse: Auswahl geht zurück auf gesetzlich (Zweitprüfung 13.12.2026)
+    a.$('pf-text').value = 'Medicproof GmbH\nGutachten zur Feststellung der Pflegebedürftigkeit\nErgebnis: Pflegegrad 2'; a.$('pf-lesen').click(); await warte(20);
+    const pvNachScan = a.$('pf-vers-p').checked && a.$('pf-wid-mach').hidden;
+    a.$('pf-text').value = 'AOK Bayern Pflegekasse\nGutachten zur Feststellung der Pflegebedürftigkeit\nErgebnis: Pflegegrad 2'; a.$('pf-lesen').click(); await warte(20);
+    check(T('[reife-privat] Brief privat → „privat“; danach Brief der Pflegekasse → wieder „gesetzlich“, Widerspruch möglich'), pvNachScan && a.$('pf-vers-g').checked && !a.$('pf-wid-mach').hidden, [pvNachScan, a.$('pf-vers-g').checked]);
+    aendern(a, 'pf-vers-p'); a.$('pf-text').value = 'AOK Bayern Pflegekasse\nErgebnis: Pflegegrad 2'; a.$('pf-lesen').click(); await warte(20);
+    check(T('[reife-privat] Selbst „privat“ gewählt: ein Brief ohne Merkmal ändert die Wahl nicht'), a.$('pf-vers-p').checked);
+    aendern(a, 'pf-vers-g'); await warte(10);
     check(T('keine Skriptfehler am Ende'), a.errors.length === 0, a.errors);
     a.w.close();
   }
