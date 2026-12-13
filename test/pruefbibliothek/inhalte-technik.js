@@ -22,7 +22,7 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Einstellungen, die „Alles löschen“ mit Absicht stehen lässt (Grund aus src/app.js angabenLoeschen). Neue Einträge nur mit Entscheidung.
 // Die App sagt dazu (l.alleWas): „Weg sind: alle Vorgänge mit allen Angaben und die PIN. Sprache, Anzeige und ‚Automatisch löschen‘ bleiben.“
-// Start/Voll zusätzlich (l.alleWasProfi): „Auch die Lizenz für Fachkräfte ist weg (Lizenzdatei neu einlesen).“
+// Start/Voll mit gültiger Profi-Lizenz zusätzlich (l.alleWasProfi): „Auch die Lizenz für Fachkräfte ist weg (Lizenzdatei neu einlesen).“
 const BLEIBT = {
   'lotse-lang': 'Sprache der Oberfläche (keine Angabe zur Person)',
   'lotse.lang': 'Sprache der Oberfläche (keine Angabe zur Person)',
@@ -88,9 +88,10 @@ const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f
     const btn = d.getElementById('vgAlle');
     if (!btn) { pruefe('loeschen-' + app.id, `[pb-loeschen] ${app.name}: Knopf „Alles löschen“ (#vgAlle) vorhanden`, ['#vgAlle fehlt']); continue; }
     btn.click();
-    // Die Zeile „Alles löschen“ nennt die Profi-Lizenz, die mitgelöscht wird (Opus-Prüfung PR #337); Pflege hat keine Lizenz
+    // Die Zeile „Alles löschen“ nennt die Profi-Lizenz nur, wenn eine gültige eingelesen ist (Opus-Prüfung PR #337; seit 13.12.2026 sehen
+    // Ratsuchende ohne Lizenz nichts für Berater, test/test-ansicht-ratsuchende.js [ansicht-rs]). Hier ist lotse.profi ungültig ('1'): ohne Hinweis
     { const txt = btn.textContent, mitLizenz = /Lizenz für Fachkräfte/.test(txt);
-      pruefe('loeschen-lizenz-' + app.id, `[pb-loeschen] ${app.name}: Zeile „Alles löschen“ ${app.variante === 'pflege' ? 'ohne' : 'nennt die'} Lizenz für Fachkräfte`, mitLizenz === (app.variante !== 'pflege') ? [] : ['l.alleWasProfi ' + (mitLizenz ? 'erscheint in Pflege' : 'fehlt')]); }
+      pruefe('loeschen-lizenz-' + app.id, `[pb-loeschen] ${app.name}: Zeile „Alles löschen“ ohne gültige Lizenz ohne Hinweis auf die Lizenz für Fachkräfte`, mitLizenz ? ['l.alleWasProfi erscheint ohne gültige Lizenz'] : []); }
     const ja = d.getElementById('loeschJa'); if (ja) ja.click();
     await warte(120);
     const restVon = (m) => {

@@ -7,7 +7,7 @@ Pflege **komplett raus** („Da wurde noch nichts gespeichert“): Module und Te
 
 | Fassung | Bereiche | Bauen |
 |---|---|---|
-| **start** (Store ab 1.11.0) | „Welche Hilfen stehen mir zu?“ (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen), „Ich habe einen Brief bekommen“, „Pflege“, „Fristen & Anträge“ (= „Mein Ordner“ der vollen Fassung: Fristen mit Erinnerung, Meine Anträge mit Antragsmappe, Mein letztes Ergebnis, Pflege-Einschätzung) | `npm run build:web:start` → `dist/solo-start.html` · `npm run build:app:start` (App) |
+| **start** (Store ab 1.11.0) | „Welche Hilfen stehen mir zu?“ (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen), „Ich habe einen Brief bekommen“, „Pflege“, „Mein Ordner“ (wie in der vollen Fassung: Fristen mit Erinnerung, Meine Anträge mit Antragsmappe, Mein letztes Ergebnis, Pflege-Einschätzung) | `npm run build:web:start` → `dist/solo-start.html` · `npm run build:app:start` (App) |
 | **voll** (Standard des Builds, seit 13.12.2026 nicht mehr ausgeliefert) | alle, zusätzlich „Geld und Schulden“ und „Ich ziehe aus“ | `npm run build:web` → `dist/sozialleistungslotse.html` · `npm run build:app` |
 
 SoLo Pflege & Rente (`VARIANTE=pflege`) nutzt `UMFANG` nicht, blendet aber dieselben Bereiche aus (`VARIANTEN.pflege.aus` und `.ohne` in
@@ -51,13 +51,13 @@ eintragen = nicht in der Sprachwahl, keine Sprachdaten im Paket, gespeicherte Wa
 die Sprache aus `SPRACHEN_UNGEPRUEFT` streichen (Hinweis verschwindet). Entwürfe und offene Begriffe: `docs/entwuerfe/sprachen/so-fa-AF-entwurf-2026-12-02.md`.
 Test: `test/test-umfang-start-dom.js` (Sprachwahl, Hinweis, Pflege übersetzt, Paketinhalt, Mechanismus mit vorübergehend ausgeblendeter Sprache, SoLo Pflege & Rente unverändert).
 
-## Startseite und „Fristen & Anträge“ (Entscheidung David 02.12.2026)
+## Startseite und „Mein Ordner“ (Entscheidung David 02.12.2026; Name seit 13.12.2026 in allen Fassungen „Mein Ordner“)
 
 | Was | Start-Version | Wo |
 |---|---|---|
 | Startkacheln | wie in der Vollversion: „Welche Hilfen stehen mir zu?“, darunter „Pflege“ und „Ich habe einen Brief bekommen“ nebeneinander (David 13.12.2026; vorher Brief groß vor Pflege) | Reihenfolge der Vorlage `src/template.html`, keine eigenen Start-Regeln im Startraster |
-| Name von „Mein Ordner“ | „Fristen & Anträge“ (Reiter, Überschrift, Suche, Meldungen „gemerkt in …“, Weitergabe-Hinweise), 13 Sprachen + Einfache Sprache („Fristen und Anträge“). Reiter bricht bei großer Schrift zweizeilig um statt abzuschneiden | `src/lang/start/*.json` (`nav.ordner` und 9 Texte) |
-| Zeilen in „Fristen & Anträge“ | immer „Fristen“ und „Meine Anträge“ (auch leer); dazu „Mein letztes Ergebnis“ (nach dem Check, führt zu den Ergebnissen, auch über die Suche) und „Pflege-Einschätzung“ (nach einer Einschätzung, führt zur Pflege-Seite; beide David 13.12.2026); darüber „Als Nächstes“, darunter „Frist eintragen“ | `UMFAENGE.start.ordner = ['fristen', 'antraege', 'ergebnis', 'pflege']` in `scripts/build.js`, `src/app.js` ORDNER_TEILE |
+| Name von „Mein Ordner“ | seit 13.12.2026 wie in Voll und Pflege „Mein Ordner“ mit Untertitel (Entscheidung David; vorher „Fristen & Anträge“). Reiter bricht bei großer Schrift zweizeilig um statt abzuschneiden | `src/lang/start/*.json` (`nav.ordner` und 9 Texte) |
+| Zeilen in „Mein Ordner“ | immer „Fristen“ und „Meine Anträge“ (auch leer); dazu „Mein letztes Ergebnis“ (nach dem Check, führt zu den Ergebnissen, auch über die Suche) und „Pflege-Einschätzung“ (nach einer Einschätzung, führt zur Pflege-Seite; beide David 13.12.2026); darüber „Als Nächstes“, darunter „Frist eintragen“ | `UMFAENGE.start.ordner = ['fristen', 'antraege', 'ergebnis', 'pflege']` in `scripts/build.js`, `src/app.js` ORDNER_TEILE |
 | ausgeblendet | Liste der Vorgänge mit „Weiteren Vorgang anlegen“, Überschrift „Gespeichert“ | wie oben |
 | bleibt sichtbar (technisch nötig) | „Von der Beratung bekommen“ und das Blatt von der Beratung (Weitergabe per QR/SoLo-Datei; die App öffnet SoLo-Dateien dort), Link „PIN-Sperre und automatisch löschen“. Die Vorgänge-Liste erscheint im Beratungsmodus und sobald es mehr als einen Vorgang gibt (z. B. nach einer Weitergabe), sonst könnte man nicht wechseln oder einzelne Vorgänge löschen | `vgSicht()` in `src/app.js` |
 

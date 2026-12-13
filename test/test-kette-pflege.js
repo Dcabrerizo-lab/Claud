@@ -255,10 +255,10 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
     // ================= Rolle 2: Beraterin mit Profi-Lizenz (nicht in SoLo Pflege & Rente: kein Beratungsmodus) =================
     if (!sie) {
       const B = app(datei, { lizenz: lic }); await warte(200);
-      B.w.__solo.beratung(true);
       B.d.querySelector('#appnav [data-ansicht="einst"]').click(); await warte(30);
       B.$('plCode').value = lic.gueltig; B.$('plEinlesen').click();
       await bis(() => /Gültig/.test(txt(B.$('plStatus'))), 3000);
+      await bis(() => B.w.SoloProfi.frei(), 3000); B.w.__solo.beratung(true); // Beratungsmodus erst mit gültiger Lizenz (13.12.2026)
       check(`[kette-pflege] ${name}: Profi-Lizenz (Test) gültig`, /Gültig/.test(txt(B.$('plStatus'))), txt(B.$('plStatus')));
       B.d.querySelector('#appnav [data-ansicht="start"]').click(); await warte(30);
       B.$('goPflege').click(); await warte(30); (B.$('pu-schaetzen') || B.$('pu-schaetzen-knopf')).click(); await warte(30);

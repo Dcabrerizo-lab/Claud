@@ -32,7 +32,7 @@ check('Kein Stil mehr für Vorlesen-Knöpfe (Vorlesen entfernt)', !/\.vl-(knopf|
 check('Aufklappbare Zeilen, PDF wählen, Text einfügen mindestens 48 px', /\.var-pflege \.app summary \{ min-height: 48px !important; \}/.test(stil) && /#elPdf, #elPaste/.test(stil));
 check('Telefon-Knopf bricht bei 200 % um', /\.var-pflege :is\(\.sen-tel-nr, \.var-tel-nr\) \{ white-space: normal; \}/.test(stil));
 check('„Geprüft“ nicht an jeder Karte', /\.var-pflege #cards details\.siegel \{ display: none; \}/.test(stil));
-check('Große Schrift: Sprachwahl in eigener Zeile', /html\.var-pflege\.schrift-gross \.top \.sprach-knopf \{ flex: 1 1 100%/.test(stil));
+check('Große Schrift: kein Sprachknopf oben mehr (Sprache nur in den Einstellungen, 13.12.2026)', !/\.sprach-knopf/.test(stil));
 
 // ---- Variante im DOM ----
 const gebaut = render({ variante: 'pflege' });

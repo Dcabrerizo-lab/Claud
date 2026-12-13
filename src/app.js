@@ -52,7 +52,7 @@
   // unter der Sprachwahl und über den Ergebnissen (#langUngeprueft, #ungeprueftNotice), Text lang.ungeprueft. Nach der Prüfung Sprache hier streichen.
   // SoLo Pflege & Rente (Verkaufsprüfung 05.12.2026, Fund Sprachen F5): keine Fremdsprache ist dort muttersprachlich geprüft, deshalb der Hinweis für alle.
   var SPRACHEN_UNGEPRUEFT = VARIANTE === 'pflege' ? ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] : ['so', 'ps', 'fa-AF'];
-  function vgSicht(liste) { return ordnerTeil('vorgaenge') || beratung || liste.length > 1; }
+  function vgSicht(liste) { return !rsAnsicht && (ordnerTeil('vorgaenge') || beratung || liste.length > 1); } // Ansicht für Ratsuchende: keine Namen anderer Vorgänge
   /*VAR-PFLEGE-ANFANG oben*/
   // Leistungen der Pflege-Variante (ids aus test/karten.js): Pflege, häufige Hilfen im Alter und bei dauerhafter Erwerbsminderung.
   // Gerechnet wird mit denselben Regeln (src/rules.js); die Variante filtert nur die Anzeige (varFilter).
@@ -812,9 +812,8 @@
     fillSelect('uzAn', [['', t('uz.an.0')], ['k1', t('uz.an.k1')], ['k2', t('uz.an.k2')], ['k3', t('uz.an.k3')], ['ex', t('uz.an.ex')], ['exk', t('uz.an.exk')]], state.uzAn);
     fillSelect('emStd', [['', t('bh.em.0')], ['unter3', t('bh.em.unter3')], ['3bis6', t('bh.em.3bis6')], ['unklar', t('bh.em.unklar')]], state.emStd);
     if (VAR_PFLEGE) varFormFuellen(); // Zusatzfragen der Pflege-Variante im Formular (Auswahl in der App-Sprache)
+    // Sprache nur noch unter Einstellungen → Anzeige (#lang) und über die Suche; der Knopf oben auf der Startseite entfällt (Entscheidung David 13.12.2026)
     fillSelect('lang', LANGS.map(function (c) { return [c, I18N[c]['meta.name']]; }), lang);
-    // Sprachwahl oben auf der Startseite: jede Sprache in ihrer eigenen Schrift, dazu „Deutsch – Einfache Sprache“
-    fillSelect('langTop', LANGS.map(function (c) { return [c, I18N[c]['meta.name']]; }).concat([['de-einfach', I18N.de['lang.einfach']]]), lang === 'de' && einfachSprache ? 'de-einfach' : lang);
     plzUpdate(false);
   }
 
@@ -902,8 +901,10 @@
   }
 
   // Beratungsmodus (Für Fachkräfte): Rechtsgrundlagen und Paragrafen zeigen; Standard aus
+  // Nur mit gültiger Profi-Lizenz (fachFrei, Entscheidung David 13.12.2026): ohne Lizenz bleibt er aus, egal wer ihn einschalten will.
   function beratungSetzen(an, speichern) {
-    beratung = !!an;
+    an = !!an && fachFrei();
+    beratung = an;
     $('beratungBtn').setAttribute('aria-checked', String(beratung));
     if (speichern) Store.set('lotse.beratung', beratung ? '1' : '0');
     render();
@@ -911,10 +912,12 @@
     if (!$('ergBlatt').hidden) ebBauen();
     if (window.Klient) { Klient.sichtbar(); Klient.rsNeu(); } // aus: Knopf weg, offenes Blatt zu; „An meine Beratungsstelle geben“ nur außerhalb des Beratungsmodus
     if (window.Weitergabe && Weitergabe.importModus) Weitergabe.importModus();
-    if (ORDNER_TEILE && !ordnerTeil('vorgaenge') && tresor && tresor.bereit && tresor.bereit()) vgRender(); // Start: Vorgänge-Liste im Beratungsmodus zeigen
+    if (tresor && tresor.bereit && tresor.bereit()) vgRender(); // Vorgänge: im Beratungsmodus Liste (Start) bzw. großes „Neuen Vorgang anlegen“, sonst kleiner Link
     vgKopf(); // Hinweis auf den geöffneten Vorgang nur im Beratungsmodus
     if (aktAnsicht === 'pfaendung') pfRender(false);
     if (aktAnsicht === 'sparen') spRender(false);
+    ordnerRender();
+    bandZeigen(); // Band „Beratungsmodus · Stelle“, Hilfe für Fachkräfte // Mein Ordner: Hinweis „Von Ratsuchenden bekommen“ nur im Beratungsmodus (src/weitergabe.js herkunftHinweis)
     if (aktAnsicht === 'ausziehen' && window.Ausziehen) Ausziehen.zeigen(); // „Ich ziehe aus“: Paragrafen nur im Beratungsmodus
     if (aktAnsicht === 'haushalt' && window.Haushalt) Haushalt.sprache(); // Druckblatt nur im Beratungsmodus
     if (window.Schritte && Schritte.kurz()) { if (Schritte.wegFrei()) Schritte.wegLaden('', beratung); } // ohne eigene Wahl: Beratungsmodus „Alles auf einer Seite“, sonst Frage für Frage
@@ -945,6 +948,8 @@
     lang = c;
     try { localStorage.setItem('lotse-lang', c); } catch (e) {}
     Store.set('lotse.lang', c);
+    // Meldungen der Vorgänge (z. B. „Die PIN-Sperre ist an …“) stehen in der alten Sprache: nicht in die neue mitnehmen (Zufallsreisen 13.12.2026, voll 20269132)
+    ['vgMsg', 'vgMsgS'].forEach(function (id) { var m = $(id); if (m) m.textContent = ''; });
     var teilweise = !!nutzer && typeof window.requestIdleCallback === 'function';
     applyLang(teilweise);
     if (ohneFokus) return;
@@ -1087,12 +1092,6 @@
     $('lang').addEventListener('change', function () { setLang($('lang').value, false, true); });
     // Ausstehende Übersetzung (applyLang teilweise) vor jeder Bedienung nachholen
     ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (langRest) langNachholen(); }, true); });
-    $('langTop').addEventListener('change', function () {
-      var v = $('langTop').value, es = v === 'de-einfach';
-      if (es || (v === 'de' && einfachSprache)) { einfachSprache = es; Store.set('lotse.einfachSprache', es ? '1' : '0'); }
-      setLang(es ? 'de' : v, false, true);
-      var k = $('langTop'); if (k) k.focus({ preventScroll: true });
-    });
     if ($('sc-take')) $('sc-take').addEventListener('click', function () { runNative(); });
     if ($('sc-local')) $('sc-local').addEventListener('click', function () { runLocal(true); });
     if ($('sc-pasteBtn')) $('sc-pasteBtn').addEventListener('click', function () { var b = $('sc-pasteBox'); b.hidden = !b.hidden; $('sc-pasteBtn').setAttribute('aria-expanded', String(!b.hidden)); if (!b.hidden) $('sc-text').focus(); });
@@ -3446,7 +3445,72 @@
   document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('#einfachBtn, .einfach-start')) esUmschalten(!esModus); }); // .einfach-start: Link auf der ersten Frage (src/schritte.js)
   Store.get('lotse.einfachSprache', function (v) { if (v === '1') einfacheSpracheSetzen(true, false); });
   Store.get('lotse.deNetz', function (v) { if (v === '0') deNetzSetzen(false, false); });
-  Store.get('lotse.beratung', function (v) { if (v === '1') beratungSetzen(true, false); });
+  // Gespeicherter Beratungsmodus: erst einschalten, wenn die gespeicherte Profi-Lizenz geprüft und gültig ist (fachPruefen); sonst aus
+  var beratungGemerkt = false, fachFreiWar = false, rsAnsicht = false;
+  Store.get('lotse.rsAnsicht', function (v) { if (v === '1') { rsAnsicht = true; fachPruefen(); } }); // vor lotse.beratung lesen
+  Store.get('lotse.beratung', function (v) { if (v === '1') { beratungGemerkt = true; fachPruefen(); } });
+  // ----- Ansicht für Ratsuchende (Entscheidung David 13.12.2026): Beratungsmodus und alles für Berater nur mit gültiger Profi-Lizenz -----
+  // Ohne Lizenz: keine Zeile „Für Fachkräfte“, kein Regler, keine Suchtreffer dazu; „Über die App“ hat nur den kleinen Link „Lizenz einlesen“,
+  // der die Unterseite mit dem Einlesen öffnet. Lizenz entfernt, abgelaufen oder Uhr zurückgestellt: Beratungsmodus aus (gespeichert).
+  // SoLo Pflege & Rente: Lizenz schaltet nur den Beratungsmodus frei; die volle Bescheid-Auswertung bleibt dort aus (Fund 6, 12.12.2026,
+  // erweiterungen/profi.js aktiv). Test: test/test-ansicht-ratsuchende.js [ansicht-rs].
+  // Knopf „Ansicht für Ratsuchende zeigen“ (rsAnsicht, gespeichert in lotse.rsAnsicht): mit Lizenz sieht die App aus wie ohne Lizenz; der
+  // Beratungsmodus bleibt gemerkt. Einziger Unterschied: unten in den Einstellungen „Zurück zur Beratungsansicht“ (mit PIN, wenn eine gesetzt ist);
+  // der Link „Lizenz einlesen“ fehlt dafür (sonst ließe sich die Lizenz sehen oder entfernen). Test [ansicht-rs-knopf].
+  function lizenzFrei() { return !!(window.SoloProfi && window.SoloProfi.frei && window.SoloProfi.frei()); }
+  function fachFrei() { return !rsAnsicht && lizenzFrei(); }
+  function fachPruefen() {
+    var geladen = !!(window.SoloProfi && window.SoloProfi.geladen && window.SoloProfi.geladen());
+    if (rsAnsicht && geladen && !lizenzFrei()) { rsAnsicht = false; Store.set('lotse.rsAnsicht', '0'); } // Lizenz weg: nichts mehr zum Zurückkehren
+    var frei = fachFrei();
+    var z = document.querySelector('#einstListe [data-seite="fach"]'); if (z && z.closest('li')) z.closest('li').hidden = !frei;
+    if ($('setFach')) $('setFach').hidden = !frei;
+    if ($('fachLizenzZeile')) $('fachLizenzZeile').hidden = frei || rsAnsicht;
+    if ($('rsZurueckZeile')) { $('rsZurueckZeile').hidden = !rsAnsicht; if (!rsAnsicht) rsPinZu(); }
+    if (frei && beratungGemerkt) { beratungGemerkt = false; if (!beratung) beratungSetzen(true, false); }
+    else if (!frei && beratung) { if (rsAnsicht) { beratungGemerkt = true; beratungSetzen(false, false); } else beratungSetzen(false, true); }
+    else if (!frei && beratungGemerkt && geladen && !rsAnsicht) { beratungGemerkt = false; Store.set('lotse.beratung', '0'); }
+    if (fachFreiWar !== frei) { fachFreiWar = frei; if (window.Suche && Suche.sprache) Suche.sprache(); if ($('loeschListe') && tresor && tresor.bereit && tresor.bereit()) vgRender(); }
+    bandZeigen();
+    einstStatus();
+  }
+  // Band „Beratungsmodus · Stelle“ und Hilfe für Fachkräfte: nur im Beratungsmodus mit gültiger Lizenz (nie in der Ansicht für Ratsuchende)
+  function bandZeigen() {
+    var an = !!(beratung && fachFrei()), b = $('beratungBand');
+    if (b) {
+      b.hidden = !an;
+      var st = an && window.SoloProfi ? String(window.SoloProfi.status().stelle || '').trim() : '';
+      if ($('beratungBandT')) $('beratungBandT').textContent = an ? t('set.beratung.label') + (st ? ' · ' + st : '') : '';
+    }
+    if ($('hilfeBerTeil')) $('hilfeBerTeil').hidden = !an;
+  }
+  function rsSetzen(an) {
+    if (an && !lizenzFrei()) return;
+    rsAnsicht = !!an; Store.set('lotse.rsAnsicht', rsAnsicht ? '1' : '0');
+    if (rsAnsicht && beratung) { beratungGemerkt = true; beratungSetzen(false, false); }
+    if (!rsAnsicht) Store.get('lotse.beratung', function (v) { if (v === '1') beratungGemerkt = true; });
+    fachPruefen();
+    if (rsAnsicht) { usZeigen('einst', '', false); zeigeAnsicht('start', true); }
+  }
+  function rsPinZu() { var f = $('rsPinForm'); if (f) { f.hidden = true; $('rsPin').value = ''; $('rsPinMsg').textContent = ''; } }
+  if ($('rsAnBtn')) $('rsAnBtn').addEventListener('click', function () { rsSetzen(true); });
+  if ($('rsAnBand')) $('rsAnBand').addEventListener('click', function () { rsSetzen(true); });
+  if ($('rsZurueck')) $('rsZurueck').addEventListener('click', function () {
+    if (!(tresor && tresor.bereit && tresor.bereit() && tresor.pinAn())) { rsSetzen(false); return; }
+    var f = $('rsPinForm'); f.hidden = !f.hidden; if (!f.hidden) $('rsPin').focus();
+  });
+  if ($('rsPinForm')) $('rsPinForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = $('rsPin').value; $('rsPinOk').disabled = true;
+    tresor.pinPruefen(p).then(function (ok) {
+      $('rsPinOk').disabled = false;
+      if (ok) { rsPinZu(); rsSetzen(false); return; }
+      $('rsPin').value = ''; $('rsPinMsg').textContent = t('rs.pinFalsch'); $('rsPin').focus();
+    });
+  });
+  document.addEventListener('soloprofi', fachPruefen); // erweiterungen/profi.js meldet jede Änderung der Lizenz (auch „gespeicherte Lizenz geprüft“)
+  setTimeout(fachPruefen, 0);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) fachPruefen(); }); // Lizenz über Nacht abgelaufen
   if (window.Ausziehen && Ausziehen.beratungAbfrage) Ausziehen.beratungAbfrage(function () { return beratung; }); // „Ich ziehe aus“: Paragrafen nur im Beratungsmodus
   // ----- Leistungs-Check: Weg wählen (Schritt für Schritt oder Alles auf einer Seite), Modul src/schritte.js -----
   // Beide Wege schreiben in denselben Zustand (state). Die Wahl gilt pro Gerät (lotse.checkWeg, nicht im Vorgang).
@@ -4434,7 +4498,7 @@
     // test/pruefbibliothek/inhalte-technik.js [pb-loeschen], Liste BLEIBT): außer diesen Einstellungen geht jeder lotse-Schlüssel – Merker,
     // Hinweise, Erinnerungen samt Enddaten (lotse.fristPushTage, Vertriebsreife 12.12.2026 Fund 8), Bildschirmfoto-Erlaubnis und Profi-Lizenz.
     if (alle) {
-      ['lotse.fristTag', 'lotse.fristen', 'lotse.ack', 'lotse.umfangHinweis', 'lotse.fotosErlaubt', 'lotse.profiZeit'].forEach(function (k) { StoreRoh.remove(k); });
+      ['lotse.fristTag', 'lotse.fristen', 'lotse.ack', 'lotse.umfangHinweis', 'lotse.fotosErlaubt', 'lotse.profiZeit', 'lotse.rsAnsicht'].forEach(function (k) { StoreRoh.remove(k); });
       if (window.FristenOrdner && FristenOrdner.zuruecksetzen) FristenOrdner.zuruecksetzen(); else ['lotse.fristHinweis', 'lotse.fristPush', 'lotse.fristPushTage'].forEach(function (k) { StoreRoh.remove(k); });
       if (window.SoloProfi && window.SoloProfi.entfernen) window.SoloProfi.entfernen(); else StoreRoh.remove('lotse.profi');
       fotosErlaubt = false; schutzAnwenden();
@@ -4494,8 +4558,7 @@
     var bereit = tresor.bereit(), liste = tresor.liste(), a = tresor.aktiv();
     var g = $('setHaushalte'), alt = document.activeElement && document.activeElement.id, msgAlt = $('vgMsg') ? $('vgMsg').textContent : '';
     var gs = $('setSicher'); gs.innerHTML = ''; // Sicherheit und Daten (Einstellungen): automatisch löschen, PIN, alle löschen
-    g.innerHTML = ''; g.hidden = !bereit || !vgSicht(liste); if ($('vgSicherP')) $('vgSicherP').hidden = !bereit;
-    if (aktAnsicht === 'ordner') ordnerRender();
+    g.innerHTML = ''; g.hidden = !bereit || !vgSicht(liste);    if (aktAnsicht === 'ordner') ordnerRender();
     if (!bereit) return;
     var mehrere = liste.length > 1;
     if (!mehrere) vgBearb = false;
@@ -4566,10 +4629,15 @@
       ul.appendChild(li);
     });
     // „+ Neuen Vorgang anlegen“: öffnet ein kleines Feld für den Namen
-    var pl = vgEl('li', 'vg-plus-li');
-    var pb = vgEl('button', 'vg-zeile vg-plus'); pb.type = 'button'; pb.id = 'vgPlus'; pb.setAttribute('aria-expanded', String(vgFormAuf));
-    pb.appendChild(vgEl('span', 'vg-kreis', '+')).setAttribute('aria-hidden', 'true');
-    pb.appendChild(vgEl('span', 'vg-txt')).appendChild(vgEl('b', null, t('vg.plus'))); // immer gleich benannt (Vertriebsreife-Prüfung 13.12.2026)
+    // Ratsuchende (kein Beratungsmodus) mit einem Vorgang: ein Vorgang ist der Standard, „Neuen Vorgang anlegen“ nur als kleiner Link unten
+    // (Entscheidung David 13.12.2026; Test [ansicht-rs]). Mehrere Vorgänge oder Beratungsmodus: Liste und Verwalten wie bisher.
+    var klein = !mehrere && !beratung;
+    var pl = vgEl('li', 'vg-plus-li' + (klein ? ' vg-plus-klein' : ''));
+    var pb = vgEl('button', klein ? 'linkbtn small vg-plus' : 'vg-zeile vg-plus'); pb.type = 'button'; pb.id = 'vgPlus'; pb.setAttribute('aria-expanded', String(vgFormAuf));
+    if (klein) pb.textContent = t('vg.plus'); else {
+      pb.appendChild(vgEl('span', 'vg-kreis', '+')).setAttribute('aria-hidden', 'true');
+      pb.appendChild(vgEl('span', 'vg-txt')).appendChild(vgEl('b', null, t('vg.plus'))); // immer gleich benannt (Vertriebsreife-Prüfung 13.12.2026)
+    }
     pb.addEventListener('click', function () { vgFormAuf = !vgFormAuf; vgRender(); var f = vgFormAuf ? $('vgNameNeu') : $('vgPlus'); if (f) f.focus(); });
     pl.appendChild(pb);
     if (vgFormAuf) {
@@ -4585,10 +4653,8 @@
     ul.appendChild(pl);
     g.appendChild(ul); g.appendChild(msg);
     vgAngebot(g, liste);
-    var zs = vgEl('button', 'linkbtn small', t('vg.zuSicher')); zs.type = 'button'; zs.id = 'vgZuSicher';
-    zs.addEventListener('click', function () { herkunft = {}; zeigeAnsicht('einst', false); usZeigen('einst', 'sicher', true); });
-    var zsP = $('vgSicherP'); // ganz unten in „Mein Ordner“ (nach „Von der Beratung bekommen“)
-    if (zsP) { zsP.innerHTML = ''; zsP.appendChild(zs); } else g.appendChild(vgEl('p', 'vg-sicher')).appendChild(zs);
+    // Kein Link „PIN-Sperre und automatisch löschen“ mehr in „Mein Ordner“ (Entscheidung David 13.12.2026: „es reicht bei Einstellungen“);
+    // beides bleibt unter Einstellungen → „Sicherheit und Daten“. Test: test/test-ansicht-ratsuchende.js [ansicht-rs].
     var msgS = vgEl('p', 'msg', msgAlt); msgS.id = 'vgMsgS'; msgS.setAttribute('role', 'status');
     g = gs; // ab hier: Unterseite „Sicherheit und Daten“ – je Funktion eine Zeile im Aussehen der Schalter, Erklärungen unter „Mehr dazu“
     // Verschlüsselung auf dem Gerät (src/geraet.js): nur Anzeige, kein Schalter (immer an, wo das Gerät es kann)
@@ -4665,7 +4731,7 @@
       li.appendChild(b); ll.appendChild(li);
     };
     lz('clear2', loeschEinsTitel(a), t('l.einsKurz'), function () { vgLoeschen(a.id, $('loeschMsg')); }, loeschWas());
-    lz('vgAlle', t('l.alle'), t('l.alleWas') + (VAR_PFLEGE ? '' : ' ' + t('l.alleWasProfi')), function () { angabenLoeschen(true); vgFormAuf = false; vgBearb = false; $('loeschMsg').textContent = t('l.okAlle'); var h = $('h-sicher'); if (h) h.focus(); });
+    lz('vgAlle', t('l.alle'), t('l.alleWas') + (fachFrei() ? ' ' + t('l.alleWasProfi') : ''), function () { angabenLoeschen(true); vgFormAuf = false; vgBearb = false; $('loeschMsg').textContent = t('l.okAlle'); var h = $('h-sicher'); if (h) h.focus(); });
     if (alt && $(alt) && alt !== 'vgMsg' && alt !== 'vgMsgS') { try { $(alt).focus({ preventScroll: true }); } catch (e) {} }
     else if (!$('es-sicher').hidden && (!document.activeElement || document.activeElement === document.body)) { var hs = $('h-sicher'); hs.tabIndex = -1; hs.focus({ preventScroll: true }); } // Knopf neu gezeichnet: Fokus auf die Überschrift
   }
@@ -4813,7 +4879,8 @@
     try { window.scrollTo(0, 0); } catch (e) {}
     var ziel;
     if (seite) { var u = $('v-' + a).querySelector('.unterseite[data-seite="' + seite + '"]'); ziel = u && u.querySelector('h2, h3'); usVon = document.activeElement; }
-    else ziel = (a === 'einst' && war && document.querySelector('#einstListe .zeile[data-seite="' + war + '"]')) || (usVon && document.body.contains(usVon) && !usVon.closest('[hidden]') ? usVon : liste.querySelector('h2'));
+    // Zurück: Fokus auf die Zeile der Unterseite; ohne Lizenz fehlt die Zeile „Für Fachkräfte“ (Link kam aus „Über die App“) → Zeile „Über die App“
+    else ziel = (a === 'einst' && war && document.querySelector('#einstListe li:not([hidden]) > .zeile[data-seite="' + war + '"]')) || (a === 'einst' && war === 'fach' && document.querySelector('#einstListe .zeile[data-seite="about"]')) || (usVon && document.body.contains(usVon) && !usVon.closest('[hidden]') ? usVon : liste.querySelector('h2'));
     if (ziel) { if (!/^(BUTTON|A|INPUT|SELECT)$/.test(ziel.tagName)) ziel.setAttribute('tabindex', '-1'); ziel.focus({ preventScroll: true }); }
   }
   // Einstellungen: eine Zeile Status je Bereich
@@ -5678,6 +5745,8 @@
   }); });
   // Einstellungen und Mein Ordner: Zeilen öffnen Unterseiten, „← Zurück“ führt zur Liste (usZeigen, siehe Vorgänge)
   document.querySelectorAll('#einstListe .zeile').forEach(function (b) { b.addEventListener('click', function () { usZeigen('einst', b.getAttribute('data-seite'), true); }); });
+  // „Über die App“ → „Für Fachkräfte: Lizenz einlesen“: dieselbe Unterseite, ohne Lizenz nur mit dem Einlesen (fachPruefen blendet #setFach aus)
+  if ($('fachLizenzBtn')) $('fachLizenzBtn').addEventListener('click', function () { usZeigen('einst', 'fach', true); });
   // Hell, Dunkel oder wie das Gerät: nur das Attribut data-theme (Farben im :root) und die Speicherung
   function themaSetzen(w, speichern) {
     if (w === 'light' || w === 'dark') document.documentElement.setAttribute('data-theme', w); else { w = ''; document.documentElement.removeAttribute('data-theme'); }
@@ -5890,6 +5959,7 @@
     else if (id === 'ausziehen' || k[0] === 'a') { $('goAusziehen').click(); if (k[0] === 'a' && window.Ausziehen) Ausziehen.oeffnen(x); }
     else if (id === 'mappe') { oeffneVon('leistungen', true); var mk = $('mappeMake'); if (mk && !mk.closest('[hidden]')) { try { mk.scrollIntoView({ block: 'center' }); } catch (e) {} mk.focus({ preventScroll: true }); } } // Knopf zur Antragsmappe unter dem Ergebnis (ohne Ergebnis: der Hilfen-Check)
     else if (id === 'einst' || id === 'ordner') { usZeigen(id, '', false); zeigeAnsicht(id, true); }
+    else if (id === 'e-sprache') { zeigeAnsicht('einst', false); usZeigen('einst', 'anzeige', true); var ls = $('lang'); if (ls) { try { ls.scrollIntoView({ block: 'center' }); } catch (x4) {} ls.focus({ preventScroll: true }); } } // Sprache: direkt ins Sprachfeld
     else if (k[0] === 'e') { zeigeAnsicht('einst', false); usZeigen('einst', x, true); }
     else if (id === 'o-import') { usZeigen('ordner', '', false); zeigeAnsicht('ordner', false); var ki = $('kwImport'); if (ki) { ki.open = true; try { ki.scrollIntoView({ block: 'start' }); } catch (x3) {} var ks = ki.querySelector('summary'); if (ks) ks.focus({ preventScroll: true }); } } // „Von der Beratung bekommen“
     else if (id === 'o-fristen') { zeigeAnsicht('ordner', false); usZeigen('ordner', 'fristen', true); }
@@ -5899,9 +5969,11 @@
   var ORDNER_SUCHE = { 'o-fristen': 'fristen', 'o-ergebnis': 'ergebnis' }; // Suchziele (src/suche.js), die zu einem Ordner-Teil gehören
   if (window.Bausteine) Bausteine.init({ t: t }); // Fehler-Muster, große Schrift, Hilfe an fester Stelle (src/bausteine.js)
   if (window.Suche) {
-    Suche.init({ t: t, lang: function () { return lang; }, schluessel: function () { return lang + (lang === 'de' && einfachSprache ? '-e' : ''); },
+    var sucheErlaubt = VAR_PFLEGE ? varZiel : BEREICHE_AUS.length || ORDNER_TEILE ? function (id) { return !bereichTeil('suche', id) && !(ORDNER_SUCHE[id] && !ordnerTeil(ORDNER_SUCHE[id])); } : null; // Umfang: keine Treffer in ausgeblendeten Bereichen und Ordner-Teilen
+    Suche.init({ t: t, lang: function () { return lang; }, schluessel: function () { return lang + (lang === 'de' && einfachSprache ? '-e' : '') + (fachFrei() ? '-p' : ''); },
       titel: function (z) { return sucheTitel(z, false); }, titelDe: function (z) { return sucheTitel(z, true); },
-      gehe: sucheGehe, check: function () { sucheGehe('check'); }, erlaubt: VAR_PFLEGE ? varZiel : BEREICHE_AUS.length || ORDNER_TEILE ? function (id) { return !bereichTeil('suche', id) && !(ORDNER_SUCHE[id] && !ordnerTeil(ORDNER_SUCHE[id])); } : null }); // Umfang: keine Treffer in ausgeblendeten Bereichen und Ordner-Teilen
+      gehe: sucheGehe, check: function () { sucheGehe('check'); },
+      erlaubt: function (id) { return (id !== 'e-fach' || fachFrei()) && (!sucheErlaubt || sucheErlaubt(id)); } }); // „Für Fachkräfte“ nur mit gültiger Profi-Lizenz
     Suche.sprache();
   }
   if (window.Klient) {
@@ -5981,11 +6053,8 @@
     if (liz) b.removeAttribute('aria-disabled'); else b.setAttribute('aria-disabled', 'true');
     tx.textContent = '';
     if (!liz && st.gueltig && !beratung) tx.textContent = t('kb.gs.beratung');
-    else if (!liz) { // ohne Lizenz: ausgegraut, Hinweis und Kontakt wie bei der Profi-Lizenz
-      tx.appendChild(document.createTextNode(t('kb.gs.lizenz')));
-      var kl = window.SoloProfi ? window.SoloProfi.kontaktLink() : '';
-      if (kl) { var a = document.createElement('a'); a.href = kl; a.id = 'zsKontakt'; a.textContent = window.SoloProfi.tx('pl.kontakt'); tx.appendChild(document.createTextNode(' ')); tx.appendChild(a); }
-    } else tx.textContent = t('kb.gs.t') + (lang === 'de' ? ' ' + t('kb.gs.nurFremd') : '');
+    else if (!liz) tx.textContent = t('kb.gs.lizenz'); // Lizenz gerade nicht aktiv (z. B. Uhr zurückgestellt); ohne Lizenz ist der ganze Bereich ausgeblendet (fachPruefen)
+    else tx.textContent = t('kb.gs.t') + (lang === 'de' ? ' ' + t('kb.gs.nurFremd') : '');
     schalterText();
   }
   function zsNeu() {
@@ -6145,9 +6214,8 @@
     // Einstellungen: „Für Fachkräfte“ ans Ende (Senioren-Prüfung Punkt 19: nicht aus Versehen einschalten)
     var fach = document.querySelector('#einstListe [data-seite="fach"]');
     if (fach && fach.closest('li')) { var li = fach.closest('li'); li.parentNode.appendChild(li); }
-    // Profi-Lizenz: Einlesen gibt es in SoLo Pflege & Rente nicht (Vertriebsreife-Prüfung 12.12.2026, Fund 6; Bescheid-Auswertung mit Begründung
-    // ist dort bewusst nicht vorgesehen). Das Feld bleibt im Dokument (erweiterungen/profi.js baut es), ist aber nie sichtbar.
-    if ($('profiLizenz')) { $('profiLizenz').hidden = true; $('profiLizenz').classList.add('var-aus'); }
+    // Profi-Lizenz in SoLo Pflege & Rente (seit 13.12.2026): nur für den Beratungsmodus; die Bescheid-Auswertung mit Begründung bleibt dort
+    // bewusst aus (Vertriebsreife-Prüfung 12.12.2026, Fund 6; erweiterungen/profi.js aktiv() ist in Pflege immer falsch).
     // Lupe auf der Startseite mit Wort „Suchen“ (Symbole beschriften, Punkt 21)
     if ($('suLupeStart') && !$('suLupeStart').querySelector('.var-lupe-t')) { var lt = document.createElement('span'); lt.className = 'var-lupe-t'; lt.setAttribute('data-t', 'su.suchen'); lt.textContent = t('su.suchen'); $('suLupeStart').appendChild(lt); }
     // Telefonnummern zum Antippen (tel:-Links), auch in später gezeichneten Seiten

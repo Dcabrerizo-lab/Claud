@@ -5,13 +5,14 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const I18N = require('../dist/i18n.js');
 const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const { testLizenzen, webcrypto } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x || ''); } else console.log('ok  ', n); };
 
-function app(store) {
+function app(store, h) {
   const errors = [];
-  const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
+  const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + (h || html) + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://example.org/#leistungen',
     beforeParse(w) {
       w.__SOLO_TEST__ = true;
@@ -19,6 +20,7 @@ function app(store) {
       w.HTMLElement.prototype.scrollIntoView = function () {};
       w.scrollTo = function () {};
       Object.defineProperty(w.navigator, 'languages', { value: ['de-DE', 'de'], configurable: true });
+      Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
       Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } }, configurable: true });
     }
   });
@@ -80,8 +82,10 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Zurück zu Frage für Frage (Chip im Formular): erste Frage, Schalter aus', A.frage() === L['sf.q.adults'] && A.appEl.classList.contains('sf-an') && store['lotse.checkWeg'] === 'schritt' && A.$('sfAllesBtn').getAttribute('aria-checked') === 'false');
 
   // Beratungsmodus ohne eigene Wahl: gleich „Alles auf einer Seite“
-  const sb = { 'lotse.beratung': '1' };
-  const B = app(sb);
+  const TL = await testLizenzen();
+  const sb = { 'lotse.beratung': '1', 'lotse.profi': TL.gueltig };
+  const B = app(sb, TL.html(html));
+  for (let i = 0; i < 150 && !B.w.SoloBeratung.an(); i++) await new Promise((r) => setTimeout(r, 20));
   check('Beratungsmodus: Standard „Alles auf einer Seite“ ohne Auswahl', !B.$('sfWahlSchritt') && !B.appEl.classList.contains('sf-an') && B.$('sfAllesBtn').getAttribute('aria-checked') === 'true');
 
   // ---------- 2. Kurzer Kern: Allein, ohne Kinder, Miete, Lohn ----------

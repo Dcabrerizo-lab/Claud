@@ -361,8 +361,15 @@
      {
       "id": "",
       "tag": "button",
-      "text": "Für Fachkräfte Beratungsmodus: Aus ›",
-      "tk": "set.fach.h",
+      "text": "Über die App",
+      "tk": "set.about.h",
+      "nr": 0
+     },
+     {
+      "id": "fachLizenzBtn",
+      "tag": "button",
+      "text": "Für Fachkräfte: Lizenz einlesen",
+      "tk": "pl.einlesenLink",
       "nr": 0
      }
     ]
@@ -1292,8 +1299,15 @@
      {
       "id": "",
       "tag": "button",
-      "text": "Für Fachkräfte Beratungsmodus: Aus ›",
-      "tk": "set.fach.h",
+      "text": "Über die App",
+      "tk": "set.about.h",
+      "nr": 0
+     },
+     {
+      "id": "fachLizenzBtn",
+      "tag": "button",
+      "text": "Für Fachkräfte: Lizenz einlesen",
+      "tk": "pl.einlesenLink",
       "nr": 0
      }
     ]
@@ -2889,15 +2903,15 @@
      {
       "id": "",
       "tag": "button",
-      "text": "Mein Ordner",
-      "tk": "nav.ordner",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
       "nr": 0
      },
      {
-      "id": "vgZuSicher",
+      "id": "",
       "tag": "button",
-      "text": "PIN-Sperre und automatisch löschen",
-      "tk": "",
+      "text": "Sicherheit und Daten",
+      "tk": "set.sicher.h",
       "nr": 0
      }
     ]
@@ -2972,8 +2986,15 @@
      {
       "id": "",
       "tag": "button",
-      "text": "Für Fachkräfte Beratungsmodus: Aus ›",
-      "tk": "set.fach.h",
+      "text": "Über die App",
+      "tk": "set.about.h",
+      "nr": 0
+     },
+     {
+      "id": "fachLizenzBtn",
+      "tag": "button",
+      "text": "Für Fachkräfte: Lizenz einlesen",
+      "tk": "pl.einlesenLink",
       "nr": 0
      }
     ]

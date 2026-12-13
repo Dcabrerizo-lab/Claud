@@ -1790,6 +1790,50 @@
    "stufe": 1
   },
   {
+   "id": "be-engines",
+   "bereich": "Bedienung",
+   "pruefung": "Alle Seiten und Haupt-Abläufe aller drei Fassungen zusätzlich in WebKit (Technik der iPhone-App) und Firefox: jede Seite erreichbar ohne Fehler, Check → Ergebnis → Antragsmappe → Brief „Text einfügen“ → Frist → Mein Ordner → Weitergabe senden und empfangen → Beratungsmodus (Issue „pruefung-engines“)",
+   "herkunft": "Qualitätstor Punkt 7 (CLAUDE.md, Auftrag David 13.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-browser-engines.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung an App-Dateien (eigener Check, nicht Pflicht), sonntags",
+   "label": "pruefung-engines",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-layout",
+   "bereich": "Bedienung",
+   "pruefung": "Layout-Wächter: jede Seite × Handy/Tablet/PC (360/768/1280 px) × Schrift 100/200 % × Deutsch/Arabisch – keine Überlappung (Knöpfe und Text), kein abgeschnittener oder auslaufender Text, Knöpfe groß genug (44 px, Pflege 48), kein seitliches Scrollen, nichts unter festen Leisten, keine Schrift unter der kleinsten Stufe (Issue „pruefung-layout“)",
+   "herkunft": "Qualitätstor Punkt 8 (CLAUDE.md, Auftrag David 13.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-layout-waechter.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Oberflächen-Änderung (eigener Check, nicht Pflicht), sonntags",
+   "label": "pruefung-layout",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-trennstellen",
    "bereich": "Bedienung",
    "pruefung": "Lange deutsche Wörter in Überschriften, Kartentiteln und Aufklappern brechen nur mit Trennstrich um (weiche Trennstellen an Wortfugen, nie zweideutig oder falsch); tools/bildvergleich.js unterscheidet Trennung mit Strich (&shy;, hyphens: auto) von Notumbruch ohne Strich",
@@ -2814,6 +2858,27 @@
    "stufe": 1
   },
   {
+   "id": "ts-android-alt",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Ältere und günstige Android-Handys im Emulator: kleinste unterstützte Version (Android 7, API 24) und Android 9, kleiner Bildschirm 720×1280, 2 GB Speicher – Start, Leistungs-Check mit Beispiel, Ergebnis, Mein Ordner, Weitergabe als Datei; ohne Absturz, Speichermangel, JavaScript-Fehler und seitliches Scrollen (Issue „pruefung-android-alt“)",
+   "herkunft": "Qualitätstor Punkt 13 (CLAUDE.md, Auftrag David 13.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "workflow:android-alt.yml#android-alt"
+   ],
+   "fassungen": [
+    "start",
+    "pflege"
+   ],
+   "turnus": "sonntags, von Hand vor jeder Version",
+   "label": "pruefung-android-alt",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "ts-ios",
    "bereich": "Technik/Sicherheit",
    "pruefung": "iOS-App baut im Simulator",
@@ -3816,6 +3881,114 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "qt-zufallsreisen",
+   "bereich": "Bedienung",
+   "pruefung": "Zufallsreisen mit Prüfregeln: die App wird tausendfach zufällig, aber nachstellbar bedient (Knöpfe, Felder, Sprache mitten im Ablauf inkl. Arabisch, Zurück, Vorgang anlegen/wechseln/kopieren/löschen mit Rückgängig, Beratungsmodus, App-PIN, Einfache Sprache, große Schrift, Neustart); nach jedem Schritt: keine Skriptfehler, keine Daten verloren, nichts aus einem anderen Vorgang sichtbar, keine Textschlüssel oder deutschen Reste in anderer Sprache, überall ein Weg zurück, keine leere Seite",
+   "herkunft": "Qualitätstor Punkt 9 (CLAUDE.md, David 13.12.2026); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); sonntags groß in mutation-ablaeufe.yml",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-zufallsreisen.js",
+    "workflow:mutation-ablaeufe.yml#zufallsreisen-gross"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "qt-grundregeln",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Grundregeln über Zufallsfälle: Ergebnis (Leistung, Einstufung, Beträge) in jeder Sprache gleich; ganzer Vorgang durch die Weitergabe hin und zurück unverändert; Bescheid = eigene Rechnung ergibt nie eine Abweichung, ein gekürzter Betrag immer eine; jeder Widerspruch hat Bescheiddatum, Empfänger, Absender, Datum und nie eine leere Begründungsliste",
+   "herkunft": "Qualitätstor (CLAUDE.md, „Prozessketten statt nur Bausteine“, David 13.12.2026); Regeltests bei jeder Änderung (test/listen/regeln.txt); sonntags groß in mutation-ablaeufe.yml. Teil (c) Bescheid-Prüfung scharf seit dem Merge von claude/kette-bescheid",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-grundregeln.js",
+    "workflow:mutation-ablaeufe.yml#grundregeln-gross"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "qt-mutation-ablaeufe",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden (Ziel über 90 %)",
+   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "workflow:mutation-ablaeufe.yml#mutation"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
+    "pflege"
+   ],
+   "turnus": "sonntags",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Messung läuft automatisch (Issue pruefung-mutation-ablaeufe bei Quote unter 90 %). Überlebende Fehler in neue Ablauf-Tests umsetzen (oder als gleichwertig begründen) macht Claude."
+  },
+  {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Entscheidung David 13.12.2026 (Ansicht für Ratsuchende)",
+   "id": "ui-ansicht-ratsuchende",
+   "bereich": "Bedienung",
+   "pruefung": "Ohne gültige Profi-Lizenz nichts für Berater sichtbar oder erreichbar (Regler, Zeile „Für Fachkräfte“, Suche, Adresse, Tastatur, Ordner-Hinweise), gespeicherter Beratungsmodus aus; kleiner Link „Lizenz einlesen“ in „Über die App“; mit Lizenz Zeile und Regler, entfernen/abgelaufen/fremd → aus; kein Anfrage-Link; „Mein Ordner“ in allen Fassungen, ein Vorgang ohne Liste; Sprache nur in den Einstellungen und über die Suche",
+   "test": [
+    "test/test-ansicht-ratsuchende.js#ansicht-rs"
+   ]
+  },
+  {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Entscheidung David 13.12.2026 (Ansicht für Ratsuchende, Ergänzung)",
+   "id": "ui-ansicht-rs-knopf",
+   "bereich": "Bedienung",
+   "pruefung": "Knopf „Ansicht für Ratsuchende zeigen“: nichts für Berater sichtbar, keine Namen anderer Vorgänge, bleibt nach Neustart; Rückweg „Zurück zur Beratungsansicht“ mit PIN (falsche PIN bleibt); Band „Beratungsmodus · Stelle“ und Hilfe für Fachkräfte nur im Beratungsmodus mit Lizenz",
+   "test": [
+    "test/test-ansicht-ratsuchende.js#ansicht-rs-knopf"
+   ]
   },
   {
    "id": "be-ohne-geld",

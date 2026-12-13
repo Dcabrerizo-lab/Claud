@@ -102,10 +102,12 @@ const oeffnePk = async (a) => { a.$('goBriefe').click(); await warte(10); a.$('b
 
     // ---------- Fund 6 und 7: Profi-Lizenz ----------
     if (sie) {
-      const a = app(html, { 'lotse.ack': '1', 'lotse-lang': 'de' }); await warte(60);
-      a.d.querySelector('#appnav [data-ansicht="einst"]').click(); const fz = a.d.querySelector('#einstListe .zeile[data-seite="fach"]'); if (fz) fz.click(); await warte(10);
-      const pl = a.$('profiLizenz');
-      ok(N('[vr-pflege-lizenz] Feld „Profi-Lizenz“ ausgeblendet (auch auf der Seite „Für Fachkräfte“)'), !!pl && pl.hidden && pl.classList.contains('var-aus'));
+      // Seit 13.12.2026 (Entscheidung David, Ansicht für Ratsuchende): Die Lizenz schaltet in Pflege nur den Beratungsmodus frei; die volle
+      // Bescheid-Auswertung bleibt aus (Fund 6: SoloProfi.aktiv() ist in Pflege immer falsch, test/test-ansicht-ratsuchende.js [ansicht-rs])
+      const lp = T.html(html);
+      const a = app(lp, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': T.gueltig }); await warte(60);
+      await bis(() => a.w.SoloBeratung.an());
+      ok(N('[vr-pflege-lizenz] Gültige Lizenz in Pflege: Beratungsmodus ja, volle Bescheid-Auswertung nein (Profi.aktiv falsch)'), a.w.SoloBeratung.an() && a.w.SoloProfi.frei() && !a.w.SoloProfi.aktiv() && a.w.SoloProfi.nummer() === '');
       a.w.close();
     } else {
       const lhtml = T.html(html);
@@ -136,6 +138,8 @@ const oeffnePk = async (a) => { a.$('goBriefe').click(); await warte(10); a.$('b
       ok(N('[vr-lizenz-uhr] Zeitmerker wird nicht zurückgesetzt'), Number(u.mem['lotse.profiZeit']) > Date.now() + 4 * 864e5);
       // Zweitprüfung PR #334 (GELB 2): Datum war versehentlich vorgestellt → Lizenz neu einlesen hebt die Sperre auf
       u.$('plCode').value = T.gueltig; u.klick(u.$('plEinlesen'));
+      // Uhr zurückgestellt galt als ungültig: der Beratungsmodus war aus (13.12.2026) und wird nach dem Einlesen wieder eingeschaltet
+      await bis(() => u.w.SoloProfi.frei()); await warte(10); if (!u.w.SoloBeratung.an()) u.klick(u.$('beratungBtn'));
       ok(N('[vr-lizenz-uhr] Lizenz neu eingelesen: Merker neu, Lizenz wieder aktiv'), await bis(() => u.w.SoloProfi.aktiv()) && Number(u.mem['lotse.profiZeit']) < Date.now() + 60000, u.mem['lotse.profiZeit']);
       u.w.close();
       // Gegenprobe: richtige Uhr, Merker wird gesetzt

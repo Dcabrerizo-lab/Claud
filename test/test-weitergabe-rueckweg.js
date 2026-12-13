@@ -11,6 +11,7 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const nodeCrypto = require('crypto');
+const { testLizenzen, lizenzEinlesen } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const W = require('../src/weitergabe.js');
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x === undefined ? '' : x); } else console.log('ok  ', n); };
@@ -83,6 +84,7 @@ function fristen(n, mitAr) {
 }
 
 (async () => {
+  const TL = await testLizenzen(); Object.keys(HTML).forEach((f) => { HTML[f] = TL.html(HTML[f]); });
   const st0 = await grundStand();
   check('Grundstand: Beispiel-Haushalt gespeichert', st0 && st0.s && st0.s.adults === 2 && +st0.s.miete > 0, st0 && st0.s);
 
@@ -125,7 +127,7 @@ function fristen(n, mitAr) {
     await warte(400); zuCheck(B); await warte(100); B.$('p1').click(); await warte(100); zuOrdner(B); await warte(200);
     const eigen = B.store['lotse.state'];
     zuCheck(B); await warte(100);
-    if (B.$('beratungBtn')) B.$('beratungBtn').click();
+    await lizenzEinlesen(B.w, TL.gueltig); B.$('beratungBtn').click();
     zuOrdner(B); await warte(300);
     const imp = B.$('kwImport');
     check(`[wg-rueckweg] [${fassung}] Beratung: Kasten heißt „Von Ratsuchenden bekommen“, „An meine Beratungsstelle geben“ weg, kein Scan-Knopf ohne Kamera-Erkennung`,
@@ -197,7 +199,7 @@ function fristen(n, mitAr) {
     check('[wg-gross] QR-Code nach Abwählen sichtbar (Version ≤ 25)', await bis(() => G.$('kwAusQr').querySelector('svg')) && +G.$('kwAusQr').querySelector('svg').getAttribute('data-version') <= W.QR_MAX);
     check('[wg-gross] keine Skriptfehler', G.errors.length === 0, G.errors);
     // Richtung Beratung → Klient (ganzer Vorgang): dieselben Teile-Haken
-    zuCheck(G); await warte(100); G.$('beratungBtn').click(); await warte(100);
+    zuCheck(G); await warte(100); await lizenzEinlesen(G.w, TL.gueltig); G.$('beratungBtn').click(); await warte(100);
     G.$('kbOpen').click(); const rv = G.$('kwModus-vorgang'); rv.checked = true; fire(G.w, rv, 'change'); await warte(100);
     check('[wg-gross] Beratung → Klient: ganzer Vorgang mit Teile-Haken', !!G.$('kwV-Teile') && !!G.$('kwV-haushalt'));
     const p3 = await G.w.Klient.qrPruefen();
@@ -225,7 +227,7 @@ function fristen(n, mitAr) {
     const WID = 'Widerspruch gegen den Bescheid vom 01.12.2026\nAktenzeichen 123\nHiermit lege ich Widerspruch ein.\nDie Begründung reiche ich nach.';
     const B = app(fassung, { 'lotse.ack': '1', 'lotse-lang': 'de' });
     await warte(400); await befuellen(B, { name: 'Anna Muster' });
-    zuCheck(B); await warte(100); B.$('beratungBtn').click(); await warte(100);
+    zuCheck(B); await warte(100); await lizenzEinlesen(B.w, TL.gueltig); B.$('beratungBtn').click(); await warte(100);
     // Widerspruch erstellt (Textfeld aus „Brief prüfen“, erweiterungen/vorschau.js) → wird im Vorgang gemerkt
     const ta = B.$('bs-wid-text'); ta.value = WID; ta.hidden = false; fire(B.w, ta, 'input');
     check(`[wg-widerspruch] [${fassung}] Widerspruch wird im Vorgang gemerkt (lotse.schreiben, deutsch, unverändert)`, await bis(() => B.store['lotse.schreiben'] && JSON.parse(B.store['lotse.schreiben']).e[0].text === WID, 3000), B.store['lotse.schreiben']);
@@ -282,7 +284,7 @@ function fristen(n, mitAr) {
     check('[wg-rs-boese] Richtungszeichen werden aus Namen entfernt', W.ohneRichtung('A⁧B‎C⁩') === 'ABC');
     // Herkunft mit fremden Werten: unbekannte Stellen und unsinnige Zahlen werden ignoriert, kein HTML
     const A = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.herkunft': JSON.stringify({ v: 1, von: 'rs', l: '<b>x</b>', datum: '2026-12-13', fremd: [{ id: '__proto__', n: 1 }, { id: 'p', n: 1e9 }, { id: 'fristliste', n: 2 }, { id: '<img>', n: 1 }] }) });
-    await warte(400); zuOrdner(A); await warte(300);
+    await warte(400); await lizenzEinlesen(A.w, TL.gueltig); A.$('beratungBtn').click(); zuOrdner(A); await warte(300); // Hinweis „von Ratsuchenden“ nur im Beratungsmodus
     const hk = A.$('kwHerkunft');
     check('[wg-rs-boese] Herkunft: nur bekannte Stellen mit gültiger Anzahl, keine Sprache bei unbekanntem Code, kein HTML', !hk.hidden && !hk.querySelector('img') && !hk.innerHTML.includes('<b>x') && !A.$('kwHerkunftFremdSprache') && hk.textContent.includes(I18N.voll.de['kw.ft.fristliste'].replace('{n}', '2')) && !hk.textContent.includes(I18N.voll.de['kw.ft.p']), hk.textContent);
     // Name mit HTML und Richtungszeichen beim Empfang

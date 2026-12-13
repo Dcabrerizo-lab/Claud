@@ -1,0 +1,130 @@
+name: Mutationstest Abläufe
+
+# Qualitätstor (CLAUDE.md) Punkt 3 und 9, Auftrag David 13.12.2026:
+#  - mutation: tools/mutation-ablaeufe.js baut kleine Fehler in den Code der Abläufe (Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung,
+#    Widerspruch, Fristen, Vorgänge) und prüft, ob die Ablauf-Tests sie finden. Mutationsquote je Teil; Issue „pruefung-mutation-ablaeufe“,
+#    wenn die Quote unter 90 % liegt (Liste der überlebenden Fehler mit Datei:Zeile im Issue und im Artefakt).
+#  - zufallsreisen-gross: test/test-zufallsreisen.js mit vielen Startwerten und Schritten (bei jeder Änderung laufen 3 × 200 je Fassung in ci.yml).
+#  - grundregeln-gross: test/test-grundregeln.js mit 300 Zufallsfällen je Teil.
+# Läuft sonntags und auf Knopfdruck (Actions → „Mutationstest Abläufe“ → Run workflow). Kostet kein Guthaben (Stufe 1 der Prüfpyramide).
+on:
+  workflow_dispatch:
+    inputs:
+      anzahl:
+        description: 'Zahl der eingebauten Fehler (Stichprobe, 0 = alle)'
+        default: '64'
+  schedule:
+    - cron: '47 4 * * 0'   # sonntags, nach den schweren Tests und der Fallbibliothek
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: mutation-ablaeufe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: Mutationstest Abläufe ${{ matrix.teil }}/4
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Eingebaute Fehler in den Abläufen
+        id: lauf
+        env:
+          SHARD: ${{ matrix.teil }}/4
+          MUT_ANZAHL: ${{ inputs.anzahl || '64' }}
+          MUT_SEED: ${{ github.run_number }}
+          MUT_PARALLEL: '4'
+          MUT_BERICHT: mutation-ablaeufe-${{ matrix.teil }}.md
+        run: |
+          set -o pipefail
+          node tools/mutation-ablaeufe.js | tee mutation-ablaeufe-${{ matrix.teil }}.log
+      - name: Zusammenfassung
+        if: always()
+        run: if [ -f mutation-ablaeufe-${{ matrix.teil }}.md ]; then cat mutation-ablaeufe-${{ matrix.teil }}.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-ablaeufe-${{ matrix.teil }}
+          path: |
+            mutation-ablaeufe-${{ matrix.teil }}.md
+            mutation-ablaeufe-${{ matrix.teil }}.log
+          if-no-files-found: ignore
+
+  zufallsreisen-gross:
+    name: Zufallsreisen groß (${{ matrix.fassung }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        fassung: [voll, start, pflege]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/build.js && UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js
+      - name: Zufallsreisen (8 Startwerte × 1.000 Schritte, Startwert aus der Laufnummer)
+        env:
+          ZUFALLSREISEN_SEEDS: '8'
+          ZUFALLSREISEN_SCHRITTE: '1000'
+          ZUFALLSREISEN_SEED: ${{ github.run_number }}
+        run: node test/test-zufallsreisen.js ${{ matrix.fassung }}
+
+  grundregeln-gross:
+    name: Grundregeln groß
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: node scripts/build.js && UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js
+      - name: Grundregeln (300 Zufallsfälle je Teil)
+        env:
+          GRUNDREGELN_SEED: ${{ github.run_number }}
+        run: node test/test-grundregeln.js 300
+
+  issue:
+    name: Befund melden
+    needs: [mutation, zufallsreisen-gross, grundregeln-gross]
+    if: always() && github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { pattern: 'mutation-ablaeufe-*', merge-multiple: true }
+        continue-on-error: true
+      - name: Issue anlegen, ergänzen oder schließen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          ROT: ${{ needs.mutation.result != 'success' || needs.zufallsreisen-gross.result != 'success' || needs.grundregeln-gross.result != 'success' }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          label=pruefung-mutation-ablaeufe
+          gh label create "$label" --color B60205 --description "Automatische Prüfung: Mutationsquote der Abläufe unter 90 % oder Zufallsreisen/Grundregeln rot" 2>/dev/null || true
+          offen=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          {
+            echo "Mutationstest Abläufe / Zufallsreisen / Grundregeln (Lauf $LAUF)"
+            echo "Ergebnis: Mutation ${{ needs.mutation.result }}, Zufallsreisen ${{ needs.zufallsreisen-gross.result }}, Grundregeln ${{ needs.grundregeln-gross.result }}"
+            echo
+            for f in mutation-ablaeufe-*.md; do [ -f "$f" ] && { head -c 12000 "$f"; echo; }; done
+            echo "Abarbeiten: docs/PRUEFBIBLIOTHEK.md, Abschnitt „Qualitätstor: Zufallsreisen, Grundregeln, Mutationstest Abläufe“."
+          } > issue.md
+          if [ "$ROT" = "true" ]; then
+            if [ -n "$offen" ]; then gh issue edit "$offen" --body-file issue.md; gh issue comment "$offen" --body "Neuer Lauf mit Befund ($(date -u +%d.%m.%Y)): $LAUF"
+            else gh issue create --title "Abläufe: Mutationsquote unter 90 % oder Zufallsreise rot" --label "$label" --body-file issue.md; fi
+          elif [ -n "$offen" ]; then gh issue close "$offen" --comment "Kein Befund mehr ($(date -u +%d.%m.%Y)): $LAUF"; fi

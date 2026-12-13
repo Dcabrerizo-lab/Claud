@@ -6,7 +6,8 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const nodeCrypto = require('crypto');
 const I18N = require('../dist/i18n.js');
-const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+let html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const { testLizenzen, lizenzEinlesen } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const W = require('../src/weitergabe.js');
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x || ''); } else console.log('ok  ', n); };
@@ -42,8 +43,10 @@ const fire = (w, el, type) => el.dispatchEvent(new w.Event(type, { bubbles: true
 const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files', { value: [new FakeFile([text], 'x.solo', { type: 'text/plain' })], configurable: true }); fire(w, input, 'change'); };
 
 (async () => {
+  const TL = await testLizenzen(); html = TL.html(html);
   // ---------- Beraterin: zusammenstellen und weitergeben ----------
   const A = app({}), w = A.w, d = A.d, $ = (id) => d.getElementById(id);
+  await lizenzEinlesen(w, TL.gueltig);
   d.querySelector('#appnav [data-ansicht="start"]').click(); $('goLeistungen').click();
   $('p1').click();
   $('beratungBtn').click();

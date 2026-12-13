@@ -2,7 +2,7 @@
 
 Stand: 08.12.2026. Fertige Texte für **Version 1.11.0** (Markteintritt, Entscheidung David 02.12.2026) und **1.11.1** (Vorlesen entfernt, Entscheidung David 08.12.2026: Satz zum Vorlesen aus Beschreibung und Neuigkeiten aller 13 Sprachen gestrichen). Die Store-App wird mit `UMFANG=start` gebaut
 (siehe `docs/UMFANG-START.md`): nur die Bereiche **„Welche Hilfen stehen mir zu?“** (mit Antrag vorbereiten, „Lohnt sich mehr Arbeit?“, Beratungsstellen),
-**„Ich habe einen Brief bekommen“**, **„Pflege“** und **„Fristen & Anträge“** (Fristen und Meine Anträge). „Geld und Schulden“ (Schulden-Liste, Pfändung/P-Konto,
+**„Ich habe einen Brief bekommen“**, **„Pflege“** und **„Fristen & Anträge“** (Fristen und Meine Anträge; in der App seit 13.12.2026 „Mein Ordner“ – Store-Texte bei der nächsten Version mit David angleichen, Zeichenzahlen und `test/test-store-start.js` beachten). „Geld und Schulden“ (Schulden-Liste, Pfändung/P-Konto,
 Haushaltsplan und Haushaltsbuch, Spartipps, Inkasso), „Ich ziehe aus“ und die Liste gespeicherter Vorgänge sind in dieser Fassung **ausgeblendet**. Die Texte unten versprechen sie nicht.
 
 Deutsch steht in dieser Datei. Die übrigen 12 Sprachen (en, tr, ar, ru, uk, pl, ro, fr, fa, fa-AF, ps, so) stehen fertig in `docs/STORE-START-SPRACHEN.md`.

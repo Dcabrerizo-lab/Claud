@@ -69,4 +69,6 @@ node test/test-ohne-geld.js
 node test/test-kette-check.js
 node test/test-kette-brief.js
 node test/test-kette-pflege.js
+node test/test-zufallsreisen.js
 node test/test-kette-bescheid.js
+node test/test-ansicht-ratsuchende.js

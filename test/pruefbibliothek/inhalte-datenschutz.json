@@ -16,8 +16,7 @@
     { "id": "csv", "verarbeitung": "CSV-Ausgabe (Haushaltsplan, Schulden)", "code": "text/csv", "text": "CSV|Tabelle",
       "nichtFassung": { "pflege": { "grund": "In SoLo Pflege & Rente nicht erreichbar: Haushaltsplan nicht im Paket (scripts/build.js ohne: haushalt), Kachel „Geld“ ausgeblendet, Suche nur „Beratungsstelle finden“ (varZiel), Schulden-Liste wird beim Import nicht übernommen", "datei": "src/app.js", "beleg": "if \\(id === 'geld' \\|\\| /\\^g-/\\.test\\(id\\)\\) return id === 'g-finden';" } } },
     { "id": "drucken", "verarbeitung": "Drucken", "code": "window\\.print\\(|\\bprint\\(\\)", "text": "[Dd]ruck" },
-    { "id": "lizenz", "verarbeitung": "Profi-Lizenz (Datei, auf dem Gerät gespeichert)", "code": "lotse\\.profi", "text": "Lizenz",
-      "nichtFassung": { "pflege": { "grund": "In SoLo Pflege & Rente kein Feld „Profi-Lizenz“ (PR #334, Test test/test-vertriebsreife-app.js [vr-pflege-lizenz])", "datei": "test/test-vertriebsreife-app.js", "beleg": "\\[vr-pflege-lizenz\\] Feld „Profi-Lizenz“ ausgeblendet" } } },
+    { "id": "lizenz", "verarbeitung": "Profi-Lizenz (Datei, auf dem Gerät gespeichert)", "code": "lotse\\.profi", "text": "Lizenz" },
     { "id": "mail", "verarbeitung": "E-Mail-Entwurf (Rückmeldung, Fehler melden)", "code": "mailto:", "text": "E-Mail-Programm|E-Mail-Entwurf|Rückmeldung" },
     { "id": "solodatei", "verarbeitung": "SoLo-Datei (.solo) speichern/öffnen", "code": "\\.solo['\"]", "text": "SoLo-Datei|\\.solo" }
   ]

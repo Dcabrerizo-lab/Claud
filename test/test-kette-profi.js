@@ -120,6 +120,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
     const m2 = { 'lotse.ack': '1', 'lotse.profi': mem['lotse.profi'] };
     const g = K.seite(m2, { html: fassung('voll'), breite });
     await K.warte(80);
+    await K.bis(() => g.w.SoloProfi && g.w.SoloProfi.frei(), 3000); // Beratungsmodus erst, wenn die gespeicherte Lizenz geprüft ist (13.12.2026)
     K.nav(g, 'einst'); beratung(g, true);
     await K.bis(() => g.$('zsBtn').getAttribute('aria-disabled') !== 'true', 3000);
     g.$('zsBtn').click();

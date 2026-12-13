@@ -80,7 +80,12 @@ setTimeout(() => {
     // ---------- Sprachen ----------
     w.__solo.set(FALL); auf($('mehrarbeit'));
     for (const id of ['maBetrag', 'maStd', 'maLohn']) { $(id).value = ''; $(id).dispatchEvent(new w.Event('input', { bubbles: true })); }
-    const sprache = (l) => { const k = $('langTop'); k.value = l; k.dispatchEvent(new w.Event('change', { bubbles: true })); };
+    // Sprache nur noch in den Einstellungen (#lang, Knopf oben entfällt 13.12.2026); Einfache Sprache über den Schalter dort
+    const sprache = (l) => {
+      const es = l === 'de-einfach', an = $('einfacheSpracheBtn').getAttribute('aria-checked') === 'true';
+      const k = $('lang'); k.value = es ? 'de' : l; k.dispatchEvent(new w.Event('change', { bubbles: true }));
+      if (es !== an && (es || k.value === 'de')) $('einfacheSpracheBtn').click();
+    };
     for (const l of ['en', 'ar', 'fa', 'fa-AF', 'fr', 'pl', 'ps', 'ro', 'ru', 'so', 'tr', 'uk', 'de-einfach']) {
       sprache(l); w.__solo.set(FALL); auf($('mehrarbeit'));
       const t = tx($('mehrarbeit')) + tx(ber());

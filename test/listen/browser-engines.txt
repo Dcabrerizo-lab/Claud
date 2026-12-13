@@ -1,0 +1,4 @@
+# Browser-Technik WebKit und Firefox (Qualitätstor Punkt 7, Auftrag David 13.12.2026): Engine aus der Umgebung BROWSER (CI-Matrix webkit, firefox).
+# Läuft in .github/workflows/browser-engines.yml (Job „engines“) über node tools/tests.js browser-engines -j 2. Nicht im Pflicht-Check.
+node test/test-browser-engines.js --teil seiten
+node test/test-browser-engines.js --teil ablaeufe,e2e
