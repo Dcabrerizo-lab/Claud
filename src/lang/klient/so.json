@@ -137,7 +137,7 @@
   "kw.imp.rsName": "Talo raadiye {datum}",
   "kw.imp.ds.rs": "Ilaalinta xogta: hadda wixii ka dambeeya xaruntaada ayaa mas'uul ka ah xogtan. U sheeg qofka sida aad ula macaamaleysaan.",
   "kw.imp.ok.fremd": "Wuxuu ka kooban yahay qoraal luqad kale ah. Ogeysiisku sidoo kale wuxuu ku yaal kiiska korkiisa.",
-  "kw.imp.nichtSichtbar": "kama muuqdo noocan, waa la kaydiyay",
+  "kw.imp.nichtSichtbar": "laguma helo app-kan, lama soo qaadanayo",
   "kw.herkunft.h": "Laga helay qof talo raadinaya (la buuxiyay {datum})",
   "kw.herkunft.weg": "Qari ogeysiiska",
   "kw.ft.name": "Magaca kiiska",
@@ -173,5 +173,6 @@
   "kw.schreiben.ga": "Racfaan ka dhan ah go'aanka taageerada aasaasiga ah ee gabowga (Grundsicherung im Alter)",
   "kw.schreiben.wg": "Racfaan ka dhan ah go'aanka gargaarka guriga (Wohngeld)",
   "kw.schreiben.kz": "Racfaan ka dhan ah go'aanka kabka carruurta (Kinderzuschlag)",
-  "kw.schreiben.pf": "Racfaan ka dhan ah go'aanka daryeelka"
+  "kw.schreiben.pf": "Racfaan ka dhan ah go'aanka daryeelka",
+  "kw.teil.pSchreiben": "Magac iyo cinwaan la'aantood racfaannadu sidoo kale lama diro – waxaa ku qoran magaca iyo cinwaanka."
 }

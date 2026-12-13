@@ -1111,7 +1111,7 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form; „Meine Antr�
 | Regel | Status | Test |
 |---|---|---|
 | Frist aus „Brief bekommen“ speichert die bestätigte Stelle: zwei Anhörungen verschiedener Stellen mit demselben Tag bleiben beide (vorher Dublette, zweite Frist verloren), Titel „Termin bei Jobcenter“ statt „Termin bei Stelle“ | ✓ | `kette-brief` |
-| Eigene Frist mit einem Tag in der Vergangenheit wird mit Fehler am Feld abgelehnt (Tippfehler im Jahr), heute ist erlaubt | ✓ | `kette-brief` |
+| Eigene Frist mit einem Tag in der Vergangenheit: Rückfrage „Das Datum … liegt in der Vergangenheit. Trotzdem merken?“ (13 Sprachen, Einfache Sprache); Nein → Fehler am Feld, nichts gespeichert (Tippfehler im Jahr), Ja → gemerkt; heute ohne Rückfrage (Prüfer-Fund 13.12.2026: vorher ganz gesperrt) | ✓ | `kette-brief`, `fri-vergangen-frage` |
 | Meine Anträge, Bescheid mit abgelaufener Widerspruchsfrist: „Frist abgelaufen (ausgerechnet)“ mit Rat zur Beratung, kein „musst du dich bis … wehren“, kein „Frist merken“ | ✓ | `kette-check` |
 | Kette Check: Frage für Frage, Zurück ohne Verlust, PLZ mit zwei Orten → zuständige Stelle zum gewählten Ort, Wechsel „Alles auf einer Seite“ ohne Verlust, Antragsmappe, Stand setzen (Zukunft abgelehnt), Frist merken → Fristen-Seite, Arabisch, Angaben löschen | ✓ | `kette-check` |
 | Kette Brief: Mitwirkung (ab Briefdatum „Ungefähr“), Anhörung (fester Tag), Termin, ohne Datum („Datum fehlt“), Dauer endet am Feiertag → nächster Werktag, Mahnbescheid, Inkasso, Rente, Formular, Betriebskosten, Kostensenkung, Erledigt/Entfernen/Rückgängig, Erinnerung beim Öffnen, Später, Arabisch | ✓ | `kette-brief` |
@@ -1152,3 +1152,16 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherun
 
 | Ansicht für Ratsuchende: ohne gültige Profi-Lizenz kein Beratungsmodus, keine Zeile „Für Fachkräfte“, nichts für Berater (auch nicht über Suche, Adresse, Tastatur, Ordner); kleiner Link „Lizenz einlesen“ in „Über die App“; kein Link „Profi-Lizenz anfragen“; „Mein Ordner“ überall, ein Vorgang ohne Liste; Sprache nur in den Einstellungen (Suche „Sprache“ führt hin) – alle drei Fassungen | ✓ | `ansicht-rs` |
 | Knopf „Ansicht für Ratsuchende zeigen“ (Beratungsmodus): blendet alles für Berater aus, auch Namen anderer Vorgänge; bleibt nach Neustart; „Zurück zur Beratungsansicht“ fragt die PIN, falsche PIN bleibt in der Ansicht; Band „Beratungsmodus · Stelle“ und Hilfe für Fachkräfte nur mit Lizenz im Beratungsmodus (Start; SoLo Pflege & Rente hat keinen Beratungsmodus und nimmt keine Lizenz an, auch nicht gespeichert: `berater-in-pflege`) | ✓ | `ansicht-rs-knopf` |
+
+## Prüfvermerk (13.12.2026) – Prüfer-Funde Sammelstand Weitergabe/Ansicht für Ratsuchende (Funde 1–7)
+
+Betrifft SoLo Start (ausgeliefert); gemeinsamer Code, Voll und Pflege laufen mit. Tests: test/test-ansicht-rs-leck.js, test/test-weitergabe-teile.js, test/test-code-hinter-kommentar.js, test/test-kette-brief.js.
+
+| Regel | Status | Test |
+|---|---|---|
+| Ansicht für Ratsuchende (Fehlerart „Daten anderer sichtbar“, ernst): alle vorgangsübergreifenden Quellen liefern nur den geöffneten Vorgang (Frist-Hinweis der Startseite auch nach Neustart, Mein Ordner, Fristen, Meine Anträge, Suche, Weitergabe-Auswahl, Druck); ganzer DOM-Text und alle Attribute aller Seiten ohne Name/Frist/Widerspruch eines anderen Vorgangs; kein Weg in einen anderen Vorgang (öffnen, anlegen, kopieren, löschen, sperren gesperrt); Erinnerungen auf dem Handy planen weiter für alle Vorgänge (ohne Namen); Rückweg: nichts verloren | ✓ | `ansicht-rs-leck` |
+| Ansicht für Ratsuchende, Sicherheit und Daten: keine PIN festlegen/ändern/ausschalten, kein automatisches Löschen, kein „Alles löschen“, kein Löschen des Vorgangs (auch „Angaben löschen“ im Check), „Von der Beratung bekommen“ ausgeblendet; mit PIN nur „Jetzt sperren“. Rückfrage „Alles auf diesem Gerät löschen“ nennt die Lizenz, wenn eine gespeichert ist (auch abgelaufen) | ✓ | `ansicht-rs-sicher` |
+| Weitergabe (beide Richtungen): „Name und Anschrift“ abgewählt → „Widersprüche“ sichtbar mit abgewählt, Hinweis am Haken (13 Sprachen, Einfache Sprache); „Widersprüche“ wieder an → Name wieder an; vorgangBauen schickt ohne Name nie Widersprüche; Datenschutzerklärung nennt das | ✓ | `wg-p-schreiben` |
+| Start empfängt Teile, die es nicht zeigt (Haushalt, Schulden, Pfändung, Ausziehen): Vorschau „in dieser App nicht verfügbar, wird nicht übernommen“ ohne Haken, nichts davon gespeichert; Rückweg und Beratung zeigen für solche Teile nie einen Haken (auch bei alten Daten) | ✓ | `wg-unsichtbar` |
+| Widerspruch erstellt und sofort Vorgang gewechselt: Text steht im bisherigen Vorgang, nie im neuen (flush merkt ihn vor jedem Wechsel) | ✓ | `schreiben-wechsel` |
+| Fehlerart „Zusammenführungs-Umbruch“: kein Code hinter einem //-Kommentar in src/, erweiterungen/, scripts/ (zwei Fälle behoben: Label des Namensfelds im Import, Rückkehr aus dem Pflege-Ergebnis); Name-Feld im Import beschriftet | ✓ | `code-hinter-kommentar` |

@@ -146,14 +146,22 @@ function app(html, mem) {
     A.klick([...$('friMsg').querySelectorAll('button')].find((b) => /Rückgängig/.test(b.textContent))); await warte();
     ok(T('Rückgängig stellt die Frist wieder her'), d.querySelectorAll('#friListe .fri-e').length === vorher - 1);
 
-    // 8. Eigene Frist von Hand: Tag in der Vergangenheit abgelehnt (F2), Zukunft gespeichert
-    const zahl = A.liste().length;
+    // 8. Eigene Frist von Hand: Tag in der Vergangenheit → Rückfrage (F2; Prüfer-Fund 13.12.2026: nicht ganz sperren). Nein: Fehler am Feld,
+    //    nichts gespeichert; Ja: gemerkt (als abgelaufen). Zukunft/heute ohne Rückfrage gespeichert. [fri-vergangen-frage]
+    const zahl = A.liste().length, fragen = [];
+    A.w.confirm = (m) => { fragen.push(m); return false; };
     $('friEigenTitel').value = 'Kita-Platz'; $('friEigenBis').value = tagIn(-400);
     $('friEigenTitel').form.dispatchEvent(new A.w.Event('submit', { bubbles: true, cancelable: true })); await warte();
-    ok(T('F2: eigene Frist in der Vergangenheit: Fehler am Feld, nichts gespeichert'), A.liste().length === zahl && $('friEigenBis').getAttribute('aria-invalid') === 'true' && /vorbei/.test(A.txt('friEigenBis-fehler')), A.txt('ordnerFristen').slice(-300));
-    $('friEigenBis').value = tagIn(0);
+    ok(T('[fri-vergangen-frage] Vergangenheit: Rückfrage „liegt in der Vergangenheit – trotzdem merken?“ mit Datum'), fragen.length === 1 && /Vergangenheit/.test(fragen[0]) && /Trotzdem merken\?$/.test(fragen[0]) && /\d\d\.\d\d\.\d{4}/.test(fragen[0]), fragen);
+    ok(T('[fri-vergangen-frage] F2: Nein → Fehler am Feld, nichts gespeichert'), A.liste().length === zahl && $('friEigenBis').getAttribute('aria-invalid') === 'true' && /vorbei/.test(A.txt('friEigenBis-fehler')), A.txt('ordnerFristen').slice(-300));
+    A.w.confirm = (m) => { fragen.push(m); return true; };
+    $('friEigenTitel').value = 'Akte nachreichen'; $('friEigenBis').value = tagIn(-3);
     $('friEigenTitel').form.dispatchEvent(new A.w.Event('submit', { bubbles: true, cancelable: true })); await warte();
-    ok(T('Gegenprobe: eigene Frist heute wird gespeichert'), A.liste().length === zahl + 1 && A.liste().some((e) => e.titel === 'Kita-Platz' && e.bis === tagIn(0)));
+    ok(T('[fri-vergangen-frage] Ja → gemerkt, mit dem eingegebenen Tag'), fragen.length === 2 && A.liste().length === zahl + 1 && A.liste().some((e) => e.titel === 'Akte nachreichen' && e.bis === tagIn(-3)), A.liste().map((e) => e.titel + ' ' + e.bis));
+    $('friEigenTitel').value = 'Kita-Platz'; $('friEigenBis').value = tagIn(0);
+    $('friEigenTitel').form.dispatchEvent(new A.w.Event('submit', { bubbles: true, cancelable: true })); await warte();
+    ok(T('Gegenprobe: eigene Frist heute wird ohne Rückfrage gespeichert'), fragen.length === 2 && A.liste().length === zahl + 2 && A.liste().some((e) => e.titel === 'Kita-Platz' && e.bis === tagIn(0)));
+    A.w.confirm = () => true;
     ok(T('Keine Skriptfehler'), !A.errors.length, A.errors);
 
     // 9. Erinnerung beim Öffnen am nächsten Tag: dringendste Frist, „Später erinnern“ → morgen

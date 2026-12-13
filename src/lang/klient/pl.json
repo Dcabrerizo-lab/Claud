@@ -137,7 +137,7 @@
   "kw.imp.rsName": "Szukający porady {datum}",
   "kw.imp.ds.rs": "Ochrona danych: od teraz za te dane odpowiada twoja placówka. Powiedz tej osobie, jak się z nimi obchodzicie.",
   "kw.imp.ok.fremd": "Zawiera tekst w innym języku. Wskazówka jest też na górze sprawy.",
-  "kw.imp.nichtSichtbar": "niewidoczne w tej wersji, zachowane",
+  "kw.imp.nichtSichtbar": "niedostępne w tej aplikacji, nie zostanie przejęte",
   "kw.herkunft.h": "Otrzymane od osoby szukającej porady (wypełnione {datum})",
   "kw.herkunft.weg": "Ukryj wskazówkę",
   "kw.ft.name": "Nazwa sprawy",
@@ -173,5 +173,6 @@
   "kw.schreiben.ga": "Odwołanie od decyzji o zabezpieczeniu na starość (Grundsicherung im Alter)",
   "kw.schreiben.wg": "Odwołanie od decyzji o dodatku mieszkaniowym (Wohngeld)",
   "kw.schreiben.kz": "Odwołanie od decyzji o dodatku na dziecko (Kinderzuschlag)",
-  "kw.schreiben.pf": "Odwołanie od decyzji w sprawie opieki"
+  "kw.schreiben.pf": "Odwołanie od decyzji w sprawie opieki",
+  "kw.teil.pSchreiben": "Bez imienia i adresu odwołania też nie zostaną przekazane – zawierają imię i adres."
 }

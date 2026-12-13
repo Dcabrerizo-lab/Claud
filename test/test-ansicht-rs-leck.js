@@ -1,0 +1,172 @@
+// Ansicht für Ratsuchende (Berater mit Profi-Lizenz gibt das Gerät aus der Hand), SoLo Start. Prüfer-Funde 13.12.2026:
+// [ansicht-rs-leck] (ernst, „Daten anderer sichtbar“) Zwei Vorgänge, B hat eine Frist in 7 Tagen und einen Widerspruch, A ist offen →
+//   „Ansicht für Ratsuchende zeigen“: nirgends Name oder Daten von B – Startseite (Frist-Hinweis, auch nach Neustart mit neuem Tageshinweis),
+//   alle Ansichten und Unterseiten (ganzer DOM-Text und alle Attribute, auch verborgene Teile), Suche, Weitergabe-Auswahl; kein Weg in B
+//   (Knöpfe des Frist-Hinweises, alle Knöpfe in „Mein Ordner“, Fristen-Seite). Rückweg zur Beratungsansicht: B ist mit Frist und Widerspruch
+//   unverändert da (nichts verloren). Gegenprobe: im Beratungsmodus erscheint B (der Test findet das Leck, wenn es da ist).
+// [ansicht-rs-sicher] In der Ansicht für Ratsuchende unter Einstellungen → Sicherheit und Daten: keine PIN festlegen/ändern/ausschalten, kein
+//   automatisches Löschen, kein „Alles löschen“, kein Löschen des Vorgangs (auch nicht „Angaben löschen“ im Check), kein Einzel-Sperren;
+//   mit PIN bleibt „Jetzt sperren“. Rückfrage von „Alles auf diesem Gerät löschen“ nennt die Lizenz, wenn eine gespeichert ist (gültig oder
+//   abgelaufen), sonst nicht.
+'use strict';
+const { JSDOM } = require('jsdom');
+const fs = require('fs'), path = require('path');
+const { testLizenzen, webcrypto } = require('./profi-testlizenz.js');
+const ROH = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
+let fehler = 0, n = 0;
+const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info).slice(0, 500) : '')); } };
+const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0));
+async function bis(fn, ms) { const ende = Date.now() + (ms || 4000); while (Date.now() < ende) { if (fn()) return true; await warte(20); } return !!fn(); }
+const zwei = (x) => (x < 10 ? '0' : '') + x;
+const tagIn = (k) => { const d = new Date(); d.setDate(d.getDate() + k); return d.getFullYear() + '-' + zwei(d.getMonth() + 1) + '-' + zwei(d.getDate()); };
+
+function starte(html, mem) {
+  const errors = [];
+  const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
+    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start',
+    beforeParse(w) {
+      w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
+      w.confirm = () => true;
+      Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });
+      Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
+      Object.defineProperty(w.navigator, 'languages', { value: ['de-DE'], configurable: true });
+      w.addEventListener('error', (e) => errors.push(e.message));
+    }
+  });
+  const w = dom.window, d = w.document;
+  return { w, d, errors, mem, $: (id) => d.getElementById(id), klick: (el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true })) };
+}
+const sichtbar = (el) => !!el && !el.closest('[hidden]') && !el.closest('.var-aus');
+const geladen = (A) => bis(() => A.w.SoloProfi && A.w.SoloProfi.geladen());
+const vg = (A) => { try { return JSON.parse(A.mem['lotse.vorgaenge']).klar; } catch (e) { return null; } };
+const aktivName = (A) => { const c = vg(A); const v = c && c.liste.find((x) => x.id === c.aktiv); return v ? v.name : null; };
+// ganzer DOM: Text und alle Attributwerte (auch verborgene Teile, aria-label, data-*, value)
+function domAlles(A) {
+  const r = [A.d.body.textContent];
+  A.d.body.querySelectorAll('*').forEach((el) => { for (const a of el.attributes) r.push(a.value); if ('value' in el && typeof el.value === 'string') r.push(el.value); });
+  return r.join(' ');
+}
+const B_NAME = 'Klient Zyxwq', B_FRIST = 'Mietnachweis Qwzfrist', B_WID = 'Widerspruch Aktenzeichen ZYX-4711';
+const LECK = /Zyxwq|Qwzfrist|ZYX-4711/;
+async function vorgangAnlegen(A, nm) {
+  A.w.__solo.unterseite('ordner', ''); await warte(20);
+  A.klick(A.$('vgPlus')); await warte(10);
+  A.$('vgNameNeu').value = nm; A.$('vgNeuForm').dispatchEvent(new A.w.Event('submit', { cancelable: true }));
+  await bis(() => aktivName(A) === nm);
+}
+async function alleSeiten(A, fn) {
+  for (const [a, u] of [['start', ''], ['briefe', ''], ['ordner', ''], ['ordner', 'fristen'], ['ordner', 'antraege'], ['einst', ''], ['einst', 'sicher'], ['einst', 'anzeige'], ['einst', 'erinnern'], ['einst', 'about']]) {
+    try { A.w.__solo.unterseite(a, u); } catch (e) { /* Unterseite fehlt in dieser Fassung */ }
+    await warte(20); fn(a + (u ? '/' + u : ''));
+  }
+  A.w.__solo.zeige ? A.w.__solo.zeige('leistungen') : A.klick(A.$('goLeistungen')); await warte(20); fn('leistungen');
+}
+
+(async () => {
+  const T = await testLizenzen();
+  const html = T.html(ROH);
+  // ---------- Aufbau: Berater mit Lizenz, zwei Vorgänge, B mit Frist in 7 Tagen und Widerspruch, A offen ----------
+  const mem = { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': T.gueltig };
+  const A = starte(html, mem);
+  await geladen(A); await bis(() => A.w.SoloBeratung.an());
+  await vorgangAnlegen(A, 'Klient Alpha');
+  await vorgangAnlegen(A, B_NAME);
+  A.w.FristenOrdner.hinzu({ art: 'eigen', titel: B_FRIST, bis: tagIn(7), quelle: 'hand' }); await warte(20);
+  const ta = A.$('bs-wid-text'); ta.value = B_WID; ta.hidden = false; ta.dispatchEvent(new A.w.Event('input', { bubbles: true }));
+  await bis(() => (A.mem['lotse.vorgaenge'] || '').includes('ZYX-4711') || (A.mem['lotse.schreiben'] || '').includes('ZYX-4711'));
+  ta.value = ''; ta.hidden = true;
+  A.w.__solo.unterseite('ordner', ''); await warte(20);
+  const zeileA = A.d.querySelector('[data-vg-name="Klient Alpha"]'); if (zeileA) A.klick(zeileA);
+  await bis(() => aktivName(A) === 'Klient Alpha');
+  const idA = vg(A).aktiv;
+  check('[ansicht-rs-leck] Vorbedingung: zwei Vorgänge, A offen, B hat Frist und Widerspruch', vg(A).liste.length === 2 && aktivName(A) === 'Klient Alpha' && JSON.stringify(vg(A)).includes(B_FRIST) && JSON.stringify(vg(A)).includes('ZYX-4711'), vg(A) && vg(A).liste.map((v) => v.name));
+  // Gegenprobe: im Beratungsmodus ist B sichtbar (Name in Mein Ordner, Frist-Hinweis nach Neustart)
+  check('[ansicht-rs-leck] Gegenprobe: Beratungsmodus zeigt B in „Mein Ordner“', LECK.test(A.$('setHaushalte').textContent));
+  {
+    const m0 = Object.assign({}, A.mem); delete m0['lotse.fristTag'];
+    const G = starte(html, m0); await geladen(G); await bis(() => G.w.SoloBeratung.an()); await bis(() => !!G.$('friStart'), 2000);
+    check('[ansicht-rs-leck] Gegenprobe: Beratungsmodus, Neustart: Frist-Hinweis nennt „Fall: Klient Zyxwq“', !!G.$('friStart') && /Klient Zyxwq/.test(G.$('friStart').textContent), G.$('friStart') && G.$('friStart').textContent);
+    G.w.close();
+  }
+  // ---------- Ansicht für Ratsuchende einschalten ----------
+  A.w.__solo.unterseite('einst', 'fach'); await warte(10);
+  A.klick(A.$('rsAnBtn')); await warte(200);
+  check('[ansicht-rs-leck] Ansicht an (gespeichert), A bleibt offen', A.mem['lotse.rsAnsicht'] === '1' && vg(A).aktiv === idA);
+  const funde = [];
+  await alleSeiten(A, (s) => { const x = domAlles(A); const m = x.match(LECK); if (m || x.includes(B_FRIST)) funde.push(s + ': …' + x.slice(Math.max(0, x.search(LECK) - 60), x.search(LECK) + 40)); });
+  check('[ansicht-rs-leck] alle Seiten: kein Name, keine Frist, kein Widerspruch von B im DOM (Text und Attribute)', funde.length === 0, funde);
+  // Suche
+  A.$('suFeld').value = 'Zyxwq'; A.$('suFeld').dispatchEvent(new A.w.Event('input', { bubbles: true })); await warte(20);
+  const su1 = A.$('suTreffer') ? A.$('suTreffer').textContent : '';
+  A.$('suFeld').value = 'Qwzfrist'; A.$('suFeld').dispatchEvent(new A.w.Event('input', { bubbles: true })); await warte(20);
+  const su2 = A.$('suTreffer') ? A.$('suTreffer').textContent : '';
+  check('[ansicht-rs-leck] Suche: kein Treffer mit Daten von B', !LECK.test(su1) && !su2.includes(B_FRIST), [su1.slice(0, 200), su2.slice(0, 200)]);
+  A.$('suFeld').value = ''; A.$('suFeld').dispatchEvent(new A.w.Event('input', { bubbles: true }));
+  // Kein Weg in B: jeden Knopf in „Mein Ordner“ (außer Weitergabe/Teilen und Löschen-Rückfragen) und der Fristen-Seite antippen
+  for (const [a, u] of [['ordner', ''], ['ordner', 'fristen']]) {
+    A.w.__solo.unterseite(a, u); await warte(20);
+    const kn = [...A.d.querySelectorAll('#v-ordner button')].filter((b) => sichtbar(b) && !/loesch|Loesch|kwDatei|kwAusDatei|teilen|Teilen|vgGSperren|fri.*(weg|entf)/i.test(b.id + ' ' + b.className));
+    for (const b of kn) { if (A.d.body.contains(b) && sichtbar(b)) { A.klick(b); await warte(5); } }
+    await warte(20);
+  }
+  check('[ansicht-rs-leck] Knöpfe in „Mein Ordner“ und Fristen: A bleibt offen, B nie geöffnet', vg(A).aktiv === idA, aktivName(A));
+  // Neustart in der Ansicht für Ratsuchende mit neuem Tageshinweis (lotse.fristTag fehlt): Frist-Hinweis ohne B, „Ansehen“ öffnet B nicht
+  {
+    const m1 = Object.assign({}, A.mem); delete m1['lotse.fristTag'];
+    const R = starte(html, m1); await geladen(R); await warte(150);
+    const st = R.$('friStart');
+    check('[ansicht-rs-leck] Neustart in der Ansicht: Frist-Hinweis nennt B nicht (kein „Fall: …“, keine Frist von B)', !st || (!LECK.test(st.textContent) && !st.textContent.includes(B_FRIST)), st && st.textContent);
+    if (st) { for (const b of [...st.querySelectorAll('button')]) { if (R.d.body.contains(b)) { R.klick(b); await warte(10); } } }
+    check('[ansicht-rs-leck] Neustart: Knöpfe des Frist-Hinweises öffnen B nicht', vg(R).aktiv === idA, aktivName(R));
+    const f2 = []; await alleSeiten(R, (s) => { const x = domAlles(R); if (LECK.test(x) || x.includes(B_FRIST)) f2.push(s); });
+    check('[ansicht-rs-leck] Neustart: alle Seiten ohne Daten von B', f2.length === 0, f2);
+    // ---------- [ansicht-rs-sicher] ----------
+    R.w.__solo.unterseite('einst', 'sicher'); await warte(20);
+    const S = '[ansicht-rs-sicher] ';
+    const da = ['vgPinSchalter', 'vgPinAendern', 'vgTage', 'clear2', 'vgAlle', 'vgAngebot', 'vgGSperrenEins'].filter((id) => sichtbar(R.$(id)));
+    check(S + 'keine PIN festlegen/ändern/ausschalten, kein automatisches Löschen, kein Löschen, kein Einzel-Sperren', da.length === 0, da);
+    check(S + 'Löschen-Gruppe ganz ausgeblendet', !sichtbar(R.d.querySelector('.loesch-gruppe')));
+    R.w.__solo.zeige ? R.w.__solo.zeige('leistungen') : R.klick(R.$('goLeistungen')); await warte(30);
+    check(S + '„Angaben löschen“ im Check ausgeblendet', !sichtbar(R.$('clearLink')));
+    check(S + 'keine Skriptfehler', R.errors.length === 0, R.errors);
+    R.w.close();
+  }
+  // ---------- Rückweg: B unverändert da ----------
+  A.w.__solo.unterseite('einst', ''); await warte(10);
+  A.klick(A.$('rsZurueck')); await warte(50);
+  A.w.__solo.unterseite('ordner', ''); await warte(30);
+  check('[ansicht-rs-leck] Rückweg: Beratungsmodus, B wieder in der Liste, Frist und Widerspruch von B erhalten', A.w.SoloBeratung.an() && LECK.test(A.$('setHaushalte').textContent) && JSON.stringify(vg(A)).includes(B_FRIST) && JSON.stringify(vg(A)).includes('ZYX-4711'));
+  // Rückfrage „Alles auf diesem Gerät löschen“ nennt die Lizenz (gültig gespeichert)
+  const rueckfrage = async (X) => { X.w.__solo.unterseite('einst', 'sicher'); await warte(20); const b = X.$('vgAlle'); if (!b) return null; X.klick(b); await warte(10); const f = X.$('loeschFrage'); const t = f ? f.textContent : null; const nein = X.$('loeschNein'); if (nein) X.klick(nein); return t; };
+  const t1 = await rueckfrage(A);
+  check('[ansicht-rs-sicher] Beratungsansicht: „Alles löschen“ sichtbar, Rückfrage nennt die Lizenz', !!t1 && /Lizenz für Fachkräfte ist weg/.test(t1), t1);
+  check('[ansicht-rs-leck] keine Skriptfehler', A.errors.length === 0, A.errors);
+  {
+    const X = starte(html, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.profi': T.abgelaufen }); await geladen(X); await warte(30);
+    const t2 = await rueckfrage(X);
+    check('[ansicht-rs-sicher] abgelaufene Lizenz gespeichert: Rückfrage nennt die Lizenz trotzdem', !!t2 && /Lizenz für Fachkräfte ist weg/.test(t2), t2);
+    const Y = starte(html, { 'lotse.ack': '1', 'lotse-lang': 'de' }); await geladen(Y); await warte(30);
+    const t3 = await rueckfrage(Y);
+    check('[ansicht-rs-sicher] ohne Lizenz: Rückfrage nennt alles, aber keine Lizenz', !!t3 && /alle Vorgänge/.test(t3) && !/Lizenz/.test(t3), t3);
+  }
+  // Mit PIN: in der Ansicht für Ratsuchende nur „Jetzt sperren“, PIN bleibt gleich
+  {
+    const P = starte(html, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': T.gueltig });
+    await geladen(P); await bis(() => P.w.SoloBeratung.an());
+    P.w.__solo.unterseite('einst', 'sicher'); await warte(10);
+    P.klick(P.$('vgPinSchalter')); await warte(10);
+    P.$('vgPin1').value = '482915'; P.$('vgPin2').value = '482915';
+    P.$('vgPin1').closest('form').dispatchEvent(new P.w.Event('submit', { cancelable: true }));
+    await bis(() => P.$('vgPinSchalter') && P.$('vgPinSchalter').getAttribute('aria-checked') === 'true', 15000);
+    const pinVor = JSON.parse(P.mem['lotse.vorgaenge']).pin;
+    P.w.__solo.unterseite('einst', 'fach'); await warte(10);
+    P.klick(P.$('rsAnBtn')); await warte(200);
+    P.w.__solo.unterseite('einst', 'sicher'); await warte(20);
+    const knopfT = [...P.d.querySelectorAll('#setSicher button')].filter(sichtbar).map((b) => b.textContent.trim());
+    check('[ansicht-rs-sicher] mit PIN: nur „Jetzt sperren“, kein Schalter, kein „PIN ändern“', knopfT.includes('Jetzt sperren') && !sichtbar(P.$('vgPinSchalter')) && !sichtbar(P.$('vgPinAendern')), knopfT);
+    check('[ansicht-rs-sicher] mit PIN: PIN unverändert', JSON.stringify(JSON.parse(P.mem['lotse.vorgaenge']).pin) === JSON.stringify(pinVor));
+    check('[ansicht-rs-sicher] mit PIN: keine Skriptfehler', P.errors.length === 0, P.errors);
+  }
+  console.log((fehler ? 'FEHLER' : 'OK') + ' [ansicht-rs-leck] Ansicht für Ratsuchende ohne fremde Vorgänge: ' + (n - fehler) + '/' + n);
+  process.exit(fehler ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

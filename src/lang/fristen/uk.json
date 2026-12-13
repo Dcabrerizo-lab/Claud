@@ -121,5 +121,6 @@
   "fri.push.mehr": "Докладніше в SoLo в розділі «Моя папка».",
   "fri.push.kanal": "Строки",
   "fri.feld.datum.pruefen": "Дата листа (зчитано з листа, звірити з листом)",
-  "fri.eigen.vergangen": "Цей день уже минув. Перевір дату."
+  "fri.eigen.vergangen": "Цей день уже минув. Перевір дату.",
+  "fri.eigen.vergangenFrage": "Дата {datum} уже в минулому. Усе одно зберегти?"
 }

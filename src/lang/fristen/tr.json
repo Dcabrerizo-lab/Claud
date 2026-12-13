@@ -121,5 +121,6 @@
   "fri.push.mehr": "Ayrıntılar SoLo'da „Klasörüm“ altında.",
   "fri.push.kanal": "Süreler",
   "fri.feld.datum.pruefen": "Mektubun tarihi (mektuptan okundu, mektupla karşılaştırılmalı)",
-  "fri.eigen.vergangen": "Bu gün geçti. Lütfen tarihi kontrol et."
+  "fri.eigen.vergangen": "Bu gün geçti. Lütfen tarihi kontrol et.",
+  "fri.eigen.vergangenFrage": "{datum} tarihi geçmişte kalıyor. Yine de kaydedilsin mi?"
 }

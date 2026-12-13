@@ -95,3 +95,4 @@ node test/pruefbibliothek/inhalte-brief.js
 node test/test-trennstellen.js
 node test/test-landkarte.js
 node test/test-grundregeln.js
+node test/test-code-hinter-kommentar.js

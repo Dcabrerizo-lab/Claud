@@ -137,7 +137,7 @@
   "kw.imp.rsName": "Demande conseil {datum}",
   "kw.imp.ds.rs": "Protection des données : désormais ton service est responsable de ces données. Dis à la personne comment vous les traitez.",
   "kw.imp.ok.fremd": "Contient du texte dans une autre langue. L’indication apparaît aussi en haut du dossier.",
-  "kw.imp.nichtSichtbar": "pas visible dans cette version, conservé",
+  "kw.imp.nichtSichtbar": "non disponible dans cette application, ne sera pas repris",
   "kw.herkunft.h": "Reçu d’une personne demandant conseil (rempli le {datum})",
   "kw.herkunft.weg": "Masquer l’indication",
   "kw.ft.name": "Nom du dossier",
@@ -173,5 +173,6 @@
   "kw.schreiben.ga": "Recours contre la décision sur le minimum vieillesse (Grundsicherung im Alter)",
   "kw.schreiben.wg": "Recours contre la décision sur l’aide au logement (Wohngeld)",
   "kw.schreiben.kz": "Recours contre la décision sur le supplément pour enfants (Kinderzuschlag)",
-  "kw.schreiben.pf": "Recours contre la décision sur la dépendance"
+  "kw.schreiben.pf": "Recours contre la décision sur la dépendance",
+  "kw.teil.pSchreiben": "Sans nom ni adresse, les recours ne sont pas transmis non plus – ils contiennent le nom et l’adresse."
 }

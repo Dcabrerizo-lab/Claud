@@ -216,12 +216,34 @@
   if (StoreRoh !== StoreBasis) geraetStatus = 'laedt';
   // Angaben eines Vorgangs (lotse.state, lotse.einfach, lotse.pflegecheck, lotse.pfaendung) gehen über den Tresor (src/vorgaenge.js)
   var tresor = null;
+  // Ansicht für Ratsuchende (rsAnsicht, Berater mit Lizenz gibt das Gerät aus der Hand): ALLE vorgangsübergreifenden Quellen liefern nur den
+  // geöffneten Vorgang (liste, ueberall → Fristen-Hinweis, Meine Anträge, Mein Ordner, Weitergabe-Auswahl, Druck, Suche), und nichts wechselt,
+  // legt an, kopiert, löscht oder sperrt Vorgänge; PIN und automatisches Löschen bleiben unverändert (Prüfer-Fund 13.12.2026, ernst: „Fall: <Name>“
+  // eines anderen Vorgangs auf der Startseite, „Ansehen“ öffnete ihn). Nur die Erinnerungen auf dem Handy planen weiter für alle Vorgänge
+  // (geraetAlle, Texte ohne Namen). Test: test/test-ansicht-rs-leck.js [ansicht-rs-leck], [ansicht-rs-sicher].
+  var tresorRoh = null;
+  function rsSicht(tz) {
+    var roh = {}; tresorRoh = roh;
+    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'entfernenUeberall'].forEach(function (k) { roh[k] = tz[k]; });
+    var nurAktiv = function (l) { if (!rsAnsicht) return l; var a = tz.aktiv(); return a ? l.filter(function (v) { return v.id === a.id; }) : []; };
+    tz.liste = function () { return nurAktiv(roh.liste.apply(tz, arguments)); };
+    tz.ueberall = function (k) { return nurAktiv(roh.ueberall.call(tz, k)); };
+    var nein = function (k, wert) { tz[k] = function () { return rsAnsicht ? (typeof wert === 'function' ? wert() : wert) : roh[k].apply(tz, arguments); }; };
+    ['oeffnen', 'umbenennen'].forEach(function (k) { nein(k, false); });
+    ['neu', 'kopie'].forEach(function (k) { nein(k, null); });
+    nein('loeschen', false); nein('allesLoeschen', function () { return Promise.resolve(false); }); nein('entfernenUeberall', 0);
+    ['pinSetzen', 'pinAus', 'gSperren'].forEach(function (k) { nein(k, function () { return Promise.resolve(false); }); });
+    ['gOeffnen', 'gAufheben'].forEach(function (k) { nein(k, function () { return Promise.resolve({ ok: false }); }); });
+    nein('oeffneGesperrt', function () { return Promise.reject(new Error('rsAnsicht')); });
+    tz.tage = function (n) { if (n !== undefined && rsAnsicht) return roh.tage.call(tz); return roh.tage.apply(tz, arguments); };
+  }
   function tr() {
     if (!tresor) {
       tresor = Vorgaenge.tresor(StoreRoh, { gesperrt: function () { if (tresor) vgSperreZeigen(); }, fehler: vgSpeicherFehler, bereit: function () { if (tresor) vgBereit(); },
         geloescht: function (n, am) { vgHinweis(t('vg.auto.gemeldet', { datum: Fmt.datum(new Date(am), lang), n: String(n) })); },
         sprung: function (ja) { if (window.confirm(t('vg.auto.sprung'))) ja(); },
         lesefehler: vgLesefehler });
+      rsSicht(tresor);
       if (tresor.gesperrt()) vgSperreZeigen(); else vgRender();
     }
     return tresor;
@@ -234,7 +256,9 @@
   // App-Build: onsubmit="return false" wird zu data-kein-senden (CSP ohne Inline-Skripte, scripts/build-app.js); Absenden hier verhindern
   document.addEventListener('submit', function (e) { var f = e.target; if (f && f.hasAttribute && f.hasAttribute('data-kein-senden')) e.preventDefault(); });
   var saveTimer = null;
-  function flush() { clearTimeout(saveTimer); saveTimer = null; Store.set('lotse.state', JSON.stringify({ s: state, p: person, e: edited, big: $('app').classList.contains('big'), sf: window.Schritte ? Schritte.stand() : null })); Store.set('lotse.pfaendung', JSON.stringify(pf)); }
+  // flush läuft vor jedem Vorgangswechsel (öffnen, anlegen, kopieren, löschen, automatisch löschen): ein noch nicht gemerkter Widerspruchstext
+  // (schreibenBald, 300 ms) wird vorher in den bisherigen Vorgang geschrieben, sonst ging er verloren (Prüfer-Fund 13.12.2026, Test [schreiben-wechsel])
+  function flush() { if (schreibenUhr) schreibenMerken(); clearTimeout(saveTimer); saveTimer = null; Store.set('lotse.state', JSON.stringify({ s: state, p: person, e: edited, big: $('app').classList.contains('big'), sf: window.Schritte ? Schritte.stand() : null })); Store.set('lotse.pfaendung', JSON.stringify(pf)); }
   function save() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 300); }
   function smooth() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'; }
   // Erlaubte Arten für das zweite Einkommen einer Person (leer = keins)
@@ -1173,7 +1197,7 @@
     $('mappeCopy').addEventListener('click', copyMappe);
     // „Angaben löschen“ oben in „Deine Angaben“ (Leiste von src/schritte.js): dieselbe Rückfrage wie in Sicherheit und Daten, mit Rückgängig
     $('schritte').addEventListener('click', function (e) {
-      var b = e.target.closest ? e.target.closest('#clearLink') : null; if (!b) return;
+      var b = e.target.closest ? e.target.closest('#clearLink') : null; if (!b || rsAnsicht) return; // Ansicht für Ratsuchende: kein Löschen des Vorgangs (rsAusblenden)
       if (!(tresor && tresor.bereit())) { herkunft = {}; zeigeAnsicht('einst', false); usZeigen('einst', 'sicher', true); return; } // ohne Speicher: Weg zu Sicherheit und Daten
       var a = tresor.aktiv();
       loeschFragen($('sfLeiste'), b, loeschEinsTitel(a), loeschWas(), function () { vgLoeschen(a.id, null); }, true);
@@ -1663,6 +1687,7 @@
   function render() {
     syncEinkommen(); folgefragen(); ekFelder(); weitereWarnungen();
     if ($('clearLink') && window.Schritte && (!Schritte.weg() || Schritte.kurz())) $('clearLink').hidden = !started; // Startwahl: „Angaben löschen“ erst mit Angaben
+    rsAusblenden();
     document.querySelectorAll('.cond-kids').forEach(function (el) { el.hidden = state.kids === 0; });
     document.querySelectorAll('.cond-adults2').forEach(function (el) { el.hidden = state.adults !== 2; });
     var gu = started && gebUngueltig(); // ungültiges Geburtsjahr: nicht rechnen
@@ -3447,7 +3472,7 @@
   Store.get('lotse.deNetz', function (v) { if (v === '0') deNetzSetzen(false, false); });
   // Gespeicherter Beratungsmodus: erst einschalten, wenn die gespeicherte Profi-Lizenz geprüft und gültig ist (fachPruefen); sonst aus
   var beratungGemerkt = false, fachFreiWar = false, rsAnsicht = false;
-  Store.get('lotse.rsAnsicht', function (v) { if (v === '1') { rsAnsicht = true; fachPruefen(); } }); // vor lotse.beratung lesen
+  Store.get('lotse.rsAnsicht', function (v) { if (v === '1') { rsAnsicht = true; fachPruefen(); setTimeout(rsNeuZeichnen, 0); } }); // vor lotse.beratung lesen; schon Gezeichnetes ohne andere Vorgänge neu
   Store.get('lotse.beratung', function (v) { if (v === '1') { beratungGemerkt = true; fachPruefen(); } });
   // ----- Ansicht für Ratsuchende (Entscheidung David 13.12.2026): Beratungsmodus und alles für Berater nur mit gültiger Profi-Lizenz -----
   // Ohne Lizenz: keine Zeile „Für Fachkräfte“, kein Regler, keine Suchtreffer dazu; „Über die App“ hat nur den kleinen Link „Lizenz einlesen“,
@@ -3459,6 +3484,8 @@
   // der Link „Lizenz einlesen“ fehlt dafür (sonst ließe sich die Lizenz sehen oder entfernen). Test [ansicht-rs-knopf].
   function lizenzFrei() { return !VAR_PFLEGE && !!(window.SoloProfi && window.SoloProfi.frei && window.SoloProfi.frei()); }
   function fachFrei() { return !rsAnsicht && lizenzFrei(); }
+  // Eine Lizenz liegt im Speicher (gültig oder abgelaufen/fremd): „Alles auf diesem Gerät löschen“ löscht sie mit und muss das sagen
+  function lizenzGespeichert() { var P = window.SoloProfi; if (VAR_PFLEGE || !(P && P.status)) return false; var s = P.status() || {}; return !!(s.gueltig || (s.grund && s.grund !== 'keine')); }
   function fachPruefen() {
     var geladen = !!(window.SoloProfi && window.SoloProfi.geladen && window.SoloProfi.geladen());
     if (rsAnsicht && geladen && !lizenzFrei()) { rsAnsicht = false; Store.set('lotse.rsAnsicht', '0'); } // Lizenz weg: nichts mehr zum Zurückkehren
@@ -3467,6 +3494,7 @@
     if ($('setFach')) $('setFach').hidden = !frei;
     if ($('fachLizenzZeile')) $('fachLizenzZeile').hidden = frei || rsAnsicht || VAR_PFLEGE;
     if ($('rsZurueckZeile')) { $('rsZurueckZeile').hidden = !rsAnsicht; if (!rsAnsicht) rsPinZu(); }
+    rsAusblenden();
     if (frei && beratungGemerkt) { beratungGemerkt = false; if (!beratung) beratungSetzen(true, false); }
     else if (!frei && beratung) { if (rsAnsicht) { beratungGemerkt = true; beratungSetzen(false, false); } else beratungSetzen(false, true); }
     else if (!frei && beratungGemerkt && geladen && !rsAnsicht) { beratungGemerkt = false; Store.set('lotse.beratung', '0'); }
@@ -3489,8 +3517,21 @@
     rsAnsicht = !!an; Store.set('lotse.rsAnsicht', rsAnsicht ? '1' : '0');
     if (rsAnsicht && beratung) { beratungGemerkt = true; beratungSetzen(false, false); }
     if (!rsAnsicht) Store.get('lotse.beratung', function (v) { if (v === '1') beratungGemerkt = true; });
-    fachPruefen();
+    fachPruefen(); rsNeuZeichnen();
     if (rsAnsicht) { usZeigen('einst', '', false); zeigeAnsicht('start', true); }
+  }
+  // Ansicht für Ratsuchende: Wege, die Vorgänge des Beraters ändern, verschwinden (Prüfer-Fund 13.12.2026): „Angaben löschen“ (löscht den Vorgang)
+  // und „Von der Beratung bekommen“ (legte einen Vorgang an, den diese Ansicht nicht zeigt). Sicherheit und Daten: vgRender. Test [ansicht-rs-sicher].
+  function rsAusblenden() {
+    var c = $('clearLink');
+    if (c && rsAnsicht) { c.hidden = true; c.setAttribute('data-rs', '1'); }
+    else if (c && c.hasAttribute('data-rs')) { c.removeAttribute('data-rs'); c.hidden = !!(window.Schritte && (!Schritte.weg() || Schritte.kurz())) && !started; }
+    var ki = $('kwImport'); if (ki) { if (rsAnsicht) { ki.hidden = true; ki.setAttribute('data-rs', '1'); } else if (ki.hasAttribute('data-rs')) { ki.removeAttribute('data-rs'); ki.hidden = false; } }
+    document.documentElement.classList.toggle('rs-ansicht', !!rsAnsicht);
+  }
+  function rsNeuZeichnen() {
+    if (tresor && tresor.bereit && tresor.bereit()) vgRender(); // Mein Ordner, Sicherheit und Daten, Löschen neu (nur der geöffnete Vorgang)
+    if (window.FristenOrdner && FristenOrdner.neu) FristenOrdner.neu(); // Fristen, Ordner und Frist-Hinweis der Startseite
   }
   function rsPinZu() { var f = $('rsPinForm'); if (f) { f.hidden = true; $('rsPin').value = ''; $('rsPinMsg').textContent = ''; } }
   if ($('rsAnBtn')) $('rsAnBtn').addEventListener('click', function () { rsSetzen(true); });
@@ -3526,7 +3567,7 @@
       wegSpeichern: function (w) { if (w) Store.set('lotse.checkWeg', w); else Store.remove('lotse.checkWeg'); },
       frageAus: function (id) { return VAR_PFLEGE && VAR_FRAGEN_AUS.indexOf(id) >= 0; },
       fragen: VAR_PFLEGE ? varFragen : null, plausibel: VAR_PFLEGE ? varPlausibel : null, leisteZu: VAR_PFLEGE, angabenKurz: VAR_PFLEGE, kurzLabel: VAR_PFLEGE ? varKurzLabel : null, // Pflege-Variante: kurzer Fragepfad, Plausibilitätshinweise, Zusatz-Schalter zugeklappt, „Ihre Angaben“ kurz
-      nachRender: function () { esKopf(); if (navBereit) Navigation.melde(); sfAllesZeigen(); },
+      nachRender: function () { rsAusblenden(); esKopf(); if (navBereit) Navigation.melde(); sfAllesZeigen(); },
       kurz: !VAR_PFLEGE, bewerte: function (s) { return Rules.evaluate(VAR_PFLEGE ? s : ohneVarAngaben(Object.assign({}, s))); }, // kurzer Kern mit Sammelfrage und „Genauer rechnen“ (nur SoLo)
       verzoegerung: window.__SOLO_TEST__ ? 0 : 250
     }, $('schritte'));
@@ -4485,6 +4526,7 @@
     flush(); tresor.neu(''); vgNeuLaden();
   }
   function vgOeffnen(id) {
+    if (rsAnsicht) return; // Ansicht für Ratsuchende: kein Weg in einen anderen Vorgang (auch nicht über Fristen, Weitergabe, Suche)
     flush(); if (undoFn) undoWeg(); // Rückgängig gehört zum vorher geöffneten Vorgang
     if (tresor.oeffnen(id)) { vgNeuLaden(); vgMsg(t('vg.geoeffnet', { name: vgName(tresor.aktiv()) })); }
   }
@@ -4680,7 +4722,7 @@
       if (tresor.aktiv().id !== vorher) { clearTimeout(saveTimer); saveTimer = null; vgNeuLaden(); }
       vgRender(); vgMsg(n ? t('vg.auto.weg', { n: String(n) }) : t('vg.auto.ok')); var s2 = $('vgTage'); if (s2) s2.focus();
     });
-    al.appendChild(sel); g.appendChild(vgEl('p')).appendChild(al);
+    al.appendChild(sel); if (!rsAnsicht) g.appendChild(vgEl('p')).appendChild(al); // Ansicht für Ratsuchende: automatisches Löschen nicht änderbar [ansicht-rs-sicher]
     // PIN-Sperre: ein Schalter; an -> „Jetzt sperren“ und „PIN ändern“; die kurze Erklärung (vg.pin.erkl) erst unter dem Feld zum Festlegen
     var webOk = Vorgaenge.webCrypto(), pinAn = webOk && tresor.pinAn();
     var ps = vgEl('button', 'schalter'); ps.type = 'button'; ps.id = 'vgPinSchalter'; ps.setAttribute('role', 'switch'); ps.setAttribute('aria-checked', String(!!pinAn));
@@ -4696,8 +4738,10 @@
       if (offen && offen.getAttribute('data-ausloeser') === 'vgPinSchalter' && offen.getAttribute('data-art') === art) { vgPinFormZu(offen); return; }
       if (art === 'aus') vgPinForm(g, ps, true); else vgPinForm(g, ps);
     });
-    g.appendChild(vgEl('p')).appendChild(ps);
-    if (pinAn) {
+    // Ansicht für Ratsuchende: PIN nicht festlegen, ändern oder ausschalten (sonst wäre der Berater ausgesperrt); „Jetzt sperren“ bleibt
+    if (!rsAnsicht) g.appendChild(vgEl('p')).appendChild(ps);
+    if (pinAn && rsAnsicht) { var spr = vgEl('div', 'btns'), sp0 = vgEl('button', 'btn ghost', t('vg.pin.sperren')); sp0.type = 'button'; sp0.addEventListener('click', vgSperrenJetzt); spr.appendChild(sp0); g.appendChild(spr); }
+    if (pinAn && !rsAnsicht) {
       var pb = vgEl('div', 'btns');
       var sp = vgEl('button', 'btn ghost', t('vg.pin.sperren')); sp.type = 'button';
       sp.addEventListener('click', vgSperrenJetzt);
@@ -4727,11 +4771,16 @@
       var li = vgEl('li'), b = vgEl('button', 'zeile loesch-zeile'); b.type = 'button'; b.id = id;
       b.innerHTML = '<span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></span><span class="zeile-txt"><b></b><span class="zeile-st"></span></span>';
       b.querySelector('b').textContent = titel; b.querySelector('.zeile-st').textContent = was;
-      b.addEventListener('click', function () { loeschFragen(li, b, titel, lang2 || '', fn, id === 'clear2'); });
+      b.addEventListener('click', function () { loeschFragen(li, b, titel, (typeof lang2 === 'function' ? lang2() : lang2) || '', fn, id === 'clear2'); }); // Funktion: Stand beim Tippen (Lizenz erst nach dem Zeichnen geprüft)
       li.appendChild(b); ll.appendChild(li);
     };
+    // Ansicht für Ratsuchende: kein Löschen (Vorgang des Beraters, alle Vorgänge, Lizenz); die ganze Gruppe ist ausgeblendet [ansicht-rs-sicher]
+    var lgr = ll.closest('.loesch-gruppe'); if (lgr) lgr.hidden = !!rsAnsicht;
+    if (rsAnsicht) return;
+    // Rückfrage nennt die Lizenz, wenn eine gespeichert ist (auch abgelaufen; Prüfer-Fund 13.12.2026), nicht nur in der Zeile
+    var alleWas = function () { return t('l.alleWas') + (lizenzGespeichert() ? ' ' + t('l.alleWasProfi') : ''); };
     lz('clear2', loeschEinsTitel(a), t('l.einsKurz'), function () { vgLoeschen(a.id, $('loeschMsg')); }, loeschWas());
-    lz('vgAlle', t('l.alle'), t('l.alleWas') + (fachFrei() ? ' ' + t('l.alleWasProfi') : ''), function () { angabenLoeschen(true); vgFormAuf = false; vgBearb = false; $('loeschMsg').textContent = t('l.okAlle'); var h = $('h-sicher'); if (h) h.focus(); });
+    lz('vgAlle', t('l.alle'), alleWas(), function () { angabenLoeschen(true); vgFormAuf = false; vgBearb = false; $('loeschMsg').textContent = t('l.okAlle'); var h = $('h-sicher'); if (h) h.focus(); }, alleWas);
     if (alt && $(alt) && alt !== 'vgMsg' && alt !== 'vgMsgS') { try { $(alt).focus({ preventScroll: true }); } catch (e) {} }
     else if (!$('es-sicher').hidden && (!document.activeElement || document.activeElement === document.body)) { var hs = $('h-sicher'); hs.tabIndex = -1; hs.focus({ preventScroll: true }); } // Knopf neu gezeichnet: Fokus auf die Überschrift
   }
@@ -4739,7 +4788,7 @@
   // hat oder es mehrere gibt, solange automatisch löschen aus ist. Voreinstellung bleibt „nie“; eine Antwort (auch „Nein“) blendet es aus.
   // Nicht in SoLo Pflege & Rente (eigene, kurze Oberfläche).
   function vgAngebot(g, liste) {
-    if (VAR_PFLEGE || autoGefragt || tresor.tage() || !(liste.length > 1 || (liste[0] && liste[0].name))) return;
+    if (VAR_PFLEGE || rsAnsicht || autoGefragt || tresor.tage() || !(liste.length > 1 || (liste[0] && liste[0].name))) return;
     var box = vgEl('div', 'karte-hinweis vg-angebot'); box.id = 'vgAngebot'; box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'vgAngebotH');
     var h = vgEl('p', null); h.appendChild(vgEl('b', null, t('sich.auto.h'))).id = 'vgAngebotH'; box.appendChild(h);
     box.appendChild(vgEl('p', 'small', t('sich.auto.t')));
@@ -5271,7 +5320,8 @@
   function piZurueckTun() {
     zeigeAnsicht(piZurueckZu, false);
     var el = piFokus && $(piFokus);
-    var karte = el && el.closest && el.closest('article.card'); if (karte) karteAuf(karte.id); // zurück in die aufgeklappte Karte if (el) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} if (el.focus) { if (!el.hasAttribute('tabindex') && !/^(BUTTON|A|INPUT)$/.test(el.tagName)) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } }
+    var karte = el && el.closest && el.closest('article.card'); if (karte) karteAuf(karte.id); // zurück in die aufgeklappte Karte
+    if (el) { try { el.scrollIntoView({ block: 'center' }); } catch (e) {} if (el.focus) { if (!el.hasAttribute('tabindex') && !/^(BUTTON|A|INPUT)$/.test(el.tagName)) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } }
   }
   // ----- Pflege-Startkachel: Auswahl „Welche Unterstützung gibt es?“ / „Pflegegrad selbst einschätzen“ -----
   // Unterstützung: erst den Pflegegrad fragen, dann nur zeigen, was dort gilt (Rules.pflegeFuer). Beträge aus den Rechenregeln.
@@ -5793,15 +5843,18 @@
   if (window.Ausziehen) Ausziehen.speicherOrt({ laden: function (cb) { Store.get('lotse.ausziehen', cb); }, schreiben: function (text, cb) { cb(Store.set('lotse.ausziehen', text) === false ? new Error('nicht gespeichert') : null); }, defekt: function (text) { speicherDefekt('lotse.ausziehen', text); } });
   if (window.Ausziehen) Ausziehen.init({ t: t, zeige: oeffneVon, plug: plug, famversGrenze: function () { return Fmt.euro(Rules.famversGrenze(), lang, I18N[lang]['meta.dir'] === 'rtl'); } }); // „Ich ziehe aus“ (src/ausziehen.js)
   // Fristen in „Mein Ordner“ (src/fristen.js): je Vorgang (lotse.fristliste in Vorgaenge.DATEN), Hinweis beim Öffnen höchstens einmal am Tag
+  function friAlle(geraet) {
+    if (!tresor || !tresor.bereit()) return [];
+    var q = geraet && tresorRoh ? tresorRoh : tresor;
+    var zu = {}; q.liste.call(tresor).forEach(function (v) { if (v.gesperrt && !v.offen) zu[v.id] = true; }); // gesperrt und zu: Erinnerungen aus dem Merker (src/fristen.js)
+    return q.ueberall.call(tresor, 'lotse.fristliste').map(function (v) { return { id: v.id, name: v.name, aktiv: v.aktiv, fristliste: v.wert, zu: !!zu[v.id] }; });
+  }
   if (window.FristenOrdner) {
     FristenOrdner.speicherOrt({ laden: function (cb) { Store.get('lotse.fristliste', cb); }, schreiben: function (text, cb) { cb(Store.set('lotse.fristliste', text) === false ? new Error('nicht gespeichert') : null); } });
     FristenOrdner.init({
       t: tL, lang: function () { return lang; }, datum: function (d) { return Fmt.datum(d, lang); }, roh: StoreRoh, neu: ordnerRender,
-      alle: function () {
-        if (!tresor || !tresor.bereit()) return [];
-        var zu = {}; tresor.liste().forEach(function (v) { if (v.gesperrt && !v.offen) zu[v.id] = true; }); // gesperrt und zu: Erinnerungen aus dem Merker (src/fristen.js)
-        return tresor.ueberall('lotse.fristliste').map(function (v) { return { id: v.id, name: v.name, aktiv: v.aktiv, fristliste: v.wert, zu: !!zu[v.id] }; });
-      },
+      alle: function () { return friAlle(false); }, // Anzeige: in der Ansicht für Ratsuchende nur der geöffnete Vorgang (rsSicht)
+      geraetAlle: function () { return friAlle(true); }, // nur für die Erinnerungen auf dem Handy (Texte ohne Namen): alle Vorgänge des Geräts
       mitteilung: function () { return NATIVE ? plug('LocalNotifications') : null; }, // Erinnerung auf dem Handy (nur App, freiwillig)
       ablauf: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a && a.ablauf ? new Date(a.ablauf) : null; },
       oeffneVorgang: vgOeffnen,
@@ -5988,7 +6041,7 @@
       },
       daten: function (id) { // offener anderer Vorgang: Werte nur lesen
         var o = {}; if (!tresor || !tresor.bereit()) return o;
-        Vorgaenge.DATEN.forEach(function (k) { tresor.ueberall(k).forEach(function (v) { if (v.id === id && v.wert != null) o[k] = v.wert; }); });
+        Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === id && v.wert != null) o[k] = v.wert; }); });
         return o;
       },
       // Gesperrter Vorgang: nur im Speicher entschlüsseln (Schnittstelle aus dem PIN-Zweig: tresor.oeffneGesperrt bzw. Vorgaenge.oeffneGesperrt), nie zurückschreiben
@@ -6007,7 +6060,9 @@
       vorgangDaten: function (nurLesen) { // nurLesen: zum Anzeigen (Mein Ordner), nichts schreiben; vor dem Weitergeben erst speichern
         var o = {}; if (!tresor || !tresor.bereit()) return o;
         if (!nurLesen) flush(); var a = tresor.aktiv(); if (!a) return o;
-        Vorgaenge.DATEN.forEach(function (k) { tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
+        // Teile, die diese Fassung nicht zeigt (Start: Haushalt, Schulden, Pfändung, Ausziehen aus alten Daten), gehen nie mit und erscheinen nie als
+        // Haken (beide Richtungen; Prüfer-Fund 13.12.2026, Test [wg-unsichtbar])
+        Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
         return o;
       },
       nativDatei: function (name, text, msg) {
@@ -6078,7 +6133,7 @@
   // Von der Beratung bekommen (src/weitergabe.js, für alle Nutzer): SoLo-Datei oder QR-Code → neuer Vorgang (bestehende nie überschreiben)
   // Zeigt diese Fassung einen empfangenen Teil? (Start: Geld/Ausziehen aus, Pflege: VAR_IMPORT_AUS; Zweitprüfung 13.12.2026) – sonst sagt die Vorschau es
   function kwTeilSichtbar(k) {
-    if (VAR_PFLEGE && VAR_IMPORT_AUS.indexOf(k) >= 0) return false;
+    if (VAR_PFLEGE && (VAR_IMPORT_AUS || []).indexOf(k) >= 0) return false; // kann vor der Festlegung von VAR_IMPORT_AUS laufen (Mein Ordner beim Start)
     if (umfangDatenSchluessel().indexOf(k) >= 0) return false;
     if (k === 'lotse.fristliste') return ordnerTeil('fristen');
     if (k === 'lotse.antraege') return ordnerTeil('antraege') && !VAR_PFLEGE;
@@ -6088,6 +6143,7 @@
   // <art>-wid-text (erweiterungen/vorschau.js) werden nach jedem Klick und jeder Eingabe gelesen; je Art der neueste Stand. Nur sichtbare, gefüllte Felder.
   var SCHREIBEN_FELD = ['bs', 'ga', 'wg', 'kz', 'pf'], schreibenUhr = null, schreibenLetzt = '';
   function schreibenMerken() {
+    if (schreibenUhr) clearTimeout(schreibenUhr);
     schreibenUhr = null;
     if (!tresor || !tresor.bereit() || !window.Weitergabe) return;
     var neu = SCHREIBEN_FELD.map(function (a) { var e = $(a + '-wid-text'); return e && !e.hidden && String(e.value || '').trim() ? { art: a, text: String(e.value).replace(/\r\n?/g, '\n').slice(0, 20000) } : null; }).filter(Boolean);
@@ -6117,6 +6173,8 @@
       t: t, bereit: function () { return !!(tresor && tresor.bereit()); },
       importieren: function (name, daten) {
         flush(); var weg = VAR_PFLEGE ? varImport(daten) : false; // SoLo Pflege & Rente: Teile ohne Gegenstück nicht übernehmen (varImport)
+        // Start: Teile ausgeblendeter Bereiche (Haushalt, Schulden, Pfändung, Ausziehen) nie unsichtbar speichern; die Vorschau sagt „wird nicht übernommen“ [wg-unsichtbar]
+        if (!VAR_PFLEGE && daten) umfangDatenSchluessel().forEach(function (k) { delete daten[k]; });
         var id = tresor.importieren(name, daten); if (id) vgRender();
         if (id && weg) setTimeout(varImportHinweis, 0);
         return id;

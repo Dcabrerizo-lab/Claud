@@ -137,7 +137,7 @@
   "kw.imp.rsName": "Seeking advice {datum}",
   "kw.imp.ds.rs": "Data protection: from now on your service is responsible for these details. Tell the person how you handle them.",
   "kw.imp.ok.fremd": "Contains text in another language. The note also appears at the top of the case.",
-  "kw.imp.nichtSichtbar": "not visible in this version, kept",
+  "kw.imp.nichtSichtbar": "not available in this app, will not be imported",
   "kw.herkunft.h": "Received from a person seeking advice (filled in on {datum})",
   "kw.herkunft.weg": "Hide note",
   "kw.ft.name": "Name of the case",
@@ -173,5 +173,6 @@
   "kw.schreiben.ga": "Objection to the old-age basic income decision (Grundsicherung im Alter)",
   "kw.schreiben.wg": "Objection to the housing benefit decision (Wohngeld)",
   "kw.schreiben.kz": "Objection to the child supplement decision (Kinderzuschlag)",
-  "kw.schreiben.pf": "Objection to the care decision"
+  "kw.schreiben.pf": "Objection to the care decision",
+  "kw.teil.pSchreiben": "Without name and address, no objections are sent either – they contain the name and address."
 }

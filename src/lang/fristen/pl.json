@@ -121,5 +121,6 @@
   "fri.push.mehr": "Więcej w SoLo w „Mój folder”.",
   "fri.push.kanal": "Terminy",
   "fri.feld.datum.pruefen": "Data pisma (odczytana z pisma, porównać z pismem)",
-  "fri.eigen.vergangen": "Ten dzień już minął. Sprawdź datę."
+  "fri.eigen.vergangen": "Ten dzień już minął. Sprawdź datę.",
+  "fri.eigen.vergangenFrage": "Data {datum} jest w przeszłości. Mimo to zapisać?"
 }

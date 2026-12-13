@@ -121,5 +121,6 @@
   "fri.push.mehr": "More in SoLo under “My folder”.",
   "fri.push.kanal": "Deadlines",
   "fri.feld.datum.pruefen": "Date of the letter (read from the letter, please compare it with the letter)",
-  "fri.eigen.vergangen": "This day has already passed. Please check the date."
+  "fri.eigen.vergangen": "This day has already passed. Please check the date.",
+  "fri.eigen.vergangenFrage": "The date {datum} is in the past. Save it anyway?"
 }

@@ -137,7 +137,7 @@
   "kw.imp.rsName": "Danışan {datum}",
   "kw.imp.ds.rs": "Veri koruma: Artık bu bilgilerden senin kurumun sorumlu. Kişiye bunlarla nasıl çalıştığınızı söyle.",
   "kw.imp.ok.fremd": "Başka bir dilde metin içeriyor. Uyarı dosyanın üstünde de duruyor.",
-  "kw.imp.nichtSichtbar": "bu sürümde görünmez, saklanır",
+  "kw.imp.nichtSichtbar": "bu uygulamada yok, aktarılmaz",
   "kw.herkunft.h": "Bir danışandan geldi ({datum} tarihinde dolduruldu)",
   "kw.herkunft.weg": "Uyarıyı gizle",
   "kw.ft.name": "Dosyanın adı",
@@ -173,5 +173,6 @@
   "kw.schreiben.ga": "Yaşlılıkta temel güvence kararına itiraz (Grundsicherung im Alter)",
   "kw.schreiben.wg": "Konut yardımı kararına itiraz (Wohngeld)",
   "kw.schreiben.kz": "Çocuk ek ödeneği kararına itiraz (Kinderzuschlag)",
-  "kw.schreiben.pf": "Bakım kararına itiraz"
+  "kw.schreiben.pf": "Bakım kararına itiraz",
+  "kw.teil.pSchreiben": "Ad ve adres olmadan itirazlar da gönderilmez – içlerinde ad ve adres yazılıdır."
 }

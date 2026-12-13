@@ -41,6 +41,7 @@ var Weitergabe = (function () {
   // lotse.schreiben: in „Brief prüfen“ erstellte Widersprüche (Text, immer deutsch; src/app.js schreibenMerken), seit 13.12.2026 Teil der Weitergabe
   // lotse.antraege („Meine Anträge“) seit 13.12.2026 (Entscheidung E4). lotse.herkunft (Hinweis „von Ratsuchenden“) wird bewusst NICHT weitergegeben.
   // Teile beim Weitergeben (Haken): je Feld einer, dazu 'p' = Name, Geburtsdatum, Anschrift, Telefon aus lotse.state (einzeln abwählbar, Datensparsamkeit)
+  // – ohne 'p' gehen auch keine Widersprüche ('schreiben') mit, weil darin Name und Anschrift stehen (vorgangBauen)
   var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'schreiben', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];
   var TEILE = ['hilfen', 'unterlagen', 'fristen', 'briefe'];
   var ZEILEN = ['h', 'h3', 'p', 'li', 'small', 'pre'];
@@ -377,7 +378,10 @@ var Weitergabe = (function () {
   function vorgangBauen(daten, wahl, meta) {
     meta = meta || {}; wahl = wahl || {};
     var an = function (id) { return wahl[id] !== false; };
-    var teile = vorgangTeile(daten).filter(function (x) { return x.ok && an(x.id); }).map(function (x) { return x.id; });
+    var alle = vorgangTeile(daten), pAb = alle.some(function (x) { return x.id === 'p'; }) && !an('p');
+    // Widersprüche enthalten Absender (Name, Anschrift) und Aktenzeichen: ist „Name und Anschrift“ abgewählt, gehen sie nie mit (Prüfer-Fund 13.12.2026;
+    // die Haken in src/klient.js wählen sie dann sichtbar mit ab). Test [wg-p-schreiben].
+    var teile = alle.filter(function (x) { return x.ok && an(x.id) && !(pAb && x.id === 'schreiben'); }).map(function (x) { return x.id; });
     var d = {}, n = 0;
     teile.forEach(function (id) {
       if (id === 'p') return;
@@ -531,10 +535,11 @@ var Weitergabe = (function () {
         var key = 'kw.teil.' + k.replace('lotse.', '');
         if (k === 'lotse.fristliste') { out.push({ id: k, text: tt('kw.imp.fristen'), frist: true }); return; }
         // Teil, den diese Fassung nicht anzeigt (Start: Geld, Ausziehen; Pflege: Kinder-/Geld-Teile): wird gesagt statt verschwiegen (Zweitprüfung 13.12.2026)
+        // und NICHT übernommen, ohne Haken (Prüfer-Fund 13.12.2026: unsichtbar gespeichert, erschien beim Rückweg als Haken; Test [wg-unsichtbar])
         if (ui.teilSichtbar && !ui.teilSichtbar(k)) key = { k: key, aus: true };
         var aus = typeof key === 'object'; if (aus) key = key.k;
         if (seen[key]) { seen[key].ids.push(k); return; }
-        seen[key] = { id: k, ids: [k], text: tt(key) + (aus ? ' – ' + tt('kw.imp.nichtSichtbar') : '') }; out.push(seen[key]);
+        seen[key] = { id: k, ids: [k], aus: aus, text: tt(key) + (aus ? ' – ' + tt('kw.imp.nichtSichtbar') : '') }; out.push(seen[key]);
       });
     } else {
       o.blatt.abschnitte.forEach(function (a, i) { out.push({ id: 'a' + i, text: a.h.k }); });
@@ -593,6 +598,7 @@ var Weitergabe = (function () {
     if (code && geheimArt(code) === null) { var wn = el('p', 'warn kw-offen', tt('kw.imp.offen')); wn.id = 'kwImpOffen'; wn.setAttribute('role', 'note'); b.appendChild(wn); }
     var f = el('fieldset', 'kb-gruppe'); f.id = 'kwImpTeile'; f.appendChild(el('legend', null, tt('kw.imp.haken')));
     teileVon(o).forEach(function (x) {
+      if (x.aus) { var na = el('p', 'small muted kw-imp-aus', x.text); na.setAttribute('data-kwimp-aus', x.ids.join(' ')); f.appendChild(na); return; } // ohne Haken: wird nicht übernommen
       var lab = el('label', 'check'), cb = el('input');
       cb.type = 'checkbox'; cb.checked = true; cb.setAttribute('data-kwimp', x.id); if (x.ids) cb.setAttribute('data-ids', x.ids.join(' '));
       lab.appendChild(cb); lab.appendChild(el('span', null, x.text)); f.appendChild(lab);
@@ -600,7 +606,8 @@ var Weitergabe = (function () {
     b.appendChild(f);
     var fn = el('div', 'field'), nl = el('label', null, tt('kw.imp.name')), ni = el('input');
     ni.type = 'text'; ni.id = 'kwImpName'; ni.maxLength = 24; ni.value = ohneRichtung(o.name || '');
-    if (rs && (!ni.value || fremdText(ni.value) || (ui.beratung && ui.beratung()))) ni.value = fremdText(o.name) || !o.name ? tt('kw.imp.rsName', { datum: tagKurz() }) : ohneRichtung(o.name); // Vorschlag mit Datum (Verwechslung) ni.setAttribute('autocomplete', 'off'); nl.setAttribute('for', 'kwImpName');
+    if (rs && (!ni.value || fremdText(ni.value) || (ui.beratung && ui.beratung()))) ni.value = fremdText(o.name) || !o.name ? tt('kw.imp.rsName', { datum: tagKurz() }) : ohneRichtung(o.name); // Vorschlag mit Datum (Verwechslung)
+    ni.setAttribute('autocomplete', 'off'); nl.setAttribute('for', 'kwImpName'); // stand bis 13.12.2026 hinter dem Kommentar (Zusammenführungs-Umbruch, Test [code-hinter-kommentar])
     fn.appendChild(nl); fn.appendChild(ni); b.appendChild(fn);
     b.appendChild(el('p', 'small', tt('kw.imp.neu')));
     if (rs && ui.beratung && ui.beratung()) { var ds = el('p', 'small kw-imp-ds', tt('kw.imp.ds.rs')); ds.id = 'kwImpDs'; b.appendChild(ds); }

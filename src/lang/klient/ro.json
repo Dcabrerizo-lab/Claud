@@ -137,7 +137,7 @@
   "kw.imp.rsName": "Cere sfat {datum}",
   "kw.imp.ds.rs": "Protecția datelor: de acum serviciul tău răspunde de aceste date. Spune persoanei cum lucrați cu ele.",
   "kw.imp.ok.fremd": "Conține text în altă limbă. Indicația apare și sus în dosar.",
-  "kw.imp.nichtSichtbar": "nu se vede în această versiune, se păstrează",
+  "kw.imp.nichtSichtbar": "nu este disponibil în această aplicație, nu se preia",
   "kw.herkunft.h": "Primit de la o persoană care cere sfat (completat la {datum})",
   "kw.herkunft.weg": "Ascunde indicația",
   "kw.ft.name": "Numele dosarului",
@@ -173,5 +173,6 @@
   "kw.schreiben.ga": "Contestație împotriva deciziei privind venitul minim la bătrânețe (Grundsicherung im Alter)",
   "kw.schreiben.wg": "Contestație împotriva deciziei privind ajutorul pentru locuință (Wohngeld)",
   "kw.schreiben.kz": "Contestație împotriva deciziei privind suplimentul pentru copii (Kinderzuschlag)",
-  "kw.schreiben.pf": "Contestație împotriva deciziei privind îngrijirea"
+  "kw.schreiben.pf": "Contestație împotriva deciziei privind îngrijirea",
+  "kw.teil.pSchreiben": "Fără nume și adresă nu se trimit nici contestațiile – ele conțin numele și adresa."
 }

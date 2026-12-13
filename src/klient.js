@@ -228,9 +228,23 @@ var Klient = (function () {
     teile.filter(function (x) { return x.ok; }).forEach(function (x) {
       var lab = el('label', 'check'), cb = el('input');
       cb.type = 'checkbox'; cb.id = idVor + x.id; cb.setAttribute('data-teil', x.id); cb.checked = wahlObj[x.id] !== false;
-      cb.addEventListener('change', function () { wahlObj[x.id] = cb.checked; neu(); });
+      cb.addEventListener('change', function () { wahlObj[x.id] = cb.checked; pKoppeln(x.id); neu(); });
       lab.appendChild(cb); lab.appendChild(el('span', null, teilText(x))); f.appendChild(lab);
     });
+    // Widersprüche enthalten Name, Anschrift und Aktenzeichen: „Name und Anschrift“ ab → „Widersprüche“ sichtbar mit ab (Hinweis am Haken);
+    // „Widersprüche“ wieder an → „Name und Anschrift“ wieder an (Prüfer-Fund 13.12.2026, beide Richtungen; Test [wg-p-schreiben])
+    var cbP = f.querySelector('[data-teil="p"]'), cbS = f.querySelector('[data-teil="schreiben"]'), hp = null;
+    if (cbP && cbS) {
+      hp = el('p', 'small kw-teil-ps', t('kw.teil.pSchreiben')); hp.id = idVor + 'PS'; hp.setAttribute('role', 'status');
+      cbS.parentNode.insertAdjacentElement('afterend', hp); cbS.setAttribute('aria-describedby', hp.id);
+    }
+    function pKoppeln(id) {
+      if (!cbP || !cbS) return;
+      if (id === 'p' && !cbP.checked) { cbS.checked = false; wahlObj.schreiben = false; }
+      if (id === 'schreiben' && cbS.checked && !cbP.checked) { cbP.checked = true; wahlObj.p = true; }
+      hp.hidden = cbP.checked;
+    }
+    if (cbP && cbS) { if (!cbP.checked) { cbS.checked = false; wahlObj.schreiben = false; } hp.hidden = cbP.checked; }
     box.appendChild(f);
     var gross = teile.filter(function (x) { return !x.ok; });
     if (gross.length) { var g = el('p', 'small kw-teil-gross', t('kw.teil.zuGross', { teile: gross.map(teilText).join(', ') })); g.id = idVor + 'Gross'; box.appendChild(g); }

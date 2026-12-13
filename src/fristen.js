@@ -552,8 +552,10 @@ var FristenOrdner = (function () {
         Bausteine.fehlerListe(f, [!titelSauber(i1.value) && { feld: i1, text: t('fri.eigen.fehlt'), link: t('fri.eigen.titel') }, !gueltigerTag(i2.value) && { feld: i2, text: t('fri.eigen.fehlt'), link: t('fri.eigen.bis') }]);
         return;
       }
-      // Tag in der Vergangenheit: fast immer ein Tippfehler (z. B. falsches Jahr); nicht still als „abgelaufen“ speichern (Prüfung Prozessketten 13.12.2026)
-      if (i2.value < heute()) {
+      // Tag in der Vergangenheit: oft ein Tippfehler (z. B. falsches Jahr), aber manchmal gewollt (Frist schon verpasst, trotzdem merken). Nicht still
+      // speichern (Prüfung Prozessketten 13.12.2026), aber auch nicht ganz sperren (Prüfer-Fund 13.12.2026): Rückfrage; bei Nein Hinweis am Feld.
+      // Test: test/test-fristen-vergangen.js [fri-vergangen-frage]
+      if (i2.value < heute() && !(typeof window.confirm === 'function' && window.confirm(t('fri.eigen.vergangenFrage', { datum: datumText(i2.value) })))) {
         if (!window.Bausteine) { m.textContent = t('fri.eigen.vergangen'); i2.focus(); return; }
         Bausteine.fehlerListe(f, [{ feld: i2, text: t('fri.eigen.vergangen'), link: t('fri.eigen.bis') }]);
         return;
@@ -691,7 +693,7 @@ var FristenOrdner = (function () {
   function pushPlugin() { try { return ctx && ctx.mitteilung ? ctx.mitteilung() : null; } catch (e) { return null; } }
   // Alle offenen Enddaten aller Vorgänge (gesperrte aus dem Merker) → { tage: [JJJJ-MM-TT], cache }
   function pushEnden() {
-    var vg = []; try { vg = ctx.alle ? ctx.alle() : []; } catch (e) { vg = []; }
+    var vg = []; try { vg = ctx.geraetAlle ? ctx.geraetAlle() : ctx.alle ? ctx.alle() : []; } catch (e) { vg = []; } // alle Vorgänge des Geräts, auch in der Ansicht für Ratsuchende (Texte ohne Namen)
     var tage = [], cache = {};
     if (!vg.length && daten) vg = [{ id: '', aktiv: true }];
     vg.forEach(function (v) {
@@ -784,7 +786,8 @@ var FristenOrdner = (function () {
   function schalterSetzen() { var b = $('friHinweisBtn'); if (b) b.setAttribute('aria-checked', String(erlaubt)); }
 
   // ctx = { t, datum(d), lang(), roh (Gerätespeicher ohne Vorgang), alle() → [{ id, name, aktiv, fristliste }],
-  //         ablauf() → Date|null (automatisches Löschen des geöffneten Vorgangs), oeffneVorgang(id), zeigeListe(), neu() (Karte neu zeichnen) }
+  //         geraetAlle() wie alle(), aber immer alle Vorgänge (nur für Erinnerungen auf dem Handy; alle() liefert in der Ansicht für Ratsuchende nur den geöffneten),
+//         ablauf() → Date|null (automatisches Löschen des geöffneten Vorgangs), oeffneVorgang(id), zeigeListe(), neu() (Karte neu zeichnen) }
   function init(c) {
     ctx = c;
     var b = $('friHinweisBtn');

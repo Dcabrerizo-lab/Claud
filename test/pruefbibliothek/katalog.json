@@ -3801,7 +3801,7 @@
   {
    "id": "be-kette-brief",
    "bereich": "Bedienung",
-   "pruefung": "Prozesskette Brief bekommen → Frist merken → Fristen-Seite → Als Nächstes → Erinnerung beim Öffnen für alle Briefarten außer Bescheid-Prüfung und Pflege (eingebaute Fehler: zwei Fristen am selben Tag, ohne Datum, Feiertag, Termin vorbei, eigene Frist in der Vergangenheit)",
+   "pruefung": "Prozesskette Brief bekommen → Frist merken → Fristen-Seite → Als Nächstes → Erinnerung beim Öffnen für alle Briefarten außer Bescheid-Prüfung und Pflege (eingebaute Fehler: zwei Fristen am selben Tag, ohne Datum, Feiertag, Termin vorbei, eigene Frist in der Vergangenheit); eigene Frist in der Vergangenheit: Rückfrage statt Sperre (Nein → Fehler am Feld, Ja → gemerkt; Prüfer-Fund 13.12.2026, Marke fri-vergangen-frage)",
    "herkunft": "Prüfung Prozessketten 13.12.2026 (Vorgabe David: jeder Ablauf am Stück)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4023,6 +4023,120 @@
     "start",
     "voll",
     "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-ansicht-rs-leck",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Ansicht für Ratsuchende: nirgends Name oder Daten eines anderen Vorgangs (Frist-Hinweis auch nach Neustart, alle Seiten mit ganzem DOM-Text und Attributen, Suche), kein Weg in einen anderen Vorgang; Rückweg ohne Verlust; Gegenprobe im Beratungsmodus",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ansicht-rs-leck.js#ansicht-rs-leck"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-ansicht-rs-sicher",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Ansicht für Ratsuchende: keine PIN setzen/ändern/ausschalten, kein automatisches oder sonstiges Löschen, kein Empfang; „Jetzt sperren“ bleibt; Rückfrage „Alles löschen“ nennt eine gespeicherte Lizenz (auch abgelaufen)",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ansicht-rs-leck.js#ansicht-rs-sicher"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-wg-p-schreiben",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe beider Richtungen: ohne „Name und Anschrift“ keine Widersprüche (Haken sichtbar gekoppelt, Hinweis, vorgangBauen sichert ab)",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-teile.js#wg-p-schreiben"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-wg-unsichtbar",
+   "bereich": "Bedienung",
+   "pruefung": "Start übernimmt beim Empfang keine Teile, die es nicht zeigt (Vorschau nennt sie „wird nicht übernommen“), und bietet im Rückweg nie Haken dafür an",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-weitergabe-teile.js#wg-unsichtbar"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-schreiben-wechsel",
+   "bereich": "Bedienung",
+   "pruefung": "Widerspruch und sofortiger Vorgangswechsel: Text bleibt im bisherigen Vorgang, nicht im neuen (Datenverlust/Vermischung)",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-teile.js#schreiben-wechsel"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "te-code-hinter-kommentar",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Fehlerart Zusammenführungs-Umbruch: kein Code hinter //-Kommentaren in ausgeliefertem Code",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-code-hinter-kommentar.js#code-hinter-kommentar"
+   ],
+   "fassungen": [
+    "start"
    ],
    "stufe": 1,
    "wer": [

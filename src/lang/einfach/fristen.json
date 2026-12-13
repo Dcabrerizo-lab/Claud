@@ -82,5 +82,6 @@
   "fri.wid.wg": "Beim Wohngeld gibt es in manchen Bundesländern keinen Widerspruch. Dann geht nur eine Klage beim Gericht. Die Zeit dafür ist gleich lang. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht am Ende vom Bescheid. Der Teil heißt Rechtsbehelfsbelehrung.",
   "fri.gemerktKnopf": "=",
   "fri.feld.datum.pruefen": "Datum vom Brief (aus dem Brief gelesen, bitte mit dem Brief vergleichen)",
-  "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Schau das Datum noch einmal an."
+  "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Schau das Datum noch einmal an.",
+  "fri.eigen.vergangenFrage": "Der Tag {datum} ist schon vorbei. Trotzdem merken?"
 }

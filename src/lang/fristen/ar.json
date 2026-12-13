@@ -121,5 +121,6 @@
   "fri.push.mehr": "المزيد في SoLo تحت «ملفي».",
   "fri.push.kanal": "المهل",
   "fri.feld.datum.pruefen": "تاريخ الرسالة (مقروء من الرسالة، يرجى مقارنته بالرسالة)",
-  "fri.eigen.vergangen": "هذا اليوم قد مضى. يرجى التحقق من التاريخ."
+  "fri.eigen.vergangen": "هذا اليوم قد مضى. يرجى التحقق من التاريخ.",
+  "fri.eigen.vergangenFrage": "التاريخ {datum} في الماضي. هل تريد حفظه على أي حال؟"
 }
