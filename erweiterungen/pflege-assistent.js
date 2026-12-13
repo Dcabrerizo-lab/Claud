@@ -16,7 +16,7 @@ const PflegeAssistent = (function () {
   };
   const zahl = (x) => String(Math.round(x * 100) / 100).replace('.', ',');
   const EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); // einmal anlegen statt bei jedem Aufruf (eur ist selbst const)
-  const eur = (x) => EUR.format(Math.round(x * 100) / 100) + ' €';
+  const eur = (x) => EUR.format(Math.round(x * 100) / 100) + '\u00a0€'; // geschütztes Leerzeichen: Betrag und € nie getrennt (Systemschrift 200 %)
 
   function neu() { return { v: 2, alterJahre: '', alterMonate: '', vor: {}, stufen: {}, m5: {}, m5Hilfe: {}, m5Wahl: {}, inkontinenz: { harn: false, stuhl: false }, ink: null, sonde: null, k4K: false, bk: null, pos: 0 }; }
   function monate(a) { const j = a.alterJahre === '' ? null : +a.alterJahre; if (j == null) return null; return j < 2 && a.alterMonate !== '' ? +a.alterMonate : Math.round(j * 12); }
