@@ -506,7 +506,7 @@ const Vorgaenge = (function () {
         abgelaufenePruefen(); speichern(); return meta.tage;
       },
       sperrtGerade: function () { return sperrtGerade; },
-      // Anonyme Statistik der Beratungsstelle (src/statistik.js): eigener Teil des Speichers neben den Vorgängen, verschlüsselt wie diese
+      // Statistik ohne Namen (Monatssummen) der Beratungsstelle (src/statistik.js): eigener Teil des Speichers neben den Vorgängen, verschlüsselt wie diese
       // (mit PIN im verschlüsselten Inhalt, sonst im Gerätespeicher mit Geräteschlüssel). Löschen eines Vorgangs, Kopieren, automatisches
       // Löschen und Rückgängig ändern sie nicht; „Alles löschen“ löscht sie mit (c = leer). Test [statistik] in test/test-statistik.js.
       stat: function () { return bereit && c && c.stat ? kopieVon(c.stat) : null; },

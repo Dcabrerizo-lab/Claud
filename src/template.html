@@ -950,7 +950,7 @@
   .ber-band .linkbtn { color: var(--accent); min-height: 44px; font-weight: 600; text-decoration: underline; }
   .var-pflege .ber-band .linkbtn, .var-pflege #fachLizenzBtn { min-height: 48px; }
   @media print { .ber-band { display: none !important; } }
-  /* Anonyme Statistik (src/statistik.js): Tabelle in den Einstellungen, Jahresübersicht nur beim Drucken (html.st-druck, #stBlatt) */
+  /* Statistik ohne Namen (Monatssummen) (src/statistik.js): Tabelle in den Einstellungen, Jahresübersicht nur beim Drucken (html.st-druck, #stBlatt) */
   .st-tab { border-collapse: collapse; width: 100%; }
   .st-tab th, .st-tab td { text-align: start; padding: 4px 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
   .st-tab td:last-child { text-align: end; white-space: nowrap; }
@@ -2639,7 +2639,7 @@
           <!-- Gesprächsansicht (zweisprachig): nur mit Profi-Lizenz im Beratungsmodus (src/app.js zsSchalter, src/klient.js Gespraech) -->
           <p><button type="button" class="schalter" id="zsBtn" role="switch" aria-checked="false" aria-disabled="true" aria-describedby="zsT"><span class="schalter-t" data-t="kb.gs.schalter"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="zsT"></p>
-          <!-- Anonyme Statistik für die Beratungsstelle (src/statistik.js, Entscheidung David 13.12.2026): nur mit Profi-Lizenz, aus bis zum Einschalten -->
+          <!-- Statistik ohne Namen (Monatssummen) für die Beratungsstelle (src/statistik.js, Entscheidung David 13.12.2026): nur mit Profi-Lizenz, aus bis zum Einschalten -->
           <p><button type="button" class="schalter" id="stAnBtn" role="switch" aria-checked="false" aria-describedby="stAnT"><span class="schalter-t" data-t="st.schalter"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="stAnT" data-t="st.schalter.t"></p>
           <details class="mehr mehr-block" id="stBereich" hidden>

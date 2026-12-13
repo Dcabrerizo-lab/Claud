@@ -35,6 +35,12 @@ const MOCK = () => {
       recognize: (o) => {
         calls.push(['TextRecognition.recognize', o]);
         if (window.__recFehlerBei === o.path) return Promise.reject(new Error('Texterkennung fehlgeschlagen'));
+        // Plugin ab 13.12.2026: Zeilen mit Eckpunkten („stuecke“); „lines“ hier absichtlich in falscher Reihenfolge (ML-Kit-Blöcke)
+        if (window.__mitStuecke) {
+          const st = (t, x1, x2, y) => ({ t, p: [x1, y - 12, x2, y - 12, x2, y + 12, x1, y + 12] });
+          return Promise.resolve({ lines: ['Regelbedarf', 'Heizkosten', '563,00', '70,00'], stuecke: [st('Bescheid über Grundsicherungsgeld vom Jobcenter Musterstadt, bitte genau lesen', 100, 1000, 60),
+            st('Regelbedarf', 100, 260, 120), st('Heizkosten', 100, 250, 160), st('563,00', 880, 960, 121), st('70,00', 890, 960, 159)] });
+        }
         return Promise.resolve({ lines: TEXT[o.path] || [] });
       }
     },
@@ -45,7 +51,8 @@ const MOCK = () => {
         if (m === 'ok') return Promise.resolve({ seiten: ['file:///cache/scan-1.jpg', 'file:///cache/scan-2.jpg'] });
         const e = new Error(m === 'abbruch' ? 'canceled' : 'Scanner nicht verfügbar'); e.code = m === 'abbruch' ? 'ABGEBROCHEN' : 'NICHT_VERFUEGBAR';
         return Promise.reject(e);
-      }
+      },
+      aufraeumen: () => { calls.push(['DokumentScanner.aufraeumen', {}]); return Promise.resolve(); }
     }
   };
   window.Capacitor = { getPlatform: () => 'android', Plugins: P };
@@ -88,6 +95,7 @@ const MOCK = () => {
   ok('Beide Seiten in Scan-Reihenfolge gelesen', JSON.stringify(rec1) === JSON.stringify(['file:///cache/scan-1.jpg', 'file:///cache/scan-2.jpg']), rec1);
   ok('Keine Kamera, wenn der Scanner Seiten liefert', (await calls('Camera.getPhoto')).length === 0);
   const weg1 = (await calls('Filesystem.deleteFile')).map((o) => o.path);
+  ok('[scanner-aufraeumen] Scan-Ordner nach dem Lesen geleert (aufraeumen)', (await calls('DokumentScanner.aufraeumen')).length === 1);
   ok('Beide Scan-Bilder danach gelöscht', ['file:///cache/scan-1.jpg', 'file:///cache/scan-2.jpg'].every((x) => weg1.includes(x)), weg1);
   ok('Keine Fehlermeldung nach dem Scan', !/nicht gelesen werden/.test(await p.textContent('#elMsg')), await p.textContent('#elMsg'));
 
@@ -105,7 +113,15 @@ const MOCK = () => {
   await lauf('ok', 'file:///cache/scan-2.jpg');
   const weg4 = (await calls('Filesystem.deleteFile')).map((o) => o.path);
   ok('Fehler bei Seite 2: alle Scan-Bilder trotzdem gelöscht', ['file:///cache/scan-1.jpg', 'file:///cache/scan-2.jpg'].every((x) => weg4.includes(x)), weg4);
+  ok('[scanner-aufraeumen] Fehler bei Seite 2: Scan-Ordner trotzdem geleert', (await calls('DokumentScanner.aufraeumen')).length === 1);
   ok('Fehler bei Seite 2: Fehlermeldung', /nicht gelesen werden/.test(await p.textContent('#elMsg')), await p.textContent('#elMsg'));
+
+  // 4b. Plugin liefert Eckpunkte: Text wie src/app.js ocrText → BriefLesen.zeilenNachLage (Bezeichnung und Betrag in einer Zeile)
+  await p.evaluate(() => { window.__gelesen = []; for (const fn of ['erkenne', 'vorschlag']) { const o = BriefLesen[fn]; BriefLesen[fn] = function (t) { window.__gelesen.push(String(t)); return o.apply(this, arguments); }; } window.__mitStuecke = true; });
+  await lauf('ok');
+  const gel = await p.evaluate(() => window.__gelesen.join('\n---\n'));
+  ok('[foto-lage] Scanner + Eckpunkte: Zeilen nach Lage („Regelbedarf 563,00“, „Heizkosten 70,00“)', /Regelbedarf 563,00/.test(gel) && /Heizkosten 70,00/.test(gel), gel.slice(0, 300));
+  await p.evaluate(() => { window.__mitStuecke = false; });
 
   // 5. Alte App-Hülle ohne Plugin → Kamera
   await p.evaluate(() => { delete window.Capacitor.Plugins.DokumentScanner; });

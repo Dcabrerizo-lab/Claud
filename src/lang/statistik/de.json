@@ -1,5 +1,5 @@
 {
- "st.schalter": "Anonyme Statistik",
+ "st.schalter": "Statistik ohne Namen (Monatssummen)",
  "st.schalter.t": "Zählt je Monat nur Zahlen für die Jahresübersicht der Beratungsstelle: Beratungen, geprüfte Leistungen, Sprachen, Briefarten, Anträge, Widersprüche und Weitergaben. Nie Namen, Geburtsdaten, Beträge, Postleitzahlen oder Text. Die Zahlen bleiben verschlüsselt auf diesem Gerät. Standard: aus.",
  "st.h": "Statistik ansehen und exportieren",
  "st.jahr": "Jahr",

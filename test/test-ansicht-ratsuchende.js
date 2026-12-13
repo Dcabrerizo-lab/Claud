@@ -26,7 +26,7 @@ async function bis(fn, ms) { const ende = Date.now() + (ms || 3000); while (Date
 // Alle Elemente, die nur für Berater gedacht sind (ohne gültige Lizenz nie sichtbar). Der Test prüft jede ID dieser Liste.
 const BERATER_IDS = ['beratungBtn', 'beratungT', 'sfAllesBtn', 'sfAllesT', 'zsBtn', 'zsT', 'setFach', 'stFach', 'kbOpen', 'klientBlatt', 'vgAktiv', 'kwHerkunft', 'ergBlatt',
   'beratungBand', 'rsAnBand', 'rsAnBtn', 'hilfeBerTeil', 'rsZurueckZeile', 'rsPinForm',
-  'stAnBtn', 'stAnT', 'stBereich', // Anonyme Statistik (src/statistik.js, 13.12.2026; eigener Test test/test-statistik-dom.js [statistik-dom])
+  'stAnBtn', 'stAnT', 'stBereich', // Statistik ohne Namen (Monatssummen) (src/statistik.js, 13.12.2026; eigener Test test/test-statistik-dom.js [statistik-dom])
   'bwStart', 'bwKzBtn', 'bwKzT']; // Berater-Startseite „Fälle“ und Schalter „nur Kürzel“ (src/faelle.js, 13.12.2026; eigener Test test/test-berater-faelle.js [bw-faelle])
 const FASSUNGEN = [
   // Vollversion wird seit 13.12.2026 nicht mehr ausgeliefert (Entscheidung David): neue Tests nur für Start und Pflege

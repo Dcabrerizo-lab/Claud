@@ -1,5 +1,5 @@
 {
- "st.schalter": "Statistică anonimă",
+ "st.schalter": "Statistică fără nume (totaluri lunare)",
  "st.schalter.t": "Numără doar cifre pe lună pentru prezentarea anuală a centrului de consiliere: consilieri, prestații verificate, limbi, tipuri de scrisori, cereri, contestații și transmiteri. Niciodată nume, date de naștere, sume, coduri poștale sau text. Cifrele rămân criptate pe acest dispozitiv. Implicit: oprit.",
  "st.h": "Vizualizare și export statistică",
  "st.jahr": "An",
