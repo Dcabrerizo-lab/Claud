@@ -325,7 +325,7 @@ const DATEN = {
     check('Ordner: „Von der Beratung bekommen“ bleibt (Weitergabe)', sichtbar(O('kwImport')));
     // Erlaubte Bedienelemente in der Übersicht: nur Fristen, Anträge, „Als Nächstes“, Frist eintragen, Weitergabe-Empfang, Link zu PIN/Löschen
     const ERLAUBT = /^(or-fristliste|or-antraege|or-fristen|or-ant-naechst|orFristNeu|kwDatei|kwScan|vgZuSicher)$/;
-    const knoepfe = () => [...O('ordnerHaupt').querySelectorAll('button, a, summary')].filter((b) => sichtbar(b) && !b.closest('#kwImport') || b.id === 'kwDatei' || b.id === 'kwScan').filter((b) => !ERLAUBT.test(b.id)).map((b) => (b.id || b.className) + ': ' + b.textContent.trim().slice(0, 40));
+    const knoepfe = () => [...O('ordnerHaupt').querySelectorAll('button, a, summary')].filter((b) => sichtbar(b) && !b.closest('#kwImport, #kwAus') || b.id === 'kwDatei' || b.id === 'kwScan').filter((b) => !ERLAUBT.test(b.id)).map((b) => (b.id || b.className) + ': ' + b.textContent.trim().slice(0, 40));
     check('Ordner (leer): keine Knöpfe zu ausgeblendeten Teilen', knoepfe().length === 0, knoepfe());
     O('or-fristliste').click(); await warte(5);
     check('Zeile Fristen öffnet die Unterseite Fristen', sichtbar(O('ordnerFristen')) && !sichtbar(O('ordnerHaupt')));

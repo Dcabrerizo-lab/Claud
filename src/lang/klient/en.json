@@ -164,5 +164,14 @@
   "kw.sp.fa-AF": "Dari",
   "kw.sp.fa": "Persian (Farsi)",
   "kw.sp.ps": "Pashto",
-  "kw.sp.so": "Somali"
+  "kw.sp.so": "Somali",
+  "kw.teil.schreiben": "Objections",
+  "kw.ft.schreiben": "Objections ({n})",
+  "kw.schreiben.h": "Objections",
+  "kw.schreiben.st": "{n} saved – view, print or share",
+  "kw.schreiben.bs": "Objection to the basic income support decision",
+  "kw.schreiben.ga": "Objection to the old-age basic income decision",
+  "kw.schreiben.wg": "Objection to the housing benefit decision",
+  "kw.schreiben.kz": "Objection to the child supplement decision",
+  "kw.schreiben.pf": "Objection to the care decision"
 }

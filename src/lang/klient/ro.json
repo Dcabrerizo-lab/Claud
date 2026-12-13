@@ -164,5 +164,14 @@
   "kw.sp.fa-AF": "dari",
   "kw.sp.fa": "persană (farsi)",
   "kw.sp.ps": "paștună",
-  "kw.sp.so": "somaleză"
+  "kw.sp.so": "somaleză",
+  "kw.teil.schreiben": "Contestații",
+  "kw.ft.schreiben": "Contestații ({n})",
+  "kw.schreiben.h": "Contestații",
+  "kw.schreiben.st": "{n} salvate – vezi, tipărește sau distribuie",
+  "kw.schreiben.bs": "Contestație împotriva deciziei privind venitul minim de bază",
+  "kw.schreiben.ga": "Contestație împotriva deciziei privind venitul minim la bătrânețe",
+  "kw.schreiben.wg": "Contestație împotriva deciziei privind ajutorul pentru locuință",
+  "kw.schreiben.kz": "Contestație împotriva deciziei privind suplimentul pentru copii",
+  "kw.schreiben.pf": "Contestație împotriva deciziei privind îngrijirea"
 }

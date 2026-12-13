@@ -47,7 +47,7 @@ ck('[pb-katalog] Risiko hoch nur mit Prüfung über Stufe 1 oder automatisch (ke
 ck('[pb-katalog] Fable nur für Rechtsprüfung (Stufe 3)', E.filter((e) => e.wer.includes('fable')).every((e) => e.stufe === 3), E.filter((e) => e.wer.includes('fable') && e.stufe !== 3).map((e) => e.id));
 ck('[pb-katalog] Stufe 3 nur mit Fable', E.filter((e) => e.stufe === 3).every((e) => e.wer.includes('fable')), E.filter((e) => e.stufe === 3 && !e.wer.includes('fable')).map((e) => e.id));
 ck('[pb-katalog] Risiko niedrig nie mit eigenem Prüf-Agenten je PR (Stufe 2 nur ab mittel)', !E.some((e) => e.risiko === 'niedrig' && e.stufe === 2 && !/Entwurfs-Prüfliste/.test(e.pruefung)));
-ck('[pb-katalog] Entwurfs-Prüfliste: alle 14 Blickwinkel im Katalog', E.filter((e) => /^be-entwurf-/.test(e.id)).length === 14);
+ck('[pb-katalog] Entwurfs-Prüfliste: alle 16 Blickwinkel im Katalog', E.filter((e) => /^be-entwurf-/.test(e.id)).length === 16);
 const fc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'FREIGABE-CHECKLISTE.md'), 'utf8');
 [...fc.matchAll(/Punkt (1[0-8])/g)].map((m) => m[1]).forEach((p) => ck('[pb-katalog] Freigabe-Checkliste Punkt ' + p + ' im Katalog', E.some((e) => new RegExp('Punkte? [^;]*\\b' + p + '\\b').test(e.herkunft) || (p >= 11 && p <= 15 && /Punkte 11–15/.test(e.herkunft)))));
 

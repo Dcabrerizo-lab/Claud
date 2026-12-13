@@ -2289,6 +2289,48 @@
    "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
   },
   {
+   "id": "be-entwurf-herkunft",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 15: Herkunft der Werte: woher kommt jeder Vergleichs-/Eingabewert, darf eine andere Quelle (Bescheid, Foto, Weitergabe) ihn überschreiben? Eigene Angaben nie still ersetzen",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 15 (David 13.12.2026)",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-kette",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 16: Ganze Kette: läuft der Ablauf am Stück über alle Bereiche, in jeder Rolle und Fassung, ohne Abbruch und doppelte Eingabe?",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 16 (David 13.12.2026)",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
    "id": "sp-zahlen",
    "bereich": "Sprachen",
    "pruefung": "Jede Zahl, jeder Betrag und Paragraf steht in allen Sprachen genau wie im Deutschen",

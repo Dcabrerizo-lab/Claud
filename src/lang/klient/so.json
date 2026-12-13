@@ -164,5 +164,14 @@
   "kw.sp.fa-AF": "Dari",
   "kw.sp.fa": "Faarsi",
   "kw.sp.ps": "Bashtuu",
-  "kw.sp.so": "Soomaali"
+  "kw.sp.so": "Soomaali",
+  "kw.teil.schreiben": "Racfaanno",
+  "kw.ft.schreiben": "Racfaanno ({n})",
+  "kw.schreiben.h": "Racfaanno",
+  "kw.schreiben.st": "{n} la kaydiyay – arag, daabac ama wadaag",
+  "kw.schreiben.bs": "Racfaan ka dhan ah go'aanka lacagta taageerada aasaasiga ah",
+  "kw.schreiben.ga": "Racfaan ka dhan ah go'aanka taageerada aasaasiga ah ee gabowga",
+  "kw.schreiben.wg": "Racfaan ka dhan ah go'aanka gargaarka guriga",
+  "kw.schreiben.kz": "Racfaan ka dhan ah go'aanka kabka carruurta",
+  "kw.schreiben.pf": "Racfaan ka dhan ah go'aanka daryeelka"
 }

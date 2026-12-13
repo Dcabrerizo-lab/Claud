@@ -19,7 +19,7 @@ noch ein Mensch oder Prüf-Agent tun muss. Grundlage ist die **Prüfpyramide nac
 |---|---|---|
 | automatisch | 105 | läuft auf GitHub ohne Zutun (2 davon „im Bau“: Prüfbibliothek Oberfläche und Inhalte) |
 | teilweise | 9 | Rechner prüft einen Teil, Rest macht Claude, ein Prüf-Agent oder David |
-| manuell | 33 | nur ein Mensch oder Prüf-Agent kann es beurteilen (14 davon: Entwurfs-Prüfliste) |
+| manuell | 35 | nur ein Mensch oder Prüf-Agent kann es beurteilen (16 davon: Entwurfs-Prüfliste) |
 | Lücke | 3 | sollte geprüft werden, es gibt aber noch keinen Weg (main-Schutz, Startzeit auf schwachem Gerät, Store-Bilder) |
 
 Geschätzt **etwa drei Viertel** aller Prüfungen laufen automatisch. Anzahl je Bereich: `node tools/pruefbibliothek.js --zaehlen`.

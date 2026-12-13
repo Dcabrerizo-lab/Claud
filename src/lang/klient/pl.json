@@ -164,5 +164,14 @@
   "kw.sp.fa-AF": "dari",
   "kw.sp.fa": "perski (farsi)",
   "kw.sp.ps": "paszto",
-  "kw.sp.so": "somalijski"
+  "kw.sp.so": "somalijski",
+  "kw.teil.schreiben": "Odwołania",
+  "kw.ft.schreiben": "Odwołania ({n})",
+  "kw.schreiben.h": "Odwołania",
+  "kw.schreiben.st": "Zapisano: {n} – zobacz, wydrukuj lub udostępnij",
+  "kw.schreiben.bs": "Odwołanie od decyzji o podstawowym zabezpieczeniu",
+  "kw.schreiben.ga": "Odwołanie od decyzji o zabezpieczeniu na starość",
+  "kw.schreiben.wg": "Odwołanie od decyzji o dodatku mieszkaniowym",
+  "kw.schreiben.kz": "Odwołanie od decyzji o dodatku na dziecko",
+  "kw.schreiben.pf": "Odwołanie od decyzji w sprawie opieki"
 }

@@ -219,6 +219,52 @@ function fristen(n, mitAr) {
       !!W.pruefen({ s: 1, typ: 'vorgang', daten: { 'lotse.haushalt': JSON.stringify({ buch: new Array(W.MAX_LISTE).fill(1) }) } }) && !W.pruefen({ s: 1, typ: 'vorgang', daten: { 'lotse.haushalt': JSON.stringify({ buch: new Array(W.MAX_LISTE + 1).fill(1) }) } }));
   }
 
+  // ================= 2b. Widerspruch als Teil der Weitergabe (Beratung → Ratsuchende, je Fassung) =================
+  for (const fassung of ['voll', 'start', 'pflege']) {
+    const DE = I18N[fassung].de;
+    const WID = 'Widerspruch gegen den Bescheid vom 01.12.2026\nAktenzeichen 123\nHiermit lege ich Widerspruch ein.\nDie Begründung reiche ich nach.';
+    const B = app(fassung, { 'lotse.ack': '1', 'lotse-lang': 'de' });
+    await warte(400); await befuellen(B, { name: 'Anna Muster' });
+    zuCheck(B); await warte(100); B.$('beratungBtn').click(); await warte(100);
+    // Widerspruch erstellt (Textfeld aus „Brief prüfen“, erweiterungen/vorschau.js) → wird im Vorgang gemerkt
+    const ta = B.$('bs-wid-text'); ta.value = WID; ta.hidden = false; fire(B.w, ta, 'input');
+    check(`[wg-widerspruch] [${fassung}] Widerspruch wird im Vorgang gemerkt (lotse.schreiben, deutsch, unverändert)`, await bis(() => B.store['lotse.schreiben'] && JSON.parse(B.store['lotse.schreiben']).e[0].text === WID, 3000), B.store['lotse.schreiben']);
+    zuOrdner(B); await warte(200);
+    check(`[wg-widerspruch] [${fassung}] Mein Ordner: Zeile „Widersprüche“`, !!B.$('or-schreiben') && B.$('or-schreiben').textContent.includes(DE['kw.schreiben.h']));
+    // Blatt: Widerspruch als Musterschreiben wählbar (Standard aus, weil Name und Anschrift drin stehen)
+    zuCheck(B); await warte(100); B.$('kbOpen').click(); await warte(100);
+    const cb = B.d.querySelector('#kbBriefe input[data-kb="b|wid-bs"]');
+    check(`[wg-widerspruch] [${fassung}] Klientenblatt: Widerspruch als Teil wählbar, Standard aus`, !!cb && !cb.checked);
+    if (cb) { cb.checked = true; fire(B.w, cb, 'change'); }
+    const ib = B.w.Klient.inhaltFuerWeitergabe();
+    const br = ib && ib.blatt.abschnitte.find((x) => x.teil === 'briefe');
+    check(`[wg-widerspruch] [${fassung}] Blatt enthält den Widerspruch wörtlich (Deutsch, kein Übersetzen)`, !!br && br.zeilen.some((z) => z.art === 'pre' && z.k === WID && z.de === null));
+    // Ganzer Vorgang: Teil „Widersprüche“
+    const rv = B.$('kwModus-vorgang'); rv.checked = true; fire(B.w, rv, 'change'); await warte(50);
+    check(`[wg-widerspruch] [${fassung}] Ganzer Vorgang: Haken „Widersprüche (1)“`, !!B.$('kwV-schreiben') && B.$('kwV-schreiben').parentNode.textContent.includes('(1)'));
+    const iv = B.w.Klient.inhaltFuerWeitergabe();
+    B.aus.geteilt = null; B.$('kwDateiBtn').click(); await bis(() => B.aus.geteilt);
+    const datei = await B.aus.geteilt.files[0].text(), code = B.$('kwPin').textContent;
+    check(`[wg-widerspruch] [${fassung}] Inhalt hat lotse.schreiben`, !!iv && 'lotse.schreiben' in iv.daten);
+    check(`[wg-widerspruch] [${fassung}] keine Skriptfehler bei der Beratung`, B.errors.length === 0, B.errors);
+    B.w.close();
+    // Ratsuchende (Arabisch): öffnen, Widerspruch im Ordner, Text unverändert deutsch
+    const R = app(fassung, { 'lotse.ack': '1', 'lotse-lang': 'ar' });
+    await warte(400); zuOrdner(R); await warte(200);
+    R.$('kwImport').open = true; dateiWaehlen(R.w, R.$('kwDateiEin'), datei); await bis(() => R.$('kwImpPin'));
+    R.$('kwImpPin').value = code; fire(R.w, R.$('kwImpPin').form, 'submit'); await bis(() => R.$('kwImpSpeichern'));
+    R.$('kwImpSpeichern').click(); await bis(() => R.$('kwImpOeffnen')); R.$('kwImpOeffnen').click(); await warte(300);
+    const zr = R.$('or-schreiben');
+    check(`[wg-widerspruch] [${fassung}] Ratsuchende: Zeile in ihrer Sprache`, !!zr && zr.textContent.includes(I18N[fassung].ar['kw.schreiben.h']));
+    if (zr) { zr.click(); await warte(200); }
+    const pre = [...R.d.querySelectorAll('#kbSeite pre')].map((x) => x.textContent);
+    check(`[wg-widerspruch] [${fassung}] Ratsuchende: Widerspruch wörtlich auf Deutsch, drucken/teilen möglich`, pre.includes(WID) && !R.$('kbDruck').hidden, pre);
+    check(`[wg-widerspruch] [${fassung}] keine Skriptfehler bei Ratsuchenden`, R.errors.length === 0, R.errors);
+    R.w.close();
+  }
+  check('[wg-widerspruch] Prüfung: nur bekannte Arten, je Art einmal, Text begrenzt', !!W.schreibenOk({ v: 1, e: [{ art: 'bs', text: 'x', datum: '2026-12-13' }] }) && !W.schreibenOk({ v: 1, e: [{ art: 'xx', text: 'x' }] }) &&
+    !W.schreibenOk({ v: 1, e: [{ art: 'bs', text: 'x' }, { art: 'bs', text: 'y' }] }) && !W.schreibenOk({ v: 1, e: [{ art: 'bs', text: 'x'.repeat(20001) }] }) && !W.schreibenOk({ v: 1, e: [{ art: 'bs', text: 'a‮b' }] }) && !W.schreibenOk({ v: 1, e: [{ art: 'bs', text: '' }] }));
+
   // ================= 3. Fremde und kaputte Inhalte (neuer Weg) =================
   {
     const ok = { s: 1, typ: 'vorgang', name: 'X', daten: { 'lotse.state': JSON.stringify({ s: { adults: 1 } }) } };
