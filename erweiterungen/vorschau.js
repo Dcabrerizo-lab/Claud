@@ -1470,7 +1470,9 @@ Ergebnis: Pflegegrad 2`;
     $('pf-gegen').replaceChildren(...gegen.map((x) => { const el = document.createElement('p'); el.textContent = x; return el; }));
     zeigePflege();
   });
-  $('pf-beispiel').addEventListener('click', () => { $('pf-alter').value = 82; $('pf-text').value = BEISPIEL_GUTACHTEN; $('pf-lesen').click(); pfImport = null; pfM5Ok = true; pf16Offen = false; erkFertig('pf'); zeigePflege(); }); // Beispiel: kein Brief, nichts zu prüfen
+  // Beispiel: kein Brief, nichts zu prüfen. Das Beispiel nennt nur Bewertungen über „selbständig“; die übrigen trägt es als 0 ein, sonst sperrte
+  // die Prüfung auf stille Lücken (pfLuecken, 13.12.2026) das Beispiel mit „Es fehlen noch Bewertungen“ (test/test-brief-rot.js)
+  $('pf-beispiel').addEventListener('click', () => { $('pf-alter').value = 82; $('pf-text').value = BEISPIEL_GUTACHTEN; $('pf-lesen').click(); pfImport = null; pfM5Ok = true; pf16Offen = false; for (const k of P.KRITERIEN) { const f = $('pf-' + k.id); if (f && f.value === '') f.value = '0'; } erkFertig('pf'); zeigePflege(); });
   $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; pfVersScan = false; $('pf-vers-g').checked = true; $('pf-wer-s').checked = true; $('pf-gepflegt').value = ''; zeigePfWer(); erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);

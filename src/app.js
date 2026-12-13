@@ -916,6 +916,7 @@
     vgRender();
     schalterText(); einstStatus(); ordnerRender(); zsSchalter();
     if (typeof PflegeAssistent !== 'undefined' && $('pflegeAssist').firstChild) paStarten(false); // Pflege-Einschätzung (Einfache Sprache) an derselben Stelle neu zeichnen
+    if (VAR_PFLEGE && aktAnsicht === 'sen') senRender(false); // Pflege: „Ich pflege einen Angehörigen“/„Ich brauche selbst Hilfe“ in der neuen Sprache (Zufallsreise pflege 20269132, 13.12.2026)
     if (aktAnsicht === 'pflegestart') puRender(false); else if (aktAnsicht === 'pflegeinfo') pflegeInfoBauen(); // Pflege-Übersicht und Erklärseite (Einfache Sprache, auch nach dem Nachladen)
     if (rest && rest.length) {
       langRest = rest;

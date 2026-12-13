@@ -98,9 +98,13 @@ function app(html) {
       ok(T('F3 Ablehnung ohne Punkte: Meldung behauptet keine eingetragenen Bewertungen'), !/Bewertungen aus dem Text stehen unten/.test(a.$('elMsg').textContent) && /keine Bewertungen/.test(a.$('pf-msg').textContent), a.$('elMsg').textContent);
       a.klick(a.$('pf-werte-eingeben')); await warte(5);
       ok(T('F3 „Werte aus dem Gutachten eingeben“ öffnet Bereich 1'), a.$('pf-bereich-1').open);
-      // Erste eingetragene Bewertung: jetzt gibt es ein Ergebnis
+      // Erste eingetragene Bewertung: noch kein Ergebnis, sondern „Es fehlen noch Bewertungen“ (seit 13.12.2026: nie mit stiller Lücke rechnen,
+      // test/test-kette-pflege.js [kette-pflege-stille-luecke]); erst alle Bewertungen eingetragen → Ergebnis
       a.$('pf-1.1').value = '3'; a.$('pf-1.1').dispatchEvent(new a.w.Event('change', { bubbles: true })); await warte(10);
-      ok(T('F3 nach der ersten eigenen Bewertung: Ergebnis da'), !!a.d.querySelector('#pf-erg .big'), a.$('pf-erg').textContent.slice(0, 200));
+      ok(T('F3 nach der ersten eigenen Bewertung: kein Ergebnis, „Es fehlen noch Bewertungen“'), !a.d.querySelector('#pf-erg .big') && /Es fehlen noch Bewertungen/.test(a.$('pf-erg').textContent), a.$('pf-erg').textContent.slice(0, 200));
+      for (const f of a.d.querySelectorAll('#pf-form2 [id^="pf-"]')) if (/^pf-\d\.\d+$/.test(f.id) && f.value === '') f.value = '0';
+      a.$('pf-1.2').dispatchEvent(new a.w.Event('change', { bubbles: true })); await warte(10);
+      ok(T('F3 alle Bewertungen eingetragen: Ergebnis da'), !!a.d.querySelector('#pf-erg .big'), a.$('pf-erg').textContent.slice(0, 200));
       ok(T('F3 ohne Skriptfehler'), !a.errors.length, a.errors);
     }
     // Leeres Formular ohne Brief: ebenfalls kein „0 von 100 Punkten“

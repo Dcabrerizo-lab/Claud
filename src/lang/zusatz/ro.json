@@ -27,8 +27,8 @@
   "pl.demo": "Aceasta este o licență demo. Funcționează doar în previzualizare, nu în aplicație.",
   "pl.beratungAus": "Evaluarea completă apare când modul consiliere este pornit.",
   "pl.entfernt": "Licența a fost eliminată.",
-  "pl.gesperrt": "Această licență nu mai este valabilă. Vă rugăm să vă adresați instituției de la care ați primit licența.",
-  "pl.erinnerung": "Licența dumneavoastră expiră la {datum}.",
+  "pl.gesperrt": "Această licență nu mai este valabilă. Adresează-te instituției de la care ai primit licența.",
+  "pl.erinnerung": "Licența expiră la {datum}.",
   "bp.jc.h": "Verifică decizia privind Grundsicherungsgeld",
   "bp.scan.p": "Scanează decizia (Bescheid). SoLo recalculează și arată diferențele.",
   "bp.was": "Ce verifică SoLo exact?",
@@ -247,7 +247,7 @@
   "hilfe.fach.4": "Vizualizarea pentru persoanele care cer sfat: înainte de a preda dispozitivul, atingeți „Arată vizualizarea pentru persoanele care cer sfat”. Dacă pe dispozitiv sunt mai multe dosare, aplicația cere mai întâi un PIN; întoarcerea („Înapoi la vizualizarea de consiliere”) este posibilă doar cu PIN-ul. Cu un singur dosar nu e nevoie de PIN.",
   "hilfe.fach.5": "Dosare: pentru fiecare persoană un dosar separat („Dosarul meu” → „Adaugă un dosar nou”). Dosarul deschis apare sus.",
   "rs.pinPflicht": "Pe acest dispozitiv sunt mai multe dosare. Ca nimeni să nu vadă celelalte dosare, mai întâi trebuie stabilit un PIN – imediat după aceea vizualizarea pentru persoanele care cer sfat este pornită.",
-  "rs.ohnePin": "Întoarcerea este posibilă doar cu PIN-ul centrului de consiliere. Pe acest dispozitiv sunt mai multe dosare, dar nu este setat niciun PIN – de aceea întoarcerea este blocată. Vă rugăm să returnați dispozitivul centrului de consiliere.",
-  "rs.sperreHinweis": "Acest dispozitiv aparține centrului de consiliere. Vă rugăm să îl returnați centrului.",
+  "rs.ohnePin": "Întoarcerea este posibilă doar cu PIN-ul centrului de consiliere. Pe acest dispozitiv sunt mai multe dosare, dar nu este setat niciun PIN – de aceea întoarcerea este blocată. Te rugăm să returnezi dispozitivul centrului de consiliere.",
+  "rs.sperreHinweis": "Acest dispozitiv aparține centrului de consiliere. Te rugăm să îl returnezi centrului.",
   "hilfe.fach.6": "PIN uitat: în vizualizarea pentru persoanele care cer sfat nu există „Am uitat PIN-ul”. Fără PIN, singura soluție este ștergerea datelor aplicației din setările de sistem ale dispozitivului (Aplicații → SoLo → Stocare). Atunci toate dosarele dispar; nu pot fi recuperate, deoarece sunt criptate."
 }

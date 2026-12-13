@@ -78,8 +78,14 @@ $('es-anzeige').querySelector('.us-zurueck').click();
 check('„← Zurück“ führt zur Liste, Fokus auf der Zeile', !$('einstListe').hidden && $('es-anzeige').hidden && d.activeElement === zeilenE[0]);
 zeilenE[1].click();
 check('Sicherheit und Daten: zwei Löschen-Zeilen (nur dieser Vorgang, alles auf dem Gerät)', /löschen/.test($('clear2').querySelector('b').textContent) && $('vgAlle').querySelector('b').textContent === I18N.de['l.alle'] && $('loeschListe').children.length === 2);
+// „Nur diesen Vorgang löschen“: Zeile mit Kurztext, Rückfrage mit der genauen Liste – ohne den Kurztext zu wiederholen.
+// „Alles auf diesem Gerät löschen“ ist seit 13.12.2026 bewusst anders: Die Rückfrage nennt alles, was weg ist, samt gespeicherter Lizenz
+// (Prüfer-Fund, test/test-ansicht-rs-leck.js [ansicht-rs-sicher]); dort steht derselbe Text in Zeile und Rückfrage, geprüft wird nur, dass sie alles nennt.
+$('clear2').click();
+check('Löschen-Rückfrage (ein Vorgang) wiederholt den Text der Zeile nicht', !!$('loeschFrage') && !$('loeschFrage').textContent.includes($('clear2').querySelector('.zeile-st').textContent));
+$('loeschNein').click();
 $('vgAlle').click();
-check('Löschen-Rückfrage wiederholt den Text der Zeile nicht', !!$('loeschFrage') && !$('loeschFrage').textContent.includes($('vgAlle').querySelector('.zeile-st').textContent));
+check('Löschen-Rückfrage (alles) nennt, was weg ist', !!$('loeschFrage') && $('loeschFrage').textContent.includes(I18N.de['l.alleWas']));
 $('loeschNein').click();
 check('„So rechnet der Check“: je Leistung ein Aufklapper statt einer langen Tabelle', d.querySelectorAll('#es-about .regel-liste details').length > 10 && !d.querySelector('#es-about .rules table'));
 check('„Mehr dazu“ sagt, worum es geht (PIN)', /PIN/.test(d.querySelector('#setSicher .set-mehr summary').textContent));

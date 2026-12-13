@@ -123,11 +123,22 @@ const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f
       if (!/"pin"/.test(m2['lotse.vorgaenge'] || '')) f.push('PIN ließ sich im Test nicht festlegen (#vgPinSchalter, #vgPin1/2)');
       else {
         for (const k of KEYS) if (!(k in m2) && !/\.$/.test(k)) m2[k] = k === 'lotse-lang' ? 'de' : '1';
+        // Ansicht für Ratsuchende (lotse.rsAnsicht = '1') bewusst ohne „PIN vergessen → alles löschen“ (Entscheidung 13.12.2026, src/app.js
+        // angabenLoeschen/vgSperre, test/test-ansicht-ratsuchende.js [ansicht-rs-sicher]): Gegenprobe unten. Der normale Fall läuft mit '0' –
+        // vorher belegte dieser Test auch lotse.rsAnsicht mit '1' und hielt das gewollte Nicht-Löschen für einen Fehler (13.12.2026).
+        const m3 = Object.assign({}, m2, { 'lotse.rsAnsicht': '1' });
+        m2['lotse.rsAnsicht'] = '0';
         const d2 = oeffne(m2); await warte(150);
         const wb = d2.window.document.querySelector('#vgSperre .vg-vergessen button');
         if (!wb) f.push('Sperrbildschirm ohne Knopf in .vg-vergessen');
         else { wb.click(); await warte(150); restVon(m2).forEach((k) => f.push(k + ': bleibt nach „PIN vergessen – alles löschen“')); }
         d2.window.close();
+        const d3 = oeffne(m3); await warte(150);
+        const doc3 = d3.window.document, vg3 = doc3.getElementById('vgVergessen'), wb3 = doc3.querySelector('#vgSperre .vg-vergessen button');
+        if (vg3 && !vg3.hidden) f.push('Ansicht für Ratsuchende: „PIN vergessen“ auf dem Sperrbildschirm sichtbar');
+        if (wb3) { wb3.click(); await warte(150); }
+        if (!/"pin"/.test(m3['lotse.vorgaenge'] || '') || m3['lotse.profi'] !== '1') f.push('Ansicht für Ratsuchende: „PIN vergessen“ hat Vorgänge oder Lizenz gelöscht');
+        d3.window.close();
       }
       pruefe('pin-vergessen-' + app.id, `[pb-loeschen] ${app.name}: „PIN vergessen – alles löschen“ entfernt dieselben Schlüssel wie „Alles löschen“`, f);
     }

@@ -31,7 +31,9 @@ const AUSNAHMEN = {
 // Ausziehen): src/app.js nennt sie noch in Teilen, die BEREICHE_AUS ausblendet (Sparen, Pfändungsrechner, Ordner-Zeilen, Kachel). Diese Schlüssel
 // dürfen fehlen – nur die Schlüssel der Textordner dieser Module, nicht beliebige.
 const path = require('path'), fs = require('fs');
-const ohneTexte = (vari) => new Set(['schulden', 'haushalt', 'ausziehen'].filter((m) => vari.ohne.includes(m)).flatMap((m) => Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', m, 'de.json'), 'utf8')))));
+// Dokument-Scanner aus (Pflege, scripts/build.js dokumentScanner: false): src/lang/scanner fehlt bewusst; „el.seiten“ steht dann nur in einem
+// immer verborgenen Absatz (src/app.js: elSeiten.hidden = !(NATIVE && DOKUMENT_SCANNER)). Vorher galt nur für schulden/haushalt/ausziehen (13.12.2026).
+const ohneTexte = (vari) => new Set(['schulden', 'haushalt', 'ausziehen'].filter((m) => vari.ohne.includes(m)).concat(vari.umfang.dokumentScanner === false ? ['scanner'] : []).flatMap((m) => Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', m, 'de.json'), 'utf8')))));
 const entpacke = (block) => { const [art, laenge, b64] = JSON.parse(block); if (art !== 'deflate-raw') throw new Error('Format ' + art); const roh = zlib.inflateRawSync(Buffer.from(b64, 'base64')); if (roh.length !== laenge) throw new Error('Länge'); return JSON.parse(roh.toString('utf8')); };
 
 for (const [name, vari] of [['SoLo', build.variante('solo', 'voll')], ['SoLo Start', build.variante('solo', 'start')], ['SoLo Pflege & Rente', build.variante('pflege')]]) {

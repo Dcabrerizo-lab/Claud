@@ -57,10 +57,12 @@ node test/test-gutachten-vollstaendig.js
 node test/test-sie-dom.js
 node test/test-gespraech-dom.js
 node test/test-ohne-vorlesen.js
-node test/test-fallbibliothek-oberflaeche.js
+# Fallbibliothek durch die Oberfläche: 497 Fälle × 3 Fassungen in einem Prozess. Ohne Heap-Grenze räumte V8 alte JSDOM-Fenster zu spät auf
+# (4,3 GB, vom System beendet, 13.12.2026); mit 2,5 GB höchstens 2,1 GB Speicher, gleiche Prüfungen.
+NODE_OPTIONS=--max-old-space-size=2560 node test/test-fallbibliothek-oberflaeche.js
 node test/test-vertriebsreife-app.js
 node test/pruefbibliothek/oberflaeche-zeitangaben.js
-node test/test-fallbibliothek-oberflaeche.js --trennung
+NODE_OPTIONS=--max-old-space-size=2560 node test/test-fallbibliothek-oberflaeche.js --trennung
 node test/test-reife-pflege-1213.js
 node test/test-kette-ordner.js
 node test/test-kette-profi.js

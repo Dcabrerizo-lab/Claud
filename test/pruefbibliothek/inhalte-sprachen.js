@@ -18,6 +18,13 @@ const S = require(path.join(G.WURZEL, 'tools', 'sie-schluessel.js'));
 const AUSNAHMEN_ZAHLEN = require(path.join(G.WURZEL, 'test', 'sprachen-zahlen-ausnahmen.json'));
 const GLOSSAR = JSON.parse(G.lies('test/pruefbibliothek/inhalte-glossar.json')).eintraege;
 const { pruefe, ende } = G.sammler('pb-sprachen');
+// Deutsch der Module, die ihr Deutsch im Code tragen (Ausfüllhilfe afh.*, Kontoauszug kto.*): Die Übersetzungen stehen in src/lang/<modul>/,
+// das Deutsch aber nicht in I18N.de. Ohne dieses Deutsch hielt [pb-anrede] Mehrzahl-Texte („ihr“, „euch“ → vous/ваш) für Sie-Reste (13.12.2026).
+const DE_MODUL = {};
+for (const m of ['ausfuellhilfe', 'kontoauszug']) {
+  const f = path.join(G.WURZEL, 'src', m + '.js');
+  if (require('fs').existsSync(f)) for (const [k, v] of Object.entries(require(f).texte())) DE_MODUL[k] = Array.isArray(v) ? v[0] : v;
+}
 
 const liste = (s) => String(s).split(' ').filter(Boolean);
 const kurz = (s) => String(s).replace(/\s+/g, ' ').slice(0, 110);
@@ -92,7 +99,8 @@ for (const app of G.APPS) {
       const g = [];
       for (const [k, v] of Object.entries(T.L[l])) {
         if (typeof v !== 'string' || v === T.de[k] || !re.test(v)) continue;
-        if (typeof T.de[k] === 'string' && (MEHRZAHL.test(T.de[k]) || SIE_DE.test(T.de[k]))) continue;
+        const d = typeof T.de[k] === 'string' ? T.de[k] : DE_MODUL[k];
+        if (typeof d === 'string' && (MEHRZAHL.test(d) || SIE_DE.test(d))) continue;
         g.push(`${k}: ${kurz(v)}`);
       }
       pruefe(`anrede-${l}-${app.id}`, `[pb-anrede] ${app.name}: ${l} duzt (keine Sie-Reste)`, g);

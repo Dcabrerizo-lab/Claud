@@ -49,8 +49,8 @@ const Profi = (function () {
     'pl.beratungAus': 'Die vollständige Auswertung erscheint, wenn der Beratungsmodus an ist.',
     'pl.entfernt': 'Die Lizenz ist entfernt.',
     // Keine Kontaktadresse erfinden (Auftrag 13.12.2026): auf die Stelle verweisen, von der die Lizenz stammt
-    'pl.gesperrt': 'Diese Lizenz ist nicht mehr gültig. Bitte wenden Sie sich an die Stelle, von der Sie die Lizenz bekommen haben.',
-    'pl.erinnerung': 'Ihre Lizenz läuft am {datum} ab.'
+    'pl.gesperrt': 'Diese Lizenz ist nicht mehr gültig. Bitte an die Stelle wenden, von der die Lizenz stammt.',
+    'pl.erinnerung': 'Die Lizenz läuft am {datum} ab.'
   };
   const tx = (k, p) => {
     const x = typeof window !== 'undefined' && window.SoloMehr && window.SoloMehr.t ? window.SoloMehr.t(k, p) : null;
