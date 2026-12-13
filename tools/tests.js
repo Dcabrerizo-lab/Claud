@@ -73,7 +73,8 @@ if (fehlerListe.length) { console.log('FEHLER in den Testlisten:\n- ' + fehlerLi
 const LANG = ['test-jahreswechsel.js', 'test-anzeige.js', 'dom-test.js', 'test-mietgrenze-dom.js', 'test-altstaende.js', 'test-vorgaenge-app.js',
   'test-schritte.js', 'test-strict.js', 'test-weitergabe-boese.js', 'test-fristen-dom.js', 'test-raster.js'];
 // Gemessene Spitzen (lokal, 21.11.2026): test-anzeige.js 3,8 GB, test-jahreswechsel.js 3,2 GB, alle anderen unter 1,8 GB.
-const SPEICHER = require('os').totalmem() < 12 * 2 ** 30 ? ['test-jahreswechsel.js', 'test-anzeige.js'] : [];
+// 13.12.2026: test-fallbibliothek-oberflaeche.js (497 Fälle × 3 Fassungen) 2,1 GB mit Heap-Grenze; neben einem anderen schweren Test vom System beendet.
+const SPEICHER = require('os').totalmem() < 12 * 2 ** 30 ? ['test-jahreswechsel.js', 'test-anzeige.js', 'test-fallbibliothek-oberflaeche.js', 'test-zufallsreisen.js'] : [];
 const rang = (t) => { const i = LANG.indexOf(path.basename(t.datei)); return i < 0 ? LANG.length : i; };
 // --teil k/n (CI-Matrix): Tests nach gemessener Dauer gleichmäßig auf n Teile verteilt (jeder Test in genau einem Teil,
 // alle Teile zusammen = die ganze Liste; feste Verteilung, unabhängig vom Rechner). Sekunden aus CI, einzeln gemessen am 21.11.2026.
