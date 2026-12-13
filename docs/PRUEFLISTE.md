@@ -1193,3 +1193,17 @@ Betrifft SoLo Start (ausgeliefert); gemeinsamer Code, Voll und Pflege laufen mit
 | Lizenzverwaltung Weg A (David 13.12.2026): `tools/lizenz.js` stellt Lizenzen aus (Nummer L-JJJJ-NNNN automatisch), verlängert (gleiche Nummer, neues Ende), listet (`liste`, `bald` = läuft in 30 Tagen ab); Liste als CSV für Excel außerhalb des Repositorys; ohne Schlüssel klare Meldung, nichts geändert; privater Schlüssel nie in Ausgabe oder Datei; Schlüssel, Liste und Lizenzdateien nie im Projektordner | ✓ | `lizenz-verw` |
 | Sperrliste `erweiterungen/lizenz-sperrliste.json` (nur Lizenznummern, keine Namen) wirkt mit jedem Update: gesperrte Lizenz beim Einlesen abgelehnt (nichts gespeichert) und beim Start unwirksam (kein Beratungsmodus, keine Zeile „Für Fachkräfte“); Meldung „Diese Lizenz ist nicht mehr gültig …“ ohne erfundene Adresse | ✓ | `lizenz-verw-sperre` |
 | Erinnerung „Ihre Lizenz läuft am {datum} ab.“ im Band des Beratungsmodus ab 30 Tagen vor Ablauf (nicht bei 31 Tagen, nicht ohne oder nach Ablauf der Lizenz); unter „Für Fachkräfte“ Status „Läuft in n Tagen ab“ (Tage vom heutigen Datum aus); 13 Sprachen und Einfache Sprache | ✓ | `lizenz-verw-erinnerung` |
+
+## Ausfüllhilfe, Werte vom Kontoauszug, installierbare Web-App in SoLo Start (13.12.2026, Entscheidung David; übernommen aus `claude/naechstes-update`)
+
+Betrifft SoLo Start (ausgeliefert); SoLo Pflege & Rente ohne diese Funktionen. Für Ratsuchende ohne Lizenz sichtbar, ohne Berater-Inhalte. „PDF direkt ausfüllen“ nicht übernommen.
+Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-kontoauszug.js, test/test-pwa.js, test/e2e-pwa.js. Quellen der Ausfüllhilfe: docs/AUSFUELLHILFE.md (je Frage amtliche Quelle mit Abrufdatum).
+
+| Regel | Status | Test |
+|---|---|---|
+| Ausfüllhilfe: Kette Check → Antragsmappe → „Antragsformular ausfüllen“ → zurück zur Mappe; geänderte Miete erscheint neu, ohne Miete im Check wird kein Wert erfunden, Angaben bleiben erhalten; ohne Lizenz ohne Berater-Inhalte | ✓ | `kette-ausfuellhilfe` |
+| Kontoauszug, Gegenprobe ohne Fehler: Werte mit Herkunft („Vom Kontoauszug: Buchungen am …“), nichts vorab angehakt, kein Hinweis erfunden, Ergebnis gleich wie bei selbst eingetragenen Werten, nichts gespeichert | ✓ | `kette-kontoauszug`, `kto-herkunft` |
+| Kontoauszug, zwei Mieten (z. B. Miete und Nebenkosten getrennt): Hinweis an beiden, zusammengezählt nur Angehaktes | ✓ | `kette-kontoauszug-zwei`, `kto-zwei` |
+| Kontoauszug, Rücklastschrift/Storno: weder Rückbuchung noch zurückgebuchte Zahlung zählen (Richtung nur aus dem Vorzeichen), Hinweis „zurückgebucht“; nur zurückgebucht → „unklar“ ohne Haken | ✓ | `kette-kontoauszug-rueck`, `kto-rueck` |
+| Kontoauszug, falsche und zweideutige Buchungen: Steuererstattung kein Lohn, „Agentur für Arbeit“ unklar ohne Haken, Rückzahlung (Ausgang) zählt nicht, Nachzahlung kein Monatsbetrag; Nebenkosten-Abschlag = Miete, Nebenkosten-Nachzahlung einmalig | ✓ | `kette-kontoauszug-falsch`, `kto-nk` |
+| Kontoauszug, Art. 9 DSGVO: Buchungen zu Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben nie angezeigt und nie gespeichert; eindeutiges Einkommen (Gehalt vom Klinikum) nur Betrag und Datum; Krankengeld nie mit Text; Straßennamen blenden nichts aus; allgemeiner Hinweis ohne Einzelheiten | ✓ | `kette-kontoauszug-art9`, `kto-art9` |

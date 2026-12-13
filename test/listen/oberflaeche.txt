@@ -86,3 +86,6 @@ node test/test-sicherheit-dom.js start
 node test/test-fristen-dom.js start
 node test/test-herkunft-dom.js
 node test/test-lizenz-verwaltung.js
+node test/test-ausfuellhilfe-dom.js
+node test/test-kontoauszug-dom.js
+SOLO_DATEI=solo-start.html node test/test-kette-kontoauszug.js

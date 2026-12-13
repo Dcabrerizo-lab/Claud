@@ -4432,6 +4432,127 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ausfuellhilfe",
+   "bereich": "Bedienung",
+   "pruefung": "Ausfüllhilfe für die 5 häufigsten Anträge (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Pflegegrad, Grundsicherung im Alter) in SoLo Start: Inhalte mit Quelle und Stand je Frage, Werte nur aus dem Check (nichts erfunden), Kette Check → Antragsmappe → Ausfüllhilfe → zurück zur Mappe ohne Datenverlust, geänderte Werte erscheinen neu, ohne Lizenz sichtbar und ohne Berater-Inhalte [ansicht-rs]; Laden erst bei Bedarf (CSP über Prüfsumme); „PDF direkt ausfüllen“ nicht enthalten",
+   "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update, in SoLo Start an)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ausfuellhilfe.js",
+    "test/test-ausfuellhilfe-dom.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-sprachen",
+   "bereich": "Sprachen",
+   "pruefung": "Ausfüllhilfe in 12 Sprachen (src/lang/ausfuellhilfe): jeder Schlüssel übersetzt, Zahlen, Paragrafen, Platzhalter und Vordruck-Kürzel wie im Deutschen, höfliche Anrede in Persisch/Dari/Paschtu, deutscher Stand (_de-stand.json) erkennt geänderte Texte",
+   "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-ausfuellhilfe-sprachen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ko-kontoauszug",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Werte vom Kontoauszug übernehmen (SoLo Start): Erkennung von Lohn/Gehalt, Rente, Kindergeld, Unterhalt, Arbeitslosengeld, Miete/Nebenkosten, Heizung (Strom nur Hinweis); jede Zeile mit Herkunft „Vom Kontoauszug: Buchung am …“, nichts vorab angehakt, unsichere Werte markiert; IBAN/Kontonummern maskiert; Auszug und Buchungstexte nie gespeichert; Art.-9-Buchungen (Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben) nie angezeigt/gespeichert [kto-art9]; Rückbuchungen zählen nicht [kto-rueck]; zwei Mieten mit Hinweis [kto-zwei]; ohne Lizenz sichtbar",
+   "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update, in SoLo Start an; Art. 9 und Herkunft neu)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kontoauszug.js",
+    "test/test-kontoauszug-dom.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ko-kette",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Prozesskette Kontoauszug → Leistungs-Check → Ergebnis mit eingebauten Fehlern (zwei Mieten, Rücklastschrift, Steuererstattung statt Lohn, zweideutige Agentur-für-Arbeit-Buchung, Rückzahlung, Nachzahlung, Art.-9-Buchungen) und Gegenprobe ohne Fehler (kein Hinweis erfunden, Ergebnis gleich wie bei selbst eingetragenen Werten); danach nichts vom vorigen Auszug sichtbar, nichts gespeichert, Weg zurück",
+   "herkunft": "Vorgabe David 13.12.2026 (Prozessketten)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-kontoauszug.js#kette-kontoauszug",
+    "test/test-kette-kontoauszug.js#kette-kontoauszug-zwei",
+    "test/test-kette-kontoauszug.js#kette-kontoauszug-rueck",
+    "test/test-kette-kontoauszug.js#kette-kontoauszug-falsch",
+    "test/test-kette-kontoauszug.js#kette-kontoauszug-art9"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ko-sprachen",
+   "bereich": "Sprachen",
+   "pruefung": "Kontoauszug in 12 Sprachen (src/lang/kontoauszug): jeder Schlüssel übersetzt, Zahlen und Platzhalter wie im Deutschen, deutscher Stand (_de-stand.json) erkennt geänderte Texte",
+   "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kontoauszug-sprachen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pw-web-app",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Installierbare Web-App (PWA) für PC und Tablet, nur SoLo Start, nicht veröffentlicht: Manifest gültig, CSP ohne unsafe-inline, Service Worker speichert zur Laufzeit nichts und greift nur bei eigenen App-Dateien ein, nur im Browser angemeldet (nicht in der Store-App, nicht aus Dateien); im echten Browser offline: App, Leistungs-Check mit Kontoauszug und Ausfüllhilfe laufen ohne Netz, keine Anfrage an andere Adressen, neue Fassung mit Hinweis",
+   "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-pwa.js",
+    "test/e2e-pwa.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

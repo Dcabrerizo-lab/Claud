@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-13",
- "testdateien": 262,
+ "testdateien": 283,
  "ausgeliefert": [
   "start"
  ],
@@ -12,15 +12,15 @@
    "ausgeliefert": true,
    "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 479,
-    "getestet": 479,
+    "gesamt": 481,
+    "getestet": 481,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 2
    },
    "ablaeufe": {
-    "gesamt": 22,
-    "abgedeckt": 22,
+    "gesamt": 25,
+    "abgedeckt": 25,
     "prozent": 100
    },
    "bereiche": {
@@ -35,8 +35,8 @@
      "prozent": 100
     },
     "Brief prüfen": {
-     "gesamt": 215,
-     "getestet": 215,
+     "gesamt": 217,
+     "getestet": 217,
      "prozent": 100
     },
     "Pflege": {
@@ -79,18 +79,18 @@
   "voll": {
    "name": "Vollversion",
    "ausgeliefert": false,
-   "quelle": "dist/sozialleistungslotse.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
    "funktionen": {
-    "gesamt": 518,
-    "getestet": 509,
+    "gesamt": 520,
+    "getestet": 511,
     "prozent": 98.3,
     "ausgeblendet": 0,
     "ausnahmen": 2
    },
    "ablaeufe": {
-    "gesamt": 25,
+    "gesamt": 27,
     "abgedeckt": 21,
-    "prozent": 84
+    "prozent": 77.8
    },
    "bereiche": {
     "Start": {
@@ -104,8 +104,8 @@
      "prozent": 100
     },
     "Brief prüfen": {
-     "gesamt": 215,
-     "getestet": 215,
+     "gesamt": 217,
+     "getestet": 217,
      "prozent": 100
     },
     "Pflege": {
@@ -158,10 +158,10 @@
   "pflege": {
    "name": "SoLo Pflege & Rente",
    "ausgeliefert": false,
-   "quelle": "dist/solo-pflege.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
    "funktionen": {
-    "gesamt": 464,
-    "getestet": 463,
+    "gesamt": 466,
+    "getestet": 465,
     "prozent": 99.8,
     "ausgeblendet": 34,
     "ausnahmen": 2
@@ -183,8 +183,8 @@
      "prozent": 100
     },
     "Brief prüfen": {
-     "gesamt": 218,
-     "getestet": 218,
+     "gesamt": 220,
+     "getestet": 220,
      "prozent": 100
     },
     "Pflege": {
@@ -244,8 +244,8 @@
    "getestet": 7
   },
   "Bedienelement": {
-   "gesamt": 350,
-   "getestet": 348
+   "gesamt": 352,
+   "getestet": 350
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 94,
@@ -1014,6 +1014,76 @@
      "datei": "test/app-test-pflege.js"
     }
    ]
+  },
+  {
+   "id": "A28",
+   "ablauf": "Werte vom Kontoauszug übernehmen",
+   "rollen": [
+    "privat"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "abgedeckt": {
+    "start": true,
+    "voll": false
+   },
+   "tests": [
+    {
+     "ziel": "[kette-kontoauszug]",
+     "fassungen": [
+      "start"
+     ],
+     "datei": "test/test-kette-kontoauszug.js"
+    }
+   ]
+  },
+  {
+   "id": "A29",
+   "ablauf": "Ausfüllhilfe zum Antrag",
+   "rollen": [
+    "privat"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "abgedeckt": {
+    "start": true,
+    "voll": false
+   },
+   "tests": [
+    {
+     "ziel": "[kette-ausfuellhilfe]",
+     "fassungen": [
+      "start"
+     ],
+     "datei": "test/test-ausfuellhilfe-dom.js"
+    }
+   ]
+  },
+  {
+   "id": "A30",
+   "ablauf": "Web-App am PC oder Tablet ohne Netz",
+   "rollen": [
+    "privat"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "abgedeckt": {
+    "start": true
+   },
+   "tests": [
+    {
+     "ziel": "test/e2e-pwa.js",
+     "fassungen": [
+      "start"
+     ],
+     "datei": "test/e2e-pwa.js"
+    }
+   ]
   }
  ],
  "funktionen": [
@@ -1033,7 +1103,7 @@
     "test/app-test.js",
     "test/dom-test.js",
     "test/e2e-briefe.js",
-    "test/e2e-rundgang.js"
+    "test/e2e-pwa.js"
    ]
   },
   {
@@ -1282,8 +1352,8 @@
     "test/a11y.js",
     "test/e2e-briefe.js",
     "test/pruefbibliothek/oberflaeche-listen.js",
-    "test/test-antraege.js",
-    "test/test-beratung.js"
+    "test/test-ansicht-rs-leck.js",
+    "test/test-antraege.js"
    ]
   },
   {
@@ -1300,9 +1370,9 @@
    "tests": [
     "test/a11y.js",
     "test/pruefbibliothek/oberflaeche-listen.js",
+    "test/test-ansicht-rs-leck.js",
     "test/test-antraege.js",
-    "test/test-einfach-vollstaendig.js",
-    "test/test-kette-start.js"
+    "test/test-einfach-vollstaendig.js"
    ]
   },
   {
@@ -1320,8 +1390,8 @@
     "test/a11y-pflege.js",
     "test/a11y.js",
     "test/pflege-seiten.js",
-    "test/test-beratung.js",
-    "test/test-gruen-bedienung.js"
+    "test/test-ansicht-rs-leck.js",
+    "test/test-beratung.js"
    ]
   },
   {
@@ -1337,10 +1407,10 @@
    "getestet": true,
    "tests": [
     "test/a11y-pflege.js",
+    "test/test-ansicht-rs-leck.js",
     "test/test-kette-ordner.js",
     "test/test-navigation.js",
-    "tools/bildvergleich.js",
-    "tools/freigabe/design.js"
+    "tools/bildvergleich.js"
    ]
   },
   {
@@ -1358,8 +1428,8 @@
     "test/a11y-pflege.js",
     "test/a11y.js",
     "test/test-ansicht-ratsuchende.js",
-    "test/test-beratung.js",
-    "test/test-frisch-dom.js"
+    "test/test-ansicht-rs-leck.js",
+    "test/test-beratung.js"
    ]
   },
   {
@@ -1376,9 +1446,9 @@
    "tests": [
     "test/a11y.js",
     "test/test-ansicht-ratsuchende.js",
+    "test/test-ansicht-rs-leck.js",
     "test/test-gespraech-dom.js",
-    "test/test-kette-ordner.js",
-    "test/test-kette-profi.js"
+    "test/test-kette-ordner.js"
    ]
   },
   {
@@ -1454,10 +1524,10 @@
    "getestet": true,
    "tests": [
     "test/a11y.js",
+    "test/app-test-scanner.js",
     "test/app-test.js",
     "test/e2e-briefe.js",
-    "test/test-altstaende.js",
-    "test/test-bausteine-dom.js"
+    "test/test-altstaende.js"
    ]
   },
   {
@@ -1595,9 +1665,9 @@
    "tests": [
     "test/a11y-pflege.js",
     "test/app-test-pflege.js",
+    "test/app-test-scanner.js",
     "test/e2e-briefe.js",
-    "test/e2e-rundgang.js",
-    "test/e2e-zufall.js"
+    "test/e2e-rundgang.js"
    ]
   },
   {
@@ -1648,11 +1718,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/app-test-scanner.js",
     "test/app-test.js",
     "test/e2e-briefe.js",
     "test/test-kette-start.js",
-    "test/test-umfang-start-dom.js",
-    "tools/emulator-fotos.js"
+    "test/test-umfang-start-dom.js"
    ]
   },
   {
@@ -1769,11 +1839,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/app-test-scanner.js",
     "test/e2e-briefe.js",
     "test/test-bausteine-dom.js",
     "test/test-brief-einfach.js",
-    "test/test-brief-rot.js",
-    "test/test-brief-sg.js"
+    "test/test-brief-rot.js"
    ]
   },
   {
@@ -1788,11 +1858,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/app-test-scanner.js",
     "test/e2e-briefe.js",
     "test/test-bausteine-dom.js",
     "test/test-brief-einfach.js",
-    "test/test-brief-rot.js",
-    "test/test-brief-sg.js"
+    "test/test-brief-rot.js"
    ]
   },
   {
@@ -2137,7 +2207,8 @@
    "tests": [
     "test/erweiterungen/test-brief-briefe.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-pflege.js"
+    "test/test-kette-pflege.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -2152,7 +2223,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-pflege.js"
+    "test/test-kette-pflege.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -2355,10 +2427,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-brief-generator.js",
     "test/test-denetz-dom.js",
     "test/test-frisch-dom.js",
-    "test/test-kette-bescheid.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-bescheid.js"
    ]
   },
   {
@@ -2376,7 +2448,8 @@
     "test/erweiterungen/test-brief-lesen.js",
     "test/test-frisch-dom.js",
     "test/test-kette-bescheid.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -2413,7 +2486,8 @@
     "test/erweiterungen/test-brief-lesen.js",
     "test/test-kette-bescheid.js",
     "test/test-kette-brief-felder.js",
-    "test/test-kette-start.js"
+    "test/test-kette-start.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -2514,6 +2588,7 @@
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-brief-generator.js",
     "test/test-kette-brief-felder.js",
     "test/test-kette-start.js"
    ]
@@ -2533,7 +2608,8 @@
     "test/erweiterungen/e2e-vorschau.js",
     "test/erweiterungen/test-brief-lesen.js",
     "test/test-kette-brief-felder.js",
-    "test/test-kette-start.js"
+    "test/test-kette-start.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -2655,7 +2731,8 @@
    "tests": [
     "test/erweiterungen/test-brief-briefe.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-bescheid.js"
+    "test/test-kette-bescheid.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -2672,7 +2749,8 @@
    "tests": [
     "test/erweiterungen/test-brief-briefe.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-bescheid.js"
+    "test/test-kette-bescheid.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -2726,10 +2804,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
+    "test/test-ansicht-rs-leck.js",
     "test/test-brief-einfach.js",
     "test/test-frisch-dom.js",
-    "test/test-infotexte-dom.js",
-    "test/test-kette-bescheid.js"
+    "test/test-infotexte-dom.js"
    ]
   },
   {
@@ -2793,7 +2871,8 @@
    "tests": [
     "test/test-fotos-ocr.js",
     "test/test-kette-bescheid.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -2810,7 +2889,8 @@
    "tests": [
     "test/test-fotos-ocr.js",
     "test/test-kette-bescheid.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -3116,7 +3196,9 @@
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-herkunft-dom.js",
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -3165,7 +3247,9 @@
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-herkunft-dom.js",
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -3214,8 +3298,9 @@
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-brief-generator.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-herkunft-dom.js"
    ]
   },
   {
@@ -3233,8 +3318,8 @@
     "test/erweiterungen/e2e-vorschau.js",
     "test/erweiterungen/test-brief-briefe.js",
     "test/erweiterungen/test-brief-lesen.js",
-    "test/test-fotos-ocr.js",
-    "test/test-kette-bescheid.js"
+    "test/test-brief-generator.js",
+    "test/test-fotos-ocr.js"
    ]
   },
   {
@@ -3324,7 +3409,9 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-bescheid.js"
+    "test/test-brief-generator.js",
+    "test/test-kette-bescheid.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -3339,7 +3426,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-fotos-ocr.js"
+    "test/test-fotos-ocr.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -3438,8 +3526,9 @@
    "tests": [
     "test/erweiterungen/test-brief-briefe.js",
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-brief-generator.js",
     "test/test-kette-brief-felder.js",
-    "test/test-profi-dom.js"
+    "test/test-kette-einkommen.js"
    ]
   },
   {
@@ -3455,6 +3544,7 @@
    "getestet": true,
    "tests": [
     "test/test-kette-brief-felder.js",
+    "test/test-kette-einkommen.js",
     "test/test-profi-dom.js"
    ]
   },
@@ -3470,8 +3560,10 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-brief-generator.js",
     "test/test-kette-bescheid.js",
     "test/test-kette-brief-felder.js",
+    "test/test-kette-einkommen.js",
     "test/test-profi-dom.js"
    ]
   },
@@ -3551,8 +3643,9 @@
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
     "test/erweiterungen/test-muster-bescheide.js",
+    "test/test-brief-generator.js",
     "test/test-kette-brief-felder.js",
-    "test/test-profi-dom.js"
+    "test/test-kette-einkommen.js"
    ]
   },
   {
@@ -3570,8 +3663,8 @@
     "test/e2e-briefe.js",
     "test/erweiterungen/test-brief-lesen.js",
     "test/erweiterungen/test-muster-bescheide.js",
-    "test/test-fotos-ocr.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-brief-generator.js",
+    "test/test-fotos-ocr.js"
    ]
   },
   {
@@ -3588,9 +3681,9 @@
    "tests": [
     "test/e2e-briefe.js",
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-brief-generator.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-brief-felder.js",
-    "test/test-profi-dom.js"
+    "test/test-kette-brief-felder.js"
    ]
   },
   {
@@ -3682,7 +3775,8 @@
    "getestet": true,
    "tests": [
     "test/test-fotos-ocr.js",
-    "test/test-kette-bescheid.js"
+    "test/test-kette-bescheid.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -3697,7 +3791,9 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/erweiterungen/test-muster-bescheide.js"
+    "test/erweiterungen/test-muster-bescheide.js",
+    "test/test-brief-generator.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -3811,7 +3907,8 @@
    "tests": [
     "test/erweiterungen/test-brief-briefe.js",
     "test/test-kette-bescheid.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -3826,7 +3923,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "test/test-kette-einkommen.js"
    ]
   },
   {
@@ -3872,7 +3970,38 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "test/test-kette-einkommen.js"
+   ]
+  },
+  {
+   "schluessel": "id:kz-s1",
+   "art": "Bedienelement",
+   "bereich": "Brief prüfen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-kette-einkommen.js"
+   ]
+  },
+  {
+   "schluessel": "id:kz-s2",
+   "art": "Bedienelement",
+   "bereich": "Brief prüfen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-kette-einkommen.js"
    ]
   },
   {
@@ -3920,7 +4049,8 @@
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
     "test/erweiterungen/test-muster-bescheide.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -3937,7 +4067,8 @@
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
     "test/erweiterungen/test-muster-bescheide.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -3954,7 +4085,9 @@
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
     "test/erweiterungen/test-muster-bescheide.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-brief-generator.js",
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -4045,7 +4178,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/erweiterungen/test-muster-bescheide.js"
+    "test/erweiterungen/test-muster-bescheide.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -4144,7 +4278,8 @@
    "tests": [
     "test/e2e-briefe.js",
     "test/erweiterungen/test-brief-lesen.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -4161,7 +4296,8 @@
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
     "test/erweiterungen/test-muster-bescheide.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -4193,8 +4329,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-brief-generator.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -4210,8 +4348,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-brief-generator.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -4227,8 +4367,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-brief-lesen.js",
+    "test/test-brief-generator.js",
     "test/test-fotos-ocr.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -4259,7 +4401,8 @@
    "getestet": true,
    "tests": [
     "test/test-fotos-ocr.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -5480,8 +5623,8 @@
     "test/app-test.js",
     "test/dom-test.js",
     "test/e2e-klein.js",
-    "test/e2e-sicherheit.js",
-    "test/erweiterungen/test-wohngeld.js"
+    "test/e2e-pwa.js",
+    "test/e2e-sicherheit.js"
    ]
   },
   {
@@ -5512,6 +5655,8 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/test-ausfuellhilfe-dom.js",
+    "test/test-kontoauszug-dom.js",
     "test/test-schritte.js"
    ]
   },
@@ -5876,7 +6021,8 @@
    "tests": [
     "test/dom-test.js",
     "test/test-altstaende.js",
-    "test/test-kette-start.js"
+    "test/test-kette-start.js",
+    "test/test-kontoauszug.js"
    ]
   },
   {
@@ -5956,9 +6102,9 @@
    "tests": [
     "test/dom-test.js",
     "test/test-geld.js",
+    "test/test-kontoauszug.js",
     "test/test-schritte.js",
-    "test/test-schulden.js",
-    "test/test-variante-pfad.js"
+    "test/test-schulden.js"
    ]
   },
   {
@@ -5974,6 +6120,7 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/test-kontoauszug.js",
     "test/test-variante-pfad.js",
     "test/test-variante-pflege.js"
    ]
@@ -6176,6 +6323,7 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/test-kontoauszug-dom.js",
     "test/test-schritte.js"
    ]
   },
@@ -6213,7 +6361,8 @@
     "test/test-browser-engines.js",
     "test/test-kette-start.js",
     "test/test-umfang-start-dom.js",
-    "test/test-weitergabe-rueckweg.js"
+    "test/test-weitergabe-rueckweg.js",
+    "test/test-weitergabe-teile.js"
    ]
   },
   {
@@ -6315,7 +6464,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-ansicht-ratsuchende.js"
+    "test/test-ansicht-ratsuchende.js",
+    "test/test-ansicht-rs-leck.js"
    ]
   },
   {
@@ -6330,7 +6480,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-ansicht-ratsuchende.js"
+    "test/test-ansicht-ratsuchende.js",
+    "test/test-ansicht-rs-leck.js"
    ]
   },
   {
@@ -6398,11 +6549,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-ausfuellhilfe-dom.js",
     "test/test-beratung.js",
     "test/test-brief-einfach.js",
     "test/test-brief-sg.js",
-    "test/test-elterngeld-art-dom.js",
-    "test/test-fallbibliothek-oberflaeche.js"
+    "test/test-elterngeld-art-dom.js"
    ]
   },
   {
@@ -6480,6 +6631,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-ansicht-rs-leck.js",
     "test/test-antraege.js",
     "test/test-fristen-dom.js",
     "test/test-kette-ordner.js"
@@ -6497,6 +6649,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-ansicht-rs-leck.js",
     "test/test-antraege.js"
    ]
   },
@@ -6567,7 +6720,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-ansicht-ratsuchende.js"
+    "test/test-ansicht-ratsuchende.js",
+    "test/test-ansicht-rs-leck.js"
    ]
   },
   {
@@ -6666,7 +6820,8 @@
    "getestet": true,
    "tests": [
     "test/test-ansicht-ratsuchende.js",
-    "test/test-beratung.js"
+    "test/test-beratung.js",
+    "test/test-lizenz-verwaltung.js"
    ]
   },
   {
@@ -6783,7 +6938,7 @@
     "test/dom-test.js",
     "test/e2e-beh.js",
     "test/test-altstaende.js",
-    "test/test-beratung.js"
+    "test/test-ausfuellhilfe-dom.js"
    ]
   },
   {
@@ -6800,9 +6955,9 @@
    "tests": [
     "test/dom-test.js",
     "test/e2e-beh.js",
+    "test/test-ausfuellhilfe-dom.js",
     "test/test-kette-bescheid.js",
-    "test/test-kette-profi.js",
-    "test/test-sicherheit.js"
+    "test/test-kette-profi.js"
    ]
   },
   {
@@ -6820,8 +6975,8 @@
     "test/app-test.js",
     "test/dom-test.js",
     "test/e2e-beh.js",
-    "test/test-kette-bescheid.js",
-    "test/test-sicherheit.js"
+    "test/test-ausfuellhilfe-dom.js",
+    "test/test-kette-bescheid.js"
    ]
   },
   {
@@ -7196,10 +7351,10 @@
    "getestet": true,
    "tests": [
     "test/test-ansicht-ratsuchende.js",
+    "test/test-ansicht-rs-leck.js",
     "test/test-kette-geld.js",
     "test/test-ohne-geld.js",
-    "test/test-suche.js",
-    "test/test-umfang-start-dom.js"
+    "test/test-suche.js"
    ]
   },
   {
@@ -7356,10 +7511,10 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
+    "test/test-ansicht-rs-leck.js",
     "test/test-beratung.js",
     "test/test-kette-ordner.js",
-    "test/test-kette-start.js",
-    "test/test-vorgaenge-app.js"
+    "test/test-kette-start.js"
    ]
   },
   {
@@ -7459,6 +7614,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-ansicht-rs-leck.js",
     "test/test-vorgang-pin-dom.js"
    ]
   },
@@ -7477,8 +7633,8 @@
     "test/a11y.js",
     "test/kette-hilfe.js",
     "test/test-ansicht-ratsuchende.js",
-    "test/test-beratung.js",
-    "test/test-kette-ordner.js"
+    "test/test-ansicht-rs-leck.js",
+    "test/test-beratung.js"
    ]
   },
   {
@@ -7495,9 +7651,9 @@
    "tests": [
     "test/pruefbibliothek/inhalte-technik.js",
     "test/test-ansicht-ratsuchende.js",
+    "test/test-ansicht-rs-leck.js",
     "test/test-kette-ordner.js",
-    "test/test-sicherheit.js",
-    "test/test-umfang-start-dom.js"
+    "test/test-sicherheit.js"
    ]
   },
   {
@@ -7512,6 +7668,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-ansicht-rs-leck.js",
     "test/test-zufallsreisen.js"
    ]
   },
@@ -7527,6 +7684,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-ansicht-rs-leck.js",
     "test/test-vorgang-wechsel-dom.js"
    ]
   },
@@ -8048,6 +8206,7 @@
     "test/test-kette-profi.js",
     "test/test-weitergabe-dom.js",
     "test/test-weitergabe-rueckweg.js",
+    "test/test-weitergabe-teile.js",
     "tools/freigabe/daten-test.js"
    ]
   },
@@ -8288,10 +8447,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-code-hinter-kommentar.js",
     "test/test-vorgang-wechsel-dom.js",
     "test/test-weitergabe-dom.js",
     "test/test-weitergabe-rueckweg.js",
-    "tools/freigabe/daten-test.js"
+    "test/test-weitergabe-teile.js"
    ]
   },
   {
@@ -8386,9 +8546,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/muster/briefe-pruefung.js",
+    "test/test-brief-generator.js",
     "test/test-brief-sg.js",
     "test/test-fristen-sprachneutral.js",
-    "test/test-kette-brief-felder.js"
+    "test/test-herkunft-dom.js"
    ]
   },
   {
@@ -8425,7 +8586,8 @@
     "test/erweiterungen/muster/briefe-pruefung.js",
     "test/test-fristen-dom.js",
     "test/test-kette-brief-felder.js",
-    "test/test-profi-dom.js"
+    "test/test-profi-dom.js",
+    "tools/brief-generator.js"
    ]
   },
   {
@@ -8519,7 +8681,7 @@
     "test/e2e-briefe.js",
     "test/e2e-pdf.js",
     "test/erweiterungen/test-brief-briefe.js",
-    "test/test-infotexte-dom.js"
+    "test/test-ausfuellhilfe-dom.js"
    ]
   },
   {
@@ -9261,7 +9423,8 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-lizenz.js",
-    "test/profi-testlizenz.js"
+    "test/profi-testlizenz.js",
+    "test/test-lizenz-verwaltung.js"
    ]
   },
   {
@@ -9352,7 +9515,8 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-lizenz.js",
-    "test/test-apple-notizen.js"
+    "test/test-apple-notizen.js",
+    "test/test-lizenz-verwaltung.js"
    ]
   },
   {
