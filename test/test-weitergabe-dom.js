@@ -2,11 +2,14 @@
 // Auswahl a/b (ganzer Vorgang / ausgewählte Teile), PIN an/aus, QR-Code sichtbar, SoLo-Datei teilen, Import beim Klienten mit
 // PIN, Vorschau „Das bekommst du“, neuer Vorgang (nichts überschrieben), Fristen-Rückfrage, Blatt in „Mein Ordner“, XSS. Aufruf: node test/test-weitergabe-dom.js
 'use strict';
+// Fassung: ohne Argument die Vollversion, mit Argument „start“ die ausgelieferte Start-Version (test/listen/oberflaeche.txt: „… start“, Landkarte A-Abläufe)
+const FASSUNG_START = process.argv.includes('start');
+const FASSUNG_DATEI = FASSUNG_START ? 'solo-start.html' : 'sozialleistungslotse.html';
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const nodeCrypto = require('crypto');
 const I18N = require('../dist/i18n.js');
-let html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+let html = fs.readFileSync(__dirname + '/../dist/' + FASSUNG_DATEI, 'utf8');
 const { testLizenzen, lizenzEinlesen } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const W = require('../src/weitergabe.js');
 let fails = 0;

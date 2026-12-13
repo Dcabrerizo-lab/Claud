@@ -328,14 +328,14 @@ function bericht(kat, { b, fremd }, kopf) {
     const amp = c('rot') ? 'rot' : c('gelb') ? 'gelb' : 'gruen';
     z.push('| ' + ber + ' | ' + ZEICHEN[amp] + ' | ' + c('gruen') + ' | ' + c('rot') + ' | ' + c('gelb') + ' | ' + c('neutral') + ' | ' + c('hand') + ' | ' + l.filter((x) => x.e.art === 'luecke').length + ' |');
   }
-  // Landkarte aller Funktionen und Abläufe (tools/landkarte.js, Qualitätstor Punkt 1): niedrigster Wert über die drei Fassungen, Ampel
+  // Landkarte aller Funktionen und Abläufe (tools/landkarte.js, Qualitätstor Punkt 1): Ampel aus der ausgelieferten Fassung (Start); die anderen nur zur Information
   let lkRot = false;
   try {
     const LK = require('./landkarte.js'), r = LK.erstelle(), k = LK.kurzwerte(r);
     const af = LK.ampel(k.funktionen), aa = LK.ampel(k.ablaeufe); lkRot = af === 'rot' || aa === 'rot';
     z.push('', '## Landkarte: Abdeckung durch Tests (Ziel 100 %)', '', '| Fassung | Funktionen | Abläufe am Stück |', '|---|---|---|');
-    for (const f of LK.FASSUNG_IDS) z.push('| ' + r.fassungen[f].name + ' | ' + ZEICHEN[LK.ampel(k.je[f].funktionen)] + ' ' + k.je[f].funktionen + ' % | ' + ZEICHEN[LK.ampel(k.je[f].ablaeufe)] + ' ' + k.je[f].ablaeufe + ' % |');
-    z.push('', 'Funktionen ' + ZEICHEN[af] + ' ' + k.funktionen + ' %, Abläufe ' + ZEICHEN[aa] + ' ' + k.ablaeufe + ' % (niedrigste Fassung; Schwelle ' + LK.SCHWELLE + ' %). Liste der Lücken: docs/LANDKARTE.md (`node tools/landkarte.js --schreiben`).');
+    for (const f of LK.FASSUNG_IDS) { const aus = r.fassungen[f].ausgeliefert, zeich = (p) => (aus ? ZEICHEN[LK.ampel(p)] + ' ' : ''); z.push('| ' + r.fassungen[f].name + (aus ? ' (ausgeliefert, Pflicht)' : ' (nicht ausgeliefert)') + ' | ' + zeich(k.je[f].funktionen) + k.je[f].funktionen + ' % | ' + zeich(k.je[f].ablaeufe) + k.je[f].ablaeufe + ' % |'); }
+    z.push('', 'Funktionen ' + ZEICHEN[af] + ' ' + k.funktionen + ' %, Abläufe ' + ZEICHEN[aa] + ' ' + k.ablaeufe + ' % (ausgelieferte Fassung; Pflicht ' + LK.SCHWELLE + ' %, ' + r.ausnahmen.length + ' begründete Ausnahmen). Liste der Lücken: docs/LANDKARTE.md (`node tools/landkarte.js --schreiben`).');
   } catch (e) { z.push('', '## Landkarte', '', '🟡 nicht erstellt: ' + String(e.message).split('\n')[0]); }
   const liste = (titel, l, nurRot) => {
     z.push('', '## ' + titel + (l.length ? ' (' + l.length + ')' : ''), '');

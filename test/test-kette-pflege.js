@@ -180,15 +180,42 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
     check(`[kette-pflege-summe] ${name}: abweichende Gesamtpunktzahl des Gutachtens (38,75) wird genannt`, /Im Gutachten steht als Gesamtpunktzahl: 38,75/.test(erg));
     const ids = karten(A);
     check(`[kette-pflege-ink] ${name}: keine Karte „Harninkontinenz … nicht angegeben“, genau die 8 abweichenden Kriterien`, !ids.some((x) => /^ink-/.test(x)) && ids.sort().join() === ['1.3', '1.4', '4.1', '4.2', '4.3', '4.5', '4.8', '4.9'].sort().join() && !/nicht angegeben/.test(txt($('pf-wid-liste'))), ids.join());
+    // [kette-pflege-stuhl] Haken „Stuhl: inkontinent oder Stoma“ (pf-stuhl): 4.12 zählt nur mit Haken (pflege.js, Anlage 1 zu § 15 SGB XI).
+    // Fehlerart „Haken ohne Wirkung“ und Gegenprobe „kein erfundener Grund“ (eigene Einschätzung ohne Stuhlinkontinenz → keine Karte).
+    {
+      // Erklärung des Gutachtens (pf-erkl): Zeile zu 4.12 mit Punkten; ohne Haken „Zählt hier nicht … → 0 Punkte“
+      const z412 = () => { const t = txt($('pf-erkl')), i = t.indexOf('Bei Stuhlinkontinenz sauber machen, Stoma versorgen'); if (i < 0) return ''; const p = (t.slice(Math.max(0, i - 14), i).match(/(\d+) Punkte?$/) || [])[1], rest = t.slice(i); const m = rest.slice(10).search(/\d+ Punkte?/); return 'Punkte ' + p + ': ' + (m < 0 ? rest : rest.slice(0, m + 10)); };
+      const m4 = () => txt(d.querySelector('#pf-vgl tr[data-m="4"]'));
+      const s412 = $('pf-4.12');
+      check(`[kette-pflege-stuhl] ${name}: Kriterium 4.12 im Gutachten-Formular`, !!s412);
+      if (s412) {
+        const alt412 = s412.value, vorher = m4();
+        s412.value = '3'; fire(w, s412, 'change'); await warte(40);
+        const ohne = m4(), eOhne = z412();
+        check(`[kette-pflege-stuhl] ${name}: ohne Haken zählt 4.12 nicht („Zählt hier nicht“, 0 Punkte, Bereich 4 unverändert)`, ohne === vorher && /Zählt hier nicht/.test(eOhne) && /^Punkte 0:/.test(eOhne), [vorher, ohne, eOhne]);
+        $('pf-stuhl').checked = true; fire(w, $('pf-stuhl'), 'change'); await warte(40);
+        const eMit = z412();
+        check(`[kette-pflege-stuhl] ${name}: mit Haken zählt 4.12 (Punkte > 0), keine Karte „Stuhlinkontinenz“`, !/Zählt hier nicht/.test(eMit) && /^Punkte [1-9]\d*:/.test(eMit) && !karten(A).includes('ink-stuhl'), [eMit, karten(A).join()]);
+        $('pf-stuhl').checked = false; fire(w, $('pf-stuhl'), 'change'); s412.value = alt412; fire(w, s412, 'change'); await warte(40);
+        check(`[kette-pflege-stuhl] ${name}: Haken und 4.12 zurück: wie vorher`, m4() === vorher && karten(A).sort().join() === ids.slice().sort().join(), m4());
+      }
+    }
     // Widerspruch privat: fristwahrend, Kopf vollständig
     $('pf-art-w').checked = true; fire(w, $('pf-art-w'), 'change');
+    // Absender (pf-name, pf-anschrift, pf-ort) oben im Schreiben, in dieser Reihenfolge (Fehlerart „Absender fehlt oder vertauscht“)
+    $('pf-name').value = 'Erika Beispiel'; $('pf-anschrift').value = 'Lindenweg 3'; $('pf-ort').value = '90419 Nürnberg';
     $('pf-wid-mach').click(); await warte(30);
     const tw = $('pf-wid-text').value;
     check(`[kette-pflege-kopf] ${name}: Schreiben mit „vom ${deVor(8)}“, Pflegekasse und Versichertennummer, ohne Platzhalter „…“/[Stelle`, tw.includes('vom ' + deVor(8)) && tw.includes('Muster-Pflegekasse') && tw.includes('Versichertennummer: X999999999') && !/vom …|\[Stelle/.test(tw), tw);
+    check(`[kette-pflege-kopf] ${name}: Absender oben: Name, Straße, PLZ und Ort`, /^Erika Beispiel\nLindenweg 3\n90419 Nürnberg\n/.test(tw), tw.slice(0, 120));
     check(`[kette-pflege] ${name}: privat nur fristwahrend (keine Begründung, kein Ziel-Pflegegrad)`, /Die Begründung reiche ich nach\./.test(tw) && !/Folgende Kriterien|Pflegegrad 3|nicht angegeben/.test(tw), tw);
     check(`[kette-pflege] ${name}: Frist „Widerspruch bis …“ beim Schreiben`, /Widerspruch bis \d\d\.\d\d\.\d{4}/.test(txt($('pf-frist'))), txt($('pf-frist')));
     // Liste für die Beratung (privat): Kriterien mit Gutachten und eigener Angabe
-    if ($('pf-ber-mach') && !$('pf-ber-mach').hidden) { $('pf-ber-mach').click(); check(`[kette-pflege] ${name}: Liste für die Beratung mit den 8 Kriterien`, (($('pf-ber-text').value.match(/^\s*\d+\./gm)) || []).length >= 8 || /1\.3 Umsetzen/.test($('pf-ber-text').value), $('pf-ber-text').value.slice(0, 400)); }
+    if ($('pf-ber-mach') && !$('pf-ber-mach').hidden) {
+      $('pf-ber-mach').click(); check(`[kette-pflege] ${name}: Liste für die Beratung mit den 8 Kriterien`, (($('pf-ber-text').value.match(/^\s*\d+\./gm)) || []).length >= 8 || /1\.3 Umsetzen/.test($('pf-ber-text').value), $('pf-ber-text').value.slice(0, 400));
+      A.aus.kopiert = null; $('pf-ber-copy').click(); await bis(() => A.aus.kopiert != null, 1500);
+      check(`[kette-pflege] ${name}: „Text kopieren“ (Liste für die Beratung) übernimmt genau die Liste`, A.aus.kopiert === $('pf-ber-text').value && A.aus.kopiert.length > 50);
+    } else check(`[kette-pflege] ${name}: Knopf „Liste für die Beratung“ (privat)`, false);
     // Frist merken
     const merk = ($('pf-merken') && $('pf-merken').querySelector('button')) || [...d.querySelectorAll('#elErg button')].find((b) => /Frist merken|merken/i.test(b.textContent));
     check(`[kette-pflege] ${name}: Knopf „Frist merken“`, !!merk);

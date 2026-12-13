@@ -9,16 +9,36 @@
 const K = require('./kette-hilfe.js');
 const I18N = require('../dist/i18n.js');
 const { ck, ende } = K.pruefer('kette-ordner');
+const ck0 = ck;
 const DE = I18N.de;
 const TAG = 86400000;
 const miete = (s) => s.$('miete').value;
 // Klartext im Speicher: Miete als Feldwert suchen (nackte Ziffern kommen zufällig auch in verschlüsselten Base64-Daten und Kennungen vor)
 const mieteIm = (mem, n) => new RegExp('miete\\\\*":' + n + '(?!\\d)').test(JSON.stringify(mem));
+// Start-Version (einzige ausgelieferte Fassung, David 13.12.2026): Vorgänge gibt es dort nur im Beratungsmodus mit Profi-Lizenz
+// (Ratsuchende haben einen Vorgang). Testlizenz nur im Speicher dieses Tests (test/profi-testlizenz.js); Lizenz und Modus liegen im
+// gleichen Speicher wie die Vorgänge und gelten damit auch nach dem Neuladen. Marke [kette-ordner-start].
+const TL = require('./profi-testlizenz.js');
+let LIZ = null;
+async function oeffne(mem, opt) {
+  opt = opt || {};
+  if (opt.fassung === 'start-privat') return K.seite(mem, Object.assign({}, opt, { fassung: 'start' }));
+  if (opt.fassung !== 'start') return K.seite(mem, opt);
+  LIZ = LIZ || await TL.testLizenzen();
+  const s = K.seite(mem, Object.assign({}, opt, { html: LIZ.html(K.roh('start')) }));
+  await K.warte(60);
+  if (opt.lizenz) { // erster Aufruf: Lizenz über „Für Fachkräfte: Lizenz einlesen“, Beratungsmodus an
+    await TL.lizenzEinlesen(s.w, LIZ.gueltig);
+    K.nav(s, 'einst'); if (s.$('beratungBtn').getAttribute('aria-checked') !== 'true') s.$('beratungBtn').click();
+    await K.warte(30);
+  }
+  return s;
+}
 
-async function ablaufVoll(breite) {
-  const B = ' (' + breite + ' px)';
+async function ablaufVoll(breite, fassung) {
+  const B = ' (' + breite + ' px' + (fassung ? ', ' + fassung + ' als Beratung [kette-ordner-start]' : '') + ')';
   const mem = { 'lotse.ack': '1' };
-  const s = K.seite(mem, { breite });
+  const s = await oeffne(mem, { breite, fassung, lizenz: true });
   K.nav(s, 'ordner');
   // 0/1 Vorgang: keine Liste, nur „+ Neuen Vorgang anlegen“
   ck('1 Vorgang: keine Liste, „+“ da' + B, K.zeilen(s).length === 0 && !!s.$('vgPlus') && !s.$('vgBearb'));
@@ -114,11 +134,14 @@ async function fuenfzig() {
   ck('keine Skriptfehler (50)', s.errors.length + s2.errors.length === 0, s.errors.concat(s2.errors).join(' | '));
 }
 
-async function pinKette() {
+async function pinKette(fassung) {
   const mem = { 'lotse.ack': '1' };
-  const s = K.seite(mem, { breite: 1280 });
+  const F = fassung === 'start-privat' ? ' (Start privat [kette-ordner-start])' : fassung ? ' (' + fassung + ' als Beratung [kette-ordner-start])' : '';
+  const ck = (n, ok, info) => ck0(n + F, ok, info);
+  const s = await oeffne(mem, { breite: 1280, fassung, lizenz: true });
   K.nav(s, 'ordner');
-  K.anlegen(s, 'Klient P');
+  if (fassung === 'start-privat') ck('Start privat: keine Vorgänge-Liste, ein Vorgang (Ansicht für Ratsuchende)', s.$('setHaushalte').hidden);
+  else K.anlegen(s, 'Klient P');
   K.tippe(s, 'miete', '512');
   K.nav(s, 'einst');
   s.$('vgPinSchalter').click();
@@ -129,7 +152,7 @@ async function pinKette() {
   ck('PIN an: alles verschlüsselt, keine Klartext-Angaben', !mem['lotse.state'] && !/Klient P/.test(JSON.stringify(mem)) && !mieteIm(mem, 512));
   // Neuladen: Sperrbildschirm deckt alles ab
   await K.warte(100);
-  const s2 = K.seite(mem, { breite: 1280 });
+  const s2 = await oeffne(mem, { breite: 1280, fassung });
   await K.bis(() => s2.$('vgSperre') && !s2.$('vgSperre').hidden);
   ck('Neuladen mit PIN: Sperrbildschirm, App unzugänglich, kein Name sichtbar', !s2.$('vgSperre').hidden && s2.$('app').inert === true && !K.sichtbar(s2.d.body).replace(K.sichtbar(s2.$('vgSperre')), '').includes('Klient P') && !s2.$('vgSperre').textContent.includes('Klient P'));
   // 5 falsche Versuche → Wartezeit, auch die richtige PIN geht dann nicht
@@ -139,11 +162,11 @@ async function pinKette() {
   }
   ck('5 falsche PINs: Wartezeit mit Sekunden, Knopf gesperrt', /30 Sekunden/.test(s2.$('vgSperreMsg').textContent) && s2.d.querySelector('#vgSperre button[type=submit]').disabled, s2.$('vgSperreMsg').textContent);
   // Neuladen hebt die Wartezeit nicht auf
-  const s3 = K.seite(mem, { breite: 1280 });
+  const s3 = await oeffne(mem, { breite: 1280, fassung });
   await K.bis(() => s3.$('vgSperre') && !s3.$('vgSperre').hidden);
   ck('Neuladen während der Wartezeit: Wartezeit bleibt', /Sekunden/.test(s3.$('vgSperreMsg').textContent) && s3.d.querySelector('#vgSperre button[type=submit]').disabled);
   // Mit vorgestellter Uhr (Wartezeit vorbei): richtige PIN öffnet
-  const s4 = K.seite(mem, { breite: 1280, uhr: () => 60000 });
+  const s4 = await oeffne(mem, { breite: 1280, uhr: () => 60000, fassung });
   await K.bis(() => s4.$('vgSperre') && !s4.$('vgSperre').hidden);
   s4.$('vgPinEin').value = '582039'; K.submit(s4, s4.$('vgPinEin').form);
   await K.bis(() => s4.$('vgSperre').hidden, 15000);
@@ -153,7 +176,7 @@ async function pinKette() {
   K.tippe(s4, 'miete', '513');
   K.knopf(s4.$('setSicher'), DE['vg.pin.sperren']).click();
   await K.bis(() => s4.aus.neuStart > 0);
-  const s5 = K.seite(mem, { breite: 1280 });
+  const s5 = await oeffne(mem, { breite: 1280, fassung });
   await K.bis(() => s5.$('vgSperre') && !s5.$('vgSperre').hidden);
   s5.$('vgPinEin').value = '582039'; K.submit(s5, s5.$('vgPinEin').form);
   await K.bis(() => s5.$('vgSperre').hidden, 15000);
@@ -172,7 +195,7 @@ async function pinKette() {
   s5.$('vgPinSchalter').click(); s5.$('vgPin1').value = '582039'; s5.$('vgPin2').value = '582039'; K.submit(s5, s5.$('vgPinForm'));
   await K.bis(() => !s5.$('vgPinForm') && /"ct"/.test(mem['lotse.vorgaenge'] || ''), 15000);
   let frage = false;
-  const s6 = K.seite(mem, { breite: 390, confirm: () => frage });
+  const s6 = await oeffne(mem, { breite: 390, confirm: () => frage, fassung });
   await K.bis(() => s6.$('vgSperre') && !s6.$('vgSperre').hidden);
   const vergessen = K.knopf(s6.$('vgSperre'), DE['vg.sperre.loeschen']);
   vergessen.click();
@@ -391,8 +414,11 @@ const akt2 = (s) => (s.d.querySelector('.ansicht:not([hidden])') || {}).id;
   await einstellungen('pflege');
   await ablaufVoll(390);
   await ablaufVoll(1280);
+  await ablaufVoll(390, 'start');
   await fuenfzig();
   await pinKette();
+  await pinKette('start');
+  await pinKette('start-privat');
   await einzelSperre();
   await autoLoeschen();
   await sprachen();

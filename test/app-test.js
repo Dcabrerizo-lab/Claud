@@ -10,6 +10,9 @@ const fs = require('fs');
 const path = require('path');
 const { PDFDocument } = require(path.join(__dirname, '..', 'app', 'node_modules', 'pdf-lib'));
 const KARTEN = require('./karten.js');
+// Fassung: ohne Argument die Vollversion; „start“ = ausgelieferte Store-App SoLo (vorher UMFANG=start node scripts/build-app.js, package.json test:app).
+// Unterschied hier: Start hat keinen Formular-Scan, sondern nach dem Foto eines Antragsformulars die Karte „Das ist ein Antragsformular“.
+const FASSUNG_START = process.argv.includes('start');
 
 const WWW = path.join(__dirname, '..', 'app', 'www');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
@@ -152,60 +155,77 @@ const MOCK = () => {
   // „Brief prüfen“: die Übersicht beginnt mit dem Scan (Entscheidung David 02.12.2026); in der Kachel Antragsformular: Kamera → Texterkennung → Felder erklärt
   await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
   ok('Übersicht „Brief prüfen“: Scan zuerst (Foto-Knopf oben)', await p.isVisible('#einlesen') && await p.isVisible('#elScan'));
-  await p.click('#brief-ab'); await p.click('#brief-af'); await p.click('#sc-take');
-  await p.waitForSelector('#scan:not([hidden])', { timeout: 5000 }).catch(() => {});
-  ok('Kachel Antragsformular offen', await p.isVisible('#scan'));
-  await p.waitForSelector('#sc-out .sc-row', { timeout: 5000 }).catch(() => {});
-  ok('Scan: Kamera ohne Galerie-Speicherung aufgerufen', (await calls('Camera.getPhoto')).some((o) => o.saveToGallery === false && o.source === 'CAMERA'));
-  ok('Scan: Texterkennung mit Fotopfad', (await calls('TextRecognition.recognize')).some((o) => /foto\.jpg$/.test(o.path)));
-  ok('Scan: Felder erkannt, Name vorausgefüllt', (await p.locator('#sc-out .sc-row').count()) >= 3 && /Maria Muster/.test(await p.textContent('#sc-out')));
-  ok('Scan: Vorschau des Fotos über der Liste (nur im Arbeitsspeicher)', (await p.locator('#sc-out .sc-vorschau img').count()) === 1 && /^blob:/.test(await p.getAttribute('#sc-out .sc-vorschau img', 'src')));
-  ok('Scan: Foto danach gelöscht', (await calls('Filesystem.deleteFile')).some((o) => /foto\.jpg$/.test(o.path)));
-  // Eingescanntes PDF (nur Bild, kein Text): pdf.js aus der App (offline) macht ein Seitenbild, die Texterkennung des Geräts liest es,
-  // das Seitenbild wird danach aus dem Cache gelöscht
-  {
-    const { gescannt, digital } = require('./hilfe-pdf');
-    const bildSeite = await ctx.newPage();
-    await bildSeite.setContent('<div style="font:28px Arial;padding:40px;background:#fff;width:800px">Antrag auf Wohngeld<br>Name, Vorname<br>Geburtsdatum<br>IBAN</div>');
-    const png = await bildSeite.screenshot(); await bildSeite.close();
-    const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'solo-app-pdf-'));
-    fs.writeFileSync(path.join(tmp, 'scan.pdf'), await gescannt(png));
-    fs.writeFileSync(path.join(tmp, 'digital.pdf'), await digital(['Antrag auf Wohngeld', 'Familienname, Vorname', 'Gesamtmiete monatlich', 'Ort, Datum, Unterschrift']));
-    const vorRec = (await calls('TextRecognition.recognize')).length;
-    await p.setInputFiles('#sc-pdf', path.join(tmp, 'scan.pdf'));
-    await p.waitForFunction((v) => (window.__calls || []).filter((c) => c[0] === 'TextRecognition.recognize').length > v || /nicht lesen/.test(document.getElementById('sc-msg').textContent), vorRec, { timeout: 20000 }).catch(() => {});
-    await warte(() => (window.__calls || []).some((c) => c[0] === 'Filesystem.deleteFile' && /^solo-pdfseite-/.test(c[1].path)) && /Erkannt: Antrag auf Wohngeld/.test(document.getElementById('sc-out').textContent) && !document.getElementById('sc-take').disabled); // Scan fertig (nicht mehr beschäftigt)
-    const rec = (await calls('TextRecognition.recognize')).slice(vorRec);
-    ok('Eingescanntes PDF: Seite als Bild an die Texterkennung des Geräts', rec.length === 1 && /solo-pdfseite-\d+\.jpg$/.test(rec[0].path), { rec, msg: await p.textContent('#sc-msg') });
-    ok('Eingescanntes PDF: Seitenbild danach gelöscht', (await calls('Filesystem.deleteFile')).some((o) => /^solo-pdfseite-/.test(o.path)));
-    ok('Eingescanntes PDF: Felder erklärt', /Erkannt: Antrag auf Wohngeld/.test(await p.textContent('#sc-out')));
-    await p.setInputFiles('#sc-pdf', path.join(tmp, 'digital.pdf')); await warte(() => /Gesamtmiete monatlich/.test(document.getElementById('sc-out').textContent), null, 15000);
-    ok('Digitales PDF in der App: Text direkt gelesen, keine Texterkennung nötig', (await calls('TextRecognition.recognize')).length === vorRec + 1 && /Gesamtmiete monatlich/.test(await p.textContent('#sc-out')));
-    // Eingescannte PDFs mit Fax-Bild (CCITT, übliches Format von Schwarz-Weiß-Scans) und JPEG 2000: pdf.js 3.11.174 hat die Dekoder im Programm.
-    // Bei einem Umstieg auf pdf.js 5+/6 müssten sie eigens mitgeliefert werden, sonst bliebe die Seite weiß (Prüfung PR 138).
-    for (const [datei, art] of [['scan-ccitt.pdf', 'Fax-Bild (CCITT)'], ['scan-jpx.pdf', 'JPEG 2000']]) {
-      const vor = (await calls('TextRecognition.recognize')).length;
-      await p.setInputFiles('#sc-pdf', path.join(__dirname, 'daten', datei));
-      await p.waitForFunction((v) => (window.__calls || []).filter((c) => c[0] === 'TextRecognition.recognize').length > v || /nicht lesen/.test(document.getElementById('sc-msg').textContent), vor, { timeout: 30000 }).catch(() => {});
-      await warte(() => !document.getElementById('sc-take').disabled, null, 15000);
-      const letzte = (await calls('TextRecognition.recognize')).slice(vor).pop();
-      const dunkel = letzte ? await p.evaluate(async (pfad) => {
-        const name = pfad.split('/').pop(), b64 = (window.__files || {})[name]; if (!b64) return -1;
-        const im = new Image(); im.src = 'data:image/jpeg;base64,' + b64; await im.decode();
-        const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-        const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 100) n++; return n;
-      }, letzte.path) : -2;
-      ok('Eingescanntes PDF mit ' + art + ': Seitenbild zeigt die Schrift (nicht weiß)', dunkel > 2000, { dunkel, msg: await p.textContent('#sc-msg') });
+  if (FASSUNG_START) {
+    // [app-start] Foto vom Brief über die Kamera des Geräts; ein Antragsformular führt zur Karte „Das ist ein Antragsformular“ (kein Formular-Scan)
+    const vorCam = (await calls('Camera.getPhoto')).length;
+    await p.click('#elScan');
+    await warte(() => { const j = document.getElementById('elJa'); return !!j && j.offsetParent !== null; }, null, 10000);
+    ok('[app-start] Foto gelesen: Vorschlag „Antragsformular – Stimmt das?“', await p.isVisible('#elJa') && /Antragsformular/.test(await p.textContent('#einlesen')));
+    if (await p.isVisible('#elJa')) await p.click('#elJa');
+    await warte(() => { const a = document.getElementById('afStart'); return !!a && a.offsetParent !== null; }, null, 10000);
+    ok('[app-start] Foto vom Brief: Kamera ohne Galerie-Speicherung', (await calls('Camera.getPhoto')).slice(vorCam).some((o) => o.saveToGallery === false && o.source === 'CAMERA'));
+    ok('[app-start] Foto vom Brief: Texterkennung des Geräts mit Fotopfad', (await calls('TextRecognition.recognize')).some((o) => /foto\.jpg$/.test(o.path)));
+    ok('[app-start] Foto danach gelöscht', (await calls('Filesystem.deleteFile')).some((o) => /foto\.jpg$/.test(o.path)));
+    ok('[app-start] Antragsformular erkannt: Karte mit „Antrag vorbereiten“ und „Formular finden“', await p.isVisible('#afStart') && await p.isVisible('#afAntrag') && await p.isVisible('#afFinden'));
+    ok('[app-start] kein Formular-Scan (kein Kamera-Knopf der Kachel Antragsformular sichtbar)', !(await p.isVisible('#sc-take')));
+    if (await p.isVisible('#afFinden')) { await p.click('#afFinden'); await warte(() => { const v = document.getElementById('v-leistungen'); return !!v && v.offsetParent !== null; }); }
+    ok('[app-start] „Formular finden“ führt zum Leistungs-Check', await p.isVisible('#v-leistungen'));
+  } else {
+    await p.click('#brief-ab'); await p.click('#brief-af'); await p.click('#sc-take');
+    await p.waitForSelector('#scan:not([hidden])', { timeout: 5000 }).catch(() => {});
+    ok('Kachel Antragsformular offen', await p.isVisible('#scan'));
+    await p.waitForSelector('#sc-out .sc-row', { timeout: 5000 }).catch(() => {});
+    ok('Scan: Kamera ohne Galerie-Speicherung aufgerufen', (await calls('Camera.getPhoto')).some((o) => o.saveToGallery === false && o.source === 'CAMERA'));
+    ok('Scan: Texterkennung mit Fotopfad', (await calls('TextRecognition.recognize')).some((o) => /foto\.jpg$/.test(o.path)));
+    ok('Scan: Felder erkannt, Name vorausgefüllt', (await p.locator('#sc-out .sc-row').count()) >= 3 && /Maria Muster/.test(await p.textContent('#sc-out')));
+    ok('Scan: Vorschau des Fotos über der Liste (nur im Arbeitsspeicher)', (await p.locator('#sc-out .sc-vorschau img').count()) === 1 && /^blob:/.test(await p.getAttribute('#sc-out .sc-vorschau img', 'src')));
+    ok('Scan: Foto danach gelöscht', (await calls('Filesystem.deleteFile')).some((o) => /foto\.jpg$/.test(o.path)));
+    // Eingescanntes PDF (nur Bild, kein Text): pdf.js aus der App (offline) macht ein Seitenbild, die Texterkennung des Geräts liest es,
+    // das Seitenbild wird danach aus dem Cache gelöscht
+    {
+      const { gescannt, digital } = require('./hilfe-pdf');
+      const bildSeite = await ctx.newPage();
+      await bildSeite.setContent('<div style="font:28px Arial;padding:40px;background:#fff;width:800px">Antrag auf Wohngeld<br>Name, Vorname<br>Geburtsdatum<br>IBAN</div>');
+      const png = await bildSeite.screenshot(); await bildSeite.close();
+      const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'solo-app-pdf-'));
+      fs.writeFileSync(path.join(tmp, 'scan.pdf'), await gescannt(png));
+      fs.writeFileSync(path.join(tmp, 'digital.pdf'), await digital(['Antrag auf Wohngeld', 'Familienname, Vorname', 'Gesamtmiete monatlich', 'Ort, Datum, Unterschrift']));
+      const vorRec = (await calls('TextRecognition.recognize')).length;
+      await p.setInputFiles('#sc-pdf', path.join(tmp, 'scan.pdf'));
+      await p.waitForFunction((v) => (window.__calls || []).filter((c) => c[0] === 'TextRecognition.recognize').length > v || /nicht lesen/.test(document.getElementById('sc-msg').textContent), vorRec, { timeout: 20000 }).catch(() => {});
+      await warte(() => (window.__calls || []).some((c) => c[0] === 'Filesystem.deleteFile' && /^solo-pdfseite-/.test(c[1].path)) && /Erkannt: Antrag auf Wohngeld/.test(document.getElementById('sc-out').textContent) && !document.getElementById('sc-take').disabled); // Scan fertig (nicht mehr beschäftigt)
+      const rec = (await calls('TextRecognition.recognize')).slice(vorRec);
+      ok('Eingescanntes PDF: Seite als Bild an die Texterkennung des Geräts', rec.length === 1 && /solo-pdfseite-\d+\.jpg$/.test(rec[0].path), { rec, msg: await p.textContent('#sc-msg') });
+      ok('Eingescanntes PDF: Seitenbild danach gelöscht', (await calls('Filesystem.deleteFile')).some((o) => /^solo-pdfseite-/.test(o.path)));
+      ok('Eingescanntes PDF: Felder erklärt', /Erkannt: Antrag auf Wohngeld/.test(await p.textContent('#sc-out')));
+      await p.setInputFiles('#sc-pdf', path.join(tmp, 'digital.pdf')); await warte(() => /Gesamtmiete monatlich/.test(document.getElementById('sc-out').textContent), null, 15000);
+      ok('Digitales PDF in der App: Text direkt gelesen, keine Texterkennung nötig', (await calls('TextRecognition.recognize')).length === vorRec + 1 && /Gesamtmiete monatlich/.test(await p.textContent('#sc-out')));
+      // Eingescannte PDFs mit Fax-Bild (CCITT, übliches Format von Schwarz-Weiß-Scans) und JPEG 2000: pdf.js 3.11.174 hat die Dekoder im Programm.
+      // Bei einem Umstieg auf pdf.js 5+/6 müssten sie eigens mitgeliefert werden, sonst bliebe die Seite weiß (Prüfung PR 138).
+      for (const [datei, art] of [['scan-ccitt.pdf', 'Fax-Bild (CCITT)'], ['scan-jpx.pdf', 'JPEG 2000']]) {
+        const vor = (await calls('TextRecognition.recognize')).length;
+        await p.setInputFiles('#sc-pdf', path.join(__dirname, 'daten', datei));
+        await p.waitForFunction((v) => (window.__calls || []).filter((c) => c[0] === 'TextRecognition.recognize').length > v || /nicht lesen/.test(document.getElementById('sc-msg').textContent), vor, { timeout: 30000 }).catch(() => {});
+        await warte(() => !document.getElementById('sc-take').disabled, null, 15000);
+        const letzte = (await calls('TextRecognition.recognize')).slice(vor).pop();
+        const dunkel = letzte ? await p.evaluate(async (pfad) => {
+          const name = pfad.split('/').pop(), b64 = (window.__files || {})[name]; if (!b64) return -1;
+          const im = new Image(); im.src = 'data:image/jpeg;base64,' + b64; await im.decode();
+          const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+          const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 100) n++; return n;
+        }, letzte.path) : -2;
+        ok('Eingescanntes PDF mit ' + art + ': Seitenbild zeigt die Schrift (nicht weiß)', dunkel > 2000, { dunkel, msg: await p.textContent('#sc-msg') });
+      }
+      fs.rmSync(tmp, { recursive: true, force: true });
     }
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
-  // Direkt in der Kachel: eigener Kamera-Knopf
-  const vorher = (await calls('Camera.getPhoto')).length;
-  await p.click('#sc-take'); await warte((v) => (window.__calls || []).filter((c) => c[0] === 'Camera.getPhoto').length > v, vorher);
-  ok('Kachel Antragsformular: eigener Kamera-Knopf', (await calls('Camera.getPhoto')).length === vorher + 1);
-  await p.click('#briefZurueck'); await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
-  ok('Leistungsseite: keine Kamera und kein Formular-Hinweis', !(await p.isVisible('#sc-take')) && (await p.locator('#scanVerweis').count()) === 0);
+    // Direkt in der Kachel: eigener Kamera-Knopf
+    const vorher = (await calls('Camera.getPhoto')).length;
+    await p.click('#sc-take'); await warte((v) => (window.__calls || []).filter((c) => c[0] === 'Camera.getPhoto').length > v, vorher);
+    ok('Kachel Antragsformular: eigener Kamera-Knopf', (await calls('Camera.getPhoto')).length === vorher + 1);
+    await p.click('#briefZurueck'); await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
+    ok('Leistungsseite: keine Kamera und kein Formular-Hinweis', !(await p.isVisible('#sc-take')) && (await p.locator('#scanVerweis').count()) === 0);
 
+  }
   // Wohnort: PLZ -> Mietenstufe und zuständige Stelle mit Anschrift (offline)
   ok('Ohne PLZ: Hinweis auf die Postleitzahl in der Wohngeld-Karte', /Postleitzahl/.test(await p.textContent('#c-wohngeld')));
   await p.fill('#plz', '90542'); await warte(() => document.getElementById('mietstufe').value === '3' && /Nägelsbachstraße/.test((document.querySelector('#c-wohngeld .behoerde') || {}).textContent || ''));

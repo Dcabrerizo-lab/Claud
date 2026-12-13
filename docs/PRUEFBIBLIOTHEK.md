@@ -86,11 +86,13 @@ Auftrag David: „Wie kann man sicher sein, dass wirklich alle Fehler gefunden w
 
 | Was | Wie |
 |---|---|
-| Funktionen | `tools/landkarte.js` liest die drei Builds und den Quelltext: Ansichten, Unterseiten, Startkacheln, Knöpfe/Felder mit id (auch dynamisch erzeugte aus `src/*.js`, `erweiterungen/*.js`), Briefarten, Leistungen (`test/karten.js`), Brief-Erweiterungen – je Fassung, ausgeblendete Bereiche zählen nicht |
+| Funktionen | `tools/landkarte.js` liest die drei Builds und den Quelltext (Bereich dynamischer Elemente aus `src/app.js` nach der erzeugenden Funktion, z. B. `spRender` → Geld und Schulden): Ansichten, Unterseiten, Startkacheln, Knöpfe/Felder mit id (auch dynamisch erzeugte aus `src/*.js`, `erweiterungen/*.js`), Briefarten, Leistungen (`test/karten.js`), Brief-Erweiterungen – je Fassung, ausgeblendete Bereiche zählen nicht |
 | getestet | id bzw. Schlüssel steht in einer Testdatei, die wirklich läuft (Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Allgemeine Klicktests (Zufall, Klick-Vollabdeckung) zählen nicht |
 | Abläufe | `docs/ABLAEUFE.md`: jede Nutzerreise mit Rollen (privat/berater/weitergabe), Fassungen und dem Test, der sie **am Stück** abdeckt (`[marke]` oder Datei; `fehlt`) |
-| Bericht | `node tools/landkarte.js --schreiben` → `docs/LANDKARTE.md` (Prozent je Fassung und Bereich, größte Lücken, Liste ohne Test); der Wochenbericht zeigt beide Prozentwerte mit Ampel (🟢 100 %, 🟡 darunter, 🔴 unter der Schwelle) |
-| Schwelle | `SCHWELLE` in `tools/landkarte.js`: zurzeit 0 (nur melden). Für das Qualitätstor auf 100 stellen – dann wird `test/test-landkarte.js` rot, sobald etwas ohne Test dazukommt |
+| Bericht | `node tools/landkarte.js --schreiben` → `docs/LANDKARTE.md` (Prozent je Fassung und Bereich, größte Lücken, Ausnahmen, Liste ohne Test); der Wochenbericht zeigt beide Prozentwerte der ausgelieferten Fassung mit Ampel (🟢 100 %, 🔴 unter der Schwelle) |
+| Schwelle | `SCHWELLE = 100` in `tools/landkarte.js`, nur für `AUSGELIEFERT` (zurzeit nur `start`, „Eine App“, David 13.12.2026). `test/test-landkarte.js` wird rot, sobald in Start eine Funktion oder ein Ablauf ohne Test dazukommt. Voll und Pflege & Rente werden berechnet und als „nicht ausgeliefert“ gezeigt |
+| Ausnahmen | `AUSNAHMEN` in `tools/landkarte.js`: nur Funktionen ohne eigenen Nutzerablauf, je mit Grund (steht auch in `landkarte.json` und `docs/LANDKARTE.md`); höchstens `AUSNAHMEN_MAX` = 3 %; eine Ausnahme, die inzwischen einen Test hat, macht den Test rot (streichen) |
+| Fassungs-Schalter | Testdateien mit `FASSUNG_START` (Argument `start`) oder `SOLO_DATEI` zählen für Start nur, wenn sie irgendwo wirklich so laufen (Zeile `node test/x.js start` in `test/listen/*.txt`, npm-Skript, Workflow) |
 
 Grenze: Die Landkarte misst, ob ein Test eine Funktion **anspricht**, nicht ob er sie richtig prüft. Das misst die Mutationsquote (Qualitätstor Punkt 3).
 
