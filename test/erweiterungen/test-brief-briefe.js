@@ -235,5 +235,16 @@ ok('[M] Gegenprobe: „Einladung“ erst nach der Anrede bleibt Bescheid', L.erk
     'Sozialgericht Musterstadt\nAz. S 1 P 1/26\n\nIhre Klage ist eingegangen. Der Widerspruch wurde von der Beklagten zurückgewiesen. Gegen den Bescheid konnten Sie Klage erheben.\n'].every((x) => L.unterart(x) !== 'wsb'));
 }
 
+// [T-reife-rueckforderung-betrag] Betrag der Rückforderung (Zweitprüfung 13.12.2026): Gesamtbetrag vor Monatsbetrag, „nicht zu erstatten“ ist keine Forderung
+{
+  const k = 'Jobcenter Erlangen\nDatum: 01.12.2026\nAufhebungs- und Erstattungsbescheid\nDie Entscheidung über die Bewilligung wird für die Zeit vom 01.08.2026 bis 31.10.2026 teilweise aufgehoben (§ 48 SGB X).\n';
+  const e = 'Rechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats Widerspruch erhoben werden.';
+  const er = (x) => L.lies(k + x + e, 'jc').erstattung;
+  ok('[T-reife-rueckforderung-betrag] Monatsbetrag im Satz davor, Gesamtbetrag danach: Gesamtbetrag', er('Für August sind Leistungen in Höhe von 415,00 Euro zu erstatten.\nErstattungsbetrag insgesamt: 1.240,00 Euro\n') === 1240, er('Für August sind Leistungen in Höhe von 415,00 Euro zu erstatten.\nErstattungsbetrag insgesamt: 1.240,00 Euro\n'));
+  ok('[T-reife-rueckforderung-betrag] „nicht zu erstatten“: kein Betrag', er('Leistungen in Höhe von 300,00 Euro sind nicht zu erstatten.\n') == null);
+  ok('[T-reife-rueckforderung-betrag] Satzform „in Höhe von … zurückzuzahlen“', er('Sie haben den Betrag in Höhe von 980,50 € zurückzuzahlen.\n') === 980.5);
+  ok('[T-reife-rueckforderung-betrag] Aufhebung ohne Forderung: kein Betrag', er('Eine Erstattung wird nicht gefordert.\n') == null);
+}
+
 console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `Brief-Korpus (Prüfung 02.12.2026): alle ${n} Prüfungen bestanden`);
 process.exit(f ? 1 : 0);

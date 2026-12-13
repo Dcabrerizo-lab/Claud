@@ -226,5 +226,9 @@
   "bp.rb.fehlt": "SoLo n’a trouvé aucune Rechtsbehelfsbelehrung (indication des voies de recours) dans cette décision. Si elle manque, le délai est généralement d’un an (§ 66 Abs. 2 SGG / § 58 Abs. 2 VwGO / § 356 Abs. 2 AO). Il est plus sûr d’agir dans un délai d’un mois.",
   "pb.oder": "{a} ou {b}",
   "pb.wg.rechnung": "Calcul général : {wert} d’aide au logement (Wohngeld) par mois",
-  "pb.wg.grenz": "Tout près de la limite de 10 € : la loi arrondit l’aide au logement (Wohngeld) à l’euro entier, et en dessous de 10 € il n’y en a pas (Anlage 3 Nr. 3 et § 21 Nr. 1 WoGG). Dans ces cas, le calculateur officiel affiche tantôt 0 €, tantôt 10 €. Les deux peuvent figurer dans la décision."
+  "pb.wg.grenz": "Tout près de la limite de 10 € : la loi arrondit l’aide au logement (Wohngeld) à l’euro entier, et en dessous de 10 € il n’y en a pas (Anlage 3 Nr. 3 et § 21 Nr. 1 WoGG). Dans ces cas, le calculateur officiel affiche tantôt 0 €, tantôt 10 €. Les deux peuvent figurer dans la décision.",
+  "bp.rf.h": "Annulation ou demande de remboursement",
+  "bp.rf.betrag": "L’administration demande un remboursement : {betrag}",
+  "bp.rf.betragFehlt": "Si l’administration demande de l’argent, le montant figure dans la décision, souvent sous « Erstattungsbetrag » ou « zu erstatten ».",
+  "bp.rf.rechner": "Recalculer les montants accordés"
 }

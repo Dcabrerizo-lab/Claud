@@ -50,13 +50,14 @@ var Schritte = (function () {
     var A = 'ek' + i + 'Art', da = function (s) { return i === 1 || s.adults === 2; };
     var wer = function (s) { return s.adults === 2 ? t('sf.wer' + i) : ''; };
     return [
-      { id: A, b: 'geld', art: 'wahl', wer: wer, q: 'sf.q.ekArt', h: 'sf.h.ekArt', wenn: da, opts: ekArten, klein: true },
+      // Paar: die Person steht in der Frage selbst, nicht nur in der grauen Zeile (Vertriebsreife-Prüfung 13.12.2026)
+      { id: A, b: 'geld', art: 'wahl', wer: wer, q: function (s) { return s.adults !== 2 ? 'sf.q.ekArt' : i === 1 ? 'sf.q.ekArt.p1' : 'sf.q.ekArt.p2'; }, h: 'sf.h.ekArt', wenn: da, opts: ekArten, klein: true },
       { id: 'ek' + i + 'Brutto', b: 'geld', art: 'zahl', euro: true, skip: 'sf.weissNicht', wer: wer, wenn: function (s) { return da(s) && mitBrutto(s[A]); },
         q: function (s) { return 'sf.q.brutto.' + s[A]; }, h: 'sf.h.brutto', tipp: function (s) { return 'sf.tipp.brutto.' + s[A]; } }, // wo der Betrag steht, sichtbar (Prüfung 2.12.2026)
       { id: 'ek' + i + 'Netto', b: 'geld', art: 'zahl', euro: true, skip: 'sf.weissNicht', wer: wer, wenn: function (s) { return da(s) && !!s[A] && s[A] !== 'ohne'; },
         q: function (s) { var a = s[A]; return mitBrutto(a) ? (a === 'selbst' ? 'sf.q.netto.selbst' : 'sf.q.netto') : a === 'wfbm' ? 'sf.q.betrag.wfbm' : a === 'unt' ? 'sf.q.betrag.unt' : 'sf.q.betrag'; },
         h: function (s) { return mitBrutto(s[A]) && s[A] !== 'selbst' ? 'sf.h.netto' : ''; } },
-      { id: 'ek' + i + 'bArt', b: 'geld', art: 'wahl', wer: wer, q: 'sf.q.ekZweit', h: 'sf.h.ekZweit', klein: true, wenn: function (s) { return da(s) && !!s[A] && s[A] !== 'ohne' && s[A] !== 'asylblg'; },
+      { id: 'ek' + i + 'bArt', b: 'geld', art: 'wahl', wer: wer, q: function (s) { return s.adults !== 2 ? 'sf.q.ekZweit' : i === 1 ? 'sf.q.ekZweit.p1' : 'sf.q.ekZweit.p2'; }, h: 'sf.h.ekZweit', klein: true, wenn: function (s) { return da(s) && !!s[A] && s[A] !== 'ohne' && s[A] !== 'asylblg'; },
         opts: [['', 'ek.weiteres.0']].concat(EK.map(function (a) { return [a, 'ek.art.' + a]; })) },
       { id: 'ek' + i + 'bBetrag', b: 'geld', art: 'zahl', euro: true, skip: 'sf.weissNicht', wer: wer, q: 'sf.q.ekZweitBetrag', wenn: function (s) { return da(s) && !!s['ek' + i + 'bArt']; } },
       // Basiselterngeld oder ElterngeldPlus: nur, wenn die Person Elterngeld bekommt (Freibetrag § 10 BEEG, Rechnung in src/rules.js)

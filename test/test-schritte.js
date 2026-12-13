@@ -219,11 +219,13 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Arbeitslos (Haken): Fragen zum Arbeitslosengeld', P.frage() === q('sf.q.arbeitSit') && (await plauf([L['arbeit.arbeitslos']]), P.frage() === q('sf.q.algZeit')), P.frage());
   check('Ohne PLZ: Bundesland und Mietenstufe werden gefragt', await bis('bundesland', { algZeit: L['sf.a.ja'], algMonate: L['algMon.48'], lohnVorher: '2500', miete: '800', heizkosten: '100', plz: 'skip' }) && !pg.includes(q('sf.q.ausbildung')) && !pg.includes(q('sf.q.wohnart')));
   await plauf(['Bayern', L['stufe.unbekannt']]);
-  check('Bei Asyl: Antwort „Asylbewerberleistungen“ beim Einkommen', P.frage() === q('sf.q.ekArt') && P.$('schritte').textContent.includes(L['sf.a.asylblg']) && P.$('schritte').querySelector('.sf-bereich').textContent.includes(L['sf.wer1']));
+  check('Bei Asyl: Antwort „Asylbewerberleistungen“ beim Einkommen', P.frage() === q('sf.q.ekArt.p1') && P.$('schritte').textContent.includes(L['sf.a.asylblg']) && P.$('schritte').querySelector('.sf-bereich').textContent.includes(L['sf.wer1']));
   await plauf([L['ek.art.rente'], '1200', '1080']);
-  check('Paar: dieselben Fragen für die zweite Person (ohne Haken kein zweites Einkommen)', P.frage() === q('sf.q.ekArt') && P.$('schritte').querySelector('.sf-bereich').textContent.includes(L['sf.wer2']) && !pg.includes(q('sf.q.ekZweit')));
+  check('Paar: dieselben Fragen für die zweite Person (ohne Haken kein zweites Einkommen)', P.frage() === q('sf.q.ekArt.p2') && P.$('schritte').querySelector('.sf-bereich').textContent.includes(L['sf.wer2']) && !pg.includes(q('sf.q.ekZweit.p1')) && !pg.includes(q('sf.q.ekZweit.p2')));
+  // [T-reife-paar-ek] Paar: die Person steht in der Frage selbst, nicht nur in der grauen Zeile (Vertriebsreife-Prüfung 13.12.2026)
+  check('[T-reife-paar-ek] Paar: Einkommensfrage nennt Person 1 und Person 2 in der Frage', pg.includes(q('sf.q.ekArt.p1')) && P.frage() === q('sf.q.ekArt.p2') && /dein Einkommen/.test(L['sf.q.ekArt.p1']) && /deines Partners/.test(L['sf.q.ekArt.p2']) && !pg.includes(q('sf.q.ekArt')));
   await plauf([L['sf.a.asylblg'], '400']);
-  check('Asylbewerberleistungen: Betrag laut Bescheid, kein zweites Einkommen', P.solo().state().ek2Art === 'asylblg' && P.solo().state().ek2Netto === 400 && pg[pg.length - 1] === q('sf.q.betrag') && P.frage() !== q('sf.q.ekZweit'));
+  check('Asylbewerberleistungen: Betrag laut Bescheid, kein zweites Einkommen', P.solo().state().ek2Art === 'asylblg' && P.solo().state().ek2Netto === 400 && pg[pg.length - 1] === q('sf.q.betrag') && P.frage() !== q('sf.q.ekZweit.p2'));
   check('Rente: Frage zur Zusatzrente (33 Jahre erst bei „Genauer rechnen“)', P.frage() === q('sf.q.zusatzRente') && !pg.includes(q('sf.q.grundrente33')));
   await plauf(['skip']);
   if (P.frage() === q('sf.q.uvgWechsel')) await plauf([L['sf.a.nein']]); // Wechselmodell seit 02.12.2026 nach den Geld-Fragen zum Unterhalt
@@ -237,7 +239,7 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Andere Haken bleiben (Angaben vorhanden)', [...P.$('schritte').querySelectorAll('[data-k]')].filter((x) => x.getAttribute('aria-checked') === 'true').length === 5);
   // Aufenthalt geändert: Antwort „Asylbewerberleistungen“ verschwindet
   P.solo().state().aufenthalt = ''; P.solo().state().ek1Art = ''; P.w.Schritte.laden({ pos: 'ek1Art', ja: [] });
-  check('Ohne Asyl: keine Antwort „Asylbewerberleistungen“', P.frage() === q('sf.q.ekArt') && !P.$('schritte').textContent.includes(L['sf.a.asylblg']));
+  check('Ohne Asyl: keine Antwort „Asylbewerberleistungen“', P.frage() === q('sf.q.ekArt.p1') && !P.$('schritte').textContent.includes(L['sf.a.asylblg']));
 
   P.solo().state().aufenthalt = 'ausreise'; P.w.Schritte.laden({ pos: 'aufenthalt', ja: ['aufenthalt'] });
   check('Aufenthalt: Antwort „ausreisepflichtig ohne Duldung“ angeboten', P.$('schritte').textContent.includes(L['sf.a.ausreise']));
@@ -267,7 +269,7 @@ const ohne = (o) => JSON.stringify(o.results.map((r) => [r.id, r.level, r.tx]));
   check('Elterngeld (Person 1): Frage „Basiselterngeld oder ElterngeldPlus?“ mit drei Antworten', P.frage() === q('sf.q.egArt')
     && [...P.$('schritte').querySelectorAll('[data-i]')].map((x) => x.textContent.trim()).join('|') === [L['egArt.basis'], L['egArt.plus'], L['egArt.0']].join('|'), P.frage());
   await plauf([L['egArt.plus']]);
-  check('Antwort ElterngeldPlus im Zustand; Person 2 ohne Elterngeld wird nicht gefragt', P.solo().state().egArt1 === 'plus' && P.frage() === q('sf.q.ekArt'));
+  check('Antwort ElterngeldPlus im Zustand; Person 2 ohne Elterngeld wird nicht gefragt', P.solo().state().egArt1 === 'plus' && P.frage() === q('sf.q.ekArt.p2'));
   await plauf([L['ek.art.lohn'], '1800', '1300', L['ek.art.eg']]);
   await plauf(['600']);
   check('Elterngeld als zweites Einkommen von Person 2: eigene Frage für den Partner', P.frage() === q('sf.q.egArt2') && P.$('schritte').querySelector('.sf-bereich').textContent.includes(L['sf.wer2']), P.frage());

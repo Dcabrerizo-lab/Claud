@@ -193,6 +193,38 @@ const wechsel = (s, name) => { ordner(s); s.d.querySelector('#setHaushalte butto
   ck('[schutz] ohne Plugin (Web) kein Schalter', !seite({ 'lotse.ack': '1' }).d.getElementById('vgFotos'));
   ck('[schutz] keine Fehler', t.errors.length === 0, t.errors);
 
+  // ---------- [T-reife-vg-kopf] Profi-Ansicht: geöffneter Vorgang oben, nur bei mehreren Vorgängen (Vertriebsreife-Prüfung 13.12.2026) ----------
+  {
+    const mem4 = { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1' };
+    const v = seite(mem4), g = (id) => v.d.getElementById(id);
+    const kopf = () => { const k = g('vgAktiv'); return k && !k.hidden ? k.textContent : ''; };
+    await warte(50);
+    ck('[T-reife-vg-kopf] ein Vorgang: kein Hinweis oben', kopf() === '');
+    anlegen(v, 'Klient A'); await warte(20);
+    anlegen(v, 'Klient B'); await warte(20);
+    ck('[T-reife-vg-kopf] mehrere Vorgänge im Beratungsmodus: Hinweis oben mit Kürzel und Name des geöffneten', /Klient B/.test(kopf()) && g('vgAktiv').querySelector('.vg-kreis').textContent === 'KB' && g('vgAktiv').parentElement === g('inhalt'), kopf());
+    wechsel(v, 'Klient A'); await warte(20);
+    ck('[T-reife-vg-kopf] nach dem Wechsel: Hinweis zeigt den neuen Vorgang', /Klient A/.test(kopf()) && !/Klient B/.test(kopf()), kopf());
+    ck('[T-reife-vg-kopf] Knopf heißt immer „Neuen Vorgang anlegen“', (ordner(v), g('vgPlus').querySelector('b').textContent === 'Neuen Vorgang anlegen'));
+    klick(v, v.d.querySelector('#appnav [data-ansicht="einst"]'));
+    klick(v, g('beratungBtn')); await warte(10);
+    ck('[T-reife-vg-kopf] Beratungsmodus aus (Privatansicht): kein Hinweis, kein Name oben', kopf() === '' && !(g('vgAktiv') && g('vgAktiv').textContent));
+    klick(v, g('beratungBtn')); await warte(10);
+    ck('[T-reife-vg-kopf] Beratungsmodus wieder an: Hinweis zurück', /Klient A/.test(kopf()), kopf());
+    ck('[T-reife-vg-kopf] keine Fehler', v.errors.length === 0, v.errors);
+    // App-PIN setzen, Neustart: Sperrbildschirm, nichts vom Vorgang oben sichtbar
+    klick(v, v.d.querySelector('#appnav [data-ansicht="einst"]'));
+    klick(v, v.d.querySelector('#einstListe .zeile[data-seite="sicher"]'));
+    klick(v, g('vgPinSchalter'));
+    g('vgPin1').value = '482915'; g('vgPin2').value = '482915';
+    g('vgPinForm').dispatchEvent(new v.w.Event('submit', { bubbles: true, cancelable: true }));
+    for (let i = 0; i < 100 && !/482915|pin/i.test(Object.keys(mem4).join() + '') && !Object.values(mem4).some((x) => /"pin"|salt/i.test(String(x))); i++) await warte(50);
+    await warte(300);
+    const gesperrt = seite(mem4); await warte(150);
+    const sp = gesperrt.d.getElementById('vgSperre'), hk = gesperrt.d.getElementById('vgAktiv');
+    ck('[T-reife-vg-kopf] gesperrte App (Sperrbildschirm): kein Hinweis auf einen Vorgang', !!sp && !sp.hidden && !(hk && !hk.hidden) && !/Klient [AB]/.test(gesperrt.d.body.textContent), [!!sp, sp && sp.hidden, hk && hk.textContent]);
+  }
+
   console.log(`test-vorgang-wechsel-dom: ${n - fails}/${n} ok`);
   process.exit(fails ? 1 : 0);
 })();

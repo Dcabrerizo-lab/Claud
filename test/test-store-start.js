@@ -100,6 +100,14 @@ check('Nutzungsbedingungen: § 327f BGB, Jahreswechsel, gesetzliche Mängelrecht
 check('Nutzungsbedingungen: Aussagen „begründet keinen Widerspruch“/„prüft keinen Einzelfall“ auf die Privatansicht begrenzt, eigene Bedingungen für die Profi-Lizenz (Fable-Rechtsprüfung 12.12.2026)', /Ohne Profi-Lizenz \(Privatansicht\) begründet SoLo keinen Widerspruch/.test(nbS) && /Ohne Profi-Lizenz \(Privatansicht\) prüft SoLo keinen Einzelfall/.test(nbS) && /Für die Profi-Lizenz für Beratungsstellen .* gelten eigene Bedingungen/.test(nbS) && nbS === R('nutzungsbedingungen.html'));
 check('Nutzungsbedingungen: Anbieter wie im Impressum (beide Plattformen)', /David Cabrerizo y Polo, Haagstraße 33, 90542 Eckental/.test(nbS) && /Natascha Cabrerizo y Polo, Haagstraße 33, 90542 Eckental/.test(nbS));
 check('Startseite verlinkt das iOS-Impressum', /datenschutz-ios\.html#impressum/.test(R('site/index.html')));
+// [T-reife-website] „Was die App kann“: Brief-Check, Fristen und Anträge, Pflege; Texterkennung als neu; Zahl der Leistungen und Sprachen wie in der App;
+// docs/ (GitHub Pages) gleich site/ (Vertriebsreife-Prüfung 13.12.2026)
+{ const ix = R('site/index.html'), kann = (ix.split('<h2>Was die App kann</h2>')[1] || '').split('</ul>')[0].replace(/<[^>]+>/g, '');
+  check('[T-reife-website] Was die App kann: Brief-Check mit Beratungs-Hinweis und Frist, Fristen und Anträge, Pflege (Pflegegrad)', /Brief-Check: Erklärt Briefe vom Amt, zeigt Stellen, die eine Beratung prüfen sollte, und merkt die Frist\./.test(kann) && /Fristen und Anträge/.test(kann) && /Pflege: Leistungen je Pflegegrad und Einschätzung des Pflegegrads\./.test(kann), kann);
+  check('[T-reife-website] Texterkennung als neu gekennzeichnet', /Neu: Briefe mit der Kamera/.test(kann));
+  check('[T-reife-website] Zahl der Leistungen und Sprachen wie in der App', new RegExp('Prüft ' + N + ' Leistungen').test(kann) && (ix.match(/in (\d+) Sprachen/g) || []).every((x) => x === 'in ' + SPRACHEN.length + ' Sprachen'), [N, SPRACHEN.length]);
+  check('[T-reife-website] keine Übertreibung (kein „garantiert“, „rechtssicher“, „prüft deinen Anspruch“)', !/garantiert|rechtssicher|prüft deinen Anspruch|immer richtig/i.test(kann));
+  check('[T-reife-website] docs/index.html gleich site/index.html', ix === R('docs/index.html')); }
 check('Datenschutz: Hosting GitHub Pages genannt', ['datenschutz.html', 'datenschutz-ios.html'].every((f) => /GitHub Pages/.test(R('site/' + f))));
 // iOS-Datenschutz-Manifest im Projekt, Android: keine Sicherung und keine Übertragung von Gerät zu Gerät
 const pi = R('app/ios/App/App/PrivacyInfo.xcprivacy'), pbx = R('app/ios/App/App.xcodeproj/project.pbxproj');
