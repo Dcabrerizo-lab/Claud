@@ -15,7 +15,9 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
+const PW = require('playwright');
+// BROWSER=webkit|firefox (Qualitätstor Punkt 7, test/test-browser-engines.js): dieselben Seiten in der Technik der iPhone-App bzw. in Firefox
+const ENGINE = process.env.BROWSER || 'chromium';
 const KLICK = require('../../tools/freigabe/klick-abdeckung.js');
 const BILD = require('../../tools/bildvergleich.js');
 
@@ -61,7 +63,7 @@ function pruefeDist(fs_) {
 }
 
 // ---------- Browser ----------
-const starte = () => chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});
+const starte = () => PW[ENGINE].launch(ENGINE === 'chromium' && process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});
 
 // Sitzung: ein Browser-Fenster je Fassung und Einstellung. opt: { breite, hoehe, sprache, einfach, schrift200, gross }
 async function sitzung(browser, f, opt) {
@@ -93,7 +95,7 @@ async function sitzung(browser, f, opt) {
   }, [KLICK.lage.toString(), basis]);
   const page = await ctx.newPage();
   // PB_CPU=n: Rechenleistung wie auf einem langsamen CI-Rechner drosseln (Chrome-Faktor n), um Zeitfehler lokal nachzustellen
-  if (Number(process.env.PB_CPU) > 1) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.PB_CPU) });
+  if (Number(process.env.PB_CPU) > 1 && ENGINE === 'chromium') await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.PB_CPU) });
   page.on('pageerror', (e) => fehler.push('Skriptfehler: ' + e.message.slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon|net::ERR_FILE_NOT_FOUND|ERR_FAILED|ERR_BLOCKED_BY_CLIENT/.test(m.text())) fehler.push('Konsole: ' + m.text().slice(0, 200)); });
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
@@ -450,4 +452,4 @@ function sammler(marke, titel) {
 }
 
 const zeit = (t0) => Math.round((Date.now() - t0) / 1000) + ' s';
-module.exports = { FASSUNGEN, RTL, HH, MIT_HH, ZUSATZ, KARTE_DATEI, FUNDE_DATEI, karte, seiten, fassungenAusArgs, appDatei, pruefeDist, starte, sitzung, geheZu, geheZuUmweg, klick, findeSchritt, pruefeSeite, fokusPruefen, axe, bild, sammler, zeit, lies, WURZEL };
+module.exports = { ENGINE, FASSUNGEN, RTL, HH, MIT_HH, ZUSATZ, KARTE_DATEI, FUNDE_DATEI, karte, seiten, fassungenAusArgs, appDatei, pruefeDist, starte, sitzung, geheZu, geheZuUmweg, klick, findeSchritt, pruefeSeite, fokusPruefen, axe, bild, sammler, zeit, lies, WURZEL };

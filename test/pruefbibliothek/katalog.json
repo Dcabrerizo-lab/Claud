@@ -1790,6 +1790,50 @@
    "stufe": 1
   },
   {
+   "id": "be-engines",
+   "bereich": "Bedienung",
+   "pruefung": "Alle Seiten und Haupt-Abläufe aller drei Fassungen zusätzlich in WebKit (Technik der iPhone-App) und Firefox: jede Seite erreichbar ohne Fehler, Check → Ergebnis → Antragsmappe → Brief „Text einfügen“ → Frist → Mein Ordner → Weitergabe senden und empfangen → Beratungsmodus (Issue „pruefung-engines“)",
+   "herkunft": "Qualitätstor Punkt 7 (CLAUDE.md, Auftrag David 13.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-browser-engines.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung an App-Dateien (eigener Check, nicht Pflicht), sonntags",
+   "label": "pruefung-engines",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-layout",
+   "bereich": "Bedienung",
+   "pruefung": "Layout-Wächter: jede Seite × Handy/Tablet/PC (360/768/1280 px) × Schrift 100/200 % × Deutsch/Arabisch – keine Überlappung (Knöpfe und Text), kein abgeschnittener oder auslaufender Text, Knöpfe groß genug (44 px, Pflege 48), kein seitliches Scrollen, nichts unter festen Leisten, keine Schrift unter der kleinsten Stufe (Issue „pruefung-layout“)",
+   "herkunft": "Qualitätstor Punkt 8 (CLAUDE.md, Auftrag David 13.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-layout-waechter.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Oberflächen-Änderung (eigener Check, nicht Pflicht), sonntags",
+   "label": "pruefung-layout",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-trennstellen",
    "bereich": "Bedienung",
    "pruefung": "Lange deutsche Wörter in Überschriften, Kartentiteln und Aufklappern brechen nur mit Trennstrich um (weiche Trennstellen an Wortfugen, nie zweideutig oder falsch); tools/bildvergleich.js unterscheidet Trennung mit Strich (&shy;, hyphens: auto) von Notumbruch ohne Strich",
@@ -2808,6 +2852,27 @@
    ],
    "turnus": "sonntags",
    "label": "pruefung-netz",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-android-alt",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Ältere und günstige Android-Handys im Emulator: kleinste unterstützte Version (Android 7, API 24) und Android 9, kleiner Bildschirm 720×1280, 2 GB Speicher – Start, Leistungs-Check mit Beispiel, Ergebnis, Mein Ordner, Weitergabe als Datei; ohne Absturz, Speichermangel, JavaScript-Fehler und seitliches Scrollen (Issue „pruefung-android-alt“)",
+   "herkunft": "Qualitätstor Punkt 13 (CLAUDE.md, Auftrag David 13.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "workflow:android-alt.yml#android-alt"
+   ],
+   "fassungen": [
+    "start",
+    "pflege"
+   ],
+   "turnus": "sonntags, von Hand vor jeder Version",
+   "label": "pruefung-android-alt",
    "wer": [
     "github"
    ],

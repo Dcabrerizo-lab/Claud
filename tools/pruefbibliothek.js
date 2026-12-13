@@ -34,15 +34,18 @@ const ERLAUBT = new Set([...PFLICHT, 'warumManuell', 'status', 'label', 'hinweis
 // (oberflaeche-schwer.js) im Browser-Job von schwer.yml (sonntags/von Hand). Feld wf: Workflow, sonst ci.yml.
 const LISTE_LAUF = { regeln: { job: 'regeln', schritt: 'Regeltests', befehl: 'tools/tests.js regeln' }, oberflaeche: { job: 'oberflaeche', schritt: 'Oberflächentests', befehl: 'tools/tests.js oberflaeche' },
   'oberflaeche-browser': { job: 'browser', schritt: 'Test test:pb-oberflaeche', befehl: 'skript: test:pb-oberflaeche', npm: 'test:pb-oberflaeche', gruppe: 'browser' },
-  'oberflaeche-schwer': { wf: 'schwer.yml', job: 'pb-oberflaeche', schritt: 'Jede Seite in 320 px', befehl: 'tools/tests.js oberflaeche-schwer', gruppe: 'browser' } };
+  'oberflaeche-schwer': { wf: 'schwer.yml', job: 'pb-oberflaeche', schritt: 'Jede Seite in 320 px', befehl: 'tools/tests.js oberflaeche-schwer', gruppe: 'browser' },
+  // Qualitätstor Punkte 7 und 8 (13.12.2026): eigene Workflows, nicht im Pflicht-Check
+  'browser-engines': { wf: 'browser-engines.yml', job: 'engines', schritt: 'Seiten und Abläufe in', befehl: 'tools/tests.js browser-engines', gruppe: 'browser' },
+  layout: { wf: 'layout-waechter.yml', job: 'layout', schritt: 'Jede Seite × Breite', befehl: 'tools/tests.js layout', gruppe: 'browser' } };
 // Gruppe einer Testdatei (für Bericht und Katalog): Browsertests der Prüfbibliothek Oberfläche brauchen Playwright
-const gruppe = (datei) => (/^test\/pruefbibliothek\/oberflaeche-(seiten|listen|schwer)\.js$/.test(datei.split(path.sep).join('/')) ? 'browser' : 'node');
+const gruppe = (datei) => (/^test\/(pruefbibliothek\/oberflaeche-(seiten|listen|schwer)|test-browser-engines|test-layout-waechter)\.js$/.test(datei.split(path.sep).join('/')) ? 'browser' : 'node');
 const NPM_LAUF = { 'test:erweiterungen': { job: 'regeln', schritt: 'Erweiterungen', befehl: 'npm run test:erweiterungen' },
   'e2e:basis': { job: 'browser', schritt: 'Test e2e:basis', befehl: 'skript: e2e:basis' }, 'e2e:zufall': { job: 'browser', schritt: 'Test e2e:zufall', befehl: 'skript: e2e:zufall' },
   'test:app': { job: 'browser', schritt: 'Test test:app', befehl: 'skript: test:app' } };
 // Höchstalter (Tage) des letzten Laufs auf main bei Workflows mit Zeitplan; älter = gelb („veraltet“). Ohne Zeitplan: nur auf Anstoß (vor Version).
 const MAX_TAGE = { 'ci.yml': 8, 'schwer.yml': 8, 'fallbibliothek-mutation.yml': 8, 'bildvergleich.yml': 8, 'sicherheit-abhaengigkeiten.yml': 8,
-  'link-pruefung.yml': 8, 'gesetze-waechter.yml': 8, 'pruefbibliothek.yml': 8, 'amtliche-rechner.yml': 35, 'behoerden-pvog.yml': 35 };
+  'link-pruefung.yml': 8, 'gesetze-waechter.yml': 8, 'pruefbibliothek.yml': 8, 'browser-engines.yml': 8, 'layout-waechter.yml': 8, 'android-alt.yml': 8, 'amtliche-rechner.yml': 35, 'behoerden-pvog.yml': 35 };
 const ZEICHEN = { gruen: '🟢', gelb: '🟡', rot: '🔴', neutral: '⚪', hand: '✋' };
 
 const lies = (f) => fs.readFileSync(f, 'utf8');
