@@ -684,5 +684,18 @@
   "pf.tipp.umwandeln.kurz": "Faites transformer votre compte en P-Konto dans un délai de 1 mois.",
   "pf.tipp.unterhaltspflichten": "Vérifiez sur votre fiche de paie si l’employeur a compté toutes les personnes à qui vous versez une pension. S’il en manque, dites-le à l’employeur ; il vous restera alors davantage (§ 850c ZPO).",
   "pf.tipp.unterhaltspflichten.kurz": "Vérifiez votre fiche de paie : toutes les obligations alimentaires comptées ?",
-  "pf.tipp.sozial.kurz": "Protégez les rappels de l’administration avec une attestation."
+  "pf.tipp.sozial.kurz": "Protégez les rappels de l’administration avec une attestation.",
+  "kw.aus.t": "Vous avez tout rempli ? Transmettez vos données à votre service de conseil ou de conseil en soins. Il voit tout en allemand et peut continuer tout de suite.",
+  "kw.aus.teile": "Que transmettez-vous ?",
+  "kw.aus.zuViel": "C’est trop pour un code QR. Partagez-le comme fichier SoLo – ou retirez certaines parties, alors cela passera peut-être.",
+  "kw.aus.de": "Votre service de conseil voit tout en allemand. Ce que vous avez écrit vous-même (par exemple des noms ou des notes) reste tel que vous l’avez écrit.",
+  "kw.aus.code": "Donnez le code à votre service de conseil par téléphone ou montrez-le sur place. Ne l’envoyez pas avec le fichier.",
+  "kw.aus.ds": "Seule la personne à qui vous donnez le code reçoit vos données. Dès lors, le service de conseil en est responsable. Ne transmettez les données d’une autre personne qu’avec son accord. SoLo ne nous envoie rien.",
+  "kw.aus.wie": "Code QR : quand vous êtes au service de conseil – il le scanne sur votre téléphone. Fichier SoLo : si vous voulez envoyer quelque chose avant, par exemple par e-mail. Le fichier est chiffré ; sans le code, personne ne peut le lire.",
+  "kw.aus.qr.h": "Montrez ce code QR à votre service de conseil",
+  "kw.aus.qr.hilfe": "Votre service de conseil : ouvrir SoLo → « Mon dossier » → « Reçu de personnes demandant conseil » → « Scanner le code QR ».",
+  "kw.aus.link": "Vous avez tout rempli ? Transmettez vos données à votre service de conseil.",
+  "kw.imp.t.rs": "Une personne qui demande conseil vous a donné ses données en fichier SoLo ou en code QR ? Ouvrez-le ici. Une nouvelle entrée est créée, rien n’est écrasé.",
+  "kw.imp.sprache": "Rempli en {sprache}. Tout est affiché dans la langue de votre appli.",
+  "kw.imp.ds.rs": "Protection des données : désormais votre service est responsable de ces données. Dites à la personne comment vous les traitez."
 }

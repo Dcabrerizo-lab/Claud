@@ -460,7 +460,9 @@ var Klient = (function () {
   function rsHeute() { var h = new Date(); return h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + ('0' + h.getDate()).slice(-2); }
   function rsInhalt() {
     var a = rsAktiv();
-    return W().vorgangBauen(rsDaten(), rs.wahl, { name: a && !a.gesperrt ? String(a.name || '').slice(0, 24) : '', datum: rsHeute(), von: 'rs', l: ctx.lang() });
+    var n = a && !a.gesperrt ? String(a.name || '').slice(0, 24) : '';
+    if (n === t('kw.imp.standardName') || n === t('vg.ohneName')) n = ''; // von der App vergebene Namen nicht mitschicken (wären sonst „Text in anderer Sprache“)
+    return W().vorgangBauen(rsDaten(), rs.wahl, { name: n, datum: rsHeute(), von: 'rs', l: ctx.lang() });
   }
   function rsMsg(x) { var m = $('kwAusMsg'); if (m) m.textContent = x || ''; }
   function rsQrWeg() { var q = $('kwAusQr'); if (q) { q.textContent = ''; q.hidden = true; } }
@@ -498,12 +500,15 @@ var Klient = (function () {
   // Passt es in einen QR-Code? Sonst Hinweis oben, Datei wird Hauptknopf (wie qrAnzeige beim Zusammenstellen)
   function rsPruefen() {
     if (rs.uhr) clearTimeout(rs.uhr);
-    return new Promise(function (fertig) {
+    return new Promise(function (fertig0) {
+      // Wer auf eine frühere, abgelöste Prüfung wartet, bekommt das Ergebnis der neuesten (sonst bliebe sein Versprechen offen)
+      rs.warten = (rs.warten || []).concat(fertig0);
+      var fertig = function (x) { var w = rs.warten; rs.warten = []; w.forEach(function (f) { f(x); }); };
       rs.uhr = setTimeout(function () {
         rs.uhr = null;
         var nr = ++rs.lauf, i = null; try { i = rsInhalt(); } catch (e) { i = null; }
         var anzeigen = function (passt) {
-          if (nr !== rs.lauf) return fertig(null);
+          if (nr !== rs.lauf) return; // eine neuere Prüfung läuft und antwortet allen
           var q = $('kwAusQrBtn'), f = $('kwAusDateiBtn'), h = $('kwAusZuViel'); if (!q || !f || !h) return fertig(passt);
           q.className = passt ? 'btn' : 'btn ghost'; f.className = passt ? 'btn ghost' : 'btn';
           if (passt) q.removeAttribute('aria-disabled'); else q.setAttribute('aria-disabled', 'true');

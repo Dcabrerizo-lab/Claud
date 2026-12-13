@@ -238,10 +238,9 @@ function fristen(n, mitAr) {
     const A = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.herkunft': JSON.stringify({ v: 1, von: 'rs', l: '<b>x</b>', datum: '2026-12-13', fremd: [{ id: '__proto__', n: 1 }, { id: 'p', n: 1e9 }, { id: 'fristliste', n: 2 }, { id: '<img>', n: 1 }] }) });
     await warte(400); zuOrdner(A); await warte(300);
     const hk = A.$('kwHerkunft');
-    check('[wg-rs-boese] Herkunft: nur bekannte Stellen mit gültiger Anzahl, keine Sprache bei unbekanntem Code, kein HTML', !hk.hidden && !hk.querySelector('b,img') && !A.$('kwHerkunftFremdSprache') && hk.textContent.includes(I18N.voll.de['kw.ft.fristliste'].replace('{n}', '2')) && !hk.textContent.includes(I18N.voll.de['kw.ft.p']), hk.textContent);
+    check('[wg-rs-boese] Herkunft: nur bekannte Stellen mit gültiger Anzahl, keine Sprache bei unbekanntem Code, kein HTML', !hk.hidden && !hk.querySelector('img') && !hk.innerHTML.includes('<b>x') && !A.$('kwHerkunftFremdSprache') && hk.textContent.includes(I18N.voll.de['kw.ft.fristliste'].replace('{n}', '2')) && !hk.textContent.includes(I18N.voll.de['kw.ft.p']), hk.textContent);
     // Name mit HTML und Richtungszeichen beim Empfang
     const code = W.codeVorschlag();
-    const datei = W.datei(await W.packen(mit({ von: 'rs', name: '<i>A‮B</i>'.slice(0, 24) }), code));
     check('[wg-rs-boese] Name mit Richtungs-Umkehr U+202E wird schon bei der Prüfung abgelehnt', !W.pruefen(mit({ name: 'A‮B' })));
     const datei2 = W.datei(await W.packen(mit({ von: 'rs', name: '<i>A⁧B</i>' }), code));
     imp(A); dateiWaehlen(A.w, A.$('kwDateiEin'), datei2); await bis(() => A.$('kwImpPin'));

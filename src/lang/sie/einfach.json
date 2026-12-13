@@ -690,5 +690,9 @@
   "pf.tipp.uebertrag": "Bleibt im Monat geschütztes Geld übrig? Dann nehmen Sie es in die nächsten 3 Monate mit (§ 899 ZPO).",
   "pf.tipp.umwandeln": "Sie haben noch kein P-Konto? Dann lassen Sie Ihr Girokonto in ein P-Konto ändern. Die Bank muss das spätestens ab dem 4. Geschäftstag nach Ihrem Antrag machen (§ 850k ZPO). Machen Sie das innerhalb von einem Monat, nachdem die Pfändung bei der Bank angekommen ist. Dann ist auch das Geld geschützt, das schon gesperrt ist (§ 899 Abs. 1 ZPO).",
   "pf.tipp.unterhalt": "Wird gepfändet, weil Sie Unterhalt schulden? Dann sind die Freibeträge niedriger (§ 850d ZPO). Dann gilt diese Rechnung nicht.",
-  "pf.tipp.unterhaltspflichten": "Schauen Sie auf Ihre Lohnabrechnung: Zählt der Arbeitgeber alle Menschen mit, denen Sie Unterhalt zahlen? Fehlt jemand? Dann sagen Sie es dem Arbeitgeber. Dann bleibt Ihnen mehr Geld (§ 850c ZPO)."
+  "pf.tipp.unterhaltspflichten": "Schauen Sie auf Ihre Lohnabrechnung: Zählt der Arbeitgeber alle Menschen mit, denen Sie Unterhalt zahlen? Fehlt jemand? Dann sagen Sie es dem Arbeitgeber. Dann bleibt Ihnen mehr Geld (§ 850c ZPO).",
+  "kw.aus.t": "Sie haben schon alles ausgefüllt? Dann geben Sie es Ihrer Beratungsstelle. Sie sieht alles auf Deutsch.",
+  "kw.aus.de": "Die Beratungsstelle sieht alles auf Deutsch. Was Sie selbst geschrieben haben, bleibt so. Zum Beispiel Namen oder Notizen.",
+  "kw.aus.ds": "Nur wer den Code von Ihnen bekommt, kann Ihre Angaben lesen. Dann ist die Beratungsstelle für Ihre Angaben verantwortlich. Geben Sie Angaben über eine andere Person nur weiter, wenn sie einverstanden ist. SoLo schickt uns nichts.",
+  "kw.aus.wie": "QR-Code: Sie sind bei der Beratung. Sie scannt den Code von Ihrem Handy. SoLo-Datei: Sie schicken sie vorher, zum Beispiel per E-Mail. Die Datei ist verschlüsselt. Ohne Code kann sie niemand lesen."
 }

@@ -691,5 +691,17 @@
   "pf.tipp.umwandeln.kurz": "Transformați-vă contul în P-Konto în 1 lună.",
   "pf.tipp.unterhaltspflichten": "Verificați pe fluturașul de salariu dacă angajatorul a luat în calcul toate persoanele cărora le plătiți întreținere. Dacă lipsește cineva, spuneți-i angajatorului; atunci vă rămâne mai mult (§ 850c ZPO).",
   "pf.tipp.unterhaltspflichten.kurz": "Verificați fluturașul: sunt incluse toate obligațiile de întreținere?",
-  "pf.tipp.sozial.kurz": "Protejați plățile restante de la autoritate cu o adeverință."
+  "pf.tipp.sozial.kurz": "Protejați plățile restante de la autoritate cu o adeverință.",
+  "kw.aus.t": "Ați completat tot? Dați datele dumneavoastră serviciului de consiliere sau consilierii pentru îngrijire. Acolo se vede totul în germană și se poate continua imediat.",
+  "kw.aus.teile": "Ce transmiteți?",
+  "kw.aus.zuViel": "Este prea mult pentru un cod QR. Distribuiți-l ca fișier SoLo – sau scoateți unele părți, poate atunci încape.",
+  "kw.aus.de": "Serviciul de consiliere vede totul în germană. Ce ați scris dumneavoastră (de exemplu nume sau notițe) rămâne așa cum ați scris.",
+  "kw.aus.code": "Spuneți codul serviciului de consiliere la telefon sau arătați-l la fața locului. Nu-l trimiteți împreună cu fișierul.",
+  "kw.aus.ds": "Datele dumneavoastră le primește doar cel căruia îi dați codul. De atunci, serviciul de consiliere răspunde de ele. Datele altei persoane transmiteți-le doar cu acordul ei. SoLo nu ne trimite nimic.",
+  "kw.aus.wie": "Cod QR: când sunteți la serviciul de consiliere – îl scanează de pe telefonul dumneavoastră. Fișier SoLo: dacă vreți să trimiteți ceva dinainte, de exemplu pe e-mail. Fișierul este criptat; fără cod nimeni nu-l poate citi.",
+  "kw.aus.qr.h": "Arătați acest cod QR serviciului de consiliere",
+  "kw.aus.link": "Ați completat tot? Dați datele dumneavoastră serviciului de consiliere.",
+  "kw.imp.t.rs": "V-a dat o persoană care cere sfat datele ei ca fișier SoLo sau cod QR? Deschideți aici. Se creează o înregistrare nouă, nimic nu se suprascrie.",
+  "kw.imp.sprache": "Completat în {sprache}. Totul se afișează în limba aplicației dumneavoastră.",
+  "kw.imp.ds.rs": "Protecția datelor: de acum serviciul dumneavoastră răspunde de aceste date. Spuneți persoanei cum lucrați cu ele."
 }
