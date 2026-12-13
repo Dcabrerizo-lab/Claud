@@ -164,5 +164,14 @@
   "kw.sp.fa-AF": "=",
   "kw.sp.fa": "=",
   "kw.sp.ps": "=",
-  "kw.sp.so": "="
+  "kw.sp.so": "=",
+  "kw.teil.schreiben": "=",
+  "kw.ft.schreiben": "=",
+  "kw.schreiben.h": "=",
+  "kw.schreiben.st": "=",
+  "kw.schreiben.bs": "=",
+  "kw.schreiben.ga": "=",
+  "kw.schreiben.wg": "=",
+  "kw.schreiben.kz": "=",
+  "kw.schreiben.pf": "="
 }

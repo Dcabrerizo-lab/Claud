@@ -37,10 +37,11 @@ var Weitergabe = (function () {
   var QR_MAX = 25; // größte QR-Version, die noch sicher vom Bildschirm gescannt wird (Fehlerkorrektur L)
   var LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
   // Gespeicherte Eingaben eines Vorgangs, die weitergegeben werden dürfen (Teil von Vorgaenge.DATEN; ohne die Haken der Beraterin)
-  var FELDER = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege'];
+  var FELDER = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben'];
+  // lotse.schreiben: in „Brief prüfen“ erstellte Widersprüche (Text, immer deutsch; src/app.js schreibenMerken), seit 13.12.2026 Teil der Weitergabe
   // lotse.antraege („Meine Anträge“) seit 13.12.2026 (Entscheidung E4). lotse.herkunft (Hinweis „von Ratsuchenden“) wird bewusst NICHT weitergegeben.
   // Teile beim Weitergeben (Haken): je Feld einer, dazu 'p' = Name, Geburtsdatum, Anschrift, Telefon aus lotse.state (einzeln abwählbar, Datensparsamkeit)
-  var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];
+  var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'schreiben', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];
   var TEILE = ['hilfen', 'unterlagen', 'fristen', 'briefe'];
   var ZEILEN = ['h', 'h3', 'p', 'li', 'small', 'pre'];
   var MAX_BILD = 30 * 1024 * 1024; // Foto mit QR-Code höchstens 30 MB
@@ -262,9 +263,21 @@ var Weitergabe = (function () {
       (j.schaetzung == null || (flach(j.schaetzung) && nurFelder(j.schaetzung, ['pg', 'punkte', 'datum']) && (j.schaetzung.datum == null || tagOk(j.schaetzung.datum))));
   }
   var FELD_OK = { 'lotse.state': stateOk, 'lotse.einfach': einfachOk, 'lotse.pfaendung': pfaendungOk, 'lotse.pflegecheck': pflegeOk, 'lotse.fristliste': function (j) { return fristenOk(j); },
-    'lotse.haushalt': istObj, 'lotse.haken': istObj, 'lotse.ausziehen': istObj, 'lotse.schulden': istObj, 'lotse.antraege': function (j) { return antraegeOk(j); } };
+    'lotse.haushalt': istObj, 'lotse.haken': istObj, 'lotse.ausziehen': istObj, 'lotse.schulden': istObj, 'lotse.antraege': function (j) { return antraegeOk(j); }, 'lotse.schreiben': function (j) { return schreibenOk(j); } };
   // „Meine Anträge“ (src/antraege.js leer/normiere): { v: 1, a: { <Leistung>: { … } } }; Einzelheiten prüft Antraege.normiere beim Laden
   function antraegeOk(j) { return istObj(j) && nurFelder(j, ['v', 'a']) && j.v === 1 && istObj(j.a) && Object.keys(j.a).length <= 80 && Object.keys(j.a).every(function (k) { return istObj(j.a[k]); }); }
+  // Widersprüche aus „Brief prüfen“: { v: 1, e: [{ art: 'bs'|'ga'|'wg'|'kz'|'pf', text, datum }] }, höchstens einer je Art
+  var SCHREIBEN_ARTEN = ['bs', 'ga', 'wg', 'kz', 'pf'];
+  function schreibenOk(j) {
+    if (!istObj(j) || !nurFelder(j, ['v', 'e']) || j.v !== 1 || !Array.isArray(j.e) || j.e.length > SCHREIBEN_ARTEN.length) return false;
+    var arten = [];
+    return j.e.every(function (x) {
+      var ok = istObj(x) && nurFelder(x, ['art', 'text', 'datum']) && SCHREIBEN_ARTEN.indexOf(x.art) >= 0 && arten.indexOf(x.art) < 0 &&
+        typeof x.text === 'string' && x.text.length > 0 && x.text.length <= 20000 && steuerOk(x.text, true) && (x.datum == null || tagOk(x.datum));
+      if (ok) arten.push(x.art);
+      return ok;
+    });
+  }
   function fristenOk(f) { return istObj(f) && nurFelder(f, ['v', 'e']) && f.v === 1 && Array.isArray(f.e) && f.e.length <= 50 && f.e.every(function (e) { return istObj(e) && tiefOk(e, 2); }); }
   function text(s, max, zeilen) {
     if (typeof s !== 'string' || s.length > max || !steuerOk(s, zeilen)) return null;
@@ -337,13 +350,14 @@ var Weitergabe = (function () {
       var j = jsonOder(v);
       if (id === 'fristliste' && !(j && Array.isArray(j.e) && j.e.length)) return;
       if (id === 'antraege' && !(j && istObj(j.a) && Object.keys(j.a).length)) return;
+      if (id === 'schreiben' && !(j && Array.isArray(j.e) && j.e.length)) return;
       // Werden immer gespeichert, auch leer: nur echte Angaben zählen (sonst stünde „Pfändungsschutz“ bei jedem Vorgang)
       if (id === 'pfaendung' && !(j && (j.art || j.netto))) return;
       if (id === 'einfach' && !(j && istObj(j.es) && Object.keys(j.es).some(function (n) { var x = j.es[n]; return x !== '' && x != null && x !== false && !(istObj(x) && !Object.keys(x).length); }))) return;
       if (id === 'state' && !stateBefuellt(j)) return;
       var probe = {}; probe[k] = id === 'state' ? ohneP(v) : v;
       var x = { id: id, ok: !!pruefen({ s: 1, typ: 'vorgang', daten: probe }) };
-      if (id === 'fristliste') x.n = j.e.length;
+      if (id === 'fristliste' || id === 'schreiben') x.n = j.e.length;
       out.push(x);
     });
     return out;
@@ -753,7 +767,7 @@ var Weitergabe = (function () {
   }
 
   return { importModus: importModus, herkunftHinweis: herkunftHinweis, vorgangTeile: vorgangTeile, vorgangBauen: vorgangBauen, qrPasst: qrPasst,
-    fremdStellen: fremdStellen, fremdText: fremdText, ohneRichtung: ohneRichtung, TEIL_IDS: TEIL_IDS, LANGS: LANGS, MAX_LISTE: MAX_LISTE,
+    schreibenOk: schreibenOk, SCHREIBEN_ARTEN: SCHREIBEN_ARTEN, fremdStellen: fremdStellen, fremdText: fremdText, ohneRichtung: ohneRichtung, TEIL_IDS: TEIL_IDS, LANGS: LANGS, MAX_LISTE: MAX_LISTE,
     importInit: importInit, importStart: start, importLeeren: importLeeren, ausBild: ausBild, ausDateiEin: ausDateiEin, importSpeichern: speichernImport, scanMoeglich: scanMoeglich,
     nativInit: nativInit, nativOeffnen: nativOeffnen, nativErlaubt: nativErlaubt, nativKopie: nativKopie,
     PREFIX: PREFIX, ITER: ITER, QR_MAX: QR_MAX, FELDER: FELDER, MAX_INHALT: MAX_INHALT, MAX_DATEI: MAX_DATEI,

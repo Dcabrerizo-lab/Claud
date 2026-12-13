@@ -164,5 +164,14 @@
   "kw.sp.fa-AF": "dari",
   "kw.sp.fa": "persan (farsi)",
   "kw.sp.ps": "pachto",
-  "kw.sp.so": "somali"
+  "kw.sp.so": "somali",
+  "kw.teil.schreiben": "Recours",
+  "kw.ft.schreiben": "Recours ({n})",
+  "kw.schreiben.h": "Recours",
+  "kw.schreiben.st": "{n} enregistré(s) – voir, imprimer ou partager",
+  "kw.schreiben.bs": "Recours contre la décision sur le revenu de base",
+  "kw.schreiben.ga": "Recours contre la décision sur le minimum vieillesse",
+  "kw.schreiben.wg": "Recours contre la décision sur l’aide au logement",
+  "kw.schreiben.kz": "Recours contre la décision sur le supplément pour enfants",
+  "kw.schreiben.pf": "Recours contre la décision sur la dépendance"
 }

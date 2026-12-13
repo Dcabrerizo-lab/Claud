@@ -164,5 +164,14 @@
   "kw.sp.fa-AF": "Darice",
   "kw.sp.fa": "Farsça",
   "kw.sp.ps": "Peştuca",
-  "kw.sp.so": "Somalice"
+  "kw.sp.so": "Somalice",
+  "kw.teil.schreiben": "İtirazlar",
+  "kw.ft.schreiben": "İtirazlar ({n})",
+  "kw.schreiben.h": "İtirazlar",
+  "kw.schreiben.st": "{n} kayıtlı – görüntüle, yazdır veya paylaş",
+  "kw.schreiben.bs": "Temel güvence parası kararına itiraz",
+  "kw.schreiben.ga": "Yaşlılıkta temel güvence kararına itiraz",
+  "kw.schreiben.wg": "Konut yardımı kararına itiraz",
+  "kw.schreiben.kz": "Çocuk ek ödeneği kararına itiraz",
+  "kw.schreiben.pf": "Bakım kararına itiraz"
 }

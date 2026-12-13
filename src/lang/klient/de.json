@@ -164,5 +164,14 @@
   "kw.sp.fa-AF": "Dari",
   "kw.sp.fa": "Persisch (Farsi)",
   "kw.sp.ps": "Paschtu",
-  "kw.sp.so": "Somali"
+  "kw.sp.so": "Somali",
+  "kw.teil.schreiben": "Widersprüche",
+  "kw.ft.schreiben": "Widersprüche ({n})",
+  "kw.schreiben.h": "Widersprüche",
+  "kw.schreiben.st": "{n} gespeichert – ansehen, drucken oder teilen",
+  "kw.schreiben.bs": "Widerspruch gegen den Bescheid zum Grundsicherungsgeld",
+  "kw.schreiben.ga": "Widerspruch gegen den Bescheid zur Grundsicherung im Alter",
+  "kw.schreiben.wg": "Widerspruch gegen den Wohngeld-Bescheid",
+  "kw.schreiben.kz": "Widerspruch gegen den Bescheid zum Kinderzuschlag",
+  "kw.schreiben.pf": "Widerspruch gegen den Pflege-Bescheid"
 }

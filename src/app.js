@@ -4925,6 +4925,15 @@
       var kbDoc = null; try { var kbP = kbRoh ? Weitergabe.pruefen({ s: 1, typ: 'auswahl', blatt: JSON.parse(kbRoh) }) : null; kbDoc = kbP && kbP.blatt; } catch (e) { kbDoc = null; }
       if (kbDoc) zeile('beratung', t('kw.ordner'), t('kw.ordner.st', { n: kbDoc.abschnitte.length }), '<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M14 3v5h5"/>', function () { Klient.zeigen(kbDoc); });
     }
+    // Gespeicherte Widersprüche (selbst erstellt oder von der Beratung bekommen): ansehen, drucken, teilen – Text unverändert deutsch
+    if (window.Klient && tresor && tresor.bereit()) {
+      var srRoh = null; Store.get('lotse.schreiben', function (v) { srRoh = v; });
+      var srL = schreibenListe(srRoh);
+      if (srL.length) zeile('schreiben', t('kw.schreiben.h'), t('kw.schreiben.st', { n: srL.length }), '<path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h4"/>', function () {
+        Klient.zeigen({ l: 'de', rtl: false, zwei: false, titel: { art: 'h', k: t('kw.schreiben.h'), de: null }, kopf: { art: 'p', k: t('eb.datum', { d: Fmt.datum(new Date(), lang) }), de: null },
+          abschnitte: [{ teil: 'briefe', h: { art: 'h', k: t('kw.schreiben.h'), de: null }, zeilen: srL.reduce(function (a, x) { return a.concat([{ art: 'h3', k: x.name, de: null }, { art: 'pre', k: x.text, de: null }]); }, []) }] });
+      });
+    }
     if (pf && pf.art && pf.schritt > 0 && !ansichtAus('pfaendung') && ordnerTeil('pfaendung')) zeile('pfaendung', t('ordner.pfaendung'), t(pf.art === 'lohn' ? 'pf.lohn' : 'pf.konto'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>', function () { oeffneVon('pfaendung', true); });
     ul.hidden = !ul.children.length;
     // Überschrift „Gespeichert“ über den Inhalten; bei mehreren Vorgängen mit Namen des geöffneten (auch wenn er noch leer ist)
@@ -5819,16 +5828,25 @@
       return fn(daten);
     } finally { state = alt.s; person = alt.p; haken = alt.h; lastOut = alt.o; }
   }
+  // Widersprüche aus „Brief prüfen“ (lotse.schreiben) als Musterschreiben fürs Klientenblatt: deutsch, unverändert (2-W1, David 13.12.2026)
+  function schreibenListe(roh) {
+    var j = null; try { j = roh ? JSON.parse(roh) : null; } catch (e) { j = null; }
+    if (!j || !window.Weitergabe || !Weitergabe.schreibenOk(j)) return [];
+    return j.e.map(function (x) { return { id: 'wid-' + x.art, name: t('kw.schreiben.' + x.art) + (x.datum ? ' (' + Fmt.datum(new Date(x.datum + 'T12:00:00'), lang) + ')' : ''), text: x.text }; });
+  }
   function kbInhalt(daten) {
     return kbMitVorgang(daten, function (d) {
       var ohne = Fmt.ohnePara, out = { hilfen: [], unterlagen: [], fristen: [], briefe: [] };
-      if (!lastOut || (!d && !started)) return out;
+      var sr = null; if (d) sr = d['lotse.schreiben'] || null; else Store.get('lotse.schreiben', function (v) { sr = v; });
+      var wid = schreibenListe(sr);
+      if (!lastOut || (!d && !started)) { out.briefe = wid; return out; }
       out.hilfen = ebZeilen().map(function (z) { return { id: z.r.id, name: z.name, lvl: z.lvl, betrag: ohne(z.betrag), stelle: z.stelle, schritt: ohne(z.schritt) }; });
       out.unterlagen = lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && r.steps && r.steps.u; }).map(function (r) {
         return { id: r.id, name: r.name + (lang === 'de' ? '' : ' (' + t('n.' + r.id) + ')'), items: r.steps.u.filter(function (k) { return !haken[r.id + '|' + k]; }).map(function (k) { return ohne(t(k)); }) };
       });
       if (window.FristenOrdner && FristenOrdner.offeneTexte) { try { out.fristen = d ? FristenOrdner.offeneTexte(d['lotse.fristliste'] || null) : FristenOrdner.offeneTexte(); } catch (e) { out.fristen = []; } }
       if (!d) out.briefe = briefIds().map(function (r) { return { id: r.id, name: r.name, text: letterText(r.id) }; }); // Musterschreiben nur aus dem geöffneten Vorgang (Antragsmappe)
+      out.briefe = out.briefe.concat(wid);
       return out;
     });
   }
@@ -6007,6 +6025,25 @@
     if (k === 'lotse.antraege') return ordnerTeil('antraege') && !VAR_PFLEGE;
     return true;
   }
+  // Widersprüche aus „Brief prüfen“ im Vorgang merken (lotse.schreiben), damit sie weitergegeben werden können (2-W1): die Textfelder
+  // <art>-wid-text (erweiterungen/vorschau.js) werden nach jedem Klick und jeder Eingabe gelesen; je Art der neueste Stand. Nur sichtbare, gefüllte Felder.
+  var SCHREIBEN_FELD = ['bs', 'ga', 'wg', 'kz', 'pf'], schreibenUhr = null, schreibenLetzt = '';
+  function schreibenMerken() {
+    schreibenUhr = null;
+    if (!tresor || !tresor.bereit() || !window.Weitergabe) return;
+    var neu = SCHREIBEN_FELD.map(function (a) { var e = $(a + '-wid-text'); return e && !e.hidden && String(e.value || '').trim() ? { art: a, text: String(e.value).replace(/\r\n?/g, '\n').slice(0, 20000) } : null; }).filter(Boolean);
+    if (!neu.length) return;
+    var sig = String((tresor.aktiv() || {}).id) + JSON.stringify(neu); if (sig === schreibenLetzt) return; // je Vorgang
+    var alt = null; Store.get('lotse.schreiben', function (v) { try { alt = v ? JSON.parse(v) : null; } catch (e) { alt = null; } });
+    var e = alt && Weitergabe.schreibenOk(alt) ? alt.e.slice() : [], h = new Date(), heute = h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + ('0' + h.getDate()).slice(-2);
+    neu.forEach(function (x) { e = e.filter(function (y) { return y.art !== x.art; }); e.push({ art: x.art, text: x.text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e]/g, ''), datum: heute }); });
+    var j = { v: 1, e: e };
+    if (!Weitergabe.schreibenOk(j)) return;
+    if (Store.set('lotse.schreiben', JSON.stringify(j)) !== false) schreibenLetzt = sig;
+  }
+  function schreibenBald() { if (schreibenUhr) clearTimeout(schreibenUhr); schreibenUhr = setTimeout(schreibenMerken, 300); }
+  document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('button')) schreibenBald(); }, true);
+  document.addEventListener('input', function (e) { if (e.target && /-wid-text$/.test(e.target.id || '')) schreibenBald(); });
   // Ergebnis → „An deine Beratungsstelle geben“ (Link im Kasten Beratungsstellen): Mein Ordner öffnen, Kasten aufklappen
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('[data-kwaus]'); if (!a) return;
