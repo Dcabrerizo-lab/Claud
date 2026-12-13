@@ -1225,3 +1225,18 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Kontoauszug, Rücklastschrift/Storno: weder Rückbuchung noch zurückgebuchte Zahlung zählen (Richtung nur aus dem Vorzeichen), Hinweis „zurückgebucht“; nur zurückgebucht → „unklar“ ohne Haken | ✓ | `kette-kontoauszug-rueck`, `kto-rueck` |
 | Kontoauszug, falsche und zweideutige Buchungen: Steuererstattung kein Lohn, „Agentur für Arbeit“ unklar ohne Haken, Rückzahlung (Ausgang) zählt nicht, Nachzahlung kein Monatsbetrag; Nebenkosten-Abschlag = Miete, Nebenkosten-Nachzahlung einmalig | ✓ | `kette-kontoauszug-falsch`, `kto-nk` |
 | Kontoauszug, Art. 9 DSGVO: Buchungen zu Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben nie angezeigt und nie gespeichert; eindeutiges Einkommen (Gehalt vom Klinikum) nur Betrag und Datum; Krankengeld nie mit Text; Straßennamen blenden nichts aus; allgemeiner Hinweis ohne Einzelheiten | ✓ | `kette-kontoauszug-art9`, `kto-art9` |
+
+## Berater-Startseite „Fälle“ und PC-Menü (13.12.2026, Entwurf von David freigegeben mit Änderungen; Marken `bw-faelle-*`)
+
+Betrifft SoLo Start (ausgeliefert). Nur mit gültiger Lizenz im Beratungsmodus, nie in der Ansicht für Ratsuchende. Keine neuen Rechtssätze: Fristen und Status werden nur angezeigt (Quelle: Fristen und „Meine Anträge“ des Falls). Test: test/test-berater-faelle.js, dazu test/test-ansicht-ratsuchende.js und test/test-ansicht-rs-leck.js.
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Ohne Lizenz, ohne Beratungsmodus, in der Ansicht für Ratsuchende: Fälle-Seite leer und versteckt (nichts im DOM), normale Startseite | ✓ | `bw-faelle-sicht`, `ansicht-rs`, `ansicht-rs-leck` |
+| Mengen 0 – 1 – 50: Hinweis ohne Suche; eine Zeile „geöffnet“; 20 Zeilen + „Weitere anzeigen“; Sortierung abgelaufen → nach Datum → ohne Frist nach letzter Änderung; „Fristen in 7 Tagen“ ohne gesperrte Fälle; Status = weitester Schritt aus „Meine Anträge“, ohne Antrag „Neu“ | ✓ | `bw-faelle-0-1-50` |
+| „Neuer Fall“: leerer Name = Fehler am Feld, Hinweis „Kürzel oder Aktenzeichen genügt.“, leerer Standard-Vorgang wird benannt, gleicher Name „(2)“ | ✓ | `bw-faelle-neu` |
+| Kette: Von Ratsuchenden bekommen → neuer Fall → öffnen → Brief einlesen → Frist merken → Zeile rutscht nach oben; Meine Anträge → Status; Gegenprobe: andere Fälle unverändert | ✓ | `bw-faelle-kette` |
+| Gesperrter Fall: kein Name und keine Frist aus seinen Angaben, „erst entsperren“, „Gesperrt“; Antippen öffnet das PIN-Feld | ✓ | `bw-faelle-gesperrt` |
+| Suche (Groß/klein egal, keine Treffer, × und Esc leeren); Schalter „nur Kürzel“ (bleibt nach Neustart, „Alles löschen“ setzt zurück) | ✓ | `bw-faelle-suche`, `bw-faelle-kuerzel` |
+| Kurzzugriffe (Leistungs-Check, Brief einlesen, Pflege, Ausfüllhilfe, Statistik nur wenn an, Lizenz); Menü „Hilfe“; Hinweis „Beratungsmodus · Stelle“ hell im Kopf statt Balken | ✓ | `bw-faelle-werkzeuge`, `bw-faelle-nav` |
+| Layout: Handy Leiste unten unverändert, ab 768 px Menüzeile oben, Beratungsmodus ab 1024 px Menü links (Arabisch rechts), Startseite zentriert; kein seitliches Scrollen, Knöpfe ≥ 44 px, Schrift 200 % | ✓ | `layout` |
