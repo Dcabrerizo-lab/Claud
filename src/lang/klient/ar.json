@@ -169,9 +169,9 @@
   "kw.ft.schreiben": "الاعتراضات ({n})",
   "kw.schreiben.h": "الاعتراضات",
   "kw.schreiben.st": "{n} محفوظ – عرض أو طباعة أو مشاركة",
-  "kw.schreiben.bs": "اعتراض على قرار إعانة الضمان الأساسي",
-  "kw.schreiben.ga": "اعتراض على قرار الضمان الأساسي في الشيخوخة",
-  "kw.schreiben.wg": "اعتراض على قرار إعانة السكن",
-  "kw.schreiben.kz": "اعتراض على قرار إضافة الأطفال",
+  "kw.schreiben.bs": "اعتراض على قرار إعانة الضمان الأساسي (Grundsicherungsgeld)",
+  "kw.schreiben.ga": "اعتراض على قرار الضمان الأساسي في الشيخوخة (Grundsicherung im Alter)",
+  "kw.schreiben.wg": "اعتراض على قرار إعانة السكن (Wohngeld)",
+  "kw.schreiben.kz": "اعتراض على قرار إضافة الأطفال (Kinderzuschlag)",
   "kw.schreiben.pf": "اعتراض على قرار الرعاية"
 }

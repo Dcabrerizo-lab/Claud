@@ -169,9 +169,9 @@
   "kw.ft.schreiben": "اعتراض‌ها ({n})",
   "kw.schreiben.h": "اعتراض‌ها",
   "kw.schreiben.st": "{n} ذخیره شده – دیدن، چاپ یا اشتراک",
-  "kw.schreiben.bs": "اعتراض به تصمیم کمک‌هزینهٔ تأمین پایه",
-  "kw.schreiben.ga": "اعتراض به تصمیم تأمین پایه در دوران پیری",
-  "kw.schreiben.wg": "اعتراض به تصمیم کمک‌هزینهٔ مسکن",
-  "kw.schreiben.kz": "اعتراض به تصمیم کمک‌هزینهٔ تکمیلی کودک",
+  "kw.schreiben.bs": "اعتراض به تصمیم کمک‌هزینهٔ تأمین پایه (Grundsicherungsgeld)",
+  "kw.schreiben.ga": "اعتراض به تصمیم تأمین پایه در دوران پیری (Grundsicherung im Alter)",
+  "kw.schreiben.wg": "اعتراض به تصمیم کمک‌هزینهٔ مسکن (Wohngeld)",
+  "kw.schreiben.kz": "اعتراض به تصمیم کمک‌هزینهٔ تکمیلی کودک (Kinderzuschlag)",
   "kw.schreiben.pf": "اعتراض به تصمیم مراقبت"
 }

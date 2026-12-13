@@ -169,9 +169,9 @@
   "kw.ft.schreiben": "İtirazlar ({n})",
   "kw.schreiben.h": "İtirazlar",
   "kw.schreiben.st": "{n} kayıtlı – görüntüle, yazdır veya paylaş",
-  "kw.schreiben.bs": "Temel güvence parası kararına itiraz",
-  "kw.schreiben.ga": "Yaşlılıkta temel güvence kararına itiraz",
-  "kw.schreiben.wg": "Konut yardımı kararına itiraz",
-  "kw.schreiben.kz": "Çocuk ek ödeneği kararına itiraz",
+  "kw.schreiben.bs": "Temel güvence parası kararına itiraz (Grundsicherungsgeld)",
+  "kw.schreiben.ga": "Yaşlılıkta temel güvence kararına itiraz (Grundsicherung im Alter)",
+  "kw.schreiben.wg": "Konut yardımı kararına itiraz (Wohngeld)",
+  "kw.schreiben.kz": "Çocuk ek ödeneği kararına itiraz (Kinderzuschlag)",
   "kw.schreiben.pf": "Bakım kararına itiraz"
 }
