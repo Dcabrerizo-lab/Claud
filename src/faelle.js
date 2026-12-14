@@ -229,7 +229,7 @@ var Faelle = (function () {
       c1.appendChild(b);
       if (z.m && (z.m.check || z.m.pflege || z.m.bescheid)) {
         var mk = el('span', 'bw-marken');
-        [['check', 'bw.m.check'], ['pflege', 'bw.m.pflege'], ['bescheid', 'bw.m.bescheid']].forEach(function (x) { if (z.m[x[0]]) mk.appendChild(el('span', 'bw-m ' + x[0], t(x[1]))); });
+        [['check', 'bw.m.check'], ['pflege', 'bw.m.pflege'], ['bescheid', 'bw.m.bescheid']].forEach(function (x) { if (z.m[x[0]]) mk.appendChild(el('span', 'bw-m bw-m-' + x[0], t(x[1]))); });
         c1.appendChild(mk);
       }
       tr.appendChild(c1);

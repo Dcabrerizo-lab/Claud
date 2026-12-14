@@ -71,6 +71,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
   check('[design-weich-kontrast] Farben wie vorgegeben', var_('dw-amber') === '#FAC775' && var_('dw-lila') === '#CECBF6' && var_('dw-gruen') === '#9FE1CB' && var_('dw-koralle') === '#F5C4B3' && var_('dw-rot') === '#FCEBEB');
   // Beratungsmodus: Startseite und Leiste unverändert (nur Farben/Rundungen)
   check('[design-weich] Stil: #dwStart nur ohne Beratungsmodus; Suche/Marke/Fristen/Statistik in der Leiste standardmäßig aus', /html\.design-weich:not\(\.ber-an\) #dwStart \{ display: block; \}/.test(tpl) && !/html\.design-weich #dwStart/.test(tpl) && /#dwStart, \.appnav \.nav-suche, \.appnav \.dw-marke, \.appnav \.nav-fristen, \.appnav \.nav-stat, \.appnav \.nav-ber \{ display: none; \}/.test(tpl));
+  check('[design-weich-berater] Farbmarken haben eigene Klassen (nicht die Klasse „check“ der Ankreuzfelder)', /\.bw-m-check \{/.test(tpl) && !/\.bw-m\.check/.test(tpl));
   check('[design-weich-berater] Stil: Fristen/Suche nur Beratungsmodus am PC, Statistik nur eingeschaltet, Seitenleiste #1F3A36, keine asymmetrischen Rundungen im Berater-Teil',
     /html\.design-weich\.ber-an \.appnav \.nav-fristen, html\.design-weich\.ber-an \.appnav \.nav-suche \{ display: flex; \}/.test(tpl) && /html\.design-weich\.ber-an\.bw-stat-an \.appnav \.nav-stat \{ display: flex; \}/.test(tpl) &&
     /html\.design-weich\.ber-an \.appnav \{ background: #1F3A36;/.test(tpl) && !/border-(end|start)-(start|end)-radius/.test(tpl.slice(tpl.indexOf('Beratungsmodus am PC, Skizze A'), tpl.indexOf('/*VAR-STIL*/'))));
@@ -257,7 +258,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
       await K.warte(30); K.nav(S, 'start'); await K.warte(40); return S;
     };
     const zeile = (S, name) => [...S.d.querySelectorAll('#bwTab tbody tr')].find((tr) => (tr.querySelector('.bw-name') || {}).textContent === name);
-    const marken = (S, name) => { const z = zeile(S, name); return z ? [...z.querySelectorAll('.bw-m')].map((m) => m.className.replace('bw-m ', '')).join() : 'fehlt'; };
+    const marken = (S, name) => { const z = zeile(S, name); return z ? [...z.querySelectorAll('.bw-m')].map((m) => m.className.replace('bw-m bw-m-', '')).join() : 'fehlt'; };
     const S = await berater(memVon(liste));
     const h = S.d.documentElement;
     check('[design-weich-berater] Beratungsmodus: ber-an, Berater-Startseite, kein Ratsuchenden-Kopf', h.classList.contains('ber-an') && !S.$('bwStart').hidden);
