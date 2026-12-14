@@ -176,8 +176,8 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
   await roh('5-pflege', async () => { await start(); await p.click('#goPflege'); await p.click('#pu-hilfe'); await p.locator('button:visible', { hasText: /^3$/ }).first().click(); await oben(); });
   // Mein Ordner (seit 13.12.2026 in allen Fassungen) → Fristen
   await roh('7-fristen', async () => { await p.click('#appnav [data-ansicht=ordner]'); await p.click('#or-fristen'); await oben(); });
-  // Daten bleiben bei dir: Einstellungen → Sicherheit und Daten
-  await roh('8-daten', async () => { await p.click('#appnav [data-ansicht=einst]'); await p.click('#einstListe [data-seite=sicher]'); await oben(); });
+  // Daten bleiben bei dir: Einstellungen → Sicherheit und Daten (Stil 4: über das Zahnrad oben rechts)
+  await roh('8-daten', async () => { await p.click('#dwZahnrad:visible, #dwZahnradW:visible'); await p.click('#einstListe [data-seite=sicher]'); await oben(); });
   // Arabisch: Ergebnis
   await start(); await p.click('#goLeistungen'); await sprache('ar');
   await roh('9-sprachen', async () => { await zu('#ergebnis', 10); });

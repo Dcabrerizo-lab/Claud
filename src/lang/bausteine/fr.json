@@ -40,7 +40,5 @@
   "dw.pflege.t": "Degré de dépendance et aides",
   "dw.antrag": "Remplir une demande",
   "dw.antrag.t": "Dossier de demande et aide au remplissage",
-  "dw.frist.h": "Prochain délai",
-  "dw.set.label": "Tester le nouveau design (aperçu)",
-  "dw.set.t": "Change seulement l'apparence. Les contenus et les données restent les mêmes."
+  "dw.frist.h": "Prochain délai"
 }

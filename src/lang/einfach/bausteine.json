@@ -40,7 +40,5 @@
   "dw.pflege.t": "Pflegegrad und Hilfen",
   "dw.antrag": "=",
   "dw.antrag.t": "Antrags-Mappe und Hilfe beim Ausfüllen",
-  "dw.frist.h": "=",
-  "dw.set.label": "Neues Aussehen testen (Probe)",
-  "dw.set.t": "Nur das Aussehen ändert sich. Die Angaben bleiben gleich."
+  "dw.frist.h": "="
 }

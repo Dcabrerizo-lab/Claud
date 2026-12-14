@@ -30,7 +30,7 @@
  "bw.f.vorbei": "seit {n} Tagen abgelaufen",
  "bw.mehr": "Weitere {n} Fälle anzeigen",
  "bw.leer1": "Noch keine Fälle.",
- "bw.leer2": "Lege oben einen neuen Fall an oder übernimm Angaben, die Ratsuchende dir geschickt haben.",
+ "bw.leer2": "Legen Sie oben einen neuen Fall an oder übernehmen Sie Angaben, die Ratsuchende Ihnen geschickt haben.",
  "bw.kz.fall": "Für den geöffneten Fall: {name}",
  "bw.kz.los": "Kein Fall geöffnet",
  "bw.kz.losT": "Leistungs-Check, Brief einlesen, Pflege und Ausfüllhilfe erscheinen hier, sobald ein Fall angelegt ist.",
@@ -51,5 +51,16 @@
  "bw.oeffnen": "Fall öffnen: {name}",
  "bw.set.kuerzel": "In der Fallübersicht nur Kürzel zeigen",
  "bw.set.kuerzel.t": "Für Räume, in denen andere mitsehen. Die vollen Namen bleiben in „Mein Ordner“.",
- "bw.lupe": "In der App suchen"
+ "bw.lupe": "In der App suchen",
+ "bw.gruss.morgen": "Guten Morgen",
+ "bw.gruss.tag": "Guten Tag",
+ "bw.gruss.abend": "Guten Abend",
+ "bw.kpi.faelle": "Fälle",
+ "bw.kpi.fristen": "Fristen in 7 Tagen",
+ "bw.kpi.beratungen": "Beratungen diesen Monat",
+ "bw.m.check": "Check",
+ "bw.m.pflege": "Pflege",
+ "bw.m.bescheid": "Bescheid",
+ "bw.nurFristen": "Nur Fälle mit offener Frist",
+ "bw.alle": "Alle Fälle zeigen"
 }

@@ -30,7 +30,7 @@
  "bw.f.vorbei": "{n} gün önce doldu",
  "bw.mehr": "{n} dosya daha göster",
  "bw.leer1": "Henüz dosya yok.",
- "bw.leer2": "Yukarıdan yeni bir dosya aç veya danışanların sana gönderdiği bilgileri al.",
+ "bw.leer2": "Yukarıdan yeni bir dosya açın veya danışanların size gönderdiği bilgileri alın.",
  "bw.kz.fall": "Açık dosya için: {name}",
  "bw.kz.los": "Açık dosya yok",
  "bw.kz.losT": "Yardım kontrolü, mektup okuma, bakım ve form yardımı bir dosya açılınca burada görünür.",
@@ -51,5 +51,16 @@
  "bw.oeffnen": "Dosyayı aç: {name}",
  "bw.set.kuerzel": "Dosya listesinde yalnızca kısaltmaları göster",
  "bw.set.kuerzel.t": "Başkalarının ekranı görebildiği odalar için. Tam adlar “Klasörüm” içinde kalır.",
- "bw.lupe": "Uygulamada ara"
+ "bw.lupe": "Uygulamada ara",
+ "bw.gruss.morgen": "Günaydın",
+ "bw.gruss.tag": "İyi günler",
+ "bw.gruss.abend": "İyi akşamlar",
+ "bw.kpi.faelle": "Dosyalar",
+ "bw.kpi.fristen": "7 gün içindeki süreler",
+ "bw.kpi.beratungen": "Bu ayki danışmanlıklar",
+ "bw.m.check": "Kontrol",
+ "bw.m.pflege": "Bakım",
+ "bw.m.bescheid": "Karar",
+ "bw.nurFristen": "Yalnızca açık süresi olan dosyalar",
+ "bw.alle": "Tüm dosyaları göster"
 }

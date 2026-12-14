@@ -30,7 +30,7 @@
  "bw.f.vorbei": "dépassé depuis {n} jours",
  "bw.mehr": "Afficher {n} cas de plus",
  "bw.leer1": "Pas encore de cas.",
- "bw.leer2": "Crée un nouveau cas ci-dessus ou reprends les données qu’une personne conseillée t’a envoyées.",
+ "bw.leer2": "Créez un nouveau cas ci-dessus ou reprenez les données qu’une personne conseillée vous a envoyées.",
  "bw.kz.fall": "Pour le cas ouvert : {name}",
  "bw.kz.los": "Aucun cas ouvert",
  "bw.kz.losT": "Vérification des aides, lecture d’un courrier, soins et aide au formulaire apparaissent ici dès qu’un cas existe.",
@@ -51,5 +51,16 @@
  "bw.oeffnen": "Ouvrir le cas : {name}",
  "bw.set.kuerzel": "N’afficher que les initiales dans la liste des cas",
  "bw.set.kuerzel.t": "Pour les pièces où d’autres voient l’écran. Les noms complets restent dans « Mon dossier ».",
- "bw.lupe": "Chercher dans l’application"
+ "bw.lupe": "Chercher dans l’application",
+ "bw.gruss.morgen": "Bonjour",
+ "bw.gruss.tag": "Bonjour",
+ "bw.gruss.abend": "Bonsoir",
+ "bw.kpi.faelle": "Cas",
+ "bw.kpi.fristen": "Délais dans 7 jours",
+ "bw.kpi.beratungen": "Consultations ce mois-ci",
+ "bw.m.check": "Vérification",
+ "bw.m.pflege": "Soins",
+ "bw.m.bescheid": "Décision",
+ "bw.nurFristen": "Uniquement les cas avec un délai en cours",
+ "bw.alle": "Afficher tous les cas"
 }

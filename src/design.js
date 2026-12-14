@@ -1,10 +1,12 @@
-// Testdesign „Stil 4 – weich und übersichtlich“ (Vorschau, Auftrag David 13.12.2026; Entscheidung über die Übernahme offen).
-// NUR zuschaltbar: Standard bleibt das bisherige Aussehen. An/aus über Einstellungen → „Über die App“ → „Neues Design testen (Vorschau)“
-// (gespeichert in localStorage „lotse-design“: 'weich' | 'aus'; kein persönlicher Wert, daher nicht verschlüsselt wie lotse.*) oder über den
-// URL-Parameter ?design=weich bzw. ?design=aus (wird gespeichert, damit Schalter und nächster Start dazu passen).
-// Umsetzung: Klasse html.design-weich (Farben, Rundungen in template.html, Abschnitt „Stil 4“) und eigene Startseiten-Bausteine (#dwStart).
-// Die Kacheln öffnen nur bestehende Ziele (dieselben Knöpfe bzw. Suche-Ziele wie bisher); keine Regeln, keine Daten, nichts Neues gespeichert
-// außer dem Schalter. Ohne Profi-Lizenz zeigt dieser Teil nichts für Berater (im Beratungsmodus blendet html.ber-an #dwStart aus).
+// Design „Stil 4 – weich und übersichtlich“ (Standard seit 14.12.2026, Entscheidung David; vorher Testdesign zum Zuschalten).
+// Setzt in SoLo immer die Klasse html.design-weich (Farben, Rundungen, Aufbau in template.html, Abschnitt „Stil 4“). Der frühere Schalter
+// „Neues Design testen“ und ?design= entfallen; ein gespeicherter Wert „lotse-design“ aus der Testzeit wird beim Start gelöscht.
+// SoLo Pflege & Rente (nicht ausgeliefert) bekommt dieses Modul nicht (scripts/build.js) und bleibt im bisherigen Aussehen.
+// Startseite: Kopf „Hallo“ mit Hilfe und Zahnrad (#dwStart), Kacheln = bestehende Startknöpfe (#goLeistungen, #goBriefe, #goPflege) plus
+// „Nächste Frist“ (#dwFrist, nur mit offener Frist) und „Antrag ausfüllen“ (#dwAntrag). Keine Regeln, keine Daten, nichts wird gespeichert.
+// Ohne Profi-Lizenz zeigt dieser Teil nichts für Berater (im Beratungsmodus blendet html.ber-an #dwStart aus).
+// Beratungsmodus am PC (Skizze A, 14.12.2026): Seitenleiste mit „Fälle“ (Start), „Fristen“ (#navFristen: Fallliste nur mit Frist, src/faelle.js),
+// „Suche“, „Statistik“ (#navStat, nur wenn eingeschaltet: html.bw-stat-an) und Einstellungen unten. Nur sichtbar mit html.ber-an.
 // Zahnrad (Wunsch David 13.12.2026): auf jeder Seite oben rechts neben „Hilfe“ (#dwZahnrad auf der Startseite, sonst #dwZahnradW in #werkzeuge,
 // auch über Antragsmappe und Ausfüllhilfe). Es öffnet dieselben Einstellungen wie bisher der Knopf in der Leiste – in der Ansicht für Ratsuchende
 // also nur das, was dort heute schon erlaubt ist; bei PIN-Sperre ist die App dahinter inert (kein Klick möglich, zusätzlich hier abgefragt).
@@ -13,33 +15,15 @@
 // Texte: src/lang/bausteine/<Sprache>.json (Schlüssel „dw.*“), Einfache Sprache src/lang/einfach/bausteine.json. Test: test/test-design-weich.js.
 var Design = (function () {
   'use strict';
-  var KEY = 'lotse-design';
-  var STANDARD = /*DESIGN-STANDARD*/ false; // eigenständige Vorschau-Datei (tools/design-vorschau.js) setzt hier true
   var $ = function (id) { return document.getElementById(id); };
-  var t = function (k) { return (typeof Bausteine !== 'undefined' && Bausteine.t) ? Bausteine.t(k) : k; };
-
-  function lies() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function schreib(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* ohne Speicher: gilt nur bis zum Neuladen */ } }
-  function ausUrl() {
-    var m = null;
-    try { m = /[?&]design=(weich|aus|alt)(?:&|$)/.exec(location.search || ''); } catch (e) { m = null; }
-    return m ? (m[1] === 'weich' ? 'weich' : 'aus') : null;
-  }
-  function an() { var v = lies(); return v === 'weich' ? true : v === 'aus' ? false : STANDARD; }
-
-  function setzen(x) {
-    document.documentElement.classList.toggle('design-weich', !!x);
-    var b = $('designBtn');
-    if (b) { b.setAttribute('aria-checked', String(!!x)); var z = b.querySelector('.schalter-zst'); if (z) z.textContent = t(x ? 'set.an' : 'set.aus'); }
-    frist();
-  }
-  function umschalten(x) { schreib(x ? 'weich' : 'aus'); setzen(x); }
+  function aufraeumen() { try { localStorage.removeItem('lotse-design'); } catch (e) { /* ohne Speicher */ } }
 
   // Nächste offene Frist des geöffneten Vorgangs (src/fristen.js FristenOrdner.stand(); Texte schon in der aktuellen Sprache). Nur mit Frist sichtbar.
   function frist() {
     var k = $('dwFrist'); if (!k) return;
+    $('dwFristT').textContent = ''; $('dwFristD').textContent = ''; // erst leeren: nie alter Inhalt
     var s = null;
-    if (document.documentElement.classList.contains('design-weich') && typeof FristenOrdner !== 'undefined' && FristenOrdner.stand) {
+    if (typeof FristenOrdner !== 'undefined' && FristenOrdner.stand) {
       try { s = FristenOrdner.stand(); } catch (e) { s = null; }
     }
     k.hidden = !s;
@@ -48,12 +32,10 @@ var Design = (function () {
     $('dwFristD').textContent = s.datum;
   }
 
-  // Ziele: bestehende Knöpfe der Startseite, sonst Suche-Ziel (src/suche.js). Kachel nur, wenn es das Ziel in dieser Fassung gibt.
-  var KNOPF = { dwBrief: 'goBriefe', dwPflege: 'goPflege' };
+  // „Antrag ausfüllen“: Kachel nur, wenn es Ausfüllhilfe oder Antragsmappe in dieser Fassung gibt
   var ZIEL = { dwAntrag: 'mappe' };
   function afh() { return typeof Ausfuellhilfe !== 'undefined' && Ausfuellhilfe && Ausfuellhilfe.oeffnen ? Ausfuellhilfe : null; }
   function gibt(id) {
-    if (KNOPF[id]) return !!$(KNOPF[id]);
     if (id === 'dwAntrag') return !!afh() || (typeof Suche !== 'undefined' && !!Suche.erlaubt && Suche.erlaubt(ZIEL[id]));
     return true;
   }
@@ -68,7 +50,6 @@ var Design = (function () {
   }
   function mappeOeffnen() { var m = $('mappeMake'); if (m) m.click(); }
   function gehe(id) {
-    if (KNOPF[id]) { var b = $(KNOPF[id]); if (b) b.click(); return; }
     // „Antrag ausfüllen“ (Wunsch David 13.12.2026): Mit Check-Ergebnis (Knopf „Antrag vorbereiten“ #mappeMake ist dann gebaut) wie bisher die
     // Antragsmappe (über das Suche-Ziel zum Check, dann der Knopf). Ohne Ergebnis direkt die Auswahl der Ausfüllhilfe (5 Anträge; Werte aus dem
     // Check fehlen dann, die Ausfüllhilfe erklärt das Formular trotzdem – wie der Einstieg „Brief → Antragsformular“). Zurück führt zur Startseite.
@@ -77,7 +58,19 @@ var Design = (function () {
       if (typeof Suche !== 'undefined' && Suche.gehe) { Suche.gehe(ZIEL[id]); nachAnsicht('leistungen', mappeOeffnen); }
     }
   }
-  function kacheln() { Object.keys(KNOPF).concat(Object.keys(ZIEL)).forEach(function (id) { var k = $(id); if (k) k.hidden = !gibt(id); }); }
+  function kacheln() { Object.keys(ZIEL).forEach(function (id) { var k = $(id); if (k) k.hidden = !gibt(id); }); }
+  // ---------- Seitenleiste im Beratungsmodus (Skizze A) ----------
+  function statAn() { try { return typeof Statistik !== 'undefined' && !!Statistik.aktiv && Statistik.aktiv(); } catch (e) { return false; } }
+  function leiste() {
+    var h = document.documentElement, ber = h.classList.contains('ber-an');
+    h.classList.toggle('bw-stat-an', ber && statAn());
+    var nur = ber && typeof Faelle !== 'undefined' && Faelle.nurFristen && Faelle.nurFristen() && ansicht() === 'start';
+    h.classList.toggle('bw-nur-fristen', !!nur);
+    var nf = $('navFristen'); if (nf) { if (nur) nf.setAttribute('aria-current', 'page'); else nf.removeAttribute('aria-current'); }
+    var sb = document.querySelector('#appnav [data-ansicht="start"]'); if (sb && nur && sb.getAttribute('aria-current') === 'page') sb.removeAttribute('aria-current'); // nur ein Punkt aktuell
+    var ns = $('navStat'); if (ns) { var es = $('es-fach'); if (ber && ansicht() === 'einst' && sichtbar(es) && $('stBereich') && $('stBereich').open) ns.setAttribute('aria-current', 'page'); else ns.removeAttribute('aria-current'); }
+  }
+  function startNav() { var b = document.querySelector('#appnav [data-ansicht="start"]'); if (b) b.click(); }
   // ---------- Zahnrad und Rückweg ----------
   var herkunft = null;
   function sichtbar(el) { return !!el && !el.hidden && !el.closest('[hidden]'); }
@@ -129,10 +122,10 @@ var Design = (function () {
   }
 
   function init() {
-    var u = ausUrl(); if (u) schreib(u);
-    setzen(an());
-    var b = $('designBtn'); if (b) b.addEventListener('click', function () { umschalten(b.getAttribute('aria-checked') !== 'true'); });
-    var c = $('dwCheck'); if (c) c.addEventListener('click', function () { var g = $('goLeistungen'); if (g) g.click(); });
+    aufraeumen();
+    frist();
+    // Frist-Kachel bei jeder Änderung der Fristen und sofort beim Vorgangswechsel neu (nie eine Frist des vorigen Vorgangs zeigen)
+    if (typeof FristenOrdner !== 'undefined' && FristenOrdner.beobachten) FristenOrdner.beobachten(frist);
     ['dwZahnrad', 'dwZahnradW'].forEach(function (id) { var z = $(id); if (z) z.addEventListener('click', einst); });
     var zb = $('dwEinstZurueck'); if (zb) zb.addEventListener('click', zurueck);
     // Ausfüllhilfe über der Antragsmappe geöffnet? (für den Rückweg): Beim Öffnen blendet sie die Mappe im selben Schritt aus.
@@ -150,24 +143,32 @@ var Design = (function () {
     }
     var s = $('navSuche'); if (s) s.addEventListener('click', function () { if (typeof Suche !== 'undefined' && Suche.oeffnen) Suche.oeffnen(); });
     var f = $('dwFrist'); if (f) f.addEventListener('click', function () { if (typeof Suche !== 'undefined' && Suche.gehe) Suche.gehe('o-fristen'); });
-    Object.keys(KNOPF).concat(Object.keys(ZIEL)).forEach(function (id) { var k = $(id); if (k) k.addEventListener('click', function () { gehe(id); }); });
-    // Startseite gezeigt, Sprache gewechselt: Frist und Schalter-Text neu (die Texte mit data-t setzt die App selbst)
+    Object.keys(ZIEL).forEach(function (id) { var k = $(id); if (k) k.addEventListener('click', function () { gehe(id); }); });
+    // Seitenleiste (Beratungsmodus am PC): „Fälle“ zeigt alle Fälle, „Fristen“ nur Fälle mit offener Frist, „Statistik“ wie der Kurzzugriff
+    var st = document.querySelector('#appnav [data-ansicht="start"]');
+    if (st) st.addEventListener('click', function () { if (typeof Faelle !== 'undefined' && Faelle.nurFristen && Faelle.nurFristen()) Faelle.nurFristen(false); setTimeout(leiste, 0); });
+    var nfr = $('navFristen');
+    if (nfr) nfr.addEventListener('click', function () { startNav(); if (typeof Faelle !== 'undefined' && Faelle.nurFristen) Faelle.nurFristen(true); setTimeout(leiste, 0); }); // erst „Fälle“ (setzt den Filter zurück), dann den Filter
+    var nst = $('navStat');
+    if (nst) nst.addEventListener('click', function () { startNav(); setTimeout(function () { var k = $('bwSt-stat'); if (k) k.click(); setTimeout(leiste, 50); }, 0); });
+    // Startseite gezeigt, Sprache gewechselt: Frist neu (die Texte mit data-t setzt die App selbst)
     var app = $('app');
     if (app && typeof MutationObserver === 'function') {
       new MutationObserver(function () {
-        kacheln(); setzen(document.documentElement.classList.contains('design-weich'));
+        kacheln(); frist(); leiste();
         if (herkunft && ansicht() !== 'einst') herkunft = null; // Einstellungen anders verlassen (Leiste, Suche): Rückweg verfällt
         zurueckZeigen();
       })
         .observe(app, { attributes: true, attributeFilter: ['data-ansicht', 'lang'] });
+      new MutationObserver(leiste).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     }
     // Fristen werden nach dem Entsperren des Speichers geladen: kurz danach noch einmal nachsehen
-    [400, 1500, 4000].forEach(function (ms) { setTimeout(function () { kacheln(); frist(); }, ms); });
+    [400, 1500, 4000].forEach(function (ms) { setTimeout(function () { kacheln(); frist(); leiste(); }, ms); });
   }
-  // Klasse sofort setzen (kein Aufblitzen des alten Aussehens); Knöpfe nach dem Aufbau der Seite
-  (function () { var u = ausUrl(); document.documentElement.classList.toggle('design-weich', u ? u === 'weich' : an()); })();
+  // Klasse sofort setzen (kein Aufblitzen); Knöpfe nach dem Aufbau der Seite
+  document.documentElement.classList.add('design-weich');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
-  return { an: function () { return document.documentElement.classList.contains('design-weich'); }, umschalten: umschalten, frist: frist, KEY: KEY };
+  return { frist: frist, leiste: leiste };
 })();
 if (typeof module !== 'undefined') module.exports = Design;

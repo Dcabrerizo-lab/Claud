@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
- "stand": "2026-12-13",
- "testdateien": 292,
+ "stand": "2026-12-14",
+ "testdateien": 308,
  "ausgeliefert": [
   "start"
  ],
@@ -12,8 +12,8 @@
    "ausgeliefert": true,
    "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 514,
-    "getestet": 514,
+    "gesamt": 513,
+    "getestet": 513,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 2
@@ -25,8 +25,8 @@
    },
    "bereiche": {
     "Start": {
-     "gesamt": 12,
-     "getestet": 12,
+     "gesamt": 9,
+     "getestet": 9,
      "prozent": 100
     },
     "Leistungs-Check": {
@@ -45,8 +45,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 41,
-     "getestet": 41,
+     "gesamt": 40,
+     "getestet": 40,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -55,8 +55,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 45,
-     "getestet": 45,
+     "gesamt": 47,
+     "getestet": 47,
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
@@ -65,8 +65,8 @@
      "prozent": 100
     },
     "Beratung und Weitergabe": {
-     "gesamt": 27,
-     "getestet": 27,
+     "gesamt": 28,
+     "getestet": 28,
      "prozent": 100
     },
     "Suche": {
@@ -81,8 +81,8 @@
    "ausgeliefert": false,
    "quelle": "dist/sozialleistungslotse.html",
    "funktionen": {
-    "gesamt": 553,
-    "getestet": 544,
+    "gesamt": 552,
+    "getestet": 543,
     "prozent": 98.4,
     "ausgeblendet": 0,
     "ausnahmen": 2
@@ -94,8 +94,8 @@
    },
    "bereiche": {
     "Start": {
-     "gesamt": 14,
-     "getestet": 14,
+     "gesamt": 11,
+     "getestet": 11,
      "prozent": 100
     },
     "Leistungs-Check": {
@@ -114,8 +114,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 41,
-     "getestet": 41,
+     "gesamt": 40,
+     "getestet": 40,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -134,8 +134,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 45,
-     "getestet": 45,
+     "gesamt": 47,
+     "getestet": 47,
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
@@ -144,8 +144,8 @@
      "prozent": 100
     },
     "Beratung und Weitergabe": {
-     "gesamt": 27,
-     "getestet": 27,
+     "gesamt": 28,
+     "getestet": 28,
      "prozent": 100
     },
     "Suche": {
@@ -160,8 +160,8 @@
    "ausgeliefert": false,
    "quelle": "dist/solo-pflege.html",
    "funktionen": {
-    "gesamt": 499,
-    "getestet": 498,
+    "gesamt": 487,
+    "getestet": 486,
     "prozent": 99.8,
     "ausgeblendet": 34,
     "ausnahmen": 2
@@ -173,8 +173,8 @@
    },
    "bereiche": {
     "Start": {
-     "gesamt": 10,
-     "getestet": 10,
+     "gesamt": 7,
+     "getestet": 7,
      "prozent": 100
     },
     "Leistungs-Check": {
@@ -193,8 +193,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 41,
-     "getestet": 41,
+     "gesamt": 40,
+     "getestet": 40,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -203,8 +203,8 @@
      "prozent": 100
     },
     "Rahmen (Kopf, Leiste, Blätter)": {
-     "gesamt": 44,
-     "getestet": 44,
+     "gesamt": 46,
+     "getestet": 46,
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
@@ -213,8 +213,8 @@
      "prozent": 97.1
     },
     "Beratung und Weitergabe": {
-     "gesamt": 27,
-     "getestet": 27,
+     "gesamt": 17,
+     "getestet": 17,
      "prozent": 100
     },
     "Suche": {
@@ -240,16 +240,16 @@
    "getestet": 7
   },
   "Startkachel": {
-   "gesamt": 7,
-   "getestet": 7
+   "gesamt": 9,
+   "getestet": 9
   },
   "Bedienelement": {
-   "gesamt": 375,
-   "getestet": 373
+   "gesamt": 371,
+   "getestet": 369
   },
   "Bedienelement (dynamisch)": {
-   "gesamt": 104,
-   "getestet": 94
+   "gesamt": 105,
+   "getestet": 95
   },
   "Briefart": {
    "gesamt": 12,
@@ -1490,11 +1490,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/a11y.js",
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
     "test/test-berater-faelle.js",
-    "test/test-gespraech-dom.js"
+    "test/test-browser-engines.js",
+    "test/test-design-weich.js"
    ]
   },
   {
@@ -1537,23 +1537,18 @@
    ]
   },
   {
-   "schluessel": "kachel:goPflege",
+   "schluessel": "kachel:dwFrist",
    "art": "Startkachel",
    "bereich": "Start",
    "fassungen": [
     "start",
-    "voll"
-   ],
-   "ausgeblendet": [
+    "voll",
     "pflege"
    ],
+   "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/dom-test.js",
-    "test/test-design-weich.js",
-    "test/test-gespraech-dom.js",
-    "test/test-kette-pflege.js",
-    "test/test-navigation.js"
+    "test/test-design-weich.js"
    ]
   },
   {
@@ -1573,7 +1568,42 @@
     "test/app-test-scanner.js",
     "test/app-test.js",
     "test/e2e-briefe.js",
-    "test/test-altstaende.js"
+    "test/kette-bild/hilfe.js"
+   ]
+  },
+  {
+   "schluessel": "kachel:goPflege",
+   "art": "Startkachel",
+   "bereich": "Start",
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "ausgeblendet": [
+    "pflege"
+   ],
+   "getestet": true,
+   "tests": [
+    "test/dom-test.js",
+    "test/test-design-weich.js",
+    "test/test-gespraech-dom.js",
+    "test/test-kette-bild-pflege.js",
+    "test/test-kette-pflege.js"
+   ]
+  },
+  {
+   "schluessel": "kachel:dwAntrag",
+   "art": "Startkachel",
+   "bereich": "Start",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-design-weich.js"
    ]
   },
   {
@@ -1711,6 +1741,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/a11y.js",
     "test/test-design-weich.js"
    ]
   },
@@ -1760,81 +1791,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-design-weich.js"
-   ]
-  },
-  {
-   "schluessel": "id:dwCheck",
-   "art": "Bedienelement",
-   "bereich": "Start",
-   "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-design-weich.js"
-   ]
-  },
-  {
-   "schluessel": "id:dwFrist",
-   "art": "Bedienelement",
-   "bereich": "Start",
-   "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-design-weich.js"
-   ]
-  },
-  {
-   "schluessel": "id:dwBrief",
-   "art": "Bedienelement",
-   "bereich": "Start",
-   "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-design-weich.js"
-   ]
-  },
-  {
-   "schluessel": "id:dwPflege",
-   "art": "Bedienelement",
-   "bereich": "Start",
-   "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-design-weich.js"
-   ]
-  },
-  {
-   "schluessel": "id:dwAntrag",
-   "art": "Bedienelement",
-   "bereich": "Start",
-   "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
+    "test/a11y.js",
+    "test/dom-test.js",
     "test/test-design-weich.js"
    ]
   },
@@ -1923,10 +1881,10 @@
    "getestet": true,
    "tests": [
     "test/e2e-briefe.js",
+    "test/kette-bild/hilfe.js",
     "test/test-bausteine-dom.js",
     "test/test-berater-faelle.js",
-    "test/test-brief-einfach.js",
-    "test/test-brief-rot.js"
+    "test/test-brief-einfach.js"
    ]
   },
   {
@@ -2009,9 +1967,9 @@
    "tests": [
     "test/app-test-scanner.js",
     "test/e2e-briefe.js",
+    "test/kette-bild/hilfe.js",
     "test/test-bausteine-dom.js",
-    "test/test-berater-faelle.js",
-    "test/test-brief-einfach.js"
+    "test/test-berater-faelle.js"
    ]
   },
   {
@@ -2028,9 +1986,9 @@
    "tests": [
     "test/app-test-scanner.js",
     "test/e2e-briefe.js",
+    "test/kette-bild/hilfe.js",
     "test/test-bausteine-dom.js",
-    "test/test-berater-faelle.js",
-    "test/test-brief-einfach.js"
+    "test/test-berater-faelle.js"
    ]
   },
   {
@@ -2082,7 +2040,8 @@
     "test/a11y.js",
     "test/erweiterungen/e2e-vorschau.js",
     "test/test-brief-rot.js",
-    "test/test-brief-sg.js"
+    "test/test-brief-sg.js",
+    "test/test-kette-bild-pflege.js"
    ]
   },
   {
@@ -2099,8 +2058,9 @@
    "tests": [
     "test/e2e-pflege.js",
     "test/erweiterungen/e2e-vorschau.js",
+    "test/test-kette-bild-pflege.js",
     "test/test-pflege-alter.js",
-    "test/test-pflege-start.js"
+    "test/test-pflege-grenzen-dom.js"
    ]
   },
   {
@@ -2116,7 +2076,9 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
+    "test/test-kette-bild-pflege.js",
     "test/test-pflege-alter.js",
+    "test/test-pflege-grenzen-dom.js",
     "test/test-pflege-start.js"
    ]
   },
@@ -2132,6 +2094,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js"
    ]
   },
@@ -2162,6 +2125,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js"
    ]
   },
@@ -2177,6 +2141,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-pflege-start.js"
    ]
   },
@@ -2192,6 +2157,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-reife-pflege-1213.js"
    ]
@@ -2208,6 +2174,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-reife-pflege-1213.js"
    ]
@@ -2225,10 +2192,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-reife-pflege-1213.js",
-    "test/test-variante-gruen.js",
-    "test/test-verkaufsreife-d.js"
+    "test/test-variante-gruen.js"
    ]
   },
   {
@@ -2246,8 +2213,8 @@
     "test/e2e-pflege.js",
     "test/erweiterungen/e2e-vorschau.js",
     "test/test-brief-rot.js",
-    "test/test-kette-pflege.js",
-    "test/test-reife-pflege-1213.js"
+    "test/test-kette-bild-pflege.js",
+    "test/test-kette-pflege.js"
    ]
   },
   {
@@ -2262,6 +2229,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-variante-gruen.js",
     "test/test-vertriebsreife-app.js"
    ]
@@ -2278,6 +2246,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-reife-pflege-1213.js"
    ]
@@ -2294,6 +2263,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-reife-pflege-1213.js"
    ]
@@ -2310,6 +2280,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-reife-pflege-1213.js"
    ]
@@ -2377,6 +2348,7 @@
    "tests": [
     "test/erweiterungen/test-brief-briefe.js",
     "test/test-fotos-ocr.js",
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "tools/brief-generator.js"
    ]
@@ -2393,6 +2365,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "tools/brief-generator.js"
    ]
@@ -2412,8 +2385,8 @@
     "test/e2e-briefe.js",
     "test/erweiterungen/e2e-vorschau.js",
     "test/test-kette-bescheid.js",
-    "test/test-kette-pflege.js",
-    "test/test-pflege-start.js"
+    "test/test-kette-bild-pflege.js",
+    "test/test-kette-monatsfrist.js"
    ]
   },
   {
@@ -2449,9 +2422,9 @@
    "tests": [
     "test/e2e-pflege.js",
     "test/erweiterungen/e2e-vorschau.js",
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
-    "test/test-pflege-start.js",
-    "test/test-reife-pflege-1213.js"
+    "test/test-pflege-start.js"
    ]
   },
   {
@@ -2482,6 +2455,7 @@
    "getestet": true,
    "tests": [
     "test/e2e-pflege.js",
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-variante-gruen.js",
     "test/test-vertriebsreife-app.js"
@@ -2500,6 +2474,7 @@
    "getestet": true,
    "tests": [
     "test/e2e-pflege.js",
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-variante-gruen.js",
     "test/test-vertriebsreife-app.js"
@@ -3438,6 +3413,7 @@
    "tests": [
     "test/test-herkunft-dom.js",
     "test/test-kette-bescheid.js",
+    "test/test-kette-bild-bescheid.js",
     "test/test-kette-brief-felder.js"
    ]
   },
@@ -3454,6 +3430,7 @@
    "getestet": true,
    "tests": [
     "test/test-kette-bescheid.js",
+    "test/test-kette-bild-bescheid.js",
     "test/test-kette-brief-felder.js"
    ]
   },
@@ -3633,6 +3610,7 @@
     "test/erweiterungen/e2e-vorschau.js",
     "test/test-brief-sg.js",
     "test/test-kette-bescheid.js",
+    "test/test-kette-bild-bescheid.js",
     "test/test-kette-brief-felder.js"
    ]
   },
@@ -3650,6 +3628,7 @@
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
     "test/test-kette-bescheid.js",
+    "test/test-kette-bild-bescheid.js",
     "test/test-kette-brief-felder.js"
    ]
   },
@@ -4788,6 +4767,7 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
+    "test/test-kette-bild-bescheid.js",
     "test/test-kette-brief-felder.js",
     "test/test-profi-dom.js"
    ]
@@ -4822,6 +4802,7 @@
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
     "test/test-kette-brief-felder.js",
+    "test/test-kette-leeren.js",
     "test/test-profi-dom.js"
    ]
   },
@@ -4837,7 +4818,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "test/test-kette-leeren.js"
    ]
   },
   {
@@ -6516,10 +6498,10 @@
    "getestet": true,
    "tests": [
     "test/test-ansicht-ratsuchende.js",
+    "test/test-kette-bild-klient.js",
     "test/test-kette-profi.js",
     "test/test-klient-dom.js",
-    "test/test-vertriebsreife-app.js",
-    "test/test-weitergabe-boese.js"
+    "test/test-vertriebsreife-app.js"
    ]
   },
   {
@@ -6534,11 +6516,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-alt-webview.js",
     "test/test-browser-engines.js",
     "test/test-kette-start.js",
     "test/test-umfang-start-dom.js",
-    "test/test-weitergabe-rueckweg.js",
-    "test/test-weitergabe-teile.js"
+    "test/test-weitergabe-rueckweg.js"
    ]
   },
   {
@@ -6842,7 +6824,8 @@
    "getestet": true,
    "tests": [
     "test/test-ansicht-rs-leck.js",
-    "test/test-antraege.js"
+    "test/test-antraege.js",
+    "test/test-kette-fristen.js"
    ]
   },
   {
@@ -6913,6 +6896,7 @@
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-gespraech-dom.js",
+    "test/test-kette-bild-klient.js",
     "test/test-kette-profi.js"
    ]
   },
@@ -6930,6 +6914,7 @@
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-berater-faelle.js",
+    "test/test-design-weich.js",
     "test/test-statistik-dom.js"
    ]
   },
@@ -6947,6 +6932,7 @@
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-berater-faelle.js",
+    "test/test-design-weich.js",
     "test/test-statistik-dom.js"
    ]
   },
@@ -7141,21 +7127,6 @@
    ]
   },
   {
-   "schluessel": "id:designBtn",
-   "art": "Bedienelement",
-   "bereich": "Einstellungen",
-   "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-design-weich.js"
-   ]
-  },
-  {
    "schluessel": "id:feedbackMail",
    "art": "Bedienelement",
    "bereich": "Einstellungen",
@@ -7200,6 +7171,7 @@
    "tests": [
     "test/test-ansicht-ratsuchende.js",
     "test/test-beratung.js",
+    "test/test-browser-engines.js",
     "test/test-lizenz-verwaltung.js"
    ]
   },
@@ -7601,6 +7573,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-klient.js",
     "test/test-kette-profi.js",
     "test/test-klient-dom.js",
     "test/test-weitergabe-boese.js",
@@ -7619,6 +7592,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-klient.js",
     "test/test-kette-profi.js",
     "test/test-klient-dom.js",
     "test/test-weitergabe-dom.js",
@@ -7637,6 +7611,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-klient.js",
     "test/test-kette-profi.js",
     "test/test-klient-dom.js"
    ]
@@ -7699,6 +7674,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-ordner.js",
     "test/test-kette-ordner.js",
     "test/test-vorgaenge-app.js",
     "test/test-zufallsreisen.js"
@@ -7802,7 +7778,38 @@
    ]
   },
   {
+   "schluessel": "id:navFristen",
+   "art": "Bedienelement",
+   "bereich": "Rahmen (Kopf, Leiste, Blätter)",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-design-weich.js"
+   ]
+  },
+  {
    "schluessel": "id:navSuche",
+   "art": "Bedienelement",
+   "bereich": "Rahmen (Kopf, Leiste, Blätter)",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-design-weich.js",
+    "test/test-suche.js"
+   ]
+  },
+  {
+   "schluessel": "id:navStat",
    "art": "Bedienelement",
    "bereich": "Rahmen (Kopf, Leiste, Blätter)",
    "fassungen": [
@@ -7828,6 +7835,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/app-test.js",
+    "test/e2e-briefe.js",
     "test/test-berater-faelle.js",
     "test/test-beratung.js",
     "test/test-umfang-start-dom.js"
@@ -8013,8 +8022,8 @@
     "test/kette-hilfe.js",
     "test/test-ansicht-ratsuchende.js",
     "test/test-beratung.js",
-    "test/test-kette-ordner.js",
-    "test/test-vorgaenge-app.js"
+    "test/test-kette-bild-klient.js",
+    "test/test-kette-bild-ordner.js"
    ]
   },
   {
@@ -8220,10 +8229,10 @@
    "getestet": true,
    "tests": [
     "test/test-gespraech-dom.js",
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-navigation.js",
-    "test/test-oberflaeche-vr.js",
-    "test/test-pflege-alter.js"
+    "test/test-oberflaeche-vr.js"
    ]
   },
   {
@@ -8238,6 +8247,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-navigation.js",
     "test/test-pflege-alter.js",
@@ -8497,13 +8507,13 @@
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
     "start",
-    "voll",
-    "pflege"
+    "voll"
    ],
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-berater-faelle.js"
+    "test/test-berater-faelle.js",
+    "test/test-design-weich.js"
    ]
   },
   {
@@ -8512,8 +8522,7 @@
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
     "start",
-    "voll",
-    "pflege"
+    "voll"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8527,8 +8536,7 @@
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
     "start",
-    "voll",
-    "pflege"
+    "voll"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8542,8 +8550,7 @@
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
     "start",
-    "voll",
-    "pflege"
+    "voll"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8552,13 +8559,26 @@
    ]
   },
   {
+   "schluessel": "id:bwAlle",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Beratung und Weitergabe",
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-design-weich.js"
+   ]
+  },
+  {
    "schluessel": "id:bwMehr",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
     "start",
-    "voll",
-    "pflege"
+    "voll"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8572,8 +8592,7 @@
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
     "start",
-    "voll",
-    "pflege"
+    "voll"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8587,8 +8606,7 @@
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
     "start",
-    "voll",
-    "pflege"
+    "voll"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8602,8 +8620,7 @@
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
     "start",
-    "voll",
-    "pflege"
+    "voll"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8617,8 +8634,7 @@
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
     "start",
-    "voll",
-    "pflege"
+    "voll"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8632,8 +8648,7 @@
    "bereich": "Beratung und Weitergabe",
    "fassungen": [
     "start",
-    "voll",
-    "pflege"
+    "voll"
    ],
    "ausgeblendet": [],
    "getestet": true,
@@ -8752,6 +8767,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-profi.js",
     "test/test-weitergabe-dom.js",
     "test/test-weitergabe-rueckweg.js",
     "tools/freigabe/daten-test.js"
@@ -8788,6 +8804,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-klient.js",
     "test/test-klient-dom.js"
    ]
   },
@@ -8803,6 +8820,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-klient.js",
     "test/test-klient-dom.js"
    ]
   },
@@ -8818,6 +8836,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-klient.js",
     "test/test-klient-dom.js"
    ]
   },
@@ -8834,6 +8853,7 @@
    "getestet": true,
    "tests": [
     "test/test-ansicht-ratsuchende.js",
+    "test/test-kette-bild-klient.js",
     "test/test-klient-dom.js"
    ]
   },
@@ -8849,6 +8869,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-klient.js",
     "test/test-klient-dom.js"
    ]
   },
@@ -8864,6 +8885,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-bild-klient.js",
     "test/test-klient-dom.js"
    ]
   },
@@ -8998,6 +9020,7 @@
    "tests": [
     "test/test-vorgang-wechsel-dom.js",
     "test/test-weitergabe-dom.js",
+    "test/test-weitergabe-schema.js",
     "tools/freigabe/daten-test.js"
    ]
   },
@@ -9151,9 +9174,9 @@
    "tests": [
     "test/erweiterungen/muster/briefe-pruefung.js",
     "test/test-fristen-dom.js",
+    "test/test-kette-bild-ordner.js",
     "test/test-kette-brief-felder.js",
-    "test/test-kette-einkommen.js",
-    "test/test-profi-dom.js"
+    "test/test-kette-einkommen.js"
    ]
   },
   {
@@ -9753,7 +9776,7 @@
     "test/test-antraege.js",
     "test/test-behoerden-pvog.js",
     "test/test-faelle.js",
-    "test/test-musterbescheide-2.js"
+    "test/test-kette-bild-bescheid.js"
    ]
   },
   {
@@ -10025,10 +10048,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-pflege-fragen.js",
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-pflege-einfach.js",
-    "test/test-pflege-referenz.js",
-    "test/test-pflege-start.js"
+    "test/test-pflege-grenzen-dom.js"
    ]
   },
   {
@@ -10044,10 +10067,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-pflege-fragen.js",
+    "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-pflege-einfach.js",
-    "test/test-pflege-referenz.js",
-    "test/test-pflege-start.js"
+    "test/test-pflege-referenz.js"
    ]
   },
   {

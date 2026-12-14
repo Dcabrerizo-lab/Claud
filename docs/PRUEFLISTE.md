@@ -1303,13 +1303,15 @@ Betrifft SoLo Start (ausgeliefert). Nur mit gültiger Lizenz im Beratungsmodus, 
 | Fable-Nachprüfung A (14.12.2026, ernst): Kinder bis 18 Monate – Skalen (Einschätzung, Gutachten-Prüfung) PG 2–5 ab 12,5/27/47,5/70 ohne 90er-Marke, eigener Grenzen-Text und „So rechnet die Pflegekasse“; 13 Sprachen + Einfache Sprache | ✓ | `pflege-naechster-ui` |
 | Fable-Nachprüfung B–D (14.12.2026): Wohngeld Azubi bis Geringverdienergrenze 325 € (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV, abgerufen 14.12.2026) 0 %, 10 % passt; Hinweis „oder duales Studium, auch beim Partner“; „SoLo rechnet mit …“ nur bei offenem Abzug | ✓ | `kette-einkommen-azubi` |
 
-## Testdesign „Stil 4 – weich und übersichtlich“ (13.12.2026, Auftrag David, nur Vorschau; Marken `design-weich*`)
+## Design „Stil 4 – weich und übersichtlich“ (Standard seit 14.12.2026, Entscheidung David; Marken `design-weich*`)
 
-Betrifft SoLo Start. Nur zuschaltbar (Einstellungen → Über die App → „Neues Design testen (Vorschau)“ oder `?design=weich`); Standard bleibt das bisherige Aussehen. Keine Regeln, keine Rechtssätze, keine neuen Daten (nur der Schalter `lotse-design`). Test: test/test-design-weich.js.
+Betrifft SoLo Start (und den gemeinsamen Code der Vollversion); SoLo Pflege & Rente bleibt im bisherigen Aussehen. Keine Regeln, keine Rechtssätze, keine neuen Daten. Test: test/test-design-weich.js, dazu test/test-berater-faelle.js.
 
 | Regel | Stand | Testmarke |
 |---|---|---|
-| Standard altes Aussehen; Schalter an/aus gespeichert, gilt nach Neustart; URL-Parameter; „Check starten“ öffnet den Check, Zahnrad die Einstellungen, Kacheln Brief/Pflege/Antrag die bestehenden Ziele (Antrag ohne Ergebnis: Check), Suche in der Leiste; Frist-Kachel nur mit offener Frist; ohne Lizenz nichts für Berater, im Beratungsmodus Berater-Startseite unverändert; Texte 13 Sprachen + Einfache Sprache, Arabisch RTL | ✓ | `design-weich` |
-| Kontraste der Pastellkacheln, des Knopfs und des warmen Grunds nach WCAG AA (mind. 4,5 : 1) | ✓ | `design-weich-kontrast` |
+| Immer an (kein Schalter, kein `?design=`, alter Testwert gelöscht); Startkacheln = bestehende Knöpfe plus „Nächste Frist“ (nur mit offener Frist) und „Antrag ausfüllen“; Suche in der Leiste; ohne Lizenz nichts für Berater; Texte 13 Sprachen + Einfache Sprache, Arabisch RTL | ✓ | `design-weich` |
+| Kontraste der Pastellkacheln, des Knopfs, des warmen Grunds, der Berater-Seitenleiste, Kennzahlen und Farbmarken nach WCAG AA (mind. 4,5 : 1) | ✓ | `design-weich-kontrast` |
 | Zahnrad auf jeder Seite oben rechts neben „Hilfe“ (Start, Check, Brief, Pflege, Mein Ordner mit Fristen und Meinen Anträgen, Einstellungen, Antragsmappe, Ausfüllhilfe; Handy und PC): öffnet die Einstellungen, „← Zurück“ führt zur selben Stelle mit denselben Eingaben; Rückweg verfällt, wenn die Einstellungen anders verlassen werden; bei PIN-Sperre (App inert) öffnet es nichts; Ansicht für Ratsuchende: nur die dort erlaubten Einstellungen, Ansicht bleibt an | ✓ | `design-weich-zahnrad` |
 | „Antrag ausfüllen“: ohne Check-Ergebnis Auswahl der Ausfüllhilfe (5 Anträge, Zurück zur Startseite), mit Ergebnis die Antragsmappe | ✓ | `design-weich-antrag` |
+| Fehlerart „Daten anderer sichtbar“ (Fund 14.12.2026): Kachel „Nächste Frist“ zeigt nach einem Vorgangswechsel sofort nichts mehr vom vorigen Vorgang (src/fristen.js meldet den Wechsel); Gegenprobe: zurück zeigt die Frist wieder | ✓ | `design-weich-wechsel` |
+| Beratungsmodus am PC (Skizze A): Gruß nach Tageszeit + „Neuer Fall“; Kennzahlen Fälle, Fristen in 7 Tagen (rot), Beratungen diesen Monat nur mit eingeschalteter Statistik; Farbmarken Check/Pflege/Bescheid nur aus vorhandenen Angaben (Gegenprobe ohne Marke); „Fristen“ zeigt nur Fälle mit Frist; „Statistik“ nur eingeschaltet; „nur Kürzel“ bleibt; Berater-Texte in Sie-Form; ohne Lizenz nichts davon | ✓ | `design-weich-berater` |
