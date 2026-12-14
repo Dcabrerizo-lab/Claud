@@ -116,7 +116,8 @@ jobs:
         run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install-deps chromium && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
       # wie „npm test“, nur 3 Tests gleichzeitig (dieselben Testlisten)
       - name: Alle Tests einmal sauber
-        run: npm run build:web && node tools/tests.js regeln oberflaeche -j 3
+        # alle drei Fassungen bauen: die Tests lesen auch dist/solo-start.html und die Pflege-Fassung (Lauf 49205109922: ENOENT solo-start.html)
+        run: npm run build:web && npm run build:web:start && npm run build:web:pflege && node tools/tests.js regeln oberflaeche -j 3
       # Killer-Test zuerst (tools/mutation-killer.json); die neue Zuordnung liegt als Artefakt bereit (zum Übernehmen ins Repo)
       - name: Eingebaute Fehler müssen alle entdeckt werden (jede 3. Mutation; alle drei Teile zusammen = alle)
         env: { MUT_RASTER: '60000', MUT_EIGEN: '15000', SHARD: '${{ matrix.teil }}/3', MUT_KILLER_AUS: 'mutation-killer-teil-${{ matrix.teil }}.json' }

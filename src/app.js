@@ -235,7 +235,7 @@
   var tresorRoh = null, rsFrueh = false;
   function rsSicht(tz) {
     var roh = {}; tresorRoh = roh;
-    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'entfernenUeberall', 'stat', 'statSetzen'].forEach(function (k) { roh[k] = tz[k]; });
+    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'stat', 'statSetzen'].forEach(function (k) { roh[k] = tz[k]; });
     // Solange lotse.rsAnsicht noch nicht gelesen ist (App: Speicher antwortet asynchron, Tresor zeichnet vorher), vorsichtshalber auch nur der
     // geöffnete Vorgang: kein kurzes Aufblitzen fremder Vorgänge (Prüfer-Fund 13.12.2026). Test [ansicht-rs-zustand].
     var nurAktiv = function (l) {
@@ -249,7 +249,7 @@
     var nein = function (k, wert) { tz[k] = function () { return rsAnsicht ? (typeof wert === 'function' ? wert() : wert) : roh[k].apply(tz, arguments); }; };
     ['oeffnen', 'umbenennen'].forEach(function (k) { nein(k, false); });
     ['neu', 'kopie'].forEach(function (k) { nein(k, null); });
-    nein('loeschen', false); nein('allesLoeschen', function () { return Promise.resolve(false); }); nein('entfernenUeberall', 0);
+    nein('loeschen', false); nein('allesLoeschen', function () { return Promise.resolve(false); });
     nein('stat', null); nein('statSetzen', false); // Statistik ohne Namen (Monatssummen) (src/statistik.js): in der Ansicht für Ratsuchende weder sichtbar noch gezählt [statistik-dom]
     ['pinSetzen', 'pinAus', 'gSperren'].forEach(function (k) { nein(k, function () { return Promise.resolve(false); }); });
     ['gOeffnen', 'gAufheben'].forEach(function (k) { nein(k, function () { return Promise.resolve({ ok: false }); }); });
@@ -873,6 +873,7 @@
     var sicht = function (ansicht, f) { if (rest && aktAnsicht !== ansicht) rest.push(f); else f(); };
     var app = $('app');
     if (window.DeNetz) DeNetz.sprache(); // alte Übersetzungen vergessen
+    if (typeof undoTextFn === 'function' && $('undoBar') && !$('undoBar').hidden) $('undoText').textContent = undoTextFn(); // offene Rückgängig-Leiste in der neuen Sprache
     if (window.NurDeutsch) window.NurDeutsch.sprache(); // deutsche Blöcke nach dem Neuzeichnen neu auszeichnen
     app.setAttribute('lang', lang);
     document.documentElement.setAttribute('lang', lang);
@@ -895,6 +896,10 @@
     if (window.Antraege) sicht('ordner', function () { Antraege.sprache(); }); // „Meine Anträge“ (src/antraege.js)
     if (window.Ausziehen && Ausziehen.sprache) sicht('ausziehen', function () { Ausziehen.sprache(); }); // „Ich ziehe aus“ (src/ausziehen.js) in der neuen Sprache zeichnen
     if (window.Schulden && Schulden.sprache) sicht('schulden', function () { Schulden.sprache(); }); // Schulden-Liste (src/schulden.js)
+    // Geld und Schulden / Pfändungsrechner (nur Vollversion): offen → in der neuen Sprache neu zeichnen (beim Öffnen geschieht das ohnehin;
+    // Fund Zufallsreise voll 7922, 14.12.2026: „Es ist dringend“ blieb nach dem Wechsel auf Englisch deutsch)
+    if (aktAnsicht === 'sparen') spRender(false);
+    if (aktAnsicht === 'pfaendung') pfRender(false);
     if (window.Klient) Klient.sprache(); // „Für Klient zusammenstellen“ (src/klient.js)
     if (window.Suche) Suche.sprache(); // Suche (Lupe, src/suche.js)
     // Regeln älter als der nächste Stichtag (1. Januar): deutlich darauf hinweisen
@@ -1034,9 +1039,9 @@
     if (war) { clearTimeout(saveTimer); saveTimer = null; }
     tresor.loeschen(id);
     if (war) vgNeuLaden(); else vgRender();
-    var ok = v.name ? t('l.okEins', { name: v.name }) : t('l.okOhne');
+    var okText = function () { return v.name ? t('l.okEins', { name: v.name }) : t('l.okOhne'); }, ok = okText();
     if (msgEl) msgEl.textContent = ok;
-    undoZeigen(ok, function () {
+    undoZeigen(okText, function () {
       clearTimeout(saveTimer); saveTimer = null;
       if (!tresor.zurueck(sicher)) return;
       vgNeuLaden();
@@ -1047,7 +1052,10 @@
   var undoFn = null, undoTimer = null;
   function undoWeg() { clearTimeout(undoTimer); undoFn = null; $('undoBar').hidden = true; }
   function undoUhr() { clearTimeout(undoTimer); undoTimer = setTimeout(function () { if (!$('undoBar').contains(document.activeElement)) undoWeg(); }, VAR_PFLEGE ? 30000 : 10000); } // Pflege-Variante: 30 s (WCAG 2.2.1, langsame Leser)
-  function undoZeigen(text, fn) { undoFn = fn; $('undoText').textContent = text; $('undoBar').hidden = false; undoUhr(); }
+  // text: fertiger Text oder Funktion, die ihn in der aktuellen Sprache liefert (Sprachwechsel bei offener Leiste: neu beschriften, applyLang;
+  // Fund Zufallsreise 14.12.2026, Startwert 47516: „Der Vorgang ist gelöscht.“ blieb nach dem Wechsel auf Dari deutsch)
+  var undoTextFn = null;
+  function undoZeigen(text, fn) { undoFn = fn; undoTextFn = typeof text === 'function' ? text : null; $('undoText').textContent = undoTextFn ? undoTextFn() : text; $('undoBar').hidden = false; undoUhr(); }
   $('undoBtn').addEventListener('click', function () { var f = undoFn; undoWeg(); if (f) f(); });
   $('undoBar').addEventListener('focusout', undoUhr);
   // Rückfrage vor dem Löschen: dieselbe klare Aussage, „Abbrechen“ als Hauptknopf, „Ja, endgültig löschen“ rot

@@ -5,7 +5,10 @@
 // Fehlerarten (automatisch aus dem Quelltext, nur außerhalb von Kommentaren und Zeichenketten):
 //   Vergleiche umkehren (=== ↔ !==, < ↔ >=, > ↔ <=), Bedingungen negieren (if (x) → if (!(x))), && ↔ ||, Werte vertauschen (true ↔ false, 0 ↔ 1)
 // Ablauf: Kopie des Projekts in einen Temp-Ordner (node_modules, content, app verlinkt) → je Fehler: Datei ändern, alle drei Fassungen neu
-// bauen, Ablauf-Tests parallel laufen lassen (test/test-kette-*.js, test/test-weitergabe-*.js, test/test-zufallsreisen.js, test/test-grundregeln.js).
+// bauen, Ablauf-Tests parallel laufen lassen (test/test-kette-*.js, test/test-weitergabe-*.js, test/test-zufallsreisen.js, test/test-grundregeln.js
+// und die Oberflächen-Tests (JSDOM) genau dieser Module: Fristen, Vorgänge/PIN, Vorgangswechsel, Klient-Blatt, Gesprächsansicht, Profi, Ansicht für
+// Ratsuchende – seit 14.12.2026, Issue #357: sie bedienen dieselben Abläufe über die Oberfläche und fanden Fehler, die die Ketten-Tests nicht sahen;
+// dazu die schnellen Modultests von Fristen und Vorgängen: test-fristen, test-fristen-sprachneutral, test-vorgaenge, test-vorgang-pin, je unter 2 s).
 // Entdeckt = ein Test wird rot (oder hängt länger als MUT_ZEIT). Mutationsquote = entdeckt / geprüft. Überlebende mit Datei:Zeile.
 //
 // Aufruf: node tools/mutation-ablaeufe.js
@@ -13,8 +16,13 @@
 //   SHARD=k/n    nur jeder n-te Fehler (CI-Matrix)                         MUT_PARALLEL  Tests gleichzeitig (Standard 4)
 //   MUT_MINDEST  Mindestquote in % (Standard 90; darunter Ausgang 1)        MUT_BERICHT   Markdown-Bericht in diese Datei
 //   MUT_ZEIT     Zeitlimit je Test in s (Standard 420)                     MUT_LISTE=1   nur die Fehlerliste zeigen
-//   MUT_NUR      nur die Fehler dieser Stellen, z. B. "src/klient.js:129,erweiterungen/widerspruch.js:45" (alle Fehlerarten der Zeile;
+//   MUT_NUR      nur die Fehler dieser Stellen, z. B. "src/klient.js:129,erweiterungen/widerspruch.js:45:12" (alle Fehlerarten der Zeile bzw. nur Spalte 12;
 //                Nachweis, dass ein neuer Test genau diese Überlebenden findet; ersetzt die Stichprobe)
+//   MUT_TESTS    nur diese Ablauf-Tests, z. B. "test-kette-fristen.js,test-weitergabe-teile.js" (lokales Nachstellen, spart Zeit; nie in CI)
+//
+// Gleichwertige Fehler (kein beobachtbarer Unterschied, z. B. Schutzabfrage, die über die Oberfläche nie erreicht wird, oder Code nur
+// für die native App): tools/mutation-ablaeufe-gleichwertig.json, je Eintrag Datei, Zeilentext (getrimmt, statt Zeilennummer, damit
+// Einträge Verschiebungen überstehen), Fehlerart und Begründung. Sie werden nicht gezogen und nicht gezählt. Nur mit Begründung eintragen.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -54,6 +62,11 @@ const OPS = [
   [' && ', ' || ', 'Bedingung vertauscht'], [' || ', ' && ', 'Bedingung vertauscht'],
   ['true', 'false', 'Wert vertauscht', true], ['false', 'true', 'Wert vertauscht', true], ['0', '1', 'Wert vertauscht', true], ['1', '0', 'Wert vertauscht', true]
 ];
+const GLEICH_DATEI = path.join(ROOT, 'tools', 'mutation-ablaeufe-gleichwertig.json');
+const GLEICH = fs.existsSync(GLEICH_DATEI) ? JSON.parse(fs.readFileSync(GLEICH_DATEI, 'utf8')).eintraege : [];
+const gleichSchluessel = (datei, text, art, nr) => datei + '\u0000' + text + '\u0000' + art + '\u0000' + (nr || 0);
+const GLEICH_SET = new Set(GLEICH.map((g) => gleichSchluessel(g.datei, g.zeile, g.art, g.nr)));
+const gleichGenutzt = new Set();
 function fehlerListe() {
   const alle = [];
   for (const datei of DATEIEN) {
@@ -71,7 +84,7 @@ function fehlerListe() {
         while ((a = z.indexOf(alt, a + 1)) >= 0) {
           if (!ok(a, alt.length)) continue;
           if (wort && (/[\w.$]/.test(z[a - 1] || '') || /[\w.$]/.test(z[a + alt.length] || ''))) continue; // nur ganze Wörter/Zahlen (nicht 10, 0.5, x1)
-          alle.push({ datei, zeile: i + 1, spalte: a, alt, neu, art: art + ' (' + alt.trim() + ' → ' + neu.trim() + ')' });
+          alle.push({ datei, zeile: i + 1, spalte: a, alt, neu, art: art + ' (' + alt.trim() + ' → ' + neu.trim() + ')', text: t });
         }
       }
       // Bedingung negieren: if (…) → if (!(…))
@@ -81,11 +94,14 @@ function fehlerListe() {
         let tiefe = 0, e = -1;
         for (let k = a + 3; k < z.length; k++) { if (!m[k]) continue; if (z[k] === '(') tiefe++; else if (z[k] === ')') { tiefe--; if (tiefe === 0) { e = k; break; } } }
         if (e < 0) continue;
-        alle.push({ datei, zeile: i + 1, spalte: a, alt: z.slice(a, e + 1), neu: 'if (!(' + z.slice(a + 4, e) + '))', art: 'Bedingung negiert' });
+        alle.push({ datei, zeile: i + 1, spalte: a, alt: z.slice(a, e + 1), neu: 'if (!(' + z.slice(a + 4, e) + '))', art: 'Bedingung negiert', text: t });
       }
     });
   }
-  return alle;
+  // nr: die wievielte Stelle gleicher Art in derselben Zeile (0, 1, …), damit ein Eintrag genau einen Fehler meint
+  const zaehl = {};
+  for (const f of alle) { const k = f.datei + ':' + f.zeile + ':' + f.art; f.nr = zaehl[k] = (k in zaehl ? zaehl[k] + 1 : 0); }
+  return alle.filter((f) => { const k = gleichSchluessel(f.datei, f.text, f.art, f.nr); if (!GLEICH_SET.has(k)) return true; gleichGenutzt.add(k); return false; });
 }
 // Stichprobe: reproduzierbar gemischt, abwechselnd aus den Dateien (jede Datei kommt vor)
 function stichprobe(alle) {
@@ -107,8 +123,11 @@ function anwenden(text, f) {
 const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.SHARD || '1/1');
 const ALLE = fehlerListe();
 const NUR = process.env.MUT_NUR ? new Set(process.env.MUT_NUR.split(',').map((x) => x.trim()).filter(Boolean)) : null;
-const AUSWAHL = (NUR ? ALLE.filter((f) => NUR.has(f.datei + ':' + f.zeile)) : stichprobe(ALLE)).filter((_, i) => i % +SHARD[2] === +SHARD[1] - 1);
-if (process.env.MUT_LISTE === '1') { console.log(ALLE.length + ' mögliche Fehler, Stichprobe ' + AUSWAHL.length + ':'); AUSWAHL.forEach((f) => console.log(f.datei + ':' + f.zeile + '  ' + f.art)); process.exit(0); }
+const AUSWAHL = (NUR ? ALLE.filter((f) => NUR.has(f.datei + ':' + f.zeile) || NUR.has(f.datei + ':' + f.zeile + ':' + f.spalte)) : stichprobe(ALLE)).filter((_, i) => i % +SHARD[2] === +SHARD[1] - 1);
+// Veraltete Einträge der Ausnahmeliste (Zeile gibt es nicht mehr) melden, damit die Liste sauber bleibt
+const gleichAlt = GLEICH.filter((g) => !gleichGenutzt.has(gleichSchluessel(g.datei, g.zeile, g.art, g.nr)));
+if (gleichAlt.length) console.log('Hinweis: ' + gleichAlt.length + ' Einträge in tools/mutation-ablaeufe-gleichwertig.json passen auf keine Stelle mehr: ' + gleichAlt.map((g) => g.datei + ' „' + g.zeile.slice(0, 50) + '“').join('; '));
+if (process.env.MUT_LISTE === '1') { console.log(ALLE.length + ' mögliche Fehler (' + GLEICH.length + ' gleichwertige ausgenommen), Stichprobe ' + AUSWAHL.length + ':'); AUSWAHL.forEach((f) => console.log(f.datei + ':' + f.zeile + ' Sp. ' + f.spalte + ' Nr. ' + f.nr + '  ' + f.art + '  | ' + f.text.slice(0, 140))); process.exit(0); }
 
 // ---------- Temp-Kopie, Bauen, Testen ----------
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mut-ablauf-'));
@@ -117,9 +136,11 @@ for (const e of fs.readdirSync(ROOT)) {
   if (LINK.has(e)) { if (e !== '.git') fs.symlinkSync(path.join(ROOT, e), path.join(tmp, e)); continue; }
   fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true });
 }
-const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln)\.js$/.test(f)).sort()
+const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgang-pin|vorgaenge-app|vorgang-pin-dom|vorgang-wechsel-dom|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
+const NUR_TESTS = process.env.MUT_TESTS ? new Set(process.env.MUT_TESTS.split(',').map((x) => x.trim())) : null;
+const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => ABLAUF_TESTS.test(f) && (!NUR_TESTS || NUR_TESTS.has(f))).sort()
   // langsame zuerst starten (laufen parallel)
-  .sort((a, b) => { const L = ['test-zufallsreisen.js', 'test-weitergabe-rueckweg.js', 'test-grundregeln.js', 'test-kette-pflege.js']; const x = (t) => (L.indexOf(t) < 0 ? 99 : L.indexOf(t)); return x(a) - x(b); });
+  .sort((a, b) => { const L = ['test-ansicht-rs-leck.js', 'test-zufallsreisen.js', 'test-weitergabe-rueckweg.js', 'test-grundregeln.js', 'test-kette-pflege.js']; const x = (t) => (L.indexOf(t) < 0 ? 99 : L.indexOf(t)); return x(a) - x(b); });
 const bauen = () => { for (const env of [{}, { UMFANG: 'start' }, { VARIANTE: 'pflege' }]) execSync('node scripts/build.js', { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, env) }); };
 function testLauf(t) {
   return new Promise((res) => {
@@ -130,12 +151,29 @@ function testLauf(t) {
   });
 }
 const laufend = new Set();
-// Alle Tests, höchstens PARALLEL gleichzeitig; beim ersten roten Test werden die übrigen abgebrochen (Ergebnis steht fest)
+// Alle Tests, höchstens PARALLEL gleichzeitig; beim ersten roten Test werden die übrigen abgebrochen (Ergebnis steht fest).
+// Bestätigung allein: Ein roter Test läuft noch einmal ohne Last. Ist er dann grün, war er nur unter Last wackelig (feste Wartezeiten,
+// GitHub-Lauf 49222975327: test-kette-check.js im Grundlauf rot) – dann laufen die abgebrochenen Tests weiter. So zählt kein wackeliger
+// Test als „entdeckt“, und der Grundlauf bricht nicht grundlos ab.
 async function alleTests() {
-  const reihe = TESTS.slice(); let rot = null;
-  const arbeiter = async () => { while (reihe.length && !rot) { const r = await testLauf(reihe.shift()); if (r.rot && !rot) { rot = r; laufend.forEach((k) => k.kill('SIGKILL')); } } };
-  await Promise.all(Array.from({ length: PARALLEL }, arbeiter));
-  return rot;
+  const fertig = new Set();
+  for (let runde = 0; runde < 4; runde++) {
+    const reihe = TESTS.filter((t) => !fertig.has(t)); let rot = null;
+    const arbeiter = async () => {
+      while (reihe.length && !rot) {
+        const t = reihe.shift(), r = await testLauf(t);
+        if (rot) return; // von uns abgebrochen: nächste Runde
+        if (r.rot) { rot = r; laufend.forEach((k) => k.kill('SIGKILL')); } else fertig.add(t);
+      }
+    };
+    await Promise.all(Array.from({ length: PARALLEL }, arbeiter));
+    if (!rot) return null;
+    const b = await testLauf(rot.t);
+    if (b.rot) return b;
+    console.log('  Hinweis: ' + rot.t + ' war unter Last rot, allein grün – weiter');
+    fertig.add(rot.t);
+  }
+  return null;
 }
 
 (async () => {

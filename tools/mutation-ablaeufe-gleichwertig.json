@@ -1,0 +1,229 @@
+{
+ "hinweis": "Gleichwertige Fehler für tools/mutation-ablaeufe.js: nur mit Begründung (kein beobachtbarer Unterschied über die Oberfläche).",
+ "eintraege": [
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Osterformel, Korrekturterm g = floor((b - f + 1) / 3): für alle Jahre 2000–2099 (b = 20, f = 1) ergibt +0 und +1 denselben Wert 6; Fristen liegen in diesem Jahrhundert. Ostern 2023–2031 prüft test/test-kette-fristen.js gegen eine Tabelle."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "try { kopf(c); } catch (e) { meldung(IMP_FEHLER[e.art] || 'kw.imp.f.format'); return Promise.resolve(false); }",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Rückgabewert von start()/importStart wird nirgends ausgewertet (ausDateiEin, ausBild, nativOeffnen geben ihn nur weiter; die App ignoriert ihn). Sichtbar ist nur die Meldung, die unverändert bleibt."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "return Promise.resolve(true);",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Ende von start() (PIN-Abfrage gezeigt): Rückgabewert wird nirgends ausgewertet (siehe oben)."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var a = document.createElement('a'); a.href = url; a.download = name; a.hidden = true;",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Unsichtbarer Download-Link wird im selben Schritt angehängt, geklickt und wieder entfernt; ob er hidden ist, ist nie sichtbar."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (!ctx || !ctx.beratung() || !offen || fremd || !W()) return Promise.reject(Object.assign(new Error('technik'), { art: 'technik' }));",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 2,
+   "grund": "Schutzabfrage „!offen || fremd“: die Knöpfe zum Weitergeben gibt es nur bei geöffnetem eigenem Blatt (weitergabeZeichnen leert #kwBox bei fremd, schliessen leert #kwBox), über die Oberfläche nie erreichbar."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (!ctx || !doc || !Array.isArray(doc.abschnitte)) return false;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 1,
+   "grund": "Klient.zeigen bekommt nur geprüfte Blätter (Weitergabe.blattOk bzw. das in der App gebaute Musterschreiben), immer mit Liste abschnitte."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var d = e.target; if (!d || d.tagName !== 'DETAILS' || !d.closest('.zs-an')) return;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 1,
+   "grund": "Gesprächsansicht: gegenstueck() findet Zellen .zs-zelle nur innerhalb .zs-an (zeigen() baut sie dort und nimmt .zs-an nur weg, wenn neu gezeichnet wird); ohne .zs-an liefert es null, es passiert nichts."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (meta.tage > 0 && meta.bis && jetzt() >= meta.bis && !uhrVor()) { allesLoeschen(); return; }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "meta.tage ist nur 0, 30 oder 90 (tage() setzt nichts anderes); > 0 und > 1 sind gleich."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "let mfNr = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Zähler nur für eindeutige Kennungen der Datumsfelder (pp-mf-datum1, 2 …); Startwert ohne sichtbaren Unterschied."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const ohneRb = typeof BriefLesen !== 'undefined' && BriefLesen.ohneBelehrung ? BriefLesen.ohneBelehrung(opt.text || '') : false;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "BriefLesen und BriefLesen.ohneBelehrung sind in allen Fassungen eingebunden; der Zweig ohne sie wird nie erreicht."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const ohneRb = typeof BriefLesen !== 'undefined' && BriefLesen.ohneBelehrung ? BriefLesen.ohneBelehrung(opt.text || '') : false;",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Wie oben: Ersatzwert nur ohne BriefLesen, das es immer gibt."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (sperrRest() > 0) return false;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "sperrRest() liefert Millisekunden; > 0 und > 1 unterscheiden sich nur bei genau 1 ms Restzeit, nicht beobachtbar. Die Sperre selbst prüft test/test-kette-tresor.js [pin-sperre]."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (meta.fehl || meta.sperreBis) { meta.fehl = 0; meta.sperreBis = 0; fehlMem = 0; sperreMono = 0; if (bereit) speichern(); else setzen(SCHLUESSEL, JSON.stringify(meta)); }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "sperreBis = 1 (Zeitpunkt 1970): sperrRest() rechnet min(1 − jetzt, wartezeit(0) = 0) = 0, keine Wartezeit."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (meta.fehl || meta.sperreBis) { meta.fehl = 0; meta.sperreBis = 0; fehlMem = 0; sperreMono = 0; if (bereit) speichern(); else setzen(SCHLUESSEL, JSON.stringify(meta)); }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 3,
+   "grund": "sperreMono = 1 (Laufzeituhr): Restzeit 1 − mono() ist ab der ersten Millisekunde nach dem Start ≤ 0."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var w = wartezeit(meta.fehl); meta.sperreBis = w ? jetzt() + w : 0; sperreMono = w ? mono() + w : 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "Ohne Wartezeit sperreMono = 1 statt 0: Restzeit 1 − mono() ist sofort ≤ 0 (siehe oben)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "kette = v.then(function () { return true; }, function () { return true; });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Wert der Schreibkette wird nie gelesen (nur als Reihenfolge genutzt)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "kette = v.then(function () { return true; }, function () { return true; });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 1,
+   "grund": "Wie oben."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "return v.catch(function () { return false; });",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "v lehnt nur ab, wenn roh.set wirft; die Speicher der App (localStorage-Hülle, Capacitor Preferences) melden Fehler über den Rückruf (setzen löst dann mit false auf). Fehlerfall mit Rückruf prüft test/test-kette-tresor.js."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (n && !key && aktiv(c).id !== a) klarDatenSchreiben();",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Mit n > 0 schreibt der Fehler klarDatenSchreiben() auch bei PIN oder unverändertem offenen Vorgang: mit PIN entfernt es nur (klarAktiv() falsch, Klartext ist schon weg), ohne PIN schreibt es dieselben Daten noch einmal – wirkungsgleich."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "try { deutsch(de); } catch (e) { return false; }",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Gesprächsansicht: deutsch(ziel) ist die Render-Funktion der App mit lang = de und wirft nicht; der Ersatzwert wird nie erreicht."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "function adrMerk(url) { var h = 0x811c9dc5; for (var i = 0; i < url.length; i++) { h ^= url.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Fingerabdruck nur zum Wiedererkennen derselben Adresse; ohne das erste Zeichen kollidieren nur Adressen, die sich allein im ersten Zeichen unterscheiden – nativErlaubt lässt je Gerät nur ein Schema zu (Android content://, iOS file://), das erste Zeichen ist immer gleich."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const mo = new MutationObserver(() => { if (!geplant) { geplant = true; setTimeout(() => { geplant = false; beschrifte(); }, 0); } });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Nur die Verzögerung (0 statt 1 ms) des gebündelten Beschriftens der Tabellenzellen; Ergebnis gleich."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "var fotoWeg = function () { try { if (ui && ui.fotoWeg) ui.fotoWeg(); } catch (e) {} };",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "ui ist nach importInit immer gesetzt; fehlt ui.fotoWeg (Web), fängt try/catch den Aufruf ab – kein Unterschied."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "return alt.length && P.cancel ? P.cancel({ notifications: alt }) : null;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Ohne alte Mitteilungen ruft der Fehler cancel mit leerer Liste auf (wirkungslos); P.cancel gibt es im Mitteilungs-Plugin immer."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "if (!roh || typeof roh !== 'object') return null;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "eingabe(): null oder Text laufen mit dem Fehler weiter, scheitern aber sofort in eintragSauber an der fehlenden Art (null statt Eintrag) – gleiches Ergebnis „fehler“."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var det = $('kwAus'), box = $('kwAusBox'); if (!det || !box || !ctx || !W()) return;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 2,
+   "grund": "rsZeichnen läuft erst nach init (ctx gesetzt) und mit eingebundener Weitergabe (W() immer da); „!ctx && !W()“ und „!ctx || !W()“ sind dann beide falsch."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var api = { init: init, zeigen: zeigen, an: function () { return !!ctx && ctx.an(); } };",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Gespraech.an() wird in der App nirgends aufgerufen (nur init und zeigen)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!loeschen(c, id, jetzt())) return false; // auch gesperrte Vorgänge: ohne PIN (die App fragt vorher nach)",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Rückgabewert von tresor.loeschen wertet die App nicht aus (vgLoeschen prüft vorher, ob es den Vorgang gibt)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var w = wartezeit(sp.fehl); sp.bis = w ? jetzt() + w : 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Ohne Wartezeit sp.bis = 1 (Zeitpunkt 1970) statt 0: Restzeit max(0, 1 − jetzt) = 0, kein Unterschied."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "function monoton() { try { if (globalThis.performance && typeof globalThis.performance.now === 'function') return globalThis.performance.now(); } catch (e) {} return Date.now(); }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "performance.now gibt es in allen unterstützten WebViews und Browsern; beide Bedingungen sind dort wahr."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "var liste = id === 'fristliste' && j && Array.isArray(j.e) ? j.e : j;",
+   "art": "Vergleich umgekehrt (=== → !==)",
+   "nr": 0,
+   "grund": "Fristliste: zaehleFremd über das ganze Objekt { v, e } zählt dasselbe wie über e (v ist eine Zahl, fristenOk erlaubt nur v und e); für andere Teile ist j.e nicht vorhanden oder gleichwertig gezählt."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var knopfNr = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Zähler nur für eindeutige Kennungen der Knöpfe „Frist merken“; Startwert ohne sichtbaren Unterschied."
+  }
+ ]
+}
