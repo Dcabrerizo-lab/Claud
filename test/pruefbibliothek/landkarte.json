@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-14",
- "testdateien": 310,
+ "testdateien": 311,
  "ausgeliefert": [
   "start"
  ],
@@ -1742,6 +1742,7 @@
    "getestet": true,
    "tests": [
     "test/a11y.js",
+    "test/test-browser-engines.js",
     "test/test-design-weich.js"
    ]
   },
@@ -1793,6 +1794,7 @@
    "tests": [
     "test/a11y.js",
     "test/dom-test.js",
+    "test/test-browser-engines.js",
     "test/test-design-weich.js"
    ]
   },
@@ -6518,9 +6520,9 @@
    "tests": [
     "test/test-alt-webview.js",
     "test/test-browser-engines.js",
+    "test/test-kette-bild-klient.js",
     "test/test-kette-start.js",
-    "test/test-umfang-start-dom.js",
-    "test/test-weitergabe-rueckweg.js"
+    "test/test-umfang-start-dom.js"
    ]
   },
   {
@@ -6808,6 +6810,7 @@
     "test/test-ansicht-rs-leck.js",
     "test/test-antraege.js",
     "test/test-fristen-dom.js",
+    "test/test-kette-bild-ordner.js",
     "test/test-kette-ordner.js"
    ]
   },
@@ -8701,8 +8704,8 @@
     "test/test-bausteine-dom.js",
     "test/test-browser-engines.js",
     "test/test-fristen-dom.js",
-    "test/test-kette-brief.js",
-    "tools/freigabe/daten-test.js"
+    "test/test-kette-bild-ordner.js",
+    "test/test-kette-brief.js"
    ]
   },
   {
@@ -8720,8 +8723,8 @@
     "test/test-bausteine-dom.js",
     "test/test-browser-engines.js",
     "test/test-fristen-dom.js",
-    "test/test-kette-brief.js",
-    "tools/freigabe/daten-test.js"
+    "test/test-kette-bild-ordner.js",
+    "test/test-kette-brief.js"
    ]
   },
   {
