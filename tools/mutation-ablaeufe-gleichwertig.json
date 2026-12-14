@@ -175,6 +175,41 @@
    "art": "Bedingung vertauscht (|| → &&)",
    "nr": 0,
    "grund": "eingabe(): null oder Text laufen mit dem Fehler weiter, scheitern aber sofort in eintragSauber an der fehlenden Art (null statt Eintrag) – gleiches Ergebnis „fehler“."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var det = $('kwAus'), box = $('kwAusBox'); if (!det || !box || !ctx || !W()) return;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 2,
+   "grund": "rsZeichnen läuft erst nach init (ctx gesetzt) und mit eingebundener Weitergabe (W() immer da); „!ctx && !W()“ und „!ctx || !W()“ sind dann beide falsch."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var api = { init: init, zeigen: zeigen, an: function () { return !!ctx && ctx.an(); } };",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Gespraech.an() wird in der App nirgends aufgerufen (nur init und zeigen)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!loeschen(c, id, jetzt())) return false; // auch gesperrte Vorgänge: ohne PIN (die App fragt vorher nach)",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Rückgabewert von tresor.loeschen wertet die App nicht aus (vgLoeschen prüft vorher, ob es den Vorgang gibt)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var w = wartezeit(sp.fehl); sp.bis = w ? jetzt() + w : 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Ohne Wartezeit sp.bis = 1 (Zeitpunkt 1970) statt 0: Restzeit max(0, 1 − jetzt) = 0, kein Unterschied."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "function monoton() { try { if (globalThis.performance && typeof globalThis.performance.now === 'function') return globalThis.performance.now(); } catch (e) {} return Date.now(); }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "performance.now gibt es in allen unterstützten WebViews und Browsern; beide Bedingungen sind dort wahr."
   }
  ]
 }

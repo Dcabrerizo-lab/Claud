@@ -199,6 +199,21 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
     ck('[kette-profi-teile] Start: mit 2 Fristen Gruppe „Fristen“ mit 2 Haken', !!st.$('kbFristen') && new Set(fh()).size === 2, fh().length);
     { const inh = st.w.Klient.inhaltFuerWeitergabe();
       ck('[kette-profi-teile] Start: gewählte Fristen gehen als Daten mit (Auswahl, 2 Fristen)', inh && inh.typ === 'auswahl' && inh.fristen && inh.fristen.e.length === 2 && inh.fristen.e.every((x) => typeof x.id === 'string' && !x.erledigt), inh && inh.fristen); }
+    // [kette-profi-fehler-meldung] Weitergeben scheitert: Meldung je Ursache (zu viel Inhalt, nicht weitergebbar, technisch) – nachgestellt
+    // über die Weitergabe-Schnittstelle (Überlebende klient.js:279, :288: die Ursache wurde nicht ausgewertet)
+    {
+      const W0 = st.w.Weitergabe.packen;
+      for (const [art, key] of [['zuGross', 'kw.f.zuGross'], ['schema', 'kw.f.schema'], ['technik', 'kw.f.technik'], ['unbekannt', 'kw.f.technik']]) {
+        st.w.Weitergabe.packen = () => Promise.reject(Object.assign(new Error(art), { art }));
+        for (const fn of ['dateiTeilen', 'qrZeigen']) {
+          st.$('kwMsg').textContent = '';
+          await st.w.Klient[fn]();
+          ck('[kette-profi-fehler-meldung] Start: ' + fn + ' bei „' + art + '“ → „' + DS[key] + '“', st.$('kwMsg').textContent === DS[key], st.$('kwMsg').textContent);
+        }
+      }
+      st.w.Weitergabe.packen = W0;
+    }
+    ck('[kette-profi-teile] Start: mit Inhalt kein Hinweis „nichts zum Zusammenstellen“', !st.$('kbWahl').textContent.includes(DS['kb.nichts']));
     haken().forEach((c) => setze(c, false)); await K.warte(20);
     ck('[kette-profi-knoepfe] Start: alles abgewählt → leeres Blatt mit Hinweis, Drucken und Teilen aus', kn() === 'aus/aus' && !!st.$('kbSeite').querySelector('.kb-leer') && !st.$('kbSeite').querySelector('.kb-abschnitt'), kn());
     const druck0 = st.aus.druck; st.$('kbDruck').click(); await K.warte(30);

@@ -61,6 +61,17 @@ const DE = I18N.de;
     (await Kl.ordnerDa({ readdir: async () => ({ files: ['Inbox'] }) }, 'D', 'Inbox')) && (await Kl.ordnerDa({ readdir: async () => ({ files: [{ name: 'Inbox' }] }) }, 'D', 'Inbox')) &&
     (await Kl.ordnerDa({ readdir: async () => ({ files: [{ name: 'Inbox', type: 'directory' }] }) }, 'D', 'Inbox')) && !(await Kl.ordnerDa({ readdir: async () => ({ files: [{ name: 'Inbox', type: 'file' }] }) }, 'D', 'Inbox')) &&
     !(await Kl.ordnerDa({ readdir: async () => ({ files: [{ name: 'Andere', type: 'directory' }, 'Inbox2'] }) }, 'D', 'Inbox')) && !(await Kl.ordnerDa({ readdir: async () => ({}) }, 'D', 'Inbox')) && !(await Kl.ordnerDa({ readdir: async () => null }, 'D', 'Inbox')));
+  // ---------- A2) App-Cache: Reste vom Teilen (.solo, PDF, Seitenbilder, CSV mit festen Namen) – nichts anderes ----------
+  {
+    const RESTE = ['SoLo-Vorgang.solo', 'Brief.PDF', 'solo-pdfseite-3.jpg', 'Haushaltsbuch-2026-12-14.csv', 'Schulden-2026-01-02.csv', 'SoLo-Statistik-2026.csv', 'SoLo-Statistik-Geraet-2026-12.json', 'Belege-2026.csv'];
+    const BLEIBT = ['foto.jpg', 'Haushaltsbuch.csv', 'notiz.txt', 'solo-pdfseite-x.jpg', 'Belege-26.csv', 'WebView', 'a.solo.bak'];
+    const log = [];
+    const fsC = { readdir: async ({ path, directory }) => ({ files: RESTE.slice(0, 4).map((name) => ({ name, type: 'file' })).concat(RESTE.slice(4), BLEIBT.map((name) => ({ name, type: 'file' })), [{ name: 'ordner.solo', type: 'directory' }]) }),
+      deleteFile: async ({ path, directory }) => { log.push(directory + ':' + path); } };
+    const n = await Kl.cacheAufraeumen(fsC);
+    ck('[kl-cache] genau die Reste vom Teilen gelöscht (8), andere Dateien und Ordner bleiben', n === 8 && JSON.stringify(log.slice().sort()) === JSON.stringify(RESTE.map((x) => 'CACHE:' + x).sort()), log);
+    ck('[kl-cache] ohne Plugin oder bei Lesefehler: 0, kein Absturz', (await Kl.cacheAufraeumen(null)) === 0 && (await Kl.cacheAufraeumen({ readdir: async () => { throw new Error('x'); }, deleteFile: async () => {} })) === 0 && (await Kl.cacheAufraeumen({ readdir: async () => ({}), deleteFile: async () => {} })) === 0);
+  }
   s.w.close();
 
   // ---------- B) Name beim Weitergeben an die Beratung ----------
