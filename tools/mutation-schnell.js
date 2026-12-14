@@ -7,6 +7,7 @@
 // Aufruf: MUT_DATEI=erweiterungen/vorschau.js MUT_TESTS=test-kette-pflege.js[,…] node tools/mutation-schnell.js
 //   MUT_ZEILEN=100-400   nur diese Zeilen    MUT_PARALLEL=2    Fehler gleichzeitig    MUT_ZEIT=120 Zeitlimit je Test in s
 //   MUT_AUS=datei.txt    Überlebende zusätzlich in diese Datei
+//   MUT_STELLEN=liste.txt  nur diese Stellen (je Zeile „datei:zeile:spalte“ oder „datei:zeile“ = alle Fehler der Zeile; z. B. Überlebende eines früheren Laufs)
 // Vorher bauen: node scripts/build.js && UMFANG=start node scripts/build.js && VARIANTE=pflege node scripts/build.js
 'use strict';
 const fs = require('fs');
@@ -26,10 +27,12 @@ const [VON, BIS] = (process.env.MUT_ZEILEN || '1-999999').split('-').map(Number)
 const liste = execFileSync(process.execPath, [path.join(__dirname, 'mutation-ablaeufe.js')], { cwd: ROOT, env: Object.assign({}, process.env, { MUT_LISTE: '1', MUT_ANZAHL: '0', MUT_NUR: '' }), maxBuffer: 64 << 20 }).toString();
 const re = /^(\S+):(\d+) Sp\. (\d+) Nr\. (\d+) {2}(.+?) {2}\| /;
 const quelle = fs.readFileSync(path.join(ROOT, DATEI), 'utf8').split('\n');
+const STELLEN = process.env.MUT_STELLEN ? new Set(fs.readFileSync(process.env.MUT_STELLEN, 'utf8').split('\n').map((z) => (z.match(/^\S+?:\d+(:\d+)?/) || [''])[0]).filter(Boolean)) : null;
 const fehler = [];
 for (const z of liste.split('\n')) {
   const m = re.exec(z); if (!m || m[1] !== DATEI) continue;
   const zeile = +m[2], spalte = +m[3]; if (zeile < VON || zeile > BIS) continue;
+  if (STELLEN && !STELLEN.has(DATEI + ':' + zeile + ':' + spalte) && !STELLEN.has(DATEI + ':' + zeile)) continue;
   fehler.push({ zeile, spalte, art: m[5] });
 }
 // alt/neu wie in mutation-ablaeufe.js rekonstruieren
