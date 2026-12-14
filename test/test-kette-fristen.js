@@ -103,6 +103,7 @@ function refRechne(e) {
     const m = /var FristenOrdner = \(function \(\) \{[\s\S]*?\n\}\)\(\);/.exec(roh);
     const Fd = new JSDOM('<!doctype html><body><div id="friListe"></div><button id="friPushBtn" hidden></button><p id="friPushWeb"></p><p id="friPushMsg"></p></body>', { runScripts: 'outside-only' });
     Fd.window.eval(m[0] + '\n;window.FristenOrdner = FristenOrdner;');
+    const abgesagt = [];
     const FO = Fd.window.FristenOrdner, roh2 = { 'lotse.fristPush': '1', 'lotse.fristPushTage': JSON.stringify({ zu: ['2099-01-20'] }) }, plan = [];
     const heute = isoU(new Date()), in10 = plus(heute, 10), in12 = plus(heute, 12), in15 = plus(heute, 15), in20 = plus(heute, 20);
     const liste = (e) => JSON.stringify({ v: 1, e });
@@ -114,11 +115,14 @@ function refRechne(e) {
     ];
     FO.speicherOrt({ laden: (cb) => cb(liste([{ id: 'y1', art: 'eigen', titel: 'Aktiv', basis: { fest: in15 }, bis: in15, quelle: 'hand', neu: 1 }, { id: 'y2', art: 'eigen', titel: 'Aktiv erledigt', basis: { fest: in20 }, bis: in20, quelle: 'hand', neu: 1, erledigt: heute }])), schreiben: (t, cb) => cb(null) });
     FO.init({ t: (k, p) => k + (p ? JSON.stringify(p) : ''), lang: () => 'de', datum: () => '', roh: { get: (k, cb) => cb(roh2[k] == null ? null : roh2[k]), set: (k, v) => { roh2[k] = v; }, remove: (k) => { delete roh2[k]; } },
-      geraetAlle: () => vg, alle: () => vg, mitteilung: () => ({ checkPermissions: () => Promise.resolve({ display: 'granted' }), requestPermissions: () => Promise.resolve({ display: 'granted' }), schedule: (o) => { plan.push(...o.notifications); return Promise.resolve(); }, cancel: () => Promise.resolve(), getPending: () => Promise.resolve({ notifications: [] }), createChannel: () => Promise.resolve() }) });
+      geraetAlle: () => vg, alle: () => vg, mitteilung: () => ({ checkPermissions: () => Promise.resolve({ display: 'granted' }), requestPermissions: () => Promise.resolve({ display: 'granted' }), schedule: (o) => { plan.push(...o.notifications); return Promise.resolve(); }, cancel: (o) => { abgesagt.push(...((o && o.notifications) || []).map((x) => x.id)); return Promise.resolve(); }, getPending: () => Promise.resolve({ notifications: [{ id: 20990101 }, { id: 20990102 }] }), createChannel: () => Promise.resolve() }) });
     await K.bis(() => plan.length > 0, 3000); await K.warte(300);
     const tage = plan.map((x) => { const d = String(x.id); return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6); });
     const soll = [in10, in15, '2099-01-20'].flatMap((b) => [7, 2, 0].map((k) => plus(b, -k))).filter((tg, i, a) => tg > heute && a.indexOf(tg) === i).sort();
     ck('[fri-push] App: Erinnerungen für offene Fristen aller Vorgänge (auch gesperrte), nie für erledigte', JSON.stringify(tage.slice().sort()) === JSON.stringify(soll), { tage, soll });
+    ck('[fri-push] App: jede Mitteilung am Tag um 9:00:00 Uhr, Kanal „fristen“, Titel und Text gesetzt', plan.length > 0 && plan.every((x) => { const d = x.schedule && x.schedule.at; const tg = String(x.id); return d instanceof Fd.window.Date || d instanceof Date ? (d.getHours() === 9 && d.getMinutes() === 0 && d.getSeconds() === 0 && d.getFullYear() + zwei(d.getMonth() + 1) + zwei(d.getDate()) === tg && x.channelId === 'fristen' && x.title === 'fri.push.titel' && /fri\.push\.mehr/.test(x.body)) : false; }), plan.slice(0, 2).map((x) => [x.id, String(x.schedule && x.schedule.at), x.channelId]));
+    ck('[fri-push] App: alte geplante Mitteilungen vorher abgesagt (alle, mit ihren Nummern)', JSON.stringify(abgesagt.slice(0, 2)) === '[20990101,20990102]', abgesagt);
+    ck('[fri-push] App: ungenaue Zeit erlaubt (kein exakter Wecker), auch im Ruhezustand', plan.every((x) => x.isExactNotification === false && x.schedule.allowWhileIdle === true));
     ck('[fri-push] App: Enddaten offener Fristen je Vorgang gemerkt (ohne erledigte), gesperrter Vorgang behält seine', (() => { const c = JSON.parse(roh2['lotse.fristPushTage'] || '{}'); return JSON.stringify(c.b) === JSON.stringify([in10]) && JSON.stringify(c.zu) === JSON.stringify(['2099-01-20']) && JSON.stringify(c.c) === '[]'; })(), roh2['lotse.fristPushTage']);
     Fd.window.close();
   }

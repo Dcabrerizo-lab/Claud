@@ -279,6 +279,31 @@ fall('Auswahl mit kaputten Fristen', AU(BL(), { fristen: { v: 1, e: 'x' } }), fa
   check('[wg-nativ-ohne] keine Skriptfehler', s.errors.length === 0, s.errors);
   s.w.close();
 
+  // ---------- [wg-herkunft] Hinweis „ausgefüllt auf …“: nur bei anderer Sprache, von Ratsuchenden oder fremder Schrift ----------
+  // Ganzer Vorgang ohne „von“ (Beratung → Ratsuchende), Sprache je Fall; beim Empfänger (Start, ohne Lizenz) über „Datei öffnen“ eingelesen.
+  for (const [l, soll, von] of [['ar', true], ['de', false], [null, false], ['de', true, 'rs']]) {
+    const mem = { 'lotse.ack': '1' };
+    const R = K.seite(mem, { fassung: 'start' });
+    await K.warte(60);
+    K.nav(R, 'ordner'); await K.warte(30);
+    const cv2 = W.codeVorschlag();
+    const inhalt = Object.assign({ s: 1, typ: 'vorgang', name: 'Fam', datum: '2026-12-14', daten: { 'lotse.state': J({ s: { adults: 1, miete: 480 } }) } }, l ? { l } : {}, von ? { von } : {});
+    const text = W.datei(await W.packen(inhalt, cv2));
+    await R.w.Weitergabe.ausDateiEin({ size: text.length, text: () => Promise.resolve(text) });
+    await K.bis(() => R.$('kwImpPin'), 4000);
+    if (R.$('kwImpPin')) { R.$('kwImpPin').value = cv2; R.$('kwImpPinOk').click(); }
+    await K.bis(() => R.$('kwImpSpeichern'), 8000);
+    if (R.$('kwImpSpeichern')) R.$('kwImpSpeichern').click();
+    await K.bis(() => R.$('kwImpOk'), 4000);
+    const gespeichert = !!R.$('kwImpOk');
+    if (R.$('kwImpOeffnen')) R.$('kwImpOeffnen').click();
+    await K.warte(400);
+    const hk = mem['lotse.herkunft'];
+    check('[wg-herkunft] Vorgang mit Sprache ' + l + (von ? ' von Ratsuchenden' : '') + ': Herkunfts-Hinweis ' + (soll ? 'gemerkt (Sprache ' + l + ')' : 'nicht gemerkt'), gespeichert && (soll ? !!hk && JSON.stringify(JSON.parse(hk)) === JSON.stringify({ v: 1, von: von || null, l, datum: '2026-12-14', fremd: [] }) : !hk), [gespeichert, hk, R.$('kwImpMsg') && R.$('kwImpMsg').textContent]);
+    check('[wg-herkunft] Sprache ' + l + ': Angaben übernommen, keine Skriptfehler', /"miete":480/.test(mem['lotse.state'] || '') && R.errors.length === 0, [mem['lotse.state'], R.errors]);
+    R.w.close();
+  }
+
   console.log(fehl ? fehl + ' von ' + n + ' Prüfungen [wg-schema] fehlgeschlagen' : 'OK [wg-schema]: ' + n + ' Prüfungen');
   process.exit(fehl ? 1 : 0);
 })().catch((e) => { console.log('FAIL [wg-schema] Abbruch: ' + (e && e.stack || e)); process.exit(1); });

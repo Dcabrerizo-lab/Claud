@@ -147,6 +147,27 @@
    "art": "Wert vertauscht (0 → 1)",
    "nr": 0,
    "grund": "Fingerabdruck nur zum Wiedererkennen derselben Adresse; ohne das erste Zeichen kollidieren nur Adressen, die sich allein im ersten Zeichen unterscheiden – nativErlaubt lässt je Gerät nur ein Schema zu (Android content://, iOS file://), das erste Zeichen ist immer gleich."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const mo = new MutationObserver(() => { if (!geplant) { geplant = true; setTimeout(() => { geplant = false; beschrifte(); }, 0); } });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Nur die Verzögerung (0 statt 1 ms) des gebündelten Beschriftens der Tabellenzellen; Ergebnis gleich."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "var fotoWeg = function () { try { if (ui && ui.fotoWeg) ui.fotoWeg(); } catch (e) {} };",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "ui ist nach importInit immer gesetzt; fehlt ui.fotoWeg (Web), fängt try/catch den Aufruf ab – kein Unterschied."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "return alt.length && P.cancel ? P.cancel({ notifications: alt }) : null;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Ohne alte Mitteilungen ruft der Fehler cancel mit leerer Liste auf (wirkungslos); P.cancel gibt es im Mitteilungs-Plugin immer."
   }
  ]
 }
