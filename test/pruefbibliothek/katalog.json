@@ -4026,7 +4026,8 @@
     "test/test-weitergabe-schema.js",
     "test/test-kette-klient.js",
     "test/test-kette-monatsfrist.js",
-    "test/test-kette-tresor.js"
+    "test/test-kette-tresor.js",
+    "test/test-kette-leeren.js"
    ],
    "fassungen": [
     "voll",

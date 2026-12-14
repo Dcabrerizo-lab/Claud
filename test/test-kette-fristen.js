@@ -136,7 +136,8 @@ function refRechne(e) {
     const heute = isoU(new Date());
     const mem3 = { 'lotse.ack': '1', 'lotse.fristliste': JSON.stringify({ v: 1, e: [
       { id: 'k1', art: 'frist', tk: 'el.ks.titel', titel: 'Request to lower your housing costs', basis: { fest: plus(heute, 40) }, quelle: 'kostensenkung', neu: 3 },
-      { id: 'w1', art: 'wid', stelle: 'jc', basis: { datum: plus(heute, -3) }, quelle: 'bescheid', neu: 2 }] }) };
+      { id: 'w1', art: 'wid', stelle: 'jc', basis: { datum: plus(heute, -3) }, quelle: 'bescheid', neu: 2 },
+      { id: 'm1', art: 'mit', stelle: 'jc', basis: { datum: plus(heute, -3), frist: '2W' }, quelle: 'brief', neu: 1 }] }) };
     const s3 = K.seite(mem3, { fassung: 'start' });
     await K.warte(60);
     K.nav(s3, 'ordner'); await K.warte(30);
@@ -158,6 +159,20 @@ function refRechne(e) {
       await K.warte(50);
       const e = JSON.parse(mem3['lotse.fristliste']).e.find((x) => x.id === 'w1');
       ck('[fri-aendern] neues Briefdatum gespeichert und neu gerechnet (4. Tag + 1 Monat, Werktag)', e && e.basis.datum === plus(heute, -10) && e.bis === refRechne({ art: 'wid', basis: { datum: plus(heute, -10) } }).bis, e);
+    }
+    {
+      // Mitwirkung, gerechnet ab Briefdatum („ungefähr“): „Datum ändern“ fragt „bekommen am“, Feld leer (nie das Enddatum vorbelegt)
+      const am = s3.$('fri-m1'), km = am && K.knopf(am, DE['fri.aendern']);
+      if (km) km.click();
+      const fm = am && am.querySelector('form'), im = fm && fm.querySelector('input');
+      ck('[fri-aendern] Mitwirkung ab Briefdatum: Feld „bekommen am“ leer, nicht das Enddatum', !!im && im.value === '' && fm.querySelector('label').textContent === DE['fri.feld.erhalten'], im && [im.value, fm.querySelector('label').textContent]);
+      // Eigene Frist (fester Tag): Feld mit dem Tag vorbelegt
+      const e0 = { id: 'e1', art: 'eigen', titel: 'Eigene', basis: {}, bis: plus(heute, 9) };
+      const ok = s3.w.FristenOrdner.hinzu({ art: 'eigen', titel: 'Eigene Frist', basis: { fest: plus(heute, 9) }, quelle: 'hand' }); await K.warte(30);
+      const ae = [...s3.d.querySelectorAll('#friListe article')].find((x) => /Eigene Frist/.test(x.textContent));
+      const ke = ae && K.knopf(ae, DE['fri.aendern']); if (ke) ke.click();
+      const ie = ae && ae.querySelector('form input');
+      ck('[fri-aendern] eigene Frist: Feld mit dem festen Tag vorbelegt', ok === 'neu' && !!ie && ie.value === plus(heute, 9), [ok, ie && ie.value, e0.id]);
     }
     ck('[kette-fristen] keine Skriptfehler (Oberfläche)', s3.errors.length === 0, s3.errors);
     s3.w.close();

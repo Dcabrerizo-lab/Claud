@@ -140,6 +140,13 @@
    "art": "Wert vertauscht (false → true)",
    "nr": 0,
    "grund": "Gesprächsansicht: deutsch(ziel) ist die Render-Funktion der App mit lang = de und wirft nicht; der Ersatzwert wird nie erreicht."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "function adrMerk(url) { var h = 0x811c9dc5; for (var i = 0; i < url.length; i++) { h ^= url.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Fingerabdruck nur zum Wiedererkennen derselben Adresse; ohne das erste Zeichen kollidieren nur Adressen, die sich allein im ersten Zeichen unterscheiden – nativErlaubt lässt je Gerät nur ein Schema zu (Android content://, iOS file://), das erste Zeichen ist immer gleich."
   }
  ]
 }

@@ -84,6 +84,7 @@ node test/test-weitergabe-schema.js
 node test/test-kette-klient.js
 node test/test-kette-monatsfrist.js
 node test/test-kette-tresor.js
+node test/test-kette-leeren.js
 node test/test-kette-start.js
 node test/test-kette-brief-felder.js
 node test/test-pflege-start.js start
