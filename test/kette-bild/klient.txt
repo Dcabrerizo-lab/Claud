@@ -12514,3 +12514,46 @@
 @@ 15 -1 +1
 -         "Als Erstes: Wohngeld und Kinderzuschlag oder Grundsicherungsgeld beantragen."
 +         "Als Erstes: Wohnberechtigungsschein beantragen. Beim Wohnungsamt deiner Gemeinde oder Stadt."
+=== gesperrt 1: gesperrten Vorgang gewählt ⟦vg⟧
+@@ 1 -0 +12
++ div.field.kb-vg
++   label
++     "Vorgang"
++   select#kbVorgang ="637aa07ee1ea"
++   div.kb-pin
++     label
++       "PIN dieses Vorgangs"
++     input#kbPin =""
++     button#kbPinOk.btn.ghost.klein
++       "Öffnen"
++     p#kbPinMsg.msg role="status"
++ p#kbVgMsg.msg role="status"
+=== gesperrt 2: falsche PIN ⟦vg⟧
+@@ 4 -8 +2
+-   select#kbVorgang ="637aa07ee1ea"
+-   div.kb-pin
+-     label
+-       "PIN dieses Vorgangs"
+-     input#kbPin =""
+-     button#kbPinOk.btn.ghost.klein
+-       "Öffnen"
+-     p#kbPinMsg.msg role="status"
++   select#kbVorgang ="f23dc7396d0d"
++   div.kb-pin [versteckt]
+@@ 13 -0 +1
++   "PIN falsch. Dieser Vorgang kann nicht verwendet werden."
+=== gesperrt 3: richtige PIN ⟦seite⟧
+@@ 81 -1 +1
+-         "Das bringst du mit – bis 08.01.2027"
++         "Das bringst du mit"
+@@ 142 -10 +0
+-   section.kb-abschnitt data-teil="fristen"
+-     div.kb-h.kb-zeile
+-       h3 lang="de" dir="ltr"
+-         "Deine Fristen"
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
+-         "• Widerspruch gegen den Bescheid (Jobcenter): Di., 05.01.2027"
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
+-         "• Kontoauszüge kopieren: Mi., 20.01.2027"

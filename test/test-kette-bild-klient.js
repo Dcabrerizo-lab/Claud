@@ -129,11 +129,56 @@ async function beratung(ref, lic, name, state) {
   A.w.close();
 }
 
+// Klient-Blatt aus einem anderen, per PIN gesperrten Vorgang: falsche PIN → Meldung, Auswahl zurück; richtige PIN → Inhalt dieses Vorgangs
+async function gesperrt(ref, lic) {
+  const DEU = require('../dist/i18n.js').de;
+  const mem = { 'lotse.ack': '1' };
+  const A = H.starte('solo-start.html', { mem, lizenz: lic, crypto: TL.webcrypto }); await warte(80);
+  const { $ } = A;
+  A.w.__solo.lang('de');
+  await TL.lizenzEinlesen(A.w, lic.gueltig);
+  nav(A, 'einst'); if ($('beratungBtn') && $('beratungBtn').getAttribute('aria-checked') !== 'true') A.klick($('beratungBtn'));
+  nav(A, 'ordner'); await warte(10);
+  const anlegen = (name) => { if (!$('vgNameNeu')) A.klick($('vgPlus')); $('vgNameNeu').value = name; $('vgNeuForm').dispatchEvent(new A.w.Event('submit', { bubbles: true, cancelable: true })); };
+  anlegen('Geheim'); await warte(30); A.w.__solo.set(RENTE); await warte(600);
+  anlegen('Offen'); await warte(30); A.w.__solo.set(FAMILIE); await warte(600);
+  nav(A, 'ordner'); await warte(10);
+  if ($('vgBearb') && $('vgBearb').getAttribute('aria-pressed') !== 'true') A.klick($('vgBearb'));
+  const zg = A.d.querySelector('#setHaushalte [data-vg-name="Geheim"]'), li = zg && zg.closest('li');
+  const sp = li && [...li.querySelectorAll('button')].find((b) => b.textContent.trim() === DEU['vgp.sperren']);
+  if (!sp) { check('[kette-bild-klient] gesperrt: Knopf „sperren“ beim Vorgang', false, A.txt('setHaushalte').slice(0, 300)); A.w.close(); return; }
+  A.klick(sp); await warte(10);
+  $('vgGPin').value = '482913'; $('vgGPin2').value = '482913'; if ($('vgGKurz')) $('vgGKurz').value = '';
+  $('vgGForm').dispatchEvent(new A.w.Event('submit', { bubbles: true, cancelable: true }));
+  await H.bis(() => !$('vgGForm'), 15000);
+  nav(A, 'start'); A.klick($('goLeistungen')); await warte(20);
+  A.klick($('kbOpen')); await warte(20);
+  const sel = $('kbVorgang');
+  check('[kette-bild-klient] gesperrt: Auswahl des Vorgangs im Blatt, gesperrter ohne Namen', sel && [...sel.options].some((o) => o.getAttribute('data-gesperrt') === '1' && !/Geheim/.test(o.textContent)), sel && [...sel.options].map((o) => o.textContent));
+  if (!sel) { A.w.close(); return; }
+  const g = [...sel.options].find((o) => o.getAttribute('data-gesperrt') === '1');
+  sel.value = g.value; sel.dispatchEvent(new A.w.Event('change', { bubbles: true })); await warte(10);
+  ref.schritt('gesperrt 1: gesperrten Vorgang gewählt', bild(A.d.querySelector('#klientBlatt .kb-vg')) + '\n' + bild($('kbVgMsg')), 'vg');
+  check('[kette-bild-klient] gesperrt: PIN-Feld erscheint', !A.d.querySelector('#klientBlatt .kb-pin').hidden);
+  $('kbPin').value = '000000'; A.klick($('kbPinOk'));
+  await H.bis(() => A.txt('kbVgMsg') !== '', 15000); await warte(10);
+  ref.schritt('gesperrt 2: falsche PIN', bild(A.d.querySelector('#klientBlatt .kb-vg')) + '\n' + bild($('kbVgMsg')), 'vg');
+  check('[kette-bild-klient] gesperrt: falsche PIN → Meldung, PIN-Feld zu, Auswahl zurück auf den offenen Vorgang, Feld geleert', A.txt('kbVgMsg') === DEU['kb.pinFalsch'] && A.txt('kbPinMsg') === DEU['kb.pinFalsch'] && A.d.querySelector('#klientBlatt .kb-pin').hidden && sel.value !== g.value && $('kbPin').value === '', [A.txt('kbVgMsg'), sel.value === g.value]);
+  sel.value = g.value; sel.dispatchEvent(new A.w.Event('change', { bubbles: true })); await warte(10);
+  $('kbPin').value = '482913'; A.klick($('kbPinOk'));
+  await H.bis(() => A.d.querySelector('#klientBlatt .kb-pin').hidden, 40000); await warte(10);
+  ref.schritt('gesperrt 3: richtige PIN', bild($('kbSeite')), 'seite');
+  check('[kette-bild-klient] gesperrt: richtige PIN → Blatt mit dem Inhalt des gesperrten Vorgangs (Rente: Grundsicherung im Alter)', /Grundsicherung im Alter/.test(A.txt('kbSeite')) && !/Kinderzuschlag/.test(A.txt('kbSeite')), A.txt('kbSeite').slice(0, 300));
+  check('[kette-bild-klient] gesperrt: keine Skriptfehler', !A.errors.length, A.errors);
+  A.w.close();
+}
+
 (async () => {
   const lic = await TL.testLizenzen();
   const ref = H.referenz('klient');
   await beratung(ref, lic, 'familie', FAMILIE);
   await beratung(ref, lic, 'rente', RENTE);
+  await gesperrt(ref, lic);
   ref.pruefe(check);
   ende();
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });
