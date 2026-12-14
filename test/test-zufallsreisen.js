@@ -144,7 +144,7 @@ async function reise(f, seed, L) {
         const el = n.parentElement, l2 = el.closest('[lang]');
         if (l2 && l2.getAttribute('lang') === 'de') continue; // bewusst deutsch (Brief ans Amt, Amtsbegriffe-Liste)
         if (!sichtbar(el)) continue;
-        fund('R4 deutscher Rest', '„' + t.slice(0, 80) + '“ (Schlüssel ' + DEW.get(t) + ') in Sprache ' + lang); break;
+        fund('R4 deutscher Rest', '„' + t.slice(0, 80) + '“ (Schlüssel ' + DEW.get(t) + ') in Sprache ' + lang + ' bei #' + ((el.closest('[id]') || {}).id || '?')); break;
       }
     }
     // R2/R3 Daten

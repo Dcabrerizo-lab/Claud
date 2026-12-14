@@ -873,6 +873,7 @@
     var sicht = function (ansicht, f) { if (rest && aktAnsicht !== ansicht) rest.push(f); else f(); };
     var app = $('app');
     if (window.DeNetz) DeNetz.sprache(); // alte Übersetzungen vergessen
+    if (typeof undoTextFn === 'function' && $('undoBar') && !$('undoBar').hidden) $('undoText').textContent = undoTextFn(); // offene Rückgängig-Leiste in der neuen Sprache
     if (window.NurDeutsch) window.NurDeutsch.sprache(); // deutsche Blöcke nach dem Neuzeichnen neu auszeichnen
     app.setAttribute('lang', lang);
     document.documentElement.setAttribute('lang', lang);
@@ -1034,9 +1035,9 @@
     if (war) { clearTimeout(saveTimer); saveTimer = null; }
     tresor.loeschen(id);
     if (war) vgNeuLaden(); else vgRender();
-    var ok = v.name ? t('l.okEins', { name: v.name }) : t('l.okOhne');
+    var okText = function () { return v.name ? t('l.okEins', { name: v.name }) : t('l.okOhne'); }, ok = okText();
     if (msgEl) msgEl.textContent = ok;
-    undoZeigen(ok, function () {
+    undoZeigen(okText, function () {
       clearTimeout(saveTimer); saveTimer = null;
       if (!tresor.zurueck(sicher)) return;
       vgNeuLaden();
@@ -1047,7 +1048,10 @@
   var undoFn = null, undoTimer = null;
   function undoWeg() { clearTimeout(undoTimer); undoFn = null; $('undoBar').hidden = true; }
   function undoUhr() { clearTimeout(undoTimer); undoTimer = setTimeout(function () { if (!$('undoBar').contains(document.activeElement)) undoWeg(); }, VAR_PFLEGE ? 30000 : 10000); } // Pflege-Variante: 30 s (WCAG 2.2.1, langsame Leser)
-  function undoZeigen(text, fn) { undoFn = fn; $('undoText').textContent = text; $('undoBar').hidden = false; undoUhr(); }
+  // text: fertiger Text oder Funktion, die ihn in der aktuellen Sprache liefert (Sprachwechsel bei offener Leiste: neu beschriften, applyLang;
+  // Fund Zufallsreise 14.12.2026, Startwert 47516: „Der Vorgang ist gelöscht.“ blieb nach dem Wechsel auf Dari deutsch)
+  var undoTextFn = null;
+  function undoZeigen(text, fn) { undoFn = fn; undoTextFn = typeof text === 'function' ? text : null; $('undoText').textContent = undoTextFn ? undoTextFn() : text; $('undoBar').hidden = false; undoUhr(); }
   $('undoBtn').addEventListener('click', function () { var f = undoFn; undoWeg(); if (f) f(); });
   $('undoBar').addEventListener('focusout', undoUhr);
   // Rückfrage vor dem Löschen: dieselbe klare Aussage, „Abbrechen“ als Hauptknopf, „Ja, endgültig löschen“ rot

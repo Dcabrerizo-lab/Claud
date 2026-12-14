@@ -326,6 +326,35 @@ async function sprachen() {
   }
 }
 
+// [sprache-rest-undo] Fehlerart „Text, der bei einem Ereignis einmal gesetzt und beim Sprachwechsel nicht neu beschriftet wird“
+// (Fund Zufallsreise 14.12.2026, Startwert 47516: „Der Vorgang ist gelöscht.“ blieb nach dem Wechsel auf Dari/Arabisch deutsch).
+// Vorgang löschen, „Rückgängig“-Leiste offen, Sprache zweimal wechseln: Leiste in der neuen Sprache; „Rückgängig“ wirkt weiter.
+async function undoSprache() {
+  for (const fassung of [undefined, 'start']) {
+    const F = ' (' + (fassung || 'voll') + ')';
+    const mem = { 'lotse.ack': '1' };
+    const s = await oeffne(mem, { fassung, lizenz: true });
+    K.nav(s, 'ordner');
+    K.anlegen(s, 'Familie Ü'); K.anlegen(s, 'Zweiter'); await K.warte(30);
+    K.bearbeiten(s);
+    K.knopf(K.zeile(s, 'Zweiter'), DE['vg.loeschen']).click(); s.$('loeschJa').click();
+    await K.warte(30);
+    ck('[sprache-rest-undo] gelöscht, Leiste deutsch' + F, !s.$('undoBar').hidden && s.$('undoText').textContent === DE['l.okEins'].replace('{name}', 'Zweiter'), s.$('undoText').textContent);
+    for (const l of ['fa-AF', 'ar']) {
+      if (fassung === 'start') K.nav(s, 'einst');
+      K.sprache(s, l);
+      await K.bis(() => s.d.documentElement.lang === l, 4000); await K.warte(30);
+      const T = I18N[l];
+      ck('[sprache-rest-undo] Rückgängig-Leiste nach Wechsel auf ' + l + ' in der neuen Sprache' + F, !s.$('undoBar').hidden && s.$('undoText').textContent === T['l.okEins'].replace('{name}', 'Zweiter'), s.$('undoText').textContent);
+    }
+    s.$('undoBtn').click(); await K.warte(50);
+    K.nav(s, 'ordner');
+    ck('[sprache-rest-undo] „Rückgängig“ nach dem Sprachwechsel holt den Vorgang zurück' + F, K.zeilen(s).includes('Zweiter'), K.zeilen(s));
+    ck('[sprache-rest-undo] keine Skriptfehler' + F, s.errors.length === 0, s.errors.join(' | '));
+    s.w.close();
+  }
+}
+
 async function fassungen() {
   // Start: Vorgänge ausgeblendet (nur ein Vorgang), Ordner und Löschen funktionieren
   const ms = { 'lotse.ack': '1' };
@@ -427,6 +456,7 @@ const akt2 = (s) => (s.d.querySelector('.ansicht:not([hidden])') || {}).id;
   await einzelSperre();
   await autoLoeschen();
   await sprachen();
+  await undoSprache();
   await fassungen();
   ende();
 })().catch((e) => { console.log('FAIL [kette-ordner] Abbruch: ' + (e && e.stack || e)); process.exit(1); });

@@ -213,16 +213,19 @@ var Weitergabe = (function () {
   }
 
   // ---------- Prüfung des Inhalts (streng) ----------
-  // Beliebiger gespeicherter Wert: begrenzte Tiefe und Größe, nur einfache Typen, harmlose Schlüssel, Texte ohne Steuerzeichen
-  function tiefOk(x, t) {
+  // Beliebiger gespeicherter Wert: begrenzte Tiefe und Größe, nur einfache Typen, harmlose Schlüssel, Texte ohne Steuerzeichen.
+  // maxText: längster Text (Standard 5000). Widersprüche (lotse.schreiben) speichert die App bis 20 000 Zeichen (schreibenMerken in der App,
+  // schreibenOk unten): dort gilt 20 000, sonst ging ein langer Widerspruch nie mit (Fund Mutationstest 14.12.2026, Test [wg-schema-schreiben]).
+  function tiefOk(x, t, maxText) {
+    maxText = maxText || 5000;
     if (t > 8) return false;
     if (x === null || typeof x === 'boolean') return true;
     if (typeof x === 'number') return isFinite(x);
-    if (typeof x === 'string') return x.length <= 5000 && steuerOk(x, true);
-    if (Array.isArray(x)) return x.length <= MAX_LISTE && x.every(function (y) { return tiefOk(y, t + 1); }); // Haushaltsbuch: viele Buchungen (Zweitprüfung 13.12.2026); Größe begrenzt MAX_FELD
+    if (typeof x === 'string') return x.length <= maxText && steuerOk(x, true);
+    if (Array.isArray(x)) return x.length <= MAX_LISTE && x.every(function (y) { return tiefOk(y, t + 1, maxText); }); // Haushaltsbuch: viele Buchungen (Zweitprüfung 13.12.2026); Größe begrenzt MAX_FELD
     if (typeof x !== 'object') return false;
     var k = Object.keys(x);
-    return k.length <= 300 && k.every(function (n) { return schluesselOk(n) && tiefOk(x[n], t + 1); });
+    return k.length <= 300 && k.every(function (n) { return schluesselOk(n) && tiefOk(x[n], t + 1, maxText); });
   }
   // Gespeicherte Angaben des Leistungs-Checks: s = einfache Werte (wie src/app.js blankState), bezug = Ja/Nein je Leistung,
   // sf = Stand von „Frage für Frage“ (src/schritte.js stand()), p = Briefdaten
@@ -319,7 +322,7 @@ var Weitergabe = (function () {
         var k = keys[i], v = o.daten[k], j;
         if (FELDER.indexOf(k) < 0 || typeof v !== 'string' || v.length > MAX_FELD) return null;
         try { j = JSON.parse(v); } catch (e) { return null; }
-        if (!tiefOk(j, 0)) return null;
+        if (!tiefOk(j, 0, k === 'lotse.schreiben' ? 20000 : 5000)) return null;
         if (!FELD_OK[k](j)) return null; // je Feld die bekannte Form (Haushalt, Haken, „Ich ziehe aus“, Schulden prüft zusätzlich das jeweilige Modul beim Laden)
         d[k] = v; n++;
       }
