@@ -140,7 +140,8 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     check('Voll: keine Skriptfehler', a.errors.length === 0, a.errors);
     const kacheln = [...a.d.querySelectorAll('#v-start .start-raster > .sk')].filter(sichtbar).map((b) => b.id);
     check('Voll: Name „Mein Ordner“ unverändert', a.d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === 'Mein Ordner');
-    check('Voll: 5 Startkacheln wie bisher', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goPflege', 'goBriefe', 'goGeld', 'goAusziehen']), kacheln);
+    // Stil 4 (Standard seit 14.12.2026): Check, (Frist nur mit Frist), Brief, Pflege, Antrag ausfüllen, dann Geld und Ausziehen
+    check('Voll: Startkacheln Stil 4', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goBriefe', 'goPflege', 'dwAntrag', 'goGeld', 'goAusziehen']), kacheln);
     a.$('goGeld').click(); await warte(5);
     check('Voll: Geld und Schulden öffnet', a.ansicht() === 'sparen');
     a.w.location.hash = '#schulden'; a.w.dispatchEvent(new a.w.HashChangeEvent('hashchange')); await warte(5);
@@ -169,18 +170,20 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
   check('Start: keine Skriptfehler beim Laden', a.errors.length === 0, a.errors);
   check('Start: Klasse umfang-start am Dokument', d.documentElement.classList.contains('umfang-start'));
   const kacheln = [...d.querySelectorAll('#v-start .start-raster > .sk')].filter(sichtbar).map((b) => b.id);
-  check('[start-reihenfolge] Start: genau 3 Startkacheln in der Reihenfolge Check, Pflege, Brief (wie Vollversion, David 13.12.2026)', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goPflege', 'goBriefe']), kacheln);
-  check('[start-reihenfolge] Start: Raster wie Vollversion (keine eigenen Regeln .umfang-start im Startraster; Check volle Breite, Brief als dritte Kachel nicht gestreckt)', !/\.umfang-start[^{]*\.start-raster/.test(start.html) && /\.start-raster > \.sk:last-child:nth-child\(even\) \{ grid-column: 1 \/ -1;/.test(start.html) && /\.sk-haupt \{ grid-column: 1 \/ -1;/.test(start.html) && $('goBriefe') === $('goPflege').nextElementSibling);
+  // Stil 4 (Entscheidung David 14.12.2026, ersetzt die Reihenfolge vom 13.12.2026): Check, Brief verstehen, Pflege einschätzen, Antrag ausfüllen (Frist nur mit Frist)
+  check('[start-reihenfolge] Start: Startkacheln Check, Brief, Pflege, Antrag (Stil 4)', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goBriefe', 'goPflege', 'dwAntrag']), kacheln);
+  check('[start-reihenfolge] Start: Raster wie Vollversion (keine eigenen Regeln .umfang-start im Startraster; Stil 4: Check volle Breite, Antrag am Handy volle Breite)', !/\.umfang-start[^{]*\.start-raster/.test(start.html) && /html\.design-weich \.start-raster \.sk-haupt \{ grid-column: 1 \/ -1;/.test(start.html) && /html\.design-weich \.start-raster > \.sk-antrag \{ grid-column: 1 \/ -1;/.test(start.html) && $('goPflege') === $('goBriefe').nextElementSibling);
   check('Start: kein Hinweis „Behalten/Löschen“ trotz alter Daten', !$('umfDaten'));
   check('Start: Name „Mein Ordner“ im Reiter und in der Überschrift, mit Untertitel', d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === 'Mein Ordner' && $('h-ordner').textContent.trim() === 'Mein Ordner' && $('ordnerUnter').textContent.trim().length > 5, d.querySelector('#appnav button[data-ansicht="ordner"]').textContent);
   check('Start: Kacheln Geld und Ausziehen nicht im Raster (versteckt im Dokument)', !!$('goGeld') && !!$('goAusziehen') && !sichtbar($('goGeld')) && !sichtbar($('goAusziehen')) && !$('goGeld').closest('.start-raster'));
   // Leiste: drei Bereiche; dazu nur der Eintrag „Hilfe“ (#navHilfe), den das CSS allein im Menü links (PC, Beratungsmodus) zeigt
   const nav = [...d.querySelectorAll('#appnav button')].filter(sichtbar).map((b) => b.getAttribute('data-ansicht') || b.id);
-  check('Start: Leiste Start, Mein Ordner, Einstellungen (+ Hilfe nur fürs Menü links)', JSON.stringify(nav) === '["start","ordner","einst","navHilfe"]' && d.querySelectorAll('#appnav button[data-ansicht]').length === 3 && /\.appnav \.nav-hilfe \{ display: none; \}/.test(start.html), nav);
+  // Stil 4: dazu „Fristen“, „Suchen“, „Statistik“ (CSS: Suchen in der Leiste, Fristen/Statistik nur Beratungsmodus am PC; Einstellungen über das Zahnrad)
+  check('Start: Leiste Start, Mein Ordner, Einstellungen (+ Hilfe nur fürs Menü links, Stil-4-Punkte)', JSON.stringify(nav) === '["start","ordner","navFristen","navSuche","navStat","einst","navHilfe"]' && d.querySelectorAll('#appnav button[data-ansicht]').length === 3 && /\.appnav \.nav-hilfe \{ display: none; \}/.test(start.html) && /\.appnav \.nav-fristen, \.appnav \.nav-stat/.test(start.html), nav);
   check('Start: keine Wege auf der Startseite', wege(d, $('v-start')).length === 0, wege(d, $('v-start')));
   check('Start: kein alter Name „Fristen & Anträge“ auf Startseite und Leiste', ordnerReste(d, d.getElementById('app')).length === 0 && ordnerReste(d, d.getElementById('appnav')).length === 0, ordnerReste(d, d.body));
   const startKnoepfe = [...$('v-start').querySelectorAll('button, a')].filter((b) => sichtbar(b) && !b.closest('#firstNotice')).map((b) => b.id);
-  check('Start: Startseite nur mit den drei Kacheln und der Datenschutz-Zeile', startKnoepfe.every((id) => ['goLeistungen', 'goPflege', 'goBriefe', 'startSicher'].includes(id)), startKnoepfe);
+  check('Start: Startseite nur mit Kopf (Hilfe, Zahnrad), den Kacheln und der Datenschutz-Zeile (Stil 4)', startKnoepfe.every((id) => ['dwHilfe', 'dwZahnrad', 'goLeistungen', 'goBriefe', 'goPflege', 'dwAntrag', 'dwFrist', 'startSicher'].includes(id)), startKnoepfe);
 
   // Suche
   $('suLupeStart').click(); await warte(5);
