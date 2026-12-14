@@ -182,7 +182,35 @@ async function beratung(ref, lic) {
     ref.schritt('ber 8: Vorgang gelöscht', bild(A.$('setHaushalte')) + '\n' + bild(A.$('undoBar')));
     if (A.$('undoBtn') && !A.$('undoBar').hidden) { A.klick(A.$('undoBtn')); await warte(20); }
     ref.schritt('ber 9: Löschen rückgängig', bild(A.$('setHaushalte')));
-    check('[kette-bild-ordner] nach Rückgängig wieder zwei Vorgänge', [...A.d.querySelectorAll('#setHaushalte .vg-zeile[data-vg-name]')].length === 2, A.txt('setHaushalte'));
+    const namen = () => [...A.d.querySelectorAll('#setHaushalte .vg-zeile[data-vg-name]')].map((z) => z.getAttribute('data-vg-name'));
+    check('[kette-bild-ordner] nach Rückgängig wieder zwei Vorgänge', namen().length === 2, A.txt('setHaushalte'));
+    // Kopie steht direkt hinter dem Original (nicht davor, nicht am Ende)
+    const DEU = require('../dist/i18n.js').de;
+    // ersten Vorgang öffnen (dahinter steht noch einer: eine Kopie darf ihn nicht ersetzen)
+    const erste = A.d.querySelector('#setHaushalte .vg-zeile[data-vg-name]');
+    if (A.$('vgBearb') && A.$('vgBearb').getAttribute('aria-pressed') === 'true') { A.klick(A.$('vgBearb')); await warte(10); }
+    if (erste) { A.klick(erste); await warte(20); }
+    if (A.$('vgBearb') && A.$('vgBearb').getAttribute('aria-pressed') !== 'true') { A.klick(A.$('vgBearb')); await warte(10); }
+    const offen = A.d.querySelector('#setHaushalte .vg-offen'), alt = offen && offen.querySelector('.vg-zeile[data-vg-name]') ? offen.querySelector('.vg-zeile[data-vg-name]').getAttribute('data-vg-name') : null;
+    const kop = offen && [...offen.querySelectorAll('button')].find((x) => x.textContent.trim() === DEU['vg.kopie']);
+    if (kop) {
+      const vorher = namen(); A.klick(kop); await warte(20);
+      ref.schritt('ber 10: Vorgang kopiert', bild(A.$('setHaushalte')));
+      const nach = namen(), i = vorher.indexOf(alt);
+      check('[kette-bild-ordner] Kopie direkt hinter dem Original, der folgende Vorgang bleibt', i === 0 && nach.length === 3 && nach[0] === alt && / \(Kopie\)$/.test(nach[1]) && nach[2] === vorher[1], [vorher, nach, alt]);
+    }
+    // Automatisch löschen nach 90 Tagen: Ablaufdatum je Vorgang sichtbar
+    if (A.$('vgTage')) {
+      A.$('vgTage').value = '90'; A.$('vgTage').dispatchEvent(new A.w.Event('change', { bubbles: true })); await warte(20);
+      ref.schritt('ber 11: automatisch löschen nach 90 Tagen', bild(A.$('setHaushalte')));
+      check('[kette-bild-ordner] 90 Tage: Ablaufdatum je Vorgang sichtbar (14.03.2027)', /Wird am 14\.03\.2027 gelöscht/.test(A.txt('setHaushalte')), A.txt('setHaushalte').slice(0, 400));
+      // Frist nach dem Löschdatum: Warnung in der Fristenliste des geöffneten Vorgangs
+      A.w.FristenOrdner.hinzu({ art: 'eigen', titel: 'Nach dem Löschen', bis: '2027-05-03', quelle: 'hand' }); await warte(10);
+      nav(A, 'ordner'); if (A.$('or-fristen')) A.klick(A.$('or-fristen')); await warte(10);
+      const fe = eintrag(A, 'Nach dem Löschen');
+      ref.schritt('ber 12: Frist nach dem Löschdatum', bild(fe));
+      check('[kette-bild-ordner] Frist nach dem Löschdatum des Vorgangs: Warnung mit 14.03.2027', fe && /14\.03\.2027/.test(A.txt(fe)), fe && A.txt(fe));
+    }
   }
   check('[kette-bild-ordner] Beratung: keine Skriptfehler', !A.errors.length, A.errors);
   A.w.close();

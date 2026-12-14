@@ -5039,3 +5039,200 @@
 -     "„Familie A“ ist gelöscht."
 -   button#undoBtn data-t="clear.undo"
 -     "Rückgängig"
+=== ber 10: Vorgang kopiert
+@@ 5 -2 +2
+-     button#vgBearb.chip aria-pressed="false"
+-       "Bearbeiten"
++     button#vgBearb.chip aria-pressed="true"
++       "Fertig"
+@@ 8 -2 +2
+-     li
+-       button.vg-zeile data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
++     li.vg-offen
++       div.vg-zeile aria-current="true" data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
+@@ 16 -3 +12
+-             "Zuletzt geändert am 14.12.2026"
+-         span.zeile-pfeil
+-           "›"
++             "geöffnet"
++         span.vg-haken
++           "✓"
++       div.btns
++         button.chip aria-label="Umbenennen: Familie A"
++           "Umbenennen"
++         button.chip aria-label="Kopie zum Ausprobieren: Familie A"
++           "Kopie zum Ausprobieren"
++         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A"
++           "Mit PIN sperren"
++         button.chip.vg-weg aria-label="Löschen: Familie A"
++           "Löschen"
+@@ 20 -1 +1
+-       div.vg-zeile aria-current="true" data-vg-name="Familie B" data-vg-id="6d0da6781680"
++       div.vg-zeile aria-current="true" data-vg-name="Familie A (Kopie)" data-vg-id="637aa07ee1ea"
+@@ 22 -1 +1
+-           "FB"
++           "FA"
+@@ 25 -1 +1
+-             "Familie B"
++             "Familie A (Kopie)"
+@@ 30 -0 +29
++       div.btns
++         button.chip aria-label="Umbenennen: Familie A (Kopie)"
++           "Umbenennen"
++         button.chip aria-label="Kopie zum Ausprobieren: Familie A (Kopie)"
++           "Kopie zum Ausprobieren"
++         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A (Kopie)"
++           "Mit PIN sperren"
++         button.chip.vg-weg aria-label="Löschen: Familie A (Kopie)"
++           "Löschen"
++     li
++       button.vg-zeile data-vg-name="Familie B" data-vg-id="6d0da6781680"
++         span.vg-kreis
++           "FB"
++         span.vg-txt
++           b
++             "Familie B"
++           span.vg-st
++             "Zuletzt geändert am 14.12.2026"
++         span.zeile-pfeil
++           "›"
++       div.btns
++         button.chip aria-label="Umbenennen: Familie B"
++           "Umbenennen"
++         button.chip aria-label="Kopie zum Ausprobieren: Familie B"
++           "Kopie zum Ausprobieren"
++         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie B"
++           "Mit PIN sperren"
++         button.chip.vg-weg aria-label="Löschen: Familie B"
++           "Löschen"
+@@ 38 -0 +1
++     "„Familie A“ ist geöffnet."
+=== ber 11: automatisch löschen nach 90 Tagen
+@@ 17 -0 +2
++           span.vg-ablauf.vg-st
++             "Wird am 14.03.2027 gelöscht"
+@@ 37 -0 +2
++           span.vg-ablauf.vg-st
++             "Wird am 14.03.2027 gelöscht"
+@@ 57 -0 +2
++           span.vg-ablauf.vg-st
++             "Wird am 14.03.2027 gelöscht"
+@@ 76 -14 +1
+-     "„Familie A“ ist geöffnet."
+-   div#vgAngebot.karte-hinweis.vg-angebot role="group"
+-     p
+-       b#vgAngebotH
+-         "Alte Vorgänge automatisch löschen?"
+-     p.small
+-       "SoLo kann Vorgänge löschen, die lange nicht geändert wurden. Weniger gespeicherte Daten sind sicherer. Später änderbar unter Einstellungen → Sicherheit und Daten."
+-     div.btns
+-       button.btn data-tage="90"
+-         "90 Tage nach der letzten Änderung"
+-       button.btn.ghost data-tage="30"
+-         "30 Tage nach der letzten Änderung"
+-       button#vgAngebotNein.btn.ghost
+-         "Nein, behalten"
++     "Gespeichert."
+=== ber 12: Frist nach dem Löschdatum
+@@ 1 -82 +19
+- div#setHaushalte.vg-gruppe
+-   div.vg-kopf
+-     h3#vgH tabindex="-1"
+-       "Gespeicherte Vorgänge"
+-     button#vgBearb.chip aria-pressed="true"
+-       "Fertig"
+-   ul.vg-liste
+-     li.vg-offen
+-       div.vg-zeile aria-current="true" data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
+-         span.vg-kreis
+-           "FA"
+-         span.vg-txt
+-           b
+-             "Familie A"
+-           span.vg-st
+-             "geöffnet"
+-           span.vg-ablauf.vg-st
+-             "Wird am 14.03.2027 gelöscht"
+-         span.vg-haken
+-           "✓"
+-       div.btns
+-         button.chip aria-label="Umbenennen: Familie A"
+-           "Umbenennen"
+-         button.chip aria-label="Kopie zum Ausprobieren: Familie A"
+-           "Kopie zum Ausprobieren"
+-         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A"
+-           "Mit PIN sperren"
+-         button.chip.vg-weg aria-label="Löschen: Familie A"
+-           "Löschen"
+-     li.vg-offen
+-       div.vg-zeile aria-current="true" data-vg-name="Familie A (Kopie)" data-vg-id="637aa07ee1ea"
+-         span.vg-kreis
+-           "FA"
+-         span.vg-txt
+-           b
+-             "Familie A (Kopie)"
+-           span.vg-st
+-             "geöffnet"
+-           span.vg-ablauf.vg-st
+-             "Wird am 14.03.2027 gelöscht"
+-         span.vg-haken
+-           "✓"
+-       div.btns
+-         button.chip aria-label="Umbenennen: Familie A (Kopie)"
+-           "Umbenennen"
+-         button.chip aria-label="Kopie zum Ausprobieren: Familie A (Kopie)"
+-           "Kopie zum Ausprobieren"
+-         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A (Kopie)"
+-           "Mit PIN sperren"
+-         button.chip.vg-weg aria-label="Löschen: Familie A (Kopie)"
+-           "Löschen"
+-     li
+-       button.vg-zeile data-vg-name="Familie B" data-vg-id="6d0da6781680"
+-         span.vg-kreis
+-           "FB"
+-         span.vg-txt
+-           b
+-             "Familie B"
+-           span.vg-st
+-             "Zuletzt geändert am 14.12.2026"
+-           span.vg-ablauf.vg-st
+-             "Wird am 14.03.2027 gelöscht"
+-         span.zeile-pfeil
+-           "›"
+-       div.btns
+-         button.chip aria-label="Umbenennen: Familie B"
+-           "Umbenennen"
+-         button.chip aria-label="Kopie zum Ausprobieren: Familie B"
+-           "Kopie zum Ausprobieren"
+-         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie B"
+-           "Mit PIN sperren"
+-         button.chip.vg-weg aria-label="Löschen: Familie B"
+-           "Löschen"
+-     li.vg-plus-li
+-       button#vgPlus.vg-plus.vg-zeile aria-expanded="false"
+-         span.vg-kreis
+-           "+"
+-         span.vg-txt
+-           b
+-             "Neuen Vorgang anlegen"
+-   p#vgMsg.msg role="status"
+-     "Gespeichert."
++ article#fri-f23dc739.fri-e
++   h3.fri-titel data-eingabe=""
++     "Nach dem Löschen"
++   p.fri-bis
++     b
++       "Bis Mo., 03.05.2027 (noch 140 Tage)"
++     span.ja.pill
++       "Fest"
++     span.fri-wort-t.muted.small
++       "Dieses Datum steht so im Brief."
++   p.small.warn
++     "Achtung: Dieser Vorgang wird am So., 14.03.2027 automatisch gelöscht, also vor der Frist am Mo., 03.05.2027. Die Frist geht dann mit verloren. Du kannst „Automatisch löschen“ in den Einstellungen ändern."
++   div.btns
++     button.btn.klein
++       "Erledigt"
++     button.btn.ghost.klein
++       "Datum ändern"
++     button.fri-weg.linkbtn
++       "Entfernen"
