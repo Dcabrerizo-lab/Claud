@@ -1,4 +1,5 @@
-// Fehlerart „zu neue JavaScript-Funktion für ältere WebViews“ (Issue #356, 14.12.2026; Marke [alt-webview]; Katalog pf-alt-webview).
+// Fehlerart „zu neue JavaScript-Funktion für ältere WebViews“ (Issue #356, 14.12.2026; Marke [alt-webview], Katalog ts-alt-webview)
+// und „CSS über der kleinsten WebView“ (Teile e–g; Marke [alt-css], Katalog ts-alt-css).
 // Anlass: Auf Android 7 und 9 (WebView Chrome 69, android-alt.yml) stürzten Check, Mein Ordner und Weitergabe ab
 // („Object.fromEntries is not a function“, „globalThis is not defined“). Kleinste unterstützte Umgebung der Store-App: Chrome 69
 // (Android minSdk 24, app/android/variables.gradle; WebView der Emulator-Abbilder API 24/28) und Safari 15 (iOS 15.0, app/ios).
@@ -7,10 +8,14 @@
 //     Lookbehind – auch in Texten für new RegExp; Safari kennt Lookbehind erst ab 16.4)
 //  b) Laufzeit: keine Funktion über der Grenze, die js/s0.js (src/ergaenzung-alt.js) nicht ergänzt; abgesicherte Ausnahmen mit Nachweis
 //  c) die Ergänzung selbst: ohne die echten Funktionen gleiches Ergebnis wie mit ihnen (auch stabiles Sortieren)
+//  e) CSS: jede Angabe/jeder Selektor, den Chrome 69 nicht kennt, hat einen Rückfall (scripts/css-alt.js); ohne Rückfall nur die Liste unten
+//  f) moderne Darstellung mit und ohne Rückfall-CSS pixelgleich (5 Seiten × Deutsch/Arabisch)
+//  g) „Chrome-69-Sicht“ (unbekanntes CSS entfernt, Erkennungsklassen gesetzt): kein seitliches Scrollen, Seitenrand, Suche/Hilfe verdecken
+//     den Titel nicht, Flex-Abstände bleiben erhalten
 //  d) im Browser mit entfernten Funktionen und instabilem Sortieren (wie Chrome 69): Start → Check mit Beispiel → Ergebnis → Mein Ordner →
 //     „An meine Beratungsstelle geben“ → Code, ohne Skriptfehler
 // Aufruf: node test/test-alt-webview.js (Regeltests, braucht app/node_modules und Playwright-Chromium wie test:app)
-/* global window, document, Element, Document, DocumentFragment */ // in page.evaluate und addInitScript (Browser)
+/* global window, document, Element, Document, DocumentFragment, getComputedStyle, innerHeight, innerWidth, scrollTo */ // in page.evaluate und addInitScript (Browser)
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -22,7 +27,7 @@ const { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 let n = 0, fails = 0;
 process.on('unhandledRejection', (e) => ok('Keine unbehandelte Promise-Ablehnung im Test', false, e && e.message));
-const ok = (name, c, x) => { n++; console.log((c ? 'ok   ' : 'FAIL ') + '[alt-webview] ' + name + (c ? '' : ' ' + (x === undefined ? '' : String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 600)))); if (!c) fails++; };
+const ok = (name, c, x, marke) => { n++; console.log((c ? 'ok   ' : 'FAIL ') + '[' + (marke || 'alt-webview') + '] ' + name + (c ? '' : ' ' + (x === undefined ? '' : String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 600)))); if (!c) fails++; };
 
 // Grenze steht im Build-Skript
 const buildQuelle = fs.readFileSync(path.join(ROOT, 'scripts', 'build-app.js'), 'utf8');
@@ -176,6 +181,8 @@ ok('s0.js ist ES5 (läuft auch in noch älteren Umgebungen)', (() => { try { esp
     var u = [3, undefined, 1, , 2]; u.sort(); r.undef = JSON.stringify(u) + u.length + (4 in u);
     r.text = [10, 9, 1, 2].sort().join();
     r.nan = [3, 1, 2].sort(function(){ return NaN; }).join();
+    r.feProto = JSON.stringify(Object.keys(Object.fromEntries([['__proto__', 1], ['a', 2]]))) + typeof Object.fromEntries([['__proto__', {}]]).__proto__;
+    r.maUnicode = JSON.stringify(Array.from('a\uD83D\uDE00b'.matchAll(/(?:)/gu)).map(function(m){ return m.index; }));
     var nf = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2 });
     r.nf = nf.format(1234.5) + '|' + (nf instanceof Intl.NumberFormat) + '|' + Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(7) + '|' + typeof Intl.NumberFormat.supportedLocalesOf;
     return r;
@@ -185,6 +192,17 @@ ok('s0.js ist ES5 (läuft auch in noch älteren Umgebungen)', (() => { try { esp
   try { ohne = vm.runInContext(probe, c); } catch (e) { ok('Ergänzung: Probe läuft ohne die echten Funktionen', false, e.message); }
   ok('Ergänzung: globalThis', ohne.gt === true, ohne.gt);
   Object.keys(mit).filter((k) => k !== 'gt').forEach((k) => ok('Ergänzung gleich wie echt: ' + k, ohne[k] === mit[k], { echt: mit[k], ergaenzt: ohne[k] }));
+  // Betragsformat ohne narrowSymbol: alle Sprachen aus src/fmt.js gleich wie narrowSymbol (Prüferfund PR #359: uk, ro schrieben „EUR“)
+  const LOC = Function('return ' + fs.readFileSync(path.join(ROOT, 'src', 'fmt.js'), 'utf8').match(/LOCALE\s*=\s*(\{[\s\S]*?\})/)[1].replace(/\/\/[^\n]*/g, ''))();
+  const intlProbe = (loc) => `(function(){ var o = []; [0, 2].forEach(function(c){ var nf = new Intl.NumberFormat(${JSON.stringify(loc)}, { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol', minimumFractionDigits: c, maximumFractionDigits: c });
+    [0, 7, -1234.5, 1234567.891].forEach(function(x){ o.push(nf.format(x)); o.push(JSON.stringify(nf.formatToParts(x))); }); }); return o.join(' | '); })()`;
+  const intlAbw = [];
+  Object.entries(LOC).forEach(([k, loc]) => {
+    const echt = vm.runInContext(intlProbe(loc), vm.createContext({}));
+    let erg; try { erg = vm.runInContext(intlProbe(loc), c); } catch (e) { erg = e.message; }
+    if (echt !== erg) intlAbw.push(k + ': ' + erg.slice(0, 80) + ' statt ' + echt.slice(0, 80));
+  });
+  ok('Ergänzung: Betragsformat ohne narrowSymbol in allen ' + Object.keys(LOC).length + ' Sprachen gleich wie narrowSymbol (format und formatToParts)', Object.keys(LOC).length >= 13 && !intlAbw.length, intlAbw);
   // Promise.allSettled (asynchron)
   try {
     const ps = vm.runInContext('Promise.allSettled([1, Promise.reject(new Error("x")), Promise.resolve(3)]).then(function(r){ return JSON.stringify(r.map(function(e){ return e.status + ":" + (e.value || e.reason.message); })); })', c);
@@ -201,10 +219,72 @@ const domFertig = (async () => {
   w.eval(s0);
   try { w.eval('var d=document.getElementById("d"); var i=document.createElement("i"); i.textContent="neu"; d.replaceChildren(i, " und ", 5);'); } catch (e) { /* unten rot */ }
   ok('Ergänzung: replaceChildren ersetzt alle Kinder (Knoten und Text)', w.document.getElementById('d').innerHTML === '<i>neu</i> und 5', w.document.getElementById('d').innerHTML);
+  try { w.eval('var d=document.getElementById("d"); d.replaceChildren(d.lastChild, d.firstChild);'); } catch (e) { /* unten rot */ }
+  ok('Ergänzung: replaceChildren mit eigenen Kindern (umsortieren)', w.document.getElementById('d').innerHTML === ' und 5<i>neu</i>' || w.document.getElementById('d').innerHTML === '5<i>neu</i>', w.document.getElementById('d').innerHTML);
   const t = await Promise.resolve().then(() => w.eval('new Blob(["Grüße €"], { type: "text/plain" }).text()')).catch((e) => e.message);
   const b = await Promise.resolve().then(() => w.eval('new Blob([new Uint8Array([1, 2, 255])]).arrayBuffer()')).catch(() => null);
   ok('Ergänzung: Blob.text (UTF-8) und Blob.arrayBuffer', t === 'Grüße €' && b && b.byteLength === 3 && new Uint8Array(b)[2] === 255, [t, b && b.byteLength]);
 })();
+
+// e) CSS-Rückfälle (statisch, gebautes index.html)
+const CA = require('../scripts/css-alt.js');
+const cssAlles = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n');
+const regeln = [];
+(function flach(kn, ctx) { kn.forEach((k) => { if (k.typ === 'at') flach(k.kinder, ctx + k.kopf.trim() + '|'); else if (k.typ === 'regel') regeln.push({ ctx, sel: k.sel.trim(), sels: CA.teileOben(k.sel, ',').map((x) => x.trim().replace(/\s+/g, ' ')), ang: CA.angaben(k.body) }); }); })(CA.zerlege(cssAlles), '');
+const gatSel = new Set(regeln.filter((r) => /css-ohne-/.test(r.sel)).flatMap((r) => r.sels));
+const hatGate = (s, kl, zusatz) => gatSel.has((CA.gate(s, kl) + (zusatz || '')).replace(/\s+/g, ' '));
+// Ohne Rückfall erlaubt (bewusst, Begründung): nur Optik oder Verfeinerung, Grundzustand bleibt bedienbar
+const OHNE_RUECKFALL = {
+  'text-underline-offset': 'Abstand der Unterstreichung (Optik)', 'accent-color': 'Farbe von Haken/Reglern (Optik)', 'backdrop-filter': 'Unschärfe hinter der Leiste (Optik; Hintergrund hat Rückfallfarbe)',
+  'content-visibility': 'nur Leistung', 'contain-intrinsic-size': 'nur Leistung (mit content-visibility)', 'text-wrap': 'Zeilenumbruch-Feinschliff (Optik)',
+  'color-scheme': 'Farbschema der Bedienelemente (Optik)', 'print-color-adjust': 'nur Druck (-webkit-print-color-adjust vorhanden)', 'appearance': 'mit -webkit-appearance in derselben Regel',
+  mask: 'mit -webkit-mask in derselben Regel'
+};
+// :has() (ab Chrome 105, Safari 15.4) bekommt seit 14.12.2026 einen Rückfall über data-has-N (scripts/css-alt.js, js/s0.js).
+// Hier nur Selektoren, für die das nicht geht – je Eintrag Begründung, dass der Grundzustand ohne :has bedienbar bleibt. Derzeit keine.
+const HAS_ERLAUBT = [];
+const PHYS = { inset: ['top', 'right', 'bottom', 'left'], 'inset-block': ['top', 'bottom'], 'inset-block-start': ['top'], 'inset-block-end': ['bottom'] };
+const cssBefunde = [], cssUnbekannt = new Set();
+regeln.forEach((r, ri) => {
+  if (/css-ohne-/.test(r.sel)) return;
+  const wo = r.sel.slice(0, 60);
+  const einfach = r.sels.filter((x) => !CA.SEL_NEU.test(x));
+  r.ang.forEach((a, ai) => {
+    const vorher = r.ang.slice(0, ai).map((x) => x.prop);
+    const neuWert = /(^|[^\w-])(?:min|max|clamp)\(|color-mix\(/i.test(a.wert);
+    if (PHYS[a.prop]) { if (!PHYS[a.prop].every((x) => vorher.includes(x))) cssBefunde.push(wo + ': ' + a.prop + ' ohne top/right/bottom/left davor'); return; }
+    let m = /^(margin|padding|scroll-margin|scroll-padding|border)-(inline|block)$/.exec(a.prop);
+    if (m) { if (!vorher.includes(a.prop + '-start') || !vorher.includes(a.prop + '-end')) cssBefunde.push(wo + ': ' + a.prop + ' (Kurzform ab Chrome 87) ohne -start/-end davor'); return; }
+    if (/^inset-inline(-start|-end)?$/.test(a.prop) || /^border-(start|end)-(start|end)-radius$/.test(a.prop)) {
+      einfach.forEach((x) => { if (!hatGate(x, 'css-ohne-logisch') || !gatSel.has(CA.rtlSel(x).replace(/\s+/g, ' '))) cssBefunde.push(wo + ': ' + a.prop + ' ohne Rückfall-Regeln (css-ohne-logisch, auch Rechts-nach-links)'); });
+      return;
+    }
+    if (a.prop.startsWith('--')) {
+      if (neuWert) einfach.forEach((x) => { if (!hatGate(x, /color-mix/i.test(a.wert) ? 'css-ohne-colormix' : 'css-ohne-mathe')) cssBefunde.push(wo + ': Variable ' + a.prop + ' mit neuer Funktion ohne Rückfall-Regel'); });
+      return;
+    }
+    if (neuWert && !vorher.includes(a.prop)) cssBefunde.push(wo + ': ' + a.prop + ': ' + a.wert.slice(0, 40) + ' (min/max/clamp/color-mix) ohne Rückfall davor');
+    if (a.prop === 'overflow-wrap' && /anywhere/i.test(a.wert) && !vorher.includes('overflow-wrap')) cssBefunde.push(wo + ': overflow-wrap: anywhere ohne break-word davor');
+    if (/^(row-|column-)?gap$/.test(a.prop)) {
+      const flex = einfach.filter((x) => !/::|:(?:before|after)\b/i.test(x)).filter((x) => !regeln.some((q) => q.sels.includes(x) && q.ang.some((b) => b.prop === 'display' && /grid/.test(b.wert)) && !regeln.some((q2) => q2.sels.includes(x) && q2.ang.some((b) => b.prop === 'display' && /flex/.test(b.wert)))));
+      flex.forEach((x) => { if (!['z', 's', 'u'].some((fg) => hatGate(x, 'css-ohne-flexgap', '[data-fg="' + fg + '"] > * + *') || hatGate(x, 'css-ohne-flexgap', '[data-fg="' + fg + '"] > *'))) cssBefunde.push(wo + ': Flex-gap ohne Rückfall-Regel (' + x + ')'); });
+    }
+    if (/^(aspect-ratio|translate|rotate|scale|container|container-type|container-name|scrollbar-gutter|inset-area|position-area|anchor-name|field-sizing|interpolate-size|text-decoration-thickness|border-start-start-radius)$/.test(a.prop) || OHNE_RUECKFALL[a.prop]) {
+      if (OHNE_RUECKFALL[a.prop]) { if ((a.prop === 'appearance' || a.prop === 'mask') && !r.ang.some((b) => b.prop === '-webkit-' + a.prop)) cssBefunde.push(wo + ': ' + a.prop + ' ohne -webkit-' + a.prop); else cssUnbekannt.add(a.prop); }
+      else cssBefunde.push(wo + ': ' + a.prop + ' (über Chrome 69) ohne Rückfall – in scripts/css-alt.js ergänzen oder begründet in OHNE_RUECKFALL');
+    }
+    if (/\d(?:d|s|l)v[hw]\b|\d(?:r?lh|cap|ic)\b/.test(a.wert)) cssBefunde.push(wo + ': Einheit über Chrome 69 (' + a.wert.slice(0, 30) + ')');
+  });
+  // Selektoren: :is/:where/:not(a, b)/:focus-visible brauchen eine Rückfall-Regel direkt davor; :has nur aus der Liste
+  r.sels.filter((x) => CA.SEL_NEU.test(x)).forEach((x) => {
+    const davor = regeln.slice(Math.max(0, ri - 4), ri).filter((q) => q.ctx === r.ctx);
+    const hatRueckfall = davor.some((q) => q.sels.length && q.sels.every((y) => !CA.SEL_NEU.test(y)) && JSON.stringify(q.ang) === JSON.stringify(r.ang));
+    if (!hatRueckfall && !HAS_ERLAUBT.includes(x)) cssBefunde.push('Selektor ' + x + ' (Regel fiele in Chrome 69 ganz weg) ohne Rückfall-Regel davor' + (/:has\(/.test(x) ? ' – :has(): Grundzustand prüfen und in HAS_ERLAUBT begründen' : ''));
+  });
+});
+if (/@container|@layer|@scope|@starting-style/.test(cssAlles)) cssBefunde.push('At-Regel über Chrome 69 (@container/@layer/@scope/@starting-style)');
+ok('CSS: alles über Chrome 69 hat einen Rückfall (' + regeln.length + ' Regeln; ohne Rückfall nur Optik: ' + [...cssUnbekannt].join(', ') + ')', !cssBefunde.length, cssBefunde.slice(0, 12), 'alt-css');
+ok('Gegenprobe CSS-Prüfung: Regel ohne Rückfall wird erkannt', (() => { const t = CA.angaben('padding-inline:4px;inset-inline-start:0'); return t.length === 2; })() && CA.umformen('.x{padding-inline:4px}').css.includes('padding-inline-start:4px') && !CA.umformen('.x{color:red}').css.includes('css-ohne'), undefined, 'alt-css');
 
 // d) Browser mit entfernten Funktionen wie Chrome 69: Hauptweg ohne Skriptfehler
 const ENTFERNEN = () => {
@@ -239,12 +319,16 @@ const ENTFERNEN = () => {
     }
   };
 };
+const WWW2 = fs.mkdtempSync(path.join(os.tmpdir(), 'solo-alt-webview-ohne-css-'));
+let seiteHtml = null, wwwAktiv = WWW; // Server: gebaute Seite (Teil d) oder angepasste Fassung (f, g)
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.json': 'application/json' };
 (async () => {
   await domFertig;
   const server = http.createServer((q, r) => {
-    const f = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html'));
-    if (!f.startsWith(WWW) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+    const u = decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html');
+    if (u === '/index.html' && seiteHtml) { r.writeHead(200, { 'Content-Type': TYPES['.html'] }); r.end(seiteHtml); return; }
+    const f = path.join(wwwAktiv, u);
+    if (!f.startsWith(wwwAktiv) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -274,9 +358,70 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
     await page.evaluate(() => { const d = document.getElementById('kwAus'); if (d) { d.open = true; d.dispatchEvent(new Event('toggle')); } });
     ok('Browser: „An meine Beratungsstelle geben“ zeigt den Code', await page.waitForFunction(() => { const c = document.getElementById('kwAusCode'); return !!(c && /^.{4}-.{4}-.{4}$/.test(c.textContent.trim())); }, null, { timeout: 15000 }).then(() => true, () => false));
     ok('Browser: keine Skriptfehler ohne die neuen Funktionen', !fehler.length, fehler.join(' | '));
+    await page.close();
+
+    // f) und g): Vergleichs-Build ohne Rückfall-CSS (CSS_ALT=aus); Seiten in moderner und in Chrome-69-Sicht
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'build-app.js')], { env: Object.assign({}, process.env, { UMFANG: 'start', APP_WWW: WWW2, CSS_ALT: 'aus' }), stdio: 'pipe' });
+    const KLASSEN = 'css-ohne-logisch css-ohne-mathe css-ohne-colormix css-ohne-fv css-ohne-flexgap css-ohne-notkomplex css-ohne-has';
+    const ansehen = async (ordner, chrome69, sprache) => {
+      let h = fs.readFileSync(path.join(ordner, 'index.html'), 'utf8');
+      if (chrome69) h = h.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, css, z) => a + CA.wieChrome69(css) + z).replace('<html lang="de">', '<html lang="de" class="' + KLASSEN + '">');
+      seiteHtml = h; wwwAktiv = ordner;
+      const p = await browser.newPage({ viewport: { width: 360, height: 640 }, locale: sprache });
+      await p.addInitScript(() => { const store = {}; const leer = () => Promise.resolve({}); window.Capacitor = { getPlatform: () => 'android', isNativePlatform: () => true, Plugins: { Preferences: { get: (o) => Promise.resolve({ value: o.key in store ? store[o.key] : null }), set: (o) => { store[o.key] = o.value; return Promise.resolve(); }, remove: (o) => { delete store[o.key]; return Promise.resolve(); } }, Share: { share: leer }, Clipboard: { write: leer }, Browser: { open: leer }, Filesystem: { writeFile: () => Promise.resolve({ uri: 'x' }), deleteFile: leer } } }; });
+      await p.goto('http://127.0.0.1:' + server.address().port + '/index.html');
+      await p.waitForSelector('#appnav', { timeout: 30000 });
+      await p.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.offsetParent !== null) b.click(); });
+      await p.waitForTimeout(600);
+      const erg = {};
+      const messen = async (name) => {
+        const bild = await p.screenshot();
+        const m = await p.evaluate(() => {
+          const sicht = (e) => e && e.offsetParent !== null;
+          const w = document.querySelector('.werkzeuge'), titel = [...document.querySelectorAll('.ansicht:not([hidden]) .ans-h, .ansicht:not([hidden]) h1')].filter(sicht);
+          let ueber = false;
+          if (sicht(w)) titel.forEach((t) => { const rg = document.createRange(); rg.selectNodeContents(t); const a = rg.getBoundingClientRect(), c = w.getBoundingClientRect(); if (a.width > 2 && a.right > c.left && a.left < c.right && a.bottom > c.top && a.top < c.bottom) ueber = true; });
+          const sh = document.querySelector('.shell'), cs = sh && getComputedStyle(sh), rtl = document.documentElement.dir === 'rtl';
+          // Abstände zwischen Kindern von Flex-Zeilen im sichtbaren Bereich (Schlüssel: Pfad im DOM)
+          const pfad = (e) => { const t = []; for (; e && e !== document.body; e = e.parentElement) t.push([...e.parentElement.children].indexOf(e)); return t.join('.'); };
+          const abst = {};
+          document.querySelectorAll('.app *').forEach((e) => {
+            if (!sicht(e)) return; const s = getComputedStyle(e); if (!/flex/.test(s.display) || /column/.test(s.flexDirection)) return;
+            const k = [...e.children].filter((x) => x.getBoundingClientRect().width > 0).map((x) => x.getBoundingClientRect()).filter((r) => r.top < innerHeight && r.bottom > 0);
+            let min = 1e9; for (let i = 1; i < k.length; i++) if (Math.abs(k[i].top - k[i - 1].top) < 4) min = Math.min(min, rtl ? k[i - 1].left - k[i].right : k[i].left - k[i - 1].right);
+            if (min < 1e9) abst[pfad(e)] = Math.round(min);
+          });
+          return { breit: document.documentElement.scrollWidth - innerWidth, rand: cs ? parseFloat(rtl ? cs.paddingRight : cs.paddingLeft) : 0, ueber, abst };
+        });
+        erg[name] = { bild, m };
+      };
+      await messen('start');
+      await p.evaluate(() => scrollTo(0, 480)); await p.waitForTimeout(300); await messen('kacheln'); await p.evaluate(() => scrollTo(0, 0));
+      await p.evaluate(() => document.getElementById('goLeistungen').click()); await p.waitForTimeout(800); await messen('check');
+      await p.evaluate(() => (document.getElementById('p3') || document.getElementById('p1')).click()); await p.waitForTimeout(1500); await messen('beispiel');
+      await p.evaluate(() => document.querySelector('#appnav [data-ansicht="ordner"]').click()); await p.waitForTimeout(800); await messen('ordner');
+      await p.evaluate(() => document.querySelector('#appnav [data-ansicht="einst"]').click()); await p.waitForTimeout(800); await messen('einstellungen');
+      await p.close();
+      return erg;
+    };
+    for (const sprache of ['de-DE', 'ar']) {
+      const mit = await ansehen(WWW, false, sprache), ohne = await ansehen(WWW2, false, sprache), alt = await ansehen(WWW, true, sprache);
+      const ungleich = Object.keys(mit).filter((k) => !mit[k].bild.equals(ohne[k].bild));
+      ok('Moderne Darstellung mit und ohne Rückfall-CSS pixelgleich (' + sprache + ', ' + Object.keys(mit).length + ' Seiten)', !ungleich.length, ungleich, 'alt-css');
+      const bef = [];
+      Object.keys(alt).forEach((k) => {
+        const a = alt[k].m, n = mit[k].m;
+        if (a.breit > 1) bef.push(k + ': seitliches Scrollen ' + a.breit + ' px');
+        if (a.rand < 16) bef.push(k + ': Seitenrand ' + a.rand + ' px');
+        if (a.ueber && !n.ueber) bef.push(k + ': Suche/Hilfe verdecken den Titel');
+        Object.entries(n.abst).forEach(([pf, v]) => { if (v >= 4 && pf in a.abst && a.abst[pf] < 2) bef.push(k + ': Abstand im Flex-Container ' + pf + ' fehlt (' + a.abst[pf] + ' statt ' + v + ' px)'); });
+      });
+      ok('Chrome-69-Sicht (' + sprache + '): kein seitliches Scrollen, Rand ≥ 16 px, Titel frei, Flex-Abstände erhalten', !bef.length, bef.slice(0, 10), 'alt-css');
+      if (process.env.ALT_BILDER) Object.entries(alt).forEach(([k, v]) => fs.writeFileSync(path.join(process.env.ALT_BILDER, sprache + '-' + k + '-chrome69.png'), v.bild));
+    }
   } finally {
     await browser.close(); server.close();
-    fs.rmSync(WWW, { recursive: true, force: true });
+    fs.rmSync(WWW, { recursive: true, force: true }); fs.rmSync(WWW2, { recursive: true, force: true });
   }
   console.log(fails ? `\n${fails} von ${n} FEHLGESCHLAGEN` : `\nAlle ${n} Prüfungen bestanden (ältere WebViews)`);
   process.exit(fails ? 1 : 0);

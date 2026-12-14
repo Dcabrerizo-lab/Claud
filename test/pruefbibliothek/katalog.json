@@ -2972,7 +2972,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-alt-webview.js"
+    "test/test-alt-webview.js#alt-webview"
    ],
    "fassungen": [
     "start"
@@ -2983,6 +2983,26 @@
    ],
    "stufe": 1,
    "hinweis": "Neue Funktion über der Grenze: in src/ergaenzung-alt.js ergänzen (mit Gegenprobe im Test) oder vorher abfragen und im Test als abgesichert eintragen. Steigt minSdk oder das iOS-Mindestziel, Grenze ZIEL_ALT und den Test gemeinsam anpassen. Echter Lauf auf alten Geräten: ts-android-alt."
+  },
+  {
+   "id": "ts-alt-css",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Fehlerart „CSS über der kleinsten WebView“: jede CSS-Angabe und jeder Selektor der Store-App SoLo (Start), den Chrome 69 nicht kennt (z. B. Flex-gap, :is(), komplexes :not(), :has(), :focus-visible, inset-inline, padding-inline, min()/max()/clamp(), color-mix()), hat im gebauten CSS einen Rückfall (scripts/css-alt.js; ohne Rückfall nur begründete Optik); die moderne Darstellung bleibt mit und ohne Rückfall pixelgleich (Deutsch und Arabisch); in der Chrome-69-Sicht kein seitliches Scrollen, Seitenrand ≥ 16 px, Suche/Hilfe verdecken den Titel nicht, Flex-Abstände bleiben",
+   "herkunft": "Prüferfund zu PR #359 (14.12.2026): Bildschirmfotos Emulator API 24 (Lauf 49226175401) – kein Seitenrand, Suche/Hilfe über dem Titel, Symbole am Text",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-alt-webview.js#alt-css"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "hinweis": "Neue CSS-Funktion über Chrome 69: Rückfall in scripts/css-alt.js ergänzen (moderne Darstellung darf sich nicht ändern) oder begründet in OHNE_RUECKFALL/HAS_ERLAUBT im Test. Echte Geräte-Fotos: ts-android-alt."
   },
   {
    "id": "ts-ios",
