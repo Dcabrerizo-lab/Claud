@@ -56,6 +56,16 @@ check('[kette-pflege-ink] Einlesen: 4.4.11 mit Hilfebedarf bewertet → Haken Ha
   const gb = PA.eingabe(b, null);
   check('[kette-pflege-alt] Kind unter 18 Monaten: alte Antworten aus Bereich 1/4 fallen weg, Bereich 3 bleibt', gb.stufen['4.1'] == null && gb.stufen['1.1'] == null && gb.stufen['3.2'] === 3);
 }
+// [kette-pflege-vor-nein] Vorfrage „Nein“ = jede Bewertung des Bereichs „selbständig“ (0), nie leer: sonst sperrt die Gutachten-Prüfung nach
+// „Höherstufung beantragen“ das Ergebnis wegen leerer Bewertungen (Sackgasse, CI 14.12.2026, e2e-pflege „#pf-vergleich“)
+{
+  const a = Object.assign(PA.neu(), { alterJahre: '84', vor: { 1: true, 2: false, 3: false, 4: true, 5: false, 6: false }, stufen: { '1.1': 2, '2.1': 3, '4.1': 2 }, inkontinenz: { harn: false, stuhl: false } });
+  const g = PA.eingabe(a, 1), leer = P.KRITERIEN.filter((k) => !k.ink && k.m !== 1 && k.m !== 4 && g.stufen[k.id] == null);
+  check('[kette-pflege-vor-nein] Bereiche 2, 3, 6 mit „Nein“: alle Bewertungen 0, alter Wert 2.1 fällt weg, Punkte unverändert', !leer.length && g.stufen['2.1'] === 0 && g.stufen['3.13'] === 0 && g.stufen['6.6'] === 0 && g.stufen['1.1'] === 2 && g.stufen['4.11'] == null && Object.keys(g.m5).length === 0 && P.rechne(g).gesamt === P.rechne(Object.assign({}, g, { stufen: { '1.1': 2, '4.1': 2 } })).gesamt, leer.map((k) => k.id));
+  const b = Object.assign(PA.neu(), { alterJahre: '0', alterMonate: '10', vor: { 3: false, 4: false }, stufen: {}, inkontinenz: { harn: false, stuhl: false } });
+  const gb = PA.eingabe(b, null);
+  check('[kette-pflege-vor-nein] Kind unter 18 Monaten: nur Bereich 3 auf 0, Bereiche 1, 2, 4, 6 bleiben leer (zählen nicht)', gb.stufen['3.1'] === 0 && Object.keys(gb.stufen).every((id) => /^3\./.test(id)));
+}
 
 class FakeFile { constructor(parts, name) { this.parts = parts; this.name = name; } text() { return Promise.resolve(this.parts.join('')); } }
 function app(datei, opt) {

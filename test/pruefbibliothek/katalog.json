@@ -4554,6 +4554,27 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "pf-vor-nein-null",
+   "bereich": "Pflege",
+   "pruefung": "Fehlerart „Sackgasse in der Prozesskette“: Einschätzung mit Vorfrage „Nein“ → „Höherstufung beantragen“ übergibt jede Bewertung des Bereichs als „selbständig“ (0), nie leer; die Gutachten-Prüfung zeigt den Vergleich statt „Es fehlen noch Bewertungen“ (Ablauf am Stück: e2e-pflege, pf-browser; WebKit/Firefox: be-engines)",
+   "herkunft": "Rote CI/Browser-Technik 14.12.2026 (e2e-pflege #pf-vergleich)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-vor-nein"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ds-datenschutz-technik",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Datenschutz-Satz gegen den Code: Android-Sicherung aus, iOS-Backup-Ausschluss, keine Netzaufrufe ohne eigene Aktion",

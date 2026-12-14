@@ -40,8 +40,23 @@ const tag = (n) => new Date(Date.now() + n * 864e5);
 const dmy = (d) => String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
 const iso = (d) => d.toISOString().slice(0, 10);
 
-async function fenster(browser, f) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, locale: 'de-DE', timezoneId: 'Europe/Berlin', reducedMotion: 'reduce' });
+// Beratungsmodus gibt es nur mit gültiger Profi-Lizenz (Entscheidung David 13.12.2026, [ansicht-rs]): Kopie der App mit öffentlichem
+// Test-Schlüssel (test/profi-testlizenz.js, nie ein Schlüssel im Repo) im Temp-Ordner, mit den Sprachdateien. bypassCSP nur für diese
+// Kopie: Der ersetzte Schlüssel ändert ein Inline-Skript, dessen Prüfsumme in der CSP steht (die CSP selbst prüft test/app-test.js).
+let LIZ = null;
+const LIZ_URL = {};
+async function lizenzUrl(f) {
+  if (LIZ_URL[f]) return LIZ_URL[f];
+  LIZ = LIZ || await require('./profi-testlizenz.js').testLizenzen();
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'eng-liz-'));
+  fs.readdirSync(path.join(WURZEL, 'dist')).filter((x) => /^i18n.*\.js$/.test(x)).forEach((x) => fs.copyFileSync(path.join(WURZEL, 'dist', x), path.join(dir, x)));
+  fs.writeFileSync(path.join(dir, DATEI[f]), LIZ.html(fs.readFileSync(path.join(WURZEL, 'dist', DATEI[f]), 'utf8')));
+  return (LIZ_URL[f] = 'file://' + path.join(dir, DATEI[f]));
+}
+
+async function fenster(browser, f, opt) {
+  const lizenz = !!(opt && opt.lizenz);
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, locale: 'de-DE', timezoneId: 'Europe/Berlin', reducedMotion: 'reduce', bypassCSP: lizenz });
   await ctx.addInitScript(() => {
     try { if (!localStorage.getItem('lotse.ack')) { localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse-lang', 'de'); localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) { /* about:blank */ }
     // Teilen-Menü abfangen: Inhalt der geteilten Datei merken (wie das Teilen-Menü des Handys)
@@ -57,7 +72,7 @@ async function fenster(browser, f) {
   page.on('pageerror', (e) => fehler.push('Skriptfehler: ' + String(e.message).slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|net::ERR_FAILED|Failed to load resource/.test(m.text())) fehler.push('Konsole: ' + m.text().slice(0, 200)); });
   page.on('dialog', (d) => d.accept().catch(() => {}));
-  await page.goto('file://' + path.join(WURZEL, 'dist', DATEI[f]));
+  await page.goto(lizenz ? await lizenzUrl(f) : 'file://' + path.join(WURZEL, 'dist', DATEI[f]));
   await page.waitForTimeout(1500); // Geräteschlüssel anlegen (src/geraet.js)
   await page.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.getClientRects().length) b.click(); });
   return { ctx, page, fehler };
@@ -135,12 +150,20 @@ async function ablaeufe(engine) {
   for (const [von, bei] of [['start', 'start'], ['voll', 'voll'], ['pflege', 'voll']]) {
     const T = '[' + engine + '][' + von + ' → Beratung ' + bei + '] ';
     if (!dateien[von]) { check(T + 'Datei zum Empfangen vorhanden', false); continue; }
-    const { ctx, page: p, fehler } = await fenster(browser, bei);
+    const { ctx, page: p, fehler } = await fenster(browser, bei, { lizenz: true });
     try {
       await nav(p, 'start'); await tippe(p, '#goLeistungen');
       await p.waitForSelector('#p1', { state: 'attached', timeout: 5000 }).catch(() => {});
       await tippe(p, '#p1'); await nav(p, 'ordner');
-      await nav(p, 'start');
+      // Ohne Lizenz kein Regler (reine Ansicht für Ratsuchende); Lizenz wie eine Fachkraft einlesen: Einstellungen → Über die App → „Für Fachkräfte: Lizenz einlesen“
+      check(T + 'ohne Lizenz kein Bereich „Für Fachkräfte“ (Regler verborgen)', await p.evaluate(() => document.getElementById('setFach').hidden && !(window.SoloProfi && window.SoloProfi.frei())));
+      await nav(p, 'einst'); await tippe(p, '#einstListe [data-seite="about"]'); await tippe(p, '#fachLizenzBtn');
+      await p.waitForSelector('#plCode', { state: 'visible', timeout: 5000 }).catch(() => {});
+      await p.fill('#plCode', LIZ.gueltig); await tippe(p, '#plEinlesen');
+      await p.waitForFunction(() => window.SoloProfi && window.SoloProfi.frei(), null, { timeout: 8000 }).catch(() => {});
+      check(T + 'Testlizenz über die Oberfläche eingelesen', await p.evaluate(() => !!(window.SoloProfi && window.SoloProfi.frei())));
+      await nav(p, 'einst'); await tippe(p, '#einstListe [data-seite="fach"]');
+      check(T + 'mit Lizenz: Regler „Beratungsmodus“ sichtbar', await sichtbar(p, '#beratungBtn'));
       await tippe(p, '#beratungBtn');
       check(T + 'Beratungsmodus eingeschaltet', (await p.getAttribute('#beratungBtn', 'aria-checked')) === 'true');
       await nav(p, 'ordner');

@@ -74,6 +74,9 @@ const PflegeAssistent = (function () {
     // § 15 Abs. 7 SGB XI, https://www.gesetze-im-internet.de/sgb_11/__15.html, abgerufen 13.12.2026); 4.11/4.12 nur mit der passenden Inkontinenz-Antwort
     const inkWeg = (id) => (id === '4.11' && !a.inkontinenz.harn) || (id === '4.12' && !a.inkontinenz.stuhl);
     for (const [id, v] of Object.entries(a.stufen)) if (id !== '5.16' && a.vor[+id.split('.')[0]] === true && !(saeugling(a) && /^[1246]\./.test(id)) && !inkWeg(id)) stufen[id] = v;
+    // Vorfrage „Nein“ (keine Hilfe nötig) heißt: jede Bewertung des Bereichs „selbständig“ (0). So übergeben, nicht leer lassen: Die
+    // Gutachten-Prüfung sperrt das Ergebnis bei leeren Bewertungen (stille Lücke), sonst Sackgasse nach „Höherstufung beantragen“ (CI 14.12.2026)
+    for (const k of P.KRITERIEN) if (a.vor[k.m] === false && stufen[k.id] == null && !(saeugling(a) && k.m !== 3) && !k.ink) stufen[k.id] = 0;
     const bk = a.bk === true && (saeugling(a) || a.vor[1] === true);
     return { stufen, m5: a.vor[5] === true ? m5 : {}, inkontinenz: a.vor[4] === true ? a.inkontinenz : { harn: false, stuhl: false }, k4K: a.vor[4] === true && a.k4K, bedarfskonstellation: bk,
       alterJahre: a.alterJahre, alterMonate: a.alterMonate, pgBescheid: pgAktuell == null ? '' : pgAktuell };

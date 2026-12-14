@@ -1132,6 +1132,7 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form). Test: test/te
 | Profi-Widerspruch nie mit leerer Liste „Folgende Kriterien …:“; ohne gewählten Punkt fristwahrend mit Hinweis „noch keine Begründung“ | ✓ | `kette-pflege-leer` |
 | Modul-Punkte im Schreiben „berechnet aus den Einzelbewertungen im Gutachten“; steht im Gutachten eine andere Gesamtpunktzahl (gelesen), nennt das Profi-Schreiben beide und bittet um Prüfung (Anlage 2 zu § 15 SGB XI) | ✓ | `kette-pflege-summe` |
 | Nicht mehr gefragte Antworten der Einschätzung (Inkontinenz später „Nein“, Alter unter 18 Monate) zählen nicht als Abweichung zum Gutachten | ✓ | `kette-pflege-alt` |
+| Vorfrage „Nein“ in der Einschätzung = jede Bewertung des Bereichs „selbständig“ (0), nie leer: „Höherstufung beantragen“ führt nicht in „Es fehlen noch Bewertungen“ | ✓ | `kette-pflege-vor-nein` |
 ## Prüfvermerk (13.12.2026) – Prozesstest „Leistungs-Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch“
 
 Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; Rollen privat und Beratung mit Profi-Lizenz. Test: test/test-kette-bescheid.js (Testbescheide test/kette-bescheid/briefe.js).

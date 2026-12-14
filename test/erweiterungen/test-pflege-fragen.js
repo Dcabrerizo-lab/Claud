@@ -60,7 +60,8 @@ ok('Alter Speicherstand: Kreuze aus den Antworten, Rechnung gleich', mig.v === 2
 // 4. Eingabe für die Rechnung: Antworten aus übersprungenen Bereichen zählen nicht
 const b = A.neu(); b.alterJahre = '85'; b.vor = { 1: true, 4: false }; b.stufen = { '1.4': 3, '4.8': 3 };
 const g = A.eingabe(b, null);
-ok('Übersprungener Bereich zählt nicht', g.stufen['4.8'] === undefined && g.stufen['1.4'] === 3, g.stufen);
+// Vorfrage „Nein“: alter Wert 3 fällt weg, jede Bewertung des Bereichs ist „selbständig“ (0), nie leer (sonst Sackgasse in der Gutachten-Prüfung, 14.12.2026)
+ok('Übersprungener Bereich zählt nicht (alle Bewertungen 0)', g.stufen['4.8'] === 0 && g.stufen['1.4'] === 3 && P.KRITERIEN.filter((k) => k.m === 4 && !k.ink).every((k) => g.stufen[k.id] === 0) && g.stufen['4.11'] === undefined, g.stufen);
 // Gleiches Ergebnis wie die Rechnung von pflege.js mit denselben Werten (Beispiel: Bereich 1 und 4 überwiegend unselbständig)
 const c = A.neu(); c.alterJahre = '82'; c.vor = { 1: true, 4: true };
 for (const k of P.KRITERIEN.filter((x) => x.m === 1 || (x.m === 4 && x.s === 'sel' && !x.ink))) c.stufen[k.id] = 2;
