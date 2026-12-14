@@ -51,5 +51,16 @@
  "bw.oeffnen": "Fur kiiska: {name}",
  "bw.set.kuerzel": "Liiska kiisaska ku muuji xarfaha hore oo keliya",
  "bw.set.kuerzel.t": "Qolalka ay dadka kale shaashadda ka arki karaan. Magacyada buuxa waxay ku jiraan “Galkayga”.",
- "bw.lupe": "Ka raadi app-ka"
+ "bw.lupe": "Ka raadi app-ka",
+ "bw.gruss.morgen": "Subax wanaagsan",
+ "bw.gruss.tag": "Galab wanaagsan",
+ "bw.gruss.abend": "Fiid wanaagsan",
+ "bw.kpi.faelle": "Kiisas",
+ "bw.kpi.fristen": "Muddooyinka 7 maalmood gudahood",
+ "bw.kpi.beratungen": "La-talinta bishan",
+ "bw.m.check": "Hubin",
+ "bw.m.pflege": "Daryeel",
+ "bw.m.bescheid": "Go'aan",
+ "bw.nurFristen": "Kaliya kiisaska leh muddo furan",
+ "bw.alle": "Muuji dhammaan kiisaska"
 }

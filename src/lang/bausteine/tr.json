@@ -30,5 +30,15 @@
   "hilfe.fehler.technik": "Teknik hata mesajını ekle ({n})",
   "hilfe.fehler.technik.t": "SoLo bu cihazda teknik hatalar fark etti. Bunlar sorulara verdiğin cevapları içermez ve sadece kutuyu işaretlersen eklenir.",
   "hilfe.fehler.vorlage": "Ne oldu? Uygulamanın neresinde?",
-  "jump.leiste": "Sonuç çubuğu"
+  "jump.leiste": "Sonuç çubuğu",
+  "dw.hallo": "Merhaba",
+  "dw.check.h": "Neye hakkım var?",
+  "dw.check.los": "Kontrolü başlat",
+  "dw.brief": "Mektubu anlamak",
+  "dw.brief.t": "Kararı kontrol etmek, süreyi kaydetmek",
+  "dw.pflege": "Bakım ihtiyacını değerlendirmek",
+  "dw.pflege.t": "Bakım derecesi ve yardımlar",
+  "dw.antrag": "Başvuru doldurmak",
+  "dw.antrag.t": "Başvuru dosyası ve form doldurma yardımı",
+  "dw.frist.h": "Sıradaki süre"
 }

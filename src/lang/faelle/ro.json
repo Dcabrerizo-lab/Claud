@@ -30,7 +30,7 @@
  "bw.f.vorbei": "depășit de {n} zile",
  "bw.mehr": "Arată încă {n} cazuri",
  "bw.leer1": "Încă nu există cazuri.",
- "bw.leer2": "Creează mai sus un caz nou sau preia datele trimise de un client.",
+ "bw.leer2": "Creați mai sus un caz nou sau preluați datele trimise de un client.",
  "bw.kz.fall": "Pentru cazul deschis: {name}",
  "bw.kz.los": "Niciun caz deschis",
  "bw.kz.losT": "Verificarea ajutoarelor, citirea unei scrisori, îngrijirea și ajutorul la formular apar aici după ce există un caz.",
@@ -51,5 +51,16 @@
  "bw.oeffnen": "Deschide cazul: {name}",
  "bw.set.kuerzel": "Arată în lista de cazuri doar inițialele",
  "bw.set.kuerzel.t": "Pentru camere în care alții văd ecranul. Numele complete rămân în „Dosarul meu”.",
- "bw.lupe": "Caută în aplicație"
+ "bw.lupe": "Caută în aplicație",
+ "bw.gruss.morgen": "Bună dimineața",
+ "bw.gruss.tag": "Bună ziua",
+ "bw.gruss.abend": "Bună seara",
+ "bw.kpi.faelle": "Cazuri",
+ "bw.kpi.fristen": "Termene în 7 zile",
+ "bw.kpi.beratungen": "Consilieri luna aceasta",
+ "bw.m.check": "Verificare",
+ "bw.m.pflege": "Îngrijire",
+ "bw.m.bescheid": "Decizie",
+ "bw.nurFristen": "Doar cazurile cu termen deschis",
+ "bw.alle": "Afișați toate cazurile"
 }

@@ -456,6 +456,8 @@ function render(opts = {}) {
   const pp = pruefpaket();
   const sprachTeile = i18nGeteilt(!!opts.native, vari);
   const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), ausfuellhilfe: read('ausfuellhilfe-daten.js') + read('ausfuellhilfe.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), antraege: read('antraege.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(vari), denetz: denetzJs(vari), mehrarbeit: read('mehrarbeit.js'), beratung: read('beratung.js'), navigation: read('navigation.js'), bausteine: read('bausteine.js'), app: read('app.js') };
+  // Design „Stil 4“ (src/design.js, Standard seit 14.12.2026) hinter den Bausteinen; nur SoLo (SoLo Pflege & Rente bleibt im bisherigen Aussehen)
+  if (vari.id === 'solo') parts.bausteine += read('design.js');
   if (opts.native) {
     if (!parts.app.includes('/*NATIVE*/ false')) throw new Error('Marker /*NATIVE*/ fehlt in src/app.js');
     parts.app = parts.app.replace('/*NATIVE*/ false', 'true');

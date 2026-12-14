@@ -30,5 +30,15 @@
   "hilfe.fehler.technik": "Joindre le message d’erreur technique ({n})",
   "hilfe.fehler.technik.t": "SoLo a remarqué des erreurs techniques sur cet appareil. Elles ne contiennent aucune réponse du questionnaire et ne sont jointes que si tu coches la case.",
   "hilfe.fehler.vorlage": "Que s’est-il passé ? Où dans l’application ?",
-  "jump.leiste": "Barre du résultat"
+  "jump.leiste": "Barre du résultat",
+  "dw.hallo": "Bonjour",
+  "dw.check.h": "À quoi ai-je droit ?",
+  "dw.check.los": "Lancer le test",
+  "dw.brief": "Comprendre une lettre",
+  "dw.brief.t": "Vérifier une décision, noter un délai",
+  "dw.pflege": "Évaluer les besoins de soins",
+  "dw.pflege.t": "Degré de dépendance et aides",
+  "dw.antrag": "Remplir une demande",
+  "dw.antrag.t": "Dossier de demande et aide au remplissage",
+  "dw.frist.h": "Prochain délai"
 }

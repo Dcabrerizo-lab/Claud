@@ -194,6 +194,12 @@ var Statistik = (function () {
   var ctx = null, einmalSchon = {}, sitzung = { vg: null, gezaehlt: {}, aktuell: [] };
   function verbinden(c) { ctx = c; }
   function lesen() { try { return ctx && ctx.lesen ? gueltig(ctx.lesen()) : null; } catch (e) { return null; } }
+  // Summe einer Kategorie im laufenden Monat (z. B. 'beratung' für die Kennzahl der Berater-Startseite, src/faelle.js); nur wenn eingeschaltet, sonst null
+  function monatSumme(kat) {
+    if (!aktiv() || KAT.indexOf(kat) < 0) return null;
+    var d = lesen(), m = d && d.m && d.m[monat(ctx.jetzt ? ctx.jetzt() : new Date())]; if (!m) return 0;
+    return Object.keys(m).filter(function (k) { return k.indexOf(kat + '|') === 0; }).reduce(function (a, k) { return a + (Number(m[k]) || 0); }, 0);
+  }
   function aktiv() { try { if (!(ctx && ctx.darf && ctx.darf())) return false; var s = lesen(); return !!(s && s.an); } catch (e) { return false; } }
   function vg() { try { return ctx && ctx.vorgang ? String(ctx.vorgang() || '') : ''; } catch (e) { return ''; } }
   // Ein Ereignis zählen. opt.einmal: je geöffnetem Vorgang, Kategorie und Code nur einmal je App-Sitzung (z. B. dieselbe Briefart mehrmals geöffnet)
@@ -356,7 +362,7 @@ var Statistik = (function () {
   return {
     FORMAT: FORMAT, KAT: KAT, KAT_DE: KAT_DE, FEST: FEST, namen: namen, erlaubt: erlaubt, leer: leer, gueltig: gueltig, zaehlen: zaehlen, summe: summe, jahre: jahre,
     anzeige: anzeige, jahrAnzeige: jahrAnzeige, tabelle: tabelle, zelle: csvFeld, csv: csv, datei: datei, ausDatei: ausDatei, pdfSeiten: pdfSeiten, druckBlatt: druckBlatt, monat: monat,
-    verbinden: verbinden, aktiv: aktiv, zaehle: zaehle, ergebnis: ergebnis, abschluss: abschluss,
+    verbinden: verbinden, aktiv: aktiv, monatSumme: monatSumme, zaehle: zaehle, ergebnis: ergebnis, abschluss: abschluss,
     init: init, zeichnen: zeichnen, einlesen: einlesen, zuruecksetzen: zuruecksetzen, vergessen: vergessen, csvAus: csvAus, leitungAus: leitungAus, drucken: drucken,
     letzteAusgabe: function () { return letzteAusgabe; }
   };

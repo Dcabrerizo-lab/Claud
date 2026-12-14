@@ -10,10 +10,15 @@
 //  - Gesperrter Vorgang (eigene PIN, nicht geöffnet): nur der freiwillige Kurzname, Frist „erst entsperren“, Status „Gesperrt“; zählt bei „Fristen in
 //    7 Tagen“ nicht mit. Die Angaben sind ohne PIN nicht lesbar (tresor.ueberall liefert dafür null).
 //  - Der leere, unbenannte Standard-Vorgang zählt nicht als Fall („Noch keine Fälle“).
+// Skizze A (Entscheidung David 14.12.2026, Design „Stil 4“): oben Gruß nach Tageszeit und „+ Neuer Fall“; Kennzahlen „Fälle“, „Fristen in 7 Tagen“
+// (rot) und „Beratungen diesen Monat“ (NUR wenn die Statistik ohne Namen eingeschaltet ist: Monatssumme „beratung“ aus src/statistik.js, sonst
+// weggelassen); Farbmarken je Fall aus vorhandenen Angaben: Check (lotse.state mit Angaben), Pflege (lotse.pflegecheck mit Angaben), Bescheid
+// (Schritt „Bescheid da“/„Widerspruch“ in „Meine Anträge“ oder ein erstellter Widerspruch lotse.schreiben); Frist rot mit Datum. Gesperrte Fälle:
+// keine Marken. „Fristen“ in der Seitenleiste: nurFristen(true) zeigt nur Fälle mit offener Frist (gleiche Sortierung).
 // Sortierung: nächste Frist zuerst (abgelaufene ganz oben), dann Fristen ohne Datum, dann Fälle ohne Frist nach letzter Änderung (neueste zuerst).
 var Faelle = (function () {
   'use strict';
-  var ctx = null, MAX = 20, zeigeAlle = false, suche = '', formAuf = false, meldung = '';
+  var ctx = null, MAX = 20, zeigeAlle = false, suche = '', formAuf = false, meldung = '', nurFr = false;
   var TAG = 86400000;
   var STUFE = ['vor', 'ab', 'bescheid', 'wid'];
   function t(k, p) { return ctx.t(k, p); }
@@ -46,19 +51,32 @@ var Faelle = (function () {
     var best = -1; ids.forEach(function (id) { var i = STUFE.indexOf(d.a[id].s); if (i > best) best = i; });
     return best < 0 ? null : { s: STUFE[best], n: ids.length };
   }
+  // Hat ein gespeicherter Wert echte Angaben? (JSON-Text; leere Objekte/Felder zählen nicht)
+  function mitAngaben(roh) {
+    if (roh == null || roh === '') return false;
+    var o; try { o = typeof roh === 'string' ? JSON.parse(roh) : roh; } catch (x) { return false; }
+    var voll = function (v) { return v != null && v !== '' && v !== false && !(typeof v === 'object' && !Object.keys(v).some(function (k) { return voll(v[k]); })); };
+    return voll(o);
+  }
+  function checkAngaben(roh) { var o; try { o = typeof roh === 'string' ? JSON.parse(roh) : roh; } catch (x) { return false; } return !!o && mitAngaben(o.s || null); }
   // Zeilen aus den Vorgängen (nur was ctx.liste() liefert: in der Ansicht für Ratsuchende wäre das nur der geöffnete Vorgang)
   function zeilen() {
     var liste = ctx.liste() || [], heute = ctx.heute();
     var fr = {}, an = {};
     (ctx.werte('lotse.fristliste') || []).forEach(function (v) { fr[v.id] = v.wert; });
     (ctx.werte('lotse.antraege') || []).forEach(function (v) { an[v.id] = v.wert; });
+    var st = {}, pf = {}, sw = {};
+    (ctx.werte('lotse.state') || []).forEach(function (v) { st[v.id] = v.wert; });
+    (ctx.werte('lotse.pflegecheck') || []).forEach(function (v) { pf[v.id] = v.wert; });
+    (ctx.werte('lotse.schreiben') || []).forEach(function (v) { sw[v.id] = v.wert; });
     var aktiv = ctx.aktivId();
     var out = [];
     liste.forEach(function (v) {
       var zu = !!(v.gesperrt && !v.offen);
       if (!zu && !v.name && ctx.leer(v)) return; // leerer Standard-Vorgang: kein Fall
       var f = zu ? null : naechsteFrist(fr[v.id], heute), s = zu ? null : status(an[v.id]);
-      out.push({ v: v, zu: zu, offen: v.id === aktiv, f: f, tage: f && f.bis ? tageBis(heute, f.bis) : null, s: s });
+      var m = zu ? {} : { check: checkAngaben(st[v.id]), pflege: mitAngaben(pf[v.id]), bescheid: !!(s && (s.s === 'bescheid' || s.s === 'wid')) || mitAngaben(sw[v.id]) };
+      out.push({ v: v, zu: zu, offen: v.id === aktiv, f: f, tage: f && f.bis ? tageBis(heute, f.bis) : null, s: s, m: m });
     });
     out.sort(function (a, b) {
       var ra = a.f ? (a.f.bis ? 0 : 1) : 2, rb = b.f ? (b.f.bis ? 0 : 1) : 2;
@@ -86,20 +104,32 @@ var Faelle = (function () {
 
   function zeichnen() {
     var box = document.getElementById('bwStart'); if (!box || !ctx) return;
-    if (!ctx.an()) { if (box.firstChild || !box.hidden) { box.textContent = ''; box.hidden = true; } formAuf = false; suche = ''; zeigeAlle = false; meldung = ''; return; }
+    if (!ctx.an()) { if (box.firstChild || !box.hidden) { box.textContent = ''; box.hidden = true; } formAuf = false; suche = ''; zeigeAlle = false; meldung = ''; nurFr = false; return; }
     var fokusId = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : '';
     var sel = fokusId === 'bwSuche' ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     box.textContent = ''; box.hidden = false;
     var alle = zeilen(), q = suche.trim().toLocaleLowerCase();
     var bald = alle.filter(function (z) { return z.tage != null && z.tage <= 7; }).length;
+    // Skizze A: Gruß nach Tageszeit und „+ Neuer Fall“, darunter Kennzahlen
+    var top = el('div', 'bw-top');
+    var std = new Date().getHours();
+    top.appendChild(el('p', 'bw-gruss', t(std < 11 ? 'bw.gruss.morgen' : std < 18 ? 'bw.gruss.tag' : 'bw.gruss.abend')));
+    var nb = knopf('bw-btn prim', null, function () { formAuf = !formAuf; meldung = ''; zeichnen(); var f = document.getElementById(formAuf ? 'bwNeuName' : 'bwNeu'); if (f) f.focus(); });
+    nb.id = 'bwNeu'; nb.setAttribute('aria-expanded', String(formAuf)); nb.appendChild(ico(ICO.plus)); nb.appendChild(el('span', null, t('bw.neu'))); top.appendChild(nb);
+    box.appendChild(top);
+    var kpi = el('ul', 'bw-kpi'); kpi.id = 'bwKpi';
+    var kz1 = function (cls, z, txt, id) { var li = el('li', cls); li.id = id; li.appendChild(el('span', 'bw-kpi-z', String(z))); li.appendChild(el('span', 'bw-kpi-t', txt)); kpi.appendChild(li); };
+    kz1('', alle.length, t('bw.kpi.faelle'), 'bwKpiFaelle');
+    kz1('bw-kpi-frist', bald, t('bw.kpi.fristen'), 'bwKpiFristen');
+    var bm = beratungenMonat(); if (bm != null) kz1('', bm, t('bw.kpi.beratungen'), 'bwKpiBeratungen');
+    box.appendChild(kpi);
+    if (formAuf) box.appendChild(neuForm());
     var kopf = el('div', 'bw-kopf');
     var h = el('h2', 'ans-h bw-h', t('bw.h')); h.id = 'bwH'; kopf.appendChild(h);
     if (alle.length) kopf.appendChild(el('span', 'bw-anz', (alle.length === 1 ? t('bw.anz1') : t('bw.anz', { n: String(alle.length) })) + (bald ? ' · ' + (bald === 1 ? t('bw.bald1') : t('bw.bald', { n: String(bald) })) : '')));
     box.appendChild(kopf);
-    // Aktionen oben: Neuer Fall, Von Ratsuchenden bekommen, Fall suchen (ab 1 Fall)
+    // Aktionen: Von Ratsuchenden bekommen, Fall suchen (ab 1 Fall)
     var akt = el('div', 'bw-akt');
-    var nb = knopf('bw-btn prim', null, function () { formAuf = !formAuf; meldung = ''; zeichnen(); var f = document.getElementById(formAuf ? 'bwNeuName' : 'bwNeu'); if (f) f.focus(); });
-    nb.id = 'bwNeu'; nb.setAttribute('aria-expanded', String(formAuf)); nb.appendChild(ico(ICO.plus)); nb.appendChild(el('span', null, t('bw.neu'))); akt.appendChild(nb);
     var rb = knopf('bw-btn', null, function () { ctx.empfangen(); }); rb.id = 'bwRs'; rb.appendChild(ico(ICO.ein)); rb.appendChild(el('span', null, t('bw.rs'))); akt.appendChild(rb);
     if (alle.length) {
       var lab = el('label', 'bw-such'); lab.appendChild(ico(ICO.such));
@@ -111,7 +141,6 @@ var Faelle = (function () {
       akt.appendChild(lab);
     }
     box.appendChild(akt);
-    if (formAuf) box.appendChild(neuForm());
     var msg = el('p', 'msg bw-msg', meldung); msg.id = 'bwMsg'; msg.setAttribute('role', 'status'); box.appendChild(msg);
     // Übersicht
     if (!alle.length) {
@@ -120,7 +149,14 @@ var Faelle = (function () {
       leer.appendChild(el('p', null, t('bw.leer2')));
       box.appendChild(leer);
     } else {
-      var treffer = q ? alle.filter(function (z) { return nameVon(z).toLocaleLowerCase().indexOf(q) >= 0; }) : alle;
+      var basis = nurFr ? alle.filter(function (z) { return !!z.f; }) : alle;
+      if (nurFr) {
+        var fl = el('p', 'bw-filter'); fl.id = 'bwFilter';
+        fl.appendChild(el('span', null, t('bw.nurFristen')));
+        var fa = knopf('linkbtn', t('bw.alle'), function () { nurFr = false; zeichnen(); if (typeof window !== 'undefined' && window.Design && window.Design.leiste) window.Design.leiste(); }); fa.id = 'bwAlle'; fl.appendChild(fa);
+        box.appendChild(fl);
+      }
+      var treffer = q ? basis.filter(function (z) { return nameVon(z).toLocaleLowerCase().indexOf(q) >= 0; }) : basis;
       if (!treffer.length) { var ni = el('p', 'bw-nichts', t('bw.such.nichts', { q: suche.trim() })); ni.id = 'bwNichts'; box.appendChild(ni); }
       else {
         var zeig = zeigeAlle ? treffer : treffer.slice(0, MAX);
@@ -190,7 +226,13 @@ var Faelle = (function () {
       b.appendChild(el('span', 'bw-name', name));
       // Leerzeichen zwischen Name und „geöffnet“: sonst liest die Technik „Ionescugeöffnet“ als sichtbaren Text, der nicht im Namen des Knopfs steht (axe label-content-name-mismatch)
       if (z.offen) { b.appendChild(document.createTextNode(' ')); b.appendChild(el('span', 'bw-off', t('bw.offen'))); }
-      c1.appendChild(b); tr.appendChild(c1);
+      c1.appendChild(b);
+      if (z.m && (z.m.check || z.m.pflege || z.m.bescheid)) {
+        var mk = el('span', 'bw-marken');
+        [['check', 'bw.m.check'], ['pflege', 'bw.m.pflege'], ['bescheid', 'bw.m.bescheid']].forEach(function (x) { if (z.m[x[0]]) mk.appendChild(el('span', 'bw-m bw-m-' + x[0], t(x[1]))); });
+        c1.appendChild(mk);
+      }
+      tr.appendChild(c1);
       var c2 = el('td', 'bw-c2'); c2.appendChild(el('span', 'bw-lab', t('bw.geaendert') + ' ')); c2.appendChild(document.createTextNode(geaendertText(z.v.geaendert))); tr.appendChild(c2);
       var c3 = el('td', 'bw-c3');
       if (z.zu) c3.appendChild(el('span', 'bw-f keine', t('bw.gesp')));
@@ -215,9 +257,14 @@ var Faelle = (function () {
     tab.appendChild(tb);
     return tab;
   }
+  // „Beratungen diesen Monat“: nur aus der Statistik ohne Namen (eingeschaltet), sonst null (Karte entfällt)
+  function beratungenMonat() {
+    try { if (typeof Statistik === 'undefined' || !Statistik.aktiv || !Statistik.aktiv() || !Statistik.monatSumme) return null; var n = Statistik.monatSumme('beratung'); return typeof n === 'number' ? n : null; } catch (x) { return null; }
+  }
+  function nurFristen(x) { if (x === undefined) return nurFr; nurFr = !!x; zeigeAlle = false; if (ctx) zeichnen(); return nurFr; }
   function init(c) { ctx = c; }
   // Beim Verlassen der App-Sitzung (Sperren, Ansicht für Ratsuchende): Suche und Formular vergessen
-  function zuruecksetzen() { suche = ''; formAuf = false; zeigeAlle = false; meldung = ''; }
-  return { init: init, zeichnen: zeichnen, zuruecksetzen: zuruecksetzen, kuerzel: kuerzel, MAX: MAX, _intern: { naechsteFrist: naechsteFrist, status: status, tageBis: tageBis, tagStr: tagStr } };
+  function zuruecksetzen() { suche = ''; formAuf = false; zeigeAlle = false; meldung = ''; nurFr = false; }
+  return { init: init, zeichnen: zeichnen, zuruecksetzen: zuruecksetzen, nurFristen: nurFristen, kuerzel: kuerzel, MAX: MAX, _intern: { naechsteFrist: naechsteFrist, status: status, tageBis: tageBis, tagStr: tagStr, mitAngaben: mitAngaben } };
 })();
 if (typeof module !== 'undefined') module.exports = Faelle;

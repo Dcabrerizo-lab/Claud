@@ -319,10 +319,15 @@ var FristenOrdner = (function () {
     return ok;
   }
   function aendern() { var ok = sichern(); neuZeichnen(); pushPlanen(); return ok; }
+  // Beobachter (z. B. Kachel „Nächste Frist“ der Startseite, src/design.js): nach jedem Neuzeichnen und SOFORT beim Wechsel des Vorgangs
+  // (neuLaden), damit nie eine Frist des vorigen Vorgangs stehen bleibt (Fund 14.12.2026, Fehlerart „Daten anderer sichtbar“, Test [design-weich-wechsel]).
+  var hoerer = [];
+  function melden() { hoerer.forEach(function (fn) { try { fn(); } catch (e) { /* Beobachter-Fehler stören die Fristen nicht */ } }); }
   function neuZeichnen() {
     if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} }
     render();
     var s = $('friStart'); if (s && s.getAttribute('data-art') === 'hinweis') startHinweisZeichnen(false);
+    melden();
   }
   function findeId(id) { return daten ? daten.e.filter(function (e) { return e.id === id; })[0] || null : null; }
   function setzeZustand(e, feld, wert) {
@@ -832,7 +837,7 @@ var FristenOrdner = (function () {
   function neuLaden() {
     if (!ctx) return;
     ladeNr++; meldungenLeeren(); letzteNeu = null; // „Rückgängig“ des alten Vorgangs ungültig
-    geladen = false;
+    geladen = false; melden(); // Anzeigen anderer Bereiche sofort leeren (stand() liefert jetzt null)
     speicher.laden(function (v) { daten = normiere(v, heute()); geladen = true; neuZeichnen(); pushPlanen(); });
   }
 
@@ -850,6 +855,7 @@ var FristenOrdner = (function () {
     sprache: function () { if (!bereit()) return; render(); pushSchalter(); pushPlanen(); var s = $('friStart'); if (s && s.getAttribute('data-art') === 'hinweis') startHinweisZeichnen(false); },
     // Schnittstelle für andere Bereiche
     hinzu: hinzu, merken: hinzu, entfernen: entfernen, knopf: knopf, briefKnopf: briefKnopf,
+    beobachten: function (fn) { if (typeof fn === 'function' && hoerer.indexOf(fn) < 0) hoerer.push(fn); },
     rueckgaengig: function () { return letzteNeu ? entfernen(letzteNeu) : false; },
     t: function (k, p) { return ctx ? t(k, p) : k; },
     // nur für Tests: feste Uhr (JJJJ-MM-TT)
