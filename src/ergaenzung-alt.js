@@ -139,6 +139,25 @@
   if (typeof Element === 'function') setze(Element.prototype, 'replaceChildren', ersetzeKinder);
   if (typeof Document === 'function') setze(Document.prototype, 'replaceChildren', ersetzeKinder);
   if (typeof DocumentFragment === 'function') setze(DocumentFragment.prototype, 'replaceChildren', ersetzeKinder);
+  // Intl.NumberFormat mit currencyDisplay 'narrowSymbol' (Chrome 77, Safari 14.1): vorher RangeError. Dann 'symbol' (für EUR ebenfalls „€“).
+  if (typeof Intl === 'object' && typeof Intl.NumberFormat === 'function') {
+    var NF = Intl.NumberFormat, schmal = true;
+    try { new NF('de-DE', { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' }); } catch (e) { schmal = false; }
+    if (!schmal) {
+      var Huelle = function NumberFormat(orte, opt) {
+        if (opt && opt.currencyDisplay === 'narrowSymbol') {
+          var o = {};
+          for (var k in opt) if (Object.prototype.hasOwnProperty.call(opt, k)) o[k] = opt[k];
+          o.currencyDisplay = 'symbol';
+          opt = o;
+        }
+        return new NF(orte, opt);
+      };
+      Huelle.prototype = NF.prototype;
+      Huelle.supportedLocalesOf = NF.supportedLocalesOf;
+      try { Object.defineProperty(Intl, 'NumberFormat', { value: Huelle, writable: true, configurable: true, enumerable: false }); } catch (e) { Intl.NumberFormat = Huelle; }
+    }
+  }
   // Stabiles Sortieren: Array.prototype.sort ist erst ab Chrome 70 stabil (vorher Quicksort ab 11 Einträgen). Gleich bewertete
   // Einträge müssen ihre Reihenfolge behalten (z. B. Ergebnis-Karten gleicher Stufe, Fristen am selben Tag). Nur wo nötig ersetzt.
   var stabil = (function () {

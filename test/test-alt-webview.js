@@ -110,8 +110,11 @@ const API = [
   { name: 'Intl.ListFormat', re: /\bListFormat\b/, ab: 'Chrome 72' },
   { name: 'Intl.RelativeTimeFormat', re: /\bRelativeTimeFormat\b/, ab: 'Chrome 71' },
   { name: 'Intl.Locale', re: /\bIntl\.Locale\b/, ab: 'Chrome 74' },
+  { name: 'Intl currencyDisplay narrowSymbol', re: /narrowSymbol/, ab: 'Chrome 77, Safari 14.1', erg: true },
   { name: 'dateStyle/timeStyle', re: /\b(?:dateStyle|timeStyle)\s*:/, ab: 'Chrome 76' },
-  { name: 'NumberFormat notation/signDisplay/unit', re: /\b(?:notation|signDisplay|unitDisplay)\s*:|style\s*:\s*["']unit["']/, ab: 'Chrome 77' },
+  { name: 'DateTimeFormat fractionalSecondDigits/dayPeriod', re: /\b(?:fractionalSecondDigits|dayPeriod)\s*:/, ab: 'Chrome 84' },
+  { name: 'NumberFormat notation/signDisplay/unit/compact/currencySign', re: /\b(?:notation|signDisplay|unitDisplay|compactDisplay|currencySign)\s*:|style\s*:\s*["']unit["']/, ab: 'Chrome 77' },
+  { name: 'NumberFormat roundingMode/roundingPriority/trailingZeroDisplay', re: /\b(?:roundingMode|roundingPriority|roundingIncrement|trailingZeroDisplay)\s*:/, ab: 'Chrome 106, Safari 15.4' },
   { name: 'formatRange', re: /\.formatRange(?:ToParts)?\(/, ab: 'Chrome 76' },
   { name: 'requestSubmit', re: /\.requestSubmit\(/, ab: 'Chrome 76, Safari 16' },
   { name: 'encodeInto', re: /\.encodeInto\(/, ab: 'Chrome 74' },
@@ -147,6 +150,10 @@ ok('s0.js ist ES5 (läuft auch in noch älteren Umgebungen)', (() => { try { esp
       var a = []; for (var i = 0; i < this.length; i++) a.push([this[i], i]);
       echt.call(a, function(x, y){ var r = cmp ? cmp(x[0], y[0]) : (String(x[0]) < String(y[0]) ? -1 : String(x[0]) > String(y[0]) ? 1 : 0); return r || y[1] - x[1]; });
       for (var j = 0; j < a.length; j++) this[j] = a[j][0]; return this; } });
+    // Intl ohne narrowSymbol wie Chrome 69
+    var NFecht = Intl.NumberFormat;
+    var NF69 = function NumberFormat(l, o){ if (o && o.currencyDisplay === 'narrowSymbol') throw new RangeError('Value narrowSymbol out of range for numberformat options property currencyDisplay'); return new NFecht(l, o); };
+    NF69.prototype = NFecht.prototype; NF69.supportedLocalesOf = NFecht.supportedLocalesOf; Intl.NumberFormat = NF69;
     this.__vorher = { fe: typeof Object.fromEntries, ma: typeof ''.matchAll };
     delete globalThis.globalThis;
   })()`, c);
@@ -169,6 +176,8 @@ ok('s0.js ist ES5 (läuft auch in noch älteren Umgebungen)', (() => { try { esp
     var u = [3, undefined, 1, , 2]; u.sort(); r.undef = JSON.stringify(u) + u.length + (4 in u);
     r.text = [10, 9, 1, 2].sort().join();
     r.nan = [3, 1, 2].sort(function(){ return NaN; }).join();
+    var nf = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 2 });
+    r.nf = nf.format(1234.5) + '|' + (nf instanceof Intl.NumberFormat) + '|' + Intl.NumberFormat('en-GB', { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 }).format(7) + '|' + typeof Intl.NumberFormat.supportedLocalesOf;
     return r;
   }).call(this)`;
   const mit = vm.runInContext(probe, vm.createContext({}));
@@ -209,6 +218,9 @@ const ENTFERNEN = () => {
     echt.call(a, (x, y) => { const r = cmp ? cmp(x[0], y[0]) : (String(x[0]) < String(y[0]) ? -1 : String(x[0]) > String(y[0]) ? 1 : 0); return r || y[1] - x[1]; });
     for (let j = 0; j < a.length; j++) this[j] = a[j][0]; return this;
   } });
+  const NFecht = Intl.NumberFormat;
+  const NF69 = function NumberFormat(l, o) { if (o && o.currencyDisplay === 'narrowSymbol') throw new RangeError('Value narrowSymbol out of range for numberformat options property currencyDisplay'); return new NFecht(l, o); };
+  NF69.prototype = NFecht.prototype; NF69.supportedLocalesOf = NFecht.supportedLocalesOf; Intl.NumberFormat = NF69;
   delete window.globalThis;
   // Capacitor nachgeahmt wie in test/app-test-pflege.js (native Fassung)
   const store = {};
@@ -246,8 +258,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
     await page.addInitScript(ENTFERNEN);
     await page.goto('http://127.0.0.1:' + server.address().port + '/index.html');
     await page.waitForSelector('#appnav', { timeout: 30000 });
-    const umgebung = await page.evaluate(() => ({ gt: typeof globalThis !== 'undefined', fe: typeof Object.fromEntries, rc: typeof Element.prototype.replaceChildren }));
-    ok('Browser: Ergänzung aktiv trotz entfernter Funktionen', umgebung.gt && umgebung.fe === 'function' && umgebung.rc === 'function', umgebung);
+    const umgebung = await page.evaluate(() => ({ gt: typeof globalThis !== 'undefined', fe: typeof Object.fromEntries, rc: typeof Element.prototype.replaceChildren, nf: (() => { try { return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' }).format(5); } catch (e) { return e.message; } })() }));
+    ok('Browser: Ergänzung aktiv trotz entfernter Funktionen', umgebung.gt && umgebung.fe === 'function' && umgebung.rc === 'function' && /5,00\s€/.test(umgebung.nf), umgebung);
     await page.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.offsetParent !== null) b.click(); });
     await page.evaluate(() => { const b = document.querySelector('#appnav [data-ansicht="start"]'); if (b) b.click(); });
     await page.waitForTimeout(700);
