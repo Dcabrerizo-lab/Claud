@@ -235,7 +235,7 @@
   var tresorRoh = null, rsFrueh = false;
   function rsSicht(tz) {
     var roh = {}; tresorRoh = roh;
-    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'entfernenUeberall', 'stat', 'statSetzen'].forEach(function (k) { roh[k] = tz[k]; });
+    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'stat', 'statSetzen'].forEach(function (k) { roh[k] = tz[k]; });
     // Solange lotse.rsAnsicht noch nicht gelesen ist (App: Speicher antwortet asynchron, Tresor zeichnet vorher), vorsichtshalber auch nur der
     // geöffnete Vorgang: kein kurzes Aufblitzen fremder Vorgänge (Prüfer-Fund 13.12.2026). Test [ansicht-rs-zustand].
     var nurAktiv = function (l) {
@@ -249,7 +249,7 @@
     var nein = function (k, wert) { tz[k] = function () { return rsAnsicht ? (typeof wert === 'function' ? wert() : wert) : roh[k].apply(tz, arguments); }; };
     ['oeffnen', 'umbenennen'].forEach(function (k) { nein(k, false); });
     ['neu', 'kopie'].forEach(function (k) { nein(k, null); });
-    nein('loeschen', false); nein('allesLoeschen', function () { return Promise.resolve(false); }); nein('entfernenUeberall', 0);
+    nein('loeschen', false); nein('allesLoeschen', function () { return Promise.resolve(false); });
     nein('stat', null); nein('statSetzen', false); // Statistik ohne Namen (Monatssummen) (src/statistik.js): in der Ansicht für Ratsuchende weder sichtbar noch gezählt [statistik-dom]
     ['pinSetzen', 'pinAus', 'gSperren'].forEach(function (k) { nein(k, function () { return Promise.resolve(false); }); });
     ['gOeffnen', 'gAufheben'].forEach(function (k) { nein(k, function () { return Promise.resolve({ ok: false }); }); });

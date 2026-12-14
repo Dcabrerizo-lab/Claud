@@ -441,15 +441,7 @@ const Vorgaenge = (function () {
         speichern(); return true;
       },
       remove: function (k) { api.set(k, null); },
-      // Schlüssel in ALLEN offenen Vorgängen entfernen (gesperrte bleiben unangetastet). Bis 13.12.2026 vom Hinweis auf Daten ausgeblendeter
-      // Bereiche der Start-Version genutzt (entfallen); bleibt als allgemeine Funktion des Speichers. Ergebnis: Anzahl entfernter Werte
-      entfernenUeberall: function (ks) {
-        if (!bereit || sperrtGerade) return 0;
-        var n = 0;
-        c.liste.forEach(function (v) { if (gesp(v) || !v.daten) return; ks.forEach(function (k) { if (DATEN.indexOf(k) >= 0 && v.daten[k] != null) { delete v.daten[k]; n++; } }); });
-        if (n) { if (klarAktiv()) ks.forEach(function (k) { if (DATEN.indexOf(k) >= 0) roh.remove(k); }); speichern(); }
-        return n;
-      },
+      // (entfernenUeberall entfernt 14.12.2026: seit 13.12.2026 ohne Nutzer, Fehler darin über die App nicht prüfbar; Mutationstest Abläufe)
       bereit: function () { return bereit; },
       pinAn: function () { return !!(meta && meta.pin); },
       gesperrt: function () { return !!(meta && meta.pin) && !bereit; },
@@ -523,7 +515,8 @@ const Vorgaenge = (function () {
           if (sperrRest() > 0) return false;
           p = meta.pin;
           return schluessel(String(pin), unb64(p.salt), p.iter).then(function (k) { return entschluesseln(k, p.iv, p.ct); }).then(function () {
-            if (meta.fehl || meta.sperreBis) { meta.fehl = 0; meta.sperreBis = 0; fehlMem = 0; sperreMono = 0; speichern(); }
+            // Zähler zurück und speichern – gesperrt wie im Fehlerzweig direkt (speichern() schreibt nur entsperrt; Fund 14.12.2026, [kette-tresor])
+            if (meta.fehl || meta.sperreBis) { meta.fehl = 0; meta.sperreBis = 0; fehlMem = 0; sperreMono = 0; if (bereit) speichern(); else setzen(SCHLUESSEL, JSON.stringify(meta)); }
             return true;
           }, function () {
             fehlMem = Math.max(fehlMem, meta.fehl || 0) + 1; meta.fehl = fehlMem;
