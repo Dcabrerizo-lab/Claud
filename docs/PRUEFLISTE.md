@@ -1179,6 +1179,7 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherun
 | Android: liegengebliebene Kamerafotos im App-Bilderordner – nur Dateien mit dem Kameranamen gelöscht, nie Ordner oder andere Dateien; ältere und neue Plugin-Versionen; fehlender Ordner still übersprungen | ✓ | `kl-foto`, `kl-ordner` |
 | Ratsuchende → Beratung: der selbst gewählte Vorgangsname geht mit, von der App vergebene Namen („Ohne Namen“, „Von der Beratung“) nicht | ✓ | `kl-rs-name` |
 | Weitergeben ohne Auswahl (SoLo-Datei, QR-Code): Meldung „Nichts ausgewählt“, nie „geht auf diesem Gerät nicht“, nichts geteilt | ✓ | `kette-profi-leer-meldung` |
+| Klient-Blatt: Gruppe „Fristen“ nur mit offenen Fristen, je Frist ein Haken; gewählte Fristen gehen als Daten mit; Hinweis „Dein Klient bekommt alles …“ nur bei „ganzer Vorgang“ | ✓ | `kette-profi-teile` |
 | Rückgängig-Leiste nach dem Löschen eines Vorgangs: beim Sprachwechsel in der neuen Sprache (Fund Zufallsreise 14.12.2026), „Rückgängig“ wirkt weiter | ✓ | `sprache-rest-undo` |
 | PIN prüfen (Rückweg aus der Ansicht für Ratsuchende): während der Wartezeit gilt keine PIN, auch nicht gleichzeitig gestartete Versuche; Zähler nach richtiger PIN zurück (auch gesperrt gespeichert, Fund 14.12.2026) | ✓ | `pin-sperre` |
 | Weitergabe: leer gespeicherte Teile (Fristen, Anträge, Widersprüche, Pfändung, Einfache Version, Leistungs-Check, Name) werden nie als Teil angeboten; App ohne App-Plugin startet ohne Absturz | ✓ | `wg-teile-leer`, `wg-nativ-ohne` |

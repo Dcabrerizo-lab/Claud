@@ -126,6 +126,20 @@
    "art": "Wert vertauscht (false → true)",
    "nr": 0,
    "grund": "v lehnt nur ab, wenn roh.set wirft; die Speicher der App (localStorage-Hülle, Capacitor Preferences) melden Fehler über den Rückruf (setzen löst dann mit false auf). Fehlerfall mit Rückruf prüft test/test-kette-tresor.js."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (n && !key && aktiv(c).id !== a) klarDatenSchreiben();",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Mit n > 0 schreibt der Fehler klarDatenSchreiben() auch bei PIN oder unverändertem offenen Vorgang: mit PIN entfernt es nur (klarAktiv() falsch, Klartext ist schon weg), ohne PIN schreibt es dieselben Daten noch einmal – wirkungsgleich."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "try { deutsch(de); } catch (e) { return false; }",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Gesprächsansicht: deutsch(ziel) ist die Render-Funktion der App mit lang = de und wirft nicht; der Ersatzwert wird nie erreicht."
   }
  ]
 }

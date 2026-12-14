@@ -186,6 +186,19 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
     const haken = () => [...st.d.querySelectorAll('#kbWahl input[data-kb]')];
     const setze = (c, an) => { if (c.checked !== an) { c.checked = an; c.dispatchEvent(new st.w.Event('change', { bubbles: true })); } };
     ck('[kette-profi-knoepfe] Start: Blatt mit Inhalt → Drucken und Teilen an', haken().length > 0 && kn() === 'an/an' && st.$('kbSeite').querySelectorAll('.kb-abschnitt').length > 0, kn());
+    // [kette-profi-teile] Gruppe „Fristen“ nur, wenn es offene Fristen gibt; je Frist ein Haken; eine gewählte Frist geht als Daten mit
+    // (der Klient kann sie als Erinnerung übernehmen). Überlebende klient.js:465 (Gruppe), :198 (gespeicherte Fristen lesen).
+    ck('[kette-profi-teile] Start: ohne Fristen keine Gruppe „Fristen“', !st.$('kbFristen'));
+    st.$('kbClose').click(); await K.warte(20);
+    { const z = (k) => { const d0 = new Date(); d0.setDate(d0.getDate() + k); return d0.toISOString().slice(0, 10); };
+      st.w.FristenOrdner.hinzu({ art: 'eigen', titel: 'Unterlagen nachreichen', basis: { fest: z(20) }, quelle: 'hand' });
+      st.w.FristenOrdner.hinzu({ art: 'eigen', titel: 'Termin beim Amt', basis: { fest: z(30) }, quelle: 'hand' }); }
+    await K.warte(400);
+    st.$('kbOpen').click(); await K.warte(30);
+    const fh = () => [...st.d.querySelectorAll('#kbWahl input[data-kb="f"], #kbFristen input[type=checkbox]')];
+    ck('[kette-profi-teile] Start: mit 2 Fristen Gruppe „Fristen“ mit 2 Haken', !!st.$('kbFristen') && new Set(fh()).size === 2, fh().length);
+    { const inh = st.w.Klient.inhaltFuerWeitergabe();
+      ck('[kette-profi-teile] Start: gewählte Fristen gehen als Daten mit (Auswahl, 2 Fristen)', inh && inh.typ === 'auswahl' && inh.fristen && inh.fristen.e.length === 2 && inh.fristen.e.every((x) => typeof x.id === 'string' && !x.erledigt), inh && inh.fristen); }
     haken().forEach((c) => setze(c, false)); await K.warte(20);
     ck('[kette-profi-knoepfe] Start: alles abgewählt → leeres Blatt mit Hinweis, Drucken und Teilen aus', kn() === 'aus/aus' && !!st.$('kbSeite').querySelector('.kb-leer') && !st.$('kbSeite').querySelector('.kb-abschnitt'), kn());
     const druck0 = st.aus.druck; st.$('kbDruck').click(); await K.warte(30);
@@ -201,6 +214,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
     ck('[kette-profi-knoepfe] Start: ein Teil wieder gewählt → Drucken und Teilen an', kn() === 'an/an' && st.$('kbSeite').querySelectorAll('.kb-abschnitt').length === 1, kn());
     if (st.$('kwModus-vorgang')) {
       st.$('kwModus-vorgang').checked = true; st.$('kwModus-vorgang').dispatchEvent(new st.w.Event('change', { bubbles: true })); await K.warte(20);
+      ck('[kette-profi-teile] Start: Hinweis zum ganzen Vorgang nur bei „ganzer Vorgang“', st.$('kwModus').textContent.includes(DS['kw.modus.vorgang.t']));
       // [kette-profi-qr] Passt der Inhalt nicht in einen QR-Code: Knopf „SoLo-Datei“ zuerst, sonst QR-Code zuerst (Lücke Mutationstest 13.12.2026)
       const reihe = async () => { const passt = await st.w.Klient.qrPruefen(); await K.warte(30); const q = st.$('kwQrBtn'); return { passt: !!passt, qrZuerst: q.parentNode.firstElementChild === q, hinweis: !st.$('kwQrHinweis').hidden }; };
       const rv = await reihe();
@@ -209,6 +223,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
       ck('[kette-profi-knoepfe] Start: „ganzer Vorgang“ → Drucken und Teilen ausgeblendet und aus', kn() === 'weg/weg' && st.$('kbDruck').disabled && st.$('kbTeilen').disabled, kn());
       st.$('kwModus-blatt').checked = true; st.$('kwModus-blatt').dispatchEvent(new st.w.Event('change', { bubbles: true })); await K.warte(20);
       ck('[kette-profi-knoepfe] Start: zurück zu „ausgewählte Teile“ → Drucken und Teilen sichtbar und an', kn() === 'an/an', kn());
+      ck('[kette-profi-teile] Start: bei „ausgewählte Teile“ kein Hinweis zum ganzen Vorgang', !st.$('kwModus').textContent.includes(DS['kw.modus.vorgang.t']));
       const rb = await reihe();
       ck('[kette-profi-qr] Start: ein Teil gewählt: Reihenfolge der Knöpfe passt zur QR-Prüfung (passt → QR-Code zuerst)', rb.qrZuerst === rb.passt && rb.hinweis === !rb.passt, JSON.stringify(rb));
       qrStaende.push(rb.passt);
