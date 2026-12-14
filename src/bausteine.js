@@ -169,6 +169,7 @@ var Bausteine = (function () {
   }
 
   return { init: init, meldung: meldung, feldFehler: feldFehler, feldOk: feldOk, fehlerListe: fehlerListe, messen: messen,
-    hilfeOffen: hilfeOffen, hilfeOeffnen: hilfeOeffnen, hilfeSchliessen: hilfeSchliessen };
+    hilfeOffen: hilfeOffen, hilfeOeffnen: hilfeOeffnen, hilfeSchliessen: hilfeSchliessen,
+    t: function (k, w) { return tr(k, w); } }; // Übersetzung der App (für src/design.js)
 })();
 if (typeof module !== 'undefined') module.exports = Bausteine;

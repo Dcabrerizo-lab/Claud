@@ -40,9 +40,21 @@
     --kante: var(--line);  /* weiche Kante unter Karten */
     --papier: #ffffff; --papier-ink: #111111; --papier-ink2: #333333; --papier-link: #0b3d91; --papier-accent: #0f6b5c;  /* Antragsmappe: Papier bleibt weiß (papier-accent = --accent hell, auch im Dunkelmodus auf Weiß) */
     color-scheme: light;
+    /* Design „Stil 4“ (Standard seit 14.12.2026, Abschnitt „Stil 4“ unten): Pastellkacheln mit fester Bedeutung und Berater-Seitenleiste (Skizze A).
+       Kontraste in tools/kontrast-pruefen.js und test/test-design-weich.js. Gilt nur mit html.design-weich (SoLo). */
+    --s4-bg: #FBF7F2; --s4-surface: #ffffff; --s4-line: #EDE4D8;
+    --s4-schatten: 0 1px 2px rgba(65, 36, 2, .05), 0 4px 14px rgba(65, 36, 2, .06); --s4-schatten-leiste: 0 -4px 18px rgba(65, 36, 2, .08); --s4-sym: rgba(255, 255, 255, .6);
+    /* Farben nach Davids Vorgabe (Stil 4). Rot, Lila und Koralle leicht angepasst (kleine Abweichungen), damit die Startkacheln auch bei
+       Rot-/Grünschwäche unterscheidbar bleiben (tools/kontrast-pruefen.js, ΔE ≥ 12): Rot #FCEBEB → #FEF5F5, Lila #CECBF6 → #D3D0F7, Koralle #F5C4B3 → #F2B4A0 */
+    --dw-amber: #FAC775; --dw-amber-ink: #412402; --dw-lila: #D3D0F7; --dw-lila-ink: #26215C; --dw-gruen: #9FE1CB; --dw-gruen-ink: #04342C;
+    --dw-koralle: #F2B4A0; --dw-koralle-ink: #4A1B0C; --dw-rot: #FEF5F5; --dw-rot-ink: #791F1F; --dw-rot-rand: #EFC9C9; --dw-rot-rand2: #C98989;
+    --dw-amber-hell: #FAEBCB; --dw-gruen-hell: #D9F2EA; --dw-lila-hell: #E6E4F8;
+    --dw-blau: #B5D4F4; --dw-blau-ink: #0C2D4F; --dw-grau: #D3D1C7; --dw-grau-ink: #2C2C2A;  /* nur Vollversion (Geld und Schulden, Ich ziehe aus) */
+    --s4-seite: #1F3A36; --s4-seite-t: #DCE8E5; --s4-seite-akt: #3A524E; --s4-seite-akt-t: #ffffff; --s4-seite-hover: rgba(255, 255, 255, .08);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
+      --s4-bg: #1b1815; --s4-surface: #26221f; --s4-line: #3b342d;  /* Stil 4: warmer Grund nur im hellen Modus */
       --bg: #1b1815; --surface: #26221f; --ink: #f4ede3; --muted: #c4b8a8; --line: #3b342d; --field: #8a7f72;
       --accent: #6fd3bd; --accent-ink: #10221e; --accent-soft: #1a3a33;
       --ok: #9fdba8; --ok-bg: #1c3420; --warn: #f3c56b; --warn-bg: #3a2c10;
@@ -53,6 +65,7 @@
     }
   }
   :root[data-theme="dark"] {
+    --s4-bg: #1b1815; --s4-surface: #26221f; --s4-line: #3b342d;  /* Stil 4: warmer Grund nur im hellen Modus */
     --bg: #1b1815; --surface: #26221f; --ink: #f4ede3; --muted: #c4b8a8; --line: #3b342d; --field: #8a7f72;
     --accent: #6fd3bd; --accent-ink: #10221e; --accent-soft: #1a3a33;
     --ok: #9fdba8; --ok-bg: #1c3420; --warn: #f3c56b; --warn-bg: #3a2c10;
@@ -1917,6 +1930,125 @@
     html.ber-an .app { padding-inline-start: var(--seite); }
     html.ber-an .app > .shell, html.ber-an .app[data-ansicht="start"] > .shell { max-width: 1168px; padding-inline: 24px; }
   }
+  /* ===== Design „Stil 4 – weich und übersichtlich“ (Standard seit 14.12.2026, Entscheidung David; src/design.js setzt html.design-weich in SoLo) =====
+     Warmer heller Grund, weiße Karten, große Rundungen. Pastellkacheln mit fester Bedeutung: Check/Geld Amber, Brief Lila, Pflege Grün,
+     Antrag Koralle, Rot nur für Fristen. Kontraste (WCAG AA, Text mind. 4,5 : 1) geprüft in test/test-design-weich.js.
+     Beratungsmodus (html.ber-an): am PC Skizze A (dunkle Seitenleiste, Kennzahlen, Fallliste; unten), sonst nur Farben und Rundungen.
+     SoLo Pflege & Rente (nicht ausgeliefert) bekommt die Klasse nicht und bleibt im bisherigen Aussehen. */
+  #dwStart, .appnav .nav-suche, .appnav .dw-marke, .appnav .nav-fristen, .appnav .nav-stat, .appnav .nav-ber { display: none; }
+  /* Beschriftung „Fälle“ im Start-Knopf nur im Beratungsmodus am PC: stärker als „html.schrift-gross .appnav button > span { display: block }“ (Layout-Wächter 14.12.2026) */
+  .appnav button > .nav-ber { display: none !important; }
+  html.design-weich { --r-card: 24px; --r-item: 22px; --r-ctl: 16px; --r-kachel: 28px;
+    --sym-zahnrad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E"); }
+  @media (prefers-color-scheme: light) { html.design-weich:not([data-theme="dark"]) { --bg: var(--s4-bg); --surface: var(--s4-surface); --line: var(--s4-line); --kante: var(--s4-line);
+    --shadow: var(--s4-schatten); --shadow-s: var(--s4-schatten); } }
+  html.design-weich[data-theme="light"] { --bg: var(--s4-bg); --surface: var(--s4-surface); --line: var(--s4-line); --kante: var(--s4-line);
+    --shadow: var(--s4-schatten); --shadow-s: var(--s4-schatten); }
+  /* Startseite für Ratsuchende: Kopf „Hallo“ (#dwStart), Kacheln = bestehende Startknöpfe (IDs bleiben); Kopf mit Logo bleibt für Vorleseprogramme */
+  html.design-weich:not(.ber-an) #dwStart { display: block; }
+  html.design-weich:not(.ber-an) #v-start > #h-start { display: none; }
+  html.design-weich:not(.ber-an) .app[data-ansicht="start"] .top { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
+  .dw-kopf { display: flex; align-items: center; gap: 8px; margin: 4px 0 16px; }
+  .dw-hallo { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--fs-xxl); line-height: 1.2; overflow-wrap: anywhere; }
+  .dw-kopf .hilfe-knopf { border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; }
+  .dw-zahnrad { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); cursor: pointer; }
+  .dw-zahnrad svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  html.design-weich .start-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; max-width: none; }
+  html.design-weich .start-raster > .sk { grid-column: auto; min-height: 128px; justify-content: flex-start; gap: 8px; padding: 16px; border-radius: 24px; box-shadow: none; background: var(--dw-bg); color: var(--dw-ink); }
+  html.design-weich .start-raster > .sk[hidden] { display: none; }
+  @media (hover: hover) { html.design-weich .start-raster > .sk:hover { filter: brightness(.97); } }
+  /* Kachelfarben je Kachel (tools/kontrast-pruefen.js liest „html.design-weich .sk-<name> { --dw-bg: var(--…)“: keine Farbe doppelt) */
+  html.design-weich .sk-leistungen { --dw-bg: var(--dw-amber); --dw-ink: var(--dw-amber-ink); }
+  html.design-weich .sk-frist { --dw-bg: var(--dw-rot); --dw-ink: var(--dw-rot-ink); box-shadow: inset 0 0 0 1px var(--dw-rot-rand) !important; }
+  html.design-weich .sk-briefe { --dw-bg: var(--dw-lila); --dw-ink: var(--dw-lila-ink); }
+  html.design-weich .sk-pflege { --dw-bg: var(--dw-gruen); --dw-ink: var(--dw-gruen-ink); }
+  html.design-weich .sk-antrag { --dw-bg: var(--dw-koralle); --dw-ink: var(--dw-koralle-ink); }
+  html.design-weich .sk-geld { --dw-bg: var(--dw-blau); --dw-ink: var(--dw-blau-ink); }
+  html.design-weich .sk-ausziehen { --dw-bg: var(--dw-grau); --dw-ink: var(--dw-grau-ink); }
+  html.design-weich .start-raster .sk-sym { width: 40px; height: 40px; border-radius: 14px; background: var(--s4-sym); color: inherit; }
+  html.design-weich .start-raster .sk-sym svg { width: 24px; height: 24px; }
+  html.design-weich .start-raster .sk-txt b { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-m); line-height: 1.25; }
+  html.design-weich .start-raster .sk-txt span { font-size: var(--fs-s); }
+  html.design-weich .start-raster .sk-haupt { grid-column: 1 / -1; order: -2; min-height: 0; gap: 14px; padding: 22px 22px 20px; border-radius: 30px; border-end-start-radius: 10px; }
+  html.design-weich .sk-haupt .sk-txt b { font-size: var(--fs-xl); font-weight: 800; }
+  html.design-weich .sk-haupt .sk-meta { order: 0; font-weight: 400; font-size: var(--fs-s); }
+  html.design-weich .sk-haupt .hero-los { min-height: 48px; padding: 10px 22px; background: var(--dw-amber-ink); color: var(--on-c); font-family: inherit; font-weight: 700; }
+  .dw-frist-sym { display: block; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--sym-frist) center / contain no-repeat; mask: var(--sym-frist) center / contain no-repeat; }
+  html.design-weich .start-raster .dw-frist-h { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+  /* Handy: Frist als Band über den Kacheln, „Antrag ausfüllen“ als breite Zeile; große Schrift: alles untereinander */
+  @media (max-width: 767px) {
+    html.design-weich .start-raster > .sk-frist { grid-column: 1 / -1; order: -1; min-height: 0; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; }
+    html.design-weich .start-raster > .sk-antrag { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 12px; }
+    html.design-weich:not(.ber-an) .appnav { border-top: 0; border-radius: 24px 24px 0 0; box-shadow: var(--s4-schatten-leiste); }
+    html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"] { display: none; }
+    html.design-weich:not(.ber-an) .appnav .nav-suche { display: flex; }
+  }
+  html.design-weich.schrift-gross .start-raster { grid-template-columns: 1fr; }
+  html.design-weich.schrift-gross .start-raster > .sk { min-height: 0; }
+  /* Tablet und PC: Menü oben (SoLo, Start, Ordner, Suche), Check als breiter Balken, darunter die Kacheln im Raster */
+  @media (min-width: 768px) {
+    html.design-weich:not(.ber-an) .appnav { align-items: center; }
+    html.design-weich:not(.ber-an) .appnav .dw-marke { display: flex; align-items: center; gap: 10px; margin-inline-end: 16px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--ink); }
+    .dw-marke svg { width: 36px; height: 36px; border-radius: 11px; }
+    html.design-weich:not(.ber-an) .appnav .nav-suche { display: flex; }
+    /* Einstellungen am PC wie am Handy nur über das Zahnrad oben rechts neben „Hilfe“ (Wunsch David 13.12.2026: überall an derselben Stelle) */
+    html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"] { display: none; }
+    html.design-weich:not(.ber-an) .app[data-ansicht="start"] > .shell, html.design-weich:not(.ber-an) .app[data-ansicht="start"] > .appnav { max-width: 1000px; }
+    .dw-kopf { margin-top: 20px; }
+    html.design-weich .start-raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+    html.design-weich .start-raster .sk-haupt { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; padding: 28px 32px; }
+    html.design-weich .sk-haupt .sk-txt b { font-size: var(--fs-xxl); }
+    html.design-weich .start-raster > .sk-frist { order: 9; }
+  }
+  html.design-weich.schrift-gross .start-raster .sk-haupt { grid-template-columns: 1fr; }
+  /* Zahnrad auf jeder Seite oben rechts neben „Hilfe“ (#werkzeuge; Startseite: #dwStart), auch über Antragsmappe und Ausfüllhilfe (.app.pm);
+     die Lupe dort entfällt, Suchen steht in der Leiste */
+  .werkzeuge .dw-zahnrad-w, #dwEinstZurueckZeile[hidden] { display: none; }
+  .werkzeuge .dw-zahnrad-w { width: 44px; height: 44px; }
+  html.design-weich:not(.ber-an) .app:not([data-ansicht="start"]) .werkzeuge .dw-zahnrad-w { display: grid; }
+  html.design-weich:not(.ber-an) .werkzeuge .su-lupe-knopf { display: none !important; }
+  html.design-weich:not(.ber-an) .app.pm .werkzeuge { display: flex !important; gap: var(--sp-2); position: absolute; top: 0; inset-inline-end: 0; z-index: 2; }
+  html.design-weich:not(.ber-an) .app.pm .werkzeuge > .hilfe-knopf { display: inline-flex !important; }
+  html.design-weich:not(.ber-an) .app.pm .werkzeuge > .dw-zahnrad-w { display: grid !important; }
+  html.design-weich:not(.ber-an) .werkzeuge .hilfe-knopf { border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; }
+  @media print { .werkzeuge { display: none !important; } }
+
+  /* ===== Beratungsmodus am PC, Skizze A (Entscheidung David 14.12.2026): dunkle Seitenleiste, Gruß + „Neuer Fall“, Kennzahlen, Fallliste mit
+     Farbmarken. Sachlich: gedämpfte Farben, keine asymmetrischen Rundungen. Nur html.ber-an (gültige Lizenz + Beratungsmodus, nie Ansicht für
+     Ratsuchende); Inhalte baut src/faelle.js. */
+  .bw-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin: 4px 0 16px; }
+  .bw-gruss { margin: 0; font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 800; }
+  .bw-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 0 0 20px; padding: 0; list-style: none; }
+  .bw-kpi li { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; display: grid; gap: 2px; }
+  .bw-kpi-z { font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
+  .bw-kpi-t { color: var(--muted); font-size: var(--fs-s); }
+  .bw-kpi .bw-kpi-frist { background: var(--dw-rot); border-color: var(--dw-rot-rand); }
+  .bw-kpi .bw-kpi-frist :is(.bw-kpi-z, .bw-kpi-t) { color: var(--dw-rot-ink); }
+  .bw-marken { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .bw-m { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: var(--fs-xs); font-weight: 700; line-height: 1.5; }
+  .bw-m-check { background: var(--dw-amber-hell); color: var(--dw-amber-ink); } .bw-m-pflege { background: var(--dw-gruen-hell); color: var(--dw-gruen-ink); } .bw-m-bescheid { background: var(--dw-lila-hell); color: var(--dw-lila-ink); }
+  .bw-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; }
+  html.design-weich .bw-f:not(.keine) { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--dw-rot); color: var(--dw-rot-ink); }
+  html.design-weich .bw-f.rot { box-shadow: inset 0 0 0 1px var(--dw-rot-rand2); }
+  @media (min-width: 64em) { /* 1024 px */
+    html.design-weich.ber-an .appnav { background: var(--s4-seite); border-inline-end: 0; padding: 20px 12px; }
+    html.design-weich.ber-an .appnav .dw-marke { display: flex; align-items: center; gap: 10px; padding: 0 12px 16px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--s4-seite-akt-t); }
+    html.design-weich.ber-an .appnav .dw-marke svg { width: 32px; height: 32px; border-radius: 10px; }
+    html.design-weich.ber-an .appnav button { color: var(--s4-seite-t); }
+    html.design-weich.ber-an .appnav button:hover { background: var(--s4-seite-hover); }
+    html.design-weich.ber-an .appnav button[aria-current="page"] { background: var(--s4-seite-akt); color: var(--s4-seite-akt-t); box-shadow: inset 3px 0 0 var(--dw-gruen); }
+    [dir="rtl"] html.design-weich.ber-an .appnav button[aria-current="page"], html.design-weich.ber-an[dir="rtl"] .appnav button[aria-current="page"] { box-shadow: inset -3px 0 0 var(--dw-gruen); }
+    html.design-weich.ber-an .appnav [data-ansicht="ordner"] { display: none; }
+    html.design-weich.ber-an .appnav .nav-fristen, html.design-weich.ber-an .appnav .nav-suche { display: flex; }
+    html.design-weich.ber-an.bw-stat-an .appnav .nav-stat { display: flex; }
+    html.design-weich.ber-an .appnav [data-ansicht="start"] > span:not(.nav-ber) { display: none; }
+    html.design-weich.ber-an .appnav [data-ansicht="start"] > .nav-ber { display: inline !important; }
+    html.design-weich.ber-an .appnav [data-ansicht="einst"] { margin-top: auto; }
+    html.design-weich.ber-an.bw-nur-fristen .app[data-ansicht="start"] ~ .appnav [data-ansicht="start"], html.design-weich.ber-an.bw-nur-fristen .appnav [data-ansicht="start"][aria-current="page"] { background: transparent; color: var(--s4-seite-t); box-shadow: none; }
+    /* Kopf mit Logo: die Seitenleiste zeigt SoLo; oben steht der Gruß (h1 bleibt für Vorleseprogramme), Lupe/Hilfe in der Seitenleiste */
+    html.design-weich.ber-an .app[data-ansicht="start"] .top { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
+    html.design-weich.ber-an .bw-kopf .bw-anz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  }
 /*VAR-STIL*/
 </style>
 
@@ -1941,6 +2073,8 @@
     <div class="werkzeuge" id="werkzeuge">
       <button type="button" class="su-lupe-knopf" id="suLupe" data-t-aria="su.suchen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <button type="button" class="hilfe-knopf" id="hilfeKnopf"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
+      <!-- Stil 4 (src/design.js): Zahnrad neben Hilfe auf jeder Seite, auch in Antragsmappe und Ausfüllhilfe; nur mit html.design-weich -->
+      <button type="button" class="dw-zahnrad dw-zahnrad-w" id="dwZahnradW" data-t-aria="nav.einst" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <!-- Erststart: einmal für jeden Einstieg (gleich welche Kachel), bis „Verstanden“. Nach dem ersten Wechsel der Ansicht auf Unterseiten
          nur noch eine Zeile (Klasse first-kurz, src/app.js firstKurz; Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 4) -->
@@ -1954,11 +2088,21 @@
       <!-- Berater-Startseite „Fälle“ (src/faelle.js): nur mit gültiger Lizenz im Beratungsmodus, nie in der Ansicht für Ratsuchende; sonst leer und versteckt -->
       <div id="bwStart" class="bw-start" hidden></div>
       <h2 id="h-start" class="ans-h gruss" data-t="home.gruss"></h2>
+      <!-- Kopf der Startseite (Stil 4, src/design.js; nie im Beratungsmodus): „Hallo“, Hilfe und Zahnrad (Einstellungen) oben rechts -->
+      <div class="dw-start" id="dwStart" hidden>
+        <div class="dw-kopf">
+          <h2 class="dw-hallo" data-t="dw.hallo"></h2>
+          <button type="button" class="hilfe-knopf" id="dwHilfe"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
+          <button type="button" class="dw-zahnrad" id="dwZahnrad" data-t-aria="nav.einst"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        </div>
+      </div>
 <!--VAR-START-->
       <div class="start-raster">
-        <button type="button" class="sk sk-haupt sk-leistungen" id="goLeistungen"><span class="sk-txt"><b data-t="home.leistungen"></b><span class="sk-meta" data-t="home.hero.meta"></span></span><span class="hero-los"><span data-t="home.los"></span><span class="pfeil" aria-hidden="true">→</span></span></button>
-        <button type="button" class="sk sk-pflege" id="goPflege"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/></svg></span><span class="sk-txt"><b data-t="home.pflege"></b><span data-t="home.pflege.t"></span></span></button>
-        <button type="button" class="sk sk-briefe" id="goBriefe"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sk-txt"><b data-t="home.brief"></b><span data-t="home.brief.t"></span></span></button>
+        <button type="button" class="sk sk-haupt sk-leistungen" id="goLeistungen"><span class="sk-txt"><b data-t="dw.check.h"></b><span class="sk-meta" data-t="home.hero.meta"></span></span><span class="hero-los"><span data-t="dw.check.los"></span><span class="pfeil" aria-hidden="true">→</span></span></button>
+        <button type="button" class="sk sk-frist" id="dwFrist" hidden><span class="sk-sym" aria-hidden="true"><span class="dw-frist-sym"></span></span><span class="sk-txt"><span class="dw-frist-h" data-t="dw.frist.h"></span><b id="dwFristT"></b><span id="dwFristD"></span></span></button>
+        <button type="button" class="sk sk-pflege" id="goPflege"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/></svg></span><span class="sk-txt"><b data-t="dw.pflege"></b><span data-t="dw.pflege.t"></span></span></button>
+        <button type="button" class="sk sk-briefe" id="goBriefe"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span class="sk-txt"><b data-t="dw.brief"></b><span data-t="dw.brief.t"></span></span></button>
+        <button type="button" class="sk sk-antrag" id="dwAntrag"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="sk-txt"><b data-t="dw.antrag"></b><span data-t="dw.antrag.t"></span></span></button>
         <button type="button" class="sk sk-geld" id="goGeld"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M6 7l9.6-2.9A1 1 0 0 1 17 5v2"/><path d="M21 11h-4.5a2 2 0 0 0 0 4H21"/><circle cx="16.6" cy="13" r=".6"/></svg></span><span class="sk-txt"><b data-t="home.geld"></b><span data-t="home.geld.t"></span></span></button>
         <button type="button" class="sk sk-ausziehen" id="goAusziehen"><span class="sk-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v9H4z"/><path d="M10 20v-5h4v5"/><path d="M17 3l2 2-2 2"/></svg></span><span class="sk-txt"><b data-t="az.kachel"></b><span data-t="az.kachel.t"></span></span></button>
       </div>
@@ -2579,6 +2723,8 @@
     <!-- Einstellungen: kurze Liste von Zeilen; jede öffnet eine Unterseite mit „← Zurück“ -->
     <section id="v-einst" class="ansicht" aria-labelledby="h-einst" hidden>
       <div id="einstListe">
+        <!-- Stil 4 (src/design.js): über das Zahnrad geöffnet → zurück genau zur vorigen Seite (gleiche Stelle, gleiche Eingaben) -->
+        <div class="pa-zeile nav-kopf" id="dwEinstZurueckZeile" hidden><button type="button" class="linkbtn pa-zur" id="dwEinstZurueck"><span class="nav-pfeil" aria-hidden="true">←</span> <span data-t="nav.zurueck"></span></button></div>
         <h2 id="h-einst" class="ans-h" data-t="nav.einst"></h2>
         <ul class="zeilen">
           <li><button type="button" class="zeile" data-seite="anzeige"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg></span><span class="zeile-txt"><b data-t="set.anzeige.h"></b><span class="zeile-st" id="stAnzeige"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
@@ -2958,8 +3104,14 @@
     </section>
   </div>
   <nav class="appnav" id="appnav" aria-label="SoLo">
-    <button type="button" data-ansicht="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="nav.start"></span></button>
+    <span class="dw-marke" id="dwMarke" aria-hidden="true" hidden><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="30" fill="#0f6b5c"/><path d="M30 26h40a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H50L36 82V70h-6a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="#fffaf3"/><path d="M37 48l9 9 18-18" fill="none" stroke="#ff7a59" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>SoLo</span>
+    <button type="button" data-ansicht="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="nav.start"></span><span class="nav-ber" data-t="bw.h"></span></button>
     <button type="button" data-ansicht="ordner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg><span data-t="nav.ordner"></span></button>
+    <!-- Stil 4 (src/design.js): Suche in der Leiste, Marke links (PC). Beratungsmodus am PC (Skizze A): „Fristen“ (Fallliste nur mit Frist) und
+         „Statistik“ (nur wenn eingeschaltet); beide nur mit html.ber-an sichtbar (CSS), ohne Lizenz nie -->
+    <button type="button" class="nav-fristen" id="navFristen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="fri.h"></span></button>
+    <button type="button" class="nav-suche" id="navSuche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-t="su.suchen"></span></button>
+    <button type="button" class="nav-stat" id="navStat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="bw.kz.stat"></span></button>
     <button type="button" data-ansicht="einst"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span data-t="nav.einst"></span></button>
     <!-- Hilfe im Menü links (nur PC im Beratungsmodus, CSS html.ber-an); sonst Hilfe oben rechts -->
     <button type="button" class="nav-hilfe" id="navHilfe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span data-t="hilfe.knopf"></span></button>

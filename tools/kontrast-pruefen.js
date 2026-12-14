@@ -58,6 +58,12 @@ const paare = [
   ...ABSENDER.map((a) => ['Absender ' + a + ': weiße Schrift auf Kachel', 'on-c', 'c-' + a, 4.5]),
   ['Deutsch-Zeile (Sicherheitsnetz) auf Hintergrund', 'muted', 'bg', 4.5], ['Deutsch-Zeile auf Karte', 'muted', 'surface', 4.5], ['Deutsch-Zeile auf Tipp-Fläche', 'muted', 'hint-bg', 4.5], ['Deutsch-Zeile auf Achtung-Fläche', 'muted', 'warn-bg', 4.5], ['Deutsch-Zeile auf Frist-Fläche', 'ink', 'bad-bg', 4.5],
   ['Pflege: Einheit (Monat)', 'c-pflege-t', { mix: ['c-pflege', 0.14, 'surface'] }, 4.5],
+  // Design „Stil 4“ (Standard seit 14.12.2026): Pastellkacheln, warmer Grund, Berater-Seitenleiste (Skizze A), Kennzahl und Farbmarken
+  ...[['amber', 'Check'], ['lila', 'Brief'], ['gruen', 'Pflege'], ['koralle', 'Antrag'], ['rot', 'Frist'], ['blau', 'Geld (Vollversion)'], ['grau', 'Ausziehen (Vollversion)']].map(([f, n]) => ['Stil 4: ' + n + '-Kachel, Schrift', 'dw-' + f + '-ink', 'dw-' + f, 4.5]),
+  ['Stil 4: Knopf „Check starten“', 'on-c', 'dw-amber-ink', 4.5], ['Stil 4: Text auf warmem Grund', 'ink', 's4-bg', 4.5], ['Stil 4: Nebentext auf warmem Grund', 'muted', 's4-bg', 4.5],
+  ['Stil 4: Bedienfarbe auf warmem Grund', 'accent', 's4-bg', 4.5],
+  ['Stil 4: Seitenleiste Eintrag', 's4-seite-t', 's4-seite', 4.5], ['Stil 4: Seitenleiste aktiver Eintrag', 's4-seite-akt-t', 's4-seite-akt', 4.5], ['Stil 4: Seitenleiste Markierung', 'dw-gruen', 's4-seite', 3],
+  ['Stil 4: Kennzahl Fristen', 'dw-rot-ink', 'dw-rot', 4.5], ['Stil 4: Marke Check', 'dw-amber-ink', 'dw-amber-hell', 4.5], ['Stil 4: Marke Pflege', 'dw-gruen-ink', 'dw-gruen-hell', 4.5], ['Stil 4: Marke Bescheid', 'dw-lila-ink', 'dw-lila-hell', 4.5]
 ];
 
 let fehler = 0;
@@ -87,8 +93,16 @@ for (const [a, b] of Object.entries(gleich)) {
 // Abstand ΔE76 in CIELAB; Mindestabstand 12 (Näherung, ersetzt keinen Test mit Betroffenen). Farbe ist ohnehin nie allein Träger.
 const startFarben = (() => {
   const namen = [...css.matchAll(/class="sk (?:sk-haupt )?sk-([a-z]+)"/g)].map((m) => m[1]);
-  const farbe = (n) => { const m = css.match(new RegExp('\\.sk-' + n + ' \\{ --c: var\\(--([a-z0-9-]+)\\);')); return m ? m[1] : 'c-leistungen'; };
-  return namen.map((n) => [n, farbe(n)]);
+  // Design „Stil 4“ (Standard in SoLo seit 14.12.2026): Pastellfläche aus „html.design-weich .sk-<name> { --dw-bg: var(--…)“ hat Vorrang
+  const farbe = (n) => {
+    const s4 = css.match(new RegExp('html\\.design-weich \\.sk-' + n + ' \\{ --dw-bg: var\\(--([a-z0-9-]+)\\);')); if (s4) return s4[1];
+    const m = css.match(new RegExp('\\.sk-' + n + ' \\{ --c: var\\(--([a-z0-9-]+)\\);')); return m ? m[1] : 'c-leistungen';
+  };
+  // Stil 4 gilt für die ausgelieferte Fassung SoLo Start („Eine App“, David 13.12.2026): deren ausgeblendete Bereiche (scripts/build.js
+  // UMFAENGE.start.aus: Geld und Schulden, Ich ziehe aus) zählen dort nicht mit (für alle sieben Pastellkacheln gibt es keine Farbwahl mit ΔE ≥ 12).
+  const stil4 = /html\.design-weich \.sk-[a-z]+ \{ --dw-bg:/.test(css);
+  const aus = stil4 ? require('../scripts/build.js').UMFAENGE.start.aus : [];
+  return namen.filter((n) => !aus.includes(n)).map((n) => [n, farbe(n)]);
 })();
 {
   const farben = startFarben.map(([, v]) => hex('var(--' + v + ')', hell).join());

@@ -36,7 +36,7 @@ const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist', 
     await p.click('#appnav [data-ansicht=ordner]'); await pruefe('Mein Ordner');
     if (await p.isVisible('#vgPlus')) { await p.click('#vgPlus'); await pruefe('Mein Ordner: + Neuen Vorgang anlegen'); } // Start-Version: Vorgänge-Liste erst bei mehreren Vorgängen/Beratungsmodus
     else { await p.click('#or-fristliste'); await pruefe('Mein Ordner: Fristen'); await p.click('#ordnerFristen .us-zurueck'); await p.click('#or-antraege'); await pruefe('Fristen & Anträge: Meine Anträge'); await p.click('#ordnerAntraege .us-zurueck'); }
-    await p.click('#appnav [data-ansicht=einst]'); await pruefe('Einstellungen');
+    await p.click('#dwZahnrad:visible, #dwZahnradW:visible'); await pruefe('Einstellungen'); // Stil 4: Einstellungen über das Zahnrad oben rechts (Leistenknopf ausgeblendet)
     // „Für Fachkräfte“ (fach) gibt es seit der Entscheidung „Reine Ansicht für Ratsuchende“ (13.12.2026) nur mit Profi-Lizenz;
     // ohne Lizenz muss die Zeile verborgen sein. Die Berater-Seiten mit Lizenz prüft die Prüfbibliothek (axe, alle Seiten).
     if (await p.isVisible('#einstListe .zeile[data-seite=fach]')) { console.log('FEHLER Ohne Lizenz ist „Für Fachkräfte“ in den Einstellungen sichtbar'); process.exitCode = 1; }

@@ -187,19 +187,21 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
     d.getElementById('goGeld').click(); await warte(60);
     d.querySelector('#spInhalt .gs-inkasso').click(); await warte(60);
   }
+  // Stil 4 (Standard seit 14.12.2026, src/design.js): Suchen steht in der Leiste (#navSuche), die Lupe oben entfällt; derselbe Ablauf mit diesem Knopf
+  const such = d.documentElement.classList.contains('design-weich') ? d.getElementById('navSuche') : lupe;
   const vorher = w.__solo.nav().ebene.pfad;
-  check('Lupe: sichtbar auf Unterseite', sichtbar(lupe) && vorher === (FASSUNG_START ? 'einst/anzeige' : 'sparen/inkasso'), vorher);
-  lupe.focus(); lupe.click(); await warte(30);
+  check('Lupe: sichtbar auf Unterseite', sichtbar(such) && vorher === (FASSUNG_START ? 'einst/anzeige' : 'sparen/inkasso'), vorher);
+  such.focus(); such.click(); await warte(30);
   check('Lupe: Fenster offen, Fokus im Feld, Feld im Fenster', !fen.hidden && d.activeElement === feld && fen.contains(feld) && d.getElementById('inhalt').inert);
   feld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await warte(30);
-  check('Lupe: Esc schließt, Seite bleibt, Fokus zurück auf Lupe, Feld wieder auf der Startseite', fen.hidden && w.__solo.nav().ebene.pfad === vorher && d.activeElement === lupe && fen.contains(feld) && !d.getElementById('inhalt').inert, [w.__solo.nav().ebene.pfad, d.activeElement && d.activeElement.id]);
-  lupe.click(); await warte(30);
+  check('Lupe: Esc schließt, Seite bleibt, Fokus zurück auf Lupe, Feld wieder auf der Startseite', fen.hidden && w.__solo.nav().ebene.pfad === vorher && d.activeElement === such && fen.contains(feld) && !d.getElementById('inhalt').inert, [w.__solo.nav().ebene.pfad, d.activeElement && d.activeElement.id]);
+  such.click(); await warte(30);
   cap.listener.backButton(); await warte(60);
   check('Lupe: Android-Zurück schließt nur das Fenster', fen.hidden && w.__solo.nav().ebene.pfad === vorher, w.__solo.nav().ebene.pfad);
-  lupe.click(); await warte(30);
+  such.click(); await warte(30);
   d.getElementById('suZu').click(); await warte(30);
   check('Lupe: „← Zurück“ im Fenster schließt es', fen.hidden && w.__solo.nav().ebene.pfad === vorher);
-  lupe.click(); await warte(30);
+  such.click(); await warte(30);
   tippe(w, d, 'Klassenfahrt');
   const tb = fen.querySelector('button[data-ziel="l-but"]');
   check('Lupe: dieselben Treffer im Fenster', !!tb);
@@ -211,8 +213,8 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   // Einstellungen und Mein Ordner (Leiste unten), tiefere Ebene
   d.querySelector('#appnav button[data-ansicht="einst"]').click(); await warte(60);
   d.querySelector('#einstListe .zeile[data-seite="sicher"]').click(); await warte(60);
-  check('Lupe: in Einstellungen → Sicherheit sichtbar', sichtbar(lupe) && w.__solo.nav().ebene.pfad === 'einst/sicher');
-  lupe.click(); await warte(30); tippe(w, d, 'Mahnbescheid');
+  check('Lupe: in Einstellungen → Sicherheit sichtbar', sichtbar(such) && w.__solo.nav().ebene.pfad === 'einst/sicher');
+  such.click(); await warte(30); tippe(w, d, 'Mahnbescheid');
   // Start: Mahnbescheid führt zu „Brief prüfen“ (Brief mit Frist oder Mahnung), nicht in den ausgeblendeten Bereich
   fen.querySelector('button[data-ziel="' + (FASSUNG_START ? 'b-an' : 'g-mahn') + '"]').click(); await warte(100);
   check('Lupe: aus Einstellungen zum Mahnbescheid', w.__solo.nav().ebene.pfad.indexOf(FASSUNG_START ? 'briefe' : 'sparen/dringend') === 0, w.__solo.nav().ebene.pfad);

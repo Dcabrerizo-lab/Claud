@@ -133,8 +133,10 @@ const BescheidSGB2 = (function () {
     const kgVolljaehrig = kinder.filter((k) => +k.alter >= 18 && +k.alter < 25 && !(z(k.brutto) > 0) && !(z(k.netto) > 0)).length;
     // Kindergeld: Werte 2026 und 2027 aus Rules.kindergeldFuer (2027 nur nach Verkündung, Schalter „Recht geltend“; kein fester Wert hier)
     // Spanne über den Jahreswechsel (s. o.; außerhalb 02/2026 bis 12/2027: zeitVorbehalt)
-    const kgFuer = (j) => (Rules.kindergeldFuer ? Rules.kindergeldFuer(j) : R.kindergeld);
-    const [kgVon, kgBis] = SPANNE(kgFuer(2026.5), kgFuer(2027.5)), kgJe = kgVon;
+    // Wert des Bescheidjahres aus den übergebenen Regeln (Musterbescheide mit eigenen Jahreswerten, z. B. 2023: 250 €), 2027er Wert nur,
+    // wenn kindergeldFuer ihn nach dem Schalter wirklich ändert (CI PR #366)
+    const kg26 = R.kindergeld, kgAnders = Rules.kindergeldFuer && Rules.kindergeldFuer(2027.5) !== Rules.kindergeldFuer(2026.5);
+    const [kgVon, kgBis] = SPANNE(kg26, kgAnders ? Rules.kindergeldFuer(2027.5) : kg26), kgJe = kgVon;
     const kgSumme = (je) => c2(kinder.filter((k) => +k.alter < 25).length * je - kgVolljaehrig * Math.min(R.versPauschale, je));
     const kindergeld = kgSumme(kgVon), kindergeldAlt = kgSumme(kgBis);
 

@@ -574,7 +574,10 @@ setTimeout(async () => {
   if (w.Bausteine) w.Bausteine.messen(); // sonst erst im nächsten Bild (requestAnimationFrame)
   const gross = d.documentElement.classList.contains('schrift-gross');
   check('Große Schrift: html.schrift-gross gesetzt (App-Schalter an)', gross === d.getElementById('app').classList.contains('big'), d.documentElement.className);
-  check('Kopfzeile mit Logo, Name und Satz „Prüfe in etwa 5 Minuten“ auf der Startseite sichtbar (bei großer Schrift ohne Satz)', !kopfVersteckt() && (w.getComputedStyle(d.querySelector('.top .lead')).display !== 'none') === !gross && !!d.querySelector('.top .kopf-titel h1'));
+  // Stil 4 (Standard seit 14.12.2026, src/design.js): auf der Startseite ersetzt der Kopf „Hallo“ mit Hilfe und Zahnrad (#dwStart) die Kopfzeile mit Logo
+  // (Logo am PC im Menü oben); die Kopfzeile bleibt sichtbar versteckt im Dokument (h1 für Vorleseprogramme). Ohne Stil 4 (SoLo Pflege & Rente) wie bisher.
+  if (d.documentElement.classList.contains('design-weich')) check('Stil 4: Startseite mit Kopf „Hallo“, Hilfe und Zahnrad; Kopfzeile mit Logo sichtbar versteckt, h1 im Dokument', kopfVersteckt() && !!d.querySelector('#dwStart .dw-hallo') && !!d.getElementById('dwZahnrad') && !!d.querySelector('.top .kopf-titel h1'));
+  else check('Kopfzeile mit Logo, Name und Satz „Prüfe in etwa 5 Minuten“ auf der Startseite sichtbar (bei großer Schrift ohne Satz)', !kopfVersteckt() && (w.getComputedStyle(d.querySelector('.top .lead')).display !== 'none') === !gross && !!d.querySelector('.top .kopf-titel h1'));
   for (const a of ['leistungen', 'ordner', 'einst']) {
     if (a === 'leistungen') d.getElementById('goLeistungen').click(); else d.querySelector('#appnav button[data-ansicht="' + a + '"]').click();
     check('Kopfzeile auf „' + a + '“ ausgeblendet, h1 im Dokument, eigene Überschrift sichtbar', kopfVersteckt() && d.querySelectorAll('header.top h1').length === 1 && !!d.querySelector('#v-' + a + ' h2:not([hidden])'));
@@ -587,7 +590,8 @@ setTimeout(async () => {
   check('Startseite: eine Kachel „Geld und Schulden“, keine eigenen Kacheln für Sparen und Pfändung', !!d.getElementById('goGeld') && !d.getElementById('goSparen') && !d.getElementById('goPfaendung') && d.getElementById('goGeld').classList.contains('sk'));
   { // Reihenfolge der Startkacheln im DOM (= Tastatur- und Vorlese-Reihenfolge), Wunsch David 21.11.2026: Pflege direkt unter „Welche Hilfen stehen mir zu?“
     const ids = [...d.querySelectorAll('.start-raster > .sk')].map((e) => e.id).join(',');
-    check('Startseite: Kachel-Reihenfolge Leistungen, Pflege, Briefe, Geld, Ausziehen (DOM)', ids === 'goLeistungen,goPflege,goBriefe,goGeld,goAusziehen', ids);
+    // Stil 4: Check, Nächste Frist (nur mit Frist), Pflege, Brief (Pflege vor Brief: Vorgabe David 21.11./13.12.2026), Antrag ausfüllen; dann Geld, Ausziehen (nur Vollversion)
+    check('Startseite: Kachel-Reihenfolge Check, Frist, Pflege, Brief, Antrag, Geld, Ausziehen (DOM)', ids === 'goLeistungen,dwFrist,goPflege,goBriefe,dwAntrag,goGeld,goAusziehen', ids);
     check('Startseite: Pflege-Kachel behält ihre Farbe (sk-pflege)', d.getElementById('goPflege').classList.contains('sk-pflege'));
   }
   d.getElementById('goPflege').click();

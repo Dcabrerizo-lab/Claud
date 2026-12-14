@@ -5193,6 +5193,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "dw-stil4",
+   "bereich": "Bedienung",
+   "pruefung": "Design „Stil 4“ als Standard (Entscheidung David 14.12.2026): immer an in SoLo (kein Schalter, kein ?design=, alter Testwert gelöscht), SoLo Pflege & Rente unverändert; Startkacheln = bestehende Knöpfe (Check, Brief, Pflege) plus „Nächste Frist“ (nur mit Frist) und „Antrag ausfüllen“ (ohne Ergebnis Ausfüllhilfe, mit Ergebnis Antragsmappe); Zahnrad auf jeder Seite neben „Hilfe“ mit Rückweg zur selben Stelle ohne Datenverlust, ohne Umgehung von PIN-Sperre und Ansicht für Ratsuchende; Beratungsmodus am PC nach Skizze A (Gruß, Kennzahlen nur aus vorhandenen Daten, Farbmarken mit Gegenprobe, „Fristen“-Filter, „Statistik“ nur eingeschaltet, „nur Kürzel“); Texte 13 Sprachen + Einfache Sprache, Berater in Sie-Form; Kontraste WCAG AA",
+   "herkunft": "Auftrag David 13.12.2026 (Testdesign Stil 4), Standard und Skizze A: Entscheidung David 14.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-design-weich.js#design-weich"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "br-pflicht-kein-betrag",
    "bereich": "Rechnen/Recht",
    "pruefung": "Fehlerart „leeres Feld als 0“ (ernst, falsche Zahl): ohne Pflichtangaben (Personen, Miete, Heizung, Mietenstufe, Einkommen bzw. ausdrücklich 0, Kinder/Alter, Beträge aus dem Bescheid) zeigt keine der vier Bescheid-Prüfungen einen Betrag, je Pflichtfeld einzeln leer; ganz leer, nur Miete, eingelesener Widerspruchsbescheid; Mietenstufe und Personenzahl nicht vorbelegt; Gegenprobe vollständig → Ergebnis",

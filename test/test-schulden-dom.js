@@ -33,7 +33,7 @@ const eintragen = (o) => {
 setTimeout(() => {
   try {
     w.__solo.lang('de');
-    check('[schuldenliste] keine eigene Startkachel (5: Geld und Schulden ist eine Kachel)', d.querySelectorAll('#v-start .sk').length === 5, d.querySelectorAll('#v-start .sk').length);
+    check('[schuldenliste] keine eigene Startkachel (7 mit Stil 4: Check, Frist, Brief, Pflege, Antrag, Geld und Schulden als eine Kachel, Ausziehen)', d.querySelectorAll('#v-start .sk').length === 7 && !d.getElementById('goSchulden'), d.querySelectorAll('#v-start .sk').length);
     zurListe();
     check('[schuldenliste] Kachel „Meine Schulden-Liste“ in „Geld und Schulden“ öffnet die Liste', !$('v-schulden').hidden && $('v-sparen').hidden);
     check('[schuldenliste] leere Liste mit Einleitung', /Schreib alle Schulden auf/.test($('slInhalt').textContent) && !$('slSumme'));

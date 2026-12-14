@@ -51,5 +51,16 @@
  "bw.oeffnen": "Open case: {name}",
  "bw.set.kuerzel": "Show only initials in the case overview",
  "bw.set.kuerzel.t": "For rooms where others can see the screen. Full names stay in “My folder”.",
- "bw.lupe": "Search the app"
+ "bw.lupe": "Search the app",
+ "bw.gruss.morgen": "Good morning",
+ "bw.gruss.tag": "Good afternoon",
+ "bw.gruss.abend": "Good evening",
+ "bw.kpi.faelle": "Cases",
+ "bw.kpi.fristen": "Deadlines in 7 days",
+ "bw.kpi.beratungen": "Counselling sessions this month",
+ "bw.m.check": "Check",
+ "bw.m.pflege": "Care",
+ "bw.m.bescheid": "Decision",
+ "bw.nurFristen": "Only cases with an open deadline",
+ "bw.alle": "Show all cases"
 }

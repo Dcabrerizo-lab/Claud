@@ -30,7 +30,7 @@
  "bw.f.vorbei": "minął {n} dni temu",
  "bw.mehr": "Pokaż kolejne sprawy: {n}",
  "bw.leer1": "Brak spraw.",
- "bw.leer2": "Utwórz nową sprawę powyżej lub przejmij dane, które przysłał ci klient.",
+ "bw.leer2": "Proszę utworzyć nową sprawę powyżej lub przejąć dane przesłane przez klienta.",
  "bw.kz.fall": "Dla otwartej sprawy: {name}",
  "bw.kz.los": "Brak otwartej sprawy",
  "bw.kz.losT": "Sprawdzenie świadczeń, czytanie pisma, opieka i pomoc w formularzu pojawią się tu po utworzeniu sprawy.",
@@ -51,5 +51,16 @@
  "bw.oeffnen": "Otwórz sprawę: {name}",
  "bw.set.kuerzel": "Pokazuj na liście spraw tylko inicjały",
  "bw.set.kuerzel.t": "Do pomieszczeń, w których inni widzą ekran. Pełne nazwy zostają w „Mój folder”.",
- "bw.lupe": "Szukaj w aplikacji"
+ "bw.lupe": "Szukaj w aplikacji",
+ "bw.gruss.morgen": "Dzień dobry",
+ "bw.gruss.tag": "Dzień dobry",
+ "bw.gruss.abend": "Dobry wieczór",
+ "bw.kpi.faelle": "Sprawy",
+ "bw.kpi.fristen": "Terminy w ciągu 7 dni",
+ "bw.kpi.beratungen": "Porady w tym miesiącu",
+ "bw.m.check": "Sprawdzenie",
+ "bw.m.pflege": "Opieka",
+ "bw.m.bescheid": "Decyzja",
+ "bw.nurFristen": "Tylko sprawy z otwartym terminem",
+ "bw.alle": "Pokaż wszystkie sprawy"
 }

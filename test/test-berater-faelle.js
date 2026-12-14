@@ -268,7 +268,8 @@ async function werkzeuge() {
   ck('[bw-faelle-nav] Menü „Hilfe“ öffnet die Hilfe', !!s.$('hilfeFenster') && !s.$('hilfeFenster').hidden);
   if (s.w.Bausteine) s.w.Bausteine.hilfeSchliessen(false);
   ck('[bw-faelle-nav] Hinweis im Kopf: „Beratungsmodus · Test-Beratungsstelle“ mit „Ansicht für Ratsuchende zeigen“, vor dem Kopf der Seite', text(s.$('beratungBandT')) === 'Beratungsmodus · Test-Beratungsstelle' && sicht(s.$('rsAnBand')) && s.$('beratungBand').nextElementSibling === s.d.querySelector('header.top'));
-  ck('[bw-faelle-nav] Menü: Start, Mein Ordner, Einstellungen, Hilfe', [...s.d.querySelectorAll('#appnav button')].map((b) => b.getAttribute('data-ansicht') || b.id).join() === 'start,ordner,einst,navHilfe');
+  // Skizze A (14.12.2026): Seitenleiste am PC zeigt Fälle (start), Fristen, Suche, Statistik (nur eingeschaltet), Einstellungen, Hilfe; „Mein Ordner“ nur Handy/Tablet (CSS)
+  ck('[bw-faelle-nav] Menü: Start/Fälle, Mein Ordner, Fristen, Suche, Statistik, Einstellungen, Hilfe', [...s.d.querySelectorAll('#appnav button')].map((b) => b.getAttribute('data-ansicht') || b.id).join() === 'start,ordner,navFristen,navSuche,navStat,einst,navHilfe');
   ck('[bw-faelle-werkzeuge] keine Skriptfehler', s.errors.length === 0, s.errors);
 }
 
