@@ -3777,7 +3777,7 @@
   },
   {
    "id": "bp-kette-bild",
-   "bereich": "Brief/Pflege",
+   "bereich": "Brief/Fristen",
    "pruefung": "Bescheid-Prüfungen (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag) modulweit mit festem Bild je Schritt (SoLo Start, privat und Profi): Gegenprobe ohne erfundenen Grund, eingebaute Fehler (Miete/Heizung gekürzt, Einkommen zu hoch, Regelbedarf falsch, Mehrbedarf vergessen, Kaltmiete/Wohnkosten zu niedrig), Widerspruch, Liste für die Beratung, Werte von Hand, Frist vorbei → Überprüfung, später Zugang",
    "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Ergebnisse der Bescheid-Prüfungen wurden ausgeführt, aber nur stichprobenartig geprüft",
    "art": "automatisch",
