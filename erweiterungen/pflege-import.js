@@ -258,7 +258,12 @@ const PflegeImport = (function () {
     if (stufen['4.11'] > 0) inkontinenz.harn = true;
     if (stufen['4.12'] > 0) inkontinenz.stuhl = true;
     // Pflegegrad: nicht aus einer leeren Ankreuzzeile („☐ Pflegegrad 3 …“)
-    const pg = /(?<!(?:[☐□▢◻]|\[\s*\])\s*)pflegegrad\s*:?\s*([1-5])\b/.exec(t);
+    // (ohne Lookbehind, Safari erst ab 16.4: Treffer verwerfen, wenn direkt davor ein leeres Kästchen steht, und eine Stelle weiter suchen)
+    let pg = null;
+    for (let re = /pflegegrad\s*:?\s*([1-5])\b/g, m; (m = re.exec(t));) {
+      if (/(?:[☐□▢◻]|\[\s*\])\s*$/.test(t.slice(0, m.index))) { re.lastIndex = m.index + 1; continue; }
+      pg = m; break;
+    }
     const angaben = angabenAus(t);
     const m5 = modul5Aus(t, Pflege);
     return { stufen, gefunden, fehlend, unklar, inkontinenz, pgBescheid: pg ? +pg[1] : null, angaben, abweichungen: gegenrechnung(angaben, Pflege),

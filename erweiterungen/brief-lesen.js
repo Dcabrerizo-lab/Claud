@@ -172,10 +172,19 @@ const BriefLesen = (function () {
   const BETRAG = /(\d{1,3}(?:[.\s]\d{3})+|\d+),(\d{2})(?!\d|[.,]\d)|(\d{1,3}(?:\.\d{3})+|\d+)(?=\s?(?:€|EUR\b|Euro\b))(?![.,]\d)/g;
   // Typische Fehler der Texterkennung in Zahlen ausgleichen (nur in Zahlenteilen, Wörter bleiben unverändert):
   // O/o statt 0, l/I/| statt 1 („l.25O,OO“), Leerzeichen nach dem Komma („755, 00“), Punkt statt Komma („1.501.33“, „95.71 €“)
+  // Ohne Lookbehind (Rückwärts-Bedingung in regulären Ausdrücken): Safari kennt es erst ab 16.4, die App läuft ab iOS 15 (Issue #356, 14.12.2026;
+  // test/test-alt-webview.js [alt-webview]). Gleiches Verhalten über Gruppen und diese Hilfen.
+  // teileAn: wie split mit Lookbehind. re mit g-Flag; Gruppe 1 (falls getroffen) ist das Zeichen vor der Trennstelle und bleibt im linken Teil.
+  function teileAn(text, re) {
+    const out = []; let ab = 0, m; re.lastIndex = 0;
+    while ((m = re.exec(text))) { out.push(text.slice(ab, m.index + (m[1] != null ? m[1].length : 0))); ab = m.index + m[0].length; if (!m[0].length) re.lastIndex++; }
+    out.push(text.slice(ab)); return out;
+  }
   function zahlNorm(zeile) {
     return String(zeile)
       // Tabellenstrich der Texterkennung („| 372,00 |“) ist keine 1 (Fototest 03.12.2026: „Kinderzuschlag | 372,00“ wurde 1.372,00)
-      .replace(/\|(?=\s|$)|(?<=^|\s)\|(?![\d.,])/g, ' ')
+      // Strich vor Leerraum/Ende oder nach Anfang/Leerraum (dann nicht vor Ziffer, Punkt, Komma); früher eine Regex mit Lookbehind
+      .replace(/\|/g, (x, i, t) => { const n = t.charAt(i + 1); return (i + 1 === t.length || /\s/.test(n)) || ((i === 0 || /\s/.test(t.charAt(i - 1))) && !/[\d.,]/.test(n)) ? ' ' : x; })
       .replace(/(^|[\s(:=+-])([\dOolI|]{1,3}(?:[.\s][\dOolI|]{3})*[,.][\dOolI]{2})(?=$|[\s€)*]|EUR|Euro)/g, (x, v, z) => (/\d/.test(z) || /^[0O]+,[0O]{2}$/.test(z) ? v + z.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1') : x))
       .replace(/(\d),[ \t](\d{2})(?![\d.,])/g, '$1,$2')
       .replace(/(\d{1,3}(?:\.\d{3})+)\.(\d{2})(?![\d.])/g, '$1,$2')
@@ -249,7 +258,7 @@ const BriefLesen = (function () {
       if (kl) rest = rest.replace(kl[0], ' ');
       // Klammer gehört zu einer anderen Bezeichnung in derselben Zeile („Heiz- und Warmwasserkosten … Ihre Vorauszahlungen gesamt (12 x 105,00 €)“,
       // Generator-Testsatz 07.12.2026, quer gelesen): nicht rechnen
-      if (kl) { const zw = z[i].slice(ab).slice(0, z[i].slice(ab).indexOf(kl[0])); TAB_WORT.lastIndex = 0; const t0 = zw.match(TAB_WORT) || []; if (t0.length >= 2 || (t0.length === 1 && !muster.some((re) => re.test(zw)))) kl = null; }
+      if (kl) { const zw = z[i].slice(ab).slice(0, z[i].slice(ab).indexOf(kl[0])); const t0 = tabWorte(zw); if (t0.length >= 2 || (t0.length === 1 && !muster.some((re) => re.test(zw)))) kl = null; }
       let b = zeilenBetraege(rest);
       // Foto: Zwischen Bezeichnung und Betrag steht Satztext („Bruttokaltmiete laut Mietbescheinigung Höhe von 87,00 EUR monatlich bewilligt.“ – quer
       // fotografiert, fremde Zeilen verbunden; Generator-Testsatz 07.12.2026): Betrag gilt wie aus einer Nachbarzeile (nur mit Prüfung)
@@ -260,7 +269,7 @@ const BriefLesen = (function () {
       }
       if (kl && !b.length) {
         // Komma auch in der Klammer verloren („12 x 22300 €“, Generator-Testsatz 07.12.2026): nicht rechnen, leer und unsicher
-        if (opt.cent && /(?<![\d.,])\d{4,}\s?(?:€|EUR\b|Euro\b)/.test(zahlNorm(kl[2]))) return { w: null, i, n: false, kaputt: true };
+        if (opt.cent && /(?:^|[^\d.,])\d{4,}\s?(?:€|EUR\b|Euro\b)/.test(zahlNorm(kl[2]))) return { w: null, i, n: false, kaputt: true };
         const m1 = betraege(kl[2]); if (m1.length === 1) b = [Math.round(+kl[1] * m1[0] * 100) / 100];
       }
       // sonst in der nächsten Zeile, wenn davor kein Wort steht („von 355,00 € monatlich bewilligt.“)
@@ -269,7 +278,7 @@ const BriefLesen = (function () {
       // Komma verloren („Verbrauch 81240 €“ statt 812,40 €, Fototest 03.12.2026): Schreibt der Brief Beträge sonst mit Cent (opt.cent), ist eine
       // ganze Zahl ab 4 Ziffern ohne Tausenderpunkt vor „€“ ein Lesefehler. Nicht raten (÷ 100), sondern leer lassen und als unsicher melden.
       if (opt.cent && b.length) {
-        const kaputt = [...zahlNorm(roh).matchAll(/(?<![\d.,])(\d{4,})(?=\s?(?:€|EUR\b|Euro\b))/g)].map((x) => +x[1]);
+        const kaputt = [...zahlNorm(roh).matchAll(/(?:^|[^\d.,])(\d{4,})(?=\s?(?:€|EUR\b|Euro\b))/g)].map((x) => +x[1]);
         if (kaputt.length) { b = b.filter((x) => kaputt.indexOf(x) < 0); if (!b.length) return { w: null, i, n, kaputt: true }; }
       }
       // Foto, Tabelle mit „Gesamt“ vorn und Personenspalten (opt.spalten Beträge je Zeile): Fehlt ein Betrag der Zeile, ist unklar, welcher
@@ -305,13 +314,15 @@ const BriefLesen = (function () {
   // Die Spalten einer Tabelle stehen dann als Zeilen da – eine Zeile mit drei oder mehr verschiedenen Bezeichnungen („Kindergeld Heizkosten
   // Nebenkosten Grundmiete Regelbedarf“) oder mindestens zwei Zeilen mit drei und mehr Beträgen, die keine Summe bilden. Dann keine Tabellenwerte.
   // ganze Wörter („Regelbedarfsstufe“ ist nicht „Regelbedarf“)
-  const TAB_WORT = /(?<![A-Za-zÄÖÜäöüß])(?:Regelbedarfe?|Regelsatz|Grundmiete|Nebenkosten|Heizkosten|Gesamtbedarf|Zahlbetrag|Kindergeld|Gesamteinkommen|Jahreseinkommen|Höchstbetrag|Bruttokaltmiete|Wohnkosten|Vorauszahlung(?:en)?|Mehrbedarf|Warmwasser\w*|Grundsteuer|Müllabfuhr|Hausmeister|Gebäudeversicherung|Summe Ihrer)(?![A-Za-zÄÖÜäöüß])/gi;
+  // Fachwörter einer Tabellen-Kopfzeile; tabWorte(text) liefert die Treffer (Wort ohne das Zeichen davor)
+  const TAB_WORT = /(^|[^A-Za-zÄÖÜäöüß])(Regelbedarfe?|Regelsatz|Grundmiete|Nebenkosten|Heizkosten|Gesamtbedarf|Zahlbetrag|Kindergeld|Gesamteinkommen|Jahreseinkommen|Höchstbetrag|Bruttokaltmiete|Wohnkosten|Vorauszahlung(?:en)?|Mehrbedarf|Warmwasser\w*|Grundsteuer|Müllabfuhr|Hausmeister|Gebäudeversicherung|Summe Ihrer)(?![A-Za-zÄÖÜäöüß])/gi;
+  const tabWorte = (text) => { const out = []; let m; TAB_WORT.lastIndex = 0; while ((m = TAB_WORT.exec(text))) out.push(m[2]); return out; };
   // Ergebnis: Bereich [von, bis] der Zeilen um die Merkmale (mehrere Fotos stehen hintereinander; nur dieses Foto ist betroffen) oder null.
   // Auch zwei kurze Zeilen (kein Satz) mit je zwei Bezeichnungen („Heiz- und Warmwasserkosten … Ihre Vorauszahlungen“, Generator-Testsatz)
   function verdreht(z) {
     const a = [], b = [], c = [];
     z.forEach((l, i) => {
-      const k = new Set((l.match(TAB_WORT) || []).map((x) => x.toLowerCase().replace(/e$|en$/, ''))).size;
+      const k = new Set(tabWorte(l).map((x) => x.toLowerCase().replace(/e$|en$/, ''))).size;
       if (k >= 3) a.push(i); else if (k === 2 && l.length <= 110 && !/[.!?]$/.test(l)) c.push(i);
       const x = betraege(l); if (x.length >= 3 && !hinten(x) && !vornS(x) && !x.every((y) => y === x[0])) b.push(i);
     });
@@ -338,8 +349,10 @@ const BriefLesen = (function () {
     const b = betraege(zl);
     if (hinten(b) || vornS(b)) return b;
     const z = zahlNorm(zl), alt = []; let m, roh = 0;
-    const RE = new RegExp(BETRAG.source + '|(?<![\\d.,])(\\d{3,6})(?![\\d.,])', 'g');
+    // Ganze Zahl nicht direkt nach Ziffer, Punkt oder Komma (früher Lookbehind): sonst an der nächsten Stelle weitersuchen, wie die Regex es täte
+    const RE = new RegExp(BETRAG.source + '|(\\d{3,6})(?![\\d.,])', 'g');
     while ((m = RE.exec(z))) {
+      if (m[4] != null && m.index > 0 && /[\d.,]/.test(z.charAt(m.index - 1))) { RE.lastIndex = m.index + 1; continue; }
       if (m[4] != null) { if (/^0\d/.test(m[4])) continue; alt.push(+m[4] / 100); roh++; continue; }
       const x = betraege(m[0]); if (x.length) alt.push(x[0]);
     }
@@ -921,7 +934,7 @@ const BriefLesen = (function () {
       // nicht „Gesamtwohnfläche“ (stand im Foto vor „Ihre Wohnfläche“, Fototest 04.12.2026: 480 statt 72)
       // Foto: ab 4 Ziffern ohne Komma oder Punkt ist das Komma verloren („75000 m²“ statt 750,00; Generator-Testsatz 07.12.2026): leer und unsicher
       const kaputtF = (x, id) => { if (opt.foto && /^\d{4,}$/.test(x)) { out.unsicher.push(id); return true; } return false; };
-      const wfl = String(text).match(/(?<![A-Za-zÄÖÜäöüß])(?:Ihre |Wohn)fläche\s*:?\s*(\d+(?:,\d+)?)\s*m/i); if (wfl && !kaputtF(wfl[1], 'nk-wfl')) out.felder['nk-wfl'] = +wfl[1].replace(',', '.');
+      const wfl = String(text).match(/(?:^|[^A-Za-zÄÖÜäöüß])(?:Ihre |Wohn)fläche\s*:?\s*(\d+(?:,\d+)?)\s*m/i); if (wfl && !kaputtF(wfl[1], 'nk-wfl')) out.felder['nk-wfl'] = +wfl[1].replace(',', '.');
       const gfl = String(text).match(/Gesamt(?:wohn)?fläche\s*:?\s*(\d+(?:[.,]\d+)?)\s*m/i); if (gfl && !kaputtF(gfl[1], 'nk-gfl')) out.felder['nk-gfl'] = +gfl[1].replace('.', '').replace(',', '.');
       // Plausibilität je Posten (Fototest 03.12.2026: Texterkennung verliert die Spalte „Ihr Anteil“, dann stand die Hauskosten-Zahl als Anteil da):
       // Hat die Tabelle die Spalten Gesamtkosten und Anteil, braucht ein Posten beide Beträge. Anteil nie größer als die Gesamtkosten; bei
@@ -937,10 +950,10 @@ const BriefLesen = (function () {
         if (!POSTEN.test(zl)) continue;
         let b = betraege(zl); if (!b.length) continue;
         // Komma verloren („21300 €“ statt 213,00 €; Generator-Testsatz 07.12.2026): Posten weglassen, bitte selbst eintragen
-        if (cent && /(?<![\d.,])\d{4,}\s?(?:€|EUR\b|Euro\b)/.test(zahlNorm(zl))) { if (out.unsicher.indexOf('nk-posten') < 0) out.unsicher.push('nk-posten'); continue; }
+        if (cent && /(?:^|[^\d.,])\d{4,}\s?(?:€|EUR\b|Euro\b)/.test(zahlNorm(zl))) { if (out.unsicher.indexOf('nk-posten') < 0) out.unsicher.push('nk-posten'); continue; }
         // „Müllkosten 143,16€ 3 143,16€“ (Spalte Umlageschlüssel „3“): keine Leerzeichen-Tausender, wenn der Anteil sonst größer wäre als die Gesamtkosten
         if (b.length > 1 && b[b.length - 1] > b[0]) {
-          const b2 = (zahlNorm(zl).match(/(?<![\d.,])\d{1,3}(?:\.\d{3})*,\d{2}(?!\d)/g) || []).map((x) => +x.replace(/\./g, '').replace(',', '.'));
+          const b2 = [...zahlNorm(zl).matchAll(/(?:^|[^\d.,])(\d{1,3}(?:\.\d{3})*,\d{2})(?!\d)/g)].map((x) => +x[1].replace(/\./g, '').replace(',', '.'));
           if (b2.length === b.length && b2[b2.length - 1] <= b2[0]) b = b2;
         }
         // Foto: ein einzelner Betrag, daneben eine Zeile nur mit Beträgen – die Zeile ist zerrissen (Anteil oder Gesamtkosten in der Nachbarzeile;
@@ -975,7 +988,7 @@ const BriefLesen = (function () {
     const h = {}, kurz = (x) => (x.length > 160 ? x.slice(0, 157) + '…' : x);
     const fmt = (v) => { const [g, c] = (Math.round(v * 100) / 100).toFixed(2).split('.'); return [g.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + c, g + ',' + c, String(v)]; };
     const mitWert = (v) => {
-      if (typeof v === 'number') { const f1 = fmt(v); return z.find((l) => { const n = zahlNorm(l); return f1.slice(0, 2).some((x) => n.indexOf(x) >= 0) || (Number.isInteger(v) && new RegExp('(?<![\\d.,])' + v + '(?!\\d|[.,]\\d)').test(n)); }); }
+      if (typeof v === 'number') { const f1 = fmt(v); return z.find((l) => { const n = zahlNorm(l); return f1.slice(0, 2).some((x) => n.indexOf(x) >= 0) || (Number.isInteger(v) && new RegExp('(?:^|[^\\d.,])' + v + '(?!\\d|[.,]\\d)').test(n)); }); }
       const iso1 = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(v));
       if (iso1) { const d = iso1[3] + '.' + iso1[2] + '.' + iso1[1]; return z.find((l) => datumNorm(l).replace(/\b(\d)\./g, '0$1.').indexOf(d) >= 0); }
       const s1 = String(v).replace(/\s+/g, ''); return z.find((l) => l.replace(/\s+/g, '').indexOf(s1) >= 0);
@@ -1010,7 +1023,7 @@ const BriefLesen = (function () {
       // Rücksendezeile („Jobcenter Musterstadt · Amtsweg 1 · 99999 Musterstadt“, Texterkennung mit „-“ statt „·“): nur der Name der Stelle
       // (Prüfung Musterbriefe 03.12.2026). Ein Bindestrich im Namen ohne Leerzeichen („Muster-Pflegekasse“) bleibt.
       // ML Kit setzt den Trennstrich direkt ans Wort („Musterstadt- Wohngeldstelle- Rathausplatz 2“, Fototest 03.12.2026)
-      const teile = s.split(/\s+[·•|–—:«»-]\s+|(?<=[a-zäöüß])-\s+/);
+      const teile = teileAn(s, /\s+[·•|–—:«»-]\s+|([a-zäöüß])-\s+/g);
       // Kopf der Folgeseiten („Muster-Pflegekasse · Versichertennummer … · Bescheid vom …“): am Trennpunkt abschneiden
       // Ausnahme: Kopfzeile mit Anschrift in Kommas („Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg“): bleibt ganz, so steht der
       // Empfänger im Brief (Prozesstest 13.12.2026: sonst nur „Stadt Nürnberg“ ohne Amt und Anschrift)
@@ -1048,7 +1061,7 @@ const BriefLesen = (function () {
       while (t.length > 1 && !/\d/.test(t[t.length - 1])) t.pop();
       az[1] = /\d/.test(t[0]) ? t.join(' ') : '';
     }
-    k.az = az && /\d/.test(az[1]) ? az[1].replace(/\s+/g, ' ').trim().replace(/(\d)\.\s(?=\d)/g, '$1.').replace(/(?<=[\dA-Z])\s?-\s?(?=[\dA-Z])/g, '-') : null;
+    k.az = az && /\d/.test(az[1]) ? az[1].replace(/\s+/g, ' ').trim().replace(/(\d)\.\s(?=\d)/g, '$1.').replace(/([\dA-Z])\s?-\s?(?=[\dA-Z])/g, '$1-') : null;
     // „Mein Zeichen“ (BA-Briefkopf) ist das Zeichen der Sachbearbeitung, nie die BG-Nummer (Fototest Musterbescheid 03.12.2026)
     k.azMein = !!(k.az && /^Mein Zeichen/i.test(az[0]));
     // Foto: Die Zeichenstellen im Text sagen nichts über Spalten (Generator-Testsatz 07.12.2026: „Aktenzeichen“ / „Frau Zimmer 1.31“ → „1.31“)
@@ -1201,7 +1214,7 @@ const BriefLesen = (function () {
   // „zu erstatten“ nur als echte Forderung, nicht als allgemeiner Hinweis („Ändern sich die Verhältnisse, … Zu Unrecht erhaltene Leistungen
   // sind dann zu erstatten.“, Prüfung Musterbriefe 03.12.2026). Satz mit „dann“, „ggf.“, „wenn“, „falls“, „sofern“, „kann“, „müssten“ o. Ä. zählt nicht.
   function erstattenEcht(t) {
-    const saetze = String(t).replace(/\s+/g, ' ').split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])/);
+    const saetze = teileAn(String(t).replace(/\s+/g, ' '), /([.!?])\s+(?=[A-ZÄÖÜ])/g);
     // „…, dass zu Unrecht gezahltes Wohngeld zu erstatten ist“ (Belehrung im Antrag) ohne Betrag ebenso nicht
     return saetze.some((x) => /zu erstatten/i.test(x) && !/(?:^|[^\wäöüß])(?:dann|ggf\.|gegebenenfalls|wenn|falls|sofern|soweit|kann|können|könnten|müssten|würden?|wären|eventuell|möglicherweise)(?![\wäöüß])/i.test(x) &&
       !(/\bdass\b/i.test(x) && !betraege(x).length));
