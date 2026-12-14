@@ -896,6 +896,10 @@
     if (window.Antraege) sicht('ordner', function () { Antraege.sprache(); }); // „Meine Anträge“ (src/antraege.js)
     if (window.Ausziehen && Ausziehen.sprache) sicht('ausziehen', function () { Ausziehen.sprache(); }); // „Ich ziehe aus“ (src/ausziehen.js) in der neuen Sprache zeichnen
     if (window.Schulden && Schulden.sprache) sicht('schulden', function () { Schulden.sprache(); }); // Schulden-Liste (src/schulden.js)
+    // Geld und Schulden / Pfändungsrechner (nur Vollversion): offen → in der neuen Sprache neu zeichnen (beim Öffnen geschieht das ohnehin;
+    // Fund Zufallsreise voll 7922, 14.12.2026: „Es ist dringend“ blieb nach dem Wechsel auf Englisch deutsch)
+    if (aktAnsicht === 'sparen') spRender(false);
+    if (aktAnsicht === 'pfaendung') pfRender(false);
     if (window.Klient) Klient.sprache(); // „Für Klient zusammenstellen“ (src/klient.js)
     if (window.Suche) Suche.sprache(); // Suche (Lupe, src/suche.js)
     // Regeln älter als der nächste Stichtag (1. Januar): deutlich darauf hinweisen
