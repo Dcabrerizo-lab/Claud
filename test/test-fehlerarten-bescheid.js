@@ -1,0 +1,321 @@
+// Fehlerarten aus Prüfrunde 4 (14.12.2026) – Test für die ganze Art, nicht nur den Einzelfall. Alle vier Bescheid-Prüfungen
+// (Grundsicherungsgeld jc, Grundsicherung im Alter sa, Wohngeld wg, Kinderzuschlag fk), ausgelieferte Fassung SoLo (Start).
+//  [fa-leer-betrag]    F4, Fehlerart „leeres Feld als 0“: Ohne Pflichtangaben (je Prüfung jedes Pflichtfeld einzeln leer) zeigt SoLo KEINEN Betrag,
+//                      sondern „Es fehlen noch: …“. Ganz leeres Formular, nur Miete, eingelesener Widerspruchsbescheid. Gegenprobe: alles da → Ergebnis.
+//  [fa-abzug-offen]    F5, Fehlerart „Pauschalabzug fest vorbelegt“ (§ 16 WoGG: 10 % für Steuern nur, wenn sie zu zahlen sind): jede offene
+//                      Vorbelegung (Lohn 20/30 %, Rente 10/20 %, Azubi über der Minijob-Grenze 20/30 %, neue Zeile, Wechsel der Art) – korrekter
+//                      Bescheid mit jeder zulässigen Variante „stimmt überein“, kein Widerspruchsgrund; zu kleiner Abzug wird weiter erkannt.
+//                      Grundsicherungsgeld, Grundsicherung im Alter, Kinderzuschlag: korrekter Bescheid (unabhängig gerechnet) → kein Grund.
+//  [fa-einkommensart]  F1, Fehlerart „Einkommensart aus dem Check fehlt in der Bescheid-Prüfung“: Azubi unter 25 (§ 11b Abs. 2b SGB II) im
+//                      Grundsicherungsgeld; jede weitere Angabe des Checks (Unterhalt/Waisenrente/Einkommen der Kinder, Kapitalerträge, gezahlter
+//                      Unterhalt, Zusatzrente, Eltern unter 25 in Ausbildung beim Kinderzuschlag) in jeder Prüfung: übernommen oder „nicht geprüft: …“,
+//                      nie still ein Betrag; junge Erwachsene zählen mit. Gegenproben ohne diese Angaben.
+//  [fa-wsb-abschnitt]  F6: Widerspruchsbescheid – Abschnitt „Widerspruch vorbereiten“ ganz weg (nur Datum und Klagefrist bleiben); normaler
+//                      Bescheid danach → Abschnitt wieder da.
+// Aufruf: UMFANG=start node scripts/build.js && node test/test-fehlerarten-bescheid.js
+'use strict';
+const { JSDOM } = require('jsdom');
+const fs = require('fs'), path = require('path');
+const { testLizenzen, lizenzEinlesen, webcrypto } = require('./profi-testlizenz.js');
+const DATEI = path.join(__dirname, '..', 'dist', process.env.SOLO_DATEI || 'solo-start.html');
+let fehler = 0, n = 0;
+const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FEHLER ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info).slice(0, 700) : '')); } };
+const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0));
+
+function starte(html) {
+  const errors = [], mem = { 'lotse.ack': '1' };
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start',
+    beforeParse(w) {
+      w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
+      Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; }, clear: () => { for (const k of Object.keys(mem)) delete mem[k]; }, key: (i) => Object.keys(mem)[i] || null, get length() { return Object.keys(mem).length; } }, configurable: true });
+      Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
+      w.TextEncoder = globalThis.TextEncoder; w.TextDecoder = globalThis.TextDecoder;
+      Object.defineProperty(w.navigator, 'languages', { value: ['de-DE'], configurable: true });
+      w.addEventListener('error', (e) => errors.push(String((e.error && e.error.stack) || e.message)));
+    }
+  });
+  const w = dom.window, d = w.document, $ = (id) => d.getElementById(id);
+  const klick = (el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true }));
+  const feuer = (el) => { el.dispatchEvent(new w.Event('input', { bubbles: true })); el.dispatchEvent(new w.Event('change', { bubbles: true })); };
+  const setzeEl = (el, v) => { if (el.type === 'checkbox') el.checked = !!v; else el.value = v; feuer(el); };
+  const setze = (id, v) => setzeEl($(id), v);
+  const txt = (id) => ($(id) ? $(id).textContent.replace(/\s+/g, ' ').trim() : '');
+  const oeffne = (art) => { klick($('goBriefe')); klick($('brief-' + art)); klick($('elSelbst')); };
+  return { w, d, $, klick, setze, setzeEl, txt, oeffne, errors };
+}
+const ERG = { jc: 'bs-erg', sa: 'ga-erg', wg: 'wg-erg', fk: 'kz-erg' };
+const TEIL = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' };
+const NAME = { jc: 'Grundsicherungsgeld', sa: 'Grundsicherung im Alter', wg: 'Wohngeld', fk: 'Kinderzuschlag' };
+// Ein Betrag oder ein Urteil steht im Ergebnis (darf ohne Pflichtangaben nie erscheinen)
+const BETRAG = /Nach SoLo|stimmt mit der allgemeinen Rechnung|weicht dein Bescheid|Vermutlich|Keine (sichere )?Abweichung|Allgemeine Rechnung|Alles passt|Abweichung gefunden/;
+const vis = (el) => { while (el) { if (el.hidden) return false; el = el.parentElement; } return true; };
+const R = (A) => A.w.eval('Rules');
+const STIMMT = /stimmt mit der allgemeinen Rechnung überein/;
+// erste Einkommenszeile Wohngeld (ohne Check gibt es noch keine: „Einkommen hinzufügen“)
+const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-plus')); return A.$('wg-mitglieder').children[0]; };
+
+(async () => {
+  if (!fs.existsSync(DATEI)) { console.log('FEHLER dist fehlt: ' + DATEI + ' (vorher UMFANG=start node scripts/build.js)'); process.exit(1); }
+  const html = fs.readFileSync(DATEI, 'utf8');
+  const neu = async (art) => { const A = starte(html); await warte(30); A.oeffne(art); await warte(10); return A; };
+
+  // ===================== [fa-leer-betrag] F4 =====================
+  // Vollständige Eingaben je Prüfung (ohne Check, „Werte selbst eingeben“) und die Liste der Pflichtfelder; je Fall eines leer
+  const AUFBAU = {
+    jc: { voll: async (A) => {
+      A.$('bs-personen').replaceChildren(); A.klick(A.$('bs-erw')); await warte(5);
+      const i = A.$('bs-personen').lastElementChild.querySelectorAll('input'); A.setzeEl(i[0], 40); A.setzeEl(i[3], 0);
+      A.setze('bs-miete', 500); A.setze('bs-heiz', 60); A.setze('bs-b-regel', R(A).RULES.regelbedarf.alleinstehend); A.setze('bs-b-kdu', 560); A.setze('bs-b-zahl', 900);
+    }, leer: {
+      Personen: (A) => { A.$('bs-personen').replaceChildren(); A.setze('bs-miete', 500); },
+      Miete: (A) => A.setze('bs-miete', ''), Heizkosten: (A) => A.setze('bs-heiz', ''),
+      Einkommen: (A) => A.setzeEl(A.$('bs-personen').lastElementChild.querySelectorAll('input')[3], ''),
+      'Beträge aus dem Bescheid': (A) => { ['bs-b-regel', 'bs-b-kdu', 'bs-b-zahl'].forEach((id) => A.setze(id, '')); }
+    } },
+    sa: { voll: async (A) => { A.setze('ga-miete', 400); A.setze('ga-heiz', 60); A.setze('ga-rente1', 800); A.setze('ga-b-regel', R(A).RULES.regelbedarf.alleinstehend); A.setze('ga-b-zahl', 300); },
+      leer: { Miete: (A) => A.setze('ga-miete', ''), Heizkosten: (A) => A.setze('ga-heiz', ''), Einkommen: (A) => A.setze('ga-rente1', ''),
+        'Beträge aus dem Bescheid': (A) => { A.setze('ga-b-regel', ''); A.setze('ga-b-zahl', ''); } } },
+    wg: { voll: async (A) => { A.setze('wg-n', 1); A.setze('wg-kalt', 500); A.setze('wg-stufe', '3'); A.setzeEl(wgZ(A).querySelector('input'), 900); },
+      leer: { Personen: (A) => A.setze('wg-n', ''), Miete: (A) => A.setze('wg-kalt', ''), Mietenstufe: (A) => A.setze('wg-stufe', ''), Einkommen: (A) => A.setzeEl(wgZ(A).querySelector('input'), '') } },
+    fk: { voll: async (A) => {
+      A.$('kz-kinder').replaceChildren(); A.klick(A.$('kz-plus')); await warte(5);
+      A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), 5); A.setze('kz-wohn', 900); A.setze('kz-b1', 1800); A.setze('kz-n1', 1400);
+    }, leer: {
+      Kinder: (A) => { A.$('kz-kinder').replaceChildren(); A.setze('kz-wohn', 900); }, 'Alter des Kindes': (A) => A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), ''),
+      Wohnkosten: (A) => A.setze('kz-wohn', ''), Einkommen: (A) => { A.setze('kz-b1', ''); A.setze('kz-n1', ''); }
+    } }
+  };
+  for (const art of ['jc', 'sa', 'wg', 'fk']) {
+    // Ganz leer (Fund F4: Wohngeld zeigte „77,00 €“)
+    { const A = await neu(art); const e = A.txt(ERG[art]);
+      check(`[fa-leer-betrag] ${NAME[art]}: ganz leeres Formular → kein Betrag`, !BETRAG.test(e) && /Es fehlen noch|Bitte zuerst/.test(e), e.slice(0, 300)); }
+    // Gegenprobe: alle Pflichtangaben → Ergebnis
+    { const A = await neu(art); await AUFBAU[art].voll(A); await warte(5); const e = A.txt(ERG[art]);
+      check(`[fa-leer-betrag] ${NAME[art]}: Gegenprobe alle Pflichtangaben → Ergebnis ohne „Es fehlen noch“`, BETRAG.test(e) && !/Es fehlen noch/.test(e), e.slice(0, 300)); }
+    for (const [feld, leeren] of Object.entries(AUFBAU[art].leer)) {
+      const A = await neu(art); await AUFBAU[art].voll(A); await warte(5); leeren(A); await warte(5);
+      const e = A.txt(ERG[art]);
+      check(`[fa-leer-betrag] ${NAME[art]}: Pflichtfeld „${feld}“ leer → kein Betrag, „Es fehlen noch“`, !BETRAG.test(e) && /Es fehlen noch|Bitte zuerst/.test(e), e.slice(0, 300));
+      check(`[fa-leer-betrag] ${NAME[art]} „${feld}“ leer: keine Skriptfehler`, !A.errors.length, A.errors);
+    }
+  }
+  // Wohngeld: nur Miete (Fund F4: „520,00 €“), Mietenstufe ohne Vorbelegung
+  { const A = await neu('wg'); A.setze('wg-kalt', 600); const e = A.txt('wg-erg');
+    check('[fa-leer-betrag] Wohngeld: nur Miete → kein Betrag', !BETRAG.test(e) && /Mietenstufe/.test(e) && /Einkommen im Haushalt/.test(e), e.slice(0, 300));
+    check('[fa-leer-betrag] Wohngeld: Mietenstufe ohne Check nicht vorbelegt', A.$('wg-stufe').value === '', A.$('wg-stufe').value); }
+  // „kein Einkommen“ ausdrücklich: Art „nur Unterhalt / kein Einkommen“ zählt als Angabe
+  { const A = await neu('wg'); A.setze('wg-n', 1); A.setze('wg-kalt', 500); A.setze('wg-stufe', '2'); A.setzeEl(wgZ(A).querySelector('select'), 'ohne'); const e = A.txt('wg-erg');
+    check('[fa-leer-betrag] Wohngeld: „kein Einkommen“ gewählt → Ergebnis', BETRAG.test(e) && !/Es fehlen noch/.test(e), e.slice(0, 300)); }
+  // Eingelesener Widerspruchsbescheid (Wohngeld) ohne eigene Angaben → kein Betrag
+  { const A = await neu('wg');
+    A.w.PruefpaketLesen.fuelle('wg', { felder: { 'wg-b-wg': 120 }, unterart: 'wsb', datum: '2026-12-09' }, null); await warte(10);
+    const e = A.txt('wg-erg');
+    check('[fa-leer-betrag] Wohngeld: eingelesener Widerspruchsbescheid ohne eigene Angaben → kein Betrag', !BETRAG.test(e), e.slice(0, 300)); }
+  // Aus dem Check mit „kein Einkommen“: ausdrücklich 0 → keine Sackgasse
+  for (const art of ['jc', 'sa', 'wg', 'fk']) {
+    const A = starte(html); await warte(30);
+    A.w.__solo.set({ adults: 1, kids: 1, kidsU6: 1, kids14: 0, kidsAlter: true, miete: 800, heizkosten: 100, mietstufe: '3', vermoegen: 500, gebJahr: 1960, plz: '90419', ek1Art: 'ohne' });
+    A.oeffne(art); await warte(10);
+    const e = A.txt(ERG[art]);
+    check(`[fa-leer-betrag] ${NAME[art]}: Check „kein Einkommen“ → Einkommen gilt als angegeben (kein „Einkommen … fehlt“)`, !/Einkommen( der| im)? (Personen|Haushalt|Eltern)? ?\(0|Rente oder anderes Einkommen \(0|Einkommen im Haushalt \(Art/.test(e), e.slice(0, 300));
+  }
+
+  // ===================== [fa-abzug-offen] F5 =====================
+  const HHW = { adults: 1, kids: 0, kidsU6: 0, miete: 560, heizkosten: 60, mietstufe: '3', vermoegen: 100, plz: '90419', gebJahr: 1980 };
+  const wgFall = async (s, A0) => {
+    const A = A0 || starte(html); if (!A0) await warte(30);
+    A.w.__solo.set(Object.assign({}, HHW, s)); A.oeffne('wg'); await warte(10);
+    const zeilen = [...A.$('wg-mitglieder').children].map((tr) => ({ art: tr.querySelector('select').value, abzug: +tr.querySelectorAll('select')[1].value, brutto: +tr.querySelector('input').value, offen: tr.dataset.abzugOffen === '1' }));
+    const amt = (abzug) => {
+      const e = { personen: +A.$('wg-n').value || 1, stufe: +A.$('wg-stufe').value, bruttokalt: +A.$('wg-kalt').value, mitglieder: zeilen.map((z) => ({ art: z.art, brutto: z.brutto, abzug })) };
+      const r = A.w.eval('BescheidWG').rechne(e, R(A));
+      A.setze('wg-b-miete', r.miete); A.setze('wg-b-eink', r.einkommen); A.setze('wg-b-wg', r.wohngeld);
+      return A.txt('wg-erg');
+    };
+    return { A, zeilen, amt };
+  };
+  const ABZUG_FAELLE = [
+    ['Lohn über der Minijob-Grenze (Fund F5: 900/720 ohne Lohnsteuer)', { ek1Art: 'lohn', ek1Brutto: 900, ek1Netto: 720 }, 'lohn', 20],
+    ['Lohn 1.100/860', { ek1Art: 'lohn', ek1Brutto: 1100, ek1Netto: 860 }, 'lohn', 20],
+    ['Rente mit Brutto', { ek1Art: 'rente', ek1Brutto: 1000, ek1Netto: 890, gebJahr: 1955 }, 'rente', 10],
+    ['Azubi über der Minijob-Grenze (Kennung bleibt)', { ek1Art: 'lohn', ek1Brutto: 1000, ek1Netto: 790, ausbildung: 'ich', babBetrieb: true, gebJahr: 2005 }, 'lohn', 20]
+  ];
+  for (const [name, s, art, basis] of ABZUG_FAELLE) {
+    const F = await wgFall(s);
+    check(`[fa-abzug-offen] Wohngeld ${name}: ${basis} % vorbelegt, offen (${basis + 10} % passt ebenfalls)`, F.zeilen.length === 1 && F.zeilen[0].art === art && F.zeilen[0].abzug === basis && F.zeilen[0].offen, F.zeilen);
+    for (const ab of [basis, basis + 10]) {
+      const e = F.amt(ab);
+      check(`[fa-abzug-offen] Wohngeld ${name}: korrekter Bescheid mit ${ab} % stimmt überein, kein „zu wenig“`, STIMMT.test(e) && !/weicht|zu wenig/i.test(e), e.slice(0, 400));
+    }
+    const falsch = F.amt(basis - 10);
+    check(`[fa-abzug-offen] Wohngeld ${name}: Gegenprobe Bescheid mit zu kleinem Abzug (${basis - 10} %) wird weiter erkannt`, /weicht/.test(falsch) && !STIMMT.test(falsch), falsch.slice(0, 400));
+    check(`[fa-abzug-offen] Wohngeld ${name}: Abweichung zeigt beide möglichen Werte („… oder …“), nicht nur einen`, /Allgemeine Rechnung: [\d.,]+ € oder [\d.,]+ €/.test(falsch), falsch.slice(0, 400));
+  }
+  {
+    const F = await wgFall({ ek1Art: 'lohn', ek1Brutto: 900, ek1Netto: 720 });
+    check('[fa-abzug-offen] Wohngeld: Hinweis „Ob du Lohnsteuer zahlst, weiß SoLo nicht … 20 % … 30 % ebenfalls“ sichtbar', vis(F.A.$('wg-lohn-hinweis')) && /20 %.*30 % ebenfalls als passend/.test(F.A.txt('wg-lohn-hinweis')));
+    F.A.setzeEl(F.A.$('wg-mitglieder').children[0].querySelectorAll('select')[1], '30');
+    check('[fa-abzug-offen] Wohngeld: nach eigener Wahl des Abzugs kein „SoLo rechnet mit …“-Hinweis', !vis(F.A.$('wg-lohn-hinweis')));
+  }
+  // Neue, leere Zeile und Wechsel der Art (ohne Check): offen vorbelegt, nicht fest
+  {
+    const A = await neu('wg'); const tr = wgZ(A), s = tr.querySelectorAll('select');
+    check('[fa-abzug-offen] Wohngeld: neue Zeile „Lohn“ 20 % offen (nicht fest 30 %)', s[0].value === 'lohn' && s[1].value === '20' && tr.dataset.abzugOffen === '1', [s[0].value, s[1].value, tr.dataset.abzugOffen]);
+    A.setzeEl(s[0], 'rente');
+    check('[fa-abzug-offen] Wohngeld: Art auf Rente gewechselt → 10 % offen', s[1].value === '10' && tr.dataset.abzugOffen === '1', [s[1].value, tr.dataset.abzugOffen]);
+    A.setzeEl(s[0], 'kg');
+    check('[fa-abzug-offen] Wohngeld: Art auf Krankengeld gewechselt → 10 % fest (WoGVwV 16.12 Abs. 6)', s[1].value === '10' && !tr.dataset.abzugOffen, [s[1].value, tr.dataset.abzugOffen]);
+    A.setzeEl(s[1], '30'); A.setzeEl(s[0], 'lohn');
+    check('[fa-abzug-offen] Wohngeld: selbst gewählter Abzug bleibt beim Wechsel der Art', s[1].value === '30' && !tr.dataset.abzugOffen, [s[1].value, tr.dataset.abzugOffen]);
+  }
+  // Profi: Widerspruch nennt nie „10 % für Steuern“ als sicheren Grund
+  {
+    const T = await testLizenzen();
+    const A = starte(T.html(html)); await warte(300);
+    await lizenzEinlesen(A.w, T.gueltig);
+    for (let i = 0; i < 100 && !A.$('beratungBtn'); i++) await warte(20);
+    if (A.$('beratungBtn')) A.klick(A.$('beratungBtn')); await warte(50);
+    const F = await wgFall({ ek1Art: 'lohn', ek1Brutto: 900, ek1Netto: 720 }, A);
+    let e = F.amt(30);
+    A.setze('wg-datum', new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10)); A.setze('wg-name', 'Test');
+    A.klick(A.$('wg-wid-mach')); await warte(20);
+    let wid = A.$('wg-wid-text').value;
+    check('[fa-abzug-offen] Profi: Bescheid mit 30 % (Lohnsteuer gezahlt) → keine Abweichung, Widerspruch ohne Pauschalabzug-Grund (Fund F5)', /Keine Abweichung/.test(e) && !/Pauschalabzug/.test(wid), [e.slice(0, 200), wid.slice(0, 600)]);
+    e = F.amt(10); A.klick(A.$('wg-wid-mach')); await warte(20); wid = A.$('wg-wid-text').value;
+    check('[fa-abzug-offen] Profi: Bescheid mit 10 % → Grund nennt den Abzug nur „soweit sie zu zahlen sind“', /zu wenig/.test(e) && /Pauschalabzugs nach § 16 WoGG \(je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind\)/.test(wid), [e.slice(0, 200), wid.slice(0, 900)]);
+    check('[fa-abzug-offen] Profi: keine Skriptfehler', !A.errors.length, A.errors);
+  }
+  // Grundsicherungsgeld, Grundsicherung im Alter, Kinderzuschlag: korrekter Bescheid (unabhängig gerechnet) → kein erfundener Grund
+  {
+    const A = await neu('jc'); const RR = R(A).RULES;
+    A.$('bs-personen').replaceChildren(); A.klick(A.$('bs-erw')); await warte(5);
+    const i = A.$('bs-personen').lastElementChild.querySelectorAll('input'); A.setzeEl(i[0], 40); A.setzeEl(i[1], 900); A.setzeEl(i[2], 700);
+    // § 11b Abs. 2, 3 SGB II: 100 € + 20 % von 100–520 € + 30 % von 520–900 € = 298 €; anzurechnen 700 − 298 = 402 €
+    A.setze('bs-b-regel', RR.regelbedarf.alleinstehend); A.setze('bs-b-eink', 402);
+    let e = A.txt('bs-erg');
+    check('[fa-abzug-offen] Grundsicherungsgeld: korrekter Bescheid (Freibetrag 298 €) stimmt überein', STIMMT.test(e) && !/weicht/.test(e), e.slice(0, 400));
+    A.setze('bs-b-eink', 500); e = A.txt('bs-erg');
+    check('[fa-abzug-offen] Grundsicherungsgeld: Gegenprobe zu hoch angerechnet → weicht ab', /weicht/.test(e), e.slice(0, 300));
+  }
+  {
+    const A = await neu('sa'); const RR = R(A).RULES;
+    A.setze('ga-miete', 400); A.setze('ga-heiz', 60); A.setze('ga-rente1', 800); A.setze('ga-lohn1', 300);
+    const frei = Math.min(0.3 * 300, 0.5 * RR.regelbedarf.alleinstehend); // § 82 Abs. 3 SGB XII
+    A.setze('ga-b-regel', RR.regelbedarf.alleinstehend); A.setze('ga-b-eink', Math.round((800 + 300 - frei) * 100) / 100);
+    const e = A.txt('ga-erg');
+    check('[fa-abzug-offen] Grundsicherung im Alter: korrekter Bescheid (30 % vom Lohn frei) stimmt überein', STIMMT.test(e) && !/weicht/.test(e), e.slice(0, 400));
+  }
+  {
+    const A = await neu('fk');
+    A.$('kz-kinder').replaceChildren(); A.klick(A.$('kz-plus')); await warte(5);
+    A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), 5); A.setze('kz-wohn', 900); A.setze('kz-b1', 1800); A.setze('kz-n1', 1400);
+    // § 11b SGB II mit Kind (Deckel 1.500 €): 100 + 84 + 144 + 50 = 378 €; anzurechnen 1.400 − 378 = 1.022 €
+    A.setze('kz-b-eink', 1022);
+    const e = A.txt('kz-erg');
+    check('[fa-abzug-offen] Kinderzuschlag: korrekter Bescheid (Freibetrag 378 €) – Einkommen passt, kein Grund', !/Angerechnetes Einkommen der Eltern|Einkommen der Eltern.{0,40}weicht/.test(e) && !/zu wenig/.test(e), e.slice(0, 400));
+  }
+
+  // ===================== [fa-einkommensart] F1 =====================
+  const AZ = { adults: 1, kids: 0, kidsU6: 0, miete: 500, heizkosten: 60, mietstufe: '3', vermoegen: 100, plz: '90419', ek1Art: 'lohn', ek1Brutto: 500, ek1Netto: 420, ausbildung: 'ich', babBetrieb: true, gebJahr: 2005 };
+  const jcFall = async (s, bEink) => {
+    const A = starte(html); await warte(30); A.w.__solo.set(s); A.oeffne('jc'); await warte(10);
+    A.setze('bs-b-regel', R(A).RULES.regelbedarf.alleinstehend); A.setze('bs-b-eink', bEink); return A;
+  };
+  { const A = await jcFall(AZ, 240); const e = A.txt('bs-erg');
+    check('[fa-einkommensart] Grundsicherungsgeld Azubi unter 25 (Fund F1): Bescheid mit normalem Freibetrag (240 €) → weicht ab, kein „stimmt“', /weicht/.test(e) && !STIMMT.test(e) && /§ 11b Abs\. 2b SGB II/.test(e), e.slice(0, 400)); }
+  { const A = await jcFall(AZ, 0); const e = A.txt('bs-erg');
+    check('[fa-einkommensart] Grundsicherungsgeld Azubi unter 25: korrekter Bescheid (0 €, bis Minijob-Grenze frei) stimmt überein', STIMMT.test(e), e.slice(0, 400)); }
+  { const A = await jcFall(Object.assign({}, AZ, { ek1Brutto: 900, ek1Netto: 700 }), 0); const e = A.txt('bs-erg');
+    // 603 € + 30 % von 520–900 € = 717 € frei ≥ 700 € netto → 0 € (§ 11b Abs. 2b, Abs. 3 Satz 4)
+    check('[fa-einkommensart] Grundsicherungsgeld Azubi 900/700: 0 € angerechnet stimmt (Stufe 20 % entfällt, 30 % bleibt)', STIMMT.test(e), e.slice(0, 400)); }
+  { const A = await jcFall(Object.assign({}, AZ, { gebJahr: 1990 }), 240); const e = A.txt('bs-erg');
+    check('[fa-einkommensart] Gegenprobe Azubi über 25: normaler Freibetrag (240 €) stimmt, kein Hinweis § 11b Abs. 2b', STIMMT.test(e) && !/11b Abs\. 2b/.test(e), e.slice(0, 400)); }
+  { const s = Object.assign({}, AZ); delete s.gebJahr; const A = await jcFall(s, 240); const e = A.txt('bs-erg');
+    check('[fa-einkommensart] Azubi ohne Geburtsjahr: erst das Alter (kein Betrag)', /Alter von Person 1/.test(e) && !BETRAG.test(e), e.slice(0, 300)); }
+  { // ohne Angabe zur Ausbildung, unter 25 (Zeile selbst eingetragen): normaler Freibetrag ist nur „bitte prüfen“, nie „stimmt“
+    const A = await neu('jc'); A.$('bs-personen').replaceChildren(); A.klick(A.$('bs-erw')); await warte(5);
+    const i = A.$('bs-personen').lastElementChild.querySelectorAll('input'); A.setzeEl(i[0], 21); A.setzeEl(i[1], 500); A.setzeEl(i[2], 420);
+    A.setze('bs-b-regel', R(A).RULES.regelbedarf.alleinstehend); A.setze('bs-b-eink', 240);
+    const e = A.txt('bs-erg');
+    check('[fa-einkommensart] unter 25, Ausbildung unbekannt: normaler Freibetrag → kein „stimmt“, Hinweis möglich', !STIMMT.test(e) && /weicht/.test(e), e.slice(0, 400));
+    A.setze('bs-b-eink', 0);
+    check('[fa-einkommensart] unter 25, Ausbildung unbekannt: 0 € (Abs. 2b) passt', STIMMT.test(A.txt('bs-erg')), A.txt('bs-erg').slice(0, 300));
+  }
+  // Weitere Angaben des Checks: je Prüfung übernommen oder „nicht geprüft: …“ (kein Betrag, bis der Haken gesetzt ist)
+  const HHK = { adults: 1, kids: 1, kidsU6: 1, kids14: 0, kidsAlter: true, miete: 800, heizkosten: 100, mietstufe: '3', vermoegen: 500, gebJahr: 1985, plz: '90419', ek1Art: 'lohn', ek1Brutto: 2000, ek1Netto: 1500 };
+  const WEITERE = [
+    ['Unterhalt der Kinder', { unterhalt: 300 }, ['jc', 'fk']],
+    ['Waisenrente', { waisen: 200 }, ['jc', 'wg', 'fk']],
+    ['Einkommen der Kinder', { kindEink: 400 }, ['jc', 'wg', 'fk']],
+    ['gezahlter Unterhalt', { uzBetrag: 150, uzAn: 'k1' }, ['jc', 'wg', 'fk']],
+    ['Kapitalerträge', { kapErtrag: 1200 }, ['jc', 'sa', 'wg', 'fk']],
+    ['Betriebs-/Privatrente', { ek1Art: 'rente', ek1Brutto: 1000, ek1Netto: 900, zusatzRente: 200, gebJahr: 1955, kids: 0, kidsU6: 0 }, ['sa']],
+    ['Eltern unter 25 in Ausbildung (Kinderzuschlag)', { ausbildung: 'ich', babBetrieb: true, gebJahr: 2004, ek1Brutto: 1200, ek1Netto: 950 }, ['fk']],
+    ['ohne weitere Angaben (Gegenprobe)', {}, []]
+  ];
+  for (const [name, extra, wo] of WEITERE) {
+    for (const art of ['jc', 'sa', 'wg', 'fk']) {
+      const A = starte(html); await warte(30); A.w.__solo.set(Object.assign({}, HHK, extra)); A.oeffne(art); await warte(10);
+      const e = A.txt(ERG[art]), ok = A.$(TEIL[art] + '-ungepr-ok');
+      if (wo.includes(art)) {
+        check(`[fa-einkommensart] ${name} → ${NAME[art]}: „nicht geprüft: …“, kein Betrag`, /nicht geprüft: /.test(e) && !BETRAG.test(e) && !!ok, e.slice(0, 400));
+        if (ok) { A.setzeEl(ok, true); await warte(5);
+          const e2 = A.txt(ERG[art]);
+          check(`[fa-einkommensart] ${name} → ${NAME[art]}: nach dem Haken nicht mehr in „Es fehlen noch“, Hinweis bleibt beim Ergebnis`, !/nicht geprüft: /.test(e2) && (!BETRAG.test(e2) || /Nicht geprüft: [^.]*(Kinder|Unterhalt|Kapital|Rente|Ausbildung)/.test(e2)), e2.slice(0, 400)); }
+      } else check(`[fa-einkommensart] ${name} → ${NAME[art]}: nichts „nicht geprüft“ (übernommen oder nicht anrechenbar)`, !/nicht geprüft: /.test(e) && !ok, e.slice(0, 300));
+      check(`[fa-einkommensart] ${name} → ${NAME[art]}: keine Skriptfehler`, !A.errors.length, A.errors);
+    }
+  }
+  { // Unterhalt der Kinder im Wohngeld übernommen (Zeile ohne Pauschalabzug)
+    const A = starte(html); await warte(30); A.w.__solo.set(Object.assign({}, HHK, { unterhalt: 300 })); A.oeffne('wg'); await warte(10);
+    check('[fa-einkommensart] Wohngeld: Unterhalt der Kinder als Zeile übernommen', [...A.$('wg-mitglieder').children].some((tr) => tr.querySelectorAll('input')[1].value === '300'));
+  }
+  { // junge Erwachsene im Haushalt zählen mit (Alter wird erfragt, nicht geraten)
+    const A = starte(html); await warte(30); A.w.__solo.set(Object.assign({}, HHK, { young: 1 })); A.oeffne('wg'); await warte(10);
+    check('[fa-einkommensart] Wohngeld: junge Erwachsene zählen bei den Personen mit', A.$('wg-n').value === '3', A.$('wg-n').value);
+    const C = starte(html); await warte(30); C.w.__solo.set(HHK); C.oeffne('wg'); await warte(10);
+    check('[fa-leer-betrag] Wohngeld: Personenzahl aus dem Check übernommen (vorher fest 1)', C.$('wg-n').value === '2', C.$('wg-n').value);
+    const B = starte(html); await warte(30); B.w.__solo.set(Object.assign({}, HHK, { young: 1 })); B.oeffne('jc'); await warte(10);
+    check('[fa-einkommensart] Grundsicherungsgeld: junger Erwachsener als Zeile, Alter wird erfragt', B.$('bs-personen').children.length === 3 && /Alter jedes Kindes/.test(B.txt('bs-erg')), [B.$('bs-personen').children.length, B.txt('bs-erg').slice(0, 200)]);
+  }
+
+  // ===================== [fa-wsb-abschnitt] F6 =====================
+  const zwei = (x) => (x < 10 ? '0' : '') + x;
+  const tag = (k) => { const d = new Date(); d.setDate(d.getDate() + k); return zwei(d.getDate()) + '.' + zwei(d.getMonth() + 1) + '.' + d.getFullYear(); };
+  const BRIEF = {
+    wg: { wsb: `Landratsamt Musterkreis\nWohngeldstelle\nMusterstraße 1\n91052 Musterstadt\n\nMusterstadt, ${tag(-5)}\n\nWiderspruchsbescheid\n\nIhr Widerspruch vom 01.10.2026 gegen den Wohngeldbescheid vom 15.09.2026 wird zurückgewiesen.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach seiner Bekanntgabe Klage beim Verwaltungsgericht erhoben werden.` },
+    bs: { wsb: `Jobcenter Musterkreis\nWiderspruchsstelle\n\nDatum: ${tag(-5)}\n\nWiderspruchsbescheid\n\nDer Widerspruch vom 02.10.2026 gegen den Bescheid vom 20.09.2026 wird als unbegründet zurückgewiesen.\n\nRechtsbehelfsbelehrung\nGegen diesen Widerspruchsbescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim Sozialgericht erhoben werden.`,
+      normal: `Jobcenter Musterkreis\n\nDatum: ${tag(-5)}\n\nBescheid über Grundsicherungsgeld\n\nFür die Zeit vom 01.12.2026 bis 30.11.2027 werden Leistungen bewilligt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.` }
+  };
+  const lies = async (A, text) => {
+    A.klick(A.$('goBriefe')); await warte(30);
+    if (A.$('elPasteBox') && A.$('elPasteBox').hidden) A.klick(A.$('elPaste'));
+    A.$('elText').value = text; A.klick(A.$('elLesen')); await warte(100);
+    if (A.$('elJa')) A.klick(A.$('elJa')); await warte(150);
+    for (const p of ['bs', 'wg']) { const u = A.$(p + '-erk-ok'); if (u && A.$(p + '-erk-unten') && !A.$(p + '-erk-unten').hidden) A.klick(u); }
+    await warte(50);
+  };
+  const abschnitt = (A, p) => {
+    const karte = A.$(p + '-wid-mach').closest('.card');
+    const h2 = karte.querySelector('h2');
+    return { h2: vis(h2), knopf: vis(A.$(p + '-wid-mach')), name: vis(A.$(p + '-name')), anschrift: vis(A.$(p + '-anschrift')), text: vis(A.$(p + '-wid-text').previousElementSibling), datum: vis(A.$(p + '-datum')), frist: vis(A.$(p + '-frist')), fristText: A.txt(p + '-frist') };
+  };
+  for (const p of ['wg', 'bs']) {
+    const A = starte(html); await warte(300);
+    await lies(A, BRIEF[p].wsb);
+    const s = abschnitt(A, p);
+    check(`[fa-wsb-abschnitt] ${p}: Widerspruchsbescheid → Abschnitt „Widerspruch vorbereiten“ weg (Überschrift, Knopf, Name, Anschrift, Textfeld)`, !s.h2 && !s.knopf && !s.name && !s.anschrift && !s.text, s);
+    const klage = [...A.d.querySelectorAll('p, strong, div')].filter(vis).some((el) => /Klage bis \d/.test(el.textContent));
+    check(`[fa-wsb-abschnitt] ${p}: Datum des Bescheids bleibt, Klagefrist sichtbar`, s.datum && klage, s);
+    if (BRIEF[p].normal) {
+      await lies(A, BRIEF[p].normal);
+      const t = abschnitt(A, p);
+      check(`[fa-wsb-abschnitt] ${p}: danach normaler Bescheid → Abschnitt wieder vollständig da`, t.h2 && t.knopf && t.name && t.anschrift && t.datum, t);
+    }
+    check(`[fa-wsb-abschnitt] ${p}: keine Skriptfehler`, !A.errors.length, A.errors);
+  }
+
+  console.log(fehler ? `${fehler} von ${n} Prüfungen fehlgeschlagen [fehlerarten-bescheid]` : `Alle ${n} Prüfungen bestanden [fehlerarten-bescheid]`);
+  process.exit(fehler ? 1 : 0);
+})();

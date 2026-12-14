@@ -16,7 +16,8 @@ const BescheidWG = (function () {
   const TOL = 1;
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
-  // Pauschalabzug § 16 WoGG: je 10 % für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung, zur Rentenversicherung
+  // Pauschalabzug § 16 WoGG (https://www.gesetze-im-internet.de/wogg/__16.html, abgerufen 14.12.2026): je 10 %, soweit im Bewilligungszeitraum
+  // voraussichtlich zu leisten (Prüfrunde 4, F5: im Grund nie „10 % für Steuern“ als sicher), für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung, zur Rentenversicherung
   // m.abzugOffen (Minijob, Fable-Nachprüfung 13.12.2026): 0 % ohne, 10 % mit eigenen Rentenbeiträgen; die Befreiung kennt der Check nicht;
   // hoch = obere Variante (+10 %). Bescheid zu einer der beiden Varianten passt.
   function abzugAus(m, hoch) {
@@ -140,7 +141,7 @@ const BescheidWG = (function () {
       const diff = c2(z(b.einkommen) - r.einkommen);
       const w = Math.abs(diff) <= TOL || passtHoch('einkommen', z(b.einkommen)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'einkommen', name: 'Gesamteinkommen im Monat', erwartet: r.einkommen, bescheid: z(b.einkommen), diff, wirkung: w, recht: '§§ 14–17 WoGG',
-        grund: w === 'zuWenig' ? `Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge (${eur(r.freibetraege)}) ergeben sich ${eur(r.einkommen)} im Monat. Im Bescheid sind ${eur(z(b.einkommen))} angesetzt.` : null });
+        grund: w === 'zuWenig' ? `Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (${eur(r.freibetraege)}) ergeben sich ${r.egOffen ? 'höchstens ' : ''}${eur(r.einkommen)} im Monat. Im Bescheid sind ${eur(z(b.einkommen))} angesetzt.` : null });
     }
     if (!leer(b.wohngeld) && !leer(b.miete) && !leer(b.einkommen)) {
       const nb = betrag(r.personen, z(b.miete), z(b.einkommen), Rules), nach = nb.wohngeld;
@@ -153,6 +154,11 @@ const BescheidWG = (function () {
       const diff = c2(r.wohngeld - z(b.wohngeld));
       posten.push({ key: 'wohngeld', name: 'Wohngeld im Monat', erwartet: r.wohngeld, erwartetAlt: r.wohngeldGrenz, bescheid: z(b.wohngeld), diff, wirkung: passtBetrag(r.wohngeld, r.grenz10, r.personen, r.miete, z(b.wohngeld), Rules) || passtHoch('wohngeld', z(b.wohngeld)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel', recht: '§ 19 WoGG', grund: null });
     }
+    // Offene Variante (Abzug 20/30 % bzw. 10/20 %, Elterngeld-Art): beide möglichen Werte zeigen („… oder …“), nie nur einen als sicher (Prüfrunde 4, F5)
+    if (r.egOffen) posten.forEach((p) => {
+      const alt = p.key === 'einkommen' ? rHoch.einkommen : p.key === 'wohngeld' ? rHoch.wohngeld : null;
+      if (alt != null && p.erwartetAlt == null && Math.abs(alt - p.erwartet) > TOL) p.erwartetAlt = alt;
+    });
     const gesamt = posten.find((p) => p.key === 'wohngeld');
     return { rechnung: r, posten, gruende: posten.filter((p) => p.grund), zuWenigImMonat: gesamt && gesamt.wirkung === 'zuWenig' ? gesamt.diff : 0,
       grenzen: 'Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind).' };

@@ -251,7 +251,7 @@ var Kontoauszug = (function () {
   // Wörtern fallen ganz weg (die Seite sagt nur allgemein, dass SoLo einige Buchungen nicht zeigt). Ein Eingang, der eindeutig eine Art des
   // Checks ist (z. B. Gehalt von einem Klinikum oder Bistum), bleibt als Betrag, aber ohne Buchungstext. Krankengeld zeigt nie den Buchungstext.
   // Lieber zu viel ausblenden als zu wenig: Fehlt ein Wert, trägt die Person ihn selbst ein.
-  var ART9 = new RegExp([
+  var ART9_LISTE = [
     // Gesundheit
     'apotheke', '\\barzt', 'aerzt', 'zahnarzt', 'arztpraxis', 'praxis dr', '\\bdr\\.? med', 'klinik', 'krankenhaus', 'therapie', 'therapeut', 'psycho', 'psychiat',
     'physio', 'ergothera', 'logopaed', 'hoergeraet', 'hoerakustik', 'sanitaetshaus', 'optiker', 'pflegedienst', 'pflegeheim', 'tagespflege', 'dialyse', 'hospiz',
@@ -261,6 +261,9 @@ var Kontoauszug = (function () {
     'pflegegeld', 'pflegekasse', 'pflegegrad', 'pflegeversicherung', 'krankenkasse', 'krankenversicherung', '\\baok\\b', '\\btk\\b', 'techniker',
     '\\bbarmer', '\\bdak\\b', '\\bikk\\b', '\\bbkk\\b', '\\bkkh\\b', '\\bhkk\\b', 'versorgungsamt', 'blindengeld', 'blindenhilfe', 'eingliederungshilfe',
     '\\bbeihilfe', 'gesundheitsamt', 'schwerbehindert', 'sozialstation',
+    // Prüfrunde 4, F2 (14.12.2026): Werkstatt, Erwerbsminderung, Hilfe zur Pflege, Unfallversicherung, private Krankenversicherung, Inklusionsamt
+    'werkstatt fuer behinderte', 'werkstaetten fuer behinderte', '\\bwfbm\\b', 'erwerbsminder', 'hilfe zur pflege', 'verletztengeld', 'verletztenrente', '\\bverletzten',
+    'krankentagegeld', 'krankenhaustagegeld', 'integrationsamt', 'inklusionsamt', 'versorgungsaemter', 'lebenshilfe', 'grindr', 'joyclub',
     // Arzt-Komposita (Hausarzt, Facharzt, Kinderarzt …; nicht „Schwarztee“), Praxen und weitere Gesundheitsberufe (Nachprüfung 13.12.2026)
     '(?:^|[^w])arzt', '\\bpraxis', 'gemeinschaftspraxis', '\\bmvz\\b', 'orthopaed', '\\bhno\\b', 'hebamme', 'zahnklinik', 'kieferchirurg',
     '\\bev\\.?-? ?luth', 'dekanat',
@@ -275,9 +278,18 @@ var Kontoauszug = (function () {
     '\\bvolt\\b', 'piratenpartei', 'mandatstraeger',
     // Sexualleben und sexuelle Orientierung
     '\\blsvd\\b', 'queer', '\\bcsd\\b'
-  ].join('|'));
+  ];
+  var ART9 = new RegExp(ART9_LISTE.join('|'));
   // Straßennamen (Kirchenstraße, Klinikweg …) sagen nichts über die Person: vor der Prüfung entfernen
-  function art9(text) { return ART9.test(klein(text).replace(/\b[a-z-]*(strasse|str\b|platz|weg|gasse|allee)\.?/g, ' ')); }
+  // ae/oe/ue-Schreibweisen generell (Prüfrunde 4, F2): Umlaute werden zu ae/oe/ue; zusätzlich wird ohne e geprüft (OCR oder Tippen ohne Umlaut,
+  // z. B. „Versorgungsamter“, „Arzte“), gegen eine Liste, in der ae/oe/ue ebenso zu a/o/u gekürzt sind
+  // („aerzt“ nicht: gekürzt träfe es „Schwarztee“; Arzt ohne Umlaut deckt '(?:^|[^w])arzt' ab)
+  var kurz = function (x) { return x.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u'); };
+  var ART9_KURZ = new RegExp(ART9_LISTE.filter(function (x) { return /ae|oe|ue/.test(x) && x !== 'aerzt'; }).map(kurz).join('|'));
+  function art9(text) {
+    var k = klein(text).replace(/\b[a-z-]*(strasse|str\b|platz|weg|gasse|allee)\.?/g, ' ');
+    return ART9.test(k) || ART9_KURZ.test(kurz(k));
+  }
   // Rückbuchungen (Rücklastschrift, Storno …): zählen nicht; die zurückgebuchte Zahlung zählt auch nicht und bekommt einen Hinweis
   var RUECK = /ruecklastschrift|rueckbuchung|rueckbelastung|\bstorno|stornierung|lastschriftrueckgabe|rueckgabe (der )?lastschrift|lastschrift.{0,20}zurueck|zurueckgebucht|retoure/;
 
@@ -389,7 +401,8 @@ var Kontoauszug = (function () {
         if (ms.length > 1) v.hinweise.push('durchschnitt');
         var mi = Math.min.apply(null, werte), ma = Math.max.apply(null, werte);
         if (ms.length > 1 && ma > mi * 1.15) v.hinweise.push('schwankt');
-        if (MIT_BETRAG.indexOf(g.art) >= 0 && ms.some(function (m) { return g.proMonat[m] > 1; })) v.hinweise.push('mehrfach');
+        // unklar auch (Prüfrunde 4, F3): verschiedene Zahlungen desselben Zahlers in einem Monat nie stumm zusammenzählen
+        if ((MIT_BETRAG.indexOf(g.art) >= 0 || g.art === 'unklar') && ms.some(function (m) { return g.proMonat[m] > 1; })) v.hinweise.push('mehrfach');
         if (g.art !== 'unklar' && nMonate > ms.length) v.hinweise.push('nichtJeden');
       }
       if (g.sonder) v.hinweise.push('sonder');

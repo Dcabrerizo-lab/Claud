@@ -416,6 +416,36 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   check('[kto-art9b] Gegenprobe: Rente der Knappschaft bleibt Rente mit Text', kurz(rr).join() === 'rente:900' && !rr.vorschlaege[0].geschuetzt);
 }
 
+// ---------- Prüfrunde 4 (14.12.2026): F2 Art.-9-Wortliste lückenhaft, ae/oe/ue generell; F3 mehrere Zahlungen desselben Zahlers ----------
+{
+  // [kto-art9c] Fehlerart „Art.-9-Wortliste“: jede Schreibweise (Umlaut, ae/oe/ue, ohne e wie bei OCR) wird erkannt
+  ['Werkstatt fuer behinderte Menschen Lohn', 'Werkstatt für behinderte Menschen', 'Werkstätten für behinderte Menschen', 'WfbM Entgelt', 'Erwerbsminderungsrente', 'Hilfe zur Pflege Bezirk',
+    'BG Verletztengeld', 'Verletztenrente BG Bau', 'Signal Iduna Krankentagegeld', 'Krankenhaustagegeld', 'Integrationsamt Zuschuss', 'Inklusionsamt', 'Versorgungsaemter Grundrente BVG',
+    'Versorgungsämter', 'Versorgungsamter', 'Arzte Zentrum', 'Logopadie Praxis', 'Horgerate Akustik', 'Sanitatshaus', 'Gynakologie', 'Jüdische Gemeinde', 'Judische Gemeinde', 'Bundnis 90'
+  ].forEach((t) => check('[kto-art9c] erkannt: ' + t, K.art9(t)));
+  // Jede Wortlistenregel mit ae/oe/ue: auch ohne e erkannt (aus der Liste selbst, damit neue Einträge mitgeprüft werden)
+  const quelle = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'kontoauszug.js'), 'utf8');
+  const liste = (quelle.match(/var ART9_LISTE = \[([\s\S]*?)\];/) || ['', ''])[1].match(/'([^']+)'/g) || [];
+  const mitUml = liste.map((x) => x.slice(1, -1)).filter((x) => /^[a-z ]+$/.test(x) && /ae|oe|ue/.test(x) && x !== 'aerzt' && x !== 'queer'); // queer: ue ist kein Umlaut
+  check('[kto-art9c] Liste gelesen (Einträge mit ae/oe/ue)', mitUml.length >= 15, mitUml.length);
+  mitUml.forEach((x) => {
+    const echt = x.replace(/ae/g, 'ä').replace(/oe/g, 'ö').replace(/ue/g, 'ü'), ohne = x.replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+    check('[kto-art9c] alle Schreibweisen: ' + x, K.art9('Zahlung ' + x + ' 10,00') && K.art9('Zahlung ' + echt + ' 10,00') && K.art9('Zahlung ' + ohne + ' 10,00'), [x, echt, ohne]);
+  });
+  ['Teeladen Schwarztee 4,50', 'Rewe Markt', 'Kaufland Neustadt', 'Stadtwerke Muenchen Strom', 'Buecherei Stadt', 'Autohaus Kuehn', 'Gruenwald Immobilien Miete', 'Bundesagentur fuer Arbeit Arbeitslosengeld', 'Familienkasse Kindergeld'
+  ].forEach((t) => check('[kto-art9c] Gegenprobe nicht erkannt: ' + t, !K.art9(t)));
+  const r = K.lesen('03.11.2026 Gutschrift Werkstatt fuer behinderte Menschen Lohn 210,00 H\n05.11.2026 Gutschrift Versorgungsaemter Grundrente BVG 180,00 H\n06.11.2026 Gutschrift Integrationsamt Zuschuss 90,00 H');
+  check('[kto-art9c] Werkstattlohn bleibt Lohn ohne Text, Versorgungsamt und Integrationsamt nur „unklar“ ohne Text', !/Werkstatt|behindert|Versorgung|Integration|BVG/.test(JSON.stringify(r)) && r.ausgeblendet && r.vorschlaege.every((v) => v.text === ''), kurz(r));
+  // [kto-mehrfach-unklar] F3: zwei verschiedene Zahlungen desselben Zahlers im selben Monat → Hinweis „mehrfach“, nie still zusammengezählt
+  const m = K.lesen('03.11.2026 Gutschrift Signal Iduna Krankentagegeld 900,00 H\n10.11.2026 Gutschrift Signal Iduna Mutterschaftsgeld 400,00 H');
+  check('[kto-mehrfach-unklar] zwei Zahlungen desselben Zahlers im Monat: Hinweis „mehrere Zahlungen, bitte prüfen“, unsicher', m.vorschlaege.length === 1 ? m.vorschlaege[0].hinweise.includes('mehrfach') && m.vorschlaege[0].unsicher : m.vorschlaege.length === 2, kurz(m));
+  const m2 = K.lesen('03.11.2026 Gutschrift Muster Versicherung AG Leistung 120,00 H\n15.11.2026 Gutschrift Muster Versicherung AG Leistung 80,00 H');
+  check('[kto-mehrfach-unklar] unklarer Zahler zweimal im Monat (ohne Art.-9-Wort): Hinweis „mehrfach“', m2.vorschlaege.length === 1 && m2.vorschlaege[0].art === 'unklar' && m2.vorschlaege[0].hinweise.includes('mehrfach'), kurz(m2));
+  const m3 = K.lesen('03.11.2026 Gutschrift Muster Versicherung AG Leistung 120,00 H\n03.12.2026 Gutschrift Muster Versicherung AG Leistung 120,00 H');
+  check('[kto-mehrfach-unklar] Gegenprobe: je Monat eine Zahlung → kein „mehrfach“', m3.vorschlaege.length === 1 && !m3.vorschlaege[0].hinweise.includes('mehrfach'), kurz(m3));
+  check('[kto-mehrfach-unklar] Text „mehrfach“ vorhanden (Deutsch, Einfach)', K.UI.mehrfach && K.UI.mehrfach.length === 2 && K.UI.mehrfach.every(Boolean));
+}
+
 // ---------- Kein Speichern: Modul greift nicht auf Speicher oder Netz zu ----------
 {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'kontoauszug.js'), 'utf8');
