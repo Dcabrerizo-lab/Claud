@@ -39,7 +39,12 @@ function starte(datei, opt) {
       w.Date = festesDatum(w.Date);
       w.print = () => { aus.gedruckt++; };
       Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; }, key: (i) => Object.keys(mem)[i] || null, get length() { return Object.keys(mem).length; } }, configurable: true });
-      if (opt.crypto) Object.defineProperty(w, 'crypto', { value: opt.crypto, configurable: true });
+      // Zufall mit festem Startwert (Kennungen wie Frist- und Vorgangs-IDs bleiben im Bild gleich); echte Schlüssel-Funktionen (subtle) bleiben
+      if (opt.crypto) {
+        let x = 2463534242;
+        const zufall = (a) => { for (let i = 0; i < a.length; i++) { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; a[i] = x & (a.BYTES_PER_ELEMENT === 1 ? 0xff : a.BYTES_PER_ELEMENT === 2 ? 0xffff : 0xffffffff); } return a; };
+        Object.defineProperty(w, 'crypto', { value: { subtle: opt.crypto.subtle, getRandomValues: zufall, randomUUID: () => { const b = zufall(new Uint8Array(16)); return [...b].map((v) => (v + 256).toString(16).slice(1)).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-'); } }, configurable: true });
+      }
       w.TextEncoder = globalThis.TextEncoder; w.TextDecoder = globalThis.TextDecoder;
       Object.defineProperty(w.navigator, 'languages', { value: ['de-DE', 'de'], configurable: true });
       Object.defineProperty(w.navigator, 'clipboard', { value: { writeText: (t) => { aus.clip = t; return Promise.resolve(); } }, configurable: true });

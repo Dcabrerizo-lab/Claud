@@ -1,0 +1,3631 @@
+=== rs 1: Hinweis beim Öffnen
+@@ 1 -0 +12
++ div#friStart.bald.fri-start role="status" data-art="hinweis"
++   p.fri-start-t
++     "Frist: Unterlagen nachreichen (Jobcenter) – bis Di., 15.12.2026 (morgen)."
++   div.btns
++     button.btn.klein
++       "Erledigt"
++     button.btn.ghost.klein
++       "Später erinnern"
++     button.btn.ghost.klein
++       "Ansehen"
++   button.linkbtn
++     "und 2 weitere"
+=== rs 2: Hinweis „Später erinnern“
+@@ 1 -12 +4
+- div#friStart.bald.fri-start role="status" data-art="hinweis"
+-   p.fri-start-t
+-     "Frist: Unterlagen nachreichen (Jobcenter) – bis Di., 15.12.2026 (morgen)."
+-   div.btns
+-     button.btn.klein
+-       "Erledigt"
+-     button.btn.ghost.klein
+-       "Später erinnern"
+-     button.btn.ghost.klein
+-       "Ansehen"
+-   button.linkbtn
+-     "und 2 weitere"
++ div#friStart.bald.fri-start role="status" data-art="meldung"
++   p
++     "Die App erinnert dich am Di., 15.12.2026 wieder."
++ [["s1","2026-12-16"],["z1",null],["w1",null],["w2",null],["k1",null],["m1","2026-12-15"],["a1",null],["o1",null],["e1",null],["f1",null],["x1",null]]
+=== rs 3: Mein Ordner
+@@ 1 -4 +68
+- div#friStart.bald.fri-start role="status" data-art="meldung"
+-   p
+-     "Die App erinnert dich am Di., 15.12.2026 wieder."
+- [["s1","2026-12-16"],["z1",null],["w1",null],["w2",null],["k1",null],["m1","2026-12-15"],["a1",null],["o1",null],["e1",null],["f1",null],["x1",null]]
++ section#v-ordner.ansicht
++   div#ordnerHaupt
++     h2#h-ordner.ans-h tabindex="-1" data-t="nav.ordner"
++       "Mein Ordner"
++     p#ordnerUnter.muted.or-unter.small data-t="ordner.unter"
++       "Fristen, Anträge und Unterlagen"
++     div#ordnerNaechst
++       button#or-fristen.or-naechst.vorbei
++         span.or-naechst-txt
++           span.or-naechst-k
++             "Als Nächstes"
++           b.or-naechst-titel
++             "Klage gegen den Widerspruchsbescheid (Pflegekasse)"
++           span.or-naechst-d
++             "Bis Do., 05.11.2026 (seit 39 Tagen abgelaufen)"
++           span.or-naechst-alle.zeile-st
++             "Alle Fristen (10)"
++         span.zeile-pfeil
++           "›"
++     div#kwHerkunft.kw-herkunft.notice role="note" [versteckt]
++     h3#orInhaltH.or-h [versteckt]
++     ul#ordnerKarten.zeilen
++       li
++         button#or-fristliste.zeile
++           span.zeile-sym
++           span.zeile-txt
++             b
++               "Fristen"
++             span.zeile-st
++               "Alle Fristen (10)"
++           span.zeile-pfeil
++             "›"
++       li
++         button#or-antraege.zeile
++           span.zeile-sym
++           span.zeile-txt
++             b
++               "Meine Anträge"
++             span.zeile-st
++               "Noch keine Anträge. Wähle nach dem Check Leistungen für die Antragsmappe aus."
++           span.zeile-pfeil
++             "›"
++     div#ordnerEinstieg.ordner-einstieg
++       button#orFristNeu.btn.ghost
++         "Frist eintragen"
++     div#ordnerUnten
++       div#setHaushalte.vg-gruppe.vg-unten [versteckt]
++     details#kwAus.kw-aus.kw-import [zu]
++       summary data-t="kw.aus.h"
++         "An meine Beratungsstelle geben"
++       p.small data-t="kw.aus.t"
++         "Schon alles ausgefüllt? Gib deinen Vorgang deiner Beratungsstelle. Sie sieht alles auf Deutsch und kann gleich weiterarbeiten."
++       div#kwAusBox
++     details#kwImport.kw-import [zu]
++       summary data-t="kw.imp.h"
++         "Von der Beratung bekommen"
++       p.small data-t="kw.imp.t"
++         "Hast du von deiner Beratungsstelle eine SoLo-Datei oder einen QR-Code bekommen? Hier öffnen. Es entsteht ein neuer Vorgang, deine anderen Angaben bleiben, wie sie sind."
++       div.btns
++         button#kwDatei.btn.ghost data-t="kw.imp.datei"
++           "SoLo-Datei öffnen"
++         button#kwScan.btn.ghost data-t="kw.imp.scan" [versteckt]
++       input#kwDateiEin [versteckt]
++       input#kwFotoEin [versteckt]
++       p#kwImpMsg.msg role="status"
++       div#kwImpBox [versteckt]
++   div#ordnerFristen.unterseite data-seite="fristen" [versteckt]
++   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+=== rs 4: Liste aller Fristen
+@@ 2 -13 +17
+-   div#ordnerHaupt
+-     h2#h-ordner.ans-h tabindex="-1" data-t="nav.ordner"
+-       "Mein Ordner"
+-     p#ordnerUnter.muted.or-unter.small data-t="ordner.unter"
+-       "Fristen, Anträge und Unterlagen"
+-     div#ordnerNaechst
+-       button#or-fristen.or-naechst.vorbei
+-         span.or-naechst-txt
+-           span.or-naechst-k
+-             "Als Nächstes"
+-           b.or-naechst-titel
+-             "Klage gegen den Widerspruchsbescheid (Pflegekasse)"
+-           span.or-naechst-d
++   div#ordnerHaupt [versteckt]
++   div#ordnerFristen.unterseite data-seite="fristen"
++     div.nav-kopf.pa-zeile
++       button.linkbtn.pa-zur.us-zurueck data-nav-zurueck=""
++         span.nav-pfeil
++           "←"
++         span data-t="nav.zurueck"
++           "Zurück"
++     h2#friH.ans-h tabindex="-1" data-t="fri.h"
++       "Fristen"
++     p#friMsg.msg role="status"
++     div#friListe
++       article#fri-k1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Klage gegen den Widerspruchsbescheid (Pflegekasse)"
++         p.fri-bis
++           b
+@@ 16 -52 +281
+-           span.or-naechst-alle.zeile-st
+-             "Alle Fristen (10)"
+-         span.zeile-pfeil
+-           "›"
+-     div#kwHerkunft.kw-herkunft.notice role="note" [versteckt]
+-     h3#orInhaltH.or-h [versteckt]
+-     ul#ordnerKarten.zeilen
+-       li
+-         button#or-fristliste.zeile
+-           span.zeile-sym
+-           span.zeile-txt
+-             b
+-               "Fristen"
+-             span.zeile-st
+-               "Alle Fristen (10)"
+-           span.zeile-pfeil
+-             "›"
+-       li
+-         button#or-antraege.zeile
+-           span.zeile-sym
+-           span.zeile-txt
+-             b
+-               "Meine Anträge"
+-             span.zeile-st
+-               "Noch keine Anträge. Wähle nach dem Check Leistungen für die Antragsmappe aus."
+-           span.zeile-pfeil
+-             "›"
+-     div#ordnerEinstieg.ordner-einstieg
+-       button#orFristNeu.btn.ghost
+-         "Frist eintragen"
+-     div#ordnerUnten
+-       div#setHaushalte.vg-gruppe.vg-unten [versteckt]
+-     details#kwAus.kw-aus.kw-import [zu]
+-       summary data-t="kw.aus.h"
+-         "An meine Beratungsstelle geben"
+-       p.small data-t="kw.aus.t"
+-         "Schon alles ausgefüllt? Gib deinen Vorgang deiner Beratungsstelle. Sie sieht alles auf Deutsch und kann gleich weiterarbeiten."
+-       div#kwAusBox
+-     details#kwImport.kw-import [zu]
+-       summary data-t="kw.imp.h"
+-         "Von der Beratung bekommen"
+-       p.small data-t="kw.imp.t"
+-         "Hast du von deiner Beratungsstelle eine SoLo-Datei oder einen QR-Code bekommen? Hier öffnen. Es entsteht ein neuer Vorgang, deine anderen Angaben bleiben, wie sie sind."
+-       div.btns
+-         button#kwDatei.btn.ghost data-t="kw.imp.datei"
+-           "SoLo-Datei öffnen"
+-         button#kwScan.btn.ghost data-t="kw.imp.scan" [versteckt]
+-       input#kwDateiEin [versteckt]
+-       input#kwFotoEin [versteckt]
+-       p#kwImpMsg.msg role="status"
+-       div#kwImpBox [versteckt]
+-   div#ordnerFristen.unterseite data-seite="fristen" [versteckt]
++           span.na.pill
++             "Gerechnet"
++           span.fri-wort-t.muted.small
++             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
++         p.small
++           "Ein Monat ab Bekanntgabe des Widerspruchsbescheids. Die Klage muss bis zum Ende der Frist beim Gericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Brief vom Do., 01.10.2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: Mo., 05.10.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-s1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Termin bei Jobcenter"
++         p.fri-bis
++           b
++             "Bis Di., 15.12.2026 (morgen)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.small
++           "Ein Termin gilt auch, wenn er auf ein Wochenende fällt. Kannst du nicht kommen, sag vorher ab und nenne den Grund. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (30 % vom Regelbedarf; Miete und Heizung werden nicht gekürzt). Wer drei Termine nacheinander ohne wichtigen Grund versäumt, kann die Leistung ganz verlieren. Den wichtigen Grund musst du nachweisen, zum Beispiel mit einem Attest."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-m1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Unterlagen nachreichen (Jobcenter)"
++         p.fri-bis
++           b
++             "Bis Di., 15.12.2026 (morgen)"
++           span.pill.vielleicht
++             "Ungefähr"
++           span.fri-wort-t.muted.small
++             "Ein Datum fehlt. Die App rechnet vorsichtig ab dem frühesten möglichen Tag, zum Beispiel ab dem Datum des Briefs. Die echte Frist kann später enden, aber nie früher. Trag das fehlende Datum nach, dann wird es genau."
++         p.small
++           "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Brief vom Di., 01.12.2026. Du hast nicht eingetragen, wann er ankam. Die App rechnet deshalb vorsichtig ab dem Datum des Briefs: 2 Wochen. Trag ein, wann der Brief ankam, dann wird es genau."
++           p.small
++             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-z1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Zahlen bis (Vermieter)"
++         p.fri-bis
++           b
++             "Bis Do., 17.12.2026 (noch 3 Tage)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.small
++           "So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-a1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Anhörung beantworten (Familienkasse)"
++         p.fri-bis
++           b
++             "Bis Mo., 21.12.2026 (noch 7 Tage)"
++           span.na.pill
++             "Gerechnet"
++           span.fri-wort-t.muted.small
++             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
++         p.small
++           "Du darfst dich bis zu diesem Tag äußern. Wenn du nicht antwortest, entscheidet die Stelle ohne deine Sicht."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Brief bekommen am Sa., 05.12.2026. Ab dem Tag danach: 14 Tage. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-w1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Widerspruch gegen den Bescheid (Jobcenter)"
++         p.fri-bis
++           b
++             "Bis Do., 24.12.2026 (noch 10 Tage)"
++           span.na.pill
++             "Gerechnet"
++           span.fri-wort-t.muted.small
++             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
++         p.small
++           "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Brief vom Fr., 20.11.2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: Di., 24.11.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
++           p.small
++             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-w2.fri-e
++         h3.fri-titel data-eingabe=""
++           "Widerspruch oder Klage gegen den Bescheid (Wohngeldstelle)"
++         p.fri-bis
++           b
++             "Bis Di., 12.01.2027 (noch 29 Tage)"
++           span.na.pill
++             "Gerechnet"
++           span.fri-wort-t.muted.small
++             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
++         p.small
++           "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
++         p.small
++           "Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Zugestellt oder persönlich bekommen am Sa., 12.12.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
++           p.small
++             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-e1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Kontoauszüge kopieren"
++         p.fri-bis
++           b
++             "Bis Mi., 20.01.2027 (noch 37 Tage)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.fri-notiz.small
++           "drei Monate"
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-f1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Aufforderung, die Wohnkosten zu senken"
++         p.fri-bis
++           b
++             "Bis Mo., 31.05.2027 (noch 168 Tage)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.small
++           "So steht es im Brief. Lies im Brief nach, was bis zu diesem Tag zu tun ist."
++         p.fri-notiz.small
++           "Bemühungen belegen:"
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-o1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Unterlagen nachreichen (Sozialamt)"
++         p.fri-bis
++           span.nein.pill
++             "Datum fehlt"
++           span.fri-wort-t.muted.small
++             "Für diese Frist fehlt ein Datum. Tippe auf „Datum ändern“ und trag es ein."
++         p.small
++           "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p.small
++             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       details.fri-eigen.mehr.mehr-block [zu]
++         summary
++           "Eigene Frist eintragen"
++         form.fri-form
++           label
++             "Worum geht es?"
++           input#friEigenTitel =""
++           label
++             "Bis wann?"
++           input#friEigenBis =""
++           button.btn.klein
++             "Speichern"
++           p.msg role="status"
++       p.fri-push-webhinweis.muted.small
++         "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
++       details.fri-fertig.mehr.mehr-liste [zu]
++         summary
++           "Erledigt (1)"
++         p.muted.small
++           "Erledigte Fristen verschwinden nach 30 Tagen."
++         ul.fri-fertig-l
++           li
++             span
++               "Erledigtes · Di., 01.12.2026"
++             button.linkbtn
++               "Rückgängig"
+=== rs 5: Zahlung erledigt
+@@ 12 -1 +4
+-     p#friMsg.msg role="status"
++     p#friMsg.fri-rueck-box.msg role="status"
++       "Als erledigt markiert."
++       button.linkbtn
++         "Rückgängig"
+@@ 94 -24 +0
+-       article#fri-z1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Zahlen bis (Vermieter)"
+-         p.fri-bis
+-           b
+-             "Bis Do., 17.12.2026 (noch 3 Tage)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.small
+-           "So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+@@ 292 -1 +1
+-           "Erledigt (1)"
++           "Erledigt (2)"
+@@ 298 -0 +5
++               "Zahlen bis (Vermieter) · Do., 17.12.2026"
++             button.linkbtn
++               "Rückgängig"
++           li
++             span
+=== rs 6: Rückgängig
+@@ 13 -3 +0
+-       "Als erledigt markiert."
+-       button.linkbtn
+-         "Rückgängig"
+@@ 97 -0 +24
++       article#fri-z1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Zahlen bis (Vermieter)"
++         p.fri-bis
++           b
++             "Bis Do., 17.12.2026 (noch 3 Tage)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.small
++           "So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
+@@ 271 -1 +1
+-           "Erledigt (2)"
++           "Erledigt (1)"
+@@ 277 -5 +0
+-               "Zahlen bis (Vermieter) · Do., 17.12.2026"
+-             button.linkbtn
+-               "Rückgängig"
+-           li
+-             span
+=== rs 7: Ändern geöffnet
+@@ 38 -1 +1
+-           button.btn.ghost.klein
++           button.btn.ghost.klein aria-expanded="true"
+@@ 42 -0 +7
++         form.fri-form
++           label
++             "Datum des Briefs"
++           input#friAendern-k1 ="2026-10-01"
++           button.btn.klein
++             "Speichern"
++           p.msg role="status"
+=== rs 7b: Felder
+@@ 1 -308 +1
+- section#v-ordner.ansicht
+-   div#ordnerHaupt [versteckt]
+-   div#ordnerFristen.unterseite data-seite="fristen"
+-     div.nav-kopf.pa-zeile
+-       button.linkbtn.pa-zur.us-zurueck data-nav-zurueck=""
+-         span.nav-pfeil
+-           "←"
+-         span data-t="nav.zurueck"
+-           "Zurück"
+-     h2#friH.ans-h tabindex="-1" data-t="fri.h"
+-       "Fristen"
+-     p#friMsg.fri-rueck-box.msg role="status"
+-     div#friListe
+-       article#fri-k1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Klage gegen den Widerspruchsbescheid (Pflegekasse)"
+-         p.fri-bis
+-           b
+-             "Bis Do., 05.11.2026 (seit 39 Tagen abgelaufen)"
+-           span.na.pill
+-             "Gerechnet"
+-           span.fri-wort-t.muted.small
+-             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
+-         p.small
+-           "Ein Monat ab Bekanntgabe des Widerspruchsbescheids. Die Klage muss bis zum Ende der Frist beim Gericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Brief vom Do., 01.10.2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: Mo., 05.10.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein aria-expanded="true"
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-         form.fri-form
+-           label
+-             "Datum des Briefs"
+-           input#friAendern-k1 ="2026-10-01"
+-           button.btn.klein
+-             "Speichern"
+-           p.msg role="status"
+-       article#fri-s1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Termin bei Jobcenter"
+-         p.fri-bis
+-           b
+-             "Bis Di., 15.12.2026 (morgen)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.small
+-           "Ein Termin gilt auch, wenn er auf ein Wochenende fällt. Kannst du nicht kommen, sag vorher ab und nenne den Grund. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (30 % vom Regelbedarf; Miete und Heizung werden nicht gekürzt). Wer drei Termine nacheinander ohne wichtigen Grund versäumt, kann die Leistung ganz verlieren. Den wichtigen Grund musst du nachweisen, zum Beispiel mit einem Attest."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-m1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Unterlagen nachreichen (Jobcenter)"
+-         p.fri-bis
+-           b
+-             "Bis Di., 15.12.2026 (morgen)"
+-           span.pill.vielleicht
+-             "Ungefähr"
+-           span.fri-wort-t.muted.small
+-             "Ein Datum fehlt. Die App rechnet vorsichtig ab dem frühesten möglichen Tag, zum Beispiel ab dem Datum des Briefs. Die echte Frist kann später enden, aber nie früher. Trag das fehlende Datum nach, dann wird es genau."
+-         p.small
+-           "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Brief vom Di., 01.12.2026. Du hast nicht eingetragen, wann er ankam. Die App rechnet deshalb vorsichtig ab dem Datum des Briefs: 2 Wochen. Trag ein, wann der Brief ankam, dann wird es genau."
+-           p.small
+-             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-z1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Zahlen bis (Vermieter)"
+-         p.fri-bis
+-           b
+-             "Bis Do., 17.12.2026 (noch 3 Tage)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.small
+-           "So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-a1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Anhörung beantworten (Familienkasse)"
+-         p.fri-bis
+-           b
+-             "Bis Mo., 21.12.2026 (noch 7 Tage)"
+-           span.na.pill
+-             "Gerechnet"
+-           span.fri-wort-t.muted.small
+-             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
+-         p.small
+-           "Du darfst dich bis zu diesem Tag äußern. Wenn du nicht antwortest, entscheidet die Stelle ohne deine Sicht."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Brief bekommen am Sa., 05.12.2026. Ab dem Tag danach: 14 Tage. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-w1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Widerspruch gegen den Bescheid (Jobcenter)"
+-         p.fri-bis
+-           b
+-             "Bis Do., 24.12.2026 (noch 10 Tage)"
+-           span.na.pill
+-             "Gerechnet"
+-           span.fri-wort-t.muted.small
+-             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
+-         p.small
+-           "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Brief vom Fr., 20.11.2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: Di., 24.11.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
+-           p.small
+-             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-w2.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Widerspruch oder Klage gegen den Bescheid (Wohngeldstelle)"
+-         p.fri-bis
+-           b
+-             "Bis Di., 12.01.2027 (noch 29 Tage)"
+-           span.na.pill
+-             "Gerechnet"
+-           span.fri-wort-t.muted.small
+-             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
+-         p.small
+-           "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
+-         p.small
+-           "Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Zugestellt oder persönlich bekommen am Sa., 12.12.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
+-           p.small
+-             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-e1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Kontoauszüge kopieren"
+-         p.fri-bis
+-           b
+-             "Bis Mi., 20.01.2027 (noch 37 Tage)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.fri-notiz.small
+-           "drei Monate"
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-f1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Aufforderung, die Wohnkosten zu senken"
+-         p.fri-bis
+-           b
+-             "Bis Mo., 31.05.2027 (noch 168 Tage)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.small
+-           "So steht es im Brief. Lies im Brief nach, was bis zu diesem Tag zu tun ist."
+-         p.fri-notiz.small
+-           "Bemühungen belegen:"
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-o1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Unterlagen nachreichen (Sozialamt)"
+-         p.fri-bis
+-           span.nein.pill
+-             "Datum fehlt"
+-           span.fri-wort-t.muted.small
+-             "Für diese Frist fehlt ein Datum. Tippe auf „Datum ändern“ und trag es ein."
+-         p.small
+-           "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p.small
+-             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       details.fri-eigen.mehr.mehr-block [zu]
+-         summary
+-           "Eigene Frist eintragen"
+-         form.fri-form
+-           label
+-             "Worum geht es?"
+-           input#friEigenTitel =""
+-           label
+-             "Bis wann?"
+-           input#friEigenBis =""
+-           button.btn.klein
+-             "Speichern"
+-           p.msg role="status"
+-       p.fri-push-webhinweis.muted.small
+-         "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
+-       details.fri-fertig.mehr.mehr-liste [zu]
+-         summary
+-           "Erledigt (1)"
+-         p.muted.small
+-           "Erledigte Fristen verschwinden nach 30 Tagen."
+-         ul.fri-fertig-l
+-           li
+-             span
+-               "Erledigtes · Di., 01.12.2026"
+-             button.linkbtn
+-               "Rückgängig"
+-   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++ friAendern-k1=2026-10-01
+=== rs 8: geändert
+@@ 1 -1 +301
+- friAendern-k1=2026-10-01
++ section#v-ordner.ansicht
++   div#ordnerHaupt [versteckt]
++   div#ordnerFristen.unterseite data-seite="fristen"
++     div.nav-kopf.pa-zeile
++       button.linkbtn.pa-zur.us-zurueck data-nav-zurueck=""
++         span.nav-pfeil
++           "←"
++         span data-t="nav.zurueck"
++           "Zurück"
++     h2#friH.ans-h tabindex="-1" data-t="fri.h"
++       "Fristen"
++     p#friMsg.fri-rueck-box.msg role="status"
++     div#friListe
++       article#fri-s1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Termin bei Jobcenter"
++         p.fri-bis
++           b
++             "Bis Di., 15.12.2026 (morgen)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.small
++           "Ein Termin gilt auch, wenn er auf ein Wochenende fällt. Kannst du nicht kommen, sag vorher ab und nenne den Grund. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (30 % vom Regelbedarf; Miete und Heizung werden nicht gekürzt). Wer drei Termine nacheinander ohne wichtigen Grund versäumt, kann die Leistung ganz verlieren. Den wichtigen Grund musst du nachweisen, zum Beispiel mit einem Attest."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-m1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Unterlagen nachreichen (Jobcenter)"
++         p.fri-bis
++           b
++             "Bis Di., 15.12.2026 (morgen)"
++           span.pill.vielleicht
++             "Ungefähr"
++           span.fri-wort-t.muted.small
++             "Ein Datum fehlt. Die App rechnet vorsichtig ab dem frühesten möglichen Tag, zum Beispiel ab dem Datum des Briefs. Die echte Frist kann später enden, aber nie früher. Trag das fehlende Datum nach, dann wird es genau."
++         p.small
++           "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Brief vom Di., 01.12.2026. Du hast nicht eingetragen, wann er ankam. Die App rechnet deshalb vorsichtig ab dem Datum des Briefs: 2 Wochen. Trag ein, wann der Brief ankam, dann wird es genau."
++           p.small
++             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-z1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Zahlen bis (Vermieter)"
++         p.fri-bis
++           b
++             "Bis Do., 17.12.2026 (noch 3 Tage)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.small
++           "So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-a1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Anhörung beantworten (Familienkasse)"
++         p.fri-bis
++           b
++             "Bis Mo., 21.12.2026 (noch 7 Tage)"
++           span.na.pill
++             "Gerechnet"
++           span.fri-wort-t.muted.small
++             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
++         p.small
++           "Du darfst dich bis zu diesem Tag äußern. Wenn du nicht antwortest, entscheidet die Stelle ohne deine Sicht."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Brief bekommen am Sa., 05.12.2026. Ab dem Tag danach: 14 Tage. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-w1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Widerspruch gegen den Bescheid (Jobcenter)"
++         p.fri-bis
++           b
++             "Bis Do., 24.12.2026 (noch 10 Tage)"
++           span.na.pill
++             "Gerechnet"
++           span.fri-wort-t.muted.small
++             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
++         p.small
++           "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Brief vom Fr., 20.11.2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: Di., 24.11.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
++           p.small
++             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-w2.fri-e
++         h3.fri-titel data-eingabe=""
++           "Widerspruch oder Klage gegen den Bescheid (Wohngeldstelle)"
++         p.fri-bis
++           b
++             "Bis Di., 12.01.2027 (noch 29 Tage)"
++           span.na.pill
++             "Gerechnet"
++           span.fri-wort-t.muted.small
++             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
++         p.small
++           "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
++         p.small
++           "Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Zugestellt oder persönlich bekommen am Sa., 12.12.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
++           p.small
++             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-k1.fri-e
++         h3.fri-titel tabindex="-1" data-eingabe=""
++           "Klage gegen den Widerspruchsbescheid (Pflegekasse)"
++         p.fri-bis
++           b
++             "Bis Mi., 13.01.2027 (noch 30 Tage)"
++           span.na.pill
++             "Gerechnet"
++           span.fri-wort-t.muted.small
++             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
++         p.small
++           "Ein Monat ab Bekanntgabe des Widerspruchsbescheids. Die Klage muss bis zum Ende der Frist beim Gericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Brief vom Mi., 09.12.2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: So., 13.12.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-e1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Kontoauszüge kopieren"
++         p.fri-bis
++           b
++             "Bis Mi., 20.01.2027 (noch 37 Tage)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.fri-notiz.small
++           "drei Monate"
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-f1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Aufforderung, die Wohnkosten zu senken"
++         p.fri-bis
++           b
++             "Bis Mo., 31.05.2027 (noch 168 Tage)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.small
++           "So steht es im Brief. Lies im Brief nach, was bis zu diesem Tag zu tun ist."
++         p.fri-notiz.small
++           "Bemühungen belegen:"
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       article#fri-o1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Unterlagen nachreichen (Sozialamt)"
++         p.fri-bis
++           span.nein.pill
++             "Datum fehlt"
++           span.fri-wort-t.muted.small
++             "Für diese Frist fehlt ein Datum. Tippe auf „Datum ändern“ und trag es ein."
++         p.small
++           "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p.small
++             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       details.fri-eigen.mehr.mehr-block [zu]
++         summary
++           "Eigene Frist eintragen"
++         form.fri-form
++           label
++             "Worum geht es?"
++           input#friEigenTitel =""
++           label
++             "Bis wann?"
++           input#friEigenBis =""
++           button.btn.klein
++             "Speichern"
++           p.msg role="status"
++       p.fri-push-webhinweis.muted.small
++         "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
++       details.fri-fertig.mehr.mehr-liste [zu]
++         summary
++           "Erledigt (1)"
++         p.muted.small
++           "Erledigte Fristen verschwinden nach 30 Tagen."
++         ul.fri-fertig-l
++           li
++             span
++               "Erledigtes · Di., 01.12.2026"
++             button.linkbtn
++               "Rückgängig"
++   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+=== rs 9: eigene Frist gelöscht
+@@ 13 -0 +3
++       "Entfernt."
++       button.linkbtn
++         "Rückgängig"
+@@ 181 -1 +1
+-         h3.fri-titel tabindex="-1" data-eingabe=""
++         h3.fri-titel data-eingabe=""
+@@ 208 -19 +0
+-       article#fri-e1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Kontoauszüge kopieren"
+-         p.fri-bis
+-           b
+-             "Bis Mi., 20.01.2027 (noch 37 Tage)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.fri-notiz.small
+-           "drei Monate"
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+=== rs 10: Löschen rückgängig
+@@ 13 -3 +0
+-       "Entfernt."
+-       button.linkbtn
+-         "Rückgängig"
+@@ 211 -0 +19
++       article#fri-e1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Kontoauszüge kopieren"
++         p.fri-bis
++           b
++             "Bis Mi., 20.01.2027 (noch 37 Tage)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.fri-notiz.small
++           "drei Monate"
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
+=== rs 11: eigene Frist angelegt
+@@ 13 -0 +3
++       "In „Mein Ordner“ gemerkt: Antrag Wohngeld abgeben, bis Fr., 08.01.2027."
++       button.linkbtn
++         "Rückgängig"
+@@ 148 -0 +17
++       article#fri-f23dc739.fri-e
++         h3.fri-titel data-eingabe=""
++           "Antrag Wohngeld abgeben"
++         p.fri-bis
++           b
++             "Bis Fr., 08.01.2027 (noch 25 Tage)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
+=== rs 12: gleiche Frist noch einmal
+@@ 301 -1 +1
+-           input#friEigenTitel =""
++           input#friEigenTitel ="antrag wohngeld ABGEBEN"
+@@ 304 -1 +1
+-           input#friEigenBis =""
++           input#friEigenBis ="2027-01-08"
+@@ 308 -0 +1
++             "Diese Frist steht schon in „Mein Ordner“."
+=== rs 13: erledigte Frist zurückgeholt
+@@ 17 -0 +17
++       article#fri-x1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Erledigtes"
++         p.fri-bis
++           b
++             "Bis Di., 01.12.2026 (seit 13 Tagen abgelaufen)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
+@@ 301 -1 +1
+-           input#friEigenTitel ="antrag wohngeld ABGEBEN"
++           input#friEigenTitel =""
+@@ 304 -1 +1
+-           input#friEigenBis ="2027-01-08"
++           input#friEigenBis =""
+@@ 308 -1 +0
+-             "Diese Frist steht schon in „Mein Ordner“."
+@@ 311 -11 +0
+-       details.fri-fertig.mehr.mehr-liste [zu]
+-         summary
+-           "Erledigt (1)"
+-         p.muted.small
+-           "Erledigte Fristen verschwinden nach 30 Tagen."
+-         ul.fri-fertig-l
+-           li
+-             span
+-               "Erledigtes · Di., 01.12.2026"
+-             button.linkbtn
+-               "Rückgängig"
+=== rs 13b: gespeicherte Fristen
+@@ 1 -327 +233
+- section#v-ordner.ansicht
+-   div#ordnerHaupt [versteckt]
+-   div#ordnerFristen.unterseite data-seite="fristen"
+-     div.nav-kopf.pa-zeile
+-       button.linkbtn.pa-zur.us-zurueck data-nav-zurueck=""
+-         span.nav-pfeil
+-           "←"
+-         span data-t="nav.zurueck"
+-           "Zurück"
+-     h2#friH.ans-h tabindex="-1" data-t="fri.h"
+-       "Fristen"
+-     p#friMsg.fri-rueck-box.msg role="status"
+-       "In „Mein Ordner“ gemerkt: Antrag Wohngeld abgeben, bis Fr., 08.01.2027."
+-       button.linkbtn
+-         "Rückgängig"
+-     div#friListe
+-       article#fri-x1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Erledigtes"
+-         p.fri-bis
+-           b
+-             "Bis Di., 01.12.2026 (seit 13 Tagen abgelaufen)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-s1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Termin bei Jobcenter"
+-         p.fri-bis
+-           b
+-             "Bis Di., 15.12.2026 (morgen)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.small
+-           "Ein Termin gilt auch, wenn er auf ein Wochenende fällt. Kannst du nicht kommen, sag vorher ab und nenne den Grund. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (30 % vom Regelbedarf; Miete und Heizung werden nicht gekürzt). Wer drei Termine nacheinander ohne wichtigen Grund versäumt, kann die Leistung ganz verlieren. Den wichtigen Grund musst du nachweisen, zum Beispiel mit einem Attest."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-m1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Unterlagen nachreichen (Jobcenter)"
+-         p.fri-bis
+-           b
+-             "Bis Di., 15.12.2026 (morgen)"
+-           span.pill.vielleicht
+-             "Ungefähr"
+-           span.fri-wort-t.muted.small
+-             "Ein Datum fehlt. Die App rechnet vorsichtig ab dem frühesten möglichen Tag, zum Beispiel ab dem Datum des Briefs. Die echte Frist kann später enden, aber nie früher. Trag das fehlende Datum nach, dann wird es genau."
+-         p.small
+-           "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Brief vom Di., 01.12.2026. Du hast nicht eingetragen, wann er ankam. Die App rechnet deshalb vorsichtig ab dem Datum des Briefs: 2 Wochen. Trag ein, wann der Brief ankam, dann wird es genau."
+-           p.small
+-             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-z1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Zahlen bis (Vermieter)"
+-         p.fri-bis
+-           b
+-             "Bis Do., 17.12.2026 (noch 3 Tage)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.small
+-           "So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-a1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Anhörung beantworten (Familienkasse)"
+-         p.fri-bis
+-           b
+-             "Bis Mo., 21.12.2026 (noch 7 Tage)"
+-           span.na.pill
+-             "Gerechnet"
+-           span.fri-wort-t.muted.small
+-             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
+-         p.small
+-           "Du darfst dich bis zu diesem Tag äußern. Wenn du nicht antwortest, entscheidet die Stelle ohne deine Sicht."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Brief bekommen am Sa., 05.12.2026. Ab dem Tag danach: 14 Tage. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-w1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Widerspruch gegen den Bescheid (Jobcenter)"
+-         p.fri-bis
+-           b
+-             "Bis Do., 24.12.2026 (noch 10 Tage)"
+-           span.na.pill
+-             "Gerechnet"
+-           span.fri-wort-t.muted.small
+-             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
+-         p.small
+-           "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Brief vom Fr., 20.11.2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: Di., 24.11.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
+-           p.small
+-             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-f23dc739.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Antrag Wohngeld abgeben"
+-         p.fri-bis
+-           b
+-             "Bis Fr., 08.01.2027 (noch 25 Tage)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-w2.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Widerspruch oder Klage gegen den Bescheid (Wohngeldstelle)"
+-         p.fri-bis
+-           b
+-             "Bis Di., 12.01.2027 (noch 29 Tage)"
+-           span.na.pill
+-             "Gerechnet"
+-           span.fri-wort-t.muted.small
+-             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
+-         p.small
+-           "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
+-         p.small
+-           "Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Zugestellt oder persönlich bekommen am Sa., 12.12.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
+-           p.small
+-             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-k1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Klage gegen den Widerspruchsbescheid (Pflegekasse)"
+-         p.fri-bis
+-           b
+-             "Bis Mi., 13.01.2027 (noch 30 Tage)"
+-           span.na.pill
+-             "Gerechnet"
+-           span.fri-wort-t.muted.small
+-             "Aus dem Datum des Briefs ausgerechnet. Im Zweifel gilt dein Brief."
+-         p.small
+-           "Ein Monat ab Bekanntgabe des Widerspruchsbescheids. Die Klage muss bis zum Ende der Frist beim Gericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Brief vom Mi., 09.12.2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: So., 13.12.2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Fehlt im Bescheid die Rechtsbehelfsbelehrung oder ist sie falsch, gilt ein Jahr statt ein Monat."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-e1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Kontoauszüge kopieren"
+-         p.fri-bis
+-           b
+-             "Bis Mi., 20.01.2027 (noch 37 Tage)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.fri-notiz.small
+-           "drei Monate"
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-f1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Aufforderung, die Wohnkosten zu senken"
+-         p.fri-bis
+-           b
+-             "Bis Mo., 31.05.2027 (noch 168 Tage)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.small
+-           "So steht es im Brief. Lies im Brief nach, was bis zu diesem Tag zu tun ist."
+-         p.fri-notiz.small
+-           "Bemühungen belegen:"
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       article#fri-o1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Unterlagen nachreichen (Sozialamt)"
+-         p.fri-bis
+-           span.nein.pill
+-             "Datum fehlt"
+-           span.fri-wort-t.muted.small
+-             "Für diese Frist fehlt ein Datum. Tippe auf „Datum ändern“ und trag es ein."
+-         p.small
+-           "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p.small
+-             "Bis zu diesem Tag muss dein Schreiben bei der Stelle angekommen sein. Abschicken allein reicht nicht. Sicher ist: persönlich abgeben mit Eingangsstempel, Fax mit Sendebericht oder Einwurf in den Briefkasten der Stelle."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       details.fri-eigen.mehr.mehr-block [zu]
+-         summary
+-           "Eigene Frist eintragen"
+-         form.fri-form
+-           label
+-             "Worum geht es?"
+-           input#friEigenTitel =""
+-           label
+-             "Bis wann?"
+-           input#friEigenBis =""
+-           button.btn.klein
+-             "Speichern"
+-           p.msg role="status"
+-       p.fri-push-webhinweis.muted.small
+-         "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
+-   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++ [
++  {
++   "id": "f23dc739",
++   "art": "eigen",
++   "stelle": null,
++   "titel": "Antrag Wohngeld abgeben",
++   "basis": {
++    "datum": null,
++    "erhalten": null,
++    "zugang": null,
++    "frist": null,
++    "fest": "2027-01-08"
++   },
++   "quelle": "hand",
++   "erledigt": null,
++   "spaeter": null,
++   "neu": 1797238800000,
++   "bis": "2027-01-08",
++   "wort": "fest"
++  },
++  {
++   "id": "e1",
++   "art": "eigen",
++   "stelle": null,
++   "titel": "Kontoauszüge kopieren",
++   "basis": {
++    "datum": null,
++    "erhalten": null,
++    "zugang": null,
++    "frist": null,
++    "fest": "2027-01-20"
++   },
++   "quelle": "hand",
++   "erledigt": null,
++   "spaeter": null,
++   "neu": 2,
++   "notiz": "drei Monate",
++   "bis": "2027-01-20",
++   "wort": "fest"
++  },
++  {
++   "id": "s1",
++   "art": "termin",
++   "stelle": "jc",
++   "titel": "",
++   "basis": {
++    "datum": null,
++    "erhalten": null,
++    "zugang": null,
++    "frist": null,
++    "fest": "2026-12-15"
++   },
++   "quelle": "brief",
++   "erledigt": null,
++   "spaeter": "2026-12-16",
++   "neu": 10,
++   "bis": "2026-12-15",
++   "wort": "fest"
++  },
++  {
++   "id": "z1",
++   "art": "zahl",
++   "stelle": "vm",
++   "titel": "",
++   "basis": {
++    "datum": null,
++    "erhalten": null,
++    "zugang": null,
++    "frist": null,
++    "fest": "2026-12-17"
++   },
++   "quelle": "brief",
++   "erledigt": null,
++   "spaeter": null,
++   "neu": 9,
++   "bis": "2026-12-17",
++   "wort": "fest"
++  },
++  {
++   "id": "w1",
++   "art": "wid",
++   "stelle": "jc",
++   "titel": "",
++   "basis": {
++    "datum": "2026-11-20",
++    "erhalten": null,
++    "zugang": null,
++    "frist": null,
++    "fest": null
++   },
++   "quelle": "bescheid",
++   "erledigt": null,
++   "spaeter": null,
++   "neu": 8,
++   "bis": "2026-12-24",
++   "wort": "gerechnet"
++  },
++  {
++   "id": "w2",
++   "art": "wid",
++   "stelle": "wg",
++   "titel": "",
++   "basis": {
++    "datum": "2026-12-10",
++    "erhalten": null,
++    "zugang": "2026-12-12",
++    "frist": null,
++    "fest": null
++   },
++   "quelle": "bescheid",
++   "erledigt": null,
++   "spaeter": null,
++   "neu": 7,
++   "bis": "2027-01-12",
++   "wort": "gerechnet"
++  },
++  {
++   "id": "k1",
++   "art": "klage",
++   "stelle": "pk",
++   "titel": "",
++   "basis": {
++    "datum": "2026-12-09",
++    "erhalten": null,
++    "zugang": null,
++    "frist": null,
++    "fest": null
++   },
++   "quelle": "bescheid",
++   "erledigt": null,
++   "spaeter": null,
++   "neu": 6,
++   "bis": "2027-01-13",
++   "wort": "gerechnet"
++  },
++  {
++   "id": "m1",
++   "art": "mit",
++   "stelle": "jc",
++   "titel": "",
++   "basis": {
++    "datum": "2026-12-01",
++    "erhalten": null,
++    "zugang": null,
++    "frist": "2W",
++    "fest": null
++   },
++   "quelle": "brief",
++   "erledigt": null,
++   "spaeter": "2026-12-15",
++   "neu": 5,
++   "bis": "2026-12-15",
++   "wort": "ungefaehr"
++  },
++  {
++   "id": "a1",
++   "art": "anh",
++   "stelle": "fk",
++   "titel": "",
++   "basis": {
++    "datum": "2026-12-02",
++    "erhalten": "2026-12-05",
++    "zugang": null,
++    "frist": "14T",
++    "fest": null
++   },
++   "quelle": "brief",
++   "erledigt": null,
++   "spaeter": null,
++   "neu": 4,
++   "bis": "2026-12-21",
++   "wort": "gerechnet"
++  },
++  {
++   "id": "o1",
++   "art": "mit",
++   "stelle": "sa",
++   "titel": "",
++   "basis": {
++    "datum": null,
++    "erhalten": null,
++    "zugang": null,
++    "frist": "2W",
++    "fest": null
++   },
++   "quelle": "brief",
++   "erledigt": null,
++   "spaeter": null,
++   "neu": 3,
++   "bis": null,
++   "wort": "offen"
++  },
++  {
++   "id": "f1",
++   "art": "frist",
++   "stelle": "jc",
++   "titel": "",
++   "basis": {
++    "datum": null,
++    "erhalten": null,
++    "zugang": null,
++    "frist": null,
++    "fest": "2027-05-31"
++   },
++   "quelle": "ks",
++   "erledigt": null,
++   "spaeter": null,
++   "neu": 1,
++   "tk": "el.ks.titel",
++   "nk": "el.ks.tun.belege.t",
++   "bis": "2027-05-31",
++   "wort": "fest"
++  },
++  {
++   "id": "x1",
++   "art": "eigen",
++   "stelle": null,
++   "titel": "Erledigtes",
++   "basis": {
++    "datum": null,
++    "erhalten": null,
++    "zugang": null,
++    "frist": null,
++    "fest": "2026-12-01"
++   },
++   "quelle": "hand",
++   "erledigt": null,
++   "spaeter": null,
++   "neu": 0,
++   "bis": "2026-12-01",
++   "wort": "fest"
++  }
++ ]
+=== rs 14: Englisch
+@@ 1 -233 +457
+- [
+-  {
+-   "id": "f23dc739",
+-   "art": "eigen",
+-   "stelle": null,
+-   "titel": "Antrag Wohngeld abgeben",
+-   "basis": {
+-    "datum": null,
+-    "erhalten": null,
+-    "zugang": null,
+-    "frist": null,
+-    "fest": "2027-01-08"
+-   },
+-   "quelle": "hand",
+-   "erledigt": null,
+-   "spaeter": null,
+-   "neu": 1797238800000,
+-   "bis": "2027-01-08",
+-   "wort": "fest"
+-  },
+-  {
+-   "id": "e1",
+-   "art": "eigen",
+-   "stelle": null,
+-   "titel": "Kontoauszüge kopieren",
+-   "basis": {
+-    "datum": null,
+-    "erhalten": null,
+-    "zugang": null,
+-    "frist": null,
+-    "fest": "2027-01-20"
+-   },
+-   "quelle": "hand",
+-   "erledigt": null,
+-   "spaeter": null,
+-   "neu": 2,
+-   "notiz": "drei Monate",
+-   "bis": "2027-01-20",
+-   "wort": "fest"
+-  },
+-  {
+-   "id": "s1",
+-   "art": "termin",
+-   "stelle": "jc",
+-   "titel": "",
+-   "basis": {
+-    "datum": null,
+-    "erhalten": null,
+-    "zugang": null,
+-    "frist": null,
+-    "fest": "2026-12-15"
+-   },
+-   "quelle": "brief",
+-   "erledigt": null,
+-   "spaeter": "2026-12-16",
+-   "neu": 10,
+-   "bis": "2026-12-15",
+-   "wort": "fest"
+-  },
+-  {
+-   "id": "z1",
+-   "art": "zahl",
+-   "stelle": "vm",
+-   "titel": "",
+-   "basis": {
+-    "datum": null,
+-    "erhalten": null,
+-    "zugang": null,
+-    "frist": null,
+-    "fest": "2026-12-17"
+-   },
+-   "quelle": "brief",
+-   "erledigt": null,
+-   "spaeter": null,
+-   "neu": 9,
+-   "bis": "2026-12-17",
+-   "wort": "fest"
+-  },
+-  {
+-   "id": "w1",
+-   "art": "wid",
+-   "stelle": "jc",
+-   "titel": "",
+-   "basis": {
+-    "datum": "2026-11-20",
+-    "erhalten": null,
+-    "zugang": null,
+-    "frist": null,
+-    "fest": null
+-   },
+-   "quelle": "bescheid",
+-   "erledigt": null,
+-   "spaeter": null,
+-   "neu": 8,
+-   "bis": "2026-12-24",
+-   "wort": "gerechnet"
+-  },
+-  {
+-   "id": "w2",
+-   "art": "wid",
+-   "stelle": "wg",
+-   "titel": "",
+-   "basis": {
+-    "datum": "2026-12-10",
+-    "erhalten": null,
+-    "zugang": "2026-12-12",
+-    "frist": null,
+-    "fest": null
+-   },
+-   "quelle": "bescheid",
+-   "erledigt": null,
+-   "spaeter": null,
+-   "neu": 7,
+-   "bis": "2027-01-12",
+-   "wort": "gerechnet"
+-  },
+-  {
+-   "id": "k1",
+-   "art": "klage",
+-   "stelle": "pk",
+-   "titel": "",
+-   "basis": {
+-    "datum": "2026-12-09",
+-    "erhalten": null,
+-    "zugang": null,
+-    "frist": null,
+-    "fest": null
+-   },
+-   "quelle": "bescheid",
+-   "erledigt": null,
+-   "spaeter": null,
+-   "neu": 6,
+-   "bis": "2027-01-13",
+-   "wort": "gerechnet"
+-  },
+-  {
+-   "id": "m1",
+-   "art": "mit",
+-   "stelle": "jc",
+-   "titel": "",
+-   "basis": {
+-    "datum": "2026-12-01",
+-    "erhalten": null,
+-    "zugang": null,
+-    "frist": "2W",
+-    "fest": null
+-   },
+-   "quelle": "brief",
+-   "erledigt": null,
+-   "spaeter": "2026-12-15",
+-   "neu": 5,
+-   "bis": "2026-12-15",
+-   "wort": "ungefaehr"
+-  },
+-  {
+-   "id": "a1",
+-   "art": "anh",
+-   "stelle": "fk",
+-   "titel": "",
+-   "basis": {
+-    "datum": "2026-12-02",
+-    "erhalten": "2026-12-05",
+-    "zugang": null,
+-    "frist": "14T",
+-    "fest": null
+-   },
+-   "quelle": "brief",
+-   "erledigt": null,
+-   "spaeter": null,
+-   "neu": 4,
+-   "bis": "2026-12-21",
+-   "wort": "gerechnet"
+-  },
+-  {
+-   "id": "o1",
+-   "art": "mit",
+-   "stelle": "sa",
+-   "titel": "",
+-   "basis": {
+-    "datum": null,
+-    "erhalten": null,
+-    "zugang": null,
+-    "frist": "2W",
+-    "fest": null
+-   },
+-   "quelle": "brief",
+-   "erledigt": null,
+-   "spaeter": null,
+-   "neu": 3,
+-   "bis": null,
+-   "wort": "offen"
+-  },
+-  {
+-   "id": "f1",
+-   "art": "frist",
+-   "stelle": "jc",
+-   "titel": "",
+-   "basis": {
+-    "datum": null,
+-    "erhalten": null,
+-    "zugang": null,
+-    "frist": null,
+-    "fest": "2027-05-31"
+-   },
+-   "quelle": "ks",
+-   "erledigt": null,
+-   "spaeter": null,
+-   "neu": 1,
+-   "tk": "el.ks.titel",
+-   "nk": "el.ks.tun.belege.t",
+-   "bis": "2027-05-31",
+-   "wort": "fest"
+-  },
+-  {
+-   "id": "x1",
+-   "art": "eigen",
+-   "stelle": null,
+-   "titel": "Erledigtes",
+-   "basis": {
+-    "datum": null,
+-    "erhalten": null,
+-    "zugang": null,
+-    "frist": null,
+-    "fest": "2026-12-01"
+-   },
+-   "quelle": "hand",
+-   "erledigt": null,
+-   "spaeter": null,
+-   "neu": 0,
+-   "bis": "2026-12-01",
+-   "wort": "fest"
+-  }
+- ]
++ section#v-ordner.ansicht
++   div#ordnerHaupt [versteckt]
++   div#ordnerFristen.unterseite data-seite="fristen"
++     div.nav-kopf.pa-zeile
++       button.linkbtn.pa-zur.us-zurueck data-nav-zurueck=""
++         span.nav-pfeil
++           "←"
++         span data-t="nav.zurueck"
++           "Back"
++     h2#friH.ans-h tabindex="-1" data-t="fri.h"
++       "Deadlines"
++     p#friMsg.fri-rueck-box.msg role="status"
++       "In „Mein Ordner“ gemerkt: Antrag Wohngeld abgeben, bis Fr., 08.01.2027."
++       button.linkbtn
++         "Rückgängig"
++     div#friListe
++       article#fri-x1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Erledigtes"
++         p.fri-bis
++           b
++             "By 01/12/2026 (expired 13 days ago)"
++           span.ja.pill
++             "Fixed"
++           span.fri-wort-t.muted.small
++             "This date is written like this in the letter."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-s1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Appointment at Jobcenter"
++         p.fri-bis
++           b
++             "By 15/12/2026 (tomorrow)"
++           span.ja.pill
++             "Fixed"
++           span.fri-wort-t.muted.small
++             "This date is written like this in the letter."
++         p.small
++           "An appointment counts even if it falls on a weekend. If you cannot come, cancel beforehand and give the reason. At the Jobcenter: if you repeatedly miss appointments without an important reason, you get less money for one month (30 % of the standard rate; rent and heating are not cut). If you miss three appointments in a row without an important reason, you can lose the benefit completely. You must prove the important reason, for example with a doctor's certificate."
++         small.de-netz lang="de" dir="ltr" data-de="Ein Termin gilt auch, wenn er auf ein Wochenende fällt. Kannst du nicht kommen, sag vorher ab und nenne den Grund. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (30 % vom Regelbedarf; Miete und Heizung werden nicht gekürzt). Wer drei Termine nacheinander ohne wichtigen Grund versäumt, kann die Leistung ganz verlieren. Den wichtigen Grund musst du nachweisen, zum Beispiel mit einem Attest."
++           span.de-netz-v lang="en" dir="ltr"
++             "German:"
++           span
++             "Ein Termin gilt auch, wenn er auf ein Wochenende fällt. Kannst du nicht kommen, sag vorher ab und nenne den Grund. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (30 % vom Regelbedarf; Miete und Heizung werden nicht gekürzt). Wer drei Termine nacheinander ohne wichtigen Grund versäumt, kann die Leistung ganz verlieren. Den wichtigen Grund musst du nachweisen, zum Beispiel mit einem Attest."
++         details.fri-det.mehr [zu]
++           summary
++             "How it was calculated"
++           p
++             "The letter names this day. The app does not move it."
++           small.de-netz lang="de" dir="ltr" data-de="Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-m1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Send in documents (Jobcenter)"
++         p.fri-bis
++           b
++             "By 15/12/2026 (tomorrow)"
++           span.pill.vielleicht
++             "Approximate"
++           span.fri-wort-t.muted.small
++             "A date is missing. The app calculates carefully from the earliest possible day, for example from the date of the letter. The real deadline may end later, but never earlier. Add the missing date and it becomes exact."
++           small.de-netz lang="de" dir="ltr" data-de="Ein Datum fehlt. Die App rechnet vorsichtig ab dem frühesten möglichen Tag, zum Beispiel ab dem Datum des Briefs. Die echte Frist kann später enden, aber nie früher. Trag das fehlende Datum nach, dann wird es genau."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Ein Datum fehlt. Die App rechnet vorsichtig ab dem frühesten möglichen Tag, zum Beispiel ab dem Datum des Briefs. Die echte Frist kann später enden, aber nie früher. Trag das fehlende Datum nach, dann wird es genau."
++         p.small
++           "Hand in the documents by this day. If you cannot make it, write beforehand and ask for more time. The office can extend the deadline. Without the documents, it can refuse the benefit."
++         small.de-netz lang="de" dir="ltr" data-de="Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
++           span.de-netz-v lang="en" dir="ltr"
++             "German:"
++           span
++             "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
++         details.fri-det.mehr [zu]
++           summary
++             "How it was calculated"
++           p
++             "Letter dated 01/12/2026. You have not entered when it arrived. So the app calculates carefully from the date of the letter: 2 weeks. Enter when the letter arrived and it becomes exact."
++           small.de-netz lang="de" dir="ltr" data-de="Brief vom 01/12/2026. Du hast nicht eingetragen, wann er ankam. Die App rechnet deshalb vorsichtig ab dem Datum des Briefs: 2 weeks. Trag ein, wann der Brief ankam, dann wird es genau."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Brief vom 01/12/2026. Du hast nicht eingetragen, wann er ankam. Die App rechnet deshalb vorsichtig ab dem Datum des Briefs: 2 weeks. Trag ein, wann der Brief ankam, dann wird es genau."
++           p.small
++             "The app only counts public holidays that apply in all of Germany. If there is a holiday in your federal state, it may be one day later. The app never names a day that is too late."
++           small.de-netz lang="de" dir="ltr" data-de="Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Your letter must have arrived at the office by this day. Just sending it is not enough. Safe ways: hand it in personally and get a receipt stamp, fax with a transmission report, or put it in the office's letterbox."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-z1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Pay by (landlord)"
++         p.fri-bis
++           b
++             "By 17/12/2026 (3 days left)"
++           span.ja.pill
++             "Fixed"
++           span.fri-wort-t.muted.small
++             "This date is written like this in the letter."
++         p.small
++           "This is what the letter says. If you cannot pay, ask beforehand for instalments or a deferral."
++         small.de-netz lang="de" dir="ltr" data-de="So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
++           span.de-netz-v lang="en" dir="ltr"
++             "German:"
++           span
++             "So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
++         details.fri-det.mehr [zu]
++           summary
++             "How it was calculated"
++           p
++             "The letter names this day. The app does not move it."
++           small.de-netz lang="de" dir="ltr" data-de="Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-a1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Reply to the hearing letter (Familienkasse)"
++         p.fri-bis
++           b
++             "By 21/12/2026 (7 days left)"
++           span.na.pill
++             "Calculated"
++           span.fri-wort-t.muted.small
++             "Calculated from the date of the letter. If in doubt, your letter counts."
++         p.small
++           "You may give your view until this day. If you do not reply, the office decides without your view."
++         small.de-netz lang="de" dir="ltr" data-de="Du darfst dich bis zu diesem Tag äußern. Wenn du nicht antwortest, entscheidet die Stelle ohne deine Sicht."
++           span.de-netz-v lang="en" dir="ltr"
++             "German:"
++           span
++             "Du darfst dich bis zu diesem Tag äußern. Wenn du nicht antwortest, entscheidet die Stelle ohne deine Sicht."
++         details.fri-det.mehr [zu]
++           summary
++             "How it was calculated"
++           p
++             "Letter received on 05/12/2026. From the day after: 14 days. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day."
++           small.de-netz lang="de" dir="ltr" data-de="Brief bekommen am 05/12/2026. Ab dem Tag danach: 14 days. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Brief bekommen am 05/12/2026. Ab dem Tag danach: 14 days. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "The app only counts public holidays that apply in all of Germany. If there is a holiday in your federal state, it may be one day later. The app never names a day that is too late."
++           small.de-netz lang="de" dir="ltr" data-de="Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Your letter must have arrived at the office by this day. Just sending it is not enough. Safe ways: hand it in personally and get a receipt stamp, fax with a transmission report, or put it in the office's letterbox."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-w1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Objection to the decision (Jobcenter)"
++         p.fri-bis
++           b
++             "By 24/12/2026 (10 days left)"
++           span.na.pill
++             "Calculated"
++           span.fri-wort-t.muted.small
++             "Calculated from the date of the letter. If in doubt, your letter counts."
++         p.small
++           "One month from notification. The objection must reach the office by the end of the deadline."
++         small.de-netz lang="de" dir="ltr" data-de="Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
++           span.de-netz-v lang="en" dir="ltr"
++             "German:"
++           span
++             "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
++         details.fri-det.mehr [zu]
++           summary
++             "How it was calculated"
++           p
++             "Letter dated 20/11/2026. A letter sent by post counts as delivered on the fourth day after that: 24/11/2026. From then on, one month. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day."
++           small.de-netz lang="de" dir="ltr" data-de="Brief vom 20/11/2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: 24/11/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Brief vom 20/11/2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: 24/11/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "The app only counts public holidays that apply in all of Germany. If there is a holiday in your federal state, it may be one day later. The app never names a day that is too late."
++           small.de-netz lang="de" dir="ltr" data-de="Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Your letter must have arrived at the office by this day. Just sending it is not enough. Safe ways: hand it in personally and get a receipt stamp, fax with a transmission report, or put it in the office's letterbox."
++           p.small
++             "If the decision has no information on legal remedies, or it is wrong, you have one year instead of one month."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-f23dc739.fri-e
++         h3.fri-titel data-eingabe=""
++           "Antrag Wohngeld abgeben"
++         p.fri-bis
++           b
++             "By 08/01/2027 (25 days left)"
++           span.ja.pill
++             "Fixed"
++           span.fri-wort-t.muted.small
++             "This date is written like this in the letter."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-w2.fri-e
++         h3.fri-titel data-eingabe=""
++           "Widerspruch or Klage against the decision (Wohngeldstelle)"
++         p.fri-bis
++           b
++             "By 12/01/2027 (29 days left)"
++           span.na.pill
++             "Calculated"
++           span.fri-wort-t.muted.small
++             "Calculated from the date of the letter. If in doubt, your letter counts."
++         p.small
++           "One month from notification. The objection must reach the office by the end of the deadline."
++         small.de-netz lang="de" dir="ltr" data-de="Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
++           span.de-netz-v lang="en" dir="ltr"
++             "German:"
++           span
++             "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
++         p.small
++           "Housing benefit (Wohngeld): in some federal states there is no Widerspruch. Then only a court action (Klage) at the Verwaltungsgericht is possible, with the same deadline. In other federal states, for example Bavaria, both are possible: Widerspruch or going straight to Klage. What applies to you is stated in the Rechtsbehelfsbelehrung at the end of the decision."
++         small.de-netz lang="de" dir="ltr" data-de="Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
++           span.de-netz-v lang="en" dir="ltr"
++             "German:"
++           span
++             "Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
++         details.fri-det.mehr [zu]
++           summary
++             "How it was calculated"
++           p
++             "Delivered or handed to you personally on 12/12/2026. From then one month. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day."
++           small.de-netz lang="de" dir="ltr" data-de="Zugestellt oder persönlich bekommen am 12/12/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Zugestellt oder persönlich bekommen am 12/12/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "The app only counts public holidays that apply in all of Germany. If there is a holiday in your federal state, it may be one day later. The app never names a day that is too late."
++           small.de-netz lang="de" dir="ltr" data-de="Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "Your letter must have arrived at the office by this day. Just sending it is not enough. Safe ways: hand it in personally and get a receipt stamp, fax with a transmission report, or put it in the office's letterbox."
++           p.small
++             "If the decision has no information on legal remedies, or it is wrong, you have one year instead of one month."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-k1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Klage (court action) against the Widerspruchsbescheid (Pflegekasse)"
++         p.fri-bis
++           b
++             "By 13/01/2027 (30 days left)"
++           span.na.pill
++             "Calculated"
++           span.fri-wort-t.muted.small
++             "Calculated from the date of the letter. If in doubt, your letter counts."
++         p.small
++           "One month from notification of the Widerspruchsbescheid. The Klage must reach the court by the end of the deadline. If the letter was formally served, the day of service counts."
++         small.de-netz lang="de" dir="ltr" data-de="Ein Monat ab Bekanntgabe des Widerspruchsbescheids. Die Klage muss bis zum Ende der Frist beim Gericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung."
++           span.de-netz-v lang="en" dir="ltr"
++             "German:"
++           span
++             "Ein Monat ab Bekanntgabe des Widerspruchsbescheids. Die Klage muss bis zum Ende der Frist beim Gericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung."
++         details.fri-det.mehr [zu]
++           summary
++             "How it was calculated"
++           p
++             "Letter dated 09/12/2026. A letter sent by post counts as delivered on the fourth day after that: 13/12/2026. From then on, one month. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day."
++           small.de-netz lang="de" dir="ltr" data-de="Brief vom 09/12/2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: 13/12/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Brief vom 09/12/2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: 13/12/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
++           p.small
++             "The app only counts public holidays that apply in all of Germany. If there is a holiday in your federal state, it may be one day later. The app never names a day that is too late."
++           small.de-netz lang="de" dir="ltr" data-de="Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
++           p.small
++             "If the decision has no information on legal remedies, or it is wrong, you have one year instead of one month."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-e1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Kontoauszüge kopieren"
++         p.fri-bis
++           b
++             "By 20/01/2027 (37 days left)"
++           span.ja.pill
++             "Fixed"
++           span.fri-wort-t.muted.small
++             "This date is written like this in the letter."
++         p.fri-notiz.small
++           "drei Monate"
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-f1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Request to lower your housing costs"
++         p.fri-bis
++           b
++             "By 31/05/2027 (168 days left)"
++           span.ja.pill
++             "Fixed"
++           span.fri-wort-t.muted.small
++             "This date is written like this in the letter."
++         p.small
++           "This is what the letter says. Check in the letter what has to be done by this day."
++         small.de-netz lang="de" dir="ltr" data-de="So steht es im Brief. Lies im Brief nach, was bis zu diesem Tag zu tun ist."
++           span.de-netz-v lang="en" dir="ltr"
++             "German:"
++           span
++             "So steht es im Brief. Lies im Brief nach, was bis zu diesem Tag zu tun ist."
++         p.fri-notiz.small
++           "Document your efforts:"
++         details.fri-det.mehr [zu]
++           summary
++             "How it was calculated"
++           p
++             "The letter names this day. The app does not move it."
++           small.de-netz lang="de" dir="ltr" data-de="Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       article#fri-o1.fri-e
++         h3.fri-titel data-eingabe=""
++           "Send in documents (Sozialamt)"
++         p.fri-bis
++           span.nein.pill
++             "Date missing"
++           span.fri-wort-t.muted.small
++             "A date is missing for this deadline. Tap “Change date” and enter it."
++           small.de-netz lang="de" dir="ltr" data-de="Für diese Frist fehlt ein Datum. Tippe auf „Datum ändern“ und trag es ein."
++             span.de-netz-v lang="en" dir="ltr"
++               "German:"
++             span
++               "Für diese Frist fehlt ein Datum. Tippe auf „Datum ändern“ und trag es ein."
++         p.small
++           "Hand in the documents by this day. If you cannot make it, write beforehand and ask for more time. The office can extend the deadline. Without the documents, it can refuse the benefit."
++         small.de-netz lang="de" dir="ltr" data-de="Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
++           span.de-netz-v lang="en" dir="ltr"
++             "German:"
++           span
++             "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
++         details.fri-det.mehr [zu]
++           summary
++             "How it was calculated"
++           p.small
++             "Your letter must have arrived at the office by this day. Just sending it is not enough. Safe ways: hand it in personally and get a receipt stamp, fax with a transmission report, or put it in the office's letterbox."
++         div.btns
++           button.btn.klein
++             "Done"
++           button.btn.ghost.klein
++             "Change date"
++           button.fri-weg.linkbtn
++             "Remove"
++       details.fri-eigen.mehr.mehr-block [zu]
++         summary
++           "Add your own deadline"
++         form.fri-form
++           label
++             "What is it about?"
++           input#friEigenTitel =""
++           label
++             "By when?"
++           input#friEigenBis =""
++           button.btn.klein
++             "Save"
++           p.msg role="status"
++       p.fri-push-webhinweis.muted.small
++         "Reminders on the phone are only available in the app. In the browser, SoLo reminds you when you open it."
++       small.de-netz lang="de" dir="ltr" data-de="Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
++         span.de-netz-v lang="en" dir="ltr"
++           "German:"
++         span
++           "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
++   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+=== rs 15: neu geladen (Hinweis heute schon gezeigt)
+@@ 1 -457 +1
+- section#v-ordner.ansicht
+-   div#ordnerHaupt [versteckt]
+-   div#ordnerFristen.unterseite data-seite="fristen"
+-     div.nav-kopf.pa-zeile
+-       button.linkbtn.pa-zur.us-zurueck data-nav-zurueck=""
+-         span.nav-pfeil
+-           "←"
+-         span data-t="nav.zurueck"
+-           "Back"
+-     h2#friH.ans-h tabindex="-1" data-t="fri.h"
+-       "Deadlines"
+-     p#friMsg.fri-rueck-box.msg role="status"
+-       "In „Mein Ordner“ gemerkt: Antrag Wohngeld abgeben, bis Fr., 08.01.2027."
+-       button.linkbtn
+-         "Rückgängig"
+-     div#friListe
+-       article#fri-x1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Erledigtes"
+-         p.fri-bis
+-           b
+-             "By 01/12/2026 (expired 13 days ago)"
+-           span.ja.pill
+-             "Fixed"
+-           span.fri-wort-t.muted.small
+-             "This date is written like this in the letter."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-s1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Appointment at Jobcenter"
+-         p.fri-bis
+-           b
+-             "By 15/12/2026 (tomorrow)"
+-           span.ja.pill
+-             "Fixed"
+-           span.fri-wort-t.muted.small
+-             "This date is written like this in the letter."
+-         p.small
+-           "An appointment counts even if it falls on a weekend. If you cannot come, cancel beforehand and give the reason. At the Jobcenter: if you repeatedly miss appointments without an important reason, you get less money for one month (30 % of the standard rate; rent and heating are not cut). If you miss three appointments in a row without an important reason, you can lose the benefit completely. You must prove the important reason, for example with a doctor's certificate."
+-         small.de-netz lang="de" dir="ltr" data-de="Ein Termin gilt auch, wenn er auf ein Wochenende fällt. Kannst du nicht kommen, sag vorher ab und nenne den Grund. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (30 % vom Regelbedarf; Miete und Heizung werden nicht gekürzt). Wer drei Termine nacheinander ohne wichtigen Grund versäumt, kann die Leistung ganz verlieren. Den wichtigen Grund musst du nachweisen, zum Beispiel mit einem Attest."
+-           span.de-netz-v lang="en" dir="ltr"
+-             "German:"
+-           span
+-             "Ein Termin gilt auch, wenn er auf ein Wochenende fällt. Kannst du nicht kommen, sag vorher ab und nenne den Grund. Beim Jobcenter gilt: Wer wiederholt ohne wichtigen Grund nicht kommt, bekommt einen Monat lang weniger Geld (30 % vom Regelbedarf; Miete und Heizung werden nicht gekürzt). Wer drei Termine nacheinander ohne wichtigen Grund versäumt, kann die Leistung ganz verlieren. Den wichtigen Grund musst du nachweisen, zum Beispiel mit einem Attest."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "How it was calculated"
+-           p
+-             "The letter names this day. The app does not move it."
+-           small.de-netz lang="de" dir="ltr" data-de="Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-m1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Send in documents (Jobcenter)"
+-         p.fri-bis
+-           b
+-             "By 15/12/2026 (tomorrow)"
+-           span.pill.vielleicht
+-             "Approximate"
+-           span.fri-wort-t.muted.small
+-             "A date is missing. The app calculates carefully from the earliest possible day, for example from the date of the letter. The real deadline may end later, but never earlier. Add the missing date and it becomes exact."
+-           small.de-netz lang="de" dir="ltr" data-de="Ein Datum fehlt. Die App rechnet vorsichtig ab dem frühesten möglichen Tag, zum Beispiel ab dem Datum des Briefs. Die echte Frist kann später enden, aber nie früher. Trag das fehlende Datum nach, dann wird es genau."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Ein Datum fehlt. Die App rechnet vorsichtig ab dem frühesten möglichen Tag, zum Beispiel ab dem Datum des Briefs. Die echte Frist kann später enden, aber nie früher. Trag das fehlende Datum nach, dann wird es genau."
+-         p.small
+-           "Hand in the documents by this day. If you cannot make it, write beforehand and ask for more time. The office can extend the deadline. Without the documents, it can refuse the benefit."
+-         small.de-netz lang="de" dir="ltr" data-de="Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
+-           span.de-netz-v lang="en" dir="ltr"
+-             "German:"
+-           span
+-             "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "How it was calculated"
+-           p
+-             "Letter dated 01/12/2026. You have not entered when it arrived. So the app calculates carefully from the date of the letter: 2 weeks. Enter when the letter arrived and it becomes exact."
+-           small.de-netz lang="de" dir="ltr" data-de="Brief vom 01/12/2026. Du hast nicht eingetragen, wann er ankam. Die App rechnet deshalb vorsichtig ab dem Datum des Briefs: 2 weeks. Trag ein, wann der Brief ankam, dann wird es genau."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Brief vom 01/12/2026. Du hast nicht eingetragen, wann er ankam. Die App rechnet deshalb vorsichtig ab dem Datum des Briefs: 2 weeks. Trag ein, wann der Brief ankam, dann wird es genau."
+-           p.small
+-             "The app only counts public holidays that apply in all of Germany. If there is a holiday in your federal state, it may be one day later. The app never names a day that is too late."
+-           small.de-netz lang="de" dir="ltr" data-de="Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Your letter must have arrived at the office by this day. Just sending it is not enough. Safe ways: hand it in personally and get a receipt stamp, fax with a transmission report, or put it in the office's letterbox."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-z1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Pay by (landlord)"
+-         p.fri-bis
+-           b
+-             "By 17/12/2026 (3 days left)"
+-           span.ja.pill
+-             "Fixed"
+-           span.fri-wort-t.muted.small
+-             "This date is written like this in the letter."
+-         p.small
+-           "This is what the letter says. If you cannot pay, ask beforehand for instalments or a deferral."
+-         small.de-netz lang="de" dir="ltr" data-de="So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
+-           span.de-netz-v lang="en" dir="ltr"
+-             "German:"
+-           span
+-             "So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "How it was calculated"
+-           p
+-             "The letter names this day. The app does not move it."
+-           small.de-netz lang="de" dir="ltr" data-de="Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-a1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Reply to the hearing letter (Familienkasse)"
+-         p.fri-bis
+-           b
+-             "By 21/12/2026 (7 days left)"
+-           span.na.pill
+-             "Calculated"
+-           span.fri-wort-t.muted.small
+-             "Calculated from the date of the letter. If in doubt, your letter counts."
+-         p.small
+-           "You may give your view until this day. If you do not reply, the office decides without your view."
+-         small.de-netz lang="de" dir="ltr" data-de="Du darfst dich bis zu diesem Tag äußern. Wenn du nicht antwortest, entscheidet die Stelle ohne deine Sicht."
+-           span.de-netz-v lang="en" dir="ltr"
+-             "German:"
+-           span
+-             "Du darfst dich bis zu diesem Tag äußern. Wenn du nicht antwortest, entscheidet die Stelle ohne deine Sicht."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "How it was calculated"
+-           p
+-             "Letter received on 05/12/2026. From the day after: 14 days. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day."
+-           small.de-netz lang="de" dir="ltr" data-de="Brief bekommen am 05/12/2026. Ab dem Tag danach: 14 days. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Brief bekommen am 05/12/2026. Ab dem Tag danach: 14 days. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "The app only counts public holidays that apply in all of Germany. If there is a holiday in your federal state, it may be one day later. The app never names a day that is too late."
+-           small.de-netz lang="de" dir="ltr" data-de="Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Your letter must have arrived at the office by this day. Just sending it is not enough. Safe ways: hand it in personally and get a receipt stamp, fax with a transmission report, or put it in the office's letterbox."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-w1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Objection to the decision (Jobcenter)"
+-         p.fri-bis
+-           b
+-             "By 24/12/2026 (10 days left)"
+-           span.na.pill
+-             "Calculated"
+-           span.fri-wort-t.muted.small
+-             "Calculated from the date of the letter. If in doubt, your letter counts."
+-         p.small
+-           "One month from notification. The objection must reach the office by the end of the deadline."
+-         small.de-netz lang="de" dir="ltr" data-de="Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
+-           span.de-netz-v lang="en" dir="ltr"
+-             "German:"
+-           span
+-             "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "How it was calculated"
+-           p
+-             "Letter dated 20/11/2026. A letter sent by post counts as delivered on the fourth day after that: 24/11/2026. From then on, one month. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day."
+-           small.de-netz lang="de" dir="ltr" data-de="Brief vom 20/11/2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: 24/11/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Brief vom 20/11/2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: 24/11/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "The app only counts public holidays that apply in all of Germany. If there is a holiday in your federal state, it may be one day later. The app never names a day that is too late."
+-           small.de-netz lang="de" dir="ltr" data-de="Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Your letter must have arrived at the office by this day. Just sending it is not enough. Safe ways: hand it in personally and get a receipt stamp, fax with a transmission report, or put it in the office's letterbox."
+-           p.small
+-             "If the decision has no information on legal remedies, or it is wrong, you have one year instead of one month."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-f23dc739.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Antrag Wohngeld abgeben"
+-         p.fri-bis
+-           b
+-             "By 08/01/2027 (25 days left)"
+-           span.ja.pill
+-             "Fixed"
+-           span.fri-wort-t.muted.small
+-             "This date is written like this in the letter."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-w2.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Widerspruch or Klage against the decision (Wohngeldstelle)"
+-         p.fri-bis
+-           b
+-             "By 12/01/2027 (29 days left)"
+-           span.na.pill
+-             "Calculated"
+-           span.fri-wort-t.muted.small
+-             "Calculated from the date of the letter. If in doubt, your letter counts."
+-         p.small
+-           "One month from notification. The objection must reach the office by the end of the deadline."
+-         small.de-netz lang="de" dir="ltr" data-de="Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
+-           span.de-netz-v lang="en" dir="ltr"
+-             "German:"
+-           span
+-             "Ein Monat ab Bekanntgabe. Der Widerspruch muss bis zum Ende der Frist bei der Stelle sein."
+-         p.small
+-           "Housing benefit (Wohngeld): in some federal states there is no Widerspruch. Then only a court action (Klage) at the Verwaltungsgericht is possible, with the same deadline. In other federal states, for example Bavaria, both are possible: Widerspruch or going straight to Klage. What applies to you is stated in the Rechtsbehelfsbelehrung at the end of the decision."
+-         small.de-netz lang="de" dir="ltr" data-de="Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
+-           span.de-netz-v lang="en" dir="ltr"
+-             "German:"
+-           span
+-             "Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "How it was calculated"
+-           p
+-             "Delivered or handed to you personally on 12/12/2026. From then one month. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day."
+-           small.de-netz lang="de" dir="ltr" data-de="Zugestellt oder persönlich bekommen am 12/12/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Zugestellt oder persönlich bekommen am 12/12/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "The app only counts public holidays that apply in all of Germany. If there is a holiday in your federal state, it may be one day later. The app never names a day that is too late."
+-           small.de-netz lang="de" dir="ltr" data-de="Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "Your letter must have arrived at the office by this day. Just sending it is not enough. Safe ways: hand it in personally and get a receipt stamp, fax with a transmission report, or put it in the office's letterbox."
+-           p.small
+-             "If the decision has no information on legal remedies, or it is wrong, you have one year instead of one month."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-k1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Klage (court action) against the Widerspruchsbescheid (Pflegekasse)"
+-         p.fri-bis
+-           b
+-             "By 13/01/2027 (30 days left)"
+-           span.na.pill
+-             "Calculated"
+-           span.fri-wort-t.muted.small
+-             "Calculated from the date of the letter. If in doubt, your letter counts."
+-         p.small
+-           "One month from notification of the Widerspruchsbescheid. The Klage must reach the court by the end of the deadline. If the letter was formally served, the day of service counts."
+-         small.de-netz lang="de" dir="ltr" data-de="Ein Monat ab Bekanntgabe des Widerspruchsbescheids. Die Klage muss bis zum Ende der Frist beim Gericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung."
+-           span.de-netz-v lang="en" dir="ltr"
+-             "German:"
+-           span
+-             "Ein Monat ab Bekanntgabe des Widerspruchsbescheids. Die Klage muss bis zum Ende der Frist beim Gericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "How it was calculated"
+-           p
+-             "Letter dated 09/12/2026. A letter sent by post counts as delivered on the fourth day after that: 13/12/2026. From then on, one month. If the end falls on a Saturday, Sunday or public holiday, the deadline ends on the next working day."
+-           small.de-netz lang="de" dir="ltr" data-de="Brief vom 09/12/2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: 13/12/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Brief vom 09/12/2026. Ein Brief per Post gilt am vierten Tag danach als bekannt gegeben: 13/12/2026. Ab dann ein Monat. Fällt das Ende auf Samstag, Sonntag oder Feiertag, endet die Frist am nächsten Werktag."
+-           p.small
+-             "The app only counts public holidays that apply in all of Germany. If there is a holiday in your federal state, it may be one day later. The app never names a day that is too late."
+-           small.de-netz lang="de" dir="ltr" data-de="Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Die App zählt nur Feiertage, die in ganz Deutschland gelten. Bei einem Feiertag in deinem Bundesland kann es einen Tag später sein. Die App nennt nie einen zu späten Tag."
+-           p.small
+-             "If the decision has no information on legal remedies, or it is wrong, you have one year instead of one month."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-e1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Kontoauszüge kopieren"
+-         p.fri-bis
+-           b
+-             "By 20/01/2027 (37 days left)"
+-           span.ja.pill
+-             "Fixed"
+-           span.fri-wort-t.muted.small
+-             "This date is written like this in the letter."
+-         p.fri-notiz.small
+-           "drei Monate"
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-f1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Request to lower your housing costs"
+-         p.fri-bis
+-           b
+-             "By 31/05/2027 (168 days left)"
+-           span.ja.pill
+-             "Fixed"
+-           span.fri-wort-t.muted.small
+-             "This date is written like this in the letter."
+-         p.small
+-           "This is what the letter says. Check in the letter what has to be done by this day."
+-         small.de-netz lang="de" dir="ltr" data-de="So steht es im Brief. Lies im Brief nach, was bis zu diesem Tag zu tun ist."
+-           span.de-netz-v lang="en" dir="ltr"
+-             "German:"
+-           span
+-             "So steht es im Brief. Lies im Brief nach, was bis zu diesem Tag zu tun ist."
+-         p.fri-notiz.small
+-           "Document your efforts:"
+-         details.fri-det.mehr [zu]
+-           summary
+-             "How it was calculated"
+-           p
+-             "The letter names this day. The app does not move it."
+-           small.de-netz lang="de" dir="ltr" data-de="Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       article#fri-o1.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Send in documents (Sozialamt)"
+-         p.fri-bis
+-           span.nein.pill
+-             "Date missing"
+-           span.fri-wort-t.muted.small
+-             "A date is missing for this deadline. Tap “Change date” and enter it."
+-           small.de-netz lang="de" dir="ltr" data-de="Für diese Frist fehlt ein Datum. Tippe auf „Datum ändern“ und trag es ein."
+-             span.de-netz-v lang="en" dir="ltr"
+-               "German:"
+-             span
+-               "Für diese Frist fehlt ein Datum. Tippe auf „Datum ändern“ und trag es ein."
+-         p.small
+-           "Hand in the documents by this day. If you cannot make it, write beforehand and ask for more time. The office can extend the deadline. Without the documents, it can refuse the benefit."
+-         small.de-netz lang="de" dir="ltr" data-de="Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
+-           span.de-netz-v lang="en" dir="ltr"
+-             "German:"
+-           span
+-             "Reiche die Unterlagen bis zu diesem Tag ein. Schaffst du es nicht, schreib vorher und bitte um mehr Zeit. Die Stelle kann die Frist verlängern. Ohne Unterlagen kann sie die Leistung versagen."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "How it was calculated"
+-           p.small
+-             "Your letter must have arrived at the office by this day. Just sending it is not enough. Safe ways: hand it in personally and get a receipt stamp, fax with a transmission report, or put it in the office's letterbox."
+-         div.btns
+-           button.btn.klein
+-             "Done"
+-           button.btn.ghost.klein
+-             "Change date"
+-           button.fri-weg.linkbtn
+-             "Remove"
+-       details.fri-eigen.mehr.mehr-block [zu]
+-         summary
+-           "Add your own deadline"
+-         form.fri-form
+-           label
+-             "What is it about?"
+-           input#friEigenTitel =""
+-           label
+-             "By when?"
+-           input#friEigenBis =""
+-           button.btn.klein
+-             "Save"
+-           p.msg role="status"
+-       p.fri-push-webhinweis.muted.small
+-         "Reminders on the phone are only available in the app. In the browser, SoLo reminds you when you open it."
+-       small.de-netz lang="de" dir="ltr" data-de="Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
+-         span.de-netz-v lang="en" dir="ltr"
+-           "German:"
+-         span
+-           "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
+-   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++ (fehlt)
+=== ber 1: Mein Ordner als Beratung
+@@ 1 -1 +63
+- (fehlt)
++ section#v-ordner.ansicht
++   div#ordnerHaupt
++     h2#h-ordner.ans-h tabindex="-1" data-t="nav.ordner"
++       "Mein Ordner"
++     p#ordnerUnter.muted.or-unter.small data-t="ordner.unter"
++       "Fristen, Anträge und Unterlagen"
++     div#ordnerNaechst [versteckt]
++     div#kwHerkunft.kw-herkunft.notice role="note" [versteckt]
++     h3#orInhaltH.or-h [versteckt]
++     ul#ordnerKarten.zeilen
++       li
++         button#or-fristliste.zeile
++           span.zeile-sym
++           span.zeile-txt
++             b
++               "Fristen"
++             span.zeile-st
++               "Keine offene Frist"
++           span.zeile-pfeil
++             "›"
++       li
++         button#or-antraege.zeile
++           span.zeile-sym
++           span.zeile-txt
++             b
++               "Meine Anträge"
++             span.zeile-st
++               "Noch keine Anträge. Wähle nach dem Check Leistungen für die Antragsmappe aus."
++           span.zeile-pfeil
++             "›"
++     div#ordnerEinstieg.ordner-einstieg
++       button#orFristNeu.btn.ghost
++         "Frist eintragen"
++     div#ordnerUnten
++       div#setHaushalte.vg-gruppe.vg-unten
++         div.vg-kopf
++           h3#vgH.vh tabindex="-1"
++             "Gespeicherte Vorgänge"
++         ul.vg-liste
++           li.vg-plus-li
++             button#vgPlus.vg-plus.vg-zeile aria-expanded="false"
++               span.vg-kreis
++                 "+"
++               span.vg-txt
++                 b
++                   "Neuen Vorgang anlegen"
++         p#vgMsg.msg role="status"
++     details#kwAus.kw-aus.kw-import [versteckt]
++     details#kwImport.kw-import [zu]
++       summary data-t="kw.imp.h.rs"
++         "Von Ratsuchenden bekommen"
++       p.small data-t="kw.imp.t.rs"
++         "Hat dir eine ratsuchende Person ihren Vorgang als SoLo-Datei oder QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Vorgang, nichts wird überschrieben."
++       div.btns
++         button#kwDatei.btn.ghost data-t="kw.imp.datei"
++           "SoLo-Datei öffnen"
++         button#kwScan.btn.ghost data-t="kw.imp.scan" [versteckt]
++       input#kwDateiEin [versteckt]
++       input#kwFotoEin [versteckt]
++       p#kwImpMsg.msg role="status"
++       div#kwImpBox [versteckt]
++   div#ordnerFristen.unterseite data-seite="fristen" [versteckt]
++   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+=== ber 2: Vorgang Familie A
+@@ 39 -0 +2
++           button#vgGSperrenEins.chip aria-expanded="false"
++             "Mit PIN sperren"
+@@ 48 -0 +14
++           "„Familie A“ ist geöffnet."
++         div#vgAngebot.karte-hinweis.vg-angebot role="group"
++           p
++             b#vgAngebotH
++               "Alte Vorgänge automatisch löschen?"
++           p.small
++             "SoLo kann Vorgänge löschen, die lange nicht geändert wurden. Weniger gespeicherte Daten sind sicherer. Später änderbar unter Einstellungen → Sicherheit und Daten."
++           div.btns
++             button.btn data-tage="90"
++               "90 Tage nach der letzten Änderung"
++             button.btn.ghost data-tage="30"
++               "30 Tage nach der letzten Änderung"
++             button#vgAngebotNein.btn.ghost
++               "Nein, behalten"
+=== ber 3: zwei Vorgänge mit je einer Frist
+@@ 7 -1 +64
+-     div#ordnerNaechst [versteckt]
++     div#ordnerNaechst
++       button#or-fristen.bald.or-naechst
++         span.or-naechst-txt
++           span.or-naechst-k
++             "Als Nächstes"
++           b.or-naechst-titel
++             "Zahlen bis (Vermieter)"
++           span.or-naechst-d
++             "Bis Mi., 16.12.2026 (noch 2 Tage)"
++           span.zeile-st
++             "Vorgang: Familie B"
++         span.zeile-pfeil
++           "›"
++     div#setHaushalte.vg-gruppe
++       div.vg-kopf
++         h3#vgH tabindex="-1"
++           "Gespeicherte Vorgänge"
++         button#vgBearb.chip aria-pressed="false"
++           "Bearbeiten"
++       ul.vg-liste
++         li
++           button.vg-zeile data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
++             span.vg-kreis
++               "FA"
++             span.vg-txt
++               b
++                 "Familie A"
++               span.vg-st
++                 "Zuletzt geändert am 14.12.2026"
++             span.zeile-pfeil
++               "›"
++         li.vg-offen
++           div.vg-zeile aria-current="true" data-vg-name="Familie B" data-vg-id="6d0da6781680"
++             span.vg-kreis
++               "FB"
++             span.vg-txt
++               b
++                 "Familie B"
++               span.vg-st
++                 "geöffnet"
++             span.vg-haken
++               "✓"
++         li.vg-plus-li
++           button#vgPlus.vg-plus.vg-zeile aria-expanded="false"
++             span.vg-kreis
++               "+"
++             span.vg-txt
++               b
++                 "Neuen Vorgang anlegen"
++       p#vgMsg.msg role="status"
++         "„Familie B“ ist geöffnet."
++       div#vgAngebot.karte-hinweis.vg-angebot role="group"
++         p
++           b#vgAngebotH
++             "Alte Vorgänge automatisch löschen?"
++         p.small
++           "SoLo kann Vorgänge löschen, die lange nicht geändert wurden. Weniger gespeicherte Daten sind sicherer. Später änderbar unter Einstellungen → Sicherheit und Daten."
++         div.btns
++           button.btn data-tage="90"
++             "90 Tage nach der letzten Änderung"
++           button.btn.ghost data-tage="30"
++             "30 Tage nach der letzten Änderung"
++           button#vgAngebotNein.btn.ghost
++             "Nein, behalten"
+@@ 9 -1 +2
+-     h3#orInhaltH.or-h [versteckt]
++     h3#orInhaltH.or-h
++       "Gespeichert für Familie B"
+@@ 18 -1 +1
+-               "Keine offene Frist"
++               "Alle Fristen (1)"
+@@ 35 -29 +0
+-       div#setHaushalte.vg-gruppe.vg-unten
+-         div.vg-kopf
+-           h3#vgH.vh tabindex="-1"
+-             "Gespeicherte Vorgänge"
+-           button#vgGSperrenEins.chip aria-expanded="false"
+-             "Mit PIN sperren"
+-         ul.vg-liste
+-           li.vg-plus-li
+-             button#vgPlus.vg-plus.vg-zeile aria-expanded="false"
+-               span.vg-kreis
+-                 "+"
+-               span.vg-txt
+-                 b
+-                   "Neuen Vorgang anlegen"
+-         p#vgMsg.msg role="status"
+-           "„Familie A“ ist geöffnet."
+-         div#vgAngebot.karte-hinweis.vg-angebot role="group"
+-           p
+-             b#vgAngebotH
+-               "Alte Vorgänge automatisch löschen?"
+-           p.small
+-             "SoLo kann Vorgänge löschen, die lange nicht geändert wurden. Weniger gespeicherte Daten sind sicherer. Später änderbar unter Einstellungen → Sicherheit und Daten."
+-           div.btns
+-             button.btn data-tage="90"
+-               "90 Tage nach der letzten Änderung"
+-             button.btn.ghost data-tage="30"
+-               "30 Tage nach der letzten Änderung"
+-             button#vgAngebotNein.btn.ghost
+-               "Nein, behalten"
+=== ber 4: Hinweis beim Öffnen über alle Vorgänge
+@@ 1 -114 +12
+- section#v-ordner.ansicht
+-   div#ordnerHaupt
+-     h2#h-ordner.ans-h tabindex="-1" data-t="nav.ordner"
+-       "Mein Ordner"
+-     p#ordnerUnter.muted.or-unter.small data-t="ordner.unter"
+-       "Fristen, Anträge und Unterlagen"
+-     div#ordnerNaechst
+-       button#or-fristen.bald.or-naechst
+-         span.or-naechst-txt
+-           span.or-naechst-k
+-             "Als Nächstes"
+-           b.or-naechst-titel
+-             "Zahlen bis (Vermieter)"
+-           span.or-naechst-d
+-             "Bis Mi., 16.12.2026 (noch 2 Tage)"
+-           span.zeile-st
+-             "Vorgang: Familie B"
+-         span.zeile-pfeil
+-           "›"
+-     div#setHaushalte.vg-gruppe
+-       div.vg-kopf
+-         h3#vgH tabindex="-1"
+-           "Gespeicherte Vorgänge"
+-         button#vgBearb.chip aria-pressed="false"
+-           "Bearbeiten"
+-       ul.vg-liste
+-         li
+-           button.vg-zeile data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
+-             span.vg-kreis
+-               "FA"
+-             span.vg-txt
+-               b
+-                 "Familie A"
+-               span.vg-st
+-                 "Zuletzt geändert am 14.12.2026"
+-             span.zeile-pfeil
+-               "›"
+-         li.vg-offen
+-           div.vg-zeile aria-current="true" data-vg-name="Familie B" data-vg-id="6d0da6781680"
+-             span.vg-kreis
+-               "FB"
+-             span.vg-txt
+-               b
+-                 "Familie B"
+-               span.vg-st
+-                 "geöffnet"
+-             span.vg-haken
+-               "✓"
+-         li.vg-plus-li
+-           button#vgPlus.vg-plus.vg-zeile aria-expanded="false"
+-             span.vg-kreis
+-               "+"
+-             span.vg-txt
+-               b
+-                 "Neuen Vorgang anlegen"
+-       p#vgMsg.msg role="status"
+-         "„Familie B“ ist geöffnet."
+-       div#vgAngebot.karte-hinweis.vg-angebot role="group"
+-         p
+-           b#vgAngebotH
+-             "Alte Vorgänge automatisch löschen?"
+-         p.small
+-           "SoLo kann Vorgänge löschen, die lange nicht geändert wurden. Weniger gespeicherte Daten sind sicherer. Später änderbar unter Einstellungen → Sicherheit und Daten."
+-         div.btns
+-           button.btn data-tage="90"
+-             "90 Tage nach der letzten Änderung"
+-           button.btn.ghost data-tage="30"
+-             "30 Tage nach der letzten Änderung"
+-           button#vgAngebotNein.btn.ghost
+-             "Nein, behalten"
+-     div#kwHerkunft.kw-herkunft.notice role="note" [versteckt]
+-     h3#orInhaltH.or-h
+-       "Gespeichert für Familie B"
+-     ul#ordnerKarten.zeilen
+-       li
+-         button#or-fristliste.zeile
+-           span.zeile-sym
+-           span.zeile-txt
+-             b
+-               "Fristen"
+-             span.zeile-st
+-               "Alle Fristen (1)"
+-           span.zeile-pfeil
+-             "›"
+-       li
+-         button#or-antraege.zeile
+-           span.zeile-sym
+-           span.zeile-txt
+-             b
+-               "Meine Anträge"
+-             span.zeile-st
+-               "Noch keine Anträge. Wähle nach dem Check Leistungen für die Antragsmappe aus."
+-           span.zeile-pfeil
+-             "›"
+-     div#ordnerEinstieg.ordner-einstieg
+-       button#orFristNeu.btn.ghost
+-         "Frist eintragen"
+-     div#ordnerUnten
+-     details#kwAus.kw-aus.kw-import [versteckt]
+-     details#kwImport.kw-import [zu]
+-       summary data-t="kw.imp.h.rs"
+-         "Von Ratsuchenden bekommen"
+-       p.small data-t="kw.imp.t.rs"
+-         "Hat dir eine ratsuchende Person ihren Vorgang als SoLo-Datei oder QR-Code gegeben? Hier öffnen. Es entsteht ein neuer Vorgang, nichts wird überschrieben."
+-       div.btns
+-         button#kwDatei.btn.ghost data-t="kw.imp.datei"
+-           "SoLo-Datei öffnen"
+-         button#kwScan.btn.ghost data-t="kw.imp.scan" [versteckt]
+-       input#kwDateiEin [versteckt]
+-       input#kwFotoEin [versteckt]
+-       p#kwImpMsg.msg role="status"
+-       div#kwImpBox [versteckt]
+-   div#ordnerFristen.unterseite data-seite="fristen" [versteckt]
+-   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++ div#friStart.bald.fri-start role="status" data-art="hinweis"
++   p.fri-start-t
++     "Frist: Zahlen bis (Vermieter) – bis Mi., 16.12.2026 (noch 2 Tage)."
++   p.small
++     "Vorgang: Familie B"
++   div.btns
++     button.btn.klein
++       "Erledigt"
++     button.btn.ghost.klein
++       "Später erinnern"
++     button.btn.ghost.klein
++       "Ansehen"
+=== ber 5: Ansehen öffnet den Vorgang mit der Liste
+@@ 1 -12 +53
+- div#friStart.bald.fri-start role="status" data-art="hinweis"
+-   p.fri-start-t
+-     "Frist: Zahlen bis (Vermieter) – bis Mi., 16.12.2026 (noch 2 Tage)."
+-   p.small
+-     "Vorgang: Familie B"
+-   div.btns
+-     button.btn.klein
+-       "Erledigt"
+-     button.btn.ghost.klein
+-       "Später erinnern"
+-     button.btn.ghost.klein
+-       "Ansehen"
++ section#v-ordner.ansicht
++   div#ordnerHaupt [versteckt]
++   div#ordnerFristen.unterseite data-seite="fristen"
++     div.nav-kopf.pa-zeile
++       button.linkbtn.pa-zur.us-zurueck data-nav-zurueck=""
++         span.nav-pfeil
++           "←"
++         span data-t="nav.zurueck"
++           "Zurück"
++     h2#friH.ans-h tabindex="-1" data-t="fri.h"
++       "Fristen"
++     p#friMsg.msg role="status"
++     div#friListe
++       article#fri-05123aa7.fri-e
++         h3.fri-titel data-eingabe=""
++           "Zahlen bis (Vermieter)"
++         p.fri-bis
++           b
++             "Bis Mi., 16.12.2026 (noch 2 Tage)"
++           span.ja.pill
++             "Fest"
++           span.fri-wort-t.muted.small
++             "Dieses Datum steht so im Brief."
++         p.small
++           "So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
++         details.fri-det.mehr [zu]
++           summary
++             "So wurde gerechnet"
++           p
++             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
++         div.btns
++           button.btn.klein
++             "Erledigt"
++           button.btn.ghost.klein
++             "Datum ändern"
++           button.fri-weg.linkbtn
++             "Entfernen"
++       details.fri-eigen.mehr.mehr-block [zu]
++         summary
++           "Eigene Frist eintragen"
++         form.fri-form
++           label
++             "Worum geht es?"
++           input#friEigenTitel =""
++           label
++             "Bis wann?"
++           input#friEigenBis =""
++           button.btn.klein
++             "Speichern"
++           p.msg role="status"
++       p.fri-push-webhinweis.muted.small
++         "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
++   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+=== ber 6: Vorgangsliste
+@@ 1 -17 +12
+- section#v-ordner.ansicht
+-   div#ordnerHaupt [versteckt]
+-   div#ordnerFristen.unterseite data-seite="fristen"
+-     div.nav-kopf.pa-zeile
+-       button.linkbtn.pa-zur.us-zurueck data-nav-zurueck=""
+-         span.nav-pfeil
+-           "←"
+-         span data-t="nav.zurueck"
+-           "Zurück"
+-     h2#friH.ans-h tabindex="-1" data-t="fri.h"
+-       "Fristen"
+-     p#friMsg.msg role="status"
+-     div#friListe
+-       article#fri-05123aa7.fri-e
+-         h3.fri-titel data-eingabe=""
+-           "Zahlen bis (Vermieter)"
+-         p.fri-bis
++ div#setHaushalte.vg-gruppe
++   div.vg-kopf
++     h3#vgH tabindex="-1"
++       "Gespeicherte Vorgänge"
++     button#vgBearb.chip aria-pressed="false"
++       "Bearbeiten"
++   ul.vg-liste
++     li
++       button.vg-zeile data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
++         span.vg-kreis
++           "FA"
++         span.vg-txt
+@@ 19 -35 +37
+-             "Bis Mi., 16.12.2026 (noch 2 Tage)"
+-           span.ja.pill
+-             "Fest"
+-           span.fri-wort-t.muted.small
+-             "Dieses Datum steht so im Brief."
+-         p.small
+-           "So steht es im Brief. Kannst du nicht zahlen, frag vorher nach Raten oder Stundung."
+-         details.fri-det.mehr [zu]
+-           summary
+-             "So wurde gerechnet"
+-           p
+-             "Der Brief nennt diesen Tag. Die App verschiebt ihn nicht."
+-         div.btns
+-           button.btn.klein
+-             "Erledigt"
+-           button.btn.ghost.klein
+-             "Datum ändern"
+-           button.fri-weg.linkbtn
+-             "Entfernen"
+-       details.fri-eigen.mehr.mehr-block [zu]
+-         summary
+-           "Eigene Frist eintragen"
+-         form.fri-form
+-           label
+-             "Worum geht es?"
+-           input#friEigenTitel =""
+-           label
+-             "Bis wann?"
+-           input#friEigenBis =""
+-           button.btn.klein
+-             "Speichern"
+-           p.msg role="status"
+-       p.fri-push-webhinweis.muted.small
+-         "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
+-   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++             "Familie A"
++           span.vg-st
++             "Zuletzt geändert am 14.12.2026"
++         span.zeile-pfeil
++           "›"
++     li.vg-offen
++       div.vg-zeile aria-current="true" data-vg-name="Familie B" data-vg-id="6d0da6781680"
++         span.vg-kreis
++           "FB"
++         span.vg-txt
++           b
++             "Familie B"
++           span.vg-st
++             "geöffnet"
++         span.vg-haken
++           "✓"
++     li.vg-plus-li
++       button#vgPlus.vg-plus.vg-zeile aria-expanded="false"
++         span.vg-kreis
++           "+"
++         span.vg-txt
++           b
++             "Neuen Vorgang anlegen"
++   p#vgMsg.msg role="status"
++   div#vgAngebot.karte-hinweis.vg-angebot role="group"
++     p
++       b#vgAngebotH
++         "Alte Vorgänge automatisch löschen?"
++     p.small
++       "SoLo kann Vorgänge löschen, die lange nicht geändert wurden. Weniger gespeicherte Daten sind sicherer. Später änderbar unter Einstellungen → Sicherheit und Daten."
++     div.btns
++       button.btn data-tage="90"
++         "90 Tage nach der letzten Änderung"
++       button.btn.ghost data-tage="30"
++         "30 Tage nach der letzten Änderung"
++       button#vgAngebotNein.btn.ghost
++         "Nein, behalten"
+=== ber 7: Vorgänge bearbeiten
+@@ 5 -2 +2
+-     button#vgBearb.chip aria-pressed="false"
+-       "Bearbeiten"
++     button#vgBearb.chip aria-pressed="true"
++       "Fertig"
+@@ 19 -0 +9
++       div.btns
++         button.chip aria-label="Umbenennen: Familie A"
++           "Umbenennen"
++         button.chip aria-label="Kopie zum Ausprobieren: Familie A"
++           "Kopie zum Ausprobieren"
++         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A"
++           "Mit PIN sperren"
++         button.chip.vg-weg aria-label="Löschen: Familie A"
++           "Löschen"
+@@ 30 -0 +9
++       div.btns
++         button.chip aria-label="Umbenennen: Familie B"
++           "Umbenennen"
++         button.chip aria-label="Kopie zum Ausprobieren: Familie B"
++           "Kopie zum Ausprobieren"
++         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie B"
++           "Mit PIN sperren"
++         button.chip.vg-weg aria-label="Löschen: Familie B"
++           "Löschen"
+=== ber 8: Vorgang gelöscht
+@@ 1 -1 +1
+- div#setHaushalte.vg-gruppe
++ div#setHaushalte.vg-gruppe.vg-unten
+@@ 3 -1 +1
+-     h3#vgH tabindex="-1"
++     h3#vgH.vh tabindex="-1"
+@@ 5 -2 +2
+-     button#vgBearb.chip aria-pressed="true"
+-       "Fertig"
++     button#vgGSperrenEins.chip aria-expanded="false"
++       "Mit PIN sperren"
+@@ 8 -40 +0
+-     li
+-       button.vg-zeile data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
+-         span.vg-kreis
+-           "FA"
+-         span.vg-txt
+-           b
+-             "Familie A"
+-           span.vg-st
+-             "Zuletzt geändert am 14.12.2026"
+-         span.zeile-pfeil
+-           "›"
+-       div.btns
+-         button.chip aria-label="Umbenennen: Familie A"
+-           "Umbenennen"
+-         button.chip aria-label="Kopie zum Ausprobieren: Familie A"
+-           "Kopie zum Ausprobieren"
+-         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A"
+-           "Mit PIN sperren"
+-         button.chip.vg-weg aria-label="Löschen: Familie A"
+-           "Löschen"
+-     li.vg-offen
+-       div.vg-zeile aria-current="true" data-vg-name="Familie B" data-vg-id="6d0da6781680"
+-         span.vg-kreis
+-           "FB"
+-         span.vg-txt
+-           b
+-             "Familie B"
+-           span.vg-st
+-             "geöffnet"
+-         span.vg-haken
+-           "✓"
+-       div.btns
+-         button.chip aria-label="Umbenennen: Familie B"
+-           "Umbenennen"
+-         button.chip aria-label="Kopie zum Ausprobieren: Familie B"
+-           "Kopie zum Ausprobieren"
+-         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie B"
+-           "Mit PIN sperren"
+-         button.chip.vg-weg aria-label="Löschen: Familie B"
+-           "Löschen"
+@@ 69 -0 +5
++ div#undoBar.undo
++   span#undoText
++     "„Familie A“ ist gelöscht."
++   button#undoBtn data-t="clear.undo"
++     "Rückgängig"
+=== ber 9: Löschen rückgängig
+@@ 1 -1 +1
+- div#setHaushalte.vg-gruppe.vg-unten
++ div#setHaushalte.vg-gruppe
+@@ 3 -1 +1
+-     h3#vgH.vh tabindex="-1"
++     h3#vgH tabindex="-1"
+@@ 5 -2 +2
+-     button#vgGSperrenEins.chip aria-expanded="false"
+-       "Mit PIN sperren"
++     button#vgBearb.chip aria-pressed="false"
++       "Bearbeiten"
+@@ 8 -0 +22
++     li
++       button.vg-zeile data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
++         span.vg-kreis
++           "FA"
++         span.vg-txt
++           b
++             "Familie A"
++           span.vg-st
++             "Zuletzt geändert am 14.12.2026"
++         span.zeile-pfeil
++           "›"
++     li.vg-offen
++       div.vg-zeile aria-current="true" data-vg-name="Familie B" data-vg-id="6d0da6781680"
++         span.vg-kreis
++           "FB"
++         span.vg-txt
++           b
++             "Familie B"
++           span.vg-st
++             "geöffnet"
++         span.vg-haken
++           "✓"
+@@ 29 -5 +0
+- div#undoBar.undo
+-   span#undoText
+-     "„Familie A“ ist gelöscht."
+-   button#undoBtn data-t="clear.undo"
+-     "Rückgängig"

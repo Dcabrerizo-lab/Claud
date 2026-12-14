@@ -5034,6 +5034,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "or-kette-bild",
+   "bereich": "Bedienung",
+   "pruefung": "„Mein Ordner“ modulweit mit festem Bild je Schritt (SoLo Start): Fristen-Hinweis beim Öffnen, Karte „Als Nächstes“, Liste mit Worten und Rechenweg, Erledigt/Später/Datum ändern/Entfernen mit Rückgängig, eigene Frist und Dublette, erledigte zurückholen, Sprachwechsel mit Textschlüsseln, Neuladen; Beratung: Vorgänge anlegen, Fristen je Vorgang, Hinweis über alle Vorgänge, Ansehen, Löschen mit Rückgängig; gespeicherte Daten im Bild",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Oberfläche von src/fristen.js und src/vorgaenge.js lief, Ergebnis nur stichprobenartig geprüft",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-bild-ordner.js#kette-bild-ordner"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
