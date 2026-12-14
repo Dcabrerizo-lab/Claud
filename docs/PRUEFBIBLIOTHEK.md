@@ -109,6 +109,12 @@ Auftrag David: Qualitätstor Punkte 3 und 9 (CLAUDE.md). Alles läuft auf GitHub
 **Teil (c) Bescheid-Prüfung** ist scharf (`WARTET_AUF_KETTE_BESCHEID = false`, seit `claude/kette-bescheid` zusammengeführt ist): ein Fund ist rot.
 **Überlebende Mutation abarbeiten:** Ablauf-Test ergänzen, der genau diesen Fehler merkt (oder als gleichwertig begründen, z. B. reine Ausgabe in der Konsole); jeder Fund wird Test + Katalogeintrag.
 
+**Seit 14.12.2026 (Issue #357):**
+- Testsatz: neben `test-kette-*`, `test-weitergabe-*`, Zufallsreisen und Grundregeln auch die Oberflächen-Tests genau dieser Module (`test-fristen-dom`, `test-vorgaenge-app`, `test-vorgang-pin-dom`, `test-vorgang-wechsel-dom`, `test-klient-dom`, `test-gespraech-dom`, `test-profi-dom`, `test-statistik-dom`, `test-ansicht-ratsuchende`, `test-ansicht-rs-leck`) und die schnellen Modultests `test-fristen`, `test-fristen-sprachneutral`, `test-vorgaenge`, `test-vorgang-pin`.
+- Ein roter Test wird **allein bestätigt** (ohne Last). Ist er dann grün, war er nur wackelig (feste Wartezeiten) und zählt nicht als „entdeckt“; der Grundlauf bricht deshalb auch nicht mehr grundlos ab.
+- **Gleichwertige Fehler** stehen mit Begründung in `tools/mutation-ablaeufe-gleichwertig.json` (Datei, Zeilentext statt Zeilennummer, Fehlerart, Nr. der Stelle in der Zeile). Sie werden nicht gezogen. Veraltete Einträge meldet das Werkzeug.
+- Lokal nachstellen ohne Stunden Rechenzeit: `MUT_NUR="src/fristen.js:723:18" MUT_TESTS=test-kette-fristen.js MUT_PARALLEL=2 node tools/mutation-ablaeufe.js` (Spalte aus `MUT_LISTE=1`, nur die genannten Tests). Volle Läufe nur auf GitHub (Actions → „Mutationstest Abläufe“).
+
 ## Qualitätstor Optik und Technik: WebKit/Firefox, Layout-Wächter, ältere Android-Handys (13.12.2026)
 
 Qualitätstor Punkte 7, 8 und 13 (CLAUDE.md). Alle drei laufen kostenlos auf GitHub, **nicht** im Pflicht-Check (neu); bei Rot auf main bzw. sonntags ein Issue.

@@ -156,7 +156,7 @@
    "id": "rr-mutation",
    "bereich": "Rechnen/Recht",
    "pruefung": "Eingebaute Rechenfehler werden von den Tests gefunden (Mutationstest)",
-   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); schwer.yml",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); schwer.yml; Mutation-Job baut alle drei Fassungen (14.12.2026, Lauf 49205109922 war rot: dist/solo-start.html fehlte)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
@@ -4016,11 +4016,17 @@
    "id": "qt-mutation-ablaeufe",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden (Ziel über 90 %)",
-   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck",
+   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck. Testsatz seit 14.12.2026 (Issue #357): Ketten- und Weitergabe-Tests, Zufallsreisen, Grundregeln, Oberflächen-Tests der sechs Module, schnelle Modultests von Fristen/Vorgängen; rote Tests werden allein bestätigt (wackelige Tests zählen nicht); gleichwertige Fehler nur mit Begründung in tools/mutation-ablaeufe-gleichwertig.json",
    "art": "teilweise",
    "risiko": "hoch",
    "test": [
-    "workflow:mutation-ablaeufe.yml#mutation"
+    "workflow:mutation-ablaeufe.yml#mutation",
+    "test/test-kette-widerspruch.js",
+    "test/test-kette-fristen.js",
+    "test/test-weitergabe-schema.js",
+    "test/test-kette-klient.js",
+    "test/test-kette-monatsfrist.js",
+    "test/test-kette-tresor.js"
    ],
    "fassungen": [
     "voll",

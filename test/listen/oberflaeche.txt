@@ -77,6 +77,13 @@ node test/test-kette-einkommen.js
 node test/test-ansicht-ratsuchende.js
 node test/test-ansicht-rs-leck.js
 node test/test-weitergabe-teile.js
+# Mutationstest Abläufe (Issue #357, 14.12.2026): Schreiben, Fristen, Weitergabe-Prüfung, Klient, Frist-Kasten, Speicher der Vorgänge
+node test/test-kette-widerspruch.js
+node test/test-kette-fristen.js
+node test/test-weitergabe-schema.js
+node test/test-kette-klient.js
+node test/test-kette-monatsfrist.js
+node test/test-kette-tresor.js
 node test/test-kette-start.js
 node test/test-kette-brief-felder.js
 node test/test-pflege-start.js start
