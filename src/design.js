@@ -1,6 +1,8 @@
 // Design „Stil 4 – weich und übersichtlich“ (Standard seit 14.12.2026, Entscheidung David; vorher Testdesign zum Zuschalten).
 // Setzt in SoLo immer die Klasse html.design-weich (Farben, Rundungen, Aufbau in template.html, Abschnitt „Stil 4“). Der frühere Schalter
-// „Neues Design testen“ und ?design= entfallen; ein gespeicherter Wert „lotse-design“ aus der Testzeit wird beim Start gelöscht.
+// „Neues Design testen“ und ?design= entfallen (das Testdesign war nie veröffentlicht, es gibt nichts aufzuräumen).
+// Die Stil-4-Bausteine stehen in der Vorlage mit „hidden“ (so bleiben sie in SoLo Pflege & Rente ohne dieses Modul aus); zeigen() gibt sie frei,
+// die Stilregeln entscheiden dann, wo sie erscheinen.
 // SoLo Pflege & Rente (nicht ausgeliefert) bekommt dieses Modul nicht (scripts/build.js) und bleibt im bisherigen Aussehen.
 // Startseite: Kopf „Hallo“ mit Hilfe und Zahnrad (#dwStart), Kacheln = bestehende Startknöpfe (#goLeistungen, #goBriefe, #goPflege) plus
 // „Nächste Frist“ (#dwFrist, nur mit offener Frist) und „Antrag ausfüllen“ (#dwAntrag). Keine Regeln, keine Daten, nichts wird gespeichert.
@@ -16,7 +18,6 @@
 var Design = (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  function aufraeumen() { try { localStorage.removeItem('lotse-design'); } catch (e) { /* ohne Speicher */ } }
 
   // Nächste offene Frist des geöffneten Vorgangs (src/fristen.js FristenOrdner.stand(); Texte schon in der aktuellen Sprache). Nur mit Frist sichtbar.
   function frist() {
@@ -121,8 +122,9 @@ var Design = (function () {
     });
   }
 
+  function zeigen() { ['dwStart', 'dwZahnradW', 'navSuche', 'navFristen', 'navStat', 'dwMarke'].forEach(function (id) { var e = $(id); if (e) e.hidden = false; }); }
   function init() {
-    aufraeumen();
+    zeigen();
     frist();
     // Frist-Kachel bei jeder Änderung der Fristen und sofort beim Vorgangswechsel neu (nie eine Frist des vorigen Vorgangs zeigen)
     if (typeof FristenOrdner !== 'undefined' && FristenOrdner.beobachten) FristenOrdner.beobachten(frist);

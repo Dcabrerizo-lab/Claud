@@ -29,7 +29,7 @@ setTimeout(() => {
     w.__solo.lang('de');
     const kachel = $('goAusziehen');
     check('[az-oberflaeche] Startkachel da', !!kachel && /Ich ziehe aus/.test(kachel.textContent) && /Checklisten, Geld, Hilfen/.test(kachel.textContent), kachel && kachel.textContent);
-    check('[az-oberflaeche] 5 Kacheln auf der Startseite', d.querySelectorAll('.start-raster > .sk').length === 5 /* Hauptkachel + 4 */);
+    check('[az-oberflaeche] 7 Kacheln auf der Startseite (Stil 4: Check, Frist, Brief, Pflege, Antrag, Geld, Ausziehen)', d.querySelectorAll('.start-raster > .sk').length === 7 && !!d.getElementById('goAusziehen'));
     klick(w, kachel);
     check('[az-oberflaeche] Bereich offen', !$('v-ausziehen').hidden && w.location.hash === '#ausziehen');
     const k = d.querySelectorAll('#azInhalt .az-k');

@@ -96,9 +96,9 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
   // ---------- Standard: immer Stil 4, alter Testwert wird gelöscht ----------
   {
     const A = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse-design': 'aus' }); await bereit(A); await warte(50);
-    check('[design-weich] Standard: Klasse design-weich immer gesetzt (auch mit altem Testwert „aus“), Testwert gelöscht, kein Schalter', weich(A) && !('lotse-design' in A.mem) && !A.$('designBtn'));
+    check('[design-weich] Standard: Klasse design-weich immer gesetzt (auch mit altem Testwert „aus“), kein Schalter, Bausteine freigegeben', weich(A) && !A.$('designBtn') && !A.$('dwStart').hidden && !A.$('navSuche').hidden);
     const B = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de' }, '?design=aus'); await bereit(B); await warte(50);
-    check('[design-weich] Standard: ?design=aus wirkt nicht mehr', weich(B) && !('lotse-design' in B.mem));
+    check('[design-weich] Standard: ?design=aus wirkt nicht mehr', weich(B));
     check('[design-weich] keine Skriptfehler (Standard)', !A.errors.length && !B.errors.length, A.errors.concat(B.errors));
     A.w.close(); B.w.close();
   }

@@ -1953,7 +1953,7 @@
   .dw-kopf .hilfe-knopf { border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; }
   .dw-zahnrad { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); cursor: pointer; }
   .dw-zahnrad svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-  html.design-weich .start-raster { grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; max-width: none; }
+  html.design-weich .start-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 16px; max-width: none; }
   html.design-weich .start-raster > .sk { grid-column: auto; min-height: 128px; justify-content: flex-start; gap: 8px; padding: 16px; border-radius: 24px; box-shadow: none; background: var(--dw-bg); color: var(--dw-ink); }
   html.design-weich .start-raster > .sk[hidden] { display: none; }
   @media (hover: hover) { html.design-weich .start-raster > .sk:hover { filter: brightness(.97); } }
@@ -1995,7 +1995,7 @@
     html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"] { display: none; }
     html.design-weich:not(.ber-an) .app[data-ansicht="start"] > .shell, html.design-weich:not(.ber-an) .app[data-ansicht="start"] > .appnav { max-width: 1000px; }
     .dw-kopf { margin-top: 20px; }
-    html.design-weich .start-raster { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+    html.design-weich .start-raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
     html.design-weich .start-raster .sk-haupt { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 24px; padding: 28px 32px; }
     html.design-weich .sk-haupt .sk-txt b { font-size: var(--fs-xxl); }
     html.design-weich .start-raster > .sk-frist { order: 9; }
@@ -2074,7 +2074,7 @@
       <button type="button" class="su-lupe-knopf" id="suLupe" data-t-aria="su.suchen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <button type="button" class="hilfe-knopf" id="hilfeKnopf"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
       <!-- Stil 4 (src/design.js): Zahnrad neben Hilfe auf jeder Seite, auch in Antragsmappe und Ausfüllhilfe; nur mit html.design-weich -->
-      <button type="button" class="dw-zahnrad dw-zahnrad-w" id="dwZahnradW" data-t-aria="nav.einst"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button type="button" class="dw-zahnrad dw-zahnrad-w" id="dwZahnradW" data-t-aria="nav.einst" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <!-- Erststart: einmal für jeden Einstieg (gleich welche Kachel), bis „Verstanden“. Nach dem ersten Wechsel der Ansicht auf Unterseiten
          nur noch eine Zeile (Klasse first-kurz, src/app.js firstKurz; Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 4) -->
@@ -2089,7 +2089,7 @@
       <div id="bwStart" class="bw-start" hidden></div>
       <h2 id="h-start" class="ans-h gruss" data-t="home.gruss"></h2>
       <!-- Kopf der Startseite (Stil 4, src/design.js; nie im Beratungsmodus): „Hallo“, Hilfe und Zahnrad (Einstellungen) oben rechts -->
-      <div class="dw-start" id="dwStart">
+      <div class="dw-start" id="dwStart" hidden>
         <div class="dw-kopf">
           <h2 class="dw-hallo" data-t="dw.hallo"></h2>
           <button type="button" class="hilfe-knopf" id="dwHilfe"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
@@ -3104,14 +3104,14 @@
     </section>
   </div>
   <nav class="appnav" id="appnav" aria-label="SoLo">
-    <span class="dw-marke" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="30" fill="#0f6b5c"/><path d="M30 26h40a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H50L36 82V70h-6a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="#fffaf3"/><path d="M37 48l9 9 18-18" fill="none" stroke="#ff7a59" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>SoLo</span>
+    <span class="dw-marke" id="dwMarke" aria-hidden="true" hidden><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="30" fill="#0f6b5c"/><path d="M30 26h40a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H50L36 82V70h-6a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="#fffaf3"/><path d="M37 48l9 9 18-18" fill="none" stroke="#ff7a59" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>SoLo</span>
     <button type="button" data-ansicht="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="nav.start"></span><span class="nav-ber" data-t="bw.h"></span></button>
     <button type="button" data-ansicht="ordner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg><span data-t="nav.ordner"></span></button>
     <!-- Stil 4 (src/design.js): Suche in der Leiste, Marke links (PC). Beratungsmodus am PC (Skizze A): „Fristen“ (Fallliste nur mit Frist) und
          „Statistik“ (nur wenn eingeschaltet); beide nur mit html.ber-an sichtbar (CSS), ohne Lizenz nie -->
-    <button type="button" class="nav-fristen" id="navFristen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="fri.h"></span></button>
-    <button type="button" class="nav-suche" id="navSuche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-t="su.suchen"></span></button>
-    <button type="button" class="nav-stat" id="navStat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="bw.kz.stat"></span></button>
+    <button type="button" class="nav-fristen" id="navFristen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="fri.h"></span></button>
+    <button type="button" class="nav-suche" id="navSuche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-t="su.suchen"></span></button>
+    <button type="button" class="nav-stat" id="navStat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="bw.kz.stat"></span></button>
     <button type="button" data-ansicht="einst"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span data-t="nav.einst"></span></button>
     <!-- Hilfe im Menü links (nur PC im Beratungsmodus, CSS html.ber-an); sonst Hilfe oben rechts -->
     <button type="button" class="nav-hilfe" id="navHilfe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span data-t="hilfe.knopf"></span></button>
