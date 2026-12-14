@@ -196,6 +196,8 @@
   "pb.f.personen": "Personen im Haushalt",
   "pb.wg.lohn.h": "Lohn: SoLo weiß nicht, ob du Lohn-Steuer zahlst. Die Wohngeld-Stelle zieht 10 % für Steuern nur ab, wenn du wahrscheinlich Steuern zahlst (§ 16 WoGG). SoLo rechnet mit 20 % (Kranken-, Pflege- und Renten-Versicherung). 30 % passt auch. Vergleiche das bitte mit dem Bescheid.",
   "pb.wg.person.h": "Eine Person hat mehrere Einkommen: Der Abzug gilt für die Person, nicht für jedes Einkommen. SoLo weiß nicht, ob die Person Steuern und Beiträge zahlt. Ein Beispiel: Lohn und Alters-Rente. Dann oft nur 10 %. SoLo rechnet mit dem kleinsten Abzug. Jeder Abzug bis zum größten passt auch.",
-  "pb.wg.waisen.h": "Waisen-Rente: Meist sind Kinder in der Familie mit-versichert. Sie zahlen keine Beiträge. SoLo rechnet mit 0 %. 10 % passt auch. Vergleiche das bitte mit dem Bescheid.",
-  "pb.wg.rente.h": "Rente: SoLo weiß nicht, ob du Steuern zahlst. SoLo rechnet mit 10 % (Kranken- und Pflege-Versicherung). 20 % passt auch. Vergleiche das bitte mit dem Bescheid."
+  "pb.wg.waisen.h": "Waisen-Rente: Bis zu einem bestimmten Alter zahlt man davon keine Beiträge. Das gilt für die Kranken- und Pflege-Versicherung (§ 237 SGB V). Die Alters-Grenze steht in § 10 Abs. 2 SGB V. SoLo rechnet mit 0 %. 10 % passt auch. Bitte mit dem Bescheid vergleichen.",
+  "pb.wg.rente.h": "Rente: SoLo weiß nicht, ob du Steuern zahlst. SoLo rechnet mit 10 % (Kranken- und Pflege-Versicherung). 20 % passt auch. Vergleiche das bitte mit dem Bescheid.",
+  "pb.jahr.h": "SoLo kennt nicht alle Beträge für diesen Bescheid. SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Darum heißt ein Unterschied hier nur: bitte prüfen.",
+  "pb.frage.jahr": "Welche Beträge galten in der Zeit vom Bescheid? SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027."
 }

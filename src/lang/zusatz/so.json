@@ -282,6 +282,8 @@
   "pb.f.personen": "Dadka qoyska",
   "pb.wg.lohn.h": "Mushaar: SoLo ma oga inaad bixiso canshuurta mushaarka. Xafiiska kaalmada guriga (Wohngeldstelle) wuxuu ka jaraa 10 % canshuurta kaliya haddii ay u badan tahay inaad canshuur bixin doonto (§ 16 WoGG). SoLo wuxuu ku xisaabiyaa 20 % (caymiska caafimaadka, daryeelka iyo hawlgabka) wuxuuna 30 % sidoo kale u arkaa mid ku habboon. Fadlan la barbardhig go’aanka.",
   "pb.wg.person.h": "Dakhliyo badan oo qof keliya: jarista go’an waxay quseysaa qofka, ma aha dakhli kasta. SoLo ma oga in qofku bixiyo canshuur iyo lacag caymis (tusaale mushaar iyo hawlgab da’eed: badanaa 10 % kaliya). SoLo wuxuu ku xisaabiyaa jarista ugu yar wuxuuna jaris kasta ilaa ugu weyn u arkaa mid ku habboon.",
-  "pb.wg.waisen.h": "Hawlgabka agoonta: carruurtu badanaa waxay ku jiraan caymiska qoyska mana bixiyaan lacag caymis. SoLo wuxuu ku xisaabiyaa 0 % wuxuuna 10 % sidoo kale u arkaa mid ku habboon. Fadlan la barbardhig go’aanka.",
-  "pb.wg.rente.h": "Hawlgab: SoLo ma oga inaad canshuur bixiso. SoLo wuxuu ku xisaabiyaa 10 % (caymiska caafimaadka iyo daryeelka) wuxuuna 20 % sidoo kale u arkaa mid ku habboon. Fadlan la barbardhig go’aanka."
+  "pb.wg.waisen.h": "Hawlgabka agoonta: ilaa xadka da’da ee § 10 Abs. 2 SGB V lagama bixiyo lacag caymis caafimaad iyo daryeel (§ 237 SGB V). SoLo wuxuu ku xisaabiyaa 0 % wuxuuna 10 % sidoo kale u arkaa mid ku habboon. Fadlan la barbardhig go’aanka.",
+  "pb.wg.rente.h": "Hawlgab: SoLo ma oga inaad canshuur bixiso. SoLo wuxuu ku xisaabiyaa 10 % (caymiska caafimaadka iyo daryeelka) wuxuuna 20 % sidoo kale u arkaa mid ku habboon. Fadlan la barbardhig go’aanka.",
+  "pb.jahr.h": "SoLo ma yaqaan si hubaal ah dhammaan lacagaha go’aankan: wuxuu yaqaan kaliya go’aannada Febraayo 2026 ilaa Diseembar 2027. Sidaas darteed farqiyadu waxay kaliya ka dhigan yihiin “fadlan hubi”.",
+  "pb.frage.jahr": "Lacagahee ayaa khuseeyay muddada go’aanka? SoLo wuxuu si hubaal ah u yaqaan kaliya go’aannada Febraayo 2026 ilaa Diseembar 2027."
 }

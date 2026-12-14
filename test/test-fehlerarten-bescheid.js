@@ -241,7 +241,7 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     // 603 € + 30 % von 520–900 € = 717 € frei ≥ 700 € netto → 0 € (§ 11b Abs. 2b, Abs. 3 Satz 4)
     check('[fa-einkommensart] Grundsicherungsgeld Azubi 900/700: 0 € angerechnet stimmt (Stufe 20 % entfällt, 30 % bleibt)', STIMMT.test(e), e.slice(0, 400)); }
   { const A = await jcFall(Object.assign({}, AZ, { gebJahr: 1990 }), 240); const e = A.txt('bs-erg');
-    check('[fa-einkommensart] Gegenprobe Azubi über 25: normaler Freibetrag (240 €) stimmt, kein Hinweis § 11b Abs. 2b', STIMMT.test(e) && !/11b Abs\. 2b/.test(e), e.slice(0, 400)); }
+    check('[fa-einkommensart] Gegenprobe Azubi über 25: normaler Freibetrag (240 €) stimmt, kein Hinweis § 11b Abs. 2b', STIMMT.test(e) && !A.$('bs-erg').querySelector('[data-t="pb.bs.2b"]'), e.slice(0, 400)); }
   { const s = Object.assign({}, AZ); delete s.gebJahr; const A = await jcFall(s, 240); const e = A.txt('bs-erg');
     check('[fa-einkommensart] Azubi ohne Geburtsjahr: erst das Alter (kein Betrag)', /Alter von Person 1/.test(e) && !BETRAG.test(e), e.slice(0, 300)); }
   { // ohne Angabe zur Ausbildung, unter 25 (Zeile selbst eingetragen): normaler Freibetrag ist nur „bitte prüfen“, nie „stimmt“
@@ -319,7 +319,7 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
       wg: () => W.pruefe({ personen: 2, stufe: 3, bruttokalt: 600, mitglieder: [{ art: 'lohn', brutto: 620, abzug: 0, abzugOffen: true, minijob: true }], bescheid: { einkommen: 500, wohngeld: 300 } }, RU),
       kiz: (datum) => K.pruefe({ datum, eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 16, eigenes: 620 }], wohnkosten: 900, bescheid: { einkommen: 1022, kiz: 250 } }, RU)
     };
-    for (const [name, f] of Object.entries(F)) for (const datum of ['2026-03-15', '2026-11-20', '2027-03-15']) {
+    for (const [name, f] of Object.entries(F)) for (const datum of ['2025-06-15', '2026-01-15', '2026-03-15', '2026-11-20', '2027-03-15', '2027-12-15']) {
       const a = kurzR(amTag(A, '2026-12-10', () => f(datum))), b = kurzR(amTag(A, '2027-06-10', () => f(datum)));
       check(`[fa-jahreswechsel] ${name}: Bescheid vom ${datum} – Ergebnis am 10.12.2026 und am 10.06.2027 gleich`, a === b, [a, b]);
     }
@@ -327,9 +327,30 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     const f603 = RU.sgb2Freibetrag2b(1000, false, RR.minijob), f633 = RU.sgb2Freibetrag2b(1000, false, RR.minijob2027);
     const ein = (datum, eink, heute) => amTag(A, heute, () => S.pruefe({ datum, personen: [{ rolle: 'erw', alter: 20, ausb: 'ja', brutto: 1000, netto: 800 }], miete: { tatsaechlich: 400, heizung: 50 }, bescheid: { regel: RR.regelbedarf.alleinstehend, einkommen: eink } }, RU).posten.find((p) => p.key === 'einkommen'));
     check('[fa-jahreswechsel] Bescheid Januar 2026 (603 €), geprüft 2027: passt (Fund Fable: vorher „höchstens 23 €“)', ein('2026-01-10', 800 - f603, '2027-02-01').wirkung === 'passt', ein('2026-01-10', 800 - f603, '2027-02-01'));
-    check('[fa-jahreswechsel] Bescheid Januar 2026: Bescheid mit 633 € (2027er Wert) ist zu wenig angerechnet (zu viel Geld, keine Entwarnung als Grund)', ein('2026-01-10', 800 - f633, '2027-02-01').wirkung === 'zuViel');
+    // Fable-Nachprüfung: vor 02/2026 kein sicheres Urteil (2025 galten andere Werte); ab 02/2027 auch 603 € (rückwirkende Festsetzung für 2026)
+    check('[fa-jahreswechsel] Bescheid Januar 2026, anderer Wert → nie zu wenig/zu viel (innerhalb der Spanne passt, sonst „bitte prüfen“)', ['passt', 'pruefen'].includes(ein('2026-01-10', 800 - f633, '2027-02-01').wirkung) && ein('2026-01-10', 300, '2027-02-01').wirkung === 'pruefen' && ein('2026-01-10', 5, '2027-02-01').wirkung === 'pruefen');
+    check('[fa-jahreswechsel] Bescheid Juni 2025 (2025er Grenze 556 €) → nur „bitte prüfen“', ein('2025-06-10', 800 - Math.min(800, RU.sgb2Freibetrag2b(1000, false, 556)), '2026-12-10').wirkung !== 'zuWenig' && ein('2025-06-10', 300, '2026-12-10').wirkung === 'pruefen');
     check('[fa-jahreswechsel] Bescheid März 2027 (633 €), geprüft 2026: passt', ein('2027-03-01', 800 - f633, '2026-12-10').wirkung === 'passt');
-    check('[fa-jahreswechsel] Bescheid März 2027: Rechnung mit 603 € ist dann „zu wenig“ mit Grund', ein('2027-03-01', 800 - f603, '2026-12-10').wirkung === 'zuWenig');
+    check('[fa-jahreswechsel] Bescheid März 2027 mit 603 € (rückwirkend für 2026): passt (Fable-Nachprüfung, vorher „zu wenig“)', ein('2027-03-01', 800 - f603, '2026-12-10').wirkung === 'passt');
+    check('[fa-jahreswechsel] Bescheid Dezember 2027: 603 € und 633 € passen', ein('2027-12-01', 800 - f603, '2027-12-10').wirkung === 'passt' && ein('2027-12-01', 800 - f633, '2026-12-10').wirkung === 'passt');
+    check('[fa-jahreswechsel] Bescheid 2028 → nur „bitte prüfen“', ein('2028-03-01', 300, '2026-12-10').wirkung === 'pruefen');
+    // Alle vier Prüfungen: Bescheid 06/2025 und 01/2026 mit verfälschten Feldern → keine sichere Abweichung, kein „zu wenig im Monat“, Kennung jahrUnsicher
+    const ALLE = {
+      Grundsicherungsgeld: (datum) => S.pruefe({ datum, personen: [{ rolle: 'erw', alter: 40, brutto: 900, netto: 700 }, { rolle: 'kind', alter: 5 }], miete: { tatsaechlich: 500, heizung: 60 }, bescheid: { regel: 700, kindergeld: 300, einkommen: 600, zahlbetrag: 400 } }, RU),
+      'Grundsicherung im Alter': (datum) => G.pruefe({ datum, personen: [{ renteNetto: 900 }], miete: { tatsaechlich: 400, heizung: 60 }, bescheid: { regel: 400, einkommen: 1100, zahlbetrag: 50 } }, RU),
+      Wohngeld: (datum) => W.pruefe({ datum, personen: 2, stufe: 3, bruttokalt: 600, mitglieder: [{ art: 'lohn', brutto: 1600, abzug: 30 }], bescheid: { einkommen: 1500, wohngeld: 20 } }, RU),
+      Kinderzuschlag: (datum) => K.pruefe({ datum, eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 5 }], wohnkosten: 900, bescheid: { einkommen: 1300, kiz: 50 } }, RU)
+    };
+    for (const [name, f] of Object.entries(ALLE)) {
+      for (const datum of ['2025-06-15', '2026-01-15']) {
+        const r = f(datum);
+        check(`[fa-jahreswechsel] ${name}: Bescheid vom ${datum} (Werte unbekannt) → nur „bitte prüfen“, kein „zu wenig im Monat“, keine Begründung aus Zahlen`, r.jahrUnsicher === true && !r.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') && r.posten.some((p) => p.wirkung === 'pruefen') && !r.zuWenigImMonat && !r.gruende.some((g) => g.frageRs === 'jahr'), r.posten.map((p) => [p.key, p.wirkung]));
+      }
+      for (const datum of ['2026-06-15', '2027-03-15', '2027-12-15']) {
+        const r = f(datum);
+        check(`[fa-jahreswechsel] ${name}: Bescheid vom ${datum} (bekannter Zeitraum) → Abweichungen sicher erkannt`, !r.jahrUnsicher && r.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel'), r.posten.map((p) => [p.key, p.wirkung]));
+      }
+    }
     check('[fa-jahreswechsel] Bescheid Juni 2026 (Monate 2026 und 2027): 603 € und 633 € passen', ein('2026-06-01', 800 - f603, '2027-02-01').wirkung === 'passt' && ein('2026-06-01', 800 - f633, '2026-07-01').wirkung === 'passt');
     // Kindergeld: Wert nach dem Bescheidzeitraum (2027er Wert nur, wenn verkündet; hier für den Test eingeschaltet)
     const RUk = Object.assign({}, RU, { RULES: Object.assign({}, RR, { estr2027: Object.assign({}, RR.estr2027, { verkuendet: true }) }) });
@@ -340,9 +361,12 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     const B = starte(html); await warte(30); B.w.__solo.set(Object.assign({}, AZ, { ek1Brutto: 1000, ek1Netto: 800 })); B.oeffne('jc'); await warte(10);
     B.setze('bs-b-regel', RR.regelbedarf.alleinstehend); B.setze('bs-b-eink', Math.round((800 - f603) * 100) / 100);
     B.setze('bs-datum', '2027-03-01');
-    check('[fa-jahreswechsel] Oberfläche: Datum 03/2027, Bescheid mit 603 € → weicht ab (Datum wird verwendet)', /weicht/.test(B.txt('bs-erg')), B.txt('bs-erg').slice(0, 300));
-    B.setze('bs-datum', '2026-02-01');
-    check('[fa-jahreswechsel] Oberfläche: Datum 02/2026 → stimmt', STIMMT.test(B.txt('bs-erg')), B.txt('bs-erg').slice(0, 300));
+    check('[fa-jahreswechsel] Oberfläche: Datum 03/2027, Bescheid mit 603 € → stimmt (Spanne)', STIMMT.test(B.txt('bs-erg')), B.txt('bs-erg').slice(0, 300));
+    B.setze('bs-b-eink', 300); B.setze('bs-datum', '2026-06-01');
+    check('[fa-jahreswechsel] Oberfläche: Datum 06/2026, zu viel angerechnet → weicht ab, kein Jahreshinweis', /weicht/.test(B.txt('bs-erg')) && !B.$('bs-erg').querySelector('.pp-jahr'), B.txt('bs-erg').slice(0, 300));
+    B.setze('bs-datum', '2025-06-01');
+    const ej = B.txt('bs-erg');
+    check('[fa-jahreswechsel] Oberfläche: Datum 06/2025 → Hinweis „kennt SoLo nicht alle Beträge sicher“ und Frage, Datum löst Neuberechnung aus', /nicht alle Beträge sicher/.test(ej) && /Welche Beträge galten im Zeitraum des Bescheids/.test(ej), ej.slice(0, 500));
     // Quelltext: keine Bescheid-Prüfung entscheidet einen Jahreswert nach new Date() ohne Bescheiddatum
     const quelle = (f) => fs.readFileSync(path.join(__dirname, '..', 'erweiterungen', f), 'utf8');
     ['bescheid-sgb2.js', 'bescheid-gsa.js', 'bescheid-wg.js', 'bescheid-kiz.js'].forEach((f) => {
@@ -403,6 +427,7 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     const F = await wgFall({ kids: 1, kidsU6: 1, kidsAlter: true, ek1Art: 'lohn', ek1Brutto: 1500, ek1Netto: 1150, waisen: 200 });
     const zw = F.zeilen.find((z) => z.art === 'waisen');
     check('[fa-waisen] Waisenrente aus dem Check als Zeile „Waisenrente“, 0 % offen, Hinweis', !!zw && zw.abzug === 0 && zw.offen && vis(F.A.$('wg-waisen-hinweis')), F.zeilen);
+    check('[fa-waisen] Hinweis nennt § 237 SGB V und die Altersgrenze nach § 10 Abs. 2 SGB V (nicht „Familienversicherung“)', /§ 237 SGB V/.test(F.A.txt('wg-waisen-hinweis')) && /§ 10 Abs\. 2 SGB V/.test(F.A.txt('wg-waisen-hinweis')) && !/mitversichert|Familienversicherung/.test(F.A.txt('wg-waisen-hinweis')));
     const amtW = (abW) => {
       const e = { personen: +F.A.$('wg-n').value, stufe: 3, alleinerziehend: F.A.$('wg-ae').checked, bruttokalt: +F.A.$('wg-kalt').value, mitglieder: F.zeilen.map((z) => ({ art: z.art, brutto: z.brutto, abzug: z.art === 'waisen' ? abW : 20 })) };
       const r = F.A.w.eval('BescheidWG').rechne(e, R(F.A)); F.A.setze('wg-b-miete', r.miete); F.A.setze('wg-b-eink', r.einkommen); F.A.setze('wg-b-wg', r.wohngeld); return F.A.txt('wg-erg');
@@ -422,6 +447,12 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     const amtP = (ab) => { const e = { personen: 1, stufe: 3, bruttokalt: +F.A.$('wg-kalt').value, mitglieder: z.map((x) => ({ art: x.art, brutto: x.brutto, abzug: ab })) }; const r = F.A.w.eval('BescheidWG').rechne(e, R(F.A)); F.A.setze('wg-b-miete', r.miete); F.A.setze('wg-b-eink', r.einkommen); F.A.setze('wg-b-wg', r.wohngeld); return F.A.txt('wg-erg'); };
     for (const ab of [10, 20, 30]) check(`[fa-abzug-person] Bescheid mit ${ab} % auf beide Einkommen → stimmt`, STIMMT.test(amtP(ab)), amtP(ab).slice(0, 300));
     check('[fa-abzug-person] Gegenprobe 0 % → weicht ab', /weicht/.test(amtP(0)));
+    // Lohn und Arbeitslosengeld derselben Person (Fable-Nachprüfung, optional): gemeinsame Spanne 0–30 %
+    const L = await wgFall({ ek1Art: 'lohn', ek1Brutto: 1800, ek1Netto: 1350, ek1bArt: 'alg', ek1bBetrag: 300 });
+    const zl = [...L.A.$('wg-mitglieder').children].map((tr) => ({ art: tr.querySelector('select').value, abzug: +tr.querySelectorAll('select')[1].value, bis: tr.dataset.abzugBis, brutto: +tr.querySelector('input').value }));
+    check('[fa-abzug-person] Lohn + Arbeitslosengeld einer Person: gemeinsam 0 % bis 30 %', zl.length === 2 && zl.every((x) => x.abzug === 0 && x.bis === '30'), zl);
+    const amtL = (ab) => { const e = { personen: 1, stufe: 3, bruttokalt: +L.A.$('wg-kalt').value, mitglieder: zl.map((x) => ({ art: x.art, brutto: x.brutto, abzug: ab })) }; const r = L.A.w.eval('BescheidWG').rechne(e, R(L.A)); L.A.setze('wg-b-miete', r.miete); L.A.setze('wg-b-eink', r.einkommen); L.A.setze('wg-b-wg', r.wohngeld); return L.A.txt('wg-erg'); };
+    for (const ab of [20, 30]) check(`[fa-abzug-person] Lohn + Arbeitslosengeld, Bescheid ${ab} % auf beides → stimmt`, STIMMT.test(amtL(ab)), amtL(ab).slice(0, 300));
   }
   // [fa-texte-sprachen] neue Texte in allen Sprachen, Einfach und Sie
   {

@@ -21,6 +21,19 @@ const BescheidGSA = (function () {
 
   // e = { personen: [{ mzG, renteNetto, renteBrutto (gesetzliche Rente vor Kranken- und Pflegeversicherung, für § 82a), grundrente33, zusatzRente, lohnNetto, lohnBrutto (freiwillig, § 82 Abs. 3), sonstiges, versicherungen }], warmwasserDezentral,
   //       miete: { tatsaechlich, heizung }, bescheid: { regel, mehrG, mehrWW, kdu, einkommen, zahlbetrag } }
+  // Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (Fable-Nachprüfung PR #366): SoLo kennt die Jahreswerte (Minijob-Grenze, Kindergeld,
+  // Regelbedarfe, Wohngeld-Tabellen …) sicher nur für Bescheide von Februar 2026 bis Dezember 2027 (Bescheide können Monate davor oder danach
+  // rückwirkend festsetzen). Liegt das Datum des Bescheids außerhalb, gibt es keine sichere Abweichung: zu wenig/zu viel wird „bitte prüfen“.
+  function zeitUnsicher(datum) {
+    const d = /^(\d{4})-(\d{2})/.exec(String(datum || '')); if (!d) return false;
+    const t = +d[1] + (+d[2] - 1) / 12; return t < 2026 + 1 / 12 - 1e-6 || t >= 2028;
+  }
+  function zeitVorbehalt(res, datum) {
+    if (!zeitUnsicher(datum)) return res;
+    res.posten.forEach((p) => { if (p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'jahr', fragen: ['Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.'] }); });
+    res.zuWenigImMonat = 0; res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)); res.jahrUnsicher = true;
+    return res;
+  }
   function pruefe(e, Rules) {
     const R = Rules.RULES, ps = (e.personen || []).filter(Boolean).slice(0, 2);
     const n = Math.max(1, ps.length);
@@ -128,7 +141,7 @@ const BescheidGSA = (function () {
       zuWenigImMonat: zp && zp.wirkung === 'zuWenig' ? zp.diff : c2(posten.filter((p) => p.wirkung === 'zuWenig' && p.key !== 'zahlbetrag').reduce((s, p) => s + p.diff, 0)),
       grenzen: 'Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus.' + (ohneBrutto ? ' Grundrenten-Freibetrag aus der Netto-Rente gerechnet, weil die Bruttorente fehlt; mit der Bruttorente kann er etwas höher sein (§ 82a SGB XII).' : '') };
     if (!leer(b.zahlbetrag)) res.zahlbetrag = { bescheid: z(b.zahlbetrag), erwartet: zahl, diff: c2(zahl - z(b.zahlbetrag)) };
-    return res;
+    return zeitVorbehalt(res, e.datum);
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }

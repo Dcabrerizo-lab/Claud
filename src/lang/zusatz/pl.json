@@ -282,6 +282,8 @@
   "pb.f.personen": "Osoby w gospodarstwie domowym",
   "pb.wg.lohn.h": "Wynagrodzenie: SoLo nie wie, czy płacisz podatek od wynagrodzenia. Urząd dodatku mieszkaniowego (Wohngeldstelle) odlicza 10 % na podatki tylko wtedy, gdy prawdopodobnie płacisz podatki (§ 16 WoGG). SoLo liczy z 20 % (ubezpieczenie zdrowotne, pielęgnacyjne i emerytalne) i uznaje również 30 % za pasujące. Proszę porównać z decyzją.",
   "pb.wg.person.h": "Kilka dochodów jednej osoby: ryczałtowe odliczenie dotyczy osoby, a nie każdego dochodu. SoLo nie wie, czy osoba płaci podatki i składki (np. wynagrodzenie obok emerytury: często tylko 10 %). SoLo liczy z najmniejszym odliczeniem i uznaje za pasujące każde odliczenie aż do największego.",
-  "pb.wg.waisen.h": "Renta sieroca: dzieci są zwykle ubezpieczone rodzinnie i nie płacą składek. SoLo liczy z 0 % i uznaje również 10 % za pasujące. Proszę porównać z decyzją.",
-  "pb.wg.rente.h": "Emerytura: SoLo nie wie, czy płacisz podatki. SoLo liczy z 10 % (ubezpieczenie zdrowotne i pielęgnacyjne) i uznaje również 20 % za pasujące. Proszę porównać z decyzją."
+  "pb.wg.waisen.h": "Renta sieroca: do granicy wieku z § 10 Abs. 2 SGB V nie płaci się od niej składek na ubezpieczenie zdrowotne i pielęgnacyjne (§ 237 SGB V). SoLo liczy z 0 % i uznaje również 10 % za pasujące. Proszę porównać z decyzją.",
+  "pb.wg.rente.h": "Emerytura: SoLo nie wie, czy płacisz podatki. SoLo liczy z 10 % (ubezpieczenie zdrowotne i pielęgnacyjne) i uznaje również 20 % za pasujące. Proszę porównać z decyzją.",
+  "pb.jahr.h": "Dla tej decyzji SoLo nie zna na pewno wszystkich kwot: zna je tylko dla decyzji od lutego 2026 do grudnia 2027. Różnice oznaczają więc tylko „proszę sprawdzić”.",
+  "pb.frage.jahr": "Jakie kwoty obowiązywały w okresie decyzji? SoLo zna je na pewno tylko dla decyzji od lutego 2026 do grudnia 2027."
 }

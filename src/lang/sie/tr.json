@@ -710,6 +710,6 @@
   "pb.f.einkBs": "Kişilerin geliri (kimsenin geliri yoksa 0 girin)",
   "pb.f.einkWg": "Hanedeki gelir (kimsenin geliri yoksa „sadece nafaka / gelir yok“ seçin)",
   "pb.wg.lohn.h": "Ücret: SoLo ücret vergisi ödeyip ödemediğinizi bilmiyor. Konut yardımı dairesi (Wohngeldstelle) vergiler için %10’u yalnızca muhtemelen vergi ödüyorsanız düşer (§ 16 WoGG). SoLo %20 ile hesaplar (sağlık, bakım ve emeklilik sigortası) ve %30’u da uygun kabul eder. Lütfen kararla karşılaştırın.",
-  "pb.wg.waisen.h": "Yetim aylığı: Çocuklar çoğunlukla aile sigortasından yararlanır ve prim ödemez. SoLo %0 ile hesaplar ve %10’u da uygun kabul eder. Lütfen kararla karşılaştırın.",
+  "pb.wg.waisen.h": "Yetim aylığı: § 10 Abs. 2 SGB V’deki yaş sınırına kadar bundan sağlık ve bakım sigortası primi ödenmez (§ 237 SGB V). SoLo %0 ile hesaplar ve %10’u da uygun kabul eder. Lütfen kararla karşılaştırın.",
   "pb.wg.rente.h": "Emekli aylığı: SoLo vergi ödeyip ödemediğinizi bilmiyor. SoLo %10 ile hesaplar (sağlık ve bakım sigortası) ve %20’yi de uygun kabul eder. Lütfen kararla karşılaştırın."
 }

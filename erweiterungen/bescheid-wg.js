@@ -32,7 +32,8 @@ const BescheidWG = (function () {
   function werbung(m, R, hoch) {
     if (m.werbung != null && m.werbung !== '') return Math.min(z(m.werbung), z(m.brutto));
     if (m.minijob && !hoch) return 0;
-    // Waisenrente: Rente nach § 22 Nr. 1 EStG, Pauschbetrag wie Rente (§ 9a Satz 1 Nr. 3 EStG; Fable PR #366)
+    // Waisenrente: Rente nach § 22 Nr. 1 EStG, Werbungskosten-Pauschbetrag wie Rente (§ 9a Satz 1 Nr. 3 EStG; Fable PR #366). Pauschalabzug
+    // vorbelegt 0 %, weil bis zur Altersgrenze des § 10 Abs. 2 SGB V beitragsfrei (§ 237 SGB V; Fable-Nachprüfung)
     const p = m.art === 'lohn' ? R.wgWerbung.lohn / 12 : m.art === 'rente' || m.art === 'rente33' || m.art === 'waisen' ? R.wgWerbung.rente / 12 : 0;
     return Math.min(p, z(m.brutto));
   }
@@ -111,6 +112,19 @@ const BescheidWG = (function () {
   }
 
   // e = { ...f, bescheid: { miete, einkommen, wohngeld, bruttokalt } } (Beträge im Monat; bruttokalt = im Bescheid angesetzte Miete ohne Heizung)
+  // Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (Fable-Nachprüfung PR #366): SoLo kennt die Jahreswerte (Minijob-Grenze, Kindergeld,
+  // Regelbedarfe, Wohngeld-Tabellen …) sicher nur für Bescheide von Februar 2026 bis Dezember 2027 (Bescheide können Monate davor oder danach
+  // rückwirkend festsetzen). Liegt das Datum des Bescheids außerhalb, gibt es keine sichere Abweichung: zu wenig/zu viel wird „bitte prüfen“.
+  function zeitUnsicher(datum) {
+    const d = /^(\d{4})-(\d{2})/.exec(String(datum || '')); if (!d) return false;
+    const t = +d[1] + (+d[2] - 1) / 12; return t < 2026 + 1 / 12 - 1e-6 || t >= 2028;
+  }
+  function zeitVorbehalt(res, datum) {
+    if (!zeitUnsicher(datum)) return res;
+    res.posten.forEach((p) => { if (p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'jahr', fragen: ['Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.'] }); });
+    res.zuWenigImMonat = 0; res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)); res.jahrUnsicher = true;
+    return res;
+  }
   function pruefe(e, Rules) {
     const r = rechne(e, Rules), b = e.bescheid || {};
     // Offener Elterngeld-Freibetrag: vorsichtig mit dem kleineren gerechnet (nie zu viel versprechen); passt der Bescheid zur Variante mit dem
@@ -162,8 +176,8 @@ const BescheidWG = (function () {
       if (alt != null && p.erwartetAlt == null && Math.abs(alt - p.erwartet) > TOL) p.erwartetAlt = alt;
     });
     const gesamt = posten.find((p) => p.key === 'wohngeld');
-    return { rechnung: r, posten, gruende: posten.filter((p) => p.grund), zuWenigImMonat: gesamt && gesamt.wirkung === 'zuWenig' ? gesamt.diff : 0,
-      grenzen: 'Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind).' };
+    return zeitVorbehalt({ rechnung: r, posten, gruende: posten.filter((p) => p.grund), zuWenigImMonat: gesamt && gesamt.wirkung === 'zuWenig' ? gesamt.diff : 0,
+      grenzen: 'Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind).' }, e.datum);
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }

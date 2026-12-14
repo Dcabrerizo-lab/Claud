@@ -282,6 +282,8 @@
   "pb.f.personen": "Persons in the household",
   "pb.wg.lohn.h": "Wages: SoLo does not know whether you pay income tax. The housing benefit office (Wohngeldstelle) deducts 10 % for taxes only if you are expected to pay taxes (§ 16 WoGG). SoLo calculates with 20 % (health, long-term care and pension insurance) and also treats 30 % as matching. Please compare with the decision.",
   "pb.wg.person.h": "Several incomes of one person: The flat-rate deduction applies to the person, not to each income. SoLo does not know whether the person pays taxes and contributions (for example wages alongside an old-age pension: often only 10 %). SoLo calculates with the smallest deduction and treats every deduction up to the largest as matching.",
-  "pb.wg.waisen.h": "Orphan's pension: Children are usually covered by family insurance and pay no contributions. SoLo calculates with 0 % and also treats 10 % as matching. Please compare with the decision.",
-  "pb.wg.rente.h": "Pension: SoLo does not know whether you pay taxes. SoLo calculates with 10 % (health and long-term care insurance) and also treats 20 % as matching. Please compare with the decision."
+  "pb.wg.waisen.h": "Orphan's pension: Up to the age limit under § 10 Abs. 2 SGB V, no health or long-term care insurance contributions are payable on it (§ 237 SGB V). SoLo calculates with 0 % and also treats 10 % as matching. Please compare with the decision.",
+  "pb.wg.rente.h": "Pension: SoLo does not know whether you pay taxes. SoLo calculates with 10 % (health and long-term care insurance) and also treats 20 % as matching. Please compare with the decision.",
+  "pb.jahr.h": "SoLo does not know all amounts for this decision for certain: it knows them only for decisions from February 2026 to December 2027. Differences are therefore only “please check”.",
+  "pb.frage.jahr": "Which amounts applied in the period of the decision? SoLo knows them for certain only for decisions from February 2026 to December 2027."
 }

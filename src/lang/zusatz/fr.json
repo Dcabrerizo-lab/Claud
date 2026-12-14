@@ -282,6 +282,8 @@
   "pb.f.personen": "Personnes dans le ménage",
   "pb.wg.lohn.h": "Salaire : SoLo ne sait pas si tu paies l'impôt sur le salaire. Le service de l'allocation logement (Wohngeldstelle) ne déduit 10 % pour les impôts que si tu dois probablement payer des impôts (§ 16 WoGG). SoLo calcule avec 20 % (assurance maladie, dépendance et retraite) et considère aussi 30 % comme correct. Merci de comparer avec la décision.",
   "pb.wg.person.h": "Plusieurs revenus d'une même personne : l'abattement forfaitaire s'applique à la personne, pas à chaque revenu. SoLo ne sait pas si la personne paie des impôts et des cotisations (par exemple salaire et pension de vieillesse : souvent seulement 10 %). SoLo calcule avec le plus petit abattement et considère comme correct chaque abattement jusqu'au plus grand.",
-  "pb.wg.waisen.h": "Pension d'orphelin : les enfants sont le plus souvent couverts par l'assurance familiale et ne paient pas de cotisations. SoLo calcule avec 0 % et considère aussi 10 % comme correct. Merci de comparer avec la décision.",
-  "pb.wg.rente.h": "Pension : SoLo ne sait pas si tu paies des impôts. SoLo calcule avec 10 % (assurance maladie et dépendance) et considère aussi 20 % comme correct. Merci de comparer avec la décision."
+  "pb.wg.waisen.h": "Pension d'orphelin : jusqu'à la limite d'âge prévue au § 10 Abs. 2 SGB V, elle n'est pas soumise aux cotisations d'assurance maladie et dépendance (§ 237 SGB V). SoLo calcule avec 0 % et considère aussi 10 % comme correct. Merci de comparer avec la décision.",
+  "pb.wg.rente.h": "Pension : SoLo ne sait pas si tu paies des impôts. SoLo calcule avec 10 % (assurance maladie et dépendance) et considère aussi 20 % comme correct. Merci de comparer avec la décision.",
+  "pb.jahr.h": "Pour cette décision, SoLo ne connaît pas tous les montants avec certitude : il ne les connaît que pour les décisions de février 2026 à décembre 2027. Les différences sont donc seulement « à vérifier ».",
+  "pb.frage.jahr": "Quels montants s'appliquaient pendant la période de la décision ? SoLo ne les connaît avec certitude que pour les décisions de février 2026 à décembre 2027."
 }

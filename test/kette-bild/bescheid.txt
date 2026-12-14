@@ -535,7 +535,7 @@
 +     p.muted.small
 +       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 @@ 386 -6 +1
 -         input#bs-jc.pp-erkannt data-aus-brief="1" ="Jobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg"
 -         p#bs-jc-hk.pp-hk.small
@@ -611,7 +611,7 @@
 +   div#bs-ber.pp-ber
 +     label.vh data-t="pb.ber.label"
 +       "Liste für die Beratung"
-+     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Unterkunft und Heizung: im Bescheid 750,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.310,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 202,68 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 472,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 750,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Zahlbetrag im Monat: im Bescheid 1.272,68 €, allgemeine Rechnung 1.272,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
++     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Unterkunft und Heizung: im Bescheid 750,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.310,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 202,68 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 472,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 750,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Zahlbetrag im Monat: im Bescheid 1.272,68 €, allgemeine Rechnung 1.272,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 +     div.btns
 +       button#bs-ber-copy.btn
 +         "Text kopieren"
@@ -663,7 +663,7 @@
 -   div#bs-ber.pp-ber
 -     label.vh data-t="pb.ber.label"
 -       "Liste für die Beratung"
--     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Unterkunft und Heizung: im Bescheid 750,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.310,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 202,68 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 472,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 750,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Zahlbetrag im Monat: im Bescheid 1.272,68 €, allgemeine Rechnung 1.272,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
+-     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Unterkunft und Heizung: im Bescheid 750,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.310,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 202,68 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 472,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 750,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Zahlbetrag im Monat: im Bescheid 1.272,68 €, allgemeine Rechnung 1.272,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 -     div.btns
 -       button#bs-ber-copy.btn
 -         "Text kopieren"
@@ -685,7 +685,7 @@
 +   div#bs-ber.pp-ber
 +     label.vh data-t="pb.ber.label"
 +       "Liste für die Beratung"
-+     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Angerechnetes Einkommen: im Bescheid 552,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n2. Zahlbetrag im Monat: im Bescheid 1.292,68 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.310,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 202,68 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 552,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 850,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Miete mit Nebenkosten (ohne Heizung): im Bescheid 750,00 €, meine Angabe 750,00 € (§ 22 SGB II)\n7. Heizkosten: im Bescheid 100,00 €, meine Angabe 100,00 € (§ 22 SGB II)\n8. Zahlbetrag im Monat: im Bescheid 1.292,68 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
++     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Angerechnetes Einkommen: im Bescheid 552,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n2. Zahlbetrag im Monat: im Bescheid 1.292,68 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.310,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 202,68 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 552,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 850,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Miete mit Nebenkosten (ohne Heizung): im Bescheid 750,00 €, meine Angabe 750,00 € (§ 22 SGB II)\n7. Heizkosten: im Bescheid 100,00 €, meine Angabe 100,00 € (§ 22 SGB II)\n8. Zahlbetrag im Monat: im Bescheid 1.292,68 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 +     div.btns
 +       button#bs-ber-copy.btn
 +         "Text kopieren"
@@ -742,7 +742,7 @@
 -   div#bs-ber.pp-ber
 -     label.vh data-t="pb.ber.label"
 -       "Liste für die Beratung"
--     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Angerechnetes Einkommen: im Bescheid 552,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n2. Zahlbetrag im Monat: im Bescheid 1.292,68 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.310,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 202,68 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 552,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 850,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Miete mit Nebenkosten (ohne Heizung): im Bescheid 750,00 €, meine Angabe 750,00 € (§ 22 SGB II)\n7. Heizkosten: im Bescheid 100,00 €, meine Angabe 100,00 € (§ 22 SGB II)\n8. Zahlbetrag im Monat: im Bescheid 1.292,68 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
+-     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Angerechnetes Einkommen: im Bescheid 552,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n2. Zahlbetrag im Monat: im Bescheid 1.292,68 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.310,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 202,68 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 552,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 850,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Miete mit Nebenkosten (ohne Heizung): im Bescheid 750,00 €, meine Angabe 750,00 € (§ 22 SGB II)\n7. Heizkosten: im Bescheid 100,00 €, meine Angabe 100,00 € (§ 22 SGB II)\n8. Zahlbetrag im Monat: im Bescheid 1.292,68 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 -     div.btns
 -       button#bs-ber-copy.btn
 -         "Text kopieren"
@@ -764,7 +764,7 @@
 +   div#bs-ber.pp-ber
 +     label.vh data-t="pb.ber.label"
 +       "Liste für die Beratung"
-+     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Regelbedarfe: im Bescheid 1.250,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 0,00 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Zahlbetrag im Monat: im Bescheid 1.110,00 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.250,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 0,00 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 472,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 850,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Miete mit Nebenkosten (ohne Heizung): im Bescheid 750,00 €, meine Angabe 750,00 € (§ 22 SGB II)\n7. Heizkosten: im Bescheid 100,00 €, meine Angabe 100,00 € (§ 22 SGB II)\n8. Zahlbetrag im Monat: im Bescheid 1.110,00 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
++     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Regelbedarfe: im Bescheid 1.250,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 0,00 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Zahlbetrag im Monat: im Bescheid 1.110,00 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.250,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 0,00 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 472,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 850,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Miete mit Nebenkosten (ohne Heizung): im Bescheid 750,00 €, meine Angabe 750,00 € (§ 22 SGB II)\n7. Heizkosten: im Bescheid 100,00 €, meine Angabe 100,00 € (§ 22 SGB II)\n8. Zahlbetrag im Monat: im Bescheid 1.110,00 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 +     div.btns
 +       button#bs-ber-copy.btn
 +         "Text kopieren"
@@ -1132,7 +1132,7 @@
 -     p.muted.small
 -       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 -     p.muted.small
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
+-       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 -   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 -     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 -   div#bs-ber.pp-ber
@@ -1159,7 +1159,7 @@
 +   div.btns
 +     button#bs-ber-mach.btn.primary
 @@ 351 -66 +6
--     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Regelbedarfe: im Bescheid 1.250,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 0,00 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Zahlbetrag im Monat: im Bescheid 1.110,00 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.250,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 0,00 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 472,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 850,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Miete mit Nebenkosten (ohne Heizung): im Bescheid 750,00 €, meine Angabe 750,00 € (§ 22 SGB II)\n7. Heizkosten: im Bescheid 100,00 €, meine Angabe 100,00 € (§ 22 SGB II)\n8. Zahlbetrag im Monat: im Bescheid 1.110,00 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
+-     textarea#bs-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherungsgeld (Jobcenter), vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Regelbedarfe: im Bescheid 1.250,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 0,00 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Zahlbetrag im Monat: im Bescheid 1.110,00 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nAlle verglichenen Posten:\n\n1. Regelbedarfe: im Bescheid 1.250,00 €, allgemeine Rechnung 1.310,00 € (§ 20 SGB II, Regelbedarfsstufen)\n2. Mehrbedarf für Alleinerziehende: im Bescheid 0,00 €, allgemeine Rechnung 202,68 € (§ 21 Abs. 3 SGB II)\n3. Angerechnetes Einkommen: im Bescheid 472,00 €, allgemeine Rechnung 472,00 € (§§ 11, 11b SGB II)\n4. Angerechnetes Kindergeld: im Bescheid 518,00 €, allgemeine Rechnung 518,00 € (§ 11 Abs. 1 SGB II)\n5. Unterkunft und Heizung: im Bescheid 850,00 €, meine Angabe 850,00 € (§ 22 SGB II)\n6. Miete mit Nebenkosten (ohne Heizung): im Bescheid 750,00 €, meine Angabe 750,00 € (§ 22 SGB II)\n7. Heizkosten: im Bescheid 100,00 €, meine Angabe 100,00 € (§ 22 SGB II)\n8. Zahlbetrag im Monat: im Bescheid 1.110,00 €, allgemeine Rechnung 1.372,68 € (§§ 19, 20, 22 SGB II)\n\nNicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 -     div.btns
 -       button#bs-ber-copy.btn
 -         "Text kopieren"
@@ -1230,7 +1230,7 @@
 +   p.muted.small
 +     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +   p.muted.small
-+     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 === privat/Grundsicherungsgeld 7: bs-b-kdu + 1
 @@ 12 -1 +1
 -       "Im Bescheid: 1.251,00 €"
@@ -1621,7 +1621,7 @@
 -   p.muted.small
 -     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 -   p.muted.small
--     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
+-     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 +     ul.pb-liste
 +       li
@@ -1641,7 +1641,7 @@
 +     p.muted.small
 +       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 +     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +   div#bs-ber.pp-ber [versteckt]
@@ -2168,7 +2168,7 @@
 -     p.muted.small
 -       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 -     p.muted.small
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
+-       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
 @@ 339 -1 +1
@@ -6772,7 +6772,7 @@
 +     p.small
 +       "Zahlbetrag nach SoLo 1.372,68 €, im Bescheid 1.372,68 €."
 +     p.muted.small
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 @@ 383 -6 +1
 -         input#bs-jc.pp-erkannt data-aus-brief="1" ="Jobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg"
 -         p#bs-jc-hk.pp-hk.small
@@ -7610,7 +7610,7 @@
 -       "Zahlbetrag nach SoLo 1.372,68 €, im Bescheid 1.110,00 €. Dazu kommt möglicherweise der Sofortzuschlag für Kinder von 50,00 € (§ 72 SGB II), falls er nicht gesondert gezahlt wird."
 +       "Als alleinerziehende Person mit 2 minderjährigen Kindern steht ein Mehrbedarf von 202,68 € zu. Im Bescheid sind 0,00 € angesetzt."
 @@ 463 -56 +129
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
+-       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 -   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 -     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 -   div#bs-ber.pp-ber [versteckt]
@@ -7794,7 +7794,7 @@
 +   p.small
 +     "Zahlbetrag nach SoLo 1.372,68 €, im Bescheid 1.110,00 €. Dazu kommt möglicherweise der Sofortzuschlag für Kinder von 50,00 € (§ 72 SGB II), falls er nicht gesondert gezahlt wird."
 +   p.muted.small
-+     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 === profi/Grundsicherungsgeld 7: bs-b-kdu + 1
 @@ 6 -1 +1
 -       "Vermutlich 262,68 € im Monat zu wenig"
@@ -8469,8 +8469,8 @@
 -   p.small
 -     "Zahlbetrag nach SoLo 1.372,68 €, im Bescheid 1.110,00 €. Dazu kommt möglicherweise der Sofortzuschlag für Kinder von 50,00 € (§ 72 SGB II), falls er nicht gesondert gezahlt wird."
 -   p.muted.small
--     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
+-     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 +     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +   div#bs-ber.pp-ber [versteckt]
@@ -9098,7 +9098,7 @@
 -     p.small
 -       "Zahlbetrag nach SoLo 1.272,68 €, im Bescheid 1.272,68 €."
 -     p.muted.small
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
+-       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
 @@ 433 -1 +1
@@ -15428,7 +15428,7 @@
 +               "Auf der ersten Seite: der Betrag, der jeden Monat überwiesen wird."
 +   div#bs-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#bs-erg.card aria-live="polite"
-@@ 186 -57 +51
+@@ 186 -57 +65
 -     p
 -       span.big
 -         "Laut Abrechnung 790,89 € Nachzahlung"
@@ -15486,6 +15486,8 @@
 -                 "510,96 €"
 -               td
 -                 "–"
++     p.note.pp-jahr data-t="pb.jahr.h"
++       "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“."
 +     p.pb-h
 +       strong
 +         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -15497,6 +15499,8 @@
 +         "Im Bescheid: 1.250,00 €"
 +         "·"
 +         "Allgemeine Rechnung: 1.310,00 €"
++         span.pb-frage.small data-t="pb.frage.jahr"
++           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +       li
 +         strong
 +           "Mehrbedarf für Alleinerziehende"
@@ -15504,6 +15508,8 @@
 +         "Im Bescheid: 0,00 €"
 +         "·"
 +         "Allgemeine Rechnung: 202,68 €"
++         span.pb-frage.small data-t="pb.frage.jahr"
++           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +       li
 +         strong
 +           "Mehrbedarf für dezentrale Warmwasserbereitung"
@@ -15511,6 +15517,8 @@
 +         "Im Bescheid: 24,92 €"
 +         "·"
 +         "Allgemeine Rechnung: 0,00 €"
++         span.pb-frage.small data-t="pb.frage.jahr"
++           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +       li
 +         strong
 +           "Angerechnetes Einkommen"
@@ -15518,6 +15526,8 @@
 +         "Im Bescheid: 370,00 €"
 +         "·"
 +         "Allgemeine Rechnung: 472,00 €"
++         span.pb-frage.small data-t="pb.frage.jahr"
++           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +       li
 +         strong
 +           "Angerechnetes Kindergeld"
@@ -15525,6 +15535,8 @@
 +         "Im Bescheid: 250,00 €"
 +         "·"
 +         "Allgemeine Rechnung: 518,00 €"
++         span.pb-frage.small data-t="pb.frage.jahr"
++           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +       li
 +         strong
 +           "Zahlbetrag im Monat"
@@ -15532,6 +15544,8 @@
 +         "Im Bescheid: 1.644,92 €"
 +         "·"
 +         "Allgemeine Rechnung: 1.562,68 €"
++         span.pb-frage.small data-t="pb.frage.jahr"
++           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +     div.btns
 +       button#bs-ber-mach.btn.primary
 +         "Liste für die Beratung"
@@ -15541,7 +15555,7 @@
 -       "Nicht geprüft: ob einzelne Beträge zu hoch sind (Wirtschaftlichkeitsgebot), was im Mietvertrag vereinbart ist, Verbrauchswerte von Wasser und Heizung, andere Verteilerschlüssel als die Wohnfläche. Belege kann man beim Vermieter einsehen (§ 259 BGB)."
 +       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 @@ 247 -0 +1
 +   div#bs-ber.pp-ber [versteckt]
 @@ 249 -1 +1
@@ -15612,14 +15626,14 @@
 === privat Muster jc-buergergeld-nuernberg.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 429 -1 +2
+@@ 443 -1 +2
 -     p#bs-frist.small role="status"
 +     p#bs-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 13.03.2023 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 432 -1 +1
+@@ 446 -1 +1
 -     textarea#bs-wid-text readonly [versteckt]
 +     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 08.02.2023, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0000002\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 434 -2 +11
+@@ 448 -2 +11
 -       button#bs-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#bs-wid-copy.btn
@@ -15967,26 +15981,30 @@
 -   div#bs-erg.card aria-live="polite"
 +   div#ga-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#ga-erg.card aria-live="polite"
-@@ 344 -1 +1
+@@ 346 -1 +1
 -           "Regelbedarfe"
 +           "Angerechnetes Einkommen"
-@@ 346 -7 +0
+@@ 348 -9 +0
 -         "Im Bescheid: 1.250,00 €"
 -         "·"
 -         "Allgemeine Rechnung: 1.310,00 €"
+-         span.pb-frage.small data-t="pb.frage.jahr"
+-           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -       li
 -         strong
 -           "Mehrbedarf für Alleinerziehende"
 -         br
-@@ 355 -1 +1
+@@ 359 -1 +1
 -         "Allgemeine Rechnung: 202,68 €"
 +         "Allgemeine Rechnung: 518,50 €"
-@@ 358 -21 +0
+@@ 364 -27 +0
 -           "Mehrbedarf für dezentrale Warmwasserbereitung"
 -         br
 -         "Im Bescheid: 24,92 €"
 -         "·"
 -         "Allgemeine Rechnung: 0,00 €"
+-         span.pb-frage.small data-t="pb.frage.jahr"
+-           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -       li
 -         strong
 -           "Angerechnetes Einkommen"
@@ -15994,6 +16012,8 @@
 -         "Im Bescheid: 370,00 €"
 -         "·"
 -         "Allgemeine Rechnung: 472,00 €"
+-         span.pb-frage.small data-t="pb.frage.jahr"
+-           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -       li
 -         strong
 -           "Angerechnetes Kindergeld"
@@ -16001,61 +16021,63 @@
 -         "Im Bescheid: 250,00 €"
 -         "·"
 -         "Allgemeine Rechnung: 518,00 €"
+-         span.pb-frage.small data-t="pb.frage.jahr"
+-           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -       li
 -         strong
-@@ 381 -1 +1
+@@ 393 -1 +1
 -         "Im Bescheid: 1.644,92 €"
 +         "Im Bescheid: 563,00 €"
-@@ 383 -1 +1
+@@ 395 -1 +1
 -         "Allgemeine Rechnung: 1.562,68 €"
 +         "Allgemeine Rechnung: 853,00 € oder 894,50 €"
-@@ 385 -1 +1
+@@ 399 -1 +1
 -       button#bs-ber-mach.btn.primary
 +       button#ga-ber-mach.btn.primary
-@@ 387 -1 +1
+@@ 401 -1 +1
 -       a#bs-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +       a#ga-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
-@@ 392 -1 +1
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
+@@ 406 -1 +1
+-       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
-@@ 395 -1 +1
+@@ 409 -1 +1
 -   div#bs-ber.pp-ber [versteckt]
 +   div#ga-ber.pp-ber [versteckt]
-@@ 403 -1 +1
+@@ 417 -1 +1
 -         input#bs-name =""
 +         input#ga-name =""
-@@ 407 -1 +1
+@@ 421 -1 +1
 -         input#bs-anschrift =""
 +         input#ga-anschrift =""
-@@ 411 -1 +1
+@@ 425 -1 +1
 -         input#bs-ort =""
 +         input#ga-ort =""
-@@ 414 -2 +2
+@@ 428 -2 +2
 -           "Jobcenter"
 -         input#bs-jc data-aus-brief="1" ="Jobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg"
 +           "Sozialamt"
 +         input#ga-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 51), 60275 Frankfurt am Main"
-@@ 418 -3 +3
+@@ 432 -3 +3
 -           "Nummer der Bedarfsgemeinschaft"
 -         input#bs-bg data-hilfe="1" data-aus-brief="1" ="73514//0000002"
 -         details#bs-bg-hilfe.feld-hilfe.mehr [zu]
 +           "Aktenzeichen"
 +         input#ga-az data-hilfe="1" =""
 +         details#ga-az-hilfe.feld-hilfe.mehr [zu]
-@@ 424 -1 +1
+@@ 438 -1 +1
 -             "Oben im Brief, zum Beispiel 123A4567890 (auch „BG-Nummer“)."
 +             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
-@@ 426 -1 +1
+@@ 440 -1 +1
 -       button#bs-wid-mach.btn
 +       button#ga-wid-mach.btn
-@@ 428 -2 +1
+@@ 442 -2 +1
 -     p#bs-frist.frist.small role="status"
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 13.03.2023 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
 +     p#ga-frist.small role="status"
-@@ 432 -1 +1
+@@ 446 -1 +1
 -     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 08.02.2023, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0000002\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#ga-wid-text readonly [versteckt]
-@@ 434 -12 +3
+@@ 448 -12 +3
 -       button#bs-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -16074,14 +16096,14 @@
 === privat Muster sa-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 310 -1 +2
+@@ 316 -1 +2
 -     p#ga-frist.small role="status"
 +     p#ga-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 313 -1 +1
+@@ 319 -1 +1
 -     textarea#ga-wid-text readonly [versteckt]
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 51), 60275 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 315 -2 +11
+@@ 321 -2 +11
 -       button#ga-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#ga-wid-copy.btn
@@ -16411,24 +16433,25 @@
 +               "Auf der ersten Seite: das Wohngeld im Monat."
 +   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#wg-erg.card aria-live="polite"
-@@ 253 -1 +1
+@@ 255 -1 +1
 -           "Angerechnetes Einkommen"
 +           "Zu berücksichtigende Miete"
-@@ 255 -1 +1
+@@ 257 -1 +1
 -         "Im Bescheid: 0,00 €"
 +         "Im Bescheid: 912,40 €"
-@@ 257 -1 +1
+@@ 259 -1 +1
 -         "Allgemeine Rechnung: 518,50 €"
 +         "Allgemeine Rechnung: 718,40 €"
-@@ 260 -1 +1
+@@ 264 -1 +1
 -           "Zahlbetrag im Monat"
 +           "Miete ohne Heizung (Bruttokaltmiete)"
-@@ 262 -1 +1
+@@ 266 -1 +1
 -         "Im Bescheid: 563,00 €"
 +         "Im Bescheid: 790,00 €"
-@@ 264 -1 +17
+@@ 268 -1 +1
 -         "Allgemeine Rechnung: 853,00 € oder 894,50 €"
 +         "Deine Angabe: 750,00 €"
+@@ 271 -0 +20
 +       li
 +         strong
 +           "Gesamteinkommen im Monat"
@@ -16436,6 +16459,8 @@
 +         "Im Bescheid: 1.503,85 €"
 +         "·"
 +         "Allgemeine Rechnung: 608,00 € oder 518,25 €"
++         span.pb-frage.small data-t="pb.frage.jahr"
++           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +       li
 +         strong
 +           "Wohngeld im Monat"
@@ -16443,55 +16468,57 @@
 +         "Im Bescheid: 355,00 €"
 +         "·"
 +         "Allgemeine Rechnung: 586,00 €"
++         span.pb-frage.small data-t="pb.frage.jahr"
++           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +     p.note.pb-eigen data-t="pb.eigen.t"
 +       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
-@@ 266 -1 +1
+@@ 272 -1 +1
 -       button#ga-ber-mach.btn.primary
 +       button#wg-ber-mach.btn.primary
-@@ 268 -1 +1
+@@ 274 -1 +1
 -       a#ga-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +       a#wg-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
-@@ 273 -1 +1
+@@ 279 -1 +1
 -       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
 +       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
-@@ 276 -1 +1
+@@ 282 -1 +1
 -   div#ga-ber.pp-ber [versteckt]
 +   div#wg-ber.pp-ber [versteckt]
-@@ 284 -1 +1
+@@ 290 -1 +1
 -         input#ga-name =""
 +         input#wg-name =""
-@@ 288 -1 +1
+@@ 294 -1 +1
 -         input#ga-anschrift =""
 +         input#wg-anschrift =""
-@@ 292 -1 +1
+@@ 298 -1 +1
 -         input#ga-ort =""
 +         input#wg-ort =""
-@@ 295 -2 +2
+@@ 301 -2 +2
 -           "Sozialamt"
 -         input#ga-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 51), 60275 Frankfurt am Main"
 +           "Wohngeldstelle"
 +         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
-@@ 299 -3 +3
+@@ 305 -3 +3
 -           "Aktenzeichen"
 -         input#ga-az data-hilfe="1" =""
 -         details#ga-az-hilfe.feld-hilfe.mehr [zu]
 +           "Wohngeldnummer / Aktenzeichen"
 +         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         details#wg-az-hilfe.feld-hilfe.mehr [zu]
-@@ 305 -1 +1
+@@ 311 -1 +1
 -             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
 +             "Oben im Brief neben „Wohngeldnummer“ oder „Aktenzeichen“."
-@@ 307 -1 +1
+@@ 313 -1 +1
 -       button#ga-wid-mach.btn
 +       button#wg-wid-mach.btn
-@@ 309 -2 +1
+@@ 315 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
 +     p#wg-frist.small role="status"
-@@ 313 -1 +1
+@@ 319 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 51), 60275 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 315 -12 +3
+@@ 321 -12 +3
 -       button#ga-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -16510,14 +16537,14 @@
 === privat Muster wg-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 289 -1 +2
+@@ 299 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 292 -1 +1
+@@ 302 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 294 -2 +11
+@@ 304 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -16630,12 +16657,17 @@
 @@ 200 -1 +1
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="355"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="500"
-@@ 216 -21 +0
+@@ 210 -2 +0
+-     p.note.pp-jahr data-t="pb.jahr.h"
+-       "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“."
+@@ 218 -27 +0
 -           "Zu berücksichtigende Miete"
 -         br
 -         "Im Bescheid: 912,40 €"
 -         "·"
 -         "Allgemeine Rechnung: 718,40 €"
+-         span.pb-frage.small data-t="pb.frage.jahr"
+-           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -       li
 -         strong
 -           "Miete ohne Heizung (Bruttokaltmiete)"
@@ -16643,6 +16675,8 @@
 -         "Im Bescheid: 790,00 €"
 -         "·"
 -         "Deine Angabe: 750,00 €"
+-         span.pb-frage.small data-t="pb.frage.jahr"
+-           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -       li
 -         strong
 -           "Gesamteinkommen im Monat"
@@ -16650,23 +16684,27 @@
 -         "Im Bescheid: 1.503,85 €"
 -         "·"
 -         "Allgemeine Rechnung: 608,00 € oder 518,25 €"
+-         span.pb-frage.small data-t="pb.frage.jahr"
+-           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -       li
 -         strong
-@@ 239 -1 +1
+@@ 247 -1 +1
 -         "Im Bescheid: 355,00 €"
 +         "Im Bescheid: 500,00 €"
-@@ 241 -3 +1
+@@ 249 -5 +1
 -         "Allgemeine Rechnung: 586,00 €"
+-         span.pb-frage.small data-t="pb.frage.jahr"
+-           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -     p.note.pb-eigen data-t="pb.eigen.t"
 -       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
 +         "Allgemeine Rechnung: 681,00 €"
-@@ 275 -1 +1
+@@ 285 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
-@@ 279 -1 +1
+@@ 289 -1 +1
 -         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         input#wg-az data-hilfe="1" =""
-@@ 286 -2 +2
+@@ 296 -2 +2
 -       button#wg-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#wg-wid-mach.btn.primary
@@ -17776,7 +17814,7 @@
 +     p.muted.small
 +       "Achte auf die Frist oben. Bis dahin kannst du Widerspruch einlegen. Die Begründung schickst du später. Die Beratung hilft dir dabei."
 +     p.muted.small
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 +     "Das ist eine erste Einschätzung. Das ist keine Rechts-Beratung. Das Amt entscheidet. Gibt es Streit, entscheidet das Gericht."
 +   div#bs-ber.pp-ber [versteckt]
@@ -18920,38 +18958,113 @@
 +               "Auf der ersten Seite: der Betrag, der jeden Monat überwiesen wird."
 +   div#bs-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#bs-erg.card aria-live="polite"
-@@ 188 -1 +25
+@@ 186 -0 +2
++     p.note.pp-jahr data-t="pb.jahr.h"
++       "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“."
+@@ 188 -1 +97
 -         "Laut Abrechnung 790,89 € Nachzahlung"
-+         "Vermutlich 262,68 € im Monat zu wenig"
++         "Keine sichere Abweichung zu deinen Lasten gefunden"
 +     div.abw.opt
 +       div.abw-kopf
 +         strong
 +           "Regelbedarfe"
-+         span.pill.zuWenig
-+           "zu deinen Lasten"
++         span.pill.pruefen
++           "bitte prüfen"
 +       p
 +         "Im Bescheid: 1.250,00 € · Nach SoLo: 1.310,00 €"
-+       p.small
-+         "Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von 1.310,00 € (Stufen 1, 6, 5). Im Bescheid sind nur 1.250,00 € angesetzt."
 +       p.muted.small
 +         "§ 20 SGB II, Regelbedarfsstufen"
++       div.note.pp-fragen
++         strong
++           "Für die Beratung prüfen (steht nicht im Widerspruch):"
++         ul
++           li
++             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +     div.abw.opt
 +       div.abw-kopf
 +         strong
 +           "Mehrbedarf für Alleinerziehende"
-+         span.pill.zuWenig
-+           "zu deinen Lasten"
++         span.pill.pruefen
++           "bitte prüfen"
 +       p
 +         "Im Bescheid: 0,00 € · Nach SoLo: 202,68 €"
-+       p.small
-+         "Als alleinerziehende Person mit 2 minderjährigen Kindern steht ein Mehrbedarf von 202,68 € zu. Im Bescheid sind 0,00 € angesetzt."
 +       p.muted.small
 +         "§ 21 Abs. 3 SGB II"
++       div.note.pp-fragen
++         strong
++           "Für die Beratung prüfen (steht nicht im Widerspruch):"
++         ul
++           li
++             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
++     div.abw.opt
++       div.abw-kopf
++         strong
++           "Mehrbedarf für dezentrale Warmwasserbereitung"
++         span.pill.pruefen
++           "bitte prüfen"
++       p
++         "Im Bescheid: 24,92 € · Nach SoLo: 0,00 €"
++       p.muted.small
++         "§ 21 Abs. 7 SGB II"
++       div.note.pp-fragen
++         strong
++           "Für die Beratung prüfen (steht nicht im Widerspruch):"
++         ul
++           li
++             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
++     div.abw.opt
++       div.abw-kopf
++         strong
++           "Angerechnetes Einkommen"
++         span.pill.pruefen
++           "bitte prüfen"
++       p
++         "Im Bescheid: 370,00 € · Nach SoLo: 472,00 €"
++       p.muted.small
++         "§§ 11, 11b SGB II"
++       div.note.pp-fragen
++         strong
++           "Für die Beratung prüfen (steht nicht im Widerspruch):"
++         ul
++           li
++             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
++     div.abw.opt
++       div.abw-kopf
++         strong
++           "Angerechnetes Kindergeld"
++         span.pill.pruefen
++           "bitte prüfen"
++       p
++         "Im Bescheid: 250,00 € · Nach SoLo: 518,00 €"
++       p.muted.small
++         "§ 11 Abs. 1 SGB II"
++       div.note.pp-fragen
++         strong
++           "Für die Beratung prüfen (steht nicht im Widerspruch):"
++         ul
++           li
++             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
++     div.abw.opt
++       div.abw-kopf
++         strong
++           "Zahlbetrag im Monat"
++         span.pill.pruefen
++           "bitte prüfen"
++       p
++         "Im Bescheid: 1.644,92 € · Nach SoLo: 1.562,68 €"
++       p.muted.small
++         "§§ 19, 20, 22 SGB II"
++       div.note.pp-fragen
++         strong
++           "Für die Beratung prüfen (steht nicht im Widerspruch):"
++         ul
++           li
++             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 @@ 190 -3 +1
 -       "Die Abrechnung musste bis 31.12.2023 da sein."
 -     p
 -       "Keine Auffälligkeiten nach den geprüften Regeln."
-+       "Passt: Mehrbedarf für dezentrale Warmwasserbereitung, Angerechnetes Einkommen, Angerechnetes Kindergeld, Unterkunft und Heizung, Zahlbetrag im Monat."
++       "Passt: Unterkunft und Heizung."
 @@ 195 -2 +2
 -         "Alle Posten mit Bewertung"
 -       div.tablewrap role="region" aria-label="Posten mit Bewertung" tabindex="0"
@@ -18976,8 +19089,8 @@
 @@ 215 -2 +2
 -                 span.passt.pill
 -                   "umlagefähig"
-+                 span.pill.zuWenig
-+                   "zu deinen Lasten"
++                 span.pill.pruefen
++                   "bitte prüfen"
 @@ 219 -1 +1
 -                 "Grundsteuer"
 +                 "Mehrbedarf für Alleinerziehende"
@@ -18992,8 +19105,8 @@
 @@ 225 -2 +2
 -                 span.passt.pill
 -                   "umlagefähig"
-+                 span.pill.zuWenig
-+                   "zu deinen Lasten"
++                 span.pill.pruefen
++                   "bitte prüfen"
 @@ 229 -1 +1
 -                 "Wasser"
 +                 "Mehrbedarf für dezentrale Warmwasserbereitung"
@@ -19008,8 +19121,8 @@
 @@ 235 -2 +2
 -                 span.passt.pill
 -                   "umlagefähig"
-+                 span.pill.zuViel
-+                   "zu deinen Gunsten"
++                 span.pill.pruefen
++                   "bitte prüfen"
 @@ 239 -1 +1
 -                 "Gebäude Haftpflicht Versicherung"
 +                 "Angerechnetes Einkommen"
@@ -19022,8 +19135,8 @@
 +               td.z
 +                 "370,00 €"
 @@ 245 -0 +24
-+                 span.pill.zuViel
-+                   "zu deinen Gunsten"
++                 span.pill.pruefen
++                   "bitte prüfen"
 +             tr
 +               td
 +                 "Angerechnetes Kindergeld"
@@ -19034,8 +19147,8 @@
 +               td.z
 +                 "250,00 €"
 +               td
-+                 span.pill.zuViel
-+                   "zu deinen Gunsten"
++                 span.pill.pruefen
++                   "bitte prüfen"
 +             tr
 +               td
 +                 "Unterkunft und Heizung"
@@ -19059,13 +19172,13 @@
 +               td.z
 +                 "1.644,92 €"
 +               td
-+                 span.pill.zuViel
-+                   "zu deinen Gunsten"
++                 span.pill.pruefen
++                   "bitte prüfen"
 +     p.small
 +       "Zahlbetrag nach SoLo 1.512,68 €, im Bescheid 1.644,92 €. Dazu kommt möglicherweise der Sofortzuschlag für Kinder von 50,00 € (§ 72 SGB II), falls er nicht gesondert gezahlt wird."
 @@ 248 -1 +1
 -       "Nicht geprüft: ob einzelne Beträge zu hoch sind (Wirtschaftlichkeitsgebot), was im Mietvertrag vereinbart ist, Verbrauchswerte von Wasser und Heizung, andere Verteilerschlüssel als die Wohnfläche. Belege kann man beim Vermieter einsehen (§ 259 BGB)."
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 @@ 251 -0 +1
 +   div#bs-ber.pp-ber [versteckt]
 @@ 253 -1 +1
@@ -19138,14 +19251,14 @@
 === profi Muster jc-buergergeld-nuernberg.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 506 -1 +2
+@@ 580 -1 +2
 -     p#bs-frist.small role="status"
 +     p#bs-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 13.03.2023 vorbei. Stell den Antrag deshalb bald."
-@@ 509 -1 +1
+@@ 583 -1 +1
 -     textarea#bs-wid-text readonly [versteckt]
-+     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 08.02.2023, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0000002\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Regelbedarfe (§ 20 SGB II, Regelbedarfsstufen): Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von 1.310,00 € (Stufen 1, 6, 5). Im Bescheid sind nur 1.250,00 € angesetzt.\n\n2. Mehrbedarf für Alleinerziehende (§ 21 Abs. 3 SGB II): Als alleinerziehende Person mit 2 minderjährigen Kindern steht ein Mehrbedarf von 202,68 € zu. Im Bescheid sind 0,00 € angesetzt.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 511 -2 +11
++     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 08.02.2023, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0000002\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+@@ 585 -2 +11
 -       button#bs-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#bs-wid-copy.btn
@@ -19484,72 +19597,122 @@
 -   div#bs-erg.card aria-live="polite"
 +   div#ga-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#ga-erg.card aria-live="polite"
-@@ 339 -1 +3
--         "Vermutlich 262,68 € im Monat zu wenig"
-+         "Vermutlich 290,00 € im Monat zu wenig"
+@@ 341 -1 +3
+-         "Keine sichere Abweichung zu deinen Lasten gefunden"
++         "Keine Abweichung zu deinen Lasten gefunden"
 +     p.small
 +       "Nach SoLo: Bedarf 1.413,00 €, anzurechnendes Einkommen 560,00 €, Zahlbetrag 853,00 €."
-@@ 343 -1 +1
+@@ 345 -48 +0
 -           "Regelbedarfe"
-+           "Zahlbetrag im Monat"
-@@ 347 -1 +1
+-         span.pill.pruefen
+-           "bitte prüfen"
+-       p
 -         "Im Bescheid: 1.250,00 € · Nach SoLo: 1.310,00 €"
-+         "Im Bescheid: 563,00 € · Nach SoLo: 853,00 € oder 894,50 €"
-@@ 349 -1 +1
--         "Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von 1.310,00 € (Stufen 1, 6, 5). Im Bescheid sind nur 1.250,00 € angesetzt."
-+         "Nach der Rechnung (Bedarf 1.413,00 € abzüglich anzurechnendes Einkommen) stehen mindestens 853,00 € im Monat zu. Bewilligt sind 563,00 €."
-@@ 351 -13 +1
+-       p.muted.small
 -         "§ 20 SGB II, Regelbedarfsstufen"
+-       div.note.pp-fragen
+-         strong
+-           "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-         ul
+-           li
+-             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -     div.abw.opt
 -       div.abw-kopf
 -         strong
 -           "Mehrbedarf für Alleinerziehende"
--         span.pill.zuWenig
--           "zu deinen Lasten"
+-         span.pill.pruefen
+-           "bitte prüfen"
 -       p
 -         "Im Bescheid: 0,00 € · Nach SoLo: 202,68 €"
--       p.small
--         "Als alleinerziehende Person mit 2 minderjährigen Kindern steht ein Mehrbedarf von 202,68 € zu. Im Bescheid sind 0,00 € angesetzt."
 -       p.muted.small
 -         "§ 21 Abs. 3 SGB II"
+-       div.note.pp-fragen
+-         strong
+-           "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-         ul
+-           li
+-             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
+-     div.abw.opt
+-       div.abw-kopf
+-         strong
+-           "Mehrbedarf für dezentrale Warmwasserbereitung"
+-         span.pill.pruefen
+-           "bitte prüfen"
+-       p
+-         "Im Bescheid: 24,92 € · Nach SoLo: 0,00 €"
+-       p.muted.small
+-         "§ 21 Abs. 7 SGB II"
+-       div.note.pp-fragen
+-         strong
+-           "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-         ul
+-           li
+-             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
+-     div.abw.opt
+-       div.abw-kopf
+-         strong
+@@ 397 -1 +1
+-         "Im Bescheid: 370,00 € · Nach SoLo: 472,00 €"
++         "Im Bescheid: 0,00 € · Nach SoLo: 518,50 €"
+@@ 399 -1 +1
+-         "§§ 11, 11b SGB II"
++         "§§ 82, 82a SGB XII"
+@@ 409 -16 +0
+-           "Angerechnetes Kindergeld"
+-         span.pill.pruefen
+-           "bitte prüfen"
+-       p
+-         "Im Bescheid: 250,00 € · Nach SoLo: 518,00 €"
+-       p.muted.small
+-         "§ 11 Abs. 1 SGB II"
+-       div.note.pp-fragen
+-         strong
+-           "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-         ul
+-           li
+-             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
+-     div.abw.opt
+-       div.abw-kopf
+-         strong
+@@ 429 -1 +1
+-         "Im Bescheid: 1.644,92 € · Nach SoLo: 1.562,68 €"
++         "Im Bescheid: 563,00 € · Nach SoLo: 853,00 € oder 894,50 €"
+@@ 431 -1 +1
+-         "§§ 19, 20, 22 SGB II"
 +         "§§ 27a, 42 SGB XII"
-@@ 365 -1 +1
--       "Passt: Mehrbedarf für dezentrale Warmwasserbereitung, Angerechnetes Einkommen, Angerechnetes Kindergeld, Unterkunft und Heizung, Zahlbetrag im Monat."
-+       "Passt: Regelbedarf, Angerechnetes Einkommen."
-@@ 369 -1 +1
+@@ 439 -1 +1
+-       "Passt: Unterkunft und Heizung."
++       "Passt: Regelbedarf."
+@@ 443 -1 +1
 -       div.tablewrap role="region" aria-label="Vergleich der Posten" tabindex="0"
 +       div.tablewrap role="region" aria-label="Vergleich Grundsicherung im Alter" tabindex="0"
-@@ 384 -1 +1
+@@ 458 -1 +1
 -                 "Regelbedarfe"
 +                 "Regelbedarf"
-@@ 386 -1 +1
+@@ 460 -1 +1
 -                   "§ 20 SGB II, Regelbedarfsstufen"
 +                   "§ 27a SGB XII, Regelbedarfsstufen"
-@@ 388 -1 +1
+@@ 462 -1 +1
 -                 "1.310,00 €"
 +                 "563,00 €"
-@@ 390 -1 +1
+@@ 464 -1 +1
 -                 "1.250,00 €"
 +                 "563,00 €"
-@@ 392 -2 +2
--                 span.pill.zuWenig
--                   "zu deinen Lasten"
+@@ 466 -2 +2
+-                 span.pill.pruefen
+-                   "bitte prüfen"
 +                 span.passt.pill
 +                   "passt"
-@@ 396 -1 +1
+@@ 470 -1 +1
 -                 "Mehrbedarf für Alleinerziehende"
 +                 "Angerechnetes Einkommen"
-@@ 398 -1 +1
+@@ 472 -1 +1
 -                   "§ 21 Abs. 3 SGB II"
 +                   "§§ 82, 82a SGB XII"
-@@ 400 -1 +1
+@@ 474 -1 +1
 -                 "202,68 €"
 +                 "518,50 €"
-@@ 404 -12 +0
--                 span.pill.zuWenig
--                   "zu deinen Lasten"
--             tr
--               td
+@@ 482 -48 +0
 -                 "Mehrbedarf für dezentrale Warmwasserbereitung"
 -                 span.amt.muted.small
 -                   "§ 21 Abs. 7 SGB II"
@@ -19558,7 +19721,10 @@
 -               td.z
 -                 "24,92 €"
 -               td
-@@ 420 -36 +0
+-                 span.pill.pruefen
+-                   "bitte prüfen"
+-             tr
+-               td
 -                 "Angerechnetes Einkommen"
 -                 span.amt.muted.small
 -                   "§§ 11, 11b SGB II"
@@ -19567,8 +19733,8 @@
 -               td.z
 -                 "370,00 €"
 -               td
--                 span.pill.zuViel
--                   "zu deinen Gunsten"
+-                 span.pill.pruefen
+-                   "bitte prüfen"
 -             tr
 -               td
 -                 "Angerechnetes Kindergeld"
@@ -19579,8 +19745,8 @@
 -               td.z
 -                 "250,00 €"
 -               td
--                 span.pill.zuViel
--                   "zu deinen Gunsten"
+-                 span.pill.pruefen
+-                   "bitte prüfen"
 -             tr
 -               td
 -                 "Unterkunft und Heizung"
@@ -19595,64 +19761,59 @@
 -                   "passt"
 -             tr
 -               td
-@@ 458 -1 +1
+@@ 532 -1 +1
 -                   "§§ 19, 20, 22 SGB II"
 +                   "§§ 27a, 42 SGB XII"
-@@ 460 -1 +1
+@@ 534 -1 +1
 -                 "1.562,68 €"
 +                 "853,00 € oder 894,50 €"
-@@ 462 -1 +1
+@@ 536 -1 +1
 -                 "1.644,92 €"
 +                 "563,00 €"
-@@ 464 -2 +2
--                 span.pill.zuViel
--                   "zu deinen Gunsten"
-+                 span.pill.zuWenig
-+                   "zu deinen Lasten"
-@@ 467 -1 +1
+@@ 541 -1 +1
 -       "Zahlbetrag nach SoLo 1.512,68 €, im Bescheid 1.644,92 €. Dazu kommt möglicherweise der Sofortzuschlag für Kinder von 50,00 € (§ 72 SGB II), falls er nicht gesondert gezahlt wird."
 +       "Zahlbetrag nach SoLo 853,00 € (mit 30 % Freibetrag vom Bruttolohn: 894,50 €), im Bescheid 563,00 €."
-@@ 469 -1 +1
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
+@@ 543 -1 +1
+-       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
-@@ 472 -1 +1
+@@ 546 -1 +1
 -   div#bs-ber.pp-ber [versteckt]
 +   div#ga-ber.pp-ber [versteckt]
-@@ 480 -1 +1
+@@ 554 -1 +1
 -         input#bs-name =""
 +         input#ga-name =""
-@@ 484 -1 +1
+@@ 558 -1 +1
 -         input#bs-anschrift =""
 +         input#ga-anschrift =""
-@@ 488 -1 +1
+@@ 562 -1 +1
 -         input#bs-ort =""
 +         input#ga-ort =""
-@@ 491 -2 +2
+@@ 565 -2 +2
 -           "Jobcenter"
 -         input#bs-jc data-aus-brief="1" ="Jobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg"
 +           "Sozialamt"
 +         input#ga-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 51), 60275 Frankfurt am Main"
-@@ 495 -3 +3
+@@ 569 -3 +3
 -           "Nummer der Bedarfsgemeinschaft"
 -         input#bs-bg data-hilfe="1" data-aus-brief="1" ="73514//0000002"
 -         details#bs-bg-hilfe.feld-hilfe.mehr [zu]
 +           "Aktenzeichen"
 +         input#ga-az data-hilfe="1" =""
 +         details#ga-az-hilfe.feld-hilfe.mehr [zu]
-@@ 501 -1 +1
+@@ 575 -1 +1
 -             "Oben im Brief, zum Beispiel 123A4567890 (auch „BG-Nummer“)."
 +             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
-@@ 503 -1 +1
+@@ 577 -1 +1
 -       button#bs-wid-mach.btn
 +       button#ga-wid-mach.btn
-@@ 505 -2 +1
+@@ 579 -2 +1
 -     p#bs-frist.frist.small role="status"
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 13.03.2023 vorbei. Stell den Antrag deshalb bald."
 +     p#ga-frist.small role="status"
-@@ 509 -1 +1
--     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 08.02.2023, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0000002\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Regelbedarfe (§ 20 SGB II, Regelbedarfsstufen): Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von 1.310,00 € (Stufen 1, 6, 5). Im Bescheid sind nur 1.250,00 € angesetzt.\n\n2. Mehrbedarf für Alleinerziehende (§ 21 Abs. 3 SGB II): Als alleinerziehende Person mit 2 minderjährigen Kindern steht ein Mehrbedarf von 202,68 € zu. Im Bescheid sind 0,00 € angesetzt.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+@@ 583 -1 +1
+-     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 08.02.2023, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0000002\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#ga-wid-text readonly [versteckt]
-@@ 511 -12 +3
+@@ 585 -12 +3
 -       button#bs-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -19671,14 +19832,14 @@
 === profi Muster sa-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 360 -1 +2
+@@ 382 -1 +2
 -     p#ga-frist.small role="status"
 +     p#ga-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald."
-@@ 363 -1 +1
+@@ 385 -1 +1
 -     textarea#ga-wid-text readonly [versteckt]
-+     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 51), 60275 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Zahlbetrag im Monat (§§ 27a, 42 SGB XII): Nach der Rechnung (Bedarf 1.413,00 € abzüglich anzurechnendes Einkommen) stehen mindestens 853,00 € im Monat zu. Bewilligt sind 563,00 €.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 365 -2 +11
++     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 51), 60275 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+@@ 387 -2 +11
 -       button#ga-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#ga-wid-copy.btn
@@ -20008,82 +20169,108 @@
 +               "Auf der ersten Seite: das Wohngeld im Monat."
 +   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#wg-erg.card aria-live="polite"
-@@ 251 -1 +1
--         "Vermutlich 290,00 € im Monat zu wenig"
-+         "Vermutlich 231,00 € Wohngeld im Monat zu wenig"
-@@ 253 -1 +1
+@@ 255 -1 +1
 -       "Nach SoLo: Bedarf 1.413,00 €, anzurechnendes Einkommen 560,00 €, Zahlbetrag 853,00 €."
 +       "Nach SoLo: Miete 718,40 € (Höchstbetrag 575,80 € plus Heizkostenkomponente 142,60 €), Einkommen 608,00 €, Wohngeld 586,00 €."
-@@ 257 -1 +1
--           "Zahlbetrag im Monat"
-+           "Gesamteinkommen im Monat"
-@@ 261 -1 +1
--         "Im Bescheid: 563,00 € · Nach SoLo: 853,00 € oder 894,50 €"
-+         "Im Bescheid: 1.503,85 € · Nach SoLo: 608,00 € oder 518,25 €"
+@@ 259 -1 +1
+-           "Angerechnetes Einkommen"
++           "Zu berücksichtigende Miete"
 @@ 263 -1 +1
--         "Nach der Rechnung (Bedarf 1.413,00 € abzüglich anzurechnendes Einkommen) stehen mindestens 853,00 € im Monat zu. Bewilligt sind 563,00 €."
-+         "Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (110,00 €) ergeben sich höchstens 608,00 € im Monat. Im Bescheid sind 1.503,85 € angesetzt."
-@@ 265 -1 +11
+-         "Im Bescheid: 0,00 € · Nach SoLo: 518,50 €"
++         "Im Bescheid: 912,40 € · Nach SoLo: 718,40 €"
+@@ 265 -1 +1
+-         "§§ 82, 82a SGB XII"
++         "§§ 11, 12 WoGG"
+@@ 275 -1 +1
+-           "Zahlbetrag im Monat"
++           "Miete ohne Heizung (Bruttokaltmiete)"
+@@ 279 -1 +1
+-         "Im Bescheid: 563,00 € · Nach SoLo: 853,00 € oder 894,50 €"
++         "Im Bescheid: 790,00 € · Deine Angabe: 750,00 €"
+@@ 281 -1 +1
 -         "§§ 27a, 42 SGB XII"
++         "§ 9 WoGG"
+@@ 288 -0 +32
++     div.abw.opt
++       div.abw-kopf
++         strong
++           "Gesamteinkommen im Monat"
++         span.pill.pruefen
++           "bitte prüfen"
++       p
++         "Im Bescheid: 1.503,85 € · Nach SoLo: 608,00 € oder 518,25 €"
++       p.muted.small
 +         "§§ 14–17 WoGG"
++       div.note.pp-fragen
++         strong
++           "Für die Beratung prüfen (steht nicht im Widerspruch):"
++         ul
++           li
++             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +     div.abw.opt
 +       div.abw-kopf
 +         strong
 +           "Wohngeld im Monat"
-+         span.pill.zuWenig
-+           "zu deinen Lasten"
++         span.pill.pruefen
++           "bitte prüfen"
 +       p
 +         "Im Bescheid: 355,00 € · Nach SoLo: 586,00 €"
 +       p.muted.small
 +         "§ 19 WoGG"
-@@ 267 -1 +1
--       "Passt: Regelbedarf, Angerechnetes Einkommen."
-+       "Passt: Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete), Rechnung mit den Zahlen des Bescheids."
-@@ 271 -1 +1
++       div.note.pp-fragen
++         strong
++           "Für die Beratung prüfen (steht nicht im Widerspruch):"
++         ul
++           li
++             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
+@@ 289 -1 +1
+-       "Passt: Regelbedarf."
++       "Passt: Rechnung mit den Zahlen des Bescheids."
+@@ 293 -1 +1
 -       div.tablewrap role="region" aria-label="Vergleich Grundsicherung im Alter" tabindex="0"
 +       div.tablewrap role="region" aria-label="Vergleich Wohngeld" tabindex="0"
-@@ 286 -1 +1
+@@ 308 -1 +1
 -                 "Regelbedarf"
 +                 "Zu berücksichtigende Miete"
-@@ 288 -1 +1
+@@ 310 -1 +1
 -                   "§ 27a SGB XII, Regelbedarfsstufen"
 +                   "§§ 11, 12 WoGG"
-@@ 290 -1 +1
+@@ 312 -1 +1
 -                 "563,00 €"
 +                 "718,40 €"
-@@ 292 -1 +1
+@@ 314 -1 +1
 -                 "563,00 €"
 +                 "912,40 €"
-@@ 294 -2 +2
+@@ 316 -2 +2
 -                 span.passt.pill
 -                   "passt"
-+                 span.pill.zuViel
-+                   "zu deinen Gunsten"
-@@ 298 -1 +1
++                 span.pill.pruefen
++                   "bitte prüfen"
+@@ 320 -1 +1
 -                 "Angerechnetes Einkommen"
 +                 "Miete ohne Heizung (Bruttokaltmiete)"
-@@ 300 -1 +1
+@@ 322 -1 +1
 -                   "§§ 82, 82a SGB XII"
 +                   "§ 9 WoGG"
-@@ 302 -1 +1
+@@ 324 -1 +1
 -                 "518,50 €"
 +                 "750,00 € (deine Angabe)"
-@@ 304 -1 +1
+@@ 326 -1 +1
 -                 "0,00 €"
 +                 "790,00 €"
-@@ 310 -1 +1
+@@ 332 -1 +1
 -                 "Zahlbetrag im Monat"
 +                 "Gesamteinkommen im Monat"
-@@ 312 -1 +1
+@@ 334 -1 +1
 -                   "§§ 27a, 42 SGB XII"
 +                   "§§ 14–17 WoGG"
-@@ 314 -1 +1
+@@ 336 -1 +1
 -                 "853,00 € oder 894,50 €"
 +                 "608,00 € oder 518,25 €"
-@@ 316 -1 +1
+@@ 338 -1 +1
 -                 "563,00 €"
 +                 "1.503,85 €"
-@@ 320 -2 +24
+@@ 342 -2 +24
 -     p.small
 -       "Zahlbetrag nach SoLo 853,00 € (mit 30 % Freibetrag vom Bruttolohn: 894,50 €), im Bescheid 563,00 €."
 +             tr
@@ -20108,49 +20295,49 @@
 +               td.z
 +                 "355,00 €"
 +               td
-+                 span.pill.zuWenig
-+                   "zu deinen Lasten"
-@@ 323 -1 +1
++                 span.pill.pruefen
++                   "bitte prüfen"
+@@ 345 -1 +1
 -       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
 +       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
-@@ 326 -1 +1
+@@ 348 -1 +1
 -   div#ga-ber.pp-ber [versteckt]
 +   div#wg-ber.pp-ber [versteckt]
-@@ 334 -1 +1
+@@ 356 -1 +1
 -         input#ga-name =""
 +         input#wg-name =""
-@@ 338 -1 +1
+@@ 360 -1 +1
 -         input#ga-anschrift =""
 +         input#wg-anschrift =""
-@@ 342 -1 +1
+@@ 364 -1 +1
 -         input#ga-ort =""
 +         input#wg-ort =""
-@@ 345 -2 +2
+@@ 367 -2 +2
 -           "Sozialamt"
 -         input#ga-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 51), 60275 Frankfurt am Main"
 +           "Wohngeldstelle"
 +         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
-@@ 349 -3 +3
+@@ 371 -3 +3
 -           "Aktenzeichen"
 -         input#ga-az data-hilfe="1" =""
 -         details#ga-az-hilfe.feld-hilfe.mehr [zu]
 +           "Wohngeldnummer / Aktenzeichen"
 +         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         details#wg-az-hilfe.feld-hilfe.mehr [zu]
-@@ 355 -1 +1
+@@ 377 -1 +1
 -             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
 +             "Oben im Brief neben „Wohngeldnummer“ oder „Aktenzeichen“."
-@@ 357 -1 +1
+@@ 379 -1 +1
 -       button#ga-wid-mach.btn
 +       button#wg-wid-mach.btn
-@@ 359 -2 +1
+@@ 381 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald."
 +     p#wg-frist.small role="status"
-@@ 363 -1 +1
--     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 51), 60275 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Zahlbetrag im Monat (§§ 27a, 42 SGB XII): Nach der Rechnung (Bedarf 1.413,00 € abzüglich anzurechnendes Einkommen) stehen mindestens 853,00 € im Monat zu. Bewilligt sind 563,00 €.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+@@ 385 -1 +1
+-     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 51), 60275 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 365 -12 +3
+@@ 387 -12 +3
 -       button#ga-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -20169,14 +20356,14 @@
 === profi Muster wg-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 355 -1 +2
+@@ 399 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald."
-@@ 358 -1 +1
+@@ 402 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
-+     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Gesamteinkommen im Monat (§§ 14–17 WoGG): Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (110,00 €) ergeben sich höchstens 608,00 € im Monat. Im Bescheid sind 1.503,85 € angesetzt.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 360 -2 +11
++     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+@@ 404 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -20291,32 +20478,82 @@
 @@ 202 -1 +1
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="355"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="500"
-@@ 214 -1 +1
--         "Vermutlich 231,00 € Wohngeld im Monat zu wenig"
-+         "Vermutlich 181,00 € Wohngeld im Monat zu wenig"
+@@ 212 -2 +0
+-     p.note.pp-jahr data-t="pb.jahr.h"
+-       "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“."
 @@ 216 -1 +1
+-         "Keine Abweichung zu deinen Lasten gefunden"
++         "Vermutlich 181,00 € Wohngeld im Monat zu wenig"
+@@ 218 -1 +1
 -       "Nach SoLo: Miete 718,40 € (Höchstbetrag 575,80 € plus Heizkostenkomponente 142,60 €), Einkommen 608,00 €, Wohngeld 586,00 €."
 +       "Nach SoLo: Miete 856,80 € (Höchstbetrag 686,60 € plus Heizkostenkomponente 170,20 €), Einkommen 608,00 €, Wohngeld 681,00 €."
-@@ 220 -12 +0
--           "Gesamteinkommen im Monat"
--         span.pill.zuWenig
--           "zu deinen Lasten"
+@@ 222 -48 +0
+-           "Zu berücksichtigende Miete"
+-         span.pill.pruefen
+-           "bitte prüfen"
 -       p
--         "Im Bescheid: 1.503,85 € · Nach SoLo: 608,00 € oder 518,25 €"
--       p.small
--         "Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (110,00 €) ergeben sich höchstens 608,00 € im Monat. Im Bescheid sind 1.503,85 € angesetzt."
+-         "Im Bescheid: 912,40 € · Nach SoLo: 718,40 €"
 -       p.muted.small
--         "§§ 14–17 WoGG"
+-         "§§ 11, 12 WoGG"
+-       div.note.pp-fragen
+-         strong
+-           "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-         ul
+-           li
+-             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -     div.abw.opt
 -       div.abw-kopf
 -         strong
-@@ 236 -1 +1
+-           "Miete ohne Heizung (Bruttokaltmiete)"
+-         span.pill.pruefen
+-           "bitte prüfen"
+-       p
+-         "Im Bescheid: 790,00 € · Deine Angabe: 750,00 €"
+-       p.muted.small
+-         "§ 9 WoGG"
+-       div.note.pp-fragen
+-         strong
+-           "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-         ul
+-           li
+-             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
+-     div.abw.opt
+-       div.abw-kopf
+-         strong
+-           "Gesamteinkommen im Monat"
+-         span.pill.pruefen
+-           "bitte prüfen"
+-       p
+-         "Im Bescheid: 1.503,85 € · Nach SoLo: 608,00 € oder 518,25 €"
+-       p.muted.small
+-         "§§ 14–17 WoGG"
+-       div.note.pp-fragen
+-         strong
+-           "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-         ul
+-           li
+-             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
+-     div.abw.opt
+-       div.abw-kopf
+-         strong
+@@ 271 -2 +2
+-         span.pill.pruefen
+-           "bitte prüfen"
++         span.pill.zuWenig
++           "zu deinen Lasten"
+@@ 274 -1 +1
 -         "Im Bescheid: 355,00 € · Nach SoLo: 586,00 €"
 +         "Im Bescheid: 500,00 € · Nach SoLo: 681,00 €"
-@@ 239 -2 +0
+@@ 277 -8 +0
+-       div.note.pp-fragen
+-         strong
+-           "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-         ul
+-           li
+-             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -     p.small
--       "Passt: Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete), Rechnung mit den Zahlen des Bescheids."
-@@ 259 -48 +0
+-       "Passt: Rechnung mit den Zahlen des Bescheids."
+@@ 303 -48 +0
 -                 "Zu berücksichtigende Miete"
 -                 span.amt.muted.small
 -                   "§§ 11, 12 WoGG"
@@ -20325,8 +20562,8 @@
 -               td.z
 -                 "912,40 €"
 -               td
--                 span.pill.zuViel
--                   "zu deinen Gunsten"
+-                 span.pill.pruefen
+-                   "bitte prüfen"
 -             tr
 -               td
 -                 "Miete ohne Heizung (Bruttokaltmiete)"
@@ -20337,8 +20574,8 @@
 -               td.z
 -                 "790,00 €"
 -               td
--                 span.pill.zuViel
--                   "zu deinen Gunsten"
+-                 span.pill.pruefen
+-                   "bitte prüfen"
 -             tr
 -               td
 -                 "Gesamteinkommen im Monat"
@@ -20349,8 +20586,8 @@
 -               td.z
 -                 "1.503,85 €"
 -               td
--                 span.pill.zuWenig
--                   "zu deinen Lasten"
+-                 span.pill.pruefen
+-                   "bitte prüfen"
 -             tr
 -               td
 -                 "Rechnung mit den Zahlen des Bescheids"
@@ -20365,19 +20602,24 @@
 -                   "passt"
 -             tr
 -               td
-@@ 311 -1 +1
+@@ 355 -1 +1
 -                 "586,00 €"
 +                 "681,00 €"
-@@ 313 -1 +1
+@@ 357 -1 +1
 -                 "355,00 €"
 +                 "500,00 €"
-@@ 341 -1 +1
+@@ 359 -2 +2
+-                 span.pill.pruefen
+-                   "bitte prüfen"
++                 span.pill.zuWenig
++                   "zu deinen Lasten"
+@@ 385 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
-@@ 345 -1 +1
+@@ 389 -1 +1
 -         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         input#wg-az data-hilfe="1" =""
-@@ 352 -2 +2
+@@ 396 -2 +2
 -       button#wg-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#wg-wid-mach.btn.primary
@@ -20391,7 +20633,7 @@
 +     p#wg-frist.small role="status"
 +       "SoLo hat keinen Grund gefunden. Der Widerspruch hat darum noch keine Begründung. Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst."
 @@ 255 -1 +1
--     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Gesamteinkommen im Monat (§§ 14–17 WoGG): Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (110,00 €) ergeben sich höchstens 608,00 € im Monat. Im Bescheid sind 1.503,85 € angesetzt.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+-     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom …\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 === profi Muster pk-bri-formular.txt ⟦muster⟧
 @@ 1 -1 +8
@@ -21431,7 +21673,7 @@
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 13.03.2023 vorbei. Stell den Antrag deshalb bald."
 @@ 369 -1 +1
 -     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.12.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-+     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 08.02.2023, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0000002\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Regelbedarfe (§ 20 SGB II, Regelbedarfsstufen): Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von 1.310,00 € (Stufen 1, 6, 5). Im Bescheid sind nur 1.250,00 € angesetzt.\n\n2. Mehrbedarf für Alleinerziehende (§ 21 Abs. 3 SGB II): Als alleinerziehende Person mit 2 minderjährigen Kindern steht ein Mehrbedarf von 202,68 € zu. Im Bescheid sind 0,00 € angesetzt.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
++     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 08.02.2023, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0000002\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 @@ 381 -1 +1
 -         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
 +         "So geht es weiter: Druck das Schreiben aus und unterschreib es. Gib es vor dem Ende der Frist ab. Du kannst es selbst hinbringen. Dann lass dir auf deiner Kopie einen Stempel geben. Oder schick es mit der Post, am besten als Einwurf-Einschreiben. Eine normale E-Mail reicht meistens nicht."
@@ -21443,7 +21685,7 @@
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 13.03.2023 vorbei. Stell den Antrag deshalb bald."
 +       "Widerspruch bis 11.01.2027."
 @@ 467 -1 +1
--     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 08.02.2023, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0000002\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Regelbedarfe (§ 20 SGB II, Regelbedarfsstufen): Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von 1.310,00 € (Stufen 1, 6, 5). Im Bescheid sind nur 1.250,00 € angesetzt.\n\n2. Mehrbedarf für Alleinerziehende (§ 21 Abs. 3 SGB II): Als alleinerziehende Person mit 2 minderjährigen Kindern steht ein Mehrbedarf von 202,68 € zu. Im Bescheid sind 0,00 € angesetzt.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+-     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 08.02.2023, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0000002\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.12.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§ 22 SGB II): Anerkannt sind 750,00 €, die tatsächlichen Kosten betragen 850,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 650,00 €, tatsächlich 750,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit diese angemessen sind (§ 22 Abs. 1 Satz 1 SGB II).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 @@ 471 -0 +10
 +     div#bs-wid-fragen.note.pp-fragen
@@ -21979,7 +22221,7 @@
 +   p.muted.small
 +     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +   p.muted.small
-+     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 === elterngeld vor unbekannt basis, Bescheid 150 € ⟦eg⟧
 === elterngeld vor unbekannt basis, Bescheid 300 € ⟦eg⟧
 @@ 7 -1 +17

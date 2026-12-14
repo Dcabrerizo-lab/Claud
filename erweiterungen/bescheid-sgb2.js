@@ -50,6 +50,19 @@ const BescheidSGB2 = (function () {
 
   // e = { personen: [{rolle:'erw'|'kind', alter, schwanger, brutto, netto, sonstiges}], warmwasserDezentral,
   //       miete: {tatsaechlich, heizung}, bescheid: {regel, mehrAE, mehrSchwanger, mehrWW, kdu, einkommen, kindergeld, sofortzuschlag, zahlbetrag} }
+  // Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (Fable-Nachprüfung PR #366): SoLo kennt die Jahreswerte (Minijob-Grenze, Kindergeld,
+  // Regelbedarfe, Wohngeld-Tabellen …) sicher nur für Bescheide von Februar 2026 bis Dezember 2027 (Bescheide können Monate davor oder danach
+  // rückwirkend festsetzen). Liegt das Datum des Bescheids außerhalb, gibt es keine sichere Abweichung: zu wenig/zu viel wird „bitte prüfen“.
+  function zeitUnsicher(datum) {
+    const d = /^(\d{4})-(\d{2})/.exec(String(datum || '')); if (!d) return false;
+    const t = +d[1] + (+d[2] - 1) / 12; return t < 2026 + 1 / 12 - 1e-6 || t >= 2028;
+  }
+  function zeitVorbehalt(res, datum) {
+    if (!zeitUnsicher(datum)) return res;
+    res.posten.forEach((p) => { if (p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'jahr', fragen: ['Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.'] }); });
+    res.zuWenigImMonat = 0; res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)); res.jahrUnsicher = true;
+    return res;
+  }
   function pruefe(e, Rules) {
     const R = Rules.RULES;
     const ps = (e.personen || []).filter(Boolean);
@@ -86,12 +99,12 @@ const BescheidSGB2 = (function () {
     // (§ 8 Abs. 1a SGB IV) frei, die Stufe 20 % entfällt (Rules.sgb2Freibetrag2b). p.ausb: 'ja' (laut Check), 'nein', '' (unbekannt).
     // Unbekannt und unter 25 mit Erwerbseinkommen: beide Rechnungen; ein Bescheid dazwischen ist „bitte prüfen“, nie „stimmt überein“.
     const mitKindern = minderj.length > 0;
-    // Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (Fable-Prüfung PR #366, ernst): Minijob-Grenze und Kindergeld nach dem Datum des
-    // Bescheids (e.datum JJJJ-MM-TT; sonst e.heute als Jahr mit Monatsbruchteil; sonst jetzt), nicht nach dem Tag der Prüfung. Ein Bescheid von
-    // Februar 2026 bis Januar 2027 kann Monate aus 2026 und 2027 umfassen (Bewilligung meist 12 Monate, § 41 Abs. 3 SGB II): Spanne beider Werte,
-    // gerechnet wird mit dem kleineren Freibetrag (nie ein falsches „zu wenig“), ein Bescheid mit dem anderen Wert „passt“.
-    const zeit = (() => { const d = /^(\d{4})-(\d{2})/.exec(String(e.datum || '')), j = new Date(); return d ? +d[1] + (+d[2] - 1) / 12 : e.heute != null ? +e.heute : j.getFullYear() + j.getMonth() / 12; })();
-    const SPANNE = (wert26, wert27) => (zeit < 2026 + 1 / 12 - 1e-6 ? [wert26, wert26] : zeit < 2027 + 1 / 12 - 1e-6 ? [wert26, wert27] : [wert27, wert27]);
+    // Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (Fable-Prüfung PR #366, ernst): Minijob-Grenze und Kindergeld nie nach dem Tag der
+    // Prüfung. Ein Bescheid kann Monate aus 2026 und 2027 umfassen (Bewilligung meist 12 Monate, § 41 Abs. 3 SGB II; Änderungs- und
+    // Festsetzungsbescheide auch rückwirkend, Fable-Nachprüfung): Im bekannten Zeitraum (Bescheid 02/2026 bis 12/2027) gilt immer die Spanne
+    // beider Werte – gerechnet wird mit dem kleineren Freibetrag (nie ein falsches „zu wenig“), der andere Wert „passt“. Außerhalb (e.datum vor
+    // 02/2026 oder ab 2028) gibt es kein sicheres Urteil (zeitVorbehalt).
+    const SPANNE = (wert26, wert27) => [wert26, wert27];
     const [mjVon, mjBis] = SPANNE(R.minijob, R.minijob2027 || R.minijob);
     // § 11b Abs. 2b SGB II: p.ausb 'ja' (laut Check), 'nein' (Check: „Nein“ oder Ausbildung nur eines Kindes), '' (unbekannt, z. B. selbst eingetragen)
     const u25 = (p) => p.alter !== '' && p.alter != null && +p.alter < 25;
@@ -119,7 +132,7 @@ const BescheidSGB2 = (function () {
     const mjText = mjVon === mjBis ? eur(mjVon) : `${eur(mjVon)} (ab 2027: ${eur(mjBis)})`;
     const kgVolljaehrig = kinder.filter((k) => +k.alter >= 18 && +k.alter < 25 && !(z(k.brutto) > 0) && !(z(k.netto) > 0)).length;
     // Kindergeld 2027 nur ab 2027 und nach Verkündung (R.estr2027, wie kindergeldFuer in src/rules.js); e.heute: Jahr mit Monatsbruchteil, Standard jetzt
-    // nach dem Bescheidzeitraum (zeit), Spanne über den Jahreswechsel (s. o.)
+    // Spanne über den Jahreswechsel (s. o.; außerhalb 02/2026 bis 12/2027: zeitVorbehalt)
     const kg27 = R.estr2027 && R.estr2027.verkuendet === true ? R.estr2027.kindergeld : R.kindergeld;
     const [kgVon, kgBis] = SPANNE(R.kindergeld, kg27), kgJe = kgVon;
     const kgSumme = (je) => c2(kinder.filter((k) => +k.alter < 25).length * je - kgVolljaehrig * Math.min(R.versPauschale, je));
@@ -221,8 +234,8 @@ const BescheidSGB2 = (function () {
       res.zahlbetrag = { bescheid: ib, erwartet: erw, mitSofortzuschlag: mitSZ, diff: c2(erw - ib),
         sofortzuschlagMoeglich: !mitSZ && Math.abs(erwartetZahl - ib) > TOL ? sofortzuschlag : 0 };
     }
-    res.grenzen = 'Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).';
-    return res;
+    res.grenzen = 'Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).';
+    return zeitVorbehalt(res, e.datum);
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }

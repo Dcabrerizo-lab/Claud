@@ -5214,7 +5214,7 @@
   {
    "id": "br-jahreswert-bescheidzeit",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (ernst): alle vier Bescheid-Prüfungen liefern für denselben Bescheid am 10.12.2026 und am 10.06.2027 dasselbe; Minijob-Grenze (§ 11b Abs. 2b SGB II) und Kindergeld nach dem Datum des Bescheids, Spanne 603–633 € über den Jahreswechsel; Datum aus der Oberfläche löst Neuberechnung aus; Quelltextsuche nach Jahreswerten ohne Bescheiddatum",
+   "pruefung": "Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (ernst): alle vier Bescheid-Prüfungen liefern für denselben Bescheid am 10.12.2026 und am 10.06.2027 dasselbe; Minijob-Grenze (§ 11b Abs. 2b SGB II) und Kindergeld nach dem Datum des Bescheids, Spanne 603–633 € über den Jahreswechsel; Datum aus der Oberfläche löst Neuberechnung aus; Quelltextsuche nach Jahreswerten ohne Bescheiddatum; Fable-Nachprüfung: im bekannten Zeitraum (Bescheid 02/2026 bis 12/2027) immer Spanne beider Jahreswerte (auch rückwirkende Festsetzung für 2026 nach 02/2027); Bescheid vor 02/2026 oder ab 2028 in allen vier Prüfungen nur „bitte prüfen“ mit Hinweis und Frage (keine Zahl als sicher); Bescheiddaten 06/2025, 01/2026, 06/2026, 03/2027, 12/2027, 2028 geprüft",
    "herkunft": "Fable-Rechtsprüfung PR #366 (14.12.2026), ernst 1: ab 01.01.2027 „höchstens 23 € anzurechnen“ bei korrektem 2026er Bescheid",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5271,7 +5271,7 @@
   {
    "id": "br-waisenrente-wg",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Wohngeld: Waisenrente als eigene Art (0 %, 10 % passt; beitragsfrei familienversichert), aus dem Check übernommen, Hinweis; korrekter 0-%-Bescheid „stimmt“",
+   "pruefung": "Wohngeld: Waisenrente als eigene Art (0 %, 10 % passt; bis zur Altersgrenze des § 10 Abs. 2 SGB V beitragsfrei, § 237 SGB V), aus dem Check übernommen, Hinweis; korrekter 0-%-Bescheid „stimmt“",
    "herkunft": "Fable-Rechtsprüfung PR #366 (14.12.2026), ernst/mittel 4: Waisenrente als Rente 10/20 % → korrekter Bescheid „weicht ab“",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5290,7 +5290,7 @@
   {
    "id": "br-abzug-je-person",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Wohngeld: Pauschalabzug je Person – mehrere Einkommen einer Person (z. B. Lohn und Rente) teilen sich den Abzug, Spanne vom kleinsten bis zum größten (Lohn neben Altersrente 10 % möglich); Hinweis",
+   "pruefung": "Wohngeld: Pauschalabzug je Person – mehrere Einkommen einer Person (z. B. Lohn und Rente) teilen sich den Abzug, Spanne vom kleinsten bis zum größten (Lohn neben Altersrente 10 % möglich); Hinweis; Lohn und Arbeitslosengeld derselben Person: gemeinsam 0–30 %",
    "herkunft": "Fable-Rechtsprüfung PR #366 (14.12.2026), klein 6",
    "art": "automatisch",
    "risiko": "hoch",

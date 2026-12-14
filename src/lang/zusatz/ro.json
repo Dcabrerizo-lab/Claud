@@ -282,6 +282,8 @@
   "pb.f.personen": "Persoane în gospodărie",
   "pb.wg.lohn.h": "Salariu: SoLo nu știe dacă plătești impozit pe salariu. Biroul de ajutor pentru locuință (Wohngeldstelle) deduce 10 % pentru impozite doar dacă probabil plătești impozite (§ 16 WoGG). SoLo calculează cu 20 % (asigurare de sănătate, de îngrijire și de pensii) și consideră și 30 % ca potrivit. Te rugăm să compari cu decizia.",
   "pb.wg.person.h": "Mai multe venituri ale unei persoane: deducerea forfetară se aplică persoanei, nu fiecărui venit. SoLo nu știe dacă persoana plătește impozite și contribuții (de exemplu salariu pe lângă pensia pentru limită de vârstă: adesea doar 10 %). SoLo calculează cu deducerea cea mai mică și consideră potrivită orice deducere până la cea mai mare.",
-  "pb.wg.waisen.h": "Pensie de urmaș: de obicei copiii sunt coasigurați în familie și nu plătesc contribuții. SoLo calculează cu 0 % și consideră și 10 % ca potrivit. Te rugăm să compari cu decizia.",
-  "pb.wg.rente.h": "Pensie: SoLo nu știe dacă plătești impozite. SoLo calculează cu 10 % (asigurare de sănătate și de îngrijire) și consideră și 20 % ca potrivit. Te rugăm să compari cu decizia."
+  "pb.wg.waisen.h": "Pensie de urmaș: până la limita de vârstă din § 10 Abs. 2 SGB V nu se plătesc din ea contribuții la asigurarea de sănătate și de îngrijire (§ 237 SGB V). SoLo calculează cu 0 % și consideră și 10 % ca potrivit. Te rugăm să compari cu decizia.",
+  "pb.wg.rente.h": "Pensie: SoLo nu știe dacă plătești impozite. SoLo calculează cu 10 % (asigurare de sănătate și de îngrijire) și consideră și 20 % ca potrivit. Te rugăm să compari cu decizia.",
+  "pb.jahr.h": "Pentru această decizie SoLo nu cunoaște sigur toate sumele: le cunoaște doar pentru deciziile din februarie 2026 până în decembrie 2027. De aceea diferențele înseamnă doar „vă rugăm verificați”.",
+  "pb.frage.jahr": "Ce sume se aplicau în perioada deciziei? SoLo le cunoaște sigur doar pentru deciziile din februarie 2026 până în decembrie 2027."
 }

@@ -282,6 +282,8 @@
   "pb.f.personen": "Hanedeki kişiler",
   "pb.wg.lohn.h": "Ücret: SoLo ücret vergisi ödeyip ödemediğini bilmiyor. Konut yardımı dairesi (Wohngeldstelle) vergiler için %10’u yalnızca muhtemelen vergi ödüyorsan düşer (§ 16 WoGG). SoLo %20 ile hesaplar (sağlık, bakım ve emeklilik sigortası) ve %30’u da uygun kabul eder. Lütfen kararla karşılaştır.",
   "pb.wg.person.h": "Bir kişinin birden fazla geliri: Götürü kesinti gelir başına değil, kişi için geçerlidir. SoLo kişinin vergi ve prim ödeyip ödemediğini bilmiyor (örneğin yaşlılık aylığının yanında ücret: çoğu zaman sadece %10). SoLo en küçük kesintiyle hesaplar ve en büyüğüne kadar her kesintiyi uygun kabul eder.",
-  "pb.wg.waisen.h": "Yetim aylığı: Çocuklar çoğunlukla aile sigortasından yararlanır ve prim ödemez. SoLo %0 ile hesaplar ve %10’u da uygun kabul eder. Lütfen kararla karşılaştır.",
-  "pb.wg.rente.h": "Emekli aylığı: SoLo vergi ödeyip ödemediğini bilmiyor. SoLo %10 ile hesaplar (sağlık ve bakım sigortası) ve %20’yi de uygun kabul eder. Lütfen kararla karşılaştır."
+  "pb.wg.waisen.h": "Yetim aylığı: § 10 Abs. 2 SGB V’deki yaş sınırına kadar bundan sağlık ve bakım sigortası primi ödenmez (§ 237 SGB V). SoLo %0 ile hesaplar ve %10’u da uygun kabul eder. Lütfen kararla karşılaştır.",
+  "pb.wg.rente.h": "Emekli aylığı: SoLo vergi ödeyip ödemediğini bilmiyor. SoLo %10 ile hesaplar (sağlık ve bakım sigortası) ve %20’yi de uygun kabul eder. Lütfen kararla karşılaştır.",
+  "pb.jahr.h": "SoLo bu karar için tüm tutarları kesin bilmiyor: yalnızca Şubat 2026 ile Aralık 2027 arasındaki kararlar için biliyor. Bu yüzden farklar yalnızca „lütfen kontrol edin“ anlamına gelir.",
+  "pb.frage.jahr": "Kararın dönemi için hangi tutarlar geçerliydi? SoLo bunları kesin olarak yalnızca Şubat 2026 ile Aralık 2027 arasındaki kararlar için biliyor."
 }
