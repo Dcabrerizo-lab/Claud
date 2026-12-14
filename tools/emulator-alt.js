@@ -40,6 +40,8 @@ async function verbinden() {
 }
 
 (async () => {
+  // Tatsächlich benutzte WebView (Android 7–9 nehmen oft Chrome statt des WebView-Pakets; API 24 und 28: Chrome 69, Issue #356)
+  try { const w = adb('shell dumpsys webviewupdate').match(/Current WebView package \(name, version\): \(([^)]*)\)/); if (w) console.log('WebView aktiv: ' + w[1]); } catch (e) { /* ohne Angabe */ }
   try { console.log('WebView: ' + (adb('shell dumpsys package com.google.android.webview').match(/versionName=\S+/) || adb('shell dumpsys package com.android.webview').match(/versionName=\S+/) || ['unbekannt'])[0]); } catch (e) { /* ohne Angabe */ }
   const url = await verbinden();
   const ws = new WebSocket(url);

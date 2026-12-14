@@ -2965,6 +2965,26 @@
    "stufe": 1
   },
   {
+   "id": "ts-alt-webview",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Fehlerart „zu neue JavaScript-Funktion für ältere WebViews“: die gebauten Dateien der Store-App SoLo (Start) enthalten keine Syntax und keine Laufzeit-Funktion über der kleinsten unterstützten Umgebung (Android-WebView Chrome 69, iOS 15/Safari 15) – außer sie wird von js/s0.js (src/ergaenzung-alt.js) ergänzt oder im Code vorher abgefragt; kein Lookbehind in regulären Ausdrücken (Safari erst 16.4); die Ergänzung liefert dasselbe wie die echten Funktionen (auch stabiles Sortieren); Hauptweg im Browser mit entfernten Funktionen ohne Skriptfehler",
+   "herkunft": "Issue #356 (14.12.2026, Lauf 49205117673 android-alt.yml: „Object.fromEntries is not a function“, „globalThis is not defined“ auf Android 7 und 9); scripts/build-app.js ZIEL_ALT",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-alt-webview.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "hinweis": "Neue Funktion über der Grenze: in src/ergaenzung-alt.js ergänzen (mit Gegenprobe im Test) oder vorher abfragen und im Test als abgesichert eintragen. Steigt minSdk oder das iOS-Mindestziel, Grenze ZIEL_ALT und den Test gemeinsam anpassen. Echter Lauf auf alten Geräten: ts-android-alt."
+  },
+  {
    "id": "ts-ios",
    "bereich": "Technik/Sicherheit",
    "pruefung": "iOS-App baut im Simulator",

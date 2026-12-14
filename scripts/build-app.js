@@ -25,6 +25,12 @@ function replaceOnce(s, from, to, what) {
 
 need(MODS, 'zuerst: cd app && npm install');
 
+// Kleinste unterstützte Umgebung der Store-App (Issue #356, 14.12.2026): Android minSdk 24 (app/android/variables.gradle) mit WebView
+// ab Chrome 69 (so in den Emulator-Abbildern API 24 und 28, android-alt.yml) und iOS 15 (Safari 15, app/ios). esbuild schreibt neuere
+// Syntax für diese Ziele um; fehlende Laufzeit-Funktionen (Object.fromEntries, globalThis, replaceChildren …) ergänzt src/ergaenzung-alt.js
+// als erstes Skript (js/s0.js). test/test-alt-webview.js [alt-webview] prüft die gebauten Dateien gegen diese Grenze.
+const ZIEL_ALT = ['chrome69', 'safari15'];
+
 const gebaut = render({ native: true });
 let html = gebaut.html;
 
@@ -87,7 +93,7 @@ fs.rmSync(path.join(WWW, 'formulare'), { recursive: true, force: true });
 // PDF lesen (Mozilla pdf.js 4.10.38, legacy-Fassung, Apache-2.0): Text aus digitalen PDFs, Seitenbilder aus eingescannten PDFs für die Texterkennung.
 // Liegt lokal in der App (offline); im Browser wird dieselbe Version bei Bedarf von jsDelivr geladen (mit Prüfsumme, src/app.js).
 // Umstieg von 3.11.174 im Dezember 2026 (Benchmark Sicherheit). Die legacy-Fassung enthält einen „static {}“-Block, den Safari erst ab 16.4
-// kennt; die App läuft ab iOS 15. Darum übersetzt esbuild beide Dateien für Safari 15 (und Chrome 90): nur fehlende Syntax wird umgeschrieben,
+// kennt; die App läuft ab iOS 15. Darum übersetzt esbuild beide Dateien für ZIEL_ALT (Safari 15, Chrome 69): nur fehlende Syntax wird umgeschrieben,
 // das Verhalten bleibt gleich. Danach prüft espree (Syntaxbaum), dass kein static-Block übrig ist (test/app-test.js liest PDFs).
 // isEvalSupported: false steht weiter an jedem getDocument-Aufruf, die CSP verbietet eval.
 const PDFJS_VER = '4.10.38';
@@ -104,7 +110,7 @@ function hatStaticBlock(code) {
 }
 for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs']) {
   const quelle = fs.readFileSync(need(path.join(MODS, 'pdfjs-dist', 'legacy', 'build', f), 'cd app && npm install'), 'utf8');
-  const code = require(need(path.join(MODS, 'esbuild'))).transformSync(quelle, { format: 'esm', target: ['safari15', 'chrome90'], minify: true, legalComments: 'inline', charset: 'utf8' }).code;
+  const code = require(need(path.join(MODS, 'esbuild'))).transformSync(quelle, { format: 'esm', target: ZIEL_ALT, minify: true, legalComments: 'inline', charset: 'utf8' }).code;
   if (hatStaticBlock(code)) throw new Error('App-Build: pdf.js enthält noch einen static-Block (' + f + ')');
   fs.writeFileSync(path.join(WWW, 'pdfjs', f.replace(/\.mjs$/, '.js')), code); // Endung .js: Capacitor (Android/iOS) liefert .mjs nicht sicher mit JavaScript-MIME-Typ aus; Module brauchen ihn
 }
@@ -113,7 +119,7 @@ fs.copyFileSync(need(path.join(MODS, 'pdfjs-dist', 'LICENSE')), path.join(WWW, '
 // PDF-Modul bündeln (pdf-lib + fontkit, MIT)
 require(need(path.join(MODS, 'esbuild'))).buildSync({
   entryPoints: [path.join(APP, 'pdf', 'pdf-entry.js')],
-  bundle: true, minify: true, format: 'iife', target: ['es2019'], platform: 'browser',
+  bundle: true, minify: true, format: 'iife', target: ZIEL_ALT, platform: 'browser',
   outfile: path.join(WWW, 'pdf.js'), legalComments: 'eof', logLevel: 'warning'
 });
 
@@ -128,11 +134,14 @@ let skriptNr = 0;
 const esbuildApp = require(need(path.join(MODS, 'esbuild')));
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
   const name = 'js/s' + (++skriptNr) + '.js';
-  code = esbuildApp.transformSync(code, { minifyWhitespace: true, legalComments: 'none', target: 'es2019', charset: 'utf8' }).code;
+  code = esbuildApp.transformSync(code, { minifyWhitespace: true, legalComments: 'none', target: ZIEL_ALT, charset: 'utf8' }).code;
   fs.writeFileSync(path.join(WWW, name), code);
   return '<script src="' + name + '"></script>';
 });
 if (!skriptNr) throw new Error('App-Build: keine Skripte gefunden');
+// Ergänzung für ältere WebViews vor allen anderen Skripten (js/s0.js; eigene Datei, CSP script-src 'self')
+fs.writeFileSync(path.join(WWW, 'js', 's0.js'), esbuildApp.transformSync(fs.readFileSync(path.join(ROOT, 'src', 'ergaenzung-alt.js'), 'utf8'), { minifyWhitespace: true, legalComments: 'none', target: 'es5', charset: 'utf8' }).code);
+html = replaceOnce(html, '<script src="js/s1.js"></script>', '<script src="js/s0.js"></script><script src="js/s1.js"></script>', 'erstes Skript');
 html = html.replace(/ onsubmit="return false"/g, ' data-kein-senden');
 // Erlaubt: gepackte Datenblöcke <script type="application/json" id="solo-daten-…"> (PLZ-Liste, src/plz.js): Daten, kein ausführbarer Code
 const rest = html.match(/<script(?![^>]*\ssrc=)(?! type="application\/json" id="solo-daten-[a-z-]+">)[^>]*>|\son[a-z]+\s*=\s*["']/i);
@@ -144,7 +153,7 @@ Object.entries(gebaut.datenDateien || {}).forEach(([f, inhalt]) => fs.writeFileS
 // Code erst bei Bedarf (src/ausfuellhilfe-lader.js, src/kontoauszug-lader.js: module/ausfuellhilfe.js, module/kontoauszug.js beim ersten Öffnen; eigener Ordner, nicht js/:
 // zählt nicht zum Start, test/app-test.js „Startgröße“)
 fs.mkdirSync(path.join(WWW, 'module'), { recursive: true });
-Object.entries(gebaut.codeDateien || {}).forEach(([f, code]) => fs.writeFileSync(path.join(WWW, 'module', f), esbuildApp.transformSync(code, { minifyWhitespace: true, legalComments: 'none', target: 'es2019', charset: 'utf8' }).code));
+Object.entries(gebaut.codeDateien || {}).forEach(([f, code]) => fs.writeFileSync(path.join(WWW, 'module', f), esbuildApp.transformSync(code, { minifyWhitespace: true, legalComments: 'none', target: ZIEL_ALT, charset: 'utf8' }).code));
 
 // Sprachen nur bei Bedarf (src/sprachladen.js): jede Sprache außer Deutsch als eigene Datei lang/<Sprache>.js im App-Paket.
 // Geladen wird lokal aus dem Paket (script-src 'self'), auch im Flugmodus; beim Start nur Deutsch und die gewählte Sprache.

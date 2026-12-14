@@ -35,6 +35,13 @@ Play
 Language
 Emoji
 Emojis
+# Gutachterdienst der privaten Pflegeversicherung (Medicproof GmbH; Eigenname)
+Medicproof
+# Sprachnamen in der Sprachauswahl der Beratung (Duden: Dari, Farsi, Paschtu, Somali)
+Dari
+Farsi
+Paschtu
+Somali
 # Fachwörter (Sozialrecht, Pflege, Medizin)
 Höherstufung
 Pauschbetrag

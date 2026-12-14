@@ -98,7 +98,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
-        with: { node-version: 22 }
+        with: { node-version: 22, cache: npm }
+      # Abhängigkeiten: die Landkarte (tools/landkarte.js) lädt tools/trennstellen.js, das nspell braucht (sonst „Cannot find module 'nspell'“, Lauf vom 14.12.2026)
+      - run: npm ci
       - name: Bericht erstellen (Ampel je Bereich)
         id: b
         env:
