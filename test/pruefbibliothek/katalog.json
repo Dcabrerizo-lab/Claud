@@ -5136,6 +5136,63 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "vg-schnittstelle",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Vorgänge-Tresor an den Rändern: Löschen unbekannter/geöffneter Vorgänge (Klartext = geöffneter Vorgang, nichts vom gelöschten), PIN-Öffnen nicht gesperrter/unbekannter/schon offener Vorgänge, Sperre aufheben beim geöffneten Vorgang, Geräte-PIN nie Klartext, Uhrsprung beim Start mit „automatisch löschen“ nur mit Rückfrage",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende src/vorgaenge.js:90, :213, :396, :397, :416, :491",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-vorgaenge-schnittstelle.js#kette-vorgaenge-schnittstelle"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-pruefen-grenzen",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Empfangene Weitergabe-Daten an den Grenzen: Tiefe 8, Liste 2000, 300 Schlüssel, Text 5000 (Widerspruch 20 000), nur endliche Zahlen, harmlose Schlüssel, keine Steuerzeichen; Ziffern-PIN gleichverteilt",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende src/weitergabe.js:129, :220–228",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-weitergabe-regeln.js#kette-weitergabe-regeln"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-empfang-raender",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe-Empfang an den Rändern: Teile-Auswahl ohne Absturz und nur mit echten Angaben, QR-Code nur aus Text, QR-Code vom Foto nur mit Scanner; zu großes Bild, keine Bilddatei, kein Scanner, Bild unlesbar, kein/fremder Code → klare Meldung; echter Code startet das Einlesen; überholte Versuche melden nichts",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende src/weitergabe.js:371, :451, :659, :669–674",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-weitergabe-empfang.js#kette-weitergabe-empfang"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "br-pflicht-kein-betrag",
    "bereich": "Rechnen/Recht",
    "pruefung": "Fehlerart „leeres Feld als 0“ (ernst, falsche Zahl): ohne Pflichtangaben (Personen, Miete, Heizung, Mietenstufe, Einkommen bzw. ausdrücklich 0, Kinder/Alter, Beträge aus dem Bescheid) zeigt keine der vier Bescheid-Prüfungen einen Betrag, je Pflichtfeld einzeln leer; ganz leer, nur Miete, eingelesener Widerspruchsbescheid; Mietenstufe und Personenzahl nicht vorbelegt; Gegenprobe vollständig → Ergebnis",

@@ -180,6 +180,21 @@ async function privat(ref, lic) {
   A.klick($('pf-wid-mach')); await warte(20);
   ref.schritt('privat 17: Zugang vor 20 Tagen eingetragen', pflegeBild(A));
   check('[kette-bild-pflege] privat: späterer Zugang → Frist läuft, reiner Widerspruch', !/hilfsweise/i.test($('pf-wid-text').value) && /Widerspruch bis/.test(A.txt('pf-frist')), A.txt('pf-frist'));
+  // Bereich 5 sauber gelesen und passend zur Punktzahl des Gutachtens (1 Punkt → 5 gewichtete Punkte, Anlage 2 zu § 15 SGB XI): keine Nachfrage;
+  // Gegenprobe: dieselben Zeilen, aber im Gutachten 10 gewichtete Punkte → „Bereich 5 bitte prüfen“
+  {
+    const ohneUnklar = BRIEF.replace(/^4\.5\.3 .*\n/m, '').replace(/^4\.5\.12 .*\n/m, '');
+    A.klick($('pf-leeren')); await einlesen(A, ohneUnklar); offeneStellen(A); await warte(20);
+    ref.schritt('privat 17b: Bereich 5 gelesen, Punkte passen', pflegeBild(A));
+    check('[kette-bild-pflege] Bereich 5 gelesen und passend: keine Nachfrage „Bereich 5 bitte prüfen“, Ergebnis da', !A.d.querySelector('#pf-erg .pf-m5-offen') && /das sagt das Gutachten/.test(A.txt('pf-erg')), A.txt('pf-erg').slice(0, 300));
+    A.klick($('pf-leeren')); await einlesen(A, ohneUnklar.replace('Gewichtete Punkte Modul 5: 5,00', 'Gewichtete Punkte Modul 5: 10,00'));
+    const d0 = A.d.querySelector('#elErg .pp-datum-ok'); if (d0) A.klick(d0);
+    if ($('pf-erk-ok') && !$('pf-erk-unten').hidden) A.klick($('pf-erk-ok'));
+    if ($('pf-4.13').value === '') A.setze('pf-4.13', '0', 'change');
+    await warte(20);
+    ref.schritt('privat 17c: Bereich 5 gelesen, Punkte passen nicht', pflegeBild(A));
+    check('[kette-bild-pflege] Gegenprobe: Punkte für Bereich 5 passen nicht → „Bereich 5 bitte prüfen“ mit beiden Zahlen, kein Ergebnis', !!A.d.querySelector('#pf-erg .pf-m5-offen') && /10 gewichtete Punkte/.test(A.txt('pf-erg')) && !/das sagt das Gutachten/.test(A.txt('pf-erg')), A.txt('pf-erg').slice(0, 400));
+  }
   // 6. andere Pflege-Briefe
   for (const [datei, titel] of [['pk-bescheid-ohne-gutachten.txt', 'ohne Gutachten'], ['pk-einladung-begutachtung.txt', 'Einladung zur Begutachtung'], ['pk-bescheid-mit-gutachten.txt', 'mit Gutachten (Muster 2)']]) {
     A.klick($('pf-leeren')); await einlesen(A, brief(datei, 8)); offeneStellen(A); await warte(20);

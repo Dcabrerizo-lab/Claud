@@ -329,6 +329,62 @@
    "art": "Bedingung vertauscht (&& → ||)",
    "nr": 0,
    "grund": "neuZeichnen: läuft nur mit gesetztem ctx (bereit()); die App gibt ctx.neu immer mit. „ctx || ctx.neu“ ruft dieselbe Funktion (Fehler würden im try aufgefangen)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (beimStart && meta.tage > 0 && uhrVor() && opt.sprung) {",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Aus „meta.tage > 0“ wird „> 1“: tage kann nur 0, 30 oder 90 sein (api.tage setzt nur diese Werte), beide Fassungen unterscheiden 0 und 30/90 gleich. Rückfrage beim Uhrsprung geprüft in test-kette-vorgaenge-schnittstelle."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!v || !gesp(v)) return Promise.resolve({ ok: false });",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "gOeffnen: Aus „!v || !gesp(v)“ wird „!v && !gesp(v)“. Für einen nicht gesperrten Vorgang läuft dann der Entschlüsselungsversuch, der ohne Sperrdaten scheitert und ebenfalls { ok: false } liefert; unbekannter Vorgang: weiterhin { ok: false } (beides geprüft in test-kette-vorgaenge-schnittstelle)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!key && a === id) klarDatenSchreiben();",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "loeschen: Aus „!key && a === id“ wird „!key || a === id“. klarDatenSchreiben prüft selbst klarAktiv() (mit Geräte-PIN: entfernt nur Klartext, schreibt nichts); ohne Geräte-PIN schreibt es dieselben Angaben des geöffneten Vorgangs noch einmal. Kein Unterschied im Gerätespeicher (geprüft in test-kette-vorgaenge-schnittstelle)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (rest > 0) return Promise.resolve({ ok: false, warten: rest });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Wartezeit nach Fehlversuchen der Geräte-PIN: Aus „rest > 0“ wird „rest > 1“. rest ist die Restzeit in Millisekunden (mindestens 30 000 nach dem 5. Fehlversuch); nur bei genau 1 ms Rest gäbe es einen Unterschied, der nicht zu beobachten ist. Wartezeit selbst geprüft in test-kette-vorgaenge-schnittstelle."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (rest > 0) return Promise.reject({ warten: rest });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Wartezeit eines einzeln gesperrten Vorgangs: wie 288:17 (Restzeit in Millisekunden, „> 0“ und „> 1“ unterscheiden sich nur bei genau 1 ms)."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (st && st.p && zaehleFremd(st.p, 0)) out.push({ id: 'p', n: 1 });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "fremdStellen, Absenderdaten p: Aus Starttiefe 0 wird 1. p hat nach stateOk nur die flachen Textfelder name, geb, strasse, ort, tel (Tiefe 1); die Tiefengrenze 8 wird dort nie erreicht."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (ctx.rtl(spracheTeile(sprache).l)) { sprache = 'de'; daneben = false; }",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "pdfSeiten: Bei Schrift von rechts nach links setzt SoLo die Sprache für das PDF auf Deutsch; ob „Deutsch daneben“ dabei true oder false ist, ändert nichts (Deutsch neben Deutsch wird nicht doppelt gesetzt). Danach werden Sprache und Schalter zurückgesetzt (geprüft in test-kette-bild-klient)."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (zurueck && zurueck.focus) zurueck.focus();",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "schliessen: zurueck ist beim Schließen immer das beim Öffnen fokussierte Element (oeffnen setzt es); „zurueck || zurueck.focus“ ruft dieselbe Funktion. Die App setzt den Fokus danach über ctx.blatt(false) auf die Ergebnis-Überschrift (geprüft)."
   }
  ]
 }

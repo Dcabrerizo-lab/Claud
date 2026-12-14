@@ -17814,7 +17814,7 @@
 +     p.muted.small
 +       "Achte auf die Frist oben. Bis dahin kannst du Widerspruch einlegen. Die Begründung schickst du später. Die Beratung hilft dir dabei."
 +     p.muted.small
-+       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++       "Das prüft SoLo nicht: Den Freibetrag bei Freiwilligen-Dienst, Schule unter Klasse 10 und Berufs-Vorbereitung (§ 11b Abs. 2b SGB II). SoLo nimmt nur „in Ausbildung“ aus dem Check. Geld für teures Essen wegen Krankheit. Mehrbedarf bei Behinderung. Einmalige Kosten. Kürzungen (Sanktionen). Abzüge für Schulden beim Amt (Aufrechnungen). Geld aus Selbständigkeit. Kindergeld, das ein Kind nicht braucht (Überschuss). Die Pauschale für Versicherungen bei Kindern unter 18 mit eigener Versicherung. Kindergeld für volljährige Kinder: Es zählt nur, wenn es wirklich gezahlt wird. Ob die Miete zu hoch ist. Den Sofortzuschlag für ein Kind, das mit eigenem Geld genug hat."
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 +     "Das ist eine erste Einschätzung. Das ist keine Rechts-Beratung. Das Amt entscheidet. Gibt es Streit, entscheidet das Gericht."
 +   div#bs-ber.pp-ber [versteckt]
@@ -17982,6 +17982,9 @@
 @@ 320 -1 +1
 -       "Deine Angabe und der Betrag im Bescheid sind nicht gleich. Nimm deine Unterlagen mit zur Beratung. Zum Beispiel: Mietvertrag und Heizkosten-Abrechnung."
 +       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
+@@ 329 -1 +1
+-       "Das prüft SoLo nicht: Den Freibetrag bei Freiwilligen-Dienst, Schule unter Klasse 10 und Berufs-Vorbereitung (§ 11b Abs. 2b SGB II). SoLo nimmt nur „in Ausbildung“ aus dem Check. Geld für teures Essen wegen Krankheit. Mehrbedarf bei Behinderung. Einmalige Kosten. Kürzungen (Sanktionen). Abzüge für Schulden beim Amt (Aufrechnungen). Geld aus Selbständigkeit. Kindergeld, das ein Kind nicht braucht (Überschuss). Die Pauschale für Versicherungen bei Kindern unter 18 mit eigener Versicherung. Kindergeld für volljährige Kinder: Es zählt nur, wenn es wirklich gezahlt wird. Ob die Miete zu hoch ist. Den Sofortzuschlag für ein Kind, das mit eigenem Geld genug hat."
++       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 @@ 331 -1 +1
 -     "Das ist eine erste Einschätzung. Das ist keine Rechts-Beratung. Das Amt entscheidet. Gibt es Streit, entscheidet das Gericht."
 +     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
@@ -21659,9 +21662,11 @@
 +                   "passt"
 +     p.small
 +       "Zahlbetrag nach SoLo 1.272,68 €, im Bescheid 1.272,68 €."
-@@ 327 -2 +0
+@@ 327 -3 +1
 -       "Achte auf die Frist oben. Bis dahin kannst du Widerspruch einlegen. Die Begründung schickst du später. Die Beratung hilft dir dabei."
 -     p.muted.small
+-       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++       "Das prüft SoLo nicht: Den Freibetrag bei Freiwilligen-Dienst, Schule unter Klasse 10 und Berufs-Vorbereitung (§ 11b Abs. 2b SGB II). SoLo nimmt nur „in Ausbildung“ aus dem Check. Geld für teures Essen wegen Krankheit. Mehrbedarf bei Behinderung. Einmalige Kosten. Kürzungen (Sanktionen). Abzüge für Schulden beim Amt (Aufrechnungen). Geld aus Selbständigkeit. Kindergeld, das ein Kind nicht braucht (Überschuss). Die Pauschale für Versicherungen bei Kindern unter 18 mit eigener Versicherung. Kindergeld für volljährige Kinder: Es zählt nur, wenn es wirklich gezahlt wird. Ob die Miete zu hoch ist. Den Sofortzuschlag für ein Kind, das mit eigenem Geld genug hat."
 @@ 331 -1 +1
 -     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +     "Das ist eine erste Einschätzung. Das ist keine Rechts-Beratung. Das Amt entscheidet. Gibt es Streit, entscheidet das Gericht."
@@ -21809,6 +21814,9 @@
 @@ 390 -1 +1
 -                 "Kindergeld, das abgezogen wird"
 +                 "Angerechnetes Kindergeld"
+@@ 427 -1 +1
+-       "Das prüft SoLo nicht: Den Freibetrag bei Freiwilligen-Dienst, Schule unter Klasse 10 und Berufs-Vorbereitung (§ 11b Abs. 2b SGB II). SoLo nimmt nur „in Ausbildung“ aus dem Check. Geld für teures Essen wegen Krankheit. Mehrbedarf bei Behinderung. Einmalige Kosten. Kürzungen (Sanktionen). Abzüge für Schulden beim Amt (Aufrechnungen). Geld aus Selbständigkeit. Kindergeld, das ein Kind nicht braucht (Überschuss). Die Pauschale für Versicherungen bei Kindern unter 18 mit eigener Versicherung. Kindergeld für volljährige Kinder: Es zählt nur, wenn es wirklich gezahlt wird. Ob die Miete zu hoch ist. Den Sofortzuschlag für ein Kind, das mit eigenem Geld genug hat."
++       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 @@ 429 -1 +1
 -     "Das ist eine erste Einschätzung. Das ist keine Rechts-Beratung. Das Amt entscheidet. Gibt es Streit, entscheidet das Gericht."
 +     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
@@ -22222,215 +22230,17 @@
 +     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +   p.muted.small
 +     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
-=== elterngeld vor unbekannt basis, Bescheid 150 € ⟦eg⟧
-=== elterngeld vor unbekannt basis, Bescheid 300 € ⟦eg⟧
-@@ 7 -1 +17
--     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
-+     strong
-+       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
-+   ul.pb-liste
-+     li
-+       strong
-+         "Angerechnetes Einkommen"
-+       br
-+       "Im Bescheid: 300,00 €"
-+       "·"
-+       "Allgemeine Rechnung: 270,00 €"
-+     li
-+       strong
-+         "Zahlbetrag im Monat"
-+       br
-+       "Im Bescheid: 1.544,68 €"
-+       "·"
-+       "Allgemeine Rechnung: 1.574,68 €"
-@@ 9 -0 +2
-+     button#bs-ber-mach.btn.primary
-+       "Liste für die Beratung"
+=== elterngeld vor unbekannt basis, Bescheid 120 € ⟦eg⟧
+=== elterngeld vor unbekannt basis, Bescheid 270 € ⟦eg⟧
 === elterngeld vor 0 basis, Bescheid 0 € ⟦eg⟧
-@@ 7 -17 +1
--     strong
--       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
--   ul.pb-liste
--     li
--       strong
--         "Angerechnetes Einkommen"
--       br
--       "Im Bescheid: 300,00 €"
--       "·"
--       "Allgemeine Rechnung: 270,00 €"
--     li
--       strong
--         "Zahlbetrag im Monat"
--       br
--       "Im Bescheid: 1.544,68 €"
--       "·"
--       "Allgemeine Rechnung: 1.574,68 €"
-+     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
-@@ 25 -2 +0
--     button#bs-ber-mach.btn.primary
--       "Liste für die Beratung"
-=== elterngeld vor 0 basis, Bescheid 150 € ⟦eg⟧
-=== elterngeld vor 0 basis, Bescheid 300 € ⟦eg⟧
-@@ 7 -1 +17
--     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
-+     strong
-+       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
-+   ul.pb-liste
-+     li
-+       strong
-+         "Angerechnetes Einkommen"
-+       br
-+       "Im Bescheid: 300,00 €"
-+       "·"
-+       "Allgemeine Rechnung: 270,00 €"
-+     li
-+       strong
-+         "Zahlbetrag im Monat"
-+       br
-+       "Im Bescheid: 1.544,68 €"
-+       "·"
-+       "Allgemeine Rechnung: 1.574,68 €"
-@@ 9 -0 +2
-+     button#bs-ber-mach.btn.primary
-+       "Liste für die Beratung"
+=== elterngeld vor 0 basis, Bescheid 120 € ⟦eg⟧
+=== elterngeld vor 0 basis, Bescheid 270 € ⟦eg⟧
 === elterngeld vor 1200 basis, Bescheid 0 € ⟦eg⟧
-@@ 7 -17 +1
--     strong
--       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
--   ul.pb-liste
--     li
--       strong
--         "Angerechnetes Einkommen"
--       br
--       "Im Bescheid: 300,00 €"
--       "·"
--       "Allgemeine Rechnung: 270,00 €"
--     li
--       strong
--         "Zahlbetrag im Monat"
--       br
--       "Im Bescheid: 1.544,68 €"
--       "·"
--       "Allgemeine Rechnung: 1.574,68 €"
-+     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
-@@ 25 -2 +0
--     button#bs-ber-mach.btn.primary
--       "Liste für die Beratung"
-=== elterngeld vor 1200 basis, Bescheid 150 € ⟦eg⟧
-=== elterngeld vor 1200 basis, Bescheid 300 € ⟦eg⟧
-@@ 7 -1 +17
--     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
-+     strong
-+       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
-+   ul.pb-liste
-+     li
-+       strong
-+         "Angerechnetes Einkommen"
-+       br
-+       "Im Bescheid: 300,00 €"
-+       "·"
-+       "Allgemeine Rechnung: 270,00 €"
-+     li
-+       strong
-+         "Zahlbetrag im Monat"
-+       br
-+       "Im Bescheid: 1.544,68 €"
-+       "·"
-+       "Allgemeine Rechnung: 1.574,68 €"
-@@ 9 -0 +2
-+     button#bs-ber-mach.btn.primary
-+       "Liste für die Beratung"
+=== elterngeld vor 1200 basis, Bescheid 120 € ⟦eg⟧
+=== elterngeld vor 1200 basis, Bescheid 270 € ⟦eg⟧
 === elterngeld vor 1200 plus, Bescheid 0 € ⟦eg⟧
-@@ 7 -17 +1
--     strong
--       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
--   ul.pb-liste
--     li
--       strong
--         "Angerechnetes Einkommen"
--       br
--       "Im Bescheid: 300,00 €"
--       "·"
--       "Allgemeine Rechnung: 270,00 €"
--     li
--       strong
--         "Zahlbetrag im Monat"
--       br
--       "Im Bescheid: 1.544,68 €"
--       "·"
--       "Allgemeine Rechnung: 1.574,68 €"
-+     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
-@@ 25 -2 +0
--     button#bs-ber-mach.btn.primary
--       "Liste für die Beratung"
-=== elterngeld vor 1200 plus, Bescheid 150 € ⟦eg⟧
-=== elterngeld vor 1200 plus, Bescheid 300 € ⟦eg⟧
-@@ 7 -1 +17
--     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
-+     strong
-+       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
-+   ul.pb-liste
-+     li
-+       strong
-+         "Angerechnetes Einkommen"
-+       br
-+       "Im Bescheid: 300,00 €"
-+       "·"
-+       "Allgemeine Rechnung: 270,00 €"
-+     li
-+       strong
-+         "Zahlbetrag im Monat"
-+       br
-+       "Im Bescheid: 1.544,68 €"
-+       "·"
-+       "Allgemeine Rechnung: 1.574,68 €"
-@@ 9 -0 +2
-+     button#bs-ber-mach.btn.primary
-+       "Liste für die Beratung"
+=== elterngeld vor 1200 plus, Bescheid 120 € ⟦eg⟧
+=== elterngeld vor 1200 plus, Bescheid 270 € ⟦eg⟧
 === elterngeld vor unbekannt plus, Bescheid 0 € ⟦eg⟧
-@@ 7 -17 +1
--     strong
--       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
--   ul.pb-liste
--     li
--       strong
--         "Angerechnetes Einkommen"
--       br
--       "Im Bescheid: 300,00 €"
--       "·"
--       "Allgemeine Rechnung: 270,00 €"
--     li
--       strong
--         "Zahlbetrag im Monat"
--       br
--       "Im Bescheid: 1.544,68 €"
--       "·"
--       "Allgemeine Rechnung: 1.574,68 €"
-+     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
-@@ 25 -2 +0
--     button#bs-ber-mach.btn.primary
--       "Liste für die Beratung"
-=== elterngeld vor unbekannt plus, Bescheid 150 € ⟦eg⟧
-=== elterngeld vor unbekannt plus, Bescheid 300 € ⟦eg⟧
-@@ 7 -1 +17
--     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
-+     strong
-+       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
-+   ul.pb-liste
-+     li
-+       strong
-+         "Angerechnetes Einkommen"
-+       br
-+       "Im Bescheid: 300,00 €"
-+       "·"
-+       "Allgemeine Rechnung: 270,00 €"
-+     li
-+       strong
-+         "Zahlbetrag im Monat"
-+       br
-+       "Im Bescheid: 1.544,68 €"
-+       "·"
-+       "Allgemeine Rechnung: 1.574,68 €"
-@@ 9 -0 +2
-+     button#bs-ber-mach.btn.primary
-+       "Liste für die Beratung"
+=== elterngeld vor unbekannt plus, Bescheid 120 € ⟦eg⟧
+=== elterngeld vor unbekannt plus, Bescheid 270 € ⟦eg⟧
