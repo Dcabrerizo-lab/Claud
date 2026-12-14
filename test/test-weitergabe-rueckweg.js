@@ -63,15 +63,30 @@ async function befuellen(A, opt) {
   if (opt.name) [['p-name', opt.name], ['p-ort', opt.ort || '']].forEach(([id, v]) => { const e = A.$(id); e.value = v; fire(A.w, e, 'input'); fire(A.w, e, 'change'); });
   (opt.fristen || []).forEach((f) => A.w.FristenOrdner.hinzu(f));
   zuOrdner(A); await warte(250);
+  check(`[wg-rueckweg] Angaben gespeichert (entprellt, ohne festes Warten)`, await gespeichert(A, (st) => !opt.name || (st.p && st.p.name === opt.name)), Object.keys(A.store));
 }
 const vgAnzahl = (A) => { try { return JSON.parse(A.store['lotse.vorgaenge']).klar.liste.length; } catch (e) { return 1; } };
+// Die App speichert Eingaben entprellt (save(): 300 ms nach der letzten Änderung; sofort nur beim Verlassen der App, flush()). Ein Wechsel der
+// Ansicht schreibt nicht sofort – unter Last (mehrere JSDOM-Fenster) kam der Zeitgeber nach einer festen Pause noch nicht dran (CI-Wackler
+// 14.12.2026, „"undefined" is not valid JSON“). Darum warten, bis lotse.state geschrieben ist, die Bedingung erfüllt und der Wert über mehr als
+// eine Entprell-Spanne unverändert bleibt. Wird nie gespeichert, schlägt der Test weiter fehl (echter Datenverlust bleibt sichtbar).
+async function gespeichert(A, ok = () => true, ms = 8000) {
+  const t0 = Date.now(); let vor = null, seit = 0;
+  while (Date.now() - t0 < ms) {
+    const roh = A.store['lotse.state']; let gut = false;
+    try { gut = typeof roh === 'string' && ok(JSON.parse(roh)); } catch (e) { gut = false; }
+    if (gut && roh === vor) { if (Date.now() - seit >= 400) return true; } else { vor = gut ? roh : null; seit = Date.now(); }
+    await warte(25);
+  }
+  return false;
+}
 const kwAusAuf = async (A) => { const d = A.$('kwAus'); d.open = true; fire(A.w, d, 'toggle'); await bis(() => !!A.$('kwAusCode'), 3000); };
 
 // Grundstand: Haushalt aus dem Beispiel p3 der Vollversion (Paar, ein Kind, Lohn, Miete)
 async function grundStand() {
   const A = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de' });
   await warte(300); zuCheck(A); A.$('p3').click(); await warte(300);
-  zuOrdner(A); await warte(200); // speichert (flush beim Wechsel)
+  zuOrdner(A); await warte(200); await gespeichert(A, (st) => st.s && st.s.adults === 2); // entprellt gespeichert (save, 300 ms)
   const st = JSON.parse(A.store['lotse.state']);
   A.w.close();
   return st;
@@ -128,6 +143,7 @@ function fristen(n, mitAr) {
     const B = app(berF(fassung), { 'lotse.ack': '1', 'lotse-lang': 'de' });
     const DEB = I18N[berF(fassung)].de; // Texte der Beratungs-App
     await warte(400); zuCheck(B); await warte(100); B.$('p1').click(); await warte(100); zuOrdner(B); await warte(200);
+    check(`[wg-rueckweg] [${fassung}] Beratung: eigener Vorgang gespeichert`, await gespeichert(B), Object.keys(B.store));
     const eigen = B.store['lotse.state'];
     zuCheck(B); await warte(100);
     await lizenzEinlesen(B.w, TL.gueltig); B.$('beratungBtn').click();
