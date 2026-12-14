@@ -304,6 +304,18 @@ fall('Auswahl mit kaputten Fristen', AU(BL(), { fristen: { v: 1, e: 'x' } }), fa
     R.w.close();
   }
 
+  // ---------- [wg-import-meldung] Kode direkt eingelesen (QR-Code): Meldung je Ursache (zu groß / kein gültiger Kode) ----------
+  {
+    const R = K.seite({ 'lotse.ack': '1' }, { fassung: 'start' });
+    await K.warte(60); K.nav(R, 'ordner'); await K.warte(30);
+    const DEs = require('../dist/i18n-start.js').de;
+    await R.w.Weitergabe.importStart('SOLO:' + x(1024 * 1024 + 10, 'A'));
+    check('[wg-import-meldung] Kode über 1 MB: „zu groß“', R.$('kwImpMsg').textContent === DEs['kw.imp.f.zuGross'], R.$('kwImpMsg').textContent);
+    await R.w.Weitergabe.importStart('SOLO:AQ');
+    check('[wg-import-meldung] kaputter Kode: Format-Meldung, keine Vorschau', R.$('kwImpMsg').textContent === DEs['kw.imp.f.format'] && !R.$('kwImpTeile'), R.$('kwImpMsg').textContent);
+    check('[wg-import-meldung] keine Skriptfehler', R.errors.length === 0, R.errors);
+    R.w.close();
+  }
   // ---------- [wg-fristen-haken] Blatt mit Fristen: Fristen nur übernehmen, wenn der Haken „Fristen“ gesetzt ist (Überlebender weitergabe.js:641) ----------
   for (const haken of [false, true]) {
     const mem = { 'lotse.ack': '1' };
