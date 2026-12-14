@@ -5172,6 +5172,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-empfang-raender",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe-Empfang an den Rändern: Teile-Auswahl ohne Absturz und nur mit echten Angaben, QR-Code nur aus Text, QR-Code vom Foto nur mit Scanner; zu großes Bild, keine Bilddatei, kein Scanner, Bild unlesbar, kein/fremder Code → klare Meldung; echter Code startet das Einlesen; überholte Versuche melden nichts",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende src/weitergabe.js:371, :451, :659, :669–674",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-weitergabe-empfang.js#kette-weitergabe-empfang"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
