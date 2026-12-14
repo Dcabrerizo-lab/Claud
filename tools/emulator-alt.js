@@ -46,12 +46,27 @@ async function verbinden() {
   const url = await verbinden();
   const ws = new WebSocket(url);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('WebSocket-Verbindung fehlgeschlagen')); });
-  let id = 0; const offen = new Map(), fehler = [];
+  let id = 0; const offen = new Map(), fehler = [], konsolenFehler = [];
   ws.onmessage = (m) => {
     const d = JSON.parse(m.data);
     if (d.id && offen.has(d.id)) { offen.get(d.id)(d); offen.delete(d.id); return; }
     if (d.method === 'Runtime.exceptionThrown') { const e = d.params.exceptionDetails; fehler.push('Skriptfehler: ' + ((e.exception && e.exception.description) || e.text || '').slice(0, 200)); }
-    if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') fehler.push('Konsole: ' + d.params.args.map((a) => a.value || a.description || '').join(' ').slice(0, 200));
+    if (d.method === 'Runtime.consoleAPICalled' && d.params.type === 'error') konsolenFehler.push(d.params.args);
+  };
+  // console.error mit Objekt (z. B. Capacitor-Debug-Protokoll einer abgelehnten Plugin-Antwort): Inhalt auslesen statt nur „Object“.
+  // „Share canceled“ ist erwartet: der Ablauf schließt den Teilen-Dialog selbst (wie tools/emulator-bedienung.js).
+  const argText = async (a) => {
+    if (a.value !== undefined) return String(a.value);
+    if (a.preview && a.preview.properties && a.preview.properties.length) return a.preview.properties.map((p) => p.name + ': ' + p.value).join(', ');
+    if (a.objectId) { const r = await send('Runtime.callFunctionOn', { objectId: a.objectId, functionDeclaration: 'function(){try{return this && this.message ? String(this.message) : JSON.stringify(this)}catch(e){return String(this)}}', returnByValue: true }).catch(() => null); if (r && r.result && r.result.result && r.result.result.value !== undefined) return String(r.result.result.value); }
+    return a.description || '';
+  };
+  const konsoleAuswerten = async () => {
+    for (const args of konsolenFehler.splice(0)) {
+      const msg = (await Promise.all(args.map(argText))).join(' ');
+      if (/Share canceled/.test(msg)) { console.log('Hinweis: „Share canceled“ (Teilen-Dialog vom Test geschlossen) – erwartet'); continue; }
+      fehler.push('Konsole: ' + msg.slice(0, 200));
+    }
   };
   const send = (method, params) => new Promise((r) => { const i = ++id; offen.set(i, r); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
   // Ausdruck im WebView (ES5); Rückgabe als Wert
@@ -97,6 +112,7 @@ async function verbinden() {
   const msg = await ev('var m=document.getElementById("kwAusMsg"); return m ? m.textContent : "";').catch(() => '');
   ok('Nach dem Teilen keine Fehlermeldung', !/nicht|fehl|error/i.test(msg || ''), msg);
   ok('App läuft noch nach dem Teilen', !!adb('shell pidof ' + PKG).trim());
+  await konsoleAuswerten();
   ok('Keine JavaScript-Fehler in der App', !fehler.length, fehler.join(' | '));
   ws.close();
   try { adb('forward --remove tcp:' + PORT); } catch (e) { /* egal */ }
