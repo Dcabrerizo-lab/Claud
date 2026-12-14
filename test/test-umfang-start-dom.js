@@ -140,8 +140,8 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
     check('Voll: keine Skriptfehler', a.errors.length === 0, a.errors);
     const kacheln = [...a.d.querySelectorAll('#v-start .start-raster > .sk')].filter(sichtbar).map((b) => b.id);
     check('Voll: Name „Mein Ordner“ unverändert', a.d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === 'Mein Ordner');
-    // Stil 4 (Standard seit 14.12.2026): Check, (Frist nur mit Frist), Brief, Pflege, Antrag ausfüllen, dann Geld und Ausziehen
-    check('Voll: Startkacheln Stil 4', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goBriefe', 'goPflege', 'dwAntrag', 'goGeld', 'goAusziehen']), kacheln);
+    // Stil 4 (Standard seit 14.12.2026): Check, (Frist nur mit Frist), Pflege, Brief, Antrag ausfüllen, dann Geld und Ausziehen
+    check('Voll: Startkacheln Stil 4', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goPflege', 'goBriefe', 'dwAntrag', 'goGeld', 'goAusziehen']), kacheln);
     a.$('goGeld').click(); await warte(5);
     check('Voll: Geld und Schulden öffnet', a.ansicht() === 'sparen');
     a.w.location.hash = '#schulden'; a.w.dispatchEvent(new a.w.HashChangeEvent('hashchange')); await warte(5);
@@ -170,9 +170,9 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
   check('Start: keine Skriptfehler beim Laden', a.errors.length === 0, a.errors);
   check('Start: Klasse umfang-start am Dokument', d.documentElement.classList.contains('umfang-start'));
   const kacheln = [...d.querySelectorAll('#v-start .start-raster > .sk')].filter(sichtbar).map((b) => b.id);
-  // Stil 4 (Entscheidung David 14.12.2026, ersetzt die Reihenfolge vom 13.12.2026): Check, Brief verstehen, Pflege einschätzen, Antrag ausfüllen (Frist nur mit Frist)
-  check('[start-reihenfolge] Start: Startkacheln Check, Brief, Pflege, Antrag (Stil 4)', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goBriefe', 'goPflege', 'dwAntrag']), kacheln);
-  check('[start-reihenfolge] Start: Raster wie Vollversion (keine eigenen Regeln .umfang-start im Startraster; Stil 4: Check volle Breite, Antrag am Handy volle Breite)', !/\.umfang-start[^{]*\.start-raster/.test(start.html) && /html\.design-weich \.start-raster \.sk-haupt \{ grid-column: 1 \/ -1;/.test(start.html) && /html\.design-weich \.start-raster > \.sk-antrag \{ grid-column: 1 \/ -1;/.test(start.html) && $('goPflege') === $('goBriefe').nextElementSibling);
+  // Stil 4 (14.12.2026) mit Davids Vorgabe vom 13.12.2026 „Pflege vor Brief“: Check, Pflege einschätzen, Brief verstehen, Antrag ausfüllen (Frist nur mit Frist)
+  check('[start-reihenfolge] Start: Startkacheln Check, Pflege, Brief, Antrag (Stil 4)', JSON.stringify(kacheln) === JSON.stringify(['goLeistungen', 'goPflege', 'goBriefe', 'dwAntrag']), kacheln);
+  check('[start-reihenfolge] Start: Raster wie Vollversion (keine eigenen Regeln .umfang-start im Startraster; Stil 4: Check volle Breite, Antrag am Handy volle Breite)', !/\.umfang-start[^{]*\.start-raster/.test(start.html) && /html\.design-weich \.start-raster \.sk-haupt \{ grid-column: 1 \/ -1;/.test(start.html) && /html\.design-weich \.start-raster > \.sk-antrag \{ grid-column: 1 \/ -1;/.test(start.html) && $('goBriefe') === $('goPflege').nextElementSibling);
   check('Start: kein Hinweis „Behalten/Löschen“ trotz alter Daten', !$('umfDaten'));
   check('Start: Name „Mein Ordner“ im Reiter und in der Überschrift, mit Untertitel', d.querySelector('#appnav button[data-ansicht="ordner"]').textContent.trim() === 'Mein Ordner' && $('h-ordner').textContent.trim() === 'Mein Ordner' && $('ordnerUnter').textContent.trim().length > 5, d.querySelector('#appnav button[data-ansicht="ordner"]').textContent);
   check('Start: Kacheln Geld und Ausziehen nicht im Raster (versteckt im Dokument)', !!$('goGeld') && !!$('goAusziehen') && !sichtbar($('goGeld')) && !sichtbar($('goAusziehen')) && !$('goGeld').closest('.start-raster'));

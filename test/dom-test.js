@@ -590,8 +590,8 @@ setTimeout(async () => {
   check('Startseite: eine Kachel „Geld und Schulden“, keine eigenen Kacheln für Sparen und Pfändung', !!d.getElementById('goGeld') && !d.getElementById('goSparen') && !d.getElementById('goPfaendung') && d.getElementById('goGeld').classList.contains('sk'));
   { // Reihenfolge der Startkacheln im DOM (= Tastatur- und Vorlese-Reihenfolge), Wunsch David 21.11.2026: Pflege direkt unter „Welche Hilfen stehen mir zu?“
     const ids = [...d.querySelectorAll('.start-raster > .sk')].map((e) => e.id).join(',');
-    // Stil 4 (von David freigegeben 14.12.2026): Check, Nächste Frist (nur mit Frist), Brief verstehen, Pflege einschätzen, Antrag ausfüllen; dann Geld, Ausziehen (nur Vollversion)
-    check('Startseite: Kachel-Reihenfolge Check, Frist, Brief, Pflege, Antrag, Geld, Ausziehen (DOM)', ids === 'goLeistungen,dwFrist,goBriefe,goPflege,dwAntrag,goGeld,goAusziehen', ids);
+    // Stil 4: Check, Nächste Frist (nur mit Frist), Pflege, Brief (Pflege vor Brief: Vorgabe David 21.11./13.12.2026), Antrag ausfüllen; dann Geld, Ausziehen (nur Vollversion)
+    check('Startseite: Kachel-Reihenfolge Check, Frist, Pflege, Brief, Antrag, Geld, Ausziehen (DOM)', ids === 'goLeistungen,dwFrist,goPflege,goBriefe,dwAntrag,goGeld,goAusziehen', ids);
     check('Startseite: Pflege-Kachel behält ihre Farbe (sk-pflege)', d.getElementById('goPflege').classList.contains('sk-pflege'));
   }
   d.getElementById('goPflege').click();
