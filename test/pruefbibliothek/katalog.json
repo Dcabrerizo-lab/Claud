@@ -3756,6 +3756,26 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "pf-kette-bild",
+   "bereich": "Pflege",
+   "pruefung": "Pflegegutachten-Prüfung modulweit mit festem Bild je Schritt (SoLo Start): Einlesen, Werte prüfen, Lücke, Ergebnis, Übernehmen, Vergleich mit eigener Einschätzung, Karten, Widerspruch privat/Profi, Höherstufung, Vertretung, Frist vorbei → Überprüfung, Zugang später, Alles leeren ohne Rest des vorigen Briefs; Gegenprobe ohne Abweichung",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): viel Code im Pflege-Teil lief, ohne dass ein Test sein Ergebnis prüfte. Fund: „Alles leeren“ ließ Kasse, Datum, Versichertennummer und Karten des vorigen Briefs stehen (Fehlerart „Rest des vorigen Briefs“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-bild-pflege.js#kette-bild-pflege",
+    "test/test-kette-bild-pflege.js#kette-bild-pflege-rest"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "pf-kette-ink",
    "bereich": "Pflege",
    "pruefung": "Kein erfundener Widerspruchsgrund: 4.4.11/4.4.12 im Gutachten bewertet → Inkontinenz-Haken gesetzt, nie „im Gutachten nicht angegeben“; nicht gelesene Felder setzen keinen Haken",

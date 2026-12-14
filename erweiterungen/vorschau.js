@@ -1478,7 +1478,15 @@ Ergebnis: Pflegegrad 2`;
   // Beispiel: kein Brief, nichts zu prüfen. Das Beispiel nennt nur Bewertungen über „selbständig“; die übrigen trägt es als 0 ein, sonst sperrte
   // die Prüfung auf stille Lücken (pfLuecken, 13.12.2026) das Beispiel mit „Es fehlen noch Bewertungen“ (test/test-brief-rot.js)
   $('pf-beispiel').addEventListener('click', () => { $('pf-alter').value = 82; $('pf-text').value = BEISPIEL_GUTACHTEN; $('pf-lesen').click(); pfImport = null; pfM5Ok = true; pf16Offen = false; for (const k of P.KRITERIEN) { const f = $('pf-' + k.id); if (f && f.value === '') f.value = '0'; } erkFertig('pf'); zeigePflege(); });
-  $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; pfVersScan = false; $('pf-vers-g').checked = true; $('pf-wer-s').checked = true; $('pf-gepflegt').value = ''; zeigePfWer(); erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; } zeigePflege(); });
+  // „Alles leeren“ nimmt auch alles vom Brief weg, was unten beim Schreiben steht: Pflegekasse, Bescheiddatum, Versichertennummer, Zugangstag,
+  // Karten (auch selbst hinzugefügte mit Alltagstext), fertiges Schreiben, Frist und Liste für die Beratung (Mutationstest Abläufe 14.12.2026,
+  // Fehlerart „Rest des vorigen Briefs“: sonst rechnet SoLo bei Handeingabe eines neuen Bescheids die Frist mit dem alten Datum).
+  // Eigene Absenderdaten und die eigene Einschätzung bleiben.
+  $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; pfVersScan = false; $('pf-vers-g').checked = true; $('pf-wer-s').checked = true; $('pf-gepflegt').value = ''; zeigePfWer(); erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
+    for (const id of ['pf-kasse', 'pf-datum', 'pf-vnr', 'pf-zugang']) if ($(id)) { $(id).value = ''; delete $(id).dataset.ok; }
+    $('pf-wid-liste').replaceChildren(); $('pf-wid-text').value = ''; $('pf-wid-text').hidden = true; $('pf-wid-copy').hidden = true;
+    $('pf-frist').textContent = ''; $('pf-frist').classList.remove('frist'); berWeg('pf'); merkKnopf('pf', null);
+    zeigePfArt(); zeigePflege(); if (fristNeu.pf) fristNeu.pf(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   if ($('pf-ber-mach')) $('pf-ber-mach').addEventListener('click', pfBerListe);
