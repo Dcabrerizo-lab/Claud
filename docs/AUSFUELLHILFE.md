@@ -41,6 +41,7 @@ immer aus. In `#afStart` erscheint der Knopf „Antragsformular ausfüllen“, i
 | pfAntrag, pfCheck | gesund.bund.de: Pflegeleistungen beantragen; Checkliste Pflegebegutachtung | 08.06.2026; 23.06.2026 |
 | gsDRV, gsBY | Deutsche Rentenversicherung: Grundsicherung; BayernPortal: Grundsicherung im Alter | ohne Datum; 24.10.2026 |
 | sgb1_16, sgb11_33, sgb12_44 | § 16 SGB I, § 33 SGB XI, § 44 SGB XII (gesetze-im-internet.de) | geltende Fassung |
+| sgb1_36, sgb10_13 | § 36 SGB I (Handlungsfähigkeit ab 15, „in der Regel“), § 13 Abs. 1 S. 3 SGB X (Vollmacht auf Verlangen schriftlich nachweisen) (gesetze-im-internet.de) | geltende Fassung, Abruf 14.12.2026 (Fable-Rechtsprüfung) |
 | sgb2_37, wogg25, sgb11_18c, sgb11_7b, sgb12_46 | § 37 SGB II, § 25 WoGG, § 18c und § 7b SGB XI, § 46 SGB XII (gesetze-im-internet.de) | geltende Fassung |
 
 Hinweis: Der bayerische Wohngeld-Vordruck (Stand Januar 2023) nennt noch „Bürgergeld“; die Hilfe sagt das dazu.

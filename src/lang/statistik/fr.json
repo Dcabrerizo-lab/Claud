@@ -6,7 +6,7 @@
  "st.leer": "Rien n'a encore été compté pour cette année.",
  "st.sp.merkmal": "Élément",
  "st.sp.jahr": "Dans l'année",
- "st.unter3": "Les valeurs inférieures à 3 apparaissent comme « unter 3 » afin que personne ne soit reconnaissable.",
+ "st.unter3": "Les valeurs inférieures à 3 apparaissent comme « unter 3 » afin que les personnes ne soient, autant que possible, pas reconnaissables.",
  "st.nurDe": "Le bilan et les fichiers sont en allemand.",
  "st.druck": "Imprimer le bilan annuel ou l'enregistrer en PDF",
  "st.csv": "En fichier CSV pour Excel",

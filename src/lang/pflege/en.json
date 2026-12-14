@@ -253,6 +253,7 @@
   "pfl.ui.erg.bereich": "Area",
   "pfl.ui.erg.punkteSp": "Points",
   "pfl.ui.erg.grenzen": "From 12.5 points there is care level 1, from 27 care level 2, from 47.5 care level 3, from 70 care level 4, from 90 care level 5. Of areas 2 and 3, only the higher one counts (§ 15 SGB XI).",
+  "pfl.ui.erg.grenzenKind": "For children up to 18 months: from 12.5 points care level 2, from 27 care level 3, from 47.5 care level 4, from 70 care level 5 (one level higher, § 15 para. 7 SGB XI).",
   "pfl.ui.erg.tippTitel": "Tip for the appointment with the assessor",
   "pfl.ui.erg.tipp": "Keep a care diary for a week: what was needed, how often, for how long? Have doctor's reports and the medication plan ready for the appointment, and be there if possible. Do not show better sides than in everyday life.",
   "pfl.ui.bed.geld": "Care allowance (Pflegegeld): {b} a month into the account if relatives provide care",

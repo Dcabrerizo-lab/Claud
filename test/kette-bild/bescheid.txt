@@ -3366,7 +3366,7 @@
 -     fieldset#ga-p2 [versteckt]
 +         input#wg-ae [ ]
 +         "Alleinerziehend mit Kind unter 18"
-@@ 156 -0 +39
+@@ 156 -0 +41
 +         "Einkommen im Monat"
 +       div.tablewrap role="region" aria-label="Einkommen der Haushaltsmitglieder" tabindex="0"
 +         table
@@ -3404,6 +3404,8 @@
 +         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 +       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 +       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 +     fieldset
 +       legend
 @@ 160 -7 +7
@@ -3630,7 +3632,7 @@
 -             q.pp-hk-q lang="de"
 -               "Zahl der zu berücksichtigenden Haushaltsmitglieder: 3"
 +           input#wg-n data-aus-brief="1" ="3"
-@@ 148 -6 +1
+@@ 150 -6 +1
 -           input#wg-b-kalt.pp-erkannt data-aus-brief="1" ="780"
 -           p#wg-b-kalt-hk.pp-hk.small
 -             span
@@ -3638,7 +3640,7 @@
 -             q.pp-hk-q lang="de"
 -               "Bruttokaltmiete 780,00 EUR"
 +           input#wg-b-kalt data-aus-brief="1" ="780"
-@@ 157 -6 +1
+@@ 159 -6 +1
 -           input#wg-b-miete.pp-erkannt data-hilfe="1" data-aus-brief="1" ="856.8"
 -           p#wg-b-miete-hk.pp-hk.small
 -             span
@@ -3646,7 +3648,7 @@
 -             q.pp-hk-q lang="de"
 -               "zu berücksichtigende Miete 856,80 EUR"
 +           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="856.8"
-@@ 171 -6 +1
+@@ 173 -6 +1
 -           input#wg-b-eink.pp-erkannt data-hilfe="1" data-aus-brief="1" ="1608.25"
 -           p#wg-b-eink-hk.pp-hk.small
 -             span
@@ -3654,7 +3656,7 @@
 -             q.pp-hk-q lang="de"
 -               "monatliches Gesamteinkommen Rechtsbehelfsbelehrung 1.608,25 EUR"
 +           input#wg-b-eink data-hilfe="1" data-aus-brief="1" ="1608.25"
-@@ 185 -6 +1
+@@ 187 -6 +1
 -           input#wg-b-wg.pp-erkannt data-hilfe="1" data-aus-brief="1" ="413"
 -           p#wg-b-wg-hk.pp-hk.small
 -             span
@@ -3662,12 +3664,12 @@
 -             q.pp-hk-q lang="de"
 -               "Wohngeld monatlich: 413,00 EUR"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="413"
-@@ 196 -3 +1
+@@ 198 -3 +1
 -   div#wg-erk-unten.btns.pp-erk-unten
 -     button#wg-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
 +   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 202 -2 +9
+@@ 204 -2 +9
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
 +     p.pb-h
@@ -3679,7 +3681,7 @@
 +       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
 +       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
-@@ 226 -6 +1
+@@ 228 -6 +1
 -         input#wg-stelle.pp-erkannt data-aus-brief="1" ="Stadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg"
 -         p#wg-stelle-hk.pp-hk.small
 -           span
@@ -3687,7 +3689,7 @@
 -           q.pp-hk-q lang="de"
 -             "Stadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg"
 +         input#wg-stelle data-aus-brief="1" ="Stadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg"
-@@ 235 -6 +1
+@@ 237 -6 +1
 -         input#wg-az.pp-erkannt data-hilfe="1" data-aus-brief="1" ="WG-2026/0815"
 -         p#wg-az-hk.pp-hk.small
 -           span
@@ -3696,14 +3698,14 @@
 -             "Aktenzeichen: WG-2026/0815"
 +         input#wg-az data-hilfe="1" data-aus-brief="1" ="WG-2026/0815"
 === privat/Wohngeld 3: Widerspruch zur Gegenprobe
-@@ 216 -1 +2
+@@ 218 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
-@@ 219 -1 +1
+@@ 221 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 221 -2 +11
+@@ 223 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -3721,16 +3723,16 @@
 @@ 55 -1 +1
 -             p#friMerkenT1.muted.small
 +             p#friMerkenT2.muted.small
-@@ 140 -1 +1
+@@ 142 -1 +1
 -           input#wg-b-kalt data-aus-brief="1" ="780"
 +           input#wg-b-kalt data-aus-brief="1" ="520"
-@@ 144 -1 +1
+@@ 146 -1 +1
 -           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="856.8"
 +           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="690.2"
-@@ 162 -1 +1
+@@ 164 -1 +1
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="413"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="400"
-@@ 173 -1 +33
+@@ 175 -1 +33
 -       "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
 +       strong
 +         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -3765,12 +3767,12 @@
 +         "Allgemeine Rechnung: 413,00 €"
 +     p.note.pb-eigen data-t="pb.eigen.t"
 +       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
-@@ 175 -0 +2
+@@ 177 -0 +2
 +       button#wg-ber-mach.btn.primary
 +         "Liste für die Beratung"
 === privat/Wohngeld 5.0: Widerspruch Kaltmiete zu niedrig
 === privat/Wohngeld 6.0: Liste für die Beratung
-@@ 217 -1 +17
+@@ 219 -1 +17
 -   div#wg-ber.pp-ber [versteckt]
 +   div#wg-ber.pp-ber
 +     label.vh data-t="pb.ber.label"
@@ -3793,28 +3795,28 @@
 @@ 55 -1 +1
 -             p#friMerkenT2.muted.small
 +             p#friMerkenT3.muted.small
-@@ 140 -1 +1
+@@ 142 -1 +1
 -           input#wg-b-kalt data-aus-brief="1" ="520"
 +           input#wg-b-kalt data-aus-brief="1" ="780"
-@@ 144 -1 +1
+@@ 146 -1 +1
 -           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="690.2"
 +           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="856.8"
-@@ 153 -1 +1
+@@ 155 -1 +1
 -           input#wg-b-eink data-hilfe="1" data-aus-brief="1" ="1608.25"
 +           input#wg-b-eink data-hilfe="1" data-aus-brief="1" ="2100"
-@@ 162 -1 +1
+@@ 164 -1 +1
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="400"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="250"
-@@ 178 -1 +1
+@@ 180 -1 +1
 -           "Zu berücksichtigende Miete"
 +           "Gesamteinkommen im Monat"
-@@ 180 -1 +1
+@@ 182 -1 +1
 -         "Im Bescheid: 690,20 €"
 +         "Im Bescheid: 2.100,00 €"
-@@ 182 -1 +1
+@@ 184 -1 +1
 -         "Allgemeine Rechnung: 856,80 €"
 +         "Allgemeine Rechnung: 1.608,25 €"
-@@ 185 -7 +0
+@@ 187 -7 +0
 -           "Miete ohne Heizung (Bruttokaltmiete)"
 -         br
 -         "Im Bescheid: 520,00 €"
@@ -3822,19 +3824,19 @@
 -         "Deine Angabe: 780,00 €"
 -       li
 -         strong
-@@ 194 -1 +1
+@@ 196 -1 +1
 -         "Im Bescheid: 400,00 €"
 +         "Im Bescheid: 250,00 €"
-@@ 196 -1 +1
+@@ 198 -1 +1
 -         "Allgemeine Rechnung: 312,00 €"
 +         "Allgemeine Rechnung: 209,00 €"
-@@ 201 -1 +1
+@@ 203 -1 +1
 -         "Im Bescheid: 400,00 €"
 +         "Im Bescheid: 250,00 €"
-@@ 204 -2 +0
+@@ 206 -2 +0
 -     p.note.pb-eigen data-t="pb.eigen.t"
 -       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
-@@ 217 -17 +1
+@@ 219 -17 +1
 -   div#wg-ber.pp-ber
 -     label.vh data-t="pb.ber.label"
 -       "Liste für die Beratung"
@@ -3855,7 +3857,7 @@
 +   div#wg-ber.pp-ber [versteckt]
 === privat/Wohngeld 5.1: Widerspruch Einkommen zu hoch
 === privat/Wohngeld 6.1: Liste für die Beratung
-@@ 208 -1 +17
+@@ 210 -1 +17
 -   div#wg-ber.pp-ber [versteckt]
 +   div#wg-ber.pp-ber
 +     label.vh data-t="pb.ber.label"
@@ -3875,7 +3877,7 @@
 +         "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch."
 +     p#wg-ber-msg.small role="status"
 === privat/Wohngeld 7: wg-b-kalt + 1
-@@ 1 -172 +8
+@@ 1 -174 +8
 - section#p-wg.pp-teil data-offen="1"
 -   div.card
 -     h2 tabindex="-1" data-t="bp.wg.h"
@@ -4008,6 +4010,8 @@
 -         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 -       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 -       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 -     fieldset
 -       legend
 -         "Das steht in deinem Bescheid (Monat)"
@@ -4056,7 +4060,7 @@
 +       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 +   ul.pb-liste
 +     li
-@@ 174 -36 +21
+@@ 176 -36 +21
 -         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 -     ul.pb-liste
 -       li
@@ -4114,7 +4118,7 @@
 +       "Allgemeine Rechnung: 413,00 €"
 +   div.btns
 +     button#wg-ber-mach.btn.primary
-@@ 211 -66 +6
+@@ 213 -66 +6
 -     textarea#wg-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Wohngeld, vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Gesamteinkommen im Monat: im Bescheid 2.100,00 €, allgemeine Rechnung 1.608,25 € (§§ 14–17 WoGG)\n2. Rechnung mit den Zahlen des Bescheids: im Bescheid 250,00 €, allgemeine Rechnung 209,00 € (§ 19 WoGG)\n3. Wohngeld im Monat: im Bescheid 250,00 €, allgemeine Rechnung 413,00 € (§ 19 WoGG)\n\nAlle verglichenen Posten:\n\n1. Zu berücksichtigende Miete: im Bescheid 856,80 €, allgemeine Rechnung 856,80 € (§§ 11, 12 WoGG)\n2. Miete ohne Heizung (Bruttokaltmiete): im Bescheid 780,00 €, meine Angabe 780,00 € (§ 9 WoGG)\n3. Gesamteinkommen im Monat: im Bescheid 2.100,00 €, allgemeine Rechnung 1.608,25 € (§§ 14–17 WoGG)\n4. Rechnung mit den Zahlen des Bescheids: im Bescheid 250,00 €, allgemeine Rechnung 209,00 € (§ 19 WoGG)\n5. Wohngeld im Monat: im Bescheid 250,00 €, allgemeine Rechnung 413,00 € (§ 19 WoGG)\n\nNicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind).\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 -     div.btns
 -       button#wg-ber-copy.btn
@@ -4209,7 +4213,7 @@
 -       "Im Bescheid: 250,00 €"
 +       "Im Bescheid: 251,00 €"
 === privat/Wohngeld 8: Frist vorbei
-@@ 1 -8 +196
+@@ 1 -8 +198
 - div#wg-erg.card aria-live="polite"
 -   h2
 -     "Ergebnis"
@@ -4374,6 +4378,8 @@
 +         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 +       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 +       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 +     fieldset
 +       legend
 +         "Das steht in deinem Bescheid (Monat)"
@@ -4540,10 +4546,10 @@
 +     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 === privat/Wohngeld 9: Überprüfungsantrag
-@@ 275 -1 +1
+@@ 277 -1 +1
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 278 -1 +1
+@@ 280 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Wohngeldbescheid vom 05.10.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 === privat/Wohngeld 10: Zugang vor 10 Tagen
@@ -4596,15 +4602,15 @@
 +             p#friMerkenT5.muted.small
 +               "Die Frist kommt in „Mein Ordner“."
 +             p.msg role="status"
-@@ 272 -2 +2
+@@ 274 -2 +2
 -       button#wg-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#wg-wid-mach.btn.primary
 +         "Widerspruch erstellen"
-@@ 275 -1 +1
+@@ 277 -1 +1
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 04.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
-@@ 278 -1 +1
+@@ 280 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Wohngeldbescheid vom 05.10.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.10.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 === privat/Kinderzuschlag 1: Gegenprobe eingelesen
@@ -4768,16 +4774,18 @@
 @@ 129 -0 +2
 +       p#kz-alter-info.muted.small
 +         "Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung."
-@@ 130 -6 +2
+@@ 130 -8 +2
 -         button#wg-plus.btn
 -           "Einkommen hinzufügen"
 -       p.muted.small
 -         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 -       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 -       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 +         button#kz-plus.btn
 +           "Kind hinzufügen"
-@@ 142 -2 +7
+@@ 144 -2 +7
 -             "Miete ohne Heizung (Bruttokaltmiete) im Bescheid"
 -           input#wg-b-kalt data-aus-brief="1" ="520"
 +             "Wohnkosten im Bescheid"
@@ -4787,7 +4795,7 @@
 +               "Im Brief gelesen:"
 +             q.pp-hk-q lang="de"
 +               "Wohnkosten insgesamt 1.000,00 Euro"
-@@ 146 -3 +8
+@@ 148 -3 +8
 -             "Zu berücksichtigende Miete"
 -           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="690.2"
 -           details#wg-b-miete-hilfe.feld-hilfe.mehr [zu]
@@ -4799,10 +4807,10 @@
 +             q.pp-hk-q lang="de"
 +               "Gesamtbedarf der Eltern 1.722,00 Euro"
 +           details#kz-b-bedarf-hilfe.feld-hilfe.mehr [zu]
-@@ 152 -1 +1
+@@ 154 -1 +1
 -               "In der Berechnung des Bescheids bei „zu berücksichtigende Miete“ oder „Miete/Belastung“."
 +               "In der Berechnung des Bescheids bei „Bedarf der Eltern“ bzw. „elterlicher Bedarf“."
-@@ 155 -3 +8
+@@ 157 -3 +8
 -             "Gesamteinkommen"
 -           input#wg-b-eink data-hilfe="1" data-aus-brief="1" ="1608.25"
 -           details#wg-b-eink-hilfe.feld-hilfe.mehr [zu]
@@ -4814,10 +4822,10 @@
 +             q.pp-hk-q lang="de"
 +               "zu berücksichtigendes Einkommen der Eltern Rechtsbehelfsbelehrung 1.522,00 Euro"
 +           details#kz-b-eink-hilfe.feld-hilfe.mehr [zu]
-@@ 161 -1 +1
+@@ 163 -1 +1
 -               "In der Berechnung bei „Gesamteinkommen“ (monatlich)."
 +               "In der Berechnung bei „Einkommen der Eltern“."
-@@ 164 -3 +8
+@@ 166 -3 +8
 -             "Wohngeld"
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="400"
 -           details#wg-b-wg-hilfe.feld-hilfe.mehr [zu]
@@ -4829,7 +4837,7 @@
 +             q.pp-hk-q lang="de"
 +               "Kinderzuschlag monatlich insgesamt 594,00 Euro"
 +           details#kz-b-kiz-hilfe.feld-hilfe.mehr [zu]
-@@ 170 -3 +5
+@@ 172 -3 +5
 -               "Auf der ersten Seite: das Wohngeld im Monat."
 -   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#wg-erg.card aria-live="polite"
@@ -4838,7 +4846,7 @@
 +     button#kz-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
 +   div#kz-erg.card aria-live="polite"
-@@ 175 -43 +2
+@@ 177 -43 +2
 -     p.pb-h
 -       strong
 -         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -4884,19 +4892,19 @@
 -       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
-@@ 220 -1 +1
+@@ 222 -1 +1
 -   div#wg-ber.pp-ber [versteckt]
 +   div#kz-ber.pp-ber [versteckt]
-@@ 228 -1 +1
+@@ 230 -1 +1
 -         input#wg-name =""
 +         input#kz-name =""
-@@ 232 -1 +1
+@@ 234 -1 +1
 -         input#wg-anschrift =""
 +         input#kz-anschrift =""
-@@ 236 -1 +1
+@@ 238 -1 +1
 -         input#wg-ort =""
 +         input#kz-ort =""
-@@ 239 -7 +8
+@@ 241 -7 +8
 -           "Wohngeldstelle"
 -         input#wg-stelle data-aus-brief="1" ="Stadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg"
 -       div
@@ -4912,20 +4920,20 @@
 +           q.pp-hk-q lang="de"
 +             "Kindergeldnummer: 123FK456789"
 +         details#kz-kgnr-hilfe.feld-hilfe.mehr [zu]
-@@ 249 -1 +1
+@@ 251 -1 +1
 -             "Oben im Brief neben „Wohngeldnummer“ oder „Aktenzeichen“."
 +             "Oben im Brief, zum Beispiel 123FK456789. Steht auch auf jedem Brief zum Kindergeld."
-@@ 251 -1 +1
+@@ 253 -1 +1
 -       button#wg-wid-mach.btn.primary
 +       button#kz-wid-mach.btn.primary
-@@ 253 -2 +1
+@@ 255 -2 +1
 -     p#wg-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 04.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
 +     p#kz-frist.small role="status"
-@@ 257 -1 +1
+@@ 259 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.10.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#kz-wid-text readonly [versteckt]
-@@ 259 -12 +3
+@@ 261 -12 +3
 -       button#wg-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -10291,7 +10299,7 @@
 -     fieldset#ga-p2 [versteckt]
 +         input#wg-ae [ ]
 +         "Alleinerziehend mit Kind unter 18"
-@@ 156 -0 +39
+@@ 156 -0 +41
 +         "Einkommen im Monat"
 +       div.tablewrap role="region" aria-label="Einkommen der Haushaltsmitglieder" tabindex="0"
 +         table
@@ -10329,6 +10337,8 @@
 +         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 +       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 +       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 +     fieldset
 +       legend
 @@ 160 -7 +7
@@ -10628,7 +10638,7 @@
 -             q.pp-hk-q lang="de"
 -               "Zahl der zu berücksichtigenden Haushaltsmitglieder: 3"
 +           input#wg-n data-aus-brief="1" ="3"
-@@ 148 -6 +1
+@@ 150 -6 +1
 -           input#wg-b-kalt.pp-erkannt data-aus-brief="1" ="780"
 -           p#wg-b-kalt-hk.pp-hk.small
 -             span
@@ -10636,7 +10646,7 @@
 -             q.pp-hk-q lang="de"
 -               "Bruttokaltmiete 780,00 EUR"
 +           input#wg-b-kalt data-aus-brief="1" ="780"
-@@ 157 -6 +1
+@@ 159 -6 +1
 -           input#wg-b-miete.pp-erkannt data-hilfe="1" data-aus-brief="1" ="856.8"
 -           p#wg-b-miete-hk.pp-hk.small
 -             span
@@ -10644,7 +10654,7 @@
 -             q.pp-hk-q lang="de"
 -               "zu berücksichtigende Miete 856,80 EUR"
 +           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="856.8"
-@@ 171 -6 +1
+@@ 173 -6 +1
 -           input#wg-b-eink.pp-erkannt data-hilfe="1" data-aus-brief="1" ="1608.25"
 -           p#wg-b-eink-hk.pp-hk.small
 -             span
@@ -10652,7 +10662,7 @@
 -             q.pp-hk-q lang="de"
 -               "monatliches Gesamteinkommen Rechtsbehelfsbelehrung 1.608,25 EUR"
 +           input#wg-b-eink data-hilfe="1" data-aus-brief="1" ="1608.25"
-@@ 185 -6 +1
+@@ 187 -6 +1
 -           input#wg-b-wg.pp-erkannt data-hilfe="1" data-aus-brief="1" ="413"
 -           p#wg-b-wg-hk.pp-hk.small
 -             span
@@ -10660,12 +10670,12 @@
 -             q.pp-hk-q lang="de"
 -               "Wohngeld monatlich: 413,00 EUR"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="413"
-@@ 196 -3 +1
+@@ 198 -3 +1
 -   div#wg-erk-unten.btns.pp-erk-unten
 -     button#wg-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
 +   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
-@@ 202 -2 +85
+@@ 204 -2 +85
 -     p.pp-erk-warte data-t="bp.erk.warte"
 -       "Bitte zuerst die erkannten Werte prüfen."
 +     p
@@ -10753,7 +10763,7 @@
 +                   "passt"
 +     p.muted.small
 +       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
-@@ 226 -6 +1
+@@ 228 -6 +1
 -         input#wg-stelle.pp-erkannt data-aus-brief="1" ="Stadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg"
 -         p#wg-stelle-hk.pp-hk.small
 -           span
@@ -10761,7 +10771,7 @@
 -           q.pp-hk-q lang="de"
 -             "Stadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg"
 +         input#wg-stelle data-aus-brief="1" ="Stadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg"
-@@ 235 -6 +1
+@@ 237 -6 +1
 -         input#wg-az.pp-erkannt data-hilfe="1" data-aus-brief="1" ="WG-2026/0815"
 -         p#wg-az-hk.pp-hk.small
 -           span
@@ -10770,14 +10780,14 @@
 -             "Aktenzeichen: WG-2026/0815"
 +         input#wg-az data-hilfe="1" data-aus-brief="1" ="WG-2026/0815"
 === profi/Wohngeld 3: Widerspruch zur Gegenprobe
-@@ 292 -1 +2
+@@ 294 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "SoLo hat keinen Grund gefunden. Der Widerspruch hat darum noch keine Begründung. Widerspruch bis 11.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
-@@ 295 -1 +1
+@@ 297 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 297 -2 +11
+@@ 299 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -10795,19 +10805,19 @@
 @@ 55 -1 +1
 -             p#friMerkenT1.muted.small
 +             p#friMerkenT2.muted.small
-@@ 140 -1 +1
+@@ 142 -1 +1
 -           input#wg-b-kalt data-aus-brief="1" ="780"
 +           input#wg-b-kalt data-aus-brief="1" ="520"
-@@ 144 -1 +1
+@@ 146 -1 +1
 -           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="856.8"
 +           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="690.2"
-@@ 162 -1 +1
+@@ 164 -1 +1
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="413"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="400"
-@@ 174 -1 +1
+@@ 176 -1 +1
 -         "Keine Abweichung zu deinen Lasten gefunden"
 +         "Vermutlich 13,00 € Wohngeld im Monat zu wenig"
-@@ 177 -0 +42
+@@ 179 -0 +42
 +     div.abw.opt
 +       div.abw-kopf
 +         strong
@@ -10850,52 +10860,52 @@
 +         "Im Bescheid: 400,00 € · Nach SoLo: 413,00 €"
 +       p.muted.small
 +         "§ 19 WoGG"
-@@ 178 -1 +1
+@@ 180 -1 +1
 -       "Alles passt: Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete), Gesamteinkommen im Monat, Rechnung mit den Zahlen des Bescheids, Wohngeld im Monat."
 +       "Passt: Gesamteinkommen im Monat, Rechnung mit den Zahlen des Bescheids."
-@@ 203 -1 +1
+@@ 205 -1 +1
 -                 "856,80 €"
 +                 "690,20 €"
-@@ 205 -2 +2
+@@ 207 -2 +2
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.zuWenig
 +                   "zu deinen Lasten"
-@@ 215 -1 +1
+@@ 217 -1 +1
 -                 "780,00 €"
 +                 "520,00 €"
-@@ 217 -2 +2
+@@ 219 -2 +2
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.pruefen
 +                   "bitte prüfen"
-@@ 237 -1 +1
--                 "413,00 €"
-+                 "312,00 €"
 @@ 239 -1 +1
 -                 "413,00 €"
++                 "312,00 €"
+@@ 241 -1 +1
+-                 "413,00 €"
 +                 "400,00 €"
-@@ 241 -2 +2
+@@ 243 -2 +2
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.zuViel
 +                   "zu deinen Gunsten"
-@@ 251 -1 +1
+@@ 253 -1 +1
 -                 "413,00 €"
 +                 "400,00 €"
-@@ 253 -2 +2
+@@ 255 -2 +2
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.zuWenig
 +                   "zu deinen Lasten"
 === profi/Wohngeld 5.0: Widerspruch Kaltmiete zu niedrig
-@@ 335 -1 +1
+@@ 337 -1 +1
 -       "SoLo hat keinen Grund gefunden. Der Widerspruch hat darum noch keine Begründung. Widerspruch bis 11.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
 +       "Widerspruch bis 11.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
-@@ 338 -1 +1
+@@ 340 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Zu berücksichtigende Miete (§§ 11, 12 WoGG): Die Miete ohne Heizung (780,00 €) ist bis zum Höchstbetrag für 3 Personen in Mietenstufe III (686,60 €, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von 170,20 €. Zusammen 856,80 €, im Bescheid nur 690,20 €.\n\n2. Miete ohne Heizung (Bruttokaltmiete) (§ 9 WoGG): Im Bescheid ist eine Miete ohne Heizkosten von 520,00 € angesetzt. Die tatsächlich vereinbarte Miete einschließlich der kalten Nebenkosten, ohne Kosten für Heizung und Warmwasser, beträgt 780,00 € (§ 9 WoGG).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 342 -0 +8
+@@ 344 -0 +8
 +     div#wg-wid-fragen.note.pp-fragen
 +       strong
 +         "Für die Beratung prüfen (steht nicht im Widerspruch):"
@@ -10908,34 +10918,34 @@
 @@ 55 -1 +1
 -             p#friMerkenT2.muted.small
 +             p#friMerkenT3.muted.small
-@@ 140 -1 +1
+@@ 142 -1 +1
 -           input#wg-b-kalt data-aus-brief="1" ="520"
 +           input#wg-b-kalt data-aus-brief="1" ="780"
-@@ 144 -1 +1
+@@ 146 -1 +1
 -           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="690.2"
 +           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="856.8"
-@@ 153 -1 +1
+@@ 155 -1 +1
 -           input#wg-b-eink data-hilfe="1" data-aus-brief="1" ="1608.25"
 +           input#wg-b-eink data-hilfe="1" data-aus-brief="1" ="2100"
-@@ 162 -1 +1
+@@ 164 -1 +1
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="400"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="250"
-@@ 174 -1 +1
+@@ 176 -1 +1
 -         "Vermutlich 13,00 € Wohngeld im Monat zu wenig"
 +         "Vermutlich 163,00 € Wohngeld im Monat zu wenig"
-@@ 180 -1 +1
+@@ 182 -1 +1
 -           "Zu berücksichtigende Miete"
 +           "Gesamteinkommen im Monat"
-@@ 184 -1 +1
+@@ 186 -1 +1
 -         "Im Bescheid: 690,20 € · Nach SoLo: 856,80 €"
 +         "Im Bescheid: 2.100,00 € · Nach SoLo: 1.608,25 €"
-@@ 186 -1 +1
+@@ 188 -1 +1
 -         "Die Miete ohne Heizung (780,00 €) ist bis zum Höchstbetrag für 3 Personen in Mietenstufe III (686,60 €, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von 170,20 €. Zusammen 856,80 €, im Bescheid nur 690,20 €."
 +         "Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge (0,00 €) ergeben sich 1.608,25 € im Monat. Im Bescheid sind 2.100,00 € angesetzt."
-@@ 188 -1 +1
+@@ 190 -1 +1
 -         "§§ 11, 12 WoGG"
 +         "§§ 14–17 WoGG"
-@@ 192 -20 +0
+@@ 194 -20 +0
 -           "Miete ohne Heizung (Bruttokaltmiete)"
 -         span.pill.pruefen
 -           "bitte prüfen"
@@ -10956,50 +10966,50 @@
 -     div.abw.opt
 -       div.abw-kopf
 -         strong
-@@ 216 -1 +1
+@@ 218 -1 +1
 -         "Im Bescheid: 400,00 € · Nach SoLo: 413,00 €"
 +         "Im Bescheid: 250,00 € · Nach SoLo: 413,00 €"
-@@ 220 -1 +1
+@@ 222 -1 +1
 -       "Passt: Gesamteinkommen im Monat, Rechnung mit den Zahlen des Bescheids."
 +       "Passt: Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete), Rechnung mit den Zahlen des Bescheids."
-@@ 245 -1 +1
+@@ 247 -1 +1
 -                 "690,20 €"
 +                 "856,80 €"
-@@ 247 -2 +2
+@@ 249 -2 +2
 -                 span.pill.zuWenig
 -                   "zu deinen Lasten"
 +                 span.passt.pill
 +                   "passt"
-@@ 257 -1 +1
+@@ 259 -1 +1
 -                 "520,00 €"
 +                 "780,00 €"
-@@ 259 -2 +2
+@@ 261 -2 +2
 -                 span.pill.pruefen
 -                   "bitte prüfen"
 +                 span.passt.pill
 +                   "passt"
-@@ 269 -1 +1
+@@ 271 -1 +1
 -                 "1.608,25 €"
 +                 "2.100,00 €"
-@@ 271 -2 +2
+@@ 273 -2 +2
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.zuWenig
 +                   "zu deinen Lasten"
-@@ 279 -1 +1
+@@ 281 -1 +1
 -                 "312,00 €"
 +                 "209,00 €"
-@@ 281 -1 +1
+@@ 283 -1 +1
 -                 "400,00 €"
 +                 "250,00 €"
-@@ 293 -1 +1
+@@ 295 -1 +1
 -                 "400,00 €"
 +                 "250,00 €"
 === profi/Wohngeld 5.1: Widerspruch Einkommen zu hoch
-@@ 318 -1 +1
+@@ 320 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Zu berücksichtigende Miete (§§ 11, 12 WoGG): Die Miete ohne Heizung (780,00 €) ist bis zum Höchstbetrag für 3 Personen in Mietenstufe III (686,60 €, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von 170,20 €. Zusammen 856,80 €, im Bescheid nur 690,20 €.\n\n2. Miete ohne Heizung (Bruttokaltmiete) (§ 9 WoGG): Im Bescheid ist eine Miete ohne Heizkosten von 520,00 € angesetzt. Die tatsächlich vereinbarte Miete einschließlich der kalten Nebenkosten, ohne Kosten für Heizung und Warmwasser, beträgt 780,00 € (§ 9 WoGG).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Gesamteinkommen im Monat (§§ 14–17 WoGG): Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge (0,00 €) ergeben sich 1.608,25 € im Monat. Im Bescheid sind 2.100,00 € angesetzt.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 322 -8 +0
+@@ 324 -8 +0
 -     div#wg-wid-fragen.note.pp-fragen
 -       strong
 -         "Für die Beratung prüfen (steht nicht im Widerspruch):"
@@ -11009,7 +11019,7 @@
 -         li
 -           "Hat die Wohngeldstelle Teile der Miete bewusst herausgerechnet (z. B. Garage, Möblierung, Untermiete)?"
 === profi/Wohngeld 7: wg-b-kalt + 1
-@@ 1 -171 +14
+@@ 1 -173 +14
 - section#p-wg.pp-teil data-offen="1"
 -   div.card
 -     h2 tabindex="-1" data-t="bp.wg.h"
@@ -11142,6 +11152,8 @@
 -         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 -       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 -       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 -     fieldset
 -       legend
 -         "Das steht in deinem Bescheid (Monat)"
@@ -11195,11 +11207,11 @@
 +         "Gesamteinkommen im Monat"
 +       span.pill.zuWenig
 +         "zu deinen Lasten"
-@@ 173 -2 +1
+@@ 175 -2 +1
 -       span.big
 -         "Vermutlich 163,00 € Wohngeld im Monat zu wenig"
 +       "Im Bescheid: 2.100,00 € · Nach SoLo: 1.608,25 €"
-@@ 176 -101 +1
+@@ 178 -101 +1
 -       "Nach SoLo: Miete 856,80 € (Höchstbetrag 686,60 € plus Heizkostenkomponente 170,20 €), Einkommen 1.608,25 €, Wohngeld 413,00 €."
 -     div.abw.opt
 -       div.abw-kopf
@@ -11302,7 +11314,7 @@
 -                 span.pill.zuWenig
 -                   "zu deinen Lasten"
 +       "Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge (0,00 €) ergeben sich 1.608,25 € im Monat. Im Bescheid sind 2.100,00 € angesetzt."
-@@ 278 -56 +91
+@@ 280 -56 +91
 -       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 -   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 -     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
@@ -11499,7 +11511,7 @@
 -               "250,00 €"
 +               "251,00 €"
 === profi/Wohngeld 8: Frist vorbei
-@@ 1 -14 +197
+@@ 1 -14 +199
 - div#wg-erg.card aria-live="polite"
 -   h2
 -     "Ergebnis"
@@ -11672,6 +11684,8 @@
 +         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 +       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 +       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 +     fieldset
 +       legend
 +         "Das steht in deinem Bescheid (Monat)"
@@ -11987,13 +12001,13 @@
 +     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 === profi/Wohngeld 9: Überprüfungsantrag
-@@ 361 -1 +1
+@@ 363 -1 +1
 -       "Widerspruch bis 11.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald."
-@@ 364 -1 +1
+@@ 366 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.12.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Gesamteinkommen im Monat (§§ 14–17 WoGG): Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge (0,00 €) ergeben sich 1.608,25 € im Monat. Im Bescheid sind 2.100,00 € angesetzt.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Wohngeldbescheid vom 05.10.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Zu berücksichtigende Miete (§§ 11, 12 WoGG): Die Miete ohne Heizung (780,00 €) ist bis zum Höchstbetrag für 3 Personen in Mietenstufe III (686,60 €, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von 170,20 €. Zusammen 856,80 €, im Bescheid nur 690,20 €.\n\n2. Miete ohne Heizung (Bruttokaltmiete) (§ 9 WoGG): Im Bescheid ist eine Miete ohne Heizkosten von 520,00 € angesetzt. Die tatsächlich vereinbarte Miete einschließlich der kalten Nebenkosten, ohne Kosten für Heizung und Warmwasser, beträgt 780,00 € (§ 9 WoGG).\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 368 -0 +8
+@@ 370 -0 +8
 +     div#wg-wid-fragen.note.pp-fragen
 +       strong
 +         "Für die Beratung prüfen (steht nicht im Widerspruch):"
@@ -12054,15 +12068,15 @@
 +             p#friMerkenT5.muted.small
 +               "Die Frist kommt in „Mein Ordner“."
 +             p.msg role="status"
-@@ 358 -2 +2
+@@ 360 -2 +2
 -       button#wg-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#wg-wid-mach.btn.primary
 +         "Widerspruch erstellen"
-@@ 361 -1 +1
+@@ 363 -1 +1
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald."
 +       "Widerspruch bis 04.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
-@@ 364 -1 +1
+@@ 366 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Wohngeldbescheid vom 05.10.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Zu berücksichtigende Miete (§§ 11, 12 WoGG): Die Miete ohne Heizung (780,00 €) ist bis zum Höchstbetrag für 3 Personen in Mietenstufe III (686,60 €, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von 170,20 €. Zusammen 856,80 €, im Bescheid nur 690,20 €.\n\n2. Miete ohne Heizung (Bruttokaltmiete) (§ 9 WoGG): Im Bescheid ist eine Miete ohne Heizkosten von 520,00 € angesetzt. Die tatsächlich vereinbarte Miete einschließlich der kalten Nebenkosten, ohne Kosten für Heizung und Warmwasser, beträgt 780,00 € (§ 9 WoGG).\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.10.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Zu berücksichtigende Miete (§§ 11, 12 WoGG): Die Miete ohne Heizung (780,00 €) ist bis zum Höchstbetrag für 3 Personen in Mietenstufe III (686,60 €, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von 170,20 €. Zusammen 856,80 €, im Bescheid nur 690,20 €.\n\n2. Miete ohne Heizung (Bruttokaltmiete) (§ 9 WoGG): Im Bescheid ist eine Miete ohne Heizkosten von 520,00 € angesetzt. Die tatsächlich vereinbarte Miete einschließlich der kalten Nebenkosten, ohne Kosten für Heizung und Warmwasser, beträgt 780,00 € (§ 9 WoGG).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 === profi/Kinderzuschlag 1: Gegenprobe eingelesen
@@ -12226,16 +12240,18 @@
 @@ 129 -0 +2
 +       p#kz-alter-info.muted.small
 +         "Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung."
-@@ 130 -6 +2
+@@ 130 -8 +2
 -         button#wg-plus.btn
 -           "Einkommen hinzufügen"
 -       p.muted.small
 -         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 -       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 -       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 +         button#kz-plus.btn
 +           "Kind hinzufügen"
-@@ 142 -2 +7
+@@ 144 -2 +7
 -             "Miete ohne Heizung (Bruttokaltmiete) im Bescheid"
 -           input#wg-b-kalt data-aus-brief="1" ="520"
 +             "Wohnkosten im Bescheid"
@@ -12245,7 +12261,7 @@
 +               "Im Brief gelesen:"
 +             q.pp-hk-q lang="de"
 +               "Wohnkosten insgesamt 1.000,00 Euro"
-@@ 146 -3 +8
+@@ 148 -3 +8
 -             "Zu berücksichtigende Miete"
 -           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="690.2"
 -           details#wg-b-miete-hilfe.feld-hilfe.mehr [zu]
@@ -12257,10 +12273,10 @@
 +             q.pp-hk-q lang="de"
 +               "Gesamtbedarf der Eltern 1.722,00 Euro"
 +           details#kz-b-bedarf-hilfe.feld-hilfe.mehr [zu]
-@@ 152 -1 +1
+@@ 154 -1 +1
 -               "In der Berechnung des Bescheids bei „zu berücksichtigende Miete“ oder „Miete/Belastung“."
 +               "In der Berechnung des Bescheids bei „Bedarf der Eltern“ bzw. „elterlicher Bedarf“."
-@@ 155 -3 +8
+@@ 157 -3 +8
 -             "Gesamteinkommen"
 -           input#wg-b-eink data-hilfe="1" data-aus-brief="1" ="1608.25"
 -           details#wg-b-eink-hilfe.feld-hilfe.mehr [zu]
@@ -12272,10 +12288,10 @@
 +             q.pp-hk-q lang="de"
 +               "zu berücksichtigendes Einkommen der Eltern Rechtsbehelfsbelehrung 1.522,00 Euro"
 +           details#kz-b-eink-hilfe.feld-hilfe.mehr [zu]
-@@ 161 -1 +1
+@@ 163 -1 +1
 -               "In der Berechnung bei „Gesamteinkommen“ (monatlich)."
 +               "In der Berechnung bei „Einkommen der Eltern“."
-@@ 164 -3 +8
+@@ 166 -3 +8
 -             "Wohngeld"
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="400"
 -           details#wg-b-wg-hilfe.feld-hilfe.mehr [zu]
@@ -12287,7 +12303,7 @@
 +             q.pp-hk-q lang="de"
 +               "Kinderzuschlag monatlich insgesamt 594,00 Euro"
 +           details#kz-b-kiz-hilfe.feld-hilfe.mehr [zu]
-@@ 170 -3 +5
+@@ 172 -3 +5
 -               "Auf der ersten Seite: das Wohngeld im Monat."
 -   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#wg-erg.card aria-live="polite"
@@ -12296,7 +12312,7 @@
 +     button#kz-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
 +   div#kz-erg.card aria-live="polite"
-@@ 175 -127 +2
+@@ 177 -127 +2
 -     p
 -       span.big
 -         "Vermutlich 13,00 € Wohngeld im Monat zu wenig"
@@ -12426,19 +12442,19 @@
 -       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
-@@ 304 -1 +1
+@@ 306 -1 +1
 -   div#wg-ber.pp-ber [versteckt]
 +   div#kz-ber.pp-ber [versteckt]
-@@ 312 -1 +1
+@@ 314 -1 +1
 -         input#wg-name =""
 +         input#kz-name =""
-@@ 316 -1 +1
+@@ 318 -1 +1
 -         input#wg-anschrift =""
 +         input#kz-anschrift =""
-@@ 320 -1 +1
+@@ 322 -1 +1
 -         input#wg-ort =""
 +         input#kz-ort =""
-@@ 323 -7 +8
+@@ 325 -7 +8
 -           "Wohngeldstelle"
 -         input#wg-stelle data-aus-brief="1" ="Stadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg"
 -       div
@@ -12454,20 +12470,20 @@
 +           q.pp-hk-q lang="de"
 +             "Kindergeldnummer: 123FK456789"
 +         details#kz-kgnr-hilfe.feld-hilfe.mehr [zu]
-@@ 333 -1 +1
+@@ 335 -1 +1
 -             "Oben im Brief neben „Wohngeldnummer“ oder „Aktenzeichen“."
 +             "Oben im Brief, zum Beispiel 123FK456789. Steht auch auf jedem Brief zum Kindergeld."
-@@ 335 -1 +1
+@@ 337 -1 +1
 -       button#wg-wid-mach.btn.primary
 +       button#kz-wid-mach.btn.primary
-@@ 337 -2 +1
+@@ 339 -2 +1
 -     p#wg-frist.frist.small role="status"
 -       "Widerspruch bis 04.01.2027. Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids."
 +     p#kz-frist.small role="status"
-@@ 341 -1 +1
+@@ 343 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 05.10.2026\nWohngeldnummer / Aktenzeichen: WG-2026/0815\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Zu berücksichtigende Miete (§§ 11, 12 WoGG): Die Miete ohne Heizung (780,00 €) ist bis zum Höchstbetrag für 3 Personen in Mietenstufe III (686,60 €, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von 170,20 €. Zusammen 856,80 €, im Bescheid nur 690,20 €.\n\n2. Miete ohne Heizung (Bruttokaltmiete) (§ 9 WoGG): Im Bescheid ist eine Miete ohne Heizkosten von 520,00 € angesetzt. Die tatsächlich vereinbarte Miete einschließlich der kalten Nebenkosten, ohne Kosten für Heizung und Warmwasser, beträgt 780,00 € (§ 9 WoGG).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#kz-wid-text readonly [versteckt]
-@@ 343 -20 +3
+@@ 345 -20 +3
 -       button#wg-wid-copy.btn
 -         "Text kopieren"
 -     div#wg-wid-fragen.note.pp-fragen
@@ -15620,7 +15636,7 @@
 -     fieldset#ga-p2 [versteckt]
 +         input#wg-ae [x]
 +         "Alleinerziehend mit Kind unter 18"
-@@ 179 -0 +39
+@@ 179 -0 +41
 +         "Einkommen im Monat"
 +       div.tablewrap role="region" aria-label="Einkommen der Haushaltsmitglieder" tabindex="0"
 +         table
@@ -15658,6 +15674,8 @@
 +         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 +       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 +       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 +     fieldset
 +       legend
 @@ 183 -7 +2
@@ -15827,14 +15845,14 @@
 === privat Muster wg-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 282 -1 +2
+@@ 284 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 285 -1 +1
+@@ 287 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 287 -2 +11
+@@ 289 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -15935,19 +15953,19 @@
 @@ 109 -1 +1
 -           input#wg-n data-aus-brief="1" ="2"
 +           input#wg-n ="3"
-@@ 171 -1 +1
+@@ 173 -1 +1
 -           input#wg-b-kalt data-aus-brief="1" ="790"
 +           input#wg-b-kalt =""
-@@ 175 -1 +1
+@@ 177 -1 +1
 -           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="912.4"
 +           input#wg-b-miete data-hilfe="1" =""
-@@ 184 -1 +1
+@@ 186 -1 +1
 -           input#wg-b-eink data-hilfe="1" data-aus-brief="1" ="1503.85"
 +           input#wg-b-eink data-hilfe="1" =""
-@@ 193 -1 +1
+@@ 195 -1 +1
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="355"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="500"
-@@ 209 -21 +0
+@@ 211 -21 +0
 -           "Zu berücksichtigende Miete"
 -         br
 -         "Im Bescheid: 912,40 €"
@@ -15969,21 +15987,21 @@
 -         "Allgemeine Rechnung: 518,25 €"
 -       li
 -         strong
-@@ 232 -1 +1
+@@ 234 -1 +1
 -         "Im Bescheid: 355,00 €"
 +         "Im Bescheid: 500,00 €"
-@@ 234 -3 +1
+@@ 236 -3 +1
 -         "Allgemeine Rechnung: 586,00 €"
 -     p.note.pb-eigen data-t="pb.eigen.t"
 -       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
 +         "Allgemeine Rechnung: 681,00 €"
-@@ 268 -1 +1
+@@ 270 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
-@@ 272 -1 +1
+@@ 274 -1 +1
 -         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         input#wg-az data-hilfe="1" =""
-@@ 279 -2 +2
+@@ 281 -2 +2
 -       button#wg-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#wg-wid-mach.btn.primary
@@ -15991,12 +16009,12 @@
 === privat Muster fk-merkblatt-beispiel.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 219 -2 +2
+@@ 221 -2 +2
 -     p#wg-frist.frist.small role="status"
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
 +     p#wg-frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst."
-@@ 223 -1 +1
+@@ 225 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom …\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 === privat Muster pk-bri-formular.txt ⟦muster⟧
@@ -16046,7 +16064,7 @@
 +           "Das heißt nicht, dass es keine gibt. Suche im Brief nach „bis zum“, „innerhalb von“ oder „binnen“. Im Zweifel frag eine Beratungsstelle."
 +         p.muted.rb-satz.small data-t="rb.satz"
 +           "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
-@@ 54 -107 +4
+@@ 54 -109 +4
 -         "Trage die Angaben aus dem Bescheid ein (Beträge im Monat). Die Rechnung trifft den amtlichen Wohngeldrechner auf höchstens 1 € genau."
 -     div.btns
 -       button#wg-beispiel.btn
@@ -16117,6 +16135,8 @@
 -         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 -       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 -       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 -     fieldset
 -       legend
 -         "Das steht in deinem Bescheid (Monat)"
@@ -16158,12 +16178,12 @@
 +     div#an-eingabe.an-eingabe [versteckt]
 +     div#an-erg aria-live="polite"
 +   div.card
-@@ 162 -2 +2
+@@ 164 -2 +2
 -       "Ergebnis"
 -     p.pb-h
 +       "Gelber Brief vom Amtsgericht: Mahnbescheid"
 +     p
-@@ 165 -2 +24
+@@ 167 -2 +24
 -         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 -     ul.pb-liste
 +         "Wenn die Forderung nicht oder nicht ganz stimmt: Widerspruch innerhalb von 2 Wochen ab Zustellung."
@@ -16190,7 +16210,7 @@
 +     p
 +       "Ein Inkassobüro ist kein Amt und kein Gericht. Zahle nicht sofort. Prüfe zuerst ruhig:"
 +     ul
-@@ 168 -18 +7
+@@ 170 -18 +7
 -         strong
 -           "Wohngeld im Monat"
 -         br
@@ -16216,7 +16236,7 @@
 +         "Unbekannter Absender oder fremdes Konto? Dann kann es Betrug sein. Frag nach, bevor du zahlst."
 +     p
 +       "Stimmt die Forderung nicht, schreib das dem Inkassobüro. Bei Fragen hilft eine Schuldnerberatung."
-@@ 188 -50 +19
+@@ 190 -50 +19
 -       "Widerspruch vorbereiten"
 -     div.grid2
 -       div
@@ -19213,7 +19233,7 @@
 -     fieldset#ga-p2 [versteckt]
 +         input#wg-ae [x]
 +         "Alleinerziehend mit Kind unter 18"
-@@ 181 -0 +39
+@@ 181 -0 +41
 +         "Einkommen im Monat"
 +       div.tablewrap role="region" aria-label="Einkommen der Haushaltsmitglieder" tabindex="0"
 +         table
@@ -19251,6 +19271,8 @@
 +         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 +       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 +       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
++       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 +     fieldset
 +       legend
 @@ 185 -7 +2
@@ -19484,14 +19506,14 @@
 === profi Muster wg-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 348 -1 +2
+@@ 350 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald."
-@@ 351 -1 +1
+@@ 353 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Gesamteinkommen im Monat (§§ 14–17 WoGG): Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge (110,00 €) ergeben sich 518,25 € im Monat. Im Bescheid sind 1.503,85 € angesetzt.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 353 -2 +11
+@@ 355 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -19594,25 +19616,25 @@
 @@ 111 -1 +1
 -           input#wg-n data-aus-brief="1" ="2"
 +           input#wg-n ="3"
-@@ 173 -1 +1
+@@ 175 -1 +1
 -           input#wg-b-kalt data-aus-brief="1" ="790"
 +           input#wg-b-kalt =""
-@@ 177 -1 +1
+@@ 179 -1 +1
 -           input#wg-b-miete data-hilfe="1" data-aus-brief="1" ="912.4"
 +           input#wg-b-miete data-hilfe="1" =""
-@@ 186 -1 +1
+@@ 188 -1 +1
 -           input#wg-b-eink data-hilfe="1" data-aus-brief="1" ="1503.85"
 +           input#wg-b-eink data-hilfe="1" =""
-@@ 195 -1 +1
+@@ 197 -1 +1
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="355"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="500"
-@@ 207 -1 +1
+@@ 209 -1 +1
 -         "Vermutlich 231,00 € Wohngeld im Monat zu wenig"
 +         "Vermutlich 181,00 € Wohngeld im Monat zu wenig"
-@@ 209 -1 +1
+@@ 211 -1 +1
 -       "Nach SoLo: Miete 718,40 € (Höchstbetrag 575,80 € plus Heizkostenkomponente 142,60 €), Einkommen 518,25 €, Wohngeld 586,00 €."
 +       "Nach SoLo: Miete 856,80 € (Höchstbetrag 686,60 € plus Heizkostenkomponente 170,20 €), Einkommen 518,25 €, Wohngeld 681,00 €."
-@@ 213 -12 +0
+@@ 215 -12 +0
 -           "Gesamteinkommen im Monat"
 -         span.pill.zuWenig
 -           "zu deinen Lasten"
@@ -19625,13 +19647,13 @@
 -     div.abw.opt
 -       div.abw-kopf
 -         strong
-@@ 229 -1 +1
+@@ 231 -1 +1
 -         "Im Bescheid: 355,00 € · Nach SoLo: 586,00 €"
 +         "Im Bescheid: 500,00 € · Nach SoLo: 681,00 €"
-@@ 232 -2 +0
+@@ 234 -2 +0
 -     p.small
 -       "Passt: Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete), Rechnung mit den Zahlen des Bescheids."
-@@ 252 -48 +0
+@@ 254 -48 +0
 -                 "Zu berücksichtigende Miete"
 -                 span.amt.muted.small
 -                   "§§ 11, 12 WoGG"
@@ -19680,19 +19702,19 @@
 -                   "passt"
 -             tr
 -               td
-@@ 304 -1 +1
+@@ 306 -1 +1
 -                 "586,00 €"
 +                 "681,00 €"
-@@ 306 -1 +1
+@@ 308 -1 +1
 -                 "355,00 €"
 +                 "500,00 €"
-@@ 334 -1 +1
+@@ 336 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
-@@ 338 -1 +1
+@@ 340 -1 +1
 -         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         input#wg-az data-hilfe="1" =""
-@@ 345 -2 +2
+@@ 347 -2 +2
 -       button#wg-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#wg-wid-mach.btn.primary
@@ -19700,12 +19722,12 @@
 === profi Muster fk-merkblatt-beispiel.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 244 -2 +2
+@@ 246 -2 +2
 -     p#wg-frist.frist.small role="status"
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald."
 +     p#wg-frist.small role="status"
 +       "SoLo hat keinen Grund gefunden. Der Widerspruch hat darum noch keine Begründung. Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst."
-@@ 248 -1 +1
+@@ 250 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Gesamteinkommen im Monat (§§ 14–17 WoGG): Nach Abzug der Werbungskosten, des Pauschalabzugs (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung) und der Freibeträge (110,00 €) ergeben sich 518,25 € im Monat. Im Bescheid sind 1.503,85 € angesetzt.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom …\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 === profi Muster pk-bri-formular.txt ⟦muster⟧
@@ -19755,7 +19777,7 @@
 +           "Das heißt nicht, dass es keine gibt. Suche im Brief nach „bis zum“, „innerhalb von“ oder „binnen“. Im Zweifel frag eine Beratungsstelle."
 +         p.muted.rb-satz.small data-t="rb.satz"
 +           "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
-@@ 54 -107 +4
+@@ 54 -109 +4
 -         "Trage die Angaben aus dem Bescheid ein (Beträge im Monat). Die Rechnung trifft den amtlichen Wohngeldrechner auf höchstens 1 € genau."
 -     div.btns
 -       button#wg-beispiel.btn
@@ -19826,6 +19848,8 @@
 -         "Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen."
 -       p#wg-kg-hinweis.pp-fehlt-hinweis.small [versteckt]
 -       p#wg-mini-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-hinweis.pp-fehlt-hinweis.small [versteckt]
+-       p#wg-azubi-gv-hinweis.pp-fehlt-hinweis.small [versteckt]
 -     fieldset
 -       legend
 -         "Das steht in deinem Bescheid (Monat)"
@@ -19867,10 +19891,10 @@
 +     div#an-eingabe.an-eingabe [versteckt]
 +     div#an-erg aria-live="polite"
 +   div.card
-@@ 162 -1 +1
+@@ 164 -1 +1
 -       "Ergebnis"
 +       "Gelber Brief vom Amtsgericht: Mahnbescheid"
-@@ 164 -14 +3
+@@ 166 -14 +3
 -       span.big
 -         "Vermutlich 181,00 € Wohngeld im Monat zu wenig"
 -     p.small
@@ -19888,7 +19912,7 @@
 +       strong
 +         "Wenn die Forderung nicht oder nicht ganz stimmt: Widerspruch innerhalb von 2 Wochen ab Zustellung."
 +       "Den Widerspruch schickst du an das Gericht, das den Mahnbescheid geschickt hat. Nimm das beigefügte Formular."
-@@ 180 -31 +14
+@@ 182 -31 +14
 -         "Alle Posten im Vergleich"
 -       div.tablewrap role="region" aria-label="Vergleich Wohngeld" tabindex="0"
 -         table
@@ -19934,7 +19958,7 @@
 +           "Stimmt die Forderung, zahle sie in dieser Frist oder frage eine Schuldnerberatung."
 +       p.muted.small
 +         "Quelle: Zivilprozessordnung § 692 Abs. 1 Nr. 2 bis 5, § 694, § 700 Abs. 1 mit § 339 Abs. 1, § 180 (gesetze-im-internet.de, abgerufen am 20.11.2026)."
-@@ 213 -50 +33
+@@ 215 -50 +33
 -       "Widerspruch vorbereiten"
 -     div.grid2
 -       div

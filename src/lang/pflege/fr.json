@@ -253,6 +253,7 @@
   "pfl.ui.erg.bereich": "Domaine",
   "pfl.ui.erg.punkteSp": "Points",
   "pfl.ui.erg.grenzen": "À partir de 12,5 points il y a le degré 1, à partir de 27 le degré 2, à partir de 47,5 le degré 3, à partir de 70 le degré 4, à partir de 90 le degré 5. Des domaines 2 et 3, seul le plus élevé compte (§ 15 SGB XI).",
+  "pfl.ui.erg.grenzenKind": "Pour les enfants jusqu’à 18 mois : à partir de 12,5 points le degré 2, à partir de 27 le degré 3, à partir de 47,5 le degré 4, à partir de 70 le degré 5 (un degré de plus, § 15 al. 7 SGB XI).",
   "pfl.ui.erg.tippTitel": "Conseil pour le rendez-vous avec l'évaluateur",
   "pfl.ui.erg.tipp": "Tiens pendant une semaine un journal de soins : qu'est-ce qui était nécessaire, combien de fois, combien de temps ? Prépare pour le rendez-vous les rapports médicaux et le plan de médication, et sois présent(e) si possible. Ne montre pas un meilleur visage qu'au quotidien.",
   "pfl.ui.bed.geld": "Allocation de dépendance (Pflegegeld) : {b} par mois sur le compte si des proches s'occupent de la personne",

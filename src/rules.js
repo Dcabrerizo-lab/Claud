@@ -58,6 +58,10 @@ const Rules = (function () {
     minijob: 603,
     // Ab 1.1.2027: 633 € (Mindestlohn 14,60 €, Mindestlohnanpassungsverordnung; § 8 Abs. 1a SGB IV). Die App schaltet am Stichtag selbst um.
     minijob2027: 633,
+    // Geringverdienergrenze für Auszubildende (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV): bis 325 € im Monat trägt der Arbeitgeber die Beiträge zur Kranken-,
+    // Pflege-, Renten- und Arbeitslosenversicherung allein. Wohngeld: dann kein Pauschalabzug für Beiträge (§ 16 WoGG, WoGVwV Nr. 16.12 Abs. 4, Analogie →
+    // „möglich“). https://www.gesetze-im-internet.de/sgb_4/__20.html, abgerufen 14.12.2026 (Fable-Nachprüfung 14.12.2026); seit 2009 unverändert.
+    geringverdiener: 325,
     // Schalter für alle Werte der SV-Rechengrößenverordnung 2027 (Beitragsgrenzen, Bezugsgröße, Krankengeld-Höchstbetrag), siehe unten bei lohn
     // Stand der Verkündung: BGBl. 2026 I bis Nr. 364, abgerufen 03.12.2026 – noch nicht verkündet (docs/WERTE-2027.md, Zeile SV-Rechengrößen)
     svrg2027: { verkuendet: false, stand: '01.12.2026' },
