@@ -12675,7 +12675,7 @@
 @@ 1551 -1 +1
 -     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 06.12.2026\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nFestgestellt wurde Pflegegrad 2. Nach meiner Überzeugung sind die Beeinträchtigungen im Alltag höher, als im Gutachten bewertet. Ich beantrage die Feststellung von Pflegegrad 3.\n\nBegründung: Folgende Kriterien sind im Gutachten zu niedrig bewertet:\n\n1. 1.3 Umsetzen: im Gutachten „überwiegend selbständig“, tatsächlich „überwiegend unselbständig“. Sie braucht beim Umsetzen jedes Mal Hilfe.\n\n2. 1.4 Fortbewegen innerhalb des Wohnbereichs: im Gutachten „überwiegend selbständig“, tatsächlich „überwiegend unselbständig“. [Bitte beschreiben, wie es im Alltag wirklich ist.]\n\n3. 4.1 Waschen des vorderen Oberkörpers: im Gutachten „selbständig“, tatsächlich „überwiegend selbständig“. [Bitte beschreiben, wie es im Alltag wirklich ist.]\n\n4. 4.2 Körperpflege im Bereich des Kopfes: im Gutachten „selbständig“, tatsächlich „überwiegend selbständig“. [Bitte beschreiben, wie es im Alltag wirklich ist.]\n\n5. 4.3 Waschen des Intimbereichs: im Gutachten „überwiegend unselbständig“, tatsächlich „unselbständig“. [Bitte beschreiben, wie es im Alltag wirklich ist.]\n\n6. 4.5 An- und Auskleiden des Oberkörpers: im Gutachten „überwiegend selbständig“, tatsächlich „überwiegend unselbständig“. [Bitte beschreiben, wie es im Alltag wirklich ist.]\n\n7. 4.8 Essen: im Gutachten „selbständig“, tatsächlich „überwiegend selbständig“. [Bitte beschreiben, wie es im Alltag wirklich ist.]\n\n8. 4.9 Trinken: im Gutachten „selbständig“, tatsächlich „überwiegend selbständig“. [Bitte beschreiben, wie es im Alltag wirklich ist.]\n\n9. 6.1 Gestaltung des Tagesablaufs und Anpassung an Veränderungen: im Gutachten „überwiegend unselbständig“, tatsächlich „unselbständig“. [Bitte beschreiben, wie es im Alltag wirklich ist.]\n\nZusammengefasst nach Modulen (gewichtete Punkte nach § 15 SGB XI in Verbindung mit Anlage 2, berechnet aus den Einzelbewertungen im Gutachten / nach meiner Einschätzung):\n- Modul 1 (Mobilität): 5 / 7,5\n- Modul 4 (Selbstversorgung): 20 / 30\nGesamtpunkte: 45 / 52,5\n\nIm Gutachten ist eine Gesamtpunktzahl von 38,75 angegeben. Rechne ich die Einzelbewertungen des Gutachtens nach den Anlagen 1 und 2 zu § 15 SGB XI zusammen, komme ich auf 45 Punkte. Ich bitte, die Berechnung zu prüfen und mir zu erläutern.\n\nIch bitte um eine erneute Begutachtung, möglichst im häuslichen Umfeld und in Anwesenheit der Pflegeperson.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nAntrag auf Höherstufung des Pflegegrades\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nderzeit ist Pflegegrad 2 festgestellt (Begutachtung vom 06.12.2026). Seitdem hat sich der Gesundheitszustand deutlich verschlechtert, der Hilfebedarf ist gestiegen. Ich beantrage deshalb die erneute Begutachtung und die Feststellung eines höheren Pflegegrades.\n\nFolgendes hat sich verändert:\n\n1. 1.3 Umsetzen: bei der letzten Begutachtung „überwiegend selbständig“, heute „überwiegend unselbständig“. Sie braucht beim Umsetzen jedes Mal Hilfe.\n\n2. 1.4 Fortbewegen innerhalb des Wohnbereichs: bei der letzten Begutachtung „überwiegend selbständig“, heute „überwiegend unselbständig“. [Bitte beschreiben, was sich verändert hat und seit wann.]\n\n3. 4.1 Waschen des vorderen Oberkörpers: bei der letzten Begutachtung „selbständig“, heute „überwiegend selbständig“. [Bitte beschreiben, was sich verändert hat und seit wann.]\n\n4. 4.2 Körperpflege im Bereich des Kopfes: bei der letzten Begutachtung „selbständig“, heute „überwiegend selbständig“. [Bitte beschreiben, was sich verändert hat und seit wann.]\n\n5. 4.3 Waschen des Intimbereichs: bei der letzten Begutachtung „überwiegend unselbständig“, heute „unselbständig“. [Bitte beschreiben, was sich verändert hat und seit wann.]\n\n6. 4.5 An- und Auskleiden des Oberkörpers: bei der letzten Begutachtung „überwiegend selbständig“, heute „überwiegend unselbständig“. [Bitte beschreiben, was sich verändert hat und seit wann.]\n\n7. 4.8 Essen: bei der letzten Begutachtung „selbständig“, heute „überwiegend selbständig“. [Bitte beschreiben, was sich verändert hat und seit wann.]\n\n8. 4.9 Trinken: bei der letzten Begutachtung „selbständig“, heute „überwiegend selbständig“. [Bitte beschreiben, was sich verändert hat und seit wann.]\n\n9. 6.1 Gestaltung des Tagesablaufs und Anpassung an Veränderungen: bei der letzten Begutachtung „überwiegend unselbständig“, heute „unselbständig“. [Bitte beschreiben, was sich verändert hat und seit wann.]\n\nÄrztliche Unterlagen zu den Veränderungen füge ich bei bzw. reiche ich nach.\n\nIch bitte um eine Begutachtung im häuslichen Umfeld und in Anwesenheit der Pflegeperson. Bitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-=== gegenprobe 1: eigene Einschätzung übernommen, noch ohne Gutachten
+=== privat-m3 1: eigene Einschätzung übernommen, noch ohne Gutachten
 @@ 1 -1 +1
 - section#p-pflege.pp-teil data-offen="1"
 + section#p-pflege.pp-teil.pp-zu
@@ -12724,12 +12724,9 @@
 -       p
 -         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
 -   div#pf-erk.pp-erk-hinweis [versteckt]
-@@ 94 -1 +1
--         "Deine Einschätzung in SoLo: Pflegegrad 3"
-+         "Deine Einschätzung in SoLo: Pflegegrad 2"
 @@ 96 -1 +1
 -         "· 52,5 von 100 Punkten"
-+         "· 40 von 100 Punkten"
++         "· 47,5 von 100 Punkten"
 @@ 107 -1 +1
 -           select#pf-pgb ="2"
 +           select#pf-pgb =""
@@ -13633,7 +13630,7 @@
 +       "Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Nur was stimmt, gehört hinein."
 @@ 1345 -1 +1
 -         "Deine Einschätzung: Pflegegrad 3 (52,5 Punkte). Gutachten: Pflegegrad 2 (45 Punkte). Bei 8 Fragen ist das Gutachten niedriger als deine Einschätzung."
-+         "Deine Einschätzung: Pflegegrad 2 (40 Punkte). Trage oben die Bewertungen aus dem Gutachten ein oder scanne es, dann erscheinen die Abweichungen hier."
++         "Deine Einschätzung: Pflegegrad 3 (47,5 Punkte). Trage oben die Bewertungen aus dem Gutachten ein oder scanne es, dann erscheinen die Abweichungen hier."
 @@ 1347 -147 +0
 -       div.opt.pw data-id="1.3" data-auto="1"
 -         div
@@ -13812,6 +13809,2342 @@
 -         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
 +       button#pf-wid-copy.btn [versteckt]
 +     div.schreiben-aus [versteckt]
+=== privat-m3 2: Gutachten eingelesen und vollständig
+@@ 1 -1 +1
+- section#p-pflege.pp-teil.pp-zu
++ section#p-pflege.pp-teil data-offen="1"
+@@ 8 -1 +5
+-       p#elMsg.msg role="status" aria-live="polite"
++       p#elMsg.el-banner.msg role="status" aria-live="polite"
++         "Erkannt: Pflegegutachten oder Bescheid der Pflegekasse. Die Bewertungen aus dem Text stehen unten; bitte jede mit dem Gutachten vergleichen."
++         br
++         button#elZuWerten.btn.primary
++           "Werte prüfen"
+@@ 19 -3 +1
+-         button#elSelbst.btn.ghost
+-           span#elSelbstT data-t="el.selbst"
+-             "Werte selbst eingeben"
++         button#elSelbst.btn.ghost [versteckt]
+@@ 35 -0 +19
++         div.pp-mf
++           div.field
++             label
++               "Datum des Bescheids (steht oben rechts im Brief)"
++             input#pp-mf-datum1 ="2026-12-06"
++           div aria-live="polite"
++             div.frist role="note"
++               p.frist-wann tabindex="-1"
++                 "Widerspruch bis 11.01.2027"
++               p
++                 "Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später."
++               p.small
++                 "Vorsicht: Wurde der Brief förmlich zugestellt (zum Beispiel im gelben Umschlag), zählt der Tag der Zustellung. Dann endet die Frist früher. Auch bei manchen Behörden der Länder kann sie früher enden. Am sichersten: nicht bis zum letzten Tag warten."
++             div.fri-merken
++               button.btn.fri-merken-btn.ghost.klein
++                 "Frist merken"
++               p#friMerkenT1.muted.small
++                 "Die Frist kommt in „Mein Ordner“."
++               p.msg role="status"
+@@ 42 -1 +1
+-     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" =""
++     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 06.12.2026\n\nBescheid über Ihren Antrag auf Leistungen der Pflegeversicherung\n\nSehr geehrte Frau Beispiel,\n\nnach dem Gutachten des Medizinischen Dienstes erreichen Sie 38,75 Gesamtpunkte. Wir bewilligen Ihnen Pflegegrad 2 (§ 15 SGB XI).\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n\nAnlage: Gutachten zur Feststellung der Pflegebedürftigkeit\nGUTACHTEN ZUR FESTSTELLUNG DER PFLEGEBEDÜRFTIGKEIT GEMÄSS SGB XI\nErfundenes Beispiel für den Test (Verkaufsprüfung Pflege 05.12.2026, Fund 2; Prozesstest 13.12.2026). Keine echte Person.\nVersicherte: Gisela Beispiel, Lindenallee 3a, 99999 Musterstadt\n\n4.1 Modul 1: Mobilität\nNr.      Kriterium                                              0   1   2   3\n4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐\n4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐\n4.1.3   Umsetzen   ☐   ☒   ☐   ☐\n4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐\n4.1.5   Treppensteigen   ☐   ☐   ☐   ☒\nSumme der Einzelpunkte Modul 1: 5 Punkte          Gewichtete Punkte Modul 1: 2,50\n\n4.2 Modul 2: Kognitive und kommunikative Fähigkeiten\nNr.      Kriterium                                              0   1   2   3\n4.2.1   Erkennen von Personen aus dem näheren Umfeld   ☒   ☐   ☐   ☐\n4.2.2   Örtliche Orientierung   ☐   ☒   ☐   ☐\n4.2.3   Zeitliche Orientierung   ☐   ☐   ☒   ☐\n4.2.4   Erinnern an wesentliche Ereignisse oder Beobachtungen   ☐   ☒   ☐   ☐\n4.2.5   Steuern von mehrschrittigen Alltagshandlungen   ☐   ☒   ☐   ☐\n4.2.6   Treffen von Entscheidungen im Alltag   ☐   ☒   ☐   ☐\n4.2.7   Verstehen von Sachverhalten und Informationen   ☐   ☒   ☐   ☐\n4.2.8   Erkennen von Risiken und Gefahren   ☐   ☒   ☐   ☐\n4.2.9   Mitteilen von elementaren Bedürfnissen   ☒   ☐   ☐   ☐\n4.2.10   Verstehen von Aufforderungen   ☒   ☐   ☐   ☐\n4.2.11   Beteiligen an einem Gespräch   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 2: 8 Punkte          Gewichtete Punkte Modul 2: 7,50\n\n4.3 Modul 3: Verhaltensweisen und psychische Problemlagen\nNr.      Kriterium                                              0   1   3   5\n4.3.1   Motorisch geprägte Verhaltensauffälligkeiten   ☒   ☐   ☐   ☐\n4.3.2   Nächtliche Unruhe   ☐   ☒   ☐   ☐\n4.3.3   Selbstschädigendes und autoaggressives Verhalten   ☒   ☐   ☐   ☐\n4.3.4   Beschädigen von Gegenständen   ☒   ☐   ☐   ☐\n4.3.5   Physisch aggressives Verhalten gegenüber anderen Personen   ☒   ☐   ☐   ☐\n4.3.6   Verbale Aggression   ☒   ☐   ☐   ☐\n4.3.7   Andere pflegerelevante vokale Auffälligkeiten   ☒   ☐   ☐   ☐\n4.3.8   Abwehr pflegerischer und anderer unterstützender Maßnahmen   ☒   ☐   ☐   ☐\n4.3.9   Wahnvorstellungen   ☒   ☐   ☐   ☐\n4.3.10   Ängste   ☐   ☒   ☐   ☐\n4.3.11   Antriebslosigkeit bei depressiver Stimmungslage   ☒   ☐   ☐   ☐\n4.3.12   Sozial inadäquate Verhaltensweisen   ☒   ☐   ☐   ☐\n4.3.13   Sonstige pflegerelevante inadäquate Handlungen   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 3: 2 Punkte          Gewichtete Punkte Modul 3: 3,75\n\n4.4 Modul 4: Selbstversorgung\nNr.      Kriterium                                              0   1   2   3\n4.4.1   Waschen des vorderen Oberkörpers   ☒   ☐   ☐   ☐\n4.4.2   Körperpflege im Bereich des Kopfes   ☒   ☐   ☐   ☐\n4.4.3   Waschen des Intimbereichs   ☐   ☐   ☒   ☐\n4.4.4   Duschen und Baden einschließlich Waschen der Haare   ☐   ☐   ☐   ☒\n4.4.5   An- und Auskleiden des Oberkörpers   ☐   ☒   ☐   ☐\n4.4.6   An- und Auskleiden des Unterkörpers   ☐   ☐   ☒   ☐\n4.4.7   Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken   ☐   ☒   ☐   ☐\n4.4.8   Essen   ☒   ☐   ☐   ☐\n4.4.9   Trinken   ☒   ☐   ☐   ☐\n4.4.10   Benutzen einer Toilette oder eines Toilettenstuhls   ☐   ☒   ☐   ☐\n4.4.11   Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma   ☐   ☐   ☒   ☐\n4.4.12   Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma   ☒   ☐   ☐   ☐\n4.4.13   Ernährung parenteral oder über Sonde\nSumme der Einzelpunkte Modul 4: 12 Punkte          Gewichtete Punkte Modul 4: 20,00\n\n4.5 Modul 5: Bewältigung von und selbständiger Umgang mit krankheits- oder therapiebedingten Anforderungen und Belastungen (Gewichtung: 20 %)\nNr.       Maßnahme                                   Häufigkeit                 Unterstützungsbedarf\n4.5.1     Medikation (Richten und Verabreichen)      1x täglich (7x / Woche)    Richten der Wochenbox durch den Pflegedienst\n4.5.3     Messung und Deutung von Körperzuständen (Blutdruck)   3x wöchentlich   Durchführung durch den Sohn\n4.5.12    Besuche von Ärztinnen/Ärzten oder anderen medizinischen Einrichtungen   1x monatlich (Hausarzt)   Begleitung durch den Sohn\nUmrechnung der Häufigkeiten: 1 Punkt                         Gewichtete Punkte Modul 5: 5,00\n\n4.6 Modul 6: Gestaltung des Alltagslebens und sozialer Kontakte\nNr.      Kriterium                                              0   1   2   3\n4.6.1   Gestaltung des Tagesablaufs und Anpassung an Veränderungen   ☐   ☐   ☒   ☐\n4.6.2   Ruhen und Schlafen   ☒   ☐   ☐   ☐\n4.6.3   Sichbeschäftigen   ☐   ☒   ☐   ☐\n4.6.4   Vornehmen von in die Zukunft gerichteten Planungen   ☐   ☐   ☒   ☐\n4.6.5   Interaktion mit Personen im direkten Kontakt   ☒   ☐   ☐   ☐\n4.6.6   Kontaktpflege zu Personen außerhalb des direkten Umfelds   ☐   ☒   ☐   ☐\nSumme der Einzelpunkte Modul 6: 6 Punkte          Gewichtete Punkte Modul 6: 3,75\n\n5. Gesamtbewertung\nGesamtpunktzahl (Summe der gewichteten Punkte)                 38,75 Punkte\nFestgestellter Pflegegrad: ☐ Kein PG ☐ PG 1\n☒ Pflegegrad 2 (27 bis unter 47,5 Punkte) ☐ PG 3 ☐ PG 4 ☐ PG 5\n"
+@@ 49 -0 +1
++       "47 von 48 Bewertungen erkannt, Pflegegrad 2 im Text gefunden. Bitte jede Zahl mit dem Gutachten vergleichen und korrigieren."
+@@ 50 -0 +7
++       p
++         "Bereich 5 (Umgang mit Krankheit und Behandlung): 1 Zeilen gelesen, 2 nicht sicher gelesen. Bitte mit dem Gutachten vergleichen."
++       p
++         "Bitte nachsehen bei Modul 1: Gelesen wurden 5 Einzelpunkte und 2,5 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
++       p
++         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
++   div#pf-erk.pp-erk-hinweis [versteckt]
+@@ 78 -1 +1
+-           select#pf-pgb =""
++           select#pf-pgb ="2"
+@@ 80 -1 +1
+-           input#pf-harn [ ]
++           input#pf-harn [x]
+@@ 86 -1 +1
+-       details#pf-bereich-1.pf-bereich data-m="1" [zu]
++       details#pf-bereich-1.pf-bereich data-m="1" [auf]
+@@ 91 -1 +1
+-             "· 0 von 5 eingetragen"
++             "· 5 von 5 eingetragen"
+@@ 102 -1 +1
+-             select#pf-1.1 =""
++             select#pf-1.1 ="0"
+@@ 108 -1 +1
+-             select#pf-1.2 =""
++             select#pf-1.2 ="0"
+@@ 114 -1 +1
+-             select#pf-1.3 =""
++             select#pf-1.3 ="1"
+@@ 120 -1 +1
+-             select#pf-1.4 =""
++             select#pf-1.4 ="1"
+@@ 126 -2 +2
+-             select#pf-1.5 =""
+-       details#pf-bereich-2.pf-bereich data-m="2" [zu]
++             select#pf-1.5 ="3"
++       details#pf-bereich-2.pf-bereich data-m="2" [auf]
+@@ 132 -1 +1
+-             "· 0 von 11 eingetragen"
++             "· 11 von 11 eingetragen"
+@@ 143 -1 +1
+-             select#pf-2.1 =""
++             select#pf-2.1 ="0"
+@@ 149 -1 +1
+-             select#pf-2.2 =""
++             select#pf-2.2 ="1"
+@@ 155 -1 +1
+-             select#pf-2.3 =""
++             select#pf-2.3 ="2"
+@@ 161 -1 +1
+-             select#pf-2.4 =""
++             select#pf-2.4 ="1"
+@@ 167 -1 +1
+-             select#pf-2.5 =""
++             select#pf-2.5 ="1"
+@@ 173 -1 +1
+-             select#pf-2.6 =""
++             select#pf-2.6 ="1"
+@@ 179 -1 +1
+-             select#pf-2.7 =""
++             select#pf-2.7 ="1"
+@@ 185 -1 +1
+-             select#pf-2.8 =""
++             select#pf-2.8 ="1"
+@@ 191 -1 +1
+-             select#pf-2.9 =""
++             select#pf-2.9 ="0"
+@@ 197 -1 +1
+-             select#pf-2.10 =""
++             select#pf-2.10 ="0"
+@@ 203 -2 +2
+-             select#pf-2.11 =""
+-       details#pf-bereich-3.pf-bereich data-m="3" [zu]
++             select#pf-2.11 ="0"
++       details#pf-bereich-3.pf-bereich data-m="3" [auf]
+@@ 209 -1 +1
+-             "· 0 von 13 eingetragen"
++             "· 13 von 13 eingetragen"
+@@ 220 -1 +1
+-             select#pf-3.1 =""
++             select#pf-3.1 ="0"
+@@ 226 -1 +1
+-             select#pf-3.2 =""
++             select#pf-3.2 ="1"
+@@ 232 -1 +1
+-             select#pf-3.3 =""
++             select#pf-3.3 ="0"
+@@ 238 -1 +1
+-             select#pf-3.4 =""
++             select#pf-3.4 ="0"
+@@ 244 -1 +1
+-             select#pf-3.5 =""
++             select#pf-3.5 ="0"
+@@ 250 -1 +1
+-             select#pf-3.6 =""
++             select#pf-3.6 ="0"
+@@ 256 -1 +1
+-             select#pf-3.7 =""
++             select#pf-3.7 ="0"
+@@ 262 -1 +1
+-             select#pf-3.8 =""
++             select#pf-3.8 ="0"
+@@ 268 -1 +1
+-             select#pf-3.9 =""
++             select#pf-3.9 ="0"
+@@ 274 -1 +1
+-             select#pf-3.10 =""
++             select#pf-3.10 ="1"
+@@ 280 -1 +1
+-             select#pf-3.11 =""
++             select#pf-3.11 ="0"
+@@ 286 -1 +1
+-             select#pf-3.12 =""
++             select#pf-3.12 ="0"
+@@ 292 -2 +2
+-             select#pf-3.13 =""
+-       details#pf-bereich-4.pf-bereich data-m="4" [zu]
++             select#pf-3.13 ="0"
++       details#pf-bereich-4.pf-bereich data-m="4" [auf]
+@@ 298 -1 +1
+-             "· 0 von 13 eingetragen"
++             "· 13 von 13 eingetragen"
+@@ 309 -1 +1
+-             select#pf-4.1 =""
++             select#pf-4.1 ="0"
+@@ 315 -1 +1
+-             select#pf-4.2 =""
++             select#pf-4.2 ="0"
+@@ 321 -1 +1
+-             select#pf-4.3 =""
++             select#pf-4.3 ="2"
+@@ 327 -1 +1
+-             select#pf-4.4 =""
++             select#pf-4.4 ="3"
+@@ 333 -1 +1
+-             select#pf-4.5 =""
++             select#pf-4.5 ="1"
+@@ 339 -1 +1
+-             select#pf-4.6 =""
++             select#pf-4.6 ="2"
+@@ 345 -1 +1
+-             select#pf-4.7 =""
++             select#pf-4.7 ="1"
+@@ 351 -1 +1
+-             select#pf-4.8 =""
++             select#pf-4.8 ="0"
+@@ 357 -1 +1
+-             select#pf-4.9 =""
++             select#pf-4.9 ="0"
+@@ 363 -1 +1
+-             select#pf-4.10 =""
++             select#pf-4.10 ="1"
+@@ 369 -1 +1
+-             select#pf-4.11 =""
++             select#pf-4.11 ="2"
+@@ 375 -1 +1
+-             select#pf-4.12 =""
++             select#pf-4.12 ="0"
+@@ 381 -2 +2
+-             select#pf-4.13 =""
+-       details#pf-bereich-5.pf-bereich data-m="5" [zu]
++             select#pf-4.13 ="0"
++       details#pf-bereich-5.pf-bereich data-m="5" [auf]
+@@ 387 -1 +1
+-             "· 0 von 15 eingetragen"
++             "· 1 von 15 eingetragen"
+@@ 409 -1 +1
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
+@@ 533 -1 +1
+-       details#pf-bereich-6.pf-bereich data-m="6" [zu]
++       details#pf-bereich-6.pf-bereich data-m="6" [auf]
+@@ 538 -1 +1
+-             "· 0 von 6 eingetragen"
++             "· 6 von 6 eingetragen"
+@@ 549 -1 +1
+-             select#pf-6.1 =""
++             select#pf-6.1 ="2"
+@@ 555 -1 +1
+-             select#pf-6.2 =""
++             select#pf-6.2 ="0"
+@@ 561 -1 +1
+-             select#pf-6.3 =""
++             select#pf-6.3 ="1"
+@@ 567 -1 +1
+-             select#pf-6.4 =""
++             select#pf-6.4 ="2"
+@@ 573 -1 +1
+-             select#pf-6.5 =""
++             select#pf-6.5 ="0"
+@@ 579 -1 +2
+-             select#pf-6.6 =""
++             select#pf-6.6 ="1"
++   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
+@@ 582 -3 +1
+-       "Noch kein Ergebnis"
+-     p.pf-leer
+-       "Hier steht das Ergebnis, sobald die Bewertungen aus dem Gutachten eingetragen sind."
++       "Ergebnis: das sagt das Gutachten"
+@@ 586 -4 +212
+-       "Die Bewertungen stehen im Gutachten. Das sind mehrere Seiten mit „Modul 1“ bis „Modul 6“. Das Gutachten kommt meist zusammen mit dem Bescheid. Fehlt es, schickt die Pflegekasse es auf Wunsch zu (§ 18c Abs. 2 SGB XI)."
+-     div.btns
+-       button#pf-werte-eingeben.btn.primary
+-         "Werte aus dem Gutachten eingeben"
++       span.big
++         "Pflegegrad 2"
++       span.muted
++         "· 45 von 100 Punkten"
++     div.bar
++       div.fill
++       div.mark
++         span
++           "PG 1"
++       div.mark
++         span
++           "PG 2"
++       div.mark
++         span
++           "PG 3"
++       div.mark
++         span
++           "PG 4"
++       div.mark
++         span
++           "PG 5"
++     p.note.pf-gesamt role="note"
++       "Im Gutachten steht als Gesamtpunktzahl: 38,75. SoLo kommt mit den eingetragenen Bewertungen auf 45. Die Zahlen sind verschieden. Das kann am Lesen liegen oder an der Rechnung im Gutachten. Bitte jede Bewertung mit dem Gutachten vergleichen. Bleibt der Unterschied, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad ändert, steht nicht fest."
++     section#pf-vgl.pv-vergleich
++       h3#pf-vgl-h
++         "Vergleich mit deiner Einschätzung"
++       p#pf-vgl-satz
++         "Deine Einschätzung: Pflegegrad 3. Gutachten: Pflegegrad 2. In 1 von 6 Bereichen gibt das Gutachten weniger Punkte als deine Einschätzung (fett markiert)."
++       div.tablewrap role="region" aria-label="Vergleich mit deiner Einschätzung" tabindex="0"
++         table.modtab
++           thead
++             tr
++               th
++                 "Bereich"
++               th.z
++                 "Deine Punkte"
++               th.z
++                 "Gutachten"
++               th.z
++                 "Unterschied"
++           tbody
++             tr data-m="1"
++               td
++                 "Sich bewegen"
++               td.z
++                 "5"
++               td.z
++                 "5"
++               td.z
++                 "0"
++             tr data-m="2"
++               td
++                 "Verstehen, Erinnern, Sprechen"
++               td.z
++                 "zählt nicht"
++               td.z
++                 "7,5"
++               td.z
++                 "−7,5"
++             tr.pv-mehr data-m="3"
++               td
++                 "Verhalten und Gefühle"
++               td.z
++                 "15"
++               td.z
++                 "zählt nicht"
++               td.z
++                 strong
++                   "+15"
++             tr data-m="4"
++               td
++                 "Sich selbst versorgen"
++               td.z
++                 "20"
++               td.z
++                 "20"
++               td.z
++                 "0"
++             tr data-m="5"
++               td
++                 "Umgang mit Krankheit und Behandlung"
++               td.z
++                 "0"
++               td.z
++                 "5"
++               td.z
++                 "−5"
++             tr data-m="6"
++               td
++                 "Tagesablauf und Kontakte"
++               td.z
++                 "7,5"
++               td.z
++                 "7,5"
++               td.z
++                 "0"
++             tr.pv-mehr.pv-summe
++               th
++                 "Zusammen"
++               td.z
++                 "47,5"
++               td.z
++                 "45"
++               td.z
++                 strong
++                   "+2,5"
++       p.muted.small
++         "Punkte nach Gewichtung, wie die Pflegekasse rechnet (§ 15 SGB XI). Plus heißt: Deine Einschätzung gibt dort mehr Punkte. Darunter steht, bei welchen Fragen genau."
++     p
++       "Nach den Bewertungen im Gutachten ergeben sich 45 von 100 Punkten. Das ist Pflegegrad 2."
++     p
++       "Das passt zum Pflegegrad im Bescheid."
++     p
++       "Bis Pflegegrad 3 fehlen 2,5 Punkte. Das ist knapp."
++     p
++       "Mit Pflegegrad 2 gibt es 347 € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu 131 € Entlastungsbetrag."
++     details [zu]
++       summary
++         "Punkte je Bereich"
++       div.tablewrap role="region" aria-label="Punkte je Bereich" tabindex="0"
++         table.modtab
++           thead
++             tr
++               th
++                 "Bereich"
++               th
++                 "Einstufung"
++               th.z
++                 "Punkte"
++           tbody
++             tr
++               td
++                 "Sich bewegen"
++               td
++                 "erhebliche"
++               td.z
++                 "5 / 10"
++             tr
++               td
++                 "Verstehen, Erinnern, Sprechen"
++               td
++                 "erhebliche"
++               td.z
++                 "7,5 / 15"
++             tr
++               td
++                 "Verhalten und Gefühle"
++               td
++                 "geringe"
++               td.z
++                 "zählt nicht"
++             tr
++               td
++                 "Sich selbst versorgen"
++               td
++                 "erhebliche"
++               td.z
++                 "20 / 40"
++             tr
++               td
++                 "Umgang mit Krankheit und Behandlung"
++               td
++                 "geringe"
++               td.z
++                 "5 / 20"
++             tr
++               td
++                 "Tagesablauf und Kontakte"
++               td
++                 "erhebliche"
++               td.z
++                 "7,5 / 15"
++     h3
++       "Was für Pflegegrad 3 fehlt"
++     p
++       "Pflegegrad 3 brächte 252,00 € mehr Pflegegeld im Monat."
++     p
++       "Es ist knapp. Schon diese Änderungen würden reichen, wenn sie im Alltag wirklich so sind:"
++     div.opt
++       strong
++         "Möglichkeit 1: eine Bewertung anders"
++       ul
++         li
++           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
++     div.opt
++       strong
++         "Möglichkeit 2: eine Bewertung anders"
++       ul
++         li
++           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
++     div.opt
++       strong
++         "Möglichkeit 3: eine Bewertung anders"
++       ul
++         li
++           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
++     p.muted.small
++       "Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person."
++     details [zu]
++       summary
++         "So rechnet die Pflegekasse"
++       ul
++         li
++           "Der Gutachter bewertet in sechs Bereichen, wie selbständig die Person ist. Jede Bewertung bringt Punkte."
++         li
++           "Die Punkte jedes Bereichs werden umgerechnet und gewichtet. Am meisten zählt „Sich selbst versorgen“ mit bis zu 40 Punkten."
++         li
++           "Von den Bereichen „Verstehen, Erinnern, Sprechen“ und „Verhalten und Gefühle“ zählt nur der höhere."
++         li
++           "Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5."
++         li
++           "Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts."
+@@ 595 -1 +478
+-   div#pf-erkl.card [versteckt]
++   div#pf-erkl.card
++     h2
++       "Das Gutachten einfach erklärt"
++     p.muted.small
++       "Hier steht jede Bewertung aus dem Gutachten mit dem, was sie im Alltag bedeutet. Stimmt etwas nicht mit dem Alltag überein, ist das ein Grund für einen Widerspruch."
++     details#pf-erkl-mehr.mehr [zu]
++       summary
++         "Alle Bewertungen erklärt ansehen"
++       div
++         section
++           h3#erk-1
++             "1. Sich bewegen"
++           p.small
++             "5 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 5 von 10 möglichen Punkten."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Sich im Bett drehen und aufsetzen"
++             span.stufe
++               "Im Gutachten: „selbständig“"
++             p
++               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Aufrecht sitzen bleiben, ohne umzukippen"
++             span.stufe
++               "Im Gutachten: „selbständig“"
++             p
++               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Vom Bett auf einen Stuhl wechseln und zurück"
++             span.stufe
++               "Im Gutachten: „überwiegend selbständig“"
++             p
++               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "In der Wohnung von Raum zu Raum gehen"
++             span.stufe
++               "Im Gutachten: „überwiegend selbständig“"
++             p
++               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
++           div.krit
++             span.pkt
++               "3 Punkte"
++             strong
++               "Eine Treppe zwischen zwei Stockwerken gehen"
++             span.stufe
++               "Im Gutachten: „unselbständig“"
++             p
++               "Das schafft die Person gar nicht allein. Jemand muss alles übernehmen."
++         section
++           h3#erk-2
++             "2. Verstehen, Erinnern, Sprechen"
++           p.small
++             "8 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 7,5 von 15 möglichen Punkten. Von den Bereichen „Verstehen“ und „Verhalten“ zählt nur der höhere, hier dieser."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Familie, Nachbarn und Pflegekräfte erkennen"
++             span.stufe
++               "Im Gutachten: „Fähigkeit vorhanden/unbeeinträchtigt“"
++             p
++               "Das klappt ohne Probleme."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Wissen, wo man ist, und sich in der Wohnung zurechtfinden"
++             span.stufe
++               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
++             p
++               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
++           div.krit
++             span.pkt
++               "2 Punkte"
++             strong
++               "Tageszeit, Wochentag und Jahreszeit kennen"
++             span.stufe
++               "Im Gutachten: „Fähigkeit in geringem Maße vorhanden“"
++             p
++               "Das klappt nur selten oder nur mit viel Unterstützung."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Sich an Wichtiges von heute oder früher erinnern"
++             span.stufe
++               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
++             p
++               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Abläufe wie Ankleiden oder Kaffeekochen in der richtigen Reihenfolge schaffen"
++             span.stufe
++               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
++             p
++               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Selbst entscheiden, z. B. welche Kleidung zum Wetter passt"
++             span.stufe
++               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
++             p
++               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Verstehen, was passiert und was einem gesagt wird"
++             span.stufe
++               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
++             p
++               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Gefahren erkennen, z. B. heiße Herdplatte oder Straßenverkehr"
++             span.stufe
++               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
++             p
++               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Sagen oder zeigen können, wenn man Hunger, Durst oder Schmerzen hat"
++             span.stufe
++               "Im Gutachten: „Fähigkeit vorhanden/unbeeinträchtigt“"
++             p
++               "Das klappt ohne Probleme."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Einfache Bitten verstehen, z. B. „Bitte setz dich“"
++             span.stufe
++               "Im Gutachten: „Fähigkeit vorhanden/unbeeinträchtigt“"
++             p
++               "Das klappt ohne Probleme."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Einem Gespräch folgen und mitreden"
++             span.stufe
++               "Im Gutachten: „Fähigkeit vorhanden/unbeeinträchtigt“"
++             p
++               "Das klappt ohne Probleme."
++         section
++           h3#erk-3
++             "3. Verhalten und Gefühle"
++           p.small
++             "2 Punkte. Das gilt als geringe Beeinträchtigung und bringt 3,75 von 15 möglichen Punkten. Zählt nicht, weil der Bereich „Verstehen, Erinnern, Sprechen“ höher ist. Es zählt nur der höhere von beiden."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Nachts wach und unruhig, Tag und Nacht verwechselt"
++             span.stufe
++               "Im Gutachten: „selten (ein- bis dreimal in zwei Wochen)“"
++             p
++               "Das kommt ein- bis dreimal in zwei Wochen vor."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Sich selbst verletzen"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Dinge kaputt machen oder wegwerfen"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Andere schlagen, kratzen oder stoßen"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Andere beschimpfen oder bedrohen"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Lautes Rufen, Schreien, ständiges Wiederholen"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Hilfe abwehren, z. B. beim Waschen oder bei Medikamenten"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Dinge sehen oder glauben, die nicht wirklich sind"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Starke Ängste, die Beruhigung brauchen"
++             span.stufe
++               "Im Gutachten: „selten (ein- bis dreimal in zwei Wochen)“"
++             p
++               "Das kommt ein- bis dreimal in zwei Wochen vor."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Antriebslos und niedergeschlagen, muss zu allem aufgefordert werden"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Unpassendes Verhalten, z. B. sich in der Öffentlichkeit ausziehen"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Andere unpassende Handlungen, z. B. Dinge verstecken oder horten"
++             span.stufe
++               "Im Gutachten: „nie oder sehr selten“"
++             p
++               "Das kommt nie oder fast nie vor."
++         section
++           h3#erk-4
++             "4. Sich selbst versorgen"
++           p.small
++             "13 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 20 von 40 möglichen Punkten."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Hände, Gesicht, Hals, Arme, Brust und Bauch waschen"
++             span.stufe
++               "Im Gutachten: „selbständig“"
++             p
++               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Kämmen, Zähne putzen oder Prothese reinigen, rasieren"
++             span.stufe
++               "Im Gutachten: „selbständig“"
++             p
++               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
++           div.krit
++             span.pkt
++               "2 Punkte"
++             strong
++               "Den Intimbereich waschen"
++             span.stufe
++               "Im Gutachten: „überwiegend unselbständig“"
++             p
++               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
++           div.krit
++             span.pkt
++               "3 Punkte"
++             strong
++               "Duschen oder baden und die Haare waschen"
++             span.stufe
++               "Im Gutachten: „unselbständig“"
++             p
++               "Das schafft die Person gar nicht allein. Jemand muss alles übernehmen."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Hemd, Pullover oder BH an- und ausziehen"
++             span.stufe
++               "Im Gutachten: „überwiegend selbständig“"
++             p
++               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
++           div.krit
++             span.pkt
++               "2 Punkte"
++             strong
++               "Hose, Unterwäsche, Strümpfe und Schuhe an- und ausziehen"
++             span.stufe
++               "Im Gutachten: „überwiegend unselbständig“"
++             p
++               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Essen klein schneiden, Brot schmieren, Getränke eingießen"
++             span.stufe
++               "Im Gutachten: „überwiegend selbständig“"
++             p
++               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Das Essen zum Mund führen und essen"
++             span.stufe
++               "Im Gutachten: „selbständig“"
++             p
++               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht. Diese Bewertung zählt 3-fach, weil sie für die Pflege besonders wichtig ist."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Genug trinken und das Glas zum Mund führen"
++             span.stufe
++               "Im Gutachten: „selbständig“"
++             p
++               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht. Diese Bewertung zählt 2-fach, weil sie für die Pflege besonders wichtig ist."
++           div.krit
++             span.pkt
++               "2 Punkte"
++             strong
++               "Zur Toilette gehen, sich hinsetzen, sauber machen, Kleidung richten"
++             span.stufe
++               "Im Gutachten: „überwiegend selbständig“"
++             p
++               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen. Diese Bewertung zählt 2-fach, weil sie für die Pflege besonders wichtig ist."
++           div.krit
++             span.pkt
++               "2 Punkte"
++             strong
++               "Einlagen wechseln, Katheter oder Urostoma versorgen"
++             span.stufe
++               "Im Gutachten: „überwiegend unselbständig“"
++             p
++               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Bei Stuhlinkontinenz sauber machen, Stoma versorgen"
++             span.stufe
++               "Im Gutachten: „selbständig“"
++             p
++               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht. Zählt hier nicht: Punkte gibt es nur, wenn im Gutachten „überwiegend“ oder „vollständig inkontinent“ steht oder ein Katheter oder Stoma da ist."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Ernährung über eine Sonde oder Infusion"
++             span.stufe
++               "Im Gutachten: „entfällt“"
++             p
++               "Keine Ernährung über Sonde oder Infusion nötig, oder die Person macht es selbst."
++         section
++           h3#erk-5
++             "5. Umgang mit Krankheit und Behandlung"
++           p.small
++             "1 Punkt. Das gilt als geringe Beeinträchtigung und bringt 5 von 20 möglichen Punkten."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Medikamente, Spritzen, Messen, Hilfsmittel anlegen"
++             p
++               "Im Schnitt 1-mal am Tag Hilfe nötig."
++         section
++           h3#erk-6
++             "6. Tagesablauf und Kontakte"
++           p.small
++             "6 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 7,5 von 15 möglichen Punkten."
++           div.krit
++             span.pkt
++               "2 Punkte"
++             strong
++               "Den Tag einteilen und mit Änderungen zurechtkommen"
++             span.stufe
++               "Im Gutachten: „überwiegend unselbständig“"
++             p
++               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Zur Ruhe kommen, ins Bett gehen, durchschlafen"
++             span.stufe
++               "Im Gutachten: „selbständig“"
++             p
++               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Sich sinnvoll beschäftigen, z. B. lesen, fernsehen, Hobbys"
++             span.stufe
++               "Im Gutachten: „überwiegend selbständig“"
++             p
++               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
++           div.krit
++             span.pkt
++               "2 Punkte"
++             strong
++               "Etwas für morgen oder nächste Woche planen"
++             span.stufe
++               "Im Gutachten: „überwiegend unselbständig“"
++             p
++               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
++           div.krit
++             span.pkt
++               "0 Punkte"
++             strong
++               "Mit Menschen in der Nähe umgehen, z. B. mit Besuch"
++             span.stufe
++               "Im Gutachten: „selbständig“"
++             p
++               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
++           div.krit
++             span.pkt
++               "1 Punkt"
++             strong
++               "Kontakt zu Freunden und Verwandten halten, z. B. telefonieren"
++             span.stufe
++               "Im Gutachten: „überwiegend selbständig“"
++             p
++               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
+@@ 628 -1 +1
+-       "Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Nur was stimmt, gehört hinein."
++       "Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Das steht nicht im Widerspruch, sondern in der Liste für die Beratung."
+@@ 631 -1 +1
+-         "Deine Einschätzung: Pflegegrad 3 (47,5 Punkte). Trage oben die Bewertungen aus dem Gutachten ein oder scanne es, dann erscheinen die Abweichungen hier."
++         "Deine Einschätzung: Pflegegrad 3 (47,5 Punkte). Gutachten: Pflegegrad 2 (45 Punkte). Bei 13 Fragen ist das Gutachten niedriger als deine Einschätzung."
+@@ 633 -0 +208
++       div.opt.pw data-id="3.1" data-auto="1"
++         div
++           strong
++             "3.1 Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-1 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-1 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-1.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.2" data-auto="1"
++         div
++           strong
++             "3.2 Nachts wach und unruhig, Tag und Nacht verwechselt"
++           p.pw-ist.small
++             "Im Gutachten: „ein- bis dreimal in 2 Wochen“ (selten (ein- bis dreimal in zwei Wochen))"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-2 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-2 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-2.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.3" data-auto="1"
++         div
++           strong
++             "3.3 Sich selbst verletzen"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-3 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-3 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-3.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.4" data-auto="1"
++         div
++           strong
++             "3.4 Dinge kaputt machen oder wegwerfen"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-4 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-4 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-4.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.5" data-auto="1"
++         div
++           strong
++             "3.5 Andere schlagen, kratzen oder stoßen"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-5 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-5 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-5.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.6" data-auto="1"
++         div
++           strong
++             "3.6 Andere beschimpfen oder bedrohen"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-6 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-6 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-6.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.7" data-auto="1"
++         div
++           strong
++             "3.7 Lautes Rufen, Schreien, ständiges Wiederholen"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-7 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-7 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-7.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.8" data-auto="1"
++         div
++           strong
++             "3.8 Hilfe abwehren, z. B. beim Waschen oder bei Medikamenten"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-8 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-8 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-8.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.9" data-auto="1"
++         div
++           strong
++             "3.9 Dinge sehen oder glauben, die nicht wirklich sind"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-9 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-9 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-9.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.10" data-auto="1"
++         div
++           strong
++             "3.10 Starke Ängste, die Beruhigung brauchen"
++           p.pw-ist.small
++             "Im Gutachten: „ein- bis dreimal in 2 Wochen“ (selten (ein- bis dreimal in zwei Wochen))"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-10 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-10 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-10.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.11" data-auto="1"
++         div
++           strong
++             "3.11 Antriebslos und niedergeschlagen, muss zu allem aufgefordert werden"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-11 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-11 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-11.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.12" data-auto="1"
++         div
++           strong
++             "3.12 Unpassendes Verhalten, z. B. sich in der Öffentlichkeit ausziehen"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-12 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-12 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-12.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
++       div.opt.pw data-id="3.13" data-auto="1"
++         div
++           strong
++             "3.13 Andere unpassende Handlungen, z. B. Dinge verstecken oder horten"
++           p.pw-ist.small
++             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
++         label
++           "Deine Einschätzung: so ist es wirklich"
++         select#pw-s-13 ="3"
++         label
++           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
++         textarea#pw-a-13 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
++         label.check
++           input#pw-m-13.pw-mit [x]
++           span.pw-mit-t
++             "In die Liste für die Beratung aufnehmen"
+@@ 666 -1 +1
+-         input#pf-kasse =""
++         input#pf-kasse ="Muster-Pflegekasse"
+@@ 670 -1 +1
+-         input#pf-vnr =""
++         input#pf-vnr ="X999999999"
+@@ 674 -1 +1
+-         input#pf-datum =""
++         input#pf-datum ="2026-12-06"
+@@ 689 -1 +2
+-       button#pf-ber-mach.btn [versteckt]
++       button#pf-ber-mach.btn
++         "Liste für die Beratung"
+=== gegenprobe 1: eigene Einschätzung übernommen, noch ohne Gutachten
+@@ 1 -1 +1
+- section#p-pflege.pp-teil data-offen="1"
++ section#p-pflege.pp-teil.pp-zu
+@@ 8 -5 +1
+-       p#elMsg.el-banner.msg role="status" aria-live="polite"
+-         "Erkannt: Pflegegutachten oder Bescheid der Pflegekasse. Die Bewertungen aus dem Text stehen unten; bitte jede mit dem Gutachten vergleichen."
+-         br
+-         button#elZuWerten.btn.primary
+-           "Werte prüfen"
++       p#elMsg.msg role="status" aria-live="polite"
+@@ 23 -1 +3
+-         button#elSelbst.btn.ghost [versteckt]
++         button#elSelbst.btn.ghost
++           span#elSelbstT data-t="el.selbst"
++             "Werte selbst eingeben"
+@@ 37 -19 +0
+-         div.pp-mf
+-           div.field
+-             label
+-               "Datum des Bescheids (steht oben rechts im Brief)"
+-             input#pp-mf-datum1 ="2026-12-06"
+-           div aria-live="polite"
+-             div.frist role="note"
+-               p.frist-wann tabindex="-1"
+-                 "Widerspruch bis 11.01.2027"
+-               p
+-                 "Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später."
+-               p.small
+-                 "Vorsicht: Wurde der Brief förmlich zugestellt (zum Beispiel im gelben Umschlag), zählt der Tag der Zustellung. Dann endet die Frist früher. Auch bei manchen Behörden der Länder kann sie früher enden. Am sichersten: nicht bis zum letzten Tag warten."
+-             div.fri-merken
+-               button.btn.fri-merken-btn.ghost.klein
+-                 "Frist merken"
+-               p#friMerkenT1.muted.small
+-                 "Die Frist kommt in „Mein Ordner“."
+-               p.msg role="status"
+@@ 63 -1 +1
+-     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 06.12.2026\n\nBescheid über Ihren Antrag auf Leistungen der Pflegeversicherung\n\nSehr geehrte Frau Beispiel,\n\nnach dem Gutachten des Medizinischen Dienstes erreichen Sie 38,75 Gesamtpunkte. Wir bewilligen Ihnen Pflegegrad 2 (§ 15 SGB XI).\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n\nAnlage: Gutachten zur Feststellung der Pflegebedürftigkeit\nGUTACHTEN ZUR FESTSTELLUNG DER PFLEGEBEDÜRFTIGKEIT GEMÄSS SGB XI\nErfundenes Beispiel für den Test (Verkaufsprüfung Pflege 05.12.2026, Fund 2; Prozesstest 13.12.2026). Keine echte Person.\nVersicherte: Gisela Beispiel, Lindenallee 3a, 99999 Musterstadt\n\n4.1 Modul 1: Mobilität\nNr.      Kriterium                                              0   1   2   3\n4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐\n4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐\n4.1.3   Umsetzen   ☐   ☒   ☐   ☐\n4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐\n4.1.5   Treppensteigen   ☐   ☐   ☐   ☒\nSumme der Einzelpunkte Modul 1: 5 Punkte          Gewichtete Punkte Modul 1: 2,50\n\n4.2 Modul 2: Kognitive und kommunikative Fähigkeiten\nNr.      Kriterium                                              0   1   2   3\n4.2.1   Erkennen von Personen aus dem näheren Umfeld   ☒   ☐   ☐   ☐\n4.2.2   Örtliche Orientierung   ☐   ☒   ☐   ☐\n4.2.3   Zeitliche Orientierung   ☐   ☐   ☒   ☐\n4.2.4   Erinnern an wesentliche Ereignisse oder Beobachtungen   ☐   ☒   ☐   ☐\n4.2.5   Steuern von mehrschrittigen Alltagshandlungen   ☐   ☒   ☐   ☐\n4.2.6   Treffen von Entscheidungen im Alltag   ☐   ☒   ☐   ☐\n4.2.7   Verstehen von Sachverhalten und Informationen   ☐   ☒   ☐   ☐\n4.2.8   Erkennen von Risiken und Gefahren   ☐   ☒   ☐   ☐\n4.2.9   Mitteilen von elementaren Bedürfnissen   ☒   ☐   ☐   ☐\n4.2.10   Verstehen von Aufforderungen   ☒   ☐   ☐   ☐\n4.2.11   Beteiligen an einem Gespräch   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 2: 8 Punkte          Gewichtete Punkte Modul 2: 7,50\n\n4.3 Modul 3: Verhaltensweisen und psychische Problemlagen\nNr.      Kriterium                                              0   1   3   5\n4.3.1   Motorisch geprägte Verhaltensauffälligkeiten   ☒   ☐   ☐   ☐\n4.3.2   Nächtliche Unruhe   ☐   ☒   ☐   ☐\n4.3.3   Selbstschädigendes und autoaggressives Verhalten   ☒   ☐   ☐   ☐\n4.3.4   Beschädigen von Gegenständen   ☒   ☐   ☐   ☐\n4.3.5   Physisch aggressives Verhalten gegenüber anderen Personen   ☒   ☐   ☐   ☐\n4.3.6   Verbale Aggression   ☒   ☐   ☐   ☐\n4.3.7   Andere pflegerelevante vokale Auffälligkeiten   ☒   ☐   ☐   ☐\n4.3.8   Abwehr pflegerischer und anderer unterstützender Maßnahmen   ☒   ☐   ☐   ☐\n4.3.9   Wahnvorstellungen   ☒   ☐   ☐   ☐\n4.3.10   Ängste   ☐   ☒   ☐   ☐\n4.3.11   Antriebslosigkeit bei depressiver Stimmungslage   ☒   ☐   ☐   ☐\n4.3.12   Sozial inadäquate Verhaltensweisen   ☒   ☐   ☐   ☐\n4.3.13   Sonstige pflegerelevante inadäquate Handlungen   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 3: 2 Punkte          Gewichtete Punkte Modul 3: 3,75\n\n4.4 Modul 4: Selbstversorgung\nNr.      Kriterium                                              0   1   2   3\n4.4.1   Waschen des vorderen Oberkörpers   ☒   ☐   ☐   ☐\n4.4.2   Körperpflege im Bereich des Kopfes   ☒   ☐   ☐   ☐\n4.4.3   Waschen des Intimbereichs   ☐   ☐   ☒   ☐\n4.4.4   Duschen und Baden einschließlich Waschen der Haare   ☐   ☐   ☐   ☒\n4.4.5   An- und Auskleiden des Oberkörpers   ☐   ☒   ☐   ☐\n4.4.6   An- und Auskleiden des Unterkörpers   ☐   ☐   ☒   ☐\n4.4.7   Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken   ☐   ☒   ☐   ☐\n4.4.8   Essen   ☒   ☐   ☐   ☐\n4.4.9   Trinken   ☒   ☐   ☐   ☐\n4.4.10   Benutzen einer Toilette oder eines Toilettenstuhls   ☐   ☒   ☐   ☐\n4.4.11   Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma   ☐   ☐   ☒   ☐\n4.4.12   Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma   ☒   ☐   ☐   ☐\n4.4.13   Ernährung parenteral oder über Sonde\nSumme der Einzelpunkte Modul 4: 12 Punkte          Gewichtete Punkte Modul 4: 20,00\n\n4.5 Modul 5: Bewältigung von und selbständiger Umgang mit krankheits- oder therapiebedingten Anforderungen und Belastungen (Gewichtung: 20 %)\nNr.       Maßnahme                                   Häufigkeit                 Unterstützungsbedarf\n4.5.1     Medikation (Richten und Verabreichen)      1x täglich (7x / Woche)    Richten der Wochenbox durch den Pflegedienst\n4.5.3     Messung und Deutung von Körperzuständen (Blutdruck)   3x wöchentlich   Durchführung durch den Sohn\n4.5.12    Besuche von Ärztinnen/Ärzten oder anderen medizinischen Einrichtungen   1x monatlich (Hausarzt)   Begleitung durch den Sohn\nUmrechnung der Häufigkeiten: 1 Punkt                         Gewichtete Punkte Modul 5: 5,00\n\n4.6 Modul 6: Gestaltung des Alltagslebens und sozialer Kontakte\nNr.      Kriterium                                              0   1   2   3\n4.6.1   Gestaltung des Tagesablaufs und Anpassung an Veränderungen   ☐   ☐   ☒   ☐\n4.6.2   Ruhen und Schlafen   ☒   ☐   ☐   ☐\n4.6.3   Sichbeschäftigen   ☐   ☒   ☐   ☐\n4.6.4   Vornehmen von in die Zukunft gerichteten Planungen   ☐   ☐   ☒   ☐\n4.6.5   Interaktion mit Personen im direkten Kontakt   ☒   ☐   ☐   ☐\n4.6.6   Kontaktpflege zu Personen außerhalb des direkten Umfelds   ☐   ☒   ☐   ☐\nSumme der Einzelpunkte Modul 6: 6 Punkte          Gewichtete Punkte Modul 6: 3,75\n\n5. Gesamtbewertung\nGesamtpunktzahl (Summe der gewichteten Punkte)                 38,75 Punkte\nFestgestellter Pflegegrad: ☐ Kein PG ☐ PG 1\n☒ Pflegegrad 2 (27 bis unter 47,5 Punkte) ☐ PG 3 ☐ PG 4 ☐ PG 5\n"
++     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" =""
+@@ 70 -1 +0
+-       "47 von 48 Bewertungen erkannt, Pflegegrad 2 im Text gefunden. Bitte jede Zahl mit dem Gutachten vergleichen und korrigieren."
+@@ 72 -7 +0
+-       p
+-         "Bereich 5 (Umgang mit Krankheit und Behandlung): 1 Zeilen gelesen, 2 nicht sicher gelesen. Bitte mit dem Gutachten vergleichen."
+-       p
+-         "Bitte nachsehen bei Modul 1: Gelesen wurden 5 Einzelpunkte und 2,5 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
+-       p
+-         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
+-   div#pf-erk.pp-erk-hinweis [versteckt]
+@@ 94 -1 +1
+-         "Deine Einschätzung in SoLo: Pflegegrad 3"
++         "Deine Einschätzung in SoLo: Pflegegrad 2"
+@@ 96 -1 +1
+-         "· 47,5 von 100 Punkten"
++         "· 40 von 100 Punkten"
+@@ 107 -1 +1
+-           select#pf-pgb ="2"
++           select#pf-pgb =""
+@@ 109 -1 +1
+-           input#pf-harn [x]
++           input#pf-harn [ ]
+@@ 115 -1 +1
+-       details#pf-bereich-1.pf-bereich data-m="1" [auf]
++       details#pf-bereich-1.pf-bereich data-m="1" [zu]
+@@ 120 -1 +1
+-             "· 5 von 5 eingetragen"
++             "· 0 von 5 eingetragen"
+@@ 131 -1 +1
+-             select#pf-1.1 ="0"
++             select#pf-1.1 =""
+@@ 137 -1 +1
+-             select#pf-1.2 ="0"
++             select#pf-1.2 =""
+@@ 143 -1 +1
+-             select#pf-1.3 ="1"
++             select#pf-1.3 =""
+@@ 149 -1 +1
+-             select#pf-1.4 ="1"
++             select#pf-1.4 =""
+@@ 155 -2 +2
+-             select#pf-1.5 ="3"
+-       details#pf-bereich-2.pf-bereich data-m="2" [auf]
++             select#pf-1.5 =""
++       details#pf-bereich-2.pf-bereich data-m="2" [zu]
+@@ 161 -1 +1
+-             "· 11 von 11 eingetragen"
++             "· 0 von 11 eingetragen"
+@@ 172 -1 +1
+-             select#pf-2.1 ="0"
++             select#pf-2.1 =""
+@@ 178 -1 +1
+-             select#pf-2.2 ="1"
++             select#pf-2.2 =""
+@@ 184 -1 +1
+-             select#pf-2.3 ="2"
++             select#pf-2.3 =""
+@@ 190 -1 +1
+-             select#pf-2.4 ="1"
++             select#pf-2.4 =""
+@@ 196 -1 +1
+-             select#pf-2.5 ="1"
++             select#pf-2.5 =""
+@@ 202 -1 +1
+-             select#pf-2.6 ="1"
++             select#pf-2.6 =""
+@@ 208 -1 +1
+-             select#pf-2.7 ="1"
++             select#pf-2.7 =""
+@@ 214 -1 +1
+-             select#pf-2.8 ="1"
++             select#pf-2.8 =""
+@@ 220 -1 +1
+-             select#pf-2.9 ="0"
++             select#pf-2.9 =""
+@@ 226 -1 +1
+-             select#pf-2.10 ="0"
++             select#pf-2.10 =""
+@@ 232 -2 +2
+-             select#pf-2.11 ="0"
+-       details#pf-bereich-3.pf-bereich data-m="3" [auf]
++             select#pf-2.11 =""
++       details#pf-bereich-3.pf-bereich data-m="3" [zu]
+@@ 238 -1 +1
+-             "· 13 von 13 eingetragen"
++             "· 0 von 13 eingetragen"
+@@ 249 -1 +1
+-             select#pf-3.1 ="0"
++             select#pf-3.1 =""
+@@ 255 -1 +1
+-             select#pf-3.2 ="1"
++             select#pf-3.2 =""
+@@ 261 -1 +1
+-             select#pf-3.3 ="0"
++             select#pf-3.3 =""
+@@ 267 -1 +1
+-             select#pf-3.4 ="0"
++             select#pf-3.4 =""
+@@ 273 -1 +1
+-             select#pf-3.5 ="0"
++             select#pf-3.5 =""
+@@ 279 -1 +1
+-             select#pf-3.6 ="0"
++             select#pf-3.6 =""
+@@ 285 -1 +1
+-             select#pf-3.7 ="0"
++             select#pf-3.7 =""
+@@ 291 -1 +1
+-             select#pf-3.8 ="0"
++             select#pf-3.8 =""
+@@ 297 -1 +1
+-             select#pf-3.9 ="0"
++             select#pf-3.9 =""
+@@ 303 -1 +1
+-             select#pf-3.10 ="1"
++             select#pf-3.10 =""
+@@ 309 -1 +1
+-             select#pf-3.11 ="0"
++             select#pf-3.11 =""
+@@ 315 -1 +1
+-             select#pf-3.12 ="0"
++             select#pf-3.12 =""
+@@ 321 -2 +2
+-             select#pf-3.13 ="0"
+-       details#pf-bereich-4.pf-bereich data-m="4" [auf]
++             select#pf-3.13 =""
++       details#pf-bereich-4.pf-bereich data-m="4" [zu]
+@@ 327 -1 +1
+-             "· 13 von 13 eingetragen"
++             "· 0 von 13 eingetragen"
+@@ 338 -1 +1
+-             select#pf-4.1 ="0"
++             select#pf-4.1 =""
+@@ 344 -1 +1
+-             select#pf-4.2 ="0"
++             select#pf-4.2 =""
+@@ 350 -1 +1
+-             select#pf-4.3 ="2"
++             select#pf-4.3 =""
+@@ 356 -1 +1
+-             select#pf-4.4 ="3"
++             select#pf-4.4 =""
+@@ 362 -1 +1
+-             select#pf-4.5 ="1"
++             select#pf-4.5 =""
+@@ 368 -1 +1
+-             select#pf-4.6 ="2"
++             select#pf-4.6 =""
+@@ 374 -1 +1
+-             select#pf-4.7 ="1"
++             select#pf-4.7 =""
+@@ 380 -1 +1
+-             select#pf-4.8 ="0"
++             select#pf-4.8 =""
+@@ 386 -1 +1
+-             select#pf-4.9 ="0"
++             select#pf-4.9 =""
+@@ 392 -1 +1
+-             select#pf-4.10 ="1"
++             select#pf-4.10 =""
+@@ 398 -1 +1
+-             select#pf-4.11 ="2"
++             select#pf-4.11 =""
+@@ 404 -1 +1
+-             select#pf-4.12 ="0"
++             select#pf-4.12 =""
+@@ 410 -2 +2
+-             select#pf-4.13 ="0"
+-       details#pf-bereich-5.pf-bereich data-m="5" [auf]
++             select#pf-4.13 =""
++       details#pf-bereich-5.pf-bereich data-m="5" [zu]
+@@ 416 -1 +1
+-             "· 1 von 15 eingetragen"
++             "· 0 von 15 eingetragen"
+@@ 438 -1 +1
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
+@@ 562 -1 +1
+-       details#pf-bereich-6.pf-bereich data-m="6" [auf]
++       details#pf-bereich-6.pf-bereich data-m="6" [zu]
+@@ 567 -1 +1
+-             "· 6 von 6 eingetragen"
++             "· 0 von 6 eingetragen"
+@@ 578 -1 +1
+-             select#pf-6.1 ="2"
++             select#pf-6.1 =""
+@@ 584 -1 +1
+-             select#pf-6.2 ="0"
++             select#pf-6.2 =""
+@@ 590 -1 +1
+-             select#pf-6.3 ="1"
++             select#pf-6.3 =""
+@@ 596 -1 +1
+-             select#pf-6.4 ="2"
++             select#pf-6.4 =""
+@@ 602 -1 +1
+-             select#pf-6.5 ="0"
++             select#pf-6.5 =""
+@@ 608 -2 +1
+-             select#pf-6.6 ="1"
+-   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
++             select#pf-6.6 =""
+@@ 612 -1 +3
+-       "Ergebnis: das sagt das Gutachten"
++       "Noch kein Ergebnis"
++     p.pf-leer
++       "Hier steht das Ergebnis, sobald die Bewertungen aus dem Gutachten eingetragen sind."
+@@ 614 -212 +4
+-       span.big
+-         "Pflegegrad 2"
+-       span.muted
+-         "· 45 von 100 Punkten"
+-     div.bar
+-       div.fill
+-       div.mark
+-         span
+-           "PG 1"
+-       div.mark
+-         span
+-           "PG 2"
+-       div.mark
+-         span
+-           "PG 3"
+-       div.mark
+-         span
+-           "PG 4"
+-       div.mark
+-         span
+-           "PG 5"
+-     p.note.pf-gesamt role="note"
+-       "Im Gutachten steht als Gesamtpunktzahl: 38,75. SoLo kommt mit den eingetragenen Bewertungen auf 45. Die Zahlen sind verschieden. Das kann am Lesen liegen oder an der Rechnung im Gutachten. Bitte jede Bewertung mit dem Gutachten vergleichen. Bleibt der Unterschied, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad ändert, steht nicht fest."
+-     section#pf-vgl.pv-vergleich
+-       h3#pf-vgl-h
+-         "Vergleich mit deiner Einschätzung"
+-       p#pf-vgl-satz
+-         "Deine Einschätzung: Pflegegrad 3. Gutachten: Pflegegrad 2. In 1 von 6 Bereichen gibt das Gutachten weniger Punkte als deine Einschätzung (fett markiert)."
+-       div.tablewrap role="region" aria-label="Vergleich mit deiner Einschätzung" tabindex="0"
+-         table.modtab
+-           thead
+-             tr
+-               th
+-                 "Bereich"
+-               th.z
+-                 "Deine Punkte"
+-               th.z
+-                 "Gutachten"
+-               th.z
+-                 "Unterschied"
+-           tbody
+-             tr data-m="1"
+-               td
+-                 "Sich bewegen"
+-               td.z
+-                 "5"
+-               td.z
+-                 "5"
+-               td.z
+-                 "0"
+-             tr data-m="2"
+-               td
+-                 "Verstehen, Erinnern, Sprechen"
+-               td.z
+-                 "zählt nicht"
+-               td.z
+-                 "7,5"
+-               td.z
+-                 "−7,5"
+-             tr.pv-mehr data-m="3"
+-               td
+-                 "Verhalten und Gefühle"
+-               td.z
+-                 "15"
+-               td.z
+-                 "zählt nicht"
+-               td.z
+-                 strong
+-                   "+15"
+-             tr data-m="4"
+-               td
+-                 "Sich selbst versorgen"
+-               td.z
+-                 "20"
+-               td.z
+-                 "20"
+-               td.z
+-                 "0"
+-             tr data-m="5"
+-               td
+-                 "Umgang mit Krankheit und Behandlung"
+-               td.z
+-                 "0"
+-               td.z
+-                 "5"
+-               td.z
+-                 "−5"
+-             tr data-m="6"
+-               td
+-                 "Tagesablauf und Kontakte"
+-               td.z
+-                 "7,5"
+-               td.z
+-                 "7,5"
+-               td.z
+-                 "0"
+-             tr.pv-mehr.pv-summe
+-               th
+-                 "Zusammen"
+-               td.z
+-                 "47,5"
+-               td.z
+-                 "45"
+-               td.z
+-                 strong
+-                   "+2,5"
+-       p.muted.small
+-         "Punkte nach Gewichtung, wie die Pflegekasse rechnet (§ 15 SGB XI). Plus heißt: Deine Einschätzung gibt dort mehr Punkte. Darunter steht, bei welchen Fragen genau."
+-     p
+-       "Nach den Bewertungen im Gutachten ergeben sich 45 von 100 Punkten. Das ist Pflegegrad 2."
+-     p
+-       "Das passt zum Pflegegrad im Bescheid."
+-     p
+-       "Bis Pflegegrad 3 fehlen 2,5 Punkte. Das ist knapp."
+-     p
+-       "Mit Pflegegrad 2 gibt es 347 € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu 131 € Entlastungsbetrag."
+-     details [zu]
+-       summary
+-         "Punkte je Bereich"
+-       div.tablewrap role="region" aria-label="Punkte je Bereich" tabindex="0"
+-         table.modtab
+-           thead
+-             tr
+-               th
+-                 "Bereich"
+-               th
+-                 "Einstufung"
+-               th.z
+-                 "Punkte"
+-           tbody
+-             tr
+-               td
+-                 "Sich bewegen"
+-               td
+-                 "erhebliche"
+-               td.z
+-                 "5 / 10"
+-             tr
+-               td
+-                 "Verstehen, Erinnern, Sprechen"
+-               td
+-                 "erhebliche"
+-               td.z
+-                 "7,5 / 15"
+-             tr
+-               td
+-                 "Verhalten und Gefühle"
+-               td
+-                 "geringe"
+-               td.z
+-                 "zählt nicht"
+-             tr
+-               td
+-                 "Sich selbst versorgen"
+-               td
+-                 "erhebliche"
+-               td.z
+-                 "20 / 40"
+-             tr
+-               td
+-                 "Umgang mit Krankheit und Behandlung"
+-               td
+-                 "geringe"
+-               td.z
+-                 "5 / 20"
+-             tr
+-               td
+-                 "Tagesablauf und Kontakte"
+-               td
+-                 "erhebliche"
+-               td.z
+-                 "7,5 / 15"
+-     h3
+-       "Was für Pflegegrad 3 fehlt"
+-     p
+-       "Pflegegrad 3 brächte 252,00 € mehr Pflegegeld im Monat."
+-     p
+-       "Es ist knapp. Schon diese Änderungen würden reichen, wenn sie im Alltag wirklich so sind:"
+-     div.opt
+-       strong
+-         "Möglichkeit 1: eine Bewertung anders"
+-       ul
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
+-     div.opt
+-       strong
+-         "Möglichkeit 2: eine Bewertung anders"
+-       ul
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
+-     div.opt
+-       strong
+-         "Möglichkeit 3: eine Bewertung anders"
+-       ul
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
+-     p.muted.small
+-       "Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person."
+-     details [zu]
+-       summary
+-         "So rechnet die Pflegekasse"
+-       ul
+-         li
+-           "Der Gutachter bewertet in sechs Bereichen, wie selbständig die Person ist. Jede Bewertung bringt Punkte."
+-         li
+-           "Die Punkte jedes Bereichs werden umgerechnet und gewichtet. Am meisten zählt „Sich selbst versorgen“ mit bis zu 40 Punkten."
+-         li
+-           "Von den Bereichen „Verstehen, Erinnern, Sprechen“ und „Verhalten und Gefühle“ zählt nur der höhere."
+-         li
+-           "Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5."
+-         li
+-           "Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts."
++       "Die Bewertungen stehen im Gutachten. Das sind mehrere Seiten mit „Modul 1“ bis „Modul 6“. Das Gutachten kommt meist zusammen mit dem Bescheid. Fehlt es, schickt die Pflegekasse es auf Wunsch zu (§ 18c Abs. 2 SGB XI)."
++     div.btns
++       button#pf-werte-eingeben.btn.primary
++         "Werte aus dem Gutachten eingeben"
+@@ 831 -478 +1
+-   div#pf-erkl.card
+-     h2
+-       "Das Gutachten einfach erklärt"
+-     p.muted.small
+-       "Hier steht jede Bewertung aus dem Gutachten mit dem, was sie im Alltag bedeutet. Stimmt etwas nicht mit dem Alltag überein, ist das ein Grund für einen Widerspruch."
+-     details#pf-erkl-mehr.mehr [zu]
+-       summary
+-         "Alle Bewertungen erklärt ansehen"
+-       div
+-         section
+-           h3#erk-1
+-             "1. Sich bewegen"
+-           p.small
+-             "5 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 5 von 10 möglichen Punkten."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Sich im Bett drehen und aufsetzen"
+-             span.stufe
+-               "Im Gutachten: „selbständig“"
+-             p
+-               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Aufrecht sitzen bleiben, ohne umzukippen"
+-             span.stufe
+-               "Im Gutachten: „selbständig“"
+-             p
+-               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Vom Bett auf einen Stuhl wechseln und zurück"
+-             span.stufe
+-               "Im Gutachten: „überwiegend selbständig“"
+-             p
+-               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "In der Wohnung von Raum zu Raum gehen"
+-             span.stufe
+-               "Im Gutachten: „überwiegend selbständig“"
+-             p
+-               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
+-           div.krit
+-             span.pkt
+-               "3 Punkte"
+-             strong
+-               "Eine Treppe zwischen zwei Stockwerken gehen"
+-             span.stufe
+-               "Im Gutachten: „unselbständig“"
+-             p
+-               "Das schafft die Person gar nicht allein. Jemand muss alles übernehmen."
+-         section
+-           h3#erk-2
+-             "2. Verstehen, Erinnern, Sprechen"
+-           p.small
+-             "8 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 7,5 von 15 möglichen Punkten. Von den Bereichen „Verstehen“ und „Verhalten“ zählt nur der höhere, hier dieser."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Familie, Nachbarn und Pflegekräfte erkennen"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit vorhanden/unbeeinträchtigt“"
+-             p
+-               "Das klappt ohne Probleme."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Wissen, wo man ist, und sich in der Wohnung zurechtfinden"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
+-             p
+-               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
+-           div.krit
+-             span.pkt
+-               "2 Punkte"
+-             strong
+-               "Tageszeit, Wochentag und Jahreszeit kennen"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit in geringem Maße vorhanden“"
+-             p
+-               "Das klappt nur selten oder nur mit viel Unterstützung."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Sich an Wichtiges von heute oder früher erinnern"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
+-             p
+-               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Abläufe wie Ankleiden oder Kaffeekochen in der richtigen Reihenfolge schaffen"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
+-             p
+-               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Selbst entscheiden, z. B. welche Kleidung zum Wetter passt"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
+-             p
+-               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Verstehen, was passiert und was einem gesagt wird"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
+-             p
+-               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Gefahren erkennen, z. B. heiße Herdplatte oder Straßenverkehr"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
+-             p
+-               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Sagen oder zeigen können, wenn man Hunger, Durst oder Schmerzen hat"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit vorhanden/unbeeinträchtigt“"
+-             p
+-               "Das klappt ohne Probleme."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Einfache Bitten verstehen, z. B. „Bitte setz dich“"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit vorhanden/unbeeinträchtigt“"
+-             p
+-               "Das klappt ohne Probleme."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Einem Gespräch folgen und mitreden"
+-             span.stufe
+-               "Im Gutachten: „Fähigkeit vorhanden/unbeeinträchtigt“"
+-             p
+-               "Das klappt ohne Probleme."
+-         section
+-           h3#erk-3
+-             "3. Verhalten und Gefühle"
+-           p.small
+-             "2 Punkte. Das gilt als geringe Beeinträchtigung und bringt 3,75 von 15 möglichen Punkten. Zählt nicht, weil der Bereich „Verstehen, Erinnern, Sprechen“ höher ist. Es zählt nur der höhere von beiden."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Nachts wach und unruhig, Tag und Nacht verwechselt"
+-             span.stufe
+-               "Im Gutachten: „selten (ein- bis dreimal in zwei Wochen)“"
+-             p
+-               "Das kommt ein- bis dreimal in zwei Wochen vor."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Sich selbst verletzen"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Dinge kaputt machen oder wegwerfen"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Andere schlagen, kratzen oder stoßen"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Andere beschimpfen oder bedrohen"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Lautes Rufen, Schreien, ständiges Wiederholen"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Hilfe abwehren, z. B. beim Waschen oder bei Medikamenten"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Dinge sehen oder glauben, die nicht wirklich sind"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Starke Ängste, die Beruhigung brauchen"
+-             span.stufe
+-               "Im Gutachten: „selten (ein- bis dreimal in zwei Wochen)“"
+-             p
+-               "Das kommt ein- bis dreimal in zwei Wochen vor."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Antriebslos und niedergeschlagen, muss zu allem aufgefordert werden"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Unpassendes Verhalten, z. B. sich in der Öffentlichkeit ausziehen"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Andere unpassende Handlungen, z. B. Dinge verstecken oder horten"
+-             span.stufe
+-               "Im Gutachten: „nie oder sehr selten“"
+-             p
+-               "Das kommt nie oder fast nie vor."
+-         section
+-           h3#erk-4
+-             "4. Sich selbst versorgen"
+-           p.small
+-             "13 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 20 von 40 möglichen Punkten."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Hände, Gesicht, Hals, Arme, Brust und Bauch waschen"
+-             span.stufe
+-               "Im Gutachten: „selbständig“"
+-             p
+-               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Kämmen, Zähne putzen oder Prothese reinigen, rasieren"
+-             span.stufe
+-               "Im Gutachten: „selbständig“"
+-             p
+-               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
+-           div.krit
+-             span.pkt
+-               "2 Punkte"
+-             strong
+-               "Den Intimbereich waschen"
+-             span.stufe
+-               "Im Gutachten: „überwiegend unselbständig“"
+-             p
+-               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
+-           div.krit
+-             span.pkt
+-               "3 Punkte"
+-             strong
+-               "Duschen oder baden und die Haare waschen"
+-             span.stufe
+-               "Im Gutachten: „unselbständig“"
+-             p
+-               "Das schafft die Person gar nicht allein. Jemand muss alles übernehmen."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Hemd, Pullover oder BH an- und ausziehen"
+-             span.stufe
+-               "Im Gutachten: „überwiegend selbständig“"
+-             p
+-               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
+-           div.krit
+-             span.pkt
+-               "2 Punkte"
+-             strong
+-               "Hose, Unterwäsche, Strümpfe und Schuhe an- und ausziehen"
+-             span.stufe
+-               "Im Gutachten: „überwiegend unselbständig“"
+-             p
+-               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Essen klein schneiden, Brot schmieren, Getränke eingießen"
+-             span.stufe
+-               "Im Gutachten: „überwiegend selbständig“"
+-             p
+-               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Das Essen zum Mund führen und essen"
+-             span.stufe
+-               "Im Gutachten: „selbständig“"
+-             p
+-               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht. Diese Bewertung zählt 3-fach, weil sie für die Pflege besonders wichtig ist."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Genug trinken und das Glas zum Mund führen"
+-             span.stufe
+-               "Im Gutachten: „selbständig“"
+-             p
+-               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht. Diese Bewertung zählt 2-fach, weil sie für die Pflege besonders wichtig ist."
+-           div.krit
+-             span.pkt
+-               "2 Punkte"
+-             strong
+-               "Zur Toilette gehen, sich hinsetzen, sauber machen, Kleidung richten"
+-             span.stufe
+-               "Im Gutachten: „überwiegend selbständig“"
+-             p
+-               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen. Diese Bewertung zählt 2-fach, weil sie für die Pflege besonders wichtig ist."
+-           div.krit
+-             span.pkt
+-               "2 Punkte"
+-             strong
+-               "Einlagen wechseln, Katheter oder Urostoma versorgen"
+-             span.stufe
+-               "Im Gutachten: „überwiegend unselbständig“"
+-             p
+-               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Bei Stuhlinkontinenz sauber machen, Stoma versorgen"
+-             span.stufe
+-               "Im Gutachten: „selbständig“"
+-             p
+-               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht. Zählt hier nicht: Punkte gibt es nur, wenn im Gutachten „überwiegend“ oder „vollständig inkontinent“ steht oder ein Katheter oder Stoma da ist."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Ernährung über eine Sonde oder Infusion"
+-             span.stufe
+-               "Im Gutachten: „entfällt“"
+-             p
+-               "Keine Ernährung über Sonde oder Infusion nötig, oder die Person macht es selbst."
+-         section
+-           h3#erk-5
+-             "5. Umgang mit Krankheit und Behandlung"
+-           p.small
+-             "1 Punkt. Das gilt als geringe Beeinträchtigung und bringt 5 von 20 möglichen Punkten."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Medikamente, Spritzen, Messen, Hilfsmittel anlegen"
+-             p
+-               "Im Schnitt 1-mal am Tag Hilfe nötig."
+-         section
+-           h3#erk-6
+-             "6. Tagesablauf und Kontakte"
+-           p.small
+-             "6 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 7,5 von 15 möglichen Punkten."
+-           div.krit
+-             span.pkt
+-               "2 Punkte"
+-             strong
+-               "Den Tag einteilen und mit Änderungen zurechtkommen"
+-             span.stufe
+-               "Im Gutachten: „überwiegend unselbständig“"
+-             p
+-               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Zur Ruhe kommen, ins Bett gehen, durchschlafen"
+-             span.stufe
+-               "Im Gutachten: „selbständig“"
+-             p
+-               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Sich sinnvoll beschäftigen, z. B. lesen, fernsehen, Hobbys"
+-             span.stufe
+-               "Im Gutachten: „überwiegend selbständig“"
+-             p
+-               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
+-           div.krit
+-             span.pkt
+-               "2 Punkte"
+-             strong
+-               "Etwas für morgen oder nächste Woche planen"
+-             span.stufe
+-               "Im Gutachten: „überwiegend unselbständig“"
+-             p
+-               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
+-           div.krit
+-             span.pkt
+-               "0 Punkte"
+-             strong
+-               "Mit Menschen in der Nähe umgehen, z. B. mit Besuch"
+-             span.stufe
+-               "Im Gutachten: „selbständig“"
+-             p
+-               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
+-           div.krit
+-             span.pkt
+-               "1 Punkt"
+-             strong
+-               "Kontakt zu Freunden und Verwandten halten, z. B. telefonieren"
+-             span.stufe
+-               "Im Gutachten: „überwiegend selbständig“"
+-             p
+-               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
++   div#pf-erkl.card [versteckt]
+@@ 1341 -1 +1
+-       "Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Das steht nicht im Widerspruch, sondern in der Liste für die Beratung."
++       "Beschreibe bei jeder Bewertung in eigenen Worten, wie es im Alltag wirklich ist. Nur was stimmt, gehört hinein."
+@@ 1344 -1 +1
+-         "Deine Einschätzung: Pflegegrad 3 (47,5 Punkte). Gutachten: Pflegegrad 2 (45 Punkte). Bei 13 Fragen ist das Gutachten niedriger als deine Einschätzung."
++         "Deine Einschätzung: Pflegegrad 2 (40 Punkte). Trage oben die Bewertungen aus dem Gutachten ein oder scanne es, dann erscheinen die Abweichungen hier."
+@@ 1346 -208 +0
+-       div.opt.pw data-id="3.1" data-auto="1"
+-         div
+-           strong
+-             "3.1 Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-1 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-1 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-1.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.2" data-auto="1"
+-         div
+-           strong
+-             "3.2 Nachts wach und unruhig, Tag und Nacht verwechselt"
+-           p.pw-ist.small
+-             "Im Gutachten: „ein- bis dreimal in 2 Wochen“ (selten (ein- bis dreimal in zwei Wochen))"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-2 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-2 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-2.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.3" data-auto="1"
+-         div
+-           strong
+-             "3.3 Sich selbst verletzen"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-3 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-3 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-3.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.4" data-auto="1"
+-         div
+-           strong
+-             "3.4 Dinge kaputt machen oder wegwerfen"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-4 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-4 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-4.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.5" data-auto="1"
+-         div
+-           strong
+-             "3.5 Andere schlagen, kratzen oder stoßen"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-5 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-5 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-5.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.6" data-auto="1"
+-         div
+-           strong
+-             "3.6 Andere beschimpfen oder bedrohen"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-6 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-6 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-6.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.7" data-auto="1"
+-         div
+-           strong
+-             "3.7 Lautes Rufen, Schreien, ständiges Wiederholen"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-7 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-7 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-7.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.8" data-auto="1"
+-         div
+-           strong
+-             "3.8 Hilfe abwehren, z. B. beim Waschen oder bei Medikamenten"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-8 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-8 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-8.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.9" data-auto="1"
+-         div
+-           strong
+-             "3.9 Dinge sehen oder glauben, die nicht wirklich sind"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-9 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-9 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-9.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.10" data-auto="1"
+-         div
+-           strong
+-             "3.10 Starke Ängste, die Beruhigung brauchen"
+-           p.pw-ist.small
+-             "Im Gutachten: „ein- bis dreimal in 2 Wochen“ (selten (ein- bis dreimal in zwei Wochen))"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-10 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-10 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-10.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.11" data-auto="1"
+-         div
+-           strong
+-             "3.11 Antriebslos und niedergeschlagen, muss zu allem aufgefordert werden"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-11 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-11 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-11.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.12" data-auto="1"
+-         div
+-           strong
+-             "3.12 Unpassendes Verhalten, z. B. sich in der Öffentlichkeit ausziehen"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-12 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-12 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-12.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+-       div.opt.pw data-id="3.13" data-auto="1"
+-         div
+-           strong
+-             "3.13 Andere unpassende Handlungen, z. B. Dinge verstecken oder horten"
+-           p.pw-ist.small
+-             "Im Gutachten: „nie oder fast nie“ (nie oder sehr selten)"
+-         label
+-           "Deine Einschätzung: so ist es wirklich"
+-         select#pw-s-13 ="3"
+-         label
+-           "Wie ist es im Alltag wirklich? (in eigenen Worten)"
+-         textarea#pw-a-13 placeholder="z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“" =""
+-         label.check
+-           input#pw-m-13.pw-mit [x]
+-           span.pw-mit-t
+-             "In die Liste für die Beratung aufnehmen"
+@@ 1587 -1 +1
+-         input#pf-kasse ="Muster-Pflegekasse"
++         input#pf-kasse =""
+@@ 1591 -1 +1
+-         input#pf-vnr ="X999999999"
++         input#pf-vnr =""
+@@ 1595 -1 +1
+-         input#pf-datum ="2026-12-06"
++         input#pf-datum =""
+@@ 1610 -2 +1
+-       button#pf-ber-mach.btn
+-         "Liste für die Beratung"
++       button#pf-ber-mach.btn [versteckt]
 === gegenprobe 2: Gutachten eingelesen und vollständig
 @@ 1 -1 +1
 - section#p-pflege.pp-teil.pp-zu

@@ -13,6 +13,7 @@ const P = require('../erweiterungen/pflege.js');
 const PI = require('../erweiterungen/pflege-import.js');
 const T = require('./profi-testlizenz.js');
 const { check, ende } = H.pruefer('[kette-bild-pflege]');
+const gleich = (name, ist, soll) => check('[kette-bild-pflege] ' + name, JSON.stringify(ist) === JSON.stringify(soll), { ist, soll });
 const { warte, bis, bild } = H;
 const deVor = (tage) => { const d = new Date(Date.now() - tage * 864e5); return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); };
 const isoVor = (tage) => { const d = new Date(Date.now() - tage * 864e5); return d.toLocaleDateString('sv-SE'); };
@@ -248,6 +249,21 @@ async function mitEigen(ref, lic, rolle, eigenStufen, titel) {
     A.klick($('pf-art-h')); fire(A, $('pf-art-h'), 'change'); A.klick($('pf-wid-mach')); await warte(20);
     ref.schritt('profi 6: Höherstufung mit Begründung', pflegeBild(A));
     check('[kette-bild-pflege] profi: Höherstufung mit Punkten, ohne Frist', /Höherstufung/.test($('pf-wid-text').value) && /Keine Frist/.test(A.txt('pf-frist')), $('pf-wid-text').value.slice(0, 400));
+    A.w.close();
+  }
+  // Von Bereich 2 und 3 zählt nur der höhere (§ 15 Abs. 3 SGB XI): eigene Einschätzung zählt Bereich 3, das Gutachten Bereich 2
+  {
+    const M3 = Object.assign({}, GLEICH); P.KRITERIEN.filter((k) => k.m === 3).forEach((k) => { M3[k.id] = 3; });
+    const A = await mitEigen(ref, lic, 'privat', M3, 'privat-m3');
+    const zeile = (m) => [...A.d.querySelectorAll(`#pf-vgl tr[data-m="${m}"] td`)].map((x) => A.txt(x));
+    const summe = [...A.d.querySelectorAll('#pf-vgl tr.pv-summe td')].map((x) => A.txt(x));
+    gleich('privat-m3: Bereich 2 (eigen zählt nicht, Gutachten 7,5, Unterschied −7,5)', zeile(2).slice(1), ['zählt nicht', '7,5', '−7,5']);
+    gleich('privat-m3: Bereich 3 (eigen 15, Gutachten zählt nicht, Unterschied +15)', zeile(3).slice(1), ['15', 'zählt nicht', '+15']);
+    const zahl = (t) => (t === 'zählt nicht' ? 0 : +t.replace('−', '-').replace('+', '').replace(',', '.'));
+    const sp = (i) => [1, 2, 3, 4, 5, 6].reduce((a, m) => a + zahl(zeile(m)[i]), 0);
+    const r2 = (x) => Math.round(x * 100) / 100;
+    check('[kette-bild-pflege] privat-m3: „Zusammen“ = Summe der zählenden Bereiche (eigen und Gutachten), Unterschied = Differenz', r2(sp(1)) === zahl(summe[0]) && r2(sp(2)) === zahl(summe[1]) && r2(zahl(summe[0]) - zahl(summe[1])) === zahl(summe[2]) && summe[1] === '45', [sp(1), sp(2), summe]);
+    check('[kette-bild-pflege] privat-m3: genau Bereich 3 fett markiert, Satz „In 1 von 6 Bereichen“', A.d.querySelectorAll('#pf-vgl tr.pv-mehr[data-m]').length === 1 && !!A.d.querySelector('#pf-vgl tr.pv-mehr[data-m="3"]') && /In 1 von 6 Bereichen/.test(A.txt('pf-vgl')), A.txt('pf-vgl'));
     A.w.close();
   }
   // Gegenprobe: eigene Einschätzung = Gutachten → keine Abweichung, kein erfundener Grund
