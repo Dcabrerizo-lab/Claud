@@ -371,6 +371,20 @@
    "art": "Wert vertauscht (0 → 1)",
    "nr": 0,
    "grund": "fremdStellen, Absenderdaten p: Aus Starttiefe 0 wird 1. p hat nach stateOk nur die flachen Textfelder name, geb, strasse, ort, tel (Tiefe 1); die Tiefengrenze 8 wird dort nie erreicht."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (ctx.rtl(spracheTeile(sprache).l)) { sprache = 'de'; daneben = false; }",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "pdfSeiten: Bei Schrift von rechts nach links setzt SoLo die Sprache für das PDF auf Deutsch; ob „Deutsch daneben“ dabei true oder false ist, ändert nichts (Deutsch neben Deutsch wird nicht doppelt gesetzt). Danach werden Sprache und Schalter zurückgesetzt (geprüft in test-kette-bild-klient)."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (zurueck && zurueck.focus) zurueck.focus();",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "schliessen: zurueck ist beim Schließen immer das beim Öffnen fokussierte Element (oeffnen setzt es); „zurueck || zurueck.focus“ ruft dieselbe Funktion. Die App setzt den Fokus danach über ctx.blatt(false) auf die Ergebnis-Überschrift (geprüft)."
   }
  ]
 }

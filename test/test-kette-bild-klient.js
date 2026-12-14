@@ -27,13 +27,14 @@ async function beratung(ref, lic, name, state) {
   check(`[kette-bild-klient] ${name}: ohne Lizenz kein Knopf „Für Klient zusammenstellen“`, !$('kbOpen') || $('kbOpen').hidden);
   await TL.lizenzEinlesen(A.w, lic.gueltig);
   nav(A, 'einst'); if ($('beratungBtn') && $('beratungBtn').getAttribute('aria-checked') !== 'true') A.klick($('beratungBtn'));
+  check(`[kette-bild-klient] ${name}: Beratung ohne Ergebnis: kein Knopf „Für Klient zusammenstellen“`, !$('kbOpen') || $('kbOpen').hidden);
   A.w.__solo.set(state); await warte(20);
   if (name === 'familie') { A.lies(B.jc({ regel: 1310, ae: 202.68, gm: 650, heiz: 100, eink: 472, kg: 518 })); A.bestaetige('bs'); await warte(20); }
   nav(A, 'start'); A.klick($('goLeistungen')); await warte(20);
   await warte(20);
   ref.schritt(`${name} 1: Ergebnis mit Knopf`, bild($('kbOpen')), 'knopf');
   check(`[kette-bild-klient] ${name}: Beratung: Knopf sichtbar`, $('kbOpen') && !$('kbOpen').hidden);
-  A.klick($('kbOpen')); await warte(20);
+  $('kbOpen').focus(); A.klick($('kbOpen')); await warte(20);
   ref.schritt(`${name} 2: Blatt geöffnet (alles gewählt)`, kb(A), 'blatt');
   const hil = () => [...A.d.querySelectorAll('#kbHilfen input[data-kb]')];
   const unt = () => [...A.d.querySelectorAll('#kbUnterlagen input[data-kb]')];
@@ -94,7 +95,18 @@ async function beratung(ref, lic, name, state) {
     const d2 = await A.w.Klient.dateiTeilen(); await warte(10);
     check(`[kette-bild-klient] ${name}: nichts gewählt → keine Datei, Meldung`, d2 === false && A.txt('kwMsg') === DEU['kb.leer'], [d2, A.txt('kwMsg')]);
   } else check(`[kette-bild-klient] ${name}: Weitergeben vorhanden`, false, [!!(A.w.Klient && A.w.Klient.qrZeigen), !!$('kwQr')]);
+  // PDF: Arabisch kann pdf-lib nicht setzen → nur Deutsch, danach bleibt die gewählte Sprache; Englisch bleibt Englisch
+  if (A.w.Klient.pdfSeiten) {
+    A.setze('kbSprache', 'ar', 'change'); await warte(5);
+    const sAr = JSON.stringify(A.w.Klient.pdfSeiten());
+    check(`[kette-bild-klient] ${name}: PDF bei Arabisch nur Deutsch, Auswahl danach wieder Arabisch`, /Für dich zusammengestellt/.test(sAr) && !/[\u0600-\u06FF]/.test(sAr) && $('kbSprache').value === 'ar' && /[\u0600-\u06FF]/.test(A.txt('kbSeite')), sAr.slice(0, 200));
+    A.setze('kbSprache', 'en', 'change'); await warte(5);
+    const sEn = JSON.stringify(A.w.Klient.pdfSeiten());
+    check(`[kette-bild-klient] ${name}: PDF bei Englisch englisch`, /Put together for you/.test(sEn), sEn.slice(0, 200));
+    A.setze('kbSprache', 'de', 'change'); await warte(5);
+  }
   A.klick($('kbClose')); await warte(5);
+  check(`[kette-bild-klient] ${name}: nach dem Schließen Fokus auf der Ergebnis-Überschrift`, A.d.activeElement && A.d.activeElement.id === 'bwH', A.d.activeElement && A.d.activeElement.id);
   check(`[kette-bild-klient] ${name}: Schließen vergisst den Inhalt`, $('klientBlatt').hidden && A.txt('kbSeite') === '');
   // Gesprächsansicht: App-Sprache Englisch, zweispaltig
   A.w.__solo.lang('en'); await warte(20);
@@ -173,9 +185,31 @@ async function gesperrt(ref, lic) {
   A.w.close();
 }
 
+// Ratsuchende → Beratung: QR-Code und Datei „für die Beratung“ (ohne Lizenz)
+async function ratsuchende(ref) {
+  const A = H.starte('solo-start.html', { crypto: TL.webcrypto }); await warte(80);
+  const { $ } = A;
+  A.w.__solo.lang('de');
+  nav(A, 'start'); A.klick($('goLeistungen')); await warte(100); A.klick($('p3')); await warte(500);
+  nav(A, 'ordner'); await warte(10);
+  const d = $('kwAus');
+  check('[kette-bild-klient] Ratsuchende: Kasten „An meine Beratungsstelle geben“ sichtbar', d && !d.hidden);
+  d.open = true; d.dispatchEvent(new A.w.Event('toggle')); await H.bis(() => !!$('kwAusCode'), 3000);
+  const DEU = require('../dist/i18n.js').de;
+  const gross = await A.w.Klient.rsQr(); await warte(10);
+  check('[kette-bild-klient] Ratsuchende: alles gewählt → „zu groß für einen QR-Code“', gross === false && A.txt('kwAusMsg') === DEU['kw.f.qrGross'], [gross, A.txt('kwAusMsg')]);
+  A.w.navigator.canShare = (o) => !!(o && o.files && o.files.length);
+  await A.w.Klient.rsDatei(); await warte(20);
+  const f = A.aus.geteilt && A.aus.geteilt.files && A.aus.geteilt.files[0];
+  check('[kette-bild-klient] Ratsuchende: Datei „SoLo-fuer-Beratung.solo“', f && f.name === 'SoLo-fuer-Beratung.solo', f && f.name);
+  check('[kette-bild-klient] Ratsuchende: keine Skriptfehler', !A.errors.length, A.errors);
+  A.w.close();
+}
+
 (async () => {
   const lic = await TL.testLizenzen();
   const ref = H.referenz('klient');
+  await ratsuchende(ref);
   await beratung(ref, lic, 'familie', FAMILIE);
   await beratung(ref, lic, 'rente', RENTE);
   await gesperrt(ref, lic);
