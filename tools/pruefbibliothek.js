@@ -34,15 +34,18 @@ const ERLAUBT = new Set([...PFLICHT, 'warumManuell', 'status', 'label', 'hinweis
 // (oberflaeche-schwer.js) im Browser-Job von schwer.yml (sonntags/von Hand). Feld wf: Workflow, sonst ci.yml.
 const LISTE_LAUF = { regeln: { job: 'regeln', schritt: 'Regeltests', befehl: 'tools/tests.js regeln' }, oberflaeche: { job: 'oberflaeche', schritt: 'Oberflächentests', befehl: 'tools/tests.js oberflaeche' },
   'oberflaeche-browser': { job: 'browser', schritt: 'Test test:pb-oberflaeche', befehl: 'skript: test:pb-oberflaeche', npm: 'test:pb-oberflaeche', gruppe: 'browser' },
-  'oberflaeche-schwer': { wf: 'schwer.yml', job: 'pb-oberflaeche', schritt: 'Jede Seite in 320 px', befehl: 'tools/tests.js oberflaeche-schwer', gruppe: 'browser' } };
+  'oberflaeche-schwer': { wf: 'schwer.yml', job: 'pb-oberflaeche', schritt: 'Jede Seite in 320 px', befehl: 'tools/tests.js oberflaeche-schwer', gruppe: 'browser' },
+  // Qualitätstor Punkte 7 und 8 (13.12.2026): eigene Workflows, nicht im Pflicht-Check
+  'browser-engines': { wf: 'browser-engines.yml', job: 'engines', schritt: 'Seiten und Abläufe in', befehl: 'tools/tests.js browser-engines', gruppe: 'browser' },
+  layout: { wf: 'layout-waechter.yml', job: 'layout', schritt: 'Jede Seite × Breite', befehl: 'tools/tests.js layout', gruppe: 'browser' } };
 // Gruppe einer Testdatei (für Bericht und Katalog): Browsertests der Prüfbibliothek Oberfläche brauchen Playwright
-const gruppe = (datei) => (/^test\/pruefbibliothek\/oberflaeche-(seiten|listen|schwer)\.js$/.test(datei.split(path.sep).join('/')) ? 'browser' : 'node');
+const gruppe = (datei) => (/^test\/(pruefbibliothek\/oberflaeche-(seiten|listen|schwer)|test-browser-engines|test-layout-waechter)\.js$/.test(datei.split(path.sep).join('/')) ? 'browser' : 'node');
 const NPM_LAUF = { 'test:erweiterungen': { job: 'regeln', schritt: 'Erweiterungen', befehl: 'npm run test:erweiterungen' },
   'e2e:basis': { job: 'browser', schritt: 'Test e2e:basis', befehl: 'skript: e2e:basis' }, 'e2e:zufall': { job: 'browser', schritt: 'Test e2e:zufall', befehl: 'skript: e2e:zufall' },
   'test:app': { job: 'browser', schritt: 'Test test:app', befehl: 'skript: test:app' } };
 // Höchstalter (Tage) des letzten Laufs auf main bei Workflows mit Zeitplan; älter = gelb („veraltet“). Ohne Zeitplan: nur auf Anstoß (vor Version).
 const MAX_TAGE = { 'ci.yml': 8, 'schwer.yml': 8, 'fallbibliothek-mutation.yml': 8, 'bildvergleich.yml': 8, 'sicherheit-abhaengigkeiten.yml': 8,
-  'link-pruefung.yml': 8, 'gesetze-waechter.yml': 8, 'pruefbibliothek.yml': 8, 'amtliche-rechner.yml': 35, 'behoerden-pvog.yml': 35 };
+  'link-pruefung.yml': 8, 'gesetze-waechter.yml': 8, 'pruefbibliothek.yml': 8, 'browser-engines.yml': 8, 'layout-waechter.yml': 8, 'android-alt.yml': 8, 'amtliche-rechner.yml': 35, 'behoerden-pvog.yml': 35 };
 const ZEICHEN = { gruen: '🟢', gelb: '🟡', rot: '🔴', neutral: '⚪', hand: '✋' };
 
 const lies = (f) => fs.readFileSync(f, 'utf8');
@@ -325,6 +328,15 @@ function bericht(kat, { b, fremd }, kopf) {
     const amp = c('rot') ? 'rot' : c('gelb') ? 'gelb' : 'gruen';
     z.push('| ' + ber + ' | ' + ZEICHEN[amp] + ' | ' + c('gruen') + ' | ' + c('rot') + ' | ' + c('gelb') + ' | ' + c('neutral') + ' | ' + c('hand') + ' | ' + l.filter((x) => x.e.art === 'luecke').length + ' |');
   }
+  // Landkarte aller Funktionen und Abläufe (tools/landkarte.js, Qualitätstor Punkt 1): Ampel aus der ausgelieferten Fassung (Start); die anderen nur zur Information
+  let lkRot = false;
+  try {
+    const LK = require('./landkarte.js'), r = LK.erstelle(), k = LK.kurzwerte(r);
+    const af = LK.ampel(k.funktionen), aa = LK.ampel(k.ablaeufe); lkRot = af === 'rot' || aa === 'rot';
+    z.push('', '## Landkarte: Abdeckung durch Tests (Ziel 100 %)', '', '| Fassung | Funktionen | Abläufe am Stück |', '|---|---|---|');
+    for (const f of LK.FASSUNG_IDS) { const aus = r.fassungen[f].ausgeliefert, zeich = (p) => (aus ? ZEICHEN[LK.ampel(p)] + ' ' : ''); z.push('| ' + r.fassungen[f].name + (aus ? ' (ausgeliefert, Pflicht)' : ' (nicht ausgeliefert)') + ' | ' + zeich(k.je[f].funktionen) + k.je[f].funktionen + ' % | ' + zeich(k.je[f].ablaeufe) + k.je[f].ablaeufe + ' % |'); }
+    z.push('', 'Funktionen ' + ZEICHEN[af] + ' ' + k.funktionen + ' %, Abläufe ' + ZEICHEN[aa] + ' ' + k.ablaeufe + ' % (ausgelieferte Fassung; Pflicht ' + LK.SCHWELLE + ' %, ' + r.ausnahmen.length + ' begründete Ausnahmen). Liste der Lücken: docs/LANDKARTE.md (`node tools/landkarte.js --schreiben`).');
+  } catch (e) { z.push('', '## Landkarte', '', '🟡 nicht erstellt: ' + String(e.message).split('\n')[0]); }
   const liste = (titel, l, nurRot) => {
     z.push('', '## ' + titel + (l.length ? ' (' + l.length + ')' : ''), '');
     if (!l.length) { z.push('Keine.'); return; }
@@ -338,7 +350,7 @@ function bericht(kat, { b, fremd }, kopf) {
   if (fremd.length) { z.push('', '## Weitere offene Prüf-Befunde', ''); for (const i of fremd) z.push('- #' + i.number + ' [' + i.labels.map((l) => l.name).join(', ') + '] ' + i.title); }
   z.push('', '## Was dieser Bericht nicht prüft', '', 'Einträge „teilweise“, „manuell“ und „luecke“ (✋) stehen im Rest-Prüfauftrag (`node tools/pruefbibliothek.js --rest`, ' +
     'Anleitung docs/PRUEFBIBLIOTHEK.md). Den macht ein Prüf-Agent vor jeder Version nach der Prüfpyramide, zusammen mit dem Unterschied seit der letzten Prüfung.');
-  return { md: z.join('\n') + '\n', gesamt };
+  return { md: z.join('\n') + '\n', gesamt: lkRot ? 'rot' : gesamt };
 }
 
 // Rest-Prüfauftrag für Prüf-Agenten: alles, was nicht vollautomatisch ist, nach Stufe, dazu der Unterschied seit der letzten Prüfung

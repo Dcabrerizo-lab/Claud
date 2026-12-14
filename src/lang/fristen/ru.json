@@ -120,5 +120,7 @@
   "fri.push.heuteMehr": "Сегодня истекают сроки: {m}.",
   "fri.push.mehr": "Подробнее в SoLo в разделе «Моя папка».",
   "fri.push.kanal": "Сроки",
-  "fri.feld.datum.pruefen": "Дата письма (считана из письма, сверить с письмом)"
+  "fri.feld.datum.pruefen": "Дата письма (считана из письма, сверить с письмом)",
+  "fri.eigen.vergangen": "Этот день уже прошёл. Проверь дату.",
+  "fri.eigen.vergangenFrage": "Дата {datum} уже в прошлом. Всё равно сохранить?"
 }

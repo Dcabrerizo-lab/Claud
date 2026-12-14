@@ -4,7 +4,7 @@
 // - kein Vorlesen (entfernt 08.12.2026), Sie-Form in Französisch und Polnisch, kein seitliches Scrollen bei 320 px
 // Baut die Variante selbst in einen temporären Ordner (dist/ bleibt unberührt). Aufruf: node test/e2e-variante-kinder.js
 'use strict';
-const { chromium } = require('playwright');
+const chromium = require('playwright')[process.env.BROWSER || 'chromium']; // BROWSER=firefox oder webkit (test/test-browser-engines.js)
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

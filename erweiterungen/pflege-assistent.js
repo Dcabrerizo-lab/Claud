@@ -19,9 +19,11 @@ const PflegeAssistent = (function () {
   const eur = (x) => EUR.format(Math.round(x * 100) / 100) + '\u00a0€'; // geschütztes Leerzeichen: Betrag und € nie getrennt (Systemschrift 200 %)
 
   function neu() { return { v: 2, alterJahre: '', alterMonate: '', vor: {}, stufen: {}, m5: {}, m5Hilfe: {}, m5Wahl: {}, inkontinenz: { harn: false, stuhl: false }, ink: null, sonde: null, k4K: false, bk: null, pos: 0 }; }
-  function monate(a) { const j = a.alterJahre === '' ? null : +a.alterJahre; if (j == null) return null; return j < 2 && a.alterMonate !== '' ? +a.alterMonate : Math.round(j * 12); }
-  function istKind(a) { const m = monate(a); return m != null && m < 216; }
-  function saeugling(a) { const m = monate(a); return m != null && m < 18; }
+  // Alter wie in pflege.js alterAus: Monate = Alter in Monaten insgesamt, müssen zu den Jahren passen (Fehlerart „Alter widersprüchlich/mehrdeutig“,
+  // Opus-Prüfung 13.12.2026; vorher „1 Jahr, 8 Monate“ = 8 Monate). Offen (1 Jahr ohne Monate): alle Bereiche werden gefragt, Ergebnis „möglich“.
+  function alterVon(a) { return a.alterJahre === '' ? { monate: null, saeugling: false } : P.alterAus(a); }
+  function istKind(a) { const x = alterVon(a); return x.monate != null ? x.monate < 216 : !!x.kind; }
+  function saeugling(a) { return alterVon(a).saeugling === true; }
 
   // Punkte in Bereich 5 in der Reihenfolge von pflege.js; Frühförderung nur bei Kindern
   function m5Ids(a) { return P.M5A.concat(P.M5B, P.M5C).map((x) => x[0]).filter((id) => id !== '5.K' || istKind(a)); }
@@ -37,7 +39,8 @@ const PflegeAssistent = (function () {
   function schritte(a) {
     const s = [{ art: 'alter' }];
     for (const m of [1, 2, 3, 4, 5, 6]) {
-      // Kinder bis 18 Monate: Bereiche 1, 2 und 6 werden nicht bewertet (Begutachtungs-Richtlinien); aus Bereich 1 zählt nur die
+      // Kinder bis 18 Monate: Bereiche 1, 2 und 6 werden nicht bewertet (diese Ausnahme steht in den Begutachtungs-Richtlinien, nicht
+      // in Anlage 1; Punktgrenzen § 15 Abs. 7 SGB XI, https://www.gesetze-im-internet.de/sgb_11/__15.html, abgerufen 13.12.2026); aus Bereich 1 zählt nur die
       // Gebrauchsunfähigkeit beider Arme und Beine (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Vollprüfung B05, 24.11.2026
       if (saeugling(a) && (m === 1 || m === 2 || m === 6)) { if (m === 1) s.push({ art: 'bk', m }); continue; }
       s.push({ art: 'vor', m });
@@ -66,7 +69,14 @@ const PflegeAssistent = (function () {
     for (const [id, w] of Object.entries(a.m5 || {})) if (!a.m5Hilfe || a.m5Hilfe[id]) m5[id] = w;
     if (a.stufen['5.16'] != null) m5['5.16'] = a.stufen['5.16'];
     const stufen = {};
-    for (const [id, v] of Object.entries(a.stufen)) if (id !== '5.16' && a.vor[+id.split('.')[0]] === true && !(saeugling(a) && /^[126]\./.test(id))) stufen[id] = v;
+    // Nicht gefragte Antworten fallen weg, damit kein alter Wert als Abweichung zum Gutachten auftaucht (Prozesstest 13.12.2026):
+    // Kinder bis 18 Monate ohne Bereiche 1, 2, 4, 6 (zählen nicht, pflege.js; die Ausnahme steht in den Begutachtungs-Richtlinien; Punktgrenzen
+    // § 15 Abs. 7 SGB XI, https://www.gesetze-im-internet.de/sgb_11/__15.html, abgerufen 13.12.2026); 4.11/4.12 nur mit der passenden Inkontinenz-Antwort
+    const inkWeg = (id) => (id === '4.11' && !a.inkontinenz.harn) || (id === '4.12' && !a.inkontinenz.stuhl);
+    for (const [id, v] of Object.entries(a.stufen)) if (id !== '5.16' && a.vor[+id.split('.')[0]] === true && !(saeugling(a) && /^[1246]\./.test(id)) && !inkWeg(id)) stufen[id] = v;
+    // Vorfrage „Nein“ (keine Hilfe nötig) heißt: jede Bewertung des Bereichs „selbständig“ (0). So übergeben, nicht leer lassen: Die
+    // Gutachten-Prüfung sperrt das Ergebnis bei leeren Bewertungen (stille Lücke), sonst Sackgasse nach „Höherstufung beantragen“ (CI 14.12.2026)
+    for (const k of P.KRITERIEN) if (a.vor[k.m] === false && stufen[k.id] == null && !(saeugling(a) && k.m !== 3) && !k.ink) stufen[k.id] = 0;
     const bk = a.bk === true && (saeugling(a) || a.vor[1] === true);
     return { stufen, m5: a.vor[5] === true ? m5 : {}, inkontinenz: a.vor[4] === true ? a.inkontinenz : { harn: false, stuhl: false }, k4K: a.vor[4] === true && a.k4K, bedarfskonstellation: bk,
       alterJahre: a.alterJahre, alterMonate: a.alterMonate, pgBescheid: pgAktuell == null ? '' : pgAktuell };
@@ -134,7 +144,7 @@ const PflegeAssistent = (function () {
         hilfe = T('dauer', 'Dauer: etwa 10 bis 15 Minuten. Aufhören geht jederzeit, die Antworten bleiben auf diesem Gerät gespeichert.');
         const inp = h('input', { id: 'pa-jahre', type: 'number', min: '0', max: '120', inputmode: 'numeric', value: a.alterJahre, 'aria-labelledby': 'pa-q' });
         const mon = h('input', { id: 'pa-monate', type: 'number', min: '0', max: '23', inputmode: 'numeric', value: a.alterMonate });
-        const monBox = h('div', { class: 'field', hidden: !(a.alterJahre !== '' && +a.alterJahre < 2) }, h('label', { for: 'pa-monate', text: T('alter.monate', 'Alter in Monaten') }), mon);
+        const monBox = h('div', { class: 'field', hidden: !(a.alterJahre !== '' && +a.alterJahre < 2) }, h('label', { for: 'pa-monate', text: T('alter.monate', 'Alter in Monaten insgesamt (zum Beispiel 1 Jahr und 8 Monate = 20)') }), mon);
         const warn = h('p', { class: 'warn', hidden: true });
         inp.addEventListener('input', () => { monBox.hidden = !(inp.value !== '' && +inp.value < 2); });
         // „So geht es“ zugeklappt unter dem Weiter-Knopf (gemeinsames Bauteil details.mehr): die erste Frage steht zuerst
@@ -149,7 +159,9 @@ const PflegeAssistent = (function () {
           h('div', { class: 'es-nav1' }, h('button', { type: 'button', class: 'es-btn es-weiter', text: T('weiter', 'Weiter ➜'), onclick: () => {
             const j = inp.value.trim();
             if (j === '' || !(+j >= 0 && +j <= 120)) { warn.hidden = false; warn.textContent = T('alter.warn', 'Bitte das Alter in Jahren eintragen.'); inp.focus(); return; }
-            a.alterJahre = String(Math.floor(+j)); a.alterMonate = +j < 2 ? mon.value : '';
+            const neuA = { alterJahre: String(Math.floor(+j)), alterMonate: +j < 2 ? mon.value : '' };
+            if (+j < 2 && P.alterAus(neuA).offen === 'widerspruch') { warn.hidden = false; warn.textContent = T('alter.widerspruch', 'Jahre und Monate passen nicht zusammen. Bitte das Alter in Monaten insgesamt eintragen (zum Beispiel 1 Jahr und 8 Monate = 20 Monate).'); mon.focus(); return; }
+            a.alterJahre = neuA.alterJahre; a.alterMonate = neuA.alterMonate;
             weiter();
           } })));
       } else if (s.art === 'vor') {
@@ -211,6 +223,9 @@ const PflegeAssistent = (function () {
         h('span', { class: 'es-prog pa-wo', text: T('erg.wo', 'Ergebnis deiner Einschätzung') })),
         h('h2', { class: 'es-q pa-grad', id: 'pa-q', tabindex: '-1', text: titel }),
         h('p', { class: 'es-h pa-hinweis', text: T('erg.hinweis', 'Das ist eine Einschätzung. Entscheiden tut die Pflegekasse.') }));
+      // Alter offen (1 Jahr ohne Monate): beide Pflegegrade nur „möglich“ (pflege.js rechne → alterOffen)
+      const ao = r.alterOffen;
+      if (ao && ao.pgBis18 !== ao.pgAb18) box.append(h('p', { class: 'es-karte pa-alter-offen', role: 'note', text: ao.pgAb18 ? T('erg.alterOffen', 'Das Alter ist nicht eindeutig. Bei einem Kind bis 18 Monate wäre Pflegegrad {bis} möglich, bei einem älteren Kind Pflegegrad {ab}. Bitte das Alter in Monaten insgesamt eintragen.', { bis: ao.pgBis18, ab: ao.pgAb18 }) : T('erg.alterOffen0', 'Das Alter ist nicht eindeutig. Bei einem Kind bis 18 Monate wäre Pflegegrad {bis} möglich, bei einem älteren Kind noch kein Pflegegrad. Bitte das Alter in Monaten insgesamt eintragen.', { bis: ao.pgBis18 }) }));
       // Besondere Bedarfskonstellation (§ 15 Abs. 4 SGB XI): Pflegegrad 5 trotz weniger Punkte – direkt unter dem Ergebnis erklären (Prüfung 2.12.2026, R4).
       // Grenze im Text: 90 Punkte, bei Kindern bis 18 Monate 70 Punkte (§ 15 Abs. 7 Nr. 4 SGB XI; BRi 6.6.1, Fassung 26.08.2026). Prüfung 3.12.2026
       if (r.besonders) box.append(h('p', { class: 'es-karte pa-besonders', text: T('erg.besonders', 'Pflegegrad 5 wegen einer Sonderregel: Die Person kann beide Arme und beide Beine nicht mehr gebrauchen (besondere Bedarfskonstellation, § 15 Abs. 4 SGB XI). Dann gilt Pflegegrad 5, auch mit weniger als {punkte} Punkten.', { punkte: r.saeugling ? 70 : 90 }) }));

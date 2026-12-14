@@ -45,7 +45,9 @@ const ok = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL Rundgang:
     await p.evaluate(() => { if (window.Suche && Suche.offen && Suche.offen()) Suche.schliessen(false); });
     for (const zu of ['#mappeClose', '#legalClose']) if (await p.isVisible(zu)) await p.click(zu, { timeout: 2000 });
   };
-  const zuLeistungen = async () => { await schliessen(); await p.evaluate(() => { const s = document.querySelector('#appnav [data-ansicht=start]'); if (s) s.click(); const g = document.getElementById('goLeistungen'); if (g) g.click(); }); await p.waitForTimeout(150); };
+  // Zwei Klicks nicht im selben Augenblick: Firefox meldet den Verlaufsschritt von „Start“ (history.go) erst danach und führt sonst zurück
+  // auf Start (Werkzeug-Effekt, ab 30 ms Abstand wie bei Menschen nicht mehr; test/test-browser-engines.js, 13.12.2026)
+  const zuLeistungen = async () => { await schliessen(); await p.evaluate(() => { const s = document.querySelector('#appnav [data-ansicht=start]'); if (s) s.click(); }); await p.waitForTimeout(80); await p.evaluate(() => { const g = document.getElementById('goLeistungen'); if (g) g.click(); }); await p.waitForTimeout(150); };
 
   await p.goto(APP);
   await p.click('#firstOk', { timeout: 3000 }).catch(() => {});

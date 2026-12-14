@@ -1,0 +1,120 @@
+# Landkarte aller Funktionen und Abläufe
+
+Automatisch erzeugt von `node tools/landkarte.js --schreiben` (Stand 2026-12-13). Nicht von Hand ändern. Abläufe von Hand in `docs/ABLAEUFE.md`.
+
+Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (291 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
+
+## Kurz
+
+Pflicht (Qualitätstor, Schwelle 100 %) nur für die ausgelieferte Fassung: **Start-Version** (Entscheidung David 13.12.2026). Die anderen Fassungen werden nicht mehr ausgeliefert; ihre Werte stehen nur zur Information da (gemeinsamer Code).
+
+| Fassung | ausgeliefert | Funktionen | davon mit Test | Abdeckung Funktionen | Abläufe | davon mit Test am Stück | Abdeckung Abläufe |
+|---|---|---|---|---|---|---|---|
+| Start-Version | ja (Pflicht) | 503 | 503 | **100 %** | 27 | 27 | **100 %** |
+| Vollversion | nicht ausgeliefert | 542 | 533 | 98.3 % | 28 | 22 | 78.6 % |
+| SoLo Pflege & Rente | nicht ausgeliefert | 488 | 487 | 99.8 % | 17 | 11 | 64.7 % |
+
+Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pflege & Rente: dieselben und die ausgeblendeten Startkacheln) zählen dort nicht.
+
+## Nach Art
+
+| Art | Anzahl (alle Fassungen) | mit Test | Abdeckung |
+|---|---|---|---|
+| Ansicht | 14 | 14 | 100 % |
+| Unterseite | 7 | 7 | 100 % |
+| Startkachel | 7 | 7 | 100 % |
+| Bedienelement | 364 | 362 | 99.5 % |
+| Bedienelement (dynamisch) | 104 | 94 | 90.4 % |
+| Briefart | 12 | 12 | 100 % |
+| Leistung (Karte) | 32 | 32 | 100 % |
+| Brief-Erweiterung | 13 | 13 | 100 % |
+
+## Je Bereich und Fassung
+
+| Bereich | Start-Version | Vollversion | SoLo Pflege & Rente |
+|---|---|---|---|
+| Allgemein (src/app.js) | 100 % (32/32) | 100 % (32/32) | 97.1 % (34/35) |
+| Beratung und Weitergabe | 100 % (27/27) | 100 % (27/27) | 100 % (27/27) |
+| Brief prüfen | 100 % (217/217) | 100 % (217/217) | 100 % (220/220) |
+| Einstellungen | 100 % (39/39) | 100 % (39/39) | 100 % (39/39) |
+| Geld und Schulden | – | 73.5 % (25/34) | – |
+| Ich ziehe aus | – | 100 % (3/3) | – |
+| Leistungs-Check | 100 % (119/119) | 100 % (119/119) | 100 % (103/103) |
+| Mein Ordner | 100 % (16/16) | 100 % (16/16) | 100 % (13/13) |
+| Pflege | 100 % (4/4) | 100 % (4/4) | 100 % (4/4) |
+| Pflege & Rente (Einstieg) | – | – | 100 % (1/1) |
+| Rahmen (Kopf, Leiste, Blätter) | 100 % (43/43) | 100 % (43/43) | 100 % (42/42) |
+| Start | 100 % (5/5) | 100 % (7/7) | 100 % (3/3) |
+| Suche | 100 % (1/1) | 100 % (1/1) | 100 % (1/1) |
+
+## Die größten Lücken
+
+| Bereich | ungetestet | Beispiele |
+|---|---|---|
+
+## Ausnahmen
+
+Funktionen ohne eigenen Nutzerablauf, begründet in `tools/landkarte.js` (AUSNAHMEN, höchstens 3 %). Sie zählen nicht mit.
+
+| Funktion | Grund |
+|---|---|
+| `id:an-text` | Nur auf der eigenständigen Vorschau-Seite (erweiterungen/vorschau.html) bedienbar: In der App blendet src/app.js den Kasten #an-eingabe beim Start immer aus, das Einlesen oben in „Brief prüfen“ liest den Brief (getestet: [ks-foto], [kette-brief]). |
+| `id:an-lesen` | Gehört zu #an-eingabe (siehe an-text): in der App immer ausgeblendet, kein Nutzerablauf; die Fristsuche im Brief läuft über das Einlesen oben (getestet: [kette-brief], [ks-frist]). |
+
+## Abläufe
+
+| Nr | Ablauf | Rollen | Start-Version | Vollversion | SoLo Pflege & Rente | Test |
+|---|---|---|---|---|---|---|
+| A01 | Leistungs-Check bis zur Antragsmappe | privat | ✅ | ✅ | ✅ | `test/e2e-rundgang.js` (voll); `test/e2e-variante-kinder.js` (pflege); `test/test-kette-check.js` (start) |
+| A02 | Antrag, Bescheid, Widerspruch (privat) | privat | ✅ | ✅ | ✅ | `[kette-bescheid]` |
+| A03 | Antrag, Bescheid, Widerspruch (Beratung) | berater | ✅ | ✅ | – | `[kette-bescheid]` |
+| A04 | Brief, Frist, Erinnerung | privat | ✅ | ✅ | ✅ | `test/test-kette-brief.js`; `[ks-frist]` (start) |
+| A05 | Brief einlesen (Foto/PDF) | privat | ✅ | ✅ | ❌ | `test/e2e-pdf.js` (voll); `[ks-foto]` (start); `test/app-test.js` (start) |
+| A06 | Beratung gibt an Ratsuchende weiter | berater, weitergabe | ✅ | ✅ | – | `test/test-weitergabe-dom.js` |
+| A07 | Ratsuchende geben an die Beratung zurück | weitergabe, berater | ✅ | ✅ | ✅ | `[wg-rueckweg]` |
+| A08 | Widerspruch über die Weitergabe | weitergabe, berater | ✅ | ✅ | ✅ | `[wg-widerspruch]` |
+| A09 | Pflegegrad bis Widerspruch | privat | ✅ | ✅ | ✅ | `[kette-pflege]` |
+| A10 | Pflege-Einschätzung und Höherstufung | privat | ✅ | ✅ | ✅ | `test/e2e-pflege.js` (voll); `[kette-pflege]` (start, pflege) |
+| A11 | Pflege-Startkachel | privat | ✅ | ✅ | ❌ | `[pflege-ergebnis]` (voll); `test/test-pflege-start.js` (start) |
+| A12 | Pflege & Rente: Einstieg | privat | – | – | ✅ | `test/e2e-variante-kinder.js` (pflege) |
+| A13 | Vorgänge verwalten | privat, berater | ✅ | ✅ | ❌ | `[vorgaenge]` (voll); `[vorgang-pin-dom]` (voll); `[kette-ordner-start]` (start) |
+| A14 | Profi-Lizenz und Gesprächsansicht | berater | ✅ | ✅ | – | `test/test-gespraech-dom.js`; `[kette-profi]` |
+| A15 | Für Klient zusammenstellen | berater | ✅ | ✅ | – | `test/test-klient-dom.js` |
+| A16 | Geld und Schulden: Krise bis Haushalt | privat | – | ❌ | – | fehlt |
+| A17 | Pfändung | privat | – | ❌ | – | fehlt |
+| A18 | Haushaltsbuch und Spartipps | privat | – | ❌ | – | fehlt |
+| A19 | Ich ziehe aus | privat | – | ✅ | – | `[az-oberflaeche]` (voll) |
+| A20 | Suche | privat | ✅ | ✅ | ✅ | `test/test-suche.js` |
+| A21 | Sprache wechseln | privat | ✅ | ✅ | ❌ | `test/test-anzeige.js` (voll); `test/test-kette-check.js` (start); `[kette-ordner]` (start) |
+| A22 | Einfache Sprache | privat | ✅ | ✅ | ❌ | `test/e2e-einfach.js` (voll); `[ks-einfach]` (start) |
+| A23 | Große Schrift und kleine Handys | privat | ✅ | ✅ | ✅ | `test/e2e-klein.js` |
+| A24 | Daten sichern und löschen | privat | ✅ | ✅ | ❌ | `test/test-sicherheit-dom.js` (voll, start); `[ks-daten]` (start); `[kette-ordner-start]` (start) |
+| A25 | Meine Anträge und Untätigkeit | privat | ✅ | ❌ | – | `[ks-antraege]` (start) |
+| A26 | Start-Version: nur vier Bereiche | privat | ✅ | – | – | `test/test-umfang-start-dom.js` (start) |
+| A27 | Store-App ohne Netz | privat | ✅ | ✅ | ✅ | `test/app-test.js` (voll, start); `test/app-test-pflege.js` (pflege) |
+| A28 | Statistik ohne Namen (Monatssummen) der Beratungsstelle | berater, weitergabe | ✅ | – | – | `[statistik-dom]` (start) |
+| A29 | Werte vom Kontoauszug übernehmen | privat | ✅ | ❌ | – | `[kette-kontoauszug]` (start) |
+| A30 | Ausfüllhilfe zum Antrag | privat | ✅ | ❌ | – | `[kette-ausfuellhilfe]` (start) |
+| A31 | Web-App am PC oder Tablet ohne Netz | privat | ✅ | – | – | `test/e2e-pwa.js` (start) |
+| A32 | Berater-Startseite „Fälle“ (Arbeitsplatz) | berater, weitergabe | ✅ | ✅ | – | `[bw-faelle]` |
+
+## Funktionen ohne Test
+
+Je Bereich; dahinter die Fassungen, in denen die Funktion vorkommt (Pflicht nur, wenn „start“ dabei ist). Abarbeiten: Test schreiben, der die Funktion gezielt bedient und das Ergebnis prüft (nicht nur die id nennen), dann `node tools/landkarte.js --schreiben`.
+
+### Allgemein (src/app.js) (1)
+
+- Bedienelement (dynamisch) `varErgMehr` (details) – pflege – src/app.js
+
+### Geld und Schulden (9)
+
+- Bedienelement (dynamisch) `gs-e-*` (button) – voll – src/app.js
+- Bedienelement (dynamisch) `gs-klient-wechseln` (button) – voll – src/app.js
+- Bedienelement (dynamisch) `hb-brief` (textarea) – voll – src/haushalt.js
+- Bedienelement (dynamisch) `hb-datum` (input) – voll – src/haushalt.js
+- Bedienelement (dynamisch) `hb-wieder` (input) – voll – src/haushalt.js
+- Bedienelement (dynamisch) `hbFile` (input) – voll – src/haushalt.js
+- Bedienelement (dynamisch) `kc-c-*` (input) – voll – src/geld.js
+- Bedienelement (dynamisch) `pfKiz` (input) – voll – src/app.js
+- Bedienelement (dynamisch) `sb-u-*` (input) – voll – src/geld.js
+

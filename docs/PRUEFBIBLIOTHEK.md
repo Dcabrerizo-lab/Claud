@@ -12,6 +12,7 @@ noch ein Mensch oder Prüf-Agent tun muss. Grundlage ist die **Prüfpyramide nac
 | Wochenlauf | `.github/workflows/pruefbibliothek.yml` („Prüfbibliothek“), sonntags 05:43 UTC und von Hand |
 | Werkzeug (Bericht, Rest-Prüfauftrag, Zählung) | `tools/pruefbibliothek.js` |
 | Befund | Issue mit Label `pruefung-bibliothek` (zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung) |
+| Landkarte (Funktionen und Abläufe mit Test) | `tools/landkarte.js`, Abläufe `docs/ABLAEUFE.md`, Bericht `docs/LANDKARTE.md` + `test/pruefbibliothek/landkarte.json`, Test `test/test-landkarte.js` (Marke `landkarte`) |
 
 ## Der Katalog in Zahlen (12.12.2026)
 
@@ -19,7 +20,7 @@ noch ein Mensch oder Prüf-Agent tun muss. Grundlage ist die **Prüfpyramide nac
 |---|---|---|
 | automatisch | 105 | läuft auf GitHub ohne Zutun (2 davon „im Bau“: Prüfbibliothek Oberfläche und Inhalte) |
 | teilweise | 9 | Rechner prüft einen Teil, Rest macht Claude, ein Prüf-Agent oder David |
-| manuell | 33 | nur ein Mensch oder Prüf-Agent kann es beurteilen (14 davon: Entwurfs-Prüfliste) |
+| manuell | 35 | nur ein Mensch oder Prüf-Agent kann es beurteilen (16 davon: Entwurfs-Prüfliste) |
 | Lücke | 3 | sollte geprüft werden, es gibt aber noch keinen Weg (main-Schutz, Startzeit auf schwachem Gerät, Store-Bilder) |
 
 Geschätzt **etwa drei Viertel** aller Prüfungen laufen automatisch. Anzahl je Bereich: `node tools/pruefbibliothek.js --zaehlen`.
@@ -78,6 +79,48 @@ welcher Test oder Job rot war (bei Testlisten die genaue Zeile).
 | Automatisch auf GitHub | Macht Claude in der Sitzung | Macht David |
 |---|---|---|
 | alle Einträge „automatisch“ (Stufe 1), z. B. Rechnen gegen unabhängige Referenz und amtliche Rechner, Fallbibliothek, Fristen und Rechtsbehelfe, Pflegegrad, Sprachen (Zahlen, Vollständigkeit, Sie-Form), Sicherheit, Netzmitschnitt, Bildvergleich, Store-Texte | Befunde abarbeiten (rote Prüfungen, `pruefung-*`-Issues); Gesetzes-Wächter lokal für ~220 Normen (wöchentlich); PVOG-PR anlegen; überlebende Mutationen in Fälle umsetzen; Prüf-Agenten beauftragen (Opus je PR, Fable Recht, Opus Urteilsfragen) | echte Geräte (Punkt 16), Nutzertest mit 3–5 Personen (Punkt 17), Store-Vorprüfung (Punkt 18), Muttersprachler, Verträge/Anwalt, Freigabe der Fallbibliothek |
+
+## Landkarte: Sind wirklich alle Funktionen und Abläufe getestet? (13.12.2026)
+
+Auftrag David: „Wie kann man sicher sein, dass wirklich alle Fehler gefunden werden?“ – Qualitätstor Punkt 1 (CLAUDE.md): Landkarte zu 100 % mit Test.
+
+| Was | Wie |
+|---|---|
+| Funktionen | `tools/landkarte.js` liest die drei Builds und den Quelltext (Bereich dynamischer Elemente aus `src/app.js` nach der erzeugenden Funktion, z. B. `spRender` → Geld und Schulden): Ansichten, Unterseiten, Startkacheln, Knöpfe/Felder mit id (auch dynamisch erzeugte aus `src/*.js`, `erweiterungen/*.js`), Briefarten, Leistungen (`test/karten.js`), Brief-Erweiterungen – je Fassung, ausgeblendete Bereiche zählen nicht |
+| getestet | id bzw. Schlüssel steht in einer Testdatei, die wirklich läuft (Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Allgemeine Klicktests (Zufall, Klick-Vollabdeckung) zählen nicht |
+| Abläufe | `docs/ABLAEUFE.md`: jede Nutzerreise mit Rollen (privat/berater/weitergabe), Fassungen und dem Test, der sie **am Stück** abdeckt (`[marke]` oder Datei; `fehlt`) |
+| Bericht | `node tools/landkarte.js --schreiben` → `docs/LANDKARTE.md` (Prozent je Fassung und Bereich, größte Lücken, Ausnahmen, Liste ohne Test); der Wochenbericht zeigt beide Prozentwerte der ausgelieferten Fassung mit Ampel (🟢 100 %, 🔴 unter der Schwelle) |
+| Schwelle | `SCHWELLE = 100` in `tools/landkarte.js`, nur für `AUSGELIEFERT` (zurzeit nur `start`, „Eine App“, David 13.12.2026). `test/test-landkarte.js` wird rot, sobald in Start eine Funktion oder ein Ablauf ohne Test dazukommt. Voll und Pflege & Rente werden berechnet und als „nicht ausgeliefert“ gezeigt |
+| Ausnahmen | `AUSNAHMEN` in `tools/landkarte.js`: nur Funktionen ohne eigenen Nutzerablauf, je mit Grund (steht auch in `landkarte.json` und `docs/LANDKARTE.md`); höchstens `AUSNAHMEN_MAX` = 3 %; eine Ausnahme, die inzwischen einen Test hat, macht den Test rot (streichen) |
+| Fassungs-Schalter | Testdateien mit `FASSUNG_START` (Argument `start`) oder `SOLO_DATEI` zählen für Start nur, wenn sie irgendwo wirklich so laufen (Zeile `node test/x.js start` in `test/listen/*.txt`, npm-Skript, Workflow) |
+
+Grenze: Die Landkarte misst, ob ein Test eine Funktion **anspricht**, nicht ob er sie richtig prüft. Das misst die Mutationsquote (Qualitätstor Punkt 3).
+
+## Qualitätstor: Zufallsreisen, Grundregeln, Mutationstest Abläufe (13.12.2026)
+
+Auftrag David: Qualitätstor Punkte 3 und 9 (CLAUDE.md). Alles läuft auf GitHub, ohne Guthaben.
+
+| Was | Wie | Wann |
+|---|---|---|
+| Zufallsreisen (Punkt 9) | `test/test-zufallsreisen.js` [`zufallsreisen`]: bedient die App (JSDOM, alle drei Fassungen) zufällig, aber nachstellbar; nach **jedem** Schritt Prüfregeln R1–R6 (Skriptfehler, Daten verloren, fremder Vorgang sichtbar, Sprachreste, Weg zurück, leere Seite). Fund nachstellen: `node test/test-zufallsreisen.js <fassung> <startwert> [schritte]` (steht in der Fehlermeldung) | jede Änderung 3 × 3 × 200 Schritte (`test/listen/oberflaeche.txt`); sonntags 8 × 1.000 je Fassung |
+| Grundregeln | `test/test-grundregeln.js` [`grundregeln`]: Regeln, die für jeden Zufallsfall gelten (Sprache egal, Weitergabe hin und zurück, Bescheid = eigene Rechnung, Widerspruch vollständig) | jede Änderung 30 Fälle je Teil (`test/listen/regeln.txt`); sonntags 300 |
+| Mutationstest Abläufe (Punkt 3) | `tools/mutation-ablaeufe.js`: baut Fehler in `src/weitergabe.js`, `src/klient.js`, `erweiterungen/vorschau.js`, `erweiterungen/widerspruch.js`, `src/fristen.js`, `src/vorgaenge.js` (Vergleiche umkehren, Bedingungen negieren, `&&`/`\|\|`, Werte vertauschen), baut neu, lässt die Ablauf-Tests laufen (`test-kette-*`, `test-weitergabe-*`, Zufallsreisen, Grundregeln). Quote = entdeckt / geprüft, Überlebende mit Datei:Zeile | sonntags und auf Knopfdruck (`mutation-ablaeufe.yml`, 4 Teile, 64 Fehler, Startwert = Laufnummer); Issue `pruefung-mutation-ablaeufe` bei Quote unter 90 % |
+
+**Teil (c) Bescheid-Prüfung** ist scharf (`WARTET_AUF_KETTE_BESCHEID = false`, seit `claude/kette-bescheid` zusammengeführt ist): ein Fund ist rot.
+**Überlebende Mutation abarbeiten:** Ablauf-Test ergänzen, der genau diesen Fehler merkt (oder als gleichwertig begründen, z. B. reine Ausgabe in der Konsole); jeder Fund wird Test + Katalogeintrag.
+
+## Qualitätstor Optik und Technik: WebKit/Firefox, Layout-Wächter, ältere Android-Handys (13.12.2026)
+
+Qualitätstor Punkte 7, 8 und 13 (CLAUDE.md). Alle drei laufen kostenlos auf GitHub, **nicht** im Pflicht-Check (neu); bei Rot auf main bzw. sonntags ein Issue.
+
+| Punkt | Test (Marke) | Workflow / Liste | Prüft | Issue |
+|---|---|---|---|---|
+| 7 | `test/test-browser-engines.js` (`[engines]`) | `browser-engines.yml` (Matrix webkit, firefox), `test/listen/browser-engines.txt` | jede Seite der Seitenkarte aller drei Fassungen + Haupt-Abläufe am Stück (Check, Ergebnis, Antragsmappe, Brief „Text einfügen“, Frist, Mein Ordner, Weitergabe senden/empfangen, Beratungsmodus) + e2e-rundgang/-briefe/-pflege/-variante-kinder mit `BROWSER=…` | `pruefung-engines` |
+| 8 | `test/test-layout-waechter.js` (`[layout]`) | `layout-waechter.yml` (6 Teile), `test/listen/layout.txt` | jede Seite × 360/768/1280 px × Schrift 100/200 % × Deutsch/Arabisch: Überlappung (Knöpfe und Text), abgeschnitten/auslaufender Text, Tippziele, seitliches Scrollen, verdeckt, Schrift unter `--fs-xs`; Zwischenstufen und Abstände Warnliste. Ergänzt `pb-seiten` (390 px) und `pb-schwer` (320 px, 390 px 200 %/Arabisch) | `pruefung-layout` |
+| 13 | `tools/emulator-alt.js` + `.sh` (`[android-alt]`) | `android-alt.yml` (API 24 und 28 × Start- und Pflege-App, 720×1280, 2 GB; sonntags, von Hand vor jeder Version) | Start, Check mit Beispiel, Ergebnis, Mein Ordner, Weitergabe als Datei; Absturz, „reagiert nicht“, Speichermangel, JS-Fehler (WebView-Debugging per CDP, geht auch mit alten WebViews), seitliches Scrollen; Fotos je Schritt | `pruefung-android-alt` |
+
+Lokal: Fassungen bauen, dann `BROWSER=webkit node test/test-browser-engines.js --teil seiten` bzw. `LW_EINSTELLUNGEN=h360 PB_MAX=10 node test/test-layout-waechter.js pflege`. Browser: `npx playwright install webkit firefox`.
+Auch die Seiten-Prüfungen der Prüfbibliothek (`seiten.js`) und `e2e-pflege`, `e2e-briefe`, `e2e-variante-kinder` laufen jetzt mit `BROWSER=webkit|firefox`.
 
 ## Rest-Prüfauftrag für Prüf-Agenten
 

@@ -55,6 +55,16 @@
   .pp-erkannt.pp-unsicher { background: var(--warn-bg); border: 2px solid var(--warn); }
   label.pp-erkannt { border-radius: 10px; padding-inline: 6px; border: 1px solid var(--mark-line, var(--warn)); }
   .pp-unsicher-t { margin: 2px 0 0; color: var(--warn); font-weight: 600; }
+  /* Herkunft der Werte aus dem Brief (vorschau.js herkunftZeigen): Zeile aus dem Brief; unsicher oder nicht gelesen: gelber Knopf „Bitte prüfen“ (48 px) */
+  .pp-hk { margin: 2px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+  .pp-hk-q { font-style: normal; color: var(--ink); overflow-wrap: anywhere; }
+  .pp-pruefen { background: var(--warn-bg); border: 2px solid var(--warn); }
+  .pp-hk-knopf { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; min-width: 48px; margin: 4px 0 0; padding: 8px 14px; border: 2px solid var(--warn); border-radius: 10px; background: var(--warn-bg); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .pp-hk-zeichen { display: inline-grid; place-items: center; width: 1.4em; height: 1.4em; border-radius: 50%; background: var(--warn); color: var(--warn-bg); font-weight: 700; }
+  .pp-hk-box { margin: 6px 0 0; padding: 8px 12px; border-inline-start: 4px solid var(--warn); background: var(--warn-bg); border-radius: 8px; }
+  .pp-hk-box[hidden] { display: none; }
+  .pp-hk-box p { margin: 0 0 6px; }
+  .pp-hk-box .btn { min-height: 48px; }
   .pp-erk-hinweis { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 14px; padding: 2px 0 2px 12px; border-inline-start: 4px solid var(--mark-line, var(--warn)); }
   .pp-erk-hinweis p { margin: 0; flex: 1 1 16em; }
   .pp-erk-hinweis[hidden] { display: none; }
@@ -133,7 +143,7 @@
       <fieldset><legend>Wer wird gepflegt?</legend>
         <div class="grid2">
           <div><label for="pf-alter">Alter der gepflegten Person (Jahre)</label><input type="number" id="pf-alter" min="0" max="120" step="1" inputmode="numeric" aria-describedby="pf-alter-hilfe"></div>
-          <div id="pf-monate-box" hidden><label for="pf-monate">Alter in Monaten (bei Kindern unter 2 Jahren)</label><input type="number" id="pf-monate" min="0" max="23" step="1" inputmode="numeric"></div>
+          <div id="pf-monate-box" hidden><label for="pf-monate">Alter in Monaten insgesamt (bei Kindern unter 2 Jahren, zum Beispiel 1 Jahr und 8 Monate = 20)</label><input type="number" id="pf-monate" min="0" max="23" step="1" inputmode="numeric" aria-describedby="pf-monate-text"><p class="small" id="pf-monate-text" aria-live="polite"></p></div>
         </div>
         <p class="small muted" id="pf-alter-hilfe">Das Alter ist wichtig: Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter, und bis 18 Monate gelten Sonderregeln.</p>
       </fieldset>
@@ -224,10 +234,12 @@
       <fieldset><legend>Personen</legend>
         <details class="mehr"><summary>Wer gehört dazu?</summary><p>Einzutragen sind alle Personen der Bedarfsgemeinschaft: du, dein Ehe- oder Lebenspartner und eure unverheirateten Kinder unter 25 im Haushalt (§ 7 Abs. 3 SGB II).</p></details>
         <div class="tablewrap" tabindex="0" role="region" aria-label="Personen der Bedarfsgemeinschaft"><table><thead><tr><th>Person</th><th>Alter</th><th>Lohn brutto</th><th>Lohn netto</th><th>anderes Einkommen</th><th>schwanger</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="bs-personen"></tbody></table></div>
+        <p class="small muted" id="bs-alter-info" hidden>Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung.</p>
         <div class="btns"><button type="button" class="btn" id="bs-erw">Erwachsene Person hinzufügen</button><button type="button" class="btn" id="bs-kind">Kind hinzufügen</button></div>
         <label class="check"><input type="checkbox" id="bs-ww"> Warmwasser wird in der Wohnung erzeugt (Durchlauferhitzer, Boiler)</label>
       </fieldset>
       <fieldset><legend>Miete im Monat</legend>
+        <p class="small muted pp-eigen-hinweis">Trag hier ein, was du wirklich zahlst (Mietvertrag, Abrechnung). Die Beträge aus dem Bescheid gehören weiter unten hin.</p>
         <div class="grid2">
           <div><label for="bs-miete">Miete mit Nebenkosten (ohne Heizung)</label><input type="number" id="bs-miete" min="0" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-heiz">Heizkosten</label><input type="number" id="bs-heiz" min="0" step="0.01" inputmode="decimal"></div>
@@ -240,6 +252,8 @@
           <div><label for="bs-b-schw">Mehrbedarf Schwangerschaft</label><input type="number" id="bs-b-schw" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-b-ww">Mehrbedarf Warmwasser</label><input type="number" id="bs-b-ww" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-b-kdu">Unterkunft und Heizung anerkannt</label><input type="number" id="bs-b-kdu" step="0.01" inputmode="decimal"></div>
+          <div><label for="bs-b-miete">davon Miete mit Nebenkosten (ohne Heizung) anerkannt</label><input type="number" id="bs-b-miete" step="0.01" inputmode="decimal"></div>
+          <div><label for="bs-b-heiz">davon Heizkosten anerkannt</label><input type="number" id="bs-b-heiz" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-b-eink">Angerechnetes Einkommen (ohne Kindergeld)</label><input type="number" id="bs-b-eink" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-b-kg">Angerechnetes Kindergeld</label><input type="number" id="bs-b-kg" step="0.01" inputmode="decimal"></div>
           <div><label for="bs-b-zahl">Zahlbetrag</label><input type="number" id="bs-b-zahl" step="0.01" inputmode="decimal"></div>
@@ -293,6 +307,7 @@
     </div>
     <form id="ga-form" onsubmit="return false">
       <fieldset><legend>Haushalt und Miete</legend>
+        <p class="small muted pp-eigen-hinweis">Trag hier ein, was du wirklich zahlst (Mietvertrag, Abrechnung). Die Beträge aus dem Bescheid gehören weiter unten hin.</p>
         <div class="grid2">
           <div><label for="ga-zahl">Wer lebt zusammen?</label><select id="ga-zahl"><option value="1">alleinstehend</option><option value="2">Ehepaar oder Paar</option></select></div>
           <div><label for="ga-miete">Miete mit Nebenkosten (ohne Heizung)</label><input type="number" id="ga-miete" min="0" step="0.01" inputmode="decimal"></div>
@@ -332,6 +347,8 @@
           <div><label for="ga-b-g">Mehrbedarf Merkzeichen G</label><input type="number" id="ga-b-g" step="0.01" inputmode="decimal"></div>
           <div><label for="ga-b-ww">Mehrbedarf Warmwasser</label><input type="number" id="ga-b-ww" step="0.01" inputmode="decimal"></div>
           <div><label for="ga-b-kdu">Unterkunft und Heizung anerkannt</label><input type="number" id="ga-b-kdu" step="0.01" inputmode="decimal"></div>
+          <div><label for="ga-b-miete">davon Miete mit Nebenkosten (ohne Heizung) anerkannt</label><input type="number" id="ga-b-miete" step="0.01" inputmode="decimal"></div>
+          <div><label for="ga-b-heiz">davon Heizkosten anerkannt</label><input type="number" id="ga-b-heiz" step="0.01" inputmode="decimal"></div>
           <div><label for="ga-b-eink">Angerechnetes Einkommen</label><input type="number" id="ga-b-eink" step="0.01" inputmode="decimal"></div>
           <div><label for="ga-b-zahl">Zahlbetrag</label><input type="number" id="ga-b-zahl" step="0.01" inputmode="decimal"></div>
         </div>
@@ -375,6 +392,7 @@
     </div>
     <form id="wg-form" onsubmit="return false">
       <fieldset><legend>Haushalt und Miete</legend>
+        <p class="small muted pp-eigen-hinweis">Trag hier ein, was du wirklich zahlst (Mietvertrag, Abrechnung). Die Beträge aus dem Bescheid gehören weiter unten hin.</p>
         <div class="grid2">
           <div><label for="wg-n">Personen im Haushalt</label><input type="number" id="wg-n" min="1" max="20" step="1" inputmode="numeric" value="1"></div>
           <div><label for="wg-stufe">Mietenstufe (steht im Bescheid)</label><select id="wg-stufe"><option value="1">I</option><option value="2">II</option><option value="3" selected>III</option><option value="4">IV</option><option value="5">V</option><option value="6">VI</option><option value="7">VII</option></select></div>
@@ -386,10 +404,13 @@
       <fieldset><legend>Einkommen im Monat</legend>
         <div class="tablewrap" tabindex="0" role="region" aria-label="Einkommen der Haushaltsmitglieder"><table><thead><tr><th>Art</th><th>brutto</th><th>Pauschalabzug bzw. Art des Elterngelds</th><th>Unterhalt</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="wg-mitglieder"></tbody></table></div>
         <div class="btns"><button type="button" class="btn" id="wg-plus">Einkommen hinzufügen</button></div>
-        <p class="small muted">Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %.</p>
+        <p class="small muted">Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen.</p>
+        <p class="small pp-fehlt-hinweis" id="wg-kg-hinweis" hidden>Krankengeld: Pauschalabzug 10 % (nur Rentenversicherung; Krankengeld ist steuerfrei, die Krankenversicherung beitragsfrei). Bitte mit dem Bescheid vergleichen.</p>
+        <p class="small pp-fehlt-hinweis" id="wg-mini-hinweis" hidden>Minijob: Ob du eigene Rentenbeiträge zahlst, weiß SoLo nicht. SoLo rechnet mit 0 % und sieht 10 % ebenfalls als passend an. Eine Pauschale für Werbungskosten zieht SoLo beim Minijob nicht ab; die Wohngeldstelle zieht nur nachgewiesene Kosten ab (zum Beispiel Fahrten zur Arbeit).</p>
       </fieldset>
       <fieldset><legend>Das steht in deinem Bescheid (Monat)</legend>
         <div class="grid2">
+          <div><label for="wg-b-kalt">Miete ohne Heizung (Bruttokaltmiete) im Bescheid</label><input type="number" id="wg-b-kalt" step="0.01" inputmode="decimal"></div>
           <div><label for="wg-b-miete">Zu berücksichtigende Miete</label><input type="number" id="wg-b-miete" step="0.01" inputmode="decimal"></div>
           <div><label for="wg-b-eink">Gesamteinkommen</label><input type="number" id="wg-b-eink" step="0.01" inputmode="decimal"></div>
           <div><label for="wg-b-wg">Wohngeld</label><input type="number" id="wg-b-wg" step="1" inputmode="numeric"></div>
@@ -435,6 +456,7 @@
     </div>
     <form id="kz-form" onsubmit="return false">
       <fieldset><legend>Eltern (Monat)</legend>
+        <p class="small muted pp-eigen-hinweis">Trag hier ein, was du wirklich zahlst (Mietvertrag, Abrechnung). Die Beträge aus dem Bescheid gehören weiter unten hin.</p>
         <div class="grid2">
           <div><label for="kz-zahl">Eltern im Haushalt</label><select id="kz-zahl"><option value="1">ein Elternteil (alleinerziehend)</option><option value="2" selected>zwei Eltern</option></select></div>
           <div><label for="kz-wohn">Miete mit Heizung</label><input type="number" id="kz-wohn" min="0" step="0.01" inputmode="decimal"></div>
@@ -442,14 +464,18 @@
           <div><label for="kz-n1">Lohn netto Elternteil 1</label><input type="number" id="kz-n1" min="0" step="0.01" inputmode="decimal"></div>
           <div class="kz-zwei"><label for="kz-b2">Lohn brutto Elternteil 2</label><input type="number" id="kz-b2" min="0" step="0.01" inputmode="decimal"></div>
           <div class="kz-zwei"><label for="kz-n2">Lohn netto Elternteil 2</label><input type="number" id="kz-n2" min="0" step="0.01" inputmode="decimal"></div>
+          <div><label for="kz-s1">Anderes Einkommen Elternteil 1 (z. B. Rente, Arbeitslosengeld, Krankengeld, Elterngeld, Unterhalt)</label><input type="number" id="kz-s1" min="0" step="0.01" inputmode="decimal"></div>
+          <div class="kz-zwei"><label for="kz-s2">Anderes Einkommen Elternteil 2</label><input type="number" id="kz-s2" min="0" step="0.01" inputmode="decimal"></div>
         </div>
       </fieldset>
       <fieldset><legend>Kinder</legend>
         <div class="tablewrap" tabindex="0" role="region" aria-label="Kinder"><table><thead><tr><th>Alter</th><th>Unterhalt oder Unterhaltsvorschuss</th><th>eigenes Einkommen</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="kz-kinder"></tbody></table></div>
+        <p class="small muted" id="kz-alter-info" hidden>Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung.</p>
         <div class="btns"><button type="button" class="btn" id="kz-plus">Kind hinzufügen</button></div>
       </fieldset>
       <fieldset><legend>Das steht in deinem Bescheid (Monat)</legend>
         <div class="grid2">
+          <div><label for="kz-b-wohn">Wohnkosten im Bescheid</label><input type="number" id="kz-b-wohn" step="0.01" inputmode="decimal"></div>
           <div><label for="kz-b-bedarf">Bedarf der Eltern</label><input type="number" id="kz-b-bedarf" step="0.01" inputmode="decimal"></div>
           <div><label for="kz-b-eink">Einkommen der Eltern</label><input type="number" id="kz-b-eink" step="0.01" inputmode="decimal"></div>
           <div><label for="kz-b-kiz">Kinderzuschlag aller Kinder zusammen</label><input type="number" id="kz-b-kiz" step="0.01" inputmode="decimal"></div>

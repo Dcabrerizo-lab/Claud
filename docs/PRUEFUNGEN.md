@@ -21,7 +21,7 @@ Fest verankert (Wunsch des Nutzers 05.12.2026), für SoLo und SoLo Pflege & Rent
 | Bereiche | Rechnen und Brief/Pflege (Rechtsteil: Fable, Stufe 3; Rest Opus), Bedienung, Sprachen, Technik/Store, Recht/Markt (Opus, Stufe 4); Ampel 🟢/🟡/🔴 je Bereich |
 | Neues prüfen | Jedes Mal Dinge und Details, die bis dahin noch nicht getestet wurden: frühere Berichte (Projekt-Doku `claude/verkaufsreife-*.md`) lesen, dann neue Haushalte, Briefe, Wege, Geräte, Texte und Grenzfälle wählen |
 | Abgleich amtliche Rechner | **Pflicht vor jeder Version und nach jeder Werte-Umstellung** (Vorgabe des Nutzers 12.12.2026): `gross-abgleich.yml` (3.000 Wohngeld-Haushalte gegen den Wohngeldrechner, 300 Familien gegen den KiZ-Lotsen) und `gross-schwer.yml` (Grenz- und Sonderfälle) auf main starten; Ergebnis in den Verkaufsreife-Bericht. Läuft auf GitHub, kostet kein Claude-Guthaben. Nach Werten 2027 erst, wenn die amtlichen Rechner umgestellt sind |
-| Bedienung | Bereich „Bedienung“ prüft alle Bildschirme zusätzlich gegen die Entwurfs-Prüfliste `docs/ENTWURF-PRUEFLISTE.md` (14 Blickwinkel, seit 11.12.2026); neue Entwürfe werden schon vor dem Bauen damit geprüft |
+| Bedienung | Bereich „Bedienung“ prüft alle Bildschirme zusätzlich gegen die Entwurfs-Prüfliste `docs/ENTWURF-PRUEFLISTE.md` (16 Blickwinkel, seit 11.12.2026, Nr. 15–16 seit 13.12.2026); neue Entwürfe werden schon vor dem Bauen damit geprüft |
 | Ergebnis | `claude/verkaufsreife-<app>-<datum>.md` im Projekt; rote Funde vor dem Bau beheben; neue Fehlerarten als dauerhaften Test verankern |
 | Bisher | SoLo Start-Version 02.12.2026; SoLo Pflege & Rente 05.12.2026 |
 
@@ -400,6 +400,8 @@ Stand 03.12.2026. Prüft, wie gut „Brief prüfen → Foto“ echte Handyfotos 
 | Vergleich und Bericht | `tools/fotos-vergleich.js` (auch ohne Emulator: `--texte <ordner>` mit Textdateien je Foto) |
 | Lauf | `.github/workflows/schwer.yml`, Job „Fototest ML Kit (Android-Emulator API 35)“: sonntags mit den schweren Tests, allein über Actions → Schwere Tests → Run workflow mit Haken `nur_fotos` (ca. 20 Minuten) |
 
+**Dokument-Scanner (seit 07.12.2026, `docs/DOKUMENT-SCANNER.md`):** Die Fotos laufen über den Scanner-Anschluss der App (ein Test-Ersatz für das Plugin `DokumentScanner` liefert das Testfoto als einzige Seite), das erste Foto über den Rückfall auf die Kamera (Ersatz meldet `NICHT_VERFUEGBAR`). Rot, wenn diese Wege nicht genommen werden. Vorher eine Probe des echten Scanners der Play-Dienste (nur Hinweis, nie rot; Bild `emulator-scanner.png` im Artefakt). Ein echtes Blatt scannt im Emulator niemand: **Gerätetest durch David** (`docs/FREIGABE-CHECKLISTE.md`, Schritt 2).
+
 **Ablauf je Foto:** `adb push` und Kopie in den Cache der Debug-App (`run-as`) → ein Test-Ersatz für die Kamera gibt genau diese Datei zurück (die Kamera im Emulator zeigt nur eine Testszene) → ab hier echte App: Knopf „Foto“ (`#elScan`) → ML Kit → Einlesen → Vorschlag „Das ist wahrscheinlich …“. Abgegriffen werden die ML-Kit-Zeilen und der angezeigte Vorschlag.
 
 **Ergebnis lesen:** Job-Zusammenfassung (Tabelle je Brief und je Foto), Rohdaten im Artefakt `fotos-ergebnis` (`fotos-ergebnis.json`: erkannter Text je Foto, Werte, Vergleich). „ok“ = wie erwartet, „leer“ = nichts gelesen, „falsch“ = anderer Wert gelesen (auch „EXTRA“: Betrag gelesen, der nicht erwartet ist). „Je Brief“ nimmt je Seite das gerade Foto (sonst quer), wie ein Nutzer, der Seite für Seite fotografiert. „schlechter als gerade“ nennt Prüfpunkte, die beim geraden Foto derselben Seite stimmten.
@@ -469,6 +471,58 @@ Stand 34a904fe9 (PR #267, gemergt als 584265abc). Alle 47 Fotos gelesen, kein Ab
 | M04, M06–M11, M14 | Art, Vorschlag und Frist richtig | 0 | – |
 
 Grenze: Einzelfotos nur von Seite 2 (m04/f2, m06/f2, m12/f2, m15/f2) erkennen die Art nicht. Es gibt keinen falschen Wert, die App fragt nach.
+
+### Großer Testsatz ohne echte Daten (07.12.2026, Auftrag Fotoerkennung)
+
+Vorgabe David: sehr geringe Fehlerquote, lieber leer als falsch; Ziel Einzelwerte über 95 % gelesen, 0 falsch.
+
+| Was | Wo |
+|---|---|
+| Generator: 208 erfundene Briefe (je 16: Jobcenter-Bewilligung mit Berechnungsbogen, Grundsicherung im Alter, Wohngeld, Kinderzuschlag, Kindergeld-Aufhebung, Pflegekasse, Rentenbescheid, Anhörung, Mitwirkung, Meldetermin, Mahnbescheid, Inkasso, Betriebskosten), fester Zufalls-Seed, Soll-Werte mitgeschrieben | `tools/brief-generator.js` |
+| Nachgebildet | Text je Seite so, wie ML Kit ihn liefert: Zeilen mit vier Eckpunkten, in Blöcken geordnet. Tabellen mit Bezeichnung und Betrag in getrennten Spalten (rechtsbündig, Euro-Zeichen getrennt, „Gesamt“ und Personenspalten, Umlageschlüssel), Infoblock in Spalten oder „Datum: …“, Schriften (Höhe, Breite, Zeilenabstand), Logo-Reste, Fußzeilen, mehrere Seiten. Je Seite ein Foto: gerade, schief (1,5–4,5°), Perspektive (Schräglage ändert sich über die Höhe), Knick, Schatten (verlorene Zeilen, mehr Lesefehler), quer (90°). Lesefehler l/I/1, O/0, ü/ű, rn/m, Komma verloren |
+| Nicht nachgebildet | vertauschte Ziffern (8 statt 3). Dagegen helfen nur Summenprüfungen und die Markierung „Bitte prüfen“ |
+| Test (normale CI, rund 3 s) | `test/test-brief-generator.js` (Liste `regeln.txt`): Regeln einzeln, Testsatz mit Seed 20261207 und drei weiteren Seeds, beide Wege, falsch muss 0 sein |
+| Bericht je Feld und Briefart | `node tools/brief-generator.js` (`--seed N`, `--anzahl N`); `--svg <ordner>` schreibt die Seiten als Bilder (SVG) samt `soll.json` für einen späteren Lauf im Emulator, nicht Teil der CI |
+
+**Kennzahlen (Seed 20261207, 208 Briefe, 594 Einzelwerte):**
+
+| Stand | gelesen | leer | falsch | Art/Vorschlag/Datum/Frist (672) | Posten Nebenkosten |
+|---|---|---|---|---|---|
+| vorher: Brieflesen vor diesem PR, Zeilen nach Höhe (Plugin bis PR #267) | 472 (79,5 %) | 116 | **6** | ok 641, leer 31, falsch 0 | ok 54, leer 19 |
+| heute in der App: Brieflesen neu, Zeilen nach Höhe | 503 (84,7 %) | 91 | 0 | ok 648, leer 24, falsch 0 | ok 54, leer 19 |
+| Zeilen nach Lage (`BriefLesen.zeilenNachLage`) | **577 (97,1 %)** | 17 | **0** | ok 670, leer 2, falsch 0 | ok 73, leer 0 |
+
+Die 6 falschen Werte vorher: Stelle mit Lesefehler („Landratsamt Teshausen“), Aktenzeichen mit angehängter Spalte, Stelle aus verdrehtem Text (quer), Wohngeld-Miete = Höchstbetrag.
+
+Gegenprobe mit anderen Seeds (07.12.2026, Seeds 131–330, 41 600 Briefe, beide Wege): nach Lage 113 196 gelesen · 4 342 leer · **1 falsch** (96,3 %), Merkmale 134 122 ok · 278 leer · 0 falsch; nach Höhe 103 437 · 14 096 · 6 falsch, Merkmale 2 falsch (quer fotografierter Mahnbescheid als „anderer Brief“; die App fragt nach). Die dabei gefundenen Fehlerarten (Betriebskosten quer, zerrissene Postenzeilen, verrutschte Kinderzuschlag-Tabelle) sind behoben und als Regel getestet; der eine Rest nach Lage ist derselbe Lesefehler im Namen der Stelle, der öfter vorkommt als die richtige Schreibung („Mustcr-Pflegekasse“ zweimal, „Muster-Pflegekasse“ einmal) – darum zeigt die App jetzt die Herkunft jedes Werts. Lokal nachrechnen: `node tools/brief-generator.js --seed N`.
+
+Nach Briefart (nach Lage): Jobcenter 145/146 Einzelwerte, Sozialamt 125/128, Wohngeld 106/112 (Wohngeld-Betrag im umbrochenen Satz 4× leer), Kinderzuschlag 76/80, Pflegekasse 32/32, Betriebskosten 93/96 und Posten 73/73; Kindergeld, Rente, Anhörung, Mitwirkung, Meldetermin, Mahnbescheid, Inkasso: Art, Vorschlag, Datum, Frist 445/447.
+
+**Echter Regressionssatz** (`test/fotos-mlkit-lage`, 47 Fotos, Auswertung je Brief wie `tools/fotos-vergleich.js --texte`): vorher ok 75 · leer 14 · falsch 0, jetzt **ok 81 · leer 8 · falsch 0** (M02 Einkommen, Bruttokaltmiete, Haushaltsmitglieder; M05 Einkommen, Zahlbetrag; M15 Datum). Je Foto (Teil 1c in `test/test-fotos-ocr.js`): 25 → 30 richtig gelesene Felder, Mindestwert auf 30 gesetzt. Rest: M01 Seite 3 ist quer fotografiert; das Plugin dreht die Lage bei 90° nicht zurück, die Tabelle steht verdreht da (jetzt erkannt, keine Werte daraus). Das löst erst `zeilenNachLage` mit Eckpunkten.
+
+**Zeilen nach Lage** (`BriefLesen.zeilenNachLage(stuecke)`, `stuecke: [{ t, p: [x0, y0, x1, y1, x2, y2, x3, y3] }]` = ML-Kit-Zeile mit `cornerPoints`): Laufrichtung aus den langen Zeilen (jeder Winkel, auch quer und kopfüber), Perspektive als Schräglage, die sich über die Höhe ändert, Zeilen über gleiche Bezugshöhe, zusammengeratene Zeilen nach der Höhe getrennt, ein Stück fast gleich nah an zwei Zeilen bleibt allein. `src/app.js` (`ocrText`) nutzt sie, sobald das TextRecognition-Plugin `stuecke` mitliefert; sonst wie bisher `lines`. **Offen:** Das Android-Plugin (`TextRecognitionPlugin.java`, `ergebnis()`) muss dafür je Zeile Text und `getCornerPoints()` als `stuecke` zurückgeben (Abstimmung mit der Sitzung „Dokument-Scanner“, die `android/` und `ios/` ändert).
+
+**Neue Foto-Regeln in `erweiterungen/brief-lesen.js`** (alle mit Test in `test/test-brief-generator.js`):
+
+| Fall | Regel |
+|---|---|
+| Betrag eine Zeile über oder unter seiner Bezeichnung (Fototest M05: „742,18“ / „Einzusetzendes Einkommen“) | Alle Zuordnungen durchprobieren; gilt nur, wenn jede bestmögliche Zuordnung denselben Betrag nennt und eine Summe ihn bestätigt; zwei mögliche Zuordnungen: leer |
+| Monatseinkommen Wohngeld aus der Nachbarzeile | nur wenn × 12 das Jahreseinkommen ergibt |
+| Folgezeile hängt sich als Bezeichnung an („Gesamtbetrag Kinderzuschlag 252,00 EUR“ / „Dienstgebäude …“) | Betrag bleibt gültig, wenn das Stichwort in der eigenen Zeile steht |
+| Personenspalten (Kopf „Gesamt Person 1 …“): ein Betrag fehlt oder steht allein | leer; ein einzelner Betrag nur, wenn er mit genau einer Nachbarzeile eine aufgehende Zeile bildet |
+| Komma verloren („1.52400 €“, „12 x 22300 €“, „75000 m²“, Posten „21300 €“) | kein Betrag, leer und unsicher |
+| Name der Stelle | nur, wenn er mindestens zweimal gleich im Brief steht und öfter als fast gleiche Schreibweisen |
+| Kindergeld im Gesamteinkommen: Zeile verlesen („Kinergeld“), verloren oder unbekannte Zeile zwischen Bedarf und Einkommen | Einkommen leer |
+| Wohngeld: „zu berücksichtigende Miete“ verlesen | nicht der Höchstbetrag, leer |
+| „Nebenkosten“ verlesen | Miete ohne Heizung nur, wenn Grundmiete + Heizkosten = Unterkunft |
+| Satztext zwischen Bezeichnung und Betrag („… Höhe von 87,00 EUR monatlich bewilligt“) | nur mit Prüfung |
+| Quer fotografiert ohne Lage-Ausgleich (Spalten als Zeilen) | keine Tabellenwerte aus diesem Foto |
+| Kinderzuschlag: „Regelbedarfe der Eltern“ keine Regelbedarfsstufe oder Regelbedarfe + Anteil Wohnkosten ≠ Gesamtbedarf | keine Werte aus der Berechnung |
+| Betriebskosten: Postenzeile zerrissen (ein Betrag, daneben eine Zeile nur mit Betrag oder Umlageschlüssel) oder Kopf „Ihr Anteil“ verlesen | Posten weglassen; Klammer „(12 x …)“ einer anderen Bezeichnung derselben Zeile wird nicht gerechnet |
+| Aktenzeichen | nur in derselben Zeile, ohne angehängte Wörter („BIC …“, „Seite 1 von 1“) |
+| Datum eine Zeile über „Datum“, Frist-Satz über zwei Zeilen, Wohngeld-Satz umbrochen, Anhörung/Mahnbescheid/Mitwirkung ohne gelesene Überschrift, Lesefehler „Bruttokaltrmiete“, „Medlzinische“, „2.2O7,l5“ | gelesen (mit den bisherigen Ausschlüssen) |
+
+**Herkunft und „Bitte prüfen“** (`erweiterungen/vorschau.js` `herkunftZeigen`, Test `test/test-herkunft-dom.js`): Nach dem Einlesen steht unter jedem Feld „Im Brief gelesen: „…““ mit der Zeile aus dem Brief (`BriefLesen.lies(…).herkunft`). Unsichere und beim Foto nicht gelesene Felder: Feld gelb mit Rand, gelber Knopf „Bitte prüfen“ mit Zeichen (nicht nur Farbe), mindestens 48 px; antippen zeigt die Zeile aus dem Brief bzw. „Nicht sicher gelesen. Bitte im Brief nachsehen …“, „Wert ändern“ setzt den Cursor ins Feld. Eigene Eingabe oder „Werte stimmen“ nimmt die Hinweise weg. Die Zeile aus dem Brief bleibt deutsch (nicht übersetzt, nicht vereinfacht). Texte `ppx.559`–`ppx.562` in allen Sprachen, Sie-Form in `src/lang/sie/erw`, Einfache Sprache in `src/lang/einfach/brief/brief.json`.
 
 ### Prüfvermerk (03.12.2026, PR #267, unabhängige Prüfung)
 
@@ -616,3 +670,19 @@ Auftrag David 12.12.2026 (Prüfpyramide Stufe 1: automatische, kostenlose Prüfu
 **Lokal:** alle drei Fassungen bauen (`node scripts/build.js`, `UMFANG=start node scripts/build.js`, `VARIANTE=pflege node scripts/build.js`), dann z. B. `node test/pruefbibliothek/oberflaeche-seiten.js pflege`. Teilläufe: `PB_SEITEN=briefe,einst` (Teil des Seitennamens), `PB_MAX=5`, schwer `PB_EINSTELLUNGEN=ar`.
 
 **Erster Lauf (12.12.2026):** siehe bekannte Funde. Wichtigster: SoLo Pflege & Rente erreicht über Briefe › Anderer Brief › Brief mit Frist oder Mahnung › „Pfändung: Was muss mir bleiben?“ den Pfändungsrechner mit Du-Überschrift „Pfändung: Was bleibt dir?“ (`pf.h`; `tools/sie-schluessel.js` führt `pf.*` als unerreichbar).
+
+## Browser-Technik WebKit und Firefox
+
+Qualitätstor Punkt 7 (13.12.2026). `test/test-browser-engines.js` (Marke `[engines]`), Liste `test/listen/browser-engines.txt`, Workflow `browser-engines.yml` (Matrix webkit, firefox; bei Code-PRs als eigener Check, nicht Pflicht; sonntags; Issue `pruefung-engines` bei Rot auf main). Drei Teile: `seiten` (jede Seite der Seitenkarte, alle drei Fassungen: erreichbar, keine Fehler, nichts Kaputtes, kein seitliches Scrollen, kein Netz), `ablaeufe` (Check → Ergebnis → Antragsmappe → Brief „Text einfügen“ → Frist → Mein Ordner → „An meine Beratungsstelle geben“ → Beratungsmodus → Datei mit Code empfangen; Pflege-Datei nimmt die Vollversion an), `e2e` (e2e-rundgang, -briefe, -pflege, -variante-kinder mit `BROWSER=…`). Befund abarbeiten: lokal `npx playwright install webkit firefox`, dann `BROWSER=webkit node test/test-browser-engines.js --teil ablaeufe`; Werkzeug-Effekt (Zeitablauf) oder echter Engine-Unterschied? Echte Funde in `src/` beheben, Test bleibt.
+
+**Erster Lauf (13.12.2026, lokal):** WebKit alle drei Teile grün (172 Seiten); Firefox Seiten und Abläufe grün, `e2e-rundgang` rot: zwei Klicks im selben Augenblick („Start“ und gleich „Leistungs-Check“) – Firefox meldet den Verlaufsschritt von „Start“ (`history.go`, `src/navigation.js`) erst danach und führt zurück auf Start. Ab 30 ms Abstand (Menschen) nicht nachstellbar: Werkzeug-Effekt, im Test 80 ms Abstand.
+
+## Layout-Wächter
+
+Qualitätstor Punkt 8 (13.12.2026). `test/test-layout-waechter.js` (Marke `[layout]`), Liste `test/listen/layout.txt` (6 Zeilen: je Fassung Handy und groß), Workflow `layout-waechter.yml` (6 Teile; bei Oberflächen-PRs als eigener Check, nicht Pflicht; sonntags; Issue `pruefung-layout`). Einstellungen: 360 px (100 %, 200 %, Arabisch), 390 px Arabisch 200 %, 768 px (Deutsch, Arabisch 200 %), 1280 px (100 %, 200 %) – ergänzt `pb-seiten` (390 px) und `pb-schwer` (320 px; 390 px 200 %; 390 px Arabisch). Prüft: seitliches Scrollen, abgeschnittener Text, Text ohne Umbruch läuft aus dem Kasten, Überlappung von Bedienelementen und von Textzeilen (auf die sichtbare Fläche zugeschnitten), Tippziele 44/48 px, verdeckt unter festen Leisten, Schreibrichtung, Schrift unter der kleinsten Stufe (`--fs-xs`, 5 % Spielraum); Zwischenstufen und Abstände außerhalb `--sp-*` nur Warnliste. Bekannte Funde: `oberflaeche-bekannte-funde.json` mit `"test": "layout"`. Selbsttest mit eingebauten Fehlern. Lokal: `LW_EINSTELLUNGEN=h360 PB_SEITEN=briefe node test/test-layout-waechter.js voll`.
+
+**Erster Lauf (13.12.2026, lokal, Voll 4 und Pflege 8 Einstellungen) – behoben in `src/template.html`:** Leiste unten 12,5 px (0.78rem) → `--fs-xs` (alle Fassungen, alle Sprachen bei 320 px ohne Überlauf geprüft); Schritte „Meine Anträge“ 13,1 px → `--fs-xs`; Pflege: Knopf „Leiste mit dem Ergebnis“ bei großer Schrift 44 → 48 px, Link „Vollständige Datenschutzerklärung“ 44 → 48 px; Arabisch 200 %: Kachel „Bitte um Forderungsaufstellung“ (deutsches Wort ohne Trennstelle) schob die Seite 52 px seitlich → `overflow-wrap: anywhere`. Fehlalarme des ersten Entwurfs (abgeschnittene „…“-Zeilen zählten als Überlappung; px-Größen bei simulierten 200 %) im Test korrigiert.
+
+## Ältere Android-Handys
+
+Qualitätstor Punkt 13 (13.12.2026). `android-alt.yml`: Emulator API 24 (Android 7.0 = `minSdkVersion`) und API 28 (Android 9) × Start-App und Pflege-App, Gerät „Galaxy Nexus“ (720×1280), 2 GB RAM. `tools/emulator-alt.sh` installiert und startet die Debug-APK, `tools/emulator-alt.js` (Marke `[android-alt]`) bedient sie über das WebView-Debugging (CDP per WebSocket, ES5-Befehle, geht auch mit alten WebViews): Start → Leistungs-Check mit Beispiel → Ergebnis → Mein Ordner → „An meine Beratungsstelle geben“ → Code → Datei (Teilen-Dialog). Rot bei Absturz, ANR, Speichermangel, JS-Fehler, seitlichem Scrollen, kaputter Anzeige. Artefakt: Fotos je Schritt und Logcat. Läuft sonntags und von Hand vor jeder Version (nicht bei PRs); Issue `pruefung-android-alt`. Hinweis: Das Emulator-Abbild hat die WebView-Version seines Erscheinungsjahrs (Ausgabe „WebView: versionName=…“ im Log); echte Geräte aktualisieren die WebView über den Play Store. Scheitert nur API 24 an der alten WebView, ist das kein App-Fehler auf aktuellen Geräten – im Issue vermerken.

@@ -86,6 +86,14 @@ const bis = async (f) => { for (let i = 0; i < 250 && !f(); i++) await warte(20)
   check('Ausdrucken sichtbar', !!$('senInhalt').querySelector('.sen-druck button'));
   $('senInhalt').querySelector('.sen-druck button').click();
   check('Ausdrucken öffnet den Druck (Browser)', w.__gedruckt === true);
+  // Fehlerart „Ansicht nach Sprachwechsel nicht neu gezeichnet“ (Zufallsreise pflege 20269132, 13.12.2026): applyLang zeichnet die Seite „sen“ neu
+  {
+    const zu = async (l) => { $('lang').value = l; $('lang').dispatchEvent(new w.Event('change', { bubbles: true })); await bis(() => d.documentElement.lang === l && $('h-sen').textContent === I18N[l]['sv.selbst']); };
+    await zu('en');
+    check('[pflege-sprache] Selbst-Seite nach Wechsel auf Englisch: Titel und Kacheln englisch', $('h-sen').textContent === I18N.en['sv.selbst'] && !$('senInhalt').textContent.includes(de['sv.selbst']), $('h-sen').textContent);
+    await zu('de');
+    check('[pflege-sprache] zurück auf Deutsch: Titel wieder deutsch', $('h-sen').textContent === de['sv.selbst'], $('h-sen').textContent);
+  }
   $('sen-selbst-check').click();
   check('„Was steht mir zu?“: großer Knopf zum Check, darunter vier Themen', $('h-sen').textContent === de['sux.k.was'] && $('senInhalt').querySelector('.sen-inhalt button').getAttribute('data-sen-ziel') === 'check' &&
     $('senInhalt').querySelectorAll('.sen-inhalt [data-sen-ziel^="sen-grp:"]').length === 4 && !$('senInhalt').querySelector('.sen-inhalt [data-karte]'));
@@ -94,7 +102,7 @@ const bis = async (f) => { for (let i = 0; i < 250 && !f(); i++) await warte(20)
   for (let g = 0; g < 4; g++) {
     $('senInhalt').querySelector('.sen-inhalt [data-sen-ziel="sen-grp:' + g + '"]').click(); await ruhig();
     [...$('senInhalt').querySelectorAll('.sen-inhalt button.weg[data-karte]')].forEach((b) => inThemen.push(b.getAttribute('data-karte')));
-    if (g === 1) check('Thema „Geld zum Leben“: Schuldnerberatung', !!$('sen-sb') && /meine-schulden\.de/.test($('sen-sb').href));
+    if (g === 1) check('Thema „Geld zum Leben“: kein Hinweis auf Schuldnerberatung (Entscheidung David 13.12.2026)', !$('sen-sb') && !/meine-schulden\.de/.test($('senInhalt').innerHTML));
     d.querySelector('#v-sen [data-nav-zurueck]').click(); await ruhig();
   }
   check('Themen: alle 12 Leistungen erreichbar (gsa, wohngeld, pflege …)', inThemen.length === 12 && ['pflege', 'gsa', 'wohngeld', 'ausweis', 'rundfunk', 'zuzahl'].every((k) => inThemen.includes(k)), inThemen);

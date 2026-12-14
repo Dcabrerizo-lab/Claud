@@ -2,11 +2,15 @@
 // Auswahl a/b (ganzer Vorgang / ausgewählte Teile), PIN an/aus, QR-Code sichtbar, SoLo-Datei teilen, Import beim Klienten mit
 // PIN, Vorschau „Das bekommst du“, neuer Vorgang (nichts überschrieben), Fristen-Rückfrage, Blatt in „Mein Ordner“, XSS. Aufruf: node test/test-weitergabe-dom.js
 'use strict';
+// Fassung: ohne Argument die Vollversion, mit Argument „start“ die ausgelieferte Start-Version (test/listen/oberflaeche.txt: „… start“, Landkarte A-Abläufe)
+const FASSUNG_START = process.argv.includes('start');
+const FASSUNG_DATEI = FASSUNG_START ? 'solo-start.html' : 'sozialleistungslotse.html';
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const nodeCrypto = require('crypto');
 const I18N = require('../dist/i18n.js');
-const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+let html = fs.readFileSync(__dirname + '/../dist/' + FASSUNG_DATEI, 'utf8');
+const { testLizenzen, lizenzEinlesen } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const W = require('../src/weitergabe.js');
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x || ''); } else console.log('ok  ', n); };
@@ -17,7 +21,7 @@ check('Texte „kw.*“ in allen 13 Sprachen', KW.length > 50 && LANGS.every((l)
 
 class FakeFile { constructor(parts, name, o) { this.parts = parts; this.name = name; this.type = (o && o.type) || ''; this.size = parts.join('').length; } text() { return Promise.resolve(this.parts.join('')); } }
 
-function app(store) {
+function app(store, htmlFassung) {
   const errors = [], aus = { geteilt: null };
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true,
@@ -42,8 +46,10 @@ const fire = (w, el, type) => el.dispatchEvent(new w.Event(type, { bubbles: true
 const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files', { value: [new FakeFile([text], 'x.solo', { type: 'text/plain' })], configurable: true }); fire(w, input, 'change'); };
 
 (async () => {
+  const TL = await testLizenzen(); html = TL.html(html);
   // ---------- Beraterin: zusammenstellen und weitergeben ----------
   const A = app({}), w = A.w, d = A.d, $ = (id) => d.getElementById(id);
+  await lizenzEinlesen(w, TL.gueltig);
   d.querySelector('#appnav [data-ansicht="start"]').click(); $('goLeistungen').click();
   $('p1').click();
   $('beratungBtn').click();
@@ -239,6 +245,22 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
     check('Keine Skriptfehler (iOS frisch, ohne Inbox)', C.errors.length === 0, C.errors.join(' | '));
   }
   check('Keine Skriptfehler (Klient)', B.errors.length === 0, B.errors.join(' | '));
+  // [wg-nativ-technik] App ohne nötigen Dateizugriff (kein Dateisystem bzw. ohne readFile): ehrliche Meldung „technisch“, kein Absturz,
+  // nichts geöffnet (Lücke Mutationstest Abläufe 13.12.2026, weitergabe.js nativOeffnen). Ausgelieferte Fassung Start.
+  {
+    const START = fs.readFileSync(__dirname + '/../dist/solo-start.html', 'utf8');
+    for (const [fall, fsFake] of [['kein Dateisystem', undefined], ['Dateisystem ohne readFile', { stat: async () => ({ size: 10 }) }]]) {
+      const N = app({}, START), dN = N.d, $N = (id) => dN.getElementById(id);
+      const hoerer = {};
+      const appFake = { addListener: (n, fn) => { hoerer[n] = fn; return Promise.resolve({ remove() {} }); }, getLaunchUrl: async () => ({ url: null }) };
+      dN.querySelector('#appnav [data-ansicht="start"]').click();
+      await N.w.Weitergabe.nativInit({ app: appFake, fs: fsFake, ios: false, merker: { m: {}, getItem(k) { return this.m[k] || null; }, setItem(k, v) { this.m[k] = String(v); } }, zeigen: () => dN.querySelector('#appnav [data-ansicht="ordner"]').click() });
+      let wurf = null;
+      try { const r = hoerer.appUrlOpen && hoerer.appUrlOpen({ url: 'content://p/datei-' + fall.length }); if (r && r.catch) await r.catch((e) => { wurf = e; }); } catch (e) { wurf = e; }
+      const ok = await bis(() => $N('kwImpMsg') && $N('kwImpMsg').textContent === DE['kw.f.technik'], 3000);
+      check(`[wg-nativ-technik] Start, ${fall}: Datei öffnen → Meldung „technisch“, keine Vorschau, kein Skriptfehler`, !!hoerer.appUrlOpen && ok && !$N('kwImpTeile') && !wurf && N.errors.length === 0, [$N('kwImpMsg') && $N('kwImpMsg').textContent, String(wurf), N.errors.join(' | ')]);
+    }
+  }
   console.log(fails ? fails + ' Fehler' : '[weitergabe-dom] alle Prüfungen bestanden');
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.log('FAIL Ausnahme', e && e.stack); process.exit(1); });

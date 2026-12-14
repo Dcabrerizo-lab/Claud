@@ -23,6 +23,8 @@ davon gleich im ersten Durchgang gezeigt.
 | 12 | Laien und Sprachen | Versteht es jemand ohne Bürokratiewissen? Passt es in Arabisch (RTL), langen Wörtern, Sie-Form? | – |
 | 13 | Fehler und Unsicherheit | Was zeigt die App, wenn etwas nicht erkannt wird oder unsicher ist? Nie falsche Zusage | – |
 | 14 | Halbfertiges | Zeigt der Entwurf Dinge, die es noch nicht gibt? Weglassen statt ausgrauen | – |
+| 15 | Herkunft der Werte | Woher kommt jeder Vergleichs- oder Eingabewert? Darf eine andere Quelle (Bescheid, Foto, Weitergabe) ihn überschreiben? Eigene Angaben nie still ersetzen | Bescheid überschrieb Miete/Heizung aus dem Check (13.12.2026) |
+| 16 | Ganze Kette | Läuft der Ablauf am Stück über alle Bereiche (z. B. Antrag → Bescheid → Widerspruch → Weitergabe), in jeder Rolle und Fassung? Wo bricht er ab oder muss man doppelt eingeben? | Widerspruch kam bei der Weitergabe nicht mit (13.12.2026) |
 
 ## So wird es gemacht
 

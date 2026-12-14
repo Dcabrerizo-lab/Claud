@@ -2,7 +2,7 @@
 // Prüft: drei Bereiche (keine Fristen mehr), jede Kachel öffnet den richtigen Teil, Zurück führt zur Auswahl, Widerspruchsfrist steht im Schreiben,
 // alte gespeicherte Fristen werden gelöscht, kein seitliches Scrollen, keine Skriptfehler, Hinweis bei fremder Sprache.
 'use strict';
-const { chromium } = require('playwright');
+const chromium = require('playwright')[process.env.BROWSER || 'chromium']; // BROWSER=firefox oder webkit (test/test-browser-engines.js)
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
 const path = require('path');
@@ -21,7 +21,9 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.addInitScript(() => { try { if (!sessionStorage.getItem('erster')) { localStorage.setItem('lotse.fristen', '[{"titel":"Alt","datum":"2026-12-01"}]'); sessionStorage.setItem('erster', '1'); } } catch (e) {} });
   await p.goto(APP); await p.waitForTimeout(300);
   ok('Ohne Adresszusatz öffnet die Startseite', await p.isVisible('#v-start') && !(await p.isVisible('#v-leistungen')));
-  ok('Drei Bereiche (Start, Mein Ordner, Einstellungen), keine Fristen', (await p.locator('#appnav button').count()) === 3 && (await p.locator('#v-fristen, [data-ansicht=fristen], #startFristen').count()) === 0);
+  // Sichtbare Knöpfe zählen: „Hilfe“ (#navHilfe) steht seit der Berater-Startseite (13.12.2026) im Menü, ist aber nur im Beratungsmodus
+  // am PC sichtbar (html.ber-an); Ratsuchende sehen genau drei Bereiche.
+  ok('Drei Bereiche (Start, Mein Ordner, Einstellungen), keine Fristen', (await p.locator('#appnav button:visible').count()) === 3 && !(await p.isVisible('#navHilfe')) && (await p.locator('#v-fristen, [data-ansicht=fristen], #startFristen').count()) === 0);
   ok('Alte gespeicherte Fristen werden gelöscht', (await p.evaluate(() => localStorage.getItem('lotse.fristen'))) === null);
   await p.goto(APP + '#fristen'); await p.waitForTimeout(200);
   ok('Alter Link #fristen führt zur Startseite', await p.isVisible('#v-start'));

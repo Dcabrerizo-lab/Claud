@@ -52,14 +52,18 @@ const BescheidGSA = (function () {
       posten.push({ key, name, erwartet: c2(erwartet), bescheid: ib, diff, wirkung: w, recht, grund: w === 'zuWenig' ? grund : null });
     };
     add('regel', 'Regelbedarf', regel, b.regel, 'bedarf', '§ 27a SGB XII, Regelbedarfsstufen', `Für ${n === 2 ? 'ein Paar 2 × ' + eur(regelP) : 'eine alleinstehende Person'} beträgt der Regelbedarf ${eur(regel)}. Im Bescheid sind nur ${eur(z(b.regel))} angesetzt.`);
-    if (mehrG || z(b.mehrG)) add('mehrG', 'Mehrbedarf Merkzeichen G', mehrG, leer(b.mehrG) ? 0 : b.mehrG, 'bedarf', '§ 30 Abs. 1 SGB XII', `Mit Merkzeichen G im Schwerbehindertenausweis und Erreichen der Altersgrenze oder voller Erwerbsminderung steht ein Mehrbedarf von 17 % des Regelbedarfs zu (${eur(mehrG)}). Im Bescheid sind ${eur(z(b.mehrG))} angesetzt.`);
-    if (mehrWW || z(b.mehrWW)) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, leer(b.mehrWW) ? 0 : b.mehrWW, 'bedarf', '§ 30 Abs. 7 SGB XII', `Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür stehen ${eur(mehrWW)} zu. Im Bescheid sind ${eur(z(b.mehrWW))} angesetzt.`);
+    // Fehlerart „leeres Feld als 0“ (dritte Prüfrunde 13.12.2026, Fund B): Ein leeres Feld ist keine Angabe des Bescheids. Ein fehlender Mehrbedarf
+    // zählt nur dann als 0, wenn der Regelbedarf aus dem Bescheid eingetragen ist (Bescheid mit Bedarfen ohne diesen Mehrbedarf); das
+    // angerechnete Einkommen nur, wenn es eingetragen ist.
+    const bedarfDa = !leer(b.regel);
+    if ((mehrG || z(b.mehrG)) && (bedarfDa || !leer(b.mehrG))) add('mehrG', 'Mehrbedarf Merkzeichen G', mehrG, leer(b.mehrG) ? 0 : b.mehrG, 'bedarf', '§ 30 Abs. 1 SGB XII', `Mit Merkzeichen G im Schwerbehindertenausweis und Erreichen der Altersgrenze oder voller Erwerbsminderung steht ein Mehrbedarf von 17 % des Regelbedarfs zu (${eur(mehrG)}). Im Bescheid sind ${eur(z(b.mehrG))} angesetzt.`);
+    if ((mehrWW || z(b.mehrWW)) && (bedarfDa || !leer(b.mehrWW))) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, leer(b.mehrWW) ? 0 : b.mehrWW, 'bedarf', '§ 30 Abs. 7 SGB XII', `Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür stehen ${eur(mehrWW)} zu. Im Bescheid sind ${eur(z(b.mehrWW))} angesetzt.`);
     const welche = [];
     if (teile.some((t) => t.freiGrundrente)) welche.push('Grundrentenfreibetrag (§ 82a)');
     if (teile.some((t) => t.freiVorsorge)) welche.push('Freibetrag für Betriebs-, Riester- oder private Rente (§ 82 Abs. 4)');
     if (teile.some((t) => t.freiArbeit)) welche.push('Freibetrag für Arbeit (§ 82 Abs. 3)');
     if (teile.some((t) => t.versicherungen)) welche.push('Versicherungsbeiträge (§ 82 Abs. 2)');
-    const hatEink = ps.some((p) => z(p.renteNetto) || z(p.zusatzRente) || z(p.lohnNetto) || z(p.sonstiges)) || z(b.einkommen);
+    const hatEink = !leer(b.einkommen);
     const ibE = leer(b.einkommen) ? 0 : z(b.einkommen);
     // Bruttolohn angegeben und der Bescheid passt nur zur Rechnung mit 30 % vom Netto: kein Fehler, sondern „prüfen“ mit vorsichtigem Hinweis
     // (die Bezugsgröße ist nicht höchstrichterlich geklärt). Liegt der Bescheid noch über der Netto-Rechnung, bleibt es „zu wenig“, gemessen an der Netto-Rechnung.
@@ -79,12 +83,27 @@ const BescheidGSA = (function () {
     } else if (hatEink) add('einkommen', 'Angerechnetes Einkommen', ibE - einkommenN > TOL ? einkommenN : einkommen, ibE, 'einkommen', '§§ 82, 82a SGB XII',
       `Anzurechnen sind höchstens ${eur(einkommenN)}${welche.length ? `, weil abzuziehen sind: ${welche.join(', ')}, zusammen ${eur(teile.reduce((s, t) => s + t.freiGrundrente + t.freiVorsorge + t.freiArbeitNetto + t.versicherungen, 0))}` : ''}. Im Bescheid sind ${eur(z(b.einkommen))} angerechnet.` +
       (einkommenN - einkommen > TOL ? ` Werden die 30 % vom Bruttolohn berechnet, wie viele Sozialämter es tun, sind es nur ${eur(einkommen)}.` : ''));
+    // Eigene Miete/Heizung kommen nie aus dem Bescheid; b.unterkunft / b.heizung = im Bescheid einzeln anerkannte Teilbeträge (Prozesstest 13.12.2026).
+    // Prüffragen an die Beratung in „fragen“, nicht im Grund (der Grund geht in den Widerspruch).
+    const kTeile = [];
+    const zahlDa = (v) => !leer(v) && Number.isFinite(+v), miete = m;
+    if (zahlDa(miete.tatsaechlich) && zahlDa(b.unterkunft)) kTeile.push({ key: 'unterkunft', name: 'Miete mit Nebenkosten (ohne Heizung)', eigen: c2(+miete.tatsaechlich), bescheid: c2(+b.unterkunft) });
+    if (zahlDa(miete.heizung) && zahlDa(b.heizung)) kTeile.push({ key: 'heizung', name: 'Heizkosten', eigen: c2(+miete.heizung), bescheid: c2(+b.heizung) });
+    // Kostensenkungsaufforderung: § 35 Abs. 2 und 3 SGB XII (Zitat nach der Fable-Rechtsprüfung 13.12.2026),
+    // https://www.gesetze-im-internet.de/sgb_12/__35.html (abgerufen 13.12.2026)
+    const FRAGEN = ['Hat das Amt vorher mitgeteilt, dass die Kosten zu hoch sind, und zur Senkung aufgefordert (§ 35 Abs. 2 und 3 SGB XII)?', 'Ist die Angemessenheitsgrenze nachvollziehbar begründet?', 'Sind die Heizkosten angemessen (z. B. nach dem Heizspiegel)?'];
     let kdu = null;
     if (kduIst > 0 && !leer(b.kdu)) {
       const diff = c2(kduIst - z(b.kdu));
       kdu = { tatsaechlich: kduIst, anerkannt: z(b.kdu), gekuerzt: diff > TOL ? diff : 0 };
-      posten.push({ key: 'kdu', name: 'Unterkunft und Heizung', erwartet: kduIst, bescheid: z(b.kdu), diff, wirkung: diff > TOL ? 'pruefen' : 'passt', recht: '§§ 35, 42a SGB XII',
-        grund: diff > TOL ? `Anerkannt sind ${eur(z(b.kdu))}, die tatsächlichen Kosten betragen ${eur(kduIst)}. Bitte prüfen: Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 35 Abs. 2 SGB XII)? Ist die Angemessenheitsgrenze nachvollziehbar begründet?` : null });
+      const tt = kTeile.filter((t) => t.eigen - t.bescheid > TOL).map((t) => ` Davon ${t.key === 'heizung' ? 'Heizkosten' : 'Miete mit Nebenkosten ohne Heizung'}: anerkannt ${eur(t.bescheid)}, tatsächlich ${eur(t.eigen)}.`).join('');
+      posten.push({ key: 'kdu', name: 'Unterkunft und Heizung', erwartet: kduIst, bescheid: z(b.kdu), diff, wirkung: diff > TOL ? 'pruefen' : 'passt', recht: '§§ 35, 42a SGB XII', eigen: true,
+        grund: diff > TOL ? `Anerkannt sind ${eur(z(b.kdu))}, die tatsächlichen Kosten betragen ${eur(kduIst)}.${tt} Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit sie angemessen sind (§ 35 SGB XII).` : null,
+        fragen: diff > TOL ? FRAGEN : null });
+    } else for (const t of kTeile) {
+      const diff = c2(t.eigen - t.bescheid), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
+      posten.push({ key: t.key, name: t.name, erwartet: t.eigen, bescheid: t.bescheid, diff, wirkung: w, recht: '§§ 35, 42a SGB XII', eigen: true,
+        grund: w === 'pruefen' ? `Anerkannt sind ${eur(t.bescheid)}, die tatsächlichen ${t.key === 'heizung' ? 'Heizkosten' : 'Kosten der Unterkunft ohne Heizung'} betragen ${eur(t.eigen)}.` : null, fragen: w === 'pruefen' ? FRAGEN : null });
     }
     const bedarf = c2(regel + mehrG + mehrWW + (kdu ? kdu.anerkannt : kduIst));
     // Zahlbetrag: sicher mit der Netto-Rechnung; mit Bruttolohn zusätzlich die Rechnung mit 30 % vom Brutto (zahlbetragBrutto)

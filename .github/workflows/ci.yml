@@ -99,6 +99,9 @@ jobs:
       # Dieselben Testlisten (test/listen/*.txt); rot, sobald ein Test rot ist, abstürzt oder beendet wird (Tabelle im Log).
       - name: Web-Version bauen
         run: npm run build:web
+      # Start- und Pflege-Fassung: test/test-grundregeln.js (a) vergleicht das Ergebnis in allen drei Fassungen und Sprachen
+      - name: Start-Version und Pflege-Fassung bauen
+        run: npm run build:web:start && npm run build:web:pflege
       - name: Regeltests (3 gleichzeitig)
         run: node tools/tests.js regeln -j 3
       - name: Erweiterungen (Prüfpaket, mit Browsertest der Vorschau)
@@ -134,6 +137,9 @@ jobs:
       # Start-Version (UMFANG=start, dist/solo-start.html): Store-Fassung zum Markteintritt; geprüft von test/test-umfang-start-dom.js
       - name: Start-Version bauen
         run: npm run build:web:start
+      # Pflege-Fassung: test/test-zufallsreisen.js und test/test-weitergabe-rueckweg.js prüfen alle drei Fassungen
+      - name: Pflege-Fassung bauen
+        run: npm run build:web:pflege
       - name: Oberflächentests Teil ${{ matrix.teil }}/2 (2 gleichzeitig)
         run: node tools/tests.js oberflaeche --teil ${{ matrix.teil }}/2 -j 2
 

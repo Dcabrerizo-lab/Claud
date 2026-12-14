@@ -891,7 +891,7 @@
   {
    "id": "bf-brief-app",
    "bereich": "Brief/Fristen",
-   "pruefung": "„Ich habe einen Brief bekommen“: Briefe ohne Bescheid (Mitwirkung, Anhörung, Einladung) nicht als Bescheid, Frist erst nach Bestätigung, rote Funde Pflege",
+   "pruefung": "„Ich habe einen Brief bekommen“: Briefe ohne Bescheid (Mitwirkung, Anhörung, Einladung) nicht als Bescheid, Frist erst nach Bestätigung, rote Funde Pflege; Beispiel-Gutachten mit Ergebnis ohne „Es fehlen noch Bewertungen“, teilweise eingetragen erst nach allen Bewertungen ein Ergebnis (Fund 13.12.2026)",
    "herkunft": "Verkaufsreife SoLo Start 02.12.2026; Verkaufsreife Pflege 05.12.2026; Vertriebsreife SoLo 13.12.2026 (T-reife-rueckforderung)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -961,6 +961,92 @@
    "stufe": 1
   },
   {
+   "id": "bf-foto-erkennung",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Foto-Erkennung: Zeilen nach Lage (Tabellen, quer verdrehte Posten, Personenspalten), großer Brief-Generator-Testsatz mit Kennzahlen; jeder gelesene Wert zeigt seine Zeile aus dem Brief (Herkunft), unsichere oder nicht gelesene Felder gelb mit „Bitte prüfen“; nichts vom vorigen Brief bleibt stehen; Anteil falscher Werte ohne Markierung muss 0 sein",
+   "herkunft": "Übernahme Foto-Erkennung (PR #312) in den Sammelstand, Entscheidung David 13.12.2026; Prüfliste foto-lage, foto-regel, foto-herkunft, foto-pruefen",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-brief-generator.js",
+    "test/test-herkunft-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-abgeleitet",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fehlerart „abgeleiteter Wert ohne Markierung“: Werte, die SoLo aus zwei gelesenen Beträgen rechnet (Einkommen = Gesamteinkommen − Kindergeld, Miete ohne Heizung = Grundmiete + Nebenkosten bzw. Unterkunft − Heizkosten, Wohngeld: Gesamtmiete − Heizkosten), sind immer „Bitte prüfen“ (auch bei PDF/Text) und zeigen die Rechnung als Herkunft; über den ganzen Generator-Testsatz steht jeder Betrag im Brief oder ist als abgeleitet markiert; Herkunft und Markierung folgen der Umleitung in die Bescheid-Felder",
+   "herkunft": "Opus-Prüfung Foto/Scanner 13.12.2026, Fund 8",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-abgeleitet.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-briefdatum-zeitraum",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fehlerart „falsches Briefdatum (Zeitraum-/Beginn-Datum)“: Datum nach „Leistungen ab“, „Bewilligung für die Zeit“, „Beginn:“, „Zeitraum vom … bis“, „gültig ab“ oder ein Datum in der Zukunft wird nie Bescheiddatum (sonst Widerspruchsfrist falsch); sechs Briefarten, Text- und Foto-Zeilenbruch, Spalten-Infoblock; Gegenprobe: echtes Briefdatum wird gefunden",
+   "herkunft": "Prüfrunde 3, 13.12.2026 (Frist 11 Tage zu spät)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-briefdatum-zeitraum.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-dokument-scanner",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Dokument-Scanner vor der Texterkennung (Android ML Kit Document Scanner, iOS VisionKit): in SoLo (Start) an, in Pflege & Rente aus; Datenschutz-Absatz sichtbar genau dann, wenn der Scanner an ist (alle Kopien gleich); mehrere Seiten der Reihe nach gelesen, alle Bilder danach gelöscht (auch bei Fehlern), ohne Scanner bisherige Kamera, Abbruch ohne Fehlermeldung; Web unverändert; Scan-Bilder bleiben nie liegen: Plugin verschiebt die Seiten in einen eigenen Ordner und leert ihn samt Scanner-Ordner beim App-Start, vor jedem Scan, bei Abbruch und nach dem Lesen (aufraeumen); Android-Texterkennung gibt Zeilen mit Eckpunkten zurück (Ordnung nach Lage); Datenschutzerklärung: Ausnahme Play-Dienste in „Kurz gesagt“ (Android), Google als Verantwortlicher, alle Kopien identisch",
+   "herkunft": "Übernahme Dokument-Scanner (PR #311), in Start an: Entscheidung David 13.12.2026; docs/DOKUMENT-SCANNER.md; Opus-Prüfung 13.12.2026 Fund 10, Fable-Rechtsprüfung 13.12.2026 (gelb)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-scanner-schalter.js",
+    "test/app-test-scanner.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "bf-fototest",
    "bereich": "Brief/Fristen",
    "pruefung": "Echte Handyfotos von Musterbriefen mit der Texterkennung des Handys (ML Kit) im Android-Emulator",
@@ -993,6 +1079,27 @@
    "test": [
     "test/test-fristen.js",
     "test/test-fristen-dom.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-fristen-sprachneutral",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fristen, deren Text die App erzeugt (Kostensenkung), sprachneutral als Textschlüssel (tk/nk, feste Erlaubt-Liste) speichern und erst beim Anzeigen beschriften; alte übersetzte Einträge beim Laden umstellen; Weitergabe an Beratungsstelle mit anderer App-Sprache (Zweitprüfung 13.12.2026)",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fristen-sprachneutral.js"
    ],
    "fassungen": [
     "start",
@@ -1217,7 +1324,7 @@
   {
    "id": "pf-variante-app",
    "bereich": "Pflege",
-   "pruefung": "SoLo Pflege & Rente baut richtig: kurzer Fragepfad, eigene Kacheln, Kinderfrage im Browser",
+   "pruefung": "SoLo Pflege & Rente baut richtig: kurzer Fragepfad, eigene Kacheln, Kinderfrage im Browser; Seiten „Ich brauche selbst Hilfe“/„Ich pflege einen Angehörigen“ nach Sprachwechsel neu gezeichnet ([pflege-sprache], Fund Zufallsreise pflege 20269132, 13.12.2026)",
    "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); npm run e2e:basis",
    "art": "automatisch",
    "risiko": "mittel",
@@ -1769,6 +1876,50 @@
    "stufe": 1
   },
   {
+   "id": "be-engines",
+   "bereich": "Bedienung",
+   "pruefung": "Alle Seiten und Haupt-Abläufe aller drei Fassungen zusätzlich in WebKit (Technik der iPhone-App) und Firefox: jede Seite erreichbar ohne Fehler, Check → Ergebnis → Antragsmappe → Brief „Text einfügen“ → Frist → Mein Ordner → Weitergabe senden und empfangen → Beratungsmodus (Issue „pruefung-engines“)",
+   "herkunft": "Qualitätstor Punkt 7 (CLAUDE.md, Auftrag David 13.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-browser-engines.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung an App-Dateien (eigener Check, nicht Pflicht), sonntags",
+   "label": "pruefung-engines",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-layout",
+   "bereich": "Bedienung",
+   "pruefung": "Layout-Wächter: jede Seite × Handy/Tablet/PC (360/768/1280 px) × Schrift 100/200 % × Deutsch/Arabisch – keine Überlappung (Knöpfe und Text), kein abgeschnittener oder auslaufender Text, Knöpfe groß genug (44 px, Pflege 48), kein seitliches Scrollen, nichts unter festen Leisten, keine Schrift unter der kleinsten Stufe (Issue „pruefung-layout“)",
+   "herkunft": "Qualitätstor Punkt 8 (CLAUDE.md, Auftrag David 13.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-layout-waechter.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Oberflächen-Änderung (eigener Check, nicht Pflicht), sonntags",
+   "label": "pruefung-layout",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-trennstellen",
    "bereich": "Bedienung",
    "pruefung": "Lange deutsche Wörter in Überschriften, Kartentiteln und Aufklappern brechen nur mit Trennstrich um (weiche Trennstellen an Wortfugen, nie zweideutig oder falsch); tools/bildvergleich.js unterscheidet Trennung mit Strich (&shy;, hyphens: auto) von Notumbruch ohne Strich",
@@ -2268,6 +2419,48 @@
    "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
   },
   {
+   "id": "be-entwurf-herkunft",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 15: Herkunft der Werte: woher kommt jeder Vergleichs-/Eingabewert, darf eine andere Quelle (Bescheid, Foto, Weitergabe) ihn überschreiben? Eigene Angaben nie still ersetzen",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 15 (David 13.12.2026)",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
+   "id": "be-entwurf-kette",
+   "bereich": "Bedienung",
+   "pruefung": "Entwurfs-Prüfliste 16: Ganze Kette: läuft der Ablauf am Stück über alle Bereiche, in jeder Rolle und Fassung, ohne Abbruch und doppelte Eingabe?",
+   "herkunft": "docs/ENTWURF-PRUEFLISTE.md Nr. 16 (David 13.12.2026)",
+   "art": "manuell",
+   "risiko": "hoch",
+   "test": [],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 2,
+   "wer": [
+    "claude",
+    "opus"
+   ],
+   "turnus": "je neuem Entwurf/Oberflächen-PR (Risiko mittel/hoch)",
+   "warumManuell": "Entwurfsfrage vor dem Bauen: Autor beantwortet die Zeile, ein anderer Opus-Prüfer prüft mit. Fundarten, die sich messen lassen, stehen als Test in den Bedienungs-Einträgen."
+  },
+  {
    "id": "sp-zahlen",
    "bereich": "Sprachen",
    "pruefung": "Jede Zahl, jeder Betrag und Paragraf steht in allen Sprachen genau wie im Deutschen",
@@ -2562,7 +2755,7 @@
   {
    "id": "ts-weitergabe",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Weitergabe an den Klienten (SoLo-Datei, QR): verschlüsselt, bösartige Dateien richten nichts an",
+   "pruefung": "Weitergabe an den Klienten (SoLo-Datei, QR): verschlüsselt, bösartige Dateien richten nichts an. Dazu (Mutationstest Abläufe 13.12.2026): App ohne Dateizugriff → Meldung „technisch“, kein Absturz [wg-nativ-technik].",
    "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -2573,6 +2766,27 @@
    ],
    "fassungen": [
     "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-weitergabe-rueckweg",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe Ratsuchende → Beratungsstelle: Arabisch angelegt → Deutsch identische Ergebnisse, Hinweis auf fremde Schrift, großer Vorgang (QR zu groß → Teile abwählen/Datei, beide Richtungen), fremde Inhalte im neuen Weg",
+   "herkunft": "Entwurf 2-W1/2-W2, David 13.12.2026; Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-rueckweg.js"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
     "pflege"
    ],
    "turnus": "jede Änderung",
@@ -2724,6 +2938,27 @@
    ],
    "turnus": "sonntags",
    "label": "pruefung-netz",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ts-android-alt",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Ältere und günstige Android-Handys im Emulator: kleinste unterstützte Version (Android 7, API 24) und Android 9, kleiner Bildschirm 720×1280, 2 GB Speicher – Start, Leistungs-Check mit Beispiel, Ergebnis, Mein Ordner, Weitergabe als Datei; ohne Absturz, Speichermangel, JavaScript-Fehler und seitliches Scrollen (Issue „pruefung-android-alt“)",
+   "herkunft": "Qualitätstor Punkt 13 (CLAUDE.md, Auftrag David 13.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "workflow:android-alt.yml#android-alt"
+   ],
+   "fassungen": [
+    "start",
+    "pflege"
+   ],
+   "turnus": "sonntags, von Hand vor jeder Version",
+   "label": "pruefung-android-alt",
    "wer": [
     "github"
    ],
@@ -3452,6 +3687,1242 @@
     "start",
     "voll",
     "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette",
+   "bereich": "Pflege",
+   "pruefung": "Ganzer Pflege-Ablauf am Stück in drei Rollen (privat, Profi, pflegender Angehöriger): Einschätzung, Gutachten einlesen, Vergleich, Widerspruch, Frist, Ausgabe; Gegenprobe ohne Abweichung",
+   "herkunft": "Prozesstest Pflege 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-ink",
+   "bereich": "Pflege",
+   "pruefung": "Kein erfundener Widerspruchsgrund: 4.4.11/4.4.12 im Gutachten bewertet → Inkontinenz-Haken gesetzt, nie „im Gutachten nicht angegeben“; nicht gelesene Felder setzen keinen Haken",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 1 (ROT)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-ink"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-kopf",
+   "bereich": "Pflege",
+   "pruefung": "Bescheiddatum, Pflegekasse und Versichertennummer aus dem Brief im Schreiben (statt „vom …“, „[Stelle, Anschrift]“)",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 2",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-kopf"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-leer",
+   "bereich": "Pflege",
+   "pruefung": "Profi-Widerspruch Pflege nie mit leerer Begründungsliste; dann fristwahrend",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 3",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-leer"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-summe",
+   "bereich": "Pflege",
+   "pruefung": "Modul-Punkte im Schreiben als Rechnung aus den Einzelbewertungen bezeichnet; abweichende Gesamtpunktzahl des Gutachtens genannt",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 4",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-summe"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-alt",
+   "bereich": "Pflege",
+   "pruefung": "Alte, nicht mehr gefragte Antworten der Einschätzung (Inkontinenz Nein, Kind unter 18 Monaten) erzeugen keine Abweichung",
+   "herkunft": "Prozesstest Pflege 13.12.2026, Fund 5",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-alt"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-landkarte",
+   "bereich": "Bedienung",
+   "pruefung": "Landkarte aller Funktionen und Abläufe: jede Ansicht, jeder Knopf, jede Briefart, jede Leistung und jede Nutzerreise (Rollen privat/Berater/Weitergabe) der ausgelieferten Fassung SoLo Start hat einen Test, Pflicht 100 % (Qualitätstor Punkt 1); Voll und Pflege & Rente nur gemeldet (nicht ausgeliefert); Ausnahmen nur begründet (höchstens 3 %), Testdateien mit Fassungs-Schalter zählen für Start nur mit Start-Lauf",
+   "herkunft": "Vorgabe David 13.12.2026 („Wie kann man sicher sein, dass wirklich alle Fehler gefunden werden?“), CLAUDE.md Qualitätstor; tools/landkarte.js, docs/ABLAEUFE.md, docs/LANDKARTE.md",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-landkarte.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags (Wochenbericht)",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "hinweis": "SCHWELLE 100 für AUSGELIEFERT = start (Entscheidung David 13.12.2026). Funde beim Umstellen: Geld-Teile in src/app.js (spRender, pfRender) zählten fälschlich als Start-Funktion (jetzt Bereich nach erzeugender Funktion); Ablauf-Einträge „(start)“ auf Dateien, die nur für Voll liefen, zählten (jetzt START_SCHALTER-Prüfung)."
+  },
+  {
+   "id": "br-kette-bescheid",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Ganzer Ablauf Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; privat und Profi): eigene Angaben nie aus dem Bescheid, Abweichung benannt, Knopf „Bescheid prüfen“, Kinderalter aus dem Check, Prüffragen nicht im Widerspruch, alte Briefwerte geleert, Empfänger vollständig, Rente nicht als Lohn, Gegenprobe ohne erfundenen Grund. Dazu (Mutationstest Abläufe 13.12.2026): Zeile „Zahlbetrag nach SoLo“ nur mit Zahlbetrag im Bescheid, Werte richtig [kb-zahl]; Art des Schreibens nach der Frist – Widerspruch, hilfsweise § 44 SGB X, Überprüfungsantrag, späterer Zugang [kb-rb]; Akteneinsicht nur bei Grund zur Unterkunft [kb-ae]; Antragssatz passt zur Art des Schreibens [kb-antrag].",
+   "herkunft": "Prozesstest 13.12.2026 (Funde 1–4 und weitere, kb1–kb7); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-bescheid.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-kette-check",
+   "bereich": "Bedienung",
+   "pruefung": "Prozesskette Leistungs-Check → Ergebnis → Karte → Antragsmappe → Meine Anträge → Bescheid → Frist merken → Fristen, über die Bedienung (Zurück ohne Verlust, Wegwechsel, PLZ mit zwei Orten, abgelaufene Widerspruchsfrist, Arabisch)",
+   "herkunft": "Prüfung Prozessketten 13.12.2026 (Vorgabe David: jeder Ablauf am Stück)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-check.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "be-kette-brief",
+   "bereich": "Bedienung",
+   "pruefung": "Prozesskette Brief bekommen → Frist merken → Fristen-Seite → Als Nächstes → Erinnerung beim Öffnen für alle Briefarten außer Bescheid-Prüfung und Pflege (eingebaute Fehler: zwei Fristen am selben Tag, ohne Datum, Feiertag, Termin vorbei, eigene Frist in der Vergangenheit); eigene Frist in der Vergangenheit: Rückfrage statt Sperre (Nein → Fehler am Feld, Ja → gemerkt; Prüfer-Fund 13.12.2026, Marke fri-vergangen-frage)",
+   "herkunft": "Prüfung Prozessketten 13.12.2026 (Vorgabe David: jeder Ablauf am Stück)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-brief.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "kt-ordner",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Prozesskette Mein Ordner am Stück (390/1280 px, de/ar/fr, alle Fassungen): Vorgänge anlegen/umbenennen/kopieren/löschen mit Rückgängig, 0–1–50 Vorgänge, gleicher Name wird unterscheidbar (2), Tab im Namen, lange Namen in fremder Schrift, Vorgangswechsel ohne Reste, „Alles löschen“ beendet ein offenes „Rückgängig“, PIN an/aus mit Sperrbildschirm, Wartezeit nach 5 Fehlversuchen (auch nach Neuladen), einzelner Vorgang gesperrt (auch mitten in der Eingabe), automatisch löschen 30/90 Tage, Einstellungen-Unterseiten mit Zurück/Android-Zurück, große Schrift, Einfache Sprache, Erinnerung, Datenschutz-Links; Pflege ohne Du-Form. Dazu (Mutationstest Abläufe 13.12.2026): PIN-Fehlversuche zählen über einen Neustart weiter [kette-ordner-zaehler].",
+   "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: Rückgängig nach Alles löschen, gleiche Namen, Tab, Du-Form Pflege)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-ordner.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "kt-profi",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Prozesskette Beratungsmodus mit Testlizenz: Lizenz kaputt/fremd/Demo/abgelaufen/gültig, Fehlermeldung nennt weiter gültige Lizenz, gespeicherte abgelaufene Lizenz entfernbar, Vorgang-Kopf nur in Beratung und nie für gesperrte, Gesprächsansicht zweisprachig (ar/fr, Handy/PC, keine doppelten IDs), Blatt „Für Klient zusammenstellen“ drucken, Blatt schließt bei Vorgangswechsel und bei jeder Sperre, „Alles löschen“ entfernt die Lizenz. Dazu (Mutationstest Abläufe 13.12.2026): Drucken/Teilen im Klient-Blatt folgen dem Inhalt (leer → aus, ganzer Vorgang → weg) [kette-profi-knoepfe]; Reihenfolge QR-Code/SoLo-Datei nach QR-Prüfung [kette-profi-qr].",
+   "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: abgelaufene Lizenz nicht entfernbar, Blatt bei Sperre eines anderen Vorgangs offen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-profi.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "kt-geld",
+   "bereich": "Bedienung",
+   "pruefung": "Prozesskette Geld und Schulden: Krisen-Check mit Zurück je Frage und Gegenprobe „alles Nein“, Schulden-Liste (fremde Schrift, Tausenderpunkt, Zählung ohne Grammatikfehler), Raten aus der Liste, Musterschreiben, Pfändung Lohn mit Zurück, Haushaltsplan, Ausziehen, Vorgangswechsel ohne Reste, Sprachwechsel im Formular, Suche; Start und Pflege: Bereiche nicht im Paket (Kachel, Adresse, Suche, kein Hinweis „Behalten/Löschen“; David 13.12.2026)",
+   "herkunft": "Prüfkette Ordner/Profi/Geld 13.12.2026 (Funde: Zurück im Krisen-Check verließ den Check, „1 offene Forderungen“, Du-Form in Pflege über die Suche)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-geld.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "qt-zufallsreisen",
+   "bereich": "Bedienung",
+   "pruefung": "Zufallsreisen mit Prüfregeln: die App wird tausendfach zufällig, aber nachstellbar bedient (Knöpfe, Felder, Sprache mitten im Ablauf inkl. Arabisch, Zurück, Vorgang anlegen/wechseln/kopieren/löschen mit Rückgängig, Beratungsmodus, App-PIN, Einfache Sprache, große Schrift, Neustart); nach jedem Schritt: keine Skriptfehler, keine Daten verloren, nichts aus einem anderen Vorgang sichtbar, keine Textschlüssel oder deutschen Reste in anderer Sprache, überall ein Weg zurück, keine leere Seite",
+   "herkunft": "Qualitätstor Punkt 9 (CLAUDE.md, David 13.12.2026); Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); sonntags groß in mutation-ablaeufe.yml",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-zufallsreisen.js",
+    "workflow:mutation-ablaeufe.yml#zufallsreisen-gross"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "qt-grundregeln",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Grundregeln über Zufallsfälle: Ergebnis (Leistung, Einstufung, Beträge) in jeder Sprache gleich; ganzer Vorgang durch die Weitergabe hin und zurück unverändert; Bescheid = eigene Rechnung ergibt nie eine Abweichung, ein gekürzter Betrag immer eine; jeder Widerspruch hat Bescheiddatum, Empfänger, Absender, Datum und nie eine leere Begründungsliste",
+   "herkunft": "Qualitätstor (CLAUDE.md, „Prozessketten statt nur Bausteine“, David 13.12.2026); Regeltests bei jeder Änderung (test/listen/regeln.txt); sonntags groß in mutation-ablaeufe.yml. Teil (c) Bescheid-Prüfung scharf seit dem Merge von claude/kette-bescheid",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-grundregeln.js",
+    "workflow:mutation-ablaeufe.yml#grundregeln-gross"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
+    "pflege"
+   ],
+   "turnus": "jede Änderung, sonntags",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "qt-mutation-ablaeufe",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden (Ziel über 90 %)",
+   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "workflow:mutation-ablaeufe.yml#mutation"
+   ],
+   "fassungen": [
+    "voll",
+    "start",
+    "pflege"
+   ],
+   "turnus": "sonntags",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Messung läuft automatisch (Issue pruefung-mutation-ablaeufe bei Quote unter 90 %). Überlebende Fehler in neue Ablauf-Tests umsetzen (oder als gleichwertig begründen) macht Claude."
+  },
+  {
+   "id": "pf-kette-rest",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Pflegebrief: Kopf eines neuen Briefs ohne Pflegekasse/Versichertennummer/Datum – ungeprüfte Reste des vorigen Briefs werden geleert, selbst eingetragene Werte bleiben und stehen im Schreiben (Start) Dazu: Pflege-Widerspruch (Profi) beantragt erneute Begutachtung, keinen Antrag „in richtiger Höhe“ [kette-pflege-antrag].",
+   "herkunft": "Mutationstest Abläufe 13.12.2026 (Überlebender vorschau.js „Rest eines früheren Briefs“); dabei Fund: Pflegekasse/Versichertennummer des vorigen Briefs blieben im Schreiben (behoben in erweiterungen/vorschau.js, Merker vor erkFertig)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-rest",
+    "test/test-kette-pflege.js#kette-pflege-antrag"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Entscheidung David 13.12.2026 (Ansicht für Ratsuchende)",
+   "id": "ui-ansicht-ratsuchende",
+   "bereich": "Bedienung",
+   "pruefung": "Ohne gültige Profi-Lizenz nichts für Berater sichtbar oder erreichbar (Regler, Zeile „Für Fachkräfte“, Suche, Adresse, Tastatur, Ordner-Hinweise), gespeicherter Beratungsmodus aus; kleiner Link „Lizenz einlesen“ in „Über die App“; mit Lizenz Zeile und Regler, entfernen/abgelaufen/fremd → aus; kein Anfrage-Link; „Mein Ordner“ in allen Fassungen, ein Vorgang ohne Liste; Sprache nur in den Einstellungen und über die Suche; SoLo Pflege & Rente ohne Beratungsmodus: auch mit gespeicherter oder eingelesener Lizenz nichts für Berater (Fehlerart „Berater-Inhalte in Pflege“)",
+   "test": [
+    "test/test-ansicht-ratsuchende.js#ansicht-rs"
+   ]
+  },
+  {
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1,
+   "herkunft": "Entscheidung David 13.12.2026 (Ansicht für Ratsuchende, Ergänzung)",
+   "id": "ui-ansicht-rs-knopf",
+   "bereich": "Bedienung",
+   "pruefung": "Knopf „Ansicht für Ratsuchende zeigen“: nichts für Berater sichtbar, keine Namen anderer Vorgänge, bleibt nach Neustart; Rückweg „Zurück zur Beratungsansicht“ mit PIN (falsche PIN bleibt); Band „Beratungsmodus · Stelle“ und Hilfe für Fachkräfte nur im Beratungsmodus mit Lizenz",
+   "test": [
+    "test/test-ansicht-ratsuchende.js#ansicht-rs-knopf"
+   ]
+  },
+  {
+   "id": "be-ohne-geld",
+   "bereich": "Bedienung",
+   "pruefung": "„Geld und Schulden“ und „Ich ziehe aus“ komplett raus aus Start und SoLo Pflege & Rente: Module und Texte nicht im Paket, keine Kachel/Link/Knopf auf allen Seiten (Start, Ergebnis, jede Brief-Kachel, Pflege-Seiten senRender, Mein Ordner auch mit alten Daten, Einstellungen, Hilfe), Suche (de, ar, tr, uk, Alltagswörter) ohne Treffer, Inkasso/Mahnbescheid → „Anderer Brief“, Adressen → Startseite, Löschliste ohne die Bereiche, kein Hinweis „Behalten/Löschen“; Vollversion unverändert",
+   "herkunft": "Entscheidung David 13.12.2026 („Komplett raus. Da wurde noch nichts gespeichert.“); Fund: Pflege-Suche „Schulden“ führte zu „Beratungsstelle finden“, Pfändungsrechner über „Anderer Brief“ erreichbar",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-ohne-geld.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-kette-start",
+   "bereich": "Bedienung",
+   "pruefung": "Prozessketten der Start-Version am Stück, mit eingebauten Fehlern und Gegenprobe: Brief als Foto (Texterkennung lädt nicht, unscharfes Foto, lesbares Foto → Werte prüfen → erst nach Bestätigung rechnen), Einfache Sprache und Kurzer Check (Teilen, Kopieren, Kopieren scheitert → Text zum Markieren, Antragsmappe), Meine Anträge → Untätigkeit (Wohngeld 3 Monate, Verwaltungsgericht; vorher keine Warnung) → Sachstandsanfrage, Alles löschen (Nein/Ja/Neuladen), Weitergabe-Code ändern (alter QR-Code und alter Code ungültig), Frist merken mit Datumsfeldern, Berater „Alles auf einer Seite“ (Mietstufe ändern, bekommt schon Wohngeld/Kinderzuschlag, Netto-Helfer Person 2, Zum Ergebnis, Empfänger ändern/zurück, Hell/Dunkel)",
+   "herkunft": "Qualitätstor Punkt 1 und 2 (David 13.12.2026), Landkarte Start zu 100 %; CLAUDE.md „Prozessketten statt nur Bausteine“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-start.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-brief-felder",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Jedes Eingabefeld der Bescheid-Prüfungen (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag, Nebenkosten) einzeln geändert: Vergleichstabelle bzw. Befunde und Schreiben der App = Rechenmodule in Node (Fehlerart „Feld ohne Wirkung oder falsch verdrahtet“); Absender oben im Schreiben, Text kopieren = Schreiben, Liste für die Beratung (privat), Stellungnahme Kostensenkung mit eigener Bearbeitung kopieren; Gegenprobe Bescheid passt → kein Grund",
+   "herkunft": "Qualitätstor Punkt 1 (David 13.12.2026): 58 Felder in „Brief prüfen“ ohne Test in der Landkarte",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-brief-felder.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-start-ablaeufe",
+   "bereich": "Bedienung",
+   "pruefung": "Ablauf-Tests laufen zusätzlich für die Start-Version (Zeilen „node test/… start“ in test/listen/oberflaeche.txt, SOLO_DATEI/UMFANG=start in package.json): Pflege-Startkachel, Suche (Geld-Ziele in Start nicht erreichbar, Gegenprobe [suche-start]), Für Klient zusammenstellen, Gesprächsansicht, Weitergabe an Ratsuchende, Sicherheit, Fristen, kleine Handys (320 px, 200 %), Store-App ohne Netz ([app-start]: Foto vom Brief, Karte Antragsformular statt Formular-Scan), Mein Ordner als Berater und PIN privat ([kette-ordner-start]). Hier verankert die neuen Teile: Pflege-Kette mit Haken Stuhlinkontinenz (4.12 zählt nur mit Haken, kein erfundener Grund) und PIN-Rückweg über den Knopf (gesperrt während der Prüfung)",
+   "herkunft": "Qualitätstor Punkt 1 und 2 (David 13.12.2026): Abläufe der Start-Version vorher 5 von 21 mit Test am Stück",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-stuhl",
+    "test/test-ansicht-ratsuchende.js#rs-pin-knopf"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung",
+   "hinweis": "Die Start-Läufe der übrigen Dateien stehen in deren eigenen Einträgen (eine Datei genau einmal); tools/landkarte.js prüft, dass sie für Start wirklich laufen (START_SCHALTER)."
+  },
+  {
+   "id": "ds-ansicht-rs-leck",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Ansicht für Ratsuchende: nirgends Name oder Daten eines anderen Vorgangs (Frist-Hinweis auch nach Neustart, alle Seiten mit ganzem DOM-Text und Attributen, Suche), kein Weg in einen anderen Vorgang; Rückweg ohne Verlust; Gegenprobe im Beratungsmodus",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ansicht-rs-leck.js#ansicht-rs-leck"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-ansicht-rs-sicher",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Ansicht für Ratsuchende: keine PIN setzen/ändern/ausschalten, kein automatisches oder sonstiges Löschen, kein Empfang; „Jetzt sperren“ bleibt; Rückfrage „Alles löschen“ nennt eine gespeicherte Lizenz (auch abgelaufen); Sperrbildschirm ohne „PIN vergessen → Alles löschen“, kein Erinnerungs-Schalter, „Öffnen mit“ meldet kurz statt still zu verwerfen (zweite Prüfrunde 13.12.2026); Sperrbildschirm-Hinweis „Gerät gehört der Beratungsstelle“, Hilfe für Fachkräfte zu „PIN vergessen“",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ansicht-rs-leck.js#ansicht-rs-sicher"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-wg-p-schreiben",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe beider Richtungen: ohne „Name und Anschrift“ keine Widersprüche (Haken sichtbar gekoppelt, Hinweis, vorgangBauen sichert ab)",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-teile.js#wg-p-schreiben"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-wg-unsichtbar",
+   "bereich": "Bedienung",
+   "pruefung": "Start übernimmt beim Empfang keine Teile, die es nicht zeigt (Vorschau nennt sie „wird nicht übernommen“), und bietet im Rückweg nie Haken dafür an",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-weitergabe-teile.js#wg-unsichtbar"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-schreiben-wechsel",
+   "bereich": "Bedienung",
+   "pruefung": "Widerspruch und sofortiger Vorgangswechsel: Text bleibt im bisherigen Vorgang, nicht im neuen (Datenverlust/Vermischung)",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-teile.js#schreiben-wechsel"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "te-code-hinter-kommentar",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Fehlerart Zusammenführungs-Umbruch: kein Code hinter //-Kommentaren in ausgeliefertem Code",
+   "herkunft": "Prüfer-Fund 13.12.2026 (Sammelstand Weitergabe/Ansicht für Ratsuchende)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-code-hinter-kommentar.js#code-hinter-kommentar"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-ansicht-rs-zustand",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Ansicht für Ratsuchende endet nur über den Rückweg mit PIN: Zustandstabelle (Hintergrund/Vordergrund, Sprachwechsel, Uhr zurück, Lizenz entfernt/abgelaufen, Neustart mit Sperrbildschirm, Empfang); kein Aufblitzen fremder Vorgänge beim Start (auch asynchroner App-Speicher); ohne Lizenz führt der Rückweg in die Privatansicht",
+   "herkunft": "Zweite Prüfrunde 13.12.2026 (Sperrschicht rsSicht)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ansicht-rs-leck.js#ansicht-rs-zustand"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-kette-einkommen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Einkommensart aus dem Check fehlt in der Bescheid-Prüfung“: jede Einkommensart (erstes und zweites Einkommen) kommt in Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld und Kinderzuschlag an oder ist bewusst nicht anrechenbar; ohne Brutto „Es fehlen noch“ statt still fehlend",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-einkommen"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-wg-wfbm",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld: Werkstatt-Lohn (WfbM) 0 % Pauschalabzug (§ 16 WoGG, WoGVwV Nr. 16.12 Abs. 3); korrekter Bescheid → kein „zu wenig“",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-einkommen-wfbm"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-wg-minijob",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld: Lohn bis zur Minijob-Grenze 0 % Pauschalabzug, darüber 30 %; Grenze aus src/rules.js",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-einkommen-mini"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-wg-krankengeld",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld: Krankengeld übernommen, 10 % vorbelegt, 20 % ebenfalls passend, Hinweis; ohne Brutto keine erfundene Zahl",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-einkommen-kg"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-summe-luecke",
+   "bereich": "Pflege",
+   "pruefung": "Pflege-Widerspruch: Satz zur abweichenden Gesamtpunktzahl nur bei vollständigen, bestätigten Einzelbewertungen, als eigene Rechnung mit Bitte um Erläuterung (Fehlerart erfundener Grund)",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-summe-luecke"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rt-rechtssaetze-1312",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Rechtssätze nach Fable 13.12.2026: § 35 Abs. 2 und 3 SGB XII, § 9 WoGG (kalte Nebenkosten), Frist vorbei „nach dieser Rechnung“ in allen Sprachen, Datenschutz (Weitergabe, Vertretung, Beratungsstelle erklärt selbst, Pflege ohne Beratungsmodus)",
+   "herkunft": "Fable-Rechtsprüfung 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechtssaetze-1312.js#recht-gsa-35",
+    "test/test-rechtssaetze-1312.js#recht-wg-9",
+    "test/test-rechtssaetze-1312.js#recht-frist-vorbei",
+    "test/test-rechtssaetze-1312.js#recht-datenschutz"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rv-lizenz-verwaltung",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Lizenzverwaltung Weg A: tools/lizenz.js stellt aus (Nummer automatisch), verlängert (gleiche Nummer), sperrt; Liste als CSV außerhalb des Repos mit „liste“ und „bald“ (30 Tage); ohne Schlüssel klare Meldung; privater Schlüssel nie in Ausgabe/Datei, Schlüssel/Liste/Lizenzdateien nie im Projektordner. Sperrliste (nur Nummern) wirkt mit jedem Update: App lehnt gesperrte Lizenz beim Einlesen und beim Start ab. Erinnerung „Ihre Lizenz läuft am … ab.“ im Band ab 30 Tagen vor Ablauf.",
+   "herkunft": "Entscheidung David 13.12.2026 (Lizenzverwaltung Weg A)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-lizenz-verwaltung.js#lizenz-verw",
+    "test/test-lizenz-verwaltung.js#lizenz-verw-sperre",
+    "test/test-lizenz-verwaltung.js#lizenz-verw-erinnerung"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-ansicht-rs-pin",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "PIN-Pflicht bei mehreren Vorgängen: Ansicht für Ratsuchende nur mit PIN (Knopf führt zum PIN-Festlegen, danach an); Rückweg nie ohne PIN auf allen Wegen; ein Vorgang ohne PIN; ehrliche Erklärung",
+   "herkunft": "Dritte Prüfrunde 13.12.2026; Entscheidung David 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ansicht-rs-leck.js#ansicht-rs-pin"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-pin-pruefen-zaehler",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Rückweg-PIN: Fehlversuchszähler und Wartezeit wie beim Entsperren, auch über Neustart; Sperrbildschirm in der Ansicht mit Rückgabe-Hinweis",
+   "herkunft": "Dritte Prüfrunde 13.12.2026; Entscheidung David 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ansicht-rs-leck.js#pin-pruefen-zaehler"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-elterngeld-frei",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Elterngeld-Freibetrag“ (§ 10 Abs. 5 BEEG) in Grundsicherungsgeld, Grundsicherung im Alter, Kinderzuschlag; offen → nur „möglich“; Wohngeld eigene Regel; zwei Beträge einer Person zusammen",
+   "herkunft": "Fable-Nachprüfung / dritte Prüfrunde 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-elterngeld"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-leeres-feld",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „leeres Feld als 0“ in allen Bescheid-Prüfungen: keine erfundene Abweichung „Im Bescheid: 0,00 €“, Gegenprobe ohne Bescheidwerte",
+   "herkunft": "Fable-Nachprüfung / dritte Prüfrunde 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-leer"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-stille-luecke",
+   "bereich": "Pflege",
+   "pruefung": "Fehlerart „Rechnen mit stiller Lücke“ beim Einlesen und bei Handeingabe: kein Ergebnis, keine Modultabelle, keine Gründe, fristwahrend",
+   "herkunft": "Fable-Nachprüfung / dritte Prüfrunde 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-stille-luecke"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-vor-nein-null",
+   "bereich": "Pflege",
+   "pruefung": "Fehlerart „Sackgasse in der Prozesskette“: Einschätzung mit Vorfrage „Nein“ → „Höherstufung beantragen“ übergibt jede Bewertung des Bereichs als „selbständig“ (0), nie leer; die Gutachten-Prüfung zeigt den Vergleich statt „Es fehlen noch Bewertungen“ (Ablauf am Stück: e2e-pflege, pf-browser; WebKit/Firefox: be-engines)",
+   "herkunft": "Rote CI/Browser-Technik 14.12.2026 (e2e-pflege #pf-vergleich)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pflege.js#kette-pflege-vor-nein"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-datenschutz-technik",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Datenschutz-Satz gegen den Code: Android-Sicherung aus, iOS-Backup-Ausschluss, keine Netzaufrufe ohne eigene Aktion",
+   "herkunft": "Fable-Nachprüfung / dritte Prüfrunde 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechtssaetze-1312.js#recht-datenschutz-technik",
+    "test/test-kette-einkommen.js#recht-datenschutz-netz"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-statistik",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Statistik ohne Namen (Monatssummen) für Beratungsstellen: nur Monatssummen fester Codes, nie Namen/Beträge/PLZ/Freitext/Uhrzeit; aus = zählt nicht; unter-3-Regel; CSV ohne Formel-Injektion; böse Statistik-Dateien abgelehnt; Zusammenzählen; Löschen eines Vorgangs ändert nichts, „Alles löschen“ löscht sie; mit PIN verschlüsselt",
+   "herkunft": "Entscheidung David 13.12.2026 (Konzept 2a)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-statistik.js#statistik"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-statistik-ablauf",
+   "bereich": "Bedienung",
+   "pruefung": "Statistik als Prozesskette in der App (Vorgang → Check → Briefart → Antrag → Widerspruch → Weitergabe aus/ein); ohne Lizenz und in der Ansicht für Ratsuchende unsichtbar und ohne Zählung; Export, Einlesen, Zurücksetzen, Alles löschen",
+   "herkunft": "Entscheidung David 13.12.2026 (Konzept 2a)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-statistik-dom.js#statistik-dom"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ausfuellhilfe",
+   "bereich": "Bedienung",
+   "pruefung": "Ausfüllhilfe für die 5 häufigsten Anträge (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Pflegegrad, Grundsicherung im Alter) in SoLo Start: Inhalte mit Quelle und Stand je Frage, Werte nur aus dem Check (nichts erfunden), Kette Check → Antragsmappe → Ausfüllhilfe → zurück zur Mappe ohne Datenverlust, geänderte Werte erscheinen neu, ohne Lizenz sichtbar und ohne Berater-Inhalte [ansicht-rs]; Laden erst bei Bedarf (CSP über Prüfsumme); „PDF direkt ausfüllen“ nicht enthalten",
+   "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update, in SoLo Start an)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ausfuellhilfe.js",
+    "test/test-ausfuellhilfe-dom.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-sprachen",
+   "bereich": "Sprachen",
+   "pruefung": "Ausfüllhilfe in 12 Sprachen (src/lang/ausfuellhilfe): jeder Schlüssel übersetzt, Zahlen, Paragrafen, Platzhalter und Vordruck-Kürzel wie im Deutschen, höfliche Anrede in Persisch/Dari/Paschtu, deutscher Stand (_de-stand.json) erkennt geänderte Texte",
+   "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-ausfuellhilfe-sprachen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ko-kontoauszug",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Werte vom Kontoauszug übernehmen (SoLo Start): Erkennung von Lohn/Gehalt, Rente, Kindergeld, Unterhalt, Arbeitslosengeld, Miete/Nebenkosten, Heizung (Strom nur Hinweis); jede Zeile mit Herkunft „Vom Kontoauszug: Buchung am …“, nichts vorab angehakt, unsichere Werte markiert; IBAN/Kontonummern maskiert; Auszug und Buchungstexte nie gespeichert; Art.-9-Buchungen (Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben) nie angezeigt/gespeichert [kto-art9]; Rückbuchungen zählen nicht [kto-rueck]; zwei Mieten mit Hinweis [kto-zwei]; ohne Lizenz sichtbar",
+   "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update, in SoLo Start an; Art. 9 und Herkunft neu)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kontoauszug.js",
+    "test/test-kontoauszug-dom.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ko-kette",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Prozesskette Kontoauszug → Leistungs-Check → Ergebnis mit eingebauten Fehlern (zwei Mieten, Rücklastschrift, Steuererstattung statt Lohn, zweideutige Agentur-für-Arbeit-Buchung, Rückzahlung, Nachzahlung, Art.-9-Buchungen) und Gegenprobe ohne Fehler (kein Hinweis erfunden, Ergebnis gleich wie bei selbst eingetragenen Werten); danach nichts vom vorigen Auszug sichtbar, nichts gespeichert, Weg zurück",
+   "herkunft": "Vorgabe David 13.12.2026 (Prozessketten)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-kontoauszug.js#kette-kontoauszug",
+    "test/test-kette-kontoauszug.js#kette-kontoauszug-zwei",
+    "test/test-kette-kontoauszug.js#kette-kontoauszug-rueck",
+    "test/test-kette-kontoauszug.js#kette-kontoauszug-falsch",
+    "test/test-kette-kontoauszug.js#kette-kontoauszug-art9"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ko-sprachen",
+   "bereich": "Sprachen",
+   "pruefung": "Kontoauszug in 12 Sprachen (src/lang/kontoauszug): jeder Schlüssel übersetzt, Zahlen und Platzhalter wie im Deutschen, deutscher Stand (_de-stand.json) erkennt geänderte Texte",
+   "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kontoauszug-sprachen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pw-web-app",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Installierbare Web-App (PWA) für PC und Tablet, nur SoLo Start, nicht veröffentlicht: Manifest gültig, CSP ohne unsafe-inline, Service Worker speichert zur Laufzeit nichts und greift nur bei eigenen App-Dateien ein, nur im Browser angemeldet (nicht in der Store-App, nicht aus Dateien); im echten Browser offline: App, Leistungs-Check mit Kontoauszug und Ausfüllhilfe laufen ohne Netz, keine Anfrage an andere Adressen, neue Fassung mit Hinweis",
+   "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-pwa.js",
+    "test/e2e-pwa.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-statistik-merker",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Statistik: Leistung je Vorgang und Monat einmal (Merker als Prüfsumme, verfällt mit dem Monat)",
+   "herkunft": "Opus-Prüfer und Fable 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-statistik.js#stat-merker"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-statistik-rueckrechnung",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Statistik: keine Rückrechnung unterdrückter Werte aus Jahressummen (mindestens …)",
+   "herkunft": "Opus-Prüfer und Fable 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-statistik.js#stat-rueckrechnung"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-statistik-aus",
+   "bereich": "Bedienung",
+   "pruefung": "Statistik: Ausschalten zählt den laufenden Check noch, danach nichts",
+   "herkunft": "Opus-Prüfer und Fable 13.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-statistik-dom.js#stat-aus-abschluss"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-alter-mehrdeutig",
+   "bereich": "Pflege",
+   "pruefung": "Fehlerart „Alter widersprüchlich/mehrdeutig“: Rechnung, Pflege-Einschätzung und Gutachten-Eingabe; offen → beide Pflegegrade „möglich“; Altersgruppen im Check widerspruchsfrei",
+   "herkunft": "Opus-Prüfung / Fable-Fund 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pflege-alter.js#pflege-alter",
+    "test/test-pflege-alter.js#pflege-alter-ui",
+    "test/test-pflege-alter.js#alter-check"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-wg-minijob-werbung",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld: keine Werbungskosten-Pauschale bei pauschal besteuertem Minijob (§ 14 Abs. 1 Satz 3 WoGG), Nachrechnung und Gegenprobe",
+   "herkunft": "Opus-Prüfung / Fable-Fund 13.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechtssaetze-1312.js#recht-wg-minijob-werbung"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "bl-blaetter-vorgang",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Offene Blätter beim Vorgangswechsel: Kontoauszug, Ausfüllhilfe, Antragsmappe, Suche, Hilfe × Vorgang wechseln, neuer Vorgang, „Mein Ordner“, Angaben löschen, alles löschen, Sperre → Blatt zu, kein Inhalt des vorigen Vorgangs, keine Meldung „Werte übernommen“; zweite Sicherung: Kontoauszug übernimmt nie in einen anderen Vorgang, Ausfüllhilfe zeichnet dort nicht neu; blaetterZu() kennt alle Blätter (auch Schulden-Druckblatt und Berater-Startseite „Fälle“: Suche/Formular „Neuer Fall“), läuft auch bei Sperre und Ansicht für Ratsuchende; Quelltext-Suche: jede Stelle, die ein Blatt öffnet (#app Klasse pm), braucht ihr Gegenstück in blaetterZu(), sonst rot",
+   "herkunft": "Opus-Prüfer 13.12.2026 (Funde 1, 2, 5; ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-blaetter-vorgang.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pp-hk-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "„Brief prüfen“: Knopf „Bitte prüfen“, „Wert ändern“, „Im Brief gelesen:“ und Hinweise zu unsicher gelesenen Werten in der App-Sprache (pp.hk.*, 13 Sprachen + Einfache Sprache), kein fester deutscher Text in herkunftZeigen",
+   "herkunft": "Opus-Prüfer 13.12.2026 (Fund 9)",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-vorschau-sprache.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-recht-1312",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Rechtssätze der Ausfüllhilfe in Deutsch, Einfacher Sprache und 12 Sprachen: Vollmacht (kein „gilt als nicht gestellt“), Unterschrift unter/ab 15, Wohngeld ab Monat der Antragstellung, Grundsicherung im Alter: Neuprüfung mit aktuellen Nachweisen (kein „neuer Antrag“)",
+   "herkunft": "Fable-Prüfung Ausfüllhilfe 13.12.2026 (gelb)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ausfuellhilfe-recht.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "bw-faelle-start",
+   "bereich": "Bedienung",
+   "pruefung": "Berater-Startseite „Fälle“ (nur Lizenz + Beratungsmodus, nie Ansicht für Ratsuchende): 0/1/50 Fälle, Sortierung nach nächster Frist, 20 Zeilen + „Weitere anzeigen“, Suche, Status aus „Meine Anträge“ (ohne Antrag „Neu“, nichts erfunden), gesperrter Fall „erst entsperren“, „nur Kürzel“; Kette „Von Ratsuchenden bekommen → neuer Fall → Brief einlesen → Frist → Zeile rutscht nach oben“; Kurzzugriffe, Menü „Hilfe“, Hinweis im Kopf; Datenschutz zusätzlich in [ansicht-rs]/[ansicht-rs-leck]; Name der Fall-Knöpfe = sichtbarer Text („Fall öffnen:“ nur für Bildschirmleser, kein aria-label, Fehlerart label-content-name-mismatch, [bw-faelle-name], Prüfbibliothek 14.12.2026)",
+   "herkunft": "Entwurf Berater-Startseite 13.12.2026, freigegeben von David mit Änderungen (heller Hinweis statt Balken, PC ohne Leiste unten, zentrierte Startseite)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-berater-faelle.js#bw-faelle"
+   ],
+   "fassungen": [
+    "start"
    ],
    "stufe": 1,
    "wer": [

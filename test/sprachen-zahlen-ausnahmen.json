@@ -12,7 +12,11 @@
   "t.srente.allg": "2 35 5 50",
   "t.kindergeld.familiengeld": "2024 2025 3 3",
   "sp.schulden.miete": "2 2 569",
-  "schritte/sf.h.ausbildung": "10"
+  "schritte/sf.h.ausbildung": "10",
+  "faelle/bw.anz1": "1",
+  "faelle/bw.bald1": "1 7",
+  "faelle/bw.f.in1": "1",
+  "faelle/bw.f.vorbei1": "1"
  },
  "en": {
   "s.kindergeld.tip": "6"

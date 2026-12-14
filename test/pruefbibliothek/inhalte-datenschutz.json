@@ -13,11 +13,11 @@
     { "id": "suche", "verarbeitung": "Suchlink (DuckDuckGo)", "code": "duckduckgo", "text": "DuckDuckGo" },
     { "id": "pdf", "verarbeitung": "PDF lesen und erzeugen", "code": "getDocument\\(|pdf-lib|PDFDocument", "text": "PDF" },
     { "id": "qr", "verarbeitung": "QR-Code", "code": "qrcode", "text": "QR" },
-    { "id": "csv", "verarbeitung": "CSV-Ausgabe (Haushaltsplan, Schulden)", "code": "text/csv", "text": "CSV|Tabelle",
-      "nichtFassung": { "pflege": { "grund": "In SoLo Pflege & Rente nicht erreichbar: Haushaltsplan nicht im Paket (scripts/build.js ohne: haushalt), Kachel „Geld“ ausgeblendet, Suche nur „Beratungsstelle finden“ (varZiel), Schulden-Liste wird beim Import nicht übernommen", "datei": "src/app.js", "beleg": "if \\(id === 'geld' \\|\\| /\\^g-/\\.test\\(id\\)\\) return id === 'g-finden';" } } },
+    { "id": "csv", "verarbeitung": "CSV-Ausgabe (Haushaltsplan, Schulden, anonyme Statistik für Beratungsstellen)", "code": "text/csv", "text": "CSV|Tabelle",
+      "nichtFassung": { "pflege": { "grund": "In SoLo Pflege & Rente nicht erreichbar: Haushaltsplan und Schulden-Liste nicht im Paket (scripts/build.js ohne: haushalt, schulden, geld); die anonyme Statistik (src/statistik.js) zählt und exportiert nur im Beratungsmodus, den es dort nicht gibt (statDarf mit !VAR_PFLEGE, Entscheidung David 13.12.2026). Der frühere Beleg (Suchziel „geld“) war veraltet und ist mit der Statistik ersetzt (13.12.2026)", "datei": "src/app.js", "beleg": "function statDarf\\(\\) \\{ return !VAR_PFLEGE" } } },
     { "id": "drucken", "verarbeitung": "Drucken", "code": "window\\.print\\(|\\bprint\\(\\)", "text": "[Dd]ruck" },
     { "id": "lizenz", "verarbeitung": "Profi-Lizenz (Datei, auf dem Gerät gespeichert)", "code": "lotse\\.profi", "text": "Lizenz",
-      "nichtFassung": { "pflege": { "grund": "In SoLo Pflege & Rente kein Feld „Profi-Lizenz“ (PR #334, Test test/test-vertriebsreife-app.js [vr-pflege-lizenz])", "datei": "test/test-vertriebsreife-app.js", "beleg": "\\[vr-pflege-lizenz\\] Feld „Profi-Lizenz“ ausgeblendet" } } },
+      "nichtFassung": { "pflege": { "grund": "SoLo Pflege & Rente nimmt keine Profi-Lizenz an (Entscheidung David 13.12.2026, Test test/test-vertriebsreife-app.js [vr-pflege-lizenz])", "datei": "test/test-vertriebsreife-app.js", "beleg": "\\[vr-pflege-lizenz\\] Keine Profi-Lizenz in Pflege" } } },
     { "id": "mail", "verarbeitung": "E-Mail-Entwurf (Rückmeldung, Fehler melden)", "code": "mailto:", "text": "E-Mail-Programm|E-Mail-Entwurf|Rückmeldung" },
     { "id": "solodatei", "verarbeitung": "SoLo-Datei (.solo) speichern/öffnen", "code": "\\.solo['\"]", "text": "SoLo-Datei|\\.solo" }
   ]

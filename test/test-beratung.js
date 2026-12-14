@@ -4,7 +4,12 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const I18N = require('../dist/i18n.js');
 const Fmt = require('../src/fmt.js');
-const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const { testLizenzen, webcrypto } = require('./profi-testlizenz.js');
+const ROH = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+(async () => {
+// Beratungsmodus nur mit gültiger Profi-Lizenz (Entscheidung David 13.12.2026): Testlizenz (test/profi-testlizenz.js), eingelesen über #plCode/#plEinlesen
+const T = await testLizenzen();
+const html = T.html(ROH);
 const errors = [];
 const store = {};
 let gedruckt = 0;
@@ -15,6 +20,7 @@ const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><
     w.HTMLElement.prototype.scrollIntoView = function () {};
     w.scrollTo = function () {};
     w.print = function () { gedruckt++; };
+    Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
     Object.defineProperty(w.navigator, 'languages', { value: ['de-DE', 'de'], configurable: true });
     Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } }, configurable: true });
   }
@@ -45,11 +51,12 @@ check('Kein Paragraf in einem Sprachtext außerhalb von Klammern (sonst bliebe e
 }
 
 // ---------- Leiste unten und Einstellungen (kurze Liste, Unterseiten, Schalter) ----------
-const navB = () => [...d.querySelectorAll('#appnav button')];
+const navB = () => [...d.querySelectorAll('#appnav button[data-ansicht]')]; // dazu nur „Hilfe“ (#navHilfe), sichtbar allein im Menü links (PC, Beratungsmodus)
 const navAkt = () => (d.querySelector('#appnav button[aria-current="page"]') || {}).getAttribute?.('data-ansicht');
-check('[navigation] Leiste: drei Punkte Start | Mein Ordner | Einstellungen, beschriftet', navB().map((x) => x.getAttribute('data-ansicht')).join() === 'start,ordner,einst' && navB().map((x) => x.textContent).join('|') === 'Start|Mein Ordner|Einstellungen');
+check('[navigation] Leiste: drei Punkte Start | Mein Ordner | Einstellungen, beschriftet', navB().map((x) => x.getAttribute('data-ansicht')).join() === 'start,ordner,einst' && navB().map((x) => x.textContent).join('|') === 'Start|Mein Ordner|Einstellungen' && [...d.querySelectorAll('#appnav button')].length === 4 && d.querySelector('#appnav button:not([data-ansicht])') === d.getElementById('navHilfe'));
 d.querySelector('#appnav [data-ansicht="einst"]').click();
 const zeilenE = [...d.querySelectorAll('#einstListe .zeile')];
+check('Einstellungen ohne Profi-Lizenz: vier sichtbare Zeilen, „Für Fachkräfte“ ausgeblendet ([ansicht-rs])', zeilenE.filter((z) => !z.closest('[hidden]')).map((z) => z.getAttribute('data-seite')).join() === 'anzeige,erinnern,sicher,about');
 check('Einstellungen: fünf Zeilen (Anzeige und Sprache, Erinnerungen, Sicherheit und Daten, Für Fachkräfte, Über die App), Leiste markiert Einstellungen', zeilenE.map((z) => z.getAttribute('data-seite')).join() === 'anzeige,erinnern,sicher,fach,about' && zeilenE.map((z) => z.querySelector('b').textContent).join('|') === [I18N.de['set.anzeige.h'], I18N.de['set.erinnern.h'], I18N.de['set.sicher.h'], I18N.de['set.fach.h'], I18N.de['set.about.h']].join('|') && navAkt() === 'einst');
 check('Einstellungen: jede Zeile mit einer Zeile Status (Sprache, PIN, Beratungsmodus, Version)', /Deutsch/.test($('stAnzeige').textContent) && $('stSicher').textContent === I18N.de['set.sicher.t'] + ' · ' + I18N.de['set.sicher.loeschen'] && $('stFach').textContent === 'Beratungsmodus: Aus' && /^Version \d/.test($('stAbout').textContent));
 check('Einstellungen: kein Kopftext, keine Reiter, kein Kurzer Check, kein „Alle Angaben löschen“ ganz unten', w.getComputedStyle(d.querySelector('header.top')).position === 'absolute' && !$('tab-info') && !d.querySelector('#v-einst [role="tablist"]') && !$('einfachBtn').closest('#v-einst'));
@@ -71,14 +78,28 @@ $('es-anzeige').querySelector('.us-zurueck').click();
 check('„← Zurück“ führt zur Liste, Fokus auf der Zeile', !$('einstListe').hidden && $('es-anzeige').hidden && d.activeElement === zeilenE[0]);
 zeilenE[1].click();
 check('Sicherheit und Daten: zwei Löschen-Zeilen (nur dieser Vorgang, alles auf dem Gerät)', /löschen/.test($('clear2').querySelector('b').textContent) && $('vgAlle').querySelector('b').textContent === I18N.de['l.alle'] && $('loeschListe').children.length === 2);
+// „Nur diesen Vorgang löschen“: Zeile mit Kurztext, Rückfrage mit der genauen Liste – ohne den Kurztext zu wiederholen.
+// „Alles auf diesem Gerät löschen“ ist seit 13.12.2026 bewusst anders: Die Rückfrage nennt alles, was weg ist, samt gespeicherter Lizenz
+// (Prüfer-Fund, test/test-ansicht-rs-leck.js [ansicht-rs-sicher]); dort steht derselbe Text in Zeile und Rückfrage, geprüft wird nur, dass sie alles nennt.
+$('clear2').click();
+check('Löschen-Rückfrage (ein Vorgang) wiederholt den Text der Zeile nicht', !!$('loeschFrage') && !$('loeschFrage').textContent.includes($('clear2').querySelector('.zeile-st').textContent));
+$('loeschNein').click();
 $('vgAlle').click();
-check('Löschen-Rückfrage wiederholt den Text der Zeile nicht', !!$('loeschFrage') && !$('loeschFrage').textContent.includes($('vgAlle').querySelector('.zeile-st').textContent));
+check('Löschen-Rückfrage (alles) nennt, was weg ist', !!$('loeschFrage') && $('loeschFrage').textContent.includes(I18N.de['l.alleWas']));
 $('loeschNein').click();
 check('„So rechnet der Check“: je Leistung ein Aufklapper statt einer langen Tabelle', d.querySelectorAll('#es-about .regel-liste details').length > 10 && !d.querySelector('#es-about .rules table'));
 check('„Mehr dazu“ sagt, worum es geht (PIN)', /PIN/.test(d.querySelector('#setSicher .set-mehr summary').textContent));
 d.querySelector('#appnav [data-ansicht="einst"]').click();
 check('Leiste „Einstellungen“ führt aus der Unterseite zur Liste', !$('einstListe').hidden && $('es-sicher').hidden);
-zeilenE[2].click();
+// Testlizenz einlesen: „Über die App“ → „Für Fachkräfte: Lizenz einlesen“
+await new Promise((r) => setTimeout(r, 50)); // Profi-Bereich baut sich nach dem Start auf (erweiterungen/profi.js)
+zeilenE[4].click(); $('fachLizenzBtn').click();
+$('plCode').value = T.gueltig; $('plEinlesen').click();
+for (let i = 0; i < 150 && !(w.SoloProfi && w.SoloProfi.frei()); i++) await new Promise((r) => setTimeout(r, 20));
+await new Promise((r) => setTimeout(r, 20));
+check('Testlizenz eingelesen: Zeile „Für Fachkräfte“ sichtbar', w.SoloProfi.frei() && !zeilenE[3].closest('li').hidden && !$('setFach').hidden);
+d.querySelector('#appnav [data-ansicht="einst"]').click();
+zeilenE[3].click();
 check('Beratungsmodus: Schalter standardmäßig aus', $('beratungBtn').getAttribute('aria-checked') === 'false' && $('beratungBtn').getAttribute('role') === 'switch' && $('beratungBtn').querySelector('.schalter-t').textContent === 'Beratungsmodus' && $('beratungT').textContent === I18N.de['set.beratung.t']);
 d.querySelector('#appnav [data-ansicht="start"]').click(); $('goLeistungen').click();
 check('Startkachel Leistungen: Leiste markiert Start', navAkt() === 'start' && !$('v-leistungen').hidden);
@@ -168,7 +189,7 @@ const orZ = () => [...d.querySelectorAll('#ordnerKarten .zeile')].map((b) => b.i
 check('Mein Ordner: Leiste markiert Mein Ordner, kein Kopftext', navAkt() === 'ordner' && !$('v-ordner').hidden && w.getComputedStyle(d.querySelector('header.top')).position === 'absolute');
 // Neuer Aufbau (30.11.2026): ein Vorgang -> nichts zu wählen, „+ Weiteren Vorgang anlegen“ unten; Inhalte unter „Gespeichert“; PIN-Link ganz unten
 check('[navigation] Mein Ordner: ein Vorgang – Inhalte unter „Gespeichert“ oben, Vorgänge unten, ohne Kopfzeile „Geöffnet“ und ohne „Wechseln“', !$('ordnerKopf') && $('ordnerKarten').compareDocumentPosition($('setHaushalte')) === 4 && !!$('setHaushalte').closest('#ordnerUnten')
-  && !$('orInhaltH').hidden && $('orInhaltH').textContent === I18N.de['or.inhalt.h'] && $('kwImport').compareDocumentPosition($('vgZuSicher')) === 4 && !$('ordnerIntro'));
+  && !$('orInhaltH').hidden && $('orInhaltH').textContent === I18N.de['or.inhalt.h'] && !$('vgZuSicher') && !$('ordnerIntro')); // kein Link „PIN-Sperre …“ mehr im Ordner (13.12.2026)
 // „Meine Anträge“ (src/antraege.js, 01.12.2026) statt der Zeile „Antragsmappe“: gewählte Leistungen gelten als „Vorbereitet“
 check('Mein Ordner: letztes Ergebnis mit Zähler und „Meine Anträge“ mit Stand', orZ()[0] === 'or-ergebnis' && /wahrscheinlich|möglich/.test($('or-ergebnis').textContent) && new RegExp('Vorbereitet: ' + nGew).test(($('or-antraege') || {}).textContent || '') && !$('or-mappe'), orZ().join());
 check('Mein Ordner: keine Fristen-Karte, kein leerer Bereich (Pflege, Pfändung ohne Angaben)', !$('or-fristen') && !/Frist/.test($('ordnerKarten').textContent) && !$('or-pflege') && !$('or-pfaendung'));
@@ -177,9 +198,9 @@ d.querySelector('#appnav [data-ansicht="ordner"]').click();
 $('or-ergebnis').click();
 check('Sprung zum Ergebnis: Leistungen offen, Leiste markiert Mein Ordner (Herkunft)', !$('v-leistungen').hidden && navAkt() === 'ordner');
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
-check('Mein Ordner: kein Feld „Alle Haushalte und Vorgänge“, ein Vorgang: nur „+ Neuen Vorgang anlegen“ (einheitlich, Vertriebsreife-Prüfung 13.12.2026)', !$('or-alle') && !$('ordnerAlle') && !!$('vgH') && $('vgPlus').querySelector('b').textContent === I18N.de['vg.plus'] && !$('vgBearb'));
-$('vgZuSicher').click();
-check('„PIN-Sperre und automatisch löschen“ öffnet Einstellungen → Sicherheit und Daten', !$('v-einst').hidden && !$('es-sicher').hidden && !!$('vgTage'));
+check('Mein Ordner: kein Feld „Alle Haushalte und Vorgänge“, ein Vorgang: nur „+ Neuen Vorgang anlegen“ (einheitlich, Vertriebsreife-Prüfung 13.12.2026)', !$('or-alle') && !$('ordnerAlle') && !!$('vgH') && $('vgPlus').textContent === I18N.de['vg.plus'] && !$('vgBearb'));
+d.querySelector('#appnav [data-ansicht="einst"]').click(); zeilenE[2].click(); // Link im Ordner entfällt (13.12.2026): Einstellungen → Sicherheit und Daten
+check('„PIN-Sperre und automatisch löschen“ unter Einstellungen → Sicherheit und Daten', !$('v-einst').hidden && !$('es-sicher').hidden && !!$('vgTage'));
 d.querySelector('#appnav [data-ansicht="ordner"]').click();
 setLang('ar');
 check('Arabisch: Leiste und Ordner übersetzt, rechts nach links', $('app').getAttribute('dir') === 'rtl' && d.querySelector('#appnav [data-ansicht="ordner"]').textContent === I18N.ar['nav.ordner'] && $('or-ergebnis').querySelector('b').textContent === I18N.ar['ordner.ergebnis']);
@@ -227,3 +248,4 @@ setLang('de');
 check('Keine Skriptfehler', errors.length === 0, errors.join('; '));
 console.log(fails ? '\n' + fails + ' FEHLER' : '\nAlle Tests (Beratungsmodus, Ergebnisblatt, Checkliste, Mappe) bestanden');
 process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

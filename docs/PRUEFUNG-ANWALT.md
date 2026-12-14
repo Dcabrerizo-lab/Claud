@@ -17,19 +17,21 @@ Bitte je Frage: **Risiko gering / mittel / hoch** und **empfohlene Änderung** (
 | **B6** | **Nutzungsbedingungen-Entwurf** (`docs/nutzungsbedingungen.html`): wirksam und ausreichend? Aktualisierungszusage nach § 327f BGB? Satz „keine Rechtsdienstleistung“ sinnvoll? | **Start hängt davon ab** |
 | B7 | Haftung bei falscher Einschätzung, Frist oder Anschrift | mittel |
 | B8 | Aktualisierungszusage und Hinweis „Regeln teilweise veraltet“ ab 1.1. bis zum Update | gering |
-| B9 | **Künftig:** Haftung für **vorausgefüllte Felder** beim Übertragen von Angaben in amtliche PDF und bei **festen Ausfüllhilfen** | für Update danach |
+| B9 | **Feste Ausfüllhilfen** (seit 13.12.2026 in SoLo Start, noch nicht veröffentlicht): RDG-Grenze beim Erklären einzelner Formularfragen, Haftung für Werte aus dem Check; vorausgefüllte PDF bleiben vorerst draußen | mittel (vor dem Pilot) |
 | **C10** | **Verkäufer:** zwei Verkäufer (Google: David, Apple: Natascha) oder einer? Reicht die Rechteeinräumung für Apple 5.2.1 (Natascha vertreibt Code von David)? Rechteeinräumung (Muster in `docs/DAVID-START-CHECKLISTE.md`, Abschnitt 5) | **Start hängt davon ab** |
 | C11 | Händler-Angaben (DSA): Pflicht im Nebenerwerb? Postfach/Geschäftsanschrift zulässig? Verhältnis zum Impressum | mittel |
 | C12 | Apple 5.1.1(ix) (sensible Daten): Risiko für Einzelverkäufer | mittel |
 | C13 | Vertrieb der Profi-Lizenz an Beratungsstellen (Apple 3.1.1 / 3.1.3(c), Google Play Billing, B2B-Vertrag): Lizenzdatei per Rechnung zulässig, oder nur über Apple Business Manager / Managed Google Play / Web-App? Stand 10.12.: auf dem iPhone kein Link „Profi-Lizenz anfragen“, Apple-Notizen Abschnitt 8 | **vor Verkauf der ersten Lizenz** |
 | **D14** | **Marke:** „SoLo“, „Sozialleistungslotse“, Kollision mit **LeistungsLotse GmbH, Berlin** | **Start hängt davon ab** |
-| E15 | Datenschutzerklärungen (Android/Web, iOS), Impressum § 5 DDG; ergänzt 12.12.: Begründung nach Art. 9 DSGVO (trägt „ausdrückliche Handlung“ als Einwilligung nach Art. 9 Abs. 2 lit. a?), Verantwortlicher bei iOS, Nennung des E-Mail-Anbieters, „Fehler melden“, Wirtschafts-ID/USt-IdNr. | mittel (vor dem Start) |
+| E15 | Datenschutzerklärungen (Android/Web, iOS), Impressum § 5 DDG; ergänzt 13.12.: Kontoauszug (Art. 9-Filter) und Web-App; ergänzt 12.12.: Begründung nach Art. 9 DSGVO (trägt „ausdrückliche Handlung“ als Einwilligung nach Art. 9 Abs. 2 lit. a?), Verantwortlicher bei iOS, Nennung des E-Mail-Anbieters, „Fehler melden“, Wirtschafts-ID/USt-IdNr. | mittel (vor dem Start) |
 | E16 | Anschriften aus amtlichen Verzeichnissen: reicht „Bitte vor dem Absenden prüfen“? | gering |
 | E17 | Urheberrecht: (a) Schutz für mit KI-Unterstützung erzeugten Code (§ 2 Abs. 2 UrhG) – was kann David einräumen und lizenzieren? (b) Rohkopien fremder Behördenseiten im öffentlichen Repo (`content/quellen/roh/`) – zulässig oder entfernen/privat ablegen? | mittel |
-| E18 | **Dokument-Scanner** (Update, PR #311): Android nutzt den Scanner der Google-Play-Dienste (ML Kit), iPhone VisionKit; Bild bleibt auf dem Gerät. Hinweis in Datenschutz und Store ausreichend? | vor dem Update |
+| E18 | **Dokument-Scanner** (Update, PR #311): Android nutzt den Scanner der Google-Play-Dienste (ML Kit), iPhone VisionKit; Bild bleibt auf dem Gerät. Hinweis in Datenschutz und Store ausreichend? Seit 13.12.2026 (Fable gelb) nennt die Erklärung Google als eigenen Verantwortlichen (Google Ireland Limited, Beleg: Google-Datenschutzerklärung „Datenverantwortlicher“) – trifft diese Einordnung für die Diagnosedaten der Play-Dienste zu? | vor dem Update |
 | C20 | **Lizenzvertrag für Beratungsstellen** (Profi-Lizenz): Preis, Laufzeit, Zahl der Plätze, Haftung, Kündigung, Updates, Rechnung – Mustervertrag nötig (ergänzt 12.12.2026) | **vor Verkauf der ersten Lizenz** |
 | E21 | **Datenschutz-Blatt für Beratungsstellen** (`docs/DATENSCHUTZ-BERATUNGSSTELLEN.md`, Entwurf 12.12.2026): Aussagen zu Verantwortlichkeit, keine Auftragsverarbeitung, § 203 StGB richtig? | vor Verkauf der ersten Lizenz |
+| E22 | **Weitergabe Ratsuchende → Beratungsstelle** („An meine Beratungsstelle geben“, ab 13.12.2026; Ablauf: verschlüsselte Datei/QR-Code, kein Server; Text in den Datenschutzerklärungen, Abschnitt „Weitergabe an eine Beratungsstelle“): **(A1)** Ist die Beratungsstelle ab Übernahme alleinige Verantwortliche und bleibt der Anbieter außen vor (keine Auftragsverarbeitung, kein § 203 StGB)? **(A2)** Reicht der Hinweis in App und Datenschutzerklärung (Teile abwählbar, Name/Anschrift einzeln), oder braucht es vor dem Senden eine ausdrückliche Einwilligung – besonders bei Gesundheitsangaben (Pflegegrad, Behinderung, Art. 9 DSGVO)? **(A3)** Pflegende Angehörige geben Angaben der gepflegten Person weiter: genügt „nur mit ihrem Einverständnis“? **(A4)** Mitgeschickt wird die Sprache, in der die App benutzt wurde (nur als Hinweis für die Beratung): erlaubt sie Rückschlüsse auf die Herkunft (Art. 9) – zulässig? **(A5)** Mustertext für die Information der Ratsuchenden durch die Stelle beim Empfang (Art. 13 DSGVO) im Blatt `docs/DATENSCHUTZ-BERATUNGSSTELLEN.md` aufnehmen? | vor dem Update mit dieser Funktion |
 | E19 | **Profi-Lizenz in der Datenschutzerklärung** (seit 10.12.): Lizenzdatei mit Name der Beratungsstelle, Plätzen, Laufzeit auf dem Gerät, offline geprüft – Text ausreichend? | gering |
+| E23 | **Statistik ohne Namen (Monatssummen) für Beratungsstellen** (ab 13.12.2026, nur mit Profi-Lizenz, Standard aus): nur Monatssummen fester Kategorien, Werte unter 3 als „unter 3“, Datei für die Leitung mit genauen Summen und zufälliger Gerätekennung – anonym im Sinne von ErwG 26 DSGVO? Hinweis in der Datenschutzerklärung ausreichend? | mittel |
 
 ### Zweite App „SoLo Pflege & Rente“: zusätzliche Fragen P1–P9 (ergänzt am 05.12.2026, P9 am 12.12.2026)
 
@@ -57,7 +59,7 @@ Alle Fragen oben gelten auch für sie. Dazu kommen diese Fragen (Einzelheiten in
   allgemeinen Rechnung vergleichen. **Aufteilung Privat / Profi ist umgesetzt** (Entscheidung David 02.12.2026, Tabelle in A1).
   Startkachel: „Bescheid, Abrechnung oder Gutachten prüfen und Frist merken.“
 - **Pflege:** Leistungen je Pflegegrad, Einschätzung des Pflegegrads nach § 15 SGB XI, Pflegegutachten-Check, Höherstufungsantrag, Widerspruch (siehe A2).
-- **Fristen & Anträge:** Fristen mit lokaler Erinnerung, Stand der Anträge.
+- **Mein Ordner:** Fristen mit lokaler Erinnerung, Stand der Anträge.
 - Ausgeblendet (gleicher Code, später freischaltbar): „Geld und Schulden“ (Pfändung, Schulden-Liste, Inkasso, Haushaltsplan), „Ich ziehe aus“,
   „Formular erklären lassen“, Liste gespeicherter Vorgänge.
 - 13 Sprachen + Einfache Sprache; Übersetzungen maschinell erstellt, Somali, Paschtu und Dari ohne muttersprachliche Prüfung (Hinweis in der App „Im Zweifel gilt die deutsche Fassung“).
@@ -147,11 +149,17 @@ veröffentlichen, wenn der Mustervertrag für die Profi-Lizenz (C20) vorliegt; b
 
 **B8.** Reicht die Aktualisierungszusage, wenn die App ab 1.1. einen Hinweis „Regeln teilweise veraltet“ zeigt, bis das Update kommt?
 
-**B9. Künftige Funktionen: vorausgefüllte Felder und feste Ausfüllhilfen** (`docs/ERWEITERUNGEN-PLAN.md`, Zeilen 9 und 10):
-- *Feste Ausfüllhilfen* (übernächstes Update): für die 5 häufigsten Anträge (Grundsicherungsgeld-Hauptantrag mit Anlagen, Wohngeld, Kinderzuschlag,
+**B9. Feste Ausfüllhilfen (in SoLo Start eingebaut, Entscheidung David 13.12.2026) und künftig vorausgefüllte Felder** (`docs/AUSFUELLHILFE.md`, `docs/ERWEITERUNGEN-PLAN.md`, Zeilen 9 und 10):
+- *Feste Ausfüllhilfen* (seit 13.12.2026 in SoLo Start, für Ratsuchende ohne Lizenz sichtbar, noch nicht veröffentlicht): für die 5 häufigsten Anträge (Grundsicherungsgeld-Hauptantrag mit Anlagen, Wohngeld, Kinderzuschlag,
   Pflegegrad-Antrag, Grundsicherung im Alter) Frage für Frage erklärt, Werte aus dem Check zum Abschreiben, jede Erklärung mit amtlicher Quelle, keine
   mitgelieferten Vordrucke.
-- *Danach:* SoLo überträgt Angaben aus dem Check in ein **vom Nutzer selbst geladenes** amtliches PDF (Fassungserkennung, unbekannte Fassung → nichts eintragen,
+- **RDG-Frage zur Ausfüllhilfe (neu 13.12.2026):** Die Ausfüllhilfe erklärt je Frage, was gemeint ist, welche Unterlagen gebraucht werden und
+  welche Fehler häufig sind (z. B. „Kaltmiete ohne Heizung“, „Einkommen aller Personen im Haushalt“), jeweils mit amtlicher Quelle und Stand, und zeigt
+  die passenden Werte aus dem eigenen Check zum Abschreiben. Sie bewertet nicht, ob ein Anspruch besteht, und füllt nichts aus. Bleibt das allgemeine
+  Information im Sinne von Smartlaw (BGH I ZR 113/20), oder wird die Zuordnung „dein Wert aus dem Check gehört in dieses Feld“ zur Prüfung des Einzelfalls
+  (§ 2 Abs. 1 RDG)? Reicht der Hinweis, die Werte vor dem Abschicken mit eigenen Unterlagen zu vergleichen?
+- **Schwärzen in Unterlagen (Fable-Prüfung 13.12.2026, bitte bestätigen):** Die Ausfüllhilfe sagt (a) beim Grundsicherungsgeld, Anlage KDU: „Willst du das nicht, darfst du die Angaben zum Vermieter in der Kopie des Mietvertrags schwärzen.“ (`src/ausfuellhilfe-daten.js`, Frage zur Direktzahlung an den Vermieter) und (b) bei den Kindern: „Geburtsurkunde; die Angabe zur Religion darfst du in der Kopie schwärzen“. Stimmt das so (Datenminimierung, Art. 9 DSGVO; Mitwirkung nach §§ 60 ff. SGB I), oder ist eine Einschränkung nötig?
+- *Danach (nicht übernommen, Entscheidung David 13.12.2026):* SoLo überträgt Angaben aus dem Check in ein **vom Nutzer selbst geladenes** amtliches PDF (Fassungserkennung, unbekannte Fassung → nichts eintragen,
   Kontrollansicht aller Felder vor dem Speichern).
 Fragen: Haftung für falsch vorausgefüllte Felder (z. B. falsches Einkommen im Antrag → Rückforderung, Vorwurf falscher Angaben § 60 SGB I)?
 Reicht eine Pflicht-Kontrollansicht mit Bestätigung? Wird das Erklären einzelner Formularfragen zur Rechtsdienstleistung? Braucht es Hinweise im Formular selbst?
@@ -193,12 +201,21 @@ Ergänzt 12.12.2026 (Verkaufsreife-Prüfung; die Texte wurden dazu **nicht** inh
 - **Verantwortlicher bei iOS:** In der iOS-Erklärung ist die Verkäuferin (Natascha Cabrerizo y Polo) Verantwortliche, entwickelt und gepflegt wird die App von David. Richtig so, gemeinsame Verantwortung (Art. 26) oder David als Verantwortlicher?
 - **E-Mail-Anbieter:** Kontakt, „Rückmeldung per E-Mail“ und „Fehler melden“ laufen über die Kontaktadresse bei einem E-Mail-Anbieter (GMX). Muss der Anbieter als Empfänger/Auftragsverarbeiter genannt werden?
 - **„Fehler melden“** (Absatz seit 12.12.2026, beschreibt nur, was die App tut): Er verweist für Zweck, Rechtsgrundlage und Löschfrist auf den Absatz „Rückmeldung per E-Mail“ (Art. 6 Abs. 1 lit. a und f, höchstens 12 Monate). Passt das, oder eigene Angaben?
+- **Werte vom Kontoauszug übernehmen und installierbare Web-App (neu 13.12.2026, SoLo Start):** Ein Kontoauszug kann besondere Kategorien nach
+  Art. 9 DSGVO zeigen (Arztpraxis, Apotheke, Gewerkschaft, Kirche, Partei). SoLo liest den Auszug nur auf dem Gerät, speichert weder Auszug noch
+  Buchungstexte und blendet Buchungen mit solchen Suchwörtern aus (bei eindeutig erkanntem Einkommen nur Betrag und Datum, Krankengeld nie mit Text);
+  übernommen wird nur, was die Person je Zeile ankreuzt (seit 13.12.2026 auch Pflegegeld, Kranken-/Pflegekassen, Versorgungsamt, Beihilfe, Caritas/Diakonie; Eingänge nur als Betrag mit Datum). Fragen: Reicht das (Datenminimierung, Art. 25 DSGVO), obwohl die Suchwörter nicht jede
+  solche Buchung erkennen? Muss der Rechtsgrundlagen-Absatz (bisher nur Gesundheitsangaben) erweitert werden? Web-App (nicht veröffentlicht): Programmdateien
+  im Browser-Speicher, stündliche Versionsabfrage bei GitHub Pages (IP-Adresse) – reicht der vorbereitete, noch ausgeblendete Absatz, und passt „keine
+  Server“ im Kurztext noch, wenn die Web-App von GitHub Pages kommt?
 - **Impressum:** Voller Name jetzt wie in LICENSE („David Cabrerizo y Polo“; in der App selbst noch „David Cabrerizo“, wird angeglichen). Wirtschafts-Identifikationsnummer bzw. USt-IdNr. (§ 5 Abs. 1 Nr. 6 DDG) nötig, sobald vorhanden? Platzhalter als Kommentar im Impressum.
 
 **E16.** Anschriften: PVOG-Suchdienst (öffentlich), BayernPortal, Impressen der Behörden; je Anschrift Quelle und Datum; unsichere Fälle nur Art der Stelle.
 Reicht „Bitte vor dem Absenden prüfen“?
 
 **E21. Datenschutz-Blatt für Beratungsstellen** (`docs/DATENSCHUTZ-BERATUNGSSTELLEN.md`, Entwurf 12.12.2026): Für Datenschutzbeauftragte der Träger. Aussagen: Verarbeitung nur auf dem Gerät, keine Übertragung an den Anbieter, Verantwortung bei der Beratungsstelle, keine Auftragsverarbeitung durch den Anbieter, technische und organisatorische Maßnahmen, Hinweise zur Schweigepflicht (§ 203 StGB). Fragen: Sind diese Einordnungen richtig? Braucht es trotzdem eine Vereinbarung (z. B. für Support-Fälle, in denen eine Beratungsstelle Daten schickt)?
+
+**E23. Statistik ohne Namen (Monatssummen) für Beratungsstellen** (Entscheidung David 13.12.2026; `src/statistik.js`, Datenschutzerklärung Absatz „Statistik ohne Namen (Monatssummen)“, `docs/DATENSCHUTZ-BERATUNGSSTELLEN.md` Abschnitt 3 und 4): Nur im Beratungsmodus mit gültiger Profi-Lizenz, erst nach Einschalten durch die Stelle. Gezählt werden je Monat nur Zähler (Beratungen neu/empfangen, Leistungen mit Ergebnis „wahrscheinlich/möglich“ je Leistungsart, App-Sprache, Briefart, erstellte Anträge/Widersprüche, Weitergaben per QR/Datei). Nie Namen, Geburtsdaten, Beträge, PLZ, Freitext, Uhrzeit oder Bezug zu einem Vorgang; kein Ereignisprotokoll. Export CSV und Jahresübersicht mit „unter 3“ für Werte 1 und 2; „Datei für die Leitung“ mit genauen Summen (zum Zusammenzählen mehrerer Geräte). Fragen: (a) Sind die Monatssummen anonyme Daten (ErwG 26 DSGVO), auch bei sehr kleinen Stellen (z. B. eine Beratung in Paschtu im Monat)? Reicht die unter-3-Regel nur im Bericht, oder braucht auch die Datei für die Leitung eine Schwelle? (b) Muss die Stelle Ratsuchende über die Zählung informieren (Art. 13 DSGVO), obwohl nichts Personenbezogenes gespeichert wird? (c) Ist der Text in der Datenschutzerklärung ausreichend? (d) Ein Gerät je Fachkraft: Die zufällige Gerätekennung (kein Bezug zu Ratsuchenden) in der Datei für die Leitung kann Beschäftigtendaten ergeben (Zahl der Beratungen je Person). Reicht der Hinweis an die Stelle (Mitbestimmung, § 87 Abs. 1 Nr. 6 BetrVG bzw. Personalvertretungs-/MAV-Recht)? (e) Jahressummen stehen als „mindestens …“, wenn ein Monat „unter 3“ hat, damit nichts zurückgerechnet werden kann – genügt das?
 
 **E17.** Urheberrecht. (a) Der Code ist mit KI-Unterstützung entstanden. Ob und wieweit er urheberrechtlich geschützt ist (persönliche geistige Schöpfung, § 2 Abs. 2 UrhG), ist offen; das betrifft die Rechteeinräumung an Natascha/Apple (C10), die LICENSE „Alle Rechte vorbehalten“ und den Verkauf. (b) Im öffentlichen Repo liegen Rohkopien amtlicher Webseiten als Quellenbelege (`content/quellen/roh/`). Amtliche Werke nach § 5 UrhG sind teils gemeinfrei, Behördenseiten insgesamt aber nicht zwingend. Fragen: zulässig, nur Auszüge, oder aus dem öffentlichen Repo entfernen? Lizenzhinweis „Alle Rechte vorbehalten“ am 03.12.2026 eingefügt (LICENSE, README, App) – Wortlaut bitte prüfen.
 

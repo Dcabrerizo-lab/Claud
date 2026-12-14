@@ -40,7 +40,7 @@ setTimeout(() => {
     // Eintrag anlegen
     eintragen({ g: 'Stadtwerke', art: 'energie', stand: '512,30', st: 'mahnung' });
     check('[schuldenliste] Eintrag unter „Zuerst“', $('sl-g-1') && $('sl-g-1').nextElementSibling.textContent.includes('Stadtwerke'));
-    check('[schuldenliste] Summe „etwa 512 €“, 1 offen', /Schulden zusammen: etwa 512 €/.test(tx($('slSumme'))) && /1 offene/.test($('slSumme').textContent), tx($('slSumme')));
+    check('[schuldenliste] Summe „etwa 512 €“, 1 offen', /Schulden zusammen: etwa 512 €/.test(tx($('slSumme'))) && /Offene Forderungen: 1(?!\d)/.test($('slSumme').textContent), tx($('slSumme')));
     check('[schuldenliste] Pille „Mahnung bekommen“ als Warnung', !!d.querySelector('#slInhalt .pill.vielleicht') && d.querySelector('#slInhalt .pill.vielleicht').textContent === 'Mahnung bekommen');
     check('[schuldenliste] Begründung zum Aufklappen (Energie)', [...d.querySelectorAll('#slInhalt .sl-eintrag details')].some((x) => /100 €/.test(tx(x)) && !x.open));
     // Aufbau wie in „Geld und Schulden“: große Kacheln oben, grüner Knopf direkt darunter, dann Summe und Liste

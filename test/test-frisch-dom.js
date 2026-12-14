@@ -58,8 +58,10 @@ setTimeout(async () => {
     check('S1: Kinder ohne Alter: Ergebnis nennt, was fehlt', /Alter jedes Kindes/.test($('bs-erg').textContent), $('bs-erg').textContent.slice(0, 200));
     // ---------- S1: leere Personenzeile zählt nicht; Widerspruch nur mit vollständigen Angaben ----------
     // S1 prüft die Profiansicht (Beratungsmodus mit gültiger Testlizenz); die Privatansicht prüft test/test-profi-dom.js
-    klick(w, $('beratungBtn')); $('plCode').value = TL.gueltig; klick(w, $('plEinlesen'));
+    // Beratungsmodus gibt es nur mit gültiger Lizenz (13.12.2026): erst einlesen, dann einschalten
+    $('plCode').value = TL.gueltig; klick(w, $('plEinlesen'));
     check('S1: Testlizenz eingelesen (Profiansicht)', await bis(() => /Test-Beratungsstelle/.test($('plStatus').textContent)), $('plStatus').textContent);
+    await bis(() => w.SoloProfi.frei()); klick(w, $('beratungBtn'));
     $('bs-personen').replaceChildren();
     klick(w, $('bs-erw')); klick(w, $('bs-erw')); // zwei Zeilen, die zweite bleibt leer
     const z1 = $('bs-personen').children[0].querySelectorAll('input');
@@ -157,15 +159,16 @@ setTimeout(async () => {
     w.__solo.lang('de');
     check('S7: Deutsch: Stand unverändert', /November 2026/.test($('stand').textContent), $('stand').textContent);
 
-    // ---------- S6: Sprachwahl oben ----------
-    const lt = $('langTop');
-    check('S6: Sprachwahl oben: 13 Sprachen und Einfache Sprache, Namen in eigener Schrift', !!lt && lt.options.length === 14 && [...lt.options].some((o) => o.textContent === 'العربية' || o.value === 'ar'), lt && lt.options.length);
+    // ---------- S6: Sprachwahl nur in den Einstellungen (Knopf oben entfällt, Entscheidung David 13.12.2026) ----------
+    const lt = $('lang');
+    check('S6: kein Sprachknopf oben; Sprachwahl in den Einstellungen: 13 Sprachen, Namen in eigener Schrift', !$('langTop') && !!lt && lt.closest('#v-einst') && lt.options.length === 13 && [...lt.options].some((o) => o.textContent === 'العربية'), lt && lt.options.length);
     lt.value = 'en'; feuer(w, lt, 'change');
-    check('S6: Wahl oben wechselt die Sprache', d.documentElement.getAttribute('lang') === 'en' && $('lang').value === 'en');
-    lt.value = 'de-einfach'; feuer(w, lt, 'change');
-    check('S6: „Deutsch – Einfache Sprache“ oben wählbar', d.documentElement.getAttribute('lang') === 'de' && $('einfacheSpracheBtn').getAttribute('aria-checked') === 'true');
+    check('S6: Wahl in den Einstellungen wechselt die Sprache', d.documentElement.getAttribute('lang') === 'en' && $('lang').value === 'en');
     lt.value = 'de'; feuer(w, lt, 'change');
-    check('S6: „Deutsch“ schaltet Einfache Sprache wieder aus', $('einfacheSpracheBtn').getAttribute('aria-checked') === 'false');
+    klick(w, $('einfacheSpracheBtn'));
+    check('S6: „Einfache Sprache“ in den Einstellungen wählbar', d.documentElement.getAttribute('lang') === 'de' && $('einfacheSpracheBtn').getAttribute('aria-checked') === 'true');
+    klick(w, $('einfacheSpracheBtn'));
+    check('S6: Einfache Sprache wieder aus', $('einfacheSpracheBtn').getAttribute('aria-checked') === 'false');
 
     // ---------- Mein Ordner: Haushaltsplan nur, wenn ausgefüllt ----------
     check('ordner: ohne eigene Ausgaben gilt der Plan als nicht ausgefüllt', w.Haushalt && w.Haushalt.rest().ausgefuellt === false);

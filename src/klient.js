@@ -20,6 +20,7 @@ var Klient = (function () {
   var modus = 'blatt'; // 'blatt' = ausgewählte Teile, 'vorgang' = ganzer Vorgang mit gespeicherten Eingaben
   var pin = ''; // Weitergabe-Code je Weitergabe (zufällig, 12 Zeichen, src/weitergabe.js codeVorschlag), nur im Speicher. Verschlüsselung ist Pflicht.
   var fremd = null; // Blatt aus einer Weitergabe (beim Klienten): nur ansehen, drucken, teilen
+  var vwahl = {}; // ganzer Vorgang: gewählte Teile (Weitergabe.TEIL_IDS → false = abgewählt), 2-W2 13.12.2026
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -203,11 +204,7 @@ var Klient = (function () {
   // Was weitergegeben wird (Daten, aus denen die App des Klienten alles neu erzeugt; keine PDF)
   function inhaltFuerWeitergabe() {
     var w = W(), heute = new Date(), datum = heute.getFullYear() + '-' + ('0' + (heute.getMonth() + 1)).slice(-2) + '-' + ('0' + heute.getDate()).slice(-2);
-    if (modus === 'vorgang') {
-      var roh = vorgangsDaten(), d = {}, n = 0;
-      w.FELDER.forEach(function (k) { if (typeof roh[k] === 'string' && roh[k]) { d[k] = roh[k]; n++; } });
-      return n ? { s: 1, typ: 'vorgang', name: vorgangsName(), datum: datum, daten: d } : null;
-    }
+    if (modus === 'vorgang') return w.vorgangBauen(vorgangsDaten(), vwahl, { name: vorgangsName(), datum: datum });
     var doc = dokument();
     if (!doc.abschnitte.length) return null;
     var o = { s: 1, typ: 'auswahl', name: vorgangsName(), datum: datum, blatt: JSON.parse(JSON.stringify(doc)) };
@@ -219,10 +216,39 @@ var Klient = (function () {
     }
     return o;
   }
-  function vorgangsTeile() { // Liste für den ganzen Vorgang: was enthalten ist (Bezeichnungen)
-    var roh = vorgangsDaten();
-    return W().FELDER.filter(function (k) { return typeof roh[k] === 'string' && roh[k]; }).map(function (k) { return t('kw.teil.' + k.replace('lotse.', '')); })
-      .filter(function (x, i, a) { return a.indexOf(x) === i; });
+  function teilText(x) { return t('kw.teil.' + x.id) + (x.n ? ' (' + x.n + ')' : ''); }
+  function vorgangsTeile() { // Liste für den ganzen Vorgang: was mitgeht (Bezeichnungen der gewählten Teile)
+    return W().vorgangTeile(vorgangsDaten()).filter(function (x) { return x.ok && vwahl[x.id] !== false; }).map(teilText);
+  }
+  // Haken je Teil des ganzen Vorgangs (beide Richtungen: Beratung → Klient und Ratsuchende → Beratung). Teile, die allein die Prüfung nicht
+  // bestehen (zu groß, z. B. sehr langes Haushaltsbuch), werden nicht angeboten, sondern genannt (Zweitprüfung 13.12.2026).
+  function teileHaken(box, daten, wahlObj, idVor, legende, neu) {
+    var teile = W().vorgangTeile(daten), f = el('fieldset', 'kb-gruppe kw-teile'); f.id = idVor + 'Teile';
+    f.appendChild(el('legend', null, legende));
+    teile.filter(function (x) { return x.ok; }).forEach(function (x) {
+      var lab = el('label', 'check'), cb = el('input');
+      cb.type = 'checkbox'; cb.id = idVor + x.id; cb.setAttribute('data-teil', x.id); cb.checked = wahlObj[x.id] !== false;
+      cb.addEventListener('change', function () { wahlObj[x.id] = cb.checked; pKoppeln(x.id); neu(); });
+      lab.appendChild(cb); lab.appendChild(el('span', null, teilText(x))); f.appendChild(lab);
+    });
+    // Widersprüche enthalten Name, Anschrift und Aktenzeichen: „Name und Anschrift“ ab → „Widersprüche“ sichtbar mit ab (Hinweis am Haken);
+    // „Widersprüche“ wieder an → „Name und Anschrift“ wieder an (Prüfer-Fund 13.12.2026, beide Richtungen; Test [wg-p-schreiben])
+    var cbP = f.querySelector('[data-teil="p"]'), cbS = f.querySelector('[data-teil="schreiben"]'), hp = null;
+    if (cbP && cbS) {
+      hp = el('p', 'small kw-teil-ps', t('kw.teil.pSchreiben')); hp.id = idVor + 'PS'; hp.setAttribute('role', 'status');
+      cbS.parentNode.insertAdjacentElement('afterend', hp); cbS.setAttribute('aria-describedby', hp.id);
+    }
+    function pKoppeln(id) {
+      if (!cbP || !cbS) return;
+      if (id === 'p' && !cbP.checked) { cbS.checked = false; wahlObj.schreiben = false; }
+      if (id === 'schreiben' && cbS.checked && !cbP.checked) { cbP.checked = true; wahlObj.p = true; }
+      hp.hidden = cbP.checked;
+    }
+    if (cbP && cbS) { if (!cbP.checked) { cbS.checked = false; wahlObj.schreiben = false; } hp.hidden = cbP.checked; }
+    box.appendChild(f);
+    var gross = teile.filter(function (x) { return !x.ok; });
+    if (gross.length) { var g = el('p', 'small kw-teil-gross', t('kw.teil.zuGross', { teile: gross.map(teilText).join(', ') })); g.id = idVor + 'Gross'; box.appendChild(g); }
+    return f;
   }
   function kwMsg(text) { var m = $('kwMsg'); if (m) m.textContent = text || ''; }
   var FEHLER = { zuGross: 'kw.f.zuGross', technik: 'kw.f.technik', schema: 'kw.f.schema' };
@@ -235,6 +261,8 @@ var Klient = (function () {
     if (!pin) pin = W().codeVorschlag();
     return W().packen(i, pin);
   }
+  // Statistik ohne Namen (Monatssummen) (src/statistik.js): Weitergabe an Ratsuchende, je Vorgang und Weg einmal je Sitzung (zählt nur, wenn eingeschaltet)
+  function statZaehlen(code) { try { if (typeof Statistik !== 'undefined') Statistik.zaehle('weitergabe', code, { einmal: true }); } catch (e) {} }
   function qrZeigen() {
     var box = $('kwQr'); if (!box) return Promise.resolve(false);
     box.textContent = ''; box.hidden = true;
@@ -246,6 +274,7 @@ var Klient = (function () {
       // Der Weitergabe-Code steht bewusst nicht beim QR-Code: ein Foto des QR-Codes soll den Schlüssel nicht mit enthalten
       box.appendChild(el('p', 'small kw-pinwdh', t('kw.code.hinweis')));
       box.hidden = false; kwMsg('');
+      statZaehlen('qr-aus');
       return true;
     }, function (e) { kwMsg(t(e && e.art === 'leer' ? 'kb.leer' : FEHLER[e && e.art] || 'kw.f.technik')); return false; });
   }
@@ -254,6 +283,7 @@ var Klient = (function () {
     return codeBauen().then(function (code) {
       var name = 'SoLo-' + (modus === 'vorgang' ? 'Vorgang' : 'Unterlagen') + '.solo';
       kwMsg('');
+      statZaehlen('datei-aus');
       return dateiAusgeben(name, W().datei(code), 'text/plain', $('kwMsg'));
     }, function (e) { kwMsg(t(e && e.art === 'leer' ? 'kb.leer' : FEHLER[e && e.art] || 'kw.f.technik')); return false; });
   }
@@ -368,7 +398,7 @@ var Klient = (function () {
     pinBox.appendChild(pl); pinBox.appendChild(pin); pinBox.appendChild(ok); pinBox.appendChild(pm);
     f.appendChild(pinBox);
     var vorher = sel.value;
-    var nehmen = function (id, daten) { vgId = id; vgDaten = daten; wahl = {}; basisNeu(); auswahlZeichnen(); blattZeichnen(); qrPruefen(); };
+    var nehmen = function (id, daten) { vgId = id; vgDaten = daten; wahl = {}; vwahl = {}; basisNeu(); auswahlZeichnen(); blattZeichnen(); qrPruefen(); };
     sel.addEventListener('change', function () {
       var o = sel.options[sel.selectedIndex], v = vg.filter(function (x) { return x.id === sel.value; })[0];
       if (!v) return;
@@ -418,7 +448,7 @@ var Klient = (function () {
     wrap.appendChild(el('h3', 'kb-schritt', t('kb.s1')));
     vorgangWahl(wrap);
     modusWahl(wrap);
-    if (modus === 'vorgang' && W()) return; // ganzer Vorgang: keine Sprache, keine Haken
+    if (modus === 'vorgang' && W()) { teileHaken(wrap, vorgangsDaten(), vwahl, 'kwV-', t('kw.teile.h'), function () { blattZeichnen(); qrPruefen(); }); return; } // ganzer Vorgang: keine Sprache, Haken je Teil (2-W2)
     spracheWahl(wrap);
     var b = basis || { hilfen: [], unterlagen: [], fristen: [], briefe: [] };
     if (b.hilfen.length) { var g1 = gruppe(wrap, 'kb.teil.hilfen', 'kbHilfen'); b.hilfen.forEach(function (x) { haken(g1, 'h', x.id, x.name + ' – ' + x.lvl); }); }
@@ -438,11 +468,120 @@ var Klient = (function () {
     zaehlen();
   }
 
+  // ---------- „An meine Beratungsstelle geben“ (Ratsuchende → Beratung, 2-W1, Entwurf David 13.12.2026) ----------
+  // Für alle Nutzer außerhalb des Beratungsmodus, in „Mein Ordner“ (#kwAus). Der geöffnete Vorgang geht als ganzer Vorgang (nur Eingabewerte,
+  // src/weitergabe.js vorgangBauen) mit von = 'rs' und der Sprache, in der ausgefüllt wurde (l, nur als Hinweis für die Beratung, Entscheidung E1).
+  // Immer verschlüsselt mit Weitergabe-Code (neu bei jedem Aufklappen, nur im Speicher). Kein Server. Teile abwählbar (Name und Anschrift einzeln).
+  var rs = { pin: '', wahl: {}, vg: null, lauf: 0, uhr: null };
+  function rsAktiv() { var vg = ctx.vorgaenge(), a = vg.filter(function (v) { return v.aktiv; })[0]; return a || null; }
+  function rsDaten(nurLesen) { return ctx.vorgangDaten ? ctx.vorgangDaten(nurLesen) || {} : {}; }
+  function rsHeute() { var h = new Date(); return h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + ('0' + h.getDate()).slice(-2); }
+  function rsInhalt() {
+    var a = rsAktiv();
+    var n = a && !a.gesperrt ? String(a.name || '').slice(0, 24) : '';
+    if (n === t('kw.imp.standardName') || n === t('vg.ohneName')) n = ''; // von der App vergebene Namen nicht mitschicken (wären sonst „Text in anderer Sprache“)
+    return W().vorgangBauen(rsDaten(), rs.wahl, { name: n, datum: rsHeute(), von: 'rs', l: ctx.lang() });
+  }
+  function rsMsg(x) { var m = $('kwAusMsg'); if (m) m.textContent = x || ''; }
+  function rsQrWeg() { var q = $('kwAusQr'); if (q) { q.textContent = ''; q.hidden = true; } }
+  function rsZeichnen() {
+    var det = $('kwAus'), box = $('kwAusBox'); if (!det || !box || !ctx || !W()) return;
+    var daten = rsDaten(true), teile = W().vorgangTeile(daten), a = rsAktiv(); // nur lesen: Anzeigen darf nichts speichern
+    // Nur außerhalb des Beratungsmodus und nur, wenn im geöffneten Vorgang etwas gespeichert ist (sonst weglassen statt ausgrauen)
+    det.hidden = !!ctx.beratung() || !teile.some(function (x) { return x.ok; }) || !!(a && a.gesperrt);
+    var vgId0 = a ? a.id : null;
+    if (vgId0 !== rs.vg) { rs.vg = vgId0; rs.wahl = {}; }
+    box.textContent = '';
+    if (det.hidden || !det.open) { if (det.hidden) det.open = false; rs.pin = ''; return; }
+    if (!rs.pin) rs.pin = W().codeVorschlag();
+    if (a && a.name) { var vp = el('p', 'kw-aus-vg'); vp.appendChild(document.createTextNode(t('kw.aus.vg') + ' ')); vp.appendChild(el('b', null, a.name)); box.appendChild(vp); }
+    teileHaken(box, daten, rs.wahl, 'kwAusT-', t('kw.aus.teile'), function () { rsQrWeg(); rsMsg(''); rsPruefen(); });
+    var zv = el('p', 'warn kw-qr-zuviel', t('kw.aus.zuViel')); zv.id = 'kwAusZuViel'; zv.hidden = true; box.appendChild(zv);
+    var de = el('p', 'notice kw-aus-de', t('kw.aus.de')); de.id = 'kwAusDe'; box.appendChild(de);
+    var pz = el('div', 'kw-pin'), pp = el('p', 'kw-pinwert');
+    pp.appendChild(el('span', null, t('kw.code.ist') + ' '));
+    var cb = el('b', 'kw-code', rs.pin); cb.id = 'kwAusCode'; cb.setAttribute('dir', 'ltr'); pp.appendChild(cb); pz.appendChild(pp);
+    pz.appendChild(el('p', 'small', t('kw.aus.code')));
+    var nb = el('button', 'linkbtn', t('kw.code.neu')); nb.type = 'button'; nb.id = 'kwAusCodeNeu';
+    nb.addEventListener('click', function () { rs.pin = W().codeVorschlag(); rsQrWeg(); var c = $('kwAusCode'); if (c) c.textContent = rs.pin; nb.focus(); });
+    pz.appendChild(nb); box.appendChild(pz);
+    var btns = el('div', 'btns');
+    var q = el('button', 'btn', t('kw.qr')); q.type = 'button'; q.id = 'kwAusQrBtn'; q.addEventListener('click', rsQr);
+    var f = el('button', 'btn ghost', t('kw.datei')); f.type = 'button'; f.id = 'kwAusDateiBtn'; f.addEventListener('click', rsDatei);
+    btns.appendChild(q); btns.appendChild(f); box.appendChild(btns);
+    var m = el('p', 'msg'); m.id = 'kwAusMsg'; m.setAttribute('role', 'status'); box.appendChild(m);
+    var qr = el('div', 'kw-qr'); qr.id = 'kwAusQr'; qr.hidden = true; box.appendChild(qr);
+    box.appendChild(el('p', 'small kw-aus-ds', t('kw.aus.ds')));
+    var wie = el('details', 'kw-wie'); wie.appendChild(el('summary', null, t('kw.aus.wie.h'))); wie.appendChild(el('p', 'small', t('kw.aus.wie'))); box.appendChild(wie);
+    rsPruefen();
+  }
+  // Passt es in einen QR-Code? Sonst Hinweis oben, Datei wird Hauptknopf (wie qrAnzeige beim Zusammenstellen)
+  function rsPruefen() {
+    if (rs.uhr) clearTimeout(rs.uhr);
+    return new Promise(function (fertig0) {
+      // Wer auf eine frühere, abgelöste Prüfung wartet, bekommt das Ergebnis der neuesten (sonst bliebe sein Versprechen offen)
+      rs.warten = (rs.warten || []).concat(fertig0);
+      var fertig = function (x) { var w = rs.warten; rs.warten = []; w.forEach(function (f) { f(x); }); };
+      rs.uhr = setTimeout(function () {
+        rs.uhr = null;
+        var nr = ++rs.lauf, i = null; try { i = rsInhalt(); } catch (e) { i = null; }
+        var anzeigen = function (passt) {
+          if (nr !== rs.lauf) return; // eine neuere Prüfung läuft und antwortet allen
+          var q = $('kwAusQrBtn'), f = $('kwAusDateiBtn'), h = $('kwAusZuViel'); if (!q || !f || !h) return fertig(passt);
+          q.className = passt ? 'btn' : 'btn ghost'; f.className = passt ? 'btn ghost' : 'btn';
+          if (passt) q.removeAttribute('aria-disabled'); else q.setAttribute('aria-disabled', 'true');
+          h.hidden = passt || !i;
+          if (!passt && q.parentNode.firstChild === q) q.parentNode.insertBefore(f, q);
+          if (passt && q.parentNode.firstChild !== q) q.parentNode.insertBefore(q, f);
+          fertig(passt);
+        };
+        if (!i) { anzeigen(true); var mq = $('kwAusQrBtn'); if (mq) mq.setAttribute('aria-disabled', 'true'); return; }
+        W().qrPasst(i).then(anzeigen);
+      }, 150);
+    });
+  }
+  function rsCode() {
+    if (!ctx || ctx.beratung() || !W()) return Promise.reject(Object.assign(new Error('technik'), { art: 'technik' }));
+    var i = rsInhalt(); if (!i) return Promise.reject(Object.assign(new Error('leer'), { art: 'leer' }));
+    if (!rs.pin) rs.pin = W().codeVorschlag();
+    rsMsg(t('kw.bitte'));
+    return W().packen(i, rs.pin);
+  }
+  function rsFehler(e) { rsMsg(t(e && e.art === 'leer' ? 'kw.imp.nichts' : FEHLER[e && e.art] || 'kw.f.technik')); return false; }
+  function rsQr() {
+    rsQrWeg();
+    return rsCode().then(function (code) {
+      var box = $('kwAusQr'); if (!box) return false;
+      var svg = W().qrSvg(document, code, t('kw.qr.label'));
+      if (!svg) { rsMsg(t('kw.f.qrGross')); rsPruefen(); return false; }
+      var h = el('h4', null, t('kw.aus.qr.h')); h.id = 'kwAusQrH'; h.setAttribute('tabindex', '-1'); box.appendChild(h);
+      box.appendChild(svg);
+      box.appendChild(el('p', 'small', t('kw.aus.qr.hilfe')));
+      box.appendChild(el('p', 'small kw-pinwdh', t('kw.aus.code'))); // Code bewusst nicht beim QR-Code
+      var ok = el('button', 'btn ghost', t('kw.aus.fertig')); ok.type = 'button'; ok.id = 'kwAusFertig'; ok.addEventListener('click', function () { rsQrWeg(); var b = $('kwAusQrBtn'); if (b) b.focus(); });
+      box.appendChild(ok);
+      box.hidden = false; rsMsg('');
+      try { h.focus({ preventScroll: false }); } catch (x) {}
+      return true;
+    }, rsFehler);
+  }
+  function rsDatei() {
+    rsQrWeg();
+    return rsCode().then(function (code) { rsMsg(''); return dateiAusgeben('SoLo-fuer-Beratung.solo', W().datei(code), 'text/plain', $('kwAusMsg')); }, rsFehler);
+  }
+  // Von außen (src/app.js): Vorgang gewechselt, Beratungsmodus umgeschaltet, Sprache gewechselt, Angaben gelöscht
+  function rsNeu() { if (ctx) rsZeichnen(); }
+  function rsInit() {
+    var det = $('kwAus'); if (!det) return;
+    det.addEventListener('toggle', function () { if (!det.open) { rs.pin = ''; rsQrWeg(); } rsZeichnen(); });
+    rsZeichnen();
+  }
+
   // ---------- Öffnen, Schließen, Sichtbarkeit ----------
   function oeffnen() {
     if (!ctx || !ctx.beratung()) return;
     zurueck = document.activeElement;
-    vgId = null; vgDaten = null; wahl = {}; bis = ''; fremd = null;
+    vgId = null; vgDaten = null; wahl = {}; vwahl = {}; bis = ''; fremd = null;
     sprache = ctx.lang(); daneben = true;
     modus = 'blatt'; pin = W() ? W().codeVorschlag() : '';
     $('kbMsg').textContent = '';
@@ -471,7 +610,7 @@ var Klient = (function () {
     b.hidden = !(ctx.beratung() && mitErgebnis);
     if (!ctx.beratung() && offen && !fremd) schliessen();
   }
-  function sprachWechsel() { if (offen && !fremd) { basisNeu(); auswahlZeichnen(); blattZeichnen(); weitergabeZeichnen(); } }
+  function sprachWechsel() { rsNeu(); if (offen && !fremd) { basisNeu(); auswahlZeichnen(); blattZeichnen(); weitergabeZeichnen(); } }
   // Blatt aus einer Weitergabe ansehen (beim Klienten, für alle Nutzer): ohne Auswahl, nur Drucken und Teilen
   function vorschau(zeigen) {
     var s = $('kbSeite'), b = $('kbVorschau'); if (s) s.classList.toggle('kb-zu', !zeigen);
@@ -506,9 +645,11 @@ var Klient = (function () {
     var d = $('kbDruck'); if (d) d.addEventListener('click', drucken);
     var s = $('kbTeilen'); if (s) s.addEventListener('click', teilen);
     var v = $('kbVorschau'); if (v) v.addEventListener('click', function () { var sei = $('kbSeite'); vorschau(!!(sei && sei.classList.contains('kb-zu'))); });
+    rsInit();
   }
 
-  return { init: init, oeffnen: oeffnen, zeigen: zeigen, qrZeigen: qrZeigen, qrPruefen: qrPruefenJetzt, dateiTeilen: dateiTeilen, inhaltFuerWeitergabe: function () { return inhaltFuerWeitergabe(); }, schliessen: schliessen, offen: function () { return offen; }, sichtbar: sichtbar, sprache: sprachWechsel,
+  return { rsNeu: rsNeu, rsInhalt: function () { return rsInhalt(); }, rsPruefen: rsPruefen, rsQr: rsQr, rsDatei: rsDatei,
+    init: init, oeffnen: oeffnen, zeigen: zeigen, qrZeigen: qrZeigen, qrPruefen: qrPruefenJetzt, dateiTeilen: dateiTeilen, inhaltFuerWeitergabe: function () { return inhaltFuerWeitergabe(); }, schliessen: schliessen, offen: function () { return offen; }, sichtbar: sichtbar, sprache: sprachWechsel,
     dokument: function () { return dokument(); }, pdfSeiten: pdfSeiten, teilen: teilen, drucken: drucken };
 })();
 Klient.cacheAufraeumen = (function () {
@@ -516,7 +657,7 @@ Klient.cacheAufraeumen = (function () {
   // (Capacitor Filesystem, Directory.Cache = 'CACHE') und löscht sie nach dem Teilen. Wird die App dabei beendet, bleiben sie liegen.
   // Beim Start: nur Dateien direkt im App-Cache mit diesen Endungen bzw. diesem Namen löschen, keine Ordner, nichts außerhalb.
   // Dazu die CSV-Dateien aus dem Haushaltsbuch und der Schulden-Liste (src/haushalt.js, src/schulden.js): nur mit genau diesen Namen.
-  var CACHE_RESTE = /^[^/\\]+\.(?:solo|pdf)$|^solo-pdfseite-\d+\.jpg$|^(?:Haushaltsbuch|Schulden)-\d{4}-\d\d-\d\d\.csv$|^Belege-\d{4}\.csv$/i;
+  var CACHE_RESTE = /^[^/\\]+\.(?:solo|pdf)$|^solo-pdfseite-\d+\.jpg$|^(?:Haushaltsbuch|Schulden)-\d{4}-\d\d-\d\d\.csv$|^SoLo-Statistik-(?:\d{4}\.csv|Geraet-\d{4}-\d\d\.json)$|^Belege-\d{4}\.csv$/i;
   function cacheAufraeumen(fsys) {
     if (!fsys || typeof fsys.readdir !== 'function' || typeof fsys.deleteFile !== 'function') return Promise.resolve(0);
     return Promise.resolve().then(function () { return fsys.readdir({ path: '', directory: 'CACHE' }); }).then(function (r) {

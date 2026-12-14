@@ -100,7 +100,8 @@ var Bausteine = (function () {
     ['appnav', 'jump'].forEach(function (id) {
       var e = $(id); if (!e || e.hidden) return;
       var cs = getComputedStyle(e); if (cs.position !== 'fixed' || cs.display === 'none') return;
-      unten += e.getBoundingClientRect().height;
+      var r = e.getBoundingClientRect(); if (r.top < (window.innerHeight || 0) / 2) return; // Menü links (PC, Beratungsmodus) ist keine Leiste unten
+      unten += r.height;
     });
     html.style.setProperty('--unten', Math.round(unten) + 'px');
     var wz = $('werkzeuge'); if (wz && wz.offsetWidth) { html.style.setProperty('--wz', Math.round(wz.offsetWidth + 12) + 'px'); html.style.setProperty('--wzh', Math.round(wz.offsetHeight + 8) + 'px'); }

@@ -9,6 +9,7 @@ node test/test-altstaende.js
 node test/test-vorgaenge-app.js
 node test/test-weitergabe-dom.js
 node test/test-weitergabe-boese.js
+node test/test-weitergabe-rueckweg.js
 node test/test-beratung.js
 node test/test-pflege-start.js
 node test/test-haushalt-dom.js
@@ -56,8 +57,41 @@ node test/test-gutachten-vollstaendig.js
 node test/test-sie-dom.js
 node test/test-gespraech-dom.js
 node test/test-ohne-vorlesen.js
-node test/test-fallbibliothek-oberflaeche.js
+# Fallbibliothek durch die Oberfläche: 497 Fälle × 3 Fassungen in einem Prozess. Ohne Heap-Grenze räumte V8 alte JSDOM-Fenster zu spät auf
+# (4,3 GB, vom System beendet, 13.12.2026); mit 2,5 GB höchstens 2,1 GB Speicher, gleiche Prüfungen.
+NODE_OPTIONS=--max-old-space-size=2560 node test/test-fallbibliothek-oberflaeche.js
 node test/test-vertriebsreife-app.js
 node test/pruefbibliothek/oberflaeche-zeitangaben.js
-node test/test-fallbibliothek-oberflaeche.js --trennung
+NODE_OPTIONS=--max-old-space-size=2560 node test/test-fallbibliothek-oberflaeche.js --trennung
 node test/test-reife-pflege-1213.js
+node test/test-kette-ordner.js
+node test/test-kette-profi.js
+node test/test-kette-geld.js
+node test/test-ohne-geld.js
+node test/test-kette-check.js
+node test/test-kette-brief.js
+node test/test-kette-pflege.js
+node test/test-zufallsreisen.js
+node test/test-kette-bescheid.js
+node test/test-kette-einkommen.js
+node test/test-ansicht-ratsuchende.js
+node test/test-ansicht-rs-leck.js
+node test/test-weitergabe-teile.js
+node test/test-kette-start.js
+node test/test-kette-brief-felder.js
+node test/test-pflege-start.js start
+node test/test-suche.js start
+node test/test-klient-dom.js start
+node test/test-gespraech-dom.js start
+node test/test-weitergabe-dom.js start
+node test/test-sicherheit-dom.js start
+node test/test-fristen-dom.js start
+node test/test-herkunft-dom.js
+node test/test-lizenz-verwaltung.js
+node test/test-statistik-dom.js
+node test/test-berater-faelle.js
+node test/test-ausfuellhilfe-dom.js
+node test/test-kontoauszug-dom.js
+SOLO_DATEI=solo-start.html node test/test-kette-kontoauszug.js
+SOLO_DATEI=solo-start.html node test/test-blaetter-vorgang.js
+node test/test-pflege-alter.js

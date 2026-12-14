@@ -361,8 +361,15 @@
      {
       "id": "",
       "tag": "button",
-      "text": "Für Fachkräfte Beratungsmodus: Aus ›",
-      "tk": "set.fach.h",
+      "text": "Über die App",
+      "tk": "set.about.h",
+      "nr": 0
+     },
+     {
+      "id": "fachLizenzBtn",
+      "tag": "button",
+      "text": "Für Fachkräfte: Lizenz einlesen",
+      "tk": "pl.einlesenLink",
       "nr": 0
      }
     ]
@@ -1292,8 +1299,15 @@
      {
       "id": "",
       "tag": "button",
-      "text": "Für Fachkräfte Beratungsmodus: Aus ›",
-      "tk": "set.fach.h",
+      "text": "Über die App",
+      "tk": "set.about.h",
+      "nr": 0
+     },
+     {
+      "id": "fachLizenzBtn",
+      "tag": "button",
+      "text": "Für Fachkräfte: Lizenz einlesen",
+      "tk": "pl.einlesenLink",
       "nr": 0
      }
     ]
@@ -2889,15 +2903,15 @@
      {
       "id": "",
       "tag": "button",
-      "text": "Mein Ordner",
-      "tk": "nav.ordner",
+      "text": "Einstellungen",
+      "tk": "nav.einst",
       "nr": 0
      },
      {
-      "id": "vgZuSicher",
+      "id": "",
       "tag": "button",
-      "text": "PIN-Sperre und automatisch löschen",
-      "tk": "",
+      "text": "Sicherheit und Daten",
+      "tk": "set.sicher.h",
       "nr": 0
      }
     ]
@@ -2955,25 +2969,6 @@
       "tag": "button",
       "text": "Über die App Version 1.0.0 · Impressum, Datenschut",
       "tk": "set.about.h",
-      "nr": 0
-     }
-    ]
-   },
-   {
-    "seite": "einst/fach",
-    "weg": [
-     {
-      "id": "",
-      "tag": "button",
-      "text": "Einstellungen",
-      "tk": "nav.einst",
-      "nr": 0
-     },
-     {
-      "id": "",
-      "tag": "button",
-      "text": "Für Fachkräfte Beratungsmodus: Aus ›",
-      "tk": "set.fach.h",
       "nr": 0
      }
     ]
@@ -3979,46 +3974,6 @@
       "tag": "button",
       "text": "← Zurück",
       "tk": "nav.zurueck",
-      "nr": 0
-     }
-    ]
-   },
-   {
-    "seite": "pfaendung/0",
-    "weg": [
-     {
-      "id": "goSelbst",
-      "tag": "button",
-      "text": "Ich brauche selbst Hilfe Pflege, Geld, Ausweis →",
-      "tk": "sv.selbst",
-      "nr": 0
-     },
-     {
-      "id": "sen-selbst-brief",
-      "tag": "button",
-      "text": "Brief bekommen Bescheid prüfen, Widerspruch",
-      "tk": "",
-      "nr": 0
-     },
-     {
-      "id": "brief-ab",
-      "tag": "button",
-      "text": "Anderer Brief oder Formular Frist finden, Formular",
-      "tk": "",
-      "nr": 0
-     },
-     {
-      "id": "brief-an",
-      "tag": "button",
-      "text": "Brief mit Frist oder Mahnung Frist finden, Mahnbes",
-      "tk": "",
-      "nr": 0
-     },
-     {
-      "id": "an-pfaendung",
-      "tag": "button",
-      "text": "Pfändung: Was muss mir bleiben? (Rechner)",
-      "tk": "",
       "nr": 0
      }
     ]

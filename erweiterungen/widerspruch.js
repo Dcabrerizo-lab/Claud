@@ -18,7 +18,10 @@ const Widerspruch = (function () {
 
   // w = { art: 'sgb2'|'pflege', absender: {name, strasse, ort}, stelle: {name, strasse, ort}, bescheidDatum, zeichen, punkte: [string], heute,
   //       pflege: {pgBescheid, pgZiel, module?: [{modul, name, gutachten, eigen}], gesamt?: {gutachten, eigen}}, unterlagenNachreichen: bool, akteneinsicht: bool }
+  // Leere Punkte (z. B. gelöschte eigene Beschreibung) nie als „1. “ ohne Text (Grundregeln 13.12.2026, test/test-grundregeln.js (d))
+  const ohneLeere = (w) => Object.assign({}, w, { punkte: (w.punkte || []).filter((p) => String(p == null ? '' : p).trim()) });
   function text(w) {
+    w = ohneLeere(w);
     const a = w.absender || {}, s = w.stelle || {};
     const z = [];
     z.push([a.name, a.strasse, a.ort].filter(Boolean).join('\n') || '[Name, Anschrift]');
@@ -43,7 +46,10 @@ const Widerspruch = (function () {
     z.push('');
     // Ohne geprüfte Begründung (Angaben unvollständig oder kein Grund gefunden): fristwahrender Widerspruch, Begründung folgt – nie eine halbe Zahlen-Begründung
     // Pflege: fristwahrend ohne Profi-Lizenz (vorschau.js pfPrivat, Entscheidung David 05.12.2026; seit 12.12.2026 in allen Fassungen)
-    const ohne = (w.art !== 'pflege' || !!w.fristwahrend) && !(w.punkte || []).length;
+    // Pflege mit Profi-Lizenz, aber ohne einen einzigen Punkt: nie „Folgende Kriterien …:“ mit leerer Liste, sondern fristwahrend (Prozesstest 13.12.2026, Fund 3)
+    const punkteLeer = !(w.punkte || []).filter((p) => String(p || '').trim()).length;
+    if (w.art === 'pflege' && punkteLeer) w = Object.assign({}, w, { fristwahrend: true, punkte: [], pflege: null });
+    const ohne = (w.art !== 'pflege' || !!w.fristwahrend) && punkteLeer;
     // fristwahrend (Privatansicht ohne Profi-Lizenz, Entscheidung David 02.12.2026): abstrakte Vorlage ohne jede Begründung
     if (ohne && w.fristwahrend) {
       z.push('Die Begründung reiche ich nach.');
@@ -60,9 +66,19 @@ const Widerspruch = (function () {
     (w.punkte || []).forEach((p, i) => { z.push(`${i + 1}. ${p}`); z.push(''); });
     // Abweichung je Modul (aus dem Vergleich eigene Einschätzung ↔ Gutachten): gewichtete Punkte nach Anlage 2 zu § 15 SGB XI
     if (w.art === 'pflege' && w.pflege && Array.isArray(w.pflege.module) && w.pflege.module.length) {
-      z.push('Zusammengefasst nach Modulen (gewichtete Punkte nach § 15 SGB XI in Verbindung mit Anlage 2, im Gutachten / nach meiner Einschätzung):');
+      // „berechnet aus den Bewertungen im Gutachten“: Die Zahl links ist SoLos Rechnung mit den Einzelbewertungen, nicht die Zahl, die im Gutachten
+      // steht (Prozesstest 13.12.2026: Gutachten nannte 2,50 für Modul 1, das Schreiben „im Gutachten 5“)
+      z.push('Zusammengefasst nach Modulen (gewichtete Punkte nach § 15 SGB XI in Verbindung mit Anlage 2, berechnet aus den Einzelbewertungen im Gutachten / nach meiner Einschätzung):');
       w.pflege.module.forEach((m) => z.push(`- Modul ${m.modul} (${m.name}): ${m.gutachten} / ${m.eigen}`));
       if (w.pflege.gesamt) z.push(`Gesamtpunkte: ${w.pflege.gesamt.gutachten} / ${w.pflege.gesamt.eigen}`);
+      z.push('');
+    }
+    // Im Gutachten selbst steht eine andere Gesamtpunktzahl, als sich aus seinen Einzelbewertungen ergibt. Nur, wenn alle Einzelbewertungen
+    // eingetragen und vom Nutzer bestätigt sind (gesamtBerechnet setzt erweiterungen/vorschau.js pfGesamtAnders nur dann), und als eigene
+    // Rechnung mit Bitte um Erläuterung, nicht als Tatsache (Fable-Rechtsprüfung 13.12.2026, Fehlerart „erfundener Grund“: Werte können lückenhaft
+    // gelesen sein). Rechtsgrundlage: § 15 Abs. 2 und 3 SGB XI mit Anlagen 1 und 2, https://www.gesetze-im-internet.de/sgb_11/__15.html (abgerufen 13.12.2026).
+    if (w.art === 'pflege' && !ohne && w.pflege && w.pflege.gesamtGutachten && w.pflege.gesamtBerechnet) {
+      z.push(`Im Gutachten ist eine Gesamtpunktzahl von ${w.pflege.gesamtGutachten} angegeben. Rechne ich die Einzelbewertungen des Gutachtens nach den Anlagen 1 und 2 zu § 15 SGB XI zusammen, komme ich auf ${w.pflege.gesamtBerechnet} Punkte. Ich bitte, die Berechnung zu prüfen und mir zu erläutern.`);
       z.push('');
     }
     if (w.art === 'pflege' && !(ohne && w.fristwahrend)) {
@@ -91,6 +107,7 @@ const Widerspruch = (function () {
   // w = { absender, stelle, zeichen, heute, pgJetzt, seit (Datum der letzten Begutachtung), punkte: [string], arzt: bool, nurAntrag: bool }
   // nurAntrag (SoLo Pflege & Rente ohne Profi-Lizenz): reiner Antrag ohne Begründung, ohne Liste der Veränderungen
   function hoeherstufung(w) {
+    w = ohneLeere(w);
     const a = w.absender || {}, s = w.stelle || {};
     const z = [];
     z.push([a.name, a.strasse, a.ort].filter(Boolean).join('\n') || '[Name, Anschrift]');
@@ -149,11 +166,12 @@ const Widerspruch = (function () {
 
   // Liste für die Beratung (Privatansicht ohne Profi-Lizenz): Stellen, an denen der Bescheid von der allgemeinen Rechnung abweicht,
   // ohne Bewertung und ohne Begründung, zum Ausdrucken oder Teilen. Deutsch, weil sie für die Beratungsstelle ist.
-  // b = { art, bescheidDatum, heute, posten: [{ name, bescheid, erwartet, recht }], alle: [gleiche Form], grenzen, eur: (x) => Text }
+  // b = { art, bescheidDatum, heute, posten: [{ name, bescheid, erwartet, recht, eigen }], alle: [gleiche Form], grenzen, eur: (x) => Text }
   function beratungsliste(b) {
     const was = { pflege: 'Pflegegrad', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag', gsa: 'Grundsicherung im Alter und bei Erwerbsminderung', sgb2: 'Grundsicherungsgeld (Jobcenter)' }[b.art] || 'Bescheid';
     const wert = (x) => (x == null ? 'nicht eingetragen' : b.eur(x));
-    const zeile = (p, i) => `${i + 1}. ${p.name}: im Bescheid ${wert(p.bescheid)}, allgemeine Rechnung ${p.erwartetAlt != null ? wert(p.erwartet) + ' oder ' + wert(p.erwartetAlt) : wert(p.erwartet)}${p.recht ? ` (${p.recht})` : ''}`;
+    // eigen: Vergleich mit der eigenen Angabe (Miete, Heizung, Wohnkosten), nicht mit einer Rechnung (Prozesstest 13.12.2026)
+    const zeile = (p, i) => `${i + 1}. ${p.name}: im Bescheid ${wert(p.bescheid)}, ${p.eigen ? 'meine Angabe ' + wert(p.erwartet) : 'allgemeine Rechnung ' + (p.erwartetAlt != null ? wert(p.erwartet) + ' oder ' + wert(p.erwartetAlt) : wert(p.erwartet))}${p.recht ? ` (${p.recht})` : ''}`;
     const z = ['Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung', '', `Bescheid: ${was}, vom ${de(b.bescheidDatum)}`, `Erstellt mit SoLo am ${de(b.heute)}`, ''];
     if ((b.posten || []).length) { z.push('An diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:', ''); b.posten.forEach((p, i) => z.push(zeile(p, i))); }
     else z.push('SoLo hat keine Abweichung von der allgemeinen Rechnung gefunden.');

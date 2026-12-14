@@ -62,7 +62,7 @@ Jeder Auftrag dauert etwa 5–10 Minuten. Nach jedem Auftrag kurz auf dem Bogen 
 | 3 | Sieh dir das Ergebnis an. Öffne eine Karte (z. B. Wohngeld). Wo musst du hin? | Verstehst du „wahrscheinlich“, „möglich“, „unwahrscheinlich“? Stimmt die Stelle für deinen Ort? |
 | 4 | Tippe bei einer Leistung auf **„Antrag vorbereiten“** und geh die Schritte durch bis „Drucken oder teilen“. | Weißt du, was du als Nächstes tun musst? |
 | 5 | Tippe auf **„Ich habe einen Brief bekommen“**. Wähle eine Briefart. Tippe „Werte selbst eingeben“ oder fotografiere einen alten Brief. | Hat die App den Brief richtig erkannt? Ist die Frist richtig? (Datum mit dem Brief vergleichen!) |
-| 6 | Merk dir eine Frist. Öffne unten **„Fristen & Anträge“**. | Findest du die Frist wieder? |
+| 6 | Merk dir eine Frist. Öffne unten **„Mein Ordner“**. | Findest du die Frist wieder? |
 | 7 | Tippe auf **„Pflege“**. Schau, was es bei Pflegegrad 2 gibt. Wer mag: Pflegegrad einschätzen. | Ist die Sprache verständlich? |
 | 8 | Einstellungen → **Anzeige und Sprache**: Einfache Sprache oder eine andere Sprache einschalten. Mach Auftrag 2 noch einmal kurz. | Ist die Übersetzung verständlich? |
 | 9 | Einstellungen → **Sicherheit und Daten**: PIN einschalten, App schließen, wieder öffnen. Danach „Alles auf diesem Gerät löschen“. | Klappt das? Ist klar, was gelöscht wird? |
@@ -83,7 +83,7 @@ Jeder Auftrag dauert etwa 5–10 Minuten. Nach jedem Auftrag kurz auf dem Bogen 
 > | 3 Ergebnis verstehen | ☐ | ☐ | ☐ |
 > | 4 Antrag vorbereiten | ☐ | ☐ | ☐ |
 > | 5 Brief | ☐ | ☐ | ☐ |
-> | 6 Fristen & Anträge | ☐ | ☐ | ☐ |
+> | 6 Mein Ordner | ☐ | ☐ | ☐ |
 > | 7 Pflege | ☐ | ☐ | ☐ |
 > | 8 Sprache | ☐ | ☐ | ☐ |
 > | 9 PIN und Löschen | ☐ | ☐ | ☐ |

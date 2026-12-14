@@ -15,7 +15,9 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { chromium } = require('playwright');
+const PW = require('playwright');
+// BROWSER=webkit|firefox (Qualitätstor Punkt 7, test/test-browser-engines.js): dieselben Seiten in der Technik der iPhone-App bzw. in Firefox
+const ENGINE = process.env.BROWSER || 'chromium';
 const KLICK = require('../../tools/freigabe/klick-abdeckung.js');
 const BILD = require('../../tools/bildvergleich.js');
 
@@ -37,8 +39,41 @@ const ZUSATZ = [
   { seite: '+ Ergebnis mit Haushalt', hash: 'leistungen', speicher: MIT_HH },
   { seite: '+ Antragsmappe', hash: 'leistungen', klick: ['#p1', '#mappeMake'] },
   { seite: '+ Meine Anträge mit Haushalt', hash: 'ordner', speicher: Object.assign({ 'lotse.antraege': '{"v":1,"a":{"wohngeld":{"s":"vor"}}}' }, MIT_HH), klick: ['#or-antraege'], nur: ['start', 'voll'] },
-  { seite: '+ Einfache Version', hash: 'start', klick: ['#einfachBtn'], nur: ['start', 'voll'] }
+  { seite: '+ Einfache Version', hash: 'start', klick: ['#einfachBtn'], nur: ['start', 'voll'] },
+  // Berater-Arbeitsplatz (Profi-Lizenz, Beratungsmodus; src/faelle.js, 13.12.2026): App mit Test-Schlüssel (lizenz: true, lizenzUrl), dann Lizenz
+  // einlesen und Beratungsmodus an. 50 Fälle mit Fristen und Anträgen; Menü links ab 1024 px, Karten auf dem Handy.
+  { seite: '+ Berater: Fälle (0)', hash: 'start', lizenz: true, nur: ['start'] },
+  { seite: '+ Berater: Fälle (50)', hash: 'start', lizenz: true, speicher: faelleSpeicher(50), nur: ['start'] },
+  { seite: '+ Berater: Mein Ordner (50)', hash: 'start', lizenz: true, speicher: faelleSpeicher(50), klick: ['#appnav [data-ansicht="ordner"]'], nur: ['start'] }
 ];
+// 50 Fälle (Namen, Fristen in -2 … 70 Tagen, Anträge mit Status), Speicherform wie src/vorgaenge.js ohne PIN (geöffneter Fall zusätzlich klar)
+function faelleSpeicher(n) {
+  const NAMEN = ['Familie Yilmaz', 'Herr Petrov', 'Frau Haddad', 'M. Nowak', 'Familie Okafor', 'Frau Schulz', 'Herr Demir', 'A. Rahimi', 'Familie Kovač', 'Frau Ionescu'];
+  const FR = [3, 9, null, 21, null, 6, 40, null, 14, -2], ST = ['wid', 'bescheid', null, 'ab', null, 'vor'];
+  const tag = (d) => { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
+  const jetzt = Date.now(), liste = [];
+  for (let i = 0; i < n; i++) {
+    const d = {}, f = FR[i % 10] == null ? null : FR[i % 10] + Math.floor(i / 10) * 7;
+    if (f != null) d['lotse.fristliste'] = JSON.stringify({ v: 1, e: [{ id: 'f' + i, art: 'eigen', titel: ['Widerspruch Wohngeld', 'Unterlagen Jobcenter', 'Weiterbewilligung Bürgergeld'][i % 3], basis: { fest: tag(f) }, neu: 1 }] });
+    if (ST[i % 6]) d['lotse.antraege'] = JSON.stringify({ v: 1, a: { wohngeld: { s: ST[i % 6] } } });
+    liste.push({ id: ('00000000000' + i.toString(16)).slice(-12), name: NAMEN[i % 10] + (i >= 10 ? ' ' + (Math.floor(i / 10) + 1) : ''), erstellt: jetzt - i * 86400000, geaendert: jetzt - i * 3600000, daten: d });
+  }
+  const o = { 'lotse.vorgaenge': JSON.stringify({ v: 1, tage: 0, zuletzt: 0, klar: { aktiv: liste[0].id, liste } }) };
+  Object.assign(o, liste[0].daten);
+  return o;
+}
+// App mit eingesetztem Test-Schlüssel (test/profi-testlizenz.js; nie ein Schlüssel im Repo) als Kopie im Temp-Ordner, mit den Sprachdateien
+let LIZ = null;
+const LIZ_URL = {};
+async function lizenzUrl(f) {
+  if (LIZ_URL[f]) return LIZ_URL[f];
+  LIZ = LIZ || await require('../profi-testlizenz.js').testLizenzen();
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'pb-liz-'));
+  fs.readdirSync(path.join(WURZEL, 'dist')).filter((x) => /^i18n.*\.js$/.test(x)).forEach((x) => fs.copyFileSync(path.join(WURZEL, 'dist', x), path.join(dir, x)));
+  const ziel = path.join(dir, FASSUNGEN[f].datei);
+  fs.writeFileSync(ziel, LIZ.html(fs.readFileSync(appDatei(f), 'utf8')));
+  return (LIZ_URL[f] = 'file://' + ziel);
+}
 
 const lies = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const karte = () => (fs.existsSync(KARTE_DATEI) ? lies(KARTE_DATEI) : { fassungen: {} });
@@ -61,7 +96,7 @@ function pruefeDist(fs_) {
 }
 
 // ---------- Browser ----------
-const starte = () => chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});
+const starte = () => PW[ENGINE].launch(ENGINE === 'chromium' && process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {});
 
 // Sitzung: ein Browser-Fenster je Fassung und Einstellung. opt: { breite, hoehe, sprache, einfach, schrift200, gross }
 async function sitzung(browser, f, opt) {
@@ -93,7 +128,7 @@ async function sitzung(browser, f, opt) {
   }, [KLICK.lage.toString(), basis]);
   const page = await ctx.newPage();
   // PB_CPU=n: Rechenleistung wie auf einem langsamen CI-Rechner drosseln (Chrome-Faktor n), um Zeitfehler lokal nachzustellen
-  if (Number(process.env.PB_CPU) > 1) await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.PB_CPU) });
+  if (Number(process.env.PB_CPU) > 1 && ENGINE === 'chromium') await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.PB_CPU) });
   page.on('pageerror', (e) => fehler.push('Skriptfehler: ' + e.message.slice(0, 200)));
   page.on('console', (m) => { if (m.type() === 'error' && !/favicon|net::ERR_FILE_NOT_FOUND|ERR_FAILED|ERR_BLOCKED_BY_CLIENT/.test(m.text())) fehler.push('Konsole: ' + m.text().slice(0, 200)); });
   page.on('dialog', (d) => d.dismiss().catch(() => {}));
@@ -172,7 +207,23 @@ async function geheZu(s, seite, versuch) {
     // dasselbe noch einmal im Dokument der App vor ihrem Code (Init-Skript in sitzung, über window.name)
     window.name = 'PBSET:' + JSON.stringify(Object.assign({}, basis, extra || {}, { 'pb.gesetzt': '1' }));
   }, [s.basis, seite.speicher || {}]);
-  await page.goto(s.url + (seite.hash ? '#' + seite.hash : ''));
+  await page.goto((seite.lizenz ? await lizenzUrl(s.f) : s.url) + (seite.hash ? '#' + seite.hash : ''));
+  if (seite.lizenz) {
+    // Lizenz einlesen (Testlizenz) und Beratungsmodus an, dann zur Seite der Adresse
+    const ok = await page.evaluate(async ([liz, hash]) => {
+      const warte = (ms) => new Promise((r) => setTimeout(r, ms));
+      for (let i = 0; i < 300 && !(document.getElementById('plCode') && window.SoloProfi && window.SoloProfi.geladen && window.SoloProfi.geladen()); i++) await warte(20);
+      if (!document.getElementById('plCode')) return false;
+      document.getElementById('plCode').value = liz; document.getElementById('plEinlesen').click();
+      for (let i = 0; i < 300 && !window.SoloProfi.frei(); i++) await warte(20);
+      const b = document.getElementById('beratungBtn'); if (b && b.getAttribute('aria-checked') !== 'true') b.click();
+      await warte(50);
+      const n = document.querySelector('#appnav [data-ansicht="' + (hash || 'start') + '"]'); if (n) n.click();
+      await warte(100); window.scrollTo(0, 0);
+      return !!(window.SoloBeratung && window.SoloBeratung.an());
+    }, [LIZ.gueltig, seite.hash]).catch(() => false);
+    if (!ok) return { ok: false, grund: 'Testlizenz/Beratungsmodus nicht angenommen' };
+  }
   if (s.schrift) await page.addStyleTag({ content: s.schrift });
   await page.waitForFunction(() => document.getElementById('appnav') && document.fonts.status === 'loaded', null, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(120);
@@ -450,4 +501,4 @@ function sammler(marke, titel) {
 }
 
 const zeit = (t0) => Math.round((Date.now() - t0) / 1000) + ' s';
-module.exports = { FASSUNGEN, RTL, HH, MIT_HH, ZUSATZ, KARTE_DATEI, FUNDE_DATEI, karte, seiten, fassungenAusArgs, appDatei, pruefeDist, starte, sitzung, geheZu, geheZuUmweg, klick, findeSchritt, pruefeSeite, fokusPruefen, axe, bild, sammler, zeit, lies, WURZEL };
+module.exports = { ENGINE, FASSUNGEN, RTL, HH, MIT_HH, ZUSATZ, KARTE_DATEI, FUNDE_DATEI, karte, seiten, fassungenAusArgs, appDatei, pruefeDist, starte, sitzung, geheZu, geheZuUmweg, klick, findeSchritt, pruefeSeite, fokusPruefen, axe, bild, sammler, zeit, lies, WURZEL };

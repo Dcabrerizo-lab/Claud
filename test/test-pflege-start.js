@@ -1,10 +1,13 @@
 // Pflege-Startkachel in der Oberfläche: Auswahl mit zwei großen Knöpfen, Pflegegrad-Frage, Übersicht nur mit dem,
 // was beim Pflegegrad gilt (wichtigste offen, Rest unter „Weitere“), „Zurück“-Wege und Sprung aus der Einschätzung.
+// Fassung: ohne Argument die Vollversion, mit Argument „start“ die ausgelieferte Start-Version (test/listen/oberflaeche.txt: „… start“, Landkarte A-Abläufe)
+const FASSUNG_START = process.argv.includes('start');
+const FASSUNG_DATEI = FASSUNG_START ? 'solo-start.html' : 'sozialleistungslotse.html';
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
 const I18N = require('../dist/i18n.js');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', FASSUNG_DATEI), 'utf8');
 const errors = [], store = {};
 const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
   runScripts: 'dangerously', pretendToBeVisual: true,
@@ -132,6 +135,11 @@ setTimeout(() => {
   pa().querySelector('.pa-k-gutachten').click();
   check('[pflege-ergebnis] Gutachten vergleichen öffnet den Brief der Pflegekasse, Knopf heißt „← Zurück“', ansicht() === 'briefe' && /^← Zurück$/.test(d.getElementById('briefZurueck').textContent.trim()) && !d.getElementById('briefKachelKopf').hidden);
   check('[pflege-vergleich] Gutachten-Prüfung offen, Selbsteinschätzung übergeben (noch ohne Gutachten-Werte keine Tabelle)', !d.getElementById('p-pflege').hidden && !d.getElementById('pf-vgl') && /Deine Einschätzung: Pflegegrad/.test((d.getElementById('pf-vergleich') || {}).textContent || ''), (d.getElementById('pf-vergleich') || {}).textContent);
+  // Alle Bewertungen eintragen (0 = selbständig): Seit 13.12.2026 (Fable-Nachprüfung, Fehlerart „Rechnen mit stiller Lücke“, test/test-kette-pflege.js
+  // [kette-pflege-stille-luecke]) gibt es mit leeren Bewertungen kein Ergebnis und keine Tabelle; vorher reichte hier 1.1 allein.
+  const leer = [...d.querySelectorAll('#pf-form2 [id^="pf-"]')].filter((x) => /^pf-\d\.\d+$/.test(x.id) && x.value === '');
+  check('[pflege-vergleich] Bewertungsfelder im Formular gefunden', leer.length > 20, leer.length);
+  leer.forEach((x) => { x.value = '0'; });
   d.getElementById('pf-1.1').value = '0'; d.getElementById('pf-form2').dispatchEvent(new w.Event('input', { bubbles: true }));
   const vgl = d.getElementById('pf-vgl'), vz = vgl ? [...vgl.querySelectorAll('tbody tr')] : [];
   check('[pflege-vergleich] Vergleichstabelle: 6 Bereiche und Summe, Spalten Bereich, Deine Punkte, Gutachten, Unterschied', vz.length === 7 && /Bereich.*Deine Punkte.*Gutachten.*Unterschied/.test(vgl.querySelector('thead').textContent), vgl && vgl.textContent);

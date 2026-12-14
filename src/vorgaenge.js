@@ -11,8 +11,9 @@ const Vorgaenge = (function () {
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
   var zuletzt = null; // zuletzt angelegter Tresor (die App hat genau einen): für Vorgaenge.oeffneGesperrt
   var SCHLUESSEL = 'lotse.vorgaenge';
-  var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege',
+  var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege', 'lotse.herkunft', 'lotse.schreiben',
     'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt']; // .defekt: nicht lesbarer alter Stand (gesichert statt überschrieben)
+  // lotse.herkunft: Hinweis zu einem Vorgang von Ratsuchenden (Sprache, Stellen mit fremder Schrift; src/weitergabe.js), wird nie weitergegeben
   // lotse.klient-blatt: Blatt, das die Beratung per QR-Code/SoLo-Datei weitergegeben hat (src/weitergabe.js), nur Daten, kein HTML
   var ITER = K.ITER; // PBKDF2-HMAC-SHA-256, 600 000 Durchläufe (src/krypto.js)
   var NAME_MAX = 24;
@@ -60,7 +61,7 @@ const Vorgaenge = (function () {
 
   function neu(name, daten, jetzt) { return { id: neueId(), name: nameSauber(name), erstellt: jetzt, geaendert: jetzt, daten: daten || {} }; }
   function leer(jetzt) { var v = neu('', {}, jetzt); return { aktiv: v.id, liste: [v] }; }
-  function nameSauber(s) { return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX); }
+  function nameSauber(s) { return String(s == null ? '' : s).replace(/[\t\n\r\f\v]/g, ' ').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX); }
   function finde(c, id) { return c.liste.filter(function (v) { return v.id === id; })[0] || null; }
   function aktiv(c) { return finde(c, c.aktiv) || c.liste[0]; }
   function gesp(v) { return !!(v && v.sperre && typeof v.sperre.ct === 'string'); }
@@ -150,6 +151,7 @@ const Vorgaenge = (function () {
       var pin = meta.pin, tage = meta.tage || 0, bis = spaetestens(c, tage);
       return verschluesseln(key, fuerSpeicher(c)).then(function (e) {
         var m = { v: 1, tage: tage, zuletzt: meta.zuletzt || 0, pin: { salt: pin.salt, iter: pin.iter, iv: e.iv, ct: e.ct }, bis: bis };
+        if (meta.fehl) { m.fehl = meta.fehl; m.sperreBis = meta.sperreBis || 0; } // Fehlversuche von pinPruefen (Rückweg) bleiben gespeichert
         if (!meta.pin) return true; // PIN inzwischen ausgeschaltet: der nächste Schreibvorgang speichert unverschlüsselt
         meta = m; return setzen(SCHLUESSEL, JSON.stringify(m));
       }, function () { fehler(); return false; });
@@ -439,8 +441,8 @@ const Vorgaenge = (function () {
         speichern(); return true;
       },
       remove: function (k) { api.set(k, null); },
-      // Schlüssel in ALLEN offenen Vorgängen entfernen (gesperrte bleiben unangetastet), z. B. Daten ausgeblendeter Bereiche der Start-Version
-      // auf Wunsch löschen (src/app.js umfangDatenHinweis). Ergebnis: Anzahl entfernter Werte
+      // Schlüssel in ALLEN offenen Vorgängen entfernen (gesperrte bleiben unangetastet). Bis 13.12.2026 vom Hinweis auf Daten ausgeblendeter
+      // Bereiche der Start-Version genutzt (entfallen); bleibt als allgemeine Funktion des Speichers. Ergebnis: Anzahl entfernter Werte
       entfernenUeberall: function (ks) {
         if (!bereit || sperrtGerade) return 0;
         var n = 0;
@@ -504,15 +506,41 @@ const Vorgaenge = (function () {
         abgelaufenePruefen(); speichern(); return meta.tage;
       },
       sperrtGerade: function () { return sperrtGerade; },
+      // Statistik ohne Namen (Monatssummen) der Beratungsstelle (src/statistik.js): eigener Teil des Speichers neben den Vorgängen, verschlüsselt wie diese
+      // (mit PIN im verschlüsselten Inhalt, sonst im Gerätespeicher mit Geräteschlüssel). Löschen eines Vorgangs, Kopieren, automatisches
+      // Löschen und Rückgängig ändern sie nicht; „Alles löschen“ löscht sie mit (c = leer). Test [statistik] in test/test-statistik.js.
+      stat: function () { return bereit && c && c.stat ? kopieVon(c.stat) : null; },
+      statSetzen: function (s) {
+        if (!bereit || sperrtGerade) return false;
+        if (s == null) delete c.stat; else c.stat = kopieVon(s);
+        speichern(); return true;
+      },
+      // PIN prüfen, ohne zu entsperren (z. B. Rückweg aus der Ansicht für Ratsuchende): derselbe Fehlversuchszähler und dieselbe Wartezeit wie
+      // beim Entsperren, auch über einen Neustart (meta.fehl/sperreBis; Prüfer-Fund 13.12.2026, Test [pin-pruefen-zaehler]). Während der Wartezeit: false.
       pinPruefen: function (pin) {
         var p = meta && meta.pin; if (!p || !p.ct || !PIN_RE.test(String(pin))) return Promise.resolve(false);
-        return kette.then(function () { p = meta.pin; return schluessel(String(pin), unb64(p.salt), p.iter); }).then(function (k) { return entschluesseln(k, p.iv, p.ct).then(function () { return true; }); }).catch(function () { return false; });
+        var v = kette.then(function () {
+          if (sperrRest() > 0) return false;
+          p = meta.pin;
+          return schluessel(String(pin), unb64(p.salt), p.iter).then(function (k) { return entschluesseln(k, p.iv, p.ct); }).then(function () {
+            if (meta.fehl || meta.sperreBis) { meta.fehl = 0; meta.sperreBis = 0; fehlMem = 0; sperreMono = 0; speichern(); }
+            return true;
+          }, function () {
+            fehlMem = Math.max(fehlMem, meta.fehl || 0) + 1; meta.fehl = fehlMem;
+            var w = wartezeit(meta.fehl); meta.sperreBis = w ? jetzt() + w : 0; sperreMono = w ? mono() + w : 0;
+            if (bereit) speichern(); else setzen(SCHLUESSEL, JSON.stringify(meta));
+            return false;
+          });
+        });
+        kette = v.then(function () { return true; }, function () { return true; });
+        return v.catch(function () { return false; });
       },
       // Für „Rückgängig“ nach dem Löschen eines Vorgangs: Abbild aller Vorgänge (mit Daten) und Zurückholen
       sicherung: function () { return bereit ? kopieVon(c) : null; },
       zurueck: function (alt) {
         if (!bereit || !gueltig(alt)) return false;
         var vor = c; c = kopieVon(alt);
+        if (vor.stat) c.stat = vor.stat; else delete c.stat; // Statistik bleibt beim Stand von jetzt (Rückgängig holt keine alten Zähler zurück)
         // Rückgängig ändert nie eine Sperre: was jetzt gesperrt ist, bleibt gesperrt (nicht der Klartext von vorher), was inzwischen
         // entsperrt wurde, bleibt offen, und der Fehlversuchszähler wird nicht zurückgesetzt. Sonst gilt der Stand von jetzt.
         c.liste = c.liste.map(function (v) { var h = finde(vor, v.id); return h && (gesp(h) || gesp(v)) ? h : v; });

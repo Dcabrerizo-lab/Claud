@@ -200,7 +200,6 @@
   "nh.s3": "Verheiratet. Sie verdienen mehr als Ihr Partner oder Ihre Partnerin.",
   "nh.s5": "Verheiratet. Sie verdienen weniger als Ihr Partner oder Ihre Partnerin.",
   "pa.stand": "Ihre Einschätzung vom {datum}: Pflegegrad {pg} ({punkte} Punkte). Den Pflegegrad legt die Pflegekasse fest.",
-  "pl.abschlag.t": "Müssen Sie für Strom oder Gas nachzahlen?",
   "plz.alt": "Ihr Ort gehört vielleicht zu einer größeren Gemeinde. Die hat dann eine andere Mietenstufe. Wenn das so ist, wählen Sie sie hier.",
   "plz.altSum": "Wohnen Sie in einer größeren Gemeinde in diesem Kreis?",
   "plz.ask": "Zu dieser Postleitzahl gehören mehrere Orte. Wählen Sie Ihren Wohnort.",
@@ -245,8 +244,6 @@
   "s.wohngeld.wo": "Bei der Wohngeldstelle Ihrer Gemeinde, Stadt oder Ihres Landkreises. Oft können Sie den Antrag online stellen.",
   "s.zuzahl.tip": "Sammeln Sie alle Quittungen über Zuzahlungen. Haben Sie die Belastungsgrenze erreicht, stellt die Krankenkasse eine Befreiung aus. Sie gilt für den Rest des Jahres.",
   "sample": "Das ist nur ein Beispiel. Tragen Sie Ihre eigenen Werte ein.",
-  "sb.finden.link": "Beratungs-Stelle in Ihrer Nähe suchen",
-  "sb.finden.link.t": "Internet-Seite meine-schulden.de. Geben Sie Ihre Post-Leitzahl ein.",
   "sc.badImage": "Diese Datei geht nicht. Wählen Sie ein anderes Foto.",
   "sc.check": "Prüfen Sie jede Angabe selbst, bevor Sie unterschreiben. Die Erklärungen helfen Ihnen nur bei der Orientierung. Sie sind keine Rechtsberatung.",
   "sc.claudeFail": "Claude konnte das Formular nicht lesen. Versuchen Sie es später noch einmal. Oder fügen Sie den Text ein.",
@@ -690,5 +687,13 @@
   "pf.tipp.uebertrag": "Bleibt im Monat geschütztes Geld übrig? Dann nehmen Sie es in die nächsten 3 Monate mit (§ 899 ZPO).",
   "pf.tipp.umwandeln": "Sie haben noch kein P-Konto? Dann lassen Sie Ihr Girokonto in ein P-Konto ändern. Die Bank muss das spätestens ab dem 4. Geschäftstag nach Ihrem Antrag machen (§ 850k ZPO). Machen Sie das innerhalb von einem Monat, nachdem die Pfändung bei der Bank angekommen ist. Dann ist auch das Geld geschützt, das schon gesperrt ist (§ 899 Abs. 1 ZPO).",
   "pf.tipp.unterhalt": "Wird gepfändet, weil Sie Unterhalt schulden? Dann sind die Freibeträge niedriger (§ 850d ZPO). Dann gilt diese Rechnung nicht.",
-  "pf.tipp.unterhaltspflichten": "Schauen Sie auf Ihre Lohnabrechnung: Zählt der Arbeitgeber alle Menschen mit, denen Sie Unterhalt zahlen? Fehlt jemand? Dann sagen Sie es dem Arbeitgeber. Dann bleibt Ihnen mehr Geld (§ 850c ZPO)."
+  "pf.tipp.unterhaltspflichten": "Schauen Sie auf Ihre Lohnabrechnung: Zählt der Arbeitgeber alle Menschen mit, denen Sie Unterhalt zahlen? Fehlt jemand? Dann sagen Sie es dem Arbeitgeber. Dann bleibt Ihnen mehr Geld (§ 850c ZPO).",
+  "kw.aus.t": "Sie haben schon alles ausgefüllt? Dann geben Sie es Ihrer Beratungsstelle. Sie sieht alles auf Deutsch.",
+  "kw.aus.de": "Die Beratungsstelle sieht alles auf Deutsch. Was Sie selbst geschrieben haben, bleibt so. Zum Beispiel Namen oder Notizen.",
+  "kw.aus.ds": "Nur wer den Code von Ihnen bekommt, kann Ihre Angaben lesen. Dann ist die Beratungsstelle für Ihre Angaben verantwortlich. Geben Sie Angaben über eine andere Person nur weiter, wenn sie einverstanden ist. SoLo schickt uns nichts.",
+  "kw.aus.wie": "QR-Code: Sie sind bei der Beratung. Sie scannt den Code von Ihrem Handy. SoLo-Datei: Sie schicken sie vorher, zum Beispiel per E-Mail. Die Datei ist verschlüsselt. Ohne Code kann sie niemand lesen.",
+  "pb.eigen": "Ihre Angabe: {wert}",
+  "pb.eigen.t": "Ihre Angabe und der Betrag im Bescheid sind nicht gleich. Nehmen Sie Ihre Unterlagen mit zur Beratung. Zum Beispiel: Mietvertrag und Heizkosten-Abrechnung.",
+  "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Schauen Sie das Datum noch einmal an.",
+  "pp.hk.unsicherOhne": "SoLo konnte das nicht sicher lesen. Schauen Sie im Brief nach. Tragen Sie den Wert selbst ein."
 }

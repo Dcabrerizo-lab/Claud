@@ -35,9 +35,12 @@ const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist', 
     await p.click('#mappeMake'); await pruefe('Antragsmappe'); await p.click('#mappeClose');
     await p.click('#appnav [data-ansicht=ordner]'); await pruefe('Mein Ordner');
     if (await p.isVisible('#vgPlus')) { await p.click('#vgPlus'); await pruefe('Mein Ordner: + Neuen Vorgang anlegen'); } // Start-Version: Vorgänge-Liste erst bei mehreren Vorgängen/Beratungsmodus
-    else { await p.click('#or-fristliste'); await pruefe('Fristen & Anträge: Fristen'); await p.click('#ordnerFristen .us-zurueck'); await p.click('#or-antraege'); await pruefe('Fristen & Anträge: Meine Anträge'); await p.click('#ordnerAntraege .us-zurueck'); }
+    else { await p.click('#or-fristliste'); await pruefe('Mein Ordner: Fristen'); await p.click('#ordnerFristen .us-zurueck'); await p.click('#or-antraege'); await pruefe('Fristen & Anträge: Meine Anträge'); await p.click('#ordnerAntraege .us-zurueck'); }
     await p.click('#appnav [data-ansicht=einst]'); await pruefe('Einstellungen');
-    for (const z of ['anzeige', 'sicher', 'fach', 'about']) { await p.click('#einstListe .zeile[data-seite=' + z + ']'); await pruefe('Einstellungen: ' + z); await p.click('#es-' + z + ' .us-zurueck'); }
+    // „Für Fachkräfte“ (fach) gibt es seit der Entscheidung „Reine Ansicht für Ratsuchende“ (13.12.2026) nur mit Profi-Lizenz;
+    // ohne Lizenz muss die Zeile verborgen sein. Die Berater-Seiten mit Lizenz prüft die Prüfbibliothek (axe, alle Seiten).
+    if (await p.isVisible('#einstListe .zeile[data-seite=fach]')) { console.log('FEHLER Ohne Lizenz ist „Für Fachkräfte“ in den Einstellungen sichtbar'); process.exitCode = 1; }
+    for (const z of ['anzeige', 'sicher', 'about']) { await p.click('#einstListe .zeile[data-seite=' + z + ']'); await pruefe('Einstellungen: ' + z); await p.click('#es-' + z + ' .us-zurueck'); }
     await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
     // Selbsttest: ein Feld ohne Beschriftung muss gemeldet werden (sonst prüft der Test nichts)
     if (schema === 'light') {

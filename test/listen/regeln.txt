@@ -34,6 +34,7 @@ node tools/kontrast-pruefen.js
 node test/test-paar-einkommen.js
 node test/test-energie.js
 node test/test-fristen.js
+node test/test-fristen-sprachneutral.js
 node test/test-schulden.js
 node test/test-geld.js
 node test/test-haushalt-geld.js
@@ -60,6 +61,9 @@ node test/test-rechtsmatrix-pflege.js
 node test/test-rechtsmatrix-familie.js
 node test/test-geraet.js
 node test/test-datatransport.js
+node test/test-scanner-schalter.js
+node test/test-briefdatum-zeitraum.js
+node test/test-abgeleitet.js
 node test/test-store-sprachen.js
 node test/test-store-start.js
 node test/test-rechtsmatrix-mehrarbeit.js
@@ -92,3 +96,16 @@ node test/pruefbibliothek/inhalte-store.js
 node test/pruefbibliothek/inhalte-recht.js
 node test/pruefbibliothek/inhalte-brief.js
 node test/test-trennstellen.js
+node test/test-landkarte.js
+node test/test-grundregeln.js
+node test/test-code-hinter-kommentar.js
+node test/test-rechtssaetze-1312.js
+node test/test-brief-generator.js
+node test/test-statistik.js
+node test/test-ausfuellhilfe.js
+node test/test-ausfuellhilfe-sprachen.js
+node test/test-pwa.js
+node test/test-kontoauszug.js
+node test/test-kontoauszug-sprachen.js
+node test/test-vorschau-sprache.js
+node test/test-ausfuellhilfe-recht.js

@@ -33,7 +33,7 @@ const BEREICHE = {
   legende: 'Ergebnis', zust: 'Ergebnis', recht: 'Ergebnis', beachten: 'Ergebnis', ov: 'Ergebnis', karte: 'Ergebnis', steps: 'Ergebnis', gut: 'Ergebnis', s: 'Ergebnis: Unterlagen und Wege',
   u: 'Ergebnis: Unterlagen und Wege', fw: 'Ergebnis: Unterlagen und Wege', n: 'Ergebnis: Leistungen', zu: 'Zuständige Stellen', beh: 'Zuständige Stellen', bst: 'Beratungsstellen',
   bp: 'Bescheid prüfen', pb: 'Bescheid prüfen', el: 'Brief bekommen', briefe: 'Brief bekommen', af: 'Brief bekommen', ra: 'Brief bekommen', ww: 'Brief bekommen',
-  fri: 'Fristen', or: 'Fristen & Anträge', ordner: 'Fristen & Anträge', ant: 'Meine Anträge', f: 'Antrag vorbereiten', akt: 'Antrag vorbereiten', eb: 'Ergebnis zum Mitgeben',
+  fri: 'Fristen', or: 'Mein Ordner', ordner: 'Mein Ordner', ant: 'Meine Anträge', f: 'Antrag vorbereiten', akt: 'Antrag vorbereiten', eb: 'Ergebnis zum Mitgeben',
   kb: 'Für Klient zusammenstellen', kw: 'Weitergabe', pfl: 'Pflege', pa: 'Pflege', pu: 'Pflege', pflege: 'Fragen (Check)', sf: 'Check Schritt für Schritt',
   es: 'Check Schritt für Schritt', kc: 'Was ist zuerst dran?', ma: 'Lohnt sich mehr Arbeit?', nh: 'Fragen (Check)', ek: 'Fragen (Check)', va: 'Fragen (Check)', cb: 'Fragen (Check)',
   bh: 'Fragen (Check)', uz: 'Fragen (Check)', bz: 'Fragen (Check)', gn: 'Fragen (Check)', plz: 'Fragen (Check)', wgmax: 'Fragen (Check)', lg: 'Fragen (Check)', mehr: 'Fragen (Check)',
@@ -78,7 +78,7 @@ function texteStart() {
 }
 
 // Datei, aus der ein Text einer Sprache kommt (Ladereihenfolge wie scripts/build.js sprachObjekte(); die letzte gewinnt)
-const ORDNER = ['haushalt', 'ausziehen', 'schulden', 'fristen', 'zusatz', 'antraege', 'karten', 'schritte', 'klient', 'pflege', 'suche', 'ergebnis', 'denetz',
+const ORDNER = ['statistik', 'faelle', 'haushalt', 'ausziehen', 'schulden', 'fristen', 'zusatz', 'antraege', 'karten', 'schritte', 'klient', 'pflege', 'suche', 'ergebnis', 'denetz',
   'sicherheit', 'funktionen', 'bausteine', 'behoerden', 'start'];
 const DATEI_CACHE = {};
 function quelleDatei(l, k) {

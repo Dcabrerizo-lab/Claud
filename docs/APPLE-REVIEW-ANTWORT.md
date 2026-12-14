@@ -19,7 +19,7 @@ Audience: residents of Germany (low-income families, single parents, pensioners,
 - "Welche Hilfen stehen mir zu?" → "Alles auf einer Seite" → answer a few questions (e.g. 1 adult, 1 child, rent 600 €, postcode 04109). Results show the responsible office. "Antrag vorbereiten" → last step "Drucken oder teilen".
 - "Ich habe einen Brief bekommen" → "Jobcenter" → "Werte selbst eingeben" → enter any plausible amounts. The app explains the letter, points out what should be checked by a free advice centre and saves the deadline. It does not draft legal reasoning.
 - "Pflege" → benefits per care level or estimate the care level.
-- Tab "Fristen & Anträge": deadlines and application status; optional local reminders (permission asked only after "Ja, erinnern").
+- Tab "Mein Ordner": deadlines and application status; optional local reminders (permission asked only after "Ja, erinnern").
 - The PIN lock in Settings is optional. "Diesen Brief scannen" uses the camera; text recognition runs on the device (Apple Vision).
 
 4. DATA PROCESSING ONLY ON THE DEVICE
@@ -35,7 +35,7 @@ Works identically in all regions; content concerns German social law. The postco
 Rules and amounts come from public sources (laws, official tables, instructions of the Federal Employment Agency), checked against official government calculators. The app links to official forms; it does not ship or prefill them. The seller is the account holder, Natascha Cabrerizo y Polo (individual), named as provider in the iOS imprint and privacy policy (https://dcabrerizo-lab.github.io/Claud/datenschutz-ios.html). David Cabrerizo y Polo (same address) is the technical contact.
 
 8. PROFESSIONAL LICENSE (GUIDELINE 3.1.3(c))
-Settings → "Für Fachkräfte": counselling organisations can load a signed license file (checked offline, no account, no server). It unlocks the detailed letter analysis and the bilingual conversation view in counselling mode. Licenses are sold only directly by us to organisations (welfare associations, advice centres) for their staff, outside the app. No consumer sales; no prices, purchase links or calls to action in the iOS app. All other features work without a license. A review license can be sent via App Review on request.
+Settings → About → "Lizenz einlesen": counselling organisations can load a signed license file (checked offline, no account). It unlocks the detailed letter analysis and the bilingual conversation view in counselling mode. Licenses are sold only directly by us to organisations (welfare associations, advice centres) for their staff, outside the app. No consumer sales; no prices, purchase links or calls to action in the iOS app. All other features work without a license. A review license can be sent via App Review on request.
 
 
 ---
@@ -53,7 +53,7 @@ Settings → "Für Fachkräfte": counselling organisations can load a signed lic
 | Quellen, Verkäufer ≠ Rechteinhaber (5.2.1) | Abschnitt 7; schriftliche Rechteeinräumung David → Natascha fehlt noch (`docs/PRUEFUNG-ANWALT.md`) |
 | 2.3.3 Bildschirmfotos | neu mit `tools/store-bilder.js` (Start-Version, ohne „Geld und Schulden“) |
 | 3.1.1 In-App-Käufe | keine; Preis einmalig (Entscheidung offen, `docs/STORE.md`) |
-| 3.1.3(c) Profi-Lizenz für Beratungsstellen | Abschnitt 8; Kontakt-Link „Profi-Lizenz anfragen“ auf dem iPhone ausgeblendet (`erweiterungen/profi.js` kontaktLink). Prüf-Lizenz für Apple: mit `tools/lizenz-erstellen.js` erzeugen (kurze Laufzeit, Stelle „Apple App Review“), nur auf Anfrage über App Review schicken; Privatschlüssel nie ins Repo |
+| 3.1.3(c) Profi-Lizenz für Beratungsstellen | Abschnitt 8; kein Anfrage-Link in der App (seit 13.12.2026 auf keiner Plattform); Beratungsmodus und Zeile „Für Fachkräfte“ nur mit gültiger Lizenz (`src/app.js` fachFrei). Prüf-Lizenz für Apple: mit `tools/lizenz.js ausstellen` erzeugen (kurze Laufzeit, Stelle „Apple App Review“), nur auf Anfrage über App Review schicken; Privatschlüssel nie ins Repo |
 
 ## Schritt für Schritt (App Store Connect am PC, Konto von Natascha)
 

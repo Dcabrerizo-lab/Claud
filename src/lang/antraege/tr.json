@@ -45,5 +45,7 @@
   "ant.mappe": "Başvuru dosyasına git",
   "ant.n.abschicken": "Başvuruyu gönder: {name}",
   "ant.n.nachfragen": "Uzun süredir cevap yok: {name}",
-  "f.onlineLink": "Online başvuruyu aç"
+  "f.onlineLink": "Online başvuruyu aç",
+  "ant.bescheid": "Kararı kontrol et",
+  "ant.wid.vorbei": "Bu hesaplamaya göre karara (Bescheid) itiraz etmek için son gün {datum} idi. Mektup daha geç geldiyse veya kararda nasıl itiraz edebileceğiniz yazmıyorsa (Rechtsbehelfsbelehrung), süre hâlâ devam ediyor olabilir. Bir danışma merkezi bunu kontrol edebilir – kararın hâlâ değiştirilip değiştirilemeyeceğini de."
 }

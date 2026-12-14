@@ -1,23 +1,7 @@
 {
   "l.einsKurz": "All details, deadlines and ticks – only for this case. Other cases stay.",
   "clear.teil.mehr": "care assessment and ticks in the checklists",
-  "nav.ordner": "Deadlines & applications",
-  "el.ks.frist.ok": "Deadline saved. You will find it under “Deadlines & applications”.",
-  "el.ks.frist.da": "This deadline is already saved. You will find it under “Deadlines & applications”.",
-  "fri.merken.t": "The deadline goes into “Deadlines & applications”.",
-  "fri.gemerkt": "Saved in “Deadlines & applications”: {titel}, by {datum}.",
-  "fri.schonDa": "This deadline is already in “Deadlines & applications”.",
-  "fri.push.mehr": "More in SoLo under “Deadlines & applications”.",
-  "kw.intro": "Your client opens the content in their SoLo app under “Deadlines & applications”. It is saved there as a new case.",
-  "kw.qr.hilfe": "Your client: open SoLo → “Deadlines & applications” → “Received from counselling” → “Scan QR code”.",
-  "kw.imp.neu": "It is saved as a new case under “Deadlines & applications”. Nothing is overwritten.",
   "briefe.formular": "Application form",
   "briefe.formular.t": "Prepare the application, find the official form",
-  "briefe.ab.t": "Find a deadline, reminder, debt collection or application form",
-  "umf.daten.t": "“Money and debts” and “I'm moving out” are hidden in this version. Your entries there (for example spending diary or debt list) stay saved on this device and will be back when an update adds these sections. You can keep them or delete them.",
-  "umf.daten.behalten": "Keep",
-  "umf.daten.loeschen": "Delete",
-  "umf.daten.frage": "Delete your entries for “Money and debts” and “I'm moving out” on this device? They are deleted in all cases that are currently open. This cannot be undone.",
-  "umf.daten.weg": "The entries have been deleted.",
-  "umf.daten.wegGesperrt": "The entries in the open cases have been deleted. Cases with their own PIN are not affected; the entries stay saved there."
+  "briefe.ab.t": "Find a deadline, reminder, debt collection or application form"
 }

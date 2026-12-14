@@ -2,10 +2,14 @@
 // Teilen (navigator.share mit Datei bzw. Download), Drucken, gesperrter Vorgang über die PIN-Schnittstelle (Attrappe), XSS.
 // Teil 1 mit der fertigen Web-Version (dist) in JSDOM, Teil 2 mit dem Modul und einer Attrappe für die App. Aufruf: node test/test-klient-dom.js
 'use strict';
+// Fassung: ohne Argument die Vollversion, mit Argument „start“ die ausgelieferte Start-Version (test/listen/oberflaeche.txt: „… start“, Landkarte A-Abläufe)
+const FASSUNG_START = process.argv.includes('start');
+const FASSUNG_DATEI = FASSUNG_START ? 'solo-start.html' : 'sozialleistungslotse.html';
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const I18N = require('../dist/i18n.js');
-const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const ROH = fs.readFileSync(__dirname + '/../dist/' + FASSUNG_DATEI, 'utf8');
+const { testLizenzen, lizenzEinlesen, webcrypto } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x || ''); } else console.log('ok  ', n); };
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
@@ -16,7 +20,8 @@ check('Texte „kb.*“ in allen 13 Sprachen, Platzhalter wie im Deutschen', LAN
 check('Datenschutz-Zeile: höchstens 2 Sätze, sachlich, kein Verbot', LANGS.every((l) => (I18N[l]['kb.datenschutz'].match(/[.!?。](\s|$)/g) || []).length <= 2) && !/verboten|nicht erlaubt|darf nicht/i.test(I18N.de['kb.datenschutz']));
 
 // ---------- Teil 1: App (Web) ----------
-{
+testLizenzen().then((TL) => {
+  const html = TL.html(ROH);
   const store = {}, errors = [];
   let gedruckt = 0, geteilt = null, geladen = null;
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
@@ -26,6 +31,7 @@ check('Datenschutz-Zeile: höchstens 2 Sätze, sachlich, kein Verbot', LANGS.eve
       w.HTMLElement.prototype.scrollIntoView = function () {};
       w.scrollTo = function () {};
       w.print = function () { gedruckt++; };
+      Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
       w.URL.createObjectURL = function () { return 'blob:x'; }; w.URL.revokeObjectURL = function () {};
       w.HTMLAnchorElement.prototype.click = function () { if (this.download) geladen = this.download; };
       Object.defineProperty(w.navigator, 'languages', { value: ['de-DE', 'de'], configurable: true });
@@ -40,6 +46,7 @@ check('Datenschutz-Zeile: höchstens 2 Sätze, sachlich, kein Verbot', LANGS.eve
     d.querySelector('#appnav [data-ansicht="start"]').click(); $('goLeistungen').click();
     $('p1').click();
     check('Privatmodus: Ergebnis da, aber kein Knopf „Für Klient zusammenstellen“', !$('ebOpen').hidden && $('kbOpen').hidden && $('klientBlatt').hidden);
+    await lizenzEinlesen(w, TL.gueltig);
     $('beratungBtn').click();
     check('Beratungsmodus: Knopf sichtbar, beschriftet', !$('kbOpen').hidden && $('kbOpen').textContent === I18N.de['kb.btn']);
     $('kbOpen').click();
@@ -101,7 +108,7 @@ check('Datenschutz-Zeile: höchstens 2 Sätze, sachlich, kein Verbot', LANGS.eve
     check('Keine Skriptfehler', errors.length === 0, errors.join(' | '));
     teil2();
   })().catch((e) => { fails++; console.log('FAIL Ausnahme', e && e.stack); teil2(); });
-}
+});
 
 // ---------- Teil 2: Modul mit Attrappe (gesperrter Vorgang, XSS, App-Teilen) ----------
 function teil2() {

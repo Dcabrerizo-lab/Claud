@@ -20,8 +20,9 @@ const KARTEN_AUS = KARTEN.filter((k) => !VAR_KARTEN.includes(k));
 // Fragen und Felder, die die Variante ausblendet (VAR_FRAGEN_AUS, VAR_FELDER_AUS in src/app.js): Schlüssel mit gleichem ersten Segment
 const liste = (name) => JSON.parse(appJs.match(new RegExp('var ' + name + ' = (\\[[^\\]]*\\])'))[1].replace(/'/g, '"').replace(/\s+/g, ' '));
 const FRAGEN_AUS = [...new Set(liste('VAR_FRAGEN_AUS').concat(liste('VAR_FELDER_AUS')))];
-// Pfändungsrechner (pf.*) ist erreichbar: Briefe › Anderer Brief › Brief mit Frist oder Mahnung › „Pfändung: Was muss mir bleiben?“
-// (Prüfbibliothek Oberfläche 12.12.2026, Fund pflege-du-pfaendung). Sie-Fassungen in src/lang/sie/*.
+// Pfändungsrechner (pf.*): bis 13.12.2026 über Briefe › Anderer Brief erreichbar (Fund pflege-du-pfaendung, Sie-Fassungen in src/lang/sie/*).
+// Seit 13.12.2026 (David: Geld und Schulden „komplett raus“) in der Variante ausgeblendet (scripts/build.js VARIANTEN.pflege.aus); die Sie-Fassungen
+// bleiben, weil einzelne pf.*-Texte (z. B. pf.weiter) auch anderswo stehen. Die Schulden-Liste (sl.*) ist gar nicht mehr im Paket.
 // Namensräume, die in der Variante nicht erreichbar sind: Haushaltsplan, Schulden-Liste, „Geld und Schulden“ (Krisen-Check,
 // Musterschreiben, Raten, Sparen im Alltag, Tarife, Inkasso-Prüfung), „Ich ziehe aus“
 const UNERREICHBAR = ['hb', 'sl', 'gs', 'kc', 'ms', 'ra', 'sp', 'tv', 'ip', 'az'];
@@ -29,6 +30,12 @@ const UNERREICHBAR = ['hb', 'sl', 'gs', 'kc', 'ms', 'ra', 'sp', 'tv', 'ip', 'az'
 UNERREICHBAR.push('ma', 'bst');
 // Karte „Antragsformular“ der Start-Version (af.start.*): gibt es nur in SoLo (UMFANG=start), nicht in der Pflege-Variante
 UNERREICHBAR.push('af');
+// Profi-Lizenz (pl.*) und Ansicht für Ratsuchende (rs.*, kw.imp.rsAus): SoLo Pflege & Rente nimmt keine Lizenz an (Entscheidung David 13.12.2026,
+// src/app.js lizenzFrei/lizenzGespeichert mit VAR_PFLEGE, Zeile „Lizenz einlesen“ verborgen); ohne Lizenz lässt sich die Ansicht für Ratsuchende nicht
+// einschalten (rsSetzen), und ein im Web-Speicher gemerktes lotse.rsAnsicht wirkt in der Variante nicht. Diese Texte siezen dort also nie;
+// in SoLo duzen sie (test/test-rechtsmatrix-texte.js T65, Prüfbibliothek [pb-anrede]).
+UNERREICHBAR.push('pl', 'rs');
+const NUR_MIT_LIZENZ = ['kw.imp.rsAus'];
 // Aus „Schuldnerberatung“ ist in der Variante nur der Link zur Suche sichtbar (Ansicht „Geld im Alter“)
 const SB_SICHTBAR = ['sb.finden.link', 'sb.finden.link.t'];
 // Schlüssel zu weggefallenen Leistungen: zweites Segment ist eine Karten-ID (t.kindergeld.x, s.kiz.wo, fw.ggeld, f.uvg.hinweis …)
@@ -115,7 +122,7 @@ function neueNamensraeume() {
 function erreichbar(k) {
   const teile = k.split('.');
   if (TROTZDEM_SICHTBAR.includes(k)) return true;
-  if (UNERREICHBAR.includes(teile[0])) return false;
+  if (UNERREICHBAR.includes(teile[0]) || NUR_MIT_LIZENZ.includes(k)) return false;
   if (FRAGEN_AUS.includes(teile[0])) return false;
   // Schritt-für-Schritt-Fragen zu ausgeblendeten Feldern (sf.q.egArt, sf.q.egArt2 …)
   if (teile[0] === 'sf' && teile[1] === 'q' && teile[2] && FRAGEN_AUS.includes(teile[2].replace(/\d+$/, ''))) return false;

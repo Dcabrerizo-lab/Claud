@@ -23,6 +23,9 @@
 //   Kurzform (z. B. Kostensenkung): { art, datum, titel, stelle, quelle, notiz }: datum = Tag der Frist aus dem Brief ('JJJJ-MM-TT', „Fest“).
 //     Eine unbekannte art (a–z, z. B. 'kostensenkung') wird als 'frist' mit freiem titel gespeichert; Dublettenschutz über art + datum.
 //     notiz: kurzer Text (höchstens 200 Zeichen), nur als Text angezeigt.
+//     tk / nk: Textschlüssel statt titel / notiz (Zweitprüfung 13.12.2026): Texte, die die App selbst erzeugt, werden sprachneutral
+//     gespeichert und erst beim Anzeigen in der aktuellen Sprache beschriftet (sonst sähe eine Beratungsstelle nach der Weitergabe den
+//     Titel z. B. auf Arabisch). Nur Schlüssel aus TK_ERLAUBT / NK_ERLAUBT (Schutz vor fremden Dateien), alles andere wird verworfen.
 //   eintrag = { art: 'wid'|'klage' (Klage gegen Widerspruchsbescheid)|'mit'|'anh'|'zahl'|'mb'|'vb'|'termin'|'frist'|'eigen', stelle: 'jc'|'sa'|'wg'|'fk'|'pk'|'vm'|'gericht'|'andere',
 //               titel: (nur bei 'eigen', höchstens 60 Zeichen), bis: 'JJJJ-MM-TT' (fester Tag aus dem Brief, wird nie verschoben),
 //               basis: { datum, erhalten, zugang, frist: '1M'|'2W'|'14T', abBrief: true (Frist läuft ab Briefdatum) } (zum Rechnen), quelle: 'brief'|'bescheid'|… (a–z),
@@ -36,6 +39,35 @@ var FristenOrdner = (function () {
   function wieWid(a) { return a === 'wid' || a === 'klage'; }
   var STELLEN = ['jc', 'sa', 'wg', 'fk', 'pk', 'vm', 'gericht', 'andere'];
   var WORTE = ['fest', 'gerechnet', 'ungefaehr', 'offen'];
+  // Erlaubte Textschlüssel für tk (Titel) und nk (Notiz). Neue Schlüssel hier eintragen (und in ALT_TEXTE, falls es schon
+  // gespeicherte Einträge mit übersetztem Text gibt).
+  var TK_ERLAUBT = ['el.ks.titel', 'el.ks.titelHeiz'], NK_ERLAUBT = ['el.ks.tun.belege.t'];
+  // Umstellung alter Einträge: bis 13.12.2026 speicherte die Kostensenkung (erweiterungen/kostensenkung.js) Titel und Notiz als Text in
+  // der App-Sprache. Stand der Übersetzungen am 13.12.2026 (alle 13 Sprachen, Sie-Form, Einfache Sprache; aus src/lang/**). Fester
+  // Stand mit Absicht: neue Einträge speichern nur noch Schlüssel, spätere Textänderungen betreffen die Umstellung nicht.
+  var ALT_TEXTE = {
+    'el.ks.titel': ['Aufforderung, die Wohnkosten zu senken', 'Das Amt sagt: Deine Wohnung kostet zu viel', 'Das Amt sagt: Ihre Wohnung kostet zu viel',
+      'Request to lower your housing costs', 'مطالبة بخفض تكاليف السكن', 'درخواست کاهش هزینه‌های مسکن', 'Demande de réduire tes frais de logement',
+      'Demande de réduire vos frais de logement', 'Wezwanie do obniżenia kosztów mieszkania', 'د استوګنې د لګښتونو د کمولو غوښتنه',
+      'Solicitare de a reduce costurile locuinței', 'Требование снизить расходы на жильё', 'Codsi ah in la dhimo kharashka guriga',
+      'Konut masraflarını düşürme talebi', 'Вимога знизити витрати на житло'],
+    'el.ks.titelHeiz': ['Aufforderung, die Heizkosten zu senken', 'Das Amt sagt: Deine Heizkosten sind zu hoch', 'Das Amt sagt: Ihre Heizkosten sind zu hoch',
+      'Request to lower your heating costs', 'مطالبة بخفض تكاليف التدفئة', 'درخواست کاهش هزینه‌های گرمایش', 'Demande de réduire tes frais de chauffage',
+      'Demande de réduire vos frais de chauffage', 'Wezwanie do obniżenia kosztów ogrzewania', 'د تودوخې د لګښتونو د کمولو غوښتنه',
+      'Solicitare de a reduce costurile de încălzire', 'Требование снизить расходы на отопление', 'Codsi ah in la dhimo kharashka kululaynta',
+      'Isınma masraflarını düşürme talebi', 'Вимога знизити витрати на опалення'],
+    'el.ks.tun.belege.t': ['Bemühungen belegen:', 'Schreib alles auf, was du tust.', 'Schreiben Sie alles auf, was Sie tun.', 'Document your efforts:',
+      'وثّق جهودك:', 'تلاش‌هایتان را ثبت کنید:', 'Prouver tes démarches :', 'Prouver vos démarches :', 'Udokumentuj starania:',
+      'Proszę udokumentować starania:', 'خپلې هڅې ثبت کړئ:', 'Dovedește eforturile:', 'Dovediți eforturile:', 'Подтверди свои усилия:',
+      'Подтвердите свои усилия:', 'Caddee dadaalkaaga:', 'Çabalarını belgele:', 'Çabalarınızı belgeleyin:', 'Підтвердь свої зусилля:',
+      'Підтвердьте свої зусилля:']
+  };
+  // Gespeicherter Text → Schlüssel aus der Liste, wenn er genau einer alten Übersetzung entspricht; sonst null (Text bleibt unverändert)
+  function altSchluessel(text, liste) {
+    if (!text) return null;
+    for (var i = 0; i < liste.length; i++) if ((ALT_TEXTE[liste[i]] || []).indexOf(text) >= 0) return liste[i];
+    return null;
+  }
   var MAX = 50, TITEL_MAX = 60, NOTIZ_MAX = 200, ERLEDIGT_TAGE = 30, BALD = 7, VORBEI = 14;
 
   // ---------- Rechenkern (Daten immer 'JJJJ-MM-TT', ohne Uhrzeit) ----------
@@ -175,6 +207,13 @@ var FristenOrdner = (function () {
     if (b.abBrief === true && (e.art === 'mit' || e.art === 'anh')) e.basis.abBrief = true;
     if (b.post === 3 && wieWid(e.art)) e.basis.post = 3; // Landesbehörde: vorsichtig 3 Tage (bekanntgabe)
     var notiz = textSauber(x.notiz, NOTIZ_MAX); if (notiz) e.notiz = notiz;
+    // Textschlüssel (sprachneutral) nur aus den festen Listen; ein alter Text, der genau einer Übersetzung entspricht, wird zum Schlüssel
+    if (e.art === 'frist') {
+      var tk = TK_ERLAUBT.indexOf(x.tk) >= 0 ? x.tk : altSchluessel(e.titel, TK_ERLAUBT);
+      if (tk) { e.tk = tk; e.titel = ''; }
+    }
+    var nk = NK_ERLAUBT.indexOf(x.nk) >= 0 ? x.nk : altSchluessel(e.notiz, NK_ERLAUBT);
+    if (nk) { e.nk = nk; delete e.notiz; }
     if (typeof x.schluessel === 'string' && /^[a-z0-9-]{1,40}$/.test(x.schluessel)) e.schluessel = x.schluessel;
     if (e.art === 'eigen' && !e.titel) return null;
     var r = rechne(e); e.bis = r.bis; e.wort = r.wort;
@@ -205,7 +244,7 @@ var FristenOrdner = (function () {
     if (e.schluessel) return 'k|' + e.schluessel;
     var b = e.basis || {};
     var wann = e.bis || ('o' + (b.datum || '') + '/' + (b.zugang || '') + '/' + (b.erhalten || '') + '/' + (b.frist || ''));
-    return e.art + '|' + (e.stelle || '') + '|' + (e.titel ? e.titel.toLowerCase() + '|' : '') + wann;
+    return e.art + '|' + (e.stelle || '') + '|' + (e.tk ? 'tk:' + e.tk + '|' : e.titel ? e.titel.toLowerCase() + '|' : '') + wann;
   }
   // Auswahl für den Hinweis beim Öffnen: offen, nicht „später“, endet in 0–7 Tagen oder seit 1–14 Tagen abgelaufen
   // Sortiert: früheres Ende zuerst (abgelaufen vor heute vor morgen), bei gleichem Tag „Fest“ zuerst.
@@ -255,7 +294,11 @@ var FristenOrdner = (function () {
     if (n === -1) return t('fri.rest.gestern');
     return n > 1 ? t('fri.rest.tage', { n: String(n) }) : t('fri.rest.vorbei', { n: String(-n) });
   }
+  // Text zu einem gespeicherten Textschlüssel (tk/nk) in der aktuellen Sprache; fehlt die Übersetzung (t liefert den Schlüssel), null
+  function schluesselText(k) { var s = k ? t(k) : ''; return s && s !== k ? s : null; }
+  function notizVon(e) { return (e.nk && schluesselText(e.nk)) || e.notiz || ''; }
   function titelVon(e) {
+    if (e.art === 'frist' && e.tk) { var st = schluesselText(e.tk); if (st) return st; }
     if (e.art === 'eigen' || (e.art === 'frist' && e.titel)) return e.titel;
     // Rechtsweg je Stelle: Wohngeld Verwaltungsrechtsweg (Widerspruch § 70 VwGO, je Land abgeschafft: dann Klage, § 68 Abs. 1 Satz 2, § 74 VwGO);
     // Brief ohne bekannte Stelle: Widerspruch, Einspruch (Kindergeld, § 355 AO) oder Klage. Die App legt sich dann nicht auf ein Wort fest.
@@ -395,19 +438,20 @@ var FristenOrdner = (function () {
   // „Ab Datum dieses Schreibens“: kein Feld „bekommen am“, nur „Datum des Briefs“.
   // Dauer („innerhalb von zwei Wochen“): Das Briefdatum steht vorausgefüllt im Feld „Datum des Briefs (… bitte prüfen)“; gerechnet wird
   // nur mit dem Feld, nie still mit dem erkannten Datum (Verkaufsprüfung 03.12.2026: Frist erst nach Bestätigung des Briefdatums).
-  function briefKnopf(text, art) {
+  // stelle: bestätigter Absender aus „Brief bekommen“ ('jc', 'fk' …). Ohne Stelle sahen zwei Anhörungen verschiedener Stellen mit demselben
+  // Tag wie eine Dublette aus (zweite Frist ging verloren, Prüfung Prozessketten 13.12.2026) und der Titel hieß „Termin bei Stelle“.
+  function briefKnopf(text, art, stelle) {
     var probe = ausBrief(text, art, null);
     if (!probe) return null;
-    var b = probe.basis;
+    var b = probe.basis, st = STELLEN.indexOf(stelle) >= 0 && stelle !== 'andere' ? stelle : null;
+    var fertig = function (e) { if (e) { e.quelle = 'brief'; delete e.zeile; if (st) e.stelle = st; } return e; };
     if (b.fest) {
       return knopf(function (wert) {
-        var e = ausBrief(text, art, null, { fest: wert });
-        if (e) { e.quelle = 'brief'; delete e.zeile; } return e;
+        return fertig(ausBrief(text, art, null, { fest: wert }));
       }, { feld: 'fest', wert: b.fest, zeile: probe.zeile });
     }
     return knopf(function (wert, datum) {
-      var e = ausBrief(text, art, b.abBrief ? null : wert, { datumFest: datum });
-      if (e) { e.quelle = 'brief'; delete e.zeile; } return e;
+      return fertig(ausBrief(text, art, b.abBrief ? null : wert, { datumFest: datum }));
     }, { feld: b.abBrief ? null : 'erhalten', datumFeld: true, datumWert: b.datum, zeile: probe.zeile });
   }
 
@@ -437,7 +481,7 @@ var FristenOrdner = (function () {
     z.appendChild(w); z.appendChild(el('span', 'small muted fri-wort-t', ' ' + t('fri.wort.' + e.wort + '.t'))); art.appendChild(z); // Abzeichen gleich erklärt (UX-Audit B)
     if (e.art !== 'eigen') art.appendChild(el('p', 'small', t(widOffen(e) ? 'fri.wid.offen' : 'fri.art.' + e.art + '.t')));
     if (e.art === 'wid' && e.stelle === 'wg') art.appendChild(el('p', 'small', t('fri.wid.wg')));
-    if (e.notiz) art.appendChild(el('p', 'small fri-notiz', e.notiz)); // nur als Text
+    var nz = notizVon(e); if (nz) art.appendChild(el('p', 'small fri-notiz', nz)); // nur als Text
     var ab = ctx.ablauf ? ctx.ablauf() : null;
     if (ab && e.bis) { var abTag = ab.getFullYear() + '-' + zwei(ab.getMonth() + 1) + '-' + zwei(ab.getDate()); if (abTag < e.bis) art.appendChild(el('p', 'small warn', t('fri.vorgangWeg', { datum: datumText(abTag), bis: datumText(e.bis) }))); }
     if (e.art !== 'eigen') {
@@ -506,6 +550,14 @@ var FristenOrdner = (function () {
         // Fehler am Feld (GOV.UK); fehlen beide Angaben: Zusammenfassung oben im Formular mit Sprunglinks (src/bausteine.js)
         if (!window.Bausteine) { m.textContent = t('fri.eigen.fehlt'); (titelSauber(i1.value) ? i2 : i1).focus(); return; }
         Bausteine.fehlerListe(f, [!titelSauber(i1.value) && { feld: i1, text: t('fri.eigen.fehlt'), link: t('fri.eigen.titel') }, !gueltigerTag(i2.value) && { feld: i2, text: t('fri.eigen.fehlt'), link: t('fri.eigen.bis') }]);
+        return;
+      }
+      // Tag in der Vergangenheit: oft ein Tippfehler (z. B. falsches Jahr), aber manchmal gewollt (Frist schon verpasst, trotzdem merken). Nicht still
+      // speichern (Prüfung Prozessketten 13.12.2026), aber auch nicht ganz sperren (Prüfer-Fund 13.12.2026): Rückfrage; bei Nein Hinweis am Feld.
+      // Test: test/test-fristen-vergangen.js [fri-vergangen-frage]
+      if (i2.value < heute() && !(typeof window.confirm === 'function' && window.confirm(t('fri.eigen.vergangenFrage', { datum: datumText(i2.value) })))) {
+        if (!window.Bausteine) { m.textContent = t('fri.eigen.vergangen'); i2.focus(); return; }
+        Bausteine.fehlerListe(f, [{ feld: i2, text: t('fri.eigen.vergangen'), link: t('fri.eigen.bis') }]);
         return;
       }
       var r = hinzuIntern({ art: 'eigen', titel: i1.value, bis: i2.value, quelle: 'hand' });
@@ -641,7 +693,7 @@ var FristenOrdner = (function () {
   function pushPlugin() { try { return ctx && ctx.mitteilung ? ctx.mitteilung() : null; } catch (e) { return null; } }
   // Alle offenen Enddaten aller Vorgänge (gesperrte aus dem Merker) → { tage: [JJJJ-MM-TT], cache }
   function pushEnden() {
-    var vg = []; try { vg = ctx.alle ? ctx.alle() : []; } catch (e) { vg = []; }
+    var vg = []; try { vg = ctx.geraetAlle ? ctx.geraetAlle() : ctx.alle ? ctx.alle() : []; } catch (e) { vg = []; } // alle Vorgänge des Geräts, auch in der Ansicht für Ratsuchende (Texte ohne Namen)
     var tage = [], cache = {};
     if (!vg.length && daten) vg = [{ id: '', aktiv: true }];
     vg.forEach(function (v) {
@@ -710,13 +762,15 @@ var FristenOrdner = (function () {
   }
   function pushSetzen(v) { pushAn = v; if (ctx.roh) ctx.roh.set('lotse.fristPush', v); pushSchalter(); pushPlanen(); }
   function pushSchalter() {
-    var b = $('friPushBtn'), w = $('friPushWeb'), nat = !!pushPlugin();
-    if (b) { b.hidden = !nat; b.setAttribute('aria-checked', String(pushAn === '1')); }
-    if (w) w.hidden = nat;
+    // ctx.nurLesen(): Ansicht für Ratsuchende – Erinnerungen des Beraters weder ein- noch ausschalten (Prüfer-Fund 13.12.2026, Test [ansicht-rs-sicher])
+    var b = $('friPushBtn'), w = $('friPushWeb'), nat = !!pushPlugin(), nl = nurLesen();
+    if (b) { b.hidden = !nat || nl; b.setAttribute('aria-checked', String(pushAn === '1')); }
+    if (w) w.hidden = nat || nl;
   }
+  function nurLesen() { try { return !!(ctx && ctx.nurLesen && ctx.nurLesen()); } catch (e) { return false; } }
   // Frage nach dem ersten „Frist merken“ (nur App, nur solange nie gefragt): unter der Meldung im Kasten box
   function pushFrage(box) {
-    if (!box || pushAn !== null || !pushPlugin() || document.querySelector('.fri-push-frage')) return;
+    if (!box || pushAn !== null || nurLesen() || !pushPlugin() || document.querySelector('.fri-push-frage')) return;
     var f = el('div', 'fri-push-frage'); f.setAttribute('role', 'group');
     var q = el('p', 'fri-push-q', t('fri.push.frage')); q.id = 'friPushQ' + (++knopfNr); f.setAttribute('aria-labelledby', q.id);
     f.appendChild(q); f.appendChild(el('p', 'small', t('fri.push.frage.t')));
@@ -734,7 +788,9 @@ var FristenOrdner = (function () {
   function schalterSetzen() { var b = $('friHinweisBtn'); if (b) b.setAttribute('aria-checked', String(erlaubt)); }
 
   // ctx = { t, datum(d), lang(), roh (Gerätespeicher ohne Vorgang), alle() → [{ id, name, aktiv, fristliste }],
-  //         ablauf() → Date|null (automatisches Löschen des geöffneten Vorgangs), oeffneVorgang(id), zeigeListe(), neu() (Karte neu zeichnen) }
+  //         geraetAlle() wie alle(), aber immer alle Vorgänge (nur für Erinnerungen auf dem Handy; alle() liefert in der Ansicht für Ratsuchende nur den geöffneten),
+//         nurLesen() → true in der Ansicht für Ratsuchende (kein Erinnerungs-Schalter, keine Frage danach),
+//         ablauf() → Date|null (automatisches Löschen des geöffneten Vorgangs), oeffneVorgang(id), zeigeListe(), neu() (Karte neu zeichnen) }
   function init(c) {
     ctx = c;
     var b = $('friHinweisBtn');
@@ -746,6 +802,7 @@ var FristenOrdner = (function () {
     var pb = $('friPushBtn');
     if (pb) pb.addEventListener('click', function () {
       var pm = $('friPushMsg');
+      if (nurLesen()) return;
       if (pushAn === '1') { pushSetzen('0'); if (pm) pm.textContent = ''; return; }
       pushErlauben(function (ok) { pushSetzen(ok ? '1' : '0'); if (pm) pm.textContent = ok ? '' : t('fri.push.verweigert'); });
     });
@@ -785,6 +842,7 @@ var FristenOrdner = (function () {
     bekanntgabe: bekanntgabe, zugangEinfach: zugangEinfach, rechne: rechne, widerspruch: widerspruch, faellig: faellig, ausBrief: ausBrief,
     dauerAusText: dauerAusText, zeigen: zeigen, spaeterTag: spaeterTag, schluessel: schluessel, normiere: normiere, eintragSauber: eintragSauber,
     ARTEN: ARTEN, STELLEN: STELLEN, WORTE: WORTE, MAX: MAX, TITEL_MAX: TITEL_MAX, pushTermine: pushTermine,
+    TK_ERLAUBT: TK_ERLAUBT, NK_ERLAUBT: NK_ERLAUBT, titelVon: titelVon, notizVon: notizVon, // sprachneutrale Texte (Tests)
     // Oberfläche
     speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, zuruecksetzen: zuruecksetzen, render: render, stand: stand, offeneTexte: offeneTexte, startHinweis: startHinweis,
     neu: function () { if (bereit()) neuZeichnen(); },

@@ -214,9 +214,25 @@ public class TextRecognitionPlugin extends Plugin {
             lines.put(sb.toString());
         }
         for (String t : ohneLage) lines.put(t);
+        // Zeilen mit ihren vier Eckpunkten (Opus-Prüfung 13.12.2026): src/app.js (ocrText) ordnet damit über BriefLesen.zeilenNachLage
+        // (jede Drehung, Perspektive, quer fotografiert; Generator-Testsatz 97 % statt 85 %). Fehlen Eckpunkte, bleibt es bei "lines".
+        // Format wie tools/brief-generator.js: { t, p: [x0, y0, x1, y1, x2, y2, x3, y3] } (oben links, oben rechts, unten rechts, unten links).
+        JSArray stueckeJs = new JSArray();
+        for (Text.Line line : zeilen) {
+            Point[] p = ecken(line);
+            if (p == null) continue;
+            JSObject s = new JSObject();
+            s.put("t", line.getText());
+            JSArray pa = new JSArray();
+            for (int k = 0; k < 4; k++) { pa.put(p[k].x); pa.put(p[k].y); }
+            s.put("p", pa);
+            stueckeJs.put(s);
+        }
         JSObject result = new JSObject();
         result.put("lines", lines);
         result.put("roh", roh);
+        // nur, wenn alle Zeilen Eckpunkte haben (sonst fehlten im Lage-Weg Zeilen; dann "lines")
+        if (stueckeJs.length() == zeilen.size() && stueckeJs.length() > 0) result.put("stuecke", stueckeJs);
         return result;
     }
 

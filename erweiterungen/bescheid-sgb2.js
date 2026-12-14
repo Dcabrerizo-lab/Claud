@@ -22,6 +22,29 @@ const BescheidSGB2 = (function () {
     if (+p.alter >= 6) return w.kind;
     return w.kind0;
   }
+  // Eigene Miete/Heizung gegen die im Bescheid einzeln ausgewiesenen Teilbeträge (nur wenn beide da sind)
+  function teilVergleich(miete, b) {
+    const t = [];
+    const da = (v) => v != null && v !== '' && Number.isFinite(+v);
+    if (da(miete.tatsaechlich) && da(b.unterkunft)) t.push({ key: 'unterkunft', name: 'Miete mit Nebenkosten (ohne Heizung)', eigen: c2(+miete.tatsaechlich), bescheid: c2(+b.unterkunft) });
+    if (da(miete.heizung) && da(b.heizung)) t.push({ key: 'heizung', name: 'Heizkosten', eigen: c2(+miete.heizung), bescheid: c2(+b.heizung) });
+    return t;
+  }
+  function teileText(teile) {
+    return teile.filter((t) => t.eigen - t.bescheid > TOL).map((t) => ` Davon ${t.key === 'heizung' ? 'Heizkosten' : 'Miete mit Nebenkosten ohne Heizung'}: anerkannt ${eur(t.bescheid)}, tatsächlich ${eur(t.eigen)}.`).join('');
+  }
+  // Ohne Gesamtbetrag „Unterkunft und Heizung“ im Bescheid: Teilbeträge einzeln vergleichen (eigene Angabe ↔ Bescheid)
+  function teilPosten(posten, teile, recht, fragen) {
+    for (const t of teile) {
+      const diff = c2(t.eigen - t.bescheid);
+      const wirkung = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
+      posten.push({ key: t.key, name: t.name, erwartet: t.eigen, bescheid: t.bescheid, diff, wirkung, recht, eigen: true,
+        grund: wirkung === 'pruefen' ? `Anerkannt sind ${eur(t.bescheid)}, die tatsächlichen ${t.key === 'heizung' ? 'Heizkosten' : 'Kosten der Unterkunft ohne Heizung'} betragen ${eur(t.eigen)}.` : null,
+        fragen: wirkung === 'pruefen' ? fragen : null });
+    }
+  }
+  // Prüffragen für die Beratung bei gekürzten Kosten der Unterkunft (nicht für das Schreiben an das Amt)
+  const KDU_FRAGEN = (norm) => ['Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (' + norm + ')?', 'Ist die Angemessenheitsgrenze nachvollziehbar begründet?', 'Sind die Heizkosten angemessen (z. B. nach dem Heizspiegel)? Sie werden in tatsächlicher Höhe übernommen, soweit sie angemessen sind.'];
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
 
@@ -89,21 +112,29 @@ const BescheidSGB2 = (function () {
       const wirkung = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key, name, erwartet: c2(erwartet), bescheid: ib, diff, wirkung, recht, grund: wirkung === 'zuWenig' ? grund : null });
     };
+    // Fehlerart „leeres Feld als 0“ (dritte Prüfrunde 13.12.2026, Fund B): leeres Feld = keine Angabe. Mehrbedarfe zählen leer nur dann als 0,
+    // wenn der Regelbedarf aus dem Bescheid eingetragen ist (Bescheid mit Bedarfen, aber ohne diesen Mehrbedarf); Einkommen und Kindergeld
+    // nur, wenn eingetragen.
+    const leerB = (v) => v == null || v === '', bedarfDa = !leerB(b.regel);
+    const mb = (v) => (leerB(v) ? (bedarfDa ? 0 : null) : v);
     add('regel', 'Regelbedarfe', regel, b.regel, 'bedarf', '§ 20 SGB II, Regelbedarfsstufen', `Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von ${eur(regel)} (Stufen ${regelTeile.map((r) => r.stufe).join(', ')}). Im Bescheid sind nur ${eur(z(b.regel))} angesetzt.`);
-    if (mehrAE || z(b.mehrAE)) add('mehrAE', 'Mehrbedarf für Alleinerziehende', mehrAE, b.mehrAE == null ? 0 : b.mehrAE, 'bedarf', '§ 21 Abs. 3 SGB II', `Als alleinerziehende Person mit ${minderj.length} minderjährigen ${minderj.length === 1 ? 'Kind' : 'Kindern'} steht ein Mehrbedarf von ${eur(mehrAE)} zu. Im Bescheid sind ${eur(z(b.mehrAE))} angesetzt.`);
-    if (mehrSchw || z(b.mehrSchwanger)) add('mehrSchw', 'Mehrbedarf bei Schwangerschaft', mehrSchw, b.mehrSchwanger == null ? 0 : b.mehrSchwanger, 'bedarf', '§ 21 Abs. 2 SGB II', `Ab der 13. Schwangerschaftswoche steht ein Mehrbedarf von 17 % des Regelbedarfs zu (${eur(mehrSchw)}). Im Bescheid sind ${eur(z(b.mehrSchwanger))} angesetzt.`);
-    if (mehrWW || z(b.mehrWW)) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, b.mehrWW == null ? 0 : b.mehrWW, 'bedarf', '§ 21 Abs. 7 SGB II', `Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür steht ein Mehrbedarf von ${eur(mehrWW)} zu. Im Bescheid sind ${eur(z(b.mehrWW))} angesetzt.`);
-    if (ps.some((p) => z(p.brutto) || z(p.netto) || z(p.sonstiges)) || z(b.einkommen)) add('einkommen', 'Angerechnetes Einkommen', einkommen, b.einkommen == null ? 0 : b.einkommen, 'einkommen', '§§ 11, 11b SGB II', `Nach Abzug des Erwerbstätigenfreibetrags (${einkTeile.map((t) => eur(t.freibetrag)).join(', ')}) sind höchstens ${eur(einkommen)} anzurechnen. Im Bescheid sind ${eur(z(b.einkommen))} angerechnet.`);
-    if (kindergeld || z(b.kindergeld)) add('kindergeld', 'Angerechnetes Kindergeld', kindergeld, b.kindergeld == null ? 0 : b.kindergeld, 'einkommen', '§ 11 Abs. 1 SGB II', `Kindergeld wird je Kind mit ${eur(kgJe)} angerechnet${kgVolljaehrig ? `, bei volljährigen Kindern abzüglich ${eur(R.versPauschale)} Versicherungspauschale (§ 6 Abs. 1 Nr. 1 Grundsicherungsgeld-V)` : ''}, zusammen ${eur(kindergeld)}. Im Bescheid sind ${eur(z(b.kindergeld))} angerechnet.`);
-    // Unterkunft und Heizung: Kürzung ist nicht automatisch falsch, aber zu prüfen
+    if ((mehrAE || z(b.mehrAE)) && mb(b.mehrAE) != null) add('mehrAE', 'Mehrbedarf für Alleinerziehende', mehrAE, mb(b.mehrAE), 'bedarf', '§ 21 Abs. 3 SGB II', `Als alleinerziehende Person mit ${minderj.length} minderjährigen ${minderj.length === 1 ? 'Kind' : 'Kindern'} steht ein Mehrbedarf von ${eur(mehrAE)} zu. Im Bescheid sind ${eur(z(b.mehrAE))} angesetzt.`);
+    if ((mehrSchw || z(b.mehrSchwanger)) && mb(b.mehrSchwanger) != null) add('mehrSchw', 'Mehrbedarf bei Schwangerschaft', mehrSchw, mb(b.mehrSchwanger), 'bedarf', '§ 21 Abs. 2 SGB II', `Ab der 13. Schwangerschaftswoche steht ein Mehrbedarf von 17 % des Regelbedarfs zu (${eur(mehrSchw)}). Im Bescheid sind ${eur(z(b.mehrSchwanger))} angesetzt.`);
+    if ((mehrWW || z(b.mehrWW)) && mb(b.mehrWW) != null) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, mb(b.mehrWW), 'bedarf', '§ 21 Abs. 7 SGB II', `Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür steht ein Mehrbedarf von ${eur(mehrWW)} zu. Im Bescheid sind ${eur(z(b.mehrWW))} angesetzt.`);
+    if (!leerB(b.einkommen)) add('einkommen', 'Angerechnetes Einkommen', einkommen, b.einkommen, 'einkommen', '§§ 11, 11b SGB II', `Nach Abzug des Erwerbstätigenfreibetrags (${einkTeile.map((t) => eur(t.freibetrag)).join(', ')}) sind höchstens ${eur(einkommen)} anzurechnen. Im Bescheid sind ${eur(z(b.einkommen))} angerechnet.`);
+    if (!leerB(b.kindergeld)) add('kindergeld', 'Angerechnetes Kindergeld', kindergeld, b.kindergeld, 'einkommen', '§ 11 Abs. 1 SGB II', `Kindergeld wird je Kind mit ${eur(kgJe)} angerechnet${kgVolljaehrig ? `, bei volljährigen Kindern abzüglich ${eur(R.versPauschale)} Versicherungspauschale (§ 6 Abs. 1 Nr. 1 Grundsicherungsgeld-V)` : ''}, zusammen ${eur(kindergeld)}. Im Bescheid sind ${eur(z(b.kindergeld))} angerechnet.`);
+    // Unterkunft und Heizung: Kürzung ist nicht automatisch falsch, aber zu prüfen. Eigene Angaben (miete) kommen nie aus dem Bescheid;
+    // b.unterkunft / b.heizung = im Bescheid anerkannte Teilbeträge (ohne bzw. nur Heizung), falls dort einzeln ausgewiesen (Prozesstest 13.12.2026).
+    // Prüffragen an die Beratung stehen in „fragen“, nie im Grund (der Grund geht in den Widerspruch, Widerspruch.punkteSGB2).
+    const teile = teilVergleich(miete, b);
     let kdu = null;
     if (kduIst > 0 && b.kdu != null && b.kdu !== '') {
       const diff = c2(kduIst - z(b.kdu));
       kdu = { tatsaechlich: c2(kduIst), anerkannt: z(b.kdu), gekuerzt: diff > TOL ? diff : 0 };
-      posten.push({ key: 'kdu', name: 'Unterkunft und Heizung', erwartet: c2(kduIst), bescheid: z(b.kdu), diff, wirkung: diff > TOL ? 'pruefen' : 'passt', recht: '§ 22 SGB II',
-        grund: diff > TOL ? `Anerkannt sind ${eur(z(b.kdu))}, die tatsächlichen Kosten betragen ${eur(kduIst)}. Bitte prüfen: Ging der Kürzung eine schriftliche Aufforderung zur Senkung der Kosten voraus (§ 22 Abs. 1 SGB II)? Ist die Angemessenheitsgrenze nachvollziehbar begründet? Die Heizkosten werden in tatsächlicher Höhe übernommen, soweit sie angemessen sind.` : null });
-    }
-
+      posten.push({ key: 'kdu', name: 'Unterkunft und Heizung', erwartet: c2(kduIst), bescheid: z(b.kdu), diff, wirkung: diff > TOL ? 'pruefen' : 'passt', recht: '§ 22 SGB II', eigen: true,
+        grund: diff > TOL ? `Anerkannt sind ${eur(z(b.kdu))}, die tatsächlichen Kosten betragen ${eur(kduIst)}.${teileText(teile)} Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit diese angemessen sind (§ 22 Abs. 1 Satz 1 SGB II).` : null,
+        fragen: diff > TOL ? KDU_FRAGEN('§ 22 Abs. 1 SGB II') : null });
+    } else teilPosten(posten, teile, '§ 22 SGB II', KDU_FRAGEN('§ 22 Abs. 1 SGB II'));
     const bedarf = c2(regel + mehrAE + mehrSchw + mehrWW + (kdu ? kdu.anerkannt : kduIst));
     const erwartetZahl = c2(Math.max(0, bedarf - einkommen - kindergeld));
     // Sofortzuschlag (§ 72 Abs. 1 SGB II, Fassung ab 1.7.2026, https://www.buzer.de/72_SGB_II.htm, abgerufen 24.11.2026): 25 € im Monat
@@ -133,6 +164,6 @@ const BescheidSGB2 = (function () {
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
 
-  return { pruefe, regelbedarfPerson, eur };
+  return { pruefe, regelbedarfPerson, eur, teilVergleich, teileText, teilPosten, KDU_FRAGEN };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidSGB2;

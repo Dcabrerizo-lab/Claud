@@ -14,17 +14,9 @@ const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'f
 const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
 const fehler = [];
 const errors = [];
-const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
-  runScripts: 'dangerously', pretendToBeVisual: true,
-  beforeParse(w) {
-    w.__SOLO_TEST__ = true;
-    w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
-    const mem = {};
-    Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });
-    w.addEventListener('error', (e) => errors.push(e.message));
-  }
-});
-const w = dom.window, d = w.document;
+// Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026): Testlizenz gespeichert, App erst nach dem Erzeugen der Lizenz starten
+const { testLizenzen, webcrypto } = require('./profi-testlizenz.js');
+let dom, w, d;
 
 // Zufall mit festem Startwert (Fehler sind reproduzierbar)
 let seed = 4711;
@@ -88,6 +80,20 @@ const t0 = Date.now();
 // Kartenknoten) liegen, bis die Schleife endet – in CI über 4 GB Speicher (SIGABRT, 01.12.2026). Geprüft wird genau dasselbe.
 const luft = () => new Promise((r) => setImmediate(r));
 (async () => {
+const TL = await testLizenzen();
+dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + TL.html(html) + '</body></html>', {
+  runScripts: 'dangerously', pretendToBeVisual: true,
+  beforeParse(w) { // eslint-disable-line no-shadow
+    w.__SOLO_TEST__ = true;
+    w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
+    const mem = { 'lotse.profi': TL.gueltig };
+    Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
+    Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });
+    w.addEventListener('error', (e) => errors.push(e.message));
+  }
+});
+w = dom.window; d = w.document;
+for (let k = 0; k < 300 && !(w.SoloProfi && w.SoloProfi.frei()); k++) await new Promise((r) => setTimeout(r, 10));
 for (let i = 0; i < N; i++) {
   const e = haushalt();
   const langs = i % 12 === 0 ? LANGS : [LANGS[i % LANGS.length]];

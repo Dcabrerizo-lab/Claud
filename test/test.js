@@ -291,7 +291,9 @@ LANGS.forEach((l) => {
   const ks = Object.keys(I18N[l]);
   if (l !== 'de') check(l + ': alle ' + PFLEGE_KEYS.length + ' Pflege-Texte vorhanden und übersetzt (nicht deutsch)', PFLEGE_KEYS.every((k) => k in I18N[l]) && PFLEGE_KEYS.filter((k) => I18N[l][k] === I18N.de[k] && /[a-zäöüß]{4} [a-zäöüß]{4}/.test(I18N.de[k])).length === 0, PFLEGE_KEYS.filter((k) => !(k in I18N[l]) || I18N[l][k] === I18N.de[k]).slice(0, 5).join(','));
   const missing = deKeys.filter((k) => !(k in I18N[l]) && !(FALLBACK_DE[l] || []).includes(k));
-  const extra = ks.filter((k) => !(k in I18N.de));
+  // afh.*: Übersetzungen der Ausfüllhilfe (src/lang/ausfuellhilfe/); Deutsch steht im Modul selbst, Prüfung test/test-ausfuellhilfe-sprachen.js
+  // kto.*: Übersetzungen „Werte vom Kontoauszug übernehmen“ (src/lang/kontoauszug/), Deutsch im Modul, Prüfung test/test-kontoauszug-sprachen.js
+  const extra = ks.filter((k) => !(k in I18N.de) && !(l !== 'de' && (k.startsWith('afh.') || k.startsWith('kto.'))));
   check(l + ': alle ' + deKeys.length + ' Schlüssel vorhanden, keine überzähligen', missing.length === 0 && extra.length === 0, 'fehlt: ' + missing.join(',') + ' extra: ' + extra.join(','));
   const empty = ks.filter((k) => !String(I18N[l][k]).trim() && !(l === 'de' && k.startsWith('n.')));
   check(l + ': keine leeren Texte', empty.length === 0, empty.join(','));
@@ -410,8 +412,7 @@ const ui = new Set();
 for (const m of tpl.matchAll(/data-t(?:-aria)?="([\w.]+)"/g)) ui.add(m[1]);
 for (const m of tpl.matchAll(/\bt\('([\w.]+)'/g)) ui.add(m[1]);
 for (const m of tpl.matchAll(/key: '([\w.]+)'/g)) ui.add(m[1]);
-// umf.*: nur Start-Version (src/lang/start/, src/app.js umfangDatenHinweis), geprüft in test/test-vertriebsreife-app.js und test/test-sprachen-je-app.js
-const uiMissing = [...ui].filter((k) => !k.endsWith('.') && !(k in I18N.de) && !/^umf\./.test(k)); // Präfixe wie 't.' werden zur Laufzeit ergänzt und oben über die Logik geprüft
+const uiMissing = [...ui].filter((k) => !k.endsWith('.') && !(k in I18N.de)); // Präfixe wie 't.' werden zur Laufzeit ergänzt und oben über die Logik geprüft
 check('Alle Schlüssel der Oberfläche (' + ui.size + ') existieren', uiMissing.length === 0, uiMissing.join(','));
 const unused = deKeys.filter((k) => !used.has(k) && !ui.has(k) && !k.startsWith('meta.') && !/^(pflege\.n|stufe\.n|gruppe\.\d|ausb\.|adults\.|n\.|lvl\.|c\.)/.test(k));
 console.log('Hinweis, nicht verwendete Schlüssel:', unused.length ? unused.join(', ') : 'keine');

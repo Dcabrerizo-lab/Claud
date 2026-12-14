@@ -133,6 +133,8 @@ const PflegeImport = (function () {
   // (ganze Summe im gültigen Bereich, beide Angaben vorhanden). Ergebnis: [{ modul, summe, gutachten, anlage2 }]
   // Die Tabelle gilt auch für Kinder („Gewichtung der Summe der Einzelpunkte … analog der Beurteilung Erwachsener“, BRi vom 26.08.2026,
   // Kapitel 6; bei Kindern bis 18 Monate 20 Einzelpunkte für KF 4.4.0, Anlage 1 Ziffer 4.K). md-bund.de, Abruf 03.12.2026.
+  // Kinder bis 18 Monate: welche Bereiche nicht bewertet werden, steht in den Begutachtungs-Richtlinien; Punktgrenzen § 15 Abs. 7 SGB XI
+  // (https://www.gesetze-im-internet.de/sgb_11/__15.html, abgerufen 13.12.2026).
   // Lieber kein Hinweis als ein falscher (unabhängige Prüfung 03.12.2026):
   // 1. Der gewichtete Wert im Gutachten muss ein Wert aus der Tabelle des Moduls sein (sonst eher ein Lesefehler: „2 50“, „11“ statt „11,25“).
   // 2. Module 2 und 3 haben nur einen gemeinsamen Wert, den höheren (§ 15 Abs. 3 Satz 2 SGB XI). Manche Gutachten schreiben beim
@@ -249,6 +251,12 @@ const PflegeImport = (function () {
     for (const k of Pflege.KRITERIEN) rest = rest.replace(new RegExp(muster(k.name), 'g'), ' ');
     const inkontinenz = { harn: /harn\w*\s*:?\s*(?:ist\s*)?(?:uberwiegend|vollstandig)\s*inkontinent|(?:uberwiegend|vollstandig)\s*harninkontinent|(?:uberwiegend|vollstandig)\s*inkontinent[^.]{0,30}\bharn|\burostoma\b[^.]{0,20}\b(?:vorhanden|angelegt)|dauerkatheter[^.]{0,20}\b(?:vorhanden|liegt|angelegt)/.test(rest),
       stuhl: /stuhl\w*\s*:?\s*(?:ist\s*)?(?:uberwiegend|vollstandig)\s*inkontinent|(?:uberwiegend|vollstandig)\s*stuhlinkontinent|(?:uberwiegend|vollstandig)\s*inkontinent[^.]{0,30}\bstuhl|\b(?:colo|ileo)?stoma\b[^.]{0,20}\b(?:vorhanden|angelegt)/.test(rest) };
+    // Bewertet das Gutachten 4.4.11 bzw. 4.4.12 mit Hilfebedarf (Kreuz gelesen, Stufe über „selbständig“), hat der Gutachter Hilfe bei den
+    // Folgen einer Inkontinenz bzw. bei Katheter/Stoma festgestellt; die Punkte zählen nur dann (Anlage 1 zu § 15 SGB XI, Modul 4, Ziffern 4.11/4.12,
+    // pflege.js). Sonst stünde im Widerspruch „im Gutachten nicht angegeben“, obwohl das Gutachten es bewertet (Prozesstest 13.12.2026, Fund 1).
+    // „selbständig“ allein ist keine Feststellung (Kriteriennamen allein auch nicht); nicht gelesene Felder setzen den Haken nie.
+    if (stufen['4.11'] > 0) inkontinenz.harn = true;
+    if (stufen['4.12'] > 0) inkontinenz.stuhl = true;
     // Pflegegrad: nicht aus einer leeren Ankreuzzeile („☐ Pflegegrad 3 …“)
     const pg = /(?<!(?:[☐□▢◻]|\[\s*\])\s*)pflegegrad\s*:?\s*([1-5])\b/.exec(t);
     const angaben = angabenAus(t);

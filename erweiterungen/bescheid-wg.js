@@ -17,13 +17,19 @@ const BescheidWG = (function () {
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
   // Pauschalabzug § 16 WoGG: je 10 % für Steuern vom Einkommen, Pflichtbeiträge zur Kranken- und Pflegeversicherung, zur Rentenversicherung
-  function abzugAus(m) {
-    if (m.abzug != null && m.abzug !== '') return Math.max(0, Math.min(30, +m.abzug)) / 100;
+  // m.abzugOffen (Minijob, Fable-Nachprüfung 13.12.2026): 0 % ohne, 10 % mit eigenen Rentenbeiträgen; die Befreiung kennt der Check nicht;
+  // hoch = obere Variante (+10 %). Bescheid zu einer der beiden Varianten passt.
+  function abzugAus(m, hoch) {
+    if (m.abzug != null && m.abzug !== '') return Math.max(0, Math.min(30, +m.abzug + (hoch && m.abzugOffen ? 10 : 0))) / 100;
     return ((m.steuer ? 1 : 0) + (m.kv ? 1 : 0) + (m.rv ? 1 : 0)) * 0.1;
   }
   // Werbungskosten: tatsächliche, sonst Pauschbetrag (Lohn 1.230 €, Rente 102 € im Jahr), höchstens das Einkommen
-  function werbung(m, R) {
+  // m.minijob (pauschal besteuerter Lohn bis zur Minijob-Grenze): keine Werbungskosten-Pauschale, nur glaubhaft gemachte Aufwendungen
+  // (§ 14 Abs. 1 Satz 3 WoGG, https://www.gesetze-im-internet.de/wogg/__14.html; WoGVwV Nr. 14.108 Abs. 3; abgerufen 13.12.2026; Fable-Fund
+  // 13.12.2026: vorher 102,50 € abgezogen → richtiger Bescheid „zu wenig“). Obere Variante (hoch): individuell versteuerter Minijob mit Pauschale.
+  function werbung(m, R, hoch) {
     if (m.werbung != null && m.werbung !== '') return Math.min(z(m.werbung), z(m.brutto));
+    if (m.minijob && !hoch) return 0;
     const p = m.art === 'lohn' ? R.wgWerbung.lohn / 12 : m.art === 'rente' || m.art === 'rente33' ? R.wgWerbung.rente / 12 : 0;
     return Math.min(p, z(m.brutto));
   }
@@ -46,8 +52,9 @@ const BescheidWG = (function () {
   }
 
   // opt.egHoch: obere Variante (höherer Elterngeld-Freibetrag), wenn offen ist, ob Basiselterngeld oder ElterngeldPlus
+  // (ebenso höherer Pauschalabzug bei abzugOffen: beides ergibt ein kleineres Einkommen; egOffen steht dann für „obere Variante möglich“)
   function rechne(f, Rules, opt) {
-    let egOffen = false;
+    let egOffen = false, abzugOffen = false;
     const R = Rules.RULES, n = Math.max(1, Math.round(z(f.personen) || 1)), st = Math.max(1, Math.min(7, Math.round(z(f.stufe) || 1)));
     const hoechst = Rules.wgCap(st, n), heiz = Rules.wgHeiz(n);
     const kalt = z(f.bruttokalt);
@@ -62,7 +69,7 @@ const BescheidWG = (function () {
       let anr = 0;
       if (b > 0) {
         if (m.art === 'eg') { const ef = egFrei(m, b, R); anr = Math.max(0, b - (opt && opt.egHoch ? ef.hi : ef.lo)); if (ef.hi !== ef.lo) egOffen = true; }
-        else anr = (b - werbung(m, R)) * (1 - abzugAus(m));
+        else { anr = (b - werbung(m, R, opt && opt.egHoch)) * (1 - abzugAus(m, opt && opt.egHoch)); if (m.abzugOffen || m.minijob) abzugOffen = true; }
       }
       anr += z(m.unterhalt); // Unterhalt ohne Pauschalabzug
       eink += anr; teile.push(c2(anr));
@@ -74,7 +81,7 @@ const BescheidWG = (function () {
     eink = Math.max(0, eink - frei);
     const b = betrag(n, miete, eink, Rules);
     return { personen: n, stufe: st, hoechstbetrag: c2(hoechst), heizkomponente: c2(heiz), miete: c2(miete), mieteGekappt: kalt > hoechst, einkommen: c2(eink), freibetraege: c2(frei), teile, wohngeld: b.wohngeld, grenz10: b.grenz10,
-      wohngeldGrenz: b.grenz10 ? Rules.wgUeber12(n, WG_MIN, miete) : null, egOffen }; // an der 10-€-Grenze: zweiter möglicher Betrag (10 €, über 12 Personen plus Mehrbetrag)
+      wohngeldGrenz: b.grenz10 ? Rules.wgUeber12(n, WG_MIN, miete) : null, egOffen: egOffen || abzugOffen }; // an der 10-€-Grenze: zweiter möglicher Betrag (10 €, über 12 Personen plus Mehrbetrag)
   }
   // 10-€-Grenze. Gesetz: Anlage 3 Nr. 3 WoGG rundet das Wohngeld kaufmännisch auf volle Euro (https://www.gesetze-im-internet.de/wogg/anlage_3.html),
   // § 21 Nr. 1 WoGG: kein Wohngeld, „wenn das Wohngeld weniger als 10 Euro monatlich betragen würde“ (https://www.gesetze-im-internet.de/wogg/__21.html;
@@ -100,13 +107,16 @@ const BescheidWG = (function () {
     return betrag(n, z(M), z(Y), Rules).wohngeld;
   }
 
-  // e = { ...f, bescheid: { miete, einkommen, wohngeld } } (Beträge im Monat)
+  // e = { ...f, bescheid: { miete, einkommen, wohngeld, bruttokalt } } (Beträge im Monat; bruttokalt = im Bescheid angesetzte Miete ohne Heizung)
   function pruefe(e, Rules) {
     const r = rechne(e, Rules), b = e.bescheid || {};
     // Offener Elterngeld-Freibetrag: vorsichtig mit dem kleineren gerechnet (nie zu viel versprechen); passt der Bescheid zur Variante mit dem
     // größeren Freibetrag (ElterngeldPlus oder Basiselterngeld nicht bekannt), gilt er auch als passend
     const rHoch = r.egOffen ? rechne(e, Rules, { egHoch: true }) : r;
-    const passtHoch = (key, ib) => r.egOffen && Math.abs((key === 'einkommen' ? rHoch.einkommen : rHoch.wohngeld) - ib) <= TOL;
+    // Offene Varianten (Elterngeld-Art, Minijob: Rentenbeiträge 0/10 %, Werbungskosten ohne/mit Pauschale): passt alles zwischen der Rechnung
+    // mit dem höchsten und dem niedrigsten möglichen Einkommen (Kombinationen liegen dazwischen) – nie ein sicheres „zu wenig“ aus einer Annahme
+    const zwischen = (a, b, x) => x >= Math.min(a, b) - TOL && x <= Math.max(a, b) + TOL;
+    const passtHoch = (key, ib) => r.egOffen && (key === 'einkommen' ? zwischen(r.einkommen, rHoch.einkommen, ib) : zwischen(r.wohngeld, rHoch.wohngeld, ib));
     const posten = [];
     const leer = (v) => v == null || v === '';
     if (!leer(b.miete)) {
@@ -114,6 +124,17 @@ const BescheidWG = (function () {
       const w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'miete', name: 'Zu berücksichtigende Miete', erwartet: r.miete, bescheid: z(b.miete), diff, wirkung: w, recht: '§§ 11, 12 WoGG',
         grund: w === 'zuWenig' ? `Die Miete ohne Heizung (${eur(z(e.bruttokalt))}) ist bis zum Höchstbetrag für ${r.personen} ${r.personen === 1 ? 'Person' : 'Personen'} in Mietenstufe ${['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][r.stufe]} (${eur(r.hoechstbetrag)}, mit Klimakomponente) zu berücksichtigen, dazu die Heizkostenkomponente von ${eur(r.heizkomponente)}. Zusammen ${eur(r.miete)}, im Bescheid nur ${eur(z(b.miete))}.` : null });
+    }
+    // Miete nach § 9 Abs. 1 WoGG: Entgelt einschließlich Umlagen (kalte Nebenkosten), ohne Kosten für Heizung und Warmwasser (§ 9 Abs. 2 Nr. 1 und 2),
+    // https://www.gesetze-im-internet.de/wogg/__9.html (abgerufen 13.12.2026; Wortlaut im Grund: Fable-Rechtsprüfung 13.12.2026).
+    // Eigene Miete ohne Heizung (Bruttokaltmiete) gegen die im Bescheid angesetzte (b.bruttokalt). Die eigene Angabe kommt nie aus dem
+    // Bescheid (Prozesstest 13.12.2026). Prüffragen an die Beratung in „fragen“, nicht im Grund (der Grund geht in den Widerspruch).
+    if (!leer(b.bruttokalt) && z(e.bruttokalt) > 0) {
+      const diff = c2(z(e.bruttokalt) - z(b.bruttokalt));
+      const w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
+      posten.push({ key: 'kalt', name: 'Miete ohne Heizung (Bruttokaltmiete)', erwartet: c2(z(e.bruttokalt)), bescheid: z(b.bruttokalt), diff, wirkung: w, recht: '§ 9 WoGG', eigen: true,
+        grund: w === 'pruefen' ? `Im Bescheid ist eine Miete ohne Heizkosten von ${eur(z(b.bruttokalt))} angesetzt. Die tatsächlich vereinbarte Miete einschließlich der kalten Nebenkosten, ohne Kosten für Heizung und Warmwasser, beträgt ${eur(z(e.bruttokalt))} (§ 9 WoGG).` : null,
+        fragen: w === 'pruefen' ? ['Liegen der Wohngeldstelle der aktuelle Mietvertrag, die letzte Mieterhöhung und die Nebenkostenabrechnung vor?', 'Hat die Wohngeldstelle Teile der Miete bewusst herausgerechnet (z. B. Garage, Möblierung, Untermiete)?'] : null });
     }
     if (!leer(b.einkommen)) {
       const diff = c2(z(b.einkommen) - r.einkommen);

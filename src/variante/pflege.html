@@ -67,12 +67,9 @@
   .var-pflege .appnav { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr) minmax(0, 1.25fr); } /* lange Wörter („Einstellungen“, „Налаштування“) bekommen mehr Platz (Bedienungsprüfung 05.12.2026) */
   .var-pflege .appnav button { min-width: 0; font-size: .9rem; line-height: 1.15; padding-inline: 2px; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
   .var-pflege .top { flex-wrap: wrap; }
-  .var-pflege .top .sprach-knopf { flex: 1 1 0; min-width: 0; max-width: none; margin-inline-start: 0; }
   .var-pflege .top .su-lupe-knopf { flex: none; }
-  .var-pflege .top .sprach-knopf + .su-lupe-knopf { margin-inline-start: 0; }
   /* Lupe oben rechts auf den Unterseiten: Überschrift ganz oben nicht darunter laufen lassen */
   .var-pflege :is(#einstListe, .ansicht) > h2:first-child { padding-inline-end: 56px; }
-  .var-pflege .top .sprach-knopf select { max-width: none; width: 100%; min-width: 0; }
   .var-pflege .app, .var-pflege .shell, .var-pflege main { max-width: 100%; }
   /* Punkt 7: „Die 3 wichtigsten Schritte“ hervorgehoben */
   .sen-top3 { margin: 10px 0 18px; padding: 12px 14px 4px; border: 2px solid var(--accent); border-radius: 16px; background: var(--accent-soft); }
@@ -161,7 +158,6 @@
   html.var-pflege.schrift-gross .pa-kacheln { grid-template-columns: minmax(0, 1fr); }
   html.var-pflege.schrift-gross .pa-kacheln > .uk-karte { min-height: 0; }
   /* Große Schrift: Sprachwahl in einer eigenen Zeile, damit „Deutsch“ ganz zu lesen ist (vorher „De…“) */
-  html.var-pflege.schrift-gross .top .sprach-knopf { flex: 1 1 100%; max-width: none; }
   /* Check-Fragen (.einfach: 1.15rem) wachsen mit .app.big mit: 26,6 statt 20,7 px (+28 %) statt nur 24,2 px */
   html.var-pflege.big .app .einfach { font-size: 1.15em; }
   /* Alle Tippziele mindestens 48 px (WCAG 2.5.5 AAA, BAGSO): aufklappbare Zeilen, „PDF wählen“, „oder Text einfügen“, Links als Knopf */

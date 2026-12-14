@@ -108,14 +108,21 @@ const Pflege = (function () {
   // § 15 Abs. 3: Untergrenzen der Pflegegrade 1 bis 5
   const GRAD_AB = [12.5, 27, 47.5, 70, 90];
 
-  // Alter: alterJahre (ganze Jahre) und bei Kleinkindern alterMonate. Ergebnis in Monaten oder null (unbekannt).
+  // Alter: alterJahre (ganze Jahre) und bei Kindern unter 2 Jahren alterMonate = Alter in Monaten INSGESAMT (1 Jahr und 8 Monate = 20).
+  // Ergebnis: { monate (oder null), saeugling: true/false/null (null = offen), offen: null | 'unklar' | 'widerspruch' }.
+  // Fehlerart „Alter widersprüchlich/mehrdeutig“ (Opus-Prüfung 13.12.2026, ERNST): vorher ergab „1 Jahr, 8 Monate“ 8 Monate (Kind bis 18 Monate,
+  // Pflegegrad eine Stufe höher) und „1 Jahr, Monate leer“ wurde als 12 Monate angenommen. Jetzt: Monate müssen zu den Jahren passen
+  // (0 Jahre: 0–11, 1 Jahr: 12–23), sonst „widerspruch“; 1 Jahr ohne Monate ist „unklar“ (12–23 Monate, beide Seiten der 18-Monats-Grenze);
+  // 0 Jahre ohne Monate ist sicher unter 18 Monaten. Offen → beide Pflegegrade „möglich“, keine Annahme (rechne → alterOffen).
   function alterAus(g) {
-    const j = g.alterJahre === '' || g.alterJahre == null ? null : +g.alterJahre;
-    const m = g.alterMonate === '' || g.alterMonate == null ? null : +g.alterMonate;
-    if (j == null && m == null) return { monate: null };
-    if (j != null && j >= 2) return { monate: Math.round(j * 12) };
-    if (m != null) return { monate: Math.max(0, Math.round(m)) };
-    return { monate: Math.round(j * 12) };
+    const j = g.alterJahre === '' || g.alterJahre == null ? null : Math.floor(+g.alterJahre);
+    const m = g.alterMonate === '' || g.alterMonate == null ? null : Math.max(0, Math.round(+g.alterMonate));
+    if (j == null && m == null) return { monate: null, saeugling: false, offen: null };
+    if (j != null && j >= 2) return { monate: j * 12, saeugling: false, offen: null };
+    if (j == null) return { monate: m, saeugling: m < 18, offen: null };
+    if (m == null) return j === 0 ? { monate: null, saeugling: true, offen: null, kind: true } : { monate: null, saeugling: null, offen: 'unklar', kind: true };
+    if (Math.floor(m / 12) !== j) return { monate: null, saeugling: null, offen: 'widerspruch', kind: true };
+    return { monate: m, saeugling: m < 18, offen: null };
   }
 
   function bereich(m, summe) {
@@ -185,8 +192,14 @@ const Pflege = (function () {
     g = g || {};
     const st = g.stufen || {};
     const alter = alterAus(g);
-    const saeugling = alter.monate != null && alter.monate < 18; // § 15 Abs. 7 SGB XI
-    const kind = alter.monate != null ? alter.monate < 216 : !!g.kind; // unter 18 Jahren: Vergleich mit gesunden Kindern gleichen Alters (§ 15 Abs. 6)
+    // Alter offen (siehe alterAus): beide Rechnungen, Hauptergebnis ohne Sonderregel, die andere als „möglich“ (keine Annahme)
+    if (alter.saeugling == null) {
+      const ab18 = rechne(Object.assign({}, g, { alterJahre: '', alterMonate: 23 })), bis18 = rechne(Object.assign({}, g, { alterJahre: '', alterMonate: 12 }));
+      return Object.assign(ab18, { alterBekannt: false, alterMonate: null, alterOffen: { grund: alter.offen, pgAb18: ab18.pg, pgBis18: bis18.pg } });
+    }
+    // § 15 Abs. 7 SGB XI „bis zu 18 Monaten“: SoLo rechnet unter 18 vollen Monaten mit der Sonderregel (Grenzfall genau 18 Monate offen für die Fable-Prüfung)
+    const saeugling = alter.saeugling === true;
+    const kind = alter.monate != null ? alter.monate < 216 : alter.kind ? true : !!g.kind; // unter 18 Jahren: Vergleich mit gesunden Kindern gleichen Alters (§ 15 Abs. 6)
     const mod = {};
     for (const m of [1, 2, 3, 4, 6]) mod[m] = { summe: 0, kriterien: [] };
     for (const k of K) {
@@ -394,11 +407,13 @@ const Pflege = (function () {
     return zeilen;
   }
 
+  const ALTER_OFFEN = { unklar: 'Bitte das Alter in Monaten eintragen: Bei 1 Jahr ist nicht klar, ob das Kind schon 18 Monate alt ist.', widerspruch: 'Jahre und Monate passen nicht zusammen. Bitte das Alter in Monaten insgesamt eintragen (zum Beispiel 1 Jahr und 8 Monate = 20 Monate).' };
   // Zusammenfassung in einfachen Sätzen (für Ergebnis und Ausdruck)
   function zusammenfassung(g, res, regeln) {
     res = res || rechne(g);
     const s = [];
-    if (!res.alterBekannt) s.push('Bitte das Alter der gepflegten Person eintragen. Bei Kindern gelten andere Regeln.');
+    if (res.alterOffen) s.push(res.alterOffen.pgAb18 === res.alterOffen.pgBis18 ? `${ALTER_OFFEN[res.alterOffen.grund]} Am Ergebnis ändert das hier nichts.` : `${ALTER_OFFEN[res.alterOffen.grund]} Bei einem Kind bis 18 Monate wäre ${res.alterOffen.pgBis18 ? 'Pflegegrad ' + res.alterOffen.pgBis18 : 'kein Pflegegrad'} möglich, bei einem älteren Kind ${res.alterOffen.pgAb18 ? 'Pflegegrad ' + res.alterOffen.pgAb18 : 'kein Pflegegrad'}.`);
+    else if (!res.alterBekannt && !res.saeugling) s.push('Bitte das Alter der gepflegten Person eintragen. Bei Kindern gelten andere Regeln.');
     s.push(res.pg ? `Nach den Bewertungen im Gutachten ergeben sich ${fmt(res.gesamt)} von 100 Punkten. Das ist Pflegegrad ${res.pg}.` : `Nach den Bewertungen im Gutachten ergeben sich ${fmt(res.gesamt)} von 100 Punkten. Das reicht noch nicht für einen Pflegegrad (ab 12,5 Punkten).`);
     if (res.besonders) s.push('Wegen einer besonderen Bedarfskonstellation gilt Pflegegrad 5, auch mit weniger Punkten.');
     if (res.saeugling) s.push('Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien).');
@@ -426,6 +441,6 @@ const Pflege = (function () {
     return { pflegegeld: pg >= 2 ? p.geld[pg] : 0, entlastung: pg >= 1 ? p.entlastung : 0 };
   }
 
-  return { SKALA, KRITERIEN: K, MODUL, ANLAGE2, GRAD_AB, BEREICH, M5A, M5B, M5C, SO_GEHTS, rechne, erklaerung, zusammenfassung, bereich, grad, modul5, geld, kriterium, alterAus };
+  return { SKALA, KRITERIEN: K, MODUL, ANLAGE2, GRAD_AB, BEREICH, M5A, M5B, M5C, SO_GEHTS, rechne, erklaerung, zusammenfassung, bereich, grad, modul5, geld, kriterium, alterAus, ALTER_OFFEN };
 })();
 if (typeof module !== 'undefined') module.exports = Pflege;
