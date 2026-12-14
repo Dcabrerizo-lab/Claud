@@ -127,7 +127,8 @@ const AUSWAHL = (NUR ? ALLE.filter((f) => NUR.has(f.datei + ':' + f.zeile) || NU
 // Veraltete Einträge der Ausnahmeliste (Zeile gibt es nicht mehr) melden, damit die Liste sauber bleibt
 const gleichAlt = GLEICH.filter((g) => !gleichGenutzt.has(gleichSchluessel(g.datei, g.zeile, g.art, g.nr)));
 if (gleichAlt.length) console.log('Hinweis: ' + gleichAlt.length + ' Einträge in tools/mutation-ablaeufe-gleichwertig.json passen auf keine Stelle mehr: ' + gleichAlt.map((g) => g.datei + ' „' + g.zeile.slice(0, 50) + '“').join('; '));
-if (process.env.MUT_LISTE === '1') { console.log(ALLE.length + ' mögliche Fehler (' + GLEICH.length + ' gleichwertige ausgenommen), Stichprobe ' + AUSWAHL.length + ':'); AUSWAHL.forEach((f) => console.log(f.datei + ':' + f.zeile + ' Sp. ' + f.spalte + ' Nr. ' + f.nr + '  ' + f.art + '  | ' + f.text.slice(0, 140))); process.exit(0); }
+// synchron schreiben: process.exit schneidet sonst die Ausgabe in eine Pipe ab (tools/mutation-schnell.js, tools/abdeckung-ablaeufe.js lesen sie)
+if (process.env.MUT_LISTE === '1') { fs.writeSync(1, [ALLE.length + ' mögliche Fehler (' + GLEICH.length + ' gleichwertige ausgenommen), Stichprobe ' + AUSWAHL.length + ':'].concat(AUSWAHL.map((f) => f.datei + ':' + f.zeile + ' Sp. ' + f.spalte + ' Nr. ' + f.nr + '  ' + f.art + '  | ' + f.text.slice(0, 140))).join('\n') + '\n'); process.exit(0); }
 
 // ---------- Temp-Kopie, Bauen, Testen ----------
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mut-ablauf-'));
