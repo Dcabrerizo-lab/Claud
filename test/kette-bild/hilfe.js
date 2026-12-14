@@ -68,7 +68,7 @@ function starte(datei, opt) {
 }
 
 // ---------- Bild eines Bereichs ----------
-const ATTR = ['role', 'aria-expanded', 'aria-pressed', 'aria-selected', 'aria-current', 'aria-invalid', 'aria-label', 'aria-live', 'disabled', 'readonly', 'href', 'download', 'lang', 'dir', 'tabindex'];
+const ATTR = ['role', 'placeholder', 'aria-expanded', 'aria-pressed', 'aria-selected', 'aria-current', 'aria-invalid', 'aria-label', 'aria-live', 'disabled', 'readonly', 'href', 'download', 'lang', 'dir', 'tabindex'];
 // Nicht im Bild: data-l (Spaltenname für schmale Bildschirme, wird zeitversetzt gesetzt) und Merker „Ereignis schon angehängt“
 const DATA_OHNE = new Set(['data-l', 'data-erk-hoert', 'data-hk-hoert']);
 function bild(el, opt) {
