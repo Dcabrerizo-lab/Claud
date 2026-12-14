@@ -5174,6 +5174,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "wg-empfang-raender",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe-Empfang an den Rändern: Teile-Auswahl ohne Absturz und nur mit echten Angaben, QR-Code nur aus Text, QR-Code vom Foto nur mit Scanner; zu großes Bild, keine Bilddatei, kein Scanner, Bild unlesbar, kein/fremder Code → klare Meldung; echter Code startet das Einlesen; überholte Versuche melden nichts",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende src/weitergabe.js:371, :451, :659, :669–674",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-weitergabe-empfang.js#kette-weitergabe-empfang"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "dw-stil4",
    "bereich": "Bedienung",
    "pruefung": "Design „Stil 4“ als Standard (Entscheidung David 14.12.2026): immer an in SoLo (kein Schalter, kein ?design=, alter Testwert gelöscht), SoLo Pflege & Rente unverändert; Startkacheln = bestehende Knöpfe (Check, Brief, Pflege) plus „Nächste Frist“ (nur mit Frist) und „Antrag ausfüllen“ (ohne Ergebnis Ausfüllhilfe, mit Ergebnis Antragsmappe); Zahnrad auf jeder Seite neben „Hilfe“ mit Rückweg zur selben Stelle ohne Datenverlust, ohne Umgehung von PIN-Sperre und Ansicht für Ratsuchende; Beratungsmodus am PC nach Skizze A (Gruß, Kennzahlen nur aus vorhandenen Daten, Farbmarken mit Gegenprobe, „Fristen“-Filter, „Statistik“ nur eingeschaltet, „nur Kürzel“); Texte 13 Sprachen + Einfache Sprache, Berater in Sie-Form; Kontraste WCAG AA",

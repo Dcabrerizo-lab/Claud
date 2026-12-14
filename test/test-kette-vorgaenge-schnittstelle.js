@@ -93,6 +93,40 @@ const holen = (t, k) => { let r; t.get(k, (v) => { r = v; }); return r; };
     t3 = V.tresor(s3.roh, { iter: 2000, gesperrt: () => {}, fehler: () => {}, jetzt: () => uhr3 }); await t3.fertig();
     ck('ohne Rückfrage-Funktion: abgelaufener Vorgang gelöscht', !t3.liste().some((v) => v.name === 'Y'), t3.liste().map((v) => v.name));
   }
+  // oeffneGesperrt (Klient-Blatt): nicht gesperrter Vorgang → eigener Fehler „nicht gesperrt“ (keine PIN-Prüfung, kein Fehlversuch)
+  {
+    const s = speicher(), t = oeffne(s);
+    t.neu('Offen'); await t.fertig();
+    let fe = null; try { await t.oeffneGesperrt(t.aktiv().id, '482913'); } catch (e) { fe = e; }
+    ck('oeffneGesperrt eines nicht gesperrten Vorgangs: Fehler „nicht gesperrt“', fe && fe.message === 'nicht gesperrt', fe && fe.message);
+    let fu = null; try { await t.oeffneGesperrt('gibtsnicht', '482913'); } catch (e) { fu = e; }
+    ck('oeffneGesperrt eines unbekannten Vorgangs: Fehler „nicht gesperrt“', fu && fu.message === 'nicht gesperrt', fu && fu.message);
+  }
+  // Rückgängig (sicherung/zurueck) ohne Geräte-PIN: Klartext im Gerätespeicher wieder auf dem alten Stand
+  {
+    const s = speicher(), t = oeffne(s);
+    t.neu('A'); t.set('lotse.state', '{"stand":"alt"}'); await t.fertig();
+    const alt = t.sicherung();
+    t.set('lotse.state', '{"stand":"neu"}'); await t.fertig();
+    ck('vor Rückgängig: neuer Stand im Gerätespeicher', s.mem['lotse.state'] === '{"stand":"neu"}', s.mem['lotse.state']);
+    ck('Rückgängig klappt', t.zurueck(alt) === true); await t.fertig();
+    ck('nach Rückgängig: alter Stand im Tresor und im Gerätespeicher', holen(t, 'lotse.state') === '{"stand":"alt"}' && s.mem['lotse.state'] === '{"stand":"alt"}', [holen(t, 'lotse.state'), s.mem['lotse.state']]);
+  }
+  // Gesperrter Tresor (Geräte-PIN, noch nicht entsperrt): „automatisch löschen“ wird nicht übernommen
+  {
+    const s = speicher(); let t = oeffne(s);
+    t.neu('A'); await t.fertig(); await t.pinSetzen('482913'); await t.fertig();
+    t = oeffne(s); await t.fertig();
+    ck('neu geladen mit Geräte-PIN: gesperrt, nicht bereit', t.gesperrt() && !t.bereit());
+    ck('gesperrt: tage(30) wird nicht übernommen (0)', t.tage(30) === 0 && t.tage() === 0, [t.tage()]);
+    // 5 falsche PINs → Wartezeit: auch die richtige PIN öffnet erst danach (ok false mit Wartezeit, weiter gesperrt)
+    for (let i = 0; i < 5; i++) await t.entsperren('000000');
+    const w = await t.entsperren('482913'); await t.fertig();
+    ck('Wartezeit nach 5 Fehlversuchen: richtige PIN → ok false mit Wartezeit, Tresor bleibt gesperrt', w && w.ok === false && w.warten > 0 && !t.bereit(), w);
+    const t2 = oeffne(s); await t2.fertig();
+    const w2 = await t2.entsperren('482913');
+    ck('Wartezeit gilt auch nach Neustart', w2 && w2.ok === false && w2.warten > 0 && !t2.bereit(), w2);
+  }
   console.log((fehler ? 'FEHLER: ' : 'OK: ') + '[kette-vorgaenge-schnittstelle] ' + (n - fehler) + ' von ' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

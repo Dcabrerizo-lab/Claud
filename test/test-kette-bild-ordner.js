@@ -68,6 +68,7 @@ async function ratsuchende(ref) {
   const z = eintrag(A, 'Zahlen');
   A.klick(knopfIn(z, 'Erledigt')); await warte(10);
   ref.schritt('rs 5: Zahlung erledigt', ordnerBild(A));
+  check('[kette-bild-ordner] nach „Erledigt“ Fokus auf der Überschrift der Liste (Tastatur, Bildschirmleser)', A.d.activeElement && A.d.activeElement.id === 'friH', A.d.activeElement && A.d.activeElement.id);
   check('[kette-bild-ordner] Erledigt gespeichert (heute)', gespeichert(A).find((e) => e.id === 'z1').erledigt === '2026-12-14');
   A.klick(knopfIn(A.$('friMsg'), 'Rückgängig')); await warte(10);
   ref.schritt('rs 6: Rückgängig', ordnerBild(A));
@@ -110,6 +111,19 @@ async function ratsuchende(ref) {
       check('[kette-bild-ordner] Dublette (Titel ohne Groß/klein) nicht doppelt', gespeichert(A).filter((e) => e.art === 'eigen' && /antrag wohngeld/i.test(e.titel)).length === 1);
     }
   }
+  // Eigene Frist unvollständig: ohne Titel, ohne Datum oder ohne beides → nichts gespeichert, Hinweis am Formular
+  {
+    const vorher = gespeichert(A).length;
+    for (const [titel, tag, name] of [['', '2027-01-09', 'ohne Titel'], ['Nur Titel', '', 'ohne Datum'], ['', '', 'ohne beides'], ['   ', '2027-01-09', 'nur Leerzeichen']]) {
+      const f3 = A.$('friEigenTitel') && A.$('friEigenTitel').closest('form');
+      if (!f3) { check('[kette-bild-ordner] Formular „eigene Frist“ vorhanden', false); break; }
+      A.setze('friEigenTitel', titel); A.setze('friEigenBis', tag);
+      f3.dispatchEvent(new A.w.Event('submit', { bubbles: true, cancelable: true })); await warte(5);
+      ref.schritt('rs 12b: eigene Frist ' + name, bild(f3), 'eigen');
+      check('[kette-bild-ordner] eigene Frist ' + name + ': nicht gespeichert, Hinweis sichtbar', gespeichert(A).length === vorher && /fehlt|Bitte/i.test(A.txt(f3)), [gespeichert(A).length, vorher, A.txt(f3).slice(0, 200)]);
+    }
+    A.setze('friEigenTitel', ''); A.setze('friEigenBis', '');
+  }
   // erledigte Frist zurückholen
   const erl = [...A.d.querySelectorAll('#ordnerFristen li')].find((li) => /Erledigtes/.test(li.textContent));
   if (erl && knopfIn(erl, 'Rückgängig')) { A.klick(knopfIn(erl, 'Rückgängig')); await warte(10); }
@@ -132,6 +146,14 @@ async function ratsuchende(ref) {
   let voll = false;
   A = H.starte('solo-start.html', { mem: Object.assign({}, mem, { 'lotse.fristTag': '2026-12-13' }), crypto: TL.webcrypto, setFehler: () => voll }); await warte(80);
   ref.schritt('rs 16: Hinweis am nächsten Öffnen', bild(A.$('friStart')));
+  // Schalter „Erinnerung an Fristen beim Öffnen“: aus → Hinweis sofort weg, Einstellung gespeichert; wieder an → gespeichert
+  if (A.$('friHinweisBtn')) {
+    check('[kette-bild-ordner] Hinweis beim Öffnen sichtbar, Schalter an', !!A.$('friStart') && A.$('friHinweisBtn').getAttribute('aria-checked') === 'true');
+    A.klick(A.$('friHinweisBtn')); await warte(5);
+    check('[kette-bild-ordner] Schalter aus: Hinweis weg, gespeichert „0“', !A.$('friStart') && A.$('friHinweisBtn').getAttribute('aria-checked') === 'false' && A.mem['lotse.fristHinweis'] === '0', [!!A.$('friStart'), A.mem['lotse.fristHinweis']]);
+    A.klick(A.$('friHinweisBtn')); await warte(5);
+    check('[kette-bild-ordner] Schalter wieder an: gespeichert „1“', A.$('friHinweisBtn').getAttribute('aria-checked') === 'true' && A.mem['lotse.fristHinweis'] === '1', A.mem['lotse.fristHinweis']);
+  } else check('[kette-bild-ordner] Schalter „Hinweis beim Öffnen“ vorhanden', false);
   nav(A, 'ordner'); A.klick(A.$('or-fristen')); await warte(10);
   voll = true;
   A.klick(knopfIn(eintrag(A, 'Gestern fällig'), 'Erledigt')); await warte(10);

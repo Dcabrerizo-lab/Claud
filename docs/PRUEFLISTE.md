@@ -1150,6 +1150,7 @@ Betrifft SoLo Start. Tests: test/test-kette-bild-*.js mit test/kette-bild/hilfe.
 | Kein falscher Rechtsbehelf aus dem vorigen Brief: Widerspruchsbescheid (Klage) → Vorgang wechseln → neuer Bescheid über „Meine Anträge“ (nur Datum) zeigt „Widerspruch bis …“; „Alles leeren“ setzt die Art aller Briefe zurück | ✓ | `kette-bild-bescheid-rb` |
 | Vorgänge-Tresor an den Rändern: Löschen (Klartext nur vom geöffneten Vorgang), PIN-Öffnen nicht gesperrter/unbekannter/offener Vorgänge, Sperre aufheben, Geräte-PIN nie Klartext, Uhrsprung beim Start nur mit Rückfrage | ✓ | `kette-vorgaenge-schnittstelle` |
 | Empfangene Weitergabe-Daten an den Grenzen (Tiefe 8, Liste 2000, 300 Schlüssel, Text 5000/20 000, endliche Zahlen, harmlose Schlüssel); Ziffern-PIN ohne Verzerrung | ✓ | `kette-weitergabe-regeln` |
+| Weitergabe-Empfang an den Rändern: Teile-Auswahl ohne Absturz, QR-Code nur aus Text, Foto-Scan nur mit Scanner, jede Fehlersituation mit Meldung, echter Code startet das Einlesen, überholte Versuche melden nichts | ✓ | `kette-weitergabe-empfang` |
 | Fristen-Datenteil: Frist aus dem Brief, Bekanntgabe/Zugang, Prüfen gespeicherter Einträge, Laden (30 Tage, höchstens 50), Dublettenschutz, Auswahl für den Hinweis (§ 37 Abs. 2 SGB X, § 64 SGG, §§ 187, 188 BGB) | ✓ | `kette-fristen-daten` |
 
 ## Prüfvermerk (13.12.2026) – Prozesstest „Leistungs-Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch“
