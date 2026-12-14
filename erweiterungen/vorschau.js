@@ -383,9 +383,10 @@
     return `${k.leicht}: „${sk.kurz[w.nach]}“ statt „${sk.kurz[ist]}“`;
   }
   // Punkteleiste 0–100 mit den Grenzen der Pflegegrade (Text steht zusätzlich daneben, die Leiste ist Schmuck)
-  function leiste(gesamt) {
+  // Kinder bis 18 Monate: Marken PG 2 … PG 5 ab 12,5 … 70 (P.grenzen, Fable-Nachprüfung 14.12.2026)
+  function leiste(gesamt, saeugling) {
     const bar = h('div', { class: 'bar', 'aria-hidden': 'true' }, h('div', { class: 'fill', style: `width:${Math.min(100, gesamt)}%` }));
-    P.GRAD_AB.forEach((x, i) => bar.append(h('div', { class: 'mark', style: `left:${x}%` }, h('span', { text: `PG ${i + 1}` }))));
+    P.grenzen(saeugling).forEach((x) => bar.append(h('div', { class: 'mark', style: `left:${x.ab}%` }, h('span', { text: `PG ${x.pg}` }))));
     return bar;
   }
   // SoLo Pflege & Rente: Teil „Widerspruch oder Höherstufung“ zum Aufklappen (Verkaufsreife-Prüfung Pflege 05.12.2026: 559 Wörter auf der Seite
@@ -420,7 +421,7 @@
     if (pfOffen(box, g, r, luecken)) { zeigeErklaerung(g, r); if ($('pf-ab-info')) $('pf-ab-info').replaceChildren(h('p', { text: PF_WARTE })); return; }
     box.append(h('h2', { text: 'Ergebnis: das sagt das Gutachten' }),
       h('p', {}, h('span', { class: 'big', text: r.alterOffen && r.alterOffen.pgBis18 !== r.alterOffen.pgAb18 ? `${r.pg ? `Pflegegrad ${r.pg}` : 'Kein Pflegegrad'} oder Pflegegrad ${r.alterOffen.pgBis18} (möglich)` : r.pg ? `Pflegegrad ${r.pg}` : 'Kein Pflegegrad' }), h('span', { class: 'muted', text: ` · ${zahl(r.gesamt)} von 100 Punkten` })),
-      leiste(r.gesamt));
+      leiste(r.gesamt, r.saeugling));
     if (r.alterOffen && r.alterOffen.pgBis18 !== r.alterOffen.pgAb18) box.append(h('p', { class: 'warn pf-alter-offen', role: 'note', text: `${P.ALTER_OFFEN[r.alterOffen.grund]} Bei einem Kind bis 18 Monate wäre ${r.alterOffen.pgBis18 ? 'Pflegegrad ' + r.alterOffen.pgBis18 : 'kein Pflegegrad'} möglich, bei einem älteren Kind ${r.alterOffen.pgAb18 ? 'Pflegegrad ' + r.alterOffen.pgAb18 : 'kein Pflegegrad'}.` }));
     const gg = pfGesamtHinweis(r); if (gg) box.append(gg);
     // Großer Abstand zwischen Pflegegrad im Bescheid und der Rechnung (zwei Stufen oder mehr): eher ein Eingabe- oder Lesefehler (Fund C)
@@ -442,7 +443,7 @@
       });
       box.append(h('p', { class: 'small muted', text: 'Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person.' }));
     }
-    box.append(h('details', {}, h('summary', { text: 'So rechnet die Pflegekasse' }), h('ul', {}, P.SO_GEHTS.map((t) => h('li', { text: t })))));
+    box.append(h('details', {}, h('summary', { text: 'So rechnet die Pflegekasse' }), h('ul', {}, P.soGehts(r.saeugling).map((t) => h('li', { text: t })))));
     zeigeErklaerung(g, r);
     zeigeVergleich(g, r);
   }
@@ -1214,13 +1215,13 @@ Ergebnis: Pflegegrad 2`;
     const egZeigen = () => { const eg = art.value === 'eg'; abz.hidden = eg; egBox.hidden = !eg; };
     art.addEventListener('change', egZeigen); egZeigen();
     // bruttoFehlt: aus dem Check nur der ausgezahlte Betrag (Prüfung wartet auf das Brutto); abzugOffen: Pauschalabzug 0 oder 10 % (Minijob, Befreiung unbekannt)
-    const tr = h('tr', { 'data-brutto-fehlt': w.bruttoFehlt ? '1' : null, 'data-abzug-offen': w.abzugOffen ? '1' : null, 'data-minijob': w.minijob ? '1' : null, 'data-ausbezahlt': w.bruttoFehlt && w.ausbezahlt ? String(w.ausbezahlt) : null }, h('td', {}, art),
+    const tr = h('tr', { 'data-brutto-fehlt': w.bruttoFehlt ? '1' : null, 'data-abzug-offen': w.abzugOffen ? '1' : null, 'data-minijob': w.minijob ? '1' : null, 'data-azubi': w.azubi ? String(w.azubi === true ? '1' : w.azubi) : null, 'data-ausbezahlt': w.bruttoFehlt && w.ausbezahlt ? String(w.ausbezahlt) : null }, h('td', {}, art),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `wm-b-${n}`, 'aria-label': `Einkommen ${n}: brutto im Monat`, value: w.brutto || '' })),
       h('td', {}, abz, egBox),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `wm-u-${n}`, 'aria-label': `Einkommen ${n}: Unterhalt im Monat`, value: w.unterhalt || '' })),
       h('td', {}, h('button', { type: 'button', class: 'btn', 'aria-label': `Einkommen ${n} entfernen`, onclick: () => { tr.remove(); zeigeWG(); } }, '×')));
     abz.addEventListener('change', () => { delete tr.dataset.abzugOffen; }); // selbst gewählt: gilt als geprüft
-    art.addEventListener('change', () => { delete tr.dataset.abzugOffen; delete tr.dataset.minijob; });
+    art.addEventListener('change', () => { delete tr.dataset.abzugOffen; delete tr.dataset.minijob; delete tr.dataset.azubi; });
     $('wg-mitglieder').append(tr);
   }
   function leseWG() {
@@ -1229,6 +1230,7 @@ Ergebnis: Pflegegrad 2`;
       if (m.art === 'eg') { const a = s[2].value; if (a) m.egPlus = a === 'plus'; m.egKinder = +s[3].value || 1; }
       if (tr.dataset.abzugOffen) m.abzugOffen = true;
       if (tr.dataset.minijob && m.art === 'lohn') m.minijob = true;
+      if (tr.dataset.azubi && m.art === 'lohn') m.azubi = tr.dataset.azubi; // '1' (20 %) oder 'gv' (bis zur Geringverdienergrenze, 0 %)
       if (tr.dataset.bruttoFehlt && !(m.brutto > 0)) m.bruttoFehlt = { art: m.art, ausbezahlt: +tr.dataset.ausbezahlt || 0 };
       return m;
     });
@@ -1245,7 +1247,11 @@ Ergebnis: Pflegegrad 2`;
   }
   function zeigeWG() {
     const box = $('wg-erg'); box.replaceChildren();
-    { const ms = leseWG().mitglieder; if ($('wg-kg-hinweis')) $('wg-kg-hinweis').hidden = !ms.some((m) => m.art === 'kg'); if ($('wg-mini-hinweis')) $('wg-mini-hinweis').hidden = !ms.some((m) => m.abzugOffen); }
+    { const ms = leseWG().mitglieder; if ($('wg-kg-hinweis')) $('wg-kg-hinweis').hidden = !ms.some((m) => m.art === 'kg'); // Hinweise „SoLo rechnet mit …“ nur, solange der Abzug offen ist (nach eigener Wahl nicht mehr; Fable-Nachprüfung 14.12.2026, D)
+      const offen = (f) => ms.some((m) => m.abzugOffen && f(m));
+      if ($('wg-mini-hinweis')) $('wg-mini-hinweis').hidden = !offen((m) => m.minijob);
+      if ($('wg-azubi-hinweis')) $('wg-azubi-hinweis').hidden = !offen((m) => m.azubi === '1');
+      if ($('wg-azubi-gv-hinweis')) $('wg-azubi-gv-hinweis').hidden = !offen((m) => m.azubi === 'gv'); }
     if (erkOffen.wg) erkFehlt('wg', fehltWG(leseWG())); if (erkSperre('wg', box)) return;
     const e = leseWG();
     if (fehltNoch(box, fehltWG(e))) return;
@@ -1698,7 +1704,7 @@ Ergebnis: Pflegegrad 2`;
         //  - Brutto fehlt im Check (Rente, Krankengeld, Lohn nur mit ausgezahltem Betrag): Zeile ohne Betrag, Prüfung wartet auf den Bruttobetrag.
         // Bis 13.12.2026: Werkstatt 10 %, Lohn immer 30 %, Krankengeld und zweites Einkommen fehlten still.
         const RR = Rules.RULES, mj = new Date().getFullYear() >= 2027 && RR.minijob2027 ? RR.minijob2027 : RR.minijob;
-        const wgEink = (a, brutto, netto) => {
+        const wgEink = (a, brutto, netto, azubi) => {
           const b = num(brutto), n = num(netto), ohneB = !(b > 0) && n > 0;
           if (kein(a) || a === 'eg' || !(b > 0 || n > 0)) return;
           if (a === 'alg') wgZeile({ art: 'alg', brutto: b || n, abzug: 0 });
@@ -1706,12 +1712,20 @@ Ergebnis: Pflegegrad 2`;
           else if (a === 'rente') wgZeile({ art: 'rente', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
           else if (a === 'kg') wgZeile({ art: 'kg', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
           else if (a === 'wfbm') wgZeile({ art: 'lohn', brutto: b || '', abzug: 0, bruttoFehlt: ohneB, ausbezahlt: n });
+          // Ausbildungsvergütung ist kein Minijob, auch unter der Minijob-Grenze (versicherungspflichtig: § 5 Abs. 1 Nr. 1 SGB V / § 7 Abs. 1 S. 1 Nr. 1 SGB V
+          // nicht anwendbar, keine geringfügige Beschäftigung; § 14 Abs. 1 S. 3, § 16 WoGG; WoGVwV 14.108 Abs. 3, 16.12; Fable-Rechtsprüfung 14.12.2026):
+          // 20 % (Kranken-/Pflege- und Rentenversicherung, meist keine Lohnsteuer), 30 % ebenfalls passend (abzugOffen), mit Werbungskosten-Pauschale
+          // wie bei jedem Lohn. Bis zur Geringverdienergrenze (Rules geringverdiener, 325 €; § 20 Abs. 3 S. 1 Nr. 1 SGB IV) trägt der Betrieb die Beiträge
+          // allein: 0 % (WoGVwV 16.12 Abs. 4, Analogie), 10 % ebenfalls passend (Fable-Nachprüfung 14.12.2026). Nur Azubi im Betrieb (Check: „Ja, ich
+          // selbst“ + Berufsausbildung); Schule/Studium mit Nebenjob bleibt Minijob.
+          else if (b > 0 && b <= mj && azubi && RR.geringverdiener && b <= RR.geringverdiener) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, azubi: 'gv' });
+          else if (b > 0 && b <= mj && azubi) wgZeile({ art: 'lohn', brutto: b, abzug: 20, abzugOffen: true, azubi: '1' });
           else if (b > 0 && b <= mj) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, minijob: true }); // ohne Werbungskosten-Pauschale (§ 14 Abs. 1 Satz 3 WoGG)
           else wgZeile({ art: 'lohn', brutto: b || '', abzug: 30, bruttoFehlt: ohneB, ausbezahlt: n });
         };
         if (!$('wg-mitglieder').children.length) erw.forEach((p) => {
           if (p.eg && p.eg.betrag) wgZeile({ art: 'eg', brutto: p.eg.betrag, egPlus: p.eg.plus, egKinder: p.eg.kinder });
-          if (p.art !== 'eg') wgEink(p.art || 'lohn', p.brutto, p.netto);
+          if (p.art !== 'eg') wgEink(p.art || 'lohn', p.brutto, p.netto, p.azubi);
           if (zw(p) && zw(p).art !== 'eg') wgEink(zw(p).art, '', zw(p).betrag);
         });
       }

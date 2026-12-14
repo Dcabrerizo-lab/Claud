@@ -4942,7 +4942,7 @@
   {
    "id": "af-recht-1312",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Rechtssätze der Ausfüllhilfe in Deutsch, Einfacher Sprache und 12 Sprachen: Vollmacht (kein „gilt als nicht gestellt“), Unterschrift unter/ab 15, Wohngeld ab Monat der Antragstellung, Grundsicherung im Alter: Neuprüfung mit aktuellen Nachweisen (kein „neuer Antrag“)",
+   "pruefung": "Rechtssätze der Ausfüllhilfe in Deutsch, Einfacher Sprache und 12 Sprachen: Vollmacht (kein „gilt als nicht gestellt“), Unterschrift unter/ab 15, Wohngeld ab Monat der Antragstellung, Grundsicherung im Alter: Neuprüfung mit aktuellen Nachweisen (kein „neuer Antrag“); Fable-Rechtsprüfung 14.12.2026 (F5, Marke [afh-recht-1412]): Unterschrift „ab 15 Jahren in der Regel selbst“ mit Quelle § 36 SGB I, Vollmacht „kann sie verlangen“ mit Quelle § 13 Abs. 1 S. 3 SGB X (Abruf 14.12.2026), 12 Sprachen + Einfache Sprache",
    "herkunft": "Fable-Prüfung Ausfüllhilfe 13.12.2026 (gelb)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4970,6 +4970,67 @@
    ],
    "fassungen": [
     "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-naechster-saeugling",
+   "bereich": "Pflege",
+   "pruefung": "Fehlerart „nächster Pflegegrad / fehlende Punkte bei Kindern bis 18 Monate“ (F1, ernst): nächster Grad aus grad(Grenze, Säugling), nie „Pflegegrad 1“ für Kinder bis 18 Monate (ab 12,5 Punkten Pflegegrad 2, § 15 Abs. 7 SGB XI), ab 70 Punkten kein „nächster Grad“; alle Punktbereiche, Zufallsgutachten, Zusammenfassung, Sprachdateien ({pg}); Gegenprobe ältere Kinder/Erwachsene; Fable-Nachprüfung 14.12.2026: alle Ausgaben mit Grad-/Grenzangaben (Skalen der Einschätzung und der Gutachten-Prüfung, Grenzen-Text, „So rechnet die Pflegekasse“) bei Säuglingen PG 2–5 ab 12,5/27/47,5/70, keine 90er-Marke; 13 Sprachen + Einfache Sprache",
+   "herkunft": "Fable-Rechtsprüfung 14.12.2026 (Stand 0388f838a)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pflege-naechster.js#pflege-naechster",
+    "test/test-pflege-grenzen-dom.js#pflege-naechster-ui"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-azubi-kein-minijob",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Lohn bis zur Minijob-Grenze ist immer Minijob“ (F3/F4): Ausbildungsvergütung (Azubi im Betrieb) beim Wohngeld nicht als Minijob, 20 % vorbelegt, 30 % passt, Werbungskosten-Pauschale; Bescheid mit Minijob-Rechnung passt nicht; Gegenproben Schule/Studium mit Nebenjob und Azubi über der Grenze; Hinweis „glaubhaft machen“ und „Kein Minijob (zum Beispiel Ausbildung)? Dann Abzug selbst wählen.“ (§ 14 Abs. 1 S. 3, § 16 WoGG); Fable-Nachprüfung 14.12.2026: bis zur Geringverdienergrenze 325 € (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV, Regeln geringverdiener) 0 %, 10 % passt, Grenzwerte 325/325,01; Hinweis „oder duales Studium, auch beim Partner“; Hinweise „SoLo rechnet mit …“ nur bei offenem Abzug",
+   "herkunft": "Fable-Rechtsprüfung 14.12.2026 (Stand 0388f838a)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-einkommen.js#kette-einkommen-azubi"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "st-text-1412",
+   "bereich": "Rechtstexte/Vertrieb",
+   "pruefung": "Statistik ohne Namen (F6): keine absolute Zusage „niemand erkennbar“/„nichts zurückrechnen“; „damit einzelne Personen möglichst nicht erkennbar sind“, „damit sich die Jahressumme nicht zurückrechnen lässt“; 13 Sprachen, Einfache Sprache, Datenschutzseiten (Web und iOS)",
+   "herkunft": "Fable-Rechtsprüfung 14.12.2026 (Stand 0388f838a)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-statistik.js#stat-text-1412"
+   ],
+   "fassungen": [
+    "start",
+    "voll"
    ],
    "stufe": 1,
    "wer": [

@@ -138,6 +138,14 @@ const Pflege = (function () {
     return g;
   }
   const r2 = (x) => Math.round(x * 100) / 100;
+  // Grenzen der Pflegegrade für Skalen und Texte (Fable-Nachprüfung 14.12.2026, Fehlerart „Grad-/Grenzangaben bei Kindern bis 18 Monate“, ERNST):
+  // Für Kinder bis 18 Monate gibt es keinen Pflegegrad 1; ab 12,5 Punkten Pflegegrad 2 … ab 70 Pflegegrad 5 (§ 15 Abs. 7 SGB XI), die 90er-Grenze entfällt.
+  // Ergebnis: [{ ab, pg }] – jede Skala und jeder Grenzen-Text nimmt die Werte von hier, nie fest „PG 1 … PG 5“.
+  function grenzen(saeugling) {
+    const out = [];
+    for (const x of GRAD_AB) { const g = grad(x, !!saeugling); if (!out.length || g > out[out.length - 1].pg) out.push({ ab: x, pg: g }); }
+    return out;
+  }
 
   // ---------------------------------------------------------------
   // Modul 5: Häufigkeiten. Exakt in ganzen Zahlen gerechnet (1 Tag = 210 Einheiten, weil 7 und 30 darin aufgehen)
@@ -197,7 +205,10 @@ const Pflege = (function () {
       const ab18 = rechne(Object.assign({}, g, { alterJahre: '', alterMonate: 23 })), bis18 = rechne(Object.assign({}, g, { alterJahre: '', alterMonate: 12 }));
       return Object.assign(ab18, { alterBekannt: false, alterMonate: null, alterOffen: { grund: alter.offen, pgAb18: ab18.pg, pgBis18: bis18.pg } });
     }
-    // § 15 Abs. 7 SGB XI „bis zu 18 Monaten“: SoLo rechnet unter 18 vollen Monaten mit der Sonderregel (Grenzfall genau 18 Monate offen für die Fable-Prüfung)
+    // § 15 Abs. 7 SGB XI „bis zu 18 Monaten“: Sonderregel unter 18 vollen Monaten (m < 18). Grenzfall geklärt (Fable-Rechtsprüfung 14.12.2026):
+    // Nach den Begutachtungs-Richtlinien (Kapitel „Sonderregelungen bei pflegebedürftigen Kindern im Alter bis zu 18 Monaten“) zählt nur
+    // der Tag der Vollendung des 18. Lebensmonats noch zur Sonderregel. Die App fragt volle Monate ab: wer „18 Monate“ einträgt, hat den
+    // 18. Lebensmonat schon vollendet und ist (bis auf genau diesen einen Tag) darüber hinaus. Deshalb ist m < 18 richtig.
     const saeugling = alter.saeugling === true;
     const kind = alter.monate != null ? alter.monate < 216 : alter.kind ? true : !!g.kind; // unter 18 Jahren: Vergleich mit gesunden Kindern gleichen Alters (§ 15 Abs. 6)
     const mod = {};
@@ -232,12 +243,16 @@ const Pflege = (function () {
     const besonders = !!g.bedarfskonstellation;
     if (besonders) pg = 5;
     const ab = GRAD_AB.map((x) => x);
-    // Abstand zum nächsten Grad (bei Säuglingen gelten dieselben Punktgrenzen, nur eine Stufe höher)
+    // Abstand zum nächsten Grad (bei Säuglingen gelten dieselben Punktgrenzen, nur eine Stufe höher).
+    // Fehlerart „nächster Pflegegrad bei Kindern bis 18 Monate“ (Fable-Rechtsprüfung 14.12.2026, ERNST): der nächste Grad ergibt sich aus
+    // grad(Grenze, saeugling), nicht aus pg + 1. Für diese Kinder gibt es keinen Pflegegrad 1: ab 12,5 Punkten gilt Pflegegrad 2
+    // (§ 15 Abs. 7 SGB XI). Ab 70 Punkten haben sie schon Pflegegrad 5, dann gibt es keinen nächsten Grad (fehlt = null).
     const stufeOhne = grad(gesamt, false);
     const naechsteGrenze = stufeOhne < 5 ? ab[stufeOhne] : null;
-    const fehlt = naechsteGrenze == null || besonders ? null : r2(naechsteGrenze - gesamt);
+    const naechsterGrad = naechsteGrenze == null ? null : grad(naechsteGrenze, saeugling);
+    const fehlt = naechsteGrenze == null || besonders || !(naechsterGrad > grad(gesamt, saeugling)) ? null : r2(naechsteGrenze - gesamt);
     const ueber = stufeOhne > 0 ? r2(gesamt - ab[stufeOhne - 1]) : null;
-    const res = { module: mod, m23, zaehlt23, gesamt, pg, saeugling, kind, besonders, alterBekannt: alter.monate != null, alterMonate: alter.monate, fehltBisNaechster: fehlt, ueberUntergrenze: ueber, naechsterPg: fehlt == null ? null : Math.min(5, pg + 1) };
+    const res = { module: mod, m23, zaehlt23, gesamt, pg, saeugling, kind, besonders, alterBekannt: alter.monate != null, alterMonate: alter.monate, fehltBisNaechster: fehlt, ueberUntergrenze: ueber, naechsterPg: fehlt == null ? null : naechsterGrad };
     if (g.pgBescheid != null && g.pgBescheid !== '') {
       const b = +g.pgBescheid;
       res.bescheid = { pg: b, passt: b === pg, abweichung: pg - b };
@@ -433,6 +448,14 @@ const Pflege = (function () {
     'Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5.',
     'Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts.'
   ];
+  // Kinder bis 18 Monate: eigener Satz zu den Grenzen statt Satz 4 (Fable-Nachprüfung 14.12.2026); Satz 2 und 3 betreffen Bereiche, die bei ihnen nicht zählen
+  const SO_GEHTS_SAEUGLING = [
+    SO_GEHTS[0],
+    'Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt.',
+    'Ab 12,5 Punkten gibt es Pflegegrad 2, ab 27 Pflegegrad 3, ab 47,5 Pflegegrad 4 und ab 70 Pflegegrad 5. Das ist eine Stufe höher als bei älteren Kindern und Erwachsenen (§ 15 Abs. 7 SGB XI).',
+    SO_GEHTS[4]
+  ];
+  const soGehts = (saeugling) => (saeugling ? SO_GEHTS_SAEUGLING : SO_GEHTS);
   function fmt(x) { return String(r2(x)).replace('.', ','); }
 
   // Pflegegeld und Entlastungsbetrag aus den SoLo-Regeln (gleiche Werte wie in der App)
@@ -441,6 +464,6 @@ const Pflege = (function () {
     return { pflegegeld: pg >= 2 ? p.geld[pg] : 0, entlastung: pg >= 1 ? p.entlastung : 0 };
   }
 
-  return { SKALA, KRITERIEN: K, MODUL, ANLAGE2, GRAD_AB, BEREICH, M5A, M5B, M5C, SO_GEHTS, rechne, erklaerung, zusammenfassung, bereich, grad, modul5, geld, kriterium, alterAus, ALTER_OFFEN };
+  return { SKALA, KRITERIEN: K, MODUL, ANLAGE2, GRAD_AB, BEREICH, M5A, M5B, M5C, SO_GEHTS, SO_GEHTS_SAEUGLING, soGehts, grenzen, rechne, erklaerung, zusammenfassung, bereich, grad, modul5, geld, kriterium, alterAus, ALTER_OFFEN };
 })();
 if (typeof module !== 'undefined') module.exports = Pflege;

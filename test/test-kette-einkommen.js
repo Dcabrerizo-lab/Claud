@@ -6,6 +6,8 @@
 //  [kette-einkommen-wfbm]  Wohngeld: Werkstatt-Lohn (WfbM) mit 0 % Pauschalabzug vorbelegt (§ 16 WoGG, WoGVwV Nr. 16.12 Abs. 3); korrekter
 //                          Bescheid → kein „zu wenig“ (mit den früheren 10 % hätte SoLo einen Fehler behauptet).
 //  [kette-einkommen-mini]  Wohngeld: Lohn bis zur Minijob-Grenze (Wert aus src/rules.js) 0 %, 10 % ebenfalls passend (Befreiung unbekannt), darüber 30 %.
+//  [kette-einkommen-azubi] Wohngeld: Ausbildungsvergütung unter der Minijob-Grenze ist kein Minijob (20 %, 30 % passt; bis zur Geringverdienergrenze 325 €
+//                          0 %, 10 % passt), Gegenproben Studium/über Grenze; Hinweise „SoLo rechnet mit …“ nur bei offenem Abzug.
 //  [kette-einkommen-kg]    Wohngeld: Krankengeld mit Brutto übernommen, 10 % (WoGVwV Nr. 16.12 Abs. 6), Hinweis; 20 % passt nicht.
 //  [kette-elterngeld]     Fehlerart „Elterngeld-Freibetrag“ (§ 10 Abs. 5 BEEG): Grundsicherungsgeld, Grundsicherung im Alter, Kinderzuschlag mit
 //                          offenem Freibetrag nur „möglich“, mit Netto vor der Geburt sicher; Wohngeld eigene Regel; zwei Beträge einer Person zusammen.
@@ -163,6 +165,72 @@ const ERWERB = ['lohn', 'selbst', 'wfbm'];
       const H = await wgFall({ ek1Art: 'lohn', ek1Brutto: mj, ek1Netto: mj }, 'grenze'), I = await wgFall({ ek1Art: 'lohn', ek1Brutto: mj + 1, ek1Netto: mj }, 'grenze+1');
       check(`[kette-einkommen-mini] Grenze ${mj} €: genau an der Grenze 0 %, einen Euro darüber 30 %`, H.zeilen[0].abzug === '0' && I.zeilen[0].abzug === '30', [H.zeilen, I.zeilen]);
     } else check('[kette-einkommen-mini] Minijob-Grenze aus den Regeln gelesen', false);
+  }
+  // ===== [kette-einkommen-azubi] Fehlerart „Lohn unter der Minijob-Grenze ist immer Minijob“ (Fable-Rechtsprüfung 14.12.2026, F3/F4) =====
+  // Ausbildungsvergütung ist kein Minijob (versicherungspflichtig; § 14 Abs. 1 S. 3, § 16 WoGG; WoGVwV 14.108 Abs. 3, 16.12): 20 % vorbelegt, 30 % passt auch,
+  // Werbungskosten-Pauschale wie bei jedem Lohn. Gegenprobe: Schule/Studium mit Nebenjob (ohne Berufsausbildung) bleibt Minijob.
+  {
+    const AZ = { ek1Art: 'lohn', ek1Brutto: 500, ek1Netto: 500, ausbildung: 'ich', babBetrieb: true, gebJahr: 2005 };
+    const F = await wgFall(AZ, 'azubi');
+    check('[kette-einkommen-azubi] Wohngeld: Ausbildungsvergütung unter der Minijob-Grenze nicht als Minijob, 20 % vorbelegt', F.zeilen.length === 1 && F.zeilen[0].abzug === '20' && F.zeilen[0].art === 'lohn', F.zeilen);
+    const tr = F.A.$('wg-mitglieder').children[0];
+    check('[kette-einkommen-azubi] Zeile ohne Minijob-Kennung, mit Ausbildungs-Kennung', tr && !tr.dataset.minijob && tr.dataset.azubi === '1' && tr.dataset.abzugOffen === '1', tr && Object.assign({}, tr.dataset));
+    check('[kette-einkommen-azubi] Hinweis „Ausbildung … kein Minijob“ sichtbar, Minijob-Hinweis verborgen', !F.A.$('wg-azubi-hinweis').hidden && F.A.$('wg-mini-hinweis').hidden
+      && /Ausbildung: Die Ausbildungsvergütung ist kein Minijob/.test(F.A.$('wg-azubi-hinweis').textContent));
+    if (RULES_DA(F.A)) {
+      const e = (abzug, minijob) => ({ personen: +F.A.$('wg-n').value || 1, stufe: +F.A.$('wg-stufe').value, bruttokalt: +F.A.$('wg-kalt').value, mitglieder: [{ art: 'lohn', brutto: 500, abzug, minijob }] });
+      const amt = (abzug, minijob) => { const r = F.A.w.eval('BescheidWG').rechne(e(abzug, minijob), regeln(F.A)); F.A.setze('wg-b-miete', r.miete); F.A.setze('wg-b-eink', r.einkommen); F.A.setze('wg-b-wg', r.wohngeld); return F.A.txt('wg-erg'); };
+      for (const ab of [20, 30]) {
+        const erg = amt(ab, false);
+        check(`[kette-einkommen-azubi] Bescheid mit ${ab} % (mit Werbungskosten-Pauschale) passt, kein „zu wenig“`, !/zu wenig/i.test(erg) && /stimmt mit der allgemeinen Rechnung überein/.test(erg), erg.slice(0, 400));
+      }
+      const falsch = amt(0, true);
+      check('[kette-einkommen-azubi] Bescheid, der die Ausbildungsvergütung wie einen Minijob rechnet (0 %, ohne Pauschale), passt NICHT', !/stimmt mit der allgemeinen Rechnung überein/.test(falsch), falsch.slice(0, 400));
+    } else check('[kette-einkommen-azubi] Rechenregeln im Fenster gefunden', false);
+    // Gegenprobe: in Ausbildung „ich selbst“, aber keine Berufsausbildung im Betrieb (Schule/Studium mit Nebenjob) → Minijob wie bisher
+    const G = await wgFall(Object.assign({}, AZ, { babBetrieb: false }), 'studium');
+    check('[kette-einkommen-azubi] Gegenprobe Schule/Studium mit Nebenjob: weiter Minijob (0 %), Minijob-Hinweis sichtbar, kein Ausbildungs-Hinweis', G.zeilen[0].abzug === '0' && !G.A.$('wg-mini-hinweis').hidden && G.A.$('wg-azubi-hinweis').hidden, G.zeilen);
+    // Gegenprobe: Azubi über der Minijob-Grenze → normaler Lohn 30 %, kein Hinweis
+    const H = await wgFall(Object.assign({}, AZ, { ek1Brutto: 1100, ek1Netto: 850 }), 'azubi-hoch');
+    check('[kette-einkommen-azubi] Gegenprobe Azubi über der Minijob-Grenze: 30 %, keine Hinweise', H.zeilen[0].abzug === '30' && H.A.$('wg-azubi-hinweis').hidden && H.A.$('wg-mini-hinweis').hidden, H.zeilen);
+    // F4 + Ausweg: Minijob-Hinweis spricht von „glaubhaft machen“ (§ 14 Abs. 1 S. 3 WoGG), nicht „nachgewiesen“, und nennt den Weg bei „kein Minijob“
+    const mh = G.A.$('wg-mini-hinweis').textContent;
+    check('[kette-einkommen-azubi] Minijob-Hinweis: „Kosten, die du glaubhaft machst“ und „Kein Minijob (zum Beispiel Ausbildung oder duales Studium, auch beim Partner)? Dann Abzug selbst wählen.“', /zieht nur Kosten ab, die du glaubhaft machst \(zum Beispiel Fahrten zur Arbeit\)/.test(mh) && /Kein Minijob \(zum Beispiel Ausbildung oder duales Studium, auch beim Partner\)\? Dann Abzug selbst wählen\./.test(mh) && !/nachgewiesen/.test(mh), mh);
+    // D (Fable-Nachprüfung 14.12.2026): Hinweise „SoLo rechnet mit …“ nur, solange der Abzug offen ist; nach eigener Wahl des Abzugs weg
+    {
+      const ab = G.A.$('wg-mitglieder').children[0].querySelectorAll('select')[1];
+      ab.value = '10'; ab.dispatchEvent(new G.A.w.Event('change', { bubbles: true })); G.A.setze('wg-b-wg', 1); await warte(5);
+      check('[kette-einkommen-azubi] Minijob: nach eigener Wahl des Abzugs kein Hinweis „SoLo rechnet mit 0 %“ mehr', G.A.$('wg-mini-hinweis').hidden, G.A.$('wg-mini-hinweis').textContent);
+      const ab2 = tr.querySelectorAll('select')[1];
+      ab2.value = '30'; ab2.dispatchEvent(new F.A.w.Event('change', { bubbles: true })); F.A.setze('wg-b-wg', 1); await warte(5);
+      check('[kette-einkommen-azubi] Ausbildung: nach eigener Wahl des Abzugs kein Hinweis „SoLo rechnet mit 20 %“ mehr', F.A.$('wg-azubi-hinweis').hidden);
+    }
+    // B (Fable-Nachprüfung 14.12.2026, ernst): bis zur Geringverdienergrenze (Regeln: geringverdiener, § 20 Abs. 3 S. 1 Nr. 1 SGB IV) trägt der Betrieb die
+    // Beiträge allein → 0 % (10 % passt auch), keine Minijob-Kennung, Werbungskosten-Pauschale bleibt; Grenzwerte 325 / 325,01
+    {
+      const RR = (regeln(F.A) || {}).RULES || {}, gv = RR.geringverdiener;
+      check('[kette-einkommen-azubi] Geringverdienergrenze in den Regeln: 325 €', gv === 325, gv);
+      const hinweisGV = F.A.$('wg-azubi-gv-hinweis') ? F.A.$('wg-azubi-gv-hinweis').textContent : '';
+      check('[kette-einkommen-azubi] Hinweis nennt die Grenze aus den Regeln', hinweisGV.includes('Bis ' + gv + ' € zahlt der Betrieb die Beiträge allein; SoLo rechnet mit 0 %. Bitte mit dem Bescheid vergleichen.'), hinweisGV);
+      for (const [b, soll] of [[gv, '0'], [gv + 0.01, '20'], [100, '0']]) {
+        const Z = await wgFall(Object.assign({}, AZ, { ek1Brutto: b, ek1Netto: b }), 'gv' + b);
+        const zr = Z.A.$('wg-mitglieder').children[0];
+        check(`[kette-einkommen-azubi] Ausbildungsvergütung ${b} €: ${soll} % vorbelegt, keine Minijob-Kennung, Abzug offen`, Z.zeilen[0].abzug === soll && !zr.dataset.minijob && zr.dataset.abzugOffen === '1', [Z.zeilen, Object.assign({}, zr.dataset)]);
+        check(`[kette-einkommen-azubi] Ausbildungsvergütung ${b} €: passender Hinweis (${soll === '0' ? 'Betrieb zahlt allein' : '20 %'})`, soll === '0' ? !Z.A.$('wg-azubi-gv-hinweis').hidden && Z.A.$('wg-azubi-hinweis').hidden && Z.A.$('wg-mini-hinweis').hidden
+          : Z.A.$('wg-azubi-gv-hinweis').hidden && !Z.A.$('wg-azubi-hinweis').hidden);
+        if (soll === '0' && RULES_DA(Z.A)) {
+          const e = (abzug, minijob) => ({ personen: +Z.A.$('wg-n').value || 1, stufe: +Z.A.$('wg-stufe').value, bruttokalt: +Z.A.$('wg-kalt').value, mitglieder: [{ art: 'lohn', brutto: b, abzug, minijob }] });
+          const amt = (abzug, minijob) => { const r = Z.A.w.eval('BescheidWG').rechne(e(abzug, minijob), regeln(Z.A)); Z.A.setze('wg-b-miete', r.miete); Z.A.setze('wg-b-eink', r.einkommen); Z.A.setze('wg-b-wg', r.wohngeld); return Z.A.txt('wg-erg'); };
+          const gut = amt(0, false);
+          check(`[kette-einkommen-azubi] ${b} €: Bescheid mit 0 % und Werbungskosten-Pauschale passt`, !/zu wenig/i.test(gut) && /stimmt mit der allgemeinen Rechnung überein/.test(gut), gut.slice(0, 400));
+          const falsch = amt(20, false); // bei 100 € frisst die Werbungskosten-Pauschale alles auf: dort ändert der Abzug nichts
+          if (b > 200) check(`[kette-einkommen-azubi] ${b} €: Bescheid mit 20 % passt nicht (Betrieb zahlt die Beiträge allein)`, !/stimmt mit der allgemeinen Rechnung überein/.test(falsch), falsch.slice(0, 400));
+        }
+      }
+    }
+    // Selbst gewählter Abzug: Art geändert → Kennung weg (kein falscher Hinweis)
+    const sel = tr.querySelector('select'); sel.value = 'rente'; sel.dispatchEvent(new F.A.w.Event('change', { bubbles: true }));
+    check('[kette-einkommen-azubi] Art geändert → Ausbildungs-Kennung entfernt', !tr.dataset.azubi);
   }
   {
     const F = await wgFall({ ek1Art: 'kg', ek1Brutto: 1600, ek1Netto: 1400 }, 'kg');

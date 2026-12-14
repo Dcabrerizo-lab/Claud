@@ -253,6 +253,7 @@
   "pfl.ui.erg.bereich": "Qaybta",
   "pfl.ui.erg.punkteSp": "Dhibcaha",
   "pfl.ui.erg.grenzen": "Laga bilaabo 12,5 dhibcood waxa jira heerka daryeelka 1, laga bilaabo 27 heerka 2, laga bilaabo 47,5 heerka 3, laga bilaabo 70 heerka 4, laga bilaabo 90 heerka 5. Qaybaha 2 iyo 3 waxa la tiriyaa oo keliya kan sare (§ 15 SGB XI).",
+  "pfl.ui.erg.grenzenKind": "Carruurta ilaa 18 bilood: laga bilaabo 12,5 dhibcood heerka daryeelka 2, laga bilaabo 27 heerka 3, laga bilaabo 47,5 heerka 4, laga bilaabo 70 heerka 5 (hal heer ka sarreeya, § 15 farqadda 7 SGB XI).",
   "pfl.ui.erg.tippTitel": "Talo kulanka qiimeeyaha",
   "pfl.ui.erg.tipp": "Hal toddobaad qor buug-xusuuseedka daryeelka: maxaa loo baahnaa, intee jeer, muddo intee le'eg? Kulanka u diyaari warbixinnada dhakhtarka iyo qorshaha daawooyinka, oo haddii ay suurtagal tahay joog. Ha tusin xaalad ka wanaagsan nolol maalmeedka.",
   "pfl.ui.bed.geld": "Lacagta daryeelka (Pflegegeld): {b} bishii akoonka bangiga, haddii qaraabadu daryeelaan",
