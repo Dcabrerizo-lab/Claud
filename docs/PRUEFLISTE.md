@@ -1148,6 +1148,7 @@ Betrifft SoLo Start. Tests: test/test-kette-bild-*.js mit test/kette-bild/hilfe.
 | „Mein Ordner“: Fristen-Hinweis, Liste, Erledigt/Später/Datum ändern/Entfernen mit Rückgängig, eigene Frist und Dublette, Sprachwechsel mit Textschlüsseln, Neuladen; Beratung: Vorgänge, Fristen je Vorgang, Hinweis über alle Vorgänge, Löschen mit Rückgängig | ✓ | `kette-bild-ordner` |
 | Klient-Blatt und Gesprächsansicht (Beratung): jede Auswahl, bis-Datum, Sprachen mit/ohne Deutsch daneben, Drucken, Teilen (Inhalt der Datei), Herunterladen, Schließen vergisst den Inhalt | ✓ | `kette-bild-klient` |
 | Fristen-Datenteil: Frist aus dem Brief, Bekanntgabe/Zugang, Prüfen gespeicherter Einträge, Laden (30 Tage, höchstens 50), Dublettenschutz, Auswahl für den Hinweis (§ 37 Abs. 2 SGB X, § 64 SGG, §§ 187, 188 BGB) | ✓ | `kette-fristen-daten` |
+
 ## Prüfvermerk (13.12.2026) – Prozesstest „Leistungs-Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch“
 
 Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; Rollen privat und Beratung mit Profi-Lizenz. Test: test/test-kette-bescheid.js (Testbescheide test/kette-bescheid/briefe.js).
