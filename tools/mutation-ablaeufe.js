@@ -150,12 +150,29 @@ function testLauf(t) {
   });
 }
 const laufend = new Set();
-// Alle Tests, höchstens PARALLEL gleichzeitig; beim ersten roten Test werden die übrigen abgebrochen (Ergebnis steht fest)
+// Alle Tests, höchstens PARALLEL gleichzeitig; beim ersten roten Test werden die übrigen abgebrochen (Ergebnis steht fest).
+// Bestätigung allein: Ein roter Test läuft noch einmal ohne Last. Ist er dann grün, war er nur unter Last wackelig (feste Wartezeiten,
+// GitHub-Lauf 49222975327: test-kette-check.js im Grundlauf rot) – dann laufen die abgebrochenen Tests weiter. So zählt kein wackeliger
+// Test als „entdeckt“, und der Grundlauf bricht nicht grundlos ab.
 async function alleTests() {
-  const reihe = TESTS.slice(); let rot = null;
-  const arbeiter = async () => { while (reihe.length && !rot) { const r = await testLauf(reihe.shift()); if (r.rot && !rot) { rot = r; laufend.forEach((k) => k.kill('SIGKILL')); } } };
-  await Promise.all(Array.from({ length: PARALLEL }, arbeiter));
-  return rot;
+  const fertig = new Set();
+  for (let runde = 0; runde < 4; runde++) {
+    const reihe = TESTS.filter((t) => !fertig.has(t)); let rot = null;
+    const arbeiter = async () => {
+      while (reihe.length && !rot) {
+        const t = reihe.shift(), r = await testLauf(t);
+        if (rot) return; // von uns abgebrochen: nächste Runde
+        if (r.rot) { rot = r; laufend.forEach((k) => k.kill('SIGKILL')); } else fertig.add(t);
+      }
+    };
+    await Promise.all(Array.from({ length: PARALLEL }, arbeiter));
+    if (!rot) return null;
+    const b = await testLauf(rot.t);
+    if (b.rot) return b;
+    console.log('  Hinweis: ' + rot.t + ' war unter Last rot, allein grün – weiter');
+    fertig.add(rot.t);
+  }
+  return null;
 }
 
 (async () => {
