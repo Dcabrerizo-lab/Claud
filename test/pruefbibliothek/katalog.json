@@ -4095,7 +4095,7 @@
    "id": "qt-mutation-ablaeufe",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden (Ziel über 90 %)",
-   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck. Testsatz seit 14.12.2026 (Issue #357): Ketten- und Weitergabe-Tests, Zufallsreisen, Grundregeln, Oberflächen-Tests der sechs Module, schnelle Modultests von Fristen/Vorgängen; rote Tests werden allein bestätigt (wackelige Tests zählen nicht); gleichwertige Fehler nur mit Begründung in tools/mutation-ablaeufe-gleichwertig.json",
+   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck. Testsatz seit 14.12.2026 (Issue #357): Ketten- und Weitergabe-Tests, Zufallsreisen, Grundregeln, Oberflächen-Tests der sechs Module, schnelle Modultests von Fristen/Vorgängen; rote Tests werden allein bestätigt (wackelige Tests zählen nicht); gleichwertige Fehler nur mit Begründung in tools/mutation-ablaeufe-gleichwertig.json. Seit 14.12.2026 (PR #364): Bild-Ablauftests je Modul (test/kette-bild/hilfe.js, feste Uhr, Referenz je Schritt); lokal schnell nachmessen mit tools/mutation-schnell.js (MUT_STELLEN), nie ausgeführte Zeilen mit tools/abdeckung-ablaeufe.js",
    "art": "teilweise",
    "risiko": "hoch",
    "test": [
@@ -4106,7 +4106,12 @@
     "test/test-kette-klient.js",
     "test/test-kette-monatsfrist.js",
     "test/test-kette-tresor.js",
-    "test/test-kette-leeren.js"
+    "test/test-kette-leeren.js",
+    "test/test-kette-bild-pflege.js",
+    "test/test-kette-bild-bescheid.js",
+    "test/test-kette-bild-ordner.js",
+    "test/test-kette-bild-klient.js",
+    "test/test-kette-fristen-daten.js"
    ],
    "fassungen": [
     "voll",
