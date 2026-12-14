@@ -23,7 +23,8 @@
     var o = {};
     var setzeEintrag = function (e) {
       if (Object(e) !== e) throw new TypeError('Object.fromEntries: Eintrag ist kein Objekt');
-      o[e[0]] = e[1];
+      // wie CreateDataPropertyOrThrow: auch Schlüssel wie „__proto__“ werden eigene Eigenschaften
+      Object.defineProperty(o, e[0], { value: e[1], writable: true, enumerable: true, configurable: true });
     };
     if (typeof Symbol === 'function' && typeof liste[Symbol.iterator] === 'function') {
       var it = liste[Symbol.iterator](), s;
@@ -55,7 +56,11 @@
         if (fertig) return { value: undefined, done: true };
         var m = r.exec(s);
         if (m === null) { fertig = true; return { value: undefined, done: true }; }
-        if (m[0] === '') r.lastIndex = r.lastIndex + 1;
+        if (m[0] === '') {
+          // leerer Treffer: eine Stelle weiter, bei u-Flag um ein ganzes Zeichen (Ersatzpaar), wie AdvanceStringIndex
+          var li = r.lastIndex, c = s.charCodeAt(li);
+          r.lastIndex = li + (r.unicode && c >= 0xD800 && c <= 0xDBFF && li + 1 < s.length && s.charCodeAt(li + 1) >= 0xDC00 && s.charCodeAt(li + 1) <= 0xDFFF ? 2 : 1);
+        }
         return { value: m, done: false };
       }
     };
@@ -128,35 +133,147 @@
     setze(Blob.prototype, 'arrayBuffer', function arrayBuffer() { return lies(this, 'buffer'); });
   }
   // replaceChildren (Chrome 86, Safari 14) für Element, Document, DocumentFragment
+  // wie im Standard: erst alle Argumente in ein Fragment (Knoten, sonst Text), dann die alten Kinder entfernen, dann einfügen
   var ersetzeKinder = function replaceChildren() {
-    var knoten = this;
-    while (knoten.lastChild) knoten.removeChild(knoten.lastChild);
+    var knoten = this, doc = knoten.ownerDocument || knoten, frag = doc.createDocumentFragment();
     for (var i = 0; i < arguments.length; i++) {
       var k = arguments[i];
-      knoten.appendChild(k instanceof Node ? k : document.createTextNode(String(k)));
+      frag.appendChild(k !== null && typeof k === 'object' && typeof k.nodeType === 'number' ? k : doc.createTextNode(String(k)));
     }
+    while (knoten.lastChild) knoten.removeChild(knoten.lastChild);
+    knoten.appendChild(frag);
   };
   if (typeof Element === 'function') setze(Element.prototype, 'replaceChildren', ersetzeKinder);
   if (typeof Document === 'function') setze(Document.prototype, 'replaceChildren', ersetzeKinder);
   if (typeof DocumentFragment === 'function') setze(DocumentFragment.prototype, 'replaceChildren', ersetzeKinder);
-  // Intl.NumberFormat mit currencyDisplay 'narrowSymbol' (Chrome 77, Safari 14.1): vorher RangeError. Dann 'symbol' (für EUR ebenfalls „€“).
+  // Intl.NumberFormat mit currencyDisplay 'narrowSymbol' (Chrome 77, Safari 14.1): vorher RangeError. Dann 'symbol' und bei Euro
+  // „EUR“ im Ergebnis zu „€“ (so schreibt narrowSymbol; geprüft für alle 13 Sprachen aus src/fmt.js, test/test-alt-webview.js).
   if (typeof Intl === 'object' && typeof Intl.NumberFormat === 'function') {
     var NF = Intl.NumberFormat, schmal = true;
     try { new NF('de-DE', { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' }); } catch (e) { schmal = false; }
     if (!schmal) {
       var Huelle = function NumberFormat(orte, opt) {
+        var euro = false;
         if (opt && opt.currencyDisplay === 'narrowSymbol') {
           var o = {};
           for (var k in opt) if (Object.prototype.hasOwnProperty.call(opt, k)) o[k] = opt[k];
           o.currencyDisplay = 'symbol';
+          euro = /^eur$/i.test(String(o.currency));
           opt = o;
         }
-        return new NF(orte, opt);
+        var nf = new NF(orte, opt);
+        // Einige Sprachen (z. B. uk, ro) schreiben bei 'symbol' „EUR“ statt „€“; narrowSymbol hätte „€“ an derselben Stelle
+        if (euro) {
+          var fmt = nf.format, teile = typeof nf.formatToParts === 'function' ? nf.formatToParts.bind(nf) : null;
+          Object.defineProperty(nf, 'format', { configurable: true, value: function (x) { return String(fmt(x)).replace(/EUR/g, '\u20AC'); } });
+          if (teile) Object.defineProperty(nf, 'formatToParts', { configurable: true, value: function (x) { return teile(x).map(function (t) { return t.type === 'currency' ? { type: t.type, value: String(t.value).replace(/EUR/g, '\u20AC') } : t; }); } });
+        }
+        return nf;
       };
       Huelle.prototype = NF.prototype;
       Huelle.supportedLocalesOf = NF.supportedLocalesOf;
       try { Object.defineProperty(Intl, 'NumberFormat', { value: Huelle, writable: true, configurable: true, enumerable: false }); } catch (e) { Intl.NumberFormat = Huelle; }
     }
+  }
+  // Erkennungsklassen am <html> für das Rückfall-CSS (scripts/css-alt.js); moderne Browser bekommen keine davon
+  if (typeof document !== 'undefined' && document.documentElement) {
+    var wurzel = document.documentElement, klassen = [];
+    var kann = function (p, w) { try { return !!(window.CSS && CSS.supports && CSS.supports(p, w)); } catch (e) { return false; } };
+    if (!kann('inset-inline-start', '0')) klassen.push('css-ohne-logisch');
+    if (!kann('width', 'max(1px, 2px)')) klassen.push('css-ohne-mathe');
+    if (!kann('color', 'color-mix(in srgb, red 50%, blue)')) klassen.push('css-ohne-colormix');
+    try { document.querySelector(':focus-visible'); } catch (e) { klassen.push('css-ohne-fv'); }
+    try { document.querySelector(':not(a b)'); } catch (e) { klassen.push('css-ohne-notkomplex'); } // komplexes :not() ab Chrome 88
+    try { document.querySelector(':has(a)'); } catch (e) { klassen.push('css-ohne-has'); } // :has() ab Chrome 105, Safari 15.4
+    // Flex-gap lässt sich nicht abfragen: messen (zwei leere Kinder, 1 px Abstand)
+    try {
+      var f = document.createElement('div');
+      f.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+      f.appendChild(document.createElement('div')); f.appendChild(document.createElement('div'));
+      wurzel.appendChild(f);
+      if (f.scrollHeight !== 1) klassen.push('css-ohne-flexgap');
+      wurzel.removeChild(f);
+    } catch (e) { /* ohne Messung keine Klasse */ }
+    for (var ki = 0; ki < klassen.length; ki++) wurzel.classList.add(klassen[ki]);
+    // Markierungen für das Rückfall-CSS, beim Laden, bei Änderungen im DOM und bei Größenänderung:
+    //  - komplexes :not(X): Regeln „html.css-ohne-notkomplex X { --solo-nx: N }“ → Elemente, auf die X passt, bekommen data-nx-N
+    //  - ohne Flex-gap: Container der Rückfall-Regeln (… [data-fg="z|s|u"] > …) nach berechneter Richtung: z Zeile, s Spalte, u Umbruch
+    var markieren = function () {
+      var mitNx = wurzel.classList.contains('css-ohne-notkomplex'), mitFg = wurzel.classList.contains('css-ohne-flexgap'), mitHas = wurzel.classList.contains('css-ohne-has');
+      if (!mitNx && !mitFg && !mitHas) return;
+      var basis = [], gesehen = {}, nx = [], has = [];
+      var teileSel = function (t) { var o = [], tief = 0, ab = 0; for (var i = 0; i < t.length; i++) { var c = t.charAt(i); if (c === '(' || c === '[') tief++; else if (c === ')' || c === ']') tief--; else if (c === ',' && !tief) { o.push(t.slice(ab, i)); ab = i + 1; } } o.push(t.slice(ab)); return o; };
+      var sammle = function (regeln) {
+        for (var i = 0; i < regeln.length; i++) {
+          var r = regeln[i];
+          if (r.type !== 1) { try { if (r.cssRules) sammle(r.cssRules); } catch (e) { /* fremd */ } continue; }
+          var nr = mitNx && r.selectorText.indexOf('css-ohne-notkomplex') >= 0 ? String(r.style.getPropertyValue('--solo-nx')).trim() : '';
+          if (nr) { nx.push({ sel: r.selectorText.replace('.css-ohne-notkomplex', ''), attr: 'data-nx-' + nr }); continue; }
+          var hn = mitHas && r.selectorText.indexOf('css-ohne-has') >= 0 ? String(r.style.getPropertyValue('--solo-has')).trim() : '';
+          if (hn) {
+            var arg = String(r.style.getPropertyValue('--solo-has-arg')).trim().replace(/^'|'$/g, '').replace(/\\(.)/g, '$1');
+            has.push({ sel: r.selectorText.replace('.css-ohne-has', ''), attr: 'data-has-' + hn, args: teileSel(arg) });
+            continue;
+          }
+          if (!mitFg || r.selectorText.indexOf('data-fg') < 0) continue;
+          var liste = teileSel(r.selectorText);
+          for (var j = 0; j < liste.length; j++) {
+            var m = /^\s*(.*?)\[data-fg=["']?[zsu]["']?\]\s*>\s*\*(?:\s*\+\s*\*)?\s*$/.exec(liste[j]);
+            if (!m) continue;
+            var b = m[1].replace('.css-ohne-flexgap', '');
+            if (!gesehen[b]) { gesehen[b] = 1; basis.push(b); }
+          }
+        }
+      };
+      for (var si = 0; si < document.styleSheets.length; si++) { try { sammle(document.styleSheets[si].cssRules); } catch (e) { /* fremd */ } }
+      var lauf = function () {
+        for (var ni = 0; ni < nx.length; ni++) {
+          var alte = document.querySelectorAll('[' + nx[ni].attr + ']'), neue;
+          try { neue = document.querySelectorAll(nx[ni].sel); } catch (e) { continue; }
+          for (var ai = 0; ai < alte.length; ai++) { var passt = false; try { passt = alte[ai].matches(nx[ni].sel); } catch (e) { /* bleibt */ } if (!passt) alte[ai].removeAttribute(nx[ni].attr); }
+          for (var ui = 0; ui < neue.length; ui++) if (!neue[ui].hasAttribute(nx[ni].attr)) neue[ui].setAttribute(nx[ni].attr, '');
+        }
+        for (var hi = 0; hi < has.length; hi++) {
+          var h = has[hi], kand, weg = document.querySelectorAll('[' + h.attr + ']');
+          for (var wi = 0; wi < weg.length; wi++) { var bleibt = false; try { bleibt = weg[wi].matches(h.sel); } catch (e) { /* weg */ } if (!bleibt) weg[wi].removeAttribute(h.attr); }
+          try { kand = document.querySelectorAll(h.sel); } catch (e) { continue; }
+          for (var ki2 = 0; ki2 < kand.length; ki2++) {
+            var el2 = kand[ki2], treffer = false;
+            for (var gi = 0; gi < h.args.length && !treffer; gi++) {
+              var a2 = h.args[gi].trim();
+              try { treffer = !!el2.querySelector(/^>/.test(a2) ? ':scope ' + a2 : a2); } catch (e) { /* ungültig */ }
+            }
+            if (treffer && !el2.hasAttribute(h.attr)) el2.setAttribute(h.attr, ''); else if (!treffer && el2.hasAttribute(h.attr)) el2.removeAttribute(h.attr);
+          }
+        }
+        for (var bi = 0; bi < basis.length; bi++) {
+          var els; try { els = document.querySelectorAll(basis[bi]); } catch (e) { continue; }
+          for (var ei = 0; ei < els.length; ei++) {
+            var el = els[ei], cs = getComputedStyle(el), v = '';
+            if (cs.display === 'flex' || cs.display === 'inline-flex') v = /column/.test(cs.flexDirection) ? 's' : /wrap/.test(cs.flexWrap) && mehrzeilig(el) ? 'u' : 'z';
+            if (!v) { if (el.hasAttribute('data-fg')) el.removeAttribute('data-fg'); } else if (el.getAttribute('data-fg') !== v) el.setAttribute('data-fg', v);
+          }
+        }
+      };
+      // Umbruch-Container, die in eine Zeile passen, wie Zeilen behandeln (sonst verschöbe der Zeilenabstand die Kinder)
+      var mehrzeilig = function (el) {
+        var unten = -1e9, zeilen = 0;
+        for (var i = 0; i < el.children.length; i++) {
+          var r = el.children[i].getBoundingClientRect();
+          if (!r.width && !r.height) continue;
+          if (r.top >= unten - 0.5) { zeilen++; if (zeilen > 1) return true; }
+          unten = Math.max(unten, r.bottom);
+        }
+        return false;
+      };
+      var wartet = 0;
+      var bald = function () { if (!wartet) wartet = setTimeout(function () { wartet = 0; lauf(); }, 30); };
+      lauf();
+      if (typeof MutationObserver === 'function') new MutationObserver(bald).observe(wurzel, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style', 'data-ansicht', 'open', 'dir'] });
+      window.addEventListener('resize', bald);
+      document.addEventListener('change', bald, true); // angehakte Felder (:has(input:checked)) ändern kein Attribut
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', markieren); else markieren();
   }
   // Stabiles Sortieren: Array.prototype.sort ist erst ab Chrome 70 stabil (vorher Quicksort ab 11 Einträgen). Gleich bewertete
   // Einträge müssen ihre Reihenfolge behalten (z. B. Ergebnis-Karten gleicher Stufe, Fristen am selben Tag). Nur wo nötig ersetzt.

@@ -141,7 +141,10 @@ html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
 if (!skriptNr) throw new Error('App-Build: keine Skripte gefunden');
 // Ergänzung für ältere WebViews vor allen anderen Skripten (js/s0.js; eigene Datei, CSP script-src 'self')
 fs.writeFileSync(path.join(WWW, 'js', 's0.js'), esbuildApp.transformSync(fs.readFileSync(path.join(ROOT, 'src', 'ergaenzung-alt.js'), 'utf8'), { minifyWhitespace: true, legalComments: 'none', target: 'es5', charset: 'utf8' }).code);
-html = replaceOnce(html, '<script src="js/s1.js"></script>', '<script src="js/s0.js"></script><script src="js/s1.js"></script>', 'erstes Skript');
+// Rückfall-CSS für ältere WebViews (scripts/css-alt.js): nur Ergänzungen, die moderne Darstellung bleibt gleich
+const cssAlt = require('./css-alt.js');
+// CSS_ALT=aus nur für test/test-alt-webview.js (Vergleich: moderne Darstellung mit und ohne Rückfall pixelgleich)
+if (process.env.CSS_ALT !== 'aus') html = html.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, css, z) => a + cssAlt.umformen(css).css + z);
 html = html.replace(/ onsubmit="return false"/g, ' data-kein-senden');
 // Erlaubt: gepackte Datenblöcke <script type="application/json" id="solo-daten-…"> (PLZ-Liste, src/plz.js): Daten, kein ausführbarer Code
 const rest = html.match(/<script(?![^>]*\ssrc=)(?! type="application\/json" id="solo-daten-[a-z-]+">)[^>]*>|\son[a-z]+\s*=\s*["']/i);
@@ -172,6 +175,7 @@ const head = '<!doctype html>\n<html lang="de"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
   '<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n' +
   '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">\n' +
+  '<script src="js/s0.js"></script>\n' + // Ergänzung für ältere WebViews zuerst, auch die Erkennungsklassen für das Rückfall-CSS
   '<link rel="icon" href="data:,">\n'; // leeres Symbol: sonst fragt die WebView /favicon.ico an (404 im Log); <title>, Links und <style> folgen aus der Vorlage
 fs.writeFileSync(path.join(WWW, 'index.html'), head + html + '\n</body></html>\n');
 
