@@ -137,21 +137,29 @@ function unterschied(a, b) {
   }
   return stuecke;
 }
+// Je Schritt optional ein Bereich (z. B. „blatt“, „karten“): gespeichert wird der Unterschied zum letzten Schritt desselben Bereichs
+// (Kopfzeile „=== Titel ⟦Bereich⟧“), damit wechselnde Bereiche die Referenz nicht aufblähen.
+const kopf = (titel, bereich) => '=== ' + titel + (bereich ? ' ⟦' + bereich + '⟧' : '');
 function kodiere(teile) {
-  const aus = []; let vorher = [];
-  for (const [titel, inhalt] of teile) {
-    const z = inhalt.split('\n');
-    aus.push('=== ' + titel);
-    for (const s of unterschied(vorher, z)) { aus.push('@@ ' + (s.start + 1) + ' -' + s.weg.length + ' +' + s.neu.length); s.weg.forEach((l) => aus.push('- ' + l)); s.neu.forEach((l) => aus.push('+ ' + l)); }
-    vorher = z;
+  const aus = [], vorher = {};
+  for (const [titel, inhalt, bereich] of teile) {
+    const z = inhalt.split('\n'), b = bereich || '';
+    aus.push(kopf(titel, bereich));
+    for (const s of unterschied(vorher[b] || [], z)) { aus.push('@@ ' + (s.start + 1) + ' -' + s.weg.length + ' +' + s.neu.length); s.weg.forEach((l) => aus.push('- ' + l)); s.neu.forEach((l) => aus.push('+ ' + l)); }
+    vorher[b] = z;
   }
   return aus.join('\n') + '\n';
 }
 function dekodiere(text) {
-  const teile = []; let vorher = [], akt = null, z = text.split('\n'), i = 0;
+  const teile = [], vorher = {}; let akt = null; const z = text.split('\n'); let i = 0;
+  const fertig = () => { if (akt) { teile.push(akt); vorher[akt.bereich] = akt.zeilen; } };
   while (i < z.length) {
     const l = z[i];
-    if (l.startsWith('=== ')) { if (akt) { teile.push(akt); vorher = akt.zeilen; } akt = { titel: l.slice(4), zeilen: vorher.slice(), versatz: 0 }; i++; continue; }
+    if (l.startsWith('=== ')) {
+      fertig();
+      const m = /^=== (.*?)(?: ⟦(.*)⟧)?$/.exec(l), bereich = m[2] || '';
+      akt = { titel: m[1], bereich, zeilen: (vorher[bereich] || []).slice(), versatz: 0 }; i++; continue;
+    }
     const m = /^@@ (\d+) -(\d+) \+(\d+)$/.exec(l);
     if (m && akt) {
       const start = +m[1] - 1 + akt.versatz, weg = +m[2], neu = z.slice(i + 1 + weg, i + 1 + weg + +m[3]).map((x) => x.slice(2));
@@ -159,13 +167,13 @@ function dekodiere(text) {
     }
     i++;
   }
-  if (akt) teile.push(akt);
-  return teile.map((t) => [t.titel, t.zeilen.join('\n')]);
+  fertig();
+  return teile.map((t) => [t.titel, t.zeilen.join('\n'), t.bereich || undefined]);
 }
 function referenz(name) {
   const datei = path.join(__dirname, name + '.txt'), teile = [];
   return {
-    schritt(titel, inhalt) { teile.push([titel, inhalt]); },
+    schritt(titel, inhalt, bereich) { teile.push([titel, inhalt, bereich]); },
     pruefe(check) {
       const neu = kodiere(teile);
       // Selbstprüfung: Die Kodierung muss sich verlustfrei zurückrechnen lassen

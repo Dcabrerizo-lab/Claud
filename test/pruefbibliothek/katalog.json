@@ -5053,6 +5053,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "kl-kette-bild",
+   "bereich": "Bedienung",
+   "pruefung": "Klient-Blatt „Für Klient zusammenstellen“ und Gesprächsansicht modulweit mit festem Bild je Schritt (SoLo Start, Beratung mit Lizenz; ohne Lizenz unsichtbar): zwei Haushalte, gespeicherte Fristen, eingelesener Bescheid, jede Auswahl einzeln, bis-Datum, Sprachen mit/ohne Deutsch daneben, Drucken, Teilen (Inhalt der Datei), Herunterladen, Schließen vergisst den Inhalt",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): src/klient.js lief, Ergebnis nur stichprobenartig geprüft",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-bild-klient.js#kette-bild-klient"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
