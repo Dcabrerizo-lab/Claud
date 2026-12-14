@@ -70,6 +70,25 @@ const { ck, ende } = K.pruefer('kette-leeren');
     ck('[leeren-lizenz] keine Skriptfehler', s.errors.length === 0, s.errors);
     s.w.close();
   }
+  // ---------- [lesen-nk] Nebenkostenabrechnung aus dem Brief: Posten nur bei einem Brief vom Vermieter, gelesene Werte gelb ----------
+  // (Überlebender vorschau.js:1741; Fehlerart „Werte im falschen Formular“ / „nichts übernommen“)
+  {
+    const s = K.seite({ 'lotse.ack': '1' }, { fassung: 'start' });
+    await K.warte(60);
+    const L = s.w.PruefpaketLesen, zeilen = () => [...s.$('nk-posten').children];
+    const vorher = zeilen().length;
+    const posten = [{ bez: 'Grundsteuer', gesamt: 1200, anteil: 120, flaeche: true }, { bez: 'Müllabfuhr', anteil: 80 }];
+    L.fuelle('jc', { felder: {}, posten });
+    ck('[lesen-nk] Jobcenter-Bescheid mit „Posten“: Nebenkosten-Tabelle unverändert', zeilen().length === vorher && !s.$('nk-posten').textContent.includes('Grundsteuer') && ![...s.$('nk-posten').querySelectorAll('input')].some((i) => i.value === 'Grundsteuer'));
+    L.fuelle('vm', { felder: {}, posten: [] });
+    ck('[lesen-nk] Vermieterbrief ohne Posten: Tabelle unverändert', zeilen().length === vorher);
+    const n = L.fuelle('vm', { felder: {}, posten });
+    const z = zeilen(), wert = (tr, i) => tr.querySelectorAll('input')[i];
+    ck('[lesen-nk] Vermieterbrief: genau die 2 Posten eingetragen, gezählt', z.length === 2 && n >= 2 && wert(z[0], 0).value === 'Grundsteuer' && wert(z[0], 1).value === '1200' && wert(z[0], 2).value === '120' && wert(z[0], 3).checked && wert(z[1], 0).value === 'Müllabfuhr' && wert(z[1], 2).value === '80', [z.length, n]);
+    ck('[lesen-nk] gelesene Werte gelb markiert, leere Felder nicht', wert(z[0], 0).classList.contains('pp-erkannt') && wert(z[0], 1).classList.contains('pp-erkannt') && !wert(z[1], 1).classList.contains('pp-erkannt') && wert(z[1], 2).classList.contains('pp-erkannt'));
+    ck('keine Skriptfehler (Nebenkosten)', s.errors.length === 0, s.errors);
+    s.w.close();
+  }
   // ---------- Einfache Sprache in zusammengesetzten Texten ----------
   {
     const W = require('../src/lang/einfach/brief/brief.json').texte;
