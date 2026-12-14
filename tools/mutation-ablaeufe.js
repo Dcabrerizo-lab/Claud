@@ -7,7 +7,8 @@
 // Ablauf: Kopie des Projekts in einen Temp-Ordner (node_modules, content, app verlinkt) → je Fehler: Datei ändern, alle drei Fassungen neu
 // bauen, Ablauf-Tests parallel laufen lassen (test/test-kette-*.js, test/test-weitergabe-*.js, test/test-zufallsreisen.js, test/test-grundregeln.js
 // und die Oberflächen-Tests (JSDOM) genau dieser Module: Fristen, Vorgänge/PIN, Vorgangswechsel, Klient-Blatt, Gesprächsansicht, Profi, Ansicht für
-// Ratsuchende – seit 14.12.2026, Issue #357: sie bedienen dieselben Abläufe über die Oberfläche und fanden Fehler, die die Ketten-Tests nicht sahen).
+// Ratsuchende – seit 14.12.2026, Issue #357: sie bedienen dieselben Abläufe über die Oberfläche und fanden Fehler, die die Ketten-Tests nicht sahen;
+// dazu die schnellen Modultests von Fristen und Vorgängen: test-fristen, test-fristen-sprachneutral, test-vorgaenge, test-vorgang-pin, je unter 2 s).
 // Entdeckt = ein Test wird rot (oder hängt länger als MUT_ZEIT). Mutationsquote = entdeckt / geprüft. Überlebende mit Datei:Zeile.
 //
 // Aufruf: node tools/mutation-ablaeufe.js
@@ -135,7 +136,7 @@ for (const e of fs.readdirSync(ROOT)) {
   if (LINK.has(e)) { if (e !== '.git') fs.symlinkSync(path.join(ROOT, e), path.join(tmp, e)); continue; }
   fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true });
 }
-const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|vorgaenge-app|vorgang-pin-dom|vorgang-wechsel-dom|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck)\.js$/;
+const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgang-pin|vorgaenge-app|vorgang-pin-dom|vorgang-wechsel-dom|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
 const NUR_TESTS = process.env.MUT_TESTS ? new Set(process.env.MUT_TESTS.split(',').map((x) => x.trim())) : null;
 const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => ABLAUF_TESTS.test(f) && (!NUR_TESTS || NUR_TESTS.has(f))).sort()
   // langsame zuerst starten (laufen parallel)

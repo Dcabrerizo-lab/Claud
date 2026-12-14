@@ -15,6 +15,7 @@ const ZUSATZ = require('../src/lang/zusatz/de.json');
 const KL = require('../src/lang/klient/de.json');
 const { ck, ende } = K.pruefer('kette-profi');
 const DE = I18N.de;
+const DS = require('../dist/i18n-start.js').de; // Texte der Start-Fassung
 const pl = (k, p) => String(ZUSATZ[k]).replace(/\{(\w+)\}/g, (m, n) => (p && p[n] != null ? p[n] : m));
 
 async function lizenzLesen(s, code) {
@@ -189,6 +190,13 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
     ck('[kette-profi-knoepfe] Start: alles abgewählt → leeres Blatt mit Hinweis, Drucken und Teilen aus', kn() === 'aus/aus' && !!st.$('kbSeite').querySelector('.kb-leer') && !st.$('kbSeite').querySelector('.kb-abschnitt'), kn());
     const druck0 = st.aus.druck; st.$('kbDruck').click(); await K.warte(30);
     ck('[kette-profi-knoepfe] Start: ausgeschalteter Knopf druckt nichts', st.aus.druck === druck0);
+    // [kette-profi-leer-meldung] Weitergeben ohne Auswahl: verständliche Meldung „Nichts ausgewählt“, nie „geht auf diesem Gerät nicht“
+    // (Fehlerart falsche Fehlermeldung, Überlebender klient.js:288); beide Wege (SoLo-Datei, QR-Code), nichts geteilt
+    for (const id of ['kwDateiBtn', 'kwQrBtn']) {
+      st.aus.geteilt = null; st.$('kwMsg').textContent = '';
+      await st.w.Klient[id === 'kwDateiBtn' ? 'dateiTeilen' : 'qrZeigen']();
+      ck('[kette-profi-leer-meldung] Start: ' + id + ' ohne Auswahl → „' + DS['kb.leer'] + '“, nichts geteilt', st.$('kwMsg').textContent === DS['kb.leer'] && !st.aus.geteilt && (st.$('kwQr').hidden || !st.$('kwQr').querySelector('svg')), st.$('kwMsg').textContent);
+    }
     setze(haken()[0], true); await K.warte(20);
     ck('[kette-profi-knoepfe] Start: ein Teil wieder gewählt → Drucken und Teilen an', kn() === 'an/an' && st.$('kbSeite').querySelectorAll('.kb-abschnitt').length === 1, kn());
     if (st.$('kwModus-vorgang')) {
