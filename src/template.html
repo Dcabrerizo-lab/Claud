@@ -1923,6 +1923,8 @@
      Beratungsmodus (html.ber-an): am PC Skizze A (dunkle Seitenleiste, Kennzahlen, Fallliste; unten), sonst nur Farben und Rundungen.
      SoLo Pflege & Rente (nicht ausgeliefert) bekommt die Klasse nicht und bleibt im bisherigen Aussehen. */
   #dwStart, .appnav .nav-suche, .appnav .dw-marke, .appnav .nav-fristen, .appnav .nav-stat, .appnav .nav-ber { display: none; }
+  /* Beschriftung „Fälle“ im Start-Knopf nur im Beratungsmodus am PC: stärker als „html.schrift-gross .appnav button > span { display: block }“ (Layout-Wächter 14.12.2026) */
+  .appnav button > .nav-ber { display: none !important; }
   html.design-weich { --r-card: 24px; --r-item: 22px; --r-ctl: 16px; --r-kachel: 28px;
     --dw-amber: #FAC775; --dw-amber-ink: #412402; --dw-lila: #CECBF6; --dw-lila-ink: #26215C; --dw-gruen: #9FE1CB; --dw-gruen-ink: #04342C;
     --dw-koralle: #F5C4B3; --dw-koralle-ink: #4A1B0C; --dw-rot: #FCEBEB; --dw-rot-ink: #791F1F;
@@ -2026,7 +2028,7 @@
     html.design-weich.ber-an .appnav .nav-fristen, html.design-weich.ber-an .appnav .nav-suche { display: flex; }
     html.design-weich.ber-an.bw-stat-an .appnav .nav-stat { display: flex; }
     html.design-weich.ber-an .appnav [data-ansicht="start"] > span:not(.nav-ber) { display: none; }
-    html.design-weich.ber-an .appnav [data-ansicht="start"] > .nav-ber { display: inline; }
+    html.design-weich.ber-an .appnav [data-ansicht="start"] > .nav-ber { display: inline !important; }
     html.design-weich.ber-an .appnav [data-ansicht="einst"] { margin-top: auto; }
     html.design-weich.ber-an.bw-nur-fristen .app[data-ansicht="start"] ~ .appnav [data-ansicht="start"], html.design-weich.ber-an.bw-nur-fristen .appnav [data-ansicht="start"][aria-current="page"] { background: transparent; color: #DCE8E5; box-shadow: none; }
     /* Kopf mit Logo: die Seitenleiste zeigt SoLo; oben steht der Gruß (h1 bleibt für Vorleseprogramme), Lupe/Hilfe in der Seitenleiste */
