@@ -40,9 +40,21 @@
     --kante: var(--line);  /* weiche Kante unter Karten */
     --papier: #ffffff; --papier-ink: #111111; --papier-ink2: #333333; --papier-link: #0b3d91; --papier-accent: #0f6b5c;  /* Antragsmappe: Papier bleibt weiß (papier-accent = --accent hell, auch im Dunkelmodus auf Weiß) */
     color-scheme: light;
+    /* Design „Stil 4“ (Standard seit 14.12.2026, Abschnitt „Stil 4“ unten): Pastellkacheln mit fester Bedeutung und Berater-Seitenleiste (Skizze A).
+       Kontraste in tools/kontrast-pruefen.js und test/test-design-weich.js. Gilt nur mit html.design-weich (SoLo). */
+    --s4-bg: #FBF7F2; --s4-surface: #ffffff; --s4-line: #EDE4D8;
+    --s4-schatten: 0 1px 2px rgba(65, 36, 2, .05), 0 4px 14px rgba(65, 36, 2, .06); --s4-schatten-leiste: 0 -4px 18px rgba(65, 36, 2, .08); --s4-sym: rgba(255, 255, 255, .6);
+    /* Farben nach Davids Vorgabe (Stil 4). Rot, Lila und Koralle leicht angepasst (kleine Abweichungen), damit die Startkacheln auch bei
+       Rot-/Grünschwäche unterscheidbar bleiben (tools/kontrast-pruefen.js, ΔE ≥ 12): Rot #FCEBEB → #FEF5F5, Lila #CECBF6 → #D3D0F7, Koralle #F5C4B3 → #F2B4A0 */
+    --dw-amber: #FAC775; --dw-amber-ink: #412402; --dw-lila: #D3D0F7; --dw-lila-ink: #26215C; --dw-gruen: #9FE1CB; --dw-gruen-ink: #04342C;
+    --dw-koralle: #F2B4A0; --dw-koralle-ink: #4A1B0C; --dw-rot: #FEF5F5; --dw-rot-ink: #791F1F; --dw-rot-rand: #EFC9C9; --dw-rot-rand2: #C98989;
+    --dw-amber-hell: #FAEBCB; --dw-gruen-hell: #D9F2EA; --dw-lila-hell: #E6E4F8;
+    --dw-blau: #B5D4F4; --dw-blau-ink: #0C2D4F; --dw-grau: #D3D1C7; --dw-grau-ink: #2C2C2A;  /* nur Vollversion (Geld und Schulden, Ich ziehe aus) */
+    --s4-seite: #1F3A36; --s4-seite-t: #DCE8E5; --s4-seite-akt: #3A524E; --s4-seite-akt-t: #ffffff; --s4-seite-hover: rgba(255, 255, 255, .08);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
+      --s4-bg: #1b1815; --s4-surface: #26221f; --s4-line: #3b342d;  /* Stil 4: warmer Grund nur im hellen Modus */
       --bg: #1b1815; --surface: #26221f; --ink: #f4ede3; --muted: #c4b8a8; --line: #3b342d; --field: #8a7f72;
       --accent: #6fd3bd; --accent-ink: #10221e; --accent-soft: #1a3a33;
       --ok: #9fdba8; --ok-bg: #1c3420; --warn: #f3c56b; --warn-bg: #3a2c10;
@@ -53,6 +65,7 @@
     }
   }
   :root[data-theme="dark"] {
+    --s4-bg: #1b1815; --s4-surface: #26221f; --s4-line: #3b342d;  /* Stil 4: warmer Grund nur im hellen Modus */
     --bg: #1b1815; --surface: #26221f; --ink: #f4ede3; --muted: #c4b8a8; --line: #3b342d; --field: #8a7f72;
     --accent: #6fd3bd; --accent-ink: #10221e; --accent-soft: #1a3a33;
     --ok: #9fdba8; --ok-bg: #1c3420; --warn: #f3c56b; --warn-bg: #3a2c10;
@@ -1926,13 +1939,11 @@
   /* Beschriftung „Fälle“ im Start-Knopf nur im Beratungsmodus am PC: stärker als „html.schrift-gross .appnav button > span { display: block }“ (Layout-Wächter 14.12.2026) */
   .appnav button > .nav-ber { display: none !important; }
   html.design-weich { --r-card: 24px; --r-item: 22px; --r-ctl: 16px; --r-kachel: 28px;
-    --dw-amber: #FAC775; --dw-amber-ink: #412402; --dw-lila: #CECBF6; --dw-lila-ink: #26215C; --dw-gruen: #9FE1CB; --dw-gruen-ink: #04342C;
-    --dw-koralle: #F5C4B3; --dw-koralle-ink: #4A1B0C; --dw-rot: #FCEBEB; --dw-rot-ink: #791F1F;
     --sym-zahnrad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E"); }
-  @media (prefers-color-scheme: light) { html.design-weich:not([data-theme="dark"]) { --bg: #FBF7F2; --surface: #ffffff; --line: #EDE4D8; --kante: #EDE4D8;
-    --shadow: 0 1px 2px rgba(65, 36, 2, .05), 0 4px 14px rgba(65, 36, 2, .06); --shadow-s: 0 1px 2px rgba(65, 36, 2, .05), 0 4px 14px rgba(65, 36, 2, .06); } }
-  html.design-weich[data-theme="light"] { --bg: #FBF7F2; --surface: #ffffff; --line: #EDE4D8; --kante: #EDE4D8;
-    --shadow: 0 1px 2px rgba(65, 36, 2, .05), 0 4px 14px rgba(65, 36, 2, .06); --shadow-s: 0 1px 2px rgba(65, 36, 2, .05), 0 4px 14px rgba(65, 36, 2, .06); }
+  @media (prefers-color-scheme: light) { html.design-weich:not([data-theme="dark"]) { --bg: var(--s4-bg); --surface: var(--s4-surface); --line: var(--s4-line); --kante: var(--s4-line);
+    --shadow: var(--s4-schatten); --shadow-s: var(--s4-schatten); } }
+  html.design-weich[data-theme="light"] { --bg: var(--s4-bg); --surface: var(--s4-surface); --line: var(--s4-line); --kante: var(--s4-line);
+    --shadow: var(--s4-schatten); --shadow-s: var(--s4-schatten); }
   /* Startseite für Ratsuchende: Kopf „Hallo“ (#dwStart), Kacheln = bestehende Startknöpfe (IDs bleiben); Kopf mit Logo bleibt für Vorleseprogramme */
   html.design-weich:not(.ber-an) #dwStart { display: block; }
   html.design-weich:not(.ber-an) #v-start > #h-start { display: none; }
@@ -1946,26 +1957,29 @@
   html.design-weich .start-raster > .sk { grid-column: auto; min-height: 128px; justify-content: flex-start; gap: 8px; padding: 16px; border-radius: 24px; box-shadow: none; background: var(--dw-bg); color: var(--dw-ink); }
   html.design-weich .start-raster > .sk[hidden] { display: none; }
   @media (hover: hover) { html.design-weich .start-raster > .sk:hover { filter: brightness(.97); } }
-  html.design-weich .sk-leistungen, html.design-weich .sk-geld { --dw-bg: var(--dw-amber); --dw-ink: var(--dw-amber-ink); }
+  /* Kachelfarben je Kachel (tools/kontrast-pruefen.js liest „html.design-weich .sk-<name> { --dw-bg: var(--…)“: keine Farbe doppelt) */
+  html.design-weich .sk-leistungen { --dw-bg: var(--dw-amber); --dw-ink: var(--dw-amber-ink); }
+  html.design-weich .sk-frist { --dw-bg: var(--dw-rot); --dw-ink: var(--dw-rot-ink); box-shadow: inset 0 0 0 1px var(--dw-rot-rand) !important; }
   html.design-weich .sk-briefe { --dw-bg: var(--dw-lila); --dw-ink: var(--dw-lila-ink); }
   html.design-weich .sk-pflege { --dw-bg: var(--dw-gruen); --dw-ink: var(--dw-gruen-ink); }
-  html.design-weich .sk-antrag, html.design-weich .sk-ausziehen { --dw-bg: var(--dw-koralle); --dw-ink: var(--dw-koralle-ink); }
-  html.design-weich .sk-frist { --dw-bg: var(--dw-rot); --dw-ink: var(--dw-rot-ink); box-shadow: inset 0 0 0 1px #EFC9C9 !important; }
-  html.design-weich .start-raster .sk-sym { width: 40px; height: 40px; border-radius: 14px; background: rgba(255, 255, 255, .6); color: inherit; }
+  html.design-weich .sk-antrag { --dw-bg: var(--dw-koralle); --dw-ink: var(--dw-koralle-ink); }
+  html.design-weich .sk-geld { --dw-bg: var(--dw-blau); --dw-ink: var(--dw-blau-ink); }
+  html.design-weich .sk-ausziehen { --dw-bg: var(--dw-grau); --dw-ink: var(--dw-grau-ink); }
+  html.design-weich .start-raster .sk-sym { width: 40px; height: 40px; border-radius: 14px; background: var(--s4-sym); color: inherit; }
   html.design-weich .start-raster .sk-sym svg { width: 24px; height: 24px; }
   html.design-weich .start-raster .sk-txt b { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-m); line-height: 1.25; }
   html.design-weich .start-raster .sk-txt span { font-size: var(--fs-s); }
   html.design-weich .start-raster .sk-haupt { grid-column: 1 / -1; order: -2; min-height: 0; gap: 14px; padding: 22px 22px 20px; border-radius: 30px; border-end-start-radius: 10px; }
   html.design-weich .sk-haupt .sk-txt b { font-size: var(--fs-xl); font-weight: 800; }
   html.design-weich .sk-haupt .sk-meta { order: 0; font-weight: 400; font-size: var(--fs-s); }
-  html.design-weich .sk-haupt .hero-los { min-height: 48px; padding: 10px 22px; background: var(--dw-amber-ink); color: #ffffff; font-family: inherit; font-weight: 700; }
+  html.design-weich .sk-haupt .hero-los { min-height: 48px; padding: 10px 22px; background: var(--dw-amber-ink); color: var(--on-c); font-family: inherit; font-weight: 700; }
   .dw-frist-sym { display: block; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--sym-frist) center / contain no-repeat; mask: var(--sym-frist) center / contain no-repeat; }
   html.design-weich .start-raster .dw-frist-h { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
   /* Handy: Frist als Band über den Kacheln, „Antrag ausfüllen“ als breite Zeile; große Schrift: alles untereinander */
   @media (max-width: 767px) {
     html.design-weich .start-raster > .sk-frist { grid-column: 1 / -1; order: -1; min-height: 0; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; }
     html.design-weich .start-raster > .sk-antrag { grid-column: 1 / -1; min-height: 0; flex-direction: row; align-items: center; gap: 12px; }
-    html.design-weich:not(.ber-an) .appnav { border-top: 0; border-radius: 24px 24px 0 0; box-shadow: 0 -4px 18px rgba(65, 36, 2, .08); }
+    html.design-weich:not(.ber-an) .appnav { border-top: 0; border-radius: 24px 24px 0 0; box-shadow: var(--s4-schatten-leiste); }
     html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"] { display: none; }
     html.design-weich:not(.ber-an) .appnav .nav-suche { display: flex; }
   }
@@ -2008,29 +2022,29 @@
   .bw-kpi li { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; display: grid; gap: 2px; }
   .bw-kpi-z { font-family: var(--font-display); font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
   .bw-kpi-t { color: var(--muted); font-size: var(--fs-s); }
-  .bw-kpi .bw-kpi-frist { background: #FCEBEB; border-color: #EFC9C9; }
-  .bw-kpi .bw-kpi-frist :is(.bw-kpi-z, .bw-kpi-t) { color: #791F1F; }
+  .bw-kpi .bw-kpi-frist { background: var(--dw-rot); border-color: var(--dw-rot-rand); }
+  .bw-kpi .bw-kpi-frist :is(.bw-kpi-z, .bw-kpi-t) { color: var(--dw-rot-ink); }
   .bw-marken { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
   .bw-m { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: var(--fs-xs); font-weight: 700; line-height: 1.5; }
-  .bw-m-check { background: #FAEBCB; color: #412402; } .bw-m-pflege { background: #D9F2EA; color: #04342C; } .bw-m-bescheid { background: #E6E4F8; color: #26215C; }
+  .bw-m-check { background: var(--dw-amber-hell); color: var(--dw-amber-ink); } .bw-m-pflege { background: var(--dw-gruen-hell); color: var(--dw-gruen-ink); } .bw-m-bescheid { background: var(--dw-lila-hell); color: var(--dw-lila-ink); }
   .bw-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 8px; }
-  html.design-weich .bw-f:not(.keine) { display: inline-block; padding: 1px 8px; border-radius: 6px; background: #FCEBEB; color: #791F1F; }
-  html.design-weich .bw-f.rot { box-shadow: inset 0 0 0 1px #C98989; }
+  html.design-weich .bw-f:not(.keine) { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--dw-rot); color: var(--dw-rot-ink); }
+  html.design-weich .bw-f.rot { box-shadow: inset 0 0 0 1px var(--dw-rot-rand2); }
   @media (min-width: 64em) { /* 1024 px */
-    html.design-weich.ber-an .appnav { background: #1F3A36; border-inline-end: 0; padding: 20px 12px; }
-    html.design-weich.ber-an .appnav .dw-marke { display: flex; align-items: center; gap: 10px; padding: 0 12px 16px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: #ffffff; }
+    html.design-weich.ber-an .appnav { background: var(--s4-seite); border-inline-end: 0; padding: 20px 12px; }
+    html.design-weich.ber-an .appnav .dw-marke { display: flex; align-items: center; gap: 10px; padding: 0 12px 16px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--s4-seite-akt-t); }
     html.design-weich.ber-an .appnav .dw-marke svg { width: 32px; height: 32px; border-radius: 10px; }
-    html.design-weich.ber-an .appnav button { color: #DCE8E5; }
-    html.design-weich.ber-an .appnav button:hover { background: rgba(255, 255, 255, .08); }
-    html.design-weich.ber-an .appnav button[aria-current="page"] { background: rgba(255, 255, 255, .14); color: #ffffff; box-shadow: inset 3px 0 0 #9FE1CB; }
-    [dir="rtl"] html.design-weich.ber-an .appnav button[aria-current="page"], html.design-weich.ber-an[dir="rtl"] .appnav button[aria-current="page"] { box-shadow: inset -3px 0 0 #9FE1CB; }
+    html.design-weich.ber-an .appnav button { color: var(--s4-seite-t); }
+    html.design-weich.ber-an .appnav button:hover { background: var(--s4-seite-hover); }
+    html.design-weich.ber-an .appnav button[aria-current="page"] { background: var(--s4-seite-akt); color: var(--s4-seite-akt-t); box-shadow: inset 3px 0 0 var(--dw-gruen); }
+    [dir="rtl"] html.design-weich.ber-an .appnav button[aria-current="page"], html.design-weich.ber-an[dir="rtl"] .appnav button[aria-current="page"] { box-shadow: inset -3px 0 0 var(--dw-gruen); }
     html.design-weich.ber-an .appnav [data-ansicht="ordner"] { display: none; }
     html.design-weich.ber-an .appnav .nav-fristen, html.design-weich.ber-an .appnav .nav-suche { display: flex; }
     html.design-weich.ber-an.bw-stat-an .appnav .nav-stat { display: flex; }
     html.design-weich.ber-an .appnav [data-ansicht="start"] > span:not(.nav-ber) { display: none; }
     html.design-weich.ber-an .appnav [data-ansicht="start"] > .nav-ber { display: inline !important; }
     html.design-weich.ber-an .appnav [data-ansicht="einst"] { margin-top: auto; }
-    html.design-weich.ber-an.bw-nur-fristen .app[data-ansicht="start"] ~ .appnav [data-ansicht="start"], html.design-weich.ber-an.bw-nur-fristen .appnav [data-ansicht="start"][aria-current="page"] { background: transparent; color: #DCE8E5; box-shadow: none; }
+    html.design-weich.ber-an.bw-nur-fristen .app[data-ansicht="start"] ~ .appnav [data-ansicht="start"], html.design-weich.ber-an.bw-nur-fristen .appnav [data-ansicht="start"][aria-current="page"] { background: transparent; color: var(--s4-seite-t); box-shadow: none; }
     /* Kopf mit Logo: die Seitenleiste zeigt SoLo; oben steht der Gruß (h1 bleibt für Vorleseprogramme), Lupe/Hilfe in der Seitenleiste */
     html.design-weich.ber-an .app[data-ansicht="start"] .top { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
     html.design-weich.ber-an .bw-kopf .bw-anz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

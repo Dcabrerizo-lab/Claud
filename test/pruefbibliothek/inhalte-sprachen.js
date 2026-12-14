@@ -89,9 +89,11 @@ for (const app of G.APPS) {
   };
   // Paschtu: „ستا“ (dein) ist eindeutig die Du-Form; höflich ist „ستاسو“
   const DU_PS = new RegExp(W('ستا|تا ته'), 'u');
+  // Ausnahme: Berater-Startseite (Schlüssel bw.*, nur mit Profi-Lizenz im Beratungsmodus) spricht Fachkräfte mit Sie an (Entscheidung David 14.12.2026, Skizze A)
+  const BERATER_SIE = /^bw\./;
   if (app.anrede === 'du') {
     const f = [];
-    for (const [k, v] of Object.entries(T.de)) if (typeof v === 'string' && SIE_DE.test(v)) f.push(`de ${k}: ${kurz(v)}`);
+    for (const [k, v] of Object.entries(T.de)) if (typeof v === 'string' && !BERATER_SIE.test(k) && SIE_DE.test(v)) f.push(`de ${k}: ${kurz(v)}`);
     for (const [k, v] of Object.entries(T.einfach)) if (typeof v === 'string' && SIE_DE.test(v)) f.push(`einfach ${k}: ${kurz(v)}`);
     pruefe(`anrede-de-${app.id}`, `[pb-anrede] ${app.name}: Deutsch und Einfache Sprache duzen (keine Sie-Anrede mitten im Satz)`, f);
     for (const [l, re] of Object.entries(SIE)) {

@@ -61,21 +61,23 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
 (async () => {
   const tpl = fs.readFileSync(path.join(ROOT, 'src', 'template.html'), 'utf8');
   // ---------- [design-weich-kontrast] ----------
-  const var_ = (name) => { const m = new RegExp('--' + name + ':\\s*(#[0-9A-Fa-f]{6})').exec(tpl.slice(tpl.indexOf('Design „Stil 4 – weich und übersichtlich“ (Standard'))); return m && m[1]; };
+  const var_ = (name) => { const m = new RegExp('--' + name + ':\\s*(#[0-9A-Fa-f]{6})').exec(tpl); return m && m[1]; }; // Palette (:root), erster Treffer = hell
   const PAARE = [['dw-amber-ink', 'dw-amber', 'Check-Kachel'], ['dw-lila-ink', 'dw-lila', 'Brief'], ['dw-gruen-ink', 'dw-gruen', 'Pflege'], ['dw-koralle-ink', 'dw-koralle', 'Antrag'], ['dw-rot-ink', 'dw-rot', 'Frist']];
   PAARE.forEach(([a, b, was]) => { const k = var_(a) && var_(b) ? kontrast(var_(a), var_(b)) : 0; check('[design-weich-kontrast] ' + was + ' ' + var_(a) + ' auf ' + var_(b) + ' mind. 4,5 : 1', k >= 4.5, k.toFixed(2)); });
   [['#ffffff', '#412402', 'Knopf „Check starten“'], ['#2b2a28', '#FBF7F2', 'Text auf warmem Grund'], ['#5f5a52', '#FBF7F2', 'graue Unterzeile auf Grund'], ['#0f6b5c', '#FBF7F2', 'Petrol (Knöpfe, Links) auf Grund'],
     ['#0f6b5c', '#dff2ec', 'aktiver Leistenpunkt'], ['#5f5a52', '#ffffff', 'Leiste (inaktiv) auf Weiß'],
-    ['#DCE8E5', '#1F3A36', 'Seitenleiste Berater: Eintrag'], ['#ffffff', '#3A524E', 'Seitenleiste Berater: aktiver Eintrag (Weiß auf 14 % Weiß über #1F3A36)'], ['#ffffff', '#1F3A36', 'Seitenleiste: Marke'],
-    ['#791F1F', '#FCEBEB', 'Kennzahl Fristen'], ['#5f5a52', '#ffffff', 'Kennzahl-Unterzeile'], ['#412402', '#FAEBCB', 'Marke Check'], ['#04342C', '#D9F2EA', 'Marke Pflege'], ['#26215C', '#E6E4F8', 'Marke Bescheid']].forEach(([a, b, was]) => check('[design-weich-kontrast] ' + was + ' mind. 4,5 : 1', kontrast(a, b) >= 4.5, kontrast(a, b).toFixed(2)));
-  check('[design-weich-kontrast] Farben wie vorgegeben', var_('dw-amber') === '#FAC775' && var_('dw-lila') === '#CECBF6' && var_('dw-gruen') === '#9FE1CB' && var_('dw-koralle') === '#F5C4B3' && var_('dw-rot') === '#FCEBEB');
+    ['#DCE8E5', '#1F3A36', 'Seitenleiste Berater: Eintrag'], ['#ffffff', '#3A524E', 'Seitenleiste Berater: aktiver Eintrag'], ['#ffffff', '#1F3A36', 'Seitenleiste: Marke'],
+    ['#791F1F', '#FEF5F5', 'Kennzahl Fristen'], ['#5f5a52', '#ffffff', 'Kennzahl-Unterzeile'], ['#412402', '#FAEBCB', 'Marke Check'], ['#04342C', '#D9F2EA', 'Marke Pflege'], ['#26215C', '#E6E4F8', 'Marke Bescheid']].forEach(([a, b, was]) => check('[design-weich-kontrast] ' + was + ' mind. 4,5 : 1', kontrast(a, b) >= 4.5, kontrast(a, b).toFixed(2)));
+  // Davids Vorgabe; Lila, Koralle, Rot leicht angepasst für Rot-/Grünschwäche (tools/kontrast-pruefen.js, ΔE ≥ 12 zwischen den Startkacheln)
+  check('[design-weich-kontrast] Farben wie vorgegeben bzw. leicht angepasst', var_('dw-amber') === '#FAC775' && var_('dw-lila') === '#D3D0F7' && var_('dw-gruen') === '#9FE1CB' && var_('dw-koralle') === '#F2B4A0' && var_('dw-rot') === '#FEF5F5', [var_('dw-lila'), var_('dw-koralle'), var_('dw-rot')]);
+  check('[design-weich-kontrast] keine Farbwerte im Stil-Block (alle in der Palette, tools/kontrast-pruefen.js)', !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(tpl.slice(tpl.indexOf('/* ===== Design „Stil 4 – weich und übersichtlich“ (Standard'), tpl.indexOf('/*VAR-STIL*/'))));
   // Beratungsmodus: Startseite und Leiste unverändert (nur Farben/Rundungen)
   check('[design-weich] Stil: #dwStart nur ohne Beratungsmodus; Suche/Marke/Fristen/Statistik in der Leiste standardmäßig aus', /html\.design-weich:not\(\.ber-an\) #dwStart \{ display: block; \}/.test(tpl) && !/html\.design-weich #dwStart/.test(tpl) && /#dwStart, \.appnav \.nav-suche, \.appnav \.dw-marke, \.appnav \.nav-fristen, \.appnav \.nav-stat, \.appnav \.nav-ber \{ display: none; \}/.test(tpl));
   check('[design-weich-berater] „Fälle“ im Start-Knopf bleibt ohne Beratungsmodus auch bei großer Schrift aus (!important gegen html.schrift-gross … > span)', /\.appnav button > \.nav-ber \{ display: none !important; \}/.test(tpl) && /> \.nav-ber \{ display: inline !important; \}/.test(tpl));
   check('[design-weich-berater] Farbmarken haben eigene Klassen (nicht die Klasse „check“ der Ankreuzfelder)', /\.bw-m-check \{/.test(tpl) && !/\.bw-m\.check/.test(tpl));
   check('[design-weich-berater] Stil: Fristen/Suche nur Beratungsmodus am PC, Statistik nur eingeschaltet, Seitenleiste #1F3A36, keine asymmetrischen Rundungen im Berater-Teil',
     /html\.design-weich\.ber-an \.appnav \.nav-fristen, html\.design-weich\.ber-an \.appnav \.nav-suche \{ display: flex; \}/.test(tpl) && /html\.design-weich\.ber-an\.bw-stat-an \.appnav \.nav-stat \{ display: flex; \}/.test(tpl) &&
-    /html\.design-weich\.ber-an \.appnav \{ background: #1F3A36;/.test(tpl) && !/border-(end|start)-(start|end)-radius/.test(tpl.slice(tpl.indexOf('Beratungsmodus am PC, Skizze A'), tpl.indexOf('/*VAR-STIL*/'))));
+    /html\.design-weich\.ber-an \.appnav \{ background: var\(--s4-seite\);/.test(tpl) && var_('s4-seite') === '#1F3A36' && !/border-(end|start)-(start|end)-radius/.test(tpl.slice(tpl.indexOf('Beratungsmodus am PC, Skizze A'), tpl.indexOf('/*VAR-STIL*/'))));
 
   // ---------- Texte: 13 Sprachen + Einfache Sprache ----------
   const KEYS = ['dw.hallo', 'dw.check.h', 'dw.check.los', 'dw.brief', 'dw.brief.t', 'dw.pflege', 'dw.pflege.t', 'dw.antrag', 'dw.antrag.t', 'dw.frist.h'];
