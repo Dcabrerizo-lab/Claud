@@ -78,8 +78,29 @@ async function beratung(ref, lic, name, state) {
   // Gesprächsansicht: App-Sprache Englisch, zweispaltig
   A.w.__solo.lang('en'); await warte(20);
   if ($('zsBtn')) {
+    // vorher links eine Erklärung aufgeklappt: rechts (Deutsch) dieselbe offen
+    const vorher = [...A.d.querySelectorAll('#cards details')];
+    if (vorher[0]) vorher[0].open = true;
     A.klick($('zsBtn')); await warte(20);
     ref.schritt(`${name} 9: Gesprächsansicht`, bild($('cards')), 'karten');
+    const paar = (i) => { const z = [...A.d.querySelectorAll('#cards .zs-zeile')].filter((x) => x.querySelector('.zs-links details') && x.querySelector('.zs-rechts details'))[i]; return z && [z.querySelector('.zs-links details'), z.querySelector('.zs-rechts details')]; };
+    const p0 = paar(0);
+    check(`[kette-bild-klient] ${name}: vorher aufgeklappt → beide Seiten offen`, !vorher[0] || (p0 && p0[0].open && p0[1].open), p0 && [p0[0].open, p0[1].open]);
+    const p1 = paar(1);
+    if (p1) {
+      p1[0].open = true; p1[0].dispatchEvent(new A.w.Event('toggle')); await warte(5);
+      check(`[kette-bild-klient] ${name}: links aufklappen → rechts auch`, p1[1].open === true);
+      p1[0].open = false; p1[0].dispatchEvent(new A.w.Event('toggle')); await warte(5);
+      check(`[kette-bild-klient] ${name}: links zuklappen → rechts auch`, p1[1].open === false);
+    }
+    const zk = A.d.querySelector('#cards .zs-knopf');
+    if (zk) {
+      A.klick(zk); await warte(5);
+      ref.schritt(`${name} 9b: Handy-Knopf Deutsch`, bild(zk.closest('.zs-zeile')), 'zeile');
+      check(`[kette-bild-klient] ${name}: Handy-Knopf zeigt Deutsch und heißt dann „zurück“`, zk.getAttribute('aria-pressed') === 'true' && zk.closest('.zs-zeile').classList.contains('zs-de-zeigen'));
+      A.klick(zk); await warte(5);
+      check(`[kette-bild-klient] ${name}: Handy-Knopf wieder aus`, zk.getAttribute('aria-pressed') === 'false' && !zk.closest('.zs-zeile').classList.contains('zs-de-zeigen'));
+    }
     check(`[kette-bild-klient] ${name}: Gesprächsansicht zweispaltig (Englisch | Deutsch)`, A.d.querySelectorAll('#cards .zs-zelle[lang="de"]').length > 0 || A.d.querySelectorAll('.zs-an').length > 0, A.d.querySelectorAll('#cards [lang]').length);
     A.klick($('zsBtn')); await warte(10);
   }

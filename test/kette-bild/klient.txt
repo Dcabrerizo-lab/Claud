@@ -4379,7 +4379,7 @@
 +               p.weg-betrag
 +                 "together approx. €1,270 per month"
 +             article#c-wohngeld.auf.card data-id="wohngeld"
-+               details.karte [zu]
++               details.karte [auf]
 +                 summary
 +                   header
 +                     div
@@ -4663,7 +4663,7 @@
 +               p.weg-betrag
 +                 "zusammen ca. 1.270 € im Monat"
 +             article#zsde-c-wohngeld.auf.card data-id="wohngeld"
-+               details.karte [zu]
++               details.karte [auf]
 +                 summary
 +                   header
 +                     div
@@ -7994,6 +7994,23 @@
 +   div#mappeKnopf.btns.erg-fest.erg-knopf
 +     button#mappeMake.btn
 +       "Prepare application"
+=== familie 9b: Handy-Knopf Deutsch ⟦zeile⟧
+@@ 1 -0 +15
++ div.zs-de-zeigen.zs-zeile
++   button.btn.ghost.klein.zs-knopf aria-pressed="true" lang="en" dir="ltr"
++     "Back to my language"
++   div.zs-links.zs-zelle lang="en" dir="ltr"
++     section#naechst.naechst
++       h3#h-naechst
++         "Next step"
++       p
++         "First: apply for Wohngeld and Kinderzuschlag or Grundsicherungsgeld."
++   div.zs-rechts.zs-zelle lang="de" dir="ltr"
++     section#zsde-naechst.naechst
++       h3#zsde-h-naechst
++         "Nächster Schritt"
++       p
++         "Als Erstes: Wohngeld und Kinderzuschlag oder Grundsicherungsgeld beantragen."
 === rente 1: Ergebnis mit Knopf ⟦knopf⟧
 === rente 2: Blatt geöffnet (alles gewählt) ⟦blatt⟧
 @@ 35 -1 +1
@@ -12455,3 +12472,10 @@
 -         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 -           "Show in German"
 -         div.zs-links.zs-zelle lang="en" dir="ltr"
+=== rente 9b: Handy-Knopf Deutsch ⟦zeile⟧
+@@ 9 -1 +1
+-         "First: apply for Wohngeld and Kinderzuschlag or Grundsicherungsgeld."
++         "First: apply for Wohnberechtigungsschein. At the Wohnungsamt of your municipality or city."
+@@ 15 -1 +1
+-         "Als Erstes: Wohngeld und Kinderzuschlag oder Grundsicherungsgeld beantragen."
++         "Als Erstes: Wohnberechtigungsschein beantragen. Beim Wohnungsamt deiner Gemeinde oder Stadt."
