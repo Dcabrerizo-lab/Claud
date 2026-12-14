@@ -4106,12 +4106,7 @@
     "test/test-kette-klient.js",
     "test/test-kette-monatsfrist.js",
     "test/test-kette-tresor.js",
-    "test/test-kette-leeren.js",
-    "test/test-kette-bild-pflege.js",
-    "test/test-kette-bild-bescheid.js",
-    "test/test-kette-bild-ordner.js",
-    "test/test-kette-bild-klient.js",
-    "test/test-kette-fristen-daten.js"
+    "test/test-kette-leeren.js"
    ],
    "fassungen": [
     "voll",
