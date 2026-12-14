@@ -25,7 +25,6 @@ function ladeModul() {
 const W = ladeModul();
 ck('Schreiben-Modul in der gebauten Start-Fassung gefunden', !!W && typeof W.text === 'function');
 
-const de = (s) => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
 const LUECKE = /\b(undefined|null|NaN)\b|\[object /;
 const WAS = { pflege: 'Bescheid über die Feststellung des Pflegegrades', wohngeld: 'Wohngeldbescheid', kiz: 'Bescheid über den Kinderzuschlag', gsa: 'Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung', sgb2: 'Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld)' };
 const NUMMER = { pflege: 'Versichertennummer', wohngeld: 'Wohngeldnummer / Aktenzeichen', kiz: 'Kindergeldnummer', gsa: 'Aktenzeichen', sgb2: 'Nummer der Bedarfsgemeinschaft / Aktenzeichen' };
