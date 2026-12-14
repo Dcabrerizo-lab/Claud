@@ -364,6 +364,13 @@
    "art": "Wert vertauscht (0 → 1)",
    "nr": 0,
    "grund": "Wartezeit eines einzeln gesperrten Vorgangs: wie 288:17 (Restzeit in Millisekunden, „> 0“ und „> 1“ unterscheiden sich nur bei genau 1 ms)."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (st && st.p && zaehleFremd(st.p, 0)) out.push({ id: 'p', n: 1 });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "fremdStellen, Absenderdaten p: Aus Starttiefe 0 wird 1. p hat nach stateOk nur die flachen Textfelder name, geb, strasse, ort, tel (Tiefe 1); die Tiefengrenze 8 wird dort nie erreicht."
   }
  ]
 }
