@@ -2348,6 +2348,77 @@
 +           input#friEigenBis ="2027-01-08"
 @@ 405 -0 +1
 +             "Diese Frist steht schon in „Mein Ordner“."
+=== rs 12b: eigene Frist ohne Titel ⟦eigen⟧
+@@ 1 -0 +15
++ form.fri-form
++   label
++     "Worum geht es?"
++   p#friEigenTitel-fehler.feld-fehler
++     span.vh
++       "Fehler:"
++     "Bitte trag ein, worum es geht, und ein Datum."
++   input#friEigenTitel aria-invalid="true" =""
++   label
++     "Bis wann?"
++   input#friEigenBis ="2027-01-09"
++   button.btn.klein
++     "Speichern"
++   p.msg role="status"
++     "Diese Frist steht schon in „Mein Ordner“."
+=== rs 12b: eigene Frist ohne Datum ⟦eigen⟧
+@@ 4 -1 +4
+-   p#friEigenTitel-fehler.feld-fehler
++   input#friEigenTitel ="Nur Titel"
++   label
++     "Bis wann?"
++   p#friEigenBis-fehler.feld-fehler
+@@ 8 -4 +1
+-   input#friEigenTitel aria-invalid="true" =""
+-   label
+-     "Bis wann?"
+-   input#friEigenBis ="2027-01-09"
++   input#friEigenBis aria-invalid="true" =""
+=== rs 12b: eigene Frist ohne beides ⟦eigen⟧
+@@ 2 -0 +10
++   div.fehler-liste role="alert" tabindex="-1"
++     h2#fl1.fehler-liste-h
++       "Es gibt ein Problem"
++     ul
++       li
++         a href="#friEigenTitel"
++           "Worum geht es?"
++       li
++         a href="#friEigenBis"
++           "Bis wann?"
+@@ 4 -1 +5
+-   input#friEigenTitel ="Nur Titel"
++   p#friEigenTitel-fehler.feld-fehler
++     span.vh
++       "Fehler:"
++     "Bitte trag ein, worum es geht, und ein Datum."
++   input#friEigenTitel aria-invalid="true" =""
+=== rs 12b: eigene Frist nur Leerzeichen ⟦eigen⟧
+@@ 2 -10 +0
+-   div.fehler-liste role="alert" tabindex="-1"
+-     h2#fl1.fehler-liste-h
+-       "Es gibt ein Problem"
+-     ul
+-       li
+-         a href="#friEigenTitel"
+-           "Worum geht es?"
+-       li
+-         a href="#friEigenBis"
+-           "Bis wann?"
+@@ 18 -1 +1
+-   input#friEigenTitel aria-invalid="true" =""
++   input#friEigenTitel aria-invalid="true" ="   "
+@@ 21 -5 +1
+-   p#friEigenBis-fehler.feld-fehler
+-     span.vh
+-       "Fehler:"
+-     "Bitte trag ein, worum es geht, und ein Datum."
+-   input#friEigenBis aria-invalid="true" =""
++   input#friEigenBis ="2027-01-09"
 === rs 13: erledigte Frist zurückgeholt
 @@ 17 -0 +17
 +       article#fri-x1.fri-e

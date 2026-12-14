@@ -350,6 +350,27 @@
    "art": "Bedingung vertauscht (&& → ||)",
    "nr": 0,
    "grund": "loeschen: Aus „!key && a === id“ wird „!key || a === id“. klarDatenSchreiben prüft selbst klarAktiv() (mit Geräte-PIN: entfernt nur Klartext, schreibt nichts); ohne Geräte-PIN schreibt es dieselben Angaben des geöffneten Vorgangs noch einmal. Kein Unterschied im Gerätespeicher (geprüft in test-kette-vorgaenge-schnittstelle)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (rest > 0) return Promise.resolve({ ok: false, warten: rest });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Wartezeit nach Fehlversuchen der Geräte-PIN: Aus „rest > 0“ wird „rest > 1“. rest ist die Restzeit in Millisekunden (mindestens 30 000 nach dem 5. Fehlversuch); nur bei genau 1 ms Rest gäbe es einen Unterschied, der nicht zu beobachten ist. Wartezeit selbst geprüft in test-kette-vorgaenge-schnittstelle."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (rest > 0) return Promise.reject({ warten: rest });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Wartezeit eines einzeln gesperrten Vorgangs: wie 288:17 (Restzeit in Millisekunden, „> 0“ und „> 1“ unterscheiden sich nur bei genau 1 ms)."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (st && st.p && zaehleFremd(st.p, 0)) out.push({ id: 'p', n: 1 });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "fremdStellen, Absenderdaten p: Aus Starttiefe 0 wird 1. p hat nach stateOk nur die flachen Textfelder name, geb, strasse, ort, tel (Tiefe 1); die Tiefengrenze 8 wird dort nie erreicht."
   }
  ]
 }
