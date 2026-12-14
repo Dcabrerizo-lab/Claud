@@ -129,10 +129,11 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/fs" && cd "$RUNNER_TEMP/fs" && npm init -y >/dev/null
           npm install --no-audit --no-fund --ignore-scripts @fontsource/atkinson-hyperlegible@5.3.0 @fontsource/nunito@5.3.0 @fontsource/roboto@5.3.0 @fontsource/noto-sans-arabic@5.3.0
-      - name: Web-Version bauen (SoLo immer, für die Daten-Tests; Pflege dazu)
+      - name: Web-Version bauen (SoLo immer, für die Daten-Tests; Start-Fassung für test-weitergabe-dom.js; Pflege dazu)
         run: |
           mkdir -p "$AUS"
           node scripts/build.js
+          UMFANG=start node scripts/build.js
           if [ "$APP" = pflege ]; then VARIANTE=pflege node scripts/build.js; fi
       # Rückgabe der Werkzeuge: 0 grün, 3 gelb, sonst rot. Jeder Punkt läuft, auch wenn ein früherer rot ist.
       - name: 11 Bildvergleich (390 und 360 px, Deutsch und Arabisch)
