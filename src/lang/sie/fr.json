@@ -702,7 +702,7 @@
   "pb.frage.ausb2b": "Cela dépend : avez-vous moins de 25 ans et allez-vous à l'école, faites-vous des études ou une formation ? Alors une plus grande partie du salaire reste exonérée, à condition que la formation soit éligible à une aide.",
   "pb.ug.unt": "Pension alimentaire ou avance sur pension (Unterhaltsvorschuss) des enfants issue de votre check ({wert} par mois), merci de {wo}",
   "pb.ug.waisen": "Pension d'orphelin des enfants issue de votre check ({wert} par mois), merci de {wo}",
-  "pb.ug.kindEink": "Revenus propres des enfants issus de votre check ({wert} par mois), merci de {wo}",
+  "pb.ug.kindeink": "Revenus propres des enfants issus de votre check ({wert} par mois), merci de {wo}",
   "pb.ug.uz": "Pension alimentaire que vous versez ({wert} par mois) : SoLo ne calcule pas ici si elle est déduite",
   "pb.ug.kap": "Revenus de capitaux issus de votre check ({wert} par an) : SoLo ne calcule pas ici comment la décision les prend en compte",
   "pb.ug.zus": "Retraite d'entreprise, retraite Riester ou retraite privée issue de votre check ({wert} par mois, comprise dans la pension), merci de la saisir séparément ci-dessus (personne {n})",

@@ -1083,8 +1083,7 @@ Ergebnis: Pflegegrad 2`;
     if (!window.SoloBeratung || !window.SoloBeratung.an() || profi()) return;
     box.append(h('p', { class: 'note pb-profi', text: tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.') }));
   }
-  const FRAGE_RS = { ausb2b: 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.',
-    jahr: 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.' };
+  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
   function privatErgebnis(box, r, p) {
     berWeg(p);
     const ab = abweichend(r);
@@ -1095,7 +1094,7 @@ Ergebnis: Pflegegrad 2`;
           x.eigen ? tA('pb.eigen', 'Deine Angabe: {wert}', { wert: eur(x.erwartet) }) : tA('pb.rechnung', 'Allgemeine Rechnung: {wert}', { wert: eurE(x) }),
           beratungAn() && x.recht ? h('span', { class: 'amt small muted', text: ' ' + x.recht }) : null,
           // „bitte prüfen“ mit zwei möglichen Werten: die Frage, von der es abhängt (Fable PR #366, auch für Ratsuchende)
-          x.frageRs ? h('span', { class: 'small pb-frage', 'data-t': 'pb.frage.' + x.frageRs, text: ' ' + tA('pb.frage.' + x.frageRs, FRAGE_RS[x.frageRs] || '') }) : null))));
+          x.frageRs ? h('span', { class: 'small pb-frage', 'data-t': 'pb.frage.' + x.frageRs, text: ' ' + frageRs(x.frageRs) }) : null))));
       // Eigene Angabe und Bescheid verschieden (Miete, Heizung, Wohnkosten): neutraler Hinweis, keine Bewertung
       if (ab.some((x) => x.eigen)) box.append(h('p', { class: 'note pb-eigen', 'data-t': 'pb.eigen.t', text: tA('pb.eigen.t', 'Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.') }));
     } else box.append(h('p', { class: 'pb-h', text: tA('pb.keine', 'Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle.') }));
@@ -1682,19 +1681,22 @@ Ergebnis: Pflegegrad 2`;
   // was keine Prüfung selbst übernimmt oder rechnet, steht in der Liste der fehlenden Angaben, bis die Person den Haken setzt.
   const UNGEPR_ZEIGE = () => ({ bs: zeigeBescheid, ga: zeigeGSA, wg: zeigeWG, kz: zeigeKiZ });
   // Texte mit Schlüssel (alle Sprachen, Einfache Sprache, Sie: src/lang/zusatz, einfach/zusatz.json, sie/*; Fable PR #366)
-  const UG = {
-    'pb.ug.unt': 'Unterhalt oder Unterhaltsvorschuss der Kinder aus deinem Check ({wert} im Monat), bitte {wo}',
-    'pb.ug.waisen': 'Waisenrente der Kinder aus deinem Check ({wert} im Monat), bitte {wo}',
-    'pb.ug.kindEink': 'eigenes Einkommen der Kinder aus deinem Check ({wert} im Monat), bitte {wo}',
-    'pb.ug.uz': 'Unterhalt, den du zahlst ({wert} im Monat): Ob er abgezogen wird, rechnet SoLo hier nicht',
-    'pb.ug.kap': 'Kapitalerträge aus deinem Check ({wert} im Jahr): Wie der Bescheid sie anrechnet, rechnet SoLo hier nicht',
-    'pb.ug.zus': 'Betriebsrente, Riester-Rente oder private Rente aus deinem Check ({wert} im Monat, in der Rente enthalten), bitte oben getrennt eintragen (Person {n})',
-    'pb.ug.kzAusb': 'Freibetrag für Eltern unter 25 in Schule, Studium oder Ausbildung (§ 11b Abs. 2b SGB II): rechnet SoLo beim Kinderzuschlag nicht mit',
-    'pb.ug.wo.bs': 'beim Kind eintragen (anderes Einkommen bzw. Lohn)',
-    'pb.ug.wo.kz': 'beim Kind eintragen (Unterhalt bzw. eigenes Einkommen)',
-    'pb.ug.wo.wg': 'als eigene Zeile eintragen (Lohn mit Bruttobetrag)'
+  // jeder Text über tA (Schlüssel + deutscher Standard), damit Einfache Sprache und Übersetzungen greifen
+  const ug = (k, p) => {
+    switch (k) {
+      case 'pb.ug.unt': return tA('pb.ug.unt', 'Unterhalt oder Unterhaltsvorschuss der Kinder aus deinem Check ({wert} im Monat), bitte {wo}', p);
+      case 'pb.ug.waisen': return tA('pb.ug.waisen', 'Waisenrente der Kinder aus deinem Check ({wert} im Monat), bitte {wo}', p);
+      case 'pb.ug.kindeink': return tA('pb.ug.kindeink', 'eigenes Einkommen der Kinder aus deinem Check ({wert} im Monat), bitte {wo}', p);
+      case 'pb.ug.uz': return tA('pb.ug.uz', 'Unterhalt, den du zahlst ({wert} im Monat): Ob er abgezogen wird, rechnet SoLo hier nicht', p);
+      case 'pb.ug.kap': return tA('pb.ug.kap', 'Kapitalerträge aus deinem Check ({wert} im Jahr): Wie der Bescheid sie anrechnet, rechnet SoLo hier nicht', p);
+      case 'pb.ug.zus': return tA('pb.ug.zus', 'Betriebsrente, Riester-Rente oder private Rente aus deinem Check ({wert} im Monat, in der Rente enthalten), bitte oben getrennt eintragen (Person {n})', p);
+      case 'pb.ug.kzausb': return tA('pb.ug.kzausb', 'Freibetrag für Eltern unter 25 in Schule, Studium oder Ausbildung (§ 11b Abs. 2b SGB II): rechnet SoLo beim Kinderzuschlag nicht mit', p);
+      case 'pb.ug.wo.bs': return tA('pb.ug.wo.bs', 'beim Kind eintragen (anderes Einkommen bzw. Lohn)', p);
+      case 'pb.ug.wo.kz': return tA('pb.ug.wo.kz', 'beim Kind eintragen (Unterhalt bzw. eigenes Einkommen)', p);
+      case 'pb.ug.wo.wg': return tA('pb.ug.wo.wg', 'als eigene Zeile eintragen (Lohn mit Bruttobetrag)', p);
+      default: return k;
+    }
   };
-  const ug = (k, p) => tA(k, UG[k], p);
   const ungeprHinweisNur = { bs: [], ga: [], wg: [], kz: [] }; // nur Hinweis beim Ergebnis, ohne Haken (z. B. Partner beim Kinderzuschlag)
   function ungeprSetzen(art, hh) {
     const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (!teil) return;
@@ -1705,13 +1707,13 @@ Ergebnis: Pflegegrad 2`;
     if ((teil === 'bs' || teil === 'kz') && n(wt.unterhaltKind) > 0 && kinderZahl !== 1) l.push(ug('pb.ug.unt', { wert: eurZ(wt.unterhaltKind), wo }));
     if (teil === 'bs' || teil === 'kz') { if (n(wt.waisen) > 0) l.push(ug('pb.ug.waisen', { wert: eurZ(wt.waisen), wo })); } // Wohngeld: eigene Zeile „Waisenrente“
     if (teil !== 'ga') {
-      if (n(wt.kindEink) > 0) l.push(ug('pb.ug.kindEink', { wert: eurZ(wt.kindEink), wo }));
+      if (n(wt.kindEink) > 0) l.push(ug('pb.ug.kindeink', { wert: eurZ(wt.kindEink), wo }));
       if (n(wt.uz) > 0) l.push(ug('pb.ug.uz', { wert: eurZ(wt.uz) }));
     }
     if (n(wt.kap) > 0) l.push(ug('pb.ug.kap', { wert: eurZ(wt.kap) }));
     if (teil === 'ga') erw.slice(0, 2).forEach((p, i) => { if (n(p.zusatzRente) > 0) l.push(ug('pb.ug.zus', { wert: eurZ(p.zusatzRente), n: String(i + 1) })); });
     // Kinderzuschlag: Freibetrag für unter 25-Jährige in Schule, Studium oder Ausbildung (§ 11b Abs. 2b SGB II) rechnet bescheid-kiz.js nicht
-    if (teil === 'kz' && erw[0] && erw[0].ausb === 'ja' && !(n(erw[0].alter) >= 25) && (n(erw[0].brutto) > 0 || n(erw[0].netto) > 0)) l.push(ug('pb.ug.kzAusb'));
+    if (teil === 'kz' && erw[0] && erw[0].ausb === 'ja' && !(n(erw[0].alter) >= 25) && (n(erw[0].brutto) > 0 || n(erw[0].netto) > 0)) l.push(ug('pb.ug.kzausb'));
     // Zweiter Elternteil mit Lohn: ob er unter 25 in Ausbildung ist, fragt der Check nicht – nur Hinweis (Fable PR #366, klein)
     ungeprHinweisNur[teil] = teil === 'kz' && erw[1] && (n(erw[1].brutto) > 0 || n(erw[1].netto) > 0) && (!erw[1].art || erw[1].art === 'lohn')
       ? [tA('pb.ug.kzPartner', 'Ist der zweite Elternteil unter 25 und in Schule, Studium oder Ausbildung, bleibt von seinem Lohn mehr frei (§ 11b Abs. 2b SGB II). Das fragt der Check nicht ab; SoLo rechnet ohne diesen Freibetrag.')] : [];

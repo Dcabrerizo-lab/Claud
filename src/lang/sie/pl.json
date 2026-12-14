@@ -680,7 +680,7 @@
   "pb.frage.ausb2b": "To zależy: czy ma Pan/Pani mniej niż 25 lat i chodzi do szkoły, studiuje lub uczy się zawodu? Wtedy większa część wynagrodzenia pozostaje wolna, o ile nauka kwalifikuje się do wsparcia.",
   "pb.ug.unt": "Alimenty lub zaliczka alimentacyjna (Unterhaltsvorschuss) dzieci z Pana/Pani checku ({wert} miesięcznie), proszę {wo}",
   "pb.ug.waisen": "Renta sieroca dzieci z Pana/Pani checku ({wert} miesięcznie), proszę {wo}",
-  "pb.ug.kindEink": "Własny dochód dzieci z Pana/Pani checku ({wert} miesięcznie), proszę {wo}",
+  "pb.ug.kindeink": "Własny dochód dzieci z Pana/Pani checku ({wert} miesięcznie), proszę {wo}",
   "pb.ug.uz": "Alimenty, które Pan/Pani płaci ({wert} miesięcznie): SoLo nie oblicza tutaj, czy są odliczane",
   "pb.ug.kap": "Dochody kapitałowe z Pana/Pani checku ({wert} rocznie): SoLo nie oblicza tutaj, jak decyzja je uwzględnia",
   "pb.ug.zus": "Emerytura zakładowa, emerytura Riester lub prywatna z Pana/Pani checku ({wert} miesięcznie, zawarta w emeryturze), proszę wpisać ją osobno powyżej (osoba {n})",

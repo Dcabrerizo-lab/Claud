@@ -699,7 +699,7 @@
   "pb.frage.ausb2b": "Das kommt darauf an: Sind Sie unter 25? Gehen Sie zur Schule, studieren Sie oder machen Sie eine Ausbildung? Dann bleibt mehr vom Lohn frei. Das gilt, wenn die Ausbildung gefördert werden kann.",
   "pb.ug.unt": "Unterhalt oder Unterhalts-Vorschuss für die Kinder aus Ihrem Check ({wert} im Monat). Bitte {wo}",
   "pb.ug.waisen": "Waisen-Rente der Kinder aus Ihrem Check ({wert} im Monat). Bitte {wo}",
-  "pb.ug.kindEink": "Eigenes Geld der Kinder aus Ihrem Check ({wert} im Monat). Bitte {wo}",
+  "pb.ug.kindeink": "Eigenes Geld der Kinder aus Ihrem Check ({wert} im Monat). Bitte {wo}",
   "pb.ug.uz": "Unterhalt, den Sie zahlen ({wert} im Monat). SoLo rechnet hier nicht, ob er abgezogen wird",
   "pb.ug.kap": "Zinsen und andere Kapital-Erträge aus Ihrem Check ({wert} im Jahr). SoLo rechnet hier nicht, wie der Bescheid sie zählt",
   "pb.ug.zus": "Betriebs-Rente, Riester-Rente oder private Rente aus Ihrem Check ({wert} im Monat). Sie ist in der Rente schon drin. Bitte oben extra eintragen (Person {n})",
@@ -707,6 +707,6 @@
   "pb.f.einkGa": "Rente oder anderes Einkommen (0, wenn Sie keins haben)",
   "pb.f.einkWg": "Einkommen im Haushalt (wählen Sie „nur Unterhalt / kein Einkommen“, wenn niemand Einkommen hat)",
   "pb.wg.lohn.h": "Lohn: SoLo weiß nicht, ob Sie Lohn-Steuer zahlen. Die Wohngeld-Stelle zieht 10 % für Steuern nur ab, wenn Sie wahrscheinlich Steuern zahlen (§ 16 WoGG). SoLo rechnet mit 20 % (Kranken-, Pflege- und Renten-Versicherung). 30 % passt auch. Vergleichen Sie das bitte mit dem Bescheid.",
-  "pb.wg.waisen.h": "Waisen-Rente: Bis zu einem bestimmten Alter zahlt man davon keine Beiträge. Das gilt für die Kranken- und Pflege-Versicherung (§ 237 SGB V). Die Alters-Grenze steht in § 10 Abs. 2 SGB V. SoLo rechnet mit 0 %. 10 % passt auch. Vergleichen Sie das bitte mit dem Bescheid.",
+  "pb.wg.waisen.h": "Waisen-Rente: Bis zu einem bestimmten Alter zahlt man davon keine Beiträge. Das gilt für Kranken- und Pflege-Versicherung (§ 237 SGB V, § 10 Abs. 2 SGB V). SoLo rechnet mit 0 %. 10 % passt auch. Vergleichen Sie das bitte mit dem Bescheid.",
   "pb.wg.rente.h": "Rente: SoLo weiß nicht, ob Sie Steuern zahlen. SoLo rechnet mit 10 % (Kranken- und Pflege-Versicherung). 20 % passt auch. Vergleichen Sie das bitte mit dem Bescheid."
 }

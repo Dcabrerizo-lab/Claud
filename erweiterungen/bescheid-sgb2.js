@@ -131,10 +131,10 @@ const BescheidSGB2 = (function () {
     const offenAusb = eLo603.e < eHi.e - TOL;
     const mjText = mjVon === mjBis ? eur(mjVon) : `${eur(mjVon)} (ab 2027: ${eur(mjBis)})`;
     const kgVolljaehrig = kinder.filter((k) => +k.alter >= 18 && +k.alter < 25 && !(z(k.brutto) > 0) && !(z(k.netto) > 0)).length;
-    // Kindergeld 2027 nur ab 2027 und nach Verkündung (R.estr2027, wie kindergeldFuer in src/rules.js); e.heute: Jahr mit Monatsbruchteil, Standard jetzt
+    // Kindergeld: Werte 2026 und 2027 aus Rules.kindergeldFuer (2027 nur nach Verkündung, Schalter „Recht geltend“; kein fester Wert hier)
     // Spanne über den Jahreswechsel (s. o.; außerhalb 02/2026 bis 12/2027: zeitVorbehalt)
-    const kg27 = R.estr2027 && R.estr2027.verkuendet === true ? R.estr2027.kindergeld : R.kindergeld;
-    const [kgVon, kgBis] = SPANNE(R.kindergeld, kg27), kgJe = kgVon;
+    const kgFuer = (j) => (Rules.kindergeldFuer ? Rules.kindergeldFuer(j) : R.kindergeld);
+    const [kgVon, kgBis] = SPANNE(kgFuer(2026.5), kgFuer(2027.5)), kgJe = kgVon;
     const kgSumme = (je) => c2(kinder.filter((k) => +k.alter < 25).length * je - kgVolljaehrig * Math.min(R.versPauschale, je));
     const kindergeld = kgSumme(kgVon), kindergeldAlt = kgSumme(kgBis);
 
