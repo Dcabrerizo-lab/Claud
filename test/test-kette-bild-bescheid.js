@@ -105,10 +105,49 @@ async function lauf(ref, lic, rolle, t) {
   A.w.close();
 }
 
+// Weitere Briefe (echte Muster, erfundene Daten): Nebenkostenabrechnung, Bescheide aus anderen Städten, Anhörung, Widerspruchsbescheid,
+// Merkblatt, private Pflegeversicherung; dazu „Brief prüfen“ in Einfacher Sprache (Schalter in den Einstellungen)
+const fs = require('fs'), path = require('path');
+const MU = path.join(__dirname, 'erweiterungen', 'muster');
+const muster = (f) => fs.readFileSync(path.join(MU, f), 'utf8').replace(/\{BRIEFDATUM\}/g, '01.12.2026');
+async function weitere(ref, lic, rolle) {
+  const A = H.starte('solo-start.html', rolle === 'profi' ? { lizenz: lic, crypto: T.webcrypto } : { crypto: T.webcrypto }); await warte(60);
+  const { $ } = A;
+  A.w.__solo.lang('de');
+  if (rolle === 'profi') await profiAn(A, lic);
+  A.w.__solo.set(JC_STATE);
+  const sichtbar = () => [...A.d.querySelectorAll('section[id^="p-"]')].filter((x) => !x.hidden && !x.closest('[hidden]'));
+  for (const f of ['vm-verbraucherzentrale.txt', 'vm-docutain.txt', 'jc-buergergeld-nuernberg.txt', 'sa-frankfurt.txt', 'wg-frankfurt.txt', 'fk-merkblatt-beispiel.txt', 'pk-bri-formular.txt', 'feste/drv-anhoerung.txt', 'feste/drv-rentenbescheid.txt', 'feste/drv-widerspruchsbescheid.txt', 'feste/sa-widerspruchsbescheid.txt']) {
+    A.lies(muster(f)); await warte(20);
+    for (const sec of sichtbar()) { const p = { 'p-bescheid': 'bs', 'p-gsa': 'ga', 'p-wg': 'wg', 'p-kiz': 'kz', 'p-nk': 'nk', 'p-pflege': 'pf' }[sec.id]; if (p) A.bestaetige(p); }
+    const ok = A.d.querySelector('#elErg .pp-datum-ok'); if (ok) A.klick(ok);
+    await warte(10);
+    ref.schritt(`${rolle} Muster ${f}`, bild($('elErg')) + '\n' + sichtbar().map((x) => bild(x)).join('\n'), 'muster');
+    const mach = sichtbar().map((x) => x.querySelector('[id$="-wid-mach"], #nk-ew-mach')).find((b) => b && !b.hidden);
+    if (mach) { A.klick(mach); await warte(10); ref.schritt(`${rolle} Muster ${f}: Schreiben`, sichtbar().map((x) => bild(x)).join('\n'), 'muster'); }
+  }
+  check(`[kette-bild-bescheid] ${rolle} Muster: keine Skriptfehler`, !A.errors.length, A.errors);
+  // Einfache Sprache: Grundsicherungsgeld mit gekürzter Miete
+  if ($('einfacheSpracheBtn')) {
+    A.klick($('einfacheSpracheBtn')); await warte(20);
+    A.lies(B.jc(Object.assign({}, JC_OK, { gm: 650 }))); await warte(10); A.bestaetige('bs'); await warte(10);
+    ref.schritt(`${rolle} Einfache Sprache: Bescheid`, bild($('p-bescheid')), 'einfach');
+    check(`[kette-bild-bescheid] ${rolle} Einfache Sprache: Wörter im Bescheid einfach erklärt`, $('p-bescheid').textContent.includes(require('../src/lang/einfach/zusatz.json')['bp.w.bz']), A.txt('p-bescheid').slice(0, 200));
+    A.klick($('bs-wid-mach')); await warte(10);
+    ref.schritt(`${rolle} Einfache Sprache: Widerspruch`, bild($('p-bescheid')), 'einfach');
+    A.klick($('einfacheSpracheBtn')); await warte(20);
+    ref.schritt(`${rolle} Einfache Sprache aus`, bild($('p-bescheid')), 'einfach');
+    check(`[kette-bild-bescheid] ${rolle} Einfache Sprache aus: Standardtext zurück`, !$('p-bescheid').textContent.includes(require('../src/lang/einfach/zusatz.json')['bp.w.bz']));
+  }
+  check(`[kette-bild-bescheid] ${rolle} weitere: keine Skriptfehler`, !A.errors.length, A.errors);
+  A.w.close();
+}
+
 (async () => {
   const lic = await T.testLizenzen();
   const ref = H.referenz('bescheid');
   for (const rolle of ['privat', 'profi']) for (const t of TEILE) await lauf(ref, lic, rolle, t);
+  for (const rolle of ['privat', 'profi']) await weitere(ref, lic, rolle);
   ref.pruefe(check);
   ende();
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });
