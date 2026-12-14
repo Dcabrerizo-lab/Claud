@@ -1,9 +1,10 @@
 name: Mutationstest Abläufe
 
 # Qualitätstor (CLAUDE.md) Punkt 3 und 9, Auftrag David 13.12.2026:
-#  - mutation: tools/mutation-ablaeufe.js baut kleine Fehler in den Code der Abläufe (Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung,
-#    Widerspruch, Fristen, Vorgänge) und prüft, ob die Ablauf-Tests sie finden. Mutationsquote je Teil; Issue „pruefung-mutation-ablaeufe“,
-#    wenn die Quote unter 90 % liegt (Liste der überlebenden Fehler mit Datei:Zeile im Issue und im Artefakt).
+#  - mutation: (4 Teile, je ein Viertel der Probe) tools/mutation-ablaeufe.js baut kleine Fehler in den Code der Abläufe (Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung,
+#    Widerspruch, Fristen, Vorgänge) und prüft, ob die Ablauf-Tests sie finden. Bewertet wird die GESAMTquote eines Laufs über alle Teile
+#    (Job „Gesamtquote“, Entscheidung David 14.12.2026; Probe 128 Fehler = 4 Teile × 32, vorher 64 und je Teil bewertet). Issue
+#    „pruefung-mutation-ablaeufe“, wenn die Gesamtquote unter 90 % liegt (Liste der überlebenden Fehler mit Datei:Zeile im Issue und im Artefakt).
 #  - zufallsreisen-gross: test/test-zufallsreisen.js mit vielen Startwerten und Schritten (bei jeder Änderung laufen 3 × 200 je Fassung in ci.yml).
 #  - grundregeln-gross: test/test-grundregeln.js mit 300 Zufallsfällen je Teil.
 # Läuft sonntags und auf Knopfdruck (Actions → „Mutationstest Abläufe“ → Run workflow). Kostet kein Guthaben (Stufe 1 der Prüfpyramide).
@@ -11,8 +12,8 @@ on:
   workflow_dispatch:
     inputs:
       anzahl:
-        description: 'Zahl der eingebauten Fehler (Stichprobe, 0 = alle)'
-        default: '64'
+        description: 'Zahl der eingebauten Fehler je Lauf (Stichprobe über alle 4 Teile, 0 = alle)'
+        default: '128'
   schedule:
     - cron: '47 4 * * 0'   # sonntags, nach den schweren Tests und der Fallbibliothek
 
@@ -28,7 +29,7 @@ jobs:
   mutation:
     name: Mutationstest Abläufe ${{ matrix.teil }}/4
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240   # 32 Fehler je Teil (bisher 16 in gut 40 min)
     strategy:
       fail-fast: false
       matrix:
@@ -42,10 +43,12 @@ jobs:
         id: lauf
         env:
           SHARD: ${{ matrix.teil }}/4
-          MUT_ANZAHL: ${{ inputs.anzahl || '64' }}
+          MUT_ANZAHL: ${{ inputs.anzahl || '128' }}
+          MUT_MINDEST: '0'   # ein Teil allein entscheidet nicht; die Gesamtquote prüft der Job „Gesamtquote“
           MUT_SEED: ${{ github.run_number }}
           MUT_PARALLEL: '4'
           MUT_BERICHT: mutation-ablaeufe-${{ matrix.teil }}.md
+          MUT_JSON: mutation-ablaeufe-${{ matrix.teil }}.json
         run: |
           set -o pipefail
           node tools/mutation-ablaeufe.js | tee mutation-ablaeufe-${{ matrix.teil }}.log
@@ -58,7 +61,37 @@ jobs:
           name: mutation-ablaeufe-${{ matrix.teil }}
           path: |
             mutation-ablaeufe-${{ matrix.teil }}.md
+            mutation-ablaeufe-${{ matrix.teil }}.json
             mutation-ablaeufe-${{ matrix.teil }}.log
+          if-no-files-found: ignore
+
+  gesamt:
+    name: Gesamtquote Mutationstest Abläufe
+    needs: [mutation]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { pattern: 'mutation-ablaeufe-[0-9]*', merge-multiple: true, path: teile }
+        continue-on-error: true
+      - name: Gesamtquote (mindestens 90 % über alle Teile)
+        env:
+          MUT_GESAMT: teile
+          MUT_TEILE: '4'
+          MUT_BERICHT: mutation-ablaeufe-gesamt.md
+        run: node tools/mutation-ablaeufe.js
+      - name: Zusammenfassung
+        if: always()
+        run: if [ -f mutation-ablaeufe-gesamt.md ]; then cat mutation-ablaeufe-gesamt.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-ablaeufe-gesamt
+          path: mutation-ablaeufe-gesamt.md
           if-no-files-found: ignore
 
   zufallsreisen-gross:
@@ -99,7 +132,7 @@ jobs:
 
   issue:
     name: Befund melden
-    needs: [mutation, zufallsreisen-gross, grundregeln-gross]
+    needs: [mutation, gesamt, zufallsreisen-gross, grundregeln-gross]
     if: always() && github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -111,20 +144,20 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
-          ROT: ${{ needs.mutation.result != 'success' || needs.zufallsreisen-gross.result != 'success' || needs.grundregeln-gross.result != 'success' }}
+          ROT: ${{ needs.gesamt.result != 'success' || needs.zufallsreisen-gross.result != 'success' || needs.grundregeln-gross.result != 'success' }}
           LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           label=pruefung-mutation-ablaeufe
-          gh label create "$label" --color B60205 --description "Automatische Prüfung: Mutationsquote der Abläufe unter 90 % oder Zufallsreisen/Grundregeln rot" 2>/dev/null || true
+          gh label create "$label" --color B60205 --description "Automatische Prüfung: Gesamtquote Mutation der Abläufe unter 90 % oder Zufallsreisen/Grundregeln rot" 2>/dev/null || true
           offen=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
           {
             echo "Mutationstest Abläufe / Zufallsreisen / Grundregeln (Lauf $LAUF)"
-            echo "Ergebnis: Mutation ${{ needs.mutation.result }}, Zufallsreisen ${{ needs.zufallsreisen-gross.result }}, Grundregeln ${{ needs.grundregeln-gross.result }}"
+            echo "Ergebnis: Gesamtquote Mutation ${{ needs.gesamt.result }} (Teile: ${{ needs.mutation.result }}), Zufallsreisen ${{ needs.zufallsreisen-gross.result }}, Grundregeln ${{ needs.grundregeln-gross.result }}"
             echo
-            for f in mutation-ablaeufe-*.md; do [ -f "$f" ] && { head -c 12000 "$f"; echo; }; done
+            if [ -f mutation-ablaeufe-gesamt.md ]; then head -c 30000 mutation-ablaeufe-gesamt.md; echo; else for f in mutation-ablaeufe-*.md; do [ -f "$f" ] && { head -c 12000 "$f"; echo; }; done; fi
             echo "Abarbeiten: docs/PRUEFBIBLIOTHEK.md, Abschnitt „Qualitätstor: Zufallsreisen, Grundregeln, Mutationstest Abläufe“."
           } > issue.md
           if [ "$ROT" = "true" ]; then
             if [ -n "$offen" ]; then gh issue edit "$offen" --body-file issue.md; gh issue comment "$offen" --body "Neuer Lauf mit Befund ($(date -u +%d.%m.%Y)): $LAUF"
-            else gh issue create --title "Abläufe: Mutationsquote unter 90 % oder Zufallsreise rot" --label "$label" --body-file issue.md; fi
+            else gh issue create --title "Abläufe: Gesamtquote Mutation unter 90 % oder Zufallsreise rot" --label "$label" --body-file issue.md; fi
           elif [ -n "$offen" ]; then gh issue close "$offen" --comment "Kein Befund mehr ($(date -u +%d.%m.%Y)): $LAUF"; fi

@@ -4094,12 +4094,13 @@
   {
    "id": "qt-mutation-ablaeufe",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden (Ziel über 90 %)",
-   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck. Testsatz seit 14.12.2026 (Issue #357): Ketten- und Weitergabe-Tests, Zufallsreisen, Grundregeln, Oberflächen-Tests der sechs Module, schnelle Modultests von Fristen/Vorgängen; rote Tests werden allein bestätigt (wackelige Tests zählen nicht); gleichwertige Fehler nur mit Begründung in tools/mutation-ablaeufe-gleichwertig.json. Seit 14.12.2026 (PR #364): Bild-Ablauftests je Modul (test/kette-bild/hilfe.js, feste Uhr, Referenz je Schritt); lokal schnell nachmessen mit tools/mutation-schnell.js (MUT_STELLEN), nie ausgeführte Zeilen mit tools/abdeckung-ablaeufe.js",
+   "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden – Gesamtquote eines Laufs über alle Teile mindestens 90 % (128 Fehler je Lauf, 4 Teile × 32)",
+   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck. Testsatz seit 14.12.2026 (Issue #357): Ketten- und Weitergabe-Tests, Zufallsreisen, Grundregeln, Oberflächen-Tests der sechs Module, schnelle Modultests von Fristen/Vorgängen; rote Tests werden allein bestätigt (wackelige Tests zählen nicht); gleichwertige Fehler nur mit Begründung in tools/mutation-ablaeufe-gleichwertig.json. Seit 14.12.2026 (PR #364): Bild-Ablauftests je Modul (test/kette-bild/hilfe.js, feste Uhr, Referenz je Schritt); lokal schnell nachmessen mit tools/mutation-schnell.js (MUT_STELLEN), nie ausgeführte Zeilen mit tools/abdeckung-ablaeufe.js. Bewertung seit 14.12.2026 (Entscheidung David): Gesamtquote des Laufs (Job „Gesamtquote“, MUT_GESAMT), Probe 128 statt 64; Teile bewerten nicht mehr einzeln",
    "art": "teilweise",
    "risiko": "hoch",
    "test": [
     "workflow:mutation-ablaeufe.yml#mutation",
+    "workflow:mutation-ablaeufe.yml#gesamt",
     "test/test-kette-widerspruch.js",
     "test/test-kette-fristen.js",
     "test/test-weitergabe-schema.js",
@@ -4119,7 +4120,7 @@
     "claude"
    ],
    "stufe": 1,
-   "warumManuell": "Messung läuft automatisch (Issue pruefung-mutation-ablaeufe bei Quote unter 90 %). Überlebende Fehler in neue Ablauf-Tests umsetzen (oder als gleichwertig begründen) macht Claude."
+   "warumManuell": "Messung läuft automatisch (Issue pruefung-mutation-ablaeufe bei Gesamtquote unter 90 %). Überlebende Fehler in Ablauf-Tests für ganze Module umsetzen (oder als gleichwertig begründen) macht Claude."
   },
   {
    "id": "pf-kette-rest",

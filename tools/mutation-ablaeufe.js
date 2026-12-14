@@ -18,6 +18,10 @@
 //   MUT_ZEIT     Zeitlimit je Test in s (Standard 420)                     MUT_LISTE=1   nur die Fehlerliste zeigen
 //   MUT_NUR      nur die Fehler dieser Stellen, z. B. "src/klient.js:129,erweiterungen/widerspruch.js:45:12" (alle Fehlerarten der Zeile bzw. nur Spalte 12;
 //                Nachweis, dass ein neuer Test genau diese Überlebenden findet; ersetzt die Stichprobe)
+//   MUT_JSON     Ergebnis zusätzlich maschinenlesbar in diese Datei (für die Gesamtquote)
+//   MUT_GESAMT=<Ordner>  nur zusammenfassen: alle mutation-ablaeufe-*.json im Ordner → Gesamtquote über alle Teile, Bericht (MUT_BERICHT),
+//                Ausgang 1 unter MUT_MINDEST. Bewertet wird die GESAMTquote eines Laufs (Entscheidung David 14.12.2026), nicht jeder Teil
+//                einzeln: ein Teil hat nur 32 Fehler, dort schwankt die Quote stark. Probe in CI: 128 Fehler je Lauf (4 Teile × 32).
 //   MUT_TESTS    nur diese Ablauf-Tests, z. B. "test-kette-fristen.js,test-weitergabe-teile.js" (lokales Nachstellen, spart Zeit; nie in CI)
 //
 // Gleichwertige Fehler (kein beobachtbarer Unterschied, z. B. Schutzabfrage, die über die Oberfläche nie erreicht wird, oder Code nur
@@ -36,6 +40,25 @@ const ANZAHL = process.env.MUT_ANZAHL === undefined ? 48 : Number(process.env.MU
 const SEED = Number(process.env.MUT_SEED) || 20261213;
 const PARALLEL = Number(process.env.MUT_PARALLEL) || 4;
 const MINDEST = process.env.MUT_MINDEST === undefined ? 90 : Number(process.env.MUT_MINDEST);
+// ---------- Gesamtquote aus den Teilen (CI-Job „Gesamtquote“) ----------
+if (process.env.MUT_GESAMT) {
+  const TEILE = Number(process.env.MUT_TEILE) || 4, ord = process.env.MUT_GESAMT, teile = fs.existsSync(ord) ? fs.readdirSync(ord).filter((f) => /^mutation-ablaeufe-.*\.json$/.test(f)).sort() : [];
+  const alle = teile.map((f) => JSON.parse(fs.readFileSync(path.join(ord, f), 'utf8')));
+  const erg = [].concat(...alle.map((t) => t.ergebnis));
+  const ent = erg.filter((x) => x.entdeckt).length, quote = erg.length ? Math.round(1000 * ent / erg.length) / 10 : 0;
+  const dateien = [...new Set(erg.map((x) => x.datei))];
+  const ueber = erg.filter((x) => !x.entdeckt);
+  const fehlt = alle.length < TEILE && alle.length ? ' (nur ' + alle.length + ' Teile geliefert)' : '';
+  const md = ['# Mutationstest Abläufe – Gesamtquote', '', 'Stand: ' + new Date().toISOString().slice(0, 10) + ', Startwert ' + (alle[0] ? alle[0].seed : '?') + ', ' + erg.length + ' eingebaute Fehler aus ' + alle.length + ' Teilen' + fehlt, '',
+    '**Mutationsquote gesamt: ' + quote + ' %** (' + ent + ' von ' + erg.length + ' entdeckt; Mindestwert ' + MINDEST + ' %, bewertet wird die Gesamtquote des Laufs)', '',
+    '| Teil | geprüft | entdeckt | Quote |', '|---|---|---|---|'].concat(alle.map((t) => { const e = t.ergebnis.filter((x) => x.entdeckt).length; return '| ' + t.teil + ' | ' + t.ergebnis.length + ' | ' + e + ' | ' + (t.ergebnis.length ? Math.round(1000 * e / t.ergebnis.length) / 10 : 0) + ' % |'; }),
+    ['', '| Datei | geprüft | entdeckt |', '|---|---|---|'], dateien.map((d) => { const x = erg.filter((e) => e.datei === d); return '| ' + d + ' | ' + x.length + ' | ' + x.filter((e) => e.entdeckt).length + ' |'; }),
+    ['', ueber.length ? '## Überlebende Fehler (kein Ablauf-Test merkt sie)' : 'Alle eingebauten Fehler wurden entdeckt.', ''], ueber.map((x) => '- `' + x.datei + ':' + x.zeile + '` ' + x.art + ': `' + x.alt + '` → `' + x.neu + '`'),
+    ['', 'Abarbeiten: Ablauf-Tests für ganze Module ergänzen (test/test-kette-bild-*.js) oder gleichwertige Fehler begründen; lokal nachmessen mit tools/mutation-schnell.js (MUT_STELLEN). Katalog `qt-mutation-ablaeufe`.']).join('\n');
+  if (process.env.MUT_BERICHT) fs.writeFileSync(process.env.MUT_BERICHT, md + '\n');
+  console.log(md);
+  process.exit(!erg.length || alle.length < TEILE || quote < MINDEST ? 1 : 0);
+}
 const ZEIT = (Number(process.env.MUT_ZEIT) || 420) * 1000;
 // Ablauf-Tests im Mutationslauf etwas kürzer (gleiche Regeln, weniger Zufallsschritte)
 const TEST_ENV = { ZUFALLSREISEN_SEEDS: process.env.ZUFALLSREISEN_SEEDS || '1', ZUFALLSREISEN_SCHRITTE: process.env.ZUFALLSREISEN_SCHRITTE || '150', GRUNDREGELN_N: process.env.GRUNDREGELN_N || '12' };
@@ -204,11 +227,12 @@ async function alleTests() {
   const entdeckt = ergebnis.filter((x) => x.r).length, quote = ergebnis.length ? Math.round(1000 * entdeckt / ergebnis.length) / 10 : 100;
   const ueber = ergebnis.filter((x) => !x.r);
   const md = ['# Mutationstest Abläufe', '', 'Stand: ' + new Date().toISOString().slice(0, 10) + ', Startwert ' + SEED + ', ' + ergebnis.length + ' eingebaute Fehler' + (+SHARD[2] > 1 ? ' (Teil ' + SHARD[1] + '/' + SHARD[2] + ')' : '') + ', Dauer ' + Math.round((Date.now() - t0) / 60000) + ' min', '',
-    '**Mutationsquote: ' + quote + ' %** (' + entdeckt + ' von ' + ergebnis.length + ' entdeckt; Mindestwert ' + MINDEST + ' %)', '',
+    '**Mutationsquote: ' + quote + ' %** (' + entdeckt + ' von ' + ergebnis.length + ' entdeckt; ' + (+SHARD[2] > 1 ? 'Teilergebnis – bewertet wird die Gesamtquote aller Teile, Mindestwert 90 %' : 'Mindestwert ' + MINDEST + ' %') + ')', '',
     '| Datei | geprüft | entdeckt |', '|---|---|---|'].concat(DATEIEN.map((d) => { const x = ergebnis.filter((e) => e.f.datei === d); return '| ' + d + ' | ' + x.length + ' | ' + x.filter((e) => e.r).length + ' |'; }),
     ['', ueber.length ? '## Überlebende Fehler (kein Ablauf-Test merkt sie)' : 'Alle eingebauten Fehler wurden entdeckt.', ''], ueber.map((x) => '- `' + x.f.datei + ':' + x.f.zeile + '` ' + x.f.art + ': `' + x.f.alt.slice(0, 80) + '` → `' + x.f.neu.slice(0, 80) + '`'),
     ['', 'Nachstellen: `MUT_SEED=' + SEED + ' MUT_ANZAHL=' + ANZAHL + ' node tools/mutation-ablaeufe.js`. Abarbeiten: je Überlebendem einen Ablauf-Test ergänzen (oder als gleichwertig begründen), Katalog `qt-mutation-ablaeufe`.']).join('\n');
   if (process.env.MUT_BERICHT) fs.writeFileSync(process.env.MUT_BERICHT, md + '\n');
+  if (process.env.MUT_JSON) fs.writeFileSync(process.env.MUT_JSON, JSON.stringify({ teil: SHARD[1] + '/' + SHARD[2], seed: SEED, ergebnis: ergebnis.map((x) => ({ datei: x.f.datei, zeile: x.f.zeile, spalte: x.f.spalte, art: x.f.art, alt: x.f.alt.slice(0, 80), neu: x.f.neu.slice(0, 80), entdeckt: !!x.r, von: x.r ? x.r.t : null })) }) + '\n');
   console.log('\n' + md);
   process.exit(quote < MINDEST ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (x) { /* egal */ } process.exit(1); });
