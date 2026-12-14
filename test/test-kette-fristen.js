@@ -127,6 +127,21 @@ function refRechne(e) {
     Fd.window.close();
   }
 
+  // ---------- B2) Schnittstelle für andere Bereiche (Kurzform) [fri-kurzform] ----------
+  {
+    const liste = () => JSON.parse(mem['lotse.fristliste'] || '{"e":[]}').e;
+    const D1 = '2027-05-31', D2 = '2027-06-15';
+    ck('[fri-kurzform] Kurzform { art, datum }: neu, als fester Tag', F.hinzu({ art: 'zahl', datum: D1, stelle: 'vm' }) === 'neu' && liste().some((e) => e.art === 'zahl' && e.basis.fest === D1 && e.bis === D1));
+    ck('[fri-kurzform] gleiche Frist noch einmal: „da“', F.hinzu({ art: 'zahl', datum: D1, stelle: 'vm' }) === 'da');
+    ck('[fri-kurzform] unbekannte Art (z. B. Kostensenkung): als „Frist“ mit eigenem Schlüssel und Titel', F.hinzu({ art: 'kostensenkung', datum: D1, titel: 'Wohnkosten senken' }) === 'neu' && liste().some((e) => e.art === 'frist' && e.titel === 'Wohnkosten senken' && e.bis === D1));
+    ck('[fri-kurzform] unbekannte Art ohne gültigen Tag: abgelehnt', F.hinzu({ art: 'kostensenkung', datum: '31.05.2027' }) === false && F.hinzu({ art: 'Böse Art', datum: D1 }) === false);
+    ck('[fri-kurzform] ausdrücklicher Tag „bis“ geht vor „datum“', F.hinzu({ art: 'termin', bis: D2, datum: D1, stelle: 'jc' }) === 'neu' && liste().some((e) => e.art === 'termin' && e.bis === D2 && e.basis.fest === D2) && !liste().some((e) => e.art === 'termin' && e.bis === D1));
+    ck('[fri-kurzform] eigener Schlüssel: zwei Einträge gleicher Art und gleichen Tags bleiben getrennt', F.hinzu({ art: 'ksfrist', datum: '2027-07-01', schluessel: 'ks-2027-07-01-a' }) === 'neu' && F.hinzu({ art: 'ksfrist', datum: '2027-07-01', schluessel: 'ks-2027-07-01-b' }) === 'neu' && F.hinzu({ art: 'ksfrist', datum: '2027-07-01', schluessel: 'ks-2027-07-01-a' }) === 'da');
+    ck('[fri-kurzform] ohne eigenen Schlüssel: verschiedene unbekannte Arten am selben Tag bleiben getrennt', F.hinzu({ art: 'abc', datum: '2027-08-02' }) === 'neu' && F.hinzu({ art: 'xyz', datum: '2027-08-02' }) === 'neu' && F.hinzu({ art: 'q', datum: '2027-08-02' }) === 'neu');
+    ck('[fri-kurzform] Grundlage zum Rechnen und „bis“: die Grundlage gilt (kein fester Tag)', F.hinzu({ art: 'wid', stelle: 'pk', basis: { datum: '2026-11-20' }, bis: '2026-12-24' }) === 'neu' && liste().some((e) => e.art === 'wid' && e.stelle === 'pk' && !e.basis.fest && e.basis.datum === '2026-11-20' && e.bis === refRechne({ art: 'wid', basis: { datum: '2026-11-20' } }).bis), liste().filter((e) => e.stelle === 'pk'));
+    ck('[fri-kurzform] mit Grundlage (zum Rechnen) wird „datum“ nicht zum festen Tag', F.hinzu({ art: 'wid', stelle: 'sa', basis: { datum: '2026-12-01' }, datum: D2 }) === 'neu' && liste().some((e) => e.art === 'wid' && e.stelle === 'sa' && e.bis === refRechne({ art: 'wid', basis: { datum: '2026-12-01' } }).bis && !e.basis.fest));
+  }
+
   // ---------- C) Titel sprachneutral ----------
   const E1 = { art: 'frist', tk: 'el.ks.titel', titel: 'alter Text', basis: { fest: '2027-05-31' } };
   ck('[fri-titel] Kostensenkungs-Frist: Titel aus dem Schlüssel in der App-Sprache (nicht der gespeicherte Text)', F.titelVon(E1) === DE['el.ks.titel'], F.titelVon(E1));

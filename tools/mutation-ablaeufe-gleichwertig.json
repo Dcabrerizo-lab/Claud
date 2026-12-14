@@ -168,6 +168,13 @@
    "art": "Bedingung vertauscht (&& → ||)",
    "nr": 0,
    "grund": "Ohne alte Mitteilungen ruft der Fehler cancel mit leerer Liste auf (wirkungslos); P.cancel gibt es im Mitteilungs-Plugin immer."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "if (!roh || typeof roh !== 'object') return null;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "eingabe(): null oder Text laufen mit dem Fehler weiter, scheitern aber sofort in eintragSauber an der fehlenden Art (null statt Eintrag) – gleiches Ergebnis „fehler“."
   }
  ]
 }
