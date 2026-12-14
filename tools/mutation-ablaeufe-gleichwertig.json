@@ -224,6 +224,13 @@
    "art": "Wert vertauscht (0 → 1)",
    "nr": 0,
    "grund": "Zähler nur für eindeutige Kennungen der Knöpfe „Frist merken“; Startwert ohne sichtbaren Unterschied."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (!k) { k = h('div', { class: 'card pf-eigen-oben', id: 'pf-eigen-oben', hidden: true }); $('pf-form').insertAdjacentElement('afterend', k); }",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "zeigeEigenOben: Die Karte #pf-eigen-oben wird angelegt und in derselben Funktion sofort mit k.hidden = !eigen sichtbar/versteckt gesetzt; der Anfangswert von hidden ist nie zu sehen."
   }
  ]
 }

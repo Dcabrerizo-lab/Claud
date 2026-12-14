@@ -128,10 +128,18 @@ async function privat(ref, lic) {
   ref.schritt('privat 10: Alter 1 Jahr 8 Monate', pflegeBild(A));
   A.setze('pf-monate', '30'); await warte(10);
   ref.schritt('privat 10b: Monate widersprüchlich', pflegeBild(A));
+  // Alter in Monaten insgesamt: Anzeige „= x Jahr(e) und y Monat(e)“ (Singular/Plural), nur bis 23 Monate und passend zu den Jahren
+  for (const [j, mo, soll] of [['1', '20', '= 1 Jahr und 8 Monate'], ['0', '1', '= 0 Jahre und 1 Monat'], ['1', '13', '= 1 Jahr und 1 Monat'], ['1', '23', '= 1 Jahr und 11 Monate'], ['0', '0', '= 0 Jahre und 0 Monate'], ['1', '', null], ['0', '12', null]]) {
+    A.setze('pf-alter', j); A.setze('pf-monate', mo); await warte(5);
+    const t = A.txt('pf-monate-text');
+    ref.schritt(`privat 10c: ${j} Jahre, ${mo || 'leer'} Monate`, pflegeBild(A));
+    check(`[kette-bild-pflege] privat: Alter ${j} Jahre / ${mo || 'leer'} Monate → ${soll || 'Hinweis oder leer'}`, soll ? t === soll && !$('pf-monate-text').classList.contains('pp-fehlt-hinweis') : t !== '= 1 Jahr und 0 Monate' && !/^= 0 Jahre und 12/.test(t), t);
+  }
   A.setze('pf-alter', '84'); A.setze('pf-monate', '');
   A.setze('pf-stuhl', true, 'change'); A.setze('pf-4.12', '3', 'change');
   for (const [id, v] of [['5.1', { tag: '3' }], ['5.4', { woche: '2' }], ['5.10', { monat: '2' }]]) for (const [x, w] of Object.entries(v)) { const el = $(`pf-${id}-${x}`); if (el) A.setze(el, w); }
   A.setze('pf-5.16', '2', 'change'); await warte(20);
+  if ($('pf-5.12-taeglich')) { A.setze('pf-5.12-taeglich', true, 'change'); await warte(10); ref.schritt('privat 11a: 5.12 täglich', pflegeBild(A)); }
   ref.schritt('privat 11: Stuhlinkontinenz und Bereich 5 eingetragen', pflegeBild(A));
   A.setze('pf-pgb', '4', 'change'); await warte(10);
   ref.schritt('privat 12: Pflegegrad im Bescheid 4 (großer Abstand)', pflegeBild(A));
@@ -147,6 +155,9 @@ async function privat(ref, lic) {
   A.setze('pf-datum', '2026-12-01', 'change'); A.klick($('pf-wid-mach')); await warte(10);
   check('[kette-bild-pflege-rest] privat: nach dem Leeren kein Rest im Schreiben (keine Kasse, keine Nummer, Frist aus dem neuen Datum)', !/Muster-Pflegekasse|X999999999/.test($('pf-wid-text').value) && /Widerspruch bis 05\.01\.2027/.test(A.txt('pf-frist')), [A.txt('pf-frist'), $('pf-wid-text').value.slice(0, 300)]);
   ref.schritt('privat 13b: nach dem Leeren von Hand Datum 01.12.2026', pflegeBild(A));
+  A.klick($('pf-beispiel')); await warte(20);
+  ref.schritt('privat 13c: Beispiel-Gutachten', pflegeBild(A));
+  check('[kette-bild-pflege] privat: Beispiel-Gutachten ergibt Pflegegrad 2 (wie im Beispiel)', /Pflegegrad 2/.test(A.txt($('pf-erg').querySelector('.big'))), A.txt('pf-erg').slice(0, 200));
   A.klick($('pf-leeren')); await warte(10);
   // 5. Frist vorbei → Überprüfung; Zugang später → Frist läuft wieder
   await einlesen(A, brief('pk-bescheid-gutachten-kette.txt', 70)); offeneStellen(A); await warte(30);
