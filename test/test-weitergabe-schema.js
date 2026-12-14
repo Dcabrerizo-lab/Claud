@@ -304,6 +304,33 @@ fall('Auswahl mit kaputten Fristen', AU(BL(), { fristen: { v: 1, e: 'x' } }), fa
     R.w.close();
   }
 
+  // ---------- [wg-fristen-haken] Blatt mit Fristen: Fristen nur übernehmen, wenn der Haken „Fristen“ gesetzt ist (Überlebender weitergabe.js:641) ----------
+  for (const haken of [false, true]) {
+    const mem = { 'lotse.ack': '1' };
+    const R = K.seite(mem, { fassung: 'start' });
+    await K.warte(60);
+    K.nav(R, 'ordner'); await K.warte(30);
+    const cv3 = W.codeVorschlag();
+    const inhalt = { s: 1, typ: 'auswahl', name: 'Blatt', datum: '2026-12-14', blatt: BL(), fristen: { v: 1, e: [{ id: 'f1', art: 'eigen', titel: 'Unterlagen abgeben', basis: { fest: '2027-02-01' }, quelle: 'hand' }] } };
+    const text = W.datei(await W.packen(inhalt, cv3));
+    await R.w.Weitergabe.ausDateiEin({ size: text.length, text: () => Promise.resolve(text) });
+    await K.bis(() => R.$('kwImpPin'), 4000);
+    if (R.$('kwImpPin')) { R.$('kwImpPin').value = cv3; R.$('kwImpPinOk').click(); }
+    await K.bis(() => R.$('kwImpSpeichern'), 8000);
+    const fh = R.d.querySelector('#kwImpTeile input[data-kwimp="fristen"]');
+    check('[wg-fristen-haken] Vorschau: Haken „Fristen“ vorhanden', !!fh);
+    if (fh && fh.checked !== haken) { fh.checked = haken; fh.dispatchEvent(new R.w.Event('change', { bubbles: true })); }
+    if (R.$('kwImpSpeichern')) R.$('kwImpSpeichern').click();
+    await K.bis(() => R.$('kwImpOk'), 4000);
+    const gespeichert = !!R.$('kwImpOk');
+    if (R.$('kwImpOeffnen')) R.$('kwImpOeffnen').click();
+    await K.warte(400);
+    const fl = JSON.parse(mem['lotse.fristliste'] || '{"e":[]}').e;
+    check('[wg-fristen-haken] Haken ' + (haken ? 'gesetzt: Frist übernommen' : 'nicht gesetzt: keine Frist übernommen') + ', Blatt gespeichert', gespeichert && (haken ? fl.some((e) => e.titel === 'Unterlagen abgeben' && e.bis === '2027-02-01') : !fl.some((e) => e.titel === 'Unterlagen abgeben')) && !!mem['lotse.klient-blatt'], [gespeichert, fl, !!mem['lotse.klient-blatt']]);
+    check('[wg-fristen-haken] keine Skriptfehler', R.errors.length === 0, R.errors);
+    R.w.close();
+  }
+
   console.log(fehl ? fehl + ' von ' + n + ' Prüfungen [wg-schema] fehlgeschlagen' : 'OK [wg-schema]: ' + n + ' Prüfungen');
   process.exit(fehl ? 1 : 0);
 })().catch((e) => { console.log('FAIL [wg-schema] Abbruch: ' + (e && e.stack || e)); process.exit(1); });
