@@ -18,7 +18,14 @@ for (const [s, soll] of [['2 Wochen', '2W'], ['zwei Wochen', '2W'], ['14 Tagen',
   gleich(`dauerAusText(${JSON.stringify(s)}) = ${soll}`, F.dauerAusText(s), soll);
 }
 
+// Zahlwörter: jedes Wort der Liste (ein/eine/einem/einer/eines = 1 … zwölf = 12)
+for (const [w, n] of Object.entries({ ein: 1, eine: 1, einem: 1, einer: 1, eines: 1, zwei: 2, drei: 3, vier: 4, 'fünf': 5, fuenf: 5, sechs: 6, sieben: 7, acht: 8, zehn: 10, 'zwölf': 12, zwoelf: 12 })) {
+  gleich(`dauerAusText(„${w} Woche“) = ${n}W`, F.dauerAusText(w + ' Woche'), n + 'W');
+}
+gleich('dauerAusText: Groß geschrieben', [F.dauerAusText('Zwei Wochen'), F.dauerAusText('EINEN Monat')], ['2W', null]);
+
 // ---------- rechne / bekanntgabe / zugangEinfach ----------
+gleich('rechne: Frist ohne Zahl („M“, „W“) gilt nicht → offen', [F.rechne({ art: 'wid', basis: { datum: '2026-12-03', frist: 'M' } }), F.rechne({ art: 'mit', basis: { datum: '2026-12-03', frist: 'W' } })], [{ bis: null, wort: 'offen', bekannt: null }, { bis: null, wort: 'offen', bekannt: null }]);
 gleich('Widerspruch: Briefdatum + 4 Tage, 1 Monat, Werktag (Do 03.12.2026 → Mo 07.12. → Do 07.01.2027)', F.rechne({ art: 'wid', basis: { datum: '2026-12-03' } }), { bis: '2027-01-07', wort: 'gerechnet', bekannt: '2026-12-07' });
 gleich('Widerspruch Landesbehörde (post 3): 3 Tage', F.rechne({ art: 'wid', basis: { datum: '2026-12-03', post: 3 } }), { bis: '2027-01-06', wort: 'gerechnet', bekannt: '2026-12-06' });
 gleich('Klage wie Widerspruch', F.rechne({ art: 'klage', basis: { datum: '2026-12-03' } }), { bis: '2027-01-07', wort: 'gerechnet', bekannt: '2026-12-07' });
@@ -89,6 +96,15 @@ gleich('eintragSauber: kein Objekt, unbekannte Art → null', [S(null), S('wid')
   gleich('eintragSauber: fremder Schlüssel verworfen, eigener Text bleibt', [c.tk, c.titel, c.nk, c.notiz], [undefined, 'Eigener Titel', undefined, 'Eigene Notiz']);
   const d = S({ art: 'eigen', titel: 'Aufforderung, die Wohnkosten zu senken' });
   check('eintragSauber: Textschlüssel tk nur bei art „frist“', d.titel === 'Aufforderung, die Wohnkosten zu senken' && !('tk' in d), d);
+}
+
+{
+  const e = S({ art: 'wid', basis: null, id: '', quelle: '', neu: '5', schluessel: '' });
+  check('eintragSauber: Grundlage null → leere Grundlage (kein Absturz), leere ID → neue, leere Quelle → „hand“, Zahl als Text → Zeitstempel, leerer Schlüssel fällt weg',
+    e && e.basis.datum === null && e.wort === 'offen' && /^[0-9a-f]{8}$/.test(e.id) && e.quelle === 'hand' && typeof e.neu === 'number' && !('schluessel' in e), e);
+  gleich('eintragSauber: neu NaN/unendlich → Zeitstempel (Zahl)', [typeof S({ art: 'mit', neu: NaN }).neu, Number.isFinite(S({ art: 'mit', neu: NaN }).neu), Number.isFinite(S({ art: 'mit', neu: Infinity }).neu)], ['number', true, true]);
+  gleich('eintragSauber: Frist ohne Zahl („M“) wird null; 3-stellig wird null', [S({ art: 'mit', basis: { frist: 'M' } }).basis.frist, S({ art: 'mit', basis: { frist: '100T' } }).basis.frist, S({ art: 'mit', basis: { frist: '12W' } }).basis.frist], [null, null, '12W']);
+  gleich('eintragSauber: ID höchstens 16 Zeichen a–z/0–9, Quelle höchstens 16 a–z, Schlüssel höchstens 40', [S({ art: 'mit', id: 'a'.repeat(16) }).id, S({ art: 'mit', id: 'a'.repeat(17) }).id.length, S({ art: 'mit', quelle: 'q'.repeat(17) }).quelle, S({ art: 'mit', schluessel: 'k'.repeat(41) }).schluessel, S({ art: 'mit', schluessel: 'k'.repeat(40) }).schluessel.length], ['a'.repeat(16), 8, 'hand', undefined, 40]);
 }
 
 // ---------- normiere / kuerzen ----------

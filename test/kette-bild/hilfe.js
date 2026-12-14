@@ -38,7 +38,7 @@ function starte(datei, opt) {
       w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
       w.Date = festesDatum(w.Date);
       w.print = () => { aus.gedruckt++; };
-      Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; }, key: (i) => Object.keys(mem)[i] || null, get length() { return Object.keys(mem).length; } }, configurable: true });
+      Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { if (opt.setFehler && opt.setFehler(k)) throw new Error('Speicher voll'); mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; }, key: (i) => Object.keys(mem)[i] || null, get length() { return Object.keys(mem).length; } }, configurable: true });
       // Zufall mit festem Startwert (Kennungen wie Frist- und Vorgangs-IDs bleiben im Bild gleich); echte Schlüssel-Funktionen (subtle) bleiben
       if (opt.crypto) {
         let x = 2463534242;

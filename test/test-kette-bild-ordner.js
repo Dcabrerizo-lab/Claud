@@ -22,13 +22,17 @@ const E = [
   { id: 'e1', art: 'eigen', titel: 'Kontoauszüge kopieren', basis: { fest: '2027-01-20' }, quelle: 'hand', neu: 2, notiz: 'drei Monate' },
   { id: 'f1', art: 'frist', tk: 'el.ks.titel', nk: 'el.ks.tun.belege.t', stelle: 'jc', basis: { fest: '2027-05-31' }, quelle: 'ks', neu: 1 },
   { id: 'x1', art: 'eigen', titel: 'Erledigtes', basis: { fest: '2026-12-01' }, quelle: 'hand', neu: 0, erledigt: '2026-12-02' },
-  { id: 's1', art: 'termin', stelle: 'jc', basis: { fest: '2026-12-15' }, quelle: 'brief', neu: 10, spaeter: '2026-12-16' }
+  { id: 's1', art: 'termin', stelle: 'jc', basis: { fest: '2026-12-15' }, quelle: 'brief', neu: 10, spaeter: '2026-12-16' },
+  { id: 'g1', art: 'eigen', titel: 'Gestern fällig', basis: { fest: '2026-12-13' }, quelle: 'hand', neu: 11 },
+  { id: 'a2', art: 'anh', stelle: 'wg', basis: { datum: '2026-12-01', frist: '2W' }, quelle: 'brief', neu: 12 },
+  { id: 'k2', art: 'klage', stelle: 'wg', basis: { datum: '2026-11-25' }, quelle: 'bescheid', neu: 13 }
 ];
 const knopfIn = (root, text) => root && [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === text);
 const eintrag = (A, titelTeil) => [...A.d.querySelectorAll('#friListe .fri-e')].find((x) => x.textContent.includes(titelTeil));
 const nav = (A, a) => A.klick(A.d.querySelector('#appnav [data-ansicht="' + a + '"]'));
 const ordnerBild = (A) => bild(A.$('v-ordner'));
 const gespeichert = (A) => JSON.parse(A.mem['lotse.fristliste'] || '{"e":[]}').e;
+const gleich = (name, ist, soll) => check('[kette-bild-ordner] ' + name, JSON.stringify(ist) === JSON.stringify(soll), { ist, soll });
 
 async function ratsuchende(ref) {
   const mem = { 'lotse.ack': '1', 'lotse.fristliste': LISTE(E) };
@@ -36,7 +40,7 @@ async function ratsuchende(ref) {
   check('[kette-bild-ordner] lädt ohne Skriptfehler', !A.errors.length, A.errors);
   ref.schritt('rs 1: Hinweis beim Öffnen', bild(A.$('friStart')));
   const st = A.$('friStart');
-  check('[kette-bild-ordner] Hinweis: dringendste Frist (Widerspruch Jobcenter, gestern abgelaufen? nein: zuerst die früheste offene im Fenster)', st && /Frist/.test(A.txt(st)), A.txt(st));
+  check('[kette-bild-ordner] Hinweis: dringendste Frist zuerst (gestern abgelaufen), dazu „und 4 weitere“', st && /^Abgelaufen: Gestern fällig – am So\., 13\.12\.2026\. Ist es schon erledigt\?/.test(A.txt(st)) && /und 4 weitere$/.test(A.txt(st)), A.txt(st));
   check('[kette-bild-ordner] Merker lotse.fristTag = 2026-12-14', mem['lotse.fristTag'] === '2026-12-14', mem['lotse.fristTag']);
   A.klick(knopfIn(st, 'Später erinnern')); await warte(10);
   ref.schritt('rs 2: Hinweis „Später erinnern“', bild(A.$('friStart')) + '\n' + JSON.stringify(gespeichert(A).map((e) => [e.id, e.spaeter || null])));
@@ -45,7 +49,18 @@ async function ratsuchende(ref) {
   A.klick(A.$('or-fristen')); await warte(10);
   ref.schritt('rs 4: Liste aller Fristen', ordnerBild(A));
   const ids = [...A.d.querySelectorAll('#friListe .fri-e')].map((x) => A.txt(x.querySelector('h3')));
-  check('[kette-bild-ordner] Liste: offene mit Tag nach Ende sortiert, offene ohne Tag am Ende, erledigte getrennt', ids.length === 10 && /Erledigtes/.test(A.txt('ordnerFristen')), ids);
+  check('[kette-bild-ordner] Liste: „gestern“ bei Frist von gestern', /gestern/.test(A.txt(eintrag(A, 'Gestern fällig'))), A.txt(eintrag(A, 'Gestern fällig')));
+  // Sortierung offener Fristen (auch für das Klient-Blatt): früheres Ende zuerst, bei gleichem Tag fest → gerechnet → ungefähr, ohne Tag am Ende
+  {
+    const roh = JSON.stringify({ v: 1, e: [
+      { id: 'n1', art: 'mit', basis: { frist: '2W' }, neu: 9 }, { id: 'b2', art: 'wid', basis: { datum: '2026-12-07' }, neu: 8 }, { id: 'n2', art: 'anh', basis: {}, neu: 7 },
+      { id: 'b1', art: 'eigen', titel: 'Früh', basis: { fest: '2027-01-05' }, neu: 6 }, { id: 'b4', art: 'wid', basis: { erhalten: '2026-12-11' }, neu: 5 }, { id: 'b3', art: 'eigen', titel: 'Fest', basis: { fest: '2027-01-11' }, neu: 4 },
+      { id: 'x9', art: 'eigen', titel: 'Erledigt', basis: { fest: '2027-01-01' }, neu: 3, erledigt: '2026-12-10' }] });
+    const o = A.w.FristenOrdner.offeneTexte(roh);
+    ref.schritt('rs 4b: offene Fristen für das Klient-Blatt', JSON.stringify(o, null, 1));
+    gleich('offeneTexte: Reihenfolge', o.map((x) => x.id), ['b1', 'b3', 'b2', 'b4', 'n1', 'n2']);
+  }
+  check('[kette-bild-ordner] Liste: offene mit Tag nach Ende sortiert, offene ohne Tag am Ende, erledigte getrennt', ids.length === 13 && /Erledigtes/.test(A.txt('ordnerFristen')), ids);
   // Erledigt + Rückgängig
   const z = eintrag(A, 'Zahlen');
   A.klick(knopfIn(z, 'Erledigt')); await warte(10);
@@ -109,6 +124,18 @@ async function ratsuchende(ref) {
   A = H.starte('solo-start.html', { mem, crypto: TL.webcrypto }); await warte(80);
   ref.schritt('rs 15: neu geladen (Hinweis heute schon gezeigt)', bild(A.$('friStart')));
   check('[kette-bild-ordner] Neuladen: Daten unverändert, kein zweiter Hinweis am selben Tag', A.mem['lotse.fristliste'] === memText && !A.$('friStart'));
+  A.w.close();
+  // Speicher voll: „Erledigt“ wird nicht gespeichert → Meldung, Eintrag bleibt offen (kein stiller Datenverlust)
+  let voll = false;
+  A = H.starte('solo-start.html', { mem: Object.assign({}, mem, { 'lotse.fristTag': '2026-12-13' }), crypto: TL.webcrypto, setFehler: () => voll }); await warte(80);
+  ref.schritt('rs 16: Hinweis am nächsten Öffnen', bild(A.$('friStart')));
+  nav(A, 'ordner'); A.klick(A.$('or-fristen')); await warte(10);
+  voll = true;
+  A.klick(knopfIn(eintrag(A, 'Gestern fällig'), 'Erledigt')); await warte(10);
+  await warte(30);
+  ref.schritt('rs 17: Speicher voll beim Erledigen', bild(A.$('friMsg')) + '\n' + bild(eintrag(A, 'Gestern fällig')) + '\n' + bild(A.$('vgFehler')));
+  check('[kette-bild-ordner] Speicher voll: sichtbare Warnung „Speichern geht gerade nicht“ (kein stiller Datenverlust)', A.$('vgFehler') && !A.$('vgFehler').hidden && /Speichern geht gerade nicht/.test(A.txt('vgFehler')), A.txt('vgFehler'));
+  voll = false;
   check('[kette-bild-ordner] keine Skriptfehler', !A.errors.length, A.errors);
   A.w.close();
 }
@@ -138,6 +165,13 @@ async function beratung(ref, lic) {
     const ans = knopfIn(A.$('friStart'), 'Ansehen');
     if (ans) { A.klick(ans); await warte(30); }
     ref.schritt('ber 5: Ansehen öffnet den Vorgang mit der Liste', ordnerBild(A));
+    // Hinweis beim Öffnen wird neu gezeichnet, wenn eine dringendere Frist dazukommt
+    nav(A, 'start'); await warte(10);
+    if (A.$('friStart')) {
+      A.w.FristenOrdner.hinzu({ art: 'zahl', stelle: 'vm', bis: '2026-12-14', quelle: 'brief' }); await warte(10);
+      ref.schritt('ber 5b: neue Frist heute → Hinweis neu', bild(A.$('friStart')));
+      check('[kette-bild-ordner] Hinweis zeigt die neue Frist von heute', /heute/.test(A.txt('friStart')), A.txt('friStart'));
+    }
     // Vorgänge bearbeiten: umbenennen, kopieren, löschen + rückgängig
     ref.schritt('ber 6: Vorgangsliste', bild(A.$('setHaushalte')));
     const b = A.$('vgBearb'); if (b && b.getAttribute('aria-pressed') !== 'true') A.klick(b);
