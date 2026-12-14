@@ -89,14 +89,14 @@ const ok = (name, c, info) => { n++; console.log((c ? 'ok   ' : 'FEHLER ') + nam
     await p.click('#tab-bescheid');
     ok(`${schema}: Reiter wechselt`, await p.isVisible('#p-bescheid') && !(await p.isVisible('#p-pflege')));
     await p.click('#bs-beispiel');
-    ok(`${schema}: Bescheid-Beispiel 163,12 € zu wenig`, (await p.textContent('#bs-erg .big')).includes('163,12 €'), await p.textContent('#bs-erg .big'));
+    ok(`${schema}: Bescheid-Beispiel 160,12 € zu wenig (Lücke beim Zahlbetrag, Fable PR #366)`, (await p.textContent('#bs-erg .big')).includes('160,12 €'), await p.textContent('#bs-erg .big'));
     await axe('Bescheid mit Ergebnis');
     await p.fill('#bs-datum', BESCHEID);
     await p.click('#bs-wid-mach');
     const bt = await p.inputValue('#bs-wid-text');
     ok(`${schema}: Bescheid-Widerspruch mit beiden Gründen`, /Mehrbedarf für Alleinerziehende/.test(bt) && /Angerechnetes Einkommen/.test(bt));
     await p.click('[aria-label="Person 2 entfernen"], #bs-personen tr:nth-child(2) button');
-    ok(`${schema}: Person entfernen rechnet neu`, !(await p.textContent('#bs-erg')).includes('163,12'));
+    ok(`${schema}: Person entfernen rechnet neu`, !(await p.textContent('#bs-erg')).includes('160,12'));
     // Erkannte Werte (Scan/PDF/Text): markiert, Ergebnis erst nach „Werte stimmen“ oder eigener Änderung
     const bsFrei = async () => { const t = await p.textContent('#bs-erg'); return /^Ergebnis/.test(t) && !/Bitte zuerst/.test(t); }; // Vergleich oder „Es fehlen noch“
     const heuteIso = new Date().toISOString().slice(0, 10);

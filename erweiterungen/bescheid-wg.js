@@ -21,7 +21,8 @@ const BescheidWG = (function () {
   // m.abzugOffen (Minijob, Fable-Nachprüfung 13.12.2026): 0 % ohne, 10 % mit eigenen Rentenbeiträgen; die Befreiung kennt der Check nicht;
   // hoch = obere Variante (+10 %). Bescheid zu einer der beiden Varianten passt.
   function abzugAus(m, hoch) {
-    if (m.abzug != null && m.abzug !== '') return Math.max(0, Math.min(30, +m.abzug + (hoch && m.abzugOffen ? 10 : 0))) / 100;
+    // m.abzugBis (Fable PR #366, Abzug je Person): mehrere Einkommen einer Person teilen sich den Pauschalabzug; obere Variante bis abzugBis statt +10 %
+    if (m.abzug != null && m.abzug !== '') return Math.max(0, Math.min(30, hoch && m.abzugOffen ? (m.abzugBis != null && m.abzugBis !== '' ? +m.abzugBis : +m.abzug + 10) : +m.abzug)) / 100;
     return ((m.steuer ? 1 : 0) + (m.kv ? 1 : 0) + (m.rv ? 1 : 0)) * 0.1;
   }
   // Werbungskosten: tatsächliche, sonst Pauschbetrag (Lohn 1.230 €, Rente 102 € im Jahr), höchstens das Einkommen
@@ -31,7 +32,8 @@ const BescheidWG = (function () {
   function werbung(m, R, hoch) {
     if (m.werbung != null && m.werbung !== '') return Math.min(z(m.werbung), z(m.brutto));
     if (m.minijob && !hoch) return 0;
-    const p = m.art === 'lohn' ? R.wgWerbung.lohn / 12 : m.art === 'rente' || m.art === 'rente33' ? R.wgWerbung.rente / 12 : 0;
+    // Waisenrente: Rente nach § 22 Nr. 1 EStG, Pauschbetrag wie Rente (§ 9a Satz 1 Nr. 3 EStG; Fable PR #366)
+    const p = m.art === 'lohn' ? R.wgWerbung.lohn / 12 : m.art === 'rente' || m.art === 'rente33' || m.art === 'waisen' ? R.wgWerbung.rente / 12 : 0;
     return Math.min(p, z(m.brutto));
   }
 

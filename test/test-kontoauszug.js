@@ -446,6 +446,19 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   check('[kto-mehrfach-unklar] Text „mehrfach“ vorhanden (Deutsch, Einfach)', K.UI.mehrfach && K.UI.mehrfach.length === 2 && K.UI.mehrfach.every(Boolean));
 }
 
+// ---------- Fable-Prüfung PR #366 (klein 9): weitere Art.-9-Wörter, private Krankenversicherer nur im KV-Zusammenhang ----------
+{
+  ['EM-Rente DRV', 'Erwerbsunfähigkeitsrente', 'Unfallkasse Bayern', 'Berufsgenossenschaft Bau', 'ZBFS Bayreuth', 'VdK Mitgliedsbeitrag', 'SoVD Beitrag', 'Blindenverein Nürnberg',
+    'Blindenbund', 'Gehörlosenverband', 'Hausnotruf Johanniter', 'Pflegehilfsmittel Box', 'Rehabilitation Klinik', 'Reha-Zentrum Bad Kissingen', 'Debeka Krankenversicherung',
+    'Allianz Private Krankenversicherung', 'Signal Iduna Krankentagegeld', 'DKV Deutsche Krankenversicherung', 'Barmenia Krankenversicherung AG', 'HUK-Coburg Krankenversicherung',
+    'Debeka Beihilfe', 'Hallesche Pflegepflichtversicherung', 'ERGO Zahnzusatzversicherung', 'Continentale Krankheitskosten'
+  ].forEach((t) => check('[kto-art9d] erkannt: ' + t, K.art9(t)));
+  // Gegenproben: gleiche Versicherer, aber Kfz, Haftpflicht, Hausrat, Leben; Firmen mit ähnlichem Namen
+  ['Allianz Kfz-Versicherung', 'HUK-Coburg Haftpflicht', 'Debeka Kfz Beitrag', 'REHAU AG Gehalt', 'DKV Mobility Tankkarte', 'Signal Iduna Hausrat', 'Allianz Lebensversicherung',
+    'ERGO Rechtsschutz', 'Union Investment Sparplan', 'Intersport Laden', 'Central Park Cafe', 'Barmenia Haftpflicht', 'Gothaer Wohngebäude'
+  ].forEach((t) => check('[kto-art9d] Gegenprobe nicht erkannt: ' + t, !K.art9(t)));
+}
+
 // ---------- Kein Speichern: Modul greift nicht auf Speicher oder Netz zu ----------
 {
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'kontoauszug.js'), 'utf8');

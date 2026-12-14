@@ -698,5 +698,14 @@
   "pb.eigen": "Votre montant : {wert}",
   "pb.eigen.t": "Votre propre montant et celui de la décision sont différents. Apportez vos documents au centre de conseil, par exemple votre bail et votre décompte de chauffage.",
   "fri.eigen.vergangen": "Ce jour est déjà passé. Vérifiez la date.",
-  "pp.hk.unsicherOhne": "Lecture incertaine. Regardez dans la lettre et saisissez la valeur vous-même."
+  "pp.hk.unsicherOhne": "Lecture incertaine. Regardez dans la lettre et saisissez la valeur vous-même.",
+  "pb.frage.ausb2b": "Cela dépend : avez-vous moins de 25 ans et allez-vous à l'école, faites-vous des études ou une formation ? Alors une plus grande partie du salaire reste exonérée, à condition que la formation soit éligible à une aide.",
+  "pb.ug.unt": "Pension alimentaire ou avance sur pension (Unterhaltsvorschuss) des enfants issue de votre check ({wert} par mois), merci de {wo}",
+  "pb.ug.waisen": "Pension d'orphelin des enfants issue de votre check ({wert} par mois), merci de {wo}",
+  "pb.ug.kindEink": "Revenus propres des enfants issus de votre check ({wert} par mois), merci de {wo}",
+  "pb.ug.uz": "Pension alimentaire que vous versez ({wert} par mois) : SoLo ne calcule pas ici si elle est déduite",
+  "pb.ug.kap": "Revenus de capitaux issus de votre check ({wert} par an) : SoLo ne calcule pas ici comment la décision les prend en compte",
+  "pb.ug.zus": "Retraite d'entreprise, retraite Riester ou retraite privée issue de votre check ({wert} par mois, comprise dans la pension), merci de la saisir séparément ci-dessus (personne {n})",
+  "pb.wg.lohn.h": "Salaire : SoLo ne sait pas si vous payez l'impôt sur le salaire. Le service de l'allocation logement (Wohngeldstelle) ne déduit 10 % pour les impôts que si vous devez probablement payer des impôts (§ 16 WoGG). SoLo calcule avec 20 % (assurance maladie, dépendance et retraite) et considère aussi 30 % comme correct. Merci de comparer avec la décision.",
+  "pb.wg.rente.h": "Pension : SoLo ne sait pas si vous payez des impôts. SoLo calcule avec 10 % (assurance maladie et dépendance) et considère aussi 20 % comme correct. Merci de comparer avec la décision."
 }

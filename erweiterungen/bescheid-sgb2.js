@@ -86,33 +86,44 @@ const BescheidSGB2 = (function () {
     // (§ 8 Abs. 1a SGB IV) frei, die Stufe 20 % entfällt (Rules.sgb2Freibetrag2b). p.ausb: 'ja' (laut Check), 'nein', '' (unbekannt).
     // Unbekannt und unter 25 mit Erwerbseinkommen: beide Rechnungen; ein Bescheid dazwischen ist „bitte prüfen“, nie „stimmt überein“.
     const mitKindern = minderj.length > 0;
-    const jahr = e.heute != null ? +e.heute : new Date().getFullYear() + new Date().getMonth() / 12;
-    const mj = jahr >= 2027 && R.minijob2027 ? R.minijob2027 : R.minijob;
+    // Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (Fable-Prüfung PR #366, ernst): Minijob-Grenze und Kindergeld nach dem Datum des
+    // Bescheids (e.datum JJJJ-MM-TT; sonst e.heute als Jahr mit Monatsbruchteil; sonst jetzt), nicht nach dem Tag der Prüfung. Ein Bescheid von
+    // Februar 2026 bis Januar 2027 kann Monate aus 2026 und 2027 umfassen (Bewilligung meist 12 Monate, § 41 Abs. 3 SGB II): Spanne beider Werte,
+    // gerechnet wird mit dem kleineren Freibetrag (nie ein falsches „zu wenig“), ein Bescheid mit dem anderen Wert „passt“.
+    const zeit = (() => { const d = /^(\d{4})-(\d{2})/.exec(String(e.datum || '')), j = new Date(); return d ? +d[1] + (+d[2] - 1) / 12 : e.heute != null ? +e.heute : j.getFullYear() + j.getMonth() / 12; })();
+    const SPANNE = (wert26, wert27) => (zeit < 2026 + 1 / 12 - 1e-6 ? [wert26, wert26] : zeit < 2027 + 1 / 12 - 1e-6 ? [wert26, wert27] : [wert27, wert27]);
+    const [mjVon, mjBis] = SPANNE(R.minijob, R.minijob2027 || R.minijob);
+    // § 11b Abs. 2b SGB II: p.ausb 'ja' (laut Check), 'nein' (Check: „Nein“ oder Ausbildung nur eines Kindes), '' (unbekannt, z. B. selbst eingetragen)
     const u25 = (p) => p.alter !== '' && p.alter != null && +p.alter < 25;
     const in2b = (p) => u25(p) && p.ausb === 'ja', offen2b = (p) => u25(p) && p.ausb !== 'ja' && p.ausb !== 'nein';
-    const frei2b = (p, b, mit2b) => (mit2b ? Rules.sgb2Freibetrag2b(b > 0 ? b : z(p.netto), mitKindern, mj) : Rules.sgb2Freibetrag(b, mitKindern));
-    let einkommen = 0, einkommen2b = 0, mit2b = false, offenAusb = false; const einkTeile = [];
-    for (const p of ps) {
-      const b = z(p.brutto), n = z(p.netto), s = z(p.sonstiges);
-      let anr = 0, frei = 0, anr2 = 0;
-      if (b > 0 || n > 0) {
-        frei = frei2b(p, b, in2b(p)); anr += Math.max(0, n - frei);
-        anr2 += Math.max(0, n - frei2b(p, b, in2b(p) || offen2b(p)));
-        if (in2b(p)) mit2b = true; if (offen2b(p)) offenAusb = true;
+    // Einkommen in einer Variante: Minijob-Grenze m, offene Personen mit (offenAls2b) oder ohne Abs. 2b
+    const einkVar = (m, offenAls2b) => {
+      let sum = 0; const teile = [];
+      for (const p of ps) {
+        const b = z(p.brutto), n = z(p.netto), s = z(p.sonstiges);
+        let anr = 0, frei = 0;
+        if (b > 0 || n > 0) {
+          const mit = in2b(p) || (offenAls2b && offen2b(p));
+          frei = mit ? Rules.sgb2Freibetrag2b(b > 0 ? b : n, mitKindern, m) : Rules.sgb2Freibetrag(b, mitKindern);
+          anr += Math.max(0, n - frei);
+        }
+        if (s > 0) anr += Math.max(0, s - (p.rolle === 'erw' && !(b > 0) ? 30 : 0));
+        sum += anr; if (b || n || s) teile.push({ rolle: p.rolle, alter: p.alter, freibetrag: c2(frei), anrechenbar: c2(anr) });
       }
-      if (s > 0) { const sa = Math.max(0, s - (p.rolle === 'erw' && !(b > 0) ? 30 : 0)); anr += sa; anr2 += sa; }
-      einkommen += anr; einkommen2b += anr2; if (b || n || s) einkTeile.push({ rolle: p.rolle, alter: p.alter, freibetrag: c2(frei), anrechenbar: c2(anr) });
-    }
-    if (mit2b) hinweise.push(`Person unter 25 in Schule, Studium oder Ausbildung: Vom Lohn bleiben bis ${eur(mj)} frei (§ 11b Abs. 2b SGB II). SoLo rechnet damit.`);
-    // Kindergeld zählt beim Kind (§ 11 Abs. 1 Satz 5) – je Kind unter 25 der volle Betrag. Volljährige Kinder: minus 30 € Versicherungspauschale
-    // (§ 11b Abs. 1 Satz 1 Nr. 3 SGB II i. V. m. § 6 Abs. 1 Nr. 1 Grundsicherungsgeld-V, https://www.gesetze-im-internet.de/algiiv_2008/__6.html,
-    // abgerufen 24.11.2026), einmal je Kind; nicht bei eigenem Erwerbseinkommen (dort steckt sie im Grundfreibetrag, § 11b Abs. 2).
-    // Bei minderjährigen Kindern nur mit eigener Versicherung – nicht gefragt (Hinweis in grenzen).
+      return { e: c2(sum), teile };
+    };
+    const eHi = einkVar(mjVon, false), eLo603 = einkVar(mjVon, true), eLo = einkVar(mjBis, true);
+    const einkommen = eHi.e, einkTeile = eHi.teile;
+    const mit2b = ps.some((p) => in2b(p) && (z(p.brutto) > 0 || z(p.netto) > 0));
+    const offenAusb = eLo603.e < eHi.e - TOL;
+    const mjText = mjVon === mjBis ? eur(mjVon) : `${eur(mjVon)} (ab 2027: ${eur(mjBis)})`;
     const kgVolljaehrig = kinder.filter((k) => +k.alter >= 18 && +k.alter < 25 && !(z(k.brutto) > 0) && !(z(k.netto) > 0)).length;
     // Kindergeld 2027 nur ab 2027 und nach Verkündung (R.estr2027, wie kindergeldFuer in src/rules.js); e.heute: Jahr mit Monatsbruchteil, Standard jetzt
-    const kgJahr = e.heute != null ? +e.heute : new Date().getFullYear() + new Date().getMonth() / 12;
-    const kgJe = R.estr2027 && R.estr2027.verkuendet === true && kgJahr >= 2027 ? R.estr2027.kindergeld : R.kindergeld;
-    const kindergeld = c2(kinder.filter((k) => +k.alter < 25).length * kgJe - kgVolljaehrig * Math.min(R.versPauschale, kgJe));
+    // nach dem Bescheidzeitraum (zeit), Spanne über den Jahreswechsel (s. o.)
+    const kg27 = R.estr2027 && R.estr2027.verkuendet === true ? R.estr2027.kindergeld : R.kindergeld;
+    const [kgVon, kgBis] = SPANNE(R.kindergeld, kg27), kgJe = kgVon;
+    const kgSumme = (je) => c2(kinder.filter((k) => +k.alter < 25).length * je - kgVolljaehrig * Math.min(R.versPauschale, je));
+    const kindergeld = kgSumme(kgVon), kindergeldAlt = kgSumme(kgBis);
 
     const miete = e.miete || {};
     const kduIst = z(miete.tatsaechlich) + z(miete.heizung);
@@ -135,15 +146,24 @@ const BescheidSGB2 = (function () {
     if ((mehrAE || z(b.mehrAE)) && mb(b.mehrAE) != null) add('mehrAE', 'Mehrbedarf für Alleinerziehende', mehrAE, mb(b.mehrAE), 'bedarf', '§ 21 Abs. 3 SGB II', `Als alleinerziehende Person mit ${minderj.length} minderjährigen ${minderj.length === 1 ? 'Kind' : 'Kindern'} steht ein Mehrbedarf von ${eur(mehrAE)} zu. Im Bescheid sind ${eur(z(b.mehrAE))} angesetzt.`);
     if ((mehrSchw || z(b.mehrSchwanger)) && mb(b.mehrSchwanger) != null) add('mehrSchw', 'Mehrbedarf bei Schwangerschaft', mehrSchw, mb(b.mehrSchwanger), 'bedarf', '§ 21 Abs. 2 SGB II', `Ab der 13. Schwangerschaftswoche steht ein Mehrbedarf von 17 % des Regelbedarfs zu (${eur(mehrSchw)}). Im Bescheid sind ${eur(z(b.mehrSchwanger))} angesetzt.`);
     if ((mehrWW || z(b.mehrWW)) && mb(b.mehrWW) != null) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, mb(b.mehrWW), 'bedarf', '§ 21 Abs. 7 SGB II', `Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür steht ein Mehrbedarf von ${eur(mehrWW)} zu. Im Bescheid sind ${eur(z(b.mehrWW))} angesetzt.`);
-    // Ausbildung unbekannt (unter 25 mit Lohn): passt der Bescheid nur zur Rechnung ohne Abs. 2b, ist das „bitte prüfen“ (möglich), kein sicherer Grund
-    if (!leerB(b.einkommen) && offenAusb && c2(einkommen2b) < c2(einkommen) - TOL && z(b.einkommen) > c2(einkommen2b) + TOL && z(b.einkommen) <= c2(einkommen) + TOL) {
-      posten.push({ key: 'einkommen', name: 'Angerechnetes Einkommen', erwartet: c2(einkommen2b), bescheid: z(b.einkommen), diff: c2(z(b.einkommen) - einkommen2b), wirkung: 'pruefen', recht: '§ 11b Abs. 2b SGB II',
-        grund: `Möglicherweise ist zu viel Einkommen angerechnet: Ist die Person unter 25 Jahren in Schule, Studium oder Ausbildung, bleiben vom Lohn bis ${eur(mj)} frei (§ 11b Abs. 2b SGB II). Dann wären höchstens ${eur(einkommen2b)} anzurechnen. Im Bescheid sind ${eur(z(b.einkommen))} angerechnet.`,
-        fragen: ['Ist die Person unter 25 in Schule, Studium, Ausbildung oder Freiwilligendienst? Dann gilt der höhere Freibetrag nach § 11b Abs. 2b SGB II.'] });
-    } else if (!leerB(b.einkommen) && offenAusb && Math.abs(z(b.einkommen) - c2(einkommen2b)) <= TOL) {
-      add('einkommen', 'Angerechnetes Einkommen', einkommen2b, b.einkommen, 'einkommen', '§ 11b Abs. 2b SGB II', ''); // passt zur Rechnung mit Abs. 2b
-    } else if (!leerB(b.einkommen)) add('einkommen', 'Angerechnetes Einkommen', einkommen, b.einkommen, 'einkommen', '§§ 11, 11b SGB II', `Nach Abzug des Erwerbstätigenfreibetrags (${einkTeile.map((t) => eur(t.freibetrag)).join(', ')}) sind höchstens ${eur(einkommen)} anzurechnen. Im Bescheid sind ${eur(z(b.einkommen))} angerechnet.`);
-    if (!leerB(b.kindergeld)) add('kindergeld', 'Angerechnetes Kindergeld', kindergeld, b.kindergeld, 'einkommen', '§ 11 Abs. 1 SGB II', `Kindergeld wird je Kind mit ${eur(kgJe)} angerechnet${kgVolljaehrig ? `, bei volljährigen Kindern abzüglich ${eur(R.versPauschale)} Versicherungspauschale (§ 6 Abs. 1 Nr. 1 Grundsicherungsgeld-V)` : ''}, zusammen ${eur(kindergeld)}. Im Bescheid sind ${eur(z(b.kindergeld))} angerechnet.`);
+    // Einkommen: sicher passend zwischen eLo (Abs. 2b für offene Personen, höhere Minijob-Grenze) und eHi (ohne, kleinere Grenze).
+    // Liegt der Bescheid über der Rechnung mit Abs. 2b für offene Personen (eLo603), ist das nur „bitte prüfen“ mit beiden Werten und Frage.
+    if (!leerB(b.einkommen)) {
+      const ib = z(b.einkommen), satz2b = ' Für Personen unter 25 in Schule, Studium oder Ausbildung bleibt vom Lohn mehr frei (§ 11b Abs. 2b SGB II), sofern die Ausbildung förderungsfähig ist.';
+      if (ib > eHi.e + TOL) posten.push({ key: 'einkommen', name: 'Angerechnetes Einkommen', erwartet: eHi.e, erwartetAlt: eLo.e < eHi.e - TOL ? eLo.e : null, bescheid: ib, diff: c2(ib - eHi.e), wirkung: 'zuWenig', recht: '§§ 11, 11b SGB II',
+        grund: `Nach Abzug des Erwerbstätigenfreibetrags (${einkTeile.map((t) => eur(t.freibetrag)).join(', ')}) sind höchstens ${eur(eHi.e)} anzurechnen.${mit2b ? satz2b : ''} Im Bescheid sind ${eur(ib)} angerechnet.` });
+      else if (ib < eLo.e - TOL) posten.push({ key: 'einkommen', name: 'Angerechnetes Einkommen', erwartet: eLo.e, bescheid: ib, diff: c2(ib - eLo.e), wirkung: 'zuViel', recht: '§§ 11, 11b SGB II', grund: null });
+      else if (offenAusb && ib > eLo603.e + TOL) posten.push({ key: 'einkommen', name: 'Angerechnetes Einkommen', erwartet: eLo603.e, erwartetAlt: eHi.e, bescheid: ib, diff: c2(ib - eLo603.e), wirkung: 'pruefen', recht: '§ 11b Abs. 2b SGB II',
+        grund: `Möglicherweise ist zu viel Einkommen angerechnet: Ist die Person unter 25 Jahren in Schule, Studium oder Ausbildung, bleiben vom Lohn bis ${mjText} frei (§ 11b Abs. 2b SGB II), sofern die Ausbildung förderungsfähig ist. Dann wären höchstens ${eur(eLo603.e)} anzurechnen. Im Bescheid sind ${eur(ib)} angerechnet.`,
+        fragen: ['Ist die Person unter 25 in Schule, Studium, Ausbildung oder Freiwilligendienst? Dann gilt der höhere Freibetrag nach § 11b Abs. 2b SGB II, sofern die Ausbildung förderungsfähig ist.'], frageRs: 'ausb2b' });
+      else posten.push({ key: 'einkommen', name: 'Angerechnetes Einkommen', erwartet: eHi.e, erwartetAlt: eLo.e < eHi.e - TOL ? eLo.e : null, bescheid: ib, diff: c2(ib - eHi.e), wirkung: 'passt', recht: '§§ 11, 11b SGB II', grund: null });
+    }
+    if (!leerB(b.kindergeld)) {
+      const ib = z(b.kindergeld);
+      const kgLo = Math.min(kindergeld, kindergeldAlt), kgHi = Math.max(kindergeld, kindergeldAlt), kgSoll = ib > kgHi ? kgHi : kgLo;
+      if (kgHi - kgLo > TOL && ib >= kgLo - TOL && ib <= kgHi + TOL) posten.push({ key: 'kindergeld', name: 'Angerechnetes Kindergeld', erwartet: kindergeld, erwartetAlt: kindergeldAlt, bescheid: ib, diff: c2(ib - kindergeld), wirkung: 'passt', recht: '§ 11 Abs. 1 SGB II', grund: null });
+      else add('kindergeld', 'Angerechnetes Kindergeld', kgSoll, b.kindergeld, 'einkommen', '§ 11 Abs. 1 SGB II', `Kindergeld wird je Kind mit ${eur(kgJe)} angerechnet${kgVolljaehrig ? `, bei volljährigen Kindern abzüglich ${eur(R.versPauschale)} Versicherungspauschale (§ 6 Abs. 1 Nr. 1 Grundsicherungsgeld-V)` : ''}, zusammen ${eur(kgSoll)}. Im Bescheid sind ${eur(ib)} angerechnet.`);
+    }
     // Unterkunft und Heizung: Kürzung ist nicht automatisch falsch, aber zu prüfen. Eigene Angaben (miete) kommen nie aus dem Bescheid;
     // b.unterkunft / b.heizung = im Bescheid anerkannte Teilbeträge (ohne bzw. nur Heizung), falls dort einzeln ausgewiesen (Prozesstest 13.12.2026).
     // Prüffragen an die Beratung stehen in „fragen“, nie im Grund (der Grund geht in den Widerspruch, Widerspruch.punkteSGB2).
@@ -155,9 +175,13 @@ const BescheidSGB2 = (function () {
       posten.push({ key: 'kdu', name: 'Unterkunft und Heizung', erwartet: c2(kduIst), bescheid: z(b.kdu), diff, wirkung: diff > TOL ? 'pruefen' : 'passt', recht: '§ 22 SGB II', eigen: true,
         grund: diff > TOL ? `Anerkannt sind ${eur(z(b.kdu))}, die tatsächlichen Kosten betragen ${eur(kduIst)}.${teileText(teile)} Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit diese angemessen sind (§ 22 Abs. 1 Satz 1 SGB II).` : null,
         fragen: diff > TOL ? KDU_FRAGEN('§ 22 Abs. 1 SGB II') : null });
-    } else teilPosten(posten, teile, '§ 22 SGB II', KDU_FRAGEN('§ 22 Abs. 1 SGB II'));
+    }
+    // Teilbeträge immer vergleichen, auch neben dem Gesamtbetrag (Fable PR #366); Grund dann nur beim Gesamtbetrag
+    // (mit Gesamtbetrag nur, wenn dieser passt: sonst nennt ihn schon der Posten „Unterkunft und Heizung“, keine doppelte Meldung)
+    if (!kdu || !kdu.gekuerzt && Math.abs(kdu.tatsaechlich - kdu.anerkannt) <= TOL) teilPosten(posten, teile, '§ 22 SGB II', KDU_FRAGEN('§ 22 Abs. 1 SGB II'));
     const bedarf = c2(regel + mehrAE + mehrSchw + mehrWW + (kdu ? kdu.anerkannt : kduIst));
-    const erwartetZahl = c2(Math.max(0, bedarf - einkommen - kindergeld));
+    const kgMax = Math.max(kindergeld, kindergeldAlt), kgMin = Math.min(kindergeld, kindergeldAlt);
+    const erwartetZahl = c2(Math.max(0, bedarf - einkommen - kgMax));
     // Sofortzuschlag (§ 72 Abs. 1 SGB II, Fassung ab 1.7.2026, https://www.buzer.de/72_SGB_II.htm, abgerufen 24.11.2026): 25 € im Monat
     // je Kind, Jugendlichem und jungem Erwachsenen mit Regelbedarfsstufe 3 bis 6, zusätzlich zum Grundsicherungsgeld; auch wenn nur
     // das Kindergeld den Anspruch entfallen lässt (Satz 2 Nr. 2). Kein Einkommen, keine Kürzung der übrigen Posten. Viele Bescheide
@@ -167,9 +191,27 @@ const BescheidSGB2 = (function () {
     const szAnspruch = szKinder > 0 && c2(bedarf - einkommen) > 0;
     const sofortzuschlag = szAnspruch ? c2(szKinder * R.sofortzuschlag) : 0;
     if (b.sofortzuschlag != null && b.sofortzuschlag !== '') add('sofort', 'Sofortzuschlag für Kinder', sofortzuschlag, b.sofortzuschlag, 'bedarf', '§ 72 SGB II', `Für jedes Kind (auch volljährige Kinder unter 25) steht zusätzlich ein Sofortzuschlag von ${eur(R.sofortzuschlag)} im Monat zu, zusammen ${eur(sofortzuschlag)}. Im Bescheid sind ${eur(z(b.sofortzuschlag))} angesetzt.`);
-    const zuWenig = c2(posten.filter((p) => p.wirkung === 'zuWenig').reduce((s, p) => s + p.diff, 0));
+    // Zahlbetrag als eigener Posten (Fable-Prüfung PR #366, ernst, Fehlerart „Ergebnisteil nicht in die Gesamtbewertung übernommen“: vorher nur
+    // eine Zeile in der Profi-Ansicht, Ratsuchende sahen bei 100 € zu wenig „stimmt überein“). Spanne: kleinster Zahlbetrag (höchstes Einkommen,
+    // höheres Kindergeld, ohne Sofortzuschlag) bis größter (Abs. 2b für offene Personen, höhere Minijob-Grenze, mit Sofortzuschlag).
+    if (!leerB(b.zahlbetrag)) {
+      const ib = z(b.zahlbetrag), mitBedarf = (eink, kg) => c2(Math.max(0, bedarf - eink - kg));
+      const zMin = mitBedarf(eHi.e, kgMax), zMax = c2(mitBedarf(eLo.e, kgMin) + sofortzuschlag), zOffen = mitBedarf(eLo603.e, kgMax);
+      const andererGrund = posten.some((p) => p.grund);
+      if (ib < zMin - TOL) posten.push({ key: 'zahlbetrag', name: 'Zahlbetrag im Monat', erwartet: zMin, bescheid: ib, diff: c2(zMin - ib), wirkung: 'zuWenig', recht: '§§ 19, 20, 22 SGB II',
+        grund: andererGrund ? null : `Nach der Rechnung (Bedarf ${eur(bedarf)} abzüglich anzurechnendes Einkommen und Kindergeld) stehen mindestens ${eur(zMin)} im Monat zu. Bewilligt sind ${eur(ib)}.` });
+      else if (ib > zMax + TOL) posten.push({ key: 'zahlbetrag', name: 'Zahlbetrag im Monat', erwartet: zMax, bescheid: ib, diff: c2(zMax - ib), wirkung: 'zuViel', recht: '§§ 19, 20, 22 SGB II', grund: null });
+      else if (offenAusb && ib < zOffen - TOL) posten.push({ key: 'zahlbetrag', name: 'Zahlbetrag im Monat', erwartet: zOffen, erwartetAlt: zMin, bescheid: ib, diff: c2(zOffen - ib), wirkung: 'pruefen', recht: '§ 11b Abs. 2b SGB II',
+        grund: andererGrund ? null : `Möglicherweise ist der Zahlbetrag zu niedrig: Ist die Person unter 25 Jahren in Schule, Studium oder Ausbildung, bleiben vom Lohn bis ${mjText} frei (§ 11b Abs. 2b SGB II), sofern die Ausbildung förderungsfähig ist. Dann stünden ${eur(zOffen)} im Monat zu. Bewilligt sind ${eur(ib)}.`,
+        fragen: ['Ist die Person unter 25 in Schule, Studium, Ausbildung oder Freiwilligendienst? Dann gilt der höhere Freibetrag nach § 11b Abs. 2b SGB II, sofern die Ausbildung förderungsfähig ist.'], frageRs: 'ausb2b' });
+      else posten.push({ key: 'zahlbetrag', name: 'Zahlbetrag im Monat', erwartet: zMin, bescheid: ib, diff: c2(zMin - ib), wirkung: 'passt', recht: '§§ 19, 20, 22 SGB II', grund: null });
+    }
+    // Zu wenig im Monat: mit Zahlbetrag dessen Unterschied (das Geld, das fehlt), sonst die Summe der Posten
+    const zp = posten.find((p) => p.key === 'zahlbetrag');
+    const zuWenig = zp && zp.wirkung === 'zuWenig' ? zp.diff : c2(posten.filter((p) => p.wirkung === 'zuWenig' && p.key !== 'zahlbetrag').reduce((s, p) => s + p.diff, 0));
     const res = { posten, kdu, hinweise, erwartet: { regel, mehrAE, mehrSchw: c2(mehrSchw), mehrWW: c2(mehrWW), einkommen: c2(einkommen), kindergeld, bedarf, zahlbetrag: erwartetZahl, sofortzuschlag, zahlbetragMitSofortzuschlag: c2(erwartetZahl + sofortzuschlag) },
-      zuWenigImMonat: zuWenig, gruende: posten.filter((p) => p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') };
+      zuWenigImMonat: zuWenig, gruende: posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && p.grund),
+      mit2b, minijob: mjVon, minijobBis: mjBis };
     // Zahlbetrag mit oder ohne Sofortzuschlag: Passt der Bescheid zu einer der beiden Varianten, gilt er als richtig. Sonst wird vorsichtig
     // ohne Sofortzuschlag verglichen (er kann gesondert ausgezahlt sein) und sofortzuschlagMoeglich nennt den Betrag, der dazukommen kann.
     if (b.zahlbetrag != null && b.zahlbetrag !== '') {

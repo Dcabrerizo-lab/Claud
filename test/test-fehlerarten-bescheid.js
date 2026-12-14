@@ -10,6 +10,15 @@
 //                      Grundsicherungsgeld; jede weitere Angabe des Checks (Unterhalt/Waisenrente/Einkommen der Kinder, Kapitalerträge, gezahlter
 //                      Unterhalt, Zusatzrente, Eltern unter 25 in Ausbildung beim Kinderzuschlag) in jeder Prüfung: übernommen oder „nicht geprüft: …“,
 //                      nie still ein Betrag; junge Erwachsene zählen mit. Gegenproben ohne diese Angaben.
+//  Fable-Prüfung PR #366:
+//  [fa-jahreswechsel]  Fehlerart „Wert nach heute statt nach Bescheidzeitraum“: alle vier Prüfungen liefern für denselben Bescheid am 10.12.2026 und am
+//                      10.06.2027 dasselbe; Minijob-Grenze/Kindergeld nach dem Datum des Bescheids (Spanne über den Jahreswechsel), Datum aus der Oberfläche.
+//  [fa-gesamtbewertung] Fehlerart „Ergebnisteil nicht in die Gesamtbewertung übernommen“: jedes Bescheid-Feld jeder Prüfung, falsch eingetragen, ergibt
+//                      eine Abweichung (nie „stimmt überein“); Zahlbetrag 100 € zu niedrig in der Ansicht für Ratsuchende.
+//  [fa-ausb-nein]      Check-Antwort „Nein“ zählt als nein; „bitte prüfen“ zeigt beide Werte („… oder …“) und die Frage, auch für Ratsuchende.
+//  [fa-waisen]         Wohngeld: Waisenrente als eigene Art (0 %, 10 % passt), Hinweis.
+//  [fa-abzug-person]   Wohngeld: Pauschalabzug je Person – Lohn und Rente einer Person teilen sich den Abzug (10 % bis 30 % passt).
+//  [fa-texte-sprachen] Neue Texte der Bescheid-Prüfung in Deutsch, Einfacher Sprache, 12 Sprachen und Sie-Form; Anzeige auf Englisch.
 //  [fa-wsb-abschnitt]  F6: Widerspruchsbescheid – Abschnitt „Widerspruch vorbereiten“ ganz weg (nur Datum und Klagefrist bleiben); normaler
 //                      Bescheid danach → Abschnitt wieder da.
 // Aufruf: UMFANG=start node scripts/build.js && node test/test-fehlerarten-bescheid.js
@@ -104,6 +113,8 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
   { const A = await neu('wg'); A.setze('wg-kalt', 600); const e = A.txt('wg-erg');
     check('[fa-leer-betrag] Wohngeld: nur Miete → kein Betrag', !BETRAG.test(e) && /Mietenstufe/.test(e) && /Einkommen im Haushalt/.test(e), e.slice(0, 300));
     check('[fa-leer-betrag] Wohngeld: Mietenstufe ohne Check nicht vorbelegt', A.$('wg-stufe').value === '', A.$('wg-stufe').value); }
+  { const A = await neu('wg'); await AUFBAU.wg.voll(A); A.setze('wg-n', 0); const e = A.txt('wg-erg');
+    check('[fa-leer-betrag] Wohngeld: Personen 0 → nicht still 1, „Es fehlen noch: Personen im Haushalt“', !BETRAG.test(e) && /Personen im Haushalt/.test(e), e.slice(0, 300)); }
   // „kein Einkommen“ ausdrücklich: Art „nur Unterhalt / kein Einkommen“ zählt als Angabe
   { const A = await neu('wg'); A.setze('wg-n', 1); A.setze('wg-kalt', 500); A.setze('wg-stufe', '2'); A.setzeEl(wgZ(A).querySelector('select'), 'ohne'); const e = A.txt('wg-erg');
     check('[fa-leer-betrag] Wohngeld: „kein Einkommen“ gewählt → Ergebnis', BETRAG.test(e) && !/Es fehlen noch/.test(e), e.slice(0, 300)); }
@@ -245,8 +256,9 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
   // Weitere Angaben des Checks: je Prüfung übernommen oder „nicht geprüft: …“ (kein Betrag, bis der Haken gesetzt ist)
   const HHK = { adults: 1, kids: 1, kidsU6: 1, kids14: 0, kidsAlter: true, miete: 800, heizkosten: 100, mietstufe: '3', vermoegen: 500, gebJahr: 1985, plz: '90419', ek1Art: 'lohn', ek1Brutto: 2000, ek1Netto: 1500 };
   const WEITERE = [
-    ['Unterhalt der Kinder', { unterhalt: 300 }, ['jc', 'fk']],
-    ['Waisenrente', { waisen: 200 }, ['jc', 'wg', 'fk']],
+    ['Unterhalt der Kinder, ein Kind (übernommen)', { unterhalt: 300 }, []],
+    ['Unterhalt der Kinder, zwei Kinder', { unterhalt: 300, kids: 2, kidsU6: 2 }, ['jc', 'fk']],
+    ['Waisenrente', { waisen: 200 }, ['jc', 'fk']],
     ['Einkommen der Kinder', { kindEink: 400 }, ['jc', 'wg', 'fk']],
     ['gezahlter Unterhalt', { uzBetrag: 150, uzAn: 'k1' }, ['jc', 'wg', 'fk']],
     ['Kapitalerträge', { kapErtrag: 1200 }, ['jc', 'sa', 'wg', 'fk']],
@@ -267,6 +279,15 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
       check(`[fa-einkommensart] ${name} → ${NAME[art]}: keine Skriptfehler`, !A.errors.length, A.errors);
     }
   }
+  { // Unterhalt bei genau einem Kind in dessen Zeile (Kinderzuschlag, Grundsicherungsgeld; Fable PR #366)
+    const A = starte(html); await warte(30); A.w.__solo.set(Object.assign({}, HHK, { unterhalt: 300 })); A.oeffne('fk'); await warte(10);
+    check('[fa-einkommensart] Kinderzuschlag: Unterhalt bei einem Kind in der Kind-Zeile', A.$('kz-kinder').children[0].querySelectorAll('input')[1].value === '300', A.$('kz-kinder').children[0].querySelectorAll('input')[1].value);
+    const B = starte(html); await warte(30); B.w.__solo.set(Object.assign({}, HHK, { unterhalt: 300 })); B.oeffne('jc'); await warte(10);
+    const kz = [...B.$('bs-personen').children].find((tr) => tr.dataset.rolle === 'kind');
+    check('[fa-einkommensart] Grundsicherungsgeld: Unterhalt bei einem Kind als anderes Einkommen des Kindes', kz && kz.querySelectorAll('input')[3].value === '300');
+    const C = starte(html); await warte(30); C.w.__solo.set(Object.assign({}, HHK, { adults: 2, ek2Art: 'lohn', ek2Brutto: 1000, ek2Netto: 780 })); C.oeffne('fk'); await warte(10);
+    check('[fa-einkommensart] Kinderzuschlag: zweiter Elternteil mit Lohn → Hinweis § 11b Abs. 2b (nicht gefragt), kein Haken nötig', /zweite Elternteil unter 25/.test(C.txt('kz-erg')) && !C.$('kz-ungepr-ok'), C.txt('kz-erg').slice(0, 300));
+  }
   { // Unterhalt der Kinder im Wohngeld übernommen (Zeile ohne Pauschalabzug)
     const A = starte(html); await warte(30); A.w.__solo.set(Object.assign({}, HHK, { unterhalt: 300 })); A.oeffne('wg'); await warte(10);
     check('[fa-einkommensart] Wohngeld: Unterhalt der Kinder als Zeile übernommen', [...A.$('wg-mitglieder').children].some((tr) => tr.querySelectorAll('input')[1].value === '300'));
@@ -278,6 +299,147 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     check('[fa-leer-betrag] Wohngeld: Personenzahl aus dem Check übernommen (vorher fest 1)', C.$('wg-n').value === '2', C.$('wg-n').value);
     const B = starte(html); await warte(30); B.w.__solo.set(Object.assign({}, HHK, { young: 1 })); B.oeffne('jc'); await warte(10);
     check('[fa-einkommensart] Grundsicherungsgeld: junger Erwachsener als Zeile, Alter wird erfragt', B.$('bs-personen').children.length === 3 && /Alter jedes Kindes/.test(B.txt('bs-erg')), [B.$('bs-personen').children.length, B.txt('bs-erg').slice(0, 200)]);
+  }
+
+  // ===================== Fable PR #366 =====================
+  // Prüftag festlegen (Date im Fenster ersetzen), dann fn ausführen
+  const amTag = (A, iso, fn) => {
+    const D = A.w.Date, t = new D(iso + 'T12:00:00Z').getTime();
+    class F extends D { constructor(...a) { if (a.length) super(...a); else super(t); } static now() { return t; } }
+    A.w.Date = F; try { return fn(); } finally { A.w.Date = D; }
+  };
+  // [fa-jahreswechsel] alle vier Prüfungen: gleicher Bescheid, Prüftag 2026 und 2027 → gleiches Ergebnis
+  {
+    const A = await neu('jc'); const RU = A.w.eval('Rules'), RR = RU.RULES;
+    const S = A.w.eval('BescheidSGB2'), G = A.w.eval('BescheidGSA'), W = A.w.eval('BescheidWG'), K = A.w.eval('BescheidKiZ');
+    const kurzR = (r) => JSON.stringify((r.posten || []).map((p) => [p.key, p.wirkung, p.erwartet, p.erwartetAlt || null]));
+    const F = {
+      sgb2: (datum) => S.pruefe({ datum, personen: [{ rolle: 'erw', alter: 20, ausb: 'ja', brutto: 1000, netto: 800 }, { rolle: 'kind', alter: 5 }], miete: { tatsaechlich: 500, heizung: 60 }, bescheid: { regel: RR.regelbedarf.alleinstehend, einkommen: 53, kindergeld: RR.kindergeld, zahlbetrag: 900 } }, RU),
+      gsa: () => G.pruefe({ personen: [{ renteNetto: 900, renteBrutto: 1000, lohnNetto: 300 }], miete: { tatsaechlich: 400, heizung: 60 }, bescheid: { regel: RR.regelbedarf.alleinstehend, einkommen: 1110, zahlbetrag: 300 } }, RU),
+      wg: () => W.pruefe({ personen: 2, stufe: 3, bruttokalt: 600, mitglieder: [{ art: 'lohn', brutto: 620, abzug: 0, abzugOffen: true, minijob: true }], bescheid: { einkommen: 500, wohngeld: 300 } }, RU),
+      kiz: (datum) => K.pruefe({ datum, eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 16, eigenes: 620 }], wohnkosten: 900, bescheid: { einkommen: 1022, kiz: 250 } }, RU)
+    };
+    for (const [name, f] of Object.entries(F)) for (const datum of ['2026-03-15', '2026-11-20', '2027-03-15']) {
+      const a = kurzR(amTag(A, '2026-12-10', () => f(datum))), b = kurzR(amTag(A, '2027-06-10', () => f(datum)));
+      check(`[fa-jahreswechsel] ${name}: Bescheid vom ${datum} – Ergebnis am 10.12.2026 und am 10.06.2027 gleich`, a === b, [a, b]);
+    }
+    // Grundsicherungsgeld Azubi 1.000/800: 2026er Bescheid (Grenze 603 €, 53 € anzurechnen) bleibt 2027 „passt“; 2027er Bescheid mit 633 € (23 €)
+    const f603 = RU.sgb2Freibetrag2b(1000, false, RR.minijob), f633 = RU.sgb2Freibetrag2b(1000, false, RR.minijob2027);
+    const ein = (datum, eink, heute) => amTag(A, heute, () => S.pruefe({ datum, personen: [{ rolle: 'erw', alter: 20, ausb: 'ja', brutto: 1000, netto: 800 }], miete: { tatsaechlich: 400, heizung: 50 }, bescheid: { regel: RR.regelbedarf.alleinstehend, einkommen: eink } }, RU).posten.find((p) => p.key === 'einkommen'));
+    check('[fa-jahreswechsel] Bescheid Januar 2026 (603 €), geprüft 2027: passt (Fund Fable: vorher „höchstens 23 €“)', ein('2026-01-10', 800 - f603, '2027-02-01').wirkung === 'passt', ein('2026-01-10', 800 - f603, '2027-02-01'));
+    check('[fa-jahreswechsel] Bescheid Januar 2026: Bescheid mit 633 € (2027er Wert) ist zu wenig angerechnet (zu viel Geld, keine Entwarnung als Grund)', ein('2026-01-10', 800 - f633, '2027-02-01').wirkung === 'zuViel');
+    check('[fa-jahreswechsel] Bescheid März 2027 (633 €), geprüft 2026: passt', ein('2027-03-01', 800 - f633, '2026-12-10').wirkung === 'passt');
+    check('[fa-jahreswechsel] Bescheid März 2027: Rechnung mit 603 € ist dann „zu wenig“ mit Grund', ein('2027-03-01', 800 - f603, '2026-12-10').wirkung === 'zuWenig');
+    check('[fa-jahreswechsel] Bescheid Juni 2026 (Monate 2026 und 2027): 603 € und 633 € passen', ein('2026-06-01', 800 - f603, '2027-02-01').wirkung === 'passt' && ein('2026-06-01', 800 - f633, '2026-07-01').wirkung === 'passt');
+    // Kindergeld: Wert nach dem Bescheidzeitraum (2027er Wert nur, wenn verkündet; hier für den Test eingeschaltet)
+    const RUk = Object.assign({}, RU, { RULES: Object.assign({}, RR, { estr2027: Object.assign({}, RR.estr2027, { verkuendet: true }) }) });
+    const kg = (datum, heute, wert) => amTag(A, heute, () => S.pruefe({ datum, personen: [{ rolle: 'erw', alter: 40 }, { rolle: 'kind', alter: 5 }], miete: { tatsaechlich: 400, heizung: 50 }, bescheid: { regel: RR.regelbedarf.alleinstehend, kindergeld: wert } }, RUk).posten.find((p) => p.key === 'kindergeld'));
+    check('[fa-jahreswechsel] Kindergeld 2026er Bescheid, geprüft 2027 (2027er Wert verkündet): 2026er Betrag passt', kg('2026-01-10', '2027-03-01', RR.kindergeld).wirkung === 'passt', kg('2026-01-10', '2027-03-01', RR.kindergeld));
+    check('[fa-jahreswechsel] Kindergeld 2027er Bescheid, geprüft 2026: 2027er Betrag passt', kg('2027-03-10', '2026-12-10', RR.estr2027.kindergeld).wirkung === 'passt');
+    // Datum kommt aus der Oberfläche (bs-datum)
+    const B = starte(html); await warte(30); B.w.__solo.set(Object.assign({}, AZ, { ek1Brutto: 1000, ek1Netto: 800 })); B.oeffne('jc'); await warte(10);
+    B.setze('bs-b-regel', RR.regelbedarf.alleinstehend); B.setze('bs-b-eink', Math.round((800 - f603) * 100) / 100);
+    B.setze('bs-datum', '2027-03-01');
+    check('[fa-jahreswechsel] Oberfläche: Datum 03/2027, Bescheid mit 603 € → weicht ab (Datum wird verwendet)', /weicht/.test(B.txt('bs-erg')), B.txt('bs-erg').slice(0, 300));
+    B.setze('bs-datum', '2026-02-01');
+    check('[fa-jahreswechsel] Oberfläche: Datum 02/2026 → stimmt', STIMMT.test(B.txt('bs-erg')), B.txt('bs-erg').slice(0, 300));
+    // Quelltext: keine Bescheid-Prüfung entscheidet einen Jahreswert nach new Date() ohne Bescheiddatum
+    const quelle = (f) => fs.readFileSync(path.join(__dirname, '..', 'erweiterungen', f), 'utf8');
+    ['bescheid-sgb2.js', 'bescheid-gsa.js', 'bescheid-wg.js', 'bescheid-kiz.js'].forEach((f) => {
+      const q = quelle(f), stellen = (q.match(/new Date\(\)/g) || []).length, mitDatum = (q.match(/\.datum\b/g) || []).length;
+      check(`[fa-jahreswechsel] ${f}: Jahreswerte (minijob2027, estr2027) nur mit Bescheiddatum`, !/minijob2027|estr2027/.test(q) || (mitDatum > 0 && stellen <= 1), [stellen, mitDatum]);
+    });
+    const vq = fs.readFileSync(path.join(__dirname, '..', 'erweiterungen', 'vorschau.js'), 'utf8');
+    check('[fa-jahreswechsel] vorschau.js: Minijob-Grenze der Vorbelegung nach dem Datum des Bescheids', !/new Date\(\)\.getFullYear\(\) >= 2027/.test(vq) && /jahrB >= 2027/.test(vq));
+  }
+  // [fa-gesamtbewertung] jedes Bescheid-Feld jeder Prüfung geht in die Bewertung ein
+  {
+    const A = await neu('jc'); const RU = A.w.eval('Rules');
+    const S = A.w.eval('BescheidSGB2'), G = A.w.eval('BescheidGSA'), W = A.w.eval('BescheidWG'), K = A.w.eval('BescheidKiZ');
+    const abw = (r) => r.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel' || p.wirkung === 'pruefen');
+    const FAELLE = [
+      ['Grundsicherungsgeld', (b) => S.pruefe({ datum: '2026-05-01', warmwasserDezentral: true, personen: [{ rolle: 'erw', alter: 35, brutto: 900, netto: 700, schwanger: true }, { rolle: 'kind', alter: 4 }], miete: { tatsaechlich: 600, heizung: 80 }, bescheid: b }, RU),
+        (r) => ({ regel: r.erwartet.regel, mehrAE: r.erwartet.mehrAE, mehrSchwanger: r.erwartet.mehrSchw, mehrWW: r.erwartet.mehrWW, kdu: 680, unterkunft: 600, heizung: 80, einkommen: r.erwartet.einkommen, kindergeld: r.erwartet.kindergeld, zahlbetrag: r.erwartet.zahlbetrag, sofortzuschlag: r.erwartet.sofortzuschlag })],
+      ['Grundsicherung im Alter', (b) => G.pruefe({ warmwasserDezentral: true, personen: [{ renteNetto: 700, mzG: true }], miete: { tatsaechlich: 450, heizung: 70 }, bescheid: b }, RU),
+        (r) => ({ regel: r.erwartet.regel, mehrG: r.erwartet.mehrG, mehrWW: r.erwartet.mehrWW, kdu: 520, unterkunft: 450, heizung: 70, einkommen: r.erwartet.einkommen, zahlbetrag: r.erwartet.zahlbetrag })],
+      ['Wohngeld', (b) => W.pruefe({ personen: 2, stufe: 3, bruttokalt: 650, mitglieder: [{ art: 'lohn', brutto: 1600, abzug: 30 }], bescheid: b }, RU),
+        (r) => ({ miete: r.rechnung.miete, einkommen: r.rechnung.einkommen, wohngeld: r.rechnung.wohngeld, bruttokalt: 650 })],
+      ['Kinderzuschlag', (b) => K.pruefe({ datum: '2026-05-01', eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 5 }], wohnkosten: 900, bescheid: b }, RU),
+        (r) => ({ bedarf: r.rechnung.bedarf, einkommen: r.rechnung.einkEltern, kiz: r.rechnung.kiz, wohnkosten: 900 })]
+    ];
+    for (const [name, pr, soll] of FAELLE) {
+      const r0 = pr({}), b0 = soll(r0), r1 = pr(b0);
+      check(`[fa-gesamtbewertung] ${name}: korrekter Bescheid (alle Felder) → keine Abweichung`, !abw(r1), r1.posten.filter((p) => p.wirkung !== 'passt').map((p) => [p.key, p.wirkung, p.erwartet, p.bescheid]));
+      for (const k of Object.keys(b0)) for (const d of [-150, 150]) {
+        const b = Object.assign({}, b0, { [k]: Math.max(0, +b0[k] + d) });
+        if (+b[k] === +b0[k]) continue;
+        const r = pr(b);
+        check(`[fa-gesamtbewertung] ${name}: Feld „${k}“ um ${d} € falsch → Abweichung (geht in die Bewertung ein)`, abw(r), r.posten.map((p) => [p.key, p.wirkung]));
+      }
+    }
+    // Ansicht für Ratsuchende: Zahlbetrag 100 € zu niedrig (Fund Fable, ernst 3)
+    const B = starte(html); await warte(30); B.w.__solo.set({ adults: 1, kids: 0, kidsU6: 0, miete: 500, heizkosten: 60, mietstufe: '3', vermoegen: 100, plz: '90419', ek1Art: 'lohn', ek1Brutto: 500, ek1Netto: 420, gebJahr: 1985 }); B.oeffne('jc'); await warte(10);
+    const rb = B.w.eval('Rules').RULES.regelbedarf.alleinstehend;
+    B.setze('bs-b-regel', rb); B.setze('bs-b-kdu', 560); B.setze('bs-b-zahl', rb + 560 - 240 - 100);
+    const e = B.txt('bs-erg');
+    check('[fa-gesamtbewertung] Ratsuchende: Zahlbetrag 100 € zu niedrig → weicht ab (vorher „stimmt überein“)', /weicht/.test(e) && /Zahlbetrag/.test(e) && !STIMMT.test(e), e.slice(0, 400));
+    B.setze('bs-b-zahl', rb + 560 - 240);
+    check('[fa-gesamtbewertung] Gegenprobe: richtiger Zahlbetrag → stimmt', STIMMT.test(B.txt('bs-erg')), B.txt('bs-erg').slice(0, 300));
+  }
+  // [fa-ausb-nein] „Nein“ zählt als nein; „bitte prüfen“ mit beiden Werten und Frage für Ratsuchende
+  {
+    const A = await jcFall(Object.assign({}, AZ, { ausbildung: '', babBetrieb: false, gebJahr: 2004 }), 240);
+    check('[fa-ausb-nein] Check „Nein“ (unter 25): Zeile „nein“, normaler Freibetrag stimmt', A.$('bs-personen').children[0].dataset.ausb === 'nein' && STIMMT.test(A.txt('bs-erg')), A.txt('bs-erg').slice(0, 300));
+    const B = await jcFall(Object.assign({}, AZ, { ausbildung: 'kind', gebJahr: 2004 }), 240);
+    check('[fa-ausb-nein] Check „ein Kind in Ausbildung“: Person 1 nicht in Ausbildung', B.$('bs-personen').children[0].dataset.ausb === 'nein' && STIMMT.test(B.txt('bs-erg')));
+    const C = await neu('jc'); C.$('bs-personen').replaceChildren(); C.klick(C.$('bs-erw')); await warte(5);
+    const i = C.$('bs-personen').lastElementChild.querySelectorAll('input'); C.setzeEl(i[0], 21); C.setzeEl(i[1], 500); C.setzeEl(i[2], 420);
+    C.setze('bs-b-regel', R(C).RULES.regelbedarf.alleinstehend); C.setze('bs-b-eink', 240);
+    const e = C.txt('bs-erg');
+    check('[fa-ausb-nein] Ausbildung unbekannt: Ratsuchende sehen beide Werte („0,00 € oder 240,00 €“) und die Frage', /0,00 € oder 240,00 €/.test(e) && /Bist du unter 25/.test(e) && !STIMMT.test(e), e.slice(0, 500));
+  }
+  // [fa-waisen] Wohngeld: Waisenrente eigene Art, 0 % (10 % passt)
+  {
+    const F = await wgFall({ kids: 1, kidsU6: 1, kidsAlter: true, ek1Art: 'lohn', ek1Brutto: 1500, ek1Netto: 1150, waisen: 200 });
+    const zw = F.zeilen.find((z) => z.art === 'waisen');
+    check('[fa-waisen] Waisenrente aus dem Check als Zeile „Waisenrente“, 0 % offen, Hinweis', !!zw && zw.abzug === 0 && zw.offen && vis(F.A.$('wg-waisen-hinweis')), F.zeilen);
+    const amtW = (abW) => {
+      const e = { personen: +F.A.$('wg-n').value, stufe: 3, alleinerziehend: F.A.$('wg-ae').checked, bruttokalt: +F.A.$('wg-kalt').value, mitglieder: F.zeilen.map((z) => ({ art: z.art, brutto: z.brutto, abzug: z.art === 'waisen' ? abW : 20 })) };
+      const r = F.A.w.eval('BescheidWG').rechne(e, R(F.A)); F.A.setze('wg-b-miete', r.miete); F.A.setze('wg-b-eink', r.einkommen); F.A.setze('wg-b-wg', r.wohngeld); return F.A.txt('wg-erg');
+    };
+    check('[fa-waisen] korrekter Bescheid, Waisenrente 0 % → stimmt (vorher „weicht ab“)', STIMMT.test(amtW(0)), amtW(0).slice(0, 300));
+    check('[fa-waisen] Bescheid, Waisenrente 10 % → stimmt (möglich)', STIMMT.test(amtW(10)));
+    const A = await neu('wg'); const tr = wgZ(A); A.setzeEl(tr.querySelector('select'), 'waisen');
+    check('[fa-waisen] Art „Waisenrente“ von Hand: 0 % offen', tr.querySelectorAll('select')[1].value === '0' && tr.dataset.abzugOffen === '1');
+  }
+  // [fa-abzug-person] Lohn und Rente derselben Person teilen sich den Abzug
+  {
+    const F = await wgFall({ ek1Art: 'lohn', ek1Brutto: 1200, ek1Netto: 950, ek1bArt: 'rente', ek1bBetrag: 400, gebJahr: 1958 });
+    const trs = [...F.A.$('wg-mitglieder').children];
+    const rente = trs.find((tr) => tr.querySelector('select').value === 'rente'); if (rente) F.A.setzeEl(rente.querySelector('input'), 420);
+    const z = [...F.A.$('wg-mitglieder').children].map((tr) => ({ art: tr.querySelector('select').value, abzug: +tr.querySelectorAll('select')[1].value, bis: tr.dataset.abzugBis, brutto: +tr.querySelector('input').value }));
+    check('[fa-abzug-person] Lohn und Rente einer Person: beide 10 %, bis 30 % offen, Hinweis', z.length === 2 && z.every((x) => x.abzug === 10 && x.bis === '30') && vis(F.A.$('wg-person-hinweis')), z);
+    const amtP = (ab) => { const e = { personen: 1, stufe: 3, bruttokalt: +F.A.$('wg-kalt').value, mitglieder: z.map((x) => ({ art: x.art, brutto: x.brutto, abzug: ab })) }; const r = F.A.w.eval('BescheidWG').rechne(e, R(F.A)); F.A.setze('wg-b-miete', r.miete); F.A.setze('wg-b-eink', r.einkommen); F.A.setze('wg-b-wg', r.wohngeld); return F.A.txt('wg-erg'); };
+    for (const ab of [10, 20, 30]) check(`[fa-abzug-person] Bescheid mit ${ab} % auf beide Einkommen → stimmt`, STIMMT.test(amtP(ab)), amtP(ab).slice(0, 300));
+    check('[fa-abzug-person] Gegenprobe 0 % → weicht ab', /weicht/.test(amtP(0)));
+  }
+  // [fa-texte-sprachen] neue Texte in allen Sprachen, Einfach und Sie
+  {
+    const L = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', f), 'utf8'));
+    const vq = fs.readFileSync(path.join(__dirname, '..', 'erweiterungen', 'vorschau.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'erweiterungen', 'vorschau.html'), 'utf8');
+    const KEYS = [...new Set((vq.match(/'pb\.(?:ug|f|frage|bs\.2b|wg\.(?:lohn|rente|waisen|person)\.h)[\w.]*'|"pb\.(?:wg\.(?:lohn|rente|waisen|person)\.h)"/g) || []).map((k) => k.slice(1, -1)))].filter((k) => !/\.$/.test(k));
+    check('[fa-texte-sprachen] Schlüssel gefunden', KEYS.length >= 25, KEYS);
+    const de = L('zusatz/de.json'), ein = L('einfach/zusatz.json'), ph = (x) => (String(x).match(/\{\w+\}/g) || []).sort().join();
+    KEYS.forEach((k) => check('[fa-texte-sprachen] Deutsch und Einfach: ' + k, typeof de[k] === 'string' && typeof ein[k] === 'string' && ph(de[k]) === ph(ein[k]), [de[k], ein[k]]));
+    ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'].forEach((l) => { const o = L('zusatz/' + l + '.json');
+      KEYS.forEach((k) => check(`[fa-texte-sprachen] ${l}: ${k} übersetzt, Platzhalter gleich`, typeof o[k] === 'string' && o[k] !== de[k] && ph(o[k]) === ph(de[k]), o[k])); });
+    const DU = { de: /\b(du|dein\w*|dich|dir)\b/i, einfach: /\b(du|dein\w*|dich|dir|trag|wähle|vergleiche)\b/i };
+    for (const [l, re] of Object.entries(DU)) { const sie = L('sie/' + l + '.json'), basis = l === 'de' ? de : ein;
+      KEYS.filter((k) => re.test(basis[k])).forEach((k) => check(`[fa-texte-sprachen] Sie-Form ${l}: ${k}`, typeof sie[k] === 'string' && !re.test(sie[k]), sie[k])); }
+    // Anzeige auf Englisch
+    const A = starte(html); await warte(30); A.w.__solo.lang('en'); await warte(20); A.oeffne('wg'); await warte(10);
+    const e = A.txt('wg-erg');
+    check('[fa-texte-sprachen] Englisch: „Still missing:“ und Mietenstufe-Text übersetzt', /Still missing:/.test(e) && /Rent level/.test(e) && !/Es fehlen noch/.test(e), e.slice(0, 300));
   }
 
   // ===================== [fa-wsb-abschnitt] F6 =====================

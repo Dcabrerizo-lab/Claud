@@ -696,5 +696,20 @@
   "pb.eigen.t": "Kendi bilginiz ile karardaki tutar farklı. Belgelerinizi danışma merkezine götürün, örneğin kira sözleşmesini ve ısınma gideri hesabını.",
   "fri.eigen.vergangen": "Bu gün geçti. Lütfen tarihi kontrol edin.",
   "pp.hk.pruefen": "Lütfen kontrol edin",
-  "pp.hk.unsicherOhne": "Kesin okunamadı. Lütfen mektuba bakın ve değeri kendiniz girin."
+  "pp.hk.unsicherOhne": "Kesin okunamadı. Lütfen mektuba bakın ve değeri kendiniz girin.",
+  "pb.frage.ausb2b": "Şuna bağlı: 25 yaşından küçük müsünüz ve okula mı gidiyorsunuz, üniversitede mi okuyorsunuz ya da meslek eğitimi mi alıyorsunuz? O zaman eğitim desteklenebilirse ücretin daha büyük kısmı muaf kalır.",
+  "pb.ug.unt": "Check'inizden çocukların nafakası veya nafaka avansı (Unterhaltsvorschuss) (ayda {wert}), lütfen {wo}",
+  "pb.ug.waisen": "Check'inizden çocukların yetim aylığı (ayda {wert}), lütfen {wo}",
+  "pb.ug.kindEink": "Check'inizden çocukların kendi geliri (ayda {wert}), lütfen {wo}",
+  "pb.ug.uz": "Ödediğiniz nafaka (ayda {wert}): Düşülüp düşülmediğini SoLo burada hesaplamaz",
+  "pb.ug.kap": "Check'inizden sermaye gelirleri (yılda {wert}): Kararın bunları nasıl saydığını SoLo burada hesaplamaz",
+  "pb.ug.zus": "Check'inizden işyeri emekli aylığı, Riester emekli aylığı veya özel emekli aylığı (ayda {wert}, emekli aylığına dahil), lütfen yukarıda ayrı girin (kişi {n})",
+  "pb.ug.wo.bs": "çocuğun satırına girin (diğer gelir veya ücret)",
+  "pb.ug.wo.kz": "çocuğun satırına girin (nafaka veya kendi geliri)",
+  "pb.ug.wo.wg": "ayrı bir satır olarak girin (brüt tutarla ücret)",
+  "pb.f.einkBs": "Kişilerin geliri (kimsenin geliri yoksa 0 girin)",
+  "pb.f.einkWg": "Hanedeki gelir (kimsenin geliri yoksa „sadece nafaka / gelir yok“ seçin)",
+  "pb.wg.lohn.h": "Ücret: SoLo ücret vergisi ödeyip ödemediğinizi bilmiyor. Konut yardımı dairesi (Wohngeldstelle) vergiler için %10’u yalnızca muhtemelen vergi ödüyorsanız düşer (§ 16 WoGG). SoLo %20 ile hesaplar (sağlık, bakım ve emeklilik sigortası) ve %30’u da uygun kabul eder. Lütfen kararla karşılaştırın.",
+  "pb.wg.waisen.h": "Yetim aylığı: Çocuklar çoğunlukla aile sigortasından yararlanır ve prim ödemez. SoLo %0 ile hesaplar ve %10’u da uygun kabul eder. Lütfen kararla karşılaştırın.",
+  "pb.wg.rente.h": "Emekli aylığı: SoLo vergi ödeyip ödemediğinizi bilmiyor. SoLo %10 ile hesaplar (sağlık ve bakım sigortası) ve %20’yi de uygun kabul eder. Lütfen kararla karşılaştırın."
 }

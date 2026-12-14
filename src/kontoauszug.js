@@ -264,6 +264,11 @@ var Kontoauszug = (function () {
     // Prüfrunde 4, F2 (14.12.2026): Werkstatt, Erwerbsminderung, Hilfe zur Pflege, Unfallversicherung, private Krankenversicherung, Inklusionsamt
     'werkstatt fuer behinderte', 'werkstaetten fuer behinderte', '\\bwfbm\\b', 'erwerbsminder', 'hilfe zur pflege', 'verletztengeld', 'verletztenrente', '\\bverletzten',
     'krankentagegeld', 'krankenhaustagegeld', 'integrationsamt', 'inklusionsamt', 'versorgungsaemter', 'lebenshilfe', 'grindr', 'joyclub',
+    // Fable-Prüfung PR #366 (klein 9): EM-Rente, Unfallversicherung, Versorgungsverwaltung Bayern, Sozial- und Behindertenverbände, Hilfsmittel, Reha;
+    // private Krankenversicherer nur im Zusammenhang mit Kranken-/Pflegeversicherung (nicht Kfz, Haftpflicht, Hausrat desselben Versicherers)
+    '\\bem-?rente', 'erwerbsunfaehig', 'unfallkasse', 'berufsgenossenschaft', '\\bzbfs\\b', '\\bvdk\\b', '\\bsovd\\b', 'blindenverein', 'blindenbund', 'sehbehindert',
+    'gehoerlos', 'schwerhoerig', 'hausnotruf', 'pflegehilfsmittel', 'rehabilitation', 'reha-?zentrum', 'reha zentrum', 'pflegepflicht', 'zahnzusatz', 'krankheitskosten',
+    '(?:debeka|signal ?iduna|barmenia|huk|allianz|\\bdkv|\\baxa|\\bergo|continentale|gothaer|hallesche|hanse ?merkur|\\binter\\b|\\blkh\\b|muenchener verein|nuernberger|\\br ?\\+ ?v\\b|\\bukv\\b|uelzener|\\bsdk\\b|concordia|central|bayerische beamten|\\blvm\\b|wuerttembergische|provinzial|union)[^0-9]{0,40}(?:kranken|pflege|tagegeld|beihilfe|zahn)',
     // Arzt-Komposita (Hausarzt, Facharzt, Kinderarzt …; nicht „Schwarztee“), Praxen und weitere Gesundheitsberufe (Nachprüfung 13.12.2026)
     '(?:^|[^w])arzt', '\\bpraxis', 'gemeinschaftspraxis', '\\bmvz\\b', 'orthopaed', '\\bhno\\b', 'hebamme', 'zahnklinik', 'kieferchirurg',
     '\\bev\\.?-? ?luth', 'dekanat',

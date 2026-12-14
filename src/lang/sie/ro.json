@@ -709,5 +709,20 @@
   "pfl.ui.erg.alterOffen": "Vârsta nu este clară. La un copil de până la 18 luni ar fi posibil gradul de îngrijire (Pflegegrad) {bis}, la un copil mai mare gradul de îngrijire (Pflegegrad) {ab}. Vă rugăm să introduceți vârsta totală în luni.",
   "pfl.ui.erg.alterOffen0": "Vârsta nu este clară. La un copil de până la 18 luni ar fi posibil gradul de îngrijire (Pflegegrad) {bis}, la un copil mai mare încă niciun grad de îngrijire (Pflegegrad). Vă rugăm să introduceți vârsta totală în luni.",
   "pp.hk.pruefen": "Vă rugăm să verificați",
-  "pp.hk.unsicherOhne": "Nu s-a citit sigur. Uitați-vă în scrisoare și introduceți singur valoarea."
+  "pp.hk.unsicherOhne": "Nu s-a citit sigur. Uitați-vă în scrisoare și introduceți singur valoarea.",
+  "pb.frage.ausb2b": "Depinde: aveți sub 25 de ani și mergeți la școală, studiați sau faceți o formare profesională? Atunci o parte mai mare din salariu rămâne scutită, cu condiția ca formarea să fie eligibilă pentru sprijin.",
+  "pb.ug.unt": "Pensie de întreținere sau avans de întreținere (Unterhaltsvorschuss) pentru copii din checkul dumneavoastră ({wert} pe lună), vă rugăm {wo}",
+  "pb.ug.waisen": "Pensie de urmaș a copiilor din checkul dumneavoastră ({wert} pe lună), vă rugăm {wo}",
+  "pb.ug.kindEink": "Venitul propriu al copiilor din checkul dumneavoastră ({wert} pe lună), vă rugăm {wo}",
+  "pb.ug.uz": "Pensia de întreținere pe care o plătiți ({wert} pe lună): SoLo nu calculează aici dacă este dedusă",
+  "pb.ug.kap": "Venituri din capital din checkul dumneavoastră ({wert} pe an): SoLo nu calculează aici cum le ia în calcul decizia",
+  "pb.ug.zus": "Pensie ocupațională, pensie Riester sau pensie privată din checkul dumneavoastră ({wert} pe lună, inclusă în pensie), vă rugăm s-o introduceți separat mai sus (persoana {n})",
+  "pb.ug.wo.bs": "să o introduceți la copil (alt venit sau salariu)",
+  "pb.ug.wo.kz": "să o introduceți la copil (întreținere sau venit propriu)",
+  "pb.ug.wo.wg": "să o introduceți pe un rând separat (salariu cu suma brută)",
+  "pb.f.einkBs": "Venitul persoanelor (introduceți 0 dacă nimeni nu are venit)",
+  "pb.f.einkWg": "Venitul gospodăriei (alegeți „doar întreținere / fără venit” dacă nimeni nu are venit)",
+  "pb.wg.lohn.h": "Salariu: SoLo nu știe dacă plătiți impozit pe salariu. Biroul de ajutor pentru locuință (Wohngeldstelle) deduce 10 % pentru impozite doar dacă probabil plătiți impozite (§ 16 WoGG). SoLo calculează cu 20 % (asigurare de sănătate, de îngrijire și de pensii) și consideră și 30 % ca potrivit. Vă rugăm să comparați cu decizia.",
+  "pb.wg.waisen.h": "Pensie de urmaș: de obicei copiii sunt coasigurați în familie și nu plătesc contribuții. SoLo calculează cu 0 % și consideră și 10 % ca potrivit. Vă rugăm să comparați cu decizia.",
+  "pb.wg.rente.h": "Pensie: SoLo nu știe dacă plătiți impozite. SoLo calculează cu 10 % (asigurare de sănătate și de îngrijire) și consideră și 20 % ca potrivit. Vă rugăm să comparați cu decizia."
 }

@@ -5752,10 +5752,11 @@
     // zweit: zweites Einkommen derselben Person (ausgezahlter Betrag), damit es in keiner Bescheid-Prüfung still fehlt (Fable-Rechtsprüfung 13.12.2026)
     var zweitVon = function (i) { var a = state['ek' + i + 'bArt'], b = zahlOderLeer(state['ek' + i + 'bBetrag']); return a && b !== '' ? { art: a, betrag: b } : null; };
     // azubi: Antragsteller in betrieblicher Berufsausbildung (Lohn = Ausbildungsvergütung, kein Minijob; Wohngeld § 14 Abs. 1 S. 3, § 16 WoGG; Fable-Rechtsprüfung 14.12.2026)
-    // ausb: Person 1 in Schule, Studium oder Ausbildung ('ja'), ausdrücklich nicht ('nein') oder unbekannt (''); Grundsicherungsgeld § 11b Abs. 2b SGB II
+    // ausb: Person 1 in Schule, Studium oder Ausbildung ('ja') oder nicht ('nein': Antwort „Nein“ = '' oder nur ein Kind in Ausbildung; Fable PR #366);
+    // unbekannt ('') nur bei selbst eingetragenen Zeilen und Person 2. Grundsicherungsgeld § 11b Abs. 2b SGB II
     // (Prüfrunde 4, 14.12.2026, F1: der Freibetrag für unter 25-Jährige fehlte in der Bescheid-Prüfung)
     var erw = [{ alter: alter, brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1), art: state.ek1Art || '', zweit: zweitVon(1), azubi: state.ausbildung === 'ich' && !!state.babBetrieb,
-      ausb: state.ausbildung === 'ich' ? 'ja' : state.ausbildung ? 'nein' : '', grundrente33: !!state.grundrente33, zusatzRente: zahlOderLeer(state.zusatzRente) }];
+      ausb: state.ausbildung === 'ich' ? 'ja' : 'nein', grundrente33: !!state.grundrente33, zusatzRente: zahlOderLeer(state.zusatzRente) }];
     if (state.adults === 2) erw.push({ alter: '', brutto: zahlOderLeer(state.ek2Brutto), netto: zahlOderLeer(state.ek2Netto), eg: egVon(2), art: state.ek2Art || '', zweit: zweitVon(2) });
     var kinder = [], u6 = state.kidsU6 || 0, k14 = state.kids14 || 0, rest = Math.max(0, (state.kids || 0) - u6 - k14), i;
     for (i = 0; i < u6; i++) kinder.push({ alter: '', gruppe: 'u6' });

@@ -1315,3 +1315,15 @@ Betrifft SoLo Start (ausgeliefert). Quellen: § 11b SGB II (https://www.gesetze-
 | F6: Widerspruchsbescheid – Abschnitt „Widerspruch vorbereiten“ ausgeblendet (Überschrift, Felder, Knopf, Textfeld); Datum und Klagefrist bleiben; normaler Bescheid danach → Abschnitt wieder da | ✓ | `fa-wsb-abschnitt` |
 | F2: Kontoauszug Art.-9-Liste um Werkstatt für behinderte Menschen/WfbM, Erwerbsminderungsrente, Hilfe zur Pflege, Verletztengeld/-rente, Kranken(haus)tagegeld, Integrations-/Inklusionsamt, Versorgungsämter, Lebenshilfe ergänzt; jede Regel mit ä/ö/ü in allen Schreibweisen (Umlaut, ae/oe/ue, ohne e); Gegenproben | ✓ | `kto-art9c` |
 | F3: Kontoauszug – verschiedene Zahlungen desselben Zahlers im selben Monat (auch „unklar“) mit Hinweis „mehrere Zahlungen, bitte prüfen“; Gegenprobe | ✓ | `kto-mehrfach-unklar` |
+
+## Fable-Rechtsprüfung PR #366 (14.12.2026): Nachbesserungen (Marken `fa-*`, `kto-art9d`)
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Ernst 1, Fehlerart „Wert nach heute statt nach Bescheidzeitraum“: Minijob-Grenze (§ 11b Abs. 2b SGB II) und Kindergeld nach dem Datum des Bescheids; Bescheid Februar 2026 bis Januar 2027: Spanne 603–633 €, beides „passt“; alle vier Prüfungen am 10.12.2026 und 10.06.2027 gleich; Vorbelegung Wohngeld-Minijob nach Bescheiddatum; Datum löst Neuberechnung aus | ✓ | `fa-jahreswechsel` |
+| Ernst 2: Check-Antwort „Nein“ zur Ausbildung zählt als nein; „bitte prüfen“ (Ausbildung unbekannt) zeigt „0,00 € oder 240,00 €“ und die Frage auch für Ratsuchende; Begründung „sofern die Ausbildung förderungsfähig ist“ | ✓ | `fa-ausb-nein`, `fa-einkommensart` |
+| Ernst 3, Fehlerart „Ergebnisteil nicht in die Gesamtbewertung übernommen“: Zahlbetrag als Posten (Grundsicherungsgeld, Grundsicherung im Alter), Teilbeträge Unterkunft/Heizung auch neben dem Gesamtbetrag; jedes Bescheid-Feld jeder Prüfung falsch → Abweichung | ✓ | `fa-gesamtbewertung` |
+| Ernst/mittel 4: Wohngeld-Waisenrente als eigene Art, 0 % (10 % passt), Werbungskosten wie Rente, aus dem Check übernommen | ✓ | `fa-waisen` |
+| Klein: Kinderzuschlag/Grundsicherungsgeld Unterhalt bei genau einem Kind in dessen Zeile; Hinweis zweiter Elternteil unter 25 in Ausbildung; Wohngeld Personen 0 → „Es fehlen noch“; Pauschalabzug je Person (Lohn + Rente: 10–30 %) | ✓ | `fa-einkommensart`, `fa-leer-betrag`, `fa-abzug-person` |
+| Klein: Art.-9-Liste – EM-Rente, Unfallkasse, Berufsgenossenschaft, ZBFS, VdK/SoVD, Blinden-/Gehörlosenverbände, Hausnotruf, Pflegehilfsmittel, Reha, private Krankenversicherer nur mit Kranken-/Pflege-/Zahn-Bezug (Gegenproben Kfz, Haftpflicht, Hausrat, Leben) | ✓ | `kto-art9d` |
+| Neue Texte der Bescheid-Prüfungen in Deutsch, Einfacher Sprache, 12 Sprachen und Sie-Form | ✓ | `fa-texte-sprachen` |

@@ -100,17 +100,32 @@ const BescheidGSA = (function () {
       posten.push({ key: 'kdu', name: 'Unterkunft und Heizung', erwartet: kduIst, bescheid: z(b.kdu), diff, wirkung: diff > TOL ? 'pruefen' : 'passt', recht: '§§ 35, 42a SGB XII', eigen: true,
         grund: diff > TOL ? `Anerkannt sind ${eur(z(b.kdu))}, die tatsächlichen Kosten betragen ${eur(kduIst)}.${tt} Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit sie angemessen sind (§ 35 SGB XII).` : null,
         fragen: diff > TOL ? FRAGEN : null });
-    } else for (const t of kTeile) {
+    }
+    // Teilbeträge immer vergleichen, auch neben dem Gesamtbetrag (Fable PR #366, Fehlerart „Ergebnisteil nicht in die Gesamtbewertung übernommen“);
+    // steht der Grund schon beim Gesamtbetrag, ohne eigenen Grund (keine doppelte Begründung im Widerspruch)
+    // (mit Gesamtbetrag nur, wenn dieser passt: sonst nennt ihn schon der Posten „Unterkunft und Heizung“, keine doppelte Meldung)
+    const kduGrund = false;
+    for (const t of (kdu && posten.some((p) => p.key === 'kdu' && p.wirkung !== 'passt') ? [] : kTeile)) {
       const diff = c2(t.eigen - t.bescheid), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
       posten.push({ key: t.key, name: t.name, erwartet: t.eigen, bescheid: t.bescheid, diff, wirkung: w, recht: '§§ 35, 42a SGB XII', eigen: true,
-        grund: w === 'pruefen' ? `Anerkannt sind ${eur(t.bescheid)}, die tatsächlichen ${t.key === 'heizung' ? 'Heizkosten' : 'Kosten der Unterkunft ohne Heizung'} betragen ${eur(t.eigen)}.` : null, fragen: w === 'pruefen' ? FRAGEN : null });
+        grund: w === 'pruefen' && !kduGrund ? `Anerkannt sind ${eur(t.bescheid)}, die tatsächlichen ${t.key === 'heizung' ? 'Heizkosten' : 'Kosten der Unterkunft ohne Heizung'} betragen ${eur(t.eigen)}.` : null, fragen: w === 'pruefen' ? FRAGEN : null });
     }
     const bedarf = c2(regel + mehrG + mehrWW + (kdu ? kdu.anerkannt : kduIst));
     // Zahlbetrag: sicher mit der Netto-Rechnung; mit Bruttolohn zusätzlich die Rechnung mit 30 % vom Brutto (zahlbetragBrutto)
     const zahl = c2(Math.max(0, bedarf - einkommenN)), zahlB = c2(Math.max(0, bedarf - einkommen));
     const ohneBrutto = ps.some((p) => p.grundrente33 && z(p.renteNetto) > 0 && !(z(p.renteBrutto) > 0));
-    const res = { posten, kdu, teile, erwartet: { regel, mehrG, mehrWW, einkommen: einkommenN, einkommenBrutto: einkommen, bedarf, zahlbetrag: zahl, zahlbetragBrutto: zahlB }, gruende: posten.filter((p) => p.wirkung === 'zuWenig' || p.wirkung === 'pruefen'),
-      zuWenigImMonat: c2(posten.filter((p) => p.wirkung === 'zuWenig').reduce((s, p) => s + p.diff, 0)),
+    // Zahlbetrag als Posten (Fable-Prüfung PR #366, Fehlerart „Ergebnisteil nicht in die Gesamtbewertung übernommen“): passt zwischen der Netto- und
+    // der Brutto-Rechnung (zahl bis zahlB); darunter zu wenig (Grund nur, wenn kein anderer Posten einen Grund hat), darüber zu viel
+    if (!leer(b.zahlbetrag)) {
+      const ib = z(b.zahlbetrag), lo = Math.min(zahl, zahlB), hi = Math.max(zahl, zahlB), anderer = posten.some((p) => p.grund);
+      const w = ib < lo - TOL ? 'zuWenig' : ib > hi + TOL ? 'zuViel' : 'passt';
+      posten.push({ key: 'zahlbetrag', name: 'Zahlbetrag im Monat', erwartet: w === 'zuViel' ? hi : lo, erwartetAlt: w !== 'passt' && hi - lo > TOL ? (w === 'zuViel' ? lo : hi) : null, bescheid: ib,
+        diff: c2((w === 'zuViel' ? hi : lo) - ib), wirkung: w, recht: '§§ 27a, 42 SGB XII',
+        grund: w === 'zuWenig' && !anderer ? `Nach der Rechnung (Bedarf ${eur(bedarf)} abzüglich anzurechnendes Einkommen) stehen mindestens ${eur(lo)} im Monat zu. Bewilligt sind ${eur(ib)}.` : null });
+    }
+    const zp = posten.find((p) => p.key === 'zahlbetrag');
+    const res = { posten, kdu, teile, erwartet: { regel, mehrG, mehrWW, einkommen: einkommenN, einkommenBrutto: einkommen, bedarf, zahlbetrag: zahl, zahlbetragBrutto: zahlB }, gruende: posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && p.grund),
+      zuWenigImMonat: zp && zp.wirkung === 'zuWenig' ? zp.diff : c2(posten.filter((p) => p.wirkung === 'zuWenig' && p.key !== 'zahlbetrag').reduce((s, p) => s + p.diff, 0)),
       grenzen: 'Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus.' + (ohneBrutto ? ' Grundrenten-Freibetrag aus der Netto-Rente gerechnet, weil die Bruttorente fehlt; mit der Bruttorente kann er etwas höher sein (§ 82a SGB XII).' : '') };
     if (!leer(b.zahlbetrag)) res.zahlbetrag = { bescheid: z(b.zahlbetrag), erwartet: zahl, diff: c2(zahl - z(b.zahlbetrag)) };
     return res;

@@ -30,7 +30,9 @@ ok('Einkommen erwartet 472', p('einkommen').erwartet === 472, p('einkommen'));
 ok('Einkommen 28 € zu hoch angerechnet', p('einkommen').wirkung === 'zuWenig' && p('einkommen').diff === 28, p('einkommen'));
 ok('Kindergeld passt', p('kindergeld').wirkung === 'passt');
 ok('Unterkunft passt', p('kdu').wirkung === 'passt');
-ok('Summe zu wenig 163,12 im Monat', r.zuWenigImMonat === 163.12, r.zuWenigImMonat);
+// Mit Zahlbetrag zählt dessen Lücke (160,12 €), nicht die Summe der Posten (163,12 €; der Musterbescheid rechnet in sich 3 € anders) – Fable PR #366
+ok('Zu wenig im Monat = Lücke beim Zahlbetrag 160,12', r.zuWenigImMonat === 160.12, r.zuWenigImMonat);
+ok('Zahlbetrag als Posten „zu wenig“ (ohne eigenen Grund, weil andere Gründe da sind)', p('zahlbetrag').wirkung === 'zuWenig' && p('zahlbetrag').grund === null, p('zahlbetrag'));
 ok('Zahlbetrag erwartet 1.322,68', r.erwartet.zahlbetrag === 1322.68, r.erwartet);
 ok('Zahlbetrag-Differenz 160 (Bescheid 1.162,56)', r.zahlbetrag.diff === 160.12, r.zahlbetrag);
 ok('Zwei Gründe für den Widerspruch', r.gruende.length === 2, r.gruende.map((g) => g.key));
