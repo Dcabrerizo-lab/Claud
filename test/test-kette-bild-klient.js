@@ -73,6 +73,27 @@ async function beratung(ref, lic, name, state) {
   A.klick($('kbTeilen')); await warte(30);
   check(`[kette-bild-klient] ${name}: ohne Teilen-Funktion wird heruntergeladen`, A.aus.downloads.includes('SoLo-Klient.html'), A.aus.downloads);
   ref.schritt(`${name} 8: heruntergeladen`, bild($('kbMsg')), 'msg');
+  // Weitergeben an Ratsuchende (QR-Code, Datei): mit Inhalt klappt es, ohne Auswahl Meldung „nichts gewählt“
+  if (A.w.Klient && A.w.Klient.qrZeigen && $('kwQr')) {
+    const DEU = require('../dist/i18n.js').de;
+    A.aus.geteilt = null; A.w.navigator.share = (o) => { A.aus.geteilt = o; return Promise.resolve(); };
+    const gross = await A.w.Klient.qrZeigen(); await warte(10);
+    ref.schritt(`${name} 8a: alles gewählt → zu groß für QR`, bild($('kwQr')) + '\n' + bild($('kwMsg')), 'kw');
+    check(`[kette-bild-klient] ${name}: alles gewählt → „zu groß für einen QR-Code“, kein QR`, gross === false && $('kwQr').hidden && A.txt('kwMsg') === DEU['kw.f.qrGross'], [gross, A.txt('kwMsg')]);
+    const kb2 = [...A.d.querySelectorAll('#klientBlatt input[type="checkbox"][data-kb]')];
+    kb2.forEach((c, i) => { c.checked = i === 0; c.dispatchEvent(new A.w.Event('change', { bubbles: true })); });
+    const q = await A.w.Klient.qrZeigen(); await warte(10);
+    ref.schritt(`${name} 8b: eine Hilfe → QR-Code`, bild($('kwQr')) + '\n' + bild($('kwMsg')), 'kw');
+    check(`[kette-bild-klient] ${name}: QR-Code gezeigt (Ergebnis true, Bild da, Hinweis ohne Code)`, q === true && !$('kwQr').hidden && !!$('kwQr').querySelector('svg') && A.txt('kwMsg') === '', [q, $('kwQr').hidden, A.txt('kwMsg')]);
+    const dt = await A.w.Klient.dateiTeilen(); await warte(10);
+    const g2 = A.aus.geteilt, f2 = g2 && g2.files && g2.files[0];
+    check(`[kette-bild-klient] ${name}: Datei zum Weitergeben „SoLo-Unterlagen.solo“, QR ausgeblendet`, f2 && f2.name === 'SoLo-Unterlagen.solo' && $('kwQr').hidden && dt !== false, [f2 && f2.name, dt]);
+    [...A.d.querySelectorAll('#klientBlatt input[type="checkbox"][data-kb]')].forEach((c) => { c.checked = false; c.dispatchEvent(new A.w.Event('change', { bubbles: true })); });
+    const q2 = await A.w.Klient.qrZeigen(); await warte(10);
+    check(`[kette-bild-klient] ${name}: nichts gewählt → kein QR-Code, Meldung`, q2 === false && $('kwQr').hidden && A.txt('kwMsg') === DEU['kb.leer'], [q2, A.txt('kwMsg')]);
+    const d2 = await A.w.Klient.dateiTeilen(); await warte(10);
+    check(`[kette-bild-klient] ${name}: nichts gewählt → keine Datei, Meldung`, d2 === false && A.txt('kwMsg') === DEU['kb.leer'], [d2, A.txt('kwMsg')]);
+  } else check(`[kette-bild-klient] ${name}: Weitergeben vorhanden`, false, [!!(A.w.Klient && A.w.Klient.qrZeigen), !!$('kwQr')]);
   A.klick($('kbClose')); await warte(5);
   check(`[kette-bild-klient] ${name}: Schließen vergisst den Inhalt`, $('klientBlatt').hidden && A.txt('kbSeite') === '');
   // Gesprächsansicht: App-Sprache Englisch, zweispaltig

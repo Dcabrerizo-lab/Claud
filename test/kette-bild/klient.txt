@@ -4332,6 +4332,21 @@
 @@ 1 -0 +2
 + p#kbMsg.msg role="status"
 +   "Gespeichert als SoLo-Klient.html."
+=== familie 8a: alles gewählt → zu groß für QR ⟦kw⟧
+@@ 1 -0 +3
++ div#kwQr.kw-qr [versteckt]
++ p#kwMsg.msg role="status"
++   "Zu groß für einen QR-Code – bitte als SoLo-Datei teilen."
+=== familie 8b: eine Hilfe → QR-Code ⟦kw⟧
+@@ 1 -1 +5
+- div#kwQr.kw-qr [versteckt]
++ div#kwQr.kw-qr
++   p.small
++     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
++   p.kw-pinwdh.small
++     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
+@@ 3 -1 +0
+-   "Zu groß für einen QR-Code – bitte als SoLo-Datei teilen."
 === familie 9: Gesprächsansicht ⟦karten⟧
 @@ 1 -0 +3660
 + div#cards.results.zs-an
@@ -11084,6 +11099,26 @@
 - </div>
 - </section>
 === rente 8: heruntergeladen ⟦msg⟧
+=== rente 8a: alles gewählt → zu groß für QR ⟦kw⟧
+@@ 1 -5 +1
+- div#kwQr.kw-qr
+-   p.small
+-     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
+-   p.kw-pinwdh.small
+-     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
++ div#kwQr.kw-qr [versteckt]
+@@ 7 -0 +1
++   "Zu groß für einen QR-Code – bitte als SoLo-Datei teilen."
+=== rente 8b: eine Hilfe → QR-Code ⟦kw⟧
+@@ 1 -1 +5
+- div#kwQr.kw-qr [versteckt]
++ div#kwQr.kw-qr
++   p.small
++     "Dein Klient: SoLo öffnen → „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“."
++   p.kw-pinwdh.small
++     "Den Code getrennt weitergeben: mündlich oder auf einem anderen Weg als die Datei, nie in derselben Nachricht."
+@@ 3 -1 +0
+-   "Zu groß für einen QR-Code – bitte als SoLo-Datei teilen."
 === rente 9: Gesprächsansicht ⟦karten⟧
 @@ 17 -1 +1
 -           "First: apply for Wohngeld and Kinderzuschlag or Grundsicherungsgeld."
