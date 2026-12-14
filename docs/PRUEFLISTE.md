@@ -1135,6 +1135,21 @@ Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form). Test: test/te
 | Modul-Punkte im Schreiben „berechnet aus den Einzelbewertungen im Gutachten“; steht im Gutachten eine andere Gesamtpunktzahl (gelesen), nennt das Profi-Schreiben beide und bittet um Prüfung (Anlage 2 zu § 15 SGB XI) | ✓ | `kette-pflege-summe` |
 | Nicht mehr gefragte Antworten der Einschätzung (Inkontinenz später „Nein“, Alter unter 18 Monate) zählen nicht als Abweichung zum Gutachten | ✓ | `kette-pflege-alt` |
 | Vorfrage „Nein“ in der Einschätzung = jede Bewertung des Bereichs „selbständig“ (0), nie leer: „Höherstufung beantragen“ führt nicht in „Es fehlen noch Bewertungen“ | ✓ | `kette-pflege-vor-nein` |
+
+## Prüfvermerk (14.12.2026) – Bild-Ablauftests für die Mutationsquote der Abläufe (Qualitätstor Punkt 3, Issue #357)
+
+Betrifft SoLo Start. Tests: test/test-kette-bild-*.js mit test/kette-bild/hilfe.js (feste Uhr 14.12.2026, Bild je Schritt gegen geprüfte Referenz test/kette-bild/*.txt; Referenz neu nur mit `BILD_NEU=1` nach geprüfter Änderung) und test/test-kette-fristen-daten.js.
+
+| Regel | Status | Test |
+|---|---|---|
+| Pflegegutachten-Prüfung modulweit (privat und Profi): Einlesen, Werte prüfen, Lücke, Ergebnis, Übernehmen, Vergleich mit eigener Einschätzung, Karten, Widerspruch, Höherstufung, Vertretung, Frist vorbei → Überprüfung, Zugang später, Alter in Monaten, Beispiel-Gutachten; Gegenprobe ohne Abweichung | ✓ | `kette-bild-pflege` |
+| Pflege „Alles leeren“ entfernt auch Pflegekasse, Bescheiddatum, Versichertennummer, Zugangstag, Karten, Schreiben, Frist und setzt die Art auf Widerspruch (Fehlerart „Rest des vorigen Briefs“; sonst Frist aus dem alten Datum); „Wer schreibt?“ und gepflegte Person bleiben (nächster Brief der Angehörigen im Namen der gepflegten Person) | ✓ | `kette-bild-pflege-rest` |
+| Bescheid-Prüfungen (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag) modulweit, privat und Profi: Gegenprobe ohne erfundenen Grund, eingebaute Fehler, Widerspruch, Liste für die Beratung, Werte von Hand, Frist vorbei → Überprüfung, später Zugang | ✓ | `kette-bild-bescheid` |
+| „Mein Ordner“: Fristen-Hinweis, Liste, Erledigt/Später/Datum ändern/Entfernen mit Rückgängig, eigene Frist und Dublette, Sprachwechsel mit Textschlüsseln, Neuladen; Beratung: Vorgänge, Fristen je Vorgang, Hinweis über alle Vorgänge, Löschen mit Rückgängig | ✓ | `kette-bild-ordner` |
+| Klient-Blatt und Gesprächsansicht (Beratung): jede Auswahl, bis-Datum, Sprachen mit/ohne Deutsch daneben, Drucken, Teilen (Inhalt der Datei), Herunterladen, Schließen vergisst den Inhalt | ✓ | `kette-bild-klient` |
+| Kein falscher Rechtsbehelf aus dem vorigen Brief: Widerspruchsbescheid (Klage) → Vorgang wechseln → neuer Bescheid über „Meine Anträge“ (nur Datum) zeigt „Widerspruch bis …“; „Alles leeren“ setzt die Art aller Briefe zurück | ✓ | `kette-bild-bescheid-rb` |
+| Fristen-Datenteil: Frist aus dem Brief, Bekanntgabe/Zugang, Prüfen gespeicherter Einträge, Laden (30 Tage, höchstens 50), Dublettenschutz, Auswahl für den Hinweis (§ 37 Abs. 2 SGB X, § 64 SGG, §§ 187, 188 BGB) | ✓ | `kette-fristen-daten` |
+
 ## Prüfvermerk (13.12.2026) – Prozesstest „Leistungs-Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch“
 
 Betrifft SoLo Start, SoLo Voll und SoLo Pflege & Rente (Sie-Form), Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Grundsicherung im Alter; Rollen privat und Beratung mit Profi-Lizenz. Test: test/test-kette-bescheid.js (Testbescheide test/kette-bescheid/briefe.js).

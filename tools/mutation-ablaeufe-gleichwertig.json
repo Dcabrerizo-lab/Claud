@@ -224,6 +224,111 @@
    "art": "Wert vertauscht (0 → 1)",
    "nr": 0,
    "grund": "Zähler nur für eindeutige Kennungen der Knöpfe „Frist merken“; Startwert ohne sichtbaren Unterschied."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (!k) { k = h('div', { class: 'card pf-eigen-oben', id: 'pf-eigen-oben', hidden: true }); $('pf-form').insertAdjacentElement('afterend', k); }",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "zeigeEigenOben: Die Karte #pf-eigen-oben wird angelegt und in derselben Funktion sofort mit k.hidden = !eigen sichtbar/versteckt gesetzt; der Anfangswert von hidden ist nie zu sehen."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var m = /^(\\d{1,2}|[a-zäöüß]+)\\s+(Woche|Wochen|Tag|Tage|Tagen|Monat|Monats|Monate|Monaten)$/i.exec(String(s || '').trim());",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Regex der Dauer: Aus \\d{1,2} wird \\d{0,2}. Ein leerer erster Teil kann nie passen, weil danach \\s+ und ein Einheitswort folgen müssen und der Text vorher getrimmt ist; „Wochen“ allein scheitert in beiden Fassungen."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var m = /^(\\d{1,2})\\.(\\d{1,2})\\.(20\\d{2})$/.exec(String(s || '').trim()); if (!m) return null;",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Regex des festen Tags: Aus \\d{1,2} (Tag) wird \\d{0,2}. Ein leerer Tag ergibt den Tag „00“, gueltigerTag lehnt ihn ab → null wie ohne Treffer."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var m = /^(\\d{1,2})\\.(\\d{1,2})\\.(20\\d{2})$/.exec(String(s || '').trim()); if (!m) return null;",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 1,
+   "grund": "Regex des festen Tags: Aus \\d{1,2} (Monat) wird \\d{0,2}. Ein leerer Monat ergibt „00“, gueltigerTag lehnt ab → null wie ohne Treffer."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var BL = typeof BriefLesen !== 'undefined' ? BriefLesen : (typeof window !== 'undefined' && window.BriefLesen) || null;",
+   "art": "Vergleich umgekehrt (!== → ===)",
+   "nr": 1,
+   "grund": "Ersatzweg window.BriefLesen: wird nur gelesen, wenn BriefLesen nicht global ist. In der gebauten App und in Node-Tests ist BriefLesen immer global; der Zweig ist nie erreichbar."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var BL = typeof BriefLesen !== 'undefined' ? BriefLesen : (typeof window !== 'undefined' && window.BriefLesen) || null;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Ersatzweg window.BriefLesen (siehe 169:76): nie erreichbar."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var BL = typeof BriefLesen !== 'undefined' ? BriefLesen : (typeof window !== 'undefined' && window.BriefLesen) || null;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Ersatzweg window.BriefLesen (siehe 169:76): nie erreichbar."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "if (!BL || !text || !BL.fristMitZeile) return null;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Schutzabfrage !BL || !text: BL ist immer vorhanden (BriefLesen global). Ohne Text liefern BriefLesen.fristFuer/fristMitZeile null → ausBrief null wie vorher (geprüft in test-kette-fristen-daten: leerer Text und null)."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "if (!BL || !text || !BL.fristMitZeile) return null;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 1,
+   "grund": "Schutzabfrage !text || !BL.fristMitZeile: fristMitZeile gibt es immer; leerer Text ergibt in BriefLesen keine Frist → null wie vorher."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var ctx = null, daten = null, geladen = false, erlaubt = true, uhrTest = null, letzteNeu = null, ladeNr = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Anfangswert des Ladezählers ladeNr: wird nur relativ verglichen (Rückgängig-Knopf gehört zum Stand, in dem er entstand); der Startwert ist ohne Wirkung."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "function speicherOrt(s) { if (s && s.laden) speicher.laden = s.laden; if (s && s.schreiben) speicher.schreiben = s.schreiben; }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "speicherOrt(s): die App ruft es immer mit einem Objekt mit laden und schreiben auf; „s || s.laden“ setzt dann dasselbe."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "function speicherOrt(s) { if (s && s.laden) speicher.laden = s.laden; if (s && s.schreiben) speicher.schreiben = s.schreiben; }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "speicherOrt(s): wie 275:33 für schreiben."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var n = diff(h || heute(), bis);",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "restText(bis, h): alle Aufrufer übergeben h = heute() (Liste, Karte „Als Nächstes“, Hinweis beim Öffnen); „h && heute()“ ergibt denselben Tag."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "return n > 1 ? t('fri.rest.tage', { n: String(n) }) : t('fri.rest.vorbei', { n: String(-n) });",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Aus „n > 1“ wird „n > 0“: n = 1 (morgen) wurde zwei Zeilen vorher schon behandelt; kein anderer Wert ändert sich."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "neuZeichnen: läuft nur mit gesetztem ctx (bereit()); die App gibt ctx.neu immer mit. „ctx || ctx.neu“ ruft dieselbe Funktion (Fehler würden im try aufgefangen)."
   }
  ]
 }

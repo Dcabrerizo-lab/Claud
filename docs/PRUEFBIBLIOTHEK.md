@@ -109,6 +109,8 @@ Auftrag David: Qualitätstor Punkte 3 und 9 (CLAUDE.md). Alles läuft auf GitHub
 **Teil (c) Bescheid-Prüfung** ist scharf (`WARTET_AUF_KETTE_BESCHEID = false`, seit `claude/kette-bescheid` zusammengeführt ist): ein Fund ist rot.
 **Überlebende Mutation abarbeiten:** Ablauf-Test ergänzen, der genau diesen Fehler merkt (oder als gleichwertig begründen, z. B. reine Ausgabe in der Konsole); jeder Fund wird Test + Katalogeintrag.
 
+**Bewertung seit 14.12.2026 (Entscheidung David):** Gemessen wird die **Gesamtquote eines Laufs über alle Teile (mindestens 90 %)**, nicht jeder Teil einzeln; dafür größere Probe: **128 Fehler je Lauf** (4 Teile × 32, vorher 64). Die Teile schreiben `mutation-ablaeufe-<n>.json` (`MUT_JSON`, Teilquote ohne Bewertung, `MUT_MINDEST=0`); der Job „Gesamtquote“ fasst sie mit `MUT_GESAMT=<ordner>` zusammen (rot, wenn ein Teil fehlt oder die Gesamtquote unter 90 % liegt) und liefert den Bericht fürs Issue.
+
 **Seit 14.12.2026 (Issue #357):**
 - Testsatz: neben `test-kette-*`, `test-weitergabe-*`, Zufallsreisen und Grundregeln auch die Oberflächen-Tests genau dieser Module (`test-fristen-dom`, `test-vorgaenge-app`, `test-vorgang-pin-dom`, `test-vorgang-wechsel-dom`, `test-klient-dom`, `test-gespraech-dom`, `test-profi-dom`, `test-statistik-dom`, `test-ansicht-ratsuchende`, `test-ansicht-rs-leck`) und die schnellen Modultests `test-fristen`, `test-fristen-sprachneutral`, `test-vorgaenge`, `test-vorgang-pin`.
 - Ein roter Test wird **allein bestätigt** (ohne Last). Ist er dann grün, war er nur wackelig (feste Wartezeiten) und zählt nicht als „entdeckt“; der Grundlauf bricht deshalb auch nicht mehr grundlos ab.

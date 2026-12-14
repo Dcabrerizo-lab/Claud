@@ -4055,12 +4055,13 @@
   {
    "id": "qt-mutation-ablaeufe",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden (Ziel über 90 %)",
-   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck. Testsatz seit 14.12.2026 (Issue #357): Ketten- und Weitergabe-Tests, Zufallsreisen, Grundregeln, Oberflächen-Tests der sechs Module, schnelle Modultests von Fristen/Vorgängen; rote Tests werden allein bestätigt (wackelige Tests zählen nicht); gleichwertige Fehler nur mit Begründung in tools/mutation-ablaeufe-gleichwertig.json",
+   "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden – Gesamtquote eines Laufs über alle Teile mindestens 90 % (128 Fehler je Lauf, 4 Teile × 32)",
+   "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck. Testsatz seit 14.12.2026 (Issue #357): Ketten- und Weitergabe-Tests, Zufallsreisen, Grundregeln, Oberflächen-Tests der sechs Module, schnelle Modultests von Fristen/Vorgängen; rote Tests werden allein bestätigt (wackelige Tests zählen nicht); gleichwertige Fehler nur mit Begründung in tools/mutation-ablaeufe-gleichwertig.json. Seit 14.12.2026 (PR #364): Bild-Ablauftests je Modul (test/kette-bild/hilfe.js, feste Uhr, Referenz je Schritt); lokal schnell nachmessen mit tools/mutation-schnell.js (MUT_STELLEN), nie ausgeführte Zeilen mit tools/abdeckung-ablaeufe.js. Bewertung seit 14.12.2026 (Entscheidung David): Gesamtquote des Laufs (Job „Gesamtquote“, MUT_GESAMT), Probe 128 statt 64; Teile bewerten nicht mehr einzeln",
    "art": "teilweise",
    "risiko": "hoch",
    "test": [
     "workflow:mutation-ablaeufe.yml#mutation",
+    "workflow:mutation-ablaeufe.yml#gesamt",
     "test/test-kette-widerspruch.js",
     "test/test-kette-fristen.js",
     "test/test-weitergabe-schema.js",
@@ -4080,7 +4081,7 @@
     "claude"
    ],
    "stufe": 1,
-   "warumManuell": "Messung läuft automatisch (Issue pruefung-mutation-ablaeufe bei Quote unter 90 %). Überlebende Fehler in neue Ablauf-Tests umsetzen (oder als gleichwertig begründen) macht Claude."
+   "warumManuell": "Messung läuft automatisch (Issue pruefung-mutation-ablaeufe bei Gesamtquote unter 90 %). Überlebende Fehler in Ablauf-Tests für ganze Module umsetzen (oder als gleichwertig begründen) macht Claude."
   },
   {
    "id": "pf-kette-rest",
@@ -5031,6 +5032,102 @@
    "fassungen": [
     "start",
     "voll"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-kette-bild",
+   "bereich": "Pflege",
+   "pruefung": "Pflegegutachten-Prüfung modulweit mit festem Bild je Schritt (SoLo Start): Einlesen, Werte prüfen, Lücke, Ergebnis, Übernehmen, Vergleich mit eigener Einschätzung, Karten, Widerspruch privat/Profi, Höherstufung, Vertretung, Frist vorbei → Überprüfung, Zugang später, Alles leeren ohne Rest des vorigen Briefs; Gegenprobe ohne Abweichung",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): viel Code im Pflege-Teil lief, ohne dass ein Test sein Ergebnis prüfte. Fund: „Alles leeren“ ließ Kasse, Datum, Versichertennummer und Karten des vorigen Briefs stehen (Fehlerart „Rest des vorigen Briefs“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-bild-pflege.js#kette-bild-pflege",
+    "test/test-kette-bild-pflege.js#kette-bild-pflege-rest"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "bp-kette-bild",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Bescheid-Prüfungen (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag) modulweit mit festem Bild je Schritt (SoLo Start, privat und Profi): Gegenprobe ohne erfundenen Grund, eingebaute Fehler (Miete/Heizung gekürzt, Einkommen zu hoch, Regelbedarf falsch, Mehrbedarf vergessen, Kaltmiete/Wohnkosten zu niedrig), Widerspruch, Liste für die Beratung, Werte von Hand, Frist vorbei → Überprüfung, später Zugang",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Ergebnisse der Bescheid-Prüfungen wurden ausgeführt, aber nur stichprobenartig geprüft",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-bild-bescheid.js#kette-bild-bescheid"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "fr-daten-regeln",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fristen im Ordner, Datenteil modulweit: Frist aus dem Brief (fester Tag, Dauer, ab Briefdatum, Termin), Bekanntgabe/Zugang, Prüfen gespeicherter Einträge (feste Listen, Längen, Tage, Textschlüssel), Laden (30 Tage, höchstens 50, offene zuerst), Dublettenschutz, Auswahl für den Hinweis",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende Fehler in src/fristen.js Zeilen 150–260",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-fristen-daten.js#kette-fristen-daten"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "or-kette-bild",
+   "bereich": "Bedienung",
+   "pruefung": "„Mein Ordner“ modulweit mit festem Bild je Schritt (SoLo Start): Fristen-Hinweis beim Öffnen, Karte „Als Nächstes“, Liste mit Worten und Rechenweg, Erledigt/Später/Datum ändern/Entfernen mit Rückgängig, eigene Frist und Dublette, erledigte zurückholen, Sprachwechsel mit Textschlüsseln, Neuladen; Beratung: Vorgänge anlegen, Fristen je Vorgang, Hinweis über alle Vorgänge, Ansehen, Löschen mit Rückgängig; gespeicherte Daten im Bild",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Oberfläche von src/fristen.js und src/vorgaenge.js lief, Ergebnis nur stichprobenartig geprüft",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-bild-ordner.js#kette-bild-ordner"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "kl-kette-bild",
+   "bereich": "Bedienung",
+   "pruefung": "Klient-Blatt „Für Klient zusammenstellen“ und Gesprächsansicht modulweit mit festem Bild je Schritt (SoLo Start, Beratung mit Lizenz; ohne Lizenz unsichtbar): zwei Haushalte, gespeicherte Fristen, eingelesener Bescheid, jede Auswahl einzeln, bis-Datum, Sprachen mit/ohne Deutsch daneben, Drucken, Teilen (Inhalt der Datei), Herunterladen, Schließen vergisst den Inhalt",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): src/klient.js lief, Ergebnis nur stichprobenartig geprüft",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kette-bild-klient.js#kette-bild-klient"
+   ],
+   "fassungen": [
+    "start"
    ],
    "stufe": 1,
    "wer": [
